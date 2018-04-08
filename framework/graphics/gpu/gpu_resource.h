@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: gpu_resource.h
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #pragma once

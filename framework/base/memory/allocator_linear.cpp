@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: allocator_linear.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include "allocator_linear.h"

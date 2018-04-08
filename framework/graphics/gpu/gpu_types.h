@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: gpu_types.h
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #pragma once

@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: unittest_vector.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include "unittester.h"

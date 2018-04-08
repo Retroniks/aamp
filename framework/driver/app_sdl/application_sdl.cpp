@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: application_sdl.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <string.h> // [scan-build]: error: use of undeclared identifier 'memcpy' expanded from macro 'SDL_memcpy'

@@ -3,7 +3,7 @@
 //
 // Todo: Emulate FT2 E60 bug
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #pragma once

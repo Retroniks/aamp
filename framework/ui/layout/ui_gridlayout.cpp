@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: ui_gridlayout.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/ui/ui_compoundwidget.h>

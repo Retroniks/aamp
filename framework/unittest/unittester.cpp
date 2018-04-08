@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: unittester.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/app/commandline.h>

@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: system.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <ctime>

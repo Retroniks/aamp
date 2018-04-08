@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: unittest_v128.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/base/cpu/v128.h>

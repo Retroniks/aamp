@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: random.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <base/system/system.h>

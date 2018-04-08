@@ -1,6 +1,6 @@
 /*
  *	Copyright (c) 2009 Joel de Vahl
- *	              2009 Markus Ålind
+ *	              2009 Marcus Ålind
  *	see LICENSE file for more info
  */
 

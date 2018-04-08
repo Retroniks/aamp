@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: mod_pattern.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include "mod_pattern.h"

@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: window_sdl.h
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #pragma once

@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: submixvoice.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/audio/base/audioutil.h>

@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: unittest_array.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/base/random/random.h>

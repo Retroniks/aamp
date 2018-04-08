@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: rendercontext.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/graphics/gpu/gpu_thread.h>

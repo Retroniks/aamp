@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: windows_h_post.h
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #undef Yield

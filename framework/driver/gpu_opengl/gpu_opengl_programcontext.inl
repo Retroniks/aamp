@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: gpu_opengl_programcontext.inl
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #define F_ENABLE_RELOAD_SHADERS

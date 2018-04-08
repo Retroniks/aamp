@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: inputdrv_unixconsole.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <stdio.h>

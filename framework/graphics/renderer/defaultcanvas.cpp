@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: defaultcanvas.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/base/debug/profile.h>

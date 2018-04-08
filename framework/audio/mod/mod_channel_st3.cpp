@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: mod_channel_st3.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include "mod_channel_st3.h"

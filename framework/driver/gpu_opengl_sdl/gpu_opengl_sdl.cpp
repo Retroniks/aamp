@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: gpu_opengl_sdl.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #if defined F_PLATFORM_WINDOWS

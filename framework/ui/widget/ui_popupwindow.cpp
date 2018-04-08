@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: ui_popupwindow.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/ui/layout/ui_layerlayout.h>

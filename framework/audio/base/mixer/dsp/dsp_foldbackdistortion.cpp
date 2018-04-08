@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: dsp_foldbackdistortion.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include "dsp_foldbackdistortion.h"

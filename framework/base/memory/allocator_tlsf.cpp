@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: allocator_tlsf.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <stdlib.h>

@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: indexpool.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include "indexpool.h"

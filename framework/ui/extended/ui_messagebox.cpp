@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: ui_messagebox.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/ui/widget/ui_label.h>

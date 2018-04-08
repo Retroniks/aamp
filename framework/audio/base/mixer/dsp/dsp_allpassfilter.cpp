@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: allpassfilter.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #ifdef FIXME

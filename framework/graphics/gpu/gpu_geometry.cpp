@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: gpu_geometry.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/base/memory/memory.h>

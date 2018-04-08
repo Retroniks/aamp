@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: canvas.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/graphics/gpu/gpu_texture.h>

@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: dsp_chaineffect.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include "dsp_chaineffect.h"

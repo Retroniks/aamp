@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: mod_audioplayer.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <audio/base/audiodrv.h>

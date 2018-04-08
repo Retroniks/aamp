@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: ui_docklayout.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include "ui_docklayout.h"

@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: ui_compoundwidget.h
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #pragma once

@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: ui_event.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/base/hash/hash.h>

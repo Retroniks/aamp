@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: guid.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/base/system/system.h>

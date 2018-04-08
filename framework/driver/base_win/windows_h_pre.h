@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: windows_h_pre.h
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #define WIN32_LEAN_AND_MEAN

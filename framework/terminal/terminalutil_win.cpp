@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: terminalutil_win.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #ifdef F_PLATFORM_WINDOWS

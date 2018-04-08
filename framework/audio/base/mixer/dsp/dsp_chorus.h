@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: dsp_chorus.h
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #pragma once

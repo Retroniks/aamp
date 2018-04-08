@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: mod_replayer.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/audio/base/audiodrv.h>

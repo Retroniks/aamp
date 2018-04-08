@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: ui_common.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include "ui_stylesheet.h"

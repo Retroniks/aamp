@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: commandline.h
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #pragma once

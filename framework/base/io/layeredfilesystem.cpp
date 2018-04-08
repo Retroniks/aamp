@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: layeredfilesystem.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include "layeredfilesystem.h"

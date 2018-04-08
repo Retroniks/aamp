@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: texture.h
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #ifndef __SW_TEXTURE_H__

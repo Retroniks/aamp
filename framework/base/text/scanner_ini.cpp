@@ -2,7 +2,7 @@
 // ----------------------------------------------------------------
 // File: scanner_ini.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/base/container/property.h>

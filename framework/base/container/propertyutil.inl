@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: propertyutil.inl
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/base/io/layeredfilesystem.h>

@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: ui_docklayout.h
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #pragma once

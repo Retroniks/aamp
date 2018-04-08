@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: terminalutil_ansi.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #if defined F_PLATFORM_UNIX

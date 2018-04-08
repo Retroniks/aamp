@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: ui_diskbrowser.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/base/system/filesystem.h>

@@ -1,7 +1,7 @@
 //// ----------------------------------------------------------------
 //// File: reverb.h
 ////
-//// Copyright (C) Markus Buretorp
+//// Copyright (C) Marcus Buretorp
 //// ----------------------------------------------------------------
 //
 //#ifndef FRAMEWORK_REVERB

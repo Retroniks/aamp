@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: textprocessor.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/graphics/text/font.h>

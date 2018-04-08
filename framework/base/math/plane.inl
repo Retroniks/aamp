@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: plane.inl
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include "boundbox.h"

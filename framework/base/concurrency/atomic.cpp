@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: atomic.h
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <atomic>

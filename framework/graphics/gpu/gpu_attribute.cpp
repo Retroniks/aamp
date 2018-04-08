@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: gpu_attribute.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include "gpu_attribute.h"

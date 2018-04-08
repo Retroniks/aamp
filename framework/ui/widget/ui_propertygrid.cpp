@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: ui_propertygrid.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/ui/widget/ui_label.h>

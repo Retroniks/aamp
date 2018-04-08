@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: gpu_stub.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/graphics/gpu/gpu_context.h>

@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: glyphcache.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include "glyphcache.h"

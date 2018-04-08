@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: mod_instrument.h
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #pragma once

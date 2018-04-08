@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: commandline.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include "commandline.h"

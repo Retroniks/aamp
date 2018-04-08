@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: audioutil.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include "audioutil.h"

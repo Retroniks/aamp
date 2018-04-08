@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: color.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include "color.h"

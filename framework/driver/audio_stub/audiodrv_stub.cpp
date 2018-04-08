@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: audiodrv_stub.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/audio/audiodrv.h>

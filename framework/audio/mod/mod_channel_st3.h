@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: mod_channel_st3.h
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #pragma once

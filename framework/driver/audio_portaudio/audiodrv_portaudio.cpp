@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: audiodrv_portaudio.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <sdk/portaudio/portaudio.h>

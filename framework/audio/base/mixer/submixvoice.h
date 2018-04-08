@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: submixvoice.h
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #pragma once

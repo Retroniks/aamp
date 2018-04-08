@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: mod_load_mtm.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/base/memory/memory.h>

@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: ui_menu.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #pragma once

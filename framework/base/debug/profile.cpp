@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: profile.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #ifdef F_PROFILE

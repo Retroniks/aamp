@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: string.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <ctype.h>

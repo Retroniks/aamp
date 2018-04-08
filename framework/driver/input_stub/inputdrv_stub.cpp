@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: inputdrv_stub.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/input/inputdrv.h>

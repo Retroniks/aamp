@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: ui_combobox.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/graphics/text/textprocessor.h>

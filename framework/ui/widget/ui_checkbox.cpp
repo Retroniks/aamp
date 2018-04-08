@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: ui_checkbox.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/graphics/text/textprocessor.h>

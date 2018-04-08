@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: inputdrv_winconsole.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/driver/base_win/windows_h_pre.h>

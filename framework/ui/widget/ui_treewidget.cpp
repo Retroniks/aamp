@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: ui_treewidget.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/base/math/math.h>

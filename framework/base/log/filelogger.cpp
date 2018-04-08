@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: filelogger.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include "filelogger.h"

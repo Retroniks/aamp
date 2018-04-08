@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: unittest_filesystem.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/base/types/guid.h>

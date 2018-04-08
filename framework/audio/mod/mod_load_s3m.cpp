@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: mod_load_s3m.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/base/container/array.h>

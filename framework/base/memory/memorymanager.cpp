@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: memorymanager.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <stdlib.h>

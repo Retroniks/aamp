@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: gpu_opengl_programcontext.h
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #pragma once

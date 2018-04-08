@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: ui_flowlayout.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/ui/ui_stylesheet.h>

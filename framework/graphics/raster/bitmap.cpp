@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: bitmap.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <sdk/stb_image/stb_image.h>

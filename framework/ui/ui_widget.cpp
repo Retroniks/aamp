@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: ui_widget.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/base/container/propertyutil.h>

@@ -2,7 +2,7 @@
 // File: dsp_statefilter.cpp
 // Reference: http://musicdsp.org/showone.php?id=23
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #if 0

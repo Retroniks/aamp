@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: dsp_delay.h
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #pragma once

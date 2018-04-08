@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: font.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/base/io/stream.h>

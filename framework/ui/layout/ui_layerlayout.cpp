@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: ui_layerlayout.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/ui/ui_stylesheet.h>

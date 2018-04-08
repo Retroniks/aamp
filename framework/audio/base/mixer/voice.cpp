@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: voice.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/audio/base/audiodrv.h>
@@ -50,9 +50,9 @@ F_INLINE fp32 SampleMonoWaveformCubic(const int16* pData, const int64 Position)
 	const int s3 = pData[iSample + 2];
 
 	// Hermite polynomial
-	const int a = (3 * (s1 - s2) - s0 + s3) / 2;
-	const int b = 2 * s2 + s0 - (5 * s1 + s3) / 2;
-	const int c = (s2 - s0) / 2;
+	const fp32 a = (3.0f * (s1 - s2) - s0 + s3) * 0.5f;
+	const fp32 b = 2.0f * s2 + s0 - (5.0f * s1 + s3) * 0.5f;
+	const fp32 c = (s2 - s0) * 0.5f;
 
 	fp32 Interpolated;
 	Interpolated = a * Fraction + b;

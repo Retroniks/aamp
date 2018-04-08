@@ -2,7 +2,7 @@
 // File: sys_win.cpp
 // Note: All windows specific code goes here
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #ifdef F_PLATFORM_WINDOWS

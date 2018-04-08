@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: staticstring.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include "staticstring.h"

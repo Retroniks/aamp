@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: texture.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <foo/func/bitmap.h>

@@ -2,7 +2,7 @@
 // File: sys_posix.cpp
 // Note: All POSIX system code goes here
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #if defined F_PLATFORM_UNIX

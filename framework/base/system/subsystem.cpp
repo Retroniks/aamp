@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: subsystem.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include "system.h"

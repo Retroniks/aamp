@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: ui_button.h
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #pragma once

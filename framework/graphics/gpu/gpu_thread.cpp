@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: gpu_thread.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include "gpu_context.h"

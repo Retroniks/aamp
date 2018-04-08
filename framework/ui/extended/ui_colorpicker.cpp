@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: ui_colorpicker.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/base/system/system.h>

@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: cpu_cl.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #if defined F_COMPILER_CL

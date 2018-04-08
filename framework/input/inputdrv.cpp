@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: inputdrv.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/base/time/stepinfo.h>

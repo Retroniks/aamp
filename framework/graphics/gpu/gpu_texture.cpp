@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: gpu_texture.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/base/io/layeredfilesystem.h>
