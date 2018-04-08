@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: aamp.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <cstdio>
@@ -1034,7 +1034,7 @@ void AMoudlePlayerApp::RunRegressionTests()
 void AMoudlePlayerApp::RunLoadTests()
 {
 	FBlockFileWriter LogFile("load_test.log");
-	FScopeLogTimer Timer(nullptr, "Finished in %s\n");
+	FScopeLogTimer Timer(nullptr, "\nFinished in %s\n");
 
 	FModuleInfo Info;
 	FModuleSong Song;
@@ -1083,11 +1083,14 @@ void AMoudlePlayerApp::RunLoadTests()
 		FStreamUtil::WriteLine(LogFile, LoadLog.GetLog());
 
 		// Print progress
-		const int Progress = 100 * iSong / (m_Playlist.GetNum() - 1);
-		if (Progress != LastProgress)
+		if (m_Playlist.GetNum() > 1)
 		{
-			printf("\rRunning load test: %i%%", Progress);
-			LastProgress = Progress;
+			const int Progress = 100 * iSong / (m_Playlist.GetNum() - 1);
+			if (Progress != LastProgress)
+			{
+				printf("\rRunning load test: %i%%", Progress);
+				LastProgress = Progress;
+			}
 		}
 	}
 }

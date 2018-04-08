@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: aamp_gui.h
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #pragma once

@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: common.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include "common.h"

@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: mainframe.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/base/io/file.h>

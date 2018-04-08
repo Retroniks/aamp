@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: common.h
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #pragma once
@@ -15,7 +15,7 @@
 #endif
 
 #define AAMP_VERSION "v2.0.0-alpha " AAMP_ARCH
-#define AAMP_AUTHOR "Markus Buretorp (markus.buretorp@gmail.com)"
+#define AAMP_AUTHOR "Marcus Buretorp (markus.buretorp@gmail.com)"
 #define AAMP_DATE __DATE__ " " __TIME__
 
 const FPath& AGetUserProfileDirectory();

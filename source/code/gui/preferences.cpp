@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: preferences.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/ui/ui.h>
