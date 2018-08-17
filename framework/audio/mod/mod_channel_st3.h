@@ -120,7 +120,7 @@ public:
 		{
 			m_iLastInstrument = m_Note.m_iInstrument;
 
-			if (IsValidInstrumentSample(m_iLastInstrument, 0))
+			if (IsValidInstrument(m_iLastInstrument))
 			{
 				SetActiveInstrumentSample(m_iLastInstrument, 0);
 				ResetInstrument();

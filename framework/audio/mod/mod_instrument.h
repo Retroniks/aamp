@@ -86,8 +86,10 @@ public:
 	// Destroy all samples
 	void DestroySamples();
 
-	// Returns true if the specified index is a valid sample index
+	// Returns true if the specified index is a valid sample
 	bool IsValidSample(int iSample) const;
+	// Returns true if the specified index is a valid sample index
+	bool IsValidSampleIndex(int iSample) const { return m_Samples.IsValidIndex(iSample); }
 	// Returns true if this instrument have volume envelope enabled
 	bool HasVolumeEnvelope() const { return m_VolumeEnvelope.m_Flags & ENVELOPE_FLAG_ON; }
 	// Returns true if this instrument have panning envelope enabled

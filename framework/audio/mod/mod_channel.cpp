@@ -255,7 +255,7 @@ void FModuleChannel::SetPeriodAdd2(int Add)
 void FModuleChannel::SetActiveInstrumentSample(int iInstrument, int iSample)
 {
 	F_ASSERT(m_pSong->IsValidInstrument(iInstrument));
-	F_ASSERT(m_pSong->GetInstrument(iInstrument).IsValidSample(iSample));
+	F_ASSERT(m_pSong->GetInstrument(iInstrument).IsValidSampleIndex(iSample));
 
 	m_iActiveInstrument = iInstrument;
 	m_pInstrument = &m_pSong->GetInstrument(iInstrument);
