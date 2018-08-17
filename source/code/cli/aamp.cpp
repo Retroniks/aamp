@@ -1024,7 +1024,7 @@ void AMoudlePlayerApp::RunRegressionTests()
 	}
 
 	if (nFailed > 0)
-		FLog::Error("\n%i tests failed!\n", nFailed);
+		FLog::Error("\n%i tests failed!", nFailed);
 }
 
 // ----------------------------------------------------------------
