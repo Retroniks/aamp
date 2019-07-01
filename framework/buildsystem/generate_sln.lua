@@ -89,7 +89,7 @@ function GenerateVisualStudioProject(name, source_path, user_filters, buildinfo)
 	files = TableFlatten(files)
 
 	WriteLine( vcxproj, '<?xml version="1.0" encoding="utf-8"?>' )
-	WriteLine( vcxproj, '<Project DefaultTargets="Build" ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">' )
+	WriteLine( vcxproj, '<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">' )
 	WriteLine( vcxproj, '  <ItemGroup Label="ProjectConfigurations">' )
 	for cid,config in pairs(BuildSystem.configs) do
 		for tid,target in pairs(BuildSystem.targets) do
@@ -110,6 +110,7 @@ function GenerateVisualStudioProject(name, source_path, user_filters, buildinfo)
 	WriteLine( vcxproj, '  </ItemGroup>	' )
 
 	WriteLine( vcxproj, '  <PropertyGroup Label="Globals">' )
+        WriteLine( vcxproj, '    <VCProjectVersion>16.0</VCProjectVersion>' )
 	WriteLine( vcxproj, '    <ProjectGuid>{%s}</ProjectGuid>', project['guid'] )
 	WriteLine( vcxproj, '    <Keyword>MakeFileProj</Keyword>' )
 	WriteLine( vcxproj, '    <ProjectName>%s</ProjectName>', project['name'] )
@@ -120,7 +121,7 @@ function GenerateVisualStudioProject(name, source_path, user_filters, buildinfo)
 		for tid,target in pairs(BuildSystem.targets) do
 			WriteLine( vcxproj, '  <PropertyGroup Condition="\'$(Configuration)|$(Platform)\'==\'%s-%s|Win32\'" Label="Configuration">', config.name, target.name )
 			WriteLine( vcxproj, '    <ConfigurationType>Makefile</ConfigurationType>' )
-			WriteLine( vcxproj, '    <PlatformToolset>v141</PlatformToolset>' )
+			WriteLine( vcxproj, '    <PlatformToolset>v142</PlatformToolset>' )
 			WriteLine( vcxproj, '    <CharacterSet>Unicode</CharacterSet>' )
 			WriteLine( vcxproj, '  </PropertyGroup>' )
 		end
@@ -238,8 +239,8 @@ function GenerateVisualStudioSolution(name, projects)
 	print("Generating Visual Studio solution: " .. filename)
 
 	WriteLine( sln, 'Microsoft Visual Studio Solution File, Format Version 12.00' )
-	WriteLine( sln, '# Visual Studio 15' )
-	WriteLine( sln, 'VisualStudioVersion = 15.0.26430.6' )
+	WriteLine( sln, '# Visual Studio 16' )
+	WriteLine( sln, 'VisualStudioVersion = 16.0.28803.352' )
 	WriteLine( sln, 'MinimumVisualStudioVersion = 10.0.40219.1' )
 
 	for _, project in pairs( projects ) do

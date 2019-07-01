@@ -12,7 +12,7 @@ function ExecuteWindowsTarget(x64)
 	SetDriversCLMod(target.settings)
 
 	-- Visual Studio base path
-	local msvc_path = "%ProgramFiles(x86)%/Microsoft Visual Studio/2017/"
+	local msvc_path = "%ProgramFiles(x86)%/Microsoft Visual Studio/2019/"
 
 	-- Figure out which edition of Visual Studio is installed and append to path
 	msvc_path = PathJoin(msvc_path, io.popen('dir "' .. msvc_path .. '" /b /ad'):lines()())
@@ -23,7 +23,7 @@ function ExecuteWindowsTarget(x64)
 	msvc_path = msvc_path .. "/"
 
 	-- Windows SDK paths
-	local winsdk_format = "%%ProgramFiles(x86)%%/Windows Kits/10/%s/10.0.15063.0/"
+	local winsdk_format = "%%ProgramFiles(x86)%%/Windows Kits/10/%s/10.0.17763.0/"
 	local winsdk_lib_path = string.format(winsdk_format, "Lib")
 	local winsdk_include_path = string.format(winsdk_format, "Include")
 
