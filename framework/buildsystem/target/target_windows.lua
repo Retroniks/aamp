@@ -23,7 +23,7 @@ function ExecuteWindowsTarget(x64)
 	msvc_path = msvc_path .. "/"
 
 	-- Windows SDK paths
-	local winsdk_format = "%%ProgramFiles(x86)%%/Windows Kits/10/%s/10.0.17763.0/"
+	local winsdk_format = "%%ProgramFiles(x86)%%/Windows Kits/10/%s/10.0.18362.0/"
 	local winsdk_lib_path = string.format(winsdk_format, "Lib")
 	local winsdk_include_path = string.format(winsdk_format, "Include")
 
