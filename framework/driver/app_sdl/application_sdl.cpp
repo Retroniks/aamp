@@ -51,11 +51,19 @@ static int SDLEventFilter(void* pUserdata, SDL_Event* pEvent)
 // ----------------------------------------------------------------
 bool FApplication::Initialize(int nArgs, const char** ppArgs, LOptions Options)
 {
-#ifdef F_DEBUG
-	SDL_version Version;
-	SDL_GetVersion(&Version);
-	FLog::DebugInfo("SDL version %i.%i.%i", Version.major, Version.minor, Version.patch);
-#endif
+	// Log version	
+	{
+		SDL_version CompiledVersion;
+		SDL_version RuntimeVersion;
+
+		SDL_VERSION(&CompiledVersion);
+		SDL_GetVersion(&RuntimeVersion);
+
+		FLog::Info("[SDLApp] Using SDL %d.%d.%d (%d.%d.%d)",
+			CompiledVersion.major, CompiledVersion.minor, CompiledVersion.patch,
+			RuntimeVersion.major, RuntimeVersion.minor, RuntimeVersion.patch
+		);
+	}
 
 	// Init SDL video subsystem
 	SDL_Init(SDL_INIT_VIDEO);
