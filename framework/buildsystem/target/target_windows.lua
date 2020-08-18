@@ -1,10 +1,6 @@
 ImportTarget("target_common.lua")
 
--- -----------------------------------------------------------------
--- Function:	ExecuteWindowsTarget
--- Description: N/A
--- -----------------------------------------------------------------
-function ExecuteWindowsTarget(x64)
+function Target.Execute()
 	local function Stringify(x)
 		return '"' .. x .. '"'
 	end
@@ -27,23 +23,12 @@ function ExecuteWindowsTarget(x64)
 	local winsdk_lib_path = string.format(winsdk_format, "Lib")
 	local winsdk_include_path = string.format(winsdk_format, "Include")
 
-	if x64 then
-		rawset(target.settings, "target_64bit", true)
-		target.settings.cc.defines:Add("F_CPU_FEATURE_64BIT=1")
-		target.settings.link.libpath:Add(msvc_path .. "lib/x64")
-		target.settings.link.libpath:Add(PathJoin(winsdk_lib_path, "um/x64"))
-		target.settings.link.libpath:Add(PathJoin(winsdk_lib_path, "ucrt/x64"))
-		msvc_path = PathJoin(msvc_path, "bin/HostX64/x64/")
-	else
-		rawset(target.settings, "target_64bit", false)
-		target.settings.config_ext = "32"
-		target.settings.cc.flags:Add("/arch:SSE2")	-- SSE required for fast int-float conversions
-		target.settings.cc.defines:Add("F_CPU_FEATURE_32BIT=1")
-		target.settings.link.libpath:Add(msvc_path .. "lib/x86")
-		target.settings.link.libpath:Add(PathJoin(winsdk_lib_path, "um/x86"))
-		target.settings.link.libpath:Add(PathJoin(winsdk_lib_path, "ucrt/x86"))
-		msvc_path = PathJoin(msvc_path, "bin/HostX86/x86/")
-	end
+	rawset(target.settings, "target_64bit", true)
+	target.settings.cc.defines:Add("F_CPU_FEATURE_64BIT=1")
+	target.settings.link.libpath:Add(msvc_path .. "lib/x64")
+	target.settings.link.libpath:Add(PathJoin(winsdk_lib_path, "um/x64"))
+	target.settings.link.libpath:Add(PathJoin(winsdk_lib_path, "ucrt/x64"))
+	msvc_path = PathJoin(msvc_path, "bin/HostX64/x64/")
 
 	target.settings.cc.includes:Add(PathJoin(winsdk_include_path, "um"))
 	target.settings.cc.includes:Add(PathJoin(winsdk_include_path, "ucrt"))
