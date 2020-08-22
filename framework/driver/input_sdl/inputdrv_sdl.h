@@ -17,7 +17,7 @@ class FInputDriver_SDL : public FInputDriver
 public:
 	~FInputDriver_SDL() { Uninstall(); }
 
-	virtual bool Install(bool bSupportGameController) override;
+	virtual bool Install(int Flags) override;
 	virtual void Uninstall() override { }
 
 	virtual void StartTextInput() override { }

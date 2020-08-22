@@ -98,11 +98,13 @@ static int TranslateSDLScanCode(SDL_Scancode Scancode)
 // Function:	Install
 // Description: N/A
 // ----------------------------------------------------------------
-bool FInputDriver_SDL::Install(bool bSupportGameController)
+bool FInputDriver_SDL::Install(int Flags)
 {
-	// Init SDL input subsystem
-	if (bSupportGameController)
+	if (Flags & F_INPUT_FLAG_GAMECONTROLLER)
 		SDL_Init(SDL_INIT_GAMECONTROLLER);
+
+	if (Flags & F_INPUT_FLAG_FOCUS_CLICKTHROUGH)
+		SDL_SetHint(SDL_HINT_MOUSE_FOCUS_CLICKTHROUGH, "1");
 
 	return true;
 }

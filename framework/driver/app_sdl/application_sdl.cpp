@@ -73,7 +73,7 @@ bool FApplication::Initialize(int nArgs, const char** ppArgs, LOptions Options)
 #endif
 
 	m_InputDrv.Reset(new FInputDriver_SDL);
-	m_InputDrv->Install(Options.m_bSupportGameController);
+	m_InputDrv->Install(Options.m_InputInstallFlags);
 
 	return true;
 }

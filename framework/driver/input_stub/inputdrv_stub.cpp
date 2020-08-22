@@ -16,7 +16,7 @@ class FInputDriver_Stub : public FInputDriver
 
 public:
 	// Install driver
-	virtual bool Install(bool bSupportGameController) override { return true; }
+	virtual bool Install(int Flags) override { return true; }
 	// Uninstall driver
 	virtual void Uninstall() override { }
 

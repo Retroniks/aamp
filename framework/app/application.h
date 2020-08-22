@@ -27,10 +27,8 @@ class FApplication : public FSubsystem
 public:
 	struct LOptions
 	{
-		LOptions() : m_bSupportGameController(false) { }
-
-		// Support game controller input devices
-		bool m_bSupportGameController;
+		// FInputInstallFlags
+		int m_InputInstallFlags = 0;
 	};
 
 	FApplication();
