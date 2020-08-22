@@ -118,22 +118,25 @@ ivec2 FDefaultCanvas::PaintText(const FCanvasRect& LayoutRect, const FString& Te
 	if (nTextGeometry > 0)
 	{
 		LBatch* pBatch = AllocBatch(BATCHTYPE_QUAD, m_GlyphCache.GetTexture(), Color, BlendMode);
-		for (int i = 0; i < nTextGeometry; i++)
-		{
-			const FTextProcessor::LTextGeometry& TextGeometry = m_TextGeometry[i];
-			if (TextGeometry.m_Type == FTextProcessor::GEOMETRY_GLYPH)
-				AddQuad(pBatch, ivec2(TextGeometry.m_Min), ivec2(TextGeometry.m_Max), ivec2(TextGeometry.m_MinUV), ivec2(TextGeometry.m_MaxUV));
-		}
-
-		if (pTextEditParams)
+		if (pBatch)
 		{
 			for (int i = 0; i < nTextGeometry; i++)
 			{
 				const FTextProcessor::LTextGeometry& TextGeometry = m_TextGeometry[i];
-				if (TextGeometry.m_Type == FTextProcessor::GEOMETRY_CARET)
-					PaintRect(FCanvasRect::PositionConstruct(ivec2(TextGeometry.m_Min), ivec2(TextGeometry.m_Max)), Color, BlendMode);
-				else if (TextGeometry.m_Type == FTextProcessor::GEOMETRY_SELECTION)
-					PaintRect(FCanvasRect::PositionConstruct(ivec2(TextGeometry.m_Min), ivec2(TextGeometry.m_Max)), pTextEditParams->m_SelectionColor, BlendMode);
+				if (TextGeometry.m_Type == FTextProcessor::GEOMETRY_GLYPH)
+					AddQuad(pBatch, ivec2(TextGeometry.m_Min), ivec2(TextGeometry.m_Max), ivec2(TextGeometry.m_MinUV), ivec2(TextGeometry.m_MaxUV));
+			}
+
+			if (pTextEditParams)
+			{
+				for (int i = 0; i < nTextGeometry; i++)
+				{
+					const FTextProcessor::LTextGeometry& TextGeometry = m_TextGeometry[i];
+					if (TextGeometry.m_Type == FTextProcessor::GEOMETRY_CARET)
+						PaintRect(FCanvasRect::PositionConstruct(ivec2(TextGeometry.m_Min), ivec2(TextGeometry.m_Max)), Color, BlendMode);
+					else if (TextGeometry.m_Type == FTextProcessor::GEOMETRY_SELECTION)
+						PaintRect(FCanvasRect::PositionConstruct(ivec2(TextGeometry.m_Min), ivec2(TextGeometry.m_Max)), pTextEditParams->m_SelectionColor, BlendMode);
+				}
 			}
 		}
 	}
@@ -148,7 +151,8 @@ ivec2 FDefaultCanvas::PaintText(const FCanvasRect& LayoutRect, const FString& Te
 void FDefaultCanvas::PaintLine(const ivec2& p0, const ivec2& p1, const FColor32& Color, FGpuBlendMode BlendMode)
 {
 	LBatch* pBatch = AllocBatch(BATCHTYPE_LINE, nullptr, F_COLOR_WHITE, BlendMode);
-	AddLine(pBatch, p0, p1, Color);
+	if (pBatch)
+		AddLine(pBatch, p0, p1, Color);
 }
 
 // ----------------------------------------------------------------
@@ -167,7 +171,8 @@ void FDefaultCanvas::PaintRect(const FCanvasRect& Rect, const FColor32& Color, F
 void FDefaultCanvas::PaintTextureTiled(const FCanvasRect& Rect, const FCanvasRect& RectUV, FGpuTexture* pTexture, const FColor32& Color, FGpuBlendMode BlendMode)
 {
 	LBatch* pBatch = AllocBatch(BATCHTYPE_QUAD_TILED, pTexture, Color, BlendMode);
-	AddQuad(pBatch, Rect.GetTopLeftPosition(), Rect.GetBottomRightPosition(), RectUV.GetTopLeftPosition(), RectUV.GetBottomRightPosition());
+	if (pBatch)
+		AddQuad(pBatch, Rect.GetTopLeftPosition(), Rect.GetBottomRightPosition(), RectUV.GetTopLeftPosition(), RectUV.GetBottomRightPosition());
 }
 
 // ----------------------------------------------------------------
@@ -177,7 +182,8 @@ void FDefaultCanvas::PaintTextureTiled(const FCanvasRect& Rect, const FCanvasRec
 void FDefaultCanvas::PaintTextureStretched(const FCanvasRect& Rect, const FCanvasRect& RectUV, FGpuTexture* pTexture, const FColor32& Color, FGpuBlendMode BlendMode)
 {
 	LBatch* pBatch = AllocBatch(BATCHTYPE_QUAD, pTexture, Color, BlendMode);
-	AddQuad(pBatch, Rect.GetTopLeftPosition(), Rect.GetBottomRightPosition(), RectUV.GetTopLeftPosition(), RectUV.GetBottomRightPosition());
+	if (pBatch)
+		AddQuad(pBatch, Rect.GetTopLeftPosition(), Rect.GetBottomRightPosition(), RectUV.GetTopLeftPosition(), RectUV.GetBottomRightPosition());
 }
 
 // ----------------------------------------------------------------
@@ -187,7 +193,8 @@ void FDefaultCanvas::PaintTextureStretched(const FCanvasRect& Rect, const FCanva
 void FDefaultCanvas::PaintComplex(const FCanvasRect& Rect, const FCanvasRect& RectUV, const FGpuAttrib* pAttrib, const FColor32& Color)
 {
 	LBatch* pBatch = AllocBatch(pAttrib, Color);
-	AddQuad(pBatch, Rect.GetTopLeftPosition(), Rect.GetBottomRightPosition(), RectUV.GetTopLeftPosition(), RectUV.GetBottomRightPosition());
+	if (pBatch)
+		AddQuad(pBatch, Rect.GetTopLeftPosition(), Rect.GetBottomRightPosition(), RectUV.GetTopLeftPosition(), RectUV.GetBottomRightPosition());
 }
 
 // ----------------------------------------------------------------
@@ -458,8 +465,10 @@ FDefaultCanvas::LBatch* FDefaultCanvas::AllocBatch(LBatchType Type, FGpuTexture*
 			return &rBatch;
 	}
 
+	if (m_nBatches >= m_Batches.GetNum())
+		return nullptr;
+
 	// Allocate new batch
-	F_ASSERT(m_nBatches < m_Batches.GetNum());
 	LBatch& rBatch = m_Batches[m_nBatches++];
 	rBatch.m_Type = Type;
 	rBatch.m_Viewport = Viewport;
