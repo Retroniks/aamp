@@ -6,13 +6,6 @@ sequential:
 },
 sequential:
 {
-	"Key": "Volume",
-	"Value": float "1",
-	"bHidden": bool "true"
-},
-
-sequential:
-{
 	"Key": "Theme",
 	"Value": int "0",
 	"bHidden": bool "true",
@@ -55,6 +48,17 @@ sequential:
 			"Stripe"
 		]
 	}
+},
+sequential:
+{
+	"Key": "LimitFPS",
+	"DisplayName": "Limit FPS",
+	"Value": bool "false"
+},
+// Playback
+sequential:
+{
+	"Key": "Playback"
 },
 sequential:
 {
@@ -113,7 +117,7 @@ sequential:
 sequential:
 {
 	"Key": "MODFrequency",
-	"DisplayName": "Frequency",
+	"DisplayName": "Region",
 	"Value": int "0",
 
 	"Widget":

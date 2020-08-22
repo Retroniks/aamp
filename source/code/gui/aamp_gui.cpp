@@ -45,29 +45,14 @@ const FCommandLine::LDeclaration g_CommandLineDecl =
 const FStaticString g_aAudioAPI[2] = { "FAudioDriver_PortAudio", "FAudioDriver_SDL" };
 
 // ----------------------------------------------------------------
-// Function:	AModulePlayerGUIApp
-// Description: N/A
-// ----------------------------------------------------------------
-AModulePlayerGUIApp::AModulePlayerGUIApp()
-{
-	m_Volume = 1.0f; // Linear
-	m_GainReduction = -10.0f; // dB
-}
-
-// ----------------------------------------------------------------
-// Function:	~AModulePlayerGUIApp
-// Description: N/A
-// ----------------------------------------------------------------
-AModulePlayerGUIApp::~AModulePlayerGUIApp()
-{
-}
-
-// ----------------------------------------------------------------
 // Function:	Initialize
 // Description: N/A
 // ----------------------------------------------------------------
 bool AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Options)
 {
+	// Allow mouse click events when focus clicking window
+	Options.m_InputInstallFlags |= F_INPUT_FLAG_FOCUS_CLICKTHROUGH;
+
 	if (!LSuperClass::Initialize(nArgs, ppArgs, Options))
 		return false;
 
@@ -102,7 +87,7 @@ bool AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Op
 		if (!LoadPropertyMap("ui/layout/main.ui", MainFrameLayout))
 			return false;
 
-		m_Canvas.Reset(new FDefaultCanvas(128));
+		m_Canvas.Reset(new FDefaultCanvas(256));
 		m_UserInterface.Reset(new FUserInterface);
 
 		m_MainFrame = m_UserInterface->InstanceLayout(MainFrameLayout);
@@ -218,7 +203,7 @@ void AModulePlayerGUIApp::Update(const FStepInfo& StepInfo)
 	LSuperClass::Update(StepInfo);
 
 	const bool bFocus = m_MainWindow->HaveMouseFocus() || m_MainWindow->HaveKeyboardFocus();
-	SetMaxFPS(bFocus ? 65 : 35);
+	SetMaxFPS(bFocus ? m_MaxFPSInFocus : m_MaxFPSNotInFocus);
 
 	if (m_AudioDriver->GetMixer().CheckClipStatus())
 	{
@@ -420,6 +405,17 @@ void AModulePlayerGUIApp::ApplyPreferences()
 	const auto Visualization = m_Preferences.ReturnPropertyValue<int>("VISUALIZATION");
 	const auto ModFrequency = m_Preferences.ReturnPropertyValue<int>("MODFREQUENCY");
 	const auto ModStereoSeparation = m_Preferences.ReturnPropertyValue<int>("MODSTEREOSEPARATION");
+
+	if (m_Preferences.ReturnPropertyValue<bool>("LIMITFPS"))
+	{
+		m_MaxFPSInFocus = 65;
+		m_MaxFPSNotInFocus = 25;
+	}
+	else
+	{
+		m_MaxFPSInFocus = 65;
+		m_MaxFPSNotInFocus = 65;
+	}
 
 	// Verify
 	if (iAPI < 0 || iAPI >= F_STATICARRAYLENGTH(g_aAudioAPI) ||

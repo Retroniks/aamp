@@ -28,9 +28,6 @@ class AModulePlayerGUIApp : public FApplication, public FWindowCallbacks
 	F_CLASS_DECLARE(AModulePlayerGUIApp, FApplication);
 
 public:
-	AModulePlayerGUIApp();
-	~AModulePlayerGUIApp();
-
 	virtual bool Initialize(int nArgs, const char** ppArgs, LOptions) override;
 	virtual void Finalize() override;
 	virtual void Update(const FStepInfo&) override;
@@ -84,6 +81,9 @@ private:
 	FPropertyMapStringKey m_DefaultPreferences;
 	FPropertyMapStringKey m_PreferencesTemplate;
 
-	fp32 m_Volume;
-	fp32 m_GainReduction;
+	fp32 m_Volume = 1.0f; // Linear
+	fp32 m_GainReduction = -10.0f; // dB
+
+	int m_MaxFPSInFocus = 0;
+	int m_MaxFPSNotInFocus = 0;
 };
