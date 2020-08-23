@@ -377,7 +377,7 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 // ----------------------------------------------------------------
 bool AChannelView::OnMouseDoubleClick(const FInputState& InputState, int Button)
 {
-	if (Button == 0)
+	if (Button == 0 && m_pPlayer)
 	{
 		const int iChannel = GetArranged().GetLocalPosition(InputState.GetMousePosition()).x / ColumnWidth - 1;
 		if (iChannel >= 0 && iChannel < m_pPlayer->GetNumChannels())

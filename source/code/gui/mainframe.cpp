@@ -1231,7 +1231,7 @@ bool AMainFrame::Event_OnPreferencesCreated(FUserInterface*, const FSharedPtr<FW
 // ----------------------------------------------------------------
 bool AMainFrame::Event_OnPreferencesRestored(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
 {
-	ShowMessage("Notification", "Preferences was restored to default");
+	ShowMessage("Notification", "Preferences restored");
 
 	return true;
 }
