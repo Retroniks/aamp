@@ -42,6 +42,12 @@ void FMixer::Initialize(uint nChannels, uint SampleRate)
 	m_Context.m_SampleRate = SampleRate;
 	m_Context.m_SampleRateRcp = (uint64(1) << (F_MIXER_FRACTION_BITS + F_MIXER_SAMPLE_RATE_RCP_BITS)) / SampleRate;
 	m_Context.m_MeanSquareFollower.Initialize(SampleRate, 1.0f / 192.0f, 1.0f / 32.0f);
+
+	for (auto& DSPWeakPtr : m_RegisteredDSP)
+	{
+		if (auto DSP = DSPWeakPtr.Lock())
+			DSP->Reset(m_Context);
+	}
 }
 
 // ----------------------------------------------------------------
@@ -97,5 +103,18 @@ void FMixer::Mix(fp32* pBuffer, uint nFrames)
 
 			*pBuffer++ = Sample;
 		}
+	}
+}
+
+// ----------------------------------------------------------------
+// Class:		RegisterDSP
+// Description: N/A
+// ----------------------------------------------------------------
+void FMixer::RegisterDSP(const FSharedPtr<FMixerDSP>& DSP)
+{
+	if (m_RegisteredDSP.Find(DSP) == F_ARRAY_INVALID_POSITION)
+	{
+		m_RegisteredDSP.PushBack(DSP);
+		DSP->Reset(m_Context);
 	}
 }

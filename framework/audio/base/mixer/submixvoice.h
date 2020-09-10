@@ -8,6 +8,7 @@
 
 #include <framework/base/container/array.h>
 #include <framework/base/concurrency/mutex.h>
+#include "dsp.h"
 
 class FVoice;
 struct FMixerContext;
@@ -54,6 +55,10 @@ public:
 	void SetEnabled(bool bEnabled) { m_bEnabled = bEnabled; }
 	// Set mixer callback, pass nullptr to disable
 	void SetMusicCallback(FMusicCallback*);
+	// Set DSP effect
+	void SetDSP(const FSharedPtr<FMixerDSP>& DSP);
+	// Returns the active DSP effect
+	FSharedPtr<FMixerDSP> GetDSP() const;
 	// Returns true if enabled
 	bool IsEnabled() const { return m_bEnabled; }
 
@@ -70,6 +75,7 @@ private:
 	void Remove(FSubmixVoice*);
 
 private:
+	FSharedPtr<FMixerDSP> m_DSP;
 	FArrayPOD<FSubmixVoice*> m_SubmixVoices;
 	FArrayPOD<FVoice*> m_Voices;
 	FArrayPOD<fp32> m_SubmixBuffer;

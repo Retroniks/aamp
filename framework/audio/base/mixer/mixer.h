@@ -7,8 +7,11 @@
 #pragma once
 
 #include <framework/base/types/uniqueptr.h>
+#include <framework/base/types/sharedptr.h>
+#include <framework/base/container/array.h>
 #include <framework/base/concurrency/mutex.h>
 #include "envelopefollower.h"
+#include "dsp.h"
 
 class FVoice;
 class FSubmixVoice;
@@ -47,6 +50,9 @@ public:
 	// Mix audio
 	void Mix(fp32* pBuffer, uint nFrames);
 
+	// Register a DSP effect
+	void RegisterDSP(const FSharedPtr<FMixerDSP>&);
+
 	// Enable or disable clip detection
 	void SetClipDetection(bool bEnabled) { m_bClipDetection = bEnabled; }
 	// Returns true if the output signal previously have been clipped and then resets the status
@@ -59,6 +65,7 @@ public:
 
 private:
 	FUniquePtr<FSubmixVoice> m_MasterSubmixVoice;
+	FArray<FWeakPtr<FMixerDSP>> m_RegisteredDSP;
 	FMixerContext m_Context;
 	FMutex m_Mutex;
 	uint64 m_SampleRateFactor;

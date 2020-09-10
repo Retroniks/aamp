@@ -11,7 +11,6 @@
 #include <framework/base/concurrency/mutex.h>
 #include <framework/audio/base/audiodrv.h>
 #include <framework/audio/base/mixer/mixer.h>
-#include <framework/audio/base/mixer/mixerdsp.h>
 
 // ----------------------------------------------------------------
 // Class:		FAudioDriver_SDL

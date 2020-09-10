@@ -93,9 +93,9 @@ function GenerateVisualStudioProject(name, source_path, user_filters, buildinfo)
 	WriteLine( vcxproj, '  <ItemGroup Label="ProjectConfigurations">' )
 	for cid,config in pairs(BuildSystem.configs) do
 		for tid,target in pairs(BuildSystem.targets) do
-			WriteLine( vcxproj, '    <ProjectConfiguration Include="%s-%s|Win32">', config.name, target.name )
+			WriteLine( vcxproj, '    <ProjectConfiguration Include="%s-%s|Win64">', config.name, target.name )
 			WriteLine( vcxproj, '      <Configuration>%s-%s</Configuration>', config.name, target.name )
-			WriteLine( vcxproj, '      <Platform>Win32</Platform>', target.name )
+			WriteLine( vcxproj, '      <Platform>Win64</Platform>', target.name )
 			WriteLine( vcxproj, '    </ProjectConfiguration>' )
 		end
 	end
@@ -119,7 +119,7 @@ function GenerateVisualStudioProject(name, source_path, user_filters, buildinfo)
 	WriteLine( vcxproj, '  <Import Project="$(VCTargetsPath)\\Microsoft.Cpp.Default.props" />' )
 	for cid,config in pairs(BuildSystem.configs) do
 		for tid,target in pairs(BuildSystem.targets) do
-			WriteLine( vcxproj, '  <PropertyGroup Condition="\'$(Configuration)|$(Platform)\'==\'%s-%s|Win32\'" Label="Configuration">', config.name, target.name )
+			WriteLine( vcxproj, '  <PropertyGroup Condition="\'$(Configuration)|$(Platform)\'==\'%s-%s|Win64\'" Label="Configuration">', config.name, target.name )
 			WriteLine( vcxproj, '    <ConfigurationType>Makefile</ConfigurationType>' )
 			WriteLine( vcxproj, '    <PlatformToolset>v142</PlatformToolset>' )
 			WriteLine( vcxproj, '    <CharacterSet>Unicode</CharacterSet>' )
@@ -141,7 +141,7 @@ function GenerateVisualStudioProject(name, source_path, user_filters, buildinfo)
 				local cmd_clean = cmd_base .. " -c"
 				local cmd_rebuild = cmd_base .. " -f"
 
-				WriteLine( vcxproj, '  <PropertyGroup Condition="\'$(Configuration)|$(Platform)\'==\'%s-%s|Win32\'">', cid, tid )
+				WriteLine( vcxproj, '  <PropertyGroup Condition="\'$(Configuration)|$(Platform)\'==\'%s-%s|Win64\'">', cid, tid )
 				WriteLine( vcxproj, '    <NMakeBuildCommandLine>%s</NMakeBuildCommandLine>', cmd_build )
 				WriteLine( vcxproj, '    <NMakeReBuildCommandLine>%s</NMakeReBuildCommandLine>', cmd_rebuild )
 				WriteLine( vcxproj, '    <NMakeCleanCommandLine>%s</NMakeCleanCommandLine>', cmd_clean )
@@ -264,9 +264,9 @@ function GenerateVisualStudioSolution(name, projects)
 	for _,project in pairs(projects) do
 		for cid,config in pairs(BuildSystem.configs) do
 			for tid,target in pairs(BuildSystem.targets) do
-				WriteLine( sln, '		{%s}.%s|%s.ActiveCfg = %s-%s|Win32', project['guid'], config.name, target.name, config.name, target.name )
+				WriteLine( sln, '		{%s}.%s|%s.ActiveCfg = %s-%s|Win64', project['guid'], config.name, target.name, config.name, target.name )
 				if project['build'] then --and ( InTable( tid, project['platforms'] ) or tid == 'all' ) then
-					WriteLine( sln, '		{%s}.%s|%s.Build.0 = %s-%s|Win32', project['guid'], config.name, target.name, config.name, target.name )
+					WriteLine( sln, '		{%s}.%s|%s.Build.0 = %s-%s|Win64', project['guid'], config.name, target.name, config.name, target.name )
 				end
 			end
 		end

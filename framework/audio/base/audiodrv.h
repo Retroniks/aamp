@@ -10,6 +10,12 @@
 
 class FMixer;
 
+// Constants
+enum
+{
+	F_AUDIO_MAX_CHANNELS = 2
+};
+
 // Audio formats
 enum class FAudioFormat
 {
