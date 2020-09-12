@@ -382,10 +382,7 @@ bool FPath::CreateDirectoriesOnDisk() const
 		const FString Directories = m_Path.GetSubstring(0, iPosition);
 
 		if (!FFileSystem::DirectoryExists(Directories) && !FFileSystem::DirectoryCreate(Directories))
-		{
-			FLog::Warning("Failed to create directory '%s'", Directories.GetPtr());
 			return false;
-		}
 
 		F_ASSERT(FFileSystem::DirectoryExists(Directories));
 	}
