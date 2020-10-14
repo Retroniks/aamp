@@ -79,6 +79,7 @@ F_INLINE v128 v128_RcpEst			(v128 v);
 F_INLINE v128 v128_Sqrt				(v128 v);
 F_INLINE v128 v128_RSqrt			(v128 v);
 F_INLINE v128 v128_RSqrtEst			(v128 v);
+F_INLINE v128 v128_Abs				(v128 v);
 F_INLINE v128 v128_Min				(v128 v1, v128 v2);
 F_INLINE v128 v128_Max				(v128 v1, v128 v2);
 
@@ -466,6 +467,22 @@ F_INLINE v128 v128_RSqrtEst(v128 v)
 	return _mm_rsqrt_ps(v);
 #else
 	return v128_Construct(FMath::SqrtRcp(v.f32[0]), FMath::SqrtRcp(v.f32[1]), FMath::SqrtRcp(v.f32[2]), FMath::SqrtRcp(v.f32[3]));
+#endif
+}
+
+/*
+	Function: v128_Abs
+		Element wise absolute value
+*/
+F_INLINE v128 v128_Abs(v128 v)
+{
+#if defined SIMD_ALTIVEC
+	return vec_abs(v);
+#elif defined SIMD_SSE
+	const __m128 Mask = _mm_set1_ps(-0.0f);
+	return _mm_andnot_ps(Mask, v);
+#else
+	return v128_Construct(FMath::Abs(v.f32[0]), FMath::Abs(v.f32[1]), FMath::Abs(v.f32[2]), FMath::Abs(v.f32[3]));
 #endif
 }
 

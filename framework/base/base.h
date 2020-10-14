@@ -28,12 +28,14 @@
 #	define F_ALIGN(Align)						__attribute__ ((aligned (Align)))
 #	define F_RESTRICT							__restrict__
 #	define F_FUNCTION							__func__
+#	define F_PRAGMA_LOOP_NOVECTOR				_Pragma("clang loop vectorize(disable)")
 #elif defined F_COMPILER_CL
 #	define F_INLINE								__forceinline
 #	define F_NOINLINE							__declspec(noinline)
 #	define F_ALIGN(Align)						__declspec(align(Align))
 #	define F_RESTRICT							__restrict
 #	define F_FUNCTION							__FUNCTION__
+#	define F_PRAGMA_LOOP_NOVECTOR				__pragma(loop(no_vector))
 #else
 #	error "Unsupported compiler"
 #endif
@@ -52,6 +54,7 @@
 const fp32 		F_FP32_PMIN						= FLT_MIN;
 const fp32 		F_FP32_PMAX						= FLT_MAX;
 const fp32 		F_FP32_EPSILON					= FLT_EPSILON;
+const fp32 		F_FP32_SMALL_NUMBER				= 1e-4f;
 const fp32		F_FP32_INF						= (fp32)DBL_MAX;
 const fp32		F_FP32_NINF						= (fp32)-DBL_MAX;
 const fp64 		F_FP64_PMIN						= DBL_MIN;

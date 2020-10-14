@@ -59,6 +59,19 @@ public:
 	static uint32 RoundNextPow2(uint32);
 
 	// ----------------------------------------------------------------
+	// Comparison
+
+	// Returns true the specified values are almost equal
+	static bool AlmostEqual(fp32 a, fp32 b, fp32 Epsilon = F_FP32_SMALL_NUMBER);
+	// Returns true the specified values are almost equal
+	static bool AlmostEqual(fp64 a, fp64 b, fp64 Epsilon = F_FP32_SMALL_NUMBER);
+
+	// Returns true if the specific value is almost zero
+	static bool AlmostZero(fp32 a, fp32 Epsilon = F_FP32_SMALL_NUMBER);
+	// Returns true if the specifiis almost zero
+	static bool AlmostZero(fp64 a, fp64 Epsilon = F_FP32_SMALL_NUMBER);
+
+	// ----------------------------------------------------------------
 	// Arithmetic
 
 	// e^x

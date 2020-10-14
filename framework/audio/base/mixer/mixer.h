@@ -56,7 +56,7 @@ public:
 	// Enable or disable clip detection
 	void SetClipDetection(bool bEnabled) { m_bClipDetection = bEnabled; }
 	// Returns true if the output signal previously have been clipped and then resets the status
-	bool CheckClipStatus() { bool s = m_bClipStatus; m_bClipStatus = false; return s; }
+	bool ReadClipStatus() { bool s = m_bClipStatus; m_bClipStatus = false; return s; }
 
 	// Returns the sample rate
 	int GetSampleRate() const { return m_Context.m_SampleRate; }

@@ -50,12 +50,6 @@ function Target.Execute()
 	target.settings.cc.defines:Add("_HAS_ITERATOR_DEBUGGING=0")
 
 	target.settings.cc.flags:Add("/wd4018")			-- disable "signed/unsigned mismatch"
-	target.settings.cc.flags:Add("/wd4091")			-- disable "'typedef ': ignored on left of '' when no variable is declared" (VS2015)
-	target.settings.cc.flags:Add("/wd4530")			-- disable "C++ exception handler used, but unwind semantics are not enabled. Specify /EHsc"
-	target.settings.cc.flags:Add("/wd4577")			-- disable "'noexcept' used with no exception handling mode specified; termination on exception is not guaranteed. Specify /EHsc" (VS2015)
-	target.settings.cc.flags:Add("/wd6255")			-- disable "_alloca indicates failure by raising a stack overflow exception.  Consider using _malloca instead."
 	target.settings.cc.flags:Add("/wd28251")		-- disable "Inconsistent annotation for 'new[]': this instance has no annotations."
-	target.settings.cc.flags:Add("/wd28252")		-- disable "Inconsistent annotation for 'strcpy'"
-	target.settings.cc.flags:Add("/wd28253")		-- disable "Inconsistent annotation for 'strcpy'"
 	target.settings.lib.flags:Add("/ignore:4221")	-- disable "no public symbols found"
 end

@@ -851,9 +851,8 @@ void FArray<T, TMemCopy>::CopyConstructRange(T* pPtr, int iStart, int iEnd, cons
 {
 	if (TMemCopy)
 	{
-		pPtr += iStart;
-		for (int i = iEnd - iStart; i--;)
-			*pPtr++ = Value;
+		for (int i = iStart; i < iEnd; i++)
+			pPtr[i] = Value;
 	}
 	else
 	{

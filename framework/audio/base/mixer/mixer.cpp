@@ -1,9 +1,10 @@
 // ----------------------------------------------------------------
-// File: mixer.h
+// File: mixer.cpp
 //
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/cpu/v128.h>
 #include <framework/base/system/system.h>
 #include "submixvoice.h"
 #include "voice.h"
@@ -56,6 +57,8 @@ void FMixer::Initialize(uint nChannels, uint SampleRate)
 // ----------------------------------------------------------------
 void FMixer::Mix(fp32* pBuffer, uint nFrames)
 {
+	F_ASSERT((pint(pBuffer) & 15) == 0);
+
 	const uint nSamples = nFrames * m_Context.m_nChannels;
 	const fp32* pBufferEnd = pBuffer + nSamples;
 
@@ -71,36 +74,64 @@ void FMixer::Mix(fp32* pBuffer, uint nFrames)
 	// Clip signal
 	if (m_bClipDetection)
 	{
-		bool bClipStatus = false;
-		while (pBuffer < pBufferEnd)
+		// Process in blocks of 16 samples
 		{
-			fp32 Sample = *pBuffer;
-			if (Sample > 1.0f)
+			const v128 One = v128_Scalar(1.0f);
+			const v128 NegativeOne = v128_Scalar(-1.0f);
+			const fp32* pBufferEnd16 = (fp32*)(pint(pBufferEnd) & ~15);
+
+			v128 Max = v128_Zero();
+			v128 Samples;
+
+			while (pBuffer < pBufferEnd16)
 			{
-				Sample = 1.0f;
-				bClipStatus = true;
-			}
-			else if (Sample < -1.0f)
-			{
-				Sample = -1.0f;
-				bClipStatus = true;
+				Samples = v128_Load(pBuffer);
+				Max = v128_Max(Max, v128_Abs(Samples));
+				v128_Store(v128_Max(v128_Min(Samples, One), NegativeOne), pBuffer);
+
+				Samples = v128_Load(pBuffer + 4);
+				Max = v128_Max(Max, v128_Abs(Samples));
+				v128_Store(v128_Max(v128_Min(Samples, One), NegativeOne), pBuffer + 4);
+
+				Samples = v128_Load(pBuffer + 8);
+				Max = v128_Max(Max, v128_Abs(Samples));
+				v128_Store(v128_Max(v128_Min(Samples, One), NegativeOne), pBuffer + 8);
+
+				Samples = v128_Load(pBuffer + 12);
+				Max = v128_Max(Max, v128_Abs(Samples));
+				v128_Store(v128_Max(v128_Min(Samples, One), NegativeOne), pBuffer + 12);
+
+				pBuffer += 16;
 			}
 
-			*pBuffer++ = Sample;
+			Max = v128_Max(Max, v128_Shuffle1(Max, 2, 1, 0, 3));
+			Max = v128_Max(Max, v128_Shuffle1(Max, 1, 0, 3, 2));
+
+			m_bClipStatus |= v128_Extract(Max, 0) > 1.0f;
 		}
 
-		m_bClipStatus |= bClipStatus;
+		// Process remaining samples as scalars
+		{
+			fp32 Max = 0.0f;
+
+			while (pBuffer < pBufferEnd)
+			{
+				fp32 Sample = *pBuffer;
+				Max = FMax(Max, FMath::Abs(Sample));
+				FClampRef(Sample, -1.0f, 1.0f);
+				*pBuffer++ = Sample;
+			}
+
+			m_bClipStatus |= Max > 1.0f;
+		}
 	}
 	else
 	{
+		// VS2019 auto-vectorizes this but FClamp generates bad code, FClampRef is much better
 		while (pBuffer < pBufferEnd)
 		{
 			fp32 Sample = *pBuffer;
-			if (Sample > 1.0f)
-				Sample = 1.0f;
-			else if (Sample < -1.0f)
-				Sample = -1.0f;
-
+			FClampRef(Sample, -1.0f, 1.0f);
 			*pBuffer++ = Sample;
 		}
 	}

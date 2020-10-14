@@ -100,9 +100,11 @@ void FSubmixVoice::Mix(const FMixerContext& Context, bool bMasterSubmix)
 	fp32* pMixBuffer = Context.m_pBuffer;
 
 	// Get sub-mix buffer if needed
-	const bool bApplyGain = m_LinearGain != 1.0f;
+	const bool bApplyGain = !FMath::AlmostEqual(m_LinearGain, 1.0f);
+	const bool bProcessDSP = m_DSP && m_DSP->IsEnabled();
+	const bool bUseSubmixBuffer = !bMasterSubmix && (bApplyGain || bProcessDSP);
 
-	if (!bMasterSubmix && bApplyGain)
+	if (bUseSubmixBuffer)
 	{
 		m_SubmixBuffer.SetNum(Context.m_nSamples);
 		m_SubmixBuffer.SetMemoryZero();
@@ -139,7 +141,17 @@ void FSubmixVoice::Mix(const FMixerContext& Context, bool bMasterSubmix)
 		m_nMusicFramesLeft = nMusicFramesLeft;
 	}
 	else
+	{
 		MixVoices(Context);
+	}
+
+	// Process DSP
+	if (bProcessDSP)
+	{
+		FMixerContext SubmixContext = Context;
+		SubmixContext.m_pBuffer = pMixBuffer;
+		m_DSP->Process(SubmixContext);
+	}
 
 	// Apply gain
 	if (bApplyGain)
@@ -159,10 +171,6 @@ void FSubmixVoice::Mix(const FMixerContext& Context, bool bMasterSubmix)
 				*pBuffer++ = *pMixBuffer++ * LinearGain;
 		}
 	}
-
-	// Process DSP
-	if (m_DSP && m_DSP->IsEnabled())
-		m_DSP->Process(Context);
 }
 
 // ----------------------------------------------------------------

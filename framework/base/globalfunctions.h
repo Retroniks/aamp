@@ -10,13 +10,13 @@
 // Function:	FMin
 // Description: Min of two values
 // ----------------------------------------------------------------
-template <typename T0, typename T1> constexpr T0 FMin(T0 x, T1 y) { return (x <= y ? x : y); }
+template <typename T0, typename T1> constexpr T0 FMin(T0 x, T1 y) { return x < y ? x : y; }
 
 // ----------------------------------------------------------------
 // Function:	FMax
 // Description: Min of two values
 // ----------------------------------------------------------------
-template <typename T0, typename T1> constexpr T0 FMax(T0 x, T1 y) { return (x >= y ? x : y); }
+template <typename T0, typename T1> constexpr T0 FMax(T0 x, T1 y) { return x > y ? x : y; }
 
 // ----------------------------------------------------------------
 // Function:	FMin
@@ -34,13 +34,40 @@ template <typename T0, typename T1, typename T2> constexpr T0 FMax(T0 x, T1 y, T
 // Function:	FClamp
 // Description: Clamp value to the specified range
 // ----------------------------------------------------------------
-template <typename T0, typename T1, typename T2> constexpr T0 FClamp(T0 Value, T1 Min, T2 Max) { return Value < Min ? Min : (Value > Max ? Max : Value); }
+template <typename T0, typename T1, typename T2> constexpr T0 FClamp(T0 Value, T1 Min, T2 Max)
+{
+	if (Value > Max)
+		return Max;
+	else if (Value < Min)
+		return Min;
+	else
+		return Value;
+}
+
+// ----------------------------------------------------------------
+// Function:	FClampRef
+// Description: Clamp value reference to the specified range
+// ----------------------------------------------------------------
+template <typename T0, typename T1, typename T2> constexpr void FClampRef(T0& rValue, T1 Min, T2 Max)
+{
+	if (rValue > Max)
+		rValue = Max;
+	else if (rValue < Min)
+		rValue = Min;
+}
 
 // ----------------------------------------------------------------
 // Function:	FClamp01
 // Description: Clamp value to the range [0,1]
 // ----------------------------------------------------------------
-template <typename T> constexpr T FClamp01(T Value) { return Value < (T)0 ? (T)0 : (Value > (T)1 ? (T)1 : Value); }
+template <typename T> constexpr T FClamp01(T Value)
+{
+	if (Value < T(0))
+		return T(0);
+	else if (Value > T(1))
+		return T(1);
+	return Value;
+}
 
 // ----------------------------------------------------------------
 // Function:	FAlignUp
