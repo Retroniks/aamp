@@ -205,10 +205,10 @@ void AModulePlayerGUIApp::Update(const FStepInfo& StepInfo)
 	const bool bFocus = m_MainWindow->HaveMouseFocus() || m_MainWindow->HaveKeyboardFocus();
 	SetMaxFPS(bFocus ? m_MaxFPSInFocus : m_MaxFPSNotInFocus);
 
-	if (m_AudioDriver->GetMixer().CheckClipStatus())
+	if (m_AudioDriver->GetMixer().ReadClipStatus())
 	{
 		m_MainFrame->NotifyClipping();
-		m_GainReduction -= 0.25f;
+		m_GainReduction -= 0.5f;
 		ApplyVolume();
 	}
 

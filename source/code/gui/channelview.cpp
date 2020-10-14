@@ -359,7 +359,7 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 				pCanvas->PaintText(ChannelRect, FStringFormat("%.2i", iChannel), pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);
 			}
 			else
-				pCanvas->PaintText(ChannelRect, "--", pFont, ColorChannelMuted, F_TEXTSTYLE_ALIGN_H_CENTER);
+				pCanvas->PaintText(ChannelRect, "XX", pFont, ColorChannelMuted, F_TEXTSTYLE_ALIGN_H_CENTER);
 
 		}
 
