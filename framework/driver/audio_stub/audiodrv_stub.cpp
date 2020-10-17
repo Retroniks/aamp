@@ -20,12 +20,8 @@ public:
 	virtual void Start() override { }
 	virtual void Stop() override { }
 	virtual bool IsStarted() override { return false; }
-	virtual FMixer& GetMixer() override { return m_Mixer; }
 	virtual fp32 GetLoad() const override { return 0.0f; }
 	virtual FAudioDriverInfo GetInfo() const override { return FAudioDriverInfo(); }
-
-private:
-	FMixer m_Mixer;
 };
 
 F_CLASS_REGISTER_EX(FAudioDriver_Stub, "StubAudioDrv");

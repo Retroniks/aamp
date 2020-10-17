@@ -55,7 +55,7 @@ void FMixer::Initialize(uint nChannels, uint SampleRate)
 // Function:	Mix
 // Description: N/A
 // ----------------------------------------------------------------
-void FMixer::Mix(fp32* pBuffer, uint nFrames)
+void FMixer::Mix(fp32* pBuffer, uint nFrames, bool bSilenceBuffer)
 {
 	F_ASSERT((pint(pBuffer) & 15) == 0);
 
@@ -63,7 +63,8 @@ void FMixer::Mix(fp32* pBuffer, uint nFrames)
 	const fp32* pBufferEnd = pBuffer + nSamples;
 
 	// Make silence
-	FMemory::Zero(pBuffer, sizeof(*pBuffer) * nSamples);
+	if (bSilenceBuffer)
+		FMemory::Zero(pBuffer, sizeof(*pBuffer) * nSamples);
 
 	// Mix master voice
 	m_Context.m_pBuffer = pBuffer;

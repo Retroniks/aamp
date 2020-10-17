@@ -53,10 +53,14 @@ public:
 	virtual void Stop() pure;
 	// Returns true if audio is started
 	virtual bool IsStarted() pure;
-	// Returns the mixer
-	virtual FMixer& GetMixer() pure;
 	// Returns CPU load [0, 1]
 	virtual fp32 GetLoad() const pure;
 	// Returns info struct
 	virtual FAudioDriverInfo GetInfo() const pure;
+
+	// Mixer access
+	FMixer& GetMixer() { return m_Mixer; }
+
+protected:
+	FMixer m_Mixer;
 };

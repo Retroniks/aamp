@@ -34,7 +34,6 @@ public:
 	virtual void Start() override;
 	virtual void Stop() override;
 	virtual bool IsStarted() override;
-	virtual FMixer& GetMixer() override { return m_Mixer; }
 	virtual fp32 GetLoad() const override;
 	virtual FAudioDriverInfo GetInfo() const override;
 
@@ -43,7 +42,6 @@ public:
 	void MixCallback(fp32* pOutput, uint nFrames);
 
 private:
-	FMixer m_Mixer;
 	FAudioFormat m_Format;
 	PaStream* m_pStream;
 };
@@ -111,7 +109,7 @@ bool FAudioDriver_PortAudio::Install(FAudioFormat Format)
 	const PaDeviceInfo* pDeviceInfo = Pa_GetDeviceInfo(iDevice);
 	PaStreamParameters StreamParams;
 	StreamParams.device = iDevice;
-	StreamParams.channelCount = GetNumChannels();
+	StreamParams.channelCount = 2;
 	StreamParams.sampleFormat = paFloat32;
 	StreamParams.hostApiSpecificStreamInfo = nullptr;
 	StreamParams.suggestedLatency = pDeviceInfo->defaultLowOutputLatency;
@@ -136,7 +134,7 @@ bool FAudioDriver_PortAudio::Install(FAudioFormat Format)
 	FLog::Info("[PortAudioDrv] Device '%s', API '%s', %i channels, %i Hz, %i ms latency", pDeviceInfo->name, pHostAPI->name, pDeviceInfo->maxOutputChannels, FMath::RoundInt(pStreamInfo->sampleRate), FMath::RoundInt(1000 * pStreamInfo->outputLatency));
 
 	// Initialize mixer
-	m_Mixer.Initialize(GetNumChannels(), FMath::RoundInt(pStreamInfo->sampleRate));
+	m_Mixer.Initialize(StreamParams.channelCount, FMath::RoundInt(pStreamInfo->sampleRate));
 
 	return true;
 }
@@ -190,7 +188,7 @@ bool FAudioDriver_PortAudio::IsStarted()
 // ----------------------------------------------------------------
 void FAudioDriver_PortAudio::MixCallback(fp32* pOutput, uint nFrames)
 {
-	m_Mixer.Mix(pOutput, nFrames);
+	m_Mixer.Mix(pOutput, nFrames, false);
 }
 
 // ----------------------------------------------------------------

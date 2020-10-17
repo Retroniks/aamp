@@ -48,7 +48,7 @@ public:
 	// Initialize mixer
 	void Initialize(uint nChannels, uint SampleRate);
 	// Mix audio
-	void Mix(fp32* pBuffer, uint nFrames);
+	void Mix(fp32* pBuffer, uint nFrames, bool bSilenceBuffer);
 
 	// Register a DSP effect
 	void RegisterDSP(const FSharedPtr<FMixerDSP>&);

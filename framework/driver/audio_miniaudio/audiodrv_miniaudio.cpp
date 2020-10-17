@@ -29,16 +29,13 @@ public:
 	virtual void Start() override;
 	virtual void Stop() override;
 	virtual bool IsStarted() override;
-	virtual FMixer& GetMixer() override { return m_Mixer; }
 	virtual fp32 GetLoad() const override { return 0.0f; }
 	virtual FAudioDriverInfo GetInfo() const override;
 
 	void MixCallback(fp32* pOutput, uint nFrames);
 
 private:
-	FMixer m_Mixer;
 	FAudioFormat m_Format;
-
 	ma_device m_Device;
 };
 
@@ -82,9 +79,8 @@ bool FAudioDriver_MiniAudio::Install(FAudioFormat Format)
 	m_Format = Format;
 
 	ma_device_config DeviceConfig = ma_device_config_init(ma_device_type_playback);
-	DeviceConfig.sampleRate = 0;
 	DeviceConfig.noClip = true;
-	DeviceConfig.noPreZeroedOutputBuffer = true;
+	DeviceConfig.sampleRate = 0;
 	DeviceConfig.playback.format = ma_format_f32;
 	DeviceConfig.playback.channels = 2;
 	DeviceConfig.dataCallback = &MiniAudioCallback;
@@ -145,7 +141,7 @@ bool FAudioDriver_MiniAudio::IsStarted()
 // ----------------------------------------------------------------
 void FAudioDriver_MiniAudio::MixCallback(fp32* pOutput, uint nFrames)
 {
-	m_Mixer.Mix(pOutput, nFrames);
+	m_Mixer.Mix(pOutput, nFrames, false);
 }
 
 // ----------------------------------------------------------------

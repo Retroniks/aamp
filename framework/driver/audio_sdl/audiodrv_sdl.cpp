@@ -29,16 +29,12 @@ public:
 	virtual void Start() override;
 	virtual void Stop() override;
 	virtual bool IsStarted() override;
-	virtual FMixer& GetMixer() override { return m_Mixer; }
 	virtual fp32 GetLoad() const override { return 0.0f; }
 	virtual FAudioDriverInfo GetInfo() const override;
-
-	int GetNumChannels() const { return (int)m_Format; }
 
 	void MixCallback(fp32* pOutput, uint nFrames);
 
 private:
-	FMixer m_Mixer;
 	FAudioFormat m_Format;
 	SDL_AudioDeviceID m_hDevice;
 };
@@ -94,7 +90,7 @@ bool FAudioDriver_SDL::Install(FAudioFormat Format)
 	AudioSpecDesired.freq = 0;
 	AudioSpecDesired.format = AUDIO_F32;
 	AudioSpecDesired.callback = SDLAudioCallback;
-	AudioSpecDesired.channels = GetNumChannels();
+	AudioSpecDesired.channels = 2;
 	AudioSpecDesired.samples = 512;
 	AudioSpecDesired.userdata = this;
 
@@ -107,7 +103,7 @@ bool FAudioDriver_SDL::Install(FAudioFormat Format)
 	}
 
 	// Initialize mixer
-	m_Mixer.Initialize(GetNumChannels(), AudioSpecObtained.freq);
+	m_Mixer.Initialize(AudioSpecDesired.channels, AudioSpecObtained.freq);
 
 	return true;
 }
@@ -156,7 +152,7 @@ bool FAudioDriver_SDL::IsStarted()
 // ----------------------------------------------------------------
 void FAudioDriver_SDL::MixCallback(fp32* pOutput, uint nFrames)
 {
-	m_Mixer.Mix(pOutput, nFrames);
+	m_Mixer.Mix(pOutput, nFrames, false);
 }
 
 // ----------------------------------------------------------------
