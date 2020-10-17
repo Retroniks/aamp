@@ -20,6 +20,7 @@
 F_CLASS_LINK(FInputDriver_SDL);
 F_CLASS_LINK(FAudioDriver_SDL);
 F_CLASS_LINK(FAudioDriver_PortAudio);
+F_CLASS_LINK(FAudioDriver_MiniAudio);
 F_CLASS_LINK(FGpuContext_OpenGL3_SDL);
 
 //#define AAMP_USE_GPU_THREAD
@@ -42,7 +43,7 @@ const FCommandLine::LDeclaration g_CommandLineDecl =
 	g_aSwitchDecls, F_STATICARRAYLENGTH(g_aSwitchDecls)
 };
 
-const FStaticString g_aAudioAPI[2] = { "FAudioDriver_PortAudio", "FAudioDriver_SDL" };
+const FStaticString g_aAudioAPI[3] = { "FAudioDriver_MiniAudio", "FAudioDriver_PortAudio", "FAudioDriver_SDL" };
 
 // ----------------------------------------------------------------
 // Function:	Initialize
@@ -107,13 +108,6 @@ bool AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Op
 	if (!LoadPreferences())
 	{
 		FLog::Error("Failed to load preferences");
-		return false;
-	}
-
-	// Initialize audio
-	if (!InitializeAudio())
-	{
-		FLog::Error("Failed to initialize audio");
 		return false;
 	}
 
@@ -428,8 +422,15 @@ void AModulePlayerGUIApp::ApplyPreferences()
 	}
 
 	// Apply
-	if (g_aAudioAPI[iAPI] != m_AudioDriver->GetClassName())
-		InitializeAudio();
+	if (!m_AudioDriver || g_aAudioAPI[iAPI] != m_AudioDriver->GetClassName())
+	{
+		// Initialize audio
+		if (!InitializeAudio())
+		{
+			FLog::Error("Failed to initialize audio");
+			return;
+		}
+	}
 
 	ApplyVolume();
 	ApplyInterpolation();
