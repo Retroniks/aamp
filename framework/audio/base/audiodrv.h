@@ -7,6 +7,7 @@
 #pragma once
 
 #include <framework/driver/devicedriver.h>
+#include <framework/audio/base/mixer/mixer.h>
 
 class FMixer;
 
@@ -51,7 +52,7 @@ public:
 	// Stop audio processing
 	virtual void Stop() pure;
 	// Returns true if audio is started
-	virtual bool IsStarted() const pure;
+	virtual bool IsStarted() pure;
 	// Returns the mixer
 	virtual FMixer& GetMixer() pure;
 	// Returns CPU load [0, 1]

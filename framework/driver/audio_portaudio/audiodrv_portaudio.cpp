@@ -33,7 +33,7 @@ public:
 	virtual void Uninstall() override;
 	virtual void Start() override;
 	virtual void Stop() override;
-	virtual bool IsStarted() const override;
+	virtual bool IsStarted() override;
 	virtual FMixer& GetMixer() override { return m_Mixer; }
 	virtual fp32 GetLoad() const override;
 	virtual FAudioDriverInfo GetInfo() const override;
@@ -178,7 +178,7 @@ void FAudioDriver_PortAudio::Stop()
 // Function:	IsStarted
 // Description: N/A
 // ----------------------------------------------------------------
-bool FAudioDriver_PortAudio::IsStarted() const
+bool FAudioDriver_PortAudio::IsStarted()
 {
 	F_ASSERT(m_pStream);
 	return Pa_IsStreamStopped(m_pStream) == 0;

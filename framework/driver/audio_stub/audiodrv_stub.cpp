@@ -4,8 +4,7 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/audio/audiodrv.h>
-#include <framework/audio/mixer/mixer.h>
+#include <framework/audio/base/audiodrv.h>
 
 // ----------------------------------------------------------------
 // Class:		FAudioDriver_Stub
@@ -20,7 +19,7 @@ public:
 	virtual void Uninstall() override { }
 	virtual void Start() override { }
 	virtual void Stop() override { }
-	virtual bool IsStopped() const override { return false; }
+	virtual bool IsStarted() override { return false; }
 	virtual FMixer& GetMixer() override { return m_Mixer; }
 	virtual fp32 GetLoad() const override { return 0.0f; }
 	virtual FAudioDriverInfo GetInfo() const override { return FAudioDriverInfo(); }
