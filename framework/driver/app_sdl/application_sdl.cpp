@@ -59,7 +59,7 @@ bool FApplication::Initialize(int nArgs, const char** ppArgs, LOptions Options)
 		SDL_VERSION(&CompiledVersion);
 		SDL_GetVersion(&RuntimeVersion);
 
-		FLog::Info("[SDLApp] Using SDL %d.%d.%d (%d.%d.%d)",
+		FLog::Info("[SDLApp] SDL version %d.%d.%d (runtime %d.%d.%d)",
 			CompiledVersion.major, CompiledVersion.minor, CompiledVersion.patch,
 			RuntimeVersion.major, RuntimeVersion.minor, RuntimeVersion.patch
 		);
