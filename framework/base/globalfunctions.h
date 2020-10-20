@@ -82,6 +82,12 @@ template <typename T> constexpr T FAlignUp(T Value, int Alignment) { return (Val
 template <typename T> constexpr T FAlignDown(T Value, int Alignment) { return Value & ~(Alignment-1); }
 
 // ----------------------------------------------------------------
+// Function:	FAlignedTo16
+// Description: Returns true if the given pointer is 16 byte aligned
+// ----------------------------------------------------------------
+constexpr bool FAlignedTo16(void* pPtr) { return (pint(pPtr) & 15) == 0; }
+
+// ----------------------------------------------------------------
 // Function:	FRValueCast
 // Description: Cast reference to rvalue reference
 // ----------------------------------------------------------------

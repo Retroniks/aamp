@@ -57,7 +57,7 @@ void FMixer::Initialize(uint nChannels, uint SampleRate)
 // ----------------------------------------------------------------
 void FMixer::Mix(fp32* pBuffer, uint nFrames, bool bSilenceBuffer)
 {
-	F_ASSERT((pint(pBuffer) & 15) == 0);
+	F_ASSERT(FAlignedTo16(pBuffer));
 
 	const uint nSamples = nFrames * m_Context.m_nChannels;
 	const fp32* pBufferEnd = pBuffer + nSamples;
@@ -76,6 +76,7 @@ void FMixer::Mix(fp32* pBuffer, uint nFrames, bool bSilenceBuffer)
 	if (m_bClipDetection)
 	{
 		// Process in blocks of 16 samples
+		if (FAlignedTo16(pBuffer))
 		{
 			const v128 One = v128_Scalar(1.0f);
 			const v128 NegativeOne = v128_Scalar(-1.0f);

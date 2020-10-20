@@ -4,8 +4,13 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
+#define MA_NO_DECODING
+#define MA_NO_ENCODING
+#define MA_NO_GENERATION
+#define MA_NO_WINMM
 #define MINIAUDIO_IMPLEMENTATION
 #include <sdk/miniaudio/miniaudio.h>
+
 #include <framework/base/system/system.h>
 #include <framework/base/container/array.h>
 #include <framework/base/concurrency/mutex.h>
@@ -32,8 +37,6 @@ public:
 	virtual fp32 GetLoad() const override { return 0.0f; }
 	virtual FAudioDriverInfo GetInfo() const override;
 
-	void MixCallback(fp32* pOutput, uint nFrames);
-
 private:
 	FAudioFormat m_Format;
 	ma_device m_Device;
@@ -48,7 +51,7 @@ F_CLASS_REGISTER_EX(FAudioDriver_MiniAudio, "MiniAudioDrv");
 static void MiniAudioCallback(ma_device* pDevice, void* pOutput, const void* pInput, ma_uint32 frameCount)
 {
 	FAudioDriver_MiniAudio* pAudioDrv = (FAudioDriver_MiniAudio*)pDevice->pUserData;
-	pAudioDrv->MixCallback((fp32*)pOutput, frameCount);
+	pAudioDrv->GetMixer().Mix((fp32*)pOutput, frameCount, false);
 }
 
 // ----------------------------------------------------------------
@@ -92,6 +95,8 @@ bool FAudioDriver_MiniAudio::Install(FAudioFormat Format)
 		return false;
 	}
 
+	FLog::Info("[MiniAudioDrv] Installed successfully (Backend: %s, Sample Rate: %i Hz)", ma_get_backend_name(m_Device.pContext->backend), m_Device.sampleRate);
+
 	// Initialize mixer
 	m_Mixer.Initialize(DeviceConfig.playback.channels, m_Device.sampleRate);
 
@@ -133,15 +138,6 @@ void FAudioDriver_MiniAudio::Stop()
 bool FAudioDriver_MiniAudio::IsStarted()
 {
 	return ma_device_is_started(&m_Device);
-}
-
-// ----------------------------------------------------------------
-// Function:	MixCallback
-// Description: N/A
-// ----------------------------------------------------------------
-void FAudioDriver_MiniAudio::MixCallback(fp32* pOutput, uint nFrames)
-{
-	m_Mixer.Mix(pOutput, nFrames, false);
 }
 
 // ----------------------------------------------------------------

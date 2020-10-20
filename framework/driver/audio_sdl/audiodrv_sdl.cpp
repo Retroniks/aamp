@@ -32,8 +32,6 @@ public:
 	virtual fp32 GetLoad() const override { return 0.0f; }
 	virtual FAudioDriverInfo GetInfo() const override;
 
-	void MixCallback(fp32* pOutput, uint nFrames);
-
 private:
 	FAudioFormat m_Format;
 	SDL_AudioDeviceID m_hDevice;
@@ -47,8 +45,10 @@ F_CLASS_REGISTER_EX(FAudioDriver_SDL, "SDLAudioDrv");
 // ----------------------------------------------------------------
 static void SDLAudioCallback(void* pUserData, uint8* pOutputBuffer, int nBytes)
 {
+	const int nFrames = nBytes >> 3;
+
 	FAudioDriver_SDL* pAudioDrv = (FAudioDriver_SDL*)pUserData;
-	pAudioDrv->MixCallback((fp32*)pOutputBuffer, nBytes >> 3);
+	pAudioDrv->GetMixer().Mix((fp32*)pOutputBuffer, nFrames, false);
 }
 
 // ----------------------------------------------------------------
@@ -91,7 +91,7 @@ bool FAudioDriver_SDL::Install(FAudioFormat Format)
 	AudioSpecDesired.format = AUDIO_F32;
 	AudioSpecDesired.callback = SDLAudioCallback;
 	AudioSpecDesired.channels = 2;
-	AudioSpecDesired.samples = 512;
+	AudioSpecDesired.samples = 0;
 	AudioSpecDesired.userdata = this;
 
 	// Open default device
@@ -101,6 +101,8 @@ bool FAudioDriver_SDL::Install(FAudioFormat Format)
 		FLog::Error("[SDLAudioDrv] SDL_OpenAudioDevice failed with error message '%s'", SDL_GetError());
 		return false;
 	}
+
+	FLog::Info("[SDLAudioDrv] Installed successfully (Sample Rate: %i Hz, Buffer Size: %i)", AudioSpecObtained.freq, AudioSpecObtained.samples);
 
 	// Initialize mixer
 	m_Mixer.Initialize(AudioSpecDesired.channels, AudioSpecObtained.freq);
@@ -144,15 +146,6 @@ void FAudioDriver_SDL::Stop()
 bool FAudioDriver_SDL::IsStarted()
 {
 	return SDL_GetAudioDeviceStatus(m_hDevice) == SDL_AUDIO_PLAYING;
-}
-
-// ----------------------------------------------------------------
-// Function:	MixCallback
-// Description: N/A
-// ----------------------------------------------------------------
-void FAudioDriver_SDL::MixCallback(fp32* pOutput, uint nFrames)
-{
-	m_Mixer.Mix(pOutput, nFrames, false);
 }
 
 // ----------------------------------------------------------------

@@ -11,9 +11,7 @@
 #include <framework/audio/base/audiodrv.h>
 #include <framework/audio/base/mixer/mixer.h>
 
-#if defined F_PLATFORM_WINDOWS
-#	include <sdk/portaudio/pa_win_wasapi.h>
-#elif defined F_PLATFORM_LINUX
+#if defined F_PLATFORM_LINUX
 #	include <sdk/portaudio/pa_linux_alsa.h>
 #endif
 
@@ -37,10 +35,6 @@ public:
 	virtual fp32 GetLoad() const override;
 	virtual FAudioDriverInfo GetInfo() const override;
 
-	int GetNumChannels() const { return (int)m_Format; }
-
-	void MixCallback(fp32* pOutput, uint nFrames);
-
 private:
 	FAudioFormat m_Format;
 	PaStream* m_pStream;
@@ -55,7 +49,7 @@ F_CLASS_REGISTER_EX(FAudioDriver_PortAudio, "PortAudioDrv");
 static int PortAudioCallback(const void* pInputBuffer, void* pOutputBuffer, unsigned long nFrames, const PaStreamCallbackTimeInfo* pTimeInfo, PaStreamCallbackFlags Status, void* pUserData)
 {
 	FAudioDriver_PortAudio* pAudioDrv = (FAudioDriver_PortAudio*)pUserData;
-	pAudioDrv->MixCallback((fp32*)pOutputBuffer, nFrames);
+	pAudioDrv->GetMixer().Mix((fp32*)pOutputBuffer, nFrames, false);
 	return 0;
 }
 
@@ -131,7 +125,7 @@ bool FAudioDriver_PortAudio::Install(FAudioFormat Format)
 	const PaStreamInfo* pStreamInfo = Pa_GetStreamInfo(m_pStream);
 
 	// Print stream information
-	FLog::Info("[PortAudioDrv] Device '%s', API '%s', %i channels, %i Hz, %i ms latency", pDeviceInfo->name, pHostAPI->name, pDeviceInfo->maxOutputChannels, FMath::RoundInt(pStreamInfo->sampleRate), FMath::RoundInt(1000 * pStreamInfo->outputLatency));
+	FLog::Info("[PortAudioDrv] Installed successfully (Backend: %s, Sample Rate: %i Hz, Latency: %i ms)", pHostAPI->name, FMath::RoundInt(pStreamInfo->sampleRate), FMath::RoundInt(1000 * pStreamInfo->outputLatency));
 
 	// Initialize mixer
 	m_Mixer.Initialize(StreamParams.channelCount, FMath::RoundInt(pStreamInfo->sampleRate));
@@ -180,15 +174,6 @@ bool FAudioDriver_PortAudio::IsStarted()
 {
 	F_ASSERT(m_pStream);
 	return Pa_IsStreamStopped(m_pStream) == 0;
-}
-
-// ----------------------------------------------------------------
-// Function:	MixCallback
-// Description: N/A
-// ----------------------------------------------------------------
-void FAudioDriver_PortAudio::MixCallback(fp32* pOutput, uint nFrames)
-{
-	m_Mixer.Mix(pOutput, nFrames, false);
 }
 
 // ----------------------------------------------------------------
