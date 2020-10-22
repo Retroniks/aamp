@@ -45,6 +45,7 @@ function Target.Execute()
 
 	target.settings.cc.defines:Add("F_COMPILER_CL=1")
 	target.settings.cc.defines:Add("F_CPU_ARCH_X86=1")
+	target.settings.cc.defines:Add("F_CPU_SIMD_SSE=4")
 	target.settings.cc.defines:Add("F_CPU_ENDIAN_LITTLE=1")
 	target.settings.cc.defines:Add("F_PLATFORM_WINDOWS=1")
 	target.settings.cc.defines:Add("_HAS_ITERATOR_DEBUGGING=0")

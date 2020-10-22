@@ -54,12 +54,14 @@ function Target.Execute()
 	-- architecture specific settings
 	if arch == "amd64" then
 		target.settings.cc.defines:Add("F_CPU_ARCH_X86=1")
+		target.settings.cc.defines:Add("F_CPU_SIMD_SSE=4")
 		target.settings.cc.defines:Add("F_CPU_ENDIAN_LITTLE=1")
 		target.settings.cc.defines:Add("F_CPU_FEATURE_64BIT=1")
 		target.settings.cc.defines:Add("_FILE_OFFSET_BITS=64")
 	else
 		target.settings.cc.defines:Add("F_CPU_ARCH_X86=1")
+		target.settings.cc.defines:Add("F_CPU_SIMD_SSE=4")
 		target.settings.cc.defines:Add("F_CPU_ENDIAN_LITTLE=1")
 		target.settings.cc.defines:Add("F_CPU_FEATURE_32BIT=1")
 	end
-end
+end	
