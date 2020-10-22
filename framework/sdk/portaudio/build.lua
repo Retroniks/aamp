@@ -9,15 +9,14 @@ function Unit:PatchLocal(settings)
 	if family == "windows" then
 		SettingsUtil.DisableWarnings(settings)
 
-		-- include paths
-		settings.cc.includes:Add(PathJoin(self.path, "common"))
-
-		-- platform specific settings
 		settings.cc.defines:Add("PA_USE_DS=0")
 		settings.cc.defines:Add("PA_USE_WMME=0")
 		settings.cc.defines:Add("PA_USE_WDMKS=0")
 		settings.cc.defines:Add("PA_USE_WASAPI=1")
-		settings.cc.includes:Add(PathJoin(self.path, "os/win"))
+
+		settings.cc.includes:Add(PathJoin(self.path, "src"))
+		settings.cc.includes:Add(PathJoin(self.path, "src/common"))
+		settings.cc.includes:Add(PathJoin(self.path, "src/os/win"))
 	end
 end
 
@@ -31,7 +30,7 @@ function Unit:Patch(settings)
 end
 
 function Unit:Build()
-	local src = Collect(PathJoin(self.path, "portaudio_batch*.c"))
+	local src = Collect(PathJoin(self.path, "portaudio_*.c"))
 	local obj = Compile(self.settings, src)
 	local bin = StaticLibrary(self.settings, self.targetname, obj)
 end
