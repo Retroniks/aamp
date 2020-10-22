@@ -1,5 +1,10 @@
-function Unit:Patch(settings)
+function Unit:Init()
 end
 
-function Unit:Build()
+function Unit:Patch(settings)
+	self:DefaultPatch(settings)
+
+	if platform == "linux" then
+		settings.link.libs:Add("dl")
+	end	
 end

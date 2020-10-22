@@ -1,4 +1,5 @@
 function Unit:Init()
+	-- Empty to disable static library building 
 end
 
 function Unit:Patch(settings)
@@ -10,11 +11,10 @@ function Unit:Patch(settings)
 		else
 			settings.link.libpath:Add(PathJoin(self.path, "lib/x86/"))
 		end
+	elseif family == "unix" then
+		settings.cc.includes:Add("/usr/include/SDL2")
 	end
 
 	settings.link.libs:Add("SDL2")
 	settings.cc.defines:Add("F_PLATFORM_SDL=1")
-end
-
-function Unit:Build()
 end

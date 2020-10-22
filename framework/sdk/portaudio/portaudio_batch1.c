@@ -20,7 +20,7 @@
 #endif
 
 /* Linux */
-#if defined F_PLATFORM_UNIX
+#if defined F_PLATFORM_NIX
 #	include "os/unix/pa_unix_hostapis.c"
 #	include "os/unix/pa_unix_util.c"
 
