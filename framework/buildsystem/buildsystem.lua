@@ -217,7 +217,7 @@ function BuildUnits()
 			end
 
 			for path,unit in pairs(BuildSystem.units) do
-				if unit:IncludeInTarget(target) then
+				if unit:RequireBuild() and unit:IncludeInTarget(target) then
 					unit:Build()
 				end
 			end

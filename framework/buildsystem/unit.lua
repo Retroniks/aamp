@@ -63,25 +63,31 @@ end
 -- Function:	DefaultBuild
 -- Description: N/A
 -- -----------------------------------------------------------------
+function DefaultRequireBuild(self)
+	return self.static_library or self.shared_library or self.executable
+end
+
+-- -----------------------------------------------------------------
+-- Function:	DefaultBuild
+-- Description: N/A
+-- -----------------------------------------------------------------
 function DefaultBuild(self)
-	if self.static_library or self.shared_library or self.executable then
-		local c_src = CollectRecursive(PathJoin(self.path, "*.c"))
-		local cpp_src = CollectRecursive(PathJoin(self.path, "*.cpp"))
-		local output = nil
+	local c_src = CollectRecursive(PathJoin(self.path, "*.c"))
+	local cpp_src = CollectRecursive(PathJoin(self.path, "*.cpp"))
+	local output = nil
 
-		if next(c_src) ~= nil or next(cpp_src) ~= nil then
-			local obj = Compile(self.settings, c_src, cpp_src)
-			if self.static_library then
-				output = StaticLibrary(self.settings, self.targetname, obj)
-			elseif self.shared_library then
-				output = SharedLibrary(self.settings, self.targetname, obj)
-			elseif self.executable then
-				output = Link(self.settings, self.targetname, obj)
-			end
+	if next(c_src) ~= nil or next(cpp_src) ~= nil then
+		local obj = Compile(self.settings, c_src, cpp_src)
+		if self.static_library then
+			output = StaticLibrary(self.settings, self.targetname, obj)
+		elseif self.shared_library then
+			output = SharedLibrary(self.settings, self.targetname, obj)
+		elseif self.executable then
+			output = Link(self.settings, self.targetname, obj)
 		end
-
-		self:PostBuild(output)
 	end
+
+	self:PostBuild(output)
 end
 
 -- -----------------------------------------------------------------
@@ -135,6 +141,8 @@ function NewUnit(path)
 	unit.DefaultPatch = DefaultPatch
 	unit.PatchLocal = DefaultPatchLocal
 	unit.DefaultPatchLocal = DefaultPatchLocal
+	unit.RequireBuild = DefaultRequireBuild
+	unit.DefaultRequireBuild = DefaultRequireBuild
 	unit.Build = DefaultBuild
 	unit.DefaultBuild = DefaultBuild
 	unit.PostBuild = DefaultPostBuild
