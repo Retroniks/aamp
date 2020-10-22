@@ -39,7 +39,7 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 function DefaultPatch(self, settings)
-	if self.shared_library or self.static_library then
+	if self.static_library or self.shared_library then
 		if settings.compiler == "gcc" or settings.compiler == "clang" then
 			local libfile = PathJoin(PathDir(self.targetname), "lib" .. PathFilename(self.targetname) .. ".a")
 			settings.link.extrafiles:Add(PathJoin(config.outdir, libfile))
@@ -64,22 +64,24 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 function DefaultBuild(self)
-	local c_src = CollectRecursive(PathJoin(self.path, "*.c"))
-	local cpp_src = CollectRecursive(PathJoin(self.path, "*.cpp"))
-	local output = nil
+	if self.static_library or self.shared_library or self.executable then
+		local c_src = CollectRecursive(PathJoin(self.path, "*.c"))
+		local cpp_src = CollectRecursive(PathJoin(self.path, "*.cpp"))
+		local output = nil
 
-	if next(c_src) ~= nil or next(cpp_src) ~= nil then
-		local obj = Compile(self.settings, c_src, cpp_src)
-		if self.static_library then
-			output = StaticLibrary(self.settings, self.targetname, obj)
-		elseif self.shared_library then
-			output = SharedLibrary(self.settings, self.targetname, obj)
-		elseif self.executable then
-			output = Link(self.settings, self.targetname, obj)
+		if next(c_src) ~= nil or next(cpp_src) ~= nil then
+			local obj = Compile(self.settings, c_src, cpp_src)
+			if self.static_library then
+				output = StaticLibrary(self.settings, self.targetname, obj)
+			elseif self.shared_library then
+				output = SharedLibrary(self.settings, self.targetname, obj)
+			elseif self.executable then
+				output = Link(self.settings, self.targetname, obj)
+			end
 		end
-	end
 
-	self:PostBuild(output)
+		self:PostBuild(output)
+	end
 end
 
 -- -----------------------------------------------------------------

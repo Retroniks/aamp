@@ -22,7 +22,7 @@ function Target.Execute()
 	target.settings.cc.flags:Add("-Werror")
 	target.settings.cc.flags:Add("-Wno-sign-compare");
 	target.settings.cc.flags:Add("-Wno-unused-parameter")
-	target.settings.cc.flags_cxx:Add("-std=c++11")
+	target.settings.cc.flags_cxx:Add("-std=c++17")
 	target.settings.cc.flags_cxx:Add("-fno-exceptions")
 
 	-- compiler specific settings
@@ -42,10 +42,10 @@ function Target.Execute()
 
 	-- platform specific settings
 	if platform == "linux" then
-		target.settings.cc.defines:Add("F_PLATFORM_UNIX=1")
+		target.settings.cc.defines:Add("F_PLATFORM_NIX=1")
 		target.settings.cc.defines:Add("F_PLATFORM_LINUX=1")
 	elseif platform == "freebsd" then
-		target.settings.cc.defines:Add("F_PLATFORM_UNIX=1")
+		target.settings.cc.defines:Add("F_PLATFORM_NIX=1")
 		target.settings.cc.defines:Add("F_PLATFORM_FREEBSD=1")
 		target.settings.cc.includes:Add("/usr/local/include/")
 		target.settings.link.libpath:Add("/usr/local/lib/")

@@ -8,7 +8,7 @@
 
 // TODO: Refactor this file .h/.cpp entirely
 
-void* operator new (size_t Size, void* pPtr);
+void* operator new (size_t Size, void* pPtr) noexcept;
 
 #if defined F_ENABLE_MEMDEBUG
 #	if defined F_COMPILER_CLANG
@@ -35,7 +35,7 @@ void* operator new (size_t Size, void* pPtr);
 	extern "C" void* _alloca(size_t);
 #	define FAllocStack(Type, Num) (Type*)_alloca(Num * sizeof(Type))
 #else
-	extern "C" void* alloca(size_t);
+	extern "C" void* alloca(size_t) __THROW;
 #	define FAllocStack(Type, Num) (Type*)__builtin_alloca(Num * sizeof(Type))
 #endif
 

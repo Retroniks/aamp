@@ -19,8 +19,6 @@ class FFlagField
 public:
 	// Construct with optional default value
 	FFlagField(T DefaultFlags = (T)0) : m_Flags(DefaultFlags) { }
-	// Construct from another flag field
-	FFlagField(const FFlagField<T>& FlagField) : m_Flags(FlagField.m_Flags) { }
 
 	// Set the specified flag on or off
 	void Set(T Flags, bool bOn) { if (bOn) Add(Flags); else Remove(Flags); }

@@ -5,7 +5,7 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
-#if defined F_PLATFORM_UNIX
+#if defined F_PLATFORM_NIX
 
 #include <glob.h>
 #include <stdio.h>

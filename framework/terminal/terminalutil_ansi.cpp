@@ -4,7 +4,7 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
-#if defined F_PLATFORM_UNIX
+#if defined F_PLATFORM_NIX
 
 #include <stdio.h>
 #include "terminalutil.h"

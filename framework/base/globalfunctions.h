@@ -48,7 +48,7 @@ template <typename T0, typename T1, typename T2> constexpr T0 FClamp(T0 Value, T
 // Function:	FClampRef
 // Description: Clamp value reference to the specified range
 // ----------------------------------------------------------------
-template <typename T0, typename T1, typename T2> constexpr void FClampRef(T0& rValue, T1 Min, T2 Max)
+template <typename T0, typename T1, typename T2> void FClampRef(T0& rValue, T1 Min, T2 Max)
 {
 	if (rValue > Max)
 		rValue = Max;
@@ -85,7 +85,7 @@ template <typename T> constexpr T FAlignDown(T Value, int Alignment) { return Va
 // Function:	FAlignedTo16
 // Description: Returns true if the given pointer is 16 byte aligned
 // ----------------------------------------------------------------
-constexpr bool FAlignedTo16(void* pPtr) { return (pint(pPtr) & 15) == 0; }
+F_INLINE bool FAlignedTo16(void* pPtr) { return (pint(pPtr) & 15) == 0; }
 
 // ----------------------------------------------------------------
 // Function:	FRValueCast

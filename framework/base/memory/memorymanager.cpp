@@ -382,7 +382,7 @@ bool NMemoryManager::ValidateMemory()
 // Function:	new
 // Description: Placement new
 // ----------------------------------------------------------------
-void* operator new (size_t Size, void* pPtr)
+void* operator new (size_t Size, void* pPtr) noexcept
 {
 	return pPtr;
 }

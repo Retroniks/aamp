@@ -9,7 +9,7 @@
 #include "font.h"
 
 // FreeType 2
-#include <framework/sdk/freetype/include/ft2build.h>
+#include <freetype2/ft2build.h>
 #ifdef F_PLATFORM_WINDOWS
 #	undef FT_TYPES_H
 #	define FT_TYPES_H "fttypes.h" // To avoid conflict with <fttypes.h> in Windows SDK

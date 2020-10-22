@@ -5,7 +5,6 @@ function Config.Execute()
 	config.settings.cc.defines:Add("DEBUG=1")
 	config.settings.cc.defines:Add("F_DEBUG=1")
 	config.settings.cc.defines:Add("F_ENABLE_ASSERT=1")
-	config.settings.cc.defines:Add("F_ENABLE_MEMDEBUG=1")
 	config.settings.cc.defines:Add("F_NATIVE_RTTI=1")
 
 	if config.settings.compiler == "cl" then
@@ -15,5 +14,6 @@ function Config.Execute()
 		config.settings.cc.flags:Add("/RTC1")			-- enable run-time checks
 
 		config.settings.cc.defines:Add("_DEBUG=1")
+		config.settings.cc.defines:Add("F_ENABLE_MEMDEBUG=1")
 	end
 end

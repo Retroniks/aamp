@@ -7,4 +7,4 @@ AddConfig("profile", 		"buildsystem/config/config_profile.lua")
 AddConfig("release", 		"buildsystem/config/config_release.lua")
 
 AddTarget("windows",		"buildsystem/target/target_windows.lua")
-AddTarget("unix",			"buildsystem/target/target_unix.lua")
+AddTarget("nix",			"buildsystem/target/target_nix.lua")

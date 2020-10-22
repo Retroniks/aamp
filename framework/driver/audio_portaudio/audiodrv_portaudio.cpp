@@ -4,7 +4,7 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
-#include <sdk/portaudio/portaudio.h>
+#include <portaudio.h>
 #include <framework/base/memory/memory.h>
 #include <framework/base/container/array.h>
 #include <framework/base/concurrency/mutex.h>
@@ -12,7 +12,7 @@
 #include <framework/audio/base/mixer/mixer.h>
 
 #if defined F_PLATFORM_LINUX
-#	include <sdk/portaudio/pa_linux_alsa.h>
+#	include <pa_linux_alsa.h>
 #endif
 
 // ----------------------------------------------------------------

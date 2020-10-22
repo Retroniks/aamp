@@ -7,9 +7,8 @@
 #if defined F_PLATFORM_WINDOWS
 #	include <framework/driver/base_win/windows_h_pre.h>
 #endif
-#include <string.h> // [scan-build]: error: use of undeclared identifier 'memcpy' expanded from macro 'SDL_memcpy'
-#include <framework/sdk/SDL2/SDL.h>
-#include <framework/sdk/SDL2/SDL_opengl.h>
+#include <SDL2/SDL.h>
+#include <SDL2/SDL_opengl.h>
 #if defined F_PLATFORM_WINDOWS
 #	include <framework/driver/base_win/windows_h_post.h>
 #endif

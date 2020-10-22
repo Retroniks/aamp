@@ -4,8 +4,7 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
-#include <string.h> // [scan-build]: error: use of undeclared identifier 'memcpy' expanded from macro 'SDL_memcpy'
-#include <framework/sdk/SDL2/SDL.h>
+#include <SDL2/SDL.h>
 #include <framework/app/application.h>
 #include <framework/base/system/system.h>
 #include <framework/driver/input_sdl/inputdrv_sdl.h>
