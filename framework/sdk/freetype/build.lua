@@ -1,12 +1,14 @@
 function Unit:Init()
-	-- Empty to disable static library building
+	self:DefaultInit()
+	self.static_library = false
 end
 
 function Unit:Patch(settings)
 	self:DefaultPatch(settings)
 
 	if family == "windows" then
-		settings.cc.includes:Add(PathJoin(self.path, "include/."))
+		settings.cc.includes:Add(self.path)
+		settings.cc.includes:Add(PathJoin(self.path, "freetype2"))
 		settings.link.libs:Add(PathJoin(self.path, "lib/freetype26MT"))
 	elseif family == "unix" then
 		settings.cc.includes:Add("/usr/include/freetype2")
