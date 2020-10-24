@@ -102,10 +102,8 @@ void FComboBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FC
 // Function:	SetSelected
 // Description: N/A
 // ----------------------------------------------------------------
-void FComboBox::SetSelected(const int iValue)
+void FComboBox::SetSelected(int iValue)
 {
-	F_ASSERT(m_Values.IsValidIndex(iValue));
-
 	if (iValue != m_iSelected)
 	{
 		m_iSelected = iValue;

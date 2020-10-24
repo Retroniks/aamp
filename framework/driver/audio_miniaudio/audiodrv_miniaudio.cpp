@@ -29,16 +29,18 @@ public:
 	FAudioDriver_MiniAudio();
 	virtual ~FAudioDriver_MiniAudio();
 
-	virtual bool Install(FAudioFormat Format) override;
+	virtual bool Install(const LInitInfo&) override;
 	virtual void Uninstall() override;
 	virtual void Start() override;
 	virtual void Stop() override;
 	virtual bool IsStarted() override;
 	virtual fp32 GetLoad() const override { return 0.0f; }
-	virtual FAudioDriverInfo GetInfo() const override;
+	virtual LPlatformInfo GetPlatformInfo() const override;
+
+	ma_backend GetBackend(const LInitInfo&);
 
 private:
-	FAudioFormat m_Format;
+	ma_context m_Context;
 	ma_device m_Device;
 };
 
@@ -60,6 +62,8 @@ static void MiniAudioCallback(ma_device* pDevice, void* pOutput, const void* pIn
 // ----------------------------------------------------------------
 FAudioDriver_MiniAudio::FAudioDriver_MiniAudio()
 {
+	FMemory::Zero(m_Context);
+	FMemory::Zero(m_Device);
 }
 
 // ----------------------------------------------------------------
@@ -75,21 +79,28 @@ FAudioDriver_MiniAudio::~FAudioDriver_MiniAudio()
 // Function:	Install
 // Description: N/A
 // ----------------------------------------------------------------
-bool FAudioDriver_MiniAudio::Install(FAudioFormat Format)
+bool FAudioDriver_MiniAudio::Install(const LInitInfo& InitInfo)
 {
-	F_ASSERT_MSG(Format == FAudioFormat::STEREO, "Only stereo format are supported.");
+	F_ASSERT(InitInfo.nChannels == 2);
 
-	m_Format = Format;
+	// Initialize context
+	ma_backend Backend = GetBackend(InitInfo);
+	if (ma_context_init(Backend != ma_backend_null ? &Backend : nullptr, Backend != ma_backend_null, nullptr, &m_Context) != MA_SUCCESS)
+	{
+		FLog::Error("[MiniAudioDrv] ma_context_init failed");
+		return false;
+	}
 
+	// Initialize device
 	ma_device_config DeviceConfig = ma_device_config_init(ma_device_type_playback);
 	DeviceConfig.noClip = true;
 	DeviceConfig.sampleRate = 0;
 	DeviceConfig.playback.format = ma_format_f32;
-	DeviceConfig.playback.channels = 2;
+	DeviceConfig.playback.channels = InitInfo.nChannels;
 	DeviceConfig.dataCallback = &MiniAudioCallback;
 	DeviceConfig.pUserData = this;
 
-	if (ma_device_init(NULL, &DeviceConfig, &m_Device) != MA_SUCCESS)
+	if (ma_device_init(&m_Context, &DeviceConfig, &m_Device) != MA_SUCCESS)
 	{
 		FLog::Error("[MiniAudioDrv] ma_device_init failed");
 		return false;
@@ -111,6 +122,9 @@ void FAudioDriver_MiniAudio::Uninstall()
 {
 	ma_device_stop(&m_Device);
 	ma_device_uninit(&m_Device);
+
+	FMemory::Zero(m_Context);
+	FMemory::Zero(m_Device);
 }
 
 // ----------------------------------------------------------------
@@ -141,13 +155,46 @@ bool FAudioDriver_MiniAudio::IsStarted()
 }
 
 // ----------------------------------------------------------------
-// Function:	GetInfo
+// Class:		GetDeviceInfo
 // Description: N/A
 // ----------------------------------------------------------------
-FAudioDriverInfo FAudioDriver_MiniAudio::GetInfo() const
+FAudioDriver::LPlatformInfo FAudioDriver_MiniAudio::GetPlatformInfo() const
 {
-	FAudioDriverInfo Info;
-	Info.m_Format = m_Format;
-	Info.m_SampleRate = m_Mixer.GetSampleRate();
+	FAudioDriver::LPlatformInfo Info;
+
+#ifdef MA_HAS_WASAPI
+	Info.m_SupportedAPIs.PushBack(ma_get_backend_name(ma_backend_wasapi));
+#endif
+#ifdef MA_HAS_DSOUND
+	Info.m_SupportedAPIs.PushBack(ma_get_backend_name(ma_backend_dsound));
+#endif
+#ifdef MA_HAS_WINMM
+	Info.m_SupportedAPIs.PushBack(ma_get_backend_name(ma_backend_winmm));
+#endif
+#ifdef MA_HAS_ALSA
+	Info.m_SupportedAPIs.PushBack(ma_get_backend_name(ma_backend_alsa));
+#endif
+#ifdef MA_HAS_PULSEAUDIO
+	Info.m_SupportedAPIs.PushBack(ma_get_backend_name(ma_backend_pulseaudio));
+#endif
+
 	return Info;
+}
+
+// ----------------------------------------------------------------
+// Class:		GetBackend
+// Description: N/A
+// ----------------------------------------------------------------
+ma_backend FAudioDriver_MiniAudio::GetBackend(const LInitInfo& InitInfo)
+{
+	if (!InitInfo.m_PlatformAPI.IsEmpty())
+	{
+		for (int i = 0; i < ma_backend_null; i++)
+		{
+			if (InitInfo.m_PlatformAPI == ma_get_backend_name(ma_backend(i)))
+				return ma_backend(i);
+		}
+	}
+
+	return ma_backend_null;
 }

@@ -34,6 +34,8 @@ public:
 	// Interpreters the string as an floating point value
 	fp32 ParseFloat() const;
 
+	// Returns true if the string is empty
+	bool IsEmpty() const { return m_pString == nullptr || *m_pString == 0; }
 	// Returns the number of characters in this string
 	int GetLength() const;
 	// Returns the pointer to the content of the string

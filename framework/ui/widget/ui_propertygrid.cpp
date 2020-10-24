@@ -10,6 +10,7 @@
 
 const FStringKeyUpper F_TEMPLATE_KEY_KEY = "Key";
 const FStringKeyUpper F_TEMPLATE_KEY_VALUE = "Value";
+const FStringKeyUpper F_TEMPLATE_KEY_NAME = "Name";
 const FStringKeyUpper F_TEMPLATE_KEY_WIDGET = "Widget";
 const FStringKeyUpper F_TEMPLATE_KEY_WIDGET_TYPE = "Type";
 const FStringKeyUpper F_TEMPLATE_KEY_HIDDEN = "bHidden";
@@ -191,6 +192,10 @@ void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyMapStringKey& T
 
 				// Initialize widget
 				PropertyWidget->SetWidgetProperties(WidgetProperties);
+
+				// Set name if set
+				if (WidgetProperties.IsKeyUsed(F_TEMPLATE_KEY_NAME))
+					PropertyWidget->SetName(WidgetProperties.ReturnPropertyValue<FString>(F_TEMPLATE_KEY_NAME));
 			}
 			else
 			{

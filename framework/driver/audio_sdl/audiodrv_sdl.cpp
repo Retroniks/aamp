@@ -23,16 +23,15 @@ public:
 	FAudioDriver_SDL();
 	virtual ~FAudioDriver_SDL();
 
-	virtual bool Install(FAudioFormat Format) override;
+	virtual bool Install(const LInitInfo& InitInfo) override;
 	virtual void Uninstall() override;
 	virtual void Start() override;
 	virtual void Stop() override;
 	virtual bool IsStarted() override;
 	virtual fp32 GetLoad() const override { return 0.0f; }
-	virtual FAudioDriverInfo GetInfo() const override;
+	virtual LPlatformInfo GetPlatformInfo() const override;
 
 private:
-	FAudioFormat m_Format;
 	SDL_AudioDeviceID m_hDevice;
 };
 
@@ -71,11 +70,9 @@ FAudioDriver_SDL::~FAudioDriver_SDL()
 // Function:	Install
 // Description: N/A
 // ----------------------------------------------------------------
-bool FAudioDriver_SDL::Install(FAudioFormat Format)
+bool FAudioDriver_SDL::Install(const LInitInfo& InitInfo)
 {
-	F_ASSERT_MSG(Format == FAudioFormat::STEREO, "Only stereo format are supported.");
-
-	m_Format = Format;
+	F_ASSERT(InitInfo.nChannels == 2);
 
 	// Init SDL audio subsystem
 	SDL_Init(SDL_INIT_AUDIO);
@@ -89,7 +86,7 @@ bool FAudioDriver_SDL::Install(FAudioFormat Format)
 	AudioSpecDesired.freq = 0;
 	AudioSpecDesired.format = AUDIO_F32;
 	AudioSpecDesired.callback = SDLAudioCallback;
-	AudioSpecDesired.channels = 2;
+	AudioSpecDesired.channels = InitInfo.nChannels;
 	AudioSpecDesired.samples = 0;
 	AudioSpecDesired.userdata = this;
 
@@ -117,6 +114,7 @@ void FAudioDriver_SDL::Uninstall()
 {
 	SDL_PauseAudioDevice(m_hDevice, true);
 	SDL_CloseAudioDevice(m_hDevice);
+
 	m_hDevice = 0;
 }
 
@@ -148,13 +146,10 @@ bool FAudioDriver_SDL::IsStarted()
 }
 
 // ----------------------------------------------------------------
-// Function:	GetInfo
+// Class:		GetDeviceInfo
 // Description: N/A
 // ----------------------------------------------------------------
-FAudioDriverInfo FAudioDriver_SDL::GetInfo() const
+FAudioDriver::LPlatformInfo FAudioDriver_SDL::GetPlatformInfo() const
 {
-	FAudioDriverInfo Info;
-	Info.m_Format = m_Format;
-	Info.m_SampleRate = m_Mixer.GetSampleRate();
-	return Info;
+	return FAudioDriver::LPlatformInfo();
 }

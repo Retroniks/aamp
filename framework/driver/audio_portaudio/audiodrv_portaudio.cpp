@@ -27,17 +27,18 @@ public:
 	FAudioDriver_PortAudio();
 	virtual ~FAudioDriver_PortAudio();
 
-	virtual bool Install(FAudioFormat Format) override;
+	virtual bool Install(const LInitInfo& InitInfo) override;
 	virtual void Uninstall() override;
 	virtual void Start() override;
 	virtual void Stop() override;
 	virtual bool IsStarted() override;
 	virtual fp32 GetLoad() const override;
-	virtual FAudioDriverInfo GetInfo() const override;
+	virtual LPlatformInfo GetPlatformInfo() const override;
+
+	PaHostApiIndex GetHostApiIndex(const LInitInfo& InitInfo);
 
 private:
-	FAudioFormat m_Format;
-	PaStream* m_pStream;
+	PaStream* m_pStream = nullptr;
 };
 
 F_CLASS_REGISTER_EX(FAudioDriver_PortAudio, "PortAudioDrv");
@@ -59,7 +60,9 @@ static int PortAudioCallback(const void* pInputBuffer, void* pOutputBuffer, unsi
 // ----------------------------------------------------------------
 FAudioDriver_PortAudio::FAudioDriver_PortAudio()
 {
-	m_pStream = nullptr;
+	const PaError ErrorCode = Pa_Initialize();
+	if (ErrorCode != paNoError)
+		FLog::Error("[PortAudioDrv] Pa_Initialize failed with error message '%s'", Pa_GetErrorText(ErrorCode));
 }
 
 // ----------------------------------------------------------------
@@ -69,66 +72,68 @@ FAudioDriver_PortAudio::FAudioDriver_PortAudio()
 FAudioDriver_PortAudio::~FAudioDriver_PortAudio()
 {
 	Uninstall();
+	Pa_Terminate();
 }
 
 // ----------------------------------------------------------------
 // Function:	Install
 // Description: N/A
 // ----------------------------------------------------------------
-bool FAudioDriver_PortAudio::Install(FAudioFormat Format)
+bool FAudioDriver_PortAudio::Install(const LInitInfo& InitInfo)
 {
-	F_ASSERT_MSG(Format == FAudioFormat::STEREO, "Only stereo format supported");
+	F_ASSERT(InitInfo.nChannels == 2);
 
-	m_Format = Format;
+	FLog::Info("[PortAudioDrv] Version: %s", Pa_GetVersionText());
 
-	// Initialize PortAudio
-	PaError ErrorCode = Pa_Initialize();
-	if (ErrorCode != paNoError)
+	// Get active host API
+	const PaHostApiIndex iHostApi = GetHostApiIndex(InitInfo);
+	const PaHostApiInfo* pHostApiInfo = Pa_GetHostApiInfo(iHostApi);
+	if (pHostApiInfo == nullptr)
 	{
-		FLog::Error("[PortAudioDrv] Pa_Initialize failed with error message '%s'", Pa_GetErrorText(ErrorCode));
+		FLog::Error("[PortAudioDrv] Pa_GetHostApiInfo failed");
 		return false;
 	}
 
-	FLog::Info("[PortAudioDrv] Using '%s'", Pa_GetVersionText());
-
-	// Check if we have a valid device
-	const PaDeviceIndex iDevice = Pa_GetDefaultOutputDevice();
+	// Make sure there is a valid default device
+	const PaDeviceIndex iDevice = pHostApiInfo->defaultOutputDevice;
 	if (iDevice == paNoDevice)
 	{
 		FLog::Error("[PortAudioDrv] No audio device available");
 		return false;
 	}
 
-	// Setup audio format
-	const PaDeviceInfo* pDeviceInfo = Pa_GetDeviceInfo(iDevice);
-	PaStreamParameters StreamParams;
-	StreamParams.device = iDevice;
-	StreamParams.channelCount = 2;
-	StreamParams.sampleFormat = paFloat32;
-	StreamParams.hostApiSpecificStreamInfo = nullptr;
-	StreamParams.suggestedLatency = pDeviceInfo->defaultLowOutputLatency;
-
-	// Open device
-	ErrorCode = Pa_OpenStream(&m_pStream, 0, &StreamParams, pDeviceInfo->defaultSampleRate, paFramesPerBufferUnspecified, paClipOff, PortAudioCallback, this);
-	if (ErrorCode != paNoError)
+	// Open steam
 	{
-		FLog::Error("[PortAudioDrv] Pa_OpenStream failed with error message '%s'", Pa_GetErrorText(ErrorCode));
-		return false;
+		const PaDeviceInfo* pDeviceInfo = Pa_GetDeviceInfo(iDevice);
+
+		PaStreamParameters StreamParams;
+		StreamParams.device = iDevice;
+		StreamParams.channelCount = InitInfo.nChannels;
+		StreamParams.sampleFormat = paFloat32;
+		StreamParams.hostApiSpecificStreamInfo = nullptr;
+		StreamParams.suggestedLatency = pDeviceInfo->defaultLowOutputLatency;
+
+		const PaError ErrorCode = Pa_OpenStream(&m_pStream, 0, &StreamParams, pDeviceInfo->defaultSampleRate, paFramesPerBufferUnspecified, paClipOff, PortAudioCallback, this);
+		if (ErrorCode != paNoError)
+		{
+			FLog::Error("[PortAudioDrv] Pa_OpenStream failed with error message '%s'", Pa_GetErrorText(ErrorCode));
+			return false;
+		}
 	}
 
 #ifdef F_PLATFORM_LINUX
 	// Enable ALSA real-time scheduling
-	PaAlsa_EnableRealtimeScheduling(m_pStream, true);
+	if (pHostApiInfo->type == paALSA)
+		PaAlsa_EnableRealtimeScheduling(m_pStream, true);
 #endif
 
-	const PaHostApiInfo* pHostAPI = Pa_GetHostApiInfo(Pa_GetDefaultHostApi());
+	// Get obtained stream info
 	const PaStreamInfo* pStreamInfo = Pa_GetStreamInfo(m_pStream);
 
-	// Print stream information
-	FLog::Info("[PortAudioDrv] Installed successfully (Backend: %s, Sample Rate: %i Hz, Latency: %i ms)", pHostAPI->name, FMath::RoundInt(pStreamInfo->sampleRate), FMath::RoundInt(1000 * pStreamInfo->outputLatency));
+	FLog::Info("[PortAudioDrv] Installed successfully (Backend: %s, Sample Rate: %i Hz, Latency: %i ms)", pHostApiInfo->name, FMath::RoundInt(pStreamInfo->sampleRate), FMath::RoundInt(1000 * pStreamInfo->outputLatency));
 
 	// Initialize mixer
-	m_Mixer.Initialize(StreamParams.channelCount, FMath::RoundInt(pStreamInfo->sampleRate));
+	m_Mixer.Initialize(InitInfo.nChannels, FMath::RoundInt(pStreamInfo->sampleRate));
 
 	return true;
 }
@@ -141,7 +146,6 @@ void FAudioDriver_PortAudio::Uninstall()
 {
 	Pa_StopStream(m_pStream);
 	Pa_CloseStream(m_pStream);
-	Pa_Terminate();
 
 	m_pStream = nullptr;
 }
@@ -152,8 +156,8 @@ void FAudioDriver_PortAudio::Uninstall()
 // ----------------------------------------------------------------
 void FAudioDriver_PortAudio::Start()
 {
-	F_ASSERT(m_pStream);
-	Pa_StartStream(m_pStream);
+	if (m_pStream)
+		Pa_StartStream(m_pStream);
 }
 
 // ----------------------------------------------------------------
@@ -162,8 +166,8 @@ void FAudioDriver_PortAudio::Start()
 // ----------------------------------------------------------------
 void FAudioDriver_PortAudio::Stop()
 {
-	F_ASSERT(m_pStream);
-	Pa_StopStream(m_pStream);
+	if (m_pStream)
+		Pa_StopStream(m_pStream);
 }
 
 // ----------------------------------------------------------------
@@ -172,8 +176,10 @@ void FAudioDriver_PortAudio::Stop()
 // ----------------------------------------------------------------
 bool FAudioDriver_PortAudio::IsStarted()
 {
-	F_ASSERT(m_pStream);
-	return Pa_IsStreamStopped(m_pStream) == 0;
+	if (m_pStream)
+		return Pa_IsStreamStopped(m_pStream) == 0;
+	else
+		return false;
 }
 
 // ----------------------------------------------------------------
@@ -182,17 +188,49 @@ bool FAudioDriver_PortAudio::IsStarted()
 // ----------------------------------------------------------------
 fp32 FAudioDriver_PortAudio::GetLoad() const
 {
-	return (fp32)Pa_GetStreamCpuLoad(m_pStream);
+	if (m_pStream)
+		return (fp32)Pa_GetStreamCpuLoad(m_pStream);
+	else
+		return 0.0f;
 }
 
 // ----------------------------------------------------------------
-// Function:	GetInfo
+// Class:		GetDeviceInfo
 // Description: N/A
 // ----------------------------------------------------------------
-FAudioDriverInfo FAudioDriver_PortAudio::GetInfo() const
+FAudioDriver::LPlatformInfo FAudioDriver_PortAudio::GetPlatformInfo() const
 {
-	FAudioDriverInfo Info;
-	Info.m_Format = m_Format;
-	Info.m_SampleRate = m_Mixer.GetSampleRate();
+	FAudioDriver::LPlatformInfo Info;
+
+	auto HostApiCount = Pa_GetHostApiCount();
+	for (decltype(HostApiCount) i = 0; i < HostApiCount; i++)
+	{
+		const PaHostApiInfo* pHostAPI = Pa_GetHostApiInfo(i);
+		if (pHostAPI)
+		{
+			Info.m_SupportedAPIs.PushBack(pHostAPI->name);
+		}
+	}
+
 	return Info;
+}
+
+// ----------------------------------------------------------------
+// Class:		GetHostApiIndex
+// Description: N/A
+// ----------------------------------------------------------------
+PaHostApiIndex FAudioDriver_PortAudio::GetHostApiIndex(const LInitInfo& InitInfo)
+{
+	if (!InitInfo.m_PlatformAPI.IsEmpty())
+	{
+		auto HostApiCount = Pa_GetHostApiCount();
+		for (decltype(HostApiCount) i = 0; i < HostApiCount; i++)
+		{
+			const PaHostApiInfo* pHostAPI = Pa_GetHostApiInfo(i);
+			if (pHostAPI && InitInfo.m_PlatformAPI == pHostAPI->name)
+				return i;
+		}
+	}
+
+	return Pa_GetDefaultHostApi();
 }

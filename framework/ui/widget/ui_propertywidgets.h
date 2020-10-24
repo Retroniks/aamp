@@ -40,9 +40,6 @@ class FPropertyWidget : public FCompoundWidget
 	F_CLASS_DECLARE(FPropertyWidget, FCompoundWidget);
 
 public:
-	FPropertyWidget();
-	~FPropertyWidget() { }
-
 	// Construct
 	virtual void Construct() override;
 	// Arrange name and value widgets
@@ -87,11 +84,11 @@ public:
 
 protected:
 	// Pointer to the property view this widget belongs to
-	FPropertyGrid* m_pPropertyGrid;
+	FPropertyGrid* m_pPropertyGrid = nullptr;
 	// Property key
 	FString m_Key;
 	// Property type
-	FProperty::LType m_Type;
+	FProperty::LType m_Type = FProperty::T_UNASSIGNED;
 	// Property name
 	FSharedPtr<FLabel> m_Label;
 	// Value constraint
@@ -99,9 +96,9 @@ protected:
 	// Event handler
 	FWidgetEventHandler m_EventHandler;
 	// True if read-only
-	bool m_bReadOnly;
+	bool m_bReadOnly = false;
 	// True if the value of this property is not the real value
-	bool m_bUnknown;
+	bool m_bUnknown = false;
 };
 
 // ----------------------------------------------------------------

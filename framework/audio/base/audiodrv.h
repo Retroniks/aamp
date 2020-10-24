@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <framework/base/container/staticstring.h>
 #include <framework/driver/devicedriver.h>
 #include <framework/audio/base/mixer/mixer.h>
 
@@ -17,23 +18,6 @@ enum
 	F_AUDIO_MAX_CHANNELS = 2
 };
 
-// Audio formats
-enum class FAudioFormat
-{
-	STEREO = 2,	// 2 channel stereophonic output
-};
-
-// ----------------------------------------------------------------
-// Class:		FAudioDriverInfo
-// Description: N/A
-// ----------------------------------------------------------------
-class FAudioDriverInfo
-{
-public:
-	FAudioFormat m_Format;
-	int m_SampleRate;
-};
-
 // ----------------------------------------------------------------
 // Class:		FAudioDriver
 // Description: N/A
@@ -43,8 +27,23 @@ class FAudioDriver : public FDeviceDriver
 	F_CLASS_DECLARE(FAudioDriver, FDeviceDriver);
 
 public:
+	struct LInitInfo
+	{
+		// Number of channels
+		int nChannels = 2;
+		// Leave empty for default
+		FStaticString m_PlatformAPI;
+	};
+
+	struct LPlatformInfo
+	{
+		// List of all supported platform APIs
+		FArray<FStaticString> m_SupportedAPIs;
+	};
+
+public:
 	// Install driver and start audio processing
-	virtual bool Install(FAudioFormat Format) pure;
+	virtual bool Install(const LInitInfo& InitInfo) pure;
 	// Uninstall driver
 	virtual void Uninstall() pure;
 	// Start audio processing
@@ -56,7 +55,7 @@ public:
 	// Returns CPU load [0, 1]
 	virtual fp32 GetLoad() const pure;
 	// Returns info struct
-	virtual FAudioDriverInfo GetInfo() const pure;
+	virtual LPlatformInfo GetPlatformInfo() const pure;
 
 	// Mixer access
 	FMixer& GetMixer() { return m_Mixer; }

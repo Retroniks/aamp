@@ -19,6 +19,8 @@ FMixer::FMixer()
 	m_SampleRateFactor = 0;
 	m_bClipDetection = false;
 	m_bClipStatus = false;
+
+	m_MasterSubmixVoice.Reset(new FSubmixVoice);
 }
 
 // ----------------------------------------------------------------
@@ -36,8 +38,6 @@ FMixer::~FMixer()
 void FMixer::Initialize(uint nChannels, uint SampleRate)
 {
 	F_ASSERT(nChannels == 2);
-
-	m_MasterSubmixVoice.Reset(new FSubmixVoice);
 
 	m_Context.m_nChannels = nChannels;
 	m_Context.m_SampleRate = SampleRate;

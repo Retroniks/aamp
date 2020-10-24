@@ -17,9 +17,6 @@ class FLabel : public FWidget
 	F_CLASS_DECLARE(FLabel, FWidget);
 
 public:
-	FLabel();
-	~FLabel() { }
-
 	// Setup label
 	virtual bool Setup(const FPropertyMapStringKey&) override;
 	// Paint label
