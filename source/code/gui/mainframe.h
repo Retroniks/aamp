@@ -45,8 +45,8 @@ public:
 	void Initialize(AModulePlayerGUIApp* pApp);
 	void UpdateApp();
 
-	void InitializeAudio(FAudioDriver* pAudioDriver, FModuleAudioPlayer* pPlayer);
-	void ShutdownAudio();
+	void OnInitializeAudio(FAudioDriver* pAudioDriver, FModuleAudioPlayer* pPlayer);
+	void OnShutdownAudio();
 
 	void NotifyClipping() { m_LastClipTime.Snapshot(); }
 

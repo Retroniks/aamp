@@ -378,22 +378,25 @@ void AMainFrame::UpdateApp()
 }
 
 // ----------------------------------------------------------------
-// Function:	InitializeAudio
+// Function:	OnInitializeAudio
 // Description: N/A
 // ----------------------------------------------------------------
-void AMainFrame::InitializeAudio(FAudioDriver* pAudioDriver, FModuleAudioPlayer* pPlayer)
+void AMainFrame::OnInitializeAudio(FAudioDriver* pAudioDriver, FModuleAudioPlayer* pPlayer)
 {
 	m_pAudioDriver = pAudioDriver;
 	m_pPlayer = pPlayer;
 }
 
 // ----------------------------------------------------------------
-// Function:	ShutdownAudio
+// Function:	OnShutdownAudio
 // Description: N/A
 // ----------------------------------------------------------------
-void AMainFrame::ShutdownAudio()
+void AMainFrame::OnShutdownAudio()
 {
 	Stop();
+
+	m_pAudioDriver = nullptr;
+	m_pPlayer = nullptr;
 }
 
 // ----------------------------------------------------------------
@@ -670,6 +673,9 @@ void AMainFrame::Play(bool bScrollTo)
 	F_ASSERT(!m_bPlaying);
 	F_ASSERT(FSystem::IsMainThread());
 
+	if (m_pAudioDriver == nullptr)
+		return;
+
 	const auto ModulePreferences = m_pApp->GetModulePreferences();
 	const int iPlaying = m_Playlist.GetPlaying();
 
@@ -743,12 +749,14 @@ void AMainFrame::Pause()
 	{
 		if (m_bPaused)
 		{
-			m_pAudioDriver->Start();
+			if (m_pAudioDriver)
+				m_pAudioDriver->Start();
 			m_bPaused = false;
 		}
 		else
 		{
-			m_pAudioDriver->Stop();
+			if (m_pAudioDriver)
+				m_pAudioDriver->Stop();
 			m_bPaused = true;
 		}
 	}

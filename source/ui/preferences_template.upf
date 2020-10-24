@@ -20,8 +20,7 @@ sequential:
 },
 sequential:
 {
-	"Key": "API",
-	"DisplayName": "Audio API",
+	"Key": "Driver",
 	"Value": int "0",
 
 	"Widget":
@@ -32,6 +31,18 @@ sequential:
 			"PortAudio",
 			"SDL"
 		]
+	}
+},
+sequential:
+{
+	"Key": "API",
+	"Value": int "0",
+
+	"Widget":
+	{
+		"Name": "Preferences.AudioAPI",
+		"Type": "ComboBox",
+		"Values": ["Dummy"]
 	}
 },
 sequential:

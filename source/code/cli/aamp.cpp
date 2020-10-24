@@ -216,7 +216,7 @@ bool AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
 
 	// Create audio driver
 	m_AudioDriver = FClassFactory::Create("PortAudioDrv");
-	if (!m_AudioDriver || !m_AudioDriver->Install(FAudioFormat::STEREO))
+	if (!m_AudioDriver || !m_AudioDriver->Install(FAudioDriver::LInitInfo()))
 	{
 		print("\rFailed to initialize audio device, exiting\n");
 		return false;

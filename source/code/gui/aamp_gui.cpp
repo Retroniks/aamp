@@ -43,7 +43,7 @@ const FCommandLine::LDeclaration g_CommandLineDecl =
 	g_aSwitchDecls, F_STATICARRAYLENGTH(g_aSwitchDecls)
 };
 
-const FStaticString g_aAudioAPI[3] = { "FAudioDriver_MiniAudio", "FAudioDriver_PortAudio", "FAudioDriver_SDL" };
+const FStaticString g_aAudioDrivers[3] = { "FAudioDriver_MiniAudio", "FAudioDriver_PortAudio", "FAudioDriver_SDL" };
 
 // ----------------------------------------------------------------
 // Function:	Initialize
@@ -199,7 +199,7 @@ void AModulePlayerGUIApp::Update(const FStepInfo& StepInfo)
 	const bool bFocus = m_MainWindow->HaveMouseFocus() || m_MainWindow->HaveKeyboardFocus();
 	SetMaxFPS(bFocus ? m_MaxFPSInFocus : m_MaxFPSNotInFocus);
 
-	if (m_AudioDriver->GetMixer().ReadClipStatus())
+	if (m_AudioDriver && m_AudioDriver->GetMixer().ReadClipStatus())
 	{
 		m_MainFrame->NotifyClipping();
 		m_GainReduction -= 0.5f;
@@ -305,11 +305,14 @@ void AModulePlayerGUIApp::OnDropText(FWindow*, const FString& Text)
 // ----------------------------------------------------------------
 void AModulePlayerGUIApp::ApplyVolume()
 {
-	const fp32 MaxVolume = FAudioUtil::ConvertdB2Linear(m_GainReduction);
-	const fp32 Volume = FMath::Square(m_Volume) * MaxVolume;
-	const fp32 Gain = FAudioUtil::ConvertLinear2dB(Volume);
+	if (m_AudioDriver)
+	{
+		const fp32 MaxVolume = FAudioUtil::ConvertdB2Linear(m_GainReduction);
+		const fp32 Volume = FMath::Square(m_Volume) * MaxVolume;
+		const fp32 Gain = FAudioUtil::ConvertLinear2dB(Volume);
 
-	m_AudioDriver->GetMixer().GetMasterSubmixVoice().SetGain(Gain);
+		m_AudioDriver->GetMixer().GetMasterSubmixVoice().SetGain(Gain);
+	}
 }
 
 // ----------------------------------------------------------------
@@ -318,20 +321,23 @@ void AModulePlayerGUIApp::ApplyVolume()
 // ----------------------------------------------------------------
 void AModulePlayerGUIApp::ApplyInterpolation()
 {
-	const FModuleSong* pSong = m_Player->GetSong();
-	if (pSong)
+	if (m_Player)
 	{
-		const bool bMODInterpolation = m_Preferences.ReturnPropertyValue<bool>("MODInterpolation");
-		const bool bS3MInterpolation = m_Preferences.ReturnPropertyValue<bool>("S3MInterpolation");
-		const bool bXMInterpolation = m_Preferences.ReturnPropertyValue<bool>("XMInterpolation");
+		const FModuleSong* pSong = m_Player->GetSong();
+		if (pSong)
+		{
+			const bool bMODInterpolation = m_Preferences.ReturnPropertyValue<bool>("MODInterpolation");
+			const bool bS3MInterpolation = m_Preferences.ReturnPropertyValue<bool>("S3MInterpolation");
+			const bool bXMInterpolation = m_Preferences.ReturnPropertyValue<bool>("XMInterpolation");
 
-		bool bInterpolation = bMODInterpolation;
-		if (pSong->IsTracker(FModuleSong::TRACKER_FT2))
-			bInterpolation = bXMInterpolation;
-		else if (pSong->IsTracker(FModuleSong::TRACKER_ST3))
-			bInterpolation = bS3MInterpolation;
+			bool bInterpolation = bMODInterpolation;
+			if (pSong->IsTracker(FModuleSong::TRACKER_FT2))
+				bInterpolation = bXMInterpolation;
+			else if (pSong->IsTracker(FModuleSong::TRACKER_ST3))
+				bInterpolation = bS3MInterpolation;
 
-		m_Player->SetResampleInterpolation(bInterpolation ? FResampleInterpolation::CUBIC : FResampleInterpolation::NONE);
+			m_Player->SetResampleInterpolation(bInterpolation ? FResampleInterpolation::CUBIC : FResampleInterpolation::NONE);
+		}
 	}
 }
 
@@ -393,7 +399,7 @@ void AModulePlayerGUIApp::SavePreferences()
 // ----------------------------------------------------------------
 void AModulePlayerGUIApp::ApplyPreferences()
 {
-	const auto iAPI = m_Preferences.ReturnPropertyValue<int>("API");
+	const auto iDriver = m_Preferences.ReturnPropertyValue<int>("DRIVER");
 	const auto bMono = m_Preferences.ReturnPropertyValue<bool>("MONO");
 	const auto iLoopSong = m_Preferences.ReturnPropertyValue<int>("LOOPSONG");
 	const auto Visualization = m_Preferences.ReturnPropertyValue<int>("VISUALIZATION");
@@ -412,7 +418,7 @@ void AModulePlayerGUIApp::ApplyPreferences()
 	}
 
 	// Verify
-	if (iAPI < 0 || iAPI >= F_STATICARRAYLENGTH(g_aAudioAPI) ||
+	if (iDriver < 0 || iDriver >= F_STATICARRAYLENGTH(g_aAudioDrivers) ||
 		iLoopSong < 0 || iLoopSong >= 3 ||
 		ModStereoSeparation < 0 || ModStereoSeparation > 100)
 	{
@@ -422,14 +428,10 @@ void AModulePlayerGUIApp::ApplyPreferences()
 	}
 
 	// Apply
-	if (!m_AudioDriver || g_aAudioAPI[iAPI] != m_AudioDriver->GetClassName())
+	if (!ApplyAudioDriverChanges())
 	{
-		// Initialize audio
-		if (!InitializeAudio())
-		{
-			FLog::Error("Failed to initialize audio");
-			return;
-		}
+		FLog::Error("Failed to initialize audio");
+		return;
 	}
 
 	ApplyVolume();
@@ -465,17 +467,68 @@ void AModulePlayerGUIApp::RestorePreferences()
 }
 
 // ----------------------------------------------------------------
-// Function:	InitializeAudio
+// Class:		PopulateAudioAPIList
 // Description: N/A
 // ----------------------------------------------------------------
-bool AModulePlayerGUIApp::InitializeAudio()
+void AModulePlayerGUIApp::PopulateAudioAPIList(FArray<FString>& APIList) const
 {
-	m_MainFrame->ShutdownAudio();
+	if (m_AudioDriver)
+	{
+		const FAudioDriver::LPlatformInfo AudioPlatformInfo = m_AudioDriver->GetPlatformInfo();
+
+		APIList.PushBack("Auto");
+
+		for (const auto& API : AudioPlatformInfo.m_SupportedAPIs)
+			APIList.PushBack(API);
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	ApplyAudioDriverChanges
+// Description: N/A
+// ----------------------------------------------------------------
+bool AModulePlayerGUIApp::ApplyAudioDriverChanges()
+{
+	auto iAudioDriver = m_Preferences.ReturnPropertyValue<int>("DRIVER");
+	auto iAudioAPI = m_Preferences.ReturnPropertyValue<int>("API");
+
+	if (m_AudioDriver && g_aAudioDrivers[iAudioDriver] == m_AudioDriver->GetClassName() && iAudioAPI == m_iLastAudioAPI)
+	{
+		// Nothing changed
+		return true;
+	}
+
+	// Reset API if switching drivers
+	if (m_AudioDriver && g_aAudioDrivers[iAudioDriver] != m_AudioDriver->GetClassName())
+	{
+		iAudioAPI = 0;
+		m_Preferences.SetPropertyValue("API", 0);
+	}
+
+	m_iLastAudioAPI = iAudioAPI;
+
+	// Notify mainframe that audio is shuting down
+	m_MainFrame->OnShutdownAudio();
 
 	// Create audio driver
-	const auto iAPI = m_Preferences.ReturnPropertyValue<int>("API");
-	m_AudioDriver = FClassFactory::Create(g_aAudioAPI[iAPI]);
-	if (!m_AudioDriver || !m_AudioDriver->Install(FAudioFormat::STEREO))
+	m_AudioDriver = FClassFactory::Create(g_aAudioDrivers[iAudioDriver]);
+	if (!m_AudioDriver)
+		return false;
+
+	FAudioDriver::LInitInfo AudioInitInfo;
+
+	if (iAudioAPI > 0)
+	{
+		const FAudioDriver::LPlatformInfo AudioPlatformInfo = m_AudioDriver->GetPlatformInfo();
+
+		if (AudioPlatformInfo.m_SupportedAPIs.IsValidIndex(iAudioAPI - 1))
+			AudioInitInfo.m_PlatformAPI = AudioPlatformInfo.m_SupportedAPIs[iAudioAPI - 1];
+		else
+			m_Preferences.SetPropertyValue("API", 0);
+	}
+
+	// Install audio
+	if (!m_AudioDriver->Install(AudioInitInfo))
 		return false;
 
 	// Enable clip detection
@@ -486,7 +539,7 @@ bool AModulePlayerGUIApp::InitializeAudio()
 		m_Player.Reset(new FModuleAudioPlayer);
 
 	// Initialize mainframe audio
-	m_MainFrame->InitializeAudio(m_AudioDriver.GetPtr(), m_Player.GetPtr());
+	m_MainFrame->OnInitializeAudio(m_AudioDriver.GetPtr(), m_Player.GetPtr());
 
 	ApplyVolume();
 

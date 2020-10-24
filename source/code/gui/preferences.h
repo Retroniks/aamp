@@ -24,6 +24,9 @@ private:
 	bool Event_Restore(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_PropertyChanged(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 
+	void PopulateAll();
+	void PopulateAPI();
+
 private:
 	FWidgetEventHandler m_EventHandler;
 };

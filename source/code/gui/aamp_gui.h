@@ -50,6 +50,8 @@ public:
 	void SavePreferences();
 	void RestorePreferences();
 
+	void PopulateAudioAPIList(FArray<FString>& APIList) const;
+
 	const FPropertyMapStringKey& GetPreferences() const { return m_Preferences; }
 	const FPropertyMapStringKey& GetPreferencesTemplate() const { return m_PreferencesTemplate; }
 	const FModulePreferences& GetModulePreferences() const { return m_ModulePreferences; }
@@ -57,7 +59,7 @@ public:
 	static AModulePlayerGUIApp& GetInstance();
 
 private:
-	bool InitializeAudio();
+	bool ApplyAudioDriverChanges();
 
 	void LoadLayouts();
 	bool LoadBitmap(const FString& Filename, FBitmap& rBitmap);
@@ -84,6 +86,7 @@ private:
 	fp32 m_Volume = 1.0f; // Linear
 	fp32 m_GainReduction = -10.0f; // dB
 
+	int m_iLastAudioAPI = 0;
 	int m_MaxFPSInFocus = 0;
 	int m_MaxFPSNotInFocus = 0;
 };

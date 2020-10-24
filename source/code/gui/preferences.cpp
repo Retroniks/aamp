@@ -5,7 +5,9 @@
 // ----------------------------------------------------------------
 
 #include <framework/ui/ui.h>
+#include <framework/ui/widget/ui_combobox.h>
 #include <framework/ui/widget/ui_propertygrid.h>
+#include <framework/ui/widget/ui_propertywidgets.h>
 #include "preferences.h"
 #include "aamp_gui.h"
 
@@ -23,11 +25,7 @@ bool APreferences::Setup(const FPropertyMapStringKey& Properties)
 	m_EventHandler.Register("Preferences:Restore", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Restore>(this));
 	m_EventHandler.Register("Preferences:Changed", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_PropertyChanged>(this));
 
-	const auto& App = AModulePlayerGUIApp::GetInstance();
-
-	FSharedPtr<FPropertyGrid> PreferencesWidget = FindChild("Menu.Preferences.PropertyGrid");
-	PreferencesWidget->Create(App.GetPreferencesTemplate(), App.GetPreferences());
-	PreferencesWidget->SetChangeEvent("Preferences:Changed");
+	PopulateAll();
 
 	return true;
 }
@@ -38,13 +36,12 @@ bool APreferences::Setup(const FPropertyMapStringKey& Properties)
 // ----------------------------------------------------------------
 bool APreferences::Event_Restore(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
-	auto& rApp = AModulePlayerGUIApp::GetInstance();
+	AModulePlayerGUIApp& rApp = AModulePlayerGUIApp::GetInstance();
 
 	rApp.RestorePreferences();
 	rApp.ApplyPreferences();
 
-	FSharedPtr<FPropertyGrid> PreferencesWidget = FindChild("Menu.Preferences.PropertyGrid");
-	PreferencesWidget->Create(rApp.GetPreferencesTemplate(), rApp.GetPreferences());
+	PopulateAll();
 
 	return true;
 }
@@ -55,8 +52,50 @@ bool APreferences::Event_Restore(FUserInterface*, const FSharedPtr<FWidgetEvent>
 // ----------------------------------------------------------------
 bool APreferences::Event_PropertyChanged(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
+	AModulePlayerGUIApp& rApp = AModulePlayerGUIApp::GetInstance();
+
+	// Set preferences
 	FSharedPtr<FPropertyGrid> PropertyGrid = Event->GetSource();
-	AModulePlayerGUIApp::GetInstance().SetPreferences(PropertyGrid->GetFinalProperties());
+	const FPropertyMapStringKey FinalProperties = PropertyGrid->GetFinalProperties();
+	rApp.SetPreferences(FinalProperties);
+
+	// Recreate property grid if something else changed
+	if (FinalProperties != rApp.GetPreferences())
+		PopulateAll();
+	else
+		PopulateAPI();
 
 	return true;
+}
+
+// ----------------------------------------------------------------
+// Class:		PopulateAll
+// Description: N/A
+// ----------------------------------------------------------------
+void APreferences::PopulateAll()
+{
+	const AModulePlayerGUIApp& App = AModulePlayerGUIApp::GetInstance();
+
+	FSharedPtr<FPropertyGrid> PropertyGrid = FindChild("Menu.Preferences.PropertyGrid");
+	PropertyGrid->Create(App.GetPreferencesTemplate(), App.GetPreferences());
+	PropertyGrid->SetChangeEvent("Preferences:Changed");
+
+	PopulateAPI();
+}
+
+// ----------------------------------------------------------------
+// Class:		PopulateAPI
+// Description: N/A
+// ----------------------------------------------------------------
+void APreferences::PopulateAPI()
+{
+	const AModulePlayerGUIApp& App = AModulePlayerGUIApp::GetInstance();
+
+	FSharedPtr<FPropertyWidgetComboBox> PropertyWidgetComboBox = FindChild("Preferences.AudioAPI");
+	FSharedPtr<FComboBox> ComboBox = PropertyWidgetComboBox->GetValueWidget();
+
+	FArray<FString> APIList;
+	App.PopulateAudioAPIList(APIList);
+
+	ComboBox->SetValues(APIList);
 }
