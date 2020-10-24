@@ -8,5 +8,9 @@ function Config.Execute()
 		config.settings.cc.flags:Add("/GL")				-- global optimizations
 		config.settings.lib.flags:Add("/LTCG")			-- link-time code generation
 		config.settings.link.flags:Add("/LTCG")			-- link-time code generation
+	else
+--		config.settings.cc.flags:Add("-flto")			-- link-time optimizations
+--		config.settings.link.flags:Add("-flto")			-- link-time optimizations
+		config.settings.link.flags:Add("-s")			-- strip
 	end
 end
