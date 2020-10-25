@@ -17,7 +17,11 @@
 
 //#define F_UI_FORCE_REPAINT
 
-const int UI_REPAINT_FRAMES		= 3; // Support triple buffered swap chains
+#ifdef F_PLATFORM_LINUX
+const int UI_REPAINT_FRAMES		= 10;
+#else
+const int UI_REPAINT_FRAMES		= 3;
+#endif
 const int UI_THREAD_POOL_SIZE	= 2;
 
 // ----------------------------------------------------------------
