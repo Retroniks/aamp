@@ -8,6 +8,8 @@
 #define MA_NO_ENCODING
 #define MA_NO_GENERATION
 #define MA_NO_WINMM
+#define MA_NO_JACK
+#define MA_NO_NULL
 #define MINIAUDIO_IMPLEMENTATION
 #include <sdk/miniaudio/miniaudio.h>
 
@@ -162,21 +164,12 @@ FAudioDriver::LPlatformInfo FAudioDriver_MiniAudio::GetPlatformInfo() const
 {
 	FAudioDriver::LPlatformInfo Info;
 
-#ifdef MA_HAS_WASAPI
-	Info.m_SupportedAPIs.PushBack(ma_get_backend_name(ma_backend_wasapi));
-#endif
-#ifdef MA_HAS_DSOUND
-	Info.m_SupportedAPIs.PushBack(ma_get_backend_name(ma_backend_dsound));
-#endif
-#ifdef MA_HAS_WINMM
-	Info.m_SupportedAPIs.PushBack(ma_get_backend_name(ma_backend_winmm));
-#endif
-#ifdef MA_HAS_ALSA
-	Info.m_SupportedAPIs.PushBack(ma_get_backend_name(ma_backend_alsa));
-#endif
-#ifdef MA_HAS_PULSEAUDIO
-	Info.m_SupportedAPIs.PushBack(ma_get_backend_name(ma_backend_pulseaudio));
-#endif
+	size_t nBackends = 0;
+	ma_backend aBackends[MA_BACKEND_COUNT];
+	ma_get_enabled_backends(aBackends, MA_BACKEND_COUNT, &nBackends);
+
+	for (size_t i = 0; i < nBackends; i++)
+		Info.m_SupportedAPIs.PushBack(ma_get_backend_name(aBackends[i]));
 
 	return Info;
 }
