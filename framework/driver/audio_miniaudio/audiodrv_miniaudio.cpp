@@ -7,10 +7,6 @@
 #define MA_NO_DECODING
 #define MA_NO_ENCODING
 #define MA_NO_GENERATION
-#define MA_NO_WINMM
-#define MA_NO_JACK
-#define MA_NO_NULL
-#define MINIAUDIO_IMPLEMENTATION
 #include <sdk/miniaudio/miniaudio.h>
 
 #include <framework/base/system/system.h>
