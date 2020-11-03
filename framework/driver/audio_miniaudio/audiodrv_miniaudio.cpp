@@ -4,10 +4,7 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
-#define MA_NO_DECODING
-#define MA_NO_ENCODING
-#define MA_NO_GENERATION
-#include <sdk/miniaudio/miniaudio.h>
+#include <sdk/miniaudio/miniaudio_device.h>
 
 #include <framework/base/system/system.h>
 #include <framework/base/container/array.h>
