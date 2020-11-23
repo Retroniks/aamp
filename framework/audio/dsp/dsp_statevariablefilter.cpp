@@ -10,7 +10,7 @@
 #define STATE_FILTER_OVERSAMPLING 2
 
 // ----------------------------------------------------------------
-// Class:		FMixerDSP_StateFilter
+// Function:	FMixerDSP_StateFilter
 // Description: N/A
 // ----------------------------------------------------------------
 FMixerDSP_StateVariableFilter::FMixerDSP_StateVariableFilter(LFilter Filter, fp32 Frequency, fp32 Q)
@@ -22,7 +22,7 @@ FMixerDSP_StateVariableFilter::FMixerDSP_StateVariableFilter(LFilter Filter, fp3
 }
 
 // ----------------------------------------------------------------
-// Class:		Reset
+// Function:	Reset
 // Description: N/A
 // ----------------------------------------------------------------
 void FMixerDSP_StateVariableFilter::Reset()
@@ -31,7 +31,7 @@ void FMixerDSP_StateVariableFilter::Reset()
 }
 
 // ----------------------------------------------------------------
-// Class:		SetFilter
+// Function:	SetFilter
 // Description: N/A
 // ----------------------------------------------------------------
 void FMixerDSP_StateVariableFilter::SetFilter(LFilter Filter)
@@ -40,7 +40,7 @@ void FMixerDSP_StateVariableFilter::SetFilter(LFilter Filter)
 }
 
 // ----------------------------------------------------------------
-// Class:		SetFrequency
+// Function:	SetFrequency
 // Description: N/A
 // ----------------------------------------------------------------
 void FMixerDSP_StateVariableFilter::SetFrequency(fp32 Frequency)
@@ -50,7 +50,7 @@ void FMixerDSP_StateVariableFilter::SetFrequency(fp32 Frequency)
 }
 
 // ----------------------------------------------------------------
-// Class:		SetResonance
+// Function:	SetResonance
 // Description: N/A
 // ----------------------------------------------------------------
 void FMixerDSP_StateVariableFilter::SetQ(fp32 Q)
@@ -59,20 +59,20 @@ void FMixerDSP_StateVariableFilter::SetQ(fp32 Q)
 }
 
 // ----------------------------------------------------------------
-// Class:		Reset
+// Function:	Reset
 // Description: N/A
 // ----------------------------------------------------------------
-void FMixerDSP_StateVariableFilter::Reset(const FMixerContext& Context)
+void FMixerDSP_StateVariableFilter::Reset(const FAudioMixerContext& Context)
 {
 	Reset();
 	Recalculate(Context);
 }
 
 // ----------------------------------------------------------------
-// Class:		Process
+// Function:	Process
 // Description: N/A
 // ----------------------------------------------------------------
-void FMixerDSP_StateVariableFilter::Process(const FMixerContext& Context)
+void FMixerDSP_StateVariableFilter::Process(const FAudioMixerContext& Context)
 {
 	if (m_kF < 0)
 		Recalculate(Context);
@@ -102,10 +102,10 @@ void FMixerDSP_StateVariableFilter::Process(const FMixerContext& Context)
 }
 
 // ----------------------------------------------------------------
-// Class:		Recalculate
+// Function:	Recalculate
 // Description: N/A
 // ----------------------------------------------------------------
-void FMixerDSP_StateVariableFilter::Recalculate(const FMixerContext& Context)
+void FMixerDSP_StateVariableFilter::Recalculate(const FAudioMixerContext& Context)
 {
 	F_ASSERT(Context.m_SampleRate > 0);
 	m_kF = 2.0f * FMath::Sin(FMath::PI * m_Frequency / (Context.m_SampleRate * STATE_FILTER_OVERSAMPLING));

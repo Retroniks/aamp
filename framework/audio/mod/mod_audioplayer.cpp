@@ -52,7 +52,7 @@ bool FModuleAudioPlayer::Play(const FModuleSong* pModule, FSubmixVoice& rSend)
 		m_ChannelInfos[i].m_iVoice = 2 * i;
 
 	// Create voice group
-	m_VoiceGroup.Create("Module Player", rSend, pModule->GetNumChannels() * 2);
+	m_VoiceGroup.Create("Module Player", pModule->GetNumChannels() * 2, rSend);
 
 	// Enable background callback
 	m_pSend->SetMusicCallback(this);
@@ -136,7 +136,7 @@ void FModuleAudioPlayer::RenderFrame()
 			rChannelInfo.m_iVoice ^= 1;
 
 			// Get new voice
-			FVoice* pNewVoice = &m_VoiceGroup.GetVoice(rChannelInfo.m_iVoice);
+			FAudioVoice_Waveform* pNewVoice = &m_VoiceGroup.GetVoice(rChannelInfo.m_iVoice);
 
 			// Stop previous voice
 			if (rChannelInfo.m_pVoice)

@@ -13,18 +13,17 @@
 #include "envelopefollower.h"
 #include "dsp.h"
 
-class FVoice;
 class FSubmixVoice;
 
 // Constants
-const int F_MIXER_FRACTION_BITS = 24;
-const int F_MIXER_SAMPLE_RATE_RCP_BITS = 32;
+const int F_AUDIO_MIXER_FRACTION_BITS = 24;
+const int F_AUDIO_MIXER_SAMPLE_RATE_RCP_BITS = 32;
 
 // ----------------------------------------------------------------
-// Class:		FMixerContext
+// Class:		FAudioMixerContext
 // Description: N/A
 // ----------------------------------------------------------------
-struct FMixerContext
+struct FAudioMixerContext
 {
 	uint64 m_SampleRateRcp = 0;
 	fp32* m_pBuffer = nullptr;
@@ -36,14 +35,14 @@ struct FMixerContext
 };
 
 // ----------------------------------------------------------------
-// Class:		FMixer
+// Class:		FAudioMixer
 // Description: N/A
 // ----------------------------------------------------------------
-class FMixer
+class FAudioMixer
 {
 public:
-	FMixer();
-	~FMixer();
+	FAudioMixer();
+	~FAudioMixer();
 
 	// Initialize mixer
 	void Initialize(uint nChannels, uint SampleRate);
@@ -56,7 +55,7 @@ public:
 	// Enable or disable clip detection
 	void SetClipDetection(bool bEnabled) { m_bClipDetection = bEnabled; }
 	// Returns true if the output signal previously have been clipped and then resets the status
-	bool ReadClipStatus() { bool s = m_bClipStatus; m_bClipStatus = false; return s; }
+	bool ReadClipStatus() { return m_bClipStatus.Exchange(false); }
 
 	// Returns the sample rate
 	int GetSampleRate() const { return m_Context.m_SampleRate; }
@@ -66,10 +65,10 @@ public:
 private:
 	FUniquePtr<FSubmixVoice> m_MasterSubmixVoice;
 	FArray<FWeakPtr<FMixerDSP>> m_RegisteredDSP;
-	FMixerContext m_Context;
+	FAudioMixerContext m_Context;
 	FMutex m_Mutex;
 	uint64 m_SampleRateFactor;
 
 	bool m_bClipDetection;
-	bool m_bClipStatus;
+	FAtomicFlag m_bClipStatus;
 };

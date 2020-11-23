@@ -5,16 +5,15 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/cpu/v128.h>
-#include <framework/base/system/system.h>
+#include <framework/base/memory/memory.h>
 #include "submixvoice.h"
-#include "voice.h"
 #include "mixer.h"
 
 // ----------------------------------------------------------------
-// Function:	FMixer
+// Function:	FAudioMixer
 // Description: N/A
 // ----------------------------------------------------------------
-FMixer::FMixer()
+FAudioMixer::FAudioMixer()
 {
 	m_SampleRateFactor = 0;
 	m_bClipDetection = false;
@@ -24,10 +23,10 @@ FMixer::FMixer()
 }
 
 // ----------------------------------------------------------------
-// Function:	~FMixer
+// Function:	~FAudioMixer
 // Description: N/A
 // ----------------------------------------------------------------
-FMixer::~FMixer()
+FAudioMixer::~FAudioMixer()
 {
 }
 
@@ -35,14 +34,14 @@ FMixer::~FMixer()
 // Function:	Initialize
 // Description: N/A
 // ----------------------------------------------------------------
-void FMixer::Initialize(uint nChannels, uint SampleRate)
+void FAudioMixer::Initialize(uint nChannels, uint SampleRate)
 {
 	F_ASSERT(nChannels == 2);
 
 	m_Context.m_nChannels = nChannels;
 	m_Context.m_SampleRate = SampleRate;
-	m_Context.m_SampleRateRcp = (uint64(1) << (F_MIXER_FRACTION_BITS + F_MIXER_SAMPLE_RATE_RCP_BITS)) / SampleRate;
-	m_Context.m_MeanSquareFollower.Initialize(SampleRate, 1.0f / 192.0f, 1.0f / 32.0f);
+	m_Context.m_SampleRateRcp = (uint64(1) << (F_AUDIO_MIXER_FRACTION_BITS + F_AUDIO_MIXER_SAMPLE_RATE_RCP_BITS)) / SampleRate;
+	m_Context.m_MeanSquareFollower.Initialize(SampleRate, 1.0f / 256.0f, 1.0f / 16.0f);
 
 	for (auto& DSPWeakPtr : m_RegisteredDSP)
 	{
@@ -55,7 +54,7 @@ void FMixer::Initialize(uint nChannels, uint SampleRate)
 // Function:	Mix
 // Description: N/A
 // ----------------------------------------------------------------
-void FMixer::Mix(fp32* pBuffer, uint nFrames, bool bSilenceBuffer)
+void FAudioMixer::Mix(fp32* pBuffer, uint nFrames, bool bSilenceBuffer)
 {
 	F_ASSERT(FAlignedTo16(pBuffer));
 
@@ -113,6 +112,7 @@ void FMixer::Mix(fp32* pBuffer, uint nFrames, bool bSilenceBuffer)
 		}
 
 		// Process remaining samples as scalars
+		if (pBuffer < pBufferEnd)
 		{
 			fp32 Max = 0.0f;
 
@@ -140,10 +140,10 @@ void FMixer::Mix(fp32* pBuffer, uint nFrames, bool bSilenceBuffer)
 }
 
 // ----------------------------------------------------------------
-// Class:		RegisterDSP
+// Function:	RegisterDSP
 // Description: N/A
 // ----------------------------------------------------------------
-void FMixer::RegisterDSP(const FSharedPtr<FMixerDSP>& DSP)
+void FAudioMixer::RegisterDSP(const FSharedPtr<FMixerDSP>& DSP)
 {
 	if (m_RegisteredDSP.Find(DSP) == F_ARRAY_INVALID_POSITION)
 	{

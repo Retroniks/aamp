@@ -8,7 +8,7 @@
 
 #include <framework/base/types/sharedptr.h>
 
-struct FMixerContext;
+struct FAudioMixerContext;
 
 // ----------------------------------------------------------------
 // Class:		FMixerDSP
@@ -19,9 +19,9 @@ class FMixerDSP
 public:
 	virtual ~FMixerDSP() { }
 	// Reset
-	virtual void Reset(const FMixerContext&) pure;
+	virtual void Reset(const FAudioMixerContext&) pure;
 	// Process buffer
-	virtual void Process(const FMixerContext&) pure;
+	virtual void Process(const FAudioMixerContext&) pure;
 
 	// Set DSP enabled
 	void SetEnabled(bool bEnabled) { m_bEnabled = bEnabled; }

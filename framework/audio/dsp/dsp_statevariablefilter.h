@@ -32,12 +32,12 @@ public:
 	void SetQ(fp32);
 
 	// Reset
-	virtual void Reset(const FMixerContext&) override;
+	virtual void Reset(const FAudioMixerContext&) override;
 	// Process buffer
-	virtual void Process(const FMixerContext&) override;
+	virtual void Process(const FAudioMixerContext&) override;
 
 private:
-	void Recalculate(const FMixerContext&);
+	void Recalculate(const FAudioMixerContext&);
 
 	struct LState
 	{

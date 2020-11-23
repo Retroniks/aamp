@@ -7,13 +7,12 @@
 #pragma once
 
 #include <framework/base/concurrency/mutex.h>
+#include <framework/audio/base/mixer/voice.h>
 #include <framework/audio/base/mixer/voicegroup.h>
 #include <framework/audio/base/mixer/submixvoice.h>
 #include "mod_replayer.h"
 
 class FModuleSong;
-class FSubmixVoice;
-enum class FResampleInterpolation;
 
 // ----------------------------------------------------------------
 // Class:		FModuleAudioPlayer
@@ -38,7 +37,7 @@ public:
 			, m_bMute(false)
 		{ }
 
-		FVoice* m_pVoice;
+		FAudioVoice_Waveform* m_pVoice;
 		fp32 m_VoiceVolumeL;
 		fp32 m_VoiceVolumeR;
 		int m_iVoice;
@@ -101,7 +100,7 @@ private:
 	FModuleReplayer m_Replayer;
 	FModuleFrame m_Frame;
 	FSubmixVoice* m_pSend;
-	FVoiceGroup m_VoiceGroup;
+	FVoiceGroup<FAudioVoice_Waveform> m_VoiceGroup;
 	FMutex m_Mutex;
 	bool m_bPlaying;
 	bool m_bPlayedFirstFrame;

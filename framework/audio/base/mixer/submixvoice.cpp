@@ -6,7 +6,7 @@
 
 #include <framework/audio/base/audioutil.h>
 #include "submixvoice.h"
-#include "voice.h"
+#include "voicegroup.h"
 #include "mixer.h"
 
 // ----------------------------------------------------------------
@@ -14,11 +14,6 @@
 // Description: N/A
 // ----------------------------------------------------------------
 FSubmixVoice::FSubmixVoice()
-	: m_pMusic(nullptr)
-	, m_pSend(nullptr)
-	, m_LinearGain(1.0f)
-	, m_nMusicFramesLeft(0)
-	, m_bEnabled(true)
 {
 }
 
@@ -26,11 +21,7 @@ FSubmixVoice::FSubmixVoice()
 // Function:	FSubmixVoice
 // Description: N/A
 // ----------------------------------------------------------------
-FSubmixVoice::FSubmixVoice(FSubmixVoice& rSend)
-	: m_pMusic(nullptr)
-	, m_pSend(&rSend)
-	, m_LinearGain(1.0f)
-	, m_bEnabled(true)
+FSubmixVoice::FSubmixVoice(FSubmixVoice& rSend) : m_pSend(&rSend)
 {
 	rSend.Add(this);
 }
@@ -90,7 +81,7 @@ FSharedPtr<FMixerDSP> FSubmixVoice::GetDSP() const
 // Function:	Mix
 // Description: N/A
 // ----------------------------------------------------------------
-void FSubmixVoice::Mix(const FMixerContext& Context, bool bMasterSubmix)
+void FSubmixVoice::Mix(const FAudioMixerContext& Context, bool bMasterSubmix)
 {
 	if (!m_bEnabled)
 		return;
@@ -111,10 +102,14 @@ void FSubmixVoice::Mix(const FMixerContext& Context, bool bMasterSubmix)
 		pMixBuffer = m_SubmixBuffer.GetPtr();
 	}
 
+	// Mix child sub-mix voices
+	for (auto& rSubmixVoice : m_SubmixVoices)
+		rSubmixVoice->Mix(Context, false);
+
 	// Mix voices and handle music callback
 	if (m_pMusic)
 	{
-		FMixerContext ContextCopy = Context;
+		FAudioMixerContext ContextCopy = Context;
 		uint nFramesLeft = Context.m_nFrames;
 		uint nMusicFramesLeft = m_nMusicFramesLeft;
 
@@ -148,7 +143,7 @@ void FSubmixVoice::Mix(const FMixerContext& Context, bool bMasterSubmix)
 	// Process DSP
 	if (bProcessDSP)
 	{
-		FMixerContext SubmixContext = Context;
+		FAudioMixerContext SubmixContext = Context;
 		SubmixContext.m_pBuffer = pMixBuffer;
 		m_DSP->Process(SubmixContext);
 	}
@@ -177,22 +172,18 @@ void FSubmixVoice::Mix(const FMixerContext& Context, bool bMasterSubmix)
 // Function:	MixVoices
 // Description: N/A
 // ----------------------------------------------------------------
-void FSubmixVoice::MixVoices(const FMixerContext& Context)
+void FSubmixVoice::MixVoices(const FAudioMixerContext& Context)
 {
-	// Mix sub-mix voices
-	for (auto& rSubmixVoice : m_SubmixVoices)
-		rSubmixVoice->Mix(Context, false);
-
 	// Mix voices
-	for (auto& rVoice : m_Voices)
-		rVoice->Mix(Context);
+	for (auto& rVoiceGroup : m_VoiceGroups)
+		rVoiceGroup->Mix(Context);
 }
 
 // ----------------------------------------------------------------
 // Function:	MixVoices
 // Description: N/A
 // ----------------------------------------------------------------
-void FSubmixVoice::MixVoices(FMixerContext& rContext, uint nFrames)
+void FSubmixVoice::MixVoices(FAudioMixerContext& rContext, uint nFrames)
 {
 	rContext.m_nFrames = nFrames;
 	rContext.m_nSamples = nFrames * rContext.m_nChannels;
@@ -202,8 +193,8 @@ void FSubmixVoice::MixVoices(FMixerContext& rContext, uint nFrames)
 		rSubmixVoice->Mix(rContext, false);
 
 	// Mix voices
-	for (auto& rVoice : m_Voices)
-		rVoice->Mix(rContext);
+	for (auto& rVoiceGroup : m_VoiceGroups)
+		rVoiceGroup->Mix(rContext);
 
 	rContext.m_pBuffer += rContext.m_nSamples;
 }
@@ -212,11 +203,11 @@ void FSubmixVoice::MixVoices(FMixerContext& rContext, uint nFrames)
 // Function:	Add
 // Description: N/A
 // ----------------------------------------------------------------
-void FSubmixVoice::Add(FVoice* pVoice)
+void FSubmixVoice::Add(FVoiceGroupBase* pVoiceGroup)
 {
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
-	F_ASSERT(m_Voices.Find(pVoice) == F_ARRAY_INVALID_POSITION);
-	m_Voices.PushBack(pVoice);
+	F_ASSERT(m_VoiceGroups.Find(pVoiceGroup) == F_ARRAY_INVALID_POSITION);
+	m_VoiceGroups.PushBack(pVoiceGroup);
 }
 
 // ----------------------------------------------------------------
@@ -234,10 +225,10 @@ void FSubmixVoice::Add(FSubmixVoice* pSubmixVoice)
 // Function:	Remove
 // Description: N/A
 // ----------------------------------------------------------------
-void FSubmixVoice::Remove(FVoice* pVoice)
+void FSubmixVoice::Remove(FVoiceGroupBase* pVoiceGroup)
 {
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
-	m_Voices.RemoveSwap(pVoice);
+	m_VoiceGroups.RemoveSwap(pVoiceGroup);
 }
 
 // ----------------------------------------------------------------

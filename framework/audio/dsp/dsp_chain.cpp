@@ -7,7 +7,7 @@
 #include "dsp_chain.h"
 
 // ----------------------------------------------------------------
-// Class:		AddDSP
+// Function:	AddDSP
 // Description: N/A
 // ----------------------------------------------------------------
 void FMixerDSP_Chain::AddDSP(const FSharedPtr<FMixerDSP>& DSP)
@@ -16,10 +16,10 @@ void FMixerDSP_Chain::AddDSP(const FSharedPtr<FMixerDSP>& DSP)
 }
 
 // ----------------------------------------------------------------
-// Class:		Reset
+// Function:	Reset
 // Description: N/A
 // ----------------------------------------------------------------
-void FMixerDSP_Chain::Reset(const FMixerContext& Context)
+void FMixerDSP_Chain::Reset(const FAudioMixerContext& Context)
 {
 	for (const auto& DSP : m_Chain)
 	{
@@ -28,10 +28,10 @@ void FMixerDSP_Chain::Reset(const FMixerContext& Context)
 }
 
 // ----------------------------------------------------------------
-// Class:		Process
+// Function:	Process
 // Description: N/A
 // ----------------------------------------------------------------
-void FMixerDSP_Chain::Process(const FMixerContext& Context)
+void FMixerDSP_Chain::Process(const FAudioMixerContext& Context)
 {
 	for (const auto& DSP : m_Chain)
 	{

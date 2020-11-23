@@ -10,8 +10,8 @@
 #include <framework/base/concurrency/mutex.h>
 #include "dsp.h"
 
-class FVoice;
-struct FMixerContext;
+class FVoiceGroupBase;
+struct FAudioMixerContext;
 
 // ----------------------------------------------------------------
 // Class:		FMusicCallback
@@ -20,7 +20,6 @@ struct FMixerContext;
 class FMusicCallback
 {
 public:
-	FMusicCallback() : m_Tempo(0) { }
 	virtual ~FMusicCallback() { }
 
 	// Render music beat
@@ -31,7 +30,7 @@ public:
 	uint GetFramesPerBeat(int SampleRate) const { return (SampleRate * 5 + m_Tempo) / (m_Tempo * 2); }
 
 private:
-	uint m_Tempo;
+	uint m_Tempo = 0;
 };
 
 // ----------------------------------------------------------------
@@ -40,12 +39,8 @@ private:
 // ----------------------------------------------------------------
 class FSubmixVoice
 {
-	friend class FVoice;
-	friend class FMixer;
-
-	FSubmixVoice();
-
 public:
+	FSubmixVoice();
 	FSubmixVoice(FSubmixVoice& rSend);
 	~FSubmixVoice();
 
@@ -63,26 +58,27 @@ public:
 	bool IsEnabled() const { return m_bEnabled; }
 
 	// Mix audio
-	void Mix(const FMixerContext&, bool bMasterSubmix);
+	void Mix(const FAudioMixerContext&, bool bMasterSubmix);
+
+
+	void Add(FVoiceGroupBase*);
+	void Add(FSubmixVoice*);
+	void Remove(FVoiceGroupBase*);
+	void Remove(FSubmixVoice*);
 
 private:
-	void MixVoices(const FMixerContext&);
-	void MixVoices(FMixerContext&, uint nFrames);
-
-	void Add(FVoice*);
-	void Add(FSubmixVoice*);
-	void Remove(FVoice*);
-	void Remove(FSubmixVoice*);
+	void MixVoices(const FAudioMixerContext&);
+	void MixVoices(FAudioMixerContext&, uint nFrames);
 
 private:
 	FSharedPtr<FMixerDSP> m_DSP;
 	FArrayPOD<FSubmixVoice*> m_SubmixVoices;
-	FArrayPOD<FVoice*> m_Voices;
+	FArrayPOD<FVoiceGroupBase*> m_VoiceGroups;
 	FArrayPOD<fp32> m_SubmixBuffer;
-	FMusicCallback* m_pMusic;
-	FSubmixVoice* m_pSend;
+	FMusicCallback* m_pMusic = nullptr;
+	FSubmixVoice* m_pSend = nullptr;
 	FMutex m_Mutex;
-	fp32 m_LinearGain;
-	uint m_nMusicFramesLeft;
-	bool m_bEnabled;
+	fp32 m_LinearGain = 1.0f;
+	uint m_nMusicFramesLeft = 0;
+	bool m_bEnabled = true;
 };

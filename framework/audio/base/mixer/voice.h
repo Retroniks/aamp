@@ -9,27 +9,22 @@
 #include <framework/base/base.h>
 
 class FWaveform;
-class FSubmixVoice;
+struct FAudioMixerContext;
 
 // Resample interpolation
-enum class FResampleInterpolation
+enum class FResampleInterpolation : uint8
 {
 	NONE,
 	CUBIC
 };
 
 // ----------------------------------------------------------------
-// Class:		FVoice
+// Class:		FAudioVoice_Waveform
 // Description: N/A
 // ----------------------------------------------------------------
-class FVoice
+class FAudioVoice_Waveform
 {
-	F_DISALLOW_COPY_AND_ASSIGN(FVoice);
-
 public:
-	FVoice(FSubmixVoice& rSend);
-	~FVoice();
-
 	// Start voice at the specified offset
 	bool Start(uint SampleOffset);
 	// Stop voice with a short fade out
@@ -46,7 +41,7 @@ public:
 	// Set resample interpolation
 	void SetResampleInterpolation(FResampleInterpolation Interpolation) { m_Interpolation = Interpolation; }
 	// Copy RMS from other voice
-	void CopyRMS(const FVoice& Source) { m_MeanSquareEnvelope = Source.m_MeanSquareEnvelope; }
+	void CopyRMS(const FAudioVoice_Waveform& Source) { m_MeanSquareEnvelope = Source.m_MeanSquareEnvelope; }
 
 	// Returns true if currently playing
 	bool IsPlaying() const;
@@ -56,18 +51,17 @@ public:
 	fp32 GetVolume(int iChannel) const { return m_aCurrentVolume[iChannel]; }
 
 	// Mix audio
-	void Mix(const struct FMixerContext&);
+	void Mix(const FAudioMixerContext&);
 
 private:
-	FSubmixVoice* m_pSend = nullptr;
 	FWaveform const* m_pWaveform = nullptr;
 	sint64 m_Position = 0;
 	sint64 m_ResumePosition = 0;
-	sint32 m_Speed = 0;
 	sint64 m_WaveformEnd = 0;
 	sint64 m_LoopStart = 0;
 	sint64 m_LoopEnd = 0;
 	uint32 m_SampleRate = 0;
+	sint32 m_Speed = 0;
 	fp32 m_aVolume[2] = { 0.0f, 0.0f };
 	fp32 m_aCurrentVolume[2] = { 0.0f, 0.0f };
 	fp32 m_MeanSquareEnvelope = 0.0f;

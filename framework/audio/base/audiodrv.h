@@ -10,7 +10,7 @@
 #include <framework/driver/devicedriver.h>
 #include <framework/audio/base/mixer/mixer.h>
 
-class FMixer;
+class FAudioMixer;
 
 // Constants
 enum
@@ -41,7 +41,6 @@ public:
 		FArray<FStaticString> m_SupportedAPIs;
 	};
 
-public:
 	// Install driver and start audio processing
 	virtual bool Install(const LInitInfo& InitInfo) pure;
 	// Uninstall driver
@@ -58,8 +57,8 @@ public:
 	virtual LPlatformInfo GetPlatformInfo() const pure;
 
 	// Mixer access
-	FMixer& GetMixer() { return m_Mixer; }
+	FAudioMixer& GetMixer() { return m_Mixer; }
 
 protected:
-	FMixer m_Mixer;
+	FAudioMixer m_Mixer;
 };

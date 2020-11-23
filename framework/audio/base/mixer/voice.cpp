@@ -21,8 +21,8 @@ enum FVoiceFlags
 };
 
 // Constants
-const auto F_MIXER_FRACTION_MASK = (1UL << F_MIXER_FRACTION_BITS) - 1;
-const auto F_MIXER_FRACTION_RCP = 1.0f / fp32(1UL << F_MIXER_FRACTION_BITS);
+const auto F_MIXER_FRACTION_MASK = (1UL << F_AUDIO_MIXER_FRACTION_BITS) - 1;
+const auto F_MIXER_FRACTION_RCP = 1.0f / fp32(1UL << F_AUDIO_MIXER_FRACTION_BITS);
 const auto F_MIXER_RAMP_SENSITIVITY = 256;
 const auto F_MIXER_VOLUME_RAMP_SPEED = 1.0f / 256.0f;
 
@@ -32,7 +32,7 @@ const auto F_MIXER_VOLUME_RAMP_SPEED = 1.0f / 256.0f;
 // ----------------------------------------------------------------
 F_INLINE fp32 SampleMonoWaveform(const int16* pData, const int64 Position)
 {
-	return fp32(pData[Position >> F_MIXER_FRACTION_BITS]) * (1.0f / 0x8000);
+	return fp32(pData[Position >> F_AUDIO_MIXER_FRACTION_BITS]) * (1.0f / 0x8000);
 }
 
 // ----------------------------------------------------------------
@@ -41,7 +41,7 @@ F_INLINE fp32 SampleMonoWaveform(const int16* pData, const int64 Position)
 // ----------------------------------------------------------------
 F_INLINE fp32 SampleMonoWaveformCubic(const int16* pData, const int64 Position)
 {
-	const int iSample = int(Position >> F_MIXER_FRACTION_BITS);
+	const int iSample = int(Position >> F_AUDIO_MIXER_FRACTION_BITS);
 	const fp32 Fraction = fp32(Position & F_MIXER_FRACTION_MASK) * F_MIXER_FRACTION_RCP;
 
 	const int s0 = pData[FMax(0, iSample - 1)];
@@ -153,33 +153,15 @@ F_INLINE void StepLoopBidirectional(int64& rPosition, uint8& rFlags, const int64
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Function:	FVoice
-// Description: N/A
-// ----------------------------------------------------------------
-FVoice::FVoice(FSubmixVoice& rSend) : m_pSend(&rSend)
-{
-	m_pSend->Add(this);
-}
-
-// ----------------------------------------------------------------
-// Function:	~FVoice
-// Description: N/A
-// ----------------------------------------------------------------
-FVoice::~FVoice()
-{
-	m_pSend->Remove(this);
-}
-
-// ----------------------------------------------------------------
 // Function:	Start
 // Description: N/A
 // ----------------------------------------------------------------
-bool FVoice::Start(uint SampleOffset)
+bool FAudioVoice_Waveform::Start(uint SampleOffset)
 {
 	if (!m_pWaveform || SampleOffset >= m_pWaveform->GetNumSamples())
 		return false;
 
-	m_Position = int64(SampleOffset) << F_MIXER_FRACTION_BITS;
+	m_Position = int64(SampleOffset) << F_AUDIO_MIXER_FRACTION_BITS;
 	m_Flags = F_VOICEFLAG_PLAYING;
 
 	const bool bVolumeRamp = SampleOffset > 0 || (m_pWaveform->GetLoopMode() != FWaveform::LOOP_NONE && FMath::Abs(m_pWaveform->GetPCM()[SampleOffset]) > F_MIXER_RAMP_SENSITIVITY);
@@ -202,7 +184,7 @@ bool FVoice::Start(uint SampleOffset)
 // Function:	Stop
 // Description: N/A
 // ----------------------------------------------------------------
-bool FVoice::Stop()
+bool FAudioVoice_Waveform::Stop()
 {
 	if (m_Flags & F_VOICEFLAG_PLAYING)
 	{
@@ -227,7 +209,7 @@ bool FVoice::Stop()
 // Function:	Resume
 // Description: N/A
 // ----------------------------------------------------------------
-bool FVoice::Resume()
+bool FAudioVoice_Waveform::Resume()
 {
 	if (m_Flags & F_VOICEFLAG_CAN_RESUME)
 	{
@@ -247,19 +229,19 @@ bool FVoice::Resume()
 // Function:	SetWaveform
 // Description: N/A
 // ----------------------------------------------------------------
-void FVoice::SetWaveform(const FWaveform* pWaveform)
+void FAudioVoice_Waveform::SetWaveform(const FWaveform* pWaveform)
 {
 	m_pWaveform = pWaveform;
-	m_LoopStart = int64(pWaveform->GetLoopStart()) << F_MIXER_FRACTION_BITS;
-	m_LoopEnd = int64(pWaveform->GetLoopEnd()) << F_MIXER_FRACTION_BITS;
-	m_WaveformEnd = int64(pWaveform->GetNumSamples()) << F_MIXER_FRACTION_BITS;
+	m_LoopStart = int64(pWaveform->GetLoopStart()) << F_AUDIO_MIXER_FRACTION_BITS;
+	m_LoopEnd = int64(pWaveform->GetLoopEnd()) << F_AUDIO_MIXER_FRACTION_BITS;
+	m_WaveformEnd = int64(pWaveform->GetNumSamples()) << F_AUDIO_MIXER_FRACTION_BITS;
 }
 
 // ----------------------------------------------------------------
 // Function:	IsPlaying
 // Description: N/A
 // ----------------------------------------------------------------
-bool FVoice::IsPlaying() const
+bool FAudioVoice_Waveform::IsPlaying() const
 {
 	return (m_Flags & F_VOICEFLAG_PLAYING) != 0;
 }
@@ -268,7 +250,7 @@ bool FVoice::IsPlaying() const
 // Function:	Mix
 // Description: N/A
 // ----------------------------------------------------------------
-void FVoice::Mix(const FMixerContext& Context)
+void FAudioVoice_Waveform::Mix(const FAudioMixerContext& Context)
 {
 	F_ASSERT(Context.m_nChannels == 2);
 
@@ -277,7 +259,7 @@ void FVoice::Mix(const FMixerContext& Context)
 
 	if (m_SampleRate > 0)
 	{
-		m_Speed = int32(m_SampleRate * Context.m_SampleRateRcp >> F_MIXER_SAMPLE_RATE_RCP_BITS);
+		m_Speed = int32(m_SampleRate * Context.m_SampleRateRcp >> F_AUDIO_MIXER_SAMPLE_RATE_RCP_BITS);
 		m_SampleRate = 0;
 	}
 
