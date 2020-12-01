@@ -64,6 +64,8 @@ void FAudioMixer::Mix(fp32* pBuffer, uint nFrames, bool bSilenceBuffer)
 	// Make silence
 	if (bSilenceBuffer)
 		FMemory::Zero(pBuffer, sizeof(*pBuffer) * nSamples);
+	else
+		F_ASSERT(*pBuffer == 0.0f);
 
 	// Mix master voice
 	m_Context.m_pBuffer = pBuffer;

@@ -150,7 +150,7 @@ bool FAudioDriver_MiniAudio::IsStarted()
 }
 
 // ----------------------------------------------------------------
-// Class:		GetDeviceInfo
+// Function:	GetDeviceInfo
 // Description: N/A
 // ----------------------------------------------------------------
 FAudioDriver::LPlatformInfo FAudioDriver_MiniAudio::GetPlatformInfo() const
@@ -168,7 +168,7 @@ FAudioDriver::LPlatformInfo FAudioDriver_MiniAudio::GetPlatformInfo() const
 }
 
 // ----------------------------------------------------------------
-// Class:		GetBackend
+// Function:	GetBackend
 // Description: N/A
 // ----------------------------------------------------------------
 ma_backend FAudioDriver_MiniAudio::GetBackend(const LInitInfo& InitInfo)
