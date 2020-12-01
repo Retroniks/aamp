@@ -562,5 +562,5 @@ FGpuCommand_Chain* FRenderContext::AllocChain(int nMaxCommands)
 // ----------------------------------------------------------------
 int32 FRenderContext::GetNextSequentialPriority(int nIncrements)
 {
-	return m_IncrementalPriority.LoadAdd(nIncrements);
+	return m_IncrementalPriority.Add(nIncrements);
 }

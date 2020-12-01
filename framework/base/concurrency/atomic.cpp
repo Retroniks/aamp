@@ -32,82 +32,11 @@ template <typename T> void ConstructAtomicObject(T& rValue)
 #define STD_ATOMIC_COMPARE_EXCHANGE_STRONG(e, d)	STD_ATOMIC_GET()->compare_exchange_strong(e, d)
 #define STD_ATOMIC_ADD(v)							STD_ATOMIC_GET()->fetch_add(v)
 #define STD_ATOMIC_SUB(v)							STD_ATOMIC_GET()->fetch_sub(v)
+#define STD_ATOMIC_AND(v)							STD_ATOMIC_GET()->fetch_and(v)
+#define STD_ATOMIC_OR(v)							STD_ATOMIC_GET()->fetch_or(v)
+#define STD_ATOMIC_XOR(v)							STD_ATOMIC_GET()->fetch_xor(v)
 #define STD_ATOMIC_LOAD()							STD_ATOMIC_GET_CONST()->load()
 
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-/*
-// ----------------------------------------------------------------
-// Function:	FAtomic16
-// Description: N/A
-// ----------------------------------------------------------------
-FAtomic16::FAtomic16()
-{
-	STD_ATOMIC_CONSTRUCT();
-}
-
-// ----------------------------------------------------------------
-// Function:	~FAtomic16
-// Description: N/A
-// ----------------------------------------------------------------
-FAtomic16::~FAtomic16()
-{
-	STD_ATOMIC_DESTRUCT();
-}
-
-// ----------------------------------------------------------------
-// Function:	LoadAdd
-// Description: N/A
-// ----------------------------------------------------------------
-int16 FAtomic16::LoadAdd(int16 v)
-{
-	return STD_ATOMIC_ADD(v);
-}
-
-// ----------------------------------------------------------------
-// Function:	LoadSubtract
-// Description: N/A
-// ----------------------------------------------------------------
-int16 FAtomic16::LoadSubtract(int16 v)
-{
-	return STD_ATOMIC_SUB(v);
-}
-
-// ----------------------------------------------------------------
-// Function:	Load
-// Description: N/A
-// ----------------------------------------------------------------
-int16 FAtomic16::Load() const
-{
-	return STD_ATOMIC_LOAD();
-}
-
-// ----------------------------------------------------------------
-// Function:	Exchange
-// Description: N/A
-// ----------------------------------------------------------------
-int16 FAtomic16::Exchange(int16 v)
-{
-	return STD_ATOMIC_EXCHANGE(v);
-}
-
-// ----------------------------------------------------------------
-// Function:	CompareExchangeWeak
-// Description: N/A
-// ----------------------------------------------------------------
-bool FAtomic16::CompareExchangeWeak(int16 Expected, int16 Desired)
-{
-	return STD_ATOMIC_COMPARE_EXCHANGE_WEAK(Expected, Desired);
-}
-
-// ----------------------------------------------------------------
-// Function:	CompareExchangeStrong
-// Description: N/A
-// ----------------------------------------------------------------
-bool FAtomic16::CompareExchangeStrong(int16 Expected, int16 Desired)
-{
-	return STD_ATOMIC_COMPARE_EXCHANGE_STRONG(Expected, Desired);
-}
-*/
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
@@ -129,21 +58,48 @@ FAtomic32::~FAtomic32()
 }
 
 // ----------------------------------------------------------------
-// Function:	LoadAdd
+// Function:	Add
 // Description: N/A
 // ----------------------------------------------------------------
-int32 FAtomic32::LoadAdd(int32 v)
+int32 FAtomic32::Add(int32 v)
 {
 	return STD_ATOMIC_ADD(v);
 }
 
 // ----------------------------------------------------------------
-// Function:	LoadSubtract
+// Function:	Subtract
 // Description: N/A
 // ----------------------------------------------------------------
-int32 FAtomic32::LoadSubtract(int32 v)
+int32 FAtomic32::Subtract(int32 v)
 {
 	return STD_ATOMIC_SUB(v);
+}
+
+// ----------------------------------------------------------------
+// Function:	BitwiseAnd
+// Description: N/A
+// ----------------------------------------------------------------
+FAtomic32::LAtomicType FAtomic32::BitwiseAnd(LAtomicType v)
+{
+	return STD_ATOMIC_AND(v);
+}
+
+// ----------------------------------------------------------------
+// Function:	BitwiseOr
+// Description: N/A
+// ----------------------------------------------------------------
+FAtomic32::LAtomicType FAtomic32::BitwiseOr(LAtomicType v)
+{
+	return STD_ATOMIC_OR(v);
+}
+
+// ----------------------------------------------------------------
+// Function:	BitwiseXor
+// Description: N/A
+// ----------------------------------------------------------------
+FAtomic32::LAtomicType FAtomic32::BitwiseXor(LAtomicType v)
+{
+	return STD_ATOMIC_XOR(v);
 }
 
 // ----------------------------------------------------------------

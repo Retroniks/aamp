@@ -13,17 +13,8 @@
 
 enum
 {
-	F_THREADPOOL_INVALID_JOB				= -1,		// Invalid job handle
-	F_THREADPOOL_THREADS_AUTODETECT			= 0x8000,	// Pass to constructor for autodetection of number of supported hardware threads
-};
-
-enum FThreadPoolPriority
-{
-	F_THREADPOOL_PRIORITY_LOWEST,
-	F_THREADPOOL_PRIORITY_LOW,
-	F_THREADPOOL_PRIORITY_MED,
-	F_THREADPOOL_PRIORITY_HIGH,
-	F_THREADPOOL_PRIORITY_HIGHEST,
+	F_THREADPOOL_INVALID_JOB		= -1,		// Invalid job handle
+	F_THREADPOOL_THREADS_AUTODETECT	= 0x8000,	// Pass to constructor for autodetection of number of supported hardware threads
 };
 
 // ----------------------------------------------------------------
@@ -35,16 +26,24 @@ class FJob
 	friend class FThreadPool;
 
 public:
-	FJob() : m_Priority(F_THREADPOOL_PRIORITY_MED), m_hJob(-1) { }
+	enum class LPriority
+	{
+		LOWEST,
+		LOW,
+		MEDIUM,
+		HIGH,
+		HIGHEST
+	};
+
 	virtual ~FJob() { }
 	virtual void operator() () pure;
 
 	// Set job priority, must be set before scheduling
-	void SetPriority(FThreadPoolPriority Priority) { m_Priority = Priority; }
+	void SetPriority(LPriority Priority) { m_Priority = (int)Priority; }
 
 private:
-	int32 m_Priority;
-	int32 m_hJob;
+	int32 m_Priority = (int)LPriority::MEDIUM;
+	int32 m_hJob = F_THREADPOOL_INVALID_JOB;
 };
 
 // ----------------------------------------------------------------
@@ -54,8 +53,6 @@ private:
 class FJobList
 {
 public:
-	FJobList() : m_nJobs(0) { }
-
 	void operator += (int32 hJob)
 	{
 		F_ASSERT_MSG(m_nJobs < m_nMaxJobs, "Job list too small");
@@ -64,9 +61,9 @@ public:
 
 	int GetMaxJobs() const { return m_nMaxJobs; }
 
-	int32* m_pJobs;
-	int32 m_nJobs;
-	int32 m_nMaxJobs;
+	int32* m_pJobs = nullptr;
+	int32 m_nJobs = 0;
+	int32 m_nMaxJobs = 0;
 };
 
 // ----------------------------------------------------------------
@@ -95,15 +92,13 @@ class FThreadPool
 {
 	struct LThreadContext
 	{
-		LThreadContext() : m_hRunningJob(F_THREADPOOL_INVALID_JOB) { }
-
-		int32 m_hRunningJob;
+		int32 m_hRunningJob = F_THREADPOOL_INVALID_JOB;
+		FThreadPool* m_pThreadPool = nullptr;
 		FSharedPtr<FThread> m_Thread;
-		FThreadPool* m_pThreadPool;
 	};
 
 public:
-	FThreadPool(const char* pName, int nWorkerThreads);
+	FThreadPool(const char* pName, int nWorkerThreads, FThread::LPriority ThreadPriority = FThread::LPriority::NORMAL);
 	~FThreadPool();
 
 	// Schedule a new job and returns a handle to it

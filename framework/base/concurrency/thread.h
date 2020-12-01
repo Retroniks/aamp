@@ -18,15 +18,23 @@ class FThread
 	F_DISALLOW_COPY_AND_ASSIGN(FThread);
 
 public:
+	enum class LPriority
+	{
+		LOW,
+		NORMAL,
+		HIGH,
+		CRITICAL
+	};
+
 	typedef void (*LThreadFunc)(FThread*, void*);
 
 	FThread();
 	virtual ~FThread();
 
 	// Creates a new thread	running a virutal function
-	void Create(const char* pName);
+	void Create(const char* pName, LPriority Priority = LPriority::NORMAL);
 	// Creates a new thread running a static function
-	void Create(const char* pName, LThreadFunc pfnFunc, void* pUserData = nullptr);
+	void Create(const char* pName, LThreadFunc pfnFunc, void* pUserData = nullptr, LPriority Priority = LPriority::NORMAL);
 	// Waits for thread to exit
 	void Wait();
 	// Sets the terminate flag and optinally waits for the thread to exit

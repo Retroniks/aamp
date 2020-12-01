@@ -183,7 +183,7 @@ uint32 FMath::RoundNextPow2(uint32 n)
 }
 
 // ----------------------------------------------------------------
-// Class:		AlmostEqual
+// Function:	AlmostEqual
 // Description: N/A
 // ----------------------------------------------------------------
 bool FMath::AlmostEqual(fp32 a, fp32 b, fp32 Epsilon)
@@ -192,7 +192,7 @@ bool FMath::AlmostEqual(fp32 a, fp32 b, fp32 Epsilon)
 }
 
 // ----------------------------------------------------------------
-// Class:		AlmostEqual
+// Function:	AlmostEqual
 // Description: N/A
 // ----------------------------------------------------------------
 bool FMath::AlmostEqual(fp64 a, fp64 b, fp64 Epsilon)
@@ -201,7 +201,7 @@ bool FMath::AlmostEqual(fp64 a, fp64 b, fp64 Epsilon)
 }
 
 // ----------------------------------------------------------------
-// Class:		AlmostZero
+// Function:	AlmostZero
 // Description: N/A
 // ----------------------------------------------------------------
 bool FMath::AlmostZero(fp32 a, fp32 Epsilon)
@@ -210,7 +210,7 @@ bool FMath::AlmostZero(fp32 a, fp32 Epsilon)
 }
 
 // ----------------------------------------------------------------
-// Class:		AlmostZero
+// Function:	AlmostZero
 // Description: N/A
 // ----------------------------------------------------------------
 bool FMath::AlmostZero(fp64 a, fp64 Epsilon)

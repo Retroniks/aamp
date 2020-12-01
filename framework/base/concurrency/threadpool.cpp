@@ -70,7 +70,7 @@ bool FThreadPool::Compare(FJob* const& pJob0, FJob* const& pJob1, void*)
 // Function:	FThreadPool
 // Description: N/A
 // ----------------------------------------------------------------
-FThreadPool::FThreadPool(const char* pName, int nWorkerThreads)
+FThreadPool::FThreadPool(const char* pName, int nWorkerThreads, FThread::LPriority ThreadPriority)
 {
 #ifdef F_THREADPOOL_DISABLE
 	nWorkerThreads = 0;
@@ -96,7 +96,7 @@ FThreadPool::FThreadPool(const char* pName, int nWorkerThreads)
 
 			m_Threads[i].m_pThreadPool = this;
 			m_Threads[i].m_Thread.Reset(new FThread);
-			m_Threads[i].m_Thread->Create(ThreadName, WorkerThread, &m_Threads[i]);
+			m_Threads[i].m_Thread->Create(ThreadName, WorkerThread, &m_Threads[i], ThreadPriority);
 		}
 	}
 }

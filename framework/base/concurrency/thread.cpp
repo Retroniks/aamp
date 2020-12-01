@@ -19,7 +19,7 @@ static void VirtualThreadEntry(FThread* pThread, void* pUserData)
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-void FThread::Create(const char* pName)
+void FThread::Create(const char* pName, LPriority Priority)
 {
-	Create(pName, VirtualThreadEntry, nullptr);
+	Create(pName, VirtualThreadEntry, nullptr, Priority);
 }

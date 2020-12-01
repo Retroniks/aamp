@@ -8,60 +8,6 @@
 
 #include <framework/base/base.h>
 
-/*
-// ----------------------------------------------------------------
-// Class:		FAtomic16
-// Description: Sequentially consistent 16-bit atomic integer
-// ----------------------------------------------------------------
-class F_ALIGN(2) FAtomic16
-{
-	typedef int16 LAtomicType;
-
-public:
-	// Construct as zero
-	FAtomic16();
-	// Construct from a non-atomic value
-	FAtomic16(LAtomicType v) { Exchange(v); }
-	// Destruct
-	~FAtomic16();
-
-	// Obtains the value of the atomic object
-	LAtomicType Load() const;
-	// Adds the argument to the value stored in the atomic object and obtains the value held previously
-	LAtomicType LoadAdd(LAtomicType v);
-	// Subtracts the argument from the value stored in the atomic object and obtains the value held previously
-	LAtomicType LoadSubtract(LAtomicType v);
-	// Replace the value of the atomic object and obtains the value held previously
-	LAtomicType Exchange(LAtomicType v);
-	// Compares the value with a non-atomic argument and performs atomic exchange if equal or atomic load if not and returns true if changed. Allowed to fail spuriously so use in loops only!
-	bool CompareExchangeWeak(LAtomicType Expected, LAtomicType Desired);
-	// Compares the value with a non-atomic argument and performs atomic exchange if equal or atomic load if not and returns true if changed
-	bool CompareExchangeStrong(LAtomicType Expected, LAtomicType Desired);
-
-	// Load operator
-	operator LAtomicType () const { return Load(); }
-	// Assignment operator
-	void operator = (LAtomicType v) { Exchange(v); }
-	// Assignment operator
-	void operator = (const FAtomic16& v) { Exchange(v); }
-	// LoadAdd to this operator
-	void operator += (LAtomicType v) { LoadAdd(v); }
-	// Subtract from this operator
-	void operator -= (LAtomicType v) { LoadSubtract(v); }
-	// Pre-increment operator
-	LAtomicType operator ++ () { return LoadAdd(1) + 1; }
-	// Pre-decrement operator
-	LAtomicType operator -- () { return LoadSubtract(1) - 1; }
-	// Post-increment operator
-	LAtomicType operator ++ (int) { return LoadAdd(1); }
-	// Post-decrement operator
-	LAtomicType operator -- (int) { return LoadSubtract(1); }
-
-private:
-	LAtomicType m_Value;
-};
-*/
-
 // ----------------------------------------------------------------
 // Class:		FAtomic32
 // Description: Sequentially consistent 32-bit atomic integer
@@ -81,9 +27,15 @@ public:
 	// Obtains the value of the atomic object
 	LAtomicType Load() const;
 	// Adds the argument to the value stored in the atomic object and obtains the value held previously
-	LAtomicType LoadAdd(LAtomicType v);
+	LAtomicType Add(LAtomicType v);
 	// Subtracts the argument from the value stored in the atomic object and obtains the value held previously
-	LAtomicType LoadSubtract(LAtomicType v);
+	LAtomicType Subtract(LAtomicType v);
+	// Bitwise AND and obtains the value held previously
+	LAtomicType BitwiseAnd(LAtomicType v);
+	// Bitwise OR and obtains the value held previously
+	LAtomicType BitwiseOr(LAtomicType v);
+	// Bitwise XOR and obtains the value held previously
+	LAtomicType BitwiseXor(LAtomicType v);
 	// Replace the value of the atomic object and obtains the value held previously
 	LAtomicType Exchange(LAtomicType v);
 	// Compares the value with a non-atomic argument and performs atomic exchange if equal or atomic load if not and returns true if changed. Allowed to fail spuriously so use in loops only!
@@ -97,18 +49,24 @@ public:
 	void operator = (LAtomicType v) { Exchange(v); }
 	// Assignment operator
 	void operator = (const FAtomic32& v) { Exchange(v); }
-	// LoadAdd to this operator
-	void operator += (LAtomicType v) { LoadAdd(v); }
-	// Subtract from this operator
-	void operator -= (LAtomicType v) { LoadSubtract(v); }
+	// Add operator
+	void operator += (LAtomicType v) { Add(v); }
+	// Subtract operator
+	void operator -= (LAtomicType v) { Subtract(v); }
+	// Bitwise AND operator
+	void operator &= (LAtomicType v) { BitwiseAnd(v); }
+	// Bitwise OR operator
+	void operator |= (LAtomicType v) { BitwiseOr(v); }
+	// Bitwise XOR operator
+	void operator ^= (LAtomicType v) { BitwiseXor(v); }
 	// Pre-increment operator
-	LAtomicType operator ++ () { return LoadAdd(1) + 1; }
+	LAtomicType operator ++ () { return Add(1) + 1; }
 	// Pre-decrement operator
-	LAtomicType operator -- () { return LoadSubtract(1) - 1; }
+	LAtomicType operator -- () { return Subtract(1) - 1; }
 	// Post-increment operator
-	LAtomicType operator ++ (int) { return LoadAdd(1); }
+	LAtomicType operator ++ (int) { return Add(1); }
 	// Post-decrement operator
-	LAtomicType operator -- (int) { return LoadSubtract(1); }
+	LAtomicType operator -- (int) { return Subtract(1); }
 
 private:
 	LAtomicType m_Value;
@@ -207,7 +165,13 @@ public:
 	bool CompareExchangeStrong(bool bExpected, bool bDesired) { return m_Value.CompareExchangeStrong(bExpected, bDesired); }
 
 	// Assignment operator
-	void operator = (bool v) { Exchange(v); }
+	void operator = (bool v) { m_Value.Exchange(v); }
+	// Bitwise AND operator
+	void operator &= (bool v) { m_Value.BitwiseAnd(v); }
+	// Bitwise OR operator
+	void operator |= (bool v) { m_Value.BitwiseOr(v); }
+	// Bitwise XOR operator
+	void operator ^= (bool v) { m_Value.BitwiseXor(v); }
 	// Returns true if set otherwise false
 	operator bool () const { return m_Value != 0; }
 
