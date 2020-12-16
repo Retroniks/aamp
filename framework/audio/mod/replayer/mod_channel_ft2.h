@@ -1386,7 +1386,7 @@ public:
 			m_SampleOffset = SampleOffset;
 
 		// Stop if >= Loop End
-		if (GetActiveSample()->m_LoopMode != FWaveform::LOOP_NONE)
+		if (GetActiveSample()->m_LoopMode != FModuleWaveform::LOOP_NONE)
 		{
 			if (m_SampleOffset >= GetActiveSample()->m_LoopEnd)
 			{

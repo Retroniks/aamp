@@ -1,17 +1,17 @@
 // ----------------------------------------------------------------
-// File: waveform.cpp
+// File: mod_waveform.cpp
 //
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/base/memory/memory.h>
-#include "waveform.h"
+#include "mod_waveform.h"
 
 // ----------------------------------------------------------------
-// Function:	FWaveform
+// Function:	FModuleWaveform
 // Description: N/A
 // ----------------------------------------------------------------
-FWaveform::FWaveform()
+FModuleWaveform::FModuleWaveform()
 	: m_pPCM(nullptr)
 	, m_nSamples(0)
 	, m_LoopStart(0)
@@ -21,10 +21,10 @@ FWaveform::FWaveform()
 }
 
 // ----------------------------------------------------------------
-// Function:	~FWaveform
+// Function:	~FModuleWaveform
 // Description: N/A
 // ----------------------------------------------------------------
-FWaveform::~FWaveform()
+FModuleWaveform::~FModuleWaveform()
 {
 	Destroy();
 }
@@ -33,7 +33,7 @@ FWaveform::~FWaveform()
 // Function:	Allocate
 // Description: N/A
 // ----------------------------------------------------------------
-void FWaveform::Allocate(const int8* pPCM, uint nSamples)
+void FModuleWaveform::Allocate(const int8* pPCM, uint nSamples)
 {
 	Destroy();
 
@@ -51,7 +51,7 @@ void FWaveform::Allocate(const int8* pPCM, uint nSamples)
 // Function:	Allocate
 // Description: N/A
 // ----------------------------------------------------------------
-void FWaveform::Allocate(const int16* pPCM, uint nSamples)
+void FModuleWaveform::Allocate(const int16* pPCM, uint nSamples)
 {
 	Destroy();
 
@@ -68,7 +68,7 @@ void FWaveform::Allocate(const int16* pPCM, uint nSamples)
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-void FWaveform::Create(LLoopMode LoopMode, uint LoopStart, uint LoopEnd)
+void FModuleWaveform::Create(LLoopMode LoopMode, uint LoopStart, uint LoopEnd)
 {
 	F_ASSERT(m_pPCM != nullptr);
 
@@ -99,7 +99,7 @@ void FWaveform::Create(LLoopMode LoopMode, uint LoopStart, uint LoopEnd)
 // Function:	Destroy
 // Description: N/A
 // ----------------------------------------------------------------
-void FWaveform::Destroy()
+void FModuleWaveform::Destroy()
 {
 	delete [] m_pPCM;
 	m_pPCM = nullptr;

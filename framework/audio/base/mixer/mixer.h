@@ -63,6 +63,9 @@ public:
 	FSubmixVoice& GetMasterSubmixVoice() { return *m_MasterSubmixVoice; }
 
 private:
+	void ClipBuffer(fp32* pBuffer, uint nSamples);
+
+private:
 	FUniquePtr<FSubmixVoice> m_MasterSubmixVoice;
 	FArray<FWeakPtr<FMixerDSP>> m_RegisteredDSP;
 	FAudioMixerContext m_Context;

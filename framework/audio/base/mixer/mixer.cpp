@@ -59,7 +59,6 @@ void FAudioMixer::Mix(fp32* pBuffer, uint nFrames, bool bSilenceBuffer)
 	F_ASSERT(FAlignedTo16(pBuffer));
 
 	const uint nSamples = nFrames * m_Context.m_nChannels;
-	const fp32* pBufferEnd = pBuffer + nSamples;
 
 	// Make silence
 	if (bSilenceBuffer)
@@ -74,6 +73,17 @@ void FAudioMixer::Mix(fp32* pBuffer, uint nFrames, bool bSilenceBuffer)
 	m_MasterSubmixVoice->Mix(m_Context, true);
 
 	// Clip signal
+	ClipBuffer(pBuffer, nSamples);
+}
+
+// ----------------------------------------------------------------
+// Function:	ClipBuffer
+// Description: N/A
+// ----------------------------------------------------------------
+void FAudioMixer::ClipBuffer(fp32* pBuffer, uint nSamples)
+{
+	const fp32* pBufferEnd = pBuffer + nSamples;
+
 	if (m_bClipDetection)
 	{
 		// Process in blocks of 16 samples
@@ -81,7 +91,7 @@ void FAudioMixer::Mix(fp32* pBuffer, uint nFrames, bool bSilenceBuffer)
 		{
 			const v128 One = v128_Scalar(1.0f);
 			const v128 NegativeOne = v128_Scalar(-1.0f);
-			const fp32* pBufferEnd16 = (fp32*)(pint(pBufferEnd) & ~15);
+			const fp32* pBufferEnd16 = pBuffer + (nSamples & ~15);
 
 			v128 Max = v128_Zero();
 			v128 Samples;
@@ -118,6 +128,7 @@ void FAudioMixer::Mix(fp32* pBuffer, uint nFrames, bool bSilenceBuffer)
 		{
 			fp32 Max = 0.0f;
 
+			F_PRAGMA_LOOP_NOVECTOR
 			while (pBuffer < pBufferEnd)
 			{
 				fp32 Sample = *pBuffer;

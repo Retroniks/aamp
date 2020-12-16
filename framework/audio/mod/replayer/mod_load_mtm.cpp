@@ -111,9 +111,9 @@ static bool MTM_LoadSample(FReader& rStream, FModuleInstrument& rInstrument, boo
 	rSample.m_RelativeNote	= 0;
 
 	if (MTMSample.m_LoopEnd - MTMSample.m_LoopStart > 2)
-		rSample.m_LoopMode = FWaveform::LOOP_FORWARD;
+		rSample.m_LoopMode = FModuleWaveform::LOOP_FORWARD;
 	else
-		rSample.m_LoopMode = FWaveform::LOOP_NONE;
+		rSample.m_LoopMode = FModuleWaveform::LOOP_NONE;
 
 	return true;
 }

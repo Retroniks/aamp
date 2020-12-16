@@ -7,10 +7,10 @@
 #pragma once
 
 #include <framework/base/concurrency/mutex.h>
-#include <framework/audio/base/mixer/voice.h>
 #include <framework/audio/base/mixer/voicegroup.h>
 #include <framework/audio/base/mixer/submixvoice.h>
-#include "mod_replayer.h"
+#include "replayer/mod_replayer.h"
+#include "mod_voice.h"
 
 class FModuleSong;
 
@@ -37,7 +37,7 @@ public:
 			, m_bMute(false)
 		{ }
 
-		FAudioVoice_Waveform* m_pVoice;
+		FAudioVoice_Module* m_pVoice;
 		fp32 m_VoiceVolumeL;
 		fp32 m_VoiceVolumeR;
 		int m_iVoice;
@@ -72,7 +72,7 @@ public:
 	// Set channel mute on/off
 	void SetChannelMute(int iChannel, bool bMute) { m_ChannelInfos[iChannel].m_bMute = bMute;}
 	// Set resample interpolation
-	void SetResampleInterpolation(FResampleInterpolation);
+	void SetResampleInterpolation(FAudioVoice_Module::FResampleInterpolation);
 
 	// Returns true if the specified channel is currently muted
 	bool IsChannelMuted(int iChannel) const { return m_ChannelInfos[iChannel].m_bMute; }
@@ -100,7 +100,7 @@ private:
 	FModuleReplayer m_Replayer;
 	FModuleFrame m_Frame;
 	FSubmixVoice* m_pSend;
-	FVoiceGroup<FAudioVoice_Waveform> m_VoiceGroup;
+	FVoiceGroup<FAudioVoice_Module> m_VoiceGroup;
 	FMutex m_Mutex;
 	bool m_bPlaying;
 	bool m_bPlayedFirstFrame;

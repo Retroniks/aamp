@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/audio/base/mixer/waveform.h>
+#include "mod_waveform.h"
 #include "mod_constants.h"
 
 // ----------------------------------------------------------------
@@ -22,8 +22,8 @@ public:
 	// Prepare sample after loaded
 	void Prepare();
 
-	FWaveform m_Waveform;				// Waveform is created with the parameters below
-	FWaveform::LLoopMode m_LoopMode;	// Loop mode
+	FModuleWaveform m_Waveform;				// Waveform is created with the parameters below
+	FModuleWaveform::LLoopMode m_LoopMode;	// Loop mode
 	uint32 m_nSamples;					// Number of PCM samples
 	uint32 m_LoopStart;					// Loop start sample position
 	uint32 m_LoopEnd;					// Loop end sample position

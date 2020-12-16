@@ -6,9 +6,9 @@
 
 #include <audio/base/audiodrv.h>
 #include <audio/base/mixer/mixer.h>
-#include <audio/base/mixer/voice.h>
 #include <audio/base/mixer/submixvoice.h>
 #include "mod_audioplayer.h"
+#include "mod_voice.h"
 
 // ----------------------------------------------------------------
 // Function:	FModuleAudioPlayer
@@ -94,7 +94,7 @@ void FModuleAudioPlayer::TogglePause()
 // Function:	SetResampleInterpolation
 // Description: N/A
 // ----------------------------------------------------------------
-void FModuleAudioPlayer::SetResampleInterpolation(FResampleInterpolation Interpolation)
+void FModuleAudioPlayer::SetResampleInterpolation(FAudioVoice_Module::FResampleInterpolation Interpolation)
 {
 	for (int i = 0; i < m_VoiceGroup.GetNumVoices(); i++)
 		m_VoiceGroup.GetVoice(i).SetResampleInterpolation(Interpolation);
@@ -136,7 +136,7 @@ void FModuleAudioPlayer::RenderFrame()
 			rChannelInfo.m_iVoice ^= 1;
 
 			// Get new voice
-			FAudioVoice_Waveform* pNewVoice = &m_VoiceGroup.GetVoice(rChannelInfo.m_iVoice);
+			FAudioVoice_Module* pNewVoice = &m_VoiceGroup.GetVoice(rChannelInfo.m_iVoice);
 
 			// Stop previous voice
 			if (rChannelInfo.m_pVoice)

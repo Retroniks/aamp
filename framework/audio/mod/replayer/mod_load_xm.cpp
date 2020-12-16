@@ -425,11 +425,11 @@ static bool XM_LoadInstrument(FReader& rStream, FModuleInstrument& rInstrument, 
 				rSample.m_RelativeNote = rXMSample.m_RelativeNote;
 
 				if (rXMSample.m_Flags & XM_SAMPLE_FLAG_LOOP_PINGPONG)
-					rSample.m_LoopMode = FWaveform::LOOP_BIDIRECTIONAL;
+					rSample.m_LoopMode = FModuleWaveform::LOOP_BIDIRECTIONAL;
 				else if (rXMSample.m_Flags & XM_SAMPLE_FLAG_LOOP)
-					rSample.m_LoopMode = FWaveform::LOOP_FORWARD;
+					rSample.m_LoopMode = FModuleWaveform::LOOP_FORWARD;
 				else
-					rSample.m_LoopMode = FWaveform::LOOP_NONE;
+					rSample.m_LoopMode = FModuleWaveform::LOOP_NONE;
 			}
 			else
 				rSample.m_bValid = false;

@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: waveform.h
+// File: mod_waveform.h
 //
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
@@ -9,10 +9,10 @@
 #include <framework/base/base.h>
 
 // ----------------------------------------------------------------
-// Class:		FWaveform
+// Class:		FModuleWaveform
 // Description: N/A
 // ----------------------------------------------------------------
-class FWaveform
+class FModuleWaveform
 {
 public:
 	enum LLoopMode
@@ -22,8 +22,8 @@ public:
 		LOOP_BIDIRECTIONAL
 	};
 
-	FWaveform();
-	~FWaveform();
+	FModuleWaveform();
+	~FModuleWaveform();
 
 	// Allocate from signed 8 bit PCM
 	void Allocate(const int8* pPCM, uint nSamples);

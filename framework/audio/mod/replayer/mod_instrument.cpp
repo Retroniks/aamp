@@ -14,7 +14,7 @@
 // ----------------------------------------------------------------
 FModuleSample::FModuleSample()
 {
-	m_LoopMode = FWaveform::LOOP_NONE;
+	m_LoopMode = FModuleWaveform::LOOP_NONE;
 	m_nSamples = 0;
 	m_LoopStart = 0;
 	m_LoopEnd = 0;
@@ -46,7 +46,7 @@ void FModuleSample::Prepare()
 	}
 
 	// Sanity checks
-	if (m_LoopMode != FWaveform::LOOP_NONE)
+	if (m_LoopMode != FModuleWaveform::LOOP_NONE)
 	{
 		if (m_LoopEnd > m_nSamples)
 		{
@@ -57,7 +57,7 @@ void FModuleSample::Prepare()
 		if (m_LoopEnd <= m_LoopStart)
 		{
 			FLog::Warning("Invalid loop points, disable looping");
-			m_LoopMode = FWaveform::LOOP_NONE;
+			m_LoopMode = FModuleWaveform::LOOP_NONE;
 		}
 	}
 

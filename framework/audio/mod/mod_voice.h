@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: voice.h
+// File: mod_voice.h
 //
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
@@ -8,23 +8,23 @@
 
 #include <framework/base/base.h>
 
-class FWaveform;
+class FModuleWaveform;
 struct FAudioMixerContext;
 
-// Resample interpolation
-enum class FResampleInterpolation : uint8
-{
-	NONE,
-	CUBIC
-};
-
 // ----------------------------------------------------------------
-// Class:		FAudioVoice_Waveform
+// Class:		FAudioVoice_Module
 // Description: N/A
 // ----------------------------------------------------------------
-class FAudioVoice_Waveform
+class FAudioVoice_Module
 {
 public:
+	// Resample interpolation
+	enum class FResampleInterpolation : uint8
+	{
+		NONE,
+		CUBIC
+	};
+
 	// Start voice at the specified offset
 	bool Start(uint SampleOffset);
 	// Stop voice with a short fade out
@@ -37,11 +37,11 @@ public:
 	// Set sample rate
 	void SetSampleRate(uint SampleRate) { m_SampleRate = SampleRate; }
 	// Set waveform and looping parameters
-	void SetWaveform(const FWaveform*);
+	void SetWaveform(const FModuleWaveform*);
 	// Set resample interpolation
 	void SetResampleInterpolation(FResampleInterpolation Interpolation) { m_Interpolation = Interpolation; }
 	// Copy RMS from other voice
-	void CopyRMS(const FAudioVoice_Waveform& Source) { m_MeanSquareEnvelope = Source.m_MeanSquareEnvelope; }
+	void CopyRMS(const FAudioVoice_Module& Source) { m_MeanSquareEnvelope = Source.m_MeanSquareEnvelope; }
 
 	// Returns true if currently playing
 	bool IsPlaying() const;
@@ -54,7 +54,7 @@ public:
 	void Mix(const FAudioMixerContext&);
 
 private:
-	FWaveform const* m_pWaveform = nullptr;
+	FModuleWaveform const* m_pWaveform = nullptr;
 	sint64 m_Position = 0;
 	sint64 m_ResumePosition = 0;
 	sint64 m_WaveformEnd = 0;

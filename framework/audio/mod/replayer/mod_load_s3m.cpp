@@ -154,9 +154,9 @@ static bool S3M_LoadInstrument(FReader& rStream, FModuleInstrument& rInstrument,
 		rSample.m_RelativeNote	= 0;
 
 		if (S3MSample.m_Flags & S3M_SAMPLE_FLAG_LOOP)
-			rSample.m_LoopMode = FWaveform::LOOP_FORWARD;
+			rSample.m_LoopMode = FModuleWaveform::LOOP_FORWARD;
 		else
-			rSample.m_LoopMode = FWaveform::LOOP_NONE;
+			rSample.m_LoopMode = FModuleWaveform::LOOP_NONE;
 
 		// Read sample data
 		F_MOD_HANDLE_IO(rStream.Seek(F_SEEK_BEGIN, (fint(S3MSample.m_MemSegHigh) << 16 | fint(S3MSample.m_MemSegLow)) << 4));

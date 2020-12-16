@@ -161,9 +161,9 @@ static bool MOD_LoadSample(FReader& rStream, FModuleInstrument& rInstrument, FMo
 		rSample.m_LoopEnd = rSample.m_nSamples;
 
 	if (MODSample.m_LoopLength > 2)
-		rSample.m_LoopMode = FWaveform::LOOP_FORWARD;
+		rSample.m_LoopMode = FModuleWaveform::LOOP_FORWARD;
 	else
-		rSample.m_LoopMode = FWaveform::LOOP_NONE;
+		rSample.m_LoopMode = FModuleWaveform::LOOP_NONE;
 
 	return true;
 }
@@ -211,12 +211,9 @@ static bool MOD_LoadPattern(FReader& rStream, FModulePattern& rPattern, int NumC
 				}
 
 				if (NoteNumber == -1)
-				{
-					FLog::Error("MOD: No matching note found for period '%d'", Period);
-					return false;
-				}
-				else
-					Note.m_NoteNumber = NoteNumber;
+					FLog::Warning("MOD: No matching note found for period '%d'", Period);
+
+				Note.m_NoteNumber = NoteNumber;
 			}
 			else
 				Note.m_NoteNumber = -1;
