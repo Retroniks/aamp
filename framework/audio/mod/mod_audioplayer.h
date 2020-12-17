@@ -37,7 +37,7 @@ public:
 			, m_bMute(false)
 		{ }
 
-		FAudioVoice_Module* m_pVoice;
+		FModuleVoice* m_pVoice;
 		fp32 m_VoiceVolumeL;
 		fp32 m_VoiceVolumeR;
 		int m_iVoice;
@@ -72,7 +72,7 @@ public:
 	// Set channel mute on/off
 	void SetChannelMute(int iChannel, bool bMute) { m_ChannelInfos[iChannel].m_bMute = bMute;}
 	// Set resample interpolation
-	void SetResampleInterpolation(FAudioVoice_Module::FResampleInterpolation);
+	void SetResampleInterpolation(FModuleVoice::FResampleInterpolation);
 
 	// Returns true if the specified channel is currently muted
 	bool IsChannelMuted(int iChannel) const { return m_ChannelInfos[iChannel].m_bMute; }
@@ -100,7 +100,7 @@ private:
 	FModuleReplayer m_Replayer;
 	FModuleFrame m_Frame;
 	FSubmixVoice* m_pSend;
-	FVoiceGroup<FAudioVoice_Module> m_VoiceGroup;
+	FVoiceGroup<FModuleVoice> m_VoiceGroup;
 	FMutex m_Mutex;
 	bool m_bPlaying;
 	bool m_bPlayedFirstFrame;

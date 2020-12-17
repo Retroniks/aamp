@@ -156,7 +156,7 @@ F_INLINE void StepLoopBidirectional(int64& rPosition, uint8& rFlags, const int64
 // Function:	Start
 // Description: N/A
 // ----------------------------------------------------------------
-bool FAudioVoice_Module::Start(uint SampleOffset)
+bool FModuleVoice::Start(uint SampleOffset)
 {
 	if (!m_pWaveform || SampleOffset >= m_pWaveform->GetNumSamples())
 		return false;
@@ -184,7 +184,7 @@ bool FAudioVoice_Module::Start(uint SampleOffset)
 // Function:	Stop
 // Description: N/A
 // ----------------------------------------------------------------
-bool FAudioVoice_Module::Stop()
+bool FModuleVoice::Stop()
 {
 	if (m_Flags & F_VOICEFLAG_PLAYING)
 	{
@@ -209,7 +209,7 @@ bool FAudioVoice_Module::Stop()
 // Function:	Resume
 // Description: N/A
 // ----------------------------------------------------------------
-bool FAudioVoice_Module::Resume()
+bool FModuleVoice::Resume()
 {
 	if (m_Flags & F_VOICEFLAG_CAN_RESUME)
 	{
@@ -229,7 +229,7 @@ bool FAudioVoice_Module::Resume()
 // Function:	SetWaveform
 // Description: N/A
 // ----------------------------------------------------------------
-void FAudioVoice_Module::SetWaveform(const FModuleWaveform* pWaveform)
+void FModuleVoice::SetWaveform(const FModuleWaveform* pWaveform)
 {
 	m_pWaveform = pWaveform;
 	m_LoopStart = int64(pWaveform->GetLoopStart()) << F_AUDIO_MIXER_FRACTION_BITS;
@@ -241,7 +241,7 @@ void FAudioVoice_Module::SetWaveform(const FModuleWaveform* pWaveform)
 // Function:	IsPlaying
 // Description: N/A
 // ----------------------------------------------------------------
-bool FAudioVoice_Module::IsPlaying() const
+bool FModuleVoice::IsPlaying() const
 {
 	return (m_Flags & F_VOICEFLAG_PLAYING) != 0;
 }
@@ -250,7 +250,7 @@ bool FAudioVoice_Module::IsPlaying() const
 // Function:	Mix
 // Description: N/A
 // ----------------------------------------------------------------
-void FAudioVoice_Module::Mix(const FAudioMixerContext& Context)
+void FModuleVoice::Mix(const FAudioMixerContext& Context)
 {
 	F_ASSERT(Context.m_nChannels == 2);
 
@@ -293,7 +293,7 @@ void FAudioVoice_Module::Mix(const FAudioMixerContext& Context)
 		switch (m_pWaveform->GetLoopMode())
 		{
 		case FModuleWaveform::LOOP_NONE:			if (bRamping) { F_MIX(MONO_CUBIC, LOOP_NONE, RAMP_ON);			} else { F_MIX(MONO_CUBIC, LOOP_NONE, RAMP_OFF);			} break;
-		case FModuleWaveform::LOOP_FORWARD:		if (bRamping) { F_MIX(MONO_CUBIC, LOOP_FORWARD, RAMP_ON);		} else { F_MIX(MONO_CUBIC, LOOP_FORWARD, RAMP_OFF);			} break;
+		case FModuleWaveform::LOOP_FORWARD:			if (bRamping) { F_MIX(MONO_CUBIC, LOOP_FORWARD, RAMP_ON);		} else { F_MIX(MONO_CUBIC, LOOP_FORWARD, RAMP_OFF);			} break;
 		case FModuleWaveform::LOOP_BIDIRECTIONAL:	if (bRamping) { F_MIX(MONO_CUBIC, LOOP_BIDIRECTIONAL, RAMP_ON);	} else { F_MIX(MONO_CUBIC, LOOP_BIDIRECTIONAL, RAMP_OFF);	} break;
 		}
 	}
@@ -301,9 +301,9 @@ void FAudioVoice_Module::Mix(const FAudioMixerContext& Context)
 	{
 		switch (m_pWaveform->GetLoopMode())
 		{
-		case FModuleWaveform::LOOP_NONE:			if (bRamping) { F_MIX(MONO, LOOP_NONE, RAMP_ON);			} else { F_MIX(MONO, LOOP_NONE, RAMP_OFF);			} break;
-		case FModuleWaveform::LOOP_FORWARD:		if (bRamping) { F_MIX(MONO, LOOP_FORWARD, RAMP_ON);			} else { F_MIX(MONO, LOOP_FORWARD, RAMP_OFF);		} break;
-		case FModuleWaveform::LOOP_BIDIRECTIONAL:	if (bRamping) { F_MIX(MONO, LOOP_BIDIRECTIONAL, RAMP_ON);	} else { F_MIX(MONO, LOOP_BIDIRECTIONAL, RAMP_OFF);	} break;
+		case FModuleWaveform::LOOP_NONE:			if (bRamping) { F_MIX(MONO, LOOP_NONE, RAMP_ON);				} else { F_MIX(MONO, LOOP_NONE, RAMP_OFF);			} break;
+		case FModuleWaveform::LOOP_FORWARD:			if (bRamping) { F_MIX(MONO, LOOP_FORWARD, RAMP_ON);				} else { F_MIX(MONO, LOOP_FORWARD, RAMP_OFF);		} break;
+		case FModuleWaveform::LOOP_BIDIRECTIONAL:	if (bRamping) { F_MIX(MONO, LOOP_BIDIRECTIONAL, RAMP_ON);		} else { F_MIX(MONO, LOOP_BIDIRECTIONAL, RAMP_OFF);	} break;
 		}
 	}
 

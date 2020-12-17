@@ -94,7 +94,7 @@ void FModuleAudioPlayer::TogglePause()
 // Function:	SetResampleInterpolation
 // Description: N/A
 // ----------------------------------------------------------------
-void FModuleAudioPlayer::SetResampleInterpolation(FAudioVoice_Module::FResampleInterpolation Interpolation)
+void FModuleAudioPlayer::SetResampleInterpolation(FModuleVoice::FResampleInterpolation Interpolation)
 {
 	for (int i = 0; i < m_VoiceGroup.GetNumVoices(); i++)
 		m_VoiceGroup.GetVoice(i).SetResampleInterpolation(Interpolation);
@@ -136,7 +136,7 @@ void FModuleAudioPlayer::RenderFrame()
 			rChannelInfo.m_iVoice ^= 1;
 
 			// Get new voice
-			FAudioVoice_Module* pNewVoice = &m_VoiceGroup.GetVoice(rChannelInfo.m_iVoice);
+			FModuleVoice* pNewVoice = &m_VoiceGroup.GetVoice(rChannelInfo.m_iVoice);
 
 			// Stop previous voice
 			if (rChannelInfo.m_pVoice)

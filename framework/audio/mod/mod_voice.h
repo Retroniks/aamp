@@ -12,10 +12,10 @@ class FModuleWaveform;
 struct FAudioMixerContext;
 
 // ----------------------------------------------------------------
-// Class:		FAudioVoice_Module
+// Class:		FModuleVoice
 // Description: N/A
 // ----------------------------------------------------------------
-class FAudioVoice_Module
+class FModuleVoice
 {
 public:
 	// Resample interpolation
@@ -41,7 +41,7 @@ public:
 	// Set resample interpolation
 	void SetResampleInterpolation(FResampleInterpolation Interpolation) { m_Interpolation = Interpolation; }
 	// Copy RMS from other voice
-	void CopyRMS(const FAudioVoice_Module& Source) { m_MeanSquareEnvelope = Source.m_MeanSquareEnvelope; }
+	void CopyRMS(const FModuleVoice& Source) { m_MeanSquareEnvelope = Source.m_MeanSquareEnvelope; }
 
 	// Returns true if currently playing
 	bool IsPlaying() const;
