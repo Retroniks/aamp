@@ -18,7 +18,7 @@ class FMemoryAllocatorTLSF
 
 	enum
 	{
-		DEFAULT_ALIGNMENT = 4
+		DEFAULT_ALIGNMENT = 8
 	};
 
 public:
@@ -26,16 +26,16 @@ public:
 	~FMemoryAllocatorTLSF();
 
 	// Create allocator
-	void Create(int Size, void* pStorage = nullptr, int DefaultAlignment = DEFAULT_ALIGNMENT);
+	void Create(uint Size, void* pStorage = nullptr, uint DefaultAlignment = DEFAULT_ALIGNMENT);
 	// Verify that the heap is not corrupted
 	bool CheckHeap();
 
 	// Allocates n bytes of memory
-	void* Alloc(int Size, int Alignment = 0);
+	void* Alloc(uint Size, uint Alignment = 0);
 	// Free memory
 	void Free(void*);
 	// Allocate object
-	template <typename T> T* New(int Alignment = 0);
+	template <typename T> T* New(uint Alignment = 0);
 	// Delete object
 	template <typename T> void Delete(T* pObj);
 
@@ -50,7 +50,7 @@ private:
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-T* FMemoryAllocatorTLSF::New(int Alignment)
+T* FMemoryAllocatorTLSF::New(uint Alignment)
 {
 	void* pMem = Alloc(sizeof(T), Alignment);
 	return FPlacementNew<T>(pMem);

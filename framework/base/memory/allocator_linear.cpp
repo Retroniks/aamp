@@ -5,6 +5,7 @@
 // ----------------------------------------------------------------
 
 #include "allocator_linear.h"
+#include "memory.h"
 
 // ----------------------------------------------------------------
 // Function:	FMemoryAllocatorLinear
@@ -27,7 +28,7 @@ FMemoryAllocatorLinear::~FMemoryAllocatorLinear()
 {
 	if (!m_bUserStorage)
 	{
-		delete [] m_pStorage;
+		FMemory::FreeAligned(m_pStorage);
 		m_pStorage = nullptr;
 	}
 }
@@ -36,9 +37,9 @@ FMemoryAllocatorLinear::~FMemoryAllocatorLinear()
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-void FMemoryAllocatorLinear::Create(int Size, int DefaultAlignment)
+void FMemoryAllocatorLinear::Create(uint Size, uint DefaultAlignment)
 {
-	Create(Size, new uint8 [Size], DefaultAlignment);
+	Create(Size, FMemory::AllocAligned(Size, DefaultAlignment), DefaultAlignment);
 
 	m_bUserStorage = false;
 }
@@ -47,7 +48,7 @@ void FMemoryAllocatorLinear::Create(int Size, int DefaultAlignment)
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-void FMemoryAllocatorLinear::Create(int Size, void* pStorage, int DefaultAlignment)
+void FMemoryAllocatorLinear::Create(uint Size, void* pStorage, uint DefaultAlignment)
 {
 	F_ASSERT(m_pStorage == nullptr);
 
@@ -62,7 +63,7 @@ void FMemoryAllocatorLinear::Create(int Size, void* pStorage, int DefaultAlignme
 // Function:	Alloc
 // Description: N/A
 // ----------------------------------------------------------------
-void* FMemoryAllocatorLinear::Alloc(int Size, int Alignment)
+void* FMemoryAllocatorLinear::Alloc(uint Size, uint Alignment)
 {
 	const puint RealAlign = FMax(Alignment, m_DefaultAlignment) - 1;
 	const puint RealSize = Size + RealAlign;

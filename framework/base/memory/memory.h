@@ -15,6 +15,15 @@
 class FMemory
 {
 public:
+	// Alloc system memory
+	static void* Alloc(uint Size);
+	// Free system memory
+	static void Free(void*);
+	// Alloc aligned system memory
+	static void* AllocAligned(uint Size, uint Alignment);
+	// Free aligned system memory
+	static void FreeAligned(void*);
+
 	// Fill memory range with zeros
 	static void Zero(void* pDest, int Size);
 	// Fill memory range with zeros

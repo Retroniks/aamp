@@ -5,7 +5,44 @@
 // ----------------------------------------------------------------
 
 #include <cstring>
+#include <malloc.h>
 #include "memory.h"
+
+// ----------------------------------------------------------------
+// Function:	Alloc
+// Description: N/A
+// ----------------------------------------------------------------
+void* FMemory::Alloc(uint Size)
+{
+	return malloc(Size);
+}
+
+// ----------------------------------------------------------------
+// Function:	Free
+// Description: N/A
+// ----------------------------------------------------------------
+void FMemory::Free(void* pPointer)
+{
+	return free(pPointer);
+}
+
+// ----------------------------------------------------------------
+// Function:	AllocAligned
+// Description: N/A
+// ----------------------------------------------------------------
+void* FMemory::AllocAligned(uint Size, uint Alignment)
+{
+	return _mm_malloc(Size, Alignment);
+}
+
+// ----------------------------------------------------------------
+// Function:	FreeAligned
+// Description: N/A
+// ----------------------------------------------------------------
+void FMemory::FreeAligned(void* pPointer)
+{
+	return _mm_free(pPointer);
+}
 
 // ----------------------------------------------------------------
 // Function:	Zero

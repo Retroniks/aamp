@@ -78,7 +78,7 @@ FTime FTimer::GetTime() const
 // Function:	FScopeLogTimer
 // Description: N/A
 // ----------------------------------------------------------------
-FScopeLogTimer::FScopeLogTimer(const char* pConstructText, const char* pDestructText, FTime Threshold) : m_pDestructText(pDestructText), m_Threshold(Threshold)
+FScopeLogTimer::FScopeLogTimer(const char* pConstructText, const char* pDestructFormatText, FTime Threshold) : m_pFormatText(pDestructFormatText), m_Threshold(Threshold)
 {
 	if (pConstructText && *pConstructText != 0)
 		FLog::Print(pConstructText);
@@ -96,6 +96,6 @@ FScopeLogTimer::~FScopeLogTimer()
 	if (ElapsedTime > m_Threshold)
 	{
 		const FString TimeStr = FStringTools::FormatTimeAutomatic(ElapsedTime);
-		FLog::Print(m_pDestructText, TimeStr.GetPtr());
+		FLog::Print(m_pFormatText, TimeStr.GetPtr());
 	}
 }

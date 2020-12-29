@@ -19,7 +19,7 @@ class FMemoryAllocatorLinear
 
 	enum
 	{
-		DEFAULT_ALIGNMENT = 4
+		DEFAULT_ALIGNMENT = 8
 	};
 
 public:
@@ -27,20 +27,20 @@ public:
 	~FMemoryAllocatorLinear();
 
 	// Create allocator
-	void Create(int Size, int DefaultAlignment = DEFAULT_ALIGNMENT);
+	void Create(uint Size, uint DefaultAlignment = DEFAULT_ALIGNMENT);
 	// Create allocator
-	void Create(int Size, void* pStorage, int DefaultAlignment = DEFAULT_ALIGNMENT);
+	void Create(uint Size, void* pStorage, uint DefaultAlignment = DEFAULT_ALIGNMENT);
 	// Verify that the heap is not corrupted
 	bool CheckHeap() { return true; }
 
 	// Allocates n bytes of memory (THREAD SAFE)
-	void* Alloc(int Size, int Alignment = 0);
+	void* Alloc(uint Size, uint Alignment = 0);
 	// Free function defined for consistency
 	void Free(void*) { }
 	// Invalidates all allocated memory
 	void Rewind() { m_Cursor = 0; }
 	// Allocate object
-	template <typename T> T* New(int Alignment = 0);
+	template <typename T> T* New(uint Alignment = 0);
 	// Delete object
 	template <typename T> void Delete(T* pObj);
 
@@ -64,7 +64,7 @@ private:
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-T* FMemoryAllocatorLinear::New(int Alignment)
+T* FMemoryAllocatorLinear::New(uint Alignment)
 {
 	void* pMem = Alloc(sizeof(T), Alignment);
 	return FPlacementNew<T>(pMem);
