@@ -911,11 +911,13 @@ int FString::FindCaseInsensitive(const FString& String, int Start) const
 		bool bFound = true;
 
 		for (int j = 0; j < String.GetLength(); j++)
+		{
 			if (FStringTools::ToLower(m_Array[i + j]) != FStringTools::ToLower(String[j]))
 			{
 				bFound = false;
 				break;
 			}
+		}
 
 		if (bFound)
 			return i;
