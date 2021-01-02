@@ -4,10 +4,30 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
+#include <functional>
 #include <framework/base/system/system.h>
 #include "threadpool.h"
 
 //#define F_THREADPOOL_DISABLE
+
+// ----------------------------------------------------------------
+// Class:		FLambdaJob
+// Description: Helper for executing lambdas
+// ----------------------------------------------------------------
+class FLambdaJob : public FJob
+{
+public:
+	FLambdaJob(const std::function<void()>& Lambda) : m_Lambda(Lambda)
+	{
+	}
+
+	void operator() ()
+	{
+		m_Lambda();
+	}
+
+	std::function<void()> m_Lambda;
+};
 
 // ----------------------------------------------------------------
 // Function:	WorkerThread
@@ -50,7 +70,7 @@ void FThreadPool::WorkerThread(FThread*, void* pData)
 			delete pJob;
 
 			pThreadPool->m_JobQueueMutex.Lock();
-			pThreadContext->m_hRunningJob = F_THREADPOOL_INVALID_JOB;
+			pThreadContext->m_hRunningJob.Invalidate();
 			pThreadPool->m_JobConsumed.Signal();
 			pThreadPool->m_JobQueueMutex.Unlock();
 		}
@@ -70,17 +90,22 @@ bool FThreadPool::Compare(FJob* const& pJob0, FJob* const& pJob1, void*)
 // Function:	FThreadPool
 // Description: N/A
 // ----------------------------------------------------------------
+FThreadPool::FThreadPool(const char* pName, FThread::LPriority ThreadPriority) : FThreadPool(pName, FSystem::GetInstance().GetInfo().m_nHardwareThreads, ThreadPriority)
+{
+}
+
+// ----------------------------------------------------------------
+// Function:	FThreadPool
+// Description: N/A
+// ----------------------------------------------------------------
 FThreadPool::FThreadPool(const char* pName, int nWorkerThreads, FThread::LPriority ThreadPriority)
 {
 #ifdef F_THREADPOOL_DISABLE
 	nWorkerThreads = 0;
 #endif
 
-	if (nWorkerThreads == F_THREADPOOL_THREADS_AUTODETECT)
-		nWorkerThreads = FSystem::GetInstance().GetInfo().m_nHardwareThreads;
-
 	m_bNeedSort = false;
-	m_hNextHandle = 0;
+	m_hNextHandle = FJobHandle(0);
 	m_bTerminating = false;
 	m_bSingleThread = nWorkerThreads <= 0;
 
@@ -135,7 +160,7 @@ FThreadPool::~FThreadPool()
 // Function:	ScheduleJob
 // Description: N/A
 // ----------------------------------------------------------------
-int32 FThreadPool::ScheduleJob(FJob* pJob)
+FJobHandle FThreadPool::ScheduleJob(FJob* pJob)
 {
 	F_ASSERT(pJob != nullptr);
 
@@ -144,14 +169,14 @@ int32 FThreadPool::ScheduleJob(FJob* pJob)
 		// Execute intermediately
 		(*pJob)();
 		delete pJob;
-		return F_THREADPOOL_INVALID_JOB;
+		return FJobHandle();
 	}
 
 	// Acquire mutex
 	m_JobQueueMutex.Lock();
 
 	// Assign job handle
-	const int32 hJob = m_hNextHandle++;
+	const FJobHandle hJob(m_hNextHandle++);
 	pJob->m_hJob = hJob;
 
 	// Only flag for sorting if really needed
@@ -170,12 +195,24 @@ int32 FThreadPool::ScheduleJob(FJob* pJob)
 }
 
 // ----------------------------------------------------------------
+// Function:	ScheduleLambda
+// Description: N/A
+// ----------------------------------------------------------------
+FJobHandle FThreadPool::ScheduleLambda(const std::function<void()>& Lambda, FJobPriority Priority)
+{
+	FJob* pJob = new FLambdaJob(Lambda);
+	pJob->SetPriority(Priority);
+
+	return ScheduleJob(pJob);
+}
+
+// ----------------------------------------------------------------
 // Function:	WaitJob
 // Description: N/A
 // ----------------------------------------------------------------
-void FThreadPool::WaitJob(int32 hJob)
+void FThreadPool::WaitJob(FJobHandle hJob)
 {
-	if (m_bSingleThread || hJob == F_THREADPOOL_INVALID_JOB)
+	if (m_bSingleThread || hJob.IsInvalid())
 		return;
 
 	m_JobQueueMutex.Lock();
@@ -205,9 +242,9 @@ void FThreadPool::WaitJobList(FJobList& rJobList)
 // Function:	TryWaitJob
 // Description: N/A
 // ----------------------------------------------------------------
-bool FThreadPool::TryWaitJob(int32 hJob)
+bool FThreadPool::TryWaitJob(FJobHandle hJob)
 {
-	if (m_bSingleThread || hJob == F_THREADPOOL_INVALID_JOB)
+	if (m_bSingleThread || hJob.IsInvalid())
 		return true;
 
 	F_CRITICAL_SECTION_SCOPE(m_JobQueueMutex);
@@ -231,7 +268,7 @@ void FThreadPool::WaitAllJobs()
 		bool bAllDone = m_JobQueue.IsEmpty();
 		for (int i = m_Threads.GetNum(); i--;)
 		{
-			if (m_Threads[i].m_hRunningJob != F_THREADPOOL_INVALID_JOB)
+			if (m_Threads[i].m_hRunningJob.IsValid())
 			{
 				bAllDone = false;
 				break;

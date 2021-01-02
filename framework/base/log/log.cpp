@@ -109,6 +109,9 @@ void FLog::Error(const char* pFormat, ...)
 	va_start(ArgList, pFormat);
 	InternalPrint("[ERROR] ", pFormat, ArgList, &LCallback::OnError, true);
 	va_end(ArgList);
+
+	if (FSystem::IsDebuggerPresent())
+		F_ASSERT(false);
 }
 
 // ----------------------------------------------------------------

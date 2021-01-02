@@ -45,7 +45,7 @@ public:
 
 private:
 	FRingBuffer<int, LSubmitInfo, 128> m_Queue;
-	FAtomicFlag m_bReloadPrograms;
+	FAtomicBool m_bReloadPrograms;
 	FCondition m_QueueEmpty;
 	FCondition m_QueueNotEmpty;
 	FMutex m_QueueMutex;

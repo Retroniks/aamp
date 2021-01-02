@@ -131,7 +131,7 @@ F_INLINE void StepLoopBidirectional(int64& rPosition, uint8& rFlags, const int64
 										{
 #define F_MIX_SAMPLE_MONO					Sample = SampleMonoWaveform(pWaveformData, Position);
 #define F_MIX_SAMPLE_MONO_CUBIC				Sample = SampleMonoWaveformCubic(pWaveformData, Position);
-#define F_MIX_RUN_ENVELOPE					Context.m_MeanSquareFollower.Run(Sample*Sample, MeanSquareEnvelope);
+#define F_MIX_RUN_ENVELOPE					MixInfo.m_MeanSquareFollower.Run(Sample*Sample, MeanSquareEnvelope);
 #define F_MIX_RAMP_ON						RampVolume(CurrentVolumeL, TargetVolumeL, F_MIXER_VOLUME_RAMP_SPEED); \
 											RampVolume(CurrentVolumeR, TargetVolumeR, F_MIXER_VOLUME_RAMP_SPEED);
 #define F_MIX_RAMP_OFF
@@ -247,25 +247,33 @@ bool FModuleVoice::IsPlaying() const
 }
 
 // ----------------------------------------------------------------
+// Function:	Reset
+// Description: N/A
+// ----------------------------------------------------------------
+void FModuleVoice::Reset(const FAudioMixInfo& MixInfo)
+{
+}
+
+// ----------------------------------------------------------------
 // Function:	Mix
 // Description: N/A
 // ----------------------------------------------------------------
-void FModuleVoice::Mix(const FAudioMixerContext& Context)
+void FModuleVoice::Mix(const FAudioMixInfo& MixInfo, fp32 OuterVolume)
 {
-	F_ASSERT(Context.m_nChannels == 2);
+	F_ASSERT(MixInfo.m_nChannels == 2);
 
 	if ((m_Flags & F_VOICEFLAG_PLAYING) == 0)
 		return;
 
 	if (m_SampleRate > 0)
 	{
-		m_Speed = int32(m_SampleRate * Context.m_SampleRateRcp >> F_AUDIO_MIXER_SAMPLE_RATE_RCP_BITS);
+		m_Speed = int32(m_SampleRate * MixInfo.m_SampleRateRcp >> F_AUDIO_MIXER_SAMPLE_RATE_RCP_BITS);
 		m_SampleRate = 0;
 	}
 
 	const bool bStopping = (m_Flags & F_VOICEFLAG_STOPPING) != 0;
-	auto nFrames = Context.m_nFrames;
-	auto pBuffer = Context.m_pBuffer;
+	auto nFrames = MixInfo.m_nFrames;
+	auto pBuffer = MixInfo.m_pBuffer;
 	auto CurrentVolumeL = m_aCurrentVolume[0];
 	auto CurrentVolumeR = m_aCurrentVolume[1];
 	auto MeanSquareEnvelope = m_MeanSquareEnvelope;
@@ -277,8 +285,8 @@ void FModuleVoice::Mix(const FAudioMixerContext& Context)
 	}
 
 	const auto* pWaveformData = m_pWaveform->GetPCM();
-	const auto TargetVolumeL = bStopping ? 0.0f : m_aVolume[0];
-	const auto TargetVolumeR = bStopping ? 0.0f : m_aVolume[1];
+	const auto TargetVolumeL = bStopping ? 0.0f : m_aVolume[0] * OuterVolume;
+	const auto TargetVolumeR = bStopping ? 0.0f : m_aVolume[1] * OuterVolume;
 	const auto WaveformEnd = m_WaveformEnd;
 	const auto LoopStart = m_LoopStart;
 	const auto LoopEnd = m_LoopEnd;
@@ -288,7 +296,7 @@ void FModuleVoice::Mix(const FAudioMixerContext& Context)
 	auto Flags = m_Flags;
 	fp32 Sample;
 
-	if (m_Interpolation == FResampleInterpolation::CUBIC)
+	if (m_Interpolation == FInterpolation::CUBIC)
 	{
 		switch (m_pWaveform->GetLoopMode())
 		{

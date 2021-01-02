@@ -20,9 +20,9 @@ public:
 	void AddDSP(const FSharedPtr<FMixerDSP>& DSP);
 
 	// Reset
-	virtual void Reset(const FAudioMixerContext&);
+	virtual void Reset(const FAudioMixInfo&);
 	// Process buffer
-	virtual void Process(const FAudioMixerContext&);
+	virtual void Process(const FAudioMixInfo&);
 
 private:
 	FArray<FSharedPtr<FMixerDSP>> m_Chain;

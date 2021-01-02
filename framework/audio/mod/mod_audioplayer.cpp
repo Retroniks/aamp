@@ -14,11 +14,7 @@
 // Function:	FModuleAudioPlayer
 // Description: N/A
 // ----------------------------------------------------------------
-FModuleAudioPlayer::FModuleAudioPlayer()
-	: m_pSend(nullptr)
-	, m_bPlaying(false)
-	, m_bPlayedFirstFrame(false)
-	, m_bMono(false)
+FModuleAudioPlayer::FModuleAudioPlayer(FSubmixVoice& rSubmix) : m_pSubmix(&rSubmix)
 {
 }
 
@@ -35,14 +31,13 @@ FModuleAudioPlayer::~FModuleAudioPlayer()
 // Function:	Play
 // Description: N/A
 // ----------------------------------------------------------------
-bool FModuleAudioPlayer::Play(const FModuleSong* pModule, FSubmixVoice& rSend)
+bool FModuleAudioPlayer::Play(const FModuleSong* pModule)
 {
 	Stop();
 
 	if (!m_Replayer.Load(pModule))
 		return false;
 
-	m_pSend = &rSend;
 	m_bPlaying = true;
 	m_bPlayedFirstFrame = false;
 
@@ -52,11 +47,12 @@ bool FModuleAudioPlayer::Play(const FModuleSong* pModule, FSubmixVoice& rSend)
 		m_ChannelInfos[i].m_iVoice = 2 * i;
 
 	// Create voice group
-	m_VoiceGroup.Create("Module Player", pModule->GetNumChannels() * 2, rSend);
+	m_VoiceGroup = m_pSubmix->CreateVoices<FModuleVoice>(pModule->GetNumChannels() * 2);
+	m_VoiceGroup->SetVolumeDB(m_VolumeDB);
 
 	// Enable background callback
-	m_pSend->SetMusicCallback(this);
-	m_pSend->SetEnabled(true);
+	m_pSubmix->SetMusicCallback(this);
+	m_pSubmix->SetEnabled(true);
 
 	return true;
 }
@@ -67,15 +63,11 @@ bool FModuleAudioPlayer::Play(const FModuleSong* pModule, FSubmixVoice& rSend)
 // ----------------------------------------------------------------
 void FModuleAudioPlayer::Stop()
 {
-	if (m_pSend)
-	{
-		m_pSend->SetMusicCallback(nullptr);
-		m_pSend = nullptr;
-	}
+	m_pSubmix->SetMusicCallback(nullptr);
 
 	m_Frame = FModuleFrame();
 	m_ChannelInfos.Clear();
-	m_VoiceGroup.Destroy();
+	m_VoiceGroup.Reset();
 	m_bPlaying = false;
 	m_bPlayedFirstFrame = false;
 }
@@ -87,17 +79,32 @@ void FModuleAudioPlayer::Stop()
 void FModuleAudioPlayer::TogglePause()
 {
 	if (m_bPlaying)
-		m_pSend->SetEnabled(!m_pSend->IsEnabled());
+		m_pSubmix->SetEnabled(!m_pSubmix->IsEnabled());
 }
 
 // ----------------------------------------------------------------
-// Function:	SetResampleInterpolation
+// Function:	SetVolumeDB
 // Description: N/A
 // ----------------------------------------------------------------
-void FModuleAudioPlayer::SetResampleInterpolation(FModuleVoice::FResampleInterpolation Interpolation)
+void FModuleAudioPlayer::SetVolumeDB(float dB)
 {
-	for (int i = 0; i < m_VoiceGroup.GetNumVoices(); i++)
-		m_VoiceGroup.GetVoice(i).SetResampleInterpolation(Interpolation);
+	m_VolumeDB = dB;
+
+	if (m_VoiceGroup)
+		m_VoiceGroup->SetVolumeDB(dB);
+}
+
+// ----------------------------------------------------------------
+// Function:	SetInterpolation
+// Description: N/A
+// ----------------------------------------------------------------
+void FModuleAudioPlayer::SetInterpolation(FModuleVoice::FInterpolation Interpolation)
+{
+	if (m_VoiceGroup)
+	{
+		for (int i = 0; i < m_VoiceGroup->GetNumVoices(); i++)
+			m_VoiceGroup->GetVoice(i).SetInterpolation(Interpolation);
+	}
 }
 
 // ----------------------------------------------------------------
@@ -136,7 +143,7 @@ void FModuleAudioPlayer::RenderFrame()
 			rChannelInfo.m_iVoice ^= 1;
 
 			// Get new voice
-			FModuleVoice* pNewVoice = &m_VoiceGroup.GetVoice(rChannelInfo.m_iVoice);
+			FModuleVoice* pNewVoice = &m_VoiceGroup->GetVoice(rChannelInfo.m_iVoice);
 
 			// Stop previous voice
 			if (rChannelInfo.m_pVoice)

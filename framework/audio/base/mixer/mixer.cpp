@@ -19,7 +19,8 @@ FAudioMixer::FAudioMixer()
 	m_bClipDetection = false;
 	m_bClipStatus = false;
 
-	m_MasterSubmixVoice.Reset(new FSubmixVoice);
+	m_MasterSubmixVoice.Reset(new FSubmixVoice(this));
+	m_MasterSubmixVoice->SetEnabled(true);
 }
 
 // ----------------------------------------------------------------
@@ -38,15 +39,15 @@ void FAudioMixer::Initialize(uint nChannels, uint SampleRate)
 {
 	F_ASSERT(nChannels == 2);
 
-	m_Context.m_nChannels = nChannels;
-	m_Context.m_SampleRate = SampleRate;
-	m_Context.m_SampleRateRcp = (uint64(1) << (F_AUDIO_MIXER_FRACTION_BITS + F_AUDIO_MIXER_SAMPLE_RATE_RCP_BITS)) / SampleRate;
-	m_Context.m_MeanSquareFollower.Initialize(SampleRate, 1.0f / 256.0f, 1.0f / 16.0f);
+	m_MixInfo.m_nChannels = nChannels;
+	m_MixInfo.m_SampleRate = SampleRate;
+	m_MixInfo.m_SampleRateRcp = (uint64(1) << (F_AUDIO_MIXER_FRACTION_BITS + F_AUDIO_MIXER_SAMPLE_RATE_RCP_BITS)) / SampleRate;
+	m_MixInfo.m_MeanSquareFollower.Initialize(SampleRate, 1.0f / 256.0f, 1.0f / 16.0f);
 
 	for (auto& DSPWeakPtr : m_RegisteredDSP)
 	{
 		if (auto DSP = DSPWeakPtr.Lock())
-			DSP->Reset(m_Context);
+			DSP->Reset(m_MixInfo);
 	}
 }
 
@@ -58,7 +59,7 @@ void FAudioMixer::Mix(fp32* pBuffer, uint nFrames, bool bSilenceBuffer)
 {
 	F_ASSERT(FAlignedTo16(pBuffer));
 
-	const uint nSamples = nFrames * m_Context.m_nChannels;
+	const uint nSamples = nFrames * m_MixInfo.m_nChannels;
 
 	// Make silence
 	if (bSilenceBuffer)
@@ -67,10 +68,10 @@ void FAudioMixer::Mix(fp32* pBuffer, uint nFrames, bool bSilenceBuffer)
 		F_ASSERT(*pBuffer == 0.0f);
 
 	// Mix master voice
-	m_Context.m_pBuffer = pBuffer;
-	m_Context.m_nFrames = nFrames;
-	m_Context.m_nSamples = nSamples;
-	m_MasterSubmixVoice->Mix(m_Context, true);
+	m_MixInfo.m_pBuffer = pBuffer;
+	m_MixInfo.m_nFrames = nFrames;
+	m_MixInfo.m_nSamples = nSamples;
+	m_MasterSubmixVoice->Mix(m_MixInfo, true);
 
 	// Clip signal
 	ClipBuffer(pBuffer, nSamples);
@@ -153,14 +154,14 @@ void FAudioMixer::ClipBuffer(fp32* pBuffer, uint nSamples)
 }
 
 // ----------------------------------------------------------------
-// Function:	RegisterDSP
+// Function:	PurgeWeakPointers
 // Description: N/A
 // ----------------------------------------------------------------
-void FAudioMixer::RegisterDSP(const FSharedPtr<FMixerDSP>& DSP)
+void FAudioMixer::PurgeWeakPointers()
 {
-	if (m_RegisteredDSP.Find(DSP) == F_ARRAY_INVALID_POSITION)
+	for (int i = m_RegisteredDSP.GetNum() - 1; i >= 0; i--)
 	{
-		m_RegisteredDSP.PushBack(DSP);
-		DSP->Reset(m_Context);
+		if (!m_RegisteredDSP[i].Lock())
+			m_RegisteredDSP.RemoveAtSwap(i);
 	}
 }

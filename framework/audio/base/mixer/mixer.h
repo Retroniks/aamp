@@ -20,13 +20,13 @@ const int F_AUDIO_MIXER_FRACTION_BITS = 24;
 const int F_AUDIO_MIXER_SAMPLE_RATE_RCP_BITS = 32;
 
 // ----------------------------------------------------------------
-// Class:		FAudioMixerContext
+// Class:		FAudioMixInfo
 // Description: N/A
 // ----------------------------------------------------------------
-struct FAudioMixerContext
+struct FAudioMixInfo
 {
-	uint64 m_SampleRateRcp = 0;
 	fp32* m_pBuffer = nullptr;
+	uint64 m_SampleRateRcp = 0;
 	uint32 m_SampleRate = 0;
 	uint32 m_nFrames = 0;
 	uint32 m_nSamples = 0;
@@ -49,29 +49,45 @@ public:
 	// Mix audio
 	void Mix(fp32* pBuffer, uint nFrames, bool bSilenceBuffer);
 
-	// Register a DSP effect
-	void RegisterDSP(const FSharedPtr<FMixerDSP>&);
-
 	// Enable or disable clip detection
 	void SetClipDetection(bool bEnabled) { m_bClipDetection = bEnabled; }
 	// Returns true if the output signal previously have been clipped and then resets the status
 	bool ReadClipStatus() { return m_bClipStatus.Exchange(false); }
 
-	// Returns the sample rate
-	int GetSampleRate() const { return m_Context.m_SampleRate; }
+	// Returns mix info
+	FAudioMixInfo& GetMixInfo() { return m_MixInfo; }
 	// Returns the master sub-mix voice
 	FSubmixVoice& GetMasterSubmixVoice() { return *m_MasterSubmixVoice; }
 
+	// Create DSP effect
+	template <typename T> FSharedPtr<FMixerDSP> CreateDSP();
+
 private:
 	void ClipBuffer(fp32* pBuffer, uint nSamples);
+	void PurgeWeakPointers();
 
 private:
 	FUniquePtr<FSubmixVoice> m_MasterSubmixVoice;
 	FArray<FWeakPtr<FMixerDSP>> m_RegisteredDSP;
-	FAudioMixerContext m_Context;
+	FAudioMixInfo m_MixInfo;
 	FMutex m_Mutex;
 	uint64 m_SampleRateFactor;
 
 	bool m_bClipDetection;
-	FAtomicFlag m_bClipStatus;
+	FAtomicBool m_bClipStatus;
 };
+
+// ----------------------------------------------------------------
+// Function:	CreateDSP
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T>
+FSharedPtr<FMixerDSP> FAudioMixer::CreateDSP()
+{
+	PurgeWeakPointers();
+
+	FSharedPtr<FMixerDSP> DSP(new T);
+	m_RegisteredDSP.PushBack(DSP);
+	DSP->Reset(m_MixInfo);
+	return DSP;
+}

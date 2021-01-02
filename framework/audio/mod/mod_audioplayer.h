@@ -12,6 +12,7 @@
 #include "replayer/mod_replayer.h"
 #include "mod_voice.h"
 
+class FAudioMixer;
 class FModuleSong;
 
 // ----------------------------------------------------------------
@@ -50,11 +51,11 @@ public:
 		bool m_bMute;
 	};
 
-	FModuleAudioPlayer();
+	FModuleAudioPlayer(FSubmixVoice& rSubmix);
 	~FModuleAudioPlayer();
 
 	// Play module
-	bool Play(const FModuleSong*, FSubmixVoice& rSend);
+	bool Play(const FModuleSong*);
 	// Stop module
 	void Stop();
 	// Toggle pause on/off
@@ -65,6 +66,8 @@ public:
 	// Unlock mutex after locking
 	void Unlock() const { m_Mutex.Unlock(); }
 
+	// Set volume in dB
+	void SetVolumeDB(float dB);
 	// Set mono enabled/disabled
 	void SetMono(bool bMono) { m_bMono = bMono; }
 	// Set loop mode
@@ -72,7 +75,7 @@ public:
 	// Set channel mute on/off
 	void SetChannelMute(int iChannel, bool bMute) { m_ChannelInfos[iChannel].m_bMute = bMute;}
 	// Set resample interpolation
-	void SetResampleInterpolation(FModuleVoice::FResampleInterpolation);
+	void SetInterpolation(FModuleVoice::FInterpolation);
 
 	// Returns true if the specified channel is currently muted
 	bool IsChannelMuted(int iChannel) const { return m_ChannelInfos[iChannel].m_bMute; }
@@ -99,10 +102,11 @@ private:
 	FArrayPOD<LChannelInfo> m_ChannelInfos;
 	FModuleReplayer m_Replayer;
 	FModuleFrame m_Frame;
-	FSubmixVoice* m_pSend;
-	FVoiceGroup<FModuleVoice> m_VoiceGroup;
+	FSubmixVoice* m_pSubmix;
+	FUniquePtr<FVoiceGroup<FModuleVoice>> m_VoiceGroup;
 	FMutex m_Mutex;
-	bool m_bPlaying;
-	bool m_bPlayedFirstFrame;
-	bool m_bMono;
+	float m_VolumeDB = 0.0f;
+	bool m_bPlaying = false;
+	bool m_bPlayedFirstFrame = false;
+	bool m_bMono = false;
 };

@@ -125,12 +125,6 @@ public:
 // ----------------------------------------------------------------
 FDiskBrowser::FDiskBrowser()
 {
-	m_pPathWidget = nullptr;
-	m_pDriveWidget = nullptr;
-	m_pFileListWidget = nullptr;
-	m_pThreadPool = nullptr;
-	m_pUserInterface = nullptr;
-	m_hListingJob = F_THREADPOOL_INVALID_JOB;
 }
 
 // ----------------------------------------------------------------
@@ -202,7 +196,7 @@ void FDiskBrowser::WaitListingJob()
 {
 	F_ASSERT(m_pThreadPool != nullptr);
 	m_pThreadPool->WaitJob(m_hListingJob);
-	m_hListingJob = F_THREADPOOL_INVALID_JOB;
+	m_hListingJob.Invalidate();
 }
 
 // ----------------------------------------------------------------

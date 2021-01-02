@@ -6,12 +6,15 @@
 
 #pragma once
 
+#include <framework/base/types/uniqueptr.h>
+#include <framework/base/types/sharedptr.h>
 #include <framework/base/container/array.h>
 #include <framework/base/concurrency/mutex.h>
+#include "voicegroup.h"
 #include "dsp.h"
 
-class FVoiceGroupBase;
-struct FAudioMixerContext;
+class FAudioMixer;
+struct FAudioMixInfo;
 
 // ----------------------------------------------------------------
 // Class:		FMusicCallback
@@ -39,15 +42,25 @@ private:
 // ----------------------------------------------------------------
 class FSubmixVoice
 {
+	friend class FAudioMixer;
+	template <typename T> friend class FVoiceGroup;
+
+	FSubmixVoice(FAudioMixer*);
+
 public:
-	FSubmixVoice();
-	FSubmixVoice(FSubmixVoice& rSend);
 	~FSubmixVoice();
 
-	// Set gain in dB
-	void SetGain(fp32 dB);
+	// Create new submix voice sending to this
+	FUniquePtr<FSubmixVoice> CreateSubmixVoice();
+	// Create voices
+	template <typename T> FUniquePtr<FVoiceGroup<T>> CreateVoices(int nMaxVoices);
+
+	// Set volume in dB
+	void SetPreVolumeDB(fp32 dB);
+	// Set volume in dB
+	void SetPostVolumeDB(fp32 dB);
 	// Set enable/disable flag
-	void SetEnabled(bool bEnabled) { m_bEnabled = bEnabled; }
+	void SetEnabled(bool bEnabled);
 	// Set mixer callback, pass nullptr to disable
 	void SetMusicCallback(FMusicCallback*);
 	// Set DSP effect
@@ -58,27 +71,40 @@ public:
 	bool IsEnabled() const { return m_bEnabled; }
 
 	// Mix audio
-	void Mix(const FAudioMixerContext&, bool bMasterSubmix);
+	void Mix(const FAudioMixInfo&, bool bMasterSubmix);
 
+private:
+	void MixVoices(const FAudioMixInfo&);
+	void MixVoices(FAudioMixInfo&, uint nFrames);
 
-	void Add(FVoiceGroupBase*);
 	void Add(FSubmixVoice*);
-	void Remove(FVoiceGroupBase*);
+	void Add(FVoiceGroupBase*);
 	void Remove(FSubmixVoice*);
+	void Remove(FVoiceGroupBase*);
 
 private:
-	void MixVoices(const FAudioMixerContext&);
-	void MixVoices(FAudioMixerContext&, uint nFrames);
-
-private:
+	FAudioMixer* m_pMixer = nullptr;
 	FSharedPtr<FMixerDSP> m_DSP;
 	FArrayPOD<FSubmixVoice*> m_SubmixVoices;
 	FArrayPOD<FVoiceGroupBase*> m_VoiceGroups;
-	FArrayPOD<fp32> m_SubmixBuffer;
+	FArrayPOD<fp32, 16> m_SubmixBuffer;
 	FMusicCallback* m_pMusic = nullptr;
 	FSubmixVoice* m_pSend = nullptr;
 	FMutex m_Mutex;
-	fp32 m_LinearGain = 1.0f;
+	fp32 m_VolumePre = 1.0f;
+	fp32 m_VolumePost = 1.0f;
 	uint m_nMusicFramesLeft = 0;
-	bool m_bEnabled = true;
+	bool m_bEnabled = false;
 };
+
+// ----------------------------------------------------------------
+// Function:	CreateVoices
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T>
+FUniquePtr<FVoiceGroup<T>> FSubmixVoice::CreateVoices(int nMaxVoices)
+{
+	FUniquePtr<FVoiceGroup<T>> VoiceGroup(new FVoiceGroup<T>(m_pMixer->GetMixInfo(), nMaxVoices, *this));
+	Add(VoiceGroup);
+	return VoiceGroup;
+}

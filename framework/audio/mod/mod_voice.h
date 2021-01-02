@@ -9,7 +9,7 @@
 #include <framework/base/base.h>
 
 class FModuleWaveform;
-struct FAudioMixerContext;
+struct FAudioMixInfo;
 
 // ----------------------------------------------------------------
 // Class:		FModuleVoice
@@ -19,7 +19,7 @@ class FModuleVoice
 {
 public:
 	// Resample interpolation
-	enum class FResampleInterpolation : uint8
+	enum class FInterpolation : uint8
 	{
 		NONE,
 		CUBIC
@@ -39,7 +39,7 @@ public:
 	// Set waveform and looping parameters
 	void SetWaveform(const FModuleWaveform*);
 	// Set resample interpolation
-	void SetResampleInterpolation(FResampleInterpolation Interpolation) { m_Interpolation = Interpolation; }
+	void SetInterpolation(FInterpolation Interpolation) { m_Interpolation = Interpolation; }
 	// Copy RMS from other voice
 	void CopyRMS(const FModuleVoice& Source) { m_MeanSquareEnvelope = Source.m_MeanSquareEnvelope; }
 
@@ -50,8 +50,10 @@ public:
 	// Returns the current channel volume
 	fp32 GetVolume(int iChannel) const { return m_aCurrentVolume[iChannel]; }
 
+	// Reset
+	void Reset(const FAudioMixInfo&);
 	// Mix audio
-	void Mix(const FAudioMixerContext&);
+	void Mix(const FAudioMixInfo&, fp32 OuterVolume);
 
 private:
 	FModuleWaveform const* m_pWaveform = nullptr;
@@ -67,5 +69,5 @@ private:
 	fp32 m_MeanSquareEnvelope = 0.0f;
 	uint8 m_Flags = 0;
 	uint8 m_ResumeFlags = 0;
-	FResampleInterpolation m_Interpolation = FResampleInterpolation::CUBIC;
+	FInterpolation m_Interpolation = FInterpolation::CUBIC;
 };

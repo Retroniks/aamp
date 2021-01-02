@@ -105,20 +105,20 @@ private:
 	FArray<FString> m_ListFileTypes;
 
 	// Path widget
-	FTextBox* m_pPathWidget;
+	FTextBox* m_pPathWidget = nullptr;
 	// Drive widget
-	FComboBox* m_pDriveWidget;
+	FComboBox* m_pDriveWidget = nullptr;
 	// File list widget
-	FListView* m_pFileListWidget;
+	FListView* m_pFileListWidget = nullptr;
 	// User-interface thread pool
-	FThreadPool* m_pThreadPool;
+	FThreadPool* m_pThreadPool = nullptr;
+	// Owning User interace
+	FUserInterface* m_pUserInterface = nullptr;
 	// Event handler
 	FWidgetEventHandler m_EventHandler;
-	// TBA
-	FUserInterface* m_pUserInterface;
 
 	// Current listing job
-	int32 m_hListingJob;
+	FJobHandle m_hListingJob;
 
 	// Input parameters
 	LParams m_ParamsIn;

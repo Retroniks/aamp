@@ -19,7 +19,7 @@ void FMixerDSP_Chain::AddDSP(const FSharedPtr<FMixerDSP>& DSP)
 // Function:	Reset
 // Description: N/A
 // ----------------------------------------------------------------
-void FMixerDSP_Chain::Reset(const FAudioMixerContext& Context)
+void FMixerDSP_Chain::Reset(const FAudioMixInfo& Context)
 {
 	for (const auto& DSP : m_Chain)
 	{
@@ -31,7 +31,7 @@ void FMixerDSP_Chain::Reset(const FAudioMixerContext& Context)
 // Function:	Process
 // Description: N/A
 // ----------------------------------------------------------------
-void FMixerDSP_Chain::Process(const FAudioMixerContext& Context)
+void FMixerDSP_Chain::Process(const FAudioMixInfo& Context)
 {
 	for (const auto& DSP : m_Chain)
 	{

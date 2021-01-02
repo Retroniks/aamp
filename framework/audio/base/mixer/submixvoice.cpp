@@ -13,17 +13,8 @@
 // Function:	FSubmixVoice
 // Description: N/A
 // ----------------------------------------------------------------
-FSubmixVoice::FSubmixVoice()
+FSubmixVoice::FSubmixVoice(FAudioMixer* pMixer) : m_pMixer(pMixer)
 {
-}
-
-// ----------------------------------------------------------------
-// Function:	FSubmixVoice
-// Description: N/A
-// ----------------------------------------------------------------
-FSubmixVoice::FSubmixVoice(FSubmixVoice& rSend) : m_pSend(&rSend)
-{
-	rSend.Add(this);
 }
 
 // ----------------------------------------------------------------
@@ -37,14 +28,44 @@ FSubmixVoice::~FSubmixVoice()
 }
 
 // ----------------------------------------------------------------
-// Function:	SetGain
+// Function:	CreateSubmixVoice
 // Description: N/A
 // ----------------------------------------------------------------
-void FSubmixVoice::SetGain(fp32 dB)
+FUniquePtr<FSubmixVoice> FSubmixVoice::CreateSubmixVoice()
+{
+	FUniquePtr<FSubmixVoice> SubmixVoice(new FSubmixVoice(m_pMixer));
+	Add(SubmixVoice);
+	return SubmixVoice;
+}
+
+// ----------------------------------------------------------------
+// Function:	SetPreVolumeDB
+// Description: N/A
+// ----------------------------------------------------------------
+void FSubmixVoice::SetPreVolumeDB(fp32 dB)
 {
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+	m_VolumePre = FAudioUtil::ConvertdB2Linear(dB);
+}
 
-	m_LinearGain = FAudioUtil::ConvertdB2Linear(dB);
+// ----------------------------------------------------------------
+// Function:	SetPostVolumeDB
+// Description: N/A
+// ----------------------------------------------------------------
+void FSubmixVoice::SetPostVolumeDB(fp32 dB)
+{
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+	m_VolumePost = FAudioUtil::ConvertdB2Linear(dB);
+}
+
+// ----------------------------------------------------------------
+// Function:	SetEnabled
+// Description: N/A
+// ----------------------------------------------------------------
+void FSubmixVoice::SetEnabled(bool bEnabled)
+{
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+	m_bEnabled = bEnabled;
 }
 
 // ----------------------------------------------------------------
@@ -54,7 +75,6 @@ void FSubmixVoice::SetGain(fp32 dB)
 void FSubmixVoice::SetMusicCallback(FMusicCallback* pCallback)
 {
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
-
 	m_pMusic = pCallback;
 	m_nMusicFramesLeft = 0;
 }
@@ -65,6 +85,7 @@ void FSubmixVoice::SetMusicCallback(FMusicCallback* pCallback)
 // ----------------------------------------------------------------
 void FSubmixVoice::SetDSP(const FSharedPtr<FMixerDSP>& DSP)
 {
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 	m_DSP = DSP;
 }
 
@@ -81,19 +102,19 @@ FSharedPtr<FMixerDSP> FSubmixVoice::GetDSP() const
 // Function:	Mix
 // Description: N/A
 // ----------------------------------------------------------------
-void FSubmixVoice::Mix(const FAudioMixerContext& Context, bool bMasterSubmix)
+void FSubmixVoice::Mix(const FAudioMixInfo& Context, bool bMasterSubmix)
 {
-	if (!m_bEnabled)
-		return;
-
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+
+	if (!m_bEnabled || m_VoiceGroups.IsEmpty() && m_SubmixVoices.IsEmpty())
+		return;
 
 	fp32* pMixBuffer = Context.m_pBuffer;
 
 	// Get sub-mix buffer if needed
-	const bool bApplyGain = !FMath::AlmostEqual(m_LinearGain, 1.0f);
 	const bool bProcessDSP = m_DSP && m_DSP->IsEnabled();
-	const bool bUseSubmixBuffer = !bMasterSubmix && (bApplyGain || bProcessDSP);
+	const bool bApplyPostVolume = !FMath::AlmostEqual(m_VolumePost, 1.0f);
+	const bool bUseSubmixBuffer = !bMasterSubmix && (bApplyPostVolume || bProcessDSP);
 
 	if (bUseSubmixBuffer)
 	{
@@ -109,7 +130,7 @@ void FSubmixVoice::Mix(const FAudioMixerContext& Context, bool bMasterSubmix)
 	// Mix voices and handle music callback
 	if (m_pMusic)
 	{
-		FAudioMixerContext ContextCopy = Context;
+		FAudioMixInfo ContextCopy = Context;
 		uint nFramesLeft = Context.m_nFrames;
 		uint nMusicFramesLeft = m_nMusicFramesLeft;
 
@@ -143,27 +164,27 @@ void FSubmixVoice::Mix(const FAudioMixerContext& Context, bool bMasterSubmix)
 	// Process DSP
 	if (bProcessDSP)
 	{
-		FAudioMixerContext SubmixContext = Context;
+		FAudioMixInfo SubmixContext = Context;
 		SubmixContext.m_pBuffer = pMixBuffer;
 		m_DSP->Process(SubmixContext);
 	}
 
 	// Apply gain
-	if (bApplyGain)
+	if (bApplyPostVolume)
 	{
 		fp32* pBuffer = Context.m_pBuffer;
 		const fp32* pBufferEnd = pBuffer + Context.m_nSamples;
-		const fp32 LinearGain = m_LinearGain;
+		const fp32 Volume = m_VolumePost;
 
 		if (bMasterSubmix)
 		{
 			while (pBuffer < pBufferEnd)
-				*pBuffer++ *= LinearGain;
+				*pBuffer++ *= Volume;
 		}
 		else
 		{
 			while (pBuffer < pBufferEnd)
-				*pBuffer++ = *pMixBuffer++ * LinearGain;
+				*pBuffer++ = *pMixBuffer++ * Volume;
 		}
 	}
 }
@@ -172,29 +193,25 @@ void FSubmixVoice::Mix(const FAudioMixerContext& Context, bool bMasterSubmix)
 // Function:	MixVoices
 // Description: N/A
 // ----------------------------------------------------------------
-void FSubmixVoice::MixVoices(const FAudioMixerContext& Context)
+void FSubmixVoice::MixVoices(const FAudioMixInfo& Context)
 {
 	// Mix voices
 	for (auto& rVoiceGroup : m_VoiceGroups)
-		rVoiceGroup->Mix(Context);
+		rVoiceGroup->Mix(Context, m_VolumePre);
 }
 
 // ----------------------------------------------------------------
 // Function:	MixVoices
 // Description: N/A
 // ----------------------------------------------------------------
-void FSubmixVoice::MixVoices(FAudioMixerContext& rContext, uint nFrames)
+void FSubmixVoice::MixVoices(FAudioMixInfo& rContext, uint nFrames)
 {
 	rContext.m_nFrames = nFrames;
 	rContext.m_nSamples = nFrames * rContext.m_nChannels;
 
-	// Mix sub-mix voices
-	for (auto& rSubmixVoice : m_SubmixVoices)
-		rSubmixVoice->Mix(rContext, false);
-
 	// Mix voices
 	for (auto& rVoiceGroup : m_VoiceGroups)
-		rVoiceGroup->Mix(rContext);
+		rVoiceGroup->Mix(rContext, m_VolumePre);
 
 	rContext.m_pBuffer += rContext.m_nSamples;
 }

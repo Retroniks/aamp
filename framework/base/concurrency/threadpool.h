@@ -6,16 +6,27 @@
 
 #pragma once
 
+#include <framework/base/types/handle.h>
 #include <framework/base/types/sharedptr.h>
 #include <framework/base/container/array.h>
 #include <framework/base/concurrency/thread.h>
 #include <framework/base/concurrency/mutex.h>
 
-enum
+namespace std
 {
-	F_THREADPOOL_INVALID_JOB		= -1,		// Invalid job handle
-	F_THREADPOOL_THREADS_AUTODETECT	= 0x8000,	// Pass to constructor for autodetection of number of supported hardware threads
+	template <class> class function;
+}
+
+enum class FJobPriority
+{
+	LOWEST,
+	LOW,
+	MEDIUM,
+	HIGH,
+	HIGHEST
 };
+
+typedef FHandle<int32, -1> FJobHandle;
 
 // ----------------------------------------------------------------
 // Class:		FJob
@@ -26,24 +37,15 @@ class FJob
 	friend class FThreadPool;
 
 public:
-	enum class LPriority
-	{
-		LOWEST,
-		LOW,
-		MEDIUM,
-		HIGH,
-		HIGHEST
-	};
-
 	virtual ~FJob() { }
 	virtual void operator() () pure;
 
 	// Set job priority, must be set before scheduling
-	void SetPriority(LPriority Priority) { m_Priority = (int)Priority; }
+	void SetPriority(FJobPriority Priority) { m_Priority = (int)Priority; }
 
 private:
-	int32 m_Priority = (int)LPriority::MEDIUM;
-	int32 m_hJob = F_THREADPOOL_INVALID_JOB;
+	int32 m_Priority = (int)FJobPriority::MEDIUM;
+	FJobHandle m_hJob;
 };
 
 // ----------------------------------------------------------------
@@ -53,7 +55,7 @@ private:
 class FJobList
 {
 public:
-	void operator += (int32 hJob)
+	void operator += (FJobHandle hJob)
 	{
 		F_ASSERT_MSG(m_nJobs < m_nMaxJobs, "Job list too small");
 		m_pJobs[m_nJobs++] = hJob;
@@ -61,7 +63,7 @@ public:
 
 	int GetMaxJobs() const { return m_nMaxJobs; }
 
-	int32* m_pJobs = nullptr;
+	FJobHandle* m_pJobs = nullptr;
 	int32 m_nJobs = 0;
 	int32 m_nMaxJobs = 0;
 };
@@ -81,7 +83,7 @@ public:
 	}
 
 private:
-	int32 m_aJobs[TMaxJobs];
+	FJobHandle m_aJobs[TMaxJobs];
 };
 
 // ----------------------------------------------------------------
@@ -92,23 +94,26 @@ class FThreadPool
 {
 	struct LThreadContext
 	{
-		int32 m_hRunningJob = F_THREADPOOL_INVALID_JOB;
+		FJobHandle m_hRunningJob;
 		FThreadPool* m_pThreadPool = nullptr;
 		FSharedPtr<FThread> m_Thread;
 	};
 
 public:
+	FThreadPool(const char* pName, FThread::LPriority ThreadPriority = FThread::LPriority::NORMAL);
 	FThreadPool(const char* pName, int nWorkerThreads, FThread::LPriority ThreadPriority = FThread::LPriority::NORMAL);
 	~FThreadPool();
 
 	// Schedule a new job and returns a handle to it
-	int32 ScheduleJob(FJob*);
+	FJobHandle ScheduleJob(FJob*);
+	// Schedule a new job and returns a handle to it
+	FJobHandle ScheduleLambda(const std::function<void()>&, FJobPriority Priority = FJobPriority::MEDIUM);
 	// Wait for job to complete
-	void WaitJob(int32 hJob);
+	void WaitJob(FJobHandle hJob);
 	// Wait for job list to complete
 	void WaitJobList(FJobList&);
 	// Returns true if job is consumed and false if not
-	bool TryWaitJob(int32 hJob);
+	bool TryWaitJob(FJobHandle hJob);
 	// Wait for all jobs to complete
 	void WaitAllJobs();
 

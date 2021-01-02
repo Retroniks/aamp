@@ -142,18 +142,18 @@ private:
 };
 
 // ----------------------------------------------------------------
-// Class:		FAtomicFlag
-// Description: Sequentially consistent atomic flag
+// Class:		FAtomicBool
+// Description: Sequentially consistent atomic boolean
 // ----------------------------------------------------------------
-class F_ALIGN(4) FAtomicFlag
+class F_ALIGN(4) FAtomicBool
 {
 public:
 	// Construct as false
-	FAtomicFlag() { m_Value = 0; }
+	FAtomicBool() { m_Value = 0; }
 	// Construct from a non-atomic value
-	FAtomicFlag(bool bValue) { m_Value = bValue; }
+	FAtomicBool(bool bValue) { m_Value = bValue; }
 	// Destruct
-	~FAtomicFlag() { }
+	~FAtomicBool() { }
 
 	// Obtains the value of the atomic object
 	bool Load() const { return m_Value.Load() != 0; }

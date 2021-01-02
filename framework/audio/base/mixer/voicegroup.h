@@ -8,8 +8,10 @@
 
 #include <framework/base/container/array.h>
 #include <framework/base/container/staticstring.h>
+#include <framework/audio/base/audioutil.h>
 
 class FSubmixVoice;
+struct FAudioMixInfo;
 
 // ----------------------------------------------------------------
 // Class:		FVoiceGroupBase
@@ -19,7 +21,7 @@ class FVoiceGroupBase
 {
 public:
 	virtual ~FVoiceGroupBase() { }
-	virtual void Mix(const FAudioMixerContext&) pure;
+	virtual void Mix(const FAudioMixInfo&, fp32 OuterVolume) pure;
 
 protected:
 	FSubmixVoice* m_pSend = nullptr;
@@ -35,16 +37,14 @@ class FVoiceGroup : public FVoiceGroupBase
 	F_DISALLOW_COPY_AND_ASSIGN(FVoiceGroup);
 
 public:
-	FVoiceGroup();
+	FVoiceGroup(const FAudioMixInfo& MixInfo, int nMaxVoices, FSubmixVoice& rSend);
 	~FVoiceGroup();
-
-	// Create n voices
-	void Create(const FStaticString& Name, int nMaxVoices, FSubmixVoice& rSend);
-	// Destroy
-	void Destroy();
 
 	// Returns a non-playing voice or nullptr if not found
 	T* FindFreeVoice();
+
+	// Set volume in dB
+	void SetVolumeDB(fp32 dB);
 
 	// Returns the number of voices in this group
 	int GetNumVoices() const { return m_Voices.GetNum(); }
@@ -56,11 +56,12 @@ public:
 	const T& GetVoice(int i) const { return *m_Voices[i]; }
 
 	// Mix voices
-	virtual void Mix(const FAudioMixerContext&) override;
+	virtual void Mix(const FAudioMixInfo&, fp32 OuterVolume) override;
 
 protected:
-	FStaticString m_Name;
 	FArrayPOD<T*> m_Voices;
+	FMutex m_Mutex;
+	fp32 m_Volume = 1.0f;
 };
 
 // ----------------------------------------------------------------
@@ -68,8 +69,16 @@ protected:
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-FVoiceGroup<T>::FVoiceGroup()
+FVoiceGroup<T>::FVoiceGroup(const FAudioMixInfo& MixInfo, int nMaxVoices, FSubmixVoice& rSend)
 {
+	m_pSend = &rSend;
+	m_Voices.SetNum(nMaxVoices);
+
+	for (int i = 0; i < nMaxVoices; i++)
+	{
+		m_Voices[i] = new T;
+		m_Voices[i]->Reset(MixInfo);
+	}
 }
 
 // ----------------------------------------------------------------
@@ -78,35 +87,6 @@ FVoiceGroup<T>::FVoiceGroup()
 // ----------------------------------------------------------------
 template <typename T>
 FVoiceGroup<T>::~FVoiceGroup()
-{
-	Destroy();
-}
-
-// ----------------------------------------------------------------
-// Function:	Create
-// Description: N/A
-// ----------------------------------------------------------------
-template <typename T>
-void FVoiceGroup<T>::Create(const FStaticString& Name, int nMaxVoices, FSubmixVoice& rSend)
-{
-	Destroy();
-
-	m_Name = Name;
-	m_pSend = &rSend;
-	m_Voices.SetNum(nMaxVoices);
-
-	for (int i = 0; i < nMaxVoices; i++)
-		m_Voices[i] = new T;
-
-	m_pSend->Add(this);
-}
-
-// ----------------------------------------------------------------
-// Function:	Destroy
-// Description: N/A
-// ----------------------------------------------------------------
-template <typename T>
-void FVoiceGroup<T>::Destroy()
 {
 	if (m_pSend)
 		m_pSend->Remove(this);
@@ -124,6 +104,8 @@ void FVoiceGroup<T>::Destroy()
 template <typename T>
 T* FVoiceGroup<T>::FindFreeVoice()
 {
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+
 	for (auto pVoice : m_Voices)
 	{
 		if (!pVoice->IsPlaying())
@@ -134,20 +116,31 @@ T* FVoiceGroup<T>::FindFreeVoice()
 }
 
 // ----------------------------------------------------------------
+// Function:	SetVolumeDB
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T>
+void FVoiceGroup<T>::SetVolumeDB(fp32 dB)
+{
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+	m_Volume = FAudioUtil::ConvertdB2Linear(dB);
+}
+
+// ----------------------------------------------------------------
 // Function:	GetNumPlayingVoices
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
 int FVoiceGroup<T>::GetNumPlayingVoices() const
 {
-	int n = 0;
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
+	int n = 0;
 	for (const auto pVoice : m_Voices)
 	{
 		if (pVoice->IsPlaying())
 			++n;
 	}
-
 	return n;
 }
 
@@ -156,8 +149,13 @@ int FVoiceGroup<T>::GetNumPlayingVoices() const
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-void FVoiceGroup<T>::Mix(const FAudioMixerContext& Context)
+void FVoiceGroup<T>::Mix(const FAudioMixInfo& Context, fp32 OuterVolume)
 {
+	// TODO: This is ridiculous
+	m_Mutex.Lock();
+	const fp32 Volume = m_Volume * OuterVolume;
+	m_Mutex.Unlock();
+
 	for (auto pVoice : m_Voices)
-		pVoice->Mix(Context);
+		pVoice->Mix(Context, Volume);
 }
