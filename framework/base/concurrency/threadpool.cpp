@@ -322,7 +322,7 @@ FJob* FThreadPool::FetchNext()
 		m_bNeedSort = false;
 	}
 
-	FJob* pJob = m_JobQueue.GetLast();
-	m_JobQueue.PopBack();
+	FJob* pJob = m_JobQueue[0];
+	m_JobQueue.RemoveAt(0);
 	return pJob;
 }

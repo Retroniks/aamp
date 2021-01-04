@@ -33,6 +33,8 @@ public:
 	T* Release();
 	// Return pointer
 	T* GetPtr() const { return m_pPtr; }
+	// Returns true if valid pointer
+	bool IsValid() const { return m_pPtr != nullptr; }
 
 	F_INLINE T& operator * () { return *m_pPtr; }
 	F_INLINE T* operator -> () { return m_pPtr; }

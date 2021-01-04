@@ -70,7 +70,7 @@ public:
 	// Unlock locked focus
 	void UnlockFocus(const FSharedPtr<FWidget>& Widget);
 
-	// Lock update and rendering mutex. This must be done if you are modifying widget states for other threads
+	// Lock update and rendering mutex. This must be done if you are modifying widget states on other threads
 	void LockMutex() { m_Mutex.Lock(); }
 	// Unlock mutex
 	void UnlockMutex() { m_Mutex.Unlock(); }

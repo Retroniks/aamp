@@ -330,7 +330,7 @@ FString FFileSystem::FileTimeLocal(const FString& File, LTime Time)
 		return aBuffer;
 	}
 
-	return 0;
+	return "";
 }
 
 // ----------------------------------------------------------------

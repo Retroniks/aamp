@@ -169,7 +169,7 @@ void FSubmixVoice::Mix(const FAudioMixInfo& Context, bool bMasterSubmix)
 		m_DSP->Process(SubmixContext);
 	}
 
-	// Apply gain
+	// Apply volume
 	if (bApplyPostVolume)
 	{
 		fp32* pBuffer = Context.m_pBuffer;

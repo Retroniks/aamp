@@ -4,10 +4,6 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/io/stream.h>
-#include <framework/base/container/string.h>
-#include "font.h"
-
 // FreeType 2
 #include <freetype2/ft2build.h>
 #ifdef F_PLATFORM_WINDOWS
@@ -15,6 +11,10 @@
 #	define FT_TYPES_H "fttypes.h" // To avoid conflict with <fttypes.h> in Windows SDK
 #endif
 #include FT_FREETYPE_H
+
+#include <framework/base/io/stream.h>
+#include <framework/base/container/string.h>
+#include "font.h"
 
 static FT_Library g_FTLibrary;
 struct FFreeTypeInitializer

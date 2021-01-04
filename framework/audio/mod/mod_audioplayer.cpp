@@ -73,16 +73,6 @@ void FModuleAudioPlayer::Stop()
 }
 
 // ----------------------------------------------------------------
-// Function:	TogglePause
-// Description: N/A
-// ----------------------------------------------------------------
-void FModuleAudioPlayer::TogglePause()
-{
-	if (m_bPlaying)
-		m_pSubmix->SetEnabled(!m_pSubmix->IsEnabled());
-}
-
-// ----------------------------------------------------------------
 // Function:	SetVolumeDB
 // Description: N/A
 // ----------------------------------------------------------------
@@ -182,8 +172,8 @@ void FModuleAudioPlayer::RenderFrame()
 		}
 		case FModuleEvent::VOLUME:
 		{
-			rChannelInfo.m_VolumeL = rChannelInfo.m_bMute ? 0 : Event.m_Parameter0; // 0 - 8192
-			rChannelInfo.m_VolumeR = rChannelInfo.m_bMute ? 0 : Event.m_Parameter1; // 0 - 8192
+			rChannelInfo.m_VolumeL = Event.m_Parameter0; // 0 - 8192
+			rChannelInfo.m_VolumeR = Event.m_Parameter1; // 0 - 8192
 
 			if (m_bMono)
 			{
@@ -205,13 +195,13 @@ void FModuleAudioPlayer::RenderFrame()
 		}
 	}
 
-	// Mute channels
+	// Update channels
 	for (LChannelInfo& rChannelInfo : m_ChannelInfos)
 	{
 		++rChannelInfo.m_NoteAge;
 
-		if (rChannelInfo.m_bMute && rChannelInfo.m_pVoice)
-			rChannelInfo.m_pVoice->SetVolume(0.0f, 0.0f);
+		if (rChannelInfo.m_pVoice)
+			rChannelInfo.m_pVoice->SetMute(rChannelInfo.m_bMute);
 	}
 
 	// Stop playback if reached end

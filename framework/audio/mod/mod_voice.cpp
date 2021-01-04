@@ -135,8 +135,8 @@ F_INLINE void StepLoopBidirectional(int64& rPosition, uint8& rFlags, const int64
 #define F_MIX_RAMP_ON						RampVolume(CurrentVolumeL, TargetVolumeL, F_MIXER_VOLUME_RAMP_SPEED); \
 											RampVolume(CurrentVolumeR, TargetVolumeR, F_MIXER_VOLUME_RAMP_SPEED);
 #define F_MIX_RAMP_OFF
-#define F_MIX_OUTPUT						*pBuffer++ += Sample * CurrentVolumeL; \
-											*pBuffer++ += Sample * CurrentVolumeR;
+#define F_MIX_OUTPUT						*pBuffer++ += Sample * CurrentVolumeL * OuterVolume; \
+											*pBuffer++ += Sample * CurrentVolumeR * OuterVolume;
 #define F_MIX_STEP_LOOP_NONE				StepLoopNone(Position, Flags, Speed, WaveformEnd);
 #define F_MIX_STEP_LOOP_FORWARD				StepLoopForward(Position, Speed, LoopStart, LoopEnd);
 #define F_MIX_STEP_LOOP_BIDIRECTIONAL		StepLoopBidirectional(Position, Flags, Speed, LoopStart, LoopEnd);
@@ -265,12 +265,6 @@ void FModuleVoice::Mix(const FAudioMixInfo& MixInfo, fp32 OuterVolume)
 	if ((m_Flags & F_VOICEFLAG_PLAYING) == 0)
 		return;
 
-	if (m_SampleRate > 0)
-	{
-		m_Speed = int32(m_SampleRate * MixInfo.m_SampleRateRcp >> F_AUDIO_MIXER_SAMPLE_RATE_RCP_BITS);
-		m_SampleRate = 0;
-	}
-
 	const bool bStopping = (m_Flags & F_VOICEFLAG_STOPPING) != 0;
 	auto nFrames = MixInfo.m_nFrames;
 	auto pBuffer = MixInfo.m_pBuffer;
@@ -284,9 +278,18 @@ void FModuleVoice::Mix(const FAudioMixInfo& MixInfo, fp32 OuterVolume)
 		return;
 	}
 
+	if (m_SampleRate > 0)
+	{
+		m_Speed = int32(m_SampleRate * MixInfo.m_SampleRateRcp >> F_AUDIO_MIXER_SAMPLE_RATE_RCP_BITS);
+		m_SampleRate = 0;
+	}
+
+	if (m_bMute)
+		OuterVolume = 0.0f;
+
 	const auto* pWaveformData = m_pWaveform->GetPCM();
-	const auto TargetVolumeL = bStopping ? 0.0f : m_aVolume[0] * OuterVolume;
-	const auto TargetVolumeR = bStopping ? 0.0f : m_aVolume[1] * OuterVolume;
+	const auto TargetVolumeL = bStopping ? 0.0f : m_aVolume[0];
+	const auto TargetVolumeR = bStopping ? 0.0f : m_aVolume[1];
 	const auto WaveformEnd = m_WaveformEnd;
 	const auto LoopStart = m_LoopStart;
 	const auto LoopEnd = m_LoopEnd;

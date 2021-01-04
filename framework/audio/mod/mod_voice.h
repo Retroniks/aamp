@@ -33,6 +33,8 @@ public:
 	bool Resume();
 
 	// Set volume
+	void SetMute(bool bMute) { m_bMute = bMute; }
+	// Set volume
 	void SetVolume(fp32 Left, fp32 Right) { m_aVolume[0] = Left; m_aVolume[1] = Right; }
 	// Set sample rate
 	void SetSampleRate(uint SampleRate) { m_SampleRate = SampleRate; }
@@ -69,5 +71,7 @@ private:
 	fp32 m_MeanSquareEnvelope = 0.0f;
 	uint8 m_Flags = 0;
 	uint8 m_ResumeFlags = 0;
+	bool m_bMute = false;
+
 	FInterpolation m_Interpolation = FInterpolation::CUBIC;
 };

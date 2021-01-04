@@ -24,6 +24,13 @@ void* operator new (size_t Size, void* pPtr) noexcept;
 	void operator delete			(void* pPtr) F_NEW_DELETE_NOEXCEPT;
 	void operator delete []			(void* pPtr) F_NEW_DELETE_NOEXCEPT;
 
+	//void* DebugAlloc(uint Size, const char* pFile, int Line, bool bArray);
+	//void DebugFree(void* pPtr, bool bArray);
+
+//#	define malloc(x)				DebugAlloc(x, __FILE__, __LINE__, false)
+//#	define free(x)					DebugFree(x, false)
+	// TODO: calloc, realloc, _mm_malloc, _mm_free
+
 #	define F_DEBUG_NEW				new (__FILE__, __LINE__)
 #	define new						F_DEBUG_NEW
 #else

@@ -166,13 +166,12 @@ bool FAudioDecoder::Open(FUniquePtr<FReader> Reader, int SampleRate, int nChanne
 	Close();
 
 	m_Reader = Reader;
-	m_pDecoder = new ma_decoder;
+	m_Decoder.Reset(new ma_decoder);
 
 	ma_decoder_config Config = ma_decoder_config_init(ma_format_f32, nChannels, SampleRate);
-	if (ma_decoder_init(ma_decoder_read, ma_decoder_seek, m_Reader.GetPtr(), &Config, m_pDecoder) != MA_SUCCESS)
+	if (ma_decoder_init(ma_decoder_read, ma_decoder_seek, m_Reader.GetPtr(), &Config, m_Decoder) != MA_SUCCESS)
 	{
-		delete m_pDecoder;
-		m_pDecoder = nullptr;
+		m_Decoder.Reset();
 		m_Reader.Reset();
 		return false;
 	}
@@ -182,8 +181,8 @@ bool FAudioDecoder::Open(FUniquePtr<FReader> Reader, int SampleRate, int nChanne
 	m_aDecodeBuffers[1].Alloc(nChannels);
 
 	// Initial decode
-	m_aDecodeBuffers[0].Produce(m_pDecoder);
-	m_aDecodeBuffers[1].ProduceAsync(m_pDecoder);
+	m_aDecodeBuffers[0].Produce(m_Decoder);
+	m_aDecodeBuffers[1].ProduceAsync(m_Decoder);
 
 	m_iConsumeBuffer = 0;
 
@@ -196,11 +195,10 @@ bool FAudioDecoder::Open(FUniquePtr<FReader> Reader, int SampleRate, int nChanne
 // ----------------------------------------------------------------
 void FAudioDecoder::Close()
 {
-	if (m_pDecoder)
+	if (m_Decoder)
 	{
-		ma_decoder_uninit(m_pDecoder);
-		delete m_pDecoder;
-		m_pDecoder = nullptr;
+		ma_decoder_uninit(m_Decoder);
+		m_Decoder.Reset();
 	}
 	
 	m_aDecodeBuffers[0].Free();
@@ -215,7 +213,7 @@ void FAudioDecoder::Close()
 // ----------------------------------------------------------------
 FAudioDecoder::LDecodedAudio FAudioDecoder::DecodeFrames(int nFrames)
 {
-	F_ASSERT(m_pDecoder != nullptr && nFrames < AUDIO_DECODE_BUFFER_CAPACITY);
+	F_ASSERT(m_Decoder.IsValid() && nFrames < AUDIO_DECODE_BUFFER_CAPACITY);
 
 	LDecodedAudio DecodedAudio;
 
@@ -242,11 +240,11 @@ FAudioDecoder::LDecodedAudio FAudioDecoder::DecodeFrames(int nFrames)
 
 	if (!DecodedAudio.m_bEOF)
 	{
-		// Swap buffers and start procuding next buffer
+		// Swap buffers and start producing next buffer
 		if (rCurrentBuffer.IsEmpty())
 		{
 			m_iConsumeBuffer ^= 1;
-			rCurrentBuffer.ProduceAsync(m_pDecoder);
+			rCurrentBuffer.ProduceAsync(m_Decoder);
 		}
 
 		// Consume remaining samples from next buffer if we drained the current buffer

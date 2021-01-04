@@ -9,6 +9,8 @@
 #include <framework/base/concurrency/mutex.h>
 
 #undef new
+//#undef malloc
+//#undef free
 
 #if defined F_ENABLE_MEMDEBUG
 
@@ -142,7 +144,7 @@ static bool ValidateBlock(SMemoryBlock* pBlock)
 // Function:	DebugAlloc
 // Description: N/A
 // ----------------------------------------------------------------
-static void* DebugAlloc(uint Size, const char* pFile, int Line, bool bArray)
+void* DebugAlloc(uint Size, const char* pFile, int Line, bool bArray)
 {
 	F_ASSERT(Size > 0);
 
@@ -193,7 +195,7 @@ static void* DebugAlloc(uint Size, const char* pFile, int Line, bool bArray)
 // Function:	DebugFree
 // Description: N/A
 // ----------------------------------------------------------------
-static void DebugFree(void* pPtr, bool bArray)
+void DebugFree(void* pPtr, bool bArray)
 {
 	if (pPtr == nullptr)
 		return;

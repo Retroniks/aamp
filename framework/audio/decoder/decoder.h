@@ -68,10 +68,10 @@ public:
 	LDecodedAudio DecodeFrames(int nFrames);
 
 private:
-	ma_decoder* m_pDecoder = nullptr;
+	FUniquePtr<ma_decoder> m_Decoder;
 	FUniquePtr<FReader> m_Reader;
 	FArrayPOD<fp32, 16> m_TempBuffer;
-	
+
 	FAudioDecodeBuffer m_aDecodeBuffers[2];
 	uint32 m_iConsumeBuffer = 0;
 };

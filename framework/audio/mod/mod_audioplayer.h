@@ -58,8 +58,6 @@ public:
 	bool Play(const FModuleSong*);
 	// Stop module
 	void Stop();
-	// Toggle pause on/off
-	void TogglePause();
 
 	// Lock mutex before accessing voice data
 	void Lock() const { m_Mutex.Lock(); }
