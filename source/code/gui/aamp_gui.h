@@ -15,6 +15,7 @@
 #include <framework/graphics/renderer/rendercontext.h>
 #include <framework/audio/base/audiodrv.h>
 #include <framework/audio/mod/mod_audioplayer.h>
+#include <framework/audio/decoder/decodervoice.h>
 #include <framework/ui/ui.h>
 #include <framework/ui/ui_stylesheet.h>
 #include "mainframe.h"
@@ -77,6 +78,7 @@ private:
 
 	FSharedPtr<FAudioDriver> m_AudioDriver;
 	FUniquePtr<FModuleAudioPlayer> m_Player;
+	FUniquePtr<FVoiceGroup<FAudioDecoderVoice>> m_DecoderVoiceGroup;
 	FModulePreferences m_ModulePreferences;
 
 	FPropertyMapStringKey m_Preferences;
@@ -84,7 +86,8 @@ private:
 	FPropertyMapStringKey m_PreferencesTemplate;
 
 	fp32 m_Volume = 1.0f; // Linear
-	fp32 m_GainReduction = -10.0f; // dB
+	fp32 m_VolumeModuleDB = -10.0f; // dB
+	fp32 m_VolumeDecoderDB = 0.0f; // dB
 
 	int m_iLastAudioAPI = 0;
 	int m_MaxFPSInFocus = 0;

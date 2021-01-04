@@ -9,6 +9,7 @@
 #include <framework/base/io/archive.h>
 #include <framework/input/inputdrv.h>
 #include <framework/audio/base/mixer/mixer.h>
+#include <framework/audio/mod/mod_audioplayer.h>
 #include <framework/ui/ui.h>
 #include <framework/ui/ui_stylesheet.h>
 #include <framework/ui/ui_commonevents.h>
@@ -175,14 +176,6 @@ private:
 // ----------------------------------------------------------------
 AMainFrame::AMainFrame()
 {
-	m_pApp = nullptr;
-	m_pAudioDriver = nullptr;
-	m_pPlayer = nullptr;
-
-	m_bPlaying = false;
-	m_bPaused = false;
-	m_bStarred = false;
-
 	m_EventHandler.Register("MainFrame.Playlist:Clear", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_Clear>(this));
 	m_EventHandler.Register("MainFrame.Playlist:Open", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_Open>(this), true);
 	m_EventHandler.Register("MainFrame.Playlist:OpenDirectory", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_OpenDirectory>(this), true);
@@ -262,7 +255,7 @@ bool AMainFrame::Setup(const FPropertyMapStringKey& Properties)
 // ----------------------------------------------------------------
 void AMainFrame::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
-	const fp32 TimeSinceLastClip = (fp32)m_LastClipTime.GetTimeSince();
+	const fp32 TimeSinceLastClip = (fp32)m_LastClipTime.GetTimeSince() * 0.25f;
 	if (TimeSinceLastClip < 1.0f)
 	{
 		FColor32 ClipColor = pStyleSheet->GetColor("CLIPWARNING");
@@ -359,7 +352,7 @@ void AMainFrame::Initialize(AModulePlayerGUIApp* pApp)
 // ----------------------------------------------------------------
 void AMainFrame::UpdateApp()
 {
-	if (m_bPlaying && !m_pPlayer->IsPlaying())
+	if (m_bPlaying && !m_pPlayer->IsPlaying() && !m_pDecoderVoice->IsPlaying())
 		Next();
 
 	m_ChannelView->UpdatePlayerState();
@@ -381,10 +374,13 @@ void AMainFrame::UpdateApp()
 // Function:	OnInitializeAudio
 // Description: N/A
 // ----------------------------------------------------------------
-void AMainFrame::OnInitializeAudio(FAudioDriver* pAudioDriver, FModuleAudioPlayer* pPlayer)
+void AMainFrame::OnInitializeAudio(FAudioDriver* pAudioDriver, FModuleAudioPlayer* pPlayer, FAudioDecoderVoice* pDecoderVoice)
 {
 	m_pAudioDriver = pAudioDriver;
 	m_pPlayer = pPlayer;
+	m_pDecoderVoice = pDecoderVoice;
+
+	m_ChannelView->Initialize(m_pPlayer, &m_Info);
 }
 
 // ----------------------------------------------------------------
@@ -397,6 +393,17 @@ void AMainFrame::OnShutdownAudio()
 
 	m_pAudioDriver = nullptr;
 	m_pPlayer = nullptr;
+	m_pDecoderVoice = nullptr;
+}
+
+// ----------------------------------------------------------------
+// Function:	NotifyAudioClipping
+// Description: N/A
+// ----------------------------------------------------------------
+void AMainFrame::NotifyAudioClipping()
+{
+	m_LastClipTime.Snapshot();
+	m_VolumeIconWidget->Repaint();
 }
 
 // ----------------------------------------------------------------
@@ -446,10 +453,14 @@ void AMainFrame::RefreshSongWidgets()
 	m_DetailsWidget->ClearList();
 	m_InstrumentsWidget->ClearList();
 
+	FString DateString = FFileSystem::FileTimeLocal(m_LastSongPath, FFileSystem::LTime::MODIFIED);
+	if (DateString.IsEmpty())
+		DateString = "N/A";
+
 	AddDetail("Directory", m_LastSongPath.GetDirectories().GetPtr());
 	AddDetail("Filename", m_LastSongPath.GetFilename().GetPtr());
 	AddDetail("Size", FStringTools::FormatSizeAutomatic(m_LastSongSize));
-	AddDetail("Date", FFileSystem::FileTimeLocal(m_LastSongPath, FFileSystem::LTime::MODIFIED));
+	AddDetail("Date", DateString);
 	AddDetail("Format", m_Info.m_Format);
 	AddDetail("Module Name", m_Info.m_Name);
 	AddDetail("Created With", m_Info.m_TrackerName);
@@ -503,16 +514,7 @@ void AMainFrame::RefreshPlaylistWidget()
 		Item->m_Text = Filename;
 		Item->m_iOrder = i;
 		Item->m_iSong = m_Playlist.GetSongIndex(i);
-
-		// Set icon
-		if (Extension == "mod")
-			Item->m_aIcons[0] = "ICON.MOD";
-		else if (Extension == "mtm")
-			Item->m_aIcons[0] = "ICON.MTM";
-		else if (Extension == "s3m")
-			Item->m_aIcons[0] = "ICON.S3M";
-		else if (Extension == "xm")
-			Item->m_aIcons[0] = "ICON.XM";
+		Item->m_aIcons[0] = "ICON." + Extension;
 
 		SetItemStarred(Item, m_Playlist.IsStarredSong(i));
 		SetItemPlaying(Item, i == iPlaying);
@@ -685,13 +687,21 @@ void AMainFrame::Play(bool bScrollTo)
 	ASongReaderUtil SongReaderUtil;
 	FUniquePtr<FReader> Reader = SongReaderUtil.Open(m_LastSongPath);
 
-	if (Reader && m_Song.Load(*Reader, ModulePreferences, &m_Info))
+	if (Reader)
 	{
 		m_LastSongSize = Reader->GetSize();
-		m_pPlayer->Play(&m_Song, m_pAudioDriver->GetMixer().GetMasterSubmixVoice());
+
+		if (m_Song.Load(*Reader, ModulePreferences, &m_Info))
+		{
+			m_pPlayer->Play(&m_Song);
+			m_pApp->ApplyInterpolation();
+		}
+		else
+		{
+			m_pDecoderVoice->Start(Reader);
+		}
 
 		RefreshSongWidgets();
-		m_pApp->ApplyInterpolation();
 
 		m_pAudioDriver->Start();
 		m_bPlaying = true;
@@ -719,10 +729,12 @@ void AMainFrame::Stop()
 	SetItemPlaying(GetPlayingListItem(), false);
 
 	// Stop audio
-	if (m_pAudioDriver)
-		m_pAudioDriver->Stop();
 	if (m_pPlayer)
 		m_pPlayer->Stop();
+	if (m_pDecoderVoice)
+		m_pDecoderVoice->Stop();
+	if (m_pAudioDriver)
+		m_pAudioDriver->Stop();
 
 	// Clear song widgets
 	m_CommentWidget->SetText("");
@@ -834,6 +846,10 @@ bool AMainFrame::Event_Playlist_Open(FUserInterface* pUI, const FSharedPtr<FWidg
 	Parameters.m_ListFileTypes.PushBack("s3m");
 	Parameters.m_ListFileTypes.PushBack("xm");
 	Parameters.m_ListFileTypes.PushBack("zip");
+	Parameters.m_ListFileTypes.PushBack("wav");
+	Parameters.m_ListFileTypes.PushBack("mp3");
+	Parameters.m_ListFileTypes.PushBack("ogg");
+	Parameters.m_ListFileTypes.PushBack("flac");
 
 	// Open dialog
 	if (FDiskBrowser::Open(pUI, Parameters, Result) == FDiskBrowser::RETURNCODE_OK && Result.m_Path.IsFilePath())

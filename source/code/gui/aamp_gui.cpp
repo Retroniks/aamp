@@ -10,7 +10,6 @@
 #include <framework/ui/widget/ui_propertygrid.h>
 #include <framework/audio/base/audioutil.h>
 #include <framework/audio/base/mixer/mixer.h>
-#include <framework/audio/base/mixer/voice.h>
 #include <framework/graphics/gpu/gpu_context.h>
 #include <framework/graphics/gpu/gpu_command.h>
 #include "../common/common.h"
@@ -18,12 +17,11 @@
 #include "aamp_gui.h"
 
 F_CLASS_LINK(FInputDriver_SDL);
-F_CLASS_LINK(FAudioDriver_SDL);
 F_CLASS_LINK(FAudioDriver_PortAudio);
 F_CLASS_LINK(FAudioDriver_MiniAudio);
 F_CLASS_LINK(FGpuContext_OpenGL3_SDL);
 
-//#define AAMP_USE_GPU_THREAD
+#define AAMP_USE_GPU_THREAD
 
 const FPath AAMP_PREFERENCES_FILE = AGetUserProfileDirectory() + FPath::ConstructFilename("preferences.upf");
 
@@ -43,7 +41,7 @@ const FCommandLine::LDeclaration g_CommandLineDecl =
 	g_aSwitchDecls, F_STATICARRAYLENGTH(g_aSwitchDecls)
 };
 
-const FStaticString g_aAudioDrivers[3] = { "FAudioDriver_MiniAudio", "FAudioDriver_PortAudio", "FAudioDriver_SDL" };
+const FStaticString g_aAudioDrivers[] = { "FAudioDriver_MiniAudio", "FAudioDriver_PortAudio" };
 
 // ----------------------------------------------------------------
 // Function:	Initialize
@@ -201,8 +199,13 @@ void AModulePlayerGUIApp::Update(const FStepInfo& StepInfo)
 
 	if (m_AudioDriver && m_AudioDriver->GetMixer().ReadClipStatus())
 	{
-		m_MainFrame->NotifyClipping();
-		m_GainReduction -= 0.5f;
+		m_MainFrame->NotifyAudioClipping();
+
+		if (m_Player->IsPlaying())
+			m_VolumeModuleDB -= 0.5f;
+		else
+			m_VolumeDecoderDB -= 0.5f; 
+
 		ApplyVolume();
 	}
 
@@ -307,11 +310,11 @@ void AModulePlayerGUIApp::ApplyVolume()
 {
 	if (m_AudioDriver)
 	{
-		const fp32 MaxVolume = FAudioUtil::ConvertdB2Linear(m_GainReduction);
-		const fp32 Volume = FMath::Square(m_Volume) * MaxVolume;
-		const fp32 Gain = FAudioUtil::ConvertLinear2dB(Volume);
+		m_Player->SetVolumeDB(m_VolumeModuleDB);
+		m_DecoderVoiceGroup->SetVolumeDB(m_VolumeDecoderDB);
 
-		m_AudioDriver->GetMixer().GetMasterSubmixVoice().SetGain(Gain);
+		const fp32 VolumeDB = FAudioUtil::ConvertLinear2dB(FMath::Square(m_Volume));
+		m_AudioDriver->GetMixer().GetMasterSubmixVoice().SetPostVolumeDB(VolumeDB);
 	}
 }
 
@@ -326,9 +329,9 @@ void AModulePlayerGUIApp::ApplyInterpolation()
 		const FModuleSong* pSong = m_Player->GetSong();
 		if (pSong)
 		{
-			const bool bMODInterpolation = m_Preferences.ReturnPropertyValue<bool>("MODInterpolation");
-			const bool bS3MInterpolation = m_Preferences.ReturnPropertyValue<bool>("S3MInterpolation");
-			const bool bXMInterpolation = m_Preferences.ReturnPropertyValue<bool>("XMInterpolation");
+			const bool bMODInterpolation = m_Preferences.ReturnPropertyValue<bool>("MOD_INTERPOLATION");
+			const bool bS3MInterpolation = m_Preferences.ReturnPropertyValue<bool>("S3M_INTERPOLATION");
+			const bool bXMInterpolation = m_Preferences.ReturnPropertyValue<bool>("XM_INTERPOLATION");
 
 			bool bInterpolation = bMODInterpolation;
 			if (pSong->IsTracker(FModuleSong::TRACKER_FT2))
@@ -336,7 +339,7 @@ void AModulePlayerGUIApp::ApplyInterpolation()
 			else if (pSong->IsTracker(FModuleSong::TRACKER_ST3))
 				bInterpolation = bS3MInterpolation;
 
-			m_Player->SetResampleInterpolation(bInterpolation ? FResampleInterpolation::CUBIC : FResampleInterpolation::NONE);
+			m_Player->SetInterpolation(bInterpolation ? FModuleVoice::FInterpolation::CUBIC : FModuleVoice::FInterpolation::NONE);
 		}
 	}
 }
@@ -403,8 +406,8 @@ void AModulePlayerGUIApp::ApplyPreferences()
 	const auto bMono = m_Preferences.ReturnPropertyValue<bool>("MONO");
 	const auto iLoopSong = m_Preferences.ReturnPropertyValue<int>("LOOPSONG");
 	const auto Visualization = m_Preferences.ReturnPropertyValue<int>("VISUALIZATION");
-	const auto ModFrequency = m_Preferences.ReturnPropertyValue<int>("MODFREQUENCY");
-	const auto ModStereoSeparation = m_Preferences.ReturnPropertyValue<int>("MODSTEREOSEPARATION");
+	const auto ModFrequency = m_Preferences.ReturnPropertyValue<int>("MOD_FREQUENCY");
+	const auto ModStereoSeparation = m_Preferences.ReturnPropertyValue<int>("MOD_STEREOSEPARATION");
 
 	if (m_Preferences.ReturnPropertyValue<bool>("LIMITFPS"))
 	{
@@ -467,7 +470,7 @@ void AModulePlayerGUIApp::RestorePreferences()
 }
 
 // ----------------------------------------------------------------
-// Class:		PopulateAudioAPIList
+// Function:	PopulateAudioAPIList
 // Description: N/A
 // ----------------------------------------------------------------
 void AModulePlayerGUIApp::PopulateAudioAPIList(FArray<FString>& APIList) const
@@ -510,6 +513,10 @@ bool AModulePlayerGUIApp::ApplyAudioDriverChanges()
 	// Notify mainframe that audio is shuting down
 	m_MainFrame->OnShutdownAudio();
 
+	// Delete all voice before deleting the audio driver
+	m_DecoderVoiceGroup.Reset();
+	m_Player.Reset();
+
 	// Create audio driver
 	m_AudioDriver = FClassFactory::Create(g_aAudioDrivers[iAudioDriver]);
 	if (!m_AudioDriver)
@@ -532,14 +539,16 @@ bool AModulePlayerGUIApp::ApplyAudioDriverChanges()
 		return false;
 
 	// Enable clip detection
-	m_AudioDriver->GetMixer().SetClipDetection(true);
+	FAudioMixer& rMixer = m_AudioDriver->GetMixer();
+	rMixer.SetClipDetection(true);
 
-	// Create player
-	if (!m_Player)
-		m_Player.Reset(new FModuleAudioPlayer);
+	m_DecoderVoiceGroup = rMixer.GetMasterSubmixVoice().CreateVoices<FAudioDecoderVoice>(1);
+
+	// Create replayer
+	m_Player.Reset(new FModuleAudioPlayer(rMixer.GetMasterSubmixVoice()));
 
 	// Initialize mainframe audio
-	m_MainFrame->OnInitializeAudio(m_AudioDriver.GetPtr(), m_Player.GetPtr());
+	m_MainFrame->OnInitializeAudio(m_AudioDriver.GetPtr(), m_Player.GetPtr(), &m_DecoderVoiceGroup->GetVoice(0));
 
 	ApplyVolume();
 

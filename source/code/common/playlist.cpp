@@ -26,7 +26,11 @@ static bool IsSupportedFormat(const FPath& Path, bool bIncludeArchive)
 		FHash32("s3m"),
 		FHash32("mtm"),
 		FHash32("mod"),
-		FHash32("zip")
+		FHash32("wav"),
+		FHash32("mp3"),
+		FHash32("ogg"),
+		FHash32("flac"),
+		FHash32("zip"),
 	};
 
 	const uint32 FileExtHash = FHash32(Path.GetFileExtension().GetLowerCase());
@@ -473,5 +477,5 @@ int APlaylist::GetDisplayNameStart(const FString& Path) const
 	while (iStart > 0 && nLevels-- >= 0)
 		iStart = Path.FindReverse('/', iStart - 1);
 
-	return iStart;
+	return FMax(0, iStart);
 }

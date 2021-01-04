@@ -10,13 +10,13 @@ sequential:
 {
 	"Class": "FMenuItemButton",
 	"Event": "MainFrame.Playlist:Open",
-	"Text": "Open"
+	"Text": "Add Files"
 },
 sequential:
 {
 	"Class": "FMenuItemButton",
 	"Event": "MainFrame.Playlist:OpenDirectory",
-	"Text": "Open Directory"
+	"Text": "Add Directory"
 },
 sequential:
 {

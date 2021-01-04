@@ -7,7 +7,7 @@
 #include <framework/base/system/system.h>
 #include <framework/ui/ui_stylesheet.h>
 #include <framework/input/inputdrv.h>
-#include <framework/audio/base/mixer/voice.h>
+#include <framework/audio/mod/mod_voice.h>
 #include <framework/audio/mod/mod_audioplayer.h>
 #include <framework/graphics/text/textprocessor.h>
 #include <framework/graphics/renderer/commonprogramconstants.h>
@@ -204,7 +204,7 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 		for (int iChannel = 0; iChannel < nChannels; iChannel++)
 		{
 			const FModuleAudioPlayer::LChannelInfo& ChannelInfo = m_aChannelInfo[iChannel];
-			const FVoice* pVoice = ChannelInfo.m_pVoice;
+			const FModuleVoice* pVoice = ChannelInfo.m_pVoice;
 			const bool bVoicePlaying = pVoice && pVoice->IsPlaying();
 
 			LChannelVisInfo& rVisInfo = m_ChannelVisInfo[iChannel];
@@ -353,7 +353,7 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 
 			if (!ChannelInfo.m_bMute)
 			{
-				const FVoice* pVoice = ChannelInfo.m_pVoice;
+				const FModuleVoice* pVoice = ChannelInfo.m_pVoice;
 				const bool bVoicePlaying = pVoice && pVoice->IsPlaying();
 				TextColor = (bVoicePlaying && (ChannelInfo.m_VolumeL > 0 || ChannelInfo.m_VolumeR > 0)) ? ColorChannelOn : ColorChannelOff;
 				pCanvas->PaintText(ChannelRect, FStringFormat("%.2i", iChannel), pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);

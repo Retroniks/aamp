@@ -739,5 +739,29 @@
 		"Bitmap": "ui/texture/icon_xm.png",
 		"Type": "unscaled",
 		"VerticalAlignment": "center"
+	},
+	"Icon.WAV":
+	{
+		"Bitmap": "ui/texture/icon_wav.png",
+		"Type": "unscaled",
+		"VerticalAlignment": "center"
+	},
+	"Icon.MP3":
+	{
+		"Bitmap": "ui/texture/icon_mp3.png",
+		"Type": "unscaled",
+		"VerticalAlignment": "center"
+	},
+	"Icon.OGG":
+	{
+		"Bitmap": "ui/texture/icon_ogg.png",
+		"Type": "unscaled",
+		"VerticalAlignment": "center"
+	},
+	"Icon.FLAC":
+	{
+		"Bitmap": "ui/texture/icon_flac.png",
+		"Type": "unscaled",
+		"VerticalAlignment": "center"
 	}
 }

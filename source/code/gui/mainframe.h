@@ -9,7 +9,6 @@
 #include <framework/ui/ui_event.h>
 #include <framework/ui/layout/ui_filllayout.h>
 #include <framework/audio/base/audiodrv.h>
-#include <framework/audio/mod/mod_audioplayer.h>
 #include "../common/playlist.h"
 
 class FLabel;
@@ -20,6 +19,8 @@ class FTabLayout;
 class FPopupWindow;
 class FWidget_Brush;
 class FSelectableWidgetGroup;
+class FAudioDecoderVoice;
+class FModuleAudioPlayer;
 class AChannelView;
 class APlaylistSongWidget;
 class AModulePlayerGUIApp;
@@ -45,10 +46,10 @@ public:
 	void Initialize(AModulePlayerGUIApp* pApp);
 	void UpdateApp();
 
-	void OnInitializeAudio(FAudioDriver* pAudioDriver, FModuleAudioPlayer* pPlayer);
+	void OnInitializeAudio(FAudioDriver* pAudioDriver, FModuleAudioPlayer* pPlayer, FAudioDecoderVoice* pDecoderVoice);
 	void OnShutdownAudio();
 
-	void NotifyClipping() { m_LastClipTime.Snapshot(); }
+	void NotifyAudioClipping();
 
 	void SetDefaultOpenPath(const FString& Path ) { m_DefaultOpenPath = FPath::ConstructDirectory(Path); }
 	const FString& GetDefaultOpenPath() const { return m_DefaultOpenPath; }
@@ -100,7 +101,7 @@ private:
 	bool Event_ChangeVolume(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 
 private:
-	AModulePlayerGUIApp* m_pApp;
+	AModulePlayerGUIApp* m_pApp = nullptr;
 	FWidgetEventHandler m_EventHandler;
 	FSharedPtr<AChannelView> m_ChannelView;
 	FSharedPtr<FSelectableWidgetGroup> m_PlaylistSelectionGroup;
@@ -118,8 +119,9 @@ private:
 	FSharedPtr<FLabel> m_CommentWidget;
 	APlaylist m_Playlist;
 
-	FAudioDriver* m_pAudioDriver;
-	FModuleAudioPlayer* m_pPlayer;
+	FAudioDriver* m_pAudioDriver = nullptr;
+	FAudioDecoderVoice* m_pDecoderVoice = nullptr;
+	FModuleAudioPlayer* m_pPlayer = nullptr;
 	FModuleSong m_Song;
 	FModuleInfo m_Info;
 	FTimestamp m_LastClipTime;
@@ -128,11 +130,11 @@ private:
 
 	FPath m_LastSongPath;
 	FPath m_DefaultOpenPath;
-	fint m_LastSongSize;
+	fint m_LastSongSize = 0;
 
-	bool m_bPlaying;
-	bool m_bPaused;
-	bool m_bStarred;
+	bool m_bPlaying = false;
+	bool m_bPaused = false;
+	bool m_bStarred = false;
 
 	const int nDirectoresInPlaylist = 1;
 };

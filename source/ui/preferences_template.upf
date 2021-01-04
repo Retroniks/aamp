@@ -28,8 +28,7 @@ sequential:
 		"Type": "ComboBox",
 		"Values": [
 			"MiniAudio",
-			"PortAudio",
-			"SDL"
+			"PortAudio"
 		]
 	}
 },
@@ -106,7 +105,7 @@ sequential:
 },
 sequential:
 {
-	"Key": "XMInterpolation",
+	"Key": "XM_Interpolation",
 	"DisplayName": "Interpolation",
         "Value": bool "true"
 },
@@ -117,7 +116,7 @@ sequential:
 },
 sequential:
 {
-	"Key": "S3MInterpolation",
+	"Key": "S3M_Interpolation",
 	"DisplayName": "Interpolation",
         "Value": bool "true"
 },
@@ -128,7 +127,7 @@ sequential:
 },
 sequential:
 {
-	"Key": "MODFrequency",
+	"Key": "MOD_Frequency",
 	"DisplayName": "Region",
 	"Value": int "0",
 
@@ -143,7 +142,7 @@ sequential:
 },
 sequential:
 {
-	"Key": "MODStereoSeparation",
+	"Key": "MOD_StereoSeparation",
 	"DisplayName": "Stereo Separation",
 	"Value": int "50",
 
@@ -156,7 +155,7 @@ sequential:
 },
 sequential:
 {
-	"Key": "MODInterpolation",
+	"Key": "MOD_Interpolation",
 	"DisplayName": "Interpolation",
         "Value": bool "true"
 }

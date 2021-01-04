@@ -69,7 +69,7 @@ bool APreferences::Event_PropertyChanged(FUserInterface*, const FSharedPtr<FWidg
 }
 
 // ----------------------------------------------------------------
-// Class:		PopulateAll
+// Function:	PopulateAll
 // Description: N/A
 // ----------------------------------------------------------------
 void APreferences::PopulateAll()
@@ -84,7 +84,7 @@ void APreferences::PopulateAll()
 }
 
 // ----------------------------------------------------------------
-// Class:		PopulateAPI
+// Function:	PopulateAPI
 // Description: N/A
 // ----------------------------------------------------------------
 void APreferences::PopulateAPI()

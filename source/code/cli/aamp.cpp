@@ -224,16 +224,16 @@ bool AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
 
 	// Set mixing headroom
 	{
-		fp32 Headroom = 9.0f;
+		fp32 Headroom = 10.0f;
 		FString HeadroomStr;
 		if (m_CommandLine.GetSwitch(SWITCH_HEADROOM, &HeadroomStr))
 			Headroom = HeadroomStr.ParseFloat();
 
-		m_AudioDriver->GetMixer().GetMasterSubmixVoice().SetGain(-Headroom);
+		m_AudioDriver->GetMixer().GetMasterSubmixVoice().SetPostVolumeDB(-Headroom);
 	}
 
 	// Create player
-	m_Player.Reset(new FModuleAudioPlayer);
+	m_Player.Reset(new FModuleAudioPlayer(m_AudioDriver->GetMixer().GetMasterSubmixVoice()));
 	m_Player->SetMono(m_CommandLine.GetSwitch(SWITCH_MONO));
 	m_Player->SetLoopMode(m_CommandLine.GetSwitch(SWITCH_NO_LOOP) ? FModuleLoopMode::NEVER : FModuleLoopMode::AUTO);
 
@@ -487,7 +487,7 @@ bool AMoudlePlayerApp::PlaySong()
 			m_Playlist.SetStatus(iPlayingOrder, APlaylist::STATUS_LOAD_WITH_WARNINGS);
 
 		// And play
-		m_Player->Play(&m_Song, m_AudioDriver->GetMixer().GetMasterSubmixVoice());
+		m_Player->Play(&m_Song);
 		m_AudioDriver->Start();
 
 		return true;
