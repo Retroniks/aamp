@@ -26,7 +26,8 @@ const int F_AUDIO_MIXER_SAMPLE_RATE_RCP_BITS = 32;
 struct FAudioMixInfo
 {
 	fp32* m_pBuffer = nullptr;
-	uint64 m_SampleRateRcp = 0;
+	fp32 m_SampleRateRcp = 0.0f;
+	uint64 m_SampleRateRcpI64 = 0;
 	uint32 m_SampleRate = 0;
 	uint32 m_nFrames = 0;
 	uint32 m_nSamples = 0;

@@ -23,8 +23,8 @@ enum FVoiceFlags
 // Constants
 const auto F_MIXER_FRACTION_MASK = (1UL << F_AUDIO_MIXER_FRACTION_BITS) - 1;
 const auto F_MIXER_FRACTION_RCP = 1.0f / fp32(1UL << F_AUDIO_MIXER_FRACTION_BITS);
-const auto F_MIXER_RAMP_SENSITIVITY = 256;
-const auto F_MIXER_VOLUME_RAMP_SPEED = 1.0f / 256.0f;
+const auto F_MIXER_RAMP_SENSITIVITY = 1024;
+const auto F_MIXER_RAMP_DURATION = 170.0f;
 
 // ----------------------------------------------------------------
 // Function:	SampleMonoWaveform
@@ -132,8 +132,8 @@ F_INLINE void StepLoopBidirectional(int64& rPosition, uint8& rFlags, const int64
 #define F_MIX_SAMPLE_MONO					Sample = SampleMonoWaveform(pWaveformData, Position);
 #define F_MIX_SAMPLE_MONO_CUBIC				Sample = SampleMonoWaveformCubic(pWaveformData, Position);
 #define F_MIX_RUN_ENVELOPE					MixInfo.m_MeanSquareFollower.Run(Sample*Sample, MeanSquareEnvelope);
-#define F_MIX_RAMP_ON						RampVolume(CurrentVolumeL, TargetVolumeL, F_MIXER_VOLUME_RAMP_SPEED); \
-											RampVolume(CurrentVolumeR, TargetVolumeR, F_MIXER_VOLUME_RAMP_SPEED);
+#define F_MIX_RAMP_ON						RampVolume(CurrentVolumeL, TargetVolumeL, RampSpeed); \
+											RampVolume(CurrentVolumeR, TargetVolumeR, RampSpeed);
 #define F_MIX_RAMP_OFF
 #define F_MIX_OUTPUT						*pBuffer++ += Sample * CurrentVolumeL * OuterVolume; \
 											*pBuffer++ += Sample * CurrentVolumeR * OuterVolume;
@@ -164,7 +164,7 @@ bool FModuleVoice::Start(uint SampleOffset)
 	m_Position = int64(SampleOffset) << F_AUDIO_MIXER_FRACTION_BITS;
 	m_Flags = F_VOICEFLAG_PLAYING;
 
-	const bool bVolumeRamp = SampleOffset > 0 || (m_pWaveform->GetLoopMode() != FModuleWaveform::LOOP_NONE && FMath::Abs(m_pWaveform->GetPCM()[SampleOffset]) > F_MIXER_RAMP_SENSITIVITY);
+	const bool bVolumeRamp = SampleOffset > 0 || FMath::Abs(m_pWaveform->GetPCM()[SampleOffset]) > F_MIXER_RAMP_SENSITIVITY;
 
 	if (bVolumeRamp)
 	{
@@ -280,7 +280,7 @@ void FModuleVoice::Mix(const FAudioMixInfo& MixInfo, fp32 OuterVolume)
 
 	if (m_SampleRate > 0)
 	{
-		m_Speed = int32(m_SampleRate * MixInfo.m_SampleRateRcp >> F_AUDIO_MIXER_SAMPLE_RATE_RCP_BITS);
+		m_Speed = int32(m_SampleRate * MixInfo.m_SampleRateRcpI64 >> F_AUDIO_MIXER_SAMPLE_RATE_RCP_BITS);
 		m_SampleRate = 0;
 	}
 
@@ -294,6 +294,7 @@ void FModuleVoice::Mix(const FAudioMixInfo& MixInfo, fp32 OuterVolume)
 	const auto LoopStart = m_LoopStart;
 	const auto LoopEnd = m_LoopEnd;
 	const auto Speed = m_Speed;
+	const auto RampSpeed = F_MIXER_RAMP_DURATION * MixInfo.m_SampleRateRcp;
 	const bool bRamping = CurrentVolumeL != TargetVolumeL || CurrentVolumeR != TargetVolumeR;
 	auto Position = m_Position;
 	auto Flags = m_Flags;
