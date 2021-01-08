@@ -50,6 +50,7 @@ public:
 	void Shuffle();
 	void SortByName();
 	void SortByFormat();
+	void Remove(int iSong);
 
 	bool StarPlaying();
 	bool IsStarredSong(int iOrder);

@@ -314,7 +314,7 @@ void APlaylist::Shuffle()
 // Function:	CompareByName
 // Description: N/A
 // ----------------------------------------------------------------
-bool CompareByName(const int& a, const int& b, void* pContext)
+static bool CompareByName(const int& a, const int& b, void* pContext)
 {
 	const APlaylist* pPlaylist = (APlaylist*)pContext;
 	const FString& PathA = pPlaylist->m_Songs[a].m_Path.GetString();
@@ -339,7 +339,7 @@ void APlaylist::SortByName()
 // Function:	CompareByFormat
 // Description: N/A
 // ----------------------------------------------------------------
-bool CompareByFormat(const int& a, const int& b, void* pContext)
+static bool CompareByFormat(const int& a, const int& b, void* pContext)
 {
 	const APlaylist* pPlaylist = (APlaylist*)pContext;
 	const FString ExtensionA = pPlaylist->m_Songs[a].m_Path.GetFileExtension();
@@ -360,6 +360,35 @@ void APlaylist::SortByFormat()
 {
 	m_Order.Sort(CompareByFormat, this);
 	Filter(m_LastFilter);
+}
+
+// ----------------------------------------------------------------
+// Function:	Remove
+// Description: N/A
+// ----------------------------------------------------------------
+void APlaylist::Remove(int iSong)
+{
+	if (m_iPlayingSong == iSong)
+		m_iPlayingSong = -1;
+	else if (m_iPlayingSong >= iSong)
+		m_iPlayingSong--;
+
+	m_Songs.RemoveAt(iSong);
+	F_VERIFY(m_Order.Remove(iSong));
+	F_VERIFY(m_FilteredOrder.Remove(iSong));
+
+	for (int& iSongInTable : m_Order)
+	{
+		if (iSongInTable > iSong)
+			iSongInTable--;
+	}
+	for (int& iSongInTable : m_FilteredOrder)
+	{
+		if (iSongInTable > iSong)
+			iSongInTable--;
+	}
+
+	m_iSelectedOrder = FClamp(m_iSelectedOrder, 0, m_FilteredOrder.GetNum() - 1);
 }
 
 // ----------------------------------------------------------------

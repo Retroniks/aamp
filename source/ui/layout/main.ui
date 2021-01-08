@@ -65,6 +65,7 @@ sequential:
 				{
 					"Class": "FSelectableWidgetGroup",
 					"Name": "MainFrame.PlaylistSelectionGroup",
+					"SelectFlags": "+multiselect",
 
 					sequential:
 					{

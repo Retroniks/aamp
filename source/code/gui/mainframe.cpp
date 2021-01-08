@@ -329,6 +329,25 @@ bool AMainFrame::OnKeyboardScanCode(const FInputState& State, const FInputEvent&
 		case F_INPUT_KEY_F4:
 			m_TabLayout->SetActiveTab(int(Event.GetScanCodeEvent().GetScanCode()) - int(F_INPUT_KEY_F1));
 			break;
+		case F_INPUT_KEY_DELETE:
+		{
+			FArray<FSharedPtr<FSelectableWidget>> AllSelected = m_PlaylistSelectionGroup->GetAllSelected();
+
+			// Have to sort and remove highest song index first so indices remain vallid
+			AllSelected.Sort([](const FSharedPtr<FSelectableWidget>& A, const FSharedPtr<FSelectableWidget>& B, void* pContext) -> bool
+			{
+				return FSafeCast<APlaylistSongWidget>(A)->m_iSong > FSafeCast<APlaylistSongWidget>(B)->m_iSong;
+			});
+
+			for (auto Selected : AllSelected)
+			{
+				FSharedPtr<APlaylistSongWidget> SongWidget = Selected;
+				m_Playlist.Remove(SongWidget->m_iSong);
+			}
+
+			RefreshPlaylistWidget();
+			break;
+		}
 		default:
 			break;
 		}
@@ -893,7 +912,10 @@ bool AMainFrame::Event_Playlist_OpenStarred(FUserInterface*, const FSharedPtr<FW
 	F_CRITICAL_SECTION_SCOPE(m_OpenMutex);
 
 	ClearFilter();
+
+	m_Playlist.Clear();
 	m_Playlist.LoadStarred();
+
 	RefreshPlaylistWidget();
 
 	return true;

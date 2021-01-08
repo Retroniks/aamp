@@ -287,7 +287,7 @@
 	},
 	"MainFrame.Playlist":
 	{
-		"FixedWidth": int "250",
+		"FixedWidth": int "300",
 		"Margin": "0, 0, 0, 4"
 	},
 	"MainFrame.PlaylistFilter":
@@ -460,14 +460,14 @@
 	{
 		"Bitmap": "ui/texture/selection.png",
 		"Type": "box",
-		"Color": vec4 "0.25, 0.5, 1, 0.3",
+		"Color": vec4 "0.25, 0.5, 1, 0.5",
 		"Margin": int "4"
 	},
 	"Selection.Inactive":
 	{
 		"Bitmap": "ui/texture/selection.png",
 		"Type": "box",
-		"Color": vec4 "0.25, 0.5, 1, 0.1",
+		"Color": vec4 "0.25, 0.5, 1, 0.3",
 		"Margin": int "4"
 	},
 
@@ -659,7 +659,7 @@
 	{
 		"Bitmap": "ui/texture/selection.png",
 		"Type": "box",
-		"Color": vec4 "1, 1, 1, 0.05",
+		"Color": vec4 "1, 1, 1, 0.15",
 		"Margin": int "4"
 	},
 	"Icon.Playing":
