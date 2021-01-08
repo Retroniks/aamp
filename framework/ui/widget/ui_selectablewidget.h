@@ -13,7 +13,8 @@
 enum FWidgetSelectMode
 {
 	F_WIDGET_SELECT_MODE_SET,		// Set selection to a single widget
-	F_WIDGET_SELECT_MODE_MULTI,		// Toggles selection state (allows both add and remove)
+	F_WIDGET_SELECT_MODE_ADD,		// Add to selection
+	F_WIDGET_SELECT_MODE_TOGGLE,	// Toggles selection state (allows both add and remove)
 	F_WIDGET_SELECT_MODE_RANGE,		// Select a range of widgets (in lists)
 	F_WIDGET_SELECT_MODE_REMOVE,	// Remove from selection group
 };
@@ -147,6 +148,8 @@ public:
 	void SelectFromUserData(const FWeakPtr<FClass>& UserData, FWidgetSelectMode Mode, bool bSetFocus, bool bInvokeEvent);
 	// Returns the first selected widget
 	FSharedPtr<FSelectableWidget> GetFirstSelected() const;
+	// Returns the last selected widget
+	FSharedPtr<FSelectableWidget> GetLastSelected() const;
 	// Returns the all selected widgets
 	FArray<FSharedPtr<FSelectableWidget>> GetAllSelected() const;
 

@@ -67,7 +67,7 @@ private:
 	FSharedPtr<FScrollBar> m_ScrollBar;
 	// Item to scroll to during next Arrange if != -1
 	int m_iScrollTo;
-	// Assumes that all children have the same height. This considerably Arrange for large stacks
+	// Assumes that all children have the same height. This considerably speeds up Arrange for large stacks
 	bool m_bSameHeightOptimization;
 	// Keep the scroll window at the end when adding new children
 	bool m_bKeepScrollWindowAtEnd;

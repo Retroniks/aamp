@@ -321,7 +321,7 @@ bool FStackLayout::Event_SelectRange(FUserInterface* pUI, const FSharedPtr<FWidg
 	// If we have two valid indices, select that range
 	if (iSelectFrom >= 0 && iSelectTo >= 0 && iSelectFrom != iSelectTo)
 	{
-		FWidgetSelectMode Mode = F_WIDGET_SELECT_MODE_SET;
+		FWidgetSelectMode Mode = F_WIDGET_SELECT_MODE_ADD;
 
 		const int Direction = FMath::Sign(iSelectTo - iSelectFrom);
 		for (int iSelect = iSelectFrom; iSelect != iSelectTo + Direction; iSelect += Direction)
@@ -330,7 +330,7 @@ bool FStackLayout::Event_SelectRange(FUserInterface* pUI, const FSharedPtr<FWidg
 			if (Selectable)
 			{
 				Selectable->Select(Mode);
-				Mode = F_WIDGET_SELECT_MODE_MULTI;
+				Mode = F_WIDGET_SELECT_MODE_TOGGLE;
 			}
 		}
 

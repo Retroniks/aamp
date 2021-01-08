@@ -511,7 +511,7 @@ bool FTreeWidget::Event_SelectRange(FUserInterface* pUI, const FSharedPtr<FWidge
 			if (Selectable)
 			{
 				Selectable->Select(Mode);
-				Mode = F_WIDGET_SELECT_MODE_MULTI;
+				Mode = F_WIDGET_SELECT_MODE_TOGGLE;
 			}
 		}
 

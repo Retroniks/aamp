@@ -57,7 +57,7 @@ bool FSelectableWidget::OnKeyboardScanCode(const FInputState& InputState, const 
 	if (ScanCode.IsPress())
 	{
 		const bool bMultiSelect = CheckMultiSelectModifier(InputState, true);
-		const FWidgetSelectMode Mode = bMultiSelect ? F_WIDGET_SELECT_MODE_MULTI : F_WIDGET_SELECT_MODE_SET;
+		const FWidgetSelectMode Mode = bMultiSelect ? F_WIDGET_SELECT_MODE_TOGGLE : F_WIDGET_SELECT_MODE_SET;
 
 		if (ScanCode.GetScanCode() == F_INPUT_KEY_UP)
 		{
@@ -117,17 +117,22 @@ void FSelectableWidget::SelectFromMouseEvent(const FInputState& InputState)
 {
 	if (CheckMultiSelectModifier(InputState, true))
 	{
-		FSharedPtr<FSelectableWidget> From = FSafeCast<FSelectableWidget>(GetUserInterface()->GetPreviousFocusedWidget());
-		FSharedPtr<FSelectableWidget> To = GetThis();
+		FSharedPtr<FSelectableWidgetGroup> Group = FindParent<FSelectableWidgetGroup>();
+		FSharedPtr<FSelectableWidget> From = Group->GetLastSelected();
 
-		// Select a range
-		InvokeEvent(m_SelectRangeEvent, new FWidgetEvent_Select(From, To));
+		if (From)
+		{
+			FSharedPtr<FSelectableWidget> To = GetThis();
+
+			// Select a range
+			InvokeEvent(m_SelectRangeEvent, new FWidgetEvent_Select(From, To));
+		}
 	}
 	else
 	{
 		// Select single
 		const bool bMultiSelect = CheckMultiSelectModifier(InputState, false);
-		const FWidgetSelectMode Mode = bMultiSelect ? F_WIDGET_SELECT_MODE_MULTI : F_WIDGET_SELECT_MODE_SET;
+		const FWidgetSelectMode Mode = bMultiSelect ? F_WIDGET_SELECT_MODE_TOGGLE : F_WIDGET_SELECT_MODE_SET;
 
 		Select(Mode);
 	}
@@ -251,10 +256,15 @@ void FSelectableWidgetGroup::Select(const FSharedPtr<FSelectableWidget>& Widget,
 {
 	FUserInterface* pUI = GetUserInterface();
 
-	if (Mode == F_WIDGET_SELECT_MODE_MULTI && !m_SelectFlags.IsSet(SELECTFLAG_MULTISELECT))
+	if (!m_SelectFlags.IsSet(SELECTFLAG_MULTISELECT))
 	{
 		// Multi-select is disabled
-		Mode = F_WIDGET_SELECT_MODE_SET;
+		if (Mode == F_WIDGET_SELECT_MODE_ADD ||
+			Mode == F_WIDGET_SELECT_MODE_TOGGLE ||
+			Mode == F_WIDGET_SELECT_MODE_RANGE)
+		{
+			Mode = F_WIDGET_SELECT_MODE_SET;
+		}
 	}
 
 	bool bAnyChanged = false;
@@ -274,14 +284,14 @@ void FSelectableWidgetGroup::Select(const FSharedPtr<FSelectableWidget>& Widget,
 
 	if (Widget)
 	{
-		if (Widget->IsSelected() && (Mode == F_WIDGET_SELECT_MODE_MULTI || Mode == F_WIDGET_SELECT_MODE_REMOVE))
+		if (Widget->IsSelected() && (Mode == F_WIDGET_SELECT_MODE_TOGGLE || Mode == F_WIDGET_SELECT_MODE_REMOVE))
 		{
 			// Remove from selection
 			m_Selected.Remove(Widget);
 			Widget->SetSelectedFlag(false);
 			Widget->OnDeselect(this);
 		}
-		else if ((!Widget->IsSelected() && Mode == F_WIDGET_SELECT_MODE_MULTI) || Mode == F_WIDGET_SELECT_MODE_SET)
+		else if ((!Widget->IsSelected() && (Mode == F_WIDGET_SELECT_MODE_TOGGLE || Mode == F_WIDGET_SELECT_MODE_ADD)) || Mode == F_WIDGET_SELECT_MODE_SET)
 		{
 			// Add to selection
 			m_Selected.PushBack(Widget);
@@ -361,6 +371,22 @@ bool FSelectableWidgetGroup::SelectFromUserData(const FSharedPtr<FCompoundWidget
 FSharedPtr<FSelectableWidget> FSelectableWidgetGroup::GetFirstSelected() const
 {
 	for (int i = 0; i < m_Selected.GetNum(); i++)
+	{
+		FSharedPtr<FSelectableWidget> Selectable = m_Selected[i].Lock();
+		if (Selectable)
+			return Selectable;
+	}
+
+	return nullptr;
+}
+
+// ----------------------------------------------------------------
+// Function:	GetLastSelected
+// Description: N/A
+// ----------------------------------------------------------------
+FSharedPtr<FSelectableWidget> FSelectableWidgetGroup::GetLastSelected() const
+{
+	for (int i = m_Selected.GetNum() - 1;  i >= 0; i--)
 	{
 		FSharedPtr<FSelectableWidget> Selectable = m_Selected[i].Lock();
 		if (Selectable)
