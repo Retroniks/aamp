@@ -80,6 +80,8 @@ public:
 	int Find(const T& v) const;
 	// Swap two values in the array
 	void Swap(int i0, int i1);
+	// Sort array with default < operator
+	void Sort();
 	// Sort array
 	void Sort(bool (*pfnCompare)(const T&, const T&, void*), void* pContext = nullptr);
 	// Binary search requires that all values are sorted!
@@ -500,11 +502,17 @@ void FArray<T, TMemCopy, TMemAlignment>::Swap(int i0, int i1)
 	F_ASSERT(IsValidIndex(i0) && IsValidIndex(i1));
 
 	if (i0 != i1)
-	{
-		T Temp(m_pData[i0]);
-		FMove(m_pData[i0], m_pData[i1]);
-		FMove(m_pData[i1], Temp);
-	}
+		FSwap(m_pData[i0], m_pData[i1]);
+}
+
+// ----------------------------------------------------------------
+// Function:	Sort
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T, bool TMemCopy, uint TMemAlignment>
+void FArray<T, TMemCopy, TMemAlignment>::Sort()
+{
+	Sort([](const T& A, const T& B, void*) { return A < B; }, nullptr);
 }
 
 // ----------------------------------------------------------------
