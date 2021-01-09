@@ -342,10 +342,10 @@ void APlaylist::SortByName()
 static bool CompareByFormat(const int& a, const int& b, void* pContext)
 {
 	const APlaylist* pPlaylist = (APlaylist*)pContext;
-	const FString ExtensionA = pPlaylist->m_Songs[a].m_Path.GetFileExtension();
-	const FString ExtensionB = pPlaylist->m_Songs[b].m_Path.GetFileExtension();
+	const char* pExtensionA = pPlaylist->m_Songs[a].m_Path.GetFileExtensionPtr();
+	const char* pExtensionB = pPlaylist->m_Songs[b].m_Path.GetFileExtensionPtr();
 
-	const int Result = ExtensionA.CompareCaseInsensitive(ExtensionB);
+	const int Result = FStringTools::CompareCaseInsensitive(pExtensionA, pExtensionB);
 	if (Result)
 		return Result < 0;
 

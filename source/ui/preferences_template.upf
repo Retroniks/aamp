@@ -55,7 +55,7 @@ sequential:
 		"Values": [
 			"Off",
 			"RMS",
-			"RMS with peak",
+			"RMS + Peak",
 			"Stripe"
 		]
 	}
