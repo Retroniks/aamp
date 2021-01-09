@@ -106,7 +106,10 @@ void FSubmixVoice::Mix(const FAudioMixInfo& Context, bool bMasterSubmix)
 {
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
-	if (!m_bEnabled || m_VoiceGroups.IsEmpty() && m_SubmixVoices.IsEmpty())
+	if (!m_bEnabled)
+		return;
+
+	if (m_VoiceGroups.IsEmpty() && m_SubmixVoices.IsEmpty())
 		return;
 
 	fp32* pMixBuffer = Context.m_pBuffer;

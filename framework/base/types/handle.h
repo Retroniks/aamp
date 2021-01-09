@@ -15,7 +15,6 @@ class FHandle
 {
 public:
 	FHandle() : m_Value(TInvalidHandle) { }
-	FHandle(const FHandle& Other) : m_Value(Other.m_Value) { }
 	explicit FHandle(T Value) : m_Value(Value) { }
 
 	bool IsValid() const { return m_Value != TInvalidHandle; }

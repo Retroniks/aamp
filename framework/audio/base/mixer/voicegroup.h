@@ -9,8 +9,8 @@
 #include <framework/base/container/array.h>
 #include <framework/base/container/staticstring.h>
 #include <framework/audio/base/audioutil.h>
+#include "submixvoice.h"
 
-class FSubmixVoice;
 struct FAudioMixInfo;
 
 // ----------------------------------------------------------------

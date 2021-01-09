@@ -29,15 +29,20 @@ static size_t ma_decoder_read(ma_decoder* pDecoder, void* pBufferOut, size_t byt
 // ----------------------------------------------------------------
 static ma_bool32 ma_decoder_seek(ma_decoder* pDecoder, int byteOffset, ma_seek_origin origin)
 {
-	FSeekOrigin SeekOrigin = F_SEEK_BEGIN;
+	FSeekOrigin SeekOrigin;
 	switch (origin)
 	{
+	case ma_seek_origin_start:
+		SeekOrigin = F_SEEK_BEGIN;
+		break;
 	case ma_seek_origin_end:
 		SeekOrigin = F_SEEK_END;
 		break;
 	case ma_seek_origin_current:
 		SeekOrigin = F_SEEK_CURRENT;
 		break;
+	default:
+		F_ASSERT(false);
 	}
 
 	FReader* pReader = (FReader*)pDecoder->pUserData;

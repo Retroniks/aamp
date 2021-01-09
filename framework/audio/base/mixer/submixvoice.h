@@ -10,11 +10,14 @@
 #include <framework/base/types/sharedptr.h>
 #include <framework/base/container/array.h>
 #include <framework/base/concurrency/mutex.h>
-#include "voicegroup.h"
+#include "mixer.h"
 #include "dsp.h"
 
 class FAudioMixer;
 struct FAudioMixInfo;
+
+class FVoiceGroupBase;
+template <typename T> class FVoiceGroup;
 
 // ----------------------------------------------------------------
 // Class:		FMusicCallback

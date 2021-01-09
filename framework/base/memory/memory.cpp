@@ -4,6 +4,10 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
+#ifndef F_PLATFORM_WINDOWS
+#	include <mm_malloc.h>
+#endif
+
 #include <cstring>
 #include <malloc.h>
 #include "memory.h"
