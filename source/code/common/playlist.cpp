@@ -314,7 +314,7 @@ void APlaylist::Shuffle()
 // Function:	CompareByName
 // Description: N/A
 // ----------------------------------------------------------------
-static bool CompareByName(const int& a, const int& b, void* pContext)
+bool CompareByName(const int& a, const int& b, void* pContext)
 {
 	const APlaylist* pPlaylist = (APlaylist*)pContext;
 	const FString& PathA = pPlaylist->m_Songs[a].m_Path.GetString();
@@ -339,7 +339,7 @@ void APlaylist::SortByName()
 // Function:	CompareByFormat
 // Description: N/A
 // ----------------------------------------------------------------
-static bool CompareByFormat(const int& a, const int& b, void* pContext)
+bool CompareByFormat(const int& a, const int& b, void* pContext)
 {
 	const APlaylist* pPlaylist = (APlaylist*)pContext;
 	const char* pExtensionA = pPlaylist->m_Songs[a].m_Path.GetFileExtensionPtr();
