@@ -68,7 +68,9 @@ public:
 	// Returns a path from end and n levels up
 	FPath GetTail(int nLevels) const;
 	// Returns file extension
-	FString GetFileExtension() const;
+	FString GetFileExtension() const { return GetFileExtensionPtr(); }
+	// Returns file extension as char pointer to avoid creating temp strings
+	const char* GetFileExtensionPtr() const;
 	// Returns filename with out extension
 	FString GetFilenameWithoutExtension() const;
 	// Returns the number of directories

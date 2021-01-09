@@ -682,7 +682,7 @@ const T& FArray<T, TMemCopy, TMemAlignment>::operator [] (int i) const
 
 // ----------------------------------------------------------------
 // Function:	QuickSort
-// Description: Not optimized
+// Description: N/A
 // ----------------------------------------------------------------
 template <typename T, bool TMemCopy, uint TMemAlignment>
 void FArray<T, TMemCopy, TMemAlignment>::QuickSort(int i0, int i1, bool (*pfnLessThan)(const T&, const T&, void*), void* pContext)
@@ -690,11 +690,13 @@ void FArray<T, TMemCopy, TMemAlignment>::QuickSort(int i0, int i1, bool (*pfnLes
 	while (i1 > i0)
 	{
 		// Pick pivot value
-		int iMid = (i0+i1) >> 1;
-		int iPivot;
+		const int iMid = (i0 + i1) >> 1;
 		const T& Low = m_pData[i0];
 		const T& Mid = m_pData[iMid];
 		const T& High = m_pData[i1];
+
+		int iPivot;
+		int iSplit = i0;
 
 		if (pfnLessThan(Low, Mid, pContext))
 		{
@@ -716,23 +718,18 @@ void FArray<T, TMemCopy, TMemAlignment>::QuickSort(int i0, int i1, bool (*pfnLes
 		}
 
 		// Split
-		int iSplit = i0;
-		const T Pivot = m_pData[iPivot];
-
 		Swap(iPivot, i1);
-
 		for (int i = i0; i < i1; i++)
 		{
-			if (pfnLessThan(m_pData[i], Pivot, pContext))
+			if (pfnLessThan(m_pData[i], m_pData[i1], pContext))
 				Swap(i, iSplit++);
 		}
-
 		Swap(iSplit, i1);
 
 		// Sort
 		QuickSort(i0, iSplit - 1, pfnLessThan, pContext);
-		//QuickSort(iSplit + 1, i1);
-		i0 = iSplit + 1;
+
+		i0 = iSplit + 1; // QuickSort(iSplit + 1, i1);
 	}
 }
 

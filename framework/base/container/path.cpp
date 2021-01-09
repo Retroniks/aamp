@@ -262,19 +262,19 @@ FString FPath::GetFilenameWithoutExtension() const
 }
 
 // ----------------------------------------------------------------
-// Function:	GetFileExtension
+// Function:	GetFileExtensionPtr
 // Description: N/A
 // ----------------------------------------------------------------
-FString FPath::GetFileExtension() const
+const char* FPath::GetFileExtensionPtr() const
 {
 	if (IsDirectoryPath())
 		return "";
 
-	int Pos = m_Path.FindReverse('.');
+	const int Pos = m_Path.FindReverse('.');
 	if (Pos == F_STRING_INVALID_POSITION)
 		return "";
 
-	return FString(m_Path.GetPtr() + Pos + 1);
+	return m_Path.GetPtr() + Pos + 1;
 }
 
 // ----------------------------------------------------------------
