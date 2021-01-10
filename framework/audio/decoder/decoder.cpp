@@ -11,7 +11,7 @@
 
 FThreadPool AudioThreadPool("AudioDecoder", 1, FThread::LPriority::HIGH);
 
-const int AUDIO_DECODE_BUFFER_CAPACITY = 0x8000; // In frames
+const int F_AUDIO_DECODE_BUFFER_LENGTH_MS = 1000;
 
 // ----------------------------------------------------------------
 // Function:	ma_decoder_read
@@ -55,17 +55,18 @@ static ma_bool32 ma_decoder_seek(ma_decoder* pDecoder, int byteOffset, ma_seek_o
 // Function:	Alloc
 // Description: N/A
 // ----------------------------------------------------------------
-void FAudioDecodeBuffer::Alloc(int nChannels)
+void FAudioDecodeBuffer::Alloc(int SampleRate, int nChannels)
 {
 	F_ASSERT(m_pBuffer == nullptr);
 
-	m_nChannels = nChannels;
-	m_pBuffer = (fp32*)FMemory::AllocAligned(AUDIO_DECODE_BUFFER_CAPACITY * nChannels * sizeof(*m_pBuffer), 16);
-
+	m_nMaxFrames = F_AUDIO_DECODE_BUFFER_LENGTH_MS * SampleRate / 1000;
 	m_nFramesLeft = 0;
 	m_nFramesRead = 0;
+	m_nChannels = nChannels;
 	m_bReady = false;
 	m_bEOF = false;
+
+	m_pBuffer = (fp32*)FMemory::AllocAligned(m_nMaxFrames * nChannels * sizeof(*m_pBuffer), 16);
 }
 
 // ----------------------------------------------------------------
@@ -90,13 +91,13 @@ void FAudioDecodeBuffer::Free()
 // ----------------------------------------------------------------
 void FAudioDecodeBuffer::Produce(ma_decoder* pDecoder)
 {
-	F_ASSERT(m_nFramesLeft == 0);
+	F_ASSERT(m_nFramesLeft == 0 && m_nChannels == pDecoder->outputChannels);
 
-	const auto nDecodedFrames = (uint32)ma_decoder_read_pcm_frames(pDecoder, m_pBuffer, AUDIO_DECODE_BUFFER_CAPACITY);
+	const auto nDecodedFrames = (uint32)ma_decoder_read_pcm_frames(pDecoder, m_pBuffer, m_nMaxFrames);
 
 	m_nFramesLeft = nDecodedFrames;
 	m_nFramesRead = 0;
-	m_bEOF = nDecodedFrames < AUDIO_DECODE_BUFFER_CAPACITY;
+	m_bEOF = nDecodedFrames < m_nMaxFrames;
 	m_bReady = true;
 }
 
@@ -107,7 +108,6 @@ void FAudioDecodeBuffer::Produce(ma_decoder* pDecoder)
 void FAudioDecodeBuffer::ProduceAsync(ma_decoder* pDecoder)
 {
 	m_bReady = false;
-
 	m_hProduceJob = AudioThreadPool.ScheduleLambda(
 		[this, pDecoder]()
 		{
@@ -124,9 +124,11 @@ int FAudioDecodeBuffer::Consume(FArrayPOD<fp32, 16>& rOutData, int nFrames)
 {
 	if (!IsReady())
 	{
-		FLog::Error("[FAudioDecodeBuffer] Starvation");
+		FLog::Error("[FAudioDecoder] Starvation");
 		return 0;
 	}
+
+	F_ASSERT(m_nFramesLeft > 0);
 
 	const int nFramesConsumed = FMin(nFrames, m_nFramesLeft);
 	const int nSamplesConsumed = nFramesConsumed * m_nChannels;
@@ -136,9 +138,6 @@ int FAudioDecodeBuffer::Consume(FArrayPOD<fp32, 16>& rOutData, int nFrames)
 
 	m_nFramesLeft -= nFramesConsumed;
 	m_nFramesRead += nFramesConsumed;
-
-	if (m_nFramesLeft == 0)
-		m_bReady = false;
 
 	return nFramesConsumed;
 }
@@ -171,6 +170,8 @@ bool FAudioDecoder::Open(FUniquePtr<FReader> Reader, int SampleRate, int nChanne
 	Close();
 
 	m_Reader = Reader;
+	m_iConsumeBuffer = 0;
+	m_bWaitingOnInitialDecode = true;
 	m_Decoder.Reset(new ma_decoder);
 
 	ma_decoder_config Config = ma_decoder_config_init(ma_format_f32, nChannels, SampleRate);
@@ -181,15 +182,10 @@ bool FAudioDecoder::Open(FUniquePtr<FReader> Reader, int SampleRate, int nChanne
 		return false;
 	}
 
-	// Alloc decode buffers
-	m_aDecodeBuffers[0].Alloc(nChannels);
-	m_aDecodeBuffers[1].Alloc(nChannels);
-
-	// Initial decode
-	m_aDecodeBuffers[0].Produce(m_Decoder);
-	m_aDecodeBuffers[1].ProduceAsync(m_Decoder);
-
-	m_iConsumeBuffer = 0;
+	// Init decode buffers
+	m_aDecodeBuffers[0].Alloc(SampleRate, nChannels);
+	m_aDecodeBuffers[0].ProduceAsync(m_Decoder);
+	m_aDecodeBuffers[1].Alloc(SampleRate, nChannels);
 
 	return true;
 }
@@ -200,14 +196,14 @@ bool FAudioDecoder::Open(FUniquePtr<FReader> Reader, int SampleRate, int nChanne
 // ----------------------------------------------------------------
 void FAudioDecoder::Close()
 {
+	m_aDecodeBuffers[0].Free();
+	m_aDecodeBuffers[1].Free();
+
 	if (m_Decoder)
 	{
 		ma_decoder_uninit(m_Decoder);
 		m_Decoder.Reset();
 	}
-	
-	m_aDecodeBuffers[0].Free();
-	m_aDecodeBuffers[1].Free();
 
 	m_Reader.Reset();
 }
@@ -218,23 +214,32 @@ void FAudioDecoder::Close()
 // ----------------------------------------------------------------
 FAudioDecoder::LDecodedAudio FAudioDecoder::DecodeFrames(int nFrames)
 {
-	F_ASSERT(m_Decoder.IsValid() && nFrames < AUDIO_DECODE_BUFFER_CAPACITY);
-
 	LDecodedAudio DecodedAudio;
-
 	FAudioDecodeBuffer& rCurrentBuffer = m_aDecodeBuffers[m_iConsumeBuffer];
 	FAudioDecodeBuffer& rNextBuffer = m_aDecodeBuffers[m_iConsumeBuffer ^ 1];
 
-	if (rCurrentBuffer.IsEmpty() && rCurrentBuffer.IsEOF())
+	F_ASSERT(m_Decoder.IsValid() && nFrames < rCurrentBuffer.GetMaxFrames());
+
+	if (!rCurrentBuffer.IsReady())
 	{
+		if (!m_bWaitingOnInitialDecode)
+			FLog::Error("[FAudioDecoder] Starvation");
+
+		return DecodedAudio;
+	}
+
+	if (rCurrentBuffer.IsEmpty())
+	{
+		F_ASSERT(rCurrentBuffer.IsEOF());
 		DecodedAudio.m_bEOF = true;
 		return DecodedAudio;
 	}
 
-	if (!rCurrentBuffer.IsReady())
+	if (m_bWaitingOnInitialDecode)
 	{
-		FLog::Error("[FAudioDecoder] Primary buffer not ready");
-		return DecodedAudio;
+		// Start decoding next buffer
+		rNextBuffer.ProduceAsync(m_Decoder);
+		m_bWaitingOnInitialDecode = false;
 	}
 
 	m_TempBuffer.Clear();

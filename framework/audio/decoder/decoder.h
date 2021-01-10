@@ -23,7 +23,7 @@ public:
 	FAudioDecodeBuffer() { }
 	~FAudioDecodeBuffer() { Free(); }
 
-	void Alloc(int nChannels);
+	void Alloc(int SampleRate, int nChannels);
 	void Free();
 
 	void Produce(ma_decoder* pDecoder);
@@ -31,6 +31,7 @@ public:
 
 	int Consume(FArrayPOD<fp32, 16>& rOutData, int nFrames);
 
+	int GetMaxFrames() const { return m_nMaxFrames; }
 	bool IsReady() const { return m_bReady; }
 	bool IsEmpty() const { return m_nFramesLeft == 0; }
 	bool IsEOF() const { return m_bEOF; }
@@ -39,9 +40,10 @@ private:
 	FAtomicBool m_bReady = false;
 	FJobHandle m_hProduceJob;
 	fp32* m_pBuffer = nullptr;
-	uint m_nChannels = 0;
+	uint m_nMaxFrames = 0;
 	uint m_nFramesLeft = 0;
 	uint m_nFramesRead = 0;
+	uint m_nChannels = 0;
 	bool m_bEOF = false;
 };
 
@@ -74,4 +76,5 @@ private:
 
 	FAudioDecodeBuffer m_aDecodeBuffers[2];
 	uint32 m_iConsumeBuffer = 0;
+	bool m_bWaitingOnInitialDecode = false;
 };
