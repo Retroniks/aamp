@@ -225,8 +225,11 @@ void FDiskBrowser::ScheduleListingJob()
 
 	m_CurrentPath.CleanUp();
 
-	while (m_CurrentPath.GetNumDirectories() > 0 && !FFileSystem::DirectoryExists(m_CurrentPath))
-		m_CurrentPath.PopDirectory();
+	if (!m_CurrentPath.IsNetworkPath())
+	{
+		while (m_CurrentPath.GetNumDirectories() > 0 && !FFileSystem::DirectoryExists(m_CurrentPath))
+			m_CurrentPath.PopDirectory();
+	}
 
 	m_pFileListWidget->ClearList();
 
@@ -302,6 +305,12 @@ void FDiskBrowser::OnListingFinished(FJob* pJob)
 // ----------------------------------------------------------------
 bool FDiskBrowser::SetDriveFromPath()
 {
+	if (m_CurrentPath.IsNetworkPath())
+	{
+		m_pDriveWidget->SetSelected(-1);
+		return true;
+	}
+
 	const auto& Drives = m_pDriveWidget->GetValues();
 	for (int i = Drives.GetNum(); i--;)
 	{

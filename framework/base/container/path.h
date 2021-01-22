@@ -23,7 +23,6 @@ class FPath
 
 public:
 	FPath() { }
-	FPath(const FPath& Path) { m_Path = Path.m_Path; }
 	~FPath() { }
 
 	// Construct a path to a file or directory
@@ -90,6 +89,8 @@ public:
 	bool IsFilePath() const;
 	// Returns true if this is a path to a directory
 	bool IsDirectoryPath() const;
+	// Returns true if this is a network path (\\domain\directory\)
+	bool IsNetworkPath() const;
 
 	// Returns a reference to the internal string representation
 	operator const FString& () const { return GetString(); }

@@ -23,7 +23,7 @@ FPath::FPath(const FString& String, LConstruct Method) : m_Path(String)
 
 		if (m_Path[i] == '/' && bPreviousWasSlash)
 			m_Path.RemoveAt(i--);
-		else
+		else if (i > 0)
 			bPreviousWasSlash = m_Path[i] == '/';
 	}
 
@@ -333,6 +333,18 @@ bool FPath::IsFilePath() const
 bool FPath::IsDirectoryPath() const
 {
 	return EndsWithSlash() || m_Path.IsEmpty();
+}
+
+// ----------------------------------------------------------------
+// Function:	IsNetworkPath
+// Description: N/A
+// ----------------------------------------------------------------
+bool FPath::IsNetworkPath() const
+{
+	if (m_Path.GetLength() < 2)
+		return false;
+
+	return m_Path[0] == '/' && m_Path[1] == '/';
 }
 
 // ----------------------------------------------------------------
