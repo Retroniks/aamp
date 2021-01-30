@@ -27,18 +27,20 @@ class FAudioDriver : public FDeviceDriver
 	F_CLASS_DECLARE(FAudioDriver, FDeviceDriver);
 
 public:
+	struct LApiInfo
+	{
+		// API name
+		FString m_Name;
+		// API identifer
+		int m_PlatformAPI;
+	};
+
 	struct LInitInfo
 	{
 		// Number of channels
 		int nChannels = 2;
-		// Leave empty for default
-		FStaticString m_PlatformAPI;
-	};
-
-	struct LPlatformInfo
-	{
-		// List of all supported platform APIs
-		FArray<FStaticString> m_SupportedAPIs;
+		// Backend API to use, -1 for default
+		int m_PlatformAPI = -1;
 	};
 
 	// Install driver and start audio processing
@@ -53,8 +55,8 @@ public:
 	virtual bool IsStarted() pure;
 	// Returns CPU load [0, 1]
 	virtual fp32 GetLoad() const pure;
-	// Returns info struct
-	virtual LPlatformInfo GetPlatformInfo() const pure;
+	// Enumare all platform specific APIs
+	virtual FArray<LApiInfo> EnumerateAPI() const pure;
 
 	// Mixer access
 	FAudioMixer& GetMixer() { return m_Mixer; }

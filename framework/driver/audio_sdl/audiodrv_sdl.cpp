@@ -29,7 +29,7 @@ public:
 	virtual void Stop() override;
 	virtual bool IsStarted() override;
 	virtual fp32 GetLoad() const override { return 0.0f; }
-	virtual LPlatformInfo GetPlatformInfo() const override;
+	virtual FArray<LApiInfo> EnumerateAPI() const override { return FArray<LApiInfo>(); }
 
 private:
 	SDL_AudioDeviceID m_hDevice;

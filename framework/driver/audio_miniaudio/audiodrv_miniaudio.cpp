@@ -12,6 +12,8 @@
 #include <framework/audio/base/audiodrv.h>
 #include <framework/audio/base/mixer/mixer.h>
 
+const int F_MINIAUDIO_EXLUSIVE_BIT = F_BIT(16);
+
 // ----------------------------------------------------------------
 // Class:		FAudioDriver_MiniAudio
 // Description: N/A
@@ -30,9 +32,9 @@ public:
 	virtual void Stop() override;
 	virtual bool IsStarted() override;
 	virtual fp32 GetLoad() const override { return 0.0f; }
-	virtual LPlatformInfo GetPlatformInfo() const override;
+	virtual FArray<LApiInfo> EnumerateAPI() const override;
 
-	ma_backend GetBackend(const LInitInfo&);
+	ma_backend GetBackend(const LInitInfo&, bool& bOutExclusive);
 
 private:
 	ma_context m_Context;
@@ -79,7 +81,9 @@ bool FAudioDriver_MiniAudio::Install(const LInitInfo& InitInfo)
 	F_ASSERT(InitInfo.nChannels == 2);
 
 	// Initialize context
-	ma_backend Backend = GetBackend(InitInfo);
+	bool bExclusive = false;
+	ma_backend Backend = GetBackend(InitInfo, bExclusive);
+
 	if (ma_context_init(Backend != ma_backend_null ? &Backend : nullptr, Backend != ma_backend_null, nullptr, &m_Context) != MA_SUCCESS)
 	{
 		FLog::Error("[MiniAudioDrv] ma_context_init failed");
@@ -92,6 +96,7 @@ bool FAudioDriver_MiniAudio::Install(const LInitInfo& InitInfo)
 	DeviceConfig.sampleRate = 0;
 	DeviceConfig.playback.format = ma_format_f32;
 	DeviceConfig.playback.channels = InitInfo.nChannels;
+	DeviceConfig.playback.shareMode = bExclusive ? ma_share_mode_exclusive : ma_share_mode_shared;
 	DeviceConfig.dataCallback = &MiniAudioCallback;
 	DeviceConfig.pUserData = this;
 
@@ -150,37 +155,52 @@ bool FAudioDriver_MiniAudio::IsStarted()
 }
 
 // ----------------------------------------------------------------
-// Function:	GetDeviceInfo
+// Function:	EnumerateAPI
 // Description: N/A
 // ----------------------------------------------------------------
-FAudioDriver::LPlatformInfo FAudioDriver_MiniAudio::GetPlatformInfo() const
+FArray<FAudioDriver::LApiInfo> FAudioDriver_MiniAudio::EnumerateAPI() const
 {
-	FAudioDriver::LPlatformInfo Info;
+	FArray<FAudioDriver::LApiInfo> ApiList;
 
 	size_t nBackends = 0;
 	ma_backend aBackends[MA_BACKEND_COUNT];
 	ma_get_enabled_backends(aBackends, MA_BACKEND_COUNT, &nBackends);
 
 	for (size_t i = 0; i < nBackends; i++)
-		Info.m_SupportedAPIs.PushBack(ma_get_backend_name(aBackends[i]));
+	{
+		LApiInfo ApiInfo;
+		ApiInfo.m_Name = ma_get_backend_name(aBackends[i]);
+		ApiInfo.m_PlatformAPI = aBackends[i];
+		ApiList.PushBack(ApiInfo);
 
-	return Info;
+#ifdef F_PLATFORM_WINDOWS
+		// Add exclusive WASAPI to the list
+		if (ApiInfo.m_PlatformAPI == ma_backend_wasapi)
+		{
+			ApiInfo.m_Name += " Exclusive";
+			ApiInfo.m_PlatformAPI |= F_MINIAUDIO_EXLUSIVE_BIT;
+			ApiList.PushBack(ApiInfo);
+		}
+#endif
+	}
+
+	return ApiList;
 }
 
 // ----------------------------------------------------------------
 // Function:	GetBackend
 // Description: N/A
 // ----------------------------------------------------------------
-ma_backend FAudioDriver_MiniAudio::GetBackend(const LInitInfo& InitInfo)
+ma_backend FAudioDriver_MiniAudio::GetBackend(const LInitInfo& InitInfo, bool& bOutExclusive)
 {
-	if (!InitInfo.m_PlatformAPI.IsEmpty())
+	const int iBackend = InitInfo.m_PlatformAPI & (F_MINIAUDIO_EXLUSIVE_BIT - 1);
+
+	if (iBackend >= 0 && iBackend < ma_backend_null)
 	{
-		for (int i = 0; i < ma_backend_null; i++)
-		{
-			if (InitInfo.m_PlatformAPI == ma_get_backend_name(ma_backend(i)))
-				return ma_backend(i);
-		}
+		bOutExclusive = (InitInfo.m_PlatformAPI & F_MINIAUDIO_EXLUSIVE_BIT) != 0;
+		return ma_backend(iBackend);
 	}
 
+	bOutExclusive = false;
 	return ma_backend_null;
 }

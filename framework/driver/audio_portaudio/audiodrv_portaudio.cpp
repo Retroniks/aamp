@@ -11,9 +11,13 @@
 #include <framework/audio/base/audiodrv.h>
 #include <framework/audio/base/mixer/mixer.h>
 
-#if defined F_PLATFORM_LINUX
+#if defined F_PLATFORM_WINDOWS
+#	include <sdk/portaudio/src/pa_win_wasapi.h>
+#elif defined F_PLATFORM_LINUX
 #	include <pa_linux_alsa.h>
 #endif
+
+const int F_PORTAUDIO_EXLUSIVE_BIT = F_BIT(16);
 
 // ----------------------------------------------------------------
 // Class:		FAudioDriver_PortAudio
@@ -33,9 +37,9 @@ public:
 	virtual void Stop() override;
 	virtual bool IsStarted() override;
 	virtual fp32 GetLoad() const override;
-	virtual LPlatformInfo GetPlatformInfo() const override;
+	virtual FArray<LApiInfo> EnumerateAPI() const override;
 
-	PaHostApiIndex GetHostApiIndex(const LInitInfo& InitInfo);
+	PaHostApiIndex GetHostApiIndex(const LInitInfo& InitInfo, bool& bOutExclusive);
 
 private:
 	PaStream* m_pStream = nullptr;
@@ -86,7 +90,8 @@ bool FAudioDriver_PortAudio::Install(const LInitInfo& InitInfo)
 	FLog::Info("[PortAudioDrv] Version: %s", Pa_GetVersionText());
 
 	// Get active host API
-	const PaHostApiIndex iHostApi = GetHostApiIndex(InitInfo);
+	bool bExclusive = false;
+	const PaHostApiIndex iHostApi = GetHostApiIndex(InitInfo, bExclusive);
 	const PaHostApiInfo* pHostApiInfo = Pa_GetHostApiInfo(iHostApi);
 	if (pHostApiInfo == nullptr)
 	{
@@ -107,11 +112,27 @@ bool FAudioDriver_PortAudio::Install(const LInitInfo& InitInfo)
 		const PaDeviceInfo* pDeviceInfo = Pa_GetDeviceInfo(iDevice);
 
 		PaStreamParameters StreamParams;
+		FMemory::Zero(StreamParams);
 		StreamParams.device = iDevice;
 		StreamParams.channelCount = InitInfo.nChannels;
 		StreamParams.sampleFormat = paFloat32;
-		StreamParams.hostApiSpecificStreamInfo = nullptr;
 		StreamParams.suggestedLatency = pDeviceInfo->defaultLowOutputLatency;
+
+#ifdef F_PLATFORM_WINDOWS
+		PaWasapiStreamInfo WasapiInfo;
+		if (bExclusive && pHostApiInfo->type == paWASAPI)
+		{
+			FMemory::Zero(WasapiInfo);
+
+			WasapiInfo.size = sizeof PaWasapiStreamInfo;
+			WasapiInfo.hostApiType = paWASAPI;
+			WasapiInfo.version = 1;
+			WasapiInfo.flags = paWinWasapiExclusive | paWinWasapiThreadPriority;
+			WasapiInfo.threadPriority = eThreadPriorityProAudio;
+
+			StreamParams.hostApiSpecificStreamInfo = &WasapiInfo;
+		}
+#endif
 
 		const PaError ErrorCode = Pa_OpenStream(&m_pStream, 0, &StreamParams, pDeviceInfo->defaultSampleRate, paFramesPerBufferUnspecified, paClipOff, PortAudioCallback, this);
 		if (ErrorCode != paNoError)
@@ -194,13 +215,14 @@ fp32 FAudioDriver_PortAudio::GetLoad() const
 		return 0.0f;
 }
 
+
 // ----------------------------------------------------------------
-// Class:		GetDeviceInfo
+// Function:	EnumerateAPI
 // Description: N/A
 // ----------------------------------------------------------------
-FAudioDriver::LPlatformInfo FAudioDriver_PortAudio::GetPlatformInfo() const
+FArray<FAudioDriver::LApiInfo> FAudioDriver_PortAudio::EnumerateAPI() const
 {
-	FAudioDriver::LPlatformInfo Info;
+	FArray<FAudioDriver::LApiInfo> ApiList;
 
 	auto HostApiCount = Pa_GetHostApiCount();
 	for (decltype(HostApiCount) i = 0; i < HostApiCount; i++)
@@ -208,29 +230,51 @@ FAudioDriver::LPlatformInfo FAudioDriver_PortAudio::GetPlatformInfo() const
 		const PaHostApiInfo* pHostAPI = Pa_GetHostApiInfo(i);
 		if (pHostAPI)
 		{
-			Info.m_SupportedAPIs.PushBack(pHostAPI->name);
+			LApiInfo ApiInfo;
+			ApiInfo.m_Name = pHostAPI->name;
+			ApiInfo.m_PlatformAPI = i;
+
+#ifdef F_PLATFORM_WINDOWS
+			ApiInfo.m_Name.Replace("Windows ", "");
+#endif
+
+			ApiList.PushBack(ApiInfo);
+
+#ifdef F_PLATFORM_WINDOWS
+			// Add exclusive WASAPI to the list
+			if (pHostAPI->type == paWASAPI)
+			{
+				ApiInfo.m_Name += " Exclusive";
+				ApiInfo.m_PlatformAPI |= F_PORTAUDIO_EXLUSIVE_BIT;
+				ApiList.PushBack(ApiInfo);
+			}
+#endif
 		}
 	}
 
-	return Info;
+	return ApiList;
 }
 
 // ----------------------------------------------------------------
 // Class:		GetHostApiIndex
 // Description: N/A
 // ----------------------------------------------------------------
-PaHostApiIndex FAudioDriver_PortAudio::GetHostApiIndex(const LInitInfo& InitInfo)
+PaHostApiIndex FAudioDriver_PortAudio::GetHostApiIndex(const LInitInfo& InitInfo, bool& bOutExclusive)
 {
-	if (!InitInfo.m_PlatformAPI.IsEmpty())
+	const auto nHostApi = Pa_GetHostApiCount();
+	const auto iHostApi = InitInfo.m_PlatformAPI & (F_PORTAUDIO_EXLUSIVE_BIT - 1);
+
+	if (iHostApi >= 0 && iHostApi < nHostApi)
 	{
-		auto HostApiCount = Pa_GetHostApiCount();
-		for (decltype(HostApiCount) i = 0; i < HostApiCount; i++)
-		{
-			const PaHostApiInfo* pHostAPI = Pa_GetHostApiInfo(i);
-			if (pHostAPI && InitInfo.m_PlatformAPI == pHostAPI->name)
-				return i;
-		}
+		bOutExclusive = (InitInfo.m_PlatformAPI & F_PORTAUDIO_EXLUSIVE_BIT) != 0;
+		return PaHostApiIndex(iHostApi);
 	}
 
+	bOutExclusive = false;
+
+#ifdef F_PLATFORM_WINDOWS
+	return Pa_HostApiTypeIdToHostApiIndex(paWASAPI);
+#else
 	return Pa_GetDefaultHostApi();
+#endif
 }

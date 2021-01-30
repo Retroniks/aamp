@@ -21,7 +21,7 @@ public:
 	virtual void Stop() override { }
 	virtual bool IsStarted() override { return false; }
 	virtual fp32 GetLoad() const override { return 0.0f; }
-	virtual LPlatformInfo GetPlatformInfo() const override { return LPlatformInfo(); }
+	virtual FArray<LApiInfo> EnumerateAPI() const override { return FArray<LApiInfo>(); }
 };
 
 F_CLASS_REGISTER_EX(FAudioDriver_Stub, "StubAudioDrv");
