@@ -24,7 +24,7 @@ function Unit:Patch(settings)
 	if family == "windows" then
 		self:DefaultPatch(settings)
 		settings.cc.includes:Add(self.path)
-	elseif platform == "linux" then
+	elseif family == "unix" then
 		settings.link.libs:Add("portaudio")
 	end
 end
