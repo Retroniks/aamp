@@ -11,11 +11,7 @@
 #include <framework/base/container/array.h>
 #include <framework/base/concurrency/thread.h>
 #include <framework/base/concurrency/mutex.h>
-
-namespace std
-{
-	template <class> class function;
-}
+#include <functional>
 
 enum class FJobPriority
 {

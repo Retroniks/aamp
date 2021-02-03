@@ -22,20 +22,27 @@
 #define F_FOURCC(a,b,c,d)						(((a)<<24)|((b)<<16)|((c)<<8)|(d))
 
 // Compiler specifics
-#if defined F_COMPILER_GCC || defined F_COMPILER_CLANG
-#	define F_INLINE								inline __attribute__((always_inline))
-#	define F_NOINLINE							__attribute__((noinline))
-#	define F_ALIGN(Align)						__attribute__ ((aligned (Align)))
-#	define F_RESTRICT							__restrict__
-#	define F_FUNCTION							__func__
-#	define F_PRAGMA_LOOP_NOVECTOR				_Pragma("clang loop vectorize(disable)")
-#elif defined F_COMPILER_CL
+#if defined F_COMPILER_CL
 #	define F_INLINE								__forceinline
 #	define F_NOINLINE							__declspec(noinline)
 #	define F_ALIGN(Align)						__declspec(align(Align))
 #	define F_RESTRICT							__restrict
 #	define F_FUNCTION							__FUNCTION__
 #	define F_PRAGMA_LOOP_NOVECTOR				__pragma(loop(no_vector))
+#elif defined F_COMPILER_CLANG
+#	define F_INLINE								inline __attribute__((always_inline))
+#	define F_NOINLINE							__attribute__((noinline))
+#	define F_ALIGN(Align)						__attribute__ ((aligned (Align)))
+#	define F_RESTRICT							__restrict__
+#	define F_FUNCTION							__func__
+#	define F_PRAGMA_LOOP_NOVECTOR				_Pragma("clang loop vectorize(disable)")
+#elif defined F_COMPILER_GCC
+#	define F_INLINE								inline __attribute__((always_inline))
+#	define F_NOINLINE							__attribute__((noinline))
+#	define F_ALIGN(Align)						__attribute__ ((aligned (Align)))
+#	define F_RESTRICT							__restrict__
+#	define F_FUNCTION							__func__
+#	define F_PRAGMA_LOOP_NOVECTOR				// ?
 #else
 #	error "Unsupported compiler"
 #endif

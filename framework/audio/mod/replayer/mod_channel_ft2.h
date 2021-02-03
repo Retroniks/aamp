@@ -324,6 +324,7 @@ public:
 
 				case EFFECT_VOLSLIDE_TONE_PORTA:
 					InitTonePorta(NotePeriod, 0);
+					// fall through
 				case EFFECT_VOLSLIDE_VIBRATO:
 				case EFFECT_VOLUME_SLIDE:
 				{

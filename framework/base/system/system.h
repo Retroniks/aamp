@@ -78,8 +78,8 @@ struct FStackTrace
 		char m_Name[64];
 	};
 
-	LFrame* m_pFrames;
-	uint32 m_nFrames;
+	LFrame* m_pFrames = nullptr;
+	uint32 m_nFrames = 0;
 };
 
 // ----------------------------------------------------------------

@@ -91,11 +91,11 @@ FStackTrace FSystem::StackTraceCapture()
 // Function:	FreeStackTrace
 // Description: N/A
 // ----------------------------------------------------------------
-void FSystem::StackTraceFree(FStackTrace& StackTrace)
+void FSystem::StackTraceFree(FStackTrace& rStackTrace)
 {
-	free(StackTrace.m_pFrames);
-	StackTrace.m_pFrames = nullptr;
-	StackTrace.m_nFrames = 0;
+	free(rStackTrace.m_pFrames);
+	rStackTrace.m_pFrames = nullptr;
+	rStackTrace.m_nFrames = 0;
 }
 
 // ----------------------------------------------------------------

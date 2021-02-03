@@ -38,11 +38,9 @@ static ma_bool32 ma_decoder_seek(ma_decoder* pDecoder, int byteOffset, ma_seek_o
 	case ma_seek_origin_end:
 		SeekOrigin = F_SEEK_END;
 		break;
-	case ma_seek_origin_current:
+	default: // ma_seek_origin_current
 		SeekOrigin = F_SEEK_CURRENT;
 		break;
-	default:
-		F_ASSERT(false);
 	}
 
 	FReader* pReader = (FReader*)pDecoder->pUserData;

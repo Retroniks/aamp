@@ -125,7 +125,7 @@ void FApplication::Update(const FStepInfo&)
 			FWindow_SDL* pWindow = (FWindow_SDL*)SDL_GetWindowData(SDL_GetWindowFromID(Event.drop.windowID), "FWindow");
 			if (pWindow)
 				pWindow->OnDropEvent(Event.drop);
-
+			break;
 		}
 #endif
 		default:

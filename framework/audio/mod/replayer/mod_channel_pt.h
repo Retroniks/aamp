@@ -336,6 +336,7 @@ public:
 
 			case EFFECT_VOLUME_SLIDE:
 				DoVolumeSlide(EffectParamX, EffectParamY);
+				break;
 
 			case EFFECT_E_COMMANDS:
 				switch (EffectParamX)
