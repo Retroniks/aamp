@@ -9,9 +9,9 @@ function Unit:PatchLocal(settings)
 	if family == "windows" then
 		SettingsUtil.DisableWarnings(settings)
 
-		settings.cc.defines:Add("PA_USE_DS=1")
+		settings.cc.defines:Add("PA_USE_DS=0")
 		settings.cc.defines:Add("PA_USE_WMME=0")
-		settings.cc.defines:Add("PA_USE_WDMKS=1")
+		settings.cc.defines:Add("PA_USE_WDMKS=0")
 		settings.cc.defines:Add("PA_USE_WASAPI=1")
 
 		settings.cc.includes:Add(PathJoin(self.path, "src"))
