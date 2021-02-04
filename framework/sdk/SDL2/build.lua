@@ -14,7 +14,7 @@ function Unit:Patch(settings)
 		end
 
 		settings.cc.includes:Add(PathJoin(self.path, "../"))
-	elseif family == "unix" then
+	elseif platform == "linux" then
 		settings.cc.includes:Add("/usr/include/SDL2")
 	end
 

@@ -10,11 +10,11 @@ function Unit:Patch(settings)
 		settings.cc.includes:Add(self.path)
 		settings.cc.includes:Add(PathJoin(self.path, "freetype2"))
 		settings.link.libs:Add(PathJoin(self.path, "lib/freetype26MT"))
-	elseif platform == "linux" then
-		settings.cc.includes:Add("/usr/include/freetype2")
-		settings.link.libs:Add("freetype")
 	elseif platform == "freebsd" then
 		settings.cc.includes:Add("/usr/local/include/freetype2")
+		settings.link.libs:Add("freetype")
+	elseif platform == "linux" then
+		settings.cc.includes:Add("/usr/include/freetype2")
 		settings.link.libs:Add("freetype")
 	end
 end	
