@@ -32,24 +32,22 @@ function Target.Execute()
 		SetDriversClangMod(target.settings)
 
 		target.settings.cc.defines:Add("F_COMPILER_CLANG=1")
-		--target.settings.cc.flags:Add("-Wno-logical-op-parentheses")
 	else
 		print("buildsystem: compiling with gcc")
 		SetDriversGCCMod(target.settings)
 
 		target.settings.cc.defines:Add("F_COMPILER_GCC=1")
-		--target.settings.cc.flags:Add("-Wno-parentheses");
 	end
 
 	-- platform specific settings
-	if platform == "linux" then
-		target.settings.cc.defines:Add("F_PLATFORM_NIX=1")
-		target.settings.cc.defines:Add("F_PLATFORM_LINUX=1")
-	elseif platform == "freebsd" then
+	if platform == "freebsd" then
 		target.settings.cc.defines:Add("F_PLATFORM_NIX=1")
 		target.settings.cc.defines:Add("F_PLATFORM_FREEBSD=1")
 		target.settings.cc.includes:Add("/usr/local/include/")
 		target.settings.link.libpath:Add("/usr/local/lib/")
+	elseif platform == "linux" then
+		target.settings.cc.defines:Add("F_PLATFORM_NIX=1")
+		target.settings.cc.defines:Add("F_PLATFORM_LINUX=1")
 	end
 
 	-- architecture specific settings
