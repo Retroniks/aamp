@@ -13,6 +13,6 @@ function Config.Execute()
 		config.settings.link.flags:Add("/OPT:REF")		-- strip unreferenced
 	else
 		config.settings.cc.flags:Add("-O3")
-		config.settings.cc.flags:Add("-fno-rtti")
+		config.settings.cc.flags_cxx:Add("-fno-rtti")
 	end
 end
