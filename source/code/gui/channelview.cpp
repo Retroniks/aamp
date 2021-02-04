@@ -115,7 +115,10 @@ void AChannelView::Initialize(FModuleAudioPlayer* pPlayer, const FModuleInfo* pI
 	m_pInfo = pInfo;
 	m_PatternVis.Clear();
 
-	m_ChannelVisInfo.SetNum(pPlayer->GetNumChannels());
+	if (pPlayer)
+		m_ChannelVisInfo.SetNum(pPlayer->GetNumChannels());
+	else
+		m_ChannelVisInfo.Clear();
 }
 
 // ----------------------------------------------------------------

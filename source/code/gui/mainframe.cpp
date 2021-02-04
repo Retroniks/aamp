@@ -413,6 +413,8 @@ void AMainFrame::OnShutdownAudio()
 	m_pAudioDriver = nullptr;
 	m_pPlayer = nullptr;
 	m_pDecoderVoice = nullptr;
+
+	m_ChannelView->Initialize(nullptr, &m_Info);
 }
 
 // ----------------------------------------------------------------

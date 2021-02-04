@@ -477,12 +477,12 @@ void AModulePlayerGUIApp::PopulateAudioAPIList(FArray<FString>& APIList) const
 {
 	if (m_AudioDriver)
 	{
-		const FAudioDriver::LPlatformInfo AudioPlatformInfo = m_AudioDriver->GetPlatformInfo();
+		const auto PlatformAPIs = m_AudioDriver->EnumerateAPI();
 
 		APIList.PushBack("Auto");
 
-		for (const auto& API : AudioPlatformInfo.m_SupportedAPIs)
-			APIList.PushBack(API);
+		for (const auto& API : PlatformAPIs)
+			APIList.PushBack(API.m_Name);
 	}
 }
 
@@ -526,10 +526,10 @@ bool AModulePlayerGUIApp::ApplyAudioDriverChanges()
 
 	if (iAudioAPI > 0)
 	{
-		const FAudioDriver::LPlatformInfo AudioPlatformInfo = m_AudioDriver->GetPlatformInfo();
+		const auto PlatformApis = m_AudioDriver->EnumerateAPI();
 
-		if (AudioPlatformInfo.m_SupportedAPIs.IsValidIndex(iAudioAPI - 1))
-			AudioInitInfo.m_PlatformAPI = AudioPlatformInfo.m_SupportedAPIs[iAudioAPI - 1];
+		if (PlatformApis.IsValidIndex(iAudioAPI - 1))
+			AudioInitInfo.m_PlatformAPI = PlatformApis[iAudioAPI - 1].m_PlatformAPI;
 		else
 			m_Preferences.SetPropertyValue("API", 0);
 	}
