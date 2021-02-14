@@ -17,7 +17,7 @@
 
 //#define F_UI_FORCE_REPAINT
 
-#ifdef F_PLATFORM_LINUX
+#ifdef F_PLATFORM_NIX
 const int UI_REPAINT_FRAMES		= 10;
 #else
 const int UI_REPAINT_FRAMES		= 3;

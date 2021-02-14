@@ -10,7 +10,7 @@
 #include <framework/driver/input_sdl/inputdrv_sdl.h>
 #include "window_sdl.h"
 
-#define WINDOW_RESIZE_HACK
+//#define WINDOW_RESIZE_HACK
 
 #if defined WINDOW_RESIZE_HACK
 // ----------------------------------------------------------------
