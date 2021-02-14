@@ -308,7 +308,7 @@ void AModulePlayerGUIApp::OnDropText(FWindow*, const FString& Text)
 // ----------------------------------------------------------------
 void AModulePlayerGUIApp::ApplyVolume()
 {
-	if (m_AudioDriver)
+	if (m_AudioDriver && m_Player && m_DecoderVoiceGroup)
 	{
 		m_Player->SetVolumeDB(m_VolumeModuleDB);
 		m_DecoderVoiceGroup->SetVolumeDB(m_VolumeDecoderDB);
