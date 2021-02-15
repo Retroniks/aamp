@@ -47,6 +47,15 @@ sequential:
 				"Text": "",
 				"UsageText": "Playback Info",
 				"TextBoxFlags": "+readonly"
+			},
+			sequential:
+			{
+				"Class": "FTextBox",
+				"Style": "MainFrame.AudioInfo",
+				"Name": "MainFrame.AudioInfo",
+				"Text": "",
+				"UsageText": "Audio Info",
+				"TextBoxFlags": "+readonly"
 			}
 		},
 		sequential:

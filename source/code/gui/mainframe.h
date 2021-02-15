@@ -109,6 +109,7 @@ private:
 	FSharedPtr<FTabLayout> m_TabLayout;
 	FSharedPtr<FTextBox> m_PlaylistFilterWidget;
 	FSharedPtr<FTextBox> m_PlaybackInfoWidget;
+	FSharedPtr<FTextBox> m_AudioInfoWidget;
 	FSharedPtr<FTextBox> m_TrackerNameWidget;
 	FSharedPtr<FTextBox> m_ModuleNameWidget;
 	FSharedPtr<FListView> m_PlaylistWidget;

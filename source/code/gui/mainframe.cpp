@@ -224,6 +224,7 @@ bool AMainFrame::Setup(const FPropertyMapStringKey& Properties)
 	m_PlaylistSelectionGroup = FindChild("MainFrame.PlaylistSelectionGroup");
 	m_PlaylistFilterWidget = FindChild("MainFrame.PlaylistFilter");
 	m_PlaybackInfoWidget = FindChild("MainFrame.PlaybackInfo");
+	m_AudioInfoWidget = FindChild("MainFrame.AudioInfo");
 	m_InstrumentsWidget = FindChild("MainFrame.Instruments");
 	m_TrackerNameWidget = FindChild("MainFrame.TrackerName");
 	m_VolumeIconWidget = FindChild("MainFrame.VolumeIcon");
@@ -381,7 +382,7 @@ void AMainFrame::UpdateApp()
 		const FModuleFlowState& FlowState = m_ChannelView->GetFlowState();
 
 		m_PlaybackInfoWidget->SetText(FStringFormat(
-			"Order:%.2i/%.2i Pattern:%.2i/%.2i Speed:%.02X BPM:%i",
+			"Order:%.2i/%.2i Pat:%.2i/%.2i Spd:%.02X BPM:%i",
 			FlowState.GetOrder(), m_Song.GetNumOrders() - 1,
 			FlowState.GetPattern(), m_Song.GetNumPatterns() - 1,
 			FlowState.GetSpeed(), FlowState.GetTempo()
@@ -473,6 +474,9 @@ void AMainFrame::RefreshSongWidgets()
 	m_PlaybackInfoWidget->SetText("");
 	m_DetailsWidget->ClearList();
 	m_InstrumentsWidget->ClearList();
+
+	const int SampleRate = m_pAudioDriver->GetMixer().GetMixInfo().m_SampleRate;
+	m_AudioInfoWidget->SetText(FStringFormat("%i Hz", SampleRate));
 
 	FString DateString = FFileSystem::FileTimeLocal(m_LastSongPath, FFileSystem::LTime::MODIFIED);
 	if (DateString.IsEmpty())
@@ -761,6 +765,7 @@ void AMainFrame::Stop()
 	m_CommentWidget->SetText("");
 	m_ModuleNameWidget->SetText("");
 	m_TrackerNameWidget->SetText("");
+	m_AudioInfoWidget->SetText("");
 	m_PlaybackInfoWidget->SetText("");
 	m_DetailsWidget->ClearList();
 	m_InstrumentsWidget->ClearList();

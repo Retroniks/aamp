@@ -314,6 +314,12 @@
 	{
 		"Font": "FixedSys"
 	},
+	"MainFrame.AudioInfo":
+	{
+		"Font": "FixedSys",
+		"Margin": "4, 0, 0, 0",
+		"HorizontalAlignment": "right"
+	},
 	"MainFrame.PlaybackInfo":
 	{
 		"Font": "FixedSys",
