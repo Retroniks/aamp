@@ -144,12 +144,3 @@ bool FAudioDriver_SDL::IsStarted()
 {
 	return SDL_GetAudioDeviceStatus(m_hDevice) == SDL_AUDIO_PLAYING;
 }
-
-// ----------------------------------------------------------------
-// Class:		GetDeviceInfo
-// Description: N/A
-// ----------------------------------------------------------------
-FAudioDriver::LPlatformInfo FAudioDriver_SDL::GetPlatformInfo() const
-{
-	return FAudioDriver::LPlatformInfo();
-}
