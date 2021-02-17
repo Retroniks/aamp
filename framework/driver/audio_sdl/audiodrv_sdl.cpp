@@ -83,7 +83,7 @@ bool FAudioDriver_SDL::Install(const LInitInfo& InitInfo)
 	FMemory::Zero(AudioSpecDesired);
 	FMemory::Zero(AudioSpecObtained);
 
-	AudioSpecDesired.freq = 0;
+	AudioSpecDesired.freq = 48000; // There is no way to query the default sample rate, so this is our best guess
 	AudioSpecDesired.format = AUDIO_F32;
 	AudioSpecDesired.callback = SDLAudioCallback;
 	AudioSpecDesired.channels = InitInfo.nChannels;
