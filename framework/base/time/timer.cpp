@@ -32,7 +32,9 @@ void FTimer::Start()
 {
 	F_ASSERT(!m_bStarted);
 	m_bStarted = true;
-	m_StartTime = FSystem::GetTime();
+
+	const auto ElapsedTime = m_StopTime - m_StartTime;
+	m_StartTime = FSystem::GetTime() - ElapsedTime;
 }
 
 // ----------------------------------------------------------------

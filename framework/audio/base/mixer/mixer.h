@@ -6,6 +6,8 @@
 
 #pragma once
 
+#include <atomic>
+#include <framework/base/time/time.h>
 #include <framework/base/types/uniqueptr.h>
 #include <framework/base/types/sharedptr.h>
 #include <framework/base/container/array.h>
@@ -32,6 +34,7 @@ struct FAudioMixInfo
 	uint32 m_nFrames = 0;
 	uint32 m_nSamples = 0;
 	uint32 m_nChannels = 0;
+	uint64 m_SampleClock = 0;
 	FEnvelopeFollower m_MeanSquareFollower;
 };
 
@@ -55,6 +58,10 @@ public:
 	// Returns true if the output signal previously have been clipped and then resets the status
 	bool ReadClipStatus() { return m_bClipStatus.Exchange(false); }
 
+	// Returns sample clock in samples
+	uint64 GetSampleClock() const;
+	// Returns sample clock in seconds
+	FTime GetSampleClockSeconds() const;
 	// Returns mix info
 	FAudioMixInfo& GetMixInfo() { return m_MixInfo; }
 	// Returns the master sub-mix voice
@@ -66,16 +73,20 @@ public:
 private:
 	void ClipBuffer(fp32* pBuffer, uint nSamples);
 	void PurgeWeakPointers();
+	void UpdateSampleClock(uint nFrames);
 
 private:
 	FUniquePtr<FSubmixVoice> m_MasterSubmixVoice;
 	FArray<FWeakPtr<FMixerDSP>> m_RegisteredDSP;
 	FAudioMixInfo m_MixInfo;
 	FMutex m_Mutex;
-	uint64 m_SampleRateFactor;
+	uint64 m_SampleRateFactor = 0;
 
-	bool m_bClipDetection;
-	FAtomicBool m_bClipStatus;
+	bool m_bClipDetection = false;
+	FAtomicBool m_bClipStatus = false;
+
+	std::atomic<uint64> m_SampleClock = 0;
+	std::atomic<uint64> m_SampleClockCounterStart = 0;
 };
 
 // ----------------------------------------------------------------

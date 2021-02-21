@@ -16,8 +16,6 @@
 class FStepInfo
 {
 public:
-	FStepInfo() : m_dT(0.0f), m_dTRcp(0.0f) { }
-
 	void Reset()
 	{
 		m_dT = 0.0f;
@@ -30,7 +28,7 @@ public:
 
 	void Step()
 	{
-		fp32 dt = (fp32)m_FrameTimer.Reset();
+		const fp32 dt = (fp32)m_FrameTimer.Reset();
 		m_FrameTimer.Start();
 		m_Frame++;
 
@@ -48,8 +46,8 @@ private:
 	FTimer m_Timer;
 	FTimer m_FrameTimer;
 
-	int32 m_Frame;
+	int32 m_Frame = 0;
 
-	fp32 m_dT;
-	fp32 m_dTRcp;
+	fp32 m_dT = 0.0f;
+	fp32 m_dTRcp = 0.0f;
 };

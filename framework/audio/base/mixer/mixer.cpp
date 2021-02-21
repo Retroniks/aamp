@@ -6,6 +6,7 @@
 
 #include <framework/base/cpu/v128.h>
 #include <framework/base/memory/memory.h>
+#include <framework/base/system/system.h>
 #include "submixvoice.h"
 #include "mixer.h"
 
@@ -15,10 +16,6 @@
 // ----------------------------------------------------------------
 FAudioMixer::FAudioMixer()
 {
-	m_SampleRateFactor = 0;
-	m_bClipDetection = false;
-	m_bClipStatus = false;
-
 	m_MasterSubmixVoice.Reset(new FSubmixVoice(this));
 	m_MasterSubmixVoice->SetEnabled(true);
 }
@@ -38,6 +35,9 @@ FAudioMixer::~FAudioMixer()
 void FAudioMixer::Initialize(uint nChannels, uint SampleRate)
 {
 	F_ASSERT(nChannels == 2);
+
+	m_SampleClock = 0;
+	m_SampleClockCounterStart = 0;
 
 	m_MixInfo.m_nChannels = nChannels;
 	m_MixInfo.m_SampleRate = SampleRate;
@@ -72,10 +72,54 @@ void FAudioMixer::Mix(fp32* pBuffer, uint nFrames, bool bSilenceBuffer)
 	m_MixInfo.m_pBuffer = pBuffer;
 	m_MixInfo.m_nFrames = nFrames;
 	m_MixInfo.m_nSamples = nSamples;
+	m_MixInfo.m_SampleClock = m_SampleClock;
 	m_MasterSubmixVoice->Mix(m_MixInfo, true);
 
-	// Clip signal
+	// Clip
 	ClipBuffer(pBuffer, nSamples);
+
+	// Update sample clock
+	UpdateSampleClock(nFrames);
+}
+
+// ----------------------------------------------------------------
+// Function:	UpdateSampleClock
+// Description: N/A
+// ----------------------------------------------------------------
+void FAudioMixer::UpdateSampleClock(uint nFrames)
+{
+	const uint64 SampleClock = m_SampleClock;
+	const uint64 TickedSampleClock = SampleClock + nFrames;
+	const uint64 ContinuousSampleClock = m_MixInfo.m_SampleRate * (FSystem::GetPerformanceCounter() - m_SampleClockCounterStart) / FSystem::GetPerformanceFrequency();
+
+	if (ContinuousSampleClock < SampleClock || ContinuousSampleClock > TickedSampleClock)
+		m_SampleClockCounterStart = FSystem::GetPerformanceCounter() - FSystem::GetPerformanceFrequency() * SampleClock / m_MixInfo.m_SampleRate;
+
+	m_SampleClock = TickedSampleClock;
+}
+
+// ----------------------------------------------------------------
+// Function:	GetSampleClock
+// Description: N/A
+// ----------------------------------------------------------------
+uint64 FAudioMixer::GetSampleClock() const
+{
+	const uint64 SampleClock = m_SampleClock;
+	const uint64 ContinuousSampleClock = m_MixInfo.m_SampleRate * (FSystem::GetPerformanceCounter() - m_SampleClockCounterStart) / FSystem::GetPerformanceFrequency();
+
+	if (ContinuousSampleClock > SampleClock)
+		return SampleClock;
+
+	return ContinuousSampleClock;
+}
+
+// ----------------------------------------------------------------
+// Function:	GetSampleClockSeconds
+// Description: N/A
+// ----------------------------------------------------------------
+FTime FAudioMixer::GetSampleClockSeconds() const
+{
+	return fp64(GetSampleClock()) / fp64(m_MixInfo.m_SampleRate);
 }
 
 // ----------------------------------------------------------------

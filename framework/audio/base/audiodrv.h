@@ -13,10 +13,7 @@
 class FAudioMixer;
 
 // Constants
-enum
-{
-	F_AUDIO_MAX_CHANNELS = 2
-};
+const int F_AUDIO_MAX_CHANNELS = 2;
 
 // ----------------------------------------------------------------
 // Class:		FAudioDriver
