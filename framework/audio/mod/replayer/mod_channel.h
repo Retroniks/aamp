@@ -22,11 +22,11 @@ public:
 	virtual ~FModuleChannel() { }
 
 	// Called every time a new pattern is played
-	virtual void ResetPattern(FModuleFlowState*) pure;
+	virtual void ResetPattern(FModuleState*) pure;
 	// Called every time tick is == 0
-	virtual void ProcessRow(FModuleFlowState*, const FModuleNote&) pure;
+	virtual void ProcessRow(FModuleState*, const FModuleNote&) pure;
 	// Called every time tick is > 0
-	virtual void ProcessEffects(FModuleFlowState*) pure;
+	virtual void ProcessEffects(FModuleState*) pure;
 
 	// Compute final volume (0 - 4096)
 	virtual void ComputeFinalVolume(int& rVolumeL, int& rVolumeR) const pure;
@@ -45,7 +45,7 @@ public:
 	// Flag that a specific mixer state has changed
 	void FlagMixerChange(int Flags) { m_MixerChanges |= Flags; }
 	// Apply mixer changes to frame
-	void ApplyMixerChanges(const FModuleFlowState* pFlow, FModuleFrame& rFrame);
+	void ApplyMixerChanges(const FModuleState* pState, FModuleFrame& rFrame);
 
 	// Set muted on/off
 	void SetMuted(bool);

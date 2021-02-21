@@ -126,7 +126,7 @@ public:
 	// Function:	ResetPattern
 	// Description: N/A
 	// ----------------------------------------------------------------
-	virtual void ResetPattern(FModuleFlowState*) override
+	virtual void ResetPattern(FModuleState*) override
 	{
 	}
 
@@ -134,7 +134,7 @@ public:
 	// Function:	ProcessRow
 	// Description: N/A
 	// ----------------------------------------------------------------
-	virtual void ProcessRow(FModuleFlowState* pFlow, const FModuleNote& Note) override
+	virtual void ProcessRow(FModuleState* pState, const FModuleNote& Note) override
 	{
 		m_PrevEffect = m_Note.m_Effect;
 		m_PrevEffectParam = m_Note.m_EffectParam;
@@ -165,7 +165,7 @@ public:
 				ResetInstrumentOnKeyOff();
 
 			// Weird note delay behavior by FT2
-			if (pFlow->GetTick() > 0)
+			if (pState->GetTick() > 0)
 			{
 				if (GetActiveInstrument() && !GetActiveInstrument()->HasVolumeEnvelope())
 					m_bKeyOff = true;
@@ -177,7 +177,7 @@ public:
 			ResetInstrument();
 
 		// Effects
-		InitEffects(pFlow, NotePeriod);
+		InitEffects(pState, NotePeriod);
 	}
 
 	// ----------------------------------------------------------------
@@ -242,7 +242,7 @@ public:
 	// Function:	InitEffects
 	// Description: Only on tick 0
 	// ----------------------------------------------------------------
-	void InitEffects(FModuleFlowState* pFlow, int NotePeriod)
+	void InitEffects(FModuleState* pState, int NotePeriod)
 	{
 		ResetPeriodAdd();
 
@@ -261,11 +261,11 @@ public:
 			switch (VolumeColumn >> 4)
 			{
 				case VOLCOL_VOLUME_SLIDE_DOWN:
-					InitVolumeSlide(pFlow, -VolumeColumnParam, false);
+					InitVolumeSlide(pState, -VolumeColumnParam, false);
 					break;
 
 				case VOLCOL_VOLUME_SLIDE_UP:
-					InitVolumeSlide(pFlow, VolumeColumnParam, false);
+					InitVolumeSlide(pState, VolumeColumnParam, false);
 					break;
 
 				case VOLCOL_FINE_VOLUME_SLIDE_DOWN:
@@ -277,11 +277,11 @@ public:
 					break;
 
 				case VOLCOL_SET_VIBRATO_SPEED:
-					InitVibrato(pFlow, VolumeColumnParam, 0);
+					InitVibrato(pState, VolumeColumnParam, 0);
 					break;
 
 				case VOLCOL_VIBRATO:
-					InitVibrato(pFlow, 0, VolumeColumnParam);
+					InitVibrato(pState, 0, VolumeColumnParam);
 					break;
 
 				case VOLCOL_SET_PANNING_POSITION:
@@ -289,11 +289,11 @@ public:
 					break;
 
 				case VOLCOL_PANNING_SLIDE_LEFT:
-					InitPanSlide(pFlow, -VolumeColumnParam);
+					InitPanSlide(pState, -VolumeColumnParam);
 					break;
 
 				case VOLCOL_PANNING_SLIDE_RIGHT:
-					InitPanSlide(pFlow, VolumeColumnParam);
+					InitPanSlide(pState, VolumeColumnParam);
 					break;
 
 				case VOLCOL_TONE_PORTA:
@@ -307,11 +307,11 @@ public:
 			switch (m_Note.m_Effect)
 			{
 				case EFFECT_PORTA_UP:
-					InitPortaUp(pFlow, EffectParam);
+					InitPortaUp(pState, EffectParam);
 					break;
 
 				case EFFECT_PORTA_DOWN:
-					InitPortaDown(pFlow, EffectParam);
+					InitPortaDown(pState, EffectParam);
 					break;
 
 				case EFFECT_TONE_PORTA:
@@ -319,7 +319,7 @@ public:
 					break;
 
 				case EFFECT_VIBRATO:
-					InitVibrato(pFlow, EffectParamX, EffectParamY);
+					InitVibrato(pState, EffectParamX, EffectParamY);
 					break;
 
 				case EFFECT_VOLSLIDE_TONE_PORTA:
@@ -334,14 +334,14 @@ public:
 					const int DownSpeed = EffectParamY;
 
 					if (UpSpeed)
-						InitVolumeSlide(pFlow, UpSpeed, true);
+						InitVolumeSlide(pState, UpSpeed, true);
 					else
-						InitVolumeSlide(pFlow, -DownSpeed, true);
+						InitVolumeSlide(pState, -DownSpeed, true);
 					break;
 				}
 
 				case EFFECT_TREMOLO:
-					InitTremolo(pFlow, EffectParamX, EffectParamY);
+					InitTremolo(pState, EffectParamX, EffectParamY);
 					break;
 
 				case EFFECT_SET_PANNING:
@@ -353,7 +353,7 @@ public:
 					break;
 
 				case EFFECT_PATTERN_JUMP:
-					pFlow->SetPatternJump(EffectParam);
+					pState->SetPatternJump(EffectParam);
 					break;
 
 				case EFFECT_SET_VOLUME:
@@ -362,7 +362,7 @@ public:
 					break;
 
 				case EFFECT_PATTERN_BREAK:
-					pFlow->SetPatternBreak(EffectParamX * 10 + EffectParamY);
+					pState->SetPatternBreak(EffectParamX * 10 + EffectParamY);
 					break;
 
 				case EFFECT_E_COMMANDS:
@@ -386,7 +386,7 @@ public:
 							break;
 
 						case EFFECT_E_PATTERN_REPEAT:
-							DoPatternRepeat(pFlow, EffectParamY);
+							DoPatternRepeat(pState, EffectParamY);
 							break;
 
 						case EFFECT_E_SET_TREMOLO_CTRL:
@@ -417,7 +417,7 @@ public:
 							break;
 
 						case EFFECT_E_PATTERN_DELAY:
-							pFlow->SetPatternDelay(EffectParamY);
+							pState->SetPatternDelay(EffectParamY);
 							break;
 					}
 					break;
@@ -426,13 +426,13 @@ public:
 					/*if (EffectParam == 0)
 						m_pPlayer->StopPlayback();
 					else*/ if (EffectParam <= 0x1F)
-						pFlow->SetSpeed( FMax(EffectParam, 1) );
+						pState->SetSpeed( FMax(EffectParam, 1) );
 					else
-						pFlow->SetTempo(EffectParam);
+						pState->SetTempo(EffectParam);
 					break;
 
 				case EFFECT_SET_GLOBAL_VOLUME:
-					pFlow->SetGlobalVolume(EffectParam);
+					pState->SetGlobalVolume(EffectParam);
 					break;
 
 				case EFFECT_GLOBAL_VOLUME_SLIDE:
@@ -459,9 +459,9 @@ public:
 					const int LeftSpeed = EffectParamY;
 
 					if (RightSpeed)
-						InitPanSlide(pFlow, RightSpeed);
+						InitPanSlide(pState, RightSpeed);
 					else
-						InitPanSlide(pFlow, -LeftSpeed);
+						InitPanSlide(pState, -LeftSpeed);
 
 					break;
 				}
@@ -498,7 +498,7 @@ public:
 	// Function:	ProcessEffects
 	// Description: Only on tick > 0
 	// ----------------------------------------------------------------
-	virtual void ProcessEffects(FModuleFlowState* pFlow) override
+	virtual void ProcessEffects(FModuleState* pState) override
 	{
 		const uint8 Effect = m_Note.m_Effect;
 		const uint8 EffectParam = m_Note.m_EffectParam;
@@ -506,7 +506,7 @@ public:
 		const uint8 EffectParamY = EffectParam & 0xF;
 		const uint8 VolumeColumn = m_Note.m_VolumeColumn;
 
-		const int Tick = pFlow->GetTick();
+		const int Tick = pState->GetTick();
 
 		if (VolumeColumn)
 		{
@@ -537,7 +537,7 @@ public:
 			switch (m_Note.m_Effect)
 			{
 				case EFFECT_ARPEGGIO:
-					DoArpeggio(pFlow);
+					DoArpeggio(pState);
 					break;
 
 				case EFFECT_PORTA_UP:
@@ -591,13 +591,13 @@ public:
 
 						case EFFECT_E_NOTE_DELAY:
 							if (EffectParamY > 0)
-								DoNoteDelay(pFlow, EffectParamY);
+								DoNoteDelay(pState, EffectParamY);
 							break;
 					}
 					break;
 
 				case EFFECT_GLOBAL_VOLUME_SLIDE:
-					UpdateGlobalVolumeSlide(pFlow);
+					UpdateGlobalVolumeSlide(pState);
 					break;
 
 				case EFFECT_PANNING_SLIDE:
@@ -948,9 +948,9 @@ public:
 	// Function:	InitVolumeSlide
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void InitVolumeSlide(FModuleFlowState* pFlow, int Speed, bool bRememberLast)
+	void InitVolumeSlide(FModuleState* pState, int Speed, bool bRememberLast)
 	{
-		if (pFlow->GetSpeed() == 1)
+		if (pState->GetSpeed() == 1)
 			return;
 
 		if (bRememberLast)
@@ -985,18 +985,18 @@ public:
 	// Function:	UpdateGlobalVolumeSlide
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void UpdateGlobalVolumeSlide(FModuleFlowState* pFlow)
+	void UpdateGlobalVolumeSlide(FModuleState* pState)
 	{
-		pFlow->SetGlobalVolume(pFlow->GetGlobalVolume() + m_GlobalVolumeSlideSpeed);
+		pState->SetGlobalVolume(pState->GetGlobalVolume() + m_GlobalVolumeSlideSpeed);
 	}
 
 	// ----------------------------------------------------------------
 	// Function:	InitPanSlide
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void InitPanSlide(FModuleFlowState* pFlow, int Speed)
+	void InitPanSlide(FModuleState* pState, int Speed)
 	{
-		if (pFlow->GetSpeed() == 1)
+		if (pState->GetSpeed() == 1)
 			return;
 
 		if (Speed)
@@ -1016,9 +1016,9 @@ public:
 	// Function:	InitPortaUp
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void InitPortaUp(FModuleFlowState* pFlow, int Speed)
+	void InitPortaUp(FModuleState* pState, int Speed)
 	{
-		if (pFlow->GetSpeed() == 1)
+		if (pState->GetSpeed() == 1)
 			return;
 
 		if (Speed)
@@ -1039,9 +1039,9 @@ public:
 	// Function:	InitPortaDown
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void InitPortaDown(FModuleFlowState* pFlow, int Speed)
+	void InitPortaDown(FModuleState* pState, int Speed)
 	{
-		if (pFlow->GetSpeed() == 1)
+		if (pState->GetSpeed() == 1)
 			return;
 
 		if (Speed)
@@ -1216,13 +1216,13 @@ public:
 	// Function:	DoNoteDelay
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void DoNoteDelay(FModuleFlowState* pFlow, int Delay)
+	void DoNoteDelay(FModuleState* pState, int Delay)
 	{
-		if (pFlow->GetTick() == Delay)
+		if (pState->GetTick() == Delay)
 		{
 			m_Note.m_Effect = 0;
 			m_Note.m_EffectParam = 0;
-			ProcessRow(pFlow, m_Note);
+			ProcessRow(pState, m_Note);
 		}
 	}
 
@@ -1242,7 +1242,7 @@ public:
 	// Function:	DoArpeggio
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void DoArpeggio(FModuleFlowState* pFlow)
+	void DoArpeggio(FModuleState* pState)
 	{
 		if (!GetActiveSample())
 			return;
@@ -1250,7 +1250,7 @@ public:
 		const int Note0 = m_Note.GetEffectParamX();
 		const int Note1 = m_Note.GetEffectParamY();
 
-		int Tick = pFlow->GetSpeed() - pFlow->GetTick();
+		int Tick = pState->GetSpeed() - pState->GetTick();
 
 		// LUT overflow emulation
 		if (Tick == 16)
@@ -1296,9 +1296,9 @@ public:
 	// Function:	InitVibrato
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void InitVibrato(FModuleFlowState* pFlow, int Speed, int Depth)
+	void InitVibrato(FModuleState* pState, int Speed, int Depth)
 	{
-		if (pFlow->GetSpeed() == 1)
+		if (pState->GetSpeed() == 1)
 			return;
 
 		if (Speed)
@@ -1337,9 +1337,9 @@ public:
 	// Function:	InitTremolo
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void InitTremolo(FModuleFlowState* pFlow, int Speed, int Depth)
+	void InitTremolo(FModuleState* pState, int Speed, int Depth)
 	{
-		if (pFlow->GetSpeed() == 1)
+		if (pState->GetSpeed() == 1)
 			return;
 
 		if (Speed)
@@ -1524,12 +1524,12 @@ public:
 	// Function:	DoPatternRepeat
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void DoPatternRepeat(FModuleFlowState* pFlow, int Count)
+	void DoPatternRepeat(FModuleState* pState, int Count)
 	{
 		if (Count == 0)
 		{
 			// Set start position
-			m_PatternRepeatStart = pFlow->GetRow();
+			m_PatternRepeatStart = pState->GetRow();
 		}
 		else
 		{
@@ -1539,7 +1539,7 @@ public:
 
 			// Jump back
 			if (m_PatternRepeatCount > 0)
-				pFlow->SetPatternRepeatPos(m_PatternRepeatStart);
+				pState->SetPatternRepeatPos(m_PatternRepeatStart);
 
 			--m_PatternRepeatCount;
 		}

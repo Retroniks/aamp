@@ -94,7 +94,7 @@ void FModuleChannel::ResumeVoice()
 // Function:	ApplyMixerChanges
 // Description: N/A
 // ----------------------------------------------------------------
-void FModuleChannel::ApplyMixerChanges(const FModuleFlowState* pFlow, FModuleFrame& rFrame)
+void FModuleChannel::ApplyMixerChanges(const FModuleState* pState, FModuleFrame& rFrame)
 {
 #ifdef F_DEBUG
 	// Good way to detect mixer state bugs, but it breaks global volume in ST3 which is broken by design
@@ -114,7 +114,7 @@ void FModuleChannel::ApplyMixerChanges(const FModuleFlowState* pFlow, FModuleFra
 			int VolumeR;												// 0 - 8192
 			ComputeFinalVolume(VolumeL, VolumeR);
 
-			const int GlobalVolume = pFlow->GetGlobalVolume();			// 0 - 64
+			const int GlobalVolume = pState->GetGlobalVolume();			// 0 - 64
 			const int FinalVolumeL = GlobalVolume * VolumeL >> 6;		// 0 - 8192
 			const int FinalVolumeR = GlobalVolume * VolumeR >> 6;		// 0 - 8192
 

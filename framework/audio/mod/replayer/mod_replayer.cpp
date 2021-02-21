@@ -26,10 +26,10 @@ FModuleEvent::FModuleEvent(LType Type, uint8 iChannel, int32 Parameter0, int32 P
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Function:	FModuleFlowState
+// Function:	FModuleState
 // Description: N/A
 // ----------------------------------------------------------------
-FModuleFlowState::FModuleFlowState()
+FModuleState::FModuleState()
 {
 	FMemory::Zero(*this);
 }
@@ -38,7 +38,7 @@ FModuleFlowState::FModuleFlowState()
 // Function:	ResetSong
 // Description: N/A
 // ----------------------------------------------------------------
-void FModuleFlowState::ResetSong(const FModuleSong* pSong)
+void FModuleState::ResetSong(const FModuleSong* pSong)
 {
 	m_pSong = pSong;
 	m_Tempo = pSong->GetInitialTempo();
@@ -69,7 +69,7 @@ void FModuleFlowState::ResetSong(const FModuleSong* pSong)
 // Function:	ResetRow
 // Description: N/A
 // ----------------------------------------------------------------
-void FModuleFlowState::ResetRow()
+void FModuleState::ResetRow()
 {
 	// Pattern break
 	{
@@ -103,7 +103,7 @@ void FModuleFlowState::ResetRow()
 // Function:	ResetTick
 // Description: N/A
 // ----------------------------------------------------------------
-void FModuleFlowState::ResetTick()
+void FModuleState::ResetTick()
 {
 	m_GlobalMixerChanges = 0;
 }
@@ -112,7 +112,7 @@ void FModuleFlowState::ResetTick()
 // Function:	StepTick
 // Description: N/A
 // ----------------------------------------------------------------
-void FModuleFlowState::StepTick()
+void FModuleState::StepTick()
 {
 	m_LastTick = m_Tick;
 
@@ -124,7 +124,7 @@ void FModuleFlowState::StepTick()
 // Function:	SetOrder
 // Description: N/A
 // ----------------------------------------------------------------
-bool FModuleFlowState::SetOrder(int iOrder, int Row)
+bool FModuleState::SetOrder(int iOrder, int Row)
 {
 	if (iOrder >= m_pSong->GetNumOrders())
 		iOrder = m_pSong->GetRestartPosition();
@@ -152,7 +152,7 @@ bool FModuleFlowState::SetOrder(int iOrder, int Row)
 // Function:	SetNextOrder
 // Description: N/A
 // ----------------------------------------------------------------
-bool FModuleFlowState::SetNextOrder()
+bool FModuleState::SetNextOrder()
 {
 	int StartingRow = 0;
 
@@ -174,7 +174,7 @@ bool FModuleFlowState::SetNextOrder()
 // Function:	SetGlobalVolume
 // Description: N/A
 // ----------------------------------------------------------------
-void FModuleFlowState::SetGlobalVolume(int GlobalVolume)
+void FModuleState::SetGlobalVolume(int GlobalVolume)
 {
 	GlobalVolume = FClamp(GlobalVolume, 0, 64);
 	if (GlobalVolume != m_GlobalVolume)
@@ -191,7 +191,7 @@ void FModuleFlowState::SetGlobalVolume(int GlobalVolume)
 // Function:	SetPatternJump
 // Description: N/A
 // ----------------------------------------------------------------
-void FModuleFlowState::SetPatternJump(int iOrder)
+void FModuleState::SetPatternJump(int iOrder)
 {
 	if (iOrder >= m_pSong->GetNumOrders())
 		iOrder = 0; // TODO: Verify this
@@ -211,7 +211,7 @@ void FModuleFlowState::SetPatternJump(int iOrder)
 // Function:	SetPatternBreak
 // Description: N/A
 // ----------------------------------------------------------------
-void FModuleFlowState::SetPatternBreak(int Row)
+void FModuleState::SetPatternBreak(int Row)
 {
 	m_bPatternBreak = true;
 	m_PatternBreakRow = Row;
@@ -288,7 +288,7 @@ bool FModuleReplayer::Load(const FModuleSong* pSong)
 
 	if (pSong->IsLoaded())
 	{
-		m_FlowState.ResetSong(pSong);
+		m_State.ResetSong(pSong);
 		m_pSong = pSong;
 		m_bEndOfSong = false;
 
@@ -315,14 +315,14 @@ bool FModuleReplayer::RenderFrame(FModuleFrame& rFrame)
 		rFrame.m_Events.Clear();
 
 		// Reset for every tick
-		m_FlowState.ResetTick();
+		m_State.ResetTick();
 
 		// Process
-		if (m_FlowState.GetTick() == 0)
+		if (m_State.GetTick() == 0)
 		{
-			if (m_FlowState.m_PatternDelay > 0)
+			if (m_State.m_PatternDelay > 0)
 			{
-				m_FlowState.m_PatternDelay--;
+				m_State.m_PatternDelay--;
 				ProcessEffects();
 			}
 			else
@@ -334,15 +334,15 @@ bool FModuleReplayer::RenderFrame(FModuleFrame& rFrame)
 		// Update mixer
 		for (FModuleChannel* pChannel : m_Channels)
 		{
-			pChannel->FlagMixerChange(m_FlowState.m_GlobalMixerChanges);
-			pChannel->ApplyMixerChanges(&m_FlowState, rFrame);
+			pChannel->FlagMixerChange(m_State.m_GlobalMixerChanges);
+			pChannel->ApplyMixerChanges(&m_State, rFrame);
 		}
 
 		// Step next tick
-		m_FlowState.StepTick();
+		m_State.StepTick();
 
-		// Copy flow state
-		rFrame.m_FlowState = m_FlowState;
+		// Copy state
+		rFrame.m_State = m_State;
 	}
 
 	return !m_bEndOfSong;
@@ -354,36 +354,36 @@ bool FModuleReplayer::RenderFrame(FModuleFrame& rFrame)
 // ----------------------------------------------------------------
 void FModuleReplayer::ProcessRow()
 {
-	m_FlowState.ResetRow();
+	m_State.ResetRow();
 
 	// End of pattern?
-	if (m_FlowState.m_Row >= m_pSong->GetPattern(m_FlowState.m_iPattern).GetNumRows())
+	if (m_State.m_Row >= m_pSong->GetPattern(m_State.m_iPattern).GetNumRows())
 	{
 		if (!SetNextOrder())
 			return;
 	}
 
 	// Reset on new pattern
-	if (m_FlowState.CheckResetPattern())
+	if (m_State.CheckResetPattern())
 	{
 		for (FModuleChannel* pChannel : m_Channels)
-			pChannel->ResetPattern(&m_FlowState);
+			pChannel->ResetPattern(&m_State);
 	}
 
 	// Process each channel
 	{
-		const FModulePattern& Pattern = m_pSong->GetPattern(m_FlowState.m_iPattern);
-		int NodeIndex = m_FlowState.m_Row * m_Channels.GetNum();
+		const FModulePattern& Pattern = m_pSong->GetPattern(m_State.m_iPattern);
+		int NodeIndex = m_State.m_Row * m_Channels.GetNum();
 
 		for (FModuleChannel* pChannel : m_Channels)
 		{
 			const FModuleNote& Note = Pattern.GetNote(NodeIndex++, m_CachedNoteIndex);
-			pChannel->ProcessRow(&m_FlowState, Note);
+			pChannel->ProcessRow(&m_State, Note);
 		}
 	}
 
 	// Step row
-	m_FlowState.m_LastRow = m_FlowState.m_Row++;
+	m_State.m_LastRow = m_State.m_Row++;
 }
 
 // ----------------------------------------------------------------
@@ -393,7 +393,7 @@ void FModuleReplayer::ProcessRow()
 void FModuleReplayer::ProcessEffects()
 {
 	for (FModuleChannel* pChannel : m_Channels)
-		pChannel->ProcessEffects(&m_FlowState);
+		pChannel->ProcessEffects(&m_State);
 }
 
 // ----------------------------------------------------------------
@@ -402,14 +402,14 @@ void FModuleReplayer::ProcessEffects()
 // ----------------------------------------------------------------
 bool FModuleReplayer::SetOrder(int iOrder, int Row)
 {
-	if (!m_FlowState.SetOrder(iOrder, Row))
+	if (!m_State.SetOrder(iOrder, Row))
 	{
 		m_bEndOfSong = true;
 		return false;
 	}
 
 	//for (FModuleChannel* pChannel : m_Channels)
-	//	pChannel->ResetPattern(&m_FlowState);
+	//	pChannel->ResetPattern(&m_State);
 
 	return true;
 }
@@ -420,14 +420,14 @@ bool FModuleReplayer::SetOrder(int iOrder, int Row)
 // ----------------------------------------------------------------
 bool FModuleReplayer::SetNextOrder()
 {
-	if (!m_FlowState.SetNextOrder())
+	if (!m_State.SetNextOrder())
 	{
 		m_bEndOfSong = true;
 		return false;
 	}
 
 	//for (FModuleChannel* pChannel : m_Channels)
-	//	pChannel->ResetPattern(&m_FlowState);
+	//	pChannel->ResetPattern(&m_State);
 
 	return true;
 }

@@ -85,8 +85,8 @@ public:
 	int GetNumChannels() const { return m_ChannelInfos.GetNum(); }
 	// Returns channel info for the specified channel
 	const LChannelInfo& GetChannelInfo(int i) const { return m_ChannelInfos[i]; }
-	// Returns the last flow state
-	const FModuleFlowState& GetFlow() const { return m_Frame.m_FlowState; }
+	// Returns the last state
+	const FModuleState& GetState() const { return m_Frame.m_State; }
 	// Returns a pointer to the song
 	const FModuleSong* GetSong() const { return m_Replayer.GetSong(); }
 

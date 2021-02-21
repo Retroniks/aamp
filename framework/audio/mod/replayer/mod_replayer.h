@@ -36,15 +36,15 @@ struct FModuleEvent
 };
 
 // ----------------------------------------------------------------
-// Class:		FModuleFlowState
-// Description: Module player flow state
+// Class:		FModuleState
+// Description: Module player state
 // ----------------------------------------------------------------
-class FModuleFlowState
+class FModuleState
 {
 	friend class FModuleReplayer;
 
 public:
-	FModuleFlowState();
+	FModuleState();
 
 	void ResetSong(const FModuleSong*);
 	void ResetRow();
@@ -85,7 +85,7 @@ private:
 
 	int m_Tempo;						// BPM
 	int m_Speed;						// Ticks per row
-	int m_Flags;						// Flow flags
+	int m_Flags;						// State flags
 
 	int m_Tick;							// Tick counter from 0 to m_Speed - 1
 	int m_LastTick;						// Tick during last RenderFrame()
@@ -117,7 +117,7 @@ private:
 struct FModuleFrame
 {
 	FArrayPOD<FModuleEvent> m_Events;	// Events emitted during frame
-	FModuleFlowState m_FlowState;		// Flow state
+	FModuleState m_State;				// State
 };
 
 // ----------------------------------------------------------------
@@ -138,9 +138,9 @@ public:
 	bool RenderFrame(FModuleFrame&);
 
 	// Set loop mode
-	void SetLoopMode(FModuleLoopMode LoopMode) { m_FlowState.SetLoopMode(LoopMode); }
+	void SetLoopMode(FModuleLoopMode LoopMode) { m_State.SetLoopMode(LoopMode); }
 	// Returns the tempo (BPM)
-	int GetTempo() const { return m_FlowState.m_Tempo; }
+	int GetTempo() const { return m_State.m_Tempo; }
 	// Returns a pointer to the song
 	const FModuleSong* GetSong() const { return m_pSong; }
 
@@ -161,7 +161,7 @@ private:
 	bool SetNextOrder();
 
 private:
-	FModuleFlowState m_FlowState;		// Current flow state
+	FModuleState m_State;				// Current state
 	FArray<FModuleChannel*> m_Channels;	// All channels
 	const FModuleSong* m_pSong;			// Current module
 	int m_CachedNoteIndex;				// Used by FModulePattern::GetNote

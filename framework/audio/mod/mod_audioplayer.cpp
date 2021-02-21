@@ -208,7 +208,7 @@ void FModuleAudioPlayer::RenderFrame()
 	if (bEndOfSong)
 		Stop();
 	else
-		FMusicCallback::SetTempo(m_Frame.m_FlowState.GetTempo());
+		FMusicCallback::SetTempo(m_Frame.m_State.GetTempo());
 
 	m_bPlayedFirstFrame = true;
 }

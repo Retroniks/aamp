@@ -92,7 +92,7 @@ public:
 	// Function:	ResetPattern
 	// Description: N/A
 	// ----------------------------------------------------------------
-	virtual void ResetPattern(FModuleFlowState*) override
+	virtual void ResetPattern(FModuleState*) override
 	{
 		m_WaveformRandom = 0;
 		ms_PatternLoopStart = 0;
@@ -104,7 +104,7 @@ public:
 	// Function:	ProcessRow
 	// Description: N/A
 	// ----------------------------------------------------------------
-	virtual void ProcessRow(FModuleFlowState* pFlow, const FModuleNote& Note) override
+	virtual void ProcessRow(FModuleState* pState, const FModuleNote& Note) override
 	{
 		m_Note = Note;
 		m_WaveformRandom = (((m_WaveformRandom * 0xCDEF) >> 16) + 0x1727) & 0x0000FFFF;
@@ -132,7 +132,7 @@ public:
 			NotePeriod = HandleNewNote();
 
 		// Effects
-		InitEffects(pFlow, NotePeriod);
+		InitEffects(pState, NotePeriod);
 	}
 
 	// ----------------------------------------------------------------
@@ -180,7 +180,7 @@ public:
 	// Function:	InitEffects
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void InitEffects(FModuleFlowState* pFlow, int NotePeriod)
+	void InitEffects(FModuleState* pState, int NotePeriod)
 	{
 		const uint8 Effect = m_Note.m_Effect;
 		const uint8 EffectParam = m_Note.m_EffectParam;
@@ -249,11 +249,11 @@ public:
 
 			case EFFECT_A_SET_SPEED:
 				if (EffectParam > 0)
-					pFlow->SetSpeed(EffectParam);
+					pState->SetSpeed(EffectParam);
 				break;
 
 			case EFFECT_B_JUMP_TO_ORDER:
-				pFlow->SetPatternJump(EffectParam);
+				pState->SetPatternJump(EffectParam);
 				break;
 
 			case EFFECT_C_PATTERN_BREAK:
@@ -262,7 +262,7 @@ public:
 				{
 					const int Position = EffectParamX * 10 + EffectParamY;
 					if (ms_PatternLoopCount == -1)
-						pFlow->SetPatternBreak(Position);
+						pState->SetPatternBreak(Position);
 					else
 						ms_DeferredPatternBreak = Position;
 				}
@@ -333,12 +333,12 @@ public:
 						break;
 
 					case EFFECT_S_PATTERN_LOOP:
-						DoPatternRepeat(pFlow, EffectParamY);
+						DoPatternRepeat(pState, EffectParamY);
 						break;
 
 					case EFFECT_S_PATTERN_DELAY:
-						if (!pFlow->IsPatternDelay())
-							pFlow->SetPatternDelay(EffectParamY);
+						if (!pState->IsPatternDelay())
+							pState->SetPatternDelay(EffectParamY);
 						break;
 				}
 
@@ -347,9 +347,9 @@ public:
 
 			case EFFECT_T_SET_TEMPO:
 				if (EffectParam > 0x20)
-					pFlow->SetTempo(EffectParam);
+					pState->SetTempo(EffectParam);
 				else
-					pFlow->SetTempo(0x7D);
+					pState->SetTempo(0x7D);
 				break;
 
 			case EFFECT_U_FINE_VIBRATO:
@@ -377,7 +377,7 @@ public:
 	// Function:	ProcessEffects
 	// Description: N/A
 	// ----------------------------------------------------------------
-	virtual void ProcessEffects(FModuleFlowState* pFlow) override
+	virtual void ProcessEffects(FModuleState* pState) override
 	{
 		m_WaveformRandom = (((m_WaveformRandom * 0xCDEF) >> 16) + 0x1727) & 0x0000FFFF;
 
@@ -389,7 +389,7 @@ public:
 		if (Effect == 0 && EffectParam == 0)
 			return;
 
-		const int Tick = pFlow->GetTick();
+		const int Tick = pState->GetTick();
 
 		switch (m_Note.m_Effect)
 		{
@@ -451,7 +451,7 @@ public:
 						break;
 
 					case EFFECT_S_NOTE_DELAY:
-						DoNoteDelay(pFlow, EffectParamY);
+						DoNoteDelay(pState, EffectParamY);
 						break;
 				}
 
@@ -464,7 +464,7 @@ public:
 
 			case EFFECT_V_SET_GLOBAL_VOLUME:
 				if (Tick == 1 && EffectParam <= 64)
-					pFlow->SetGlobalVolume(EffectParam);
+					pState->SetGlobalVolume(EffectParam);
 				break;
 		}
 	}
@@ -1115,13 +1115,13 @@ public:
 	// Function:	DoNoteDelay
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void DoNoteDelay(FModuleFlowState* pFlow, int Delay)
+	void DoNoteDelay(FModuleState* pState, int Delay)
 	{
-		if (pFlow->GetTick() == Delay)
+		if (pState->GetTick() == Delay)
 		{
 			m_Note.m_Effect = 0;
 			m_Note.m_EffectParam = 0;
-			ProcessRow(pFlow, m_Note);
+			ProcessRow(pState, m_Note);
 		}
 	}
 
@@ -1129,12 +1129,12 @@ public:
 	// Function:	DoPatternRepeat
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void DoPatternRepeat(FModuleFlowState* pFlow, int Count)
+	void DoPatternRepeat(FModuleState* pState, int Count)
 	{
 		if (Count == 0)
 		{
 			// Set start position
-			ms_PatternLoopStart = pFlow->GetRow();
+			ms_PatternLoopStart = pState->GetRow();
 		}
 		else
 		{
@@ -1144,16 +1144,16 @@ public:
 
 			// Jump back
 			if (ms_PatternLoopCount > 0)
-				pFlow->SetPatternRepeatPos(ms_PatternLoopStart);
+				pState->SetPatternRepeatPos(ms_PatternLoopStart);
 
  			// End of repeat
  			if (--ms_PatternLoopCount == -1)
 			{
- 				ms_PatternLoopStart = pFlow->GetRow() + 1;
+ 				ms_PatternLoopStart = pState->GetRow() + 1;
 
 				if (ms_DeferredPatternBreak != -1)
 				{
-					pFlow->SetPatternBreak(ms_DeferredPatternBreak);
+					pState->SetPatternBreak(ms_DeferredPatternBreak);
 					ms_DeferredPatternBreak = -1;
 				}
 			}
