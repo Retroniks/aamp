@@ -138,7 +138,7 @@ public:
 	bool RenderFrame(FModuleFrame&);
 
 	// Set loop mode
-	void SetLoopMode(FModuleLoopMode LoopMode) { m_State.SetLoopMode(LoopMode); }
+	void SetLoopMode(FModuleLoopMode LoopMode);
 	// Returns the tempo (BPM)
 	int GetTempo() const { return m_State.m_Tempo; }
 	// Returns a pointer to the song

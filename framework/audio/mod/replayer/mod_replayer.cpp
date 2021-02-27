@@ -349,6 +349,15 @@ bool FModuleReplayer::RenderFrame(FModuleFrame& rFrame)
 }
 
 // ----------------------------------------------------------------
+// Function:	SetLoopMode
+// Description: N/A
+// ----------------------------------------------------------------
+void FModuleReplayer::SetLoopMode(FModuleLoopMode LoopMode)
+{
+	m_State.SetLoopMode(LoopMode);
+}
+
+// ----------------------------------------------------------------
 // Function:	ProcessRow
 // Description: N/A
 // ----------------------------------------------------------------

@@ -9,7 +9,7 @@
 #include <framework/base/io/stream.h>
 #include "decoder.h"
 
-FThreadPool AudioThreadPool("AudioDecoder", 1, FThread::LPriority::HIGH);
+FThreadPool AudioThreadPool("AudioDecoder", 1);
 
 const int F_AUDIO_DECODE_BUFFER_LENGTH_MS = 1000;
 

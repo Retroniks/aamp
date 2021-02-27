@@ -16,6 +16,7 @@
 // ----------------------------------------------------------------
 FModuleAudioPlayer::FModuleAudioPlayer(FSubmixVoice& rSubmix) : m_pSubmix(&rSubmix)
 {
+	FMemory::Zero(m_CurrentVisFrame);
 }
 
 // ----------------------------------------------------------------
@@ -34,12 +35,10 @@ FModuleAudioPlayer::~FModuleAudioPlayer()
 bool FModuleAudioPlayer::Play(const FModuleSong* pModule)
 {
 	Stop();
+	ClearVisualizationData();
 
 	if (!m_Replayer.Load(pModule))
 		return false;
-
-	m_bPlaying = true;
-	m_bPlayedFirstFrame = false;
 
 	// Initialize channel info
 	m_ChannelInfos.SetNum(pModule->GetNumChannels());
@@ -53,6 +52,8 @@ bool FModuleAudioPlayer::Play(const FModuleSong* pModule)
 	// Enable background callback
 	m_pSubmix->SetMusicCallback(this);
 	m_pSubmix->SetEnabled(true);
+
+	m_bPlaying = true;
 
 	return true;
 }
@@ -69,7 +70,26 @@ void FModuleAudioPlayer::Stop()
 	m_ChannelInfos.Clear();
 	m_VoiceGroup.Reset();
 	m_bPlaying = false;
-	m_bPlayedFirstFrame = false;
+}
+
+// ----------------------------------------------------------------
+// Function:	UpdateVisualization
+// Description: N/A
+// ----------------------------------------------------------------
+bool FModuleAudioPlayer::UpdateVisualization(uint64 SampleClock, FModuleFrameVis& rFrame)
+{
+	FModuleFrameVis* pNextFrame;
+
+	// Consume frames from ring buffer
+	m_MutexVisFrames.Lock();
+	while ((pNextFrame = m_VisFrames.Peek()) && pNextFrame->m_SampleClock <= SampleClock)
+	{
+		m_VisFrames.Pop(m_CurrentVisFrame);
+	}
+	m_MutexVisFrames.Unlock();
+
+	rFrame = m_CurrentVisFrame;
+	return m_CurrentVisFrame.m_bValid;
 }
 
 // ----------------------------------------------------------------
@@ -85,23 +105,66 @@ void FModuleAudioPlayer::SetVolumeDB(float dB)
 }
 
 // ----------------------------------------------------------------
+// Function:	SetMono
+// Description: N/A
+// ----------------------------------------------------------------
+void FModuleAudioPlayer::SetMono(bool bMono)
+{
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+
+	m_bMono = bMono;
+}
+
+// ----------------------------------------------------------------
+// Function:	SetVisualize
+// Description: N/A
+// ----------------------------------------------------------------
+void FModuleAudioPlayer::SetVisualize(bool bVisualize)
+{
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+
+	m_bVisualize = bVisualize;
+}
+
+// ----------------------------------------------------------------
+// Function:	SetLoopMode
+// Description: N/A
+// ----------------------------------------------------------------
+void FModuleAudioPlayer::SetLoopMode(FModuleLoopMode LoopMode)
+{
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+
+	m_Replayer.SetLoopMode(LoopMode);
+}
+
+// ----------------------------------------------------------------
+// Function:	SetChannelMute
+// Description: N/A
+// ----------------------------------------------------------------
+void FModuleAudioPlayer::SetChannelMute(int iChannel, bool bMute)
+{
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+
+	m_ChannelInfos[iChannel].m_bMute = bMute;
+}
+
+// ----------------------------------------------------------------
 // Function:	SetInterpolation
 // Description: N/A
 // ----------------------------------------------------------------
 void FModuleAudioPlayer::SetInterpolation(FModuleVoice::FInterpolation Interpolation)
 {
-	if (m_VoiceGroup)
-	{
-		for (int i = 0; i < m_VoiceGroup->GetNumVoices(); i++)
-			m_VoiceGroup->GetVoice(i).SetInterpolation(Interpolation);
-	}
+	F_ASSERT(m_VoiceGroup != nullptr);
+	
+	for (int i = 0; i < m_VoiceGroup->GetNumVoices(); i++)
+		m_VoiceGroup->GetVoice(i).SetInterpolation(Interpolation);
 }
 
 // ----------------------------------------------------------------
 // Function:	RenderFrame
 // Description: N/A
 // ----------------------------------------------------------------
-void FModuleAudioPlayer::RenderFrame()
+void FModuleAudioPlayer::RenderFrame(uint64 SampleClock)
 {
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
@@ -143,7 +206,7 @@ void FModuleAudioPlayer::RenderFrame()
 			}
 
 			// Set parameters and start voice
-			pNewVoice->SetVolume(rChannelInfo.m_VoiceVolumeL, rChannelInfo.m_VoiceVolumeR);
+			pNewVoice->SetVolume(rChannelInfo.m_aVoiceVolume[0], rChannelInfo.m_aVoiceVolume[1]);
 			pNewVoice->SetWaveform(&Sample.m_Waveform);
 			pNewVoice->SetSampleRate(rChannelInfo.m_SampleRate);
 			pNewVoice->Start(Event.m_Parameter0);
@@ -172,22 +235,22 @@ void FModuleAudioPlayer::RenderFrame()
 		}
 		case FModuleEvent::VOLUME:
 		{
-			rChannelInfo.m_VolumeL = Event.m_Parameter0; // 0 - 8192
-			rChannelInfo.m_VolumeR = Event.m_Parameter1; // 0 - 8192
+			rChannelInfo.m_aVolume[0] = Event.m_Parameter0; // 0 - 8192
+			rChannelInfo.m_aVolume[1] = Event.m_Parameter1; // 0 - 8192
 
 			if (m_bMono)
 			{
-				rChannelInfo.m_VoiceVolumeL =
-				rChannelInfo.m_VoiceVolumeR = (rChannelInfo.m_VolumeL + rChannelInfo.m_VolumeR) * (0.5f / 8192.0f);
+				rChannelInfo.m_aVoiceVolume[0] =
+				rChannelInfo.m_aVoiceVolume[1] = (rChannelInfo.m_aVolume[0] + rChannelInfo.m_aVolume[1]) * (0.5f / 8192.0f);
 			}
 			else
 			{
-				rChannelInfo.m_VoiceVolumeL = rChannelInfo.m_VolumeL * (1.0f / 8192.0f);
-				rChannelInfo.m_VoiceVolumeR = rChannelInfo.m_VolumeR * (1.0f / 8192.0f);
+				rChannelInfo.m_aVoiceVolume[0] = rChannelInfo.m_aVolume[0] * (1.0f / 8192.0f);
+				rChannelInfo.m_aVoiceVolume[1] = rChannelInfo.m_aVolume[1] * (1.0f / 8192.0f);
 			}
 
 			if (rChannelInfo.m_pVoice)
-				rChannelInfo.m_pVoice->SetVolume(rChannelInfo.m_VoiceVolumeL, rChannelInfo.m_VoiceVolumeR);
+				rChannelInfo.m_pVoice->SetVolume(rChannelInfo.m_aVoiceVolume[0], rChannelInfo.m_aVoiceVolume[1]);
 			break;
 		}
 		default:
@@ -204,11 +267,69 @@ void FModuleAudioPlayer::RenderFrame()
 			rChannelInfo.m_pVoice->SetMute(rChannelInfo.m_bMute);
 	}
 
+	// Visualize
+	if (m_bVisualize)
+		ProduceVisualizationData(SampleClock);
+
 	// Stop playback if reached end
 	if (bEndOfSong)
 		Stop();
 	else
 		FMusicCallback::SetTempo(m_Frame.m_State.GetTempo());
+}
 
-	m_bPlayedFirstFrame = true;
+// ----------------------------------------------------------------
+// Function:	ClearVisualizationData
+// Description: N/A
+// ----------------------------------------------------------------
+void FModuleAudioPlayer::ClearVisualizationData()
+{
+	F_ASSERT(!m_bPlaying);
+
+	m_VisFrames.Clear();
+	FMemory::Zero(m_CurrentVisFrame);
+}
+
+// ----------------------------------------------------------------
+// Function:	ProduceVisualizationData
+// Description: N/A
+// ----------------------------------------------------------------
+void FModuleAudioPlayer::ProduceVisualizationData(uint64 SampleClock)
+{
+	FModuleFrameVis Vis;
+	Vis.m_bValid = true;
+	Vis.m_State = m_Frame.m_State;
+	Vis.m_SampleClock = SampleClock;
+
+	for (int i = 0; i < m_ChannelInfos.GetNum(); i++)
+	{
+		const LChannelInfo& ChannelInfo = m_ChannelInfos[i];
+		auto& rVisChannel = Vis.m_aChannels[i];
+
+		if (ChannelInfo.m_pVoice == nullptr)
+		{
+			FMemory::Zero(rVisChannel);
+			continue;
+		}
+
+		const fp32 RMS = ChannelInfo.m_pVoice->GetRMS();
+
+		rVisChannel.m_NoteAge = ChannelInfo.m_NoteAge;
+		rVisChannel.m_bPlaying = ChannelInfo.m_pVoice->IsPlaying();
+		rVisChannel.m_aOutput[0] = RMS * ChannelInfo.m_aVoiceVolume[0];
+		rVisChannel.m_aOutput[1] = RMS * ChannelInfo.m_aVoiceVolume[1];
+	}
+
+	m_MutexVisFrames.Lock();
+
+	// Check for full buffer
+	if (m_VisFrames.GetNumFree() == 0)
+	{
+		FLog::Warning("[FModuleAudioPlayer] Visualization buffer is full, dropping oldest");
+		m_VisFrames.Discard();
+	}
+
+	m_VisFrames.Push(Vis);
+
+	m_MutexVisFrames.Unlock();
 }

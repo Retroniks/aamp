@@ -19,10 +19,16 @@ public:
 	FRingBuffer();
 	~FRingBuffer() { }
 
-	// Load the first value and returns true or returns false if the buffer was empty
-	bool Load(TValue&);
-	// Store a new value at the end
-	void Store(const TValue&);
+	// Remove all elements
+	void Clear();
+	// Push a new value at the end
+	void Push(const TValue&);
+	// Pop the first value and returns true or returns false if the buffer was empty
+	bool Pop(TValue&);
+	// Peek the first value without removing it, returns nullptr if empty
+	TValue* Peek();
+	// Discard the first value
+	bool Discard();
 
 	// Returns true if empty
 	bool IsEmpty() const { return m_iReadHead == m_iWriteHead; }
@@ -50,11 +56,32 @@ FRingBuffer<TIndex, TValue, TCapacity>::FRingBuffer()
 }
 
 // ----------------------------------------------------------------
-// Function:	Load
+// Function:	Clear
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TIndex, typename TValue, int TCapacity>
-bool FRingBuffer<TIndex, TValue, TCapacity>::Load(TValue& rValue)
+void FRingBuffer<TIndex, TValue, TCapacity>::Clear()
+{
+	m_iReadHead = m_iWriteHead = 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	Push
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename TIndex, typename TValue, int TCapacity>
+void FRingBuffer<TIndex, TValue, TCapacity>::Push(const TValue& Value)
+{
+	F_ASSERT(m_iWriteHead - m_iReadHead < TCapacity);
+	m_aBuffer[m_iWriteHead++ & (TCapacity - 1)] = Value;
+}
+
+// ----------------------------------------------------------------
+// Function:	Pop
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename TIndex, typename TValue, int TCapacity>
+bool FRingBuffer<TIndex, TValue, TCapacity>::Pop(TValue& rValue)
 {
 	if (m_iWriteHead > m_iReadHead)
 	{
@@ -66,12 +93,30 @@ bool FRingBuffer<TIndex, TValue, TCapacity>::Load(TValue& rValue)
 }
 
 // ----------------------------------------------------------------
-// Function:	Store
+// Function:	Peek
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TIndex, typename TValue, int TCapacity>
-void FRingBuffer<TIndex, TValue, TCapacity>::Store(const TValue& Value)
+TValue* FRingBuffer<TIndex, TValue, TCapacity>::Peek()
 {
-	F_ASSERT(m_iWriteHead - m_iReadHead < TCapacity);
-	m_aBuffer[m_iWriteHead++ & (TCapacity - 1)] = Value;
+	if (m_iWriteHead > m_iReadHead)
+		return &m_aBuffer[m_iReadHead & (TCapacity - 1)];
+
+	return nullptr;
+}
+
+// ----------------------------------------------------------------
+// Function:	Discard
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename TIndex, typename TValue, int TCapacity>
+bool FRingBuffer<TIndex, TValue, TCapacity>::Discard()
+{
+	if (m_iWriteHead > m_iReadHead)
+	{
+		m_iReadHead++;
+		return true;
+	}
+
+	return false;
 }

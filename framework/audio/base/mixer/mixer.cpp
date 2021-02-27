@@ -92,10 +92,19 @@ void FAudioMixer::UpdateSampleClock(uint nFrames)
 	const uint64 TickedSampleClock = SampleClock + nFrames;
 	const uint64 ContinuousSampleClock = m_MixInfo.m_SampleRate * (FSystem::GetPerformanceCounter() - m_SampleClockCounterStart) / FSystem::GetPerformanceFrequency();
 
-	if (ContinuousSampleClock < SampleClock || ContinuousSampleClock > TickedSampleClock)
+	if (m_SampleClockCounterStart == 0 || ContinuousSampleClock > TickedSampleClock)
 		m_SampleClockCounterStart = FSystem::GetPerformanceCounter() - FSystem::GetPerformanceFrequency() * SampleClock / m_MixInfo.m_SampleRate;
 
 	m_SampleClock = TickedSampleClock;
+}
+
+// ----------------------------------------------------------------
+// Function:	ResetSampleClock
+// Description: N/A
+// ----------------------------------------------------------------
+void FAudioMixer::ResetSampleClock()
+{
+	m_SampleClockCounterStart = 0;
 }
 
 // ----------------------------------------------------------------
@@ -107,7 +116,7 @@ uint64 FAudioMixer::GetSampleClock() const
 	const uint64 SampleClock = m_SampleClock;
 	const uint64 ContinuousSampleClock = m_MixInfo.m_SampleRate * (FSystem::GetPerformanceCounter() - m_SampleClockCounterStart) / FSystem::GetPerformanceFrequency();
 
-	if (ContinuousSampleClock > SampleClock)
+	if (m_SampleClockCounterStart == 0 || ContinuousSampleClock > SampleClock)
 		return SampleClock;
 
 	return ContinuousSampleClock;

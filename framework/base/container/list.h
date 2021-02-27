@@ -6,16 +6,13 @@
 
 #pragma once
 
-//
-// Linked List
-// This is some old shit, I wouldn't recommend using it
-//
+// ----------------------------------------------------------------
+// Function:	FList
+// Description: This is some old shit, I wouldn't recommend using it
+// ----------------------------------------------------------------
 template <typename T>
 class FList
 {
-	//
-	// Node
-	//
 	class LNode
 	{
 	public:
@@ -473,5 +470,3 @@ private:
 	LNode*		m_pLastNode;
 	int			m_ItemCount;
 };
-
-#endif

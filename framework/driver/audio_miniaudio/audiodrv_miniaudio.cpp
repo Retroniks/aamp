@@ -97,6 +97,7 @@ bool FAudioDriver_MiniAudio::Install(const LInitInfo& InitInfo)
 	DeviceConfig.playback.format = ma_format_f32;
 	DeviceConfig.playback.channels = InitInfo.nChannels;
 	DeviceConfig.playback.shareMode = bExclusive ? ma_share_mode_exclusive : ma_share_mode_shared;
+	//DeviceConfig.performanceProfile = ma_performance_profile_conservative;
 	DeviceConfig.dataCallback = &MiniAudioCallback;
 	DeviceConfig.pUserData = this;
 
@@ -133,7 +134,12 @@ void FAudioDriver_MiniAudio::Uninstall()
 // ----------------------------------------------------------------
 void FAudioDriver_MiniAudio::Start()
 {
-	ma_device_start(&m_Device);
+	if (!IsStarted())
+	{
+		m_Mixer.ResetSampleClock();
+
+		ma_device_start(&m_Device);
+	}
 }
 
 // ----------------------------------------------------------------

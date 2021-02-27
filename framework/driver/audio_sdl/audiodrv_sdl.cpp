@@ -124,7 +124,12 @@ void FAudioDriver_SDL::Uninstall()
 // ----------------------------------------------------------------
 void FAudioDriver_SDL::Start()
 {
-	SDL_PauseAudioDevice(m_hDevice, false);
+	if (!IsStarted())
+	{
+		m_Mixer.ResetSampleClock();
+
+		SDL_PauseAudioDevice(m_hDevice, false);
+	}
 }
 
 // ----------------------------------------------------------------

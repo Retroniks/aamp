@@ -141,7 +141,7 @@ void FSubmixVoice::Mix(const FAudioMixInfo& Context, bool bMasterSubmix)
 		{
 			if (nMusicFramesLeft == 0)
 			{
-				m_pMusic->RenderBeat();
+				m_pMusic->RenderBeat(ContextCopy.m_SampleClock);
 
 				if (m_pMusic)
 					nMusicFramesLeft = m_pMusic->GetFramesPerBeat(Context.m_SampleRate);
@@ -153,6 +153,7 @@ void FSubmixVoice::Mix(const FAudioMixInfo& Context, bool bMasterSubmix)
 				const uint nMixFrames = FMin(nFramesLeft, nMusicFramesLeft);
 				nFramesLeft -= nMixFrames;
 				nMusicFramesLeft -= nMixFrames;
+				ContextCopy.m_SampleClock += nMixFrames;
 				MixVoices(ContextCopy, nMixFrames);
 			}
 		}

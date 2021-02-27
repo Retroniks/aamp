@@ -29,7 +29,7 @@ public:
 	virtual ~FMusicCallback() { }
 
 	// Render music beat
-	virtual void RenderBeat() pure;
+	virtual void RenderBeat(uint64 SampleClock) pure;
 	// Set tempo in beats per minute
 	void SetTempo(int Tempo) { F_ASSERT(Tempo > 0); m_Tempo = Tempo; }
 	// Returns the number of audio frames per beat

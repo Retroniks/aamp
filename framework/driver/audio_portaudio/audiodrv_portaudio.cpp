@@ -177,8 +177,13 @@ void FAudioDriver_PortAudio::Uninstall()
 // ----------------------------------------------------------------
 void FAudioDriver_PortAudio::Start()
 {
-	if (m_pStream)
-		Pa_StartStream(m_pStream);
+	if (!IsStarted())
+	{
+		m_Mixer.ResetSampleClock();
+
+		if (m_pStream)
+			Pa_StartStream(m_pStream);
+	}
 }
 
 // ----------------------------------------------------------------
