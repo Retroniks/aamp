@@ -18,13 +18,6 @@ struct FAudioMixInfo;
 class FModuleVoice
 {
 public:
-	// Resample interpolation
-	enum class FInterpolation : uint32
-	{
-		NONE,
-		CUBIC
-	};
-
 	// Start voice at the specified offset
 	bool Start(uint SampleOffset);
 	// Stop voice with a short fade out
@@ -41,7 +34,7 @@ public:
 	// Set waveform and looping parameters
 	void SetWaveform(const FModuleWaveform*);
 	// Set resample interpolation
-	void SetInterpolation(FInterpolation Interpolation) { m_Interpolation = Interpolation; }
+	void SetInterpolation(bool bInterpolation);
 	// Copy RMS from other voice
 	void CopyRMS(const FModuleVoice& Source) { m_MeanSquareEnvelope = Source.m_MeanSquareEnvelope; }
 
@@ -74,5 +67,5 @@ private:
 	bool m_bMute = false;
 
 	// Only these atomic variable can be set from main thread at any time
-	atomic<FInterpolation> m_Interpolation = FInterpolation::CUBIC; 
+	atomic<bool> m_bInterpolation = true;
 };

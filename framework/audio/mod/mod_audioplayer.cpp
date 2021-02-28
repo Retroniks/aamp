@@ -76,9 +76,9 @@ void FModuleAudioPlayer::Stop()
 // Function:	UpdateVisualization
 // Description: N/A
 // ----------------------------------------------------------------
-bool FModuleAudioPlayer::UpdateVisualization(uint64 SampleClock, FModuleFrameVis& rFrame)
+bool FModuleAudioPlayer::UpdateVisualization(uint64 SampleClock, FModuleVisFrame& rFrame)
 {
-	FModuleFrameVis* pNextFrame;
+	FModuleVisFrame* pNextFrame;
 
 	// Consume frames from ring buffer
 	m_MutexVisFrames.Lock();
@@ -152,12 +152,12 @@ void FModuleAudioPlayer::SetChannelMute(int iChannel, bool bMute)
 // Function:	SetInterpolation
 // Description: N/A
 // ----------------------------------------------------------------
-void FModuleAudioPlayer::SetInterpolation(FModuleVoice::FInterpolation Interpolation)
+void FModuleAudioPlayer::SetInterpolation(bool bInterpolation)
 {
 	F_ASSERT(m_VoiceGroup != nullptr);
 	
 	for (int i = 0; i < m_VoiceGroup->GetNumVoices(); i++)
-		m_VoiceGroup->GetVoice(i).SetInterpolation(Interpolation);
+		m_VoiceGroup->GetVoice(i).SetInterpolation(bInterpolation);
 }
 
 // ----------------------------------------------------------------
@@ -296,7 +296,7 @@ void FModuleAudioPlayer::ClearVisualizationData()
 // ----------------------------------------------------------------
 void FModuleAudioPlayer::ProduceVisualizationData(uint64 SampleClock)
 {
-	FModuleFrameVis Vis;
+	FModuleVisFrame Vis;
 	Vis.m_bValid = true;
 	Vis.m_State = m_Frame.m_State;
 	Vis.m_SampleClock = SampleClock;
@@ -312,12 +312,20 @@ void FModuleAudioPlayer::ProduceVisualizationData(uint64 SampleClock)
 			continue;
 		}
 
-		const fp32 RMS = ChannelInfo.m_pVoice->GetRMS();
-
 		rVisChannel.m_NoteAge = ChannelInfo.m_NoteAge;
 		rVisChannel.m_bPlaying = ChannelInfo.m_pVoice->IsPlaying();
-		rVisChannel.m_aOutput[0] = RMS * ChannelInfo.m_aVoiceVolume[0];
-		rVisChannel.m_aOutput[1] = RMS * ChannelInfo.m_aVoiceVolume[1];
+
+		if (ChannelInfo.m_bMute)
+		{
+			rVisChannel.m_aOutput[0] = 0.0f;
+			rVisChannel.m_aOutput[1] = 0.0f;
+		}
+		else
+		{
+			const fp32 RMS = ChannelInfo.m_pVoice->GetRMS();
+			rVisChannel.m_aOutput[0] = RMS * ChannelInfo.m_aVoiceVolume[0];
+			rVisChannel.m_aOutput[1] = RMS * ChannelInfo.m_aVoiceVolume[1];
+		}
 	}
 
 	m_MutexVisFrames.Lock();

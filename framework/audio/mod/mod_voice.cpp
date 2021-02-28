@@ -158,6 +158,8 @@ F_INLINE void StepLoopBidirectional(int64& rPosition, uint8& rFlags, const int64
 // ----------------------------------------------------------------
 bool FModuleVoice::Start(uint SampleOffset)
 {
+	F_ASSERT(m_bInterpolation.is_lock_free());
+
 	if (!m_pWaveform || SampleOffset >= m_pWaveform->GetNumSamples())
 		return false;
 
@@ -238,6 +240,15 @@ void FModuleVoice::SetWaveform(const FModuleWaveform* pWaveform)
 }
 
 // ----------------------------------------------------------------
+// Function:	SetInterpolation
+// Description: N/A
+// ----------------------------------------------------------------
+void FModuleVoice::SetInterpolation(bool bInterpolation)
+{
+	m_bInterpolation = bInterpolation;
+}
+
+// ----------------------------------------------------------------
 // Function:	IsPlaying
 // Description: N/A
 // ----------------------------------------------------------------
@@ -300,7 +311,7 @@ void FModuleVoice::Mix(const FAudioMixInfo& MixInfo, fp32 OuterVolume)
 	auto Flags = m_Flags;
 	fp32 Sample;
 
-	if (m_Interpolation == FInterpolation::CUBIC)
+	if (m_bInterpolation)
 	{
 		switch (m_pWaveform->GetLoopMode())
 		{

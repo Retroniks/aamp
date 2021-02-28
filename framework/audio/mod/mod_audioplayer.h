@@ -17,10 +17,10 @@
 class FModuleSong;
 
 // ----------------------------------------------------------------
-// Struct:		FModuleFrameVis
+// Struct:		FModuleVisFrame
 // Description: N/A
 // ----------------------------------------------------------------
-struct FModuleFrameVis
+struct FModuleVisFrame
 {
 	bool m_bValid;
 	uint64 m_SampleClock;
@@ -62,7 +62,7 @@ public:
 	// Stop module
 	void Stop();
 	// Read visualization data for the given sample clock or return false if not playing
-	bool UpdateVisualization(uint64 SampleClock, FModuleFrameVis& rData);
+	bool UpdateVisualization(uint64 SampleClock, FModuleVisFrame& rData);
 
 	// Set volume in dB
 	void SetVolumeDB(float dB);
@@ -75,7 +75,7 @@ public:
 	// Set channel mute on/off
 	void SetChannelMute(int iChannel, bool bMute);
 	// Set resample interpolation
-	void SetInterpolation(FModuleVoice::FInterpolation);
+	void SetInterpolation(bool bInterpolation);
 
 	// Returns true if module is playing
 	bool IsPlaying() const { return m_bPlaying; }
@@ -98,8 +98,8 @@ private:
 
 private:
 	FArrayPOD<LChannelInfo> m_ChannelInfos;
-	FRingBuffer<int, FModuleFrameVis, 32> m_VisFrames;
-	FModuleFrameVis m_CurrentVisFrame;
+	FRingBuffer<int, FModuleVisFrame, 32> m_VisFrames;
+	FModuleVisFrame m_CurrentVisFrame;
 	FModuleReplayer m_Replayer;
 	FModuleFrame m_Frame;
 	FSubmixVoice* m_pSubmix;
