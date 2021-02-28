@@ -25,7 +25,7 @@ public:
 	FGpuContext* GetContext() { return m_pContext; }
 
 protected:
-	FAtomicPointer<FGpuContext> m_pContext;
+	atomic<FGpuContext*> m_pContext;
 };
 
 // ----------------------------------------------------------------
@@ -45,7 +45,7 @@ public:
 	void operator delete (void*) { F_BREAKPOINT; /* Call Delete to delete a GPU resource */ }
 
 protected:
-	FAtomicPointer<FGpuApiResource> m_pApiResource;
+	atomic<FGpuApiResource*> m_pApiResource;
 };
 
 // ----------------------------------------------------------------

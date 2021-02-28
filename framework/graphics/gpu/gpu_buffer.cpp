@@ -69,9 +69,9 @@ void FGpuBuffer::Create(FGpuBuffer* pReferenceBuffer, int ByteOffset, int ByteWi
 void FGpuBuffer::Destroy()
 {
 	if (m_PendingUpdate.m_bNeedFree)
-		delete [] m_PendingUpdate.m_pLocalData.Exchange(nullptr);
+		delete [] m_PendingUpdate.m_pLocalData.exchange(nullptr);
 
-	delete m_pApiResource.Exchange(nullptr);
+	delete m_pApiResource.exchange(nullptr);
 
 	m_ByteWidth = 0;
 	m_ByteOffset = 0;
@@ -112,7 +112,7 @@ void FGpuBuffer::Update(FGpuLocalDataUsage LocalDataUsage, const void* pLocalDat
 	m_PendingUpdate.m_ByteWidth = ByteWidth;
 	m_PendingUpdate.m_ByteOffset = ByteOffset;
 
-	const uint8* pOldPendingData = m_PendingUpdate.m_pLocalData.Exchange((uint8*)pLocalData);
+	const uint8* pOldPendingData = m_PendingUpdate.m_pLocalData.exchange((uint8*)pLocalData);
 	if (bOldPendingDataNeedFree)
 		delete [] pOldPendingData;
 }

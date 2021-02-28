@@ -92,7 +92,7 @@ private:
 	FMutex m_AllocMutex;
 	FGpuCommand** m_ppCommands;
 
-	FAtomic32 m_nCommands;
+	atomic<uint32> m_nCommands;
 	uint32 m_nMaxCommands;
 
 	bool m_bSubmitted;
@@ -199,7 +199,7 @@ protected:
 	FArrayInplace<mat4, F_RENDERCONTEXT_MAX_MATRICES, false> m_ViewMatStack;
 	FArrayInplace<FViewport, F_RENDERCONTEXT_MAX_VIEWPORTS, false> m_ViewportStack;
 
-	FAtomic32 m_IncrementalPriority;
+	atomic<uint32> m_IncrementalPriority;
 	FRenderContextSharedData* m_pSharedData;
 
 	FViewFrustum m_ViewFrustum;

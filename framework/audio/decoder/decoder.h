@@ -37,7 +37,7 @@ public:
 	bool IsEOF() const { return m_bEOF; }
 
 private:
-	FAtomicBool m_bReady = false;
+	atomic<bool> m_bReady = false;
 	FJobHandle m_hProduceJob;
 	fp32* m_pBuffer = nullptr;
 	uint m_nMaxFrames = 0;

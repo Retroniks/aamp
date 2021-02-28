@@ -45,7 +45,7 @@ void FGpuFramebuffer::Create(int Width, int Height)
 // ----------------------------------------------------------------
 void FGpuFramebuffer::Destroy()
 {
-	delete m_pApiResource.Exchange(nullptr);
+	delete m_pApiResource.exchange(nullptr);
 
 	for (int i = F_GPU_MAX_COLORATTACHMENTS; i--;)
 		m_ColorAttachments[i].Reset();

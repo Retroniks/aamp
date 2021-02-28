@@ -37,7 +37,7 @@ bool FAudioDecoderVoice::Stop()
 
 	m_Decoder.Close();
 
-	return FExchange(m_bPlaying, false);
+	return m_bPlaying.exchange(false);
 }
 
 // ----------------------------------------------------------------

@@ -1252,7 +1252,7 @@ int FGpuContext_OpenGL::TranslateBufferType(FGpuBufferType Type)
 // ----------------------------------------------------------------
 void FGpuContext_OpenGL::UpdateBuffer(FGpuBuffer* pBuffer)
 {
-	uint8* pLocalData = pBuffer->m_PendingUpdate.m_pLocalData.Exchange(nullptr);
+	uint8* pLocalData = pBuffer->m_PendingUpdate.m_pLocalData.exchange(nullptr);
 
 	if (!pBuffer->m_pReferenceBuffer && !pBuffer->GetApiResource())
 	{
@@ -1282,7 +1282,7 @@ void FGpuContext_OpenGL::UpdateBuffer(FGpuBuffer* pBuffer)
 // ----------------------------------------------------------------
 void FGpuContext_OpenGL::UpdateTexture(FGpuTexture* pTexture)
 {
-	void* pData = pTexture->m_pLocalData.Exchange(nullptr);
+	void* pData = pTexture->m_pLocalData.exchange(nullptr);
 
 	if ((pData || !pTexture->GetApiResource()) && pTexture->m_Width > 0 && pTexture->m_Height > 0)
 	{

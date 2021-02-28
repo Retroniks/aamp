@@ -4,6 +4,7 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/concurrency/atomic.h>
 #include "decoder.h"
 
 struct FAudioMixInfo;
@@ -36,5 +37,6 @@ private:
 
 	int m_SampleRate = 0;
 	int m_nChannels = 0;
-	bool m_bPlaying = false;
+
+	atomic<bool> m_bPlaying = false;
 };

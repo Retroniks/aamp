@@ -76,8 +76,9 @@ private:
 	FArray<FWeakPtr<FWindow>> m_Windows;
 	FUniquePtr<FInputDriver> m_InputDrv;
 	FSharedPtr<FInputState> m_InputState;
-	FAtomicBool m_bTerminate;
 	FFileLogger m_FileLogger;
 	FStepInfo m_StepInfo;
 	fp32 m_DesiredFrameTime;
+
+	atomic<bool> m_bTerminate;
 };

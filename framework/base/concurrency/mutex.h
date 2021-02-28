@@ -55,7 +55,7 @@ public:
 	void Unlock() const;
 
 private:
-	mutable FAtomic32 m_Lock;
+	mutable atomic<int> m_Lock;
 };
 
 // ----------------------------------------------------------------

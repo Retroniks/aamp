@@ -7,7 +7,7 @@
 #pragma once
 
 #include <framework/base/container/array.h>
-#include <framework/base/container/staticstring.h>
+#include <framework/base/concurrency/atomic.h>
 #include <framework/audio/base/audioutil.h>
 #include "submixvoice.h"
 
@@ -60,8 +60,7 @@ public:
 
 protected:
 	FArrayPOD<T*> m_Voices;
-	FMutex m_Mutex;
-	fp32 m_Volume = 1.0f;
+	atomic<fp32> m_Volume = 1.0f;
 };
 
 // ----------------------------------------------------------------
@@ -104,8 +103,6 @@ FVoiceGroup<T>::~FVoiceGroup()
 template <typename T>
 T* FVoiceGroup<T>::FindFreeVoice()
 {
-	F_CRITICAL_SECTION_SCOPE(m_Mutex);
-
 	for (auto pVoice : m_Voices)
 	{
 		if (!pVoice->IsPlaying())
@@ -122,7 +119,6 @@ T* FVoiceGroup<T>::FindFreeVoice()
 template <typename T>
 void FVoiceGroup<T>::SetVolumeDB(fp32 dB)
 {
-	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 	m_Volume = FAudioUtil::ConvertdB2Linear(dB);
 }
 
@@ -133,14 +129,14 @@ void FVoiceGroup<T>::SetVolumeDB(fp32 dB)
 template <typename T>
 int FVoiceGroup<T>::GetNumPlayingVoices() const
 {
-	F_CRITICAL_SECTION_SCOPE(m_Mutex);
-
 	int n = 0;
+
 	for (const auto pVoice : m_Voices)
 	{
 		if (pVoice->IsPlaying())
 			++n;
 	}
+
 	return n;
 }
 
@@ -151,10 +147,7 @@ int FVoiceGroup<T>::GetNumPlayingVoices() const
 template <typename T>
 void FVoiceGroup<T>::Mix(const FAudioMixInfo& Context, fp32 OuterVolume)
 {
-	// TODO: This is ridiculous
-	m_Mutex.Lock();
 	const fp32 Volume = m_Volume * OuterVolume;
-	m_Mutex.Unlock();
 
 	for (auto pVoice : m_Voices)
 		pVoice->Mix(Context, Volume);

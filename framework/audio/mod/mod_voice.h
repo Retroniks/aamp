@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/base/base.h>
+#include <framework/base/concurrency/atomic.h>
 
 class FModuleWaveform;
 struct FAudioMixInfo;
@@ -19,7 +19,7 @@ class FModuleVoice
 {
 public:
 	// Resample interpolation
-	enum class FInterpolation : uint8
+	enum class FInterpolation : uint32
 	{
 		NONE,
 		CUBIC
@@ -73,5 +73,6 @@ private:
 	uint8 m_ResumeFlags = 0;
 	bool m_bMute = false;
 
-	FInterpolation m_Interpolation = FInterpolation::CUBIC;
+	// Only these atomic variable can be set from main thread at any time
+	atomic<FInterpolation> m_Interpolation = FInterpolation::CUBIC; 
 };
