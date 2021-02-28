@@ -71,7 +71,7 @@ public:
 	static int GetFormatBytesPerPixel(FGpuTextureFormat);
 
 public:
-	atomic<uint8*> m_pLocalData;
+	atomic<uint8*> m_pLocalData = nullptr;
 
 	FColor128f m_LinearAverage;
 	int16 m_Width;

@@ -16,7 +16,6 @@
 class FReferenceCountBase
 {
 public:
-	FReferenceCountBase() : m_Hard(0), m_Weak(0) { }
 	virtual ~FReferenceCountBase() { }
 
 	// Increments weak reference count and returns the new value
@@ -37,9 +36,9 @@ public:
 
 private:
 	// Hard reference count
-	atomic<uint32> m_Hard;
+	atomic<uint32> m_Hard = 0;
 	// Weak reference count
-	atomic<uint32> m_Weak;
+	atomic<uint32> m_Weak = 0;
 };
 
 // ----------------------------------------------------------------

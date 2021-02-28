@@ -45,7 +45,7 @@ public:
 	void operator delete (void*) { F_BREAKPOINT; /* Call Delete to delete a GPU resource */ }
 
 protected:
-	atomic<FGpuApiResource*> m_pApiResource;
+	atomic<FGpuApiResource*> m_pApiResource = nullptr;
 };
 
 // ----------------------------------------------------------------

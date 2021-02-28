@@ -49,5 +49,5 @@ private:
 	struct FThreadImpl* GetImpl() { return (FThreadImpl*)m_aImplData; }
 	uint8 m_aImplData[64];
 
-	atomic<bool> m_bTerminate;
+	atomic<bool> m_bTerminate = false;
 };

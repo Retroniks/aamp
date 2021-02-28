@@ -78,7 +78,7 @@ private:
 	FSharedPtr<FInputState> m_InputState;
 	FFileLogger m_FileLogger;
 	FStepInfo m_StepInfo;
-	fp32 m_DesiredFrameTime;
+	fp32 m_DesiredFrameTime = 0.0f;
 
-	atomic<bool> m_bTerminate;
+	atomic<bool> m_bTerminate = false;
 };

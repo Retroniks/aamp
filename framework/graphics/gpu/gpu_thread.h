@@ -48,6 +48,6 @@ private:
 	FCondition m_QueueEmpty;
 	FCondition m_QueueNotEmpty;
 	FMutex m_QueueMutex;
-	bool m_bQueueEmpty;
-	atomic<bool> m_bReloadPrograms;
+	bool m_bQueueEmpty = false;
+	atomic<bool> m_bReloadPrograms = false;
 };

@@ -22,13 +22,11 @@ class FGpuBuffer : public FGpuResource
 
 	struct LPendingUpdate
 	{
-		atomic<uint8*> m_pLocalData;
-		int32 m_ByteOffset;
-		int32 m_ByteWidth;
-		bool m_bNeedFree;
+		atomic<uint8*> m_pLocalData = nullptr;
+		int32 m_ByteOffset = 0;
+		int32 m_ByteWidth = 0;
+		bool m_bNeedFree = false;
 	};
-
-	FGpuBuffer();
 
 public:
 	~FGpuBuffer();
@@ -53,17 +51,17 @@ public:
 
 public:
 	// If non-zero this buffer is a subset of a larger buffer
-	FGpuBuffer* m_pReferenceBuffer;
+	FGpuBuffer* m_pReferenceBuffer = nullptr;
 	// Used to update buffer content
 	LPendingUpdate m_PendingUpdate;
 	// Buffer usage
-	FGpuUsage m_Usage;
+	FGpuUsage m_Usage = F_GPU_USAGE_STATIC;
 	// Buffer type
-	FGpuBufferType m_Type;
+	FGpuBufferType m_Type = F_GPU_BUFFER_UNASSIGNED;
 	// Byte offset into reference buffer
-	int32 m_ByteOffset;
+	int32 m_ByteOffset = 0;
 	// Byffer byte width
-	int32 m_ByteWidth;
+	int32 m_ByteWidth = 0;
 };
 
 typedef FUniquePtr<FGpuBuffer, FGpuResourceDeleter> FGpuBufferUniquePtr;

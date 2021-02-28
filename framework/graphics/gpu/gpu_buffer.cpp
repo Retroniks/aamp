@@ -9,20 +9,6 @@
 #include "gpu_resource.h"
 
 // ----------------------------------------------------------------
-// Function:	FGpuBuffer
-// Description: N/A
-// ----------------------------------------------------------------
-FGpuBuffer::FGpuBuffer()
-{
-	m_Type = F_GPU_BUFFER_UNASSIGNED;
-	m_pReferenceBuffer = nullptr;
-	m_ByteWidth = 0;
-	m_ByteOffset = 0;
-	m_PendingUpdate.m_pLocalData = nullptr;
-	m_PendingUpdate.m_bNeedFree = false;
-}
-
-// ----------------------------------------------------------------
 // Function:	~FGpuBuffer
 // Description: N/A
 // ----------------------------------------------------------------

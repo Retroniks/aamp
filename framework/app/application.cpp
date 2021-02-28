@@ -18,9 +18,6 @@
 // ----------------------------------------------------------------
 FApplication::FApplication()
 {
-	m_DesiredFrameTime = 0.0f;
-	m_bTerminate = false;
-
 #ifdef F_PROFILE
 	FProfiler::Reset();
 #endif
