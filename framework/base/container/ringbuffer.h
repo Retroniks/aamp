@@ -12,80 +12,118 @@
 // Class:		FRingBuffer
 // Description: TCapacity must be a power-of-two
 // ----------------------------------------------------------------
-template <typename TIndex, typename TValue, int TCapacity>
+template <typename TValue>
 class FRingBuffer
 {
 public:
-	FRingBuffer();
+	FRingBuffer() { }
+	FRingBuffer(const FRingBuffer&) = delete;
 	~FRingBuffer() { }
+
+	// Init buffer
+	void SetMemory(TValue* pBuffer, int nCapacity);
+	// Destroy buffer
+	void ReleaseMemory();
 
 	// Remove all elements
 	void Clear();
-	// Push a new value at the end
+	// Push a new element at the end
 	void Push(const TValue&);
-	// Pop the first value and returns true or returns false if the buffer was empty
+	// Pop the first element and returns true or returns false if the buffer was empty
 	bool Pop(TValue&);
-	// Peek the first value without removing it, returns nullptr if empty
-	TValue* Peek();
-	// Discard the first value
+	// Discard the first element and returns true if successful
 	bool Discard();
+	// Peek the first element without removing it, returns nullptr if empty
+	TValue* Peek();
 
 	// Returns true if empty
 	bool IsEmpty() const { return m_iReadHead == m_iWriteHead; }
+	// Returns number of free slots
+	int GetNumFree() const { return m_nCapacity - (m_iWriteHead - m_iReadHead); }
 	// Returns number of stored values
 	int GetNumStored() const { return m_iWriteHead - m_iReadHead; }
-	// Returns number of free slots
-	int GetNumFree() const { return TCapacity - (m_iWriteHead - m_iReadHead); }
 
 private:
-	TIndex m_iReadHead;
-	TIndex m_iWriteHead;
-	TValue m_aBuffer[TCapacity];
+	int m_nCapacity = 0;
+	int m_iReadHead = 0;
+	int m_iWriteHead = 0;
+	TValue* m_pBuffer = nullptr;
 };
 
 // ----------------------------------------------------------------
-// Function:	FRingBuffer
+// Function:	SetMemory
 // Description: N/A
 // ----------------------------------------------------------------
-template <typename TIndex, typename TValue, int TCapacity>
-FRingBuffer<TIndex, TValue, TCapacity>::FRingBuffer()
-	: m_iReadHead(0)
-	, m_iWriteHead(0)
+template <typename TValue>
+void FRingBuffer<TValue>::SetMemory(TValue* pBuffer, int nCapacity)
 {
-	F_ASSERT_STATIC(TCapacity > 1 && !(TCapacity & (TCapacity - 1))); // TCapacity must be a power-of-two
+	F_ASSERT_MSG(nCapacity > 1 && !(nCapacity & (nCapacity - 1)), "TCapacity must be a power-of-two");
+
+	m_pBuffer = pBuffer;
+	m_nCapacity = nCapacity;
+}
+
+// ----------------------------------------------------------------
+// Function:	ReleaseMemory
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename TValue>
+void FRingBuffer<TValue>::ReleaseMemory()
+{
+	m_pBuffer = nullptr;
+	m_nCapacity = 0;
+	m_iReadHead = 0;
+	m_iWriteHead = 0;
 }
 
 // ----------------------------------------------------------------
 // Function:	Clear
 // Description: N/A
 // ----------------------------------------------------------------
-template <typename TIndex, typename TValue, int TCapacity>
-void FRingBuffer<TIndex, TValue, TCapacity>::Clear()
+template <typename TValue>
+void FRingBuffer<TValue>::Clear()
 {
-	m_iReadHead = m_iWriteHead = 0;
+	m_iReadHead = 0;
+	m_iWriteHead = 0;
 }
 
 // ----------------------------------------------------------------
 // Function:	Push
 // Description: N/A
 // ----------------------------------------------------------------
-template <typename TIndex, typename TValue, int TCapacity>
-void FRingBuffer<TIndex, TValue, TCapacity>::Push(const TValue& Value)
+template <typename TValue>
+void FRingBuffer<TValue>::Push(const TValue& Value)
 {
-	F_ASSERT(m_iWriteHead - m_iReadHead < TCapacity);
-	m_aBuffer[m_iWriteHead++ & (TCapacity - 1)] = Value;
+	F_ASSERT(m_iWriteHead - m_iReadHead < m_nCapacity);
+	m_pBuffer[m_iWriteHead++ & (m_nCapacity - 1)] = Value;
 }
 
 // ----------------------------------------------------------------
 // Function:	Pop
 // Description: N/A
 // ----------------------------------------------------------------
-template <typename TIndex, typename TValue, int TCapacity>
-bool FRingBuffer<TIndex, TValue, TCapacity>::Pop(TValue& rValue)
+template <typename TValue>
+bool FRingBuffer<TValue>::Pop(TValue& rValue)
 {
 	if (m_iWriteHead > m_iReadHead)
 	{
-		rValue = m_aBuffer[m_iReadHead++ & (TCapacity - 1)];
+		rValue = m_pBuffer[m_iReadHead++ & (m_nCapacity - 1)];
+		return true;
+	}
+
+	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	Discard
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename TValue>
+bool FRingBuffer<TValue>::Discard()
+{
+	if (m_iWriteHead > m_iReadHead)
+	{
+		m_iReadHead++;
 		return true;
 	}
 
@@ -96,27 +134,75 @@ bool FRingBuffer<TIndex, TValue, TCapacity>::Pop(TValue& rValue)
 // Function:	Peek
 // Description: N/A
 // ----------------------------------------------------------------
-template <typename TIndex, typename TValue, int TCapacity>
-TValue* FRingBuffer<TIndex, TValue, TCapacity>::Peek()
+template <typename TValue>
+TValue* FRingBuffer<TValue>::Peek()
 {
 	if (m_iWriteHead > m_iReadHead)
-		return &m_aBuffer[m_iReadHead & (TCapacity - 1)];
+		return &m_pBuffer[m_iReadHead & (m_nCapacity - 1)];
 
 	return nullptr;
 }
 
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 // ----------------------------------------------------------------
-// Function:	Discard
+// Class:		FRingBufferInplace
 // Description: N/A
 // ----------------------------------------------------------------
-template <typename TIndex, typename TValue, int TCapacity>
-bool FRingBuffer<TIndex, TValue, TCapacity>::Discard()
+template <typename TValue, int TCapacity>
+class FRingBufferInplace : public FRingBuffer<TValue>
 {
-	if (m_iWriteHead > m_iReadHead)
-	{
-		m_iReadHead++;
-		return true;
-	}
+	static_assert(TCapacity > 1 && !(TCapacity & (TCapacity - 1)), "TCapacity must be a power-of-two");
 
-	return false;
+public:
+	FRingBufferInplace() { FRingBuffer::SetMemory(m_aBuffer, TCapacity); }
+
+private:
+	TValue m_aBuffer[TCapacity];
+};
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ----------------------------------------------------------------
+// Class:		FRingBufferHeap
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename TValue>
+class FRingBufferHeap : public FRingBuffer<TValue>
+{
+public:
+	~FRingBufferHeap() { Free(); }
+
+	void Alloc(int nCapacity);
+	void Free();
+
+private:
+	TValue* m_pHeapBuffer = nullptr;
+};
+
+// ----------------------------------------------------------------
+// Function:	Alloc
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename TValue>
+void FRingBufferHeap<TValue>::Alloc(int nCapacity)
+{
+	F_ASSERT(m_pHeapBuffer == nullptr);
+
+	m_pHeapBuffer = new TValue [nCapacity];
+
+	FRingBuffer::SetMemory(m_pHeapBuffer, nCapacity);
+}
+
+// ----------------------------------------------------------------
+// Function:	Free
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename TValue>
+void FRingBufferHeap<TValue>::Free()
+{
+	FRingBuffer::ReleaseMemory();
+
+	delete [] m_pHeapBuffer;
+	m_pHeapBuffer = nullptr;
 }

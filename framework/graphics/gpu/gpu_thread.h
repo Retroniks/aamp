@@ -44,7 +44,7 @@ public:
 	virtual void VirtualEntry() override;
 
 private:
-	FRingBuffer<int, LSubmitInfo, 128> m_Queue;
+	FRingBufferInplace<LSubmitInfo, 128> m_Queue;
 	FCondition m_QueueEmpty;
 	FCondition m_QueueNotEmpty;
 	FMutex m_QueueMutex;

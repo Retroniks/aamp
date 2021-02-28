@@ -123,6 +123,9 @@ void FModuleAudioPlayer::SetVisualize(bool bVisualize)
 {
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
+	if (bVisualize)
+		m_VisFrames.Alloc(64);
+
 	m_bVisualize = bVisualize;
 }
 

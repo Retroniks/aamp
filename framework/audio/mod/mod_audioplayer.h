@@ -98,7 +98,7 @@ private:
 
 private:
 	FArrayPOD<LChannelInfo> m_ChannelInfos;
-	FRingBuffer<int, FModuleVisFrame, 32> m_VisFrames;
+	FRingBufferHeap<FModuleVisFrame> m_VisFrames;
 	FModuleVisFrame m_CurrentVisFrame;
 	FModuleReplayer m_Replayer;
 	FModuleFrame m_Frame;
