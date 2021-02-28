@@ -15,10 +15,12 @@
 // Visualization modes
 enum
 {
-	A_VIS_BAR		= F_BIT(0),
-	A_VIS_PEAK		= F_BIT(1),
-	A_VIS_STRIPE	= F_BIT(2)
+	A_VISUALIZATION_BAR		= F_BIT(0),
+	A_VISUALIZATION_PEAK	= F_BIT(1),
+	A_VISUALIZATION_STRIPE	= F_BIT(2)
 };
+
+class FAudioDriver;
 
 // ----------------------------------------------------------------
 // Class:		APatternVis
@@ -35,7 +37,7 @@ public:
 	APatternVis() { Clear(); }
 
 	void Clear();
-	void Update(const FModuleSong*, const FModuleFlowState&);
+	void Update(const FModuleSong*, const FModuleState&);
 
 	int GetNumRows() const { return m_nRows; }
 	int GetNumChannels() const { return m_nChannels; }
@@ -70,25 +72,25 @@ class AChannelView : public FFillLayout
 public:
 	AChannelView();
 
-	void Initialize(FModuleAudioPlayer*, const FModuleInfo*);
+	void Initialize(FAudioDriver* pAudioDriver, FModuleAudioPlayer*, const FModuleInfo*);
 	void UpdatePlayerState();
 	void SetVisualization(int Visualization) { m_Visualization = Visualization; }
 
 	virtual void Paint(const FStyleSheet*, FCanvas*, const FCanvasRect&, int PaintFlags) const override;
 	virtual bool OnMouseDoubleClick(const FInputState&, int Button) override;
 
-	const FModuleFlowState& GetFlowState() const { return m_FlowState; }
+	const FModuleState& GetState() const { return m_FrameVis.m_State; }
 
 private:
-	FModuleAudioPlayer* m_pPlayer;
-	const FModuleInfo* m_pInfo;
+	FAudioDriver* m_pAudioDriver = nullptr;
+	FModuleAudioPlayer* m_pPlayer = nullptr;
+	FModuleInfo const* m_pInfo = nullptr;
 	FGpuAttrib m_Attrib;
-	int m_Visualization;
+	int m_Visualization = 0;
 
-	bool m_bPlaying;
+	bool m_bPlaying = false;
 	APatternVis m_PatternVis;
-	FModuleFlowState m_FlowState;
-	FModuleAudioPlayer::LChannelInfo m_aChannelInfo[F_MOD_MAX_CHANNELS];
+	FModuleVisFrame m_FrameVis;
 
 	mutable FArrayPOD<LChannelVisInfo> m_ChannelVisInfo;
 };

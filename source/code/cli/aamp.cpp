@@ -116,6 +116,7 @@ private:
 
 	FSharedPtr<FAudioDriver> m_AudioDriver;
 	FUniquePtr<FModuleAudioPlayer> m_Player;
+	FModuleVisFrame m_FrameVis;
 	FModuleSong m_Song;
 	FModuleInfo m_Info;
 	FString m_FindFilter;
@@ -236,6 +237,7 @@ bool AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
 	m_Player.Reset(new FModuleAudioPlayer(m_AudioDriver->GetMixer().GetMasterSubmixVoice()));
 	m_Player->SetMono(m_CommandLine.GetSwitch(SWITCH_MONO));
 	m_Player->SetLoopMode(m_CommandLine.GetSwitch(SWITCH_NO_LOOP) ? FModuleLoopMode::NEVER : FModuleLoopMode::AUTO);
+	m_Player->SetVisualize(true);
 
 	// Play first song
 	PlayFirstSong();
@@ -716,16 +718,19 @@ void AMoudlePlayerApp::PrintPlayback()
 		m_bRenderPlaybackFrame = false;
 	}
 
-	// Flow statistics
+	// State statistics
 	{
 		FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
 
-		const FModuleFlowState& FlowState = m_Player->GetFlow();
-		const int Row = FlowState.GetLastRow();
-		const int Pos = FlowState.GetOrder();
-		const int Speed = FlowState.GetSpeed();
-		const int Tempo = FlowState.GetTempo();
-		const int Pattern = FlowState.GetPattern();
+		const auto SampleClock = m_AudioDriver->GetMixer().GetSampleClock();
+		m_Player->UpdateVisualization(SampleClock, m_FrameVis);
+
+		const FModuleState& State = m_FrameVis.m_State;
+		const int Row = State.GetLastRow();
+		const int Pos = State.GetOrder();
+		const int Speed = State.GetSpeed();
+		const int Tempo = State.GetTempo();
+		const int Pattern = State.GetPattern();
 
 		FTerminalUtil::SetCursorPosition(4, 5);
 		printf("%.3X", Row);
@@ -758,29 +763,29 @@ void AMoudlePlayerApp::PrintPlayback()
 	for (int iChannel = 0; iChannel < nChannels; iChannel++)
 	{
 		// Voice pan and volume from 0 to 128
-		int VoicePan128;
-		int VoiceVolume128;
+		int VoicePan128 = 0;
+		int VoiceVolume128 = 0;
 
 		// Lock player to get voice info
-		m_Player->Lock();
-		{
-			if (!m_Player->IsPlaying())
-			{
-				// Song stopped playing during this rendering loop, abort
-				m_Player->Unlock();
-				return;
-			}
+		//m_Player->Lock();
+		//{
+		//	if (!m_Player->IsPlaying())
+		//	{
+		//		// Song stopped playing during this rendering loop, abort
+		//		m_Player->Unlock();
+		//		return;
+		//	}
 
-			// Voice pan and volume from 0 to 128
-			const auto ChannelInfo = m_Player->GetChannelInfo(iChannel);
-			if (ChannelInfo.m_VolumeL > 0 ||ChannelInfo.m_VolumeR > 0)
-				VoicePan128 = 64 + 64 * (ChannelInfo.m_VolumeL - ChannelInfo.m_VolumeR) / FMax(ChannelInfo.m_VolumeL, ChannelInfo.m_VolumeR);
-			else
-				VoicePan128 = 64;
-			//VoicePan128 = (8192 + ChannelInfo.m_VolumeL - ChannelInfo.m_VolumeR) >> 7;
-			VoiceVolume128 = FMax(ChannelInfo.m_VolumeL, ChannelInfo.m_VolumeR) >> 6;
-		}
-		m_Player->Unlock();
+		//	// Voice pan and volume from 0 to 128
+		//	const auto ChannelInfo = m_Player->GetChannelInfo(iChannel);
+		//	if (ChannelInfo.m_VolumeL > 0 ||ChannelInfo.m_VolumeR > 0)
+		//		VoicePan128 = 64 + 64 * (ChannelInfo.m_VolumeL - ChannelInfo.m_VolumeR) / FMax(ChannelInfo.m_VolumeL, ChannelInfo.m_VolumeR);
+		//	else
+		//		VoicePan128 = 64;
+		//	//VoicePan128 = (8192 + ChannelInfo.m_VolumeL - ChannelInfo.m_VolumeR) >> 7;
+		//	VoiceVolume128 = FMax(ChannelInfo.m_VolumeL, ChannelInfo.m_VolumeR) >> 6;
+		//}
+		//m_Player->Unlock();
 
 		// Calculate panning and fraction
 		const int VoicePanScaled = VoicePan128 * nPanScales + nPanScales/2;
@@ -913,7 +918,7 @@ void AMoudlePlayerApp::RunRegressionTests()
 			Replayer.SetLoopMode(FModuleLoopMode::NEVER);
 			Replayer.Load(&Song);
 
-			const FModuleFlowState& FlowState = Frame.m_FlowState;
+			const FModuleState& State = Frame.m_State;
 
 			while (Replayer.RenderFrame(Frame))
 			{
@@ -953,7 +958,7 @@ void AMoudlePlayerApp::RunRegressionTests()
 					}
 				}
 
-				Log += FStringFormat("ROW:%.2X ORD:%.2X PAT:%.2X SPD:%.2i BPM:%.3i", FlowState.GetLastRow(), FlowState.GetOrder(), FlowState.GetPattern(), FlowState.GetSpeed(), FlowState.GetTempo());
+				Log += FStringFormat("ROW:%.2X ORD:%.2X PAT:%.2X SPD:%.2i BPM:%.3i", State.GetLastRow(), State.GetOrder(), State.GetPattern(), State.GetSpeed(), State.GetTempo());
 
 				for (int iChannel = 0; iChannel < Channels.GetNum(); iChannel++)
 				{

@@ -9,6 +9,7 @@ Unit:Using("../framework/driver/gpu_opengl_sdl")
 Unit:Using("../framework/driver/audio_portaudio")
 Unit:Using("../framework/driver/audio_miniaudio")
 Unit:Using("../framework/driver/audio_stub")
+Unit:Using("../framework/driver/audio_sdl")
 
 function Unit:Init()
 	self.executable = true

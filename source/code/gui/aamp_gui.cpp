@@ -17,6 +17,7 @@
 #include "aamp_gui.h"
 
 F_CLASS_LINK(FInputDriver_SDL);
+F_CLASS_LINK(FAudioDriver_SDL);
 F_CLASS_LINK(FAudioDriver_PortAudio);
 F_CLASS_LINK(FAudioDriver_MiniAudio);
 F_CLASS_LINK(FGpuContext_OpenGL3_SDL);
@@ -41,7 +42,7 @@ const FCommandLine::LDeclaration g_CommandLineDecl =
 	g_aSwitchDecls, F_STATICARRAYLENGTH(g_aSwitchDecls)
 };
 
-const FStaticString g_aAudioDrivers[] = { "FAudioDriver_MiniAudio", "FAudioDriver_PortAudio" };
+const FStaticString g_aAudioDrivers[] = { "FAudioDriver_MiniAudio", "FAudioDriver_PortAudio", "FAudioDriver_SDL" };
 
 // ----------------------------------------------------------------
 // Function:	Initialize
@@ -339,7 +340,7 @@ void AModulePlayerGUIApp::ApplyInterpolation()
 			else if (pSong->IsTracker(FModuleSong::TRACKER_ST3))
 				bInterpolation = bS3MInterpolation;
 
-			m_Player->SetInterpolation(bInterpolation ? FModuleVoice::FInterpolation::CUBIC : FModuleVoice::FInterpolation::NONE);
+			m_Player->SetInterpolation(bInterpolation);
 		}
 	}
 }
@@ -450,9 +451,9 @@ void AModulePlayerGUIApp::ApplyPreferences()
 	switch (Visualization)
 	{
 	case 0: ChannelView->SetVisualization(0); break;
-	case 1: ChannelView->SetVisualization(A_VIS_BAR); break;
-	case 2: ChannelView->SetVisualization(A_VIS_BAR | A_VIS_PEAK); break;
-	case 3: ChannelView->SetVisualization(A_VIS_STRIPE); break;
+	case 1: ChannelView->SetVisualization(A_VISUALIZATION_BAR); break;
+	case 2: ChannelView->SetVisualization(A_VISUALIZATION_BAR | A_VISUALIZATION_PEAK); break;
+	case 3: ChannelView->SetVisualization(A_VISUALIZATION_STRIPE); break;
 	}
 }
 
@@ -546,6 +547,7 @@ bool AModulePlayerGUIApp::ApplyAudioDriverChanges()
 
 	// Create replayer
 	m_Player.Reset(new FModuleAudioPlayer(rMixer.GetMasterSubmixVoice()));
+	m_Player->SetVisualize(true);
 
 	// Initialize mainframe audio
 	m_MainFrame->OnInitializeAudio(m_AudioDriver.GetPtr(), m_Player.GetPtr(), &m_DecoderVoiceGroup->GetVoice(0));

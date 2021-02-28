@@ -13,7 +13,7 @@
 const FPath& AGetUserProfileDirectory()
 {
 #ifdef F_PLATFORM_WINDOWS
-	static const FPath UserProfilePath = FPath::ConstructDirectory(FStringTools::ExpandEnvironmentVariables("%USERPROFILE%/aamp/"));
+	static const FPath UserProfilePath = FPath::ConstructDirectory(FStringTools::ExpandEnvironmentVariables("%APPDATA%/aamp/"));
 #else
 	static const FPath UserProfilePath = FPath::ConstructDirectory(FStringTools::ExpandEnvironmentVariables("%HOME%/.config/aamp/"));
 #endif

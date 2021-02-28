@@ -28,7 +28,8 @@ sequential:
 		"Type": "ComboBox",
 		"Values": [
 			"MiniAudio",
-			"PortAudio"
+			"PortAudio",
+                        "SDL"
 		]
 	}
 },

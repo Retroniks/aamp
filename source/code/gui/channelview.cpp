@@ -7,6 +7,7 @@
 #include <framework/base/system/system.h>
 #include <framework/ui/ui_stylesheet.h>
 #include <framework/input/inputdrv.h>
+#include <framework/audio/base/audiodrv.h>
 #include <framework/audio/mod/mod_voice.h>
 #include <framework/audio/mod/mod_audioplayer.h>
 #include <framework/graphics/text/textprocessor.h>
@@ -64,11 +65,11 @@ void APatternVis::Clear()
 // Function:	Update
 // Description: N/A
 // ----------------------------------------------------------------
-void APatternVis::Update(const FModuleSong* pSong, const FModuleFlowState& FlowState)
+void APatternVis::Update(const FModuleSong* pSong, const FModuleState& State)
 {
 	static const char* aNotes[12] = { "C-%X", "C#%X", "D-%X", "D#%X", "E-%X", "F-%X", "F#%X", "G-%X", "G#%X", "A-%X", "A#%X", "B-%X" };
 
-	const int iPlayingPattern = FlowState.GetPattern();
+	const int iPlayingPattern = State.GetPattern();
 	if (iPlayingPattern == m_iPattern)
 		return;
 
@@ -98,7 +99,7 @@ void APatternVis::Update(const FModuleSong* pSong, const FModuleFlowState& FlowS
 // Function:	AChannelView
 // Description: N/A
 // ----------------------------------------------------------------
-AChannelView::AChannelView() : m_pPlayer(nullptr), m_pInfo(nullptr), m_Visualization(0), m_bPlaying(false)
+AChannelView::AChannelView()
 {
 	m_Attrib.SetProgram("vu");
 	m_Attrib.SetBlendMode(F_GPU_BLENDMODE_ALPHABLEND);
@@ -108,10 +109,11 @@ AChannelView::AChannelView() : m_pPlayer(nullptr), m_pInfo(nullptr), m_Visualiza
 // Function:	Initialize
 // Description: N/A
 // ----------------------------------------------------------------
-void AChannelView::Initialize(FModuleAudioPlayer* pPlayer, const FModuleInfo* pInfo)
+void AChannelView::Initialize(FAudioDriver* pAudioDriver, FModuleAudioPlayer* pPlayer, const FModuleInfo* pInfo)
 {
-	m_bPlaying = false;
+	m_pAudioDriver = pAudioDriver;
 	m_pPlayer = pPlayer;
+	m_bPlaying = false;
 	m_pInfo = pInfo;
 	m_PatternVis.Clear();
 
@@ -131,24 +133,14 @@ void AChannelView::UpdatePlayerState()
 
 	m_bPlaying = false;
 
-	if (m_pPlayer)
+	if (m_pPlayer && m_pPlayer->IsPlaying())
 	{
-		m_pPlayer->Lock();
+		const auto SampleClock = m_pAudioDriver->GetMixer().GetSampleClock();
 
-		if (m_pPlayer->IsPlaying() && m_pPlayer->HasPlayedFirstFrame())
-		{
-			m_bPlaying = true;
-			m_FlowState = m_pPlayer->GetFlow();
-			F_ASSERT(m_FlowState.GetSpeed() > 0);
-
-			for (int i = m_pPlayer->GetNumChannels(); i--;)
-				m_aChannelInfo[i] = m_pPlayer->GetChannelInfo(i);
-		}
-
-		m_pPlayer->Unlock();
+		m_bPlaying = m_pPlayer->UpdateVisualization(SampleClock, m_FrameVis);
 
 		if (m_bPlaying)
-			m_PatternVis.Update(m_pPlayer->GetSong(), m_FlowState);
+			m_PatternVis.Update(m_pPlayer->GetSong(), m_FrameVis.m_State);
 
 		if (m_bPlaying != bWasPlaying)
 			Repaint();
@@ -166,6 +158,7 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 
 	F_ASSERT(m_pPlayer != nullptr);
 
+	const FModuleState& State = m_FrameVis.m_State;
 	const FColor32& ColorNote = pStyleSheet->GetColor("NOTE");
 	const FColor32& ColorNoteLight = pStyleSheet->GetColor("NOTELIGHT");
 	const FColor32& ColorNoteCurrent = pStyleSheet->GetColor("NOTECURRENT");
@@ -188,7 +181,7 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 
 	for (int iChannel = 0; iChannel < nChannels; iChannel++)
 	{
-		if (m_Visualization & A_VIS_STRIPE)
+		if (m_Visualization & A_VISUALIZATION_STRIPE)
 			pCanvas->PaintRect(ChannelRect, ColorChannelBackground0);
 		else
 			pCanvas->PaintRect(ChannelRect, (iChannel & 1) ? ColorChannelBackground1 : ColorChannelBackground0);
@@ -206,9 +199,7 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 
 		for (int iChannel = 0; iChannel < nChannels; iChannel++)
 		{
-			const FModuleAudioPlayer::LChannelInfo& ChannelInfo = m_aChannelInfo[iChannel];
-			const FModuleVoice* pVoice = ChannelInfo.m_pVoice;
-			const bool bVoicePlaying = pVoice && pVoice->IsPlaying();
+			const auto& ChannelInfo = m_FrameVis.m_aChannels[iChannel];
 
 			LChannelVisInfo& rVisInfo = m_ChannelVisInfo[iChannel];
 
@@ -217,17 +208,16 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 			ColorVisualization.LerpTo(ColorVisualization1, ChannelInfo.m_NoteAge / (ChannelInfo.m_NoteAge + 16.0f));
 
 			int aEnvelope[2] = { 0, 0 };
-			if (bVoicePlaying)
+			if (ChannelInfo.m_bPlaying)
 			{
-				const fp32 RMS = pVoice->GetRMS();
-				aEnvelope[0] = int(FMath::Sqrt(RMS * pVoice->GetVolume(0)) * 255 + 0.5f);
-				aEnvelope[1] = int(FMath::Sqrt(RMS * pVoice->GetVolume(1)) * 255 + 0.5f);
+				aEnvelope[0] = int(FMath::Sqrt(ChannelInfo.m_aOutput[0]) * 255 + 0.5f);
+				aEnvelope[1] = int(FMath::Sqrt(ChannelInfo.m_aOutput[1]) * 255 + 0.5f);
 			}
 
 			rVisInfo.m_aSmoothEnvelope[0] = (rVisInfo.m_aSmoothEnvelope[0] + aEnvelope[0]) >> 1;
 			rVisInfo.m_aSmoothEnvelope[1] = (rVisInfo.m_aSmoothEnvelope[1] + aEnvelope[1]) >> 1;
 
-			if (m_Visualization & A_VIS_BAR)
+			if (m_Visualization & A_VISUALIZATION_BAR)
 			{
 				if (rVisInfo.m_aSmoothEnvelope[0] > 0)
 				{
@@ -247,7 +237,7 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 				}
 			}
 
-			if (m_Visualization & A_VIS_PEAK)
+			if (m_Visualization & A_VISUALIZATION_PEAK)
 			{
 				const FTime Time = FSystem::GetTime();
 
@@ -257,7 +247,10 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 					rVisInfo.m_PeakLTime = Time;
 				}
 				else if (rVisInfo.m_PeakL > 0)
+				{
 					rVisInfo.m_PeakL -= PeakFalloff(Time, rVisInfo.m_PeakLTime);
+					rVisInfo.m_PeakL = FMax(rVisInfo.m_PeakL, (fp32)aEnvelope[0]);
+				}
 
 				if (rVisInfo.m_aSmoothEnvelope[1] > rVisInfo.m_PeakR)
 				{
@@ -265,7 +258,10 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 					rVisInfo.m_PeakRTime = Time;
 				}
 				else if (rVisInfo.m_PeakR > 0)
+				{
 					rVisInfo.m_PeakR -= PeakFalloff(Time, rVisInfo.m_PeakRTime);
+					rVisInfo.m_PeakR = FMax(rVisInfo.m_PeakL, (fp32)aEnvelope[1]);
+				}
 
 				if (rVisInfo.m_PeakL > 0)
 				{
@@ -279,7 +275,7 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 				}
 			}
 
-			if (m_Visualization & A_VIS_STRIPE)
+			if (m_Visualization & A_VISUALIZATION_STRIPE)
 			{
 				const int HalfWidth = ChannelRect.GetWidth() >> 1;
 
@@ -311,15 +307,14 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 		FCanvasRect TextRect = ChannelRect;
 		TextRect.TranslateTop(FontSize * 2 - 1);
 
-		const FModuleFlowState& FlowState = m_FlowState;
 		const int nVisibleRows = TextRect.GetHeight() /	FontSize;
-		const int PlayingRow = FlowState.GetLastRow();
+		const int PlayingRow = State.GetLastRow();
 		const int StartRow = PlayingRow - nVisibleRows/2;
 		const int EndRow = PlayingRow + nVisibleRows/2;
 		const int nRows = m_PatternVis.GetNumRows();
 
 		FColor32 TextColor;
-		TextRect.Translate(0, -FontSize * FlowState.GetLastTick() / FlowState.GetSpeed());
+		TextRect.Translate(0, -FontSize * State.GetLastTick() / State.GetSpeed());
 
 		for (int i = StartRow; i < EndRow; i++)
 		{
@@ -336,10 +331,10 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 
 				if (iChannel != -1)
 				{
-					const FModuleAudioPlayer::LChannelInfo& ChannelInfo = m_aChannelInfo[iChannel];
+					const bool bMuted = false;//m_aChannelInfo[iChannel].m_bMuted;
 					const int iNote = i * nChannels + iChannel;
 
-					pCanvas->PaintText(TextRect, m_PatternVis.GetNoteText(iNote), pFont, ChannelInfo.m_bMute ? ColorChannelMuted : TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);
+					pCanvas->PaintText(TextRect, m_PatternVis.GetNoteText(iNote), pFont, bMuted ? ColorChannelMuted : TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);
 				}
 				else if (i <= 256)
 					pCanvas->PaintText(TextRect, g_aRowStrings[i], pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);
@@ -352,18 +347,18 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 
 		if (iChannel != -1)
 		{
-			const FModuleAudioPlayer::LChannelInfo& ChannelInfo = m_aChannelInfo[iChannel];
+			const auto& ChannelInfo = m_FrameVis.m_aChannels[iChannel];
 
-			if (!ChannelInfo.m_bMute)
+			if (!m_pPlayer->IsChannelMuted(iChannel))
 			{
-				const FModuleVoice* pVoice = ChannelInfo.m_pVoice;
-				const bool bVoicePlaying = pVoice && pVoice->IsPlaying();
-				TextColor = (bVoicePlaying && (ChannelInfo.m_VolumeL > 0 || ChannelInfo.m_VolumeR > 0)) ? ColorChannelOn : ColorChannelOff;
+				const bool bVoicePlayingWithVolume = ChannelInfo.m_bPlaying && (ChannelInfo.m_aOutput[0] > 0 || ChannelInfo.m_aOutput[0] > 0);
+				TextColor = bVoicePlayingWithVolume ? ColorChannelOn : ColorChannelOff;
 				pCanvas->PaintText(ChannelRect, FStringFormat("%.2i", iChannel), pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);
 			}
 			else
+			{
 				pCanvas->PaintText(ChannelRect, "XX", pFont, ColorChannelMuted, F_TEXTSTYLE_ALIGN_H_CENTER);
-
+			}
 		}
 
 		ChannelRect.Translate(ChannelRect.GetWidth(), 0);

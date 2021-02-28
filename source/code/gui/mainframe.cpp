@@ -377,15 +377,15 @@ void AMainFrame::UpdateApp()
 
 	m_ChannelView->UpdatePlayerState();
 
-	if (m_bPlaying)
+	if (m_pPlayer->IsPlaying())
 	{
-		const FModuleFlowState& FlowState = m_ChannelView->GetFlowState();
+		const FModuleState& State = m_ChannelView->GetState();
 
 		m_PlaybackInfoWidget->SetText(FStringFormat(
 			"Order:%.2i/%.2i Pat:%.2i/%.2i Spd:%.02X BPM:%i",
-			FlowState.GetOrder(), m_Song.GetNumOrders() - 1,
-			FlowState.GetPattern(), m_Song.GetNumPatterns() - 1,
-			FlowState.GetSpeed(), FlowState.GetTempo()
+			State.GetOrder(), m_Song.GetNumOrders() - 1,
+			State.GetPattern(), m_Song.GetNumPatterns() - 1,
+			State.GetSpeed(), State.GetTempo()
 		));
 	}
 }
@@ -400,7 +400,7 @@ void AMainFrame::OnInitializeAudio(FAudioDriver* pAudioDriver, FModuleAudioPlaye
 	m_pPlayer = pPlayer;
 	m_pDecoderVoice = pDecoderVoice;
 
-	m_ChannelView->Initialize(m_pPlayer, &m_Info);
+	m_ChannelView->Initialize(m_pAudioDriver, m_pPlayer, &m_Info);
 }
 
 // ----------------------------------------------------------------
@@ -415,7 +415,7 @@ void AMainFrame::OnShutdownAudio()
 	m_pPlayer = nullptr;
 	m_pDecoderVoice = nullptr;
 
-	m_ChannelView->Initialize(nullptr, &m_Info);
+	m_ChannelView->Initialize(nullptr, nullptr, &m_Info);
 }
 
 // ----------------------------------------------------------------
@@ -467,7 +467,7 @@ void AMainFrame::RefreshSongWidgets()
 
 	GetUserInterface()->LockMutex();
 
-	m_ChannelView->Initialize(m_pPlayer, &m_Info);
+	m_ChannelView->Initialize(m_pAudioDriver, m_pPlayer, &m_Info);
 	m_CommentWidget->SetText(m_Info.m_Comment);
 	m_ModuleNameWidget->SetText(m_Info.m_Name);
 	m_TrackerNameWidget->SetText(m_Info.m_TrackerName);
@@ -741,6 +741,10 @@ void AMainFrame::Play(bool bScrollTo)
 			if (bScrollTo)
 				m_PlaylistWidget->ScrollTo(Item);
 		}
+	}
+	else
+	{
+		FLog::Error("[aamp] Failed to open song '%s'", m_LastSongPath.GetPtr());
 	}
 }
 
