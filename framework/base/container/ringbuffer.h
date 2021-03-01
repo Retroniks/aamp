@@ -44,9 +44,9 @@ public:
 	int GetNumStored() const { return m_iWriteHead - m_iReadHead; }
 
 private:
-	int m_nCapacity = 0;
-	int m_iReadHead = 0;
-	int m_iWriteHead = 0;
+	uint m_nCapacity = 0;
+	uint m_iReadHead = 0;
+	uint m_iWriteHead = 0;
 	TValue* m_pBuffer = nullptr;
 };
 
@@ -155,7 +155,7 @@ class FRingBufferInplace : public FRingBuffer<TValue>
 	static_assert(TCapacity > 1 && !(TCapacity & (TCapacity - 1)), "TCapacity must be a power-of-two");
 
 public:
-	FRingBufferInplace() { FRingBuffer::SetMemory(m_aBuffer, TCapacity); }
+	FRingBufferInplace() { FRingBuffer<TValue>::SetMemory(m_aBuffer, TCapacity); }
 
 private:
 	TValue m_aBuffer[TCapacity];
@@ -191,7 +191,7 @@ void FRingBufferHeap<TValue>::Alloc(int nCapacity)
 
 	m_pHeapBuffer = new TValue [nCapacity];
 
-	FRingBuffer::SetMemory(m_pHeapBuffer, nCapacity);
+	FRingBuffer<TValue>::SetMemory(m_pHeapBuffer, nCapacity);
 }
 
 // ----------------------------------------------------------------
@@ -201,7 +201,7 @@ void FRingBufferHeap<TValue>::Alloc(int nCapacity)
 template <typename TValue>
 void FRingBufferHeap<TValue>::Free()
 {
-	FRingBuffer::ReleaseMemory();
+	FRingBuffer<TValue>::ReleaseMemory();
 
 	delete [] m_pHeapBuffer;
 	m_pHeapBuffer = nullptr;

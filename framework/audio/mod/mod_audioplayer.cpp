@@ -125,6 +125,8 @@ void FModuleAudioPlayer::SetVisualize(bool bVisualize)
 
 	if (bVisualize)
 		m_VisFrames.Alloc(64);
+	else
+		m_VisFrames.Free();
 
 	m_bVisualize = bVisualize;
 }
