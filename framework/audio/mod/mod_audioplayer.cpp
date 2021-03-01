@@ -335,14 +335,12 @@ void FModuleAudioPlayer::ProduceVisualizationData(uint64 SampleClock)
 
 	m_MutexVisFrames.Lock();
 
-	// Check for full buffer
-	if (m_VisFrames.GetNumFree() == 0)
-	{
-		FLog::Warning("[FModuleAudioPlayer] Visualization buffer is full, dropping oldest");
-		m_VisFrames.Discard();
-	}
-
-	m_VisFrames.Push(Vis);
+	if (m_VisFrames.GetNumFree() > 0)
+		m_VisFrames.Push(Vis);
+#ifndef F_RELEASE
+	else
+		FLog::Warning("[FModuleAudioPlayer] Visualization buffer is full");
+#endif
 
 	m_MutexVisFrames.Unlock();
 }
