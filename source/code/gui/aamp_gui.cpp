@@ -16,10 +16,17 @@
 #include "channelview.h"
 #include "aamp_gui.h"
 
+#if F_WITH_AUDIODRV_MINIAUDIO
+	F_CLASS_LINK(FAudioDriver_MiniAudio);
+#endif
+#if F_WITH_AUDIODRV_PORTAUDIO
+	F_CLASS_LINK(FAudioDriver_PortAudio);
+#endif
+#if F_WITH_AUDIODRV_SDL
+	F_CLASS_LINK(FAudioDriver_SDL);
+#endif
+
 F_CLASS_LINK(FInputDriver_SDL);
-F_CLASS_LINK(FAudioDriver_SDL);
-F_CLASS_LINK(FAudioDriver_PortAudio);
-F_CLASS_LINK(FAudioDriver_MiniAudio);
 F_CLASS_LINK(FGpuContext_OpenGL3_SDL);
 
 #define AAMP_USE_GPU_THREAD

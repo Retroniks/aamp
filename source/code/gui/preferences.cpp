@@ -63,7 +63,7 @@ bool APreferences::Event_PropertyChanged(FUserInterface*, const FSharedPtr<FWidg
 	if (FinalProperties != rApp.GetPreferences())
 		PopulateAll();
 	else
-		PopulateAPI();
+		PopulateApiList();
 
 	return true;
 }
@@ -80,22 +80,47 @@ void APreferences::PopulateAll()
 	PropertyGrid->Create(App.GetPreferencesTemplate(), App.GetPreferences());
 	PropertyGrid->SetChangeEvent("Preferences:Changed");
 
-	PopulateAPI();
+	PopulateApiList();
+	PopulateDriverList();
 }
 
 // ----------------------------------------------------------------
-// Function:	PopulateAPI
+// Function:	PopulateApiList
 // Description: N/A
 // ----------------------------------------------------------------
-void APreferences::PopulateAPI()
+void APreferences::PopulateApiList()
 {
 	const AModulePlayerGUIApp& App = AModulePlayerGUIApp::GetInstance();
 
 	FSharedPtr<FPropertyWidgetComboBox> PropertyWidgetComboBox = FindChild("Preferences.AudioAPI");
 	FSharedPtr<FComboBox> ComboBox = PropertyWidgetComboBox->GetValueWidget();
-
 	FArray<FString> APIList;
-	App.PopulateAudioAPIList(APIList);
 
+	App.PopulateAudioAPIList(APIList);
 	ComboBox->SetValues(APIList);
+}
+
+// ----------------------------------------------------------------
+// Function:	PopulateDriverList
+// Description: N/A
+// ----------------------------------------------------------------
+void APreferences::PopulateDriverList()
+{
+	const AModulePlayerGUIApp& App = AModulePlayerGUIApp::GetInstance();
+
+	FSharedPtr<FPropertyWidgetComboBox> PropertyWidgetComboBox = FindChild("Preferences.AudioDriver");
+	FSharedPtr<FComboBox> ComboBox = PropertyWidgetComboBox->GetValueWidget();
+	FArray<FString> DriverList;
+
+#if F_WITH_AUDIODRV_MINIAUDIO
+	DriverList.PushBack("MiniAudio");
+#endif
+#if F_WITH_AUDIODRV_PORTAUDIO
+	DriverList.PushBack("PortAudio");
+#endif
+#if F_WITH_AUDIODRV_SDL
+	DriverList.PushBack("SDL");
+#endif
+
+	ComboBox->SetValues(DriverList);
 }

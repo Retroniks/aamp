@@ -372,21 +372,24 @@ void AMainFrame::Initialize(AModulePlayerGUIApp* pApp)
 // ----------------------------------------------------------------
 void AMainFrame::UpdateApp()
 {
-	if (m_bPlaying && !m_pPlayer->IsPlaying() && !m_pDecoderVoice->IsPlaying())
-		Next();
-
-	m_ChannelView->UpdatePlayerState();
-
-	if (m_pPlayer->IsPlaying())
+	if (m_pAudioDriver)
 	{
-		const FModuleState& State = m_ChannelView->GetState();
+		if (m_bPlaying && !m_pPlayer->IsPlaying() && !m_pDecoderVoice->IsPlaying())
+			Next();
 
-		m_PlaybackInfoWidget->SetText(FStringFormat(
-			"Order:%.2i/%.2i Pat:%.2i/%.2i Spd:%.02X BPM:%i",
-			State.GetOrder(), m_Song.GetNumOrders() - 1,
-			State.GetPattern(), m_Song.GetNumPatterns() - 1,
-			State.GetSpeed(), State.GetTempo()
-		));
+		m_ChannelView->UpdatePlayerState();
+
+		if (m_pPlayer->IsPlaying())
+		{
+			const FModuleState& State = m_ChannelView->GetState();
+
+			m_PlaybackInfoWidget->SetText(FStringFormat(
+				"Order:%.2i/%.2i Pat:%.2i/%.2i Spd:%.02X BPM:%i",
+				State.GetOrder(), m_Song.GetNumOrders() - 1,
+				State.GetPattern(), m_Song.GetNumPatterns() - 1,
+				State.GetSpeed(), State.GetTempo()
+			));
+		}
 	}
 }
 

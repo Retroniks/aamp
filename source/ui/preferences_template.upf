@@ -25,12 +25,9 @@ sequential:
 
 	"Widget":
 	{
+		"Name": "Preferences.AudioDriver",
 		"Type": "ComboBox",
-		"Values": [
-			"MiniAudio",
-			"PortAudio",
-                        "SDL"
-		]
+		"Values": [ "Dummy" ]
 	}
 },
 sequential:
@@ -42,7 +39,7 @@ sequential:
 	{
 		"Name": "Preferences.AudioAPI",
 		"Type": "ComboBox",
-		"Values": ["Dummy"]
+		"Values": [ "Dummy" ]
 	}
 },
 sequential:
