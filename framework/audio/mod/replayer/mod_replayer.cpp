@@ -164,8 +164,17 @@ bool FModuleState::SetNextOrder()
 	}
 
 	const bool bLastOrder = m_iOrder == m_pSong->GetNumOrders() - 1;
-	if (bLastOrder && m_LoopMode != FModuleLoopMode::ALWAYS)
-		return false;
+	if (bLastOrder)
+	{
+		if (m_LoopMode == FModuleLoopMode::ALWAYS)
+		{
+			// Restart
+			ResetSong(m_pSong);
+			return SetOrder(m_pSong->GetRestartPosition(), 0);
+		}
+		else
+			return false;
+	}
 
 	return SetOrder(m_iOrder + 1, StartingRow);
 }
