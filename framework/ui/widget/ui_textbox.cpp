@@ -351,7 +351,8 @@ void FTextBox::SetUsageText(const FString& Text)
 	{
 		m_UsageText = Text;
 		m_CachedDesiredSize.MarkDirty();
-		Repaint();
+
+		Rearrange();
 	}
 }
 

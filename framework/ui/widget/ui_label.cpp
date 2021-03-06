@@ -20,6 +20,7 @@ bool FLabel::Setup(const FPropertyMapStringKey& Properties)
 		return false;
 
 	m_Text = Properties.ReturnPropertyValue<FString>("TEXT", "<Label>");
+	m_UsageText = Properties.ReturnPropertyValue<FString>("USAGETEXT", "");
 	m_CachedDesiredSize.MarkDirty();
 
 	return true;
@@ -35,7 +36,17 @@ void FLabel::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanv
 
 	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
 
-	pCanvas->PaintText(Rect - GetPadding(pStyleSheet), m_Text, pFont, GetTextColor(pStyleSheet), GetTextStyle(pStyleSheet));
+	if (m_Text.IsNonEmpty())
+	{
+		pCanvas->PaintText(Rect - GetPadding(pStyleSheet), m_Text, pFont, GetTextColor(pStyleSheet), GetTextStyle(pStyleSheet));
+	}
+	else if (m_UsageText.IsNonEmpty())
+	{
+		FColor32 TextColor = GetTextColor(pStyleSheet);
+		TextColor.SetAlphaI8(TextColor.GetAlphaI8() * 32 / 256);
+
+		pCanvas->PaintText(Rect - GetPadding(pStyleSheet), m_UsageText, pFont, TextColor, GetTextStyle(pStyleSheet));
+	}
 }
 
 // ----------------------------------------------------------------
@@ -54,6 +65,21 @@ void FLabel::SetText(const FString& Text)
 }
 
 // ----------------------------------------------------------------
+// Function:	SetUsageText
+// Description: N/A
+// ----------------------------------------------------------------
+void FLabel::SetUsageText(const FString& Text)
+{
+	if (Text != m_UsageText)
+	{
+		m_UsageText = Text;
+		m_CachedDesiredSize.MarkDirty();
+
+		Rearrange();
+	}
+}
+
+// ----------------------------------------------------------------
 // Function:	CalculateDesiredSize
 // Description: N/A
 // ----------------------------------------------------------------
@@ -64,7 +90,7 @@ ivec2 FLabel::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcesso
 	if (m_CachedDesiredSize.IsDirty(pStyleSheet) || (TextStyle & F_TEXTSTYLE_WORDWRAP))
 	{
 		const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
-		const ivec2 DesiredSize = pTextProcessor->Measure(m_Text, pFont, TextStyle, &LayoutSize);
+		const ivec2 DesiredSize = pTextProcessor->Measure(m_Text.IsEmpty() ? m_UsageText : m_Text, pFont, TextStyle, &LayoutSize);
 
 		m_CachedDesiredSize.Refresh(pStyleSheet, DesiredSize);
 	}

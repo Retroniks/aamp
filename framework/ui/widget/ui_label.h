@@ -24,6 +24,8 @@ public:
 
 	// Set label text
 	void SetText(const FString& Text);
+	// Set usage text to show when no text have been set
+	void SetUsageText(const FString&);
 
 protected:
 	// Calculates the labels desired size
@@ -33,6 +35,7 @@ protected:
 
 private:
 	FString m_Text;
+	FString m_UsageText;
 
 	mutable FCachedDesiredSize m_CachedDesiredSize;
 };
