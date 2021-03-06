@@ -218,7 +218,8 @@ sequential:
 							"Class": "FLabel",
 							"Style": "MainFrame.Comment",
 							"Name": "MainFrame.Comment",
-							"Text": ""
+							"Text": "",
+                                                        "UsageText": "Empty or not available"
 						}
 					},
 					sequential:

@@ -25,9 +25,12 @@
 #if F_WITH_AUDIODRV_SDL
 	F_CLASS_LINK(FAudioDriver_SDL);
 #endif
-
-F_CLASS_LINK(FInputDriver_SDL);
-F_CLASS_LINK(FGpuContext_OpenGL3_SDL);
+#if F_WITH_INPUTDRV_SDL
+	F_CLASS_LINK(FInputDriver_SDL);
+#endif
+#if F_WITH_GPUDRV_OPENGL
+	F_CLASS_LINK(FGpuContext_OpenGL3_SDL);
+#endif
 
 #define AAMP_USE_GPU_THREAD
 
@@ -49,7 +52,17 @@ const FCommandLine::LDeclaration g_CommandLineDecl =
 	g_aSwitchDecls, F_STATICARRAYLENGTH(g_aSwitchDecls)
 };
 
-const FStaticString g_aAudioDrivers[] = { "FAudioDriver_MiniAudio", "FAudioDriver_PortAudio", "FAudioDriver_SDL" };
+const FStaticString g_aAudioDrivers[] = {
+#if F_WITH_AUDIODRV_MINIAUDIO
+	"FAudioDriver_MiniAudio",
+#endif
+#if F_WITH_AUDIODRV_PORTAUDIO
+	"FAudioDriver_PortAudio",
+#endif
+#if F_WITH_AUDIODRV_SDL
+	"FAudioDriver_SDL",
+#endif
+};
 
 // ----------------------------------------------------------------
 // Function:	Initialize

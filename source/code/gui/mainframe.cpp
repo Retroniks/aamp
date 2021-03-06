@@ -485,9 +485,17 @@ void AMainFrame::RefreshSongWidgets()
 	if (DateString.IsEmpty())
 		DateString = "N/A";
 
+	FString SizeString = FStringTools::FormatSizeAutomatic(m_LastSongSize);
+	if (m_LastSongSize >= 1024)
+	{
+		SizeString += " (";
+		SizeString += FStringTools::FormatThousands(m_LastSongSize);
+		SizeString += " B)";
+	}
+
 	AddDetail("Directory", m_LastSongPath.GetDirectories().GetPtr());
 	AddDetail("Filename", m_LastSongPath.GetFilename().GetPtr());
-	AddDetail("Size", FStringTools::FormatSizeAutomatic(m_LastSongSize));
+	AddDetail("Size", SizeString);
 	AddDetail("Date", DateString);
 	AddDetail("Format", m_Info.m_Format);
 	AddDetail("Module Name", m_Info.m_Name);
