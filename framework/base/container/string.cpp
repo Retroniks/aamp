@@ -318,9 +318,8 @@ int FStringTools::ParseArgList(const char* pStr, const char* pFormat, va_list Ar
 // Function:	FormatThousands
 // Description: N/A
 // ----------------------------------------------------------------
-FString FStringTools::FormatThousands(int64 Number)
+FString FStringTools::FormatThousands(int64 Number, char ThousandsSymbol)
 {
-	const char ThousandsSymbol = ' ';
 	FString Str;
 
     if (Number < 0) {
@@ -332,8 +331,10 @@ FString FStringTools::FormatThousands(int64 Number)
         Str.Format("%d", Number);
         return Str;
     }
-    Str += FStringTools::FormatThousands(Number / 1000);
+
+	Str += FStringTools::FormatThousands(Number / 1000);
     Str += FStringFormat("%c%03d", ThousandsSymbol, Number % 1000);
+	
 	return Str;
 }
 
@@ -344,19 +345,19 @@ FString FStringTools::FormatThousands(int64 Number)
 FString FStringTools::FormatSizeAutomatic(uint64 Bytes)
 {
 	const char* ppUnits[] = { "B", "KiB", "MiB", "GiB", nullptr };
-	fp32 Size = fp32(Bytes);
+	fp64 Size = fp64(Bytes);
 	int iUnit = 0;
 
-	while (Size > 1024.0f && ppUnits[iUnit + 1] != nullptr)
+	while (Size > 1024.0 && ppUnits[iUnit + 1] != nullptr)
 	{
-		Size /= 1024.0f;
+		Size /= 1024.0;
 		iUnit++;
 	}
 
 	if (iUnit == 0)
 		return FStringFormat("%i %s", (int)Bytes, ppUnits[iUnit]);
 	else
-		return FStringFormat("%.2f %s", Size, ppUnits[iUnit]);
+		return FStringFormat("%.2f %s", fp32(Size), ppUnits[iUnit]);
 }
 
 // ----------------------------------------------------------------

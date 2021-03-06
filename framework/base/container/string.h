@@ -87,7 +87,7 @@ public:
 	// Writes into the specified string consisting on a sequence of data formatted as the format argument specifies and returns the number of chars writtern
 	static int FormatArgList(char* pDest, int BufferSize, const char* pFormat, va_list ArgList);
 	// Format a number using a thousands operator, eg 1000000 -> 1 000 000
-	static FString FormatThousands(int64 Number);
+	static FString FormatThousands(int64 Number, char ThousandsSymbol = ' ');
 	// Format byte size into a human readable format
 	static FString FormatSizeAutomatic(uint64 Bytes);
 	// Format elapsed time into a human readable format
