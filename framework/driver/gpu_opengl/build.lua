@@ -9,4 +9,6 @@ function Unit:Patch(settings)
 		settings.link.libs:Add("X11")
 		settings.link.libs:Add("GL")
 	end
+
+	settings.cc.defines:Add("F_WITH_GPUDRV_OPENGL=1")
 end
