@@ -11,7 +11,7 @@
 
 FThreadPool AudioThreadPool("AudioDecoder", 1);
 
-const int F_AUDIO_DECODE_BUFFER_LENGTH_MS = 1000;
+int FAudioDecodeBuffer::ms_DecodeBufferSizeMS = 1000;
 
 // ----------------------------------------------------------------
 // Function:	ma_decoder_read
@@ -57,7 +57,7 @@ void FAudioDecodeBuffer::Alloc(int SampleRate, int nChannels)
 {
 	F_ASSERT(m_pBuffer == nullptr);
 
-	m_nMaxFrames = F_AUDIO_DECODE_BUFFER_LENGTH_MS * SampleRate / 1000;
+	m_nMaxFrames = ms_DecodeBufferSizeMS * SampleRate / 1000;
 	m_nFramesLeft = 0;
 	m_nFramesRead = 0;
 	m_nChannels = nChannels;
@@ -138,6 +138,16 @@ int FAudioDecodeBuffer::Consume(FArrayPOD<fp32, 16>& rOutData, int nFrames)
 	m_nFramesRead += nFramesConsumed;
 
 	return nFramesConsumed;
+}
+
+// ----------------------------------------------------------------
+// Function:	SetGlobalDecodeBufferSize
+// Description: N/A
+// ----------------------------------------------------------------
+void FAudioDecodeBuffer::SetGlobalDecodeBufferSize(int BufferSizeMS)
+{
+	F_ASSERT(BufferSizeMS > 0);
+	ms_DecodeBufferSizeMS = BufferSizeMS;
 }
 
 //////////////////////////////////////////////////////////////////////////

@@ -36,6 +36,9 @@ public:
 	bool IsEmpty() const { return m_nFramesLeft == 0; }
 	bool IsEOF() const { return m_bEOF; }
 
+	static void SetGlobalDecodeBufferSize(int BufferSizeMS);
+	static int GetGlobalDecodeBufferSize() { return ms_DecodeBufferSizeMS; }
+
 private:
 	atomic<bool> m_bReady = false;
 	FJobHandle m_hProduceJob;
@@ -45,6 +48,8 @@ private:
 	uint m_nFramesRead = 0;
 	uint m_nChannels = 0;
 	bool m_bEOF = false;
+
+	static int ms_DecodeBufferSizeMS;
 };
 
 // ----------------------------------------------------------------
