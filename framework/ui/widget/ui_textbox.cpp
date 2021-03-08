@@ -40,6 +40,7 @@ bool FTextBox::Setup(const FPropertyMapStringKey& Properties)
 	Properties.ParseFlags("TEXTBOXFLAGS", ppTextBoxFlagStrings, m_TextBoxFlags);
 
 	m_Text = Properties.ReturnPropertyValue<FString>("TEXT", "");
+	m_Suffix = Properties.ReturnPropertyValue<FString>("SUFFIX", "");
 	m_UsageText = Properties.ReturnPropertyValue<FString>("USAGETEXT", "");
 	m_TypeEvent = Properties.ReturnPropertyValue<FString>("TYPEEVENT", "");
 	m_CachedDesiredSize.MarkDirty();
@@ -69,11 +70,9 @@ void FTextBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 	if (bFocused && !m_TextBoxFlags.IsSet(TEXTBOXFLAG_READONLY))
 		pStyleSheet->PaintBrush(pCanvas, "HIGHLIGHT", Rect);
 
+	// Paint text
 	if (m_Text.IsNonEmpty() || (PaintFlags & PAINTFLAG_FOCUSED))
 	{
-		// Paint text
-		const FCanvasRect& TextRect = GetTextRect(pStyleSheet, &BorderBrush, Rect);
-
 		FTextEditParams TextEditParams;
 		TextEditParams.m_bPaintCaret = !m_TextBoxFlags.IsSet(TEXTBOXFLAG_READONLY) && (PaintFlags & PAINTFLAG_FOCUSED);
 		TextEditParams.m_bPaintSelection = m_SelectionStart != m_CaretPosition;
@@ -88,11 +87,22 @@ void FTextBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 			Repaint();
 		}
 
+		FCanvasRect TextRect = GetTextRect(pStyleSheet, &BorderBrush, Rect);
+		FColor32 TextColor = GetTextColor(pStyleSheet);
+
 		pCanvas->PushViewport(TextRect + FCanvasMargin(2));
 
 		// Keep track of text going outside the rectangle
-		const ivec2 TextMeasure = pCanvas->PaintText(TextRect, m_Text, pFont, GetTextColor(pStyleSheet), GetTextStyle(pStyleSheet), &TextEditParams);
+		const ivec2 TextMeasure = pCanvas->PaintText(TextRect, m_Text, pFont, TextColor, GetTextStyle(pStyleSheet), &TextEditParams);
 		m_bTextClippedLastPaint = TextMeasure.x > TextRect.GetWidth();
+
+		// Paint suffix
+		if (m_Suffix.IsNonEmpty() && !m_bTextClippedLastPaint)
+		{
+			TextRect.TranslateLeft(TextMeasure.x);
+			TextColor.SetAlphaI8(TextColor.GetAlphaI8() * 32 / 256);
+			pCanvas->PaintText(TextRect, m_Suffix, pFont, TextColor, GetTextStyle(pStyleSheet));
+		}
 
 		pCanvas->PopViewport();
 	}
@@ -338,6 +348,20 @@ void FTextBox::SetText(const FString& Text)
 		RemoveSelection();
 		SetCaretPosition(m_Text.GetLength());
 		Rearrange();
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	SetSuffix
+// Description: N/A
+// ----------------------------------------------------------------
+void FTextBox::SetSuffix(const FString& Suffix)
+{
+	if (Suffix != m_Suffix)
+	{
+		m_Suffix = Suffix;
+
+		Repaint();
 	}
 }
 

@@ -200,23 +200,19 @@ void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyMapStringKey& T
 			else
 			{
 				// Create a default widget class
-				const bool bCanCreateSlider = Constraint && Constraint->GetClassNameHash() == FStringHash("FPropertyWidgetConstraint_Clamp");
-
 				switch (ValueProperty.GetType())
 				{
 				case FProperty::T_BOOL:
 					PropertyWidget = New<FPropertyWidgetCheckBox>();
 					break;
 				case FProperty::T_INT32:
-					if (bCanCreateSlider)
-						PropertyWidget = New<FPropertyWidgetSlider>();
-					else
-						PropertyWidget = New<FPropertyWidgetFloat>();
+					if (Constraint)
+						PropertyWidget = Constraint->NewCustomPropertyWidget(GetThis());
 					break;
 				case FProperty::T_FLOAT32:
-					if (bCanCreateSlider)
-						PropertyWidget = New<FPropertyWidgetSlider>();
-					else
+					if (Constraint)
+						PropertyWidget = Constraint->NewCustomPropertyWidget(GetThis());
+					if (!PropertyWidget)
 						PropertyWidget = New<FPropertyWidgetFloat>();
 					break;
 				default:; // clang warning

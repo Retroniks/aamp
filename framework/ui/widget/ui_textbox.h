@@ -43,6 +43,8 @@ public:
 
 	// Set text
 	void SetText(const FString&);
+	// Set suffix text
+	void SetSuffix(const FString&);
 	// Set usage text to show when no text have been inputed
 	void SetUsageText(const FString&);
 	// Insert text at caret position
@@ -77,6 +79,7 @@ protected:
 
 private:
 	FString m_Text;
+	FString m_Suffix;
 	FString m_UsageText;
 	FStringHash m_TypeEvent;
 	FFlagField<LTextBoxFlag> m_TextBoxFlags;

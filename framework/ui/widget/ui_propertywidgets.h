@@ -15,6 +15,7 @@ class FTextBox;
 class FCheckBox;
 class FComboBox;
 class FColorWidget;
+class FPropertyWidget;
 
 // ----------------------------------------------------------------
 // Class:		FPropertyWidgetConstraint
@@ -29,6 +30,8 @@ public:
 	virtual bool Construct(const FPropertyMapStringKey&) pure;
 	// Apply constraint
 	virtual void ApplyConstraint(FProperty&) pure;
+	// Create the appropriate widget for this type of constraint (slider etc) or returns nullptr
+	virtual FSharedPtr<FPropertyWidget> NewCustomPropertyWidget(const FSharedPtr<FWidget>& Parent) pure;
 };
 
 // ----------------------------------------------------------------
@@ -138,6 +141,8 @@ public:
 
 	// Construct
 	virtual void Construct() override;
+	// Initialize widget
+	virtual bool SetWidgetProperties(const FPropertyMapStringKey&) override;
 	// Returns the text box
 	virtual FSharedPtr<FWidget> GetValueWidget() const override;
 	// Returns true the value widget is expanded across the entire property field

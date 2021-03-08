@@ -40,6 +40,7 @@ public:
 
 		m_Min = Template.GetProperty("MIN");
 		m_Max = Template.GetProperty("MAX");
+		m_bSlider = Template.ReturnPropertyValue("BSLIDER", true);
 
 		F_ASSERT(m_Min.GetType() == m_Max.GetType());
 
@@ -80,6 +81,14 @@ public:
 			F_ASSERT_MSG(false, "Unsupported type");
 	}
 
+	virtual FSharedPtr<FPropertyWidget> NewCustomPropertyWidget(const FSharedPtr<FWidget>& Parent) override
+	{
+		if (m_bSlider && Parent)
+			return Parent->New<FPropertyWidgetSlider>();
+
+		return nullptr;
+	}
+
 	FProperty GetPropertyFromFraction(fp32 Fraction) const
 	{
 		F_ASSERT(Fraction >= 0.0f && Fraction <= 1.0f);
@@ -113,6 +122,7 @@ public:
 private:
 	FProperty m_Min;
 	FProperty m_Max;
+	bool m_bSlider = false;
 };
 
 F_CLASS_REGISTER(FPropertyWidgetConstraint_Clamp);
@@ -359,6 +369,19 @@ void FPropertyWidgetTextBox::Construct()
 	m_EventHandler.Register(TypeEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_TextBoxType>(this));
 	m_EventHandler.Register(FocusEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_TextBoxFocus>(this));
 	m_EventHandler.Register(FocusLostEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_TextBoxFocusLost>(this));
+}
+
+// ----------------------------------------------------------------
+// Function:	SetWidgetProperties
+// Description: N/A
+// ----------------------------------------------------------------
+bool FPropertyWidgetTextBox::SetWidgetProperties(const FPropertyMapStringKey& Properties)
+{
+	FString Suffix;
+	if (Properties.GetPropertyValue("SUFFIX", Suffix))
+		m_TextBox->SetSuffix(Suffix);
+
+	return LSuperClass::SetWidgetProperties(Properties);
 }
 
 // ----------------------------------------------------------------
