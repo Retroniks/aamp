@@ -39,6 +39,7 @@ bool APreferences::Event_Restore(FUserInterface*, const FSharedPtr<FWidgetEvent>
 	AModulePlayerGUIApp& rApp = AModulePlayerGUIApp::GetInstance();
 
 	rApp.RestorePreferences();
+	rApp.SavePreferences();
 	rApp.ApplyPreferences();
 
 	PopulateAll();

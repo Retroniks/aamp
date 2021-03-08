@@ -48,6 +48,7 @@ public:
 	void SetPreferences(const FPropertyMapStringKey&);
 	void ApplyPreferences();
 	bool LoadPreferences();
+	bool VerifyPreferences();
 	void SavePreferences();
 	void RestorePreferences();
 

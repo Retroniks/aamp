@@ -155,5 +155,29 @@ sequential:
 {
 	"Key": "MOD_Interpolation",
 	"DisplayName": "Interpolation",
-        "Value": bool "true"
+	"Value": bool "true"
+},
+// Audio files
+sequential:
+{
+	"Key": "Audio files"
+},
+sequential:
+{
+	"Key": "DecodeBufferSize",
+	"DisplayName": "Buffer Size",
+	"Value": int "1000",
+
+	"Constraint":
+	{
+		"Type": "Clamp",
+		"Min": int "250",
+		"Max": int "10000",
+		"bSlider": bool "false"
+	},
+	"Widget":
+	{
+		"Type": "TextBox",
+		"Suffix": string " milliseconds"
+	}
 }

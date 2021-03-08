@@ -373,8 +373,8 @@ void AModulePlayerGUIApp::SetPreferences(const FPropertyMapStringKey& Preference
 {
 	m_Preferences = Preferences;
 
-	SavePreferences();
 	ApplyPreferences();
+	SavePreferences();
 }
 
 // ----------------------------------------------------------------
@@ -393,14 +393,48 @@ bool AModulePlayerGUIApp::LoadPreferences()
 	m_DefaultPreferences = PreferencesWidget->GetFinalProperties();
 
 	// Read preferences
-	FPropertyUtil::ParseText(AAMP_PREFERENCES_FILE, m_Preferences);
+	if (FPropertyUtil::ParseText(AAMP_PREFERENCES_FILE, m_Preferences))
+	{
+		// Verify that the VERSION key is intact, if it is not we can't trust this data
+		if (!m_Preferences.IsKeyUsed("VERSION") || m_Preferences.GetProperty("VERSION").GetType() != FProperty::T_INT32)
+			RestorePreferences();
+	}
+
+	// Merge with default properties
 	m_Preferences.Join(m_DefaultPreferences);
 
-	// Verify version
-	if (m_DefaultPreferences.ReturnPropertyValue<int>("VERSION") != m_Preferences.ReturnPropertyValue<int>("VERSION", -1))
+	// Verify important properties
+	if (!VerifyPreferences())
 		RestorePreferences();
-	else
-		SavePreferences();
+
+	SavePreferences();
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	VerifyPreferences
+// Description: N/A
+// ----------------------------------------------------------------
+bool AModulePlayerGUIApp::VerifyPreferences()
+{
+	// Check version
+	if (m_DefaultPreferences.ReturnPropertyValue<int>("VERSION") != m_Preferences.ReturnPropertyValue<int>("VERSION"))
+		return false;
+
+	const uint iAudioDriver = m_Preferences.ReturnPropertyValue<int>("DRIVER");
+	const uint iLoopSong = m_Preferences.ReturnPropertyValue<int>("LOOPSONG");
+	const uint ModStereoSeparation = m_Preferences.ReturnPropertyValue<int>("MOD_STEREOSEPARATION");
+	const uint DecodeBufferSize = m_Preferences.ReturnPropertyValue<int>("DECODEBUFFERSIZE");
+
+	// Verify some properties
+	if (iAudioDriver >= F_STATICARRAYLENGTH(g_aAudioDrivers) ||
+		iLoopSong > 2 ||
+		ModStereoSeparation > 100 ||
+		DecodeBufferSize < 250 || DecodeBufferSize > 10000)
+	{
+		return false;
+	}
 
 	return true;
 }
@@ -423,14 +457,26 @@ void AModulePlayerGUIApp::SavePreferences()
 // ----------------------------------------------------------------
 void AModulePlayerGUIApp::ApplyPreferences()
 {
-	const auto iDriver = m_Preferences.ReturnPropertyValue<int>("DRIVER");
+	// Audio changes
+	if (!ApplyAudioDriverChanges())
+	{
+		FLog::Error("Failed to initialize audio");
+		return;
+	}
+
+	ApplyVolume();
+	ApplyInterpolation();
+
 	const auto bMono = m_Preferences.ReturnPropertyValue<bool>("MONO");
 	const auto iLoopSong = m_Preferences.ReturnPropertyValue<int>("LOOPSONG");
 	const auto Visualization = m_Preferences.ReturnPropertyValue<int>("VISUALIZATION");
 	const auto ModFrequency = m_Preferences.ReturnPropertyValue<int>("MOD_FREQUENCY");
 	const auto ModStereoSeparation = m_Preferences.ReturnPropertyValue<int>("MOD_STEREOSEPARATION");
+	const auto DecodeBufferSize = m_Preferences.ReturnPropertyValue<int>("DECODEBUFFERSIZE");
+	const auto bLimitFPS = m_Preferences.ReturnPropertyValue<bool>("LIMITFPS");
 
-	if (m_Preferences.ReturnPropertyValue<bool>("LIMITFPS"))
+	// Application
+	if (bLimitFPS)
 	{
 		m_MaxFPSInFocus = 65;
 		m_MaxFPSNotInFocus = 25;
@@ -441,32 +487,14 @@ void AModulePlayerGUIApp::ApplyPreferences()
 		m_MaxFPSNotInFocus = 65;
 	}
 
-	// Verify
-	if (iDriver < 0 || iDriver >= F_STATICARRAYLENGTH(g_aAudioDrivers) ||
-		iLoopSong < 0 || iLoopSong >= 3 ||
-		ModStereoSeparation < 0 || ModStereoSeparation > 100)
-	{
-		RestorePreferences();
-		ApplyPreferences();
-		return;
-	}
-
-	// Apply
-	if (!ApplyAudioDriverChanges())
-	{
-		FLog::Error("Failed to initialize audio");
-		return;
-	}
-
-	ApplyVolume();
-	ApplyInterpolation();
-
+	// Player preferences
 	m_Player->SetMono(bMono);
 	m_Player->SetLoopMode((FModuleLoopMode)iLoopSong);
 
 	m_ModulePreferences.m_bNTSC = ModFrequency == 1;
 	m_ModulePreferences.m_StereoSeparation = ModStereoSeparation;
 
+	// Visualization
 	FSharedPtr<AChannelView> ChannelView = m_MainFrame->FindChild("MainFrame.ChannelView");
 	switch (Visualization)
 	{
@@ -484,9 +512,6 @@ void AModulePlayerGUIApp::ApplyPreferences()
 void AModulePlayerGUIApp::RestorePreferences()
 {
 	m_Preferences = m_DefaultPreferences;
-
-	SavePreferences();
-
 	m_MainFrame->InvokeEvent("MainFrame:OnPreferencesRestored");
 }
 
@@ -513,10 +538,13 @@ void AModulePlayerGUIApp::PopulateAudioAPIList(FArray<FString>& APIList) const
 // ----------------------------------------------------------------
 bool AModulePlayerGUIApp::ApplyAudioDriverChanges()
 {
-	auto iAudioDriver = m_Preferences.ReturnPropertyValue<int>("DRIVER");
+	const auto DecodeBufferSize = m_Preferences.ReturnPropertyValue<int>("DECODEBUFFERSIZE");
+	const bool bDecodeBufferSizeChanged = DecodeBufferSize != FAudioDecodeBuffer::GetGlobalDecodeBufferSize();
+
+	const auto iAudioDriver = m_Preferences.ReturnPropertyValue<int>("DRIVER");
 	auto iAudioAPI = m_Preferences.ReturnPropertyValue<int>("API");
 
-	if (m_AudioDriver && g_aAudioDrivers[iAudioDriver] == m_AudioDriver->GetClassName() && iAudioAPI == m_iLastAudioAPI)
+	if (m_AudioDriver && g_aAudioDrivers[iAudioDriver] == m_AudioDriver->GetClassName() && iAudioAPI == m_iLastAudioAPI && !bDecodeBufferSizeChanged)
 	{
 		// Nothing changed
 		return true;
@@ -557,12 +585,17 @@ bool AModulePlayerGUIApp::ApplyAudioDriverChanges()
 
 	// Install audio
 	if (!m_AudioDriver->Install(AudioInitInfo))
+	{
+		m_AudioDriver.Reset();
 		return false;
+	}
 
 	// Enable clip detection
 	FAudioMixer& rMixer = m_AudioDriver->GetMixer();
 	rMixer.SetClipDetection(true);
 
+	// Create decoder
+	FAudioDecodeBuffer::SetGlobalDecodeBufferSize(DecodeBufferSize);
 	m_DecoderVoiceGroup = rMixer.GetMasterSubmixVoice().CreateVoices<FAudioDecoderVoice>(1);
 
 	// Create replayer
