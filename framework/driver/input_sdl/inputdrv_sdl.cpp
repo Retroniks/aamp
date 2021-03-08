@@ -82,6 +82,7 @@ static int TranslateSDLScanCode(SDL_Scancode Scancode)
 		case SDL_SCANCODE_RALT:			return F_INPUT_KEY_RALT;
 		case SDL_SCANCODE_TAB:			return F_INPUT_KEY_TAB;
 		case SDL_SCANCODE_RETURN:		return F_INPUT_KEY_RETURN;
+		case SDL_SCANCODE_KP_ENTER:		return F_INPUT_KEY_RETURN; // TODO: Create a unique code for KP enter
 		case SDL_SCANCODE_BACKSPACE:	return F_INPUT_KEY_BACKSPACE;
 		case SDL_SCANCODE_INSERT:		return F_INPUT_KEY_INSERT;
 		case SDL_SCANCODE_DELETE:		return F_INPUT_KEY_DELETE;
