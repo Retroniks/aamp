@@ -14,7 +14,7 @@ function Unit:PatchLocal(settings)
 		settings.cc.defines:Add("PA_USE_WDMKS=0")
 		settings.cc.defines:Add("PA_USE_WASAPI=1")
 
-		settings.cc.includes:Add(PathJoin(self.path, "src"))
+		settings.cc.includes:Add(PathJoin(self.path, "include"))
 		settings.cc.includes:Add(PathJoin(self.path, "src/common"))
 		settings.cc.includes:Add(PathJoin(self.path, "src/os/win"))
 	end
