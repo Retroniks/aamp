@@ -12,7 +12,7 @@
 #include <framework/audio/base/mixer/mixer.h>
 
 #if defined F_PLATFORM_WINDOWS
-#	include <sdk/portaudio/src/pa_win_wasapi.h>
+#	include <sdk/portaudio/include/pa_win_wasapi.h>
 #elif defined F_PLATFORM_LINUX
 #	include <pa_linux_alsa.h>
 #endif
