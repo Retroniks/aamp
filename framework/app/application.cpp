@@ -156,6 +156,6 @@ void FApplication::CreateFileLogger(const char* pExePath)
 	LogPath.StripDirectories();
 	LogPath.SetFileExtension("log");
 
-	F_VERIFY(m_FileLogger.Open(LogPath));
-	FLog::AddCallback(&m_FileLogger);
+	if (m_FileLogger.Open(LogPath))
+		FLog::AddCallback(&m_FileLogger);
 }
