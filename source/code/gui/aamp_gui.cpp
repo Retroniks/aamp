@@ -571,7 +571,7 @@ bool AModulePlayerGUIApp::ApplyAudioDriverChanges()
 	if (!m_AudioDriver)
 		return false;
 
-	FAudioDriver::LInitInfo AudioInitInfo;
+	FAudioInitInfo AudioInitInfo;
 
 	if (iAudioAPI > 0)
 	{
