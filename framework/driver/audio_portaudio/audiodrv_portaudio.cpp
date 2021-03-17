@@ -31,15 +31,15 @@ public:
 	FAudioDriver_PortAudio();
 	virtual ~FAudioDriver_PortAudio();
 
-	virtual bool Install(const LInitInfo& InitInfo) override;
+	virtual bool Install(const FAudioInitInfo& InitInfo) override;
 	virtual void Uninstall() override;
 	virtual void Start() override;
 	virtual void Stop() override;
 	virtual bool IsStarted() override;
 	virtual fp32 GetLoad() const override;
-	virtual FArray<LApiInfo> EnumerateAPI() const override;
+	virtual FArray<FAudioApiInfo> EnumerateAPI() const override;
 
-	PaHostApiIndex GetHostApiIndex(const LInitInfo& InitInfo, bool& bOutExclusive);
+	PaHostApiIndex GetHostApiIndex(const FAudioInitInfo& InitInfo, bool& bOutExclusive);
 
 private:
 	PaStream* m_pStream = nullptr;
@@ -83,7 +83,7 @@ FAudioDriver_PortAudio::~FAudioDriver_PortAudio()
 // Function:	Install
 // Description: N/A
 // ----------------------------------------------------------------
-bool FAudioDriver_PortAudio::Install(const LInitInfo& InitInfo)
+bool FAudioDriver_PortAudio::Install(const FAudioInitInfo& InitInfo)
 {
 	F_ASSERT(InitInfo.nChannels == 2);
 
@@ -225,9 +225,9 @@ fp32 FAudioDriver_PortAudio::GetLoad() const
 // Function:	EnumerateAPI
 // Description: N/A
 // ----------------------------------------------------------------
-FArray<FAudioDriver::LApiInfo> FAudioDriver_PortAudio::EnumerateAPI() const
+FArray<FAudioApiInfo> FAudioDriver_PortAudio::EnumerateAPI() const
 {
-	FArray<FAudioDriver::LApiInfo> ApiList;
+	FArray<FAudioApiInfo> ApiList;
 
 	auto HostApiCount = Pa_GetHostApiCount();
 	for (decltype(HostApiCount) i = 0; i < HostApiCount; i++)
@@ -235,7 +235,7 @@ FArray<FAudioDriver::LApiInfo> FAudioDriver_PortAudio::EnumerateAPI() const
 		const PaHostApiInfo* pHostAPI = Pa_GetHostApiInfo(i);
 		if (pHostAPI)
 		{
-			LApiInfo ApiInfo;
+			FAudioApiInfo ApiInfo;
 			ApiInfo.m_Name = pHostAPI->name;
 			ApiInfo.m_PlatformAPI = i;
 
@@ -264,7 +264,7 @@ FArray<FAudioDriver::LApiInfo> FAudioDriver_PortAudio::EnumerateAPI() const
 // Class:		GetHostApiIndex
 // Description: N/A
 // ----------------------------------------------------------------
-PaHostApiIndex FAudioDriver_PortAudio::GetHostApiIndex(const LInitInfo& InitInfo, bool& bOutExclusive)
+PaHostApiIndex FAudioDriver_PortAudio::GetHostApiIndex(const FAudioInitInfo& InitInfo, bool& bOutExclusive)
 {
 	const auto nHostApi = Pa_GetHostApiCount();
 	const auto iHostApi = InitInfo.m_PlatformAPI & (F_PORTAUDIO_EXLUSIVE_BIT - 1);

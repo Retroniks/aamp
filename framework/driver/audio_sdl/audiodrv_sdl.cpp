@@ -23,13 +23,13 @@ public:
 	FAudioDriver_SDL();
 	virtual ~FAudioDriver_SDL();
 
-	virtual bool Install(const LInitInfo& InitInfo) override;
+	virtual bool Install(const FAudioInitInfo& InitInfo) override;
 	virtual void Uninstall() override;
 	virtual void Start() override;
 	virtual void Stop() override;
 	virtual bool IsStarted() override;
 	virtual fp32 GetLoad() const override { return 0.0f; }
-	virtual FArray<LApiInfo> EnumerateAPI() const override { return FArray<LApiInfo>(); }
+	virtual FArray<FAudioApiInfo> EnumerateAPI() const override { return FArray<FAudioApiInfo>(); }
 
 private:
 	SDL_AudioDeviceID m_hDevice;
@@ -70,7 +70,7 @@ FAudioDriver_SDL::~FAudioDriver_SDL()
 // Function:	Install
 // Description: N/A
 // ----------------------------------------------------------------
-bool FAudioDriver_SDL::Install(const LInitInfo& InitInfo)
+bool FAudioDriver_SDL::Install(const FAudioInitInfo& InitInfo)
 {
 	F_ASSERT(InitInfo.nChannels == 2);
 

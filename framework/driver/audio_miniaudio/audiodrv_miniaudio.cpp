@@ -26,15 +26,15 @@ public:
 	FAudioDriver_MiniAudio();
 	virtual ~FAudioDriver_MiniAudio();
 
-	virtual bool Install(const LInitInfo&) override;
+	virtual bool Install(const FAudioInitInfo&) override;
 	virtual void Uninstall() override;
 	virtual void Start() override;
 	virtual void Stop() override;
 	virtual bool IsStarted() override;
 	virtual fp32 GetLoad() const override { return 0.0f; }
-	virtual FArray<LApiInfo> EnumerateAPI() const override;
+	virtual FArray<FAudioApiInfo> EnumerateAPI() const override;
 
-	ma_backend GetBackend(const LInitInfo&, bool& bOutExclusive);
+	ma_backend GetBackend(const FAudioInitInfo&, bool& bOutExclusive);
 
 private:
 	ma_context m_Context;
@@ -76,7 +76,7 @@ FAudioDriver_MiniAudio::~FAudioDriver_MiniAudio()
 // Function:	Install
 // Description: N/A
 // ----------------------------------------------------------------
-bool FAudioDriver_MiniAudio::Install(const LInitInfo& InitInfo)
+bool FAudioDriver_MiniAudio::Install(const FAudioInitInfo& InitInfo)
 {
 	F_ASSERT(InitInfo.nChannels == 2);
 
@@ -97,7 +97,7 @@ bool FAudioDriver_MiniAudio::Install(const LInitInfo& InitInfo)
 	DeviceConfig.playback.format = ma_format_f32;
 	DeviceConfig.playback.channels = InitInfo.nChannels;
 	DeviceConfig.playback.shareMode = bExclusive ? ma_share_mode_exclusive : ma_share_mode_shared;
-	//DeviceConfig.performanceProfile = ma_performance_profile_conservative;
+	DeviceConfig.performanceProfile = ma_performance_profile_low_latency;
 	DeviceConfig.dataCallback = &MiniAudioCallback;
 	DeviceConfig.pUserData = this;
 
@@ -167,9 +167,9 @@ bool FAudioDriver_MiniAudio::IsStarted()
 // Function:	EnumerateAPI
 // Description: N/A
 // ----------------------------------------------------------------
-FArray<FAudioDriver::LApiInfo> FAudioDriver_MiniAudio::EnumerateAPI() const
+FArray<FAudioApiInfo> FAudioDriver_MiniAudio::EnumerateAPI() const
 {
-	FArray<FAudioDriver::LApiInfo> ApiList;
+	FArray<FAudioApiInfo> ApiList;
 
 	size_t nBackends = 0;
 	ma_backend aBackends[MA_BACKEND_COUNT];
@@ -177,7 +177,7 @@ FArray<FAudioDriver::LApiInfo> FAudioDriver_MiniAudio::EnumerateAPI() const
 
 	for (size_t i = 0; i < nBackends; i++)
 	{
-		LApiInfo ApiInfo;
+		FAudioApiInfo ApiInfo;
 		ApiInfo.m_Name = ma_get_backend_name(aBackends[i]);
 		ApiInfo.m_PlatformAPI = aBackends[i];
 		ApiList.PushBack(ApiInfo);
@@ -200,7 +200,7 @@ FArray<FAudioDriver::LApiInfo> FAudioDriver_MiniAudio::EnumerateAPI() const
 // Function:	GetBackend
 // Description: N/A
 // ----------------------------------------------------------------
-ma_backend FAudioDriver_MiniAudio::GetBackend(const LInitInfo& InitInfo, bool& bOutExclusive)
+ma_backend FAudioDriver_MiniAudio::GetBackend(const FAudioInitInfo& InitInfo, bool& bOutExclusive)
 {
 	const int iBackend = InitInfo.m_PlatformAPI & (F_MINIAUDIO_EXLUSIVE_BIT - 1);
 

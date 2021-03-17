@@ -16,6 +16,30 @@ class FAudioMixer;
 const int F_AUDIO_MAX_CHANNELS = 2;
 
 // ----------------------------------------------------------------
+// Struct:		FAudioApiInfo
+// Description: N/A
+// ----------------------------------------------------------------
+struct FAudioApiInfo
+{
+	// API name
+	FString m_Name;
+	// API identifer
+	int m_PlatformAPI;
+};
+
+// ----------------------------------------------------------------
+// Struct:		FAudioInitInfo
+// Description: N/A
+// ----------------------------------------------------------------
+struct FAudioInitInfo
+{
+	// Number of channels
+	int nChannels = 2;
+	// Backend API to use, -1 for default
+	int m_PlatformAPI = -1;
+};
+
+// ----------------------------------------------------------------
 // Class:		FAudioDriver
 // Description: N/A
 // ----------------------------------------------------------------
@@ -24,24 +48,8 @@ class FAudioDriver : public FDeviceDriver
 	F_CLASS_DECLARE(FAudioDriver, FDeviceDriver);
 
 public:
-	struct LApiInfo
-	{
-		// API name
-		FString m_Name;
-		// API identifer
-		int m_PlatformAPI;
-	};
-
-	struct LInitInfo
-	{
-		// Number of channels
-		int nChannels = 2;
-		// Backend API to use, -1 for default
-		int m_PlatformAPI = -1;
-	};
-
 	// Install driver and start audio processing
-	virtual bool Install(const LInitInfo& InitInfo) pure;
+	virtual bool Install(const FAudioInitInfo& InitInfo) pure;
 	// Uninstall driver
 	virtual void Uninstall() pure;
 	// Start audio processing
@@ -53,7 +61,7 @@ public:
 	// Returns CPU load [0, 1]
 	virtual fp32 GetLoad() const pure;
 	// Enumare all platform specific APIs
-	virtual FArray<LApiInfo> EnumerateAPI() const pure;
+	virtual FArray<FAudioApiInfo> EnumerateAPI() const pure;
 
 	// Mixer access
 	FAudioMixer& GetMixer() { return m_Mixer; }

@@ -15,13 +15,13 @@ class FAudioDriver_Stub : public FAudioDriver
 	F_CLASS_DECLARE(FAudioDriver_Stub, FAudioDriver);
 
 public:
-	virtual bool Install(const LInitInfo& InitInfo) override { return true; }
+	virtual bool Install(const FAudioInitInfo& InitInfo) override { return true; }
 	virtual void Uninstall() override { }
 	virtual void Start() override { }
 	virtual void Stop() override { }
 	virtual bool IsStarted() override { return false; }
 	virtual fp32 GetLoad() const override { return 0.0f; }
-	virtual FArray<LApiInfo> EnumerateAPI() const override { return FArray<LApiInfo>(); }
+	virtual FArray<FAudioApiInfo> EnumerateAPI() const override { return FArray<FAudioApiInfo>(); }
 };
 
 F_CLASS_REGISTER_EX(FAudioDriver_Stub, "StubAudioDrv");
