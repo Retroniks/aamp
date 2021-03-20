@@ -121,6 +121,7 @@ class FRenderContext
 {
 public:
 	FRenderContext();
+	FRenderContext(const FRenderContext&);
 	virtual ~FRenderContext();
 
 	void Create(FGpuContext* pGpuContext, int SysMem, int VertexBufferMem, int IndexBufferMem, int ConstantBufferMem, void* pUserData);

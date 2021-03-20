@@ -189,6 +189,30 @@ FRenderContext::FRenderContext()
 }
 
 // ----------------------------------------------------------------
+// Function:	FRenderContext
+// Description: N/A
+// ----------------------------------------------------------------
+FRenderContext::FRenderContext(const FRenderContext& RC)
+{
+	// Manual copy constructor since std::atomic deletes the default
+	m_ViewMatStack = RC.m_ViewMatStack;
+	m_ViewportStack = RC.m_ViewportStack;
+
+	m_IncrementalPriority = RC.m_IncrementalPriority.load();
+	m_pSharedData = RC.m_pSharedData;
+
+	m_ViewFrustum = RC.m_ViewFrustum;
+	m_ViewMatInverse = RC.m_ViewMatInverse;
+	m_ViewProjMat = RC.m_ViewProjMat;
+
+	m_ViewMatInverse_bDirty = RC.m_ViewMatInverse_bDirty;
+	m_ViewProjMat_bDirty = RC.m_ViewProjMat_bDirty;
+	m_ViewFrustum_bDirty = RC.m_ViewFrustum_bDirty;
+
+	m_bFork = true;
+}
+
+// ----------------------------------------------------------------
 // Function:	~FRenderContext
 // Description: N/A
 // ----------------------------------------------------------------

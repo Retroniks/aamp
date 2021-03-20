@@ -7,6 +7,7 @@
 #pragma once
 
 #include <framework/base/container/path.h>
+#include <framework/base/concurrency/threadpool.h>
 #include <framework/ui/layout/ui_layerlayout.h>
 #include <framework/ui/widget/ui_popupwindow.h>
 #include <framework/ui/ui_compoundwidget.h>

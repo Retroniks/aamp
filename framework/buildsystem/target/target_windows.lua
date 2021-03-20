@@ -50,6 +50,9 @@ function Target.Execute()
 	target.settings.cc.defines:Add("F_PLATFORM_WINDOWS=1")
 	target.settings.cc.defines:Add("_HAS_ITERATOR_DEBUGGING=0")
 
+	target.settings.cc.flags:Add("/std:c++17")		-- C++ standard
+	target.settings.cc.flags:Add("/permissive-")	-- Standards conformance
+
 	target.settings.cc.flags:Add("/wd4018")			-- disable "signed/unsigned mismatch"
 	target.settings.cc.flags:Add("/wd28251")		-- disable "Inconsistent annotation for 'new[]': this instance has no annotations."
 	target.settings.lib.flags:Add("/ignore:4221")	-- disable "no public symbols found"

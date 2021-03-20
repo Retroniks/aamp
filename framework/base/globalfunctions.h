@@ -100,22 +100,10 @@ template <typename T> constexpr T&& FRValueCast(T& Value) { return static_cast<T
 template <typename T>
 F_INLINE T* FPlacementNew(void* pWhere)
 {
-#	undef new
-	return new (pWhere) T;
-#	define new F_DEBUG_NEW
-}
-
-// ----------------------------------------------------------------
-// Function:	FPlacementNew
-// Description: N/A
-// ----------------------------------------------------------------
-template <typename T>
-F_INLINE T* FPlacementNew(void* pWhere, const T& DefaultValue)
-{
 #	pragma push_macro("new")
 #	undef new
-	return new (pWhere) T(DefaultValue);
-#	define new F_DEBUG_NEW
+	return new (pWhere) T;
+#	pragma pop_macro("new")
 }
 
 // ----------------------------------------------------------------
@@ -128,7 +116,20 @@ F_INLINE T* FPlacementNew(void* pWhere, T&& DefaultValue)
 #	pragma push_macro("new")
 #	undef new
 	return new (pWhere) T(FRValueCast(DefaultValue));
-#	define new F_DEBUG_NEW
+#	pragma pop_macro("new")
+}
+
+// ----------------------------------------------------------------
+// Function:	FPlacementNew
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T>
+F_INLINE T* FPlacementNew(void* pWhere, const T& DefaultValue)
+{
+#	pragma push_macro("new")
+#	undef new
+	return new (pWhere) T(DefaultValue);
+#	pragma pop_macro("new")
 }
 
 // ----------------------------------------------------------------

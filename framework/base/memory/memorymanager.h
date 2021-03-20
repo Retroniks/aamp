@@ -47,6 +47,7 @@ void* operator new (size_t Size, void* pPtr) noexcept;
 
 #define F_ALLOW_PLACEMENT_NEW() \
 	template <typename T> friend T* FPlacementNew(void*); \
+	template <typename T> friend T* FPlacementNew(void* pWhere, T&& DefaultValue); \
 	template <typename T> friend T* FPlacementNew(void* pWhere, const T& DefaultValue)
 
 namespace NMemoryManager

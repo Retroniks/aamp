@@ -44,6 +44,9 @@ class FSpinLock
 	F_DISALLOW_COPY_AND_ASSIGN(FSpinLock);
 
 public:
+	FSpinLock() : m_Lock(0) { }
+	~FSpinLock() { }
+
 	// Acquire spinlock
 	void Lock() const;
 	// Try to acquire the spinlock and returns true if succeeded
@@ -52,7 +55,7 @@ public:
 	void Unlock() const;
 
 private:
-	mutable atomic<int> m_Lock = 0;
+	mutable atomic<int> m_Lock;
 };
 
 // ----------------------------------------------------------------
