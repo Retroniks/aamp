@@ -934,7 +934,7 @@ class FArrayInplace : public FArray<T, TMemCopy>
 {
 public:
 	FArrayInplace() : FArray<T, TMemCopy>(m_aStaticData, sizeof(m_aStaticData), THeapGrow) { }
-	FArrayInplace(int Num, const T& DefaultValue = T()) : FArray<T, TMemCopy>(m_aStaticData, sizeof(m_aStaticData), THeapGrow) { SetNum(Num, DefaultValue); }
+	FArrayInplace(int Num, const T& DefaultValue = T()) : FArray<T, TMemCopy>(m_aStaticData, sizeof(m_aStaticData), THeapGrow) { FArray<T, TMemCopy>::SetNum(Num, DefaultValue); }
 	FArrayInplace(const FArrayInplace<T, TCapacity, THeapGrow, TMemCopy>& Other) : FArray<T, TMemCopy>(m_aStaticData, sizeof(m_aStaticData), THeapGrow) { *this = Other; }
 	FArrayInplace(FArrayInplace<T, TCapacity, THeapGrow, TMemCopy>&&);
 	~FArrayInplace() { FArray<T, TMemCopy>::ClearAndDeallocate(); }
