@@ -1,0 +1,22 @@
+// ----------------------------------------------------------------
+// File: envelope.cpp
+//
+// Copyright (C) Marcus Buretorp
+// ----------------------------------------------------------------
+
+#include "Envelope.h"
+
+// ----------------------------------------------------------------
+// Function:	Initialize
+// Description: N/A
+// ----------------------------------------------------------------
+void FEnvelope::Initialize(int SampleRate, fp32 Time)
+{
+	F_ASSERT(SampleRate > 0);
+
+	// calculate per sample decay
+	// rises to 94% of in value over the specified duration. chosen to fairly match the ps3 multistream compressor
+	Time = FMax(Time, 1e-5f);
+	Decay = FMath::Pow(0.06f, (1.0f / (Time * SampleRate)));
+	Decay128 = v128_Scalar(Decay);
+}
