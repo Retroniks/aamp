@@ -331,7 +331,7 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 
 				if (iChannel != -1)
 				{
-					const bool bMuted = false;//m_aChannelInfo[iChannel].m_bMuted;
+					const bool bMuted = m_pPlayer->IsChannelMuted(iChannel);
 					const int iNote = i * nChannels + iChannel;
 
 					pCanvas->PaintText(TextRect, m_PatternVis.GetNoteText(iNote), pFont, bMuted ? ColorChannelMuted : TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);
@@ -370,16 +370,54 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 }
 
 // ----------------------------------------------------------------
-// Function:	OnMouseDoubleClick
+// Function:	OnMouseClick
 // Description: N/A
 // ----------------------------------------------------------------
-bool AChannelView::OnMouseDoubleClick(const FInputState& InputState, int Button)
+bool AChannelView::OnMouseClick(const FInputState& InputState, int Button)
 {
-	if (Button == 0 && m_pPlayer)
+	return OnMouseMove(InputState);
+}
+
+// ----------------------------------------------------------------
+// Function:	OnMouseRelease
+// Description: N/A
+// ----------------------------------------------------------------
+bool AChannelView::OnMouseRelease(const FInputState&, int Button)
+{
+	if (m_pPlayer && m_bSoloing)
 	{
-		const int iChannel = GetArranged().GetLocalPosition(InputState.GetMousePosition()).x / ColumnWidth - 1;
-		if (iChannel >= 0 && iChannel < m_pPlayer->GetNumChannels())
-			m_pPlayer->SetChannelMute(iChannel, !m_pPlayer->IsChannelMuted(iChannel));
+		for (int iChannel = m_pPlayer->GetNumChannels(); iChannel--;)
+			m_pPlayer->SetChannelMute(iChannel, false);
+	}
+
+	m_bSoloing = false;
+
+	return false;
+}
+
+
+// ----------------------------------------------------------------
+// Function:	OnMouseMove
+// Description: N/A
+// ----------------------------------------------------------------
+bool AChannelView::OnMouseMove(const FInputState& InputState)
+{
+	if (InputState.IsDown(F_INPUT_MOUSE_1))
+	{
+		const int iSoloChannel = GetArranged().GetLocalPosition(InputState.GetMousePosition()).x / ColumnWidth - 1;
+
+		m_bSoloing = iSoloChannel >= 0 && iSoloChannel < m_pPlayer->GetNumChannels();
+
+		if (m_bSoloing)
+		{
+			for (int iChannel = m_pPlayer->GetNumChannels(); iChannel--;)
+				m_pPlayer->SetChannelMute(iChannel, iChannel != iSoloChannel);
+		}
+		else
+		{
+			for (int iChannel = m_pPlayer->GetNumChannels(); iChannel--;)
+				m_pPlayer->SetChannelMute(iChannel, false);
+		}
 
 		return true;
 	}

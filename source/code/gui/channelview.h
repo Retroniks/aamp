@@ -77,7 +77,9 @@ public:
 	void SetVisualization(int Visualization) { m_Visualization = Visualization; }
 
 	virtual void Paint(const FStyleSheet*, FCanvas*, const FCanvasRect&, int PaintFlags) const override;
-	virtual bool OnMouseDoubleClick(const FInputState&, int Button) override;
+	virtual bool OnMouseClick(const FInputState&, int Button) override;
+	virtual bool OnMouseRelease(const FInputState&, int Button) override;
+	virtual bool OnMouseMove(const FInputState&) override;
 
 	const FModuleState& GetState() const { return m_FrameVis.m_State; }
 
@@ -89,6 +91,8 @@ private:
 	int m_Visualization = 0;
 
 	bool m_bPlaying = false;
+	bool m_bSoloing = false;
+
 	APatternVis m_PatternVis;
 	FModuleVisFrame m_FrameVis;
 
