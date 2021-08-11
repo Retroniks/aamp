@@ -64,6 +64,8 @@ bool FApplication::Initialize(int nArgs, const char** ppArgs, LOptions Options)
 			CompiledVersion.major, CompiledVersion.minor, CompiledVersion.patch,
 			RuntimeVersion.major, RuntimeVersion.minor, RuntimeVersion.patch
 		);
+
+		F_ASSERT_MSG(CompiledVersion.major == RuntimeVersion.major && CompiledVersion.minor == RuntimeVersion.minor, "sdl2.dll version mismatch");
 	}
 
 	// Init SDL video subsystem

@@ -83,14 +83,12 @@ bool FAudioDriver_SDL::Install(const FAudioInitInfo& InitInfo)
 	FMemory::Zero(AudioSpecDesired);
 	FMemory::Zero(AudioSpecObtained);
 
-	AudioSpecDesired.freq = 48000; // There is no way to query the default sample rate, so this is our best guess
 	AudioSpecDesired.format = AUDIO_F32;
 	AudioSpecDesired.callback = SDLAudioCallback;
 	AudioSpecDesired.channels = InitInfo.nChannels;
-	AudioSpecDesired.samples = 0;
 	AudioSpecDesired.userdata = this;
 
-	// Open default device
+	// Open device
 	m_hDevice = SDL_OpenAudioDevice(nullptr, false, &AudioSpecDesired, &AudioSpecObtained, SDL_AUDIO_ALLOW_FREQUENCY_CHANGE);
 	if (m_hDevice == 0)
 	{
@@ -98,7 +96,7 @@ bool FAudioDriver_SDL::Install(const FAudioInitInfo& InitInfo)
 		return false;
 	}
 
-	FLog::Info("[SDLAudioDrv] Installed successfully (Sample Rate: %i Hz, Buffer Size: %i)", AudioSpecObtained.freq, AudioSpecObtained.samples);
+	FLog::Info("[SDLAudioDrv] Installed successfully (Driver: %s, Sample Rate: %i Hz, Buffer Size: %i)", SDL_GetCurrentAudioDriver(), AudioSpecObtained.freq, AudioSpecObtained.samples);
 
 	// Initialize mixer
 	m_Mixer.Initialize(AudioSpecDesired.channels, AudioSpecObtained.freq);
