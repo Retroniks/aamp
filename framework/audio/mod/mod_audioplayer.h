@@ -29,6 +29,7 @@ struct FModuleVisFrame
 	struct
 	{
 		int m_NoteAge;
+		bool m_bMuted;
 		bool m_bPlaying;
 		fp32 m_aOutput[2];
 	} m_aChannels[F_MOD_MAX_CHANNELS];
@@ -79,8 +80,6 @@ public:
 
 	// Returns true if module is playing
 	bool IsPlaying() const { return m_bPlaying; }
-	// Returns true if the specified channel is currently muted
-	bool IsChannelMuted(int iChannel) const { return m_ChannelInfos[iChannel].m_bMute; }
 	// Returns the number of channels in the current module
 	int GetNumChannels() const { return m_ChannelInfos.GetNum(); }
 	// Returns a pointer to the song

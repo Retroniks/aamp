@@ -318,6 +318,7 @@ void FModuleAudioPlayer::ProduceVisualizationData(uint64 SampleClock)
 		}
 
 		rVisChannel.m_NoteAge = ChannelInfo.m_NoteAge;
+		rVisChannel.m_bMuted = ChannelInfo.m_bMute;
 		rVisChannel.m_bPlaying = ChannelInfo.m_pVoice->IsPlaying();
 
 		if (ChannelInfo.m_bMute)
