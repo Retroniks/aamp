@@ -66,6 +66,7 @@ public:
 		m_WaveformRandom = 0;
 		m_LastC4Frequency = 8363;
 		m_SampleOffset = 0;
+		m_SampleOffset00 = 0;
 		m_TrigPeriod = -1;
 		m_TonePortaPeriod = 0;
 		m_TonePortaSpeed = 0;
@@ -115,10 +116,11 @@ public:
 
 		int NotePeriod = 0;
 
-		// Instrument number
+		// New instrument
 		if (m_Note.m_iInstrument != -1)
 		{
 			m_iLastInstrument = m_Note.m_iInstrument;
+			m_SampleOffset = 0;
 
 			if (IsValidInstrument(m_iLastInstrument))
 			{
@@ -127,7 +129,16 @@ public:
 			}
 		}
 
-		// Note number
+		// Sample offset is handled here
+		if (m_Note.m_Effect == EFFECT_O_SAMPLE_OFFSET)
+		{
+			if (m_Note.m_EffectParam)
+				m_SampleOffset00 = int(m_Note.m_EffectParam) << 8;
+
+			m_SampleOffset = m_SampleOffset00;
+		}
+
+		// New note
 		if (m_Note.m_NoteNumber != -1)
 			NotePeriod = HandleNewNote();
 
@@ -163,8 +174,33 @@ public:
 			if (m_iLastInstrument != -1)
 			{
 				SetPeriodWithLimit(NotePeriod);
+
 				if (!m_bKeyOff)
-					RetrigVoice();
+				{
+					int SampleOffset = m_SampleOffset;
+					bool bTriggerVoice = true;
+
+					// Handle sample offset limits
+					const FModuleSample* pSample = GetActiveSample();
+					if (SampleOffset > 0 && pSample)
+					{
+						if (pSample->m_LoopMode != FModuleWaveform::LOOP_NONE && SampleOffset >= pSample->m_LoopEnd)
+						{
+							SampleOffset = pSample->m_LoopStart + (SampleOffset - pSample->m_LoopEnd) % (pSample->m_LoopEnd - pSample->m_LoopStart);
+						}
+						else if (SampleOffset >= pSample->m_nSamples)
+						{
+							StopVoice();
+							bTriggerVoice = false;
+						}
+					}
+
+					if (bTriggerVoice)
+					{
+						SetTrigPosition(SampleOffset);
+						RetrigVoice();
+					}
+				}
 			}
 
 			m_GlissandoCachedNote = m_Note.m_NoteNumber;
@@ -296,10 +332,6 @@ public:
 
 			case EFFECT_J_ARPEGGIO:
 				InitArpeggio();
-				break;
-
-			case EFFECT_O_SAMPLE_OFFSET:
-				DoSampleOffset(int(EffectParam) << 8);
 				break;
 
 			case EFFECT_Q_RETRIG:
@@ -996,35 +1028,6 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Function:	DoSampleOffset
-	// Description: N/A
-	// ----------------------------------------------------------------
-	void DoSampleOffset(int SampleOffset)
-	{
-		if (!GetActiveSample() || m_Note.m_NoteNumber == -1)
-			return;
-
-		if (SampleOffset)
-			m_SampleOffset = SampleOffset;
-
-		// Stop if >= Loop End
-		if (GetActiveSample()->m_LoopMode != FModuleWaveform::LOOP_NONE)
-		{
-			while (m_SampleOffset >= GetActiveSample()->m_LoopEnd)
-				m_SampleOffset -= GetActiveSample()->m_LoopEnd - GetActiveSample()->m_LoopStart;
-
-			m_SampleOffset = FClamp(m_SampleOffset, 0u, GetActiveSample()->m_nSamples);
-		}
-		else if (m_SampleOffset >= GetActiveSample()->m_nSamples)
-		{
-			StopVoice();
-			return;
-		}
-
-		SetTrigPosition(m_SampleOffset);
-	}
-
-	// ----------------------------------------------------------------
 	// Function:	UpdateRetrig
 	// Description: N/A
 	// ----------------------------------------------------------------
@@ -1042,7 +1045,10 @@ public:
 		m_RetrigTick = 1;
 
 		if (IsPlaying() && !m_bKeyOff)
+		{
+			SetTrigPosition(0);
 			RetrigVoice();
+		}
 
 		if (RetrigVol)
 		{
@@ -1181,6 +1187,7 @@ public:
 
 private:
 	int32 m_SampleOffset;
+	int32 m_SampleOffset00;
 	uint16 m_WaveformRandom;
 	uint16 m_LastC4Frequency;
 	int16 m_TrigPeriod;
