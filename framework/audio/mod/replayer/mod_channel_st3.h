@@ -1044,7 +1044,7 @@ public:
 
 		m_RetrigTick = 1;
 
-		if (IsPlaying() && !m_bKeyOff)
+		if (!m_bKeyOff && !m_bNoteCut)
 		{
 			SetTrigPosition(0);
 			RetrigVoice();
