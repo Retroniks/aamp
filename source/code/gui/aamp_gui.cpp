@@ -345,7 +345,8 @@ void AModulePlayerGUIApp::ApplyVolume()
 // ----------------------------------------------------------------
 void AModulePlayerGUIApp::ApplyInterpolation()
 {
-	if (m_Player)
+	// Currently interpolation can only be set after playback is started
+	if (m_Player && m_Player->IsPlaying())
 	{
 		const FModuleSong* pSong = m_Player->GetSong();
 		if (pSong)

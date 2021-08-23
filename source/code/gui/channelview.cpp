@@ -331,10 +331,10 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 
 				if (iChannel != -1)
 				{
-					const bool bMuted = m_pPlayer->IsChannelMuted(iChannel);
+					const auto& ChannelInfo = m_FrameVis.m_aChannels[iChannel];
 					const int iNote = i * nChannels + iChannel;
 
-					pCanvas->PaintText(TextRect, m_PatternVis.GetNoteText(iNote), pFont, bMuted ? ColorChannelMuted : TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);
+					pCanvas->PaintText(TextRect, m_PatternVis.GetNoteText(iNote), pFont, ChannelInfo.m_bMuted ? ColorChannelMuted : TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);
 				}
 				else if (i <= 256)
 					pCanvas->PaintText(TextRect, g_aRowStrings[i], pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);
@@ -349,7 +349,7 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 		{
 			const auto& ChannelInfo = m_FrameVis.m_aChannels[iChannel];
 
-			if (!m_pPlayer->IsChannelMuted(iChannel))
+			if (!ChannelInfo.m_bMuted)
 			{
 				const bool bVoicePlayingWithVolume = ChannelInfo.m_bPlaying && (ChannelInfo.m_aOutput[0] > 0 || ChannelInfo.m_aOutput[0] > 0);
 				TextColor = bVoicePlayingWithVolume ? ColorChannelOn : ColorChannelOff;
