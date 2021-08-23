@@ -37,7 +37,6 @@ public:
 	F_INLINE explicit FSharedPtr(T* p) : m_pPtr(p), m_pRefCount(new FReferenceCount<T>)
 	{
 		F_ASSERT(p != nullptr);
-		m_pRefCount->IncrementHard();
 	}
 
 	// ----------------------------------------------------------------
@@ -48,18 +47,6 @@ public:
 	F_INLINE explicit FSharedPtr(T* p, const TDeleter& Dummy) : m_pPtr(p), m_pRefCount(new FReferenceCount<T, TDeleter>)
 	{
 		F_ASSERT(p != nullptr);
-		m_pRefCount->IncrementHard();
-	}
-
-	// ----------------------------------------------------------------
-	// Function:	FSharedPtr
-	// Description: N/A
-	// ----------------------------------------------------------------
-	F_INLINE explicit FSharedPtr(T* p, FReferenceCountBase* pRefCount) : m_pPtr(p), m_pRefCount(pRefCount)
-	{
-		F_ASSERT(m_pPtr && m_pRefCount);
-		F_ASSERT(m_pRefCount->GetHardCount() > 0);
-		m_pRefCount->IncrementHard();
 	}
 
 	// ----------------------------------------------------------------
@@ -202,6 +189,15 @@ public:
 	F_INLINE T* GetPtr () const { return m_pPtr; }
 
 private:
+	// ----------------------------------------------------------------
+	// Function:	FSharedPtr
+	// Description: N/A
+	// ----------------------------------------------------------------
+	F_INLINE explicit FSharedPtr(T* p, FReferenceCountBase* pRefCount) : m_pPtr(p), m_pRefCount(pRefCount)
+	{
+		F_ASSERT(p != nullptr && pRefCount != nullptr && pRefCount->GetHardCount() > 0);
+	}
+
 	template <typename T0, typename T1>	friend FSharedPtr<T0> FSafeCast(const FSharedPtr<T1>&);
 	template <typename T0, typename T1>	friend FSharedPtr<T0> FDynamicCast(const FSharedPtr<T1>&);
 
@@ -327,7 +323,7 @@ public:
 	// ----------------------------------------------------------------
 	FSharedPtr<T> Lock() const
 	{
-		if (m_pRefCount && m_pRefCount->GetHardCount() > 0)
+		if (m_pRefCount && m_pRefCount->IncrementHardNotZero())
 			return FSharedPtr<T>(m_pPtr, m_pRefCount);
 		else
 			return nullptr;
@@ -374,9 +370,12 @@ template <typename T0, typename T1>
 FSharedPtr<T0> FSafeCast(const FSharedPtr<T1>& Object)
 {
 	if (Object)
+	{
+		Object.m_pRefCount->IncrementHard(); // IncrementHardNotZero not required here since scoping guarantees a valid object
 		return FSharedPtr<T0>(FSafeCast<T0>(Object.m_pPtr), Object.m_pRefCount);
-	else
-		return FSharedPtr<T0>();
+	}
+
+	return nullptr;
 }
 
 // ----------------------------------------------------------------
@@ -386,9 +385,12 @@ FSharedPtr<T0> FSafeCast(const FSharedPtr<T1>& Object)
 template <typename T0, typename T1>
 FSharedPtr<T0> FDynamicCast(const FSharedPtr<T1>& Object)
 {
-	T0* pPtr = FDynamicCast<T0>(Object.m_pPtr);
-	if (pPtr)
-		return FSharedPtr<T0>(pPtr, Object.m_pRefCount);
+	T0* pCastedPtr = FDynamicCast<T0>(Object.m_pPtr);
+	if (pCastedPtr)
+	{
+		Object.m_pRefCount->IncrementHard(); // IncrementHardNotZero not required here since scoping guarantees a valid object
+		return FSharedPtr<T0>(pCastedPtr, Object.m_pRefCount);
+	}
 
-	return FSharedPtr<T0>();
+	return nullptr;
 }

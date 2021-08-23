@@ -22,6 +22,8 @@ public:
 	F_INLINE uint32 IncrementWeak() { return ++m_Weak; }
 	// Increments hard reference count and returns the new value
 	F_INLINE uint32 IncrementHard() { return ++m_Hard; }
+	// Increments hard reference count if not zero and returns true if successful
+	F_INLINE bool IncrementHardNotZero();
 	// Decrements weak reference count and returns the new value
 	F_INLINE uint32 DecrementWeak() { F_ASSERT(m_Weak > 0); return --m_Weak; }
 	// Decrements hard reference count and returns the new value
@@ -36,10 +38,27 @@ public:
 
 private:
 	// Hard reference count
-	atomic<uint32> m_Hard = 0;
+	atomic<uint32> m_Hard = 1;
 	// Weak reference count
 	atomic<uint32> m_Weak = 0;
 };
+
+// ----------------------------------------------------------------
+// Function:	IncrementHardNotZero
+// Description: N/A
+// ----------------------------------------------------------------
+bool FReferenceCountBase::IncrementHardNotZero()
+{
+	while (true)
+	{
+		uint32 Count = m_Hard.load();
+		if (Count == 0)
+			return false;
+
+		if (m_Hard.compare_exchange_weak(Count, Count + 1))
+			return true;
+	}
+}
 
 // ----------------------------------------------------------------
 // Class:		FReferenceCount
