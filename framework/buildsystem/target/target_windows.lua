@@ -8,7 +8,7 @@ function Target.Execute()
 	SetDriversCLMod(target.settings)
 
 	-- Visual Studio base path
-	local msvc_path = "%ProgramFiles(x86)%/Microsoft Visual Studio/2019/"
+	local msvc_path = "%ProgramFiles%/Microsoft Visual Studio/2022/"
 
 	-- Figure out which edition of Visual Studio is installed and append to path
 	msvc_path = PathJoin(msvc_path, io.popen('dir "' .. msvc_path .. '" /b /ad'):lines()())
