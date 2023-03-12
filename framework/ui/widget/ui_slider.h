@@ -21,8 +21,6 @@ class FSlider : public FWidget
 public:
 	typedef FWidgetEvent_Parameter<fp32> LEventClass;
 
-	FSlider() : m_Value(0.0f) { }
-
 	// Setup
 	virtual bool Setup(const FPropertyMapStringKey&) override;
 	// Paint slider
@@ -43,7 +41,8 @@ public:
 
 private:
 	FStringHash m_Event;
+	bool m_bScrub = true;
 
 	mutable FCanvasRect m_TrackRect;
-	mutable fp32 m_Value;
+	mutable fp32 m_Value = 0.0f;
 };
