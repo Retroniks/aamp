@@ -43,6 +43,8 @@ class FModuleState
 {
 	friend class FModuleReplayer;
 
+	typedef FBitArrayStatic<F_MOD_MAX_ORDERS / 8> LOrderBitArray;
+
 public:
 	FModuleState();
 
@@ -64,6 +66,7 @@ public:
 	void SetPatternRepeatPos(int Pos) { m_PatternRepeatPos = Pos; }
 
 	void SetLoopMode(FModuleLoopMode LoopMode) { m_LoopMode = LoopMode; }
+	FModuleLoopMode GetLoopMode() const { return m_LoopMode; }
 
 	int GetTick() const { return m_Tick; }
 	int GetLastTick() const { return m_LastTick; }
@@ -107,7 +110,7 @@ private:
 	bool m_bResetPattern;				// Reset pattern on next row
 
 	FModuleLoopMode m_LoopMode;			// Loop mode
-	FBitArrayStatic<32> m_PlayedOrders;	// Used for detecting loops
+	LOrderBitArray m_PlayedOrders;		// Used for detecting loops
 };
 
 // ----------------------------------------------------------------
@@ -139,6 +142,8 @@ public:
 
 	// Set loop mode
 	void SetLoopMode(FModuleLoopMode LoopMode);
+	// Get loop mode
+	FModuleLoopMode GetLoopMode() const { return m_State.GetLoopMode(); }
 	// Returns the tempo (BPM)
 	int GetTempo() const { return m_State.m_Tempo; }
 	// Returns a pointer to the song

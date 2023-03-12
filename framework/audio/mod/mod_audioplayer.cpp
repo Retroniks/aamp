@@ -73,6 +73,57 @@ void FModuleAudioPlayer::Stop()
 }
 
 // ----------------------------------------------------------------
+// Function:	DumbSeek
+// Description: N/A
+// ----------------------------------------------------------------
+void FModuleAudioPlayer::DumbSeek(fp32 TargetPosition)
+{
+	if (m_bPlaying)
+	{
+		// Disable submix to not block audio thread
+		m_pSubmix->SetEnabled(false);
+
+		F_CRITICAL_SECTION_SCOPE(m_Mutex);
+
+		const FModuleLoopMode LoopMode = m_Replayer.GetLoopMode();
+		const FModuleSong* pSong = m_Replayer.GetSong();
+		const float SmallNumber = 0.001f;
+		bool bFirstIteration = true;
+
+		// Disable looping
+		m_Replayer.SetLoopMode(FModuleLoopMode::NEVER);
+
+		while (m_bPlaying)
+		{
+			const FModuleState& State = m_Frame.m_State;
+			const FModulePattern& Pattern = pSong->GetPattern(State.GetPattern());
+			const float Position = (fp32(State.GetOrder()) + fp32(State.GetRow()) / fp32(Pattern.GetNumRows())) / fp32(pSong->GetNumOrders());
+
+			if (bFirstIteration)
+			{
+				if (FMath::AlmostEqual(Position, TargetPosition, SmallNumber))
+					break;
+				else if (Position > TargetPosition)
+					m_Replayer.Load(pSong);
+
+				bFirstIteration = false;
+			}
+			else if (Position >= TargetPosition - SmallNumber)
+				break;
+
+			RenderFrame(0, true);
+		}
+
+		for (int i = m_VoiceGroup->GetNumVoices(); i--;)
+			m_VoiceGroup->GetVoice(i).Stop();
+
+		// Restore looping and and start callback
+		m_Replayer.SetLoopMode(LoopMode);
+		m_pSubmix->SetEnabled(true);
+	}
+}
+
+// ----------------------------------------------------------------
 // Function:	UpdateVisualization
 // Description: N/A
 // ----------------------------------------------------------------
@@ -169,7 +220,7 @@ void FModuleAudioPlayer::SetInterpolation(bool bInterpolation)
 // Function:	RenderFrame
 // Description: N/A
 // ----------------------------------------------------------------
-void FModuleAudioPlayer::RenderFrame(uint64 SampleClock)
+void FModuleAudioPlayer::RenderFrame(uint64 SampleClock, bool bSeek)
 {
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
@@ -263,18 +314,21 @@ void FModuleAudioPlayer::RenderFrame(uint64 SampleClock)
 		}
 	}
 
-	// Update channels
-	for (LChannelInfo& rChannelInfo : m_ChannelInfos)
+	if (!bSeek)
 	{
-		++rChannelInfo.m_NoteAge;
+		// Update channels
+		for (LChannelInfo& rChannelInfo : m_ChannelInfos)
+		{
+			++rChannelInfo.m_NoteAge;
 
-		if (rChannelInfo.m_pVoice)
-			rChannelInfo.m_pVoice->SetMute(rChannelInfo.m_bMute);
+			if (rChannelInfo.m_pVoice)
+				rChannelInfo.m_pVoice->SetMute(rChannelInfo.m_bMute);
+		}
+
+		// Visualize
+		if (m_bVisualize)
+			ProduceVisualizationData(SampleClock);
 	}
-
-	// Visualize
-	if (m_bVisualize)
-		ProduceVisualizationData(SampleClock);
 
 	// Stop playback if reached end
 	if (bEndOfSong)

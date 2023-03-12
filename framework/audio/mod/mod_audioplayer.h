@@ -62,6 +62,8 @@ public:
 	bool Play(const FModuleSong*);
 	// Stop module
 	void Stop();
+	// Dump and slow seek
+	void DumbSeek(fp32 TargetPosition);
 	// Read visualization data for the given sample clock or return false if not playing
 	bool UpdateVisualization(uint64 SampleClock, FModuleVisFrame& rData);
 
@@ -87,9 +89,9 @@ public:
 
 private:
 	// Override from FMusicCallback
-	virtual void RenderBeat(uint64 SampleClock) override { RenderFrame(SampleClock); }
+	virtual void RenderBeat(uint64 SampleClock) override { RenderFrame(SampleClock, false); }
 	// Render module frame
-	void RenderFrame(uint64 SampleClock);
+	void RenderFrame(uint64 SampleClock, bool bSeek);
 	// Clear visualization data
 	void ClearVisualizationData();
 	// Produce visualization data for this frame
