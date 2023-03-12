@@ -416,13 +416,11 @@ bool FModuleSong::LoadS3M(FReader& rStream, const FModulePreferences&, FModuleIn
 	// Set initial panning
 	{
 		// Read default pan positions only if header pan setting is 252
-		uint8 aPanSettings[32];
+		uint8 aPanSettings[32] = { };
 		if (Header.m_DefaultPanSetting == 252)
 		{
 			F_MOD_HANDLE_IO(rStream.Read(aPanSettings));
 		}
-		else
-			FMemory::Zero(aPanSettings);
 
 		for (int i = 0; i < 32; i++)
 		{
