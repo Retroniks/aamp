@@ -198,6 +198,7 @@ AMainFrame::AMainFrame()
 	m_EventHandler.Register("MainFrame:OnPreferencesRestored", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnPreferencesRestored>(this), true);
 	m_EventHandler.Register("MainFrame:DropFile", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_DropFile>(this), true);
 	m_EventHandler.Register("MainFrame:ChangeVolume", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_ChangeVolume>(this));
+	m_EventHandler.Register("MainFrame:ChangePosition", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_ChangePosition>(this));
 
 	m_Playlist.SetNumFilterLevels(nDirectoresInPlaylist);
 	m_Playlist.LoadM3U(AAMP_PLAYLIST_LAST);
@@ -233,6 +234,7 @@ bool AMainFrame::Setup(const FPropertyMapStringKey& Properties)
 	m_DetailsWidget = FindChild("MainFrame.Details");
 	m_CommentWidget = FindChild("MainFrame.Comment");
 	m_VolumeWidget = FindChild("MainFrame.VolumeSlider");
+	m_PositionWidget = FindChild("MainFrame.PositionSlider");
 	m_ChannelView = FindChild("MainFrame.ChannelView");
 	m_TabLayout = FindChild("MainFrame.TabLayout");
 
@@ -384,11 +386,15 @@ void AMainFrame::UpdateApp()
 			const FModuleState& State = m_ChannelView->GetState();
 
 			m_PlaybackInfoWidget->SetText(FStringFormat(
-				"Order:%.2i/%.2i Pat:%.2i/%.2i Spd:%.02X BPM:%i",
-				State.GetOrder(), m_Song.GetNumOrders() - 1,
+				"Pat:%.2i/%.2i Spd:%.02X BPM:%i",
 				State.GetPattern(), m_Song.GetNumPatterns() - 1,
 				State.GetSpeed(), State.GetTempo()
 			));
+
+			const FModulePattern& Pattern = m_Song.GetPattern(State.GetPattern());
+			const float Position = (fp32(State.GetOrder()) + fp32(State.GetRow()) / fp32(Pattern.GetNumRows())) / fp32(m_Song.GetNumOrders());
+
+			m_PositionWidget->SetValue(Position, false);
 		}
 	}
 }
@@ -479,7 +485,7 @@ void AMainFrame::RefreshSongWidgets()
 	m_InstrumentsWidget->ClearList();
 
 	const int SampleRate = m_pAudioDriver->GetMixer().GetMixInfo().m_SampleRate;
-	m_AudioInfoWidget->SetText(FStringFormat("%i Hz", SampleRate));
+	m_AudioInfoWidget->SetText(FStringFormat("Audio Out: %i Hz", SampleRate));
 
 	FString DateString = FFileSystem::FileTimeLocal(m_LastSongPath, FFileSystem::LTime::MODIFIED);
 	if (DateString.IsEmpty())
@@ -1322,6 +1328,21 @@ bool AMainFrame::Event_ChangeVolume(FUserInterface*, const FSharedPtr<FWidgetEve
 {
 	const fp32 Volume = FSafeCast<FWidgetEvent_Parameter<fp32>>(Event)->GetParameter();
 	m_pApp->SetVolume(Volume);
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_ChangePosition
+// Description: N/A
+// ----------------------------------------------------------------
+bool AMainFrame::Event_ChangePosition(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
+{
+	if (m_pPlayer && m_pPlayer->IsPlaying())
+	{
+		const fp32 Position = FSafeCast<FWidgetEvent_Parameter<fp32>>(Event)->GetParameter();
+		m_pPlayer->DumbSeek(Position);
+	}
 
 	return true;
 }

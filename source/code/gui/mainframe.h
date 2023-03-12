@@ -99,6 +99,7 @@ private:
 	bool Event_OnPreferencesRestored(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_DropFile(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_ChangeVolume(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	bool Event_ChangePosition(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 
 private:
 	AModulePlayerGUIApp* m_pApp = nullptr;
@@ -116,6 +117,7 @@ private:
 	FSharedPtr<FListView> m_DetailsWidget;
 	FSharedPtr<FListView> m_InstrumentsWidget;
 	FSharedPtr<FSlider> m_VolumeWidget;
+	FSharedPtr<FSlider> m_PositionWidget;
 	FSharedPtr<FWidget_Brush> m_VolumeIconWidget;
 	FSharedPtr<FLabel> m_CommentWidget;
 	APlaylist m_Playlist;

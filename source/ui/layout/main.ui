@@ -42,15 +42,6 @@ sequential:
 			sequential:
 			{
 				"Class": "FTextBox",
-				"Style": "MainFrame.PlaybackInfo",
-				"Name": "MainFrame.PlaybackInfo",
-				"Text": "",
-				"UsageText": "Playback Info",
-				"TextBoxFlags": "+readonly"
-			},
-			sequential:
-			{
-				"Class": "FTextBox",
 				"Style": "MainFrame.AudioInfo",
 				"Name": "MainFrame.AudioInfo",
 				"Text": "",
@@ -219,7 +210,7 @@ sequential:
 							"Style": "MainFrame.Comment",
 							"Name": "MainFrame.Comment",
 							"Text": "",
-                                                        "UsageText": "Empty or not available"
+                        	"UsageText": "Empty or not available"
 						}
 					},
 					sequential:
@@ -232,25 +223,48 @@ sequential:
 				},
 				sequential:
 				{
-					"Class": "FFlowLayoutHorizontal",
+					"Class": "FStackLayout",
 
 					sequential:
 					{
-						"Class": "FTextBox",
-						"Style": "MainFrame.ModuleName",
-						"Name": "MainFrame.ModuleName",
-						"Text": "",
-						"UsageText": "Module Name",
-						"TextBoxFlags": "+readonly"
+						"Class": "FFlowLayoutHorizontal",
+
+						sequential:
+						{
+							"Class": "FTextBox",
+							"Style": "MainFrame.PlaybackInfo",
+							"Name": "MainFrame.PlaybackInfo",
+							"Text": "",
+							"UsageText": "Playback Info",
+							"TextBoxFlags": "+readonly"
+						},
+						sequential:
+						{
+							"Class": "FTextBox",
+							"Style": "MainFrame.ModuleName",
+							"Name": "MainFrame.ModuleName",
+							"Text": "",
+							"UsageText": "Module Name",
+							"TextBoxFlags": "+readonly"
+						},
+						sequential:
+						{
+							"Class": "FTextBox",
+							"Style": "MainFrame.TrackerName",
+							"Name": "MainFrame.TrackerName",
+							"Text": "",
+							"UsageText": "Created With",
+							"TextBoxFlags": "+readonly"
+						}
 					},
 					sequential:
 					{
-						"Class": "FTextBox",
-						"Style": "MainFrame.TrackerName",
-						"Name": "MainFrame.TrackerName",
-						"Text": "",
-						"UsageText": "Created With",
-						"TextBoxFlags": "+readonly"
+						"Class": "FSlider",
+						"Style": "MainFrame.PositionSlider",
+						"Name": "MainFrame.PositionSlider",
+						"Event": "MainFrame:ChangePosition",
+						"Value": float "0.0",
+						"Scrub": bool "false"
 					}
 				}
 			}

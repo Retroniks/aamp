@@ -306,6 +306,11 @@
 	{
 		"FixedHeight": int "18"
 	},
+	"MainFrame.PositionSlider":
+	{
+		"Margin": "0, 2, 0, 0",
+		"FixedHeight": int "18"
+	},
 	"MainFrame.InstrumentName":
 	{
 		"Font": "FixedSys"
@@ -322,8 +327,9 @@
 	},
 	"MainFrame.PlaybackInfo":
 	{
+		"Margin": "0, 0, 4, 0",
 		"Font": "FixedSys",
-		"HorizontalAlignment": "right"
+		"HorizontalAlignment": "left"
 	},
 	"MainFrame.ModuleName":
 	{
