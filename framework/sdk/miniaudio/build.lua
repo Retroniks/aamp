@@ -16,7 +16,7 @@ function Unit:Patch(settings)
 end
 
 function Unit:Build()
-	local src = Collect(PathJoin(self.path, "miniaudio_unit.c"))
+	local src = Collect(PathJoin(self.path, "miniaudio.c"))
 	local obj = Compile(self.settings, src)
 	local bin = StaticLibrary(self.settings, self.targetname, obj)
 end
