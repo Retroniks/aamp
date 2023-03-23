@@ -17,17 +17,18 @@ int FAudioDecodeBuffer::ms_DecodeBufferSizeMS = 1000;
 // Function:	ma_decoder_read
 // Description: N/A
 // ----------------------------------------------------------------
-static size_t ma_decoder_read(ma_decoder* pDecoder, void* pBufferOut, size_t bytesToRead)
+static ma_result ma_decoder_read(ma_decoder* pDecoder, void* pBufferOut, size_t bytesToRead, size_t* pBytesRead)
 {
 	FReader* pReader = (FReader*)pDecoder->pUserData;
-	return (size_t)pReader->Read(pBufferOut, bytesToRead);
+	*pBytesRead = (size_t)pReader->Read(pBufferOut, bytesToRead);
+	return MA_SUCCESS;
 }
 
 // ----------------------------------------------------------------
 // Function:	ma_decoder_seek
 // Description: N/A
 // ----------------------------------------------------------------
-static ma_bool32 ma_decoder_seek(ma_decoder* pDecoder, int byteOffset, ma_seek_origin origin)
+static ma_result ma_decoder_seek(ma_decoder* pDecoder, ma_int64 byteOffset, ma_seek_origin origin)
 {
 	FSeekOrigin SeekOrigin;
 	switch (origin)
@@ -44,7 +45,10 @@ static ma_bool32 ma_decoder_seek(ma_decoder* pDecoder, int byteOffset, ma_seek_o
 	}
 
 	FReader* pReader = (FReader*)pDecoder->pUserData;
-	return pReader->Seek(SeekOrigin, byteOffset);
+	if (pReader->Seek(SeekOrigin, byteOffset))
+		return MA_SUCCESS;
+	else
+		return MA_ERROR;
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -91,9 +95,10 @@ void FAudioDecodeBuffer::Produce(ma_decoder* pDecoder)
 {
 	F_ASSERT(m_nFramesLeft == 0 && m_nChannels == pDecoder->outputChannels);
 
-	const auto nDecodedFrames = (uint32)ma_decoder_read_pcm_frames(pDecoder, m_pBuffer, m_nMaxFrames);
+	ma_uint64 nDecodedFrames;
+	ma_decoder_read_pcm_frames(pDecoder, m_pBuffer, m_nMaxFrames, &nDecodedFrames);
 
-	m_nFramesLeft = nDecodedFrames;
+	m_nFramesLeft = (uint32)nDecodedFrames;
 	m_nFramesRead = 0;
 	m_bEOF = nDecodedFrames < m_nMaxFrames;
 	m_bReady = true;

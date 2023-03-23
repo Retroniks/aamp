@@ -93,6 +93,7 @@ bool FAudioDriver_MiniAudio::Install(const FAudioInitInfo& InitInfo)
 	// Initialize device
 	ma_device_config DeviceConfig = ma_device_config_init(ma_device_type_playback);
 	DeviceConfig.noClip = true;
+	DeviceConfig.noFixedSizedCallback = true;
 	DeviceConfig.sampleRate = 0;
 	DeviceConfig.playback.format = ma_format_f32;
 	DeviceConfig.playback.channels = InitInfo.nChannels;
