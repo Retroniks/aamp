@@ -83,13 +83,14 @@ bool FAudioDriver_SDL::Install(const FAudioInitInfo& InitInfo)
 	FMemory::Zero(AudioSpecDesired);
 	FMemory::Zero(AudioSpecObtained);
 
+	AudioSpecDesired.freq = 48000;
 	AudioSpecDesired.format = AUDIO_F32;
 	AudioSpecDesired.callback = SDLAudioCallback;
 	AudioSpecDesired.channels = InitInfo.nChannels;
 	AudioSpecDesired.userdata = this;
 
 	// Open device
-	m_hDevice = SDL_OpenAudioDevice(nullptr, false, &AudioSpecDesired, &AudioSpecObtained, SDL_AUDIO_ALLOW_FREQUENCY_CHANGE);
+	m_hDevice = SDL_OpenAudioDevice(nullptr, false, &AudioSpecDesired, &AudioSpecObtained, SDL_AUDIO_ALLOW_FREQUENCY_CHANGE | SDL_AUDIO_ALLOW_SAMPLES_CHANGE);
 	if (m_hDevice == 0)
 	{
 		FLog::Error("[SDLAudioDrv] SDL_OpenAudioDevice failed with error message '%s'", SDL_GetError());
