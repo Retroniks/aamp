@@ -65,7 +65,7 @@ struct FSystemMessage
 };
 
 // ----------------------------------------------------------------
-// Class:		FSystem
+// Class:		FStackTrace
 // Description:	N/A
 // ----------------------------------------------------------------
 struct FStackTrace
