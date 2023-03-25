@@ -84,6 +84,7 @@ bool FAudioDriver_SDL::Install(const FAudioInitInfo& InitInfo)
 	FMemory::Zero(AudioSpecObtained);
 
 	AudioSpecDesired.freq = 48000;
+	AudioSpecDesired.samples = FMath::RoundNextPow2(AudioSpecDesired.freq * 10 / 1000); // ~10 ms
 	AudioSpecDesired.format = AUDIO_F32;
 	AudioSpecDesired.callback = SDLAudioCallback;
 	AudioSpecDesired.channels = InitInfo.nChannels;
