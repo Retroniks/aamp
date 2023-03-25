@@ -109,7 +109,7 @@ void FApplication::OnSystemMessage(const FSystemMessage& Msg)
 {
 	switch (Msg.m_Type)
 	{
-	case F_SYSTEM_MSG_TERMINATE:
+	case FSystemMessage::TERMINATE:
 		m_bTerminate = true;
 		break;
 	}
@@ -121,7 +121,7 @@ void FApplication::OnSystemMessage(const FSystemMessage& Msg)
 // ----------------------------------------------------------------
 void FApplication::Terminate()
 {
-	GetSystem().BroadcastMessage(F_SYSTEM_MSG_TERMINATE);
+	GetSystem().BroadcastMessage({ FSystemMessage::TERMINATE });
 }
 
 // ----------------------------------------------------------------

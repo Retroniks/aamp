@@ -16,14 +16,6 @@
 class FSystem;
 class FStepInfo;
 
-enum
-{
-	F_SYSTEM_MSG_BREAK,			// ^C or ^Break was pressed
-	F_SYSTEM_MSG_TERMINATE,		// Request to terminate application
-	F_SYSTEM_MSG_DISPLAYCHANGE,	// A change to the display mode
-	F_SYSTEM_MSG_DEVICECHANGE,	// A change to the hardware configuration
-};
-
 // ----------------------------------------------------------------
 // Struct:		FSystemInfo
 // Description: N/A
@@ -53,18 +45,23 @@ struct FProcessInfo
 };
 
 // ----------------------------------------------------------------
-// Class:		FSystemMessage
+// Struct:		FSystemMessage
 // Description:	N/A
 // ----------------------------------------------------------------
-class FSystemMessage
+struct FSystemMessage
 {
-public:
-	FSystemMessage(int32 Msg, int32 Param0 = 0, int32 Param1 = 0, int32 Param2 = 0);
+	enum LType
+	{
+		BREAK,					// ^C or ^Break was pressed
+		TERMINATE,				// Request to terminate application
+		DEVICE_CHANGE,			// A change to the hardware configuration
+		DISPLAY_MODE_CHANGE,	// A change to the display mode
+	};
 
-	// Message type
-	int32 m_Type;
-	// Message parameters
-	int32 m_Param[3];
+	// Type
+	LType m_Type;
+	// Parameters
+	int32 m_Parameters[3];
 };
 
 // ----------------------------------------------------------------

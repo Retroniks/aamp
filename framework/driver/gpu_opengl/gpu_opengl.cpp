@@ -596,8 +596,7 @@ void FGpuContext_OpenGL::OnWindowResize(FWindow* pWindow)
 		m_BackbufferWidth = DrawableSize.x;
 		m_BackbufferHeight = DrawableSize.y;
 
-		FSystemMessage Msg(F_SYSTEM_MSG_DISPLAYCHANGE, m_BackbufferWidth, m_BackbufferHeight);
-		GetSystem().BroadcastMessage(Msg);
+		GetSystem().BroadcastMessage({ FSystemMessage::DISPLAY_MODE_CHANGE, m_BackbufferWidth, m_BackbufferHeight });
 	}
 }
 

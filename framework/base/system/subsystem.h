@@ -9,8 +9,8 @@
 #include <framework/base/class.h>
 
 class FSystem;
-class FSystemMessage;
 class FStepInfo;
+struct FSystemMessage;
 
 // ----------------------------------------------------------------
 // Class:		FSubsystem

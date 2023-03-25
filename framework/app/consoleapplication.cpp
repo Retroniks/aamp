@@ -69,8 +69,8 @@ void FConsoleApplication::OnSystemMessage(const FSystemMessage& Msg)
 {
 	switch (Msg.m_Type)
 	{				
-	case F_SYSTEM_MSG_BREAK:
-	case F_SYSTEM_MSG_TERMINATE:
+	case FSystemMessage::BREAK:
+	case FSystemMessage::TERMINATE:
 		m_bTerminate = true;
 		break;
 	}
