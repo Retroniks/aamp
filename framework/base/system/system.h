@@ -61,7 +61,7 @@ struct FSystemMessage
 	// Type
 	LType m_Type;
 	// Parameters
-	int32 m_Parameters[3];
+	int32 m_aParameters[3];
 };
 
 // ----------------------------------------------------------------

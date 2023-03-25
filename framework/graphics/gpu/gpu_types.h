@@ -8,6 +8,9 @@
 
 #include <framework/base/base.h>
 
+const int F_GPU_TEXTURE_BIT_ZFMT			= 0x40;								// Bit to indicate depth format
+const int F_GPU_TEXTURE_BIT_MIPMAP			= 0x20;								// Bit set if filter has mipmapping
+
 // GPU vendor
 enum FGpuVendor
 {
@@ -69,13 +72,6 @@ enum FGpuTextureType
 	F_GPU_TEXTURE_CUBEMAP,														// Cube texture
 };
 
-// Misc texture constants
-enum FGpuTextureConstants
-{
-	F_GPU_TEXTURE_BIT_ZFMT					= 0x40,								// Bit to indicate depth format
-	F_GPU_TEXTURE_BIT_MIPMAP				= 0x20,								// Bit set if filter has mipmapping
-};
-
 // Texture formats
 enum FGpuTextureFormat
 {
@@ -91,7 +87,7 @@ enum FGpuTextureFormat
 	F_GPU_TEXTURE_FORMAT_RGBA16F,												// Float format
 	F_GPU_TEXTURE_FORMAT_R11F_G11F_B10F,										// Float format
 
-	F_GPU_TEXTURE_FORMAT_Z16 = F_GPU_TEXTURE_BIT_ZFMT,							// 16-bit depth
+	F_GPU_TEXTURE_FORMAT_Z16 				= F_GPU_TEXTURE_BIT_ZFMT,			// 16-bit depth
 	F_GPU_TEXTURE_FORMAT_Z24,													// 24-bit depth
 	F_GPU_TEXTURE_FORMAT_Z32,													// 32-bit depth
 	F_GPU_TEXTURE_FORMAT_Z24_S8,												// 24-bit depth + 8-bit stencil

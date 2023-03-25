@@ -148,9 +148,9 @@ FInputScanCodeName g_ScanCodeTable[] =
 // ----------------------------------------------------------------
 FInputState::FInputState()
 {
-	FMemory::Zero(m_ScanCodeFrame, F_INPUT_MAX_SCANCODES * F_INPUT_MAX_DEVICES * sizeof(m_ScanCodeFrame[0][0]));
-	FMemory::Zero(m_ScanCodeState, F_INPUT_MAX_SCANCODES * F_INPUT_MAX_DEVICES * sizeof(m_ScanCodeState[0][0]));
-	FMemory::Zero(m_ScanCodeValue, F_INPUT_MAX_SCANCODES * F_INPUT_MAX_DEVICES * sizeof(m_ScanCodeValue[0][0]));
+	FMemory::Zero(m_ScanCodeFrame);
+	FMemory::Zero(m_ScanCodeState);
+	FMemory::Zero(m_ScanCodeValue);
 
 	m_Frame = 0;
 }

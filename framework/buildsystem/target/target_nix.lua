@@ -14,16 +14,14 @@ function Target.Execute()
 			os.exit()
 		end		
 	end
-	
+
 	-- common settings
 	target.settings.cc.flags:Add("-ansi")
 	target.settings.cc.flags:Add("-Wall")
-	target.settings.cc.flags:Add("-Wextra")
 	target.settings.cc.flags:Add("-Werror")
-	target.settings.cc.flags:Add("-Wno-sign-compare");
-	target.settings.cc.flags:Add("-Wno-unused-parameter")
-	target.settings.cc.flags:Add("-Wno-unused-function")
-	target.settings.cc.flags_cxx:Add("-std=c++17")
+	target.settings.cc.flags:Add("-Wno-switch");
+	target.settings.cc.flags:Add("-Wno-logical-op-parentheses")
+	target.settings.cc.flags_cxx:Add("-std=c++20")
 	target.settings.cc.flags_cxx:Add("-fno-exceptions")
 
 	-- compiler specific settings
