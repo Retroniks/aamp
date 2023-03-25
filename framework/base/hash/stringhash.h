@@ -17,7 +17,7 @@ class FStringHash
 {
 public:
 	F_INLINE FStringHash() : m_Hash(F_HASH32_EMPTYSTRING) { }
-	F_INLINE FStringHash(uint32 Hash) { m_Hash = Hash; }
+	F_INLINE explicit FStringHash(uint32 Hash) { m_Hash = Hash; }
 	F_INLINE FStringHash(const FString& Str);
 	F_INLINE FStringHash(const FStaticString& Str);
 	template <int N> F_INLINE FStringHash(const char (&Str)[N]);

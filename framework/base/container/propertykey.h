@@ -17,7 +17,7 @@ class FHashKey
 {
 public:
 	F_INLINE FHashKey() : m_Hash(F_HASH32_EMPTYSTRING) { }
-	F_INLINE FHashKey(uint32 Hash) : m_Hash(Hash) { }
+	F_INLINE explicit FHashKey(uint32 Hash) : m_Hash(Hash) { }
 	F_INLINE FHashKey(const FString& Str);
 	template <int N> F_INLINE FHashKey(const char (&Str)[N]);
 

@@ -414,7 +414,7 @@ bool FPropertyUtil::ReadBinary(FReader& rStream, FPropertyMapHashKey& rPropertie
 		FPropertyMapHashKey::LValue Value;
 		ReadBinaryPropertyValue(rStream, Value);
 
-		rProperties.SetValue(Key, Value);
+		rProperties.SetValue(FHashKey(Key), Value);
 	}
 
 	return true;
