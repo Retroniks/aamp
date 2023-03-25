@@ -378,7 +378,7 @@ void AMoudlePlayerApp::OnInputEvent(const FInputState& State, const FInputEvent&
 		}
 		else if (Char == 'q')
 		{
-			GetSystem().BroadcastMessage(F_SYSTEM_MSG_TERMINATE);
+			GetSystem().BroadcastMessage({ FSystemMessage::TERMINATE });
 		}
 	}
 
@@ -441,7 +441,7 @@ void AMoudlePlayerApp::RenderingThreadMain(FThread*, void* pData)
 			{
 				const bool bPlayNext = pModulePlayer->PlayNextSong();
 				if (!bPlayNext)
-					pModulePlayer->GetSystem().BroadcastMessage(F_SYSTEM_MSG_TERMINATE);
+					pModulePlayer->GetSystem().BroadcastMessage({ FSystemMessage::TERMINATE });
 			}
 		}
 	}
