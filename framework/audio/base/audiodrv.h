@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/base/container/staticstring.h>
+#include <framework/base/container/string.h>
 #include <framework/driver/devicedriver.h>
 #include <framework/audio/base/mixer/mixer.h>
 
