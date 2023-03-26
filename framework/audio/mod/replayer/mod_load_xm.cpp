@@ -436,7 +436,7 @@ static bool XM_LoadInstrument(FReader& rStream, FModuleInstrument& rInstrument, 
 		}
 
 		// Sample data
-		FArrayPOD<int8> SampleData;
+		FArray<int8> SampleData;
 
 		for (int j = 0; j < XMInstrument.m_nSamples; j++)
 		{

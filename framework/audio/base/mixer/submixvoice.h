@@ -88,9 +88,9 @@ private:
 private:
 	FAudioMixer* m_pMixer = nullptr;
 	FSharedPtr<FMixerDSP> m_DSP;
-	FArrayPOD<FSubmixVoice*> m_SubmixVoices;
-	FArrayPOD<FVoiceGroupBase*> m_VoiceGroups;
-	FArrayPOD<fp32, 16> m_SubmixBuffer;
+	FArray<FSubmixVoice*> m_SubmixVoices;
+	FArray<FVoiceGroupBase*> m_VoiceGroups;
+	FArray<fp32, 16> m_SubmixBuffer;
 	FMusicCallback* m_pMusic = nullptr;
 	FSubmixVoice* m_pSend = nullptr;
 	FMutex m_Mutex;

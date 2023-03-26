@@ -59,7 +59,7 @@ public:
 	virtual void Mix(const FAudioMixInfo&, fp32 OuterVolume) override;
 
 protected:
-	FArrayPOD<T*> m_Voices;
+	FArray<T*> m_Voices;
 	atomic<fp32> m_Volume = 1.0f;
 };
 

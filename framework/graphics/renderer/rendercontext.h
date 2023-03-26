@@ -197,8 +197,8 @@ public:
 
 protected:
 	// Must be 16-byte aligned
-	FArrayInplace<mat4, F_RENDERCONTEXT_MAX_MATRICES, false> m_ViewMatStack;
-	FArrayInplace<FViewport, F_RENDERCONTEXT_MAX_VIEWPORTS, false> m_ViewportStack;
+	FArrayInplace<mat4, F_RENDERCONTEXT_MAX_MATRICES> m_ViewMatStack;
+	FArrayInplace<FViewport, F_RENDERCONTEXT_MAX_VIEWPORTS> m_ViewportStack;
 
 	atomic<uint32> m_IncrementalPriority;
 	FRenderContextSharedData* m_pSharedData;

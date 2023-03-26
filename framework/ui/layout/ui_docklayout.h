@@ -42,6 +42,6 @@ protected:
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override;
 
 private:
-	FArrayPOD<LDock> m_ChildrenDock;
-	FArray< FSharedPtr<FWidget> > m_Children;
+	FArray<LDock> m_ChildrenDock;
+	FArray<FSharedPtr<FWidget>> m_Children;
 };

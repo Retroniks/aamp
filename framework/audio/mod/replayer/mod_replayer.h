@@ -119,7 +119,7 @@ private:
 // ----------------------------------------------------------------
 struct FModuleFrame
 {
-	FArrayPOD<FModuleEvent> m_Events;	// Events emitted during frame
+	FArray<FModuleEvent> m_Events;		// Events emitted during frame
 	FModuleState m_State;				// State
 };
 

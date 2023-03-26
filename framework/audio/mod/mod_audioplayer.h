@@ -98,7 +98,7 @@ private:
 	void ProduceVisualizationData(uint64 SampleClock);
 
 private:
-	FArrayPOD<LChannelInfo> m_ChannelInfos;
+	FArray<LChannelInfo> m_ChannelInfos;
 	FRingBufferHeap<FModuleVisFrame> m_VisFrames;
 	FModuleVisFrame m_CurrentVisFrame;
 	FModuleReplayer m_Replayer;

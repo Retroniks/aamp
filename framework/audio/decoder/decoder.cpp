@@ -123,7 +123,7 @@ void FAudioDecodeBuffer::ProduceAsync(ma_decoder* pDecoder)
 // Function:	Consume
 // Description: N/A
 // ----------------------------------------------------------------
-int FAudioDecodeBuffer::Consume(FArrayPOD<fp32, 16>& rOutData, int nFrames)
+int FAudioDecodeBuffer::Consume(FArray<fp32, 16>& rOutData, int nFrames)
 {
 	if (!IsReady())
 	{

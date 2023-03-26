@@ -86,6 +86,6 @@ public:
 	static FGpuResourceDeferredDelete& GetInstance();
 
 private:
-	FArrayPOD<LDeferredDelete> m_DeferredDelete;
+	FArray<LDeferredDelete> m_DeferredDelete;
 	FMutex m_Mutex;
 };

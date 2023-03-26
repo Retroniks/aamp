@@ -104,7 +104,7 @@ void FStackLayout::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pText
 		{
 			// Calculate height of all children
 			int StackHeight = 0;
-			FArrayInplacePOD<int, 128, true> ChildrenHeight;
+			FArrayInplace<int, 128, true> ChildrenHeight;
 			ChildrenHeight.SetNum(nChildren);
 
 			for (int i = 0; i < nChildren; i++)

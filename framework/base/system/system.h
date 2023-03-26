@@ -162,7 +162,7 @@ private:
 private:
 	FUniquePtr<FMutex> m_MessageMutex;
 	FUniquePtr<FSystemInfo> m_SystemInfo;
-	FArrayPOD<FSubsystem*> m_Subsystems;
+	FArray<FSubsystem*> m_Subsystems;
 	FThreadId m_MainThreadId;
 };
 

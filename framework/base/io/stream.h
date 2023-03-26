@@ -328,7 +328,7 @@ public:
 	virtual fint GetPosition() const override { return m_Bytes.GetNum(); }
 
 private:
-	FArrayPOD<uint8> m_Bytes;
+	FArray<uint8> m_Bytes;
 	uint32 m_iBit;
 };
 
@@ -355,7 +355,7 @@ public:
 	fint GetSize() const { return m_Bytes.GetNum(); }
 
 private:
-	FArrayPOD<uint8> m_Bytes;
+	FArray<uint8> m_Bytes;
 	int m_Position;
 };
 

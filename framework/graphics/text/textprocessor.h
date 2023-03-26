@@ -94,13 +94,13 @@ public:
 	// Returns the dimensions of the specified text string with the specified font and flags
 	ivec2 Measure(const FString& Text, const FFont*, int TextStyle, const ivec2* pLayoutSize = nullptr);
 	// Build glyph geometry of the specified text string with the specified font and flags
-	ivec2 BuildGeometry(const FRect<int>& LayoutRect, const FString& Text, const FFont*, int TextStyle, FArrayPOD<LTextGeometry>& rTextGeometry, const FTextEditParams* = nullptr);
+	ivec2 BuildGeometry(const FRect<int>& LayoutRect, const FString& Text, const FFont*, int TextStyle, FArray<LTextGeometry>& rTextGeometry, const FTextEditParams* = nullptr);
 
 private:
 	// Used by Measure and BuildGeometry
-	ivec2 InternalProcess(const FString& Text, const FFont*, int TextStyle, const FRect<int>* pLayoutRect, FArrayPOD<LTextGeometry>* pTextGeometry, const FTextEditParams*);
+	ivec2 InternalProcess(const FString& Text, const FFont*, int TextStyle, const FRect<int>* pLayoutRect, FArray<LTextGeometry>* pTextGeometry, const FTextEditParams*);
 	// Build geometry for text editing graphics
-	void BuildTextEditGeometry(LTextEditState&, const FFontMetrics&, int LeftPenX, int RightPenX, int PenY, int PenPosition, bool bLineBreak, FArrayPOD<LTextGeometry>& rTextGeometry);
+	void BuildTextEditGeometry(LTextEditState&, const FFontMetrics&, int LeftPenX, int RightPenX, int PenY, int PenPosition, bool bLineBreak, FArray<LTextGeometry>& rTextGeometry);
 	// Returns true if a line break is necessary for word-wrapping
 	bool CheckWordWrap(const FFont*, const char* pRemainingGlyphCodes, int RemainingLayoutWidth);
 	// Returns true if the glyph can be followed by a line break

@@ -105,7 +105,7 @@ void FFlowLayout::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextP
 // Function:	ArrangeHorizontalSequence
 // Description: N/A
 // ----------------------------------------------------------------
-void FFlowLayout::ArrangeHorizontalSequence(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FCanvasRect& LayoutRect, FArrayPOD<LChildRectPair>& ChildRectsLeft, FArrayPOD<LChildRectPair>& ChildRectsRight, int SequenceHeight)
+void FFlowLayout::ArrangeHorizontalSequence(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FCanvasRect& LayoutRect, FArray<LChildRectPair>& ChildRectsLeft, FArray<LChildRectPair>& ChildRectsRight, int SequenceHeight)
 {
 	for (int Offset = 0, i = 0; i < ChildRectsLeft.GetNum(); i++)
 	{
@@ -138,7 +138,7 @@ void FFlowLayout::ArrangeHorizontalSequence(const FStyleSheet* pStyleSheet, FTex
 // Function:	ArrangeVerticalSequence
 // Description: N/A
 // ----------------------------------------------------------------
-void FFlowLayout::ArrangeVerticalSequence(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FCanvasRect& LayoutRect, FArrayPOD<LChildRectPair>& ChildRectsTop, FArrayPOD<LChildRectPair>& ChildRectsBottom, int SequenceWidth)
+void FFlowLayout::ArrangeVerticalSequence(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FCanvasRect& LayoutRect, FArray<LChildRectPair>& ChildRectsTop, FArray<LChildRectPair>& ChildRectsBottom, int SequenceWidth)
 {
 	for (int Offset = 0, i = 0; i < ChildRectsTop.GetNum(); i++)
 	{

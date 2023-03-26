@@ -29,7 +29,7 @@ ivec2 FTextProcessor::Measure(const FString& Text, const FFont* pFont, int TextS
 // Function:	BuildGeometry
 // Description: N/A
 // ----------------------------------------------------------------
-ivec2 FTextProcessor::BuildGeometry(const FRect<int>& LayoutRect, const FString& Text, const FFont* pFont, const int TextStyle, FArrayPOD<LTextGeometry>& rTextGeometry, const FTextEditParams* pTextEditParams)
+ivec2 FTextProcessor::BuildGeometry(const FRect<int>& LayoutRect, const FString& Text, const FFont* pFont, const int TextStyle, FArray<LTextGeometry>& rTextGeometry, const FTextEditParams* pTextEditParams)
 {
 	F_ASSERT(pFont != nullptr);
 	return InternalProcess(Text, pFont, TextStyle, &LayoutRect, &rTextGeometry, pTextEditParams);
@@ -39,7 +39,7 @@ ivec2 FTextProcessor::BuildGeometry(const FRect<int>& LayoutRect, const FString&
 // Function:	InternalProcess
 // Description: N/A
 // ----------------------------------------------------------------
-ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, const int TextStyle, const FRect<int>* pLayoutRect, FArrayPOD<LTextGeometry>* pTextGeometry, const FTextEditParams* pTextEditParams)
+ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, const int TextStyle, const FRect<int>* pLayoutRect, FArray<LTextGeometry>* pTextGeometry, const FTextEditParams* pTextEditParams)
 {
 	F_ASSERT(pFont != nullptr);
 	F_ASSERT_MSG(m_pGlyphCache, "Not initialized properly");
@@ -271,7 +271,7 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, c
 // Function:	BuildTextEditGeometry
 // Description: N/A
 // ----------------------------------------------------------------
-void FTextProcessor::BuildTextEditGeometry(LTextEditState& rState, const FFontMetrics& FontMetrics, int LeftPenX, int RightPenX, int PenY, int PenPosition, bool bLineBreak, FArrayPOD<LTextGeometry>& rTextGeometry)
+void FTextProcessor::BuildTextEditGeometry(LTextEditState& rState, const FFontMetrics& FontMetrics, int LeftPenX, int RightPenX, int PenY, int PenPosition, bool bLineBreak, FArray<LTextGeometry>& rTextGeometry)
 {
 	const FTextEditParams* pTextEditParams = rState.m_pParams;
 

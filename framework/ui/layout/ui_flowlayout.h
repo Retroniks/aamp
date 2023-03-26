@@ -40,9 +40,9 @@ public:
 
 private:
 	// Arrange a sequence of left-aligned children
-	void ArrangeHorizontalSequence(const FStyleSheet*, FTextProcessor* pTextProcessor, const FCanvasRect& LayoutRect, FArrayPOD<LChildRectPair>& ChildRectsLeft, FArrayPOD<LChildRectPair>& ChildRectsRight, int SequenceHeight);
+	void ArrangeHorizontalSequence(const FStyleSheet*, FTextProcessor* pTextProcessor, const FCanvasRect& LayoutRect, FArray<LChildRectPair>& ChildRectsLeft, FArray<LChildRectPair>& ChildRectsRight, int SequenceHeight);
 	// Arrange a sequence of top-aligned children
-	void ArrangeVerticalSequence(const FStyleSheet*, FTextProcessor* pTextProcessor, const FCanvasRect& LayoutRect, FArrayPOD<LChildRectPair>& ChildRectsTop, FArrayPOD<LChildRectPair>& ChildRectsBottom, int SequenceWidth);
+	void ArrangeVerticalSequence(const FStyleSheet*, FTextProcessor* pTextProcessor, const FCanvasRect& LayoutRect, FArray<LChildRectPair>& ChildRectsTop, FArray<LChildRectPair>& ChildRectsBottom, int SequenceWidth);
 
 protected:
 	// The direction we are arranging along
@@ -51,8 +51,8 @@ protected:
 	bool m_bLineBreak;
 
 	// These are stored as a member only to no reallocate every Arrange
-	FArrayPOD<LChildRectPair> m_LeftAlignedRects;
-	FArrayPOD<LChildRectPair> m_RightAlignedRects;
+	FArray<LChildRectPair> m_LeftAlignedRects;
+	FArray<LChildRectPair> m_RightAlignedRects;
 };
 
 // ----------------------------------------------------------------

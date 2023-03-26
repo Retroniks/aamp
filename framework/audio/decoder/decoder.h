@@ -29,7 +29,7 @@ public:
 	void Produce(ma_decoder* pDecoder);
 	void ProduceAsync(ma_decoder* pDecoder);
 
-	int Consume(FArrayPOD<fp32, 16>& rOutData, int nFrames);
+	int Consume(FArray<fp32, 16>& rOutData, int nFrames);
 
 	int GetMaxFrames() const { return m_nMaxFrames; }
 	bool IsReady() const { return m_bReady; }
@@ -77,7 +77,7 @@ public:
 private:
 	FUniquePtr<ma_decoder> m_Decoder;
 	FUniquePtr<FReader> m_Reader;
-	FArrayPOD<fp32, 16> m_TempBuffer;
+	FArray<fp32, 16> m_TempBuffer;
 
 	FAudioDecodeBuffer m_aDecodeBuffers[2];
 	uint32 m_iConsumeBuffer = 0;

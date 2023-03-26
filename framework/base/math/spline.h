@@ -47,6 +47,6 @@ private:
 	vec3 GetStartVelocity(int iNode);
 	vec3 GetEndVelocity(int iNode);
 
-	FArrayPOD<LNode> m_Nodes;
+	FArray<LNode> m_Nodes;
 	fp32 m_MaxDistance;
 };

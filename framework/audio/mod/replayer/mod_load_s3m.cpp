@@ -169,7 +169,7 @@ static bool S3M_LoadInstrument(FReader& rStream, FModuleInstrument& rInstrument,
 
 		if (S3MSample.m_Flags & S3M_SAMPLE_FLAG_16BIT)
 		{
-			FArrayPOD<int16> SampleData;
+			FArray<int16> SampleData;
 			SampleData.SetNum(rSample.m_nSamples);
 
 			F_MOD_HANDLE_IO(rStream.ReadArrayLE(SampleData.GetPtr(), rSample.m_nSamples));
@@ -182,7 +182,7 @@ static bool S3M_LoadInstrument(FReader& rStream, FModuleInstrument& rInstrument,
 		}
 		else
 		{
-			FArrayPOD<int8> SampleData;
+			FArray<int8> SampleData;
 			SampleData.SetNum(rSample.m_nSamples);
 
 			F_MOD_HANDLE_IO(rStream.ReadArray(SampleData.GetPtr(), rSample.m_nSamples));

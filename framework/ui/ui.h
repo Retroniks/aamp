@@ -145,7 +145,7 @@ private:
 	// Loaded layouts
 	FMap<FStringHash, FPropertyMapStringKey> m_Layouts;
 	// Dirty rectangles
-	FArrayPOD<LDirtyRect> m_DirtyRects;
+	FArray<LDirtyRect> m_DirtyRects;
 	// Queued events from other threads
 	FArray<LQueuedWidgetEvent> m_QueuedWidgetEvents;
 	// Mutex for the queue aboive

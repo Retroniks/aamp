@@ -87,7 +87,7 @@ public:
 
 private:
 	LDeclaration const* m_pDecl;
-	FArrayInplacePOD<const LSwitchDeclaration*, 16, true> m_Switches;
+	FArrayInplace<const LSwitchDeclaration*, 16, true> m_Switches;
 	FArrayInplace<LParsedCommand, 4, true> m_Commands;
 	FArray<FStaticString> m_ExeArguments;
 	FArray<FString> m_SwitchValues;

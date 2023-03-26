@@ -203,7 +203,7 @@ bool FGlyphCache::RepackAllGlyphs(uint64 LoadedKey, const FGlyph& LoadedGlyph)
 	FCachedGlyph* pCurrentCachedGlyph = &m_Glyphs[LoadedKey];
 
 	// Build an array with all used glyphs
-	FArrayPOD<FCachedGlyph*> GlyphArray;
+	FArray<FCachedGlyph*> GlyphArray;
 	GlyphArray.Reserve(m_Glyphs.GetNum());
 
 	for (It = m_Glyphs.GetIterator(); It; ++It)
@@ -219,7 +219,7 @@ bool FGlyphCache::RepackAllGlyphs(uint64 LoadedKey, const FGlyph& LoadedGlyph)
 	m_Packer.Reset(new FAtlasPacker(NewBitmap.GetDimensions()));
 
 	// Try packing all sorted glyphs, begin with the largest
-	FArrayPOD<ivec2> GlyphPositions;
+	FArray<ivec2> GlyphPositions;
 	GlyphPositions.Reserve(GlyphArray.GetNum());
 
 	for (int i = GlyphArray.GetNum(); i--;)

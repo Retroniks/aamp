@@ -44,7 +44,7 @@ class FDefaultCanvas : public FCanvas
 	{
 		LBatch() : m_IndicesDeallocateCounter(0) { }
 
-		FArrayPOD<uint16> m_Indices;
+		FArray<uint16> m_Indices;
 		LBatchType m_Type;
 		FCanvasRect m_Viewport;
 		FColor32 m_Color;
@@ -69,7 +69,7 @@ class FDefaultCanvas : public FCanvas
 		FGpuBuffer* m_pBuffer;
 	};
 
-	typedef FArrayPOD<LConstantBuffer> LConstantBufferCache;
+	typedef FArray<LConstantBuffer> LConstantBufferCache;
 
 public:
 	FDefaultCanvas(int nMaxBatches);
@@ -111,10 +111,10 @@ private:
 	FTextProcessor m_TextProcessor;
 	FGpuTextureUniquePtr m_TextureWhite;
 
-	FArrayPOD<LVertex> m_Vertices;
-	FArrayPOD<FColor32> m_ColorStack;
-	FArrayPOD<FCanvasRect> m_ViewportStack;
-	FArrayPOD<FTextProcessor::LTextGeometry> m_TextGeometry;
+	FArray<LVertex> m_Vertices;
+	FArray<FColor32> m_ColorStack;
+	FArray<FCanvasRect> m_ViewportStack;
+	FArray<FTextProcessor::LTextGeometry> m_TextGeometry;
 	FFixedArray<LBatch> m_Batches;
 	LConstantBufferCache m_ConstantBufferCache;
 

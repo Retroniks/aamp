@@ -250,8 +250,8 @@ bool FModuleSong::LoadMTM(FReader& rStream, const FModulePreferences&, FModuleIn
 
 	// Load sample data
 	{
-		FArrayPOD<int8> SampleData8;
-		FArrayPOD<int16> SampleData16;
+		FArray<int8> SampleData8;
+		FArray<int16> SampleData16;
 
 		for (int i = 0; i < m_Instruments.GetNum(); i++)
 		{

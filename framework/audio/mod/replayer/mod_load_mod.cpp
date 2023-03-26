@@ -317,7 +317,7 @@ bool FModuleSong::LoadMOD(FReader& rStream, const FModulePreferences& Preference
 
 	// Load sample data
 	{
-		FArrayPOD<int8> SampleData;
+		FArray<int8> SampleData;
 
 		for (int i = 0; i < m_Instruments.GetNum(); i++)
 		{

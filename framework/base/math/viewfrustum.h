@@ -59,7 +59,7 @@ public:
 	const FPlane<fp32>& GetPlane(int i, LPlaneTag& rType) const { rType = m_PlaneTags[i]; return m_Planes[i]; }
 
 private:
-	FArrayInplacePOD<FPlane<fp32>, MAX_PLANES, false> m_Planes;
-	FArrayInplacePOD<LPlaneTag, MAX_PLANES, false> m_PlaneTags;
+	FArrayInplace<FPlane<fp32>, MAX_PLANES> m_Planes;
+	FArrayInplace<LPlaneTag, MAX_PLANES> m_PlaneTags;
 	vec3 m_NearPlaneViewOrigin;
 };

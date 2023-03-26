@@ -306,7 +306,7 @@ static bool CompileProgram(GLuint hProgram)
 
 	if (!Status && LogLength > 0)
 	{
-		FArrayPOD<char> Log;
+		FArray<char> Log;
 		Log.SetNum(LogLength + 1, '\0');
 		glGetShaderInfoLog(hProgram, LogLength, nullptr, Log.GetPtr());
 		FLog::Print("[OpenGLDrv] Program compilation error: %s\n", Log.GetPtr());
@@ -492,7 +492,7 @@ FGpuProgram_OpenGL* FGpuProgramContext_OpenGL::CompileCombination(const LProgram
 
 		if (!Status && LogLength > 0)
 		{
-			FArrayPOD<char> Log;
+			FArray<char> Log;
 			Log.SetNum(LogLength + 1, '\0');
 
 			glGetProgramInfoLog(hProgram, LogLength, nullptr, Log.GetPtr());

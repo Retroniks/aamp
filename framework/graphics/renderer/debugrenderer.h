@@ -36,8 +36,8 @@ class FDebugRenderer
 		void AddWire(const vec3& a, const vec3& b, const vec4& Color);
 
 	private:
-		FArrayPOD<LWireVertex> m_Vertices;
-		FArrayPOD<uint16> m_Indices;
+		FArray<LWireVertex> m_Vertices;
+		FArray<uint16> m_Indices;
 	};
 
 	class LGeometryArray
@@ -55,7 +55,7 @@ class FDebugRenderer
 		void AddGeometry(const mat4&, const FGpuGeometry&, const vec4& Color);
 
 	private:
-		FArrayPOD<LEntry> m_Array;
+		FArray<LEntry> m_Array;
 	};
 
 public:

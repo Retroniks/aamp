@@ -106,7 +106,7 @@ public:
 // ----------------------------------------------------------------
 class FString
 {
-	typedef FArrayInplacePOD<char, 64 - sizeof(FArray<char, true>), true> LArray;
+	typedef FArrayInplace<char, 64 - sizeof(FArray<char, true>), true> LArray;
 
 public:
 	// Constructs an empty string
