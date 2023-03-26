@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <initializer_list>
 #include <framework/base/math/math.h>
 #include <framework/base/memory/memory.h>
 
@@ -24,14 +25,14 @@ class FArray
 public:
 	// Constructs an empty array
 	FArray();
-	// Constructs with the specified length and default value
-	FArray(int Num, const T& DefaultValue = T());
 	// Constructs a copy of another array
 	FArray(const FArray<T, TMemCopy, TMemAlignment>&);
 	// Constructs from rvalue reference
 	FArray(FArray<T, TMemCopy, TMemAlignment>&&);
 	// Constructs a zero length array from user allocated memory
 	FArray(void* pMem, int nBytes, bool bAllowHeapGrow);
+	// Constructs from initializer_list
+	FArray(const std::initializer_list<T>& InitializerList);
 	// Deallocates array memory
 	~FArray();
 
@@ -44,6 +45,8 @@ public:
 	void Append(const T* pValues, int Length);
 	// Insert another array the end of this array
 	void Append(const FArray<T, TMemCopy, TMemAlignment>& v);
+	// Append initializer_list
+	void Append(const std::initializer_list<T>& InitializerList);
 	// Insert at the end of the array and returns the index to it
 	int PushBack(const T& Value);
 
@@ -178,16 +181,6 @@ FArray<T, TMemCopy, TMemAlignment>::FArray()
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, bool TMemCopy, uint TMemAlignment>
-FArray<T, TMemCopy, TMemAlignment>::FArray(int Num, const T& DefaultValue) : FArray()
-{
-	SetNum(Num, DefaultValue);
-}
-
-// ----------------------------------------------------------------
-// Function:	FArray
-// Description: N/A
-// ----------------------------------------------------------------
-template <typename T, bool TMemCopy, uint TMemAlignment>
 FArray<T, TMemCopy, TMemAlignment>::FArray(const FArray<T, TMemCopy, TMemAlignment>& Other) : FArray()
 {
 	operator = (Other);
@@ -211,6 +204,16 @@ template <typename T, bool TMemCopy, uint TMemAlignment>
 FArray<T, TMemCopy, TMemAlignment>::FArray(void* pMem, int nBytes, bool bAllowHeapGrow) : FArray()
 {
 	SetUserMemory(pMem, nBytes, bAllowHeapGrow);
+}
+
+// ----------------------------------------------------------------
+// Function:	FArray
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T, bool TMemCopy, uint TMemAlignment>
+FArray<T, TMemCopy, TMemAlignment>::FArray(const std::initializer_list<T>& InitializerList) : FArray()
+{
+	Append(InitializerList);
 }
 
 // ----------------------------------------------------------------
@@ -289,6 +292,17 @@ template <typename T, bool TMemCopy, uint TMemAlignment>
 void FArray<T, TMemCopy, TMemAlignment>::Append(const FArray<T, TMemCopy, TMemAlignment>& v)
 {
 	Append(v.GetPtr(), v.GetNum());
+}
+
+// ----------------------------------------------------------------
+// Function:	Append
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T, bool TMemCopy, uint TMemAlignment>
+void FArray<T, TMemCopy, TMemAlignment>::Append(const std::initializer_list<T>& InitializerList)
+{
+	if (InitializerList.size() > 0)
+		Append(InitializerList.begin(), InitializerList.size());
 }
 
 // ----------------------------------------------------------------
@@ -474,7 +488,6 @@ void FArray<T, TMemCopy, TMemAlignment>::Shrink(int n)
 template <typename T, bool TMemCopy, uint TMemAlignment>
 void FArray<T, TMemCopy, TMemAlignment>::Reserve(int Capacity)
 {
-	F_ASSERT(Capacity >= m_Num);
 	InternalAllocate(Capacity);
 }
 
@@ -929,13 +942,13 @@ void FArray<T, TMemCopy, TMemAlignment>::DestructRange(T* pValues, int iStart, i
 // Class:		FArrayInplace
 // Description: Array using inplace memory (stack)
 // ----------------------------------------------------------------
-template <typename T, int TCapacity, bool THeapGrow, bool TMemCopy = false>
+template <typename T, int TCapacity, bool THeapGrow = false, bool TMemCopy = false>
 class FArrayInplace : public FArray<T, TMemCopy>
 {
 public:
 	FArrayInplace() : FArray<T, TMemCopy>(m_aStaticData, sizeof(m_aStaticData), THeapGrow) { }
-	FArrayInplace(int Num, const T& DefaultValue = T()) : FArray<T, TMemCopy>(m_aStaticData, sizeof(m_aStaticData), THeapGrow) { FArray<T, TMemCopy>::SetNum(Num, DefaultValue); }
-	FArrayInplace(const FArrayInplace<T, TCapacity, THeapGrow, TMemCopy>& Other) : FArray<T, TMemCopy>(m_aStaticData, sizeof(m_aStaticData), THeapGrow) { *this = Other; }
+	FArrayInplace(const FArrayInplace<T, TCapacity, THeapGrow, TMemCopy>& Other);
+	FArrayInplace(const std::initializer_list<T>& InitializerList);
 	FArrayInplace(FArrayInplace<T, TCapacity, THeapGrow, TMemCopy>&&);
 	~FArrayInplace() { FArray<T, TMemCopy>::ClearAndDeallocate(); }
 
@@ -945,6 +958,28 @@ public:
 private:
 	uint8 m_aStaticData[TCapacity * sizeof(T)];
 };
+
+// ----------------------------------------------------------------
+// Function:	FArrayInplace
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T, int TCapacity, bool THeapGrow, bool TMemCopy>
+FArrayInplace<T, TCapacity, THeapGrow, TMemCopy>::FArrayInplace(const FArrayInplace<T, TCapacity, THeapGrow, TMemCopy>& Other)
+	: FArray<T, TMemCopy>(m_aStaticData, sizeof(m_aStaticData), THeapGrow)
+{
+	*this = Other;
+}
+
+// ----------------------------------------------------------------
+// Function:	FArrayInplace
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T, int TCapacity, bool THeapGrow, bool TMemCopy>
+FArrayInplace<T, TCapacity, THeapGrow, TMemCopy>::FArrayInplace(const std::initializer_list<T>& InitializerList)
+	: FArray<T, TMemCopy>(m_aStaticData, sizeof(m_aStaticData), THeapGrow)
+{
+	this->Append(InitializerList);
+}
 
 // ----------------------------------------------------------------
 // Function:	FArrayInplace
@@ -976,7 +1011,7 @@ FArrayInplace<T, TCapacity, THeapGrow, TMemCopy>::FArrayInplace(FArrayInplace<T,
 
 // Define POD variations
 template <typename T, uint TMemAlignment = 0> using FArrayPOD = FArray<T, true, TMemAlignment>;
-template <typename T, int TCapacity, bool THeapGrow> using FArrayInplacePOD = FArrayInplace<T, TCapacity, THeapGrow, true>;
+template <typename T, int TCapacity, bool THeapGrow = false> using FArrayInplacePOD = FArrayInplace<T, TCapacity, THeapGrow, true>;
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
