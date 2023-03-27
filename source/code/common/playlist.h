@@ -80,8 +80,8 @@ private:
 
 private:
 	FArray<LSong> m_Songs;
-	FArrayPOD<int> m_Order;
-	FArrayPOD<int> m_FilteredOrder;
+	FArray<int> m_Order;
+	FArray<int> m_FilteredOrder;
 	FUniqueArray<FPath> m_StarredSongs;
 	FString m_LastFilter;
 	FPath m_WorkingDirectory;

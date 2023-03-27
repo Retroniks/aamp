@@ -294,7 +294,7 @@ void APlaylist::Filter(const FString& Filter)
 // ----------------------------------------------------------------
 void APlaylist::Shuffle()
 {
-	FArrayPOD<int> NewOrderTable;
+	FArray<int> NewOrderTable;
 	NewOrderTable.Reserve(m_Order.GetNum());
 
 	while (m_Order.GetNum() > 0)

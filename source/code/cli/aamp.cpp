@@ -885,7 +885,7 @@ void AMoudlePlayerApp::RunRegressionTests()
 	FModuleFrame Frame;
 	FModuleReplayer Replayer;
 	FModulePreferences Preferences;
-	FArrayPOD<LTestChannel> Channels;
+	FArray<LTestChannel> Channels;
 	FString Log;
 	int nFailed = 0;
 

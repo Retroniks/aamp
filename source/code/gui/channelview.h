@@ -44,7 +44,7 @@ public:
 	const char* GetNoteText(int iNote) const { return m_Notes[iNote].m_aText; }
 
 private:
-	FArrayPOD<ANote> m_Notes;
+	FArray<ANote> m_Notes;
 	int m_iPattern;
 	int m_nChannels;
 	int m_nRows;
@@ -96,5 +96,5 @@ private:
 	APatternVis m_PatternVis;
 	FModuleVisFrame m_FrameVis;
 
-	mutable FArrayPOD<LChannelVisInfo> m_ChannelVisInfo;
+	mutable FArray<LChannelVisInfo> m_ChannelVisInfo;
 };
