@@ -185,7 +185,6 @@ function GenerateVisualStudioProject(name, source_path, user_filters, buildinfo)
 		for tid,target in pairs(BuildSystem.targets) do
 			WriteLine( vcxproj, '  <PropertyGroup Condition="\'$(Configuration)|$(Platform)\'==\'%s-%s|x64\'" Label="Configuration">', config.name, target.name )
 			WriteLine( vcxproj, '    <ConfigurationType>Makefile</ConfigurationType>' )
-			WriteLine( vcxproj, '    <PlatformToolset>v142</PlatformToolset>' )
 			WriteLine( vcxproj, '    <CharacterSet>Unicode</CharacterSet>' )
 			WriteLine( vcxproj, '  </PropertyGroup>' )
 		end

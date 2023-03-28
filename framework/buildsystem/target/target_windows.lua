@@ -19,12 +19,16 @@ function Target.Execute()
 	msvc_path = msvc_path .. "/"
 
 	-- Windows SDK paths
-	local winsdk_format = "%%ProgramFiles(x86)%%/Windows Kits/10/%s/10.0.18362.0/"
-	local winsdk_lib_path = string.format(winsdk_format, "Lib")
-	local winsdk_include_path = string.format(winsdk_format, "Include")
+	local winsdk_path = "%ProgramFiles(x86)%/Windows Kits/10/"
+	local winsdk_lib_path = PathJoin(winsdk_path, "Lib")
+	local winsdk_include_path = PathJoin(winsdk_path, "Include")
+
+	-- Figure out Windows SDK version
+	local winsdk_version = io.popen('dir "' .. winsdk_lib_path .. '" /b /ad'):lines()()
+	winsdk_lib_path = PathJoin(winsdk_lib_path, winsdk_version)
+	winsdk_include_path = PathJoin(winsdk_include_path, winsdk_version)
 
 	rawset(target.settings, "target_64bit", true)
-	target.settings.cc.defines:Add("F_CPU_FEATURE_64BIT=1")
 	target.settings.link.libpath:Add(PathJoin(msvc_path, "lib/x64"))
 	target.settings.link.libpath:Add(PathJoin(winsdk_lib_path, "um/x64"))
 	target.settings.link.libpath:Add(PathJoin(winsdk_lib_path, "ucrt/x64"))
@@ -47,12 +51,11 @@ function Target.Execute()
 	target.settings.cc.defines:Add("F_CPU_ARCH_X86=1")
 	target.settings.cc.defines:Add("F_CPU_SIMD_SSE=4")
 	target.settings.cc.defines:Add("F_CPU_ENDIAN_LITTLE=1")
+	target.settings.cc.defines:Add("F_CPU_FEATURE_64BIT=1")
 	target.settings.cc.defines:Add("F_PLATFORM_WINDOWS=1")
 
 	target.settings.cc.flags:Add("/std:c++20")		-- C++ standard
 	target.settings.cc.flags:Add("/permissive-")	-- Standards conformance
 
 	target.settings.cc.flags:Add("/wd4018")			-- disable "signed/unsigned mismatch"
-	target.settings.cc.flags:Add("/wd28251")		-- disable "Inconsistent annotation for 'new[]': this instance has no annotations."
-	target.settings.lib.flags:Add("/ignore:4221")	-- disable "no public symbols found"
 end
