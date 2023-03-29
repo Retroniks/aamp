@@ -7,12 +7,7 @@ function Unit:Patch(settings)
 	self:DefaultPatch(settings)
 
 	if family == "windows" then
-		if settings.target_64bit then
-			settings.link.libpath:Add(PathJoin(self.path, "lib/x64/"))
-		else
-			settings.link.libpath:Add(PathJoin(self.path, "lib/x86/"))
-		end
-
+		settings.link.libpath:Add(PathJoin(self.path, "lib/x64/"))
 		settings.cc.includes:Add(PathJoin(self.path, "../"))
 	elseif platform == "linux" then
 		settings.cc.includes:Add("/usr/include/SDL2")
