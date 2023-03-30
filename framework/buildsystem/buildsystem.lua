@@ -100,29 +100,6 @@ function BuildPatchList(unit, units, target)
 end
 
 -- -----------------------------------------------------------------
--- Function:	BuildSettings
--- Description: N/A
--- -----------------------------------------------------------------
-function BuildSettings()
-	for _,t in pairs(BuildSystem.targets) do
-		target = t
-		target.settings = NewSettings()
-		for _,hook in ipairs(target.hooks) do
-			hook:Execute()
-		end
-	end
-
-	for _,c in pairs(BuildSystem.configs) do
-		config = c
-		config.settings = NewSettings()
-
-		for _,hook in ipairs(config.hooks) do
-			hook:Execute()
-		end
-	end
-end
-
--- -----------------------------------------------------------------
 -- Function:	BuildUnits
 -- Description: N/A
 -- -----------------------------------------------------------------

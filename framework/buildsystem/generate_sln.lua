@@ -62,6 +62,70 @@ local function GetItemType(filename)
 end
 
 -- -----------------------------------------------------------------
+-- Function:	GenerateNMakeInfo
+-- Description: N/A
+-- -----------------------------------------------------------------
+function GenerateNMakeInfo(target_name, config_name)
+	target = BuildSystem.targets[target_name]
+	config = BuildSystem.configs[config_name]
+
+	target.settings = NewSettings()
+	for _,hook in ipairs(target.hooks) do
+		hook:Execute()
+	end
+
+	config.settings = target.settings:Copy()
+	config.outdir = ".bam/"
+	for _,hook in ipairs(config.hooks) do
+		hook:Execute()
+	end
+
+	for path,unit in pairs(BuildSystem.units) do
+		unit:Init()
+	end
+
+	for path,unit in pairs(BuildSystem.units) do
+		unit.settings = config.settings:Copy()
+
+		if unit:IncludeInTarget(target) then
+			local patch_list = BuildPatchList(unit, BuildSystem.units, target)
+
+			for _,inc in ripairs(patch_list) do
+				local other_unit = BuildSystem.units[inc]
+				other_unit:Patch(unit.settings)
+			end
+
+			unit:Patch(unit.settings)
+			unit:PatchLocal(unit.settings)
+		end
+	end
+
+	local set_defines = {}
+	local set_include_paths = {}
+
+	for path,unit in pairs(BuildSystem.units) do
+		for s in TableWalk(unit.settings.cc.defines) do
+			set_defines[s] = 1
+		end
+		for s in TableWalk(unit.settings.cc.includes) do
+			set_include_paths[s] = 1
+		end
+	end
+
+	local preprocess_defines = ""
+	for k,_ in pairs(set_defines) do
+		preprocess_defines = preprocess_defines .. k .. ";"
+	end
+
+	local include_search_path = ""
+	for k,_ in pairs(set_include_paths) do
+		include_search_path = include_search_path .. k .. ";"
+	end
+
+	return preprocess_defines, include_search_path
+end
+
+-- -----------------------------------------------------------------
 -- Function:	GenerateVisualStudioProject
 -- Description: N/A
 -- -----------------------------------------------------------------
@@ -110,7 +174,7 @@ function GenerateVisualStudioProject(name, source_path, user_filters, buildinfo)
 	WriteLine( vcxproj, '  </ItemGroup>	' )
 
 	WriteLine( vcxproj, '  <PropertyGroup Label="Globals">' )
-        WriteLine( vcxproj, '    <VCProjectVersion>16.0</VCProjectVersion>' )
+	WriteLine( vcxproj, '    <VCProjectVersion>16.0</VCProjectVersion>' )
 	WriteLine( vcxproj, '    <ProjectGuid>{%s}</ProjectGuid>', project['guid'] )
 	WriteLine( vcxproj, '    <Keyword>MakeFileProj</Keyword>' )
 	WriteLine( vcxproj, '    <ProjectName>%s</ProjectName>', project['name'] )
@@ -134,8 +198,10 @@ function GenerateVisualStudioProject(name, source_path, user_filters, buildinfo)
 	if buildinfo then
 		project['build'] = buildinfo.build
 
-		for cid,config in pairs(BuildSystem.configs) do
-			for tid,target in pairs(BuildSystem.targets) do
+		for tid,target in pairs(BuildSystem.targets) do
+			for cid,config in pairs(BuildSystem.configs) do
+				local preprocess_defines, include_search_path = GenerateNMakeInfo(tid, cid)
+		
 				local cmd_base = WinPath(buildinfo["bam"]) .. " config=" .. cid .. " target=" .. tid .. " -s " .. WinPath(buildinfo["script"]) .. " --win-msvc-mode " .. buildinfo.bam_args
 				local cmd_build = cmd_base
 				local cmd_clean = cmd_base .. " -c"
@@ -145,9 +211,11 @@ function GenerateVisualStudioProject(name, source_path, user_filters, buildinfo)
 				WriteLine( vcxproj, '    <NMakeBuildCommandLine>%s</NMakeBuildCommandLine>', cmd_build )
 				WriteLine( vcxproj, '    <NMakeReBuildCommandLine>%s</NMakeReBuildCommandLine>', cmd_rebuild )
 				WriteLine( vcxproj, '    <NMakeCleanCommandLine>%s</NMakeCleanCommandLine>', cmd_clean )
+				WriteLine( vcxproj, '    <NMakePreprocessorDefinitions>%s</NMakePreprocessorDefinitions>', preprocess_defines )
+				WriteLine( vcxproj, '    <NMakeIncludeSearchPath>%s</NMakeIncludeSearchPath>', include_search_path )
 
 				-- add output info
-				local output = buildinfo["exe_base"] .. target.settings.config_ext .. config.settings.config_ext .. ".exe"
+				local output = buildinfo["exe_base"] .. config.settings.config_ext .. ".exe"
 				WriteLine(vcxproj, '    <NMakeOutput>%s</NMakeOutput>', "$(ProjectDir)\\" .. WinPath(output))
 
 				-- add debug setup
