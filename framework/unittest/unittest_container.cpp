@@ -111,7 +111,7 @@ static int FUnitTest_FArray()
 		const auto CompareFunc = [](const uint32& a, const uint32& b, void*) { return a < b; };
 
 		FRandom Random;
-		FArrayPOD<uint32> Array;
+		FArray<uint32> Array;
 		Array.Reserve(1000);
 		for (int i = 0; i < 1000; i++)
 			Array.PushBack(Random.RandomUInt32());
