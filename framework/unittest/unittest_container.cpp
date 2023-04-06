@@ -146,7 +146,7 @@ static int FUnitTest_FPropertyMap()
 	PropertyMap0.SetPropertyValue("Vec2", vec2(1,2));
 	PropertyMap0.SetPropertyValue("Vec3", vec3(1,2,3));
 	PropertyMap0.SetPropertyValue("Vec4", vec4(1,2,3,4));
-	PropertyMap0.SetArray("Array", pArrayValues, F_STATICARRAYLENGTH(pArrayValues));
+	PropertyMap0.SetArray("Array", pArrayValues, 2);
 
 	FPropertyMapStringKey PropertyMap1 = PropertyMap0;
 	PropertyMap1.SetMap("Map0", PropertyMap0);

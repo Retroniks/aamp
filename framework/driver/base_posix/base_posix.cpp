@@ -339,7 +339,7 @@ FString FFileSystem::FileTimeLocal(const FString& File, LTime Time)
 // ----------------------------------------------------------------
 FArray<FString> FFileSystem::EnumerateDrives()
 {
-	return FArray<FString>(1, "/");
+	return FArray<FString>{ "/" };
 }
 
 #endif

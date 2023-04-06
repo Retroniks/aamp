@@ -1,16 +1,16 @@
 ImportTarget("target_common.lua")
 
 function Target.Execute()
-	local compilerArg = ScriptArgs["compiler"]
+	local compiler_arg = ScriptArgs["compiler"]
 	local use_clang = true
 
-	if compilerArg ~= nil then
-		if compilerArg == "clang" then
+	if compiler_arg ~= nil then
+		if compiler_arg == "clang" then
 			use_clang = true
-		elseif compilerArg == "gcc" then
+		elseif compiler_arg == "gcc" then
 			use_clang = false
 		else
-			print("buildsys: unknown compiler '" .. compilerArg .. "', exiting")
+			print("buildsys: unknown compiler '" .. compiler_arg .. "', exiting")
 			os.exit()
 		end		
 	end
@@ -20,7 +20,6 @@ function Target.Execute()
 	target.settings.cc.flags:Add("-Wall")
 	target.settings.cc.flags:Add("-Werror")
 	target.settings.cc.flags:Add("-Wno-switch");
-	target.settings.cc.flags:Add("-Wno-logical-op-parentheses")
 	target.settings.cc.flags_cxx:Add("-std=c++20")
 	target.settings.cc.flags_cxx:Add("-fno-exceptions")
 
@@ -30,11 +29,14 @@ function Target.Execute()
 		SetDriversClangMod(target.settings)
 
 		target.settings.cc.defines:Add("F_COMPILER_CLANG=1")
+		target.settings.cc.flags:Add("-Wno-logical-op-parentheses")
 	else
 		print("buildsystem: compiling with gcc")
 		SetDriversGCCMod(target.settings)
 
 		target.settings.cc.defines:Add("F_COMPILER_GCC=1")
+		target.settings.cc.flags:Add("-Wno-sign-compare")
+		target.settings.link.flags:Add("-lstdc++")
 	end
 
 	-- platform specific settings

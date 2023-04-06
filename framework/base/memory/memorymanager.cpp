@@ -379,15 +379,4 @@ bool NMemoryManager::ValidateMemory()
 
 #endif
 
-#if !defined F_COMPILER_CL
-// ----------------------------------------------------------------
-// Function:	new
-// Description: Placement new
-// ----------------------------------------------------------------
-void* operator new (size_t Size, void* pPtr) noexcept
-{
-	return pPtr;
-}
-#endif
-
 #define new F_DEBUG_NEW

@@ -7,5 +7,7 @@ function Config.Execute()
 		config.settings.cc.flags:Add("/GA")				-- optimize for windows
 		config.settings.cc.flags:Add("/EHs-c-")			-- disable exceptions
 		config.settings.cc.flags:Add("/fp:fast")		-- fast floating point
+	else
+		target.settings.cc.flags:Add("-msse4.1")
 	end
 end
