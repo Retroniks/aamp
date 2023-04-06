@@ -10,15 +10,15 @@ def Run(Arguments):
 
 if platform.system() == "Windows":
 	# Windows
-	Run(["tools/bam", "target=win64", "config=debug,release", "-s", "unittest/bam.lua"])
+	Run(["tools/bam", "target=windows", "config=debug,release", "-s", "unittest/bam.lua"])
 	Run(["unittest/workspace/unittester_d", "--no-colors"])
 	Run(["unittest/workspace/unittester", "--no-colors"])
 else:
 	# Clang
-	Run(["bam", "target=unix", "config=debug,release", "compiler=clang", "-s", "unittest/bam.lua"])
+	Run(["bam", "target=nix", "config=debug,release", "compiler=clang", "-s", "unittest/bam.lua"])
 	Run(["unittest/workspace/unittester_d", "--no-colors"])
 	Run(["unittest/workspace/unittester", "--no-colors"])
 	# GCC
-	Run(["bam", "target=unix", "config=debug,release", "compiler=gcc", "-s", "unittest/bam.lua"])
+	Run(["bam", "target=nix", "config=debug,release", "compiler=gcc", "-s", "unittest/bam.lua"])
 	Run(["unittest/workspace/unittester_d", "--no-colors"])
 	Run(["unittest/workspace/unittester", "--no-colors"])
