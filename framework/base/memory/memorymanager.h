@@ -6,9 +6,7 @@
 
 #pragma once
 
-// TODO: Refactor this file .h/.cpp entirely
-
-void* operator new (size_t Size, void* pPtr) noexcept;
+#include <new>
 
 #if defined F_ENABLE_MEMDEBUG
 #	if defined F_COMPILER_CLANG
