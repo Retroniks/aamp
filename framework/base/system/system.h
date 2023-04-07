@@ -26,6 +26,8 @@ struct FSystemInfo
 	FPath m_ExeDirectoryPath;
 	// String describing the system (OS, CPU etc)
 	FString m_PlatformString;
+	// String describing the compilation defines used
+	FString m_DefinesUsed;
 	// Number of hardware threads
 	int32 m_nHardwareThreads;
 };

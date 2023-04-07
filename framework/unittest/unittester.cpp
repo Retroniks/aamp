@@ -50,7 +50,9 @@ bool FUnitTester::Run(bool bColoredOutput)
 {
 	FTerminalUtil::SetEnabled(bColoredOutput);
 
-	FLog::Print("Platform: %s\n\n", FSystem::GetInstance().GetInfo().m_PlatformString.GetPtr());
+	FLog::Print("Platform: %s\n", FSystem::GetInstance().GetInfo().m_PlatformString.GetPtr());
+	FLog::Print("Defines used: %s\n", FSystem::GetInstance().GetInfo().m_DefinesUsed.GetPtr());
+	FLog::Print("Number of threads: %i\n\n", FSystem::GetInstance().GetInfo().m_nHardwareThreads);
 
 	int nFailed = 0;
 

@@ -220,32 +220,32 @@ int main(int nArgs, const char** ppArgs)
 
 	// Set platform string
 #if defined F_PLATFORM_WINDOWS
-	rSysInfo.m_PlatformString += "Windows, ";
+	rSysInfo.m_PlatformString += "Windows";
 #elif defined F_PLATFORM_LINUX
-	rSysInfo.m_PlatformString += "Linux, ";
+	rSysInfo.m_PlatformString += "Linux";
 #elif defined F_PLATFORM_FREEBSD
-	rSysInfo.m_PlatformString += "FreeBSD, ";
+	rSysInfo.m_PlatformString += "FreeBSD";
 #else
 	F_BREAKPOINT;
 #endif
 
 #if defined F_PLATFORM_SDL
-	rSysInfo.m_PlatformString += "SDL, ";
+	rSysInfo.m_PlatformString += ", SDL";
 #endif
 
 #if defined F_CPU_ARCH_X86
 #	if defined F_CPU_FEATURE_32BIT
-		rSysInfo.m_PlatformString += "x86, ";
+		rSysInfo.m_PlatformString += ", x86";
 #	elif defined F_CPU_FEATURE_64BIT
-		rSysInfo.m_PlatformString += "x86-64, ";
+		rSysInfo.m_PlatformString += ", x86-64";
 #	else
 		F_BREAKPOINT;
 #	endif
 #elif defined F_CPU_ARCH_ARM
 #	if defined F_CPU_FEATURE_32BIT
-	rSysInfo.m_PlatformString += "ARM 32-bit, ";
+	rSysInfo.m_PlatformString += ", ARM 32-bit";
 #	elif defined F_CPU_FEATURE_64BIT
-	rSysInfo.m_PlatformString += "ARM 64-bit, ";
+	rSysInfo.m_PlatformString += ", ARM 64-bit";
 #	else
 	F_BREAKPOINT;
 #	endif
@@ -254,11 +254,36 @@ int main(int nArgs, const char** ppArgs)
 #endif
 
 #if defined F_CPU_ENDIAN_LITTLE
-	rSysInfo.m_PlatformString += "LE";
+	rSysInfo.m_PlatformString += ", LE";
 #elif defined F_CPU_ENDIAN_BIG
-	rSysInfo.m_PlatformString += "BE";
+	rSysInfo.m_PlatformString += ", BE";
 #else
 	F_BREAKPOINT;
+#endif
+
+#if defined F_DEBUG
+	rSysInfo.m_DefinesUsed += "F_DEBUG ";
+#endif
+#if defined F_RELEASE
+	rSysInfo.m_DefinesUsed += "F_RELEASE ";
+#endif
+#if defined F_PROFILE
+	rSysInfo.m_DefinesUsed += "F_PROFILE ";
+#endif
+#if defined F_ANALYSE
+	rSysInfo.m_DefinesUsed += "F_ANALYSE ";
+#endif
+#if defined F_ENABLE_ASSERT
+	rSysInfo.m_DefinesUsed += "F_ENABLE_ASSERT ";
+#endif
+#if defined F_COMPILER_CL
+	rSysInfo.m_DefinesUsed += "F_COMPILER_CL ";
+#endif
+#if defined F_COMPILER_CLANG
+	rSysInfo.m_DefinesUsed += "F_COMPILER_CLANG ";
+#endif
+#if defined F_COMPILER_GCC
+	rSysInfo.m_DefinesUsed += "F_COMPILER_GCC ";
 #endif
 
 	// Call main
