@@ -71,7 +71,7 @@ void FTextBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 		pStyleSheet->PaintBrush(pCanvas, "HIGHLIGHT", Rect);
 
 	// Paint text
-	if (m_Text.IsNonEmpty() || (PaintFlags & PAINTFLAG_FOCUSED) && !m_TextBoxFlags.IsSet(TEXTBOXFLAG_READONLY))
+	if (m_Text.IsNonEmpty() || ((PaintFlags & PAINTFLAG_FOCUSED) && !m_TextBoxFlags.IsSet(TEXTBOXFLAG_READONLY)))
 	{
 		FTextEditParams TextEditParams;
 		TextEditParams.m_bPaintCaret = !m_TextBoxFlags.IsSet(TEXTBOXFLAG_READONLY) && (PaintFlags & PAINTFLAG_FOCUSED);

@@ -20,8 +20,6 @@ class FWinding
 public:
 	// Create empty winding
 	FWinding() { }
-	// Create copy of another winding
-	FWinding(const FWinding<T>& Other) { m_Vertices = Other.m_Vertices; }
 	// Typecast a winding of another type
 	template <typename T2> FWinding(const FWinding<T2>&);
 
