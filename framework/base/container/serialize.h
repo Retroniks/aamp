@@ -14,8 +14,8 @@
 // Function:	operator >>
 // Description: Array serialization
 // ----------------------------------------------------------------
-template <typename T0, bool T1>
-FReader& operator >> (FReader& s, FArray<T0, T1>& v)
+template <typename T, uint TMemAlignment>
+FReader& operator >> (FReader& s, FArray<T, TMemAlignment>& v)
 {
 	int Length;
 	s >> Length;
@@ -29,8 +29,8 @@ FReader& operator >> (FReader& s, FArray<T0, T1>& v)
 // Function:	operator <<
 // Description: Array serialization
 // ----------------------------------------------------------------
-template <typename T0, bool T1>
-FWriter& operator << (FWriter& s, const FArray<T0, T1>& v)
+template <typename T, uint TMemAlignment>
+FWriter& operator << (FWriter& s, const FArray<T, TMemAlignment>& v)
 {
 	const int Length = v.GetNum();
 	s << Length;
