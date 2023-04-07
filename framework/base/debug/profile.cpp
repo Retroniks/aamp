@@ -16,14 +16,14 @@ bool					FProfiler::ms_bTrace = false;
 FScope					FProfiler::ms_RootScope("ROOT");
 int32					FProfiler::ms_iActiveScope = 0;
 FMemoryAllocatorLinear	FProfiler::ms_Heap;
-FArrayPOD<FScope>		FProfiler::ms_TopScopes;
-FArrayPOD<FScope*>		FProfiler::ms_AllScopes;
+FArray<FScope>		FProfiler::ms_TopScopes;
+FArray<FScope*>		FProfiler::ms_AllScopes;
 
 static FMutex			g_ProfileMutex;
 
 struct FScopeLink
 {
-	FArrayPOD<int16>	m_iSubScopes;
+	FArray<int16>	m_iSubScopes;
 };
 
 static bool Compare(FScope* const& A, FScope* const& B, void* pContext)
@@ -158,7 +158,7 @@ void FProfiler::TraceScopes()
 // ----------------------------------------------------------------
 void FProfiler::CompileTopList(FScopeGraph& rGraph, int MaxSize)
 {
-	FArrayPOD<FScope*> SortedScopes;
+	FArray<FScope*> SortedScopes;
 
 	// Append all scopes except the root
 	SortedScopes.Append(ms_AllScopes.GetPtr()+1, ms_AllScopes.GetNum()-1);

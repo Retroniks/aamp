@@ -38,7 +38,7 @@ public:
 	// Returns a pointer to the first vertex
 	const FVector3<T>* GetPtr() const { return m_Vertices.GetPtr(); }
 	// Returns all vertices
-	const FArrayPOD<FVector3<T>>& GetAll() const { return m_Vertices; }
+	const FArray<FVector3<T>>& GetAll() const { return m_Vertices; }
 	// Returns a vertex from an index
 	FVector3<T>& operator [] (int iVertex) { return m_Vertices[iVertex]; }
 	// Returns a vertex from an index
@@ -99,7 +99,7 @@ void FWinding<T>::Split(const FPlane<T>& Plane, FWinding<T>* pFrontWinding, FWin
 	if (pBackWinding)
 		pBackWinding->Clear();
 
-	FArrayInplacePOD<T, 32, true> VertexDistances;
+	FArrayInplace<T, 32, true> VertexDistances;
 	VertexDistances.SetNum(nVertices);
 
 	for (int i = 0; i < nVertices; i++)

@@ -246,7 +246,7 @@ private:
 	DRenderView const* m_pView;
 
 	FMemoryAllocatorLinear m_Heap;
-	FArrayPOD<DRasterPlane*> m_Planes;
+	FArray<DRasterPlane*> m_Planes;
 };
 
 #endif

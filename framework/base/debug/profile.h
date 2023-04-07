@@ -40,7 +40,7 @@ public:
 	static FScope* AllocScope() { return ms_Heap.New<FScope>(); }
 
 	static void TraceScopes();
-	static const FArrayPOD<FScope>& GetTopScopes() { return ms_TopScopes; }
+	static const FArray<FScope>& GetTopScopes() { return ms_TopScopes; }
 
 private:
 	static FScope* GetActiveScope();
@@ -52,8 +52,8 @@ private:
 	static bool ms_bTrace;
 	static int32 ms_iActiveScope;
 	static FScope ms_RootScope;
-	static FArrayPOD<FScope> ms_TopScopes;
-	static FArrayPOD<FScope*> ms_AllScopes;
+	static FArray<FScope> ms_TopScopes;
+	static FArray<FScope*> ms_AllScopes;
 	static FMemoryAllocatorLinear ms_Heap;
 };
 
