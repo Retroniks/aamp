@@ -62,7 +62,6 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, c
 	int PenX = 0;
 	int PenY = 0;
 	int nLines = 0;
-	int nChars = 0;
 	int CaretX = -1;
 	int TextOffsetH = 0;
 	int iFirstLineGlyphData = 0;
@@ -151,9 +150,6 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, c
 				}
 			}
 		}
-
-		// Increase the number of characters processed
-		nChars++;
 
 		// Build text edit geometry (caret and selection)
 		if (pTextEditParams && pTextGeometry)
