@@ -339,8 +339,8 @@ public:
 	}
 
 	// Calls a delegate for each element in an array
-	template <typename T, bool TMEMCOPY, typename T2>
-	static void ForEach(FArray<T, TMEMCOPY>& rArray, const FDelegate1<T2>& Delegate)
+	template <typename T, typename T2>
+	static void ForEach(FArray<T>& rArray, const FDelegate1<T2>& Delegate)
 	{
 		const int nLength = rArray.GetNum();
 		for (int i = 0; i < nLength; i++)
