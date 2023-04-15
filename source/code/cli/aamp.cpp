@@ -174,7 +174,7 @@ bool AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
 	FScopeLog LogSupressScope(&LogSupress);
 
 	PrintHeading(true, false);
-	printf("\nLoading...");
+	print("\nLoading...");
 
 	// Initialize
 	m_bFinding = false;
