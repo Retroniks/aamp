@@ -31,7 +31,7 @@ function Unit:PostBuild(output)
 	if self.postcopy ~= nil and ScriptArgs["nopostcopy"] ~= "1" then
 		local dest = PathJoin(PathJoin(_bam_path, self.postcopy), PathFilename(output))
 
-		if family == "windows" then
+		if family == "windows" and ScriptArgs["norcedit"] ~= "1" then
 			AddJob(
 				dest,
 				"copy " .. output .. " -> " .. dest,
