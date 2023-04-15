@@ -174,7 +174,7 @@ bool AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
 	FScopeLog LogSupressScope(&LogSupress);
 
 	PrintHeading(true, false);
-	print("\nLoading...");
+	print("\nLoading...\n");
 
 	// Initialize
 	m_bFinding = false;
@@ -199,7 +199,7 @@ bool AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
 	// Exit if there are not files to play
 	if (m_Playlist.IsEmpty())
 	{
-		print("\rNo files in playlist, exiting\n");
+		print("No files in playlist, exiting\n");
 		return false;
 	}
 
@@ -217,7 +217,7 @@ bool AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
 	m_AudioDriver = FClassFactory::Create("PortAudioDrv");
 	if (!m_AudioDriver || !m_AudioDriver->Install(FAudioInitInfo()))
 	{
-		print("\rFailed to initialize audio device, exiting\n");
+		print("Failed to initialize audio device, exiting\n");
 		return false;
 	}
 
