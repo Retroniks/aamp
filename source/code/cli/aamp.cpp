@@ -48,19 +48,21 @@ enum
 	SWITCH_LOAD_PLAYLIST,
 	SWITCH_REGRESSION_TEST,
 	SWITCH_LOAD_TEST,
+	SWITCH_NO_COLORS,
 };
 
 const FCommandLine::LSwitchDeclaration g_aSwitchDecls[] =
 {
-	{ 's', "shuffle",			"Shuffle playlist", 0 },
-	{ 'r', "recursive",			"Collect files recursively", 0 },
-	{ 'n', "no-loop",			"Never loop looping modules", 0 },
-	{ 0,   "mono",				"Force mono mixing", 0 },
-	{ 0,   "headroom",			"Mixing headroom in dB (default 9 dB)", 0 },
-	{ 0,   "load-starred",		"Load starred songs", 0 },
-	{ 0,   "load-playlist",		"Load songs from text file", 0 },
-	{ 0,   "regression-test",	"", FCommandLine::SWITCHFLAG_HIDDEN },
-	{ 0,   "load-test",			"", FCommandLine::SWITCHFLAG_HIDDEN },
+	{ 's',	"shuffle",			"Shuffle playlist", 0 },
+	{ 'r',	"recursive",		"Collect files recursively", 0 },
+	{ 'n',	"no-loop",			"Never loop looping modules", 0 },
+	{ 0,	"mono",				"Force mono mixing", 0 },
+	{ 0,	"headroom",			"Mixing headroom in dB (default 9 dB)", 0 },
+	{ 0,	"load-starred",		"Load starred songs", 0 },
+	{ 0,	"load-playlist",	"Load songs from text file", 0 },
+	{ 0,	"regression-test",	"", FCommandLine::SWITCHFLAG_HIDDEN },
+	{ 0,	"load-test",		"", FCommandLine::SWITCHFLAG_HIDDEN },
+	{ 0,	"no-colors",		"Disable colored output", 0 },
 };
 
 const FCommandLine::LDeclaration g_CommandLineDecl =
@@ -140,6 +142,9 @@ bool AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
 	const bool bParseSuccessful = m_CommandLine.Parse(nArgs, ppArgs, g_CommandLineDecl);
 	const bool bLoadStarred = m_CommandLine.GetSwitch(SWITCH_LOAD_STARRED);
 	const bool bLoadPlaylist = m_CommandLine.GetSwitch(SWITCH_LOAD_PLAYLIST);
+	const bool bColoredOutput = !m_CommandLine.GetSwitch(SWITCH_NO_COLORS);
+
+	FTerminalUtil::SetEnabled(bColoredOutput);
 
 	FArray<FStaticString> Arguments;
 	m_CommandLine.GetExecutableArguments(Arguments);
