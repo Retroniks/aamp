@@ -113,11 +113,6 @@ void APlaylist::Load(const FArray<FPath>& Songs)
 			Path.CleanUp();
 		}
 
-		// Store every filename in lower case on Windows
-#ifdef F_PLATFORM_WINDOWS
-		Path.MakeLowerCase();
-#endif
-
 		if (Path.GetFileExtension() == "zip")
 		{
 			FArchiveReader ArchiveReader;
@@ -127,9 +122,6 @@ void APlaylist::Load(const FArray<FPath>& Songs)
 				for (int i = 0; i < nFiles; i++)
 				{
 					FPath Filename = ArchiveReader.GetFilename(i);
-#ifdef F_PLATFORM_WINDOWS
-					Filename.MakeLowerCase();
-#endif
 
 					if (IsSupportedFormat(Filename, false))
 					{
@@ -466,11 +458,6 @@ void APlaylist::ReadStarredSongs()
 		while (!File.IsEOF())
 		{
 			FStreamUtil::ReadLine(File, Line);
-
-#ifdef F_PLATFORM_WINDOWS
-			Line.MakeLowerCase();
-#endif
-
 			m_StarredSongs.Insert(FPath::ConstructFilename(Line));
 		}
 	}
