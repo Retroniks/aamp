@@ -21,6 +21,9 @@ bool FTerminalUtil::ms_bEnabled = true;
 // ----------------------------------------------------------------
 void FTerminalUtil::Reset()
 {
+	if (!ms_bEnabled)
+		return;
+
 	SetColor(COLOR_DWHITE, COLOR_BLACK);
 	ShowCursor();
 }
@@ -31,6 +34,9 @@ void FTerminalUtil::Reset()
 // ----------------------------------------------------------------
 void FTerminalUtil::Clear()
 {
+	if (!ms_bEnabled)
+		return;
+
 	COORD coordScreen = { 0, 0 };
 	DWORD cCharsWritten;
 	CONSOLE_SCREEN_BUFFER_INFO csbi;
@@ -60,6 +66,9 @@ void FTerminalUtil::Flush()
 // ----------------------------------------------------------------
 void FTerminalUtil::ShowCursor()
 {
+	if (!ms_bEnabled)
+		return;
+
 	CONSOLE_CURSOR_INFO CursorInfo;
 	GetConsoleCursorInfo(GetStdHandle(STD_OUTPUT_HANDLE), &CursorInfo);
 
@@ -73,6 +82,9 @@ void FTerminalUtil::ShowCursor()
 // ----------------------------------------------------------------
 void FTerminalUtil::HideCursor()
 {
+	if (!ms_bEnabled)
+		return;
+
 	CONSOLE_CURSOR_INFO CursorInfo;
 	GetConsoleCursorInfo(GetStdHandle(STD_OUTPUT_HANDLE), &CursorInfo);
 

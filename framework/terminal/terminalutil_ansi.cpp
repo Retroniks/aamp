@@ -17,6 +17,9 @@ bool FTerminalUtil::ms_bEnabled = true;
 // ----------------------------------------------------------------
 void FTerminalUtil::Reset()
 {
+	if (!ms_bEnabled)
+		return;
+
 	printf("\033[0m");
 
 	ShowCursor();
@@ -28,6 +31,9 @@ void FTerminalUtil::Reset()
 // ----------------------------------------------------------------
 void FTerminalUtil::Clear()
 {
+	if (!ms_bEnabled)
+		return;
+
 	SetCursorPosition(0, 0);
 	printf("\033[2J");
 }
@@ -47,6 +53,9 @@ void FTerminalUtil::Flush()
 // ----------------------------------------------------------------
 void FTerminalUtil::ShowCursor()
 {
+	if (!ms_bEnabled)
+		return;
+
 	printf("\033[?25h");
 }
 
@@ -56,6 +65,9 @@ void FTerminalUtil::ShowCursor()
 // ----------------------------------------------------------------
 void FTerminalUtil::HideCursor()
 {
+	if (!ms_bEnabled)
+		return;
+
 	printf("\033[?25l");
 }
 
@@ -74,8 +86,10 @@ void FTerminalUtil::SetEnabled(bool bEnabled)
 // ----------------------------------------------------------------
 void FTerminalUtil::SetCursorColumn(int x)
 {
-	if (ms_bEnabled)
-		printf("\033[%iG", x+1);
+	if (!ms_bEnabled)
+		return;
+
+	printf("\033[%iG", x+1);
 }
 
 // ----------------------------------------------------------------
@@ -84,8 +98,10 @@ void FTerminalUtil::SetCursorColumn(int x)
 // ----------------------------------------------------------------
 void FTerminalUtil::SetCursorPosition(int x, int y)
 {
-	if (ms_bEnabled)
-		printf("\033[%i;%iH", y + 1, x + 1);
+	if (!ms_bEnabled)
+		return;
+
+	printf("\033[%i;%iH", y + 1, x + 1);
 }
 
 // ----------------------------------------------------------------
