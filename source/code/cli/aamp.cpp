@@ -106,8 +106,8 @@ public:
 	void PrintPlaylist();
 	void PrintPlayback();
 
-	void RunRegressionTests();
-	void RunLoadTests();
+	bool RunRegressionTests();
+	bool RunLoadTests();
 
 private:
 	static void RenderingThreadMain(FThread*, void*);
@@ -209,16 +209,9 @@ bool AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
 
 	// Check if we should run some tests
 	if (m_CommandLine.GetSwitch(SWITCH_REGRESSION_TEST))
-	{
-		RunRegressionTests();
-		return false;
-	}
-
+		return RunRegressionTests();
 	if (m_CommandLine.GetSwitch(SWITCH_LOAD_TEST))
-	{
-		RunLoadTests();
-		return false;
-	}
+		return RunLoadTests();
 
 	// Create audio driver
 	m_AudioDriver = FClassFactory::Create("PortAudioDrv");
@@ -870,7 +863,7 @@ void AMoudlePlayerApp::PrintPlayback()
 // Function:	RunRegressionTests
 // Description: N/A
 // ----------------------------------------------------------------
-void AMoudlePlayerApp::RunRegressionTests()
+bool AMoudlePlayerApp::RunRegressionTests()
 {
 	struct LTestChannel
 	{
@@ -1035,13 +1028,15 @@ void AMoudlePlayerApp::RunRegressionTests()
 
 	if (nFailed > 0)
 		FLog::Print("\n%i tests failed!", nFailed);
+
+	return nFailed == 0;
 }
 
 // ----------------------------------------------------------------
 // Function:	RunLoadTests
 // Description: N/A
 // ----------------------------------------------------------------
-void AMoudlePlayerApp::RunLoadTests()
+bool AMoudlePlayerApp::RunLoadTests()
 {
 	FBlockFileWriter LogFile("load_test.log");
 	FScopeLogTimer Timer(nullptr, "\nFinished in %s\n");
@@ -1050,6 +1045,7 @@ void AMoudlePlayerApp::RunLoadTests()
 	FModuleSong Song;
 	FModulePreferences Preferences;
 
+	int nFailed = 0;
 	int LastProgress = -1;
 
 	for (int iSong = 0; iSong < m_Playlist.GetNum(); iSong++)
@@ -1087,7 +1083,10 @@ void AMoudlePlayerApp::RunLoadTests()
 			FStreamUtil::WriteLine(LogFile, FStringFormat("[LOAD OK] %s (Tracker: %s) (Effects: %s)", Filename.GetPtr(), Info.m_TrackerName.GetPtr(), UsedEffectsString.GetPtr()));
 		}
 		else
+		{
+			nFailed++;
 			FStreamUtil::WriteLine(LogFile, FStringFormat("[LOAD FAILED] %s", Filename.GetPtr()));
+		}
 
 		// Print load warnings
 		FStreamUtil::WriteLine(LogFile, LoadLog.GetLog());
@@ -1103,6 +1102,8 @@ void AMoudlePlayerApp::RunLoadTests()
 			}
 		}
 	}
+
+	return nFailed == 0;
 }
 
 // ----------------------------------------------------------------
