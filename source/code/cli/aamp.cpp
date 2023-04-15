@@ -209,9 +209,17 @@ bool AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
 
 	// Check if we should run some tests
 	if (m_CommandLine.GetSwitch(SWITCH_REGRESSION_TEST))
-		return RunRegressionTests();
+	{
+		const bool bSuccess = RunRegressionTests();
+		GetSystem().BroadcastMessage({ FSystemMessage::TERMINATE });
+		return bSuccess;
+	}
 	if (m_CommandLine.GetSwitch(SWITCH_LOAD_TEST))
-		return RunLoadTests();
+	{
+		const bool bSuccess = RunLoadTests();
+		GetSystem().BroadcastMessage({ FSystemMessage::TERMINATE });
+		return bSuccess;
+	}
 
 	// Create audio driver
 	m_AudioDriver = FClassFactory::Create("PortAudioDrv");
