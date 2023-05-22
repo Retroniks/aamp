@@ -85,7 +85,7 @@ int FIndexPoolWithList::Alloc()
 	const int iIndex = FIndexPool::Alloc();
 	if (iIndex != -1)
 		m_Allocated.PushBack(iIndex);
-	
+
 	return iIndex;
 }
 
@@ -96,5 +96,5 @@ int FIndexPoolWithList::Alloc()
 void FIndexPoolWithList::Free(int iIndex)
 {
 	FIndexPool::Free(iIndex);
-	m_Allocated.Remove(iIndex);
+	m_Allocated.RemoveSwap(iIndex);
 }
