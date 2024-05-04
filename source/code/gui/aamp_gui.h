@@ -35,9 +35,10 @@ public:
 	virtual void Render(FWindow*, const FStepInfo&) override;
 	virtual void OnInputEvent(const FInputState&, const FInputEvent&) override;
 
-	virtual void OnClose(FWindow*) override { }
-	virtual void OnExposed(FWindow*) override;
-	virtual void OnResize(FWindow*, const ivec2&) override { }
+	virtual void OnWindowClose(FWindow*) override { }
+	virtual void OnWindowExposed(FWindow*) override;
+	virtual void OnWindowFocusChanged(FWindow*, bool bFocus) override;
+	virtual void OnWindowResize(FWindow*, const ivec2&) override { }
 	virtual void OnDropFile(FWindow*, const FPath& File) override;
 	virtual void OnDropText(FWindow*, const FString& Text) override;
 

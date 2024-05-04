@@ -7,6 +7,7 @@
 #include <framework/base/container/propertyutil.h>
 #include <framework/app/commandline.h>
 #include <framework/ui/classlink.h>
+#include <framework/ui/widget/ui_menu.h>
 #include <framework/ui/widget/ui_propertygrid.h>
 #include <framework/audio/base/audioutil.h>
 #include <framework/audio/base/mixer/mixer.h>
@@ -201,10 +202,10 @@ void AModulePlayerGUIApp::Finalize()
 
 	m_GpuThread.Terminate();
 	m_Canvas.Reset();
-	m_UserInterface.Reset();
 	m_StyleSheet.Reset();
 	m_RenderContext.Reset();
 	m_MainWindow.Reset();
+	m_UserInterface.Reset();
 }
 
 // ----------------------------------------------------------------
@@ -288,10 +289,10 @@ void AModulePlayerGUIApp::OnInputEvent(const FInputState& InputState, const FInp
 }
 
 // ----------------------------------------------------------------
-// Function:	OnExposed
+// Function:	OnWindowExposed
 // Description: N/A
 // ----------------------------------------------------------------
-void AModulePlayerGUIApp::OnExposed(FWindow* pWindow)
+void AModulePlayerGUIApp::OnWindowExposed(FWindow* pWindow)
 {
 	// Intel driver workaround
 #ifdef AAMP_USE_GPU_THREAD
@@ -303,6 +304,21 @@ void AModulePlayerGUIApp::OnExposed(FWindow* pWindow)
 
 	// Repaint user interface
 	m_UserInterface->RepaintAll();
+}
+
+// ----------------------------------------------------------------
+// Function:	OnWindowFocusChanged
+// Description: N/A
+// ----------------------------------------------------------------
+void AModulePlayerGUIApp::OnWindowFocusChanged(FWindow* pWindow, bool bFocus)
+{
+	FSharedPtr<FWidget> FocusedWidget = m_UserInterface->GetFocusedWidget();
+	if (FocusedWidget)
+	{
+		FSharedPtr<FMenu> Menu = FocusedWidget->FindParent<FMenu>();
+		if (Menu)
+			Menu->Close();
+	}
 }
 
 // ----------------------------------------------------------------
