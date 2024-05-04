@@ -98,7 +98,7 @@ bool FAudioDriver_SDL::Install(const FAudioInitInfo& InitInfo)
 		return false;
 	}
 
-	FLog::Info("[SDLAudioDrv] Installed successfully (Driver: %s, Sample Rate: %i Hz, Buffer Size: %i)", SDL_GetCurrentAudioDriver(), AudioSpecObtained.freq, AudioSpecObtained.samples);
+	FLog::Info("[SDLAudioDrv] Installed successfully (API: %s, Sample Rate: %i Hz, Buffer Size: %i)", SDL_GetCurrentAudioDriver(), AudioSpecObtained.freq, AudioSpecObtained.samples);
 
 	// Initialize mixer
 	m_Mixer.Initialize(AudioSpecDesired.channels, AudioSpecObtained.freq);

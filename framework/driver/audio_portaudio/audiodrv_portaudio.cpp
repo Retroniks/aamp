@@ -151,7 +151,7 @@ bool FAudioDriver_PortAudio::Install(const FAudioInitInfo& InitInfo)
 	// Get obtained stream info
 	const PaStreamInfo* pStreamInfo = Pa_GetStreamInfo(m_pStream);
 
-	FLog::Info("[PortAudioDrv] Installed successfully (Backend: %s, Sample Rate: %i Hz, Latency: %i ms)", pHostApiInfo->name, FMath::RoundInt(pStreamInfo->sampleRate), FMath::RoundInt(1000 * pStreamInfo->outputLatency));
+	FLog::Info("[PortAudioDrv] Installed successfully (API: %s, Sample Rate: %i Hz, Latency: %i ms)", pHostApiInfo->name, FMath::RoundInt(pStreamInfo->sampleRate), FMath::RoundInt(1000 * pStreamInfo->outputLatency));
 
 	// Initialize mixer
 	m_Mixer.Initialize(InitInfo.nChannels, FMath::RoundInt(pStreamInfo->sampleRate));
