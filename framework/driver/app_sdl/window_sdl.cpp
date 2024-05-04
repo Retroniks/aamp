@@ -187,11 +187,11 @@ void FWindow_SDL::OnEvent(const SDL_WindowEvent& Event)
 	{
 	case SDL_WINDOWEVENT_CLOSE:
 		if (m_pCallbacks)
-			m_pCallbacks->OnClose(this);
+			m_pCallbacks->OnWindowClose(this);
 		break;
 	case SDL_WINDOWEVENT_EXPOSED:
 		if (m_pCallbacks)
-			m_pCallbacks->OnExposed(this);
+			m_pCallbacks->OnWindowExposed(this);
 		break;
 	case SDL_WINDOWEVENT_ENTER:
 		m_bMouseFocus = true;
@@ -201,16 +201,20 @@ void FWindow_SDL::OnEvent(const SDL_WindowEvent& Event)
 		break;
     case SDL_WINDOWEVENT_FOCUS_GAINED:
 		m_bKeyboardFocus = true;
+		if (m_pCallbacks)
+			m_pCallbacks->OnWindowFocusChanged(this, true);
 		break;
 	case SDL_WINDOWEVENT_FOCUS_LOST:
 		m_bKeyboardFocus = false;
+		if (m_pCallbacks)
+			m_pCallbacks->OnWindowFocusChanged(this, false);
 		break;
 	case SDL_WINDOWEVENT_RESIZED:
 	case SDL_WINDOWEVENT_SIZE_CHANGED:
 		if (m_pGpuContext)
 			m_pGpuContext->OnWindowResize(this);
 		if (m_pCallbacks)
-			m_pCallbacks->OnResize(this, ivec2(Event.data1, Event.data2));
+			m_pCallbacks->OnWindowResize(this, ivec2(Event.data1, Event.data2));
 		break;
 	}
 }

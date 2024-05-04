@@ -85,11 +85,13 @@ class FWindowCallbacks : public FClass
 
 public:
 	// On close window
-	virtual void OnClose(FWindow*) pure;
+	virtual void OnWindowClose(FWindow*) pure;
 	// On window exposed (needs repaint)
-	virtual void OnExposed(FWindow*) pure;
+	virtual void OnWindowExposed(FWindow*) pure;
+	// On window focus changed
+	virtual void OnWindowFocusChanged(FWindow*, bool bFocus) pure;
 	// On resize window
-	virtual void OnResize(FWindow*, const ivec2& NewSize) pure;
+	virtual void OnWindowResize(FWindow*, const ivec2& NewSize) pure;
 	// On drop file
 	virtual void OnDropFile(FWindow*, const FPath& File) pure;
 	// On drop text
