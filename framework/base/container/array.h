@@ -785,12 +785,11 @@ void FArray<T, TMemAlignment>::InternalAllocate(int Capacity, bool bAllowShrink)
 {
 	F_ASSERT(Capacity >= m_Num);
 
-	if (Capacity <= m_Capacity)
-	{
-		if (m_bUserAllocated || !bAllowShrink || Capacity == m_Capacity)
-			return;
-	}
-	else if (m_bUserAllocated && !m_bUserAllowHeapGrow)
+	if (Capacity == m_Capacity)
+		return;
+	if (Capacity < m_Capacity && (m_bUserAllocated || !bAllowShrink))
+		return;
+	if (Capacity > m_Capacity && (m_bUserAllocated && !m_bUserAllowHeapGrow))
 		F_ERROR_OUTOFMEMORY;
 
 	if (Capacity > 0)

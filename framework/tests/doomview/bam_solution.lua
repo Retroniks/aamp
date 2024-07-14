@@ -1,9 +1,10 @@
-Import(PathJoin(_bam_path, "../../bam.lua")) -- abs path hack
+Import(PathJoin(PathDir(ModuleFilename()), "../../bam.lua"))
 
-BuildSettingsOnly()
+AddUnit(".")
 
 local info = {
 	bam = "../../../tools/bam",
+	bam_args = "",
 	build = true,
 	script = "../bam.lua",
 	exe_base = "../doomview",
@@ -11,6 +12,6 @@ local info = {
 }
 
 local projects = {}
-table.insert(projects, GenerateMSVCProject("libframework", "../../../", {}, info))
+table.insert(projects, GenerateVisualStudioProject("libframework", "../../../", {}, info))
 
-GenerateMSVCSolution("doomview", projects)
+GenerateVisualStudioSolution("doomview", projects)

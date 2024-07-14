@@ -1,5 +1,6 @@
 #include <cmath>
 #include <framework/base/random/random.h>
+#include <framework/base/math/vectormath.h>
 #include "display.h"
 #include "render.h"
 
@@ -146,9 +147,9 @@ void DRenderContext::RenderPlanes()
 		{
 			fp32 ViewAngle = m_pView->GetAngle();
 			while (ViewAngle < 0)
-				ViewAngle += F_FP32_PI2;
+				ViewAngle += FMath::PI;
 
-			int SkyOffsetX = int(pTexture->m_Width * ViewAngle * (1.0f/F_FP32_PI));
+			int SkyOffsetX = int(pTexture->m_Width * ViewAngle * (1.0f / FMath::PI));
 
 			for (int Sy = SyMin; Sy < SyMax; Sy++)
 			{
@@ -414,7 +415,7 @@ void DRenderContext::RenderWall(DWallType WallType, const vec2& Wp0, const vec2&
 
 				for (int i = SyBottom - SyTop; i--;)
 				{
-					register uint8 Texel = pTexel[int(TexV)&HeightRepeatBitmask];
+					uint8 Texel = pTexel[int(TexV)&HeightRepeatBitmask];
 					*pScreen = pPalette[pColorMap[Texel]];
 
 					pScreen += VP_WIDTH;
@@ -496,7 +497,7 @@ void DRenderContext::RenderColumn(uint8 LightLevel, int x, int y0, int y1, fp32 
 
 	for (int i = y1 - y0; i--;)
 	{
-		register uint8 Texel = pTexel[(TexV>>FixBits)&HeightRepeatBitmask];
+		uint8 Texel = pTexel[(TexV>>FixBits)&HeightRepeatBitmask];
 		*pScreen = pPalette[pColorMap[Texel]];
 
 		pScreen += VP_WIDTH;
@@ -538,10 +539,12 @@ void DRenderContext::DebugLine(const vec3& Wp0, const vec3& Wp1, uint32 Color)
 void DRenderContext::DebugVector(const vec3& Wp0, const vec3& Wp1, uint32 Color)
 {
 	vec3 v = Wp1 - Wp0;
-	vec3 n0 = vec3::Normalize(FVectorMath::GetOrthonormalBasis(v));
-	vec3 n1 = vec3::Cross(v, n0);
+	vec3 n0;
+	vec3 n1;
 
-	n0 *= v.GetNum();
+	FVectorMath::GetOrthonormalBasis(v, n0, n1);
+
+	n0 *= v.GetLength();
 
 	DebugLine(Wp0, Wp1, Color);
 	DebugLine(Wp1, Wp1 + 0.1f * ( n0 - v), Color);

@@ -6,8 +6,8 @@
 #include <framework/base/math/vec3.h>
 #include <framework/base/math/math.h>
 #include <framework/base/memory/allocator_linear.h>
+#include <framework/base/types/color.h>
 #include <framework/graphics/raster/bitmap.h>
-#include <framework/graphics/util/color.h>
 
 const int VP_WIDTH			= 1280;
 const int VP_HEIGHT			= 720;

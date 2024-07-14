@@ -1,4 +1,4 @@
-#include <framework/base/libc.h>
+#include <framework/base/memory/memory.h>
 #include <framework/base/math/math.h>
 #include "tinyptc/tinyptc.h"
 #include "display.h"
@@ -14,7 +14,7 @@ DDisplay::~DDisplay()
 
 void DDisplay::Open(int Width, int Height)
 {
-	ptc_open("DOOM Technology Test", Width, Height);
+	ptc_open(const_cast<char*>("DOOM Technology Test"), Width, Height);
 	m_pPixels = new uint32 [Width * Height];
 	m_Width = Width;
 	m_Height = Height;
@@ -23,12 +23,13 @@ void DDisplay::Open(int Width, int Height)
 void DDisplay::Close()
 {
 	ptc_close();
-	F_SAFEARRAYDELETE(m_pPixels);
+	delete [] m_pPixels;
+	m_pPixels = nullptr;
 }
 
 void DDisplay::Clear()
 {
-	FMemZero(m_pPixels, m_Width*m_Height*4);
+	FMemory::Zero(m_pPixels, m_Width*m_Height*4);
 }
 
 void DDisplay::PageFlip()

@@ -1,4 +1,4 @@
-#include <framework/base/hash.h>
+#include <framework/base/hash/hash.h>
 #include <framework/base/container/string.h>
 #include "wad.h"
 
@@ -229,8 +229,11 @@ bool DWad::Open(const FString& Filename)
 
 	FLog::Print("Parsing IWAD: %s\n", Filename.GetUpperCase().GetPtr());
 
-	int32 nLumps = m_File.ReadLE<int32>();
-	int32 DirectoryOffset = m_File.ReadLE<int32>();
+	int32 nLumps;
+	int32 DirectoryOffset;
+
+	m_File.ReadLE(nLumps);
+	m_File.ReadLE(DirectoryOffset);
 
 	FLog::Print(" * LUMPS    : %i\n", nLumps);
 
@@ -240,8 +243,8 @@ bool DWad::Open(const FString& Filename)
 
 	for (int i = 0; i < nLumps; i++)
 	{
-		m_Directory[i].m_Offset = m_File.ReadLE<int32>();
-		m_Directory[i].m_Size = m_File.ReadLE<int32>();
+		m_File.ReadLE(m_Directory[i].m_Offset);
+		m_File.ReadLE(m_Directory[i].m_Size);
 		m_File.Read(m_Directory[i].m_pName, 8);
 
 		if (!m_bHexen && FStringTools::Compare(m_Directory[i].m_pName, "BEHAVIOR", 8) == 0)
@@ -624,17 +627,22 @@ void DWad::LoadTextureDef(const char* pLumpName)
 	// Seek to lump data
 	m_File.Seek(F_SEEK_BEGIN, pEntry->m_Offset);
 
-	int32 nTextures = m_File.ReadLE<int32>();
+	int32 nTextures;
+	m_File.ReadLE(nTextures);
 
 	// Read offsets
 	FArray<int32> Offsets;
 	Offsets.SetNum(nTextures);
 
 	for (int i = 0; i < nTextures; i++)
-		Offsets[i] = pEntry->m_Offset + m_File.ReadLE<int32>();
+	{
+		int32 Offset;
+		m_File.ReadLE(Offset);
+		Offsets[i] = pEntry->m_Offset + Offset;
+	}
 
 	// Read texture defs
-	m_TextureDefs.Reserve(nTextures);
+	m_TextureDefs.Reserve(m_TextureDefs.GetNum() + nTextures);
 
 	for (int i = 0; i < nTextures; i++)
 	{
@@ -644,10 +652,10 @@ void DWad::LoadTextureDef(const char* pLumpName)
 		m_File.Seek(F_SEEK_BEGIN, Offsets[i]);
 		m_File >> Name;
 
-		m_File.ReadLE<int32>(); // 0
+		m_File.Skip<int32>(); // 0
 		m_File.ReadLE(pDef->m_Width);
 		m_File.ReadLE(pDef->m_Height);
-		m_File.ReadLE<int32>(); // 0
+		m_File.Skip<int32>(); // 0
 		m_File.ReadLE(pDef->m_nPatches);
 
 		F_ASSERT(pDef->m_nPatches <= DWAD_MAXPATCHES);
@@ -658,10 +666,10 @@ void DWad::LoadTextureDef(const char* pLumpName)
 			m_File.ReadLE(pPatch->m_OffsetX);
 			m_File.ReadLE(pPatch->m_OffsetY);
 			m_File.ReadLE(pPatch->m_iPatch);
-			m_File.ReadLE<int32>();
+			m_File.Skip<int32>();
 		}
 
-		uint32 Key = FHash32(Name);
+		const uint32 Key = FHash32(Name);
 		m_TextureDefs[Key] = pDef;
 	}
 }

@@ -56,6 +56,8 @@ public:
 	template <typename T> bool ReadArrayLE(T* p, int n);
 	// Templated array read with BE byte-swap
 	template <typename T> bool ReadArrayBE(T* p, int n);
+	// Templated seek
+	template <typename T> bool Skip() { return Seek(FSeekOrigin::F_SEEK_CURRENT, sizeof(T)); }
 
 	// Support for C++ serialize syntax
 	friend FReader& operator >> (FReader& s, bool& v) { F_VERIFY(s.ReadLE(v)); return s; }

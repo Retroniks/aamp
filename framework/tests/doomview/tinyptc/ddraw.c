@@ -174,7 +174,7 @@ static LRESULT CALLBACK WndProc(HWND hWnd,UINT message,WPARAM wParam,LPARAM lPar
         default:
         {
             // unhandled messages
-            result = DefWindowProc(hWnd,message,wParam,lParam);
+            result = (int)DefWindowProc(hWnd,message,wParam,lParam);
         }
     }
 

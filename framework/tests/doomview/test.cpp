@@ -1,4 +1,3 @@
-#include <framework/base/libc.h>
 #include <framework/base/random/random.h>
 #include <framework/base/time/timer.h>
 #include <framework/base/time/stepinfo.h>
@@ -103,17 +102,17 @@ int FMain(int, const char**)
 			if (IsKeyDown('S'))
 				PlayerVel -= dT * WalkSpeed * vec3(FMath::Sin(PlayerAngle), FMath::Cos(PlayerAngle), 0);
 			if (IsKeyDown('Q'))
-				PlayerVel -= dT * WalkSpeed * vec3(FMath::Sin(PlayerAngle+F_FP32_PIHALF), FMath::Cos(PlayerAngle+F_FP32_PIHALF), 0);
+				PlayerVel -= dT * WalkSpeed * vec3(FMath::Sin(PlayerAngle + FMath::PI_HALF), FMath::Cos(PlayerAngle + FMath::PI_HALF), 0);
 			if (IsKeyDown('E'))
-				PlayerVel += dT * WalkSpeed * vec3(FMath::Sin(PlayerAngle+F_FP32_PIHALF), FMath::Cos(PlayerAngle+F_FP32_PIHALF), 0);
+				PlayerVel += dT * WalkSpeed * vec3(FMath::Sin(PlayerAngle + FMath::PI_HALF), FMath::Cos(PlayerAngle + FMath::PI_HALF), 0);
 			if (IsKeyDown('R'))
 				PlayerVel.z += dT * 1500;
 			if (IsKeyDown('F'))
 				PlayerVel.z -= dT * 1500;
 			if (IsKeyDown('A'))
-				PlayerAngleVel -= dT * LookSpeed * F_FP32_PIHALF;
+				PlayerAngleVel -= dT * LookSpeed * FMath::PI_HALF;
 			if (IsKeyDown('D'))
-				PlayerAngleVel += dT * LookSpeed * F_FP32_PIHALF;
+				PlayerAngleVel += dT * LookSpeed * FMath::PI_HALF;
 			if (IsKeyDown('T'))
 				WantedShearing -= 250;
 			if (IsKeyDown('G'))
@@ -164,10 +163,7 @@ int FMain(int, const char**)
 
 		dT = fp32(TimerRFPS.Reset());
 
-		{
-			fp32 t = (fp32)TimerFPS.GetTime();
-			FLog::Print("PFPS: %.0f (%f ms), Nodes: %i, Subsectors: %i          \r", 1.0f/t, t*1000, RenderContext.m_Stat_NodesTraversed, RenderContext.m_Stat_SubsectorsRendered);
-		}
+		FLog::Print("PFPS: %.0f (%f ms), Nodes: %i, Subsectors: %i          \r", 1.0f/dT, dT*1000, RenderContext.m_Stat_NodesTraversed, RenderContext.m_Stat_SubsectorsRendered);
 	}
 	while (!IsKeyDown('P'));
 

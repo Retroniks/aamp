@@ -150,7 +150,7 @@ public:
 	void DeleteClear()
 	{
 		for (int i = 0; i < m_Array.GetNum(); i++)
-			F_SAFEDELETE(m_Array[i].m_Value);
+			delete m_Array[i].m_Value;
 
 		m_Array.Clear();
 	}
