@@ -34,7 +34,7 @@ struct FAudioApiInfo
 struct FAudioInitInfo
 {
 	// Number of channels
-	int nChannels = 2;
+	int m_nChannels = 2;
 	// Backend API to use, -1 for default
 	int m_PlatformAPI = -1;
 };
