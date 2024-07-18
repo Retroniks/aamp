@@ -41,6 +41,11 @@ public:
 	// Returns true if window have keyboard focus
 	virtual bool HaveKeyboardFocus() const override { return m_bKeyboardFocus; }
 
+	// Lock framebuffer for software rendering
+	virtual uint32* LockFramebuffer();
+	// Unlock framebuffer and update window contents
+	virtual void UnlockFramebuffer();
+
 	// Create window
 	void Create(const FWindowInfo&);
 	// Handle window event

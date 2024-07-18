@@ -17,8 +17,6 @@ const fp32 VP_VIEWPLANEDIST	= FMath::Cot(VP_VFOV/2);
 const fp32 VP_PROJCOEFF_X	= VP_VIEWPLANEDIST;
 const fp32 VP_PROJCOEFF_Y	= VP_VIEWPLANEDIST*VP_ASPECTRATIO;
 
-class DDisplay;
-
 enum DWallType
 {
 	WALLTYPE_LOWER,
@@ -88,12 +86,23 @@ private:
 };
 
 // ----------------------------------------------------------------
-// Class:		DColorMap
+// Struct:		DColorMap
 // Description: N/A
 // ----------------------------------------------------------------
 struct DColorMap
 {
 	uint8 m_Data[32][256];
+};
+
+// ----------------------------------------------------------------
+// Struct:		DFramebuffer
+// Description: N/A
+// ----------------------------------------------------------------
+struct DFramebuffer
+{
+	uint32* m_pPixels = nullptr;
+	int m_Width = 0;
+	int m_Height = 0;
 };
 
 // ----------------------------------------------------------------
@@ -208,10 +217,10 @@ class DRenderContext
 	};
 
 public:
-	DRenderContext(DDisplay* pDisplay);
+	DRenderContext();
 	~DRenderContext();
 
-	void BeginFrame(const DRenderView*);
+	void BeginFrame(const DFramebuffer&, const DRenderView*);
 	void EndFrame();
 
 	void SetPalette(const FPalette* pPalette) { m_pPalette = pPalette; }
@@ -224,8 +233,12 @@ public:
 	void DebugLine(const vec3& Wp0, const vec3& Wp1, uint32 Color);
 	void DebugVector(const vec3& Wp0, const vec3& Wp1, uint32 Color);
 
-	DDisplay* GetDisplay() { return m_pDisplay; }
+	void Clear();
+	void RasterizePixelSafe(int x, int y, uint32 Color);
+	void RasterizeLine(int x0, int y0, int x1, int y1, uint32 Color);
+
 	DRenderView const* GetView() const { return m_pView; }
+	DFramebuffer const& GetFramebuffer() const { return m_Framebuffer; }
 
 private:
 	void RenderPlanes();
@@ -239,11 +252,10 @@ private:
 	LClip m_Clip[VP_WIDTH];
 	FPalette const* m_pPalette;
 	DColorMap const* m_pColorMap;
+	DRenderView const* m_pView;
+	DFramebuffer m_Framebuffer;
 
 	uint16 m_ColumnsDone;
-
-	DDisplay* m_pDisplay;
-	DRenderView const* m_pView;
 
 	FMemoryAllocatorLinear m_Heap;
 	FArray<DRasterPlane*> m_Planes;

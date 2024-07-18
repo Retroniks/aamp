@@ -1,7 +1,6 @@
 #include <cmath>
 #include <framework/base/random/random.h>
 #include <framework/base/math/vectormath.h>
-#include "display.h"
 #include "render.h"
 
 //#define DEBUG_PLANE_RENDERING
@@ -12,7 +11,7 @@ const fp32 NEARCLIP = 1.0f;
 // Function:	DRenderContext
 // Description: N/A
 // ----------------------------------------------------------------
-DRenderContext::DRenderContext(DDisplay* pDisplay) : m_pDisplay(pDisplay)
+DRenderContext::DRenderContext()
 {
 	m_Heap.Create(F_KIBIBYTES(512));
 }
@@ -29,8 +28,9 @@ DRenderContext::~DRenderContext()
 // Function:	BeginFrame
 // Description: N/A
 // ----------------------------------------------------------------
-void DRenderContext::BeginFrame(const DRenderView* pView)
+void DRenderContext::BeginFrame(const DFramebuffer& Framebuffer, const DRenderView* pView)
 {
+	m_Framebuffer = Framebuffer;
 	m_pView = pView;
 	m_ColumnsDone = 0;
 	m_Stat_SubsectorsRendered = 0;
@@ -140,7 +140,7 @@ void DRenderContext::RenderPlanes()
 		uint8 const* F_RESTRICT pTexel = pTexture->m_pData;
 		uint8 const* F_RESTRICT pColorMap = m_pColorMap->m_Data[pPlane->m_LightLevel];
 		int32 const* F_RESTRICT pColumnSpan = pPlane->m_ColumnSpan;
-		uint32* F_RESTRICT pScreen = m_pDisplay->GetBuffer() + SyMin*VP_WIDTH + SxMin;
+		uint32* F_RESTRICT pScreen = m_Framebuffer.m_pPixels + SyMin*VP_WIDTH + SxMin;
 
 		// Render sky
 		if (pTexture->m_bSky)
@@ -411,7 +411,7 @@ void DRenderContext::RenderWall(DWallType WallType, const vec2& Wp0, const vec2&
 				uint8 const* F_RESTRICT pTexel = pTexture->m_pData + TexHeight*TexU2;
 				uint8 const* F_RESTRICT pColorMap = m_pColorMap->m_Data[LightLevel];
 				uint32 const* F_RESTRICT pPalette = (const uint32*)m_pPalette->m_Data;
-				uint32* F_RESTRICT pScreen = (uint32*)(m_pDisplay->GetBuffer() + SyTop*VP_WIDTH + Sx);
+				uint32* F_RESTRICT pScreen = (uint32*)(m_Framebuffer.m_pPixels + SyTop*VP_WIDTH + Sx);
 
 				for (int i = SyBottom - SyTop; i--;)
 				{
@@ -493,7 +493,7 @@ void DRenderContext::RenderColumn(uint8 LightLevel, int x, int y0, int y1, fp32 
 	uint8 const* F_RESTRICT pTexel = pTexture->m_pData + TexHeight*TexU;
 	uint8 const* F_RESTRICT pColorMap = m_pColorMap->m_Data[LightLevel];
 	uint32 const* F_RESTRICT pPalette = (const uint32*)m_pPalette->m_Data;
-	uint32* F_RESTRICT pScreen = (uint32*)(m_pDisplay->GetBuffer() + y0*VP_WIDTH + x);
+	uint32* F_RESTRICT pScreen = (uint32*)(m_Framebuffer.m_pPixels + y0*VP_WIDTH + x);
 
 	for (int i = y1 - y0; i--;)
 	{
@@ -529,7 +529,7 @@ void DRenderContext::DebugLine(const vec3& Wp0, const vec3& Wp1, uint32 Color)
 	int Sx1 = int(Px1 * (VP_WIDTH/2));
 	int Sy1 = int(Py1 * (VP_HEIGHT/2));
 
-	m_pDisplay->Line(Sx0, Sy0, Sx1, Sy1, Color);
+	RasterizeLine(Sx0, Sy0, Sx1, Sy1, Color);
 }
 
 // ----------------------------------------------------------------
@@ -551,4 +551,72 @@ void DRenderContext::DebugVector(const vec3& Wp0, const vec3& Wp1, uint32 Color)
 	DebugLine(Wp1, Wp1 + 0.1f * (-n0 - v), Color);
 	DebugLine(Wp1, Wp1 + 0.1f * ( n1 - v), Color);
 	DebugLine(Wp1, Wp1 + 0.1f * (-n1 - v), Color);
+}
+
+// ----------------------------------------------------------------
+// Function:	Clear
+// Description: N/A
+// ----------------------------------------------------------------
+void DRenderContext::Clear()
+{
+	memset(m_Framebuffer.m_pPixels, 0, m_Framebuffer.m_Width * m_Framebuffer.m_Height * 4);
+}
+
+// ----------------------------------------------------------------
+// Function:	RasterizeLine
+// Description: N/A
+// ----------------------------------------------------------------
+void DRenderContext::RasterizePixelSafe(int x, int y, uint32 Color)
+{
+	if (x >= 0 && y >= 0 && x < m_Framebuffer.m_Width && y < m_Framebuffer.m_Height)
+		m_Framebuffer.m_pPixels[y * m_Framebuffer.m_Width + x] = Color;
+}
+
+// ----------------------------------------------------------------
+// Function:	RasterizeLine
+// Description: N/A
+// ----------------------------------------------------------------
+void DRenderContext::RasterizeLine(int startx, int starty, int endx, int endy, uint32 color)
+{
+	int t, distance;
+	int xerr = 0, yerr = 0, delta_x, delta_y;
+	int incx, incy;
+
+	/* compute the distances in both directions */
+	delta_x = endx - startx;
+	delta_y = endy - starty;
+
+	/* Compute the direction of the increment,
+	an increment of 0 means either a horizontal or vertical
+	line.
+	*/
+	if (delta_x > 0) incx = 1;
+	else if (delta_x == 0) incx = 0;
+	else incx = -1;
+
+	if (delta_y > 0) incy = 1;
+	else if (delta_y == 0) incy = 0;
+	else incy = -1;
+
+	/* determine which distance is greater */
+	delta_x = FMath::Abs(delta_x);
+	delta_y = FMath::Abs(delta_y);
+	if (delta_x > delta_y) distance = delta_x;
+	else distance = delta_y;
+
+	/* draw the line */
+	for (t = 0; t <= distance + 1; t++) {
+		RasterizePixelSafe(startx, starty, color);
+
+		xerr += delta_x;
+		yerr += delta_y;
+		if (xerr > distance) {
+			xerr -= distance;
+			startx += incx;
+		}
+		if (yerr > distance) {
+			yerr -= distance;
+			starty += incy;
+		}
+	}
 }

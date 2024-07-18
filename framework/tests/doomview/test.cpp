@@ -9,163 +9,142 @@
 #include <framework/base/math/plane.h>
 #include <framework/base/math/linesegment.h>
 #include <framework/base/system/system.h>
+#include <framework/app/application.h>
+#include <framework/app/window.h>
 #include <framework/input/inputdrv.h>
 #include <framework/graphics/raster/bitmap.h>
-#include "display.h"
 #include "render.h"
 #include "world.h"
 #include "wad.h"
 
-//void R_RenderWorld(DRenderContext* pRC)
-//{
-//	const int nEdges = 8;
-//	DEdge Edges[nEdges];
-//
-//	for (int i = 0; i < nEdges; i++)
-//	{
-//		fp32 a0 = F_FP32_PI2 * i / nEdges;
-//		fp32 a1 = F_FP32_PI2 * (i+1) / nEdges;
-//		fp32 s0 = FMath::Sin(a0);
-//		fp32 s1 = FMath::Sin(a1);
-//		fp32 c0 = FMath::Cos(a0);
-//		fp32 c1 = FMath::Cos(a1);
-//		Edges[i].m_Vertices[1] = 4*vec2(c0, s0);
-//		Edges[i].m_Vertices[0] = 4*vec2(c1, s1);
-//		Edges[i].m_iLowerTexture = i % 6;
-//		Edges[i].Precalc();
-//	}
-//
-//	for (int i = 0; i < nEdges; i++)
-//	{
-//		const DEdge& e = Edges[i];
-//		pRC->RenderWall(e.m_Vertices[0], e.m_Vertices[1], 1.5f, -0.5f, e.m_TexU[0], e.m_TexU[1], &g_Textures[e.m_iLowerTexture]);
-//	}
-//}
-
-#define WIN32_LEAN_AND_MEAN
-#define WIN32_EXTRA_LEAN
-#define VC_EXTRA_LEAN
-#include <windows.h>
-bool IsKeyDown(int Key)
+// ----------------------------------------------------------------
+// Class:		FDoomApplication
+// Description: N/A
+// ----------------------------------------------------------------
+class FDoomApplication : public FApplication
 {
-	return (GetAsyncKeyState(Key) & 0x8000) != 0;
-}
+	F_CLASS_DECLARE(FDoomApplication, FApplication);
 
-int FMain(int, const char**)
-{
-	DWad Wad;
-	Wad.Open("heretic.wad");
-
-	FSharedPtr<DWorld> World = Wad.LoadMap("E1M1");
-	if (!World)
-		return 1;
-
-	DDisplay Display;
-	DRenderContext RenderContext(&Display);
-	RenderContext.SetPalette(Wad.GetPlayPal());
-	RenderContext.SetColorMap(Wad.GetColorMap());
-
-	Display.Open(VP_WIDTH, VP_HEIGHT);
-
-	FTimer TimerFPS;
-	FTimer TimerRFPS;
-	fp32 dT = 0;
-
-	vec3 PlayerPos = vec3(-96, 784, 96.0f);
-	vec3 PlayerVel;
-	fp32 PlayerAngle = 0;
-	fp32 PlayerAngleVel = 0;
-	fp32 PlayerShearing = 0;
-
-	const fp32 WalkSpeed(3000.0f);
-	const fp32 WalkDamping(10.0f);
-	const fp32 LookSpeed(20.0f);
-	const fp32 LookDamping(10.0f);
-
-	FLog::Print("\n\n");
-
-	do
+public:
+	virtual bool Initialize(int nArgs, const char** ppArgs, LOptions Options) override
 	{
-		TimerRFPS.Start();
+		if (!LSuperClass::Initialize(nArgs, ppArgs, Options))
+			return false;
 
-		// Input
-		{
-			FStepInfo StepInfo;
+		// Create window
+		FWindowInfo WindowInfo;
+		WindowInfo.m_Size.x = VP_WIDTH;
+		WindowInfo.m_Size.y = VP_HEIGHT;
+		WindowInfo.m_FramebufferType = FWindowFramebufferType::CPU;
+		m_Window = CreateWindow(WindowInfo);
 
-			fp32 WantedShearing = 0;
+		// Load WAD
+		m_Wad.Open("heretic.wad");
+		m_World = m_Wad.LoadMap("E1M1");
+		if (!m_World)
+			return false;
 
-			PlayerVel -= WalkDamping*dT*PlayerVel;
-			PlayerAngleVel -= LookDamping*dT*PlayerAngleVel;
+		m_RenderContext.SetPalette(m_Wad.GetPlayPal());
+		m_RenderContext.SetColorMap(m_Wad.GetColorMap());
 
-			if (IsKeyDown('W'))
-				PlayerVel += dT * WalkSpeed * vec3(FMath::Sin(PlayerAngle), FMath::Cos(PlayerAngle), 0);
-			if (IsKeyDown('S'))
-				PlayerVel -= dT * WalkSpeed * vec3(FMath::Sin(PlayerAngle), FMath::Cos(PlayerAngle), 0);
-			if (IsKeyDown('Q'))
-				PlayerVel -= dT * WalkSpeed * vec3(FMath::Sin(PlayerAngle + FMath::PI_HALF), FMath::Cos(PlayerAngle + FMath::PI_HALF), 0);
-			if (IsKeyDown('E'))
-				PlayerVel += dT * WalkSpeed * vec3(FMath::Sin(PlayerAngle + FMath::PI_HALF), FMath::Cos(PlayerAngle + FMath::PI_HALF), 0);
-			if (IsKeyDown('R'))
-				PlayerVel.z += dT * 1500;
-			if (IsKeyDown('F'))
-				PlayerVel.z -= dT * 1500;
-			if (IsKeyDown('A'))
-				PlayerAngleVel -= dT * LookSpeed * FMath::PI_HALF;
-			if (IsKeyDown('D'))
-				PlayerAngleVel += dT * LookSpeed * FMath::PI_HALF;
-			if (IsKeyDown('T'))
-				WantedShearing -= 250;
-			if (IsKeyDown('G'))
-				WantedShearing += 250;
-
-			if (PlayerShearing != WantedShearing)
-				PlayerShearing = FMath::Lerp(PlayerShearing, WantedShearing, 5*dT);
-
-			if (PlayerVel.x != 0 || PlayerVel.y != 0 || PlayerVel.z != 0)
-			{
-				vec3 NewPos = PlayerPos + dT * PlayerVel;
-				PlayerPos = NewPos;
-			}
-
-			if (PlayerAngleVel != 0)
-				PlayerAngle += dT * PlayerAngleVel;
-
-			const DSector* pSector = World->GetSector(vec2(PlayerPos.x, PlayerPos.y));
-			fp32 NewZ = pSector->m_FloorHeight + 40;
-			PlayerPos.z = FMath::Lerp(PlayerPos.z, NewZ, 10*dT);
-		}
-
-		// Render view
-		{
-			TimerFPS.Start();
-
-			DRenderView View;
-			View.SetAngle(PlayerAngle);
-			View.SetPosition(PlayerPos);
-			View.SetShearing(PlayerShearing);
-
-			RenderContext.BeginFrame(&View);
-
-			World->Render(&RenderContext);
-//			World->RenderBlueprint(&RenderContext);
-
-			RenderContext.EndFrame();
-
-			TimerFPS.Stop();
-		}
-
-		Display.PageFlip();
-
-#ifdef F_PROFILER
-		FProfiler::Reset();
-#endif
-		//FThread_Sleep(0.001f);
-
-		dT = fp32(TimerRFPS.Reset());
-
-		FLog::Print("PFPS: %.0f (%f ms), Nodes: %i, Subsectors: %i          \r", 1.0f/dT, dT*1000, RenderContext.m_Stat_NodesTraversed, RenderContext.m_Stat_SubsectorsRendered);
+		return true;
 	}
-	while (!IsKeyDown('P'));
 
-	return 0;
+	virtual void Finalize() override
+	{
+		LSuperClass::Finalize();
+	}
+
+	virtual void Update(const FStepInfo& StepInfo) override
+	{
+		LSuperClass::Update(StepInfo);
+
+		const FInputState& InputState = GetInputState();
+		const fp32 dT = StepInfo.GetDeltaTime();
+		const fp32 WalkSpeed(3000.0f);
+		const fp32 WalkDamping(10.0f);
+		const fp32 LookSpeed(20.0f);
+		const fp32 LookDamping(10.0f);
+
+		fp32 WantedShearing = 0;
+
+		m_PlayerVel -= WalkDamping * dT * m_PlayerVel;
+		m_PlayerAngleVel -= LookDamping * dT * m_PlayerAngleVel;
+
+		if (InputState.IsDown(F_INPUT_KEY_W))
+			m_PlayerVel += dT * WalkSpeed * vec3(FMath::Sin(m_PlayerAngle), FMath::Cos(m_PlayerAngle), 0);
+		if (InputState.IsDown(F_INPUT_KEY_S))
+			m_PlayerVel -= dT * WalkSpeed * vec3(FMath::Sin(m_PlayerAngle), FMath::Cos(m_PlayerAngle), 0);
+		if (InputState.IsDown(F_INPUT_KEY_Q))
+			m_PlayerVel -= dT * WalkSpeed * vec3(FMath::Sin(m_PlayerAngle + FMath::PI_HALF), FMath::Cos(m_PlayerAngle + FMath::PI_HALF), 0);
+		if (InputState.IsDown(F_INPUT_KEY_E))
+			m_PlayerVel += dT * WalkSpeed * vec3(FMath::Sin(m_PlayerAngle + FMath::PI_HALF), FMath::Cos(m_PlayerAngle + FMath::PI_HALF), 0);
+		if (InputState.IsDown(F_INPUT_KEY_R))
+			m_PlayerVel.z += dT * 1500;
+		if (InputState.IsDown(F_INPUT_KEY_F))
+			m_PlayerVel.z -= dT * 1500;
+		if (InputState.IsDown(F_INPUT_KEY_A))
+			m_PlayerAngleVel -= dT * LookSpeed * FMath::PI_HALF;
+		if (InputState.IsDown(F_INPUT_KEY_D))
+			m_PlayerAngleVel += dT * LookSpeed * FMath::PI_HALF;
+		if (InputState.IsDown(F_INPUT_KEY_T))
+			WantedShearing -= 250;
+		if (InputState.IsDown(F_INPUT_KEY_G))
+			WantedShearing += 250;
+
+		if (m_PlayerShearing != WantedShearing)
+			m_PlayerShearing = FMath::Lerp(m_PlayerShearing, WantedShearing, 5 * dT);
+
+		if (m_PlayerVel.x != 0 || m_PlayerVel.y != 0 || m_PlayerVel.z != 0)
+			m_PlayerPos += dT * m_PlayerVel;
+
+		if (m_PlayerAngleVel != 0)
+			m_PlayerAngle += dT * m_PlayerAngleVel;
+
+		const DSector* pSector = m_World->GetSector(vec2(m_PlayerPos.x, m_PlayerPos.y));
+		fp32 NewZ = pSector->m_FloorHeight + 40;
+		m_PlayerPos.z = FMath::Lerp(m_PlayerPos.z, NewZ, 10 * dT);
+
+		if (GetInputState().IsDown(F_INPUT_KEY_ESC))
+			Terminate();
+
+		FLog::Print("PFPS: %.0f (%f ms), Nodes: %i, Subsectors: %i          \r", StepInfo.GetDeltaTimeRcp(), StepInfo.GetDeltaTime() * 1000, m_RenderContext.m_Stat_NodesTraversed, m_RenderContext.m_Stat_SubsectorsRendered);
+	}
+
+	virtual void Render(FWindow* pWindow, const FStepInfo& StepInfo) override
+	{
+		uint32* pFramebuffer = pWindow->LockFramebuffer();
+
+		DRenderView View;
+		View.SetAngle(m_PlayerAngle);
+		View.SetPosition(m_PlayerPos);
+		View.SetShearing(m_PlayerShearing);
+
+		m_RenderContext.BeginFrame(DFramebuffer{ pFramebuffer, VP_WIDTH, VP_HEIGHT }, &View);
+
+		m_World->Render(&m_RenderContext);
+		//m_World->RenderBlueprint(&m_RenderContext);
+
+		m_RenderContext.EndFrame();
+
+		pWindow->UnlockFramebuffer();
+	}
+
+private:
+	DWad m_Wad;
+	DRenderContext m_RenderContext;
+	FSharedPtr<DWorld> m_World;
+	FSharedPtr<FWindow> m_Window;
+
+	vec3 m_PlayerPos = vec3(-96, 784, 96.0f);
+	vec3 m_PlayerVel;
+	fp32 m_PlayerAngle = 0;
+	fp32 m_PlayerAngleVel = 0;
+	fp32 m_PlayerShearing = 0;
+};
+
+int FMain(int nArgs, const char** ppArgs)
+{
+	static FDoomApplication App;
+	return App.Main(nArgs, ppArgs);
 }

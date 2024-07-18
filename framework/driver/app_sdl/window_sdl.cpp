@@ -111,17 +111,41 @@ ivec2 FWindow_SDL::GetDrawableSize() const
 }
 
 // ----------------------------------------------------------------
+// Function:	LockFramebuffer
+// Description: N/A
+// ----------------------------------------------------------------
+uint32* FWindow_SDL::LockFramebuffer()
+{
+	SDL_Surface* pWindowSurface = SDL_GetWindowSurface(m_pSDLWindow);
+	SDL_LockSurface(pWindowSurface);
+	return reinterpret_cast<uint32*>(pWindowSurface->pixels);
+}
+
+// ----------------------------------------------------------------
+// Function:	UnlockFramebuffer
+// Description: N/A
+// ----------------------------------------------------------------
+void FWindow_SDL::UnlockFramebuffer()
+{
+	SDL_Surface* pWindowSurface = SDL_GetWindowSurface(m_pSDLWindow);
+	SDL_UnlockSurface(pWindowSurface);
+	SDL_UpdateWindowSurface(m_pSDLWindow);
+}
+
+// ----------------------------------------------------------------
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
 void FWindow_SDL::Create(const FWindowInfo& Info)
 {
-	uint32 Flags = SDL_WINDOW_OPENGL;
+	uint32 Flags = 0;
 
 	if (Info.m_bHidden)
 		Flags |= SDL_WINDOW_HIDDEN;
 	if (Info.m_bResizeable)
 		Flags |= SDL_WINDOW_RESIZABLE;
+	if (Info.m_FramebufferType == FWindowFramebufferType::GPU)
+		Flags |= SDL_WINDOW_OPENGL;
 
 	// Create window
 	m_bResizeContent = Info.m_bResizeContent;
@@ -155,7 +179,7 @@ void FWindow_SDL::Create(const FWindowInfo& Info)
 	}
 
 	// Create GPU context
-	if (Info.m_GpuContextInfo.m_ClassName.IsNonEmpty())
+	if (Info.m_FramebufferType == FWindowFramebufferType::GPU)
 	{
 		m_pGpuContext = FSafeCast<FGpuContext>(FClassFactory::CreateRaw(Info.m_GpuContextInfo.m_ClassName));
 

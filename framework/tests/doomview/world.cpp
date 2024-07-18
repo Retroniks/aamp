@@ -1,5 +1,4 @@
 #include <framework/base/system/system.h>
-#include "display.h"
 #include "world.h"
 
 // ----------------------------------------------------------------
@@ -125,34 +124,32 @@ void DWorld::RenderSegment(DRenderContext* pRC, DLineSeg* pSeg)
 // ----------------------------------------------------------------
 void DWorld::RenderBlueprint(DRenderContext* pRC)
 {
-	DDisplay* pDisplay = pRC->GetDisplay();
+	pRC->Clear();
 
-	pDisplay->Clear();
+	const int DisplayWidthHalf = pRC->GetFramebuffer().m_Width / 2;
+	const int DisplayHeightHalf = pRC->GetFramebuffer().m_Height / 2;
 
-	int DisplayWidthHalf = pDisplay->GetWidth() / 2;
-	int DisplayHeightHalf = pDisplay->GetHeight() / 2;
+	const int nE = m_Lines.GetNum();
+	const int nV = m_Vertices.GetNum();
 
-	int nE = m_Lines.GetNum();
-	int nV = m_Vertices.GetNum();
-
-	fp32 Scale = 0.15f + 0.005f*(fp32)FMath::Sin(FMath::PI_FP64 * FSystem::GetTime());
+	const fp32 Scale = 0.15f + 0.005f*(fp32)FMath::Sin(FMath::PI_FP64 * FSystem::GetTime());
 
 	for (int i = 0; i < nE; i++)
 	{
-		int x0 = DisplayWidthHalf + int(Scale * m_Vertices[m_Lines[i].m_iVertex0].x);
-		int x1 = DisplayWidthHalf + int(Scale * m_Vertices[m_Lines[i].m_iVertex1].x);
-		int y0 = DisplayHeightHalf - int(Scale * m_Vertices[m_Lines[i].m_iVertex0].y);
-		int y1 = DisplayHeightHalf - int(Scale * m_Vertices[m_Lines[i].m_iVertex1].y);
+		const int x0 = DisplayWidthHalf + int(Scale * m_Vertices[m_Lines[i].m_iVertex0].x);
+		const int x1 = DisplayWidthHalf + int(Scale * m_Vertices[m_Lines[i].m_iVertex1].x);
+		const int y0 = DisplayHeightHalf - int(Scale * m_Vertices[m_Lines[i].m_iVertex0].y);
+		const int y1 = DisplayHeightHalf - int(Scale * m_Vertices[m_Lines[i].m_iVertex1].y);
 
-		pDisplay->Line(x0, y0, x1, y1, 0xffffffff);
+		pRC->RasterizeLine(x0, y0, x1, y1, 0xffffffff);
 	}
 
 	for (int i = 0; i < nV; i++)
 	{
-		int x = DisplayWidthHalf + int(Scale * m_Vertices[i].x);
-		int y = DisplayHeightHalf - int(Scale * m_Vertices[i].y);
+		const int x = DisplayWidthHalf + int(Scale * m_Vertices[i].x);
+		const int y = DisplayHeightHalf - int(Scale * m_Vertices[i].y);
 
-		pDisplay->SetPixelSafe(x, y, 0xffff0000);
+		pRC->RasterizePixelSafe(x, y, 0xffff0000);
 	}
 }
 

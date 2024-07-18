@@ -17,23 +17,28 @@ class FWindow;
 class FGpuContext;
 
 // ----------------------------------------------------------------
+// Struct:		FWindowFramebufferType
+// Description: N/A
+// ----------------------------------------------------------------
+enum class FWindowFramebufferType {
+	// Hardware accelerated
+	GPU,
+	// Software
+	CPU
+};
+
+// ----------------------------------------------------------------
 // Struct:		FWindowGpuContextInfo
 // Description: N/A
 // ----------------------------------------------------------------
 struct FWindowGpuContextInfo
 {
-	FWindowGpuContextInfo()
-	{
-		m_SwapInterval = 0;
-		m_bShare = false;
-	}
-
 	// Name GPU context class
 	FString m_ClassName;
 	// Default swap interval
-	int m_SwapInterval;
+	int m_SwapInterval = 0;
 	// Set to true to share resources with active context
-	bool m_bShare;
+	bool m_bShare = false;
 };
 
 // ----------------------------------------------------------------
@@ -42,35 +47,27 @@ struct FWindowGpuContextInfo
 // ----------------------------------------------------------------
 struct FWindowInfo
 {
-	FWindowInfo()
-	{
-		m_Caption = "Window";
-		m_Size = ivec2(1280, 720);
-		m_bHidden = false;
-		m_bCentered = true;
-		m_bResizeable = false;
-		m_bResizeContent = false;
-	}
-
 	// Window caption
-	FString m_Caption;
+	FString m_Caption = "Window";
 
 	// Window position
-	ivec2 m_Position;
+	ivec2 m_Position = ivec2(0, 0);
 	// Window size
-	ivec2 m_Size;
+	ivec2 m_Size = ivec2(1280, 720);
 
 	// Window is created as hidden
-	bool m_bHidden;
+	bool m_bHidden = false;
 	// Window is centered
-	bool m_bCentered;
+	bool m_bCentered = true;
 	// Window is resizable
-	bool m_bResizeable;
+	bool m_bResizeable = false;
 	// Attempt to render window content during resize, might not work on all platforms
-	bool m_bResizeContent;
+	bool m_bResizeContent = false;
 
 	// Window icon
 	FBitmap m_Icon;
+	// Framebuffer type
+	FWindowFramebufferType m_FramebufferType = FWindowFramebufferType::GPU;
 	// GPU context info
 	FWindowGpuContextInfo m_GpuContextInfo;
 };
@@ -129,6 +126,11 @@ public:
 	virtual bool HaveMouseFocus() const pure;
 	// Returns true if window have keyboard focus
 	virtual bool HaveKeyboardFocus() const pure;
+
+	// Lock framebuffer for software rendering
+	virtual uint32* LockFramebuffer() pure;
+	// Unlock framebuffer and update window contents
+	virtual void UnlockFramebuffer() pure;
 
 	// Set window callback handler
 	void SetCallbacks(FWindowCallbacks* pCallbacks) { m_pCallbacks = pCallbacks; }
