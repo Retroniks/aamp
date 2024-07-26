@@ -55,11 +55,8 @@ void DWorld::RenderSubsector(DRenderContext* pRC, uint16 iSubsector)
 {
 	const DSubsector& Subsector = m_Subsectors[iSubsector];
 
+	DLineSeg* pSeg = &m_Segs[Subsector.m_iFirstSeg];
 	int nSegs = Subsector.m_nSegs;
-	int iFirstSeg = Subsector.m_iFirstSeg;
-	
-	DSector* pSector = Subsector.m_pSector;
-	DLineSeg* pSeg = &m_Segs[iFirstSeg];
 	
 	while (nSegs--)
 	{

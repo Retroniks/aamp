@@ -42,9 +42,9 @@ public:
 	virtual bool HaveKeyboardFocus() const override { return m_bKeyboardFocus; }
 
 	// Lock framebuffer for software rendering
-	virtual uint32* LockFramebuffer();
+	virtual uint32* LockFramebuffer() override;
 	// Unlock framebuffer and update window contents
-	virtual void UnlockFramebuffer();
+	virtual void UnlockFramebuffer() override;
 
 	// Create window
 	void Create(const FWindowInfo&);

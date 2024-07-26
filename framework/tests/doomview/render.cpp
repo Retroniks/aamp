@@ -369,7 +369,7 @@ void DRenderContext::RenderWall(DWallType WallType, const vec2& Wp0, const vec2&
 	int SxRight = int(PxRight);
 
 	// Do some fake lighting
-	int WallLightLevel = Wp1.x-Wp0.x < Wp1.y-Wp0.y ? FMin(31, LightLevel+4) : LightLevel;
+	//int WallLightLevel = Wp1.x-Wp0.x < Wp1.y-Wp0.y ? FMin(31, LightLevel+4) : LightLevel;
 
 	for (int Sx = SxLeft; Sx <= SxRight; Sx++)
 	{

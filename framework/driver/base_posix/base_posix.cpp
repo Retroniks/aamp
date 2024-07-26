@@ -224,7 +224,7 @@ bool FFileSystem::FileCopy(const FString& SourceFile, const FString& Destination
 	}
 
 	// Copy
-	int BUFFER_SIZE = 8192;
+	const int BUFFER_SIZE = 8192;
 	char buf[BUFFER_SIZE];
 	size_t size;
 
