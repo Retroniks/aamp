@@ -7,7 +7,7 @@
 #pragma once
 
 // Byteswap 16-bit value
-F_INLINE uint16 FByteSwap16(uint16 Value) { return (Value >> 8) | ((Value & 0xFF) << 8); }
+F_INLINE uint16 FByteSwap16(uint16 Value) { return __builtin_bswap16(Value); }
 // Byteswap 32-bit value
 F_INLINE uint32 FByteSwap32(uint32 Value) { return __builtin_bswap32(Value); }
 // Byteswap 64-bit value
