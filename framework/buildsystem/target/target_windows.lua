@@ -54,8 +54,6 @@ function Target.Execute()
 	target.settings.cc.defines:Add("F_CPU_FEATURE_64BIT=1")
 	target.settings.cc.defines:Add("F_PLATFORM_WINDOWS=1")
 
-	target.settings.cc.flags:Add("/std:c++20")		-- C++ standard
-	target.settings.cc.flags:Add("/permissive-")	-- Standards conformance
-
-	target.settings.cc.flags:Add("/wd4018")			-- disable "signed/unsigned mismatch"
+	-- Set target architecture
+	target.settings.cc.flags:Add("/arch:AVX2")
 end

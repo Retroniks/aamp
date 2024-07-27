@@ -15,15 +15,7 @@ function Target.Execute()
 		end		
 	end
 
-	-- common settings
-	target.settings.cc.flags:Add("-ansi")
-	target.settings.cc.flags:Add("-Wall")
-	target.settings.cc.flags:Add("-Werror")
-	target.settings.cc.flags:Add("-Wno-switch");
-	target.settings.cc.flags_cxx:Add("-std=c++20")
-	target.settings.cc.flags_cxx:Add("-fno-exceptions")
-
-	-- compiler specific settings
+	-- Compiler specific settings
 	if use_clang then
 		print("buildsystem: compiling with clang")
 		SetDriversClangMod(target.settings)
@@ -35,11 +27,10 @@ function Target.Execute()
 		SetDriversGCCMod(target.settings)
 
 		target.settings.cc.defines:Add("F_COMPILER_GCC=1")
-		target.settings.cc.flags:Add("-Wno-sign-compare")
 		target.settings.link.flags:Add("-lstdc++")
 	end
 
-	-- platform specific settings
+	-- Platform specific settings
 	if platform == "freebsd" then
 		target.settings.cc.defines:Add("F_PLATFORM_NIX=1")
 		target.settings.cc.defines:Add("F_PLATFORM_FREEBSD=1")
@@ -50,7 +41,9 @@ function Target.Execute()
 		target.settings.cc.defines:Add("F_PLATFORM_LINUX=1")
 	end
 
-	-- architecture specific settings
+	-- Architecture specific settings
+	target.settings.cc.flags:Add("-march=x86-64-v3")
+
 	if arch == "amd64" then
 		target.settings.cc.defines:Add("F_CPU_ARCH_X86=1")
 		target.settings.cc.defines:Add("F_CPU_SIMD_SSE=4")
