@@ -70,12 +70,14 @@ function GenerateNMakeInfo(target_name, config_name)
 	config = BuildSystem.configs[config_name]
 
 	target.settings = NewSettings()
+	target.settings.config_ext = ""
 	for _,hook in ipairs(target.hooks) do
 		hook:Execute()
 	end
 
-	config.settings = target.settings:Copy()
 	config.outdir = ".bam/"
+	config.settings = target.settings:Copy()
+	config.settings.config_ext = ""
 	for _,hook in ipairs(config.hooks) do
 		hook:Execute()
 	end
@@ -86,6 +88,7 @@ function GenerateNMakeInfo(target_name, config_name)
 
 	for path,unit in pairs(BuildSystem.units) do
 		unit.settings = config.settings:Copy()
+		unit.settings.config_ext = target.settings.config_ext .. config.settings.config_ext
 
 		if unit:IncludeInTarget(target) then
 			local patch_list = BuildPatchList(unit, BuildSystem.units, target)
@@ -214,7 +217,7 @@ function GenerateVisualStudioProject(name, source_path, user_filters, buildinfo)
 				WriteLine( vcxproj, '    <NMakeIncludeSearchPath>%s</NMakeIncludeSearchPath>', include_search_path )
 
 				-- add output info
-				local output = buildinfo["exe_base"] .. config.settings.config_ext .. ".exe"
+				local output = buildinfo["exe_base"] .. target.settings.config_ext .. config.settings.config_ext .. ".exe"
 				WriteLine(vcxproj, '    <NMakeOutput>%s</NMakeOutput>', "$(ProjectDir)\\" .. WinPath(output))
 
 				-- add debug setup

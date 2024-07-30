@@ -147,6 +147,8 @@ function BuildUnits()
 	for _,t in ipairs(target_names) do
 		target = BuildSystem.targets[t]
 		target.settings = settings:Copy()
+		target.settings.config_ext = ""
+		
 		for _,hook in ipairs(target.hooks) do
 			hook:Execute()
 		end
@@ -155,6 +157,7 @@ function BuildUnits()
 			config = BuildSystem.configs[c]
 			config.outdir = ".bam/" .. config.name .. "/" .. target.name .. "/" .. target.settings.compiler
 			config.settings = target.settings:Copy()
+			config.settings.config_ext = ""
 
 			for _,hook in ipairs(config.hooks) do
 				hook:Execute()
@@ -166,6 +169,7 @@ function BuildUnits()
 
 			for path,unit in pairs(BuildSystem.units) do
 				unit.settings = config.settings:Copy()
+				unit.settings.config_ext = target.settings.config_ext .. config.settings.config_ext
 
 				if unit:IncludeInTarget(target) then
 					local patch_list = BuildPatchList(unit, BuildSystem.units, target)
