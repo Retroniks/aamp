@@ -76,17 +76,17 @@ public:
 		if (InputState.IsDown(F_INPUT_KEY_S))
 			m_PlayerVel -= dT * WalkSpeed * vec3(FMath::Sin(m_PlayerAngle), FMath::Cos(m_PlayerAngle), 0);
 		if (InputState.IsDown(F_INPUT_KEY_Q))
-			m_PlayerVel -= dT * WalkSpeed * vec3(FMath::Sin(m_PlayerAngle + FMath::PI_HALF), FMath::Cos(m_PlayerAngle + FMath::PI_HALF), 0);
+			m_PlayerVel -= dT * WalkSpeed * vec3(FMath::Sin(m_PlayerAngle + FMath::Numbers<fp32>::PI_HALF), FMath::Cos(m_PlayerAngle + FMath::Numbers<fp32>::PI_HALF), 0);
 		if (InputState.IsDown(F_INPUT_KEY_E))
-			m_PlayerVel += dT * WalkSpeed * vec3(FMath::Sin(m_PlayerAngle + FMath::PI_HALF), FMath::Cos(m_PlayerAngle + FMath::PI_HALF), 0);
+			m_PlayerVel += dT * WalkSpeed * vec3(FMath::Sin(m_PlayerAngle + FMath::Numbers<fp32>::PI_HALF), FMath::Cos(m_PlayerAngle + FMath::Numbers<fp32>::PI_HALF), 0);
 		if (InputState.IsDown(F_INPUT_KEY_R))
 			m_PlayerVel.z += dT * 1500;
 		if (InputState.IsDown(F_INPUT_KEY_F))
 			m_PlayerVel.z -= dT * 1500;
 		if (InputState.IsDown(F_INPUT_KEY_A))
-			m_PlayerAngleVel -= dT * LookSpeed * FMath::PI_HALF;
+			m_PlayerAngleVel -= dT * LookSpeed * FMath::Numbers<fp32>::PI_HALF;
 		if (InputState.IsDown(F_INPUT_KEY_D))
-			m_PlayerAngleVel += dT * LookSpeed * FMath::PI_HALF;
+			m_PlayerAngleVel += dT * LookSpeed * FMath::Numbers<fp32>::PI_HALF;
 		if (InputState.IsDown(F_INPUT_KEY_T))
 			WantedShearing -= 250;
 		if (InputState.IsDown(F_INPUT_KEY_G))

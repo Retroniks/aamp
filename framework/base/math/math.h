@@ -6,195 +6,232 @@
 
 #pragma once
 
+#include <cmath>
 #include <framework/base/base.h>
 
 // ----------------------------------------------------------------
-// Function:	FMath
+// Namespace:	FMath
 // Description: N/A
 // ----------------------------------------------------------------
-class FMath
+namespace FMath
 {
-public:
-	// TODO: Replace with static constexp when supported
-	static const fp32 PI;
-	static const fp64 PI_FP64;
-	static const fp32 PI_TWO;
-	static const fp64 PI_TWO_FP64;
-	static const fp32 PI_HALF;
-	static const fp64 PI_HALF_FP64;
+	template <typename T>
+	struct Numbers
+	{
+		static constexpr T PI		= T(3.1415926535897932384626433832795);
+		static constexpr T PI_RCP	= T(0.3183098861837906715377675267450);
+		static constexpr T PI_TWO	= T(6.2831853071795864769252867665590);
+		static constexpr T PI_HALF	= T(1.5707963267948966192313216916398);
+	};
 
 	// Absolute value
-	static int Abs(int);
+	F_INLINE int Abs(int x) { return std::abs(x); }
 	// Absolute value
-	static fp32 Abs(fp32);
+	F_INLINE fp32 Abs(fp32 x) { return std::abs(x); }
 	// Absolute value
-	static fp64 Abs(fp64);
+	F_INLINE fp64 Abs(fp64 x) { return std::abs(x); }
 	// Returns the sign
-	static F_INLINE int Sign(int x) { return x >= 0 ? 1 : -1; }
+	F_INLINE int Sign(int x) { return x >= 0 ? 1 : -1; }
 	// Returns the sign
-	static fp32 Sign(fp32);
+	F_INLINE fp32 Sign(fp32 x) { return x >= 0.0f ? 1.0f : -1.0f; }
 	// Returns the sign
-	static fp64 Sign(fp64);
+	F_INLINE fp64 Sign(fp64 x) { return x >= 0.0f ? 1.0f : -1.0f; }
+	// Returns true if sign bit is set
+	F_INLINE bool SignBit(fp32 x) { return std::signbit(x); }
+	// Returns true if sign bit is set
+	F_INLINE bool SignBit(fp64 x) { return std::signbit(x); }
+	// Copy sign from the second argument to the first
+	F_INLINE fp32 CopySign(fp32 x, fp32 s) { return std::copysign(x, s); }
+	// Copy sign from the second argument to the first
+	F_INLINE fp64 CopySign(fp64 x, fp64 s) { return std::copysign(x, s); }
+	// Truncate
+	F_INLINE fp32 Trunc(fp32 x) { return std::trunc(x); }
+	// Truncate
+	F_INLINE fp64 Trunc(fp64 x) { return std::trunc(x); }
 	// Fraction
-	static fp32 Frac(fp32, fp32* pIntegerPart = nullptr);
+	F_INLINE fp32 Frac(fp32 x) { return x - std::trunc(x); }
 	// Fraction
-	static fp64 Frac(fp64, fp64* pIntegerPart = nullptr);
+	F_INLINE fp64 Frac(fp64 x) { return x - std::trunc(x); }
 	// Ceil of a float value
-	static fp32 Ceil(fp32);
+	F_INLINE fp32 Ceil(fp32 x) { return std::ceil(x); }
 	// Ceil
-	static fp64 Ceil(fp64);
+	F_INLINE fp64 Ceil(fp64 x) { return std::ceil(x); }
 	// Floor
-	static fp32 Floor(fp32);
+	F_INLINE fp32 Floor(fp32 x) { return std::floor(x); }
 	// Floor
-	static fp64 Floor(fp64);
+	F_INLINE fp64 Floor(fp64 x) { return std::floor(x); }
 	// Round to nearest integral value
-	static fp32 Round(fp32);
+	F_INLINE fp32 Round(fp32 x) { return std::round(x); }
 	// Round to nearest integral value
-	static fp64 Round(fp64);
+	F_INLINE fp64 Round(fp64 x) { return std::round(x); }
 	// Round to nearest integer
-	static int RoundInt(fp32);
+	F_INLINE int32 RoundToInt32(fp32 x) { return int32(std::round(x)); } // 2024-07-28 - std::lround() is 50x slower in VS2024 with AVX2
 	// Round to nearest integer
-	static int RoundInt(fp64);
-	// Round to the smallest power-of-two that is greater than the specified value
-	static uint32 RoundNextPow2(uint32);
+	F_INLINE int32 RoundToInt32(fp64 x) { return int32(std::round(x)); } // 2024-07-28 - std::lround() is 50x slower in VS2024 with AVX2
+	// Round to nearest integer
+	F_INLINE int64 RoundToInt64(fp32 x) { return int64(std::round(x)); } // 2024-07-28 - std::llround() is 50x slower in VS2024 with AVX2
+	// Round to nearest integer
+	F_INLINE int64 RoundToInt64(fp64 x) { return int64(std::round(x)); } // 2024-07-28 - std::llround() is 50x slower in VS2024 with AVX2
+	// Computes the next highest power of 2 for a 32-bit integer.
+	uint32 CeilPowerOfTwo(uint32);
 
 	// ----------------------------------------------------------------
 	// Comparison
 
 	// Returns true the specified values are almost equal
-	static bool AlmostEqual(fp32 a, fp32 b, fp32 Epsilon = F_FP32_SMALL_NUMBER);
+	F_INLINE bool AlmostEqual(fp32 a, fp32 b, fp32 Epsilon = F_FP32_SMALL_NUMBER) { return Abs(a - b) < Epsilon; }
 	// Returns true the specified values are almost equal
-	static bool AlmostEqual(fp64 a, fp64 b, fp64 Epsilon = F_FP32_SMALL_NUMBER);
+	F_INLINE bool AlmostEqual(fp64 a, fp64 b, fp64 Epsilon = F_FP32_SMALL_NUMBER) { return Abs(a - b) < Epsilon; }
 
 	// Returns true if the specific value is almost zero
-	static bool AlmostZero(fp32 a, fp32 Epsilon = F_FP32_SMALL_NUMBER);
+	F_INLINE bool AlmostZero(fp32 a, fp32 Epsilon = F_FP32_SMALL_NUMBER) { return Abs(a) < Epsilon; }
 	// Returns true if the specifiis almost zero
-	static bool AlmostZero(fp64 a, fp64 Epsilon = F_FP32_SMALL_NUMBER);
+	F_INLINE bool AlmostZero(fp64 a, fp64 Epsilon = F_FP32_SMALL_NUMBER) { return Abs(a) < Epsilon; }
 
 	// ----------------------------------------------------------------
 	// Arithmetic
 
 	// e^x
-	static fp32 Exp(fp32);
+	F_INLINE fp32 Exp(fp32 x) { return std::exp(x); }
 	// e^x
-	static fp64 Exp(fp64);
+	F_INLINE fp64 Exp(fp64 x) { return std::exp(x); }
 	// 2^x
-	static fp32 Exp2(fp32);
+	F_INLINE fp32 Exp2(fp32 x) { return std::exp2(x); }
 	// 2^x
-	static fp64 Exp2(fp64);
+	F_INLINE fp64 Exp2(fp64 x) { return std::exp2(x); }
 	// x^y
-	static fp32 Pow(fp32, fp32);
+	F_INLINE fp32 Pow(fp32 b, fp32 e) { return std::pow(b, e); }
 	// x^y
-	static fp64 Pow(fp64, fp64);
+	F_INLINE fp64 Pow(fp64 b, fp64 e) { return std::pow(b, e); }
+	// Square root
+	F_INLINE fp32 Sqrt(fp32 x) { return std::sqrt(x); }
+	// Square root
+	F_INLINE fp64 Sqrt(fp64 x) { return std::sqrt(x); }
+	// 1 / square root
+	F_INLINE fp32 SqrtRcp(fp32 x) { return 1.0f / std::sqrt(x); }
+	// 1 / square root
+	F_INLINE fp64 SqrtRcp(fp64 x) { return 1.0f / std::sqrt(x); }
+	// Natural logarithm
+	F_INLINE fp32 Log(fp32 x) { return std::log(x); }
+	// Natural logarithm
+	F_INLINE fp64 Log(fp64 x) { return std::log(x); }
+	// Base 2 logarithm
+	F_INLINE fp32 Log2(fp32 x) { return std::log2(x); }
+	// Base 2 logarithm
+	F_INLINE fp64 Log2(fp64 x) { return std::log2(x); }
+	// Base 2 logarithm
+	F_INLINE uint32 Log2(uint32 x) { return FBitScanReverse32(x); }
+	// Base 10 logarithm
+	F_INLINE fp32 Log10(fp32 x) { return std::log10(x); }
+	// Base 10 logarithm
+	F_INLINE fp64 Log10(fp64 x) { return std::log10(x); }
+	// Base 10 logarithm
+	uint32 Log10(uint32 x);
+	// Returns true if the specified integer is a power-of-two
+	F_INLINE bool IsPowerOfTwo(int x) { return x && !(x & (x - 1)); }
+	// Floating-point modulo
+	F_INLINE fp32 Modulo(fp32 x, fp32 y) { return std::fmod(x, y); }
+	// Floating-point modulo
+	F_INLINE fp64 Modulo(fp64 x, fp64 y) { return std::fmod(x, y); }
 	// 1/x
-	template <typename T> static F_INLINE T Rcp(T v) { return T(1) / v; }
+	template <typename T> constexpr F_INLINE T Rcp(T v) { return T(1) / v; }
 	// Square
-	template <typename T> static F_INLINE T Square(T v) { return v * v; }
-	// Square root
-	static fp32 Sqrt(fp32);
-	// Square root
-	static fp64 Sqrt(fp64);
-	// 1 / square root
-	static fp32 SqrtRcp(fp32);
-	// 1 / square root
-	static fp64 SqrtRcp(fp64);
-	// Natural logarithm
-	static fp32 Log(fp32);
-	// Natural logarithm
-	static fp64 Log(fp64);
-	// Base 2 logarithm
-	static fp32 Log2(fp32);
-	// Base 2 logarithm
-	static fp64 Log2(fp64);
-	// Base 2 logarithm
-	static uint32 Log2(uint32);
-	// Base 10 logarithm
-	static int Log10(int);
-	// Base 10 logarithm
-	static fp32 Log10(fp32);
-	// Base 10 logarithm
-	static fp64 Log10(fp64);
-	// Returns true if the specified integer is a power of two
-	static bool IsPow2(int);
-	// Floating-point modulo
-	static fp32 Modulo(fp32 x, fp32 y);
-	// Floating-point modulo
-	static fp64 Modulo(fp64 x, fp64 y);
+	template <typename T> constexpr F_INLINE T Square(T v) { return v * v; }
 
 	// ----------------------------------------------------------------
 	// Trigonometry
 
 	// Returns both sine and cosine of x, expressed in radians
-	static void SinCos(fp32, fp32& rSin, fp32& rCos);
+	F_INLINE void SinCos(fp32, fp32& rSin, fp32& rCos);
 	// Returns both sine and cosine of x, expressed in radians
-	static void SinCos(fp64, fp64& rSin, fp64& rCos);
+	F_INLINE void SinCos(fp64, fp64& rSin, fp64& rCos);
 
 	// Returns the sine of x, expressed in radians
-	static fp32 Sin(fp32);
+	F_INLINE fp32 Sin(fp32 x) { return std::sin(x); }
 	// Returns the sine of x, expressed in radians
-	static fp64 Sin(fp64);
+	F_INLINE fp64 Sin(fp64 x) { return std::sin(x); }
 
 	// Returns the cosine of x, expressed in radians
-	static fp32 Cos(fp32);
+	F_INLINE fp32 Cos(fp32 x) { return std::cos(x); }
 	// Returns the cosine of x, expressed in radians
-	static fp64 Cos(fp64);
+	F_INLINE fp64 Cos(fp64 x) { return std::cos(x); }
 
 	// Returns the tangent of x, expressed in radians
-	static fp32 Tan(fp32);
+	F_INLINE fp32 Tan(fp32 x) { return std::tan(x); }
 	// Returns the tangent of x, expressed in radians
-	static fp64 Tan(fp64);
+	F_INLINE fp64 Tan(fp64 x) { return std::tan(x); }
 
 	// Returns the cotangent of x, expressed in radians
-	static fp32 Cot(fp32);
+	F_INLINE fp32 Cot(fp32 x) { return 1.0f / std::tan(x); }
 	// Returns the cotangent of x, expressed in radians
-	static fp64 Cot(fp64);
+	F_INLINE fp64 Cot(fp64 x) { return 1.0f / std::tan(x); }
 
 	// Returns the principal value of the arc sine of x, expressed in radians
-	static fp32 ArcSin(fp32);
+	F_INLINE fp32 ASin(fp32 x) { return std::asin(x); }
 	// Returns the principal value of the arc sine of x, expressed in radians
-	static fp64 ArcSin(fp64);
+	F_INLINE fp64 ASin(fp64 x) { return std::asin(x); }
 
 	// Returns the principal value of the arc cosine of x, expressed in radians
-	static fp32 ArcCos(fp32);
+	F_INLINE fp32 ACos(fp32 x) { return std::acos(x); }
 	// Returns the principal value of the arc cosine of x, expressed in radians
-	static fp64 ArcCos(fp64);
+	F_INLINE fp64 ACos(fp64 x) { return std::acos(x); }
 
 	// Returns the principal value of the arc tangent of x, expressed in radians
-	static fp32 ArcTan(fp32);
+	F_INLINE fp32 ATan(fp32 x) { return std::atan(x); }
 	// Returns the principal value of the arc tangent of x, expressed in radians
-	static fp64 ArcTan(fp64);
+	F_INLINE fp64 ATan(fp64 x) { return std::atan(x); }
 
 	// Returns the principal value of the arc tangent of y/x, expressed in radians
-	static fp32 ArcTan2(fp32, fp32);
+	F_INLINE fp32 ATan2(fp32 x, fp32 y) { return std::atan2(y, x); }
 	// Returns the principal value of the arc tangent of y/x, expressed in radians
-	static fp64 ArcTan2(fp64, fp64);
+	F_INLINE fp64 ATan2(fp64 x, fp64 y) { return std::atan2(y, x); }
 
 	// Degrees to radians
-	template <typename T> static T DegToRad(T Deg) { return Deg * (T)0.01745329251; }
+	template <typename T> constexpr F_INLINE T DegToRad(T Deg) { return Deg * T(0.01745329251); }
 	// Radians to degrees
-	template <typename T> static T RadToDeg(T Rad) { return Rad * (T)57.29577951; }
+	template <typename T> constexpr F_INLINE T RadToDeg(T Rad) { return Rad * T(57.29577951); }
 
 	// ----------------------------------------------------------------
 	// Interpolation
 
 	// Linear interpolation
-	template <typename T1, typename T2> static F_INLINE T1 Lerp(const T1& a, const T1& b, T2 t);
+	template <typename T1, typename T2> F_INLINE T1 Lerp(const T1& a, const T1& b, T2 t);
 
 	// Returns 1 if the Value parameter is greater than or equal to the Edge parameter, otherwise 0
-	template <typename T> static F_INLINE T Step(T Edge, T Value);
+	template <typename T> F_INLINE T Step(T Edge, T Value);
 	// Returns 0 for values less than Min and 1 for values greater than Max. For other values a Sin curve between 0 and 1 is used
-	template <typename T> static F_INLINE T SinStep(T Min, T Max, T Value);
+	template <typename T> F_INLINE T SinStep(T Min, T Max, T Value);
 	// Returns 0 for values less than Min and 1 for values greater than Max. For other values a boing-like curve is used. This curve goes beyond 1
-	template <typename T> static F_INLINE T BoingStep(T Min, T Max, T Value);
+	template <typename T> F_INLINE T BoingStep(T Min, T Max, T Value);
 	// Returns 0 for values less than Min and 1 for values greater than Max. For other values a smooth Hermite curve between 0 and 1 is used
-	template <typename T> static F_INLINE T SmoothStep(T Min, T Max, T Value);
+	template <typename T> F_INLINE T SmoothStep(T Min, T Max, T Value);
 	// Returns 0 for values less than Min and 1 for values greater than Max. For other values Ken Perlins improved smooth step function is used which has zero 1st and 2nd order derivatives at x=0 and x=1
-	template <typename T> static F_INLINE T SmootherStep(T Min, T Max, T Value);
+	template <typename T> F_INLINE T SmootherStep(T Min, T Max, T Value);
 	// Returns 0 for values less than Min and 1 for values greater than Max. TBA
-	template <typename T> static F_INLINE T EaseStep(T Min, T Max, T Value, T EaseIn, T EaseOut);
+	template <typename T> F_INLINE T EaseStep(T Min, T Max, T Value, T EaseIn, T EaseOut);
 	// Returns 0 for values less than Min and 1 for values greater than Max. TBA
-	template <typename T> static F_INLINE T EaserStep(T Min, T Max, T Value, T EaseIn, T EaseOut);
+	template <typename T> F_INLINE T EaserStep(T Min, T Max, T Value, T EaseIn, T EaseOut);
 };
+
+// ----------------------------------------------------------------
+// Function:	SinCos
+// Description: N/A
+// ----------------------------------------------------------------
+void FMath::SinCos(fp32 x, fp32& rSin, fp32& rCos)
+{
+	rSin = std::sin(x);
+	rCos = std::cos(x);
+}
+
+// ----------------------------------------------------------------
+// Function:	SinCos
+// Description: N/A
+// ----------------------------------------------------------------
+void FMath::SinCos(fp64 x, fp64& rSin, fp64& rCos)
+{
+	rSin = std::sin(x);
+	rCos = std::cos(x);
+}
 
 // ----------------------------------------------------------------
 // Function:	Lerp
@@ -229,7 +266,7 @@ T FMath::SinStep(T Min, T Max, T Value)
 		return T(1);
 
 	const T x = (Value - Min) / (Max - Min);
-	return Sin(T(FMath::PI_HALF_FP64) * x);
+	return Sin(FMath::Numbers<T>::PI_HALF * x);
 }
 
 // ----------------------------------------------------------------
@@ -245,7 +282,7 @@ T FMath::BoingStep(T Min, T Max, T Value)
 		return T(1);
 
 	const T x = (Value - Min) / (Max - Min);
-	return (Sin(x * (T)FMath::PI_FP64 * ((T)0.2 + (T)2.5 * x * x * x)) * Pow((T)1 - x, (T)2.2) + x) * ((T)1 + ((T)1.2 * ((T)1 - x)));
+	return (Sin(x * FMath::Numbers<T>::PI * ((T)0.2 + (T)2.5 * x * x * x)) * Pow((T)1 - x, (T)2.2) + x) * ((T)1 + ((T)1.2 * ((T)1 - x)));
 }
 
 // ----------------------------------------------------------------

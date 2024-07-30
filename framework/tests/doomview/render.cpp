@@ -147,9 +147,9 @@ void DRenderContext::RenderPlanes()
 		{
 			fp32 ViewAngle = m_pView->GetAngle();
 			while (ViewAngle < 0)
-				ViewAngle += FMath::PI;
+				ViewAngle += FMath::Numbers<fp32>::PI;
 
-			int SkyOffsetX = int(pTexture->m_Width * ViewAngle * (1.0f / FMath::PI));
+			int SkyOffsetX = int(pTexture->m_Width * ViewAngle * FMath::Numbers<fp32>::PI_RCP);
 
 			for (int Sy = SyMin; Sy < SyMax; Sy++)
 			{

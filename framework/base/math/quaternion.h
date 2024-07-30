@@ -285,7 +285,7 @@ inline FQuaternion Slerp(const FQuaternion& q0, FQuaternion q1, T t)
 	}
 
 	CosTheta = FClamp(CosTheta, -1, 1);			// Robustness: Stay within domain of acos()
-	T Theta = FMath::ArcCos(CosTheta) * t;	// Theta = angle between v0 and result
+	T Theta = FMath::ACos(CosTheta) * t;		// Theta = angle between v0 and result
 
 	FQuaternion q2 = q1 - q0 * CosTheta;
 	q2.Normalize();								// (v0, v2) is now an orthonormal basis
@@ -302,7 +302,7 @@ inline void Slerp( const FQuaternion& q0, const FQuaternion& q1, T t, FQuaternio
 	if ( ( 1.0f - absCosom ) > 1e-6f ) {
 		sinSqr = 1.0f - absCosom * absCosom;
 		sinom = 1.0f / FMath::Sqrt( sinSqr );
-		omega = FMath::ArcTan2( sinSqr * sinom, absCosom );
+		omega = FMath::ATan2( sinSqr * sinom, absCosom );
 		scale0 = FMath::Sin( ( 1.0f - t ) * omega ) * sinom;
 		scale1 = FMath::Sin( t * omega ) * sinom;
 	} else {

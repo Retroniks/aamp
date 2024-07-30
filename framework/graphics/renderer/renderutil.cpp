@@ -69,7 +69,7 @@ void FRenderUtil::GaussianBlur(FRenderContext* pRC, int iPass, FGpuFramebuffer* 
 {
 	auto Gaussian = [](const fp32 x, const fp32 q)
 	{
-		return FMath::Exp(-x*x / (2 * q*q)) / FMath::Sqrt(FMath::PI_TWO * q * q);
+		return FMath::Exp(-x*x / (2 * q*q)) / FMath::Sqrt(FMath::Numbers<fp32>::PI_TWO * q * q);
 	};
 
 	F_ASSERT_MSG(pFramebuffer->GetColorAttachment(0)->HasBilinearFilter(), "Bilinear filtering required");
@@ -153,7 +153,7 @@ void FRenderUtil::CreateCone(fp32 Height, fp32 Radius, int nSegments, FGpuGeomet
 
 	for (int i = 0; i < nSegments; i++)
 	{
-		fp32 a = FMath::PI_TWO * i / nSegments;
+		fp32 a = FMath::Numbers<fp32>::PI_TWO * i / nSegments;
 		VertexList[i] = vec3(Radius*FMath::Sin(a), Radius*FMath::Cos(a), -Height);
 
 		IndexList.PushBack(i);

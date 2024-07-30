@@ -29,9 +29,9 @@ void FVectorMath::GetCameraVectors(const mat4& ViewMat, vec3& rFwd, vec3& rRight
 // ----------------------------------------------------------------
 void FVectorMath::GetMatrixEulerAngles(const mat4& Mat, fp32& rAngleX, fp32& rAngleY, fp32& rAngleZ)
 {
-	rAngleX = FMath::ArcTan2(Mat[2][1], Mat[2][2]);
-	rAngleY = FMath::ArcTan2(-Mat[2][0], FMath::Sqrt(Mat[2][1]*Mat[2][1] + Mat[2][2]*Mat[2][2]));
-	rAngleZ = FMath::ArcTan2(Mat[1][0], Mat[0][0]);
+	rAngleX = FMath::ATan2(Mat[2][1], Mat[2][2]);
+	rAngleY = FMath::ATan2(-Mat[2][0], FMath::Sqrt(Mat[2][1]*Mat[2][1] + Mat[2][2]*Mat[2][2]));
+	rAngleZ = FMath::ATan2(Mat[1][0], Mat[0][0]);
 }
 
 // ----------------------------------------------------------------

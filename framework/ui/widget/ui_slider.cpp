@@ -48,7 +48,7 @@ void FSlider::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCan
 	TrackBrush.Paint(pCanvas, TrackRect);
 
 	FCanvasRect ProgressRect = TrackRect;
-	ProgressRect.SetWidth(FMath::RoundInt(m_Value * TrackRect.GetWidth()));
+	ProgressRect.SetWidth(FMath::RoundToInt32(m_Value * TrackRect.GetWidth()));
 	ProgressBrush.Paint(pCanvas, ProgressRect);
 
 	FCanvasRect HandleRect = FCanvasRect::SizeConstruct(HandleBrush.GetDimensions());

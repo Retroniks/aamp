@@ -106,9 +106,9 @@ static FColor32 KelvinToRGB(fp32 Kelvin)
 	}
 
 	return FColor32(
-		FClamp(FMath::RoundInt(Red), 0, 255),
-		FClamp(FMath::RoundInt(Green), 0, 255),
-		FClamp(FMath::RoundInt(Blue), 0, 255)
+		FClamp(FMath::RoundToInt32(Red), 0, 255),
+		FClamp(FMath::RoundToInt32(Green), 0, 255),
+		FClamp(FMath::RoundToInt32(Blue), 0, 255)
 	);
 }
 
@@ -350,7 +350,7 @@ void FColorPickerHComponent::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCan
 	const FUIBrush& Brush = pStyleSheet->FindBrush(BrushName);
 
 	const int BrushHeight = Brush.GetHeight();
-	const int RectTop = Rect.GetTop() + FMath::RoundInt(m_HSVCoordinate.y * Rect.GetHeight() - (BrushHeight & ~1) / 2);
+	const int RectTop = Rect.GetTop() + FMath::RoundToInt32(m_HSVCoordinate.y * Rect.GetHeight() - (BrushHeight & ~1) / 2);
 	const int RectBottom = RectTop + BrushHeight;
 
 	const FCanvasRect BrushRect = FCanvasRect::PositionConstruct(Rect.GetLeft(), RectTop, Rect.GetRight(), RectBottom);

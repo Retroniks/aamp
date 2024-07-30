@@ -99,10 +99,10 @@ public:
 	// Interpolate to destination color
 	void LerpTo(const FColor32& DestinationColor, fp32 t)
 	{
-		m_R = (uint8)FMath::RoundInt(FMath::Lerp((fp32)m_R, (fp32)DestinationColor.m_R, t));
-		m_G = (uint8)FMath::RoundInt(FMath::Lerp((fp32)m_G, (fp32)DestinationColor.m_G, t));
-		m_B = (uint8)FMath::RoundInt(FMath::Lerp((fp32)m_B, (fp32)DestinationColor.m_B, t));
-		m_A = (uint8)FMath::RoundInt(FMath::Lerp((fp32)m_A, (fp32)DestinationColor.m_A, t));
+		m_R = (uint8)FMath::RoundToInt32(FMath::Lerp((fp32)m_R, (fp32)DestinationColor.m_R, t));
+		m_G = (uint8)FMath::RoundToInt32(FMath::Lerp((fp32)m_G, (fp32)DestinationColor.m_G, t));
+		m_B = (uint8)FMath::RoundToInt32(FMath::Lerp((fp32)m_B, (fp32)DestinationColor.m_B, t));
+		m_A = (uint8)FMath::RoundToInt32(FMath::Lerp((fp32)m_A, (fp32)DestinationColor.m_A, t));
 	}
 
 	// operator +

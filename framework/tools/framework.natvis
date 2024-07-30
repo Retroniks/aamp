@@ -88,8 +88,8 @@
 			</ArrayItems>
 		</Expand>
 	</Type>
-	<Type Name="FAtomic32">
-		<DisplayString>{m_Value}</DisplayString>
+	<Type Name="FFixedPoint&lt;*&gt;">
+		<DisplayString>{double(x) / double(ONE)}</DisplayString>
 	</Type>
 	<Type Name="FWeakPtr&lt;*&gt;">
 		<DisplayString Condition="m_pRefCount == 0">nullptr</DisplayString>

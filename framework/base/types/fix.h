@@ -1,126 +1,245 @@
 // ----------------------------------------------------------------
-// File: fix32.h
+// File: fix.h
 //
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #pragma once
 
-#include "base.h"
-#include "libc.h"
-
-const int32	FIX32_FRACBITS 	= 16;
-const int32	FIX32_FRACMASK 	= (1<<FIX32_FRACBITS)-1;
+#include <framework/base/base.h>
+#include <framework/base/math/math.h>
 
 // ----------------------------------------------------------------
-// Class:		fix32
-// Description: 32-bit fixed point number
+// Class:		FFixedPoint
+// Description: Fixed-point number
 // ----------------------------------------------------------------
-class fix32
+template <typename T, typename TBig, T TFractionBits>
+class FFixedPoint
 {
+	static_assert(sizeof(TBig) >= sizeof(T));
+	static_assert(std::is_signed<T>() == std::is_signed<TBig>());
+	static_assert(sizeof(T) * 8 > TFractionBits);
+
 public:
-	F_INLINE fix32()													{ }
-	F_INLINE fix32(const fix32& f)										{ n = f.n; }
-	F_INLINE fix32(const int32 f)										{ n = f << FIX32_FRACBITS; }
-	F_INLINE fix32(const fp32 f)										{ n = int32((1 << FIX32_FRACBITS) * f); }
+	static constexpr T FRACTION_BITS = TFractionBits;
+	static constexpr T ONE = T{1} << TFractionBits;
+	static constexpr T HALF = ONE >> 1;
+	static constexpr T NEGATIVE_ONE = T{-1} << TFractionBits;
+	static constexpr T FRACTION_MASK = ONE - 1;
+	static constexpr T INTEGER_MASK = ~FRACTION_MASK;
 
-	F_INLINE void operator += (int i)									{ n += i << FIX32_FRACBITS; }
-	F_INLINE void operator += (const fix32& f)							{ n += f.n; }
-	F_INLINE void operator -= (const int i)								{ n -= i << FIX32_FRACBITS; }
-	F_INLINE void operator -= (const fix32& f)							{ n -= f.n; }
-	F_INLINE void operator *= (const int i)								{ n *= i; }
-	F_INLINE void operator *= (const fix32& f)							{ n = (int64)n * f.n >> FIX32_FRACBITS; }
-	F_INLINE void operator /= (const int i)								{ n = n / i; }
-	F_INLINE void operator /= (const fix32& f)							{ n = ((int64)n << FIX32_FRACBITS)/f.n; }
-	F_INLINE void operator >>= (const int i)							{ n >>= i; }
-	F_INLINE void operator <<= (const int i)							{ n <<= i; }
+	F_INLINE FFixedPoint() { }
+	F_INLINE constexpr FFixedPoint(const FFixedPoint& v) { x = v.x; }
+	F_INLINE constexpr FFixedPoint(const T v) { x = v << TFractionBits; }
+	F_INLINE constexpr FFixedPoint(const fp32 v) { x = T(ONE * v); }
+	F_INLINE constexpr FFixedPoint(const fp64 v) { x = T(ONE * v); }
 
-	F_INLINE bool operator == (const fix32& f)					const	{ return n == f.n; }
-	F_INLINE bool operator != (const fix32& f)					const	{ return n != f.n; }
-	F_INLINE bool operator >= (const fix32& f)					const	{ return n >= f.n; }
-	F_INLINE bool operator <= (const fix32& f)					const	{ return n <= f.n; }
-	F_INLINE bool operator >  (const fix32& f)					const	{ return n > f.n; }
-	F_INLINE bool operator <  (const fix32& f)					const	{ return n < f.n; }
-	F_INLINE fix32 operator = (const fix32& f)							{ n = f.n; return *this; }
+	template <typename T2, typename TBig2, T2 TFractionBits2>
+	F_INLINE constexpr explicit FFixedPoint(const FFixedPoint<T2, TBig2, TFractionBits2>& From);
 
-	F_INLINE fix32 operator - ()								const	{ fix32 a; a.n = -n; return a; }
-	F_INLINE fix32 operator + (const fix32& f)					const	{ fix32 a; a.n = n + f.n; return a; }
-	F_INLINE fix32 operator - (const fix32& f)					const	{ fix32 a; a.n = n - f.n; return a; }
-	F_INLINE fix32 operator * (const fix32& f)					const	{ fix32 a; a.n = (int64)n * f.n >> FIX32_FRACBITS; return a; }
-	F_INLINE fix32 operator / (const fix32& f)					const	{ fix32 a; a.n = ((int64)n << FIX32_FRACBITS)/f.n; return a; }
-	F_INLINE fix32 operator >> (const int i)					const	{ fix32 a; a.n = n >> i; return a; }
-	F_INLINE fix32 operator << (const int i)					const	{ fix32 a; a.n = n << i; return a; }
+	F_INLINE void operator += (int i) { x += i << TFractionBits; }
+	F_INLINE void operator += (const FFixedPoint& f) { x += f.x; }
+	F_INLINE void operator -= (const int i) { x -= i << TFractionBits; }
+	F_INLINE void operator -= (const FFixedPoint& f) { x -= f.x; }
+	F_INLINE void operator *= (const int i) { x *= i; }
+	F_INLINE void operator *= (const FFixedPoint& f) { x = T(TBig(x) * TBig(f.x) >> TFractionBits); }
+	F_INLINE void operator /= (const int i) { x = x / i; }
+	F_INLINE void operator /= (const FFixedPoint& f) { x = T((TBig(x) << TFractionBits) / TBig(f.x)); }
+	F_INLINE void operator >>= (const int i) { x >>= i; }
+	F_INLINE void operator <<= (const int i) { x <<= i; }
 
-	F_INLINE friend fix32 operator + (const fix32& f, const int i)		{ fix32 a; a.n = f.n + (i<<FIX32_FRACBITS); return a; }
-	F_INLINE friend fix32 operator + (const int i, const fix32& f)		{ fix32 a; a.n = f.n + (i<<FIX32_FRACBITS); return a; }
-	F_INLINE friend fix32 operator - (const fix32& f, const int i)		{ fix32 a; a.n = f.n - (i<<FIX32_FRACBITS); return a; }
-	F_INLINE friend fix32 operator - (const int i, const fix32& f)		{ fix32 a; a.n = (i<<FIX32_FRACBITS) - f.n; return a; }
-	F_INLINE friend fix32 operator * (const fix32& f, const int i)		{ fix32 a; a.n = f.n * i; return a; }
-	F_INLINE friend fix32 operator * (const int i, const fix32& f)		{ fix32 a; a.n = f.n * i; return a; }
-	F_INLINE friend fix32 operator / (const fix32& f, const int i)		{ fix32 a; a.n = f.n/i; return a; }
-	F_INLINE friend fix32 operator / (const int i, const fix32& f)		{ fix32 a; a.n = ((int64)i<<2*FIX32_FRACBITS)/f.n; return a; }
+	F_INLINE bool operator == (const FFixedPoint& f) const { return x == f.x; }
+	F_INLINE bool operator != (const FFixedPoint& f) const { return x != f.x; }
+	F_INLINE bool operator >= (const FFixedPoint& f) const { return x >= f.x; }
+	F_INLINE bool operator <= (const FFixedPoint& f) const { return x <= f.x; }
+	F_INLINE bool operator >  (const FFixedPoint& f) const { return x > f.x; }
+	F_INLINE bool operator <  (const FFixedPoint& f) const { return x < f.x; }
+	F_INLINE FFixedPoint operator = (const FFixedPoint& f) { x = f.x; return *this; }
 
-	F_INLINE float GetFloat()									const	{ return n * (1.0f/float(1<<FIX32_FRACBITS)); }
+	F_INLINE FFixedPoint operator - () const { FFixedPoint a; a.x = -x; return a; }
+	F_INLINE FFixedPoint operator + (const FFixedPoint& f) const { FFixedPoint a; a.x = x + f.x; return a; }
+	F_INLINE FFixedPoint operator - (const FFixedPoint& f) const { FFixedPoint a; a.x = x - f.x; return a; }
+	F_INLINE FFixedPoint operator * (const FFixedPoint& f) const { FFixedPoint a; a.x = T(TBig(x) * TBig(f.x) >> TFractionBits); return a; }
+	F_INLINE FFixedPoint operator / (const FFixedPoint& f) const { FFixedPoint a; a.x = T((TBig(x) << TFractionBits) / f.x); return a; }
+	F_INLINE FFixedPoint operator >> (const int i) const { FFixedPoint a; a.x = x >> i; return a; }
+	F_INLINE FFixedPoint operator << (const int i) const { FFixedPoint a; a.x = x << i; return a; }
 
-	int32 n;
+	F_INLINE friend FFixedPoint operator + (const FFixedPoint& f, const int i) { FFixedPoint a; a.x = f.x + (i << TFractionBits); return a; }
+	F_INLINE friend FFixedPoint operator + (const int i, const FFixedPoint& f) { FFixedPoint a; a.x = f.x + (i << TFractionBits); return a; }
+	F_INLINE friend FFixedPoint operator - (const FFixedPoint& f, const int i) { FFixedPoint a; a.x = f.x - (i << TFractionBits); return a; }
+	F_INLINE friend FFixedPoint operator - (const int i, const FFixedPoint& f) { FFixedPoint a; a.x = (i << TFractionBits) - f.x; return a; }
+	F_INLINE friend FFixedPoint operator * (const FFixedPoint& f, const int i) { FFixedPoint a; a.x = f.x * i; return a; }
+	F_INLINE friend FFixedPoint operator * (const int i, const FFixedPoint& f) { FFixedPoint a; a.x = f.x * i; return a; }
+	F_INLINE friend FFixedPoint operator / (const FFixedPoint& f, const int i) { FFixedPoint a; a.x = f.x / i; return a; }
+	F_INLINE friend FFixedPoint operator / (const int i, const FFixedPoint& f) { FFixedPoint a; a.x = T((TBig(i) << (2 * TFractionBits)) / TBig(f.x)); return a; }
+
+	F_INLINE explicit operator T () const;
+	F_INLINE explicit operator fp32 () const { return x * (1.0f / ONE); }
+	F_INLINE explicit operator fp64 () const { return x * (1.0 / ONE); }
+
+	T x;
 };
 
-const fix32 FIX32_PI	= fix32(F_FP32_PI);
-const fix32 FIX32_ONE	= fix32(1);
-const fix32 FIX32_MAX	= fix32(F_INT32_MAX >> FIX32_FRACBITS);
-
-F_INLINE fix32 FMath::Abs(const fix32& f)
+// ----------------------------------------------------------------
+// Namespace:	FMath
+// Description: N/A
+// ----------------------------------------------------------------
+namespace FMath
 {
-	fix32 r;
-	r.n = (int32)FMath::Abs(f.n);
-	return r;
+	// ----------------------------------------------------------------
+	// Function:	Abs
+	// Description: N/A
+	// ----------------------------------------------------------------
+	template <typename T, typename TBig, T TFractionBits>
+	F_INLINE FFixedPoint<T, TBig, TFractionBits> Abs(const FFixedPoint<T, TBig, TFractionBits>& f)
+	{
+		FFixedPoint<T, TBig, TFractionBits> r;
+		r.x = std::abs(f.x);
+		return r;
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	Sign
+	// Description: N/A
+	// ----------------------------------------------------------------
+	template <typename T, typename TBig, T TFractionBits>
+	F_INLINE FFixedPoint<T, TBig, TFractionBits> Sign(const FFixedPoint<T, TBig, TFractionBits>& f)
+	{
+		FFixedPoint<T, TBig, TFractionBits> r;
+		r.x = f.x >= 0 ? FFixedPoint<T, TBig, TFractionBits>::ONE : FFixedPoint<T, TBig, TFractionBits>::NEGATIVE_ONE;
+		return r;
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	Trunc
+	// Description: N/A
+	// ----------------------------------------------------------------
+	template <typename T, typename TBig, T TFractionBits>
+	F_INLINE FFixedPoint<T, TBig, TFractionBits> Trunc(const FFixedPoint<T, TBig, TFractionBits>& f)
+	{
+		FFixedPoint<T, TBig, TFractionBits> r;
+		if constexpr (std::is_signed<T>())
+		{
+			if (f.x >= 0)
+				r.x = f.x & FFixedPoint<T, TBig, TFractionBits>::INTEGER_MASK;
+			else
+				r.x = -(-f.x & FFixedPoint<T, TBig, TFractionBits>::INTEGER_MASK);
+		}
+		else
+		{
+			r.x = f.x & FFixedPoint<T, TBig, TFractionBits>::INTEGER_MASK;
+		}
+		return r;
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	Frac
+	// Description: N/A
+	// ----------------------------------------------------------------
+	template <typename T, typename TBig, T TFractionBits>
+	F_INLINE FFixedPoint<T, TBig, TFractionBits> Frac(const FFixedPoint<T, TBig, TFractionBits>& f)
+	{
+		FFixedPoint<T, TBig, TFractionBits> r;
+		if constexpr (std::is_signed<T>())
+		{
+			if (f.x >= 0)
+				r.x = f.x & FFixedPoint<T, TBig, TFractionBits>::FRACTION_MASK;
+			else
+				r.x = -(-f.x & FFixedPoint<T, TBig, TFractionBits>::FRACTION_MASK);
+		}
+		else
+		{
+			r.x = f.x & FFixedPoint<T, TBig, TFractionBits>::FRACTION_MASK;
+		}
+		return r;
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	Ceil
+	// Description: N/A
+	// ----------------------------------------------------------------
+	template <typename T, typename TBig, T TFractionBits>
+	F_INLINE FFixedPoint<T, TBig, TFractionBits> Ceil(const FFixedPoint<T, TBig, TFractionBits>& f)
+	{
+		FFixedPoint<T, TBig, TFractionBits> r;
+		r.x = (f.x + FFixedPoint<T, TBig, TFractionBits>::FRACTION_MASK) & FFixedPoint<T, TBig, TFractionBits>::INTEGER_MASK;
+		return r;
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	Floor
+	// Description: N/A
+	// ----------------------------------------------------------------
+	template <typename T, typename TBig, T TFractionBits>
+	F_INLINE FFixedPoint<T, TBig, TFractionBits> Floor(const FFixedPoint<T, TBig, TFractionBits>& f)
+	{
+		FFixedPoint<T, TBig, TFractionBits> r;
+		r.x = f.x & FFixedPoint<T, TBig, TFractionBits>::INTEGER_MASK;
+		return r;
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	Round
+	// Description: N/A
+	// ----------------------------------------------------------------
+	template <typename T, typename TBig, T TFractionBits>
+	F_INLINE FFixedPoint<T, TBig, TFractionBits> Round(const FFixedPoint<T, TBig, TFractionBits>& f)
+	{
+		FFixedPoint<T, TBig, TFractionBits> r;
+		if constexpr (std::is_signed<T>())
+		{
+			if (f.x >= 0)
+				r.x = (f.x + FFixedPoint<T, TBig, TFractionBits>::HALF) & FFixedPoint<T, TBig, TFractionBits>::INTEGER_MASK;
+			else
+				r.x = -((FFixedPoint<T, TBig, TFractionBits>::HALF - f.x) & FFixedPoint<T, TBig, TFractionBits>::INTEGER_MASK);
+		}
+		else
+		{
+			r.x = (f.x + FFixedPoint<T, TBig, TFractionBits>::HALF) & FFixedPoint<T, TBig, TFractionBits>::INTEGER_MASK;
+		}
+		return r;
+	}
 }
 
-F_INLINE fix32 FSign(const fix32& f)
+// ----------------------------------------------------------------
+// Class:		FFixedPoint::FFixedPoint
+// Description: Cast from one fixed-point type to another
+// ----------------------------------------------------------------
+template <typename T, typename TBig, T TFractionBits>
+template <typename T2, typename TBig2, T2 TFractionBits2>
+F_INLINE constexpr FFixedPoint<T, TBig, TFractionBits>::FFixedPoint(const FFixedPoint<T2, TBig2, TFractionBits2>& From)
 {
-	return f.n > 0 ? 1 : -1;
+	if constexpr (TFractionBits != TFractionBits2)
+	{
+		const T2 IntegerPart = From.x >> FFixedPoint<T2, TBig2, TFractionBits2>::FRACTION_BITS;
+		const T2 FractionPart = From.x & FFixedPoint<T2, TBig2, TFractionBits2>::MASK;
+
+		x = T(IntegerPart) << TFractionBits;
+
+		if constexpr (TFractionBits > TFractionBits2)
+			x |= T(FractionPart) << T(TFractionBits - TFractionBits2);
+		else
+			x |= T(FractionPart) >> T(TFractionBits2 - TFractionBits);
+	}
+	else
+	{
+		x = From.x;
+	}
 }
 
-F_INLINE fix32 FFrac(const fix32& f)
+// ----------------------------------------------------------------
+// Function:	Truncate operator
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T, typename TBig, T TFractionBits>
+F_INLINE FFixedPoint<T, TBig, TFractionBits>::operator T () const
 {
-	fix32 r;
-	r.n = f.n & FIX32_FRACMASK;
-	return r;
+	return FMath::Trunc(*this).x >> FRACTION_BITS;
 }
 
-F_INLINE fix32 FCeil(const fix32& f)
-{
-	fix32 r = f;
-	r.n += FIX32_FRACMASK;
-	r.n &= ~FIX32_FRACMASK;
-	return r;
-}
-
-F_INLINE fix32 FFloor(const fix32& f)
-{
-	fix32 r = f;
-	r.n &= ~FIX32_FRACMASK;
-	return r;
-}
-
-F_INLINE fix32 FRound(fix32 f)
-{
-	return (f.n + (1<<FIX32_FRACBITS)/2) >> FIX32_FRACBITS;
-}
-
-F_INLINE int FTrunc(fix32 f)
-{
-	return f.n > 0 ? f.n >> FIX32_FRACBITS : (f.n + FIX32_FRACMASK) >> FIX32_FRACBITS;
-}
-
-F_INLINE int FRoundInt(fix32 f)
-{
-	return FRound(f).n >> FIX32_FRACBITS;
-}
-
-inline fix32 FSquareRoot(const fix32& f)
-{
-	fix32 r;
-	r.n = (int32)FSquareRoot((fp64)(uint64(f.n) << FIX32_FRACBITS)); // bad float-int conversions
-	return r;
-}
+using fix16 = FFixedPoint<int16, int32, 8>;
+using fix32 = FFixedPoint<int32, int64, 16>;
+using fix64 = FFixedPoint<int64, int64, 32>;
+using ufix16 = FFixedPoint<uint16, uint32, 8>;
+using ufix32 = FFixedPoint<uint32, uint64, 16>;
+using ufix64 = FFixedPoint<uint64, uint64, 32>;

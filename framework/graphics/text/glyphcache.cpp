@@ -61,7 +61,7 @@ FGlyphCache::~FGlyphCache()
 // ----------------------------------------------------------------
 void FGlyphCache::Create(int Width, int Height)
 {
-	F_ASSERT(FMath::IsPow2(Width) && FMath::IsPow2(Height));
+	F_ASSERT(FMath::IsPowerOfTwo(Width) && FMath::IsPowerOfTwo(Height));
 
 	// Create image
 	m_Bitmap.Create(FBitmap::FMT_GREY8, Width, Height);

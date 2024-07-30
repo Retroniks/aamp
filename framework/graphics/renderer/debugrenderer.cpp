@@ -240,7 +240,7 @@ void FDebugRenderer::RenderCircle(const mat4& M, fp32 Radius, int Sides, const F
 
 	for (int i = 0; i < Sides; i++)
 	{
-		const fp32 a = FMath::PI_TWO * i / Sides;
+		const fp32 a = FMath::Numbers<fp32>::PI_TWO * i / Sides;
 		Points[i] = M * vec3(Radius * FMath::Cos(a), Radius * FMath::Sin(a), 0);
 	}
 
@@ -257,7 +257,7 @@ void FDebugRenderer::RenderCircle(const mat4& M, fp32 Radius, int Sides, const F
 void FDebugRenderer::RenderSphere(const mat4& M, fp32 Radius, int Sides, const FColor32& Color, bool bZTest)
 {
 	mat4 Rot;
-	Rot.ConstructRotationX(FMath::PI_HALF);
+	Rot.ConstructRotationX(FMath::Numbers<fp32>::PI_HALF);
 
 	RenderCircle(M, Radius, Sides, Color, bZTest);
 	RenderCircle(M*Rot, Radius, Sides, Color, bZTest);

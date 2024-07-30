@@ -96,7 +96,7 @@ void FViewport::SetDimensions(const ivec2& Dimensions)
 // ----------------------------------------------------------------
 void FViewport::SetPerspectiveProjection(fp32 FieldOfView, fp32 NearClip, fp32 FarClip)
 {
-	F_ASSERT(FieldOfView > 0.0f && FieldOfView < FMath::PI && FarClip > NearClip);
+	F_ASSERT(FieldOfView > 0.0f && FieldOfView < FMath::Numbers<fp32>::PI && FarClip > NearClip);
 
 	m_FarClip = FarClip;
 	m_NearClip = NearClip;

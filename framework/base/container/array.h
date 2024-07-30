@@ -758,7 +758,7 @@ void FArray<T, TMemAlignment>::InternalExpand(int n)
 	const int NewNum = m_Num + n;
 	if (NewNum > m_Capacity)
 	{
-		const int NewCapacity = FMax(8, FMath::RoundNextPow2(NewNum));
+		const int NewCapacity = FMax(8, FMath::CeilPowerOfTwo(NewNum));
 		InternalAllocate(NewCapacity);
 	}
 

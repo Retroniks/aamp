@@ -104,9 +104,9 @@ bool FLayer::AnimateAndAlignRect(const FStyleSheet* pStyleSheet, FCanvasRect& La
 		AnimTime = FMath::SinStep(0.0f, Style.m_AnimDuration, (fp32)TimeSinceOpen);
 
 		if (Style.m_Animation.IsSet(FStyle::ANIMATION_WIDTH))
-			LayerRect.SetWidth( FMath::RoundInt(LayerRect.GetWidth() * AnimTime) );
+			LayerRect.SetWidth( FMath::RoundToInt32(LayerRect.GetWidth() * AnimTime) );
 		if (Style.m_Animation.IsSet(FStyle::ANIMATION_HEIGHT))
-			LayerRect.SetHeight( FMath::RoundInt(LayerRect.GetHeight() * AnimTime) );
+			LayerRect.SetHeight( FMath::RoundToInt32(LayerRect.GetHeight() * AnimTime) );
 	}
 
 	// Align

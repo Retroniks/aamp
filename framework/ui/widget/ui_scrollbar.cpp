@@ -64,7 +64,7 @@ void FScrollBar::Update(const FStepInfo& StepInfo)
 
 		// Compute how much to move the window
 		const fp32 WindowOffset = SCROLL_SPEED * dt * m_Speed;
-		const int WindowOffsetInt = FMath::RoundInt(WindowOffset + m_Error);
+		const int WindowOffsetInt = FMath::RoundToInt32(WindowOffset + m_Error);
 
 		// Update error
 		m_Error += WindowOffset - WindowOffsetInt;
@@ -242,7 +242,7 @@ void FScrollBar::SetContentHeight(int WindowHeight, int ContentHeight, bool bKee
 // ----------------------------------------------------------------
 int FScrollBar::GetWindowPosition() const
 {
-	return FMath::RoundInt(m_WindowPosition + m_Speed*SCROLL_ELASTICITY);
+	return FMath::RoundToInt32(m_WindowPosition + m_Speed*SCROLL_ELASTICITY);
 }
 
 // ----------------------------------------------------------------
@@ -270,9 +270,9 @@ void FScrollBarVertical::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas,
 	FCanvasRect ThumbRect = GetThumbRect(Rect);
 
 	if (m_Speed > SCROLL_DEADZONE)
-		ThumbRect.TranslateTop(FMath::RoundInt(m_Speed*-SCROLL_STICKINESS));
+		ThumbRect.TranslateTop(FMath::RoundToInt32(m_Speed*-SCROLL_STICKINESS));
 	else if (m_Speed < -SCROLL_DEADZONE)
-		ThumbRect.TranslateBottom(FMath::RoundInt(m_Speed*-SCROLL_STICKINESS));
+		ThumbRect.TranslateBottom(FMath::RoundToInt32(m_Speed*-SCROLL_STICKINESS));
 
 	pStyleSheet->PaintBrush(pCanvas, "SCROLLBAR.VERTICAL.BACKGROUND", Rect);
 	pStyleSheet->PaintBrush(pCanvas, "SCROLLBAR.VERTICAL.THUMB", ThumbRect);
