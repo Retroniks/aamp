@@ -72,7 +72,7 @@ FAudioDriver_SDL::~FAudioDriver_SDL()
 // ----------------------------------------------------------------
 bool FAudioDriver_SDL::Install(const FAudioInitInfo& InitInfo)
 {
-	F_ASSERT(InitInfo.nChannels == 2);
+	F_ASSERT(InitInfo.m_nChannels == 2);
 
 	// Init SDL audio subsystem
 	SDL_Init(SDL_INIT_AUDIO);
@@ -84,10 +84,10 @@ bool FAudioDriver_SDL::Install(const FAudioInitInfo& InitInfo)
 	FMemory::Zero(AudioSpecObtained);
 
 	AudioSpecDesired.freq = 48000;
-	AudioSpecDesired.samples = FMath::RoundNextPow2(AudioSpecDesired.freq * 10 / 1000); // ~10 ms
+	AudioSpecDesired.samples = FMath::CeilPowerOfTwo(AudioSpecDesired.freq * 10 / 1000); // ~10 ms
 	AudioSpecDesired.format = AUDIO_F32;
 	AudioSpecDesired.callback = SDLAudioCallback;
-	AudioSpecDesired.channels = InitInfo.nChannels;
+	AudioSpecDesired.channels = InitInfo.m_nChannels;
 	AudioSpecDesired.userdata = this;
 
 	// Open device

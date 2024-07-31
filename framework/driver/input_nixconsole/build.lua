@@ -1,7 +1,7 @@
 Unit:Using("../../input")
 
 function Unit:IncludeInTarget(target)
-	return target.name == "nix"
+	return family == "unix"
 end
 
 function Unit:Patch(settings)

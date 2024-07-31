@@ -78,7 +78,7 @@ FAudioDriver_MiniAudio::~FAudioDriver_MiniAudio()
 // ----------------------------------------------------------------
 bool FAudioDriver_MiniAudio::Install(const FAudioInitInfo& InitInfo)
 {
-	F_ASSERT(InitInfo.nChannels == 2);
+	F_ASSERT(InitInfo.m_nChannels == 2);
 
 	// Initialize context
 	bool bExclusive = false;
@@ -96,7 +96,7 @@ bool FAudioDriver_MiniAudio::Install(const FAudioInitInfo& InitInfo)
 	DeviceConfig.noFixedSizedCallback = true;
 	DeviceConfig.sampleRate = 0;
 	DeviceConfig.playback.format = ma_format_f32;
-	DeviceConfig.playback.channels = InitInfo.nChannels;
+	DeviceConfig.playback.channels = InitInfo.m_nChannels;
 	DeviceConfig.playback.shareMode = bExclusive ? ma_share_mode_exclusive : ma_share_mode_shared;
 	DeviceConfig.performanceProfile = ma_performance_profile_low_latency;
 	DeviceConfig.dataCallback = &MiniAudioCallback;

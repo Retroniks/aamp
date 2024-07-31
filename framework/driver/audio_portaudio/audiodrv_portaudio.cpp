@@ -85,7 +85,7 @@ FAudioDriver_PortAudio::~FAudioDriver_PortAudio()
 // ----------------------------------------------------------------
 bool FAudioDriver_PortAudio::Install(const FAudioInitInfo& InitInfo)
 {
-	F_ASSERT(InitInfo.nChannels == 2);
+	F_ASSERT(InitInfo.m_nChannels == 2);
 
 	FLog::Info("[PortAudioDrv] Version: %s", Pa_GetVersionText());
 
@@ -114,7 +114,7 @@ bool FAudioDriver_PortAudio::Install(const FAudioInitInfo& InitInfo)
 		PaStreamParameters StreamParams;
 		FMemory::Zero(StreamParams);
 		StreamParams.device = iDevice;
-		StreamParams.channelCount = InitInfo.nChannels;
+		StreamParams.channelCount = InitInfo.m_nChannels;
 		StreamParams.sampleFormat = paFloat32;
 		StreamParams.suggestedLatency = pDeviceInfo->defaultLowOutputLatency;
 
@@ -151,10 +151,10 @@ bool FAudioDriver_PortAudio::Install(const FAudioInitInfo& InitInfo)
 	// Get obtained stream info
 	const PaStreamInfo* pStreamInfo = Pa_GetStreamInfo(m_pStream);
 
-	FLog::Info("[PortAudioDrv] Installed successfully (API: %s, Sample Rate: %i Hz, Latency: %i ms)", pHostApiInfo->name, FMath::RoundInt(pStreamInfo->sampleRate), FMath::RoundInt(1000 * pStreamInfo->outputLatency));
+	FLog::Info("[PortAudioDrv] Installed successfully (API: %s, Sample Rate: %i Hz, Latency: %i ms)", pHostApiInfo->name, FMath::RoundToInt32(pStreamInfo->sampleRate), FMath::RoundToInt32(1000 * pStreamInfo->outputLatency));
 
 	// Initialize mixer
-	m_Mixer.Initialize(InitInfo.nChannels, FMath::RoundInt(pStreamInfo->sampleRate));
+	m_Mixer.Initialize(InitInfo.m_nChannels, FMath::RoundToInt32(pStreamInfo->sampleRate));
 
 	return true;
 }
