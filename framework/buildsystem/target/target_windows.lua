@@ -53,7 +53,4 @@ function Target.Execute()
 	target.settings.cc.defines:Add("F_CPU_ENDIAN_LITTLE=1")
 	target.settings.cc.defines:Add("F_CPU_FEATURE_64BIT=1")
 	target.settings.cc.defines:Add("F_PLATFORM_WINDOWS=1")
-
-	-- Set target architecture
-	target.settings.cc.flags:Add("/arch:AVX2")
 end
