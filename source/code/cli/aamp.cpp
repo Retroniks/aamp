@@ -643,7 +643,7 @@ void AMoudlePlayerApp::PrintPlaylist()
 		}
 		else
 		{
-			const int MaxFilenameLength = 18 - FMath::Log10(iOrder + 1);
+			const int MaxFilenameLength = 18 - FMath::Log10(uint32(iOrder + 1));
 			FString Filename = FPath::ConstructFilename(Song).GetFilename();
 			TruncateFilename(Filename, MaxFilenameLength);
 			print(Filename.GetPtr());

@@ -265,12 +265,12 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 
 				if (rVisInfo.m_PeakL > 0)
 				{
-					const int y = ChannelRect.GetBottom() - FMath::RoundInt(rVisInfo.m_PeakL);
+					const int y = ChannelRect.GetBottom() - FMath::RoundToInt32(rVisInfo.m_PeakL);
 					pCanvas->PaintLine(ivec2(ChannelRect.GetLeft() + 1, y), ivec2(ChannelRect.GetLeft() + ColumnWidthHalf, y), ColorVisualization0);
 				}
 				if (rVisInfo.m_PeakR > 0)
 				{
-					const int y = ChannelRect.GetBottom() - FMath::RoundInt(rVisInfo.m_PeakR);
+					const int y = ChannelRect.GetBottom() - FMath::RoundToInt32(rVisInfo.m_PeakR);
 					pCanvas->PaintLine(ivec2(ChannelRect.GetRight() - ColumnWidthHalf, y), ivec2(ChannelRect.GetRight() - 1, y), ColorVisualization0);
 				}
 			}
