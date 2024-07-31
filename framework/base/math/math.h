@@ -35,7 +35,7 @@ namespace FMath
 	// Returns the sign
 	F_INLINE fp32 Sign(fp32 x) { return x >= 0.0f ? 1.0f : -1.0f; }
 	// Returns the sign
-	F_INLINE fp64 Sign(fp64 x) { return x >= 0.0f ? 1.0f : -1.0f; }
+	F_INLINE fp64 Sign(fp64 x) { return x >= 0.0 ? 1.0 : -1.0; }
 	// Returns true if sign bit is set
 	F_INLINE bool SignBit(fp32 x) { return std::signbit(x); }
 	// Returns true if sign bit is set
@@ -110,7 +110,7 @@ namespace FMath
 	// 1 / square root
 	F_INLINE fp32 SqrtRcp(fp32 x) { return 1.0f / std::sqrt(x); }
 	// 1 / square root
-	F_INLINE fp64 SqrtRcp(fp64 x) { return 1.0f / std::sqrt(x); }
+	F_INLINE fp64 SqrtRcp(fp64 x) { return 1.0 / std::sqrt(x); }
 	// Natural logarithm
 	F_INLINE fp32 Log(fp32 x) { return std::log(x); }
 	// Natural logarithm
