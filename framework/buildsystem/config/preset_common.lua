@@ -19,6 +19,12 @@ function Config.Execute()
 		config.settings.cc.flags:Add("-Werror")
 
 		config.settings.cc.flags:Add("-Wno-switch");
-		config.settings.cc.flags:Add("-Wno-sign-compare")
+
+		if config.settings.compiler == "clang" then
+			config.settings.cc.flags:Add("-Wno-logical-op-parentheses")
+		elseif config.settings.compiler == "gcc" then
+			config.settings.cc.flags:Add("-Wno-sign-compare")
+			config.settings.cc.flags:Add("-Wno-parentheses")
+		end
 	end
 end

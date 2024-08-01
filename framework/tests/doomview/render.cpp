@@ -559,7 +559,7 @@ void DRenderContext::DebugVector(const vec3& Wp0, const vec3& Wp1, uint32 Color)
 // ----------------------------------------------------------------
 void DRenderContext::Clear()
 {
-	memset(m_Framebuffer.m_pPixels, 0, m_Framebuffer.m_Width * m_Framebuffer.m_Height * 4);
+	FMemory::Fill(m_Framebuffer.m_pPixels, 0, m_Framebuffer.m_Width * m_Framebuffer.m_Height * 4);
 }
 
 // ----------------------------------------------------------------
