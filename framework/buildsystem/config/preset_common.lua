@@ -19,6 +19,6 @@ function Config.Execute()
 		config.settings.cc.flags:Add("-Werror")
 
 		config.settings.cc.flags:Add("-Wno-switch");
-		--config.settings.cc.flags:Add("-Wno-sign-compare")
+		config.settings.cc.flags:Add("-Wno-sign-compare")
 	end
 end

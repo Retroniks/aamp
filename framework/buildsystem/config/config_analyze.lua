@@ -12,5 +12,9 @@ function Config.Execute()
 		config.settings.cc.flags:Add("/fsanitize=address")
 
 		config.settings.cc.flags:Add("/wd6255")			-- _alloca indicates failure by raising a stack overflow exception
+	else
+		config.settings.cc.flags:Add("-fno-omit-frame-pointer")
+		config.settings.cc.flags:Add("-fsanitize=address")
+		config.settings.link.flags:Add("-fsanitize=address")
 	end
 end
