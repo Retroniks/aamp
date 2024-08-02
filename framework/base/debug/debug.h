@@ -26,11 +26,20 @@
 #	define F_ANALYSIS_ASSUME(p)
 #endif
 
-// Assume (inform optimizer and analyzer that the expression evaluates to true)
-#if defined F_COMPILER_CL
-#	define F_ASSUME(p)				__assume(p)
-#else
-#	define F_ASSUME(p)				do { F_ANALYSIS_ASSUME(p); if (!(p)) __builtin_unreachable(); } while (0)
+// Assume (inform optimizer and analyzer that the expression evaluates to true) 
+#ifdef __has_cpp_attribute
+#	if __has_cpp_attribute(assume) >= 202207L
+#		define F_ASSUME(p) 			[[assume(p)]]
+#	endif
+#endif
+#ifndef F_ASSUME
+#	if defined F_COMPILER_CL
+#		define F_ASSUME(p)			__assume(p)
+#	elif defined F_COMPILER_CLANG
+#		define F_ASSUME(p)			__builtin_assume(p)
+#	else
+#		define F_ASSUME(p)
+#	endif
 #endif
 
 // Assert

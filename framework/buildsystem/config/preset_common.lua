@@ -22,6 +22,7 @@ function Config.Execute()
 
 		if config.settings.compiler == "clang" then
 			config.settings.cc.flags:Add("-Wno-logical-op-parentheses")
+			config.settings.cc.flags:Add("-Wno-assume")
 		elseif config.settings.compiler == "gcc" then
 			config.settings.cc.flags:Add("-Wno-sign-compare")
 			config.settings.cc.flags:Add("-Wno-parentheses")
