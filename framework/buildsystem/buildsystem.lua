@@ -55,10 +55,11 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 function IntermediateOutputObj(settings, input)
+	local objpath = PathJoin(config.outdir, "obj")
 	local file = PathFilename(input)
 	local name = PathBase(file)
 	local path = GetNameFromPath(PathDir(input))
-	return PathJoin(PathJoin(config.outdir, path), name)
+	return PathJoin(PathJoin(objpath, path), name)
 end
 
 -- -----------------------------------------------------------------
@@ -66,8 +67,9 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 function IntermediateOutputLib(settings, input)
+	local libpath = PathJoin(config.outdir, "lib")
 	local path = GetNameFromPath(input)
-	return PathJoin(config.outdir, path)
+	return PathJoin(libpath, path)
 end
 
 -- -----------------------------------------------------------------

@@ -40,11 +40,14 @@ end
 -- -----------------------------------------------------------------
 function DefaultPatch(self, settings)
 	if self.static_library or self.shared_library then
+		local libfile = settings.lib.Output(settings, self.targetname)
+
 		if settings.compiler == "gcc" or settings.compiler == "clang" then
-			local libfile = PathJoin(PathDir(self.targetname), "lib" .. PathFilename(self.targetname) .. ".a")
-			settings.link.extrafiles:Add(PathJoin(config.outdir, libfile))
+			-- convert "dir/file" to "dir/libfile.a"
+			libfile = PathJoin(PathDir(libfile), "lib" .. PathFilename(libfile) .. ".a")
+			settings.link.extrafiles:Add(libfile)
 		else
-			settings.link.libs:Add(PathJoin(config.outdir, self.targetname))
+			settings.link.libs:Add(libfile)
 		end
 	end
 end
