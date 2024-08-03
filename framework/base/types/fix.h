@@ -24,7 +24,7 @@ public:
 	static constexpr T FRACTION_BITS = TFractionBits;
 	static constexpr T ONE = T{1} << TFractionBits;
 	static constexpr T HALF = ONE >> 1;
-	static constexpr T NEGATIVE_ONE = T{-1} << TFractionBits;
+	static constexpr T NEGATIVE_ONE = T(-1) << TFractionBits;
 	static constexpr T FRACTION_MASK = ONE - 1;
 	static constexpr T INTEGER_MASK = ~FRACTION_MASK;
 
@@ -106,7 +106,14 @@ namespace FMath
 	F_INLINE FFixedPoint<T, TBig, TFractionBits> Sign(const FFixedPoint<T, TBig, TFractionBits>& f)
 	{
 		FFixedPoint<T, TBig, TFractionBits> r;
-		r.x = f.x >= 0 ? FFixedPoint<T, TBig, TFractionBits>::ONE : FFixedPoint<T, TBig, TFractionBits>::NEGATIVE_ONE;
+		if constexpr (std::is_signed<T>())
+		{
+			r.x = f.x >= 0 ? FFixedPoint<T, TBig, TFractionBits>::ONE : FFixedPoint<T, TBig, TFractionBits>::NEGATIVE_ONE;
+		}
+		else
+		{
+			r.x = FFixedPoint<T, TBig, TFractionBits>::ONE;
+		}
 		return r;
 	}
 
