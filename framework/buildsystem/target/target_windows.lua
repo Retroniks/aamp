@@ -47,10 +47,18 @@ function Target.Execute()
 	target.settings.link.libs:Add("user32")
 	target.settings.link.libs:Add("dbghelp")
 
+	target.settings.cc.defines:Add("F_PLATFORM_WINDOWS=1")
 	target.settings.cc.defines:Add("F_COMPILER_CL=1")
 	target.settings.cc.defines:Add("F_CPU_ARCH_X86=1")
-	target.settings.cc.defines:Add("F_CPU_SIMD_SSE=4")
 	target.settings.cc.defines:Add("F_CPU_ENDIAN_LITTLE=1")
 	target.settings.cc.defines:Add("F_CPU_FEATURE_64BIT=1")
-	target.settings.cc.defines:Add("F_PLATFORM_WINDOWS=1")
+
+	-- SSE4 is minimum requirement
+	target.settings.cc.defines:Add("F_CPU_SIMD_SSE=4")
+	target.settings.cc.defines:Add("__SSE__")
+	target.settings.cc.defines:Add("__SSE2__")
+	target.settings.cc.defines:Add("__SSE3__")
+	target.settings.cc.defines:Add("__SSE4_2__")
+	target.settings.cc.defines:Add("__SSE4_1__")
+	target.settings.cc.defines:Add("__SSE4_2__")
 end
