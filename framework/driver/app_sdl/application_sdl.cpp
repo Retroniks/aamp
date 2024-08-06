@@ -115,7 +115,7 @@ void FApplication::Update(const FStepInfo&)
 		{
 			FWindow_SDL* pWindow = (FWindow_SDL*)SDL_GetWindowData(SDL_GetWindowFromID(Event.window.windowID), "FWindow");
 #if defined WINDOW_RESIZE_HACK
-			if (!pWindow->m_bResizeContent)
+			if (pWindow && !pWindow->m_bResizeContent)
 #endif
 				pWindow->OnEvent(Event.window);
 			break;

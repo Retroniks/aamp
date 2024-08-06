@@ -1,6 +1,6 @@
-Import(PathJoin(_bam_path, "../../bam.lua")) -- abs path hack
+Import("../../bam.lua")
 
-BuildSettings()
+AddUnit(".")
 
 local info = {
 	bam = "../../../tools/bam",

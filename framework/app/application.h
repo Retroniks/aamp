@@ -43,6 +43,8 @@ public:
 	virtual void Finalize();
 	// Update frame
 	virtual void Update(const FStepInfo&);
+	// Begin render callback
+	virtual void BeginRender() { }
 	// Render window
 	virtual void Render(FWindow*, const FStepInfo&) pure;
 

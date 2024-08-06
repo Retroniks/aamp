@@ -12,43 +12,40 @@
 #include <framework/base/time/timer.h>
 #include <framework/app/application.h>
 #include <framework/app/window.h>
-#include <framework/gpu/gpu_context.h>
-#include <framework/gpu/gpu_command.h>
-#include <framework/gpu/gpu_thread.h>
+#include <framework/graphics/gpu/gpu_context.h>
+#include <framework/graphics/gpu/gpu_command.h>
+#include <framework/graphics/gpu/gpu_thread.h>
 
 F_CLASS_LINK(FInputDriver_SDL);
-F_CLASS_LINK(FGpuContext_OpenGL_SDL);
+F_CLASS_LINK(FGpuContext_OpenGL3_SDL);
 
 // ----------------------------------------------------------------
 // Class:		FTestApplication
 // Description: N/A
 // ----------------------------------------------------------------
-class FTestApplication : public FApplication
+class FTestApplication : public FApplication, public FWindowCallbacks
 {
 	F_CLASS_DECLARE(FTestApplication, FApplication);
 
 public:
-	virtual bool Initialize()
+	virtual bool Initialize(int nArgs, const char** ppArgs, LOptions Options) override
 	{
-		if (!LSuperClass::Initialize())
+		if (!LSuperClass::Initialize(nArgs, ppArgs, Options))
 			return false;
-
-		m_bCloseSecondary = false;
 
 		// Create main window
 		FWindowInfo MainWindowInfo;
-		MainWindowInfo.m_GpuContextName = "OpenGLDrv";
+		MainWindowInfo.m_GpuContextInfo.m_ClassName = "OpenGL3Drv";
 		m_MainWindow = CreateWindow(MainWindowInfo);
-		m_MainWindow->m_OnClose += FDelegate0<>::MemberConstruct<LThisClass, &LThisClass::OnCloseMainWindow>(this);
+		m_MainWindow->SetCallbacks(this);
 
 		// Create secondary window
 		FWindowInfo SecondaryWindowInfo;
-		SecondaryWindowInfo.m_Width = 300;
-		SecondaryWindowInfo.m_Height = 720;
-		SecondaryWindowInfo.m_bShareContext = true;
-		SecondaryWindowInfo.m_GpuContextName = "OpenGLDrv";
+		SecondaryWindowInfo.m_Size = ivec2(300, 720);
+		SecondaryWindowInfo.m_GpuContextInfo.m_bShare = true;
+		SecondaryWindowInfo.m_GpuContextInfo.m_ClassName = "OpenGL3Drv";
 		m_SecondaryWindow = CreateWindow(SecondaryWindowInfo);
-		m_SecondaryWindow->m_OnClose += FDelegate0<>::MemberConstruct<LThisClass, &LThisClass::OnCloseSecondaryWindow>(this);
+		m_SecondaryWindow->SetCallbacks(this);
 
 		// Create render thread
 		m_MainWindow->GetGpuContext()->Deactivate();
@@ -59,24 +56,40 @@ public:
 		return true;
 	}
 
-	virtual void Finalize()
+	virtual void Finalize() override
 	{
 		LSuperClass::Finalize();
 
 		m_GpuThread.Terminate();
 	}
 
-	virtual void Tick(const FStepInfo& StepInfo)
+	virtual void Update(const FStepInfo& StepInfo) override
 	{
-		LSuperClass::Tick(StepInfo);
+		LSuperClass::Update(StepInfo);
 
-		// Render
+		if (m_bCloseSecondary)
 		{
 			m_GpuThread.Wait();
+			m_SecondaryWindow.Reset();
+		}
 
+		if (GetInputState().IsDown(F_INPUT_KEY_ESC))
+			Terminate();
+	}
+
+	virtual void BeginRender() override
+	{
+		m_GpuThread.Wait();
+	}
+
+	virtual void Render(FWindow* pWindow, const FStepInfo& StepInfo) override
+	{
+		// Render
+		{
 			static FGpuCommand_PageFlip PageFlipCommand;
 
 			// Render main window
+			if (pWindow == m_MainWindow)
 			{
 				static FGpuCommand_Clear ClearCommand;
 				ClearCommand.ClearColor(FColor128f(1.0f, 0.5f, 0.25f, 1.0f));
@@ -90,7 +103,7 @@ public:
 			}
 
 			// Render secondary window
-			if (m_SecondaryWindow)
+			if (pWindow == m_SecondaryWindow)
 			{
 				static FGpuCommand_Clear ClearCommand;
 				ClearCommand.ClearColor(FColor128f(0.25f, 0.5f, 1.0f, 1.0f));
@@ -103,35 +116,31 @@ public:
 				m_GpuThread.Submit(pContext, &CommandBufferDesc);
 			}
 		}
+	}
 
-		if (m_bCloseSecondary)
-		{
-			m_GpuThread.Wait();
-			m_SecondaryWindow.Reset();
-		}
-
-		if (GetInputState().IsDown(F_INPUT_KEY_ESC))
+	virtual void OnWindowClose(FWindow* pWindow) override
+	{
+		if (pWindow == m_MainWindow)
 			Terminate();
+		else if (pWindow == m_SecondaryWindow)
+			m_bCloseSecondary = true;
 	}
 
-	void OnCloseMainWindow()
-	{
-		Terminate();
-	}
+	virtual void OnWindowExposed(FWindow*) override { }
+	virtual void OnWindowFocusChanged(FWindow*, bool bFocus) override { }
+	virtual void OnWindowResize(FWindow*, const ivec2& NewSize) override { }
+	virtual void OnDropFile(FWindow*, const FPath& File) override { }
+	virtual void OnDropText(FWindow*, const FString& Text) override { }
 
-	void OnCloseSecondaryWindow()
-	{
-		m_bCloseSecondary = true;
-	}
-
+private:
 	FSharedPtr<FWindow> m_MainWindow;
 	FSharedPtr<FWindow> m_SecondaryWindow;
 	FGpuThread m_GpuThread;
-	bool m_bCloseSecondary;
+	bool m_bCloseSecondary = false;
 };
 
 int FMain(int nArgs, const char** ppArgs)
 {
-	FTestApplication App;
+	static FTestApplication App;
 	return App.Main(nArgs, ppArgs);
 }

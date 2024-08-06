@@ -74,6 +74,8 @@ int FApplication::Main(int nArgs, const char** ppArgs)
 		Update(m_StepInfo);
 
 		// Render windows
+		BeginRender();
+
 		for (int i = m_Windows.GetNum(); i--;)
 		{
 			FSharedPtr<FWindow> Window = m_Windows[i].Lock();
