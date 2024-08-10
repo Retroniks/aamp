@@ -1,4 +1,4 @@
-Import(PathJoin(PathDir(ModuleFilename()), "../../bam.lua"))
+Import("../../bam.lua")
 
 AddUnit(".")
 
