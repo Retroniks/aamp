@@ -303,7 +303,7 @@ template <typename T, uint TMemAlignment>
 void FArray<T, TMemAlignment>::Append(const std::initializer_list<T>& InitializerList)
 {
 	if (InitializerList.size() > 0)
-		Append(InitializerList.begin(), InitializerList.size());
+		Append(InitializerList.begin(), (int)InitializerList.size());
 }
 
 // ----------------------------------------------------------------
