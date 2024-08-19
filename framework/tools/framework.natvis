@@ -109,9 +109,95 @@
 			<Item Name="[Weak Count]" Condition="m_pRefCount != 0">m_pRefCount->m_Weak.m_Value</Item>
 		</Expand>
 	</Type>
+	<Type Name="FVector2&lt;float&gt;">
+		<Expand HideRawView="1">
+			<Item Name="x">x</Item>
+			<Item Name="y">y</Item>
+			<CustomListItems MaxItemsPerView="1">
+				<Variable Name="k" InitialValue="x*x + y*y"/>
+				<Variable Name="n" InitialValue="k * 0.5f"/>
+				<Variable Name="i" InitialValue="0x5F3759DF - ((*(unsigned int *)&amp;k) &gt;&gt; 1)"/>
+				<If Condition="k != 0">
+					<Exec>k = *(float *)&amp;i</Exec>
+					<Exec>k = k * (1.5f - (n * k * k))</Exec>
+					<Exec>k = k * (1.5f - (n * k * k))</Exec>
+					<Exec>k = k * (1.5f - (n * k * k))</Exec>
+					<Item Name="[Length]">1.0f / k</Item>
+				</If>
+				<If Condition="k == 0">
+					<Item Name="[Length]">0.0f</Item>
+				</If>
+			</CustomListItems>
+		</Expand>
+	</Type>
+	<Type Name="FVector2&lt;double&gt;">
+		<Expand HideRawView="1">
+			<Item Name="x">x</Item>
+			<Item Name="y">y</Item>
+			<CustomListItems MaxItemsPerView="1">
+				<Variable Name="k" InitialValue="x*x + y*y"/>
+				<Variable Name="n" InitialValue="k * 0.5"/>
+				<Variable Name="i" InitialValue="0x5FE6EB50C7B537A9 - ((*(unsigned long long *)&amp;k) &gt;&gt; 1)"/>
+				<If Condition="k != 0">
+					<Exec>k = *(double *)&amp;i</Exec>
+					<Exec>k = k * (1.5 - (n * k * k))</Exec>
+					<Exec>k = k * (1.5 - (n * k * k))</Exec>
+					<Exec>k = k * (1.5 - (n * k * k))</Exec>
+					<Item Name="[Length]">1.0 / k</Item>
+				</If>
+				<If Condition="k == 0">
+					<Item Name="[Length]">0.0</Item>
+				</If>
+			</CustomListItems>
+		</Expand>
+	</Type>
+	<Type Name="FVector3&lt;float&gt;">
+		<Expand HideRawView="1">
+			<Item Name="x">x</Item>
+			<Item Name="y">y</Item>
+			<Item Name="z">z</Item>
+			<CustomListItems MaxItemsPerView="1">
+				<Variable Name="k" InitialValue="x*x + y*y + z*z"/>
+				<Variable Name="n" InitialValue="k * 0.5f"/>
+				<Variable Name="i" InitialValue="0x5F3759DF - ((*(unsigned int *)&amp;k) &gt;&gt; 1)"/>
+				<If Condition="k != 0">
+					<Exec>k = *(float *)&amp;i</Exec>
+					<Exec>k = k * (1.5f - (n * k * k))</Exec>
+					<Exec>k = k * (1.5f - (n * k * k))</Exec>
+					<Exec>k = k * (1.5f - (n * k * k))</Exec>
+					<Item Name="[Length]">1.0f / k</Item>
+				</If>
+				<If Condition="k == 0">
+					<Item Name="[Length]">0.0f</Item>
+				</If>
+			</CustomListItems>
+		</Expand>
+	</Type>
+	<Type Name="FVector3&lt;double&gt;">
+		<Expand HideRawView="1">
+			<Item Name="x">x</Item>
+			<Item Name="y">y</Item>
+			<Item Name="z">z</Item>
+			<CustomListItems MaxItemsPerView="1">
+				<Variable Name="k" InitialValue="x*x + y*y + z*z"/>
+				<Variable Name="n" InitialValue="k * 0.5"/>
+				<Variable Name="i" InitialValue="0x5FE6EB50C7B537A9 - ((*(unsigned long long *)&amp;k) &gt;&gt; 1)"/>
+				<If Condition="k != 0">
+					<Exec>k = *(double *)&amp;i</Exec>
+					<Exec>k = k * (1.5 - (n * k * k))</Exec>
+					<Exec>k = k * (1.5 - (n * k * k))</Exec>
+					<Exec>k = k * (1.5 - (n * k * k))</Exec>
+					<Item Name="[Length]">1.0 / k</Item>
+				</If>
+				<If Condition="k == 0">
+					<Item Name="[Length]">0.0</Item>
+				</If>
+			</CustomListItems>
+		</Expand>
+	</Type>
 	<Type Name="FMatrix4x4&lt;float&gt;">
 		<DisplayString>{{{(float*)m_c[0],4na}, {(float*)m_c[1],4na}, {(float*)m_c[2],4na}, {(float*)m_c[3],4na}}}</DisplayString>
-		<Expand>
+		<Expand HideRawView="1">
 			<Item Name="[0]">(float*)m_c[0],4na</Item>
 			<Item Name="[1]">(float*)m_c[1],4na</Item>
 			<Item Name="[2]">(float*)m_c[2],4na</Item>
@@ -120,7 +206,7 @@
 	</Type>
 	<Type Name="FMatrix4x4&lt;double&gt;">
 		<DisplayString>{{{(double*)m_c[0],4na}, {(double*)m_c[1],4na}, {(double*)m_c[2],4na}, {(double*)m_c[3],4na}}}</DisplayString>
-		<Expand>
+		<Expand HideRawView="1">
 			<Item Name="[0]">(double*)m_c[0],4na</Item>
 			<Item Name="[1]">(double*)m_c[1],4na</Item>
 			<Item Name="[2]">(double*)m_c[2],4na</Item>
