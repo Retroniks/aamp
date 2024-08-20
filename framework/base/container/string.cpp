@@ -357,7 +357,7 @@ FString FStringTools::FormatSizeAutomatic(uint64 Bytes)
 	if (iUnit == 0)
 		return FStringFormat("%i %s", (int)Bytes, ppUnits[iUnit]);
 	else
-		return FStringFormat("%.2f %s", fp32(Size), ppUnits[iUnit]);
+		return FStringFormat("%.2f %s", Size, ppUnits[iUnit]);
 }
 
 // ----------------------------------------------------------------
@@ -374,7 +374,7 @@ FString FStringTools::FormatTimeAutomatic(const FTime& ElapsedTime)
 	else if (ElapsedTime < 60.0)
 	{
 		// Seconds
-		return FStringFormat("%.02f seconds", fp32(ElapsedTime));
+		return FStringFormat("%.02f seconds", ElapsedTime);
 	}
 	else if (ElapsedTime < 3600.0)
 	{
