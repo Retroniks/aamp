@@ -218,14 +218,14 @@ function GenerateVisualStudioProject(name, source_path, user_filters, buildinfo)
 
 				-- add output info
 				local output = buildinfo["exe_base"] .. target.settings.config_ext .. config.settings.config_ext .. ".exe"
-				WriteLine(vcxproj, '    <NMakeOutput>%s</NMakeOutput>', "$(ProjectDir)\\" .. WinPath(output))
+				WriteLine(vcxproj, '    <NMakeOutput>%s</NMakeOutput>', "$(ProjectDir)" .. WinPath(output))
 
 				-- add debug setup
-				local working_directory = WinPath(buildinfo["workingdirectory"] or "$(ProjectDir)")
+				local working_dir = WinPath(buildinfo["working_dir"] or "$(ProjectDir)")
 
 				WriteLine( vcxproj, '    <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>' )
 				WriteLine( vcxproj, '    <LocalDebuggerCommand>$(NMakeOutput)</LocalDebuggerCommand>' )
-				WriteLine( vcxproj, '    <LocalDebuggerWorkingDirectory>' .. working_directory .. '</LocalDebuggerWorkingDirectory>' )
+				WriteLine( vcxproj, '    <LocalDebuggerWorkingDirectory>' .. working_dir .. '</LocalDebuggerWorkingDirectory>' )
 				WriteLine( vcxproj, '    <LocalDebuggerCommandArguments>' .. buildinfo["exe_args"] .. '</LocalDebuggerCommandArguments>' )	-- TODO: hardcoded for game debugging
 				WriteLine( vcxproj, '  </PropertyGroup>' )
 			end
@@ -260,18 +260,17 @@ function GenerateVisualStudioProject(name, source_path, user_filters, buildinfo)
 	WriteLine(filters, '<?xml version="1.0" encoding="utf-8"?>')
 	WriteLine(filters, '<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">')
 
+	local filterPathStart = 2 + #PathJoin(source_path, "")
 	local dirs = {}
 	for _,filepath in pairs(files) do
-		filepath = string.gsub(filepath, source_path, "")
-		local dir = PathDir(filepath)
+		local dir = PathDir(filepath:sub(filterPathStart))
 		GetDirs(dir, dirs)
 	end
 
 	WriteLine(filters, '  <ItemGroup>')
 	for dir,_ in pairs(dirs) do
-		local dirw = WinPath(dir)
-		if dirw ~= "" then
-			WriteLine(filters, '    <Filter Include="%s">', dirw)
+		if dir ~= "" then
+			WriteLine(filters, '    <Filter Include="%s">', WinPath(dir))
 			WriteLine(filters, '      <UniqueIdentifier>{%s}</UniqueIdentifier>', RandomGuid())
 			WriteLine(filters, '    </Filter>')
 		end
@@ -281,8 +280,7 @@ function GenerateVisualStudioProject(name, source_path, user_filters, buildinfo)
 
 	for _,filepath in pairs(files) do
 		local itemtype = GetItemType(filepath)
-		local filepath2 = string.gsub(filepath, source_path, "")
-		local dir = WinPath(PathDir(filepath2))
+		local dir = PathDir(filepath:sub(filterPathStart))
 
 		WriteLine(filters, '    <%s Include="%s">', itemtype, WinPath(filepath))
 		WriteLine(filters, '      <Filter>%s</Filter>', WinPath(dir))
@@ -293,7 +291,6 @@ function GenerateVisualStudioProject(name, source_path, user_filters, buildinfo)
 	WriteLine(filters, '</Project>')
 
 	filters:close()
-
 
 	return project
 end
