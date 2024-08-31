@@ -155,7 +155,6 @@ const FInputState& FApplication::GetInputState() const
 void FApplication::CreateFileLogger(const char* pExePath)
 {
 	FPath LogPath = FPath::ConstructFilename(pExePath);
-	LogPath.StripDirectories();
 	LogPath.SetFileExtension("log");
 
 	if (m_FileLogger.Open(LogPath))
