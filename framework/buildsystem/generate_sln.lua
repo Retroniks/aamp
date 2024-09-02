@@ -136,6 +136,9 @@ function GenerateVisualStudioProject(name, source_path, user_filters, buildinfo)
 	local default_filters = { "*.h", "*.inl", "*.c", "*.cpp", "*.lua", "*.natvis", "*.re" }
 	local filename = name .. ".vcxproj"
 
+	-- make path relative to bam file
+	source_path = PathJoin(ModulePath(), source_path)
+
 	project = {}
 	project["guid"] = RandomGuid()
 	project["name"] = name
@@ -200,11 +203,19 @@ function GenerateVisualStudioProject(name, source_path, user_filters, buildinfo)
 	if buildinfo then
 		project['build'] = buildinfo.build
 
+		local bam_path = WinPath(PathJoin(ModulePath(), buildinfo["bam"]))
+		local bam_script_path = WinPath(PathJoin(ModulePath(), buildinfo["script"]))
+
+		local working_dir = "$(ProjectDir)"
+		if buildinfo["working_dir"] then
+			working_dir = WinPath(PathJoin(ModulePath(), buildinfo["working_dir"]))
+		end
+
 		for tid,target in pairs(BuildSystem.targets) do
 			for cid,config in pairs(BuildSystem.configs) do
 				local preprocess_defines, include_search_path = GenerateNMakeInfo(tid, cid)
 		
-				local cmd_base = WinPath(buildinfo["bam"]) .. " config=" .. cid .. " target=" .. tid .. " -s " .. WinPath(buildinfo["script"]) .. " --win-msvc-mode " .. buildinfo.bam_args
+				local cmd_base = bam_path .. " config=" .. cid .. " target=" .. tid .. " -s " .. bam_script_path .. " --win-msvc-mode " .. buildinfo.bam_args
 				local cmd_build = cmd_base
 				local cmd_clean = cmd_base .. " -c"
 				local cmd_rebuild = cmd_base .. " -f"
@@ -217,12 +228,10 @@ function GenerateVisualStudioProject(name, source_path, user_filters, buildinfo)
 				WriteLine( vcxproj, '    <NMakeIncludeSearchPath>%s</NMakeIncludeSearchPath>', include_search_path )
 
 				-- add output info
-				local output = buildinfo["exe_base"] .. target.settings.config_ext .. config.settings.config_ext .. ".exe"
-				WriteLine(vcxproj, '    <NMakeOutput>%s</NMakeOutput>', "$(ProjectDir)" .. WinPath(output))
+				local output_path = WinPath(buildinfo["exe_base"] .. target.settings.config_ext .. config.settings.config_ext .. ".exe")
+				WriteLine(vcxproj, '    <NMakeOutput>%s</NMakeOutput>', "$(ProjectDir)" .. output_path)
 
 				-- add debug setup
-				local working_dir = WinPath(buildinfo["working_dir"] or "$(ProjectDir)")
-
 				WriteLine( vcxproj, '    <DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>' )
 				WriteLine( vcxproj, '    <LocalDebuggerCommand>$(NMakeOutput)</LocalDebuggerCommand>' )
 				WriteLine( vcxproj, '    <LocalDebuggerWorkingDirectory>' .. working_dir .. '</LocalDebuggerWorkingDirectory>' )
@@ -292,6 +301,8 @@ function GenerateVisualStudioProject(name, source_path, user_filters, buildinfo)
 
 	filters:close()
 
+	print("> Added " .. #files .. " files to project")
+
 	return project
 end
 
@@ -346,4 +357,6 @@ function GenerateVisualStudioSolution(name, projects)
 	WriteLine( sln, 'EndGlobal' )
 
 	sln:close()
+
+	print("> Added " .. #projects.. " projects to solution")
 end
