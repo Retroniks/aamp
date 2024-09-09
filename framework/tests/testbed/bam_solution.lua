@@ -1,17 +1,16 @@
 Import("../../bam.lua")
-
 AddUnit(".")
 
 local info = {
-	bam = "../../../tools/bam",
+	bam = "../../tools/bam",
 	bam_args = "",
 	build = true,
-	script = "../bam.lua",
+	script = "bam.lua",
 	exe_base = "../testbed",
 	exe_args = ""
 }
 
 local projects = {}
-table.insert(projects, GenerateVisualStudioProject("libframework", "../../../", {}, info))
+table.insert(projects, GenerateVisualStudioProject("libframework", "../../", {}, info))
 
 GenerateVisualStudioSolution("testbed", projects)

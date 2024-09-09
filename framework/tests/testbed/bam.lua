@@ -1,5 +1,3 @@
 Import("../../bam.lua")
-
-AddUnit("../testbed")
-
+AddUnit(".")
 BuildUnits()
