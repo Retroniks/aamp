@@ -72,8 +72,10 @@ namespace FMath
 	F_INLINE int64 RoundToInt64(fp32 x) { return int64(std::round(x)); } // 2024-07-28 - std::llround() is 50x slower in VS2024 with AVX2
 	// Round to nearest integer
 	F_INLINE int64 RoundToInt64(fp64 x) { return int64(std::round(x)); } // 2024-07-28 - std::llround() is 50x slower in VS2024 with AVX2
-	// Computes the next highest power of 2 for a 32-bit integer.
-	uint32 CeilPowerOfTwo(uint32);
+	// Ceil to the next highest power of 2 for a 32-bit integer
+	F_INLINE uint32 CeilPowerOfTwo(uint32);
+	// Floor to the next lower power of 2 for a 32-bit integer
+	F_INLINE uint32 FloorPowerOfTwo(uint32);
 
 	// ----------------------------------------------------------------
 	// Comparison
@@ -214,10 +216,41 @@ namespace FMath
 };
 
 // ----------------------------------------------------------------
+// Function:	CeilPowerOfTwo
+// Description: N/A
+// ----------------------------------------------------------------
+F_INLINE uint32 FMath::CeilPowerOfTwo(uint32 x)
+{
+	x--;
+	x |= x >> 1;
+	x |= x >> 2;
+	x |= x >> 4;
+	x |= x >> 8;
+	x |= x >> 16;
+	x++;
+	return x;
+}
+
+// ----------------------------------------------------------------
+// Function:	FloorPowerOfTwo
+// Description: N/A
+// ----------------------------------------------------------------
+F_INLINE uint32 FMath::FloorPowerOfTwo(uint32 x)
+{
+	x |= x >> 1;
+	x |= x >> 2;
+	x |= x >> 4;
+	x |= x >> 8;
+	x |= x >> 16;
+	x -= x >> 1;
+	return x;
+}
+
+// ----------------------------------------------------------------
 // Function:	SinCos
 // Description: N/A
 // ----------------------------------------------------------------
-void FMath::SinCos(fp32 x, fp32& rSin, fp32& rCos)
+F_INLINE void FMath::SinCos(fp32 x, fp32& rSin, fp32& rCos)
 {
 	rSin = std::sin(x);
 	rCos = std::cos(x);
@@ -227,7 +260,7 @@ void FMath::SinCos(fp32 x, fp32& rSin, fp32& rCos)
 // Function:	SinCos
 // Description: N/A
 // ----------------------------------------------------------------
-void FMath::SinCos(fp64 x, fp64& rSin, fp64& rCos)
+F_INLINE void FMath::SinCos(fp64 x, fp64& rSin, fp64& rCos)
 {
 	rSin = std::sin(x);
 	rCos = std::cos(x);
@@ -238,7 +271,7 @@ void FMath::SinCos(fp64 x, fp64& rSin, fp64& rCos)
 // Description: Linear interpolation
 // ----------------------------------------------------------------
 template <typename T1, typename T2>
-T1 FMath::Lerp(const T1& a, const T1& b, T2 t)
+F_INLINE T1 FMath::Lerp(const T1& a, const T1& b, T2 t)
 {
 	return T1(a + t * (b - a));
 }
@@ -248,7 +281,7 @@ T1 FMath::Lerp(const T1& a, const T1& b, T2 t)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-T FMath::Step(T Edge, T Value)
+F_INLINE T FMath::Step(T Edge, T Value)
 {
 	return Value >= Edge ? T(1) : T(0);
 }
@@ -258,7 +291,7 @@ T FMath::Step(T Edge, T Value)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-T FMath::SinStep(T Min, T Max, T Value)
+F_INLINE T FMath::SinStep(T Min, T Max, T Value)
 {
 	if (Value <= Min)
 		return T(0);
@@ -274,7 +307,7 @@ T FMath::SinStep(T Min, T Max, T Value)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-T FMath::BoingStep(T Min, T Max, T Value)
+F_INLINE T FMath::BoingStep(T Min, T Max, T Value)
 {
 	if (Value <= Min)
 		return T(0);
@@ -290,7 +323,7 @@ T FMath::BoingStep(T Min, T Max, T Value)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-T FMath::SmoothStep(T Min, T Max, T Value)
+F_INLINE T FMath::SmoothStep(T Min, T Max, T Value)
 {
 	if (Value <= Min)
 		return T(0);
@@ -306,7 +339,7 @@ T FMath::SmoothStep(T Min, T Max, T Value)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-T FMath::SmootherStep(T Min, T Max, T Value)
+F_INLINE T FMath::SmootherStep(T Min, T Max, T Value)
 {
 	if (Value <= Min)
 		return T(0);
