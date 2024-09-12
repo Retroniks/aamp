@@ -25,7 +25,7 @@
 #include <framework/ui/extended/ui_messagebox.h>
 #include <framework/ui/extended/ui_diskbrowser.h>
 #include <framework/graphics/text/textprocessor.h>
-#include "common/common.h"
+#include "../common/common.h"
 #include "channelview.h"
 #include "mainframe.h"
 #include "aamp_gui.h"

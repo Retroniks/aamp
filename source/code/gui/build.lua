@@ -1,17 +1,17 @@
 Unit:Using("../common")
-Unit:Using("../framework/ui")
-Unit:Using("../framework/app")
-Unit:Using("../framework/graphics/renderer")
-Unit:Using("../framework/driver/base_sdl")
-Unit:Using("../framework/driver/app_sdl")
-Unit:Using("../framework/driver/input_stub")
-Unit:Using("../framework/driver/input_sdl")
-Unit:Using("../framework/driver/gpu_stub")
-Unit:Using("../framework/driver/gpu_opengl_sdl")
-Unit:Using("../framework/driver/audio_stub")
-Unit:Using("../framework/driver/audio_sdl")
-Unit:Using("../framework/driver/audio_miniaudio")
-Unit:Using("../framework/driver/audio_portaudio")
+Unit:Using("../../../framework/ui")
+Unit:Using("../../../framework/app")
+Unit:Using("../../../framework/graphics/renderer")
+Unit:Using("../../../framework/driver/base_sdl")
+Unit:Using("../../../framework/driver/app_sdl")
+Unit:Using("../../../framework/driver/input_stub")
+Unit:Using("../../../framework/driver/input_sdl")
+Unit:Using("../../../framework/driver/gpu_stub")
+Unit:Using("../../../framework/driver/gpu_opengl_sdl")
+Unit:Using("../../../framework/driver/audio_stub")
+Unit:Using("../../../framework/driver/audio_sdl")
+Unit:Using("../../../framework/driver/audio_miniaudio")
+Unit:Using("../../../framework/driver/audio_portaudio")
 
 function Unit:Init()
 	self.executable = true
@@ -35,7 +35,7 @@ function Unit:PostBuild(output)
 			AddJob(
 				dest,
 				"copy " .. output .. " -> " .. dest,
-				"..\\bin\\wincopy.bat " .. WinPath(output) .. " " .. WinPath(PathDir(dest)) .. " " .. WinPath(dest),
+				WinPath("source/bin/wincopy.bat " .. output .. " " .. PathDir(dest) .. " " .. dest),
 				output
 			)
 		else
