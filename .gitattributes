@@ -1,0 +1,5 @@
+# Generated from .hgeol by hg-gui
+
+**.bat text eol=crlf
+**.txt text eol=crlf
+** text eol=lf
