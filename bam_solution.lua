@@ -10,7 +10,7 @@ local info_cli = {
 	script = "bam.lua",
 	exe_base = "aamp_cli",
 	exe_args = "",
-	workingdirectory = "source"
+	working_dir = "source/data/"
 }
 
 local info_gui = {
@@ -20,12 +20,12 @@ local info_gui = {
 	script = "bam.lua",
 	exe_base = "aamp",
 	exe_args = "",
-	workingdirectory = "source"
+	working_dir = "source/data/"
 }
 
 local projects = {}
 --table.insert(projects, GenerateVisualStudioProject("aamp_cli", "source/code", {}, info_cli))
 table.insert(projects, GenerateVisualStudioProject("aamp", "source/code", {}, info_gui))
-table.insert(projects, GenerateVisualStudioProject("framework", "framework", {}, info_gui))
+table.insert(projects, GenerateVisualStudioProject("framework", "framework", {}, nil))
 
 GenerateVisualStudioSolution("aamp", projects)
