@@ -26,6 +26,18 @@ function table.contains(table, element)
 end
 
 -- -----------------------------------------------------------------
+-- Function:	table.size
+-- Description: N/A
+-- -----------------------------------------------------------------
+function table.size(table, element)
+	local n = 0
+	for k, v in pairs(table) do
+		n = n + 1
+	end
+	return n
+end
+
+-- -----------------------------------------------------------------
 -- Function:	string.split
 -- Description: N/A
 -- -----------------------------------------------------------------

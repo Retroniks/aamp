@@ -172,8 +172,8 @@ function GenerateVisualStudioProject(name, source_path, user_filters, buildinfo)
 	WriteLine( vcxproj, '  </ItemGroup>' )
 
 	WriteLine( vcxproj, '  <ItemGroup>' )
-	for _,filepath in pairs( files ) do
-		local filepathw = WinPath( PathJoin( "", filepath ) )
+	for _,filepath in pairs(files) do
+		local filepathw = WinPath(PathJoin("", filepath))
 		local itemtype = GetItemType( filepath )
 		WriteLine( vcxproj, '    <%s Include="%s" />', itemtype, filepathw )
 	end

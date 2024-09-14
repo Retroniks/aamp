@@ -111,13 +111,18 @@ function BuildUnits()
 		local split_targets = string.split(ScriptArgs["target"], ",")
 		for _,v in ipairs(split_targets) do
 			if BuildSystem.targets[v] == nil then
-				print("BuildSystem: target '" .. v .. "' does not exist")
+				print("buildsystem: target '" .. v .. "' does not exist")
 				return
 			end
 			table.insert(target_names, v)
 		end
+	elseif table.size(BuildSystem.targets) == 1 then
+		for k,v in pairs(BuildSystem.targets) do
+			table.insert(target_names, k)
+			print("buildsystem: default target '" .. k .. "'")
+		end
 	else
-		print("BuildSystem: no targets provided. syntax: target=<name>[,<name2>,...]")
+		print("buildsystem: no targets provided. syntax: target=<name>[,<name2>,...]")
 		return
 	end
 
@@ -126,13 +131,13 @@ function BuildUnits()
 		local split_configs = string.split(ScriptArgs["config"], ",")
 		for _,v in ipairs(split_configs) do
 			if BuildSystem.configs[v] == nil then
-				print("BuildSystem: config '" .. v .. "' does not exist")
+				print("buildsystem: config '" .. v .. "' does not exist")
 				return
 			end
 			table.insert(config_names, v)
 		end
 	else
-		print("BuildSystem: no configs provided. syntax: config=<name>[,<name2>,...]")
+		print("buildsystem: no configs provided. syntax: config=<name>[,<name2>,...]")
 		return
 	end
 
