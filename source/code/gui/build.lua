@@ -32,10 +32,11 @@ function Unit:PostBuild(output)
 		local dest = PathJoin(PathJoin(_bam_path, self.postcopy), PathFilename(output))
 
 		if family == "windows" and ScriptArgs["norcedit"] ~= "1" then
+			local command_path = PathJoin(ModulePath(), "source/bin/wincopy.bat")
 			AddJob(
 				dest,
 				"copy " .. output .. " -> " .. dest,
-				WinPath("source/bin/wincopy.bat " .. output .. " " .. PathDir(dest) .. " " .. dest),
+				WinPath(command_path .. " " .. output .. " " .. PathDir(dest) .. " " .. dest),
 				output
 			)
 		else
