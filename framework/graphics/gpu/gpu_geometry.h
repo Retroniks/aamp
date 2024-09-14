@@ -27,10 +27,13 @@ public:
 	struct LVertexAttrib
 	{
 		uint32 m_ByteOffset;
-		uint32 m_nComponents : 4;
-		uint32 m_DataType : 4;
+		uint32 m_nComponents : 8;
+		uint32 m_DataType : 8;
 		uint32 m_bNormalize : 1;
+		uint32 m_bDeclared : 1;
+		uint32 _padding_ : 14;
 	};
+	static_assert(sizeof(LVertexAttrib) == 8);
 
 	~FGpuGeometry();
 

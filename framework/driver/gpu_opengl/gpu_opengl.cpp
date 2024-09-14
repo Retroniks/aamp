@@ -945,9 +945,8 @@ void FGpuContext_OpenGL::ReplicateAttrib(const FGpuGeometry* pGeometry, const FG
 		for (int i = 0; i < F_GPU_MAX_VATTRIB; i++)
 		{
 			const FGpuGeometry::LVertexAttrib& VertexAttrib = pGeometry->m_VertexAttribs[i];
-			F_ASSERT_STATIC(sizeof(VertexAttrib) == 8);
 
-			if ((const uint64&)VertexAttrib > 0 && (VertexAttribUsageMask & (1<<i)))
+			if (VertexAttrib.m_bDeclared && (VertexAttribUsageMask & F_BIT(i)))
 			{
 				const pint ByteOffset = VertexAttrib.m_ByteOffset + pGeometry->GetVertexBuffer()->m_ByteOffset;
 				const auto DataType = TranslateDataType((FGpuDataType)VertexAttrib.m_DataType);

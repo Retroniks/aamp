@@ -102,13 +102,13 @@ void FGpuGeometry::Destroy()
 // ----------------------------------------------------------------
 void FGpuGeometry::DeclareVertexAttrib(FGpuVertexAttrib iAttrib, int ByteOffset, int nComponents, FGpuDataType DataType, bool bNormalize)
 {
-	LVertexAttrib Attrib;
-	Attrib.m_ByteOffset = ByteOffset;
-	Attrib.m_nComponents = nComponents;
-	Attrib.m_DataType = DataType;
-	Attrib.m_bNormalize = bNormalize;
+	LVertexAttrib& rAttrib = m_VertexAttribs[iAttrib];
 
-	m_VertexAttribs[iAttrib] = Attrib;
+	rAttrib.m_ByteOffset = ByteOffset;
+	rAttrib.m_nComponents = nComponents;
+	rAttrib.m_DataType = DataType;
+	rAttrib.m_bNormalize = bNormalize;
+	rAttrib.m_bDeclared = true;
 }
 
 // ----------------------------------------------------------------

@@ -69,7 +69,7 @@ public:
 	// Set scissor rectangle
 	void SetScissorRect(const ivec2& Min, const ivec2& Max);
 	// Set bit mask to enable/disable certain vertex attribute. Default is all bit set
-	void SetVertexAttribUsageMask(int Mask) { m_VertexAttribUsageMask = Mask; }
+	void SetVertexAttribUsageMask(uint32 Mask) { m_VertexAttribUsageMask = Mask; }
 	// Enable flag
 	void Enable(FGpuAttributeFlag Flag) { m_Flags |= Flag; }
 	// Disable flag
