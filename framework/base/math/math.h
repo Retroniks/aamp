@@ -77,6 +77,9 @@ namespace FMath
 	// Floor to the next lower power of 2 for a 32-bit integer
 	F_INLINE uint32 FloorPowerOfTwo(uint32);
 
+	// Returns 1 - fractional part
+	template <typename T> F_INLINE T FracReverse(const T x) { return T(1.0) - FMath::Frac(x); }
+
 	// ----------------------------------------------------------------
 	// Comparison
 
