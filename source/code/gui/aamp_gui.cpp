@@ -101,11 +101,11 @@ bool AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Op
 		FStyleSheet::LTypeFaceLoader TypeFaceLoader = FStyleSheet::LTypeFaceLoader::MemberConstruct<LThisClass, &LThisClass::LoadTypeFace>(this);
 
 		m_StyleSheet.Reset(new FStyleSheet);
-		if (!m_StyleSheet->Load("ui/default.uistyle", BitmapLoader, TypeFaceLoader))
+		if (!m_StyleSheet->Load("default.uistyle", BitmapLoader, TypeFaceLoader))
 			return false;
 
 		FPropertyMapStringKey MainFrameLayout;
-		if (!LoadPropertyMap("ui/layout/main.ui", MainFrameLayout))
+		if (!LoadPropertyMap("layout/main.ui", MainFrameLayout))
 			return false;
 
 		m_Canvas.Reset(new FDefaultCanvas(256));
@@ -148,7 +148,7 @@ bool AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Op
 	MainWindowInfo.m_bResizeContent = true;
 	MainWindowInfo.m_GpuContextInfo.m_ClassName = "OpenGL3Drv";
 	MainWindowInfo.m_GpuContextInfo.m_SwapInterval = 1;
-	MainWindowInfo.m_Icon.Read("ui/app/icon.png");
+	MainWindowInfo.m_Icon.Read("app/icon.png");
 
 	m_MainWindow = CreateWindow(MainWindowInfo);
 	m_MainWindow->SetCallbacks(this);
@@ -157,7 +157,7 @@ bool AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Op
 		return false;
 
 	// Load shaders
-	m_MainWindow->GetGpuContext()->LoadPrograms("ui/shader/");
+	m_MainWindow->GetGpuContext()->LoadPrograms("shader/");
 
 	// Create render context
 	m_RenderContext.Reset(new FRenderContext);
@@ -401,7 +401,7 @@ void AModulePlayerGUIApp::SetPreferences(const FPropertyMapStringKey& Preference
 bool AModulePlayerGUIApp::LoadPreferences()
 {
 	// Read template
-	if (!LoadPropertyMap("ui/preferences_template.upf", m_PreferencesTemplate))
+	if (!LoadPropertyMap("preferences_template.upf", m_PreferencesTemplate))
 		return false;
 
 	// Generate default preferences
@@ -633,7 +633,7 @@ bool AModulePlayerGUIApp::ApplyAudioDriverChanges()
 // ----------------------------------------------------------------
 void AModulePlayerGUIApp::LoadLayouts()
 {
-	const auto Files = g_LayeredFileSystem.Collect("ui/layout/persistent/*.ui");
+	const auto Files = g_LayeredFileSystem.Collect("layout/persistent/*.ui");
 	for (const auto& File : Files)
 		F_VERIFY(m_UserInterface->LoadLayout(File));
 }
