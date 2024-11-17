@@ -83,6 +83,7 @@ of a device for the duration of active stream using those devices
 #include "pa_ringbuffer.h"
 #include "pa_trace.h"
 #include "pa_win_waveformat.h"
+#include "pa_win_version.h"
 
 #include "pa_win_wdmks.h"
 
@@ -163,12 +164,17 @@ Default is to use the pin category.
 #define DYNAMIC_GUID(data) {data}
 #define _NTRTL_ /* Turn off default definition of DEFINE_GUIDEX */
 #undef DEFINE_GUID
+#ifdef DECLSPEC_SELECTANY
+#define PA_DECLSPEC_SELECTANY DECLSPEC_SELECTANY
+#else
+#define PA_DECLSPEC_SELECTANY
+#endif
 #if defined(__clang__) || (defined(_MSVC_TRADITIONAL) && !_MSVC_TRADITIONAL) /* clang-cl and new msvc preprocessor: avoid too many arguments error */
-    #define DEFINE_GUID(n, ...) EXTERN_C const GUID n = {__VA_ARGS__}
+    #define DEFINE_GUID(n, ...) EXTERN_C const GUID PA_DECLSPEC_SELECTANY n = {__VA_ARGS__}
     #define DEFINE_GUID_THUNK(n, ...) DEFINE_GUID(n, __VA_ARGS__)
     #define DEFINE_GUIDEX(n) DEFINE_GUID_THUNK(n, STATIC_##n)
 #else
-    #define DEFINE_GUID(n, data) EXTERN_C const GUID n = {data}
+    #define DEFINE_GUID(n, data) EXTERN_C const GUID PA_DECLSPEC_SELECTANY n = {data}
     #define DEFINE_GUID_THUNK(n, data) DEFINE_GUID(n, data)
     #define DEFINE_GUIDEX(n) DEFINE_GUID_THUNK(n, STATIC_##n)
 #endif /* __clang__, !_MSVC_TRADITIONAL */
@@ -649,28 +655,8 @@ static BOOL IsDeviceTheSame(const PaWinWdmDeviceInfo* pDev1,
 
 static BOOL IsEarlierThanVista()
 {
-/*
-NOTE: GetVersionEx() is deprecated as of Windows 8.1 and can not be used to reliably detect
-versions of Windows higher than Windows 8 (due to manifest requirements for reporting higher versions).
-Microsoft recommends switching to VerifyVersionInfo (available on Win 2k and later), however GetVersionEx
-is faster, for now we just disable the deprecation warning.
-See: https://msdn.microsoft.com/en-us/library/windows/desktop/ms724451(v=vs.85).aspx
-See: http://www.codeproject.com/Articles/678606/Part-Overcoming-Windows-s-deprecation-of-GetVe
-*/
-#pragma warning (disable : 4996) /* use of GetVersionEx */
-
-    OSVERSIONINFO osvi;
-    osvi.dwOSVersionInfoSize = sizeof(osvi);
-    if (GetVersionEx(&osvi) && osvi.dwMajorVersion<6)
-    {
-        return TRUE;
-    }
-    return FALSE;
-
-#pragma warning (default : 4996)
+    return (PaWinUtil_GetOsVersion() < paOsVersionWindowsVistaServer2008);
 }
-
-
 
 static void MemoryBarrierDummy(void)
 {
@@ -6600,31 +6586,46 @@ static PaError PaPinRenderSubmitHandler_WaveCyclic(PaProcessThreadInfo* pInfo, u
 static PaError PaPinCaptureEventHandler_WaveRTEvent(PaProcessThreadInfo* pInfo, unsigned eventIndex)
 {
     unsigned long pos;
-    unsigned realInBuf;
-    unsigned frameCount;
+    unsigned frameCount = 0;
+    unsigned bytesToRead;
     PaWinWdmIOInfo* pCapture = &pInfo->stream->capture;
     const unsigned halfInputBuffer = pCapture->hostBufferSize >> 1;
     PaWinWdmPin* pin = pCapture->pPin;
-    DATAPACKET* packet = 0;
 
     /* Get hold of current ADC position */
     pin->fnAudioPosition(pin, &pos);
-    /* Wrap it (robi: why not use hw latency compensation here ?? because pos then gets _way_ off from
-    where it should be, i.e. at beginning or half buffer position. Why? No idea.)  */
-
     pos %= pCapture->hostBufferSize;
-    /* Then realInBuf will point to "other" half of double buffer */
-    realInBuf = pos < halfInputBuffer ? 1U : 0U;
-
-    packet = pInfo->stream->capture.packets + realInBuf;
+    pos -= pos % pCapture->bytesPerFrame;
 
     /* Call barrier (or dummy) */
     pin->fnMemBarrier();
 
-    /* Put it in queue */
-    frameCount = PaUtil_WriteRingBuffer(&pInfo->stream->ringBuffer, packet->Header.Data, pCapture->framesPerBuffer);
-
-    pInfo->capturePackets[pInfo->captureHead & cPacketsArrayMask].packet = packet;
+    /* Read all the data available at ring host buffer and push to intermediate ring buffer "queue" */
+    bytesToRead = (pCapture->hostBufferSize + pos - pCapture->lastPosition) % pCapture->hostBufferSize;
+    if (bytesToRead > 0)
+    {
+        unsigned bytesToRead_Step1 = min(bytesToRead, pCapture->hostBufferSize - pCapture->lastPosition);
+        unsigned framesToRead_Step1 = bytesToRead_Step1 / pCapture->bytesPerFrame;
+        unsigned frameCount_Step1 = PaUtil_WriteRingBuffer(&pInfo->stream->ringBuffer,
+            pCapture->hostBuffer + pCapture->lastPosition,
+            framesToRead_Step1);
+        frameCount += frameCount_Step1;
+        pCapture->lastPosition = (pCapture->lastPosition + frameCount_Step1 * pCapture->bytesPerFrame) % pCapture->hostBufferSize;
+        if (bytesToRead_Step1 < bytesToRead && frameCount_Step1 == framesToRead_Step1)
+        {
+            /* If the first step above does not move bytesToRead_Step1, do not run the code below.
+               The code below assumes the first write is complete. If it is not complete
+               bytesToRead_Step2 is not computed correctly, and the code does not account
+               for hostBuffer overrun since lastPosition may not be zero.
+             */
+            unsigned bytesToRead_Step2 = bytesToRead - bytesToRead_Step1;
+            unsigned frameCount_Step2 = PaUtil_WriteRingBuffer(&pInfo->stream->ringBuffer,
+                pCapture->hostBuffer + pCapture->lastPosition,
+                bytesToRead_Step2 / pCapture->bytesPerFrame);
+            pCapture->lastPosition = (pCapture->lastPosition + frameCount_Step2 * pCapture->bytesPerFrame) % pCapture->hostBufferSize;
+            frameCount += frameCount_Step2;
+        }
+    }
 
     PA_HP_TRACE((pInfo->stream->hLog, "Capture event (WaveRT): idx=%u head=%u (pos = %4.1lf%%, frames=%u)", realInBuf, pInfo->captureHead, (pos * 100.0 / pCapture->hostBufferSize), frameCount));
 
@@ -6639,7 +6640,7 @@ static PaError PaPinCaptureEventHandler_WaveRTPolled(PaProcessThreadInfo* pInfo,
     unsigned long pos;
     unsigned bytesToRead;
     PaWinWdmIOInfo* pCapture = &pInfo->stream->capture;
-    const unsigned halfInputBuffer = pCapture->hostBufferSize>>1;
+    const unsigned halfInputBuffer = pCapture->hostBufferSize >> 1;
     PaWinWdmPin* pin = pInfo->stream->capture.pPin;
 
     /* Get hold of current ADC position */
@@ -6650,7 +6651,7 @@ static PaError PaPinCaptureEventHandler_WaveRTPolled(PaProcessThreadInfo* pInfo,
     pos += pin->hwLatency;
     pos %= pCapture->hostBufferSize;
     /* Need to align position on frame boundary */
-    pos &= ~(pCapture->bytesPerFrame - 1);
+    pos = (pos / pCapture->bytesPerFrame) * pCapture->bytesPerFrame;
 
     /* Call barrier (or dummy) */
     pin->fnMemBarrier();
@@ -6702,7 +6703,7 @@ static PaError PaPinRenderEventHandler_WaveRTEvent(PaProcessThreadInfo* pInfo, u
     /* Wrap it */
     pos %= pRender->hostBufferSize;
     /* And align it, not sure its really needed though */
-    pos &= ~(pRender->bytesPerFrame - 1);
+    pos = (pos / pRender->bytesPerFrame) * pRender->bytesPerFrame;
     /* Then realOutBuf will point to "other" half of double buffer */
     realOutBuf = pos < halfOutputBuffer ? 1U : 0U;
 
@@ -6739,7 +6740,7 @@ static PaError PaPinRenderEventHandler_WaveRTPolled(PaProcessThreadInfo* pInfo, 
     /* Wrap it */
     pos %= pRender->hostBufferSize;
     /* And align it, not sure its really needed though */
-    pos &= ~(pRender->bytesPerFrame - 1);
+    pos = (pos / pRender->bytesPerFrame) * pRender->bytesPerFrame;
 
     if (pInfo->priming)
     {
