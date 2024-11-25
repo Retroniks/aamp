@@ -27,17 +27,13 @@ enum
 	F_INPUT_SCANCODE_KEYBOARD_START		= F_INPUT_SCANCODE_JOYSTICK_START + F_INPUT_SCANCODE_JOYSTICK_NUM,
 	F_INPUT_SCANCODE_KEYBOARD_NUM		= 128,
 
-	F_INPUT_VALUE_ZERO					= 0x0000,
-	F_INPUT_VALUE_HALF					= 0x7FFF,
-	F_INPUT_VALUE_ONE					= 0xFFFF,
-
 	F_INPUT_INVALID_WINDOW				= -1,
 };
 
 // Install flags
 enum FInputInstallFlag
 {
-	F_INPUT_FLAG_GAMECONTROLLER			= F_BIT(0),
+	F_INPUT_FLAG_GAMEPAD				= F_BIT(0),
 	F_INPUT_FLAG_FOCUS_CLICKTHROUGH		= F_BIT(1),
 };
 
@@ -195,7 +191,7 @@ class FInputEventScanCode
 {
 public:
 	// Construct event
-	void Construct(FInputScanCode ScanCode, uint16 Value, uint8 Flags);
+	void Construct(FInputScanCode ScanCode, fp32 Value, uint8 Flags);
 
 	// Returns true if the scan code was pressed
 	int IsPress() const { return m_Flags & F_INPUT_FLAG_PRESS; }
@@ -216,14 +212,12 @@ public:
 	// Returns the actual scan code
 	FInputScanCode GetScanCode() const { return m_ScanCode; }
 	// Returns the analog value of the scan code
-	uint16 GetValue() const { return m_Value; }
-	// Returns the analog value of the scan code
-	fp32 GetValuef() const { return m_Value / 65535.0f; }
+	fp32 GetValue() const { return m_Value; }
 
 private:
 	FInputScanCode m_ScanCode : 16;
-	uint16 m_Value;
 	uint8 m_Flags;
+	fp32 m_Value;
 };
 
 // ----------------------------------------------------------------
@@ -253,7 +247,7 @@ class FInputEvent
 {
 public:
 	// Construct scan code event
-	void ConstructScanCodeEvent(int iDevice, int hWindow, FInputScanCode ScanCode, uint16 Value, uint8 Flags);
+	void ConstructScanCodeEvent(int iDevice, int hWindow, FInputScanCode ScanCode, fp32 Value, uint8 Flags);
 	// Construct text event
 	void ConstructTextEvent(int iDevice, int hWindow, const char Char);
 	// Construct text event
@@ -320,16 +314,12 @@ public:
 	bool IsReleased(FInputScanCode ScanCode, int iDevice = 0) const;
 	// Returns true if any of the keyboard modifiers (ctrl, alt, shift) is down
 	bool IsModifierDown(int iDevice = 0) const;
-	// Returns the value of the specified key in [0, 65535]
-	uint16 GetValue(FInputScanCode ScanCode, int iDevice = 0) const;
 	// Returns the value of the specified key in [0, 1]
-	fp32 GetValuef(FInputScanCode ScanCode, int iDevice = 0) const;
+	fp32 GetValue(FInputScanCode ScanCode, int iDevice = 0) const;
 	// Returns the mouse cursor position
 	ivec2 GetMousePosition(int iDevice = 0) const;
 	// Returns the mouse cursor movement
-	ivec2 GetMouseMovement(int iDevice = 0) const;
-	// Returns the mouse cursor movement in floating point
-	vec2 GetMouseMovementf(int iDevice = 0) const;
+	vec2 GetMouseMovement(int iDevice = 0) const;
 
 	// Add an event to the queue
 	void AddEvent(const FInputEvent&);
@@ -339,9 +329,9 @@ public:
 	void ClearEvents();
 
 	// Update mouse movement
-	void UpdateMouse(int iDevice, int hWindow, const ivec2& Position, const ivec2& Movement);
+	void UpdateMouse(int iDevice, int hWindow, const vec2& Position, const vec2& Movement);
 	// Update scan code state
-	void UpdateScanCode(int iDevice, int hWindow, FInputScanCode ScanCode, uint16 Value, int ForcePressOrRelease = 0);
+	void UpdateScanCode(int iDevice, int hWindow, FInputScanCode ScanCode, fp32 Value, int ForcePressOrRelease = 0);
 
 	// Start emitting char repeat events if enabled
 	void RepeatStart(int iDevice, int hWindow, char Char);
@@ -365,7 +355,7 @@ private:
 	uint32 m_Frame;
 
 	uint32 m_ScanCodeFrame[F_INPUT_MAX_SCANCODES][F_INPUT_MAX_DEVICES];
-	uint16 m_ScanCodeValue[F_INPUT_MAX_SCANCODES][F_INPUT_MAX_DEVICES];
+	fp32 m_ScanCodeValue[F_INPUT_MAX_SCANCODES][F_INPUT_MAX_DEVICES];
 	uint8 m_ScanCodeState[F_INPUT_MAX_SCANCODES][F_INPUT_MAX_DEVICES];
 };
 

@@ -7,8 +7,8 @@
 #if defined F_PLATFORM_WINDOWS
 #	include <framework/driver/base_win/windows_h_pre.h>
 #endif
-#include <SDL2/SDL.h>
-#include <SDL2/SDL_opengl.h>
+#include <SDL3/SDL.h>
+#include <SDL3/SDL_opengl.h>
 #if defined F_PLATFORM_WINDOWS
 #	include <framework/driver/base_win/windows_h_post.h>
 #endif
@@ -97,7 +97,7 @@ void FGpuContext_OpenGL_SDL::Destroy()
 	LSuperClass::Destroy();
 
 	if (m_pSDLGLContext)
-		SDL_GL_DeleteContext(m_pSDLGLContext);
+		SDL_GL_DestroyContext(m_pSDLGLContext);
 
 	m_pSDLGLContext = nullptr;
 	m_pSDLWindow = nullptr;

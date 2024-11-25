@@ -4,13 +4,11 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
-#include <SDL2/SDL.h>
+#include <SDL3/SDL.h>
 #include <framework/base/time/stepinfo.h>
 #include "inputdrv_sdl.h"
 
 F_CLASS_REGISTER_EX(FInputDriver_SDL, "InputDrv");
-
-F_ASSERT_STATIC(F_INPUT_MAX_TEXT_LENGTH >= SDL_TEXTINPUTEVENT_TEXT_SIZE);
 
 // ----------------------------------------------------------------
 // Function:	TranslateSDLScanCode
@@ -100,8 +98,8 @@ static int TranslateSDLScanCode(SDL_Scancode Scancode)
 // ----------------------------------------------------------------
 bool FInputDriver_SDL::Install(int Flags)
 {
-	if (Flags & F_INPUT_FLAG_GAMECONTROLLER)
-		SDL_Init(SDL_INIT_GAMECONTROLLER);
+	if (Flags & F_INPUT_FLAG_GAMEPAD)
+		SDL_Init(SDL_INIT_GAMEPAD);
 
 	if (Flags & F_INPUT_FLAG_FOCUS_CLICKTHROUGH)
 		SDL_SetHint(SDL_HINT_MOUSE_FOCUS_CLICKTHROUGH, "1");
@@ -115,7 +113,7 @@ bool FInputDriver_SDL::Install(int Flags)
 // ----------------------------------------------------------------
 void FInputDriver_SDL::ShowSystemMouseCursor()
 {
-	SDL_ShowCursor(1);
+	SDL_ShowCursor();
 }
 
 // ----------------------------------------------------------------
@@ -124,7 +122,7 @@ void FInputDriver_SDL::ShowSystemMouseCursor()
 // ----------------------------------------------------------------
 void FInputDriver_SDL::HideSystemMouseCursor()
 {
-	SDL_ShowCursor(0);
+	SDL_HideCursor();
 }
 
 // ----------------------------------------------------------------
@@ -146,35 +144,35 @@ bool FInputDriver_SDL::HandleSDLEvent(const SDL_Event& Event)
 
 	switch (Event.type)
 	{
-		case SDL_TEXTINPUT:
+		case SDL_EVENT_TEXT_INPUT:
 			InputEvent.ConstructTextEvent(0, Event.text.windowID, Event.text.text);
 			m_State->AddEvent(InputEvent);
 			return true;
-		case SDL_KEYUP:
-		case SDL_KEYDOWN:
+		case SDL_EVENT_KEY_UP:
+		case SDL_EVENT_KEY_DOWN:
 		{
-			const int ScanCode = TranslateSDLScanCode(Event.key.keysym.scancode);
+			const int ScanCode = TranslateSDLScanCode(Event.key.scancode);
 			if (ScanCode != -1)
 			{
-				if (Event.type == SDL_KEYDOWN)
+				if (Event.type == SDL_EVENT_KEY_DOWN)
 				{
-					m_State->UpdateScanCode(0, Event.key.windowID, (FInputScanCode)ScanCode, F_INPUT_VALUE_ONE);
+					m_State->UpdateScanCode(0, Event.key.windowID, (FInputScanCode)ScanCode, 1.0f);
 
 					if (Event.key.repeat)
 					{
-						InputEvent.ConstructScanCodeEvent(0, Event.key.windowID, (FInputScanCode)ScanCode, F_INPUT_VALUE_ONE, F_INPUT_FLAG_PRESS | F_INPUT_FLAG_REPEAT);
+						InputEvent.ConstructScanCodeEvent(0, Event.key.windowID, (FInputScanCode)ScanCode, 1.0f, F_INPUT_FLAG_PRESS | F_INPUT_FLAG_REPEAT);
 						m_State->AddEvent(InputEvent);
 					}
 				}
-				else if (Event.type == SDL_KEYUP)
-					m_State->UpdateScanCode(0, Event.key.windowID, (FInputScanCode)ScanCode, F_INPUT_VALUE_ZERO);
+				else if (Event.type == SDL_EVENT_KEY_UP)
+					m_State->UpdateScanCode(0, Event.key.windowID, (FInputScanCode)ScanCode, 0.0f);
 			}
 			return true;
 		}
-		case SDL_MOUSEMOTION:
-			m_State->UpdateMouse(Event.motion.which, Event.motion.windowID, ivec2(Event.motion.x, Event.motion.y), ivec2(Event.motion.xrel, Event.motion.yrel));
+		case SDL_EVENT_MOUSE_MOTION:
+			m_State->UpdateMouse(Event.motion.which, Event.motion.windowID, vec2(Event.motion.x, Event.motion.y), vec2(Event.motion.xrel, Event.motion.yrel));
 			return true;
-		case SDL_MOUSEWHEEL:
+		case SDL_EVENT_MOUSE_WHEEL:
 			if (Event.wheel.y > 0)
 			{
 				m_State->UpdateScanCode(0, Event.wheel.windowID, F_INPUT_MOUSE_WHEEL_POS, Event.wheel.y, F_INPUT_FLAG_PRESS);
@@ -186,15 +184,15 @@ bool FInputDriver_SDL::HandleSDLEvent(const SDL_Event& Event)
 				m_State->UpdateScanCode(0, Event.wheel.windowID, F_INPUT_MOUSE_WHEEL_NEG, 0, F_INPUT_FLAG_RELEASE);
 			}
 			return true;
-		case SDL_MOUSEBUTTONUP:
-		case SDL_MOUSEBUTTONDOWN:
+		case SDL_EVENT_MOUSE_BUTTON_DOWN:
+		case SDL_EVENT_MOUSE_BUTTON_UP:
 		{
 			// Swap middle button (scroll) and right button
-			uint8 Button = Event.button.button;
+			int Button = Event.button.button;
 			if (Button == 2 || Button == 3)
 				Button ^= 1;
 
-			const uint16 Value = Event.type == SDL_MOUSEBUTTONDOWN ? F_INPUT_VALUE_ONE : F_INPUT_VALUE_ZERO;
+			const fp32 Value = Event.type == SDL_EVENT_MOUSE_BUTTON_DOWN ? 1.0f : 0.0f;
 			m_State->UpdateScanCode(Event.button.which,	Event.button.windowID, FInputScanCode(F_INPUT_MOUSE_0 + Button - 1), Value);
 
 			return true;

@@ -1,4 +1,4 @@
-Unit:Using("../../sdk/SDL2")
+Unit:Using("../../sdk/SDL3")
 
 function Unit:Patch(settings)
 	self:DefaultPatch(settings)

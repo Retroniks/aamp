@@ -4,7 +4,7 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
-#include <SDL2/SDL.h>
+#include <SDL3/SDL.h>
 #include <framework/base/container/array.h>
 #include <framework/base/system/system.h>
 #include <framework/base/concurrency/mutex.h>
@@ -32,7 +32,7 @@ public:
 	virtual FArray<FAudioApiInfo> EnumerateAPI() const override { return FArray<FAudioApiInfo>(); }
 
 private:
-	SDL_AudioDeviceID m_hDevice;
+	SDL_AudioStream* m_pStream = nullptr;
 };
 
 F_CLASS_REGISTER_EX(FAudioDriver_SDL, "SDLAudioDrv");
@@ -41,19 +41,25 @@ F_CLASS_REGISTER_EX(FAudioDriver_SDL, "SDLAudioDrv");
 // Function:	SDLAudioCallback
 // Description: Heart
 // ----------------------------------------------------------------
-static void SDLAudioCallback(void* pUserData, uint8* pOutputBuffer, int nBytes)
+static void SDLAudioCallback(void* pUserData, SDL_AudioStream* pStream, int RequiredAmount, int TotalAmount)
 {
-	const int nFrames = nBytes >> 3;
+	if (RequiredAmount > 0)
+	{
+		const int nFrames = RequiredAmount >> 3;
+		fp32* pMixBuffer = FAllocStackAligned(fp32, RequiredAmount, 32);
 
-	FAudioDriver_SDL* pAudioDrv = (FAudioDriver_SDL*)pUserData;
-	pAudioDrv->GetMixer().Mix((fp32*)pOutputBuffer, nFrames, true);
+		FAudioDriver_SDL* pAudioDrv = (FAudioDriver_SDL*)pUserData;
+		pAudioDrv->GetMixer().Mix(pMixBuffer, nFrames, true);
+
+		SDL_PutAudioStreamData(pStream, pMixBuffer, RequiredAmount); 
+	}
 }
 
 // ----------------------------------------------------------------
 // Function:	FAudioDriver
 // Description: N/A
 // ----------------------------------------------------------------
-FAudioDriver_SDL::FAudioDriver_SDL() : m_hDevice(0)
+FAudioDriver_SDL::FAudioDriver_SDL()
 {
 }
 
@@ -72,36 +78,42 @@ FAudioDriver_SDL::~FAudioDriver_SDL()
 // ----------------------------------------------------------------
 bool FAudioDriver_SDL::Install(const FAudioInitInfo& InitInfo)
 {
-	F_ASSERT(InitInfo.m_nChannels == 2);
+	if (InitInfo.m_nChannels != 2)
+	{
+		FLog::Error("[SDLAudioDrv] Only 2 channels (stereo) supported");
+		return false;
+	}
 
 	// Init SDL audio subsystem
-	SDL_Init(SDL_INIT_AUDIO);
+	if (SDL_Init(SDL_INIT_AUDIO) == false)
+	{
+		FLog::Error("[SDLAudioDrv] SDL_Init(SDL_INIT_AUDIO) failed with error message '%s'", SDL_GetError());
+		return false;
+	}
 
-	// Setup audio format
-	SDL_AudioSpec AudioSpecDesired;
-	SDL_AudioSpec AudioSpecObtained;
-	FMemory::Zero(AudioSpecDesired);
-	FMemory::Zero(AudioSpecObtained);
-
-	AudioSpecDesired.freq = 48000;
-	AudioSpecDesired.samples = FMath::CeilPowerOfTwo(AudioSpecDesired.freq * 10 / 1000); // ~10 ms
-	AudioSpecDesired.format = AUDIO_F32;
-	AudioSpecDesired.callback = SDLAudioCallback;
-	AudioSpecDesired.channels = InitInfo.m_nChannels;
-	AudioSpecDesired.userdata = this;
+	// Set desired audio spec
+	SDL_AudioSpec AudioSpec;
+	SDL_GetAudioDeviceFormat(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &AudioSpec, nullptr);
+	AudioSpec.format = SDL_AUDIO_F32;
+	AudioSpec.channels = InitInfo.m_nChannels;
 
 	// Open device
-	m_hDevice = SDL_OpenAudioDevice(nullptr, false, &AudioSpecDesired, &AudioSpecObtained, SDL_AUDIO_ALLOW_FREQUENCY_CHANGE | SDL_AUDIO_ALLOW_SAMPLES_CHANGE);
-	if (m_hDevice == 0)
+	m_pStream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &AudioSpec, SDLAudioCallback, this );
+	if (m_pStream == nullptr)
 	{
 		FLog::Error("[SDLAudioDrv] SDL_OpenAudioDevice failed with error message '%s'", SDL_GetError());
 		return false;
 	}
 
-	FLog::Info("[SDLAudioDrv] Installed successfully (API: %s, Sample Rate: %i Hz, Buffer Size: %i)", SDL_GetCurrentAudioDriver(), AudioSpecObtained.freq, AudioSpecObtained.samples);
+	// Get obtained audio spec
+	int BufferSizeFrames = -1;
+	SDL_GetAudioDeviceFormat(SDL_GetAudioStreamDevice(m_pStream), &AudioSpec, &BufferSizeFrames);
+
+	const int Latency = 1000LL * BufferSizeFrames / AudioSpec.freq;
+	FLog::Info("[SDLAudioDrv] Installed successfully (API: %s, Sample Rate: %i Hz, Buffer Size: %i, Latency: %i ms)", SDL_GetCurrentAudioDriver(), AudioSpec.freq, BufferSizeFrames, Latency);
 
 	// Initialize mixer
-	m_Mixer.Initialize(AudioSpecDesired.channels, AudioSpecObtained.freq);
+	m_Mixer.Initialize(AudioSpec.channels, AudioSpec.freq);
 
 	return true;
 }
@@ -112,10 +124,10 @@ bool FAudioDriver_SDL::Install(const FAudioInitInfo& InitInfo)
 // ----------------------------------------------------------------
 void FAudioDriver_SDL::Uninstall()
 {
-	SDL_PauseAudioDevice(m_hDevice, true);
-	SDL_CloseAudioDevice(m_hDevice);
+	SDL_PauseAudioStreamDevice(m_pStream);
+	SDL_DestroyAudioStream(m_pStream);
 
-	m_hDevice = 0;
+	m_pStream = 0;
 }
 
 // ----------------------------------------------------------------
@@ -128,7 +140,7 @@ void FAudioDriver_SDL::Start()
 	{
 		m_Mixer.ResetSampleClock();
 
-		SDL_PauseAudioDevice(m_hDevice, false);
+		SDL_ResumeAudioStreamDevice(m_pStream);
 	}
 }
 
@@ -138,7 +150,7 @@ void FAudioDriver_SDL::Start()
 // ----------------------------------------------------------------
 void FAudioDriver_SDL::Stop()
 {
-	SDL_PauseAudioDevice(m_hDevice, true);
+	SDL_PauseAudioStreamDevice(m_pStream);
 }
 
 // ----------------------------------------------------------------
@@ -147,5 +159,5 @@ void FAudioDriver_SDL::Stop()
 // ----------------------------------------------------------------
 bool FAudioDriver_SDL::IsStarted()
 {
-	return SDL_GetAudioDeviceStatus(m_hDevice) == SDL_AUDIO_PLAYING;
+	return SDL_AudioDevicePaused(SDL_GetAudioStreamDevice(m_pStream)) == false;
 }

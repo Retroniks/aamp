@@ -38,8 +38,10 @@
 // alloca
 #if defined F_COMPILER_CL
 #	define FAllocStack(Type, Num) (Type*)_alloca(Num * sizeof(Type))
+#	define FAllocStackAligned(Type, Num, Alignment) (Type*)(((pint)_alloca(Num * sizeof(Type) + Alignment - 1) + (Alignment - 1)) & ~(Alignment - 1))
 #else
 #	define FAllocStack(Type, Num) (Type*)__builtin_alloca(Num * sizeof(Type))
+#	define FAllocStackAligned(Type, Num, Alignment) (Type*)__builtin_alloca_with_align(Num * sizeof(Type), 8 * Alignment)
 #endif
 
 #define F_ALLOW_PLACEMENT_NEW() \

@@ -528,15 +528,15 @@ bool FPropertyWidgetFloat::OnMouseMove(const FInputState& InputState)
 {
 	if (m_bLocked)
 	{
-		const ivec2& MouseMovement = InputState.GetMouseMovement();
+		const vec2& MouseMovement = InputState.GetMouseMovement();
 
 		fp32 Delta;
 		fp32 Value = 0.0f;
 
 		if (FMath::Abs(MouseMovement[0]) > FMath::Abs(MouseMovement[1]))
-			Delta = (fp32)MouseMovement[0];
+			Delta = MouseMovement[0];
 		else
-			Delta = (fp32)MouseMovement[1];
+			Delta = MouseMovement[1];
 
 		if (m_bMouseQuadric)
 			Delta = FMath::Sign(Delta) * Delta * Delta;

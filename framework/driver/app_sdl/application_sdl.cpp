@@ -4,7 +4,7 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
-#include <SDL2/SDL.h>
+#include <SDL3/SDL.h>
 #include <framework/app/application.h>
 #include <framework/base/system/system.h>
 #include <framework/driver/input_sdl/inputdrv_sdl.h>
@@ -19,24 +19,21 @@
 // Function:	SDLEventFilter
 // Description: N/A
 // ----------------------------------------------------------------
-static int SDLEventFilter(void* pUserdata, SDL_Event* pEvent)
+static bool SDLEventFilter(void* pUserdata, SDL_Event* pEvent)
 {
-	if (pEvent->type == SDL_WINDOWEVENT)
+	if (pEvent->type == SDL_EVENT_WINDOW_RESIZED || pEvent->type == SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED)
 	{
-		FWindow_SDL* pWindow = (FWindow_SDL*)SDL_GetWindowData(SDL_GetWindowFromID(pEvent->window.windowID), "FWindow");
+		SDL_Window* pSDLWindow = SDL_GetWindowFromID(pEvent->window.windowID);
+		FWindow_SDL* pWindow = (FWindow_SDL*)SDL_GetPointerProperty(SDL_GetWindowProperties(pSDLWindow), "FWindow", nullptr);
 		if (pWindow && pWindow->m_bResizeContent)
 		{
 			pWindow->OnEvent(pEvent->window);
+			static_cast<FApplication*>(pUserdata)->Render(pWindow, FStepInfo());
 
-			if (pEvent->window.event == SDL_WINDOWEVENT_RESIZED || pEvent->window.event == SDL_WINDOWEVENT_SIZE_CHANGED)
-			{
-				static_cast<FApplication*>(pUserdata)->Render(pWindow, FStepInfo());
-
-				// I really do not know why this sleep is needed, but it fixes rendering glitches when resizing the window.
-				// What also work is to dispatch all GL commands on this thread.
-				// Note: NVIDIA only
-				//FSystem::ThreadSleep(1.0f / 120.0f);
-			}
+			// I really do not know why this sleep is needed, but it fixes rendering glitches when resizing the window.
+			// What also work is to dispatch all GL commands on this thread.
+			// Note: NVIDIA only
+			//FSystem::ThreadSleep(1.0f / 120.0f);
 
 			return 0;
 		}
@@ -54,18 +51,15 @@ bool FApplication::Initialize(int nArgs, const char** ppArgs, LOptions Options)
 {
 	// Log version	
 	{
-		SDL_version CompiledVersion;
-		SDL_version RuntimeVersion;
-
-		SDL_VERSION(&CompiledVersion);
-		SDL_GetVersion(&RuntimeVersion);
+		constexpr int CompiledVersion = SDL_VERSION;
+		const int RuntimeVersion = SDL_GetVersion();
 
 		FLog::Info("[SDLApp] SDL version %d.%d.%d (runtime %d.%d.%d)",
-			CompiledVersion.major, CompiledVersion.minor, CompiledVersion.patch,
-			RuntimeVersion.major, RuntimeVersion.minor, RuntimeVersion.patch
+			SDL_VERSIONNUM_MAJOR(CompiledVersion), SDL_VERSIONNUM_MINOR(CompiledVersion), SDL_VERSIONNUM_MICRO(CompiledVersion),
+			SDL_VERSIONNUM_MAJOR(RuntimeVersion), SDL_VERSIONNUM_MINOR(RuntimeVersion), SDL_VERSIONNUM_MICRO(RuntimeVersion)
 		);
 
-		F_ASSERT_MSG(CompiledVersion.major == RuntimeVersion.major && CompiledVersion.minor == RuntimeVersion.minor, "sdl2.dll version mismatch");
+		F_ASSERT_MSG(CompiledVersion == RuntimeVersion, "sdl2.dll version mismatch");
 	}
 
 	// Init SDL video subsystem
@@ -105,34 +99,30 @@ void FApplication::Update(const FStepInfo&)
 
 	while (SDL_PollEvent(&Event))
 	{
-		switch (Event.type)
+		if (Event.type == SDL_EVENT_QUIT || Event.type == SDL_EVENT_TERMINATING)
 		{
-		case SDL_QUIT:
-		case SDL_APP_TERMINATING:
 			Terminate();
-			break;
-		case SDL_WINDOWEVENT:
+		}
+		else if (Event.type >= SDL_EVENT_WINDOW_FIRST && Event.type <= SDL_EVENT_WINDOW_LAST)
 		{
-			FWindow_SDL* pWindow = (FWindow_SDL*)SDL_GetWindowData(SDL_GetWindowFromID(Event.window.windowID), "FWindow");
+			SDL_Window* pSDLWindow = SDL_GetWindowFromID(Event.window.windowID);
+			FWindow_SDL* pWindow = (FWindow_SDL*)SDL_GetPointerProperty(SDL_GetWindowProperties(pSDLWindow), "FWindow", nullptr);
 #if defined WINDOW_RESIZE_HACK
 			if (pWindow && !pWindow->m_bResizeContent)
 #endif
 				pWindow->OnEvent(Event.window);
 			break;
 		}
-#if SDL_VERSION_ATLEAST(2,0,5)
-		case SDL_DROPBEGIN:
-		case SDL_DROPFILE:
-		case SDL_DROPTEXT:
-		case SDL_DROPCOMPLETE:
+		else if (Event.type >= SDL_EVENT_DROP_FILE && Event.type <= SDL_EVENT_DROP_POSITION)
 		{
-			FWindow_SDL* pWindow = (FWindow_SDL*)SDL_GetWindowData(SDL_GetWindowFromID(Event.drop.windowID), "FWindow");
+			SDL_Window* pSDLWindow = SDL_GetWindowFromID(Event.drop.windowID);
+			FWindow_SDL* pWindow = (FWindow_SDL*)SDL_GetPointerProperty(SDL_GetWindowProperties(pSDLWindow), "FWindow", nullptr);
 			if (pWindow)
 				pWindow->OnDropEvent(Event.drop);
 			break;
 		}
-#endif
-		default:
+		else
+		{
 			// Feed input driver
 			pInputDrv->HandleSDLEvent(Event);
 		}
@@ -157,7 +147,8 @@ FSharedPtr<FWindow> FApplication::CreateWindow(const FWindowInfo& Info)
 // ----------------------------------------------------------------
 FSharedPtr<FWindow> FApplication::GetWindowFromHandle(int hWindow) const
 {
-	FClass* pWindow = (FWindow*)SDL_GetWindowData(SDL_GetWindowFromID(hWindow), "FWindow");
+	SDL_Window* pSDLWindow = SDL_GetWindowFromID(hWindow);
+	FWindow* pWindow = (FWindow*)SDL_GetPointerProperty(SDL_GetWindowProperties(pSDLWindow), "FWindow", nullptr);
 	if (pWindow)
 		pWindow->GetThis();
 

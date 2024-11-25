@@ -4,7 +4,7 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
-#include <SDL2/SDL.h>
+#include <SDL3/SDL.h>
 #include <framework/base/system/system.h>
 #include <framework/base/concurrency/mutex.h>
 #include <framework/base/concurrency/thread.h>
@@ -26,7 +26,7 @@ void FSystem::PlatformInitialize()
 void FSystem::PlatformInitialize2()
 {
 	// Retrieve system info
-	m_SystemInfo->m_nHardwareThreads = SDL_GetCPUCount();
+	m_SystemInfo->m_nHardwareThreads = SDL_GetNumLogicalCPUCores();
 }
 
 // ----------------------------------------------------------------
@@ -140,16 +140,16 @@ static int SDLThreadMain(void* pData)
 	switch (pThreadData->m_Priority)
 	{
 	case FThread::LPriority::LOW:
-		SDL_SetThreadPriority(SDL_THREAD_PRIORITY_LOW);
+		SDL_SetCurrentThreadPriority(SDL_THREAD_PRIORITY_LOW);
 		break;
 	case FThread::LPriority::NORMAL:
-		SDL_SetThreadPriority(SDL_THREAD_PRIORITY_NORMAL);
+		SDL_SetCurrentThreadPriority(SDL_THREAD_PRIORITY_NORMAL);
 		break;
 	case FThread::LPriority::HIGH:
-		SDL_SetThreadPriority(SDL_THREAD_PRIORITY_HIGH);
+		SDL_SetCurrentThreadPriority(SDL_THREAD_PRIORITY_HIGH);
 		break;
 	case FThread::LPriority::CRITICAL:
-		SDL_SetThreadPriority(SDL_THREAD_PRIORITY_TIME_CRITICAL);
+		SDL_SetCurrentThreadPriority(SDL_THREAD_PRIORITY_TIME_CRITICAL);
 		break;
 	}
 	
@@ -222,7 +222,7 @@ void FThread::Terminate(bool bWait)
 
 struct FMutexImpl
 {
-	SDL_mutex* m_pMutex;
+	SDL_Mutex* m_pMutex;
 };
 
 // ----------------------------------------------------------------
@@ -277,7 +277,7 @@ void FMutex::Unlock() const
 
 struct FConditionImpl
 {
-	SDL_cond* m_pCond;
+	SDL_Condition* m_pCond;
 };
 
 // ----------------------------------------------------------------
@@ -288,7 +288,7 @@ FCondition::FCondition()
 {
 	F_ASSERT_STATIC(sizeof(FConditionImpl) < sizeof(m_aImplData));
 	FPlacementNew<FConditionImpl>(m_aImplData);
-	GetImpl()->m_pCond = SDL_CreateCond();
+	GetImpl()->m_pCond = SDL_CreateCondition();
 }
 
 // ----------------------------------------------------------------
@@ -297,7 +297,7 @@ FCondition::FCondition()
 // ----------------------------------------------------------------
 FCondition::~FCondition()
 {
-	SDL_DestroyCond(GetImpl()->m_pCond);
+	SDL_DestroyCondition(GetImpl()->m_pCond);
 	GetImpl()->~FConditionImpl();
 }
 
@@ -307,7 +307,7 @@ FCondition::~FCondition()
 // ----------------------------------------------------------------
 void FCondition::Wait(const FMutex& Mutex)
 {
-	SDL_CondWait(GetImpl()->m_pCond, Mutex.GetImpl()->m_pMutex);
+	SDL_WaitCondition(GetImpl()->m_pCond, Mutex.GetImpl()->m_pMutex);
 }
 
 // ----------------------------------------------------------------
@@ -316,7 +316,7 @@ void FCondition::Wait(const FMutex& Mutex)
 // ----------------------------------------------------------------
 void FCondition::WaitTimeout(const FMutex& Mutex, int TimeoutMsec)
 {
-	SDL_CondWaitTimeout(GetImpl()->m_pCond, Mutex.GetImpl()->m_pMutex, TimeoutMsec);
+	SDL_WaitConditionTimeout(GetImpl()->m_pCond, Mutex.GetImpl()->m_pMutex, TimeoutMsec);
 }
 
 // ----------------------------------------------------------------
@@ -325,7 +325,7 @@ void FCondition::WaitTimeout(const FMutex& Mutex, int TimeoutMsec)
 // ----------------------------------------------------------------
 void FCondition::Signal()
 {
-	SDL_CondSignal(GetImpl()->m_pCond);
+	SDL_SignalCondition(GetImpl()->m_pCond);
 }
 
 // ----------------------------------------------------------------
@@ -334,5 +334,5 @@ void FCondition::Signal()
 // ----------------------------------------------------------------
 void FCondition::Broadcast()
 {
-	SDL_CondBroadcast(GetImpl()->m_pCond);
+	SDL_BroadcastCondition(GetImpl()->m_pCond);
 }

@@ -4,7 +4,7 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
-#include <SDL2/SDL.h>
+#include <SDL3/SDL.h>
 #include <framework/base/system/filesystem.h>
 #include <framework/graphics/gpu/gpu_context.h>
 #include "window_sdl.h"
@@ -106,7 +106,7 @@ ivec2 FWindow_SDL::GetDrawableSize() const
 {
 	int Width = 0;
 	int Height = 0;
-	SDL_GL_GetDrawableSize(m_pSDLWindow, &Width, &Height);
+	SDL_GetWindowSizeInPixels(m_pSDLWindow, &Width, &Height);
 	return ivec2(Width, Height);
 }
 
@@ -147,35 +147,33 @@ void FWindow_SDL::Create(const FWindowInfo& Info)
 	if (Info.m_FramebufferType == FWindowFramebufferType::GPU)
 		Flags |= SDL_WINDOW_OPENGL;
 
-	// Create window
 	m_bResizeContent = Info.m_bResizeContent;
-	m_pSDLWindow = SDL_CreateWindow(
-		Info.m_Caption.GetPtr(),
-		Info.m_bCentered ? SDL_WINDOWPOS_CENTERED : Info.m_Position.x,
-		Info.m_bCentered ? SDL_WINDOWPOS_CENTERED : Info.m_Position.y,
-		Info.m_Size.x,
-		Info.m_Size.y,
-		Flags
-	);
 
-	SDL_SetWindowData(m_pSDLWindow, "FWindow", this);
+	// Create window
+	SDL_PropertiesID WindowProperties = SDL_CreateProperties();
+	SDL_SetStringProperty(WindowProperties, SDL_PROP_WINDOW_CREATE_TITLE_STRING, Info.m_Caption.GetPtr());
+	SDL_SetNumberProperty(WindowProperties, SDL_PROP_WINDOW_CREATE_X_NUMBER, Info.m_bCentered ? SDL_WINDOWPOS_CENTERED : Info.m_Position.x);
+	SDL_SetNumberProperty(WindowProperties, SDL_PROP_WINDOW_CREATE_Y_NUMBER, Info.m_bCentered ? SDL_WINDOWPOS_CENTERED : Info.m_Position.y);
+	SDL_SetNumberProperty(WindowProperties, SDL_PROP_WINDOW_CREATE_WIDTH_NUMBER, Info.m_Size.x);
+	SDL_SetNumberProperty(WindowProperties, SDL_PROP_WINDOW_CREATE_HEIGHT_NUMBER, Info.m_Size.y);
+	SDL_SetNumberProperty(WindowProperties, SDL_PROP_WINDOW_CREATE_FLAGS_NUMBER, Flags);
+
+	m_pSDLWindow = SDL_CreateWindowWithProperties(WindowProperties);
+
+	SDL_SetPointerProperty(SDL_GetWindowProperties(m_pSDLWindow), "FWindow", this);
 
 	if (Info.m_Icon.IsValid() && Info.m_Icon.GetFormat() == FBitmap::FMT_RGBA8)
 	{
-		SDL_Surface* pSurface = SDL_CreateRGBSurfaceFrom(
-			(void*)Info.m_Icon.GetDataPtr(),
+		SDL_Surface* pSurface = SDL_CreateSurfaceFrom(
 			Info.m_Icon.GetWidth(),
 			Info.m_Icon.GetHeight(),
-			32,
-			Info.m_Icon.GetPitch(),
-			0x000000FF,
-			0x0000FF00,
-			0x00FF0000,
-			0xFF000000
+			SDL_PIXELFORMAT_RGBA32,
+			(void*)Info.m_Icon.GetDataPtr(),
+			Info.m_Icon.GetPitch()
 		);
 
 		SDL_SetWindowIcon(m_pSDLWindow, pSurface);
-		SDL_FreeSurface(pSurface);
+		SDL_DestroySurface(pSurface);
 	}
 
 	// Create GPU context
@@ -207,34 +205,34 @@ void FWindow_SDL::Create(const FWindowInfo& Info)
 // ----------------------------------------------------------------
 void FWindow_SDL::OnEvent(const SDL_WindowEvent& Event)
 {
-	switch (Event.event)
+	switch (Event.type)
 	{
-	case SDL_WINDOWEVENT_CLOSE:
+	case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
 		if (m_pCallbacks)
 			m_pCallbacks->OnWindowClose(this);
 		break;
-	case SDL_WINDOWEVENT_EXPOSED:
+	case SDL_EVENT_WINDOW_EXPOSED:
 		if (m_pCallbacks)
 			m_pCallbacks->OnWindowExposed(this);
 		break;
-	case SDL_WINDOWEVENT_ENTER:
+	case SDL_EVENT_WINDOW_MOUSE_ENTER:
 		m_bMouseFocus = true;
 		break;
-    case SDL_WINDOWEVENT_LEAVE:
+    case SDL_EVENT_WINDOW_MOUSE_LEAVE:
 		m_bMouseFocus = false;
 		break;
-    case SDL_WINDOWEVENT_FOCUS_GAINED:
+    case SDL_EVENT_WINDOW_FOCUS_GAINED:
 		m_bKeyboardFocus = true;
 		if (m_pCallbacks)
 			m_pCallbacks->OnWindowFocusChanged(this, true);
 		break;
-	case SDL_WINDOWEVENT_FOCUS_LOST:
+	case SDL_EVENT_WINDOW_FOCUS_LOST:
 		m_bKeyboardFocus = false;
 		if (m_pCallbacks)
 			m_pCallbacks->OnWindowFocusChanged(this, false);
 		break;
-	case SDL_WINDOWEVENT_RESIZED:
-	case SDL_WINDOWEVENT_SIZE_CHANGED:
+	case SDL_EVENT_WINDOW_RESIZED:
+	case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
 		if (m_pGpuContext)
 			m_pGpuContext->OnWindowResize(this);
 		if (m_pCallbacks)
@@ -249,19 +247,17 @@ void FWindow_SDL::OnEvent(const SDL_WindowEvent& Event)
 // ----------------------------------------------------------------
 void FWindow_SDL::OnDropEvent(const SDL_DropEvent& Event)
 {
-#if SDL_VERSION_ATLEAST(2,0,5)
-	if (m_pCallbacks && Event.file)
+	if (m_pCallbacks && Event.data != nullptr)
 	{
-		const FString Filename = Event.file;
-		if (Event.type == SDL_DROPFILE)
+		const FString Data = Event.data;
+		if (Event.type == SDL_EVENT_DROP_FILE)
 		{
-			if (FFileSystem::DirectoryExists(Filename))
-				m_pCallbacks->OnDropFile(this, FPath::ConstructDirectory(Filename));
+			if (FFileSystem::DirectoryExists(Data))
+				m_pCallbacks->OnDropFile(this, FPath::ConstructDirectory(Data));
 			else
-				m_pCallbacks->OnDropFile(this, FPath::ConstructFilename(Filename));
+				m_pCallbacks->OnDropFile(this, FPath::ConstructFilename(Data));
 		}
-		else if (Event.type == SDL_DROPTEXT)
-			m_pCallbacks->OnDropText(this, Filename);
+		else if (Event.type == SDL_EVENT_DROP_TEXT)
+			m_pCallbacks->OnDropText(this, Data);
 	}
-#endif
 }
