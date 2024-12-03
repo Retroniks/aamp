@@ -24,7 +24,7 @@ local info_gui = {
 }
 
 local projects = {}
---table.insert(projects, GenerateVisualStudioProject("aamp_cli", "source/code", {}, info_cli))
+table.insert(projects, GenerateVisualStudioProject("aamp_cli", "source/code", {}, info_cli))
 table.insert(projects, GenerateVisualStudioProject("aamp", "source/code", {}, info_gui))
 table.insert(projects, GenerateVisualStudioProject("framework", "framework", {}, nil))
 
