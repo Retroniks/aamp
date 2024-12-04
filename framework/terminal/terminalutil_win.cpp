@@ -114,7 +114,7 @@ void FTerminalUtil::SetCursorColumn(int x)
 	GetConsoleScreenBufferInfo(GetStdHandle(STD_OUTPUT_HANDLE), &info);
 
 	COORD point;
-	point.X = x;
+	point.X = SHORT(x);
 	point.Y = info.dwCursorPosition.Y;
 	SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), point);
 }
@@ -129,8 +129,8 @@ void FTerminalUtil::SetCursorPosition(int x, int y)
 		return;
 
 	COORD point;
-	point.X = x;
-	point.Y = y;
+	point.X = SHORT(x);
+	point.Y = SHORT(y);
 	SetConsoleCursorPosition(GetStdHandle(STD_OUTPUT_HANDLE), point);
 }
 
@@ -143,13 +143,13 @@ void FTerminalUtil::SetColor(LColor Fore, LColor Back)
 	if (!ms_bEnabled)
 		return;
 
-	int BackFlags = 0;
+	WORD BackFlags = 0;
 	if (Back & 0x1) BackFlags |= BACKGROUND_BLUE;
 	if (Back & 0x2) BackFlags |= BACKGROUND_GREEN;
 	if (Back & 0x4) BackFlags |= BACKGROUND_RED;
 	if (Back & 0x8) BackFlags |= BACKGROUND_INTENSITY;
 
-	int ForeFlags = 0;
+	WORD ForeFlags = 0;
 	if (Fore & 0x1) ForeFlags |= FOREGROUND_BLUE;
 	if (Fore & 0x2) ForeFlags |= FOREGROUND_GREEN;
 	if (Fore & 0x4) ForeFlags |= FOREGROUND_RED;
