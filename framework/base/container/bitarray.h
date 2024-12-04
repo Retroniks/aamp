@@ -126,7 +126,10 @@ template <int TNumBytes>
 void FBitArrayStatic<TNumBytes>::SetBit(uint iBit, bool bValue)
 {
 	F_ASSERT(iBit < GetNum());
-	m_aBuffer[iBit >> 3] |= 1 << (iBit & 7);
+	if (bValue)
+		m_aBuffer[iBit >> 3] |= 1 << (iBit & 7);
+	else
+		m_aBuffer[iBit >> 3] &= ~(1 << (iBit & 7));
 }
 
 // ----------------------------------------------------------------

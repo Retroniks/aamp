@@ -91,7 +91,10 @@ void FBitArray::SetNum(uint nBits)
 void FBitArray::SetBit(uint iBit, bool bValue)
 {
 	F_ASSERT(iBit < m_nBits);
-	m_pBuffer[iBit >> 3] |= 1 << (iBit & 7);
+	if (bValue)
+		m_pBuffer[iBit >> 3] |= 1 << (iBit & 7);
+	else
+		m_pBuffer[iBit >> 3] &= ~(1 << (iBit & 7));
 }
 
 // ----------------------------------------------------------------
