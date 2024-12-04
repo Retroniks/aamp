@@ -126,8 +126,8 @@ private:
 	FThread m_RenderingThread;
 	FMutex m_RenderingMutex;
 
-	int8 m_LastPrintedPan[32];
-	int8 m_LastPrintedVolume[32];
+	int m_LastPrintedPan[32];
+	int m_LastPrintedVolume[32];
 
 	bool m_bRenderPlaybackFrame;
 	bool m_bFinding;
@@ -277,7 +277,7 @@ void AMoudlePlayerApp::Finalize()
 // Function:	HandleInputEvent
 // Description: N/A
 // ----------------------------------------------------------------
-void AMoudlePlayerApp::OnInputEvent(const FInputState& State, const FInputEvent& Event)
+void AMoudlePlayerApp::OnInputEvent(const FInputState&, const FInputEvent& Event)
 {
 	F_CRITICAL_SECTION_SCOPE(m_RenderingMutex);
 

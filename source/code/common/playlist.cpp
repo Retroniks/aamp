@@ -29,8 +29,11 @@ static bool IsSupportedFormat(const FPath& Path, bool bIncludeArchive)
 		FHash32("wav"),
 		FHash32("mp3"),
 		FHash32("ogg"),
-		FHash32("flac"),
-		FHash32("zip"),
+		FHash32("flac")
+	};
+
+	const uint32 aSupportedArchives[] = {
+		FHash32("zip")
 	};
 
 	const uint32 FileExtHash = FHash32(Path.GetFileExtension().GetLowerCase());
@@ -39,6 +42,14 @@ static bool IsSupportedFormat(const FPath& Path, bool bIncludeArchive)
 	{
 		if (FileExtHash == aSupported[i])
 			return true;
+	}
+	if (bIncludeArchive)
+	{
+		for (int i = F_STATICARRAYLENGTH(aSupportedArchives); i--;)
+		{
+			if (FileExtHash == aSupportedArchives[i])
+				return true;
+		}
 	}
 
 	return false;
@@ -380,7 +391,7 @@ void APlaylist::Remove(int iSong)
 			iSongInTable--;
 	}
 
-	m_iSelectedOrder = FClamp(m_iSelectedOrder, 0, m_FilteredOrder.GetNum() - 1);
+	m_iSelectedOrder = FClamp(m_iSelectedOrder, 0, (int)m_FilteredOrder.GetNum() - 1);
 }
 
 // ----------------------------------------------------------------
@@ -442,7 +453,7 @@ bool APlaylist::SetPlaying(int iOrder)
 // ----------------------------------------------------------------
 void APlaylist::SetSelected(int iOrder)
 {
-	m_iSelectedOrder = FClamp(iOrder, 0, m_FilteredOrder.GetNum() - 1);
+	m_iSelectedOrder = FClamp(iOrder, 0, (int)m_FilteredOrder.GetNum() - 1);
 }
 
 // ----------------------------------------------------------------
