@@ -101,7 +101,7 @@ FTime FSystem::GetTime()
 // Function:	SetClipboardText
 // Description: N/A
 // ----------------------------------------------------------------
-void FSystem::SetClipboardText(const FString& Text)
+void FSystem::SetClipboardText(const FString& /*Text*/)
 {
 }
 
@@ -149,10 +149,8 @@ FThread::~FThread()
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-void FThread::Create(const char* pName, LThreadFunc pfnFunc, void* pUserData, LPriority Priority)
+void FThread::Create(const char* /*pName*/, LThreadFunc pfnFunc, void* pUserData, LPriority /*Priority*/)
 {
-	(void)Priority; // not supported
-
 	GetImpl()->m_StdThread = std::thread(pfnFunc, this, pUserData);
 }
 

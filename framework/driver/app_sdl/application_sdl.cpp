@@ -47,7 +47,7 @@ static bool SDLEventFilter(void* pUserdata, SDL_Event* pEvent)
 // Function:	Initialize
 // Description: N/A
 // ----------------------------------------------------------------
-bool FApplication::Initialize(int nArgs, const char** ppArgs, LOptions Options)
+bool FApplication::Initialize(int /*nArgs*/, const char** /*ppArgs*/, LOptions Options)
 {
 	// Log version	
 	{

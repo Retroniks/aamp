@@ -51,7 +51,7 @@ F_CLASS_REGISTER_EX(FAudioDriver_PortAudio, "PortAudioDrv");
 // Function:	PortAudioCallback
 // Description: Heart
 // ----------------------------------------------------------------
-static int PortAudioCallback(const void* pInputBuffer, void* pOutputBuffer, unsigned long nFrames, const PaStreamCallbackTimeInfo* pTimeInfo, PaStreamCallbackFlags Status, void* pUserData)
+static int PortAudioCallback(const void* /*pInputBuffer*/, void* pOutputBuffer, unsigned long nFrames, const PaStreamCallbackTimeInfo* /*pTimeInfo*/, PaStreamCallbackFlags /*Status*/, void* pUserData)
 {
 	FAudioDriver_PortAudio* pAudioDrv = (FAudioDriver_PortAudio*)pUserData;
 	pAudioDrv->GetMixer().Mix((fp32*)pOutputBuffer, nFrames, true);

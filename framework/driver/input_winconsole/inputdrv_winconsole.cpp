@@ -20,7 +20,7 @@ class FInputDriver_WinConsole : public FInputDriver
 public:
 	~FInputDriver_WinConsole() { Uninstall(); }
 
-	virtual bool Install(int Flags) override { return true; }
+	virtual bool Install(int /*Flags*/) override { return true; }
 	virtual void Uninstall() override { }
 
 	virtual void StartTextInput() override { }

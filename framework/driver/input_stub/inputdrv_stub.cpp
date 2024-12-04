@@ -16,7 +16,7 @@ class FInputDriver_Stub : public FInputDriver
 
 public:
 	// Install driver
-	virtual bool Install(int Flags) override { return true; }
+	virtual bool Install(int) override { return true; }
 	// Uninstall driver
 	virtual void Uninstall() override { }
 

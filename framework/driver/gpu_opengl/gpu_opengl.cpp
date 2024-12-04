@@ -409,7 +409,7 @@ F_INLINE static void ReplicateRasterMode(int RasterMode)
 // Function:	GL_DebugMessage
 // Description: N/A
 // ----------------------------------------------------------------
-static void APIENTRY GL_DebugMessage(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar *message, const void *userParam)
+static void APIENTRY GL_DebugMessage(GLenum /*source*/, GLenum /*type*/, GLuint /*id*/, GLenum severity, GLsizei /*length*/, const GLchar *message, const void */*userParam*/)
 {
 	const char* pSeverity = "<?>";
 	if (severity == GL_DEBUG_SEVERITY_HIGH)

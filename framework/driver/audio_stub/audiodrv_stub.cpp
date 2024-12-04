@@ -15,7 +15,7 @@ class FAudioDriver_Stub : public FAudioDriver
 	F_CLASS_DECLARE(FAudioDriver_Stub, FAudioDriver);
 
 public:
-	virtual bool Install(const FAudioInitInfo& InitInfo) override { return true; }
+	virtual bool Install(const FAudioInitInfo&) override { return true; }
 	virtual void Uninstall() override { }
 	virtual void Start() override { }
 	virtual void Stop() override { }

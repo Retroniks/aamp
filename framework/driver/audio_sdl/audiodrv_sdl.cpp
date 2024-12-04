@@ -41,7 +41,7 @@ F_CLASS_REGISTER_EX(FAudioDriver_SDL, "SDLAudioDrv");
 // Function:	SDLAudioCallback
 // Description: Heart
 // ----------------------------------------------------------------
-static void SDLAudioCallback(void* pUserData, SDL_AudioStream* pStream, int RequiredAmount, int TotalAmount)
+static void SDLAudioCallback(void* pUserData, SDL_AudioStream* pStream, int RequiredAmount, int /*TotalAmount*/)
 {
 	if (RequiredAmount > 0)
 	{
