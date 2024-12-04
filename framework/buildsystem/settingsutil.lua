@@ -7,9 +7,7 @@ SettingsUtil = {}
 function SettingsUtil.DisableWarnings(settings)
 	if settings.compiler == "cl" then
 		settings.cc.flags:Remove("/analyze")
-		settings.cc.flags:Remove("/W1")
-		settings.cc.flags:Remove("/W2")
-		settings.cc.flags:Remove("/W3")
+		settings.cc.flags:Remove("/W4")
 		settings.cc.flags:Add("/w")
 	else
 		settings.cc.flags:Add("-w")
