@@ -73,7 +73,7 @@ FSharedPtr<FWidget> FCompoundWidget::FindChild(const FStringHash& Name)
 // Function:	AddChildFromProperties
 // Description: N/A
 // ----------------------------------------------------------------
-void FCompoundWidgetSingle::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyMapStringKey& Properties)
+void FCompoundWidgetSingle::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyMapStringKey& /*Properties*/)
 {
 	F_ASSERT_MSG(!m_Child, "Only one child allowed");
 
@@ -111,7 +111,7 @@ void FCompoundWidgetSingle::SetChild(const FSharedPtr<FWidget>& Widget)
 // Function:	AddChildFromProperties
 // Description: N/A
 // ----------------------------------------------------------------
-void FCompoundWidgetLinear::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyMapStringKey& Properties)
+void FCompoundWidgetLinear::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyMapStringKey& /*Properties*/)
 {
 	AddChild(Widget);
 }
@@ -169,7 +169,7 @@ void FCompoundWidgetLinear::RemoveAllChildren()
 // ----------------------------------------------------------------
 void FCompoundWidgetMapped::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyMapStringKey& Properties)
 {
-	int LayoutSlot;
+	LChildrenMap::LKeyType LayoutSlot;
 
 	if (Properties.GetPropertyValue("LAYOUTSLOT", LayoutSlot))
 	{

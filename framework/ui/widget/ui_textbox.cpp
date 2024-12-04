@@ -100,7 +100,7 @@ void FTextBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 		if (m_Suffix.IsNonEmpty() && !m_bTextClippedLastPaint)
 		{
 			TextRect.TranslateLeft(TextMeasure.x);
-			TextColor.SetAlphaI8(TextColor.GetAlphaI8() * 32 / 256);
+			TextColor.SetAlphaI8(uint8(TextColor.GetAlphaI8() * 32 / 256));
 			pCanvas->PaintText(TextRect, m_Suffix, pFont, TextColor, GetTextStyle(pStyleSheet));
 		}
 
@@ -110,7 +110,7 @@ void FTextBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 	{
 		// Paint usage text
 		FColor32 TextColor = GetTextColor(pStyleSheet);
-		TextColor.SetAlphaI8(TextColor.GetAlphaI8() * 32 / 256);
+		TextColor.SetAlphaI8(uint8(TextColor.GetAlphaI8() * 32 / 256));
 
 		const FCanvasRect& TextRect = GetTextRect(pStyleSheet, &BorderBrush, Rect);
 		pCanvas->PaintText(TextRect, m_UsageText, pFont, TextColor, GetTextStyle(pStyleSheet));
@@ -121,7 +121,7 @@ void FTextBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 // Function:	OnMouseClick
 // Description: N/A
 // ----------------------------------------------------------------
-bool FTextBox::OnMouseClick(const FInputState&, int Button)
+bool FTextBox::OnMouseClick(const FInputState&, int /*Button*/)
 {
 	m_CaretBlinkStart = FSystem::GetTime();
 	Repaint();
@@ -409,7 +409,7 @@ FString FTextBox::GetSelectedText() const
 // Function:	GetTextRect
 // Description: N/A
 // ----------------------------------------------------------------
-FCanvasRect FTextBox::GetTextRect(const FStyleSheet* pStyleSheet, const FUIBrush* pBorderBrush, const FCanvasRect& Rect) const
+FCanvasRect FTextBox::GetTextRect(const FStyleSheet*, const FUIBrush* pBorderBrush, const FCanvasRect& Rect) const
 {
 	FCanvasRect TextRect = Rect;
 

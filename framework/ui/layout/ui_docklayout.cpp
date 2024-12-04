@@ -95,7 +95,7 @@ void FDockLayout::AddChild(const FSharedPtr<FWidget>& Widget, LDock Dock)
 // Function:	CalculateDesiredSize
 // Description: N/A
 // ----------------------------------------------------------------
-ivec2 FDockLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
+ivec2 FDockLayout::CalculateDesiredSize(const FStyleSheet*, FTextProcessor*, const ivec2& LayoutSize) const
 {
 	return LayoutSize;
 }

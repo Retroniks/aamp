@@ -61,7 +61,7 @@ public:
 	// Callback when a property is changed
 	virtual void OnPropertyChanged();
 	// Returns true if the value widget is expanded across the entire property field
-	virtual bool GetExpandedView(FTime& rTimeSinceExpand) const { return false; }
+	virtual bool GetExpandedView(FTime& /*rTimeSinceExpand*/) const { return false; }
 	// Returns the widget used for editing or displaying the property value
 	virtual FSharedPtr<FWidget> GetValueWidget() const pure;
 

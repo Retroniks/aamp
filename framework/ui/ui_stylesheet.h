@@ -153,17 +153,17 @@ struct FStyle
 	// Animation duration
 	fp32 m_AnimDuration;
 	// Fixed width. Only valid if > 0
-	uint16 m_FixedWidth;
+	int m_FixedWidth;
 	// Fixed height. Only valid if > 0
-	uint16 m_FixedHeight;
+	int m_FixedHeight;
 	// Min width
-	uint16 m_MinWidth;
+	int m_MinWidth;
 	// Min height
-	uint16 m_MinHeight;
+	int m_MinHeight;
 	// Max width
-	uint16 m_MaxWidth;
+	int m_MaxWidth;
 	// Max height
-	uint16 m_MaxHeight;
+	int m_MaxHeight;
 };
 
 // ----------------------------------------------------------------

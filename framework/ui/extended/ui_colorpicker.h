@@ -33,7 +33,7 @@ public:
 	// Click event
 	virtual bool OnMouseClick(const FInputState&, int Button) override;
 	// Calculates the desired size
-	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override { return ivec2(0); }
+	virtual ivec2 CalculateDesiredSize(const FStyleSheet*, FTextProcessor*, const ivec2& /*LayoutSize*/) const override { return ivec2(0); }
 	// Returns the event handler
 	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
 

@@ -76,7 +76,7 @@ void FLayer::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProces
 // Function:	OnPostPaintChildren
 // Description: N/A
 // ----------------------------------------------------------------
-void FLayer::OnPostPaintChildren(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+void FLayer::OnPostPaintChildren(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& /*Rect*/, int /*PaintFlags*/) const
 {
 	const bool bAnimateEnabled = m_LayerFlags.IsSet(FLAG_ANIMATE) && pStyleSheet->GetFlagField().IsSet(F_UI_STYLEFLAG_ANIMATE);
 	const FStyle& Style = GetChild()->GetStyle(pStyleSheet);
@@ -155,7 +155,7 @@ void FLayerLayout::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pText
 // Function:	AddChildFromProperties
 // Description: N/A
 // ----------------------------------------------------------------
-void FLayerLayout::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyMapStringKey& Properties)
+void FLayerLayout::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyMapStringKey& /*Properties*/)
 {
 	AddLayer(Widget, nullptr, FLayer::LAYERSIZERULE_FILL, 0);
 }
@@ -175,7 +175,7 @@ void FLayerLayout::GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const
 // Function:	CalculateDesiredSize
 // Description: N/A
 // ----------------------------------------------------------------
-ivec2 FLayerLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
+ivec2 FLayerLayout::CalculateDesiredSize(const FStyleSheet*, FTextProcessor*, const ivec2& LayoutSize) const
 {
 	return LayoutSize;
 }

@@ -196,7 +196,7 @@ bool FStackLayout::OnMouseWheel(const FInputState& InputState, int Delta)
 // Function:	Event_SelectUp
 // Description: N/A
 // ----------------------------------------------------------------
-bool FStackLayout::Event_SelectUp(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
+bool FStackLayout::Event_SelectUp(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
 	FSharedPtr<FWidgetEvent_Select> SelectEvent = Event;
 	FSharedPtr<FWidget> CurrentlySelected = Event->GetSource();
@@ -224,7 +224,7 @@ bool FStackLayout::Event_SelectUp(FUserInterface* pUI, const FSharedPtr<FWidgetE
 // Function:	Event_SelectDown
 // Description: N/A
 // ----------------------------------------------------------------
-bool FStackLayout::Event_SelectDown(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
+bool FStackLayout::Event_SelectDown(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
 	FSharedPtr<FWidgetEvent_Select> SelectEvent = Event;
 	FSharedPtr<FWidget> CurrentlySelected = Event->GetSource();
@@ -252,7 +252,7 @@ bool FStackLayout::Event_SelectDown(FUserInterface* pUI, const FSharedPtr<FWidge
 // Function:	Event_SelectFirst
 // Description: N/A
 // ----------------------------------------------------------------
-bool FStackLayout::Event_SelectFirst(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
+bool FStackLayout::Event_SelectFirst(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
 	if (GetNumChildren() > 0)
 	{
@@ -275,7 +275,7 @@ bool FStackLayout::Event_SelectFirst(FUserInterface* pUI, const FSharedPtr<FWidg
 // Function:	Event_SelectLast
 // Description: N/A
 // ----------------------------------------------------------------
-bool FStackLayout::Event_SelectLast(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
+bool FStackLayout::Event_SelectLast(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
 	if (GetNumChildren() > 0)
 	{
@@ -300,7 +300,7 @@ bool FStackLayout::Event_SelectLast(FUserInterface* pUI, const FSharedPtr<FWidge
 // Function:	Event_SelectRange
 // Description: N/A
 // ----------------------------------------------------------------
-bool FStackLayout::Event_SelectRange(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
+bool FStackLayout::Event_SelectRange(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
 	FSharedPtr<FWidgetEvent_Select> SelectEvent = Event;
 	FSharedPtr<FWidget> SelectFrom = SelectEvent->GetSelectFrom();

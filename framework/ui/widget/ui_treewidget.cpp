@@ -171,7 +171,7 @@ void FTreeWidget::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextP
 // Function:	OnMouseDoubleClick
 // Description: N/A
 // ----------------------------------------------------------------
-bool FTreeWidget::OnMouseDoubleClick(const FInputState& InputState, int Button)
+bool FTreeWidget::OnMouseDoubleClick(const FInputState&, int /*Button*/)
 {
 	SetExpanded(!IsExpanded(), true);
 	return true;
@@ -362,7 +362,7 @@ fp32 FTreeWidget::GetAnimTime(const FStyleSheet* pStyleSheet) const
 // Function:	Event_SelectUp
 // Description: N/A
 // ----------------------------------------------------------------
-bool FTreeWidget::Event_SelectUp(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
+bool FTreeWidget::Event_SelectUp(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
 	FSharedPtr<FWidgetEvent_Select> SelectEvent = Event;
 	FSharedPtr<FWidget> CurrentlySelected = Event->GetSource();
@@ -391,7 +391,7 @@ bool FTreeWidget::Event_SelectUp(FUserInterface* pUI, const FSharedPtr<FWidgetEv
 // Function:	Event_SelectDown
 // Description: N/A
 // ----------------------------------------------------------------
-bool FTreeWidget::Event_SelectDown(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
+bool FTreeWidget::Event_SelectDown(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
 	FSharedPtr<FWidgetEvent_Select> SelectEvent = Event;
 	FSharedPtr<FWidget> CurrentlySelected = Event->GetSource();
@@ -420,7 +420,7 @@ bool FTreeWidget::Event_SelectDown(FUserInterface* pUI, const FSharedPtr<FWidget
 // Function:	Event_SelectLeft
 // Description: N/A
 // ----------------------------------------------------------------
-bool FTreeWidget::Event_SelectLeft(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
+bool FTreeWidget::Event_SelectLeft(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
 	const FSharedPtr<FWidget> Parent = Event->GetSource()->GetParent();
 
@@ -476,7 +476,7 @@ bool FTreeWidget::Event_SelectRight(FUserInterface* pUI, const FSharedPtr<FWidge
 // Function:	Event_SelectRange
 // Description: N/A
 // ----------------------------------------------------------------
-bool FTreeWidget::Event_SelectRange(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
+bool FTreeWidget::Event_SelectRange(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
 	FSharedPtr<FWidgetEvent_Select> SelectEvent = Event;
 	FSharedPtr<FWidget> SelectFrom = SelectEvent->GetSelectFrom();

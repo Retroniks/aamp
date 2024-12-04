@@ -28,7 +28,7 @@ bool FGroupBox::Setup(const FPropertyMapStringKey& Properties)
 // Function:	Paint
 // Description: N/A
 // ----------------------------------------------------------------
-void FGroupBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+void FGroupBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int /*PaintFlags*/) const
 {
 	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
 

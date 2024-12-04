@@ -57,7 +57,7 @@ void FButton::Update(const FStepInfo&)
 // Function:	Paint
 // Description: N/A
 // ----------------------------------------------------------------
-void FButton::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+void FButton::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int /*PaintFlags*/) const
 {
 	const FStyle& Style = GetStyle(pStyleSheet);
 
@@ -171,7 +171,7 @@ void FButton::OnMouseLeave(const FInputState&)
 // Function:	CalculateDesiredSize
 // Description: N/A
 // ----------------------------------------------------------------
-ivec2 FButton::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
+ivec2 FButton::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& /*LayoutSize*/) const
 {
 	if (m_CachedDesiredSize.IsDirty(pStyleSheet))
 	{

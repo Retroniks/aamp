@@ -40,8 +40,8 @@ static vec3 RGBToHSV(const FColor32& Color)
 	const fp32 R = Color.GetRedF32();
 	const fp32 G = Color.GetGreenF32();
 	const fp32 B = Color.GetBlueF32();
-	const fp32 Min = FMin(R, G, B);
-	const fp32 Max = FMax(R, G, B);
+	const fp32 Min = FMin3(R, G, B);
+	const fp32 Max = FMax3(R, G, B);
 	const fp32 Chroma = Max - Min;
 
 	vec3 HSV;
@@ -145,7 +145,7 @@ bool FColorWidget::Setup(const FPropertyMapStringKey& Properties)
 // Function:	Paint
 // Description: N/A
 // ----------------------------------------------------------------
-void FColorWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+void FColorWidget::Paint(const FStyleSheet*, FCanvas* pCanvas, const FCanvasRect& Rect, int /*PaintFlags*/) const
 {
 	pCanvas->PaintRect(Rect, m_Color);
 }
@@ -154,7 +154,7 @@ void FColorWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 // Function:	OnMouseClick
 // Description: N/A
 // ----------------------------------------------------------------
-bool FColorWidget::OnMouseClick(const FInputState&, int Button)
+bool FColorWidget::OnMouseClick(const FInputState&, int /*Button*/)
 {
 	if (m_bPickable)
 	{
@@ -253,7 +253,7 @@ bool FColorPickerHSVComponent::Setup(const FPropertyMapStringKey& Properties)
 // Function:	Paint
 // Description: N/A
 // ----------------------------------------------------------------
-void FColorPickerHSVComponent::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+void FColorPickerHSVComponent::Paint(const FStyleSheet*, FCanvas* pCanvas, const FCanvasRect& Rect, int /*PaintFlags*/) const
 {
 	const FCanvasRect RectUV = FCanvasRect::SizeConstruct(1, 1);
 	pCanvas->PaintComplex(Rect, RectUV, &m_Attrib);
@@ -263,7 +263,7 @@ void FColorPickerHSVComponent::Paint(const FStyleSheet* pStyleSheet, FCanvas* pC
 // Function:	OnMouseClick
 // Description: N/A
 // ----------------------------------------------------------------
-bool FColorPickerHSVComponent::OnMouseClick(const FInputState& InputState, int Button)
+bool FColorPickerHSVComponent::OnMouseClick(const FInputState& InputState, int /*Button*/)
 {
 	const FArrangedWidget& ArrangedWidget = GetArranged();
 	const FCanvasRect& Rect = ArrangedWidget.GetRect();
@@ -282,7 +282,7 @@ bool FColorPickerHSVComponent::OnMouseClick(const FInputState& InputState, int B
 // Function:	OnMouseRelease
 // Description: N/A
 // ----------------------------------------------------------------
-bool FColorPickerHSVComponent::OnMouseRelease(const FInputState&, int Button)
+bool FColorPickerHSVComponent::OnMouseRelease(const FInputState&, int /*Button*/)
 {
 	m_bPicking = false;
 
@@ -546,7 +546,7 @@ bool FColorPicker::Event_OnChangeSV(FUserInterface*, const FSharedPtr<FWidgetEve
 // ----------------------------------------------------------------
 bool FColorPicker::Event_OnChangeR(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
-	m_Color.SetRedI8(m_TextBoxR->GetText().ParseInt32());
+	m_Color.SetRedI8(uint8(m_TextBoxR->GetText().ParseInt32()));
 	SetColor(m_Color, RGBToHSV(m_Color));
 
 	return true;
@@ -558,7 +558,7 @@ bool FColorPicker::Event_OnChangeR(FUserInterface*, const FSharedPtr<FWidgetEven
 // ----------------------------------------------------------------
 bool FColorPicker::Event_OnChangeG(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
-	m_Color.SetGreenI8(m_TextBoxG->GetText().ParseInt32());
+	m_Color.SetGreenI8(uint8(m_TextBoxG->GetText().ParseInt32()));
 	SetColor(m_Color, RGBToHSV(m_Color));
 
 	return true;
@@ -570,7 +570,7 @@ bool FColorPicker::Event_OnChangeG(FUserInterface*, const FSharedPtr<FWidgetEven
 // ----------------------------------------------------------------
 bool FColorPicker::Event_OnChangeB(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
-	m_Color.SetBlueI8(m_TextBoxB->GetText().ParseInt32());
+	m_Color.SetBlueI8(uint8(m_TextBoxB->GetText().ParseInt32()));
 	SetColor(m_Color, RGBToHSV(m_Color));
 
 	return true;

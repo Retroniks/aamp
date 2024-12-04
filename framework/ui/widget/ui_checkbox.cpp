@@ -98,7 +98,7 @@ void FCheckBox::SetStatus(LStatus Status)
 // Function:	OnMouseClick
 // Description: N/A
 // ----------------------------------------------------------------
-bool FCheckBox::OnMouseClick(const FInputState&, int Button)
+bool FCheckBox::OnMouseClick(const FInputState&, int /*Button*/)
 {
 	if (m_Status == STATUS_CHECKED)
 		SetStatus(STATUS_UNCHECKED);

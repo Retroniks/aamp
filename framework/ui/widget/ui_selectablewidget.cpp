@@ -34,7 +34,7 @@ bool FSelectableWidget::OnMouseClick(const FInputState& InputState, int Button)
 // Function:	OnMouseRelease
 // Description: N/A
 // ----------------------------------------------------------------
-bool FSelectableWidget::OnMouseRelease(const FInputState& InputState, int Button)
+bool FSelectableWidget::OnMouseRelease(const FInputState&, int /*Button*/)
 {
 	return false;
 }

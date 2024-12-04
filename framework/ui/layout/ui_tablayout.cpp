@@ -172,7 +172,7 @@ bool FTabLayout::SetActiveTab(int iTab)
 // Function:	Event_ClickTab
 // Description: N/A
 // ----------------------------------------------------------------
-bool FTabLayout::Event_ClickTab(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
+bool FTabLayout::Event_ClickTab(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
 	const FSharedPtr<FWidgetEvent_Click> ClickEvent = Event;
 	const FSharedPtr<FButton>& Source = Event->GetSource();

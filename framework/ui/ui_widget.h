@@ -116,11 +116,11 @@ public:
 	// Update
 	virtual void Update(const FStepInfo&) { }
 	// Arrange children
-	virtual void Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) { }
+	virtual void Arrange(const FStyleSheet*, FTextProcessor*) { }
 	// Paint this widget
 	virtual void Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
 	// Called after all children have been painted
-	virtual void OnPostPaintChildren(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const { }
+	virtual void OnPostPaintChildren(const FStyleSheet*, FCanvas*, const FCanvasRect&, int /*PaintFlags*/) const { }
 	// Returns true if the widget consider itself hit, otherwise false
 	virtual bool OnHitTest(const ivec2& Position) const;
 	// Called when text is typed. Returns true if event is handled
@@ -132,21 +132,21 @@ public:
 	// Called when the mouse position leaves this widget
 	virtual void OnMouseLeave(const FInputState&) { }
 	// Called when a mouse button is clicked. Returns true if handled otherwise false
-	virtual bool OnMouseClick(const FInputState&, int Button) { return false; }
+	virtual bool OnMouseClick(const FInputState&, int /*Button*/) { return false; }
 	// Called when a mouse button is double clicked. Returns true if handled otherwise false
 	virtual bool OnMouseDoubleClick(const FInputState& InputState, int Button) { return OnMouseClick(InputState, Button); }
 	// Called when a mouse button is released. Returns true if handled otherwise false
-	virtual bool OnMouseRelease(const FInputState&, int Button) { return false; }
+	virtual bool OnMouseRelease(const FInputState&, int /*Button*/) { return false; }
 	// Called when the mouse moves. Returns true if handled otherwise false
 	virtual bool OnMouseMove(const FInputState&) { return false; }
 	// Called when the mouse wheel moves. Returns true if handled otherwise false
-	virtual bool OnMouseWheel(const FInputState&, int Delta) { return false; }
+	virtual bool OnMouseWheel(const FInputState&, int /*Delta*/) { return false; }
 	// Called when begin dragging
 	virtual FArray<FSharedPtr<FWidget>> OnDrag() { return FArray<FSharedPtr<FWidget>>(); }
 	// Called when dragging something over this widget
 	virtual bool OnDragOver(const FInputState&) { return false; }
 	// Called when a dragged widget is being dropped
-	virtual bool OnDrop(const FSharedPtr<FWidget>&, const ivec2& DropPosition, bool bTestCanDrop) { return false; }
+	virtual bool OnDrop(const FSharedPtr<FWidget>&, const ivec2& /*DropPosition*/, bool /*bTestCanDrop*/) { return false; }
 	// Called when a file is dropped by OS
 	virtual bool OnSystemDropFile(const FPath&) { return false; }
 	// Called when text is dropped by OS
@@ -156,9 +156,9 @@ public:
 	// Called when this widget loses focus
 	virtual void OnFocusLost(const FSharedPtr<FWidget>& FocusedWidget);
 	// Called when a child widget gains focus
-	virtual void OnChildFocus(const FSharedPtr<FWidget>& ChildWidget) { }
+	virtual void OnChildFocus(const FSharedPtr<FWidget>& /*ChildWidget*/) { }
 	// Called when no child widget no longer have focus
-	virtual void OnChildFocusLost(const FSharedPtr<FWidget>& FocusedWidget) { }
+	virtual void OnChildFocusLost(const FSharedPtr<FWidget>& /*FocusedWidget*/) { }
 	// Called when removed from user-interface
 	virtual void OnRemoved() { m_Arranged.Clear(); }
 

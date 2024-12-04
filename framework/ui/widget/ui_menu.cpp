@@ -122,7 +122,7 @@ void FMenu::SetEventReceiver(const FWeakPtr<FWidget>& EventReciever)
 // Function:	Event_OnAny
 // Description: N/A
 // ----------------------------------------------------------------
-bool FMenu::Event_OnAny(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
+bool FMenu::Event_OnAny(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
 	auto EventReceiver = m_EventReceiver.Lock();
 	if (EventReceiver)
@@ -258,7 +258,7 @@ bool FMenuItemButton::Setup(const FPropertyMapStringKey& Properties)
 // Function:	OnMouseClick
 // Description: N/A
 // ----------------------------------------------------------------
-bool FMenuItemButton::OnMouseClick(const FInputState&, int Button)
+bool FMenuItemButton::OnMouseClick(const FInputState&, int /*Button*/)
 {
 	F_VERIFY(CloseMenu());
 
@@ -323,7 +323,7 @@ void FMenuItemSeparator::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas,
 // Function:	CalculateDesiredSize
 // Description: N/A
 // ----------------------------------------------------------------
-ivec2 FMenuItemSeparator::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
+ivec2 FMenuItemSeparator::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor*, const ivec2& /*LayoutSize*/) const
 {
 	return pStyleSheet->FindBrush("MENU.SEPARATOR").GetDimensions();
 }

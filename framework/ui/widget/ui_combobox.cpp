@@ -138,7 +138,7 @@ void FComboBox::SetValues(const FArray<FString>& Values)
 // Function:	CalculateDesiredSize
 // Description: N/A
 // ----------------------------------------------------------------
-ivec2 FComboBox::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
+ivec2 FComboBox::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& /*LayoutSize*/) const
 {
 	if (m_CachedDesiredSize.IsDirty(pStyleSheet))
 	{

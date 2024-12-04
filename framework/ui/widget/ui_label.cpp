@@ -43,7 +43,7 @@ void FLabel::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanv
 	else if (m_UsageText.IsNonEmpty())
 	{
 		FColor32 TextColor = GetTextColor(pStyleSheet);
-		TextColor.SetAlphaI8(TextColor.GetAlphaI8() * 32 / 256);
+		TextColor.SetAlphaI8(uint8(TextColor.GetAlphaI8() * 32 / 256));
 
 		pCanvas->PaintText(Rect - GetPadding(pStyleSheet), m_UsageText, pFont, TextColor, GetTextStyle(pStyleSheet));
 	}

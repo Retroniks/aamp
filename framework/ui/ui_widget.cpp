@@ -210,7 +210,7 @@ bool FWidget::Setup(const FPropertyMapStringKey& Properties)
 // Function:	Paint
 // Description: N/A
 // ----------------------------------------------------------------
-void FWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+void FWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int /*PaintFlags*/) const
 {
 	const FStyle& Style = GetStyle(pStyleSheet);
 	if (Style.m_BrushName)
@@ -240,7 +240,7 @@ void FWidget::OnFocus()
 // Function:	OnFocusLost
 // Description: N/A
 // ----------------------------------------------------------------
-void FWidget::OnFocusLost(const FSharedPtr<FWidget>& FocusedWidget)
+void FWidget::OnFocusLost(const FSharedPtr<FWidget>& /*FocusedWidget*/)
 {
 	if (m_FocusLostEvent)
 		InvokeEvent(m_FocusLostEvent, new FWidgetEvent);
@@ -373,7 +373,7 @@ const FCanvasMargin& FWidget::GetPadding(const FStyleSheet* pStyleSheet) const
 // Function:	CalculateDesiredSize
 // Description: N/A
 // ----------------------------------------------------------------
-ivec2 FWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
+ivec2 FWidget::CalculateDesiredSize(const FStyleSheet*, FTextProcessor*, const ivec2& /*LayoutSize*/) const
 {
 	F_ASSERT(false);
 	return ivec2(0, 0);

@@ -62,7 +62,7 @@ void FSlider::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCan
 // Function:	CalculateDesiredSize
 // Description: N/A
 // ----------------------------------------------------------------
-ivec2 FSlider::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
+ivec2 FSlider::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor*, const ivec2& /*LayoutSize*/) const
 {
 	const FUIBrush& Brush = pStyleSheet->FindBrush("SLIDER.TRACK");
 	return Brush.GetDimensions();
@@ -72,7 +72,7 @@ ivec2 FSlider::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcess
 // Function:	OnMouseClick
 // Description: N/A
 // ----------------------------------------------------------------
-bool FSlider::OnMouseClick(const FInputState& InputState, int Button)
+bool FSlider::OnMouseClick(const FInputState& InputState, int /*Button*/)
 {
 	GetUserInterface()->LockFocus(GetThis());
 
@@ -94,7 +94,7 @@ bool FSlider::OnMouseClick(const FInputState& InputState, int Button)
 // Function:	OnMouseRelease
 // Description: N/A
 // ----------------------------------------------------------------
-bool FSlider::OnMouseRelease(const FInputState& InputState, int Button)
+bool FSlider::OnMouseRelease(const FInputState&, int /*Button*/)
 {
 	GetUserInterface()->UnlockFocus(GetThis());
 	return true;

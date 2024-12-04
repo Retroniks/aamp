@@ -40,7 +40,7 @@ public:
 		m_FinishedCallback(this);
 	}
 
-	virtual void OnWalkFile(const FPath& BasePath, const FPath& FilePath)
+	virtual void OnWalkFile(const FPath& /*BasePath*/, const FPath& FilePath)
 	{
 		if (m_ListFileTypes.IsNonEmpty())
 		{
@@ -67,7 +67,7 @@ public:
 		}
 	}
 
-	virtual void OnEnterDirectory(const FPath& BasePath, const FPath& DirectoryPath)
+	virtual void OnEnterDirectory(const FPath& /*BasePath*/, const FPath& DirectoryPath)
 	{
 		m_Subdirectories.PushBack(DirectoryPath);
 		//m_OnListDirectory(Name);
@@ -99,7 +99,7 @@ public:
 		InvokeEvent("FDiskBrowser:OnDeselect", new FWidgetEvent);
 	}
 
-	virtual bool OnMouseDoubleClick(const FInputState& InputState, int Button) override
+	virtual bool OnMouseDoubleClick(const FInputState&, int Button) override
 	{
 		if (Button == F_INPUT_MOUSE_0)
 			InvokeEvent("FDiskBrowser:OnDoubleClick", new FWidgetEvent);

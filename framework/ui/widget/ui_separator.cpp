@@ -13,7 +13,7 @@ F_CLASS_REGISTER(FSeparatorVertical);
 // Function:	CalculateDesiredSize
 // Description: N/A
 // ----------------------------------------------------------------
-ivec2 FSeparatorVertical::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
+ivec2 FSeparatorVertical::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor*, const ivec2& LayoutSize) const
 {
 	const FStyle& Style = GetStyle(pStyleSheet);
 	const FUIBrush& Brush = pStyleSheet->FindBrush(Style.m_BrushName);
