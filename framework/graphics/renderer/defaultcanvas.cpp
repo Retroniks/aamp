@@ -50,7 +50,7 @@ FDefaultCanvas::~FDefaultCanvas()
 // Function:	NewLayer
 // Description: N/A
 // ----------------------------------------------------------------
-void FDefaultCanvas::NewLayer(int Priority)
+void FDefaultCanvas::NewLayer(int /*Priority*/)
 {
 	// TODO: Priority
 	++m_CurrentLayer;
@@ -201,7 +201,7 @@ void FDefaultCanvas::PaintComplex(const FCanvasRect& Rect, const FCanvasRect& Re
 // Function:	Render
 // Description: N/A
 // ----------------------------------------------------------------
-void FDefaultCanvas::Render(FRenderContext* pRC, int iPass, int BackPriority, int ForePriority)
+void FDefaultCanvas::Render(FRenderContext* pRC, int iPass, int BackPriority, int /*ForePriority*/)
 {
 	F_PROFILER_SCOPE();
 
@@ -246,17 +246,17 @@ void FDefaultCanvas::AddLine(LBatch* pBatch, const ivec2& p0, const ivec2& p1, c
 	int iIndex = pBatch->m_Indices.GetNum();
 
 	pBatch->m_Indices.Expand(2);
-	pBatch->m_Indices[iIndex++] = iVertex;
-	pBatch->m_Indices[iIndex  ] = iVertex + 1;
+	pBatch->m_Indices[iIndex++] = uint16(iVertex);
+	pBatch->m_Indices[iIndex  ] = uint16(iVertex + 1);
 
 	m_Vertices.Expand(2);
-	m_Vertices[iVertex].m_aPosition[0] = p0.x;
-	m_Vertices[iVertex].m_aPosition[1] = p0.y;
+	m_Vertices[iVertex].m_aPosition[0] = int16(p0.x);
+	m_Vertices[iVertex].m_aPosition[1] = int16(p0.y);
 	m_Vertices[iVertex].m_Color = Color.GetABGR32();
 	++iVertex;
 
-	m_Vertices[iVertex].m_aPosition[0] = p1.x;
-	m_Vertices[iVertex].m_aPosition[1] = p1.y;
+	m_Vertices[iVertex].m_aPosition[0] = int16(p1.x);
+	m_Vertices[iVertex].m_aPosition[1] = int16(p1.y);
 	m_Vertices[iVertex].m_Color = m_Vertices[iVertex - 1].m_Color;
 
 	F_ASSERT(m_Vertices.GetNum() < 0x10000);
@@ -277,38 +277,38 @@ void FDefaultCanvas::AddQuad(LBatch* pBatch, const ivec2& Min, const ivec2& Max,
 	int iIndex = pBatch->m_Indices.GetNum();
 
 	pBatch->m_Indices.Expand(6);
-	pBatch->m_Indices[iIndex++] = iVertex;
-	pBatch->m_Indices[iIndex++] = iVertex + 1;
-	pBatch->m_Indices[iIndex++] = iVertex + 2;
-	pBatch->m_Indices[iIndex++] = iVertex;
-	pBatch->m_Indices[iIndex++] = iVertex + 2;
-	pBatch->m_Indices[iIndex  ] = iVertex + 3;
+	pBatch->m_Indices[iIndex++] = uint16(iVertex);
+	pBatch->m_Indices[iIndex++] = uint16(iVertex + 1);
+	pBatch->m_Indices[iIndex++] = uint16(iVertex + 2);
+	pBatch->m_Indices[iIndex++] = uint16(iVertex);
+	pBatch->m_Indices[iIndex++] = uint16(iVertex + 2);
+	pBatch->m_Indices[iIndex  ] = uint16(iVertex + 3);
 
 	m_Vertices.Expand(4);
-	m_Vertices[iVertex].m_aPosition[0] = Min.x;
-	m_Vertices[iVertex].m_aPosition[1] = Min.y;
-	m_Vertices[iVertex].m_aUV[0] = MinUV.x;
-	m_Vertices[iVertex].m_aUV[1] = MinUV.y;
+	m_Vertices[iVertex].m_aPosition[0] = int16(Min.x);
+	m_Vertices[iVertex].m_aPosition[1] = int16(Min.y);
+	m_Vertices[iVertex].m_aUV[0] = uint16(MinUV.x);
+	m_Vertices[iVertex].m_aUV[1] = uint16(MinUV.y);
 	++iVertex;
 
-	m_Vertices[iVertex].m_aPosition[0] = Min.x;
-	m_Vertices[iVertex].m_aPosition[1] = Max.y;
-	m_Vertices[iVertex].m_aUV[0] = MinUV.x;
-	m_Vertices[iVertex].m_aUV[1] = MaxUV.y;
+	m_Vertices[iVertex].m_aPosition[0] = int16(Min.x);
+	m_Vertices[iVertex].m_aPosition[1] = int16(Max.y);
+	m_Vertices[iVertex].m_aUV[0] = uint16(MinUV.x);
+	m_Vertices[iVertex].m_aUV[1] = uint16(MaxUV.y);
 	++iVertex;
 
-	m_Vertices[iVertex].m_aPosition[0] = Max.x;
-	m_Vertices[iVertex].m_aPosition[1] = Max.y;
-	m_Vertices[iVertex].m_aUV[0] = MaxUV.x;
-	m_Vertices[iVertex].m_aUV[1] = MaxUV.y;
+	m_Vertices[iVertex].m_aPosition[0] = int16(Max.x);
+	m_Vertices[iVertex].m_aPosition[1] = int16(Max.y);
+	m_Vertices[iVertex].m_aUV[0] = uint16(MaxUV.x);
+	m_Vertices[iVertex].m_aUV[1] = uint16(MaxUV.y);
 	++iVertex;
 
-	m_Vertices[iVertex].m_aPosition[0] = Max.x;
-	m_Vertices[iVertex].m_aPosition[1] = Min.y;
-	m_Vertices[iVertex].m_aUV[0] = MaxUV.x;
-	m_Vertices[iVertex].m_aUV[1] = MinUV.y;
+	m_Vertices[iVertex].m_aPosition[0] = int16(Max.x);
+	m_Vertices[iVertex].m_aPosition[1] = int16(Min.y);
+	m_Vertices[iVertex].m_aUV[0] = uint16(MaxUV.x);
+	m_Vertices[iVertex].m_aUV[1] = uint16(MinUV.y);
 
-	F_ASSERT(m_Vertices.GetNum() < 0x10000);
+	F_ASSERT(m_Vertices.GetNum() <= F_UINT16_MAX);
 }
 
 // ----------------------------------------------------------------

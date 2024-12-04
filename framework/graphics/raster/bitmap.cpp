@@ -241,8 +241,8 @@ void FBitmap::Blit(FBitmap& rDstBitmap, ivec2 SrcPos, ivec2 DstPos, ivec2 Size)
 	Size -= DstAdjust;
 
 	// Clamp size
-	Size.x = FMin(Size.x, m_Width - SrcPos.x, rDstBitmap.m_Width - DstPos.x);
-	Size.y = FMin(Size.y, m_Height - SrcPos.y, rDstBitmap.m_Height - DstPos.y);
+	Size.x = FMin3(Size.x, m_Width - SrcPos.x, rDstBitmap.m_Width - DstPos.x);
+	Size.y = FMin3(Size.y, m_Height - SrcPos.y, rDstBitmap.m_Height - DstPos.y);
 
 	const int ByteWidth = Size.x * m_BytesPerPixel;
 	const int SrcPitch = GetPitch();

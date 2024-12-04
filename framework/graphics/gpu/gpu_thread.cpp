@@ -57,7 +57,7 @@ void FGpuThread::Submit(FGpuContext* pContext, const FGpuCommandBufferDesc* pCom
 // Function:	ReloadPrograms
 // Description: N/A
 // ----------------------------------------------------------------
-void FGpuThread::ReloadPrograms(FGpuContext* pContext)
+void FGpuThread::ReloadPrograms(FGpuContext* /*pContext*/)
 {
 	// TODO: Reload programs for the correct context
 	m_bReloadPrograms = true;

@@ -153,7 +153,7 @@ public:
 	// Framebuffer to switch to
 	FGpuFramebuffer* m_pFramebuffer;
 	// What mipmap level to render to (default 0)
-	uint16 m_ColorAttachmentMipLevel;
+	uint8 m_ColorAttachmentMipLevel;
 };
 
 // ----------------------------------------------------------------

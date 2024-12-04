@@ -74,9 +74,9 @@ public:
 	atomic<uint8*> m_pLocalData = nullptr;
 
 	FColor128f m_LinearAverage;
-	int16 m_Width;
-	int16 m_Height;
-	int16 m_Flags;
+	uint16 m_Width;
+	uint16 m_Height;
+	uint16 m_Flags;
 
 	FGpuTextureFormat m_Format : 16;
 	FGpuTextureFilter m_Filter : 8;

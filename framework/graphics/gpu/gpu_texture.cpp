@@ -98,12 +98,12 @@ void FGpuTexture::Create(int Width, int Height, const void* pData, FGpuTextureFo
 		FMemory::Copy(pDataCopy, pData, nBytes);
 	}
 
-	m_Width = Width;
-	m_Height = Height;
+	m_Width = uint16(Width);
+	m_Height = uint16(Height);
+	m_Flags = uint16(Flags);
 	m_Format = Format;
 	m_Filter = Filter;
 	m_Wrap = Wrap;
-	m_Flags = Flags;
 
 	m_pLocalData = pDataCopy;
 }

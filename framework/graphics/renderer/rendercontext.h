@@ -185,7 +185,7 @@ public:
 	// Helper: Allocates a geometry
 	FGpuGeometry* AllocGeometry();
 	// Helper: Allocates a command chain
-	FGpuCommand_Chain* AllocChain(int nMaxCommands);
+	FGpuCommand_Chain* AllocChain(uint16 nMaxCommands);
 
 	// Returns the next sequential priority
 	int32 GetNextSequentialPriority(int nIncrements);

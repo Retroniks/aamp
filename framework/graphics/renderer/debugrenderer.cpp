@@ -82,8 +82,8 @@ void FDebugRenderer::LWireArray::AddWire(const vec3& a, const vec3& b, const vec
 	LWireVertex Vertex;
 	Vertex.m_Color = Color;
 
-	m_Indices.PushBack(m_Vertices.GetNum());
-	m_Indices.PushBack(m_Vertices.GetNum()+1);
+	m_Indices.PushBack(uint16(m_Vertices.GetNum()));
+	m_Indices.PushBack(uint16(m_Vertices.GetNum() + 1));
 
 	Vertex.m_Position = a;
 	m_Vertices.PushBack(Vertex);

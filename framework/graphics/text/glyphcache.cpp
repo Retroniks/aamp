@@ -11,7 +11,7 @@
 // Function:	GlyphCompare
 // Description: N/A
 // ----------------------------------------------------------------
-static bool GlyphCompare(FCachedGlyph* const& pGlyph0, FCachedGlyph* const& pGlyph1, void* pContext)
+static bool GlyphCompare(FCachedGlyph* const& pGlyph0, FCachedGlyph* const& pGlyph1, void* /*pContext*/)
 {
 	const int32 Area0 = (pGlyph0->m_MaxUV[0] - pGlyph0->m_MinUV[0]) * (pGlyph0->m_MaxUV[1] - pGlyph0->m_MinUV[1]);
 	const int32 Area1 = (pGlyph1->m_MaxUV[0] - pGlyph1->m_MinUV[0]) * (pGlyph1->m_MaxUV[1] - pGlyph1->m_MinUV[1]);

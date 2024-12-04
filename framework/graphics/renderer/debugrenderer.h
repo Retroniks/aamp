@@ -44,9 +44,9 @@ class FDebugRenderer
 	{
 		struct LEntry
 		{
-			const FGpuGeometry* m_pGeometry;
 			mat4 m_Transform;
 			vec4 m_Color;
+			const FGpuGeometry* m_pGeometry;
 		};
 
 	public:

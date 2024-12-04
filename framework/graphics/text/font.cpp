@@ -129,12 +129,12 @@ bool FFont::LoadGlyph(uint32 Char, FGlyph& rGlyph) const
 
 	const FT_Bitmap& FTBitmap = FTFace->glyph->bitmap;
 
-	rGlyph.m_Pitch = FTBitmap.pitch;
-	rGlyph.m_Width = FTBitmap.width;
-	rGlyph.m_Height = FTBitmap.rows;
+	rGlyph.m_Pitch = uint16(FTBitmap.pitch);
+	rGlyph.m_Width = uint16(FTBitmap.width);
+	rGlyph.m_Height = uint16(FTBitmap.rows);
 	rGlyph.m_pBitmap = FTBitmap.buffer;
-	rGlyph.m_Offset.x = FTFace->glyph->bitmap_left;
-	rGlyph.m_Offset.y = -FTFace->glyph->bitmap_top;
+	rGlyph.m_Offset.x = int16(FTFace->glyph->bitmap_left);
+	rGlyph.m_Offset.y = int16(-FTFace->glyph->bitmap_top);
 	rGlyph.m_AdvanceX = int16(FTFace->glyph->advance.x >> 6);
 
 	return true;
@@ -144,10 +144,9 @@ bool FFont::LoadGlyph(uint32 Char, FGlyph& rGlyph) const
 // Function:	RasterString
 // Description: N/A
 // ----------------------------------------------------------------
+/*
 bool FFont::RasterString(const FString& Str, FBitmap& rDest)
 {
-	F_BREAKPOINT;
-	/*
 	if (!CacheString(Str))
 		return false;
 
@@ -181,9 +180,9 @@ bool FFont::RasterString(const FString& Str, FBitmap& rDest)
 
 		GlyphPos.x += GlyphInfo.m_AdvanceX;
 	}
-	*/
 	return true;
 }
+*/
 
 // ----------------------------------------------------------------
 // Function:	GetKerning

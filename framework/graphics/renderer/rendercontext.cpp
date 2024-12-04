@@ -346,7 +346,7 @@ void FRenderContext::AddClear(int iPass, int32 Priority, int ClearFlags, const F
 	pCommand->m_Color = Color;
 	pCommand->m_Depth = Depth;
 	pCommand->m_Stencil = Stencil;
-	pCommand->m_ClearFlags = ClearFlags;
+	pCommand->m_ClearFlags = uint8(ClearFlags);
 
 	Add(iPass, pCommand);
 }
@@ -374,7 +374,7 @@ void FRenderContext::AddFramebuffer(int iPass, int32 Priority, const FGpuFramebu
 	FGpuCommand_Framebuffer* pCommand = Alloc<FGpuCommand_Framebuffer>();
 	pCommand->SetPriority(Priority);
 	pCommand->SetFramebuffer(pFramebuffer);
-	pCommand->m_ColorAttachmentMipLevel = iMipLevel;
+	pCommand->m_ColorAttachmentMipLevel = uint8(iMipLevel);
 
 	Add(iPass, pCommand);
 }
@@ -388,7 +388,7 @@ void FRenderContext::AddPageFlip(int iPass, int32 Priority)
 	FGpuCommand_PageFlip* pCommand = Alloc<FGpuCommand_PageFlip>();
 	pCommand->SetPriority(Priority);
 
-	Add(0, pCommand);
+	Add(iPass, pCommand);
 }
 
 // ----------------------------------------------------------------
@@ -571,7 +571,7 @@ FGpuGeometry* FRenderContext::AllocGeometry()
 // Function:	AllocChain
 // Description: N/A
 // ----------------------------------------------------------------
-FGpuCommand_Chain* FRenderContext::AllocChain(int nMaxCommands)
+FGpuCommand_Chain* FRenderContext::AllocChain(uint16 nMaxCommands)
 {
 	FGpuCommand_Chain* pChain = Alloc<FGpuCommand_Chain>();
 	pChain->m_nCommands = 0;

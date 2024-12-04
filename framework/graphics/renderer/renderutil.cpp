@@ -156,13 +156,13 @@ void FRenderUtil::CreateCone(fp32 Height, fp32 Radius, int nSegments, FGpuGeomet
 		fp32 a = FMath::Numbers<fp32>::PI_TWO * i / nSegments;
 		VertexList[i] = vec3(Radius*FMath::Sin(a), Radius*FMath::Cos(a), -Height);
 
-		IndexList.PushBack(i);
-		IndexList.PushBack(nSegments);
-		IndexList.PushBack((i + 1) % nSegments);
+		IndexList.PushBack(uint16(i));
+		IndexList.PushBack(uint16(nSegments));
+		IndexList.PushBack(uint16((i + 1) % nSegments));
 
-		IndexList.PushBack(nSegments + 1);
-		IndexList.PushBack(i);
-		IndexList.PushBack((i + 1) % nSegments);
+		IndexList.PushBack(uint16(nSegments + 1));
+		IndexList.PushBack(uint16(i));
+		IndexList.PushBack(uint16((i + 1) % nSegments));
 	}
 
 	VertexList[nSegments] = vec3(0, 0, 0);
@@ -238,14 +238,14 @@ void FRenderUtil::CreateSphere(fp32 Radius, int nSubdivisions, FGpuGeometry* pGe
 	{
 		for (int i = TriangleList.GetNum(); i--;)
 		{
-			const int i0 = TriangleList[i].i0;
-			const int i1 = TriangleList[i].i1;
-			const int i2 = TriangleList[i].i2;
+			const uint16 i0 = TriangleList[i].i0;
+			const uint16 i1 = TriangleList[i].i1;
+			const uint16 i2 = TriangleList[i].i2;
 
 			// Generate three new indices
-			const int ni0 = VertexList.GetNum();
-			const int ni1 = ni0 + 1;
-			const int ni2 = ni1 + 1;
+			const uint16 ni0 = uint16(VertexList.GetNum());
+			const uint16 ni1 = uint16(ni0 + 1);
+			const uint16 ni2 = uint16(ni1 + 1);
 
 			NewVerts[0] = (VertexList[i0] + VertexList[i1]) * 0.5f;
 			NewVerts[1] = (VertexList[i1] + VertexList[i2]) * 0.5f;

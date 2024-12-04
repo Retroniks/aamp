@@ -48,7 +48,7 @@ void FGpuGeometry::Create(FGpuPrimitive Primitive, FGpuBuffer* pVB, bool bFreeBu
 	m_Primitive = Primitive;
 	m_iFirst = iFirst;
 	m_nCount = nCount;
-	m_Stride = Stride;
+	m_Stride = uint16(Stride);
 	m_pIB = nullptr;
 	m_pVB = pVB;
 
@@ -70,7 +70,7 @@ void FGpuGeometry::Create(FGpuPrimitive Primitive, FGpuBuffer* pVB, FGpuBuffer* 
 	m_Primitive = Primitive;
 	m_iFirst = iFirst;
 	m_nCount = nCount;
-	m_Stride = Stride;
+	m_Stride = uint16(Stride);
 	m_pIB = pIB;
 	m_pVB = pVB;
 
