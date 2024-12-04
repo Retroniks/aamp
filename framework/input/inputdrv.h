@@ -293,9 +293,9 @@ class FInputState
 	{
 		LRepeatState() : m_Key(-1), m_iDevice(0), m_hWindow(-1), m_TimeLeft(0.0f) { }
 
-		int16 m_Key;
-		int16 m_iDevice;
-		int16 m_hWindow;
+		int m_Key;
+		int m_iDevice;
+		int m_hWindow;
 		fp32 m_TimeLeft;
 	};
 

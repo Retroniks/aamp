@@ -605,8 +605,16 @@ FInputDriver::~FInputDriver()
 // ----------------------------------------------------------------
 FString FInputDriver::TranslateScanCodeToName(FInputScanCode ScanCode)
 {
-	F_BREAKPOINT;
-	return "";
+	FInputScanCodeName* pScanCodeEntry = g_ScanCodeTable;
+	while (pScanCodeEntry->m_pName)
+	{
+		if (ScanCode == pScanCodeEntry->m_ScanCode)
+			return pScanCodeEntry->m_pName;
+
+		pScanCodeEntry++;
+	}
+
+	return "NULL";
 }
 
 // ----------------------------------------------------------------
@@ -615,16 +623,15 @@ FString FInputDriver::TranslateScanCodeToName(FInputScanCode ScanCode)
 // ----------------------------------------------------------------
 FInputScanCode FInputDriver::TranslateNameToScanCode(const FString& Name)
 {
-	FInputScanCodeName* pScanCodeName = g_ScanCodeTable;
+	const FString NameLower = Name.GetLowerCase();
 
-	FString NameLower = Name.GetLowerCase();
-
-	while (pScanCodeName->m_pName)
+	FInputScanCodeName* pScanCodeEntry = g_ScanCodeTable;
+	while (pScanCodeEntry->m_pName)
 	{
-		if (NameLower == pScanCodeName->m_pName)
-			return pScanCodeName->m_ScanCode;
+		if (NameLower == pScanCodeEntry->m_pName)
+			return pScanCodeEntry->m_ScanCode;
 
-		pScanCodeName++;
+		pScanCodeEntry++;
 	}
 
 	return F_INPUT_UNASSIGNED;
