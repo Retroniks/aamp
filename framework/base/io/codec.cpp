@@ -130,7 +130,7 @@ bool FCodec_Huffman::Encode(FReader& rIn, FWriter& rOut)
 	for (int i = 0; i < 256; i++)
 	{
 		if (ByteCounts[i] > 0)
-			Nodes.PushBack(NodeAllocator.Alloc(i, ByteCounts[i]));
+			Nodes.PushBack(NodeAllocator.Alloc(uint8(i), ByteCounts[i]));
 	}
 
 	if (Nodes.IsEmpty())

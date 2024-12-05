@@ -56,7 +56,7 @@ void FMemoryAllocatorLinear::Create(uint Size, void* pStorage, uint DefaultAlign
 	m_Cursor = 0;
 	m_pStorage = (uint8*)pStorage;
 	m_bUserStorage = true;
-	m_DefaultAlignment = FMax(1, DefaultAlignment);
+	m_DefaultAlignment = FMax(1u, DefaultAlignment);
 }
 
 // ----------------------------------------------------------------

@@ -10,31 +10,31 @@
 // Function:	FMin
 // Description: Min of two values
 // ----------------------------------------------------------------
-template <typename T0, typename T1> constexpr T0 FMin(T0 x, T1 y) { return x < y ? x : y; }
+template <typename T> constexpr T FMin(T x, T y) { return x < y ? x : y; }
 
 // ----------------------------------------------------------------
 // Function:	FMax
 // Description: Min of two values
 // ----------------------------------------------------------------
-template <typename T0, typename T1> constexpr T0 FMax(T0 x, T1 y) { return x > y ? x : y; }
+template <typename T> constexpr T FMax(T x, T y) { return x > y ? x : y; }
 
 // ----------------------------------------------------------------
-// Function:	FMin
+// Function:	FMin3
 // Description: Min of three values
 // ----------------------------------------------------------------
-template <typename T0, typename T1, typename T2> constexpr T0 FMin(T0 x, T1 y, T2 z) { return FMin(FMin(x, y), z); }
+template <typename T> constexpr T FMin3(T x, T y, T z) { return FMin(FMin(x, y), z); }
 
 // ----------------------------------------------------------------
-// Function:	FMax
+// Function:	FMax3
 // Description: Max of three values
 // ----------------------------------------------------------------
-template <typename T0, typename T1, typename T2> constexpr T0 FMax(T0 x, T1 y, T2 z) { return FMax(FMax(x, y), z); }
+template <typename T> constexpr T FMax3(T x, T y, T z) { return FMax(FMax(x, y), z); }
 
 // ----------------------------------------------------------------
 // Function:	FClamp
 // Description: Clamp value to the specified range
 // ----------------------------------------------------------------
-template <typename T0, typename T1, typename T2> constexpr T0 FClamp(T0 Value, T1 Min, T2 Max)
+template <typename T> constexpr T FClamp(T Value, T Min, T Max)
 {
 	if (Value > Max)
 		return Max;
@@ -48,7 +48,7 @@ template <typename T0, typename T1, typename T2> constexpr T0 FClamp(T0 Value, T
 // Function:	FClampRef
 // Description: Clamp value reference to the specified range
 // ----------------------------------------------------------------
-template <typename T0, typename T1, typename T2> void FClampRef(T0& rValue, T1 Min, T2 Max)
+template <typename T> void FClampRef(T& rValue, T Min, T Max)
 {
 	if (rValue > Max)
 		rValue = Max;

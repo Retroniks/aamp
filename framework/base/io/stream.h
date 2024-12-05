@@ -29,7 +29,7 @@ public:
 	// Read data and returns the number of bytes read
 	virtual fint Read(void* pDest, fint nBytes) pure;
 	// Seek
-	virtual bool Seek(FSeekOrigin, fint Offset) { F_BREAKPOINT; return false; /* Not implemented */ }
+	virtual bool Seek(FSeekOrigin, fint /*Offset*/) { F_BREAKPOINT; return false; /* Not implemented */ }
 
 	// End of stream
 	virtual bool IsEOF() const;
@@ -133,7 +133,7 @@ public:
 	// Write data
 	virtual fint Write(const void* pSrc, fint nBytes) pure;
 	// Seek
-	virtual void Seek(FSeekOrigin, fint Offset) { F_BREAKPOINT; /* Not implemented */ }
+	virtual void Seek(FSeekOrigin, fint /*Offset*/) { F_BREAKPOINT; /* Not implemented */ }
 	// Flush data
 	virtual void Flush() pure;
 

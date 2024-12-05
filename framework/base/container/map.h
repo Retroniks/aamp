@@ -44,6 +44,9 @@ class FMap
 	typedef FKeyValuePair<TKey, TValue> LKeyValuePair;
 
 public:
+	typedef TKey LKeyType;
+	typedef TValue LValueType;
+
 	// Iterator
 	class LIterator
 	{
@@ -194,7 +197,7 @@ public:
 	// ----------------------------------------------------------------
 	LIterator Find(const TKey& Key)
 	{
-		int iPosition;
+		uint iPosition;
 		if (m_Array.BinarySearch(LKeyValuePair(Key), &iPosition))
 			return LIterator(&m_Array[iPosition], &m_Array.GetLast());
 
@@ -207,7 +210,7 @@ public:
 	// ----------------------------------------------------------------
 	LConstIterator Find(const TKey& Key) const
 	{
-		int iPosition;
+		uint iPosition;
 		if (m_Array.BinarySearch(LKeyValuePair(Key), &iPosition))
 			return LConstIterator(&m_Array[iPosition], &m_Array.GetLast());
 
@@ -220,7 +223,7 @@ public:
 	// ----------------------------------------------------------------
 	bool IsKeyUsed(const TKey& Key) const
 	{
-		int iPosition;
+		uint iPosition;
 		return m_Array.BinarySearch(LKeyValuePair(Key), &iPosition);
 	}
 
@@ -232,11 +235,13 @@ public:
 	{
 		F_ASSERT(It.IsValid());
 
-		int i = m_Array.Find(*It.m_pCurrent);
-		m_Array.RemoveAt(i);
+		const int i = m_Array.Find(*It.m_pCurrent);
 
 		if (m_Array.IsValidIndex(i))
+		{
+			m_Array.RemoveAt(i);
 			return LIterator(&m_Array[i], &m_Array.GetLast());
+		}
 
 		return LIterator();
 	}
@@ -247,7 +252,7 @@ public:
 	// ----------------------------------------------------------------
 	TValue& operator [] (const TKey& Key)
 	{
-		int iPosition;
+		uint iPosition;
 		if (m_Array.BinarySearch(LKeyValuePair(Key), &iPosition))
 			return m_Array[iPosition].m_Value;
 
@@ -260,7 +265,7 @@ public:
 	// ----------------------------------------------------------------
 	const TValue& operator [] (const TKey& Key) const
 	{
-		int iPosition;
+		uint iPosition;
 		if (m_Array.BinarySearch(LKeyValuePair(Key), &iPosition))
 			return m_Array[iPosition].m_Value;
 

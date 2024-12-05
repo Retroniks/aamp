@@ -164,7 +164,7 @@ void* DebugAlloc(uint Size, const char* pFile, int Line, bool bArray)
 	SMemoryBlock* pBlock = (SMemoryBlock*)pPtr;
 
 	pBlock->m_Size = Size;
-	pBlock->m_Line = Line;
+	pBlock->m_Line = uint16(Line);
 	pBlock->m_Flags = bArray ? MEMFLAG_ARRAY : 0;
 	pBlock->m_pFile = pFile;
 #if F_MEMORY_SAVE_STACKTRACE()

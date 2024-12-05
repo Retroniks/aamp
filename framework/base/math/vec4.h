@@ -103,7 +103,7 @@ public:
 public:
 	union
 	{
-		struct 
+		struct
 		{
 			T x,y,z,w;
 		};

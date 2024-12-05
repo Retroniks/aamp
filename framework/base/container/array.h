@@ -43,7 +43,7 @@ public:
 	// Insert a new value at the specified index
 	void InsertAt(int iIndex, const T& Value);
 	// Insert another array the end of this array
-	void Append(const T* pValues, int Length);
+	void Append(const T* pValues, uint Length);
 	// Insert another array the end of this array
 	void Append(const FArray<T, TMemAlignment>& v);
 	// Append initializer_list
@@ -89,7 +89,7 @@ public:
 	// Sort array
 	void Sort(bool (*pfnCompare)(const T&, const T&, void*), void* pContext = nullptr);
 	// Binary search requires that all values are sorted!
-	bool BinarySearch(const T& Value, int* piIndex) const;
+	bool BinarySearch(const T& Value, uint* piIndex) const;
 
 	// Returns a reference to the first value
 	F_INLINE T& GetFirst();
@@ -115,6 +115,8 @@ public:
 	F_INLINE bool IsNonEmpty() const { return m_Num > 0; }
 	// Returns true if the specified index is a valid index
 	F_INLINE bool IsValidIndex(int iIndex) const { return iIndex >= 0 && iIndex < m_Num; }
+	// Returns true if the specified index is a valid index
+	F_INLINE bool IsValidIndex(uint iIndex) const { return iIndex < m_Num; }
 
 	// Copies the content of another array structure
 	void operator = (const FArray<T, TMemAlignment>&);
@@ -138,9 +140,9 @@ public:
 private:
 	void QuickSort(int i0, int i1, bool (*pfnCompare)(const T&, const T&, void*), void* pContext);
 
-	void InternalExpand(int n);
-	void InternalShrink(int n);
-	void InternalAllocate(int Capacity, bool bAllowShrink = false);
+	void InternalExpand(uint n);
+	void InternalShrink(uint n);
+	void InternalAllocate(uint Capacity, bool bAllowShrink = false);
 	void InternalDeallocate();
 
 	F_INLINE static void CopyConstruct(T& rDst, const T& Src);
@@ -257,7 +259,7 @@ void FArray<T, TMemAlignment>::InsertAt(int iIndex, const T& Value)
 		// First
 		CopyConstruct(m_pData[0], Value);
 	}
-	else if (iIndex == m_Num - 1)
+	else if (iIndex == int(m_Num) - 1)
 	{
 		// Last
 		CopyConstruct(m_pData[m_Num - 1], Value);
@@ -267,7 +269,10 @@ void FArray<T, TMemAlignment>::InsertAt(int iIndex, const T& Value)
 		CopyConstruct(m_pData[m_Num - 1], m_pData[m_Num - 2]); // TODO: Can this be a move?
 
 		for (int i = m_Num - 3; i >= iIndex; i--)
+		{
+			F_ASSERT(IsValidIndex(i));
 			FMove(m_pData[i + 1], m_pData[i]);
+		}
 
 		Destruct(m_pData[iIndex]);
 		CopyConstruct(m_pData[iIndex], Value);
@@ -279,7 +284,7 @@ void FArray<T, TMemAlignment>::InsertAt(int iIndex, const T& Value)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-void FArray<T, TMemAlignment>::Append(const T* pValues, int Length)
+void FArray<T, TMemAlignment>::Append(const T* pValues, uint Length)
 {
 	InternalExpand(Length);
 	CopyConstructRange(m_pData, m_Num - Length, m_Num, pValues);
@@ -341,7 +346,7 @@ void FArray<T, TMemAlignment>::RemoveAtSwap(int iIndex)
 {
 	F_ASSERT(IsValidIndex(iIndex));
 
-	if (iIndex != m_Num - 1)
+	if (iIndex != int(m_Num) - 1)
 		FMove(m_pData[iIndex], m_pData[m_Num - 1]);
 
 	Shrink(1);
@@ -544,12 +549,12 @@ void FArray<T, TMemAlignment>::Sort(bool (*pfnLessThan)(const T&, const T&, void
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-bool FArray<T, TMemAlignment>::BinarySearch(const T& Value, int* piIndex) const
+bool FArray<T, TMemAlignment>::BinarySearch(const T& Value, uint* piIndex) const
 {
-	const int nLength = GetNum();
-	int iHigh = nLength;
-	int iLow = 0;
-	int iMid;
+	const uint nLength = GetNum();
+	uint iHigh = nLength;
+	uint iLow = 0;
+	uint iMid;
 
 	while (iLow < iHigh)
 	{
@@ -751,14 +756,12 @@ void FArray<T, TMemAlignment>::QuickSort(int i0, int i1, bool (*pfnLessThan)(con
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-void FArray<T, TMemAlignment>::InternalExpand(int n)
+void FArray<T, TMemAlignment>::InternalExpand(uint n)
 {
-	F_ASSERT(n >= 0);
-
-	const int NewNum = m_Num + n;
+	const uint NewNum = m_Num + n;
 	if (NewNum > m_Capacity)
 	{
-		const int NewCapacity = FMax(8, FMath::CeilPowerOfTwo(NewNum));
+		const uint NewCapacity = FMax(8u, FMath::CeilPowerOfTwo(NewNum));
 		InternalAllocate(NewCapacity);
 	}
 
@@ -770,9 +773,9 @@ void FArray<T, TMemAlignment>::InternalExpand(int n)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-void FArray<T, TMemAlignment>::InternalShrink(int n)
+void FArray<T, TMemAlignment>::InternalShrink(uint n)
 {
-	F_ASSERT(n >= 0 && n <= m_Num);
+	F_ASSERT(n <= m_Num);
 	m_Num -= n;
 }
 
@@ -781,7 +784,7 @@ void FArray<T, TMemAlignment>::InternalShrink(int n)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-void FArray<T, TMemAlignment>::InternalAllocate(int Capacity, bool bAllowShrink)
+void FArray<T, TMemAlignment>::InternalAllocate(uint Capacity, bool bAllowShrink)
 {
 	F_ASSERT(Capacity >= m_Num);
 
@@ -797,7 +800,7 @@ void FArray<T, TMemAlignment>::InternalAllocate(int Capacity, bool bAllowShrink)
 		T* pData;
 
 		// Allocate new memory
-		if (TMemAlignment > 0)
+		if constexpr (TMemAlignment > 0)
 			pData = (T*)FMemory::AllocAligned(sizeof(T) * Capacity, TMemAlignment);
 		else
 			pData = (T*)FMemory::Alloc(sizeof(T) * Capacity);
@@ -835,7 +838,7 @@ void FArray<T, TMemAlignment>::InternalDeallocate()
 {
 	if (m_pData && !m_bUserAllocated)
 	{
-		if (TMemAlignment > 0)
+		if constexpr (TMemAlignment > 0)
 			FMemory::FreeAligned(m_pData);
 		else
 			FMemory::Free(m_pData);

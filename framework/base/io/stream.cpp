@@ -60,7 +60,7 @@ fint FWriter::Write(FReader& rInputStream, fint nBytes)
 
 	while (nBytesLeft > 0)
 	{
-		const fint ReadBlockSize = FMin(nBytesLeft, sizeof(Buffer));
+		const fint ReadBlockSize = FMin(nBytesLeft, fint(sizeof(Buffer)));
 		const fint nBytesRead = rInputStream.Read(Buffer, ReadBlockSize);
 
 		if (nBytesRead == 0)
@@ -79,7 +79,7 @@ fint FWriter::Write(FReader& rInputStream, fint nBytes)
 // ----------------------------------------------------------------
 FWriter& operator << (FWriter& s, const char* v)
 {
-	const uint16 Length = FStringTools::Length(v);
+	const uint32 Length = FStringTools::Length(v);
 
 	s << Length;
 	s.Write(v, Length);
@@ -435,7 +435,7 @@ void FBitWriter::WriteByte(uint8 Byte)
 void FBitWriter::Flush(FWriter& rStream, bool bWriteTrailBits)
 {
 	if (bWriteTrailBits)
-		rStream.Write<uint8>(8 - m_iBit);
+		rStream.Write(uint8(8 - m_iBit));
 
 	rStream.Write(m_Bytes.GetPtr(), m_Bytes.GetNum());
 }

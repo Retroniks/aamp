@@ -328,9 +328,9 @@ bool FString::ParseFlags(TVALUE& rValue, const char** ppTbl, int BaseBit)
 		if (FlagStr == "all")
 		{
 			if (Op == '+')
-				rValue = ~0;
+				rValue = ~TVALUE(0);
 			else
-				rValue = 0;
+				rValue = TVALUE(0);
 		}
 		else
 		{

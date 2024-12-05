@@ -44,7 +44,7 @@ public:
 	// Description: N/A
 	// ----------------------------------------------------------------
 	template <typename TDeleter>
-	F_INLINE explicit FSharedPtr(T* p, const TDeleter& Dummy) : m_pPtr(p), m_pRefCount(new FReferenceCount<T, TDeleter>)
+	F_INLINE explicit FSharedPtr(T* p, const TDeleter&) : m_pPtr(p), m_pRefCount(new FReferenceCount<T, TDeleter>)
 	{
 		F_ASSERT(p != nullptr);
 	}

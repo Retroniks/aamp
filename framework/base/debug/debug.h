@@ -62,11 +62,7 @@ void FAssertHandler(const char* pStatement, const char* pMessage, const char* pF
 #define F_ASSERT_STATIC(p)			static_assert(p, #p)
 
 // Unused
-#if defined F_COMPILER_CLANG || defined F_COMPILER_GCC
-#	define F_UNUSED					__attribute__ ((unused))
-#else
-#	define F_UNUSED
-#endif
+#define F_UNUSED					[[maybe_unused]]
 
 // Run-time errors
 #define F_ERROR_OUTOFMEMORY			{ FLog::Error("Out of memory at '%s'", __FUNCTION__); F_BREAKPOINT; }

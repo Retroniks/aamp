@@ -54,9 +54,9 @@ public:
 private:
 	atomic<uint32> m_Cursor;
 	uint8* m_pStorage;
-	uint32 m_Size;
-	uint16 m_DefaultAlignment;
-	uint16 m_bUserStorage;
+	uint m_Size;
+	uint m_DefaultAlignment;
+	uint m_bUserStorage;
 };
 
 // ----------------------------------------------------------------

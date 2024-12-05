@@ -383,7 +383,7 @@ static void WriteBinaryPropertyValue(FWriter& rStream, const FPropertyMapValue<T
 		const auto nNodes = Value.GetArrayLength();
 
 		// Write number of nodes
-		rStream.WriteLE<int16>(nNodes);
+		rStream.WriteLE(int16(nNodes));
 
 		for (int i = 0; i < nNodes; i++)
 			WriteBinaryPropertyValue(rStream, pNodes[i]);

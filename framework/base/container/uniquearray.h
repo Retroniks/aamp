@@ -77,7 +77,7 @@ private:
 template <typename T, typename TArray>
 bool FUniqueArray<T, TArray>::Insert(const T& Elem)
 {
-	int iPosition;
+	uint iPosition;
 	if (m_Array.BinarySearch(Elem, &iPosition))
 		return false;
 
@@ -93,7 +93,7 @@ bool FUniqueArray<T, TArray>::Insert(const T& Elem)
 template <typename T, typename TArray>
 bool FUniqueArray<T, TArray>::Remove(const T& Elem)
 {
-	int iPosition;
+	uint iPosition;
 	if (!m_Array.BinarySearch(Elem, &iPosition))
 		return false;
 

@@ -212,13 +212,13 @@ public:
 	void SetAlphaF32(fp32 A) { m_A = A; }
 
 	// Returns the red component as a byte
-	int GetRedI8() const { return F_COLOR_F2I(m_R); }
+	uint8 GetRedI8() const { return F_COLOR_F2I(m_R); }
 	// Returns the green component as a byte
-	int GetGreenI8() const { return F_COLOR_F2I(m_G); }
+	uint8 GetGreenI8() const { return F_COLOR_F2I(m_G); }
 	// Returns the blue component as a byte
-	int GetBlueI8() const { return F_COLOR_F2I(m_B); }
+	uint8 GetBlueI8() const { return F_COLOR_F2I(m_B); }
 	// Returns the alpha component as a byte
-	int GetAlphaI8() const { return F_COLOR_F2I(m_A); }
+	uint8 GetAlphaI8() const { return F_COLOR_F2I(m_A); }
 	// Returns the red component as a byte
 	fp32 GetRedF32() const { return m_R; }
 	// Returns the green component as a byte

@@ -52,7 +52,7 @@ F_INLINE uint32 FHash32Helper(const char (&Str)[N])
 // Function:	FHash32
 // Description: Hash empty string
 // ----------------------------------------------------------------
-F_INLINE uint32 FHash32(const char(&Str)[1])
+F_INLINE uint32 FHash32(F_UNUSED const char (&Str)[1])
 {
 	// Empty string
 	return 0;
@@ -77,4 +77,4 @@ F_INLINE uint32 FHash32(const char (&Str)[N])
 }
 
 // Declare a constant with the value the same as the hash of the variable name
-#define F_DECLARE_UNIQUE_CONSTANT(Name) const uint32 F_UNUSED Name = FHash32(#Name)
+#define F_DECLARE_UNIQUE_CONSTANT(Name) F_UNUSED const uint32 Name = FHash32(#Name)

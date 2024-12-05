@@ -103,7 +103,7 @@ bool FStringTools::IsLower(char Char)
 // ----------------------------------------------------------------
 char FStringTools::ToUpper(char Char)
 {
-	return toupper((unsigned char)Char);
+	return (char)toupper(Char);
 }
 
 // ----------------------------------------------------------------
@@ -112,7 +112,7 @@ char FStringTools::ToUpper(char Char)
 // ----------------------------------------------------------------
 char FStringTools::ToLower(char Char)
 {
-	return tolower((unsigned char)Char);
+	return (char)tolower(Char);
 }
 
 // ----------------------------------------------------------------
@@ -1164,23 +1164,23 @@ int FString::CompareCaseInsensitive(const FString& Other) const
 // Function:	operator >>
 // Description: N/A
 // ----------------------------------------------------------------
-FReader& operator >> (FReader& s, FString& o)
+FReader& operator >> (FReader& rReader, FString& rStr)
 {
-	uint16 Length;
-	s.ReadLE(Length);
-	o.SetLength(Length);
-	s.Read(o.GetPtr(), Length);
-	return s;
+	uint32 Length;
+	rReader.ReadLE(Length);
+	rStr.SetLength(Length);
+	rReader.Read(rStr.GetPtr(), Length);
+	return rReader;
 }
 
 // ----------------------------------------------------------------
 // Function:	operator <<
 // Description: N/A
 // ----------------------------------------------------------------
-FWriter& operator << (FWriter& s, const FString& o)
+FWriter& operator << (FWriter& rWriter, const FString& Str)
 {
-	const uint16 Length = o.GetLength();
-	s.WriteLE(Length);
-	s.Write(o.GetPtr(), Length);
-	return s;
+	const uint32 Length = Str.GetLength();
+	rWriter.WriteLE(Length);
+	rWriter.Write(Str.GetPtr(), Length);
+	return rWriter;
 }

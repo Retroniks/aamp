@@ -93,11 +93,11 @@ class FFileSystemWalker
 public:
 	virtual ~FFileSystemWalker() { }
 	// Called for each file	in the walk
-	virtual void OnWalkFile(const FPath& BasePath, const FPath& FilePath) { }
+	virtual void OnWalkFile(const FPath& /*BasePath*/, const FPath& /*FilePath*/) { }
 	// Called when stepping in to a directory
-	virtual void OnEnterDirectory(const FPath& BasePath, const FPath& DirectoryPath) { }
+	virtual void OnEnterDirectory(const FPath& /*BasePath*/, const FPath& /*DirectoryPath*/) { }
 	// Called when stepping out of a directory
-	virtual void OnLeaveDirectory(const FPath& BasePath, const FPath& DirectoryPath) { }
+	virtual void OnLeaveDirectory(const FPath& /*BasePath*/, const FPath& /*DirectoryPath*/) { }
 };
 
 // ----------------------------------------------------------------

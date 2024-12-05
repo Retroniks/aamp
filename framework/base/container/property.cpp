@@ -363,8 +363,8 @@ bool FProperty::GetValue(int8& rValue) const
 {
 	if (m_Type == T_INT32)
 	{
-		F_ASSERT(m_Value_Int32 >= -0x80 && m_Value_Int32 < 0x80);
-		rValue = m_Value_Int32;
+		rValue = int8(m_Value_Int32);
+		F_ASSERT(rValue == m_Value_Int32);
 		return true;
 	}
 
@@ -379,8 +379,8 @@ bool FProperty::GetValue(int16& rValue) const
 {
 	if (m_Type == T_INT32)
 	{
-		F_ASSERT(m_Value_Int32 >= -0x8000 && m_Value_Int32 < 0x8000);
-		rValue = m_Value_Int32;
+		rValue = int16(m_Value_Int32);
+		F_ASSERT(rValue == m_Value_Int32);
 		return true;
 	}
 

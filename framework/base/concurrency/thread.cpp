@@ -10,7 +10,7 @@
 // Function:	VirtualThreadEntry
 // Description: N/A
 // ----------------------------------------------------------------
-static void VirtualThreadEntry(FThread* pThread, void* pUserData)
+static void VirtualThreadEntry(FThread* pThread, void* /*pUserData*/)
 {
 	pThread->VirtualEntry();
 }

@@ -60,29 +60,29 @@
 #endif
 
 // Global constants
-const fp32 		F_FP32_PMIN						= FLT_MIN;
-const fp32 		F_FP32_PMAX						= FLT_MAX;
-const fp32 		F_FP32_EPSILON					= FLT_EPSILON;
-const fp32 		F_FP32_SMALL_NUMBER				= 1e-4f;
-const fp32		F_FP32_INF						= (fp32)DBL_MAX;
-const fp32		F_FP32_NINF						= (fp32)-DBL_MAX;
-const fp64 		F_FP64_PMIN						= DBL_MIN;
-const fp64 		F_FP64_PMAX						= DBL_MAX;
-const fp64 		F_FP64_EPSILON					= DBL_EPSILON;
+const fp32 		F_FP32_PMIN						{ FLT_MIN };
+const fp32 		F_FP32_PMAX						{ FLT_MAX };
+const fp32 		F_FP32_EPSILON					{ FLT_EPSILON };
+const fp32 		F_FP32_SMALL_NUMBER				{ 1e-4f };
+const fp32		F_FP32_INF						{ (fp32)DBL_MAX };
+const fp32		F_FP32_NINF						{ -(fp32)DBL_MAX };
+const fp64 		F_FP64_PMIN						{ DBL_MIN };
+const fp64 		F_FP64_PMAX						{ DBL_MAX };
+const fp64 		F_FP64_EPSILON					{ DBL_EPSILON };
 
-const int8		F_INT8_MIN						= (int8)0x80;
-const int8		F_INT8_MAX						= (int8)0x7F;
-const int16		F_INT16_MIN						= (int16)0x8000;
-const int16		F_INT16_MAX						= (int16)0x7FFF;
-const int32		F_INT32_MIN						= (int32)0x80000000;
-const int32		F_INT32_MAX						= (int32)0x7FFFFFFF;
-const int64		F_INT64_MIN						= (int64)0x8000000000000000LL;
-const int64		F_INT64_MAX						= (int64)0x7FFFFFFFFFFFFFFFLL;
+const int8		F_INT8_MIN						{ -1 };
+const int8		F_INT8_MAX						{ 0x7F };
+const int16		F_INT16_MIN						{ -1 };
+const int16		F_INT16_MAX						{ 0x7FFF };
+const int32		F_INT32_MIN						{ -1 };
+const int32		F_INT32_MAX						{ 0x7FFFFFFF };
+const int64		F_INT64_MIN						{ -1 };
+const int64		F_INT64_MAX						{ 0x7FFFFFFFFFFFFFFFLL };
 
-const uint8		F_UINT8_MAX						= 0xFF;
-const uint16	F_UINT16_MAX					= 0xFFFF;
-const uint32	F_UINT32_MAX					= 0xFFFFFFFF;
-const uint64	F_UINT64_MAX					= 0xFFFFFFFFFFFFFFFFULL;
+const uint8		F_UINT8_MAX						{ 0xFF };
+const uint16	F_UINT16_MAX					{ 0xFFFF };
+const uint32	F_UINT32_MAX					{ 0xFFFFFFFF };
+const uint64	F_UINT64_MAX					{ 0xFFFFFFFFFFFFFFFFULL };
 
 // Common includes
 #include "debug/debug.h"
