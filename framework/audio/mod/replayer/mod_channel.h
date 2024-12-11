@@ -114,13 +114,13 @@ private:
 	int32 m_Period;							// Current channel period
 	int32 m_PeriodAdd;						// Used by effects (vibrato & arpeggio)
 	int32 m_PeriodAdd2;						// Used by instrument auto-vibrato
-	int16 m_iActiveInstrument;				// Active instrument number
-	int16 m_iActiveSample;					// Active sample number
+	int32 m_Volume;							// Current channel volume (0 - 64)
+	int32 m_VolumeAdd;						// Used by effects (tremolo)
+	int32 m_iActiveInstrument;				// Active instrument number
+	int32 m_iActiveSample;					// Active sample number
 	uint8 m_iChannel;						// Channel index
 	uint8 m_MixerChanges;					// Mixer changes made in a tick (period, volume, pan)
 	uint8 m_Panning;						// Current channel pan (0 - 255)
-	sint8 m_Volume;							// Current channel volume (0 - 64)
-	sint8 m_VolumeAdd;						// Used by effects (tremolo)
 	bool m_bMuted;							// Channel is muted
 	bool m_bPlaying;						// Channel is playing
 };

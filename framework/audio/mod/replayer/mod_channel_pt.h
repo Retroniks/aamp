@@ -275,7 +275,7 @@ public:
 				/*if (EffectParam == 0)
 					m_pPlayer->StopPlayback();
 				else*/ if (EffectParam <= 0x1F)
-					pState->SetSpeed( FMax(EffectParam, 1) );
+					pState->SetSpeed(FMax(EffectParam, uint8(1)));
 				else
 					pState->SetTempo(EffectParam);
 				break;
@@ -498,7 +498,7 @@ public:
 	// Function:	InitTonePorta
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void InitTonePorta(int NotePeriod, int Speed)
+	void InitTonePorta(int NotePeriod, uint8 Speed)
 	{
 		if (NotePeriod)
 			m_TonePortaPeriod = NotePeriod;
@@ -588,7 +588,7 @@ public:
 	// Function:	InitVibrato
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void InitVibrato(int Speed, int Depth)
+	void InitVibrato(uint8 Speed, uint8 Depth)
 	{
 		if (Speed)
 			m_VibratoSpeed = Speed;
@@ -626,7 +626,7 @@ public:
 	// Function:	InitTremolo
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void InitTremolo(int Speed, int Depth)
+	void InitTremolo(uint8 Speed, uint8 Depth)
 	{
 		if (Speed)
 			m_TremoloSpeed = Speed;
@@ -756,9 +756,9 @@ public:
 
 private:
 	uint32 m_SampleOffset;
-	int16 m_PatternRepeatStart;
-	int16 m_PatternRepeatCount;
-	int16 m_TonePortaPeriod;
+	int32 m_PatternRepeatStart;
+	int32 m_PatternRepeatCount;
+	int32 m_TonePortaPeriod;
 	uint8 m_TonePortaSpeed;
 	uint8 m_GlissandoControl;
 	uint8 m_VibratoPosition;

@@ -187,7 +187,7 @@ static bool XM_ComputeEnvelopeTable(int nPoints, XM_EnvelopePoint pPoints[12], u
 		F_ASSERT(dx > 0);
 		F_ASSERT(x >= pPoints[iPoint0].x && x < pPoints[iPoint1].x);
 
-		pTable[x] = y0 + (y1 - y0) * (x - pPoints[iPoint0].x) / dx;
+		pTable[x] = uint8(y0 + (y1 - y0) * (x - pPoints[iPoint0].x) / dx);
 	}
 
 	return true;
@@ -224,12 +224,17 @@ static bool XM_LoadPattern(FReader& rStream, FModulePattern& rPattern, int nChan
 	if (PatternDataSize > 0)
 	{
 		const int nNotes = PatternLength * nChannels;
+		if (uint(nNotes) > uint(F_UINT16_MAX)) {
+			FLog::Error("XM: Too many notes (%i) in pattern", nNotes);
+			return false;
+		}
+
 		FArray<FModuleNote> Notes;
 
 		for (int j = 0; j < nNotes; j++)
 		{
 			FModuleNote Note;
-			Note.m_Index = j;
+			Note.m_Index = uint16(j);
 
 			uint8 Mask;
 			F_MOD_HANDLE_IO(rStream.ReadLE(Mask));
@@ -587,7 +592,7 @@ bool FModuleSong::LoadXM(FReader& rStream, const FModulePreferences&, FModuleInf
 	{
 		F_MOD_HANDLE_IO(rStream.Seek(F_SEEK_BEGIN, 60 + Header.m_HeaderSize));
 
-		AllocatePatterns(FMax(Header.m_nPatterns, nUsedPatterns));
+		AllocatePatterns(FMax((int)Header.m_nPatterns, nUsedPatterns));
 
 		for (int i = 0; i < Header.m_nPatterns; i++)
 		{
@@ -639,7 +644,7 @@ bool FModuleSong::LoadXM(FReader& rStream, const FModulePreferences&, FModuleInf
 	m_nChannels = (uint8)Header.m_nChannels;
 	m_FormatFlags = (Header.m_Flags & XM_FLAG_LINEAR_FREQUENCY_TABLE) ? FModuleChannel_FT2::FLAG_LINEAR_FREQUENCY_TABLE : 0;
 	m_InitialTempo = (uint8)Header.m_Tempo;
-	m_InitialSpeed = (uint8)FMax(Header.m_Speed, 1);
+	m_InitialSpeed = (uint8)FMax(int(Header.m_Speed), 1);
 	m_InitialGlobalVolume = 64;
 	m_iRestartPosition = Header.m_RestartPosition;
 

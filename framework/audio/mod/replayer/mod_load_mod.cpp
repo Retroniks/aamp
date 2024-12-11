@@ -175,13 +175,13 @@ static bool MOD_LoadSample(FReader& rStream, FModuleInstrument& rInstrument, FMo
 static bool MOD_LoadPattern(FReader& rStream, FModulePattern& rPattern, int NumChannels, int PlaybackMode)
 {
 	const int PatternLength = 64;
-	const int nNotes = PatternLength * NumChannels;
+	const uint16 nNotes = uint16(PatternLength * NumChannels);
 
 	uint8 aData[4];
 	FModuleNote Note;
 	FArray<FModuleNote> Notes;
 
-	for (int i = 0; i < nNotes; i++)
+	for (uint16 i = 0; i < nNotes; i++)
 	{
 		F_MOD_HANDLE_IO(rStream.Read(aData));
 
@@ -198,10 +198,10 @@ static bool MOD_LoadPattern(FReader& rStream, FModulePattern& rPattern, int NumC
 			// ProTracker
 			if (Period > 0)
 			{
-				int NoteNumber = -1;
+				int8 NoteNumber = -1;
 
 				// Reverse-search in the lookup table
-				for (int k = 0; k < 60; k++)
+				for (int8 k = 0; k < 60; k++)
 				{
 					if (Period >= FModuleUtil::ms_aaMODPeriodTable[3][k] && Period < FModuleUtil::ms_aaMODPeriodTable[15 - 4][k])
 					{
@@ -222,7 +222,7 @@ static bool MOD_LoadPattern(FReader& rStream, FModulePattern& rPattern, int NumC
 		{
 			// FastTracker
 			if (Period > 0)
-				Note.m_NoteNumber = FModuleUtil::GetNoteFromAmigaPeriod(Period) - 2*12;
+				Note.m_NoteNumber = int8(FModuleUtil::GetNoteFromAmigaPeriod(Period) - 2*12);
 			else
 				Note.m_NoteNumber = -1;
 		}
@@ -352,13 +352,13 @@ bool FModuleSong::LoadMOD(FReader& rStream, const FModulePreferences& Preference
 		int Panning = 128 - Preferences.m_StereoSeparation * 128 / 100;
 		if ((i & 3) == 1 || (i & 3) == 2)
 			Panning = 256 - Panning;
-		m_aInitialPanning[i] = FClamp(Panning, 0, 255);
+		m_aInitialPanning[i] = uint8(FClamp(Panning, 0, 255));
 	}
 
 	// Initialize
 	m_bLoaded = true;
 	m_Tracker = TrackerEmulation;
-	m_nChannels = nChannels;
+	m_nChannels = uint8(nChannels);
 	m_FormatFlags = 0;
 	m_InitialTempo = 125;
 	m_InitialSpeed = 6;

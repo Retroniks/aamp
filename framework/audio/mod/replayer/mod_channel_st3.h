@@ -22,7 +22,10 @@ public:
 		FLAG_0VOL_OPTIMIZATION				= F_BIT(3),
 		FLAG_AMIGA_LIMITS					= F_BIT(4),
 		FLAG_ST300_VOLUMESLIDES				= F_BIT(6),
+	};
 
+	enum
+	{
 		EFFECT_A_SET_SPEED					= 0x01, // Param memory = Immediate
 		EFFECT_B_JUMP_TO_ORDER				= 0x02, // Param memory = Immediate
 		EFFECT_C_PATTERN_BREAK				= 0x03, // Param memory = Immediate
@@ -52,10 +55,10 @@ public:
 		EFFECT_S_NOTE_CUT					= 0x0C,
 		EFFECT_S_NOTE_DELAY					= 0x0D,
 		EFFECT_S_PATTERN_DELAY				= 0x0E,
-
-		AMIGA_LIMIT_MIN						= 453,	// ComputeNotePeriod(12*6 - 1, 8363)
-		AMIGA_LIMIT_MAX						= 3424,	// ComputeNotePeriod(12*3, 8363)
 	};
+
+	static constexpr int AMIGA_LIMIT_MIN	= 453;	// ComputeNotePeriod(12*6 - 1, 8363)
+	static constexpr int AMIGA_LIMIT_MAX	= 3424;	// ComputeNotePeriod(12*3, 8363)
 
 	// ----------------------------------------------------------------
 	// Function:	FModuleChannel_ST3
@@ -158,7 +161,7 @@ public:
 		if (m_Note.m_NoteNumber == F_MOD_NOTE_KEY_OFF)
 		{
 			m_bKeyOff = true;
-			m_TrigPeriod = m_TonePortaPeriod = ComputeNotePeriod(0, m_LastC4Frequency);
+			m_TrigPeriod = m_TonePortaPeriod = int16(ComputeNotePeriod(0, m_LastC4Frequency));
 
 			ClearActiveInstrumentSample();
 			StopVoice();
@@ -204,7 +207,7 @@ public:
 			}
 
 			m_GlissandoCachedNote = m_Note.m_NoteNumber;
-			m_TrigPeriod = NotePeriod;
+			m_TrigPeriod = int16(NotePeriod);
 			m_TonePortaPeriod = 0;
 			m_VibratoPosition = 0;
 		}
@@ -565,7 +568,7 @@ public:
 				// Non-standard effect
 				m_LastC4Frequency = FModuleUtil::ms_aS3MFinetuneFreqTable[m_Note.GetEffectParamY()];
 			else
-				m_LastC4Frequency = (uint16)GetActiveSample()->m_FineTune;
+				m_LastC4Frequency = uint16(GetActiveSample()->m_FineTune);
 		}
 
 		if (m_bKeyOff && GetPeriod() > 0)
@@ -802,11 +805,11 @@ public:
 				if (NotePeriod != GetPeriod())
 					SetPeriodAdd(0);
 
-				m_TonePortaPeriod = NotePeriod;
+				m_TonePortaPeriod = int16(NotePeriod);
 			}
 
 			if (Speed)
-				m_TonePortaSpeed = Speed << 2;
+				m_TonePortaSpeed = int16(Speed) << 2;
 
 			UpdateGlissando();
 		}
@@ -821,9 +824,9 @@ public:
 		if (m_TonePortaPeriod > 0)
 		{
 			if (GetPeriod() < m_TonePortaPeriod)
-				SetPeriodWithLimit(FMin(m_TonePortaPeriod, GetPeriod() + m_TonePortaSpeed));
+				SetPeriodWithLimit(FMin(int(m_TonePortaPeriod), GetPeriod() + m_TonePortaSpeed));
 			else if (GetPeriod() > m_TonePortaPeriod)
-				SetPeriodWithLimit(FMax(m_TonePortaPeriod, GetPeriod() - m_TonePortaSpeed));
+				SetPeriodWithLimit(FMax(int(m_TonePortaPeriod), GetPeriod() - m_TonePortaSpeed));
 
 			UpdateGlissando();
 		}
@@ -852,7 +855,7 @@ public:
 					const int GlissandoPeriod = (Period - NotePeriodLow < NotePeriodHigh - Period) ? NotePeriodLow : NotePeriodHigh;
 					if (m_GlissandoPeriod != GlissandoPeriod)
 					{
-						m_GlissandoPeriod = GlissandoPeriod;
+						m_GlissandoPeriod = int16(GlissandoPeriod);
 						FlagMixerChange(F_MOD_MIXERCHANGE_PERIOD);
 					}
 					break;
@@ -1209,7 +1212,7 @@ private:
 	bool m_bNoteCut;
 
 	// Pattern loop is global in ST3
-	static int16 ms_PatternLoopStart;
-	static int16 ms_PatternLoopCount;
-	static int16 ms_DeferredPatternBreak;
+	static int32 ms_PatternLoopStart;
+	static int32 ms_PatternLoopCount;
+	static int32 ms_DeferredPatternBreak;
 };

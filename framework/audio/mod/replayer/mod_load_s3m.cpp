@@ -221,7 +221,7 @@ static bool S3M_LoadPattern(FReader& rStream, FModulePattern& rPattern, int aCha
 			if (iChannel != -1)
 			{
 				FModuleNote Note;
-				Note.m_Index = Row * nChannels + iChannel;
+				Note.m_Index = uint16(Row * nChannels + iChannel);
 
 				// Has note
 				if (PackedData & S3M_PACKED_PATTERN_NOTE)
@@ -235,15 +235,13 @@ static bool S3M_LoadPattern(FReader& rStream, FModulePattern& rPattern, int aCha
 						Note.m_NoteNumber = F_MOD_NOTE_KEY_OFF;
 					else
 					{
-						// 4 bits for note number and 4 bits for octave
-						const int NoteNumber = Byte & 0xF;
-						const int Octave = Byte >> 4;
-
 						// Compute note number
-						Note.m_NoteNumber = NoteNumber + 12 * Octave;
-
-						if (Note.m_NoteNumber >= 96)
+						// 4 bits for note number and 4 bits for octave
+						const int NoteNumber = (Byte & 0xF) + 12 * (Byte >> 4);
+						if (NoteNumber >= 96)
 							Note.m_NoteNumber = -1; // Huh?
+						else
+							Note.m_NoteNumber = int8(NoteNumber);
 					}
 
 					uint8 iInstrument;
@@ -256,7 +254,7 @@ static bool S3M_LoadPattern(FReader& rStream, FModulePattern& rPattern, int aCha
 				{
 					uint8 Volume;
 					F_MOD_HANDLE_IO(rStream.ReadLE(Volume));
-					Note.m_VolumeColumn = FClamp(Volume, 0, 64) + 1; // 0 = no volume change, that's why +1 is needed
+					Note.m_VolumeColumn = FMin(Volume, uint8(64)) + 1; // 0 = no volume change, that's why +1 is needed
 				}
 
 				// Has command
@@ -436,13 +434,13 @@ bool FModuleSong::LoadS3M(FReader& rStream, const FModulePreferences&, FModuleIn
 					if (aPanSettings[i] & F_BIT(5))
 					{
 						// Use provided panning
-						m_aInitialPanning[iChannel] = (aPanSettings[i] & 0xF) * 256 / 16 + 8;
+						m_aInitialPanning[iChannel] = uint8((aPanSettings[i] & 0xF) * 256 / 16 + 8);
 					}
 					else
 					{
 						// Set default stereo panning
 						const int DefaultPanning = aChannelSettings[i] < 8 ? 0x3 : 0xC;
-						m_aInitialPanning[iChannel] = DefaultPanning * 256 / 16 + 8;
+						m_aInitialPanning[iChannel] = uint8(DefaultPanning * 256 / 16 + 8);
 					}
 				}
 			}
@@ -478,9 +476,9 @@ bool FModuleSong::LoadS3M(FReader& rStream, const FModulePreferences&, FModuleIn
 	// Initialize
 	m_bLoaded = true;
 	m_Tracker = FModuleSong::TRACKER_ST3;
-	m_nChannels = nChannels;
+	m_nChannels = uint8(nChannels);
 	m_InitialTempo = Header.m_InitialTempo > 0x20 ? Header.m_InitialTempo : 0x7D;
-	m_InitialSpeed = FMax(Header.m_InitialSpeed, 1);
+	m_InitialSpeed = FMax(Header.m_InitialSpeed, uint8(1));
 	m_InitialGlobalVolume = Header.m_GlobalVolume;
 	m_iRestartPosition = 0;
 

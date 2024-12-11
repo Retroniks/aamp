@@ -123,7 +123,7 @@ void FAudioDecodeBuffer::ProduceAsync(ma_decoder* pDecoder)
 // Function:	Consume
 // Description: N/A
 // ----------------------------------------------------------------
-int FAudioDecodeBuffer::Consume(FArray<fp32, 16>& rOutData, int nFrames)
+int FAudioDecodeBuffer::Consume(FArray<fp32, 16>& rOutData, uint nFrames)
 {
 	if (!IsReady())
 	{
@@ -133,9 +133,9 @@ int FAudioDecodeBuffer::Consume(FArray<fp32, 16>& rOutData, int nFrames)
 
 	F_ASSERT(m_nFramesLeft > 0);
 
-	const int nFramesConsumed = FMin(nFrames, m_nFramesLeft);
-	const int nSamplesConsumed = nFramesConsumed * m_nChannels;
-	const int iReadPointer = m_nFramesRead * m_nChannels;
+	const uint nFramesConsumed = FMin(nFrames, m_nFramesLeft);
+	const uint nSamplesConsumed = nFramesConsumed * m_nChannels;
+	const uint iReadPointer = m_nFramesRead * m_nChannels;
 
 	rOutData.Append(m_pBuffer + iReadPointer, nSamplesConsumed);
 

@@ -29,7 +29,7 @@ public:
 	void Produce(ma_decoder* pDecoder);
 	void ProduceAsync(ma_decoder* pDecoder);
 
-	int Consume(FArray<fp32, 16>& rOutData, int nFrames);
+	int Consume(FArray<fp32, 16>& rOutData, uint nFrames);
 
 	int GetMaxFrames() const { return m_nMaxFrames; }
 	bool IsReady() const { return m_bReady; }

@@ -261,7 +261,7 @@ bool FModuleVoice::IsPlaying() const
 // Function:	Reset
 // Description: N/A
 // ----------------------------------------------------------------
-void FModuleVoice::Reset(const FAudioMixInfo& MixInfo)
+void FModuleVoice::Reset(const FAudioMixInfo&)
 {
 }
 

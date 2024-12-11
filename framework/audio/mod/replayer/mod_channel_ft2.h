@@ -200,8 +200,9 @@ public:
 			SetActiveInstrumentSampleFromNote(m_iLastInstrument, m_Note.m_NoteNumber);
 
 			// Clamp envelope positions
-			m_InstVolEnvelopePosition = FMin((int)m_InstVolEnvelopePosition, GetActiveInstrument()->m_VolumeEnvelope.m_TableSize - 1);
-			m_InstPanEnvelopePosition = FMin((int)m_InstPanEnvelopePosition, GetActiveInstrument()->m_PanningEnvelope.m_TableSize - 1);
+			// #TODO (2024-12-06): Verify that this is actually correct since it will cast -1 to uint16()
+			m_InstVolEnvelopePosition = uint16(FMin(int(m_InstVolEnvelopePosition), int(GetActiveInstrument()->m_VolumeEnvelope.m_TableSize) - 1));
+			m_InstPanEnvelopePosition = uint16(FMin(int(m_InstPanEnvelopePosition), int(GetActiveInstrument()->m_PanningEnvelope.m_TableSize) - 1));
 
 			// Update fine-tune
 			if (m_Note.m_Effect == EFFECT_E_COMMANDS && m_Note.GetEffectParamX() == EFFECT_E_SET_FINETUNE)
@@ -212,7 +213,7 @@ public:
 
 		if (GetActiveSample())
 		{
-			const int AbsoluteNoteNumber = m_Note.m_NoteNumber + GetActiveSample()->m_RelativeNote;
+			const int AbsoluteNoteNumber = int(m_Note.m_NoteNumber) + int(GetActiveSample()->m_RelativeNote);
 			if (AbsoluteNoteNumber < 0 || AbsoluteNoteNumber > 118)
 				return 0; // Note out of range
 
@@ -228,8 +229,8 @@ public:
 				SetPeriodAdd(0);
 				RetrigVoice();
 
-				m_TrigPeriod = NotePeriod;
-				m_GlissandoCachedNote = AbsoluteNoteNumber;
+				m_TrigPeriod = int16(NotePeriod);
+				m_GlissandoCachedNote = uint8(AbsoluteNoteNumber);
 			}
 
 			return NotePeriod;
@@ -256,7 +257,7 @@ public:
 			SetVolume(VolumeColumn - 0x10);
 		else if (VolumeColumn)
 		{
-			const int VolumeColumnParam = VolumeColumn & 0xF;
+			const int8 VolumeColumnParam = VolumeColumn & 0xF;
 
 			switch (VolumeColumn >> 4)
 			{
@@ -330,8 +331,8 @@ public:
 				{
 					SetVolumeAdd(0);
 
-					const int UpSpeed = EffectParamX;
-					const int DownSpeed = EffectParamY;
+					const int8 UpSpeed = EffectParamX;
+					const int8 DownSpeed = EffectParamY;
 
 					if (UpSpeed)
 						InitVolumeSlide(pState, UpSpeed, true);
@@ -426,7 +427,7 @@ public:
 					/*if (EffectParam == 0)
 						m_pPlayer->StopPlayback();
 					else*/ if (EffectParam <= 0x1F)
-						pState->SetSpeed( FMax(EffectParam, 1) );
+						pState->SetSpeed(FMax(EffectParam, uint8(1)));
 					else
 						pState->SetTempo(EffectParam);
 					break;
@@ -437,8 +438,8 @@ public:
 
 				case EFFECT_GLOBAL_VOLUME_SLIDE:
 				{
-					const int UpSpeed = EffectParamX;
-					const int DownSpeed = EffectParamY;
+					const int8 UpSpeed = EffectParamX;
+					const int8 DownSpeed = EffectParamY;
 
 					if (UpSpeed)
 						InitGlobalVolumeSlide(UpSpeed);
@@ -450,13 +451,13 @@ public:
 
 				case EFFECT_SET_ENVELOPE_POSITION:
 					if (GetActiveInstrument())
-						m_InstVolEnvelopePosition = FMin((int)EffectParam, GetActiveInstrument()->m_VolumeEnvelope.m_TableSize - 1);
+						m_InstVolEnvelopePosition = uint16(FMin(int(EffectParam), int(GetActiveInstrument()->m_VolumeEnvelope.m_TableSize) - 1));
 					break;
 
 				case EFFECT_PANNING_SLIDE:
 				{
-					const int RightSpeed = EffectParamX;
-					const int LeftSpeed = EffectParamY;
+					const int8 RightSpeed = EffectParamX;
+					const int8 LeftSpeed = EffectParamY;
 
 					if (RightSpeed)
 						InitPanSlide(pState, RightSpeed);
@@ -716,20 +717,21 @@ public:
 	void ProcessVolumeEnvelope()
 	{
 		const FModuleInstrument* pInstrument = GetActiveInstrument();
-		const int Flags			= pInstrument->m_VolumeEnvelope.m_Flags;
-		const int LoopStart		= pInstrument->m_VolumeEnvelope.m_LoopStart;
-		const int LoopEnd		= pInstrument->m_VolumeEnvelope.m_LoopEnd;
-		const int SustainPoint	= pInstrument->m_VolumeEnvelope.m_SustainPoint;
-		const int TableSize		= pInstrument->m_VolumeEnvelope.m_TableSize;
+		const auto Flags		= pInstrument->m_VolumeEnvelope.m_Flags;
+		const auto LoopStart	= pInstrument->m_VolumeEnvelope.m_LoopStart;
+		const auto LoopEnd		= pInstrument->m_VolumeEnvelope.m_LoopEnd;
+		const auto SustainPoint	= pInstrument->m_VolumeEnvelope.m_SustainPoint;
+		const auto TableSize	= pInstrument->m_VolumeEnvelope.m_TableSize;
 		const uint8* pTable		= pInstrument->m_VolumeEnvelope.m_pTable;
 
-		uint16& rPosition		= m_InstVolEnvelopePosition;
+		auto& rPosition 		= m_InstVolEnvelopePosition;
 
 		// Loop End
 		if ((Flags & FModuleInstrument::ENVELOPE_FLAG_LOOP) && rPosition == LoopEnd)
 			rPosition = LoopStart;
 
 		// Update volume
+		F_ASSERT(rPosition < TableSize);
 		const uint8 EnvelopeVolume = pTable[rPosition];
 		if (m_EnvelopeVolume != EnvelopeVolume)
 		{
@@ -757,20 +759,21 @@ public:
 	void ProcessPanningEnvelope()
 	{
 		const FModuleInstrument* pInstrument = GetActiveInstrument();
-		const int Flags			= pInstrument->m_PanningEnvelope.m_Flags;
-		const int LoopStart		= pInstrument->m_PanningEnvelope.m_LoopStart;
-		const int LoopEnd		= pInstrument->m_PanningEnvelope.m_LoopEnd;
-		const int SustainPoint	= pInstrument->m_PanningEnvelope.m_SustainPoint;
-		const int TableSize		= pInstrument->m_PanningEnvelope.m_TableSize;
+		const auto Flags		= pInstrument->m_PanningEnvelope.m_Flags;
+		const auto LoopStart	= pInstrument->m_PanningEnvelope.m_LoopStart;
+		const auto LoopEnd		= pInstrument->m_PanningEnvelope.m_LoopEnd;
+		const auto SustainPoint	= pInstrument->m_PanningEnvelope.m_SustainPoint;
+		const auto TableSize	= pInstrument->m_PanningEnvelope.m_TableSize;
 		const uint8* pTable		= pInstrument->m_PanningEnvelope.m_pTable;
 
-		uint16& rPosition		= m_InstPanEnvelopePosition;
+		auto& rPosition 		= m_InstPanEnvelopePosition;
 
 		// Loop End
 		if ((Flags & FModuleInstrument::ENVELOPE_FLAG_LOOP) && rPosition == LoopEnd)
 			rPosition = LoopStart;
 
 		// Update panning
+		F_ASSERT(rPosition < TableSize);
 		const uint8 EnvelopePanning = pTable[rPosition];
 		if (m_EnvelopePanning != EnvelopePanning)
 		{
@@ -800,8 +803,8 @@ public:
 		const uint64 FinalVolume = m_FadeOutVolume * m_EnvelopeVolume * FClamp(GetVolume() + GetVolumeAdd(), 0, 64) >> 15;
 		const uint FinalPanning = GetPanning() + ((m_EnvelopePanning - 32) * (128 - FMath::Abs(GetPanning() - 128)) >> 5);
 
-		rVolumeL = int(FinalVolume * (uint64)FModuleUtil::ms_aXMPanningTable[256 - FinalPanning] >> 16);
-		rVolumeR = int(FinalVolume * (uint64)FModuleUtil::ms_aXMPanningTable[FinalPanning] >> 16);
+		rVolumeL = int(FinalVolume * uint64(FModuleUtil::ms_aXMPanningTable[256 - FinalPanning]) >> 16);
+		rVolumeR = int(FinalVolume * uint64(FModuleUtil::ms_aXMPanningTable[FinalPanning]) >> 16);
 	}
 
 	// ----------------------------------------------------------------
@@ -948,17 +951,12 @@ public:
 	// Function:	InitVolumeSlide
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void InitVolumeSlide(FModuleState* pState, int Speed, bool bRememberLast)
+	void InitVolumeSlide(FModuleState* pState, int8 Speed, bool bRememberLast)
 	{
 		if (pState->GetSpeed() == 1)
 			return;
 
-		if (bRememberLast)
-		{
-			if (Speed)
-				m_VolumeSlideSpeed = Speed;
-		}
-		else
+		if (bRememberLast && Speed || !bRememberLast)
 			m_VolumeSlideSpeed = Speed;
 	}
 
@@ -975,7 +973,7 @@ public:
 	// Function:	InitGlobalVolumeSlide
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void InitGlobalVolumeSlide(int Speed)
+	void InitGlobalVolumeSlide(int8 Speed)
 	{
 		if (Speed)
 			m_GlobalVolumeSlideSpeed = Speed;
@@ -994,7 +992,7 @@ public:
 	// Function:	InitPanSlide
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void InitPanSlide(FModuleState* pState, int Speed)
+	void InitPanSlide(FModuleState* pState, int8 Speed)
 	{
 		if (pState->GetSpeed() == 1)
 			return;
@@ -1016,13 +1014,13 @@ public:
 	// Function:	InitPortaUp
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void InitPortaUp(FModuleState* pState, int Speed)
+	void InitPortaUp(FModuleState* pState, uint8 Speed)
 	{
 		if (pState->GetSpeed() == 1)
 			return;
 
 		if (Speed)
-			m_PortaUpSpeed = Speed * 4;
+			m_PortaUpSpeed = int16(Speed) << 2;
 	}
 
 	// ----------------------------------------------------------------
@@ -1039,13 +1037,13 @@ public:
 	// Function:	InitPortaDown
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void InitPortaDown(FModuleState* pState, int Speed)
+	void InitPortaDown(FModuleState* pState, uint8 Speed)
 	{
 		if (pState->GetSpeed() == 1)
 			return;
 
 		if (Speed)
-			m_PortaDownSpeed = Speed << 2;
+			m_PortaDownSpeed = int16(Speed) << 2;
 	}
 
 	// ----------------------------------------------------------------
@@ -1068,8 +1066,8 @@ public:
 		{
 			if (NotePeriod != GetPeriod())
 			{
-				m_TonePortaPeriod = GetPeriod() != 0 ? GetPeriod() : NotePeriod;
-				m_TonePortaPeriodTarget = NotePeriod;
+				m_TonePortaPeriod = int16(GetPeriod() != 0 ? GetPeriod() : NotePeriod);
+				m_TonePortaPeriodTarget = int16(NotePeriod);
 			}
 			else
 			{
@@ -1080,13 +1078,13 @@ public:
 		else if (m_TonePortaPeriod != GetPeriod())
 		{
 			if (m_TonePortaPeriod == m_TonePortaPeriodTarget)
-				m_TonePortaPeriod = FMin(m_TonePortaPeriodTarget, GetPeriod());
+				m_TonePortaPeriod = int16(FMin(int(m_TonePortaPeriodTarget), GetPeriod()));
 			else
-				m_TonePortaPeriod = FMax(m_TonePortaPeriodTarget, GetPeriod());
+				m_TonePortaPeriod = int16(FMax(int(m_TonePortaPeriodTarget), GetPeriod()));
 		}
 
 		if (Speed)
-			m_TonePortaSpeed = Speed << 2;
+			m_TonePortaSpeed = int16(Speed) << 2;
 
 		UpdateGlissando();
 	}
@@ -1142,7 +1140,7 @@ public:
 					const int GlissandoPeriod = (Period - NotePeriodLow < NotePeriodHigh - Period) ? NotePeriodLow : NotePeriodHigh;
 					if (m_GlissandoPeriod != GlissandoPeriod)
 					{
-						m_GlissandoPeriod = GlissandoPeriod;
+						m_GlissandoPeriod = int16(GlissandoPeriod);
 						FlagMixerChange(F_MOD_MIXERCHANGE_PERIOD);
 					}
 					break;
@@ -1158,10 +1156,10 @@ public:
 	// Function:	DoFinePortaUp
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void DoFinePortaUp(int Speed)
+	void DoFinePortaUp(uint8 Speed)
 	{
 		if (Speed)
-			m_FinePortaUpSpeed = Speed << 2;
+			m_FinePortaUpSpeed = uint8(Speed << 2);
 
 		LowerPeriod(m_FinePortaUpSpeed);
 	}
@@ -1170,10 +1168,10 @@ public:
 	// Function:	DoFinePortaDown
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void DoFinePortaDown(int Speed)
+	void DoFinePortaDown(uint8 Speed)
 	{
 		if (Speed)
-			m_FinePortaDownSpeed = Speed << 2;
+			m_FinePortaDownSpeed = uint8(Speed << 2);
 
 		RaisePeriod(m_FinePortaDownSpeed);
 	}
@@ -1182,7 +1180,7 @@ public:
 	// Function:	DoExtraFinePortaUp
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void DoExtraFinePortaUp(int Speed)
+	void DoExtraFinePortaUp(uint8 Speed)
 	{
 		if (Speed)
 			m_ExtraFinePortaUpSpeed = Speed;
@@ -1194,7 +1192,7 @@ public:
 	// Function:	DoExtraFinePortaDown
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void DoExtraFinePortaDown(int Speed)
+	void DoExtraFinePortaDown(uint8 Speed)
 	{
 		if (Speed)
 			m_ExtraFinePortaDownSpeed = Speed;
@@ -1230,7 +1228,7 @@ public:
 	// Function:	DoFineVolumeSlide
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void DoFineVolumeSlide(int Speed)
+	void DoFineVolumeSlide(int8 Speed)
 	{
 		if (Speed)
 			m_FineVolumeSlideSpeed = Speed;
@@ -1296,7 +1294,7 @@ public:
 	// Function:	InitVibrato
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void InitVibrato(FModuleState* pState, int Speed, int Depth)
+	void InitVibrato(FModuleState* pState, uint8 Speed, uint8 Depth)
 	{
 		if (pState->GetSpeed() == 1)
 			return;
@@ -1337,7 +1335,7 @@ public:
 	// Function:	InitTremolo
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void InitTremolo(FModuleState* pState, int Speed, int Depth)
+	void InitTremolo(FModuleState* pState, uint8 Speed, uint8 Depth)
 	{
 		if (pState->GetSpeed() == 1)
 			return;
@@ -1410,7 +1408,7 @@ public:
 	// Function:	InitMultiRetrig
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void InitMultiRetrig(int Vol, int Rate)
+	void InitMultiRetrig(uint8 Vol, uint8 Rate)
 	{
 		if (Vol)
 			m_MultiRetrigVol = Vol;
@@ -1496,7 +1494,7 @@ public:
 	// Function:	InitTremor
 	// Description: N/A
 	// ----------------------------------------------------------------
-	void InitTremor(int OnTime, int OffTime)
+	void InitTremor(uint8 OnTime, uint8 OffTime)
 	{
 		if (OnTime || OffTime)
 		{
@@ -1577,9 +1575,9 @@ public:
 
 private:
 	uint32 m_SampleOffset;
+	int32 m_PatternRepeatStart;
+	int32 m_PatternRepeatCount;
 	int16 m_TrigPeriod; // Remember the unaltered period (no portamento, etc). Used for retrig
-	int16 m_PatternRepeatStart;
-	int16 m_PatternRepeatCount;
 	int16 m_PortaUpSpeed;
 	int16 m_PortaDownSpeed;
 	int16 m_TonePortaSpeed;

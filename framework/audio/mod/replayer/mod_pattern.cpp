@@ -40,7 +40,7 @@ FModulePattern::~FModulePattern()
 void FModulePattern::Construct(const FArray<FModuleNote>& Notes, int nRows)
 {
 	m_Notes = Notes;
-	m_nRows = nRows;
+	m_nRows = uint16(nRows);
 }
 
 // ----------------------------------------------------------------
@@ -50,7 +50,7 @@ void FModulePattern::Construct(const FArray<FModuleNote>& Notes, int nRows)
 void FModulePattern::ConstructEmpty(int nRows)
 {
 	m_Notes.ClearAndDeallocate();
-	m_nRows = nRows;
+	m_nRows = uint16(nRows);
 }
 
 // ----------------------------------------------------------------

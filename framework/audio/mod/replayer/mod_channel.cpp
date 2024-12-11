@@ -43,8 +43,10 @@ FModuleChannel::FModuleChannel()
 // ----------------------------------------------------------------
 void FModuleChannel::Initialize(const FModuleSong* pSong, int iChannel)
 {
+	F_ASSERT(iChannel >= 0 && iChannel < F_MOD_MAX_CHANNELS);
+
 	m_pSong = pSong;
-	m_iChannel = iChannel;
+	m_iChannel = uint8(iChannel);
 }
 
 // ----------------------------------------------------------------
@@ -200,9 +202,11 @@ void FModuleChannel::SetVolumeAdd(int Add)
 // ----------------------------------------------------------------
 void FModuleChannel::SetPanning(int Panning)
 {
+	Panning = FClamp(Panning, 0, 255);
+
 	if (m_Panning != Panning)
 	{
-		m_Panning = FClamp(Panning, 0, 255);
+		m_Panning = uint8(Panning);
 		m_MixerChanges |= F_MOD_MIXERCHANGE_VOLUME;
 	}
 }

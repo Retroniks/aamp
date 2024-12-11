@@ -148,7 +148,7 @@ static bool MTM_LoadPattern(FReader& rStream, FModulePattern& rPattern, const FF
 			Note.m_Effect		= pNoteData[1] & 0xF;
 			Note.m_EffectParam	= pNoteData[2];
 			Note.m_VolumeColumn	= 0;
-			Note.m_Index		= iRow * nChannels + iChannel;
+			Note.m_Index		= uint16(iRow * nChannels + iChannel);
 
 			if (Note.m_NoteNumber != -1)
 				Note.m_NoteNumber++;
@@ -289,12 +289,12 @@ bool FModuleSong::LoadMTM(FReader& rStream, const FModulePreferences&, FModuleIn
 
 	// Set initial panning
 	for (int i = 0; i < Header.m_nChannels; i++)
-		m_aInitialPanning[i] = Header.m_aPanPositions[i] * 256 / 16 + 8;
+		m_aInitialPanning[i] = uint8(Header.m_aPanPositions[i] * 256 / 16 + 8);
 
 	// Initialize
 	m_bLoaded = true;
 	m_Tracker = FModuleSong::TRACKER_PT;
-	m_nOrders = nOrders;
+	m_nOrders = uint16(nOrders);
 	m_nChannels = Header.m_nChannels;
 	m_InitialTempo = 125;
 	m_InitialSpeed = 6;
