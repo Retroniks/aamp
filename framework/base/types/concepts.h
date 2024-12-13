@@ -1,0 +1,17 @@
+// ----------------------------------------------------------------
+// File: concepts.h
+//
+// Copyright (C) Marcus Buretorp
+// ----------------------------------------------------------------
+
+#pragma once
+
+// ----------------------------------------------------------------
+// Namespace:	FConcept
+// Description: N/A
+// ----------------------------------------------------------------
+namespace FConcept
+{
+	template<typename T>
+	concept Unsigned = std::is_unsigned_v<T>;
+}

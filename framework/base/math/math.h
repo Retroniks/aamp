@@ -6,8 +6,10 @@
 
 #pragma once
 
+#include <bit>
 #include <cmath>
 #include <framework/base/base.h>
+#include <framework/base/types/concepts.h>
 
 // ----------------------------------------------------------------
 // Namespace:	FMath
@@ -72,13 +74,13 @@ namespace FMath
 	F_INLINE int64 RoundToInt64(fp32 x) { return int64(std::round(x)); } // 2024-07-28 - std::llround() is 50x slower in VS2024 with AVX2
 	// Round to nearest integer
 	F_INLINE int64 RoundToInt64(fp64 x) { return int64(std::round(x)); } // 2024-07-28 - std::llround() is 50x slower in VS2024 with AVX2
-	// Ceil to the next highest power of 2 for a 32-bit integer
-	F_INLINE uint32 CeilPowerOfTwo(uint32);
-	// Floor to the next lower power of 2 for a 32-bit integer
-	F_INLINE uint32 FloorPowerOfTwo(uint32);
 
 	// Returns 1 - fractional part
 	template <typename T> F_INLINE T FracReverse(const T x) { return T(1.0) - FMath::Frac(x); }
+	// Ceil to the next highest power of 2 for a 32-bit integer
+	template <FConcept::Unsigned T> F_INLINE T CeilPowerOfTwo(T x) { return std::bit_ceil(x); }
+	// Floor to the next lower power of 2 for a 32-bit integer
+	template <FConcept::Unsigned T> F_INLINE T FloorPowerOfTwo(T x) { return std::bit_floor(x); }
 
 	// ----------------------------------------------------------------
 	// Comparison
@@ -217,37 +219,6 @@ namespace FMath
 	// Returns 0 for values less than Min and 1 for values greater than Max. TBA
 	template <typename T> F_INLINE T EaserStep(T Min, T Max, T Value, T EaseIn, T EaseOut);
 };
-
-// ----------------------------------------------------------------
-// Function:	CeilPowerOfTwo
-// Description: N/A
-// ----------------------------------------------------------------
-F_INLINE uint32 FMath::CeilPowerOfTwo(uint32 x)
-{
-	x--;
-	x |= x >> 1;
-	x |= x >> 2;
-	x |= x >> 4;
-	x |= x >> 8;
-	x |= x >> 16;
-	x++;
-	return x;
-}
-
-// ----------------------------------------------------------------
-// Function:	FloorPowerOfTwo
-// Description: N/A
-// ----------------------------------------------------------------
-F_INLINE uint32 FMath::FloorPowerOfTwo(uint32 x)
-{
-	x |= x >> 1;
-	x |= x >> 2;
-	x |= x >> 4;
-	x |= x >> 8;
-	x |= x >> 16;
-	x -= x >> 1;
-	return x;
-}
 
 // ----------------------------------------------------------------
 // Function:	SinCos
