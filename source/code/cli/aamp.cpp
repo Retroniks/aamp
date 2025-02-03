@@ -1035,7 +1035,12 @@ bool AMoudlePlayerApp::RunRegressionTests()
 	}
 
 	if (nFailed > 0)
-		FLog::Print("\n%i tests failed!", nFailed);
+	{
+		FLog::Print("\n%i tests failed!\n", nFailed);
+
+		if (FSystem::IsDebuggerPresent())
+			F_BREAKPOINT;
+	}
 
 	return nFailed == 0;
 }
