@@ -7,6 +7,7 @@
 #pragma once
 
 #include <framework/base/base.h>
+#include <framework/base/cpu/v128.h>
 
 // ----------------------------------------------------------------
 // Class:		FRasterizer
@@ -26,10 +27,11 @@ public:
 	// Clear to black
 	void Clear();
 
-	// Rasterize pixel
+	// Rasterize opaque pixel
 	void Pixel(int x, int y, uint32 Color) const;
-	// Rasterize pixel with blending
-	void PixelBlended(int x, int y, uint32 Color, float Alpha) const;
+	// Rasterize alpha-blended pixel
+	void PixelBlended(int x, int y, uint32 Color, fp32 Alpha) const;
+	void PixelBlended(int x, int y, v128 ColorLinear, fp32 Alpha) const;
 	// Rasterize sub-pixel with bilinear weights
 	void PixelBilinear(fp32 x, fp32 y, uint32 Color) const;
 
@@ -58,34 +60,36 @@ F_INLINE void FRasterizer::Pixel(int x, int y, uint32 Color) const
 // Function:	PixelBlended
 // Description: N/A
 // ----------------------------------------------------------------
-F_INLINE void FRasterizer::PixelBlended(int x, int y, uint32 Color, float Alpha) const
+F_INLINE void FRasterizer::PixelBlended(int x, int y, uint32 Color, fp32 Alpha) const
 {
-	if (Alpha >= 1.0f)
+	v128 c = v128_Conv_i32tof32(v128_Load_i32(Color & 0xFF, (Color >> 8) & 0xFF, (Color >> 16) & 0xFF, 0));
+	c = v128_Mul(c, v128_Scalar(1.0f / 255.0f));
+	c = v128_Mul(c, c);
+	PixelBlended(x, y, c, Alpha);
+}
+
+/*
+================================================
+FRasterizer::PixelBlended
+================================================
+*/
+F_INLINE void FRasterizer::PixelBlended(int x, int y, v128 ColorLinear, fp32 Alpha) const {
+	if (Alpha > 0.0f && x >= 0 && y >= 0 && x < m_Width && y < m_Height)
 	{
-		Pixel(x, y, Color);
-	}
-	else if (Alpha > 0.0f && x >= 0 && y >= 0 && x < m_Width && y < m_Height)
-	{
+		const v128 v128_255 = v128_Scalar(255.0f);
+		const v128 v128_255_rcp = v128_Scalar(1.0f / 255.0f);
 		const fp32 AlphaInv = 1.0f - Alpha;
+		const uint32 Src = m_pPixels[y * m_Width + x];
 
-		uint32 Src = m_pPixels[y * m_Width + x];
-		uint32 Dest = 0xFF000000;
+		v128 c = v128_Conv_i32tof32(v128_Load_i32(Src & 0xFF, (Src >> 8) & 0xFF, (Src >> 16) & 0xFF, 0));
+		c = v128_Mul(c, v128_255_rcp);
+		c = v128_Mul(c, c);
+		c = v128_Mul(c, v128_Scalar(AlphaInv));
+		c = v128_Add(c, v128_Mul(ColorLinear, v128_Scalar(Alpha)));
+		c = v128_Sqrt(c);
+		c = v128_Mul(c, v128_255);
 
-		const float ColorAlpha = (Color >> 24) * (1.0f / 255.0f);
-		Alpha *= ColorAlpha;
-
-		for (int i = 0; i < 3; i++)
-		{
-			const fp32 SrcComponent = FMath::Square((Src & 0xFF) * (1.0f / 255.0f));
-			const fp32 ColorComponent = FMath::Square((Color & 0xFF) * (1.0f / 255.0f));
-			const float BlendedComponent = FMath::Sqrt(SrcComponent * AlphaInv + ColorComponent * Alpha);
-				
-			Dest |= (uint32)FMath::RoundToInt32(BlendedComponent * 255.0f) << (i * 8);
-			Src >>= 8;
-			Color >>= 8;
-		}
-
-		m_pPixels[y * m_Width + x] = Dest;
+		m_pPixels[y * m_Width + x] = v128_Pack_uint8(c);
 	}
 }
 

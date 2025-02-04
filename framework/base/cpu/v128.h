@@ -9,10 +9,6 @@
 #include <framework/base/base.h>
 #include <framework/base/math/math.h>
 
-#if defined F_DEBUG // To minimize the compile times in debug
-#	undef F_CPU_SIMD_SSE
-#endif
-
 // ----------------------------------------------------------------
 // Apple, IBM AltiVec/VMX
 #if defined F_CPU_SIMD_ALTIVEC
@@ -117,6 +113,9 @@ F_INLINE v128 v128_ShiftLeftByte	(v128 v, uint32 nBytes);
 F_INLINE v128 v128_SelMsk			(v128 m, v128 v1, v128 v2);
 F_INLINE v128 v128_MskW				(v128 _v, v128 _w);
 
+F_INLINE uint32 v128_Pack_int8		(v128 v);
+F_INLINE uint32 v128_Pack_uint8		(v128 v);
+
 /*-----------------------------------------------------------------*\
  | CONVERT, EXTRACT, LOAD AND STORE
 \*-----------------------------------------------------------------*/
@@ -170,7 +169,7 @@ F_INLINE void v128_Store_i32		(v128 v, int32* p);
 #endif
 
 // vMask
-#define vMask(x, y, z, w) v128_Load_i32(x * 0xffffffff, y * 0xffffffff, z * 0xffffffff, w * 0xffffffff)
+#define vMask(x, y, z, w) v128_Load_i32(x * 0xFFFFFFFF, y * 0xFFFFFFFF, z * 0xFFFFFFFF, w * 0xFFFFFFFF)
 
 
 /*
@@ -365,7 +364,7 @@ F_INLINE v128 v128_Dot4(v128 v1, v128 v2)
 	return res;
 #elif defined F_CPU_SIMD_SSE
 #	if F_CPU_SIMD_SSE >= 4
-	return _mm_dp_ps(v1, v2, 0xff);
+	return _mm_dp_ps(v1, v2, 0xFF);
 #	else
 	const v128 d = v128_Mul(v1, v2);
 	v128 res = v128_Splat(d, 0);
@@ -778,10 +777,59 @@ F_INLINE v128 v128_SelMsk(v128 m, v128 v1, v128 v2)
 #endif
 }
 
-
 F_INLINE v128 v128_MskW(v128 _v, v128 _w)
 {
 	return v128_SelMsk(vMask(1,1,1,0), _v, _w);
+}
+
+// ----------------------------------------------------------------
+// Function:	v128_Pack_int8
+// Description: Pack 4 floats to a single uint32 (4 uint8) using signed saturation
+// ----------------------------------------------------------------
+F_INLINE uint32 v128_Pack_int8(v128 v) {
+#if defined F_CPU_SIMD_SSE
+	__m128i iv;
+	iv = _mm_cvtps_epi32(v);
+	iv = _mm_packs_epi32(iv, iv);
+	iv = _mm_packs_epi16(iv, iv);
+	return _mm_cvtsi128_si32(iv);
+#else
+	fp32 F_ALIGN(16) p[4];
+	v128_Store(v, p);
+
+	uint32 Packed = 0;
+	Packed |= uint8(FClamp(p[0], -128.0f, 127.0f));
+	Packed |= uint8(FClamp(p[1], -128.0f, 127.0f)) << 8;
+	Packed |= uint8(FClamp(p[2], -128.0f, 127.0f)) << 16;
+	Packed |= uint8(FClamp(p[3], -128.0f, 127.0f)) << 24;
+
+	return Packed;
+#endif
+}
+
+// ----------------------------------------------------------------
+// Function:	v128_Pack_uint8
+// Description: Pack 4 floats to a single uint32 (4 uint8) using unsigned saturation
+// ----------------------------------------------------------------
+F_INLINE uint32 v128_Pack_uint8(v128 v) {
+#if defined F_CPU_SIMD_SSE
+	__m128i iv;
+	iv = _mm_cvtps_epi32(v);
+	iv = _mm_packus_epi32(iv, iv);
+	iv = _mm_packus_epi16(iv, iv);
+	return _mm_cvtsi128_si32(iv);
+#else
+	fp32 F_ALIGN(16) p[4];
+	v128_Store(v, p);
+
+	uint32 Packed = 0;
+	Packed |= uint8(FClamp(p[0], 0.0f, 255.0f));
+	Packed |= uint8(FClamp(p[1], 0.0f, 255.0f)) << 8;
+	Packed |= uint8(FClamp(p[2], 0.0f, 255.0f)) << 16;
+	Packed |= uint8(FClamp(p[3], 0.0f, 255.0f)) << 24;
+
+	return Packed;
+#endif
 }
 
 F_INLINE v128 v128_Or(v128 v1, v128 v2)
@@ -809,9 +857,9 @@ F_INLINE v128 v128_And(v128 v1, v128 v2)
 F_INLINE v128 v128_Not(v128 v)
 {
 #if defined F_CPU_SIMD_ALTIVEC
-	return vec_xor(v, v128_Scalar_i32(0xffffffff));
+	return vec_xor(v, v128_Scalar_i32(0xFFFFFFFF));
 #elif defined F_CPU_SIMD_SSE
-	return _mm_xor_ps(v, v128_Scalar_i32(0xffffffff));
+	return _mm_xor_ps(v, v128_Scalar_i32(0xFFFFFFFF));
 #else
 	return v128_Construct(~v.i32[0], ~v.i32[1], ~v.i32[2], ~v.i32[3]);
 #endif
@@ -851,7 +899,7 @@ F_INLINE int32 v128_Extract_i32(v128 v, uint8 i)
 #elif defined F_CPU_SIMD_SSE
 	switch(i)
 	{
-		case 0: return _mm_cvtsi128_si32(_mm_shuffle_epi32((__m128i&)v, _MM_SHUFFLE(0,0,0,0)));
+		case 0: return _mm_cvtsi128_si32((__m128i&)v);
 		case 1: return _mm_cvtsi128_si32(_mm_shuffle_epi32((__m128i&)v, _MM_SHUFFLE(0,0,0,1)));
 		case 2: return _mm_cvtsi128_si32(_mm_shuffle_epi32((__m128i&)v, _MM_SHUFFLE(0,0,0,2)));
 		default: return _mm_cvtsi128_si32(_mm_shuffle_epi32((__m128i&)v, _MM_SHUFFLE(0,0,0,3)));
@@ -893,6 +941,8 @@ F_INLINE v128 v128_Conv_f32toi32(v128 v)
 #elif defined F_CPU_SIMD_SSE
 	return _mm_castsi128_ps(_mm_cvtps_epi32(v));
 #else
+	for (int i = 0; i < 4; i++)
+		v.i32[i] = FMath::RoundToInt32(v.f32[i]);
 	return v;
 #endif
 }
@@ -904,6 +954,8 @@ F_INLINE v128 v128_Conv_i32tof32(v128 v)
 #elif defined F_CPU_SIMD_SSE
 	return _mm_cvtepi32_ps(_mm_castps_si128(v));
 #else
+	for (int i = 0; i < 4; i++)
+		v.f32[i] = fp32(v.i32[i]);
 	return v;
 #endif
 }
@@ -957,8 +1009,7 @@ F_INLINE v128 v128_Load(fp32 x, fp32 y, fp32 z, fp32 w)
 #if defined F_CPU_SIMD_ALTIVEC
 	return (v128) {x, y, z, w};
 #elif defined F_CPU_SIMD_SSE
-	const fp32 F_ALIGN(16) p[4] = {x,y,z,w};
-	return _mm_load_ps(p);
+	return _mm_setr_ps(x, y, z, w);
 #else
 	return v128_Construct(x, y, z, w);
 #endif
@@ -969,8 +1020,7 @@ F_INLINE v128 v128_Load_i32(int32 x, int32 y, int32 z, int32 w)
 #if defined F_CPU_SIMD_ALTIVEC
 	return (v128)((vector int32) {x, y, z, w});
 #elif defined F_CPU_SIMD_SSE
-	const int32 F_ALIGN(16) p[4] = {x,y,z,w};
-	return _mm_castsi128_ps(_mm_load_si128((__m128i*)p));
+	return _mm_castsi128_ps(_mm_setr_epi32(x, y, z, w));
 #else
 	return v128_Construct(x, y, z, w);
 #endif
