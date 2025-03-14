@@ -47,7 +47,7 @@ public:
 	virtual void UnlockFramebuffer() override;
 
 	// Create window
-	void Create(const FWindowInfo&);
+	bool Create(const FWindowInfo&);
 	// Handle window event
 	void OnEvent(const SDL_WindowEvent&);
 	// Handle drop event

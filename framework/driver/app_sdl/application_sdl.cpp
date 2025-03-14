@@ -136,9 +136,13 @@ void FApplication::Update(const FStepInfo&)
 FSharedPtr<FWindow> FApplication::CreateWindow(const FWindowInfo& Info)
 {
 	FSharedPtr<FWindow_SDL> Window(new FWindow_SDL);
-	Window->Create(Info);
-	m_Windows.PushBack(Window);
-	return Window;
+	if (Window->Create(Info))
+	{
+		m_Windows.PushBack(Window);
+		return Window;
+	}
+
+	return nullptr;
 }
 
 // ----------------------------------------------------------------

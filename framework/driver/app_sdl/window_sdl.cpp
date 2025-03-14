@@ -136,7 +136,7 @@ void FWindow_SDL::UnlockFramebuffer()
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-void FWindow_SDL::Create(const FWindowInfo& Info)
+bool FWindow_SDL::Create(const FWindowInfo& Info)
 {
 	uint32 Flags = 0;
 
@@ -159,6 +159,11 @@ void FWindow_SDL::Create(const FWindowInfo& Info)
 	SDL_SetNumberProperty(WindowProperties, SDL_PROP_WINDOW_CREATE_FLAGS_NUMBER, Flags);
 
 	m_pSDLWindow = SDL_CreateWindowWithProperties(WindowProperties);
+	if (m_pSDLWindow == nullptr)
+	{
+		FLog::Error("[SDLApp] Failed to create SDL window with error message \"%s\"", SDL_GetError());
+		return false;
+	}
 
 	SDL_SetPointerProperty(SDL_GetWindowProperties(m_pSDLWindow), "FWindow", this);
 
@@ -181,22 +186,26 @@ void FWindow_SDL::Create(const FWindowInfo& Info)
 	{
 		m_pGpuContext = FSafeCast<FGpuContext>(FClassFactory::CreateRaw(Info.m_GpuContextInfo.m_ClassName));
 
-		if (!m_pGpuContext)
+		if (m_pGpuContext == nullptr)
 		{
-			FString ErrorMessage = FStringFormat(
+			const FString ErrorMessage = FStringFormat(
 				"Failed to create GPU context class '%s'",
 				Info.m_GpuContextInfo.m_ClassName.GetPtr()
 			);
 
 			SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, Info.m_Caption.GetPtr(), ErrorMessage.GetPtr(), 0);
+			return false;
 		}
 
 		if (m_pGpuContext && !m_pGpuContext->Create(this, Info.m_GpuContextInfo))
 		{
 			delete m_pGpuContext;
 			m_pGpuContext = nullptr;
+			return false;
 		}
 	}
+
+	return true;
 }
 
 // ----------------------------------------------------------------
