@@ -151,12 +151,10 @@ bool AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Op
 	MainWindowInfo.m_Icon.Read("app/icon.png");
 
 	m_MainWindow = CreateWindow(MainWindowInfo);
-	m_MainWindow->SetCallbacks(this);
-
-	if (m_MainWindow->GetGpuContext() == nullptr)
+	if (m_MainWindow == nullptr)
 		return false;
 
-	// Load shaders
+	m_MainWindow->SetCallbacks(this);
 	m_MainWindow->GetGpuContext()->LoadPrograms("shader/");
 
 	// Create render context
