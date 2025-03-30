@@ -53,6 +53,9 @@ function Target.Execute()
 	target.settings.cc.defines:Add("F_CPU_ENDIAN_LITTLE=1")
 	target.settings.cc.defines:Add("F_CPU_FEATURE_64BIT=1")
 
+	-- Disable exceptions in standard library
+	target.settings.cc.defines:Add("_HAS_EXCEPTIONS=0")
+
 	-- SSE4 is minimum requirement
 	target.settings.cc.defines:Add("F_CPU_SIMD_SSE=4")
 	target.settings.cc.defines:Add("__SSE__")
