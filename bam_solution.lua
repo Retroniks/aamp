@@ -23,9 +23,13 @@ local info_gui = {
 	working_dir = "source/data/"
 }
 
-local projects = {}
-table.insert(projects, GenerateVisualStudioProject("aamp_cli", "source/code", {}, info_cli))
-table.insert(projects, GenerateVisualStudioProject("aamp", "source/code", {}, info_gui))
-table.insert(projects, GenerateVisualStudioProject("framework", "framework", {}, nil))
+if family == "windows" then
+	local projects = {}
+	table.insert(projects, GenerateVisualStudioProject("aamp_cli", "source/code", {}, info_cli))
+	table.insert(projects, GenerateVisualStudioProject("aamp", "source/code", {}, info_gui))
+	table.insert(projects, GenerateVisualStudioProject("framework", "framework", {}, nil))
 
-GenerateVisualStudioSolution("aamp", projects)
+	GenerateVisualStudioSolution("aamp", projects)
+else
+	GenerateVisualStudioCodeFiles("aamp", info_gui)
+end
