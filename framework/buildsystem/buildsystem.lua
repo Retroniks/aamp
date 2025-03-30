@@ -1,13 +1,17 @@
-Import("util.lua")
 Import("unit.lua")
 Import("config.lua")
 Import("target.lua")
 Import("settingsutil.lua")
-Import("generate_sln.lua")
+
+Import("util/util.lua")
+Import("util/textwriter.lua")
 
 Import("driver/driver_cl.lua")
 Import("driver/driver_gcc.lua")
 Import("driver/driver_clang.lua")
+
+Import("ide/visual_studio.lua")
+Import("ide/visual_studio_code.lua")
 
 BuildSystem = {}
 BuildSystem.path = ModulePath()

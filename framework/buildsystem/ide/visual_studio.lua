@@ -103,29 +103,23 @@ function GenerateNMakeInfo(target_name, config_name)
 		end
 	end
 
-	local set_defines = {}
-	local set_include_paths = {}
+	local defines = {}
+	local include_paths = {}
 
 	for path,unit in pairs(BuildSystem.units) do
-		for s in TableWalk(unit.settings.cc.defines) do
-			set_defines[s] = 1
+		for i,v in ipairs(unit.settings.cc.defines) do
+			if not table.contains(defines, v) then
+				table.insert(defines, v)
+			end
 		end
-		for s in TableWalk(unit.settings.cc.includes) do
-			set_include_paths[s] = 1
+		for i,v in ipairs(unit.settings.cc.includes) do
+			if not table.contains(defines, v) then
+				table.insert(include_paths, v)
+			end
 		end
 	end
 
-	local preprocess_defines = ""
-	for k,_ in pairs(set_defines) do
-		preprocess_defines = preprocess_defines .. k .. ";"
-	end
-
-	local include_search_path = ""
-	for k,_ in pairs(set_include_paths) do
-		include_search_path = include_search_path .. k .. ";"
-	end
-
-	return preprocess_defines, include_search_path
+	return defines, include_paths
 end
 
 -- -----------------------------------------------------------------
@@ -213,8 +207,8 @@ function GenerateVisualStudioProject(name, source_path, user_filters, buildinfo)
 
 		for tid,target in pairs(BuildSystem.targets) do
 			for cid,config in pairs(BuildSystem.configs) do
-				local preprocess_defines, include_search_path = GenerateNMakeInfo(tid, cid)
-		
+				local preprocess_defines, include_paths = GenerateNMakeInfo(tid, cid)
+
 				local cmd_base = bam_path .. " config=" .. cid .. " target=" .. tid .. " -s " .. bam_script_path .. " --win-msvc-mode " .. buildinfo.bam_args
 				local cmd_build = cmd_base
 				local cmd_clean = cmd_base .. " -c"
@@ -224,8 +218,8 @@ function GenerateVisualStudioProject(name, source_path, user_filters, buildinfo)
 				WriteLine( vcxproj, '    <NMakeBuildCommandLine>%s</NMakeBuildCommandLine>', cmd_build )
 				WriteLine( vcxproj, '    <NMakeReBuildCommandLine>%s</NMakeReBuildCommandLine>', cmd_rebuild )
 				WriteLine( vcxproj, '    <NMakeCleanCommandLine>%s</NMakeCleanCommandLine>', cmd_clean )
-				WriteLine( vcxproj, '    <NMakePreprocessorDefinitions>%s</NMakePreprocessorDefinitions>', preprocess_defines )
-				WriteLine( vcxproj, '    <NMakeIncludeSearchPath>%s</NMakeIncludeSearchPath>', include_search_path )
+				WriteLine( vcxproj, '    <NMakePreprocessorDefinitions>%s</NMakePreprocessorDefinitions>', table.concat(preprocess_defines, ";") )
+				WriteLine( vcxproj, '    <NMakeIncludeSearchPath>%s</NMakeIncludeSearchPath>', table.concat(include_paths, ";") )
 
 				-- add output info
 				local output_path = WinPath(buildinfo["exe_base"] .. target.settings.config_ext .. config.settings.config_ext .. ".exe")
@@ -269,10 +263,10 @@ function GenerateVisualStudioProject(name, source_path, user_filters, buildinfo)
 	WriteLine(filters, '<?xml version="1.0" encoding="utf-8"?>')
 	WriteLine(filters, '<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">')
 
-	local filterPathStart = 2 + #PathJoin(source_path, "")
+	local filter_path_start = 2 + #PathJoin(source_path, "")
 	local dirs = {}
 	for _,filepath in pairs(files) do
-		local dir = PathDir(filepath:sub(filterPathStart))
+		local dir = PathDir(filepath:sub(filter_path_start))
 		GetDirs(dir, dirs)
 	end
 
@@ -289,7 +283,7 @@ function GenerateVisualStudioProject(name, source_path, user_filters, buildinfo)
 
 	for _,filepath in pairs(files) do
 		local itemtype = GetItemType(filepath)
-		local dir = PathDir(filepath:sub(filterPathStart))
+		local dir = PathDir(filepath:sub(filter_path_start))
 
 		WriteLine(filters, '    <%s Include="%s">', itemtype, WinPath(filepath))
 		WriteLine(filters, '      <Filter>%s</Filter>', WinPath(dir))
@@ -312,7 +306,7 @@ end
 -- -----------------------------------------------------------------
 function GenerateVisualStudioSolution(name, projects)
 	local filename = name .. ".sln"
-	local sln = io.open( filename, 'w' )
+	local sln = io.open(filename, 'w')
 
 	print("Generating Visual Studio solution: " .. filename)
 
@@ -321,7 +315,7 @@ function GenerateVisualStudioSolution(name, projects)
 	WriteLine( sln, 'VisualStudioVersion = 16.0.28803.352' )
 	WriteLine( sln, 'MinimumVisualStudioVersion = 10.0.40219.1' )
 
-	for _, project in pairs( projects ) do
+	for _, project in pairs(projects) do
 		local project_type_guid = "8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942" -- C++
 		WriteLine( sln, 'Project("{%s}") = "%s", "%s", "{%s}"', project_type_guid, project['name'], project['filename'], project['guid'] )
 		WriteLine( sln, 'EndProject' )
