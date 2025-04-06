@@ -8,8 +8,8 @@ Unit:Using("../../../framework/driver/input_nixconsole")
 
 function Unit:Init()
 	self.executable = true
-	self.targetname = "aamp_cli"
-	self.postcopy = "workspace"
+	self.target_name = "aamp-cli"
+	self.working_directory = "../../data/"
 end
 
 function Unit:Patch(settings)

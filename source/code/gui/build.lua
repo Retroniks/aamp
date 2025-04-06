@@ -15,8 +15,8 @@ Unit:Using("../../../framework/driver/audio_portaudio")
 
 function Unit:Init()
 	self.executable = true
-	self.targetname = "aamp"
-	self.postcopy = "workspace"
+	self.target_name = "aamp"
+	self.working_directory = "../../data/"
 end
 
 function Unit:Patch(settings)
@@ -28,19 +28,21 @@ function Unit:Patch(settings)
 end
 
 function Unit:PostBuild(output)
-	if self.postcopy ~= nil and ScriptArgs["nopostcopy"] ~= "1" then
-		local dest = PathJoin(PathJoin(_bam_path, self.postcopy), PathFilename(output))
+	if self.executable and self.post_copy ~= nil and GetScriptArgBool("build.post_copy", true) then
+		for _,postcopy in ipairs(self.post_copy) do
+			local dest = PathJoin(postcopy, PathFilename(output))
 
-		if family == "windows" and ScriptArgs["norcedit"] ~= "1" then
-			local command_path = PathJoin(ModulePath(), "source/bin/wincopy.bat")
-			AddJob(
-				dest,
-				"copy " .. output .. " -> " .. dest,
-				WinPath(command_path .. " " .. output .. " " .. PathDir(dest) .. " " .. dest),
-				output
-			)
-		else
-			CopyFile(dest, output)
+			if family == "windows" and GetScriptArgBool("build.rcedit", true) then
+				local command_path = PathJoin(PathUtil.ModulePath(), "source/bin/wincopy.bat")
+				AddJob(
+					dest,
+					"copy " .. output .. " -> " .. dest,
+					PathUtil.ToBackslash(command_path .. " " .. output .. " " .. PathDir(dest) .. " " .. dest),
+					output
+				)
+			else
+				CopyFile(dest, output)
+			end
 		end
 	end
 end

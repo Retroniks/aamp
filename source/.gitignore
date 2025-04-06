@@ -1,8 +1,6 @@
 # Generated from .hgignore by hg-gui
 
 
-.hgignore
 .bam
-workspace/*
-*.exe
-*.log
+.vscode
+.workspace
