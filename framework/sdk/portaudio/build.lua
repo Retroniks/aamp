@@ -32,5 +32,5 @@ end
 function Unit:Build()
 	local src = Collect(PathJoin(self.path, "portaudio_*.c"))
 	local obj = Compile(self.settings, src)
-	local bin = StaticLibrary(self.settings, self.targetname, obj)
+	local bin = StaticLibrary(self.settings, self.path, obj)
 end
