@@ -1,5 +1,3 @@
-Import(PathJoin(_bam_path, "../bam.lua"))
-
+Import("../bam.lua")
 AddUnit("../unittest")
-
-BuildUnits()
+RunBuildSystem()

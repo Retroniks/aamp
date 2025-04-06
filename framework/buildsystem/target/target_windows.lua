@@ -7,8 +7,12 @@ function Target.Execute()
 
 	SetDriversCLMod(target.settings)
 
+	-- System paths
+	local program_files_path = PathUtil.ToForwardSlash(os.getenv("ProgramFiles"))
+	local program_files_x86_path = PathUtil.ToForwardSlash(os.getenv("ProgramFiles(x86)"))
+
 	-- Visual Studio base path
-	local msvc_path = "%ProgramFiles%/Microsoft Visual Studio/2022/"
+	local msvc_path = PathJoin(program_files_path, "Microsoft Visual Studio/2022/")
 
 	-- Figure out which edition of Visual Studio is installed and append to path
 	msvc_path = PathJoin(msvc_path, io.popen('dir "' .. msvc_path .. '" /b /ad'):lines()())
@@ -19,7 +23,7 @@ function Target.Execute()
 	msvc_path = msvc_path .. "/"
 
 	-- Windows SDK paths
-	local winsdk_path = "%ProgramFiles(x86)%/Windows Kits/10/"
+	local winsdk_path = PathJoin(program_files_x86_path, "Windows Kits/10/")
 	local winsdk_lib_path = PathJoin(winsdk_path, "Lib")
 	local winsdk_include_path = PathJoin(winsdk_path, "Include")
 

@@ -6,8 +6,8 @@ TextWriter = {}
 -- -----------------------------------------------------------------
 function TextWriter:Open(filename)
 	writer = TableDeepCopy(TextWriter)
-	writer.file = assert(io.open(filename, "w"))
 	writer.filename = filename
+	writer.contents = ""
 	writer.indentation = 0
 	return writer
 end
@@ -18,8 +18,15 @@ end
 -- -----------------------------------------------------------------
 function TextWriter:Close()
 	assert(self.indentation == 0)
-	self.file:close()
-	self.file = nil
+
+	-- Delay write until close to avoid the being file viewed as
+	-- incomplete or corrupt by running applications
+	local file = assert(io.open(self.filename, "w"))
+	file:setvbuf("no")
+	file:write(self.contents)
+	file:close()
+
+	self.contents = nil
 end
 
 -- -----------------------------------------------------------------
@@ -44,9 +51,7 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 function TextWriter:Write(fmt, ...)
-	local formatted_str = string.rep("\t", self.indentation) .. string.format(fmt, ...)
-	--print(formatted_str)
-	self.file:write(formatted_str .. "\n")
+	writer.contents = writer.contents .. string.rep("\t", self.indentation) .. string.format(fmt, ...) .. "\n"
 end
 
 -- -----------------------------------------------------------------

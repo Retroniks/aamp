@@ -6,8 +6,7 @@ Unit:Using("../sdk/miniz")
 
 function Unit:Init()
 	self.executable = true
-	self.targetname = "unittester"
-	self.postcopy = { "workspace" }
+	self.target_name = "unittester"
 end
 
 function Unit:Patch(settings)

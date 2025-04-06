@@ -8,7 +8,7 @@ TargetHooks = {}
 function ImportTarget(filename)
 	local temp_target = Target
 	Target = {}
-	Import(PathJoin(ModulePath(), filename))
+	Import(filename)
 	table.insert(TargetHooks, Target)
 	Target = temp_target
 end

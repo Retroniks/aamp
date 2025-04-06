@@ -14,7 +14,7 @@ function ImportConfig(filename)
 
 	local temp_config = Config
 	Config = {}
-	Import(PathJoin(ModulePath(), filename))
+	Import(filename)
 	table.insert(ConfigHooks, Config)
 	table.insert(ConfigNames, filename)
 	Config = temp_config

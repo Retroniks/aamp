@@ -7,6 +7,6 @@ Unit:Using("../../driver/gpu_opengl_sdl")
 
 function Unit:Init()
 	self.executable = true
-	self.targetname = "testbed"
-	self.postcopy = ""
+	self.target_name = "testbed"
+	self.post_copy = ""
 end

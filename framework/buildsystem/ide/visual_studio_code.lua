@@ -1,11 +1,29 @@
 -- -----------------------------------------------------------------
+-- Function:	GetDebuggerType
+-- Description: N/A
+-- -----------------------------------------------------------------
+local function GetDebuggerType(cpp_extension_installed)
+	if cpp_extension_installed then
+		if family == "windows" then
+			return "cppvsdbg"
+		else
+			return "cppdbg"
+		end
+	else
+		return "gdb" --lldb-mi
+	end
+end
+
+-- -----------------------------------------------------------------
 -- Function:	GenerateVSCodeOSS_TasksJSON
 -- Description: N/A
 -- -----------------------------------------------------------------
-function GenerateVSCodeOSS_TasksJSON(name, buildinfo)
-	local file = TextWriter:Open(".vscode/tasks.json")
+local function GenerateVSCodeOSS_TasksJSON(workspace_path, vscode_path, project)
+	local file = TextWriter:Open(PathJoin(vscode_path, "tasks.json"))
+	local bam_exe_path = PathUtil.BamPathFull()
+	local script_path = PathUtil.ModuleFilenameFull()
 
-	print("Generating file: " .. file.filename)
+	print("  - writing file: " .. file.filename)
 
 	file:WriteBeginBlock('{')
 	file:Write('"version": "2.0.0",')
@@ -14,16 +32,16 @@ function GenerateVSCodeOSS_TasksJSON(name, buildinfo)
 	local configuration_count = table.size(BuildSystem.configs) * table.size(BuildSystem.targets)
 	local configuration_index = 0
 
-	for tid,target in pairs(BuildSystem.targets) do
-		for cid,config in pairs(BuildSystem.configs) do
+	for cid,config in pairs(BuildSystem.configs) do
+		for tid,target in pairs(BuildSystem.targets) do
 			local is_default = config.name == "debug"
 
 			file:WriteBeginBlock('{')
 			file:Write('"label": "Build %s|%s",', config.name, target.name)
 			file:Write('"type": "shell",')
-			file:Write('"command": "bam config=%s target=%s -s ../%s",', config.name, target.name, buildinfo.script)
+			file:Write('"command": "%s config=%s target=%s -s %s",', bam_exe_path, config.name, target.name, script_path)
 			file:Write('"problemMatcher": [ "$gcc" ],')
-			file:Write('"options": { "cwd": "${workspaceFolder}/workspace/" },')
+			file:Write('"options": { "cwd": "%s" },', workspace_path)
 			file:Write('"group": { "kind": "build", "isDefault": %s }', tostring(is_default))
 
 			configuration_index = configuration_index + 1
@@ -44,10 +62,11 @@ end
 -- Function:	GenerateVSCodeOSS_LaunchJSON
 -- Description: N/A
 -- -----------------------------------------------------------------
-function GenerateVSCodeOSS_LaunchJSON(name, buildinfo)
-	local file = TextWriter:Open(".vscode/launch.json")
+local function GenerateVSCodeOSS_LaunchJSON(workspace_path, vscode_path, project)
+	local file = TextWriter:Open(PathJoin(vscode_path, "launch.json"))
+	local working_directory = project.target_unit:GetWorkingDirectory()
 
-	print("Generating file: " .. file.filename)
+	print("  - writing file: " .. file.filename)
 
 	file:WriteBeginBlock('{')
 	file:Write('"version": "0.2.0",')
@@ -56,19 +75,18 @@ function GenerateVSCodeOSS_LaunchJSON(name, buildinfo)
 	local configuration_count = table.size(BuildSystem.configs) * table.size(BuildSystem.targets)
 	local configuration_index = 0
 
-	for tid,target in pairs(BuildSystem.targets) do
-		for cid,config in pairs(BuildSystem.configs) do
-			local preprocess_defines, include_search_path = GenerateNMakeInfo(tid, cid)
-			local execlutable = buildinfo.exe_base .. target.settings.config_ext .. config.settings.config_ext
+	for cid,config in pairs(BuildSystem.configs) do
+		for tid,target in pairs(BuildSystem.targets) do
+			local preprocess_defines, include_search_path = GenerateBuildInfo(tid, cid)
+			local execlutable_name = project.target_unit.target_name .. target.settings.config_ext .. config.settings.config_ext
 
 			file:WriteBeginBlock('{')
 			file:Write('"name": "Run %s|%s",', config.name, target.name)
 			file:Write('"preLaunchTask": "Build %s|%s",', config.name, target.name)
 			file:Write('"request": "launch",')
-			file:Write('"target": "${workspaceFolder}/workspace/%s",', execlutable)
-			file:Write('"arguments": "%s",', buildinfo.exe_args)
-			file:Write('"type": "gdb",') --lldb-mi
-			file:Write('"cwd": "${workspaceFolder}/%s",', buildinfo.working_dir)
+			file:Write('"target": "%s",', PathJoin(workspace_path, execlutable_name))
+			file:Write('"type": "%s",', GetDebuggerType(false))
+			file:Write('"cwd": "%s",', working_directory)
 			file:Write('"valuesFormatting": "parseText"')
 
 			configuration_index = configuration_index + 1
@@ -86,63 +104,85 @@ function GenerateVSCodeOSS_LaunchJSON(name, buildinfo)
 end
 
 -- -----------------------------------------------------------------
--- Function:	GenerateVSCode_TasksJSON
--- Description: N/A
--- -----------------------------------------------------------------
-function GenerateVSCode_TasksJSON(name, buildinfo)
-	local file = TextWriter:Open(".vscode/launch.json")
-
-	print("Generating file: " .. file.filename)
-
-	file:Write(
-[[{
-    "version": "2.0.0",
-    "tasks": [
-        {
-            "label": "Build",
-            "type": "shell",
-            "command": "echo",
-            "args": [
-                "config=${command:cpptools.activeConfigName}",
-                "-s",
-                "../bam.lua"
-            ],
-            "problemMatcher": [
-                "$gcc"
-            ],
-            "options": {
-                "cwd": "${workspaceFolder}/workspace/"
-            },
-            "group": {
-                "kind": "build",
-                "isDefault": true
-            }
-        }
-    ]
-}]])
-
-	file:Close()
-end
-
--- -----------------------------------------------------------------
 -- Function:	GenerateVSCodeOSS_CppPropertiesJSON
 -- Description: N/A
 -- -----------------------------------------------------------------
-function GenerateVSCodeOSS_CppPropertiesJSON(name, buildinfo)
+local function GenerateVSCodeOSS_CppPropertiesJSON(workspace_path, vscode_path, project)
 	-- Microsoft C++ plugin not supported in VSCode OSS
-	os.remove(".vscode/c_cpp_properties.json")
+	os.remove(PathJoin(vscode_path, "c_cpp_properties.json"))
+end
+
+-- -----------------------------------------------------------------
+-- Function:	GenerateVSCode_TasksJSON
+-- Description: N/A
+-- -----------------------------------------------------------------
+local function GenerateVSCode_TasksJSON(workspace_path, vscode_path, project)
+	local file = TextWriter:Open(PathJoin(vscode_path, "tasks.json"))
+	local bam_exe_path = PathUtil.BamPathFull()
+	local script_path = PathUtil.ModuleFilenameFull()
+
+	print("  - writing file: " .. file.filename)
+
+	file:Write(string.format(
+[[{
+	"version": "2.0.0",
+	"inputs": [
+		{
+			"id": "configName",
+			"type": "command",
+			"command": "cpptools.activeConfigCustomVariable",
+			"args": "configName"
+		},
+		{
+			"id": "targetName",
+			"type": "command",
+			"command": "cpptools.activeConfigCustomVariable",
+			"args": "targetName"
+		}
+	],
+	"tasks": [
+		{
+			"label": "Build",
+			"type": "shell",
+			"command": "%s",
+			"args": [
+				"-s",
+				"%s",
+				"config=${input:configName}",
+				"target=${input:targetName}"
+			],
+			"problemMatcher": [
+				"$gcc"
+			],
+			"options": {
+				"cwd": "%s"
+			},
+			"group": {
+				"kind": "build",
+				"isDefault": true
+			}
+		}
+	]
+}]],
+	bam_exe_path,
+	script_path,
+	workspace_path
+	))
+
+	file:Close()
 end
 
 -- -----------------------------------------------------------------
 -- Function:	GenerateVSCode_LaunchJSON
 -- Description: N/A
 -- -----------------------------------------------------------------
-function GenerateVSCode_LaunchJSON(name, buildinfo)
-	local file = TextWriter:Open(".vscode/launch.json")
+local function GenerateVSCode_LaunchJSON(workspace_path, vscode_path, project)
+	local file = TextWriter:Open(PathJoin(vscode_path, "launch.json"))
+	local working_directory = project.target_unit:GetWorkingDirectory()
 
-	print("Generating file: " .. file.filename)
+	print("  - writing file: " .. file.filename)
 
-	file:Write(
+	file:Write(string.format(
 [[{
 	"version": "0.2.0",
 	"inputs": [
@@ -158,12 +198,16 @@ function GenerateVSCode_LaunchJSON(name, buildinfo)
 			"name": "Launch",
 			"preLaunchTask": "Build",
 			"request": "launch",
-			"program": "${workspaceFolder}/workspace/${input:executableName}",
-			"type": "cppdbg",
-			"cwd": "${workspaceFolder}/source/data/"
+			"program": "%s/${input:executableName}",
+			"cwd": "%s",
+			"type": "%s"
 		}
 	]
-}]])
+}]],
+	workspace_path,
+	working_directory,
+	GetDebuggerType(true)
+	))
 
 	file:Close()
 end
@@ -172,10 +216,10 @@ end
 -- Function:	GenerateVSCode_CppPropertiesJSON
 -- Description: N/A
 -- -----------------------------------------------------------------
-function GenerateVSCode_CppPropertiesJSON(name, buildinfo)
-	local file = TextWriter:Open(".vscode/c_cpp_properties.json")
+local function GenerateVSCode_CppPropertiesJSON(workspace_path, vscode_path, project)
+	local file = TextWriter:Open(PathJoin(vscode_path, "c_cpp_properties.json"))
 
-	print("Generating file: " .. file.filename)
+	print("  - writing file: " .. file.filename)
 
 	file:WriteBeginBlock('{')
 	file:Write('"version": 4,')
@@ -184,10 +228,11 @@ function GenerateVSCode_CppPropertiesJSON(name, buildinfo)
 	local configuration_count = table.size(BuildSystem.configs) * table.size(BuildSystem.targets)
 	local configuration_index = 0
 
-	for tid,target in pairs(BuildSystem.targets) do
-		for cid,config in pairs(BuildSystem.configs) do
-			local preprocess_defines, include_paths = GenerateNMakeInfo(tid, cid)
-			local execlutable = buildinfo.exe_base .. target.settings.config_ext .. config.settings.config_ext
+	for cid,config in pairs(BuildSystem.configs) do
+		for tid,target in pairs(BuildSystem.targets) do
+			local preprocess_defines, include_paths = GenerateBuildInfo(tid, cid)
+			local execlutable_name = project.target_unit.target_name .. target.settings.config_ext .. config.settings.config_ext
+			local compiler_path = target.settings.cc.exe_cxx
 
 			for i,v in ipairs(preprocess_defines) do
 				preprocess_defines[i] = '"' .. v .. '"'
@@ -197,14 +242,17 @@ function GenerateVSCode_CppPropertiesJSON(name, buildinfo)
 			end
 
 			file:WriteBeginBlock('{')
-			file:Write('"name": "%s",', config.name)
-			file:Write('"defines": [ %s ],', table.concat(preprocess_defines, ", "))
-			file:Write('"includePath": [ %s ],', table.concat(include_paths, ", "))
+			file:Write('"name": "%s|%s",', config.name, target.name)
+			file:WriteBeginBlock('"customConfigurationVariables": {')
+			file:Write('"configName": "%s",', config.name)
+			file:Write('"targetName": "%s",', target.name)
+			file:Write('"executableName": "%s"', execlutable_name)
+			file:WriteEndBlock('},')
 			file:Write('"cStandard": "c11",')
 			file:Write('"cppStandard": "c++20",')
-			file:WriteBeginBlock('"customConfigurationVariables": {')
-			file:Write('"executableName": "%s"', execlutable)
-			file:WriteEndBlock('}')
+			file:Write('"compilerPath": %s,', compiler_path)
+			file:Write('"defines": [ %s ],', table.concat(preprocess_defines, ", "))
+			file:Write('"includePath": [ %s ]', table.concat(include_paths, ", "))
 
 			configuration_index = configuration_index + 1
 			if configuration_index < configuration_count then
@@ -221,31 +269,29 @@ function GenerateVSCode_CppPropertiesJSON(name, buildinfo)
 end
 
 -- -----------------------------------------------------------------
--- Function:	GenerateVisualStudioCodeFiles
+-- Function:	GenerateVisualStudioCodeWorkspace
 -- Description: N/A
 -- -----------------------------------------------------------------
-function GenerateVisualStudioCodeFiles(name, buildinfo)
-	local supports_ms_extensions = family == "windows"
+function GenerateVisualStudioCodeWorkspace(workspace_path, cpp_extension_installed)
+	local default_project = GetDefaultProject()
+	assert(default_project ~= nil, "No default project found")
 
-	-- On FreeBSD only the OSS version exists but on Linux it is possible to have either version installed
-	if platform == "linux" then
-		io.write("Is Visual Studio Code installed with the Microsoft C++ extension? [y/n]")
-		supports_ms_extensions = io.read() == "y"
-	end
+	-- Create .vscode directory
+	local vscode_path = PathJoin(PathUtil.ModulePath(), ".vscode")
+	MakeDirectory(vscode_path)
 
-	MakeDirectory(".vscode")
+	-- Generate JSON files
+	if cpp_extension_installed then
+		print("# Generating VSCode workspace with Microsoft C++ extension")
 
-	if supports_ms_extensions then
-		print("Generating for VSCode with Microsoft extensions")
-
-		GenerateVSCode_TasksJSON(name, buildinfo)
-		GenerateVSCode_LaunchJSON(name, buildinfo)
-		GenerateVSCode_CppPropertiesJSON(name, buildinfo)
+		GenerateVSCode_TasksJSON(workspace_path, vscode_path, default_project)
+		GenerateVSCode_LaunchJSON(workspace_path, vscode_path, default_project)
+		GenerateVSCode_CppPropertiesJSON(workspace_path, vscode_path, default_project)
 	else
-		print("Generating for VSCode-OSS without Microsoft extensions")
+		print("# Generating VSCode-OSS workspace without Microsoft C++ extension")
 
-		GenerateVSCodeOSS_TasksJSON(name, buildinfo)
-		GenerateVSCodeOSS_LaunchJSON(name, buildinfo)
-		GenerateVSCodeOSS_CppPropertiesJSON(name, buildinfo)
+		GenerateVSCodeOSS_TasksJSON(workspace_path, vscode_path, default_project)
+		GenerateVSCodeOSS_LaunchJSON(workspace_path, vscode_path, default_project)
+		GenerateVSCodeOSS_CppPropertiesJSON(workspace_path, vscode_path, default_project)
 	end
 end

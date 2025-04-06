@@ -6,5 +6,5 @@ Unit:Using("../../driver/input_winconsole")
 
 function Unit:Init()
 	self.executable = true
-	self.postcopy = ""
+	self.post_copy = ""
 end

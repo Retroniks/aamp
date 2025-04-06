@@ -2,4 +2,5 @@
 
 
 .bam
-workspace/*
+.vscode
+.workspace

@@ -13,3 +13,5 @@ if family == "windows" then
 elseif family == "unix" then
 	AddTarget("nix",		"buildsystem/target/target_nix.lua")
 end
+
+AddProject("framework", ".", {}, nil, false)

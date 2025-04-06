@@ -3,5 +3,5 @@ Unit:Using("../../render")
 
 function Unit:Init()
 	self.executable = true
-	self.postcopy = ""
+	self.post_copy = ""
 end
