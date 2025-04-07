@@ -35,3 +35,17 @@ function Ask(question)
 		end
 	until false
 end
+
+-- -----------------------------------------------------------------
+-- Function:	FileExists
+-- Description: N/A
+-- -----------------------------------------------------------------
+function FileExists(filename)
+	local f = io.open(filename, "r")
+	if f then
+		io.close(f)
+		return true
+	else
+		return false
+	end
+end

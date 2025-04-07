@@ -13,7 +13,16 @@ end
 -- Description: Returns the absolute path to the bam executable
 -- -----------------------------------------------------------------
 function PathUtil.BamPathFull()
-	return PathJoin(PathUtil.CWD(), PathUtil.ToForwardSlash(_bam_exe))
+	local exe_path = PathUtil.ToForwardSlash(_bam_exe)
+	local exe_path_full = PathJoin(PathUtil.CWD(), exe_path)
+
+	if FileExists(exe_path_full) then
+		-- User installed bam, use absolute path
+		return exe_path_full
+	else
+		-- System installed bam
+		return exe_path
+	end
 end
 
 -- -----------------------------------------------------------------
