@@ -20,7 +20,7 @@ end
 
 -- -----------------------------------------------------------------
 -- Function:	Ask
--- Description: Ask a y/n question and return a bool
+-- Description: Prints a yes/no prompt, waits for input and returns a bool
 -- -----------------------------------------------------------------
 function Ask(question)
 	repeat

@@ -60,6 +60,18 @@ function PathUtil.ModuleFilenameFull()
 end
 
 -- -----------------------------------------------------------------
+-- Function:	PathUtil.WorkspacePath
+-- Description: Absolute path to workspace directory
+-- -----------------------------------------------------------------
+function PathUtil.WorkspacePath()
+	if GetScriptArgBool("workspace.cwd", false) then
+		return PathJoin(PathUtil.CWD(), ".workspace")
+	else
+		return PathJoin(PathUtil.ModulePathFull(), ".workspace")
+	end
+end
+
+-- -----------------------------------------------------------------
 -- Function:	PathUtil.ToBackslash
 -- Description: N/A
 -- -----------------------------------------------------------------

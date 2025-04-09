@@ -77,7 +77,7 @@ local function GenerateVSCodeOSS_LaunchJSON(workspace_path, vscode_path, project
 
 	for cid,config in pairs(BuildSystem.configs) do
 		for tid,target in pairs(BuildSystem.targets) do
-			local preprocess_defines, include_search_path = GenerateBuildInfo(tid, cid)
+			local preprocess_defines, include_search_path = BuildSystem:GenerateBuildInfo(tid, cid)
 			local execlutable_name = project.target_unit.target_name .. target.settings.config_ext .. config.settings.config_ext
 
 			file:WriteBeginBlock('{')
@@ -230,7 +230,7 @@ local function GenerateVSCode_CppPropertiesJSON(workspace_path, vscode_path, pro
 
 	for cid,config in pairs(BuildSystem.configs) do
 		for tid,target in pairs(BuildSystem.targets) do
-			local preprocess_defines, include_paths = GenerateBuildInfo(tid, cid)
+			local preprocess_defines, include_paths = BuildSystem:GenerateBuildInfo(tid, cid)
 			local execlutable_name = project.target_unit.target_name .. target.settings.config_ext .. config.settings.config_ext
 			local compiler_path = target.settings.cc.exe_cxx
 
@@ -272,8 +272,8 @@ end
 -- Function:	GenerateVisualStudioCodeWorkspace
 -- Description: N/A
 -- -----------------------------------------------------------------
-function GenerateVisualStudioCodeWorkspace(workspace_path, cpp_extension_installed)
-	local default_project = GetDefaultProject()
+local function GenerateVisualStudioCodeWorkspace(workspace_path, cpp_extension_installed)
+	local default_project = BuildSystem:GetDefaultProject()
 	assert(default_project ~= nil, "No default project found")
 
 	-- Create .vscode directory
@@ -295,3 +295,34 @@ function GenerateVisualStudioCodeWorkspace(workspace_path, cpp_extension_install
 		GenerateVSCodeOSS_CppPropertiesJSON(workspace_path, vscode_path, default_project)
 	end
 end
+
+-- -----------------------------------------------------------------
+-- Function:	GenerateVisualStudioCodeWorkspace_Interactive
+-- Description: N/A
+-- -----------------------------------------------------------------
+local function GenerateVisualStudioCodeWorkspace_Interactive(workspace_path)
+	local prompt_vscode_cpp_extension = "> Is Microsoft C++ Visual Studio Code extension installed?"
+	local cpp_extension_installed = Ask(prompt_vscode_cpp_extension)
+
+	GenerateVisualStudioCodeWorkspace(workspace_path, cpp_extension_installed)
+end
+
+-- -----------------------------------------------------------------
+-- Function:	GenerateVisualStudioCodeWorkspace_CppExtension
+-- Description: N/A
+-- -----------------------------------------------------------------
+local function GenerateVisualStudioCodeWorkspace_CppExtension(workspace_path)
+	GenerateVisualStudioCodeWorkspace(workspace_path, true)
+end
+
+-- -----------------------------------------------------------------
+-- Function:	GenerateVisualStudioCodeWorkspace_NoCppExtension
+-- Description: N/A
+-- -----------------------------------------------------------------
+local function GenerateVisualStudioCodeWorkspace_NoCppExtension(workspace_path)
+	GenerateVisualStudioCodeWorkspace(workspace_path, false)
+end
+
+BuildSystem:AddWorkspace("vscode", "VSCode (interactive)", "Generate Microsoft Visual Studio Code workspace?", GenerateVisualStudioCodeWorkspace_Interactive)
+BuildSystem:AddWorkspace("vscode-ms", "VSCode with Microsoft C++ extension", nil, GenerateVisualStudioCodeWorkspace_CppExtension)
+BuildSystem:AddWorkspace("vscode-oss", "VSCode without Microsoft C++ extension", nil, GenerateVisualStudioCodeWorkspace_NoCppExtension)

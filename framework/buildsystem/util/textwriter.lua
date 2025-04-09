@@ -5,10 +5,13 @@ TextWriter = {}
 -- Description: N/A
 -- -----------------------------------------------------------------
 function TextWriter:Open(filename)
-	writer = TableDeepCopy(TextWriter)
+	local writer = TableDeepCopy(TextWriter)
 	writer.filename = filename
 	writer.contents = ""
 	writer.indentation = 0
+
+	TableLock(writer)
+
 	return writer
 end
 
@@ -51,7 +54,7 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 function TextWriter:Write(fmt, ...)
-	writer.contents = writer.contents .. string.rep("\t", self.indentation) .. string.format(fmt, ...) .. "\n"
+	self.contents = self.contents .. string.rep("\t", self.indentation) .. string.format(fmt, ...) .. "\n"
 end
 
 -- -----------------------------------------------------------------

@@ -1,69 +1,31 @@
-Import("unit.lua")
-Import("config.lua")
-Import("target.lua")
-Import("project.lua")
-
 Import("util/util.lua")
 Import("util/path.lua")
 Import("util/settings.lua")
 Import("util/textwriter.lua")
 Import("util/language_ext.lua")
 
-Import("driver/driver_cl.lua")
-Import("driver/driver_gcc.lua")
-Import("driver/driver_clang.lua")
+Import("compiler/compiler_cl.lua")
+Import("compiler/compiler_gcc.lua")
+Import("compiler/compiler_clang.lua")
 
-Import("ide/visual_studio.lua")
-Import("ide/visual_studio_code.lua")
+BuildSystem = {
+	units = {},
+	unit_stack = {},
+	targets = {},
+	configs = {},
+	projects = {},
+	workspaces = {}
+}
 
-BuildSystem = {}
-BuildSystem.path = PathUtil.ModulePath()
-BuildSystem.units = {}
-BuildSystem.targets = {}
-BuildSystem.configs = {}
-BuildSystem.unitstack = {}
-BuildSystem.deoptimized_units = {}
-
--- -----------------------------------------------------------------
--- Function:	DeoptimizeUnit
--- Description: N/A
--- -----------------------------------------------------------------
-function DeoptimizeUnit(config, unit_name)
-	BuildSystem.deoptimized_units[config .. "_" .. unit_name] = true
-end
-
--- -----------------------------------------------------------------
--- Function:	DeoptimizeUnit
--- Description: N/A
--- -----------------------------------------------------------------
-function IsUnitDeoptimized(config, unit_name)
-	return BuildSystem.deoptimized_units[config .. "_" .. unit_name] == true
-end
-
--- -----------------------------------------------------------------
--- Function:	AddUnit
--- Description: N/A
--- -----------------------------------------------------------------
-function AddUnit(path)
-	local fullpath = PathJoin(PathUtil.ModulePath(), path)
-	local unit = NewUnit(fullpath, fullpath)
-
-	Unit = unit
-	table.insert(BuildSystem.unitstack, unit)
-	Import(PathJoin(unit.path, "build.lua"))
-	table.remove(BuildSystem.unitstack, #BuildSystem.unitstack)
-	Unit = BuildSystem.unitstack[#BuildSystem.unitstack]
-
-	BuildSystem.units[fullpath] = unit
-
-	return unit
-end
+Import("unit.lua")
+Import("config.lua")
+Import("target.lua")
 
 -- -----------------------------------------------------------------
 -- Function:	IntermediateOutputObj
 -- Description: N/A
 -- -----------------------------------------------------------------
-function IntermediateOutputObj(settings, input)
+local function IntermediateOutputObj(settings, input)
 	local objbasepath = PathJoin(config.outdir, "obj")
 	local objpath = PathUtil.StripLeadingModulePath(PathDir(input))
 	local filename = PathFilename(input)
@@ -75,7 +37,7 @@ end
 -- Function:	IntermediateOutputLib
 -- Description: N/A
 -- -----------------------------------------------------------------
-function IntermediateOutputLib(settings, input)
+local function IntermediateOutputLib(settings, input)
 	local libbasepath = PathJoin(config.outdir, "lib")
 	local libpath = PathUtil.StripLeadingModulePath(input)
 	return PathJoin(libbasepath, libpath)
@@ -85,50 +47,154 @@ end
 -- Function:	IntermediateOutput
 -- Description: N/A
 -- -----------------------------------------------------------------
-function IntermediateOutput(settings, input)
+local function IntermediateOutput(settings, input)
 	return PathJoin(config.outdir, PathBase(PathFilename(input)) .. settings.config_ext)
 end
 
 -- -----------------------------------------------------------------
--- Function:	BuildPatchList
+-- Function:	AddUnit
 -- Description: N/A
 -- -----------------------------------------------------------------
-function BuildPatchList(unit, units, target)
+function BuildSystem:AddUnit(path)
+	local full_path = PathJoin(PathUtil.ModulePath(), path)
+	local unit = NewUnit(full_path)
+
+	Unit = unit
+	table.insert(self.unit_stack, unit)
+	Import(PathJoin(unit.path, "build.lua"))
+	table.remove(self.unit_stack, #self.unit_stack)
+	Unit = self.unit_stack[#self.unit_stack]
+
+	self.units[full_path] = unit
+
+	return unit
+end
+
+-- -----------------------------------------------------------------
+-- Function:	AddProject
+-- Description: Add project for workspace generation (e.g. Visual Studio)
+-- Parameters:	name - Name of the project
+--				source_path - Path to the source directory
+--				user_filters - User file filters, e.g. { "*.cpp", "*.h" }
+--				target_unit - Target unit to launch
+--				default - If true this project will be the default if only one is supported (VSCode)
+-- -----------------------------------------------------------------
+function BuildSystem:AddProject(name, source_path, user_filters, target_unit, default)
+	if target_unit ~= nil then
+		target_unit:Init()
+	end
+
+	if default == true then
+		assert(target_unit ~= nil, "Default project must have a target unit")
+		assert(target_unit.executable, "Default project must be an executable")
+		assert(self:GetDefaultProject() == nil, "Only one project can be the default")
+	end
+
+	local project = {
+		name = name,
+		source_path = PathJoin(PathUtil.ModulePath(), source_path),
+		user_filters = user_filters,
+		target_unit = target_unit,
+		default = default
+	}
+
+	TableLock(project)
+
+	table.insert(self.projects, project)
+end
+
+-- -----------------------------------------------------------------
+-- Function:	AddWorkspace
+-- Description: Add workspace implementation (e.g. Visual Studio)
+-- Parameters:	name - Name of the workspace
+--				prompt - Prompt to ask the user if they want to generate the workspace
+--				generator - Function to generate the workspace
+-- -----------------------------------------------------------------
+function BuildSystem:AddWorkspace(short_name, long_name, prompt, Generator)
+	local workspace = {
+		long_name = long_name,
+		prompt = prompt,
+		Generator = Generator
+	}
+
+	TableLock(workspace)
+
+	assert(self.workspaces[short_name] == nil, "Workspace '" .. short_name .. "' already exists")
+	self.workspaces[short_name] = workspace
+end
+
+-- -----------------------------------------------------------------
+-- Function:	BuildSystem:GetDefaultProject
+-- Description: N/A
+-- -----------------------------------------------------------------
+function BuildSystem:GetDefaultProject()
+	for _,p in ipairs(self.projects) do
+		if p.default == true then
+			return p
+		end
+	end
+
+	return nil
+end
+
+-- -----------------------------------------------------------------
+-- Function:	DeoptimizeUnit
+-- Description: N/A
+-- -----------------------------------------------------------------
+function BuildSystem:DeoptimizeUnit(path, config)
+	local full_path = PathJoin(PathUtil.ModulePath(), path)
+
+	if self.units[full_path] ~= nil then
+		self.units[full_path]:Deoptimize(config)
+	else
+		print("buildsystem: deoptimize: unit '" .. path .. "' does not exist")
+	end
+end
+
+-- -----------------------------------------------------------------
+-- Function:	BuildPatchList
+-- Description: Builds a list of patch dependencies for a given unit
+-- -----------------------------------------------------------------
+function BuildSystem:BuildPatchList(unit, target)
 	local list = {}
+	local list_set = {}
+
 	for _,inc in ipairs(unit.using_table) do
-		local other_unit = units[inc]
+		local other_unit = self.units[inc]
 		if other_unit:IncludeInTarget(target) then
-			local sublist = BuildPatchList(other_unit, units, target)
-			table.insert(sublist, inc)
-			for _,dep in ipairs(sublist) do
-				if not table.contains(list, dep) then
+			local dependency_list = BuildSystem:BuildPatchList(other_unit, target)
+			table.insert(dependency_list, inc)
+			for _,dep in ipairs(dependency_list) do
+				if list_set[dep] == nil then
+					list_set[dep] = true
 					table.insert(list, dep)
 				end
 			end
 		end
 	end
+
 	return list
 end
 
 -- -----------------------------------------------------------------
 -- Function:	BuildUnits
--- Description: N/A
+-- Description: Builds all units in the build system
 -- -----------------------------------------------------------------
-function BuildUnits()
+function BuildSystem:BuildUnits()
 	local verbose = GetScriptArgBool("build.verbose", false)
 
 	local target_names = {}
 	if ScriptArgs["target"] then
 		local split_targets = string.split(ScriptArgs["target"], ",")
 		for _,v in ipairs(split_targets) do
-			if BuildSystem.targets[v] == nil then
+			if self.targets[v] == nil then
 				print("buildsystem: target '" .. v .. "' does not exist")
 				return
 			end
 			table.insert(target_names, v)
 		end
-	elseif table.size(BuildSystem.targets) == 1 then
-		for k,v in pairs(BuildSystem.targets) do
+	elseif table.size(self.targets) == 1 then
+		for k,v in pairs(self.targets) do
 			table.insert(target_names, k)
 			print("buildsystem: using default target '" .. k .. "'")
 		end
@@ -141,7 +207,7 @@ function BuildUnits()
 	if ScriptArgs["config"] then
 		local split_configs = string.split(ScriptArgs["config"], ",")
 		for _,v in ipairs(split_configs) do
-			if BuildSystem.configs[v] == nil then
+			if self.configs[v] == nil then
 				print("buildsystem: config '" .. v .. "' does not exist")
 				return
 			end
@@ -152,7 +218,7 @@ function BuildUnits()
 		return
 	end
 
-	print("buildsystem: building " .. table.size(BuildSystem.units) .. " units")
+	print("buildsystem: building " .. table.size(self.units) .. " units")
 
 	local settings = NewSettings()
 	settings.optimize = 0
@@ -163,7 +229,7 @@ function BuildUnits()
 	settings.dll.Output = IntermediateOutput
 
 	for _,t in ipairs(target_names) do
-		target = BuildSystem.targets[t]
+		target = self.targets[t]
 		target.settings = settings:Copy()
 		target.settings.config_ext = ""
 
@@ -172,7 +238,7 @@ function BuildUnits()
 		end
 
 		for _,c in ipairs(config_names) do
-			config = BuildSystem.configs[c]
+			config = self.configs[c]
 			config.outdir = ".bam/" .. config.name .. "/" .. target.name .. "/" .. target.settings.compiler
 			config.settings = target.settings:Copy()
 			config.settings.config_ext = ""
@@ -181,16 +247,16 @@ function BuildUnits()
 				hook:Execute()
 			end
 
-			for path,unit in pairs(BuildSystem.units) do
+			for path,unit in pairs(self.units) do
 				unit:Init()
 			end
 
-			for path,unit in pairs(BuildSystem.units) do
+			for path,unit in pairs(self.units) do
 				unit.settings = config.settings:Copy()
 				unit.settings.config_ext = target.settings.config_ext .. config.settings.config_ext
 
 				if unit:IncludeInTarget(target) then
-					local patch_list = BuildPatchList(unit, BuildSystem.units, target)
+					local patch_list = self:BuildPatchList(unit, target)
 
 					if verbose then
 						print("Unit " .. path)
@@ -206,7 +272,7 @@ function BuildUnits()
 					end
 
 					for _,inc in ripairs(patch_list) do
-						local other_unit = BuildSystem.units[inc]
+						local other_unit = self.units[inc]
 						other_unit:Patch(unit.settings)
 					end
 
@@ -215,7 +281,7 @@ function BuildUnits()
 				end
 			end
 
-			for path,unit in pairs(BuildSystem.units) do
+			for path,unit in pairs(self.units) do
 				if unit:RequireBuild() and unit:IncludeInTarget(target) then
 					unit:Build()
 				end
@@ -226,11 +292,14 @@ end
 
 -- -----------------------------------------------------------------
 -- Function:	GenerateBuildInfo
--- Description: N/A
+-- Description:	Generates build information for a specified target and configuration.
+--				This function processes the build system's targets, configurations,
+--				and units to collect and return all defines and include paths required
+--				for the build process.
 -- -----------------------------------------------------------------
-function GenerateBuildInfo(target_name, config_name)
-	target = BuildSystem.targets[target_name]
-	config = BuildSystem.configs[config_name]
+function BuildSystem:GenerateBuildInfo(target_name, config_name)
+	target = self.targets[target_name]
+	config = self.configs[config_name]
 
 	-- Silence prints
 	local builtin_print = print
@@ -252,20 +321,20 @@ function GenerateBuildInfo(target_name, config_name)
 	end
 
 	-- Initialize units
-	for path,unit in pairs(BuildSystem.units) do
+	for path,unit in pairs(self.units) do
 		unit:Init()
 	end
 
 	-- Patch units
-	for path,unit in pairs(BuildSystem.units) do
+	for path,unit in pairs(self.units) do
 		unit.settings = config.settings:Copy()
 		unit.settings.config_ext = target.settings.config_ext .. config.settings.config_ext
 
 		if unit:IncludeInTarget(target) then
-			local patch_list = BuildPatchList(unit, BuildSystem.units, target)
+			local patch_list = self:BuildPatchList(unit, target)
 
 			for _,inc in ripairs(patch_list) do
-				local other_unit = BuildSystem.units[inc]
+				local other_unit = self.units[inc]
 				other_unit:Patch(unit.settings)
 			end
 
@@ -281,7 +350,7 @@ function GenerateBuildInfo(target_name, config_name)
 	local defines = {}
 	local include_paths = {}
 
-	for path,unit in pairs(BuildSystem.units) do
+	for path,unit in pairs(self.units) do
 		for i,v in ipairs(unit.settings.cc.defines) do
 			if not table.contains(defines, v) then
 				table.insert(defines, v)
@@ -299,73 +368,86 @@ function GenerateBuildInfo(target_name, config_name)
 end
 
 -- -----------------------------------------------------------------
--- Function:	GetWorkspacePath
--- Description: N/A
--- -----------------------------------------------------------------
-function GetWorkspacePath()
-	if GetScriptArgBool("workspace.cwd", false) then
-		return PathJoin(PathUtil.CWD(), ".workspace")
-	else
-		return PathJoin(PathUtil.ModulePathFull(), ".workspace")
-	end
-end
-
--- -----------------------------------------------------------------
 -- Function:	GenerateWorkspace
--- Description: N/A
+-- Description: Generates workspace files for supported IDEs (e.g. Visual Studio, Visual Studio Code).
 -- -----------------------------------------------------------------
-function GenerateWorkspace()
-	local question_generate_vs = "> Generate Microsoft Visual Studio solution?"
-	local question_generate_vscode = "> Generate Microsoft Visual Studio Code workspace?"
-	local question_vscode_cpp_extension = "> Is Microsoft C++ Visual Studio Code extension installed?"
+function BuildSystem:GenerateWorkspace()
+	if #self.projects == 0 then
+		print("buildsystem: no projects defined, no workspace generated")
+		return
+	end
 
-	local workspace_path = GetWorkspacePath()
+	local workspace_path = PathUtil.WorkspacePath()
 	MakeDirectory(workspace_path)
 
 	print("buildsystem: generating workspace in '" .. workspace_path .. "':")
 
-	local workspace_target_arg = ScriptArgs["workspace.generate"]
-	local workspace_targets = string.split(workspace_target_arg, ",")
-
-	-- Handle interactive mode
-	if workspace_target_arg == "interactive" or workspace_target_arg == "" then
-		workspace_targets = {}
-		if Ask(question_generate_vs) then
-			table.insert(workspace_targets, "vs")
-		end
-		if Ask(question_generate_vscode) then
-			table.insert(workspace_targets, "vscode")
-		end
+	local sorted_workspace_keys = {}
+	for k,_ in pairs(self.workspaces) do
+		table.insert(sorted_workspace_keys, k)
 	end
+	table.sort(sorted_workspace_keys)
+	
+	local arg = ScriptArgs["workspace.generate"]
+	local print_help = arg == ""
 
-	-- Generate workspaces
-	for _,workspace_target in ipairs(workspace_targets) do
-		if workspace_target == "vs" then
-			GenerateVisualStudioWorkspace(workspace_path)
-		elseif workspace_target == "vscode" then
-			local cpp_extension_installed = Ask(question_vscode_cpp_extension)
-			GenerateVisualStudioCodeWorkspace(workspace_path, cpp_extension_installed)
-		elseif workspace_target == "vscode-ms" then
-			GenerateVisualStudioCodeWorkspace(workspace_path, true)
-		elseif workspace_target == "vscode-oss" then
-			GenerateVisualStudioCodeWorkspace(workspace_path, false)
+	-- Generate
+	if not print_help then
+		local interactive_mode = arg == "interactive"
+
+		if interactive_mode then
+			-- Interactive mode
+			for _,k in ipairs(sorted_workspace_keys) do
+				local workspace = self.workspaces[k]
+				if workspace.prompt and Ask("> " .. workspace.prompt) then
+					workspace.Generator(workspace_path)
+				end
+			end
 		else
-			print("> unknown workspace target '" .. workspace_target .. "'. supported targets are 'vs', 'vscode', 'vscode-ms', 'vscode-oss'")
-			print("  or use 'interactive' to generate all workspaces")
-			print("  no workspace generated")
-			return
+			-- From command-line argument
+			local workspace_keys = string.split(arg, ",")
+			for _,k in ipairs(workspace_keys) do
+				local workspace = self.workspaces[k]
+				if workspace ~= nil then
+					workspace.Generator(workspace_path)
+				else
+					print("  unknown workspace target '" .. k .. "'")
+					print_help = true
+					break
+				end
+			end
+		end
+	end
+
+	-- Print help if anything went wrong
+	if print_help then
+		print("  supported workspace targets:")
+		print("  - 'interactive' = Interactive mode")
+
+		for _,k in ipairs(sorted_workspace_keys) do
+			print("  - '" .. k .. "' = " .. self.workspaces[k].long_name)
 		end
 	end
 end
 
 -- -----------------------------------------------------------------
--- Function:	RunBuildSystem
--- Description: N/A
+-- Function:	Run
+-- Description: Main entry point for the build system
 -- -----------------------------------------------------------------
-function RunBuildSystem()
+function BuildSystem:Run()
+	-- Import bam_local.lua if existing. This can be used to deoptimize units
+	local local_script = PathJoin(PathUtil.ModulePath(), "bam_local.lua")
+	if FileExists(local_script) then
+		Import(local_script)
+	end
+
 	if ScriptArgs["workspace.generate"] ~= nil then
-		GenerateWorkspace()
+		self:GenerateWorkspace()
 	else
-		BuildUnits()
+		self:BuildUnits()
 	end
 end
+
+-- Import workspace generators after buildsystem is defined
+Import("ide/visual_studio.lua")
+Import("ide/visual_studio_code.lua")

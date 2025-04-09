@@ -14,10 +14,10 @@ end
 
 -- -----------------------------------------------------------------
 -- Function:	table.contains
--- Description: N/A
+-- Description: Checks if a table contains an element using slow linear search
 -- -----------------------------------------------------------------
-function table.contains(table, element)
-	for _, value in pairs(table) do
+function table:contains(element)
+	for _, value in pairs(self) do
 		if value == element then
 			return true
 		end
@@ -29,9 +29,9 @@ end
 -- Function:	table.size
 -- Description: N/A
 -- -----------------------------------------------------------------
-function table.size(table, element)
+function table:size(element)
 	local n = 0
-	for k, v in pairs(table) do
+	for k, v in pairs(self) do
 		n = n + 1
 	end
 	return n
@@ -41,10 +41,10 @@ end
 -- Function:	string.split
 -- Description: N/A
 -- -----------------------------------------------------------------
-function string.split(s, delimiter)
-    result = {};
-    for match in (s..delimiter):gmatch("(.-)"..delimiter) do
-        table.insert(result, match);
-    end
-    return result;
+function string:split(delimiter)
+	local result = {}
+	for match in (self..delimiter):gmatch("(.-)"..delimiter) do
+		table.insert(result, match)
+	end
+	return result
 end

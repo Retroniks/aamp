@@ -1,36 +1,20 @@
 -- -----------------------------------------------------------------
--- Function:	IsUsing
--- Description: N/A
--- -----------------------------------------------------------------
-function IsUsing(self, other_unit)
-	local other_path = PathJoin(PathUtil.ModulePath(), other_unit)
-
-	for path,unit in pairs(BuildSystem.units) do
-		if path == other_path then
-			return true
-		end
-	end
-
-	return false
-end
-
--- -----------------------------------------------------------------
 -- Function:	Using
 -- Description: N/A
 -- -----------------------------------------------------------------
-function Using(self, other_unit)
+local function Using(self, other_unit)
 	local other_path = PathJoin(PathUtil.ModulePath(), other_unit)
 
 	table.insert(self.using_table, other_path)
 
-	AddUnit(other_unit)
+	BuildSystem:AddUnit(other_unit)
 end
 
 -- -----------------------------------------------------------------
 -- Function:	DefaultInit
 -- Description: N/A
 -- -----------------------------------------------------------------
-function DefaultInit(self)
+local function DefaultInit(self)
 	self.static_library = true
 end
 
@@ -38,7 +22,7 @@ end
 -- Function:	DefaultPatch
 -- Description: N/A
 -- -----------------------------------------------------------------
-function DefaultPatch(self, settings)
+local function DefaultPatch(self, settings)
 	if self.static_library or self.shared_library then
 		local libfile = settings.lib.Output(settings, self.path)
 
@@ -56,17 +40,18 @@ end
 -- Function:	DefaultPatchLocal
 -- Description: N/A
 -- -----------------------------------------------------------------
-function DefaultPatchLocal(self, settings)
-	if IsUnitDeoptimized(config.name, self.path) then
+local function DefaultPatchLocal(self, settings)
+	if self:IsDeoptimized(config.name) then
+		print("buildsystem: unit '" .. self.path .. "' is deoptimized in config '" .. config.name .. "'")
 		SettingsUtil.Deoptimize(settings)
 	end
 end
 
 -- -----------------------------------------------------------------
--- Function:	DefaultBuild
+-- Function:	DefaultRequireBuild
 -- Description: N/A
 -- -----------------------------------------------------------------
-function DefaultRequireBuild(self)
+local function DefaultRequireBuild(self)
 	return self.static_library or self.shared_library or self.executable
 end
 
@@ -74,7 +59,7 @@ end
 -- Function:	DefaultBuild
 -- Description: N/A
 -- -----------------------------------------------------------------
-function DefaultBuild(self)
+local function DefaultBuild(self)
 	local c_src = CollectRecursive(PathJoin(self.path, "*.c"))
 	local cpp_src = CollectRecursive(PathJoin(self.path, "*.cpp"))
 	local output = nil
@@ -97,7 +82,7 @@ end
 -- Function:	DefaultPostBuild
 -- Description: N/A
 -- -----------------------------------------------------------------
-function DefaultPostBuild(self, output)
+local function DefaultPostBuild(self, output)
 	-- post copy
 	if self.executable and self.post_copy ~= nil and GetScriptArgBool("build.post_copy", true) then
 		for _,postcopy in ipairs(self.post_copy) do
@@ -111,15 +96,35 @@ end
 -- Function:	DefaultIncludeInTarget
 -- Description: N/A
 -- -----------------------------------------------------------------
-function DefaultIncludeInTarget(self, target)
+local function DefaultIncludeInTarget(self, target)
 	return true
+end
+
+-- -----------------------------------------------------------------
+-- Function:	Deoptimize
+-- Description: N/A
+-- -----------------------------------------------------------------
+local function Deoptimize(self, config)
+	self.deoptimized_configs[config] = true
+end
+
+-- -----------------------------------------------------------------
+-- Function:	IsDeoptimized
+-- Description: N/A
+-- -----------------------------------------------------------------
+local function IsDeoptimized(self, config)
+	if self.deoptimized_configs ~= nil then
+		return self.deoptimized_configs[config] == true
+	else
+		return false
+	end
 end
 
 -- -----------------------------------------------------------------
 -- Function:	GetWorkingDirectory
 -- Description: N/A
 -- -----------------------------------------------------------------
-local function GetWorkingDirectory(self, target)
+local function GetWorkingDirectory(self)
 	-- self.path is relative to cwd
 	-- self.working_directory is relative to unit directory
 	local unit_path = PathJoin(PathUtil.CWD(), self.path)
@@ -133,17 +138,17 @@ end
 function NewUnit(path)
 	unit = {}
 	unit.path = path
+	unit.target_name = ""
+	unit.executable = false
 	unit.static_library = false
 	unit.shared_library = false
-	unit.executable = false
-	unit.target_name = ""
 	unit.working_directory = ""
-	unit.post_copy = { GetWorkspacePath() }
+	unit.deoptimized_configs = {}
+	unit.post_copy = { PathUtil.WorkspacePath() }
 
 	unit.settings = {}
 	unit.using_table = {}
 
-	unit.IsUsing = IsUsing
 	unit.Using = Using
 	unit.Init = DefaultInit
 	unit.DefaultInit = DefaultInit
@@ -159,6 +164,9 @@ function NewUnit(path)
 	unit.DefaultPostBuild = DefaultPostBuild
 	unit.IncludeInTarget = DefaultIncludeInTarget
 	unit.DefaultIncludeInTarget = DefaultIncludeInTarget
+
+	unit.Deoptimize = Deoptimize
+	unit.IsDeoptimized = IsDeoptimized
 	unit.GetWorkingDirectory = GetWorkingDirectory
 
 	TableLock(unit)

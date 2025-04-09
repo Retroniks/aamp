@@ -24,17 +24,17 @@ end
 -- Function:	AddConfig
 -- Description: N/A
 -- -----------------------------------------------------------------
-function AddConfig(name, filename)
+function BuildSystem:AddConfig(name, filename)
 	Config = {}
 	ConfigHooks = {}
 	ConfigNames = {}
 
 	ImportConfig(filename)
 
-	BuildSystem.configs[name] = {}
-	BuildSystem.configs[name].filename = filename
-	BuildSystem.configs[name].name = name
-	BuildSystem.configs[name].hooks = ConfigHooks
+	self.configs[name] = {}
+	self.configs[name].filename = filename
+	self.configs[name].name = name
+	self.configs[name].hooks = ConfigHooks
 
 	Config = {}
 	ConfigHooks = {}

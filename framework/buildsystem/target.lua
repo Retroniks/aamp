@@ -17,15 +17,15 @@ end
 -- Function:	AddTarget
 -- Description: N/A
 -- -----------------------------------------------------------------
-function AddTarget(name, filename)
+function BuildSystem:AddTarget(name, filename)
 	Target = {}
 	TargetHooks = {}
 
 	ImportTarget(filename)
 
-	BuildSystem.targets[name] = {}
-	BuildSystem.targets[name].hooks = TargetHooks
-	BuildSystem.targets[name].name = name
+	self.targets[name] = {}
+	self.targets[name].hooks = TargetHooks
+	self.targets[name].name = name
 
 	Target = {}
 	TargetHooks = {}

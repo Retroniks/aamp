@@ -1,4 +1,4 @@
-local visual_studio_version_string = "Visual Studio 2022"
+local vs_version_string = "Visual Studio 2022"
 
 -- -----------------------------------------------------------------
 -- Function:	RandomGuid
@@ -62,7 +62,7 @@ end
 local function GenerateVisualStudioProject(workspace_path, project)
 	local default_filters = { "*.h", "*.inl", "*.c", "*.cpp", "*.lua", "*.natvis", "*.re" }
 
-	print("# Generating " .. visual_studio_version_string .. " project: " .. project.name)
+	print("# Generating " .. vs_version_string .. " project: " .. project.name)
 
 	-- Collect source files
 	local files = {}
@@ -138,7 +138,7 @@ local function GenerateVisualStudioProject(workspace_path, project)
 
 		for tid,target in pairs(BuildSystem.targets) do
 			for cid,config in pairs(BuildSystem.configs) do
-				local preprocess_defines, include_paths = GenerateBuildInfo(tid, cid)
+				local preprocess_defines, include_paths = BuildSystem:GenerateBuildInfo(tid, cid)
 
 				local cmd_base = bam_exe_path .. " config=" .. cid .. " target=" .. tid .. " -s " .. script_path .. " --win-msvc-mode"
 				local cmd_build = cmd_base
@@ -219,9 +219,9 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 local function GenerateVisualStudioSolution(workspace_path, vcxprojs)
-	local default_project = GetDefaultProject()
+	local default_project = BuildSystem:GetDefaultProject()
 
-	print("# Generating " .. visual_studio_version_string .. " solution: " .. default_project.name)
+	print("# Generating " .. vs_version_string .. " solution: " .. default_project.name)
 
 	local sln_xml = TextWriter:Open(PathJoin(workspace_path, default_project.name .. ".sln"))
 
@@ -275,12 +275,14 @@ end
 -- Function:	GenerateVisualStudioWorkspace
 -- Description: N/A
 -- -----------------------------------------------------------------
-function GenerateVisualStudioWorkspace(workspace_path)
+local function GenerateVisualStudioWorkspace(workspace_path)
 	local vcxprojs = {}
-	for i,project in ipairs(Projects) do
+	for i,project in ipairs(BuildSystem.projects) do
 		local vcxproj = GenerateVisualStudioProject(workspace_path, project)
 		table.insert(vcxprojs, vcxproj)
 	end
 
 	GenerateVisualStudioSolution(workspace_path, vcxprojs)
 end
+
+BuildSystem:AddWorkspace("vs", vs_version_string, "Generate Microsoft Visual Studio solution?", GenerateVisualStudioWorkspace)
