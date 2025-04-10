@@ -1,9 +1,9 @@
 Import("framework/bam.lua")
 
-local unit_aamp_gui = AddUnit("source/code/gui")
-local unit_aamp_cli = AddUnit("source/code/cli")
+local unit_aamp_gui = BuildSystem:AddUnit("source/code/gui")
+local unit_aamp_cli = BuildSystem:AddUnit("source/code/cli")
 
-AddProject("aamp-gui", "source/code", {}, unit_aamp_gui, true)
-AddProject("aamp-cli", "source/code", {}, unit_aamp_cli, false)
+BuildSystem:AddProject("aamp-gui", "source/code", {}, unit_aamp_gui, true)
+BuildSystem:AddProject("aamp-cli", "source/code", {}, unit_aamp_cli, false)
 
-RunBuildSystem()
+BuildSystem:Run()
