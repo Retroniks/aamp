@@ -20,19 +20,50 @@ end
 
 -- -----------------------------------------------------------------
 -- Function:	Ask
--- Description: Prints a yes/no prompt, waits for input and returns a bool
+-- Description: Requests yes/no user input and returns true/false
 -- -----------------------------------------------------------------
-function Ask(question)
+function Ask(prompt)
 	repeat
-		io.write(question .. " [y/n]: ")
+		io.write(prompt .. " [y/n]: ")
+
 		local key = io.read()
 		if key == "y" then
 			return true
 		elseif key == "n" then
 			return false
-		else
-			print("y or n expected, try again:")
 		end
+
+		print("y or n expected, try again:")
+	until false
+end
+
+-- -----------------------------------------------------------------
+-- Function:	RequestChoice
+-- Description: Request user input with custom choices
+-- -----------------------------------------------------------------
+function RequestChoice(prompt, choices)
+	local choices_string = ""--table.concat(choices, ", ")
+	for i, choice in ipairs(choices) do
+		if i > 1 then
+			choices_string = choices_string .. ", "
+		end
+		choices_string = choices_string .. i .. ": " .. choice
+	end
+
+	repeat
+		io.write(prompt .. " [" .. choices_string .. "]: ")
+
+		local choice = io.read()
+		if tonumber(choice) then
+			local index = tonumber(choice)
+			if index >= 1 and index <= #choices then
+				return choices[index]
+			end
+		elseif table.contains(choices, choice) then
+			return choice
+		end
+
+		print("invalid choice, try again:")
 	until false
 end
 

@@ -1,20 +1,4 @@
 -- -----------------------------------------------------------------
--- Function:	GetDebuggerType
--- Description: N/A
--- -----------------------------------------------------------------
-local function GetDebuggerType(cpp_extension_installed)
-	if cpp_extension_installed then
-		if family == "windows" then
-			return "cppvsdbg"
-		else
-			return "cppdbg"
-		end
-	else
-		return "gdb" --lldb-mi
-	end
-end
-
--- -----------------------------------------------------------------
 -- Function:	GenerateVSCodeOSS_TasksJSON
 -- Description: N/A
 -- -----------------------------------------------------------------
@@ -45,11 +29,7 @@ local function GenerateVSCodeOSS_TasksJSON(workspace_path, vscode_path, project)
 			file:Write('"group": { "kind": "build", "isDefault": %s }', tostring(is_default))
 
 			configuration_index = configuration_index + 1
-			if configuration_index < configuration_count then
-				file:WriteEndBlock('},')
-			else
-				file:WriteEndBlock('}')
-			end
+			file:WriteEndBlock('}%s', configuration_index < configuration_count and ',' or '')
 		end
 	end
 
@@ -63,6 +43,20 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 local function GenerateVSCodeOSS_LaunchJSON(workspace_path, vscode_path, project)
+	-- Native Debug is the only debugger extension I've tested so assume that
+	-- Figure out which debugger to use
+	local debugger_type = ""
+	if ScriptArgs["compiler"] == "clang" then
+		debugger_type = "lldb-mi"
+	elseif ScriptArgs["compiler"] == "gcc" then
+		debugger_type = "gdb"
+	else
+		debugger_type = RequestChoice("> Choose the debugger for the Native Debug extension", { "gdb", "lldb-mi" })
+	end
+
+	print("  - using debugger: " .. debugger_type)
+
+	-- Write the launch.json file
 	local file = TextWriter:Open(PathJoin(vscode_path, "launch.json"))
 	local working_directory = project.target_unit:GetWorkingDirectory()
 
@@ -85,16 +79,12 @@ local function GenerateVSCodeOSS_LaunchJSON(workspace_path, vscode_path, project
 			file:Write('"preLaunchTask": "Build %s|%s",', config.name, target.name)
 			file:Write('"request": "launch",')
 			file:Write('"target": "%s",', PathJoin(workspace_path, execlutable_name))
-			file:Write('"type": "%s",', GetDebuggerType(false))
+			file:Write('"type": "%s",', debugger_type)
 			file:Write('"cwd": "%s",', working_directory)
 			file:Write('"valuesFormatting": "parseText"')
 
 			configuration_index = configuration_index + 1
-			if configuration_index < configuration_count then
-				file:WriteEndBlock('},')
-			else
-				file:WriteEndBlock('}')
-			end
+			file:WriteEndBlock('}%s', configuration_index < configuration_count and ',' or '')
 		end
 	end
 
@@ -177,6 +167,17 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 local function GenerateVSCode_LaunchJSON(workspace_path, vscode_path, project)
+	-- Figure out which debugger to use
+	local debugger_type
+	if family == "windows" then
+		debugger_type = "cppvsdbg"
+	else
+		debugger_type = "cppdbg"
+	end
+
+	print("  - using debugger: " .. debugger_type)
+
+	-- Write the launch.json file
 	local file = TextWriter:Open(PathJoin(vscode_path, "launch.json"))
 	local working_directory = project.target_unit:GetWorkingDirectory()
 
@@ -206,7 +207,7 @@ local function GenerateVSCode_LaunchJSON(workspace_path, vscode_path, project)
 }]],
 	workspace_path,
 	working_directory,
-	GetDebuggerType(true)
+	debugger_type
 	))
 
 	file:Close()
@@ -255,11 +256,7 @@ local function GenerateVSCode_CppPropertiesJSON(workspace_path, vscode_path, pro
 			file:Write('"includePath": [ %s ]', table.concat(include_paths, ", "))
 
 			configuration_index = configuration_index + 1
-			if configuration_index < configuration_count then
-				file:WriteEndBlock('},')
-			else
-				file:WriteEndBlock('}')
-			end
+			file:WriteEndBlock('}%s', configuration_index < configuration_count and ',' or '')
 		end
 	end
 
@@ -284,14 +281,14 @@ local function GenerateVisualStudioCodeWorkspace(workspace_path, cpp_extension_i
 	if cpp_extension_installed then
 		print("# Generating VSCode workspace with Microsoft C++ extension")
 
-		GenerateVSCode_TasksJSON(workspace_path, vscode_path, default_project)
 		GenerateVSCode_LaunchJSON(workspace_path, vscode_path, default_project)
+		GenerateVSCode_TasksJSON(workspace_path, vscode_path, default_project)
 		GenerateVSCode_CppPropertiesJSON(workspace_path, vscode_path, default_project)
 	else
 		print("# Generating VSCode-OSS workspace without Microsoft C++ extension")
 
-		GenerateVSCodeOSS_TasksJSON(workspace_path, vscode_path, default_project)
 		GenerateVSCodeOSS_LaunchJSON(workspace_path, vscode_path, default_project)
+		GenerateVSCodeOSS_TasksJSON(workspace_path, vscode_path, default_project)
 		GenerateVSCodeOSS_CppPropertiesJSON(workspace_path, vscode_path, default_project)
 	end
 end
