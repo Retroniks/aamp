@@ -82,7 +82,7 @@ public:
 		m_GpuThread.Wait();
 	}
 
-	virtual void Render(FWindow* pWindow, const FStepInfo& StepInfo) override
+	virtual void Render(FWindow* pWindow, const FStepInfo& /*StepInfo*/) override
 	{
 		// Render
 		{
@@ -127,10 +127,10 @@ public:
 	}
 
 	virtual void OnWindowExposed(FWindow*) override { }
-	virtual void OnWindowFocusChanged(FWindow*, bool bFocus) override { }
-	virtual void OnWindowResize(FWindow*, const ivec2& NewSize) override { }
-	virtual void OnDropFile(FWindow*, const FPath& File) override { }
-	virtual void OnDropText(FWindow*, const FString& Text) override { }
+	virtual void OnWindowFocusChanged(FWindow*, bool /*bFocus*/) override { }
+	virtual void OnWindowResize(FWindow*, const ivec2& /*NewSize*/) override { }
+	virtual void OnDropFile(FWindow*, const FPath& /*File*/) override { }
+	virtual void OnDropText(FWindow*, const FString& /*Text*/) override { }
 
 private:
 	FSharedPtr<FWindow> m_MainWindow;
