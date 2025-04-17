@@ -148,7 +148,7 @@ public:
 
 private:
 	template <TRETURN (*TFUNCTION)(TPARAM0)>
-	static TRETURN StaticInvoke(const LThisClass* pDelegate, TPARAM0 Param0)
+	static TRETURN StaticInvoke(const LThisClass*, TPARAM0 Param0)
 	{
 		return TFUNCTION(Param0);
 	}

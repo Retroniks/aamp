@@ -184,7 +184,7 @@ public:
 	// Translate a named enum to an integral value representing that enum starting at Base and increasing
 	template <typename TENUM> TENUM ParseEnum(const char** ppTbl, int Base = 0);
 	// Translate a string of format "+flag0+flag1-flag2" into an integral value using the supplied table for mapping a flag name to a bit value
-	template <typename TVALUE> bool ParseFlags(TVALUE& rValue, const char** ppTbl, int BaseBit = 0);
+	template <FConcept::Unsigned TVALUE> bool ParseFlags(TVALUE& rValue, const char** ppTbl, int BaseBit = 0);
 
 	// Returns a lowercase copy of the string
 	FString GetLowerCase() const;
@@ -299,7 +299,7 @@ TENUM FString::ParseEnum(const char** ppTbl, int Base)
 // Function:	ParseFlags
 // Description: N/A
 // ----------------------------------------------------------------
-template <typename TVALUE>
+template <FConcept::Unsigned TVALUE>
 bool FString::ParseFlags(TVALUE& rValue, const char** ppTbl, int BaseBit)
 {
 	FString FlagStr;
@@ -328,7 +328,7 @@ bool FString::ParseFlags(TVALUE& rValue, const char** ppTbl, int BaseBit)
 		if (FlagStr == "all")
 		{
 			if (Op == '+')
-				rValue = ~TVALUE(0);
+				rValue = TVALUE(~0);
 			else
 				rValue = TVALUE(0);
 		}

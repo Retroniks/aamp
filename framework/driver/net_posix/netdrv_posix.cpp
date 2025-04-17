@@ -34,7 +34,7 @@ F_CLASS_REGISTER_EX(FNetDriver, "NetDrv");
 // Function:	Net_TypeConvert
 // Description: FNetAddress4 -> sockaddr
 // ----------------------------------------------------------------
-static sockaddr F_UNUSED Net_TypeConvert(const FNetAddress4& Addr)
+static sockaddr Net_TypeConvert(const FNetAddress4& Addr)
 {
 	uint16 Port = Addr.GetPort();
 	FByteSwapCPUtoBE(Port);
@@ -54,12 +54,12 @@ static sockaddr F_UNUSED Net_TypeConvert(const FNetAddress4& Addr)
 
 	return *((sockaddr*)&SockAddr);
 }
-
+/*
 // ----------------------------------------------------------------
 // Function:	Net_TypeConvert
 // Description: sockaddr -> FNetAddress4
 // ----------------------------------------------------------------
-static FNetAddress4 F_UNUSED Net_TypeConvert(sockaddr SockAddr)
+static FNetAddress4 Net_TypeConvert(sockaddr SockAddr)
 {
 	sockaddr_in& SockAddrIn = (sockaddr_in&)SockAddr;
 
@@ -80,7 +80,7 @@ static FNetAddress4 F_UNUSED Net_TypeConvert(sockaddr SockAddr)
 
 	return Addr;
 }
-
+*/
 // ----------------------------------------------------------------
 // Function:	Net_CheckError
 // Description: N/A
@@ -150,7 +150,7 @@ void FNetAddress4::Set(uint8 Addr0, uint8 Addr1, uint8 Addr2, uint8 Addr3, uint1
 // Function:	Set
 // Description: N/A
 // ----------------------------------------------------------------
-bool FNetAddress4::Set(const FString& Hostname, uint16 Port)
+bool FNetAddress4::Set(const FString& Hostname, uint16 /*Port*/)
 {
 	addrinfo* pResult;
 
