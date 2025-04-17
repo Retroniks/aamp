@@ -271,7 +271,6 @@ end
 -- -----------------------------------------------------------------
 local function GenerateVisualStudioCodeWorkspace(workspace_path, cpp_extension_installed)
 	local default_project = BuildSystem:GetDefaultProject()
-	assert(default_project ~= nil, "No default project found")
 
 	-- Create .vscode directory
 	local vscode_path = PathJoin(PathUtil.ModulePath(), ".vscode")

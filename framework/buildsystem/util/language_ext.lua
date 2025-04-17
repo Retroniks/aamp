@@ -48,3 +48,20 @@ function string:split(delimiter)
 	end
 	return result
 end
+
+-- -----------------------------------------------------------------
+-- Function:	string.strip_common_prefix
+-- Description:	Returns the remaining parts of both strings after removing the shared prefix
+--				and a boolean indicating if a common prefix was found
+-- -----------------------------------------------------------------
+function string:strip_common_prefix(other)
+    local i = 1
+    local len = math.min(#self, #other)
+    
+    while i <= len and self:sub(i, i) == other:sub(i, i) do
+        i = i + 1
+    end
+
+    -- i is now the first position where the characters differ
+    return self:sub(i), i > 1
+end

@@ -98,11 +98,3 @@ function PathUtil.StripLeadingPath(leading_path, path)
 	assert(string.sub(path, 1, string.len(leading_path)) == leading_path, "Path '" .. path .. "' does not begin with the provided leading path '" .. leading_path .. "'")
 	return string.sub(path, string.len(leading_path) + 1)
 end
-
--- -----------------------------------------------------------------
--- Function:	PathUtil.StripLeadingModulePath
--- Description: N/A
--- -----------------------------------------------------------------
-function PathUtil.StripLeadingModulePath(path)
-	return PathUtil.StripLeadingPath(PathUtil.ModulePath(), path)
-end

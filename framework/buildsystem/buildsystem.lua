@@ -14,7 +14,8 @@ BuildSystem = {
 	targets = {},
 	configs = {},
 	projects = {},
-	workspaces = {}
+	workspaces = {},
+	use_hash_intermediate_path = false
 }
 
 Import("unit.lua")
@@ -22,15 +23,37 @@ Import("config.lua")
 Import("target.lua")
 
 -- -----------------------------------------------------------------
+-- Function:	MakeIntermediateOutput
+-- Description: N/A
+-- -----------------------------------------------------------------
+local function MakeIntermediateOutput(path)
+	if BuildSystem.use_hash_intermediate_path then
+		-- No directories in output path
+		return PathBase(PathFilename(path)) .. "_" .. PathHash(PathDir(path))
+	else
+		local any_removed
+
+		-- Strip file extension
+		path = PathBase(path)
+		-- Strip module path prefix
+		path, any_removed = path:strip_common_prefix(PathUtil.ModulePath())
+		-- Strip root and parent directory prefixes
+		path, any_removed = path:strip_common_prefix("/")
+		repeat
+			path, any_removed = path:strip_common_prefix("../")
+		until not any_removed
+
+		return path
+	end
+end
+
+-- -----------------------------------------------------------------
 -- Function:	IntermediateOutputObj
 -- Description: N/A
 -- -----------------------------------------------------------------
 local function IntermediateOutputObj(settings, input)
-	local objbasepath = PathJoin(config.outdir, "obj")
-	local objpath = PathUtil.StripLeadingModulePath(PathDir(input))
-	local filename = PathFilename(input)
-	local name = PathBase(filename)
-	return PathJoin(PathJoin(objbasepath, objpath), name)
+	local outdir = PathJoin(config.outdir, "obj")
+	return PathJoin(outdir, MakeIntermediateOutput(input))
 end
 
 -- -----------------------------------------------------------------
@@ -38,9 +61,8 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 local function IntermediateOutputLib(settings, input)
-	local libbasepath = PathJoin(config.outdir, "lib")
-	local libpath = PathUtil.StripLeadingModulePath(input)
-	return PathJoin(libbasepath, libpath)
+	local outdir = PathJoin(config.outdir, "lib")
+	return PathJoin(outdir, MakeIntermediateOutput(input))
 end
 
 -- -----------------------------------------------------------------
@@ -376,7 +398,11 @@ function BuildSystem:GenerateWorkspace()
 		print("buildsystem: no projects defined, no workspace generated")
 		return
 	end
-
+	if not BuildSystem:GetDefaultProject() then
+		print("buildsystem: no default project defined, no workspace generated")
+		return
+	end
+	
 	local workspace_path = PathUtil.WorkspacePath()
 	MakeDirectory(workspace_path)
 
