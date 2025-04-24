@@ -215,12 +215,15 @@ function BuildSystem:BuildUnits()
 			end
 			table.insert(target_names, v)
 		end
-	elseif table.size(self.targets) == 1 then
-		for k,v in pairs(self.targets) do
-			table.insert(target_names, k)
-			print("buildsystem: using default target '" .. k .. "'")
-		end
 	else
+		for k,target in pairs(self.targets) do
+			if target.default == true then
+				table.insert(target_names, k)
+				print("buildsystem: using default target '" .. k .. "'")
+			end
+		end
+	end
+	if #target_names == 0 then
 		print("buildsystem: no targets provided. syntax: target=<name>[,<name2>,...]")
 		return
 	end

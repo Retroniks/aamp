@@ -44,15 +44,7 @@ end
 -- -----------------------------------------------------------------
 local function GenerateVSCodeOSS_LaunchJSON(workspace_path, vscode_path, project)
 	-- Native Debug is the only debugger extension I've tested so assume that
-	-- Figure out which debugger to use
-	local debugger_type = ""
-	if ScriptArgs["compiler"] == "clang" then
-		debugger_type = "lldb-mi"
-	elseif ScriptArgs["compiler"] == "gcc" then
-		debugger_type = "gdb"
-	else
-		debugger_type = RequestChoice("> Choose the debugger for the Native Debug extension", { "gdb", "lldb-mi" })
-	end
+	local debugger_type = RequestChoice("> Choose the debugger for the Native Debug extension", { "gdb", "lldb-mi" })
 
 	print("  - using debugger: " .. debugger_type)
 
@@ -111,6 +103,13 @@ local function GenerateVSCode_TasksJSON(workspace_path, vscode_path, project)
 	local bam_exe_path = PathUtil.BamPathFull()
 	local script_path = PathUtil.ModuleFilenameFull()
 
+	local problem_matcher = nil
+	if family == "windows" then
+		problem_matcher = "$msCompile"
+	else
+		problem_matcher = "$gcc"
+	end
+
 	print("  - writing file: " .. file.filename)
 
 	file:Write(string.format(
@@ -141,22 +140,23 @@ local function GenerateVSCode_TasksJSON(workspace_path, vscode_path, project)
 				"config=${input:configName}",
 				"target=${input:targetName}"
 			],
-			"problemMatcher": [
-				"$gcc"
-			],
 			"options": {
 				"cwd": "%s"
 			},
 			"group": {
 				"kind": "build",
 				"isDefault": true
-			}
+			},
+			"problemMatcher": [
+				"%s"
+			]
 		}
 	]
 }]],
 	bam_exe_path,
 	script_path,
-	workspace_path
+	workspace_path,
+	problem_matcher
 	))
 
 	file:Close()

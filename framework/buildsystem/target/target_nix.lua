@@ -1,35 +1,6 @@
 ImportTarget("target_common.lua")
 
 function Target.Execute()
-	local compiler_arg = ScriptArgs["compiler"]
-	local use_clang = true
-
-	if compiler_arg ~= nil then
-		if compiler_arg == "clang" then
-			use_clang = true
-		elseif compiler_arg == "gcc" then
-			use_clang = false
-		else
-			print("buildsys: unknown compiler '" .. compiler_arg .. "', exiting")
-			os.exit()
-		end		
-	end
-
-	-- Compiler specific settings
-	if use_clang then
-		print("buildsystem: compiling with clang")
-		SetDriversClangMod(target.settings)
-
-		target.settings.cc.defines:Add("F_COMPILER_CLANG=1")
-		target.settings.cc.flags:Add("-Wno-logical-op-parentheses")
-	else
-		print("buildsystem: compiling with gcc")
-		SetDriversGCCMod(target.settings)
-
-		target.settings.cc.defines:Add("F_COMPILER_GCC=1")
-		target.settings.link.flags:Add("-lstdc++")
-	end
-
 	-- Platform specific settings
 	if platform == "freebsd" then
 		target.settings.cc.defines:Add("F_PLATFORM_NIX=1")

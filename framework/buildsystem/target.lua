@@ -17,15 +17,28 @@ end
 -- Function:	AddTarget
 -- Description: N/A
 -- -----------------------------------------------------------------
-function BuildSystem:AddTarget(name, filename)
+function BuildSystem:AddTarget(name, filename, default)
+	for _, target in pairs(self.targets) do
+		assert(name ~= target.name, "Target name already exists")
+		if default then
+			assert(target.default == false, "Only one target can be the default")
+		end
+	end
+
 	Target = {}
 	TargetHooks = {}
 
+	local target = {
+		name = name,
+		hooks = TargetHooks,
+		default = default,
+		settings = NewSettings()
+	}
+
+	TableLock(target)
 	ImportTarget(filename)
 
-	self.targets[name] = {}
-	self.targets[name].hooks = TargetHooks
-	self.targets[name].name = name
+	self.targets[name] = target
 
 	Target = {}
 	TargetHooks = {}
