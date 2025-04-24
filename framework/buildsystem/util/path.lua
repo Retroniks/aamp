@@ -5,7 +5,7 @@ PathUtil = {}
 -- Description: Returns the absolute current working directory
 -- -----------------------------------------------------------------
 function PathUtil.CWD()
-	return PathUtil.ToForwardSlash(_bam_workpath)
+	return PathUtil.ToPOSIX(_bam_workpath)
 end
 
 -- -----------------------------------------------------------------
@@ -13,7 +13,7 @@ end
 -- Description: Returns the absolute path to the bam executable
 -- -----------------------------------------------------------------
 function PathUtil.BamPathFull()
-	local exe_path = PathUtil.ToForwardSlash(_bam_exe)
+	local exe_path = PathUtil.ToPOSIX(_bam_exe)
 	local exe_path_full = PathJoin(PathUtil.CWD(), exe_path)
 
 	if FileExists(exe_path_full) then
@@ -30,7 +30,7 @@ end
 -- Description: Absolute path to script directory
 -- -----------------------------------------------------------------
 function PathUtil.ModulePathFull()
-	return PathUtil.ToForwardSlash(_bam_path)
+	return PathUtil.ToPOSIX(_bam_path)
 end
 
 -- -----------------------------------------------------------------
@@ -48,7 +48,7 @@ end
 --				depending on the argument passed to bam
 -- -----------------------------------------------------------------
 function PathUtil.ModuleFilename()
-	return PathUtil.ToForwardSlash(ModuleFilename())
+	return PathUtil.ToPOSIX(ModuleFilename())
 end
 
 -- -----------------------------------------------------------------
@@ -72,19 +72,19 @@ function PathUtil.WorkspacePath()
 end
 
 -- -----------------------------------------------------------------
--- Function:	PathUtil.ToBackslash
+-- Function:	PathUtil.ToWindows
 -- Description: N/A
 -- -----------------------------------------------------------------
-function PathUtil.ToBackslash(path)
+function PathUtil.ToWindows(path)
 	local new_path, count = string.gsub(path, "/", "\\")
 	return new_path
 end
 
 -- -----------------------------------------------------------------
--- Function:	PathUtil.ToForwardSlash
+-- Function:	PathUtil.ToPOSIX
 -- Description: N/A
 -- -----------------------------------------------------------------
-function PathUtil.ToForwardSlash(path)
+function PathUtil.ToPOSIX(path)
 	local new_path, count = string.gsub(path, "\\", "/")
 	return new_path
 end

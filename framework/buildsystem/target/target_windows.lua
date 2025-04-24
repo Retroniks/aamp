@@ -8,8 +8,8 @@ function Target.Execute()
 	SetDriversCLMod(target.settings)
 
 	-- System paths
-	local program_files_path = PathUtil.ToForwardSlash(os.getenv("ProgramFiles"))
-	local program_files_x86_path = PathUtil.ToForwardSlash(os.getenv("ProgramFiles(x86)"))
+	local program_files_path = PathUtil.ToPOSIX(os.getenv("ProgramFiles"))
+	local program_files_x86_path = PathUtil.ToPOSIX(os.getenv("ProgramFiles(x86)"))
 
 	-- Visual Studio base path
 	local msvc_path = PathJoin(program_files_path, "Microsoft Visual Studio/2022/")

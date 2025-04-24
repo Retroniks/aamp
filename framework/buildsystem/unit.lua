@@ -136,38 +136,39 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 function NewUnit(path)
-	unit = {}
-	unit.path = path
-	unit.target_name = ""
-	unit.executable = false
-	unit.static_library = false
-	unit.shared_library = false
-	unit.working_directory = ""
-	unit.deoptimized_configs = {}
-	unit.post_copy = { PathUtil.WorkspacePath() }
+	local unit = {
+		path = path,
+		target_name = "",
+		executable = false,
+		static_library = false,
+		shared_library = false,
+		working_directory = "",
+		deoptimized_configs = {},
+		post_copy = { PathUtil.WorkspacePath() },
 
-	unit.settings = {}
-	unit.using_table = {}
+		settings = {},
+		using_table = {},
 
-	unit.Using = Using
-	unit.Init = DefaultInit
-	unit.DefaultInit = DefaultInit
-	unit.Patch = DefaultPatch
-	unit.DefaultPatch = DefaultPatch
-	unit.PatchLocal = DefaultPatchLocal
-	unit.DefaultPatchLocal = DefaultPatchLocal
-	unit.RequireBuild = DefaultRequireBuild
-	unit.DefaultRequireBuild = DefaultRequireBuild
-	unit.Build = DefaultBuild
-	unit.DefaultBuild = DefaultBuild
-	unit.PostBuild = DefaultPostBuild
-	unit.DefaultPostBuild = DefaultPostBuild
-	unit.IncludeInTarget = DefaultIncludeInTarget
-	unit.DefaultIncludeInTarget = DefaultIncludeInTarget
+		Using = Using,
+		Init = DefaultInit,
+		DefaultInit = DefaultInit,
+		Patch = DefaultPatch,
+		DefaultPatch = DefaultPatch,
+		PatchLocal = DefaultPatchLocal,
+		DefaultPatchLocal = DefaultPatchLocal,
+		RequireBuild = DefaultRequireBuild,
+		DefaultRequireBuild = DefaultRequireBuild,
+		Build = DefaultBuild,
+		DefaultBuild = DefaultBuild,
+		PostBuild = DefaultPostBuild,
+		DefaultPostBuild = DefaultPostBuild,
+		IncludeInTarget = DefaultIncludeInTarget,
+		DefaultIncludeInTarget = DefaultIncludeInTarget,
 
-	unit.Deoptimize = Deoptimize
-	unit.IsDeoptimized = IsDeoptimized
-	unit.GetWorkingDirectory = GetWorkingDirectory
+		Deoptimize = Deoptimize,
+		IsDeoptimized = IsDeoptimized,
+		GetWorkingDirectory = GetWorkingDirectory
+	}
 
 	TableLock(unit)
 

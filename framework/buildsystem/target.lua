@@ -32,7 +32,7 @@ function BuildSystem:AddTarget(name, filename, default)
 		name = name,
 		hooks = TargetHooks,
 		default = default,
-		settings = NewSettings()
+		settings = {}
 	}
 
 	TableLock(target)

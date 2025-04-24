@@ -104,7 +104,7 @@ local function GenerateVisualStudioProject(workspace_path, project)
 
 	vcxproj_xml:WriteBeginBlock('<ItemGroup>')
 	for _,filepath in ipairs(files) do
-		local filepathw = PathUtil.ToBackslash(PathJoin("", filepath))
+		local filepathw = PathUtil.ToWindows(PathJoin("", filepath))
 		local itemtype = GetItemType(filepath)
 		vcxproj_xml:Write('<%s Include="%s" />', itemtype, filepathw)
 	end
@@ -154,7 +154,7 @@ local function GenerateVisualStudioProject(workspace_path, project)
 
 				-- add output info
 				local execlutable_name = project.target_unit.target_name .. target.settings.config_ext .. config.settings.config_ext .. ".exe"
-				local execlutable_path = PathUtil.ToBackslash(PathJoin(workspace_path, execlutable_name))
+				local execlutable_path = PathUtil.ToWindows(PathJoin(workspace_path, execlutable_name))
 				vcxproj_xml:Write('<NMakeOutput>%s</NMakeOutput>', execlutable_path)
 
 				-- add debug setup
@@ -190,7 +190,7 @@ local function GenerateVisualStudioProject(workspace_path, project)
 	filters_xml:WriteBeginBlock('<ItemGroup>')
 	for dir,_ in pairs(dirs) do
 		if dir ~= "" then
-			filters_xml:WriteBeginBlock('<Filter Include="%s">', PathUtil.ToBackslash(dir))
+			filters_xml:WriteBeginBlock('<Filter Include="%s">', PathUtil.ToWindows(dir))
 			filters_xml:Write('<UniqueIdentifier>{%s}</UniqueIdentifier>', RandomGuid())
 			filters_xml:WriteEndBlock('</Filter>')
 		end
@@ -202,8 +202,8 @@ local function GenerateVisualStudioProject(workspace_path, project)
 		local itemtype = GetItemType(file)
 		local dir = PathDir(PathUtil.StripLeadingPath(project.source_path, file))
 
-		filters_xml:WriteBeginBlock('<%s Include="%s">', itemtype, PathUtil.ToBackslash(file))
-		filters_xml:Write('<Filter>%s</Filter>', PathUtil.ToBackslash(dir))
+		filters_xml:WriteBeginBlock('<%s Include="%s">', itemtype, PathUtil.ToWindows(file))
+		filters_xml:Write('<Filter>%s</Filter>', PathUtil.ToWindows(dir))
 		filters_xml:WriteEndBlock('</%s>', itemtype)
 	end
 

@@ -52,8 +52,7 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 local function IntermediateOutputObj(settings, input)
-	local outdir = PathJoin(config.outdir, "obj")
-	return PathJoin(outdir, MakeIntermediateOutput(input))
+	return PathJoin(PathJoin(config.output_directory, "obj"), MakeIntermediateOutput(input))
 end
 
 -- -----------------------------------------------------------------
@@ -61,8 +60,7 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 local function IntermediateOutputLib(settings, input)
-	local outdir = PathJoin(config.outdir, "lib")
-	return PathJoin(outdir, MakeIntermediateOutput(input))
+	return PathJoin(PathJoin(config.output_directory, "lib"), MakeIntermediateOutput(input))
 end
 
 -- -----------------------------------------------------------------
@@ -70,7 +68,7 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 local function IntermediateOutput(settings, input)
-	return PathJoin(config.outdir, PathBase(PathFilename(input)) .. settings.config_ext)
+	return PathJoin(config.output_directory, PathBase(PathFilename(input)) .. settings.config_ext)
 end
 
 -- -----------------------------------------------------------------
@@ -264,7 +262,7 @@ function BuildSystem:BuildUnits()
 
 		for _,c in ipairs(config_names) do
 			config = self.configs[c]
-			config.outdir = ".bam/" .. config.name .. "/" .. target.name
+			config.output_directory = ".bam/" .. config.name .. "/" .. target.name
 			config.settings = target.settings:Copy()
 			config.settings.config_ext = ""
 
@@ -338,7 +336,7 @@ function BuildSystem:GenerateBuildInfo(target_name, config_name)
 	end
 
 	-- Execute configs
-	config.outdir = ".bam/"
+	config.output_directory = ".bam/"
 	config.settings = target.settings:Copy()
 	config.settings.config_ext = ""
 	for _,hook in ipairs(config.hooks) do

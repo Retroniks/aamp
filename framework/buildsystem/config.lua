@@ -29,12 +29,17 @@ function BuildSystem:AddConfig(name, filename)
 	ConfigHooks = {}
 	ConfigNames = {}
 
+	local config = {
+		name = name,
+		hooks = ConfigHooks,
+		output_directory = "",
+		settings = {}
+	}
+
+	TableLock(config)
 	ImportConfig(filename)
 
-	self.configs[name] = {}
-	self.configs[name].filename = filename
-	self.configs[name].name = name
-	self.configs[name].hooks = ConfigHooks
+	self.configs[name] = config
 
 	Config = {}
 	ConfigHooks = {}
