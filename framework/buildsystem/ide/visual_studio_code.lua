@@ -1,4 +1,18 @@
 -- -----------------------------------------------------------------
+-- Function:	GetNativeDebugExectuable
+-- Description: N/A
+-- -----------------------------------------------------------------
+local function GetNativeDebugExectuable(compiler)
+	if compiler == "gcc" then
+		return "gdb"
+	elseif compiler == "clang" then
+		return "lldb-mi"
+	else
+		return "<no debugger available>"
+	end
+end
+
+-- -----------------------------------------------------------------
 -- Function:	GenerateVSCodeOSS_TasksJSON
 -- Description: N/A
 -- -----------------------------------------------------------------
@@ -18,15 +32,23 @@ local function GenerateVSCodeOSS_TasksJSON(workspace_path, vscode_path, project)
 
 	for cid,config in pairs(BuildSystem.configs) do
 		for tid,target in pairs(BuildSystem.targets) do
-			local is_default = config.name == "debug"
+			local is_default = config.name == "debug" and target.default
 
 			file:WriteBeginBlock('{')
 			file:Write('"label": "Build %s|%s",', config.name, target.name)
 			file:Write('"type": "shell",')
 			file:Write('"command": "%s config=%s target=%s -s %s",', bam_exe_path, config.name, target.name, script_path)
-			file:Write('"problemMatcher": [ "$gcc" ],')
 			file:Write('"options": { "cwd": "%s" },', workspace_path)
-			file:Write('"group": { "kind": "build", "isDefault": %s }', tostring(is_default))
+			file:Write('"group": { "kind": "build", "isDefault": %s },', tostring(is_default))
+
+			-- clang/gcc compatible problemMatcher (disabled as the Problems tab is just annoying)
+			file:WriteBeginBlock('"problemMatcher": {')
+			file:Write('"owner": "clang_gcc",')
+			file:Write('"fileLocation": "autoDetect",')
+			file:WriteBeginBlock('"pattern": {')
+			file:Write([["regexp": "^(.*):(\\d+):(\\d+):\\s+(warning|error):\\s+(.*)$", "file": 1, "line": 2, "column": 3, "severity": 4, "message": 5]])
+			file:WriteEndBlock('}')
+			file:WriteEndBlock('}')
 
 			configuration_index = configuration_index + 1
 			file:WriteEndBlock('}%s', configuration_index < configuration_count and ',' or '')
@@ -44,9 +66,10 @@ end
 -- -----------------------------------------------------------------
 local function GenerateVSCodeOSS_LaunchJSON(workspace_path, vscode_path, project)
 	-- Native Debug is the only debugger extension I've tested so assume that
-	local debugger_type = RequestChoice("> Choose the debugger for the Native Debug extension", { "gdb", "lldb-mi" })
-
-	print("  - using debugger: " .. debugger_type)
+	local debugger_type = RequestChoice("> Choose the debugger for the Native Debug extension", { "auto", "gdb", "lldb-mi" })
+	if debugger_type ~= "auto" then
+		print("  - using debugger: " .. debugger_type)
+	end
 
 	-- Write the launch.json file
 	local file = TextWriter:Open(PathJoin(vscode_path, "launch.json"))
@@ -66,12 +89,19 @@ local function GenerateVSCodeOSS_LaunchJSON(workspace_path, vscode_path, project
 			local preprocess_defines, include_search_path = BuildSystem:GenerateBuildInfo(tid, cid)
 			local execlutable_name = project.target_unit.target_name .. target.settings.config_ext .. config.settings.config_ext
 
+			local debugger_executable_name = nil
+			if debugger_type == "auto" then
+				debugger_executable_name = GetNativeDebugExectuable(target.settings.compiler)
+			else
+				debugger_executable_name = debugger_type
+			end
+
 			file:WriteBeginBlock('{')
 			file:Write('"name": "Run %s|%s",', config.name, target.name)
 			file:Write('"preLaunchTask": "Build %s|%s",', config.name, target.name)
 			file:Write('"request": "launch",')
 			file:Write('"target": "%s",', PathJoin(workspace_path, execlutable_name))
-			file:Write('"type": "%s",', debugger_type)
+			file:Write('"type": "%s",', debugger_executable_name)
 			file:Write('"cwd": "%s",', working_directory)
 			file:Write('"valuesFormatting": "parseText"')
 

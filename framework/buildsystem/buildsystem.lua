@@ -264,7 +264,7 @@ function BuildSystem:BuildUnits()
 
 		for _,c in ipairs(config_names) do
 			config = self.configs[c]
-			config.outdir = ".bam/" .. config.name .. "/" .. target.name .. "/" .. target.settings.compiler
+			config.outdir = ".bam/" .. config.name .. "/" .. target.name
 			config.settings = target.settings:Copy()
 			config.settings.config_ext = ""
 
