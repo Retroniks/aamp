@@ -40,6 +40,7 @@ local function GenerateVSCodeOSS_TasksJSON(workspace_path, vscode_path, project)
 			file:Write('"command": "%s config=%s target=%s -s %s",', bam_exe_path, config.name, target.name, script_path)
 			file:Write('"options": { "cwd": "%s" },', workspace_path)
 			file:Write('"group": { "kind": "build", "isDefault": %s },', tostring(is_default))
+			file:Write('"presentation": { "echo": false, "clear": true, "showReuseMessage": false, "reveal": "always", "revealProblems": "onProblem" },')
 
 			-- clang/gcc compatible problemMatcher (disabled as the Problems tab is just annoying)
 			file:WriteBeginBlock('"problemMatcher": {')
@@ -101,9 +102,10 @@ local function GenerateVSCodeOSS_LaunchJSON(workspace_path, vscode_path, project
 			file:Write('"preLaunchTask": "Build %s|%s",', config.name, target.name)
 			file:Write('"request": "launch",')
 			file:Write('"target": "%s",', PathJoin(workspace_path, execlutable_name))
-			file:Write('"type": "%s",', debugger_executable_name)
 			file:Write('"cwd": "%s",', working_directory)
-			file:Write('"valuesFormatting": "parseText"')
+			file:Write('"type": "%s",', debugger_executable_name)
+			file:Write('"valuesFormatting": "parseText",')
+			file:Write('"internalConsoleOptions": "openOnSessionStart"')
 
 			configuration_index = configuration_index + 1
 			file:WriteEndBlock('}%s', configuration_index < configuration_count and ',' or '')
@@ -177,6 +179,13 @@ local function GenerateVSCode_TasksJSON(workspace_path, vscode_path, project)
 				"kind": "build",
 				"isDefault": true
 			},
+			"presentation": {
+				"echo": false,
+				"clear": true,
+				"showReuseMessage": false,
+				"reveal": "always",
+				"revealProblems": "onProblem"
+			},
 			"problemMatcher": [
 				"%s"
 			]
@@ -231,7 +240,8 @@ local function GenerateVSCode_LaunchJSON(workspace_path, vscode_path, project)
 			"request": "launch",
 			"program": "%s/${input:executableName}",
 			"cwd": "%s",
-			"type": "%s"
+			"type": "%s",
+			"internalConsoleOptions": "openOnSessionStart"
 		}
 	]
 }]],
