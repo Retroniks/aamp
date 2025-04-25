@@ -37,7 +37,7 @@ function Unit:PostBuild(output)
 				AddJob(
 					dest,
 					"copy " .. output .. " -> " .. dest,
-					PathUtil.ToBackslash(command_path .. " " .. output .. " " .. PathDir(dest) .. " " .. dest),
+					PathUtil.ToWindows(command_path .. " " .. output .. " " .. PathDir(dest) .. " " .. dest),
 					output
 				)
 			else
