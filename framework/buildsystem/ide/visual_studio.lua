@@ -277,11 +277,23 @@ end
 -- -----------------------------------------------------------------
 local function GenerateVisualStudioWorkspace(workspace_path)
 	local vcxprojs = {}
-	for i,project in ipairs(BuildSystem.projects) do
-		local vcxproj = GenerateVisualStudioProject(workspace_path, project)
+	
+	-- Generate the default project first so it appears first in the solution and thus is the startup project
+	local default_project = BuildSystem:GetDefaultProject()
+	if default_project then
+		local vcxproj = GenerateVisualStudioProject(workspace_path, default_project)
 		table.insert(vcxprojs, vcxproj)
 	end
 
+	-- Generate the rest of the projects
+	for _,project in ipairs(BuildSystem.projects) do
+		if project ~= default_project then
+			local vcxproj = GenerateVisualStudioProject(workspace_path, project)
+			table.insert(vcxprojs, vcxproj)
+		end
+	end
+
+	-- Generate the solution file
 	GenerateVisualStudioSolution(workspace_path, vcxprojs)
 end
 
