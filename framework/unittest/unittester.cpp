@@ -55,6 +55,13 @@ bool FUnitTester::Run(bool bColoredOutput)
 	FLog::Print("Number of threads: %i\n\n", FSystem::GetInstance().GetInfo().m_nHardwareThreads);
 
 	int nFailed = 0;
+	int LongestName = 0;
+
+	for (int i = 0; i < ms_nUnitTests; i++)
+	{
+		const int Length = FStringTools::Length(ms_aUnitTests[i].m_pName);
+		LongestName = FMax(Length, LongestName);
+	}
 
 	for (int i = 0; i < ms_nUnitTests; i++)
 	{
@@ -66,7 +73,7 @@ bool FUnitTester::Run(bool bColoredOutput)
 		// Run test
 		const int ReturnCode = ms_aUnitTests[i].m_pfnRun();
 
-		FTerminalUtil::SetCursorColumn(39);
+		FTerminalUtil::SetCursorColumn(19 + LongestName);
 		FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
 
 		FLog::Print(" [");
@@ -94,6 +101,9 @@ bool FUnitTester::Run(bool bColoredOutput)
 
 	FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
 	FLog::Print("\n======== %i passed, %i failed ========\n\n", ms_nUnitTests - nFailed, nFailed);
+
+	if (FSystem::IsDebuggerPresent())
+		FSystem::ThreadSleep(2.0f);
 
 	return nFailed == 0;
 }

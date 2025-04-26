@@ -1,3 +1,6 @@
-Import("../bam.lua")
-AddUnit("../unittest")
-RunBuildSystem()
+Import("../../framework/bam.lua")
+
+local unit = BuildSystem:AddUnit(".")
+
+BuildSystem:AddProject("unittest", ".", {}, unit, true)
+BuildSystem:Run()

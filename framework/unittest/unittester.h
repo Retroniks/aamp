@@ -16,11 +16,6 @@ typedef int(*FUnitTestFunc)();
 // ----------------------------------------------------------------
 class FUnitTester
 {
-	enum
-	{
-		MAX_UNITTESTS = 128
-	};
-
 	struct LUnitTest
 	{
 		const char* m_pName;
@@ -34,6 +29,7 @@ public:
 	static bool Run(bool bColoredOutput);
 
 private:
+	static constexpr int MAX_UNITTESTS = 128;
 	static LUnitTest ms_aUnitTests[MAX_UNITTESTS];
 	static int ms_nUnitTests;
 };

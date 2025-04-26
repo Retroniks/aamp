@@ -2,7 +2,7 @@
 mkdir .workspace
 pushd .workspace
 
-..\..\..\tools\bam.exe -s ..\bam.lua -n workspace.generate=vs,vscode-ms -t %*
+..\..\..\tools\bam.exe workspace.generate=vs,vscode-ms -s ..\bam.lua -n -t %*
 
 popd
 timeout /t 5
