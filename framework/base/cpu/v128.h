@@ -9,6 +9,11 @@
 #include <framework/base/base.h>
 #include <framework/base/math/math.h>
 
+#if defined F_CPU_SIMD_EMULATED
+#	undef F_CPU_SIMD_ALTIVEC
+#	undef F_CPU_SIMD_SSE
+#endif
+
 // ----------------------------------------------------------------
 // Apple, IBM AltiVec/VMX
 #if defined F_CPU_SIMD_ALTIVEC
@@ -934,19 +939,27 @@ F_INLINE fp32 v128_Extract(v128 v, uint8 i)
 #endif
 }
 
+// ----------------------------------------------------------------
+// Function:	v128_Conv_f32toi32
+// Description: Convert 4 float32 to 4 int32 using truncation
+// ----------------------------------------------------------------
 F_INLINE v128 v128_Conv_f32toi32(v128 v)
 {
 #if defined F_CPU_SIMD_ALTIVEC
 	return (vector fp32)vec_cts(v, 0);
 #elif defined F_CPU_SIMD_SSE
-	return _mm_castsi128_ps(_mm_cvtps_epi32(v));
+	return _mm_castsi128_ps(_mm_cvttps_epi32(v));
 #else
 	for (int i = 0; i < 4; i++)
-		v.i32[i] = FMath::RoundToInt32(v.f32[i]);
+		v.i32[i] = int32(v.f32[i]);
 	return v;
 #endif
 }
 
+// ----------------------------------------------------------------
+// Function:	v128_Conv_f32toi32
+// Description: Convert 4 int32 to 4 float32
+// ----------------------------------------------------------------
 F_INLINE v128 v128_Conv_i32tof32(v128 v)
 {
 #if defined F_CPU_SIMD_ALTIVEC
