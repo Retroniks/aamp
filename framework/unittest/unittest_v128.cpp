@@ -200,23 +200,23 @@ static int FUnitTest_v128()
 		return 32;
 
 	// Pack
-	const uint32 Pack_uint8 = v128_Pack_uint8(v128_Load(7.0f, -1.0f, 256.0f, -256.0f));
-	if (Pack_uint8 != 0xFF0007)
+	if (v128_Pack_uint8(v128_Load(7.0f, -1.0f, 256.0f, -256.0f)) != 0xFF0007)
 		return 33;
-	const uint32 Pack_int8 = v128_Pack_int8(v128_Load(7.0f, -1.0f, 256.0f, -256.0f));
-	if (Pack_int8 != 0x807FFF07)
+	if (v128_Pack_int8(v128_Load(7.0f, -1.0f, 256.0f, -256.0f)) != 0x807FFF07)
 		return 34;
+	if (v128_Pack_uint8(v128_Load(-1.5f, 1.5f, -2.5f, -2.5f)) != 0x100)
+		return 35;
 
 	// Conv
 	Temp = v128_Conv_f32toi32(v128_Load(-1.1f, 1.1f, -1.9f, 1.9f));
 	if (!IsEqual(Temp, ivec4(-1, 1, -1, 1)))
-		return 35;
+		return 36;
 	Temp = v128_Conv_f32toi32(v128_Load(-1.5f, 1.5f, -2.5f, 2.5f));
 	if (!IsEqual(Temp, ivec4(-1, 1, -2, 2)))
-		return 36;
+		return 37;
 	Temp = v128_Conv_i32tof32(v128_Load_i32(1, -2, 3, -4));
 	if (!IsEqual(Temp, vec4(1.0f, -2.0f, 3.0f, -4.0f)))
-		return 37;
+		return 38;
 
 	return 0;
 }

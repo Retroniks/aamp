@@ -789,12 +789,12 @@ F_INLINE v128 v128_MskW(v128 _v, v128 _w)
 
 // ----------------------------------------------------------------
 // Function:	v128_Pack_int8
-// Description: Pack 4 floats to a single uint32 (4 uint8) using signed saturation
+// Description: Pack 4 floats to a single uint32 (4 uint8) using truncation and signed saturation
 // ----------------------------------------------------------------
 F_INLINE uint32 v128_Pack_int8(v128 v) {
 #if defined F_CPU_SIMD_SSE
 	__m128i iv;
-	iv = _mm_cvtps_epi32(v);
+	iv = _mm_cvttps_epi32(v);
 	iv = _mm_packs_epi32(iv, iv);
 	iv = _mm_packs_epi16(iv, iv);
 	return _mm_cvtsi128_si32(iv);
@@ -814,12 +814,12 @@ F_INLINE uint32 v128_Pack_int8(v128 v) {
 
 // ----------------------------------------------------------------
 // Function:	v128_Pack_uint8
-// Description: Pack 4 floats to a single uint32 (4 uint8) using unsigned saturation
+// Description: Pack 4 floats to a single uint32 (4 uint8) using truncation and unsigned saturation
 // ----------------------------------------------------------------
 F_INLINE uint32 v128_Pack_uint8(v128 v) {
 #if defined F_CPU_SIMD_SSE
 	__m128i iv;
-	iv = _mm_cvtps_epi32(v);
+	iv = _mm_cvttps_epi32(v);
 	iv = _mm_packus_epi32(iv, iv);
 	iv = _mm_packus_epi16(iv, iv);
 	return _mm_cvtsi128_si32(iv);
