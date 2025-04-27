@@ -195,6 +195,14 @@ static int FUnitTest_v128()
 	if (IntVector != ivec4(0, 1, 2, 3))
 		return 32;
 
+	// Pack
+	const uint32 Pack_uint8 = v128_Pack_uint8(v128_Load(7.0f, -1.0f, 256.0f, -256.0f));
+	if (Pack_uint8 != 0xFF0007)
+		return 33;
+	const uint32 Pack_int8 = v128_Pack_int8(v128_Load(7.0f, -1.0f, 256.0f, -256.0f));
+	if (Pack_int8 != 0x807FFF07)
+		return 34;
+
 	return 0;
 }
 F_UNITTEST_REGISTER("v128", FUnitTest_v128);
