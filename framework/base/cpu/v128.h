@@ -7,30 +7,17 @@
 #pragma once
 
 #include <framework/base/base.h>
-#include <framework/base/math/math.h>
 
 #if defined F_CPU_SIMD_EMULATED
+#	include <framework/base/math/math.h>
 #	undef F_CPU_SIMD_SSE
 #endif
 
-// ----------------------------------------------------------------
-// Intel SSE
+// Intel SSE4.1
 #if defined F_CPU_SIMD_SSE
-#	define _INC_CRTDEFS
-#	include <xmmintrin.h>
-#	if F_CPU_SIMD_SSE >= 2
-#		include <emmintrin.h>
-#	endif
-#	if F_CPU_SIMD_SSE >= 3
-#		include <pmmintrin.h>
-#	endif
-#	if F_CPU_SIMD_SSE >= 4
-#		include <smmintrin.h>
-#	endif
-
+#	include <smmintrin.h>
 	typedef __m128 v128;
 
-// ----------------------------------------------------------------
 // C emulation for non-supported architectures
 #else
 	typedef union
@@ -55,7 +42,7 @@ F_INLINE v128 v128_Add_i32			(v128 v1, v128 v2);
 F_INLINE v128 v128_Sub				(v128 v1, v128 v2);
 F_INLINE v128 v128_Sub_i32			(v128 v1, v128 v2);
 F_INLINE v128 v128_Mul				(v128 v1, v128 v2);
-F_INLINE v128 v128_Mul_i32			(v128 v1, v128 v2); // SSE4 required
+F_INLINE v128 v128_Mul_i32			(v128 v1, v128 v2);
 
 // These functions are defined for v128 as 4x fp32 only
 F_INLINE v128 v128_Div				(v128 v1, v128 v2);
@@ -226,11 +213,7 @@ F_INLINE v128 v128_Mul(v128 v1, v128 v2)
 F_INLINE v128 v128_Mul_i32(v128 v1, v128 v2)
 {
 #if defined F_CPU_SIMD_SSE
-#	if F_CPU_SIMD_SSE >= 4
 	return _mm_castsi128_ps(_mm_mullo_epi32(_mm_castps_si128(v1), _mm_castps_si128(v2)));
-#	else
-	F_BREAKPOINT; return v1; // Integer vector multiplication requires SSE4
-#	endif
 #else
 	return v128_Construct(v1.i32[0]*v2.i32[0], v1.i32[1]*v2.i32[1], v1.i32[2]*v2.i32[2], v1.i32[3]*v2.i32[3]);
 #endif
@@ -290,17 +273,8 @@ F_INLINE v128 v128_MAdd(v128 v1, v128 v2, v128 v3)
 */
 F_INLINE v128 v128_Dot3(v128 v1, v128 v2)
 {
-//	TODO: Clean this function up
 #if defined F_CPU_SIMD_SSE
-#	if F_CPU_SIMD_SSE >= 4
 	return _mm_dp_ps(v1, v2, 0x7F);
-#	else
-	const v128 d = v128_Mul(v1, v2);
-	v128 res = v128_Splat(d, 0);
-	res = v128_Add(res, v128_Splat(d, 1));
-	res = v128_Add(res, v128_Splat(d, 2));
-	return res;
-#	endif
 #else
 	return v128_Construct(v1.f32[0]*v2.f32[0] + v1.f32[1]*v2.f32[1] + v1.f32[2]*v2.f32[2]);
 #endif
@@ -319,18 +293,8 @@ F_INLINE v128 v128_Dot3(v128 v1, v128 v2)
 */
 F_INLINE v128 v128_Dot4(v128 v1, v128 v2)
 {
-//	TODO: Clean this function up
 #if defined F_CPU_SIMD_SSE
-#	if F_CPU_SIMD_SSE >= 4
 	return _mm_dp_ps(v1, v2, 0xFF);
-#	else
-	const v128 d = v128_Mul(v1, v2);
-	v128 res = v128_Splat(d, 0);
-	res = v128_Add(res, v128_Splat(d, 1));
-	res = v128_Add(res, v128_Splat(d, 2));
-	res = v128_Add(res, v128_Splat(d, 3));
-	return res;
-#	endif
 #else
 	return v128_Construct(v1.f32[0]*v2.f32[0] + v1.f32[1]*v2.f32[1] + v1.f32[2]*v2.f32[2] + v1.f32[3]*v2.f32[3]);
 #endif

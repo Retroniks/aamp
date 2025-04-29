@@ -60,8 +60,8 @@ function Target.Execute()
 	-- Disable exceptions in standard library
 	target.settings.cc.defines:Add("_HAS_EXCEPTIONS=0")
 
-	-- SSE4 is minimum requirement
-	target.settings.cc.defines:Add("F_CPU_SIMD_SSE=4")
+	-- SSE4.2 is minimum requirement
+	target.settings.cc.defines:Add("F_CPU_SIMD_SSE")
 	target.settings.cc.defines:Add("__SSE__")
 	target.settings.cc.defines:Add("__SSE2__")
 	target.settings.cc.defines:Add("__SSE3__")
