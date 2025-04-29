@@ -131,39 +131,42 @@ local function GenerateVisualStudioProject(workspace_path, project)
 	vcxproj_xml:Write('<ImportGroup Label="ExtensionSettings">')
 	vcxproj_xml:Write('</ImportGroup>')
 
-	if project.target_unit then
-		local bam_exe_path = PathUtil.BamPathFull()
-		local script_path = PathUtil.ModuleFilenameFull()
-		local working_directory = project.target_unit:GetWorkingDirectory()
+	local bam_exe_path = PathUtil.BamPathFull()
+	local script_path = PathUtil.ModuleFilenameFull()
 
-		for tid,target in pairs(BuildSystem.targets) do
-			for cid,config in pairs(BuildSystem.configs) do
-				local preprocess_defines, include_paths = BuildSystem:GenerateBuildInfo(tid, cid)
+	for tid,target in pairs(BuildSystem.targets) do
+		for cid,config in pairs(BuildSystem.configs) do
+			local preprocess_defines, include_paths = BuildSystem:GenerateBuildInfo(tid, cid)
 
+			vcxproj_xml:WriteBeginBlock('<PropertyGroup Condition="\'$(Configuration)|$(Platform)\'==\'%s-%s|x64\'">', cid, tid)
+			vcxproj_xml:Write('<NMakePreprocessorDefinitions>%s</NMakePreprocessorDefinitions>', table.concat(preprocess_defines, ";"))
+			vcxproj_xml:Write('<NMakeIncludeSearchPath>%s</NMakeIncludeSearchPath>', table.concat(include_paths, ";"))
+
+			if project.target_unit then
+				-- Build commands
 				local cmd_base = bam_exe_path .. " config=" .. cid .. " target=" .. tid .. " -s " .. script_path .. " --win-msvc-mode"
 				local cmd_build = cmd_base
 				local cmd_clean = cmd_base .. " -c"
 				local cmd_rebuild = cmd_base .. " -f"
 
-				vcxproj_xml:WriteBeginBlock('<PropertyGroup Condition="\'$(Configuration)|$(Platform)\'==\'%s-%s|x64\'">', cid, tid)
 				vcxproj_xml:Write('<NMakeBuildCommandLine>%s</NMakeBuildCommandLine>', cmd_build)
 				vcxproj_xml:Write('<NMakeReBuildCommandLine>%s</NMakeReBuildCommandLine>', cmd_rebuild)
 				vcxproj_xml:Write('<NMakeCleanCommandLine>%s</NMakeCleanCommandLine>', cmd_clean)
-				vcxproj_xml:Write('<NMakePreprocessorDefinitions>%s</NMakePreprocessorDefinitions>', table.concat(preprocess_defines, ";"))
-				vcxproj_xml:Write('<NMakeIncludeSearchPath>%s</NMakeIncludeSearchPath>', table.concat(include_paths, ";"))
 
-				-- add output info
+				-- Executable
 				local execlutable_name = project.target_unit.target_name .. target.settings.config_ext .. config.settings.config_ext .. ".exe"
 				local execlutable_path = PathUtil.ToWindows(PathJoin(workspace_path, execlutable_name))
 				vcxproj_xml:Write('<NMakeOutput>%s</NMakeOutput>', execlutable_path)
 
-				-- add debug setup
+				-- Debugger settings
+				local working_directory = project.target_unit:GetWorkingDirectory()
 				vcxproj_xml:Write('<DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>')
 				vcxproj_xml:Write('<LocalDebuggerCommand>$(NMakeOutput)</LocalDebuggerCommand>')
 				vcxproj_xml:Write('<LocalDebuggerWorkingDirectory>' .. working_directory .. '</LocalDebuggerWorkingDirectory>')
 				vcxproj_xml:Write('<LocalDebuggerCommandArguments></LocalDebuggerCommandArguments>')
-				vcxproj_xml:WriteEndBlock('</PropertyGroup>')
 			end
+
+			vcxproj_xml:WriteEndBlock('</PropertyGroup>')
 		end
 	end
 
