@@ -13,6 +13,32 @@ function ripairs(t)
 end
 
 -- -----------------------------------------------------------------
+-- Function:	table.keys
+-- Description: Returns a table with the keys of the input table
+-- -----------------------------------------------------------------
+function table:keys()
+	local keys = {}
+	for k,v in pairs(self) do
+		table.insert(keys, k)
+	end
+	table.sort(keys)
+	return keys
+end
+
+-- -----------------------------------------------------------------
+-- Function:	table.values
+-- Description: Returns a table with the values of the input table
+-- -----------------------------------------------------------------
+function table:values()
+	local keys = table.keys(self)
+	local values = {}
+	for i,k in ipairs(keys) do
+		values[i] = self[k]
+	end
+	return values
+end
+
+-- -----------------------------------------------------------------
 -- Function:	table.contains
 -- Description: Checks if a table contains an element using slow linear search
 -- -----------------------------------------------------------------

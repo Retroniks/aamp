@@ -87,7 +87,7 @@ local function GenerateVSCodeOSS_LaunchJSON(workspace_path, vscode_path, project
 
 	for cid,config in pairs(BuildSystem.configs) do
 		for tid,target in pairs(BuildSystem.targets) do
-			local preprocess_defines, include_search_path = BuildSystem:GenerateBuildInfo(tid, cid)
+			local build_info = BuildSystem:GatherBuildInfo(tid, cid)
 			local execlutable_name = project.target_unit.target_name .. target.settings.config_ext .. config.settings.config_ext
 
 			local debugger_executable_name = nil
@@ -271,15 +271,15 @@ local function GenerateVSCode_CppPropertiesJSON(workspace_path, vscode_path, pro
 
 	for cid,config in pairs(BuildSystem.configs) do
 		for tid,target in pairs(BuildSystem.targets) do
-			local preprocess_defines, include_paths = BuildSystem:GenerateBuildInfo(tid, cid)
+			local build_info = BuildSystem:GatherBuildInfo(tid, cid)
 			local execlutable_name = project.target_unit.target_name .. target.settings.config_ext .. config.settings.config_ext
 			local compiler_path = target.settings.cc.exe_cxx
 
-			for i,v in ipairs(preprocess_defines) do
-				preprocess_defines[i] = '"' .. v .. '"'
+			for i,v in ipairs(build_info.defines) do
+				build_info.defines[i] = '"' .. v .. '"'
 			end
-			for i,v in ipairs(include_paths) do
-				include_paths[i] = '"' .. v .. '"'
+			for i,v in ipairs(build_info.include_paths) do
+				build_info.include_paths[i] = '"' .. v .. '"'
 			end
 
 			file:WriteBeginBlock('{')
@@ -292,8 +292,8 @@ local function GenerateVSCode_CppPropertiesJSON(workspace_path, vscode_path, pro
 			file:Write('"cStandard": "c11",')
 			file:Write('"cppStandard": "c++20",')
 			file:Write('"compilerPath": %s,', compiler_path)
-			file:Write('"defines": [ %s ],', table.concat(preprocess_defines, ", "))
-			file:Write('"includePath": [ %s ]', table.concat(include_paths, ", "))
+			file:Write('"defines": [ %s ],', table.concat(build_info.defines, ", "))
+			file:Write('"includePath": [ %s ]', table.concat(build_info.include_paths, ", "))
 
 			configuration_index = configuration_index + 1
 			file:WriteEndBlock('}%s', configuration_index < configuration_count and ',' or '')

@@ -5,9 +5,9 @@
 local function Using(self, other_unit)
 	local other_path = PathJoin(PathUtil.ModulePath(), other_unit)
 
-	table.insert(self.using_table, other_path)
+	table.insert(self.dependencies, other_path)
 
-	BuildSystem:AddUnit(other_unit)
+	BuildSystem:AddUnit(other_unit, true)
 end
 
 -- -----------------------------------------------------------------
@@ -133,11 +133,14 @@ end
 
 -- -----------------------------------------------------------------
 -- Function:	NewUnit
--- Description: N/A
+-- Description:	Create a new unit
+-- Parameters:	path - Path to unit
+--				automatic - true if unit is added as a dependency
 -- -----------------------------------------------------------------
-function NewUnit(path)
+function NewUnit(path, automatic)
 	local unit = {
 		path = path,
+		automatic = automatic == true,
 		target_name = "",
 		executable = false,
 		static_library = false,
@@ -147,7 +150,7 @@ function NewUnit(path)
 		post_copy = { PathUtil.WorkspacePath() },
 
 		settings = {},
-		using_table = {},
+		dependencies = {},
 
 		Using = Using,
 		Init = DefaultInit,

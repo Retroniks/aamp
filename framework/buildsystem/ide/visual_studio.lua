@@ -136,15 +136,20 @@ local function GenerateVisualStudioProject(workspace_path, project)
 
 	for tid,target in pairs(BuildSystem.targets) do
 		for cid,config in pairs(BuildSystem.configs) do
-			local preprocess_defines, include_paths = BuildSystem:GenerateBuildInfo(tid, cid)
+			local build_info = BuildSystem:GatherBuildInfo(tid, cid)
 
 			vcxproj_xml:WriteBeginBlock('<PropertyGroup Condition="\'$(Configuration)|$(Platform)\'==\'%s-%s|x64\'">', cid, tid)
-			vcxproj_xml:Write('<NMakePreprocessorDefinitions>%s</NMakePreprocessorDefinitions>', table.concat(preprocess_defines, ";"))
-			vcxproj_xml:Write('<NMakeIncludeSearchPath>%s</NMakeIncludeSearchPath>', table.concat(include_paths, ";"))
+			vcxproj_xml:Write('<NMakePreprocessorDefinitions>%s</NMakePreprocessorDefinitions>', table.concat(build_info.defines, ";"))
+			vcxproj_xml:Write('<NMakeIncludeSearchPath>%s</NMakeIncludeSearchPath>', table.concat(build_info.include_paths, ";"))
 
 			if project.target_unit then
 				-- Build commands
-				local cmd_base = bam_exe_path .. " config=" .. cid .. " target=" .. tid .. " -s " .. script_path .. " --win-msvc-mode"
+				local cmd_base = bam_exe_path
+				cmd_base = cmd_base .. " config=" .. cid
+				cmd_base = cmd_base .. " target=" .. tid
+				cmd_base = cmd_base .. " unit=" .. PathFilename(project.target_unit.path)
+				cmd_base = cmd_base .. " -s " .. script_path .. " --win-msvc-mode"
+
 				local cmd_build = cmd_base
 				local cmd_clean = cmd_base .. " -c"
 				local cmd_rebuild = cmd_base .. " -f"

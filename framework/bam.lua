@@ -15,4 +15,6 @@ elseif family == "unix" then
 	BuildSystem:AddTarget("nix-gcc",	"buildsystem/target/target_nix-gcc.lua", false)
 end
 
-BuildSystem:AddProject("framework", ".", {}, nil, false)
+local unit_unittest = BuildSystem:AddUnit("unittest")
+
+BuildSystem:AddProject("framework", ".", {}, unit_unittest, false)

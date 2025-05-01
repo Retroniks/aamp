@@ -32,7 +32,6 @@ function Target.Execute()
 	winsdk_lib_path = PathJoin(winsdk_lib_path, winsdk_version)
 	winsdk_include_path = PathJoin(winsdk_include_path, winsdk_version)
 
-	rawset(target.settings, "target_64bit", true)
 	target.settings.link.libpath:Add(PathJoin(msvc_path, "lib/x64"))
 	target.settings.link.libpath:Add(PathJoin(winsdk_lib_path, "um/x64"))
 	target.settings.link.libpath:Add(PathJoin(winsdk_lib_path, "ucrt/x64"))
