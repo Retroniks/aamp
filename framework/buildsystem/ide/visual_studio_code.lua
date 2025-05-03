@@ -21,7 +21,7 @@ local function GenerateVSCodeOSS_TasksJSON(workspace_path, vscode_path, project)
 	local bam_exe_path = PathUtil.BamPathFull()
 	local script_path = PathUtil.ModuleFilenameFull()
 
-	print("  - writing file: " .. file.filename)
+	print("- writing file: " .. file.filename)
 
 	file:WriteBeginBlock('{')
 	file:Write('"version": "2.0.0",')
@@ -69,14 +69,14 @@ local function GenerateVSCodeOSS_LaunchJSON(workspace_path, vscode_path, project
 	-- Native Debug is the only debugger extension I've tested so assume that
 	local debugger_type = RequestChoice("> Choose the debugger for the Native Debug extension", { "auto", "gdb", "lldb-mi" })
 	if debugger_type ~= "auto" then
-		print("  - using debugger: " .. debugger_type)
+		print("- using debugger: " .. debugger_type)
 	end
 
 	-- Write the launch.json file
 	local file = TextWriter:Open(PathJoin(vscode_path, "launch.json"))
 	local working_directory = project.target_unit:GetWorkingDirectory()
 
-	print("  - writing file: " .. file.filename)
+	print("- writing file: " .. file.filename)
 
 	file:WriteBeginBlock('{')
 	file:Write('"version": "0.2.0",')
@@ -142,7 +142,7 @@ local function GenerateVSCode_TasksJSON(workspace_path, vscode_path, project)
 		problem_matcher = "$gcc"
 	end
 
-	print("  - writing file: " .. file.filename)
+	print("- writing file: " .. file.filename)
 
 	file:Write(string.format(
 [[{
@@ -214,13 +214,13 @@ local function GenerateVSCode_LaunchJSON(workspace_path, vscode_path, project)
 		debugger_type = "cppdbg"
 	end
 
-	print("  - using debugger: " .. debugger_type)
+	print("- using debugger: " .. debugger_type)
 
 	-- Write the launch.json file
 	local file = TextWriter:Open(PathJoin(vscode_path, "launch.json"))
 	local working_directory = project.target_unit:GetWorkingDirectory()
 
-	print("  - writing file: " .. file.filename)
+	print("- writing file: " .. file.filename)
 
 	file:Write(string.format(
 [[{
@@ -260,7 +260,7 @@ end
 local function GenerateVSCode_CppPropertiesJSON(workspace_path, vscode_path, project)
 	local file = TextWriter:Open(PathJoin(vscode_path, "c_cpp_properties.json"))
 
-	print("  - writing file: " .. file.filename)
+	print("- writing file: " .. file.filename)
 
 	file:WriteBeginBlock('{')
 	file:Write('"version": 4,')

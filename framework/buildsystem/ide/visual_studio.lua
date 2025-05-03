@@ -76,7 +76,7 @@ local function GenerateVisualStudioProject(workspace_path, project)
 	end
 	files = TableFlatten(files)
 
-	print("  - " .. #files .. " source files collected")
+	print("- " .. #files .. " source files collected")
 
 	-- Write project XML file
 	local vcxproj_xml = TextWriter:Open(PathJoin(workspace_path, project.name).. ".vcxproj")
@@ -87,7 +87,7 @@ local function GenerateVisualStudioProject(workspace_path, project)
 		filename = vcxproj_xml.filename
 	}
 
-	print("  - writing file: " .. vcxproj_xml.filename)
+	print("- writing file: " .. vcxproj_xml.filename)
 
 	vcxproj_xml:Write('<?xml version="1.0" encoding="utf-8"?>')
 	vcxproj_xml:WriteBeginBlock('<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">')
@@ -184,7 +184,7 @@ local function GenerateVisualStudioProject(workspace_path, project)
 	-- Write project filters_xml XML file
 	local filters_xml = TextWriter:Open(vcxproj_xml.filename .. ".filters")
 
-	print("  - writing file: " .. filters_xml.filename)
+	print("- writing file: " .. filters_xml.filename)
 
 	filters_xml:Write('<?xml version="1.0" encoding="utf-8"?>')
 	filters_xml:WriteBeginBlock('<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">')
@@ -233,7 +233,7 @@ local function GenerateVisualStudioSolution(workspace_path, vcxprojs)
 
 	local sln_xml = TextWriter:Open(PathJoin(workspace_path, default_project.name .. ".sln"))
 
-	print("  - writing file: " .. sln_xml.filename)
+	print("- writing file: " .. sln_xml.filename)
 
 	sln_xml:Write('Microsoft Visual Studio Solution File, Format Version 12.00')
 	sln_xml:Write('# Visual Studio 16')
@@ -276,7 +276,7 @@ local function GenerateVisualStudioSolution(workspace_path, vcxprojs)
 	sln_xml:WriteEndBlock('EndGlobal')
 	sln_xml:Close()
 
-	print("  - " .. #vcxprojs.. " projects added to solution")
+	print("- " .. #vcxprojs.. " projects added to solution")
 end
 
 -- -----------------------------------------------------------------
