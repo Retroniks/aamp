@@ -3,8 +3,8 @@ function Unit:Init()
 	self.static_library = (family == "windows")
 end
 
-function Unit:PatchLocal(settings)
-	self:DefaultPatchLocal(settings)
+function Unit:PatchLocal(settings, target, config)
+	self:DefaultPatchLocal(settings, target, config)
 
 	if family == "windows" then
 		SettingsUtil.DisableWarnings(settings)
@@ -20,17 +20,17 @@ function Unit:PatchLocal(settings)
 	end
 end
 
-function Unit:Patch(settings)
+function Unit:Patch(settings, target, config)
 	if family == "windows" then
-		self:DefaultPatch(settings)
+		self:DefaultPatch(settings, target, config)
 		settings.cc.includes:Add(self.path)
 	elseif family == "unix" then
 		settings.link.libs:Add("portaudio")
 	end
 end
 
-function Unit:Build()
+function Unit:Build(settings)
 	local src = Collect(PathJoin(self.path, "portaudio_*.c"))
-	local obj = Compile(self.settings, src)
-	local bin = StaticLibrary(self.settings, self.path, obj)
+	local obj = Compile(settings, src)
+	local bin = StaticLibrary(settings, self.path, obj)
 end

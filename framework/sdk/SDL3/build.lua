@@ -3,8 +3,8 @@ function Unit:Init()
 	self.static_library = false
 end
 
-function Unit:Patch(settings)
-	self:DefaultPatch(settings)
+function Unit:Patch(settings, target, config)
+	self:DefaultPatch(settings, target, config)
 
 	if family == "windows" then
 		settings.link.libpath:Add(PathJoin(self.path, "lib/x64/"))

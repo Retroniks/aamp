@@ -1,5 +1,5 @@
-function Unit:Patch(settings)
-	self:DefaultPatch(settings)
+function Unit:Patch(settings, target, config)
+	self:DefaultPatch(settings, target, config)
 
 	settings.cc.defines:Add("MA_NO_WEBAUDIO")
 	settings.cc.defines:Add("MA_NO_DSOUND")
@@ -15,8 +15,8 @@ function Unit:Patch(settings)
 	SettingsUtil.DisableWarnings(settings)
 end
 
-function Unit:Build()
+function Unit:Build(settings)
 	local src = Collect(PathJoin(self.path, "miniaudio.c"))
-	local obj = Compile(self.settings, src)
-	local bin = StaticLibrary(self.settings, self.path, obj)
+	local obj = Compile(settings, src)
+	local bin = StaticLibrary(settings, self.path, obj)
 end
