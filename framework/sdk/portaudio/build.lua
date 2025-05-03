@@ -1,12 +1,9 @@
-function Unit:Init()
-	self:DefaultInit()
-	self.static_library = (family == "windows")
-end
+local build_portaudio = family == "windows"
 
 function Unit:PatchLocal(settings, target, config)
 	self:DefaultPatchLocal(settings, target, config)
 
-	if family == "windows" then
+	if build_portaudio then
 		SettingsUtil.DisableWarnings(settings)
 
 		settings.cc.defines:Add("PA_USE_DS=0")
@@ -21,16 +18,18 @@ function Unit:PatchLocal(settings, target, config)
 end
 
 function Unit:Patch(settings, target, config)
-	if family == "windows" then
+	if build_portaudio then
 		self:DefaultPatch(settings, target, config)
 		settings.cc.includes:Add(self.path)
-	elseif family == "unix" then
+	else
 		settings.link.libs:Add("portaudio")
 	end
 end
 
 function Unit:Build(settings)
-	local src = Collect(PathJoin(self.path, "portaudio_*.c"))
-	local obj = Compile(settings, src)
-	local bin = StaticLibrary(settings, self.path, obj)
+	if build_portaudio then
+		local src = Collect(PathJoin(self.path, "portaudio_*.c"))
+		local obj = Compile(settings, src)
+		local bin = StaticLibrary(settings, self.path, obj)
+	end
 end
