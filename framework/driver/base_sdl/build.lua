@@ -1,7 +1,7 @@
 Unit:Using("../../sdk/SDL3")
 
-function Unit:Patch(settings)
-	self:DefaultPatch(settings)
+function Unit:Patch(settings, target, config)
+	self:DefaultPatch(settings, target, config)
 
 	if family == "windows" then
 		settings.link.libs:Add("winmm")

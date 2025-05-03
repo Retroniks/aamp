@@ -51,24 +51,30 @@ end
 -- Function:	IntermediateOutputObj
 -- Description: N/A
 -- -----------------------------------------------------------------
-local function IntermediateOutputObj(settings, input)
-	return PathJoin(PathJoin(config.output_directory, "obj"), MakeIntermediateOutput(input))
+local function IntermediateOutputObj(target, config)
+	return function(settings, input)
+		return PathJoin(PathJoin(config.output_directory, "obj"), MakeIntermediateOutput(input))
+	end
 end
 
 -- -----------------------------------------------------------------
 -- Function:	IntermediateOutputLib
 -- Description: N/A
 -- -----------------------------------------------------------------
-local function IntermediateOutputLib(settings, input)
-	return PathJoin(PathJoin(config.output_directory, "lib"), MakeIntermediateOutput(input))
+local function IntermediateOutputLib(target, config)
+	return function(settings, input)
+		return PathJoin(PathJoin(config.output_directory, "lib"), MakeIntermediateOutput(input))
+	end
 end
 
 -- -----------------------------------------------------------------
 -- Function:	IntermediateOutput
 -- Description: N/A
 -- -----------------------------------------------------------------
-local function IntermediateOutput(settings, input)
-	return PathJoin(config.output_directory, PathBase(PathFilename(input)) .. settings.config_ext)
+local function IntermediateOutput(target, config)
+	return function(settings, input)
+		return PathJoin(config.output_directory, PathBase(PathFilename(input)) .. settings.config_ext)
+	end
 end
 
 -- -----------------------------------------------------------------
@@ -257,7 +263,7 @@ local function GetLeafUnits(units)
 		end
 	end
 	return leaf_units
-end	
+end
 
 -- -----------------------------------------------------------------
 -- Function:	GetUnitsToBuild
@@ -326,24 +332,20 @@ function BuildSystem:BuildUnits()
 		return
 	end
 
-	-- Build units
-	local settings = NewSettings()
-	settings.optimize = 0
-	settings.debug = 0
-	settings.cc.Output = IntermediateOutputObj
-	settings.lib.Output = IntermediateOutputLib
-	settings.link.Output = IntermediateOutput
-	settings.dll.Output = IntermediateOutput
-
+	-- Build targets
 	for _,t in ipairs(targets_to_build) do
-		target = self.targets[t]
-		target.settings = settings:Copy()
+		-- Setup target
+		local target = self.targets[t]
+		target.settings = NewSettings()
 		target.settings.config_ext = ""
-
+		target.settings.optimize = 0 -- Not used but set internally by bam, so clear it
+		target.settings.debug = 0 -- Not used but set internally by bam, so clear it
+	
 		for _,hook in ipairs(target.hooks) do
-			hook:Execute()
+			hook.Execute(target)
 		end
 
+		-- Gather all units to build from leaf units
 		local units_to_build = {}
 		local build_info_str = "buildsystem: building units '"
 		for i,path in ipairs(leaf_units_to_build) do
@@ -352,50 +354,54 @@ function BuildSystem:BuildUnits()
 			for _,dep_path in ipairs(dep_list) do
 				units_to_build[dep_path] = self.units[dep_path]
 			end
-			
+
 			build_info_str = build_info_str .. PathFilename(path)
 			if i < #leaf_units_to_build then
 				build_info_str = build_info_str .. ", "
 			end
 		end
 
+		-- Print build information
 		build_info_str = build_info_str .. "' and " .. table.size(units_to_build) - #leaf_units_to_build .. " deps"
 		build_info_str = build_info_str .. " for target='" .. target.name .. "', config='" .. table.concat(configs_to_build, ", ") .. "'"
 		print(build_info_str)
 
+		-- Initialize units
+		for path,unit in pairs(units_to_build) do
+			unit:Init()
+		end
+
+		-- Build configs
 		for _,c in ipairs(configs_to_build) do
-			config = self.configs[c]
+			-- Setup config
+			local config = self.configs[c]
 			config.output_directory = ".bam/" .. config.name .. "/" .. target.name
 			config.settings = target.settings:Copy()
 			config.settings.config_ext = ""
 
 			for _,hook in ipairs(config.hooks) do
-				hook:Execute()
+				hook.Execute(config)
 			end
 
+			-- Patch and build units
 			for path,unit in pairs(units_to_build) do
-				unit:Init()
-			end
+				if unit:IncludeInTarget(target) and unit:IncludeInConfig(config) then
+					local settings = config.settings:Copy()
+					settings.cc.Output = IntermediateOutputObj(target, config)
+					settings.lib.Output = IntermediateOutputLib(target, config)
+					settings.link.Output = IntermediateOutput(target, config)
+					settings.dll.Output = IntermediateOutput(target, config)
+					settings.config_ext = target.settings.config_ext .. config.settings.config_ext
 
-			for path,unit in pairs(units_to_build) do
-				unit.settings = config.settings:Copy()
-				unit.settings.config_ext = target.settings.config_ext .. config.settings.config_ext
-
-				if unit:IncludeInTarget(target) then
 					local dep_list = self:BuildDependencyList(unit, target)
 					for _,dep_path in ripairs(dep_list) do
 						local dep_unit = self.units[dep_path]
-						dep_unit:Patch(unit.settings)
+						dep_unit:Patch(settings, target, config)
 					end
 
-					unit:Patch(unit.settings)
-					unit:PatchLocal(unit.settings)
-				end
-			end
-
-			for path,unit in pairs(units_to_build) do
-				if unit:RequireBuild() and unit:IncludeInTarget(target) then
-					unit:Build()
+					unit:Patch(settings, target, config)
+					unit:PatchLocal(settings, target, config)
+					unit:Build(settings)
 				end
 			end
 		end
@@ -406,27 +412,33 @@ end
 -- Function:	GatherBuildInfo
 -- Description:	Gathers build information for a specified target and config
 -- -----------------------------------------------------------------
-function BuildSystem:GatherBuildInfo(target_name, config_name)
-	target = self.targets[target_name]
-	config = self.configs[config_name]
+function BuildSystem:GatherBuildInfo(target, config)
+	-- Collect all defines and include paths
+	local build_info ={
+		defines = {},
+		include_paths = {}
+	}
 
 	-- Silence prints
 	local builtin_print = print
 	print = function() end
 
-	-- Execute targets
+	-- Setup target
 	target.settings = NewSettings()
 	target.settings.config_ext = ""
+	target.settings.optimize = 0 -- Not used but set internally by bam, so clear it
+	target.settings.debug = 0 -- Not used but set internally by bam, so clear it
+
 	for _,hook in ipairs(target.hooks) do
-		hook:Execute()
+		hook.Execute(target)
 	end
 
-	-- Execute configs
-	config.output_directory = ".bam/"
+	-- Setup config
 	config.settings = target.settings:Copy()
 	config.settings.config_ext = ""
+
 	for _,hook in ipairs(config.hooks) do
-		hook:Execute()
+		hook.Execute(config)
 	end
 
 	-- Initialize units
@@ -436,45 +448,37 @@ function BuildSystem:GatherBuildInfo(target_name, config_name)
 
 	-- Patch units
 	for path,unit in pairs(self.units) do
-		unit.settings = config.settings:Copy()
-		unit.settings.config_ext = target.settings.config_ext .. config.settings.config_ext
+		if unit:IncludeInTarget(target) and unit:IncludeInConfig(config) then
+			local settings = config.settings:Copy()
+			settings.config_ext = target.settings.config_ext .. config.settings.config_ext
 
-		if unit:IncludeInTarget(target) then
 			local dep_list = self:BuildDependencyList(unit, target)
 			for _,dep_path in ripairs(dep_list) do
 				local dep_unit = self.units[dep_path]
-				dep_unit:Patch(unit.settings)
+				dep_unit:Patch(settings, target, config)
 			end
 
-			unit:Patch(unit.settings)
-			unit:PatchLocal(unit.settings)
+			unit:Patch(settings, target, config)
+			unit:PatchLocal(settings, target, config)
+
+			-- Gather preprocessor defines
+			for i,v in ipairs(settings.cc.defines) do
+				if not table.contains(build_info.defines, v) then
+					table.insert(build_info.defines, v)
+				end
+			end
+			-- Gather include paths
+			for i,v in ipairs(settings.cc.includes) do
+				local include_path = PathJoin(PathUtil.CWD(), v)
+				if not table.contains(build_info.include_paths, include_path) then
+					table.insert(build_info.include_paths, include_path)
+				end
+			end
 		end
 	end
 
 	-- Restore print
 	print = builtin_print
-
-	-- Collect all defines and include paths
-	local build_info ={
-		defines = {},
-		include_paths = {}
-	}
-
-	TableLock(build_info)
-
-	for path,unit in pairs(self.units) do
-		for i,v in ipairs(unit.settings.cc.defines) do
-			if not table.contains(build_info.defines, v) then
-				table.insert(build_info.defines, v)
-			end
-		end
-		for i,v in ipairs(unit.settings.cc.includes) do
-			local include_path = PathJoin(PathUtil.CWD(), v)
-			if not table.contains(build_info.include_paths, include_path) then
-				table.insert(build_info.include_paths, include_path)
-			end
-		end
-	end
 
 	return build_info
 end
@@ -492,7 +496,7 @@ function BuildSystem:GenerateWorkspace()
 		print("buildsystem: no default project defined, no workspace generated")
 		return
 	end
-	
+
 	local workspace_path = PathUtil.WorkspacePath()
 	MakeDirectory(workspace_path)
 

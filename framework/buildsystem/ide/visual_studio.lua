@@ -136,7 +136,7 @@ local function GenerateVisualStudioProject(workspace_path, project)
 
 	for tid,target in pairs(BuildSystem.targets) do
 		for cid,config in pairs(BuildSystem.configs) do
-			local build_info = BuildSystem:GatherBuildInfo(tid, cid)
+			local build_info = BuildSystem:GatherBuildInfo(target, config)
 
 			vcxproj_xml:WriteBeginBlock('<PropertyGroup Condition="\'$(Configuration)|$(Platform)\'==\'%s-%s|x64\'">', cid, tid)
 			vcxproj_xml:Write('<NMakePreprocessorDefinitions>%s</NMakePreprocessorDefinitions>', table.concat(build_info.defines, ";"))

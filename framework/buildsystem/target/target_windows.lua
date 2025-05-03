@@ -1,11 +1,11 @@
 ImportTarget("target_common.lua")
 
-function Target.Execute()
+function Target:Execute()
 	local function Stringify(x)
 		return '"' .. x .. '"'
 	end
 
-	SetDriversCLMod(target.settings)
+	SetDriversCLMod(self.settings)
 
 	-- System paths
 	local program_files_path = PathUtil.ToPOSIX(os.getenv("ProgramFiles"))
@@ -32,39 +32,39 @@ function Target.Execute()
 	winsdk_lib_path = PathJoin(winsdk_lib_path, winsdk_version)
 	winsdk_include_path = PathJoin(winsdk_include_path, winsdk_version)
 
-	target.settings.link.libpath:Add(PathJoin(msvc_path, "lib/x64"))
-	target.settings.link.libpath:Add(PathJoin(winsdk_lib_path, "um/x64"))
-	target.settings.link.libpath:Add(PathJoin(winsdk_lib_path, "ucrt/x64"))
+	self.settings.link.libpath:Add(PathJoin(msvc_path, "lib/x64"))
+	self.settings.link.libpath:Add(PathJoin(winsdk_lib_path, "um/x64"))
+	self.settings.link.libpath:Add(PathJoin(winsdk_lib_path, "ucrt/x64"))
 
-	target.settings.cc.includes:Add(PathJoin(msvc_path, "include"))
-	target.settings.cc.includes:Add(PathJoin(winsdk_include_path, "um"))
-	target.settings.cc.includes:Add(PathJoin(winsdk_include_path, "ucrt"))
-	target.settings.cc.includes:Add(PathJoin(winsdk_include_path, "shared"))
+	self.settings.cc.includes:Add(PathJoin(msvc_path, "include"))
+	self.settings.cc.includes:Add(PathJoin(winsdk_include_path, "um"))
+	self.settings.cc.includes:Add(PathJoin(winsdk_include_path, "ucrt"))
+	self.settings.cc.includes:Add(PathJoin(winsdk_include_path, "shared"))
 
 	local msvc_path_bin = PathJoin(msvc_path, "bin/HostX64/x64/")
-	target.settings.lib.exe = Stringify(PathJoin(msvc_path_bin, "lib"))
-	target.settings.link.exe = Stringify(PathJoin(msvc_path_bin, "link"))
-	target.settings.cc.exe_c = Stringify(PathJoin(msvc_path_bin, "cl"))
-	target.settings.cc.exe_cxx = Stringify(PathJoin(msvc_path_bin, "cl"))
+	self.settings.lib.exe = Stringify(PathJoin(msvc_path_bin, "lib"))
+	self.settings.link.exe = Stringify(PathJoin(msvc_path_bin, "link"))
+	self.settings.cc.exe_c = Stringify(PathJoin(msvc_path_bin, "cl"))
+	self.settings.cc.exe_cxx = Stringify(PathJoin(msvc_path_bin, "cl"))
 
-	target.settings.link.libs:Add("user32")
-	target.settings.link.libs:Add("dbghelp")
+	self.settings.link.libs:Add("user32")
+	self.settings.link.libs:Add("dbghelp")
 
-	target.settings.cc.defines:Add("F_PLATFORM_WINDOWS=1")
-	target.settings.cc.defines:Add("F_COMPILER_CL=1")
-	target.settings.cc.defines:Add("F_CPU_ARCH_X86=1")
-	target.settings.cc.defines:Add("F_CPU_ENDIAN_LITTLE=1")
-	target.settings.cc.defines:Add("F_CPU_FEATURE_64BIT=1")
+	self.settings.cc.defines:Add("F_PLATFORM_WINDOWS=1")
+	self.settings.cc.defines:Add("F_COMPILER_CL=1")
+	self.settings.cc.defines:Add("F_CPU_ARCH_X86=1")
+	self.settings.cc.defines:Add("F_CPU_ENDIAN_LITTLE=1")
+	self.settings.cc.defines:Add("F_CPU_FEATURE_64BIT=1")
 
 	-- Disable exceptions in standard library
-	target.settings.cc.defines:Add("_HAS_EXCEPTIONS=0")
+	self.settings.cc.defines:Add("_HAS_EXCEPTIONS=0")
 
 	-- SSE4.2 is minimum requirement
-	target.settings.cc.defines:Add("F_CPU_SIMD_SSE")
-	target.settings.cc.defines:Add("__SSE__")
-	target.settings.cc.defines:Add("__SSE2__")
-	target.settings.cc.defines:Add("__SSE3__")
-	target.settings.cc.defines:Add("__SSE4_2__")
-	target.settings.cc.defines:Add("__SSE4_1__")
-	target.settings.cc.defines:Add("__SSE4_2__")
+	self.settings.cc.defines:Add("F_CPU_SIMD_SSE")
+	self.settings.cc.defines:Add("__SSE__")
+	self.settings.cc.defines:Add("__SSE2__")
+	self.settings.cc.defines:Add("__SSE3__")
+	self.settings.cc.defines:Add("__SSE4_2__")
+	self.settings.cc.defines:Add("__SSE4_1__")
+	self.settings.cc.defines:Add("__SSE4_2__")
 end

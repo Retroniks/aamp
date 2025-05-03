@@ -9,8 +9,8 @@ function Unit:Init()
 	self.target_name = "unittester"
 end
 
-function Unit:Patch(settings)
-	self:DefaultPatch(settings)
+function Unit:Patch(settings, target, config)
+	self:DefaultPatch(settings, target, config)
 
 	if settings.compiler == "cl" then
 		settings.link.flags:Add("/subsystem:console")

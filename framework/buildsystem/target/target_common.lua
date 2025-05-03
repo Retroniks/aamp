@@ -1,2 +1,2 @@
-function Target.Execute()
+function Target:Execute()
 end

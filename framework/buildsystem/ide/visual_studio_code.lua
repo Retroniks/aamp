@@ -87,7 +87,7 @@ local function GenerateVSCodeOSS_LaunchJSON(workspace_path, vscode_path, project
 
 	for cid,config in pairs(BuildSystem.configs) do
 		for tid,target in pairs(BuildSystem.targets) do
-			local build_info = BuildSystem:GatherBuildInfo(tid, cid)
+			local build_info = BuildSystem:GatherBuildInfo(target, config)
 			local execlutable_name = project.target_unit.target_name .. target.settings.config_ext .. config.settings.config_ext
 
 			local debugger_executable_name = nil
@@ -271,7 +271,7 @@ local function GenerateVSCode_CppPropertiesJSON(workspace_path, vscode_path, pro
 
 	for cid,config in pairs(BuildSystem.configs) do
 		for tid,target in pairs(BuildSystem.targets) do
-			local build_info = BuildSystem:GatherBuildInfo(tid, cid)
+			local build_info = BuildSystem:GatherBuildInfo(target, config)
 			local execlutable_name = project.target_unit.target_name .. target.settings.config_ext .. config.settings.config_ext
 			local compiler_path = target.settings.cc.exe_cxx
 

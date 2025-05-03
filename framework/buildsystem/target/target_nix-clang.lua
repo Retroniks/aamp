@@ -1,8 +1,8 @@
 ImportTarget("target_nix.lua")
 
-function Target.Execute()
-	SetDriversClangMod(target.settings)
+function Target:Execute()
+	SetDriversClangMod(self.settings)
 
-	target.settings.cc.defines:Add("F_COMPILER_CLANG=1")
-	target.settings.cc.flags:Add("-Wno-logical-op-parentheses")
+	self.settings.cc.defines:Add("F_COMPILER_CLANG=1")
+	self.settings.cc.flags:Add("-Wno-logical-op-parentheses")
 end	

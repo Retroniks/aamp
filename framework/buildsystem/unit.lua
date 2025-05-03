@@ -22,7 +22,9 @@ end
 -- Function:	DefaultPatch
 -- Description: N/A
 -- -----------------------------------------------------------------
-local function DefaultPatch(self, settings)
+local function DefaultPatch(self, settings, target, config)
+	assert(settings and target  and config)
+
 	if self.static_library or self.shared_library then
 		local libfile = settings.lib.Output(settings, self.path)
 
@@ -40,7 +42,9 @@ end
 -- Function:	DefaultPatchLocal
 -- Description: N/A
 -- -----------------------------------------------------------------
-local function DefaultPatchLocal(self, settings)
+local function DefaultPatchLocal(self, settings, target, config)
+	assert(settings and target  and config)
+
 	if self:IsDeoptimized(config.name) then
 		print("buildsystem: unit '" .. self.path .. "' is deoptimized in config '" .. config.name .. "'")
 		SettingsUtil.Deoptimize(settings)
@@ -48,30 +52,24 @@ local function DefaultPatchLocal(self, settings)
 end
 
 -- -----------------------------------------------------------------
--- Function:	DefaultRequireBuild
--- Description: N/A
--- -----------------------------------------------------------------
-local function DefaultRequireBuild(self)
-	return self.static_library or self.shared_library or self.executable
-end
-
--- -----------------------------------------------------------------
 -- Function:	DefaultBuild
 -- Description: N/A
 -- -----------------------------------------------------------------
-local function DefaultBuild(self)
+local function DefaultBuild(self, settings)
+	assert(settings)
+
 	local c_src = CollectRecursive(PathJoin(self.path, "*.c"))
 	local cpp_src = CollectRecursive(PathJoin(self.path, "*.cpp"))
 	local output = nil
 
 	if next(c_src) ~= nil or next(cpp_src) ~= nil then
-		local obj = Compile(self.settings, c_src, cpp_src)
+		local obj = Compile(settings, c_src, cpp_src)
 		if self.static_library then
-			output = StaticLibrary(self.settings, self.path, obj)
+			output = StaticLibrary(settings, self.path, obj)
 		elseif self.shared_library then
-			output = SharedLibrary(self.settings, self.path, obj)
+			output = SharedLibrary(settings, self.path, obj)
 		elseif self.executable then
-			output = Link(self.settings, PathJoin(self.path, self.target_name), obj)
+			output = Link(settings, PathJoin(self.path, self.target_name), obj)
 		end
 	end
 
@@ -97,6 +95,14 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 local function DefaultIncludeInTarget(self, target)
+	return true
+end
+
+-- -----------------------------------------------------------------
+-- Function:	DefaultIncludeInConfig
+-- Description: N/A
+-- -----------------------------------------------------------------
+local function DefaultIncludeInConfig(self, config)
 	return true
 end
 
@@ -149,7 +155,6 @@ function NewUnit(path, automatic)
 		deoptimized_configs = {},
 		post_copy = { PathUtil.WorkspacePath() },
 
-		settings = {},
 		dependencies = {},
 
 		Using = Using,
@@ -159,14 +164,14 @@ function NewUnit(path, automatic)
 		DefaultPatch = DefaultPatch,
 		PatchLocal = DefaultPatchLocal,
 		DefaultPatchLocal = DefaultPatchLocal,
-		RequireBuild = DefaultRequireBuild,
-		DefaultRequireBuild = DefaultRequireBuild,
 		Build = DefaultBuild,
 		DefaultBuild = DefaultBuild,
 		PostBuild = DefaultPostBuild,
 		DefaultPostBuild = DefaultPostBuild,
 		IncludeInTarget = DefaultIncludeInTarget,
 		DefaultIncludeInTarget = DefaultIncludeInTarget,
+		IncludeInConfig = DefaultIncludeInConfig,
+		DefaultIncludeInConfig = DefaultIncludeInConfig,
 
 		Deoptimize = Deoptimize,
 		IsDeoptimized = IsDeoptimized,

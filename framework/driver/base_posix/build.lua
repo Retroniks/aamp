@@ -1,5 +1,5 @@
-function Unit:Patch(settings)
-	self:DefaultPatch(settings)
+function Unit:Patch(settings, target, config)
+	self:DefaultPatch(settings, target, config)
 
 	settings.link.libs:Add("pthread")
 	settings.link.libs:Add("m")

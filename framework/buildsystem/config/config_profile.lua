@@ -1,11 +1,11 @@
 ImportConfig("preset_release.lua")
 ImportConfig("preset_debug_info.lua")
 
-function Config.Execute()
-	config.settings.config_ext = "_p"
-	config.settings.cc.defines:Add("F_PROFILE=1")
+function Config:Execute()
+	self.settings.config_ext = "_p"
+	self.settings.cc.defines:Add("F_PROFILE=1")
 
-	if config.settings.compiler == "cl" then
-		config.settings.link.flags:Add("/PROFILE")
+	if self.settings.compiler == "cl" then
+		self.settings.link.flags:Add("/PROFILE")
 	end
 end
