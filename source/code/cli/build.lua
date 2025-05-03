@@ -12,8 +12,8 @@ function Unit:Init()
 	self.working_directory = "../../data/"
 end
 
-function Unit:Patch(settings)
-	self:DefaultPatch(settings)
+function Unit:Patch(settings, target, config)
+	self:DefaultPatch(settings, target, config)
 
 	if settings.compiler == "cl" then
 		settings.link.flags:Add("/subsystem:console")
