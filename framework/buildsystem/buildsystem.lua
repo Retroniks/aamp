@@ -207,7 +207,7 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 local function GetConfigsToBuild(configs)
-	local configs_to_build = {}
+	local config_list = {}
 
 	if ScriptArgs["config"] then
 		local split_configs = string.split(ScriptArgs["config"], ",")
@@ -216,11 +216,11 @@ local function GetConfigsToBuild(configs)
 				print("buildsystem: config '" .. v .. "' does not exist")
 				return {}
 			end
-			table.insert(configs_to_build, v)
+			table.insert(config_list, v)
 		end
 	end
 
-	return configs_to_build
+	return config_list
 end
 
 -- -----------------------------------------------------------------
@@ -228,7 +228,7 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 local function GetTargetsToBuild(targets)
-	local targets_to_build = {}
+	local target_list = {}
 
 	if ScriptArgs["target"] then
 		local split_targets = string.split(ScriptArgs["target"], ",")
@@ -237,32 +237,32 @@ local function GetTargetsToBuild(targets)
 				print("buildsystem: target '" .. v .. "' does not exist")
 				return {}
 			end
-			table.insert(targets_to_build, v)
+			table.insert(target_list, v)
 		end
 	else
 		for k,target in pairs(targets) do
 			if target.default == true then
-				table.insert(targets_to_build, k)
+				table.insert(target_list, k)
 				print("buildsystem: using default target '" .. k .. "'")
 			end
 		end
 	end
 
-	return targets_to_build
+	return target_list
 end
 
 -- -----------------------------------------------------------------
--- Function:	GetLeafUnits
+-- Function:	GetLeafUnitList
 -- Description: N/A
 -- -----------------------------------------------------------------
-local function GetLeafUnits(units)
-	local leaf_units = {}
+local function GetLeafUnitList(units)
+	local leaf_unit_list = {}
 	for path,unit in pairs(units) do
 		if unit.automatic == false then
-			table.insert(leaf_units, path)
+			table.insert(leaf_unit_list, path)
 		end
 	end
-	return leaf_units
+	return leaf_unit_list
 end
 
 -- -----------------------------------------------------------------
@@ -270,8 +270,8 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 local function GetUnitsToBuild(units)
-	local function FindMatchingLeafUnit(str, leaf_units)
-		for _,path in ipairs(leaf_units) do
+	local function FindMatchingUnit(str)
+		for path,_ in pairs(units) do
 			if str == path or str == PathFilename(path) then
 				return path
 			end
@@ -279,31 +279,31 @@ local function GetUnitsToBuild(units)
 		return nil
 	end
 
-	local leaf_units = GetLeafUnits(units)
-	local leaf_units_to_build = {}
+	local unit_list = {}
 
 	if ScriptArgs["unit"] then
 		local split_units = string.split(ScriptArgs["unit"], ",")
 		for _,unit_str in ipairs(split_units) do
-			local unit_path = FindMatchingLeafUnit(unit_str, leaf_units)
+			local unit_path = FindMatchingUnit(unit_str)
 			if unit_path ~= nil then
-				table.insert(leaf_units_to_build, unit_path)
+				table.insert(unit_list, unit_path)
 			else
 				print("buildsystem: no unit name or path matching '" .. unit_str .. "' found")
 				return {}
 			end
 		end
 	else
-		for _,path in ipairs(leaf_units) do
-			table.insert(leaf_units_to_build, path)
+		local leaf_unit_list = GetLeafUnitList(units)
+		for _,path in ipairs(leaf_unit_list) do
+			table.insert(unit_list, path)
 		end
 	end
 
-	table.sort(leaf_units_to_build, function(a, b)
+	table.sort(unit_list, function(a, b)
 		return a < b
 	end)
 
-	return leaf_units_to_build
+	return unit_list
 end
 
 -- -----------------------------------------------------------------
@@ -311,29 +311,26 @@ end
 -- Description: Builds all units in the build system
 -- -----------------------------------------------------------------
 function BuildSystem:BuildUnits()
-	local configs_to_build = GetConfigsToBuild(self.configs)
-	if #configs_to_build == 0 then
-		print("buildsystem: available configs are '" .. table.concat(table.keys(self.configs), ", ") .. "'")
+	local input_config_list = GetConfigsToBuild(self.configs)
+	if #input_config_list == 0 then
 		print("buildsystem: syntax: config=<name>[,<name2>,...]")
 		return
 	end
 
-	local targets_to_build = GetTargetsToBuild(self.targets)
-	if #targets_to_build == 0 then
-		print("buildsystem: available targets are '" .. table.concat(table.keys(self.targets), ", ") .. "'")
+	local input_target_list = GetTargetsToBuild(self.targets)
+	if #input_target_list == 0 then
 		print("buildsystem: syntax: target=<name>[,<name2>,...] (or omit for default target)")
 		return
 	end
 
-	local leaf_units_to_build = GetUnitsToBuild(self.units)
-	if #leaf_units_to_build == 0 then
-		print("buildsystem: available units are '" .. table.concat(GetLeafUnits(self.units), ", ") .. "'")
+	local input_unit_list = GetUnitsToBuild(self.units)
+	if #input_unit_list == 0 then
 		print("buildsystem: syntax: unit=<name>[,<name2>,...] (or omit to for all leaf units)")
 		return
 	end
 
 	-- Build targets
-	for _,t in ipairs(targets_to_build) do
+	for _,t in ipairs(input_target_list) do
 		-- Setup target
 		local target = self.targets[t]
 		target.settings = NewSettings()
@@ -345,34 +342,34 @@ function BuildSystem:BuildUnits()
 			hook.Execute(target)
 		end
 
-		-- Gather all units to build from leaf units
-		local units_to_build = {}
+		-- Gather all units to build including dependencies
+		local unit_to_build = {}
 		local build_info_str = "buildsystem: building units '"
-		for i,path in ipairs(leaf_units_to_build) do
-			units_to_build[path] = self.units[path]
+		for i,path in ipairs(input_unit_list) do
+			unit_to_build[path] = self.units[path]
 			local dep_list = self:BuildDependencyList(self.units[path], target)
 			for _,dep_path in ipairs(dep_list) do
-				units_to_build[dep_path] = self.units[dep_path]
+				unit_to_build[dep_path] = self.units[dep_path]
 			end
 
 			build_info_str = build_info_str .. PathFilename(path)
-			if i < #leaf_units_to_build then
+			if i < #input_unit_list then
 				build_info_str = build_info_str .. ", "
 			end
 		end
 
 		-- Print build information
-		build_info_str = build_info_str .. "' and " .. table.size(units_to_build) - #leaf_units_to_build .. " deps"
-		build_info_str = build_info_str .. " for target='" .. target.name .. "', config='" .. table.concat(configs_to_build, ", ") .. "'"
+		build_info_str = build_info_str .. "' and " .. table.size(unit_to_build) - #input_unit_list .. " deps"
+		build_info_str = build_info_str .. " for target='" .. target.name .. "', config='" .. table.concat(input_config_list, ", ") .. "'"
 		print(build_info_str)
 
 		-- Initialize units
-		for path,unit in pairs(units_to_build) do
+		for path,unit in pairs(unit_to_build) do
 			unit:Init()
 		end
 
 		-- Build configs
-		for _,c in ipairs(configs_to_build) do
+		for _,c in ipairs(input_config_list) do
 			-- Setup config
 			local config = self.configs[c]
 			config.output_directory = ".bam/" .. config.name .. "/" .. target.name
@@ -384,7 +381,7 @@ function BuildSystem:BuildUnits()
 			end
 
 			-- Patch and build units
-			for path,unit in pairs(units_to_build) do
+			for path,unit in pairs(unit_to_build) do
 				if unit:IncludeInTarget(target) and unit:IncludeInConfig(config) then
 					local settings = config.settings:Copy()
 					settings.cc.Output = IntermediateOutputObj(target, config)
@@ -550,7 +547,25 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 function BuildSystem:HandleDebugCommands()
-	if GetScriptArgBool("debug.list-units", false) then
+	if GetScriptArgBool("info", false) then
+		print("buildsystem: printing information about the current script file")
+
+		local leaf_unit_list = GetLeafUnitList(self.units)
+		local project_list = {}
+		for _,project in ipairs(self.projects) do
+			table.insert(project_list, project.name)
+		end
+
+		print("- targets: " .. table.concat(table.keys(self.targets), ", "))
+		print("- configs: " .. table.concat(table.keys(self.configs), ", "))
+		print("- units (leafs): " .. table.concat(leaf_unit_list, ", "))
+		print("- units (dependencies): " .. table.size(self.units) - #leaf_unit_list)
+		print("- projects: " .. table.concat(project_list, ", "))
+
+		return true
+	end
+
+	if GetScriptArgBool("info.units", false) then
 		print("buildsystem: listing all units")
 
 		for path,unit in pairs(self.units) do
@@ -577,11 +592,11 @@ function BuildSystem:HandleDebugCommands()
 		return true
 	end
 
-	if GetScriptArgBool("debug.list-leafs", false) then
+	if GetScriptArgBool("info.leafs", false) then
 		print("buildsystem: listing leaf units")
 
-		local leaf_units = GetLeafUnits(self.units)
-		for _,path in ipairs(leaf_units) do
+		local leaf_unit_list = GetLeafUnitList(self.units)
+		for _,path in ipairs(leaf_unit_list) do
 			local unit = self.units[path]
 			io.write("- properties:")
 			if unit.executable == true then
@@ -603,7 +618,7 @@ function BuildSystem:HandleDebugCommands()
 		return true
 	end
 
-	if GetScriptArgBool("debug.list-deps", false) then
+	if GetScriptArgBool("info.deps", false) then
 		print("buildsystem: listing unit dependency tree")
 
 		local function ListUnitDeps(unit, indent)
@@ -618,8 +633,8 @@ function BuildSystem:HandleDebugCommands()
 			end
 		end
 
-		local leaf_units = GetLeafUnits(self.units)
-		for _,path in ipairs(leaf_units) do
+		local leaf_unit_list = GetLeafUnitList(self.units)
+		for _,path in ipairs(leaf_unit_list) do
 			local unit = self.units[path]
 			ListUnitDeps(unit, "")
 		end
@@ -627,7 +642,7 @@ function BuildSystem:HandleDebugCommands()
 		return true
 	end
 
-	if GetScriptArgBool("debug.list-projects", false) then
+	if GetScriptArgBool("info.projects", false) then
 		print("buildsystem: listing all projects")
 
 		for _,project in ipairs(self.projects) do
@@ -650,18 +665,20 @@ end
 -- -----------------------------------------------------------------
 function BuildSystem:Run()
 	if GetScriptArgBool("help", false) or table.size(ScriptArgs) == 0 then
-		print("buildsystem: usage: bam <argument1>=<value> <argument2>=<value> ...")
+		print("buildsystem: usage: bam <parameter1>=<argument1> <parameter2>=<argument2> ...")
 		print("- config=<name>[,<name2>,...]        // configs to build")
 		print("- target=<name>[,<name2>,...]        // targets to build (omit for default target)")
-		print("- unit=<name>[,<name2>,...]          // leaf units to build (omit to for all leaf units)")
+		print("- unit=<name>[,<name2>,...]          // units to build (omit to for all leaf units)")
+		print("- build.post_copy=<boolean>          // run post copy after build (default 1)")
 		print("")
 		print("- workspace=<name>[,<name2>,...]     // generate workspace (e.g. Visual Studio, VSCode). use 'interactive' for interactive mode")
-		print("- workspace.cwd=1                    // use current directory as workspace root otherwise use script path (default 0)")
+		print("- workspace.cwd=<boolean>            // use current directory as workspace root otherwise use script path (default 0)")
 		print("")
-		print("- debug.list-units=1                 // list all units")
-		print("- debug.list-leafs=1                 // list all leaf units")
-		print("- debug.list-deps=1                  // list all unit dependencies")
-		print("- debug.list-projects=1              // list all projects")
+		print("- info=<boolean>                     // print information about the current script file (default 0)")
+		print("- info.deps=<boolean>                // print unit dependency tree (default 0)")
+		print("- info.units=<boolean>               // list all units (default 0)")
+		print("- info.leafs=<boolean>               // list all leaf units (default 0)")
+		print("- info.projects=<boolean>            // list all projects (default 0)")
 		return
 	end
 
