@@ -40,6 +40,9 @@ public:
 	// Rasterize blended line with anti-aliasing
 	void WuLine(fp32 x0, fp32 y0, fp32 x1, fp32 y1, uint32 Color) const;
 
+protected:
+	v128 ToLinearColor(uint32 Color) const;
+
 private:
 	int m_Width = 0;
 	int m_Height = 0;
@@ -62,10 +65,7 @@ F_INLINE void FRasterizer::Pixel(int x, int y, uint32 Color) const
 // ----------------------------------------------------------------
 F_INLINE void FRasterizer::PixelBlended(int x, int y, uint32 Color, fp32 Alpha) const
 {
-	v128 c = v128_Conv_i32tof32(v128_Load_i32(Color & 0xFF, (Color >> 8) & 0xFF, (Color >> 16) & 0xFF, 0));
-	c = v128_Mul(c, v128_Scalar(1.0f / 255.0f));
-	c = v128_Mul(c, c);
-	PixelBlended(x, y, c, Alpha);
+	PixelBlended(x, y, ToLinearColor(Color), Alpha);
 }
 
 /*
@@ -110,4 +110,15 @@ F_INLINE void FRasterizer::PixelBilinear(fp32 x, fp32 y, uint32 Color) const
 	PixelBlended(xi + 1, yi + 0, Color, xf * yfinv);
 	PixelBlended(xi + 0, yi + 1, Color, xfinv * yf);
 	PixelBlended(xi + 1, yi + 1, Color, xf * yf);
+}
+
+// ----------------------------------------------------------------
+// Function:	ToLinearColor
+// Description: N/A
+// ----------------------------------------------------------------
+F_INLINE v128 FRasterizer::ToLinearColor(uint32 Color) const
+{
+	v128 c = v128_Conv_i32tof32(v128_Load_i32(Color & 0xFF, (Color >> 8) & 0xFF, (Color >> 16) & 0xFF, 0));
+	c = v128_Mul(c, v128_Scalar(1.0f / 255.0f));
+	return v128_Mul(c, c);
 }

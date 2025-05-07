@@ -63,6 +63,7 @@ void FRasterizer::Line(fp32 x0, fp32 y0, fp32 x1, fp32 y1, uint32 Color) const
 // ----------------------------------------------------------------
 void FRasterizer::WuLine(fp32 x0, fp32 y0, fp32 x1, fp32 y1, uint32 Color) const
 {
+	const v128 ColorLinear = ToLinearColor(Color);
 	const bool bSteep = FMath::Abs(y1 - y0) > FMath::Abs(x1 - x0);
 
 	// If the line is steep, swap x and y coordinates
@@ -93,13 +94,13 @@ void FRasterizer::WuLine(fp32 x0, fp32 y0, fp32 x1, fp32 y1, uint32 Color) const
 
 	if (bSteep)
 	{
-		PixelBlended(yPixel1, xPixel1, Color, FMath::FracReverse(yEnd) * xGap);
-		PixelBlended(yPixel1 + 1, xPixel1, Color, FMath::Frac(yEnd) * xGap);
+		PixelBlended(yPixel1, xPixel1, ColorLinear, FMath::FracReverse(yEnd) * xGap);
+		PixelBlended(yPixel1 + 1, xPixel1, ColorLinear, FMath::Frac(yEnd) * xGap);
 	}
 	else
 	{
-		PixelBlended(xPixel1, yPixel1, Color, FMath::FracReverse(yEnd) * xGap);
-		PixelBlended(xPixel1, yPixel1 + 1, Color, FMath::Frac(yEnd) * xGap);
+		PixelBlended(xPixel1, yPixel1, ColorLinear, FMath::FracReverse(yEnd) * xGap);
+		PixelBlended(xPixel1, yPixel1 + 1, ColorLinear, FMath::Frac(yEnd) * xGap);
 	}
 
 	auto intery = yEnd + gradient; // First y-intersection for the main loop
@@ -113,13 +114,13 @@ void FRasterizer::WuLine(fp32 x0, fp32 y0, fp32 x1, fp32 y1, uint32 Color) const
 
 	if (bSteep)
 	{
-		PixelBlended(yPixel2, xPixel2, Color, FMath::FracReverse(yEnd) * xGap);
-		PixelBlended(yPixel2 + 1, xPixel2, Color, FMath::Frac(yEnd) * xGap);
+		PixelBlended(yPixel2, xPixel2, ColorLinear, FMath::FracReverse(yEnd) * xGap);
+		PixelBlended(yPixel2 + 1, xPixel2, ColorLinear, FMath::Frac(yEnd) * xGap);
 	}
 	else
 	{
-		PixelBlended(xPixel2, yPixel2, Color, FMath::FracReverse(yEnd) * xGap);
-		PixelBlended(xPixel2, yPixel2 + 1, Color, FMath::Frac(yEnd) * xGap);
+		PixelBlended(xPixel2, yPixel2, ColorLinear, FMath::FracReverse(yEnd) * xGap);
+		PixelBlended(xPixel2, yPixel2 + 1, ColorLinear, FMath::Frac(yEnd) * xGap);
 	}
 
 	// Main loop: draw the line between the two endpoints
@@ -127,8 +128,8 @@ void FRasterizer::WuLine(fp32 x0, fp32 y0, fp32 x1, fp32 y1, uint32 Color) const
 	{
 		for (int x = xPixel1 + 1; x < xPixel2; x++)
 		{
-			PixelBlended((int)FMath::Floor(intery), x, Color, FMath::FracReverse(intery));
-			PixelBlended((int)FMath::Floor(intery) + 1, x, Color, FMath::Frac(intery));
+			PixelBlended((int)FMath::Floor(intery), x, ColorLinear, FMath::FracReverse(intery));
+			PixelBlended((int)FMath::Floor(intery) + 1, x, ColorLinear, FMath::Frac(intery));
 			intery += gradient;
 		}
 	}
@@ -136,8 +137,8 @@ void FRasterizer::WuLine(fp32 x0, fp32 y0, fp32 x1, fp32 y1, uint32 Color) const
 	{
 		for (int x = xPixel1 + 1; x < xPixel2; x++)
 		{
-			PixelBlended(x, (int)FMath::Floor(intery), Color, FMath::FracReverse(intery));
-			PixelBlended(x, (int)FMath::Floor(intery) + 1, Color, FMath::Frac(intery));
+			PixelBlended(x, (int)FMath::Floor(intery), ColorLinear, FMath::FracReverse(intery));
+			PixelBlended(x, (int)FMath::Floor(intery) + 1, ColorLinear, FMath::Frac(intery));
 			intery += gradient;
 		}
 	}
