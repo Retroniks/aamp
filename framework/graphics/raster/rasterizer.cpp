@@ -58,10 +58,10 @@ void FRasterizer::Line(fp32 x0, fp32 y0, fp32 x1, fp32 y1, uint32 Color) const
 }
 
 // ----------------------------------------------------------------
-// Function:	WuLine
-// Description: N/A
+// Function:	LineBlended
+// Description: Anti-aliased line using Wu's algorithm
 // ----------------------------------------------------------------
-void FRasterizer::WuLine(fp32 x0, fp32 y0, fp32 x1, fp32 y1, uint32 Color) const
+void FRasterizer::LineBlended(fp32 x0, fp32 y0, fp32 x1, fp32 y1, uint32 Color) const
 {
 	const v128 ColorLinear = ToLinearColor(Color);
 	const bool bSteep = FMath::Abs(y1 - y0) > FMath::Abs(x1 - x0);
@@ -83,12 +83,13 @@ void FRasterizer::WuLine(fp32 x0, fp32 y0, fp32 x1, fp32 y1, uint32 Color) const
 	// Calculate the slope (gradient)
 	const auto dx = x1 - x0;
 	const auto dy = y1 - y0;
-	const auto gradient = dx == 0.0f ? 1.0f : dy / dx;
+	const auto Gradient = dx == 0.0f ? 1.0f : dy / dx;
 
 	// Handle first endpoint
 	auto xEnd = FMath::Round(x0);
-	auto yEnd = y0 + gradient * (xEnd - x0);
+	auto yEnd = y0 + Gradient * (xEnd - x0);
 	auto xGap = FMath::FracReverse(x0 + 0.5f);
+
 	const int xPixel1 = (int)xEnd;
 	const int yPixel1 = (int)FMath::Floor(yEnd);
 
@@ -103,12 +104,13 @@ void FRasterizer::WuLine(fp32 x0, fp32 y0, fp32 x1, fp32 y1, uint32 Color) const
 		PixelBlended(xPixel1, yPixel1 + 1, ColorLinear, FMath::Frac(yEnd) * xGap);
 	}
 
-	auto intery = yEnd + gradient; // First y-intersection for the main loop
+	auto yIntersection = yEnd + Gradient; // First y-intersection for the main loop
 
 	// Handle second endpoint
 	xEnd = FMath::Round(x1);
-	yEnd = y1 + gradient * (xEnd - x1);
+	yEnd = y1 + Gradient * (xEnd - x1);
 	xGap = FMath::Frac(x1 + 0.5f);
+
 	const int xPixel2 = (int)xEnd;
 	const int yPixel2 = (int)FMath::Floor(yEnd);
 
@@ -128,18 +130,18 @@ void FRasterizer::WuLine(fp32 x0, fp32 y0, fp32 x1, fp32 y1, uint32 Color) const
 	{
 		for (int x = xPixel1 + 1; x < xPixel2; x++)
 		{
-			PixelBlended((int)FMath::Floor(intery), x, ColorLinear, FMath::FracReverse(intery));
-			PixelBlended((int)FMath::Floor(intery) + 1, x, ColorLinear, FMath::Frac(intery));
-			intery += gradient;
+			PixelBlended((int)FMath::Floor(yIntersection), x, ColorLinear, FMath::FracReverse(yIntersection));
+			PixelBlended((int)FMath::Floor(yIntersection) + 1, x, ColorLinear, FMath::Frac(yIntersection));
+			yIntersection += Gradient;
 		}
 	}
 	else
 	{
 		for (int x = xPixel1 + 1; x < xPixel2; x++)
 		{
-			PixelBlended(x, (int)FMath::Floor(intery), ColorLinear, FMath::FracReverse(intery));
-			PixelBlended(x, (int)FMath::Floor(intery) + 1, ColorLinear, FMath::Frac(intery));
-			intery += gradient;
+			PixelBlended(x, (int)FMath::Floor(yIntersection), ColorLinear, FMath::FracReverse(yIntersection));
+			PixelBlended(x, (int)FMath::Floor(yIntersection) + 1, ColorLinear, FMath::Frac(yIntersection));
+			yIntersection += Gradient;
 		}
 	}
 }

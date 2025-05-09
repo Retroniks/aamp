@@ -38,7 +38,7 @@ public:
 	// Rasterize opaque line without anti-aliasing
 	void Line(fp32 x0, fp32 y0, fp32 x1, fp32 y1, uint32 Color) const;
 	// Rasterize blended line with anti-aliasing
-	void WuLine(fp32 x0, fp32 y0, fp32 x1, fp32 y1, uint32 Color) const;
+	void LineBlended(fp32 x0, fp32 y0, fp32 x1, fp32 y1, uint32 Color) const;
 
 protected:
 	v128 ToLinearColor(uint32 Color) const;
