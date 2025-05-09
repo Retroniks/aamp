@@ -80,3 +80,15 @@ function FileExists(filename)
 		return false
 	end
 end
+
+-- -----------------------------------------------------------------
+-- Function:	ToQuotedString
+-- Description: Converts a string to a quoted string
+-- -----------------------------------------------------------------
+function ToQuotedString(x)
+	if string.sub(x, 1, 1) == '"' and string.sub(x, -1) == '"' then
+		-- Already quoted so just return it
+		return x
+	end
+	return '"' .. x .. '"'
+end

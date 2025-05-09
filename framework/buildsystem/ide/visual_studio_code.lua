@@ -291,7 +291,7 @@ local function GenerateVSCode_CppPropertiesJSON(workspace_path, vscode_path, pro
 			file:WriteEndBlock('},')
 			file:Write('"cStandard": "c11",')
 			file:Write('"cppStandard": "c++20",')
-			file:Write('"compilerPath": %s,', compiler_path)
+			file:Write('"compilerPath": %s,', ToQuotedString(compiler_path))
 			file:Write('"defines": [ %s ],', table.concat(build_info.defines, ", "))
 			file:Write('"includePath": [ %s ]', table.concat(build_info.include_paths, ", "))
 

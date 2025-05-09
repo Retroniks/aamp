@@ -1,13 +1,3 @@
-Import("util/util.lua")
-Import("util/path.lua")
-Import("util/settings.lua")
-Import("util/textwriter.lua")
-Import("util/language_ext.lua")
-
-Import("compiler/compiler_cl.lua")
-Import("compiler/compiler_gcc.lua")
-Import("compiler/compiler_clang.lua")
-
 BuildSystem = {
 	units = {},
 	unit_stack = {},
@@ -17,6 +7,16 @@ BuildSystem = {
 	workspaces = {},
 	use_hash_intermediate_path = false
 }
+
+Import("util/util.lua")
+Import("util/path.lua")
+Import("util/settings.lua")
+Import("util/textwriter.lua")
+Import("util/language_ext.lua")
+
+Import("compiler/compiler_cl.lua")
+Import("compiler/compiler_gcc.lua")
+Import("compiler/compiler_clang.lua")
 
 Import("unit.lua")
 Import("config.lua")
@@ -543,10 +543,10 @@ function BuildSystem:GenerateWorkspace()
 end
 
 -- -----------------------------------------------------------------
--- Function:	HandleDebugCommands
+-- Function:	HandleInfoCommands
 -- Description: N/A
 -- -----------------------------------------------------------------
-function BuildSystem:HandleDebugCommands()
+function BuildSystem:HandleInfoCommands()
 	if GetScriptArgBool("info", false) then
 		print("buildsystem: printing information about the current script file")
 
@@ -664,7 +664,8 @@ end
 -- Description: Main entry point for the build system
 -- -----------------------------------------------------------------
 function BuildSystem:Run()
-	if GetScriptArgBool("help", false) or table.size(ScriptArgs) == 0 then
+	-- Print help if no arguments are given
+	if table.size(ScriptArgs) == 0 then
 		print("buildsystem: usage: bam <parameter1>=<argument1> <parameter2>=<argument2> ...")
 		print("- config=<name>[,<name2>,...]        // configs to build")
 		print("- target=<name>[,<name2>,...]        // targets to build (omit for default target)")
@@ -682,22 +683,28 @@ function BuildSystem:Run()
 		return
 	end
 
-	-- Import bam_local.lua if existing. This can be used to deoptimize units and more
+	-- Import bam_local.lua if existing. This can be used to deoptimize units, add projects and workspaces
 	local local_script = PathJoin(PathUtil.ModulePath(), "bam_local.lua")
 	if FileExists(local_script) then
 		Import(local_script)
 	end
 
-	if self:HandleDebugCommands() then
+	-- Handle info scriptargs
+	if self:HandleInfoCommands() then
 		return
 	end
 
+	-- Workspace generation
 	if ScriptArgs["workspace"] then
 		self:GenerateWorkspace()
-	else
-		self:BuildUnits()
+		return
 	end
+
+	-- Build units
+	self:BuildUnits()
 end
+
+TableLock(BuildSystem)
 
 -- Import workspace generators after buildsystem is defined
 Import("ide/visual_studio.lua")

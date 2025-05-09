@@ -1,7 +1,7 @@
 ImportTarget("target_common.lua")
 
 function Target:Execute()
-	local function Stringify(x)
+	local function ToQuotedString(x)
 		return '"' .. x .. '"'
 	end
 
@@ -42,10 +42,10 @@ function Target:Execute()
 	self.settings.cc.includes:Add(PathJoin(winsdk_include_path, "shared"))
 
 	local msvc_path_bin = PathJoin(msvc_path, "bin/HostX64/x64/")
-	self.settings.lib.exe = Stringify(PathJoin(msvc_path_bin, "lib"))
-	self.settings.link.exe = Stringify(PathJoin(msvc_path_bin, "link"))
-	self.settings.cc.exe_c = Stringify(PathJoin(msvc_path_bin, "cl"))
-	self.settings.cc.exe_cxx = Stringify(PathJoin(msvc_path_bin, "cl"))
+	self.settings.lib.exe = ToQuotedString(PathJoin(msvc_path_bin, "lib"))
+	self.settings.link.exe = ToQuotedString(PathJoin(msvc_path_bin, "link"))
+	self.settings.cc.exe_c = ToQuotedString(PathJoin(msvc_path_bin, "cl"))
+	self.settings.cc.exe_cxx = ToQuotedString(PathJoin(msvc_path_bin, "cl"))
 
 	self.settings.link.libs:Add("user32")
 	self.settings.link.libs:Add("dbghelp")
