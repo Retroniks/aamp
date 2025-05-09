@@ -7,9 +7,7 @@ BuildSystem:AddConfig("profile", 		"buildsystem/config/config_profile.lua")
 BuildSystem:AddConfig("release", 		"buildsystem/config/config_release.lua")
 
 if family == "windows" then
-	BuildSystem:AddTarget("win",		"buildsystem/target/target_windows-avx2.lua", true)
-	--BuildSystem:AddTarget("win-avx",	"buildsystem/target/target_windows-avx.lua", false)
-	--BuildSystem:AddTarget("win-sse",	"buildsystem/target/target_windows-sse.lua", false)
+	BuildSystem:AddTarget("win",		"buildsystem/target/target_windows.lua", true)
 elseif family == "unix" then
 	BuildSystem:AddTarget("nix-clang",	"buildsystem/target/target_nix-clang.lua", true)
 	BuildSystem:AddTarget("nix-gcc",	"buildsystem/target/target_nix-gcc.lua", false)

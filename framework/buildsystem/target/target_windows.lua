@@ -59,7 +59,7 @@ function Target:Execute()
 	-- Disable exceptions in standard library
 	self.settings.cc.defines:Add("_HAS_EXCEPTIONS=0")
 
-	-- SSE4.2 is minimum requirement
+	-- Architecture (SSE4 minumum)
 	self.settings.cc.defines:Add("F_CPU_SIMD_SSE")
 	self.settings.cc.defines:Add("__SSE__")
 	self.settings.cc.defines:Add("__SSE2__")
@@ -67,4 +67,17 @@ function Target:Execute()
 	self.settings.cc.defines:Add("__SSE4_2__")
 	self.settings.cc.defines:Add("__SSE4_1__")
 	self.settings.cc.defines:Add("__SSE4_2__")
+
+	local arch_level = ScriptArgs["arch"] or "avx2"
+	if arch_level == "sse" then 
+		self.settings.cc.flags:Add("/arch:SSE2")
+	elseif arch_level == "avx" then
+		self.settings.cc.flags:Add("/arch:AVX")
+	elseif arch_level == "avx2" then
+		self.settings.cc.flags:Add("/arch:AVX2")
+	elseif arch_level == "avx512" then
+		self.settings.cc.flags:Add("/arch:AVX512")
+	else
+		error("invalid architecture level: " .. arch_level)
+	end
 end
