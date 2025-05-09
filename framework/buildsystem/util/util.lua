@@ -84,6 +84,7 @@ end
 -- -----------------------------------------------------------------
 -- Function:	ToQuotedString
 -- Description: Converts a string to a quoted string
+--				abc -> "abc"
 -- -----------------------------------------------------------------
 function ToQuotedString(x)
 	if string.sub(x, 1, 1) == '"' and string.sub(x, -1) == '"' then
@@ -91,4 +92,17 @@ function ToQuotedString(x)
 		return x
 	end
 	return '"' .. x .. '"'
+end
+
+-- -----------------------------------------------------------------
+-- Function:	ToUnquotedString
+-- Description: Converts a quoted string to an unquoted string
+--				"abc" -> abc
+-- -----------------------------------------------------------------
+function ToUnquotedString(x)
+	if string.sub(x, 1, 1) == '"' and string.sub(x, -1) == '"' then
+		return string.sub(x, 2, -2)
+	else
+		return x
+	end
 end

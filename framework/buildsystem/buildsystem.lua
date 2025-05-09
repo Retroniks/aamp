@@ -2,7 +2,9 @@ BuildSystem = {
 	units = {},
 	unit_stack = {},
 	targets = {},
+	target_names = {},
 	configs = {},
+	config_names = {},
 	projects = {},
 	workspaces = {},
 	use_hash_intermediate_path = false
@@ -669,10 +671,11 @@ function BuildSystem:Run()
 		print("buildsystem: usage: bam <parameter1>=<argument1> <parameter2>=<argument2> ...")
 		print("- config=<name>[,<name2>,...]        // configs to build")
 		print("- target=<name>[,<name2>,...]        // targets to build (omit for default target)")
-		print("- unit=<name>[,<name2>,...]          // units to build (omit to for all leaf units)")
+		print("- unit=<name>[,<name2>,...]          // units to build (omit for all leaf units)")
+		print("- arch=<name>[,<name2>,...]          // CPU architecture (use 'interactive' for interactive mode)")
 		print("- build.post_copy=<boolean>          // run post copy after build (default 1)")
 		print("")
-		print("- workspace=<name>[,<name2>,...]     // generate workspace (e.g. Visual Studio, VSCode). use 'interactive' for interactive mode")
+		print("- workspace=<name>[,<name2>,...]     // generate workspace for editors (use 'interactive' for interactive mode)")
 		print("- workspace.cwd=<boolean>            // use current directory as workspace root otherwise use script path (default 0)")
 		print("")
 		print("- info=<boolean>                     // print information about the current script file (default 0)")
@@ -692,6 +695,11 @@ function BuildSystem:Run()
 	-- Handle info scriptargs
 	if self:HandleInfoCommands() then
 		return
+	end
+
+	-- Handle interactive architecture selection
+	if ScriptArgs["arch"] == "interactive" then
+		ScriptArgs["arch"] = RequestChoice("> Select architecture", { "default", "sse", "avx", "avx2", "avx512" })
 	end
 
 	-- Workspace generation

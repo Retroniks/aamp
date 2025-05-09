@@ -60,9 +60,10 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 local function GenerateVisualStudioProject(workspace_path, project)
-	local default_filters = { "*.h", "*.inl", "*.c", "*.cpp", "*.lua", "*.natvis", "*.re" }
-
 	print("# Generating " .. vs_version_string .. " project: " .. project.name)
+
+	local default_filters = { "*.h", "*.inl", "*.c", "*.cpp", "*.lua", "*.natvis", "*.re" }
+	local arch_level = ScriptArgs["arch"] or "default"
 
 	-- Collect source files
 	local files = {}
@@ -92,8 +93,10 @@ local function GenerateVisualStudioProject(workspace_path, project)
 	vcxproj_xml:Write('<?xml version="1.0" encoding="utf-8"?>')
 	vcxproj_xml:WriteBeginBlock('<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">')
 	vcxproj_xml:WriteBeginBlock('<ItemGroup Label="ProjectConfigurations">')
-	for cid,config in pairs(BuildSystem.configs) do
-		for tid,target in pairs(BuildSystem.targets) do
+	for _,cid in ipairs(BuildSystem.config_names) do
+		local config = BuildSystem.configs[cid]
+		for _,tid in ipairs(BuildSystem.target_names) do
+			local target = BuildSystem.targets[tid]
 			vcxproj_xml:WriteBeginBlock('<ProjectConfiguration Include="%s-%s|x64">', config.name, target.name)
 			vcxproj_xml:Write('<Configuration>%s-%s</Configuration>', config.name, target.name)
 			vcxproj_xml:Write('<Platform>x64</Platform>', target.name)
@@ -118,8 +121,10 @@ local function GenerateVisualStudioProject(workspace_path, project)
 	vcxproj_xml:WriteEndBlock('</PropertyGroup>')
 
 	vcxproj_xml:Write('<Import Project="$(VCTargetsPath)\\Microsoft.Cpp.Default.props" />')
-	for cid,config in pairs(BuildSystem.configs) do
-		for tid,target in pairs(BuildSystem.targets) do
+	for _,cid in ipairs(BuildSystem.config_names) do
+		local config = BuildSystem.configs[cid]
+		for _,tid in ipairs(BuildSystem.target_names) do
+			local target = BuildSystem.targets[tid]
 			vcxproj_xml:WriteBeginBlock('<PropertyGroup Condition="\'$(Configuration)|$(Platform)\'==\'%s-%s|x64\'" Label="Configuration">', config.name, target.name)
 			vcxproj_xml:Write('<ConfigurationType>Makefile</ConfigurationType>')
 			vcxproj_xml:Write('<CharacterSet>Unicode</CharacterSet>')
@@ -134,8 +139,10 @@ local function GenerateVisualStudioProject(workspace_path, project)
 	local bam_exe_path = PathUtil.BamPathFull()
 	local script_path = PathUtil.ModuleFilenameFull()
 
-	for tid,target in pairs(BuildSystem.targets) do
-		for cid,config in pairs(BuildSystem.configs) do
+	for _,cid in ipairs(BuildSystem.config_names) do
+		local config = BuildSystem.configs[cid]
+		for _,tid in ipairs(BuildSystem.target_names) do
+			local target = BuildSystem.targets[tid]
 			local build_info = BuildSystem:GatherBuildInfo(target, config)
 
 			vcxproj_xml:WriteBeginBlock('<PropertyGroup Condition="\'$(Configuration)|$(Platform)\'==\'%s-%s|x64\'">', cid, tid)
@@ -148,6 +155,7 @@ local function GenerateVisualStudioProject(workspace_path, project)
 				cmd_base = cmd_base .. " config=" .. cid
 				cmd_base = cmd_base .. " target=" .. tid
 				cmd_base = cmd_base .. " unit=" .. PathFilename(project.target_unit.path)
+				cmd_base = cmd_base .. " arch=" .. arch_level
 				cmd_base = cmd_base .. " -s " .. script_path .. " --win-msvc-mode"
 
 				local cmd_build = cmd_base
@@ -249,8 +257,10 @@ local function GenerateVisualStudioSolution(workspace_path, vcxprojs)
 	sln_xml:WriteBeginBlock('Global')
 	sln_xml:WriteBeginBlock('GlobalSection(SolutionConfigurationPlatforms) = preSolution')
 
-	for cid,config in pairs(BuildSystem.configs) do
-		for tid,target in pairs(BuildSystem.targets) do
+	for _,cid in ipairs(BuildSystem.config_names) do
+		local config = BuildSystem.configs[cid]
+		for _,tid in ipairs(BuildSystem.target_names) do
+			local target = BuildSystem.targets[tid]
 			sln_xml:Write('%s|%s = %s|%s', config.name, target.name, config.name, target.name)
 		end
 	end
@@ -259,8 +269,10 @@ local function GenerateVisualStudioSolution(workspace_path, vcxprojs)
 	sln_xml:WriteBeginBlock('GlobalSection(ProjectConfigurationPlatforms) = postSolution')
 
 	for _,vcxproj in ipairs(vcxprojs) do
-		for cid,config in pairs(BuildSystem.configs) do
-			for tid,target in pairs(BuildSystem.targets) do
+		for _,cid in ipairs(BuildSystem.config_names) do
+			local config = BuildSystem.configs[cid]
+			for _,tid in ipairs(BuildSystem.target_names) do
+				local target = BuildSystem.targets[tid]
 				sln_xml:Write('{%s}.%s|%s.ActiveCfg = %s-%s|x64', vcxproj.guid, config.name, target.name, config.name, target.name)
 				if vcxproj.build then --and (InTable(tid, vcxproj.platforms) or tid == 'all') then
 					sln_xml:Write('{%s}.%s|%s.Build.0 = %s-%s|x64', vcxproj.guid, config.name, target.name, config.name, target.name)

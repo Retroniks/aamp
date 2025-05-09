@@ -20,6 +20,8 @@ local function GenerateVSCodeOSS_TasksJSON(workspace_path, vscode_path, project)
 	local file = TextWriter:Open(PathJoin(vscode_path, "tasks.json"))
 	local bam_exe_path = PathUtil.BamPathFull()
 	local script_path = PathUtil.ModuleFilenameFull()
+	local unit_name = PathFilename(project.target_unit.path)
+	local arch_level = ScriptArgs["arch"] or "default"
 
 	print("- writing file: " .. file.filename)
 
@@ -30,14 +32,16 @@ local function GenerateVSCodeOSS_TasksJSON(workspace_path, vscode_path, project)
 	local configuration_count = table.size(BuildSystem.configs) * table.size(BuildSystem.targets)
 	local configuration_index = 0
 
-	for cid,config in pairs(BuildSystem.configs) do
-		for tid,target in pairs(BuildSystem.targets) do
+	for _,cid in ipairs(BuildSystem.config_names) do
+		local config = BuildSystem.configs[cid]
+		for _,tid in ipairs(BuildSystem.target_names) do
+			local target = BuildSystem.targets[tid]
 			local is_default = config.name == "debug" and target.default
 
 			file:WriteBeginBlock('{')
 			file:Write('"label": "Build %s|%s",', config.name, target.name)
 			file:Write('"type": "shell",')
-			file:Write('"command": "%s config=%s target=%s -s %s",', bam_exe_path, config.name, target.name, script_path)
+			file:Write('"command": "%s -s %s config=%s target=%s unit=%s arch=%s",', bam_exe_path, script_path, config.name, target.name, unit_name, arch_level)
 			file:Write('"options": { "cwd": "%s" },', workspace_path)
 			file:Write('"group": { "kind": "build", "isDefault": %s },', tostring(is_default))
 			file:Write('"presentation": { "echo": false, "clear": true, "showReuseMessage": false, "reveal": "always", "revealProblems": "onProblem" },')
@@ -85,8 +89,10 @@ local function GenerateVSCodeOSS_LaunchJSON(workspace_path, vscode_path, project
 	local configuration_count = table.size(BuildSystem.configs) * table.size(BuildSystem.targets)
 	local configuration_index = 0
 
-	for cid,config in pairs(BuildSystem.configs) do
-		for tid,target in pairs(BuildSystem.targets) do
+	for _,cid in ipairs(BuildSystem.config_names) do
+		local config = BuildSystem.configs[cid]
+		for _,tid in ipairs(BuildSystem.target_names) do
+			local target = BuildSystem.targets[tid]
 			local build_info = BuildSystem:GatherBuildInfo(target, config)
 			local execlutable_name = project.target_unit.target_name .. target.settings.config_ext .. config.settings.config_ext
 
@@ -134,6 +140,8 @@ local function GenerateVSCode_TasksJSON(workspace_path, vscode_path, project)
 	local file = TextWriter:Open(PathJoin(vscode_path, "tasks.json"))
 	local bam_exe_path = PathUtil.BamPathFull()
 	local script_path = PathUtil.ModuleFilenameFull()
+	local unit_name = PathFilename(project.target_unit.path)
+	local arch_level = ScriptArgs["arch"] or "default"
 
 	local problem_matcher = nil
 	if family == "windows" then
@@ -170,7 +178,9 @@ local function GenerateVSCode_TasksJSON(workspace_path, vscode_path, project)
 				"-s",
 				"%s",
 				"config=${input:configName}",
-				"target=${input:targetName}"
+				"target=${input:targetName}",
+				"unit=%s",
+				"arch=%s"
 			],
 			"options": {
 				"cwd": "%s"
@@ -194,6 +204,8 @@ local function GenerateVSCode_TasksJSON(workspace_path, vscode_path, project)
 }]],
 	bam_exe_path,
 	script_path,
+	unit_name,
+	arch_level,
 	workspace_path,
 	problem_matcher
 	))
@@ -269,11 +281,13 @@ local function GenerateVSCode_CppPropertiesJSON(workspace_path, vscode_path, pro
 	local configuration_count = table.size(BuildSystem.configs) * table.size(BuildSystem.targets)
 	local configuration_index = 0
 
-	for cid,config in pairs(BuildSystem.configs) do
-		for tid,target in pairs(BuildSystem.targets) do
+	for _,cid in ipairs(BuildSystem.config_names) do
+		local config = BuildSystem.configs[cid]
+		for _,tid in ipairs(BuildSystem.target_names) do
+			local target = BuildSystem.targets[tid]
 			local build_info = BuildSystem:GatherBuildInfo(target, config)
 			local execlutable_name = project.target_unit.target_name .. target.settings.config_ext .. config.settings.config_ext
-			local compiler_path = target.settings.cc.exe_cxx
+			local compiler_path = ToUnquotedString(target.settings.cc.exe_cxx)
 
 			for i,v in ipairs(build_info.defines) do
 				build_info.defines[i] = '"' .. v .. '"'
@@ -291,7 +305,15 @@ local function GenerateVSCode_CppPropertiesJSON(workspace_path, vscode_path, pro
 			file:WriteEndBlock('},')
 			file:Write('"cStandard": "c11",')
 			file:Write('"cppStandard": "c++20",')
-			file:Write('"compilerPath": %s,', ToQuotedString(compiler_path))
+
+			if FileExists(compiler_path) then
+				file:Write('"compilerPath": "%s",', compiler_path)
+			elseif FileExists(PathJoin("/usr/bin/", compiler_path)) then
+				file:Write('"compilerPath": "%s",', PathJoin("/usr/bin/", compiler_path))
+			elseif FileExists(PathJoin("/usr/local/bin/", compiler_path)) then
+				file:Write('"compilerPath": "%s",', PathJoin("/usr/local/bin/", compiler_path))
+			end
+
 			file:Write('"defines": [ %s ],', table.concat(build_info.defines, ", "))
 			file:Write('"includePath": [ %s ]', table.concat(build_info.include_paths, ", "))
 

@@ -40,6 +40,7 @@ function BuildSystem:AddConfig(name, filename)
 	ImportConfig(filename)
 
 	self.configs[name] = config
+	table.insert(self.config_names, name) -- just to preserve order
 
 	Config = {}
 	ConfigHooks = {}

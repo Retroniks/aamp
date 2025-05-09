@@ -39,6 +39,7 @@ function BuildSystem:AddTarget(name, filename, default)
 	ImportTarget(filename)
 
 	self.targets[name] = target
+	table.insert(self.target_names, name) -- just to preserve order
 
 	Target = {}
 	TargetHooks = {}

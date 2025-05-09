@@ -19,13 +19,13 @@ function Target:Execute()
 	self.settings.cc.defines:Add("F_CPU_FEATURE_64BIT=1")
 	self.settings.cc.defines:Add("_FILE_OFFSET_BITS=64")
 
-	local arch_level = ScriptArgs["arch"] or "avx2"
+	local arch_level = ScriptArgs["arch"] or "default"
 	if arch_level == "sse" then 
 		self.settings.cc.flags:Add("-march=x86-64-v2")
 	elseif arch_level == "avx" then
 		self.settings.cc.flags:Add("-march=x86-64-v2")
 		self.settings.cc.flags:Add("-mavx")
-	elseif arch_level == "avx2" then
+	elseif arch_level == "avx2" or arch_level == "default" then
 		self.settings.cc.flags:Add("-march=x86-64-v3")
 	elseif arch_level == "avx512" then
 		self.settings.cc.flags:Add("-march=x86-64-v4")
