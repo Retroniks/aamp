@@ -60,6 +60,7 @@ void FAssertHandler(const char* pStatement, const char* pMessage, const char* pF
 
 #define F_ASSERT_ALIGNED_16(p)		F_ASSERT_MSG((pint(p) & 15) == 0, #p " is not 16-byte aligned")
 #define F_ASSERT_STATIC(p)			static_assert(p, #p)
+#define F_ASSERT_STATIC_MSG(p, m)	static_assert(p, m)
 
 // Unused
 #define F_UNUSED					[[maybe_unused]]
