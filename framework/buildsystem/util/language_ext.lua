@@ -69,8 +69,10 @@ end
 -- -----------------------------------------------------------------
 function string:split(delimiter)
 	local result = {}
-	for match in (self..delimiter):gmatch("(.-)"..delimiter) do
-		table.insert(result, match)
+	if self:len() > 0 then
+		for match in (self..delimiter):gmatch("(.-)"..delimiter) do
+			table.insert(result, match)
+		end
 	end
 	return result
 end

@@ -68,16 +68,15 @@ function Target:Execute()
 	self.settings.cc.defines:Add("__SSE4_1__")
 	self.settings.cc.defines:Add("__SSE4_2__")
 
-	local arch_level = ScriptArgs["arch"] or "default"
-	if arch_level == "sse" then 
-		self.settings.cc.flags:Add("/arch:SSE2")
-	elseif arch_level == "avx" then
-		self.settings.cc.flags:Add("/arch:AVX")
-	elseif arch_level == "avx2" or arch_level == "default" then
-		self.settings.cc.flags:Add("/arch:AVX2")
-	elseif arch_level == "avx512" then
+	if BuildSystem:CheckHint("arch:avx512") then
 		self.settings.cc.flags:Add("/arch:AVX512")
+	elseif BuildSystem:CheckHint("arch:avx2") then
+		self.settings.cc.flags:Add("/arch:AVX2")
+	elseif BuildSystem:CheckHint("arch:avx") then
+		self.settings.cc.flags:Add("/arch:AVX")
+	elseif BuildSystem:CheckHint("arch:sse4") then 
+		self.settings.cc.flags:Add("/arch:SSE2")
 	else
-		error("invalid architecture level: " .. arch_level)
+		self.settings.cc.flags:Add("/arch:AVX2") -- AVX2 is default
 	end
 end

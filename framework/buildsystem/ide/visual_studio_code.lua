@@ -21,7 +21,7 @@ local function GenerateVSCodeOSS_TasksJSON(workspace_path, vscode_path, project)
 	local bam_exe_path = PathUtil.BamPathFull()
 	local script_path = PathUtil.ModuleFilenameFull()
 	local unit_name = PathFilename(project.target_unit.path)
-	local arch_level = ScriptArgs["arch"] or "default"
+	local enabled_hints = BuildSystem:GetEnabledHintsString()
 
 	print("- writing file: " .. file.filename)
 
@@ -41,7 +41,7 @@ local function GenerateVSCodeOSS_TasksJSON(workspace_path, vscode_path, project)
 			file:WriteBeginBlock('{')
 			file:Write('"label": "Build %s|%s",', config.name, target.name)
 			file:Write('"type": "shell",')
-			file:Write('"command": "%s -s %s config=%s target=%s unit=%s arch=%s",', bam_exe_path, script_path, config.name, target.name, unit_name, arch_level)
+			file:Write('"command": "%s -s %s config=%s target=%s unit=%s hint=%s",', bam_exe_path, script_path, config.name, target.name, unit_name, enabled_hints)
 			file:Write('"options": { "cwd": "%s" },', workspace_path)
 			file:Write('"group": { "kind": "build", "isDefault": %s },', tostring(is_default))
 			file:Write('"presentation": { "echo": false, "clear": true, "showReuseMessage": false, "reveal": "always", "revealProblems": "onProblem" },')
@@ -141,7 +141,7 @@ local function GenerateVSCode_TasksJSON(workspace_path, vscode_path, project)
 	local bam_exe_path = PathUtil.BamPathFull()
 	local script_path = PathUtil.ModuleFilenameFull()
 	local unit_name = PathFilename(project.target_unit.path)
-	local arch_level = ScriptArgs["arch"] or "default"
+	local enabled_hints = BuildSystem:GetEnabledHintsString()
 
 	local problem_matcher = nil
 	if family == "windows" then
@@ -180,7 +180,7 @@ local function GenerateVSCode_TasksJSON(workspace_path, vscode_path, project)
 				"config=${input:configName}",
 				"target=${input:targetName}",
 				"unit=%s",
-				"arch=%s"
+				"hint=%s"
 			],
 			"options": {
 				"cwd": "%s"
@@ -205,7 +205,7 @@ local function GenerateVSCode_TasksJSON(workspace_path, vscode_path, project)
 	bam_exe_path,
 	script_path,
 	unit_name,
-	arch_level,
+	enabled_hints,
 	workspace_path,
 	problem_matcher
 	))

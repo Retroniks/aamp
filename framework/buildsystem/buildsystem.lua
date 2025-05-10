@@ -7,6 +7,8 @@ BuildSystem = {
 	config_names = {},					-- Array of config names to preserve order
 	project_array = {},					-- Array of projects
 	workspace_array = {},				-- Array of workspaces
+	hints = {},							-- All available build hints
+	enabled_hints = {},					-- All enabled build hints
 	use_hash_intermediate_path = false	-- Use hash for intermediate path instead of subdirectories
 }
 
@@ -77,6 +79,30 @@ local function IntermediateOutput(target, config)
 	return function(settings, input)
 		return PathJoin(config.output_directory, PathBase(PathFilename(input)) .. settings.config_ext)
 	end
+end
+
+-- -----------------------------------------------------------------
+-- Function:	AddHint
+-- Description: Hints can be used by targets and configs for anything
+-- -----------------------------------------------------------------
+function BuildSystem:AddHint(name)
+	self.hints[name] = true
+end
+
+-- -----------------------------------------------------------------
+-- Function:	CheckHint
+-- Description: N/A
+-- -----------------------------------------------------------------
+function BuildSystem:CheckHint(name)
+	return self.enabled_hints[name] == true
+end
+
+-- -----------------------------------------------------------------
+-- Function:	GetEnabledHintsString
+-- Description: N/A
+-- -----------------------------------------------------------------
+function BuildSystem:GetEnabledHintsString()
+	return table.concat(table.keys(self.enabled_hints), ",")
 end
 
 -- -----------------------------------------------------------------
@@ -176,7 +202,7 @@ function BuildSystem:DeoptimizeUnit(path, config)
 	if self.units[full_path] ~= nil then
 		self.units[full_path]:Deoptimize(config)
 	else
-		print("buildsystem: deoptimize: unit '" .. path .. "' does not exist")
+		print("buildsystem: warning: deoptimized unit '" .. path .. "' does not exist")
 	end
 end
 
@@ -216,7 +242,7 @@ local function GetConfigsToBuild(configs)
 		local split_configs = string.split(ScriptArgs["config"], ",")
 		for _,v in ipairs(split_configs) do
 			if configs[v] == nil then
-				print("buildsystem: config '" .. v .. "' does not exist")
+				print("buildsystem: error: config '" .. v .. "' does not exist")
 				return {}
 			end
 			table.insert(config_array, v)
@@ -237,7 +263,7 @@ local function GetTargetsToBuild(targets)
 		local split_targets = string.split(ScriptArgs["target"], ",")
 		for _,v in ipairs(split_targets) do
 			if targets[v] == nil then
-				print("buildsystem: target '" .. v .. "' does not exist")
+				print("buildsystem: error: target '" .. v .. "' does not exist")
 				return {}
 			end
 			table.insert(target_array, v)
@@ -291,7 +317,7 @@ local function GetUnitsToBuild(units)
 			if unit_path ~= nil then
 				table.insert(unit_array, unit_path)
 			else
-				print("buildsystem: no unit name or path matching '" .. unit_str .. "' found")
+				print("buildsystem: error: no unit name or path matching '" .. unit_str .. "' found")
 				return {}
 			end
 		end
@@ -316,19 +342,19 @@ end
 function BuildSystem:BuildUnits()
 	local input_config_array = GetConfigsToBuild(self.configs)
 	if #input_config_array == 0 then
-		print("buildsystem: syntax: config=<name>[,<name2>,...]")
+		print("buildsystem: to list accepted arguments use info=1")
 		return
 	end
 
 	local input_target_array = GetTargetsToBuild(self.targets)
 	if #input_target_array == 0 then
-		print("buildsystem: syntax: target=<name>[,<name2>,...] (or omit for default target)")
+		print("buildsystem: to list accepted arguments use info=1")
 		return
 	end
 
 	local input_unit_array = GetUnitsToBuild(self.units)
 	if #input_unit_array == 0 then
-		print("buildsystem: syntax: unit=<name>[,<name2>,...] (or omit to for all leaf units)")
+		print("buildsystem: to list accepted arguments use info=1")
 		return
 	end
 
@@ -563,8 +589,9 @@ function BuildSystem:HandleInfoCommands()
 			table.insert(project_names, project.name)
 		end
 
-		print("- targets: " .. table.concat(table.keys(self.targets), ", "))
 		print("- configs: " .. table.concat(table.keys(self.configs), ", "))
+		print("- targets: " .. table.concat(table.keys(self.targets), ", "))
+		print("- hints: " .. table.concat(table.keys(self.hints), ", "))
 		print("- units (leafs): " .. table.concat(leaf_units, ", "))
 		print("- units (dependencies): " .. table.size(self.units) - #leaf_units)
 		print("- projects: " .. table.concat(project_names, ", "))
@@ -677,8 +704,8 @@ function BuildSystem:Run()
 		print("- config=<name>[,<name2>,...]        // configs to build")
 		print("- target=<name>[,<name2>,...]        // targets to build (omit for default target)")
 		print("- unit=<name>[,<name2>,...]          // units to build (omit for all leaf units)")
-		print("- arch=<name>[,<name2>,...]          // CPU architecture (use 'interactive' for interactive mode)")
-		print("- build.post_copy=<boolean>          // run post copy after build (default 1)")
+		print("- hint=<name>[,<name2>,...]          // enable build hints")
+		print("- post_copy=<boolean>                // run post copy after build (default 1)")
 		print("")
 		print("- workspace=<name>[,<name2>,...]     // generate workspace for editors (use 'interactive' for interactive mode)")
 		print("- workspace.cwd=<boolean>            // use current directory as workspace root otherwise use script path (default 0)")
@@ -702,9 +729,18 @@ function BuildSystem:Run()
 		return
 	end
 
-	-- Handle interactive architecture selection
-	if ScriptArgs["arch"] == "interactive" then
-		ScriptArgs["arch"] = RequestChoice("> Select architecture", { "default", "sse", "avx", "avx2", "avx512" })
+	-- Handle hints
+	if ScriptArgs["hint"] then
+		local split_hints = string.split(ScriptArgs["hint"], ",")
+		self.enabled_hints = {}
+		for _,v in ipairs(split_hints) do
+			if not self.hints[v] then
+				print("buildsystem: error: hint '" .. v .. "' does not exist")
+				print("buildsystem: to list accepted arguments use info=1")
+				return
+			end
+			self.enabled_hints[v] = true
+		end
 	end
 
 	-- Workspace generation

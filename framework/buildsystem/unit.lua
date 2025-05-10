@@ -82,7 +82,7 @@ end
 -- -----------------------------------------------------------------
 local function DefaultPostBuild(self, output)
 	-- post copy
-	if self.executable and self.post_copy ~= nil and GetScriptArgBool("build.post_copy", true) then
+	if self.executable and self.post_copy ~= nil and GetScriptArgBool("post_copy", true) then
 		for _,postcopy in ipairs(self.post_copy) do
 			local dest = PathJoin(postcopy, PathFilename(output))
 			CopyFile(dest, output)

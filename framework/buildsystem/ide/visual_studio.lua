@@ -63,7 +63,6 @@ local function GenerateVisualStudioProject(workspace_path, project)
 	print("# Generating " .. vs_version_string .. " project: " .. project.name)
 
 	local default_filters = { "*.h", "*.inl", "*.c", "*.cpp", "*.lua", "*.natvis", "*.re" }
-	local arch_level = ScriptArgs["arch"] or "default"
 
 	-- Collect source files
 	local files = {}
@@ -138,6 +137,7 @@ local function GenerateVisualStudioProject(workspace_path, project)
 
 	local bam_exe_path = PathUtil.BamPathFull()
 	local script_path = PathUtil.ModuleFilenameFull()
+	local enabled_hints = BuildSystem:GetEnabledHintsString()
 
 	for _,cid in ipairs(BuildSystem.config_names) do
 		local config = BuildSystem.configs[cid]
@@ -155,7 +155,7 @@ local function GenerateVisualStudioProject(workspace_path, project)
 				cmd_base = cmd_base .. " config=" .. cid
 				cmd_base = cmd_base .. " target=" .. tid
 				cmd_base = cmd_base .. " unit=" .. PathFilename(project.target_unit.path)
-				cmd_base = cmd_base .. " arch=" .. arch_level
+				cmd_base = cmd_base .. " hint=" .. enabled_hints
 				cmd_base = cmd_base .. " -s " .. script_path .. " --win-msvc-mode"
 
 				local cmd_build = cmd_base
