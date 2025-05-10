@@ -307,7 +307,7 @@ local function GenerateVisualStudioWorkspace(workspace_path)
 	end
 
 	-- Generate the rest of the projects
-	for _,project in ipairs(BuildSystem.projects) do
+	for _,project in ipairs(BuildSystem.project_array) do
 		if project ~= default_project then
 			local vcxproj = GenerateVisualStudioProject(workspace_path, project)
 			table.insert(vcxprojs, vcxproj)

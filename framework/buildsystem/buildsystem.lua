@@ -1,13 +1,13 @@
 BuildSystem = {
-	units = {},
-	unit_stack = {},
-	targets = {},
-	target_names = {},
-	configs = {},
-	config_names = {},
-	projects = {},
-	workspaces = {},
-	use_hash_intermediate_path = false
+	units = {},							-- Unit dictionary
+	unit_stack = {},					-- Unit stack to keep track of the current unit in recursive adds
+	targets = {},						-- Target dictionary
+	target_names = {},					-- Array of target names to preserve order
+	configs = {},						-- Config dictionary
+	config_names = {},					-- Array of config names to preserve order
+	project_array = {},					-- Array of projects
+	workspace_array = {},				-- Array of workspaces
+	use_hash_intermediate_path = false	-- Use hash for intermediate path instead of subdirectories
 }
 
 Import("util/util.lua")
@@ -128,7 +128,7 @@ function BuildSystem:AddProject(name, source_path, user_filters, target_unit, de
 
 	TableLock(project)
 
-	table.insert(self.projects, project)
+	table.insert(self.project_array, project)
 end
 
 -- -----------------------------------------------------------------
@@ -140,6 +140,7 @@ end
 -- -----------------------------------------------------------------
 function BuildSystem:AddWorkspace(short_name, long_name, prompt, Generator)
 	local workspace = {
+		short_name = short_name,
 		long_name = long_name,
 		prompt = prompt,
 		Generator = Generator
@@ -147,8 +148,8 @@ function BuildSystem:AddWorkspace(short_name, long_name, prompt, Generator)
 
 	TableLock(workspace)
 
-	assert(self.workspaces[short_name] == nil, "Workspace '" .. short_name .. "' already exists")
-	self.workspaces[short_name] = workspace
+	assert(self.workspace_array[short_name] == nil, "workspace '" .. short_name .. "' already exists")
+	self.workspace_array[short_name] = workspace
 end
 
 -- -----------------------------------------------------------------
@@ -156,7 +157,7 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 function BuildSystem:GetDefaultProject()
-	for _,p in ipairs(self.projects) do
+	for _,p in ipairs(self.project_array) do
 		if p.default == true then
 			return p
 		end
@@ -183,16 +184,16 @@ end
 -- Function:	BuildDependencyList
 -- Description: Builds a list of dependencies for a given unit
 -- -----------------------------------------------------------------
-function BuildSystem:BuildDependencyList(unit, target)
+function BuildSystem:BuildDependencyArray(unit, target)
 	local list = {}
 	local list_set = {}
 
 	for _,dep_path in ipairs(unit.dependencies) do
 		local dep_unit = self.units[dep_path]
 		if dep_unit:IncludeInTarget(target) then
-			local subdep_list = BuildSystem:BuildDependencyList(dep_unit, target)
-			table.insert(subdep_list, dep_path)
-			for _,subdep_path in ipairs(subdep_list) do
+			local subdep_array = BuildSystem:BuildDependencyArray(dep_unit, target)
+			table.insert(subdep_array, dep_path)
+			for _,subdep_path in ipairs(subdep_array) do
 				if list_set[subdep_path] == nil then
 					list_set[subdep_path] = true
 					table.insert(list, subdep_path)
@@ -209,7 +210,7 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 local function GetConfigsToBuild(configs)
-	local config_list = {}
+	local config_array = {}
 
 	if ScriptArgs["config"] then
 		local split_configs = string.split(ScriptArgs["config"], ",")
@@ -218,11 +219,11 @@ local function GetConfigsToBuild(configs)
 				print("buildsystem: config '" .. v .. "' does not exist")
 				return {}
 			end
-			table.insert(config_list, v)
+			table.insert(config_array, v)
 		end
 	end
 
-	return config_list
+	return config_array
 end
 
 -- -----------------------------------------------------------------
@@ -230,7 +231,7 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 local function GetTargetsToBuild(targets)
-	local target_list = {}
+	local target_array = {}
 
 	if ScriptArgs["target"] then
 		local split_targets = string.split(ScriptArgs["target"], ",")
@@ -239,32 +240,32 @@ local function GetTargetsToBuild(targets)
 				print("buildsystem: target '" .. v .. "' does not exist")
 				return {}
 			end
-			table.insert(target_list, v)
+			table.insert(target_array, v)
 		end
 	else
 		for k,target in pairs(targets) do
 			if target.default == true then
-				table.insert(target_list, k)
+				table.insert(target_array, k)
 				print("buildsystem: using default target '" .. k .. "'")
 			end
 		end
 	end
 
-	return target_list
+	return target_array
 end
 
 -- -----------------------------------------------------------------
--- Function:	GetLeafUnitList
+-- Function:	GetLeafUnitArray
 -- Description: N/A
 -- -----------------------------------------------------------------
-local function GetLeafUnitList(units)
-	local leaf_unit_list = {}
+local function GetLeafUnitArray(units)
+	local leaf_units = {}
 	for path,unit in pairs(units) do
 		if unit.automatic == false then
-			table.insert(leaf_unit_list, path)
+			table.insert(leaf_units, path)
 		end
 	end
-	return leaf_unit_list
+	return leaf_units
 end
 
 -- -----------------------------------------------------------------
@@ -281,31 +282,31 @@ local function GetUnitsToBuild(units)
 		return nil
 	end
 
-	local unit_list = {}
+	local unit_array = {}
 
 	if ScriptArgs["unit"] then
 		local split_units = string.split(ScriptArgs["unit"], ",")
 		for _,unit_str in ipairs(split_units) do
 			local unit_path = FindMatchingUnit(unit_str)
 			if unit_path ~= nil then
-				table.insert(unit_list, unit_path)
+				table.insert(unit_array, unit_path)
 			else
 				print("buildsystem: no unit name or path matching '" .. unit_str .. "' found")
 				return {}
 			end
 		end
 	else
-		local leaf_unit_list = GetLeafUnitList(units)
-		for _,path in ipairs(leaf_unit_list) do
-			table.insert(unit_list, path)
+		local leaf_units = GetLeafUnitArray(units)
+		for _,path in ipairs(leaf_units) do
+			table.insert(unit_array, path)
 		end
 	end
 
-	table.sort(unit_list, function(a, b)
+	table.sort(unit_array, function(a, b)
 		return a < b
 	end)
 
-	return unit_list
+	return unit_array
 end
 
 -- -----------------------------------------------------------------
@@ -313,26 +314,26 @@ end
 -- Description: Builds all units in the build system
 -- -----------------------------------------------------------------
 function BuildSystem:BuildUnits()
-	local input_config_list = GetConfigsToBuild(self.configs)
-	if #input_config_list == 0 then
+	local input_config_array = GetConfigsToBuild(self.configs)
+	if #input_config_array == 0 then
 		print("buildsystem: syntax: config=<name>[,<name2>,...]")
 		return
 	end
 
-	local input_target_list = GetTargetsToBuild(self.targets)
-	if #input_target_list == 0 then
+	local input_target_array = GetTargetsToBuild(self.targets)
+	if #input_target_array == 0 then
 		print("buildsystem: syntax: target=<name>[,<name2>,...] (or omit for default target)")
 		return
 	end
 
-	local input_unit_list = GetUnitsToBuild(self.units)
-	if #input_unit_list == 0 then
+	local input_unit_array = GetUnitsToBuild(self.units)
+	if #input_unit_array == 0 then
 		print("buildsystem: syntax: unit=<name>[,<name2>,...] (or omit to for all leaf units)")
 		return
 	end
 
 	-- Build targets
-	for _,t in ipairs(input_target_list) do
+	for _,t in ipairs(input_target_array) do
 		-- Setup target
 		local target = self.targets[t]
 		target.settings = NewSettings()
@@ -347,22 +348,22 @@ function BuildSystem:BuildUnits()
 		-- Gather all units to build including dependencies
 		local unit_to_build = {}
 		local build_info_str = "buildsystem: building units '"
-		for i,path in ipairs(input_unit_list) do
+		for i,path in ipairs(input_unit_array) do
 			unit_to_build[path] = self.units[path]
-			local dep_list = self:BuildDependencyList(self.units[path], target)
-			for _,dep_path in ipairs(dep_list) do
+			local dep_array = self:BuildDependencyArray(self.units[path], target)
+			for _,dep_path in ipairs(dep_array) do
 				unit_to_build[dep_path] = self.units[dep_path]
 			end
 
 			build_info_str = build_info_str .. PathFilename(path)
-			if i < #input_unit_list then
+			if i < #input_unit_array then
 				build_info_str = build_info_str .. ", "
 			end
 		end
 
 		-- Print build information
-		build_info_str = build_info_str .. "' and " .. table.size(unit_to_build) - #input_unit_list .. " deps"
-		build_info_str = build_info_str .. " for target='" .. target.name .. "', config='" .. table.concat(input_config_list, ", ") .. "'"
+		build_info_str = build_info_str .. "' and " .. table.size(unit_to_build) - #input_unit_array .. " deps"
+		build_info_str = build_info_str .. " for target='" .. target.name .. "', config='" .. table.concat(input_config_array, ", ") .. "'"
 		print(build_info_str)
 
 		-- Initialize units
@@ -371,7 +372,7 @@ function BuildSystem:BuildUnits()
 		end
 
 		-- Build configs
-		for _,c in ipairs(input_config_list) do
+		for _,c in ipairs(input_config_array) do
 			-- Setup config
 			local config = self.configs[c]
 			config.output_directory = ".bam/" .. config.name .. "/" .. target.name
@@ -392,8 +393,8 @@ function BuildSystem:BuildUnits()
 					settings.dll.Output = IntermediateOutput(target, config)
 					settings.config_ext = target.settings.config_ext .. config.settings.config_ext
 
-					local dep_list = self:BuildDependencyList(unit, target)
-					for _,dep_path in ripairs(dep_list) do
+					local dep_array = self:BuildDependencyArray(unit, target)
+					for _,dep_path in ripairs(dep_array) do
 						local dep_unit = self.units[dep_path]
 						dep_unit:Patch(settings, target, config)
 					end
@@ -451,8 +452,8 @@ function BuildSystem:GatherBuildInfo(target, config)
 			local settings = config.settings:Copy()
 			settings.config_ext = target.settings.config_ext .. config.settings.config_ext
 
-			local dep_list = self:BuildDependencyList(unit, target)
-			for _,dep_path in ripairs(dep_list) do
+			local dep_array = self:BuildDependencyArray(unit, target)
+			for _,dep_path in ripairs(dep_array) do
 				local dep_unit = self.units[dep_path]
 				dep_unit:Patch(settings, target, config)
 			end
@@ -491,7 +492,7 @@ end
 -- Description: Generates workspace files for supported IDEs (e.g. Visual Studio, Visual Studio Code).
 -- -----------------------------------------------------------------
 function BuildSystem:GenerateWorkspace()
-	if #self.projects == 0 then
+	if #self.project_array == 0 then
 		print("buildsystem: no projects defined, no workspace generated")
 		return
 	end
@@ -505,7 +506,7 @@ function BuildSystem:GenerateWorkspace()
 
 	print("buildsystem: generating workspace in '" .. workspace_path .. "':")
 
-	local sorted_workspace_keys = table.keys(self.workspaces)
+	local sorted_workspace_keys = table.keys(self.workspace_array)
 	local arg = ScriptArgs["workspace"]
 	local print_help = arg == ""
 
@@ -516,7 +517,7 @@ function BuildSystem:GenerateWorkspace()
 		if interactive_mode then
 			-- Interactive mode
 			for _,k in ipairs(sorted_workspace_keys) do
-				local workspace = self.workspaces[k]
+				local workspace = self.workspace_array[k]
 				if workspace.prompt and Ask("> " .. workspace.prompt) then
 					workspace.Generator(workspace_path)
 				end
@@ -525,7 +526,7 @@ function BuildSystem:GenerateWorkspace()
 			-- From command-line argument
 			local workspace_keys = string.split(arg, ",")
 			for _,k in ipairs(workspace_keys) do
-				local workspace = self.workspaces[k]
+				local workspace = self.workspace_array[k]
 				if workspace ~= nil then
 					workspace.Generator(workspace_path)
 				else
@@ -543,7 +544,7 @@ function BuildSystem:GenerateWorkspace()
 		print("- 'interactive' = Interactive mode")
 
 		for _,k in ipairs(sorted_workspace_keys) do
-			print("- '" .. k .. "' = " .. self.workspaces[k].long_name)
+			print("- '" .. k .. "' = " .. self.workspace_array[k].long_name)
 		end
 	end
 end
@@ -556,17 +557,17 @@ function BuildSystem:HandleInfoCommands()
 	if GetScriptArgBool("info", false) then
 		print("buildsystem: printing information about the current script file")
 
-		local leaf_unit_list = GetLeafUnitList(self.units)
-		local project_list = {}
-		for _,project in ipairs(self.projects) do
-			table.insert(project_list, project.name)
+		local leaf_units = GetLeafUnitArray(self.units)
+		local project_names = {}
+		for _,project in ipairs(self.project_array) do
+			table.insert(project_names, project.name)
 		end
 
 		print("- targets: " .. table.concat(table.keys(self.targets), ", "))
 		print("- configs: " .. table.concat(table.keys(self.configs), ", "))
-		print("- units (leafs): " .. table.concat(leaf_unit_list, ", "))
-		print("- units (dependencies): " .. table.size(self.units) - #leaf_unit_list)
-		print("- projects: " .. table.concat(project_list, ", "))
+		print("- units (leafs): " .. table.concat(leaf_units, ", "))
+		print("- units (dependencies): " .. table.size(self.units) - #leaf_units)
+		print("- projects: " .. table.concat(project_names, ", "))
 
 		return true
 	end
@@ -601,8 +602,8 @@ function BuildSystem:HandleInfoCommands()
 	if GetScriptArgBool("info.leafs", false) then
 		print("buildsystem: listing leaf units")
 
-		local leaf_unit_list = GetLeafUnitList(self.units)
-		for _,path in ipairs(leaf_unit_list) do
+		local leaf_units = GetLeafUnitArray(self.units)
+		for _,path in ipairs(leaf_units) do
 			local unit = self.units[path]
 			io.write("- properties:")
 			if unit.executable == true then
@@ -639,8 +640,8 @@ function BuildSystem:HandleInfoCommands()
 			end
 		end
 
-		local leaf_unit_list = GetLeafUnitList(self.units)
-		for _,path in ipairs(leaf_unit_list) do
+		local leaf_units = GetLeafUnitArray(self.units)
+		for _,path in ipairs(leaf_units) do
 			local unit = self.units[path]
 			ListUnitDeps(unit, "")
 		end
@@ -651,7 +652,7 @@ function BuildSystem:HandleInfoCommands()
 	if GetScriptArgBool("info.projects", false) then
 		print("buildsystem: listing all projects")
 
-		for _,project in ipairs(self.projects) do
+		for _,project in ipairs(self.project_array) do
 			local str = string.format("- project name:'%s' target unit:'%s' source:'%s' user filters:'%s'", project.name, project.target_unit and project.target_unit.path or "", project.source_path, table.concat(project.user_filters, ","))
 			if project.default == true then
 				str = str .. " (default)"
