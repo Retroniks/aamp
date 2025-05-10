@@ -31,10 +31,10 @@ local function GetDirs(path, result)
 	while 1 do
 		local j = path:find('/', i, true)
 		if not j then
-			result[ path ] = 1
+			result[path] = 1
 			return
 		else
-			result[ path:sub(1, j - 1) ] = 1
+			result[path:sub(1, j - 1)] = 1
 			i = j + 1
 		end
 	end
@@ -197,14 +197,15 @@ local function GenerateVisualStudioProject(workspace_path, project)
 	filters_xml:Write('<?xml version="1.0" encoding="utf-8"?>')
 	filters_xml:WriteBeginBlock('<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">')
 
-	local dirs = {}
+	local dir_map = {}
 	for _,file in ipairs(files) do
 		local dir = PathDir(PathUtil.StripLeadingPath(project.source_path, file))
-		GetDirs(dir, dirs)
+		GetDirs(dir, dir_map)
 	end
+	local dirs = table.keys(dir_map)
 
 	filters_xml:WriteBeginBlock('<ItemGroup>')
-	for dir,_ in pairs(dirs) do
+	for _,dir in ipairs(dirs) do
 		if dir ~= "" then
 			filters_xml:WriteBeginBlock('<Filter Include="%s">', PathUtil.ToWindows(dir))
 			filters_xml:Write('<UniqueIdentifier>{%s}</UniqueIdentifier>', RandomGuid())

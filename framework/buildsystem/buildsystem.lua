@@ -476,6 +476,10 @@ function BuildSystem:GatherBuildInfo(target, config)
 		end
 	end
 
+	-- Sort
+	table.sort(build_info.defines)
+	table.sort(build_info.include_paths)
+
 	-- Restore print
 	print = builtin_print
 
