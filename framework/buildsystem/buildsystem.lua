@@ -113,9 +113,9 @@ function BuildSystem:AddProject(name, source_path, user_filters, target_unit, de
 	end
 
 	if default == true then
-		assert(target_unit ~= nil, "Default project must have a target unit")
-		assert(target_unit.executable, "Default project must be an executable")
-		assert(self:GetDefaultProject() == nil, "Only one project can be the default")
+		assert(target_unit ~= nil, "default project must have a target unit")
+		assert(target_unit.executable, "default project must be an executable")
+		assert(self:GetDefaultProject() == nil, "only one project can be the default")
 	end
 
 	local project = {

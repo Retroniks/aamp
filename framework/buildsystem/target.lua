@@ -1,6 +1,3 @@
-Target = {}
-TargetHooks = {}
-
 -- -----------------------------------------------------------------
 -- Function:	ImportTarget
 -- Description: N/A
@@ -9,7 +6,7 @@ function ImportTarget(filename)
 	local temp_target = Target
 	Target = {}
 	Import(filename)
-	table.insert(TargetHooks, Target)
+	table.insert(TargetArray, Target)
 	Target = temp_target
 end
 
@@ -19,28 +16,28 @@ end
 -- -----------------------------------------------------------------
 function BuildSystem:AddTarget(name, filename, default)
 	for _, target in pairs(self.targets) do
-		assert(name ~= target.name, "Target name already exists")
+		assert(name ~= target.name, "target name already exists")
 		if default then
-			assert(target.default == false, "Only one target can be the default")
+			assert(target.default == false, "only one target can be the default")
 		end
 	end
 
 	Target = {}
-	TargetHooks = {}
+	TargetArray = {}
+
+	ImportTarget(filename)
 
 	local target = {
 		name = name,
-		hooks = TargetHooks,
+		hooks = TargetArray,
 		default = default,
 		settings = {}
 	}
-
 	TableLock(target)
-	ImportTarget(filename)
 
 	self.targets[name] = target
 	table.insert(self.target_names, name) -- just to preserve order
 
-	Target = {}
-	TargetHooks = {}
+	Target = nil
+	TargetArray = nil
 end

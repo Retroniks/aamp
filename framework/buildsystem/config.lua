@@ -1,22 +1,18 @@
-Config = {}
-ConfigHooks = {}
-ConfigNames = {}
-
 -- -----------------------------------------------------------------
 -- Function:	ImportConfig
 -- Description: N/A
 -- -----------------------------------------------------------------
 function ImportConfig(filename)
 	-- Check for duplicate include
-	if table.contains(ConfigNames, filename) then
+	if ConfigIncluded[filename] then
 		return
 	end
 
 	local temp_config = Config
 	Config = {}
 	Import(filename)
-	table.insert(ConfigHooks, Config)
-	table.insert(ConfigNames, filename)
+	table.insert(ConfigArray, Config)
+	ConfigIncluded[filename] = true
 	Config = temp_config
 end
 
@@ -26,23 +22,23 @@ end
 -- -----------------------------------------------------------------
 function BuildSystem:AddConfig(name, filename)
 	Config = {}
-	ConfigHooks = {}
-	ConfigNames = {}
+	ConfigArray = {}
+	ConfigIncluded = {}
+
+	ImportConfig(filename)
 
 	local config = {
 		name = name,
-		hooks = ConfigHooks,
+		hooks = ConfigArray,
 		output_directory = "",
 		settings = {}
 	}
-
 	TableLock(config)
-	ImportConfig(filename)
 
 	self.configs[name] = config
 	table.insert(self.config_names, name) -- just to preserve order
 
-	Config = {}
-	ConfigHooks = {}
-	ConfigNames = {}
+	Config = nil
+	ConfigArray = nil
+	ConfigIncluded = nil
 end

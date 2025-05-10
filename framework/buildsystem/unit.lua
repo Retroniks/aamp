@@ -23,7 +23,7 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 local function DefaultPatch(self, settings, target, config)
-	assert(settings and target  and config)
+	assert(settings and target and config)
 
 	if self.static_library or self.shared_library then
 		local libfile = settings.lib.Output(settings, self.path)
@@ -43,7 +43,7 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 local function DefaultPatchLocal(self, settings, target, config)
-	assert(settings and target  and config)
+	assert(settings and target and config)
 
 	if self:IsDeoptimized(config.name) then
 		print("buildsystem: unit '" .. self.path .. "' is deoptimized in config '" .. config.name .. "'")

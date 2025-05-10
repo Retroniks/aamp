@@ -95,6 +95,6 @@ end
 -- -----------------------------------------------------------------
 function PathUtil.StripLeadingPath(leading_path, path)
 	leading_path = PathJoin(leading_path, "/")
-	assert(string.sub(path, 1, string.len(leading_path)) == leading_path, "Path '" .. path .. "' does not begin with the provided leading path '" .. leading_path .. "'")
+	assert(string.sub(path, 1, string.len(leading_path)) == leading_path, "path '" .. path .. "' does not begin with the provided leading path '" .. leading_path .. "'")
 	return string.sub(path, string.len(leading_path) + 1)
 end
