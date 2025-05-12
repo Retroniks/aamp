@@ -137,7 +137,7 @@ local function GenerateVisualStudioProject(workspace_path, project)
 
 	local bam_exe_path = PathUtil.BamPathFull()
 	local script_path = PathUtil.ModuleFilenameFull()
-	local enabled_hints = BuildSystem:GetEnabledHintsString()
+	local enabled_options = BuildSystem:GetEnabledOptionsString()
 
 	for _,cid in ipairs(BuildSystem.config_names) do
 		local config = BuildSystem.configs[cid]
@@ -155,7 +155,7 @@ local function GenerateVisualStudioProject(workspace_path, project)
 				cmd_base = cmd_base .. " config=" .. cid
 				cmd_base = cmd_base .. " target=" .. tid
 				cmd_base = cmd_base .. " unit=" .. PathFilename(project.target_unit.path)
-				cmd_base = cmd_base .. " hint=" .. enabled_hints
+				cmd_base = cmd_base .. " option=" .. enabled_options
 				cmd_base = cmd_base .. " -s " .. script_path .. " --win-msvc-mode"
 
 				local cmd_build = cmd_base

@@ -68,13 +68,13 @@ function Target:Execute()
 	self.settings.cc.defines:Add("__SSE4_1__")
 	self.settings.cc.defines:Add("__SSE4_2__")
 
-	if BuildSystem:CheckHint("arch:avx512") then
+	if BuildSystem:HasOption("arch:avx512") then
 		self.settings.cc.flags:Add("/arch:AVX512")
-	elseif BuildSystem:CheckHint("arch:avx2") then
+	elseif BuildSystem:HasOption("arch:avx2") then
 		self.settings.cc.flags:Add("/arch:AVX2")
-	elseif BuildSystem:CheckHint("arch:avx") then
+	elseif BuildSystem:HasOption("arch:avx") then
 		self.settings.cc.flags:Add("/arch:AVX")
-	elseif BuildSystem:CheckHint("arch:sse4") then 
+	elseif BuildSystem:HasOption("arch:sse4") then 
 		self.settings.cc.flags:Add("/arch:SSE2")
 	else
 		self.settings.cc.flags:Add("/arch:AVX2") -- AVX2 is default

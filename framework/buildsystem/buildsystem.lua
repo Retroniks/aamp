@@ -7,8 +7,8 @@ BuildSystem = {
 	config_names = {},					-- Array of config names to preserve order
 	project_array = {},					-- Array of projects
 	workspace_array = {},				-- Array of workspaces
-	hints = {},							-- All available build hints
-	enabled_hints = {},					-- All enabled build hints
+	options = {},						-- All available build options
+	enabled_options = {},				-- All enabled build options
 	use_hash_intermediate_path = false	-- Use hash for intermediate path instead of subdirectories
 }
 
@@ -82,27 +82,28 @@ local function IntermediateOutput(target, config)
 end
 
 -- -----------------------------------------------------------------
--- Function:	AddHint
--- Description: Hints can be used by targets and configs for anything
+-- Function:	AddOption
+-- Description: Options can be used by targets and configs for anything
 -- -----------------------------------------------------------------
-function BuildSystem:AddHint(name)
-	self.hints[name] = true
+function BuildSystem:AddOption(name)
+	self.options[name] = true
 end
 
 -- -----------------------------------------------------------------
--- Function:	CheckHint
+-- Function:	HasOption
 -- Description: N/A
 -- -----------------------------------------------------------------
-function BuildSystem:CheckHint(name)
-	return self.enabled_hints[name] == true
+function BuildSystem:HasOption(name)
+	assert(self.options[name] == true, "option '" .. name .. "' does not exist")
+	return self.enabled_options[name] == true
 end
 
 -- -----------------------------------------------------------------
--- Function:	GetEnabledHintsString
+-- Function:	GetEnabledOptionsString
 -- Description: N/A
 -- -----------------------------------------------------------------
-function BuildSystem:GetEnabledHintsString()
-	return table.concat(table.keys(self.enabled_hints), ",")
+function BuildSystem:GetEnabledOptionsString()
+	return table.concat(table.keys(self.enabled_options), ",")
 end
 
 -- -----------------------------------------------------------------
@@ -373,7 +374,7 @@ function BuildSystem:BuildUnits()
 
 		-- Gather all units to build including dependencies
 		local unit_to_build = {}
-		local build_info_str = "buildsystem: building units '"
+		local unit_info_string = ""
 		for i,path in ipairs(input_unit_array) do
 			unit_to_build[path] = self.units[path]
 			local dep_array = self:BuildDependencyArray(self.units[path], target)
@@ -381,16 +382,19 @@ function BuildSystem:BuildUnits()
 				unit_to_build[dep_path] = self.units[dep_path]
 			end
 
-			build_info_str = build_info_str .. PathFilename(path)
+			unit_info_string = unit_info_string .. PathFilename(path)
 			if i < #input_unit_array then
-				build_info_str = build_info_str .. ", "
+				unit_info_string = unit_info_string .. ", "
 			end
 		end
 
 		-- Print build information
-		build_info_str = build_info_str .. "' and " .. table.size(unit_to_build) - #input_unit_array .. " deps"
-		build_info_str = build_info_str .. " for target='" .. target.name .. "', config='" .. table.concat(input_config_array, ", ") .. "'"
-		print(build_info_str)
+		print(string.format("buildsystem: building units '%s' and %d deps using target='%s', config='%s', option='%s'",
+			unit_info_string,
+			table.size(unit_to_build) - #input_unit_array,
+			target.name,
+			table.concat(input_config_array, ", "),
+			self:GetEnabledOptionsString()))
 
 		-- Initialize units
 		for path,unit in pairs(unit_to_build) do
@@ -591,7 +595,7 @@ function BuildSystem:HandleInfoCommands()
 
 		print("- configs: " .. table.concat(table.keys(self.configs), ", "))
 		print("- targets: " .. table.concat(table.keys(self.targets), ", "))
-		print("- hints: " .. table.concat(table.keys(self.hints), ", "))
+		print("- options: " .. table.concat(table.keys(self.options), ", "))
 		print("- units (leafs): " .. table.concat(leaf_units, ", "))
 		print("- units (dependencies): " .. table.size(self.units) - #leaf_units)
 		print("- projects: " .. table.concat(project_names, ", "))
@@ -704,8 +708,7 @@ function BuildSystem:Run()
 		print("- config=<name>[,<name2>,...]        // configs to build")
 		print("- target=<name>[,<name2>,...]        // targets to build (omit for default target)")
 		print("- unit=<name>[,<name2>,...]          // units to build (omit for all leaf units)")
-		print("- hint=<name>[,<name2>,...]          // enable build hints")
-		print("- post_copy=<boolean>                // run post copy after build (default 1)")
+		print("- option=<name>[,<name2>,...]        // enable options")
 		print("")
 		print("- workspace=<name>[,<name2>,...]     // generate workspace for editors (use 'interactive' for interactive mode)")
 		print("- workspace.cwd=<boolean>            // use current directory as workspace root otherwise use script path (default 0)")
@@ -729,17 +732,17 @@ function BuildSystem:Run()
 		return
 	end
 
-	-- Handle hints
-	if ScriptArgs["hint"] then
-		local split_hints = string.split(ScriptArgs["hint"], ",")
-		self.enabled_hints = {}
-		for _,v in ipairs(split_hints) do
-			if not self.hints[v] then
-				print("buildsystem: error: hint '" .. v .. "' does not exist")
+	-- Handle options
+	if ScriptArgs["option"] then
+		local split_options = string.split(ScriptArgs["option"], ",")
+		self.enabled_options = {}
+		for _,v in ipairs(split_options) do
+			if not self.options[v] then
+				print("buildsystem: error: option '" .. v .. "' does not exist")
 				print("buildsystem: to list accepted arguments use info=1")
 				return
 			end
-			self.enabled_hints[v] = true
+			self.enabled_options[v] = true
 		end
 	end
 
@@ -754,6 +757,9 @@ function BuildSystem:Run()
 end
 
 TableLock(BuildSystem)
+
+-- Add default options
+BuildSystem:AddOption("no_post_copy")
 
 -- Import workspace generators after buildsystem is defined
 Import("ide/visual_studio.lua")
