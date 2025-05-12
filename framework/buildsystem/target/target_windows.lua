@@ -1,10 +1,6 @@
 ImportTarget("target_common.lua")
 
 function Target:Execute()
-	local function ToQuotedString(x)
-		return '"' .. x .. '"'
-	end
-
 	SetDriversCLMod(self.settings)
 
 	-- System paths
