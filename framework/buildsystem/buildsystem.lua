@@ -1,14 +1,14 @@
 BuildSystem = {
-	units = {},							-- Unit dictionary
-	unit_stack = {},					-- Unit stack to keep track of the current unit in recursive adds
-	targets = {},						-- Target dictionary
-	target_names = {},					-- Array of target names to preserve order
-	configs = {},						-- Config dictionary
-	config_names = {},					-- Array of config names to preserve order
-	project_array = {},					-- Array of projects
-	workspace_array = {},				-- Array of workspaces
-	options = {},						-- All available build options
-	enabled_options = {},				-- All enabled build options
+	units = {},							-- Unit table
+	unit_stack = {},					-- Unit stack array to keep track of the current unit in recursive adds
+	targets = {},						-- Target table
+	target_names = {},					-- Target name array to preserve order
+	configs = {},						-- Config table
+	config_names = {},					-- Config name array to preserve order
+	projects = {},						-- Project array
+	workspaces = {},					-- Workspace table
+	options = {},						-- Available build options table
+	enabled_options = {},				-- Enabled build options table
 	use_hash_intermediate_path = false	-- Use hash for intermediate path instead of subdirectories
 }
 
@@ -155,7 +155,7 @@ function BuildSystem:AddProject(name, source_path, user_filters, target_unit, de
 
 	TableLock(project)
 
-	table.insert(self.project_array, project)
+	table.insert(self.projects, project)
 end
 
 -- -----------------------------------------------------------------
@@ -175,8 +175,8 @@ function BuildSystem:AddWorkspace(short_name, long_name, prompt, Generator)
 
 	TableLock(workspace)
 
-	assert(self.workspace_array[short_name] == nil, "workspace '" .. short_name .. "' already exists")
-	self.workspace_array[short_name] = workspace
+	assert(self.workspaces[short_name] == nil, "workspace '" .. short_name .. "' already exists")
+	self.workspaces[short_name] = workspace
 end
 
 -- -----------------------------------------------------------------
@@ -184,7 +184,7 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 function BuildSystem:GetDefaultProject()
-	for _,p in ipairs(self.project_array) do
+	for _,p in ipairs(self.projects) do
 		if p.default == true then
 			return p
 		end
@@ -329,9 +329,7 @@ local function GetUnitsToBuild(units)
 		end
 	end
 
-	table.sort(unit_array, function(a, b)
-		return a < b
-	end)
+	table.sort(unit_array)
 
 	return unit_array
 end
@@ -522,7 +520,7 @@ end
 -- Description: Generates workspace files for supported IDEs (e.g. Visual Studio, Visual Studio Code).
 -- -----------------------------------------------------------------
 function BuildSystem:GenerateWorkspace()
-	if #self.project_array == 0 then
+	if #self.projects == 0 then
 		print("buildsystem: no projects defined, no workspace generated")
 		return
 	end
@@ -536,45 +534,32 @@ function BuildSystem:GenerateWorkspace()
 
 	print("buildsystem: generating workspace in '" .. workspace_path .. "':")
 
-	local sorted_workspace_keys = table.keys(self.workspace_array)
+	local workspace_keys = table.keys(self.workspaces)
 	local arg = ScriptArgs["workspace"]
-	local print_help = arg == ""
 
 	-- Generate
-	if not print_help then
-		local interactive_mode = arg == "interactive"
+	local interactive_mode = arg == "interactive"
 
-		if interactive_mode then
-			-- Interactive mode
-			for _,k in ipairs(sorted_workspace_keys) do
-				local workspace = self.workspace_array[k]
-				if workspace.prompt and Ask("> " .. workspace.prompt) then
-					workspace.Generator(workspace_path)
-				end
-			end
-		else
-			-- From command-line argument
-			local workspace_keys = string.split(arg, ",")
-			for _,k in ipairs(workspace_keys) do
-				local workspace = self.workspace_array[k]
-				if workspace ~= nil then
-					workspace.Generator(workspace_path)
-				else
-					print("buildsystem: unknown workspace target '" .. k .. "'")
-					print_help = true
-					break
-				end
+	if interactive_mode then
+		-- Interactive mode
+		for _,k in ipairs(workspace_keys) do
+			local workspace = self.workspaces[k]
+			if workspace.prompt and Ask("> " .. workspace.prompt) then
+				workspace.Generator(workspace_path)
 			end
 		end
-	end
-
-	-- Print help if anything went wrong
-	if print_help then
-		print("buildsystem: listing workspace targets")
-		print("- 'interactive' = Interactive mode")
-
-		for _,k in ipairs(sorted_workspace_keys) do
-			print("- '" .. k .. "' = " .. self.workspace_array[k].long_name)
+	else
+		-- From command-line argument
+		local workspace_keys = string.split(arg, ",")
+		for _,k in ipairs(workspace_keys) do
+			local workspace = self.workspaces[k]
+			if workspace ~= nil then
+				workspace.Generator(workspace_path)
+			else
+				print("buildsystem: unknown workspace target '" .. k .. "'")
+				print("buildsystem: to list accepted arguments use info.workspace=1")
+				break
+			end
 		end
 	end
 end
@@ -589,7 +574,7 @@ function BuildSystem:HandleInfoCommands()
 
 		local leaf_units = GetLeafUnitArray(self.units)
 		local project_names = {}
-		for _,project in ipairs(self.project_array) do
+		for _,project in ipairs(self.projects) do
 			table.insert(project_names, project.name)
 		end
 
@@ -599,58 +584,55 @@ function BuildSystem:HandleInfoCommands()
 		print("- units (leafs): " .. table.concat(leaf_units, ", "))
 		print("- units (dependencies): " .. table.size(self.units) - #leaf_units)
 		print("- projects: " .. table.concat(project_names, ", "))
+		print("- workspaces: " .. table.concat(table.keys(self.workspaces), ", "))
 
 		return true
 	end
 
-	if GetScriptArgBool("info.units", false) then
+	if GetScriptArgBool("info.unit", false) then
 		print("buildsystem: listing all units")
 
 		for path,unit in pairs(self.units) do
-			io.write("- properties:")
+			unit:Init()
+
+			local properties = {}
 			if unit.automatic then
-				io.write(" [automatic]")
+				table.insert(properties, "automatic")
 			end
 			if unit.executable then
-				io.write(" [executable]")
-			end
-			if unit.library then
-				io.write(" [library]")
+				table.insert(properties, "executable")
 			end
 			if unit.static_library then
-				io.write(" [static library]")
+				table.insert(properties, "static_library")
 			end
 			if unit.dynamic_library then
-				io.write(" [dynamic library]")
+				table.insert(properties, "dynamic_library")
 			end
-			io.write(", path:'" .. path .. "'")
-			io.write("\n")
+			print("properties:'" .. table.concat(properties, " ") .. "', path:'" .. path .. "'")
 		end
 
 		return true
 	end
 
-	if GetScriptArgBool("info.leafs", false) then
+	if GetScriptArgBool("info.leaf", false) then
 		print("buildsystem: listing leaf units")
 
 		local leaf_units = GetLeafUnitArray(self.units)
 		for _,path in ipairs(leaf_units) do
 			local unit = self.units[path]
-			io.write("- properties:")
-			if unit.executable == true then
-				io.write(" [executable]")
+			unit:Init()
+
+			local properties = {}
+			if unit.executable then
+				table.insert(properties, "executable")
 			end
-			if unit.library == true then
-				io.write(" [library]")
+			if unit.static_library then
+				table.insert(properties, "static_library")
 			end
-			if unit.static_library == true then
-				io.write(" [static library]")
+			if unit.dynamic_library then
+				table.insert(properties, "dynamic_library")
 			end
-			if unit.dynamic_library == true then
-				io.write(" [dynamic library]")
-			end
-			io.write(", path:'" .. path .. "'")
-			io.write("\n")
+			print("properties:'" .. table.concat(properties, " ") .. "', path:'" .. path .. "'")
 		end
 
 		return true
@@ -680,15 +662,27 @@ function BuildSystem:HandleInfoCommands()
 		return true
 	end
 
-	if GetScriptArgBool("info.projects", false) then
+	if GetScriptArgBool("info.project", false) then
 		print("buildsystem: listing all projects")
 
-		for _,project in ipairs(self.project_array) do
-			local str = string.format("- project name:'%s' target unit:'%s' source:'%s' user filters:'%s'", project.name, project.target_unit and project.target_unit.path or "", project.source_path, table.concat(project.user_filters, ","))
+		for _,project in ipairs(self.projects) do
+			local str = string.format("- name:'%s', target unit:'%s', source:'%s', user filters:'%s'", project.name, project.target_unit and project.target_unit.path or "", project.source_path, table.concat(project.user_filters, ","))
 			if project.default == true then
 				str = str .. " (default)"
 			end
 			print(str)
+		end
+
+		return true
+	end
+
+	if GetScriptArgBool("info.workspace", false) then
+		print("buildsystem: listing workspace targets")
+		print("- 'interactive' = Interactive mode")
+	
+		local workspace_keys = table.keys(self.workspaces)
+		for _,k in ipairs(workspace_keys) do
+			print("- '" .. k .. "' = " .. self.workspaces[k].long_name)
 		end
 
 		return true
@@ -708,16 +702,17 @@ function BuildSystem:Run()
 		print("- config=<name>[,<name2>,...]        // configs to build")
 		print("- target=<name>[,<name2>,...]        // targets to build (omit for default target)")
 		print("- unit=<name>[,<name2>,...]          // units to build (omit for all leaf units)")
-		print("- option=<name>[,<name2>,...]        // enable options")
+		print("- option=<name>[,<name2>,...]        // enable options (to list accepted options use info=1)")
 		print("")
-		print("- workspace=<name>[,<name2>,...]     // generate workspace for editors (use 'interactive' for interactive mode)")
+		print("- workspace=<name>[,<name2>,...]     // generate workspace for editors (to list accepted options use info.workspace=1)")
 		print("- workspace.cwd=<boolean>            // use current directory as workspace root otherwise use script path (default 0)")
 		print("")
-		print("- info=<boolean>                     // print information about the current script file (default 0)")
-		print("- info.deps=<boolean>                // print unit dependency tree (default 0)")
-		print("- info.units=<boolean>               // list all units (default 0)")
-		print("- info.leafs=<boolean>               // list all leaf units (default 0)")
-		print("- info.projects=<boolean>            // list all projects (default 0)")
+		print("- info=<boolean>                     // print information about the current script file")
+		print("- info.deps=<boolean>                // print unit dependency tree")
+		print("- info.unit=<boolean>                // list all units")
+		print("- info.leaf=<boolean>                // list all leaf units")
+		print("- info.project=<boolean>             // list all projects")
+		print("- info.workspace=<boolean>           // list all workspaces")
 		return
 	end
 
