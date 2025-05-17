@@ -17,10 +17,18 @@ F_CLASS_REGISTER(FMessageBox);
 // ----------------------------------------------------------------
 int FMessageBox::Open(FUserInterface* pUI, const FMessageBoxParams& Params)
 {
+	// Save focused widget
+	const FWeakPtr<FWidget> FocusedWidget = pUI->GetFocusedWidget();
+
+	// Create message box
 	FSharedPtr<FMessageBox> MessageBox = pUI->InstanceLayout("ui_messagebox");
 	MessageBox->ApplyParams(Params);
 	MessageBox->OpenWindow(Params.m_LayerLayout, nullptr, FLayer::LAYERSIZERULE_FILL, FLayer::FLAG_MODAL | FLayer::FLAG_DIM_BACKGROUND | FLayer::FLAG_ANIMATE, true);
 
+	// Restore focused widget
+	pUI->SetFocusedWidget(FocusedWidget.Lock());
+
+	// Handle return code
 	if (MessageBox->GetReturnCode() == FPopupWindow::RETURNCODE_OK)
 		return MessageBox->m_iSelectedOption;
 	else
