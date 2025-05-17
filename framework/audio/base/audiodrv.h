@@ -10,10 +10,10 @@
 #include <framework/driver/devicedriver.h>
 #include <framework/audio/base/mixer/mixer.h>
 
-class FAudioMixer;
-
 // Constants
-const int F_AUDIO_MAX_CHANNELS = 2;
+constexpr int F_AUDIO_DEFAULT_API	= -1;
+constexpr int F_AUDIO_DEFAULT_RATE	= 0;
+constexpr int F_AUDIO_MAX_CHANNELS	= 2;
 
 // ----------------------------------------------------------------
 // Struct:		FAudioApiInfo
@@ -35,8 +35,10 @@ struct FAudioInitInfo
 {
 	// Number of channels
 	int m_nChannels = 2;
-	// Backend API to use, -1 for default
-	int m_PlatformAPI = -1;
+	// Sample rate
+	int m_SampleRate = F_AUDIO_DEFAULT_RATE;
+	// Backend API to use
+	int m_PlatformAPI = F_AUDIO_DEFAULT_API;
 };
 
 // ----------------------------------------------------------------

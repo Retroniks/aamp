@@ -94,7 +94,7 @@ bool FAudioDriver_MiniAudio::Install(const FAudioInitInfo& InitInfo)
 	ma_device_config DeviceConfig = ma_device_config_init(ma_device_type_playback);
 	DeviceConfig.noClip = true;
 	DeviceConfig.noFixedSizedCallback = true;
-	DeviceConfig.sampleRate = 0;
+	DeviceConfig.sampleRate = InitInfo.m_SampleRate == F_AUDIO_DEFAULT_RATE ? 0 : InitInfo.m_SampleRate;
 	DeviceConfig.playback.format = ma_format_f32;
 	DeviceConfig.playback.channels = InitInfo.m_nChannels;
 	DeviceConfig.playback.shareMode = bExclusive ? ma_share_mode_exclusive : ma_share_mode_shared;
@@ -203,12 +203,15 @@ FArray<FAudioApiInfo> FAudioDriver_MiniAudio::EnumerateAPI() const
 // ----------------------------------------------------------------
 ma_backend FAudioDriver_MiniAudio::GetBackend(const FAudioInitInfo& InitInfo, bool& bOutExclusive)
 {
-	const int iBackend = InitInfo.m_PlatformAPI & (F_MINIAUDIO_EXLUSIVE_BIT - 1);
-
-	if (iBackend >= 0 && iBackend < ma_backend_null)
+	if (InitInfo.m_PlatformAPI != F_AUDIO_DEFAULT_API)
 	{
-		bOutExclusive = (InitInfo.m_PlatformAPI & F_MINIAUDIO_EXLUSIVE_BIT) != 0;
-		return ma_backend(iBackend);
+		const int iBackend = InitInfo.m_PlatformAPI & (F_MINIAUDIO_EXLUSIVE_BIT - 1);
+
+		if (iBackend >= 0 && iBackend < ma_backend_null)
+		{
+			bOutExclusive = (InitInfo.m_PlatformAPI & F_MINIAUDIO_EXLUSIVE_BIT) != 0;
+			return ma_backend(iBackend);
+		}
 	}
 
 	bOutExclusive = false;

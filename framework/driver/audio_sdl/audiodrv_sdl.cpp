@@ -94,8 +94,12 @@ bool FAudioDriver_SDL::Install(const FAudioInitInfo& InitInfo)
 	// Set desired audio spec
 	SDL_AudioSpec AudioSpec;
 	SDL_GetAudioDeviceFormat(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &AudioSpec, nullptr);
+
 	AudioSpec.format = SDL_AUDIO_F32;
 	AudioSpec.channels = InitInfo.m_nChannels;
+
+	if (InitInfo.m_SampleRate != F_AUDIO_DEFAULT_RATE)
+		AudioSpec.freq = InitInfo.m_SampleRate;
 
 	// Open device
 	m_pStream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &AudioSpec, SDLAudioCallback, this );

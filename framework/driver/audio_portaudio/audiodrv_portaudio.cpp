@@ -134,7 +134,8 @@ bool FAudioDriver_PortAudio::Install(const FAudioInitInfo& InitInfo)
 		}
 #endif
 
-		const PaError ErrorCode = Pa_OpenStream(&m_pStream, 0, &StreamParams, pDeviceInfo->defaultSampleRate, paFramesPerBufferUnspecified, paClipOff, PortAudioCallback, this);
+		const double SampleRate = InitInfo.m_SampleRate == F_AUDIO_DEFAULT_RATE ? pDeviceInfo->defaultSampleRate : double(InitInfo.m_SampleRate);
+		const PaError ErrorCode = Pa_OpenStream(&m_pStream, 0, &StreamParams, SampleRate, paFramesPerBufferUnspecified, paClipOff, PortAudioCallback, this);
 		if (ErrorCode != paNoError)
 		{
 			FLog::Error("[PortAudioDrv] Pa_OpenStream failed with error message '%s'", Pa_GetErrorText(ErrorCode));
@@ -266,13 +267,16 @@ FArray<FAudioApiInfo> FAudioDriver_PortAudio::EnumerateAPI() const
 // ----------------------------------------------------------------
 PaHostApiIndex FAudioDriver_PortAudio::GetHostApiIndex(const FAudioInitInfo& InitInfo, bool& bOutExclusive)
 {
-	const auto nHostApi = Pa_GetHostApiCount();
-	const auto iHostApi = InitInfo.m_PlatformAPI & (F_PORTAUDIO_EXLUSIVE_BIT - 1);
-
-	if (iHostApi >= 0 && iHostApi < nHostApi)
+	if (InitInfo.m_PlatformAPI != F_AUDIO_DEFAULT_API)
 	{
-		bOutExclusive = (InitInfo.m_PlatformAPI & F_PORTAUDIO_EXLUSIVE_BIT) != 0;
-		return PaHostApiIndex(iHostApi);
+		const auto nHostApi = Pa_GetHostApiCount();
+		const auto iHostApi = InitInfo.m_PlatformAPI & (F_PORTAUDIO_EXLUSIVE_BIT - 1);
+
+		if (iHostApi >= 0 && iHostApi < nHostApi)
+		{
+			bOutExclusive = (InitInfo.m_PlatformAPI & F_PORTAUDIO_EXLUSIVE_BIT) != 0;
+			return PaHostApiIndex(iHostApi);
+		}
 	}
 
 	bOutExclusive = false;
