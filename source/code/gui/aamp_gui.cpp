@@ -527,7 +527,6 @@ void AModulePlayerGUIApp::ApplyPreferences()
 void AModulePlayerGUIApp::RestorePreferences()
 {
 	m_Preferences = m_DefaultPreferences;
-	m_MainFrame->InvokeEvent("MainFrame:OnPreferencesRestored");
 }
 
 // ----------------------------------------------------------------
@@ -545,6 +544,10 @@ void AModulePlayerGUIApp::PopulateAudioAPIList(FArray<FString>& APIList) const
 		for (const auto& API : PlatformAPIs)
 			APIList.PushBack(API.m_Name);
 	}
+	else
+	{
+		APIList = { "<error>" };
+	}
 }
 
 // ----------------------------------------------------------------
@@ -553,13 +556,19 @@ void AModulePlayerGUIApp::PopulateAudioAPIList(FArray<FString>& APIList) const
 // ----------------------------------------------------------------
 bool AModulePlayerGUIApp::ApplyAudioDriverChanges()
 {
+	const int aSampleRates[] = { F_AUDIO_DEFAULT_RATE, 44100, 48000, 96000, 192000 };
+
 	const auto DecodeBufferSize = m_Preferences.ReturnPropertyValue<int>("DECODEBUFFERSIZE");
 	const bool bDecodeBufferSizeChanged = DecodeBufferSize != FAudioDecodeBuffer::GetGlobalDecodeBufferSize();
 
 	const auto iAudioDriver = m_Preferences.ReturnPropertyValue<int>("DRIVER");
+	const auto iAudioRate = m_Preferences.ReturnPropertyValue<int>("SAMPLERATE");
 	auto iAudioAPI = m_Preferences.ReturnPropertyValue<int>("API");
 
-	if (m_AudioDriver && g_aAudioDrivers[iAudioDriver] == m_AudioDriver->GetClassName() && iAudioAPI == m_iLastAudioAPI && !bDecodeBufferSizeChanged)
+	if (m_AudioDriver && g_aAudioDrivers[iAudioDriver] == m_AudioDriver->GetClassName() &&
+		iAudioAPI == m_iLastAudioAPI &&
+		iAudioRate == m_iLastAudioRate &&
+		!bDecodeBufferSizeChanged)
 	{
 		// Nothing changed
 		return true;
@@ -573,6 +582,7 @@ bool AModulePlayerGUIApp::ApplyAudioDriverChanges()
 	}
 
 	m_iLastAudioAPI = iAudioAPI;
+	m_iLastAudioRate = iAudioRate;
 
 	// Notify mainframe that audio is shuting down
 	m_MainFrame->OnShutdownAudio();
@@ -587,6 +597,8 @@ bool AModulePlayerGUIApp::ApplyAudioDriverChanges()
 		return false;
 
 	FAudioInitInfo AudioInitInfo;
+	if (iAudioRate >= 0 && iAudioRate < F_STATICARRAYLENGTH(aSampleRates))
+		AudioInitInfo.m_SampleRate = aSampleRates[iAudioRate];
 
 	if (iAudioAPI > 0)
 	{

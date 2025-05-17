@@ -44,6 +44,8 @@ bool APreferences::Event_Restore(FUserInterface*, const FSharedPtr<FWidgetEvent>
 
 	PopulateAll();
 
+	InvokeEvent("MainFrame:OnPreferencesRestored");
+
 	return true;
 }
 

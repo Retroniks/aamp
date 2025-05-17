@@ -604,9 +604,13 @@ void AMainFrame::OpenPopup(const FString& Message)
 // ----------------------------------------------------------------
 void AMainFrame::ClosePopup()
 {
-	GetUserInterface()->LockMutex();
-	m_Popup->CloseWindow(FPopupWindow::RETURNCODE_OK);
-	GetUserInterface()->UnlockMutex();
+	if (m_Popup)
+	{
+		GetUserInterface()->LockMutex();
+		m_Popup->CloseWindow(FPopupWindow::RETURNCODE_OK);
+		m_Popup.Reset();
+		GetUserInterface()->UnlockMutex();
+	}
 }
 
 // ----------------------------------------------------------------

@@ -4,19 +4,10 @@ sequential:
 	"Value": int "1",
 	"bHidden": bool "true"
 },
+// Device
 sequential:
 {
-	"Key": "Theme",
-	"Value": int "0",
-	"bHidden": bool "true",
-
-	"Widget":
-	{
-		"Type": "ComboBox",
-		"Values": [
-			"Default"
-		]
-	}
+	"Key": "Device"
 },
 sequential:
 {
@@ -40,6 +31,38 @@ sequential:
 		"Name": "Preferences.AudioAPI",
 		"Type": "ComboBox",
 		"Values": [ "Dummy" ]
+	}
+},
+sequential:
+{
+	"Key": "SampleRate",
+	"DisplayName": "Preferred Rate",
+	"Value": int "0",
+
+	"Widget":
+	{
+		"Name": "Preferences.AudioSampleRate",
+		"Type": "ComboBox",
+		"Values": [ "Auto", "44100", "48000", "96000", "192000" ]
+	}
+},
+// Apperence
+sequential:
+{
+	"Key": "Appearance"
+},
+sequential:
+{
+	"Key": "Theme",
+	"Value": int "0",
+	"bHidden": bool "true",
+
+	"Widget":
+	{
+		"Type": "ComboBox",
+		"Values": [
+			"Default"
+		]
 	}
 },
 sequential:
@@ -99,7 +122,7 @@ sequential:
 // XM
 sequential:
 {
-	"Key": "XM"
+	"Key": "XM (FastTracker II)"
 },
 sequential:
 {
@@ -110,7 +133,7 @@ sequential:
 // S3M
 sequential:
 {
-	"Key": "S3M"
+	"Key": "S3M (ScreamTracker 3)"
 },
 sequential:
 {

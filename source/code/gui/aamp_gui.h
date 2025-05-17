@@ -92,6 +92,7 @@ private:
 	fp32 m_VolumeDecoderDB = 0.0f; // dB
 
 	int m_iLastAudioAPI = 0;
+	int m_iLastAudioRate = 0;
 	int m_MaxFPSInFocus = 0;
 	int m_MaxFPSNotInFocus = 0;
 };
