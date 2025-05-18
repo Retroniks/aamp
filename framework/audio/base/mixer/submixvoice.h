@@ -36,7 +36,7 @@ public:
 	uint GetFramesPerBeat(int SampleRate) const { return (SampleRate * 5 + m_Tempo) / (m_Tempo * 2); }
 
 private:
-	uint m_Tempo = 0;
+	uint m_Tempo = 120;
 };
 
 // ----------------------------------------------------------------
