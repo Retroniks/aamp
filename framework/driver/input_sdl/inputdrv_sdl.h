@@ -17,8 +17,8 @@ class FInputDriver_SDL : public FInputDriver
 public:
 	~FInputDriver_SDL() { Uninstall(); }
 
-	virtual bool Install(int Flags) override;
-	virtual void Uninstall() override { }
+	virtual bool Install(uint Flags) override;
+	virtual void Uninstall() override;
 
 	virtual void StartTextInput() override { }
 	virtual void StopTextInput() override { }
@@ -29,4 +29,7 @@ public:
 	virtual void OnSystemUpdate(const FStepInfo&) override;
 
 	bool HandleSDLEvent(const union SDL_Event&);
+
+private:
+	uint m_SDLSubSystems = 0;
 };

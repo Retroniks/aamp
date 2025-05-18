@@ -96,15 +96,35 @@ static int TranslateSDLScanCode(SDL_Scancode Scancode)
 // Function:	Install
 // Description: N/A
 // ----------------------------------------------------------------
-bool FInputDriver_SDL::Install(int Flags)
+bool FInputDriver_SDL::Install(uint Flags)
 {
-	if (Flags & F_INPUT_FLAG_GAMEPAD)
-		SDL_Init(SDL_INIT_GAMEPAD);
+	m_SDLSubSystems = SDL_INIT_EVENTS;
 
-	if (Flags & F_INPUT_FLAG_FOCUS_CLICKTHROUGH)
-		SDL_SetHint(SDL_HINT_MOUSE_FOCUS_CLICKTHROUGH, "1");
+	if (Flags & F_INPUT_FLAG_GAMEPAD)
+		m_SDLSubSystems |= SDL_INIT_GAMEPAD;
+
+	SDL_SetHint(SDL_HINT_MOUSE_FOCUS_CLICKTHROUGH, Flags & F_INPUT_FLAG_FOCUS_CLICKTHROUGH ? "1" : "0");
+
+	if (SDL_InitSubSystem(m_SDLSubSystems) == false)
+	{
+		FLog::Error("[FInputDriver_SDL] SDL_InitSubSystem(%d) failed with error message '%s'", m_SDLSubSystems, SDL_GetError());
+		return false;
+	}
 
 	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Uninstall
+// Description: N/A
+// ----------------------------------------------------------------
+void FInputDriver_SDL::Uninstall()
+{
+	if (m_SDLSubSystems)
+	{
+		SDL_QuitSubSystem(m_SDLSubSystems);
+		m_SDLSubSystems = 0;
+	}
 }
 
 // ----------------------------------------------------------------

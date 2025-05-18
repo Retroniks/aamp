@@ -85,9 +85,9 @@ bool FAudioDriver_SDL::Install(const FAudioInitInfo& InitInfo)
 	}
 
 	// Init SDL audio subsystem
-	if (SDL_Init(SDL_INIT_AUDIO) == false)
+	if (SDL_InitSubSystem(SDL_INIT_AUDIO) == false)
 	{
-		FLog::Error("[SDLAudioDrv] SDL_Init(SDL_INIT_AUDIO) failed with error message '%s'", SDL_GetError());
+		FLog::Error("[SDLAudioDrv] SDL_InitSubSystem(SDL_INIT_AUDIO) failed with error message '%s'", SDL_GetError());
 		return false;
 	}
 
@@ -128,10 +128,15 @@ bool FAudioDriver_SDL::Install(const FAudioInitInfo& InitInfo)
 // ----------------------------------------------------------------
 void FAudioDriver_SDL::Uninstall()
 {
-	SDL_PauseAudioStreamDevice(m_pStream);
-	SDL_DestroyAudioStream(m_pStream);
+	if (m_pStream)
+	{
+		SDL_PauseAudioStreamDevice(m_pStream);
+		SDL_DestroyAudioStream(m_pStream);
 
-	m_pStream = 0;
+		m_pStream = nullptr;
+	}
+
+	SDL_QuitSubSystem(SDL_INIT_AUDIO);
 }
 
 // ----------------------------------------------------------------

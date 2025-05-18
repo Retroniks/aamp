@@ -44,31 +44,40 @@ static bool SDLEventFilter(void* pUserdata, SDL_Event* pEvent)
 #endif
 
 // ----------------------------------------------------------------
+// Function:	InitializePlatform
+// Description: N/A
+// ----------------------------------------------------------------
+void FApplication::PlatformInitialize()
+{
+	// Init SDL video subsystem
+	if (SDL_InitSubSystem(SDL_INIT_VIDEO) == false)
+	{
+		const FString ErrorMessage = FStringFormat("SDL_InitSubSystem(SDL_INIT_VIDEO) failed with error message '%s'", SDL_GetError());
+
+		FLog::Error("[FApplication] %s", ErrorMessage.GetPtr());
+		SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "FApplication", ErrorMessage.GetPtr(), 0);
+	}
+
+#if defined WINDOW_RESIZE_HACK
+	SDL_SetEventFilter(SDLEventFilter, this);
+#endif
+}
+
+// ----------------------------------------------------------------
+// Function:	FinalizePlatform
+// Description: N/A
+// ----------------------------------------------------------------
+void FApplication::PlatformFinalize()
+{
+	SDL_QuitSubSystem(SDL_INIT_VIDEO);
+}
+
+// ----------------------------------------------------------------
 // Function:	Initialize
 // Description: N/A
 // ----------------------------------------------------------------
 bool FApplication::Initialize(int /*nArgs*/, const char** /*ppArgs*/, LOptions Options)
 {
-	// Log version	
-	{
-		constexpr int CompiledVersion = SDL_VERSION;
-		const int RuntimeVersion = SDL_GetVersion();
-
-		FLog::Info("[SDLApp] SDL version %d.%d.%d (runtime %d.%d.%d)",
-			SDL_VERSIONNUM_MAJOR(CompiledVersion), SDL_VERSIONNUM_MINOR(CompiledVersion), SDL_VERSIONNUM_MICRO(CompiledVersion),
-			SDL_VERSIONNUM_MAJOR(RuntimeVersion), SDL_VERSIONNUM_MINOR(RuntimeVersion), SDL_VERSIONNUM_MICRO(RuntimeVersion)
-		);
-
-		F_ASSERT_MSG(CompiledVersion == RuntimeVersion, "sdl2.dll version mismatch");
-	}
-
-	// Init SDL video subsystem
-	SDL_Init(SDL_INIT_VIDEO);
-
-#if defined WINDOW_RESIZE_HACK
-	SDL_SetEventFilter(SDLEventFilter, this);
-#endif
-
 	m_InputDrv.Reset(new FInputDriver_SDL);
 	m_InputDrv->Install(Options.m_InputInstallFlags);
 

@@ -77,7 +77,7 @@ class FInputDriver_NixConsole : public FInputDriver
 public:
 	~FInputDriver_NixConsole() { Uninstall(); }
 
-	virtual bool Install(int Flags) override { return true; }
+	virtual bool Install(uint32 Flags) override { return true; }
 	virtual void Uninstall() override { }
 
 	virtual void StartTextInput() override { }

@@ -372,7 +372,7 @@ public:
 	~FInputDriver();
 
 	// Install driver
-	virtual bool Install(int Flags /* FInputInstallFlag */) pure;
+	virtual bool Install(uint Flags /*FInputInstallFlag*/) pure;
 	// Uninstall driver
 	virtual void Uninstall() pure;
 

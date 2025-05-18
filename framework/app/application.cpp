@@ -18,6 +18,8 @@
 // ----------------------------------------------------------------
 FApplication::FApplication()
 {
+	PlatformInitialize();
+
 #ifdef F_PROFILE
 	FProfiler::Reset();
 #endif
@@ -29,6 +31,8 @@ FApplication::FApplication()
 // ----------------------------------------------------------------
 FApplication::~FApplication()
 {
+	PlatformFinalize();
+
 	FLog::RemoveCallback(&m_FileLogger);
 }
 

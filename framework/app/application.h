@@ -18,7 +18,7 @@ struct FWindowInfo;
 
 // ----------------------------------------------------------------
 // Class:		FApplication
-// Description: N/A
+// Description: Graphical application base class
 // ----------------------------------------------------------------
 class FApplication : public FSubsystem
 {
@@ -73,8 +73,15 @@ public:
 	bool IsTerminating() const { return m_bTerminate; }
 
 private:
+	// Initialize platform subsystems necessary for a graphical application
+	void PlatformInitialize();
+	// Finalize platform subsystems
+	void PlatformFinalize();
+
+	// Helper function to create file logger
 	void CreateFileLogger(const char* pExePath);
 
+private:
 	FArray<FWeakPtr<FWindow>> m_Windows;
 	FUniquePtr<FInputDriver> m_InputDrv;
 	FSharedPtr<FInputState> m_InputState;

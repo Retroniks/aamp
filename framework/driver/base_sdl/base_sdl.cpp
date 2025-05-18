@@ -17,6 +17,19 @@ void FSystem::PlatformInitialize()
 {
 	// Initialize SDL
 	SDL_Init(0);
+
+	// Log SDL version
+	{
+		constexpr int CompiledVersion = SDL_VERSION;
+		const int RuntimeVersion = SDL_GetVersion();
+
+		FLog::Info("[SDLApp] SDL version %d.%d.%d (runtime %d.%d.%d)",
+			SDL_VERSIONNUM_MAJOR(CompiledVersion), SDL_VERSIONNUM_MINOR(CompiledVersion), SDL_VERSIONNUM_MICRO(CompiledVersion),
+			SDL_VERSIONNUM_MAJOR(RuntimeVersion), SDL_VERSIONNUM_MINOR(RuntimeVersion), SDL_VERSIONNUM_MICRO(RuntimeVersion)
+		);
+
+		F_ASSERT_MSG(CompiledVersion == RuntimeVersion, "sdl3.dll version mismatch");
+	}
 }
 
 // ----------------------------------------------------------------
