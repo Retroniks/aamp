@@ -35,7 +35,9 @@ FWindow_SDL::~FWindow_SDL()
 		m_pGpuContext = nullptr;
 	}
 
+	SDL_StopTextInput(m_pSDLWindow);
 	SDL_DestroyWindow(m_pSDLWindow);
+
 	m_pSDLWindow = nullptr;
 }
 
@@ -45,7 +47,8 @@ FWindow_SDL::~FWindow_SDL()
 // ----------------------------------------------------------------
 void FWindow_SDL::Show()
 {
-	SDL_ShowWindow(m_pSDLWindow);
+	if (SDL_ShowWindow(m_pSDLWindow))
+		SDL_StartTextInput(m_pSDLWindow); // TODO: Move to FUserInterface and FTextBox
 }
 
 // ----------------------------------------------------------------
@@ -54,7 +57,8 @@ void FWindow_SDL::Show()
 // ----------------------------------------------------------------
 void FWindow_SDL::Hide()
 {
-	SDL_HideWindow(m_pSDLWindow);
+	if (SDL_HideWindow(m_pSDLWindow))
+		SDL_StopTextInput(m_pSDLWindow); // TODO: Move to FUserInterface and FTextBox
 }
 
 // ----------------------------------------------------------------
