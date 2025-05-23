@@ -210,8 +210,8 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 			int aEnvelope[2] = { 0, 0 };
 			if (ChannelInfo.m_bPlaying)
 			{
-				aEnvelope[0] = int(FMath::Sqrt(ChannelInfo.m_aOutput[0]) * 255 + 0.5f);
-				aEnvelope[1] = int(FMath::Sqrt(ChannelInfo.m_aOutput[1]) * 255 + 0.5f);
+				aEnvelope[0] = FMath::RoundToInt32(ChannelInfo.m_aOutput[0] * 255.0f);
+				aEnvelope[1] = FMath::RoundToInt32(ChannelInfo.m_aOutput[1] * 255.0f);
 			}
 
 			rVisInfo.m_aSmoothEnvelope[0] = (rVisInfo.m_aSmoothEnvelope[0] + aEnvelope[0]) >> 1;
@@ -241,37 +241,27 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 			{
 				const FTime Time = FSystem::GetTime();
 
-				if (rVisInfo.m_aSmoothEnvelope[0] > rVisInfo.m_PeakL)
+				for (int i = 0; i < 2; i++)
 				{
-					rVisInfo.m_PeakL = (fp32)aEnvelope[0];
-					rVisInfo.m_PeakLTime = Time;
-				}
-				else if (rVisInfo.m_PeakL > 0)
-				{
-					rVisInfo.m_PeakL -= PeakFalloff(Time, rVisInfo.m_PeakLTime);
-					rVisInfo.m_PeakL = FMax(rVisInfo.m_PeakL, (fp32)aEnvelope[0]);
-				}
+					if (rVisInfo.m_aSmoothEnvelope[i] > rVisInfo.m_aPeak[i])
+					{
+						rVisInfo.m_aPeak[i] = (fp32)rVisInfo.m_aSmoothEnvelope[i];
+						rVisInfo.m_aPeakTime[i] = Time;
+					}
+					else if (rVisInfo.m_aPeak[i] > 0)
+					{
+						rVisInfo.m_aPeak[i] -= PeakFalloff(Time, rVisInfo.m_aPeakTime[i]);
+						rVisInfo.m_aPeak[i] = FMax(rVisInfo.m_aPeak[i], (fp32)rVisInfo.m_aSmoothEnvelope[i]);
+					}
 
-				if (rVisInfo.m_aSmoothEnvelope[1] > rVisInfo.m_PeakR)
-				{
-					rVisInfo.m_PeakR = (fp32)aEnvelope[1];
-					rVisInfo.m_PeakRTime = Time;
-				}
-				else if (rVisInfo.m_PeakR > 0)
-				{
-					rVisInfo.m_PeakR -= PeakFalloff(Time, rVisInfo.m_PeakRTime);
-					rVisInfo.m_PeakR = FMax(rVisInfo.m_PeakL, (fp32)aEnvelope[1]);
-				}
-
-				if (rVisInfo.m_PeakL > 0)
-				{
-					const int y = ChannelRect.GetBottom() - FMath::RoundToInt32(rVisInfo.m_PeakL);
-					pCanvas->PaintLine(ivec2(ChannelRect.GetLeft() + 1, y), ivec2(ChannelRect.GetLeft() + ColumnWidthHalf, y), ColorVisualization0);
-				}
-				if (rVisInfo.m_PeakR > 0)
-				{
-					const int y = ChannelRect.GetBottom() - FMath::RoundToInt32(rVisInfo.m_PeakR);
-					pCanvas->PaintLine(ivec2(ChannelRect.GetRight() - ColumnWidthHalf, y), ivec2(ChannelRect.GetRight() - 1, y), ColorVisualization0);
+					if (rVisInfo.m_aPeak[i] > 0)
+					{
+						const int y = ChannelRect.GetBottom() - FMath::RoundToInt32(rVisInfo.m_aPeak[i]) - 1;
+						if (i == 0)
+							pCanvas->PaintLine(ivec2(ChannelRect.GetLeft() + 1, y), ivec2(ChannelRect.GetLeft() + ColumnWidthHalf, y), ColorVisualization0);
+						else
+							pCanvas->PaintLine(ivec2(ChannelRect.GetRight() - ColumnWidthHalf, y), ivec2(ChannelRect.GetRight() - 1, y), ColorVisualization0);
+					}
 				}
 			}
 

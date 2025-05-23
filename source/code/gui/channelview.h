@@ -63,10 +63,8 @@ class AChannelView : public FFillLayout
 		LChannelVisInfo() { FMemory::Zero(*this); }
 
 		int m_aSmoothEnvelope[2];
-		fp32 m_PeakL;
-		fp32 m_PeakR;
-		FTime m_PeakLTime;
-		FTime m_PeakRTime;
+		fp32 m_aPeak[2];
+		FTime m_aPeakTime[2];
 	};
 
 public:
