@@ -625,10 +625,10 @@ F_INLINE uint32 v128_Pack_int8(v128 v) {
 	v128_Store(v, p);
 
 	uint32 Packed = 0;
-	Packed |= uint8(FClamp(p[0], -128.0f, 127.0f));
-	Packed |= uint8(FClamp(p[1], -128.0f, 127.0f)) << 8;
-	Packed |= uint8(FClamp(p[2], -128.0f, 127.0f)) << 16;
-	Packed |= uint8(FClamp(p[3], -128.0f, 127.0f)) << 24;
+	Packed |= uint8(int(FClamp(p[0], -128.0f, 127.0f)));
+	Packed |= uint8(int(FClamp(p[1], -128.0f, 127.0f))) << 8;
+	Packed |= uint8(int(FClamp(p[2], -128.0f, 127.0f))) << 16;
+	Packed |= uint8(int(FClamp(p[3], -128.0f, 127.0f))) << 24;
 
 	return Packed;
 #endif
@@ -650,10 +650,10 @@ F_INLINE uint32 v128_Pack_uint8(v128 v) {
 	v128_Store(v, p);
 
 	uint32 Packed = 0;
-	Packed |= uint8(FClamp(p[0], 0.0f, 255.0f));
-	Packed |= uint8(FClamp(p[1], 0.0f, 255.0f)) << 8;
-	Packed |= uint8(FClamp(p[2], 0.0f, 255.0f)) << 16;
-	Packed |= uint8(FClamp(p[3], 0.0f, 255.0f)) << 24;
+	Packed |= uint32(FClamp(p[0], 0.0f, 255.0f));
+	Packed |= uint32(FClamp(p[1], 0.0f, 255.0f)) << 8;
+	Packed |= uint32(FClamp(p[2], 0.0f, 255.0f)) << 16;
+	Packed |= uint32(FClamp(p[3], 0.0f, 255.0f)) << 24;
 
 	return Packed;
 #endif
