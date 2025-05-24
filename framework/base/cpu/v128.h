@@ -9,7 +9,6 @@
 #include <framework/base/base.h>
 
 #if defined F_CPU_SIMD_EMULATED
-#	include <framework/base/math/math.h>
 #	undef F_CPU_SIMD_SSE
 #endif
 
@@ -20,6 +19,7 @@
 
 // C emulation for non-supported architectures
 #else
+#	include <framework/base/math/math.h>
 	typedef union
 	{
 		fp32	f32[4];

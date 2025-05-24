@@ -4,10 +4,6 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
-#ifndef F_PLATFORM_WINDOWS
-#	include <mm_malloc.h>
-#endif
-
 #include <cstring>
 #include <malloc.h>
 #include "memory.h"
@@ -36,7 +32,7 @@ void FMemory::Free(void* pPointer)
 // ----------------------------------------------------------------
 void* FMemory::AllocAligned(uint Size, uint Alignment)
 {
-	return _mm_malloc(Size, Alignment);
+        return aligned_alloc(FAlignUp(Size, Alignment), Alignment);
 }
 
 // ----------------------------------------------------------------
@@ -45,7 +41,7 @@ void* FMemory::AllocAligned(uint Size, uint Alignment)
 // ----------------------------------------------------------------
 void FMemory::FreeAligned(void* pPointer)
 {
-	return _mm_free(pPointer);
+	return free(pPointer);
 }
 
 // ----------------------------------------------------------------

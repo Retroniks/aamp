@@ -153,11 +153,7 @@ void FDebugRenderer::LGeometryArray::Submit(FRenderContext* pRC, int iPass, bool
 // ----------------------------------------------------------------
 void FDebugRenderer::LGeometryArray::AddGeometry(const mat4& Transform, const FGpuGeometry& Geometry, const vec4& Color)
 {
-	m_Array.Expand(1);
-	LEntry& rEntry = m_Array.GetLast();
-	rEntry.m_pGeometry = &Geometry;
-	rEntry.m_Transform = Transform;
-	rEntry.m_Color = Color;
+    m_Array.PushBack({Transform, Color, &Geometry});
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
