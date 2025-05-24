@@ -18,20 +18,20 @@ function Target:Execute()
 	self.settings.cc.defines:Add("F_CPU_FEATURE_64BIT=1")
 	self.settings.cc.defines:Add("_FILE_OFFSET_BITS=64")
 
-        if arch == "amd64" then
-            self.settings.cc.defines:Add("F_CPU_SIMD_SSE")
+	if arch == "amd64" then
+		self.settings.cc.defines:Add("F_CPU_SIMD_SSE")
 
-            if BuildSystem:HasOption("arch:avx512") then
-                    self.settings.cc.flags:Add("-march=x86-64-v4")
-            elseif BuildSystem:HasOption("arch:avx2") then
-                    self.settings.cc.flags:Add("-march=x86-64-v3")
-            elseif BuildSystem:HasOption("arch:avx") then
-                    self.settings.cc.flags:Add("-march=x86-64-v2")
-                    self.settings.cc.flags:Add("-mavx")
-            elseif BuildSystem:HasOption("arch:sse4") then
-                    self.settings.cc.flags:Add("-march=x86-64-v2")
-            else
-                    self.settings.cc.flags:Add("-march=x86-64-v3") -- AVX2 is default
-            end
-        end
+		if BuildSystem:HasOption("arch:avx512") then
+			self.settings.cc.flags:Add("-march=x86-64-v4")
+		elseif BuildSystem:HasOption("arch:avx2") then
+			self.settings.cc.flags:Add("-march=x86-64-v3")
+		elseif BuildSystem:HasOption("arch:avx") then
+			self.settings.cc.flags:Add("-march=x86-64-v2")
+			self.settings.cc.flags:Add("-mavx")
+		elseif BuildSystem:HasOption("arch:sse4") then
+			self.settings.cc.flags:Add("-march=x86-64-v2")
+		else
+			self.settings.cc.flags:Add("-march=x86-64-v3") -- AVX2 is default
+		end
+	end
 end

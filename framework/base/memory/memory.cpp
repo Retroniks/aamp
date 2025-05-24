@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <cstring>
-#include <malloc.h>
+#include <cstdlib>
 #include "memory.h"
 
 // ----------------------------------------------------------------
@@ -32,7 +32,11 @@ void FMemory::Free(void* pPointer)
 // ----------------------------------------------------------------
 void* FMemory::AllocAligned(uint Size, uint Alignment)
 {
-        return aligned_alloc(FAlignUp(Size, Alignment), Alignment);
+#ifdef F_PLATFORM_WINDOWS
+	return _aligned_malloc(Size, Alignment);
+#else
+	return aligned_alloc(FAlignUp(Size, Alignment), Alignment);
+#endif
 }
 
 // ----------------------------------------------------------------
@@ -41,7 +45,11 @@ void* FMemory::AllocAligned(uint Size, uint Alignment)
 // ----------------------------------------------------------------
 void FMemory::FreeAligned(void* pPointer)
 {
+#ifdef F_PLATFORM_WINDOWS
+	return _aligned_free(pPointer);
+#else
 	return free(pPointer);
+#endif
 }
 
 // ----------------------------------------------------------------
