@@ -2,27 +2,44 @@ import sys
 import platform
 import subprocess
 
-def Run(Arguments):
-	Process = subprocess.Popen(Arguments)
-	Process.wait()
-	if Process.returncode != 0:
-		sys.exit(Process.returncode)
+def IsClangInstalled():
+    try:
+        result = subprocess.run(["clang", "--version"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        return result.returncode == 0
+    except FileNotFoundError:
+        return False
+
+def IsGCCInstalled():
+    try:
+        result = subprocess.run(["gcc", "--version"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        return result.returncode == 0
+    except FileNotFoundError:
+        return False
+
+def Run(arguments):
+	process = subprocess.Popen(arguments)
+	process.wait()
+	if process.returncode != 0:
+		sys.exit(process.returncode)
 
 configs = ["debug", "optimized", "release"]
 executables = ["unittester_d", "unittester_o", "unittester"]
-extra_args = sys.argv[1:]
+executable_args = ["--no-colors"] + sys.argv[1:]
 
 if platform.system() == "Windows":
 	# Windows
 	Run(["../tools/bam", "target=win", "config=" + ",".join(configs)])
 	for executable in executables:
-		Run([".workspace/" + executable] + extra_args)
+		Run([".workspace/" + executable] + executable_args)
 else:
 	# Clang
-	Run(["bam", "target=nix-clang", "config=" + ",".join(configs)])
-	for executable in executables:
-		Run([".workspace/" + executable] + extra_args)
+	if IsClangInstalled():
+		Run(["bam", "target=nix-clang", "config=" + ",".join(configs)])
+		for executable in executables:
+			Run([".workspace/" + executable] + executable_args)
+
 	# GCC
-	Run(["bam", "target=nix-gcc", "config=" + ",".join(configs)])
-	for executable in executables:
-		Run([".workspace/" + executable] + extra_args)
+	if IsGCCInstalled():
+		Run(["bam", "target=nix-gcc", "config=" + ",".join(configs)])
+		for executable in executables:
+			Run([".workspace/" + executable] + executable_args)
