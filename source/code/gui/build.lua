@@ -13,6 +13,8 @@ Unit:Using("../../../framework/driver/audio_sdl")
 Unit:Using("../../../framework/driver/audio_miniaudio")
 Unit:Using("../../../framework/driver/audio_portaudio")
 
+BuildSystem:AddOption("no_rcedit")
+
 function Unit:Init()
 	self.executable = true
 	self.target_name = "aamp"
@@ -28,11 +30,11 @@ function Unit:Patch(settings, target, config)
 end
 
 function Unit:PostBuild(output)
-	if self.executable and self.post_copy ~= nil and GetScriptArgBool("build.post_copy", true) then
+	if self.executable and self.post_copy ~= nil and not BuildSystem:HasOption("no_post_copy") then
 		for _,postcopy in ipairs(self.post_copy) do
 			local dest = PathJoin(postcopy, PathFilename(output))
 
-			if family == "windows" and GetScriptArgBool("build.rcedit", true) then
+			if family == "windows" and not BuildSystem:HasOption("no_rcedit") then
 				local command_path = PathJoin(PathUtil.ModulePath(), "source/bin/wincopy.bat")
 				AddJob(
 					dest,
