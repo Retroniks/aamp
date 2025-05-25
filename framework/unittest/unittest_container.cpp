@@ -32,8 +32,9 @@ public:
 	void operator = (const FArrayTester& o)
 	{
 		F_ASSERT(o.m_pValue != nullptr && *o.m_pValue == 1);
+		int* pNewValue = new int(*o.m_pValue);
 		delete m_pValue;
-		m_pValue = new int(*o.m_pValue);
+		m_pValue = pNewValue;
 	}
 	void operator = (FArrayTester&& o)
 	{
