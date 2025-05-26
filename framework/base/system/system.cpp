@@ -243,11 +243,11 @@ int main(int nArgs, const char** ppArgs)
 #	endif
 #elif defined F_CPU_ARCH_ARM
 #	if defined F_CPU_FEATURE_32BIT
-	rSysInfo.m_PlatformString += ", ARM 32-bit";
+		rSysInfo.m_PlatformString += ", ARM 32-bit";
 #	elif defined F_CPU_FEATURE_64BIT
-	rSysInfo.m_PlatformString += ", ARM 64-bit";
+		rSysInfo.m_PlatformString += ", ARM 64-bit";
 #	else
-	F_BREAKPOINT;
+		F_BREAKPOINT;
 #	endif
 #else
 	F_BREAKPOINT;

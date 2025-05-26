@@ -7,7 +7,7 @@ elseif family == "unix" then
 	BuildSystem:AddTarget("nix-clang", "buildsystem/target/target_nix-clang.lua", true)
 	BuildSystem:AddTarget("nix-gcc", "buildsystem/target/target_nix-gcc.lua", false)
 else
-	error("unsupported operating system")
+	error("unsupported operating system '" .. family .. "'")
 end
 
 -- Add configs

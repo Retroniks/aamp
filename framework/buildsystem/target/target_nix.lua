@@ -13,13 +13,12 @@ function Target:Execute()
 	end
 
 	-- Architecture (SSE4 minumum)
-	self.settings.cc.defines:Add("F_CPU_ARCH_X86=1")
-	self.settings.cc.defines:Add("F_CPU_ENDIAN_LITTLE=1")
-	self.settings.cc.defines:Add("F_CPU_FEATURE_64BIT=1")
-	self.settings.cc.defines:Add("_FILE_OFFSET_BITS=64")
-
 	if arch == "amd64" then
-		self.settings.cc.defines:Add("F_CPU_SIMD_SSE")
+		self.settings.cc.defines:Add("F_CPU_ARCH_X86=1")
+		self.settings.cc.defines:Add("F_CPU_SIMD_SSE=1")
+		self.settings.cc.defines:Add("F_CPU_ENDIAN_LITTLE=1")
+		self.settings.cc.defines:Add("F_CPU_FEATURE_64BIT=1")
+		self.settings.cc.defines:Add("_FILE_OFFSET_BITS=64")
 
 		if BuildSystem:HasOption("arch:avx512") then
 			self.settings.cc.flags:Add("-march=x86-64-v4")
@@ -33,5 +32,14 @@ function Target:Execute()
 		else
 			self.settings.cc.flags:Add("-march=x86-64-v3") -- AVX2 is default
 		end
+	elseif arch == "arm64" then
+		self.settings.cc.defines:Add("F_CPU_ARCH_ARM=1")
+		self.settings.cc.defines:Add("F_CPU_SIMD_NEON=1")
+		self.settings.cc.defines:Add("F_CPU_ENDIAN_LITTLE=1")
+		self.settings.cc.defines:Add("F_CPU_FEATURE_64BIT=1")
+		self.settings.cc.defines:Add("_FILE_OFFSET_BITS=64")
+		self.settings.cc.flags:Add("-march=native") -- not useful for shipping but works in development
+	else
+		error("unsupported architecture '" .. arch .. "'")
 	end
 end
