@@ -22,8 +22,10 @@
 	// ARM NEON
 #	define F_USE_SSE2NEON_WRAPPER
 #	if defined F_USE_SSE2NEON_WRAPPER
+#		define SSE2NEON_SUPPRESS_WARNINGS
 #		include <framework/sdk/sse2neon/sse2neon.h>
 #		define F_CPU_SIMD_SSE
+		typedef __m128 v128;
 #	else
 #		include <arm_neon.h>
 		typedef float32x4_t v128;
