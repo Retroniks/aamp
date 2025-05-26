@@ -10,21 +10,28 @@
 
 #if defined F_CPU_SIMD_EMULATED
 #	undef F_CPU_SIMD_SSE
+#	undef F_CPU_SIMD_NEON
 #endif
 
 #if defined F_CPU_SIMD_SSE
 	// Intel SSE4.1
-	#include <smmintrin.h>
+#	include <smmintrin.h>
 	typedef __m128 v128;
 
 #elif defined F_CPU_SIMD_NEON
 	// ARM NEON
-	#include <arm_neon.h>
-	typedef float32x4_t v128;
+#	define F_USE_SSE2NEON_WRAPPER
+#	if defined F_USE_SSE2NEON_WRAPPER
+#		include <framework/sdk/sse2neon/sse2neon.h>
+#		define F_CPU_SIMD_SSE
+#	else
+#		include <arm_neon.h>
+		typedef float32x4_t v128;
+#	endif
 
 #else
 	// C emulation for non-supported architectures
-	#include <framework/base/math/math.h>
+#	include <framework/base/math/math.h>
 	typedef union
 	{
 		fp32	f32[4];
@@ -140,6 +147,17 @@ F_INLINE void v128_Store_i32		(v128 v, int32* p);
 #if defined F_CPU_SIMD_SSE
 	#define v128_Shuffle2(v1, v2, _i0, _i1, _i2, _i3) \
 		_mm_shuffle_ps(v1, v2, _MM_SHUFFLE(_i3, _i2, _i1, _i0))
+#elif defined F_CPU_SIMD_NEON
+	inline v128 v128_Shuffle2(v128 v1, v128 v2, uint8 _i0, uint8 _i1, uint8 _i2, uint8 _i3)
+	{
+		float32_t vals[4] = {
+			vgetq_lane_f32(v1, _i0),
+			vgetq_lane_f32(v1, _i1),
+			vgetq_lane_f32(v2, _i2),
+			vgetq_lane_f32(v2, _i3)
+		};
+		return vld1q_f32(vals);
+	}
 #else
 	inline v128 v128_Shuffle2(v128 v1, v128 v2, uint8 _i0, uint8 _i1, uint8 _i2, uint8 _i3)
 	{
