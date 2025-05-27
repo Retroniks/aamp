@@ -15,25 +15,23 @@
 
 #if defined F_CPU_SIMD_SSE
 	// Intel SSE4.1
-#	include <smmintrin.h>
+	#include <smmintrin.h>
 	typedef __m128 v128;
-
 #elif defined F_CPU_SIMD_NEON
 	// ARM NEON
-#	define F_USE_SSE2NEON_WRAPPER
-#	if defined F_USE_SSE2NEON_WRAPPER
-#		define SSE2NEON_SUPPRESS_WARNINGS
-#		include <framework/sdk/sse2neon/sse2neon.h>
-#		define F_CPU_SIMD_SSE
+	#define F_USE_SSE2NEON_WRAPPER
+	#if defined F_USE_SSE2NEON_WRAPPER
+		#define SSE2NEON_SUPPRESS_WARNINGS
+		#include <framework/sdk/sse2neon/sse2neon.h>
+		#define F_CPU_SIMD_SSE
 		typedef __m128 v128;
-#	else
-#		include <arm_neon.h>
+	#else
+		#include <arm_neon.h>
 		typedef float32x4_t v128;
-#	endif
-
+	#endif
 #else
 	// C emulation for non-supported architectures
-#	include <framework/base/math/math.h>
+	#include <framework/base/math/math.h>
 	typedef union
 	{
 		fp32	f32[4];
@@ -611,10 +609,12 @@ F_INLINE v128 v128_SelMsk(v128 m, v128 v1, v128 v2)
 #if defined F_CPU_SIMD_SSE
 	return v128_Or(v128_And(m, v1), _mm_andnot_ps(m, v2));
 #else
-	return v128_Construct((m.i32[0] & v1.i32[0]) | (~m.i32[0] & v2.i32[0]),
-	            (m.i32[1] & v1.i32[1]) | (~m.i32[1] & v2.i32[1]),
-	            (m.i32[2] & v1.i32[2]) | (~m.i32[2] & v2.i32[2]),
-	            (m.i32[3] & v1.i32[3]) | (~m.i32[3] & v2.i32[3]));
+	return v128_Construct(
+		(m.i32[0] & v1.i32[0]) | (~m.i32[0] & v2.i32[0]),
+		(m.i32[1] & v1.i32[1]) | (~m.i32[1] & v2.i32[1]),
+		(m.i32[2] & v1.i32[2]) | (~m.i32[2] & v2.i32[2]),
+		(m.i32[3] & v1.i32[3]) | (~m.i32[3] & v2.i32[3])
+	);
 #endif
 }
 
