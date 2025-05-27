@@ -1,4 +1,5 @@
 ImportConfig("preset_common.lua")
+ImportConfig("preset_release.lua")
 ImportConfig("preset_debug_info.lua")
 
 function Config:Execute()
@@ -6,8 +7,6 @@ function Config:Execute()
 	self.settings.cc.defines:Add("F_ANALYZE=1")
 
 	if self.settings.compiler == "cl" then
-		self.settings.cc.flags:Add("/MTd")			-- TODO: no runtime set by includes
-		self.settings.cc.flags:Add("/Ox")
 		self.settings.cc.flags:Add("/analyze")
 		self.settings.cc.flags:Add("/fsanitize=address")
 
