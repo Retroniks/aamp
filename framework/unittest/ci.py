@@ -28,18 +28,18 @@ executable_args = ["--no-colors"] + sys.argv[1:]
 
 if platform.system() == "Windows":
 	# Windows
-	run(["../tools/bam", "target=win", "config=" + ",".join(configs)])
+	run(["../tools/bam", "config=" + ",".join(configs)])
 	for executable in executables:
 		run([".workspace/" + executable] + executable_args)
 else:
 	# Clang
 	if is_clang_installed():
-		run(["bam", "target=nix-clang", "config=" + ",".join(configs)])
+		run(["bam", "option=compiler:clang", "config=" + ",".join(configs)])
 		for executable in executables:
 			run([".workspace/" + executable] + executable_args)
 
 	# GCC
 	if is_gcc_installed():
-		run(["bam", "target=nix-gcc", "config=" + ",".join(configs)])
+		run(["bam", "option=compiler:gcc", "config=" + ",".join(configs)])
 		for executable in executables:
 			run([".workspace/" + executable] + executable_args)

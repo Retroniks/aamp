@@ -1,5 +1,22 @@
 ImportTarget("target_common.lua")
 
+BuildSystem:AddOption("compiler:clang")
+BuildSystem:AddOption("compiler:gcc")
+
+local function SetupCompiler_Clang(settings)
+	SetDriversClangMod(self.settings)
+
+	self.settings.cc.defines:Add("F_COMPILER_CLANG=1")
+	self.settings.cc.flags:Add("-Wno-logical-op-parentheses")
+end
+
+local function SetupCompiler_GCC(settings)
+	SetDriversGCCMod(self.settings)
+
+	self.settings.cc.defines:Add("F_COMPILER_GCC=1")
+	self.settings.link.flags:Add("-lstdc++")
+end
+
 function Target:Execute()
 	-- Platform specific settings
 	if platform == "freebsd" then
@@ -41,5 +58,20 @@ function Target:Execute()
 		self.settings.cc.flags:Add("-march=native") -- not useful for shipping but works in development
 	else
 		error("unsupported architecture '" .. arch .. "'")
+	end
+
+	-- Compiler
+	if BuildSystem:HasOption("compiler:clang") then
+		SetupCompiler_Clang(self.settings)
+	elseif BuildSystem:HasOption("compiler:gcc") then
+		SetupCompiler_GCC(self.settings)
+	elseif os.getenv("CC") == "clang" then
+		SetupCompiler_Clang(self.settings)
+	elseif os.getenv("CC") == "gcc" then
+		SetupCompiler_GCC(self.settings)
+	elseif platform == "linux" then
+		SetupCompiler_GCC(self.settings)
+	else
+		SetupCompiler_Clang(self.settings)
 	end
 end

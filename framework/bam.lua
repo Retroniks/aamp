@@ -4,8 +4,7 @@ Import("buildsystem/buildsystem.lua")
 if family == "windows" then
 	BuildSystem:AddTarget("win", "buildsystem/target/target_windows.lua", true)
 elseif family == "unix" then
-	BuildSystem:AddTarget("nix-clang", "buildsystem/target/target_nix-clang.lua", true)
-	BuildSystem:AddTarget("nix-gcc", "buildsystem/target/target_nix-gcc.lua", false)
+	BuildSystem:AddTarget("nix", "buildsystem/target/target_nix.lua", true)
 else
 	error("unsupported operating system '" .. family .. "'")
 end
