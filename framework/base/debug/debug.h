@@ -20,26 +20,21 @@
 #	include <stddef.h>
 #	define F_ANALYSIS_ASSUME(p)		__analysis_assume(p)
 #elif defined F_ANALYZE && defined F_COMPILER_CLANG
-	void ClangAnalyzerNoReturn() __attribute__((analyzer_noreturn));
+	void ClangAnalyzerNoReturn() 	__attribute__((analyzer_noreturn));
 #	define F_ANALYSIS_ASSUME(p)		do { if (!(p)) ClangAnalyzerNoReturn(); } while (0)
 #else
 #	define F_ANALYSIS_ASSUME(p)
 #endif
 
 // Assume (inform optimizer and analyzer that the expression evaluates to true) 
-#ifdef __has_cpp_attribute
-#	if __has_cpp_attribute(assume) >= 202207L
-#		define F_ASSUME(p) 			[[assume(p)]]
-#	endif
-#endif
-#ifndef F_ASSUME
-#	if defined F_COMPILER_CL
-#		define F_ASSUME(p)			__assume(p)
-#	elif defined F_COMPILER_CLANG
-#		define F_ASSUME(p)			__builtin_assume(p)
-#	else
-#		define F_ASSUME(p)
-#	endif
+#if __has_cpp_attribute(assume)
+#	define F_ASSUME(p) 				[[assume(p)]]
+#elif defined F_COMPILER_CL
+#	define F_ASSUME(p)				__assume(p)
+#elif defined F_COMPILER_CLANG
+#	define F_ASSUME(p)				__builtin_assume(p)
+#else
+#	define F_ASSUME(p)
 #endif
 
 // Assert
