@@ -1,7 +1,7 @@
 ImportTarget("target_common.lua")
 
 function Target:Execute()
-	SetDriversCLMod(self.settings)
+	SetCompilerCL(self.settings)
 
 	-- System paths
 	local program_files_path = PathUtil.ToPOSIX(os.getenv("ProgramFiles"))

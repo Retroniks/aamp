@@ -1,4 +1,3 @@
-ImportConfig("preset_common.lua")
 ImportConfig("preset_release.lua")
 ImportConfig("preset_debug_info.lua")
 
@@ -9,8 +8,7 @@ function Config:Execute()
 	if self.settings.compiler == "cl" then
 		self.settings.cc.flags:Add("/analyze")
 		self.settings.cc.flags:Add("/fsanitize=address")
-
-		self.settings.cc.flags:Add("/wd6255")			-- _alloca indicates failure by raising a stack overflow exception
+		self.settings.cc.flags:Add("/wd6255")					-- disable "_alloca indicates failure by raising a stack overflow exception"
 	else
 		self.settings.cc.flags:Add("-fno-omit-frame-pointer")
 		self.settings.cc.flags:Add("-fsanitize=address")

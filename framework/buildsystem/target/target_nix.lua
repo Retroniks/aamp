@@ -3,18 +3,16 @@ ImportTarget("target_common.lua")
 BuildSystem:AddOption("compiler:clang")
 BuildSystem:AddOption("compiler:gcc")
 
-local function SetupCompiler_Clang(settings)
-	SetDriversClangMod(self.settings)
+local function SetCompilerClangLocal(settings)
+	SetCompilerClang(settings)
 
-	self.settings.cc.defines:Add("F_COMPILER_CLANG=1")
-	self.settings.cc.flags:Add("-Wno-logical-op-parentheses")
+	settings.cc.defines:Add("F_COMPILER_CLANG=1")
 end
 
-local function SetupCompiler_GCC(settings)
-	SetDriversGCCMod(self.settings)
+local function SetCompilerGCCLocal(settings)
+	SetCompilerGCC(settings)
 
-	self.settings.cc.defines:Add("F_COMPILER_GCC=1")
-	self.settings.link.flags:Add("-lstdc++")
+	settings.cc.defines:Add("F_COMPILER_GCC=1")
 end
 
 function Target:Execute()
@@ -62,16 +60,16 @@ function Target:Execute()
 
 	-- Compiler
 	if BuildSystem:HasOption("compiler:clang") then
-		SetupCompiler_Clang(self.settings)
+		SetCompilerClangLocal(self.settings)
 	elseif BuildSystem:HasOption("compiler:gcc") then
-		SetupCompiler_GCC(self.settings)
+		SetCompilerGCCLocal(self.settings)
 	elseif os.getenv("CC") == "clang" then
-		SetupCompiler_Clang(self.settings)
+		SetCompilerClangLocal(self.settings)
 	elseif os.getenv("CC") == "gcc" then
-		SetupCompiler_GCC(self.settings)
+		SetCompilerGCCLocal(self.settings)
 	elseif platform == "linux" then
-		SetupCompiler_GCC(self.settings)
+		SetCompilerGCCLocal(self.settings)
 	else
-		SetupCompiler_Clang(self.settings)
+		SetCompilerClangLocal(self.settings)
 	end
 end
