@@ -398,7 +398,7 @@ const FUIBrush& FStyleSheet::FindBrush(const FHashKey& NameHash) const
 	if (It)
 		return *It;
 
-	static const FUIBrush Dummy;
+	static const FUIBrush Dummy{};
 	return Dummy;
 }
 

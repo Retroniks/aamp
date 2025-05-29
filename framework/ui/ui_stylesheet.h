@@ -43,9 +43,6 @@ public:
 		TYPE_OUTERBORDER,	// A 3x3 border outside the input rectangle where the sides tile and the middle is empty. Used for drop shadows
 	};
 
-	FUIBrush() : m_pTexture(nullptr) { }
-	~FUIBrush() { }
-
 	// Load
 	void Load(const FPropertyMapHashKey&);
 
@@ -75,9 +72,9 @@ private:
 
 public:
 	// Brush type
-	LType m_Type;
+	LType m_Type = TYPE_UNSCALED;
 	// Texture
-	FGpuTexture* m_pTexture;
+	FGpuTexture* m_pTexture = nullptr;
 	// Texture coordinates
 	FCanvasRect m_TextureRect;
 	// Texture margin

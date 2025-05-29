@@ -21,8 +21,6 @@ struct FGlyph;
 // ----------------------------------------------------------------
 struct FCachedGlyph
 {
-	FCachedGlyph() : m_FrameTouched(0) { }
-
 	// Returns glyph dimension
 	ivec2 GetDimensions() const { return ivec2(m_MaxUV - m_MinUV); }
 
@@ -33,9 +31,9 @@ struct FCachedGlyph
 	// Position offset
 	FVector2<int16> m_Offset;
 	// Last frame this glyph was used
-	uint32 m_FrameTouched;
+	uint32 m_FrameTouched = 0;
 	// Width to advance in a text flow
-	int16 m_AdvanceX;
+	int16 m_AdvanceX = 0;
 };
 
 // ----------------------------------------------------------------
