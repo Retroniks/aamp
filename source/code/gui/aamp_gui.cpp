@@ -487,7 +487,6 @@ void AModulePlayerGUIApp::ApplyPreferences()
 	const auto Visualization = m_Preferences.ReturnPropertyValue<int>("VISUALIZATION");
 	const auto ModFrequency = m_Preferences.ReturnPropertyValue<int>("MOD_FREQUENCY");
 	const auto ModStereoSeparation = m_Preferences.ReturnPropertyValue<int>("MOD_STEREOSEPARATION");
-	const auto DecodeBufferSize = m_Preferences.ReturnPropertyValue<int>("DECODEBUFFERSIZE");
 	const auto bLimitFPS = m_Preferences.ReturnPropertyValue<bool>("LIMITFPS");
 
 	// Application
