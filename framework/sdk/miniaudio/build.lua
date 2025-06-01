@@ -11,6 +11,10 @@ function Unit:Patch(settings, target, config)
 	if platform == "linux" then
 		settings.link.libs:Add("dl")
 	end	
+end
+
+function Unit:PatchLocal(settings, target, config)
+	self:DefaultPatchLocal(settings, target, config)
 
 	SettingsUtil.DisableWarnings(settings)
 end
