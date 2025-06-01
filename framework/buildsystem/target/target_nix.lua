@@ -1,7 +1,12 @@
-ImportTarget("target_common.lua")
+if arch == "amd64" then
+	BuildSystem:AddOption("arch:sse4")		-- Target SSE4
+	BuildSystem:AddOption("arch:avx")		-- Target AVX
+	BuildSystem:AddOption("arch:avx2")		-- Target AVX2
+	BuildSystem:AddOption("arch:avx512")	-- Target AVX512
+end
 
-BuildSystem:AddOption("compiler:clang")
-BuildSystem:AddOption("compiler:gcc")
+BuildSystem:AddOption("compiler:clang")		-- Use Clang compiler
+BuildSystem:AddOption("compiler:gcc")		-- Use GCC compiler
 
 local function SetCompilerClangLocal(settings)
 	SetCompilerClang(settings)
