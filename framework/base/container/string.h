@@ -106,7 +106,7 @@ public:
 // ----------------------------------------------------------------
 class FString
 {
-	typedef FArrayInplace<char, 64 - sizeof(FArray<char, true>), true> LArray;
+	typedef FArrayInplace<char, 128 - sizeof(FArray<char, true>), true> LArray;
 
 public:
 	// Constructs an empty string
@@ -270,7 +270,7 @@ public:
 protected:
 	LArray m_Array;
 };
-F_ASSERT_STATIC(sizeof(FString) == 64);
+F_ASSERT_STATIC(sizeof(FString) == 128);
 
 // ----------------------------------------------------------------
 // Function:	ParseEnum
