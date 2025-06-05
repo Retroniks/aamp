@@ -151,7 +151,7 @@ void AChannelView::UpdatePlayerState()
 // Function:	Paint
 // Description: N/A
 // ----------------------------------------------------------------
-void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int /*PaintFlags*/) const
 {
 	if (!m_bPlaying)
 		return;
@@ -341,7 +341,7 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 
 			if (!ChannelInfo.m_bMuted)
 			{
-				const bool bVoicePlayingWithVolume = ChannelInfo.m_bPlaying && (ChannelInfo.m_aOutput[0] > 0 || ChannelInfo.m_aOutput[0] > 0);
+				const bool bVoicePlayingWithVolume = ChannelInfo.m_bPlaying && (ChannelInfo.m_aOutput[0] > 0 || ChannelInfo.m_aOutput[1] > 0);
 				TextColor = bVoicePlayingWithVolume ? ColorChannelOn : ColorChannelOff;
 				pCanvas->PaintText(ChannelRect, FStringFormat("%.2i", iChannel), pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);
 			}
@@ -363,7 +363,7 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 // Function:	OnMouseClick
 // Description: N/A
 // ----------------------------------------------------------------
-bool AChannelView::OnMouseClick(const FInputState& InputState, int Button)
+bool AChannelView::OnMouseClick(const FInputState& InputState, int /*Button*/)
 {
 	return OnMouseMove(InputState);
 }
@@ -372,7 +372,7 @@ bool AChannelView::OnMouseClick(const FInputState& InputState, int Button)
 // Function:	OnMouseRelease
 // Description: N/A
 // ----------------------------------------------------------------
-bool AChannelView::OnMouseRelease(const FInputState&, int Button)
+bool AChannelView::OnMouseRelease(const FInputState&, int /*Button*/)
 {
 	if (m_pPlayer && m_bSoloing)
 	{

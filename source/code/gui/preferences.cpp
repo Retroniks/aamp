@@ -34,7 +34,7 @@ bool APreferences::Setup(const FPropertyMapStringKey& Properties)
 // Function:	Event_Restore
 // Description: N/A
 // ----------------------------------------------------------------
-bool APreferences::Event_Restore(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
+bool APreferences::Event_Restore(FUserInterface*, const FSharedPtr<FWidgetEvent>& /*Event*/)
 {
 	AModulePlayerGUIApp& rApp = AModulePlayerGUIApp::GetInstance();
 
@@ -109,8 +109,6 @@ void APreferences::PopulateApiList()
 // ----------------------------------------------------------------
 void APreferences::PopulateDriverList()
 {
-	const AModulePlayerGUIApp& App = AModulePlayerGUIApp::GetInstance();
-
 	FSharedPtr<FPropertyWidgetComboBox> PropertyWidgetComboBox = FindChild("Preferences.AudioDriver");
 	FSharedPtr<FComboBox> ComboBox = PropertyWidgetComboBox->GetValueWidget();
 	FArray<FString> DriverList;

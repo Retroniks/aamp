@@ -26,9 +26,6 @@
 #if F_WITH_AUDIODRV_SDL
 	F_CLASS_LINK(FAudioDriver_SDL);
 #endif
-#if F_WITH_INPUTDRV_SDL
-	F_CLASS_LINK(FInputDriver_SDL);
-#endif
 #if F_WITH_GPUDRV_OPENGL
 	F_CLASS_LINK(FGpuContext_OpenGL3_SDL);
 #endif
@@ -290,7 +287,7 @@ void AModulePlayerGUIApp::OnInputEvent(const FInputState& InputState, const FInp
 // Function:	OnWindowExposed
 // Description: N/A
 // ----------------------------------------------------------------
-void AModulePlayerGUIApp::OnWindowExposed(FWindow* pWindow)
+void AModulePlayerGUIApp::OnWindowExposed(FWindow* /*pWindow*/)
 {
 	// Intel driver workaround
 #ifdef AAMP_USE_GPU_THREAD
@@ -308,7 +305,7 @@ void AModulePlayerGUIApp::OnWindowExposed(FWindow* pWindow)
 // Function:	OnWindowFocusChanged
 // Description: N/A
 // ----------------------------------------------------------------
-void AModulePlayerGUIApp::OnWindowFocusChanged(FWindow* pWindow, bool bFocus)
+void AModulePlayerGUIApp::OnWindowFocusChanged(FWindow* /*pWindow*/, bool /*bFocus*/)
 {
 	FSharedPtr<FWidget> FocusedWidget = m_UserInterface->GetFocusedWidget();
 	if (FocusedWidget)

@@ -26,6 +26,7 @@
 #include <framework/ui/extended/ui_diskbrowser.h>
 #include <framework/graphics/text/textprocessor.h>
 #include "../common/common.h"
+#include "../common/songreaderutil.h"
 #include "channelview.h"
 #include "mainframe.h"
 #include "aamp_gui.h"
@@ -50,7 +51,7 @@ public:
 		GetFlagsRef().Add(FLAG_NO_NEW_LAYER);
 	}
 
-	virtual bool OnMouseDoubleClick(const FInputState& InputState, int Button) override
+	virtual bool OnMouseDoubleClick(const FInputState& /*InputState*/, int Button) override
 	{
 		if (Button == F_INPUT_MOUSE_0)
 			InvokeEvent("MainFrame:Play", new FWidgetEvent);
@@ -100,7 +101,7 @@ public:
 		PaintSelection(pStyleSheet, pCanvas, ContentRect, PaintFlags);
 	}
 
-	ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override
+	ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& /*LayoutSize*/) const override
 	{
 		if (m_CachedDesiredSize.IsDirty(pStyleSheet))
 		{
@@ -132,42 +133,6 @@ public:
 
 private:
 	mutable FCachedDesiredSize m_CachedDesiredSize;
-};
-
-// ----------------------------------------------------------------
-// Class:		ASongReaderUtil
-// Description: N/A
-// ----------------------------------------------------------------
-class ASongReaderUtil
-{
-public:
-	FUniquePtr<FReader> Open(const FPath& SongPath)
-	{
-		FUniquePtr<FReader> Reader(new FBlockFileReader(SongPath));
-
-		if (!Reader->IsReady())
-		{
-			Reader.Reset();
-
-			// Check for zip file
-			const int Position = SongPath.GetString().FindCaseInsensitive(".zip/");
-			if (Position > 0)
-			{
-				const FString ZipPath = SongPath.GetString().GetSubstring(0, Position + 4);
-
-				if (m_ArchiveReader.Open(ZipPath))
-				{
-					const FString SongName = SongPath.GetString().GetSubstring(Position + 5);
-					Reader = m_ArchiveReader.GetFile(SongName);
-				}
-			}
-		}
-
-		return Reader;
-	}
-
-private:
-	FArchiveReader m_ArchiveReader;
 };
 
 // ----------------------------------------------------------------
@@ -337,7 +302,7 @@ bool AMainFrame::OnKeyboardScanCode(const FInputState& State, const FInputEvent&
 			FArray<FSharedPtr<FSelectableWidget>> AllSelected = m_PlaylistSelectionGroup->GetAllSelected();
 
 			// Have to sort and remove highest song index first so indices remain vallid
-			AllSelected.Sort([](const FSharedPtr<FSelectableWidget>& A, const FSharedPtr<FSelectableWidget>& B, void* pContext) -> bool
+			AllSelected.Sort([](const FSharedPtr<FSelectableWidget>& A, const FSharedPtr<FSelectableWidget>& B, void* /*pContext*/) -> bool
 			{
 				return FSafeCast<APlaylistSongWidget>(A)->m_iSong > FSafeCast<APlaylistSongWidget>(B)->m_iSong;
 			});
@@ -1307,7 +1272,7 @@ bool AMainFrame::Event_OnPreferencesCreated(FUserInterface*, const FSharedPtr<FW
 // Function:	Event_OnPreferencesRestored
 // Description: N/A
 // ----------------------------------------------------------------
-bool AMainFrame::Event_OnPreferencesRestored(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
+bool AMainFrame::Event_OnPreferencesRestored(FUserInterface* /*pUI*/, const FSharedPtr<FWidgetEvent>&)
 {
 	ShowMessage("Notification", "Preferences restored");
 

@@ -1,10 +1,8 @@
 Unit:Using("../common")
-Unit:Using("../../../framework/app")
-Unit:Using("../../../framework/terminal")
 Unit:Using("../../../framework/driver/base_c++11")
-Unit:Using("../../../framework/driver/audio_portaudio")
-Unit:Using("../../../framework/driver/input_winconsole")
-Unit:Using("../../../framework/driver/input_nixconsole")
+Unit:Using("../../../framework/driver/audio_miniaudio")
+Unit:Using("../../../framework/driver/consoleapp_win")
+Unit:Using("../../../framework/driver/consoleapp_posix")
 
 function Unit:Init()
 	self.executable = true

@@ -19,17 +19,11 @@
 #include <framework/audio/base/mixer/mixer.h>
 #include <framework/audio/mod/mod_audioplayer.h>
 #include <framework/input/inputdrv.h>
-#include <framework/terminal/terminalutil.h>
 #include "../common/common.h"
 #include "../common/playlist.h"
+#include "../common/songreaderutil.h"
 
-F_CLASS_LINK(FAudioDriver_PortAudio);
-
-#ifdef F_PLATFORM_WINDOWS
-	F_CLASS_LINK(FInputDriver_WinConsole);
-#else
-	F_CLASS_LINK(FInputDriver_NixConsole);
-#endif
+F_CLASS_LINK(FAudioDriver_MiniAudio);
 
 #ifdef F_DEBUG
 	const int LogSuppressFlags = 0;
@@ -93,10 +87,13 @@ static void TruncateFilename(FString& rFilename, int MaxLength)
 // ----------------------------------------------------------------
 class AMoudlePlayerApp : public FConsoleApplication
 {
+	F_CLASS_DECLARE(AMoudlePlayerApp, FConsoleApplication);
+
 public:
 	virtual bool Initialize(int nArgs, const char** ppArgs) override;
 	virtual void Finalize() override;
 	virtual void OnInputEvent(const FInputState&, const FInputEvent&) override;
+	virtual void OnSystemMessage(const FSystemMessage&) override;
 
 	bool PlaySong();
 	bool PlayFirstSong();
@@ -126,11 +123,13 @@ private:
 	FThread m_RenderingThread;
 	FMutex m_RenderingMutex;
 
-	int m_LastPrintedPan[32];
-	int m_LastPrintedVolume[32];
+	int m_LastPrintedPan[32] = {};
+	int m_LastPrintedVolume[32] = {};
+	int m_nWindowColumns = 0;
+	int m_nWindowRows = 0;
 
-	bool m_bRenderPlaybackFrame;
-	bool m_bFinding;
+	bool m_bRenderPlaybackFrame = false;
+	bool m_bFinding = false;
 };
 
 // ----------------------------------------------------------------
@@ -142,9 +141,9 @@ bool AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
 	const bool bParseSuccessful = m_CommandLine.Parse(nArgs, ppArgs, g_CommandLineDecl);
 	const bool bLoadStarred = m_CommandLine.GetSwitch(SWITCH_LOAD_STARRED);
 	const bool bLoadPlaylist = m_CommandLine.GetSwitch(SWITCH_LOAD_PLAYLIST);
-	const bool bColoredOutput = !m_CommandLine.GetSwitch(SWITCH_NO_COLORS);
+	const bool bColoredOutput = m_CommandLine.GetSwitch(SWITCH_NO_COLORS) == false;
 
-	FTerminalUtil::SetEnabled(bColoredOutput);
+	SetColoredText(bColoredOutput);
 
 	FArray<FStaticString> Arguments;
 	m_CommandLine.GetExecutableArguments(Arguments);
@@ -211,18 +210,18 @@ bool AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
 	if (m_CommandLine.GetSwitch(SWITCH_REGRESSION_TEST))
 	{
 		const bool bSuccess = RunRegressionTests();
-		GetSystem().BroadcastMessage({ FSystemMessage::TERMINATE });
+		Terminate();
 		return bSuccess;
 	}
 	if (m_CommandLine.GetSwitch(SWITCH_LOAD_TEST))
 	{
 		const bool bSuccess = RunLoadTests();
-		GetSystem().BroadcastMessage({ FSystemMessage::TERMINATE });
+		Terminate();
 		return bSuccess;
 	}
 
 	// Create audio driver
-	m_AudioDriver = FClassFactory::Create("PortAudioDrv");
+	m_AudioDriver = FClassFactory::Create("MiniAudioDrv");
 	if (!m_AudioDriver || !m_AudioDriver->Install(FAudioInitInfo()))
 	{
 		print("Failed to initialize audio device, exiting\n");
@@ -269,8 +268,7 @@ void AMoudlePlayerApp::Finalize()
 	m_AudioDriver.Reset();
 
 	PrintHeading(true, true);
-
-	FTerminalUtil::Reset();
+	ResetCursor();
 }
 
 // ----------------------------------------------------------------
@@ -384,7 +382,7 @@ void AMoudlePlayerApp::OnInputEvent(const FInputState&, const FInputEvent& Event
 		}
 		else if (Char == 'q')
 		{
-			GetSystem().BroadcastMessage({ FSystemMessage::TERMINATE });
+			Terminate();
 		}
 	}
 
@@ -397,19 +395,19 @@ void AMoudlePlayerApp::OnInputEvent(const FInputState&, const FInputEvent& Event
 	{
 		if (m_bFinding)
 		{
-			FTerminalUtil::SetCursorPosition(0, 0);
+			SetCursorPosition(0, 0);
 			printf("%80s", "");
-			FTerminalUtil::SetCursorPosition(0, 1);
+			SetCursorPosition(0, 1);
 			printf("%80s", "");
 
-			FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
-			FTerminalUtil::SetCursorPosition(0, 0);
+			SetCursorColor(FANSIColor::DWHITE);
+			SetCursorPosition(0, 0);
 			print("Type to find song in playlist. [ENTER] Play, [ESC] Abort");
-			FTerminalUtil::SetCursorPosition(0, 1);
-			FTerminalUtil::SetColor(FTerminalUtil::COLOR_GRAY);
+			SetCursorPosition(0, 1);
+			SetCursorColor(FANSIColor::GRAY);
 			print("> ");
 
-			FTerminalUtil::SetColor(FTerminalUtil::COLOR_WHITE);
+			SetCursorColor(FANSIColor::WHITE);
 			printf("%s", m_FindFilter.GetPtr());
 		}
 		else
@@ -421,6 +419,33 @@ void AMoudlePlayerApp::OnInputEvent(const FInputState&, const FInputEvent& Event
 			m_Playlist.SetSelected(m_Playlist.GetPlaying());
 
 		PrintPlaylist();
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	OnSystemMessage
+// Description: N/A
+// ----------------------------------------------------------------
+void AMoudlePlayerApp::OnSystemMessage(const FSystemMessage& Msg)
+{
+	LSuperClass::OnSystemMessage(Msg);
+
+	if (Msg.m_Type == FSystemMessage::CONSOLE_SIZE_CHANGE)
+	{
+		F_CRITICAL_SECTION_SCOPE(m_RenderingMutex);
+
+		m_nWindowColumns = Msg.m_aParameters[0];
+		m_nWindowRows = Msg.m_aParameters[1];
+		m_bRenderPlaybackFrame = true;
+
+		// Clear cached volumes
+		FMemory::Fill(m_LastPrintedPan, sizeof(m_LastPrintedPan), 255);
+		FMemory::Fill(m_LastPrintedVolume, sizeof(m_LastPrintedVolume), 255);
+
+		// Clear screen
+		PrintHeading(false, true);
+		PrintPlaylist();
+		PrintPlayback();
 	}
 }
 
@@ -447,7 +472,7 @@ void AMoudlePlayerApp::RenderingThreadMain(FThread*, void* pData)
 			{
 				const bool bPlayNext = pModulePlayer->PlayNextSong();
 				if (!bPlayNext)
-					pModulePlayer->GetSystem().BroadcastMessage({ FSystemMessage::TERMINATE });
+					pModulePlayer->Terminate();
 			}
 		}
 	}
@@ -471,7 +496,8 @@ bool AMoudlePlayerApp::PlaySong()
 
 	m_Player->Stop();
 
-	FBlockFileReader Reader(m_Playlist.GetSong(iPlayingOrder));
+	ASongReaderUtil SongReaderUtil;
+	FUniquePtr<FReader> Reader = SongReaderUtil.Open(m_Playlist.GetSong(iPlayingOrder));
 
 	// Try load
 	FModulePreferences Preferences;
@@ -556,11 +582,11 @@ void AMoudlePlayerApp::PrintHeading(bool bEndScreen, bool bClearScreen)
 
 	if (bClearScreen)
 	{
-		FTerminalUtil::Clear();
-		FTerminalUtil::HideCursor();
+		ClearScreen();
+		HideCursor();
 	}
 
-	FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
+	SetCursorColor(FANSIColor::DWHITE);
 
 	if (bEndScreen)
 	{
@@ -569,7 +595,7 @@ void AMoudlePlayerApp::PrintHeading(bool bEndScreen, bool bClearScreen)
 	}
 	else
 	{
-		FTerminalUtil::SetCursorPosition(0, 0);
+		SetCursorPosition(0, 0);
 		printf("aamp, %s, by %s\n", AAMP_VERSION, AAMP_AUTHOR);
 		print("[UP/DOWN] Select, [ENTER] Play, [f] Find, [s] Shuffle, [*] Star, [q] Quit\n");
 	}
@@ -583,7 +609,7 @@ void AMoudlePlayerApp::PrintPlaylist()
 {
 	F_CRITICAL_SECTION_SCOPE(m_RenderingMutex);
 
-	const int nMaxVisibleSongs = 18;
+	const int nMaxVisibleSongs = m_nWindowRows - 8;
 	const int RowStart = 5;
 	const int RowEnd = RowStart + nMaxVisibleSongs + 1;
 	const int Column = 60;
@@ -597,53 +623,61 @@ void AMoudlePlayerApp::PrintPlaylist()
 	const int iLast = FMin(nVisibleSongs + Offset, nSongs);
 	const int iFirst = FMin(Offset, iLast);
 
+	const int MaxRowLength = m_nWindowColumns - 60;
+	if (MaxRowLength <= 8)
+		return;
+	
 	int Row = RowStart;
 
-	FTerminalUtil::SetColor(FTerminalUtil::COLOR_GRAY);
-	FTerminalUtil::SetCursorPosition(Column, Row++);
+	SetCursorColor(FANSIColor::GRAY);
+	SetCursorPosition(Column, Row++);
 	printf("Playlist (%i)   ", nSongs);
+
+	FString ClearRowString;
+	ClearRowString.SetLength(MaxRowLength);
+	FMemory::Fill(ClearRowString.GetPtr(), MaxRowLength, ' ');
 
 	for (int iOrder = iFirst; iOrder < iLast; iOrder++)
 	{
 		const FPath& Song = m_Playlist.GetSong(iOrder);
 
 		// Clear
-		FTerminalUtil::SetCursorPosition(Column, Row);
-		print("                    ");
-		FTerminalUtil::SetCursorPosition(Column, Row);
+		SetCursorPosition(Column, Row);
+		print(ClearRowString.GetPtr());
+		SetCursorPosition(Column, Row);
 
 		// Print number
-		if (iOrder == iPlayingOrder || iOrder == iSelectedOrder)
-			FTerminalUtil::SetColor(FTerminalUtil::COLOR_YELLOW);
+		if (iOrder == iSelectedOrder)
+			SetCursorColor(FANSIColor::WHITE);
 		else
-			FTerminalUtil::SetColor(FTerminalUtil::COLOR_DYELLOW);
+			SetCursorColor(FANSIColor::DYELLOW);
 
 		printf("%i", iOrder + 1);
 
 		// Starred
-		FTerminalUtil::SetColor(FTerminalUtil::COLOR_CYAN);
+		SetCursorColor(FANSIColor::YELLOW);
 		print(m_Playlist.IsStarredSong(iOrder) ? "*" : " ");
 
 		// Print song name
 		if (iOrder == iPlayingOrder)
-			FTerminalUtil::SetColor(FTerminalUtil::COLOR_WHITE);
+			SetCursorColor(FANSIColor::WHITE);
 		else if (m_Playlist.GetStatus(iOrder) == APlaylist::STATUS_LOAD_FAILED)
-			FTerminalUtil::SetColor(FTerminalUtil::COLOR_RED);
+			SetCursorColor(FANSIColor::RED);
 		else if (m_Playlist.GetStatus(iOrder) == APlaylist::STATUS_LOAD_WITH_WARNINGS)
-			FTerminalUtil::SetColor(FTerminalUtil::COLOR_DGREEN);
+			SetCursorColor(FANSIColor::DGREEN);
 		else if (m_Playlist.GetStatus(iOrder) == APlaylist::STATUS_LOAD_OK)
-			FTerminalUtil::SetColor(FTerminalUtil::COLOR_GREEN);
+			SetCursorColor(FANSIColor::GREEN);
 		else
-			FTerminalUtil::SetColor(FTerminalUtil::COLOR_GRAY);
+			SetCursorColor(FANSIColor::GRAY);
 
 		if ((iOrder == iFirst && iFirst > 0) || (iOrder == iLast - 1 && iLast < nSongs))
 		{
-			FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
+			SetCursorColor(FANSIColor::DWHITE);
 			print("<more>");
 		}
 		else
 		{
-			const int MaxFilenameLength = 18 - FMath::Log10(uint32(iOrder + 1));
+			const int MaxFilenameLength = MaxRowLength - FMath::Log10(uint32(iOrder + 1)) - 2;
 			FString Filename = FPath::ConstructFilename(Song).GetFilename();
 			TruncateFilename(Filename, MaxFilenameLength);
 			print(Filename.GetPtr());
@@ -655,9 +689,21 @@ void AMoudlePlayerApp::PrintPlaylist()
 	// Clear remaining rows
 	while (Row < RowEnd)
 	{
-		FTerminalUtil::SetCursorPosition(Column, Row++);
-		print("                    ");
+		SetCursorPosition(Column, Row++);
+		print(ClearRowString.GetPtr());
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	CalcQuantizedFloat
+// Description: N/A
+// ----------------------------------------------------------------
+static void CalcQuantizedFloat(fp32 Input, int nSteps, int nFractionSteps, int& rOutInt, int& rOutFraction)
+{
+	const fp32 ScaledInput = Input * (nSteps + 1.0f / nFractionSteps - 1.0f);
+
+	rOutInt = int(ScaledInput);
+	rOutFraction = int(FMath::Frac(ScaledInput) * nFractionSteps);
 }
 
 // ----------------------------------------------------------------
@@ -671,16 +717,16 @@ void AMoudlePlayerApp::PrintPlayback()
 	if (!m_Player->IsPlaying())
 		return;
 
-	const int nVolumeScales = 11;
-	const int nPanScales = 12;
-	const int nFracValues = 3;
+	const int nVolumeSteps = 12;
+	const int nPanSteps = 13;
+	const int nFracSteps = 3;
 
-	const FTerminalUtil::LColor FractionToColor[nFracValues] = { FTerminalUtil::COLOR_WHITE, FTerminalUtil::COLOR_DWHITE, FTerminalUtil::COLOR_GRAY };
+	const FANSIColor aFractionToColor[nFracSteps] = { FANSIColor::WHITE, FANSIColor::DWHITE, FANSIColor::GRAY };
 
 #ifdef F_PLATFORM_WINDOWS
-	const uint8 FractionToChar[nFracValues] = { 0xB1, 0xB1, 0xB1 }; // Extended ASCII
+	const uint8 aFractionToChar[nFracSteps] = { 0xB1, 0xB1, 0xB1 }; // Extended ASCII
 #else
-	const uint8 FractionToChar[nFracValues] = { '+', '+', '+' }; // Normal ASCII
+	const uint8 aFractionToChar[nFracSteps] = { '+', '+', '+' }; // Normal ASCII
 #endif
 
 	// Render max 32 channels
@@ -693,32 +739,32 @@ void AMoudlePlayerApp::PrintPlayback()
 		FString PlayingSongFilename = FPath::ConstructFilename(PlayingSongPath).GetFilename();
 		TruncateFilename(PlayingSongFilename, 60);
 
-		FTerminalUtil::SetColor(FTerminalUtil::COLOR_GRAY);
-		FTerminalUtil::SetCursorPosition(0, 3);
+		SetCursorColor(FANSIColor::GRAY);
+		SetCursorPosition(0, 3);
 		print("Filename");
-		FTerminalUtil::SetCursorPosition(0, 4);
+		SetCursorPosition(0, 4);
 		print("Name");
 
-		FTerminalUtil::SetCursorPosition(38, 4);
+		SetCursorPosition(38, 4);
 		print("Tracker");
 
-		FTerminalUtil::SetCursorPosition(0, 5);
+		SetCursorPosition(0, 5);
 		print("Row     Pos       Pattern    Speed    Tempo    ");
 
 		for (int i = (nChannels+15)/16; i--;)
 		{
-			FTerminalUtil::SetCursorPosition(i*30, 7);
+			SetCursorPosition(i*30, 7);
 			print("Ch    Volume       Panning");
 		}
 
-		FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
-		FTerminalUtil::SetCursorPosition(9, 3);
+		SetCursorColor(FANSIColor::DWHITE);
+		SetCursorPosition(9, 3);
 		print(PlayingSongFilename.GetPtr());
 
-		FTerminalUtil::SetCursorPosition(5, 4);
+		SetCursorPosition(5, 4);
 		print(m_Info.m_Name.GetPtr());
 
-		FTerminalUtil::SetCursorPosition(46, 4);
+		SetCursorPosition(46, 4);
 		print(m_Info.m_TrackerName.GetPtr());
 
 		m_bRenderPlaybackFrame = false;
@@ -726,7 +772,7 @@ void AMoudlePlayerApp::PrintPlayback()
 
 	// State statistics
 	{
-		FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
+		SetCursorColor(FANSIColor::DWHITE);
 
 		const auto SampleClock = m_AudioDriver->GetMixer().GetSampleClock();
 		m_Player->UpdateVisualization(SampleClock, m_FrameVis);
@@ -738,74 +784,53 @@ void AMoudlePlayerApp::PrintPlayback()
 		const int Tempo = State.GetTempo();
 		const int Pattern = State.GetPattern();
 
-		FTerminalUtil::SetCursorPosition(4, 5);
+		SetCursorPosition(4, 5);
 		printf("%.3X", Row);
 
-		FTerminalUtil::SetCursorPosition(12, 5);
+		SetCursorPosition(12, 5);
 		printf("%.2X/%.2X", Pos, m_Song.GetNumOrders() - 1);
 
-		FTerminalUtil::SetCursorPosition(26, 5);
+		SetCursorPosition(26, 5);
 		printf("%.2X", Pattern);
 
-		FTerminalUtil::SetCursorPosition(35, 5);
+		SetCursorPosition(35, 5);
 		printf("%.2X", Speed);
 
-		FTerminalUtil::SetCursorPosition(44, 5);
+		SetCursorPosition(44, 5);
 		printf("%d ", Tempo);
-
-//#ifdef F_PROFILE
-//		const auto CounterFrequency = FSystem::GetPerformanceFrequency();
-//		const auto ProfileCounter = m_AudioDriver->GetMixer().GetProfileCounter();
-//		FTerminalUtil::SetCursorPosition(38, 3);
-//		FTerminalUtil::SetColor(FTerminalUtil::COLOR_GRAY);
-//		print("Profile ");
-//		FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
-//		printf("%ius    ", int(1000000 * ProfileCounter / CounterFrequency));
-//#endif
 	}
 
 	const int StartingRow = 8;
 
 	for (int iChannel = 0; iChannel < nChannels; iChannel++)
 	{
+		const auto& ChannelVis = m_FrameVis.m_aChannels[iChannel];
+
 		// Voice pan and volume from 0 to 128
-		int VoicePan128 = 0;
-		int VoiceVolume128 = 0;
+		fp32 VoicePan = 0.0f;
+		fp32 VoiceVolume = 0.0f;
 
-		// Lock player to get voice info
-		//m_Player->Lock();
-		//{
-		//	if (!m_Player->IsPlaying())
-		//	{
-		//		// Song stopped playing during this rendering loop, abort
-		//		m_Player->Unlock();
-		//		return;
-		//	}
+		// Voice pan and volume from 0 to 128
+		if (ChannelVis.m_aOutput[0] > 0.0f || ChannelVis.m_aOutput[1] > 0.0f)
+			VoicePan = 0.5f + 0.5f * (ChannelVis.m_aOutput[1] - ChannelVis.m_aOutput[0]) / FMax(ChannelVis.m_aOutput[1], ChannelVis.m_aOutput[0]);
+		else
+			VoicePan = 0.5f;
 
-		//	// Voice pan and volume from 0 to 128
-		//	const auto ChannelInfo = m_Player->GetChannelInfo(iChannel);
-		//	if (ChannelInfo.m_VolumeL > 0 ||ChannelInfo.m_VolumeR > 0)
-		//		VoicePan128 = 64 + 64 * (ChannelInfo.m_VolumeL - ChannelInfo.m_VolumeR) / FMax(ChannelInfo.m_VolumeL, ChannelInfo.m_VolumeR);
-		//	else
-		//		VoicePan128 = 64;
-		//	//VoicePan128 = (8192 + ChannelInfo.m_VolumeL - ChannelInfo.m_VolumeR) >> 7;
-		//	VoiceVolume128 = FMax(ChannelInfo.m_VolumeL, ChannelInfo.m_VolumeR) >> 6;
-		//}
-		//m_Player->Unlock();
+		VoiceVolume = FMax(ChannelVis.m_aOutput[0], ChannelVis.m_aOutput[1]);
 
 		// Calculate panning and fraction
-		const int VoicePanScaled = VoicePan128 * nPanScales + nPanScales/2;
-		const int VoicePanFrac = (VoicePanScaled & 127) * nFracValues >> 7;
-		const int VoicePan = VoicePanScaled >> 7;
+		int VoicePanInt;
+		int VoicePanFrac;
+		CalcQuantizedFloat(VoicePan, nPanSteps, nFracSteps, VoicePanInt, VoicePanFrac);
 
 		// Calculate volume and fraction
-		const int VoiceVolumeScaled = VoiceVolume128 * nVolumeScales + nVolumeScales/2;
-		const int VoiceVolumeFrac = (VoiceVolumeScaled & 127) * nFracValues >> 7;
-		const int VoiceVolume = VoiceVolumeScaled >> 7;
+		int VoiceVolumeInt;
+		int VoiceVolumeFrac;
+		CalcQuantizedFloat(VoiceVolume, nVolumeSteps, nFracSteps, VoiceVolumeInt, VoiceVolumeFrac);
 
 		// Compute the "printed" value so we can see if it's changed from the last frame
-		const int PrintedVoicePan = VoicePan*nFracValues + VoicePanFrac;
-		const int PrintedVoiceVolume = VoiceVolume*nFracValues + VoiceVolumeFrac;
+		const int PrintedVoicePan = VoicePanInt*nFracSteps + VoicePanFrac;
+		const int PrintedVoiceVolume = VoiceVolumeInt*nFracSteps + VoiceVolumeFrac;
 
 		const int StartingColumn = iChannel < 16 ? 0 : 30;
 		const int Row = StartingRow + (iChannel & 0xF);
@@ -815,27 +840,27 @@ void AMoudlePlayerApp::PrintPlayback()
 		{
 			int Column = StartingColumn;
 
-			FTerminalUtil::SetCursorPosition(Column, Row);
+			SetCursorPosition(Column, Row);
 
-			if (VoiceVolume128 > 0)
-				FTerminalUtil::SetColor(FTerminalUtil::COLOR_YELLOW);
+			if (VoiceVolume > 0.0f)
+				SetCursorColor(FANSIColor::YELLOW);
 			else
-				FTerminalUtil::SetColor(FTerminalUtil::COLOR_DYELLOW);
+				SetCursorColor(FANSIColor::DYELLOW);
 			printf("%.02i ", iChannel + 1);
 
 			Column += 3;
 
-			FTerminalUtil::SetColor(FTerminalUtil::COLOR_GRAY);
+			SetCursorColor(FANSIColor::GRAY);
 			print("------------");
 
-			FTerminalUtil::SetCursorPosition(Column + VoiceVolume, Row);
-			FTerminalUtil::SetColor(FractionToColor[VoiceVolumeFrac]);
-			print(FractionToChar[VoiceVolumeFrac]);
+			SetCursorPosition(Column + VoiceVolumeInt, Row);
+			SetCursorColor(aFractionToColor[VoiceVolumeFrac]);
+			print(aFractionToChar[VoiceVolumeFrac]);
 
 			if (VoiceVolumeFrac > 0)
 			{
-				FTerminalUtil::SetColor(FractionToColor[nFracValues - VoiceVolumeFrac]);
-				print(FractionToChar[nFracValues - VoiceVolumeFrac]);
+				SetCursorColor(aFractionToColor[nFracSteps - VoiceVolumeFrac]);
+				print(aFractionToChar[nFracSteps - VoiceVolumeFrac]);
 			}
 
 			m_LastPrintedVolume[iChannel] = PrintedVoiceVolume;
@@ -846,25 +871,25 @@ void AMoudlePlayerApp::PrintPlayback()
 		{
 			const int Column = StartingColumn + 13 + 3;
 
-			FTerminalUtil::SetCursorPosition(Column, Row);
-			FTerminalUtil::SetColor(FTerminalUtil::COLOR_GRAY);
+			SetCursorPosition(Column, Row);
+			SetCursorColor(FANSIColor::GRAY);
 			print("-------------");
 
-			FTerminalUtil::SetCursorPosition(Column + VoicePan, Row);
-			FTerminalUtil::SetColor(FractionToColor[VoicePanFrac]);
+			SetCursorPosition(Column + VoicePanInt, Row);
+			SetCursorColor(aFractionToColor[VoicePanFrac]);
 
-			print(FractionToChar[VoicePanFrac]);
+			print(aFractionToChar[VoicePanFrac]);
 			if (VoicePanFrac > 0)
 			{
-				FTerminalUtil::SetColor(FractionToColor[nFracValues - VoicePanFrac]);
-				print(FractionToChar[nFracValues - VoicePanFrac]);
+				SetCursorColor(aFractionToColor[nFracSteps - VoicePanFrac]);
+				print(aFractionToChar[nFracSteps - VoicePanFrac]);
 			}
 
 			m_LastPrintedPan[iChannel] = PrintedVoicePan;
 		}
 	}
 
-	FTerminalUtil::Flush();
+	Flush();
 }
 
 // ----------------------------------------------------------------
@@ -895,7 +920,7 @@ bool AMoudlePlayerApp::RunRegressionTests()
 	FString Log;
 	int nFailed = 0;
 
-	FTerminalUtil::Clear();
+	ClearScreen();
 
 	for (int i = 0; i < m_Playlist.GetNum(); i++)
 	{
@@ -903,7 +928,7 @@ bool AMoudlePlayerApp::RunRegressionTests()
 		FString LogFilename = Filename;
 		LogFilename += ".log";
 
-		FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
+		SetCursorColor(FANSIColor::DWHITE);
 		FLog::Print("[");
 
 		bool bSongLoaded;
@@ -998,7 +1023,7 @@ bool AMoudlePlayerApp::RunRegressionTests()
 			FBlockFileWriter LogFile(LogFilename);
 			LogFile.Write(Log.GetPtr(), Log.GetLength());
 
-			FTerminalUtil::SetColor(FTerminalUtil::COLOR_YELLOW);
+			SetCursorColor(FANSIColor::YELLOW);
 			FLog::Print("NEW ");
 		}
 		else
@@ -1016,7 +1041,7 @@ bool AMoudlePlayerApp::RunRegressionTests()
 			{
 				FFileSystem::FileDelete(FailLogFilename);
 
-				FTerminalUtil::SetColor(FTerminalUtil::COLOR_GREEN);
+				SetCursorColor(FANSIColor::GREEN);
 				FLog::Print("PASS");
 			}
 			else
@@ -1024,13 +1049,13 @@ bool AMoudlePlayerApp::RunRegressionTests()
 				FBlockFileWriter LogFile(FailLogFilename);
 				LogFile.Write(Log.GetPtr(), Log.GetLength());
 
-				FTerminalUtil::SetColor(FTerminalUtil::COLOR_RED);
+				SetCursorColor(FANSIColor::RED);
 				FLog::Print("FAIL");
 				nFailed++;
 			}
 		}
 
-		FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
+		SetCursorColor(FANSIColor::DWHITE);
 		FLog::Print("] %s (%s)\n", Filename.GetFilename().GetPtr(), Info.m_Name.GetPtr());
 	}
 
