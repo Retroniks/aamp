@@ -7,6 +7,7 @@
 #include <framework/driver/base_win/windows_h_pre.h>
 #include <windows.h>
 #include <framework/driver/base_win/windows_h_post.h>
+#include <framework/base/system/system.h>
 #include <framework/input/inputdrv.h>
 
 // ----------------------------------------------------------------
@@ -20,7 +21,7 @@ class FInputDriver_WinConsole : public FInputDriver
 public:
 	~FInputDriver_WinConsole() { Uninstall(); }
 
-	virtual bool Install(uint /*Flags*/) override { return true; }
+	virtual bool Install(uint /*Flags*/) override;
 	virtual void Uninstall() override { }
 
 	virtual void StartTextInput() override { }
@@ -28,7 +29,9 @@ public:
 
 	virtual void OnSystemUpdate(const FStepInfo&) override;
 
-	bool ReadKey(int& rKeyCode, char& rChar);
+private:
+	static constexpr DWORD MAX_EVENT_RECORDS = 8;
+	INPUT_RECORD m_aEventRecords[MAX_EVENT_RECORDS];
 };
 
 F_CLASS_REGISTER_EX(FInputDriver_WinConsole, "ConsoleInputDrv");
@@ -37,9 +40,9 @@ F_CLASS_REGISTER_EX(FInputDriver_WinConsole, "ConsoleInputDrv");
 // Function:	TranslateWindowsKeyCode
 // Description: N/A
 // ----------------------------------------------------------------
-static int TranslateWindowsKeyCode(int KeyCode)
+static FInputScanCode TranslateWindowsKeyCode(WORD VirtualKeyCode)
 {
-	switch (KeyCode)
+	switch (VirtualKeyCode)
 	{
 		case VK_SPACE:		return F_INPUT_KEY_SPACE;
 		case VK_ESCAPE:		return F_INPUT_KEY_ESC;
@@ -74,8 +77,31 @@ static int TranslateWindowsKeyCode(int KeyCode)
 		case VK_NEXT:		return F_INPUT_KEY_PAGEDOWN;
 		case VK_HOME:		return F_INPUT_KEY_HOME;
 		case VK_END:		return F_INPUT_KEY_END;
-		default:			return -1;
+		default:			return F_INPUT_UNASSIGNED;
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	Install
+// Description: N/A
+// ----------------------------------------------------------------
+bool FInputDriver_WinConsole::Install(uint /*Flags*/)
+{
+	const HANDLE hStdOut = GetStdHandle(STD_OUTPUT_HANDLE);
+	if (hStdOut == INVALID_HANDLE_VALUE)
+		return false;
+
+	CONSOLE_SCREEN_BUFFER_INFO Info;
+	if (!GetConsoleScreenBufferInfo(hStdOut, &Info))
+		return false;
+
+	// Broadcast initial console size
+	const int nConsoleColumns = Info.srWindow.Right - Info.srWindow.Left + 1;
+	const int nConsoleRows = Info.srWindow.Bottom - Info.srWindow.Top + 1;
+
+	GetSystem().BroadcastMessage({ FSystemMessage::CONSOLE_SIZE_CHANGE, nConsoleColumns, nConsoleRows });
+
+	return true;
 }
 
 // ----------------------------------------------------------------
@@ -87,55 +113,57 @@ void FInputDriver_WinConsole::OnSystemUpdate(const FStepInfo& StepInfo)
 	m_State->ClearEvents();
 	m_State->Tick(StepInfo);
 
-	int KeyCode = 0;
-	char Char = 0;
-
-	if (ReadKey(KeyCode, Char))
-	{
-		FInputEvent Event;
-
-		if (FStringTools::IsPrint(Char))
-		{
-			Event.ConstructTextEvent(0, F_INPUT_INVALID_WINDOW, Char);
-			m_State->AddEvent(Event);
-		}
-
-		const int ScanCode = TranslateWindowsKeyCode(KeyCode);
-		if (ScanCode != -1)
-		{
-			Event.ConstructScanCodeEvent(0, F_INPUT_INVALID_WINDOW, (FInputScanCode)ScanCode, 1.0f, F_INPUT_FLAG_PRESS);
-			m_State->AddEvent(Event);
-		}
-	}
-}
-
-// ----------------------------------------------------------------
-// Function:	ReadKey
-// Description: N/A
-// ----------------------------------------------------------------
-bool FInputDriver_WinConsole::ReadKey(int& rKeyCode, char& rChar)
-{
-	const int TimeoutMsec = 250;
-
 	DWORD nEvents = 0;
-	INPUT_RECORD Record;
+	DWORD nEventsRead = 0;
+
+	// Get standard input handle
+	const HANDLE hStdIn = GetStdHandle(STD_INPUT_HANDLE);
+	F_ASSERT(hStdIn != INVALID_HANDLE_VALUE);
 
 	// Wait for input with timeout
-	HANDLE hStdin = GetStdHandle(STD_INPUT_HANDLE);
-	WaitForSingleObject(hStdin, TimeoutMsec);
+	const int TimeoutMsec = 250;
+	WaitForSingleObject(hStdIn, TimeoutMsec);
+	GetNumberOfConsoleInputEvents(hStdIn, &nEvents);
 
-	// If a key was pressed return the key code
-	GetNumberOfConsoleInputEvents(hStdin, &nEvents);
-	if (nEvents > 0 && ReadConsoleInput(hStdin, &Record, 1, &nEvents))
+	if (nEvents > 0)
 	{
-		if (Record.EventType == KEY_EVENT && Record.Event.KeyEvent.bKeyDown)
+		// Limit the number of events that can be read
+		nEvents = FMin(nEvents, MAX_EVENT_RECORDS);
+
+		// Read input events
+		ReadConsoleInput(hStdIn, m_aEventRecords, nEvents, &nEventsRead);
+
+		// Process events
+		for (int i = 0; i < nEventsRead; i++)
 		{
-			rChar = Record.Event.KeyEvent.uChar.AsciiChar;
-			rKeyCode = Record.Event.KeyEvent.wVirtualKeyCode;
-			return true;
+			const INPUT_RECORD& Record = m_aEventRecords[i];
+
+			if (Record.EventType == KEY_EVENT && Record.Event.KeyEvent.bKeyDown)
+			{
+				const CHAR AsciiChar = Record.Event.KeyEvent.uChar.AsciiChar;
+				const WORD VirtualKeyCode = Record.Event.KeyEvent.wVirtualKeyCode;
+
+				if (FStringTools::IsPrint(AsciiChar))
+				{
+					FInputEvent Event;
+					Event.ConstructTextEvent(0, F_INPUT_INVALID_WINDOW, AsciiChar);
+					m_State->AddEvent(Event);
+				}
+
+				const FInputScanCode ScanCode = TranslateWindowsKeyCode(VirtualKeyCode);
+				if (ScanCode != F_INPUT_UNASSIGNED)
+				{
+					FInputEvent Event;
+					Event.ConstructScanCodeEvent(0, F_INPUT_INVALID_WINDOW, ScanCode, 1.0f, F_INPUT_FLAG_PRESS);
+					m_State->AddEvent(Event);
+				}
+			}
+			else if (Record.EventType == WINDOW_BUFFER_SIZE_EVENT)
+			{
+				// Resize event, update console size
+				const COORD& NewSize = Record.Event.WindowBufferSizeEvent.dwSize;
+				GetSystem().BroadcastMessage({ FSystemMessage::CONSOLE_SIZE_CHANGE, NewSize.X, NewSize.Y });
+			}
 		}
 	}
-
-	// No key was pressed, just return false and cycle the main loop
-	return false;
 }

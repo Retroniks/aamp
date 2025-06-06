@@ -58,6 +58,7 @@ struct FSystemMessage
 		TERMINATE,				// Request to terminate application
 		DEVICE_CHANGE,			// A change to the hardware configuration
 		DISPLAY_MODE_CHANGE,	// A change to the display mode
+		CONSOLE_SIZE_CHANGE,	// A change to the console size
 	};
 
 	// Type
