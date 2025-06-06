@@ -7,7 +7,7 @@
 #include <SDL3/SDL.h>
 #include <framework/app/application.h>
 #include <framework/base/system/system.h>
-#include <framework/driver/input_sdl/inputdrv_sdl.h>
+#include "inputdrv_sdl.h"
 #include "window_sdl.h"
 
 #ifdef F_PLATFORM_WINDOWS
