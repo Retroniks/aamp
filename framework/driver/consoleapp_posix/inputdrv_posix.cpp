@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: inputdrv_unixconsole.cpp
+// File: inputdrv_posix.cpp
 //
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
@@ -9,6 +9,10 @@
 #include <termios.h>
 #include <sys/select.h>
 #include <framework/input/inputdrv.h>
+
+#ifdef F_WITH_INPUTDRV_POSIX
+	F_CLASS_LINK(FInputDriver_Posix);
+#endif
 
 // http://jakash3.wordpress.com/2011/12/23/conio-h-for-linux/
 static void terminal_lnbuf(int yn) {
@@ -67,15 +71,15 @@ static int kbhit_block_timeout(int ms)
 }
 
 // ----------------------------------------------------------------
-// Class:		FInputDriver_NixConsole
+// Class:		FInputDriver_Posix
 // Description: N/A
 // ----------------------------------------------------------------
-class FInputDriver_NixConsole : public FInputDriver
+class FInputDriver_Posix : public FInputDriver
 {
-	F_CLASS_DECLARE(FInputDriver_NixConsole, FInputDriver);
+	F_CLASS_DECLARE(FInputDriver_Posix, FInputDriver);
 
 public:
-	~FInputDriver_NixConsole() { Uninstall(); }
+	~FInputDriver_Posix() { Uninstall(); }
 
 	virtual bool Install(uint /*Flags*/) override { return true; }
 	virtual void Uninstall() override { }
@@ -86,13 +90,13 @@ public:
 	virtual void OnSystemUpdate(const FStepInfo&) override;
 };
 
-F_CLASS_REGISTER_EX(FInputDriver_NixConsole, "ConsoleInputDrv");
+F_CLASS_REGISTER_EX(FInputDriver_Posix, "ConsoleInputDrv");
 
 // ----------------------------------------------------------------
 // Function:	OnSystemUpdate
 // Description: N/A
 // ----------------------------------------------------------------
-void FInputDriver_NixConsole::OnSystemUpdate(const FStepInfo& StepInfo)
+void FInputDriver_Posix::OnSystemUpdate(const FStepInfo& StepInfo)
 {
 	m_State->ClearEvents();
 	m_State->Tick(StepInfo);
