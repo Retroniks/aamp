@@ -47,7 +47,7 @@ F_CLASS_REGISTER_EX(FAudioDriver_MiniAudio, "MiniAudioDrv");
 // Function:	MiniAudioCallback
 // Description: N/A
 // ----------------------------------------------------------------
-static void MiniAudioCallback(ma_device* pDevice, void* pOutput, const void* pInput, ma_uint32 frameCount)
+static void MiniAudioCallback(ma_device* pDevice, void* pOutput, const void* /*pInput*/, ma_uint32 frameCount)
 {
 	FAudioDriver_MiniAudio* pAudioDrv = (FAudioDriver_MiniAudio*)pDevice->pUserData;
 	pAudioDrv->GetMixer().Mix((fp32*)pOutput, frameCount, false);
