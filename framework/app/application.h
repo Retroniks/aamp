@@ -7,7 +7,6 @@
 #pragma once
 
 #include <framework/base/time/stepinfo.h>
-#include <framework/base/types/uniqueptr.h>
 #include <framework/base/types/sharedptr.h>
 #include <framework/base/log/filelogger.h>
 #include <framework/base/system/subsystem.h>
@@ -83,7 +82,7 @@ private:
 
 private:
 	FArray<FWeakPtr<FWindow>> m_Windows;
-	FUniquePtr<FInputDriver> m_InputDrv;
+	FSharedPtr<FInputDriver> m_InputDrv;
 	FSharedPtr<FInputState> m_InputState;
 	FFileLogger m_FileLogger;
 	FStepInfo m_StepInfo;

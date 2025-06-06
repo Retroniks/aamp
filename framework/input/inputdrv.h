@@ -33,6 +33,7 @@ enum
 // Install flags
 enum FInputInstallFlag
 {
+	F_INPUT_FLAG_NONE					= 0,
 	F_INPUT_FLAG_GAMEPAD				= F_BIT(0),
 	F_INPUT_FLAG_FOCUS_CLICKTHROUGH		= F_BIT(1),
 };

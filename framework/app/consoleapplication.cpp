@@ -15,7 +15,7 @@
 // ----------------------------------------------------------------
 FConsoleApplication::FConsoleApplication()
 {
-	m_bTerminate = false;
+	PlatformInitialize();
 }
 
 // ----------------------------------------------------------------
@@ -24,6 +24,7 @@ FConsoleApplication::FConsoleApplication()
 // ----------------------------------------------------------------
 FConsoleApplication::~FConsoleApplication()
 {
+	PlatformFinalize();
 }
 
 // ----------------------------------------------------------------
@@ -35,16 +36,26 @@ int FConsoleApplication::Main(int nArgs, const char** ppArgs)
 	if (!Initialize(nArgs, ppArgs))
 		return 1;
 
-	FSystem* pSystem = &FSystem::GetInstance();
+	// Create input driver
+	FSharedPtr<FInputDriver> InputDrv = FClassFactory::Create("ConsoleInputDrv");
+	if (InputDrv == nullptr || InputDrv->Install(F_INPUT_FLAG_NONE) == false)
+	{
+		if (InputDrv != nullptr)
+			FLog::Error("Failed to install input driver '%s'", InputDrv->GetClassName());
 
+		Terminate();
+		Finalize();
+		return 1;
+	}
+
+	FSystem* pSystem = &FSystem::GetInstance();
 	FStepInfo StepInfo;
 	FInputEvent Event;
-	FSharedPtr<FInputDriver> InputDrv = FClassFactory::Create("ConsoleInputDrv");
 
 	m_InputState = InputDrv->GetState();
 
 	// Main loop
-	while (!m_bTerminate)
+	while (!IsTerminating())
 	{
 		// Update system and all it's subsystems
 		pSystem->Update(StepInfo);
@@ -74,4 +85,13 @@ void FConsoleApplication::OnSystemMessage(const FSystemMessage& Msg)
 		m_bTerminate = true;
 		break;
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	Terminate
+// Description: N/A
+// ----------------------------------------------------------------
+void FConsoleApplication::Terminate()
+{
+	GetSystem().BroadcastMessage({ FSystemMessage::TERMINATE });
 }

@@ -10,6 +10,10 @@
 #include "inputdrv_sdl.h"
 #include "window_sdl.h"
 
+#if F_WITH_INPUTDRV_SDL
+	F_CLASS_LINK(FInputDriver_SDL);
+#endif
+
 #ifdef F_PLATFORM_WINDOWS
 #	define WINDOW_RESIZE_HACK
 #endif
@@ -44,7 +48,7 @@ static bool SDLEventFilter(void* pUserdata, SDL_Event* pEvent)
 #endif
 
 // ----------------------------------------------------------------
-// Function:	InitializePlatform
+// Function:	PlatformInitialize
 // Description: N/A
 // ----------------------------------------------------------------
 void FApplication::PlatformInitialize()
@@ -64,7 +68,7 @@ void FApplication::PlatformInitialize()
 }
 
 // ----------------------------------------------------------------
-// Function:	FinalizePlatform
+// Function:	PlatformFinalize
 // Description: N/A
 // ----------------------------------------------------------------
 void FApplication::PlatformFinalize()
@@ -78,8 +82,19 @@ void FApplication::PlatformFinalize()
 // ----------------------------------------------------------------
 bool FApplication::Initialize(int /*nArgs*/, const char** /*ppArgs*/, LOptions Options)
 {
-	m_InputDrv.Reset(new FInputDriver_SDL);
-	m_InputDrv->Install(Options.m_InputInstallFlags);
+	// Create input driver
+	m_InputDrv = FClassFactory::Create("InputDrv");
+	if (m_InputDrv == nullptr)
+		return false;
+
+	// Install input driver
+	if (m_InputDrv == nullptr || m_InputDrv->Install(Options.m_InputInstallFlags) == false)
+	{
+		if (m_InputDrv != nullptr)
+			FLog::Error("Failed to install input driver '%s'", m_InputDrv->GetClassName());
+
+		return false;
+	}
 
 	return true;
 }

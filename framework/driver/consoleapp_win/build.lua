@@ -1,7 +1,8 @@
+Unit:Using("../../app")
 Unit:Using("../../input")
 
 function Unit:IncludeInTarget(target)
-	return family == "windows"
+	return target.name == "win"
 end
 
 function Unit:Patch(settings, target, config)
