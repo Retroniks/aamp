@@ -33,26 +33,13 @@ FConsoleApplication::~FConsoleApplication()
 // ----------------------------------------------------------------
 int FConsoleApplication::Main(int nArgs, const char** ppArgs)
 {
-	if (!Initialize(nArgs, ppArgs))
-		return 1;
-
-	// Create input driver
-	FSharedPtr<FInputDriver> InputDrv = FClassFactory::Create("ConsoleInputDrv");
-	if (InputDrv == nullptr || InputDrv->Install(F_INPUT_FLAG_NONE) == false)
-	{
-		if (InputDrv != nullptr)
-			FLog::Error("Failed to install input driver '%s'", InputDrv->GetClassName());
-
-		Terminate();
-		Finalize();
-		return 1;
-	}
-
 	FSystem* pSystem = &FSystem::GetInstance();
 	FStepInfo StepInfo;
-	FInputEvent Event;
 
-	m_InputState = InputDrv->GetState();
+	// Initialize
+	const int InitExitCode = Initialize(nArgs, ppArgs);
+	if (InitExitCode != 0)
+		return Terminate(InitExitCode);
 
 	// Main loop
 	while (!IsTerminating())
@@ -61,15 +48,38 @@ int FConsoleApplication::Main(int nArgs, const char** ppArgs)
 		pSystem->Update(StepInfo);
 
 		// Process input
-		while (m_InputState->PollEvent(Event))
-			OnInputEvent(*m_InputState, Event);
+		if (m_InputState)
+		{
+			FInputEvent Event;
+			while (m_InputState->PollEvent(Event))
+				OnInputEvent(*m_InputState, Event);
+		}
 
 		StepInfo.Step();
 	}
 
+	// Finalize
 	Finalize();
 
-	return 0;
+	return m_ExitCode;
+}
+
+// ----------------------------------------------------------------
+// Function:	Initialize
+// Description: N/A
+// ----------------------------------------------------------------
+int FConsoleApplication::Initialize(int nArgs, const char** ppArgs)
+{
+	return CreateInputDriver() ? 0 : 1;
+}
+
+// ----------------------------------------------------------------
+// Function:	Finalize
+// Description: N/A
+// ----------------------------------------------------------------
+void FConsoleApplication::Finalize()
+{
+	DestroyInputDriver();
 }
 
 // ----------------------------------------------------------------
@@ -81,8 +91,12 @@ void FConsoleApplication::OnSystemMessage(const FSystemMessage& Msg)
 	switch (Msg.m_Type)
 	{				
 	case FSystemMessage::BREAK:
+		m_ExitCode = 0;
+		m_bTerminating = true;
+		break;
 	case FSystemMessage::TERMINATE:
-		m_bTerminate = true;
+		m_ExitCode = Msg.m_aParameters[0];
+		m_bTerminating = true;
 		break;
 	}
 }
@@ -91,7 +105,36 @@ void FConsoleApplication::OnSystemMessage(const FSystemMessage& Msg)
 // Function:	Terminate
 // Description: N/A
 // ----------------------------------------------------------------
-void FConsoleApplication::Terminate()
+int FConsoleApplication::Terminate(int ExitCode)
 {
-	GetSystem().BroadcastMessage({ FSystemMessage::TERMINATE });
+	GetSystem().BroadcastMessage({ FSystemMessage::TERMINATE, { ExitCode } });
+
+	return ExitCode;
+}
+
+// ----------------------------------------------------------------
+// Function:	CreateInputDriver
+// Description: N/A
+// ----------------------------------------------------------------
+bool FConsoleApplication::CreateInputDriver()
+{
+	FSharedPtr<FInputDriver> InputDrv = FClassFactory::Create("ConsoleInputDrv");
+
+	if (InputDrv == nullptr || InputDrv->Install(F_INPUT_FLAG_NONE) == false)
+		return false;
+
+	m_InputState = InputDrv->GetState();
+	m_InputDrv = InputDrv;
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	DestroyInputDriver
+// Description: N/A
+// ----------------------------------------------------------------
+void FConsoleApplication::DestroyInputDriver()
+{
+	m_InputState.Reset();
+	m_InputDrv.Reset();
 }

@@ -80,23 +80,21 @@ void FApplication::PlatformFinalize()
 // Function:	Initialize
 // Description: N/A
 // ----------------------------------------------------------------
-bool FApplication::Initialize(int /*nArgs*/, const char** /*ppArgs*/, LOptions Options)
+int FApplication::Initialize(int /*nArgs*/, const char** /*ppArgs*/, LOptions Options)
 {
 	// Create input driver
-	m_InputDrv = FClassFactory::Create("InputDrv");
-	if (m_InputDrv == nullptr)
-		return false;
-
-	// Install input driver
-	if (m_InputDrv == nullptr || m_InputDrv->Install(Options.m_InputInstallFlags) == false)
+	FSharedPtr<FInputDriver> InputDrv = FClassFactory::Create("InputDrv");
+	if (InputDrv == nullptr || InputDrv->Install(Options.m_InputInstallFlags) == false)
 	{
-		if (m_InputDrv != nullptr)
-			FLog::Error("Failed to install input driver '%s'", m_InputDrv->GetClassName());
+		if (InputDrv != nullptr)
+			FLog::Error("Failed to install input driver '%s'", InputDrv->GetClassName());
 
-		return false;
+		return 1;
 	}
 
-	return true;
+	m_InputDrv = InputDrv;
+
+	return 0;
 }
 
 // ----------------------------------------------------------------
@@ -125,7 +123,7 @@ void FApplication::Update(const FStepInfo&)
 	{
 		if (Event.type == SDL_EVENT_QUIT || Event.type == SDL_EVENT_TERMINATING)
 		{
-			Terminate();
+			Terminate(0);
 		}
 		else if (Event.type >= SDL_EVENT_WINDOW_FIRST && Event.type <= SDL_EVENT_WINDOW_LAST)
 		{

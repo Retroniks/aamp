@@ -44,11 +44,9 @@ int FApplication::Main(int nArgs, const char** ppArgs)
 {
 	CreateFileLogger(ppArgs[0]);
 
-	if (!Initialize(nArgs, ppArgs, LOptions()))
-	{
-		Finalize();
-		return 1;
-	}
+	const int InitExitCode = Initialize(nArgs, ppArgs, LOptions());
+	if (InitExitCode != 0)
+		return Terminate(InitExitCode);
 
 	FSystem* pSystem = &FSystem::GetInstance();
 	FTimer FrameLimiterTimer;
@@ -58,7 +56,7 @@ int FApplication::Main(int nArgs, const char** ppArgs)
 	m_StepInfo.Reset();
 
 	// Main loop
-	while (!m_bTerminate)
+	while (!IsTerminating())
 	{
 #ifdef F_PROFILE
 		FProfiler::Reset();
@@ -104,7 +102,7 @@ int FApplication::Main(int nArgs, const char** ppArgs)
 
 	Finalize();
 
-	return 0;
+	return m_ExitCode;
 }
 
 // ----------------------------------------------------------------
@@ -116,7 +114,8 @@ void FApplication::OnSystemMessage(const FSystemMessage& Msg)
 	switch (Msg.m_Type)
 	{
 	case FSystemMessage::TERMINATE:
-		m_bTerminate = true;
+		m_ExitCode = Msg.m_aParameters[0];
+		m_bTerminating = true;
 		break;
 	}
 }
@@ -125,9 +124,11 @@ void FApplication::OnSystemMessage(const FSystemMessage& Msg)
 // Function:	Terminate
 // Description: N/A
 // ----------------------------------------------------------------
-void FApplication::Terminate()
+int FApplication::Terminate(int ExitCode)
 {
-	GetSystem().BroadcastMessage({ FSystemMessage::TERMINATE });
+	GetSystem().BroadcastMessage({ FSystemMessage::TERMINATE, { ExitCode } });
+
+	return ExitCode;
 }
 
 // ----------------------------------------------------------------

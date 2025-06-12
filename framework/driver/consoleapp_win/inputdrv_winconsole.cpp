@@ -87,20 +87,6 @@ static FInputScanCode TranslateWindowsKeyCode(WORD VirtualKeyCode)
 // ----------------------------------------------------------------
 bool FInputDriver_WinConsole::Install(uint /*Flags*/)
 {
-	const HANDLE hStdOut = GetStdHandle(STD_OUTPUT_HANDLE);
-	if (hStdOut == INVALID_HANDLE_VALUE)
-		return false;
-
-	CONSOLE_SCREEN_BUFFER_INFO Info;
-	if (!GetConsoleScreenBufferInfo(hStdOut, &Info))
-		return false;
-
-	// Broadcast initial console size
-	const int nConsoleColumns = Info.srWindow.Right - Info.srWindow.Left + 1;
-	const int nConsoleRows = Info.srWindow.Bottom - Info.srWindow.Top + 1;
-
-	GetSystem().BroadcastMessage({ FSystemMessage::CONSOLE_SIZE_CHANGE, nConsoleColumns, nConsoleRows });
-
 	return true;
 }
 
@@ -162,7 +148,7 @@ void FInputDriver_WinConsole::OnSystemUpdate(const FStepInfo& StepInfo)
 			{
 				// Resize event, update console size
 				const COORD& NewSize = Record.Event.WindowBufferSizeEvent.dwSize;
-				GetSystem().BroadcastMessage({ FSystemMessage::CONSOLE_SIZE_CHANGE, NewSize.X, NewSize.Y });
+				GetSystem().BroadcastMessage({ FSystemMessage::CONSOLE_SIZE_CHANGE, { NewSize.X, NewSize.Y } });
 			}
 		}
 	}

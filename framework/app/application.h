@@ -36,9 +36,9 @@ public:
 	// Main entry
 	int Main(int nArgs, const char** ppArgs);
 
-	// Initialize
-	virtual bool Initialize(int nArgs, const char** ppArgs, LOptions);
-	// Finalize
+	// Initialize application
+	virtual int Initialize(int nArgs, const char** ppArgs, LOptions);
+	// Finalize application
 	virtual void Finalize();
 	// Update frame
 	virtual void Update(const FStepInfo&);
@@ -57,8 +57,10 @@ public:
 	// Returns pointer to window from handle
 	FSharedPtr<FWindow> GetWindowFromHandle(int hWindow) const;
 
-	// Terminate application
-	void Terminate();
+	// Request termination and returns passed exit code
+	int Terminate(int ExitCode);
+	// Returns true if application is terminating
+	bool IsTerminating() const { return m_bTerminating; }
 
 	// Set the maximum frames-per-second we want the application to run at
 	void SetMaxFPS(int FPS);
@@ -68,8 +70,6 @@ public:
 	const FInputState& GetInputState() const;
 	// Returns the input state
 	const FInputDriver* GetInputDriver() const { return m_InputDrv.GetPtr(); }
-	// Returns true if we are terminating
-	bool IsTerminating() const { return m_bTerminate; }
 
 private:
 	// Initialize platform subsystems necessary for a graphical application
@@ -88,5 +88,6 @@ private:
 	FStepInfo m_StepInfo;
 	fp32 m_DesiredFrameTime = 0.0f;
 
-	atomic<bool> m_bTerminate = false;
+	std::atomic<bool> m_bTerminating = false;
+	int m_ExitCode = 0;
 };

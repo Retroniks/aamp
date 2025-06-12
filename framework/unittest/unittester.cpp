@@ -6,7 +6,6 @@
 
 #include <framework/app/commandline.h>
 #include <framework/base/system/system.h>
-#include <framework/terminal/terminalutil.h>
 #include "unittester.h"
 
 enum
@@ -46,10 +45,8 @@ void FUnitTester::Register(const char* pName, FUnitTestFunc pfnUnitTest)
 // Function:	Run
 // Description: N/A
 // ----------------------------------------------------------------
-bool FUnitTester::Run(bool bColoredOutput)
+bool FUnitTester::Run()
 {
-	FTerminalUtil::SetEnabled(bColoredOutput);
-
 	FLog::Print("Platform: %s\n", FSystem::GetInstance().GetInfo().m_PlatformString.GetPtr());
 	FLog::Print("Defines used: %s\n", FSystem::GetInstance().GetInfo().m_DefinesUsed.GetPtr());
 	FLog::Print("Number of threads: %i\n\n", FSystem::GetInstance().GetInfo().m_nHardwareThreads);
@@ -65,41 +62,41 @@ bool FUnitTester::Run(bool bColoredOutput)
 
 	for (int i = 0; i < ms_nUnitTests; i++)
 	{
-		FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
+		SetCursorColor(FANSIColor::DWHITE);
 		FLog::Print("Running Unit Test: ");
-		FTerminalUtil::SetColor(FTerminalUtil::COLOR_WHITE);
+		SetCursorColor(FANSIColor::WHITE);
 		FLog::Print("%s", ms_aUnitTests[i].m_pName);
 
 		// Run test
 		const int ReturnCode = ms_aUnitTests[i].m_pfnRun();
 
-		FTerminalUtil::SetCursorColumn(19 + LongestName);
-		FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
+		SetCursorColumn(19 + LongestName);
+		SetCursorColor(FANSIColor::DWHITE);
 
 		FLog::Print(" [");
 
 		if (ReturnCode == 0)
 		{
-			FTerminalUtil::SetColor(FTerminalUtil::COLOR_GREEN);
+			SetCursorColor(FANSIColor::GREEN);
 			FLog::Print("PASSED");
 		}
 		else
 		{
-			FTerminalUtil::SetColor(FTerminalUtil::COLOR_RED);
+			SetCursorColor(FANSIColor::RED);
 			FLog::Print("FAILED");
-			FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
+			SetCursorColor(FANSIColor::DWHITE);
 			FLog::Print(" - error code ");
-			FTerminalUtil::SetColor(FTerminalUtil::COLOR_WHITE);
+			SetCursorColor(FANSIColor::WHITE);
 			FLog::Print("%i", ReturnCode);
 
 			nFailed++;
 		}
 
-		FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
+		SetCursorColor(FANSIColor::DWHITE);
 		FLog::Print("]\n");
 	}
 
-	FTerminalUtil::SetColor(FTerminalUtil::COLOR_DWHITE);
+	SetCursorColor(FANSIColor::DWHITE);
 	FLog::Print("\n======== %i passed, %i failed ========\n\n", ms_nUnitTests - nFailed, nFailed);
 
 	if (FSystem::IsDebuggerPresent())
@@ -109,15 +106,28 @@ bool FUnitTester::Run(bool bColoredOutput)
 }
 
 // ----------------------------------------------------------------
+// Function:	Main
+// Description: N/A
+// ----------------------------------------------------------------
+int FUnitTester::Main(int nArgs, const char** ppArgs)
+{
+	FCommandLine CommandLine;
+	if (CommandLine.Parse(nArgs, ppArgs, g_CommandLineDecl) == false)
+		return 1;
+
+	SetColoredText(CommandLine.GetSwitch(F_UNITTEST_SWITCH_NOCOLORS) == false);
+
+	Run();
+
+	return 0;
+}
+
+// ----------------------------------------------------------------
 // Function:	FMain
 // Description: N/A
 // ----------------------------------------------------------------
 int FMain(int nArgs, const char** ppArgs)
 {
-	FCommandLine CommandLine;
-	CommandLine.Parse(nArgs, ppArgs, g_CommandLineDecl);
-
-	const bool bColoredOutput = !CommandLine.GetSwitch(F_UNITTEST_SWITCH_NOCOLORS);
-
-	return FUnitTester::Run(bColoredOutput) ? 0 : 1;
+	static FUnitTester UnitTester;
+	return UnitTester.Main(nArgs, ppArgs);
 }

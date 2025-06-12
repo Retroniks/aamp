@@ -7,6 +7,7 @@
 #pragma once
 
 #include <framework/base/base.h>
+#include <framework/app/consoleapplication.h>
 
 typedef int(*FUnitTestFunc)();
 
@@ -14,8 +15,10 @@ typedef int(*FUnitTestFunc)();
 // Class:		FUnitTester
 // Description: N/A
 // ----------------------------------------------------------------
-class FUnitTester
+class FUnitTester : public FConsoleApplication
 {
+	F_CLASS_DECLARE(FUnitTester, FConsoleApplication);
+
 	struct LUnitTest
 	{
 		const char* m_pName;
@@ -23,10 +26,13 @@ class FUnitTester
 	};
 
 public:
+	virtual int Main(int nArgs, const char** ppArgs) override;
+
+	// Run all tests
+	bool Run();
+
 	// Register a unit test
 	static void Register(const char* pName, FUnitTestFunc pfnUnitTest);
-	// Run all tests
-	static bool Run(bool bColoredOutput);
 
 private:
 	static constexpr int MAX_UNITTESTS = 128;

@@ -10,12 +10,12 @@
 #include <sys/select.h>
 #include <framework/input/inputdrv.h>
 
-#ifdef F_WITH_INPUTDRV_POSIX
-	F_CLASS_LINK(FInputDriver_Posix);
-#endif
+// This is just a crude and horrible implementation using ANSI escale sequences
+// There must be a better way to read raw scancodes...
 
 // http://jakash3.wordpress.com/2011/12/23/conio-h-for-linux/
-static void terminal_lnbuf(int yn) {
+static void terminal_lnbuf(int yn)
+{
 	struct termios oldt, newt;
 	tcgetattr(0, &oldt);
 	newt = oldt;
@@ -24,7 +24,8 @@ static void terminal_lnbuf(int yn) {
 	tcsetattr(0, TCSANOW, &newt);
 }
 
-static void terminal_echo(int yn) {
+static void terminal_echo(int yn)
+{
 	struct termios oldt, newt;
 	tcgetattr(0, &oldt);
 	newt = oldt;
@@ -33,7 +34,8 @@ static void terminal_echo(int yn) {
 	tcsetattr(0, TCSANOW, &newt);
 }
 
-static int getch() {
+static int getch()
+{
 	int ch;
 	terminal_lnbuf(0);
 	terminal_echo(0);
@@ -104,10 +106,37 @@ void FInputDriver_Posix::OnSystemUpdate(const FStepInfo& StepInfo)
 	if (kbhit_block_timeout(250))
 	{
 		const int Key = getch();
-		if (FStringTools::IsGraph(Key))
+
+		if (FStringTools::IsPrint(Key))
 		{
 			FInputEvent Event;
 			Event.ConstructTextEvent(0, F_INPUT_INVALID_WINDOW, (char)Key);
+			m_State->AddEvent(Event);
+		}
+
+		FInputScanCode ScanCode = F_INPUT_UNASSIGNED;
+		switch (Key)
+		{
+		case ' ':  ScanCode = F_INPUT_KEY_SPACE; break;
+		case '\n': ScanCode = F_INPUT_KEY_RETURN; break;
+		case '\t': ScanCode = F_INPUT_KEY_TAB; break;
+		case 27:
+			if (getch() == '[')
+			{
+				switch (getch())
+				{
+				case 'A': ScanCode = F_INPUT_KEY_UP; break;
+				case 'B': ScanCode = F_INPUT_KEY_DOWN; break;
+				case 'C': ScanCode = F_INPUT_KEY_RIGHT; break;
+				case 'D': ScanCode = F_INPUT_KEY_LEFT; break;
+				}
+			}
+		}
+
+		if (ScanCode != F_INPUT_UNASSIGNED)
+		{
+			FInputEvent Event;
+			Event.ConstructScanCodeEvent(0, F_INPUT_INVALID_WINDOW, ScanCode, 1.0f, F_INPUT_FLAG_PRESS);
 			m_State->AddEvent(Event);
 		}
 	}

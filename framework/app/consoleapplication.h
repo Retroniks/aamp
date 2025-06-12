@@ -9,6 +9,7 @@
 #include <framework/base/types/sharedptr.h>
 #include <framework/base/system/subsystem.h>
 
+class FInputDriver;
 class FInputEvent;
 class FInputState;
 
@@ -48,22 +49,21 @@ public:
 	FConsoleApplication();
 	~FConsoleApplication();
 
-	// Main entry
-	int Main(int nArgs, const char** ppArgs);
-
-	// Initialize app
-	virtual bool Initialize(int /*nArgs*/, const char** /*ppArgs*/) { return true; }
-	// Finalize app
-	virtual void Finalize() { }
+	// Default main entry
+	virtual int Main(int nArgs, const char** ppArgs);
+	// Initialize application and create input driver
+	virtual int Initialize(int /*nArgs*/, const char** /*ppArgs*/);
+	// Finalize application
+	virtual void Finalize();
 	// Called when a input event is received
 	virtual void OnInputEvent(const FInputState&, const FInputEvent&) { }
 	// System message
 	virtual void OnSystemMessage(const FSystemMessage&) override;
 
-	// Terminate application
-	void Terminate();
-	// Returns true if we are terminating
-	bool IsTerminating() const { return m_bTerminate; }
+	// Request termination and returns passed exit code
+	int Terminate(int ExitCode);
+	// Returns true if application is terminating
+	bool IsTerminating() const { return m_bTerminating; }
 
 	// Show the console cursor
 	void ShowCursor();
@@ -85,6 +85,17 @@ public:
 	// Enable or disable colored text output
 	void SetColoredText(bool bColoredText) { m_bColoredText = bColoredText; }
 
+	// Returns the number of columns in the console screen
+	int GetScreenColumns() const { return m_nColumns; }
+	// Returns the number of rows in the console screen
+	int GetScreenRows() const { return m_nRows; }
+
+protected:
+	// Create console input driver
+	bool CreateInputDriver();
+	// Destroy input driver
+	void DestroyInputDriver();
+
 private:
 	// Initialize platform subsystems necessary for a console application
 	void PlatformInitialize();
@@ -92,7 +103,13 @@ private:
 	void PlatformFinalize();
 
 private:
+	FSharedPtr<FInputDriver> m_InputDrv;
 	FSharedPtr<FInputState> m_InputState;
-	bool m_bTerminate = false;
+
+	int m_nColumns = 0;
+	int m_nRows = 0;
 	bool m_bColoredText = true;
+
+	std::atomic<bool> m_bTerminating = false;
+	int m_ExitCode = 0;
 };

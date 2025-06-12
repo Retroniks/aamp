@@ -1,6 +1,5 @@
 Unit:Using("../../app")
 Unit:Using("../../base")
-Unit:Using("../../terminal")
 Unit:Using("../../graphics")
 Unit:Using("../../driver/input_winconsole")
 

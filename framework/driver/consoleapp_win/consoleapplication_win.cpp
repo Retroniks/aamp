@@ -22,6 +22,17 @@
 // ----------------------------------------------------------------
 void FConsoleApplication::PlatformInitialize()
 {
+	const HANDLE hStdOut = GetStdHandle(STD_OUTPUT_HANDLE);
+	if (hStdOut == INVALID_HANDLE_VALUE)
+		return;
+
+	CONSOLE_SCREEN_BUFFER_INFO Info;
+	if (!GetConsoleScreenBufferInfo(hStdOut, &Info))
+		return;
+
+	// Initialize console size
+	m_nColumns = Info.srWindow.Right - Info.srWindow.Left + 1;
+	m_nRows = Info.srWindow.Bottom - Info.srWindow.Top + 1;
 }
 
 // ----------------------------------------------------------------
