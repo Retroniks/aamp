@@ -14,10 +14,10 @@ class FInputEvent;
 class FInputState;
 
 // ----------------------------------------------------------------
-// Class:		FANSIColor
+// Class:		FAnsiColor
 // Description: ANSI color codes for text console applications
 // ----------------------------------------------------------------
-enum class FANSIColor
+enum class FAnsiColor
 {
 	BLACK,
 	DBLUE,
@@ -81,7 +81,7 @@ public:
 	// Set the cursor position
 	void SetCursorPosition(int x, int y);
 	// Set the cursor text color (foreground and optional background)
-	void SetCursorColor(FANSIColor Fore, FANSIColor Back = FANSIColor::BLACK);
+	void SetCursorColor(FAnsiColor Fore, FAnsiColor Back = FAnsiColor::BLACK);
 	// Enable or disable colored text output
 	void SetColoredText(bool bColoredText) { m_bColoredText = bColoredText; }
 

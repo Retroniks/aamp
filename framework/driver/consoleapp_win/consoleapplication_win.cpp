@@ -75,7 +75,7 @@ void FConsoleApplication::HideCursor()
 // ----------------------------------------------------------------
 void FConsoleApplication::ResetCursor()
 {
-	SetCursorColor(FANSIColor::DWHITE, FANSIColor::BLACK);
+	SetCursorColor(FAnsiColor::DWHITE, FAnsiColor::BLACK);
 	ShowCursor();
 }
 
@@ -139,7 +139,7 @@ void FConsoleApplication::SetCursorPosition(int x, int y)
 // Function:	SetCursorColor
 // Description: N/A
 // ----------------------------------------------------------------
-void FConsoleApplication::SetCursorColor(FANSIColor ForeColor, FANSIColor BackColor)
+void FConsoleApplication::SetCursorColor(FAnsiColor ForeColor, FAnsiColor BackColor)
 {
 	if (m_bColoredText)
 	{

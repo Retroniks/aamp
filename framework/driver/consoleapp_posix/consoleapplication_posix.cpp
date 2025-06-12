@@ -137,7 +137,7 @@ void FConsoleApplication::SetCursorPosition(int x, int y)
 // Function:	SetCursorColor
 // Description: N/A
 // ----------------------------------------------------------------
-void FConsoleApplication::SetCursorColor(FANSIColor Fore, FANSIColor Back)
+void FConsoleApplication::SetCursorColor(FAnsiColor Fore, FAnsiColor Back)
 {
 	if (m_bColoredText)
 	{
@@ -146,42 +146,42 @@ void FConsoleApplication::SetCursorColor(FANSIColor Fore, FANSIColor Back)
 
 		switch (Fore)
 		{
-			case FANSIColor::BLACK:		pForeColorCode = "\033[0;30m"; break;
-			case FANSIColor::DBLUE:		pForeColorCode = "\033[0;34m"; break;
-			case FANSIColor::DGREEN:	pForeColorCode = "\033[0;32m"; break;
-			case FANSIColor::DCYAN:		pForeColorCode = "\033[0;36m"; break;
-			case FANSIColor::DRED:		pForeColorCode = "\033[0;31m"; break;
-			case FANSIColor::DPURPLE:	pForeColorCode = "\033[0;35m"; break;
-			case FANSIColor::DYELLOW:	pForeColorCode = "\033[0;33m"; break;
-			case FANSIColor::DWHITE:	pForeColorCode = "\033[0;37m"; break;
-			case FANSIColor::GRAY:		pForeColorCode = "\033[1;30m"; break;
-			case FANSIColor::BLUE:		pForeColorCode = "\033[1;34m"; break;
-			case FANSIColor::GREEN:		pForeColorCode = "\033[1;32m"; break;
-			case FANSIColor::CYAN:		pForeColorCode = "\033[1;36m"; break;
-			case FANSIColor::RED:		pForeColorCode = "\033[1;31m"; break;
-			case FANSIColor::PURPLE:	pForeColorCode = "\033[1;35m"; break;
-			case FANSIColor::YELLOW:	pForeColorCode = "\033[1;33m"; break;
-			case FANSIColor::WHITE:		pForeColorCode = "\033[1;37m"; break;
+			case FAnsiColor::BLACK:		pForeColorCode = "\033[0;30m"; break;
+			case FAnsiColor::DBLUE:		pForeColorCode = "\033[0;34m"; break;
+			case FAnsiColor::DGREEN:	pForeColorCode = "\033[0;32m"; break;
+			case FAnsiColor::DCYAN:		pForeColorCode = "\033[0;36m"; break;
+			case FAnsiColor::DRED:		pForeColorCode = "\033[0;31m"; break;
+			case FAnsiColor::DPURPLE:	pForeColorCode = "\033[0;35m"; break;
+			case FAnsiColor::DYELLOW:	pForeColorCode = "\033[0;33m"; break;
+			case FAnsiColor::DWHITE:	pForeColorCode = "\033[0;37m"; break;
+			case FAnsiColor::GRAY:		pForeColorCode = "\033[1;30m"; break;
+			case FAnsiColor::BLUE:		pForeColorCode = "\033[1;34m"; break;
+			case FAnsiColor::GREEN:		pForeColorCode = "\033[1;32m"; break;
+			case FAnsiColor::CYAN:		pForeColorCode = "\033[1;36m"; break;
+			case FAnsiColor::RED:		pForeColorCode = "\033[1;31m"; break;
+			case FAnsiColor::PURPLE:	pForeColorCode = "\033[1;35m"; break;
+			case FAnsiColor::YELLOW:	pForeColorCode = "\033[1;33m"; break;
+			case FAnsiColor::WHITE:		pForeColorCode = "\033[1;37m"; break;
 		}
 
 		switch (Back)
 		{
-			case FANSIColor::BLACK:		pBackColorCode = "\033[0;40m"; break;
-			case FANSIColor::DBLUE:		pBackColorCode = "\033[0;44m"; break;
-			case FANSIColor::DGREEN:	pBackColorCode = "\033[0;42m"; break;
-			case FANSIColor::DCYAN:		pBackColorCode = "\033[0;46m"; break;
-			case FANSIColor::DRED:		pBackColorCode = "\033[0;41m"; break;
-			case FANSIColor::DPURPLE:	pBackColorCode = "\033[0;45m"; break;
-			case FANSIColor::DYELLOW:	pBackColorCode = "\033[0;43m"; break;
-			case FANSIColor::DWHITE:	pBackColorCode = "\033[0;47m"; break;
-			case FANSIColor::GRAY:		pBackColorCode = "\033[1;40m"; break;
-			case FANSIColor::BLUE:		pBackColorCode = "\033[1;44m"; break;
-			case FANSIColor::GREEN:		pBackColorCode = "\033[1;42m"; break;
-			case FANSIColor::CYAN:		pBackColorCode = "\033[1;46m"; break;
-			case FANSIColor::RED:		pBackColorCode = "\033[1;41m"; break;
-			case FANSIColor::PURPLE:	pBackColorCode = "\033[1;45m"; break;
-			case FANSIColor::YELLOW:	pBackColorCode = "\033[1;43m"; break;
-			case FANSIColor::WHITE:		pBackColorCode = "\033[1;47m"; break;
+			case FAnsiColor::BLACK:		pBackColorCode = "\033[0;40m"; break;
+			case FAnsiColor::DBLUE:		pBackColorCode = "\033[0;44m"; break;
+			case FAnsiColor::DGREEN:	pBackColorCode = "\033[0;42m"; break;
+			case FAnsiColor::DCYAN:		pBackColorCode = "\033[0;46m"; break;
+			case FAnsiColor::DRED:		pBackColorCode = "\033[0;41m"; break;
+			case FAnsiColor::DPURPLE:	pBackColorCode = "\033[0;45m"; break;
+			case FAnsiColor::DYELLOW:	pBackColorCode = "\033[0;43m"; break;
+			case FAnsiColor::DWHITE:	pBackColorCode = "\033[0;47m"; break;
+			case FAnsiColor::GRAY:		pBackColorCode = "\033[1;40m"; break;
+			case FAnsiColor::BLUE:		pBackColorCode = "\033[1;44m"; break;
+			case FAnsiColor::GREEN:		pBackColorCode = "\033[1;42m"; break;
+			case FAnsiColor::CYAN:		pBackColorCode = "\033[1;46m"; break;
+			case FAnsiColor::RED:		pBackColorCode = "\033[1;41m"; break;
+			case FAnsiColor::PURPLE:	pBackColorCode = "\033[1;45m"; break;
+			case FAnsiColor::YELLOW:	pBackColorCode = "\033[1;43m"; break;
+			case FAnsiColor::WHITE:		pBackColorCode = "\033[1;47m"; break;
 		}
 
 		printf("%s", pBackColorCode);

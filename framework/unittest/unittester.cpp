@@ -62,41 +62,41 @@ bool FUnitTester::Run()
 
 	for (int i = 0; i < ms_nUnitTests; i++)
 	{
-		SetCursorColor(FANSIColor::DWHITE);
+		SetCursorColor(FAnsiColor::DWHITE);
 		FLog::Print("Running Unit Test: ");
-		SetCursorColor(FANSIColor::WHITE);
+		SetCursorColor(FAnsiColor::WHITE);
 		FLog::Print("%s", ms_aUnitTests[i].m_pName);
 
 		// Run test
 		const int ReturnCode = ms_aUnitTests[i].m_pfnRun();
 
 		SetCursorColumn(19 + LongestName);
-		SetCursorColor(FANSIColor::DWHITE);
+		SetCursorColor(FAnsiColor::DWHITE);
 
 		FLog::Print(" [");
 
 		if (ReturnCode == 0)
 		{
-			SetCursorColor(FANSIColor::GREEN);
+			SetCursorColor(FAnsiColor::GREEN);
 			FLog::Print("PASSED");
 		}
 		else
 		{
-			SetCursorColor(FANSIColor::RED);
+			SetCursorColor(FAnsiColor::RED);
 			FLog::Print("FAILED");
-			SetCursorColor(FANSIColor::DWHITE);
+			SetCursorColor(FAnsiColor::DWHITE);
 			FLog::Print(" - error code ");
-			SetCursorColor(FANSIColor::WHITE);
+			SetCursorColor(FAnsiColor::WHITE);
 			FLog::Print("%i", ReturnCode);
 
 			nFailed++;
 		}
 
-		SetCursorColor(FANSIColor::DWHITE);
+		SetCursorColor(FAnsiColor::DWHITE);
 		FLog::Print("]\n");
 	}
 
-	SetCursorColor(FANSIColor::DWHITE);
+	SetCursorColor(FAnsiColor::DWHITE);
 	FLog::Print("\n======== %i passed, %i failed ========\n\n", ms_nUnitTests - nFailed, nFailed);
 
 	if (FSystem::IsDebuggerPresent())
