@@ -29,7 +29,7 @@ class AModulePlayerGUIApp : public FApplication, public FWindowCallbacks
 	F_CLASS_DECLARE(AModulePlayerGUIApp, FApplication);
 
 public:
-	virtual bool Initialize(int nArgs, const char** ppArgs, LOptions) override;
+	virtual int Initialize(int nArgs, const char** ppArgs, LOptions) override;
 	virtual void Finalize() override;
 	virtual void Update(const FStepInfo&) override;
 	virtual void Render(FWindow*, const FStepInfo&) override;

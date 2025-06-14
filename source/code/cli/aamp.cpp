@@ -90,7 +90,7 @@ class AMoudlePlayerApp : public FConsoleApplication
 	F_CLASS_DECLARE(AMoudlePlayerApp, FConsoleApplication);
 
 public:
-	virtual bool Initialize(int nArgs, const char** ppArgs) override;
+	virtual int Initialize(int nArgs, const char** ppArgs) override;
 	virtual void Finalize() override;
 	virtual void OnInputEvent(const FInputState&, const FInputEvent&) override;
 	virtual void OnSystemMessage(const FSystemMessage&) override;
@@ -103,8 +103,8 @@ public:
 	void PrintPlaylist();
 	void PrintPlayback();
 
-	bool RunRegressionTests();
-	bool RunLoadTests();
+	int RunRegressionTests();
+	int RunLoadTests();
 
 private:
 	static void RenderingThreadMain(FThread*, void*);
@@ -125,8 +125,6 @@ private:
 
 	int m_LastPrintedPan[32] = {};
 	int m_LastPrintedVolume[32] = {};
-	int m_nWindowColumns = 0;
-	int m_nWindowRows = 0;
 
 	bool m_bRenderPlaybackFrame = false;
 	bool m_bFinding = false;
@@ -136,8 +134,17 @@ private:
 // Function:	Initialize
 // Description: N/A
 // ----------------------------------------------------------------
-bool AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
+int AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
 {
+	if (const int ReturnCode = LSuperClass::Initialize(nArgs, ppArgs))
+		return ReturnCode;
+
+	if (GetScreenColumns() == 0 || GetScreenRows() == 0)
+	{
+		FLog::Error("No proper text console detected");
+		return 1;
+	}
+
 	const bool bParseSuccessful = m_CommandLine.Parse(nArgs, ppArgs, g_CommandLineDecl);
 	const bool bLoadStarred = m_CommandLine.GetSwitch(SWITCH_LOAD_STARRED);
 	const bool bLoadPlaylist = m_CommandLine.GetSwitch(SWITCH_LOAD_PLAYLIST);
@@ -166,7 +173,7 @@ bool AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
 
 		m_CommandLine.PrintHelp();
 
-		return false;
+		return 0;
 	}
 
 	FThreadLogger LogSupress(LogSuppressFlags);
@@ -199,7 +206,7 @@ bool AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
 	if (m_Playlist.IsEmpty())
 	{
 		print("No files in playlist, exiting\n");
-		return false;
+		return 0;
 	}
 
 	// Shuffle
@@ -209,15 +216,11 @@ bool AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
 	// Check if we should run some tests
 	if (m_CommandLine.GetSwitch(SWITCH_REGRESSION_TEST))
 	{
-		const bool bSuccess = RunRegressionTests();
-		Terminate();
-		return bSuccess;
+		return RunRegressionTests();
 	}
 	if (m_CommandLine.GetSwitch(SWITCH_LOAD_TEST))
 	{
-		const bool bSuccess = RunLoadTests();
-		Terminate();
-		return bSuccess;
+		return RunLoadTests();
 	}
 
 	// Create audio driver
@@ -225,7 +228,7 @@ bool AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
 	if (!m_AudioDriver || !m_AudioDriver->Install(FAudioInitInfo()))
 	{
 		print("Failed to initialize audio device, exiting\n");
-		return false;
+		return 1;
 	}
 
 	// Set mixing headroom
@@ -250,7 +253,7 @@ bool AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
 	// Create rendering thread
 	m_RenderingThread.Create("RenderingThread", RenderingThreadMain, this);
 
-	return true;
+	return 0;
 }
 
 // ----------------------------------------------------------------
@@ -382,7 +385,7 @@ void AMoudlePlayerApp::OnInputEvent(const FInputState&, const FInputEvent& Event
 		}
 		else if (Char == 'q')
 		{
-			Terminate();
+			Terminate(0);
 		}
 	}
 
@@ -400,14 +403,14 @@ void AMoudlePlayerApp::OnInputEvent(const FInputState&, const FInputEvent& Event
 			SetCursorPosition(0, 1);
 			printf("%80s", "");
 
-			SetCursorColor(FANSIColor::DWHITE);
+			SetCursorColor(FAnsiColor::DWHITE);
 			SetCursorPosition(0, 0);
 			print("Type to find song in playlist. [ENTER] Play, [ESC] Abort");
 			SetCursorPosition(0, 1);
-			SetCursorColor(FANSIColor::GRAY);
+			SetCursorColor(FAnsiColor::GRAY);
 			print("> ");
 
-			SetCursorColor(FANSIColor::WHITE);
+			SetCursorColor(FAnsiColor::WHITE);
 			printf("%s", m_FindFilter.GetPtr());
 		}
 		else
@@ -434,8 +437,6 @@ void AMoudlePlayerApp::OnSystemMessage(const FSystemMessage& Msg)
 	{
 		F_CRITICAL_SECTION_SCOPE(m_RenderingMutex);
 
-		m_nWindowColumns = Msg.m_aParameters[0];
-		m_nWindowRows = Msg.m_aParameters[1];
 		m_bRenderPlaybackFrame = true;
 
 		// Clear cached volumes
@@ -472,7 +473,7 @@ void AMoudlePlayerApp::RenderingThreadMain(FThread*, void* pData)
 			{
 				const bool bPlayNext = pModulePlayer->PlayNextSong();
 				if (!bPlayNext)
-					pModulePlayer->Terminate();
+					pModulePlayer->Terminate(0);
 			}
 		}
 	}
@@ -586,7 +587,7 @@ void AMoudlePlayerApp::PrintHeading(bool bEndScreen, bool bClearScreen)
 		HideCursor();
 	}
 
-	SetCursorColor(FANSIColor::DWHITE);
+	SetCursorColor(FAnsiColor::DWHITE);
 
 	if (bEndScreen)
 	{
@@ -609,7 +610,7 @@ void AMoudlePlayerApp::PrintPlaylist()
 {
 	F_CRITICAL_SECTION_SCOPE(m_RenderingMutex);
 
-	const int nMaxVisibleSongs = m_nWindowRows - 8;
+	const int nMaxVisibleSongs = GetScreenRows() - 8;
 	const int RowStart = 5;
 	const int RowEnd = RowStart + nMaxVisibleSongs + 1;
 	const int Column = 60;
@@ -623,13 +624,13 @@ void AMoudlePlayerApp::PrintPlaylist()
 	const int iLast = FMin(nVisibleSongs + Offset, nSongs);
 	const int iFirst = FMin(Offset, iLast);
 
-	const int MaxRowLength = m_nWindowColumns - 60;
+	const int MaxRowLength = GetScreenColumns() - 60;
 	if (MaxRowLength <= 8)
 		return;
 	
 	int Row = RowStart;
 
-	SetCursorColor(FANSIColor::GRAY);
+	SetCursorColor(FAnsiColor::GRAY);
 	SetCursorPosition(Column, Row++);
 	printf("Playlist (%i)   ", nSongs);
 
@@ -648,31 +649,31 @@ void AMoudlePlayerApp::PrintPlaylist()
 
 		// Print number
 		if (iOrder == iSelectedOrder)
-			SetCursorColor(FANSIColor::WHITE);
+			SetCursorColor(FAnsiColor::WHITE);
 		else
-			SetCursorColor(FANSIColor::DYELLOW);
+			SetCursorColor(FAnsiColor::DYELLOW);
 
 		printf("%i", iOrder + 1);
 
 		// Starred
-		SetCursorColor(FANSIColor::YELLOW);
+		SetCursorColor(FAnsiColor::YELLOW);
 		print(m_Playlist.IsStarredSong(iOrder) ? "*" : " ");
 
 		// Print song name
 		if (iOrder == iPlayingOrder)
-			SetCursorColor(FANSIColor::WHITE);
+			SetCursorColor(FAnsiColor::WHITE);
 		else if (m_Playlist.GetStatus(iOrder) == APlaylist::STATUS_LOAD_FAILED)
-			SetCursorColor(FANSIColor::RED);
+			SetCursorColor(FAnsiColor::RED);
 		else if (m_Playlist.GetStatus(iOrder) == APlaylist::STATUS_LOAD_WITH_WARNINGS)
-			SetCursorColor(FANSIColor::DGREEN);
+			SetCursorColor(FAnsiColor::DGREEN);
 		else if (m_Playlist.GetStatus(iOrder) == APlaylist::STATUS_LOAD_OK)
-			SetCursorColor(FANSIColor::GREEN);
+			SetCursorColor(FAnsiColor::GREEN);
 		else
-			SetCursorColor(FANSIColor::GRAY);
+			SetCursorColor(FAnsiColor::GRAY);
 
 		if ((iOrder == iFirst && iFirst > 0) || (iOrder == iLast - 1 && iLast < nSongs))
 		{
-			SetCursorColor(FANSIColor::DWHITE);
+			SetCursorColor(FAnsiColor::DWHITE);
 			print("<more>");
 		}
 		else
@@ -721,12 +722,12 @@ void AMoudlePlayerApp::PrintPlayback()
 	const int nPanSteps = 13;
 	const int nFracSteps = 3;
 
-	const FANSIColor aFractionToColor[nFracSteps] = { FANSIColor::WHITE, FANSIColor::DWHITE, FANSIColor::GRAY };
+	const FAnsiColor aFractionToColor[nFracSteps] = { FAnsiColor::WHITE, FAnsiColor::DWHITE, FAnsiColor::GRAY };
 
 #ifdef F_PLATFORM_WINDOWS
 	const uint8 aFractionToChar[nFracSteps] = { 0xB1, 0xB1, 0xB1 }; // Extended ASCII
 #else
-	const uint8 aFractionToChar[nFracSteps] = { '+', '+', '+' }; // Normal ASCII
+	const uint8 aFractionToChar[nFracSteps] = { '#', '#', '#' }; // Normal ASCII
 #endif
 
 	// Render max 32 channels
@@ -739,7 +740,7 @@ void AMoudlePlayerApp::PrintPlayback()
 		FString PlayingSongFilename = FPath::ConstructFilename(PlayingSongPath).GetFilename();
 		TruncateFilename(PlayingSongFilename, 60);
 
-		SetCursorColor(FANSIColor::GRAY);
+		SetCursorColor(FAnsiColor::GRAY);
 		SetCursorPosition(0, 3);
 		print("Filename");
 		SetCursorPosition(0, 4);
@@ -757,7 +758,7 @@ void AMoudlePlayerApp::PrintPlayback()
 			print("Ch    Volume       Panning");
 		}
 
-		SetCursorColor(FANSIColor::DWHITE);
+		SetCursorColor(FAnsiColor::DWHITE);
 		SetCursorPosition(9, 3);
 		print(PlayingSongFilename.GetPtr());
 
@@ -772,7 +773,7 @@ void AMoudlePlayerApp::PrintPlayback()
 
 	// State statistics
 	{
-		SetCursorColor(FANSIColor::DWHITE);
+		SetCursorColor(FAnsiColor::DWHITE);
 
 		const auto SampleClock = m_AudioDriver->GetMixer().GetSampleClock();
 		m_Player->UpdateVisualization(SampleClock, m_FrameVis);
@@ -843,14 +844,14 @@ void AMoudlePlayerApp::PrintPlayback()
 			SetCursorPosition(Column, Row);
 
 			if (VoiceVolume > 0.0f)
-				SetCursorColor(FANSIColor::YELLOW);
+				SetCursorColor(FAnsiColor::YELLOW);
 			else
-				SetCursorColor(FANSIColor::DYELLOW);
+				SetCursorColor(FAnsiColor::DYELLOW);
 			printf("%.02i ", iChannel + 1);
 
 			Column += 3;
 
-			SetCursorColor(FANSIColor::GRAY);
+			SetCursorColor(FAnsiColor::GRAY);
 			print("------------");
 
 			SetCursorPosition(Column + VoiceVolumeInt, Row);
@@ -872,7 +873,7 @@ void AMoudlePlayerApp::PrintPlayback()
 			const int Column = StartingColumn + 13 + 3;
 
 			SetCursorPosition(Column, Row);
-			SetCursorColor(FANSIColor::GRAY);
+			SetCursorColor(FAnsiColor::GRAY);
 			print("-------------");
 
 			SetCursorPosition(Column + VoicePanInt, Row);
@@ -896,7 +897,7 @@ void AMoudlePlayerApp::PrintPlayback()
 // Function:	RunRegressionTests
 // Description: N/A
 // ----------------------------------------------------------------
-bool AMoudlePlayerApp::RunRegressionTests()
+int AMoudlePlayerApp::RunRegressionTests()
 {
 	struct LTestChannel
 	{
@@ -928,7 +929,7 @@ bool AMoudlePlayerApp::RunRegressionTests()
 		FString LogFilename = Filename;
 		LogFilename += ".log";
 
-		SetCursorColor(FANSIColor::DWHITE);
+		SetCursorColor(FAnsiColor::DWHITE);
 		FLog::Print("[");
 
 		bool bSongLoaded;
@@ -1023,7 +1024,7 @@ bool AMoudlePlayerApp::RunRegressionTests()
 			FBlockFileWriter LogFile(LogFilename);
 			LogFile.Write(Log.GetPtr(), Log.GetLength());
 
-			SetCursorColor(FANSIColor::YELLOW);
+			SetCursorColor(FAnsiColor::YELLOW);
 			FLog::Print("NEW ");
 		}
 		else
@@ -1041,7 +1042,7 @@ bool AMoudlePlayerApp::RunRegressionTests()
 			{
 				FFileSystem::FileDelete(FailLogFilename);
 
-				SetCursorColor(FANSIColor::GREEN);
+				SetCursorColor(FAnsiColor::GREEN);
 				FLog::Print("PASS");
 			}
 			else
@@ -1049,13 +1050,13 @@ bool AMoudlePlayerApp::RunRegressionTests()
 				FBlockFileWriter LogFile(FailLogFilename);
 				LogFile.Write(Log.GetPtr(), Log.GetLength());
 
-				SetCursorColor(FANSIColor::RED);
+				SetCursorColor(FAnsiColor::RED);
 				FLog::Print("FAIL");
 				nFailed++;
 			}
 		}
 
-		SetCursorColor(FANSIColor::DWHITE);
+		SetCursorColor(FAnsiColor::DWHITE);
 		FLog::Print("] %s (%s)\n", Filename.GetFilename().GetPtr(), Info.m_Name.GetPtr());
 	}
 
@@ -1067,14 +1068,14 @@ bool AMoudlePlayerApp::RunRegressionTests()
 			F_BREAKPOINT;
 	}
 
-	return nFailed == 0;
+	return nFailed == 0 ? 0 : 1;
 }
 
 // ----------------------------------------------------------------
 // Function:	RunLoadTests
 // Description: N/A
 // ----------------------------------------------------------------
-bool AMoudlePlayerApp::RunLoadTests()
+int AMoudlePlayerApp::RunLoadTests()
 {
 	FBlockFileWriter LogFile("load_test.log");
 	FScopeLogTimer Timer(nullptr, "\nFinished in %s\n");
@@ -1141,7 +1142,7 @@ bool AMoudlePlayerApp::RunLoadTests()
 		}
 	}
 
-	return nFailed == 0;
+	return nFailed == 0 ? 0 : 1;
 }
 
 // ----------------------------------------------------------------

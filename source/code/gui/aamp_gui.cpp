@@ -66,13 +66,13 @@ const FStaticString g_aAudioDrivers[] = {
 // Function:	Initialize
 // Description: N/A
 // ----------------------------------------------------------------
-bool AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Options)
+int AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Options)
 {
 	// Allow mouse click events when focus clicking window
 	Options.m_InputInstallFlags |= F_INPUT_FLAG_FOCUS_CLICKTHROUGH;
 
-	if (!LSuperClass::Initialize(nArgs, ppArgs, Options))
-		return false;
+	if (const int ReturnCode = LSuperClass::Initialize(nArgs, ppArgs, Options))
+		return ReturnCode;
 
 	FPath BasePath;
 	FCommandLine CommandLine;
@@ -86,7 +86,7 @@ bool AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Op
 	else
 	{
 		FLog::Error("Failed to parse command line");
-		return false;
+		return 1;
 	}
 
 	g_LayeredFileSystem.AddPath(BasePath);
@@ -99,11 +99,11 @@ bool AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Op
 
 		m_StyleSheet.Reset(new FStyleSheet);
 		if (!m_StyleSheet->Load("default.uistyle", BitmapLoader, TypeFaceLoader))
-			return false;
+			return 1;
 
 		FPropertyMapStringKey MainFrameLayout;
 		if (!LoadPropertyMap("layout/main.ui", MainFrameLayout))
-			return false;
+			return 1;
 
 		m_Canvas.Reset(new FDefaultCanvas(256));
 		m_UserInterface.Reset(new FUserInterface);
@@ -112,7 +112,7 @@ bool AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Op
 		if (!m_MainFrame)
 		{
 			FLog::Error("Failed to create mainframe");
-			return false;
+			return 1;
 		}
 
 		m_MainFrame->Initialize(this);
@@ -125,7 +125,7 @@ bool AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Op
 	if (!LoadPreferences())
 	{
 		FLog::Error("Failed to load preferences");
-		return false;
+		return 1;
 	}
 
 	// Apply preferences
@@ -149,7 +149,7 @@ bool AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Op
 
 	m_MainWindow = CreateWindow(MainWindowInfo);
 	if (m_MainWindow == nullptr)
-		return false;
+		return 1;
 
 	m_MainWindow->SetCallbacks(this);
 	m_MainWindow->GetGpuContext()->LoadPrograms("shader/");
@@ -168,7 +168,7 @@ bool AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Op
 	// Set default path
 	m_MainFrame->SetDefaultOpenPath(m_Preferences.ReturnPropertyValue<FString>("DEFAULTPATH", ""));
 
-	return true;
+	return 0;
 }
 
 // ----------------------------------------------------------------
