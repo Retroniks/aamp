@@ -20,4 +20,4 @@ BuildSystem:AddConfig("release", "buildsystem/config/config_release.lua")
 local unittest = BuildSystem:AddUnit("unittest")
 
 -- Add project and set unittest as target unit
-BuildSystem:AddProject("framework", ".", {}, unittest, false)
+BuildSystem:AddProject("framework", "", {}, unittest, false)
