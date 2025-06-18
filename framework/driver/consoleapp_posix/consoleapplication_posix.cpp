@@ -15,13 +15,6 @@
 	F_CLASS_LINK(FInputDriver_Posix);
 #endif
 
-struct
-{
-	FSystem* m_pSystem;
-	int* m_pnColumns;
-	int* m_pnRows;
-} g_SignalData = {};
-
 // ----------------------------------------------------------------
 // Function:	ResizeCallback
 // Description: N/A
@@ -31,9 +24,7 @@ static void ResizeCallback(int sig)
     winsize ws{};
     ioctl(STDOUT_FILENO, TIOCGWINSZ, &ws);
 
-	*g_SignalData.m_pnColumns = ws.ws_col;
-	*g_SignalData.m_pnRows = ws.ws_row;
-	g_SignalData.m_pSystem->BroadcastMessage({ FSystemMessage::CONSOLE_SIZE_CHANGE, { ws.ws_col, ws.ws_row } });
+	FSystem::GetInstance().BroadcastMessage({ FSystemMessage::CONSOLE_SIZE_CHANGE, { ws.ws_col, ws.ws_row } });
 }
 
 // ----------------------------------------------------------------
@@ -42,8 +33,6 @@ static void ResizeCallback(int sig)
 // ----------------------------------------------------------------
 void FConsoleApplication::PlatformInitialize()
 {
-	g_SignalData = { &GetSystem(), &m_nColumns, &m_nRows };
-
 	// Initialize console size
 	winsize ws{};
 	ioctl(STDOUT_FILENO, TIOCGWINSZ, &ws);
@@ -63,8 +52,6 @@ void FConsoleApplication::PlatformFinalize()
 {
 	// Restore resize signal
 	signal(SIGWINCH, SIG_DFL);
-
-	g_SignalData = {};
 }
 
 // ----------------------------------------------------------------

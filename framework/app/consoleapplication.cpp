@@ -68,7 +68,7 @@ int FConsoleApplication::Main(int nArgs, const char** ppArgs)
 // Function:	Initialize
 // Description: N/A
 // ----------------------------------------------------------------
-int FConsoleApplication::Initialize(int nArgs, const char** ppArgs)
+int FConsoleApplication::Initialize(int /*nArgs*/, const char** /*ppArgs*/)
 {
 	return CreateInputDriver() ? 0 : 1;
 }
@@ -97,6 +97,10 @@ void FConsoleApplication::OnSystemMessage(const FSystemMessage& Msg)
 	case FSystemMessage::TERMINATE:
 		m_ExitCode = Msg.m_aParameters[0];
 		m_bTerminating = true;
+		break;
+	case FSystemMessage::CONSOLE_SIZE_CHANGE:
+		m_nColumns = Msg.m_aParameters[0];
+		m_nRows = Msg.m_aParameters[1];
 		break;
 	}
 }

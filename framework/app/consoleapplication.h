@@ -52,7 +52,7 @@ public:
 	// Default main entry
 	virtual int Main(int nArgs, const char** ppArgs);
 	// Initialize application and create input driver
-	virtual int Initialize(int /*nArgs*/, const char** /*ppArgs*/);
+	virtual int Initialize(int nArgs, const char** ppArgs);
 	// Finalize application
 	virtual void Finalize();
 	// Called when a input event is received
