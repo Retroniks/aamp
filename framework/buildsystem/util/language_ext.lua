@@ -42,9 +42,9 @@ end
 -- Function:	table.contains
 -- Description: Checks if a table contains an element using slow linear search
 -- -----------------------------------------------------------------
-function table:contains(element)
-	for _, value in pairs(self) do
-		if value == element then
+function table:contains(value)
+	for _,v in pairs(self) do
+		if v == value then
 			return true
 		end
 	end
@@ -57,7 +57,7 @@ end
 -- -----------------------------------------------------------------
 function table:size(element)
 	local n = 0
-	for k, v in pairs(self) do
+	for k,v in pairs(self) do
 		n = n + 1
 	end
 	return n

@@ -42,6 +42,8 @@ end
 -- Description: Request user input with custom choices
 -- -----------------------------------------------------------------
 function RequestChoice(prompt, choices)
+	assert(#choices >= 2)
+
 	local choices_string = ""--table.concat(choices, ", ")
 	for i, choice in ipairs(choices) do
 		if i > 1 then
