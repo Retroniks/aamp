@@ -30,11 +30,11 @@ function Unit:PostBuild(output)
 			local dest = PathJoin(postcopy, PathFilename(output))
 
 			if family == "windows" and not BuildSystem:HasOption("no_rcedit") then
-				local command_path = PathJoin(PathUtil.ModulePath(), "source/bin/wincopy.bat")
+				local command_path = PathJoin(PathUtil.GetModulePath(), "source/bin/rccopy.bat")
 				AddJob(
 					dest,
-					"copy " .. output .. " -> " .. dest,
-					PathUtil.ToWindows(command_path .. " " .. output .. " " .. PathDir(dest) .. " " .. dest),
+					"rccopy " .. output .. " -> " .. dest,
+					PathUtil.ToWindows(command_path .. " " .. output .. " " .. dest),
 					output
 				)
 			else

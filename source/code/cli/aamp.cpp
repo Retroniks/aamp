@@ -173,7 +173,7 @@ int AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
 
 		m_CommandLine.PrintHelp();
 
-		return 0;
+		return Terminate(0);
 	}
 
 	FThreadLogger LogSupress(LogSuppressFlags);
@@ -206,7 +206,7 @@ int AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
 	if (m_Playlist.IsEmpty())
 	{
 		print("No files in playlist, exiting\n");
-		return 0;
+		return Terminate(0);
 	}
 
 	// Shuffle
