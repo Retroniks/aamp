@@ -69,7 +69,7 @@ local function DefaultBuild(self, settings)
 		elseif self.shared_library then
 			output = SharedLibrary(settings, self.path, obj)
 		elseif self.executable then
-			output = Link(settings, PathJoin(self.path, self.target_name), obj)
+			output = Link(settings, self.target_name, obj)
 		end
 	end
 
@@ -144,6 +144,8 @@ end
 --				automatic - true if unit is added as a dependency
 -- -----------------------------------------------------------------
 function NewUnit(path, automatic)
+	local output_directory = PathJoin(PathUtil.GetWorkspacePathRelative(), "artifacts")
+
 	local unit = {
 		path = path,
 		automatic = automatic == true,
@@ -153,7 +155,7 @@ function NewUnit(path, automatic)
 		shared_library = false,
 		working_directory = "",
 		deoptimized_configs = {},
-		post_copy = { PathUtil.GetWorkspacePathRelative() },
+		post_copy = { output_directory },
 
 		dependencies = {},
 

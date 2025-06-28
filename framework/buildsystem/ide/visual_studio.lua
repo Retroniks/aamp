@@ -167,8 +167,8 @@ local function GenerateVisualStudioProject(workspace_path, project)
 				vcxproj_xml:Write('<NMakeCleanCommandLine>%s</NMakeCleanCommandLine>', cmd_clean)
 
 				-- Executable
-				local execlutable_name = project.target_unit.target_name .. target.settings.config_ext .. config.settings.config_ext .. ".exe"
-				vcxproj_xml:Write('<NMakeOutput>%s</NMakeOutput>', execlutable_name)
+				local executable_pathname = PathUtil.ToAbsolute(build_info.executables[project.target_unit.path])
+				vcxproj_xml:Write('<NMakeOutput>%s</NMakeOutput>', executable_pathname)
 
 				-- Debugger settings
 				local working_directory = project.target_unit:GetWorkingDirectory()

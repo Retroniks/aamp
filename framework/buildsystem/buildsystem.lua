@@ -72,12 +72,12 @@ local function IntermediateOutputLib(target, config)
 end
 
 -- -----------------------------------------------------------------
--- Function:	IntermediateOutput
+-- Function:	IntermediateOutputExe
 -- Description: N/A
 -- -----------------------------------------------------------------
-local function IntermediateOutput(target, config)
+local function IntermediateOutputExe(target, config)
 	return function(settings, input)
-		return PathJoin(config.output_directory, PathBase(PathFilename(input)) .. settings.config_ext)
+		return PathJoin(PathJoin(config.output_directory, "exe"), PathBase(PathFilename(input)) .. settings.config_ext)
 	end
 end
 
@@ -417,8 +417,8 @@ function BuildSystem:BuildUnits()
 					local settings = config.settings:Copy()
 					settings.cc.Output = IntermediateOutputObj(target, config)
 					settings.lib.Output = IntermediateOutputLib(target, config)
-					settings.link.Output = IntermediateOutput(target, config)
-					settings.dll.Output = IntermediateOutput(target, config)
+					settings.link.Output = IntermediateOutputExe(target, config)
+					settings.dll.Output = IntermediateOutputExe(target, config)
 					settings.config_ext = target.settings.config_ext .. config.settings.config_ext
 
 					local dep_array = self:BuildDependencyArray(unit, target)
@@ -444,7 +444,8 @@ function BuildSystem:GatherBuildInfo(target, config)
 	-- Collect all defines and include paths
 	local build_info ={
 		defines = {},
-		include_paths = {}
+		include_paths = {},
+		executables = {}
 	}
 
 	-- Silence prints
@@ -488,6 +489,16 @@ function BuildSystem:GatherBuildInfo(target, config)
 
 			unit:Patch(settings, target, config)
 			unit:PatchLocal(settings, target, config)
+
+			-- Gather executable path
+			if unit.target_name ~= "" then
+				local executable_pathname = IntermediateOutputExe(target, config)(settings, unit.target_name)
+				if unit.post_copy and next(unit.post_copy) then
+					executable_pathname = PathJoin(unit.post_copy[1], PathFilename(executable_pathname))
+				end
+
+				build_info.executables[unit.path] = PathUtil.ToPlatformExecutable(executable_pathname)
+			end
 
 			-- Gather preprocessor defines
 			for i,v in ipairs(settings.cc.defines) do

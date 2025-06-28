@@ -88,8 +88,6 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 local function GenerateVSCodeOSS_Launch(workspace_path, vscode_path, project)
-	local workspace_path_absolute = PathUtil.GetWorkspacePathAbsolute()
-
 	-- Native Debug is the only debugger extension I've tested so assume that
 	if not vscode_debugger_type then
 		vscode_debugger_type = RequestChoice("> Choose the debugger for the Native Debug extension", { "auto", "gdb", "lldb-mi" })
@@ -116,7 +114,7 @@ local function GenerateVSCodeOSS_Launch(workspace_path, vscode_path, project)
 		for _,tid in ipairs(BuildSystem.target_names) do
 			local target = BuildSystem.targets[tid]
 			local build_info = BuildSystem:GatherBuildInfo(target, config)
-			local execlutable_name = project.target_unit.target_name .. target.settings.config_ext .. config.settings.config_ext
+			local executable_pathname = PathUtil.ToAbsolute(build_info.executables[project.target_unit.path])
 
 			local debugger_executable_name = nil
 			if vscode_debugger_type == "auto" then
@@ -129,7 +127,7 @@ local function GenerateVSCodeOSS_Launch(workspace_path, vscode_path, project)
 			file:Write('"name": "Run %s|%s",', config.name, target.name)
 			file:Write('"preLaunchTask": "Build %s|%s",', config.name, target.name)
 			file:Write('"request": "launch",')
-			file:Write('"target": "%s",', PathJoin(workspace_path_absolute, execlutable_name))
+			file:Write('"target": "%s",', executable_pathname)
 			file:Write('"cwd": "%s",', working_directory)
 			file:Write('"type": "%s",', debugger_executable_name)
 			file:Write('"valuesFormatting": "parseText",')
@@ -232,8 +230,6 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 local function GenerateVSCodeMS_Launch(workspace_path, vscode_path, project)
-	local workspace_path_absolute = PathUtil.GetWorkspacePathAbsolute()
-
 	-- Figure out which debugger to use
 	local vscode_debugger_type
 	if family == "windows" then
@@ -255,10 +251,10 @@ local function GenerateVSCodeMS_Launch(workspace_path, vscode_path, project)
 	"version": "0.2.0",
 	"inputs": [
 		{
-			"id": "executableName",
+			"id": "executablePathName",
 			"type": "command",
 			"command": "cpptools.activeConfigCustomVariable",
-			"args": "executableName"
+			"args": "executablePathName"
 		}
 	],
 	"configurations": [
@@ -266,14 +262,13 @@ local function GenerateVSCodeMS_Launch(workspace_path, vscode_path, project)
 			"name": "Launch",
 			"preLaunchTask": "Build",
 			"request": "launch",
-			"program": "%s/${input:executableName}",
+			"program": "${input:executablePathName}",
 			"cwd": "%s",
 			"type": "%s",
 			"internalConsoleOptions": "openOnSessionStart"
 		}
 	]
 }]],
-	workspace_path_absolute,
 	working_directory,
 	vscode_debugger_type
 	))
@@ -303,10 +298,7 @@ local function GenerateVSCodeMS_CppProperties(workspace_path, vscode_path, proje
 			local target = BuildSystem.targets[tid]
 			local build_info = BuildSystem:GatherBuildInfo(target, config)
 			local compiler_path = ToUnquotedString(target.settings.cc.exe_cxx)
-			local executable_name = nil
-			if project.target_unit then
-				executable_name = project.target_unit.target_name .. target.settings.config_ext .. config.settings.config_ext
-			end
+			local executable_pathname = PathUtil.ToAbsolute(build_info.executables[project.target_unit.path])
 
 			for i,v in ipairs(build_info.defines) do
 				build_info.defines[i] = '"' .. v .. '"'
@@ -318,8 +310,8 @@ local function GenerateVSCodeMS_CppProperties(workspace_path, vscode_path, proje
 			file:WriteBeginBlock('{')
 			file:Write('"name": "%s|%s",', config.name, target.name)
 			file:WriteBeginBlock('"customConfigurationVariables": {')
-			if executable_name then
-				file:Write('"executableName": "%s",', executable_name)
+			if executable_pathname then
+				file:Write('"executablePathName": "%s",', executable_pathname)
 			end
 			file:Write('"configName": "%s",', config.name)
 			file:Write('"targetName": "%s"', target.name)
