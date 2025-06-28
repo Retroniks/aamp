@@ -40,7 +40,7 @@ local function MakeIntermediateOutput(path)
 		-- Strip file extension
 		path = PathBase(path)
 		-- Strip module path prefix
-		path, any_removed = path:strip_common_prefix(PathUtil.ModulePath())
+		path, any_removed = path:strip_common_prefix(PathUtil.GetModulePath())
 		-- Strip root and parent directory prefixes
 		path, any_removed = path:strip_common_prefix("/")
 		repeat
@@ -111,7 +111,7 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 function BuildSystem:AddUnit(path, automatic)
-	local full_path = PathJoin(PathUtil.ModulePath(), path)
+	local full_path = PathJoin(PathUtil.GetModulePath(), path)
 	local unit = NewUnit(full_path, automatic)
 
 	Unit = unit
@@ -147,7 +147,7 @@ function BuildSystem:AddProject(name, source_path, user_filters, target_unit, de
 
 	local project = {
 		name = name,
-		source_path = PathJoin(PathUtil.ModulePath(), source_path),
+		source_path = PathJoin(PathUtil.GetModulePath(), source_path),
 		user_filters = user_filters,
 		target_unit = target_unit,
 		default = default
@@ -198,7 +198,7 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 function BuildSystem:DeoptimizeUnit(path, config)
-	local full_path = PathJoin(PathUtil.ModulePath(), path)
+	local full_path = PathJoin(PathUtil.GetModulePath(), path)
 
 	if self.units[full_path] ~= nil then
 		self.units[full_path]:Deoptimize(config)
@@ -497,7 +497,7 @@ function BuildSystem:GatherBuildInfo(target, config)
 			end
 			-- Gather include paths
 			for i,v in ipairs(settings.cc.includes) do
-				local include_path = PathJoin(PathUtil.CWD(), v)
+				local include_path = PathJoin(PathUtil.GetWorkingDirectory(), v)
 				if not table.contains(build_info.include_paths, include_path) then
 					table.insert(build_info.include_paths, include_path)
 				end
@@ -529,7 +529,7 @@ function BuildSystem:GenerateWorkspace()
 		return
 	end
 
-	local workspace_path = PathUtil.WorkspacePath()
+	local workspace_path = PathUtil.GetWorkspacePathRelative()
 	MakeDirectory(workspace_path)
 
 	print("buildsystem: generating workspace in '" .. workspace_path .. "':")
@@ -717,7 +717,7 @@ function BuildSystem:Run()
 	end
 
 	-- Import bam_local.lua if existing. This can be used to deoptimize units, add projects and workspaces
-	local local_script = PathJoin(PathUtil.ModulePath(), "bam_local.lua")
+	local local_script = PathJoin(PathUtil.GetModulePath(), "bam_local.lua")
 	if FileExists(local_script) then
 		Import(local_script)
 	end

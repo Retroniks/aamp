@@ -1,12 +1,51 @@
 PathUtil = {}
 
 -- -----------------------------------------------------------------
+-- Function:	PathUtil.IsAbsolute
+-- Description: N/A
+-- -----------------------------------------------------------------
+function PathUtil.IsAbsolute(path)
+	-- Check for POSIX absolute path (starts with "/")
+	if path:sub(1, 1) == "/" then
+		return true
+	end
+
+	if family == "windows" then
+		-- Check for Windows absolute path:
+		-- 1. Drive letter (e.g., "C:\", "D:/")
+		-- 2. UNC path (e.g., "\\Server\Share")
+		if path:match("^[A-Za-z]:[\\/]") or path:match("^[\\/][\\/]") then
+			return true
+		end
+	end
+
+	return false
+end
+
+-- -----------------------------------------------------------------
+-- Function:	PathUtil.IsRealtive
+-- Description: N/A
+-- -----------------------------------------------------------------
+function PathUtil.IsRelative(path)
+	return not PathUtil.IsAbsolute(path)
+end
+
+-- -----------------------------------------------------------------
 -- Function:	PathUtil.ToWindows
 -- Description: N/A
 -- -----------------------------------------------------------------
 function PathUtil.ToWindows(path)
 	local new_path, count = string.gsub(path, "/", "\\")
-	return new_path
+	return Path(new_path)
+end
+
+-- -----------------------------------------------------------------
+-- Function:	PathUtil.ToWindows
+-- Description: N/A
+-- -----------------------------------------------------------------
+function PathUtil.ToWindows(path)
+	local new_path, count = string.gsub(path, "/", "\\")
+	return Path(new_path)
 end
 
 -- -----------------------------------------------------------------
@@ -15,104 +54,58 @@ end
 -- -----------------------------------------------------------------
 function PathUtil.ToPOSIX(path)
 	local new_path, count = string.gsub(path, "\\", "/")
-	return new_path
+	return Path(new_path)
 end
 
 -- -----------------------------------------------------------------
--- Function:	PathUtil.CWD
--- Description: Returns the absolute current working directory
+-- Function:	PathUtil.ToPlatformExecutable
+-- Description: Converts a pathname to the platform specific
+-- 				executable pathname
 -- -----------------------------------------------------------------
-function PathUtil.CWD()
-	return PathUtil.ToPOSIX(_bam_workpath)
-end
-
--- -----------------------------------------------------------------
--- Function:	PathUtil.BamPathAbsolute
--- Description: Returns the absolute path to the bam executable
--- -----------------------------------------------------------------
-function PathUtil.BamPathAbsolute()
-	local exe_path = PathUtil.ToPOSIX(_bam_exe)
-	local exe_path_absolute = PathJoin(PathUtil.CWD(), exe_path)
-
-	if FileExists(exe_path_absolute) then
-		-- User installed bam, use absolute path
-		return exe_path_absolute
-	else
-		-- System installed bam
-		return exe_path
+function PathUtil.ToPlatformExecutable(path)
+	if family == "windows" and path:sub(-4) ~= ".exe" then
+		-- Ensure the path ends with ".exe" on Windows
+		path = path .. ".exe"
 	end
+
+	return path
 end
 
 -- -----------------------------------------------------------------
--- Function:	PathUtil.ModuleFilenameAbsolute
--- Description: Absolute path to script file
+-- Function:	PathUtil.ToAbsolute
+-- Description:	Converts a path relative to CWD to absolute
 -- -----------------------------------------------------------------
-function PathUtil.ModuleFilenameAbsolute()
-	return PathJoin(PathUtil.CWD(), PathUtil.ToPOSIX(ModuleFilename()))
+function PathUtil.ToAbsolute(path)
+	if PathUtil.IsAbsolute(path) then
+		return path
+	end
+
+	return PathJoin(PathUtil.GetWorkingDirectory(), path)
 end
 
 -- -----------------------------------------------------------------
--- Function:	PathUtil.ModuleFilename
--- Description: Relative path to script file
--- -----------------------------------------------------------------
-function PathUtil.ModuleFilename()
-	local cwd = PathUtil.CWD()
-	local module_path = PathUtil.ModuleFilenameAbsolute()
-	return PathUtil.SubtractAbsolute(cwd, module_path)
-end
-
--- -----------------------------------------------------------------
--- Function:	PathUtil.ModulePathAbsolute
--- Description: Absolute path to script directory
--- -----------------------------------------------------------------
-function PathUtil.ModulePathAbsolute()
-	return PathUtil.ToPOSIX(_bam_path)
-end
-
--- -----------------------------------------------------------------
--- Function:	PathUtil.ModulePath
--- Description: Relative path to script directory
--- -----------------------------------------------------------------
-function PathUtil.ModulePath()
-	return PathDir(PathUtil.ModuleFilename())
-end
-
--- -----------------------------------------------------------------
--- Function:	PathUtil.WorkspacePath
--- Description: Relative path to workspace directory
--- -----------------------------------------------------------------
-function PathUtil.WorkspacePath()
-	local cwd = PathUtil.CWD()
-	local absolute_path = PathJoin(PathUtil.ModulePathAbsolute(), ".workspace")
-	return PathUtil.SubtractAbsolute(cwd, absolute_path)
-end
-
--- -----------------------------------------------------------------
--- Function:	PathUtil.WorkspacePathAbsolute
--- Description: Absolute path to workspace directory
--- -----------------------------------------------------------------
-function PathUtil.WorkspacePathAbsolute()
-	return PathJoin(PathUtil.ModulePathAbsolute(), ".workspace")
-end
-
--- -----------------------------------------------------------------
--- Function:	PathUtil.StripLeadingPath
--- Description: N/A
--- -----------------------------------------------------------------
-function PathUtil.StripLeadingPath(leading_path, path)
-	leading_path = PathJoin(leading_path, "/")
-	assert(string.sub(path, 1, string.len(leading_path)) == leading_path, "path '" .. path .. "' does not begin with the provided leading path '" .. leading_path .. "'")
-	return string.sub(path, string.len(leading_path) + 1)
-end
-
--- -----------------------------------------------------------------
--- Function:	PathUtil.SubtractAbsolute
+-- Function:	PathUtil.GetRelative
 -- Description: Returns a relative path from base to target where
---				both paths must be absolute
+--				both paths are either relative to CWD or absolute
 -- -----------------------------------------------------------------
-function PathUtil.SubtractAbsolute(base, target)
+function PathUtil.GetRelative(base, target)
 	base = Path(base)
 	target = Path(target)
+
+	-- Ensure both paths are absolute
+	local cwd = PathUtil.GetWorkingDirectory()
+	if PathUtil.IsRelative(base) then
+		base = PathJoin(cwd, base)
+	end
+	if PathUtil.IsRelative(target) then
+		target = PathJoin(cwd, target)
+	end
+
+	-- Handle case insensitivity on Windows
+	if family == "windows" then
+		base = string.lower(base)
+		target = string.lower(target)
+	end
 
 	local function split_path(path)
 		local parts = {}
@@ -150,13 +143,89 @@ function PathUtil.SubtractAbsolute(base, target)
 end
 
 -- -----------------------------------------------------------------
--- Function:	PathUtil.SubtractRelativeCWD
--- Description: Returns a relative path from base to target where
---				both must be relative to current working directory
+-- Function:	PathUtil.StripLeadingPath
+-- Description: N/A
 -- -----------------------------------------------------------------
-function PathUtil.SubtractRelativeCWD(base_rel, target_rel)
-	local cwd = PathUtil.CWD()
-	local base = PathJoin(cwd, base_rel)
-	local target = PathJoin(cwd, target_rel)
-	return PathUtil.SubtractAbsolute(base, target)
+function PathUtil.StripLeadingPath(leading_path, path)
+	leading_path = PathJoin(leading_path, "/")
+	assert(string.sub(path, 1, string.len(leading_path)) == leading_path, "path '" .. path .. "' does not begin with the provided leading path '" .. leading_path .. "'")
+	return string.sub(path, string.len(leading_path) + 1)
+end
+
+-- -----------------------------------------------------------------
+-- Function:	PathUtil.GetWorkingDirectory
+-- Description: Returns the absolute current working directory
+-- -----------------------------------------------------------------
+function PathUtil.GetWorkingDirectory()
+	return PathUtil.ToPOSIX(_bam_workpath)
+end
+
+-- -----------------------------------------------------------------
+-- Function:	PathUtil.GetBamExecutablePath
+-- Description: Returns the path to the bam executable
+-- -----------------------------------------------------------------
+function PathUtil.GetBamExecutablePath()
+	local exe_path = PathUtil.ToPOSIX(_bam_exe)
+	local exe_path_absolute = PathJoin(PathUtil.GetWorkingDirectory(), exe_path)
+
+	if FileExists(exe_path_absolute) then
+		-- User installed bam, use absolute path
+		return exe_path_absolute
+	else
+		-- System installed bam
+		return exe_path
+	end
+end
+
+-- -----------------------------------------------------------------
+-- Function:	PathUtil.GetModuleFilename
+-- Description: Relative or absolute path to script file
+-- -----------------------------------------------------------------
+function PathUtil.GetModuleFilename()
+	return PathUtil.ToPOSIX(ModuleFilename())
+end
+
+-- -----------------------------------------------------------------
+-- Function:	PathUtil.GetModuleFilenameAbsolute
+-- Description: Absolute path to script file
+-- -----------------------------------------------------------------
+function PathUtil.GetModuleFilenameAbsolute()
+	local module_filename = PathUtil.GetModuleFilename()
+	if PathUtil.IsAbsolute(module_filename) then
+		return module_filename
+	else
+		return PathJoin(PathUtil.GetWorkingDirectory(), module_filename)
+	end
+end
+
+-- -----------------------------------------------------------------
+-- Function:	PathUtil.GetModulePath
+-- Description: Relative or aboslute path to script directory
+-- -----------------------------------------------------------------
+function PathUtil.GetModulePath()
+	return PathDir(PathUtil.GetModuleFilename())
+end
+
+-- -----------------------------------------------------------------
+-- Function:	PathUtil.GetModulePathAbsolute
+-- Description: Absolute path to script directory
+-- -----------------------------------------------------------------
+function PathUtil.GetModulePathAbsolute()
+	return PathDir(PathUtil.GetModuleFilenameAbsolute())
+end
+
+-- -----------------------------------------------------------------
+-- Function:	PathUtil.GetWorkspacePathRelative
+-- Description: Relative path to workspace directory
+-- -----------------------------------------------------------------
+function PathUtil.GetWorkspacePathRelative()
+	return PathUtil.GetRelative(PathUtil.GetWorkingDirectory(), PathUtil.GetWorkspacePathAbsolute())
+end
+
+-- -----------------------------------------------------------------
+-- Function:	PathUtil.GetWorkspacePathAbsolute
+-- Description: Absolute path to workspace directory
+-- -----------------------------------------------------------------
+function PathUtil.GetWorkspacePathAbsolute()
+	return PathJoin(PathUtil.ToPOSIX(_bam_path), ".workspace")
 end

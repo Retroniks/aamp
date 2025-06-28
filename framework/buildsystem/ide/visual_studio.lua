@@ -52,7 +52,7 @@ local function GetItemType(filename)
 		rc = 'ResourceCompile',
 	}
 	local ext = PathFileExt(filename)
-	return exts[ ext ] or 'CustomBuild'
+	return exts[ext] or 'CustomBuild'
 end
 
 -- -----------------------------------------------------------------
@@ -106,9 +106,9 @@ local function GenerateVisualStudioProject(workspace_path, project)
 
 	vcxproj_xml:WriteBeginBlock('<ItemGroup>')
 	for _,filepath in ipairs(files) do
-		local filepathw = PathUtil.ToWindows(PathJoin("", filepath))
+		local filepath_win = PathUtil.ToWindows(PathUtil.GetRelative(workspace_path, filepath))
 		local itemtype = GetItemType(filepath)
-		vcxproj_xml:Write('<%s Include="%s" />', itemtype, filepathw)
+		vcxproj_xml:Write('<%s Include="%s" />', itemtype, filepath_win)
 	end
 	vcxproj_xml:WriteEndBlock('</ItemGroup>')
 
@@ -135,8 +135,8 @@ local function GenerateVisualStudioProject(workspace_path, project)
 	vcxproj_xml:Write('<ImportGroup Label="ExtensionSettings">')
 	vcxproj_xml:Write('</ImportGroup>')
 
-	local bam_exe_path = PathUtil.BamPathFull()
-	local script_path = PathUtil.ModuleFilenameFull()
+	local bam_exe_path = PathUtil.GetBamExecutablePath()
+	local script_path = PathUtil.GetModuleFilenameAbsolute()
 	local enabled_options = BuildSystem:GetEnabledOptionsString()
 
 	for _,cid in ipairs(BuildSystem.config_names) do
@@ -168,8 +168,7 @@ local function GenerateVisualStudioProject(workspace_path, project)
 
 				-- Executable
 				local execlutable_name = project.target_unit.target_name .. target.settings.config_ext .. config.settings.config_ext .. ".exe"
-				local execlutable_path = PathUtil.ToWindows(PathJoin(workspace_path, execlutable_name))
-				vcxproj_xml:Write('<NMakeOutput>%s</NMakeOutput>', execlutable_path)
+				vcxproj_xml:Write('<NMakeOutput>%s</NMakeOutput>', execlutable_name)
 
 				-- Debugger settings
 				local working_directory = project.target_unit:GetWorkingDirectory()
@@ -189,7 +188,7 @@ local function GenerateVisualStudioProject(workspace_path, project)
 	vcxproj_xml:WriteEndBlock('</Project>')
 	vcxproj_xml:Close()
 
-	-- Write project filters_xml XML file
+	-- Write filters XML file
 	local filters_xml = TextWriter:Open(vcxproj_xml.filename .. ".filters")
 
 	print("- writing file: " .. filters_xml.filename)
@@ -215,11 +214,12 @@ local function GenerateVisualStudioProject(workspace_path, project)
 	filters_xml:WriteEndBlock('</ItemGroup>')
 	filters_xml:WriteBeginBlock('<ItemGroup>')
 
-	for _,file in ipairs(files) do
-		local itemtype = GetItemType(file)
-		local dir = PathDir(PathUtil.StripLeadingPath(project.source_path, file))
+	for _,filepath in ipairs(files) do
+		local filepath_win = PathUtil.ToWindows(PathUtil.GetRelative(workspace_path, filepath))
+		local itemtype = GetItemType(filepath)
+		local dir = PathDir(PathUtil.StripLeadingPath(project.source_path, filepath))
 
-		filters_xml:WriteBeginBlock('<%s Include="%s">', itemtype, PathUtil.ToWindows(file))
+		filters_xml:WriteBeginBlock('<%s Include="%s">', itemtype, filepath_win)
 		filters_xml:Write('<Filter>%s</Filter>', PathUtil.ToWindows(dir))
 		filters_xml:WriteEndBlock('</%s>', itemtype)
 	end
@@ -251,7 +251,7 @@ local function GenerateVisualStudioSolution(workspace_path, vcxprojs)
 
 	for _, vcxproj in ipairs(vcxprojs) do
 		local project_type_guid = "8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942" -- C++
-		sln_xml:WriteBeginBlock('Project("{%s}") = "%s", "%s", "{%s}"', project_type_guid, vcxproj.name, vcxproj.filename, vcxproj.guid)
+		sln_xml:WriteBeginBlock('Project("{%s}") = "%s", "%s", "{%s}"', project_type_guid, vcxproj.name, PathFilename(vcxproj.filename), vcxproj.guid)
 		sln_xml:WriteEndBlock('EndProject')
 	end
 
@@ -298,7 +298,7 @@ end
 -- -----------------------------------------------------------------
 local function GenerateVisualStudioWorkspace(workspace_path)
 	local vcxprojs = {}
-	
+
 	-- Generate the default project first so it appears first in the solution and thus is the startup project
 	local default_project = BuildSystem:GetDefaultProject()
 	if default_project then

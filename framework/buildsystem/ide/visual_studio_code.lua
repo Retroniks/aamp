@@ -13,14 +13,30 @@ local function GetNativeDebugExectuable(compiler)
 end
 
 -- -----------------------------------------------------------------
+-- Function:	GenerateVSCode_Settings
+-- Description: N/A
+-- -----------------------------------------------------------------
+local function GenerateVSCode_Settings(workspace_path, vscode_path, project)
+	local file = TextWriter:Open(PathJoin(vscode_path, "settings.json"))
+
+	print("- writing file: " .. file.filename)
+
+	file:WriteBeginBlock('{')
+	file:WriteBeginBlock('"files.exclude": {')
+	file:Write('"**/.*": true')
+	file:WriteEndBlock('}')
+	file:WriteEndBlock('}')
+	file:Close()
+end
+
+-- -----------------------------------------------------------------
 -- Function:	GenerateVSCodeOSS_Tasks
 -- Description: N/A
 -- -----------------------------------------------------------------
 local function GenerateVSCodeOSS_Tasks(workspace_path, vscode_path, project)
-	local cwd = PathUtil.CWD()
-	local workspace_path_absolute = PathJoin(cwd, workspace_path)
-	local bam_exe_path = PathUtil.BamPathAbsolute()
-	local script_path = PathUtil.ModuleFilenameAbsolute()
+	local workspace_path_absolute = PathUtil.GetWorkspacePathAbsolute()
+	local bam_exe_path = PathUtil.GetBamExecutablePath()
+	local script_path = PathUtil.GetModuleFilenameAbsolute()
 	local unit_name = PathFilename(project.target_unit.path)
 	local enabled_options = BuildSystem:GetEnabledOptionsString()
 	local file = TextWriter:Open(PathJoin(vscode_path, "tasks.json"))
@@ -72,8 +88,7 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 local function GenerateVSCodeOSS_Launch(workspace_path, vscode_path, project)
-	local cwd = PathUtil.CWD()
-	local workspace_path_absolute = PathJoin(cwd, workspace_path)
+	local workspace_path_absolute = PathUtil.GetWorkspacePathAbsolute()
 
 	-- Native Debug is the only debugger extension I've tested so assume that
 	if not vscode_debugger_type then
@@ -135,10 +150,9 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 local function GenerateVSCodeMS_Tasks(workspace_path, vscode_path, project)
-	local cwd = PathUtil.CWD()
-	local workspace_path_absolute = PathJoin(cwd, workspace_path)
-	local bam_exe_path = PathUtil.BamPathFull()
-	local script_path = PathUtil.ModuleFilenameFull()
+	local workspace_path_absolute = PathUtil.GetWorkspacePathAbsolute()
+	local bam_exe_path = PathUtil.GetBamExecutablePath()
+	local script_path = PathUtil.GetModuleFilenameAbsolute()
 	local unit_name = PathFilename(project.target_unit.path)
 	local enabled_options = BuildSystem:GetEnabledOptionsString()
 	local file = TextWriter:Open(PathJoin(vscode_path, "tasks.json"))
@@ -218,8 +232,7 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 local function GenerateVSCodeMS_Launch(workspace_path, vscode_path, project)
-	local cwd = PathUtil.CWD()
-	local workspace_path_absolute = PathJoin(cwd, workspace_path)
+	local workspace_path_absolute = PathUtil.GetWorkspacePathAbsolute()
 
 	-- Figure out which debugger to use
 	local vscode_debugger_type
@@ -289,8 +302,11 @@ local function GenerateVSCodeMS_CppProperties(workspace_path, vscode_path, proje
 		for _,tid in ipairs(BuildSystem.target_names) do
 			local target = BuildSystem.targets[tid]
 			local build_info = BuildSystem:GatherBuildInfo(target, config)
-			local execlutable_name = project.target_unit.target_name .. target.settings.config_ext .. config.settings.config_ext
 			local compiler_path = ToUnquotedString(target.settings.cc.exe_cxx)
+			local executable_name = nil
+			if project.target_unit then
+				executable_name = project.target_unit.target_name .. target.settings.config_ext .. config.settings.config_ext
+			end
 
 			for i,v in ipairs(build_info.defines) do
 				build_info.defines[i] = '"' .. v .. '"'
@@ -302,9 +318,11 @@ local function GenerateVSCodeMS_CppProperties(workspace_path, vscode_path, proje
 			file:WriteBeginBlock('{')
 			file:Write('"name": "%s|%s",', config.name, target.name)
 			file:WriteBeginBlock('"customConfigurationVariables": {')
+			if executable_name then
+				file:Write('"executableName": "%s",', executable_name)
+			end
 			file:Write('"configName": "%s",', config.name)
-			file:Write('"targetName": "%s",', target.name)
-			file:Write('"executableName": "%s"', execlutable_name)
+			file:Write('"targetName": "%s"', target.name)
 			file:WriteEndBlock('},')
 			file:Write('"cStandard": "c11",')
 			file:Write('"cppStandard": "c++20",')
@@ -331,24 +349,24 @@ local function GenerateVSCodeMS_CppProperties(workspace_path, vscode_path, proje
 end
 
 -- -----------------------------------------------------------------
--- Function:	GenerateVSCode_orkspace
+-- Function:	GenerateVSCode_Workspace
 -- Description: N/A
 -- -----------------------------------------------------------------
 local function GenerateVSCode_Workspace(workspace_path)
 	local default_project = BuildSystem:GetDefaultProject()
 	local file = TextWriter:Open(PathJoin(workspace_path, default_project.name .. ".code-workspace"))
-	local module_path = PathUtil.ModulePath()
+	local module_path = PathUtil.GetModulePath()
 
 	print("- writing file: " .. file.filename)
 
 	file:WriteBeginBlock('{')
 
 	-- Folders
-	local root_path = PathUtil.SubtractRelativeCWD(workspace_path, PathUtil.ModulePath())
+	local root_path = PathUtil.GetRelative(workspace_path, PathUtil.GetModulePathAbsolute())
 	file:WriteBeginBlock('"folders": [')
 	file:Write(string.format('{ "name": "/", "path": "%s" },', root_path))
 	for _,project in ipairs(BuildSystem.projects) do
-		local path = PathUtil.SubtractRelativeCWD(workspace_path, project.source_path)
+		local path = PathUtil.GetRelative(workspace_path, project.source_path)
 		file:Write(string.format('{ "name": "%s", "path": "%s" },', project.name, path))
 	end
 	file:WriteEndBlock('],')
@@ -358,7 +376,7 @@ local function GenerateVSCode_Workspace(workspace_path)
 	file:WriteBeginBlock('"files.exclude": {')
 	file:Write('".*": true,')
 	for _,project in ipairs(BuildSystem.projects) do
-		local path = PathUtil.SubtractRelativeCWD(module_path, project.source_path)
+		local path = PathUtil.GetRelative(module_path, project.source_path)
 		file:Write(string.format('"%s": true,', path))
 	end
 	file:WriteEndBlock('}')
@@ -369,11 +387,24 @@ local function GenerateVSCode_Workspace(workspace_path)
 end
 
 -- -----------------------------------------------------------------
--- Function:	DeleteVSCodeFile
--- Description: N/A
+-- Function:	CleanVSCodeFiles
+-- Description: Cleans all .vscode directories in the project source paths
 -- -----------------------------------------------------------------
-local function DeleteVSCodeFile(vscode_path, filename)
-	os.remove(PathJoin(vscode_path, filename))
+local function CleanVSCodeFiles()
+	local function CleanVSCodeDirectory(vscode_path)
+		os.remove(PathJoin(vscode_path, "settings.json"))
+		os.remove(PathJoin(vscode_path, "launch.json"))
+		os.remove(PathJoin(vscode_path, "tasks.json"))
+		os.remove(PathJoin(vscode_path, "c_cpp_properties.json"))
+	end
+
+	-- Clean root
+	CleanVSCodeDirectory(PathJoin(PathUtil.GetModulePath(), ".vscode"))
+
+	-- Clean projects
+	for _,project in ipairs(BuildSystem.projects) do
+		CleanVSCodeDirectory(PathJoin(project.source_path, ".vscode"))
+	end
 end
 
 -- -----------------------------------------------------------------
@@ -387,31 +418,76 @@ local function GenerateVisualStudioCodeWorkspace(workspace_path, cpp_extension_i
 		print("# Generating VSCode-OSS workspace without Microsoft C++ extension")
 	end
 
-	-- Generate .vscode
-	for _,project in ipairs(BuildSystem.projects) do
+	CleanVSCodeFiles()
+
+	-- Options
+	local use_workspace_file = GetScriptArgBool("vscode.use_workspace", false)
+	local ask_project = GetScriptArgBool("vscode.ask_project", false)
+
+	if use_workspace_file then
+		-- Generate .vscode directory in every project root
+		for _,project in ipairs(BuildSystem.projects) do
+			-- Create .vscode directory
+			local vscode_path = PathJoin(project.source_path, ".vscode")
+			MakeDirectory(vscode_path)
+
+			-- Generate JSON files
+			if project.target_unit then
+				if cpp_extension_installed then
+					GenerateVSCodeMS_Launch(workspace_path, vscode_path, project)
+					GenerateVSCodeMS_Tasks(workspace_path, vscode_path, project)
+				else
+					GenerateVSCodeOSS_Launch(workspace_path, vscode_path, project)
+					GenerateVSCodeOSS_Tasks(workspace_path, vscode_path, project)
+				end
+			end
+
+			if cpp_extension_installed then
+				GenerateVSCodeMS_CppProperties(workspace_path, vscode_path, project)
+			end
+		end	
+
+		GenerateVSCode_Workspace(workspace_path)
+	else
+		local target_project = BuildSystem:GetDefaultProject()
+
+		if ask_project then
+			-- Let user to select a project to build and launch
+			local project_names = {}
+			for _,project in ipairs(BuildSystem.projects) do
+				if project.target_unit then
+					table.insert(project_names, project.name)
+				end
+			end
+			if #project_names > 1 then
+				local project_name = RequestChoice("> Select project to build and launch", project_names)
+				for _,p in ipairs(BuildSystem.projects) do
+					if p.name == project_name then
+						target_project = p
+						break
+					end
+				end
+			end
+		end
+
+		print("- target project: " .. target_project.name)
+
 		-- Create .vscode directory
-		local vscode_path = PathJoin(project.source_path, ".vscode")
+		local vscode_path = PathJoin(PathUtil.GetModulePath(), ".vscode")
 		MakeDirectory(vscode_path)
 
 		-- Generate JSON files
-		if project.target_unit then
-			if cpp_extension_installed then
-				GenerateVSCodeMS_Launch(workspace_path, vscode_path, project)
-				GenerateVSCodeMS_Tasks(workspace_path, vscode_path, project)
-				GenerateVSCodeMS_CppProperties(workspace_path, vscode_path, project)
-			else
-				GenerateVSCodeOSS_Launch(workspace_path, vscode_path, project)
-				GenerateVSCodeOSS_Tasks(workspace_path, vscode_path, project)
-				DeleteVSCodeFile(vscode_path, "c_cpp_properties.json")
-			end
+		if cpp_extension_installed then
+			GenerateVSCodeMS_Launch(workspace_path, vscode_path, target_project)
+			GenerateVSCodeMS_Tasks(workspace_path, vscode_path, target_project)
+			GenerateVSCodeMS_CppProperties(workspace_path, vscode_path, target_project)
 		else
-			DeleteVSCodeFile(vscode_path, "launch.json")
-			DeleteVSCodeFile(vscode_path, "tasks.json")
-			DeleteVSCodeFile(vscode_path, "c_cpp_properties.json")
+			GenerateVSCodeOSS_Launch(workspace_path, vscode_path, target_project)
+			GenerateVSCodeOSS_Tasks(workspace_path, vscode_path, target_project)
 		end
-	end
 
-	GenerateVSCode_Workspace(workspace_path)
+		GenerateVSCode_Settings(workspace_path, vscode_path, target_project)
+	end
 end
 
 -- -----------------------------------------------------------------

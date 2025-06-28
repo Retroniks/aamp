@@ -3,7 +3,7 @@
 -- Description: N/A
 -- -----------------------------------------------------------------
 local function Using(self, other_unit)
-	local other_path = PathJoin(PathUtil.ModulePath(), other_unit)
+	local other_path = PathJoin(PathUtil.GetModulePath(), other_unit)
 
 	table.insert(self.dependencies, other_path)
 
@@ -133,7 +133,7 @@ end
 local function GetWorkingDirectory(self)
 	-- self.path is relative to cwd
 	-- self.working_directory is relative to unit directory
-	local unit_path = PathJoin(PathUtil.CWD(), self.path)
+	local unit_path = PathJoin(PathUtil.GetWorkingDirectory(), self.path)
 	return PathJoin(unit_path, self.working_directory)
 end
 
@@ -153,7 +153,7 @@ function NewUnit(path, automatic)
 		shared_library = false,
 		working_directory = "",
 		deoptimized_configs = {},
-		post_copy = { PathUtil.WorkspacePath() },
+		post_copy = { PathUtil.GetWorkspacePathRelative() },
 
 		dependencies = {},
 
