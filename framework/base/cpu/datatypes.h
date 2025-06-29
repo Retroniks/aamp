@@ -6,56 +6,34 @@
 
 #pragma once
 
-// Assume int and uint is atlest 32 bits
-//
-// fint		- Filesystem integer
-// pint		- Pointer-sized integer
-// bint		- Boolean integer
-// fp32		- 32-bit floating point
-// fp64		- 64-bit floating point
+#include <cstdint>
 
-#if defined F_COMPILER_CL
-	typedef signed __int8             			int8;
-	typedef signed __int16			  			int16;
-	typedef signed __int32             			int32;
-	typedef signed __int64		    			int64;
-	typedef unsigned __int8           			uint8;
-	typedef unsigned __int16	      			uint16;
-	typedef unsigned __int32           			uint32;
-	typedef unsigned __int64		  			uint64;
-#elif defined F_COMPILER_GCC || defined F_COMPILER_CLANG
-#	include <stddef.h>
-#	include <stdint.h>
+typedef std::int8_t			int8;			// Signed 8-bit integer
+typedef std::int16_t		int16;			// Signed 16-bit integer
+typedef std::int32_t		int32;			// Signed 32-bit integer
+typedef std::int64_t		int64;			// Signed 64-bit integer
+typedef std::uint8_t		uint8;			// Unsigned 8-bit integer
+typedef std::uint16_t		uint16;			// Unsigned 16-bit integer
+typedef std::uint32_t		uint32;			// Unsigned 32-bit integer
+typedef std::uint64_t		uint64;			// Unsigned 64-bit integer
 
-	typedef int8_t             					int8;
-	typedef int16_t			  					int16;
-	typedef int32_t             				int32;
-	typedef int64_t		    					int64;
-	typedef uint8_t           					uint8;
-	typedef uint16_t      						uint16;
-	typedef uint32_t           					uint32;
-	typedef uint64_t	  						uint64;
-#else
-#	error "Unsupported compiler"
-#endif
+typedef std::intptr_t		pint;			// Pointer-sized signed integer (DEPRECATED, use intptr)
+typedef std::intptr_t		intptr;			// Pointer-sized signed integer
+typedef std::uintptr_t		puint;			// Pointer-sized unsigned integer (DEPRECATED, use uintptr)
+typedef std::uintptr_t		uintptr;		// Pointer-sized unsigned integer
 
-#if defined F_CPU_FEATURE_64BIT
-	typedef uint64	 							puint;
-	typedef int64								pint;
-#else
-	typedef uint32	 							puint;
-	typedef int32								pint;
-#endif
+typedef int8				sint8;			// Signed 8-bit integer
+typedef int16				sint16;			// Signed 16-bit integer
+typedef int32				sint32;			// Signed 32-bit integer
+typedef int64				sint64;			// Signed 64-bit integer
 
-typedef int8									sint8;
-typedef int16									sint16;
-typedef int32									sint32;
-typedef int64									sint64;
+typedef unsigned int		uint;			// Unsigned integer (should be at least 32-bit)
+typedef int					bint;			// Boolean integer (used for boolean values where bool cannot be used)
+typedef int64				fint;			// Filesystem integer
 
-typedef unsigned int            				uint;
-typedef int										bint;
-typedef int64									fint;
-typedef float									fp32;
-typedef double									fp64;
+typedef float				fp32;			// 32-bit floating point (DEPRECATED, use float32)
+typedef float				float32;		// 32-bit floating point
+typedef double				fp64;			// 64-bit floating point (DEPRECATED, use float64)
+typedef double				float64;		// 64-bit floating point
 
-typedef uint64									FThreadId;
+typedef uint64				FThreadId;		// Thread ID
