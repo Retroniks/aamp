@@ -6,4 +6,8 @@ function Unit:Patch(settings, target, config)
 	self:DefaultPatch(settings, target, config)
 
 	settings.cc.defines:Add("F_WITH_INPUTDRV_SDL=1")
+
+	if settings.compiler == "cl" then
+		settings.link.flags:Add("/subsystem:windows")
+	end
 end
