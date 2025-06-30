@@ -16,14 +16,6 @@ function Unit:Init()
 	self.working_directory = "../../data/"
 end
 
-function Unit:Patch(settings, target, config)
-	self:DefaultPatch(settings, target, config)
-
-	if settings.compiler == "cl" then
-		settings.link.flags:Add("/subsystem:windows")
-	end
-end
-
 function Unit:PostBuild(output)
 	if self.executable and self.post_copy ~= nil and not BuildSystem:HasOption("no_post_copy") then
 		for _,postcopy in ipairs(self.post_copy) do
