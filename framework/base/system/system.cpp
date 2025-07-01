@@ -21,6 +21,8 @@ F_ASSERT_STATIC(sizeof(uint32) == 4);
 F_ASSERT_STATIC(sizeof(uint64) == 8);
 F_ASSERT_STATIC(sizeof(pint) == sizeof(void*));
 F_ASSERT_STATIC(sizeof(puint) == sizeof(void*));
+F_ASSERT_STATIC(sizeof(float32) == 4);
+F_ASSERT_STATIC(sizeof(float64) == 8);
 
 #ifdef F_COMPILER_CL
 #	pragma warning(push)
