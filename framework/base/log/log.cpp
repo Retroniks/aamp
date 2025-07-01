@@ -137,35 +137,39 @@ void FLog::FatalError(const char* pFormat, ...)
 // ----------------------------------------------------------------
 void FLog::InternalPrint(const char* pPrefix, const char* pFormat, va_list ArgList, bool (LCallback::*pfnCallback)(const char*), bool bAppendNewline)
 {
-	const int BufferSize = 4096;
-	const int nPostfixLength = bAppendNewline ? 1 : 0;
-	int nCharsWritten = 0;
+	constexpr int BufferSize = 4096;
+	constinit static char pBuffer[BufferSize];
+
+	const int PrefixLength = pPrefix ? FMin(FStringTools::Length(pPrefix), BufferSize - 1) : 0;
+	int iCursor = 0;
 
 	F_CRITICAL_SECTION_SCOPE(s_LogMutex);
-
-	static char pBuffer[BufferSize];
-
-	// Make empty string
-	pBuffer[0] = 0;
 
 	// Prepend prefix
 	if (pPrefix)
 	{
-		const int nPrefixLength = FStringTools::Length(pPrefix);
-		FStringTools::Concat(pBuffer, pPrefix, BufferSize);
-		nCharsWritten += FStringTools::FormatArgList(pBuffer + nPrefixLength, BufferSize - nPrefixLength - nPostfixLength, pFormat, ArgList);
-		nCharsWritten += nPrefixLength;
+		FStringTools::Concat(pBuffer, pPrefix, BufferSize - 1);
+		iCursor += PrefixLength;
+		iCursor += FStringTools::FormatArgList(pBuffer + PrefixLength, FMax(0, BufferSize - PrefixLength), pFormat, ArgList);
 	}
 	else
 	{
-		nCharsWritten += FStringTools::FormatArgList(pBuffer, BufferSize - nPostfixLength, pFormat, ArgList);
+		iCursor += FStringTools::FormatArgList(pBuffer, BufferSize, pFormat, ArgList);
 	}
 
 	// Append newline
 	if (bAppendNewline)
 	{
-		pBuffer[nCharsWritten++] = '\n';
-		pBuffer[nCharsWritten] = 0;
+		if (iCursor < BufferSize - 1)
+		{
+			pBuffer[iCursor++] = '\n';
+			pBuffer[iCursor++] = 0;
+		}
+		else
+		{
+			pBuffer[BufferSize - 2] = '\n';
+			pBuffer[BufferSize - 1] = 0;
+		}
 	}
 
 	// Print
