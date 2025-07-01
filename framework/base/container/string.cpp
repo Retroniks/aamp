@@ -4,18 +4,16 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
-#include <ctype.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+#include <cctype>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
 #include <framework/base/io/stream.h>
 #include <framework/base/time/time.h>
 #include "staticstring.h"
 #include "string.h"
 
 #ifdef F_COMPILER_CL
-#	define snprintf sprintf_s
-#	define vsnprintf vsprintf_s
 #	define stricmp _stricmp
 #	define strnicmp _strnicmp
 #else
@@ -23,15 +21,13 @@
 #	define strnicmp strncasecmp
 #endif
 
-const FString F_STRING_EMPTY;
-
 // ----------------------------------------------------------------
 // Function:	IsPrint
 // Description: N/A
 // ----------------------------------------------------------------
 bool FStringTools::IsPrint(char Char)
 {
-	return isprint((unsigned char)Char) != 0;
+	return std::isprint((unsigned char)Char) != 0;
 }
 
 // ----------------------------------------------------------------
@@ -40,7 +36,7 @@ bool FStringTools::IsPrint(char Char)
 // ----------------------------------------------------------------
 bool FStringTools::IsGraph(char Char)
 {
-	return isgraph((unsigned char)Char) != 0;
+	return std::isgraph((unsigned char)Char) != 0;
 }
 
 // ----------------------------------------------------------------
@@ -49,7 +45,7 @@ bool FStringTools::IsGraph(char Char)
 // ----------------------------------------------------------------
 bool FStringTools::IsSpace(char Char)
 {
-	return isspace((unsigned char)Char) != 0;
+	return std::isspace((unsigned char)Char) != 0;
 }
 
 // ----------------------------------------------------------------
@@ -58,7 +54,7 @@ bool FStringTools::IsSpace(char Char)
 // ----------------------------------------------------------------
 bool FStringTools::IsAlpha(char Char)
 {
-	return isalpha((unsigned char)Char) != 0;
+	return std::isalpha((unsigned char)Char) != 0;
 }
 
 // ----------------------------------------------------------------
@@ -67,7 +63,7 @@ bool FStringTools::IsAlpha(char Char)
 // ----------------------------------------------------------------
 bool FStringTools::IsNumeric(char Char)
 {
-	return isdigit((unsigned char)Char) != 0;
+	return std::isdigit((unsigned char)Char) != 0;
 }
 
 // ----------------------------------------------------------------
@@ -76,7 +72,7 @@ bool FStringTools::IsNumeric(char Char)
 // ----------------------------------------------------------------
 bool FStringTools::IsAlphanumeric(char Char)
 {
-	return isalpha((unsigned char)Char) != 0 || isdigit((unsigned char)Char) != 0;
+	return std::isalpha((unsigned char)Char) != 0 || std::isdigit((unsigned char)Char) != 0;
 }
 
 // ----------------------------------------------------------------
@@ -85,7 +81,7 @@ bool FStringTools::IsAlphanumeric(char Char)
 // ----------------------------------------------------------------
 bool FStringTools::IsUpper(char Char)
 {
-	return isupper((unsigned char)Char) != 0;
+	return std::isupper((unsigned char)Char) != 0;
 }
 
 // ----------------------------------------------------------------
@@ -94,7 +90,7 @@ bool FStringTools::IsUpper(char Char)
 // ----------------------------------------------------------------
 bool FStringTools::IsLower(char Char)
 {
-	return islower((unsigned char)Char) != 0;
+	return std::islower((unsigned char)Char) != 0;
 }
 
 // ----------------------------------------------------------------
@@ -103,7 +99,7 @@ bool FStringTools::IsLower(char Char)
 // ----------------------------------------------------------------
 char FStringTools::ToUpper(char Char)
 {
-	return (char)toupper(Char);
+	return (char)std::toupper(Char);
 }
 
 // ----------------------------------------------------------------
@@ -112,7 +108,7 @@ char FStringTools::ToUpper(char Char)
 // ----------------------------------------------------------------
 char FStringTools::ToLower(char Char)
 {
-	return (char)tolower(Char);
+	return (char)std::tolower(Char);
 }
 
 // ----------------------------------------------------------------
@@ -121,7 +117,7 @@ char FStringTools::ToLower(char Char)
 // ----------------------------------------------------------------
 int32 FStringTools::ParseInt32(const char* pStr)
 {
-	return atoi(pStr);
+	return std::atoi(pStr);
 }
 
 // ----------------------------------------------------------------
@@ -130,11 +126,7 @@ int32 FStringTools::ParseInt32(const char* pStr)
 // ----------------------------------------------------------------
 int64 FStringTools::ParseInt64(const char* pStr)
 {
-#ifdef F_PLATFORM_WINDOWS
-	return _atoi64(pStr);
-#else
-	return atoll(pStr);
-#endif
+	return std::atoll(pStr);
 }
 
 // ----------------------------------------------------------------
@@ -153,7 +145,7 @@ bool FStringTools::ParseBool(const char* pStr)
 			return false;
 	}
 
-	return atoi(pStr) != 0;
+	return std::atoi(pStr) != 0;
 }
 
 // ----------------------------------------------------------------
@@ -162,7 +154,7 @@ bool FStringTools::ParseBool(const char* pStr)
 // ----------------------------------------------------------------
 fp32 FStringTools::ParseFloat(const char* pStr)
 {
-	return (fp32)atof(pStr);
+	return (fp32)std::atof(pStr);
 }
 
 // ----------------------------------------------------------------
@@ -171,7 +163,7 @@ fp32 FStringTools::ParseFloat(const char* pStr)
 // ----------------------------------------------------------------
 void FStringTools::Copy(char* pDest, const char* pSrc, int BufferSize)
 {
-	strncpy(pDest, pSrc, BufferSize);
+	std::strncpy(pDest, pSrc, BufferSize);
 }
 
 // ----------------------------------------------------------------
@@ -180,7 +172,7 @@ void FStringTools::Copy(char* pDest, const char* pSrc, int BufferSize)
 // ----------------------------------------------------------------
 void FStringTools::Concat(char* pDest, const char* pSrc, int BufferSize)
 {
-	strncat(pDest, pSrc, BufferSize);
+	std::strncat(pDest, pSrc, BufferSize);
 }
 
 // ----------------------------------------------------------------
@@ -189,7 +181,7 @@ void FStringTools::Concat(char* pDest, const char* pSrc, int BufferSize)
 // ----------------------------------------------------------------
 int FStringTools::Find(const char* pStr, char ToFind)
 {
-	const char* pRes = strchr(pStr, ToFind);
+	const char* pRes = std::strchr(pStr, ToFind);
 
 	if (pRes)
 		return int(pRes - pStr);
@@ -203,7 +195,7 @@ int FStringTools::Find(const char* pStr, char ToFind)
 // ----------------------------------------------------------------
 int FStringTools::Find(const char* pStr, const char* pToFind)
 {
-	const char* pRes = strstr(pStr, pToFind);
+	const char* pRes = std::strstr(pStr, pToFind);
 
 	if (pRes)
 		return int(pStr - pRes);
@@ -217,7 +209,7 @@ int FStringTools::Find(const char* pStr, const char* pToFind)
 // ----------------------------------------------------------------
 int FStringTools::FindReverse(const char* pStr, char ToFind)
 {
-	const char* pRes = strrchr(pStr, ToFind);
+	const char* pRes = std::strrchr(pStr, ToFind);
 
 	if (pRes)
 		return int(pRes - pStr);
@@ -231,7 +223,7 @@ int FStringTools::FindReverse(const char* pStr, char ToFind)
 // ----------------------------------------------------------------
 int FStringTools::Length(const char* pSrc)
 {
-	return (int)strlen(pSrc);
+	return (int)std::strlen(pSrc);
 }
 
 // ----------------------------------------------------------------
@@ -240,7 +232,7 @@ int FStringTools::Length(const char* pSrc)
 // ----------------------------------------------------------------
 int FStringTools::Compare(const char* pStr0, const char* pStr1)
 {
-	return strcmp(pStr0, pStr1);
+	return std::strcmp(pStr0, pStr1);
 }
 
 // ----------------------------------------------------------------
@@ -249,7 +241,7 @@ int FStringTools::Compare(const char* pStr0, const char* pStr1)
 // ----------------------------------------------------------------
 int FStringTools::Compare(const char* pStr0, const char* pStr1, int Max)
 {
-	return strncmp(pStr0, pStr1, Max);
+	return std::strncmp(pStr0, pStr1, Max);
 }
 
 // ----------------------------------------------------------------
@@ -278,7 +270,7 @@ int FStringTools::Format(char* pDest, int BufferSize, const char* pFormat, ...)
 {
 	va_list ArgList;
 	va_start(ArgList, pFormat);
-	const int nWritten = vsnprintf(pDest, BufferSize, pFormat, ArgList);
+	const int nWritten = std::vsnprintf(pDest, BufferSize, pFormat, ArgList);
 	va_end(ArgList);
 	return nWritten;
 }
@@ -289,7 +281,7 @@ int FStringTools::Format(char* pDest, int BufferSize, const char* pFormat, ...)
 // ----------------------------------------------------------------
 int FStringTools::FormatArgList(char* pDest, int BufferSize, const char* pFormat, va_list ArgList)
 {
-	return vsnprintf(pDest, BufferSize, pFormat, ArgList);
+	return std::vsnprintf(pDest, BufferSize, pFormat, ArgList);
 }
 
 // ----------------------------------------------------------------
@@ -300,9 +292,9 @@ int FStringTools::Parse(const char* pStr, const char* pFormat, ...)
 {
 	va_list ArgList;
 	va_start(ArgList, pFormat);
-	int Ret = vsscanf(pStr, pFormat, ArgList);
+	const int ReturnValue = std::vsscanf(pStr, pFormat, ArgList);
 	va_end(ArgList);
-	return Ret;
+	return ReturnValue;
 }
 
 // ----------------------------------------------------------------
@@ -311,7 +303,7 @@ int FStringTools::Parse(const char* pStr, const char* pFormat, ...)
 // ----------------------------------------------------------------
 int FStringTools::ParseArgList(const char* pStr, const char* pFormat, va_list ArgList)
 {
-	return vsscanf(pStr, pFormat, ArgList);
+	return std::vsscanf(pStr, pFormat, ArgList);
 }
 
 // ----------------------------------------------------------------
