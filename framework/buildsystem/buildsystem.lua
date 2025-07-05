@@ -237,16 +237,21 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 local function GetConfigsToBuild(configs)
+	local arg = ScriptArgs["config"]
 	local config_array = {}
 
-	if ScriptArgs["config"] then
-		local split_configs = string.split(ScriptArgs["config"], ",")
-		for _,v in ipairs(split_configs) do
-			if configs[v] == nil then
-				print("buildsystem: error: config '" .. v .. "' does not exist")
-				return {}
+	if arg then
+		if arg == "all" then
+			config_array = TableDeepCopy(BuildSystem.config_names)
+		else
+			local split_configs = string.split(arg, ",")
+			for _,v in ipairs(split_configs) do
+				if configs[v] == nil then
+					print("buildsystem: error: config '" .. v .. "' does not exist")
+					return {}
+				end
+				table.insert(config_array, v)
 			end
-			table.insert(config_array, v)
 		end
 	end
 
@@ -258,16 +263,21 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 local function GetTargetsToBuild(targets)
+	local arg = ScriptArgs["target"]
 	local target_array = {}
 
-	if ScriptArgs["target"] then
-		local split_targets = string.split(ScriptArgs["target"], ",")
-		for _,v in ipairs(split_targets) do
-			if targets[v] == nil then
-				print("buildsystem: error: target '" .. v .. "' does not exist")
-				return {}
+	if arg then
+		if arg == "all" then
+			target_array = TableDeepCopy(BuildSystem.target_names)
+		else
+			local split_targets = string.split(arg, ",")
+			for _,v in ipairs(split_targets) do
+				if targets[v] == nil then
+					print("buildsystem: error: target '" .. v .. "' does not exist")
+					return {}
+				end
+				table.insert(target_array, v)
 			end
-			table.insert(target_array, v)
 		end
 	else
 		for k,target in pairs(targets) do
