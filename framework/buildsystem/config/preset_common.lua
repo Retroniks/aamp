@@ -1,33 +1,47 @@
+-- -----------------------------------------------------------------
+-- Function:	DisableWarnings
+-- Description: N/A
+-- -----------------------------------------------------------------
+local function DisableWarnings(settings)
+	if settings.compiler == "cl" then
+		settings.cc.flags:Add("/wd4018")								-- disable "signed/unsigned mismatch"
+		settings.cc.flags:Add("/wd4201")								-- disable "nonstandard extension used: nameless struct/union"
+		settings.cc.flags:Add("/wd4702")								-- disable "unreachable code"
+	else
+		if settings.compiler == "clang" then
+			settings.cc.flags:Add("-Wno-switch")						-- disable "enumeration value not handled in switch"
+			settings.cc.flags:Add("-Wno-assume")						-- disable "the argument to '__builtin_assume' has side effects that will be discarded"
+			settings.cc.flags:Add("-Wno-logical-op-parentheses")		-- disable "'&&' within '||'"
+		elseif settings.compiler == "gcc" then
+			settings.cc.flags:Add("-Wno-switch")						-- disable "enumeration value not handled in switch"
+			settings.cc.flags:Add("-Wno-sign-compare")					-- disable "comparison of integer expressions of different signedness"
+			settings.cc.flags:Add("-Wno-parentheses")					-- disable "suggest parentheses around '&&' within '||'"
+			settings.link.flags:Add("-Wno-free-nonheap-object")			-- disable "‘free’ called on unallocated object" (looks like a false positive with GCC 15.1.1 and LTO in ArchLinux 2025-07-06)
+		end
+	end
+end
+
+-- -----------------------------------------------------------------
+-- Function:	Config:Execute
+-- Description: N/A
+-- -----------------------------------------------------------------
 function Config:Execute()
 	if self.settings.compiler == "cl" then
 		self.settings.cc.flags_cxx:Add("/std:c++20")					-- C++ standard
 		self.settings.cc.flags:Add("/permissive-")						-- standards conformance
-		self.settings.cc.flags:Add("/Oi")								-- enable intrinsic
 		self.settings.cc.flags:Add("/W4")								-- warning level
 		self.settings.cc.flags:Add("/WX")								-- warnings as errors
-		self.settings.cc.flags:Add("/GF")								-- enable string pooling
+--		self.settings.cc.flags:Add("/GF")								-- enable string pooling
 		self.settings.cc.flags:Add("/GA")								-- optimize for windows
 		self.settings.cc.flags:Add("/EHs-c-")							-- disable exceptions
-		self.settings.cc.flags:Add("/fp:fast")							-- fast floating point
-
-		self.settings.cc.flags:Add("/wd4018")							-- disable "signed/unsigned mismatch"
-		self.settings.cc.flags:Add("/wd4201")							-- disable "nonstandard extension used: nameless struct/union"
-		self.settings.cc.flags:Add("/wd4702")							-- disable "unreachable code"
 	else
 		self.settings.cc.flags_cxx:Add("-std=c++20")					-- C++ standard
 		self.settings.cc.flags_cxx:Add("-fno-exceptions")				-- disable exceptions
+
 		self.settings.cc.flags:Add("-ansi")								-- standards conformance
 		self.settings.cc.flags:Add("-Wall")								-- all warnings
 		self.settings.cc.flags:Add("-Werror")							-- warnings as errors
-
-		if self.settings.compiler == "clang" then
-			self.settings.cc.flags:Add("-Wno-switch")					-- disable "enumeration value not handled in switch"
-			self.settings.cc.flags:Add("-Wno-assume")					-- disable "the argument to '__builtin_assume' has side effects that will be discarded"
-			self.settings.cc.flags:Add("-Wno-logical-op-parentheses")	-- disable "'&&' within '||'"
-		elseif self.settings.compiler == "gcc" then
-			self.settings.cc.flags:Add("-Wno-switch")					-- disable "enumeration value not handled in switch"
-			self.settings.cc.flags:Add("-Wno-sign-compare")				-- disable "comparison of integer expressions of different signedness"
-			self.settings.cc.flags:Add("-Wno-parentheses")				-- disable "suggest parentheses around '&&' within '||'"
-		end
 	end
+
+	DisableWarnings(self.settings)
 end

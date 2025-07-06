@@ -5,6 +5,10 @@ if arch == "amd64" then
 	BuildSystem:AddOption("arch:avx512")	-- Target AVX512
 end
 
+-- -----------------------------------------------------------------
+-- Function:	Target:Execute
+-- Description: N/A
+-- -----------------------------------------------------------------
 function Target:Execute()
 	SetCompilerCL(self.settings)
 

@@ -11,10 +11,12 @@ end
 
 -- Add configs
 BuildSystem:AddConfig("debug", "buildsystem/config/config_debug.lua")
-BuildSystem:AddConfig("analyze", "buildsystem/config/config_analyze.lua")
+BuildSystem:AddConfig("debug-analyze", "buildsystem/config/config_debug_analyze.lua")
+BuildSystem:AddConfig("debug-sanitize", "buildsystem/config/config_debug_sanitize.lua")
+BuildSystem:AddConfig("debug-optimized", "buildsystem/config/config_debug_optimized.lua")
 BuildSystem:AddConfig("optimized", "buildsystem/config/config_optimized.lua")
-BuildSystem:AddConfig("profile", "buildsystem/config/config_profile.lua")
 BuildSystem:AddConfig("release", "buildsystem/config/config_release.lua")
+--BuildSystem:AddConfig("profile", "buildsystem/config/config_profile.lua")
 
 -- Add unittest
 local unittest = BuildSystem:AddUnit("unittest")

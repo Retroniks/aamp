@@ -185,7 +185,9 @@ template <typename T1, typename T2> F_INLINE T1 FExchange(T1& a, const T2& b)
 template <typename T0, typename T1>
 F_INLINE T0* FSafeCast(T1* pObject)
 {
-#if defined F_NATIVE_RTTI
+#if defined F_NO_RTTI
+	return static_cast<T0*>(pObject);
+#else
 	if (pObject != nullptr)
 	{
 		T0* pCasted = dynamic_cast<T0*>(pObject);
@@ -194,7 +196,5 @@ F_INLINE T0* FSafeCast(T1* pObject)
 	}
 	else
 		return nullptr;
-#else
-	return static_cast<T0*>(pObject);
 #endif
 }

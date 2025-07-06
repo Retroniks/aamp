@@ -8,18 +8,30 @@ end
 BuildSystem:AddOption("compiler:clang")		-- Use Clang compiler
 BuildSystem:AddOption("compiler:gcc")		-- Use GCC compiler
 
+-- -----------------------------------------------------------------
+-- Function:	SetCompilerClangLocal
+-- Description: N/A
+-- -----------------------------------------------------------------
 local function SetCompilerClangLocal(settings)
 	SetCompilerClang(settings)
 
 	settings.cc.defines:Add("F_COMPILER_CLANG=1")
 end
 
+-- -----------------------------------------------------------------
+-- Function:	SetCompilerGCCLocal
+-- Description: N/A
+-- -----------------------------------------------------------------
 local function SetCompilerGCCLocal(settings)
 	SetCompilerGCC(settings)
 
 	settings.cc.defines:Add("F_COMPILER_GCC=1")
 end
 
+-- -----------------------------------------------------------------
+-- Function:	Target:Execute
+-- Description: N/A
+-- -----------------------------------------------------------------
 function Target:Execute()
 	-- Platform specific settings
 	if platform == "freebsd" then

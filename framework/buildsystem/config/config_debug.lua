@@ -1,11 +1,13 @@
-ImportConfig("preset_debug.lua")
+ImportConfig("preset_codegen_debug.lua")
+ImportConfig("preset_debug_info.lua")
 
+-- -----------------------------------------------------------------
+-- Function:	Config:Execute
+-- Description: N/A
+-- -----------------------------------------------------------------
 function Config:Execute()
 	self.settings.config_ext = "_d"
-	self.settings.cc.defines:Add("DEBUG=1")
-	self.settings.cc.defines:Add("_DEBUG=1")
 	self.settings.cc.defines:Add("F_DEBUG=1")
-	self.settings.cc.defines:Add("F_NATIVE_RTTI=1")
 	self.settings.cc.defines:Add("F_ENABLE_ASSERT=1")
 
 	if self.settings.compiler == "cl" then
