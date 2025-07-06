@@ -9,8 +9,12 @@
 // Breakpoint
 #if defined F_COMPILER_CL
 #	define F_BREAKPOINT				__debugbreak()
-#elif defined F_COMPILER_GCC || defined F_COMPILER_CLANG
-#	define F_BREAKPOINT				__builtin_trap()
+#elif defined F_COMPILER_CLANG
+#	define F_BREAKPOINT				__builtin_debugtrap()
+#elif defined F_COMPILER_GCC && defined F_CPU_ARCH_X86
+#	define F_BREAKPOINT				__asm__("int3")
+#elif defined F_COMPILER_GCC
+#	define F_BREAKPOINT				__builtin_trap() // unrecoverable
 #else
 #	error "F_BREAKPOINT not defined for this compiler"
 #endif
