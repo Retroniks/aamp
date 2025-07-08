@@ -35,7 +35,7 @@ void* FMemory::AllocAligned(uint Size, uint Alignment)
 #ifdef F_PLATFORM_WINDOWS
 	return _aligned_malloc(Size, Alignment);
 #else
-	return aligned_alloc(FAlignUp(Size, Alignment), Alignment);
+	return aligned_alloc(Alignment, FAlignUp(Size, Alignment));
 #endif
 }
 
