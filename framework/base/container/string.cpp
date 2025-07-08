@@ -792,7 +792,8 @@ bool FString::IsValidIndex(int Index) const
 // ----------------------------------------------------------------
 void FString::Reserve(int Length)
 {
-	m_Array.Reserve(Length);
+	// Reserve one extra byte for null termination
+	m_Array.Reserve(Length + 1);
 }
 
 // ----------------------------------------------------------------
