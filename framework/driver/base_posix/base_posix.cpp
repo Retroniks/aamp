@@ -117,7 +117,11 @@ FProcessInfo FSystem::GetProcessInfo()
 // ----------------------------------------------------------------
 bool FSystem::IsDebuggerPresent()
 {
+#ifdef F_RELEASE
 	return false;
+#else
+	return true;
+#endif
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
