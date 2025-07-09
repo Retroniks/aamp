@@ -1,3 +1,9 @@
+-- Options
+local vscode_use_workspace_file = GetScriptArgBool("vscode.use_workspace", false)
+local vscode_ask_project = GetScriptArgBool("vscode.ask_project", false)
+local vscode_reveal_problems = GetScriptArgBool("vscode.reveal_problems", true)
+local vscode_reveal_debug_console = GetScriptArgBool("vscode.reveal_debug_console", false)
+
 -- -----------------------------------------------------------------
 -- Function:	GetNativeDebugExectuable
 -- Description: N/A
@@ -62,9 +68,19 @@ local function GenerateVSCodeOSS_Tasks(workspace_path, vscode_path, project)
 			file:Write('"command": "%s -s %s config=%s target=%s unit=%s option=%s",', bam_exe_path, script_path, config.name, target.name, unit_name, enabled_options)
 			file:Write('"options": { "cwd": "%s" },', workspace_path_absolute)
 			file:Write('"group": { "kind": "build", "isDefault": %s },', tostring(is_default))
-			file:Write('"presentation": { "echo": false, "clear": true, "showReuseMessage": false, "reveal": "always", "revealProblems": "onProblem" },')
+			file:WriteBeginBlock('"presentation": {')
+			file:Write('"echo": false,')
+			file:Write('"clear": true,')
+			file:Write('"showReuseMessage": false,')
+			file:Write('"reveal": "always",')
+			if vscode_reveal_problems then
+				file:Write('"revealProblems": "onProblem"')
+			else
+				file:Write('"revealProblems": "never"')
+			end
+			file:WriteEndBlock('},')
 
-			-- clang/gcc compatible problemMatcher
+			-- clang/gcc compatible "revealProblems": "onProblem"problemMatcher
 			file:WriteBeginBlock('"problemMatcher": {')
 			file:Write('"owner": "clang_gcc",')
 			file:Write(string.format('"fileLocation": [ "autoDetect", "%s" ],', workspace_path_absolute))
@@ -131,7 +147,11 @@ local function GenerateVSCodeOSS_Launch(workspace_path, vscode_path, project)
 			file:Write('"cwd": "%s",', working_directory)
 			file:Write('"type": "%s",', debugger_executable_name)
 			file:Write('"valuesFormatting": "parseText",')
-			file:Write('"internalConsoleOptions": "openOnSessionStart"')
+			if vscode_reveal_debug_console then
+				file:Write('"internalConsoleOptions": "openOnSessionStart"')
+			else
+				file:Write('"internalConsoleOptions": "neverOpen"')
+			end
 
 			configuration_index = configuration_index + 1
 			file:WriteEndBlock('}%s', configuration_index < configuration_count and ',' or '')
@@ -155,11 +175,20 @@ local function GenerateVSCodeMS_Tasks(workspace_path, vscode_path, project)
 	local enabled_options = BuildSystem:GetEnabledOptionsString()
 	local file = TextWriter:Open(PathJoin(vscode_path, "tasks.json"))
 
+	-- Problem matcher
 	local problem_matcher = nil
 	if family == "windows" then
 		problem_matcher = "$msCompile"
 	else
 		problem_matcher = "$gcc"
+	end
+
+	-- Reveal problems option
+	local reveal_problems
+	if vscode_reveal_problems then
+		reveal_problems = "onProblem"
+	else
+		reveal_problems = "never"
 	end
 
 	print("- writing file: " .. file.filename)
@@ -206,7 +235,7 @@ local function GenerateVSCodeMS_Tasks(workspace_path, vscode_path, project)
 				"clear": true,
 				"showReuseMessage": false,
 				"reveal": "always",
-				"revealProblems": "onProblem"
+				"revealProblems": "%s"
 			},
 			"problemMatcher": [
 				"%s"
@@ -219,6 +248,7 @@ local function GenerateVSCodeMS_Tasks(workspace_path, vscode_path, project)
 	unit_name,
 	enabled_options,
 	workspace_path_absolute,
+	reveal_problems,
 	problem_matcher
 	))
 
@@ -231,14 +261,22 @@ end
 -- -----------------------------------------------------------------
 local function GenerateVSCodeMS_Launch(workspace_path, vscode_path, project)
 	-- Figure out which debugger to use
-	local vscode_debugger_type
+	local debugger_type
 	if family == "windows" then
-		vscode_debugger_type = "cppvsdbg"
+		debugger_type = "cppvsdbg"
 	else
-		vscode_debugger_type = "cppdbg"
+		debugger_type = "cppdbg"
 	end
 
-	print("- using debugger: " .. vscode_debugger_type)
+	print("- using debugger: " .. debugger_type)
+
+	-- Console options
+	local console_options
+	if vscode_reveal_debug_console then
+		console_options = "openOnSessionStart"
+	else
+		console_options = "neverOpen"
+	end
 
 	-- Write the launch.json file
 	local file = TextWriter:Open(PathJoin(vscode_path, "launch.json"))
@@ -265,12 +303,13 @@ local function GenerateVSCodeMS_Launch(workspace_path, vscode_path, project)
 			"program": "${input:executablePathName}",
 			"cwd": "%s",
 			"type": "%s",
-			"internalConsoleOptions": "openOnSessionStart"
+			"internalConsoleOptions": "%s"
 		}
 	]
 }]],
 	working_directory,
-	vscode_debugger_type
+	debugger_type,
+	console_options
 	))
 
 	file:Close()
@@ -412,11 +451,7 @@ local function GenerateVisualStudioCodeWorkspace(workspace_path, cpp_extension_i
 
 	CleanVSCodeFiles()
 
-	-- Options
-	local use_workspace_file = GetScriptArgBool("vscode.use_workspace", false)
-	local ask_project = GetScriptArgBool("vscode.ask_project", false)
-
-	if use_workspace_file then
+	if vscode_use_workspace_file then
 		-- Generate .vscode directory in every project root
 		for _,project in ipairs(BuildSystem.projects) do
 			-- Create .vscode directory
@@ -443,7 +478,7 @@ local function GenerateVisualStudioCodeWorkspace(workspace_path, cpp_extension_i
 	else
 		local target_project = BuildSystem:GetDefaultProject()
 
-		if ask_project then
+		if vscode_ask_project then
 			-- Let user to select a project to build and launch
 			local project_names = {}
 			for _,project in ipairs(BuildSystem.projects) do
