@@ -65,9 +65,9 @@ void FMemory::Zero(void* pDest, int Size)
 // Function:	Fill
 // Description: N/A
 // ----------------------------------------------------------------
-void FMemory::Fill(void* pDest, int Size, uint8 Pattern)
+void FMemory::Fill(void* pDest, int Size, uint8 Value)
 {
-	memset(pDest, Pattern, Size);
+	memset(pDest, Value, Size);
 }
 
 // ----------------------------------------------------------------

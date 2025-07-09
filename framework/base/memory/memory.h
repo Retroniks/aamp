@@ -29,9 +29,11 @@ public:
 	// Fill memory range with zeros
 	template <typename T> static void Zero(T& rDest) { FMemory::Zero(&rDest, sizeof(T)); }
 	// Fill memory range with the specified byte value
-	static void Fill(void* pDest, int Size, uint8 Pattern);
+	static void Fill(void* pDest, int Size, uint8 Value);
 	// Fill memory range with the specified byte value
-	template <typename T> static void Fill(T* pDest, uint8 Pattern) { FMemory::Fill(pDest, sizeof(T), Pattern); }
+	template <typename T> static void Fill(T* pDest, uint8 Value) { FMemory::Fill(pDest, sizeof(T), Value); }
+	// Fill memory range with the specified value
+	template <typename T> static void FillAny(void* pDest, int Size, T Value);
 	// Copy memory range from pSrc to pDest
 	template <typename T> static void Copy(T& rDest, const T& rSrc) { FMemory::Copy(&rDest, &rSrc, sizeof(T)); }
 	// Copy memory range from pSrc to pDest
@@ -43,3 +45,20 @@ public:
 	// Compares two memory ranges for equality
 	static bool IsEqual(const void* pPtr0, const void* pPtr1, int Size);
 };
+
+// ----------------------------------------------------------------
+// Function:	FillAny
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T> 
+F_INLINE void FMemory::FillAny(void* pDest, int Size, T Value)
+{
+	F_ASSERT_MSG(Size % sizeof(T) == 0, "Size must be a multiple of sizeof(T)");
+
+	T* pNext = reinterpret_cast<T*>(pDest);
+	T const* pEnd = reinterpret_cast<T*>(reinterpret_cast<uint8*>(pNext) + Size);
+
+	// Pray for auto-vectorization
+	while (pNext < pEnd)
+		*pNext++ = Value;
+}
