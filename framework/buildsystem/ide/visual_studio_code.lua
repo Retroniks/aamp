@@ -108,7 +108,7 @@ local function GenerateVSCodeOSS_Launch(workspace_path, vscode_path, project)
 	if not vscode_debugger_type then
 		vscode_debugger_type = RequestChoice("> Choose the debugger for the Native Debug extension", { "auto", "gdb", "lldb-mi" })
 		if vscode_debugger_type ~= "auto" then
-			print("- using debugger: " .. vscode_debugger_type)
+			print("- using debugger '" .. vscode_debugger_type .. "'")
 		end
 	end
 
@@ -268,7 +268,7 @@ local function GenerateVSCodeMS_Launch(workspace_path, vscode_path, project)
 		debugger_type = "cppdbg"
 	end
 
-	print("- using debugger: " .. debugger_type)
+	print("- using debugger '" .. debugger_type .. "'")
 
 	-- Console options
 	local console_options

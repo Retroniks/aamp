@@ -13,6 +13,8 @@ BuildSystem:AddOption("compiler:gcc")		-- Use GCC compiler
 -- Description: N/A
 -- -----------------------------------------------------------------
 local function SetCompilerClangLocal(settings)
+	print("buildsystem: using compiler 'clang'")
+
 	SetCompilerClang(settings)
 
 	settings.cc.defines:Add("F_COMPILER_CLANG=1")
@@ -23,6 +25,8 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 local function SetCompilerGCCLocal(settings)
+	print("buildsystem: using compiler 'gcc'")
+
 	SetCompilerGCC(settings)
 
 	settings.cc.defines:Add("F_COMPILER_GCC=1")
