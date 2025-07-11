@@ -391,28 +391,32 @@ bool FFileSystem::DirectoryExists(const FString& Path)
 // Function:	FileTouch
 // Description: N/A
 // ----------------------------------------------------------------
-void FFileSystem::FileTouch(const FString& File, bool bAllowCreate)
+bool FFileSystem::FileTouch(const FString& File, bool bAllowCreate)
 {
-	HANDLE hFile;
-	FILETIME FileTime;
-	SYSTEMTIME SystemTime;
-
-	hFile = CreateFile(
+	HANDLE hFile = CreateFile(
 		File.GetPtr(),
 		GENERIC_READ | GENERIC_WRITE,
 		FILE_SHARE_WRITE | FILE_SHARE_READ | FILE_SHARE_DELETE,
 		NULL,
 		bAllowCreate ? OPEN_ALWAYS : OPEN_EXISTING,
 		FILE_ATTRIBUTE_NORMAL,
-		NULL);
+		NULL
+	);
 
 	if (hFile != INVALID_HANDLE_VALUE)
 	{
+		FILETIME FileTime;
+		SYSTEMTIME SystemTime;
+
 		GetSystemTime(&SystemTime);
 		if (SystemTimeToFileTime(&SystemTime, &FileTime))
 			SetFileTime(hFile, (LPFILETIME)NULL, (LPFILETIME)NULL, &FileTime);
 		CloseHandle(hFile);
+
+		return true;
 	}
+
+	return false;
 }
 
 // ----------------------------------------------------------------

@@ -57,7 +57,7 @@ public:
 	// Checks if a file exists
 	static bool FileExist(const FString& File);
 	// Update timestamp of specified file
-	static void FileTouch(const FString& File, bool bAllowCreate);
+	static bool FileTouch(const FString& File, bool bAllowCreate);
 	// Copy a file
 	static bool FileCopy(const FString& SourceFile, const FString& DestinationFile);
 	// Delete a file

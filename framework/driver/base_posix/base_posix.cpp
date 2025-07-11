@@ -295,11 +295,20 @@ bool FFileSystem::DirectoryExists(const FString& Path)
 // Function:	FileTouch
 // Description: N/A
 // ----------------------------------------------------------------
-void FFileSystem::FileTouch(const FString& File, bool bAllowCreate)
+bool FFileSystem::FileTouch(const FString& File, bool bAllowCreate)
 {
-	int ErrorCode = utime(File.GetPtr(), NULL);
+	const auto ErrorCode = utime(File.GetPtr(), NULL);
 	if (ErrorCode == -1 && errno == ENOENT && bAllowCreate)
-		fclose(fopen(File.GetPtr(), "w"));
+	{
+		FILE* pFile = fopen(File.GetPtr(), "w");
+		if (pFile)
+		{
+			fclose(pFile);
+			return true;
+		}
+	}
+
+	return false;
 }
 
 // ----------------------------------------------------------------
