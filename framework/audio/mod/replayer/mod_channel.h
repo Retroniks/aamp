@@ -92,11 +92,11 @@ public:
 	// Returns true if playing
 	F_INLINE bool IsPlaying() const { return m_bPlaying; }
 	// Returns true if the specified note is valid for the specified instrument
-	F_INLINE bool IsValidNote(int iInstrument, int Note) const { return m_pSong->IsValidNote(iInstrument, Note); }
+	F_INLINE bool IsValidNote(int iInstrument, int Note) const { return m_pSong && m_pSong->IsValidNote(iInstrument, Note); }
 	// Returns true if the specified index is a valid instrument
-	F_INLINE bool IsValidInstrument(int iInstrument) const { return m_pSong->IsValidInstrument(iInstrument); }
+	F_INLINE bool IsValidInstrument(int iInstrument) const { return m_pSong && m_pSong->IsValidInstrument(iInstrument); }
 	// Returns true if the specified instrument and sample index is valid
-	F_INLINE bool IsValidInstrumentSample(int iInstrument, int iSample) const { return m_pSong->IsValidInstrumentSample(iInstrument, iSample); }
+	F_INLINE bool IsValidInstrumentSample(int iInstrument, int iSample) const { return m_pSong && m_pSong->IsValidInstrumentSample(iInstrument, iSample); }
 
 protected:
 	const FModuleSong* m_pSong;				// Pointer to song
