@@ -1,8 +1,8 @@
 -- Options
-local vscode_use_workspace_file = GetScriptArgBool("vscode.use_workspace", false)
-local vscode_ask_project = GetScriptArgBool("vscode.ask_project", false)
-local vscode_reveal_problems = GetScriptArgBool("vscode.reveal_problems", true)
-local vscode_reveal_debug_console = GetScriptArgBool("vscode.reveal_debug_console", false)
+local vscode_use_workspace_file 	= GetScriptArgBool("vscode.use_workspace", false)
+local vscode_ask_project 			= GetScriptArgBool("vscode.ask_project", false)
+local vscode_reveal_problems 		= GetScriptArgBool("vscode.reveal_problems", true)
+local vscode_reveal_debug_console 	= GetScriptArgBool("vscode.reveal_debug_console", false)
 
 -- -----------------------------------------------------------------
 -- Function:	GetNativeDebugExectuable
