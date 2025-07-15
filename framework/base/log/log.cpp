@@ -145,6 +145,9 @@ void FLog::InternalPrint(const char* pPrefix, const char* pFormat, va_list ArgLi
 
 	F_CRITICAL_SECTION_SCOPE(s_LogMutex);
 
+	// Make empty string
+	pBuffer[0] = 0;
+
 	// Prepend prefix
 	if (pPrefix)
 	{
