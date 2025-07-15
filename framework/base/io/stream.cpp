@@ -26,6 +26,34 @@ bool FReader::IsEOF() const
 }
 
 // ----------------------------------------------------------------
+// Function:	Pipe
+// Description: N/A
+// ----------------------------------------------------------------
+fint FReader::Pipe(FWriter& rWriter, fint nBytes)
+{
+	if (!IsReady() || !rWriter.IsReady())
+		return 0;
+
+	uint8 Buffer[4096];
+	fint nBytesLeft = nBytes;
+	fint nBytesWritten = 0;
+
+	while (nBytesLeft > 0)
+	{
+		const fint ReadBlockSize = FMin(nBytesLeft, fint(sizeof(Buffer)));
+		const fint nBytesRead = Read(Buffer, ReadBlockSize);
+
+		if (nBytesRead == 0)
+			break;
+
+		nBytesWritten += rWriter.Write(Buffer, nBytesRead);
+		nBytesLeft -= nBytesRead;
+	}
+
+	return nBytesWritten;
+}
+
+// ----------------------------------------------------------------
 // Function:	GetFormatFromFilename
 // Description: N/A
 // ----------------------------------------------------------------
@@ -46,34 +74,6 @@ uint32 FReader::GetFormatFromFilename(const char* pFilename)
 //
 
 // ----------------------------------------------------------------
-// Function:	Write
-// Description: N/A
-// ----------------------------------------------------------------
-fint FWriter::Write(FReader& rInputStream, fint nBytes)
-{
-	if (!IsReady() || !rInputStream.IsReady())
-		return 0;
-
-	uint8 Buffer[4096];
-	fint nBytesLeft = nBytes;
-	fint nBytesWritten = 0;
-
-	while (nBytesLeft > 0)
-	{
-		const fint ReadBlockSize = FMin(nBytesLeft, fint(sizeof(Buffer)));
-		const fint nBytesRead = rInputStream.Read(Buffer, ReadBlockSize);
-
-		if (nBytesRead == 0)
-			break;
-
-		nBytesWritten += Write(Buffer, nBytesRead);
-		nBytesLeft -= nBytesRead;
-	}
-
-	return nBytesWritten;
-}
-
-// ----------------------------------------------------------------
 // Function:	operator <<
 // Description: N/A
 // ----------------------------------------------------------------
@@ -85,16 +85,6 @@ FWriter& operator << (FWriter& s, const char* v)
 	s.Write(v, Length);
 
 	return s;
-}
-
-// ----------------------------------------------------------------
-// Function:	operator <<
-// Description: N/A
-// ----------------------------------------------------------------
-FWriter& operator << (FWriter& rOut, FReader& rIn)
-{
-	rOut.Write(rIn, rIn.GetSize() - rIn.GetPosition());
-	return rOut;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -177,12 +167,12 @@ bool FBlockReader::Seek(FSeekOrigin Origin, fint Offset)
 {
 	bool bSuccess;
 
-	if (Origin == F_SEEK_BEGIN)
-		bSuccess = FChainReader::Seek(F_SEEK_BEGIN, Offset);
-	else if (Origin == F_SEEK_END)
-		bSuccess = FChainReader::Seek(F_SEEK_END, Offset);
-	else /*if (Origin == F_SEEK_CURRENT)*/
-		bSuccess = FChainReader::Seek(F_SEEK_BEGIN, GetPosition() + Offset);
+	if (Origin == FSeekOrigin::BEGIN)
+		bSuccess = FChainReader::Seek(FSeekOrigin::BEGIN, Offset);
+	else if (Origin == FSeekOrigin::END)
+		bSuccess = FChainReader::Seek(FSeekOrigin::END, Offset);
+	else /*if (Origin == FSeekOrigin::CURRENT)*/
+		bSuccess = FChainReader::Seek(FSeekOrigin::BEGIN, GetPosition() + Offset);
 
 	// Flush
 	m_BufferLeft = 0;
@@ -362,7 +352,7 @@ uint8 FBitReader::ReadByte()
 // ----------------------------------------------------------------
 bool FBitReader::IsEOF() const
 {
-	return FChainReader::IsEOF() && m_iBit >= 8-m_nTrailBits;
+	return FChainReader::IsEOF() && m_iBit >= 8 - m_nTrailBits;
 }
 
 // ----------------------------------------------------------------
@@ -377,15 +367,6 @@ fint FBitReader::GetPosition() const
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // FBitWriter
 //
-
-// ----------------------------------------------------------------
-// Function:	FBitWriter
-// Description: N/A
-// ----------------------------------------------------------------
-FBitWriter::FBitWriter()
-	: m_iBit(255)
-{
-}
 
 // ----------------------------------------------------------------
 // Function:	Write
@@ -435,7 +416,7 @@ void FBitWriter::WriteByte(uint8 Byte)
 void FBitWriter::Flush(FWriter& rStream, bool bWriteTrailBits)
 {
 	if (bWriteTrailBits)
-		rStream.Write(uint8(8 - m_iBit));
+		rStream.WriteNE(uint8(8 - m_iBit));
 
 	rStream.Write(m_Bytes.GetPtr(), m_Bytes.GetNum());
 }
@@ -500,13 +481,13 @@ bool FMemoryReader::Seek(FSeekOrigin Origin, fint Offset)
 {
 	switch (Origin)
 	{
-		case F_SEEK_BEGIN:
+		case FSeekOrigin::BEGIN:
 			m_Position = Offset;
 			break;
-		case F_SEEK_END:
+		case FSeekOrigin::END:
 			m_Position = m_Size + Offset;
 			break;
-		case F_SEEK_CURRENT:
+		case FSeekOrigin::CURRENT:
 			m_Position += Offset;
 			break;
 	}
@@ -545,13 +526,13 @@ void FMemoryWriter::Seek(FSeekOrigin Origin, fint Offset)
 {
 	switch (Origin)
 	{
-	case F_SEEK_BEGIN:
+	case FSeekOrigin::BEGIN:
 		m_Position = (int)Offset;
 		break;
-	case F_SEEK_END:
+	case FSeekOrigin::END:
 		m_Position = m_Bytes.GetNum() + (int)Offset;
 		break;
-	case F_SEEK_CURRENT:
+	case FSeekOrigin::CURRENT:
 		m_Position += (int)Offset;
 		break;
 	}

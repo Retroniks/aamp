@@ -32,7 +32,7 @@ bool PAK::Open(const FString& Filename)
 	int nFiles = Header.m_DirectoryLength / sizeof(PAKFile);
 
 	m_Directory.Reserve(nFiles);
-	m_SourceFile.Seek(F_SEEK_BEGIN, Header.m_DirectoryOffset);
+	m_SourceFile.Seek(FSeekOrigin::BEGIN, Header.m_DirectoryOffset);
 
 	for (int i = 0; i < nFiles; i++)
 	{
@@ -73,7 +73,7 @@ bool PAK::GetFile(const FString& Filename, FSharedPtr<FReader>& rStream)
 
 	if (It)
 	{
-		m_SourceFile.Seek(F_SEEK_BEGIN, It->m_Offset);
+		m_SourceFile.Seek(FSeekOrigin::BEGIN, It->m_Offset);
 		rStream.Reset(new FInputSubstream(m_SourceFile, It->m_Offset, It->m_Length));
 		return true;
 	}

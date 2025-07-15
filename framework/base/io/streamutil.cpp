@@ -19,7 +19,7 @@ void FStreamUtil::ReadLine(FReader& rStream, FString& rString)
 
 	while (!rStream.IsEOF() && Char != '\n')
 	{
-		rStream.Read(Char);
+		rStream.ReadNE(Char);
 
 		if (Char != 0 && Char != '\n' && Char != '\r')
 			rString += Char;
@@ -89,5 +89,5 @@ void FStreamUtil::WriteString(FWriter& rStream, const FString& String)
 // ----------------------------------------------------------------
 void FStreamUtil::WriteNewLine(FWriter& rStream)
 {
-	rStream.Write('\n');
+	rStream.WriteNE('\n');
 }

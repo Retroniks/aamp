@@ -111,9 +111,9 @@ bool FFileReader::Seek(FSeekOrigin Origin, fint Offset)
 {
 	F_ASSERT(IsReady());
 
-	if (Origin == F_SEEK_BEGIN)
+	if (Origin == FSeekOrigin::BEGIN)
 		return FFileSystem::FileSeekBegin(m_hFile, Offset);
-	else if (Origin == F_SEEK_END)
+	else if (Origin == FSeekOrigin::END)
 		return FFileSystem::FileSeekEnd(m_hFile, Offset);
 	else /*if (Origin == S_CURRENT)*/
 		return FFileSystem::FileSeekCurrent(m_hFile, Offset);
@@ -247,9 +247,9 @@ void FFileWriter::Seek(FSeekOrigin Origin, fint Offset)
 {
 	F_ASSERT(IsReady());
 
-	if (Origin == F_SEEK_BEGIN)
+	if (Origin == FSeekOrigin::BEGIN)
 		FFileSystem::FileSeekBegin(m_hFile, Offset);
-	else if (Origin == F_SEEK_END)
+	else if (Origin == FSeekOrigin::END)
 		FFileSystem::FileSeekEnd(m_hFile, Offset);
 	else /*if (Origin == S_CURRENT)*/
 		FFileSystem::FileSeekCurrent(m_hFile, Offset);

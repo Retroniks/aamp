@@ -34,13 +34,13 @@ static ma_result ma_decoder_seek(ma_decoder* pDecoder, ma_int64 byteOffset, ma_s
 	switch (origin)
 	{
 	case ma_seek_origin_start:
-		SeekOrigin = F_SEEK_BEGIN;
+		SeekOrigin = FSeekOrigin::BEGIN;
 		break;
 	case ma_seek_origin_end:
-		SeekOrigin = F_SEEK_END;
+		SeekOrigin = FSeekOrigin::END;
 		break;
 	default: // ma_seek_origin_current
-		SeekOrigin = F_SEEK_CURRENT;
+		SeekOrigin = FSeekOrigin::CURRENT;
 		break;
 	}
 

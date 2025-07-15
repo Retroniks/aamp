@@ -117,11 +117,11 @@ bool FCodec_Huffman::Encode(FReader& rIn, FWriter& rOut)
 	while (!rIn.IsEOF())
 	{
 		uint8 Byte;
-		rIn.Read(Byte);
+		rIn.ReadNE(Byte);
 		ByteCounts[Byte]++;
 	}
 
-	rIn.Seek(F_SEEK_BEGIN, SavedPos);
+	rIn.Seek(FSeekOrigin::BEGIN, SavedPos);
 
 	// Create nodes
 	LNodeAllocator NodeAllocator;
@@ -169,7 +169,7 @@ bool FCodec_Huffman::Encode(FReader& rIn, FWriter& rOut)
 	while (!rIn.IsEOF())
 	{
 		uint8 Byte;
-		rIn.Read(Byte);
+		rIn.ReadNE(Byte);
 
 		const FString& BitCode = pBitCodes[Byte];
 		const int BitCodeLength = BitCode.GetLength();
@@ -192,7 +192,7 @@ bool FCodec_Huffman::Encode(FReader& rIn, FWriter& rOut)
 bool FCodec_Huffman::Decode(FReader& rIn, FWriter& rOut)
 {
 	uint8 nTrailBits;
-	rIn.Read(nTrailBits);
+	rIn.ReadNE(nTrailBits);
 
 	FBitReader BitReader(rIn, nTrailBits);
 	if (BitReader.IsEOF())

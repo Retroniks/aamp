@@ -9,11 +9,15 @@
 #include <framework/base/container/array.h>
 #include <framework/base/container/staticstring.h>
 
-enum FSeekOrigin
+// ----------------------------------------------------------------
+// Enum:		FSeekOrigin
+// Description: N/A
+// ----------------------------------------------------------------
+enum class FSeekOrigin
 {
-	F_SEEK_BEGIN,	// Seek relative to beginning of stream
-	F_SEEK_END,		// Seek relative to end of stream
-	F_SEEK_CURRENT	// Seek relative to current position
+	BEGIN,	// Seek relative to beginning of stream
+	END,	// Seek relative to end of stream
+	CURRENT	// Seek relative to current position
 };
 
 // ----------------------------------------------------------------
@@ -44,45 +48,48 @@ public:
 	// Source filename for debugging purposes
 	virtual FStaticString GetDebugName() const { return ""; }
 
-	// Templated read
-	template <typename T> bool Read(T& v) { return Read(&v, sizeof(T)) == sizeof(T); }
-	// Templated read with LE byte-swap
-	template <typename T> bool ReadLE(T& v) { if (!Read(v)) return false; FByteSwapLEtoCPU(v); return true; }
-	// Templated read with BE byte-swap
-	template <typename T> bool ReadBE(T& v) { if (!Read(v)) return false; FByteSwapBEtoCPU(v); return true; }
-	// Templated array read
-	template <typename T> bool ReadArray(T* p, int n);
-	// Templated array read with LE byte-swap
-	template <typename T> bool ReadArrayLE(T* p, int n);
-	// Templated array read with BE byte-swap
-	template <typename T> bool ReadArrayBE(T* p, int n);
+	// Read to writer
+	fint Pipe(class FWriter& rWriter, fint nBytes);
+
+	// Templated read (native endian, no swap)
+	template <typename T> F_INLINE bool ReadNE(T& v) { return Read(&v, sizeof(T)) == sizeof(T); }
+	// Templated read (little endian)
+	template <typename T> F_INLINE bool ReadLE(T& v) { if (!ReadNE(v)) return false; FByteSwapLEtoCPU(v); return true; }
+	// Templated read (big endian)
+	template <typename T> F_INLINE bool ReadBE(T& v) { if (!ReadNE(v)) return false; FByteSwapBEtoCPU(v); return true; }
+	// Templated array read (native endian, no swap)
+	template <typename T> F_INLINE bool ReadArrayNE(T* p, int n);
+	// Templated array read (little endian)
+	template <typename T> F_INLINE bool ReadArrayLE(T* p, int n);
+	// Templated array read (big endian)
+	template <typename T> F_INLINE bool ReadArrayBE(T* p, int n);
 	// Templated seek
-	template <typename T> bool Skip() { return Seek(FSeekOrigin::F_SEEK_CURRENT, sizeof(T)); }
+	template <typename T> F_INLINE bool Skip() { return Seek(FSeekOrigin::CURRENT, sizeof(T)); }
 
 	// Support for C++ serialize syntax
-	friend FReader& operator >> (FReader& s, bool& v) { F_VERIFY(s.ReadLE(v)); return s; }
-	friend FReader& operator >> (FReader& s, char& v) { F_VERIFY(s.ReadLE(v)); return s; }
-	friend FReader& operator >> (FReader& s, fp32& v) { F_VERIFY(s.ReadLE(v)); return s; }
-	friend FReader& operator >> (FReader& s, fp64& v) { F_VERIFY(s.ReadLE(v)); return s; }
-	friend FReader& operator >> (FReader& s, int8& v) { F_VERIFY(s.ReadLE(v)); return s; }
-	friend FReader& operator >> (FReader& s, int16& v) { F_VERIFY(s.ReadLE(v)); return s; }
-	friend FReader& operator >> (FReader& s, int32& v) { F_VERIFY(s.ReadLE(v)); return s; }
-	friend FReader& operator >> (FReader& s, int64& v) { F_VERIFY(s.ReadLE(v)); return s; }
-	friend FReader& operator >> (FReader& s, uint8& v) { F_VERIFY(s.ReadLE(v)); return s; }
-	friend FReader& operator >> (FReader& s, uint16& v) { F_VERIFY(s.ReadLE(v)); return s; }
-	friend FReader& operator >> (FReader& s, uint32& v) { F_VERIFY(s.ReadLE(v)); return s; }
-	friend FReader& operator >> (FReader& s, uint64& v) { F_VERIFY(s.ReadLE(v)); return s; }
+	friend F_INLINE FReader& operator >> (FReader& s, bool& v) { F_VERIFY(s.ReadLE(v)); return s; }
+	friend F_INLINE FReader& operator >> (FReader& s, char& v) { F_VERIFY(s.ReadLE(v)); return s; }
+	friend F_INLINE FReader& operator >> (FReader& s, fp32& v) { F_VERIFY(s.ReadLE(v)); return s; }
+	friend F_INLINE FReader& operator >> (FReader& s, fp64& v) { F_VERIFY(s.ReadLE(v)); return s; }
+	friend F_INLINE FReader& operator >> (FReader& s, int8& v) { F_VERIFY(s.ReadLE(v)); return s; }
+	friend F_INLINE FReader& operator >> (FReader& s, int16& v) { F_VERIFY(s.ReadLE(v)); return s; }
+	friend F_INLINE FReader& operator >> (FReader& s, int32& v) { F_VERIFY(s.ReadLE(v)); return s; }
+	friend F_INLINE FReader& operator >> (FReader& s, int64& v) { F_VERIFY(s.ReadLE(v)); return s; }
+	friend F_INLINE FReader& operator >> (FReader& s, uint8& v) { F_VERIFY(s.ReadLE(v)); return s; }
+	friend F_INLINE FReader& operator >> (FReader& s, uint16& v) { F_VERIFY(s.ReadLE(v)); return s; }
+	friend F_INLINE FReader& operator >> (FReader& s, uint32& v) { F_VERIFY(s.ReadLE(v)); return s; }
+	friend F_INLINE FReader& operator >> (FReader& s, uint64& v) { F_VERIFY(s.ReadLE(v)); return s; }
 
 protected:
 	static uint32 GetFormatFromFilename(const char* pFilename);
 };
 
 // ----------------------------------------------------------------
-// Function:	ReadArray
+// Function:	ReadArrayNE
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-bool FReader::ReadArray(T* p, int n)
+F_INLINE bool FReader::ReadArrayNE(T* p, int n)
 {
 	const fint Size = n * sizeof(T);
 	return Read(p, Size) == Size;
@@ -93,9 +100,9 @@ bool FReader::ReadArray(T* p, int n)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-bool FReader::ReadArrayLE(T* p, int n)
+F_INLINE bool FReader::ReadArrayLE(T* p, int n)
 {
-	if (!ReadArray(p, n))
+	if (!ReadArrayNE(p, n))
 		return false;
 
 	while (n--)
@@ -109,9 +116,9 @@ bool FReader::ReadArrayLE(T* p, int n)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-bool FReader::ReadArrayBE(T* p, int n)
+F_INLINE bool FReader::ReadArrayBE(T* p, int n)
 {
-	if (!ReadArray(p, n))
+	if (!ReadArrayNE(p, n))
 		return false;
 
 	while (n--)
@@ -142,36 +149,32 @@ public:
 	// Position in the stream
 	virtual fint GetPosition() const pure;
 
-	// Templated write
-	template <typename T> void Write(const T& v) { F_VERIFY(Write(&v, sizeof(T)) == sizeof(T)); }
-	// Templated write (little endian data)
-	template <typename T> void WriteLE(const T& v) { T c=v; FByteSwapCPUtoLE(c); Write(c); }
-	// Templated write (big endian data)
-	template <typename T> void WriteBE(const T& v) { T c=v; FByteSwapCPUtoBE(c); Write(c); }
-	// Templated array write with LE byte-swap
-	template <typename T> void WriteArrayLE(const T* p, int n);
-	// Templated array write with BE byte-swap
-	template <typename T> void WriteArrayBE(const T* p, int n);
-
-	// Write from input stream
-	fint Write(FReader& rInputStream, fint nBytes);
+	// Templated write (native endian, no swap)
+	template <typename T> F_INLINE void WriteNE(const T& v) { F_VERIFY(Write(&v, sizeof(T)) == sizeof(T)); }
+	// Templated write (little endian)
+	template <typename T> F_INLINE void WriteLE(const T& v) { T c=v; FByteSwapCPUtoLE(c); WriteNE(c); }
+	// Templated write (big endian)
+	template <typename T> F_INLINE void WriteBE(const T& v) { T c=v; FByteSwapCPUtoBE(c); WriteNE(c); }
+	// Templated array (little endian)
+	template <typename T> F_INLINE void WriteArrayLE(const T* p, int n);
+	// Templated array (big endian)
+	template <typename T> F_INLINE void WriteArrayBE(const T* p, int n);
 
 	// Support for C++ serialize syntax
-	friend FWriter& operator << (FWriter& s, bool v) { s.WriteLE(v); return s; }
-	friend FWriter& operator << (FWriter& s, char v) { s.WriteLE(v); return s; }
-	friend FWriter& operator << (FWriter& s, fp32 v) { s.WriteLE(v); return s; }
-	friend FWriter& operator << (FWriter& s, fp64 v) { s.WriteLE(v); return s; }
-	friend FWriter& operator << (FWriter& s, int8 v) { s.WriteLE(v); return s; }
-	friend FWriter& operator << (FWriter& s, int16 v) { s.WriteLE(v); return s; }
-	friend FWriter& operator << (FWriter& s, int32 v) { s.WriteLE(v); return s; }
-	friend FWriter& operator << (FWriter& s, int64 v) { s.WriteLE(v); return s; }
-	friend FWriter& operator << (FWriter& s, uint8 v) { s.WriteLE(v); return s; }
-	friend FWriter& operator << (FWriter& s, uint16 v) { s.WriteLE(v); return s; }
-	friend FWriter& operator << (FWriter& s, uint32 v) { s.WriteLE(v); return s; }
-	friend FWriter& operator << (FWriter& s, uint64 v) { s.WriteLE(v); return s; }
+	friend F_INLINE FWriter& operator << (FWriter& s, bool v) { s.WriteLE(v); return s; }
+	friend F_INLINE FWriter& operator << (FWriter& s, char v) { s.WriteLE(v); return s; }
+	friend F_INLINE FWriter& operator << (FWriter& s, fp32 v) { s.WriteLE(v); return s; }
+	friend F_INLINE FWriter& operator << (FWriter& s, fp64 v) { s.WriteLE(v); return s; }
+	friend F_INLINE FWriter& operator << (FWriter& s, int8 v) { s.WriteLE(v); return s; }
+	friend F_INLINE FWriter& operator << (FWriter& s, int16 v) { s.WriteLE(v); return s; }
+	friend F_INLINE FWriter& operator << (FWriter& s, int32 v) { s.WriteLE(v); return s; }
+	friend F_INLINE FWriter& operator << (FWriter& s, int64 v) { s.WriteLE(v); return s; }
+	friend F_INLINE FWriter& operator << (FWriter& s, uint8 v) { s.WriteLE(v); return s; }
+	friend F_INLINE FWriter& operator << (FWriter& s, uint16 v) { s.WriteLE(v); return s; }
+	friend F_INLINE FWriter& operator << (FWriter& s, uint32 v) { s.WriteLE(v); return s; }
+	friend F_INLINE FWriter& operator << (FWriter& s, uint64 v) { s.WriteLE(v); return s; }
+	friend F_INLINE FWriter& operator << (FWriter& s, FReader& s2) { s2.Pipe(s, s2.GetSize() - s2.GetPosition()); return s; }
 	friend FWriter& operator << (FWriter& s, const char* v);
-	friend FWriter& operator << (FWriter& s, FReader& s2);
-	friend FWriter& operator << (FWriter& s, FReader* s2) { return s << *s2; }
 };
 
 // ----------------------------------------------------------------
@@ -179,7 +182,7 @@ public:
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-void FWriter::WriteArrayLE(const T* p, int n)
+F_INLINE void FWriter::WriteArrayLE(const T* p, int n)
 {
 	while (n--)
 		WriteLE(*p++);
@@ -190,7 +193,7 @@ void FWriter::WriteArrayLE(const T* p, int n)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-void FWriter::WriteArrayBE(const T* p, int n)
+F_INLINE void FWriter::WriteArrayBE(const T* p, int n)
 {
 	while (n--)
 		WriteBE(*p++);
@@ -318,8 +321,6 @@ private:
 class FBitWriter : public FWriter
 {
 public:
-	FBitWriter();
-
 	virtual fint Write(const void* pSrc, fint nBytes) override;
 	void WriteBit(int Bit);
 	void WriteByte(uint8 Byte);
@@ -331,7 +332,7 @@ public:
 
 private:
 	FArray<uint8> m_Bytes;
-	uint32 m_iBit;
+	uint32 m_iBit = 255;
 };
 
 // ----------------------------------------------------------------
@@ -341,9 +342,6 @@ private:
 class FMemoryWriter : public FWriter
 {
 public:
-	FMemoryWriter() : m_Position(0) { }
-	~FMemoryWriter() { }
-
 	void Clear();
 	void Reserve(int Size);
 
@@ -358,7 +356,7 @@ public:
 
 private:
 	FArray<uint8> m_Bytes;
-	int m_Position;
+	int m_Position = 0;
 };
 
 // ----------------------------------------------------------------

@@ -80,7 +80,7 @@ void BSP2World::LoadLump_Nodes(FReader& rStream, const BSP2Header& Header)
 	
 	int n = Lump.m_Length / 28;
 
-	rStream.Seek(F_SEEK_BEGIN, Lump.m_Offset);
+	rStream.Seek(FSeekOrigin::BEGIN, Lump.m_Offset);
 	m_Nodes.SetNum(n);
 
 	for (int i = 0; i < n; i++)
@@ -105,7 +105,7 @@ void BSP2World::LoadLump_Leafs(FReader& rStream, const BSP2Header& Header)
 
 	int n = Lump.m_Length / 28;
 
-	rStream.Seek(F_SEEK_BEGIN, Lump.m_Offset);
+	rStream.Seek(FSeekOrigin::BEGIN, Lump.m_Offset);
 	m_Leafs.SetNum(n);
 
 	for (int i = 0; i < n; i++)
@@ -132,7 +132,7 @@ void BSP2World::LoadLump_Edges(FReader& rStream, const BSP2Header& Header)
 
 	int n = Lump.m_Length / 4;
 
-	rStream.Seek(F_SEEK_BEGIN, Lump.m_Offset);
+	rStream.Seek(FSeekOrigin::BEGIN, Lump.m_Offset);
 	m_Edges.SetNum(n);
 
 	for (int i = 0; i < n; i++)
@@ -152,7 +152,7 @@ void BSP2World::LoadLump_Faces(FReader& rStream, const BSP2Header& Header)
 
 	int n = Lump.m_Length / 20;
 
-	rStream.Seek(F_SEEK_BEGIN, Lump.m_Offset);
+	rStream.Seek(FSeekOrigin::BEGIN, Lump.m_Offset);
 	m_Faces.SetNum(n);
 
 	for (int i = 0; i < n; i++)
@@ -180,7 +180,7 @@ void BSP2World::LoadLump_Planes(FReader& rStream, const BSP2Header& Header)
 
 	int n = Lump.m_Length / 20;
 
-	rStream.Seek(F_SEEK_BEGIN, Lump.m_Offset);
+	rStream.Seek(FSeekOrigin::BEGIN, Lump.m_Offset);
 	m_Planes.SetNum(n);
 
 	for (int i = 0; i < n; i++)
@@ -201,7 +201,7 @@ void BSP2World::LoadLump_Vertices(FReader& rStream, const BSP2Header& Header)
 
 	int n = Lump.m_Length / 12;
 
-	rStream.Seek(F_SEEK_BEGIN, Lump.m_Offset);
+	rStream.Seek(FSeekOrigin::BEGIN, Lump.m_Offset);
 	m_Vertices.SetNum(n);
 
 	for (int i = 0; i < n; i++)
@@ -218,7 +218,7 @@ void BSP2World::LoadLump_FaceEdges(FReader& rStream, const BSP2Header& Header)
 
 	int n = Lump.m_Length / 4;
 
-	rStream.Seek(F_SEEK_BEGIN, Lump.m_Offset);
+	rStream.Seek(FSeekOrigin::BEGIN, Lump.m_Offset);
 	m_iFaceEdges.SetNum(n);
 
 	for (int i = 0; i < n; i++)
@@ -235,7 +235,7 @@ void BSP2World::LoadLump_LeafFaces(FReader& rStream, const BSP2Header& Header)
 
 	int n = Lump.m_Length / 2;
 
-	rStream.Seek(F_SEEK_BEGIN, Lump.m_Offset);
+	rStream.Seek(FSeekOrigin::BEGIN, Lump.m_Offset);
 	m_iLeafFaces.SetNum(n);
 
 	for (int i = 0; i < n; i++)
@@ -250,7 +250,7 @@ void BSP2World::LoadLump_Visibility(FReader& rStream, const BSP2Header& Header)
 {
 	const BSP2LumpInfo& Lump = Header.m_LumpInfo[BSP2LUMP_VISIBILITY];
 
-	rStream.Seek(F_SEEK_BEGIN, Lump.m_Offset);
+	rStream.Seek(FSeekOrigin::BEGIN, Lump.m_Offset);
 
 	uint8* pVis = new uint8 [Lump.m_Length];
 	rStream.Read(pVis, Lump.m_Length);
@@ -263,7 +263,7 @@ void BSP2World::LoadLump_Visibility(FReader& rStream, const BSP2Header& Header)
 	for (int i = 0; i < nCluster; i++)
 	{
 		uint32 PVSOffset = VisReader.ReadLE<uint32>(); // PVS
-		VisReader.Seek(F_SEEK_CURRENT, 4); // PHS	
+		VisReader.Seek(FSeekOrigin::CURRENT, 4); // PHS	
 	
 		DecompressVis(pVis + PVSOffset, m_Clusters[i].m_PVS, nCluster);
 	}

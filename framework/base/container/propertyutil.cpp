@@ -430,7 +430,7 @@ bool FPropertyUtil::WriteBinary(FWriter& rStream, const FPropertyMapHashKey& Pro
 		return false;
 
 	// Write number of values
-	rStream.Write<int32>(Properties.GetNumValues());
+	rStream.WriteLE<int32>(Properties.GetNumValues());
 
 	// Write values
 	for (auto It = Properties.GetIterator(); It; ++It)
