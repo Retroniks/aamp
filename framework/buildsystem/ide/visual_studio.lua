@@ -135,8 +135,8 @@ local function GenerateVisualStudioProject(workspace_path, project)
 	vcxproj_xml:Write('<ImportGroup Label="ExtensionSettings">')
 	vcxproj_xml:Write('</ImportGroup>')
 
-	local bam_exe_path = PathUtil.GetBamExecutablePathName()
-	local script_path = PathUtil.GetScriptPathnameAbsolute()
+	local bam_pathname = PathUtil.GetBamExecutablePathName()
+	local script_pathname = PathUtil.GetRelative(workspace_path, PathUtil.GetScriptPathnameAbsolute())
 	local enabled_options = BuildSystem:GetEnabledOptionsString()
 
 	for _,cid in ipairs(BuildSystem.config_names) do
@@ -151,12 +151,12 @@ local function GenerateVisualStudioProject(workspace_path, project)
 
 			if project.target_unit then
 				-- Build commands
-				local cmd_base = bam_exe_path
+				local cmd_base = bam_pathname
 				cmd_base = cmd_base .. " config=" .. cid
 				cmd_base = cmd_base .. " target=" .. tid
 				cmd_base = cmd_base .. " unit=" .. PathFilename(project.target_unit.path)
 				cmd_base = cmd_base .. " option=" .. enabled_options
-				cmd_base = cmd_base .. " -s " .. script_path .. " --win-msvc-mode"
+				cmd_base = cmd_base .. " -s " .. script_pathname .. " --win-msvc-mode"
 
 				local cmd_build = cmd_base
 				local cmd_clean = cmd_base .. " -c"
