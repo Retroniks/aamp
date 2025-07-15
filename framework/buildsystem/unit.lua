@@ -3,7 +3,7 @@
 -- Description: N/A
 -- -----------------------------------------------------------------
 local function Using(self, other_unit)
-	local other_path = PathJoin(PathUtil.GetModulePath(), other_unit)
+	local other_path = PathJoin(PathUtil.GetScriptPath(), other_unit)
 
 	table.insert(self.dependencies, other_path)
 

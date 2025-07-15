@@ -135,8 +135,8 @@ local function GenerateVisualStudioProject(workspace_path, project)
 	vcxproj_xml:Write('<ImportGroup Label="ExtensionSettings">')
 	vcxproj_xml:Write('</ImportGroup>')
 
-	local bam_exe_path = PathUtil.GetBamExecutablePath()
-	local script_path = PathUtil.GetModuleFilenameAbsolute()
+	local bam_exe_path = PathUtil.GetBamExecutablePathName()
+	local script_path = PathUtil.GetScriptPathnameAbsolute()
 	local enabled_options = BuildSystem:GetEnabledOptionsString()
 
 	for _,cid in ipairs(BuildSystem.config_names) do

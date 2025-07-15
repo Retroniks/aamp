@@ -2,7 +2,7 @@
 local vscode_use_workspace_file 	= GetScriptArgBool("vscode.use_workspace", false)
 local vscode_ask_project 			= GetScriptArgBool("vscode.ask_project", false)
 local vscode_reveal_problems 		= GetScriptArgBool("vscode.reveal_problems", true)
-local vscode_reveal_debug_console 	= GetScriptArgBool("vscode.reveal_debug_console", false)
+local vscode_reveal_debug_console 	= GetScriptArgBool("vscode.reveal_debug_console", true)
 
 -- -----------------------------------------------------------------
 -- Function:	GetNativeDebugExectuable
@@ -40,9 +40,9 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 local function GenerateVSCodeOSS_Tasks(workspace_path, vscode_path, project)
-	local workspace_path_absolute = PathUtil.GetWorkspacePathAbsolute()
-	local bam_exe_path = PathUtil.GetBamExecutablePath()
-	local script_path = PathUtil.GetModuleFilenameAbsolute()
+	local vscode_root = PathDir(vscode_path)
+	local script_pathname = PathUtil.GetRelative(vscode_root, PathUtil.GetScriptPathnameAbsolute())
+	local bam_pathname = PathUtil.GetBamExecutablePathName()
 	local unit_name = PathFilename(project.target_unit.path)
 	local enabled_options = BuildSystem:GetEnabledOptionsString()
 	local file = TextWriter:Open(PathJoin(vscode_path, "tasks.json"))
@@ -65,8 +65,8 @@ local function GenerateVSCodeOSS_Tasks(workspace_path, vscode_path, project)
 			file:WriteBeginBlock('{')
 			file:Write('"label": "Build %s|%s",', config.name, target.name)
 			file:Write('"type": "shell",')
-			file:Write('"command": "%s -s %s config=%s target=%s unit=%s option=%s",', bam_exe_path, script_path, config.name, target.name, unit_name, enabled_options)
-			file:Write('"options": { "cwd": "%s" },', workspace_path_absolute)
+			file:Write('"command": "%s -r sc -s %s config=%s target=%s unit=%s option=%s",', bam_pathname, script_pathname, config.name, target.name, unit_name, enabled_options)
+			file:Write('"options": { "cwd": "." },')
 			file:Write('"group": { "kind": "build", "isDefault": %s },', tostring(is_default))
 			file:WriteBeginBlock('"presentation": {')
 			file:Write('"echo": false,')
@@ -83,7 +83,7 @@ local function GenerateVSCodeOSS_Tasks(workspace_path, vscode_path, project)
 			-- clang/gcc compatible "revealProblems": "onProblem"problemMatcher
 			file:WriteBeginBlock('"problemMatcher": {')
 			file:Write('"owner": "clang_gcc",')
-			file:Write(string.format('"fileLocation": [ "autoDetect", "%s" ],', workspace_path_absolute))
+			--file:Write('"fileLocation": [ "autoDetect", "$(workspaceFolder)" ],')
 			file:WriteBeginBlock('"pattern": {')
 			file:Write([["regexp": "^(.*):(\\d+):(\\d+):\\s+(warning|error):\\s+(.*)$", "file": 1, "line": 2, "column": 3, "severity": 4, "message": 5]])
 			file:WriteEndBlock('}')
@@ -104,7 +104,7 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 local function GenerateVSCodeOSS_Launch(workspace_path, vscode_path, project)
-	-- Native Debug is the only debugger extension I've tested so assume that
+	-- This assumes using the Native Debug extension
 	if not vscode_debugger_type then
 		vscode_debugger_type = RequestChoice("> Choose the debugger for the Native Debug extension", { "auto", "gdb", "lldb-mi" })
 		if vscode_debugger_type ~= "auto" then
@@ -168,9 +168,9 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 local function GenerateVSCodeMS_Tasks(workspace_path, vscode_path, project)
-	local workspace_path_absolute = PathUtil.GetWorkspacePathAbsolute()
-	local bam_exe_path = PathUtil.GetBamExecutablePath()
-	local script_path = PathUtil.GetModuleFilenameAbsolute()
+	local vscode_root = PathDir(vscode_path)
+	local script_pathname = PathUtil.GetRelative(vscode_root, PathUtil.GetScriptPathnameAbsolute())
+	local bam_pathname = PathUtil.GetBamExecutablePathName()
 	local unit_name = PathFilename(project.target_unit.path)
 	local enabled_options = BuildSystem:GetEnabledOptionsString()
 	local file = TextWriter:Open(PathJoin(vscode_path, "tasks.json"))
@@ -224,7 +224,7 @@ local function GenerateVSCodeMS_Tasks(workspace_path, vscode_path, project)
 				"option=%s"
 			],
 			"options": {
-				"cwd": "%s"
+				"cwd": "."
 			},
 			"group": {
 				"kind": "build",
@@ -243,11 +243,10 @@ local function GenerateVSCodeMS_Tasks(workspace_path, vscode_path, project)
 		}
 	]
 }]],
-	bam_exe_path,
-	script_path,
+	bam_pathname,
+	script_pathname,
 	unit_name,
 	enabled_options,
-	workspace_path_absolute,
 	reveal_problems,
 	problem_matcher
 	))
@@ -386,14 +385,14 @@ end
 local function GenerateVSCode_Workspace(workspace_path)
 	local default_project = BuildSystem:GetDefaultProject()
 	local file = TextWriter:Open(PathJoin(workspace_path, default_project.name .. ".code-workspace"))
-	local module_path = PathUtil.GetModulePath()
+	local module_path = PathUtil.GetScriptPath()
 
 	print("- writing file: " .. file.filename)
 
 	file:WriteBeginBlock('{')
 
 	-- Folders
-	local root_path = PathUtil.GetRelative(workspace_path, PathUtil.GetModulePathAbsolute())
+	local root_path = PathUtil.GetRelative(workspace_path, PathUtil.GetScriptPathAbsolute())
 	file:WriteBeginBlock('"folders": [')
 	file:Write(string.format('{ "name": "/", "path": "%s" },', root_path))
 	for _,project in ipairs(BuildSystem.projects) do
@@ -430,7 +429,7 @@ local function CleanVSCodeFiles()
 	end
 
 	-- Clean root
-	CleanVSCodeDirectory(PathJoin(PathUtil.GetModulePath(), ".vscode"))
+	CleanVSCodeDirectory(PathJoin(PathUtil.GetScriptPath(), ".vscode"))
 
 	-- Clean projects
 	for _,project in ipairs(BuildSystem.projects) do
@@ -500,7 +499,7 @@ local function GenerateVisualStudioCodeWorkspace(workspace_path, cpp_extension_i
 		print("- target project: " .. target_project.name)
 
 		-- Create .vscode directory
-		local vscode_path = PathJoin(PathUtil.GetModulePath(), ".vscode")
+		local vscode_path = PathJoin(PathUtil.GetScriptPath(), ".vscode")
 		MakeDirectory(vscode_path)
 
 		-- Generate JSON files

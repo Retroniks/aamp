@@ -161,10 +161,10 @@ function PathUtil.GetWorkingDirectory()
 end
 
 -- -----------------------------------------------------------------
--- Function:	PathUtil.GetBamExecutablePath
--- Description: Returns the path to the bam executable
+-- Function:	PathUtil.GetBamExecutablePathName
+-- Description: Returns the pathname to the bam executable
 -- -----------------------------------------------------------------
-function PathUtil.GetBamExecutablePath()
+function PathUtil.GetBamExecutablePathName()
 	local exe_path = PathUtil.ToPOSIX(_bam_exe)
 	local exe_path_absolute = PathJoin(PathUtil.GetWorkingDirectory(), exe_path)
 
@@ -178,19 +178,19 @@ function PathUtil.GetBamExecutablePath()
 end
 
 -- -----------------------------------------------------------------
--- Function:	PathUtil.GetModuleFilename
--- Description: Relative or absolute path to script file
+-- Function:	PathUtil.GetScriptPathname
+-- Description: Relative or absolute pathname to script file
 -- -----------------------------------------------------------------
-function PathUtil.GetModuleFilename()
+function PathUtil.GetScriptPathname()
 	return PathUtil.ToPOSIX(ModuleFilename())
 end
 
 -- -----------------------------------------------------------------
--- Function:	PathUtil.GetModuleFilenameAbsolute
+-- Function:	PathUtil.GetScriptPathnameAbsolute
 -- Description: Absolute path to script file
 -- -----------------------------------------------------------------
-function PathUtil.GetModuleFilenameAbsolute()
-	local module_filename = PathUtil.GetModuleFilename()
+function PathUtil.GetScriptPathnameAbsolute()
+	local module_filename = PathUtil.GetScriptPathname()
 	if PathUtil.IsAbsolute(module_filename) then
 		return module_filename
 	else
@@ -199,19 +199,19 @@ function PathUtil.GetModuleFilenameAbsolute()
 end
 
 -- -----------------------------------------------------------------
--- Function:	PathUtil.GetModulePath
+-- Function:	PathUtil.GetScriptPath
 -- Description: Relative or aboslute path to script directory
 -- -----------------------------------------------------------------
-function PathUtil.GetModulePath()
-	return PathDir(PathUtil.GetModuleFilename())
+function PathUtil.GetScriptPath()
+	return PathDir(PathUtil.GetScriptPathname())
 end
 
 -- -----------------------------------------------------------------
--- Function:	PathUtil.GetModulePathAbsolute
+-- Function:	PathUtil.GetScriptPathAbsolute
 -- Description: Absolute path to script directory
 -- -----------------------------------------------------------------
-function PathUtil.GetModulePathAbsolute()
-	return PathDir(PathUtil.GetModuleFilenameAbsolute())
+function PathUtil.GetScriptPathAbsolute()
+	return PathDir(PathUtil.GetScriptPathnameAbsolute())
 end
 
 -- -----------------------------------------------------------------

@@ -40,7 +40,7 @@ local function MakeIntermediateOutput(path)
 		-- Strip file extension
 		path = PathBase(path)
 		-- Strip module path prefix
-		path, any_removed = path:strip_common_prefix(PathUtil.GetModulePath())
+		path, any_removed = path:strip_common_prefix(PathUtil.GetScriptPath())
 		-- Strip root and parent directory prefixes
 		path, any_removed = path:strip_common_prefix("/")
 		repeat
@@ -111,7 +111,7 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 function BuildSystem:AddUnit(path, automatic)
-	local full_path = PathJoin(PathUtil.GetModulePath(), path)
+	local full_path = PathJoin(PathUtil.GetScriptPath(), path)
 	local unit = NewUnit(full_path, automatic)
 
 	Unit = unit
@@ -147,7 +147,7 @@ function BuildSystem:AddProject(name, source_path, user_filters, target_unit, de
 
 	local project = {
 		name = name,
-		source_path = PathJoin(PathUtil.GetModulePath(), source_path),
+		source_path = PathJoin(PathUtil.GetScriptPath(), source_path),
 		user_filters = user_filters,
 		target_unit = target_unit,
 		default = default
@@ -198,7 +198,7 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 function BuildSystem:DeoptimizeUnit(path, config)
-	local full_path = PathJoin(PathUtil.GetModulePath(), path)
+	local full_path = PathJoin(PathUtil.GetScriptPath(), path)
 
 	if self.units[full_path] ~= nil then
 		self.units[full_path]:Deoptimize(config)
@@ -738,7 +738,7 @@ function BuildSystem:Run()
 	end
 
 	-- Import bam_local.lua if existing. This can be used to deoptimize units, add projects and workspaces
-	local local_script = PathJoin(PathUtil.GetModulePath(), "bam_local.lua")
+	local local_script = PathJoin(PathUtil.GetScriptPath(), "bam_local.lua")
 	if FileExists(local_script) then
 		Import(local_script)
 	end
