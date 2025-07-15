@@ -216,11 +216,11 @@ int AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
 	// Check if we should run some tests
 	if (m_CommandLine.GetSwitch(SWITCH_REGRESSION_TEST))
 	{
-		return RunRegressionTests();
+		return Terminate(RunRegressionTests());
 	}
 	if (m_CommandLine.GetSwitch(SWITCH_LOAD_TEST))
 	{
-		return RunLoadTests();
+		return Terminate(RunLoadTests());
 	}
 
 	// Create audio driver
