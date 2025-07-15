@@ -42,8 +42,6 @@ enum
 	S3M_MASTERVOLUME_STEREO				= F_BIT(7),
 };
 
-#pragma pack(push, 1)
-
 // ----------------------------------------------------------------
 // Struct:		S3M_Header
 // Description: N/A
@@ -91,8 +89,6 @@ struct S3M_Sample
 	uint32	m_Identifier;
 };
 
-#pragma pack(pop)
-
 // ----------------------------------------------------------------
 // Function:	S3M_LoadInstrument
 // Description: N/A
@@ -107,14 +103,22 @@ static bool S3M_LoadInstrument(FReader& rStream, FModuleInstrument& rInstrument,
 	{
 		// Read sample
 		S3M_Sample S3MSample;
-		F_MOD_HANDLE_IO(rStream.Read(S3MSample));
-
-		FByteSwapLEtoCPU(S3MSample.m_MemSegLow);
-		FByteSwapLEtoCPU(S3MSample.m_Length);
-		FByteSwapLEtoCPU(S3MSample.m_LoopStart);
-		FByteSwapLEtoCPU(S3MSample.m_LoopEnd);
-		FByteSwapLEtoCPU(S3MSample.m_C4Freq);
-		FByteSwapLEtoCPU(S3MSample.m_Identifier);
+		F_MOD_HANDLE_IO(
+			rStream.ReadNE(S3MSample.m_aFilename) &&
+			rStream.ReadLE(S3MSample.m_MemSegHigh) &&
+			rStream.ReadLE(S3MSample.m_MemSegLow) &&
+			rStream.ReadLE(S3MSample.m_Length) &&
+			rStream.ReadLE(S3MSample.m_LoopStart) &&
+			rStream.ReadLE(S3MSample.m_LoopEnd) &&
+			rStream.ReadLE(S3MSample.m_Volume) &&
+			rStream.ReadLE(S3MSample.m_Unused) &&
+			rStream.ReadLE(S3MSample.m_Pack) &&
+			rStream.ReadLE(S3MSample.m_Flags) &&
+			rStream.ReadLE(S3MSample.m_C4Freq) &&
+			rStream.ReadNE(S3MSample.m_aUnused) &&
+			rStream.ReadNE(S3MSample.m_aName) &&
+			rStream.ReadLE(S3MSample.m_Identifier)
+		);
 
 		// Check id
 		if (S3MSample.m_Identifier != S3M_ID_SCRS)
@@ -159,7 +163,7 @@ static bool S3M_LoadInstrument(FReader& rStream, FModuleInstrument& rInstrument,
 			rSample.m_LoopMode = FModuleWaveform::LOOP_NONE;
 
 		// Read sample data
-		F_MOD_HANDLE_IO(rStream.Seek(F_SEEK_BEGIN, (fint(S3MSample.m_MemSegHigh) << 16 | fint(S3MSample.m_MemSegLow)) << 4));
+		F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::BEGIN, (fint(S3MSample.m_MemSegHigh) << 16 | fint(S3MSample.m_MemSegLow)) << 4));
 
 		if (S3MSample.m_Flags & S3M_SAMPLE_FLAG_STEREO)
 		{
@@ -185,7 +189,7 @@ static bool S3M_LoadInstrument(FReader& rStream, FModuleInstrument& rInstrument,
 			FArray<int8> SampleData;
 			SampleData.SetNum(rSample.m_nSamples);
 
-			F_MOD_HANDLE_IO(rStream.ReadArray(SampleData.GetPtr(), rSample.m_nSamples));
+			F_MOD_HANDLE_IO(rStream.ReadArrayNE(SampleData.GetPtr(), rSample.m_nSamples));
 
 			for (auto& rData : SampleData)
 				rData = (uint8)rData - 0x80;
@@ -211,7 +215,7 @@ static bool S3M_LoadPattern(FReader& rStream, FModulePattern& rPattern, int aCha
 
 	for (int Row = 0; Row < 64;)
 	{
-		F_MOD_HANDLE_IO(rStream.Read(PackedData));
+		F_MOD_HANDLE_IO(rStream.ReadNE(PackedData));
 
 		if (PackedData)
 		{
@@ -272,11 +276,11 @@ static bool S3M_LoadPattern(FReader& rStream, FModulePattern& rPattern, int aCha
 			{
 				// Huh
 				if (PackedData & S3M_PACKED_PATTERN_NOTE)
-					F_MOD_HANDLE_IO(rStream.Seek(F_SEEK_CURRENT, 2));
+					F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::CURRENT, 2));
 				if (PackedData & S3M_PACKED_PATTERN_VOLUME)
-					F_MOD_HANDLE_IO(rStream.Seek(F_SEEK_CURRENT, 1));
+					F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::CURRENT, 1));
 				if (PackedData & S3M_PACKED_PATTERN_COMMAND)
-					F_MOD_HANDLE_IO(rStream.Seek(F_SEEK_CURRENT, 2));
+					F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::CURRENT, 2));
 			}
 		}
 		else
@@ -296,15 +300,25 @@ bool FModuleSong::LoadS3M(FReader& rStream, const FModulePreferences&, FModuleIn
 {
 	// Read header
 	S3M_Header Header;
-	F_MOD_HANDLE_IO(rStream.Read(Header));
-
-	FByteSwapLEtoCPU(Header.m_nOrders);
-	FByteSwapLEtoCPU(Header.m_nInstruments);
-	FByteSwapLEtoCPU(Header.m_nPatterns);
-	FByteSwapLEtoCPU(Header.m_Flags);
-	FByteSwapLEtoCPU(Header.m_CreatedWith);
-	FByteSwapLEtoCPU(Header.m_FileFormatInfo);
-	FByteSwapLEtoCPU(Header.m_Identifier);
+	F_MOD_HANDLE_IO(
+		rStream.ReadNE(Header.m_aSongName) &&
+		rStream.ReadLE(Header.m_1A) &&
+		rStream.ReadLE(Header.m_Type) &&
+		rStream.ReadNE(Header.m_aUnused) &&
+		rStream.ReadLE(Header.m_nOrders) &&
+		rStream.ReadLE(Header.m_nInstruments) &&
+		rStream.ReadLE(Header.m_nPatterns) &&
+		rStream.ReadLE(Header.m_Flags) &&
+		rStream.ReadLE(Header.m_CreatedWith) &&
+		rStream.ReadLE(Header.m_FileFormatInfo) &&
+		rStream.ReadLE(Header.m_Identifier) &&
+		rStream.ReadLE(Header.m_GlobalVolume) &&
+		rStream.ReadLE(Header.m_InitialSpeed) &&
+		rStream.ReadLE(Header.m_InitialTempo) &&
+		rStream.ReadLE(Header.m_MasterVolume) &&
+		rStream.ReadLE(Header.m_UltraClickRemoval) &&
+		rStream.ReadLE(Header.m_DefaultPanSetting)
+	);
 
 	// Check 0x1A, but don't fail on it
 	if (Header.m_1A != 0x1A)
@@ -353,8 +367,8 @@ bool FModuleSong::LoadS3M(FReader& rStream, const FModulePreferences&, FModuleIn
 
 	// Read channel settings
 	uint8 aChannelSettings[32];
-	F_MOD_HANDLE_IO(rStream.Seek(F_SEEK_BEGIN, 0x40));
-	F_MOD_HANDLE_IO(rStream.Read(aChannelSettings));
+	F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::BEGIN, 0x40));
+	F_MOD_HANDLE_IO(rStream.ReadNE(aChannelSettings));
 
 	// Map S3M channel index to internal channel index
 	int nChannels = 0;
@@ -417,7 +431,7 @@ bool FModuleSong::LoadS3M(FReader& rStream, const FModulePreferences&, FModuleIn
 		uint8 aPanSettings[32] = { };
 		if (Header.m_DefaultPanSetting == 252)
 		{
-			F_MOD_HANDLE_IO(rStream.Read(aPanSettings));
+			F_MOD_HANDLE_IO(rStream.ReadNE(aPanSettings));
 		}
 
 		for (int i = 0; i < 32; i++)
@@ -453,7 +467,7 @@ bool FModuleSong::LoadS3M(FReader& rStream, const FModulePreferences&, FModuleIn
 
 		for (int i = 0; i < Header.m_nInstruments; i++)
 		{
-			F_MOD_HANDLE_IO(rStream.Seek(F_SEEK_BEGIN, InstrumentPointers[i] * 16));
+			F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::BEGIN, InstrumentPointers[i] * 16));
 
 			if (!S3M_LoadInstrument(rStream, m_Instruments[i], pModuleInfo))
 				return false;
@@ -466,7 +480,7 @@ bool FModuleSong::LoadS3M(FReader& rStream, const FModulePreferences&, FModuleIn
 
 		for (int i = 0; i < Header.m_nPatterns; i++)
 		{
-			F_MOD_HANDLE_IO(rStream.Seek(F_SEEK_BEGIN, PatternPointers[i] * 16 + 2));
+			F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::BEGIN, PatternPointers[i] * 16 + 2));
 
 			if (!S3M_LoadPattern(rStream, m_Patterns[i], aChannelMap, nChannels))
 				return false;

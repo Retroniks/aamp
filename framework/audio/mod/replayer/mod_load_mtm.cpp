@@ -15,8 +15,6 @@ enum
 	MTM_SAMPLE_ATTRIBUTE_16BIT	= F_BIT(0),
 };
 
-#pragma pack(push, 1)
-
 // ----------------------------------------------------------------
 // Struct:		MTM_Header
 // Description: N/A
@@ -61,8 +59,6 @@ struct MTM_Track
 	uint8	m_aaData[64][3];
 };
 
-#pragma pack(pop)
-
 // ----------------------------------------------------------------
 // Function:	MTM_LoadSample
 // Description: N/A
@@ -71,11 +67,15 @@ static bool MTM_LoadSample(FReader& rStream, FModuleInstrument& rInstrument, boo
 {
 	// Read sample
 	MTM_Sample MTMSample;
-	F_MOD_HANDLE_IO(rStream.Read(MTMSample));
-
-	FByteSwapLEtoCPU(MTMSample.m_Length);
-	FByteSwapLEtoCPU(MTMSample.m_LoopStart);
-	FByteSwapLEtoCPU(MTMSample.m_LoopEnd);
+	F_MOD_HANDLE_IO(
+		rStream.ReadNE(MTMSample.m_aName) &&
+		rStream.ReadLE(MTMSample.m_Length) &&
+		rStream.ReadLE(MTMSample.m_LoopStart) &&
+		rStream.ReadLE(MTMSample.m_LoopEnd) &&
+		rStream.ReadLE(MTMSample.m_FineTune) &&
+		rStream.ReadLE(MTMSample.m_Volume) &&
+		rStream.ReadLE(MTMSample.m_Attribute)
+	);
 
 	// Add instrument info
 	if (pInfo)
@@ -172,17 +172,20 @@ bool FModuleSong::LoadMTM(FReader& rStream, const FModulePreferences&, FModuleIn
 {
 	// Read header
 	MTM_Header Header;
-	F_MOD_HANDLE_IO(rStream.Read(Header));
-
-	FByteSwapLEtoCPU(Header.m_Version);
-	FByteSwapLEtoCPU(Header.m_nTracks);
-	FByteSwapLEtoCPU(Header.m_LastPattern);
-	FByteSwapLEtoCPU(Header.m_LastOrder);
-	FByteSwapLEtoCPU(Header.m_CommentSize);
-	FByteSwapLEtoCPU(Header.m_nSamples);
-	FByteSwapLEtoCPU(Header.m_Attribute);
-	FByteSwapLEtoCPU(Header.m_BeatsPerTrack);
-	FByteSwapLEtoCPU(Header.m_nChannels);
+	F_MOD_HANDLE_IO(
+		rStream.ReadNE(Header.m_aId) &&
+		rStream.ReadLE(Header.m_Version) &&
+		rStream.ReadNE(Header.m_aSongName) &&
+		rStream.ReadLE(Header.m_nTracks) &&
+		rStream.ReadLE(Header.m_LastPattern) &&
+		rStream.ReadLE(Header.m_LastOrder) &&
+		rStream.ReadLE(Header.m_CommentSize) &&
+		rStream.ReadLE(Header.m_nSamples) &&
+		rStream.ReadLE(Header.m_Attribute) &&
+		rStream.ReadLE(Header.m_BeatsPerTrack) &&
+		rStream.ReadLE(Header.m_nChannels) &&
+		rStream.ReadNE(Header.m_aPanPositions)
+	);
 
 	// Calculate the number of patterns and orders
 	const int nOrders = Header.m_LastOrder + 1;
@@ -219,7 +222,7 @@ bool FModuleSong::LoadMTM(FReader& rStream, const FModulePreferences&, FModuleIn
 	}
 
 	// Read pattern orders
-	F_MOD_HANDLE_IO(rStream.ReadArray(m_aOrders, 128));
+	F_MOD_HANDLE_IO(rStream.ReadArrayNE(m_aOrders, 128));
 
 	// Read tracks
 	FFixedArray<MTM_Track> Tracks(Header.m_nTracks + 1);
@@ -243,10 +246,10 @@ bool FModuleSong::LoadMTM(FReader& rStream, const FModulePreferences&, FModuleIn
 	if (pModuleInfo)
 	{
 		pModuleInfo->m_Comment.SetLength(Header.m_CommentSize);
-		F_MOD_HANDLE_IO(rStream.ReadArray(pModuleInfo->m_Comment.GetPtr(), Header.m_CommentSize));
+		F_MOD_HANDLE_IO(rStream.ReadArrayNE(pModuleInfo->m_Comment.GetPtr(), Header.m_CommentSize));
 	}
 	else
-		F_MOD_HANDLE_IO(rStream.Seek(F_SEEK_CURRENT, Header.m_CommentSize));
+		F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::CURRENT, Header.m_CommentSize));
 
 	// Load sample data
 	{
@@ -276,7 +279,7 @@ bool FModuleSong::LoadMTM(FReader& rStream, const FModulePreferences&, FModuleIn
 			{
 				// 8-bit sample
 				SampleData8.SetNum(rSample.m_nSamples);
-				F_MOD_HANDLE_IO(rStream.ReadArray(SampleData8.GetPtr(), rSample.m_nSamples));
+				F_MOD_HANDLE_IO(rStream.ReadArrayNE(SampleData8.GetPtr(), rSample.m_nSamples));
 
 				for (auto& rData : SampleData8)
 					rData = (uint8)rData - 0x80;

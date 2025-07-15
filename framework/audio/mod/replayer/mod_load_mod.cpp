@@ -9,8 +9,6 @@
 #include "mod_channel_pt.h"
 #include "mod.h"
 
-#pragma pack(push, 1)
-
 // ----------------------------------------------------------------
 // Struct:		MOD_Sample
 // Description: N/A
@@ -24,8 +22,6 @@ struct MOD_Sample
 	uint16	m_LoopStart;
 	uint16	m_LoopLength;
 };
-
-#pragma pack(pop)
 
 // ----------------------------------------------------------------
 // Function:	MOD_Identify
@@ -124,13 +120,14 @@ static bool MOD_LoadSample(FReader& rStream, FModuleInstrument& rInstrument, FMo
 {
 	// Read sample
 	MOD_Sample MODSample;
-	F_MOD_HANDLE_IO(rStream.Read(MODSample));
-
-	FByteSwapBEtoCPU(MODSample.m_Length);
-	FByteSwapBEtoCPU(MODSample.m_FineTune);
-	FByteSwapBEtoCPU(MODSample.m_Volume);
-	FByteSwapBEtoCPU(MODSample.m_LoopStart);
-	FByteSwapBEtoCPU(MODSample.m_LoopLength);
+	F_MOD_HANDLE_IO(
+		rStream.ReadNE(MODSample.m_aName) &&
+		rStream.ReadBE(MODSample.m_Length) &&
+		rStream.ReadBE(MODSample.m_FineTune) &&
+		rStream.ReadBE(MODSample.m_Volume) &&
+		rStream.ReadBE(MODSample.m_LoopStart) &&
+		rStream.ReadBE(MODSample.m_LoopLength)
+	);
 
 	// Add instrument info
 	if (pInfo)
@@ -183,7 +180,7 @@ static bool MOD_LoadPattern(FReader& rStream, FModulePattern& rPattern, int NumC
 
 	for (uint16 i = 0; i < nNotes; i++)
 	{
-		F_MOD_HANDLE_IO(rStream.Read(aData));
+		F_MOD_HANDLE_IO(rStream.ReadNE(aData));
 
 		const int Period		= ((aData[0] & 0xF) << 8) + aData[1];
 		Note.m_iInstrument		= (aData[0] & 0xF0) + (aData[2] >> 4) - 1;
@@ -249,8 +246,8 @@ bool FModuleSong::LoadMOD(FReader& rStream, const FModulePreferences& Preference
 
 	// Read signature
 	char aSignature[4];
-	F_MOD_HANDLE_IO(rStream.Seek(F_SEEK_BEGIN, 1080));
-	F_MOD_HANDLE_IO(rStream.Read(aSignature));
+	F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::BEGIN, 1080));
+	F_MOD_HANDLE_IO(rStream.ReadNE(aSignature));
 
 	if (!MOD_Identify(aSignature, nSamples, nChannels, TrackerEmulation))
 	{
@@ -260,8 +257,8 @@ bool FModuleSong::LoadMOD(FReader& rStream, const FModulePreferences& Preference
 
 	// Read song name
 	char aSongName[20];
-	F_MOD_HANDLE_IO(rStream.Seek(F_SEEK_BEGIN, 0));
-	F_MOD_HANDLE_IO(rStream.Read(aSongName));
+	F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::BEGIN, 0));
+	F_MOD_HANDLE_IO(rStream.ReadNE(aSongName));
 
 	// Load samples
 	{
@@ -291,7 +288,7 @@ bool FModuleSong::LoadMOD(FReader& rStream, const FModulePreferences& Preference
 	}
 
 	// Read pattern orders
-	F_MOD_HANDLE_IO(rStream.ReadArray(m_aOrders, 128));
+	F_MOD_HANDLE_IO(rStream.ReadArrayNE(m_aOrders, 128));
 
 	// Count used patterns
 	int nPatterns = 0;
@@ -306,7 +303,7 @@ bool FModuleSong::LoadMOD(FReader& rStream, const FModulePreferences& Preference
 
 	// Old mod format doesn't have signature bytes
 	if (nSamples != 15)
-		F_MOD_HANDLE_IO(rStream.Seek(F_SEEK_CURRENT, 4));
+		F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::CURRENT, 4));
 
 	// Load patterns
 	for (int i = 0; i < nPatterns; i++)
@@ -339,7 +336,7 @@ bool FModuleSong::LoadMOD(FReader& rStream, const FModulePreferences& Preference
 			SampleData.SetMemoryZero();
 
 			// Read data
-			F_MOD_HANDLE_IO(rStream.ReadArray(SampleData.GetPtr(), rSample.m_nSamples));
+			F_MOD_HANDLE_IO(rStream.ReadArrayNE(SampleData.GetPtr(), rSample.m_nSamples));
 
 			// Allocate waveform
 			rSample.m_Waveform.Allocate(SampleData.GetPtr(), rSample.m_nSamples);

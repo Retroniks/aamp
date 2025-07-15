@@ -32,8 +32,6 @@ enum
 	XM_PATTERN_ENTRY_EFFECT_PARAM		= F_BIT(4),
 };
 
-#pragma pack(push, 1)
-
 // ----------------------------------------------------------------
 // Struct:		XM_Header
 // Description: N/A
@@ -118,11 +116,9 @@ struct XM_Instrument
 	int16 m_MIDIProgram;
 	int16 m_MIDIBend;
 	int8 m_Mute;
-	uint8 m_Reserved[15];
+	uint8 m_aReserved[15];
 	XM_Sample m_aSamples[32];
 };
-
-#pragma pack(pop)
 
 // ----------------------------------------------------------------
 // Function:	XM_ComputeEnvelopeTable
@@ -219,7 +215,7 @@ static bool XM_LoadPattern(FReader& rStream, FModulePattern& rPattern, int nChan
 	F_MOD_HANDLE_IO(rStream.ReadLE(PatternDataSize));
 
 	if (PatternHeaderSize > MIN_HEADER_SIZE)
-		F_MOD_HANDLE_IO(rStream.Seek(F_SEEK_CURRENT, PatternHeaderSize - MIN_HEADER_SIZE));
+		F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::CURRENT, PatternHeaderSize - MIN_HEADER_SIZE));
 
 	if (PatternDataSize > 0)
 	{
@@ -300,7 +296,7 @@ static bool XM_LoadInstrument(FReader& rStream, FModuleInstrument& rInstrument, 
 	// Not sure what this means but at least one module had this
 	if (XMInstrument.m_HeaderSize == 0)
 	{
-		F_MOD_HANDLE_IO(rStream.Seek(F_SEEK_CURRENT, -4));
+		F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::CURRENT, -4));
 		return true;
 	}
 
@@ -312,12 +308,67 @@ static bool XM_LoadInstrument(FReader& rStream, FModuleInstrument& rInstrument, 
 	}
 
 	// Read header
+	// Use a temporary memory stream to read the header because the header size is serialized and does not necessarily match the struct
+	FMemoryWriter HeaderWriter;
 	const int HeaderReadSize = XMInstrument.m_HeaderSize - 4;
 	if (HeaderReadSize > 0)
-		F_MOD_HANDLE_IO(rStream.Read(&XMInstrument.m_aName, HeaderReadSize) == HeaderReadSize);
+		F_MOD_HANDLE_IO(rStream.Pipe(HeaderWriter, HeaderReadSize) == HeaderReadSize);
 
-	// Byte swap
-	FByteSwapLEtoCPU(XMInstrument.m_nSamples);
+	FMemoryReader HeaderReader(HeaderWriter);
+	HeaderReader.ReadNE(XMInstrument.m_aName);
+	HeaderReader.ReadLE(XMInstrument.m_Type);
+	HeaderReader.ReadLE(XMInstrument.m_nSamples);
+	HeaderReader.ReadLE(XMInstrument.m_SampleHeaderSize);
+	HeaderReader.ReadLE(XMInstrument.m_aNoteToSample);
+
+	for (int i = 0; i < 12; i++)
+	{
+		HeaderReader.ReadLE(XMInstrument.m_aVolumeEnvelopePoints[i].x);
+		HeaderReader.ReadLE(XMInstrument.m_aVolumeEnvelopePoints[i].y);
+	}
+
+	for (int i = 0; i < 12; i++)
+	{
+		HeaderReader.ReadLE(XMInstrument.m_aPanningEnvelopePoints[i].x);
+		HeaderReader.ReadLE(XMInstrument.m_aPanningEnvelopePoints[i].y);
+	}
+	
+	HeaderReader.ReadLE(XMInstrument.m_nVolumeEnvelopePoints);
+	HeaderReader.ReadLE(XMInstrument.m_nPanningEnvelopePoints);
+	HeaderReader.ReadLE(XMInstrument.m_VolumeSustainPoint);
+	HeaderReader.ReadLE(XMInstrument.m_VolumeLoopStartPoint);
+	HeaderReader.ReadLE(XMInstrument.m_VolumeLoopEndPoint);
+	HeaderReader.ReadLE(XMInstrument.m_PanningSustainPoint);
+	HeaderReader.ReadLE(XMInstrument.m_PanningLoopStartPoint);
+	HeaderReader.ReadLE(XMInstrument.m_PanningLoopEndPoint);
+	HeaderReader.ReadLE(XMInstrument.m_VolumeEnvelopeType);
+	HeaderReader.ReadLE(XMInstrument.m_PanningEnvelopeType);
+	HeaderReader.ReadLE(XMInstrument.m_VibratoType);
+	HeaderReader.ReadLE(XMInstrument.m_VibratoSweep);
+	HeaderReader.ReadLE(XMInstrument.m_VibratoDepth);
+	HeaderReader.ReadLE(XMInstrument.m_VibratoRate);
+	HeaderReader.ReadLE(XMInstrument.m_FadeOut);
+	HeaderReader.ReadLE(XMInstrument.m_MIDIOn);
+	HeaderReader.ReadLE(XMInstrument.m_MIDIChannel);
+	HeaderReader.ReadLE(XMInstrument.m_MIDIProgram);
+	HeaderReader.ReadLE(XMInstrument.m_MIDIBend);
+	HeaderReader.ReadLE(XMInstrument.m_Mute);
+	HeaderReader.ReadNE(XMInstrument.m_aReserved);
+
+	for (int i = 0; i < 32; i++)
+	{
+		XM_Sample& rXMSample = XMInstrument.m_aSamples[i];
+		HeaderReader.ReadLE(rXMSample.m_DataLength);
+		HeaderReader.ReadLE(rXMSample.m_LoopStart);
+		HeaderReader.ReadLE(rXMSample.m_LoopLength);
+		HeaderReader.ReadLE(rXMSample.m_Volume);
+		HeaderReader.ReadLE(rXMSample.m_FineTune);
+		HeaderReader.ReadLE(rXMSample.m_Flags);
+		HeaderReader.ReadLE(rXMSample.m_Panning);
+		HeaderReader.ReadLE(rXMSample.m_RelativeNote);
+		HeaderReader.ReadLE(rXMSample.m_Reserved);
+		HeaderReader.ReadNE(rXMSample.m_aName);
+	}
 
 	// 32 samples is the max
 	if (XMInstrument.m_nSamples > 32)
@@ -337,18 +388,6 @@ static bool XM_LoadInstrument(FReader& rStream, FModuleInstrument& rInstrument, 
 	// Read samples
 	if (XMInstrument.m_nSamples > 0)
 	{
-		// Byte swap
-		FByteSwapLEtoCPU(XMInstrument.m_SampleHeaderSize);
-		FByteSwapLEtoCPU(XMInstrument.m_FadeOut);
-
-		for (int i = 0; i < 12; i++)
-		{
-			FByteSwapLEtoCPU(XMInstrument.m_aVolumeEnvelopePoints[i].x);
-			FByteSwapLEtoCPU(XMInstrument.m_aVolumeEnvelopePoints[i].y);
-			FByteSwapLEtoCPU(XMInstrument.m_aPanningEnvelopePoints[i].x);
-			FByteSwapLEtoCPU(XMInstrument.m_aPanningEnvelopePoints[i].y);
-		}
-
 		// Copy some data from XM instrument to internal instrument
 		FMemory::Copy(rInstrument.m_aNoteToSample, XMInstrument.m_aNoteToSample, 96);
 		rInstrument.m_VolumeEnvelope.m_Flags = XMInstrument.m_VolumeEnvelopeType;
@@ -411,11 +450,7 @@ static bool XM_LoadInstrument(FReader& rStream, FModuleInstrument& rInstrument, 
 			XM_Sample& rXMSample = XMInstrument.m_aSamples[j];
 
 			// Read sample
-			F_MOD_HANDLE_IO(rStream.Read(rXMSample));
-
-			FByteSwapLEtoCPU(rXMSample.m_DataLength);
-			FByteSwapLEtoCPU(rXMSample.m_LoopStart);
-			FByteSwapLEtoCPU(rXMSample.m_LoopLength);
+			F_MOD_HANDLE_IO(rStream.ReadNE(rXMSample));
 
 			FModuleSample& rSample = rInstrument.GetSample(j);
 
@@ -525,19 +560,22 @@ bool FModuleSong::LoadXM(FReader& rStream, const FModulePreferences&, FModuleInf
 {
 	// Read header
 	XM_Header Header;
-	F_MOD_HANDLE_IO(rStream.Read(Header));
-
-	FByteSwapLEtoCPU(Header.m_Dummy1A);
-	FByteSwapLEtoCPU(Header.m_Version);
-	FByteSwapLEtoCPU(Header.m_HeaderSize);
-	FByteSwapLEtoCPU(Header.m_nOrders);
-	FByteSwapLEtoCPU(Header.m_RestartPosition);
-	FByteSwapLEtoCPU(Header.m_nChannels);
-	FByteSwapLEtoCPU(Header.m_nPatterns);
-	FByteSwapLEtoCPU(Header.m_nInstruments);
-	FByteSwapLEtoCPU(Header.m_Flags);
-	FByteSwapLEtoCPU(Header.m_Speed);
-	FByteSwapLEtoCPU(Header.m_Tempo);
+	F_MOD_HANDLE_IO(
+		rStream.ReadNE(Header.m_aIdentifier) &&
+		rStream.ReadNE(Header.m_aSongName) &&
+		rStream.ReadLE(Header.m_Dummy1A) &&
+		rStream.ReadNE(Header.m_aTrackerName) &&
+		rStream.ReadLE(Header.m_Version) &&
+		rStream.ReadLE(Header.m_HeaderSize) &&
+		rStream.ReadLE(Header.m_nOrders) &&
+		rStream.ReadLE(Header.m_RestartPosition) &&
+		rStream.ReadLE(Header.m_nChannels) &&
+		rStream.ReadLE(Header.m_nPatterns) &&
+		rStream.ReadLE(Header.m_nInstruments) &&
+		rStream.ReadLE(Header.m_Flags) &&
+		rStream.ReadLE(Header.m_Speed) &&
+		rStream.ReadLE(Header.m_Tempo)
+	);
 
 	// Check identifier
 	if (FStringTools::Compare(Header.m_aIdentifier, "Extended Module: ", sizeof(Header.m_aIdentifier)))
@@ -578,7 +616,7 @@ bool FModuleSong::LoadXM(FReader& rStream, const FModulePreferences&, FModuleInf
 	}
 
 	// Read pattern orders
-	F_MOD_HANDLE_IO(rStream.ReadArray(m_aOrders, 256));
+	F_MOD_HANDLE_IO(rStream.ReadArrayNE(m_aOrders, 256));
 
 	// Count used patterns
 	int nUsedPatterns = 0;
@@ -590,7 +628,7 @@ bool FModuleSong::LoadXM(FReader& rStream, const FModulePreferences&, FModuleInf
 
 	// Load patterns
 	{
-		F_MOD_HANDLE_IO(rStream.Seek(F_SEEK_BEGIN, 60 + Header.m_HeaderSize));
+		F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::BEGIN, 60 + Header.m_HeaderSize));
 
 		AllocatePatterns(FMax((int)Header.m_nPatterns, nUsedPatterns));
 
