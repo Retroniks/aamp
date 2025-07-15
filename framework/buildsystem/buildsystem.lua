@@ -473,6 +473,7 @@ function BuildSystem:GatherBuildInfo(target, config)
 	end
 
 	-- Setup config
+	config.output_directory = ".bam/" .. config.name .. "/" .. target.name
 	config.settings = target.settings:Copy()
 	config.settings.config_ext = ""
 
@@ -500,7 +501,7 @@ function BuildSystem:GatherBuildInfo(target, config)
 			unit:Patch(settings, target, config)
 			unit:PatchLocal(settings, target, config)
 
-			-- Gather executable path
+			-- Gather executable pathnames
 			if unit.target_name ~= "" then
 				local executable_pathname = IntermediateOutputExe(target, config)(settings, unit.target_name)
 				if unit.post_copy and next(unit.post_copy) then
@@ -516,6 +517,7 @@ function BuildSystem:GatherBuildInfo(target, config)
 					table.insert(build_info.defines, v)
 				end
 			end
+
 			-- Gather include paths
 			for i,v in ipairs(settings.cc.includes) do
 				local include_path = PathJoin(PathUtil.GetWorkingDirectory(), v)

@@ -144,8 +144,6 @@ end
 --				automatic - true if unit is added as a dependency
 -- -----------------------------------------------------------------
 function NewUnit(path, automatic)
-	local output_directory = PathJoin(PathUtil.GetWorkspacePathRelative(), "artifacts")
-
 	local unit = {
 		path = path,
 		automatic = automatic == true,
@@ -155,7 +153,7 @@ function NewUnit(path, automatic)
 		shared_library = false,
 		working_directory = "",
 		deoptimized_configs = {},
-		post_copy = { output_directory },
+		post_copy = {},
 
 		dependencies = {},
 
