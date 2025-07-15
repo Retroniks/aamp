@@ -216,6 +216,8 @@ local function GenerateVSCodeMS_Tasks(workspace_path, vscode_path, project)
 			"type": "shell",
 			"command": "%s",
 			"args": [
+				"-r",
+				"sc",
 				"-s",
 				"%s",
 				"config=${input:configName}",
