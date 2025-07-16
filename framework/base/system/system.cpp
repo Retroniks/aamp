@@ -5,6 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <ctime>
+#include <cstdio>
 #include <framework/base/io/file.h>
 #include <framework/base/container/path.h>
 #include "system.h"
@@ -42,6 +43,11 @@ F_ASSERT_STATIC(sizeof(float64) == 8);
 // ----------------------------------------------------------------
 FSystem::FSystem()
 {
+	// Default to unbuffered stdout
+	// Stdout in some cases defaults to fully buffered which is just confusing, especially during debugging or crashes
+	// On the other hand line buffering makes no sense since almost all prints contain newlines so we might as well disable it
+	setvbuf(stdout, NULL, _IONBF, BUFSIZ);
+
 	// First attempt to initialize target platform
 	PlatformInitialize();
 

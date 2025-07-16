@@ -73,8 +73,6 @@ public:
 	void ResetCursor();
 	// Clear the console screen
 	void ClearScreen();
-	// Flush the console output buffer
-	void Flush();
 
 	// Set the cursor column (horizontal position)
 	void SetCursorColumn(int x);

@@ -155,7 +155,7 @@ private:
 	void PlatformInitialize();
 	// Initializes target platform, called after PlatformInitialize
 	void PlatformInitialize2();
-	// Initializes target platform, called after PlatformInitialize3
+	// Initializes target platform, called after PlatformInitialize2
 	void PlatformInitialize3();
 	// Finalizes target platform
 	void PlatformFinalize();

@@ -94,15 +94,6 @@ void FConsoleApplication::ClearScreen()
 }
 
 // ----------------------------------------------------------------
-// Function:	Flush
-// Description: N/A
-// ----------------------------------------------------------------
-void FConsoleApplication::Flush()
-{
-	fflush(stdout);
-}
-
-// ----------------------------------------------------------------
 // Function:	SetCursorColumn
 // Description: N/A
 // ----------------------------------------------------------------
