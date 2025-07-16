@@ -816,7 +816,7 @@ public:
 		const int Period = ComputeFinalPeriod();
 
 		if (m_pSong->HasFormatFlag(FLAG_LINEAR_FREQUENCY_TABLE))
-			return FModuleUtil::ms_aXMLinearFreqTable[Period % 768] >> (Period / 768);
+			return FModuleUtil::ms_aXMLinearFreqTable[Period % 768] >> (Period / 768 & 31);
 		else
 			return 8363*1712 / Period;
 	}
