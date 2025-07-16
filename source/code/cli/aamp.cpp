@@ -889,8 +889,6 @@ void AMoudlePlayerApp::PrintPlayback()
 			m_LastPrintedPan[iChannel] = PrintedVoicePan;
 		}
 	}
-
-	Flush();
 }
 
 // ----------------------------------------------------------------
