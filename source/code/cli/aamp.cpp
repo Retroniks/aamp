@@ -177,7 +177,7 @@ int AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
 	}
 
 	FThreadLogger LogSupress(LogSuppressFlags);
-	FScopeLog LogSupressScope(&LogSupress);
+	FScopeLogger LogSupressScope(&LogSupress);
 
 	PrintHeading(true, false);
 	print("\nLoading...\n");
@@ -486,7 +486,7 @@ void AMoudlePlayerApp::RenderingThreadMain(FThread*, void* pData)
 bool AMoudlePlayerApp::PlaySong()
 {
 	FThreadLogger ThreadLogger(LogSuppressFlags);
-	FScopeLog ScopeThreadLogger(&ThreadLogger);
+	FScopeLogger ScopeThreadLogger(&ThreadLogger);
 
 	F_CRITICAL_SECTION_SCOPE(m_RenderingMutex);
 
@@ -934,7 +934,7 @@ int AMoudlePlayerApp::RunRegressionTests()
 		FModuleSong Song;
 		FThreadLogger LoadLog(FThreadLogger::SUPRESS_INFO | FThreadLogger::SUPRESS_WARNING | FThreadLogger::SUPRESS_ERROR);
 		{
-			FScopeLog ScopeLog(&LoadLog);
+			FScopeLogger ScopeLogger(&LoadLog);
 			FBlockFileReader File(Filename);
 			bSongLoaded = Song.Load(File, Preferences, &Info);
 		}
@@ -1092,7 +1092,7 @@ int AMoudlePlayerApp::RunLoadTests()
 		bool bSongLoaded;
 		FThreadLogger LoadLog(FThreadLogger::SUPRESS_INFO | FThreadLogger::SUPRESS_WARNING | FThreadLogger::SUPRESS_ERROR);
 		{
-			FScopeLog ScopeLog(&LoadLog);
+			FScopeLogger ScopeLogger(&LoadLog);
 			FBlockFileReader File(Filename);
 			bSongLoaded = Song.Load(File, Preferences, &Info);
 		}
