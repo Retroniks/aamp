@@ -9,36 +9,36 @@
 #include <framework/base/concurrency/mutex.h>
 
 static FMutex s_LogMutex;
-static FArray<FLog::LCallback*> s_LogCallbacks;
+static FArray<FLogger*> s_Loggers;
 
 // ----------------------------------------------------------------
-// Function:	AddCallback
+// Function:	AddLogger
 // Description: N/A
 // ----------------------------------------------------------------
-void FLog::AddCallback(LCallback* pCallback)
+void FLog::AddLogger(FLogger* pLogger)
 {
 	F_CRITICAL_SECTION_SCOPE(s_LogMutex);
-	s_LogCallbacks.PushBack(pCallback);
+	s_Loggers.PushBack(pLogger);
 }
 
 // ----------------------------------------------------------------
-// Function:	RemoveCallback
+// Function:	RemoveLogger
 // Description: N/A
 // ----------------------------------------------------------------
-void FLog::RemoveCallback(LCallback* pCallback)
+void FLog::RemoveLogger(FLogger* pLogger)
 {
 	F_CRITICAL_SECTION_SCOPE(s_LogMutex);
-	s_LogCallbacks.Remove(pCallback);
+	s_Loggers.Remove(pLogger);
 }
 
 // ----------------------------------------------------------------
-// Function:	RemoveAllCallbacks
+// Function:	RemoveAllLoggers
 // Description: N/A
 // ----------------------------------------------------------------
-void FLog::RemoveAllCallbacks()
+void FLog::RemoveAllLoggers()
 {
 	F_CRITICAL_SECTION_SCOPE(s_LogMutex);
-	s_LogCallbacks.ClearAndDeallocate();
+	s_Loggers.ClearAndDeallocate();
 }
 
 // ----------------------------------------------------------------
@@ -49,7 +49,7 @@ void FLog::Print(const char* pFormat, ...)
 {
 	va_list ArgList;
 	va_start(ArgList, pFormat);
-	InternalPrint(nullptr, pFormat, ArgList, &LCallback::OnPrint, false);
+	InternalPrint(nullptr, pFormat, ArgList, &FLogger::OnPrint, false);
 	va_end(ArgList);
 }
 
@@ -63,7 +63,7 @@ void FLog::Info(const char* pFormat, ...)
 
 	va_list ArgList;
 	va_start(ArgList, pFormat);
-	InternalPrint("[INFO] ", pFormat, ArgList, &LCallback::OnInfo, true);
+	InternalPrint("[INFO] ", pFormat, ArgList, &FLogger::OnInfo, true);
 	va_end(ArgList);
 }
 
@@ -78,7 +78,7 @@ void FLog::DebugInfo(const char* pFormat, ...)
 #ifdef F_DEBUG
 	va_list ArgList;
 	va_start(ArgList, pFormat);
-	InternalPrint("[DEBUG] ", pFormat, ArgList, &LCallback::OnInfo, true);
+	InternalPrint("[DEBUG] ", pFormat, ArgList, &FLogger::OnInfo, true);
 	va_end(ArgList);
 #endif
 }
@@ -93,7 +93,7 @@ void FLog::Warning(const char* pFormat, ...)
 
 	va_list ArgList;
 	va_start(ArgList, pFormat);
-	InternalPrint("[WARNING] ", pFormat, ArgList, &LCallback::OnWarning, true);
+	InternalPrint("[WARNING] ", pFormat, ArgList, &FLogger::OnWarning, true);
 	va_end(ArgList);
 }
 
@@ -107,7 +107,7 @@ void FLog::Error(const char* pFormat, ...)
 
 	va_list ArgList;
 	va_start(ArgList, pFormat);
-	InternalPrint("[ERROR] ", pFormat, ArgList, &LCallback::OnError, true);
+	InternalPrint("[ERROR] ", pFormat, ArgList, &FLogger::OnError, true);
 	va_end(ArgList);
 
 	//if (FSystem::IsDebuggerPresent())
@@ -124,7 +124,7 @@ void FLog::FatalError(const char* pFormat, ...)
 
 	va_list ArgList;
 	va_start(ArgList, pFormat);
-	InternalPrint("[FATAL ERROR] ", pFormat, ArgList, &LCallback::OnError, true);
+	InternalPrint("[FATAL ERROR] ", pFormat, ArgList, &FLogger::OnError, true);
 	va_end(ArgList);
 
 	if (FSystem::IsDebuggerPresent())
@@ -135,15 +135,13 @@ void FLog::FatalError(const char* pFormat, ...)
 // Function:	InternalPrint
 // Description: N/A
 // ----------------------------------------------------------------
-void FLog::InternalPrint(const char* pPrefix, const char* pFormat, va_list ArgList, bool (LCallback::*pfnCallback)(const char*), bool bAppendNewline)
+void FLog::InternalPrint(const char* pPrefix, const char* pFormat, va_list ArgList, bool (FLogger::*pfnLogger)(const char*), bool bAppendNewline)
 {
 	constexpr int BufferSize = 4096;
-	constinit static char pBuffer[BufferSize];
+	constinit thread_local char pBuffer[BufferSize];
 
 	const int PrefixLength = pPrefix ? FMin(FStringTools::Length(pPrefix), BufferSize - 1) : 0;
 	int iCursor = 0;
-
-	F_CRITICAL_SECTION_SCOPE(s_LogMutex);
 
 	// Make empty string
 	pBuffer[0] = 0;
@@ -175,15 +173,22 @@ void FLog::InternalPrint(const char* pPrefix, const char* pFormat, va_list ArgLi
 		}
 	}
 
-	// Print
-	if (s_LogCallbacks.IsNonEmpty())
+	// Logger Loggers
 	{
-		for (int i = s_LogCallbacks.GetNum(); i--;)
+		F_CRITICAL_SECTION_SCOPE(s_LogMutex);
+		if (s_Loggers.IsNonEmpty())
 		{
-			if (!(s_LogCallbacks[i]->*pfnCallback)(pBuffer))
-				return;
+			for (int i = s_Loggers.GetNum(); i--;)
+			{
+				if (!(s_Loggers[i]->*pfnLogger)(pBuffer))
+				{
+					// Line was filtered out by this logger
+					return;
+				}
+			}
 		}
 	}
 
+	// System trace
 	FSystem::Trace(pBuffer);
 }

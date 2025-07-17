@@ -12,7 +12,7 @@
 // Class:		FThreadLogger
 // Description: N/A
 // ----------------------------------------------------------------
-class FThreadLogger : public FLog::LCallback
+class FThreadLogger : public FLogger
 {
 public:
 	enum

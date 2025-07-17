@@ -33,7 +33,7 @@ FApplication::~FApplication()
 {
 	PlatformFinalize();
 
-	FLog::RemoveCallback(&m_FileLogger);
+	FLog::RemoveLogger(&m_FileLogger);
 }
 
 // ----------------------------------------------------------------
@@ -163,5 +163,5 @@ void FApplication::CreateFileLogger(const char* pExePath)
 	LogPath.SetFileExtension("log");
 
 	if (m_FileLogger.Open(LogPath))
-		FLog::AddCallback(&m_FileLogger);
+		FLog::AddLogger(&m_FileLogger);
 }

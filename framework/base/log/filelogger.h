@@ -12,7 +12,7 @@
 // Class:		FFileLogger
 // Description: N/A
 // ----------------------------------------------------------------
-class FFileLogger : public FLog::LCallback
+class FFileLogger : public FLogger
 {
 public:
 	bool Open(const FString& Filename);

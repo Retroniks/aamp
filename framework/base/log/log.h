@@ -9,22 +9,26 @@
 #include <stdarg.h>
 
 // ----------------------------------------------------------------
+// Class:		FLogger
+// Description: Logger base class
+// ----------------------------------------------------------------
+class FLogger
+{
+public:
+	virtual ~FLogger() { }
+	virtual bool OnPrint(const char*) { return true; }
+	virtual bool OnInfo(const char*) { return true; }
+	virtual bool OnWarning(const char*) { return true; }
+	virtual bool OnError(const char*) { return true; }
+};
+
+// ----------------------------------------------------------------
 // Class:		FLog
 // Description: Program wide logging
 // ----------------------------------------------------------------
 class FLog
 {
 public:
-	class LCallback
-	{
-	public:
-		virtual ~LCallback() { }
-		virtual bool OnPrint(const char*) { return true; }
-		virtual bool OnInfo(const char*) { return true; }
-		virtual bool OnWarning(const char*) { return true; }
-		virtual bool OnError(const char*) { return true; }
-	};
-
 	// Log text
 	static void Print(const char* pFormat, ...);
 	// Log info
@@ -42,24 +46,30 @@ public:
 	// Log fatal error with condition
 	static void FatalErrorIf(bool bCondition, const char* pFormat, ...) { if (bCondition) FatalError(pFormat); }
 
-	static void AddCallback(LCallback*);
-	static void RemoveCallback(LCallback*);
-	static void RemoveAllCallbacks();
+	// Add logger
+	static void AddLogger(FLogger*);
+	// Remove logger
+	static void RemoveLogger(FLogger*);
+	// Remove all added loggers
+	static void RemoveAllLoggers();
 
 private:
-	static void InternalPrint(const char* pPrefix, const char* pFormat, va_list ArgList, bool (LCallback::*pfnCallback)(const char*), bool bAppendNewline);
+	static void InternalPrint(const char* pPrefix, const char* pFormat, va_list ArgList, bool (FLogger::*pfnCallback)(const char*), bool bAppendNewline);
 };
 
 // ----------------------------------------------------------------
-// Class:		FScopeLog
+// Class:		FScopeLogger
 // Description: N/A
 // ----------------------------------------------------------------
-class FScopeLog
+class FScopeLogger
 {
 public:
-	FScopeLog(FLog::LCallback* pCallback) : m_pCallback(pCallback) { FLog::AddCallback(m_pCallback);  }
-	~FScopeLog() { FLog::RemoveCallback(m_pCallback); }
+	FScopeLogger() = delete;
+	FScopeLogger(FScopeLogger&&) = delete;
+	FScopeLogger(const FScopeLogger&) = delete;
+	FScopeLogger(FLogger* pLogger) : m_pLogger(pLogger) { FLog::AddLogger(m_pLogger);  }
+	~FScopeLogger() { FLog::RemoveLogger(m_pLogger); }
 
 private:
-	FLog::LCallback* m_pCallback;
+	FLogger* m_pLogger;
 };
