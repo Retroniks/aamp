@@ -112,8 +112,10 @@ public:
 	// Returns the global system instance
 	static FSystem& GetInstance();
 
-	// Trace message (stdout and loggers)
-	static void Trace(const char* pMsg);
+	// Trace message to stdout and debugger
+	static void Trace(const char* pMessage);
+	// Trace message to stdout and debugger. Use this function if the string length is known beforehand
+	static void Trace(const char* pMessage, int Length);
 
 	// Capture current stack trace
 	static FStackTrace StackTraceCapture();

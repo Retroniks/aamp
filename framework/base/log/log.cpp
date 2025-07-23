@@ -138,49 +138,56 @@ void FLog::FatalError(const char* pFormat, ...)
 void FLog::InternalPrint(const char* pPrefix, const char* pFormat, va_list ArgList, bool (FLogger::*pfnLogger)(const char*), bool bAppendNewline)
 {
 	constexpr int BufferSize = 4096;
-	constinit thread_local char pBuffer[BufferSize];
+	constinit thread_local char aBuffer[BufferSize];
 
 	const int PrefixLength = pPrefix ? FMin(FStringTools::Length(pPrefix), BufferSize - 1) : 0;
-	int iCursor = 0;
+	int Cursor = 0;
 
 	// Make empty string
-	pBuffer[0] = 0;
+	aBuffer[0] = 0;
 
-	// Prepend prefix
+	// Prepend prefix and format string
 	if (pPrefix)
 	{
-		FStringTools::Concat(pBuffer, pPrefix, BufferSize - 1);
-		iCursor += PrefixLength;
-		iCursor += FStringTools::FormatArgList(pBuffer + PrefixLength, FMax(0, BufferSize - PrefixLength), pFormat, ArgList);
+		FStringTools::Concat(aBuffer, pPrefix, BufferSize - 1);
+		Cursor += PrefixLength;
+		Cursor += FStringTools::FormatArgList(aBuffer + PrefixLength, FMax(0, BufferSize - PrefixLength), pFormat, ArgList);
 	}
 	else
 	{
-		iCursor += FStringTools::FormatArgList(pBuffer, BufferSize, pFormat, ArgList);
+		Cursor += FStringTools::FormatArgList(aBuffer, BufferSize, pFormat, ArgList);
 	}
 
 	// Append newline
 	if (bAppendNewline)
 	{
-		if (iCursor < BufferSize - 1)
+		if (Cursor < BufferSize - 1)
 		{
-			pBuffer[iCursor++] = '\n';
-			pBuffer[iCursor++] = 0;
+			aBuffer[Cursor++] = '\n';
+			aBuffer[Cursor] = 0;
 		}
 		else
 		{
-			pBuffer[BufferSize - 2] = '\n';
-			pBuffer[BufferSize - 1] = 0;
+			// Overwrite last two characters
+			aBuffer[BufferSize - 2] = '\n';
+			aBuffer[BufferSize - 1] = 0;
+
+			// Ensure truncation flag is set
+			Cursor++; 
 		}
 	}
 
-	// Logger Loggers
+	const bool bTruncated = Cursor >= BufferSize;
+	const int Length = FMin(Cursor, BufferSize - 1);
+
+	// Process loggers
 	{
 		F_CRITICAL_SECTION_SCOPE(s_LogMutex);
 		if (s_Loggers.IsNonEmpty())
 		{
 			for (int i = s_Loggers.GetNum(); i--;)
 			{
-				if (!(s_Loggers[i]->*pfnLogger)(pBuffer))
+				if (!(s_Loggers[i]->*pfnLogger)(aBuffer))
 				{
 					// Line was filtered out by this logger
 					return;
@@ -190,5 +197,9 @@ void FLog::InternalPrint(const char* pPrefix, const char* pFormat, va_list ArgLi
 	}
 
 	// System trace
-	FSystem::Trace(pBuffer);
+	FSystem::Trace(aBuffer, Length);
+
+	// Warn if log message was truncated
+	if (bTruncated)
+		FLog::Warning("Previous log message truncated");
 }

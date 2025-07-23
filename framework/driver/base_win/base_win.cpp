@@ -72,10 +72,26 @@ void FSystem::PlatformFinalize2()
 // Function:	Trace
 // Description: N/A
 // ----------------------------------------------------------------
-void FSystem::Trace(const char* pMsg)
+void FSystem::Trace(const char* pMessage)
 {
-	fputs(pMsg, stdout);
-	OutputDebugStringA(pMsg);
+	// Write to stdout
+	fputs(pMessage, stdout);
+
+	// Write to debug output
+	OutputDebugStringA(pMessage);
+}
+
+// ----------------------------------------------------------------
+// Function:	Trace
+// Description: N/A
+// ----------------------------------------------------------------
+void FSystem::Trace(const char* pMessage, int Length)
+{
+	// Write to stdout
+	fwrite(pMessage, 1, Length, stdout);
+
+	// Write to debug output
+	OutputDebugStringA(pMessage);
 }
 
 // ----------------------------------------------------------------
