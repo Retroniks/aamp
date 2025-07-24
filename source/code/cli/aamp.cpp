@@ -1081,7 +1081,7 @@ int AMoudlePlayerApp::RunRegressionTests()
 int AMoudlePlayerApp::RunLoadTests()
 {
 	FBlockFileWriter LogFile("load_test.log");
-	FScopeLogTimer Timer(nullptr, "\nFinished in %s\n");
+	FScopeLogTimer Timer(nullptr, "Finished in %s\n");
 
 	FModuleInfo Info;
 	FModuleSong Song;
@@ -1144,6 +1144,8 @@ int AMoudlePlayerApp::RunLoadTests()
 			}
 		}
 	}
+
+	printf("\n%d modules failed to load\n", nFailed);
 
 	return nFailed == 0 ? 0 : 1;
 }
