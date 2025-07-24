@@ -20,6 +20,7 @@ BuildSystem:AddConfig("debug-optimized", "buildsystem/config/config_debug_optimi
 
 if family == "unix" then
 	BuildSystem:AddConfig("debug-sanitize-address", "buildsystem/config/config_debug_sanitize_address.lua")
+	BuildSystem:AddConfig("debug-sanitize-memory", "buildsystem/config/config_debug_sanitize_memory.lua")
 	BuildSystem:AddConfig("debug-sanitize-thread", "buildsystem/config/config_debug_sanitize_thread.lua")
 	BuildSystem:AddConfig("debug-sanitize-undefined", "buildsystem/config/config_debug_sanitize_undefined.lua")
 end
