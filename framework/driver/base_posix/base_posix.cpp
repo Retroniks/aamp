@@ -160,7 +160,7 @@ bool FFileSystem::Walk(const FPath& BasePath, const FString& Pattern, bool bRecu
 		if (FullPathAndPattern.IsDirectoryPath())
 			FullPathAndPattern.SetFilename("*");
 
-		glob_t GlobResult;
+		glob_t GlobResult{};
 		glob(FullPathAndPattern.GetPtr(), GLOB_TILDE, 0, &GlobResult);
 
 		for (int i = 0; i < GlobResult.gl_pathc; i++)
