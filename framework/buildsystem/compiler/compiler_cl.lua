@@ -4,5 +4,5 @@
 -- -----------------------------------------------------------------
 function SetCompilerCL(settings)
 	SetDriversCL(settings)
-	rawset(settings, "compiler", "cl")
+	settings.compiler = "cl"
 end

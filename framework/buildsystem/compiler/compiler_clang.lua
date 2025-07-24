@@ -22,5 +22,5 @@ end
 function SetCompilerClang(settings)
 	SetDriversClang(settings)
 	settings.link.Driver = CustomDriverGCC_Link
-	rawset(settings, "compiler", "clang")
+	settings.compiler = "clang"
 end

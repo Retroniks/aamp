@@ -345,6 +345,22 @@ local function GetUnitsToBuild(units)
 end
 
 -- -----------------------------------------------------------------
+-- Function:	NewSettings
+-- Description: Create a new settings object with default values
+-- -----------------------------------------------------------------
+function BuildSystem:NewSettings()
+	local settings = NewSettings()
+	settings.debug = 0 -- Not used but set internally by bam, so clear it
+	settings.optimize = 0 -- Not used but set internally by bam, so clear it
+	settings.config_ext = ""
+
+	rawset(settings, "compiler", "<unassigned>")
+	rawset(settings, "source_dependencies", NewFlagTable())
+
+	return settings
+end
+
+-- -----------------------------------------------------------------
 -- Function:	BuildUnits
 -- Description: Builds all units in the build system
 -- -----------------------------------------------------------------
@@ -371,11 +387,8 @@ function BuildSystem:BuildUnits()
 	for _,t in ipairs(input_target_array) do
 		-- Setup target
 		local target = self.targets[t]
-		target.settings = NewSettings()
-		target.settings.config_ext = ""
-		target.settings.optimize = 0 -- Not used but set internally by bam, so clear it
-		target.settings.debug = 0 -- Not used but set internally by bam, so clear it
-	
+		target.settings = self:NewSettings()
+
 		for _,hook in ipairs(target.hooks) do
 			hook.Execute(target)
 		end
@@ -463,10 +476,7 @@ function BuildSystem:GatherBuildInfo(target, config)
 	print = function() end
 
 	-- Setup target
-	target.settings = NewSettings()
-	target.settings.config_ext = ""
-	target.settings.optimize = 0 -- Not used but set internally by bam, so clear it
-	target.settings.debug = 0 -- Not used but set internally by bam, so clear it
+	target.settings = self:NewSettings()
 
 	for _,hook in ipairs(target.hooks) do
 		hook.Execute(target)

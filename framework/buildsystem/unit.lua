@@ -62,7 +62,7 @@ local function DefaultBuild(self, settings)
 	local cpp_src = CollectRecursive(PathJoin(self.path, "*.cpp"))
 	local output = nil
 
-	if next(c_src) ~= nil or next(cpp_src) ~= nil then
+	if next(c_src) or next(cpp_src) then
 		local obj = Compile(settings, c_src, cpp_src)
 		if self.static_library then
 			output = StaticLibrary(settings, self.path, obj)
@@ -70,6 +70,16 @@ local function DefaultBuild(self, settings)
 			output = SharedLibrary(settings, self.path, obj)
 		elseif self.executable then
 			output = Link(settings, self.target_name, obj)
+		end
+
+		-- Add global source dependencies
+		if next(settings.source_dependencies) then
+			for _,source_file in ipairs(TableFlatten(c_src)) do
+				AddDependency(source_file, settings.source_dependencies)
+			end
+			for _,source_file in ipairs(TableFlatten(cpp_src)) do
+				AddDependency(source_file, settings.source_dependencies)
+			end
 		end
 	end
 
