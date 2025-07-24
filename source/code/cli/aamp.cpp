@@ -267,11 +267,16 @@ void AMoudlePlayerApp::Finalize()
 
 	// Destroy player
 	m_Player.Reset();
-	// Destroy audio driver
-	m_AudioDriver.Reset();
 
-	PrintHeading(true, true);
-	ResetCursor();
+	// Destroy audio driver
+	if (m_AudioDriver)
+	{
+		m_AudioDriver.Reset();
+
+		// Only print heading if successfully initialized
+		PrintHeading(true, true);
+		ResetCursor();
+	}
 }
 
 // ----------------------------------------------------------------
