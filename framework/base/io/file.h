@@ -16,7 +16,7 @@
 // ----------------------------------------------------------------
 class FFileReader : public FReader
 {
-	F_DISALLOW_COPY_AND_ASSIGN(FFileReader);
+	F_DELETE_COPY_MOVE_ASSIGN(FFileReader);
 
 public:
 	FFileReader();
@@ -66,7 +66,7 @@ private:
 // ----------------------------------------------------------------
 class FFileWriter : public FWriter
 {
-	F_DISALLOW_COPY_AND_ASSIGN(FFileWriter);
+	F_DELETE_COPY_MOVE_ASSIGN(FFileWriter);
 
 public:
 	FFileWriter();

@@ -19,7 +19,7 @@ class FReader;
 // ----------------------------------------------------------------
 class FArchiveReader
 {
-	F_DISALLOW_COPY_AND_ASSIGN(FArchiveReader);
+	F_DELETE_COPY_MOVE_ASSIGN(FArchiveReader);
 
 public:
 	FArchiveReader();
@@ -49,7 +49,7 @@ private:
 // ----------------------------------------------------------------
 class FArchiveWriter
 {
-	F_DISALLOW_COPY_AND_ASSIGN(FArchiveWriter);
+	F_DELETE_COPY_MOVE_ASSIGN(FArchiveWriter);
 
 public:
 	FArchiveWriter();

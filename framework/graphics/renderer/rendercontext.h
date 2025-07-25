@@ -39,7 +39,7 @@ enum
 // ----------------------------------------------------------------
 class UGpuBufferAllocator
 {
-	F_DISALLOW_COPY_AND_ASSIGN(UGpuBufferAllocator);
+	F_DELETE_COPY_MOVE_ASSIGN(UGpuBufferAllocator);
 
 public:
 	UGpuBufferAllocator(FGpuContext*, int VBSize, int IBSize, int CBSize);
@@ -66,7 +66,7 @@ private:
 // ----------------------------------------------------------------
 class FRenderPassContext
 {
-	F_DISALLOW_COPY_AND_ASSIGN(FRenderPassContext);
+	F_DELETE_COPY_MOVE_ASSIGN(FRenderPassContext);
 
 public:
 	FRenderPassContext();

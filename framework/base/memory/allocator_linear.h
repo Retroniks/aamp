@@ -15,7 +15,7 @@
 // ----------------------------------------------------------------
 class FMemoryAllocatorLinear
 {
-	F_DISALLOW_COPY_AND_ASSIGN(FMemoryAllocatorLinear);
+	F_DELETE_COPY_MOVE_ASSIGN(FMemoryAllocatorLinear);
 
 	enum
 	{

@@ -15,7 +15,7 @@
 // ----------------------------------------------------------------
 class FMutex
 {
-	F_DISALLOW_COPY_AND_ASSIGN(FMutex);
+	F_DELETE_COPY_MOVE_ASSIGN(FMutex);
 
 	friend class FCondition;
 
@@ -41,7 +41,7 @@ private:
 // ----------------------------------------------------------------
 class FSpinLock
 {
-	F_DISALLOW_COPY_AND_ASSIGN(FSpinLock);
+	F_DELETE_COPY_MOVE_ASSIGN(FSpinLock);
 
 public:
 	FSpinLock() : m_Lock(0) { }
@@ -64,7 +64,7 @@ private:
 // ----------------------------------------------------------------
 class FCondition
 {
-	F_DISALLOW_COPY_AND_ASSIGN(FCondition);
+	F_DELETE_COPY_MOVE_ASSIGN(FCondition);
 
 public:
 	FCondition();
@@ -90,7 +90,7 @@ private:
 // ----------------------------------------------------------------
 class FEvent
 {
-	F_DISALLOW_COPY_AND_ASSIGN(FEvent);
+	F_DELETE_COPY_MOVE_ASSIGN(FEvent);
 
 public:
 	FEvent() { }
@@ -113,7 +113,7 @@ private:
 template <typename T>
 class FCriticalSectionScope
 {
-	F_DISALLOW_COPY_AND_ASSIGN(FCriticalSectionScope);
+	F_DELETE_COPY_MOVE_ASSIGN(FCriticalSectionScope);
 
 public:
 	F_INLINE FCriticalSectionScope(const T& LockType) : m_LockType(LockType) { m_LockType.Lock(); }

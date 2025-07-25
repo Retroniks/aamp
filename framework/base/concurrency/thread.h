@@ -15,7 +15,7 @@
 // ----------------------------------------------------------------
 class FThread
 {
-	F_DISALLOW_COPY_AND_ASSIGN(FThread);
+	F_DELETE_COPY_MOVE_ASSIGN(FThread);
 
 public:
 	enum class LPriority

@@ -10,8 +10,6 @@
 #define pure									= 0
 // Returns the value of a single bit
 #define F_BIT(i)								(1 << (i))
-// Make the copy constructor and assignment operator private
-#define F_DISALLOW_COPY_AND_ASSIGN(Class)		Class(const Class &) = delete; void operator = (const Class &) = delete;
 // Returns bytes * 1024
 #define F_KIBIBYTES(Bytes)						((Bytes) << 10UL)
 // Returns bytes * 1024 * 1024
@@ -20,6 +18,12 @@
 #define F_STATICARRAYLENGTH(a)					(sizeof(a)/sizeof(*(a)))
 // Defines a four character constant
 #define F_FOURCC(a,b,c,d)						(((a)<<24)|((b)<<16)|((c)<<8)|(d))
+// Make the copy constructor and assignment operator private
+#define F_DELETE_COPY_MOVE_ASSIGN(Class)		\
+	Class(Class &&) = delete;					\
+	Class(const Class &) = delete;				\
+	void operator = (Class &&) = delete;		\
+	void operator = (const Class &) = delete;
 
 // Compiler specifics
 #if defined F_COMPILER_CL

@@ -23,11 +23,11 @@ typedef FSharedPtr<FClass> FClassSP;
 // ----------------------------------------------------------------
 class FClass
 {
-	F_DISALLOW_COPY_AND_ASSIGN(FClass);
+	F_DELETE_COPY_MOVE_ASSIGN(FClass);
 
 public:
-	FClass() { }
-	virtual ~FClass() { }
+	FClass() = default;
+	virtual ~FClass() = default;
 
 	// Construct class
 	virtual void ClassConstruct(const FSharedPtr<FClass>& This) { m_This = This; }

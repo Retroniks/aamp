@@ -34,7 +34,7 @@ protected:
 template <typename T>
 class FVoiceGroup : public FVoiceGroupBase
 {
-	F_DISALLOW_COPY_AND_ASSIGN(FVoiceGroup);
+	F_DELETE_COPY_MOVE_ASSIGN(FVoiceGroup);
 
 public:
 	FVoiceGroup(const FAudioMixInfo& MixInfo, int nMaxVoices, FSubmixVoice& rSend);

@@ -14,7 +14,7 @@
 // ----------------------------------------------------------------
 class FMemoryAllocatorTLSF
 {
-	F_DISALLOW_COPY_AND_ASSIGN(FMemoryAllocatorTLSF);
+	F_DELETE_COPY_MOVE_ASSIGN(FMemoryAllocatorTLSF);
 
 	enum
 	{
