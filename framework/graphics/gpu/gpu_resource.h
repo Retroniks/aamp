@@ -41,8 +41,6 @@ public:
 	FGpuApiResource* GetApiResource() { return m_pApiResource; }
 	// Delete this
 	void Delete();
-	// Overload delete operator to catch invalid usage
-	void operator delete (void*) { F_BREAKPOINT; /* Call Delete to delete a GPU resource */ }
 
 protected:
 	atomic<FGpuApiResource*> m_pApiResource = nullptr;

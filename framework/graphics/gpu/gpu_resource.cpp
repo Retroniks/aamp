@@ -62,7 +62,7 @@ void FGpuResourceDeferredDelete::Update(FGpuContext* pActiveContext, bool bOnCon
 			if (bOnContextDestroy || --m_DeferredDelete[i].m_nKeepAliveFrames <= 0)
 			{
 				// Free resource using the global delete operator
-				::delete m_DeferredDelete[i].m_pResource;
+				delete m_DeferredDelete[i].m_pResource;
 				// Remove from array
 				m_DeferredDelete.RemoveAtSwap(i--);
 			}
