@@ -90,6 +90,10 @@ static bool Net_CheckError(int ReturnValue, const char* pFunction, const char* p
 #if defined F_PLATFORM_WINDOWS && !defined F_RELEASE
 	if (ReturnValue == SOCKET_ERROR)
 		FLog::Print("[NetDrv] '%s' in function '%s' line %i returned error code: %i\n", pFunction, pParentFunction, LineNumber, WSAGetLastError());
+#else
+	(void)pFunction;
+	(void)pParentFunction;
+	(void)LineNumber;
 #endif
 
 	return ReturnValue != SOCKET_ERROR;
