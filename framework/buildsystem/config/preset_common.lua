@@ -1,12 +1,14 @@
 -- -----------------------------------------------------------------
 -- Function:	DisableWarnings
--- Description: N/A
+-- Description: These warnings are explicitly ignored or considered
+--				false positives when it comes to static analysis
 -- -----------------------------------------------------------------
 local function DisableWarnings(settings)
 	if settings.compiler == "cl" then
 		settings.cc.flags:Add("/wd4018")								-- disable "signed/unsigned mismatch"
 		settings.cc.flags:Add("/wd4201")								-- disable "nonstandard extension used: nameless struct/union"
 		settings.cc.flags:Add("/wd4702")								-- disable "unreachable code"
+		settings.cc.flags:Add("/wd6255")								-- disable "`_alloca` indicates failure by raising a stack overflow exception"
 	else
 		if settings.compiler == "clang" then
 			settings.cc.flags:Add("-Wno-switch")						-- disable "enumeration value not handled in switch"
