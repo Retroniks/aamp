@@ -820,17 +820,27 @@ void FString::MakeUpperCase()
 // Function:	Format
 // Description: N/A
 // ----------------------------------------------------------------
-const FString& FString::Format(const char* pFormat,...)
+const FString& FString::Format(const char* pFormat, ...)
 {
-	char pBuffer[1024];
-
 	va_list ArgList;
-	va_start(ArgList, pFormat);
-	FStringTools::FormatArgList(pBuffer, 1024, pFormat, ArgList);
-	va_end(ArgList);
+	va_list ArgListCopy;
 
-	m_Array.Clear();
-	m_Array.Append(pBuffer, FStringTools::Length(pBuffer)+1);
+	va_start(ArgList, pFormat);
+	va_copy(ArgListCopy, ArgList);
+
+	const int Length = FStringTools::FormatArgList(nullptr, 0, pFormat, ArgList);
+	if (Length > 0)
+	{
+		m_Array.SetNum(Length + 1);
+		FStringTools::FormatArgList(m_Array.GetPtr(), m_Array.GetNum(), pFormat, ArgListCopy);
+	}
+	else
+	{
+		Clear();
+	}
+
+	va_end(ArgList);
+	va_end(ArgListCopy);
 
 	return *this;
 }
