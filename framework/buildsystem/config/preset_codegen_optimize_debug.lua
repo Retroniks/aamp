@@ -12,6 +12,5 @@ function Config:Execute()
 		self.settings.link.flags:Add("/NODEFAULTLIB:libcmt")			-- ignore release runtime in precompiled SDL3 libs
 	else
 		self.settings.cc.flags:Add("-Og")								-- optimize with debugging in mind
-		self.settings.cc.flags:Add("-Wno-unused-variable")				-- disable "unused variable" in dev
 	end
 end

@@ -12,4 +12,6 @@ function Config:Execute()
 	if self.settings.compiler == "cl" then
 		self.settings.cc.defines:Add("F_ENABLE_MEMDEBUG=1")
 	end
+
+	DisableWarningsInDevelopmentDebug(self.settings)
 end
