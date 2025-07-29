@@ -21,7 +21,7 @@ class FWriter;
 // ----------------------------------------------------------------
 struct FPalette
 {
-	FColor32 m_Data[256];
+	FColor32 m_aData[256];
 };
 
 typedef FSharedPtr<FPalette> FPaletteSP;

@@ -374,7 +374,7 @@ FColor32 FBitmap::GetPixel(int x, int y) const
 	F_ASSERT(m_pData != nullptr && x >= 0 && x < m_Width && y >= 0 && y < m_Height);
 
 	FColor32 Color;
-	uint8* pSrc = (uint8*)m_pData + m_BytesPerPixel * (y * m_Width + x);
+	const uint8* pSrc = (uint8*)m_pData + m_BytesPerPixel * (y * m_Width + x);
 
 	if (m_Format == FMT_GREY8)
 	{
@@ -385,7 +385,7 @@ FColor32 FBitmap::GetPixel(int x, int y) const
 	}
 	else if (m_Format == FMT_PALETTE8)
 	{
-		Color = m_Palette->m_Data[*pSrc];
+		Color = m_Palette->m_aData[*pSrc];
 	}
 	else if (m_Format == FMT_RGB8)
 	{
