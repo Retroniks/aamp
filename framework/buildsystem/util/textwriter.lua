@@ -8,6 +8,8 @@ function TextWriter:Open(filename)
 	local writer = TableDeepCopy(TextWriter)
 	writer.filename = filename
 	writer.contents = ""
+	writer.separator = ""
+	writer.write_separator = false
 	writer.indentation = 0
 
 	TableLock(writer)
@@ -33,6 +35,14 @@ function TextWriter:Close()
 end
 
 -- -----------------------------------------------------------------
+-- Function:	TextWriter:SetSeparator
+-- Description: N/A
+-- -----------------------------------------------------------------
+function TextWriter:SetSeparator(separator)
+	self.separator = separator .. "\n"
+end
+
+-- -----------------------------------------------------------------
 -- Function:	TextWriter:Indent
 -- Description: N/A
 -- -----------------------------------------------------------------
@@ -54,7 +64,9 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 function TextWriter:Write(fmt, ...)
-	self.contents = self.contents .. string.rep("\t", self.indentation) .. string.format(fmt, ...) .. "\n"
+	self:WriteSeparator()
+	self.contents = self.contents .. string.rep("\t", self.indentation) .. string.format(fmt, ...)
+	self.write_separator = true
 end
 
 -- -----------------------------------------------------------------
@@ -64,6 +76,7 @@ end
 function TextWriter:WriteBeginBlock(fmt, ...)
 	self:Write(fmt, ...)
 	self:Indent()
+	self.write_separator = false
 end
 
 -- -----------------------------------------------------------------
@@ -71,6 +84,22 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 function TextWriter:WriteEndBlock(fmt, ...)
+	self.write_separator = false
 	self:Unindent()
 	self:Write(fmt, ...)
+	self.write_separator = true
+end
+
+-- -----------------------------------------------------------------
+-- Function:	TextWriter:WriteSeparator
+-- Description: N/A
+-- -----------------------------------------------------------------
+function TextWriter:WriteSeparator()
+	if self.write_separator and self.separator ~= "" then
+		self.contents = self.contents .. self.separator -- separator includes a new line character
+	elseif self.contents ~= "" then
+		self.contents = self.contents .. "\n"
+	end
+
+	self.write_separator = false
 end

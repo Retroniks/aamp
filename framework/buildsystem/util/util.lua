@@ -103,8 +103,18 @@ end
 -- -----------------------------------------------------------------
 function ToUnquotedString(x)
 	if string.sub(x, 1, 1) == '"' and string.sub(x, -1) == '"' then
-		return string.sub(x, 2, -2)
+		local quoted_string = string.sub(x, 2, -2)
+		return quoted_string
 	else
 		return x
 	end
+end
+
+-- -----------------------------------------------------------------
+-- Function:	ToEscapedString
+-- Description: Converts 'Some "command" line' to 'Some \"command\" line'
+-- -----------------------------------------------------------------
+function ToEscapedString(x)
+	local escaped_string = string.gsub(x, '([^\\])"', '%1\\"')
+	return escaped_string
 end

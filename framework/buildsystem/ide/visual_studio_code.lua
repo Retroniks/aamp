@@ -1,3 +1,5 @@
+Import("clangd.lua")
+
 -- Options
 local vscode_use_workspace_file 	= GetScriptArgBool("vscode.use_workspace", false)
 local vscode_ask_project 			= GetScriptArgBool("vscode.ask_project", false)
@@ -106,7 +108,7 @@ end
 local function GenerateVSCodeOSS_Launch(workspace_path, vscode_path, project)
 	-- This assumes using the Native Debug extension
 	if not vscode_debugger_type then
-		vscode_debugger_type = RequestChoice("> Choose the debugger for the Native Debug extension", { "auto", "gdb", "lldb-mi" })
+		vscode_debugger_type = RequestChoice("> Choose debugger for Native Debug extension", { "auto", "gdb", "lldb-mi" })
 		if vscode_debugger_type ~= "auto" then
 			print("- using debugger '" .. vscode_debugger_type .. "'")
 		end
@@ -515,6 +517,10 @@ local function GenerateVisualStudioCodeWorkspace(workspace_path, cpp_extension_i
 		end
 
 		GenerateVSCode_Settings(workspace_path, vscode_path, target_project)
+
+		if not cpp_extension_installed then
+			GenerateClangdFiles(workspace_path)
+		end
 	end
 end
 

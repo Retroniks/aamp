@@ -180,13 +180,27 @@ function BuildSystem:AddWorkspace(short_name, long_name, prompt, Generator)
 end
 
 -- -----------------------------------------------------------------
--- Function:	BuildSystem:GetDefaultProject
+-- Function:	GetDefaultProject
 -- Description: N/A
 -- -----------------------------------------------------------------
 function BuildSystem:GetDefaultProject()
 	for _,p in ipairs(self.projects) do
 		if p.default == true then
 			return p
+		end
+	end
+
+	return nil
+end
+
+-- -----------------------------------------------------------------
+-- Function:	GetDefaultTarget
+-- Description: Returns the target name and target, or nil if not found
+-- -----------------------------------------------------------------
+function BuildSystem:GetDefaultTarget()
+	for k,t in pairs(self.targets) do
+		if t.default == true then
+			return k,t
 		end
 	end
 
@@ -236,17 +250,17 @@ end
 -- Function:	GetConfigsToBuild
 -- Description: N/A
 -- -----------------------------------------------------------------
-local function GetConfigsToBuild(configs)
+function BuildSystem:GetConfigsToBuild()
 	local arg = ScriptArgs["config"]
 	local config_array = {}
 
 	if arg then
 		if arg == "all" then
-			config_array = TableDeepCopy(BuildSystem.config_names)
+			config_array = TableDeepCopy(self.config_names)
 		else
 			local split_configs = string.split(arg, ",")
 			for _,v in ipairs(split_configs) do
-				if configs[v] == nil then
+				if self.configs[v] == nil then
 					print("buildsystem: error: config '" .. v .. "' does not exist")
 					return {}
 				end
@@ -262,17 +276,17 @@ end
 -- Function:	GetTargetsToBuild
 -- Description: N/A
 -- -----------------------------------------------------------------
-local function GetTargetsToBuild(targets)
+function BuildSystem:GetTargetsToBuild()
 	local arg = ScriptArgs["target"]
 	local target_array = {}
 
 	if arg then
 		if arg == "all" then
-			target_array = TableDeepCopy(BuildSystem.target_names)
+			target_array = TableDeepCopy(self.target_names)
 		else
 			local split_targets = string.split(arg, ",")
 			for _,v in ipairs(split_targets) do
-				if targets[v] == nil then
+				if self.targets[v] == nil then
 					print("buildsystem: error: target '" .. v .. "' does not exist")
 					return {}
 				end
@@ -280,11 +294,10 @@ local function GetTargetsToBuild(targets)
 			end
 		end
 	else
-		for k,target in pairs(targets) do
-			if target.default == true then
-				table.insert(target_array, k)
-				print("buildsystem: using default target '" .. k .. "'")
-			end
+		local default_target = self:GetDefaultTarget()
+		if default_target then
+			table.insert(target_array, default_target)
+			print("buildsystem: using default target '" .. default_target .. "'")
 		end
 	end
 
@@ -309,9 +322,9 @@ end
 -- Function:	GetUnitsToBuild
 -- Description: N/A
 -- -----------------------------------------------------------------
-local function GetUnitsToBuild(units)
+function BuildSystem:GetUnitsToBuild()
 	local function FindMatchingUnit(str)
-		for path,_ in pairs(units) do
+		for path,_ in pairs(self.units) do
 			if str == path or str == PathFilename(path) then
 				return path
 			end
@@ -333,7 +346,7 @@ local function GetUnitsToBuild(units)
 			end
 		end
 	else
-		local leaf_units = GetLeafUnitArray(units)
+		local leaf_units = GetLeafUnitArray(self.units)
 		for _,path in ipairs(leaf_units) do
 			table.insert(unit_array, path)
 		end
@@ -365,19 +378,19 @@ end
 -- Description: Builds all units in the build system
 -- -----------------------------------------------------------------
 function BuildSystem:BuildUnits()
-	local input_config_array = GetConfigsToBuild(self.configs)
+	local input_config_array = self:GetConfigsToBuild()
 	if #input_config_array == 0 then
 		print("buildsystem: to list accepted arguments use info=1")
 		return
 	end
 
-	local input_target_array = GetTargetsToBuild(self.targets)
+	local input_target_array = self:GetTargetsToBuild()
 	if #input_target_array == 0 then
 		print("buildsystem: to list accepted arguments use info=1")
 		return
 	end
 
-	local input_unit_array = GetUnitsToBuild(self.units)
+	local input_unit_array = self:GetUnitsToBuild()
 	if #input_unit_array == 0 then
 		print("buildsystem: to list accepted arguments use info=1")
 		return
@@ -463,12 +476,50 @@ end
 -- Function:	GatherBuildInfo
 -- Description:	Gathers build information for a specified target and config
 -- -----------------------------------------------------------------
-function BuildSystem:GatherBuildInfo(target, config)
+function BuildSystem:GatherBuildInfo(target, config, gather_build_commands)
+	local function GatherUnitBuildCommands(unit, settings, build_info)
+		-- Save original functions
+		local saved_functions = {}
+		table.insert(saved_functions, AddJob)
+		table.insert(saved_functions, AddDependency)
+		table.insert(saved_functions, IsOutput)
+		table.insert(saved_functions, StaticLibrary)
+		table.insert(saved_functions, SharedLibrary)
+		table.insert(saved_functions, Link)
+
+		-- Override functions used in compilation
+		AddJob = function(output, label, command, ...)
+			local source_file = command:match("(%S+)$")
+			table.insert(build_info.compile_commands, {
+				file = source_file,
+				output = output,
+				command = command
+			})
+		end
+		AddDependency = function(filename, ...) end
+		IsOutput = function() return true end
+		StaticLibrary = function() end
+		SharedLibrary = function() end
+		Link = function() end
+
+		-- Build unit and collect command lines
+		unit:Build(settings)
+
+		-- Restore functions
+		AddJob = table.remove(saved_functions)
+		AddDependency = table.remove(saved_functions)
+		IsOutput = table.remove(saved_functions)
+		StaticLibrary = table.remove(saved_functions)
+		SharedLibrary = table.remove(saved_functions)
+		Link = table.remove(saved_functions)
+	end
+
 	-- Collect all defines and include paths
 	local build_info ={
 		defines = {},
 		include_paths = {},
-		executables = {}
+		executables = {},
+		compile_commands = {}
 	}
 
 	-- Silence prints
@@ -500,6 +551,10 @@ function BuildSystem:GatherBuildInfo(target, config)
 	for path,unit in pairs(self.units) do
 		if unit:IncludeInTarget(target) and unit:IncludeInConfig(config) then
 			local settings = config.settings:Copy()
+			settings.cc.Output = IntermediateOutputObj(target, config)
+			settings.lib.Output = IntermediateOutputLib(target, config)
+			settings.link.Output = IntermediateOutputExe(target, config)
+			settings.dll.Output = IntermediateOutputExe(target, config)
 			settings.config_ext = target.settings.config_ext .. config.settings.config_ext
 
 			local dep_array = self:BuildDependencyArray(unit, target)
@@ -510,6 +565,11 @@ function BuildSystem:GatherBuildInfo(target, config)
 
 			unit:Patch(settings, target, config)
 			unit:PatchLocal(settings, target, config)
+
+			-- Gather build commands
+			if gather_build_commands then
+				GatherUnitBuildCommands(unit, settings, build_info)
+			end
 
 			-- Gather executable pathnames
 			if unit.target_name ~= "" then
