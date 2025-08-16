@@ -2,6 +2,8 @@
 
 
 .bam
+.zed
 .vscode
+.clangd
 .workspace
 bam_local.lua
