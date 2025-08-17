@@ -1,0 +1,119 @@
+Import("clangd.lua")
+
+-- -----------------------------------------------------------------
+-- Function:	GenerateZedSettings
+-- Description: Writes settings.json
+-- -----------------------------------------------------------------
+local function GenerateZedSettings(zed_path)
+	local file = TextWriter:Open(PathJoin(zed_path, "settings.json"))
+
+	print("- writing file: " .. file.filename)
+
+	file:Write(
+[[{
+	"file_scan_exclusions": [
+		"**/.hg",
+		"**/.hgsub*",
+		"**/.bam",
+		"**/.clangd",
+		"**/.vscode",
+		"**/.workspace"
+	]
+}]])
+
+	file:Close()
+end
+
+-- -----------------------------------------------------------------
+-- Function:	GenerateZedTasks
+-- Description: Writes tasks.json
+-- -----------------------------------------------------------------
+local function GenerateZedTasks(root_path, zed_path, project)
+	local file = TextWriter:Open(PathJoin(zed_path, "tasks.json"))
+	local bam_pathname = PathUtil.GetBamExecutablePathName()
+	local script_pathname = PathUtil.GetRelative(root_path, PathUtil.GetScriptPathnameAbsolute())
+	local unit_name = PathFilename(project.target_unit.path)
+	local enabled_options = BuildSystem:GetEnabledOptionsString()
+	local working_directory = project.target_unit:GetWorkingDirectory()
+
+	print("- writing file: " .. file.filename)
+
+	file:SetSeparator(',')
+	file:WriteBeginBlock('[')
+
+	for _,cid in ipairs(BuildSystem.config_names) do
+		local config = BuildSystem.configs[cid]
+		for _,tid in ipairs(BuildSystem.target_names) do
+			local target = BuildSystem.targets[tid]
+			local build_info = BuildSystem:GatherBuildInfo(target, config)
+
+			file:WriteBeginBlock('{')
+			file:Write('"label": "%s|%s"', config.name, target.name)
+			file:Write('"command": "%s"', bam_pathname)
+			file:Write('"args": ["-r sc", "-s %s", "config=%s", "target=%s", "unit=%s", "option=%s"]', script_pathname, config.name, target.name, unit_name, enabled_options)
+			file:Write('"cwd": "$ZED_WORKTREE_ROOT"')
+			file:WriteEndBlock('}')
+		end
+	end
+
+	file:WriteEndBlock(']')
+	file:Close()
+end
+
+-- -----------------------------------------------------------------
+-- Function:	GenerateZedDebug
+-- Description: Writes debug.json
+-- -----------------------------------------------------------------
+local function GenerateZedDebug(root_path, zed_path, project)
+	local file = TextWriter:Open(PathJoin(zed_path, "debug.json"))
+	local working_directory = project.target_unit:GetWorkingDirectory()
+
+	print("- writing file: " .. file.filename)
+
+	file:SetSeparator(',')
+	file:WriteBeginBlock('[')
+
+	for _,cid in ipairs(BuildSystem.config_names) do
+		local config = BuildSystem.configs[cid]
+		for _,tid in ipairs(BuildSystem.target_names) do
+			local target = BuildSystem.targets[tid]
+			local build_info = BuildSystem:GatherBuildInfo(target, config)
+			local executable_pathname = PathUtil.ToAbsolute(build_info.executables[project.target_unit.path])
+
+			file:WriteBeginBlock('{')
+			file:Write('"label": "%s|%s"', config.name, target.name)
+			file:Write('"build": "%s|%s"', config.name, target.name)
+			file:Write('"request": "launch"')
+			file:Write('"adapter": "CodeLLDB"')
+			file:Write('"program": "%s"', executable_pathname)
+			file:Write('"cwd": "%s"', working_directory)
+			file:WriteEndBlock('}')
+		end
+	end
+
+	file:WriteEndBlock(']')
+	file:Close()
+end
+
+-- -----------------------------------------------------------------
+-- Function:	GenerateZedWorkspace
+-- Description: N/A
+-- -----------------------------------------------------------------
+local function GenerateZedWorkspace(workspace_path)
+	local root_path = PathUtil.GetScriptPath()--PathDir(workspace_path)
+	local zed_path = PathJoin(root_path, ".zed")
+	local target_project = BuildSystem:GetDefaultProject()
+
+	-- Create .zed directory
+	MakeDirectory(zed_path)
+
+	-- Generate Zed configuration files
+	GenerateZedSettings(zed_path)
+	GenerateZedTasks(root_path, zed_path, target_project)
+	GenerateZedDebug(root_path, zed_path, target_project)
+
+	-- Generate clangd files
+	GenerateClangdFiles(workspace_path)
+end
+
+BuildSystem:AddWorkspace("zed", "Zed", "Generate Zed workspace?", GenerateZedWorkspace)

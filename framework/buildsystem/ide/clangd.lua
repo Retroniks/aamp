@@ -10,8 +10,10 @@ local function GenerateCompileCommands(root_path, workspace_path)
 	file:SetSeparator(',')
 	file:WriteBeginBlock('[')
 
+	-- Not sure what the benfit of generating multiple configs is and how it is interpreted by clangd
+	-- Ideally there should exist one compile_commands.json per config but this is not supported by editors
+	local configs_to_generate = { "debug" }--BuildSystem.config_names
 	local tid, target = BuildSystem:GetDefaultTarget()
-	assert(target ~= nil)
 
 	for _,cid in ipairs(BuildSystem.config_names) do
 		local config = BuildSystem.configs[cid]

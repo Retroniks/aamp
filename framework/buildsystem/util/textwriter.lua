@@ -8,7 +8,7 @@ function TextWriter:Open(filename)
 	local writer = TableDeepCopy(TextWriter)
 	writer.filename = filename
 	writer.contents = ""
-	writer.separator = ""
+	writer.separator = "\n"
 	writer.write_separator = false
 	writer.indentation = 0
 
@@ -95,7 +95,7 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 function TextWriter:WriteSeparator()
-	if self.write_separator and self.separator ~= "" then
+	if self.write_separator then
 		self.contents = self.contents .. self.separator -- separator includes a new line character
 	elseif self.contents ~= "" then
 		self.contents = self.contents .. "\n"

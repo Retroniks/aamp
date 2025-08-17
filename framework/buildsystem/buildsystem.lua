@@ -772,7 +772,7 @@ function BuildSystem:HandleInfoCommands()
 	if GetScriptArgBool("info.workspace", false) then
 		print("buildsystem: listing workspace targets")
 		print("- 'interactive' = Interactive mode")
-	
+
 		local workspace_keys = table.keys(self.workspaces)
 		for _,k in ipairs(workspace_keys) do
 			print("- '" .. k .. "' = " .. self.workspaces[k].long_name)
@@ -852,3 +852,4 @@ BuildSystem:AddOption("no_post_copy")
 -- Import workspace generators after buildsystem is defined
 Import("ide/visual_studio.lua")
 Import("ide/visual_studio_code.lua")
+Import("ide/zed.lua")
