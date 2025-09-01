@@ -2,7 +2,6 @@ Import("clangd.lua")
 
 -- Options
 local vscode_use_workspace_file 	= GetScriptArgBool("vscode.use_workspace", false)
-local vscode_ask_project 			= GetScriptArgBool("vscode.ask_project", false)
 local vscode_reveal_problems 		= GetScriptArgBool("vscode.reveal_problems", true)
 local vscode_reveal_debug_console 	= GetScriptArgBool("vscode.reveal_debug_console", true)
 
@@ -475,29 +474,13 @@ local function GenerateVisualStudioCodeWorkspace(workspace_path, cpp_extension_i
 			if cpp_extension_installed then
 				GenerateVSCodeMS_CppProperties(workspace_path, vscode_path, project)
 			end
-		end	
+		end
 
 		GenerateVSCode_Workspace(workspace_path)
 	else
-		local target_project = BuildSystem:GetDefaultProject()
-
-		if vscode_ask_project then
-			-- Let user to select a project to build and launch
-			local project_names = {}
-			for _,project in ipairs(BuildSystem.projects) do
-				if project.target_unit then
-					table.insert(project_names, project.name)
-				end
-			end
-			if #project_names > 1 then
-				local project_name = RequestChoice("> Select project to build and launch", project_names)
-				for _,p in ipairs(BuildSystem.projects) do
-					if p.name == project_name then
-						target_project = p
-						break
-					end
-				end
-			end
+		local target_project = BuildSystem:GetWorkspaceSingleProject()
+		if not target_project then
+			return
 		end
 
 		print("- target project: " .. target_project.name)

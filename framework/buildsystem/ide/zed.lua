@@ -102,7 +102,12 @@ end
 local function GenerateZedWorkspace(workspace_path)
 	local root_path = PathUtil.GetScriptPath()--PathDir(workspace_path)
 	local zed_path = PathJoin(root_path, ".zed")
-	local target_project = BuildSystem:GetDefaultProject()
+	local target_project = BuildSystem:GetWorkspaceSingleProject()
+	if not target_project then
+		return
+	end
+
+	print("- target project: " .. target_project.name)
 
 	-- Create .zed directory
 	MakeDirectory(zed_path)
