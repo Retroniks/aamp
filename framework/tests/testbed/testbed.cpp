@@ -16,7 +16,6 @@
 #include <framework/graphics/gpu/gpu_command.h>
 #include <framework/graphics/gpu/gpu_thread.h>
 
-F_CLASS_LINK(FInputDriver_SDL);
 F_CLASS_LINK(FGpuContext_OpenGL3_SDL);
 
 // ----------------------------------------------------------------
@@ -28,10 +27,10 @@ class FTestApplication : public FApplication, public FWindowCallbacks
 	F_CLASS_DECLARE(FTestApplication, FApplication);
 
 public:
-	virtual bool Initialize(int nArgs, const char** ppArgs, LOptions Options) override
+	virtual int Initialize(int nArgs, const char** ppArgs, LOptions Options) override
 	{
-		if (!LSuperClass::Initialize(nArgs, ppArgs, Options))
-			return false;
+		if (const int ReturnCode = LSuperClass::Initialize(nArgs, ppArgs, Options))
+			return ReturnCode;
 
 		// Create main window
 		FWindowInfo MainWindowInfo;
@@ -53,7 +52,7 @@ public:
 
 		m_GpuThread.Create();
 
-		return true;
+		return 0;
 	}
 
 	virtual void Finalize() override
@@ -74,7 +73,7 @@ public:
 		}
 
 		if (GetInputState().IsDown(F_INPUT_KEY_ESC))
-			Terminate();
+			Terminate(0);
 	}
 
 	virtual void BeginRender() override
@@ -121,7 +120,7 @@ public:
 	virtual void OnWindowClose(FWindow* pWindow) override
 	{
 		if (pWindow == m_MainWindow)
-			Terminate();
+			Terminate(0);
 		else if (pWindow == m_SecondaryWindow)
 			m_bCloseSecondary = true;
 	}
