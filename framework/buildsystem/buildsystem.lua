@@ -187,33 +187,31 @@ end
 --				can be the default project or selected interactively.
 -- -----------------------------------------------------------------
 function BuildSystem:GetWorkspaceSingleProject()
-	if not GetScriptArgBool("workspace.default_target_project", false) then
-		if ScriptArgs["workspace.target_project"] then
-			local target_project_arg = ScriptArgs["workspace.target_project"]
+	if ScriptArgs["workspace.project"] then
+		local target_project_arg = ScriptArgs["workspace.project"]
 
+		for _,project in ipairs(self.projects) do
+			if project.target_unit and project.name == target_project_arg then
+				return project
+			end
+		end
+
+		print("buildsystem: error: target project '" .. target_project_arg .. "' does not exist")
+		return nil
+	elseif not GetScriptArgBool("workspace.ask_project", true) then
+		-- Let user to select a project to build and launch
+		local project_names = {}
+		for _,project in ipairs(self.projects) do
+			if project.target_unit then
+				table.insert(project_names, project.name)
+			end
+		end
+
+		if #project_names > 1 then
+			local project_name = RequestChoice("> Select project to build and launch", project_names)
 			for _,project in ipairs(self.projects) do
-				if project.target_unit and project.name == target_project_arg then
+				if project.name == project_name then
 					return project
-				end
-			end
-
-			print("buildsystem: error: target project '" .. target_project_arg .. "' does not exist")
-			return nil
-		else
-			-- Let user to select a project to build and launch
-			local project_names = {}
-			for _,project in ipairs(self.projects) do
-				if project.target_unit then
-					table.insert(project_names, project.name)
-				end
-			end
-
-			if #project_names > 1 then
-				local project_name = RequestChoice("> Select project to build and launch", project_names)
-				for _,project in ipairs(self.projects) do
-					if project.name == project_name then
-						return project
-					end
 				end
 			end
 		end
@@ -835,21 +833,21 @@ function BuildSystem:Run()
 	-- Print help if no arguments are given
 	if table.size(ScriptArgs) == 0 then
 		print("buildsystem: usage: bam <parameter1>=<argument1> <parameter2>=<argument2> ...")
-		print("- config=<name>[,<name2>,...]                // configs to build")
-		print("- target=<name>[,<name2>,...]                // targets to build (omit for default target)")
-		print("- unit=<name>[,<name2>,...]                  // units to build (omit for all leaf units)")
-		print("- option=<name>[,<name2>,...]                // enable options (to list accepted options use info=1)")
+		print("- config=<name>[,<name2>,...]        // configs to build")
+		print("- target=<name>[,<name2>,...]        // targets to build (omit for default target)")
+		print("- unit=<name>[,<name2>,...]          // units to build (omit for all leaf units)")
+		print("- option=<name>[,<name2>,...]        // enable options (to list accepted options use info=1)")
 		print("")
-		print("- workspace=<name>[,<name2>,...]             // generate workspace for editors (to list accepted options use info.workspace=1)")
-		print("- workspace.target_project=<name>            // if only one project is supported by the editor, build and debug this project")
-		print("- workspace.default_target_project=<boolean> // if only one project is supported by the editor, build and debug the default project")
+		print("- workspace=<name>[,<name2>,...]     // generate workspace for editors (to list accepted options use info.workspace=1)")
+		print("- workspace.project=<name>           // if only one project is supported by the editor, build and launch this project")
+		print("- workspace.ask_project=<boolean>    // if only one project is supported by the editor, ask which project to build and launch (default 0)")
 		print("")
-		print("- info=<boolean>                             // print information about the current script file")
-		print("- info.deps=<boolean>                        // print unit dependency tree")
-		print("- info.unit=<boolean>                        // list all units")
-		print("- info.leaf=<boolean>                        // list all leaf units")
-		print("- info.project=<boolean>                     // list all projects")
-		print("- info.workspace=<boolean>                   // list all workspaces")
+		print("- info=<boolean>                     // print information about the current script file")
+		print("- info.deps=<boolean>                // print unit dependency tree")
+		print("- info.unit=<boolean>                // list all units")
+		print("- info.leaf=<boolean>                // list all leaf units")
+		print("- info.project=<boolean>             // list all projects")
+		print("- info.workspace=<boolean>           // list all workspaces")
 		return
 	end
 
