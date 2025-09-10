@@ -78,7 +78,7 @@ local function GenerateZedDebug(root_path, zed_path, project)
 		for _,tid in ipairs(BuildSystem.target_names) do
 			local target = BuildSystem.targets[tid]
 			local build_info = BuildSystem:GatherBuildInfo(target, config)
-			local executable_pathname = PathUtil.ToAbsolute(build_info.executables[project.target_unit.path])
+			local executable_pathname = PathUtil.ToAbsolute(PathJoin(root_path, build_info.executables[project.target_unit.path]))
 
 			file:WriteBeginBlock('{')
 			file:Write('"label": "%s|%s"', config.name, target.name)

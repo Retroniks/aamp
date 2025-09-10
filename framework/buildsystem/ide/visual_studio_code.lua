@@ -115,6 +115,7 @@ local function GenerateVSCodeOSS_Launch(workspace_path, vscode_path, project)
 
 	-- Write the launch.json file
 	local file = TextWriter:Open(PathJoin(vscode_path, "launch.json"))
+	local root_path = PathJoin(workspace_path, "..")
 	local working_directory = project.target_unit:GetWorkingDirectory()
 
 	print("- writing file: " .. file.filename)
@@ -131,7 +132,7 @@ local function GenerateVSCodeOSS_Launch(workspace_path, vscode_path, project)
 		for _,tid in ipairs(BuildSystem.target_names) do
 			local target = BuildSystem.targets[tid]
 			local build_info = BuildSystem:GatherBuildInfo(target, config)
-			local executable_pathname = PathUtil.ToAbsolute(build_info.executables[project.target_unit.path])
+			local executable_pathname = PathUtil.ToAbsolute(PathJoin(root_path, build_info.executables[project.target_unit.path]))
 
 			local debugger_executable_name = nil
 			if vscode_debugger_type == "auto" then
@@ -323,6 +324,7 @@ end
 -- -----------------------------------------------------------------
 local function GenerateVSCodeMS_CppProperties(workspace_path, vscode_path, project)
 	local file = TextWriter:Open(PathJoin(vscode_path, "c_cpp_properties.json"))
+	local root_path = PathJoin(workspace_path, "..")
 
 	print("- writing file: " .. file.filename)
 
@@ -339,7 +341,7 @@ local function GenerateVSCodeMS_CppProperties(workspace_path, vscode_path, proje
 			local target = BuildSystem.targets[tid]
 			local build_info = BuildSystem:GatherBuildInfo(target, config)
 			local compiler_path = ToUnquotedString(target.settings.cc.exe_cxx)
-			local executable_pathname = PathUtil.ToAbsolute(build_info.executables[project.target_unit.path])
+			local executable_pathname = PathUtil.ToAbsolute(PathJoin(root_path, build_info.executables[project.target_unit.path]))
 
 			for i,v in ipairs(build_info.defines) do
 				build_info.defines[i] = '"' .. v .. '"'
