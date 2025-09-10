@@ -67,13 +67,13 @@ namespace FMath
 	// Round to nearest integral value
 	F_INLINE fp64 Round(fp64 x) { return std::round(x); }
 	// Round to nearest integer
-	F_INLINE int32 RoundToInt32(fp32 x) { return int32(std::round(x)); } // 2024-07-28 - std::lround() is 50x slower in VS2024 with AVX2
+	F_INLINE int32 RoundToInt32(fp32 x) { return int32(std::round(x)); } // 2024-07-28 - std::lround() is 50x slower in VS2022 with AVX2
 	// Round to nearest integer
-	F_INLINE int32 RoundToInt32(fp64 x) { return int32(std::round(x)); } // 2024-07-28 - std::lround() is 50x slower in VS2024 with AVX2
+	F_INLINE int32 RoundToInt32(fp64 x) { return int32(std::round(x)); } // 2024-07-28 - std::lround() is 50x slower in VS2022 with AVX2
 	// Round to nearest integer
-	F_INLINE int64 RoundToInt64(fp32 x) { return int64(std::round(x)); } // 2024-07-28 - std::llround() is 50x slower in VS2024 with AVX2
+	F_INLINE int64 RoundToInt64(fp32 x) { return int64(std::round(x)); } // 2024-07-28 - std::llround() is 50x slower in VS2022 with AVX2
 	// Round to nearest integer
-	F_INLINE int64 RoundToInt64(fp64 x) { return int64(std::round(x)); } // 2024-07-28 - std::llround() is 50x slower in VS2024 with AVX2
+	F_INLINE int64 RoundToInt64(fp64 x) { return int64(std::round(x)); } // 2024-07-28 - std::llround() is 50x slower in VS2022 with AVX2
 
 	// Returns 1 - fractional part
 	template <typename T> F_INLINE T FracReverse(const T x) { return T(1.0) - FMath::Frac(x); }
