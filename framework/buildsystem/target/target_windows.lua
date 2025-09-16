@@ -6,6 +6,33 @@ if arch == "amd64" then
 end
 
 -- -----------------------------------------------------------------
+-- Function:	GetVisualStudioPath
+-- Description: N/A
+-- -----------------------------------------------------------------
+local function GetVisualStudioPath(program_files_path, supported_versions)
+	-- Find the first installed version of Visual Studio given the argument
+	for _, version in ipairs(supported_versions) do
+		local msvc_path = PathJoin(program_files_path, PathJoin("Microsoft Visual Studio", version))
+
+		-- Figure out which edition of Visual Studio is installed and append to path
+		-- Suppress "File Not Found" output by redirecting stderr to nul
+		local edition = io.popen('dir "' .. msvc_path .. '" /b /ad 2>nul'):lines()()
+		if edition ~= nil and edition ~= "File Not Found" then
+			msvc_path = PathJoin(msvc_path, edition)
+
+			-- Figure out installed tools version and append to path
+			msvc_path = PathJoin(msvc_path, "VC/Tools/MSVC")
+			msvc_path = PathJoin(msvc_path, io.popen('dir "' .. msvc_path .. '" /b /ad'):lines()())
+			msvc_path = msvc_path .. "/"
+
+			return msvc_path
+		end
+	end
+
+	error("buildsystem: No supported version of Visual Studio found (" .. table.concat(supported_versions, ", ") .. ")")
+end
+
+-- -----------------------------------------------------------------
 -- Function:	Target:Execute
 -- Description: N/A
 -- -----------------------------------------------------------------
@@ -16,16 +43,9 @@ function Target:Execute()
 	local program_files_path = PathUtil.ToPOSIX(os.getenv("ProgramFiles"))
 	local program_files_x86_path = PathUtil.ToPOSIX(os.getenv("ProgramFiles(x86)"))
 
-	-- Visual Studio base path
-	local msvc_path = PathJoin(program_files_path, "Microsoft Visual Studio/2022/")
-
-	-- Figure out which edition of Visual Studio is installed and append to path
-	msvc_path = PathJoin(msvc_path, io.popen('dir "' .. msvc_path .. '" /b /ad'):lines()())
-
-	-- Figure out installed tools version and append to path
-	msvc_path = PathJoin(msvc_path, "VC/Tools/MSVC")
-	msvc_path = PathJoin(msvc_path, io.popen('dir "' .. msvc_path .. '" /b /ad'):lines()())
-	msvc_path = msvc_path .. "/"
+	-- Visual Studio path
+	local supported_msvc_versions = { "18", "2022" }
+	local msvc_path = GetVisualStudioPath(program_files_path, supported_msvc_versions)
 
 	-- Windows SDK paths
 	local winsdk_path = PathJoin(program_files_x86_path, "Windows Kits/10/")
