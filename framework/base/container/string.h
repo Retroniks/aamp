@@ -7,6 +7,8 @@
 #pragma once
 
 #include <stdarg.h> // meh
+#include <framework/base/base.h>
+#include <framework/base/types/concepts.h>
 #include "array.h"
 
 class FTime;

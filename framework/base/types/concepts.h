@@ -6,6 +6,8 @@
 
 #pragma once
 
+#include <type_traits>
+
 // ----------------------------------------------------------------
 // Namespace:	FConcept
 // Description: N/A
