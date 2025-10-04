@@ -108,7 +108,7 @@ bool FAudioDriver_MiniAudio::Install(const FAudioInitInfo& InitInfo)
 		return false;
 	}
 
-	FLog::Info("[MiniAudioDrv] Installed successfully (API: %s, Sample Rate: %i Hz)", ma_get_backend_name(m_Device.pContext->backend), m_Device.sampleRate);
+	FLog::Info("[MiniAudioDrv] Installed successfully (Version: %s, API: %s, Sample Rate: %i Hz)", ma_version_string(), ma_get_backend_name(m_Device.pContext->backend), m_Device.sampleRate);
 
 	// Initialize mixer
 	m_Mixer.Initialize(DeviceConfig.playback.channels, m_Device.sampleRate);
