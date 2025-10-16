@@ -19,13 +19,15 @@ local function GenerateCompileCommands(root_path, workspace_path)
 		local config = BuildSystem.configs[cid]
 		local build_info = BuildSystem:GatherBuildInfo(target, config, true)
 
-		for _,compile_command in ipairs(build_info.compile_commands) do
-			file:WriteBeginBlock('{')
-			file:Write('"directory": "%s"', PathUtil.ToAbsolute(root_path))
-			file:Write('"file": "%s"', compile_command.file)
-			file:Write('"output": "%s"', compile_command.output)
-			file:Write('"command": "%s"', ToEscapedString(compile_command.command))
-			file:WriteEndBlock('}')
+		for _, compile_command in ipairs(build_info.compile_commands) do
+			if compile_command.compiler == "clang" then
+				file:WriteBeginBlock('{')
+				file:Write('"directory": "%s"', PathUtil.ToAbsolute(root_path))
+				file:Write('"file": "%s"', compile_command.file)
+				file:Write('"output": "%s"', compile_command.output)
+				file:Write('"command": "%s"', ToEscapedString(compile_command.command))
+				file:WriteEndBlock('}')
+			end
 		end
 	end
 

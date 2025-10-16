@@ -527,6 +527,7 @@ function BuildSystem:GatherBuildInfo(target, config, gather_build_commands)
 		table.insert(saved_functions, StaticLibrary)
 		table.insert(saved_functions, SharedLibrary)
 		table.insert(saved_functions, Link)
+		table.insert(saved_functions, SetFilter)
 
 		-- Override functions used in compilation
 		AddJob = function(output, label, command, ...)
@@ -534,7 +535,8 @@ function BuildSystem:GatherBuildInfo(target, config, gather_build_commands)
 			table.insert(build_info.compile_commands, {
 				file = source_file,
 				output = output,
-				command = command
+				command = command,
+				compiler = settings.compiler
 			})
 		end
 		AddDependency = function(filename, ...) end
@@ -542,6 +544,7 @@ function BuildSystem:GatherBuildInfo(target, config, gather_build_commands)
 		StaticLibrary = function() end
 		SharedLibrary = function() end
 		Link = function() end
+		SetFilter = function() end
 
 		-- Build unit and collect command lines
 		unit:Build(settings)
@@ -553,6 +556,7 @@ function BuildSystem:GatherBuildInfo(target, config, gather_build_commands)
 		StaticLibrary = table.remove(saved_functions)
 		SharedLibrary = table.remove(saved_functions)
 		Link = table.remove(saved_functions)
+		SetFilter = table.remove(saved_functions)
 	end
 
 	-- Collect all defines and include paths
