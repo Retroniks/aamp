@@ -508,7 +508,7 @@ function BuildSystem:BuildUnits()
 			config.settings.config_ext = ""
 
 			for _,hook in ipairs(config.hooks) do
-				hook.Execute(config)
+				hook.Execute(config, target)
 			end
 
 			-- Patch and build units
@@ -607,7 +607,7 @@ function BuildSystem:GatherBuildInfo(target, config, gather_build_commands)
 	config.settings.config_ext = ""
 
 	for _,hook in ipairs(config.hooks) do
-		hook.Execute(config)
+		hook.Execute(config, target)
 	end
 
 	-- Initialize units
@@ -905,7 +905,7 @@ end
 TableLock(BuildSystem)
 
 -- Add default options
-BuildSystem:AddOption("no_post_copy")
+BuildSystem:AddOption("no_post_copy") -- Disables post copy build step
 
 -- Import workspace generators after buildsystem is defined
 Import("ide/visual_studio.lua")
