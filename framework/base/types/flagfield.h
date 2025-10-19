@@ -28,7 +28,7 @@ public:
 	void Remove(T Flags) { m_Flags = T(m_Flags & ~Flags); }
 	// Set all flags off
 	void RemoveAll() { m_Flags = (T)0; }
-	// Toggle 
+	// Toggle
 	void Toggle(T Flags) { m_Flags = T(m_Flags ^ Flags); }
 	// Returns true if the specified (or any of if many) flag is set
 	bool IsSet(T Flags) const { return (m_Flags & Flags) != 0; }

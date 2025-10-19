@@ -746,16 +746,16 @@ bool FProperty::operator == (const FProperty& Other) const
 			return	m_Value_Float == Other.m_Value_Float;
 		case T_VEC2:
 			return	m_Value_Vec2[0] == Other.m_Value_Vec2[0] &&
-			        m_Value_Vec2[1] == Other.m_Value_Vec2[1];
+					m_Value_Vec2[1] == Other.m_Value_Vec2[1];
 		case T_VEC3:
 			return	m_Value_Vec3[0] == Other.m_Value_Vec3[0] &&
-			        m_Value_Vec3[1] == Other.m_Value_Vec3[1] &&
-			        m_Value_Vec3[2] == Other.m_Value_Vec3[2];
+					m_Value_Vec3[1] == Other.m_Value_Vec3[1] &&
+					m_Value_Vec3[2] == Other.m_Value_Vec3[2];
 		case T_VEC4:
 			return	m_Value_Vec4[0] == Other.m_Value_Vec4[0] &&
-			        m_Value_Vec4[1] == Other.m_Value_Vec4[1] &&
-			        m_Value_Vec4[2] == Other.m_Value_Vec4[2] &&
-			        m_Value_Vec4[3] == Other.m_Value_Vec4[3];
+					m_Value_Vec4[1] == Other.m_Value_Vec4[1] &&
+					m_Value_Vec4[2] == Other.m_Value_Vec4[2] &&
+					m_Value_Vec4[3] == Other.m_Value_Vec4[3];
 		case T_MAT4:
 			for (int i = 16; i--;)
 			{

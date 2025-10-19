@@ -314,19 +314,19 @@ FString FStringTools::FormatThousands(int64 Number, char ThousandsSymbol)
 {
 	FString Str;
 
-    if (Number < 0) {
-        Str += '-';
-        Str += FStringTools::FormatThousands(-Number);
-        return Str;
-    }
-    if (Number < 1000) {
-        Str.Format("%d", Number);
-        return Str;
-    }
+	if (Number < 0) {
+		Str += '-';
+		Str += FStringTools::FormatThousands(-Number);
+		return Str;
+	}
+	if (Number < 1000) {
+		Str.Format("%d", Number);
+		return Str;
+	}
 
 	Str += FStringTools::FormatThousands(Number / 1000);
-    Str += FStringFormat("%c%03d", ThousandsSymbol, Number % 1000);
-	
+	Str += FStringFormat("%c%03d", ThousandsSymbol, Number % 1000);
+
 	return Str;
 }
 

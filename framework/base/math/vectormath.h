@@ -79,7 +79,7 @@ private:
 // Function:	ComputeArealCoordinates
 // Description: N/A
 // ----------------------------------------------------------------
-template <typename T> 
+template <typename T>
 bool FVectorMath::ComputeArealCoordinates(const FVector2<T>& p0, const FVector2<T>& p1, const FVector2<T>& p2, const FVector2<T>& p, T& w0, T& w1, T& w2, T eps)
 {
 	const FVector2<T> e10 = p1 - p0;
@@ -112,7 +112,7 @@ bool FVectorMath::ComputeArealCoordinates(const FVector2<T>& p0, const FVector2<
 // Function:	ComputeSphericalCoordinate
 // Description: N/A
 // ----------------------------------------------------------------
-template <typename T> 
+template <typename T>
 FVector3<T> FVectorMath::ComputeCartesianFromSphericalCoordinate(T Radius, T Phi, T Theta)
 {
 	const T SinPhi = FMath::Sin(Phi);

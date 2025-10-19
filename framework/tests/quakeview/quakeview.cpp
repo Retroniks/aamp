@@ -24,7 +24,7 @@ void main()
 	Pak.Open("pak0.pak");
 
 	FSharedPtr<FReader> Stream;
-	
+
 	if (!Pak.GetFile("maps/demo1.bsp", Stream))
 		return;
 

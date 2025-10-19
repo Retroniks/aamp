@@ -27,7 +27,7 @@ public:
 
 	// Clear logs
 	void Clear();
-    // Return the enitre log
+	// Return the enitre log
 	const FString& GetLog() const { return m_Log; }
 	// Return logged warnings
 	const FArray<FString>& GetWarnings() const { return m_Warnings; }

@@ -11,14 +11,14 @@
 
 // ----------------------------------------------------------------
 // Class:		FCommandLine
-// Description: 
+// Description:
 //
 //  cmd subcmd arg -s --long-switch --long-switch-with-value=foo
 //
 //  Commands are predefined words that not begin with a '-' symbol.
 //  If the token is not one of the predefined commands it is
 //  considered to be an Argument to the last command.
-//				
+//
 //  Switches comes in two forms, short and long. Short switches
 //  always begins with a single '-' and consists of one character.
 //  Long swtiches always begins with '--' and should be at least

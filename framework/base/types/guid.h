@@ -29,7 +29,7 @@ public:
 	// Returns value as a uint64
 	uint64 GetValue() const { return m_Value64; }
 	// Returns string formated value
-	FString GetStringValue() const; 
+	FString GetStringValue() const;
 
 	void operator = (const FGuid64& Guid) { m_Value64 = Guid.m_Value64; }
 	bool operator == (const FGuid64& Guid) const { return m_Value64 == Guid.m_Value64; }

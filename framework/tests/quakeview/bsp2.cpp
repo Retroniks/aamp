@@ -10,7 +10,7 @@ void BSP2World::Render(QRasterizer& Raster, const vec3& ViewPos)
 	Raster.RasterBegin();
 
 	const BSP2Leaf* pLeaf = FindLeaf(ViewPos);
-	
+
 	if (pLeaf->m_iCluster != -1)
 	{
 		const BSP2Cluster& Cluster = m_Clusters[pLeaf->m_iCluster];
@@ -101,7 +101,7 @@ void BSP2World::RenderFace(QRasterizer& Raster, const vec3& Normal, uint16* piV,
 		v[0] = m_Vertices[iV0];
 		v[1] = m_Vertices[piV[i]];
 		v[2] = m_Vertices[piV[i+1]];
-		
+
 		Raster.RasterTriangle(Normal, v, 0x0);
 	}
 }

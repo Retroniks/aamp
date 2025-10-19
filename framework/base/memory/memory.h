@@ -50,7 +50,7 @@ public:
 // Function:	FillAny
 // Description: N/A
 // ----------------------------------------------------------------
-template <typename T> 
+template <typename T>
 F_INLINE void FMemory::FillAny(void* pDest, int Size, T Value)
 {
 	F_ASSERT_MSG(Size % sizeof(T) == 0, "Size must be a multiple of sizeof(T)");

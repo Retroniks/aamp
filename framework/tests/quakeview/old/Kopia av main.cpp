@@ -94,7 +94,7 @@ private:
 	void				ProjectTriangle(const vec3 &v0, const vec3 &v1, const vec3 &v2, const vec2 &uv0, const vec2 &uv1, const vec2 &uv2);
 	void				RasterizeTriangle(vec3 *pPoint0, vec3 *pPoint1, vec3 *pPoint2, vec3 *pUV0, vec3 *pUV1, vec3 *pUV2);
 
-    bool				ClipTriangle(CVertexList &, const vec4 &h0, const vec4 &h1, const vec4 &h2, const vec2 &uv0, const vec2 &uv1, const vec2 &uv2);
+	bool				ClipTriangle(CVertexList &, const vec4 &h0, const vec4 &h1, const vec4 &h2, const vec2 &uv0, const vec2 &uv1, const vec2 &uv2);
 	CVertexList			ClipX(const CVertexList &_ConvexPolygon);
 	CVertexList			ClipY(const CVertexList &_ConvexPolygon);
 	CVertexList			ClipZ(const CVertexList &_ConvexPolygon);
@@ -306,7 +306,7 @@ CSWRenderer::CVertexList CSWRenderer::ClipX(const CVertexList &_ConvexPolygon)
 	else if (PolygonClassification == 1 || PolygonClassification == 2)
 		return ClippedPoly;
 
-    // Edges
+	// Edges
 	for (int i = 0; i < _ConvexPolygon.Length(); i++)
 	{
 		int i0 = i;
@@ -371,7 +371,7 @@ CSWRenderer::CVertexList CSWRenderer::ClipX(const CVertexList &_ConvexPolygon)
 		// In Right, Out Left
 		else if (m_aClassification[i0] == 1 && m_aClassification[i1] == -1)
 		{
-			vec3 ab = b - a;	
+			vec3 ab = b - a;
 			fp32 x  = -1.0 / ab.x;
 			fp32 w0 = (a.x - 1) * x;
 			fp32 w1 = (1 + a.x) * x;
@@ -424,7 +424,7 @@ CSWRenderer::CVertexList CSWRenderer::ClipY(const CVertexList &_ConvexPolygon)
 	else if (PolygonClassification == 1 || PolygonClassification == 2)
 		return ClippedPoly;
 
-    // Edges
+	// Edges
 	for (int i = 0; i < _ConvexPolygon.Length(); i++)
 	{
 		int i0 = i;
@@ -482,7 +482,7 @@ CSWRenderer::CVertexList CSWRenderer::ClipY(const CVertexList &_ConvexPolygon)
 		}
 		else if (m_aClassification[i0] == 1 && m_aClassification[i1] == -1)
 		{
-			vec3 ab = b - a;	
+			vec3 ab = b - a;
 			fp32 y  = -1.0 / ab.y;
 			fp32 w0 = (a.y - 1) * y;
 			fp32 w1 = (1 + a.y) * y;
@@ -535,7 +535,7 @@ CSWRenderer::CVertexList CSWRenderer::ClipZ(const CVertexList &_ConvexPolygon)
 	else if (PolygonClassification == 1 || PolygonClassification == 2)
 		return ClippedPoly;
 
-    // Edges
+	// Edges
 	for (int i = 0; i < _ConvexPolygon.Length(); i++)
 	{
 		int i0 = i;
@@ -593,7 +593,7 @@ CSWRenderer::CVertexList CSWRenderer::ClipZ(const CVertexList &_ConvexPolygon)
 		}
 		else if (m_aClassification[i0] == 1 && m_aClassification[i1] == -1)
 		{
-			vec3 ab = b - a;	
+			vec3 ab = b - a;
 			fp32 z  = -1.0 / ab.z;
 			fp32 w0 = (a.z - 1) * z;
 			fp32 w1 = (1 + a.z) * z;
@@ -720,7 +720,7 @@ void CSWRenderer::RasterizeTriangle(vec3 *_pVertex0, vec3 *_pVertex1, vec3 *_pVe
 	vec3 *pTopVertex	= _pVertex0;
 	vec3 *pMiddleVertex	= _pVertex1;
 	vec3 *pBottomVertex	= _pVertex2;
-	
+
 	vec3 *pTopUV	= _pUV0;
 	vec3 *pMiddleUV	= _pUV1;
 	vec3 *pBottomUV	= _pUV2;
@@ -923,7 +923,7 @@ void CSWRenderer::RasterizeTriangle(vec3 *_pVertex0, vec3 *_pVertex1, vec3 *_pVe
 	vec3 *pTopVertex	= _pVertex0;
 	vec3 *pMiddleVertex	= _pVertex1;
 	vec3 *pBottomVertex	= _pVertex2;
-	
+
 	vec3 *pTopUV	= _pUV0;
 	vec3 *pMiddleUV	= _pUV1;
 	vec3 *pBottomUV	= _pUV2;
@@ -1083,7 +1083,7 @@ int32 FooMain(int8*)
 
 		textprintf(g_pScreenBuffer, font, 2, 2, 0xFFFF, "FPS: %i", FPS);
 		acquire_screen();
-        blit(g_pScreenBuffer,screen,0,0,0,0,Width,Height);
+		blit(g_pScreenBuffer,screen,0,0,0,0,Width,Height);
 		release_screen();
 	}
 

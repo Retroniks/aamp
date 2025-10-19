@@ -22,13 +22,13 @@ F_INLINE void v128_Transpose(const v128* _rvSrc, v128& _rv0, v128& _rv1, v128& _
 F_INLINE v128 v128_MulV(const v128& _rvMS0, const v128& _rvMS1, const v128& _rvMS2, const v128& _rvMS3, const v128& _rvVS);
 F_INLINE v128 v128_MulVT(const v128& _rvMS0, const v128& _rvMS1, const v128& _rvMS2, const v128& _rvMS3, const v128& _rvVS);
 F_INLINE void v128_MulM(const v128& _rvM1S0, const v128& _rvM1S1, const v128& _rvM1S2, const v128& _rvM1S3,
-                         const v128& _rvM2S0, const v128& _rvM2S1, const v128& _rvM2S2, const v128& _rvM2S3,
-                         v128& _rvMD0, v128& _rvMD1, v128& _rvMD2, v128& _rvMD3);
+						const v128& _rvM2S0, const v128& _rvM2S1, const v128& _rvM2S2, const v128& _rvM2S3,
+						v128& _rvMD0, v128& _rvMD1, v128& _rvMD2, v128& _rvMD3);
 
 void F_INLINE v128_FromPosFwdUp_Slow(const v128& _rvPos, const v128& _rvFwd, const v128& _rvUp,
-                                      v128& _rM0Dst, v128& _rM1Dst, v128& _rM2Dst, v128& _rM3Dst);
+									v128& _rM0Dst, v128& _rM1Dst, v128& _rM2Dst, v128& _rM3Dst);
 void F_INLINE v128_FromVectors_Slow(const v128& _rvTrans, const v128& _rvX, const v128& _rvY, const v128& _rvZ,
-                                     v128& _rM0Dst, v128& _rM1Dst, v128& _rM2Dst, v128& _rM3Dst);
+									v128& _rM0Dst, v128& _rM1Dst, v128& _rM2Dst, v128& _rM3Dst);
 
 /*-----------------------------------------------------------------*\
  | Math utility functions
@@ -148,8 +148,8 @@ F_INLINE v128 v128_MulVT(const v128& _rvMS0, const v128& _rvMS1, const v128& _rv
 }
 
 F_INLINE void v128_MulM(const v128& _rvM1S0, const v128& _rvM1S1, const v128& _rvM1S2, const v128& _rvM1S3,
-                         const v128& _rvM2S0, const v128& _rvM2S1, const v128& _rvM2S2, const v128& _rvM2S3,
-                         v128& _rvMD0, v128& _rvMD1, v128& _rvMD2, v128& _rvMD3)
+						const v128& _rvM2S0, const v128& _rvM2S1, const v128& _rvM2S2, const v128& _rvM2S3,
+						v128& _rvMD0, v128& _rvMD1, v128& _rvMD2, v128& _rvMD3)
 {
 	_rvMD0 = v128_MAdd(v128_Splat(_rvM1S0, 0), _rvM2S0, v128_Zero());
 	_rvMD1 = v128_MAdd(v128_Splat(_rvM1S1, 0), _rvM2S0, v128_Zero());
@@ -174,7 +174,7 @@ F_INLINE void v128_MulM(const v128& _rvM1S0, const v128& _rvM1S1, const v128& _r
 
 
 void F_INLINE v128_FromVectors_Slow(const v128& _rvTrans, const v128& _rvX, const v128& _rvY, const v128& _rvZ,
-                                     v128& _rM0Dst, v128& _rM1Dst, v128& _rM2Dst, v128& _rM3Dst)
+									v128& _rM0Dst, v128& _rM1Dst, v128& _rM2Dst, v128& _rM3Dst)
 {
 	fp32* rfTrans = (fp32*)&_rvTrans;
 	fp32* rfX = (fp32*)&_rvX;
@@ -188,7 +188,7 @@ void F_INLINE v128_FromVectors_Slow(const v128& _rvTrans, const v128& _rvX, cons
 }
 
 void F_INLINE v128_FromPosFwdUp_Slow(const v128& _rvPos, const v128& _rvFwd, const v128& _rvUp,
-                                      v128& _rM0Dst, v128& _rM1Dst, v128& _rM2Dst, v128& _rM3Dst)
+									v128& _rM0Dst, v128& _rM1Dst, v128& _rM2Dst, v128& _rM3Dst)
 {
 	v128 vX = v128_Cross3(_rvUp, _rvFwd);
 	v128_FromVectors_Slow(_rvPos, vX, _rvUp, _rvFwd, _rM0Dst, _rM1Dst, _rM2Dst, _rM3Dst);

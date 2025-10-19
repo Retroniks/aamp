@@ -4,26 +4,26 @@
 class FCPUUsage
 {
 public:
-    FCPUUsage(void);
+	FCPUUsage(void);
 
-    short  GetUsage();
+	short  GetUsage();
 private:
-    ULONGLONG SubtractTimes(const FILETIME& ftA, const FILETIME& ftB);
-    bool EnoughTimePassed();
-    inline bool IsFirstRun() const { return (m_dwLastRun == 0); }
+	ULONGLONG SubtractTimes(const FILETIME& ftA, const FILETIME& ftB);
+	bool EnoughTimePassed();
+	inline bool IsFirstRun() const { return (m_dwLastRun == 0); }
 
-    //system total times
-    FILETIME m_ftPrevSysKernel;
-    FILETIME m_ftPrevSysUser;
+	//system total times
+	FILETIME m_ftPrevSysKernel;
+	FILETIME m_ftPrevSysUser;
 
-    //process times
-    FILETIME m_ftPrevProcKernel;
-    FILETIME m_ftPrevProcUser;
+	//process times
+	FILETIME m_ftPrevProcKernel;
+	FILETIME m_ftPrevProcUser;
 
-    short m_nCpuUsage;
-    ULONGLONG m_dwLastRun;
+	short m_nCpuUsage;
+	ULONGLONG m_dwLastRun;
 
-    volatile LONG m_lRunCount;
+	volatile LONG m_lRunCount;
 };
 
 FCPUUsage::FCPUUsage(void)
@@ -31,11 +31,11 @@ FCPUUsage::FCPUUsage(void)
 ,m_dwLastRun(0)
 ,m_lRunCount(0)
 {
-    ZeroMemory(&m_ftPrevSysKernel, sizeof(FILETIME));
-    ZeroMemory(&m_ftPrevSysUser, sizeof(FILETIME));
+	ZeroMemory(&m_ftPrevSysKernel, sizeof(FILETIME));
+	ZeroMemory(&m_ftPrevSysUser, sizeof(FILETIME));
 
-    ZeroMemory(&m_ftPrevProcKernel, sizeof(FILETIME));
-    ZeroMemory(&m_ftPrevProcUser, sizeof(FILETIME));
+	ZeroMemory(&m_ftPrevProcKernel, sizeof(FILETIME));
+	ZeroMemory(&m_ftPrevProcUser, sizeof(FILETIME));
 
 }
 
@@ -50,91 +50,91 @@ FCPUUsage::FCPUUsage(void)
 ***********************************************/
 short FCPUUsage::GetUsage()
 {
-    //create a local copy to protect against race conditions in setting the 
-    //member variable
-    short nCpuCopy = m_nCpuUsage;
-    if (::InterlockedIncrement(&m_lRunCount) == 1)
-    {
-        /*
-        If this is called too often, the measurement itself will greatly 
-        affect the results.
-        */
+	//create a local copy to protect against race conditions in setting the
+	//member variable
+	short nCpuCopy = m_nCpuUsage;
+	if (::InterlockedIncrement(&m_lRunCount) == 1)
+	{
+		/*
+		If this is called too often, the measurement itself will greatly
+		affect the results.
+		*/
 
-        if (!EnoughTimePassed())
-        {
-            ::InterlockedDecrement(&m_lRunCount);
-            return nCpuCopy;
-        }
+		if (!EnoughTimePassed())
+		{
+			::InterlockedDecrement(&m_lRunCount);
+			return nCpuCopy;
+		}
 
-        FILETIME ftSysIdle, ftSysKernel, ftSysUser;
-        FILETIME ftProcCreation, ftProcExit, ftProcKernel, ftProcUser;
+		FILETIME ftSysIdle, ftSysKernel, ftSysUser;
+		FILETIME ftProcCreation, ftProcExit, ftProcKernel, ftProcUser;
 
-        if (!GetSystemTimes(&ftSysIdle, &ftSysKernel, &ftSysUser) ||
-            !GetProcessTimes(GetCurrentProcess(), &ftProcCreation,
-                &ftProcExit, &ftProcKernel, &ftProcUser))
-        {
-            ::InterlockedDecrement(&m_lRunCount);
-            return nCpuCopy;
-        }
+		if (!GetSystemTimes(&ftSysIdle, &ftSysKernel, &ftSysUser) ||
+			!GetProcessTimes(GetCurrentProcess(), &ftProcCreation,
+				&ftProcExit, &ftProcKernel, &ftProcUser))
+		{
+			::InterlockedDecrement(&m_lRunCount);
+			return nCpuCopy;
+		}
 
-        if (!IsFirstRun())
-        {
-            /*
-            CPU usage is calculated by getting the total amount of time 
-            the system has operated since the last measurement 
-            (made up of kernel + user) and the total
-            amount of time the process has run (kernel + user).
-            */
-            ULONGLONG ftSysKernelDiff =
-                SubtractTimes(ftSysKernel, m_ftPrevSysKernel);
-            ULONGLONG ftSysUserDiff =
-                SubtractTimes(ftSysUser, m_ftPrevSysUser);
+		if (!IsFirstRun())
+		{
+			/*
+			CPU usage is calculated by getting the total amount of time
+			the system has operated since the last measurement
+			(made up of kernel + user) and the total
+			amount of time the process has run (kernel + user).
+			*/
+			ULONGLONG ftSysKernelDiff =
+				SubtractTimes(ftSysKernel, m_ftPrevSysKernel);
+			ULONGLONG ftSysUserDiff =
+				SubtractTimes(ftSysUser, m_ftPrevSysUser);
 
-            ULONGLONG ftProcKernelDiff =
-                SubtractTimes(ftProcKernel, m_ftPrevProcKernel);
-            ULONGLONG ftProcUserDiff =
-            SubtractTimes(ftProcUser, m_ftPrevProcUser);
+			ULONGLONG ftProcKernelDiff =
+				SubtractTimes(ftProcKernel, m_ftPrevProcKernel);
+			ULONGLONG ftProcUserDiff =
+			SubtractTimes(ftProcUser, m_ftPrevProcUser);
 
-            ULONGLONG nTotalSys =  ftSysKernelDiff + ftSysUserDiff;
-            ULONGLONG nTotalProc = ftProcKernelDiff + ftProcUserDiff;
+			ULONGLONG nTotalSys =  ftSysKernelDiff + ftSysUserDiff;
+			ULONGLONG nTotalProc = ftProcKernelDiff + ftProcUserDiff;
 
-            if (nTotalSys > 0)
-            {
-                m_nCpuUsage = (short)((100.0 * nTotalProc) / nTotalSys);
-            }
-        }
+			if (nTotalSys > 0)
+			{
+				m_nCpuUsage = (short)((100.0 * nTotalProc) / nTotalSys);
+			}
+		}
 
-        m_ftPrevSysKernel = ftSysKernel;
-        m_ftPrevSysUser = ftSysUser;
-        m_ftPrevProcKernel = ftProcKernel;
-        m_ftPrevProcUser = ftProcUser;
+		m_ftPrevSysKernel = ftSysKernel;
+		m_ftPrevSysUser = ftSysUser;
+		m_ftPrevProcKernel = ftProcKernel;
+		m_ftPrevProcUser = ftProcUser;
 
-        m_dwLastRun = GetTickCount64();
+		m_dwLastRun = GetTickCount64();
 
-        nCpuCopy = m_nCpuUsage;
-    }
+		nCpuCopy = m_nCpuUsage;
+	}
 
-    ::InterlockedDecrement(&m_lRunCount);
+	::InterlockedDecrement(&m_lRunCount);
 
-    return nCpuCopy;
+	return nCpuCopy;
 }
 
 ULONGLONG FCPUUsage::SubtractTimes(const FILETIME& ftA, const FILETIME& ftB)
 {
-    LARGE_INTEGER a, b;
-    a.LowPart = ftA.dwLowDateTime;
-    a.HighPart = ftA.dwHighDateTime;
+	LARGE_INTEGER a, b;
+	a.LowPart = ftA.dwLowDateTime;
+	a.HighPart = ftA.dwHighDateTime;
 
-    b.LowPart = ftB.dwLowDateTime;
-    b.HighPart = ftB.dwHighDateTime;
+	b.LowPart = ftB.dwLowDateTime;
+	b.HighPart = ftB.dwHighDateTime;
 
-    return a.QuadPart - b.QuadPart;
+	return a.QuadPart - b.QuadPart;
 }
 
 bool FCPUUsage::EnoughTimePassed()
 {
-    const int minElapsedMS = 2000;//milliseconds
+	const int minElapsedMS = 2000;//milliseconds
 
-    ULONGLONG dwCurrentTickCount = GetTickCount64();
-    return (dwCurrentTickCount - m_dwLastRun) > minElapsedMS;
+	ULONGLONG dwCurrentTickCount = GetTickCount64();
+	return (dwCurrentTickCount - m_dwLastRun) > minElapsedMS;
 }

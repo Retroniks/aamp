@@ -42,7 +42,7 @@ fp32 FPerlinNoise::Noise2(fp32 x, fp32 y)
 	return Noise3(x, y, 0);
 }
 
-fp32 FPerlinNoise::Noise3(fp32 x, fp32 y, fp32 z) 
+fp32 FPerlinNoise::Noise3(fp32 x, fp32 y, fp32 z)
 {
 	x = FMath::Abs(x);
 	y = FMath::Abs(y);
@@ -57,11 +57,11 @@ fp32 FPerlinNoise::Noise3(fp32 x, fp32 y, fp32 z)
 	fp32 u = Fade(x);														/* COMPUTE FADE CURVES */
 	fp32 v = Fade(y);														/* FOR EACH OF X,Y,Z.  */
 	fp32 w = Fade(z);
-	int A = ms_lPermutations[X]+Y; 
+	int A = ms_lPermutations[X]+Y;
 	int AA = ms_lPermutations[A]+Z;
 	int AB = ms_lPermutations[A+1]+Z;										/* HASH COORDINATES OF */
-	int B = ms_lPermutations[X+1]+Y; 
-	int BA = ms_lPermutations[B]+Z; 
+	int B = ms_lPermutations[X+1]+Y;
+	int BA = ms_lPermutations[B]+Z;
 	int BB = ms_lPermutations[B+1]+Z;										/* THE 8 CUBE CORNERS, */
 
 	return Lerp(w,Lerp(v,Lerp(u, Grad(ms_lPermutations[AA  ], x, y, z),		/* AND ADD */

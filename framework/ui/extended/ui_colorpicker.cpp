@@ -23,10 +23,10 @@ F_CLASS_REGISTER(FColorWidget);
 // ----------------------------------------------------------------
 static FColor32 HSVToRGB(const vec3& HSV)
 {
-    const fp32 R = FClamp01( FMath::Abs(HSV[0] * 6 - 3) - 1 );
-    const fp32 G = FClamp01( 2 - FMath::Abs(HSV[0] * 6 - 2) );
-    const fp32 B = FClamp01( 2 - FMath::Abs(HSV[0] * 6 - 4) );
-    const vec3 Hue(R, G, B);
+	const fp32 R = FClamp01( FMath::Abs(HSV[0] * 6 - 3) - 1 );
+	const fp32 G = FClamp01( 2 - FMath::Abs(HSV[0] * 6 - 2) );
+	const fp32 B = FClamp01( 2 - FMath::Abs(HSV[0] * 6 - 4) );
+	const vec3 Hue(R, G, B);
 
 	return ((Hue - vec3(1)) * HSV[1] + vec3(1)) * HSV[2];
 }

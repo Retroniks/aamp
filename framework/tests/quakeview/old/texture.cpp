@@ -23,7 +23,7 @@ bool CTexture::Load(const CString &Filename)
 	// BGR -> RGB
 	uint32 Channels = Image.Format().Channels();
 
-	if (((Channels >> 24) & 0xFF) == NFoo::CImage::EChannel_B && 
+	if (((Channels >> 24) & 0xFF) == NFoo::CImage::EChannel_B &&
 		((Channels >> 16) & 0xFF) == NFoo::CImage::EChannel_G &&
 		((Channels >> 8) & 0xFF)  == NFoo::CImage::EChannel_R)
 	{
@@ -103,7 +103,7 @@ inline uint16 CTexture::Lerp16(uint16 a, uint16 b, fp32 w)
 	uint8 b1 = (b >> 11) & 0x1F;
 
 	return	NMath::Lerp(r0,r1,w) |
-			(NMath::Lerp(g0,g1,w) << 5) | 
+			(NMath::Lerp(g0,g1,w) << 5) |
 			(NMath::Lerp(b0,b1,w) << 11);
 }
 

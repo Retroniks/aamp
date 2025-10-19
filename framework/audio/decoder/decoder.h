@@ -57,7 +57,7 @@ private:
 // Description: Decoder for various audio file formats
 // ----------------------------------------------------------------
 class FAudioDecoder
-{						
+{
 public:
 	struct LDecodedAudio
 	{

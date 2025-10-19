@@ -226,16 +226,16 @@ bool FFileSystem::Walk(const FPath& BasePath, const FString& Pattern, bool bRecu
 bool FFileSystem::FileCopy(const FString& SourceFile, const FString& DestinationFile)
 {
 	// Open source file
-    const int source = open(SourceFile.GetPtr(), O_RDONLY, 0);
-    if (source == -1)
-    	return false;
+	const int source = open(SourceFile.GetPtr(), O_RDONLY, 0);
+	if (source == -1)
+		return false;
 
 	// Open destination file
-    const int dest = open(DestinationFile.GetPtr(), O_WRONLY | O_CREAT | O_TRUNC, 0777);
-    if (dest == -1)
+	const int dest = open(DestinationFile.GetPtr(), O_WRONLY | O_CREAT | O_TRUNC, 0777);
+	if (dest == -1)
 	{
 		close(source);
-    	return false;
+		return false;
 	}
 
 	// Copy
@@ -243,15 +243,15 @@ bool FFileSystem::FileCopy(const FString& SourceFile, const FString& Destination
 	char buf[BUFFER_SIZE];
 	size_t size;
 
-    while ((size = read(source, buf, BUFFER_SIZE)) > 0) {
-        F_VERIFY( write(dest, buf, size) == size );
-    }
+	while ((size = read(source, buf, BUFFER_SIZE)) > 0) {
+		F_VERIFY( write(dest, buf, size) == size );
+	}
 
 	// Close
-    close(source);
-    close(dest);
+	close(source);
+	close(dest);
 
-    return true;
+	return true;
 }
 
 // ----------------------------------------------------------------

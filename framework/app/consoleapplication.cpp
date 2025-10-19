@@ -89,7 +89,7 @@ void FConsoleApplication::Finalize()
 void FConsoleApplication::OnSystemMessage(const FSystemMessage& Msg)
 {
 	switch (Msg.m_Type)
-	{				
+	{
 	case FSystemMessage::BREAK:
 		m_ExitCode = 0;
 		m_bTerminating = true;

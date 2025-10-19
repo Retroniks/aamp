@@ -24,8 +24,8 @@ class FDebugRenderer
 {
 	struct LWireVertex
 	{
-	    vec4 m_Color;
-	    vec3 m_Position;
+		vec4 m_Color;
+		vec3 m_Position;
 	};
 
 	class LWireArray

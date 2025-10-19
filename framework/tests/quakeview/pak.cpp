@@ -38,7 +38,7 @@ bool PAK::Open(const FString& Filename)
 	{
 		PAKFile File;
 		m_SourceFile >> File;
-		
+
 		uint32 FileHash = FHash32(File.m_Filename);
 
 		LFile DirectoryFile;

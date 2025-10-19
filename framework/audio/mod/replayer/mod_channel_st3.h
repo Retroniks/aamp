@@ -596,7 +596,7 @@ public:
 			SetPeriod(0);
 			StopVoice();
 		}
- 	}
+	}
 
 	// ----------------------------------------------------------------
 	// Function:	InitArpeggio
@@ -1155,10 +1155,10 @@ public:
 			if (ms_PatternLoopCount > 0)
 				pState->SetPatternRepeatPos(ms_PatternLoopStart);
 
- 			// End of repeat
- 			if (--ms_PatternLoopCount == -1)
+			// End of repeat
+			if (--ms_PatternLoopCount == -1)
 			{
- 				ms_PatternLoopStart = pState->GetRow() + 1;
+				ms_PatternLoopStart = pState->GetRow() + 1;
 
 				if (ms_DeferredPatternBreak != -1)
 				{

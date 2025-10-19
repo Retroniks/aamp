@@ -230,7 +230,7 @@ void FRenderContext::Create(FGpuContext* pGpuContext, int SysMem, int VertexBuff
 {
 	F_ASSERT(m_pSharedData == nullptr);
 
-  	m_pSharedData = new FRenderContextSharedData;
+	m_pSharedData = new FRenderContextSharedData;
 	m_pSharedData->m_pUserData = pUserData;
 	m_pSharedData->m_BufferAllocator.Reset(new UGpuBufferAllocator(pGpuContext, VertexBufferMem, IndexBufferMem, ConstantBufferMem));
 	m_pSharedData->m_Allocator.Create(SysMem, 16);

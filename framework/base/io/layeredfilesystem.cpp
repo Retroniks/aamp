@@ -77,7 +77,7 @@ FUniquePtr<FReader> FLayeredFileSystem::Open(const FString& Filename)
 				Reader.Reset();
 		}
 
- 		if (Reader != nullptr && Reader->IsReady())
+		if (Reader != nullptr && Reader->IsReady())
 			return Reader;
 	}
 

@@ -20,7 +20,7 @@ next:
 	char* pToken = m_pCursor;
 	char* pMarker = m_pCursor;
 
-	
+
 	{
 		char yych;
 

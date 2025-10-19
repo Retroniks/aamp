@@ -98,7 +98,7 @@ void FMixerDSP_StateVariableFilter::Process(const FAudioMixInfo& Context)
 		}
 
 		rSample = ((fp32*)&rState)[iSelectedOutput];
-	 }
+	}
 }
 
 // ----------------------------------------------------------------

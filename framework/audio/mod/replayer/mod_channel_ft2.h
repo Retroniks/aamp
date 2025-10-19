@@ -935,7 +935,7 @@ public:
 	{
 		F_ASSERT(Delta >= 0);
 		SetPeriod(GetPeriod() + Delta);
- 	}
+	}
 
 	// ----------------------------------------------------------------
 	// Function:	LowerPeriod
@@ -945,7 +945,7 @@ public:
 	{
 		F_ASSERT(Delta >= 0);
 		SetPeriod(FMax(1, GetPeriod() - Delta));
- 	}
+	}
 
 	// ----------------------------------------------------------------
 	// Function:	InitVolumeSlide

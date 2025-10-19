@@ -51,7 +51,7 @@ static void SDLAudioCallback(void* pUserData, SDL_AudioStream* pStream, int Requ
 		FAudioDriver_SDL* pAudioDrv = (FAudioDriver_SDL*)pUserData;
 		pAudioDrv->GetMixer().Mix(pMixBuffer, nFrames, true);
 
-		SDL_PutAudioStreamData(pStream, pMixBuffer, RequiredAmount); 
+		SDL_PutAudioStreamData(pStream, pMixBuffer, RequiredAmount);
 	}
 }
 

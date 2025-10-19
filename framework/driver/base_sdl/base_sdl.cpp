@@ -165,10 +165,10 @@ static int SDLThreadMain(void* pData)
 		SDL_SetCurrentThreadPriority(SDL_THREAD_PRIORITY_TIME_CRITICAL);
 		break;
 	}
-	
+
 	// Call entry function
 	pThreadData->m_pfnFunc(pThreadData->m_pThread, pThreadData->m_pUserData);
-	
+
 	return 0;
 }
 

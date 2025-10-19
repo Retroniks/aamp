@@ -117,9 +117,9 @@ void FSplineRN::Evaluate(fp32 Time, vec3* pPosition, vec3* pTangent)
 	const fp32 t = (Distance - CurrentDistance) / m_Nodes[iNode].m_DistanceToNext; // t in range 0 - 1
 	const vec3 StartVel = m_Nodes[iNode].m_Velocity * m_Nodes[iNode].m_DistanceToNext;
 	const vec3 EndVel = m_Nodes[iNode + 1].m_Velocity * m_Nodes[iNode].m_DistanceToNext;
-	
+
 	*pPosition = GetPositionOnCubic(m_Nodes[iNode].m_Position, StartVel, m_Nodes[iNode+1].m_Position, EndVel, t);
-	
+
 	if (pTangent)
 	{
 		const fp32 Epsilon = 1e-4f;

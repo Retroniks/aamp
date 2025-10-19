@@ -17,7 +17,7 @@ void DecompressVis(uint8* in, uint8* out, int nClusters)
 	uint8	*out_p;
 	int		row;
 
-	row = (nClusters+7)>>3;	
+	row = (nClusters+7)>>3;
 	out_p = out;
 
 	do
@@ -41,7 +41,7 @@ void DecompressVis(uint8* in, uint8* out, int nClusters)
 			c--;
 		}
 	} while (out_p - out < row);
-}		 
+}
 
 // ----------------------------------------------------------------
 // Function:	Load
@@ -77,7 +77,7 @@ bool BSP2World::Load(FReader& rStream)
 void BSP2World::LoadLump_Nodes(FReader& rStream, const BSP2Header& Header)
 {
 	const BSP2LumpInfo& Lump = Header.m_LumpInfo[BSP2LUMP_NODES];
-	
+
 	int n = Lump.m_Length / 28;
 
 	rStream.Seek(FSeekOrigin::BEGIN, Lump.m_Offset);
@@ -257,14 +257,14 @@ void BSP2World::LoadLump_Visibility(FReader& rStream, const BSP2Header& Header)
 
 	FMemoryReader VisReader(pVis, Lump.m_Length);
 	int32 nCluster = VisReader.ReadLE<uint32>();
-	
+
 	m_Clusters.SetNum(nCluster);
-	
+
 	for (int i = 0; i < nCluster; i++)
 	{
 		uint32 PVSOffset = VisReader.ReadLE<uint32>(); // PVS
-		VisReader.Seek(FSeekOrigin::CURRENT, 4); // PHS	
-	
+		VisReader.Seek(FSeekOrigin::CURRENT, 4); // PHS
+
 		DecompressVis(pVis + PVSOffset, m_Clusters[i].m_PVS, nCluster);
 	}
 

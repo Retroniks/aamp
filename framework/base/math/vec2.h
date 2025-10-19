@@ -65,7 +65,7 @@ public:
 	F_INLINE friend FVector2<T> operator * (const T& b, const FVector2<T>& a) { return FVector2(a.x * b, a.y * b); }
 	// operator /
 	F_INLINE friend FVector2<T> operator / (const FVector2<T>& a, const T& b) { return FVector2(a.x / b, a.y / b); }
-	
+
 	// Returns the length/magnitude of this vector
 	T GetLength() const { return (T)FMath::Sqrt(x * x + y * y); }
 	// Returns the squared length/magnitude of this vector
@@ -80,7 +80,7 @@ public:
 	bool IsZero() const { return x == (T)0 && y == (T)0; }
 	// Returns true if this vector is considered normalized
 	bool IsNormalized() const { return FMath::Abs(GetLengthSqr() - 1) < 0.001f; }
-   	// Returns true if this vector is considered orthagonal to the other given vector
+	// Returns true if this vector is considered orthagonal to the other given vector
 	bool IsOrthogonal(const FVector2<T>& v) const { return FMath::Abs(Dot(*this, v)) < 0.001f; }
 
 	// Component-wise multiplication

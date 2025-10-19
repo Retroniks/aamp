@@ -27,11 +27,11 @@ public:
 	// 3-dimensional perlin noise
 	static fp32 Noise3(fp32 x, fp32 y, fp32 z);
 
-	// 1-dimensional turbulence (noise sum at difference octaves) 
+	// 1-dimensional turbulence (noise sum at difference octaves)
 	static fp32 Turbulence1(fp32 x, int nOctaves = TURBULENCE_DEFUALT_OCTAVES);
-	// 2-dimensional turbulence (noise sum at difference octaves) 
+	// 2-dimensional turbulence (noise sum at difference octaves)
 	static fp32 Turbulence2(fp32 x, fp32 y, int nOctaves = TURBULENCE_DEFUALT_OCTAVES);
-	// 3-dimensional turbulence (noise sum at difference octaves) 
+	// 3-dimensional turbulence (noise sum at difference octaves)
 	static fp32 Turbulence3(fp32 x, fp32 y, fp32 z, int nOctaves = TURBULENCE_DEFUALT_OCTAVES);
 
 private:

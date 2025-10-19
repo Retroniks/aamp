@@ -205,7 +205,7 @@ bool PointOnLine(const vec3 &_Point, const vec3 &_LineStartPoint, const vec3 &_L
 	if (_Point == _LineStartPoint || _Point == _LineEndPoint)
 		return true;
 
-    vec3 LineVector	= _LineEndPoint - _LineStartPoint;
+	vec3 LineVector	= _LineEndPoint - _LineStartPoint;
 	vec3 u			= _Point - _LineStartPoint;
 	vec3 v			= _Point - _LineEndPoint;
 
@@ -342,8 +342,8 @@ bool PointInsidePolygon(const vec3& _Point, int32 _NumVertices, const vec3 _aVer
 bool PointBoxIntersectionTest(const vec3& _Point, const vec3& _BoxCenter, fp32 _BoxWidth, fp32 _BoxHeight, fp32 _BoxDepth)
 {
 	if (_Point.x > _BoxCenter.x - _BoxWidth  && _Point.x < _BoxCenter.x + _BoxWidth &&
-	        _Point.y > _BoxCenter.y - _BoxHeight && _Point.y < _BoxCenter.y + _BoxHeight &&
-	        _Point.z > _BoxCenter.z - _BoxDepth  && _Point.z < _BoxCenter.z + _BoxDepth)
+			_Point.y > _BoxCenter.y - _BoxHeight && _Point.y < _BoxCenter.y + _BoxHeight &&
+			_Point.z > _BoxCenter.z - _BoxDepth  && _Point.z < _BoxCenter.z + _BoxDepth)
 		return true;
 
 	return false;
@@ -479,13 +479,13 @@ bool LineTriIntersectionTest(const vec3& _LineStartPoint, const vec3& _LineEndPo
 bool LineCubeInsersectionTest(const vec3& _LineStartPoint, const vec3& _LineEndPoint, const vec3& _CubeCenter, fp32 _CubeSize)
 {
 	if (_LineStartPoint.x < _CubeCenter.x + _CubeSize && _LineStartPoint.x > _CubeCenter.x - _CubeSize &&
-	        _LineStartPoint.y < _CubeCenter.y + _CubeSize && _LineStartPoint.y > _CubeCenter.y - _CubeSize &&
-	        _LineStartPoint.z < _CubeCenter.z + _CubeSize && _LineStartPoint.z > _CubeCenter.z - _CubeSize)
+			_LineStartPoint.y < _CubeCenter.y + _CubeSize && _LineStartPoint.y > _CubeCenter.y - _CubeSize &&
+			_LineStartPoint.z < _CubeCenter.z + _CubeSize && _LineStartPoint.z > _CubeCenter.z - _CubeSize)
 		return true;
 
 	if (_LineEndPoint.x < _CubeCenter.x + _CubeSize && _LineEndPoint.x > _CubeCenter.x - _CubeSize &&
-	        _LineEndPoint.y < _CubeCenter.y + _CubeSize && _LineEndPoint.y > _CubeCenter.y - _CubeSize &&
-	        _LineEndPoint.z < _CubeCenter.z + _CubeSize && _LineEndPoint.z > _CubeCenter.z - _CubeSize)
+			_LineEndPoint.y < _CubeCenter.y + _CubeSize && _LineEndPoint.y > _CubeCenter.y - _CubeSize &&
+			_LineEndPoint.z < _CubeCenter.z + _CubeSize && _LineEndPoint.z > _CubeCenter.z - _CubeSize)
 		return true;
 
 	vec3 Point;
@@ -494,14 +494,14 @@ bool LineCubeInsersectionTest(const vec3& _LineStartPoint, const vec3& _LineEndP
 	if (LinePlaneIntersectionTest(_LineStartPoint, _LineEndPoint, _CubeCenter + vec3(_CubeSize, 0, 0), vec3(1, 0, 0), Point))
 	{
 		if (Point.y <= _CubeCenter.y + _CubeSize && Point.y >= _CubeCenter.y - _CubeSize &&
-		        Point.z <= _CubeCenter.z + _CubeSize && Point.z >= _CubeCenter.z - _CubeSize)
+				Point.z <= _CubeCenter.z + _CubeSize && Point.z >= _CubeCenter.z - _CubeSize)
 			return true;
 	}
 
 	if (LinePlaneIntersectionTest(_LineStartPoint, _LineEndPoint, _CubeCenter - vec3(_CubeSize, 0, 0), vec3(-1, 0, 0), Point))
 	{
 		if (Point.y <= _CubeCenter.y + _CubeSize && Point.y >= _CubeCenter.y - _CubeSize &&
-		        Point.z <= _CubeCenter.z + _CubeSize && Point.z >= _CubeCenter.z - _CubeSize)
+				Point.z <= _CubeCenter.z + _CubeSize && Point.z >= _CubeCenter.z - _CubeSize)
 			return true;
 	}
 
@@ -509,14 +509,14 @@ bool LineCubeInsersectionTest(const vec3& _LineStartPoint, const vec3& _LineEndP
 	if (LinePlaneIntersectionTest(_LineStartPoint, _LineEndPoint, _CubeCenter + vec3(0, _CubeSize, 0), vec3(0, 1, 0), Point))
 	{
 		if (Point.x <= _CubeCenter.x + _CubeSize && Point.x >= _CubeCenter.x - _CubeSize &&
-		        Point.z <= _CubeCenter.z + _CubeSize && Point.z >= _CubeCenter.z - _CubeSize)
+				Point.z <= _CubeCenter.z + _CubeSize && Point.z >= _CubeCenter.z - _CubeSize)
 			return true;
 	}
 
 	if (LinePlaneIntersectionTest(_LineStartPoint, _LineEndPoint, _CubeCenter - vec3(0, _CubeSize, 0), vec3(0, -1, 0), Point))
 	{
 		if (Point.x <= _CubeCenter.x + _CubeSize && Point.x >= _CubeCenter.x - _CubeSize &&
-		        Point.z <= _CubeCenter.z + _CubeSize && Point.z >= _CubeCenter.z - _CubeSize)
+				Point.z <= _CubeCenter.z + _CubeSize && Point.z >= _CubeCenter.z - _CubeSize)
 			return true;
 	}
 
@@ -524,14 +524,14 @@ bool LineCubeInsersectionTest(const vec3& _LineStartPoint, const vec3& _LineEndP
 	if (LinePlaneIntersectionTest(_LineStartPoint, _LineEndPoint, _CubeCenter + vec3(0, 0, _CubeSize), vec3(0, 0, 1), Point))
 	{
 		if (Point.x <= _CubeCenter.x + _CubeSize && Point.x >= _CubeCenter.x - _CubeSize &&
-		        Point.y <= _CubeCenter.y + _CubeSize && Point.y >= _CubeCenter.y - _CubeSize)
+				Point.y <= _CubeCenter.y + _CubeSize && Point.y >= _CubeCenter.y - _CubeSize)
 			return true;
 	}
 
 	if (LinePlaneIntersectionTest(_LineStartPoint, _LineEndPoint, _CubeCenter - vec3(0, 0, _CubeSize), vec3(0, 0, -1), Point))
 	{
 		if (Point.x <= _CubeCenter.x + _CubeSize && Point.x >= _CubeCenter.x - _CubeSize &&
-		        Point.y <= _CubeCenter.y + _CubeSize && Point.y >= _CubeCenter.y - _CubeSize)
+				Point.y <= _CubeCenter.y + _CubeSize && Point.y >= _CubeCenter.y - _CubeSize)
 			return true;
 	}
 
@@ -541,36 +541,36 @@ bool LineCubeInsersectionTest(const vec3& _LineStartPoint, const vec3& _LineEndP
 /*
 public bool Intersects(Ray ray,  fp32 maxT)
 {
-    fp32 t;
+	fp32 t;
 
-    if (((t = (Maxs.X - ray.O.X)/ray.D.X)>0 && t<=maxT) ||
-        ((t = (Mins.X - ray.O.X)/ray.D.X)>0 && t<=maxT))
-    {
-        Vector3 point = ray.Calculate(t);
-        if (point.Y < Maxs.Y && point.Y > Mins.Y &&
-            point.Z < Maxs.Z && point.Z > Mins.Z)
-            return true;
-    }
+	if (((t = (Maxs.X - ray.O.X)/ray.D.X)>0 && t<=maxT) ||
+		((t = (Mins.X - ray.O.X)/ray.D.X)>0 && t<=maxT))
+	{
+		Vector3 point = ray.Calculate(t);
+		if (point.Y < Maxs.Y && point.Y > Mins.Y &&
+			point.Z < Maxs.Z && point.Z > Mins.Z)
+			return true;
+	}
 
-    if (((t = (Maxs.Y - ray.O.Y)/ray.D.Y)>0 && t<=maxT) ||
-        ((t = (Mins.Y - ray.O.Y)/ray.D.Y)>0 && t<=maxT))
-    {
-        Vector3 point = ray.Calculate(t);
-        if (point.X < Maxs.X && point.X > Mins.X &&
-            point.Z < Maxs.Z && point.Z > Mins.Z)
-            return true;
-    }
+	if (((t = (Maxs.Y - ray.O.Y)/ray.D.Y)>0 && t<=maxT) ||
+		((t = (Mins.Y - ray.O.Y)/ray.D.Y)>0 && t<=maxT))
+	{
+		Vector3 point = ray.Calculate(t);
+		if (point.X < Maxs.X && point.X > Mins.X &&
+			point.Z < Maxs.Z && point.Z > Mins.Z)
+			return true;
+	}
 
-    if (((t = (Maxs.Z - ray.O.Z)/ray.D.Z)>0 && t<=maxT) ||
-        ((t = (Mins.Z - ray.O.Z)/ray.D.Z)>0 && t<=maxT))
-    {
-        Vector3 point = ray.Calculate(t);
-        if (point.X < Maxs.X && point.X > Mins.X &&
-            point.Y < Maxs.Y && point.Y > Mins.Y)
-            return true;
-    }
+	if (((t = (Maxs.Z - ray.O.Z)/ray.D.Z)>0 && t<=maxT) ||
+		((t = (Mins.Z - ray.O.Z)/ray.D.Z)>0 && t<=maxT))
+	{
+		Vector3 point = ray.Calculate(t);
+		if (point.X < Maxs.X && point.X > Mins.X &&
+			point.Y < Maxs.Y && point.Y > Mins.Y)
+			return true;
+	}
 
-    return false;
+	return false;
 }
 */
 

@@ -211,7 +211,7 @@ void FModuleAudioPlayer::SetChannelMute(int iChannel, bool bMute)
 void FModuleAudioPlayer::SetInterpolation(bool bInterpolation)
 {
 	F_ASSERT(m_VoiceGroup != nullptr);
-	
+
 	for (int i = 0; i < m_VoiceGroup->GetNumVoices(); i++)
 		m_VoiceGroup->GetVoice(i).SetInterpolation(bInterpolation);
 }

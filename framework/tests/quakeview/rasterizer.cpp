@@ -114,7 +114,7 @@ void QRasterizer::RasterTriangle(const vec3& N, vec3* pV, vec2* pUV)
 	fp32 crossz = edgex0 * edgey1 - edgey0 * edgex1;
 
 	if (crossz >= 0 || fabs(crossz) < 1e-2f)
-	{	 
+	{
 		return;
 	}
 	F_ASSERT(Winding(pV4, pV4+1, pV4+2) == -1);
@@ -164,7 +164,7 @@ void QRasterizer::ScanTriangle(const vec4* pV0, const vec4* pV1, const vec4* pV2
 		FSwap(pTopVertex, pMiddleVertex);
 	}
 	if (pTopVertex->y > pBottomVertex->y)
-	{	
+	{
 		FSwap(pTopVertex, pBottomVertex);
 	}
 	if (pMiddleVertex->y > pBottomVertex->y)
@@ -487,13 +487,13 @@ void QRasterizer::ClipTriangle(fp32 NearClip, vec4* pVIn, vec4* pVOut, int& nVOu
 
 		int iV0 = iEdgeVertices[i];
 		int iV1 = iEdgeVertices[i+1];
-		
+
 		bool bV0Infront = bVInfront[iV0];
 		bool bV1Infront = bVInfront[iV1];
 
 		if (bV0Infront && bV1Infront)
 		{
-			pVOut[nVOut++] = pVIn[iV0];			
+			pVOut[nVOut++] = pVIn[iV0];
 		}
 		else if (bV0Infront && !bV1Infront)
 		{
@@ -506,8 +506,8 @@ void QRasterizer::ClipTriangle(fp32 NearClip, vec4* pVIn, vec4* pVOut, int& nVOu
 			p.z = NearClip;
 			p.w = 1.0f;
 
-			pVOut[nVOut++] = v0;			
-			pVOut[nVOut++] = p;			
+			pVOut[nVOut++] = v0;
+			pVOut[nVOut++] = p;
 		}
 		else if (!bV0Infront && bV1Infront)
 		{
@@ -520,8 +520,8 @@ void QRasterizer::ClipTriangle(fp32 NearClip, vec4* pVIn, vec4* pVOut, int& nVOu
 			p.z = NearClip;
 			p.w = 1.0f;
 
-			pVOut[nVOut++] = p;			
-			//pVOut[nVOut++] = v1;			
+			pVOut[nVOut++] = p;
+			//pVOut[nVOut++] = v1;
 		}
 	}
 

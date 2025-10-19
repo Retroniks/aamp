@@ -73,7 +73,7 @@ bool FCommandLine::Parse(int nArgs, const char** ppArgs, const LDeclaration& Dec
 	{
 		const char* pCmdLineArg = ppArgs[iArg];
 		const int CmdLineArgLength = FStringTools::Length(pCmdLineArg);
-		
+
 		// Switch
 		if (CmdLineArgLength >= 1 && pCmdLineArg[0] == '-')
 		{

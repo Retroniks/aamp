@@ -88,7 +88,7 @@ struct XM_EnvelopePoint
 // ----------------------------------------------------------------
 struct XM_Instrument
 {
-    int32 m_HeaderSize;
+	int32 m_HeaderSize;
 	char m_aName[22];
 	uint8 m_Type;
 	uint16 m_nSamples;
@@ -332,7 +332,7 @@ static bool XM_LoadInstrument(FReader& rStream, FModuleInstrument& rInstrument, 
 		HeaderReader.ReadLE(XMInstrument.m_aPanningEnvelopePoints[i].x);
 		HeaderReader.ReadLE(XMInstrument.m_aPanningEnvelopePoints[i].y);
 	}
-	
+
 	HeaderReader.ReadLE(XMInstrument.m_nVolumeEnvelopePoints);
 	HeaderReader.ReadLE(XMInstrument.m_nPanningEnvelopePoints);
 	HeaderReader.ReadLE(XMInstrument.m_VolumeSustainPoint);

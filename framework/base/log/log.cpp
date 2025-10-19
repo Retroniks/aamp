@@ -173,7 +173,7 @@ void FLog::InternalPrint(const char* pPrefix, const char* pFormat, va_list ArgLi
 			aBuffer[BufferSize - 1] = 0;
 
 			// Ensure truncation flag is set
-			Cursor++; 
+			Cursor++;
 		}
 	}
 

@@ -142,8 +142,8 @@ void FBoundBox::Translate(const vec3& d)
 bool FBoundBox::OverlapsPoint(const vec3& Point) const
 {
 	return	Point.x >= m_Min.x && Point.x < m_Max.x &&
-	        Point.y >= m_Min.y && Point.y < m_Max.y &&
-	        Point.z >= m_Min.z && Point.z < m_Max.z;
+			Point.y >= m_Min.y && Point.y < m_Max.y &&
+			Point.z >= m_Min.z && Point.z < m_Max.z;
 }
 
 #if 0

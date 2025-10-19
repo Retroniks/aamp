@@ -30,7 +30,7 @@
 #	define F_ANALYSIS_ASSUME(p)
 #endif
 
-// Assume (inform optimizer and analyzer that the expression evaluates to true) 
+// Assume (inform optimizer and analyzer that the expression evaluates to true)
 #if __has_cpp_attribute(assume)
 #	define F_ASSUME(p) 				[[assume(p)]]
 #elif defined F_COMPILER_CL

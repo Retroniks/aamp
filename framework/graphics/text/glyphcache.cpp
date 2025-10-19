@@ -80,7 +80,7 @@ void FGlyphCache::BuildTexture()
 	if (m_bStale)
 	{
 		m_bStale = false;
-		
+
 		int Width = m_Bitmap.GetWidth();
 		int Height = m_Bitmap.GetHeight();
 

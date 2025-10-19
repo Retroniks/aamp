@@ -21,8 +21,8 @@
 // ----------------------------------------------------------------
 static void ResizeCallback(int sig)
 {
-    winsize ws{};
-    ioctl(STDOUT_FILENO, TIOCGWINSZ, &ws);
+	winsize ws{};
+	ioctl(STDOUT_FILENO, TIOCGWINSZ, &ws);
 
 	FSystem::GetInstance().BroadcastMessage({ FSystemMessage::CONSOLE_SIZE_CHANGE, { ws.ws_col, ws.ws_row } });
 }
