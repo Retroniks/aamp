@@ -13,7 +13,7 @@
 #include "staticstring.h"
 #include "string.h"
 
-#ifdef F_COMPILER_CL
+#ifdef F_PLATFORM_WINDOWS
 #	define stricmp _stricmp
 #	define strnicmp _strnicmp
 #else

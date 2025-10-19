@@ -65,7 +65,7 @@ public:
 
 private:
 	template <TRETURN (*TFUNCTION)()>
-	static TRETURN StaticInvoke(const LThisClass* pDelegate)
+	static TRETURN StaticInvoke(const LThisClass* /*pDelegate*/)
 	{
 		return TFUNCTION();
 	}
@@ -231,7 +231,7 @@ public:
 
 private:
 	template <TRETURN (*TFUNCTION)(TPARAM0, TPARAM1)>
-	static TRETURN StaticInvoke(const LThisClass* pDelegate, TPARAM0 Param0, TPARAM1 Param1)
+	static TRETURN StaticInvoke(const LThisClass* /*pDelegate*/, TPARAM0 Param0, TPARAM1 Param1)
 	{
 		return TFUNCTION(Param0, Param1);
 	}
