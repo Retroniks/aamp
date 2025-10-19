@@ -632,7 +632,7 @@ void AMoudlePlayerApp::PrintPlaylist()
 	const int MaxRowLength = GetScreenColumns() - 60;
 	if (MaxRowLength <= 8)
 		return;
-	
+
 	int Row = RowStart;
 
 	SetCursorColor(FAnsiColor::GRAY);

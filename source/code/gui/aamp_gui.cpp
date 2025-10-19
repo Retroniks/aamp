@@ -221,7 +221,7 @@ void AModulePlayerGUIApp::Update(const FStepInfo& StepInfo)
 		if (m_Player->IsPlaying())
 			m_VolumeModuleDB -= 0.5f;
 		else
-			m_VolumeDecoderDB -= 0.5f; 
+			m_VolumeDecoderDB -= 0.5f;
 
 		ApplyVolume();
 	}
