@@ -8,7 +8,7 @@ function Config:Execute()
 	self.settings.cc.defines:Add("DEBUG=1")
 	self.settings.cc.defines:Add("_DEBUG=1")
 
-	if self.settings.compiler == "cl" then
+	if self.settings.compiler == "cl" or self.settings.compiler == "clang-cl" then
 		self.settings.cc.flags:Add("/MTd")								-- debug runtime
 		self.settings.cc.flags:Add("/Od")								-- disable optimizations
 		self.settings.cc.flags:Add("/RTC1")								-- enable run-time checks

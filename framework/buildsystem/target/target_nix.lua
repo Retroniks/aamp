@@ -1,12 +1,12 @@
+BuildSystem:AddOption("compiler:clang")		-- Use Clang compiler
+BuildSystem:AddOption("compiler:gcc")		-- Use GCC compiler
+
 if arch == "amd64" then
 	BuildSystem:AddOption("arch:sse4")		-- Target SSE4
 	BuildSystem:AddOption("arch:avx")		-- Target AVX
 	BuildSystem:AddOption("arch:avx2")		-- Target AVX2
 	BuildSystem:AddOption("arch:avx512")	-- Target AVX512
 end
-
-BuildSystem:AddOption("compiler:clang")		-- Use Clang compiler
-BuildSystem:AddOption("compiler:gcc")		-- Use GCC compiler
 
 -- -----------------------------------------------------------------
 -- Function:	SetCompilerClangLocal
@@ -56,14 +56,14 @@ function Target:Execute()
 		self.settings.cc.defines:Add("F_CPU_FEATURE_64BIT=1")
 		self.settings.cc.defines:Add("_FILE_OFFSET_BITS=64")
 
-		if BuildSystem:HasOption("arch:avx512") then
+		if self:HasOption("arch:avx512") then
 			self.settings.cc.flags:Add("-march=x86-64-v4")
-		elseif BuildSystem:HasOption("arch:avx2") then
+		elseif self:HasOption("arch:avx2") then
 			self.settings.cc.flags:Add("-march=x86-64-v3")
-		elseif BuildSystem:HasOption("arch:avx") then
+		elseif self:HasOption("arch:avx") then
 			self.settings.cc.flags:Add("-march=x86-64-v2")
 			self.settings.cc.flags:Add("-mavx")
-		elseif BuildSystem:HasOption("arch:sse4") then
+		elseif self:HasOption("arch:sse4") then
 			self.settings.cc.flags:Add("-march=x86-64-v2")
 		else
 			self.settings.cc.flags:Add("-march=x86-64-v3") -- AVX2 is default
@@ -80,9 +80,9 @@ function Target:Execute()
 	end
 
 	-- Compiler
-	if BuildSystem:HasOption("compiler:clang") then
+	if self:HasOption("compiler:clang") then
 		SetCompilerClangLocal(self.settings)
-	elseif BuildSystem:HasOption("compiler:gcc") then
+	elseif self:HasOption("compiler:gcc") then
 		SetCompilerGCCLocal(self.settings)
 	elseif os.getenv("CC") == "clang" then
 		SetCompilerClangLocal(self.settings)

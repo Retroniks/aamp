@@ -9,7 +9,7 @@ ImportConfig("preset_no_debug.lua")
 function Config:Execute()
 	self.settings.cc.defines:Add("F_PROFILE=1")
 
-	if self.settings.compiler == "cl" then
+	if self.settings.compiler == "cl" or self.settings.compiler == "clang-cl" then
 		self.settings.link.flags:Add("/PROFILE")
 	end
 end

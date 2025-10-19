@@ -5,7 +5,7 @@ ImportConfig("preset_common.lua")
 -- Description: N/A
 -- -----------------------------------------------------------------
 function Config:Execute()
-	if self.settings.compiler == "cl" then
+	if self.settings.compiler == "cl" or self.settings.compiler == "clang-cl" then
 		self.settings.cc.flags:Add("/MTd")								-- runtime
 		self.settings.cc.flags:Add("/Oi")								-- enable intrinsic
 		self.settings.cc.flags:Add("/Ob2")								-- enable inline functions

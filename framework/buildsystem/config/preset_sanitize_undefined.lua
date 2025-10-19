@@ -7,5 +7,7 @@ ImportConfig("preset_sanitize_common.lua")
 function Config:Execute()
 	if self.settings.compiler == "clang" or self.settings.compiler == "gcc" then
 		self.settings.cc.flags:Add("-fsanitize=undefined")				-- detects undefined behavior
+	else
+		error("unsupported compiler")
 	end
 end

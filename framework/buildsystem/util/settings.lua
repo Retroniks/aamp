@@ -5,7 +5,7 @@ SettingsUtil = {}
 -- Description: N/A
 -- -----------------------------------------------------------------
 function SettingsUtil.DisableWarnings(settings)
-	if settings.compiler == "cl" then
+	if settings.compiler == "cl" or settings.compiler == "clang-cl" then
 		settings.cc.flags:Remove("/analyze")
 		settings.cc.flags:Remove("/W4")
 		settings.cc.flags:Add("/w")
@@ -20,7 +20,7 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 function SettingsUtil.Deoptimize(settings)
-	if settings.compiler == "cl" then
+	if settings.compiler == "cl" or settings.compiler == "clang-cl" then
 		settings.cc.flags:Remove("/O1")
 		settings.cc.flags:Remove("/O2")
 		settings.cc.flags:Remove("/Ox")

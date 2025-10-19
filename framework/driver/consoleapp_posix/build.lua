@@ -2,7 +2,7 @@ Unit:Using("../../app")
 Unit:Using("../../input")
 
 function Unit:IncludeInTarget(target)
-	return target.name == "nix"
+	return string.sub(target.name, 1, 3) == "nix"
 end
 
 function Unit:Patch(settings, target, config)

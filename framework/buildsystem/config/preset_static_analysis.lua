@@ -5,7 +5,7 @@ ImportConfig("preset_common.lua")
 -- Description: N/A
 -- -----------------------------------------------------------------
 function Config:Execute()
-	if self.settings.compiler == "cl" then
+	if self.settings.compiler == "cl" or self.settings.compiler == "clang-cl" then
 		self.settings.cc.flags:Add("/analyze")							-- Microsoft static analyzer
 		self.settings.cc.flags:Add("/GL")								-- global optimizations
 		self.settings.lib.flags:Add("/LTCG")							-- link-time code generation

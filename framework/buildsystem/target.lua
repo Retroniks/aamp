@@ -14,7 +14,7 @@ end
 -- Function:	AddTarget
 -- Description: N/A
 -- -----------------------------------------------------------------
-function BuildSystem:AddTarget(name, filename, default)
+function BuildSystem:AddTarget(name, filename, options, default)
 	for _, target in pairs(self.targets) do
 		assert(name ~= target.name, "target name already exists")
 		if default then
@@ -31,7 +31,20 @@ function BuildSystem:AddTarget(name, filename, default)
 		name = name,
 		hooks = TargetArray,
 		default = default,
-		settings = {}
+		settings = {},
+		enabled_options = self:ParseOptionString(options),
+
+		HasOption = function(self, option)
+			return BuildSystem:HasOption(option) or self.enabled_options[option] == true
+		end,
+
+		GetEnabledOptionsString = function(self)
+			local all = BuildSystem.enabled_options
+			for option,_ in pairs(self.enabled_options) do
+				all[option] = true
+			end
+			return table.concat(table.keys(all), ",")
+		end
 	}
 	TableLock(target)
 

@@ -99,6 +99,29 @@ function BuildSystem:HasOption(name)
 end
 
 -- -----------------------------------------------------------------
+-- Function:	ParseOptionString
+-- Description: N/A
+-- -----------------------------------------------------------------
+function BuildSystem:ParseOptionString(options)
+	if options == nil then
+		return {}
+	end
+
+	local enabled_options = {}
+	for _,v in ipairs(string.split(options, ",")) do
+		if not self.options[v] then
+			print("buildsystem: error: option '" .. v .. "' does not exist")
+			print("buildsystem: to list accepted arguments use info=1")
+			return
+		end
+
+		enabled_options[v] = true
+	end
+
+	return enabled_options
+end
+
+-- -----------------------------------------------------------------
 -- Function:	GetEnabledOptionsString
 -- Description: N/A
 -- -----------------------------------------------------------------
@@ -469,7 +492,7 @@ function BuildSystem:BuildUnits()
 			table.size(unit_to_build) - #input_unit_array,
 			target.name,
 			table.concat(input_config_array, ", "),
-			self:GetEnabledOptionsString()))
+			target:GetEnabledOptionsString()))
 
 		-- Initialize units
 		for path,unit in pairs(unit_to_build) do
@@ -855,6 +878,9 @@ function BuildSystem:Run()
 		return
 	end
 
+	-- Parse options
+	self.enabled_options = self:ParseOptionString(ScriptArgs["option"])
+
 	-- Import bam_local.lua if existing. This can be used to deoptimize units, add projects and workspaces
 	local local_script = PathJoin(PathUtil.GetScriptPath(), "bam_local.lua")
 	if FileExists(local_script) then
@@ -864,20 +890,6 @@ function BuildSystem:Run()
 	-- Handle info scriptargs
 	if self:HandleInfoCommands() then
 		return
-	end
-
-	-- Handle options
-	if ScriptArgs["option"] then
-		local split_options = string.split(ScriptArgs["option"], ",")
-		self.enabled_options = {}
-		for _,v in ipairs(split_options) do
-			if not self.options[v] then
-				print("buildsystem: error: option '" .. v .. "' does not exist")
-				print("buildsystem: to list accepted arguments use info=1")
-				return
-			end
-			self.enabled_options[v] = true
-		end
 	end
 
 	-- Workspace generation
