@@ -755,7 +755,7 @@ public:
 	}
 
 private:
-	uint32 m_SampleOffset;
+	int32 m_SampleOffset;
 	int32 m_PatternRepeatStart;
 	int32 m_PatternRepeatCount;
 	int32 m_TonePortaPeriod;

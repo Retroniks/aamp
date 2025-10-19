@@ -120,7 +120,7 @@ void FInputDriver_WinConsole::OnSystemUpdate(const FStepInfo& StepInfo)
 		ReadConsoleInput(hStdIn, m_aEventRecords, nEvents, &nEventsRead);
 
 		// Process events
-		for (int i = 0; i < nEventsRead; i++)
+		for (DWORD i = 0; i < nEventsRead; i++)
 		{
 			const INPUT_RECORD& Record = m_aEventRecords[i];
 

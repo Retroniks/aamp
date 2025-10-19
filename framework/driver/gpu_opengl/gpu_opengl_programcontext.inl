@@ -522,7 +522,7 @@ FGpuProgram_OpenGL* FGpuProgramContext_OpenGL::CompileCombination(const LProgram
 			It->GetProperty().GetValue(SamplerUnit);
 
 			const int hUniform = glGetUniformLocation(hProgram, SamplerName.GetPtr());
-			if (hUniform != GL_INVALID_INDEX)
+			if (hUniform != -1)
 			{
 				glUseProgram(hProgram);
 				glUniform1i(hUniform, SamplerUnit);

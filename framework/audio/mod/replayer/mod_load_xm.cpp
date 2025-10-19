@@ -699,7 +699,7 @@ bool FModuleSong::LoadXM(FReader& rStream, const FModulePreferences&, FModuleInf
 			pModuleInfo->m_TrackerName = "FastTracker v2.0X";
 
 			// Try to detect ModPlug Tracker which saves zero-padded strings instead of space-padded
-			if (pModuleInfo->m_Name.GetLength() < sizeof(Header.m_aSongName) || m_nChannels > 32 || bHaveComment)
+			if (pModuleInfo->m_Name.GetLength() < int(sizeof(Header.m_aSongName)) || m_nChannels > 32 || bHaveComment)
 				pModuleInfo->m_TrackerName = "ModPlug Tracker";
 		}
 		else if (pModuleInfo->m_TrackerName == "FastTracker v 2.00  ")

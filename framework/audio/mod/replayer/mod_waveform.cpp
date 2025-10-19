@@ -42,7 +42,7 @@ void FModuleWaveform::Allocate(const int8* pPCM, uint nSamples)
 		m_pPCM = new int16 [nSamples + 2];
 		m_nSamples = nSamples;
 
-		for (int i = 0; i < nSamples; i++)
+		for (uint i = 0; i < nSamples; i++)
 			m_pPCM[i] = pPCM[i] << 8;
 	}
 }

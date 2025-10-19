@@ -1574,7 +1574,7 @@ public:
 	}
 
 private:
-	uint32 m_SampleOffset;
+	int32 m_SampleOffset;
 	int32 m_PatternRepeatStart;
 	int32 m_PatternRepeatCount;
 	int16 m_TrigPeriod; // Remember the unaltered period (no portamento, etc). Used for retrig

@@ -24,14 +24,14 @@ public:
 
 	FModuleWaveform m_Waveform;				// Waveform is created with the parameters below
 	FModuleWaveform::LLoopMode m_LoopMode;	// Loop mode
-	uint32 m_nSamples;					// Number of PCM samples
-	uint32 m_LoopStart;					// Loop start sample position
-	uint32 m_LoopEnd;					// Loop end sample position
-	sint32 m_FineTune;					// Value depends on mod type
-	uint8 m_Volume;						// 0 - 64
-	uint8 m_Panning;					// 0 - 255
-	sint8 m_RelativeNote;				// Relative note
-	bool m_bValid;						// If everything was correct this will be true
+	int32 m_nSamples;						// Number of PCM samples
+	int32 m_LoopStart;						// Loop start sample position
+	int32 m_LoopEnd;						// Loop end sample position
+	int32 m_FineTune;						// Value depends on mod type
+	uint8 m_Volume;							// 0 - 64
+	uint8 m_Panning;						// 0 - 255
+	sint8 m_RelativeNote;					// Relative note
+	bool m_bValid;							// If everything was correct this will be true
 };
 
 // ----------------------------------------------------------------

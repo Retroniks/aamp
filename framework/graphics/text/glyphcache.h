@@ -67,7 +67,7 @@ private:
 	// True if m_Texture needs to be updated
 	bool m_bStale;
 	// Current local frame number
-	int32 m_Frame;
+	uint32 m_Frame;
 	// Bitmap containing packed glyph images
 	FBitmap m_Bitmap;
 	// All cached glyphs

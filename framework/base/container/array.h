@@ -38,7 +38,7 @@ public:
 	~FArray();
 
 	// Initialize array with user allocated memory
-	void SetUserMemory(void* pMem, int nBytes, bool bAllowHeapGrow);
+	void SetUserMemory(void* pMem, uint nBytes, bool bAllowHeapGrow);
 
 	// Insert a new value at the specified index
 	void InsertAt(int iIndex, const T& Value);
@@ -114,7 +114,7 @@ public:
 	// Returns true if this array is non-empty
 	F_INLINE bool IsNonEmpty() const { return m_Num > 0; }
 	// Returns true if the specified index is a valid index
-	F_INLINE bool IsValidIndex(int iIndex) const { return iIndex >= 0 && iIndex < m_Num; }
+	F_INLINE bool IsValidIndex(int iIndex) const { return iIndex >= 0 && iIndex < int(m_Num); }
 	// Returns true if the specified index is a valid index
 	F_INLINE bool IsValidIndex(uint iIndex) const { return iIndex < m_Num; }
 
@@ -234,7 +234,7 @@ FArray<T, TMemAlignment>::~FArray()
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-void FArray<T, TMemAlignment>::SetUserMemory(void* pMem, int nBytes, bool bAllowHeapGrow)
+void FArray<T, TMemAlignment>::SetUserMemory(void* pMem, uint nBytes, bool bAllowHeapGrow)
 {
 	ClearAndDeallocate();
 
@@ -331,7 +331,7 @@ void FArray<T, TMemAlignment>::RemoveAt(int iIndex)
 {
 	F_ASSERT(IsValidIndex(iIndex));
 
-	for (int i = iIndex; i < m_Num - 1; i++)
+	for (uint i = iIndex; i < m_Num - 1; i++)
 		FMove(m_pData[i], m_pData[i + 1]);
 
 	Shrink(1);
@@ -359,7 +359,7 @@ void FArray<T, TMemAlignment>::RemoveAtSwap(int iIndex)
 template <typename T, uint TMemAlignment>
 bool FArray<T, TMemAlignment>::Remove(const T& Elem)
 {
-	for (int i = 0; i < m_Num; i++)
+	for (uint i = 0; i < m_Num; i++)
 	{
 		if (m_pData[i] == Elem)
 		{
@@ -378,7 +378,7 @@ bool FArray<T, TMemAlignment>::Remove(const T& Elem)
 template <typename T, uint TMemAlignment>
 bool FArray<T, TMemAlignment>::RemoveSwap(const T& Elem)
 {
-	for (int i = 0; i < m_Num; i++)
+	for (uint i = 0; i < m_Num; i++)
 	{
 		if (m_pData[i] == Elem)
 		{
@@ -457,10 +457,10 @@ void FArray<T, TMemAlignment>::SetNum(int Num, const T& DefaultValue)
 {
 	F_ASSERT(Num >= 0);
 
-	if (Num > m_Num)
-		Expand(Num - m_Num, DefaultValue);
-	else if (Num < m_Num)
-		Shrink(m_Num - Num);
+	if (uint(Num) > m_Num)
+		Expand(uint(Num) - m_Num, DefaultValue);
+	else if (uint(Num) < m_Num)
+		Shrink(m_Num - uint(Num));
 }
 
 // ----------------------------------------------------------------
@@ -482,7 +482,7 @@ void FArray<T, TMemAlignment>::Expand(int n, const T& DefaultValue)
 template <typename T, uint TMemAlignment>
 void FArray<T, TMemAlignment>::Shrink(int n)
 {
-	F_ASSERT(n > 0 && n <= m_Num);
+	F_ASSERT(n > 0 && n <= int(m_Num));
 	DestructRange(m_pData, m_Num - n, m_Num);
 	InternalShrink(n);
 }
@@ -667,7 +667,7 @@ bool FArray<T, TMemAlignment>::operator == (const FArray<T, TMemAlignment>& v) c
 	if (m_Num != v.m_Num)
 		return false;
 
-	for (int i = 0; i < m_Num; i++)
+	for (uint i = 0; i < m_Num; i++)
 	{
 		if (m_pData[i] != v.m_pData[i])
 			return false;
@@ -809,7 +809,7 @@ void FArray<T, TMemAlignment>::InternalAllocate(uint Capacity, bool bAllowShrink
 		{
 			// Move existing values
 			F_ASSUME(m_Num <= Capacity);
-			for (int i = 0; i < m_Num; i++)
+			for (uint i = 0; i < m_Num; i++)
 			{
 				MoveConstruct(pData[i], m_pData[i]);
 				Destruct(m_pData[i]);
