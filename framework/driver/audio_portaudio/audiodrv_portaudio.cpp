@@ -124,7 +124,7 @@ bool FAudioDriver_PortAudio::Install(const FAudioInitInfo& InitInfo)
 		{
 			FMemory::Zero(WasapiInfo);
 
-			WasapiInfo.size = sizeof PaWasapiStreamInfo;
+			WasapiInfo.size = sizeof(PaWasapiStreamInfo);
 			WasapiInfo.hostApiType = paWASAPI;
 			WasapiInfo.version = 1;
 			WasapiInfo.flags = paWinWasapiExclusive | paWinWasapiThreadPriority;
