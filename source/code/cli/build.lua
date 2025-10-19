@@ -13,7 +13,7 @@ end
 function Unit:Patch(settings, target, config)
 	self:DefaultPatch(settings, target, config)
 
-	if settings.compiler == "cl" then
+	if settings.compiler == "cl" or settings.compiler == "clang-cl" then
 		settings.link.flags:Add("/subsystem:console")
 	end
 end
