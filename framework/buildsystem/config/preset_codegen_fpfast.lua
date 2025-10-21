@@ -11,9 +11,14 @@ function Config:Execute(target)
 	if target:HasOption("fpfast") then
 		if self.settings.compiler == "cl" or self.settings.compiler == "clang-cl" then
 			self.settings.cc.flags:Add("/fp:fast")						-- fast floating point
-		else
-			self.settings.cc.flags:Add("-fp-model=fast")				-- link-time optimizations (auto = number of threads)
+		elseif self.settings.compiler == "clang" then
+			self.settings.cc.flags:Add("-ffp-model=fast")				-- fast floating point
 			self.settings.cc.flags:Add("-fno-finite-math-only")			-- keep inf and nan
+		elseif self.settings.compiler == "gcc" then
+			self.settings.cc.flags:Add("-ffast-math")					-- fast floating point
+			self.settings.cc.flags:Add("-fno-finite-math-only")			-- keep inf and nan
+		else
+			error("unsupported compiler")
 		end
 	end
 end
