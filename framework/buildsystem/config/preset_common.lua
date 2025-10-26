@@ -42,6 +42,7 @@ end
 -- -----------------------------------------------------------------
 function Config:Execute()
 	if self.settings.compiler == "cl" or self.settings.compiler == "clang-cl" then
+		self.settings.cc.flags_c:Add("/std:c17")						-- C standard
 		self.settings.cc.flags_cxx:Add("/std:c++20")					-- C++ standard
 		self.settings.cc.flags:Add("/permissive-")						-- standards conformance
 		self.settings.cc.flags:Add("/EHs-c-")							-- disable exceptions
@@ -51,6 +52,7 @@ function Config:Execute()
 		self.settings.link.flags:Add("/WX")								-- warnings as errors
 		self.settings.cc.defines:Add("_HAS_EXCEPTIONS=0")				-- disable exceptions in standard library
 	else
+		self.settings.cc.flags_c:Add("-std=c17")						-- C standard
 		self.settings.cc.flags_cxx:Add("-std=c++20")					-- C++ standard
 		self.settings.cc.flags_cxx:Add("-fno-exceptions")				-- disable exceptions
 
