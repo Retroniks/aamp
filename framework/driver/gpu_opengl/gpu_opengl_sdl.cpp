@@ -27,8 +27,6 @@ class FGpuContext_OpenGL_SDL : public FGpuContext_OpenGL
 	F_CLASS_DECLARE(FGpuContext_OpenGL_SDL, FGpuContext_OpenGL);
 
 public:
-	FGpuContext_OpenGL_SDL() : m_pSDLWindow(nullptr), m_pSDLGLContext(nullptr) { }
-
 	virtual bool Create(FWindow*, const FWindowGpuContextInfo&) override;
 	virtual void Destroy() override;
 	virtual void Activate() override;
@@ -36,8 +34,8 @@ public:
 	virtual void PageFlip() override;
 
 private:
-	SDL_Window* m_pSDLWindow;
-	SDL_GLContext m_pSDLGLContext;
+	SDL_Window* m_pSDLWindow = nullptr;
+	SDL_GLContext m_pSDLGLContext = nullptr;
 };
 
 // ----------------------------------------------------------------
@@ -51,13 +49,10 @@ bool FGpuContext_OpenGL_SDL::Create(FWindow* pWindow, const FWindowGpuContextInf
 	const int MajorVersion = m_Version >> 4;
 	const int MinorVersion = m_Version & 0xF;
 
-#if defined F_DEBUG
-	m_bDebugContext = true;
-#endif
 	m_pSDLWindow = FSafeCast<FWindow_SDL>(pWindow)->m_pSDLWindow;
 
 	int ContextFlags = SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG;
-	if (m_bDebugContext)
+	if (Info.m_bDebug)
 		ContextFlags |= SDL_GL_CONTEXT_DEBUG_FLAG;
 
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, MajorVersion);
