@@ -1,5 +1,14 @@
 local build_portaudio = family == "windows"
 
+function Unit:Patch(settings, target, config)
+	if build_portaudio then
+		self:DefaultPatch(settings, target, config)
+		settings.cc.includes:Add(self.path)
+	else
+		settings.link.libs:Add("portaudio")
+	end
+end
+
 function Unit:PatchLocal(settings, target, config)
 	self:DefaultPatchLocal(settings, target, config)
 
@@ -14,15 +23,6 @@ function Unit:PatchLocal(settings, target, config)
 		settings.cc.includes:Add(PathJoin(self.path, "include"))
 		settings.cc.includes:Add(PathJoin(self.path, "src/common"))
 		settings.cc.includes:Add(PathJoin(self.path, "src/os/win"))
-	end
-end
-
-function Unit:Patch(settings, target, config)
-	if build_portaudio then
-		self:DefaultPatch(settings, target, config)
-		settings.cc.includes:Add(self.path)
-	else
-		settings.link.libs:Add("portaudio")
 	end
 end
 
