@@ -43,7 +43,7 @@ class FModuleState
 {
 	friend class FModuleReplayer;
 
-	typedef FBitArrayStatic<F_MOD_MAX_ORDERS / 8> LOrderBitArray;
+	typedef FBitArrayStatic<F_MOD_MAX_ORDERS> LOrderBitArray;
 
 public:
 	FModuleState();

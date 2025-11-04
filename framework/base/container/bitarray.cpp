@@ -23,8 +23,12 @@ FBitArray::FBitArray()
 // ----------------------------------------------------------------
 FBitArray::FBitArray(uint nBits)
 {
-	m_pBuffer = new uint8 [GetNumBytesFromBits(nBits)];
+	F_ASSERT(nBits > 0);
+
+	m_pBuffer = new uint64 [GetNumInt64FromBits(nBits)];
 	m_nBits = nBits;
+
+	ClearBits();
 }
 
 // ----------------------------------------------------------------
@@ -41,9 +45,8 @@ FBitArray::FBitArray(FBitArray&& rOther)
 // Function:	FBitArray
 // Description: N/A
 // ----------------------------------------------------------------
-FBitArray::FBitArray(const FBitArray& Other)
+FBitArray::FBitArray(const FBitArray& Other) : FBitArray()
 {
-	m_pBuffer = nullptr;
 	*this = Other;
 }
 
@@ -57,31 +60,32 @@ FBitArray::~FBitArray()
 }
 
 // ----------------------------------------------------------------
-// Function:	Clear
-// Description: N/A
-// ----------------------------------------------------------------
-void FBitArray::Clear()
-{
-	F_ASSERT(m_pBuffer != nullptr);
-
-	const int nBytes = GetNumBytesFromBits(m_nBits);
-	FMemory::Zero(m_pBuffer, nBytes);
-}
-
-// ----------------------------------------------------------------
 // Function:	SetLength
 // Description: N/A
 // ----------------------------------------------------------------
 void FBitArray::SetNum(uint nBits)
 {
+	F_ASSERT(nBits > 0);
+
 	delete [] m_pBuffer;
 
-	const int nBytes = GetNumBytesFromBits(nBits);
-
-	m_pBuffer = new uint8 [nBytes];
+	m_pBuffer = new uint64[GetNumInt64FromBits(nBits)];
 	m_nBits = nBits;
 
-	FMemory::Zero(m_pBuffer, nBytes);
+	ClearBits();
+}
+
+// ----------------------------------------------------------------
+// Function:	ClearBits
+// Description: N/A
+// ----------------------------------------------------------------
+void FBitArray::ClearBits()
+{
+	if (m_nBits > 0)
+	{
+		const int nBytes = GetNumBytesFromBits(m_nBits);
+		FMemory::Zero(m_pBuffer, nBytes);
+	}
 }
 
 // ----------------------------------------------------------------
@@ -92,9 +96,9 @@ void FBitArray::SetBit(uint iBit, bool bValue)
 {
 	F_ASSERT(iBit < m_nBits);
 	if (bValue)
-		m_pBuffer[iBit >> 3] |= 1 << (iBit & 7);
+		m_pBuffer[iBit >> 6] |= 1ULL << (iBit & 63);
 	else
-		m_pBuffer[iBit >> 3] &= ~(1 << (iBit & 7));
+		m_pBuffer[iBit >> 6] &= ~(1ULL << (iBit & 63));
 }
 
 // ----------------------------------------------------------------
@@ -104,7 +108,7 @@ void FBitArray::SetBit(uint iBit, bool bValue)
 bool FBitArray::GetBit(uint iBit) const
 {
 	F_ASSERT(iBit < m_nBits);
-	return (m_pBuffer[iBit >> 3] & (1 << (iBit & 7))) != 0;
+	return (m_pBuffer[iBit >> 6] & (1ULL << (iBit & 63))) != 0;
 }
 
 // ----------------------------------------------------------------
@@ -145,18 +149,5 @@ bool FBitArray::operator == (const FBitArray& Other) const
 	if (GetNum() != Other.GetNum())
 		return false;
 
-	// Compare whole bytes
-	const uint nBytesToCompare = m_nBits >> 3;
-	if (!FMemory::IsEqual(m_pBuffer, Other.m_pBuffer, nBytesToCompare))
-		return false;
-
-	// Compare any remainder bits
-	const uint iFirstRemainderBit = nBytesToCompare * 8;
-	for (uint i = m_nBits - 1; i >= iFirstRemainderBit; i--)
-	{
-		if (GetBit(i) != Other.GetBit(i))
-			return false;
-	}
-
-	return true;
+	return FMemory::IsEqual(m_pBuffer, Other.m_pBuffer, GetNumBytesFromBits(m_nBits));
 }

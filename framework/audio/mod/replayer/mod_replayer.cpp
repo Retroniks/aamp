@@ -62,7 +62,7 @@ void FModuleState::ResetSong(const FModuleSong* pSong)
 
 	m_bResetPattern = true;
 
-	m_PlayedOrders.Clear();
+	m_PlayedOrders.ClearBits();
 }
 
 // ----------------------------------------------------------------
