@@ -643,7 +643,7 @@ function BuildSystem:GatherBuildInfo(target, config, gather_build_commands)
 			if unit.target_name ~= "" then
 				local executable_pathname = IntermediateOutputExe(target, config)(settings, unit.target_name)
 				if unit.post_copy and next(unit.post_copy) then
-					executable_pathname = PathJoin(unit.post_copy[1], PathFilename(executable_pathname))
+					executable_pathname = PathJoin(PathJoin(unit:GetAbsolutePath(), unit.post_copy[1]), PathFilename(executable_pathname))
 				end
 
 				build_info.executables[unit.path] = PathUtil.ToPlatformExecutable(executable_pathname)

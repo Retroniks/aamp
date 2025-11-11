@@ -93,8 +93,9 @@ end
 local function DefaultPostBuild(self, output)
 	-- post copy
 	if self.executable and self.post_copy ~= nil and not BuildSystem:HasOption("no_post_copy") then
-		for _,postcopy in ipairs(self.post_copy) do
-			local dest = PathJoin(postcopy, PathFilename(output))
+		local unit_path = self:GetAbsolutePath()
+		for _,post_copy in ipairs(self.post_copy) do
+			local dest = PathJoin(PathJoin(unit_path, post_copy), PathFilename(output))
 			CopyFile(dest, output)
 		end
 	end
@@ -137,14 +138,21 @@ local function IsDeoptimized(self, config)
 end
 
 -- -----------------------------------------------------------------
+-- Function:	GetAbsolutePath
+-- Description: N/A
+-- -----------------------------------------------------------------
+local function GetAbsolutePath(self)
+	-- self.path is relative to cwd
+	return PathJoin(PathUtil.GetWorkingDirectory(), self.path)
+end
+
+-- -----------------------------------------------------------------
 -- Function:	GetWorkingDirectory
 -- Description: N/A
 -- -----------------------------------------------------------------
 local function GetWorkingDirectory(self)
-	-- self.path is relative to cwd
 	-- self.working_directory is relative to unit directory
-	local unit_path = PathJoin(PathUtil.GetWorkingDirectory(), self.path)
-	return PathJoin(unit_path, self.working_directory)
+	return PathJoin(self:GetAbsolutePath(), self.working_directory)
 end
 
 -- -----------------------------------------------------------------
@@ -185,6 +193,7 @@ function NewUnit(path, automatic)
 
 		Deoptimize = Deoptimize,
 		IsDeoptimized = IsDeoptimized,
+		GetAbsolutePath = GetAbsolutePath,
 		GetWorkingDirectory = GetWorkingDirectory
 	}
 
