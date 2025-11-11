@@ -6,6 +6,7 @@
 
 #include <framework/base/hash/hash.h>
 #include <framework/base/memory/memory.h>
+#include <framework/base/io/serialize.h>
 #include <framework/base/container/string.h>
 #include "stream.h"
 
@@ -67,24 +68,6 @@ uint32 FReader::GetFormatFromFilename(const char* pFilename)
 	Extension.MakeLowerCase();
 
 	return FHash32(Extension);
-}
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// FWriter
-//
-
-// ----------------------------------------------------------------
-// Function:	operator <<
-// Description: N/A
-// ----------------------------------------------------------------
-FWriter& operator << (FWriter& s, const char* v)
-{
-	const uint32 Length = FStringTools::Length(v);
-
-	s << Length;
-	s.Write(v, Length);
-
-	return s;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -406,7 +389,7 @@ void FBitWriter::WriteBit(int Bit)
 void FBitWriter::WriteByte(uint8 Byte)
 {
 	for (int i = 0; i < 8; i++)
-		WriteBit(Byte & (1<<i));
+		WriteBit(Byte & (1 << i));
 }
 
 // ----------------------------------------------------------------

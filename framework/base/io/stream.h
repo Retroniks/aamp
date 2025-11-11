@@ -9,10 +9,7 @@
 #include <framework/base/container/array.h>
 #include <framework/base/container/staticstring.h>
 
-// ----------------------------------------------------------------
-// Enum:		FSeekOrigin
-// Description: N/A
-// ----------------------------------------------------------------
+// Seek origin
 enum class FSeekOrigin
 {
 	BEGIN,	// Seek relative to beginning of stream
@@ -159,22 +156,6 @@ public:
 	template <typename T> F_INLINE void WriteArrayLE(const T* p, int n);
 	// Templated array (big endian)
 	template <typename T> F_INLINE void WriteArrayBE(const T* p, int n);
-
-	// Support for C++ serialize syntax
-	friend F_INLINE FWriter& operator << (FWriter& s, bool v) { s.WriteLE(v); return s; }
-	friend F_INLINE FWriter& operator << (FWriter& s, char v) { s.WriteLE(v); return s; }
-	friend F_INLINE FWriter& operator << (FWriter& s, fp32 v) { s.WriteLE(v); return s; }
-	friend F_INLINE FWriter& operator << (FWriter& s, fp64 v) { s.WriteLE(v); return s; }
-	friend F_INLINE FWriter& operator << (FWriter& s, int8 v) { s.WriteLE(v); return s; }
-	friend F_INLINE FWriter& operator << (FWriter& s, int16 v) { s.WriteLE(v); return s; }
-	friend F_INLINE FWriter& operator << (FWriter& s, int32 v) { s.WriteLE(v); return s; }
-	friend F_INLINE FWriter& operator << (FWriter& s, int64 v) { s.WriteLE(v); return s; }
-	friend F_INLINE FWriter& operator << (FWriter& s, uint8 v) { s.WriteLE(v); return s; }
-	friend F_INLINE FWriter& operator << (FWriter& s, uint16 v) { s.WriteLE(v); return s; }
-	friend F_INLINE FWriter& operator << (FWriter& s, uint32 v) { s.WriteLE(v); return s; }
-	friend F_INLINE FWriter& operator << (FWriter& s, uint64 v) { s.WriteLE(v); return s; }
-	friend F_INLINE FWriter& operator << (FWriter& s, FReader& s2) { s2.Pipe(s, s2.GetSize() - s2.GetPosition()); return s; }
-	friend FWriter& operator << (FWriter& s, const char* v);
 };
 
 // ----------------------------------------------------------------
