@@ -29,12 +29,12 @@ public:
 	{
 		if (!Template.IsProperty("MIN"))
 		{
-			FLog::Print("FGUIPropertyConstraint_Clamp: 'MIN' key is missing from clamp property constraint\n");
+			FLog::Warning("FPropertyWidgetConstraint_Clamp: 'MIN' key is missing from clamp property constraint");
 			return false;
 		}
 		if (!Template.IsProperty("MAX"))
 		{
-			FLog::Print("FGUIPropertyConstraint_Clamp: 'MAX' key is missing from clamp property constraint\n");
+			FLog::Warning("FPropertyWidgetConstraint_Clamp: 'MAX' key is missing from clamp property constraint");
 			return false;
 		}
 
