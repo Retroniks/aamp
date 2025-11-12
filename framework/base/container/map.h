@@ -236,11 +236,12 @@ public:
 		F_ASSERT(It.IsValid());
 
 		const int i = m_Array.Find(*It.m_pCurrent);
-
-		if (m_Array.IsValidIndex(i))
+		if (i != F_ARRAY_INVALID_POSITION)
 		{
 			m_Array.RemoveAt(i);
-			return LIterator(&m_Array[i], &m_Array.GetLast());
+
+			if (m_Array.IsValidIndex(i))
+				return LIterator(&m_Array[i], &m_Array.GetLast());
 		}
 
 		return LIterator();
