@@ -7,8 +7,8 @@
 
 #ifdef F_PLATFORM_WINDOWS
 
-#include <stdio.h>
-#include <stdlib.h>
+#include <cstdio>
+#include <cstdlib>
 
 #include <framework/base/memory/memory.h>
 #include <framework/base/system/system.h>
@@ -75,7 +75,7 @@ void FSystem::PlatformFinalize2()
 void FSystem::Trace(const char* pMessage)
 {
 	// Write to stdout
-	fputs(pMessage, stdout);
+	std::fputs(pMessage, stdout);
 
 	// Write to debug output
 	OutputDebugStringA(pMessage);
@@ -88,7 +88,7 @@ void FSystem::Trace(const char* pMessage)
 void FSystem::Trace(const char* pMessage, int Length)
 {
 	// Write to stdout
-	fwrite(pMessage, 1, Length, stdout);
+	std::fwrite(pMessage, 1, Length, stdout);
 
 	// Write to debug output
 	OutputDebugStringA(pMessage);
@@ -108,13 +108,13 @@ FStackTrace FSystem::StackTraceCapture()
 
 	void* pStack[16];
 	uint16 nFrames = CaptureStackBackTrace(2, 16, pStack, NULL);
-	SYMBOL_INFO* pSymbol = (SYMBOL_INFO*)malloc(sizeof(SYMBOL_INFO) + MaxNameLength * sizeof(char));
+	SYMBOL_INFO* pSymbol = (SYMBOL_INFO*)std::malloc(sizeof(SYMBOL_INFO) + MaxNameLength * sizeof(char));
 	F_ASSERT(pSymbol != nullptr);
 	pSymbol->MaxNameLen = MaxNameLength - 1;
 	pSymbol->SizeOfStruct = sizeof(SYMBOL_INFO);
 
 	StackTrace.m_nFrames = nFrames;
-	StackTrace.m_pFrames = (FStackTrace::LFrame*)malloc(sizeof(FStackTrace::LFrame) * nFrames);
+	StackTrace.m_pFrames = (FStackTrace::LFrame*)std::malloc(sizeof(FStackTrace::LFrame) * nFrames);
 	F_ASSERT(StackTrace.m_pFrames != nullptr);
 
 	for (int i = 0; i < nFrames; i++)
@@ -126,7 +126,7 @@ FStackTrace FSystem::StackTraceCapture()
 		rFrame.m_Name[pSymbol->NameLen] = 0;
 	}
 
-	free(pSymbol);
+	std::free(pSymbol);
 
 	return StackTrace;
 }
@@ -170,110 +170,6 @@ bool FSystem::IsDebuggerPresent()
 {
 	return ::IsDebuggerPresent() != 0;
 }
-
-//// ----------------------------------------------------------------
-//// Function:	OS_Sleep
-//// Description: N/A
-//// ----------------------------------------------------------------
-//void OS_Sleep(fp32 Seconds)
-//{
-//	DWORD t;
-//
-//	if (Seconds <= 0.0f)
-//		t = 0;
-//	else if (Seconds < 0.001f)
-//		t = 1;
-//	else if (Seconds > 2147483647.0f)
-//		t = 2147483647;
-//	else
-//		t = (DWORD)(Seconds*1000.0f + 0.5f);
-//
-//	Sleep(t);
-//}
-
-//// ----------------------------------------------------------------
-//// Function:	OS_GetTime32
-//// Description: N/A
-//// ----------------------------------------------------------------
-//fp32 OS_GetTime32()
-//{
-//	int64 Time;
-//	int64 Freq;
-//
-//	QueryPerformanceCounter((LARGE_INTEGER *)&Time);
-//	QueryPerformanceFrequency((LARGE_INTEGER *)&Freq);
-//
-//	return fp32(Time - g_TimeStart) / Freq;
-//}
-//
-//// ----------------------------------------------------------------
-//// Function:	OS_GetTime64
-//// Description: N/A
-//// ----------------------------------------------------------------
-//fp64 OS_GetTime64()
-//{
-//	int64 Time;
-//	int64 Freq;
-//
-//	QueryPerformanceCounter((LARGE_INTEGER *)&Time);
-//	QueryPerformanceFrequency((LARGE_INTEGER *)&Freq);
-//
-//	return fp64(Time - g_TimeStart) / Freq;
-//}
-
-/*
-// ----------------------------------------------------------------
-// Function:	Mutex_Create
-// Description: N/A
-// ----------------------------------------------------------------
-MutexT Mutex_Create()
-{
-	CRITICAL_SECTION *pCS;
-
-	pCS = (CRITICAL_SECTION *)malloc( sizeof(CRITICAL_SECTION) );
-	if (!pCS)
-	{
-		F_BREAKPOINT;
-		return SYS_MUTEX_INVALID;
-	}
-
-	InitializeCriticalSection(pCS);
-
-	return (MutexT)pCS;
-}
-
-// ----------------------------------------------------------------
-// Function:	Mutex_Destroy
-// Description: N/A
-// ----------------------------------------------------------------
-void Mutex_Destroy(MutexT hMutex)
-{
-	F_ASSERT(hMutex != SYS_MUTEX_INVALID);
-
-	DeleteCriticalSection((CRITICAL_SECTION *)hMutex);
-	free((void*)hMutex);
-}
-
-// ----------------------------------------------------------------
-// Function:	Mutex_Lock
-// Description: N/A
-// ----------------------------------------------------------------
-void Mutex_Lock(MutexT hMutex)
-{
-	F_ASSERT(hMutex != SYS_MUTEX_INVALID);
-	EnterCriticalSection((CRITICAL_SECTION *)hMutex);
-}
-
-// ----------------------------------------------------------------
-// Function:	Mutex_Unlock
-// Description: N/A
-// ----------------------------------------------------------------
-void Mutex_Unlock(MutexT hMutex)
-{
-	F_ASSERT(hMutex != SYS_MUTEX_INVALID);
-	LeaveCriticalSection((CRITICAL_SECTION *)hMutex);
-}
-*/
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -388,9 +284,9 @@ void FFileSystem::DirectoryChange(const FString& Path)
 // ----------------------------------------------------------------
 FString FFileSystem::DirectoryGetCurrent()
 {
-	char Buffer[256];
-	GetCurrentDirectoryA(sizeof(Buffer), Buffer);
-	return Buffer;
+	char aWorkingDirectory[MAX_PATH];
+	GetCurrentDirectoryA(sizeof(aWorkingDirectory), aWorkingDirectory);
+	return aWorkingDirectory;
 }
 
 // ----------------------------------------------------------------
@@ -399,7 +295,7 @@ FString FFileSystem::DirectoryGetCurrent()
 // ----------------------------------------------------------------
 bool FFileSystem::DirectoryExists(const FString& Path)
 {
-	DWORD dwAttrib = GetFileAttributes(Path.GetPtr());
+	const DWORD dwAttrib = GetFileAttributes(Path.GetPtr());
 	return (dwAttrib != INVALID_FILE_ATTRIBUTES) && (dwAttrib & FILE_ATTRIBUTE_DIRECTORY);
 }
 
@@ -506,34 +402,27 @@ FArray<FString> FFileSystem::EnumerateDrives()
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-F_ASSERT_STATIC(sizeof(int32) == sizeof(volatile long));
-F_ASSERT_STATIC(sizeof(uint32) == sizeof(volatile long));
+// ----------------------------------------------------------------
+// Function:	LogProcessStartupInfo
+// Description: N/A
+// ----------------------------------------------------------------
+F_NOINLINE static void LogProcessStartupInfo(const char* pCommandLine)
+{
+	TCHAR aWorkingDirectory[MAX_PATH]{};
+	GetCurrentDirectory(MAX_PATH, aWorkingDirectory);
 
-/*
-int32 FAtomicIncrement     		(int32& rDst)							{ return InterlockedIncrement((volatile long*)&rDst) - 1; }
-int32 FAtomicDecrement     		(int32& rDst)							{ return InterlockedDecrement((volatile long*)&rDst) + 1; }
-int32 FAtomicAdd           		(int32& rDst, int32 Add)				{ return InterlockedExchangeAdd((volatile long*)&rDst,  Add); }
-int32 FAtomicSub           		(int32& rDst, int32 Sub)				{ return InterlockedExchangeAdd((volatile long*)&rDst, -(int32)Sub); }
-int32 FAtomicExchange      		(int32& rDst, int32 Val)				{ return InterlockedExchange((volatile long*)&rDst, Val); }
-int32 FAtomicCompareExchange	(int32& rDst, int32 Cmp, int32 Val)		{ return InterlockedCompareExchange((volatile long*)&rDst, Val, Cmp); }
-
-uint32 FAtomicIncrement     	(uint32& rDst)							{ return InterlockedIncrement((volatile long*)&rDst) - 1; }
-uint32 FAtomicDecrement     	(uint32& rDst)							{ return InterlockedDecrement((volatile long*)&rDst) + 1; }
-uint32 FAtomicAdd           	(uint32& rDst, uint32 Add)				{ return InterlockedExchangeAdd((volatile long*)&rDst,  Add); }
-uint32 FAtomicSub           	(uint32& rDst, uint32 Sub)				{ return InterlockedExchangeAdd((volatile long*)&rDst, -(int32)Sub); }
-uint32 FAtomicExchange      	(uint32& rDst, uint32 Val)				{ return InterlockedExchange((volatile long*)&rDst, Val); }
-uint32 FAtomicCompareExchange	(uint32& rDst, uint32 Cmp, uint32 Val)	{ return InterlockedCompareExchange((volatile long*)&rDst, Val, Cmp); }
-
-void* FAtomicExchange			(void*& rDst, void* Val)				{ return InterlockedExchangePointer((volatile PVOID*)&rDst, Val); }
-void* FAtomicCompareExchange	(void*& rDst, void* Cmp, void* Val)		{ return InterlockedCompareExchangePointer((volatile PVOID*)&rDst, Val, Cmp); }
-*/
+	FLog::Info("Process command line: '%s'", pCommandLine);
+	FLog::Info("Process working directory: '%s'", aWorkingDirectory);
+}
 
 // ----------------------------------------------------------------
 // Function:	WinMain
 // Description: N/A
 // ----------------------------------------------------------------
-int WINAPI WinMain(__in HINSTANCE /*hInstance*/, __in_opt HINSTANCE /*hPrevInstance*/, __in LPSTR /*lpCmdLine*/, __in int /*nShowCmd*/)
+int WINAPI WinMain(__in HINSTANCE /*hInstance*/, __in_opt HINSTANCE /*hPrevInstance*/, __in LPSTR lpCmdLine, __in int /*nShowCmd*/)
 {
+	LogProcessStartupInfo(lpCmdLine);
+
 	extern int main(int nArgs, const char** ppArgs);
 	return main(__argc, (const char**)__argv);
 }
