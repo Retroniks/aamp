@@ -24,6 +24,9 @@ class FLayeredFileSystem
 	};
 
 public:
+	FLayeredFileSystem();
+	~FLayeredFileSystem() = default;
+
 	// Add search path
 	bool AddPath(const FPath& Path);
 	// Add archive

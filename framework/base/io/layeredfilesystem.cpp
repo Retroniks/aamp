@@ -10,6 +10,15 @@
 FLayeredFileSystem g_LayeredFileSystem;
 
 // ----------------------------------------------------------------
+// Function:	FLayeredFileSystem
+// Description: N/A
+// ----------------------------------------------------------------
+FLayeredFileSystem::FLayeredFileSystem()
+{
+	AddPath(FPath::ConstructDirectory("."));
+}
+
+// ----------------------------------------------------------------
 // Function:	AddPath
 // Description: N/A
 // ----------------------------------------------------------------
