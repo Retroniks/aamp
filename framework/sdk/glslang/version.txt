@@ -1,0 +1,2 @@
+URL: https://github.com/KhronosGroup/glslang
+Version: 16.0.0
