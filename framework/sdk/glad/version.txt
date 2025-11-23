@@ -1,0 +1,2 @@
+URL: https://glad.dav1d.de/
+OpenGL Version: 4.6 core
