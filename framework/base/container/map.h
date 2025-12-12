@@ -23,10 +23,10 @@ public:
 	FKeyValuePair(const TKey& Key) : m_Key(Key) { }
 	FKeyValuePair(const TKey& Key, const TValue& Value) : m_Key(Key), m_Value(Value) { }
 	FKeyValuePair(const FKeyValuePair& Other) : m_Key(Other.m_Key), m_Value(Other.m_Value) { }
-	FKeyValuePair(FKeyValuePair&& rOther) : m_Key(FRValueCast(rOther.m_Key)), m_Value(FRValueCast(rOther.m_Value)) { }
+	FKeyValuePair(FKeyValuePair&& rOther) : m_Key(FMove(rOther.m_Key)), m_Value(FMove(rOther.m_Value)) { }
 
 	void operator = (const FKeyValuePair& Other) { m_Key = Other.m_Key; m_Value = Other.m_Value; }
-	void operator = (FKeyValuePair&& rOther) { FMove(m_Key, rOther.m_Key); FMove(m_Value, rOther.m_Value); }
+	void operator = (FKeyValuePair&& rOther) { m_Key = FMove(rOther.m_Key); m_Value = FMove(rOther.m_Value); }
 	bool operator <  (const FKeyValuePair& Other) const { return m_Key < Other.m_Key; }
 	bool operator == (const FKeyValuePair& Other) const { return m_Key == Other.m_Key; }
 
@@ -126,7 +126,7 @@ public:
 	// Constructs a copy of another map
 	FMap(const FMap<TKey, TValue>& Other) : m_Array(Other.m_Array) { }
 	// Constructs a from a rvalue reference
-	FMap(FMap<TKey, TValue>&& rOther) : m_Array(FRValueCast(rOther.m_Array)) { }
+	FMap(FMap<TKey, TValue>&& rOther) : m_Array(FMove(rOther.m_Array)) { }
 
 	// ----------------------------------------------------------------
 	// Function:	Clear
@@ -295,7 +295,7 @@ public:
 	// Copies the content of another map structure
 	void operator = (const FMap<TKey, TValue>& Other) { m_Array = Other.m_Array; }
 	// Moves the content from another map structure
-	void operator = (FMap<TKey, TValue>&& rOther) { FMove(m_Array, rOther.m_Array); }
+	void operator = (FMap<TKey, TValue>&& rOther) { m_Array = FMove(rOther.m_Array); }
 	// Equality comparison
 	bool operator == (const FMap<TKey, TValue>&) const;
 	// Inequality comparison

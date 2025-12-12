@@ -23,7 +23,7 @@ public:
 	}
 	FArrayTester(FArrayTester&& o) : m_pValue(nullptr)
 	{
-		operator = (FRValueCast(o));
+		operator = (FMove(o));
 	}
 	~FArrayTester()
 	{
@@ -63,11 +63,11 @@ static int FUnitTest_FArray()
 		FArray<FString> Array1 = Array0;
 
 		FArray<FString> Array2;
-		FMove(Array2, Array0);
+		Array2 = FMove(Array0);
 		if (Array0.IsNonEmpty())
 			return 1;
 
-		FMove(Array0, Array2);
+		Array0 = FMove(Array2);
 		if (Array2.IsNonEmpty())
 			return 1;
 	}
@@ -103,8 +103,8 @@ static int FUnitTest_FArray()
 		FArray<FArray<FArrayTester>> ArrayArray1;
 		ArrayArray1 = ArrayArray0;
 
-		FMove(ArrayArray1, ArrayArray1);
-		FMove(ArrayArray1, ArrayArray0);
+		ArrayArray1 = FMove(ArrayArray1);
+		ArrayArray1 = FMove(ArrayArray0);
 	}
 
 	// Sorting

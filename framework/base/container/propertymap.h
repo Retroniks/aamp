@@ -307,7 +307,7 @@ FPropertyMap<TKey>::FPropertyMap(const FPropertyMap<TKey>& Other)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-FPropertyMap<TKey>::FPropertyMap(FPropertyMap<TKey>&& rOther) : m_Values(FRValueCast(rOther.m_Values))
+FPropertyMap<TKey>::FPropertyMap(FPropertyMap<TKey>&& rOther) : m_Values(FMove(rOther.m_Values))
 {
 }
 
@@ -639,7 +639,7 @@ void FPropertyMap<TKey>::operator = (FPropertyMap<TKey>&& rOther)
 	if (this != &rOther)
 	{
 		Clear();
-		FMove(m_Values, rOther.m_Values);
+		m_Values = FMove(rOther.m_Values);
 	}
 }
 

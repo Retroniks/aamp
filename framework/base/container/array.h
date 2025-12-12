@@ -196,7 +196,7 @@ FArray<T, TMemAlignment>::FArray(const FArray<T, TMemAlignment>& Other) : FArray
 template <typename T, uint TMemAlignment>
 FArray<T, TMemAlignment>::FArray(FArray<T, TMemAlignment>&& rOther) : FArray()
 {
-	operator = (FRValueCast(rOther));
+	operator = (FMove(rOther));
 }
 
 // ----------------------------------------------------------------
@@ -271,7 +271,7 @@ void FArray<T, TMemAlignment>::InsertAt(int iIndex, const T& Value)
 		for (int i = m_Num - 3; i >= iIndex; i--)
 		{
 			F_ASSERT(IsValidIndex(i));
-			FMove(m_pData[i + 1], m_pData[i]);
+			m_pData[i + 1] = FMove(m_pData[i]);
 		}
 
 		Destruct(m_pData[iIndex]);
@@ -332,7 +332,7 @@ void FArray<T, TMemAlignment>::RemoveAt(int iIndex)
 	F_ASSERT(IsValidIndex(iIndex));
 
 	for (uint i = iIndex; i < m_Num - 1; i++)
-		FMove(m_pData[i], m_pData[i + 1]);
+		m_pData[i] = FMove(m_pData[i + 1]);
 
 	Shrink(1);
 }
@@ -347,7 +347,7 @@ void FArray<T, TMemAlignment>::RemoveAtSwap(int iIndex)
 	F_ASSERT(IsValidIndex(iIndex));
 
 	if (iIndex != int(m_Num) - 1)
-		FMove(m_pData[iIndex], m_pData[m_Num - 1]);
+		m_pData[iIndex] = FMove(m_pData[m_Num - 1]);
 
 	Shrink(1);
 }
@@ -955,7 +955,7 @@ public:
 	~FArrayInplace() { FArray<T>::ClearAndDeallocate(); }
 
 	void operator = (const FArrayInplace<T, TCapacity, THeapGrow>& v) { FArray<T>::operator = (v); }
-	void operator = (FArrayInplace<T, TCapacity, THeapGrow>&& v) { FArray<T>::operator = (FRValueCast(v)); }
+	void operator = (FArrayInplace<T, TCapacity, THeapGrow>&& v) { FArray<T>::operator = (FMove(v)); }
 
 private:
 	uint8 m_aStaticData[TCapacity * sizeof(T)];

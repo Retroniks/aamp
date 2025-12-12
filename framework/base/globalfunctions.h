@@ -6,6 +6,8 @@
 
 #pragma once
 
+#include <type_traits>
+
 // ----------------------------------------------------------------
 // Function:	FMin
 // Description: Min of two values
@@ -88,10 +90,14 @@ template <typename T> constexpr T FAlignDown(T Value, int Alignment) { return Va
 F_INLINE bool FAlignedTo16(void* pPtr) { return (pint(pPtr) & 15) == 0; }
 
 // ----------------------------------------------------------------
-// Function:	FRValueCast
-// Description: Cast reference to rvalue reference
+// Function:	FMove
+// Description: Equivalent to std::move
 // ----------------------------------------------------------------
-template <typename T> constexpr T&& FRValueCast(T& Value) { return static_cast<T&&>(Value); }
+template <typename T>
+constexpr std::remove_reference_t<T>&& FMove(T&& Value) noexcept
+{
+	return static_cast<std::remove_reference_t<T>&&>(Value);
+}
 
 // ----------------------------------------------------------------
 // Function:	FPlacementNew
@@ -115,7 +121,7 @@ F_INLINE T* FPlacementNew(void* pWhere, T&& DefaultValue)
 {
 #	pragma push_macro("new")
 #	undef new
-	return new (pWhere) T(FRValueCast(DefaultValue));
+	return new (pWhere) T(FMove(DefaultValue));
 #	pragma pop_macro("new")
 }
 
@@ -142,7 +148,7 @@ template <typename T> F_INLINE void FCopyConstruct(T& rDst, const T& Src) { FPla
 // Function:	FMoveConstruct
 // Description: Move construct source to destination
 // ----------------------------------------------------------------
-template <typename T> F_INLINE void FMoveConstruct(T& rDst, T& rSrc) { FPlacementNew(&rDst, FRValueCast(rSrc)); }
+template <typename T> F_INLINE void FMoveConstruct(T& rDst, T& rSrc) { FPlacementNew(&rDst, FMove(rSrc)); }
 
 // ----------------------------------------------------------------
 // Function:	FDestruct
@@ -151,20 +157,14 @@ template <typename T> F_INLINE void FMoveConstruct(T& rDst, T& rSrc) { FPlacemen
 template <typename T> F_INLINE void FDestruct(T& rObject) { rObject.~T(); }
 
 // ----------------------------------------------------------------
-// Function:	FMove
-// Description: Move source to destination
-// ----------------------------------------------------------------
-template <typename T> F_INLINE void FMove(T& rDst, T& rSrc) { rDst = FRValueCast(rSrc); }
-
-// ----------------------------------------------------------------
 // Function:	FSwap
 // Description: Swap two values
 // ----------------------------------------------------------------
 template <typename T> F_INLINE void FSwap(T& a, T& b)
 {
-	auto c{ FRValueCast(a) };
-	FMove(a, b);
-	FMove(b, c);
+	auto c{ FMove(a) };
+	a = FMove(b);
+	b = FMove(c);
 }
 
 // ----------------------------------------------------------------
@@ -173,7 +173,7 @@ template <typename T> F_INLINE void FSwap(T& a, T& b)
 // ----------------------------------------------------------------
 template <typename T1, typename T2> F_INLINE T1 FExchange(T1& a, const T2& b)
 {
-	const auto c{ FRValueCast(a) };
+	const auto c{ FMove(a) };
 	a = b;
 	return c;
 }

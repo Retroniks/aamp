@@ -46,7 +46,7 @@ FProperty::FProperty(const FProperty& Other) : FProperty()
 // ----------------------------------------------------------------
 FProperty::FProperty(FProperty&& rOther) : FProperty()
 {
-	FMove(*this, rOther);
+	*this = FMove(rOther);
 }
 
 // ----------------------------------------------------------------
