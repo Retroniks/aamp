@@ -7,36 +7,38 @@
 #pragma once
 
 #include <type_traits>
+#include "types/concepts.h"
 
 // ----------------------------------------------------------------
 // Function:	FMin
 // Description: Min of two values
 // ----------------------------------------------------------------
-template <typename T> constexpr T FMin(T x, T y) { return x < y ? x : y; }
+template <typename T> F_INLINE constexpr T FMin(T x, T y) noexcept { return x < y ? x : y; }
 
 // ----------------------------------------------------------------
 // Function:	FMax
 // Description: Min of two values
 // ----------------------------------------------------------------
-template <typename T> constexpr T FMax(T x, T y) { return x > y ? x : y; }
+template <typename T> F_INLINE constexpr T FMax(T x, T y) noexcept { return x > y ? x : y; }
 
 // ----------------------------------------------------------------
 // Function:	FMin3
 // Description: Min of three values
 // ----------------------------------------------------------------
-template <typename T> constexpr T FMin3(T x, T y, T z) { return FMin(FMin(x, y), z); }
+template <typename T> F_INLINE constexpr T FMin3(T x, T y, T z) noexcept { return FMin(FMin(x, y), z); }
 
 // ----------------------------------------------------------------
 // Function:	FMax3
 // Description: Max of three values
 // ----------------------------------------------------------------
-template <typename T> constexpr T FMax3(T x, T y, T z) { return FMax(FMax(x, y), z); }
+template <typename T> F_INLINE constexpr T FMax3(T x, T y, T z) noexcept { return FMax(FMax(x, y), z); }
 
 // ----------------------------------------------------------------
 // Function:	FClamp
 // Description: Clamp value to the specified range
 // ----------------------------------------------------------------
-template <typename T> constexpr T FClamp(T Value, T Min, T Max)
+template <typename T>
+F_INLINE constexpr T FClamp(T Value, T Min, T Max) noexcept
 {
 	if (Value > Max)
 		return Max;
@@ -50,7 +52,8 @@ template <typename T> constexpr T FClamp(T Value, T Min, T Max)
 // Function:	FClampRef
 // Description: Clamp value reference to the specified range
 // ----------------------------------------------------------------
-template <typename T> void FClampRef(T& rValue, T Min, T Max)
+template <typename T>
+F_INLINE void FClampRef(T& rValue, T Min, T Max) noexcept
 {
 	if (rValue > Max)
 		rValue = Max;
@@ -62,7 +65,8 @@ template <typename T> void FClampRef(T& rValue, T Min, T Max)
 // Function:	FClamp01
 // Description: Clamp value to the range [0,1]
 // ----------------------------------------------------------------
-template <typename T> constexpr T FClamp01(T Value)
+template <typename T>
+F_INLINE constexpr T FClamp01(T Value) noexcept
 {
 	if (Value < T(0))
 		return T(0);
@@ -75,26 +79,37 @@ template <typename T> constexpr T FClamp01(T Value)
 // Function:	FAlignUp
 // Description: Align value to nearest greater multiple of Alignment
 // ----------------------------------------------------------------
-template <typename T> constexpr T FAlignUp(T Value, int Alignment) { return (Value + (Alignment-1)) & ~(Alignment-1); }
+template <FConcept::Integral T>
+F_INLINE constexpr T FAlignUp(T Value, int Alignment) noexcept
+{
+	return (Value + (Alignment - 1)) & ~(Alignment - 1);
+}
 
 // ----------------------------------------------------------------
 // Function:	FAlignDown
 // Description: Align value to nearest lesser multiple of Alignment
 // ----------------------------------------------------------------
-template <typename T> constexpr T FAlignDown(T Value, int Alignment) { return Value & ~(Alignment-1); }
+template <FConcept::Integral T>
+F_INLINE constexpr T FAlignDown(T Value, int Alignment) noexcept
+{
+	return Value & ~(Alignment - 1);
+}
 
 // ----------------------------------------------------------------
 // Function:	FAlignedTo16
 // Description: Returns true if the given pointer is 16 byte aligned
 // ----------------------------------------------------------------
-F_INLINE bool FAlignedTo16(void* pPtr) { return (pint(pPtr) & 15) == 0; }
+F_INLINE bool FAlignedTo16(void* pPtr) noexcept
+{
+	return (pint(pPtr) & 15) == 0;
+}
 
 // ----------------------------------------------------------------
 // Function:	FMove
 // Description: Equivalent to std::move
 // ----------------------------------------------------------------
 template <typename T>
-constexpr std::remove_reference_t<T>&& FMove(T&& Value) noexcept
+F_INLINE constexpr std::remove_reference_t<T>&& FMove(T&& Value) noexcept
 {
 	return static_cast<std::remove_reference_t<T>&&>(Value);
 }
@@ -104,7 +119,7 @@ constexpr std::remove_reference_t<T>&& FMove(T&& Value) noexcept
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-F_INLINE T* FPlacementNew(void* pWhere)
+F_INLINE T* FPlacementNew(void* pWhere) noexcept
 {
 #	pragma push_macro("new")
 #	undef new
@@ -117,7 +132,7 @@ F_INLINE T* FPlacementNew(void* pWhere)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-F_INLINE T* FPlacementNew(void* pWhere, T&& DefaultValue)
+F_INLINE T* FPlacementNew(void* pWhere, T&& DefaultValue) noexcept
 {
 #	pragma push_macro("new")
 #	undef new
@@ -130,7 +145,7 @@ F_INLINE T* FPlacementNew(void* pWhere, T&& DefaultValue)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-F_INLINE T* FPlacementNew(void* pWhere, const T& DefaultValue)
+F_INLINE T* FPlacementNew(void* pWhere, const T& DefaultValue) noexcept
 {
 #	pragma push_macro("new")
 #	undef new
@@ -142,25 +157,26 @@ F_INLINE T* FPlacementNew(void* pWhere, const T& DefaultValue)
 // Function:	FCopyConstruct
 // Description: Copy construct source to destination
 // ----------------------------------------------------------------
-template <typename T> F_INLINE void FCopyConstruct(T& rDst, const T& Src) { FPlacementNew(&rDst, Src); }
+template <typename T> F_INLINE void FCopyConstruct(T& rDst, const T& Src) noexcept { FPlacementNew(&rDst, Src); }
 
 // ----------------------------------------------------------------
 // Function:	FMoveConstruct
 // Description: Move construct source to destination
 // ----------------------------------------------------------------
-template <typename T> F_INLINE void FMoveConstruct(T& rDst, T& rSrc) { FPlacementNew(&rDst, FMove(rSrc)); }
+template <typename T> F_INLINE void FMoveConstruct(T& rDst, T& rSrc) noexcept { FPlacementNew(&rDst, FMove(rSrc)); }
 
 // ----------------------------------------------------------------
 // Function:	FDestruct
 // Description: Destruct object
 // ----------------------------------------------------------------
-template <typename T> F_INLINE void FDestruct(T& rObject) { rObject.~T(); }
+template <typename T> F_INLINE void FDestruct(T& rObject) noexcept { rObject.~T(); }
 
 // ----------------------------------------------------------------
 // Function:	FSwap
 // Description: Swap two values
 // ----------------------------------------------------------------
-template <typename T> F_INLINE void FSwap(T& a, T& b)
+template <typename T> 
+F_INLINE void FSwap(T& a, T& b) noexcept
 {
 	auto c{ FMove(a) };
 	a = FMove(b);
@@ -171,7 +187,8 @@ template <typename T> F_INLINE void FSwap(T& a, T& b)
 // Function:	FExchange
 // Description: Exchange value and return the old value
 // ----------------------------------------------------------------
-template <typename T1, typename T2> F_INLINE T1 FExchange(T1& a, const T2& b)
+template <typename T1, typename T2>
+F_INLINE T1 FExchange(T1& a, const T2& b) noexcept
 {
 	const auto c{ FMove(a) };
 	a = b;
@@ -183,7 +200,7 @@ template <typename T1, typename T2> F_INLINE T1 FExchange(T1& a, const T2& b)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T0, typename T1>
-F_INLINE T0* FSafeCast(T1* pObject)
+F_INLINE T0* FSafeCast(T1* pObject) noexcept
 {
 #if defined F_NO_RTTI
 	return static_cast<T0*>(pObject);

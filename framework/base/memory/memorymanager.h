@@ -45,9 +45,9 @@
 #endif
 
 #define F_ALLOW_PLACEMENT_NEW() \
-	template <typename T> friend T* FPlacementNew(void*); \
-	template <typename T> friend T* FPlacementNew(void* pWhere, T&& DefaultValue); \
-	template <typename T> friend T* FPlacementNew(void* pWhere, const T& DefaultValue)
+	template <typename T> friend T* FPlacementNew(void*) noexcept; \
+	template <typename T> friend T* FPlacementNew(void* pWhere, T&& DefaultValue) noexcept; \
+	template <typename T> friend T* FPlacementNew(void* pWhere, const T& DefaultValue) noexcept
 
 namespace NMemoryManager
 {
