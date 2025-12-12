@@ -38,7 +38,7 @@ public:
 public:
 	FProperty();
 	FProperty(const FProperty&);
-	FProperty(FProperty&&);
+	FProperty(FProperty&&) noexcept;
 	~FProperty();
 
 	// Deallocates any memory and set type to T_UNASSIGNED
@@ -121,7 +121,7 @@ public:
 
 	// Operators
 	void operator = (const FProperty&);
-	void operator = (FProperty&&);
+	void operator = (FProperty&&) noexcept;
 	bool operator == (const FProperty&) const;
 	bool operator != (const FProperty&) const;
 

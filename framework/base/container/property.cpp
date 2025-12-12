@@ -44,7 +44,7 @@ FProperty::FProperty(const FProperty& Other) : FProperty()
 // Function:	FProperty
 // Description: N/A
 // ----------------------------------------------------------------
-FProperty::FProperty(FProperty&& rOther) : FProperty()
+FProperty::FProperty(FProperty&& rOther) noexcept : FProperty()
 {
 	*this = FMove(rOther);
 }
@@ -714,7 +714,7 @@ void FProperty::operator = (const FProperty& Other)
 // Function:	operator =
 // Description: N/A
 // ----------------------------------------------------------------
-void FProperty::operator = (FProperty&& rOther)
+void FProperty::operator = (FProperty&& rOther) noexcept
 {
 	if (this != &rOther)
 	{

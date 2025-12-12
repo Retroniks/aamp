@@ -21,7 +21,7 @@ public:
 	// Constructs a copy of another array
 	FUniqueArray(const FUniqueArray<T, TArray>& Other) : m_Array(Other.m_Array) { }
 	// Constructs a from rvalue reference
-	FUniqueArray(FUniqueArray<T, TArray>&& rOther) : m_Array(FMove(rOther.m_Array)) { }
+	FUniqueArray(FUniqueArray<T, TArray>&& rOther) noexcept : m_Array(FMove(rOther.m_Array)) { }
 
 	// Clear all elements
 	void Clear() { m_Array.Clear(); }

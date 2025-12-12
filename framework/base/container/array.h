@@ -29,7 +29,7 @@ public:
 	// Constructs a copy of another array
 	FArray(const FArray<T, TMemAlignment>&);
 	// Constructs from rvalue reference
-	FArray(FArray<T, TMemAlignment>&&);
+	FArray(FArray<T, TMemAlignment>&&) noexcept;
 	// Constructs a zero length array from user allocated memory
 	FArray(void* pMem, int nBytes, bool bAllowHeapGrow);
 	// Constructs from initializer_list
@@ -121,7 +121,7 @@ public:
 	// Copies the content of another array structure
 	void operator = (const FArray<T, TMemAlignment>&);
 	// Moves the content from another array structure
-	void operator = (FArray<T, TMemAlignment>&&);
+	void operator = (FArray<T, TMemAlignment>&&) noexcept;
 	// Equality comparison
 	bool operator == (const FArray<T, TMemAlignment>&) const;
 	// Inequality comparison
@@ -194,7 +194,7 @@ FArray<T, TMemAlignment>::FArray(const FArray<T, TMemAlignment>& Other) : FArray
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-FArray<T, TMemAlignment>::FArray(FArray<T, TMemAlignment>&& rOther) : FArray()
+FArray<T, TMemAlignment>::FArray(FArray<T, TMemAlignment>&& rOther) noexcept : FArray()
 {
 	operator = (FMove(rOther));
 }
@@ -635,7 +635,7 @@ void FArray<T, TMemAlignment>::operator = (const FArray<T, TMemAlignment>& Other
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-void FArray<T, TMemAlignment>::operator = (FArray<T, TMemAlignment>&& rOther)
+void FArray<T, TMemAlignment>::operator = (FArray<T, TMemAlignment>&& rOther) noexcept
 {
 	if (this != &rOther)
 	{
@@ -951,11 +951,11 @@ public:
 	FArrayInplace() : FArray<T>(m_aStaticData, sizeof(m_aStaticData), THeapGrow) { }
 	FArrayInplace(const FArrayInplace<T, TCapacity, THeapGrow>& Other);
 	FArrayInplace(const std::initializer_list<T>& InitializerList);
-	FArrayInplace(FArrayInplace<T, TCapacity, THeapGrow>&&);
+	FArrayInplace(FArrayInplace<T, TCapacity, THeapGrow>&&) noexcept;
 	~FArrayInplace() { FArray<T>::ClearAndDeallocate(); }
 
 	void operator = (const FArrayInplace<T, TCapacity, THeapGrow>& v) { FArray<T>::operator = (v); }
-	void operator = (FArrayInplace<T, TCapacity, THeapGrow>&& v) { FArray<T>::operator = (FMove(v)); }
+	void operator = (FArrayInplace<T, TCapacity, THeapGrow>&& v) noexcept { FArray<T>::operator = (FMove(v)); }
 
 private:
 	uint8 m_aStaticData[TCapacity * sizeof(T)];
@@ -988,7 +988,7 @@ FArrayInplace<T, TCapacity, THeapGrow>::FArrayInplace(const std::initializer_lis
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, int TCapacity, bool THeapGrow>
-FArrayInplace<T, TCapacity, THeapGrow>::FArrayInplace(FArrayInplace<T, TCapacity, THeapGrow>&& rOther)
+FArrayInplace<T, TCapacity, THeapGrow>::FArrayInplace(FArrayInplace<T, TCapacity, THeapGrow>&& rOther) noexcept
 {
 	if (rOther.m_bUserAllocated)
 	{

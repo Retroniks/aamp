@@ -118,7 +118,7 @@ public:
 	// Constructs a string from a char array with a specified length
 	FString(const char* pString, int Length);
 	// Constructs from rvalue reference
-	FString(FString&& rString) : m_Array(FMove(rString.m_Array)) { }
+	FString(FString&& rString) noexcept : m_Array(FMove(rString.m_Array)) { }
 	// Constructs a copy of another string
 	FString(const FString&);
 	// Constructs a copy of another string
@@ -216,7 +216,7 @@ public:
 	// Copies the content of another string
 	void operator = (const FString& Other) { m_Array = Other.m_Array; }
 	// Moves the content from another string
-	void operator = (FString&& rOther) { m_Array = FMove(rOther.m_Array); }
+	void operator = (FString&& rOther) noexcept { m_Array = FMove(rOther.m_Array); }
 	// Returns true if the two strings are equal, otherwise false
 	bool operator == (const char*) const;
 	// Returns true if the two strings are equal, otherwise false

@@ -35,7 +35,7 @@ FBitArray::FBitArray(uint nBits)
 // Function:	FBitArray
 // Description: N/A
 // ----------------------------------------------------------------
-FBitArray::FBitArray(FBitArray&& rOther)
+FBitArray::FBitArray(FBitArray&& rOther) noexcept
 {
 	m_pBuffer = FExchange(rOther.m_pBuffer, nullptr);
 	m_nBits = FExchange(rOther.m_nBits, 0);
@@ -128,7 +128,7 @@ void FBitArray::operator = (const FBitArray& Other)
 // Function:	operator =
 // Description: N/A
 // ----------------------------------------------------------------
-void FBitArray::operator = (FBitArray&& rOther)
+void FBitArray::operator = (FBitArray&& rOther) noexcept
 {
 	if (this != &rOther)
 	{

@@ -175,7 +175,7 @@ public:
 public:
 	FPropertyMap();
 	FPropertyMap(const FPropertyMap<TKey>&);
-	FPropertyMap(FPropertyMap<TKey>&&);
+	FPropertyMap(FPropertyMap<TKey>&&) noexcept;
 	~FPropertyMap();
 
 	// Clear
@@ -263,7 +263,7 @@ public:
 	// Copies the content of another property tree
 	void operator = (const FPropertyMap<TKey>&);
 	// Moves the content from another property tree
-	void operator = (FPropertyMap<TKey>&&);
+	void operator = (FPropertyMap<TKey>&&) noexcept;
 	// Equality comparison
 	bool operator == (const FPropertyMap<TKey>& Other) const { return m_Values == Other.m_Values; }
 	// Inequality comparison
@@ -307,7 +307,7 @@ FPropertyMap<TKey>::FPropertyMap(const FPropertyMap<TKey>& Other)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-FPropertyMap<TKey>::FPropertyMap(FPropertyMap<TKey>&& rOther) : m_Values(FMove(rOther.m_Values))
+FPropertyMap<TKey>::FPropertyMap(FPropertyMap<TKey>&& rOther) noexcept : m_Values(FMove(rOther.m_Values))
 {
 }
 
@@ -634,7 +634,7 @@ void FPropertyMap<TKey>::operator = (const FPropertyMap<TKey>& Other)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-void FPropertyMap<TKey>::operator = (FPropertyMap<TKey>&& rOther)
+void FPropertyMap<TKey>::operator = (FPropertyMap<TKey>&& rOther) noexcept
 {
 	if (this != &rOther)
 	{

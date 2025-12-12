@@ -21,7 +21,7 @@ public:
 	// Constructs a bit array with the specified length
 	FBitArray(uint nBits);
 	// Constructs a copy of another array
-	FBitArray(FBitArray&&);
+	FBitArray(FBitArray&&) noexcept;
 	// Constructs from another bit array
 	FBitArray(const FBitArray&);
 	// Destruct
@@ -42,7 +42,7 @@ public:
 	// Copies the content of another instance
 	void operator = (const FBitArray&);
 	// Moves the content from another instance
-	void operator = (FBitArray&&);
+	void operator = (FBitArray&&) noexcept;
 	// Compares this array with the other array
 	bool operator == (const FBitArray&) const;
 	// Compares this array with the other array
