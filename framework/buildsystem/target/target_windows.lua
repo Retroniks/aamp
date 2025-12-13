@@ -79,7 +79,12 @@ end
 function Target:Execute()
 	local use_clang = self:HasOption("compiler:clang-cl")
 
-	SetCompilerCL(self.settings)
+	-- Compiler setup
+	if use_clang then
+		SetCompilerClangCL(self.settings)
+	else
+		SetCompilerCL(self.settings)
+	end
 
 	-- System paths
 	local program_files_path = PathUtil.ToPOSIX(os.getenv("ProgramFiles"))
