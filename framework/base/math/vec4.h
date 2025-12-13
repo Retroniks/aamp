@@ -14,7 +14,7 @@
 // Description: 4-dimensional cartesian vector
 // ----------------------------------------------------------------
 template <typename T>
-class F_ALIGN(16) FVector4
+class alignas(16) FVector4
 {
 public:
 	// Construct a zero vector

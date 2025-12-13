@@ -17,7 +17,7 @@ class FWriter;
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-class F_ALIGN(16) FPlane
+class alignas(16) FPlane
 {
 public:
 	enum class LPlaneClassification

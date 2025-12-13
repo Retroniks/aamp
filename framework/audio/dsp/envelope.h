@@ -12,7 +12,7 @@
 // Class:		FEnvelope
 // Description: N/A
 // ----------------------------------------------------------------
-class F_ALIGN(16) FEnvelope
+class alignas(16) FEnvelope
 {
 public:
 	// Initialize envelope

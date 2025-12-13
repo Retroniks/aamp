@@ -14,7 +14,7 @@
 // Class:		FMixerDSP_Limiter
 // Description: N/A
 // ----------------------------------------------------------------
-class F_ALIGN(16) FMixerDSP_Limiter : public FMixerDSP
+class alignas(16) FMixerDSP_Limiter : public FMixerDSP
 {
 public:
 	FMixerDSP_Limiter(fp32 ThresholddB, fp32 ReleaseTime);

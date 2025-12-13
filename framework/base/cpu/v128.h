@@ -635,7 +635,7 @@ F_INLINE uint32 v128_Pack_int8(v128 v) {
 	iv = _mm_packs_epi16(iv, iv);
 	return _mm_cvtsi128_si32(iv);
 #else
-	fp32 F_ALIGN(16) p[4];
+	alignas(16) fp32 p[4];
 	v128_Store(v, p);
 
 	uint32 Packed = 0;
@@ -660,7 +660,7 @@ F_INLINE uint32 v128_Pack_uint8(v128 v) {
 	iv = _mm_packus_epi16(iv, iv);
 	return _mm_cvtsi128_si32(iv);
 #else
-	fp32 F_ALIGN(16) p[4];
+	alignas(16) fp32 p[4];
 	v128_Store(v, p);
 
 	uint32 Packed = 0;
@@ -812,7 +812,7 @@ F_INLINE v128 v128_Scalar(fp32 f)
 F_INLINE v128 v128_Scalar_i32(int32 i)
 {
 #if defined F_CPU_SIMD_SSE
-	const int32 F_ALIGN(16) p[4] = {i, i, i, i};
+	alignas(16) const int32 p[4] = {i, i, i, i};
 	return _mm_castsi128_ps(_mm_load_si128((__m128i*)p));
 #else
 	return v128_Construct(i);
