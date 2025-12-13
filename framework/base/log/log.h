@@ -6,8 +6,6 @@
 
 #pragma once
 
-#include <stdarg.h>
-
 // ----------------------------------------------------------------
 // Class:		FLogger
 // Description: Logger base class
@@ -52,9 +50,6 @@ public:
 	static void RemoveLogger(FLogger*);
 	// Remove all added loggers
 	static void RemoveAllLoggers();
-
-private:
-	static void InternalPrint(const char* pPrefix, const char* pFormat, va_list ArgList, bool (FLogger::*pfnCallback)(const char*), bool bAppendNewline);
 };
 
 // ----------------------------------------------------------------
