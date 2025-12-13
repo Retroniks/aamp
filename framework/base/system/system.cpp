@@ -95,7 +95,7 @@ FSystem::~FSystem()
 // ----------------------------------------------------------------
 void FSystem::AddSubsystem(FSubsystem* pSubsystem)
 {
-	F_ASSERT(m_Subsystems.Find(pSubsystem) == -1);
+	F_ASSERT(m_Subsystems.Find(pSubsystem).IsInvalid());
 	m_Subsystems.PushBack(pSubsystem);
 }
 

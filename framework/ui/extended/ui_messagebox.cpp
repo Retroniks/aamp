@@ -79,7 +79,7 @@ void FMessageBox::ApplyParams(const FMessageBoxParams& Params)
 // ----------------------------------------------------------------
 bool FMessageBox::Event_OnClickOption(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
-	m_iSelectedOption = m_Buttons.Find(Event->GetSource());
+	m_iSelectedOption = m_Buttons.Find(Event->GetSource()).GetValueOr(-1);
 
 	CloseWindow(RETURNCODE_OK);
 

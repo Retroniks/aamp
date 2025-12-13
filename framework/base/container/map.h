@@ -235,13 +235,13 @@ public:
 	{
 		F_ASSERT(It.IsValid());
 
-		const int i = m_Array.Find(*It.m_pCurrent);
-		if (i != F_ARRAY_INVALID_POSITION)
+		const auto Index = m_Array.Find(*It.m_pCurrent);
+		if (Index.IsValid())
 		{
-			m_Array.RemoveAt(i);
+			m_Array.RemoveAt(*Index);
 
-			if (m_Array.IsValidIndex(i))
-				return LIterator(&m_Array[i], &m_Array.GetLast());
+			if (m_Array.IsValidIndex(*Index))
+				return LIterator(&m_Array[*Index], &m_Array.GetLast());
 		}
 
 		return LIterator();

@@ -124,7 +124,7 @@ bool FCommandLine::Parse(int nArgs, const char** ppArgs, const LDeclaration& Dec
 			}
 
 			// Check for duplicate switches
-			if (m_Switches.Find(pSwitchDecl) != -1)
+			if (m_Switches.Find(pSwitchDecl).IsValid())
 			{
 				FLog::Error("switch '-%c' or '--%s' passed twice", pSwitchDecl->m_ShortName, pSwitchDecl->m_pLongName);
 				return false;
@@ -184,12 +184,12 @@ int FCommandLine::GetCommand(int iCommand, FArray<FStaticString>& rArguments) co
 // ----------------------------------------------------------------
 bool FCommandLine::GetSwitch(int iSwitchDecl, FString* pValue) const
 {
-	const int iSwitch = m_Switches.Find(m_pDecl->m_pSwitchDecls + iSwitchDecl);
+	const auto iSwitch = m_Switches.Find(m_pDecl->m_pSwitchDecls + iSwitchDecl);
 
-	if (iSwitch != -1 && pValue != nullptr)
-		*pValue = m_SwitchValues[iSwitch];
+	if (iSwitch.IsValid() && pValue != nullptr)
+		*pValue = m_SwitchValues[*iSwitch];
 
-	return iSwitch != -1;
+	return iSwitch.IsValid();
 }
 
 // ----------------------------------------------------------------

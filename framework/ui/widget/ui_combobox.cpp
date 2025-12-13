@@ -119,7 +119,9 @@ void FComboBox::SetSelected(int iValue)
 // ----------------------------------------------------------------
 void FComboBox::SetSelected(const FString& Value)
 {
-	SetSelected(m_Values.Find(Value));
+	const auto Index = m_Values.Find(Value);
+	if (Index.IsValid())
+		SetSelected(*Index);
 }
 
 // ----------------------------------------------------------------

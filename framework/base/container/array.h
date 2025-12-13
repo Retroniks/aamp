@@ -10,11 +10,7 @@
 #include <initializer_list>
 #include <framework/base/math/math.h>
 #include <framework/base/memory/memory.h>
-
-enum
-{
-	F_ARRAY_INVALID_POSITION = -1
-};
+#include <framework/base/types/validated.h>
 
 // ----------------------------------------------------------------
 // Class:		FArray
@@ -80,8 +76,8 @@ public:
 	// Ensures no reallocation occurs for any size less than the specified
 	void Reserve(int Capacity);
 
-	// Find the specified value using linear search. Returns F_ARRAY_INVALID_POSITION if not found
-	int Find(const T& v) const;
+	// Find the specified value using linear search. Returns empty optional if not found
+	FValidatedIndex Find(const T& v) const;
 	// Swap two values in the array
 	void Swap(int i0, int i1);
 	// Sort array with default < operator
@@ -499,13 +495,15 @@ F_INLINE void FArray<T, TMemAlignment>::Reserve(int Capacity)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-int FArray<T, TMemAlignment>::Find(const T& v) const
+FValidatedIndex FArray<T, TMemAlignment>::Find(const T& v) const
 {
 	for (int i = 0; i < GetNum(); i++)
+	{
 		if (m_pData[i] == v)
 			return i;
+	}
 
-	return F_ARRAY_INVALID_POSITION;
+	return FValidatedIndex();
 }
 
 // ----------------------------------------------------------------
@@ -958,7 +956,9 @@ public:
 	FArrayInplace(const std::initializer_list<T>& InitializerList);
 	~FArrayInplace() = default;
 
+	// Copies the content of another array structure
 	F_INLINE void operator = (const FArrayInplace<T, TCapacity, THeapGrow>& v) noexcept { FArray<T>::operator = (v); }
+	// Moves the content from another array structure
 	F_INLINE void operator = (FArrayInplace<T, TCapacity, THeapGrow>&& v) noexcept { FArray<T>::operator = (FMove(v)); }
 
 private:

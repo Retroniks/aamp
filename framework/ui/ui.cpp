@@ -648,7 +648,7 @@ FSharedPtr<FWidget> FUserInterface::FindHoveredWidgetHelper(const FWidget* pWidg
 		for (int i = nChildren; i--;)
 		{
 			const FSharedPtr<FWidget>& Child = ArrangedWidget.GetChild(i);
-			if (m_DragWidgets.Find(Child) != -1)
+			if (m_DragWidgets.Find(Child).IsValid())
 				continue;
 
 			FSharedPtr<FWidget> Widget = FindHoveredWidgetHelper(Child);

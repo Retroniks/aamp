@@ -227,7 +227,7 @@ void FSubmixVoice::MixVoices(FAudioMixInfo& rContext, uint nFrames)
 void FSubmixVoice::Add(FVoiceGroupBase* pVoiceGroup)
 {
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
-	F_ASSERT(m_VoiceGroups.Find(pVoiceGroup) == F_ARRAY_INVALID_POSITION);
+	F_ASSERT(m_VoiceGroups.Find(pVoiceGroup).IsInvalid());
 	m_VoiceGroups.PushBack(pVoiceGroup);
 }
 
@@ -238,7 +238,7 @@ void FSubmixVoice::Add(FVoiceGroupBase* pVoiceGroup)
 void FSubmixVoice::Add(FSubmixVoice* pSubmixVoice)
 {
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
-	F_ASSERT(m_SubmixVoices.Find(pSubmixVoice) == F_ARRAY_INVALID_POSITION);
+	F_ASSERT(m_SubmixVoices.Find(pSubmixVoice).IsInvalid());
 	m_SubmixVoices.PushBack(pSubmixVoice);
 }
 

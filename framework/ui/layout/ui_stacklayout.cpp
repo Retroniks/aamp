@@ -357,9 +357,9 @@ void FStackLayout::ScrollTo(int iItem)
 // ----------------------------------------------------------------
 void FStackLayout::ScrollTo(const FSharedPtr<FWidget>& Widget)
 {
-	const int iChild = m_Children.Find(Widget);
-	if (iChild != F_ARRAY_INVALID_POSITION)
-		ScrollTo(iChild);
+	const auto iChild = m_Children.Find(Widget);
+	if (iChild.IsValid())
+		ScrollTo(*iChild);
 }
 
 // ----------------------------------------------------------------
