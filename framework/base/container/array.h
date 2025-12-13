@@ -92,13 +92,13 @@ public:
 	bool BinarySearch(const T& Value, uint* piIndex) const;
 
 	// Returns a reference to the first value
-	F_INLINE T& GetFirst();
+	T& GetFirst();
 	// Returns a reference to the last value
-	F_INLINE T& GetLast();
+	T& GetLast();
 	// Returns a reference to the first value
-	F_INLINE const T& GetFirst() const;
+	const T& GetFirst() const;
 	// Returns a reference to the last value
-	F_INLINE const T& GetLast() const;
+	const T& GetLast() const;
 	// Returns a pointer to the first value of the array
 	F_INLINE const T* GetPtr() const { return m_pData; }
 	// Returns a pointer to the first value of the array
@@ -119,7 +119,7 @@ public:
 	F_INLINE bool IsValidIndex(uint iIndex) const { return iIndex < m_Num; }
 
 	// Copies the content of another array structure
-	void operator = (const FArray<T, TMemAlignment>&);
+	void operator = (const FArray<T, TMemAlignment>&) noexcept;
 	// Moves the content from another array structure
 	void operator = (FArray<T, TMemAlignment>&&) noexcept;
 	// Equality comparison
@@ -127,15 +127,15 @@ public:
 	// Inequality comparison
 	bool operator != (const FArray<T, TMemAlignment>& Other) const { return !(*this == Other); }
 	// Returns a reference to the i'th value
-	F_INLINE T& operator [] (int i);
+	T& operator [] (int i);
 	// Returns a const reference to the i'th value
-	F_INLINE const T& operator [] (int i) const;
+	const T& operator [] (int i) const;
 
 	// Compatibility with range-based for loops in C++11
-	T* begin() { return GetPtr(); }
-	T* end() { return GetPtr() + GetNum(); }
-	const T* begin() const { return GetPtr(); }
-	const T* end() const { return GetPtr() + GetNum(); }
+	F_INLINE T* begin() noexcept { return GetPtr(); }
+	F_INLINE T* end() noexcept { return GetPtr() + GetNum(); }
+	F_INLINE const T* begin() const noexcept { return GetPtr(); }
+	F_INLINE const T* end() const noexcept { return GetPtr() + GetNum(); }
 
 private:
 	void QuickSort(int i0, int i1, bool (*pfnCompare)(const T&, const T&, void*), void* pContext);
@@ -266,13 +266,10 @@ void FArray<T, TMemAlignment>::InsertAt(int iIndex, const T& Value)
 	}
 	else if (m_Num > 1)
 	{
-		CopyConstruct(m_pData[m_Num - 1], m_pData[m_Num - 2]); // TODO: Can this be a move?
+		MoveConstruct(m_pData[m_Num - 1], m_pData[m_Num - 2]);
 
 		for (int i = m_Num - 3; i >= iIndex; i--)
-		{
-			F_ASSERT(IsValidIndex(i));
 			m_pData[i + 1] = FMove(m_pData[i]);
-		}
 
 		Destruct(m_pData[iIndex]);
 		CopyConstruct(m_pData[iIndex], Value);
@@ -284,7 +281,7 @@ void FArray<T, TMemAlignment>::InsertAt(int iIndex, const T& Value)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-void FArray<T, TMemAlignment>::Append(const T* pValues, uint Length)
+F_INLINE void FArray<T, TMemAlignment>::Append(const T* pValues, uint Length)
 {
 	InternalExpand(Length);
 	CopyConstructRange(m_pData, m_Num - Length, m_Num, pValues);
@@ -295,7 +292,7 @@ void FArray<T, TMemAlignment>::Append(const T* pValues, uint Length)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-void FArray<T, TMemAlignment>::Append(const FArray<T, TMemAlignment>& v)
+F_INLINE void FArray<T, TMemAlignment>::Append(const FArray<T, TMemAlignment>& v)
 {
 	Append(v.GetPtr(), v.GetNum());
 }
@@ -305,7 +302,7 @@ void FArray<T, TMemAlignment>::Append(const FArray<T, TMemAlignment>& v)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-void FArray<T, TMemAlignment>::Append(const std::initializer_list<T>& InitializerList)
+F_INLINE void FArray<T, TMemAlignment>::Append(const std::initializer_list<T>& InitializerList)
 {
 	if (InitializerList.size() > 0)
 		Append(InitializerList.begin(), (int)InitializerList.size());
@@ -316,7 +313,7 @@ void FArray<T, TMemAlignment>::Append(const std::initializer_list<T>& Initialize
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-int FArray<T, TMemAlignment>::PushBack(const T& Value)
+F_INLINE int FArray<T, TMemAlignment>::PushBack(const T& Value)
 {
 	Expand(1, Value);
 	return m_Num - 1;
@@ -395,10 +392,10 @@ bool FArray<T, TMemAlignment>::RemoveSwap(const T& Elem)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-T FArray<T, TMemAlignment>::PopBack()
+F_INLINE T FArray<T, TMemAlignment>::PopBack()
 {
 	F_ASSERT(m_Num > 0);
-	const T Last = m_pData[m_Num - 1]; // TODO: Move?
+	const T Last = FMove(m_pData[m_Num - 1]);
 	Shrink(1);
 	return Last;
 }
@@ -408,7 +405,7 @@ T FArray<T, TMemAlignment>::PopBack()
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-void FArray<T, TMemAlignment>::Clear()
+F_INLINE void FArray<T, TMemAlignment>::Clear()
 {
 	DestructRange(m_pData, 0, m_Num);
 	m_Num = 0;
@@ -419,7 +416,7 @@ void FArray<T, TMemAlignment>::Clear()
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-void FArray<T, TMemAlignment>::ClearAndDeallocate()
+F_INLINE void FArray<T, TMemAlignment>::ClearAndDeallocate()
 {
 	Clear();
 	InternalDeallocate();
@@ -430,7 +427,7 @@ void FArray<T, TMemAlignment>::ClearAndDeallocate()
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-void FArray<T, TMemAlignment>::OptimizeCapacity()
+F_INLINE void FArray<T, TMemAlignment>::OptimizeCapacity()
 {
 	InternalAllocate(m_Num, true);
 }
@@ -440,7 +437,7 @@ void FArray<T, TMemAlignment>::OptimizeCapacity()
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-void FArray<T, TMemAlignment>::SetMemoryZero()
+F_INLINE void FArray<T, TMemAlignment>::SetMemoryZero()
 {
 	if (std::is_trivial<T>())
 		FMemory::Zero(GetPtr(), GetByteSize());
@@ -468,7 +465,7 @@ void FArray<T, TMemAlignment>::SetNum(int Num, const T& DefaultValue)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-void FArray<T, TMemAlignment>::Expand(int n, const T& DefaultValue)
+F_INLINE void FArray<T, TMemAlignment>::Expand(int n, const T& DefaultValue)
 {
 	F_ASSERT(n > 0);
 	InternalExpand(n);
@@ -480,7 +477,7 @@ void FArray<T, TMemAlignment>::Expand(int n, const T& DefaultValue)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-void FArray<T, TMemAlignment>::Shrink(int n)
+F_INLINE void FArray<T, TMemAlignment>::Shrink(int n)
 {
 	F_ASSERT(n > 0 && n <= int(m_Num));
 	DestructRange(m_pData, m_Num - n, m_Num);
@@ -492,7 +489,7 @@ void FArray<T, TMemAlignment>::Shrink(int n)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-void FArray<T, TMemAlignment>::Reserve(int Capacity)
+F_INLINE void FArray<T, TMemAlignment>::Reserve(int Capacity)
 {
 	InternalAllocate(Capacity);
 }
@@ -516,7 +513,7 @@ int FArray<T, TMemAlignment>::Find(const T& v) const
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-void FArray<T, TMemAlignment>::Swap(int i0, int i1)
+F_INLINE void FArray<T, TMemAlignment>::Swap(int i0, int i1)
 {
 	F_ASSERT(IsValidIndex(i0) && IsValidIndex(i1));
 
@@ -577,7 +574,7 @@ bool FArray<T, TMemAlignment>::BinarySearch(const T& Value, uint* piIndex) const
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-T& FArray<T, TMemAlignment>::GetFirst()
+F_INLINE T& FArray<T, TMemAlignment>::GetFirst()
 {
 	F_ASSERT(m_Num > 0);
 	return m_pData[0];
@@ -588,7 +585,7 @@ T& FArray<T, TMemAlignment>::GetFirst()
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-const T& FArray<T, TMemAlignment>::GetFirst() const
+F_INLINE const T& FArray<T, TMemAlignment>::GetFirst() const
 {
 	F_ASSERT(m_Num > 0);
 	return m_pData[0];
@@ -599,7 +596,7 @@ const T& FArray<T, TMemAlignment>::GetFirst() const
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-T& FArray<T, TMemAlignment>::GetLast()
+F_INLINE T& FArray<T, TMemAlignment>::GetLast()
 {
 	F_ASSERT(m_Num > 0);
 	return m_pData[m_Num - 1];
@@ -610,7 +607,7 @@ T& FArray<T, TMemAlignment>::GetLast()
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-const T& FArray<T, TMemAlignment>::GetLast() const
+F_INLINE const T& FArray<T, TMemAlignment>::GetLast() const
 {
 	F_ASSERT(m_Num > 0);
 	return m_pData[m_Num - 1];
@@ -621,7 +618,7 @@ const T& FArray<T, TMemAlignment>::GetLast() const
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-void FArray<T, TMemAlignment>::operator = (const FArray<T, TMemAlignment>& Other)
+void FArray<T, TMemAlignment>::operator = (const FArray<T, TMemAlignment>& Other) noexcept
 {
 	if (this != &Other)
 	{
@@ -639,21 +636,26 @@ void FArray<T, TMemAlignment>::operator = (FArray<T, TMemAlignment>&& rOther) no
 {
 	if (this != &rOther)
 	{
-		if (m_bUserAllocated || rOther.m_bUserAllocated)
+		const bool bCanDeallocate = !m_bUserAllocated || m_bUserAllowHeapGrow;
+		const bool bCanMove = !rOther.m_bUserAllocated && bCanDeallocate;
+
+		if (bCanMove)
 		{
-			// Cannot safely move from user allocated memory so copy instead
-			return operator = ((const FArray<T, TMemAlignment>&)rOther);
+			ClearAndDeallocate();
+
+			m_Num = rOther.m_Num;
+			m_pData = rOther.m_pData;
+			m_Capacity = rOther.m_Capacity;
+			m_bUserAllocated = false;
+
+			rOther.m_Num = 0;
+			rOther.m_Capacity = 0;
+			rOther.m_pData = nullptr;
 		}
-
-		ClearAndDeallocate();
-
-		m_Num = rOther.m_Num;
-		m_pData = rOther.m_pData;
-		m_Capacity = rOther.m_Capacity;
-
-		rOther.m_Num = 0;
-		rOther.m_Capacity = 0;
-		rOther.m_pData = nullptr;
+		else
+		{
+			*this = rOther;
+		}
 	}
 }
 
@@ -681,7 +683,7 @@ bool FArray<T, TMemAlignment>::operator == (const FArray<T, TMemAlignment>& v) c
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-T& FArray<T, TMemAlignment>::operator [] (int i)
+F_INLINE T& FArray<T, TMemAlignment>::operator [] (int i)
 {
 	F_ASSERT(IsValidIndex(i));
 	return m_pData[i];
@@ -692,7 +694,7 @@ T& FArray<T, TMemAlignment>::operator [] (int i)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-const T& FArray<T, TMemAlignment>::operator [] (int i) const
+F_INLINE const T& FArray<T, TMemAlignment>::operator [] (int i) const
 {
 	F_ASSERT(IsValidIndex(i));
 	return m_pData[i];
@@ -756,7 +758,7 @@ void FArray<T, TMemAlignment>::QuickSort(int i0, int i1, bool (*pfnLessThan)(con
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-void FArray<T, TMemAlignment>::InternalExpand(uint n)
+F_INLINE void FArray<T, TMemAlignment>::InternalExpand(uint n)
 {
 	const uint NewNum = m_Num + n;
 	if (NewNum > m_Capacity)
@@ -773,7 +775,7 @@ void FArray<T, TMemAlignment>::InternalExpand(uint n)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-void FArray<T, TMemAlignment>::InternalShrink(uint n)
+F_INLINE void FArray<T, TMemAlignment>::InternalShrink(uint n)
 {
 	F_ASSERT(n <= m_Num);
 	m_Num -= n;
@@ -855,7 +857,7 @@ void FArray<T, TMemAlignment>::InternalDeallocate()
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-void FArray<T, TMemAlignment>::CopyConstruct(T& rDst, const T& Src)
+F_INLINE void FArray<T, TMemAlignment>::CopyConstruct(T& rDst, const T& Src)
 {
 	if (std::is_trivial<T>())
 		rDst = Src;
@@ -868,7 +870,7 @@ void FArray<T, TMemAlignment>::CopyConstruct(T& rDst, const T& Src)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-void FArray<T, TMemAlignment>::MoveConstruct(T& rDst, T& rSrc)
+F_INLINE void FArray<T, TMemAlignment>::MoveConstruct(T& rDst, T& rSrc)
 {
 	if (std::is_trivial<T>())
 		rDst = rSrc;
@@ -881,7 +883,7 @@ void FArray<T, TMemAlignment>::MoveConstruct(T& rDst, T& rSrc)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-void FArray<T, TMemAlignment>::CopyConstructRange(T* pPtr, int iStart, int iEnd, const T& Value)
+F_INLINE void FArray<T, TMemAlignment>::CopyConstructRange(T* pPtr, int iStart, int iEnd, const T& Value)
 {
 	if (std::is_trivial<T>())
 	{
@@ -900,7 +902,7 @@ void FArray<T, TMemAlignment>::CopyConstructRange(T* pPtr, int iStart, int iEnd,
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-void FArray<T, TMemAlignment>::CopyConstructRange(T* pPtr, int iStart, int iEnd, const T* pValues)
+F_INLINE void FArray<T, TMemAlignment>::CopyConstructRange(T* pPtr, int iStart, int iEnd, const T* pValues)
 {
 	if (std::is_trivial<T>())
 	{
@@ -918,7 +920,7 @@ void FArray<T, TMemAlignment>::CopyConstructRange(T* pPtr, int iStart, int iEnd,
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-void FArray<T, TMemAlignment>::Destruct(T& rValues)
+F_INLINE void FArray<T, TMemAlignment>::Destruct(T& rValues)
 {
 	if (!std::is_trivially_destructible<T>())
 		FDestruct(rValues);
@@ -929,7 +931,7 @@ void FArray<T, TMemAlignment>::Destruct(T& rValues)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-void FArray<T, TMemAlignment>::DestructRange(T* pValues, int iStart, int iEnd)
+F_INLINE void FArray<T, TMemAlignment>::DestructRange(T* pValues, int iStart, int iEnd)
 {
 	if (!std::is_trivially_destructible<T>())
 	{
@@ -947,18 +949,20 @@ void FArray<T, TMemAlignment>::DestructRange(T* pValues, int iStart, int iEnd)
 template <typename T, int TCapacity, bool THeapGrow = false>
 class FArrayInplace : public FArray<T>
 {
+	static_assert(TCapacity > 0, "TCapacity must be greater than 0");
+
 public:
 	FArrayInplace() : FArray<T>(m_aStaticData, sizeof(m_aStaticData), THeapGrow) { }
 	FArrayInplace(const FArrayInplace<T, TCapacity, THeapGrow>& Other);
-	FArrayInplace(const std::initializer_list<T>& InitializerList);
 	FArrayInplace(FArrayInplace<T, TCapacity, THeapGrow>&&) noexcept;
-	~FArrayInplace() { FArray<T>::ClearAndDeallocate(); }
+	FArrayInplace(const std::initializer_list<T>& InitializerList);
+	~FArrayInplace() = default;
 
-	void operator = (const FArrayInplace<T, TCapacity, THeapGrow>& v) { FArray<T>::operator = (v); }
-	void operator = (FArrayInplace<T, TCapacity, THeapGrow>&& v) noexcept { FArray<T>::operator = (FMove(v)); }
+	F_INLINE void operator = (const FArrayInplace<T, TCapacity, THeapGrow>& v) noexcept { FArray<T>::operator = (v); }
+	F_INLINE void operator = (FArrayInplace<T, TCapacity, THeapGrow>&& v) noexcept { FArray<T>::operator = (FMove(v)); }
 
 private:
-	uint8 m_aStaticData[TCapacity * sizeof(T)];
+	alignas(T) uint8 m_aStaticData[TCapacity * sizeof(T)];
 };
 
 // ----------------------------------------------------------------
@@ -966,7 +970,7 @@ private:
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, int TCapacity, bool THeapGrow>
-FArrayInplace<T, TCapacity, THeapGrow>::FArrayInplace(const FArrayInplace<T, TCapacity, THeapGrow>& Other)
+F_INLINE FArrayInplace<T, TCapacity, THeapGrow>::FArrayInplace(const FArrayInplace<T, TCapacity, THeapGrow>& Other)
 	: FArray<T>(m_aStaticData, sizeof(m_aStaticData), THeapGrow)
 {
 	*this = Other;
@@ -977,10 +981,10 @@ FArrayInplace<T, TCapacity, THeapGrow>::FArrayInplace(const FArrayInplace<T, TCa
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, int TCapacity, bool THeapGrow>
-FArrayInplace<T, TCapacity, THeapGrow>::FArrayInplace(const std::initializer_list<T>& InitializerList)
+F_INLINE FArrayInplace<T, TCapacity, THeapGrow>::FArrayInplace(FArrayInplace<T, TCapacity, THeapGrow>&& rOther) noexcept
 	: FArray<T>(m_aStaticData, sizeof(m_aStaticData), THeapGrow)
 {
-	this->Append(InitializerList);
+	*this = FMove(rOther);
 }
 
 // ----------------------------------------------------------------
@@ -988,27 +992,10 @@ FArrayInplace<T, TCapacity, THeapGrow>::FArrayInplace(const std::initializer_lis
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T, int TCapacity, bool THeapGrow>
-FArrayInplace<T, TCapacity, THeapGrow>::FArrayInplace(FArrayInplace<T, TCapacity, THeapGrow>&& rOther) noexcept
+F_INLINE FArrayInplace<T, TCapacity, THeapGrow>::FArrayInplace(const std::initializer_list<T>& InitializerList)
+	: FArray<T>(m_aStaticData, sizeof(m_aStaticData), THeapGrow)
 {
-	if (rOther.m_bUserAllocated)
-	{
-		// Copy stack allocated array
-		FArray<T>(m_aStaticData, sizeof(m_aStaticData), THeapGrow);
-		*this = rOther;
-	}
-	else
-	{
-		// Move heap allocated array
-		FArray<T>::m_Num = rOther.m_Num;
-		FArray<T>::m_pData = rOther.m_pData;
-		FArray<T>::m_Capacity = rOther.m_Capacity;
-		FArray<T>::m_bUserAllocated = rOther.m_bUserAllocated;
-		FArray<T>::m_bUserAllowHeapGrow = rOther.m_bUserAllowHeapGrow;
-	}
-
-	rOther.m_Num = 0;
-	rOther.m_Capacity = 0;
-	rOther.m_pData = nullptr;
+	Append(InitializerList);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

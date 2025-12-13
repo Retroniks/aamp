@@ -49,20 +49,21 @@ private:
 };
 
 // ----------------------------------------------------------------
-// Function:	FUnitTest_FArray
+// Function:	TestArray
 // Description: N/A
 // ----------------------------------------------------------------
-static int FUnitTest_FArray()
+template <template <typename> typename TArrayType>
+static int TestArray()
 {
 	{
-		FArray<FString> Array0;
+		TArrayType<FString> Array0;
 		Array0.PushBack("First String");
 		Array0.Expand(8, "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.");
 		Array0.PushBack("Last String");
 
-		FArray<FString> Array1 = Array0;
+		TArrayType<FString> Array1 = Array0;
 
-		FArray<FString> Array2;
+		TArrayType<FString> Array2;
 		Array2 = FMove(Array0);
 		if (Array0.IsNonEmpty())
 			return 1;
@@ -73,7 +74,7 @@ static int FUnitTest_FArray()
 	}
 
 	{
-		FArray<FArrayTester> Array0;
+		TArrayType<FArrayTester> Array0;
 		Array0.PushBack(FArrayTester());
 		Array0.PushBack(FArrayTester());
 		Array0.PushBack(FArrayTester());
@@ -82,13 +83,13 @@ static int FUnitTest_FArray()
 		Array0.RemoveAt(11);
 		Array0.RemoveAtSwap(12);
 
-		FArray<FArrayTester> Array1;
+		TArrayType<FArrayTester> Array1;
 		Array1.PushBack(FArrayTester());
 		Array1.PushBack(FArrayTester());
 		Array1.PushBack(FArrayTester());
 		Array1.SetNum(128, FArrayTester());
 
-		FArray<FArray<FArrayTester>> ArrayArray0;
+		TArrayType<TArrayType<FArrayTester>> ArrayArray0;
 		ArrayArray0.PushBack(Array0);
 		ArrayArray0.PushBack(Array1);
 		ArrayArray0.PushBack(Array0);
@@ -100,7 +101,7 @@ static int FUnitTest_FArray()
 		ArrayArray0.RemoveAtSwap(2);
 		ArrayArray0.Swap(0, 1);
 
-		FArray<FArray<FArrayTester>> ArrayArray1;
+		TArrayType<TArrayType<FArrayTester>> ArrayArray1;
 		ArrayArray1 = ArrayArray0;
 
 		ArrayArray1 = FMove(ArrayArray1);
@@ -112,7 +113,7 @@ static int FUnitTest_FArray()
 		const auto CompareFunc = [](const uint32& a, const uint32& b, void*) { return a < b; };
 
 		FRandom Random;
-		FArray<uint32> Array;
+		TArrayType<uint32> Array;
 		Array.Reserve(1000);
 		for (int i = 0; i < 1000; i++)
 			Array.PushBack(Random.RandomUInt32());
@@ -124,6 +125,32 @@ static int FUnitTest_FArray()
 			if (Array[i] > Array[i + 1])
 				return 3;
 		}
+	}
+
+	return 0;
+}
+
+template <typename T>
+using FArrayInplace2 = FArrayInplace<T, 2, true>;
+
+// ----------------------------------------------------------------
+// Function:	FUnitTest_FArray
+// Description: N/A
+// ----------------------------------------------------------------
+static int FUnitTest_FArray()
+{
+	// Test FArray
+	{
+		const int Result = TestArray<FArray>();
+		if (Result != 0)
+			return Result;
+	}
+
+	// Test FArrayInplace1
+	{
+		const int Result = TestArray<FArrayInplace2>();
+		if (Result != 0)
+			return Result + 10;
 	}
 
 	return 0;
