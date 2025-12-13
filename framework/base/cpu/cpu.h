@@ -6,8 +6,6 @@
 
 #pragma once
 
-#include "datatypes.h"
-
 #if defined F_COMPILER_CL
 #	include "cpu_cl.h"
 #elif defined F_COMPILER_GCC || defined F_COMPILER_CLANG
