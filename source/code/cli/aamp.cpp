@@ -466,7 +466,7 @@ void AMoudlePlayerApp::RenderingThreadMain(FThread*, void* pData)
 	while (!pModulePlayer->IsTerminating())
 	{
 		// Sleep some
-		FSystem::ThreadSleep(66.0f / 1000.0f);
+		FSystem::ThreadSleep(66.0 / 1000.0);
 
 		pModulePlayer->PrintPlayback();
 

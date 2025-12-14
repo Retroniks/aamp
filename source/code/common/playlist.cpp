@@ -287,7 +287,7 @@ void APlaylist::Filter(const FString& Filter)
 	Next:;
 	}
 
-	if (m_FilteredOrder.Find(iSelectedSong) == -1)
+	if (!m_FilteredOrder.Find(iSelectedSong).IsValid())
 		m_iSelectedOrder = 0;
 }
 
@@ -392,7 +392,7 @@ bool APlaylist::SetNextPlaying()
 {
 	if (m_Songs.IsValidIndex(m_iPlayingSong))
 	{
-		const int iPlayingOrder = m_FilteredOrder.Find(m_iPlayingSong) + 1;
+		const int iPlayingOrder = m_FilteredOrder.Find(m_iPlayingSong).GetValue() + 1;
 		if (!m_FilteredOrder.IsValidIndex(iPlayingOrder))
 			return false;
 
@@ -411,7 +411,7 @@ bool APlaylist::SetPreviousPlaying()
 {
 	if (m_Songs.IsValidIndex(m_iPlayingSong))
 	{
-		const int iPlayingOrder = m_FilteredOrder.Find(m_iPlayingSong) - 1;
+		const int iPlayingOrder = m_FilteredOrder.Find(m_iPlayingSong).GetValue() - 1;
 		if (!m_FilteredOrder.IsValidIndex(iPlayingOrder))
 			return false;
 
