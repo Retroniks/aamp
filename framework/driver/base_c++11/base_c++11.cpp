@@ -45,9 +45,10 @@ void FSystem::PlatformFinalize()
 // Function:	ThreadSleep
 // Description: N/A
 // ----------------------------------------------------------------
-void FSystem::ThreadSleep(fp32 Seconds)
+void FSystem::ThreadSleep(fp64 Seconds)
 {
-	std::this_thread::sleep_for(std::chrono::microseconds(long(Seconds * 1000000.0f)));
+	const auto ns = std::chrono::nanoseconds(int64(Seconds * 1000000000.0));
+	std::this_thread::sleep_for(ns);
 }
 
 // ----------------------------------------------------------------
@@ -65,8 +66,8 @@ void FSystem::ThreadYield()
 // ----------------------------------------------------------------
 FThreadId FSystem::GetCallingThreadId()
 {
-	return std::hash<std::thread::id>()(std::this_thread::get_id());
-	//return std::this_thread::get_id().hash();
+	const auto ThreadHash = std::hash<std::thread::id>()(std::this_thread::get_id());
+	return FThreadId{ThreadHash};
 }
 
 // ----------------------------------------------------------------

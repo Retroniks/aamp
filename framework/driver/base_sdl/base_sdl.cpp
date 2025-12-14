@@ -56,9 +56,9 @@ void FSystem::PlatformFinalize()
 // Function:	ThreadSleep
 // Description: N/A
 // ----------------------------------------------------------------
-void FSystem::ThreadSleep(fp32 Seconds)
+void FSystem::ThreadSleep(fp64 Seconds)
 {
-	SDL_Delay(Uint32(Seconds * 1000.0f));
+	SDL_DelayNS(Uint64(Seconds * 1000000000.0));
 }
 
 // ----------------------------------------------------------------
@@ -67,7 +67,7 @@ void FSystem::ThreadSleep(fp32 Seconds)
 // ----------------------------------------------------------------
 void FSystem::ThreadYield()
 {
-	SDL_Delay(0);
+	SDL_DelayNS(0);
 }
 
 // ----------------------------------------------------------------

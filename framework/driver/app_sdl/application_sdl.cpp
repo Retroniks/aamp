@@ -37,7 +37,7 @@ static bool SDLEventFilter(void* pUserdata, SDL_Event* pEvent)
 			// I really do not know why this sleep is needed, but it fixes rendering glitches when resizing the window.
 			// What also work is to dispatch all GL commands on this thread.
 			// Note: NVIDIA only
-			//FSystem::ThreadSleep(1.0f / 120.0f);
+			//FSystem::ThreadSleep(1.0 / 120.0);
 
 			return 0;
 		}

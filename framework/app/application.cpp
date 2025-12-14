@@ -90,9 +90,9 @@ int FApplication::Main(int nArgs, const char** ppArgs)
 		// Limit frame time
 		if (m_DesiredFrameTime > 0)
 		{
-			const fp32 FrameTime = (fp32)FrameLimiterTimer.Reset();
-			const fp32 SleepDuration = m_DesiredFrameTime - FrameTime;
-			if (SleepDuration > 0.0f)
+			const float64 FrameTime = FrameLimiterTimer.Reset();
+			const float64 SleepDuration = m_DesiredFrameTime - FrameTime;
+			if (SleepDuration > 0.0)
 				FSystem::ThreadSleep(SleepDuration);
 		}
 
@@ -138,9 +138,9 @@ int FApplication::Terminate(int ExitCode)
 void FApplication::SetMaxFPS(int FPS)
 {
 	if (FPS > 0)
-		m_DesiredFrameTime = 1.0f / (fp32)FPS;
+		m_DesiredFrameTime = 1.0 / float64(FPS);
 	else
-		m_DesiredFrameTime = 0;
+		m_DesiredFrameTime = 0.0;
 }
 
 // ----------------------------------------------------------------

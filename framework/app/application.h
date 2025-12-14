@@ -86,7 +86,7 @@ private:
 	FSharedPtr<FInputState> m_InputState;
 	FFileLogger m_FileLogger;
 	FStepInfo m_StepInfo;
-	fp32 m_DesiredFrameTime = 0.0f;
+	float64 m_DesiredFrameTime = 0.0;
 
 	std::atomic<bool> m_bTerminating = false;
 	int m_ExitCode = 0;

@@ -100,7 +100,7 @@ bool FUnitTester::Run()
 	FLog::Print("\n======== %i passed, %i failed ========\n\n", ms_nUnitTests - nFailed, nFailed);
 
 	if (FSystem::IsDebuggerPresent())
-		FSystem::ThreadSleep(2.0f);
+		FSystem::ThreadSleep(2.0);
 
 	return nFailed == 0;
 }
