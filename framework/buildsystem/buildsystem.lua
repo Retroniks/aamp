@@ -112,7 +112,7 @@ function BuildSystem:ParseOptionString(options)
 		if not self.options[v] then
 			print("buildsystem: error: option '" .. v .. "' does not exist")
 			print("buildsystem: to list accepted arguments use info=1")
-			return
+			return {}
 		end
 
 		enabled_options[v] = true

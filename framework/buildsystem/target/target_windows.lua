@@ -23,7 +23,7 @@ local function GetWindowsSDK(program_files_x86_path)
 	winsdk_lib_path = PathJoin(winsdk_lib_path, winsdk_version)
 	winsdk_include_path = PathJoin(winsdk_include_path, winsdk_version)
 
-	return { 
+	return {
 		version = winsdk_version,
 		lib_path = winsdk_lib_path,
 		include_path = winsdk_include_path
