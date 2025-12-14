@@ -113,9 +113,6 @@ function Target:Execute()
 		self.settings.cc.exe_cxx = ToQuotedString(PathJoin(llvm_toolchain_bin_path, "clang-cl.exe"))
 		self.settings.lib.exe = ToQuotedString(PathJoin(llvm_toolchain_bin_path, "llvm-lib.exe"))
 		self.settings.link.exe = ToQuotedString(PathJoin(llvm_toolchain_bin_path, "lld-link.exe"))
-
-		self.settings.compiler = "clang-cl"
-		self.settings.cc.defines:Add("F_COMPILER_CLANG=1")
 	else
 		local msvc_toolchain_path = GetMSVCToolchainPath(msvc_path)
 		local msvc_toolchain_bin_path = PathJoin(msvc_toolchain_path, "bin/HostX64/x64/")
@@ -125,7 +122,6 @@ function Target:Execute()
 		self.settings.lib.exe = ToQuotedString(PathJoin(msvc_toolchain_bin_path, "lib.exe"))
 		self.settings.link.exe = ToQuotedString(PathJoin(msvc_toolchain_bin_path, "link.exe"))
 
-		self.settings.cc.defines:Add("F_COMPILER_CL=1")
 		self.settings.cc.includes:Add(PathJoin(msvc_toolchain_path, "include"))
 		self.settings.link.libpath:Add(PathJoin(msvc_toolchain_path, "lib/x64"))
 	end

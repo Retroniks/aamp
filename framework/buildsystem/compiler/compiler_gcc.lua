@@ -22,5 +22,6 @@ end
 function SetCompilerGCC(settings)
 	SetDriversGCC(settings)
 	settings.link.Driver = CustomDriverClang_Link
+	settings.cc.defines:Add("F_COMPILER_GCC=1")
 	settings.compiler = "gcc"
 end
