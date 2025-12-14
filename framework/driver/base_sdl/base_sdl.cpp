@@ -76,7 +76,7 @@ void FSystem::ThreadYield()
 // ----------------------------------------------------------------
 FThreadId FSystem::GetCallingThreadId()
 {
-	return SDL_ThreadID();
+	return SDL_GetCurrentThreadID();
 }
 
 // ----------------------------------------------------------------
