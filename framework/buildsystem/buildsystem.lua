@@ -248,13 +248,16 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 function BuildSystem:GetDefaultProject()
-	for _,p in ipairs(self.projects) do
-		if p.default == true then
-			return p
+	if #self.projects > 1 then
+		for _,p in ipairs(self.projects) do
+			if p.default == true then
+				return p
+			end
 		end
+		return nil
+	else
+		return self.projects[1]
 	end
-
-	return nil
 end
 
 -- -----------------------------------------------------------------
