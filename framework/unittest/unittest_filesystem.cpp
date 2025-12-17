@@ -24,12 +24,12 @@ static int FUnitTest_FFileSystem()
 	// Test FileTouch without creating files
 	FFileSystem::FileTouch(TempName0, false);
 	if (FFileSystem::FileExist(TempName0))
-		return 1;
+		return __LINE__;
 
 	// Test FileTouch with creating files
 	FFileSystem::FileTouch(TempName0, true);
 	if (!FFileSystem::FileExist(TempName0))
-		return 2;
+		return __LINE__;
 
 	// Write to file
 	FFileHandle hTempFile = FFileSystem::FileOpen(TempName0, FFileSystem::LOpenMode::WRITE);
@@ -45,37 +45,37 @@ static int FUnitTest_FFileSystem()
 	const fint FileSize = FFileSystem::FilePosition(hTempFile);
 	FFileSystem::FileClose(hTempFile);
 	if (FileSize != 4)
-		return 3;
+		return __LINE__;
 
 	// Rename
 	FFileSystem::FileRename(TempName0, TempName1);
 	if (FFileSystem::FileExist(TempName0) || !FFileSystem::FileExist(TempName1))
-		return 4;
+		return __LINE__;
 
 	// Copy
 	FFileSystem::FileCopy(TempName1, TempName0);
 	if (!FFileSystem::FileExist(TempName0))
-		return 5;
+		return __LINE__;
 
 	// Delete
 	FFileSystem::FileDelete(TempName0);
 	FFileSystem::FileDelete(TempName1);
 	if (FFileSystem::FileExist(TempName0) || FFileSystem::FileExist(TempName1))
-		return 6;
+		return __LINE__;
 
 	// Directory exists
 	if (FFileSystem::DirectoryExists(TempName0))
-		return 7;
+		return __LINE__;
 
 	// Directory create
 	FFileSystem::DirectoryCreate(TempName0);
 	if (!FFileSystem::DirectoryExists(TempName0))
-		return 8;
+		return __LINE__;
 
 	// Directory delete
 	FFileSystem::DirectoryDelete(TempName0);
 	if (FFileSystem::DirectoryExists(TempName0))
-		return 9;
+		return __LINE__;
 
 	return 0;
 }

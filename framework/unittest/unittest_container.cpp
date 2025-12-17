@@ -70,7 +70,7 @@ static int TestArray()
 
 		Array0 = FMove(Array2);
 		if (Array2.IsNonEmpty())
-			return 1;
+			return 2;
 	}
 
 	{

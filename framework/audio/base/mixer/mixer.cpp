@@ -144,38 +144,37 @@ void FAudioMixer::ClipBuffer(fp32* pBuffer, uint nSamples)
 		// Process in blocks of 16 samples
 		if (FAlignedTo16(pBuffer))
 		{
-			const v128 One = v128_Scalar(1.0f);
-			const v128 NegativeOne = v128_Scalar(-1.0f);
+			const v128 One = v128::Scalar(1.0f);
+			const v128 NegativeOne = v128::Scalar(-1.0f);
 			const fp32* pBufferEnd16 = pBuffer + (nSamples & ~15);
 
-			v128 Max = v128_Zero();
+			v128 Max = v128::Zero();
 			v128 Samples;
 
 			while (pBuffer < pBufferEnd16)
 			{
-				Samples = v128_Load(pBuffer);
-				Max = v128_Max(Max, v128_Abs(Samples));
-				v128_Store(v128_Max(v128_Min(Samples, One), NegativeOne), pBuffer);
+				Samples = v128::Load(pBuffer);
+				Max = v128::Max(Max, v128::Abs(Samples));
+				v128::Store(v128::Max(v128::Min(Samples, One), NegativeOne), pBuffer);
 
-				Samples = v128_Load(pBuffer + 4);
-				Max = v128_Max(Max, v128_Abs(Samples));
-				v128_Store(v128_Max(v128_Min(Samples, One), NegativeOne), pBuffer + 4);
+				Samples = v128::Load(pBuffer + 4);
+				Max = v128::Max(Max, v128::Abs(Samples));
+				v128::Store(v128::Max(v128::Min(Samples, One), NegativeOne), pBuffer + 4);
 
-				Samples = v128_Load(pBuffer + 8);
-				Max = v128_Max(Max, v128_Abs(Samples));
-				v128_Store(v128_Max(v128_Min(Samples, One), NegativeOne), pBuffer + 8);
+				Samples = v128::Load(pBuffer + 8);
+				Max = v128::Max(Max, v128::Abs(Samples));
+				v128::Store(v128::Max(v128::Min(Samples, One), NegativeOne), pBuffer + 8);
 
-				Samples = v128_Load(pBuffer + 12);
-				Max = v128_Max(Max, v128_Abs(Samples));
-				v128_Store(v128_Max(v128_Min(Samples, One), NegativeOne), pBuffer + 12);
-
+				Samples = v128::Load(pBuffer + 12);
+				Max = v128::Max(Max, v128::Abs(Samples));
+				v128::Store(v128::Max(v128::Min(Samples, One), NegativeOne), pBuffer + 12);
 				pBuffer += 16;
 			}
 
-			Max = v128_Max(Max, v128_Shuffle1(Max, 2, 1, 0, 3));
-			Max = v128_Max(Max, v128_Shuffle1(Max, 1, 0, 3, 2));
+			Max = v128::Max(Max, v128::Shuffle1(Max, 2, 1, 0, 3));
+			Max = v128::Max(Max, v128::Shuffle1(Max, 1, 0, 3, 2));
 
-			m_bClipStatus |= v128_Extract(Max, 0) > 1.0f;
+			m_bClipStatus |= v128::Extract(Max, 0) > 1.0f;
 		}
 
 		// Process remaining samples as scalars

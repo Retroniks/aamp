@@ -78,12 +78,12 @@ bool FUnitTester::Run()
 		if (ReturnCode == 0)
 		{
 			SetCursorColor(FAnsiColor::GREEN);
-			FLog::Print("PASSED");
+			FLog::Print("PASS");
 		}
 		else
 		{
 			SetCursorColor(FAnsiColor::RED);
-			FLog::Print("FAILED");
+			FLog::Print("FAIL");
 			SetCursorColor(FAnsiColor::DWHITE);
 			FLog::Print(" - error code ");
 			SetCursorColor(FAnsiColor::WHITE);

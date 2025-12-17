@@ -76,20 +76,20 @@ FRasterizer::PixelBlended
 F_INLINE void FRasterizer::PixelBlended(int x, int y, v128 ColorLinear, fp32 Alpha) const {
 	if (Alpha > 0.0f && x >= 0 && y >= 0 && x < m_Width && y < m_Height)
 	{
-		const v128 v128_255 = v128_Scalar(255.0f);
-		const v128 v128_255_rcp = v128_Scalar(1.0f / 255.0f);
+		const v128 v128_255 = v128::Scalar(255.0f);
+		const v128 v128_255_rcp = v128::Scalar(1.0f / 255.0f);
 		const fp32 AlphaInv = 1.0f - Alpha;
 		const uint32 Src = m_pPixels[y * m_Width + x];
 
-		v128 c = v128_Conv_i32tof32(v128_Load_i32(Src & 0xFF, (Src >> 8) & 0xFF, (Src >> 16) & 0xFF, 0));
-		c = v128_Mul(c, v128_255_rcp);
-		c = v128_Mul(c, c);
-		c = v128_Mul(c, v128_Scalar(AlphaInv));
-		c = v128_Add(c, v128_Mul(ColorLinear, v128_Scalar(Alpha)));
-		c = v128_Sqrt(c);
-		c = v128_Mul(c, v128_255);
+		v128 c = v128::Cast_f32(v128::Load_i32(Src & 0xFF, (Src >> 8) & 0xFF, (Src >> 16) & 0xFF, 0));
+		c = v128::Mul(c, v128_255_rcp);
+		c = v128::Mul(c, c);
+		c = v128::Mul(c, v128::Scalar(AlphaInv));
+		c = v128::Add(c, v128::Mul(ColorLinear, v128::Scalar(Alpha)));
+		c = v128::Sqrt(c);
+		c = v128::Mul(c, v128_255);
 
-		m_pPixels[y * m_Width + x] = v128_Pack_uint8(c);
+		m_pPixels[y * m_Width + x] = v128::Pack_uint8(c);
 	}
 }
 
@@ -118,7 +118,7 @@ F_INLINE void FRasterizer::PixelBilinear(fp32 x, fp32 y, uint32 Color) const
 // ----------------------------------------------------------------
 F_INLINE v128 FRasterizer::ToLinearColor(uint32 Color) const
 {
-	v128 c = v128_Conv_i32tof32(v128_Load_i32(Color & 0xFF, (Color >> 8) & 0xFF, (Color >> 16) & 0xFF, 0));
-	c = v128_Mul(c, v128_Scalar(1.0f / 255.0f));
-	return v128_Mul(c, c);
+	v128 c = v128::Cast_f32(v128::Load_i32(Color & 0xFF, (Color >> 8) & 0xFF, (Color >> 16) & 0xFF, 0));
+	c = v128::Mul(c, v128::Scalar(1.0f / 255.0f));
+	return v128::Mul(c, c);
 }

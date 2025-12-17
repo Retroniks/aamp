@@ -41,18 +41,18 @@ static int RunCodecTest()
 	FMemoryReader Reader(Data.GetPtr(), Data.GetNum());
 	FMemoryWriter Writer;
 	if (!Codec.Encode(Reader, Writer))
-		return 1;
+		return __LINE__;
 
 	FMemoryReader Reader2(Writer);
 	FMemoryWriter Writer2;
 	if (!Codec.Decode(Reader2, Writer2))
-		return 2;
+		return __LINE__;
 
 	if (Writer2.GetSize() != Data.GetNum())
-		return 3;
+		return __LINE__;
 
 	if (FMemory::Compare(Writer2.GetPtr(), Data.GetPtr(), Data.GetNum()) != 0)
-		return 4;
+		return __LINE__;
 
 	return 0;
 }
