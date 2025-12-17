@@ -58,7 +58,7 @@ void FAudioMixer::Initialize(uint nChannels, uint SampleRate)
 // ----------------------------------------------------------------
 void FAudioMixer::Mix(fp32* pBuffer, uint nFrames, bool bSilenceBuffer)
 {
-	F_ASSERT(FAlignedTo16(pBuffer));
+	F_ASSERT(FIsAligned16(pBuffer));
 
 	const uint nSamples = nFrames * m_MixInfo.m_nChannels;
 
@@ -142,7 +142,7 @@ void FAudioMixer::ClipBuffer(fp32* pBuffer, uint nSamples)
 	if (m_bClipDetection)
 	{
 		// Process in blocks of 16 samples
-		if (FAlignedTo16(pBuffer))
+		if (FIsAligned16(pBuffer))
 		{
 			const v128 One = v128::Scalar(1.0f);
 			const v128 NegativeOne = v128::Scalar(-1.0f);
