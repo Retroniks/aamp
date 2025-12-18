@@ -7,7 +7,7 @@
 #include <cstdio>
 
 #include <framework/driver/base_win/windows_h_pre.h>
-#include <windows.h>
+#include <Windows.h>
 #include <framework/driver/base_win/windows_h_post.h>
 
 #include <framework/app/consoleapplication.h>

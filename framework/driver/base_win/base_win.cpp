@@ -15,14 +15,13 @@
 #include <framework/base/system/filesystem.h>
 #include <framework/base/container/path.h>
 
-// Feel the pain of including windows.h, ARGH
 #include "windows_h_pre.h"
-#include <signal.h>
-#include <windows.h>
-#include <dbghelp.h>
+#include <Windows.h>
+#include <DbgHelp.h>
 #include <Psapi.h>
-#include "windows_h_post.h"
+#include <signal.h>
 #include "win_cpuusage.h"
+#include "windows_h_post.h"
 
 static void SetupSignalCallbacks();
 
