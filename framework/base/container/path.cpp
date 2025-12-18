@@ -48,6 +48,13 @@ void FPath::Clear()
 // ----------------------------------------------------------------
 void FPath::CleanUp()
 {
+	// Remove /./
+	while (m_Path.Replace("/./", "/"));
+
+	// Remove ./ from beginning
+	if (m_Path.BeginsWith("./", true))
+		m_Path.RemoveRange(0, 2);
+
 	// Remove ../ if we can
 	int FindPosition = 0;
 	while ((FindPosition = m_Path.Find("/..", FindPosition)) > 0)
@@ -56,18 +63,13 @@ void FPath::CleanUp()
 		if (m_Path.GetSubstring(RemoveFrom, FindPosition) != "..")
 		{
 			m_Path.RemoveRange(RemoveFrom, FindPosition + 4);
-			FindPosition = RemoveFrom - 1;
+			FindPosition = FMax(0, RemoveFrom - 1);
 		}
 		else
+		{
 			FindPosition += 3;
+		}
 	}
-
-	// Remove /./
-	while (m_Path.Replace("/./", "/"));
-
-	// Remove ./ from beginning
-	if (m_Path.BeginsWith("./", true))
-		m_Path.RemoveRange(0, 2);
 }
 
 // ----------------------------------------------------------------

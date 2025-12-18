@@ -117,12 +117,12 @@ public:
 	FString(const char* pString);
 	// Constructs a string from a char array with a specified length
 	FString(const char* pString, int Length);
-	// Constructs from rvalue reference
-	FString(FString&& rString) noexcept : m_Array(FMove(rString.m_Array)) { }
 	// Constructs a copy of another string
 	FString(const FString&);
 	// Constructs a copy of another string
 	FString(const FStaticString&);
+	// Constructs from rvalue reference
+	FString(FString&& rString) noexcept : m_Array(FMove(rString.m_Array)) {}
 	// Destruct string
 	~FString();
 
@@ -150,13 +150,13 @@ public:
 	void Parse(const char* pFormat, ...) const;
 
 	// Find the specified substring, returns F_STRING_INVALID_POSITION if not found
-	int Find(const FString& String, int Start = 0) const;
+	int Find(const FString& String, int iStart = 0) const;
 	// Find the specified substring ignoring casing, returns F_STRING_INVALID_POSITION if not found
-	int FindCaseInsensitive(const FString& String, int Start = 0) const;
+	int FindCaseInsensitive(const FString& String, int iStart = 0) const;
 	// Find the specified char, returns F_STRING_INVALID_POSITION if not found
-	int Find(char Char, int Start = 0) const;
-	// Find the specified char beginning from the end, returns F_STRING_INVALID_POSITION if not found
-	int FindReverse(char Char, int Start = -1) const;
+	int Find(char Char, int iStart = 0) const;
+	// Find the specified char beginning from the end, returns F_STRING_INVALID_POSITION if not found. Start -1 means starting from the end
+	int FindReverse(char Char, int iStart = -1) const;
 	// Replace the specified character with a new one
 	bool Replace(char Replace, char With);
 	// Replace the specified substring with a new one

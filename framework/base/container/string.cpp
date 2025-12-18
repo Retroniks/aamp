@@ -198,7 +198,7 @@ int FStringTools::Find(const char* pStr, const char* pToFind)
 	const char* pRes = std::strstr(pStr, pToFind);
 
 	if (pRes)
-		return int(pStr - pRes);
+		return int(pRes - pStr);
 
 	return F_STRING_INVALID_POSITION;
 }
@@ -884,9 +884,11 @@ void FString::TrimTrailing()
 // Function:	Find
 // Description: N/A
 // ----------------------------------------------------------------
-int FString::Find(const FString& String, int Start) const
+int FString::Find(const FString& String, int iStart) const
 {
-	for (int i = Start; i <= GetLength() - String.GetLength(); i++)
+	F_ASSERT(iStart >= 0 && iStart <= GetLength());
+
+	for (int i = iStart; i <= GetLength() - String.GetLength(); i++)
 	{
 		bool bFound = true;
 
@@ -908,9 +910,11 @@ int FString::Find(const FString& String, int Start) const
 // Function:	FindCaseInsensitive
 // Description: N/A
 // ----------------------------------------------------------------
-int FString::FindCaseInsensitive(const FString& String, int Start) const
+int FString::FindCaseInsensitive(const FString& String, int iStart) const
 {
-	for (int i = Start; i <= GetLength() - String.GetLength(); i++)
+	F_ASSERT(iStart >= 0 && iStart <= GetLength());
+
+	for (int i = iStart; i <= GetLength() - String.GetLength(); i++)
 	{
 		bool bFound = true;
 
@@ -934,13 +938,14 @@ int FString::FindCaseInsensitive(const FString& String, int Start) const
 // Function:	Find
 // Description: N/A
 // ----------------------------------------------------------------
-int FString::Find(char Char, int Start) const
+int FString::Find(char Char, int iStart) const
 {
-	if (IsValidIndex(Start))
+	F_ASSERT(iStart >= 0 && iStart < GetLength());
+
+	for (int i = iStart; i < GetLength(); i++)
 	{
-		for (int i = Start; i < GetLength(); i++)
-			if (m_Array[i] == Char)
-				return i;
+		if (m_Array[i] == Char)
+			return i;
 	}
 
 	return F_STRING_INVALID_POSITION;
@@ -950,16 +955,17 @@ int FString::Find(char Char, int Start) const
 // Function:	FindReverse
 // Description: N/A
 // ----------------------------------------------------------------
-int FString::FindReverse(char Char, int Start) const
+int FString::FindReverse(char Char, int iStart) const
 {
-	if (Start == -1)
-		Start = GetLength() - 1;
+	if (iStart < 0)
+		iStart = GetLength() - 1;
 
-	if (IsValidIndex(Start))
+	F_ASSERT(iStart >= 0 && iStart < GetLength());
+
+	for (int i = iStart + 1; i--;)
 	{
-		for (int i = Start+1; i--;)
-			if (m_Array[i] == Char)
-				return i;
+		if (m_Array[i] == Char)
+			return i;
 	}
 
 	return F_STRING_INVALID_POSITION;
@@ -1085,13 +1091,14 @@ FString FString::GetUpperCase() const
 // ----------------------------------------------------------------
 FString FString::GetSubstring(int iStart, int iEnd) const
 {
-	FString Substring;
-
-	int Length = GetLength();
-
-	if (iEnd < 0 || iEnd > Length)
+	const int Length = GetLength();
+	if (iEnd < 0)
 		iEnd = Length;
 
+	F_ASSERT(iStart >= 0 && iEnd <= Length && iEnd >= iStart);
+
+	FString Substring;
+	Substring.Reserve(iEnd - iStart);
 	for (int i = iStart; i < iEnd; i++)
 		Substring += m_Array[i];
 
@@ -1104,15 +1111,15 @@ FString FString::GetSubstring(int iStart, int iEnd) const
 // ----------------------------------------------------------------
 bool FString::GetSubstringBySeparator(int& iStart, char Separator, FString& rSubstring) const
 {
-	int Length = GetLength();
-	if (iStart >= Length)
+	const int Length = GetLength();
+	if (iStart < 0 || iStart >= Length)
 		return false;
 
 	rSubstring.Clear();
 
 	while (iStart < Length)
 	{
-		char Char = m_Array[iStart++];
+		const char Char = m_Array[iStart++];
 		if (Char == Separator)
 			break;
 

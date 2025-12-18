@@ -22,8 +22,10 @@ class FPath
 	};
 
 public:
-	FPath() { }
-	~FPath() { }
+	FPath() = default;
+	FPath(const FPath& Other) = default;
+	FPath(FPath&& rOther) noexcept = default;
+	~FPath() = default;
 
 	// Construct a path to a file or directory
 	static FPath ConstructAuto(const FString& String) { return FPath(String, LConstruct::AUTO); }
@@ -94,6 +96,10 @@ public:
 
 	// Returns a reference to the internal string representation
 	operator const FString& () const { return GetString(); }
+	// Assignment
+	void operator = (const FPath& Other) { m_Path = Other.m_Path; }
+	// Move assignment
+	void operator = (FPath&& rOther) noexcept { m_Path = FMove(rOther.m_Path); }
 	// Concatenate
 	void operator += (const FPath& Path) { Concatenate(Path); }
 	// Concatenate
