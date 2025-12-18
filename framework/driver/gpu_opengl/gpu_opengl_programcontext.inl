@@ -125,7 +125,7 @@ FGpuProgram_OpenGL* FGpuProgramContext_OpenGL::GetProgram(uint32 ProgramHash, ui
 	const uint64 Key = GetProgramKey(ProgramHash, Combination);
 	const auto It = m_Programs.Find(Key);
 
-	if (It)
+	if (It.IsValid())
 		return *It;
 
 	return nullptr;
@@ -148,7 +148,7 @@ bool FGpuProgramContext_OpenGL::LoadProgram(const FString& Filename)
 	// Get content
 	LProgramContent ProgramContent;
 
-	for (auto It = PropertyMap.GetIterator(); It; ++It)
+	for (auto It = PropertyMap.GetIterator(); It.IsValid(); ++It)
 	{
 		if (It.GetKey() == "Flags")
 		{
@@ -238,7 +238,7 @@ bool FGpuProgramContext_OpenGL::LoadProgram(const FString& Filename)
 // ----------------------------------------------------------------
 void FGpuProgramContext_OpenGL::DeletePrograms()
 {
-	for (auto It = m_Programs.GetIterator(); It; ++It)
+	for (auto It = m_Programs.GetIterator(); It.IsValid(); ++It)
 		delete *It;
 
 	m_Programs.Clear();
@@ -506,7 +506,7 @@ FGpuProgram_OpenGL* FGpuProgramContext_OpenGL::CompileCombination(const LProgram
 
 	// Prepare
 	{
-		for (auto It = ProgramContent.m_Outputs.GetIterator(); It; ++It)
+		for (auto It = ProgramContent.m_Outputs.GetIterator(); It.IsValid(); ++It)
 		{
 			const auto& OutputName = It.GetKey();
 			int OutputLocation = 0;
@@ -515,7 +515,7 @@ FGpuProgram_OpenGL* FGpuProgramContext_OpenGL::CompileCombination(const LProgram
 			glBindFragDataLocation(hProgram, OutputLocation, OutputName.GetPtr());
 		}
 
-		for (auto It = ProgramContent.m_Samplers.GetIterator(); It; ++It)
+		for (auto It = ProgramContent.m_Samplers.GetIterator(); It.IsValid(); ++It)
 		{
 			const auto& SamplerName = It.GetKey();
 			int SamplerUnit = 0;

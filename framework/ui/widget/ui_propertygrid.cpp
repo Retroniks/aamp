@@ -107,7 +107,7 @@ void FPropertyGrid::Create(const FPropertyMapStringKey& Template, const FPropert
 
 	FSharedPtr<FTreeWidget> Parent = m_TreeWidget;
 
-	for (auto It = Template.GetIterator(); It; ++It)
+	for (auto It = Template.GetIterator(); It.IsValid(); ++It)
 	{
 		if (It->IsMap())
 			AddPropertyWidgetFromTemplate(It->GetMap(), Parent);

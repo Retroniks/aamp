@@ -328,7 +328,7 @@ FPropertyMap<TKey>::~FPropertyMap()
 template <typename TKey>
 void FPropertyMap<TKey>::Clear()
 {
-	for (auto It = GetIterator(); It; ++It)
+	for (auto It = GetIterator(); It.IsValid(); ++It)
 		It->Delete();
 
 	m_Values.Clear();
@@ -341,7 +341,7 @@ void FPropertyMap<TKey>::Clear()
 template <typename TKey>
 void FPropertyMap<TKey>::Join(const FPropertyMap<TKey>& Parent)
 {
-	for (auto ParentIt = Parent.GetIterator(); ParentIt; ++ParentIt)
+	for (auto ParentIt = Parent.GetIterator(); ParentIt.IsValid(); ++ParentIt)
 	{
 		auto Key = ParentIt.GetKey();
 		auto pChildValue = GetValue(Key);
@@ -362,7 +362,7 @@ void FPropertyMap<TKey>::SetValue(LKeyCRef Key, const LValue& Value)
 {
 	auto It = m_Values.Find(Key);
 
-	if (It)
+	if (It.IsValid())
 	{
 		It->Delete();
 		*It = Value;
@@ -380,7 +380,7 @@ void FPropertyMap<TKey>::SetProperty(LKeyCRef Key, FProperty* pProperty)
 {
 	auto It = m_Values.Find(Key);
 
-	if (It)
+	if (It.IsValid())
 	{
 		It->Delete();
 		*It = LValue(pProperty);
@@ -408,7 +408,7 @@ void FPropertyMap<TKey>::SetMap(LKeyCRef Key, FPropertyMap* pMap)
 {
 	auto It = m_Values.Find(Key);
 
-	if (It)
+	if (It.IsValid())
 	{
 		It->Delete();
 		*It = LValue(pMap);
@@ -436,7 +436,7 @@ void FPropertyMap<TKey>::SetArray(LKeyCRef Key, LValue* pArray, int nArrayLength
 {
 	auto It = m_Values.Find(Key);
 
-	if (It)
+	if (It.IsValid())
 	{
 		It->Delete();
 		*It = LValue(pArray, nArrayLength);
@@ -454,7 +454,7 @@ bool FPropertyMap<TKey>::Remove(LKeyCRef Key)
 {
 	auto It = m_Values.Find(Key);
 
-	if (It)
+	if (It.IsValid())
 	{
 		Remove(It);
 		return true;
@@ -486,7 +486,7 @@ void FPropertyMap<TKey>::RemoveAllMapValues()
 template <typename TKey>
 typename FPropertyMap<TKey>::LValueIterator FPropertyMap<TKey>::Remove(const LValueIterator& It)
 {
-	if (It)
+	if (It.IsValid())
 	{
 		It->Delete();
 		return m_Values.Remove(It);
@@ -503,7 +503,7 @@ template <typename TKey>
 FPropertyMapValue<TKey>* FPropertyMap<TKey>::GetValue(LKeyCRef Key)
 {
 	auto It = m_Values.Find(Key);
-	if (It)
+	if (It.IsValid())
 		return &*It;
 
 	return nullptr;
@@ -531,7 +531,7 @@ template <typename TKey>
 FProperty& FPropertyMap<TKey>::GetProperty(LKeyCRef Key)
 {
 	auto It = m_Values.Find(Key);
-	if (It && It->IsProperty())
+	if (It.IsValid() && It->IsProperty())
 		return It->GetProperty();
 
 	FProperty* pEmptyProperty = new FProperty;
@@ -547,7 +547,7 @@ template <typename TKey>
 const FProperty& FPropertyMap<TKey>::GetProperty(LKeyCRef Key) const
 {
 	const auto It = m_Values.Find(Key);
-	if (It && It->IsProperty())
+	if (It.IsValid() && It->IsProperty())
 		return It->GetProperty();
 
 	static FProperty EmptyProperty;
@@ -562,7 +562,7 @@ template <typename TKey>
 FPropertyMap<TKey>& FPropertyMap<TKey>::GetMap(LKeyCRef Key)
 {
 	auto It = m_Values.Find(Key);
-	if (It && It->IsMap())
+	if (It.IsValid() && It->IsMap())
 		return It->GetMap();
 
 	FPropertyMap<TKey>* pEmpty = new FPropertyMap<TKey>;
@@ -578,7 +578,7 @@ template <typename TKey>
 const FPropertyMap<TKey>& FPropertyMap<TKey>::GetMap(LKeyCRef Key) const
 {
 	const auto It = m_Values.Find(Key);
-	if (It && It->IsMap())
+	if (It.IsValid() && It->IsMap())
 		return It->GetMap();
 
 	static FPropertyMap<TKey> Empty;
@@ -624,7 +624,7 @@ void FPropertyMap<TKey>::operator = (const FPropertyMap<TKey>& Other)
 	{
 		Clear();
 
-		for (auto It = Other.GetIterator(); It; ++It)
+		for (auto It = Other.GetIterator(); It.IsValid(); ++It)
 			SetValue(It.GetKey(), It->Clone());
 	}
 }
@@ -651,7 +651,7 @@ template <typename TKey>
 bool FPropertyMap<TKey>::IsMap(LKeyCRef Key) const
 {
 	const auto It = m_Values.Find(Key);
-	return It && It->IsMap();
+	return It.IsValid() && It->IsMap();
 }
 
 // ----------------------------------------------------------------
@@ -662,7 +662,7 @@ template <typename TKey>
 bool FPropertyMap<TKey>::IsProperty(LKeyCRef Key) const
 {
 	const auto It = m_Values.Find(Key);
-	return It && It->IsProperty();
+	return It.IsValid() && It->IsProperty();
 }
 
 // ----------------------------------------------------------------
@@ -673,7 +673,7 @@ template <typename TKey>
 bool FPropertyMap<TKey>::IsArray(LKeyCRef Key) const
 {
 	const auto It = m_Values.Find(Key);
-	return It && It->IsArray();
+	return It.IsValid() && It->IsArray();
 }
 
 // ----------------------------------------------------------------
@@ -684,7 +684,7 @@ template <typename TKey>
 bool FPropertyMap<TKey>::GetValueAsString(LKeyCRef Key, FString& rValue) const
 {
 	const auto It = m_Values.Find(Key);
-	if (It && It->IsProperty())
+	if (It.IsValid() && It->IsProperty())
 		return It->GetProperty().GetValueAsString(rValue);
 	return false;
 }
@@ -711,7 +711,7 @@ template <typename TValue>
 bool FPropertyMap<TKey>::GetPropertyValue(LKeyCRef Key, TValue& rValue) const
 {
 	auto It = m_Values.Find(Key);
-	if (It && It->IsProperty())
+	if (It.IsValid() && It->IsProperty())
 		return It->GetProperty().GetValue(rValue);
 	return false;
 }
@@ -725,7 +725,7 @@ template <typename TValue>
 bool FPropertyMap<TKey>::GetPropertyValue(LKeyCRef Key, TValue& rValue, const TValue& DefaultValue) const
 {
 	auto It = m_Values.Find(Key);
-	if (It && It->IsProperty() && It->GetProperty().GetValue(rValue))
+	if (It.IsValid() && It->IsProperty() && It->GetProperty().GetValue(rValue))
 		return true;
 
 	rValue = DefaultValue;
@@ -743,7 +743,7 @@ TValue FPropertyMap<TKey>::ReturnPropertyValue(LKeyCRef Key) const
 	TValue Value;
 
 	const auto It = m_Values.Find(Key);
-	if (It && It->IsProperty() && It->GetProperty().GetValue(Value))
+	if (It.IsValid() && It->IsProperty() && It->GetProperty().GetValue(Value))
 		return Value;
 
 	F_ASSERT_MSG(false, "FPropertyMap::GetPropertyValue failed. The specified key was not found.");
@@ -761,7 +761,7 @@ TValue FPropertyMap<TKey>::ReturnPropertyValue(LKeyCRef Key, const TValue& Defau
 	TValue Value;
 
 	const auto It = m_Values.Find(Key);
-	if (It && It->IsProperty() && It->GetProperty().GetValue(Value))
+	if (It.IsValid() && It->IsProperty() && It->GetProperty().GetValue(Value))
 		return Value;
 
 	return DefaultValue;
@@ -778,7 +778,7 @@ bool FPropertyMap<TKey>::GetArrayValues(LKeyCRef Key, FArray<TValue>& rArrayValu
 	rArrayValues.Clear();
 
 	auto It = m_Values.Find(Key);
-	if (It && It->IsArray())
+	if (It.IsValid() && It->IsArray())
 	{
 		const auto pArray = It->GetArray();
 		const auto nArrayLength = It->GetArrayLength();

@@ -263,7 +263,7 @@ bool FStyleSheet::Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, L
 		const FPropertyMapHashKey& Palette = Properties.GetMap("PALETTE");
 		ivec4 Color;
 
-		for (auto It = Palette.GetIterator(); It; ++It)
+		for (auto It = Palette.GetIterator(); It.IsValid(); ++It)
 		{
 			F_ASSERT(It->IsProperty());
 			const auto& Property = It->GetProperty();
@@ -276,7 +276,7 @@ bool FStyleSheet::Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, L
 	{
 		const FPropertyMapHashKey& FontProperties = Properties.GetMap("FONTS");
 
-		for (auto It = FontProperties.GetIterator(); It; ++It)
+		for (auto It = FontProperties.GetIterator(); It.IsValid(); ++It)
 		{
 			F_ASSERT(It->IsMap());
 			const auto& Map = It->GetMap();
@@ -308,7 +308,7 @@ bool FStyleSheet::Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, L
 		m_Texture = FGpuTexture::NewUniquePtr();
 
 		const FPropertyMapHashKey& Brushes = Properties.GetMap("BRUSHES");
-		for (auto It = Brushes.GetIterator(); It; ++It)
+		for (auto It = Brushes.GetIterator(); It.IsValid(); ++It)
 		{
 			F_ASSERT(It->IsMap());
 
@@ -348,7 +348,7 @@ bool FStyleSheet::Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, L
 	// Load styles
 	{
 		const FPropertyMapHashKey& Styles = Properties.GetMap("STYLES");
-		for (auto It = Styles.GetIterator(); It; ++It)
+		for (auto It = Styles.GetIterator(); It.IsValid(); ++It)
 		{
 			F_ASSERT(It->IsMap());
 
@@ -395,7 +395,7 @@ void FStyleSheet::PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const i
 const FUIBrush& FStyleSheet::FindBrush(const FHashKey& NameHash) const
 {
 	FMap<uint32, FUIBrush>::LConstIterator It = m_Brushes.Find(NameHash);
-	if (It)
+	if (It.IsValid())
 		return *It;
 
 	static const FUIBrush Dummy{};
@@ -411,7 +411,7 @@ const FStyle& FStyleSheet::FindStyle(const FHashKey& NameHash) const
 	if (NameHash != F_HASH32_EMPTYSTRING)
 	{
 		FMap<uint32, FStyle>::LConstIterator It = m_Styles.Find(NameHash);
-		if (It)
+		if (It.IsValid())
 			return *It;
 	}
 

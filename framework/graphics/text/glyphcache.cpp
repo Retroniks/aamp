@@ -118,7 +118,7 @@ const FCachedGlyph& FGlyphCache::CacheGlyph(const FFont* pFont, uint32 Char)
 	const uint64 Key = pFont->GetGlyphKey(Char);
 
 	auto It = m_Glyphs.Find(Key);
-	if (It)
+	if (It.IsValid())
 	{
 		// Cached. Touch and return
 		It->m_FrameTouched = m_Frame;
@@ -191,7 +191,7 @@ bool FGlyphCache::RepackAllGlyphs(uint64 LoadedKey, const FGlyph& LoadedGlyph)
 	LGlyphMap::LIterator It;
 
 	// Remove unused
-	for (It = m_Glyphs.GetIterator(); It;)
+	for (It = m_Glyphs.GetIterator(); It.IsValid();)
 	{
 		if (It->m_FrameTouched < m_Frame)
 			It = m_Glyphs.Remove(It);
@@ -206,7 +206,7 @@ bool FGlyphCache::RepackAllGlyphs(uint64 LoadedKey, const FGlyph& LoadedGlyph)
 	FArray<FCachedGlyph*> GlyphArray;
 	GlyphArray.Reserve(m_Glyphs.GetNum());
 
-	for (It = m_Glyphs.GetIterator(); It; ++It)
+	for (It = m_Glyphs.GetIterator(); It.IsValid(); ++It)
 		GlyphArray.PushBack(&*It);
 
 	// Sort used glyphs on size

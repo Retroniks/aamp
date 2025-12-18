@@ -53,7 +53,7 @@ FWidgetEventDelegate* FWidgetEventHandler::FindDelegate(const FStringHash& Event
 		return &m_GlobalDelegate;
 
 	auto It = m_EventCallbacks.Find(EventName);
-	if (It)
+	if (It.IsValid())
 		return &*It;
 	else
 		return nullptr;

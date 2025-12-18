@@ -65,7 +65,7 @@ void FPropertyUtil::ConvertStringToHashKey(const FPropertyMapStringKey& In, FPro
 {
 	rOut.Clear();
 
-	for (auto It = In.GetIterator(); It; ++It)
+	for (auto It = In.GetIterator(); It.IsValid(); ++It)
 	{
 		FPropertyMapHashKey::LValue Node;
 		ConvertStringToHashKeyNode(*It, Node);
@@ -112,7 +112,7 @@ void FPropertyUtil::ConvertHashToStringKey(const FPropertyMapHashKey& In, FPrope
 
 	FString Key;
 
-	for (auto It = In.GetIterator(); It; ++It)
+	for (auto It = In.GetIterator(); It.IsValid(); ++It)
 	{
 		Key.Format("%x", (uint)It.GetKey());
 
@@ -200,17 +200,17 @@ bool FPropertyUtil::WriteINI(const FString& Filename, const FPropertyMapStringKe
 		return false;
 
 	// Save root properties
-	for (auto It = Properties.GetIterator(); It; ++It)
+	for (auto It = Properties.GetIterator(); It.IsValid(); ++It)
 		WriteProperty(File, It);
 
 	// Save containers
-	for (auto It = Properties.GetIterator(); It; ++It)
+	for (auto It = Properties.GetIterator(); It.IsValid(); ++It)
 	{
 		if (It->IsMap())
 		{
 			FStreamUtil::WriteLine(File, "[" + It.GetKey() + "]");
 
-			for (auto PropertyIt = It->GetMap().GetIterator(); PropertyIt; ++PropertyIt)
+			for (auto PropertyIt = It->GetMap().GetIterator(); PropertyIt.IsValid(); ++PropertyIt)
 				WriteProperty(File, PropertyIt);
 
 			FStreamUtil::WriteNewLine(File);
@@ -433,7 +433,7 @@ bool FPropertyUtil::WriteBinary(FWriter& rStream, const FPropertyMapHashKey& Pro
 	rStream.WriteLE<int32>(Properties.GetNumValues());
 
 	// Write values
-	for (auto It = Properties.GetIterator(); It; ++It)
+	for (auto It = Properties.GetIterator(); It.IsValid(); ++It)
 	{
 		rStream.WriteLE<uint32>(It.GetKey());
 		WriteBinaryPropertyValue(rStream, *It);
@@ -463,7 +463,7 @@ bool FPropertyUtil::WriteText(FWriter& rStream, const FPropertyMapStringKey& Map
 
 	FString ValueStr;
 
-	for (auto It = Map.GetIterator(); It;)
+	for (auto It = Map.GetIterator(); It.IsValid();)
 	{
 		// Write key
 		WriteNewLine(rStream, Indentation);

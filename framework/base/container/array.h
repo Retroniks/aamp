@@ -58,9 +58,9 @@ public:
 	// Removes the last value and return a copy of it
 	T PopBack();
 
-	// Clear the array but don't deallocate memory
+	// Clear array but don not deallocate memory
 	void Clear();
-	// Clear the array and deallocate memory
+	// Clear array and deallocate memory
 	void ClearAndDeallocate();
 	// Tries to reduce the capacity to avoid wasting storage
 	void OptimizeCapacity();

@@ -19,7 +19,7 @@ bool FCompoundWidget::Setup(const FPropertyMapStringKey& Properties)
 
 	// Create children
 	{
-		for (auto It = Properties.GetIterator(); It; ++It)
+		for (auto It = Properties.GetIterator(); It.IsValid(); ++It)
 		{
 			if (It->IsMap())
 			{
@@ -191,6 +191,6 @@ void FCompoundWidgetMapped::GetChildren(FArray< FSharedPtr<FWidget> >& rArray) c
 	rArray.Clear();
 	rArray.Reserve(m_Children.GetNum());
 
-	for (auto It = m_Children.GetIterator(); It; ++It)
+	for (auto It = m_Children.GetIterator(); It.IsValid(); ++It)
 		rArray.PushBack(*It);
 }

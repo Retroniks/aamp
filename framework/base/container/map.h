@@ -7,36 +7,15 @@
 #pragma once
 
 #include "array.h"
+#include "keyvaluepair.h"
 
 class FReader;
 class FWriter;
 
 // ----------------------------------------------------------------
-// Class:		FKeyValuePair
-// Description: N/A
-// ----------------------------------------------------------------
-template <typename TKey, typename TValue>
-class FKeyValuePair
-{
-public:
-	FKeyValuePair() { }
-	FKeyValuePair(const TKey& Key) : m_Key(Key) { }
-	FKeyValuePair(const TKey& Key, const TValue& Value) : m_Key(Key), m_Value(Value) { }
-	FKeyValuePair(const FKeyValuePair& Other) : m_Key(Other.m_Key), m_Value(Other.m_Value) { }
-	FKeyValuePair(FKeyValuePair&& rOther) noexcept : m_Key(FMove(rOther.m_Key)), m_Value(FMove(rOther.m_Value)) { }
-
-	void operator = (const FKeyValuePair& Other) { m_Key = Other.m_Key; m_Value = Other.m_Value; }
-	void operator = (FKeyValuePair&& rOther) noexcept { m_Key = FMove(rOther.m_Key); m_Value = FMove(rOther.m_Value); }
-	bool operator <  (const FKeyValuePair& Other) const { return m_Key < Other.m_Key; }
-	bool operator == (const FKeyValuePair& Other) const { return m_Key == Other.m_Key; }
-
-	TKey m_Key;
-	TValue m_Value;
-};
-
-// ----------------------------------------------------------------
 // Class:		FMap
-// Description: Map container
+// Description: Map container using a sorted array and binary search
+//              O(n) insert/remove but O(log n) lookup and cache-friendly
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
 class FMap
@@ -47,7 +26,10 @@ public:
 	typedef TKey LKeyType;
 	typedef TValue LValueType;
 
-	// Iterator
+	// ----------------------------------------------------------------
+	// Class:		LIterator
+	// Description: N/A
+	// ----------------------------------------------------------------
 	class LIterator
 	{
 		friend class FMap;
@@ -56,34 +38,23 @@ public:
 		LIterator() : m_pCurrent(nullptr), m_pLast(nullptr) { }
 		LIterator(LKeyValuePair* pCurrent, const LKeyValuePair* pLast) : m_pCurrent(pCurrent), m_pLast(pLast) { }
 
-		F_INLINE void operator ++ ()
-		{
-			F_ASSERT(IsValid());
-			++m_pCurrent;
-		}
-
-		F_INLINE TValue& operator * () const
-		{
-			F_ASSERT(IsValid());
-			return m_pCurrent->m_Value;
-		}
-
-		F_INLINE TValue* operator -> () const
-		{
-			F_ASSERT(IsValid());
-			return &m_pCurrent->m_Value;
-		}
-
-		F_INLINE const TKey& GetKey() const { F_ASSERT(IsValid()); return m_pCurrent->m_Key; }
 		F_INLINE bool IsValid() const { return m_pCurrent != nullptr && m_pCurrent <= m_pLast; }
-		F_INLINE operator bool () const { return IsValid(); }
+		F_INLINE const TKey& GetKey() const { F_ASSERT(IsValid()); return m_pCurrent->m_Key; }
+		F_INLINE void operator ++ () { F_ASSERT(IsValid()); ++m_pCurrent; }
+		F_INLINE bool operator == (const LIterator& Other) const { return m_pCurrent == Other.m_pCurrent; }
+		F_INLINE bool operator != (const LIterator& Other) const { return m_pCurrent != Other.m_pCurrent; }
+		F_INLINE TValue& operator * () const { F_ASSERT(IsValid()); return m_pCurrent->m_Value; }
+		F_INLINE TValue* operator -> () const { F_ASSERT(IsValid()); return &m_pCurrent->m_Value; }
 
 	private:
 		LKeyValuePair* m_pCurrent;
 		const LKeyValuePair* m_pLast;
 	};
 
-	// Const iterator
+	// ----------------------------------------------------------------
+	// Class:		LConstIterator
+	// Description: N/A
+	// ----------------------------------------------------------------
 	class LConstIterator
 	{
 		friend class FMap;
@@ -93,27 +64,13 @@ public:
 		LConstIterator(const LIterator& It) : m_pCurrent(It.m_pCurrent), m_pLast(It.m_pLast) { }
 		LConstIterator(const LKeyValuePair* pCurrent, const LKeyValuePair* pLast) : m_pCurrent(pCurrent), m_pLast(pLast) { }
 
-		F_INLINE void operator ++ ()
-		{
-			F_ASSERT(IsValid());
-			++m_pCurrent;
-		}
-
-		F_INLINE const TValue& operator * () const
-		{
-			F_ASSERT(IsValid());
-			return m_pCurrent->m_Value;
-		}
-
-		F_INLINE const TValue* operator -> () const
-		{
-			F_ASSERT(IsValid());
-			return &m_pCurrent->m_Value;
-		}
-
-		F_INLINE const TKey& GetKey() const { F_ASSERT(IsValid()); return m_pCurrent->m_Key; }
 		F_INLINE bool IsValid() const { return m_pCurrent != nullptr && m_pCurrent <= m_pLast; }
-		F_INLINE operator bool () const { return IsValid(); }
+		F_INLINE const TKey& GetKey() const { F_ASSERT(IsValid()); return m_pCurrent->m_Key; }
+		F_INLINE void operator ++ () { F_ASSERT(IsValid()); ++m_pCurrent; }
+		F_INLINE bool operator == (const LConstIterator& Other) const { return m_pCurrent == Other.m_pCurrent; }
+		F_INLINE bool operator != (const LConstIterator& Other) const { return m_pCurrent != Other.m_pCurrent; }
+		F_INLINE const TValue& operator * () const { F_ASSERT(IsValid()); return m_pCurrent->m_Value; }
+		F_INLINE const TValue* operator -> () const { F_ASSERT(IsValid()); return &m_pCurrent->m_Value; }
 
 	private:
 		const LKeyValuePair* m_pCurrent;
@@ -128,170 +85,37 @@ public:
 	// Constructs a from a rvalue reference
 	FMap(FMap<TKey, TValue>&& rOther) noexcept : m_Array(FMove(rOther.m_Array)) { }
 
-	// ----------------------------------------------------------------
-	// Function:	Clear
-	// Description: N/A
-	// ----------------------------------------------------------------
-	void Clear()
-	{
-		m_Array.Clear();
-	}
+	// Clear map but do not deallocate memory
+	void Clear() { m_Array.Clear(); }
+	// Clear map and deallocate memory
+	void ClearAndDeallocate() { m_Array.ClearAndDeallocate(); }
+	// Clear map and delete all values
+	void DeleteClear();
+	// Ensures no reallocation occurs for any size less than the specified
+	void Reserve(int Size) { m_Array.Reserve(Size); }
+	// Removes an element by key
+	bool Remove(const TKey& Key);
+	// Removes an element by iterator
+	LIterator Remove(const LConstIterator& It);
+	// Finds an element by key
+	LIterator Find(const TKey& Key);
+	// Finds an element by key
+	LConstIterator Find(const TKey& Key) const;
+	// Returns an iterator to the first element
+	F_INLINE LIterator GetIterator() { return m_Array.IsEmpty() ? LIterator() : LIterator(&m_Array.GetFirst(), &m_Array.GetLast()); }
+	// Returns a const iterator to the first element
+	F_INLINE LConstIterator GetIterator() const { return m_Array.IsEmpty() ? LConstIterator() : LConstIterator(&m_Array.GetFirst(), &m_Array.GetLast()); }
+	// Returns the number of elements in the map
+	F_INLINE int GetNum() const { return m_Array.GetNum(); }
+	// Returns true if map is empty
+	F_INLINE bool IsEmpty() const { return m_Array.IsEmpty(); }
+	// Returns true if the specified key is used
+	F_INLINE bool IsKeyUsed(const TKey& Key) const { return m_Array.BinarySearch(LKeyValuePair(Key), nullptr); }
 
-	// ----------------------------------------------------------------
-	// Function:	ClearAndDeallocate
-	// Description: N/A
-	// ----------------------------------------------------------------
-	void ClearAndDeallocate()
-	{
-		m_Array.ClearAndDeallocate();
-	}
-
-	// ----------------------------------------------------------------
-	// Function:	DeleteClear
-	// Description: N/A
-	// ----------------------------------------------------------------
-	void DeleteClear()
-	{
-		for (int i = 0; i < m_Array.GetNum(); i++)
-			delete m_Array[i].m_Value;
-
-		m_Array.Clear();
-	}
-
-	// ----------------------------------------------------------------
-	// Function:	Reserve
-	// Description: N/A
-	// ----------------------------------------------------------------
-	void Reserve(int Size)
-	{
-		m_Array.Reserve(Size);
-	}
-
-	// ----------------------------------------------------------------
-	// Function:	GetIterator
-	// Description: N/A
-	// ----------------------------------------------------------------
-	LIterator GetIterator()
-	{
-		if (m_Array.IsEmpty())
-			return LIterator();
-		else
-			return LIterator(&m_Array.GetFirst(), &m_Array.GetLast());
-	}
-
-	// ----------------------------------------------------------------
-	// Function:	GetIterator
-	// Description: N/A
-	// ----------------------------------------------------------------
-	LConstIterator GetIterator() const
-	{
-		if (m_Array.IsEmpty())
-			return LConstIterator();
-		else
-			return LConstIterator(&m_Array.GetFirst(), &m_Array.GetLast());
-	}
-
-	// ----------------------------------------------------------------
-	// Function:	Find
-	// Description: N/A
-	// ----------------------------------------------------------------
-	LIterator Find(const TKey& Key)
-	{
-		uint iPosition;
-		if (m_Array.BinarySearch(LKeyValuePair(Key), &iPosition))
-			return LIterator(&m_Array[iPosition], &m_Array.GetLast());
-
-		return LIterator();
-	}
-
-	// ----------------------------------------------------------------
-	// Function:	Find
-	// Description: N/A
-	// ----------------------------------------------------------------
-	LConstIterator Find(const TKey& Key) const
-	{
-		uint iPosition;
-		if (m_Array.BinarySearch(LKeyValuePair(Key), &iPosition))
-			return LConstIterator(&m_Array[iPosition], &m_Array.GetLast());
-
-		return LConstIterator();
-	}
-
-	// ----------------------------------------------------------------
-	// Function:	IsKeyUsed
-	// Description: N/A
-	// ----------------------------------------------------------------
-	bool IsKeyUsed(const TKey& Key) const
-	{
-		uint iPosition;
-		return m_Array.BinarySearch(LKeyValuePair(Key), &iPosition);
-	}
-
-	// ----------------------------------------------------------------
-	// Function:	Remove
-	// Description: N/A
-	// ----------------------------------------------------------------
-	LIterator Remove(const LConstIterator& It)
-	{
-		F_ASSERT(It.IsValid());
-
-		const auto Index = m_Array.Find(*It.m_pCurrent);
-		if (Index.IsValid())
-		{
-			m_Array.RemoveAt(*Index);
-
-			if (m_Array.IsValidIndex(*Index))
-				return LIterator(&m_Array[*Index], &m_Array.GetLast());
-		}
-
-		return LIterator();
-	}
-
-	// ----------------------------------------------------------------
-	// Function:	operator []
-	// Description: N/A
-	// ----------------------------------------------------------------
-	TValue& operator [] (const TKey& Key)
-	{
-		uint iPosition;
-		if (m_Array.BinarySearch(LKeyValuePair(Key), &iPosition))
-			return m_Array[iPosition].m_Value;
-
-		return InsertAt(iPosition, LKeyValuePair(Key, TValue()));
-	}
-
-	// ----------------------------------------------------------------
-	// Function:	operator []
-	// Description: N/A
-	// ----------------------------------------------------------------
-	const TValue& operator [] (const TKey& Key) const
-	{
-		uint iPosition;
-		if (m_Array.BinarySearch(LKeyValuePair(Key), &iPosition))
-			return m_Array[iPosition].m_Value;
-
-		static TValue DummyValue;
-		return DummyValue;
-	}
-
-	// ----------------------------------------------------------------
-	// Function:	GetNum
-	// Description: N/A
-	// ----------------------------------------------------------------
-	int GetNum() const
-	{
-		return m_Array.GetNum();
-	}
-
-	// ----------------------------------------------------------------
-	// Function:	IsEmpty
-	// Description: N/A
-	// ----------------------------------------------------------------
-	bool IsEmpty() const
-	{
-		return m_Array.IsEmpty();
-	}
-
+	// Access operator
+	TValue& operator [] (const TKey& Key);
+	// Const access operator - asserts if key does not exist
+	const TValue& operator [] (const TKey& Key) const;
 	// Copies the content of another map structure
 	void operator = (const FMap<TKey, TValue>& Other) { m_Array = Other.m_Array; }
 	// Moves the content from another map structure
@@ -306,26 +130,115 @@ public:
 	// Serialize
 	template <typename T0, typename T1> friend FWriter& operator << (FWriter&, const FMap<T0, T1>&);
 
-	// Compatibility with range-based for loops in C++11
-	LIterator begin() { return LIterator(&m_Array.GetFirst(), &m_Array.GetLast()); }
-	LIterator end() { return LIterator(&m_Array.GetLast() + 1, &m_Array.GetLast()); }
-	LConstIterator begin() const { return LConstIterator(&m_Array.GetFirst(), &m_Array.GetLast()); }
-	LConstIterator end() const { return LConstIterator(&m_Array.GetLast() + 1, &m_Array.GetLast()); }
-
-private:
-	// ----------------------------------------------------------------
-	// Function:	InsertAt
-	// Description: N/A
-	// ----------------------------------------------------------------
-	TValue& InsertAt(int Index, const LKeyValuePair& KeyValue)
-	{
-		m_Array.InsertAt(Index, KeyValue);
-		return m_Array[Index].m_Value;
-	}
+	// Standard begin/end iterators
+	F_INLINE LIterator begin() { return m_Array.IsEmpty() ? LIterator() : LIterator(&m_Array.GetFirst(), &m_Array.GetLast()); }
+	F_INLINE LIterator end() { return m_Array.IsEmpty() ? LIterator() : LIterator(&m_Array.GetLast() + 1, &m_Array.GetLast()); }
+	F_INLINE LConstIterator begin() const { return m_Array.IsEmpty() ? LConstIterator() : LConstIterator(&m_Array.GetFirst(), &m_Array.GetLast()); }
+	F_INLINE LConstIterator end() const { return m_Array.IsEmpty() ? LConstIterator() : LConstIterator(&m_Array.GetLast() + 1, &m_Array.GetLast()); }
 
 private:
 	FArray<LKeyValuePair> m_Array;
 };
+
+// ----------------------------------------------------------------
+// Function:	DeleteClear
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename TKey, typename TValue>
+void FMap<TKey, TValue>::DeleteClear()
+{
+	for (int i = 0; i < m_Array.GetNum(); i++)
+		delete m_Array[i].m_Value;
+
+	m_Array.Clear();
+}
+
+// ----------------------------------------------------------------
+// Function:	Remove
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename TKey, typename TValue>
+bool FMap<TKey, TValue>::Remove(const TKey& Key)
+{
+	uint iIndex;
+	if (m_Array.BinarySearch(LKeyValuePair(Key), &iIndex))
+	{
+		m_Array.RemoveAt(iIndex);
+		return true;
+	}
+
+	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	Remove
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename TKey, typename TValue>
+FMap<TKey, TValue>::LIterator FMap<TKey, TValue>::Remove(const LConstIterator& It)
+{
+	F_ASSERT(It.IsValid());
+
+	const int iIndex = int(It.m_pCurrent - m_Array.GetPtr());
+	m_Array.RemoveAt(iIndex);
+	return LIterator(m_Array.GetPtr() + iIndex, &m_Array.GetLast());
+}
+
+// ----------------------------------------------------------------
+// Function:	Find
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename TKey, typename TValue>
+FMap<TKey, TValue>::LIterator FMap<TKey, TValue>::Find(const TKey& Key)
+{
+	uint iIndex;
+	if (m_Array.BinarySearch(LKeyValuePair(Key), &iIndex))
+		return LIterator(&m_Array[iIndex], &m_Array.GetLast());
+
+	return LIterator();
+}
+
+// ----------------------------------------------------------------
+// Function:	Find
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename TKey, typename TValue>
+FMap<TKey, TValue>::LConstIterator FMap<TKey, TValue>::Find(const TKey& Key) const
+{
+	uint iIndex;
+	if (m_Array.BinarySearch(LKeyValuePair(Key), &iIndex))
+		return LConstIterator(&m_Array[iIndex], &m_Array.GetLast());
+
+	return LConstIterator();
+}
+
+// ----------------------------------------------------------------
+// Function:	operator []
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename TKey, typename TValue>
+TValue& FMap<TKey, TValue>::operator [] (const TKey& Key)
+{
+	uint iIndex;
+	if (m_Array.BinarySearch(LKeyValuePair(Key), &iIndex))
+		return m_Array[iIndex].m_Value;
+
+	m_Array.InsertAt(iIndex, LKeyValuePair(Key, TValue()));
+	return m_Array[iIndex].m_Value;
+}
+
+// ----------------------------------------------------------------
+// Function:	operator []
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename TKey, typename TValue>
+const TValue& FMap<TKey, TValue>::operator [] (const TKey& Key) const
+{
+	uint iIndex = 0;
+	const bool bFound = m_Array.BinarySearch(LKeyValuePair(Key), &iIndex);
+	F_ASSERT(bFound && "Key not found in map");
+	return m_Array[iIndex].m_Value;
+}
 
 // ----------------------------------------------------------------
 // Function:	operator ==

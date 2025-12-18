@@ -61,7 +61,7 @@ void FGridLayout::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextP
 	const int RectWidth = LayoutRect.GetWidth();
 	const int RectHeight = LayoutRect.GetHeight();
 
-	for (auto It = m_Children.GetIterator(); It; ++It)
+	for (auto It = m_Children.GetIterator(); It.IsValid(); ++It)
 	{
 		const int GridNumber = It.GetKey();
 		const int GridColumn = GridNumber % m_nColumns;
@@ -88,7 +88,7 @@ ivec2 FGridLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextPro
 	RowHeight.SetNum(m_nRows);
 	ColumnWidth.SetNum(m_nColumns);
 
-	for (auto It = m_Children.GetIterator(); It; ++It)
+	for (auto It = m_Children.GetIterator(); It.IsValid(); ++It)
 	{
 		const FWidget* pChild = *It;
 
