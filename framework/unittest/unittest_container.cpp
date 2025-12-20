@@ -10,8 +10,14 @@
 #include <framework/base/container/path.h>
 #include <framework/base/container/propertymap.h>
 #include <framework/base/container/map.h>
+#include <framework/base/container/hashmap.h>
+#include <framework/base/container/treemap.h>
 #include "unittester.h"
 
+// ----------------------------------------------------------------
+// Class:		FArrayTester
+// Description: N/A
+// ----------------------------------------------------------------
 class FArrayTester
 {
 public:
@@ -865,14 +871,15 @@ static int FUnitTest_FPath()
 F_UNITTEST_REGISTER("FPath", FUnitTest_FPath);
 
 // ----------------------------------------------------------------
-// Function:	FUnitTest_FMap
+// Function:	TestMap
 // Description: N/A
 // ----------------------------------------------------------------
-static int FUnitTest_FMap()
+template <template <typename, typename> typename TMapType>
+static int TestMap()
 {
 	// Test construction and basic operations
 	{
-		FMap<int, FString> Map0;
+		TMapType<int, FString> Map0;
 		if (!Map0.IsEmpty())
 			return __LINE__;
 		if (Map0.GetNum() != 0)
@@ -899,12 +906,12 @@ static int FUnitTest_FMap()
 
 	// Test copy constructor
 	{
-		FMap<int, FString> Map1;
+		TMapType<int, FString> Map1;
 		Map1[10] = "Ten";
 		Map1[20] = "Twenty";
 		Map1[30] = "Thirty";
 
-		FMap<int, FString> Map2 = Map1;
+		TMapType<int, FString> Map2 = Map1;
 		if (Map2.GetNum() != 3)
 			return __LINE__;
 		if (Map2[10] != "Ten")
@@ -921,11 +928,11 @@ static int FUnitTest_FMap()
 
 	// Test move semantics
 	{
-		FMap<int, FString> Map1;
+		TMapType<int, FString> Map1;
 		Map1[100] = "Hundred";
 		Map1[200] = "Two Hundred";
 
-		FMap<int, FString> Map2 = FMove(Map1);
+		TMapType<int, FString> Map2 = FMove(Map1);
 		if (Map2.GetNum() != 2)
 			return __LINE__;
 		if (Map2[100] != "Hundred")
@@ -940,18 +947,18 @@ static int FUnitTest_FMap()
 
 	// Test assignment operators
 	{
-		FMap<int, FString> Map1;
+		TMapType<int, FString> Map1;
 		Map1[5] = "Five";
 		Map1[15] = "Fifteen";
 
-		FMap<int, FString> Map2;
+		TMapType<int, FString> Map2;
 		Map2 = Map1;
 		if (Map2.GetNum() != 2)
 			return __LINE__;
 		if (Map2[5] != "Five")
 			return __LINE__;
 
-		FMap<int, FString> Map3;
+		TMapType<int, FString> Map3;
 		Map3 = FMove(Map2);
 		if (Map3.GetNum() != 2)
 			return __LINE__;
@@ -961,7 +968,7 @@ static int FUnitTest_FMap()
 
 	// Test IsKeyUsed
 	{
-		FMap<int, FString> Map;
+		TMapType<int, FString> Map;
 		Map[1] = "One";
 		Map[2] = "Two";
 
@@ -977,7 +984,7 @@ static int FUnitTest_FMap()
 
 	// Test Find
 	{
-		FMap<int, FString> Map;
+		TMapType<int, FString> Map;
 		Map[10] = "Ten";
 		Map[20] = "Twenty";
 		Map[30] = "Thirty";
@@ -997,11 +1004,11 @@ static int FUnitTest_FMap()
 
 	// Test const Find
 	{
-		FMap<int, FString> Map;
+		TMapType<int, FString> Map;
 		Map[5] = "Five";
 		Map[10] = "Ten";
 
-		const FMap<int, FString>& ConstMap = Map;
+		const TMapType<int, FString>& ConstMap = Map;
 		auto It = ConstMap.Find(10);
 		if (!It.IsValid())
 			return __LINE__;
@@ -1013,7 +1020,7 @@ static int FUnitTest_FMap()
 
 	// Test Remove
 	{
-		FMap<int, FString> Map;
+		TMapType<int, FString> Map;
 		Map[1] = "One";
 		Map[2] = "Two";
 		Map[3] = "Three";
@@ -1033,9 +1040,9 @@ static int FUnitTest_FMap()
 			return __LINE__;
 	}
 
-	// Test Remove
+	// Test Remove by iterator
 	{
-		FMap<int, FString> Map;
+		TMapType<int, FString> Map;
 		Map[10] = "Ten";
 		Map[20] = "Twenty";
 		Map[30] = "Thirty";
@@ -1045,20 +1052,16 @@ static int FUnitTest_FMap()
 		if (!It.IsValid())
 			return __LINE__;
 
-		auto NextIt = Map.Remove(It);
+		Map.Remove(It);
 		if (Map.GetNum() != 3)
 			return __LINE__;
 		if (Map.IsKeyUsed(20))
-			return __LINE__;
-
-		// NextIt should point to next element (30)
-		if (NextIt.IsValid() && NextIt.GetKey() != 30)
 			return __LINE__;
 	}
 
 	// Test Clear
 	{
-		FMap<int, FString> Map;
+		TMapType<int, FString> Map;
 		Map[1] = "One";
 		Map[2] = "Two";
 		Map[3] = "Three";
@@ -1072,7 +1075,7 @@ static int FUnitTest_FMap()
 
 	// Test Reserve
 	{
-		FMap<int, FString> Map;
+		TMapType<int, FString> Map;
 		Map.Reserve(100);
 
 		// Should still be empty but have capacity
@@ -1089,7 +1092,7 @@ static int FUnitTest_FMap()
 
 	// Test iterators with range-based for loop
 	{
-		FMap<int, FString> Map;
+		TMapType<int, FString> Map;
 		Map[1] = "One";
 		Map[2] = "Two";
 		Map[3] = "Three";
@@ -1108,7 +1111,7 @@ static int FUnitTest_FMap()
 
 	// Test iterator traversal
 	{
-		FMap<int, FString> Map;
+		TMapType<int, FString> Map;
 		Map[5] = "Five";
 		Map[10] = "Ten";
 		Map[15] = "Fifteen";
@@ -1118,13 +1121,8 @@ static int FUnitTest_FMap()
 			return __LINE__;
 
 		int Count = 0;
-		int PrevKey = -1;
 		while (It.IsValid())
 		{
-			// Keys should be in sorted order
-			if (It.GetKey() <= PrevKey && Count > 0)
-				return __LINE__;
-			PrevKey = It.GetKey();
 			Count++;
 			++It;
 		}
@@ -1135,11 +1133,11 @@ static int FUnitTest_FMap()
 
 	// Test const iterator
 	{
-		FMap<int, FString> Map;
+		TMapType<int, FString> Map;
 		Map[100] = "Hundred";
 		Map[200] = "Two Hundred";
 
-		const FMap<int, FString>& ConstMap = Map;
+		const TMapType<int, FString>& ConstMap = Map;
 		auto It = ConstMap.GetIterator();
 		if (!It.IsValid())
 			return __LINE__;
@@ -1157,11 +1155,11 @@ static int FUnitTest_FMap()
 
 	// Test equality operators
 	{
-		FMap<int, FString> Map1;
+		TMapType<int, FString> Map1;
 		Map1[1] = "One";
 		Map1[2] = "Two";
 
-		FMap<int, FString> Map2;
+		TMapType<int, FString> Map2;
 		Map2[1] = "One";
 		Map2[2] = "Two";
 
@@ -1170,7 +1168,7 @@ static int FUnitTest_FMap()
 		if (Map1 != Map2)
 			return __LINE__;
 
-		FMap<int, FString> Map3;
+		TMapType<int, FString> Map3;
 		Map3[1] = "One";
 		Map3[3] = "Three";
 
@@ -1182,7 +1180,7 @@ static int FUnitTest_FMap()
 
 	// Test with complex types
 	{
-		FMap<FString, int> Map;
+		TMapType<FString, int> Map;
 		Map[FString("Alpha")] = 1;
 		Map[FString("Beta")] = 2;
 		Map[FString("Gamma")] = 3;
@@ -1198,14 +1196,14 @@ static int FUnitTest_FMap()
 			return __LINE__;
 	}
 
-	// Test insertion order doesn't matter (sorted internally)
+	// Test insertion order doesn't matter for equality
 	{
-		FMap<int, FString> Map1;
+		TMapType<int, FString> Map1;
 		Map1[3] = "Three";
 		Map1[1] = "One";
 		Map1[2] = "Two";
 
-		FMap<int, FString> Map2;
+		TMapType<int, FString> Map2;
 		Map2[1] = "One";
 		Map2[2] = "Two";
 		Map2[3] = "Three";
@@ -1217,7 +1215,7 @@ static int FUnitTest_FMap()
 
 	// Test operator[] creates default value
 	{
-		FMap<int, int> Map;
+		TMapType<int, int> Map;
 		int Value = Map[999]; // Should create entry with default value
 		(void)Value;
 
@@ -1229,29 +1227,18 @@ static int FUnitTest_FMap()
 
 	// Test const operator[] with assertion (should assert if key not found)
 	{
-		FMap<int, FString> Map;
+		TMapType<int, FString> Map;
 		Map[1] = "One";
 
-		const FMap<int, FString>& ConstMap = Map;
+		const TMapType<int, FString>& ConstMap = Map;
 		FString Value = ConstMap[1]; // Should work
 		if (Value != "One")
 			return __LINE__;
-
-		// Note: ConstMap[999] would assert - can't test this in unit test
 	}
 
 	// Test empty map iterators
 	{
-		FMap<int, FString> Map;
-
-		auto It = Map.begin();
-		auto End = Map.end();
-
-		// Empty map should have invalid iterators
-		if (It != End)
-		{
-			// This is acceptable - empty iterators might be equal
-		}
+		TMapType<int, FString> Map;
 
 		int Count = 0;
 		for (const auto& Value : Map)
@@ -1266,34 +1253,34 @@ static int FUnitTest_FMap()
 
 	// Test large map
 	{
-		FMap<int, int> Map;
-		const int NumElements = 1000;
+		TMapType<int, int> Map;
+		const int nElements = 1000;
 
-		for (int i = 0; i < NumElements; i++)
+		for (int i = 0; i < nElements; i++)
 			Map[i] = i * 2;
 
-		if (Map.GetNum() != NumElements)
+		if (Map.GetNum() != nElements)
 			return __LINE__;
 
 		// Verify all elements
-		for (int i = 0; i < NumElements; i++)
+		for (int i = 0; i < nElements; i++)
 		{
 			if (Map[i] != i * 2)
 				return __LINE__;
 		}
 
 		// Remove half
-		for (int i = 0; i < NumElements; i += 2)
+		for (int i = 0; i < nElements; i += 2)
 		{
 			if (!Map.Remove(i))
 				return __LINE__;
 		}
 
-		if (Map.GetNum() != NumElements / 2)
+		if (Map.GetNum() != nElements / 2)
 			return __LINE__;
 
 		// Verify remaining elements
-		for (int i = 1; i < NumElements; i += 2)
+		for (int i = 1; i < nElements; i += 2)
 		{
 			if (!Map.IsKeyUsed(i))
 				return __LINE__;
@@ -1304,7 +1291,7 @@ static int FUnitTest_FMap()
 
 	// Test updating values
 	{
-		FMap<int, FString> Map;
+		TMapType<int, FString> Map;
 		Map[1] = "One";
 		Map[2] = "Two";
 
@@ -1322,14 +1309,14 @@ static int FUnitTest_FMap()
 
 	// Test with nested maps
 	{
-		FMap<int, FMap<FString, int>> NestedMap;
+		TMapType<int, TMapType<FString, int>> NestedMap;
 
-		FMap<FString, int> Inner1;
+		TMapType<FString, int> Inner1;
 		Inner1[FString("A")] = 1;
 		Inner1[FString("B")] = 2;
 		NestedMap[1] = Inner1;
 
-		FMap<FString, int> Inner2;
+		TMapType<FString, int> Inner2;
 		Inner2[FString("C")] = 3;
 		Inner2[FString("D")] = 4;
 		NestedMap[2] = Inner2;
@@ -1375,6 +1362,36 @@ static int FUnitTest_FMap()
 		// Verify values are correct
 		if (Map[1] != "One" || Map[3] != "Three" || Map[5] != "Five" || Map[7] != "Seven")
 			return __LINE__;
+	}
+
+	return 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	FUnitTest_FMap
+// Description: N/A
+// ----------------------------------------------------------------
+static int FUnitTest_FMap()
+{
+	// Test FMap
+	{
+		const int Result = TestMap<FMap>();
+		if (Result != 0)
+			return Result;
+	}
+
+	// Test FHashMap
+	{
+		const int Result = TestMap<FHashMap>();
+		if (Result != 0)
+			return Result + 10000;
+	}
+
+	// Test FTreeMap
+	{
+		const int Result = TestMap<FTreeMap>();
+		if (Result != 0)
+			return Result + 20000;
 	}
 
 	return 0;
