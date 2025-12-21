@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: map.h
+// File: flatmap.h
 //
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
@@ -12,12 +12,12 @@ class FReader;
 class FWriter;
 
 // ----------------------------------------------------------------
-// Class:		FMap
+// Class:		FFlatMap
 // Description: Map container using a sorted array and binary search
 //              O(n) insert/remove but O(log n) lookup and cache-friendly
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
-class FMap
+class FFlatMap
 {
 	// ----------------------------------------------------------------
 	// Class:		LKeyValuePair
@@ -54,7 +54,7 @@ public:
 	// ----------------------------------------------------------------
 	class LIterator
 	{
-		friend class FMap;
+		friend class FFlatMap;
 
 	public:
 		LIterator() : m_pCurrent(nullptr), m_pLast(nullptr) { }
@@ -79,7 +79,7 @@ public:
 	// ----------------------------------------------------------------
 	class LConstIterator
 	{
-		friend class FMap;
+		friend class FFlatMap;
 
 	public:
 		LConstIterator() : m_pCurrent(nullptr), m_pLast(nullptr) { }
@@ -101,11 +101,11 @@ public:
 
 public:
 	// Constructs an empty map
-	FMap() { }
+	FFlatMap() { }
 	// Constructs a copy of another map
-	FMap(const FMap<TKey, TValue>& Other) : m_Array(Other.m_Array) { }
+	FFlatMap(const FFlatMap<TKey, TValue>& Other) : m_Array(Other.m_Array) { }
 	// Constructs a from a rvalue reference
-	FMap(FMap<TKey, TValue>&& rOther) noexcept : m_Array(FMove(rOther.m_Array)) { }
+	FFlatMap(FFlatMap<TKey, TValue>&& rOther) noexcept : m_Array(FMove(rOther.m_Array)) { }
 
 	// Clear map but do not deallocate memory
 	void Clear() { m_Array.Clear(); }
@@ -139,18 +139,18 @@ public:
 	// Const access operator - asserts if key does not exist
 	const TValue& operator [] (const TKey& Key) const;
 	// Copies the content of another map structure
-	void operator = (const FMap<TKey, TValue>& Other) { m_Array = Other.m_Array; }
+	void operator = (const FFlatMap<TKey, TValue>& Other) { m_Array = Other.m_Array; }
 	// Moves the content from another map structure
-	void operator = (FMap<TKey, TValue>&& rOther) noexcept { m_Array = FMove(rOther.m_Array); }
+	void operator = (FFlatMap<TKey, TValue>&& rOther) noexcept { m_Array = FMove(rOther.m_Array); }
 	// Equality comparison
-	bool operator == (const FMap<TKey, TValue>&) const;
+	bool operator == (const FFlatMap<TKey, TValue>&) const;
 	// Inequality comparison
-	bool operator != (const FMap<TKey, TValue>& Other) const { return !(*this == Other); }
+	bool operator != (const FFlatMap<TKey, TValue>& Other) const { return !(*this == Other); }
 
 	// Deserialize
-	template <typename T0, typename T1> friend FReader& operator >> (FReader&, FMap<T0, T1>&);
+	template <typename T0, typename T1> friend FReader& operator >> (FReader&, FFlatMap<T0, T1>&);
 	// Serialize
-	template <typename T0, typename T1> friend FWriter& operator << (FWriter&, const FMap<T0, T1>&);
+	template <typename T0, typename T1> friend FWriter& operator << (FWriter&, const FFlatMap<T0, T1>&);
 
 	// Standard begin/end iterators
 	F_INLINE LIterator begin() { return m_Array.IsEmpty() ? LIterator() : LIterator(&m_Array.GetFirst(), &m_Array.GetLast()); }
@@ -167,7 +167,7 @@ private:
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
-void FMap<TKey, TValue>::DeleteClear()
+void FFlatMap<TKey, TValue>::DeleteClear()
 {
 	for (int i = 0; i < m_Array.GetNum(); i++)
 		delete m_Array[i].m_Value;
@@ -180,7 +180,7 @@ void FMap<TKey, TValue>::DeleteClear()
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
-bool FMap<TKey, TValue>::Remove(const TKey& Key)
+bool FFlatMap<TKey, TValue>::Remove(const TKey& Key)
 {
 	uint iIndex;
 	if (m_Array.BinarySearch(LKeyValuePair(Key), &iIndex))
@@ -197,7 +197,7 @@ bool FMap<TKey, TValue>::Remove(const TKey& Key)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
-FMap<TKey, TValue>::LIterator FMap<TKey, TValue>::Remove(const LConstIterator& It)
+FFlatMap<TKey, TValue>::LIterator FFlatMap<TKey, TValue>::Remove(const LConstIterator& It)
 {
 	F_ASSERT(It.IsValid());
 
@@ -211,7 +211,7 @@ FMap<TKey, TValue>::LIterator FMap<TKey, TValue>::Remove(const LConstIterator& I
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
-FMap<TKey, TValue>::LIterator FMap<TKey, TValue>::Find(const TKey& Key)
+FFlatMap<TKey, TValue>::LIterator FFlatMap<TKey, TValue>::Find(const TKey& Key)
 {
 	uint iIndex;
 	if (m_Array.BinarySearch(LKeyValuePair(Key), &iIndex))
@@ -225,7 +225,7 @@ FMap<TKey, TValue>::LIterator FMap<TKey, TValue>::Find(const TKey& Key)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
-FMap<TKey, TValue>::LConstIterator FMap<TKey, TValue>::Find(const TKey& Key) const
+FFlatMap<TKey, TValue>::LConstIterator FFlatMap<TKey, TValue>::Find(const TKey& Key) const
 {
 	uint iIndex;
 	if (m_Array.BinarySearch(LKeyValuePair(Key), &iIndex))
@@ -239,7 +239,7 @@ FMap<TKey, TValue>::LConstIterator FMap<TKey, TValue>::Find(const TKey& Key) con
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
-TValue& FMap<TKey, TValue>::operator [] (const TKey& Key)
+TValue& FFlatMap<TKey, TValue>::operator [] (const TKey& Key)
 {
 	uint iIndex;
 	if (m_Array.BinarySearch(LKeyValuePair(Key), &iIndex))
@@ -254,7 +254,7 @@ TValue& FMap<TKey, TValue>::operator [] (const TKey& Key)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
-const TValue& FMap<TKey, TValue>::operator [] (const TKey& Key) const
+const TValue& FFlatMap<TKey, TValue>::operator [] (const TKey& Key) const
 {
 	uint iIndex = 0;
 	const bool bFound = m_Array.BinarySearch(LKeyValuePair(Key), &iIndex);
@@ -267,7 +267,7 @@ const TValue& FMap<TKey, TValue>::operator [] (const TKey& Key) const
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
-bool FMap<TKey, TValue>::operator == (const FMap<TKey, TValue>& Other) const
+bool FFlatMap<TKey, TValue>::operator == (const FFlatMap<TKey, TValue>& Other) const
 {
 	if (m_Array.GetNum() != Other.m_Array.GetNum())
 		return false;

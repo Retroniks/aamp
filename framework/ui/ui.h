@@ -143,7 +143,7 @@ private:
 
 private:
 	// Loaded layouts
-	FMap<FStringHash, FPropertyMapStringKey> m_Layouts;
+	FFlatMap<FStringHash, FPropertyMapStringKey> m_Layouts;
 	// Dirty rectangles
 	FArray<LDirtyRect> m_DirtyRects;
 	// Queued events from other threads

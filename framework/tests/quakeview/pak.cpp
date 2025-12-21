@@ -69,7 +69,7 @@ bool PAK::GetFile(const FString& Filename, FSharedPtr<FReader>& rStream)
 {
 	uint32 FileHash = FHash32(Filename);
 
-	FMap<uint32, LFile>::LIterator It = m_Directory.Find(FileHash);
+	FFlatMap<uint32, LFile>::LIterator It = m_Directory.Find(FileHash);
 
 	if (It)
 	{

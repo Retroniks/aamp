@@ -6,7 +6,7 @@
 
 #ifdef F_PROFILE
 
-#include <framework/base/container/map.h>
+#include <framework/base/container/flatmap.h>
 #include <framework/base/container/array.h>
 #include <framework/base/system/system.h>
 #include <framework/base/concurrency/mutex.h>

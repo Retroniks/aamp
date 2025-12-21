@@ -7,7 +7,7 @@
 #pragma once
 
 #include <framework/base/types/delegate.h>
-#include <framework/base/container/map.h>
+#include <framework/base/container/flatmap.h>
 #include "ui_widget.h"
 
 class FStringHash;
@@ -55,7 +55,7 @@ struct FWidgetEventDelegate
 class FWidgetEventHandler : public FClass
 {
 public:
-	typedef FMap<uint32, FWidgetEventDelegate> LEventCallbackMap;
+	typedef FFlatMap<uint32, FWidgetEventDelegate> LEventCallbackMap;
 
 	// Clear all registered events
 	void Clear();

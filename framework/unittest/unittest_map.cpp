@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/container/string.h>
-#include <framework/base/container/map.h>
+#include <framework/base/container/flatmap.h>
 #include <framework/base/container/hashmap.h>
 #include <framework/base/container/treemap.h>
 #include "unittester.h"
@@ -513,9 +513,9 @@ static int TestMap()
 // ----------------------------------------------------------------
 static int FUnitTest_FMap()
 {
-	// Test FMap
+	// Test FFlatMap
 	{
-		const int Result = TestMap<FMap>();
+		const int Result = TestMap<FFlatMap>();
 		if (Result != 0)
 			return Result;
 	}

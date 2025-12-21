@@ -7,7 +7,7 @@
 #pragma once
 
 #include <framework/base/types/flagfield.h>
-#include <framework/base/container/map.h>
+#include <framework/base/container/flatmap.h>
 #include "propertykey.h"
 #include "property.h"
 
@@ -170,7 +170,7 @@ public:
 	using LKeyCRef = const TKey&;
 	using LKeyType = TKey;
 	using LValueType = FPropertyMapValue<TKey>;
-	using LMapType = FMap<TKey, LValueType>;
+	using LMapType = FFlatMap<TKey, LValueType>;
 	using LValueIterator = LMapType::LIterator;
 	using LConstValueIterator = LMapType::LConstIterator;
 

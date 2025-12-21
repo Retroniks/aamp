@@ -7,7 +7,7 @@
 #pragma once
 
 #include <framework/base/types/delegate.h>
-#include <framework/base/container/map.h>
+#include <framework/base/container/flatmap.h>
 #include <framework/base/container/propertykey.h>
 #include <framework/graphics/text/font.h>
 #include <framework/graphics/renderer/canvas.h>
@@ -193,13 +193,13 @@ public:
 
 private:
 	// Brush definitions
-	FMap<uint32, FUIBrush> m_Brushes;
+	FFlatMap<uint32, FUIBrush> m_Brushes;
 	// All image definitions
-	FMap<uint32, FStyle> m_Styles;
+	FFlatMap<uint32, FStyle> m_Styles;
 	// Color palette
-	FMap<FHashKey, FColor32> m_ColorPalette;
+	FFlatMap<FHashKey, FColor32> m_ColorPalette;
 	// Type faces
-	FMap<uint32, FSharedPtr<FFont> > m_Fonts;
+	FFlatMap<uint32, FSharedPtr<FFont> > m_Fonts;
 	// Skin texture
 	FGpuTextureUniquePtr m_Texture;
 	// Style flags

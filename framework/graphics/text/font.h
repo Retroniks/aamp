@@ -8,7 +8,7 @@
 
 #include <framework/base/class.h>
 #include <framework/base/math/vec2.h>
-#include <framework/base/container/map.h>
+#include <framework/base/container/flatmap.h>
 
 class FBitmap;
 class FString;

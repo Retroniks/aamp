@@ -7,7 +7,7 @@
 #pragma once
 
 #include <framework/base/types/uniqueptr.h>
-#include <framework/base/container/map.h>
+#include <framework/base/container/flatmap.h>
 #include <framework/graphics/raster/bitmap.h>
 #include <framework/graphics/gpu/gpu_texture.h>
 #include <framework/graphics/util/atlaspacker.h>
@@ -42,7 +42,7 @@ struct FCachedGlyph
 // ----------------------------------------------------------------
 class FGlyphCache
 {
-	typedef FMap<uint64, FCachedGlyph> LGlyphMap;
+	typedef FFlatMap<uint64, FCachedGlyph> LGlyphMap;
 
 public:
 	// Construct glyph cache

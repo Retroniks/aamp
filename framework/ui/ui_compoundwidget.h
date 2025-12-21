@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/base/container/map.h>
+#include <framework/base/container/flatmap.h>
 #include "ui_widget.h"
 
 // ----------------------------------------------------------------
@@ -95,7 +95,7 @@ class FCompoundWidgetMapped : public FCompoundWidget
 {
 	F_CLASS_DECLARE(FCompoundWidgetMapped, FCompoundWidget);
 
-	typedef FMap< int16, FSharedPtr<FWidget> > LChildrenMap;
+	typedef FFlatMap< int16, FSharedPtr<FWidget> > LChildrenMap;
 
 public:
 	// Adds a child

@@ -8,7 +8,7 @@
 
 #include <framework/base/io/file.h>
 #include <framework/base/io/streamutil.h>
-#include <framework/base/container/map.h>
+#include <framework/base/container/flatmap.h>
 #include <framework/base/container/path.h>
 #include <framework/base/container/propertymap.h>
 #include <framework/graphics/gpu/gpu_context.h>
@@ -68,7 +68,7 @@ private:
 	FGpuProgram_OpenGL* CompileCombination(const LProgramContent&, uint32 Combination);
 
 private:
-	FMap<uint64, FGpuProgram_OpenGL*> m_Programs;
+	FFlatMap<uint64, FGpuProgram_OpenGL*> m_Programs;
 	FArray<FString> m_LoadedFiles;
 
 	FStaticString m_Version;

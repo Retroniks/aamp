@@ -64,7 +64,7 @@ FWriter& operator << (FWriter& s, const FKeyValuePair<T0, T1>& v)
 // Description: Map serialization
 // ----------------------------------------------------------------
 template <typename T0, typename T1>
-FReader& operator >> (FReader& s, FMap<T0, T1>& v)
+FReader& operator >> (FReader& s, FFlatMap<T0, T1>& v)
 {
 	return s >> v.m_Array;
 }
@@ -74,7 +74,7 @@ FReader& operator >> (FReader& s, FMap<T0, T1>& v)
 // Description: Map serialization
 // ----------------------------------------------------------------
 template <typename T0, typename T1>
-FWriter& operator << (FWriter& s, const FMap<T0, T1>& v)
+FWriter& operator << (FWriter& s, const FFlatMap<T0, T1>& v)
 {
 	return s << v.m_Array;
 }

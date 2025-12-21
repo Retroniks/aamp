@@ -1,7 +1,7 @@
 #pragma once
 
 #include <framework/base/io/file.h>
-#include <framework/base/container/map.h>
+#include <framework/base/container/flatmap.h>
 #include <framework/base/container/sharedptr.h>
 
 struct PAKHeader
@@ -34,5 +34,5 @@ public:
 
 private:
 	FBlockFileReader m_SourceFile;
-	FMap<uint32, LFile> m_Directory;
+	FFlatMap<uint32, LFile> m_Directory;
 };
