@@ -9,6 +9,9 @@
 #include <framework/base/container/string.h>
 #include "unittester.h"
 
+template <typename T>
+using FArrayInplace2 = FArrayInplace<T, 2, true>;
+
 // ----------------------------------------------------------------
 // Class:		FArrayTester
 // Description: N/A
@@ -133,9 +136,6 @@ static int TestArray()
 	return 0;
 }
 
-template <typename T>
-using FArrayInplace2 = FArrayInplace<T, 2, true>;
-
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FArray
 // Description: N/A
@@ -143,19 +143,25 @@ using FArrayInplace2 = FArrayInplace<T, 2, true>;
 static int FUnitTest_FArray()
 {
 	// Test FArray
-	{
-		const int Result = TestArray<FArray>();
-		if (Result != 0)
-			return Result;
-	}
-
-	// Test FArrayInplace
-	{
-		const int Result = TestArray<FArrayInplace2>();
-		if (Result != 0)
-			return Result + 10000;
-	}
+	const int Result = TestArray<FArray>();
+	if (Result != 0)
+		return Result;
 
 	return 0;
 }
 F_UNITTEST_REGISTER("FArray", FUnitTest_FArray);
+
+// ----------------------------------------------------------------
+// Function:	FUnitTest_FArrayInplace
+// Description: N/A
+// ----------------------------------------------------------------
+static int FUnitTest_FArrayInplace()
+{
+	// Test FArrayInplace
+	const int Result = TestArray<FArrayInplace2>();
+	if (Result != 0)
+		return Result + 10000;
+
+	return 0;
+}
+F_UNITTEST_REGISTER("FArrayInplace", FUnitTest_FArrayInplace);

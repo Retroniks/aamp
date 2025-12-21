@@ -508,32 +508,46 @@ static int TestMap()
 }
 
 // ----------------------------------------------------------------
-// Function:	FUnitTest_FMap
+// Function:	FUnitTest_FFlatMap
 // Description: N/A
 // ----------------------------------------------------------------
-static int FUnitTest_FMap()
+static int FUnitTest_FFlatMap()
 {
 	// Test FFlatMap
-	{
-		const int Result = TestMap<FFlatMap>();
-		if (Result != 0)
-			return Result;
-	}
-
-	// Test FHashMap
-	{
-		const int Result = TestMap<FHashMap>();
-		if (Result != 0)
-			return Result + 10000;
-	}
-
-	// Test FTreeMap
-	{
-		const int Result = TestMap<FTreeMap>();
-		if (Result != 0)
-			return Result + 20000;
-	}
+	const int Result = TestMap<FFlatMap>();
+	if (Result != 0)
+		return Result;
 
 	return 0;
 }
-F_UNITTEST_REGISTER("FMap", FUnitTest_FMap);
+F_UNITTEST_REGISTER("FFlatMap", FUnitTest_FFlatMap);
+
+// ----------------------------------------------------------------
+// Function:	FUnitTest_FTreeMap
+// Description: N/A
+// ----------------------------------------------------------------
+static int FUnitTest_FTreeMap()
+{
+	// Test FTreeMap
+	const int Result = TestMap<FTreeMap>();
+	if (Result != 0)
+		return Result + 10000;
+
+	return 0;
+}
+F_UNITTEST_REGISTER("FTreeMap", FUnitTest_FTreeMap);
+
+// ----------------------------------------------------------------
+// Function:	FUnitTest_FHashMap
+// Description: N/A
+// ----------------------------------------------------------------
+static int FUnitTest_FHashMap()
+{
+	// Test FHashMap
+	const int Result = TestMap<FHashMap>();
+	if (Result != 0)
+		return Result + 20000;
+
+	return 0;
+}
+F_UNITTEST_REGISTER("FHashMap", FUnitTest_FHashMap);
