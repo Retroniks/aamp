@@ -474,12 +474,12 @@ TValue& FHashMap<TKey, TValue, THashTraits>::operator [] (const TKey& Key)
 template <typename TKey, typename TValue, typename THashTraits>
 const TValue& FHashMap<TKey, TValue, THashTraits>::operator [] (const TKey& Key) const
 {
-	F_ASSERT(m_nSize > 0 && "Key not found in hash map");
+	F_ASSERT_MSG(m_nSize > 0, "Key not found in hash map");
 
 	const uint32 Hash = THashTraits::Hash(Key);
 	const int iIndex = InternalFindBucket(Key, Hash);
 
-	F_ASSERT(iIndex >= 0 && m_pBuckets[iIndex].IsOccupied() && "Key not found in hash map");
+	F_ASSERT_MSG(iIndex >= 0 && m_pBuckets[iIndex].IsOccupied(), "Key not found in hash map");
 	return m_pBuckets[iIndex].m_Value;
 }
 
@@ -579,9 +579,7 @@ int FHashMap<TKey, TValue, THashTraits>::InternalFindBucket(const TKey& Key, uin
 			return -1;
 
 		// Check if this is the occupied bucket we're looking for
-		if (m_pBuckets[iIndex].IsOccupied() &&
-			m_pBuckets[iIndex].m_Hash == Hash &&
-			THashTraits::IsEqual(m_pBuckets[iIndex].m_Key, Key))
+		if (m_pBuckets[iIndex].IsOccupied() && m_pBuckets[iIndex].m_Hash == Hash && THashTraits::IsEqual(m_pBuckets[iIndex].m_Key, Key))
 			return iIndex;
 
 		iIndex = (iIndex + 1) & (m_nCapacity - 1);
@@ -616,20 +614,19 @@ int FHashMap<TKey, TValue, THashTraits>::InternalFindOrInsertBucket(const TKey& 
 			// Reuse tombstone if we found one
 			if (iFirstTombstone >= 0)
 				return iFirstTombstone;
+
 			return iIndex;
 		}
 
 		// Check if key already exists
-		if (m_pBuckets[iIndex].IsOccupied() &&
-			m_pBuckets[iIndex].m_Hash == Hash &&
-			THashTraits::IsEqual(m_pBuckets[iIndex].m_Key, Key))
+		if (m_pBuckets[iIndex].IsOccupied() && m_pBuckets[iIndex].m_Hash == Hash && THashTraits::IsEqual(m_pBuckets[iIndex].m_Key, Key))
 			return iIndex;
 
 		iIndex = (iIndex + 1) & (m_nCapacity - 1);
 	}
 	while (iIndex != iStart);
 
-	F_ASSERT(false && "Hash map is full");
+	F_ASSERT_MSG(false, "Hash map is full");
 	return -1;
 }
 
@@ -643,13 +640,12 @@ void FHashMap<TKey, TValue, THashTraits>::InternalCheckLoadFactor()
 	if (m_nCapacity == 0)
 	{
 		InternalAllocate(16);
-		return;
 	}
-
-	const int nOccupied = m_nSize + m_nTombstones;
-	if (nOccupied * 4 >= m_nCapacity * 3)
+	else
 	{
-		InternalRehash(m_nCapacity * 2);
+		const int nOccupied = m_nSize + m_nTombstones;
+		if (nOccupied * 4 >= m_nCapacity * 3)
+			InternalRehash(m_nCapacity * 2);
 	}
 }
 

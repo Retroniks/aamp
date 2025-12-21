@@ -387,7 +387,7 @@ template <typename TKey, typename TValue>
 const TValue& FTreeMap<TKey, TValue>::operator [] (const TKey& Key) const
 {
 	LNode* pNode = InternalFindNode(Key);
-	F_ASSERT(pNode && "Key not found in tree map");
+	F_ASSERT_MSG(pNode, "Key not found in tree map");
 	return pNode->m_Pair.m_Value;
 }
 
