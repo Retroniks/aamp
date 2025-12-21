@@ -447,6 +447,18 @@ void APlaylist::SetSelected(int iOrder)
 }
 
 // ----------------------------------------------------------------
+// Function:	SetSelected
+// Description: N/A
+// ----------------------------------------------------------------
+int APlaylist::GetPlaying() const
+{
+	if (m_iPlayingSong != -1)
+		return m_FilteredOrder.Find(m_iPlayingSong).GetValueOr(-1);
+
+	return -1;
+}
+
+// ----------------------------------------------------------------
 // Function:	ReadStarredSongs
 // Description: N/A
 // ----------------------------------------------------------------
