@@ -531,7 +531,7 @@ static int FUnitTest_FTreeMap()
 	// Test FTreeMap
 	const int Result = TestMap<FTreeMap>();
 	if (Result != 0)
-		return Result + 10000;
+		return Result;
 
 	return 0;
 }
@@ -546,7 +546,7 @@ static int FUnitTest_FHashMap()
 	// Test FHashMap
 	const int Result = TestMap<FHashMap>();
 	if (Result != 0)
-		return Result + 20000;
+		return Result;
 
 	return 0;
 }

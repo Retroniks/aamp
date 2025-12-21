@@ -160,7 +160,7 @@ static int FUnitTest_FArrayInplace()
 	// Test FArrayInplace
 	const int Result = TestArray<FArrayInplace2>();
 	if (Result != 0)
-		return Result + 10000;
+		return Result;
 
 	return 0;
 }
