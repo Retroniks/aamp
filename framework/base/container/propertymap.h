@@ -167,10 +167,12 @@ template <typename TKey>
 class FPropertyMap
 {
 public:
-	typedef const TKey& LKeyCRef;
-	typedef FPropertyMapValue<TKey> LValue;
-	typedef typename FMap<TKey, LValue>::LIterator LValueIterator;
-	typedef typename FMap<TKey, LValue>::LConstIterator LConstValueIterator;
+	using LKeyCRef = const TKey&;
+	using LKeyType = TKey;
+	using LValueType = FPropertyMapValue<TKey>;
+	using LMapType = FMap<TKey, LValueType>;
+	using LValueIterator = LMapType::LIterator;
+	using LConstValueIterator = LMapType::LConstIterator;
 
 public:
 	FPropertyMap();
@@ -184,7 +186,7 @@ public:
 	void Join(const FPropertyMap<TKey>&);
 
 	// Replace value at the specified key. Do not delete the supplied value
-	void SetValue(LKeyCRef Key, const LValue&);
+	void SetValue(LKeyCRef Key, const LValueType&);
 	// Replace value at the specified key with a property. The ownership of the supplied pointer is transferred to this class so remember to never delete the pointer
 	void SetProperty(LKeyCRef Key, FProperty*);
 	// Replace value at the specified key with a property. A copy will be made of the supplied property
@@ -194,7 +196,7 @@ public:
 	// Replace value at the specified key with a sub-map. A copy will be made of the supplied container
 	void SetMap(LKeyCRef Key, const FPropertyMap&);
 	// Replace value at the specified key with an array. The ownership of the supplied pointer is transferred to this class so remember to never delete the pointer
-	void SetArray(LKeyCRef Key, LValue*, int nArrayLength);
+	void SetArray(LKeyCRef Key, LValueType*, int nArrayLength);
 
 	// Remove value at the specified key
 	bool Remove(LKeyCRef Key);
@@ -204,9 +206,9 @@ public:
 	LValueIterator Remove(const LValueIterator& It);
 
 	// Returns a pointer to the specified value or nullptr if not found
-	LValue* GetValue(LKeyCRef Key);
+	LValueType* GetValue(LKeyCRef Key);
 	// Returns a const reference to the specified value or nullptr if not found
-	const LValue* GetValue(LKeyCRef Key) const;
+	const LValueType* GetValue(LKeyCRef Key) const;
 	// Returns a reference to the specified property. If not existing a new property will be created
 	FProperty& GetProperty(LKeyCRef Key);
 	// Returns a const reference to the specified property
@@ -276,12 +278,12 @@ public:
 	LConstValueIterator end() const { return m_Values.end(); }
 
 private:
-	FMap<TKey, LValue> m_Values;
+	LMapType m_Values;
 };
 
 // Type definitions
-typedef FPropertyMap<FHashKey> FPropertyMapHashKey;
-typedef FPropertyMap<FStringKeyUpper> FPropertyMapStringKey;
+using FPropertyMapHashKey = FPropertyMap<FHashKey>;
+using FPropertyMapStringKey = FPropertyMap<FStringKeyUpper>;
 
 // ----------------------------------------------------------------
 // Function:	FPropertyMap
@@ -358,7 +360,7 @@ void FPropertyMap<TKey>::Join(const FPropertyMap<TKey>& Parent)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-void FPropertyMap<TKey>::SetValue(LKeyCRef Key, const LValue& Value)
+void FPropertyMap<TKey>::SetValue(LKeyCRef Key, const LValueType& Value)
 {
 	auto It = m_Values.Find(Key);
 
@@ -383,10 +385,10 @@ void FPropertyMap<TKey>::SetProperty(LKeyCRef Key, FProperty* pProperty)
 	if (It.IsValid())
 	{
 		It->Delete();
-		*It = LValue(pProperty);
+		*It = LValueType(pProperty);
 	}
 	else
-		m_Values[Key] = LValue(pProperty);
+		m_Values[Key] = LValueType(pProperty);
 }
 
 // ----------------------------------------------------------------
@@ -411,10 +413,10 @@ void FPropertyMap<TKey>::SetMap(LKeyCRef Key, FPropertyMap* pMap)
 	if (It.IsValid())
 	{
 		It->Delete();
-		*It = LValue(pMap);
+		*It = LValueType(pMap);
 	}
 	else
-		m_Values[Key] = LValue(pMap);
+		m_Values[Key] = LValueType(pMap);
 }
 
 // ----------------------------------------------------------------
@@ -432,17 +434,17 @@ void FPropertyMap<TKey>::SetMap(LKeyCRef Key, const FPropertyMap& Map)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey>
-void FPropertyMap<TKey>::SetArray(LKeyCRef Key, LValue* pArray, int nArrayLength)
+void FPropertyMap<TKey>::SetArray(LKeyCRef Key, LValueType* pArray, int nArrayLength)
 {
 	auto It = m_Values.Find(Key);
 
 	if (It.IsValid())
 	{
 		It->Delete();
-		*It = LValue(pArray, nArrayLength);
+		*It = LValueType(pArray, nArrayLength);
 	}
 	else
-		m_Values[Key] = LValue(pArray, nArrayLength);
+		m_Values[Key] = LValueType(pArray, nArrayLength);
 }
 
 // ----------------------------------------------------------------
@@ -470,7 +472,7 @@ bool FPropertyMap<TKey>::Remove(LKeyCRef Key)
 template <typename TKey>
 void FPropertyMap<TKey>::RemoveAllMapValues()
 {
-	for (auto It = GetIterator(); It;)
+	for (auto It = GetIterator(); It.IsValid();)
 	{
 		if (It->IsMap())
 			It = Remove(It);

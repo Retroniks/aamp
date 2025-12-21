@@ -32,28 +32,28 @@ FPropertyUtil::~FPropertyUtil()
 // Function:	ConvertStringToHashKeyNode
 // Description: N/A
 // ----------------------------------------------------------------
-static void ConvertStringToHashKeyNode(const FPropertyMapStringKey::LValue& In, FPropertyMapHashKey::LValue& rOut)
+static void ConvertStringToHashKeyNode(const FPropertyMapStringKey::LValueType& In, FPropertyMapHashKey::LValueType& rOut)
 {
 	if (In.IsProperty())
 	{
-		rOut = FPropertyMapHashKey::LValue(new FProperty(In.GetProperty()));
+		rOut = FPropertyMapHashKey::LValueType(new FProperty(In.GetProperty()));
 	}
 	else if (In.IsMap())
 	{
 		FPropertyMapHashKey* pMap = new FPropertyMapHashKey;
 		FPropertyUtil::ConvertStringToHashKey(In.GetMap(), *pMap);
-		rOut = FPropertyMapHashKey::LValue(pMap);
+		rOut = FPropertyMapHashKey::LValueType(pMap);
 	}
 	else if (In.IsArray())
 	{
 		const auto pNodes = In.GetArray();
 		const auto nNodes = In.GetArrayLength();
-		auto pNodesCopy = new FPropertyMapHashKey::LValue [nNodes];
+		auto pNodesCopy = new FPropertyMapHashKey::LValueType [nNodes];
 
 		for (int i = 0; i < nNodes; i++)
 			ConvertStringToHashKeyNode(pNodes[i], pNodesCopy[i]);
 
-		rOut = FPropertyMapHashKey::LValue(pNodesCopy, nNodes);
+		rOut = FPropertyMapHashKey::LValueType(pNodesCopy, nNodes);
 	}
 }
 
@@ -67,7 +67,7 @@ void FPropertyUtil::ConvertStringToHashKey(const FPropertyMapStringKey& In, FPro
 
 	for (auto It = In.GetIterator(); It.IsValid(); ++It)
 	{
-		FPropertyMapHashKey::LValue Node;
+		FPropertyMapHashKey::LValueType Node;
 		ConvertStringToHashKeyNode(*It, Node);
 		rOut.SetValue(It.GetKey(), Node);
 	}
@@ -77,28 +77,28 @@ void FPropertyUtil::ConvertStringToHashKey(const FPropertyMapStringKey& In, FPro
 // Name:		ConvertHashToStringKeyNode
 // Description: N/A
 // ----------------------------------------------------------------
-static void ConvertHashToStringKeyNode(const FPropertyMapHashKey::LValue& In, FPropertyMapStringKey::LValue& rOut)
+static void ConvertHashToStringKeyNode(const FPropertyMapHashKey::LValueType& In, FPropertyMapStringKey::LValueType& rOut)
 {
 	if (In.IsProperty())
 	{
-		rOut = FPropertyMapStringKey::LValue(new FProperty(In.GetProperty()));
+		rOut = FPropertyMapStringKey::LValueType(new FProperty(In.GetProperty()));
 	}
 	else if (In.IsMap())
 	{
 		FPropertyMapStringKey* pMap = new FPropertyMapStringKey;
 		FPropertyUtil::ConvertHashToStringKey(In.GetMap(), *pMap);
-		rOut = FPropertyMapStringKey::LValue(pMap);
+		rOut = FPropertyMapStringKey::LValueType(pMap);
 	}
 	else if (In.IsArray())
 	{
 		const auto pNodes = In.GetArray();
 		const auto nNodes = In.GetArrayLength();
-		auto pNodesCopy = new FPropertyMapStringKey::LValue [nNodes];
+		auto pNodesCopy = new FPropertyMapStringKey::LValueType [nNodes];
 
 		for (int i = 0; i < nNodes; i++)
 			ConvertHashToStringKeyNode(pNodes[i], pNodesCopy[i]);
 
-		rOut = FPropertyMapStringKey::LValue(pNodesCopy, nNodes);
+		rOut = FPropertyMapStringKey::LValueType(pNodesCopy, nNodes);
 	}
 }
 
@@ -116,7 +116,7 @@ void FPropertyUtil::ConvertHashToStringKey(const FPropertyMapHashKey& In, FPrope
 	{
 		Key.Format("%x", (uint)It.GetKey());
 
-		FPropertyMapStringKey::LValue Node;
+		FPropertyMapStringKey::LValueType Node;
 		ConvertHashToStringKeyNode(*It, Node);
 		rOut.SetValue(Key, Node);
 	}
@@ -411,7 +411,7 @@ bool FPropertyUtil::ReadBinary(FReader& rStream, FPropertyMapHashKey& rPropertie
 		uint32 Key;
 		rStream.ReadLE(Key);
 
-		FPropertyMapHashKey::LValue Value;
+		FPropertyMapHashKey::LValueType Value;
 		ReadBinaryPropertyValue(rStream, Value);
 
 		rProperties.SetValue(FHashKey(Key), Value);

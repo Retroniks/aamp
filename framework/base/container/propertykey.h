@@ -74,10 +74,10 @@ FHashKey::FHashKey(const char (&Str)[N])
 class FStringKeyUpper : public FStringUpper
 {
 public:
-	FStringKeyUpper() : FStringUpper() { }
-	FStringKeyUpper(const char* pStr) : FStringUpper(pStr) { }
-	FStringKeyUpper(const FString& Str) : FStringUpper(Str) { }
-	FStringKeyUpper(const FStaticString& Str) : FStringUpper(Str) { }
+	F_INLINE FStringKeyUpper() : FStringUpper() { }
+	F_INLINE FStringKeyUpper(const char* pStr) : FStringUpper(pStr) { }
+	F_INLINE FStringKeyUpper(const FString& Str) : FStringUpper(Str) { }
+	F_INLINE FStringKeyUpper(const FStaticString& Str) : FStringUpper(Str) { }
 
 	static FStringKeyUpper GenerateSequential(int Index);
 };
@@ -89,10 +89,10 @@ public:
 class FStringKey : public FString
 {
 public:
-	FStringKey() : FString() { }
-	FStringKey(const char* pStr) : FString(pStr) { }
-	FStringKey(const FString& Str) : FString(Str) { }
-	FStringKey(const FStaticString& Str) : FString(Str) { }
+	F_INLINE FStringKey() : FString() {}
+	F_INLINE FStringKey(const char* pStr) : FString(pStr) {}
+	F_INLINE FStringKey(const FString& Str) : FString(Str) {}
+	F_INLINE FStringKey(const FStaticString& Str) : FString(Str) { }
 
 	static FStringKey GenerateSequential(int Index);
 };

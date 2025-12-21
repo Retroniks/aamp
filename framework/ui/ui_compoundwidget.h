@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <framework/base/container/map.h>
 #include "ui_widget.h"
 
 // ----------------------------------------------------------------
