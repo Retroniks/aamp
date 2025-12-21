@@ -7,7 +7,6 @@
 #pragma once
 
 #include "array.h"
-#include "keyvaluepair.h"
 
 class FReader;
 class FWriter;
@@ -20,11 +19,34 @@ class FWriter;
 template <typename TKey, typename TValue>
 class FMap
 {
-	typedef FKeyValuePair<TKey, TValue> LKeyValuePair;
+	// ----------------------------------------------------------------
+	// Class:		LKeyValuePair
+	// Description:	N/A
+	// ----------------------------------------------------------------
+	class LKeyValuePair
+	{
+	public:
+		LKeyValuePair() = default;
+		~LKeyValuePair() = default;
+
+		F_INLINE explicit LKeyValuePair(const TKey& Key) : m_Key(Key) {}
+		F_INLINE explicit LKeyValuePair(const TKey& Key, const TValue& Value) : m_Key(Key), m_Value(Value) {}
+		F_INLINE LKeyValuePair(const LKeyValuePair& Other) : m_Key(Other.m_Key), m_Value(Other.m_Value) {}
+		F_INLINE LKeyValuePair(LKeyValuePair&& rOther) noexcept : m_Key(FMove(rOther.m_Key)), m_Value(FMove(rOther.m_Value)) {}
+
+		F_INLINE void operator = (const LKeyValuePair& Other) { m_Key = Other.m_Key; m_Value = Other.m_Value; }
+		F_INLINE void operator = (LKeyValuePair&& rOther) noexcept { m_Key = FMove(rOther.m_Key); m_Value = FMove(rOther.m_Value); }
+		F_INLINE bool operator <  (const LKeyValuePair& Other) const { return m_Key < Other.m_Key; }
+		F_INLINE bool operator == (const LKeyValuePair& Other) const { return m_Key == Other.m_Key; }
+		F_INLINE bool operator != (const LKeyValuePair& Other) const { return m_Key != Other.m_Key; }
+
+		TKey m_Key;
+		TValue m_Value;
+	};
 
 public:
-	typedef TKey LKeyType;
-	typedef TValue LValueType;
+	using LKeyType = TKey;
+	using LValueType = TValue;
 
 	// ----------------------------------------------------------------
 	// Class:		LIterator

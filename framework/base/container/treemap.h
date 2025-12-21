@@ -6,8 +6,6 @@
 
 #pragma once
 
-#include "keyvaluepair.h"
-
 class FReader;
 class FWriter;
 
@@ -32,9 +30,10 @@ class FTreeMap
 	struct LNode
 	{
 		LNode() : m_pLeft(nullptr), m_pRight(nullptr), m_pParent(nullptr), m_Color(LColor::RED) { }
-		LNode(const TKey& Key, const TValue& Value) : m_Pair(Key, Value), m_pLeft(nullptr), m_pRight(nullptr), m_pParent(nullptr), m_Color(LColor::RED) { }
+		LNode(const TKey& Key, const TValue& Value) : m_Key(Key), m_Value(Value), m_pLeft(nullptr), m_pRight(nullptr), m_pParent(nullptr), m_Color(LColor::RED) { }
 
-		FKeyValuePair<TKey, TValue> m_Pair;
+		TKey m_Key;
+		TValue m_Value;
 		LNode* m_pLeft;
 		LNode* m_pRight;
 		LNode* m_pParent;
@@ -57,9 +56,9 @@ public:
 		F_INLINE void operator ++ ();
 		F_INLINE bool operator == (const LIterator& Other) const { return m_pNode == Other.m_pNode; }
 		F_INLINE bool operator != (const LIterator& Other) const { return m_pNode != Other.m_pNode; }
-		F_INLINE TValue& operator * () const { F_ASSERT(IsValid()); return m_pNode->m_Pair.m_Value; }
-		F_INLINE TValue* operator -> () const { F_ASSERT(IsValid()); return &m_pNode->m_Pair.m_Value; }
-		F_INLINE const TKey& GetKey() const { F_ASSERT(IsValid()); return m_pNode->m_Pair.m_Key; }
+		F_INLINE TValue& operator * () const { F_ASSERT(IsValid()); return m_pNode->m_Value; }
+		F_INLINE TValue* operator -> () const { F_ASSERT(IsValid()); return &m_pNode->m_Value; }
+		F_INLINE const TKey& GetKey() const { F_ASSERT(IsValid()); return m_pNode->m_Key; }
 		F_INLINE bool IsValid() const { return m_pNode != nullptr; }
 
 	private:
@@ -80,9 +79,9 @@ public:
 		F_INLINE void operator ++ ();
 		F_INLINE bool operator == (const LConstIterator& Other) const { return m_pNode == Other.m_pNode; }
 		F_INLINE bool operator != (const LConstIterator& Other) const { return m_pNode != Other.m_pNode; }
-		F_INLINE const TValue& operator * () const { F_ASSERT(IsValid()); return m_pNode->m_Pair.m_Value; }
-		F_INLINE const TValue* operator -> () const { F_ASSERT(IsValid()); return &m_pNode->m_Pair.m_Value; }
-		F_INLINE const TKey& GetKey() const { F_ASSERT(IsValid()); return m_pNode->m_Pair.m_Key; }
+		F_INLINE const TValue& operator * () const { F_ASSERT(IsValid()); return m_pNode->m_Value; }
+		F_INLINE const TValue* operator -> () const { F_ASSERT(IsValid()); return &m_pNode->m_Value; }
+		F_INLINE const TKey& GetKey() const { F_ASSERT(IsValid()); return m_pNode->m_Key; }
 		F_INLINE bool IsValid() const { return m_pNode != nullptr; }
 
 	private:
@@ -309,7 +308,7 @@ FTreeMap<TKey, TValue>::LIterator FTreeMap<TKey, TValue>::Remove(const LIterator
 	F_ASSERT(It.IsValid());
 
 	LNode* pNext = InternalFindSuccessor(const_cast<LNode*>(It.m_pNode));
-	Remove(It.m_pNode->m_Pair.m_Key);
+	Remove(It.m_pNode->m_Key);
 
 	return LIterator(pNext, this);
 }
@@ -343,7 +342,7 @@ TValue& FTreeMap<TKey, TValue>::operator [] (const TKey& Key)
 {
 	LNode* pNode = InternalFindNode(Key);
 	if (pNode)
-		return pNode->m_Pair.m_Value;
+		return pNode->m_Value;
 
 	// Insert new node
 	LNode* pNew = new LNode(Key, TValue());
@@ -353,7 +352,7 @@ TValue& FTreeMap<TKey, TValue>::operator [] (const TKey& Key)
 	{
 		m_pRoot = pNew;
 		m_pRoot->m_Color = LColor::BLACK;
-		return pNew->m_Pair.m_Value;
+		return pNew->m_Value;
 	}
 
 	LNode* pCurrent = m_pRoot;
@@ -362,21 +361,21 @@ TValue& FTreeMap<TKey, TValue>::operator [] (const TKey& Key)
 	while (pCurrent)
 	{
 		pParent = pCurrent;
-		if (Key < pCurrent->m_Pair.m_Key)
+		if (Key < pCurrent->m_Key)
 			pCurrent = pCurrent->m_pLeft;
 		else
 			pCurrent = pCurrent->m_pRight;
 	}
 
 	pNew->m_pParent = pParent;
-	if (Key < pParent->m_Pair.m_Key)
+	if (Key < pParent->m_Key)
 		pParent->m_pLeft = pNew;
 	else
 		pParent->m_pRight = pNew;
 
 	InternalFixInsert(pNew);
 
-	return pNew->m_Pair.m_Value;
+	return pNew->m_Value;
 }
 
 // ----------------------------------------------------------------
@@ -388,7 +387,7 @@ const TValue& FTreeMap<TKey, TValue>::operator [] (const TKey& Key) const
 {
 	LNode* pNode = InternalFindNode(Key);
 	F_ASSERT_MSG(pNode, "Key not found in tree map");
-	return pNode->m_Pair.m_Value;
+	return pNode->m_Value;
 }
 
 // ----------------------------------------------------------------
@@ -402,6 +401,7 @@ void FTreeMap<TKey, TValue>::operator = (const FTreeMap<TKey, TValue>& Other)
 		return;
 
 	Clear();
+
 	if (Other.m_pRoot)
 	{
 		m_pRoot = InternalCopyRecursive(Other.m_pRoot, nullptr);
@@ -420,6 +420,7 @@ void FTreeMap<TKey, TValue>::operator = (FTreeMap<TKey, TValue>&& rOther) noexce
 		return;
 
 	Clear();
+
 	m_pRoot = rOther.m_pRoot;
 	m_nSize = rOther.m_nSize;
 
@@ -582,10 +583,11 @@ void FTreeMap<TKey, TValue>::InternalFixRemove(LNode* pNode, LNode* pParent)
 				InternalRotateLeft(pParent);
 				pSibling = pParent->m_pRight;
 			}
+
 			if (!pSibling)
 				break;
-			if ((!pSibling->m_pLeft || pSibling->m_pLeft->m_Color == LColor::BLACK) &&
-				(!pSibling->m_pRight || pSibling->m_pRight->m_Color == LColor::BLACK))
+
+			if ((!pSibling->m_pLeft || pSibling->m_pLeft->m_Color == LColor::BLACK) && (!pSibling->m_pRight || pSibling->m_pRight->m_Color == LColor::BLACK))
 			{
 				pSibling->m_Color = LColor::RED;
 				pNode = pParent;
@@ -597,18 +599,23 @@ void FTreeMap<TKey, TValue>::InternalFixRemove(LNode* pNode, LNode* pParent)
 				{
 					if (pSibling->m_pLeft)
 						pSibling->m_pLeft->m_Color = LColor::BLACK;
+
 					pSibling->m_Color = LColor::RED;
 					InternalRotateRight(pSibling);
 					pSibling = pParent->m_pRight;
 				}
+
 				if (pSibling)
 				{
 					pSibling->m_Color = pParent->m_Color;
 					pParent->m_Color = LColor::BLACK;
+
 					if (pSibling->m_pRight)
 						pSibling->m_pRight->m_Color = LColor::BLACK;
+
 					InternalRotateLeft(pParent);
 				}
+
 				pNode = m_pRoot;
 			}
 		}
@@ -622,10 +629,11 @@ void FTreeMap<TKey, TValue>::InternalFixRemove(LNode* pNode, LNode* pParent)
 				InternalRotateRight(pParent);
 				pSibling = pParent->m_pLeft;
 			}
+
 			if (!pSibling)
 				break;
-			if ((!pSibling->m_pRight || pSibling->m_pRight->m_Color == LColor::BLACK) &&
-				(!pSibling->m_pLeft || pSibling->m_pLeft->m_Color == LColor::BLACK))
+
+			if ((!pSibling->m_pRight || pSibling->m_pRight->m_Color == LColor::BLACK) && (!pSibling->m_pLeft || pSibling->m_pLeft->m_Color == LColor::BLACK))
 			{
 				pSibling->m_Color = LColor::RED;
 				pNode = pParent;
@@ -637,18 +645,23 @@ void FTreeMap<TKey, TValue>::InternalFixRemove(LNode* pNode, LNode* pParent)
 				{
 					if (pSibling->m_pRight)
 						pSibling->m_pRight->m_Color = LColor::BLACK;
+
 					pSibling->m_Color = LColor::RED;
 					InternalRotateLeft(pSibling);
 					pSibling = pParent->m_pLeft;
 				}
+
 				if (pSibling)
 				{
 					pSibling->m_Color = pParent->m_Color;
 					pParent->m_Color = LColor::BLACK;
+
 					if (pSibling->m_pLeft)
 						pSibling->m_pLeft->m_Color = LColor::BLACK;
+
 					InternalRotateRight(pParent);
 				}
+
 				pNode = m_pRoot;
 			}
 		}
@@ -686,9 +699,9 @@ FTreeMap<TKey, TValue>::LNode* FTreeMap<TKey, TValue>::InternalFindNode(const TK
 
 	while (pCurrent)
 	{
-		if (Key < pCurrent->m_Pair.m_Key)
+		if (Key < pCurrent->m_Key)
 			pCurrent = pCurrent->m_pLeft;
-		else if (pCurrent->m_Pair.m_Key < Key)
+		else if (pCurrent->m_Key < Key)
 			pCurrent = pCurrent->m_pRight;
 		else
 			return pCurrent;
@@ -764,6 +777,7 @@ void FTreeMap<TKey, TValue>::InternalClearRecursive(LNode* pNode)
 
 	InternalClearRecursive(pNode->m_pLeft);
 	InternalClearRecursive(pNode->m_pRight);
+
 	delete pNode;
 }
 
@@ -777,7 +791,7 @@ FTreeMap<TKey, TValue>::LNode* FTreeMap<TKey, TValue>::InternalCopyRecursive(con
 	if (!pNode)
 		return nullptr;
 
-	LNode* pNew = new LNode(pNode->m_Pair.m_Key, pNode->m_Pair.m_Value);
+	LNode* pNew = new LNode(pNode->m_Key, pNode->m_Value);
 	pNew->m_Color = pNode->m_Color;
 	pNew->m_pParent = pParent;
 	pNew->m_pLeft = InternalCopyRecursive(pNode->m_pLeft, pNew);
