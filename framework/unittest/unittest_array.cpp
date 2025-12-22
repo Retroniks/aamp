@@ -133,6 +133,82 @@ static int TestArray()
 		}
 	}
 
+	// Test PushBack with move semantics
+	{
+		TArrayType<FString> Array;
+
+		Array.PushBack(FString("First"));
+		Array.PushBack(FString("Second"));
+		Array.PushBack(FString("Third"));
+
+		if (Array.GetNum() != 3)
+			return 4;
+		if (Array[0] != "First")
+			return 5;
+		if (Array[1] != "Second")
+			return 6;
+		if (Array[2] != "Third")
+			return 7;
+	}
+
+	// Test InsertAt with move semantics
+	{
+		TArrayType<FString> Array;
+
+		Array.PushBack(FString("First"));
+		Array.PushBack(FString("Third"));
+		Array.InsertAt(1, FString("Second"));
+
+		if (Array.GetNum() != 3)
+			return 8;
+		if (Array[0] != "First")
+			return 9;
+		if (Array[1] != "Second")
+			return 10;
+		if (Array[2] != "Third")
+			return 11;
+	}
+
+	// Test explicit move with PushBack
+	{
+		TArrayType<FString> Array;
+
+		FString str1 = "Hello";
+		FString str2 = "World";
+
+		Array.PushBack(FMove(str1));
+		Array.PushBack(FMove(str2));
+
+		if (Array.GetNum() != 2)
+			return 12;
+		if (Array[0] != "Hello")
+			return 13;
+		if (Array[1] != "World")
+			return 14;
+	}
+
+	// Test explicit move with InsertAt
+	{
+		TArrayType<FString> Array;
+
+		FString str1 = "First";
+		FString str2 = "Second";
+		FString str3 = "Third";
+
+		Array.PushBack(FMove(str1));
+		Array.PushBack(FMove(str3));
+		Array.InsertAt(1, FMove(str2));
+
+		if (Array.GetNum() != 3)
+			return 15;
+		if (Array[0] != "First")
+			return 16;
+		if (Array[1] != "Second")
+			return 17;
+		if (Array[2] != "Third")
+			return 18;
+	}
+
 	return 0;
 }
 

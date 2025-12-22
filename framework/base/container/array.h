@@ -38,6 +38,8 @@ public:
 
 	// Insert a new value at the specified index
 	void InsertAt(int iIndex, const T& Value);
+	// Insert a new value at the specified index using move semantics
+	void InsertAt(int iIndex, T&& Value);
 	// Insert another array the end of this array
 	void Append(const T* pValues, uint Length);
 	// Insert another array the end of this array
@@ -46,6 +48,8 @@ public:
 	void Append(const std::initializer_list<T>& InitializerList);
 	// Insert at the end of the array and returns the index to it
 	int PushBack(const T& Value);
+	// Insert at the end of the array using move semantics and returns the index to it
+	int PushBack(T&& Value);
 
 	// Removes the value at the specified index
 	void RemoveAt(int iIndex);
@@ -273,6 +277,38 @@ void FArray<T, TMemAlignment>::InsertAt(int iIndex, const T& Value)
 }
 
 // ----------------------------------------------------------------
+// Function:	InsertAt
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T, uint TMemAlignment>
+void FArray<T, TMemAlignment>::InsertAt(int iIndex, T&& Value)
+{
+	InternalExpand(1);
+	F_ASSERT(IsValidIndex(iIndex));
+
+	if (m_Num == 1)
+	{
+		// First
+		MoveConstruct(m_pData[0], Value);
+	}
+	else if (iIndex == int(m_Num) - 1)
+	{
+		// Last
+		MoveConstruct(m_pData[m_Num - 1], Value);
+	}
+	else if (m_Num > 1)
+	{
+		MoveConstruct(m_pData[m_Num - 1], m_pData[m_Num - 2]);
+
+		for (int i = m_Num - 3; i >= iIndex; i--)
+			m_pData[i + 1] = FMove(m_pData[i]);
+
+		Destruct(m_pData[iIndex]);
+		MoveConstruct(m_pData[iIndex], Value);
+	}
+}
+
+// ----------------------------------------------------------------
 // Function:	Append
 // Description: N/A
 // ----------------------------------------------------------------
@@ -312,6 +348,18 @@ template <typename T, uint TMemAlignment>
 F_INLINE int FArray<T, TMemAlignment>::PushBack(const T& Value)
 {
 	Expand(1, Value);
+	return m_Num - 1;
+}
+
+// ----------------------------------------------------------------
+// Function:	PushBack
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T, uint TMemAlignment>
+F_INLINE int FArray<T, TMemAlignment>::PushBack(T&& Value)
+{
+	InternalExpand(1);
+	MoveConstruct(m_pData[m_Num - 1], Value);
 	return m_Num - 1;
 }
 
