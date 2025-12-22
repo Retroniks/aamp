@@ -160,10 +160,22 @@ F_INLINE T* FPlacementNew(void* pWhere, const T& DefaultValue) noexcept
 template <typename T> F_INLINE void FCopyConstruct(T& rDst, const T& Src) noexcept { FPlacementNew(&rDst, Src); }
 
 // ----------------------------------------------------------------
+// Function:	FCopyConstruct
+// Description: Copy construct source to destination pointer
+// ----------------------------------------------------------------
+template <typename T> F_INLINE void FCopyConstruct(void* pStorage, const T& Src) noexcept { FPlacementNew(pStorage, Src); }
+
+// ----------------------------------------------------------------
 // Function:	FMoveConstruct
 // Description: Move construct source to destination
 // ----------------------------------------------------------------
 template <typename T> F_INLINE void FMoveConstruct(T& rDst, T& rSrc) noexcept { FPlacementNew(&rDst, FMove(rSrc)); }
+
+// ----------------------------------------------------------------
+// Function:	FMoveConstruct
+// Description: Move construct source to destination pointer
+// ----------------------------------------------------------------
+template <typename T> F_INLINE void FMoveConstruct(void* pStorage, T& rSrc) noexcept { FPlacementNew(pStorage, FMove(rSrc)); }
 
 // ----------------------------------------------------------------
 // Function:	FDestruct

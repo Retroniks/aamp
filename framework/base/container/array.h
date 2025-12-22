@@ -127,7 +127,7 @@ public:
 	// Returns a const reference to the i'th value
 	const T& operator [] (int i) const;
 
-	// Compatibility with range-based for loops in C++11
+	// Standard begin/end iterators
 	F_INLINE T* begin() noexcept { return GetPtr(); }
 	F_INLINE T* end() noexcept { return GetPtr() + GetNum(); }
 	F_INLINE const T* begin() const noexcept { return GetPtr(); }
