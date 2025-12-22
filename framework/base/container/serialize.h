@@ -8,7 +8,10 @@
 
 #include <framework/base/io/serialize.h>
 #include "array.h"
+#include "list.h"
 #include "flatmap.h"
+#include "treemap.h"
+#include "hashmap.h"
 
 // ----------------------------------------------------------------
 // Function:	operator >>
@@ -17,11 +20,13 @@
 template <typename T, uint TMemAlignment>
 FReader& operator >> (FReader& s, FArray<T, TMemAlignment>& v)
 {
-	int Length;
+	uint32 Length;
 	s >> Length;
 	v.SetNum(Length);
-	for (int i = 0; i < Length; i++)
+
+	for (uint32 i = 0; i < Length; i++)
 		s >> v[i];
+
 	return s;
 }
 
@@ -32,49 +37,164 @@ FReader& operator >> (FReader& s, FArray<T, TMemAlignment>& v)
 template <typename T, uint TMemAlignment>
 FWriter& operator << (FWriter& s, const FArray<T, TMemAlignment>& v)
 {
-	const int Length = v.GetNum();
+	const uint32 Length = v.GetNum();
 	s << Length;
-	for (int i = 0; i < Length; i++)
+
+	for (uint32 i = 0; i < Length; i++)
 		s << v[i];
+
 	return s;
 }
 
 // ----------------------------------------------------------------
 // Function:	operator >>
-// Description: N/A
+// Description: List deserialization
 // ----------------------------------------------------------------
-template <typename T0, typename T1>
-FReader& operator >> (FReader& s, typename FFlatMap<T0, T1>::LKeyValuePair& v)
+template <typename T>
+FReader& operator >> (FReader& s, FList<T>& v)
 {
-	return s >> v.m_Key >> v.m_Value;
+	uint32 Length;
+	s >> Length;
+	v.Clear();
+
+	for (uint32 i = 0; i < Length; i++)
+	{
+		T Value;
+		s >> Value;
+		v.PushBack(FMove(Value));
+	}
+
+	return s;
 }
 
 // ----------------------------------------------------------------
 // Function:	operator <<
-// Description: N/A
+// Description: List serialization
 // ----------------------------------------------------------------
-template <typename T0, typename T1>
-FWriter& operator << (FWriter& s, const typename FFlatMap<T0, T1>::LKeyValuePair& v)
+template <typename T>
+FWriter& operator << (FWriter& s, const FList<T>& v)
 {
-	return s << v.m_Key << v.m_Value;
+	const uint32 Length = v.GetLength();
+	s << Length;
+
+	for (auto It = v.GetBegin(); It != v.GetEnd(); ++It)
+		s << *It;
+
+	return s;
 }
 
 // ----------------------------------------------------------------
 // Function:	operator >>
-// Description: Map serialization
+// Description: FlatMap deserialization
 // ----------------------------------------------------------------
 template <typename T0, typename T1>
 FReader& operator >> (FReader& s, FFlatMap<T0, T1>& v)
 {
-	return s >> v.m_Array;
+	uint32 Length;
+	s >> Length;
+	v.Clear();
+	v.Reserve(Length);
+
+	for (uint32 i = 0; i < Length; i++)
+	{
+		T0 Key;
+		T1 Value;
+		s >> Key >> Value;
+		v[Key] = FMove(Value);
+	}
+
+	return s;
 }
 
 // ----------------------------------------------------------------
 // Function:	operator <<
-// Description: Map serialization
+// Description: FlatMap serialization
 // ----------------------------------------------------------------
 template <typename T0, typename T1>
 FWriter& operator << (FWriter& s, const FFlatMap<T0, T1>& v)
 {
-	return s << v.m_Array;
+	const uint32 Length = v.GetNum();
+	s << Length;
+
+	for (auto It = v.GetIterator(); It.IsValid(); ++It)
+		s << It.GetKey() << *It;
+
+	return s;
+}
+
+// ----------------------------------------------------------------
+// Function:	operator >>
+// Description: TreeMap deserialization
+// ----------------------------------------------------------------
+template <typename T0, typename T1>
+FReader& operator >> (FReader& s, FTreeMap<T0, T1>& v)
+{
+	uint32 Length;
+	s >> Length;
+	v.Clear();
+
+	for (uint32 i = 0; i < Length; i++)
+	{
+		T0 Key;
+		T1 Value;
+		s >> Key >> Value;
+		v[Key] = FMove(Value);
+	}
+
+	return s;
+}
+
+// ----------------------------------------------------------------
+// Function:	operator <<
+// Description: TreeMap serialization
+// ----------------------------------------------------------------
+template <typename T0, typename T1>
+FWriter& operator << (FWriter& s, const FTreeMap<T0, T1>& v)
+{
+	const uint32 Length = v.GetNum();
+	s << Length;
+
+	for (auto It = v.GetIterator(); It.IsValid(); ++It)
+		s << It.GetKey() << *It;
+
+	return s;
+}
+
+// ----------------------------------------------------------------
+// Function:	operator >>
+// Description: HashMap deserialization
+// ----------------------------------------------------------------
+template <typename T0, typename T1, typename T2>
+FReader& operator >> (FReader& s, FHashMap<T0, T1, T2>& v)
+{
+	uint32 Length;
+	s >> Length;
+	v.Clear();
+	v.Reserve(Length);
+
+	for (uint32 i = 0; i < Length; i++)
+	{
+		T0 Key;
+		T1 Value;
+		s >> Key >> Value;
+		v[Key] = FMove(Value);
+	}
+
+	return s;
+}
+
+// ----------------------------------------------------------------
+// Function:	operator <<
+// Description: HashMap serialization
+// ----------------------------------------------------------------
+template <typename T0, typename T1, typename T2>
+FWriter& operator << (FWriter& s, const FHashMap<T0, T1, T2>& v)
+{
+	const uint32 Length = v.GetNum();
+	s << Length;
+
+	for (auto It = v.GetIterator(); It.IsValid(); ++It)
+		s << It.GetKey() << *It;
+
+	return s;
 }
