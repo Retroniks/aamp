@@ -32,7 +32,7 @@ static int FUnitTest_SerializeArray()
 		FMemoryWriter Writer;
 		Writer << Original;
 
-		FMemoryReader Reader(const_cast<uint8*>(Writer.GetPtr()), (int)Writer.GetSize(), "");
+		FMemoryReader Reader(Writer, "");
 		FArray<int> Deserialized;
 		Reader >> Deserialized;
 
@@ -56,7 +56,7 @@ static int FUnitTest_SerializeArray()
 		FMemoryWriter Writer;
 		Writer << Original;
 
-		FMemoryReader Reader(const_cast<uint8*>(Writer.GetPtr()), (int)Writer.GetSize(), "");
+		FMemoryReader Reader(Writer, "");
 		FArray<FString> Deserialized;
 		Reader >> Deserialized;
 
@@ -76,7 +76,7 @@ static int FUnitTest_SerializeArray()
 		FMemoryWriter Writer;
 		Writer << Original;
 
-		FMemoryReader Reader(const_cast<uint8*>(Writer.GetPtr()), (int)Writer.GetSize(), "");
+		FMemoryReader Reader(Writer, "");
 		FArray<int> Deserialized;
 		Reader >> Deserialized;
 
@@ -105,7 +105,7 @@ static int FUnitTest_SerializeList()
 		FMemoryWriter Writer;
 		Writer << Original;
 
-		FMemoryReader Reader(const_cast<uint8*>(Writer.GetPtr()), (int)Writer.GetSize(), "");
+		FMemoryReader Reader(Writer, "");
 		FList<int> Deserialized;
 		Reader >> Deserialized;
 
@@ -133,7 +133,7 @@ static int FUnitTest_SerializeList()
 		FMemoryWriter Writer;
 		Writer << Original;
 
-		FMemoryReader Reader(const_cast<uint8*>(Writer.GetPtr()), (int)Writer.GetSize(), "");
+		FMemoryReader Reader(Writer, "");
 		FList<FString> Deserialized;
 		Reader >> Deserialized;
 
@@ -158,7 +158,7 @@ static int FUnitTest_SerializeList()
 		FMemoryWriter Writer;
 		Writer << Original;
 
-		FMemoryReader Reader(const_cast<uint8*>(Writer.GetPtr()), (int)Writer.GetSize(), "");
+		FMemoryReader Reader(Writer, "");
 		FList<int> Deserialized;
 		Reader >> Deserialized;
 
@@ -187,7 +187,7 @@ static int FUnitTest_SerializeFlatMap()
 		FMemoryWriter Writer;
 		Writer << Original;
 
-		FMemoryReader Reader(const_cast<uint8*>(Writer.GetPtr()), (int)Writer.GetSize(), "");
+		FMemoryReader Reader(Writer, "");
 		FFlatMap<int, FString> Deserialized;
 		Reader >> Deserialized;
 
@@ -214,7 +214,7 @@ static int FUnitTest_SerializeFlatMap()
 		FMemoryWriter Writer;
 		Writer << Original;
 
-		FMemoryReader Reader(const_cast<uint8*>(Writer.GetPtr()), (int)Writer.GetSize(), "");
+		FMemoryReader Reader(Writer, "");
 		FFlatMap<FString, int> Deserialized;
 		Reader >> Deserialized;
 
@@ -236,7 +236,7 @@ static int FUnitTest_SerializeFlatMap()
 		FMemoryWriter Writer;
 		Writer << Original;
 
-		FMemoryReader Reader(const_cast<uint8*>(Writer.GetPtr()), (int)Writer.GetSize(), "");
+		FMemoryReader Reader(Writer, "");
 		FFlatMap<int, int> Deserialized;
 		Reader >> Deserialized;
 
@@ -266,7 +266,7 @@ static int FUnitTest_SerializeTreeMap()
 		FMemoryWriter Writer;
 		Writer << Original;
 
-		FMemoryReader Reader(const_cast<uint8*>(Writer.GetPtr()), (int)Writer.GetSize(), "");
+		FMemoryReader Reader(Writer, "");
 		FTreeMap<int, FString> Deserialized;
 		Reader >> Deserialized;
 
@@ -295,7 +295,7 @@ static int FUnitTest_SerializeTreeMap()
 		FMemoryWriter Writer;
 		Writer << Original;
 
-		FMemoryReader Reader(const_cast<uint8*>(Writer.GetPtr()), (int)Writer.GetSize(), "");
+		FMemoryReader Reader(Writer, "");
 		FTreeMap<FString, int> Deserialized;
 		Reader >> Deserialized;
 
@@ -317,7 +317,7 @@ static int FUnitTest_SerializeTreeMap()
 		FMemoryWriter Writer;
 		Writer << Original;
 
-		FMemoryReader Reader(const_cast<uint8*>(Writer.GetPtr()), (int)Writer.GetSize(), "");
+		FMemoryReader Reader(Writer, "");
 		FTreeMap<int, int> Deserialized;
 		Reader >> Deserialized;
 
@@ -346,7 +346,7 @@ static int FUnitTest_SerializeHashMap()
 		FMemoryWriter Writer;
 		Writer << Original;
 
-		FMemoryReader Reader(const_cast<uint8*>(Writer.GetPtr()), (int)Writer.GetSize(), "");
+		FMemoryReader Reader(Writer, "");
 		FHashMap<int, FString> Deserialized;
 		Reader >> Deserialized;
 
@@ -373,7 +373,7 @@ static int FUnitTest_SerializeHashMap()
 		FMemoryWriter Writer;
 		Writer << Original;
 
-		FMemoryReader Reader(const_cast<uint8*>(Writer.GetPtr()), (int)Writer.GetSize(), "");
+		FMemoryReader Reader(Writer, "");
 		FHashMap<FString, int> Deserialized;
 		Reader >> Deserialized;
 
@@ -395,7 +395,7 @@ static int FUnitTest_SerializeHashMap()
 		FMemoryWriter Writer;
 		Writer << Original;
 
-		FMemoryReader Reader(const_cast<uint8*>(Writer.GetPtr()), (int)Writer.GetSize(), "");
+		FMemoryReader Reader(Writer, "");
 		FHashMap<int, int> Deserialized;
 		Reader >> Deserialized;
 
@@ -430,7 +430,7 @@ static int FUnitTest_SerializeNested()
 		FMemoryWriter Writer;
 		Writer << Original;
 
-		FMemoryReader Reader(const_cast<uint8*>(Writer.GetPtr()), (int)Writer.GetSize(), "");
+		FMemoryReader Reader(Writer, "");
 		FArray<FFlatMap<int, FString>> Deserialized;
 		Reader >> Deserialized;
 
@@ -466,7 +466,7 @@ static int FUnitTest_SerializeNested()
 		FMemoryWriter Writer;
 		Writer << Original;
 
-		FMemoryReader Reader(const_cast<uint8*>(Writer.GetPtr()), (int)Writer.GetSize(), "");
+		FMemoryReader Reader(Writer, "");
 		FTreeMap<FString, FArray<int>> Deserialized;
 		Reader >> Deserialized;
 
@@ -506,7 +506,7 @@ static int FUnitTest_SerializeNested()
 		FMemoryWriter Writer;
 		Writer << Original;
 
-		FMemoryReader Reader(const_cast<uint8*>(Writer.GetPtr()), (int)Writer.GetSize(), "");
+		FMemoryReader Reader(Writer, "");
 		FList<FList<int>> Deserialized;
 		Reader >> Deserialized;
 
