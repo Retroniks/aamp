@@ -8,7 +8,7 @@
 
 #include <framework/base/io/serialize.h>
 #include "array.h"
-#include "map.h"
+#include "flatmap.h"
 
 // ----------------------------------------------------------------
 // Function:	operator >>
@@ -44,7 +44,7 @@ FWriter& operator << (FWriter& s, const FArray<T, TMemAlignment>& v)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T0, typename T1>
-FReader& operator >> (FReader& s, FKeyValuePair<T0, T1>& v)
+FReader& operator >> (FReader& s, typename FFlatMap<T0, T1>::LKeyValuePair& v)
 {
 	return s >> v.m_Key >> v.m_Value;
 }
@@ -54,7 +54,7 @@ FReader& operator >> (FReader& s, FKeyValuePair<T0, T1>& v)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T0, typename T1>
-FWriter& operator << (FWriter& s, const FKeyValuePair<T0, T1>& v)
+FWriter& operator << (FWriter& s, const typename FFlatMap<T0, T1>::LKeyValuePair& v)
 {
 	return s << v.m_Key << v.m_Value;
 }
