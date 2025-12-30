@@ -7,7 +7,12 @@
 #pragma once
 
 #include <framework/base/container/string.h>
+#include <framework/base/container/staticstring.h>
 #include "hash.h"
+
+#ifdef F_DEBUG
+#	define F_STRINGHASH_DEBUG
+#endif
 
 // ----------------------------------------------------------------
 // Class:		FStringHash
@@ -15,27 +20,71 @@
 // ----------------------------------------------------------------
 class FStringHash
 {
+#ifdef F_STRINGHASH_DEBUG
+	class FDebugString
+	{
+		static constexpr int MAX_LENGTH = 16;
+
+	public:
+		// Construct empty string
+		constexpr FDebugString() : m_aData{} {}
+		// Construct from C-string
+		constexpr FDebugString(const char* pStr) : m_aData{}
+		{
+			if (pStr)
+			{
+				for (int i = 0; i < MAX_LENGTH - 1 && pStr[i] != '\0'; ++i)
+					m_aData[i] = pStr[i];
+			}
+		}
+		// Returns pointer to the string
+		constexpr const char* GetPtr() const { return m_aData; }
+
+	private:
+		char m_aData[MAX_LENGTH];
+	};
+#endif
+
 public:
-	F_INLINE FStringHash() : m_Hash(F_HASH32_EMPTYSTRING) { }
-	F_INLINE explicit FStringHash(uint32 Hash) { m_Hash = Hash; }
-	F_INLINE FStringHash(const FString& Str);
-	F_INLINE FStringHash(const FStaticString& Str);
-	template <int N> F_INLINE FStringHash(const char (&Str)[N]);
+	using LHashType = uint32;
 
-	F_INLINE operator uint32 () { return m_Hash; }
-	F_INLINE operator uint32 () const { return m_Hash; }
-	F_INLINE bool operator < (const FStringHash& Other) const { return m_Hash < Other.m_Hash; }
-	F_INLINE bool operator > (const FStringHash& Other) const { return m_Hash > Other.m_Hash; }
-	F_INLINE bool operator == (const FStringHash& Other) const { return m_Hash == Other.m_Hash; }
+	// Constructs an empty string hash
+	constexpr FStringHash();
+	// Constructs a string hash from a null terminated char array
+	constexpr FStringHash(const char* pStr);
+	// Constructs a string hash from an FString
+	FStringHash(const FString& Str);
+	// Constructs a string hash from an FStaticString
+	FStringHash(const FStaticString& Str);
+	// Deleted null pointer constructor
+	FStringHash(decltype(nullptr)) = delete;
 
-#ifndef F_RELEASE
-	const FString& GetString() const { return m_String; }
+	// Comparison operator
+	F_INLINE constexpr bool operator < (const FStringHash& Other) const { return m_Hash < Other.m_Hash; }
+	// Comparison operator
+	F_INLINE constexpr bool operator > (const FStringHash& Other) const { return m_Hash > Other.m_Hash; }
+	// Comparison operator
+	F_INLINE constexpr bool operator == (const FStringHash& Other) const { return m_Hash == Other.m_Hash; }
+	// Comparison operator
+	F_INLINE constexpr bool operator != (const FStringHash& Other) const { return m_Hash != Other.m_Hash; }
+
+	// Returns true if the string is empty
+	F_INLINE constexpr bool IsEmpty() const { return m_Hash == F_HASH32_EMPTYSTRING; }
+	// Returns true if the string is non-empty
+	F_INLINE constexpr bool IsSet() const { return m_Hash != F_HASH32_EMPTYSTRING; }
+	// Returns the 32-bit hash value
+	F_INLINE constexpr LHashType GetHash() const { return m_Hash; }
+
+#ifdef F_STRINGHASH_DEBUG
+	// Returns the original string (debug only) and might be truncated
+	F_INLINE const char* GetString() const { return m_String.GetPtr(); }
 #endif
 
 private:
 	uint32 m_Hash;
-#ifndef F_RELEASE
-	FString m_String;
+
+#ifdef F_STRINGHASH_DEBUG
+	FDebugString m_String;
 #endif
 };
 
@@ -43,12 +92,36 @@ private:
 // Function:	FStringHash
 // Description: N/A
 // ----------------------------------------------------------------
+F_INLINE constexpr FStringHash::FStringHash()
+#ifdef F_STRINGHASH_DEBUG
+	: m_String("")
+#endif
+{
+	m_Hash = F_HASH32_EMPTYSTRING;
+}
+
+// ----------------------------------------------------------------
+// Function:	FStringHash
+// Description: N/A
+// ----------------------------------------------------------------
+F_INLINE constexpr FStringHash::FStringHash(const char* pStr)
+#ifdef F_STRINGHASH_DEBUG
+	: m_String(pStr)
+#endif
+{
+	m_Hash = FHash32(pStr);
+}
+
+// ----------------------------------------------------------------
+// Function:	FStringHash
+// Description: N/A
+// ----------------------------------------------------------------
 F_INLINE FStringHash::FStringHash(const FString& Str)
+#ifdef F_STRINGHASH_DEBUG
+	: m_String(Str.GetPtr())
+#endif
 {
 	m_Hash = FHash32(Str);
-#ifndef F_RELEASE
-	m_String = Str;
-#endif
 }
 
 // ----------------------------------------------------------------
@@ -56,22 +129,9 @@ F_INLINE FStringHash::FStringHash(const FString& Str)
 // Description: N/A
 // ----------------------------------------------------------------
 F_INLINE FStringHash::FStringHash(const FStaticString& Str)
+#ifdef F_STRINGHASH_DEBUG
+	: m_String(Str.GetPtr())
+#endif
 {
 	m_Hash = FHash32(Str);
-#ifndef F_RELEASE
-	m_String = Str;
-#endif
-}
-
-// ----------------------------------------------------------------
-// Function:	FStringHash
-// Description: N/A
-// ----------------------------------------------------------------
-template <int N>
-F_INLINE FStringHash::FStringHash(const char (&Str)[N])
-{
-	m_Hash = FHash32(Str);
-#ifndef F_RELEASE
-	m_String = Str;
-#endif
 }
