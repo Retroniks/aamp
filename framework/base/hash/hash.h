@@ -7,74 +7,67 @@
 #pragma once
 
 #include <framework/base/base.h>
+#include <framework/base/container/string.h>
 
-class FString;
+namespace FHashInternal
+{
+	// ----------------------------------------------------------------
+	// Function:	Hash32
+	// Description: Bob Jenkins's one-at-a-time hash
+	// ----------------------------------------------------------------	
+	constexpr uint32 Hash32(const void* pData, int nBytes)
+	{
+		const uint8* pBytes = (const uint8*)pData;
+		uint32 Hash = 0;
+		for (int i = 0; i < nBytes; ++i)
+		{
+			Hash += pBytes[i];
+			Hash += (Hash << 10);
+			Hash ^= (Hash >> 6);
+		}
+		Hash += (Hash << 3);
+		Hash ^= (Hash >> 11);
+		Hash += (Hash << 15);
+		return Hash;
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	Hash32
+	// Description: Bob Jenkins's one-at-a-time hash
+	// ----------------------------------------------------------------	
+	constexpr uint32 Hash32(const char* pString)
+	{
+		uint32 Hash = 0;
+		while (*pString)
+		{
+			Hash += (uint8)(*pString++);
+			Hash += (Hash << 10);
+			Hash ^= (Hash >> 6);
+		}
+		Hash += (Hash << 3);
+		Hash ^= (Hash >> 11);
+		Hash += (Hash << 15);
+		return Hash;
+	}
+}
 
 // Hash value of an empty string
-const uint32 F_HASH32_EMPTYSTRING = 0;
-
-// Bob Jenkins's one-at-a-time hash
-uint32 FHash32(const void* pData, int nBytes);
-// Bob Jenkins's one-at-a-time hash for strings
-uint32 FHash32(const class FString&);
-
-//////////////////////////////////////////////////////////////////////////
-// Compile-time hashing
+constexpr uint32 F_HASH32_EMPTYSTRING = FHashInternal::Hash32("");
 
 // ----------------------------------------------------------------
-// Function:	FHash32Helper
-// Description: Hash 1 character. For compile-time hashing
+// Function:	FHash32
+// Description: N/A
 // ----------------------------------------------------------------
-F_INLINE uint32 FHash32Helper(const char(&Str)[2])
+constexpr uint32 FHash32(const void* pData, int nBytes)
 {
-	// Single character
-	uint32 Hash = Str[0];
-	Hash += (Hash << 10);
-	Hash ^= (Hash >> 6);
-	return Hash;
-}
-
-// ----------------------------------------------------------------
-// Function:	FHash32Helper
-// Description: Hash N character. For compile-time hashing
-// ----------------------------------------------------------------
-template <int N>
-F_INLINE uint32 FHash32Helper(const char (&Str)[N])
-{
-	typedef const char (&LTruncatedString)[N-1];
-	uint32 Hash = FHash32Helper((LTruncatedString)Str) + Str[N-2];
-	Hash += (Hash << 10);
-	Hash ^= (Hash >> 6);
-	return Hash;
+	return FHashInternal::Hash32(pData, nBytes);
 }
 
 // ----------------------------------------------------------------
 // Function:	FHash32
-// Description: Hash empty string
+// Description: N/A
 // ----------------------------------------------------------------
-F_INLINE uint32 FHash32(F_UNUSED const char (&Str)[1])
+constexpr uint32 FHash32(const FString& Str)
 {
-	// Empty string
-	return 0;
+	return FHashInternal::Hash32(Str.GetPtr(), Str.GetLength());
 }
-
-// ----------------------------------------------------------------
-// Function:	FHash32
-// Description: Hash N characters in compile-time if compiled with
-//				optimizations on
-// ----------------------------------------------------------------
-template <int N>
-F_INLINE uint32 FHash32(const char (&Str)[N])
-{
-	typedef const char (&LTruncatedString)[N-1];
-	uint32 Hash = FHash32Helper((LTruncatedString)Str) + Str[N-2];
-	Hash += (Hash << 10);
-	Hash ^= (Hash >> 6);
-	Hash += (Hash << 3);
-	Hash ^= (Hash >> 11);
-	Hash += (Hash << 15);
-	return Hash;
-}
-
-// Declare a constant with the value the same as the hash of the variable name
-#define F_DECLARE_UNIQUE_CONSTANT(Name) F_UNUSED const uint32 Name = FHash32(#Name)
