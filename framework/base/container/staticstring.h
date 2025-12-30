@@ -10,19 +10,27 @@
 
 // ----------------------------------------------------------------
 // Class:		FStaticString
-// Description: N/A
+// Description: Lightweight non-owning wrapper around a const char pointer
 // ----------------------------------------------------------------
 class FStaticString
 {
 public:
-	FStaticString();
-	FStaticString(const char* pString);
-	FStaticString(const FStaticString& String);
+	// Constructs an empty string
+	constexpr FStaticString() : m_pString("") {}
+	// Constructs a string from a null terminated char array
+	constexpr FStaticString(const char* pString) : m_pString(pString) { F_ASSERT(pString != nullptr); }
+	// Constructs a copy of another string
+	constexpr FStaticString(const FStaticString& String) : m_pString(String.GetPtr()) {}
+	// Deleted null pointer constructor
+	constexpr FStaticString(decltype(nullptr)) = delete;
 
-	void operator = (const char* pString);
-	void operator = (const FStaticString& String);
+	// Assign from FStaticString
+	constexpr void operator = (const FStaticString& String) { m_pString = String.m_pString; }
+	// Returns true if the two strings are equal, otherwise false
 	bool operator == (const FStaticString&) const;
+	// Returns true if the two strings are non-equal, otherwise false
 	bool operator != (const FStaticString&) const;
+	// Accesses an individual character
 	char operator [] (int) const;
 
 	// Interpreters the string as an integral value
@@ -34,12 +42,12 @@ public:
 	// Interpreters the string as an floating point value
 	fp32 ParseFloat() const;
 
-	// Returns true if the string is empty
-	bool IsEmpty() const { return m_pString == nullptr || *m_pString == 0; }
 	// Returns the number of characters in this string
 	int GetLength() const;
+	// Returns true if the string is empty
+	constexpr bool IsEmpty() const { return *m_pString == 0; }
 	// Returns the pointer to the content of the string
-	const char* GetPtr() const { return m_pString; }
+	constexpr const char* GetPtr() const { return m_pString; }
 
 private:
 	const char*	m_pString;
