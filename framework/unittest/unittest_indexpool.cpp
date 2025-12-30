@@ -216,7 +216,7 @@ static int FUnitTest_FIndexPoolWithList()
 {
 	// Test default construction
 	{
-		FIndexPoolWithList Pool;
+		FTrackedIndexPool Pool;
 		if (!Pool.IsFull())
 			return __LINE__;
 
@@ -229,7 +229,7 @@ static int FUnitTest_FIndexPoolWithList()
 
 	// Test construction with size
 	{
-		FIndexPoolWithList Pool(10);
+		FTrackedIndexPool Pool(10);
 		if (Pool.IsFull())
 			return __LINE__;
 
@@ -239,7 +239,7 @@ static int FUnitTest_FIndexPoolWithList()
 
 	// Test Alloc updates allocated list
 	{
-		FIndexPoolWithList Pool(5);
+		FTrackedIndexPool Pool(5);
 
 		const int i0 = Pool.Alloc();
 		if (Pool.GetAllocated().GetNum() != 1)
@@ -260,7 +260,7 @@ static int FUnitTest_FIndexPoolWithList()
 
 	// Test Free updates allocated list
 	{
-		FIndexPoolWithList Pool(5);
+		FTrackedIndexPool Pool(5);
 
 		const int i0 = Pool.Alloc();
 		const int i1 = Pool.Alloc();
@@ -289,7 +289,7 @@ static int FUnitTest_FIndexPoolWithList()
 
 	// Test allocated list contents
 	{
-		FIndexPoolWithList Pool(10);
+		FTrackedIndexPool Pool(10);
 
 		const int i0 = Pool.Alloc();
 		const int i1 = Pool.Alloc();
@@ -318,7 +318,7 @@ static int FUnitTest_FIndexPoolWithList()
 
 	// Test full allocation tracking
 	{
-		FIndexPoolWithList Pool(5);
+		FTrackedIndexPool Pool(5);
 
 		Pool.Alloc();
 		Pool.Alloc();
@@ -335,7 +335,7 @@ static int FUnitTest_FIndexPoolWithList()
 
 	// Test complex alloc/free pattern
 	{
-		FIndexPoolWithList Pool(10);
+		FTrackedIndexPool Pool(10);
 
 		const int i0 = Pool.Alloc();
 		const int i1 = Pool.Alloc();
@@ -380,7 +380,7 @@ static int FUnitTest_FIndexPoolWithList()
 
 	// Test clearing all allocations
 	{
-		FIndexPoolWithList Pool(10);
+		FTrackedIndexPool Pool(10);
 
 		const int i0 = Pool.Alloc();
 		const int i1 = Pool.Alloc();
@@ -406,7 +406,7 @@ static int FUnitTest_FIndexPoolWithList()
 
 	// Test reallocation after freeing
 	{
-		FIndexPoolWithList Pool(5);
+		FTrackedIndexPool Pool(5);
 
 		const int i0 = Pool.Alloc();
 		const int i1 = Pool.Alloc();
@@ -444,7 +444,7 @@ static int FUnitTest_FIndexPoolWithList()
 	// Test large pool
 	{
 		const int nSize = 100;
-		FIndexPoolWithList Pool(nSize);
+		FTrackedIndexPool Pool(nSize);
 
 		// Allocate half
 		for (int i = 0; i < nSize / 2; i++)
@@ -469,4 +469,4 @@ static int FUnitTest_FIndexPoolWithList()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("FIndexPoolWithList", FUnitTest_FIndexPoolWithList);
+F_UNITTEST_REGISTER("FTrackedIndexPool", FUnitTest_FIndexPoolWithList);

@@ -31,14 +31,14 @@ private:
 };
 
 // ----------------------------------------------------------------
-// Class:		FIndexPoolWithList
-// Description: N/A
+// Class:		FTrackedIndexPool
+// Description: Same as FIndexPool but also keeps a list of currently allocated indices
 // ----------------------------------------------------------------
-class FIndexPoolWithList : public FIndexPool
+class FTrackedIndexPool : public FIndexPool
 {
 public:
-	FIndexPoolWithList();
-	FIndexPoolWithList(int nSize);
+	FTrackedIndexPool();
+	FTrackedIndexPool(int nSize);
 
 	// Returns an unused index or -1 if all are used
 	int Alloc();

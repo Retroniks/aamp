@@ -60,18 +60,18 @@ void FIndexPool::Free(int iIndex)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Function:	FIndexPoolWithList
+// Function:	FTrackedIndexPool
 // Description: N/A
 // ----------------------------------------------------------------
-FIndexPoolWithList::FIndexPoolWithList() : FIndexPool()
+FTrackedIndexPool::FTrackedIndexPool() : FIndexPool()
 {
 }
 
 // ----------------------------------------------------------------
-// Function:	FIndexPoolWithList
+// Function:	FTrackedIndexPool
 // Description: N/A
 // ----------------------------------------------------------------
-FIndexPoolWithList::FIndexPoolWithList(int nSize) : FIndexPool(nSize)
+FTrackedIndexPool::FTrackedIndexPool(int nSize) : FIndexPool(nSize)
 {
 	m_Allocated.Reserve(nSize);
 }
@@ -80,7 +80,7 @@ FIndexPoolWithList::FIndexPoolWithList(int nSize) : FIndexPool(nSize)
 // Function:	Alloc
 // Description: N/A
 // ----------------------------------------------------------------
-int FIndexPoolWithList::Alloc()
+int FTrackedIndexPool::Alloc()
 {
 	const int iIndex = FIndexPool::Alloc();
 	if (iIndex != -1)
@@ -93,7 +93,7 @@ int FIndexPoolWithList::Alloc()
 // Function:	Free
 // Description: N/A
 // ----------------------------------------------------------------
-void FIndexPoolWithList::Free(int iIndex)
+void FTrackedIndexPool::Free(int iIndex)
 {
 	FIndexPool::Free(iIndex);
 	m_Allocated.RemoveSwap(iIndex);
