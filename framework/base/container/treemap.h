@@ -11,8 +11,9 @@ class FWriter;
 
 // ----------------------------------------------------------------
 // Class:		FTreeMap
-// Description: Red-Black tree map container
-//              O(log n) insert/remove/lookup with balanced tree
+// Description:	Ordered map container using a red-black tree.
+//				Elements are kept sorted by key and iterated in order.
+//				O(log n) insert/remove/lookup with balanced tree
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
 class FTreeMap
@@ -611,7 +612,7 @@ void FTreeMap<TKey, TValue>::InternalFixRemove(LNode* pNode, LNode* pParent)
 					pParent->m_Color = LColor::BLACK;
 
 					if (pSibling->m_pRight)
-						pSibling->m_pRight->m_Color = LColor::BLACK;
+					 pSibling->m_pRight->m_Color = LColor::BLACK;
 
 					InternalRotateLeft(pParent);
 				}

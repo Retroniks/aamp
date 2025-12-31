@@ -15,7 +15,7 @@ class FWriter;
 
 // ----------------------------------------------------------------
 // Struct:		FHashTraits
-// Description: Default hash trait for types
+// Description:	Default hash trait for types
 // ----------------------------------------------------------------
 template <typename TKey>
 struct FHashTraits
@@ -26,7 +26,7 @@ struct FHashTraits
 
 // ----------------------------------------------------------------
 // Struct:		FHashTraits<FString>
-// Description: Specialization for FString
+// Description:	Specialization for FString
 // ----------------------------------------------------------------
 class FString;
 template <>
@@ -38,7 +38,7 @@ struct FHashTraits<FString>
 
 // ----------------------------------------------------------------
 // Class:		FHashBucket
-// Description: Single bucket in hash map (for collision handling)
+// Description:	Single bucket in hash map (for collision handling)
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
 struct FHashBucket
@@ -96,8 +96,9 @@ struct FHashBucket
 
 // ----------------------------------------------------------------
 // Class:		FHashMap
-// Description: Hash map container with open addressing and linear probing
-//              O(1) average case insert/remove/lookup
+// Description:	Unordered map container using open addressing and linear probing.
+//				Elements are not kept in any particular order.
+//				O(1) average insert/remove/lookup, O(n) worst case
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue, typename THashTraits = FHashTraits<TKey>>
 class FHashMap
