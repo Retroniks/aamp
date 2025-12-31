@@ -36,22 +36,19 @@ public:
 	// Returns the hash value of the class name
 	virtual const FStringHash& GetClassNameHash() const { return FClass::GetClassNameHashStatic(); }
 	// Returns true if the specified class is the same or a base class
-	virtual bool IsClass(uint32 OtherClassHash) const { return OtherClassHash == FClass::GetClassNameHashStatic(); }
-
-	template <typename TCLASS>
-	bool IsClass() const
-	{
-		return IsClass(TCLASS::GetClassNameHashStatic());
-	}
-
+	virtual bool IsClass(const FStringHash& OtherClassHash) const { return OtherClassHash == FClass::GetClassNameHashStatic(); }
+	// Returns true if the specified class is the same or a base class
+	template <typename TCLASS> bool IsClass() const { return IsClass(TCLASS::GetClassNameHashStatic()); }
 	// Returns the hash value of the class name
 	static const FStringHash& GetClassNameHashStatic()
 	{
-		static FStringHash Hash("FClass");
+		static constinit FStringHash Hash("FClass");
 		return Hash;
 	}
 
+	// Returns a weak pointer to 'this'
 	FClassWP GetThisWeak() const { return m_This; }
+	// Returns a shared pointer to 'this'
 	FClassSP GetThis() const { return m_This.Lock(); }
 
 private:
@@ -65,22 +62,15 @@ private:
 // ----------------------------------------------------------------
 class FClassFactory
 {
-	enum
+	static constexpr int MAX_CLASSES = 512; // Maximum number of registered classes
+
+	using LCreateClassFunc = FClass* (*)(void);
+
+	struct LClassInfo
 	{
-		// Maximum number of registered classes
-		MAX_CLASSES = 512
+		FStringHash::LHashType m_Hash;
+		LCreateClassFunc m_pfnCreate;
 	};
-
-public:
-	typedef FClass* (*CreateClassFunc)();
-
-	struct LClassCreate
-	{
-		uint32 m_Hash;
-		CreateClassFunc m_pfnCreate;
-	};
-
-	FClassFactory();
 
 public:
 	// Returns a raw pointer to a class created from from class name
@@ -93,10 +83,10 @@ public:
 	template <typename T, typename TDeleter> static FSharedPtr<T> Create();
 
 	// Register a class to the class factory
-	static void Register(const FStringHash&, CreateClassFunc pfnCreateFunc);
+	static void Register(const FStringHash&, LCreateClassFunc pfnCreateFunc);
 
 private:
-	static LClassCreate ms_aClasses[MAX_CLASSES];
+	static LClassInfo ms_aClasses[MAX_CLASSES];
 	static int ms_nClasses;
 };
 
@@ -133,6 +123,7 @@ T* FDynamicCast(FClass* pClass)
 {
 	if (pClass != nullptr && pClass->IsClass<T>())
 		return static_cast<T*>(pClass);
+
 	return nullptr;
 }
 
@@ -146,9 +137,6 @@ T* FDynamicCast(const FClass* pClass)
 	return FDynamicCast<T>((FClass*)pClass);
 }
 
-// ----------------------------------------------------------------
-// Macros
-
 // Declare class with single inheritance
 #define F_CLASS_DECLARE(Class, SuperClass)													\
 	public:																					\
@@ -161,10 +149,10 @@ T* FDynamicCast(const FClass* pClass)
 		}																					\
 		static const FStringHash& GetClassNameHashStatic()									\
 		{																					\
-			static FStringHash Hash(#Class);												\
+			static constinit FStringHash Hash(#Class);										\
 			return Hash;																	\
 		}																					\
-		virtual bool IsClass(uint32 OtherClassHash) const override							\
+		virtual bool IsClass(const FStringHash& OtherClassHash) const override				\
 		{																					\
 			if (OtherClassHash == Class::GetClassNameHashStatic())							\
 				return true;																\
@@ -188,10 +176,10 @@ T* FDynamicCast(const FClass* pClass)
 		}																					\
 		static const FStringHash& GetClassNameHashStatic()									\
 		{																					\
-			static FStringHash Hash(#Class);												\
+			static constinit FStringHash Hash(#Class);										\
 			return Hash;																	\
 		}																					\
-		virtual bool IsClass(uint32 OtherClassHash) const override							\
+		virtual bool IsClass(const FStringHash& OtherClassHash) const override				\
 		{																					\
 			if (OtherClassHash == Class::GetClassNameHashStatic())							\
 				return true;																\
@@ -213,7 +201,8 @@ T* FDynamicCast(const FClass* pClass)
 	{																						\
 		FClassRegister_##Class()															\
 		{																					\
-			FClassFactory::Register(#Class, FClassCreate_##Class);							\
+			constexpr FStringHash ClassHash(#Class);										\
+			FClassFactory::Register(ClassHash, FClassCreate_##Class);						\
 		}																					\
 	} g_ClassRegister_##Class;
 
@@ -225,8 +214,10 @@ T* FDynamicCast(const FClass* pClass)
 	{																						\
 		FClassRegister_##Class()															\
 		{																					\
-			FClassFactory::Register(Tag, FClassCreate_##Class);								\
-			FClassFactory::Register(#Class, FClassCreate_##Class);							\
+			constexpr FStringHash TagHash(Tag);												\
+			constexpr FStringHash ClassHash(#Class);										\
+			FClassFactory::Register(TagHash, FClassCreate_##Class);							\
+			FClassFactory::Register(ClassHash, FClassCreate_##Class);						\
 		}																					\
 	} g_ClassRegister_##Class;
 
@@ -240,6 +231,3 @@ T* FDynamicCast(const FClass* pClass)
 			FClassReference_##Class();														\
 		}																					\
 	} g_ClassReferencer_##Class;
-
-// Does not really belong here anymore
-#define F_TYPEHASH(Type) FHash32(#Type)

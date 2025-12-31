@@ -8,24 +8,32 @@
 #include <framework/base/container/string.h>
 #include "class.h"
 
-FClassFactory::LClassCreate FClassFactory::ms_aClasses[MAX_CLASSES];
+FClassFactory::LClassInfo FClassFactory::ms_aClasses[MAX_CLASSES];
 int FClassFactory::ms_nClasses = 0;
 
 // ----------------------------------------------------------------
 // Function:	CreateRaw
 // Description: N/A
 // ----------------------------------------------------------------
-FClass* FClassFactory::CreateRaw(const FStringHash& Hash)
+FClass* FClassFactory::CreateRaw(const FStringHash& StringHash)
 {
-	// FIXME: Linear search is a bad idea
-	for (int i = ms_nClasses; i--;)
+	const auto Hash = StringHash.GetHash();
+	const int iHashIndex = Hash % MAX_CLASSES;
+
+	// Linear search
+	for (int i = 0; i < MAX_CLASSES; ++i)
 	{
-		if (ms_aClasses[i].m_Hash == Hash)
-			return ms_aClasses[i].m_pfnCreate();
+		const int iClass = (iHashIndex + i) % MAX_CLASSES;
+
+		if (ms_aClasses[iClass].m_pfnCreate == nullptr)
+			break; // Not found
+
+		if (ms_aClasses[iClass].m_Hash == Hash)
+			return ms_aClasses[iClass].m_pfnCreate();
 	}
 
-#ifdef F_DEBUG
-	FLog::Error("Failed to create class '%s'", Hash.GetString().GetPtr());
+#ifdef F_STRINGHASH_DEBUG
+	FLog::Error("Failed to create class '%s'", StringHash.GetString());
 #endif
 
 	return nullptr;
@@ -35,9 +43,9 @@ FClass* FClassFactory::CreateRaw(const FStringHash& Hash)
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-FClassSP FClassFactory::Create(const FStringHash& Hash)
+FClassSP FClassFactory::Create(const FStringHash& StringHash)
 {
-	FClass* pClass = CreateRaw(Hash);
+	FClass* pClass = CreateRaw(StringHash);
 	FClassSP Class;
 
 	if (pClass)
@@ -53,15 +61,28 @@ FClassSP FClassFactory::Create(const FStringHash& Hash)
 // Function:	Register
 // Description: N/A
 // ----------------------------------------------------------------
-void FClassFactory::Register(const FStringHash& Hash, CreateClassFunc pfnCreateFunc)
+void FClassFactory::Register(const FStringHash& StringHash, LCreateClassFunc pfnCreateFunc)
 {
 	F_ASSERT(ms_nClasses < MAX_CLASSES);
-	for (int i = 0; i < ms_nClasses; i++)
-		F_ASSERT(ms_aClasses[i].m_Hash != Hash);
 
-	LClassCreate Creator;
-	Creator.m_Hash = Hash;
-	Creator.m_pfnCreate = pfnCreateFunc;
+	const auto Hash = StringHash.GetHash();
+	const int iHashIndex = Hash % MAX_CLASSES;
 
-	ms_aClasses[ms_nClasses++] = Creator;
+	// Find empty slot using linear search
+	for (int i = 0; i < MAX_CLASSES; ++i)
+	{
+		const int iClass = (iHashIndex + i) % MAX_CLASSES;
+
+		if (ms_aClasses[iClass].m_pfnCreate == nullptr)
+		{
+			ms_aClasses[iClass].m_Hash = Hash;
+			ms_aClasses[iClass].m_pfnCreate = pfnCreateFunc;
+			ms_nClasses++;
+			return;
+		}
+
+		F_ASSERT(ms_aClasses[iClass].m_Hash != Hash); // Duplicate registration or hash collision
+	}
+
+	F_BREAKPOINT; // Hash table full
 }
