@@ -81,7 +81,7 @@ public:
 #endif
 
 private:
-	uint32 m_Hash;
+	LHashType m_Hash;
 
 #ifdef F_STRINGHASH_DEBUG
 	FDebugString m_String;

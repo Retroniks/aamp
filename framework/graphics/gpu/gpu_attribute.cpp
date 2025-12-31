@@ -35,7 +35,7 @@ void FGpuAttrib::SetDefault()
 	m_BlendMode = F_GPU_BLENDMODE_REPLACE;
 	m_RasterMode = F_GPU_RASTERMODE_FILL;
 	m_Flags = 0;
-	m_Program = FStringHash(0);
+	m_Program = FStringHash();
 	m_DepthOffset = 0;
 	m_ScissorRect = 0;
 	m_StencilMask = 0xFF;

@@ -244,7 +244,7 @@ void FSelectableWidgetGroup::SelectNone(bool bInvokeEvent)
 	}
 
 	// Sent event once for the last
-	if (bInvokeEvent && m_SelectEvent && LastSelected)
+	if (bInvokeEvent && m_SelectEvent.IsSet() && LastSelected)
 		LastSelected->InvokeEvent(m_SelectEvent, new FWidgetEvent);
 }
 
@@ -306,7 +306,7 @@ void FSelectableWidgetGroup::Select(const FSharedPtr<FSelectableWidget>& Widget,
 	}
 
 	// Event
-	if (bAnyChanged && bInvokeEvent && m_SelectEvent)
+	if (bAnyChanged && bInvokeEvent && m_SelectEvent.IsSet())
 		Widget->InvokeEvent(m_SelectEvent, new FWidgetEvent);
 
 	// Safety check

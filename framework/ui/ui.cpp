@@ -264,7 +264,7 @@ void FUserInterface::RepaintAll()
 // ----------------------------------------------------------------
 bool FUserInterface::InvokeEvent(const FSharedPtr<FWidget>& Target, const FSharedPtr<FWidgetEvent>& Event)
 {
-	F_ASSERT_MSG(Event->GetName() != F_HASH32_EMPTYSTRING, "No event name set");
+	F_ASSERT_MSG(Event->GetName().IsSet(), "No event name set");
 	F_ASSERT_MSG(Event->GetSource() != nullptr, "No event source set");
 
 	const FStringHash& EventName = Event->GetName();
@@ -284,7 +284,7 @@ bool FUserInterface::InvokeEvent(const FSharedPtr<FWidget>& Target, const FShare
 	}
 
 #ifdef F_DEBUG
-	FLog::Print("[UI] Unhandled event '%s'\n", EventName.GetString().GetPtr());
+	FLog::Print("[UI] Unhandled event '%s'\n", EventName.GetString());
 #endif
 
 	return false;
@@ -345,7 +345,7 @@ bool FUserInterface::FireWidgetEvent(FWidgetEvent::LDelegate& Delegate, const FS
 #ifndef F_RELEASE
 	const fp32 ElapsedMsec = (fp32)Timer.Stop() * 1000.0f;
 	if (ElapsedMsec > TimeThresholdMsec)
-		FLog::Print("[UI] Event '%s' took %f ms to execute, consider making the event asynchronous\n", Event->GetName().GetString().GetPtr(), ElapsedMsec);
+		FLog::Print("[UI] Event '%s' took %f ms to execute, consider making the event asynchronous\n", Event->GetName().GetString(), ElapsedMsec);
 #endif
 
 	return bReturnValue;

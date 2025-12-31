@@ -232,7 +232,7 @@ bool FWidget::OnHitTest(const ivec2& Position) const
 // ----------------------------------------------------------------
 void FWidget::OnFocus()
 {
-	if (m_FocusEvent)
+	if (m_FocusEvent.IsSet())
 		InvokeEvent(m_FocusEvent, new FWidgetEvent);
 }
 
@@ -242,7 +242,7 @@ void FWidget::OnFocus()
 // ----------------------------------------------------------------
 void FWidget::OnFocusLost(const FSharedPtr<FWidget>& /*FocusedWidget*/)
 {
-	if (m_FocusLostEvent)
+	if (m_FocusLostEvent.IsSet())
 		InvokeEvent(m_FocusLostEvent, new FWidgetEvent);
 }
 
@@ -272,9 +272,10 @@ bool FWidget::InvokeEvent(const FStringHash& EventName, FWidgetEvent* pEvent)
 {
 	F_ASSERT(pEvent != nullptr);
 
-	if (EventName != F_HASH32_EMPTYSTRING)
+	FSharedPtr<FWidgetEvent> Event(pEvent);
+
+	if (EventName.IsSet())
 	{
-		FSharedPtr<FWidgetEvent> Event(pEvent);
 		Event->SetName(EventName);
 		Event->SetSource(GetThis());
 

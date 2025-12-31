@@ -26,7 +26,7 @@ void FWidgetEventHandler::Register(const FStringHash& EventName, const FWidgetEv
 {
 	F_ASSERT_MSG(!m_GlobalDelegate.m_Delegate, "A global delegate already registered");
 
-	FWidgetEventDelegate& rEventCallback = m_EventCallbacks[EventName];
+	FWidgetEventDelegate& rEventCallback = m_EventCallbacks[EventName.GetHash()];
 	rEventCallback.m_bAsync = bAsync;
 	rEventCallback.m_Delegate = Delegate;
 }
@@ -52,7 +52,7 @@ FWidgetEventDelegate* FWidgetEventHandler::FindDelegate(const FStringHash& Event
 	if (m_GlobalDelegate.m_Delegate)
 		return &m_GlobalDelegate;
 
-	auto It = m_EventCallbacks.Find(EventName);
+	auto It = m_EventCallbacks.Find(EventName.GetHash());
 	if (It.IsValid())
 		return &*It;
 	else

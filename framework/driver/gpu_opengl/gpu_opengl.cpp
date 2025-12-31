@@ -757,14 +757,14 @@ void FGpuContext_OpenGL::ReplicateAttrib(const FGpuGeometry* pGeometry, const FG
 		m_CachedState.m_Program = pAttrib->m_Program;
 		m_CachedState.m_ProgramCombination = pAttrib->m_ProgramCombination;
 
-		pProgram = m_ProgramContext.GetProgram(pAttrib->m_Program, pAttrib->m_ProgramCombination);
+		pProgram = m_ProgramContext.GetProgram(pAttrib->m_Program.GetHash(), pAttrib->m_ProgramCombination);
 		m_pLastProgram = pProgram;
 		bNewShader = true;
 
 #ifdef F_DEBUG
 		if (!bForce && !pProgram)
 		{
-			FLog::Error("[OpenGLDrv] Shader '%s' not found", pAttrib->m_Program.GetString().GetPtr());
+			FLog::Error("[OpenGLDrv] Shader '%s' not found", pAttrib->m_Program.GetString());
 			return;
 		}
 #endif
