@@ -1,0 +1,452 @@
+// ----------------------------------------------------------------
+// File: stringtools.cpp
+//
+// Copyright (C) Marcus Buretorp
+// ----------------------------------------------------------------
+
+#include <cctype>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <framework/base/time/time.h>
+#include "stringtools.h"
+#include "string.h"
+
+#ifdef F_PLATFORM_WINDOWS
+#	define stricmp _stricmp
+#	define strnicmp _strnicmp
+#else
+#	define stricmp strcasecmp
+#	define strnicmp strncasecmp
+#endif
+
+// ----------------------------------------------------------------
+// Function:	IsPrint
+// Description: N/A
+// ----------------------------------------------------------------
+bool FStringTools::IsPrint(char Char)
+{
+	return std::isprint((unsigned char)Char) != 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	IsGraph
+// Description: N/A
+// ----------------------------------------------------------------
+bool FStringTools::IsGraph(char Char)
+{
+	return std::isgraph((unsigned char)Char) != 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	IsSpace
+// Description: N/A
+// ----------------------------------------------------------------
+bool FStringTools::IsSpace(char Char)
+{
+	return std::isspace((unsigned char)Char) != 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	IsAlpha
+// Description: N/A
+// ----------------------------------------------------------------
+bool FStringTools::IsAlpha(char Char)
+{
+	return std::isalpha((unsigned char)Char) != 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	IsNumeric
+// Description: N/A
+// ----------------------------------------------------------------
+bool FStringTools::IsNumeric(char Char)
+{
+	return std::isdigit((unsigned char)Char) != 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	IsAlphanumeric
+// Description: N/A
+// ----------------------------------------------------------------
+bool FStringTools::IsAlphanumeric(char Char)
+{
+	return std::isalpha((unsigned char)Char) != 0 || std::isdigit((unsigned char)Char) != 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	IsUpper
+// Description: N/A
+// ----------------------------------------------------------------
+bool FStringTools::IsUpper(char Char)
+{
+	return std::isupper((unsigned char)Char) != 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	IsLower
+// Description: N/A
+// ----------------------------------------------------------------
+bool FStringTools::IsLower(char Char)
+{
+	return std::islower((unsigned char)Char) != 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	ToUpper
+// Description: N/A
+// ----------------------------------------------------------------
+char FStringTools::ToUpper(char Char)
+{
+	return (char)std::toupper(Char);
+}
+
+// ----------------------------------------------------------------
+// Function:	ToLower
+// Description: N/A
+// ----------------------------------------------------------------
+char FStringTools::ToLower(char Char)
+{
+	return (char)std::tolower(Char);
+}
+
+// ----------------------------------------------------------------
+// Function:	ParseInt32
+// Description: N/A
+// ----------------------------------------------------------------
+int32 FStringTools::ParseInt32(const char* pStr)
+{
+	return std::atoi(pStr);
+}
+
+// ----------------------------------------------------------------
+// Function:	ParseInt64
+// Description: N/A
+// ----------------------------------------------------------------
+int64 FStringTools::ParseInt64(const char* pStr)
+{
+	return std::atoll(pStr);
+}
+
+// ----------------------------------------------------------------
+// Function:	ParseBool
+// Description: N/A
+// ----------------------------------------------------------------
+bool FStringTools::ParseBool(const char* pStr)
+{
+	F_ASSERT(pStr[0] != 0); // We don't want an empty string here
+
+	if (pStr[1] != 0)
+	{
+		if (CompareCaseInsensitive(pStr, "true") == 0)
+			return true;
+		if (CompareCaseInsensitive(pStr, "false") == 0)
+			return false;
+	}
+
+	return std::atoi(pStr) != 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	ParseFloat
+// Description: N/A
+// ----------------------------------------------------------------
+fp32 FStringTools::ParseFloat(const char* pStr)
+{
+	return (fp32)std::atof(pStr);
+}
+
+// ----------------------------------------------------------------
+// Function:	Copy
+// Description: N/A
+// ----------------------------------------------------------------
+void FStringTools::Copy(char* pDest, const char* pSrc, int BufferSize)
+{
+	std::strncpy(pDest, pSrc, BufferSize);
+}
+
+// ----------------------------------------------------------------
+// Function:	Concat
+// Description: N/A
+// ----------------------------------------------------------------
+void FStringTools::Concat(char* pDest, const char* pSrc, int BufferSize)
+{
+	std::strncat(pDest, pSrc, BufferSize);
+}
+
+// ----------------------------------------------------------------
+// Function:	Find
+// Description: N/A
+// ----------------------------------------------------------------
+int FStringTools::Find(const char* pStr, char ToFind)
+{
+	const char* pRes = std::strchr(pStr, ToFind);
+
+	if (pRes)
+		return int(pRes - pStr);
+
+	return F_STRING_INVALID_POSITION;
+}
+
+// ----------------------------------------------------------------
+// Function:	Find
+// Description: N/A
+// ----------------------------------------------------------------
+int FStringTools::Find(const char* pStr, const char* pToFind)
+{
+	const char* pRes = std::strstr(pStr, pToFind);
+
+	if (pRes)
+		return int(pRes - pStr);
+
+	return F_STRING_INVALID_POSITION;
+}
+
+// ----------------------------------------------------------------
+// Function:	FindReverse
+// Description: N/A
+// ----------------------------------------------------------------
+int FStringTools::FindReverse(const char* pStr, char ToFind)
+{
+	const char* pRes = std::strrchr(pStr, ToFind);
+
+	if (pRes)
+		return int(pRes - pStr);
+
+	return F_STRING_INVALID_POSITION;
+}
+
+// ----------------------------------------------------------------
+// Function:	Length
+// Description: N/A
+// ----------------------------------------------------------------
+int FStringTools::Length(const char* pSrc)
+{
+	return (int)std::strlen(pSrc);
+}
+
+// ----------------------------------------------------------------
+// Function:	Compare
+// Description: N/A
+// ----------------------------------------------------------------
+int FStringTools::Compare(const char* pStr0, const char* pStr1)
+{
+	return std::strcmp(pStr0, pStr1);
+}
+
+// ----------------------------------------------------------------
+// Function:	Compare
+// Description: N/A
+// ----------------------------------------------------------------
+int FStringTools::Compare(const char* pStr0, const char* pStr1, int Max)
+{
+	return std::strncmp(pStr0, pStr1, Max);
+}
+
+// ----------------------------------------------------------------
+// Function:	CompareCaseInsensitive
+// Description: N/A
+// ----------------------------------------------------------------
+int FStringTools::CompareCaseInsensitive(const char* pStr0, const char* pStr1)
+{
+	return stricmp(pStr0, pStr1);
+}
+
+// ----------------------------------------------------------------
+// Function:	CompareCaseInsensitive
+// Description: N/A
+// ----------------------------------------------------------------
+int FStringTools::CompareCaseInsensitive(const char* pStr0, const char* pStr1, int Max)
+{
+	return strnicmp(pStr0, pStr1, Max);
+}
+
+// ----------------------------------------------------------------
+// Function:	Format
+// Description: N/A
+// ----------------------------------------------------------------
+int FStringTools::Format(char* pDest, int BufferSize, const char* pFormat, ...)
+{
+	va_list ArgList;
+	va_start(ArgList, pFormat);
+	const int nWritten = std::vsnprintf(pDest, BufferSize, pFormat, ArgList);
+	va_end(ArgList);
+	return nWritten;
+}
+
+// ----------------------------------------------------------------
+// Function:	FormatArgList
+// Description: N/A
+// ----------------------------------------------------------------
+int FStringTools::FormatArgList(char* pDest, int BufferSize, const char* pFormat, va_list ArgList)
+{
+	return std::vsnprintf(pDest, BufferSize, pFormat, ArgList);
+}
+
+// ----------------------------------------------------------------
+// Function:	Parse
+// Description: N/A
+// ----------------------------------------------------------------
+int FStringTools::Parse(const char* pStr, const char* pFormat, ...)
+{
+	va_list ArgList;
+	va_start(ArgList, pFormat);
+	const int ReturnValue = std::vsscanf(pStr, pFormat, ArgList);
+	va_end(ArgList);
+	return ReturnValue;
+}
+
+// ----------------------------------------------------------------
+// Function:	ParseArgList
+// Description: N/A
+// ----------------------------------------------------------------
+int FStringTools::ParseArgList(const char* pStr, const char* pFormat, va_list ArgList)
+{
+	return std::vsscanf(pStr, pFormat, ArgList);
+}
+
+// ----------------------------------------------------------------
+// Function:	FormatThousands
+// Description: N/A
+// ----------------------------------------------------------------
+FString FStringTools::FormatThousands(int64 Number, char ThousandsSymbol)
+{
+	FString Str;
+
+	if (Number < 0) {
+		Str += '-';
+		Str += FStringTools::FormatThousands(-Number);
+		return Str;
+	}
+	if (Number < 1000) {
+		Str.Format("%d", Number);
+		return Str;
+	}
+
+	Str += FStringTools::FormatThousands(Number / 1000);
+	Str += FStringFormat("%c%03d", ThousandsSymbol, Number % 1000);
+
+	return Str;
+}
+
+// ----------------------------------------------------------------
+// Function:	FormatSizeAutomatic
+// Description: Format bytes into kibi, mibi and gibi-bytes
+// ----------------------------------------------------------------
+FString FStringTools::FormatSizeAutomatic(uint64 Bytes)
+{
+	const char* ppUnits[] = { "B", "KiB", "MiB", "GiB", nullptr };
+	fp64 Size = fp64(Bytes);
+	int iUnit = 0;
+
+	while (Size > 1024.0 && ppUnits[iUnit + 1] != nullptr)
+	{
+		Size /= 1024.0;
+		iUnit++;
+	}
+
+	if (iUnit == 0)
+		return FStringFormat("%i %s", (int)Bytes, ppUnits[iUnit]);
+	else
+		return FStringFormat("%.2f %s", Size, ppUnits[iUnit]);
+}
+
+// ----------------------------------------------------------------
+// Function:	FormatTimeAutomatic
+// Description: N/A
+// ----------------------------------------------------------------
+FString FStringTools::FormatTimeAutomatic(const FTime& ElapsedTime)
+{
+	if (ElapsedTime < 1.0)
+	{
+		// Miliseconds
+		return FStringFormat("%i milliseconds", int(ElapsedTime * 1000.0 + 0.5));
+	}
+	else if (ElapsedTime < 60.0)
+	{
+		// Seconds
+		return FStringFormat("%.02f seconds", ElapsedTime);
+	}
+	else if (ElapsedTime < 3600.0)
+	{
+		// Minutes
+		return FStringFormat("%i minutes %i seconds", int(ElapsedTime) / 60, int(ElapsedTime) % 60);
+	}
+	else
+	{
+		// Hours
+		return FStringFormat("%i hours %i minutes %i seconds", int(ElapsedTime) / 3600, int(ElapsedTime) / 60 % 60, int(ElapsedTime) % 60);
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	ExpandEnvironmentVariables
+// Description: N/A
+// ----------------------------------------------------------------
+FString FStringTools::ExpandEnvironmentVariables(const FString& In)
+{
+	FString Out;
+	int FindStart = 0;
+
+	while (true)
+	{
+		const int EnvStart = In.Find('%', FindStart);
+		const int EnvEnd = In.Find('%', EnvStart + 1);
+		if (EnvStart != -1 && EnvEnd != -1)
+		{
+			const auto EnvVariable = In.GetSubstring(EnvStart + 1, EnvEnd);
+			const char* pEnvValue = getenv(EnvVariable.GetPtr());
+
+			Out += In.GetSubstring(FindStart, EnvStart);
+			Out += pEnvValue == NULL ? "NULL" : pEnvValue;
+			FindStart = EnvEnd + 1;
+		}
+		else
+		{
+			Out += In.GetSubstring(FindStart);
+			break;
+		}
+	}
+
+	return Out;
+}
+
+// ----------------------------------------------------------------
+// Function:	MatchWildcards
+// Description: N/A
+// ----------------------------------------------------------------
+bool FStringTools::MatchWildcards(const char* pString, const char* pPattern)
+{
+	// http://www.codeproject.com/Articles/188256/A-Simple-Wildcard-Matching-Function
+
+	const char *mp = nullptr;
+	const char *cp = nullptr;
+
+	while (*pString)
+	{
+		if (*pPattern == '*')
+		{
+			if (!*++pPattern)
+				return true;
+			mp = pPattern;
+			cp = pString + 1;
+		}
+		else if (*pPattern == '?' || *pPattern == *pString)
+		{
+			pPattern++;
+			pString++;
+		}
+		else if (!cp)
+			return false;
+		else
+		{
+			pPattern = mp;
+			pString = cp++;
+		}
+	}
+
+	while (*pPattern == '*')
+		pPattern++;
+
+	return !*pPattern;
+}
