@@ -295,7 +295,7 @@ bool FProperty::SetValue(LType Type, const FString& String)
 			SetValue(String.ParseInt64());
 			break;
 		case T_FLOAT32:
-			SetValue(String.ParseFloat());
+			SetValue(String.ParseFloat32());
 			break;
 		case T_VEC2:
 		{

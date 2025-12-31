@@ -51,8 +51,10 @@ public:
 	static int64 ParseInt64(const char* pStr);
 	// Interpreters the string as an boolean value
 	static bool ParseBool(const char* pStr);
-	// Interpreters the string as an floating point value
-	static fp32 ParseFloat(const char* pStr);
+	// Interpreters the string as a 32-bit floating point value
+	static float32 ParseFloat32(const char* pStr);
+	// Interpreters the string as a 64-bit floating point value
+	static float64 ParseFloat64(const char* pStr);
 
 	// Copy c-string from pSrc to pDest
 	static void Copy(char* pDest, const char* pSrc, int BufferSize);

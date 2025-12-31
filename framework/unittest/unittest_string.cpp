@@ -288,7 +288,7 @@ static int FUnitTest_FString()
 			return __LINE__;
 
 		Str = "3.14159";
-		fp32 f = Str.ParseFloat();
+		fp32 f = Str.ParseFloat32();
 		if (f < 3.14f || f > 3.15f)
 			return __LINE__;
 

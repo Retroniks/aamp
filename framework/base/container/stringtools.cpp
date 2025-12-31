@@ -148,12 +148,21 @@ bool FStringTools::ParseBool(const char* pStr)
 }
 
 // ----------------------------------------------------------------
-// Function:	ParseFloat
+// Function:	ParseFloat32
 // Description: N/A
 // ----------------------------------------------------------------
-fp32 FStringTools::ParseFloat(const char* pStr)
+float32 FStringTools::ParseFloat32(const char* pStr)
 {
-	return (fp32)std::atof(pStr);
+	return float32(std::atof(pStr));
+}
+
+// ----------------------------------------------------------------
+// Function:	ParseFloat64
+// Description: N/A
+// ----------------------------------------------------------------
+float64 FStringTools::ParseFloat64(const char* pStr)
+{
+	return float64{std::atof(pStr)};
 }
 
 // ----------------------------------------------------------------

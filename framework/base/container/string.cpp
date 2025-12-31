@@ -614,12 +614,21 @@ int64 FString::ParseInt64() const
 }
 
 // ----------------------------------------------------------------
-// Function:	ParseFloat
+// Function:	ParseFloat32
 // Description: N/A
 // ----------------------------------------------------------------
-fp32 FString::ParseFloat() const
+float32 FString::ParseFloat32() const
 {
-	return FStringTools::ParseFloat(GetPtr());
+	return FStringTools::ParseFloat32(GetPtr());
+}
+
+// ----------------------------------------------------------------
+// Function:	ParseFloat64
+// Description: N/A
+// ----------------------------------------------------------------
+float64 FString::ParseFloat64() const
+{
+	return FStringTools::ParseFloat64(GetPtr());
 }
 
 // ----------------------------------------------------------------

@@ -63,12 +63,21 @@ bool FStaticString::ParseBool() const
 }
 
 // ----------------------------------------------------------------
-// Function:	ParseFloat
+// Function:	ParseFloat32
 // Description: N/A
 // ----------------------------------------------------------------
-fp32 FStaticString::ParseFloat() const
+float32 FStaticString::ParseFloat32() const
 {
-	return FStringTools::ParseFloat(m_pString);
+	return FStringTools::ParseFloat32(m_pString);
+}
+
+// ----------------------------------------------------------------
+// Function:	ParseFloat64
+// Description: N/A
+// ----------------------------------------------------------------
+float64 FStaticString::ParseFloat64() const
+{
+	return FStringTools::ParseFloat64(m_pString);
 }
 
 // ----------------------------------------------------------------

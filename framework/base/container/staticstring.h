@@ -39,8 +39,10 @@ public:
 	int64 ParseInt64() const;
 	// Interpreters the string as an boolean value
 	bool ParseBool() const;
-	// Interpreters the string as an floating point value
-	fp32 ParseFloat() const;
+	// Interpreters the string as a 32-bit floating point value
+	float32 ParseFloat32() const;
+	// Interpreters the string as a 64-bit floating point value
+	float64 ParseFloat64() const;
 
 	// Returns the number of characters in this string
 	int GetLength() const;
