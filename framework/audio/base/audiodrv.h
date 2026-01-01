@@ -7,13 +7,13 @@
 #pragma once
 
 #include <framework/base/container/string.h>
-#include <framework/driver/devicedriver.h>
 #include <framework/audio/base/mixer/mixer.h>
+#include <framework/driver/devicedriver.h>
 
 // Constants
-constexpr int F_AUDIO_DEFAULT_API	= -1;
-constexpr int F_AUDIO_DEFAULT_RATE	= 0;
-constexpr int F_AUDIO_MAX_CHANNELS	= 2;
+inline constexpr int F_AUDIO_DEFAULT_API	= -1;
+inline constexpr int F_AUDIO_DEFAULT_RATE	= 0;
+inline constexpr int F_AUDIO_MAX_CHANNELS	= 2;
 
 // ----------------------------------------------------------------
 // Struct:		FAudioApiInfo
