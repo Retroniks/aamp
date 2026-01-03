@@ -8,7 +8,6 @@
 
 #include "math.h"
 #include "vec3.h"
-#include "mat4.h"
 
 // ----------------------------------------------------------------
 // Class:		FQuaternion
@@ -19,18 +18,18 @@ class FQuaternion
 {
 public:
 	// Construct identity
-	FQuaternion() { ConstructIdentity();  }
+	F_INLINE constexpr FQuaternion() { ConstructIdentity();  }
 	// Construct from components
-	FQuaternion(T x, T y, T z, T w);
+	F_INLINE constexpr FQuaternion(T a, T b, T c, T d) : x(a), y(b), z(c), w(d) {}
 	// Construct rotation around axis
-	FQuaternion(const FVector3<T>& Axis, T Angle) { ConstructAxis(Axis, Angle); }
+	F_INLINE constexpr FQuaternion(const FVector3<T>& Axis, T Angle) { ConstructAxis(Axis, Angle); }
 
 	// Construct identity
-	void ConstructIdentity();
+	constexpr void ConstructIdentity();
 	// Construct rotation around axis
-	void ConstructAxis(const FVector3<T>& Axis, T Angle);
+	constexpr void ConstructAxis(const FVector3<T>& Axis, T Angle);
 	// Construct from X, Y and Z euler angles
-	void ConstructEuler(T AngleX, T AngleY, T AngleZ);
+	constexpr void ConstructEuler(T AngleX, T AngleY, T AngleZ);
 
 	// Negate
 	void Negate();
@@ -38,25 +37,23 @@ public:
 	void Normalize();
 
 	// Returns the magnitude
-	T GetMagnitude() const { return FMath::Sqrt(x*x + y*y + z*z + w*w); }
+	F_INLINE T GetMagnitude() const { return FMath::Sqrt(x*x + y*y + z*z + w*w); }
 	// Returns the conjugate
-	FQuaternion<T> GetConjugate() const { return FQuaternion<T>(-x, -y, -z, w); }
-	// Returns a 4x4 matrix with the same transform
-	FMatrix4x4<T> GetMatrix() const;
+	F_INLINE FQuaternion<T> GetConjugate() const { return FQuaternion<T>(-x, -y, -z, w); }
 
 	// Addition
-	FQuaternion<T> operator + (const FQuaternion<T>& q) const { return FQuaternion<T>(x + q.x, y + q.y, z + q.z, w + q.w); }
+	F_INLINE FQuaternion<T> operator + (const FQuaternion<T>& q) const { return FQuaternion<T>(x + q.x, y + q.y, z + q.z, w + q.w); }
 	// Subtraction
-	FQuaternion<T> operator - (const FQuaternion<T>& q) const { return FQuaternion<T>(x - q.x, y - q.y, z - q.z, w - q.w); }
+	F_INLINE FQuaternion<T> operator - (const FQuaternion<T>& q) const { return FQuaternion<T>(x - q.x, y - q.y, z - q.z, w - q.w); }
 	// Multiplication
 	FQuaternion<T> operator * (const FQuaternion<T>&) const;
 	// Transform a 3-component vector
 	FVector3<T> operator * (const FVector3<T>&) const;
 
 	// Scalar multiplication
-	friend FQuaternion<T> operator * (const FQuaternion<T>& q, T v) { return FQuaternion<T>(q.x * v, q.y * v, q.z * v, q.w * v); }
+	F_INLINE friend FQuaternion<T> operator * (const FQuaternion<T>& q, T v) { return FQuaternion<T>(q.x * v, q.y * v, q.z * v, q.w * v); }
 	// Scalar multiplication
-	friend FQuaternion<T> operator * (T v, const FQuaternion<T>& q) { return FQuaternion<T>(q.x * v, q.y * v, q.z * v, q.w * v); }
+	F_INLINE friend FQuaternion<T> operator * (T v, const FQuaternion<T>& q) { return FQuaternion<T>(q.x * v, q.y * v, q.z * v, q.w * v); }
 
 	// Dot product
 	static T Dot(const FQuaternion<T>&, const FQuaternion<T>&);
@@ -65,28 +62,16 @@ public:
 	// Normalize
 	static FQuaternion<T> Normalize(const FQuaternion<T>&);
 
+public:
 	T x,y,z,w;
 };
-
-// ----------------------------------------------------------------
-// Function:	FQuaternion
-// Description: N/A
-// ----------------------------------------------------------------
-template <typename T>
-FQuaternion<T>::FQuaternion(T x, T y, T z, T w)
-{
-	this->x = x;
-	this->y = y;
-	this->z = z;
-	this->w = w;
-}
 
 // ----------------------------------------------------------------
 // Function:	ConstructIdentity
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-void FQuaternion<T>::ConstructIdentity()
+F_INLINE constexpr void FQuaternion<T>::ConstructIdentity()
 {
 	x = y = z = 0;
 	w = 1;
@@ -97,12 +82,12 @@ void FQuaternion<T>::ConstructIdentity()
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-void FQuaternion<T>::ConstructAxis(const FVector3<T>& Axis, T Angle)
+F_INLINE constexpr void FQuaternion<T>::ConstructAxis(const FVector3<T>& Axis, T Angle)
 {
 	T Sin;
 	T Cos;
 
-	FMath::SinCos(Angle * 0.5f, Sin, Cos);
+	FMath::SinCos(Angle * T(0.5), Sin, Cos);
 
 	x = Axis.x * Sin;
 	y = Axis.y * Sin;
@@ -115,9 +100,9 @@ void FQuaternion<T>::ConstructAxis(const FVector3<T>& Axis, T Angle)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-void FQuaternion<T>::ConstructEuler(T AngleX, T AngleY, T AngleZ)
+F_INLINE constexpr void FQuaternion<T>::ConstructEuler(T AngleX, T AngleY, T AngleZ)
 {
-	const T a[3] = { AngleX*0.5f, AngleY*0.5f, AngleZ*0.5f };
+	const T a[3] = { AngleX * T(0.5), AngleY * T(0.5), AngleZ * T(0.5) };
 
 	const FQuaternion<T> Rx(FMath::Sin(a[0]), 0, 0, FMath::Cos(a[0]));
 	const FQuaternion<T> Ry(0, FMath::Sin(a[1]), 0, FMath::Cos(a[1]));
@@ -131,7 +116,7 @@ void FQuaternion<T>::ConstructEuler(T AngleX, T AngleY, T AngleZ)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-void FQuaternion<T>::Negate()
+F_INLINE void FQuaternion<T>::Negate()
 {
 	x = -x;
 	y = -y;
@@ -144,52 +129,15 @@ void FQuaternion<T>::Negate()
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-void FQuaternion<T>::Normalize()
+F_INLINE void FQuaternion<T>::Normalize()
 {
-	const T InvMag = 1 / GetMagnitude();
-	x *= InvMag;
-	y *= InvMag;
-	z *= InvMag;
-	w *= InvMag;
-}
+	const T MagnitudeRcp = T(1) / GetMagnitude();
+	F_ASSERT(MagnitudeRcp > T(0));
 
-// ----------------------------------------------------------------
-// Function:	GetMatrix
-// Description: N/A
-// ----------------------------------------------------------------
-template <typename T>
-FMatrix4x4<T> FQuaternion<T>::GetMatrix() const
-{
-	const T xx = x * x;
-	const T xy = x * y;
-	const T xz = x * z;
-	const T xw = x * w;
-	const T yy = y * y;
-	const T yz = y * z;
-	const T yw = y * w;
-	const T zz = z * z;
-	const T zw = z * w;
-
-	FMatrix4x4<T> M;
-
-	M[0][0] = 1 - 2 * ( yy + zz );
-	M[1][0] =     2 * ( xy - zw );
-	M[2][0] =     2 * ( xz + yw );
-	M[3][0] = 0;
-	M[0][1] =     2 * ( xy + zw );
-	M[1][1] = 1 - 2 * ( xx + zz );
-	M[2][1] =     2 * ( yz - xw );
-	M[3][1] = 0;
-	M[0][2] =     2 * ( xz - yw );
-	M[1][2] =     2 * ( yz + xw );
-	M[2][2] = 1 - 2 * ( xx + yy );
-	M[3][2] = 0;
-	M[0][3] = 0;
-	M[1][3] = 0;
-	M[2][3] = 0;
-	M[3][3] = 1;
-
-	return M;
+	x *= MagnitudeRcp;
+	y *= MagnitudeRcp;
+	z *= MagnitudeRcp;
+	w *= MagnitudeRcp;
 }
 
 // ----------------------------------------------------------------
@@ -197,13 +145,13 @@ FMatrix4x4<T> FQuaternion<T>::GetMatrix() const
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-FQuaternion<T> FQuaternion<T>::operator * (const FQuaternion<T>& q) const
+F_INLINE FQuaternion<T> FQuaternion<T>::operator * (const FQuaternion<T>& q) const
 {
 	return FQuaternion<T>(
-		w*q.x + x*q.w	+ y*q.z - z*q.y,
-		w*q.y + y*q.w	+ z*q.x - x*q.z,
-		w*q.z + z*q.w	+ x*q.y - y*q.x,
-		w*q.w - x*q.x	- y*q.y - z*q.z
+		w*q.x + x*q.w + y*q.z - z*q.y,
+		w*q.y + y*q.w + z*q.x - x*q.z,
+		w*q.z + z*q.w + x*q.y - y*q.x,
+		w*q.w - x*q.x - y*q.y - z*q.z
 	);
 }
 
@@ -212,11 +160,11 @@ FQuaternion<T> FQuaternion<T>::operator * (const FQuaternion<T>& q) const
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-FVector3<T> FQuaternion<T>::operator * (const FVector3<T>& v) const
+F_INLINE FVector3<T> FQuaternion<T>::operator * (const FVector3<T>& v) const
 {
-	const T VScale = 2 * (x*v.x + y*v.y + z*v.z);
-	const T CScale = 2 * w;
-	const T PScale = CScale * w - 1;
+	const T VScale = T(2) * (x*v.x + y*v.y + z*v.z);
+	const T CScale = T(2) * w;
+	const T PScale = CScale * w - T(1);
 
 	return FVector3<T>(
 		PScale*v.x + VScale*x + CScale*(y*v.z - z*v.y),
@@ -230,7 +178,7 @@ FVector3<T> FQuaternion<T>::operator * (const FVector3<T>& v) const
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-T FQuaternion<T>::Dot(const FQuaternion<T>& a, const FQuaternion<T>& b)
+F_INLINE T FQuaternion<T>::Dot(const FQuaternion<T>& a, const FQuaternion<T>& b)
 {
 	return a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w;
 }
@@ -240,7 +188,7 @@ T FQuaternion<T>::Dot(const FQuaternion<T>& a, const FQuaternion<T>& b)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-FQuaternion<T> FQuaternion<T>::Negate(const FQuaternion<T>& q)
+F_INLINE FQuaternion<T> FQuaternion<T>::Negate(const FQuaternion<T>& q)
 {
 	auto Temp = q;
 	Temp.Negate();
@@ -252,7 +200,7 @@ FQuaternion<T> FQuaternion<T>::Negate(const FQuaternion<T>& q)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-FQuaternion<T> FQuaternion<T>::Normalize(const FQuaternion<T>& q)
+F_INLINE FQuaternion<T> FQuaternion<T>::Normalize(const FQuaternion<T>& q)
 {
 	auto Temp = q;
 	Temp.Normalize();

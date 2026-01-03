@@ -11,6 +11,7 @@
 #include "vec2.h"
 #include "vec3.h"
 #include "mat4.h"
+#include "quaternion.h"
 
 template <typename T> class FPlane;
 
@@ -35,11 +36,6 @@ struct FLineIntersection
 class FVectorMath
 {
 public:
-	// Returns the world-space forward, right, and up vectors from a view matrix
-	static void GetCameraVectors(const mat4& ViewMat, vec3& rFwd, vec3& rRight, vec3& rUp);
-	// Returns the euler angles of an rotation matrix
-	static void GetMatrixEulerAngles(const mat4& Mat, fp32& rAngleX, fp32& rAngleY, fp32& rAngleZ);
-
 	// Look-at matrix
 	static mat4 ConstructLookAtMatrix(const vec3& View, const vec3& Up);
 	// Look-at matrix
@@ -48,6 +44,9 @@ public:
 	static mat4 ConstructOrthographicProjectionMatrix(fp32 XMin, fp32 XMax, fp32 YMin, fp32 YMax, fp32 ZMin, fp32 ZMax);
 	// Perspective projection matrix
 	static mat4 ConstructPerspectiveProjectionMatrix(fp32 FieldOfView, fp32 Aspect, fp32 Near, fp32 Far);
+
+	// Converts a quaternion to a 4x4 rotation matrix
+	template <typename T> static FMatrix4x4<T> ConvertQuaternionToMatrix4x4(const FQuaternion<T>& Quat);
 
 	// Computes the areal or barycentric coordinates within a triangle where w0 + w1 + w2 == 1
 	template <typename T> static bool ComputeArealCoordinates(const FVector2<T>& p0, const FVector2<T>& p1, const FVector2<T>& p2, const FVector2<T>& p, T& w0, T& w1, T& w2, T eps = 0);
@@ -63,6 +62,10 @@ public:
 	// Returns true if the two 2D convex polygons are overlapping
 	template <typename T> static bool IntersectPolygonPolygon2D(const FVector2<T>* pVerticesA, int nVerticesA, const FVector2<T>* pVerticesB, int nVerticesB, T Epsilon = 0);
 
+	// Returns the world-space forward, right, and up vectors from a view matrix
+	static void GetCameraVectors(const mat4& ViewMat, vec3& rFwd, vec3& rRight, vec3& rUp);
+	// Returns the euler angles of an rotation matrix
+	static void GetMatrixEulerAngles(const mat4& Mat, fp32& rAngleX, fp32& rAngleY, fp32& rAngleZ);
 	// Returns the angle between two 2-dimensional vectors
 	template <typename T> static T GetAngle(const FVector2<T>& u, const FVector2<T>& v);
 	// Returns the angle between two 3-dimensional vectors
@@ -74,6 +77,45 @@ private:
 	// Helper function for IntersectPolygonPolygon2D
 	template <typename T> static FInterval<T> ProjectPolygon2D(const FVector2<T>* pVertices, int nVertices, const FVector2<T>& Axis);
 };
+
+// ----------------------------------------------------------------
+// Function:	ConvertQuaternionToMatrix4x4
+// Description: N/A
+// ----------------------------------------------------------------
+template<typename T>
+F_INLINE FMatrix4x4<T> FVectorMath::ConvertQuaternionToMatrix4x4(const FQuaternion<T>& Quat)
+{
+	const T xx = Quat.x * Quat.x;
+	const T xy = Quat.x * Quat.y;
+	const T xz = Quat.x * Quat.z;
+	const T xw = Quat.x * Quat.w;
+	const T yy = Quat.y * Quat.y;
+	const T yz = Quat.y * Quat.z;
+	const T yw = Quat.y * Quat.w;
+	const T zz = Quat.z * Quat.z;
+	const T zw = Quat.z * Quat.w;
+
+	FMatrix4x4<T> M;
+
+	M[0][0] = T(1) - T(2) * (yy + zz);
+	M[1][0] = T(2) * (xy - zw);
+	M[2][0] = T(2) * (xz + yw);
+	M[3][0] = T(0);
+	M[0][1] = T(2) * (xy + zw);
+	M[1][1] = T(1) - T(2) * (xx + zz);
+	M[2][1] = T(2) * (yz - xw);
+	M[3][1] = T(0);
+	M[0][2] = T(2) * (xz - yw);
+	M[1][2] = T(2) * (yz + xw);
+	M[2][2] = T(1) - T(2) * (xx + yy);
+	M[3][2] = T(0);
+	M[0][3] = T(0);
+	M[1][3] = T(0);
+	M[2][3] = T(0);
+	M[3][3] = T(1);
+
+	return M;
+}
 
 // ----------------------------------------------------------------
 // Function:	ComputeArealCoordinates
