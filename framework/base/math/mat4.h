@@ -7,7 +7,6 @@
 #pragma once
 
 #include <framework/base/base.h>
-#include <framework/base/memory/memory.h>
 #include "numericlimits.h"
 #include "vec3.h"
 #include "vec4.h"
