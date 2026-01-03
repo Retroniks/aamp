@@ -33,11 +33,11 @@ namespace FMath
 	// Absolute value
 	F_INLINE fp64 Abs(fp64 x) { return std::abs(x); }
 	// Returns the sign
-	F_INLINE int Sign(int x) { return x >= 0 ? 1 : -1; }
+	F_INLINE constexpr int Sign(int x) { return x >= 0 ? 1 : -1; }
 	// Returns the sign
-	F_INLINE fp32 Sign(fp32 x) { return x >= 0.0f ? 1.0f : -1.0f; }
+	F_INLINE constexpr fp32 Sign(fp32 x) { return x >= 0.0f ? 1.0f : -1.0f; }
 	// Returns the sign
-	F_INLINE fp64 Sign(fp64 x) { return x >= 0.0 ? 1.0 : -1.0; }
+	F_INLINE constexpr fp64 Sign(fp64 x) { return x >= 0.0 ? 1.0 : -1.0; }
 	// Returns true if sign bit is set
 	F_INLINE bool SignBit(fp32 x) { return std::signbit(x); }
 	// Returns true if sign bit is set
@@ -78,9 +78,9 @@ namespace FMath
 	// Returns 1 - fractional part
 	template <typename T> F_INLINE T FracReverse(const T x) { return T(1.0) - FMath::Frac(x); }
 	// Ceil to the next highest power of 2 for a 32-bit integer
-	template <FConcept::Unsigned T> F_INLINE T CeilPowerOfTwo(T x) { return std::bit_ceil(x); }
+	template <FConcept::Unsigned T> F_INLINE constexpr T CeilPowerOfTwo(T x) { return std::bit_ceil(x); }
 	// Floor to the next lower power of 2 for a 32-bit integer
-	template <FConcept::Unsigned T> F_INLINE T FloorPowerOfTwo(T x) { return std::bit_floor(x); }
+	template <FConcept::Unsigned T> F_INLINE constexpr T FloorPowerOfTwo(T x) { return std::bit_floor(x); }
 
 	// ----------------------------------------------------------------
 	// Comparison
@@ -135,23 +135,23 @@ namespace FMath
 	// Base 10 logarithm
 	uint32 Log10(uint32 x);
 	// Returns true if the specified integer is a power-of-two
-	F_INLINE bool IsPowerOfTwo(int x) { return x && !(x & (x - 1)); }
+	F_INLINE constexpr bool IsPowerOfTwo(int x) { return x && !(x & (x - 1)); }
 	// Floating-point modulo
 	F_INLINE fp32 Modulo(fp32 x, fp32 y) { return std::fmod(x, y); }
 	// Floating-point modulo
 	F_INLINE fp64 Modulo(fp64 x, fp64 y) { return std::fmod(x, y); }
 	// 1/x
-	template <typename T> constexpr F_INLINE T Rcp(T v) { return T(1) / v; }
+	template <typename T> F_INLINE constexpr T Rcp(T v) { return T(1) / v; }
 	// Square
-	template <typename T> constexpr F_INLINE T Square(T v) { return v * v; }
+	template <typename T> F_INLINE constexpr T Square(T v) { return v * v; }
 
 	// ----------------------------------------------------------------
 	// Trigonometry
 
 	// Returns both sine and cosine of x, expressed in radians
-	F_INLINE void SinCos(fp32, fp32& rSin, fp32& rCos);
+	void SinCos(fp32, fp32& rSin, fp32& rCos);
 	// Returns both sine and cosine of x, expressed in radians
-	F_INLINE void SinCos(fp64, fp64& rSin, fp64& rCos);
+	void SinCos(fp64, fp64& rSin, fp64& rCos);
 
 	// Returns the sine of x, expressed in radians
 	F_INLINE fp32 Sin(fp32 x) { return std::sin(x); }
@@ -194,30 +194,30 @@ namespace FMath
 	F_INLINE fp64 ATan2(fp64 x, fp64 y) { return std::atan2(y, x); }
 
 	// Degrees to radians
-	template <typename T> constexpr F_INLINE T DegToRad(T Deg) { return Deg * T(0.01745329251); }
+	template <typename T> F_INLINE constexpr T DegToRad(T Deg) { return Deg * T(0.01745329251); }
 	// Radians to degrees
-	template <typename T> constexpr F_INLINE T RadToDeg(T Rad) { return Rad * T(57.29577951); }
+	template <typename T> F_INLINE constexpr T RadToDeg(T Rad) { return Rad * T(57.29577951); }
 
 	// ----------------------------------------------------------------
 	// Interpolation
 
 	// Linear interpolation
-	template <typename T1, typename T2> F_INLINE T1 Lerp(const T1& a, const T1& b, T2 t);
+	template <typename T1, typename T2> constexpr T1 Lerp(const T1& a, const T1& b, T2 t);
 
 	// Returns 1 if the Value parameter is greater than or equal to the Edge parameter, otherwise 0
-	template <typename T> F_INLINE T Step(T Edge, T Value);
+	template <typename T> constexpr T Step(T Edge, T Value);
 	// Returns 0 for values less than Min and 1 for values greater than Max. For other values a Sin curve between 0 and 1 is used
-	template <typename T> F_INLINE T SinStep(T Min, T Max, T Value);
+	template <typename T> T SinStep(T Min, T Max, T Value);
 	// Returns 0 for values less than Min and 1 for values greater than Max. For other values a boing-like curve is used. This curve goes beyond 1
-	template <typename T> F_INLINE T BoingStep(T Min, T Max, T Value);
+	template <typename T> T BoingStep(T Min, T Max, T Value);
 	// Returns 0 for values less than Min and 1 for values greater than Max. For other values a smooth Hermite curve between 0 and 1 is used
-	template <typename T> F_INLINE T SmoothStep(T Min, T Max, T Value);
+	template <typename T> constexpr T SmoothStep(T Min, T Max, T Value);
 	// Returns 0 for values less than Min and 1 for values greater than Max. For other values Ken Perlins improved smooth step function is used which has zero 1st and 2nd order derivatives at x=0 and x=1
-	template <typename T> F_INLINE T SmootherStep(T Min, T Max, T Value);
+	template <typename T> constexpr T SmootherStep(T Min, T Max, T Value);
 	// Returns 0 for values less than Min and 1 for values greater than Max. TBA
-	template <typename T> F_INLINE T EaseStep(T Min, T Max, T Value, T EaseIn, T EaseOut);
+	template <typename T> constexpr T EaseStep(T Min, T Max, T Value, T EaseIn, T EaseOut);
 	// Returns 0 for values less than Min and 1 for values greater than Max. TBA
-	template <typename T> F_INLINE T EaserStep(T Min, T Max, T Value, T EaseIn, T EaseOut);
+	template <typename T> constexpr T EaserStep(T Min, T Max, T Value, T EaseIn, T EaseOut);
 };
 
 // ----------------------------------------------------------------
@@ -245,7 +245,7 @@ F_INLINE void FMath::SinCos(fp64 x, fp64& rSin, fp64& rCos)
 // Description: Linear interpolation
 // ----------------------------------------------------------------
 template <typename T1, typename T2>
-F_INLINE T1 FMath::Lerp(const T1& a, const T1& b, T2 t)
+F_INLINE constexpr T1 FMath::Lerp(const T1& a, const T1& b, T2 t)
 {
 	return T1(a + t * (b - a));
 }
@@ -255,7 +255,7 @@ F_INLINE T1 FMath::Lerp(const T1& a, const T1& b, T2 t)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-F_INLINE T FMath::Step(T Edge, T Value)
+F_INLINE constexpr T FMath::Step(T Edge, T Value)
 {
 	return Value >= Edge ? T(1) : T(0);
 }
@@ -297,7 +297,7 @@ F_INLINE T FMath::BoingStep(T Min, T Max, T Value)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-F_INLINE T FMath::SmoothStep(T Min, T Max, T Value)
+F_INLINE constexpr T FMath::SmoothStep(T Min, T Max, T Value)
 {
 	if (Value <= Min)
 		return T(0);
@@ -313,7 +313,7 @@ F_INLINE T FMath::SmoothStep(T Min, T Max, T Value)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-F_INLINE T FMath::SmootherStep(T Min, T Max, T Value)
+F_INLINE constexpr T FMath::SmootherStep(T Min, T Max, T Value)
 {
 	if (Value <= Min)
 		return T(0);
@@ -329,7 +329,7 @@ F_INLINE T FMath::SmootherStep(T Min, T Max, T Value)
 // Description: 2nd degree function with continuous 1st derivative (velocity)
 // ----------------------------------------------------------------
 template <typename T>
-T FMath::EaseStep(T Min, T Max, T Value, T EaseIn, T EaseOut)
+F_INLINE constexpr T FMath::EaseStep(T Min, T Max, T Value, T EaseIn, T EaseOut)
 {
 	/*
 		f(x) = A + Bx + Cx^2
@@ -399,7 +399,7 @@ T FMath::EaseStep(T Min, T Max, T Value, T EaseIn, T EaseOut)
 // Description: 3rd degree function with continuous 2nd derivative (acceleration)
 // ----------------------------------------------------------------
 template <typename T>
-T FMath::EaserStep(T Min, T Max, T Value, T EaseIn, T EaseOut)
+F_INLINE constexpr T FMath::EaserStep(T Min, T Max, T Value, T EaseIn, T EaseOut)
 {
 	/*
 	Evaldraw script:
