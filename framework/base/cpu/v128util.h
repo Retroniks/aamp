@@ -178,11 +178,11 @@ namespace v128util
 	}
 
 	// ----------------------------------------------------------------
-	// Function:	PerspectiveDivide
+	// Function:	NormalizeW
 	// Description:	Performs perspective division by dividing all components by 
 	//				the w component. Returns (x/w, y/w, z/w, w/w).
 	// ----------------------------------------------------------------
-	F_INLINE v128 PerspectiveDivide(const v128 v)
+	F_INLINE v128 NormalizeW(const v128 v)
 	{
 		const v128 WRcp = v128::Rcp(v128::Splat(v, 3));
 		return v128::Mul(WRcp, v);

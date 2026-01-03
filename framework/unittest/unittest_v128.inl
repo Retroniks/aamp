@@ -316,8 +316,8 @@ F_NOINLINE static int UnitTest_v128()
 			return __LINE__;
 	}
 
-	// PerspectiveDivide
-	Temp = v128util::PerspectiveDivide(v128::Load(2.0f, 4.0f, 6.0f, 2.0f));
+	// NormalizeW
+	Temp = v128util::NormalizeW(v128::Load(2.0f, 4.0f, 6.0f, 2.0f));
 	if (!IsEqual(Temp, vec4(1.0f, 2.0f, 3.0f, 1.0f)))
 		return __LINE__;
 
