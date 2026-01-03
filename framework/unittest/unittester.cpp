@@ -96,7 +96,12 @@ bool FUnitTester::Run()
 		FLog::Print("]\n");
 	}
 
-	SetCursorColor(FAnsiColor::DWHITE);
+	// Print summary
+	if (nFailed > 0)
+		SetCursorColor(FAnsiColor::RED);
+	else
+		SetCursorColor(FAnsiColor::DWHITE);
+
 	FLog::Print("\n======== %i passed, %i failed ========\n\n", ms_nUnitTests - nFailed, nFailed);
 
 	if (FSystem::IsDebuggerPresent())
