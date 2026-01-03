@@ -191,13 +191,13 @@ static int TestArray()
 	{
 		TArrayType<FString> Array;
 
-		FString str1 = "First";
-		FString str2 = "Second";
-		FString str3 = "Third";
+		FString Str1 = "First";
+		FString Str2 = "Second";
+		FString Str3 = "Third";
 
-		Array.PushBack(FMove(str1));
-		Array.PushBack(FMove(str3));
-		Array.InsertAt(1, FMove(str2));
+		Array.PushBack(FMove(Str1));
+		Array.PushBack(FMove(Str3));
+		Array.InsertAt(1, FMove(Str2));
 
 		if (Array.GetNum() != 3)
 			return 15;
