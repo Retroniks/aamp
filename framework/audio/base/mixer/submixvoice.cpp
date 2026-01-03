@@ -116,7 +116,7 @@ void FSubmixVoice::Mix(const FAudioMixInfo& Context, bool bMasterSubmix)
 
 	// Get sub-mix buffer if needed
 	const bool bProcessDSP = m_DSP && m_DSP->IsEnabled();
-	const bool bApplyPostVolume = !FMath::AlmostEqual(m_VolumePost, 1.0f);
+	const bool bApplyPostVolume = !FMath::IsAlmostEqual(m_VolumePost, 1.0f);
 	const bool bUseSubmixBuffer = !bMasterSubmix && (bApplyPostVolume || bProcessDSP);
 
 	if (bUseSubmixBuffer)

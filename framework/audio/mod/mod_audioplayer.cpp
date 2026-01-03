@@ -101,7 +101,7 @@ void FModuleAudioPlayer::DumbSeek(fp32 TargetPosition)
 
 			if (bFirstIteration)
 			{
-				if (FMath::AlmostEqual(Position, TargetPosition, SmallNumber))
+				if (FMath::IsAlmostEqual(Position, TargetPosition, SmallNumber))
 					break;
 				else if (Position > TargetPosition)
 					m_Replayer.Load(pSong);

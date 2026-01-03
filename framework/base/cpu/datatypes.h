@@ -43,7 +43,6 @@ typedef uint64				FThreadId;		// Thread ID
 inline constexpr fp32 		F_FP32_PMIN{ FLT_MIN };
 inline constexpr fp32 		F_FP32_PMAX{ FLT_MAX };
 inline constexpr fp32 		F_FP32_EPSILON{ FLT_EPSILON };
-inline constexpr fp32 		F_FP32_SMALL_NUMBER{ 1e-4f };
 inline constexpr fp32		F_FP32_INF{ (fp32)DBL_MAX };
 inline constexpr fp32		F_FP32_NINF{ -(fp32)DBL_MAX };
 inline constexpr fp64 		F_FP64_PMIN{ DBL_MIN };

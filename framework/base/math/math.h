@@ -10,6 +10,7 @@
 #include <cmath>
 #include <framework/base/base.h>
 #include <framework/base/types/concepts.h>
+#include "numericlimits.h"
 
 // ----------------------------------------------------------------
 // Namespace:	FMath
@@ -85,15 +86,10 @@ namespace FMath
 	// ----------------------------------------------------------------
 	// Comparison
 
-	// Returns true the specified values are almost equal
-	F_INLINE bool AlmostEqual(fp32 a, fp32 b, fp32 Epsilon = F_FP32_SMALL_NUMBER) { return Abs(a - b) < Epsilon; }
-	// Returns true the specified values are almost equal
-	F_INLINE bool AlmostEqual(fp64 a, fp64 b, fp64 Epsilon = F_FP32_SMALL_NUMBER) { return Abs(a - b) < Epsilon; }
-
 	// Returns true if the specific value is almost zero
-	F_INLINE bool AlmostZero(fp32 a, fp32 Epsilon = F_FP32_SMALL_NUMBER) { return Abs(a) < Epsilon; }
-	// Returns true if the specifiis almost zero
-	F_INLINE bool AlmostZero(fp64 a, fp64 Epsilon = F_FP32_SMALL_NUMBER) { return Abs(a) < Epsilon; }
+	template <typename T> F_INLINE bool IsAlmostZero(T a, T Epsilon = FNumericLimits<T>::GetEpsilonNormal()) { return Abs(a) < Epsilon; }
+	// Returns true the specified values are almost equal
+	template <typename T> F_INLINE bool IsAlmostEqual(T a, T b, T Epsilon = FNumericLimits<T>::GetEpsilonNormal()) { return Abs(a - b) < Epsilon; }
 
 	// ----------------------------------------------------------------
 	// Arithmetic
