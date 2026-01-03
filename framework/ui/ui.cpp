@@ -345,7 +345,7 @@ bool FUserInterface::FireWidgetEvent(FWidgetEvent::LDelegate& Delegate, const FS
 #ifndef F_RELEASE
 	const fp32 ElapsedMsec = (fp32)Timer.Stop() * 1000.0f;
 	if (ElapsedMsec > TimeThresholdMsec)
-		FLog::Print("[UI] Event '%s' took %f ms to execute, consider making the event asynchronous\n", Event->GetName().GetString(), ElapsedMsec);
+		FLog::Print("[UI] Event '%s' took %f ms to execute, consider making the event asynchronous\n", Event->GetName(), ElapsedMsec);
 #endif
 
 	return bReturnValue;
