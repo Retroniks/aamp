@@ -1,6 +1,6 @@
 // ----------------------------------------------------------------
 // File: v128util.h
-// 
+//
 // Original implementation by Joel de Vahl and Marcus Ålind in 2009
 // https://github.com/joeldevahl/simd
 //
@@ -15,7 +15,7 @@ namespace v128util
 {
 	// ----------------------------------------------------------------
 	// Function:	Cross3
-	// Description:	Computes the cross product (vector product) of the first 
+	// Description:	Computes the cross product (vector product) of the first
 	//				3 elements of two vectors. The w component is carried from v1.
 	// ----------------------------------------------------------------
 	F_INLINE v128 Cross3(const v128 v1, const v128 v2)
@@ -33,7 +33,7 @@ namespace v128util
 	// ----------------------------------------------------------------
 	// Function:	Transpose
 	// Description:	Transposes a 4x4 Mat represented by four v128 vectors.
-	//				Input vectors are rows of the source matrix, output vectors 
+	//				Input vectors are rows of the source matrix, output vectors
 	//				are rows of the transposed matrix.
 	// ----------------------------------------------------------------
 	F_INLINE void Transpose(const v128 MatRow0, const v128 MatRow1, const v128 MatRow2, const v128 MatRow3, v128& rTransposedRow0, v128& rTransposedRow1, v128& rTransposedRow2, v128& rTransposedRow3)
@@ -51,7 +51,7 @@ namespace v128util
 
 	// ----------------------------------------------------------------
 	// Function:	Transpose
-	// Description:	Transposes a 4x4 matrix in-place. The four input vectors 
+	// Description:	Transposes a 4x4 matrix in-place. The four input vectors
 	//				are both source and destination (rows of the matrix).
 	// ----------------------------------------------------------------
 	F_INLINE void Transpose(v128& rMatRow0, v128& rMatRow1, v128& rMatRow2, v128& rMatRow3)
@@ -62,7 +62,7 @@ namespace v128util
 	// ----------------------------------------------------------------
 	// Function:	Transpose
 	// Description:	Transposes a 4x4 matrix from an array of four v128 vectors.
-	//				Input array contains rows of the source matrix, output 
+	//				Input array contains rows of the source matrix, output
 	//				vectors are rows of the transposed matrix.
 	// ----------------------------------------------------------------
 	F_INLINE void Transpose(const v128 aMatRows[4], v128& rTransposedRow0, v128& rTransposedRow1, v128& rTransposedRow2, v128& rTransposedRow3)
@@ -98,7 +98,7 @@ namespace v128util
 
 	// ----------------------------------------------------------------
 	// Function:	MatrixMultiply
-	// Description:	Multiplies two 4x4 matrices (M1 * M2). Input matrices are 
+	// Description:	Multiplies two 4x4 matrices (M1 * M2). Input matrices are
 	//				represented by their rows.
 	// ----------------------------------------------------------------
 	F_INLINE void MatrixMultiply(	const v128 Mat0Row0, const v128 Mat0Row1, const v128 Mat0Row2, const v128 Mat0Row3,
@@ -124,6 +124,38 @@ namespace v128util
 		rResultRow1 = v128::MulAdd(v128::Splat(Mat0Row1, 3), Mat1Row3, rResultRow1);
 		rResultRow2 = v128::MulAdd(v128::Splat(Mat0Row2, 3), Mat1Row3, rResultRow2);
 		rResultRow3 = v128::MulAdd(v128::Splat(Mat0Row3, 3), Mat1Row3, rResultRow3);
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	MatrixMultiplyColumns
+	// Description:	Multiplies two 4x4 matrices (M1 * M2). Input matrices are
+	//				represented by their columns (column-major storage).
+	// ----------------------------------------------------------------
+	F_INLINE void MatrixMultiplyColumns(const v128 Mat0Col0, const v128 Mat0Col1, const v128 Mat0Col2, const v128 Mat0Col3,
+										const v128 Mat1Col0, const v128 Mat1Col1, const v128 Mat1Col2, const v128 Mat1Col3,
+										v128& rResultCol0, v128& rResultCol1, v128& rResultCol2, v128& rResultCol3)
+	{
+		// For column-major: Result[i] = Mat0 * Mat1[i]
+		// Each result column is a linear combination of Mat0's columns weighted by Mat1's column elements
+		rResultCol0 = v128::Mul(v128::Splat(Mat1Col0, 0), Mat0Col0);
+		rResultCol0 = v128::MulAdd(v128::Splat(Mat1Col0, 1), Mat0Col1, rResultCol0);
+		rResultCol0 = v128::MulAdd(v128::Splat(Mat1Col0, 2), Mat0Col2, rResultCol0);
+		rResultCol0 = v128::MulAdd(v128::Splat(Mat1Col0, 3), Mat0Col3, rResultCol0);
+
+		rResultCol1 = v128::Mul(v128::Splat(Mat1Col1, 0), Mat0Col0);
+		rResultCol1 = v128::MulAdd(v128::Splat(Mat1Col1, 1), Mat0Col1, rResultCol1);
+		rResultCol1 = v128::MulAdd(v128::Splat(Mat1Col1, 2), Mat0Col2, rResultCol1);
+		rResultCol1 = v128::MulAdd(v128::Splat(Mat1Col1, 3), Mat0Col3, rResultCol1);
+
+		rResultCol2 = v128::Mul(v128::Splat(Mat1Col2, 0), Mat0Col0);
+		rResultCol2 = v128::MulAdd(v128::Splat(Mat1Col2, 1), Mat0Col1, rResultCol2);
+		rResultCol2 = v128::MulAdd(v128::Splat(Mat1Col2, 2), Mat0Col2, rResultCol2);
+		rResultCol2 = v128::MulAdd(v128::Splat(Mat1Col2, 3), Mat0Col3, rResultCol2);
+
+		rResultCol3 = v128::Mul(v128::Splat(Mat1Col3, 0), Mat0Col0);
+		rResultCol3 = v128::MulAdd(v128::Splat(Mat1Col3, 1), Mat0Col1, rResultCol3);
+		rResultCol3 = v128::MulAdd(v128::Splat(Mat1Col3, 2), Mat0Col2, rResultCol3);
+		rResultCol3 = v128::MulAdd(v128::Splat(Mat1Col3, 3), Mat0Col3, rResultCol3);
 	}
 
 	// ----------------------------------------------------------------
@@ -179,7 +211,7 @@ namespace v128util
 
 	// ----------------------------------------------------------------
 	// Function:	NormalizeW
-	// Description:	Performs perspective division by dividing all components by 
+	// Description:	Performs perspective division by dividing all components by
 	//				the w component. Returns (x/w, y/w, z/w, w/w).
 	// ----------------------------------------------------------------
 	F_INLINE v128 NormalizeW(const v128 v)

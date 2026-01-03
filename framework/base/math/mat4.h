@@ -7,6 +7,8 @@
 #pragma once
 
 #include <framework/base/base.h>
+#include <framework/base/cpu/v128.h>
+#include <framework/base/cpu/v128util.h>
 #include "numericlimits.h"
 #include "vec3.h"
 #include "vec4.h"
@@ -18,6 +20,39 @@
 template <typename T>
 class FMatrix4x4
 {
+	// Check if type supports SIMD operations
+	static constexpr bool bSupportsSIMD = std::is_same_v<T, float32>;
+
+	// ----------------------------------------------------------------
+	// Class:		LColumn
+	// Description: Basic column storage
+	// ----------------------------------------------------------------
+	template <bool bSupportsSIMD>
+	struct LColumn
+	{
+		T m[4];
+
+		F_INLINE constexpr T& operator[](int i) { return m[i]; }
+		F_INLINE constexpr const T& operator[](int i) const { return m[i]; }
+	};
+
+	// ----------------------------------------------------------------
+	// Class:		LColumn
+	// Description: Column storage with SIMD support
+	// ----------------------------------------------------------------
+	template <>
+	struct alignas(16) LColumn<true>
+	{
+		union
+		{
+			T m[4];
+			v128 v;
+		};
+
+		F_INLINE constexpr T& operator[](int i) { return m[i]; }
+		F_INLINE constexpr const T& operator[](int i) const { return m[i]; }
+	}; 
+
 public:
 	// Construct an uninitialized matrix
 	constexpr FMatrix4x4() = default;
@@ -128,9 +163,9 @@ public:
 	F_INLINE const T* GetPtr() const { return &m_c[0][0]; }
 
 	// Returns a pointer to a column specified by an index
-	F_INLINE T* operator [] (int i) { return m_c[i]; }
+	F_INLINE T* operator [] (int i) { return &m_c[i][0]; }
 	// Returns a const pointer to a column specified by an index
-	F_INLINE const T* operator [] (int i) const { return m_c[i]; }
+	F_INLINE const T* operator [] (int i) const { return &m_c[i][0]; }
 
 	// Matrix multiplication M = M*N
 	void operator *= (const FMatrix4x4<T>&);
@@ -155,8 +190,7 @@ public:
 	static constexpr FMatrix4x4<T> GetIdentity();
 
 private:
-	// 4 columns of 4 floats
-	T m_c[4][4];
+	LColumn<bSupportsSIMD> m_c[4];
 };
 
 // ----------------------------------------------------------------
@@ -853,6 +887,90 @@ template<typename T>
 F_INLINE constexpr FMatrix4x4<T> FMatrix4x4<T>::GetIdentity()
 {
 	return FMatrix4x4<T>(FVector4<T>(1, 0, 0, 0), FVector4<T>(0, 1, 0, 0), FVector4<T>(0, 0, 1, 0), FVector4<T>(0, 0, 0, 1));
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// SIMD Specialization for float32
+
+// ----------------------------------------------------------------
+// Function:	operator *
+// Description: Matrix multiplication M*N using SIMD
+// ----------------------------------------------------------------
+template <>
+F_INLINE FMatrix4x4<float32> FMatrix4x4<float32>::operator * (const FMatrix4x4<float32>& M) const
+{
+	FMatrix4x4<float32> R;
+
+	v128util::MatrixMultiplyColumns(
+		m_c[0].v, m_c[1].v, m_c[2].v, m_c[3].v,
+		M.m_c[0].v, M.m_c[1].v, M.m_c[2].v, M.m_c[3].v,
+		R.m_c[0].v, R.m_c[1].v, R.m_c[2].v, R.m_c[3].v
+	);
+
+	return R;
+}
+
+// ----------------------------------------------------------------
+// Function:	operator *
+// Description: Matrix-vector multiplication M*v using SIMD
+// ----------------------------------------------------------------
+template <>
+F_INLINE FVector4<float32> FMatrix4x4<float32>::operator * (const FVector4<float32>& v) const
+{
+	const v128 Result = v128util::TransformTransposed(m_c[0].v, m_c[1].v, m_c[2].v, m_c[3].v, v.v);
+	return FVector4<float32>(Result);
+}
+
+// ----------------------------------------------------------------
+// Function:	operator *
+// Description: Row vector-matrix multiplication v*M using SIMD
+// ----------------------------------------------------------------
+template <>
+F_INLINE FVector4<float32> operator * (const FVector4<float32>& v, const FMatrix4x4<float32>& M)
+{
+	const v128 Result = v128util::Transform(M.m_c[0].v, M.m_c[1].v, M.m_c[2].v, M.m_c[3].v, v.v);
+	return FVector4<float32>(Result);
+}
+
+// ----------------------------------------------------------------
+// Function:	operator ==
+// Description: Matrix equality comparison using SIMD
+// ----------------------------------------------------------------
+template <>
+F_INLINE bool FMatrix4x4<float32>::operator == (const FMatrix4x4<float32>& M) const
+{
+	const v128 Cmp0 = v128::CompareEQ(m_c[0].v, M.m_c[0].v);
+	const v128 Cmp1 = v128::CompareEQ(m_c[1].v, M.m_c[1].v);
+	const v128 Cmp2 = v128::CompareEQ(m_c[2].v, M.m_c[2].v);
+	const v128 Cmp3 = v128::CompareEQ(m_c[3].v, M.m_c[3].v);
+	const v128 Result = v128::And(v128::And(Cmp0, Cmp1), v128::And(Cmp2, Cmp3));
+
+	alignas(16) int32 aResult[4];
+	v128::Store_i32(Result, aResult);
+
+	return (aResult[0] & aResult[1] & aResult[2] & aResult[3]) == ~0;
+}
+
+// ----------------------------------------------------------------
+// Function:	Transpose
+// Description: Transpose matrix using SIMD
+// ----------------------------------------------------------------
+template <>
+F_INLINE void FMatrix4x4<float32>::Transpose()
+{
+	v128util::Transpose(m_c[0].v, m_c[1].v, m_c[2].v, m_c[3].v);
+}
+
+// ----------------------------------------------------------------
+// Function:	GetTranspose
+// Description: Get transposed matrix using SIMD
+// ----------------------------------------------------------------
+template <>
+F_INLINE FMatrix4x4<float32> FMatrix4x4<float32>::GetTranspose() const
+{
+	FMatrix4x4<float32> M;
+	v128util::Transpose(m_c[0].v, m_c[1].v, m_c[2].v, m_c[3].v, M.m_c[0].v, M.m_c[1].v, M.m_c[2].v, M.m_c[3].v);
+	return M;
 }
 
 // Type definitions for common vector types using GLSL style names
