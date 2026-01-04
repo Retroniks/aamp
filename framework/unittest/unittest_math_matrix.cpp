@@ -349,6 +349,44 @@ static int TestFMatrix4x4_FloatMethods()
 	if (m2[0][1] != T(3) || m2[1][0] != T(2) || m2[3][3] != T(5))
 		return __LINE__;
 
+	// Test GetDeterminant - Identity matrix
+	FMatrix4x4<T> mIdent = FMatrix4x4<T>::GetIdentity();
+	T DetIdent = mIdent.GetDeterminant();
+	if (FMath::Abs(DetIdent - T(1)) > Epsilon)
+		return __LINE__;
+
+	// Test GetDeterminant - Zero matrix
+	FMatrix4x4<T> mZero = FMatrix4x4<T>::GetZero();
+	T DetZero = mZero.GetDeterminant();
+	if (FMath::Abs(DetZero - T(0)) > Epsilon)
+		return __LINE__;
+
+	// Test GetDeterminant - Scale matrix (determinant should be product of diagonal)
+	FMatrix4x4<T> mScale;
+	mScale.ConstructScaling(FVector3<T>(T(2), T(3), T(4)));
+	T DetScale = mScale.GetDeterminant();
+	if (FMath::Abs(DetScale - T(24)) > Epsilon) // 2*3*4*1 = 24
+		return __LINE__;
+
+	// Test Determinant - Known matrix
+	FMatrix4x4<T> mTest(
+		FVector4<T>(T(1), T(0), T(2), T(-1)),
+		FVector4<T>(T(3), T(0), T(0), T(5)),
+		FVector4<T>(T(2), T(1), T(4), T(-3)),
+		FVector4<T>(T(1), T(0), T(5), T(0))
+	);
+	T DetTest = mTest.GetDeterminant();
+	// Expected determinant: 30 (calculated manually or with reference)
+	if (FMath::Abs(DetTest - T(30)) > Epsilon)
+		return __LINE__;
+
+	// Test Determinant - Rotation matrix (should be 1 or -1)
+	FMatrix4x4<T> mRot;
+	mRot.ConstructRotationZ(FMath::DegToRad(T(45)));
+	T DetRot = mRot.GetDeterminant();
+	if (FMath::Abs(FMath::Abs(DetRot) - T(1)) > Epsilon)
+		return __LINE__;
+
 	// Test Inverse for identity
 	FMatrix4x4<T> m3 = FMatrix4x4<T>::GetIdentity();
 	bool bInverted = m3.Inverse();
@@ -363,6 +401,18 @@ static int TestFMatrix4x4_FloatMethods()
 	m4[0][0] = T(2);
 	FMatrix4x4<T> m4Inv = m4.GetInverse();
 	if (FMath::Abs(m4Inv[0][0] - T(0.5)) > Epsilon)
+		return __LINE__;
+
+	// Test that Determinant matches what Inverse uses
+	FMatrix4x4<T> mDetTest;
+	mDetTest.ConstructScaling(FVector3<T>(T(2), T(3), T(4)));
+	T DetBeforeInv = mDetTest.GetDeterminant();
+	FMatrix4x4<T> mDetTestCopy = mDetTest;
+	if (!mDetTestCopy.Inverse())
+		return __LINE__;
+	T DetAfterInv = mDetTestCopy.GetDeterminant();
+	// Determinant of inverse should be 1/determinant of original
+	if (FMath::Abs(DetBeforeInv * DetAfterInv - T(1)) > Epsilon)
 		return __LINE__;
 
 	// Test InverseOrthogonal and GetInverseOrthogonal

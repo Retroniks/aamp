@@ -115,6 +115,8 @@ public:
 	// Returns true if this is an orthonormal matrix
 	bool IsOrthonormal() const;
 
+	// Calculates and returns the determinant of the matrix
+	T GetDeterminant() const;
 	// Returns the inverse
 	FMatrix4x4<T> GetInverse() const;
 	// Returns the inverse of an orthagonal matrix
@@ -656,7 +658,7 @@ bool FMatrix4x4<T>::Inverse(T Epsilon)
 		return false;
 	}
 
-	const T DeterminantRcp = T(1) / Determinant;
+	const T DeterminantRcp = FMath::Rcp(Determinant);
 
 	// remaining 2x2 sub-determinants
 	const T det2_03_01 = m_c[0][0] * m_c[3][1] - m_c[0][1] * m_c[3][0];
@@ -814,6 +816,31 @@ bool FMatrix4x4<T>::IsOrthonormal() const
 }
 
 // ----------------------------------------------------------------
+// Function:	GetDeterminant
+// Description: Calculates the determinant using cofactor expansion
+// ----------------------------------------------------------------
+template <typename T>
+F_INLINE T FMatrix4x4<T>::GetDeterminant() const
+{
+	// Calculate 2x2 sub-determinants required for 4x4 determinant
+	const T det2_01_01 = m_c[0][0] * m_c[1][1] - m_c[0][1] * m_c[1][0];
+	const T det2_01_02 = m_c[0][0] * m_c[1][2] - m_c[0][2] * m_c[1][0];
+	const T det2_01_03 = m_c[0][0] * m_c[1][3] - m_c[0][3] * m_c[1][0];
+	const T det2_01_12 = m_c[0][1] * m_c[1][2] - m_c[0][2] * m_c[1][1];
+	const T det2_01_13 = m_c[0][1] * m_c[1][3] - m_c[0][3] * m_c[1][1];
+	const T det2_01_23 = m_c[0][2] * m_c[1][3] - m_c[0][3] * m_c[1][2];
+
+	// Calculate 3x3 sub-determinants required for 4x4 determinant
+	const T det3_201_012 = m_c[2][0] * det2_01_12 - m_c[2][1] * det2_01_02 + m_c[2][2] * det2_01_01;
+	const T det3_201_013 = m_c[2][0] * det2_01_13 - m_c[2][1] * det2_01_03 + m_c[2][3] * det2_01_01;
+	const T det3_201_023 = m_c[2][0] * det2_01_23 - m_c[2][2] * det2_01_03 + m_c[2][3] * det2_01_02;
+	const T det3_201_123 = m_c[2][1] * det2_01_23 - m_c[2][2] * det2_01_13 + m_c[2][3] * det2_01_12;
+
+	// Calculate final 4x4 determinant using cofactor expansion
+	return (-det3_201_123 * m_c[3][0] + det3_201_023 * m_c[3][1] - det3_201_013 * m_c[3][2] + det3_201_012 * m_c[3][3]);
+}
+
+// ----------------------------------------------------------------
 // Function:	GetInverse
 // Description: N/A
 // ----------------------------------------------------------------
@@ -901,7 +928,7 @@ F_INLINE FMatrix4x4<float32> FMatrix4x4<float32>::operator * (const FMatrix4x4<f
 {
 	FMatrix4x4<float32> R;
 
-	v128util::MatrixMultiplyColumns(
+	v128util::ColumnMajor::MatrixMultiply(
 		m_c[0].v, m_c[1].v, m_c[2].v, m_c[3].v,
 		M.m_c[0].v, M.m_c[1].v, M.m_c[2].v, M.m_c[3].v,
 		R.m_c[0].v, R.m_c[1].v, R.m_c[2].v, R.m_c[3].v
@@ -917,7 +944,7 @@ F_INLINE FMatrix4x4<float32> FMatrix4x4<float32>::operator * (const FMatrix4x4<f
 template <>
 F_INLINE FVector4<float32> FMatrix4x4<float32>::operator * (const FVector4<float32>& v) const
 {
-	const v128 Result = v128util::TransformTransposed(m_c[0].v, m_c[1].v, m_c[2].v, m_c[3].v, v.v);
+	const v128 Result = v128util::ColumnMajor::Transform(m_c[0].v, m_c[1].v, m_c[2].v, m_c[3].v, v.v);
 	return FVector4<float32>(Result);
 }
 
@@ -928,7 +955,7 @@ F_INLINE FVector4<float32> FMatrix4x4<float32>::operator * (const FVector4<float
 template <>
 F_INLINE FVector4<float32> operator * (const FVector4<float32>& v, const FMatrix4x4<float32>& M)
 {
-	const v128 Result = v128util::Transform(M.m_c[0].v, M.m_c[1].v, M.m_c[2].v, M.m_c[3].v, v.v);
+	const v128 Result = v128util::ColumnMajor::TransformTransposed(M.m_c[0].v, M.m_c[1].v, M.m_c[2].v, M.m_c[3].v, v.v);
 	return FVector4<float32>(Result);
 }
 
@@ -976,107 +1003,26 @@ F_INLINE FMatrix4x4<float32> FMatrix4x4<float32>::GetTranspose() const
 // ----------------------------------------------------------------
 // Function:	Inverse
 // Description: Matrix inverse using SIMD for float32
-//				Reference: https://lxjk.github.io/2017/09/03/Fast-4x4-Matrix-Inverse-with-SSE-SIMD-Explained.html#_appendix_2
 // ----------------------------------------------------------------
 template <>
 F_INLINE bool FMatrix4x4<float32>::Inverse(float32 Epsilon)
 {
-	// Block matrix method for computing 4x4 matrix inverse
-	// Matrix decomposition: M = | A  B |  where A, B, C, D are 2x2 sub-matrices
-	//                           | C  D |
-
-	// Helper lambdas for 2x2 matrix operations (column major storage)
-	const auto Mat2Mul = [](v128 Vec1, v128 Vec2) -> v128
-	{
-		return v128::Add(
-			v128::Mul(Vec1, v128::Shuffle1(Vec2, 0, 0, 3, 3)),
-			v128::Mul(v128::Shuffle1(Vec1, 2, 3, 0, 1), v128::Shuffle1(Vec2, 1, 1, 2, 2))
-		);
-	};
-
-	const auto Mat2AdjMul = [](v128 Vec1, v128 Vec2) -> v128
-	{
-		return v128::Sub(
-			v128::Mul(v128::Shuffle1(Vec1, 3, 0, 3, 0), Vec2),
-			v128::Mul(v128::Shuffle1(Vec1, 2, 1, 2, 1), v128::Shuffle1(Vec2, 1, 0, 3, 2))
-		);
-	};
-
-	const auto Mat2MulAdj = [](v128 Vec1, v128 Vec2) -> v128
-	{
-		return v128::Sub(
-			v128::Mul(Vec1, v128::Shuffle1(Vec2, 3, 3, 0, 0)),
-			v128::Mul(v128::Shuffle1(Vec1, 2, 3, 0, 1), v128::Shuffle1(Vec2, 1, 1, 2, 2))
-		);
-	};
-
-	// Extract 2x2 sub-matrices from columns
-	const v128 SubA = v128::MuxLow(m_c[0].v, m_c[1].v);
-	const v128 SubC = v128::MuxHigh(m_c[0].v, m_c[1].v);
-	const v128 SubB = v128::MuxLow(m_c[2].v, m_c[3].v);
-	const v128 SubD = v128::MuxHigh(m_c[2].v, m_c[3].v);
-
-	// Calculate determinants of 2x2 sub-matrices: (|A|, |C|, |B|, |D|)
-	const v128 DetSub = v128::Sub(
-		v128::Mul(
-			v128::Shuffle2(m_c[0].v, m_c[2].v, 0, 2, 0, 2),
-			v128::Shuffle2(m_c[1].v, m_c[3].v, 1, 3, 1, 3)
-		),
-		v128::Mul(
-			v128::Shuffle2(m_c[0].v, m_c[2].v, 1, 3, 1, 3),
-			v128::Shuffle2(m_c[1].v, m_c[3].v, 0, 2, 0, 2)
-		)
+	return v128util::ColumnMajor::MatrixInverse(
+		m_c[0].v, m_c[1].v, m_c[2].v, m_c[3].v,
+		m_c[0].v, m_c[1].v, m_c[2].v, m_c[3].v,
+		v128::Scalar(Epsilon)
 	);
-	const v128 DetA = v128::Splat(DetSub, 0);
-	const v128 DetC = v128::Splat(DetSub, 1);
-	const v128 DetB = v128::Splat(DetSub, 2);
-	const v128 DetD = v128::Splat(DetSub, 3);
+}
 
-	// Compute intermediate products: D#C and A#B (adjugate multiplications)
-	const v128 DC = Mat2AdjMul(SubD, SubC);
-	const v128 AB = Mat2AdjMul(SubA, SubB);
-
-	// Compute unnormalized inverse sub-matrices
-	// X# = |D|A - B(D#C)
-	v128 X = v128::Sub(v128::Mul(DetD, SubA), Mat2Mul(SubB, DC));
-	// W# = |A|D - C(A#B)
-	v128 W = v128::Sub(v128::Mul(DetA, SubD), Mat2Mul(SubC, AB));
-	// Y# = |B|C - D(A#B)#
-	v128 Y = v128::Sub(v128::Mul(DetB, SubC), Mat2MulAdj(SubD, AB));
-	// Z# = |C|B - A(D#C)#
-	v128 Z = v128::Sub(v128::Mul(DetC, SubB), Mat2MulAdj(SubA, DC));
-
-	// Calculate determinant: |M| = |A|*|D| + |B|*|C| - tr((A#B)(D#C))
-	v128 Det = v128::Mul(DetA, DetD);
-	Det = v128::Add(Det, v128::Mul(DetB, DetC));
-
-	// Compute trace: tr((A#B)(D#C))
-	v128 Trace = v128::Mul(AB, v128::Shuffle1(DC, 0, 2, 1, 3));
-	Trace = v128::Add(Trace, v128::RotateL(Trace));
-	Trace = v128::Add(Trace, v128::RotateL2(Trace));
-	Det = v128::Sub(Det, Trace);
-
-	// Check if matrix is invertible (determinant not near zero)
-	const v128 bDetTooSmall = v128::CompareL(v128::Abs(Det), v128::Scalar(Epsilon));
-	if (v128::Extract_i32(bDetTooSmall, 0) != 0)
-		return false;
-
-	// Apply adjugate sign pattern and reciprocal determinant
-	const v128 AdjSignMask = v128::Load(1.f, -1.f, -1.f, 1.f);
-	const v128 DetRcp = v128::Div(AdjSignMask, Det);
-
-	X = v128::Mul(X, DetRcp);
-	Y = v128::Mul(Y, DetRcp);
-	Z = v128::Mul(Z, DetRcp);
-	W = v128::Mul(W, DetRcp);
-
-	// Store result with adjugate shuffle combined
-	m_c[0].v = v128::Shuffle2(X, Z, 3, 1, 3, 1);
-	m_c[1].v = v128::Shuffle2(X, Z, 2, 0, 2, 0);
-	m_c[2].v = v128::Shuffle2(Y, W, 3, 1, 3, 1);
-	m_c[3].v = v128::Shuffle2(Y, W, 2, 0, 2, 0);
-
-	return true;
+// ----------------------------------------------------------------
+// Function:	GetDeterminant
+// Description: Calculates the determinant using SIMD for float32
+// ----------------------------------------------------------------
+template <>
+F_INLINE float32 FMatrix4x4<float32>::GetDeterminant() const
+{
+	const v128 Det = v128util::ColumnMajor::MatrixDeterminant(m_c[0].v, m_c[1].v, m_c[2].v, m_c[3].v);
+	return v128::Extract(Det, 0);
 }
 
 // Type definitions for common vector types using GLSL style names
