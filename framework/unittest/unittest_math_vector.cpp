@@ -4,12 +4,12 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
+#include <type_traits>
 #include <framework/base/math/vec2.h>
 #include <framework/base/math/vec3.h>
 #include <framework/base/math/vec4.h>
 #include <framework/base/math/math.h>
 #include "unittester.h"
-#include <type_traits>
 
 // ----------------------------------------------------------------
 // Function:	TestFVector2_Construction
