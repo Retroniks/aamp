@@ -15,19 +15,24 @@
 #	undef F_CPU_SIMD_SSE
 #	undef F_CPU_SIMD_NEON
 #	include <framework/base/math/math.h>
+#elif defined F_CPU_SIMD_SSE // Intel SSE 4.1
+#	include <smmintrin.h>
+#elif defined F_CPU_SIMD_NEON // ARM NEON
+#	define F_USE_SSE2NEON_WRAPPER
+#	if defined F_USE_SSE2NEON_WRAPPER
+#		define SSE2NEON_SUPPRESS_WARNINGS
+#		include <framework/sdk/sse2neon/sse2neon.h>
+#		define F_CPU_SIMD_SSE
+#	endif
 #endif
 
-#if defined F_CPU_SIMD_SSE
-	// Intel SSE 4.1 required
-	#include <smmintrin.h>
+// Prevent undefined behavior due to ODR violations in unit tests which mix different SIMD modes
+#if defined F_CPU_SIMD_EMULATED
+	inline namespace v128emu {
+#elif defined F_CPU_SIMD_SSE
+	inline namespace v128sse {
 #elif defined F_CPU_SIMD_NEON
-	// ARM NEON
-	#define F_USE_SSE2NEON_WRAPPER
-	#if defined F_USE_SSE2NEON_WRAPPER
-		#define SSE2NEON_SUPPRESS_WARNINGS
-		#include <framework/sdk/sse2neon/sse2neon.h>
-		#define F_CPU_SIMD_SSE
-	#endif
+	inline namespace v128neon {
 #endif
 
 // ----------------------------------------------------------------
@@ -827,3 +832,5 @@ public:
 #endif
 	}
 };
+
+} // End of namespace
