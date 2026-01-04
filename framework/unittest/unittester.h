@@ -9,7 +9,8 @@
 #include <framework/base/base.h>
 #include <framework/app/consoleapplication.h>
 
-typedef int(*FUnitTestFunc)();
+// Function pointer type for unit tests
+using FUnitTestFunc = int(*)();
 
 // ----------------------------------------------------------------
 // Class:		FUnitTester
@@ -26,20 +27,21 @@ class FUnitTester : public FConsoleApplication
 	};
 
 public:
-	virtual int Main(int nArgs, const char** ppArgs) override;
-
-	// Run all tests
-	bool Run();
-
+	// Main entry
+	virtual int Main(int nArgs, const char** ppArgs) override final;
 	// Register a unit test
 	static void Register(const char* pName, FUnitTestFunc pfnUnitTest);
 
 private:
+	// Run all registered unit tests
+	bool RunAll();
+
 	static constexpr int MAX_UNITTESTS = 128;
-	static LUnitTest ms_aUnitTests[MAX_UNITTESTS];
 	static int ms_nUnitTests;
+	static LUnitTest ms_aUnitTests[MAX_UNITTESTS];
 };
 
+// Macro to register a unit test
 #define F_UNITTEST_REGISTER(Name, Function)													\
 	struct FUnitTestRegister_##Function														\
 	{																						\
@@ -47,4 +49,4 @@ private:
 		{																					\
 			FUnitTester::Register(Name, Function);											\
 		}																					\
-	} g_UnitTestRegister_##Function;
+	} g_UnitTestRegister_##Function

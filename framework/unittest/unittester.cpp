@@ -13,19 +13,22 @@ enum
 	F_UNITTEST_SWITCH_NOCOLORS
 };
 
+// Switch declarations
 const FCommandLine::LSwitchDeclaration g_SwitchDecls[] =
 {
 	{ 0, "no-colors", "Disable colored output", 0 },
 };
 
+// Command line declaration
 const FCommandLine::LDeclaration g_CommandLineDecl =
 {
 	nullptr, 0,
 	g_SwitchDecls, F_STATICARRAYLENGTH(g_SwitchDecls)
 };
 
-FUnitTester::LUnitTest FUnitTester::ms_aUnitTests[MAX_UNITTESTS];
+// Static member initialization
 int FUnitTester::ms_nUnitTests = 0;
+FUnitTester::LUnitTest FUnitTester::ms_aUnitTests[MAX_UNITTESTS];
 
 // ----------------------------------------------------------------
 // Function:	Register
@@ -42,10 +45,10 @@ void FUnitTester::Register(const char* pName, FUnitTestFunc pfnUnitTest)
 }
 
 // ----------------------------------------------------------------
-// Function:	Run
+// Function:	RunAll
 // Description: N/A
 // ----------------------------------------------------------------
-bool FUnitTester::Run()
+bool FUnitTester::RunAll()
 {
 	FLog::Print("Platform: %s\n", FSystem::GetInstance().GetInfo().m_PlatformString.GetPtr());
 	FLog::Print("Defines used: %s\n", FSystem::GetInstance().GetInfo().m_DefinesUsed.GetPtr());
@@ -68,8 +71,10 @@ bool FUnitTester::Run()
 		FLog::Print("%s", ms_aUnitTests[i].m_pName);
 
 		// Run test
-		const int ReturnCode = ms_aUnitTests[i].m_pfnRun();
+		const auto ReturnCode = ms_aUnitTests[i].m_pfnRun();
 
+		// Print result
+		SetCursorColor(FAnsiColor::DWHITE);
 		SetCursorColumn(19 + LongestName);
 		SetCursorColor(FAnsiColor::DWHITE);
 
@@ -122,9 +127,7 @@ int FUnitTester::Main(int nArgs, const char** ppArgs)
 
 	SetColoredText(CommandLine.GetSwitch(F_UNITTEST_SWITCH_NOCOLORS) == false);
 
-	Run();
-
-	return 0;
+	return RunAll() ? 0 : 1;
 }
 
 // ----------------------------------------------------------------
