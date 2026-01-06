@@ -22,11 +22,10 @@ mat4 FVectorMath::ConstructLookAtMatrix(const vec3& View, const vec3& Up)
 	const vec3 x = vec3::Normalize(vec3::Cross(View, Up));
 	const vec3 y = vec3::Cross(x, View);
 
-	mat4 M;
-	M.ConstructIdentity();
-	M.SetRowV3(0, x);
-	M.SetRowV3(1, y);
-	M.SetRowV3(2, -z);
+	mat4 M = mat4::ConstructIdentity();
+	M.SetRow3(0, x);
+	M.SetRow3(1, y);
+	M.SetRow3(2, -z);
 
 	return M;
 }
@@ -52,11 +51,11 @@ mat4 FVectorMath::ConstructOrthographicProjectionMatrix(fp32 XMin, fp32 XMax, fp
 	const fp32 DeltaYRcp = 1.0f / (YMax - YMin);
 	const fp32 DeltaZRcp = 1.0f / (ZMax - ZMin);
 
-	mat4 M = mat4::GetZero();
+	mat4 M = mat4::ConstructZero();
 
-	M[0][0] = 2*DeltaXRcp;
-	M[1][1] = 2*DeltaYRcp;
-	M[2][2] = -2*DeltaZRcp;
+	M[0][0] = 2.0f * DeltaXRcp;
+	M[1][1] = 2.0f * DeltaYRcp;
+	M[2][2] = -2.0f * DeltaZRcp;
 	M[3][3] = 1.0f;
 	M[3][0] = -(XMax + XMin) * DeltaXRcp;
 	M[3][1] = -(YMax + YMin) * DeltaYRcp;
@@ -74,13 +73,13 @@ mat4 FVectorMath::ConstructPerspectiveProjectionMatrix(fp32 FieldOfView, fp32 As
 	const fp32 f = 1.0f / FMath::Tan(FieldOfView * 0.5f);
 	const fp32 d = 1.0f / (Near - Far);
 
-	mat4 M = mat4::GetZero();
+	mat4 M = mat4::ConstructZero();
 
 	M[0][0] = f / Aspect;
 	M[1][1] = f;
 	M[2][2] = (Far + Near) * d;
 	M[3][2] = (2.0f * Far * Near) * d;
-	M[2][3] = -1;
+	M[2][3] = -1.0f;
 
 	return M;
 }
@@ -139,7 +138,7 @@ bool FVectorMath::IntersectLineSphere(const FLineSegment& Line, const FSphere& S
 // ----------------------------------------------------------------
 bool FVectorMath::IntersectLineBoundBox(const FLineSegment& Line, const FBoundBox& BoundBox, FLineIntersection& rIntersection)
 {
-	const vec3& DirectionRcp = Line.GetDirection().GetReciprocal();
+	const vec3 DirectionRcp = vec3::Rcp(Line.GetDirection());
 	const vec3 a = (BoundBox.GetMin() - Line.GetStart()) * DirectionRcp;
 	const vec3 b = (BoundBox.GetMax() - Line.GetStart()) * DirectionRcp;
 	const fp32 t0 = FMax(FMax(FMin(a.x, b.x), FMin(a.y, b.y)), FMin(a.z, b.z));
@@ -159,9 +158,9 @@ bool FVectorMath::IntersectLineBoundBox(const FLineSegment& Line, const FBoundBo
 // ----------------------------------------------------------------
 void FVectorMath::GetCameraVectors(const mat4& ViewMat, vec3& rFwd, vec3& rRight, vec3& rUp)
 {
-	rUp = ViewMat.GetRowV3(1);
-	rFwd = -ViewMat.GetRowV3(2);
-	rRight = ViewMat.GetRowV3(0);
+	rUp = ViewMat.GetRow3(1);
+	rFwd = -ViewMat.GetRow3(2);
+	rRight = ViewMat.GetRow3(0);
 }
 
 // ----------------------------------------------------------------

@@ -1,9 +1,6 @@
 // ----------------------------------------------------------------
 // File: v128.cpp
 //
-// Original implementation by Joel de Vahl and Marcus Ålind in 2009
-// https://github.com/joeldevahl/simd
-//
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
@@ -15,9 +12,12 @@
 #	undef F_CPU_SIMD_SSE
 #	undef F_CPU_SIMD_NEON
 #	include <framework/base/math/math.h>
-#elif defined F_CPU_SIMD_SSE // Intel SSE 4.1
-#	include <smmintrin.h>
-#elif defined F_CPU_SIMD_NEON // ARM NEON
+#elif defined F_CPU_SIMD_SSE
+#	include <smmintrin.h> // SSE4.1
+#	if defined __FMA__ || defined __AVX2__
+#		include <immintrin.h> // FMA
+#	endif
+#elif defined F_CPU_SIMD_NEON
 #	define F_USE_SSE2NEON_WRAPPER
 #	if defined F_USE_SSE2NEON_WRAPPER
 #		define SSE2NEON_SUPPRESS_WARNINGS
@@ -28,16 +28,17 @@
 
 // Prevent undefined behavior due to ODR violations in unit tests which mix different SIMD modes
 #if defined F_CPU_SIMD_EMULATED
-	inline namespace v128emu {
-#elif defined F_CPU_SIMD_SSE
-	inline namespace v128sse {
-#elif defined F_CPU_SIMD_NEON
-	inline namespace v128neon {
+	inline namespace v128Emu {
+#else
+	inline namespace v128Native {
 #endif
 
 // ----------------------------------------------------------------
 // Class:		v128
 // Description: 128-bit SIMD vector abstraction
+//				Provides a unified interface for SIMD operations and
+//				supports both float32 and int32 types. There is also
+//				an emulated path for reference.
 // ----------------------------------------------------------------
 class alignas(16) v128
 {
@@ -49,14 +50,18 @@ public:
 	F_INLINE v128() = default;
 	F_INLINE v128(__m128 v) : m(v) {}
 #else
-	union { float32 f32[4]; int32 i32[4]; } u;
+	union
+	{
+		float32 f32[4];
+		int32 i32[4];
+	} u;
 
 public:
-	F_INLINE v128() { u.f32[0] = u.f32[1] = u.f32[2] = u.f32[3] = 0.0f; }
-	F_INLINE explicit v128(float32 f) { u.f32[0] = u.f32[1] = u.f32[2] = u.f32[3] = f; }
-	F_INLINE explicit v128(int32 i) { u.i32[0] = u.i32[1] = u.i32[2] = u.i32[3] = i; }
-	F_INLINE v128(float32 x, float32 y, float32 z, float32 w) { u.f32[0] = x; u.f32[1] = y; u.f32[2] = z; u.f32[3] = w; }
-	F_INLINE v128(int32 x, int32 y, int32 z, int32 w) { u.i32[0] = x; u.i32[1] = y; u.i32[2] = z; u.i32[3] = w; }
+	F_INLINE constexpr v128() = default;
+	F_INLINE constexpr explicit v128(float32 f) { u.f32[0] = u.f32[1] = u.f32[2] = u.f32[3] = f; }
+	F_INLINE constexpr explicit v128(int32 i) { u.i32[0] = u.i32[1] = u.i32[2] = u.i32[3] = i; }
+	F_INLINE constexpr v128(float32 x, float32 y, float32 z, float32 w) { u.f32[0] = x; u.f32[1] = y; u.f32[2] = z; u.f32[3] = w; }
+	F_INLINE constexpr v128(int32 x, int32 y, int32 z, int32 w) { u.i32[0] = x; u.i32[1] = y; u.i32[2] = z; u.i32[3] = w; }
 #endif
 
 	// Create a vector with all elements set to zero
@@ -129,7 +134,7 @@ public:
 	F_INLINE static v128 Load_i32(const int32* p)
 	{
 #if defined F_CPU_SIMD_SSE
-		return _mm_castsi128_ps(_mm_load_si128((__m128i*)p));
+		return _mm_castsi128_ps(_mm_load_si128(reinterpret_cast<const __m128i*>(p)));
 #else
 		return v128(p[0], p[1], p[2], p[3]);
 #endif
@@ -141,7 +146,10 @@ public:
 #if defined F_CPU_SIMD_SSE
 		_mm_store_ps(p, v.m);
 #else
-		p[0] = v.u.f32[0]; p[1] = v.u.f32[1]; p[2] = v.u.f32[2]; p[3] = v.u.f32[3];
+		p[0] = v.u.f32[0];
+		p[1] = v.u.f32[1];
+		p[2] = v.u.f32[2];
+		p[3] = v.u.f32[3];
 #endif
 	}
 
@@ -149,111 +157,275 @@ public:
 	F_INLINE static void Store_i32(const v128 v, int32* p)
 	{
 #if defined F_CPU_SIMD_SSE
-		_mm_store_si128((__m128i*)p, _mm_castps_si128(v.m));
+		_mm_store_si128(reinterpret_cast<__m128i*>(p), _mm_castps_si128(v.m));
 #else
-		p[0] = v.u.i32[0]; p[1] = v.u.i32[1]; p[2] = v.u.i32[2]; p[3] = v.u.i32[3];
+		p[0] = v.u.i32[0];
+		p[1] = v.u.i32[1];
+		p[2] = v.u.i32[2];
+		p[3] = v.u.i32[3];
+#endif
+	}
+
+	// Insert float element at compile-time index
+	template <uint i>
+	F_INLINE static v128 Insert(const v128 v, float32 f)
+	{
+#if defined F_CPU_SIMD_SSE
+		// _mm_insert_ps: src (bits 6-7), dst (bits 4-5), zero_mask (bits 0-3)
+		return _mm_insert_ps(v.m, _mm_set_ss(f), i << 4);
+#else
+		v128 r = v;
+		r.u.f32[i] = f;
+		return r;
+#endif
+	}
+
+	// Insert integer element at compile-time index (reinterpreted as float)
+	template <uint i>
+	F_INLINE static v128 Insert_i32(const v128 v, int32 n)
+	{
+#if defined F_CPU_SIMD_SSE
+		return _mm_castsi128_ps(_mm_insert_epi32(_mm_castps_si128(v.m), n, i));
+#else
+		v128 r = v;
+		r.u.i32[i] = n;
+		return r;
+#endif
+	}
+
+	// Extract float element i from vector
+	template <uint i>
+	F_INLINE static float32 Extract(const v128 v)
+	{
+#if defined F_CPU_SIMD_SSE
+		switch (i)
+		{
+		case 0: return _mm_cvtss_f32(v.m);
+		case 1: return _mm_cvtss_f32(_mm_shuffle_ps(v.m, v.m, _MM_SHUFFLE(0, 0, 0, 1)));
+		case 2: return _mm_cvtss_f32(_mm_shuffle_ps(v.m, v.m, _MM_SHUFFLE(0, 0, 0, 2)));
+		default: return _mm_cvtss_f32(_mm_shuffle_ps(v.m, v.m, _MM_SHUFFLE(0, 0, 0, 3)));
+		}
+#else
+		return v.u.f32[i];
+#endif
+	}
+
+	// Extract integer element i from vector (reinterpreted from float)
+	template <uint i>
+	F_INLINE static int32 Extract_i32(const v128 v)
+	{
+#if defined F_CPU_SIMD_SSE
+		const __m128i vi = _mm_castps_si128(v.m);
+		switch (i)
+		{
+		case 0: return _mm_cvtsi128_si32(vi);
+		case 1: return _mm_extract_epi32(vi, 1);
+		case 2: return _mm_extract_epi32(vi, 2);
+		default: return _mm_extract_epi32(vi, 3);
+		}
+#else
+		return v.u.i32[i];
 #endif
 	}
 
 	// Arithmetic
 
-	// Element-wise addition of two vectors
-	F_INLINE static v128 Add(const v128 v1, const v128 v2)
+	// Element-wise negation (-v)
+	F_INLINE static v128 Negate(const v128 v)
 	{
 #if defined F_CPU_SIMD_SSE
-		return _mm_add_ps(v1.m, v2.m);
+		return _mm_xor_ps(v.m, _mm_castsi128_ps(_mm_set1_epi32(0x80000000)));
 #else
-		return Load(v1.u.f32[0] + v2.u.f32[0], v1.u.f32[1] + v2.u.f32[1], v1.u.f32[2] + v2.u.f32[2], v1.u.f32[3] + v2.u.f32[3]);
+		return v128(-v.u.f32[0], -v.u.f32[1], -v.u.f32[2], -v.u.f32[3]);
+#endif
+	}
+
+	// Element-wise negation (-v) with per-lane enable mask
+	template <bool x, bool y, bool z, bool w>
+	F_INLINE static v128 Negate(const v128 v)
+	{
+#if defined F_CPU_SIMD_SSE
+		return _mm_xor_ps(v.m, _mm_castsi128_ps(_mm_setr_epi32(x ? 0x80000000 : 0, y ? 0x80000000 : 0, z ? 0x80000000 : 0, w ? 0x80000000 : 0)));
+#else
+		return v128(
+			x ? -v.u.f32[0] : v.u.f32[0],
+			y ? -v.u.f32[1] : v.u.f32[1],
+			z ? -v.u.f32[2] : v.u.f32[2],
+			w ? -v.u.f32[3] : v.u.f32[3]
+		);
+#endif
+	}
+
+	// Element-wise negation for integers (-v)
+	F_INLINE static v128 Negate_i32(const v128 v)
+	{
+#if defined F_CPU_SIMD_SSE
+		return _mm_castsi128_ps(_mm_sub_epi32(_mm_setzero_si128(), _mm_castps_si128(v.m)));
+#else
+		return v128(-v.u.i32[0], -v.u.i32[1], -v.u.i32[2], -v.u.i32[3]);
+#endif
+	}
+
+	// Element-wise negation for integers (-v) with per-lane enable mask
+	template <bool x, bool y, bool z, bool w>
+	F_INLINE static v128 Negate_i32(const v128 v)
+	{
+#if defined F_CPU_SIMD_SSE
+		const __m128i Mask = _mm_setr_epi32(x ? -1 : 0, y ? -1 : 0, z ? -1 : 0, w ? -1 : 0);
+		return _mm_castsi128_ps(_mm_sub_epi32(_mm_xor_si128(_mm_castps_si128(v.m), Mask), Mask));
+#else
+		return v128(
+			x ? -v.u.i32[0] : v.u.i32[0],
+			y ? -v.u.i32[1] : v.u.i32[1],
+			z ? -v.u.i32[2] : v.u.i32[2],
+			w ? -v.u.i32[3] : v.u.i32[3]
+		);
+#endif
+	}
+
+	// Element-wise addition of two vectors
+	F_INLINE static v128 Add(const v128 v0, const v128 v1)
+	{
+#if defined F_CPU_SIMD_SSE
+		return _mm_add_ps(v0.m, v1.m);
+#else
+		return v128(v0.u.f32[0] + v1.u.f32[0], v0.u.f32[1] + v1.u.f32[1], v0.u.f32[2] + v1.u.f32[2], v0.u.f32[3] + v1.u.f32[3]);
 #endif
 	}
 
 	// Element-wise addition of two integer vectors
-	F_INLINE static v128 Add_i32(const v128 v1, const v128 v2)
+	F_INLINE static v128 Add_i32(const v128 v0, const v128 v1)
 	{
 #if defined F_CPU_SIMD_SSE
-		return _mm_castsi128_ps(_mm_add_epi32(_mm_castps_si128(v1.m), _mm_castps_si128(v2.m)));
+		return _mm_castsi128_ps(_mm_add_epi32(_mm_castps_si128(v0.m), _mm_castps_si128(v1.m)));
 #else
-		return Load_i32(v1.u.i32[0] + v2.u.i32[0], v1.u.i32[1] + v2.u.i32[1], v1.u.i32[2] + v2.u.i32[2], v1.u.i32[3] + v2.u.i32[3]);
+		return v128(v0.u.i32[0] + v1.u.i32[0], v0.u.i32[1] + v1.u.i32[1], v0.u.i32[2] + v1.u.i32[2], v0.u.i32[3] + v1.u.i32[3]);
 #endif
 	}
 
 	// Element-wise subtraction of two vectors
-	F_INLINE static v128 Sub(const v128 v1, const v128 v2)
+	F_INLINE static v128 Sub(const v128 v0, const v128 v1)
 	{
 #if defined F_CPU_SIMD_SSE
-		return _mm_sub_ps(v1.m, v2.m);
+		return _mm_sub_ps(v0.m, v1.m);
 #else
-		return Load(v1.u.f32[0] - v2.u.f32[0], v1.u.f32[1] - v2.u.f32[1], v1.u.f32[2] - v2.u.f32[2], v1.u.f32[3] - v2.u.f32[3]);
+		return v128(v0.u.f32[0] - v1.u.f32[0], v0.u.f32[1] - v1.u.f32[1], v0.u.f32[2] - v1.u.f32[2], v0.u.f32[3] - v1.u.f32[3]);
 #endif
 	}
 
 	// Element-wise subtraction of two integer vectors
-	F_INLINE static v128 Sub_i32(const v128 v1, const v128 v2)
+	F_INLINE static v128 Sub_i32(const v128 v0, const v128 v1)
 	{
 #if defined F_CPU_SIMD_SSE
-		return _mm_castsi128_ps(_mm_sub_epi32(_mm_castps_si128(v1.m), _mm_castps_si128(v2.m)));
+		return _mm_castsi128_ps(_mm_sub_epi32(_mm_castps_si128(v0.m), _mm_castps_si128(v1.m)));
 #else
-		return Load_i32(v1.u.i32[0] - v2.u.i32[0], v1.u.i32[1] - v2.u.i32[1], v1.u.i32[2] - v2.u.i32[2], v1.u.i32[3] - v2.u.i32[3]);
+		return v128(v0.u.i32[0] - v1.u.i32[0], v0.u.i32[1] - v1.u.i32[1], v0.u.i32[2] - v1.u.i32[2], v0.u.i32[3] - v1.u.i32[3]);
 #endif
 	}
 
 	// Element-wise multiplication of two vectors
-	F_INLINE static v128 Mul(const v128 v1, const v128 v2)
+	F_INLINE static v128 Mul(const v128 v0, const v128 v1)
 	{
 #if defined F_CPU_SIMD_SSE
-		return _mm_mul_ps(v1.m, v2.m);
+		return _mm_mul_ps(v0.m, v1.m);
 #else
-		return Load(v1.u.f32[0] * v2.u.f32[0], v1.u.f32[1] * v2.u.f32[1], v1.u.f32[2] * v2.u.f32[2], v1.u.f32[3] * v2.u.f32[3]);
+		return v128(v0.u.f32[0] * v1.u.f32[0], v0.u.f32[1] * v1.u.f32[1], v0.u.f32[2] * v1.u.f32[2], v0.u.f32[3] * v1.u.f32[3]);
 #endif
 	}
 
 	// Element-wise multiplication of two integer vectors
-	F_INLINE static v128 Mul_i32(const v128 v1, const v128 v2)
+	F_INLINE static v128 Mul_i32(const v128 v0, const v128 v1)
 	{
 #if defined F_CPU_SIMD_SSE
-		return _mm_castsi128_ps(_mm_mullo_epi32(_mm_castps_si128(v1.m), _mm_castps_si128(v2.m)));
+		return _mm_castsi128_ps(_mm_mullo_epi32(_mm_castps_si128(v0.m), _mm_castps_si128(v1.m)));
 #else
-		return Load_i32(v1.u.i32[0] * v2.u.i32[0], v1.u.i32[1] * v2.u.i32[1], v1.u.i32[2] * v2.u.i32[2], v1.u.i32[3] * v2.u.i32[3]);
+		return v128(v0.u.i32[0] * v1.u.i32[0], v0.u.i32[1] * v1.u.i32[1], v0.u.i32[2] * v1.u.i32[2], v0.u.i32[3] * v1.u.i32[3]);
 #endif
 	}
 
 	// Element-wise division of two vectors
-	F_INLINE static v128 Div(const v128 v1, const v128 v2)
+	F_INLINE static v128 Div(const v128 v0, const v128 v1)
 	{
 #if defined F_CPU_SIMD_SSE
-		return _mm_div_ps(v1.m, v2.m);
+		return _mm_div_ps(v0.m, v1.m);
 #else
-		return Load(v1.u.f32[0] / v2.u.f32[0], v1.u.f32[1] / v2.u.f32[1], v1.u.f32[2] / v2.u.f32[2], v1.u.f32[3] / v2.u.f32[3]);
+		return v128(v0.u.f32[0] / v1.u.f32[0], v0.u.f32[1] / v1.u.f32[1], v0.u.f32[2] / v1.u.f32[2], v0.u.f32[3] / v1.u.f32[3]);
 #endif
 	}
 
-	// Multiply-add: element-wise (v1 * v2) + v3
-	F_INLINE static v128 MulAdd(const v128 v1, const v128 v2, const v128 v3)
+	// Multiply-add: element-wise (v0 * v1) + v3
+	F_INLINE static v128 MulAdd(const v128 v0, const v128 v1, const v128 v3)
 	{
 #if defined F_CPU_SIMD_SSE
-		return _mm_add_ps(_mm_mul_ps(v1.m, v2.m), v3.m);
+#	if defined __FMA__ || defined __AVX2__
+		return _mm_fmadd_ps(v0.m, v1.m, v3.m);
+#	else
+		return _mm_add_ps(_mm_mul_ps(v0.m, v1.m), v3.m);
+#	endif
 #else
-		return Load(v1.u.f32[0] * v2.u.f32[0] + v3.u.f32[0], v1.u.f32[1] * v2.u.f32[1] + v3.u.f32[1], v1.u.f32[2] * v2.u.f32[2] + v3.u.f32[2], v1.u.f32[3] * v2.u.f32[3] + v3.u.f32[3]);
+		return v128(v0.u.f32[0] * v1.u.f32[0] + v3.u.f32[0], v0.u.f32[1] * v1.u.f32[1] + v3.u.f32[1], v0.u.f32[2] * v1.u.f32[2] + v3.u.f32[2], v0.u.f32[3] * v1.u.f32[3] + v3.u.f32[3]);
+#endif
+	}
+
+	// Horizontal add: adds adjacent pairs (x+y, z+w, x+y, z+w)
+	F_INLINE static v128 HAdd(const v128 v0, const v128 v1)
+	{
+#if defined F_CPU_SIMD_SSE
+		return _mm_hadd_ps(v0.m, v1.m);
+#else
+		return v128(v0.u.f32[0] + v0.u.f32[1], v0.u.f32[2] + v0.u.f32[3], v1.u.f32[0] + v1.u.f32[1], v1.u.f32[2] + v1.u.f32[3]);
+#endif
+	}
+
+	// Horizontal add for integers: adds adjacent pairs (x+y, z+w, x+y, z+w)
+	F_INLINE static v128 HAdd_i32(const v128 v0, const v128 v1)
+	{
+#if defined F_CPU_SIMD_SSE
+		return _mm_castsi128_ps(_mm_hadd_epi32(_mm_castps_si128(v0.m), _mm_castps_si128(v1.m)));
+#else
+		return v128(v0.u.i32[0] + v0.u.i32[1], v0.u.i32[2] + v0.u.i32[3], v1.u.i32[0] + v1.u.i32[1], v1.u.i32[2] + v1.u.i32[3]);
+#endif
+	}
+
+	// Horizontal sum: adds all four components (x+y+z+w, x+y+z+w, x+y+z+w, x+y+z+w)
+	F_INLINE static v128 HSum(const v128 v)
+	{
+#if defined F_CPU_SIMD_SSE
+		const __m128 PartialSum = _mm_hadd_ps(v.m, v.m);
+		return _mm_hadd_ps(PartialSum, PartialSum);
+#else
+		return v128(v.u.f32[0] + v.u.f32[1] + v.u.f32[2] + v.u.f32[3]);
+#endif
+	}
+
+	// Horizontal sum for integers: adds all four components (x+y+z+w, x+y+z+w, x+y+z+w, x+y+z+w)
+	F_INLINE static v128 HSum_i32(const v128 v)
+	{
+#if defined F_CPU_SIMD_SSE
+		const __m128i PartialSum = _mm_hadd_epi32(_mm_castps_si128(v.m), _mm_castps_si128(v.m));
+		return _mm_castsi128_ps(_mm_hadd_epi32(PartialSum, PartialSum));
+#else
+		return v128(v.u.i32[0] + v.u.i32[1] + v.u.i32[2] + v.u.i32[3]);
 #endif
 	}
 
 	// 3-element dot product (result in x component only)
-	F_INLINE static v128 Dot3(const v128 v1, const v128 v2)
+	F_INLINE static v128 Dot3(const v128 v0, const v128 v1)
 	{
 #if defined F_CPU_SIMD_SSE
-		return _mm_dp_ps(v1.m, v2.m, 0x7F);
+		return _mm_dp_ps(v0.m, v1.m, 0x7F);
 #else
-		return Scalar(v1.u.f32[0] * v2.u.f32[0] + v1.u.f32[1] * v2.u.f32[1] + v1.u.f32[2] * v2.u.f32[2]);
+		return v128(v0.u.f32[0] * v1.u.f32[0] + v0.u.f32[1] * v1.u.f32[1] + v0.u.f32[2] * v1.u.f32[2]);
 #endif
 	}
 
 	// 4-element dot product (result in x component only)
-	F_INLINE static v128 Dot4(const v128 v1, const v128 v2)
+	F_INLINE static v128 Dot4(const v128 v0, const v128 v1)
 	{
 #if defined F_CPU_SIMD_SSE
-		return _mm_dp_ps(v1.m, v2.m, 0xFF);
+		return _mm_dp_ps(v0.m, v1.m, 0xFF);
 #else
-		return Scalar(v1.u.f32[0] * v2.u.f32[0] + v1.u.f32[1] * v2.u.f32[1] + v1.u.f32[2] * v2.u.f32[2] + v1.u.f32[3] * v2.u.f32[3]);
+		return v128(v0.u.f32[0] * v1.u.f32[0] + v0.u.f32[1] * v1.u.f32[1] + v0.u.f32[2] * v1.u.f32[2] + v0.u.f32[3] * v1.u.f32[3]);
 #endif
 	}
 
@@ -263,7 +435,7 @@ public:
 #if defined F_CPU_SIMD_SSE
 		return Div(Scalar(1.0f), v);
 #else
-		return Load(1.0f / v.u.f32[0], 1.0f / v.u.f32[1], 1.0f / v.u.f32[2], 1.0f / v.u.f32[3]);
+		return v128(1.0f / v.u.f32[0], 1.0f / v.u.f32[1], 1.0f / v.u.f32[2], 1.0f / v.u.f32[3]);
 #endif
 	}
 
@@ -273,7 +445,7 @@ public:
 #if defined F_CPU_SIMD_SSE
 		return _mm_rcp_ps(v.m);
 #else
-		return Load(1.0f / v.u.f32[0], 1.0f / v.u.f32[1], 1.0f / v.u.f32[2], 1.0f / v.u.f32[3]);
+		return v128(FMath::Rcp(v.u.f32[0]), FMath::Rcp(v.u.f32[1]), FMath::Rcp(v.u.f32[2]), FMath::Rcp(v.u.f32[3]));
 #endif
 	}
 
@@ -283,27 +455,29 @@ public:
 #if defined F_CPU_SIMD_SSE
 		return _mm_sqrt_ps(v.m);
 #else
-		return Load(FMath::Sqrt(v.u.f32[0]), FMath::Sqrt(v.u.f32[1]), FMath::Sqrt(v.u.f32[2]), FMath::Sqrt(v.u.f32[3]));
+		return v128(FMath::Sqrt(v.u.f32[0]), FMath::Sqrt(v.u.f32[1]), FMath::Sqrt(v.u.f32[2]), FMath::Sqrt(v.u.f32[3]));
 #endif
 	}
 
 	// Element-wise reciprocal square root (1/sqrt(x))
-	F_INLINE static v128 RcpSqrt(const v128 v)
+	F_INLINE static v128 SqrtRcp(const v128 v)
 	{
 #if defined F_CPU_SIMD_SSE
-		return Div(Scalar(1.0f), _mm_sqrt_ps(v.m));
+		const __m128 x0 = _mm_rsqrt_ps(v.m);
+		// Newton-Raphson refinement: x1 = x0 * (1.5 - 0.5 * v * x0 * x0)
+		return _mm_mul_ps(x0, _mm_sub_ps(_mm_set1_ps(1.5f), _mm_mul_ps(_mm_mul_ps(v.m, _mm_set1_ps(0.5f)), _mm_mul_ps(x0, x0))));
 #else
-		return Load(FMath::SqrtRcp(v.u.f32[0]), FMath::SqrtRcp(v.u.f32[1]), FMath::SqrtRcp(v.u.f32[2]), FMath::SqrtRcp(v.u.f32[3]));
+		return v128(FMath::SqrtRcp(v.u.f32[0]), FMath::SqrtRcp(v.u.f32[1]), FMath::SqrtRcp(v.u.f32[2]), FMath::SqrtRcp(v.u.f32[3]));
 #endif
 	}
 
 	// Element-wise reciprocal square root estimate (1/sqrt(x), fast but less accurate)
-	F_INLINE static v128 RcpSqrtEst(const v128 v)
+	F_INLINE static v128 SqrtRcpEst(const v128 v)
 	{
 #if defined F_CPU_SIMD_SSE
 		return _mm_rsqrt_ps(v.m);
 #else
-		return Load(FMath::SqrtRcp(v.u.f32[0]), FMath::SqrtRcp(v.u.f32[1]), FMath::SqrtRcp(v.u.f32[2]), FMath::SqrtRcp(v.u.f32[3]));
+		return v128(FMath::SqrtRcp(v.u.f32[0]), FMath::SqrtRcp(v.u.f32[1]), FMath::SqrtRcp(v.u.f32[2]), FMath::SqrtRcp(v.u.f32[3]));
 #endif
 	}
 
@@ -311,240 +485,353 @@ public:
 	F_INLINE static v128 Abs(const v128 v)
 	{
 #if defined F_CPU_SIMD_SSE
-		const __m128 Mask = _mm_set1_ps(-0.0f);
-		return _mm_andnot_ps(Mask, v.m);
+		return _mm_andnot_ps(_mm_set1_ps(-0.0f), v.m);
 #else
-		return Load(FMath::Abs(v.u.f32[0]), FMath::Abs(v.u.f32[1]), FMath::Abs(v.u.f32[2]), FMath::Abs(v.u.f32[3]));
+		return v128(FMath::Abs(v.u.f32[0]), FMath::Abs(v.u.f32[1]), FMath::Abs(v.u.f32[2]), FMath::Abs(v.u.f32[3]));
+#endif
+	}
+
+	// Element-wise absolute value
+	F_INLINE static v128 Abs_i32(const v128 v)
+	{
+#if defined F_CPU_SIMD_SSE
+		return _mm_castsi128_ps(_mm_abs_epi32(_mm_castps_si128(v.m)));
+#else
+		return v128(FMath::Abs(v.u.i32[0]), FMath::Abs(v.u.i32[1]), FMath::Abs(v.u.i32[2]), FMath::Abs(v.u.i32[3]));
 #endif
 	}
 
 	// Element-wise minimum of two vectors
-	F_INLINE static v128 Min(const v128 v1, const v128 v2)
+	F_INLINE static v128 Min(const v128 v0, const v128 v1)
 	{
 #if defined F_CPU_SIMD_SSE
-		return _mm_min_ps(v1.m, v2.m);
+		return _mm_min_ps(v0.m, v1.m);
 #else
-		return Load(
-			FMin(v1.u.f32[0], v2.u.f32[0]),
-			FMin(v1.u.f32[1], v2.u.f32[1]),
-			FMin(v1.u.f32[2], v2.u.f32[2]),
-			FMin(v1.u.f32[3], v2.u.f32[3])
+		return v128(FMin(v0.u.f32[0], v1.u.f32[0]), FMin(v0.u.f32[1], v1.u.f32[1]), FMin(v0.u.f32[2], v1.u.f32[2]), FMin(v0.u.f32[3], v1.u.f32[3])
 		);
 #endif
 	}
 
 	// Element-wise maximum of two vectors
-	F_INLINE static v128 Max(const v128 v1, const v128 v2)
+	F_INLINE static v128 Max(const v128 v0, const v128 v1)
 	{
 #if defined F_CPU_SIMD_SSE
-		return _mm_max_ps(v1.m, v2.m);
+		return _mm_max_ps(v0.m, v1.m);
 #else
-		return Load(
-			FMax(v1.u.f32[0], v2.u.f32[0]),
-			FMax(v1.u.f32[1], v2.u.f32[1]),
-			FMax(v1.u.f32[2], v2.u.f32[2]),
-			FMax(v1.u.f32[3], v2.u.f32[3])
-		);
+		return v128(FMax(v0.u.f32[0], v1.u.f32[0]), FMax(v0.u.f32[1], v1.u.f32[1]), FMax(v0.u.f32[2], v1.u.f32[2]), FMax(v0.u.f32[3], v1.u.f32[3]));
 #endif
 	}
 
 	// Element-wise minimum of two integer vectors
-	F_INLINE static v128 Min_i32(const v128 v1, const v128 v2)
+	F_INLINE static v128 Min_i32(const v128 v0, const v128 v1)
 	{
 #if defined F_CPU_SIMD_SSE
-		return _mm_castsi128_ps(_mm_min_epi32(_mm_castps_si128(v1.m), _mm_castps_si128(v2.m)));
+		return _mm_castsi128_ps(_mm_min_epi32(_mm_castps_si128(v0.m), _mm_castps_si128(v1.m)));
 #else
-		return Load_i32(
-			FMin(v1.u.i32[0], v2.u.i32[0]),
-			FMin(v1.u.i32[1], v2.u.i32[1]),
-			FMin(v1.u.i32[2], v2.u.i32[2]),
-			FMin(v1.u.i32[3], v2.u.i32[3])
-		);
+		return v128(FMin(v0.u.i32[0], v1.u.i32[0]), FMin(v0.u.i32[1], v1.u.i32[1]), FMin(v0.u.i32[2], v1.u.i32[2]), FMin(v0.u.i32[3], v1.u.i32[3]));
 #endif
 	}
 
 	// Element-wise maximum of two integer vectors
-	F_INLINE static v128 Max_i32(const v128 v1, const v128 v2)
+	F_INLINE static v128 Max_i32(const v128 v0, const v128 v1)
 	{
 #if defined F_CPU_SIMD_SSE
-		return _mm_castsi128_ps(_mm_max_epi32(_mm_castps_si128(v1.m), _mm_castps_si128(v2.m)));
+		return _mm_castsi128_ps(_mm_max_epi32(_mm_castps_si128(v0.m), _mm_castps_si128(v1.m)));
 #else
-		return Load_i32(
-			FMax(v1.u.i32[0], v2.u.i32[0]),
-			FMax(v1.u.i32[1], v2.u.i32[1]),
-			FMax(v1.u.i32[2], v2.u.i32[2]),
-			FMax(v1.u.i32[3], v2.u.i32[3])
+		return v128(FMax(v0.u.i32[0], v1.u.i32[0]), FMax(v0.u.i32[1], v1.u.i32[1]), FMax(v0.u.i32[2], v1.u.i32[2]), FMax(v0.u.i32[3], v1.u.i32[3]));
+#endif
+	}
+
+	// Element-wise clamp between two vectors
+	F_INLINE static v128 Clamp(const v128 v, const v128 Min, const v128 Max)
+	{
+#if defined F_CPU_SIMD_SSE
+		return _mm_min_ps(_mm_max_ps(v.m, Min.m), Max.m);
+#else
+		return v128(
+			FClamp(v.u.f32[0], Min.u.f32[0], Max.u.f32[0]),
+			FClamp(v.u.f32[1], Min.u.f32[1], Max.u.f32[1]),
+			FClamp(v.u.f32[2], Min.u.f32[2], Max.u.f32[2]),
+			FClamp(v.u.f32[3], Min.u.f32[3], Max.u.f32[3])
 		);
 #endif
 	}
 
-	// Element-wise greater-than-or-equal comparison (returns 0xFFFFFFFF if true, 0 if false)
-	F_INLINE static v128 CompareGE(const v128 v1, const v128 v2)
+	// Element-wise clamp between two integer vectors
+	F_INLINE static v128 Clamp_i32(const v128 v, const v128 Min, const v128 Max)
 	{
 #if defined F_CPU_SIMD_SSE
-		return _mm_cmpge_ps(v1.m, v2.m);
+		return _mm_castsi128_ps(_mm_min_epi32(_mm_max_epi32(_mm_castps_si128(v.m), _mm_castps_si128(Min.m)), _mm_castps_si128(Max.m)));
 #else
-		return Load_i32(
-			v1.u.f32[0] >= v2.u.f32[0] ? ~0 : 0,
-			v1.u.f32[1] >= v2.u.f32[1] ? ~0 : 0,
-			v1.u.f32[2] >= v2.u.f32[2] ? ~0 : 0,
-			v1.u.f32[3] >= v2.u.f32[3] ? ~0 : 0
+		return v128(
+			FClamp(v.u.i32[0], Min.u.i32[0], Max.u.i32[0]),
+			FClamp(v.u.i32[1], Min.u.i32[1], Max.u.i32[1]),
+			FClamp(v.u.i32[2], Min.u.i32[2], Max.u.i32[2]),
+			FClamp(v.u.i32[3], Min.u.i32[3], Max.u.i32[3])
 		);
 #endif
 	}
 
-	// Element-wise greater-than-or-equal comparison for integers (returns 0xFFFFFFFF if true, 0 if false)
-	F_INLINE static v128 CompareGE_i32(const v128 v1, const v128 v2)
+	// Element-wise Floor (round toward -infinity)
+	F_INLINE static v128 Floor(const v128 v)
 	{
 #if defined F_CPU_SIMD_SSE
-		return Not(_mm_castsi128_ps(_mm_cmplt_epi32(_mm_castps_si128(v1.m), _mm_castps_si128(v2.m))));
+		return _mm_floor_ps(v.m);
 #else
-		return Load_i32(
-			v1.u.i32[0] >= v2.u.i32[0] ? ~0 : 0,
-			v1.u.i32[1] >= v2.u.i32[1] ? ~0 : 0,
-			v1.u.i32[2] >= v2.u.i32[2] ? ~0 : 0,
-			v1.u.i32[3] >= v2.u.i32[3] ? ~0 : 0
-		);
+		return v128(FMath::Floor(v.u.f32[0]), FMath::Floor(v.u.f32[1]), FMath::Floor(v.u.f32[2]), FMath::Floor(v.u.f32[3]));
 #endif
 	}
 
-	// Element-wise greater-than comparison (returns 0xFFFFFFFF if true, 0 if false)
-	F_INLINE static v128 CompareG(const v128 v1, const v128 v2)
+	// Element-wise Ceil (round toward +infinity)
+	F_INLINE static v128 Ceil(const v128 v)
 	{
 #if defined F_CPU_SIMD_SSE
-		return _mm_cmpgt_ps(v1.m, v2.m);
+		return _mm_ceil_ps(v.m);
 #else
-		return Load_i32(
-			v1.u.f32[0] > v2.u.f32[0] ? ~0 : 0,
-			v1.u.f32[1] > v2.u.f32[1] ? ~0 : 0,
-			v1.u.f32[2] > v2.u.f32[2] ? ~0 : 0,
-			v1.u.f32[3] > v2.u.f32[3] ? ~0 : 0
-		);
+		return v128(FMath::Ceil(v.u.f32[0]), FMath::Ceil(v.u.f32[1]), FMath::Ceil(v.u.f32[2]), FMath::Ceil(v.u.f32[3]));
 #endif
 	}
 
-	// Element-wise greater-than comparison for integers (returns 0xFFFFFFFF if true, 0 if false)
-	F_INLINE static v128 CompareG_i32(const v128 v1, const v128 v2)
+	// Element-wise Trunc (round toward zero)
+	F_INLINE static v128 Trunc(const v128 v)
 	{
 #if defined F_CPU_SIMD_SSE
-		return _mm_castsi128_ps(_mm_cmpgt_epi32(_mm_castps_si128(v1.m), _mm_castps_si128(v2.m)));
+		return _mm_round_ps(v.m, _MM_FROUND_TRUNC);
 #else
-		return Load_i32(
-			v1.u.i32[0] > v2.u.i32[0] ? ~0 : 0,
-			v1.u.i32[1] > v2.u.i32[1] ? ~0 : 0,
-			v1.u.i32[2] > v2.u.i32[2] ? ~0 : 0,
-			v1.u.i32[3] > v2.u.i32[3] ? ~0 : 0
-		);
+		return v128(FMath::Trunc(v.u.f32[0]), FMath::Trunc(v.u.f32[1]), FMath::Trunc(v.u.f32[2]), FMath::Trunc(v.u.f32[3]));
 #endif
 	}
 
-	// Element-wise less-than-or-equal comparison (returns 0xFFFFFFFF if true, 0 if false)
-	F_INLINE static v128 CompareLE(const v128 v1, const v128 v2)
+	// Element-wise Round (round to nearest integer, ties to even)
+	F_INLINE static v128 Round(const v128 v)
 	{
 #if defined F_CPU_SIMD_SSE
-		return _mm_cmple_ps(v1.m, v2.m);
+		return _mm_round_ps(v.m, _MM_FROUND_TO_NEAREST_INT | _MM_FROUND_NO_EXC);
 #else
-		return Load_i32(
-			v1.u.f32[0] <= v2.u.f32[0] ? ~0 : 0,
-			v1.u.f32[1] <= v2.u.f32[1] ? ~0 : 0,
-			v1.u.f32[2] <= v2.u.f32[2] ? ~0 : 0,
-			v1.u.f32[3] <= v2.u.f32[3] ? ~0 : 0
-		);
+		return v128(FMath::RoundToNearestEven(v.u.f32[0]), FMath::RoundToNearestEven(v.u.f32[1]), FMath::RoundToNearestEven(v.u.f32[2]), FMath::RoundToNearestEven(v.u.f32[3]));
 #endif
 	}
 
-	// Element-wise less-than-or-equal comparison for integers (returns 0xFFFFFFFF if true, 0 if false)
-	F_INLINE static v128 CompareLE_i32(const v128 v1, const v128 v2)
+	// Returns true if any elements sign bit is set (e.g. true from comparison)
+	F_INLINE static bool Any(const v128 v)
 	{
 #if defined F_CPU_SIMD_SSE
-		return Not(_mm_castsi128_ps(_mm_cmpgt_epi32(_mm_castps_si128(v1.m), _mm_castps_si128(v2.m))));
+		return _mm_movemask_ps(v.m) != 0;
 #else
-		return Load_i32(
-			v1.u.i32[0] <= v2.u.i32[0] ? ~0 : 0,
-			v1.u.i32[1] <= v2.u.i32[1] ? ~0 : 0,
-			v1.u.i32[2] <= v2.u.i32[2] ? ~0 : 0,
-			v1.u.i32[3] <= v2.u.i32[3] ? ~0 : 0
-		);
+		return ((v.u.i32[0] | v.u.i32[1] | v.u.i32[2] | v.u.i32[3]) & 0x80000000) != 0;
 #endif
 	}
 
-	// Element-wise less-than comparison (returns 0xFFFFFFFF if true, 0 if false)
-	F_INLINE static v128 CompareL(const v128 v1, const v128 v2)
+	// Returns true if all elements sign bits are set (e.g. true from comparison)
+	F_INLINE static bool All(const v128 v)
 	{
 #if defined F_CPU_SIMD_SSE
-		return _mm_cmplt_ps(v1.m, v2.m);
+		return (_mm_movemask_ps(v.m) & 0xF) == 0xF;
 #else
-		return Load_i32(
-			v1.u.f32[0] < v2.u.f32[0] ? ~0 : 0,
-			v1.u.f32[1] < v2.u.f32[1] ? ~0 : 0,
-			v1.u.f32[2] < v2.u.f32[2] ? ~0 : 0,
-			v1.u.f32[3] < v2.u.f32[3] ? ~0 : 0
-		);
-#endif
-	}
-
-	// Element-wise less-than comparison for integers (returns 0xFFFFFFFF if true, 0 if false)
-	F_INLINE static v128 CompareL_i32(const v128 v1, const v128 v2)
-	{
-#if defined F_CPU_SIMD_SSE
-		return _mm_castsi128_ps(_mm_cmplt_epi32(_mm_castps_si128(v1.m), _mm_castps_si128(v2.m)));
-#else
-		return Load_i32(
-			v1.u.i32[0] < v2.u.i32[0] ? ~0 : 0,
-			v1.u.i32[1] < v2.u.i32[1] ? ~0 : 0,
-			v1.u.i32[2] < v2.u.i32[2] ? ~0 : 0,
-			v1.u.i32[3] < v2.u.i32[3] ? ~0 : 0
-		);
+		return ((v.u.i32[0] & v.u.i32[1] & v.u.i32[2] & v.u.i32[3]) & 0x80000000) != 0;
 #endif
 	}
 
 	// Element-wise equality comparison (returns 0xFFFFFFFF if true, 0 if false)
-	F_INLINE static v128 CompareEQ(const v128 v1, const v128 v2)
+	F_INLINE static v128 CompareEQ(const v128 v0, const v128 v1)
 	{
 #if defined F_CPU_SIMD_SSE
-		return _mm_cmpeq_ps(v1.m, v2.m);
+		return _mm_cmpeq_ps(v0.m, v1.m);
 #else
-		return Load_i32(
-			v1.u.f32[0] == v2.u.f32[0] ? ~0 : 0,
-			v1.u.f32[1] == v2.u.f32[1] ? ~0 : 0,
-			v1.u.f32[2] == v2.u.f32[2] ? ~0 : 0,
-			v1.u.f32[3] == v2.u.f32[3] ? ~0 : 0
+		return v128(
+			v0.u.f32[0] == v1.u.f32[0] ? ~0 : 0,
+			v0.u.f32[1] == v1.u.f32[1] ? ~0 : 0,
+			v0.u.f32[2] == v1.u.f32[2] ? ~0 : 0,
+			v0.u.f32[3] == v1.u.f32[3] ? ~0 : 0
 		);
 #endif
 	}
 
 	// Element-wise equality comparison for integers (returns 0xFFFFFFFF if true, 0 if false)
-	F_INLINE static v128 CompareEQ_i32(const v128 v1, const v128 v2)
+	F_INLINE static v128 CompareEQ_i32(const v128 v0, const v128 v1)
 	{
 #if defined F_CPU_SIMD_SSE
-		return _mm_castsi128_ps(_mm_cmpeq_epi32(_mm_castps_si128(v1.m), _mm_castps_si128(v2.m)));
+		return _mm_castsi128_ps(_mm_cmpeq_epi32(_mm_castps_si128(v0.m), _mm_castps_si128(v1.m)));
 #else
-		return Load_i32(
-			v1.u.i32[0] == v2.u.i32[0] ? ~0 : 0,
-			v1.u.i32[1] == v2.u.i32[1] ? ~0 : 0,
-			v1.u.i32[2] == v2.u.i32[2] ? ~0 : 0,
-			v1.u.i32[3] == v2.u.i32[3] ? ~0 : 0
+		return v128(
+			v0.u.i32[0] == v1.u.i32[0] ? ~0 : 0,
+			v0.u.i32[1] == v1.u.i32[1] ? ~0 : 0,
+			v0.u.i32[2] == v1.u.i32[2] ? ~0 : 0,
+			v0.u.i32[3] == v1.u.i32[3] ? ~0 : 0
 		);
 #endif
 	}
 
-	// Shuffle two vectors using runtime indices: result = (v1[i0], v1[i1], v2[i2], v2[i3])
-	F_INLINE static v128 Shuffle2(const v128 v1, const v128 v2, uint i0, uint i1, uint i2, uint i3)
+	// Element-wise inequality comparison (returns 0xFFFFFFFF if true, 0 if false)
+	F_INLINE static v128 CompareNEQ(const v128 v0, const v128 v1)
 	{
 #if defined F_CPU_SIMD_SSE
-		float32 a[4], b[4];
-		_mm_storeu_ps(a, v1.m);
-		_mm_storeu_ps(b, v2.m);
-		return _mm_setr_ps(a[i0], a[i1], b[i2], b[i3]);
+		return _mm_cmpneq_ps(v0.m, v1.m);
 #else
-		return Load_i32(v1.u.i32[i0], v1.u.i32[i1], v2.u.i32[i2], v2.u.i32[i3]);
+		return v128(
+			v0.u.f32[0] != v1.u.f32[0] ? ~0 : 0,
+			v0.u.f32[1] != v1.u.f32[1] ? ~0 : 0,
+			v0.u.f32[2] != v1.u.f32[2] ? ~0 : 0,
+			v0.u.f32[3] != v1.u.f32[3] ? ~0 : 0
+		);
 #endif
 	}
 
-	// Shuffle one vector using runtime indices: result = (v[i0], v[i1], v[i2], v[i3])
-	F_INLINE static v128 Shuffle1(const v128 v, uint i0, uint i1, uint i2, uint i3)
+	// Element-wise inequality comparison for integers (returns 0xFFFFFFFF if true, 0 if false)
+	F_INLINE static v128 CompareNEQ_i32(const v128 v0, const v128 v1)
 	{
-		return Shuffle2(v, v, i0, i1, i2, i3);
+#if defined F_CPU_SIMD_SSE
+		return _mm_castsi128_ps(_mm_xor_si128(_mm_cmpeq_epi32(_mm_castps_si128(v0.m), _mm_castps_si128(v1.m)), _mm_set1_epi32(0xFFFFFFFF)));
+#else
+		return v128(
+			v0.u.i32[0] != v1.u.i32[0] ? ~0 : 0,
+			v0.u.i32[1] != v1.u.i32[1] ? ~0 : 0,
+			v0.u.i32[2] != v1.u.i32[2] ? ~0 : 0,
+			v0.u.i32[3] != v1.u.i32[3] ? ~0 : 0
+		);
+#endif
+	}
+
+	// Element-wise greater-than-or-equal comparison (returns 0xFFFFFFFF if true, 0 if false)
+	F_INLINE static v128 CompareGE(const v128 v0, const v128 v1)
+	{
+#if defined F_CPU_SIMD_SSE
+		return _mm_cmpge_ps(v0.m, v1.m);
+#else
+		return v128(
+			v0.u.f32[0] >= v1.u.f32[0] ? ~0 : 0,
+			v0.u.f32[1] >= v1.u.f32[1] ? ~0 : 0,
+			v0.u.f32[2] >= v1.u.f32[2] ? ~0 : 0,
+			v0.u.f32[3] >= v1.u.f32[3] ? ~0 : 0
+		);
+#endif
+	}
+
+	// Element-wise greater-than-or-equal comparison for integers (returns 0xFFFFFFFF if true, 0 if false)
+	F_INLINE static v128 CompareGE_i32(const v128 v0, const v128 v1)
+	{
+#if defined F_CPU_SIMD_SSE
+		return _mm_castsi128_ps(_mm_xor_si128(_mm_cmplt_epi32(_mm_castps_si128(v0.m), _mm_castps_si128(v1.m)), _mm_set1_epi32(0xFFFFFFFF)));
+#else
+		return v128(
+			v0.u.i32[0] >= v1.u.i32[0] ? ~0 : 0,
+			v0.u.i32[1] >= v1.u.i32[1] ? ~0 : 0,
+			v0.u.i32[2] >= v1.u.i32[2] ? ~0 : 0,
+			v0.u.i32[3] >= v1.u.i32[3] ? ~0 : 0
+		);
+#endif
+	}
+
+	// Element-wise greater-than comparison (returns 0xFFFFFFFF if true, 0 if false)
+	F_INLINE static v128 CompareG(const v128 v0, const v128 v1)
+	{
+#if defined F_CPU_SIMD_SSE
+		return _mm_cmpgt_ps(v0.m, v1.m);
+#else
+		return v128(
+			v0.u.f32[0] > v1.u.f32[0] ? ~0 : 0,
+			v0.u.f32[1] > v1.u.f32[1] ? ~0 : 0,
+			v0.u.f32[2] > v1.u.f32[2] ? ~0 : 0,
+			v0.u.f32[3] > v1.u.f32[3] ? ~0 : 0
+		);
+#endif
+	}
+
+	// Element-wise greater-than comparison for integers (returns 0xFFFFFFFF if true, 0 if false)
+	F_INLINE static v128 CompareG_i32(const v128 v0, const v128 v1)
+	{
+#if defined F_CPU_SIMD_SSE
+		return _mm_castsi128_ps(_mm_cmpgt_epi32(_mm_castps_si128(v0.m), _mm_castps_si128(v1.m)));
+#else
+		return v128(
+			v0.u.i32[0] > v1.u.i32[0] ? ~0 : 0,
+			v0.u.i32[1] > v1.u.i32[1] ? ~0 : 0,
+			v0.u.i32[2] > v1.u.i32[2] ? ~0 : 0,
+			v0.u.i32[3] > v1.u.i32[3] ? ~0 : 0
+		);
+#endif
+	}
+
+	// Element-wise less-than-or-equal comparison (returns 0xFFFFFFFF if true, 0 if false)
+	F_INLINE static v128 CompareLE(const v128 v0, const v128 v1)
+	{
+#if defined F_CPU_SIMD_SSE
+		return _mm_cmple_ps(v0.m, v1.m);
+#else
+		return v128(
+			v0.u.f32[0] <= v1.u.f32[0] ? ~0 : 0,
+			v0.u.f32[1] <= v1.u.f32[1] ? ~0 : 0,
+			v0.u.f32[2] <= v1.u.f32[2] ? ~0 : 0,
+			v0.u.f32[3] <= v1.u.f32[3] ? ~0 : 0
+		);
+#endif
+	}
+
+	// Element-wise less-than-or-equal comparison for integers (returns 0xFFFFFFFF if true, 0 if false)
+	F_INLINE static v128 CompareLE_i32(const v128 v0, const v128 v1)
+	{
+#if defined F_CPU_SIMD_SSE
+		return _mm_castsi128_ps(_mm_xor_si128(_mm_cmpgt_epi32(_mm_castps_si128(v0.m), _mm_castps_si128(v1.m)), _mm_set1_epi32(0xFFFFFFFF)));
+#else
+		return v128(
+			v0.u.i32[0] <= v1.u.i32[0] ? ~0 : 0,
+			v0.u.i32[1] <= v1.u.i32[1] ? ~0 : 0,
+			v0.u.i32[2] <= v1.u.i32[2] ? ~0 : 0,
+			v0.u.i32[3] <= v1.u.i32[3] ? ~0 : 0
+		);
+#endif
+	}
+
+	// Element-wise less-than comparison (returns 0xFFFFFFFF if true, 0 if false)
+	F_INLINE static v128 CompareL(const v128 v0, const v128 v1)
+	{
+#if defined F_CPU_SIMD_SSE
+		return _mm_cmplt_ps(v0.m, v1.m);
+#else
+		return v128(
+			v0.u.f32[0] < v1.u.f32[0] ? ~0 : 0,
+			v0.u.f32[1] < v1.u.f32[1] ? ~0 : 0,
+			v0.u.f32[2] < v1.u.f32[2] ? ~0 : 0,
+			v0.u.f32[3] < v1.u.f32[3] ? ~0 : 0
+		);
+#endif
+	}
+
+	// Element-wise less-than comparison for integers (returns 0xFFFFFFFF if true, 0 if false)
+	F_INLINE static v128 CompareL_i32(const v128 v0, const v128 v1)
+	{
+#if defined F_CPU_SIMD_SSE
+		return _mm_castsi128_ps(_mm_cmplt_epi32(_mm_castps_si128(v0.m), _mm_castps_si128(v1.m)));
+#else
+		return v128(
+			v0.u.i32[0] < v1.u.i32[0] ? ~0 : 0,
+			v0.u.i32[1] < v1.u.i32[1] ? ~0 : 0,
+			v0.u.i32[2] < v1.u.i32[2] ? ~0 : 0,
+			v0.u.i32[3] < v1.u.i32[3] ? ~0 : 0
+		);
+#endif
+	}
+
+	// Shuffle one vector
+	template<uint i0, uint i1, uint i2, uint i3>
+	F_INLINE static v128 Shuffle1(const v128 v)
+	{
+#if defined F_CPU_SIMD_SSE
+		return _mm_shuffle_ps(v.m, v.m, _MM_SHUFFLE(i3, i2, i1, i0));
+#else
+		return v128(v.u.f32[i0], v.u.f32[i1], v.u.f32[i2], v.u.f32[i3]);
+#endif
+	}
+
+	// Shuffle two vectors
+	template<uint i0, uint i1, uint i2, uint i3>
+	F_INLINE static v128 Shuffle2(const v128 v0, const v128 v1)
+	{
+#if defined F_CPU_SIMD_SSE
+		return _mm_shuffle_ps(v0.m, v1.m, _MM_SHUFFLE(i3, i2, i1, i0));
+#else
+		return v128(v0.u.f32[i0], v0.u.f32[i1], v1.u.f32[i2], v1.u.f32[i3]);
+#endif
 	}
 
 	// Rotate vector right by 1 element: (x,y,z,w) -> (w,x,y,z)
@@ -553,7 +840,7 @@ public:
 #if defined F_CPU_SIMD_SSE
 		return _mm_shuffle_ps(v.m, v.m, _MM_SHUFFLE(2, 1, 0, 3));
 #else
-		return Load(v.u.f32[3], v.u.f32[0], v.u.f32[1], v.u.f32[2]);
+		return v128(v.u.f32[3], v.u.f32[0], v.u.f32[1], v.u.f32[2]);
 #endif
 	}
 
@@ -563,7 +850,7 @@ public:
 #if defined F_CPU_SIMD_SSE
 		return _mm_shuffle_ps(v.m, v.m, _MM_SHUFFLE(1, 0, 3, 2));
 #else
-		return Load(v.u.f32[2], v.u.f32[3], v.u.f32[0], v.u.f32[1]);
+		return v128(v.u.f32[2], v.u.f32[3], v.u.f32[0], v.u.f32[1]);
 #endif
 	}
 
@@ -573,7 +860,7 @@ public:
 #if defined F_CPU_SIMD_SSE
 		return _mm_shuffle_ps(v.m, v.m, _MM_SHUFFLE(0, 3, 2, 1));
 #else
-		return Load(v.u.f32[1], v.u.f32[2], v.u.f32[3], v.u.f32[0]);
+		return v128(v.u.f32[1], v.u.f32[2], v.u.f32[3], v.u.f32[0]);
 #endif
 	}
 
@@ -583,12 +870,13 @@ public:
 #if defined F_CPU_SIMD_SSE
 		return _mm_shuffle_ps(v.m, v.m, _MM_SHUFFLE(1, 0, 3, 2));
 #else
-		return Load(v.u.f32[2], v.u.f32[3], v.u.f32[0], v.u.f32[1]);
+		return v128(v.u.f32[2], v.u.f32[3], v.u.f32[0], v.u.f32[1]);
 #endif
 	}
 
 	// Broadcast element i to all elements of the vector
-	F_INLINE static v128 Splat(const v128 v, uint i)
+	template <uint i>
+	F_INLINE static v128 Splat(const v128 v)
 	{
 #if defined F_CPU_SIMD_SSE
 		switch (i)
@@ -609,13 +897,33 @@ public:
 #endif
 	}
 
+	// Duplicate low elements: (x, y, z, w) -> (x, x, z, z)
+	F_INLINE static v128 DupLow(const v128 v)
+	{
+#if defined F_CPU_SIMD_SSE
+		return _mm_moveldup_ps(v.m);
+#else
+		return v128(v.u.f32[0], v.u.f32[0], v.u.f32[2], v.u.f32[2]);
+#endif
+	}
+
+	// Duplicate high elements: (x, y, z, w) -> (y, y, w, w)
+	F_INLINE static v128 DupHigh(const v128 v)
+	{
+#if defined F_CPU_SIMD_SSE
+		return _mm_movehdup_ps(v.m);
+#else
+		return v128(v.u.f32[1], v.u.f32[1], v.u.f32[3], v.u.f32[3]);
+#endif
+	}
+
 	// Interleave low elements: (l.x, h.x, l.y, h.y)
 	F_INLINE static v128 MergeLow(const v128 l, const v128 h)
 	{
 #if defined F_CPU_SIMD_SSE
 		return _mm_unpacklo_ps(l.m, h.m);
 #else
-		return Load(l.u.f32[0], h.u.f32[0], l.u.f32[1], h.u.f32[1]);
+		return v128(l.u.f32[0], h.u.f32[0], l.u.f32[1], h.u.f32[1]);
 #endif
 	}
 
@@ -625,7 +933,7 @@ public:
 #if defined F_CPU_SIMD_SSE
 		return _mm_unpackhi_ps(l.m, h.m);
 #else
-		return Load(l.u.f32[2], h.u.f32[2], l.u.f32[3], h.u.f32[3]);
+		return v128(l.u.f32[2], h.u.f32[2], l.u.f32[3], h.u.f32[3]);
 #endif
 	}
 
@@ -635,7 +943,7 @@ public:
 #if defined F_CPU_SIMD_SSE
 		return _mm_movelh_ps(l.m, h.m);
 #else
-		return Load(l.u.f32[0], l.u.f32[1], h.u.f32[0], h.u.f32[1]);
+		return v128(l.u.f32[0], l.u.f32[1], h.u.f32[0], h.u.f32[1]);
 #endif
 	}
 
@@ -645,27 +953,7 @@ public:
 #if defined F_CPU_SIMD_SSE
 		return _mm_movehl_ps(h.m, l.m);
 #else
-		return Load(l.u.f32[2], l.u.f32[3], h.u.f32[2], h.u.f32[3]);
-#endif
-	}
-
-	// Bitwise OR of two vectors
-	F_INLINE static v128 Or(const v128 v1, const v128 v2)
-	{
-#if defined F_CPU_SIMD_SSE
-		return _mm_castsi128_ps(_mm_or_si128(_mm_castps_si128(v1.m), _mm_castps_si128(v2.m)));
-#else
-		return Load_i32(v1.u.i32[0] | v2.u.i32[0], v1.u.i32[1] | v2.u.i32[1], v1.u.i32[2] | v2.u.i32[2], v1.u.i32[3] | v2.u.i32[3]);
-#endif
-	}
-
-	// Bitwise AND of two vectors
-	F_INLINE static v128 And(const v128 v1, const v128 v2)
-	{
-#if defined F_CPU_SIMD_SSE
-		return _mm_castsi128_ps(_mm_and_si128(_mm_castps_si128(v1.m), _mm_castps_si128(v2.m)));
-#else
-		return Load_i32(v1.u.i32[0] & v2.u.i32[0], v1.u.i32[1] & v2.u.i32[1], v1.u.i32[2] & v2.u.i32[2], v1.u.i32[3] & v2.u.i32[3]);
+		return v128(l.u.f32[2], l.u.f32[3], h.u.f32[2], h.u.f32[3]);
 #endif
 	}
 
@@ -673,54 +961,88 @@ public:
 	F_INLINE static v128 Not(const v128 v)
 	{
 #if defined F_CPU_SIMD_SSE
-		return _mm_xor_ps(v.m, Scalar_i32(0xFFFFFFFF).m);
+		return _mm_xor_ps(v.m, _mm_castsi128_ps(_mm_set1_epi32(0xFFFFFFFF)));
 #else
-		return Load_i32(~v.u.i32[0], ~v.u.i32[1], ~v.u.i32[2], ~v.u.i32[3]);
+		return v128(~v.u.i32[0], ~v.u.i32[1], ~v.u.i32[2], ~v.u.i32[3]);
+#endif
+	}
+
+	// Bitwise AND of two vectors
+	F_INLINE static v128 And(const v128 v0, const v128 v1)
+	{
+#if defined F_CPU_SIMD_SSE
+		return _mm_and_ps(v0.m, v1.m);
+#else
+		return v128(v0.u.i32[0] & v1.u.i32[0], v0.u.i32[1] & v1.u.i32[1], v0.u.i32[2] & v1.u.i32[2], v0.u.i32[3] & v1.u.i32[3]);
+#endif
+	}
+
+	// Bitwise OR of two vectors
+	F_INLINE static v128 Or(const v128 v0, const v128 v1)
+	{
+#if defined F_CPU_SIMD_SSE
+		return _mm_or_ps(v0.m, v1.m);
+#else
+		return v128(v0.u.i32[0] | v1.u.i32[0], v0.u.i32[1] | v1.u.i32[1], v0.u.i32[2] | v1.u.i32[2], v0.u.i32[3] | v1.u.i32[3]);
+#endif
+	}
+
+	// Bitwise XOR of two vectors
+	F_INLINE static v128 Xor(const v128 v0, const v128 v1)
+	{
+#if defined F_CPU_SIMD_SSE
+		return _mm_xor_ps(v0.m, v1.m);
+#else
+		return v128(v0.u.i32[0] ^ v1.u.i32[0], v0.u.i32[1] ^ v1.u.i32[1], v0.u.i32[2] ^ v1.u.i32[2], v0.u.i32[3] ^ v1.u.i32[3]);
 #endif
 	}
 
 	// Shift vector left by n bytes (element-wise bit shift, not byte shuffle)
-	F_INLINE static v128 ShiftLeftByte(const v128 v, uint nBytes)
+	template <uint nBytes>
+	requires (nBytes <= 16)
+	F_INLINE static v128 ShiftLeftByte(const v128 v)
 	{
 #if defined F_CPU_SIMD_SSE
-		switch (nBytes)
-		{
-		case 0: return _mm_castsi128_ps(_mm_slli_si128(_mm_castps_si128(v.m), 0));
-		case 1: return _mm_castsi128_ps(_mm_slli_si128(_mm_castps_si128(v.m), 1));
-		case 2: return _mm_castsi128_ps(_mm_slli_si128(_mm_castps_si128(v.m), 2));
-		default: return _mm_castsi128_ps(_mm_slli_si128(_mm_castps_si128(v.m), 3));
-		}
+		return _mm_castsi128_ps(_mm_slli_si128(_mm_castps_si128(v.m), nBytes));
 #else
-		const uint nBits = nBytes * 8;
-		return Load_i32(v.u.i32[0] << nBits, v.u.i32[1] << nBits, v.u.i32[2] << nBits, v.u.i32[3] << nBits);
+		v128 r;
+		const uint8* pSrc = reinterpret_cast<const uint8*>(&v.u.i32[0]);
+		uint8* pDst = reinterpret_cast<uint8*>(&r.u.i32[0]);
+
+		for (uint i = 0; i < 16; i++)
+			pDst[i] = i < nBytes ? 0 : pSrc[i - nBytes];
+
+		return r;
 #endif
 	}
 
-	// Select elements from v1 or v2 based on mask (msk ? v1 : v2, per element)
-	F_INLINE static v128 Blend(const v128 v1, const v128 v2, const v128 Mask)
+	// Select elements from v0 or v1 based on Mask (MSB of each component)
+	// vMask is typically the result of a Comparison (0xFFFFFFFF or 0x00000000)
+	F_INLINE static v128 Select(const v128 v0, const v128 v1, const v128 Mask)
 	{
 #if defined F_CPU_SIMD_SSE
-		return _mm_blendv_ps(v2.m, v1.m, Mask.m);
+		return _mm_blendv_ps(v0.m, v1.m, Mask.m);
 #else
-		return Load_i32(
-			(Mask.u.i32[0] & v1.u.i32[0]) | (~Mask.u.i32[0] & v2.u.i32[0]),
-			(Mask.u.i32[1] & v1.u.i32[1]) | (~Mask.u.i32[1] & v2.u.i32[1]),
-			(Mask.u.i32[2] & v1.u.i32[2]) | (~Mask.u.i32[2] & v2.u.i32[2]),
-			(Mask.u.i32[3] & v1.u.i32[3]) | (~Mask.u.i32[3] & v2.u.i32[3])
-		);
+		return Or(And(v1, Mask), And(v0, Not(Mask)));
 #endif
 	}
 
-	// Create a mask vector from four boolean values
-	F_INLINE static v128 Mask(bool x, bool y, bool z, bool w)
+	// Select elements from v0 or v1 based on compile-time mask
+	// Template parameters are treated as indices for v0 and v1, 0 = v0 and 1 = v1
+	template <uint x, uint y, uint z, uint w>
+	F_INLINE static v128 Select(const v128 v0, const v128 v1)
 	{
-		return Load_i32(x ? 0xFFFFFFFF : 0, y ? 0xFFFFFFFF : 0, z ? 0xFFFFFFFF : 0, w ? 0xFFFFFFFF : 0);
+#if defined F_CPU_SIMD_SSE
+		return _mm_blend_ps(v0.m, v1.m, (x ? 0b0001 : 0) | (y ? 0b0010 : 0) | (z ? 0b0100 : 0) | (w ? 0b1000 : 0));
+#else
+		return v128(x ? v1.u.f32[0] : v0.u.f32[0], y ? v1.u.f32[1] : v0.u.f32[1], z ? v1.u.f32[2] : v0.u.f32[2], w ? v1.u.f32[3] : v0.u.f32[3]);
+#endif
 	}
 
 	// Replace W component of v with W component of w (keep X,Y,Z from v)
 	F_INLINE static v128 ReplaceW(const v128 v, const v128 w)
 	{
-		return Blend(v, w, Mask(true, true, true, false));
+		return Select<0,0,0,1>(v, w);
 	}
 
 	// Pack four floats to four signed 8-bit integers with saturation, return as uint32
@@ -733,13 +1055,11 @@ public:
 		iv = _mm_packs_epi16(iv, iv);
 		return _mm_cvtsi128_si32(iv);
 #else
-		float32 p[4];
-		Store(v, p);
 		uint32 Packed = 0;
-		Packed |= uint8(int(FClamp(p[0], -128.0f, 127.0f)));
-		Packed |= uint8(int(FClamp(p[1], -128.0f, 127.0f))) << 8;
-		Packed |= uint8(int(FClamp(p[2], -128.0f, 127.0f))) << 16;
-		Packed |= uint8(int(FClamp(p[3], -128.0f, 127.0f))) << 24;
+		Packed |= uint8(int(FClamp(v.u.f32[0], -128.0f, 127.0f)));
+		Packed |= uint8(int(FClamp(v.u.f32[1], -128.0f, 127.0f))) << 8;
+		Packed |= uint8(int(FClamp(v.u.f32[2], -128.0f, 127.0f))) << 16;
+		Packed |= uint8(int(FClamp(v.u.f32[3], -128.0f, 127.0f))) << 24;
 		return Packed;
 #endif
 	}
@@ -754,51 +1074,12 @@ public:
 		iv = _mm_packus_epi16(iv, iv);
 		return _mm_cvtsi128_si32(iv);
 #else
-		float32 p[4];
-		Store(v, p);
 		uint32 Packed = 0;
-		Packed |= uint32(FClamp(p[0], 0.0f, 255.0f));
-		Packed |= uint32(FClamp(p[1], 0.0f, 255.0f)) << 8;
-		Packed |= uint32(FClamp(p[2], 0.0f, 255.0f)) << 16;
-		Packed |= uint32(FClamp(p[3], 0.0f, 255.0f)) << 24;
+		Packed |= uint32(FClamp(v.u.f32[0], 0.0f, 255.0f));
+		Packed |= uint32(FClamp(v.u.f32[1], 0.0f, 255.0f)) << 8;
+		Packed |= uint32(FClamp(v.u.f32[2], 0.0f, 255.0f)) << 16;
+		Packed |= uint32(FClamp(v.u.f32[3], 0.0f, 255.0f)) << 24;
 		return Packed;
-#endif
-	}
-
-	// Extract integer element i from vector (reinterpreted from float)
-	F_INLINE static int32 Extract_i32(const v128 v, uint i)
-	{
-#if defined F_CPU_SIMD_SSE
-		const __m128i vi = _mm_castps_si128(v.m);
-		switch (i)
-		{
-		case 0: return _mm_cvtsi128_si32(vi);
-		case 1: return _mm_extract_epi32(vi, 1);
-		case 2: return _mm_extract_epi32(vi, 2);
-		default: return _mm_extract_epi32(vi, 3);
-		}
-#else
-		int32 lU[4];
-		Store_i32(v, &lU[0]);
-		return lU[i];
-#endif
-	}
-
-	// Extract float element i from vector
-	F_INLINE static float32 Extract(const v128 v, uint i)
-	{
-#if defined F_CPU_SIMD_SSE
-		switch (i)
-		{
-		case 0: return _mm_cvtss_f32(v.m);
-		case 1: return _mm_cvtss_f32(_mm_shuffle_ps(v.m, v.m, _MM_SHUFFLE(0, 0, 0, 1)));
-		case 2: return _mm_cvtss_f32(_mm_shuffle_ps(v.m, v.m, _MM_SHUFFLE(0, 0, 0, 2)));
-		default: return _mm_cvtss_f32(_mm_shuffle_ps(v.m, v.m, _MM_SHUFFLE(0, 0, 0, 3)));
-		}
-#else
-		float32 lF[4];
-		Store(v, &lF[0]);
-		return lF[i];
 #endif
 	}
 
@@ -808,12 +1089,7 @@ public:
 #if defined F_CPU_SIMD_SSE
 		return _mm_castsi128_ps(_mm_cvttps_epi32(v.m));
 #else
-		v128 result;
-		result.u.i32[0] = int32(v.u.f32[0]);
-		result.u.i32[1] = int32(v.u.f32[1]);
-		result.u.i32[2] = int32(v.u.f32[2]);
-		result.u.i32[3] = int32(v.u.f32[3]);
-		return result;
+		return v128(int32(v.u.f32[0]), int32(v.u.f32[1]), int32(v.u.f32[2]), int32(v.u.f32[3]));
 #endif
 	}
 
@@ -823,12 +1099,7 @@ public:
 #if defined F_CPU_SIMD_SSE
 		return _mm_cvtepi32_ps(_mm_castps_si128(v.m));
 #else
-		v128 result;
-		result.u.f32[0] = float32(v.u.i32[0]);
-		result.u.f32[1] = float32(v.u.i32[1]);
-		result.u.f32[2] = float32(v.u.i32[2]);
-		result.u.f32[3] = float32(v.u.i32[3]);
-		return result;
+		return v128(float32(v.u.i32[0]), float32(v.u.i32[1]), float32(v.u.i32[2]), float32(v.u.i32[3]));
 #endif
 	}
 };

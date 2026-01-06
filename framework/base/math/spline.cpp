@@ -20,10 +20,10 @@ vec3 GetPositionOnCubic(const vec3& StartPos, const vec3& StartVel, const vec3& 
 
 	mat4 M;
 	M.ConstructIdentity();
-	M.SetRowV3(0, StartPos);
-	M.SetRowV3(1, EndPos);
-	M.SetRowV3(2, StartVel);
-	M.SetRowV3(3, EndVel);
+	M.SetRow3(0, StartPos);
+	M.SetRow3(1, EndPos);
+	M.SetRow3(2, StartVel);
+	M.SetRow3(3, EndVel);
 	M = Hermite * M;
 
 	vec3 TimeVector(Time*Time*Time, Time*Time, Time);
@@ -49,7 +49,7 @@ void FSplineRN::AddNode(const vec3& Position)
 	if (m_Nodes.IsNonEmpty())
 	{
 		LNode& rLast = m_Nodes.GetLast();
-		rLast.m_DistanceToNext = rLast.m_Position.GetDistanceTo(Position);
+		rLast.m_DistanceToNext = vec3::Distance(rLast.m_Position, Position);
 		m_MaxDistance += rLast.m_DistanceToNext;
 	}
 
@@ -71,7 +71,7 @@ void FSplineRN::AddEnd()
 		for (int i = 1; i< nNodes - 1; i++)
 		{
 			m_Nodes[i].m_Velocity = vec3::NormalizeSafe(m_Nodes[i+1].m_Position - m_Nodes[i].m_Position) - vec3::NormalizeSafe(m_Nodes[i-1].m_Position - m_Nodes[i].m_Position);
-			m_Nodes[i].m_Velocity.NormalizeSafe();
+			m_Nodes[i].m_Velocity = vec3::NormalizeSafe(m_Nodes[i].m_Velocity);
 		}
 
 		// Calculate start and end velocities

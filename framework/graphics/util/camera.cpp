@@ -42,8 +42,7 @@ void FCamera::SetPosition(const vec3& Position)
 // ----------------------------------------------------------------
 void FCamera::SetUp(const vec3& Up)
 {
-	m_Up = Up;
-	m_Up.Normalize();
+	m_Up = vec3::Normalize(Up);
 	m_bViewTransformDirty = true;
 }
 
@@ -53,8 +52,7 @@ void FCamera::SetUp(const vec3& Up)
 // ----------------------------------------------------------------
 void FCamera::LookAt(const vec3& Point)
 {
-	m_Forward = Point - m_Position;
-	m_Forward.Normalize();
+	m_Forward = vec3::Normalize(Point - m_Position);
 	m_bViewTransformDirty = true;
 
 	const vec3 Vector = vec3(m_Forward.x, 0.0f, m_Forward.z);
@@ -78,8 +76,7 @@ void FCamera::LookAt(const vec3& Point)
 // ----------------------------------------------------------------
 void FCamera::SetForward(const vec3& View)
 {
-	m_Forward = View;
-	m_Forward.Normalize();
+	m_Forward = vec3::Normalize(View);
 	m_bViewTransformDirty = true;
 
 	const vec3 Vector = vec3(m_Forward.x, 0.0f, m_Forward.z);
@@ -145,7 +142,7 @@ void FCamera::UpdateMatrices()
 	if (m_bViewTransformDirty)
 	{
 		m_ViewTransform = FVectorMath::ConstructLookAtMatrix(m_Position, m_Forward, m_Up);
-		m_InverseViewTransform = m_ViewTransform.GetInverseOrthogonal();
+		m_InverseViewTransform = mat4::InverseOrthogonal(m_ViewTransform);
 		m_bViewTransformDirty = false;
 	}
 }
@@ -176,5 +173,5 @@ const mat4& FCamera::GetViewTransform()
 // ----------------------------------------------------------------
 vec3 FCamera::GetRight()
 {
-	return GetViewTransform().GetRowV3(0);
+	return GetViewTransform().GetRow3(0);
 }

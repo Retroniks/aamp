@@ -328,8 +328,8 @@ void FRenderUtil::CreateRectangle(fp32 SizeX, fp32 SizeZ, FGpuGeometry* pGeometr
 FGpuGeometry* FRenderUtil::CreateDynamicBillboard(FRenderContext* pRC, const vec3& Position, fp32 Size, int Flags)
 {
 	const mat4& ViewMat = pRC->GetViewTransform();
-	const vec3 Up = ViewMat.GetRowV3(1);
-	const vec3 Right = ViewMat.GetRowV3(0);
+	const vec3 Up = ViewMat.GetRow3(1);
+	const vec3 Right = ViewMat.GetRow3(0);
 
 	if (Flags & BILLBOARD_FLAG_PERSPECTIVE_SCALE)
 	{

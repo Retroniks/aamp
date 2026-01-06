@@ -13,6 +13,8 @@
 // ----------------------------------------------------------------
 static int FUnitTest_v128Emu()
 {
+	F_UNUSED v128Emu::v128 CompileTest(1.0f);
+
 	return UnitTest_v128();
 }
 F_UNITTEST_REGISTER("v128Emu", FUnitTest_v128Emu);

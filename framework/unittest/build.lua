@@ -9,7 +9,3 @@ function Unit:Init()
 	self.executable = true
 	self.target_name = "unittester"
 end
-
-function Unit:Patch(settings, target, config)
-	self:DefaultPatch(settings, target, config)
-end

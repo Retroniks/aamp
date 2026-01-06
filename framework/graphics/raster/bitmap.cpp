@@ -553,7 +553,7 @@ void FBitmap::GenerateNormalMap(FBitmap& rDest, fp32 Slope)
 				}
 
 			v.z = Slope;
-			v.Normalize();
+			v = vec3::Normalize(v);
 
 			v += vec3(1.0f);
 			v *= 0.5f;

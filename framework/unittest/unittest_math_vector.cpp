@@ -12,12 +12,14 @@
 #include "unittester.h"
 
 // ----------------------------------------------------------------
-// Function:	TestFVector2_Construction
-// Description:	N/A
+// Function:	TestFVector2
+// Description:	Test all FVector2 functionality
 // ----------------------------------------------------------------
 template <typename T>
-static int TestFVector2_Construction()
+static int TestFVector2()
 {
+	// ===== Construction =====
+
 	// Default constructor
 	FVector2<T> v0;
 	if (v0.x != T(0) || v0.y != T(0))
@@ -39,210 +41,272 @@ static int TestFVector2_Construction()
 		return __LINE__;
 
 	// Array constructor
-	T arr[] = { T(7), T(8) };
-	FVector2<T> v4(arr);
+	T Arr[] = { T(7), T(8) };
+	FVector2<T> v4(Arr);
 	if (v4.x != T(7) || v4.y != T(8))
 		return __LINE__;
 
-	return 0;
-}
-
-// ----------------------------------------------------------------
-// Function:	TestFVector2_Operators
-// Description:	N/A
-// ----------------------------------------------------------------
-template <typename T>
-static int TestFVector2_Operators()
-{
-	FVector2<T> v1(T(3), T(4));
-	FVector2<T> v2(T(1), T(2));
-
-	// Unary minus
-	FVector2<T> v3 = -v1;
-	if (v3.x != T(-3) || v3.y != T(-4))
-		return __LINE__;
-
-	// Addition
-	FVector2<T> v4 = v1 + v2;
-	if (v4.x != T(4) || v4.y != T(6))
-		return __LINE__;
-
-	// Subtraction
-	FVector2<T> v5 = v1 - v2;
-	if (v5.x != T(2) || v5.y != T(2))
-		return __LINE__;
-
-	// Component-wise multiplication
-	FVector2<T> v6 = v1 * v2;
-	if (v6.x != T(3) || v6.y != T(8))
-		return __LINE__;
-
-	// Component-wise division
-	FVector2<T> v7 = v1 / v2;
-	if (v7.x != T(3) || v7.y != T(2))
-		return __LINE__;
-
-	// Scalar multiplication
-	FVector2<T> v8 = v1 * T(2);
-	if (v8.x != T(6) || v8.y != T(8))
-		return __LINE__;
-
-	FVector2<T> v9 = T(2) * v1;
-	if (v9.x != T(6) || v9.y != T(8))
-		return __LINE__;
-
-	// Scalar division
-	FVector2<T> v10 = v1 / T(2);
-	if (v10.x != T(3) / T(2) || v10.y != T(4) / T(2))
-		return __LINE__;
-
-	// Compound assignment operators
-	FVector2<T> v11(T(3), T(4));
-	v11 += v2;
-	if (v11.x != T(4) || v11.y != T(6))
-		return __LINE__;
-
-	v11 -= v2;
-	if (v11.x != T(3) || v11.y != T(4))
-		return __LINE__;
-
-	v11 *= v2;
-	if (v11.x != T(3) || v11.y != T(8))
-		return __LINE__;
-
-	v11 = FVector2<T>(T(10), T(20));
-	v11 *= T(2);
-	if (v11.x != T(20) || v11.y != T(40))
-		return __LINE__;
-
-	// Note: /= operator uses reciprocal (1/a) which doesn't work for integer types
-	// Only test for floating point types
+	// Typecast constructor (only test for floating point types)
 	if constexpr (std::is_floating_point_v<T>)
 	{
-		v11 /= T(2);
-		if (v11.x != T(10) || v11.y != T(20))
+		FVector2<int32> Vi(10, 20);
+		FVector2<T> v5(Vi);
+		if (v5.x != T(10) || v5.y != T(20))
 			return __LINE__;
 	}
 
-	// Equality operators
-	FVector2<T> v12(T(3), T(4));
-	FVector2<T> v13(T(3), T(4));
-	FVector2<T> v14(T(5), T(6));
+	// ===== Operators =====
 
-	if (!(v12 == v13))
-		return __LINE__;
-	if (v12 != v13)
-		return __LINE__;
-	if (v12 == v14)
-		return __LINE__;
-	if (!(v12 != v14))
+	FVector2<T> v1op(T(3), T(4));
+	FVector2<T> v2op(T(1), T(2));
+
+	// Unary minus
+	FVector2<T> v3op = -v1op;
+	if (v3op.x != T(-3) || v3op.y != T(-4))
 		return __LINE__;
 
-	// Array subscript operator
-	if (v1[0] != T(3) || v1[1] != T(4))
+	// Addition
+	FVector2<T> v4op = v1op + v2op;
+	if (v4op.x != T(4) || v4op.y != T(6))
 		return __LINE__;
 
-	return 0;
-}
-
-// ----------------------------------------------------------------
-// Function:	TestFVector2_FloatMethods
-// Description:	N/A
-// ----------------------------------------------------------------
-template <typename T>
-static int TestFVector2_FloatMethods()
-{
-	FVector2<T> v1(T(3), T(4));
-
-	// Length
-	T Length = v1.GetLength();
-	if (FMath::Abs(Length - T(5)) > T(0.0001))
+	// Subtraction
+	FVector2<T> v5op = v1op - v2op;
+	if (v5op.x != T(2) || v5op.y != T(2))
 		return __LINE__;
 
-	// Length squared
-	T LengthSqr = v1.GetLengthSqr();
-	if (LengthSqr != T(25))
+	// Component-wise multiplication
+	FVector2<T> v6op = v1op * v2op;
+	if (v6op.x != T(3) || v6op.y != T(8))
 		return __LINE__;
 
-	// Distance
-	FVector2<T> v2(T(0), T(0));
-	T Distance = v1.GetDistance(v2);
-	if (FMath::Abs(Distance - T(5)) > T(0.0001))
+	// Component-wise division
+	FVector2<T> v7op = v1op / v2op;
+	if (v7op.x != T(3) || v7op.y != T(2))
 		return __LINE__;
 
-	// Distance squared
-	T DistanceSqr = v1.GetDistanceSqr(v2);
-	if (DistanceSqr != T(25))
+	// Multiply vector by scalar
+	FVector2<T> v8op = v1op * T(2);
+	if (v8op.x != T(6) || v8op.y != T(8))
 		return __LINE__;
 
-	// IsZero
-	if (v1.IsZero())
-		return __LINE__;
-	if (!v2.IsZero())
-		return __LINE__;
-
-	// Normalize
-	FVector2<T> v3(T(3), T(4));
-	T PrevLength = v3.Normalize();
-	if (FMath::Abs(PrevLength - T(5)) > T(0.0001))
-		return __LINE__;
-	if (!v3.IsNormalized())
+	// Multiply scalar by vector
+	FVector2<T> v9op = T(2) * v1op;
+	if (v9op.x != T(6) || v9op.y != T(8))
 		return __LINE__;
 
-	// NormalizeSafe
-	FVector2<T> v4(T(0), T(0));
-	v4.NormalizeSafe();
-	if (!v4.IsZero())
+	// Divide vector by scalar
+	FVector2<T> v10op = v1op / T(2);
+	if (v10op.x != T(3) / T(2) || v10op.y != T(4) / T(2))
 		return __LINE__;
 
-	// Dot product
-	FVector2<T> v5(T(1), T(0));
-	FVector2<T> v6(T(0), T(1));
-	T Dot1 = FVector2<T>::Dot(v5, v6);
-	if (Dot1 != T(0))
+	// Add and assign
+	FVector2<T> v11op(T(3), T(4));
+	v11op += v2op;
+	if (v11op.x != T(4) || v11op.y != T(6))
 		return __LINE__;
 
-	T Dot2 = FVector2<T>::Dot(v5, v5);
-	if (Dot2 != T(1))
+	// Subtract and assign
+	v11op -= v2op;
+	if (v11op.x != T(3) || v11op.y != T(4))
 		return __LINE__;
 
-	// IsOrthogonal
-	if (!v5.IsOrthogonal(v6))
+	// Multiply and assign component-wise
+	v11op *= v2op;
+	if (v11op.x != T(3) || v11op.y != T(8))
 		return __LINE__;
 
-	// Normalize static
-	FVector2<T> v7 = FVector2<T>::Normalize(FVector2<T>(T(3), T(4)));
-	if (!v7.IsNormalized())
+	// Multiply and assign by scalar
+	v11op = FVector2<T>(T(10), T(20));
+	v11op *= T(2);
+	if (v11op.x != T(20) || v11op.y != T(40))
 		return __LINE__;
 
-	// NormalizeSafe static
-	FVector2<T> v8 = FVector2<T>::NormalizeSafe(FVector2<T>(T(0), T(0)));
-	if (!v8.IsZero())
+	// Divide and assign by scalar
+	if constexpr (std::is_floating_point_v<T>)
+	{
+		v11op /= T(2);
+		if (v11op.x != T(10) || v11op.y != T(20))
+			return __LINE__;
+	}
+
+	// Compare equality
+	FVector2<T> v12op(T(3), T(4));
+	FVector2<T> v13op(T(3), T(4));
+	FVector2<T> v14op(T(5), T(6));
+
+	if (!(v12op == v13op))
 		return __LINE__;
 
-	// Reflect
-	FVector2<T> Input(T(1), T(-1));
-	Input.Normalize();
-	FVector2<T> Normal(T(0), T(1));
-	FVector2<T> Reflected = FVector2<T>::Reflect(Input, Normal);
-	FVector2<T> Expected(Input.x, -Input.y);
-	if (FMath::Abs(Reflected.x - Expected.x) > T(0.0001) ||
-	    FMath::Abs(Reflected.y - Expected.y) > T(0.0001))
+	// Compare inequality
+	if (v12op != v13op)
+		return __LINE__;
+	if (v12op == v14op)
+		return __LINE__;
+	if (!(v12op != v14op))
 		return __LINE__;
 
-	// Project
-	FVector2<T> v9(T(3), T(4));
-	FVector2<T> v10(T(1), T(0));
-	FVector2<T> Projected = FVector2<T>::Project(v9, v10);
-	if (FMath::Abs(Projected.x - T(3)) > T(0.0001) ||
-	    FMath::Abs(Projected.y - T(0)) > T(0.0001))
+	// Assign vector
+	FVector2<T> v15op;
+	v15op = v1op;
+	if (v15op.x != T(3) || v15op.y != T(4))
+		return __LINE__;
+
+	// Access component by index
+	if (v1op[0] != T(3) || v1op[1] != T(4))
+		return __LINE__;
+
+	// Access component by index (const)
+	const FVector2<T> v16op(T(7), T(8));
+	if (v16op[0] != T(7) || v16op[1] != T(8))
+		return __LINE__;
+
+	// ===== Static Methods =====
+
+	if constexpr (std::is_floating_point_v<T>)
+	{
+		const T Epsilon = T(0.0001);
+
+		// Dot
+		FVector2<T> v1f(T(1), T(0));
+		FVector2<T> v2f(T(0), T(1));
+		T Dot1 = FVector2<T>::Dot(v1f, v2f);
+		if (Dot1 != T(0))
+			return __LINE__;
+
+		T Dot2 = FVector2<T>::Dot(v1f, v1f);
+		if (Dot2 != T(1))
+			return __LINE__;
+
+		// Length
+		FVector2<T> v3f(T(3), T(4));
+		T Length = FVector2<T>::Length(v3f);
+		if (FMath::Abs(Length - T(5)) > Epsilon)
+			return __LINE__;
+
+		// LengthSqr
+		T LengthSqr = FVector2<T>::LengthSqr(v3f);
+		if (LengthSqr != T(25))
+			return __LINE__;
+
+		// Distance
+		FVector2<T> v4f(T(0), T(0));
+		T Distance = FVector2<T>::Distance(v3f, v4f);
+		if (FMath::Abs(Distance - T(5)) > Epsilon)
+			return __LINE__;
+
+		// DistanceSqr
+		T DistanceSqr = FVector2<T>::DistanceSqr(v3f, v4f);
+		if (DistanceSqr != T(25))
+			return __LINE__;
+
+		// Normalize
+		FVector2<T> v5f(T(3), T(4));
+		FVector2<T> v6f = FVector2<T>::Normalize(v5f);
+		if (!FVector2<T>::IsNormalized(v6f))
+			return __LINE__;
+
+		// NormalizeSafe
+		FVector2<T> v7f(T(0), T(0));
+		FVector2<T> v8f = FVector2<T>::NormalizeSafe(v7f);
+		if (!FVector2<T>::IsZero(v8f))
+			return __LINE__;
+
+		FVector2<T> v9f(T(3), T(4));
+		FVector2<T> v10f = FVector2<T>::NormalizeSafe(v9f);
+		if (!FVector2<T>::IsNormalized(v10f))
+			return __LINE__;
+
+		// Reflect
+		FVector2<T> v11f(T(1), T(-1));
+		v11f = FVector2<T>::Normalize(v11f);
+		FVector2<T> v12f(T(0), T(1));
+		FVector2<T> v13f = FVector2<T>::Reflect(v11f, v12f);
+		FVector2<T> v14f(v11f.x, -v11f.y);
+		if (FMath::Abs(v13f.x - v14f.x) > Epsilon ||
+		    FMath::Abs(v13f.y - v14f.y) > Epsilon)
+			return __LINE__;
+
+		// Project
+		FVector2<T> v15f(T(3), T(4));
+		FVector2<T> v16f(T(1), T(0));
+		FVector2<T> v17f = FVector2<T>::Project(v15f, v16f);
+		if (FMath::Abs(v17f.x - T(3)) > Epsilon ||
+		    FMath::Abs(v17f.y - T(0)) > Epsilon)
+			return __LINE__;
+
+		// Rcp
+		FVector2<T> v18f(T(2), T(4));
+		FVector2<T> v19f = FVector2<T>::Rcp(v18f);
+		if (FMath::Abs(v19f.x - T(1) / T(2)) > Epsilon ||
+		    FMath::Abs(v19f.y - T(1) / T(4)) > Epsilon)
+			return __LINE__;
+
+		// Min
+		FVector2<T> v20f(T(5), T(15));
+		FVector2<T> v21f(T(10), T(10));
+		FVector2<T> MinF = FVector2<T>::Min(v20f, v21f);
+		if (MinF.x != T(5) || MinF.y != T(10))
+			return __LINE__;
+
+		// Max
+		FVector2<T> MaxF = FVector2<T>::Max(v20f, v21f);
+		if (MaxF.x != T(10) || MaxF.y != T(15))
+			return __LINE__;
+
+		// Clamp
+		FVector2<T> v22f(T(5), T(15));
+		FVector2<T> v23f(T(0), T(0));
+		FVector2<T> v24f(T(10), T(10));
+		FVector2<T> ClampedF = FVector2<T>::Clamp(v22f, v23f, v24f);
+		if (ClampedF.x != T(5) || ClampedF.y != T(10))
+			return __LINE__;
+
+		// IsZero
+		FVector2<T> v25f(T(1), T(2));
+		FVector2<T> v26f(T(0), T(0));
+		if (FVector2<T>::IsZero(v25f))
+			return __LINE__;
+		if (!FVector2<T>::IsZero(v26f))
+			return __LINE__;
+
+		// IsNormalized
+		FVector2<T> v27f(T(1), T(0));
+		FVector2<T> v28f(T(2), T(0));
+		if (!FVector2<T>::IsNormalized(v27f))
+			return __LINE__;
+		if (FVector2<T>::IsNormalized(v28f))
+			return __LINE__;
+
+		// IsOrthogonal
+		FVector2<T> v29f(T(1), T(0));
+		FVector2<T> v30f(T(0), T(1));
+		FVector2<T> v31f(T(1), T(0));
+		if (!FVector2<T>::IsOrthogonal(v29f, v30f))
+			return __LINE__;
+		if (FVector2<T>::IsOrthogonal(v29f, v31f))
+			return __LINE__;
+	}
+
+	// ===== Integer Methods =====
+
+	// Min
+	FVector2<T> v1i(T(5), T(15));
+	FVector2<T> v2i(T(10), T(10));
+	FVector2<T> Min = FVector2<T>::Min(v1i, v2i);
+	if (Min.x != T(5) || Min.y != T(10))
+		return __LINE__;
+
+	// Max
+	FVector2<T> Max = FVector2<T>::Max(v1i, v2i);
+	if (Max.x != T(10) || Max.y != T(15))
 		return __LINE__;
 
 	// Clamp
-	FVector2<T> v11(T(5), T(15));
-	FVector2<T> Min(T(0), T(0));
-	FVector2<T> Max(T(10), T(10));
-	FVector2<T> Clamped = FVector2<T>::Clamp(v11, Min, Max);
+	FVector2<T> v3i(T(5), T(15));
+	FVector2<T> MinBounds(T(0), T(0));
+	FVector2<T> MaxBounds(T(10), T(10));
+	FVector2<T> Clamped = FVector2<T>::Clamp(v3i, MinBounds, MaxBounds);
 	if (Clamped.x != T(5) || Clamped.y != T(10))
 		return __LINE__;
 
@@ -250,12 +314,14 @@ static int TestFVector2_FloatMethods()
 }
 
 // ----------------------------------------------------------------
-// Function:	TestFVector3_Construction
-// Description:	N/A
+// Function:	TestFVector3
+// Description:	Test all FVector3 functionality
 // ----------------------------------------------------------------
 template <typename T>
-static int TestFVector3_Construction()
+static int TestFVector3()
 {
+	// ===== Construction =====
+
 	// Default constructor
 	FVector3<T> v0;
 	if (v0.x != T(0) || v0.y != T(0) || v0.z != T(0))
@@ -277,239 +343,313 @@ static int TestFVector3_Construction()
 		return __LINE__;
 
 	// Array constructor
-	T arr[] = { T(7), T(8), T(9) };
-	FVector3<T> v4(arr);
+	T Arr[] = { T(7), T(8), T(9) };
+	FVector3<T> v4(Arr);
 	if (v4.x != T(7) || v4.y != T(8) || v4.z != T(9))
 		return __LINE__;
 
-	return 0;
-}
-
-// ----------------------------------------------------------------
-// Function:	TestFVector3_Operators
-// Description:	N/A
-// ----------------------------------------------------------------
-template <typename T>
-static int TestFVector3_Operators()
-{
-	FVector3<T> v1(T(3), T(4), T(5));
-	FVector3<T> v2(T(1), T(2), T(3));
-
-	// Unary minus
-	FVector3<T> v3 = -v1;
-	if (v3.x != T(-3) || v3.y != T(-4) || v3.z != T(-5))
-		return __LINE__;
-
-	// Addition
-	FVector3<T> v4 = v1 + v2;
-	if (v4.x != T(4) || v4.y != T(6) || v4.z != T(8))
-		return __LINE__;
-
-	// Subtraction
-	FVector3<T> v5 = v1 - v2;
-	if (v5.x != T(2) || v5.y != T(2) || v5.z != T(2))
-		return __LINE__;
-
-	// Component-wise multiplication
-	FVector3<T> v6 = v1 * v2;
-	if (v6.x != T(3) || v6.y != T(8) || v6.z != T(15))
-		return __LINE__;
-
-	// Component-wise division
-	FVector3<T> v7 = v1 / v2;
-	if (v7.x != T(3) || v7.y != T(2) || v7.z != T(5) / T(3))
-		return __LINE__;
-
-	// Scalar multiplication
-	FVector3<T> v8 = v1 * T(2);
-	if (v8.x != T(6) || v8.y != T(8) || v8.z != T(10))
-		return __LINE__;
-
-	FVector3<T> v9 = T(2) * v1;
-	if (v9.x != T(6) || v9.y != T(8) || v9.z != T(10))
-		return __LINE__;
-
-	// Scalar division
-	FVector3<T> v10 = v1 / T(2);
-	if (v10.x != T(3) / T(2) || v10.y != T(4) / T(2) || v10.z != T(5) / T(2))
-		return __LINE__;
-
-	// Compound assignment operators
-	FVector3<T> v11(T(3), T(4), T(5));
-	v11 += v2;
-	if (v11.x != T(4) || v11.y != T(6) || v11.z != T(8))
-		return __LINE__;
-
-	v11 -= v2;
-	if (v11.x != T(3) || v11.y != T(4) || v11.z != T(5))
-		return __LINE__;
-
-	v11 *= v2;
-	if (v11.x != T(3) || v11.y != T(8) || v11.z != T(15))
-		return __LINE__;
-
-	v11 = FVector3<T>(T(10), T(20), T(30));
-	v11 *= T(2);
-	if (v11.x != T(20) || v11.y != T(40) || v11.z != T(60))
-		return __LINE__;
-
-	// Note: /= operator uses reciprocal (1/a) which doesn't work for integer types
-	// Only test for floating point types
+	// Typecast constructor (only test for floating point types)
 	if constexpr (std::is_floating_point_v<T>)
 	{
-		v11 /= T(2);
-		if (v11.x != T(10) || v11.y != T(20) || v11.z != T(30))
+		FVector3<int32> Vi(10, 20, 30);
+		FVector3<T> v5(Vi);
+		if (v5.x != T(10) || v5.y != T(20) || v5.z != T(30))
 			return __LINE__;
 	}
 
-	// Equality operators
-	FVector3<T> v12(T(3), T(4), T(5));
-	FVector3<T> v13(T(3), T(4), T(5));
-	FVector3<T> v14(T(5), T(6), T(7));
+	// ===== Operators =====
 
-	if (!(v12 == v13))
-		return __LINE__;
-	if (v12 != v13)
-		return __LINE__;
-	if (v12 == v14)
-		return __LINE__;
-	if (!(v12 != v14))
+	FVector3<T> v1op(T(3), T(4), T(5));
+	FVector3<T> v2op(T(1), T(2), T(3));
+
+	// Unary minus
+	FVector3<T> v3op = -v1op;
+	if (v3op.x != T(-3) || v3op.y != T(-4) || v3op.z != T(-5))
 		return __LINE__;
 
-	// Array subscript operator
-	if (v1[0] != T(3) || v1[1] != T(4) || v1[2] != T(5))
+	// Addition
+	FVector3<T> v4op = v1op + v2op;
+	if (v4op.x != T(4) || v4op.y != T(6) || v4op.z != T(8))
 		return __LINE__;
 
-	return 0;
-}
-
-// ----------------------------------------------------------------
-// Function:	TestFVector3_FloatMethods
-// Description:	N/A
-// ----------------------------------------------------------------
-template <typename T>
-static int TestFVector3_FloatMethods()
-{
-	FVector3<T> v1(T(2), T(3), T(6));
-
-	// Length
-	T Length = v1.GetLength();
-	if (FMath::Abs(Length - T(7)) > T(0.0001))
+	// Subtraction
+	FVector3<T> v5op = v1op - v2op;
+	if (v5op.x != T(2) || v5op.y != T(2) || v5op.z != T(2))
 		return __LINE__;
 
-	// Length squared
-	T LengthSqr = v1.GetLengthSqr();
-	if (LengthSqr != T(49))
+	// Component-wise multiplication
+	FVector3<T> v6op = v1op * v2op;
+	if (v6op.x != T(3) || v6op.y != T(8) || v6op.z != T(15))
 		return __LINE__;
 
-	// Distance
-	FVector3<T> v2(T(0), T(0), T(0));
-	T Distance = v1.GetDistanceTo(v2);
-	if (FMath::Abs(Distance - T(7)) > T(0.0001))
+	// Component-wise division
+	FVector3<T> v7op = v1op / v2op;
+	if (v7op.x != T(3) || v7op.y != T(2) || v7op.z != T(5) / T(3))
 		return __LINE__;
 
-	// Distance squared
-	T DistanceSqr = v1.GetDistanceToSqr(v2);
-	if (DistanceSqr != T(49))
+	// Multiply vector by scalar
+	FVector3<T> v8op = v1op * T(2);
+	if (v8op.x != T(6) || v8op.y != T(8) || v8op.z != T(10))
 		return __LINE__;
 
-	// IsZero
-	if (v1.IsZero())
-		return __LINE__;
-	if (!v2.IsZero())
+	FVector3<T> v9op = T(2) * v1op;
+	if (v9op.x != T(6) || v9op.y != T(8) || v9op.z != T(10))
 		return __LINE__;
 
-	// Normalize
-	FVector3<T> v3(T(2), T(3), T(6));
-	T PrevLength = v3.Normalize();
-	if (FMath::Abs(PrevLength - T(7)) > T(0.0001))
-		return __LINE__;
-	if (!v3.IsNormalized())
+	// Divide vector by scalar
+	FVector3<T> v10op = v1op / T(2);
+	if (v10op.x != T(3) / T(2) || v10op.y != T(4) / T(2) || v10op.z != T(5) / T(2))
 		return __LINE__;
 
-	// NormalizeSafe
-	FVector3<T> v4(T(0), T(0), T(0));
-	v4.NormalizeSafe();
-	if (!v4.IsZero())
+	// Add and assign
+	FVector3<T> v11op(T(3), T(4), T(5));
+	v11op += v2op;
+	if (v11op.x != T(4) || v11op.y != T(6) || v11op.z != T(8))
 		return __LINE__;
 
-	// Dot product
-	FVector3<T> v5(T(1), T(0), T(0));
-	FVector3<T> v6(T(0), T(1), T(0));
-	T Dot1 = FVector3<T>::Dot(v5, v6);
-	if (Dot1 != T(0))
+	// Subtract and assign
+	v11op -= v2op;
+	if (v11op.x != T(3) || v11op.y != T(4) || v11op.z != T(5))
 		return __LINE__;
 
-	T Dot2 = FVector3<T>::Dot(v5, v5);
-	if (Dot2 != T(1))
+	// Multiply and assign component-wise
+	v11op *= v2op;
+	if (v11op.x != T(3) || v11op.y != T(8) || v11op.z != T(15))
 		return __LINE__;
 
-	// Cross product
-	FVector3<T> v7(T(1), T(0), T(0));
-	FVector3<T> v8(T(0), T(1), T(0));
-	FVector3<T> Cross = FVector3<T>::Cross(v7, v8);
-	if (Cross.x != T(0) || Cross.y != T(0) || Cross.z != T(1))
+	// Multiply and assign by scalar
+	v11op = FVector3<T>(T(10), T(20), T(30));
+	v11op *= T(2);
+	if (v11op.x != T(20) || v11op.y != T(40) || v11op.z != T(60))
 		return __LINE__;
 
-	// IsOrthogonal
-	if (!v5.IsOrthogonal(v6))
+	// Divide and assign by scalar
+	if constexpr (std::is_floating_point_v<T>)
+	{
+		v11op /= T(2);
+		if (v11op.x != T(10) || v11op.y != T(20) || v11op.z != T(30))
+			return __LINE__;
+	}
+
+	// Compare equality
+	FVector3<T> v12op(T(3), T(4), T(5));
+	FVector3<T> v13op(T(3), T(4), T(5));
+	FVector3<T> v14op(T(5), T(6), T(7));
+
+	if (!(v12op == v13op))
+		return __LINE__;
+	if (v12op != v13op)
+		return __LINE__;
+	if (v12op == v14op)
+		return __LINE__;
+	if (!(v12op != v14op))
 		return __LINE__;
 
-	// Normalize static
-	FVector3<T> v9 = FVector3<T>::Normalize(FVector3<T>(T(2), T(3), T(6)));
-	if (!v9.IsNormalized())
+	// Assign vector
+	FVector3<T> v15op;
+	v15op = v1op;
+	if (v15op.x != T(3) || v15op.y != T(4) || v15op.z != T(5))
 		return __LINE__;
 
-	// NormalizeSafe static
-	FVector3<T> v10 = FVector3<T>::NormalizeSafe(FVector3<T>(T(0), T(0), T(0)));
-	if (!v10.IsZero())
+	// Access component by index
+	if (v1op[0] != T(3) || v1op[1] != T(4) || v1op[2] != T(5))
 		return __LINE__;
 
-	// Reflect
-	FVector3<T> Input(T(1), T(-1), T(0));
-	Input.Normalize();
-	FVector3<T> Normal(T(0), T(1), T(0));
-	FVector3<T> Reflected = FVector3<T>::Reflect(Input, Normal);
-	FVector3<T> Expected(Input.x, -Input.y, Input.z);
-	if (FMath::Abs(Reflected.x - Expected.x) > T(0.0001) ||
-	    FMath::Abs(Reflected.y - Expected.y) > T(0.0001) ||
-	    FMath::Abs(Reflected.z - Expected.z) > T(0.0001))
+	// Access component by index (const)
+	const FVector3<T> v16op(T(7), T(8), T(9));
+	if (v16op[0] != T(7) || v16op[1] != T(8) || v16op[2] != T(9))
 		return __LINE__;
 
-	// Project
-	FVector3<T> v11(T(3), T(4), T(5));
-	FVector3<T> v12(T(1), T(0), T(0));
-	FVector3<T> Projected = FVector3<T>::Project(v11, v12);
-	if (FMath::Abs(Projected.x - T(3)) > T(0.0001) ||
-	    FMath::Abs(Projected.y - T(0)) > T(0.0001) ||
-	    FMath::Abs(Projected.z - T(0)) > T(0.0001))
+	// ===== Static Methods =====
+
+	if constexpr (std::is_floating_point_v<T>)
+	{
+		const T Epsilon = T(0.0001);
+
+		// Dot
+		FVector3<T> v1f(T(1), T(0), T(0));
+		FVector3<T> v2f(T(0), T(1), T(0));
+		T Dot1 = FVector3<T>::Dot(v1f, v2f);
+		if (Dot1 != T(0))
+			return __LINE__;
+
+		T Dot2 = FVector3<T>::Dot(v1f, v1f);
+		if (Dot2 != T(1))
+			return __LINE__;
+
+		// Length
+		FVector3<T> v3f(T(2), T(3), T(6));
+		T Length = FVector3<T>::Length(v3f);
+		if (FMath::Abs(Length - T(7)) > Epsilon)
+			return __LINE__;
+
+		// LengthSqr
+		T LengthSqr = FVector3<T>::LengthSqr(v3f);
+		if (LengthSqr != T(49))
+			return __LINE__;
+
+		// Distance
+		FVector3<T> v4f(T(0), T(0), T(0));
+		T Distance = FVector3<T>::Distance(v3f, v4f);
+		if (FMath::Abs(Distance - T(7)) > Epsilon)
+			return __LINE__;
+
+		// DistanceSqr
+		T DistanceSqr = FVector3<T>::DistanceSqr(v3f, v4f);
+		if (DistanceSqr != T(49))
+			return __LINE__;
+
+		// Cross
+		FVector3<T> v5f(T(1), T(0), T(0));
+		FVector3<T> v6f(T(0), T(1), T(0));
+		FVector3<T> Cross = FVector3<T>::Cross(v5f, v6f);
+		if (Cross.x != T(0) || Cross.y != T(0) || Cross.z != T(1))
+			return __LINE__;
+
+		// Normalize (without output length)
+		FVector3<T> v7f(T(2), T(3), T(6));
+		FVector3<T> v8f = FVector3<T>::Normalize(v7f);
+		if (!FVector3<T>::IsNormalized(v8f))
+			return __LINE__;
+
+		// Normalize (with output length)
+		FVector3<T> v9f(T(2), T(3), T(6));
+		T OutLength;
+		FVector3<T> v10f = FVector3<T>::Normalize(v9f, OutLength);
+		if (FMath::Abs(OutLength - T(7)) > Epsilon)
+			return __LINE__;
+		if (!FVector3<T>::IsNormalized(v10f))
+			return __LINE__;
+
+		// NormalizeSafe
+		FVector3<T> v11f(T(0), T(0), T(0));
+		FVector3<T> v12f = FVector3<T>::NormalizeSafe(v11f);
+		if (!FVector3<T>::IsZero(v12f))
+			return __LINE__;
+
+		FVector3<T> v13f(T(3), T(4), T(0));
+		FVector3<T> v14f = FVector3<T>::NormalizeSafe(v13f);
+		if (!FVector3<T>::IsNormalized(v14f))
+			return __LINE__;
+
+		// OrthoNormalize
+		FVector3<T> v15f(T(1), T(0.5), T(0));
+		FVector3<T> v16f(T(1), T(0), T(0));
+		FVector3<T> v17f = FVector3<T>::OrthoNormalize(v15f, v16f);
+		T DotOrtho = FVector3<T>::Dot(v17f, v16f);
+		if (FMath::Abs(DotOrtho) > Epsilon)
+			return __LINE__;
+		if (!FVector3<T>::IsNormalized(v17f))
+			return __LINE__;
+
+		// Reflect
+		FVector3<T> v18f(T(1), T(-1), T(0));
+		v18f = FVector3<T>::Normalize(v18f);
+		FVector3<T> v19f(T(0), T(1), T(0));
+		FVector3<T> v20f = FVector3<T>::Reflect(v18f, v19f);
+		FVector3<T> v21f(v18f.x, -v18f.y, v18f.z);
+		if (FMath::Abs(v20f.x - v21f.x) > Epsilon ||
+		    FMath::Abs(v20f.y - v21f.y) > Epsilon ||
+		    FMath::Abs(v20f.z - v21f.z) > Epsilon)
+			return __LINE__;
+
+		// Project
+		FVector3<T> v22f(T(3), T(4), T(5));
+		FVector3<T> v23f(T(1), T(0), T(0));
+		FVector3<T> v24f = FVector3<T>::Project(v22f, v23f);
+		if (FMath::Abs(v24f.x - T(3)) > Epsilon ||
+		    FMath::Abs(v24f.y - T(0)) > Epsilon ||
+		    FMath::Abs(v24f.z - T(0)) > Epsilon)
+			return __LINE__;
+
+		// Rcp
+		FVector3<T> v25f(T(2), T(4), T(5));
+		FVector3<T> v26f = FVector3<T>::Rcp(v25f);
+		if (FMath::Abs(v26f.x - T(1) / T(2)) > Epsilon ||
+		    FMath::Abs(v26f.y - T(1) / T(4)) > Epsilon ||
+		    FMath::Abs(v26f.z - T(1) / T(5)) > Epsilon)
+			return __LINE__;
+
+		// Min
+		FVector3<T> v27f(T(5), T(15), T(-5));
+		FVector3<T> v28f(T(10), T(10), T(0));
+		FVector3<T> MinF = FVector3<T>::Min(v27f, v28f);
+		if (MinF.x != T(5) || MinF.y != T(10) || MinF.z != T(-5))
+			return __LINE__;
+
+		// Max
+		FVector3<T> MaxF = FVector3<T>::Max(v27f, v28f);
+		if (MaxF.x != T(10) || MaxF.y != T(15) || MaxF.z != T(0))
+			return __LINE__;
+
+		// Clamp
+		FVector3<T> v29f(T(5), T(15), T(-5));
+		FVector3<T> v30f(T(0), T(0), T(0));
+		FVector3<T> v31f(T(10), T(10), T(10));
+		FVector3<T> ClampedF = FVector3<T>::Clamp(v29f, v30f, v31f);
+		if (ClampedF.x != T(5) || ClampedF.y != T(10) || ClampedF.z != T(0))
+			return __LINE__;
+
+		// IsZero
+		FVector3<T> v32f(T(1), T(2), T(3));
+		FVector3<T> v33f(T(0), T(0), T(0));
+		if (FVector3<T>::IsZero(v32f))
+			return __LINE__;
+		if (!FVector3<T>::IsZero(v33f))
+			return __LINE__;
+
+		// IsNormalized
+		FVector3<T> v34f(T(1), T(0), T(0));
+		FVector3<T> v35f(T(2), T(0), T(0));
+		if (!FVector3<T>::IsNormalized(v34f))
+			return __LINE__;
+		if (FVector3<T>::IsNormalized(v35f))
+			return __LINE__;
+
+		// IsOrthogonal
+		FVector3<T> v36f(T(1), T(0), T(0));
+		FVector3<T> v37f(T(0), T(1), T(0));
+		FVector3<T> v38f(T(1), T(0), T(0));
+		if (!FVector3<T>::IsOrthogonal(v36f, v37f))
+			return __LINE__;
+		if (FVector3<T>::IsOrthogonal(v36f, v38f))
+			return __LINE__;
+	}
+
+	// ===== Integer Methods =====
+
+	// Min
+	FVector3<T> v1i(T(5), T(15), T(-5));
+	FVector3<T> v2i(T(10), T(10), T(0));
+	FVector3<T> Min = FVector3<T>::Min(v1i, v2i);
+	if (Min.x != T(5) || Min.y != T(10) || Min.z != T(-5))
+		return __LINE__;
+
+	// Max
+	FVector3<T> Max = FVector3<T>::Max(v1i, v2i);
+	if (Max.x != T(10) || Max.y != T(15) || Max.z != T(0))
 		return __LINE__;
 
 	// Clamp
-	FVector3<T> v13(T(5), T(15), T(-5));
-	FVector3<T> Min(T(0), T(0), T(0));
-	FVector3<T> Max(T(10), T(10), T(10));
-	FVector3<T> Clamped = FVector3<T>::Clamp(v13, Min, Max);
+	FVector3<T> v3i(T(5), T(15), T(-5));
+	FVector3<T> MinBounds(T(0), T(0), T(0));
+	FVector3<T> MaxBounds(T(10), T(10), T(10));
+	FVector3<T> Clamped = FVector3<T>::Clamp(v3i, MinBounds, MaxBounds);
 	if (Clamped.x != T(5) || Clamped.y != T(10) || Clamped.z != T(0))
-		return __LINE__;
-
-	// OrthoNormalize
-	FVector3<T> v14(T(1), T(0.5), T(0));
-	FVector3<T> Reference(T(1), T(0), T(0));
-	FVector3<T> Ortho = FVector3<T>::OrthoNormalize(v14, Reference);
-	if (FMath::Abs(FVector3<T>::Dot(Ortho, Reference)) > T(0.0001))
 		return __LINE__;
 
 	return 0;
 }
 
 // ----------------------------------------------------------------
-// Function:	TestFVector4_Construction
-// Description:	N/A
+// Function:	TestFVector4
+// Description:	Test all FVector4 functionality
 // ----------------------------------------------------------------
 template <typename T>
-static int TestFVector4_Construction()
+static int TestFVector4()
 {
+	// ===== Construction =====
+
 	// Default constructor
 	FVector4<T> v0;
 	if (v0.x != T(0) || v0.y != T(0) || v0.z != T(0) || v0.w != T(0))
@@ -536,472 +676,445 @@ static int TestFVector4_Construction()
 		return __LINE__;
 
 	// Array constructor
-	T arr[] = { T(7), T(8), T(9), T(10) };
-	FVector4<T> v5(arr);
+	T Arr[] = { T(7), T(8), T(9), T(10) };
+	FVector4<T> v5(Arr);
 	if (v5.x != T(7) || v5.y != T(8) || v5.z != T(9) || v5.w != T(10))
 		return __LINE__;
 
-	// FVector3 constructor
+	// FVector3 + w constructor
 	FVector3<T> v3d(T(1), T(2), T(3));
 	FVector4<T> v6(v3d, T(4));
 	if (v6.x != T(1) || v6.y != T(2) || v6.z != T(3) || v6.w != T(4))
 		return __LINE__;
 
+	// FVector3 constructor (w defaults to 1)
 	FVector4<T> v7(v3d);
 	if (v7.x != T(1) || v7.y != T(2) || v7.z != T(3) || v7.w != T(1))
 		return __LINE__;
 
-	return 0;
-}
-
-// ----------------------------------------------------------------
-// Function:	TestFVector4_Operators
-// Description:	N/A
-// ----------------------------------------------------------------
-template <typename T>
-static int TestFVector4_Operators()
-{
-	FVector4<T> v1(T(3), T(4), T(5), T(6));
-	FVector4<T> v2(T(1), T(2), T(3), T(4));
-
-	// Unary minus
-	FVector4<T> v3 = -v1;
-	if (v3.x != T(-3) || v3.y != T(-4) || v3.z != T(-5) || v3.w != T(-6))
-		return __LINE__;
-
-	// Addition
-	FVector4<T> v4 = v1 + v2;
-	if (v4.x != T(4) || v4.y != T(6) || v4.z != T(8) || v4.w != T(10))
-		return __LINE__;
-
-	// Subtraction
-	FVector4<T> v5 = v1 - v2;
-	if (v5.x != T(2) || v5.y != T(2) || v5.z != T(2) || v5.w != T(2))
-		return __LINE__;
-
-	// Component-wise multiplication
-	FVector4<T> v6 = v1 * v2;
-	if (v6.x != T(3) || v6.y != T(8) || v6.z != T(15) || v6.w != T(24))
-		return __LINE__;
-
-	// Component-wise division
-	FVector4<T> v7 = v1 / v2;
-	if (v7.x != T(3) || v7.y != T(2) || v7.z != T(5) / T(3) || v7.w != T(6) / T(4))
-		return __LINE__;
-
-	// Scalar multiplication
-	FVector4<T> v8 = v1 * T(2);
-	if (v8.x != T(6) || v8.y != T(8) || v8.z != T(10) || v8.w != T(12))
-		return __LINE__;
-
-	FVector4<T> v9 = T(2) * v1;
-	if (v9.x != T(6) || v9.y != T(8) || v9.z != T(10) || v9.w != T(12))
-		return __LINE__;
-
-	// Scalar division
-	FVector4<T> v10 = v1 / T(2);
-	if (v10.x != T(3) / T(2) || v10.y != T(4) / T(2) || v10.z != T(5) / T(2) || v10.w != T(6) / T(2))
-		return __LINE__;
-
-	// Compound assignment operators
-	FVector4<T> v11(T(3), T(4), T(5), T(6));
-	v11 += v2;
-	if (v11.x != T(4) || v11.y != T(6) || v11.z != T(8) || v11.w != T(10))
-		return __LINE__;
-
-	v11 -= v2;
-	if (v11.x != T(3) || v11.y != T(4) || v11.z != T(5) || v11.w != T(6))
-		return __LINE__;
-
-	v11 *= v2;
-	if (v11.x != T(3) || v11.y != T(8) || v11.z != T(15) || v11.w != T(24))
-		return __LINE__;
-
-	v11 = FVector4<T>(T(10), T(20), T(30), T(40));
-	v11 *= T(2);
-	if (v11.x != T(20) || v11.y != T(40) || v11.z != T(60) || v11.w != T(80))
-		return __LINE__;
-
-	// Note: /= operator uses reciprocal (1/a) which doesn't work for integer types
-	// Only test for floating point types
+	// Typecast constructor (only test for floating point types)
 	if constexpr (std::is_floating_point_v<T>)
 	{
-		v11 /= T(2);
-		if (v11.x != T(10) || v11.y != T(20) || v11.z != T(30) || v11.w != T(40))
+		FVector4<int32> Vi(10, 20, 30, 40);
+		FVector4<T> v8(Vi);
+		if (v8.x != T(10) || v8.y != T(20) || v8.z != T(30) || v8.w != T(40))
 			return __LINE__;
 	}
 
-	// Equality operators
-	FVector4<T> v12(T(3), T(4), T(5), T(6));
-	FVector4<T> v13(T(3), T(4), T(5), T(6));
-	FVector4<T> v14(T(5), T(6), T(7), T(8));
+	// ===== Operators =====
 
-	if (!(v12 == v13))
-		return __LINE__;
-	if (v12 != v13)
-		return __LINE__;
-	if (v12 == v14)
-		return __LINE__;
-	if (!(v12 != v14))
+	FVector4<T> v1op(T(3), T(4), T(5), T(6));
+	FVector4<T> v2op(T(1), T(2), T(3), T(4));
+
+	// Unary minus
+	FVector4<T> v3op = -v1op;
+	if (v3op.x != T(-3) || v3op.y != T(-4) || v3op.z != T(-5) || v3op.w != T(-6))
 		return __LINE__;
 
-	// Array subscript operator
-	if (v1[0] != T(3) || v1[1] != T(4) || v1[2] != T(5) || v1[3] != T(6))
+	// Addition
+	FVector4<T> v4op = v1op + v2op;
+	if (v4op.x != T(4) || v4op.y != T(6) || v4op.z != T(8) || v4op.w != T(10))
 		return __LINE__;
 
-	return 0;
-}
-
-// ----------------------------------------------------------------
-// Function:	TestFVector4_FloatMethods
-// Description:	N/A
-// ----------------------------------------------------------------
-template <typename T>
-static int TestFVector4_FloatMethods()
-{
-	// IsZero
-	FVector4<T> v1(T(1), T(2), T(3), T(4));
-	FVector4<T> v2(T(0), T(0), T(0), T(0));
-	if (v1.IsZero())
-		return __LINE__;
-	if (!v2.IsZero())
+	// Subtraction
+	FVector4<T> v5op = v1op - v2op;
+	if (v5op.x != T(2) || v5op.y != T(2) || v5op.z != T(2) || v5op.w != T(2))
 		return __LINE__;
 
-	// GetXYZ / SetXYZ
-	FVector4<T> v3(T(1), T(2), T(3), T(4));
-	FVector3<T> xyz = v3.GetXYZ();
-	if (xyz.x != T(1) || xyz.y != T(2) || xyz.z != T(3))
+	// Component-wise multiplication
+	FVector4<T> v6op = v1op * v2op;
+	if (v6op.x != T(3) || v6op.y != T(8) || v6op.z != T(15) || v6op.w != T(24))
 		return __LINE__;
 
-	v3.SetXYZ(FVector3<T>(T(5), T(6), T(7)));
-	if (v3.x != T(5) || v3.y != T(6) || v3.z != T(7) || v3.w != T(4))
+	// Component-wise division
+	FVector4<T> v7op = v1op / v2op;
+	if (v7op.x != T(3) || v7op.y != T(2) || v7op.z != T(5) / T(3) || v7op.w != T(6) / T(4))
 		return __LINE__;
 
-	// Dot4
-	FVector4<T> v4(T(1), T(0), T(0), T(0));
-	FVector4<T> v5(T(1), T(0), T(0), T(0));
-	T dot1 = FVector4<T>::Dot4(v4, v5);
-	if (dot1 != T(1))
+	// Add and assign
+	FVector4<T> v8op(T(3), T(4), T(5), T(6));
+	v8op += v2op;
+	if (v8op.x != T(4) || v8op.y != T(6) || v8op.z != T(8) || v8op.w != T(10))
 		return __LINE__;
 
-	FVector4<T> v6(T(0), T(1), T(0), T(0));
-	T dot2 = FVector4<T>::Dot4(v4, v6);
-	if (dot2 != T(0))
+	// Subtract and assign
+	v8op -= v2op;
+	if (v8op.x != T(3) || v8op.y != T(4) || v8op.z != T(5) || v8op.w != T(6))
 		return __LINE__;
 
-	// Dot3 (FVector4, FVector4)
-	FVector4<T> v7(T(1), T(0), T(0), T(5));
-	FVector4<T> v8(T(1), T(0), T(0), T(10));
-	T dot3 = FVector4<T>::Dot3(v7, v8);
-	if (dot3 != T(1))
+	// Multiply and assign component-wise
+	v8op *= v2op;
+	if (v8op.x != T(3) || v8op.y != T(8) || v8op.z != T(15) || v8op.w != T(24))
 		return __LINE__;
 
-	// Dot3 (FVector4, FVector3)
-	FVector4<T> v9(T(2), T(3), T(4), T(1));
-	FVector3<T> v10(T(1), T(0), T(0));
-	T dot4 = FVector4<T>::Dot3(v9, v10);
-	if (dot4 != T(2))
+	// Multiply and assign by scalar
+	v8op = FVector4<T>(T(10), T(20), T(30), T(40));
+	v8op *= T(2);
+	if (v8op.x != T(20) || v8op.y != T(40) || v8op.z != T(60) || v8op.w != T(80))
 		return __LINE__;
 
-	// Normalize3
-	FVector4<T> v11(T(3), T(4), T(0), T(1));
-	v11.Normalize3();
-	T length = FMath::Sqrt(v11.x * v11.x + v11.y * v11.y + v11.z * v11.z);
-	if (FMath::Abs(length - T(1)) > T(0.0001))
-		return __LINE__;
-	if (v11.w != T(1))
+	// Divide and assign by scalar
+	if constexpr (std::is_floating_point_v<T>)
+	{
+		v8op /= T(2);
+		if (v8op.x != T(10) || v8op.y != T(20) || v8op.z != T(30) || v8op.w != T(40))
+			return __LINE__;
+	}
+
+	// Compare equality
+	FVector4<T> v9op(T(3), T(4), T(5), T(6));
+	FVector4<T> v10op(T(3), T(4), T(5), T(6));
+	FVector4<T> v11op(T(5), T(6), T(7), T(8));
+
+	if (!(v9op == v10op))
 		return __LINE__;
 
-	// Normalize3 static
-	FVector4<T> v12 = FVector4<T>::Normalize3(FVector4<T>(T(3), T(4), T(0), T(2)));
-	T length2 = FMath::Sqrt(v12.x * v12.x + v12.y * v12.y + v12.z * v12.z);
-	if (FMath::Abs(length2 - T(1)) > T(0.0001))
+	// Compare inequality
+	if (v9op != v10op)
 		return __LINE__;
-	if (v12.w != T(2))
+	if (v9op == v11op)
 		return __LINE__;
-
-	// NormalizeW
-	FVector4<T> v13(T(2), T(4), T(6), T(2));
-	v13.NormalizeW();
-	if (v13.x != T(1) || v13.y != T(2) || v13.z != T(3) || v13.w != T(1))
+	if (!(v9op != v11op))
 		return __LINE__;
 
-	// NormalizeW static
-	FVector4<T> v14 = FVector4<T>::NormalizeW(FVector4<T>(T(4), T(8), T(12), T(4)));
-	if (v14.x != T(1) || v14.y != T(2) || v14.z != T(3) || v14.w != T(1))
+	// Assign vector
+	FVector4<T> v12op;
+	v12op = v1op;
+	if (v12op.x != T(3) || v12op.y != T(4) || v12op.z != T(5) || v12op.w != T(6))
+		return __LINE__;
+
+	// Access component by index
+	if (v1op[0] != T(3) || v1op[1] != T(4) || v1op[2] != T(5) || v1op[3] != T(6))
+		return __LINE__;
+
+	// Access component by index (const)
+	const FVector4<T> v13op(T(7), T(8), T(9), T(10));
+	if (v13op[0] != T(7) || v13op[1] != T(8) || v13op[2] != T(9) || v13op[3] != T(10))
+		return __LINE__;
+
+	// Multiply vector by scalar
+	FVector4<T> v14op = v1op * T(2);
+	if (v14op.x != T(6) || v14op.y != T(8) || v14op.z != T(10) || v14op.w != T(12))
+		return __LINE__;
+
+	// Multiply scalar by vector
+	FVector4<T> v15op = T(2) * v1op;
+	if (v15op.x != T(6) || v15op.y != T(8) || v15op.z != T(10) || v15op.w != T(12))
+		return __LINE__;
+
+	// Divide vector by scalar
+	FVector4<T> v16op = v1op / T(2);
+	if (v16op.x != T(3) / T(2) || v16op.y != T(4) / T(2) || v16op.z != T(5) / T(2) || v16op.w != T(6) / T(2))
+		return __LINE__;
+
+	// ===== Static Methods =====
+
+	if constexpr (std::is_floating_point_v<T>)
+	{
+		const T Epsilon = T(0.0001);
+
+		// Dot3 (FVector4, FVector3)
+		FVector4<T> v1f(T(2), T(3), T(4), T(1));
+		FVector3<T> v2f(T(1), T(0), T(0));
+		T Dot1 = FVector4<T>::Dot3(v1f, v2f);
+		if (Dot1 != T(2))
+			return __LINE__;
+
+		// Dot3 (FVector4, FVector4)
+		FVector4<T> v3f(T(1), T(0), T(0), T(5));
+		FVector4<T> v4f(T(1), T(0), T(0), T(10));
+		T Dot2 = FVector4<T>::Dot3(v3f, v4f);
+		if (Dot2 != T(1))
+			return __LINE__;
+
+		// Dot4
+		FVector4<T> v5f(T(1), T(0), T(0), T(0));
+		FVector4<T> v6f(T(1), T(0), T(0), T(0));
+		T Dot3 = FVector4<T>::Dot4(v5f, v6f);
+		if (Dot3 != T(1))
+			return __LINE__;
+
+		FVector4<T> v7f(T(0), T(1), T(0), T(0));
+		T Dot4 = FVector4<T>::Dot4(v5f, v7f);
+		if (Dot4 != T(0))
+			return __LINE__;
+
+		// Length3
+		FVector4<T> v8f(T(3), T(4), T(0), T(100));
+		T Length3 = FVector4<T>::Length3(v8f);
+		if (FMath::Abs(Length3 - T(5)) > Epsilon)
+			return __LINE__;
+
+		// LengthSqr3
+		T Length3Sqr = FVector4<T>::LengthSqr3(v8f);
+		if (Length3Sqr != T(25))
+			return __LINE__;
+
+		// Distance3
+		FVector4<T> v9f(T(0), T(0), T(0), T(0));
+		T Distance = FVector4<T>::Distance3(v8f, v9f);
+		if (FMath::Abs(Distance - T(5)) > Epsilon)
+			return __LINE__;
+
+		// DistanceSqr3
+		T DistanceSqr = FVector4<T>::DistanceSqr3(v8f, v9f);
+		if (DistanceSqr != T(25))
+			return __LINE__;
+
+		// Cross3
+		FVector4<T> v10f(T(1), T(0), T(0), T(5));
+		FVector4<T> v11f(T(0), T(1), T(0), T(10));
+		FVector4<T> Cross = FVector4<T>::Cross3(v10f, v11f);
+		if (Cross.x != T(0) || Cross.y != T(0) || Cross.z != T(1))
+			return __LINE__;
+
+		// Normalize3 (without output length)
+		FVector4<T> v12f(T(3), T(4), T(0), T(1));
+		FVector4<T> v13f = FVector4<T>::Normalize3(v12f);
+		T Length2 = FMath::Sqrt(v13f.x * v13f.x + v13f.y * v13f.y + v13f.z * v13f.z);
+		if (FMath::Abs(Length2 - T(1)) > Epsilon)
+			return __LINE__;
+		if (v13f.w != T(1))
+			return __LINE__;
+
+		// Normalize3 (with output length)
+		FVector4<T> v14f(T(2), T(3), T(6), T(5));
+		T OutLength;
+		FVector4<T> v15f = FVector4<T>::Normalize3(v14f, OutLength);
+		if (FMath::Abs(OutLength - T(7)) > Epsilon)
+			return __LINE__;
+		T Length3a = FMath::Sqrt(v15f.x * v15f.x + v15f.y * v15f.y + v15f.z * v15f.z);
+		if (FMath::Abs(Length3a - T(1)) > Epsilon)
+			return __LINE__;
+		if (v15f.w != T(5))
+			return __LINE__;
+
+		// NormalizeSafe3
+		FVector4<T> v16f(T(0), T(0), T(0), T(2));
+		FVector4<T> v17f = FVector4<T>::NormalizeSafe3(v16f);
+		if (v17f.x != T(0) || v17f.y != T(0) || v17f.z != T(0) || v17f.w != T(2))
+			return __LINE__;
+
+		FVector4<T> v18f(T(3), T(4), T(0), T(7));
+		FVector4<T> v19f = FVector4<T>::NormalizeSafe3(v18f);
+		T Length4 = FMath::Sqrt(v19f.x * v19f.x + v19f.y * v19f.y + v19f.z * v19f.z);
+		if (FMath::Abs(Length4 - T(1)) > Epsilon)
+			return __LINE__;
+		if (v19f.w != T(7))
+			return __LINE__;
+
+		// OrthoNormalize3
+		FVector4<T> v20f(T(1), T(0.5), T(0), T(3));
+		FVector4<T> v21f(T(1), T(0), T(0), T(8));
+		FVector4<T> v22f = FVector4<T>::OrthoNormalize3(v20f, v21f);
+		T DotOrtho = FVector4<T>::Dot3(v22f, v21f);
+		if (FMath::Abs(DotOrtho) > Epsilon)
+			return __LINE__;
+		T LengthOrtho = FMath::Sqrt(v22f.x * v22f.x + v22f.y * v22f.y + v22f.z * v22f.z);
+		if (FMath::Abs(LengthOrtho - T(1)) > Epsilon)
+			return __LINE__;
+
+		// Reflect3
+		FVector4<T> v23f(T(1), T(-1), T(0), T(5));
+		v23f = FVector4<T>::Normalize3(v23f);
+		FVector4<T> v24f(T(0), T(1), T(0), T(2));
+		FVector4<T> v25f = FVector4<T>::Reflect3(v23f, v24f);
+		FVector4<T> v26f(v23f.x, -v23f.y, v23f.z, v23f.w);
+		if (FMath::Abs(v25f.x - v26f.x) > Epsilon ||
+		    FMath::Abs(v25f.y - v26f.y) > Epsilon ||
+		    FMath::Abs(v25f.z - v26f.z) > Epsilon)
+			return __LINE__;
+
+		// Project3
+		FVector4<T> v27f(T(3), T(4), T(5), T(2));
+		FVector4<T> v28f(T(1), T(0), T(0), T(6));
+		FVector4<T> v29f = FVector4<T>::Project3(v27f, v28f);
+		if (FMath::Abs(v29f.x - T(3)) > Epsilon ||
+		    FMath::Abs(v29f.y - T(0)) > Epsilon ||
+		    FMath::Abs(v29f.z - T(0)) > Epsilon)
+			return __LINE__;
+
+		// Rcp
+		FVector4<T> v30f(T(2), T(4), T(5), T(10));
+		FVector4<T> v31f = FVector4<T>::Rcp(v30f);
+		if (FMath::Abs(v31f.x - T(1) / T(2)) > Epsilon ||
+		    FMath::Abs(v31f.y - T(1) / T(4)) > Epsilon ||
+		    FMath::Abs(v31f.z - T(1) / T(5)) > Epsilon ||
+		    FMath::Abs(v31f.w - T(1) / T(10)) > Epsilon)
+			return __LINE__;
+
+		// Rcp3
+		FVector4<T> v32f(T(2), T(4), T(5), T(10));
+		FVector4<T> v33f = FVector4<T>::Rcp3(v32f);
+		if (FMath::Abs(v33f.x - T(1) / T(2)) > Epsilon ||
+		    FMath::Abs(v33f.y - T(1) / T(4)) > Epsilon ||
+		    FMath::Abs(v33f.z - T(1) / T(5)) > Epsilon ||
+		    v33f.w != T(10))
+			return __LINE__;
+
+		// NormalizeW
+		FVector4<T> v34f(T(2), T(4), T(6), T(2));
+		FVector4<T> v35f = FVector4<T>::NormalizeW(v34f);
+		if (v35f.x != T(1) || v35f.y != T(2) || v35f.z != T(3) || v35f.w != T(1))
+			return __LINE__;
+
+		// Min
+		FVector4<T> v36f(T(5), T(15), T(-5), T(20));
+		FVector4<T> v37f(T(10), T(10), T(0), T(15));
+		FVector4<T> MinF = FVector4<T>::Min(v36f, v37f);
+		if (MinF.x != T(5) || MinF.y != T(10) || MinF.z != T(-5) || MinF.w != T(15))
+			return __LINE__;
+
+		// Max
+		FVector4<T> MaxF = FVector4<T>::Max(v36f, v37f);
+		if (MaxF.x != T(10) || MaxF.y != T(15) || MaxF.z != T(0) || MaxF.w != T(20))
+			return __LINE__;
+
+		// Clamp
+		FVector4<T> v38f(T(5), T(15), T(-5), T(20));
+		FVector4<T> v39f(T(0), T(0), T(0), T(0));
+		FVector4<T> v40f(T(10), T(10), T(10), T(10));
+		FVector4<T> ClampedF = FVector4<T>::Clamp(v38f, v39f, v40f);
+		if (ClampedF.x != T(5) || ClampedF.y != T(10) || ClampedF.z != T(0) || ClampedF.w != T(10))
+			return __LINE__;
+
+		// ToVector3
+		FVector4<T> v41f(T(1), T(2), T(3), T(4));
+		FVector3<T> Xyz = FVector4<T>::ToVector3(v41f);
+		if (Xyz.x != T(1) || Xyz.y != T(2) || Xyz.z != T(3))
+			return __LINE__;
+
+		// IsZero
+		FVector4<T> v42f(T(1), T(2), T(3), T(4));
+		FVector4<T> v43f(T(0), T(0), T(0), T(0));
+		if (FVector4<T>::IsZero(v42f))
+			return __LINE__;
+		if (!FVector4<T>::IsZero(v43f))
+			return __LINE__;
+
+		// IsZero3
+		FVector4<T> v44f(T(0), T(0), T(0), T(5));
+		FVector4<T> v45f(T(1), T(0), T(0), T(0));
+		if (!FVector4<T>::IsZero3(v44f))
+			return __LINE__;
+		if (FVector4<T>::IsZero3(v45f))
+			return __LINE__;
+
+		// IsNormalized3
+		FVector4<T> v46f(T(1), T(0), T(0), T(5));
+		FVector4<T> v47f(T(2), T(0), T(0), T(1));
+		if (!FVector4<T>::IsNormalized3(v46f))
+			return __LINE__;
+		if (FVector4<T>::IsNormalized3(v47f))
+			return __LINE__;
+
+		// IsOrthogonal3
+		FVector4<T> v48f(T(1), T(0), T(0), T(3));
+		FVector4<T> v49f(T(0), T(1), T(0), T(7));
+		FVector4<T> v50f(T(1), T(0), T(0), T(2));
+		if (!FVector4<T>::IsOrthogonal3(v48f, v49f))
+			return __LINE__;
+		if (FVector4<T>::IsOrthogonal3(v48f, v50f))
+			return __LINE__;
+	}
+
+	// ===== Integer Methods =====
+
+	// Min
+	FVector4<T> v1i(T(5), T(15), T(-5), T(20));
+	FVector4<T> v2i(T(10), T(10), T(0), T(15));
+	FVector4<T> Min = FVector4<T>::Min(v1i, v2i);
+	if (Min.x != T(5) || Min.y != T(10) || Min.z != T(-5) || Min.w != T(15))
+		return __LINE__;
+
+	// Max
+	FVector4<T> Max = FVector4<T>::Max(v1i, v2i);
+	if (Max.x != T(10) || Max.y != T(15) || Max.z != T(0) || Max.w != T(20))
 		return __LINE__;
 
 	// Clamp
-	FVector4<T> v15(T(5), T(15), T(-5), T(20));
-	FVector4<T> min(T(0), T(0), T(0), T(0));
-	FVector4<T> max(T(10), T(10), T(10), T(10));
-	FVector4<T> clamped = FVector4<T>::Clamp(v15, min, max);
-	if (clamped.x != T(5) || clamped.y != T(10) || clamped.z != T(0) || clamped.w != T(10))
+	FVector4<T> v3i(T(5), T(15), T(-5), T(20));
+	FVector4<T> MinBounds(T(0), T(0), T(0), T(0));
+	FVector4<T> MaxBounds(T(10), T(10), T(10), T(10));
+	FVector4<T> Clamped = FVector4<T>::Clamp(v3i, MinBounds, MaxBounds);
+	if (Clamped.x != T(5) || Clamped.y != T(10) || Clamped.z != T(0) || Clamped.w != T(10))
 		return __LINE__;
 
 	return 0;
 }
 
 // ----------------------------------------------------------------
-// Function:	FUnitTest_FVector2_float32
-// Description:	N/A
+// Test registration functions
 // ----------------------------------------------------------------
+
 static int FUnitTest_FVector2_float32()
 {
-	int Result = 0;
-
-	Result = TestFVector2_Construction<float32>();
-	if (Result != 0)
-		return Result;
-
-	Result = TestFVector2_Operators<float32>();
-	if (Result != 0)
-		return Result;
-
-	Result = TestFVector2_FloatMethods<float32>();
-	if (Result != 0)
-		return Result;
-
-	return 0;
+	return TestFVector2<float32>();
 }
 F_UNITTEST_REGISTER("FVector2<float32>", FUnitTest_FVector2_float32);
 
-// ----------------------------------------------------------------
-// Function:	FUnitTest_FVector2_float64
-// Description:	N/A
-// ----------------------------------------------------------------
 static int FUnitTest_FVector2_float64()
 {
-	int Result = 0;
-
-	Result = TestFVector2_Construction<float64>();
-	if (Result != 0)
-		return Result;
-
-	Result = TestFVector2_Operators<float64>();
-	if (Result != 0)
-		return Result;
-
-	Result = TestFVector2_FloatMethods<float64>();
-	if (Result != 0)
-		return Result;
-
-	return 0;
+	return TestFVector2<float64>();
 }
 F_UNITTEST_REGISTER("FVector2<float64>", FUnitTest_FVector2_float64);
 
-// ----------------------------------------------------------------
-// Function:	FUnitTest_FVector2_int32
-// Description:	N/A
-// ----------------------------------------------------------------
 static int FUnitTest_FVector2_int32()
 {
-	int Result = 0;
-
-	Result = TestFVector2_Construction<int32>();
-	if (Result != 0)
-		return Result;
-
-	Result = TestFVector2_Operators<int32>();
-	if (Result != 0)
-		return Result;
-
-	return 0;
+	return TestFVector2<int32>();
 }
 F_UNITTEST_REGISTER("FVector2<int32>", FUnitTest_FVector2_int32);
 
-// ----------------------------------------------------------------
-// Function:	FUnitTest_FVector2_int64
-// Description:	N/A
-// ----------------------------------------------------------------
 static int FUnitTest_FVector2_int64()
 {
-	int Result = 0;
-
-	Result = TestFVector2_Construction<int64>();
-	if (Result != 0)
-		return Result;
-
-	Result = TestFVector2_Operators<int64>();
-	if (Result != 0)
-		return Result;
-
-	return 0;
+	return TestFVector2<int64>();
 }
 F_UNITTEST_REGISTER("FVector2<int64>", FUnitTest_FVector2_int64);
 
-// ----------------------------------------------------------------
-// Function:	FUnitTest_FVector3_float32
-// Description:	N/A
-// ----------------------------------------------------------------
 static int FUnitTest_FVector3_float32()
 {
-	int Result = 0;
-
-	Result = TestFVector3_Construction<float32>();
-	if (Result != 0)
-		return Result;
-
-	Result = TestFVector3_Operators<float32>();
-	if (Result != 0)
-		return Result;
-
-	Result = TestFVector3_FloatMethods<float32>();
-	if (Result != 0)
-		return Result;
-
-	return 0;
+	return TestFVector3<float32>();
 }
 F_UNITTEST_REGISTER("FVector3<float32>", FUnitTest_FVector3_float32);
 
-// ----------------------------------------------------------------
-// Function:	FUnitTest_FVector3_float64
-// Description:	N/A
-// ----------------------------------------------------------------
 static int FUnitTest_FVector3_float64()
 {
-	int Result = 0;
-
-	Result = TestFVector3_Construction<float64>();
-	if (Result != 0)
-		return Result;
-
-	Result = TestFVector3_Operators<float64>();
-	if (Result != 0)
-		return Result;
-
-	Result = TestFVector3_FloatMethods<float64>();
-	if (Result != 0)
-		return Result;
-
-	return 0;
+	return TestFVector3<float64>();
 }
 F_UNITTEST_REGISTER("FVector3<float64>", FUnitTest_FVector3_float64);
 
-// ----------------------------------------------------------------
-// Function:	FUnitTest_FVector3_int32
-// Description:	N/A
-// ----------------------------------------------------------------
 static int FUnitTest_FVector3_int32()
 {
-	int Result = 0;
-
-	Result = TestFVector3_Construction<int32>();
-	if (Result != 0)
-		return Result;
-
-	Result = TestFVector3_Operators<int32>();
-	if (Result != 0)
-		return Result;
-
-	return 0;
+	return TestFVector3<int32>();
 }
 F_UNITTEST_REGISTER("FVector3<int32>", FUnitTest_FVector3_int32);
 
-// ----------------------------------------------------------------
-// Function:	FUnitTest_FVector3_int64
-// Description:	N/A
-// ----------------------------------------------------------------
 static int FUnitTest_FVector3_int64()
 {
-	int Result = 0;
-
-	Result = TestFVector3_Construction<int64>();
-	if (Result != 0)
-		return Result;
-
-	Result = TestFVector3_Operators<int64>();
-	if (Result != 0)
-		return Result;
-
-	return 0;
+	return TestFVector3<int64>();
 }
 F_UNITTEST_REGISTER("FVector3<int64>", FUnitTest_FVector3_int64);
 
-// ----------------------------------------------------------------
-// Function:	FUnitTest_FVector4_float32
-// Description:	N/A
-// ----------------------------------------------------------------
 static int FUnitTest_FVector4_float32()
 {
-	int Result = 0;
-
-	Result = TestFVector4_Construction<float32>();
-	if (Result != 0)
-		return Result;
-
-	Result = TestFVector4_Operators<float32>();
-	if (Result != 0)
-		return Result;
-
-	Result = TestFVector4_FloatMethods<float32>();
-	if (Result != 0)
-		return Result;
-
-	return 0;
+	return TestFVector4<float32>();
 }
 F_UNITTEST_REGISTER("FVector4<float32>", FUnitTest_FVector4_float32);
 
-// ----------------------------------------------------------------
-// Function:	FUnitTest_FVector4_float64
-// Description:	N/A
-// ----------------------------------------------------------------
 static int FUnitTest_FVector4_float64()
 {
-	int Result = 0;
-
-	Result = TestFVector4_Construction<float64>();
-	if (Result != 0)
-		return Result;
-
-	Result = TestFVector4_Operators<float64>();
-	if (Result != 0)
-		return Result;
-
-	Result = TestFVector4_FloatMethods<float64>();
-	if (Result != 0)
-		return Result;
-
-	return 0;
+	return TestFVector4<float64>();
 }
 F_UNITTEST_REGISTER("FVector4<float64>", FUnitTest_FVector4_float64);
 
-// ----------------------------------------------------------------
-// Function:	FUnitTest_FVector4_int32
-// Description:	N/A
-// ----------------------------------------------------------------
 static int FUnitTest_FVector4_int32()
 {
-	int Result = 0;
-
-	Result = TestFVector4_Construction<int32>();
-	if (Result != 0)
-		return Result;
-
-	Result = TestFVector4_Operators<int32>();
-	if (Result != 0)
-		return Result;
-
-	return 0;
+	return TestFVector4<int32>();
 }
 F_UNITTEST_REGISTER("FVector4<int32>", FUnitTest_FVector4_int32);
 
-// ----------------------------------------------------------------
-// Function:	FUnitTest_FVector4_int64
-// Description:	N/A
-// ----------------------------------------------------------------
 static int FUnitTest_FVector4_int64()
 {
-	int Result = 0;
-
-	Result = TestFVector4_Construction<int64>();
-	if (Result != 0)
-		return Result;
-
-	Result = TestFVector4_Operators<int64>();
-	if (Result != 0)
-		return Result;
-
-	return 0;
+	return TestFVector4<int64>();
 }
 F_UNITTEST_REGISTER("FVector4<int64>", FUnitTest_FVector4_int64);

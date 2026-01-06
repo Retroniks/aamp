@@ -155,26 +155,23 @@ void FAudioMixer::ClipBuffer(fp32* pBuffer, uint nSamples)
 			{
 				Samples = v128::Load(pBuffer);
 				Max = v128::Max(Max, v128::Abs(Samples));
-				v128::Store(v128::Max(v128::Min(Samples, One), NegativeOne), pBuffer);
+				v128::Store(v128::Clamp(Samples, NegativeOne, One), pBuffer);
 
 				Samples = v128::Load(pBuffer + 4);
 				Max = v128::Max(Max, v128::Abs(Samples));
-				v128::Store(v128::Max(v128::Min(Samples, One), NegativeOne), pBuffer + 4);
+				v128::Store(v128::Clamp(Samples, NegativeOne, One), pBuffer + 4);
 
 				Samples = v128::Load(pBuffer + 8);
 				Max = v128::Max(Max, v128::Abs(Samples));
-				v128::Store(v128::Max(v128::Min(Samples, One), NegativeOne), pBuffer + 8);
+				v128::Store(v128::Clamp(Samples, NegativeOne, One), pBuffer + 8);
 
 				Samples = v128::Load(pBuffer + 12);
 				Max = v128::Max(Max, v128::Abs(Samples));
-				v128::Store(v128::Max(v128::Min(Samples, One), NegativeOne), pBuffer + 12);
+				v128::Store(v128::Clamp(Samples, NegativeOne, One), pBuffer + 12);
 				pBuffer += 16;
 			}
 
-			Max = v128::Max(Max, v128::Shuffle1(Max, 2, 1, 0, 3));
-			Max = v128::Max(Max, v128::Shuffle1(Max, 1, 0, 3, 2));
-
-			m_bClipStatus |= v128::Extract(Max, 0) > 1.0f;
+			m_bClipStatus |= v128::Any(v128::CompareG(Max, One));
 		}
 
 		// Process remaining samples as scalars

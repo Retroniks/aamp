@@ -192,13 +192,12 @@ void FDebugRenderer::RenderWire(const vec3& a, const vec3& b, const FColor32& Co
 // ----------------------------------------------------------------
 void FDebugRenderer::RenderVector(const vec3& Positon, const vec3& Direction, const FColor32& Color, bool bZTest /*= true*/)
 {
-	vec3 EndPosition = Positon + Direction;
-	vec3 NormalizedDirection = Direction;
-	fp32 Length = NormalizedDirection.Normalize();
+	const vec3 EndPosition = Positon + Direction;
 
+	fp32 Length;
 	vec3 Normal0;
 	vec3 Normal1;
-	FVectorMath::GetOrthonormalBasis(NormalizedDirection, Normal0, Normal1);
+	FVectorMath::GetOrthonormalBasis(vec3::Normalize(Direction, Length), Normal0, Normal1);
 
 	Normal0 *= Length;
 	Normal1 *= Length;

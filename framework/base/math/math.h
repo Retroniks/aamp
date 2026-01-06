@@ -63,10 +63,14 @@ namespace FMath
 	F_INLINE fp32 Floor(fp32 x) { return std::floor(x); }
 	// Floor
 	F_INLINE fp64 Floor(fp64 x) { return std::floor(x); }
-	// Round to nearest integral value
+	// Round to nearest integral value, rounds halfway cases away from zero
 	F_INLINE fp32 Round(fp32 x) { return std::round(x); }
-	// Round to nearest integral value
+	// Round to nearest integral value, rounds halfway cases away from zero
 	F_INLINE fp64 Round(fp64 x) { return std::round(x); }
+	// Round to nearest integral value, rounds halfway cases to even
+	F_INLINE fp32 RoundToNearestEven(fp32 x) { return std::nearbyint(x); }
+	// Round to nearest integral value, rounds halfway cases to even
+	F_INLINE fp64 RoundToNearestEven(fp64 x) { return std::nearbyint(x); }
 	// Round to nearest integer
 	F_INLINE int32 RoundToInt32(fp32 x) { return int32(std::round(x)); } // 2024-07-28 - std::lround() is 50x slower in VS2022 with AVX2
 	// Round to nearest integer

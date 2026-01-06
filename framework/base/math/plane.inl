@@ -14,7 +14,7 @@
 template <typename T>
 FPlane<T>::FPlane(T a, T b, T c, T d)
 {
-	m_Coefficients = FVector4<T>(a, b, c, d) / FVector3<T>(a, b, c).GetLength();
+	m_Coefficients = FVector4<T>(a, b, c, d) / FVector3<T>::Length({a, b, c});
 }
 
 // ----------------------------------------------------------------
@@ -24,7 +24,7 @@ FPlane<T>::FPlane(T a, T b, T c, T d)
 template <typename T>
 FPlane<T>::FPlane(const FVector3<T>& Point, const FVector3<T>& Normal)
 {
-	F_ASSERT(Normal.IsNormalized());
+	F_ASSERT(FVector3<T>::IsNormalized(Normal));
 
 	m_Coefficients.x = Normal.x;
 	m_Coefficients.y = Normal.y;
@@ -64,7 +64,7 @@ void FPlane<T>::Flip()
 template <typename T>
 FVector3<T> FPlane<T>::ProjectPoint(const FVector3<T>& Point) const
 {
-	return Point - GetNormal() * GetDistanceTo(Point);
+	return Point - FVector4<T>::ToVector3(m_Coefficients) * GetDistanceTo(Point);
 }
 
 // ----------------------------------------------------------------
@@ -181,6 +181,6 @@ typename FPlane<T>::LObjectClassification FPlane<T>::Classify(const FVector3<T>*
 template <typename T>
 FVector3<T> FPlane<T>::GetClosestPoint(const FVector3<T>& Point) const
 {
-	const FVector3<T>& n = GetNormal();
-	return Point - n * Dot(n, Point) - n*GetDistanceTo();
+	const FVector3<T> n = FVector4<T>::ToVector3(m_Coefficients);
+	return Point - n * FVector3<T>::Dot(n, Point) - n * GetDistance();
 }

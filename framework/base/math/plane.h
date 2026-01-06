@@ -67,15 +67,15 @@ public:
 	// Returns the plane coefficients
 	F_INLINE const FVector4<T>& GetCoefficients() const { return m_Coefficients; }
 	// Returns the plane normal
-	FVector3<T> GetNormal() const { return m_Coefficients.GetXYZ(); }
+	FVector3<T> GetNormal() const { return FVector4<T>::ToVector3(m_Coefficients); }
 	// Returns the closest point on this plane to the specified point
 	FVector3<T> GetClosestPoint(const FVector3<T>& Point) const;
 	// Returns an arbitrary point on the plane
-	FVector3<T> GetArbitraryPoint() const { return m_Coefficients.GetXYZ() * -m_Coefficients.w; }
+	FVector3<T> GetArbitraryPoint() const { return FVector4<T>::ToVector3(m_Coefficients) * -m_Coefficients.w; }
 	// Returns the distance to the origin
 	T GetDistance() const { return m_Coefficients.w; }
 	// Returns the distance to the specified point
-	T GetDistanceTo(const FVector3<T>& Point) const { return FVector4<T>::Dot4(m_Coefficients, FVector4<T>(Point, T(1))); }
+	T GetDistanceTo(const FVector3<T>& Point) const { return FVector4<T>::Dot4(m_Coefficients, FVector4<T>::ConstructPoint(Point)); }
 
 	// Returns one of the plane coefficients
 	T operator [] (int i) const { return m_Coefficients[i]; }
