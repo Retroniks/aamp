@@ -388,8 +388,8 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 local function GenerateVSCode_Workspace(workspace_path)
-	local default_project = BuildSystem:GetDefaultProject()
-	local file = TextWriter:Open(PathJoin(workspace_path, default_project.name .. ".code-workspace"))
+	local name = BuildSystem:GetWorkspaceName()
+	local file = TextWriter:Open(PathJoin(workspace_path, name .. ".code-workspace"))
 	local module_path = PathUtil.GetScriptPath()
 
 	print("- writing file: " .. file.filename)

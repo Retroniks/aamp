@@ -236,11 +236,11 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 local function GenerateVisualStudioSolution(workspace_path, vcxprojs)
-	local default_project = BuildSystem:GetDefaultProject()
+	local name = BuildSystem:GetWorkspaceName()
 
-	print("# Generating " .. vs_version_string .. " solution: " .. default_project.name)
+	print("# Generating " .. vs_version_string .. " solution: " .. name)
 
-	local sln_xml = TextWriter:Open(PathJoin(workspace_path, default_project.name .. ".sln"))
+	local sln_xml = TextWriter:Open(PathJoin(workspace_path, name .. ".sln"))
 
 	print("- writing file: " .. sln_xml.filename)
 

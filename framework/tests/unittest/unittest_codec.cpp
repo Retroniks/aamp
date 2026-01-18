@@ -15,15 +15,13 @@
 // ----------------------------------------------------------------
 static void GenerateData(FFixedArray<uint8>& rArray)
 {
+	const int Size = F_MEBIBYTES(2);
+
+	rArray.SetNum(Size);
+
 	FRandom Rand;
-
-	const int MinSize = F_KIBIBYTES(512);
-	const int TotalSize = Rand.RandomUInt32(MinSize) + MinSize;
-
-	rArray.SetNum(TotalSize);
-
-	for (int i = 0; i < TotalSize; i++)
-		rArray[i] = (uint8)Rand.RandomUInt32(255);
+	for (int i = 0; i < Size; i++)
+		rArray[i] = (uint8)Rand.RandomUInt32(0, 255);
 }
 
 // ----------------------------------------------------------------

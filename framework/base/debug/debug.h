@@ -51,8 +51,8 @@ void FAssertHandler(const char* pStatement, const char* pMessage, const char* pF
 #	define F_VERIFY(p)				do { if(!(p)) { FAssertHandler(#p, nullptr, __FILE__, __FUNCTION__, __LINE__); if(FAssertDebuggerPresent()) F_BREAKPOINT; } } while (0)
 #	define F_VERIFY_EMBED(p)		( (p) ? true : (FAssertHandler(#p, nullptr, __FILE__, __FUNCTION__, __LINE__), FAssertDebuggerPresent() ? F_BREAKPOINT : 0, false) )
 #else
-#	define F_ASSERT(p)				F_ASSUME(p)
-#	define F_ASSERT_MSG(p, m)		F_ASSUME(p)
+#	define F_ASSERT(p)				(void)0
+#	define F_ASSERT_MSG(p, m)		(void)0
 #	define F_VERIFY(p)				(void)(p)
 #	define F_VERIFY_EMBED(p)		(p)
 #endif

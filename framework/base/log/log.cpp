@@ -145,7 +145,7 @@ void FLog::Info(const char* pFormat, ...)
 // Function:	DebugInfo
 // Description: N/A
 // ----------------------------------------------------------------
-void FLog::DebugInfo(const char* pFormat, ...)
+void FLog::DebugInfo(F_UNUSED const char* pFormat, ...)
 {
 	F_ASSERT_MSG(FStringTools::Find(pFormat, '\n') == F_STRING_INVALID_POSITION, "Newlines not allowed");
 

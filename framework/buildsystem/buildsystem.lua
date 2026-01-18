@@ -7,6 +7,7 @@ BuildSystem = {
 	config_names = {},					-- Config name array to preserve order
 	projects = {},						-- Project array
 	workspaces = {},					-- Workspace table
+	workspace_name = "",				-- Generated workspace name, if not set, use default project name
 	options = {},						-- Available build options table
 	enabled_options = {},				-- Enabled build options table
 	use_hash_intermediate_path = false	-- Use hash for intermediate path instead of subdirectories
@@ -203,6 +204,31 @@ function BuildSystem:AddWorkspace(short_name, long_name, prompt, Generator)
 end
 
 -- -----------------------------------------------------------------
+-- Function:	SetWorkspaceName
+-- Description: Set the generated workspace name, if not set the default
+--				project name will be used instead
+-- -----------------------------------------------------------------
+function BuildSystem:SetWorkspaceName(name)
+	self.workspace_name = name
+end
+
+-- -----------------------------------------------------------------
+-- Function:	GetWorkspaceName
+-- Description: Returns the generated workspace name
+-- -----------------------------------------------------------------
+function BuildSystem:GetWorkspaceName()
+	if self.workspace_name ~= "" then
+		return self.workspace_name
+	else
+		local default_project = self:GetDefaultProject()
+		if default_project ~= nil then
+			return default_project.name
+		end
+	end
+	assert(false, "No workspace name or default project defined")
+end
+
+-- -----------------------------------------------------------------
 -- Function:	GetWorkspaceSingleProject
 -- Description: In editors where a workspace only supports one project
 --				at a time (e.g. VSCode or Zed) this function returns
@@ -248,16 +274,12 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 function BuildSystem:GetDefaultProject()
-	if #self.projects > 1 then
-		for _,p in ipairs(self.projects) do
-			if p.default == true then
-				return p
-			end
+	for _,p in ipairs(self.projects) do
+		if p.default == true then
+			return p
 		end
-		return nil
-	else
-		return self.projects[1]
 	end
+	return nil
 end
 
 -- -----------------------------------------------------------------
@@ -689,8 +711,7 @@ function BuildSystem:GenerateWorkspace()
 		return
 	end
 	if not BuildSystem:GetDefaultProject() then
-		print("buildsystem: no default project defined, no workspace generated")
-		return
+		print("buildsystem: warning: no default project defined")
 	end
 
 	local workspace_path = PathUtil.GetWorkspacePathRelative()

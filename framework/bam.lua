@@ -30,11 +30,11 @@ BuildSystem:AddConfig("release", "buildsystem/config/config_release.lua")
 --BuildSystem:AddConfig("profile", "buildsystem/config/config_profile.lua")
 
 -- ----------------------------------------------------------------
--- Add unittest unit
+-- Add projects
 -- ----------------------------------------------------------------
-local unittest = BuildSystem:AddUnit("unittest")
+local unit_testbed = BuildSystem:AddUnit("tests/testbed")
+local unit_unittest = BuildSystem:AddUnit("tests/unittest")
 
--- ----------------------------------------------------------------
--- Add project and set unittest as target unit
--- ----------------------------------------------------------------
-BuildSystem:AddProject("framework", "", {}, unittest, false)
+BuildSystem:AddProject("framework", "", {}, nil, false)
+BuildSystem:AddProject("testbed", "tests/testbed", {}, unit_testbed, false)
+BuildSystem:AddProject("unittest", "tests/unittest", {}, unit_unittest, false)
