@@ -6,7 +6,7 @@
 
 #include <framework/base/container/indexpool.h>
 #include <framework/base/container/array.h>
-#include "unittester.h"
+#include "unittest.h"
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FIndexPool

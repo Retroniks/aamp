@@ -7,7 +7,7 @@
 #include <framework/base/cpu/v128.h>
 #include <framework/base/cpu/v128util.h>
 #include <framework/base/math/vec4.h>
-#include "unittester.h"
+#include "unittest.h"
 
 // ----------------------------------------------------------------
 // Function:	IsEqual

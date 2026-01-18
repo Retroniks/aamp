@@ -9,7 +9,7 @@
 #include <framework/base/math/vec3.h>
 #include <framework/base/math/vec4.h>
 #include <framework/base/math/math.h>
-#include "unittester.h"
+#include "unittest.h"
 
 // ----------------------------------------------------------------
 // Function:	TestFVector2

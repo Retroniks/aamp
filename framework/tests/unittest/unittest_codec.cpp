@@ -7,7 +7,7 @@
 #include <framework/base/io/codec.h>
 #include <framework/base/random/random.h>
 #include <framework/base/container/array.h>
-#include "unittester.h"
+#include "unittest.h"
 
 // ----------------------------------------------------------------
 // Function:	GenerateData

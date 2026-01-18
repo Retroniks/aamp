@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/math/math.h>
-#include "unittester.h"
+#include "unittest.h"
 
 // ----------------------------------------------------------------
 // Function:	TestFMath_Abs

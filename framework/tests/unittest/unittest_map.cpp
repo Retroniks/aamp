@@ -8,7 +8,7 @@
 #include <framework/base/container/flatmap.h>
 #include <framework/base/container/hashmap.h>
 #include <framework/base/container/treemap.h>
-#include "unittester.h"
+#include "unittest.h"
 
 // ----------------------------------------------------------------
 // Function:	TestMap

@@ -6,7 +6,7 @@
 
 #include <framework/base/math/quaternion.h>
 #include <framework/base/math/math.h>
-#include "unittester.h"
+#include "unittest.h"
 
 // ----------------------------------------------------------------
 // Function:    TestFQuaternion

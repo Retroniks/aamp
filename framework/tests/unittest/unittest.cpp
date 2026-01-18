@@ -1,12 +1,12 @@
 // ----------------------------------------------------------------
-// File: unittester.cpp
+// File: unittest.cpp
 //
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/app/commandline.h>
 #include <framework/base/system/system.h>
-#include "unittester.h"
+#include "unittest.h"
 
 enum
 {
@@ -27,14 +27,14 @@ const FCommandLine::LDeclaration g_CommandLineDecl =
 };
 
 // Static member initialization
-int FUnitTester::ms_nUnitTests = 0;
-FUnitTester::LUnitTest FUnitTester::ms_aUnitTests[MAX_UNITTESTS];
+int FUnitTestApplication::ms_nUnitTests = 0;
+FUnitTestApplication::LUnitTest FUnitTestApplication::ms_aUnitTests[MAX_UNITTESTS];
 
 // ----------------------------------------------------------------
 // Function:	Register
 // Description: N/A
 // ----------------------------------------------------------------
-void FUnitTester::Register(const char* pName, FUnitTestFunc pfnUnitTest)
+void FUnitTestApplication::Register(const char* pName, FUnitTestFunc pfnUnitTest)
 {
 	F_ASSERT(ms_nUnitTests < MAX_UNITTESTS);
 
@@ -48,7 +48,7 @@ void FUnitTester::Register(const char* pName, FUnitTestFunc pfnUnitTest)
 // Function:	RunAll
 // Description: N/A
 // ----------------------------------------------------------------
-bool FUnitTester::RunAll()
+bool FUnitTestApplication::RunAll()
 {
 	FLog::Print("Platform: %s\n", FSystem::GetInstance().GetInfo().m_PlatformString.GetPtr());
 	FLog::Print("Defines used: %s\n", FSystem::GetInstance().GetInfo().m_DefinesUsed.GetPtr());
@@ -119,7 +119,7 @@ bool FUnitTester::RunAll()
 // Function:	Main
 // Description: N/A
 // ----------------------------------------------------------------
-int FUnitTester::Main(int nArgs, const char** ppArgs)
+int FUnitTestApplication::Main(int nArgs, const char** ppArgs)
 {
 	FCommandLine CommandLine;
 	if (CommandLine.Parse(nArgs, ppArgs, g_CommandLineDecl) == false)
@@ -136,6 +136,6 @@ int FUnitTester::Main(int nArgs, const char** ppArgs)
 // ----------------------------------------------------------------
 int FMain(int nArgs, const char** ppArgs)
 {
-	static FUnitTester UnitTester;
-	return UnitTester.Main(nArgs, ppArgs);
+	static FUnitTestApplication UnitTestApp;
+	return UnitTestApp.Main(nArgs, ppArgs);
 }

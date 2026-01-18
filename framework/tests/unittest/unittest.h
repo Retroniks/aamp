@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: unittester.h
+// File: unittestapp.h
 //
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
@@ -13,12 +13,12 @@
 using FUnitTestFunc = int(*)();
 
 // ----------------------------------------------------------------
-// Class:		FUnitTester
+// Class:		FUnitTestApplication
 // Description: N/A
 // ----------------------------------------------------------------
-class FUnitTester : public FConsoleApplication
+class FUnitTestApplication : public FConsoleApplication
 {
-	F_CLASS_DECLARE(FUnitTester, FConsoleApplication);
+	F_CLASS_DECLARE(FUnitTestApplication, FConsoleApplication);
 
 	struct LUnitTest
 	{
@@ -47,6 +47,6 @@ private:
 	{																						\
 		FUnitTestRegister_##Function()														\
 		{																					\
-			FUnitTester::Register(Name, Function);											\
+			FUnitTestApplication::Register(Name, Function);											\
 		}																					\
 	} g_UnitTestRegister_##Function

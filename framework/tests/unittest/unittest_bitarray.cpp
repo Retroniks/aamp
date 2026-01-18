@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/container/bitarray.h>
-#include "unittester.h"
+#include "unittest.h"
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FBitArray

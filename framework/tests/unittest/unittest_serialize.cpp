@@ -12,7 +12,7 @@
 #include <framework/base/container/string.h>
 #include <framework/base/container/serialize.h>
 #include <framework/base/io/stream.h>
-#include "unittester.h"
+#include "unittest.h"
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_SerializeArray
