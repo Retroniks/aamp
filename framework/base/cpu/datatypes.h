@@ -56,9 +56,9 @@ inline constexpr int16		F_INT16_MAX{ 0x7FFF };
 inline constexpr int32		F_INT32_MIN{ -1 };
 inline constexpr int32		F_INT32_MAX{ 0x7FFFFFFF };
 inline constexpr int64		F_INT64_MIN{ -1 };
-inline constexpr int64		F_INT64_MAX{ 0x7FFFFFFFFFFFFFFFLL };
+inline constexpr int64		F_INT64_MAX{ 0x7FFFFFFFFFFFFFFFll };
 
-inline constexpr uint8		F_UINT8_MAX{ 0xFF };
-inline constexpr uint16		F_UINT16_MAX{ 0xFFFF };
-inline constexpr uint32		F_UINT32_MAX{ 0xFFFFFFFF };
-inline constexpr uint64		F_UINT64_MAX{ 0xFFFFFFFFFFFFFFFFULL };
+inline constexpr uint8		F_UINT8_MAX{ 0xFFu };
+inline constexpr uint16		F_UINT16_MAX{ 0xFFFFu };
+inline constexpr uint32		F_UINT32_MAX{ 0xFFFFFFFFu };
+inline constexpr uint64		F_UINT64_MAX{ 0xFFFFFFFFFFFFFFFFull };

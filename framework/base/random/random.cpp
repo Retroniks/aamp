@@ -5,202 +5,427 @@
 // ----------------------------------------------------------------
 
 #include <base/system/system.h>
+#include <base/math/math.h>
 #include "random.h"
 
-namespace
-{
-uint32 	hiBit(uint32 u)							{ return u & 0x80000000UL; }
-uint32 	loBit(uint32 u)							{ return u & 0x00000001UL; }
-uint32 	loBits(uint32 u)						{ return u & 0x7fffffffUL; }
-uint32 	mixBits(uint32 u, uint32 v)				{ return hiBit(u) | loBits(v); }
-uint32 	twist(uint32 m, uint32 s0, uint32 s1)	{ return m ^ (mixBits(s0,s1)>>1) ^ (uint32(-int32(loBit(s1))) & 0x9908b0dfUL); }
-}
+thread_local FRandom FRandom::ms_Global;
 
-FRandom FRandom::ms_Global;
+// ----------------------------------------------------------------
+// Function:	SplitMix64
+// Description:	Used for state initialization
+// ----------------------------------------------------------------
+static F_INLINE uint64 SplitMix64(uint64& State)
+{
+	uint64 Z = (State += 0x9e3779b97f4a7c15ULL);
+	Z = (Z ^ (Z >> 30)) * 0xbf58476d1ce4e5b9ULL;
+	Z = (Z ^ (Z >> 27)) * 0x94d049bb133111ebULL;
+	return Z ^ (Z >> 31);
+}
 
 // ----------------------------------------------------------------
 // Function:	FRandom
-// Description: N/A
+// Description: Default constructor with fixed seed
 // ----------------------------------------------------------------
 FRandom::FRandom()
 {
-	Seed();
+	Initialize(0x123456789ABCDEF0ULL);
 }
 
 // ----------------------------------------------------------------
 // Function:	FRandom
-// Description: N/A
+// Description: Constructor with custom seed
 // ----------------------------------------------------------------
-FRandom::FRandom(uint32 OneSeed)
+FRandom::FRandom(uint64 Seed)
 {
-	Seed(OneSeed);
+	Initialize(Seed);
 }
 
 // ----------------------------------------------------------------
-// Function:	RandomFP32
-// Description: N/A
+// Function:	Seed
+// Description: Re-seed the generator
 // ----------------------------------------------------------------
-fp32 FRandom::RandomFP32()
+void FRandom::Seed(uint64 Seed)
 {
-	return fp32(RandomUInt32()) * (1.0f/4294967295.0f);
+	Initialize(Seed);
 }
 
 // ----------------------------------------------------------------
-// Function:	RandomFP32
-// Description: N/A
+// Function:	SeedFromLocalTime
+// Description: Seed from current local time
 // ----------------------------------------------------------------
-fp32 FRandom::RandomFP32(fp32 n)
+void FRandom::SeedFromLocalTime()
 {
-	return RandomFP32() * n;
+	Initialize(uint64(FSystem::GetLocalTime()));
 }
 
 // ----------------------------------------------------------------
-// Function:	RandomFP32Exc
-// Description: N/A
+// Function:	Jump
+// Description: Jump ahead 2^128 calls (for parallel streams)
 // ----------------------------------------------------------------
-fp32 FRandom::RandomFP32Exc()
+void FRandom::Jump()
 {
-	return fp32(RandomUInt32()) * (1.0f/4294967296.0f);
+	static constexpr uint64 JUMP[] = {
+		0x180ec6d33cfd0abaULL,
+		0xd5a61266f0c9392cULL,
+		0xa9582618e03fc9aaULL,
+		0x39abdc4529b1661cULL
+	};
+
+	uint64 S0 = 0, S1 = 0, S2 = 0, S3 = 0;
+
+	for (int i = 0; i < 4; i++)
+	{
+		for (int b = 0; b < 64; b++)
+		{
+			if (JUMP[i] & (1ULL << b))
+			{
+				S0 ^= m_aState[0];
+				S1 ^= m_aState[1];
+				S2 ^= m_aState[2];
+				S3 ^= m_aState[3];
+			}
+			Next();
+		}
+	}
+
+	m_aState[0] = S0;
+	m_aState[1] = S1;
+	m_aState[2] = S2;
+	m_aState[3] = S3;
 }
 
 // ----------------------------------------------------------------
-// Function:	RandomFP32Exc
-// Description: N/A
+// Function:	LongJump
+// Description: Jump ahead 2^192 calls
 // ----------------------------------------------------------------
-fp32 FRandom::RandomFP32Exc(fp32 n)
+void FRandom::LongJump()
 {
-	return RandomFP32Exc() * n;
+	static constexpr uint64 LONG_JUMP[] = {
+		0x76e15d3efefdcbbfULL,
+		0xc5004e441c522fb3ULL,
+		0x77710069854ee241ULL,
+		0x39109bb02acbe635ULL
+	};
+
+	uint64 S0 = 0, S1 = 0, S2 = 0, S3 = 0;
+
+	for (int i = 0; i < 4; i++)
+	{
+		for (int b = 0; b < 64; b++)
+		{
+			if (LONG_JUMP[i] & (1ULL << b))
+			{
+				S0 ^= m_aState[0];
+				S1 ^= m_aState[1];
+				S2 ^= m_aState[2];
+				S3 ^= m_aState[3];
+			}
+			Next();
+		}
+	}
+
+	m_aState[0] = S0;
+	m_aState[1] = S1;
+	m_aState[2] = S2;
+	m_aState[3] = S3;
 }
 
 // ----------------------------------------------------------------
-// Function:	RandomFP32DblExc
-// Description: N/A
+// Function:	RandomFloat32
+// Description: Generate random float32 in [0, 1]
 // ----------------------------------------------------------------
-fp32 FRandom::RandomFP32DblExc()
+float32 FRandom::RandomFloat32()
 {
-	return (fp32(RandomUInt32()) + 0.5f) * (1.0f/4294967296.0f);
+	// Use upper 24 bits for float32 (mantissa precision)
+	constexpr uint64 Shift = 40; // 64 - 24
+	constexpr float32 Scale = 1.0f / 16777215.0f; // 2^24 - 1
+	return float32(Next() >> Shift) * Scale;
 }
 
 // ----------------------------------------------------------------
-// Function:	RandomFP32DblExc
-// Description: N/A
+// Function:	RandomFloat32
+// Description: Generate random float32 in [Min, Max]
 // ----------------------------------------------------------------
-fp32 FRandom::RandomFP32DblExc(fp32 n)
+float32 FRandom::RandomFloat32(float32 Min, float32 Max)
 {
-	return RandomFP32DblExc() * n;
+	F_ASSERT(Min <= Max);
+	return Min + (Max - Min) * RandomFloat32();
 }
 
 // ----------------------------------------------------------------
-// Function:	RandomFP53
-// Description: N/A
+// Function:	RandomFloat32Exc
+// Description: Generate random float32 in [0, 1)
 // ----------------------------------------------------------------
-fp64 FRandom::RandomFP53()
+float32 FRandom::RandomFloat32Exc()
 {
-	uint32 a = RandomUInt32() >> 5, b = RandomUInt32() >> 6;
-	return ( a * 67108864.0 + b ) * (1.0/9007199254740992.0);  // by Isaku Wada
+	// Use upper 24 bits, scale to [0, 1)
+	constexpr uint64 Shift = 40;
+	constexpr float32 Scale = 0x1.0p-24f; // 1 / 2^24
+	return float32(Next() >> Shift) * Scale;
+}
+
+// ----------------------------------------------------------------
+// Function:	RandomFloat32Exc
+// Description: Generate random float32 in [Min, Max)
+// ----------------------------------------------------------------
+float32 FRandom::RandomFloat32Exc(float32 Min, float32 Max)
+{
+	F_ASSERT(Min <= Max);
+	return Min + (Max - Min) * RandomFloat32Exc();
+}
+
+// ----------------------------------------------------------------
+// Function:	RandomFloat32DblExc
+// Description: Generate random float32 in (0, 1)
+// ----------------------------------------------------------------
+float32 FRandom::RandomFloat32DblExc()
+{
+	// Add 0.5 and scale to (0, 1)
+	constexpr uint64 Shift = 40;
+	constexpr float32 Offset = 0.5f;
+	constexpr float32 Scale = 0x1.0p-24f;
+	return (float32(Next() >> Shift) + Offset) * Scale;
+}
+
+// ----------------------------------------------------------------
+// Function:	RandomFloat32DblExc
+// Description: Generate random float32 in (Min, Max)
+// ----------------------------------------------------------------
+float32 FRandom::RandomFloat32DblExc(float32 Min, float32 Max)
+{
+	F_ASSERT(Min <= Max);
+	return Min + (Max - Min) * RandomFloat32DblExc();
+}
+
+// ----------------------------------------------------------------
+// Function:	RandomFloat64
+// Description: Generate random float64 in [0, 1]
+// ----------------------------------------------------------------
+float64 FRandom::RandomFloat64()
+{
+	// Use upper 53 bits for double precision (mantissa precision)
+	constexpr uint64 Shift = 11; // 64 - 53
+	constexpr float64 Scale = 1.0 / 9007199254740991.0; // 2^53 - 1
+	return float64(Next() >> Shift) * Scale;
+}
+
+// ----------------------------------------------------------------
+// Function:	RandomFloat64
+// Description: Generate random float64 in [Min, Max]
+// ----------------------------------------------------------------
+float64 FRandom::RandomFloat64(float64 Min, float64 Max)
+{
+	F_ASSERT(Min <= Max);
+	return Min + (Max - Min) * RandomFloat64();
+}
+
+// ----------------------------------------------------------------
+// Function:	RandomFloat64Exc
+// Description: Generate random float64 in [0, 1)
+// ----------------------------------------------------------------
+float64 FRandom::RandomFloat64Exc()
+{
+	// Use upper 53 bits, scale to [0, 1)
+	constexpr uint64 Shift = 11;
+	constexpr float64 Scale = 0x1.0p-53; // 1 / 2^53
+	return float64(Next() >> Shift) * Scale;
+}
+
+// ----------------------------------------------------------------
+// Function:	RandomFloat64Exc
+// Description: Generate random float64 in [Min, Max)
+// ----------------------------------------------------------------
+float64 FRandom::RandomFloat64Exc(float64 Min, float64 Max)
+{
+	F_ASSERT(Min <= Max);
+	return Min + (Max - Min) * RandomFloat64Exc();
+}
+
+// ----------------------------------------------------------------
+// Function:	RandomFloat64DblExc
+// Description: Generate random float64 in (0, 1)
+// ----------------------------------------------------------------
+float64 FRandom::RandomFloat64DblExc()
+{
+	// Add 0.5 and scale to (0, 1)
+	constexpr uint64 Shift = 11;
+	constexpr float64 Offset = 0.5;
+	constexpr float64 Scale = 0x1.0p-53;
+	return (float64(Next() >> Shift) + Offset) * Scale;
+}
+
+// ----------------------------------------------------------------
+// Function:	RandomFloat64DblExc
+// Description: Generate random float64 in (Min, Max)
+// ----------------------------------------------------------------
+float64 FRandom::RandomFloat64DblExc(float64 Min, float64 Max)
+{
+	F_ASSERT(Min <= Max);
+	return Min + (Max - Min) * RandomFloat64DblExc();
 }
 
 // ----------------------------------------------------------------
 // Function:	RandomInt32
-// Description: N/A
+// Description: Generate random 32-bit signed integer
+// ----------------------------------------------------------------
+int32 FRandom::RandomInt32()
+{
+	return (int32)RandomUInt32();
+}
+
+// ----------------------------------------------------------------
+// Function:	RandomInt32
+// Description: Generate random int32 in [Min, Max]
+// ----------------------------------------------------------------
+int32 FRandom::RandomInt32(int32 Min, int32 Max)
+{
+	F_ASSERT(Min <= Max);
+	if (Min == Max)
+		return Min;
+
+	const uint32 Range = uint32(int64(Max) - int64(Min));
+	return Min + (int32)RandomUInt32(0u, Range);
+}
+
+// ----------------------------------------------------------------
+// Function:	RandomUInt32
+// Description: Generate random 32-bit unsigned integer
 // ----------------------------------------------------------------
 uint32 FRandom::RandomUInt32()
 {
-	// Pull a 32-bit integer from the generator m_pState
-	// Every other access function simply transforms the numbers extracted here
-
-	if (m_Left == 0)
-		Reload();
-
-	m_Left--;
-
-	uint32 s1;
-	s1 = *m_pNext++;
-	s1 ^= (s1 >> 11);
-	s1 ^= (s1 <<  7) & 0x9d2c5680UL;
-	s1 ^= (s1 << 15) & 0xefc60000UL;
-	return ( s1 ^ (s1 >> 18) );
+	return (uint32)Next();
 }
 
 // ----------------------------------------------------------------
-// Function:	RandomInt32
-// Description: N/A
+// Function:	RandomUInt32
+// Description: Generate random uint32 in [Min, Max]
 // ----------------------------------------------------------------
-uint32 FRandom::RandomUInt32(uint32 n)
+uint32 FRandom::RandomUInt32(uint32 Min, uint32 Max)
 {
-	// Find which bits are used in n
-	// Optimized by Magnus Jonsson (magnus@smartelectronix.com)
-	uint32 used = n;
-	used |= used >> 1;
-	used |= used >> 2;
-	used |= used >> 4;
-	used |= used >> 8;
-	used |= used >> 16;
+	F_ASSERT(Min <= Max);
+	if (Min == Max)
+		return Min;
 
-	// Draw numbers until one is found in [0,n]
-	uint32 i;
+	const uint32 Range = Max - Min;
+	if (Range == F_UINT32_MAX)
+		return RandomUInt32(); // full range, unbiased, avoids overflow
+
+	// Lemire's method for 32-bit
+	uint32 X = RandomUInt32();
+	uint64 M = (uint64)X * (uint64)(Range + 1);
+	uint32 L = (uint32)M;
+
+	if (L <= Range)
+	{
+		const uint32 T = (0u - Range - 1u) % (Range + 1);
+		while (L < T)
+		{
+			X = RandomUInt32();
+			M = (uint64)X * (uint64)(Range + 1);
+			L = (uint32)M;
+		}
+	}
+
+	return Min + (uint32)(M >> 32);
+}
+
+// ----------------------------------------------------------------
+// Function:	RandomInt64
+// Description: Generate random 64-bit signed integer
+// ----------------------------------------------------------------
+int64 FRandom::RandomInt64()
+{
+	return (int64)Next();
+}
+
+// ----------------------------------------------------------------
+// Function:	RandomInt64
+// Description: Generate random int64 in [Min, Max]
+// ----------------------------------------------------------------
+int64 FRandom::RandomInt64(int64 Min, int64 Max)
+{
+	F_ASSERT(Min <= Max);
+	if (Min == Max)
+		return Min;
+
+	// Convert to unsigned range
+	const uint64 Range = (uint64)Max - (uint64)Min;
+	return Min + (int64)RandomUInt64(0ull, Range);
+}
+
+// ----------------------------------------------------------------
+// Function:	RandomUInt64
+// Description: Generate random 64-bit unsigned integer
+// ----------------------------------------------------------------
+uint64 FRandom::RandomUInt64()
+{
+	return Next();
+}
+
+// ----------------------------------------------------------------
+// Function:	RandomUInt64
+// Description: Generate random uint64 in [Min, Max]
+// ----------------------------------------------------------------
+uint64 FRandom::RandomUInt64(uint64 Min, uint64 Max)
+{
+	F_ASSERT(Min <= Max);
+	if (Min == Max)
+		return Min;
+
+	const uint64 Range = Max - Min;
+	if (Range == F_UINT64_MAX)
+		return Next();
+
+	const uint64 Bound = Range + 1; // Non-zero here
+	const uint64 Limit = uint64(-1) - (uint64(-1) % Bound);
+
+	uint64 X;
 	do
-		i = RandomUInt32() & used;  // toss unused bits to shorten search
-	while( i > n );
-	return i;
+	{
+		X = Next();
+	}
+	while (X >= Limit);
+
+	return Min + (X % Bound);
 }
 
 // ----------------------------------------------------------------
-// Function:	Seed
-// Description: N/A
+// Function:	RotateLeft
+// Description: Rotate bits left by K positions
 // ----------------------------------------------------------------
-void FRandom::Seed(uint32 OneSeed)
+constexpr uint64 FRandom::RotateLeft(uint64 X, int K)
 {
-	// Seed the generator with a simple uint32
-	Initialize(OneSeed);
-	Reload();
-}
-
-// ----------------------------------------------------------------
-// Function:	Seed
-// Description: N/A
-// ----------------------------------------------------------------
-void FRandom::Seed()
-{
-	Seed((int32)FSystem::GetLocalTime());
+	return (X << K) | (X >> (64 - K));
 }
 
 // ----------------------------------------------------------------
 // Function:	Initialize
-// Description: N/A
+// Description: Initialize 256-bit state from seed
 // ----------------------------------------------------------------
-void FRandom::Initialize(uint32 seed)
+void FRandom::Initialize(uint64 Seed)
 {
-	// Initialize generator m_pState with seed
-	// See Knuth TAOCP Vol 2, 3rd Ed, p.106 for multiplier.
-	// In previous versions, most significant bits (MSBs) of the seed affect
-	// only MSBs of the m_pState array.  Modified 9 Jan 2002 by Makoto Matsumoto.
-	uint32* s = m_pState;
-	uint32* r = m_pState;
-	int i = 1;
-	*s++ = seed & 0xffffffffUL;
-	for( ; i < N; ++i )
-	{
-		*s++ = ( 1812433253UL * ( *r ^ (*r >> 30) ) + i ) & 0xffffffffUL;
-		r++;
-	}
+	m_aState[0] = SplitMix64(Seed);
+	m_aState[1] = SplitMix64(Seed);
+	m_aState[2] = SplitMix64(Seed);
+	m_aState[3] = SplitMix64(Seed);
 }
 
 // ----------------------------------------------------------------
-// Function:	Reload
-// Description: N/A
+// Function:	Next
+// Description: Generate next 64-bit random value
 // ----------------------------------------------------------------
-void FRandom::Reload()
+uint64 FRandom::Next()
 {
-	// Generate N new values in m_pState
-	// Made clearer and faster by Matthew Bellew (matthew.bellew@home.com)
-	uint32* p = m_pState;
-	int i;
-	for( i = N - M; i--; ++p )
-		*p = twist( p[M], p[0], p[1] );
-	for( i = M; --i; ++p )
-		*p = twist( p[M-N], p[0], p[1] );
-	*p = twist( p[M-N], p[0], m_pState[0] );
+	const uint64 Result = RotateLeft(m_aState[0] + m_aState[3], 23) + m_aState[0];
+	const uint64 T = m_aState[1] << 17;
 
-	m_Left = N, m_pNext = m_pState;
+	m_aState[2] ^= m_aState[0];
+	m_aState[3] ^= m_aState[1];
+	m_aState[1] ^= m_aState[2];
+	m_aState[0] ^= m_aState[3];
+
+	m_aState[2] ^= T;
+	m_aState[3] = RotateLeft(m_aState[3], 45);
+
+	return Result;
 }
