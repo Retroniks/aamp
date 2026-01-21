@@ -1,4 +1,5 @@
-local vs_version_string = "Visual Studio 2022"
+local msvc_version = "18.0"
+local msvc_version_name = "Visual Studio 2026"
 
 -- -----------------------------------------------------------------
 -- Function:	RandomGuid
@@ -57,10 +58,10 @@ end
 
 -- -----------------------------------------------------------------
 -- Function:	GenerateVisualStudioProject
--- Description: N/A
+-- Description: Generates a Visual Studio .vcxproj file
 -- -----------------------------------------------------------------
 local function GenerateVisualStudioProject(workspace_path, project)
-	print("# Generating " .. vs_version_string .. " project: " .. project.name)
+	print("# Generating " .. msvc_version_name .. " project: " .. project.name)
 
 	local default_filters = { "*.h", "*.inl", "*.c", "*.cpp", "*.lua", "*.natvis", "*.re" }
 
@@ -84,7 +85,8 @@ local function GenerateVisualStudioProject(workspace_path, project)
 		guid = RandomGuid(),
 		name = project.name,
 		build = project.target_unit ~= nil,
-		filename = vcxproj_xml.filename
+		filename = vcxproj_xml.filename,
+		default_startup = project.default
 	}
 
 	print("- writing file: " .. vcxproj_xml.filename)
@@ -113,7 +115,7 @@ local function GenerateVisualStudioProject(workspace_path, project)
 	vcxproj_xml:WriteEndBlock('</ItemGroup>')
 
 	vcxproj_xml:WriteBeginBlock('<PropertyGroup Label="Globals">')
-	vcxproj_xml:Write('<VCProjectVersion>16.0</VCProjectVersion>')
+	vcxproj_xml:Write('<VCProjectVersion>%s</VCProjectVersion>', msvc_version)
 	vcxproj_xml:Write('<ProjectGuid>{%s}</ProjectGuid>', vcxproj.guid)
 	vcxproj_xml:Write('<Keyword>MakeFileProj</Keyword>')
 	vcxproj_xml:Write('<ProjectName>%s</ProjectName>', vcxproj.name)
@@ -233,61 +235,54 @@ end
 
 -- -----------------------------------------------------------------
 -- Function:	GenerateVisualStudioSolution
--- Description: N/A
+-- Description: Generates a Visual Studio .slnx file (VS2026 format)
 -- -----------------------------------------------------------------
 local function GenerateVisualStudioSolution(workspace_path, vcxprojs)
 	local name = BuildSystem:GetWorkspaceName()
 
-	print("# Generating " .. vs_version_string .. " solution: " .. name)
+	print("# Generating " .. msvc_version_name .. " solution: " .. name)
 
-	local sln_xml = TextWriter:Open(PathJoin(workspace_path, name .. ".sln"))
+	local slnx_xml = TextWriter:Open(PathJoin(workspace_path, name .. ".slnx"))
 
-	print("- writing file: " .. sln_xml.filename)
+	print("- writing file: " .. slnx_xml.filename)
 
-	sln_xml:Write('Microsoft Visual Studio Solution File, Format Version 12.00')
-	sln_xml:Write('# Visual Studio 16')
-	sln_xml:Write('VisualStudioVersion = 16.0.28803.352')
-	sln_xml:Write('MinimumVisualStudioVersion = 10.0.40219.1')
+	slnx_xml:WriteBeginBlock('<Solution>')
 
-	for _, vcxproj in ipairs(vcxprojs) do
-		local project_type_guid = "8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942" -- C++
-		sln_xml:WriteBeginBlock('Project("{%s}") = "%s", "%s", "{%s}"', project_type_guid, vcxproj.name, PathFilename(vcxproj.filename), vcxproj.guid)
-		sln_xml:WriteEndBlock('EndProject')
-	end
-
-	sln_xml:WriteBeginBlock('Global')
-	sln_xml:WriteBeginBlock('GlobalSection(SolutionConfigurationPlatforms) = preSolution')
-
+	-- Write configurations (separate BuildType and Platform elements)
+	slnx_xml:WriteBeginBlock('<Configurations>')
 	for _,cid in ipairs(BuildSystem.config_names) do
 		local config = BuildSystem.configs[cid]
-		for _,tid in ipairs(BuildSystem.target_names) do
-			local target = BuildSystem.targets[tid]
-			sln_xml:Write('%s|%s = %s|%s', config.name, target.name, config.name, target.name)
-		end
+		slnx_xml:Write('<BuildType Name="%s" />', config.name)
 	end
+	for _,tid in ipairs(BuildSystem.target_names) do
+		local target = BuildSystem.targets[tid]
+		slnx_xml:Write('<Platform Name="%s" />', target.name)
+	end
+	slnx_xml:WriteEndBlock('</Configurations>')
 
-	sln_xml:WriteEndBlock('EndGlobalSection')
-	sln_xml:WriteBeginBlock('GlobalSection(ProjectConfigurationPlatforms) = postSolution')
-
-	for _,vcxproj in ipairs(vcxprojs) do
+	-- Write projects with nested configuration mappings
+	for _, vcxproj in ipairs(vcxprojs) do
+		if vcxproj.default_startup then
+			slnx_xml:WriteBeginBlock('<Project DefaultStartup="true" Path="%s" Id="%s">', PathFilename(vcxproj.filename), vcxproj.guid)
+		else
+			slnx_xml:WriteBeginBlock('<Project Path="%s" Id="%s">', PathFilename(vcxproj.filename), vcxproj.guid)
+		end
 		for _,cid in ipairs(BuildSystem.config_names) do
 			local config = BuildSystem.configs[cid]
 			for _,tid in ipairs(BuildSystem.target_names) do
 				local target = BuildSystem.targets[tid]
-				sln_xml:Write('{%s}.%s|%s.ActiveCfg = %s-%s|x64', vcxproj.guid, config.name, target.name, config.name, target.name)
-				if vcxproj.build then --and (InTable(tid, vcxproj.platforms) or tid == 'all') then
-					sln_xml:Write('{%s}.%s|%s.Build.0 = %s-%s|x64', vcxproj.guid, config.name, target.name, config.name, target.name)
-				end
+				slnx_xml:Write('<BuildType Solution="%s|%s" Project="%s-%s" />', config.name, target.name, config.name, target.name)
 			end
 		end
+		slnx_xml:Write('<Platform Project="x64" />')
+		if not vcxproj.build then
+			slnx_xml:Write('<Build Project="false" />')
+		end
+		slnx_xml:WriteEndBlock('</Project>')
 	end
 
-	sln_xml:WriteEndBlock('EndGlobalSection')
-	sln_xml:WriteBeginBlock('GlobalSection(SolutionProperties) = preSolution')
-	sln_xml:Write('HideSolutionNode = FALSE')
-	sln_xml:WriteEndBlock('EndGlobalSection')
-	sln_xml:WriteEndBlock('EndGlobal')
-	sln_xml:Close()
+	slnx_xml:WriteEndBlock('</Solution>')
+	slnx_xml:Close()
 
 	print("- " .. #vcxprojs.. " projects added to solution")
 end
@@ -297,25 +292,15 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 local function GenerateVisualStudioWorkspace(workspace_path)
+	-- Generate projects
 	local vcxprojs = {}
-
-	-- Generate the default project first so it appears first in the solution and thus is the startup project
-	local default_project = BuildSystem:GetDefaultProject()
-	if default_project then
-		local vcxproj = GenerateVisualStudioProject(workspace_path, default_project)
+	for _,project in ipairs(BuildSystem.projects) do
+		local vcxproj = GenerateVisualStudioProject(workspace_path, project)
 		table.insert(vcxprojs, vcxproj)
 	end
 
-	-- Generate the rest of the projects
-	for _,project in ipairs(BuildSystem.projects) do
-		if project ~= default_project then
-			local vcxproj = GenerateVisualStudioProject(workspace_path, project)
-			table.insert(vcxprojs, vcxproj)
-		end
-	end
-
-	-- Generate the solution file
+	-- Generate solution
 	GenerateVisualStudioSolution(workspace_path, vcxprojs)
 end
 
-BuildSystem:AddWorkspace("vs", vs_version_string, "Generate Microsoft Visual Studio solution?", GenerateVisualStudioWorkspace)
+BuildSystem:AddWorkspace("vs", msvc_version_name, "Generate Microsoft Visual Studio solution?", GenerateVisualStudioWorkspace)
