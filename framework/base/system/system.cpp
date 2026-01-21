@@ -6,6 +6,7 @@
 
 #include <ctime>
 #include <cstdio>
+#include <chrono>
 #include <framework/base/io/file.h>
 #include <framework/base/container/path.h>
 #include "system.h"
@@ -154,15 +155,15 @@ int64 FSystem::GetLocalTime()
 // ----------------------------------------------------------------
 void FSystem::GetLocalTime(int& rHour, int& rMin, int& rSec)
 {
-	time_t t;
-	tm* tinfo;
+	const auto Now = std::chrono::system_clock::now();
+	const std::chrono::zoned_time ZonedTime{ std::chrono::current_zone(), Now };
+	const auto LocalTime = ZonedTime.get_local_time();
+	const auto LocalDay = std::chrono::floor<std::chrono::days>(LocalTime);
+	const std::chrono::hh_mm_ss TimeOfDay{ LocalTime - LocalDay };
 
-	time(&t);
-	tinfo = localtime(&t);
-
-	rHour = tinfo->tm_hour;
-	rMin = tinfo->tm_min;
-	rSec = tinfo->tm_sec;
+	rHour = (int)TimeOfDay.hours().count();
+	rMin = (int)TimeOfDay.minutes().count();
+	rSec = (int)TimeOfDay.seconds().count();
 }
 
 // ----------------------------------------------------------------
@@ -171,15 +172,15 @@ void FSystem::GetLocalTime(int& rHour, int& rMin, int& rSec)
 // ----------------------------------------------------------------
 void FSystem::GetLocalDate(int& rYear, int& rMonth, int& rDay)
 {
-	time_t t;
-	tm* tinfo;
+	const auto Now = std::chrono::system_clock::now();
+	const std::chrono::zoned_time ZonedTime{ std::chrono::current_zone(), Now };
+	const auto LocalTime = ZonedTime.get_local_time();
+	const auto LocalDay = std::chrono::floor<std::chrono::days>(LocalTime);
+	const std::chrono::year_month_day YearMonthDay{ LocalDay };
 
-	time(&t);
-	tinfo = localtime(&t);
-
-	rYear = tinfo->tm_year;
-	rMonth = tinfo->tm_mon;
-	rDay = tinfo->tm_mday;
+	rYear = (int)YearMonthDay.year();
+	rMonth = (unsigned)YearMonthDay.month();
+	rDay = (unsigned)YearMonthDay.day();
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
