@@ -201,7 +201,8 @@ void FSpinLock::Lock() const
 // ----------------------------------------------------------------
 bool FSpinLock::TryLock() const
 {
-	return m_Lock.exchange(1) == 0;
+	int Expected = 0;
+	return m_Lock.compare_exchange_strong(Expected, 1, std::memory_order_acquire);
 }
 
 // ----------------------------------------------------------------
@@ -210,7 +211,7 @@ bool FSpinLock::TryLock() const
 // ----------------------------------------------------------------
 void FSpinLock::Unlock() const
 {
-	m_Lock = 0;
+	m_Lock.store(0, std::memory_order_release);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
