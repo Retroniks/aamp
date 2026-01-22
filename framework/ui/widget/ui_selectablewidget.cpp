@@ -386,7 +386,7 @@ FSharedPtr<FSelectableWidget> FSelectableWidgetGroup::GetFirstSelected() const
 // ----------------------------------------------------------------
 FSharedPtr<FSelectableWidget> FSelectableWidgetGroup::GetLastSelected() const
 {
-	for (int i = m_Selected.GetNum() - 1;  i >= 0; i--)
+	for (int i = m_Selected.GetNum() - 1; i >= 0; i--)
 	{
 		FSharedPtr<FSelectableWidget> Selectable = m_Selected[i].Lock();
 		if (Selectable)

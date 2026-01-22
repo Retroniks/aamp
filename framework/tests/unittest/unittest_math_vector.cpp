@@ -224,7 +224,7 @@ static int TestFVector2()
 		FVector2<T> v13f = FVector2<T>::Reflect(v11f, v12f);
 		FVector2<T> v14f(v11f.x, -v11f.y);
 		if (FMath::Abs(v13f.x - v14f.x) > Epsilon ||
-		    FMath::Abs(v13f.y - v14f.y) > Epsilon)
+			FMath::Abs(v13f.y - v14f.y) > Epsilon)
 			return __LINE__;
 
 		// Project
@@ -232,14 +232,14 @@ static int TestFVector2()
 		FVector2<T> v16f(T(1), T(0));
 		FVector2<T> v17f = FVector2<T>::Project(v15f, v16f);
 		if (FMath::Abs(v17f.x - T(3)) > Epsilon ||
-		    FMath::Abs(v17f.y - T(0)) > Epsilon)
+			FMath::Abs(v17f.y - T(0)) > Epsilon)
 			return __LINE__;
 
 		// Rcp
 		FVector2<T> v18f(T(2), T(4));
 		FVector2<T> v19f = FVector2<T>::Rcp(v18f);
 		if (FMath::Abs(v19f.x - T(1) / T(2)) > Epsilon ||
-		    FMath::Abs(v19f.y - T(1) / T(4)) > Epsilon)
+			FMath::Abs(v19f.y - T(1) / T(4)) > Epsilon)
 			return __LINE__;
 
 		// Min
@@ -549,8 +549,8 @@ static int TestFVector3()
 		FVector3<T> v20f = FVector3<T>::Reflect(v18f, v19f);
 		FVector3<T> v21f(v18f.x, -v18f.y, v18f.z);
 		if (FMath::Abs(v20f.x - v21f.x) > Epsilon ||
-		    FMath::Abs(v20f.y - v21f.y) > Epsilon ||
-		    FMath::Abs(v20f.z - v21f.z) > Epsilon)
+			FMath::Abs(v20f.y - v21f.y) > Epsilon ||
+			FMath::Abs(v20f.z - v21f.z) > Epsilon)
 			return __LINE__;
 
 		// Project
@@ -558,16 +558,16 @@ static int TestFVector3()
 		FVector3<T> v23f(T(1), T(0), T(0));
 		FVector3<T> v24f = FVector3<T>::Project(v22f, v23f);
 		if (FMath::Abs(v24f.x - T(3)) > Epsilon ||
-		    FMath::Abs(v24f.y - T(0)) > Epsilon ||
-		    FMath::Abs(v24f.z - T(0)) > Epsilon)
+			FMath::Abs(v24f.y - T(0)) > Epsilon ||
+			FMath::Abs(v24f.z - T(0)) > Epsilon)
 			return __LINE__;
 
 		// Rcp
 		FVector3<T> v25f(T(2), T(4), T(5));
 		FVector3<T> v26f = FVector3<T>::Rcp(v25f);
 		if (FMath::Abs(v26f.x - T(1) / T(2)) > Epsilon ||
-		    FMath::Abs(v26f.y - T(1) / T(4)) > Epsilon ||
-		    FMath::Abs(v26f.z - T(1) / T(5)) > Epsilon)
+			FMath::Abs(v26f.y - T(1) / T(4)) > Epsilon ||
+			FMath::Abs(v26f.z - T(1) / T(5)) > Epsilon)
 			return __LINE__;
 
 		// Min
@@ -921,8 +921,8 @@ static int TestFVector4()
 		FVector4<T> v25f = FVector4<T>::Reflect3(v23f, v24f);
 		FVector4<T> v26f(v23f.x, -v23f.y, v23f.z, v23f.w);
 		if (FMath::Abs(v25f.x - v26f.x) > Epsilon ||
-		    FMath::Abs(v25f.y - v26f.y) > Epsilon ||
-		    FMath::Abs(v25f.z - v26f.z) > Epsilon)
+			FMath::Abs(v25f.y - v26f.y) > Epsilon ||
+			FMath::Abs(v25f.z - v26f.z) > Epsilon)
 			return __LINE__;
 
 		// Project3
@@ -930,26 +930,26 @@ static int TestFVector4()
 		FVector4<T> v28f(T(1), T(0), T(0), T(6));
 		FVector4<T> v29f = FVector4<T>::Project3(v27f, v28f);
 		if (FMath::Abs(v29f.x - T(3)) > Epsilon ||
-		    FMath::Abs(v29f.y - T(0)) > Epsilon ||
-		    FMath::Abs(v29f.z - T(0)) > Epsilon)
+			FMath::Abs(v29f.y - T(0)) > Epsilon ||
+			FMath::Abs(v29f.z - T(0)) > Epsilon)
 			return __LINE__;
 
 		// Rcp
 		FVector4<T> v30f(T(2), T(4), T(5), T(10));
 		FVector4<T> v31f = FVector4<T>::Rcp(v30f);
 		if (FMath::Abs(v31f.x - T(1) / T(2)) > Epsilon ||
-		    FMath::Abs(v31f.y - T(1) / T(4)) > Epsilon ||
-		    FMath::Abs(v31f.z - T(1) / T(5)) > Epsilon ||
-		    FMath::Abs(v31f.w - T(1) / T(10)) > Epsilon)
+			FMath::Abs(v31f.y - T(1) / T(4)) > Epsilon ||
+			FMath::Abs(v31f.z - T(1) / T(5)) > Epsilon ||
+			FMath::Abs(v31f.w - T(1) / T(10)) > Epsilon)
 			return __LINE__;
 
 		// Rcp3
 		FVector4<T> v32f(T(2), T(4), T(5), T(10));
 		FVector4<T> v33f = FVector4<T>::Rcp3(v32f);
 		if (FMath::Abs(v33f.x - T(1) / T(2)) > Epsilon ||
-		    FMath::Abs(v33f.y - T(1) / T(4)) > Epsilon ||
-		    FMath::Abs(v33f.z - T(1) / T(5)) > Epsilon ||
-		    v33f.w != T(10))
+			FMath::Abs(v33f.y - T(1) / T(4)) > Epsilon ||
+			FMath::Abs(v33f.z - T(1) / T(5)) > Epsilon ||
+			v33f.w != T(10))
 			return __LINE__;
 
 		// NormalizeW

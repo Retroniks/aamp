@@ -9,7 +9,7 @@
 #include "unittest.h"
 
 // ----------------------------------------------------------------
-// Function:    TestFQuaternion
+// Function:	TestFQuaternion
 // Description: Test all FQuaternion functionality
 // ----------------------------------------------------------------
 template <typename T>
@@ -66,9 +66,9 @@ static int TestFQuaternion()
 
 	FQuaternion<T> Product1 = qIdentMul * q1m;
 	if (FMath::Abs(Product1.x - q1m.x) > Epsilon ||
-	    FMath::Abs(Product1.y - q1m.y) > Epsilon ||
-	    FMath::Abs(Product1.z - q1m.z) > Epsilon ||
-	    FMath::Abs(Product1.w - q1m.w) > Epsilon)
+		FMath::Abs(Product1.y - q1m.y) > Epsilon ||
+		FMath::Abs(Product1.z - q1m.z) > Epsilon ||
+		FMath::Abs(Product1.w - q1m.w) > Epsilon)
 		return __LINE__;
 
 	// Test composition of rotations
@@ -83,8 +83,8 @@ static int TestFQuaternion()
 	FVector3<T> Result = qComposite * v;
 
 	if (FMath::Abs(Result.x - T(1)) > Epsilon ||
-	    FMath::Abs(Result.y - T(0)) > Epsilon ||
-	    FMath::Abs(Result.z - T(0)) > Epsilon)
+		FMath::Abs(Result.y - T(0)) > Epsilon ||
+		FMath::Abs(Result.z - T(0)) > Epsilon)
 		return __LINE__;
 
 	// ===== Operator * (FVector3 transformation) =====
@@ -95,8 +95,8 @@ static int TestFQuaternion()
 	FVector3<T> Result1 = qZ * v1;
 
 	if (FMath::Abs(Result1.x - T(0)) > Epsilon ||
-	    FMath::Abs(Result1.y - T(1)) > Epsilon ||
-	    FMath::Abs(Result1.z - T(0)) > Epsilon)
+		FMath::Abs(Result1.y - T(1)) > Epsilon ||
+		FMath::Abs(Result1.z - T(0)) > Epsilon)
 		return __LINE__;
 
 	// Test rotation around X axis
@@ -105,8 +105,8 @@ static int TestFQuaternion()
 	FVector3<T> Result2 = qXrot * v2;
 
 	if (FMath::Abs(Result2.x - T(0)) > Epsilon ||
-	    FMath::Abs(Result2.y - T(0)) > Epsilon ||
-	    FMath::Abs(Result2.z - T(1)) > Epsilon)
+		FMath::Abs(Result2.y - T(0)) > Epsilon ||
+		FMath::Abs(Result2.z - T(1)) > Epsilon)
 		return __LINE__;
 
 	// Test rotation around Y axis
@@ -115,8 +115,8 @@ static int TestFQuaternion()
 	FVector3<T> Result3 = qYrot * v3;
 
 	if (FMath::Abs(Result3.x - T(1)) > Epsilon ||
-	    FMath::Abs(Result3.y - T(0)) > Epsilon ||
-	    FMath::Abs(Result3.z - T(0)) > Epsilon)
+		FMath::Abs(Result3.y - T(0)) > Epsilon ||
+		FMath::Abs(Result3.z - T(0)) > Epsilon)
 		return __LINE__;
 
 	// ===== Operator * (FVector4 transformation) =====
@@ -127,9 +127,9 @@ static int TestFQuaternion()
 	FVector4<T> Result1v4 = qZv4 * v1v4;
 
 	if (FMath::Abs(Result1v4.x - T(0)) > Epsilon ||
-	    FMath::Abs(Result1v4.y - T(1)) > Epsilon ||
-	    FMath::Abs(Result1v4.z - T(0)) > Epsilon ||
-	    FMath::Abs(Result1v4.w - T(5)) > Epsilon)
+		FMath::Abs(Result1v4.y - T(1)) > Epsilon ||
+		FMath::Abs(Result1v4.z - T(0)) > Epsilon ||
+		FMath::Abs(Result1v4.w - T(5)) > Epsilon)
 		return __LINE__;
 
 	// Test rotation around X axis with FVector4
@@ -138,9 +138,9 @@ static int TestFQuaternion()
 	FVector4<T> Result2v4 = qXv4 * v2v4;
 
 	if (FMath::Abs(Result2v4.x - T(0)) > Epsilon ||
-	    FMath::Abs(Result2v4.y - T(0)) > Epsilon ||
-	    FMath::Abs(Result2v4.z - T(1)) > Epsilon ||
-	    FMath::Abs(Result2v4.w - T(2)) > Epsilon)
+		FMath::Abs(Result2v4.y - T(0)) > Epsilon ||
+		FMath::Abs(Result2v4.z - T(1)) > Epsilon ||
+		FMath::Abs(Result2v4.w - T(2)) > Epsilon)
 		return __LINE__;
 
 	// Test rotation around Y axis with FVector4
@@ -149,9 +149,9 @@ static int TestFQuaternion()
 	FVector4<T> Result3v4 = qYv4 * v3v4;
 
 	if (FMath::Abs(Result3v4.x - T(1)) > Epsilon ||
-	    FMath::Abs(Result3v4.y - T(0)) > Epsilon ||
-	    FMath::Abs(Result3v4.z - T(0)) > Epsilon ||
-	    FMath::Abs(Result3v4.w - T(7)) > Epsilon)
+		FMath::Abs(Result3v4.y - T(0)) > Epsilon ||
+		FMath::Abs(Result3v4.z - T(0)) > Epsilon ||
+		FMath::Abs(Result3v4.w - T(7)) > Epsilon)
 		return __LINE__;
 
 	// Test identity quaternion with FVector4
@@ -160,9 +160,9 @@ static int TestFQuaternion()
 	FVector4<T> Result4v4 = qIdentV4 * v4v4;
 
 	if (FMath::Abs(Result4v4.x - T(3)) > Epsilon ||
-	    FMath::Abs(Result4v4.y - T(4)) > Epsilon ||
-	    FMath::Abs(Result4v4.z - T(5)) > Epsilon ||
-	    FMath::Abs(Result4v4.w - T(1)) > Epsilon)
+		FMath::Abs(Result4v4.y - T(4)) > Epsilon ||
+		FMath::Abs(Result4v4.z - T(5)) > Epsilon ||
+		FMath::Abs(Result4v4.w - T(1)) > Epsilon)
 		return __LINE__;
 
 	// Test that w component is preserved in all cases
@@ -203,8 +203,8 @@ static int TestFQuaternion()
 	FVector3<T> ResultMulAssign = qMulAssign * vMulAssign;
 
 	if (FMath::Abs(ResultMulAssign.x - T(-1)) > Epsilon ||
-	    FMath::Abs(ResultMulAssign.y - T(0)) > Epsilon ||
-	    FMath::Abs(ResultMulAssign.z - T(0)) > Epsilon)
+		FMath::Abs(ResultMulAssign.y - T(0)) > Epsilon ||
+		FMath::Abs(ResultMulAssign.z - T(0)) > Epsilon)
 		return __LINE__;
 
 	// ===== Operator *= (scalar multiplication) =====
@@ -273,16 +273,16 @@ static int TestFQuaternion()
 	const T SinHalf = FMath::Sin(Angle * T(0.5));
 	const T CosHalf = FMath::Cos(Angle * T(0.5));
 	if (FMath::Abs(qAxis.x - T(0)) > Epsilon ||
-	    FMath::Abs(qAxis.y - T(0)) > Epsilon ||
-	    FMath::Abs(qAxis.z - SinHalf) > Epsilon ||
-	    FMath::Abs(qAxis.w - CosHalf) > Epsilon)
+		FMath::Abs(qAxis.y - T(0)) > Epsilon ||
+		FMath::Abs(qAxis.z - SinHalf) > Epsilon ||
+		FMath::Abs(qAxis.w - CosHalf) > Epsilon)
 		return __LINE__;
 
 	FQuaternion<T> qAxis2 = FQuaternion<T>::ConstructAxisAngle(FVector3<T>(T(1), T(0), T(0)), Angle);
 	if (FMath::Abs(qAxis2.x - SinHalf) > Epsilon ||
-	    FMath::Abs(qAxis2.y - T(0)) > Epsilon ||
-	    FMath::Abs(qAxis2.z - T(0)) > Epsilon ||
-	    FMath::Abs(qAxis2.w - CosHalf) > Epsilon)
+		FMath::Abs(qAxis2.y - T(0)) > Epsilon ||
+		FMath::Abs(qAxis2.z - T(0)) > Epsilon ||
+		FMath::Abs(qAxis2.w - CosHalf) > Epsilon)
 		return __LINE__;
 
 	// ===== ConstructEulerAngles =====
@@ -300,8 +300,8 @@ static int TestFQuaternion()
 	FVector3<T> ResultXeuler = qXeuler * vYeuler;
 
 	if (FMath::Abs(ResultXeuler.x - T(0)) > EpsilonLarge ||
-	    FMath::Abs(ResultXeuler.y - T(0)) > EpsilonLarge ||
-	    FMath::Abs(ResultXeuler.z - T(1)) > EpsilonLarge)
+		FMath::Abs(ResultXeuler.y - T(0)) > EpsilonLarge ||
+		FMath::Abs(ResultXeuler.z - T(1)) > EpsilonLarge)
 		return __LINE__;
 
 	// Test combined Euler rotations
@@ -457,9 +457,9 @@ static int TestFQuaternion()
 	FQuaternion<T> Lerp0 = FQuaternion<T>::Lerp(q0lerp, q1lerp, T(0));
 
 	if (FMath::Abs(Lerp0.x - q0lerp.x) > EpsilonLarge ||
-	    FMath::Abs(Lerp0.y - q0lerp.y) > EpsilonLarge ||
-	    FMath::Abs(Lerp0.z - q0lerp.z) > EpsilonLarge ||
-	    FMath::Abs(Lerp0.w - q0lerp.w) > EpsilonLarge)
+		FMath::Abs(Lerp0.y - q0lerp.y) > EpsilonLarge ||
+		FMath::Abs(Lerp0.z - q0lerp.z) > EpsilonLarge ||
+		FMath::Abs(Lerp0.w - q0lerp.w) > EpsilonLarge)
 		return __LINE__;
 
 	// Test lerp at t=1
@@ -467,9 +467,9 @@ static int TestFQuaternion()
 	q1lerp = FQuaternion<T>::Normalize(q1lerp);
 
 	if (FMath::Abs(Lerp1.x - q1lerp.x) > EpsilonLarge ||
-	    FMath::Abs(Lerp1.y - q1lerp.y) > EpsilonLarge ||
-	    FMath::Abs(Lerp1.z - q1lerp.z) > EpsilonLarge ||
-	    FMath::Abs(Lerp1.w - q1lerp.w) > EpsilonLarge)
+		FMath::Abs(Lerp1.y - q1lerp.y) > EpsilonLarge ||
+		FMath::Abs(Lerp1.z - q1lerp.z) > EpsilonLarge ||
+		FMath::Abs(Lerp1.w - q1lerp.w) > EpsilonLarge)
 		return __LINE__;
 
 	// Test lerp at t=0.5
@@ -490,17 +490,17 @@ static int TestFQuaternion()
 
 	FQuaternion<T> Slerp0 = FQuaternion<T>::Slerp(q0slerp, q1slerp, T(0));
 	if (FMath::Abs(Slerp0.x - q0slerp.x) > EpsilonLarge ||
-	    FMath::Abs(Slerp0.y - q0slerp.y) > EpsilonLarge ||
-	    FMath::Abs(Slerp0.z - q0slerp.z) > EpsilonLarge ||
-	    FMath::Abs(Slerp0.w - q0slerp.w) > EpsilonLarge)
+		FMath::Abs(Slerp0.y - q0slerp.y) > EpsilonLarge ||
+		FMath::Abs(Slerp0.z - q0slerp.z) > EpsilonLarge ||
+		FMath::Abs(Slerp0.w - q0slerp.w) > EpsilonLarge)
 		return __LINE__;
 
 	FQuaternion<T> Slerp1 = FQuaternion<T>::Slerp(q0slerp, q1slerp, T(1));
 	q1slerp = FQuaternion<T>::Normalize(q1slerp);
 	if (FMath::Abs(Slerp1.x - q1slerp.x) > EpsilonLarge ||
-	    FMath::Abs(Slerp1.y - q1slerp.y) > EpsilonLarge ||
-	    FMath::Abs(Slerp1.z - q1slerp.z) > EpsilonLarge ||
-	    FMath::Abs(Slerp1.w - q1slerp.w) > EpsilonLarge)
+		FMath::Abs(Slerp1.y - q1slerp.y) > EpsilonLarge ||
+		FMath::Abs(Slerp1.z - q1slerp.z) > EpsilonLarge ||
+		FMath::Abs(Slerp1.w - q1slerp.w) > EpsilonLarge)
 		return __LINE__;
 
 	// Midpoint should rotate halfway (45 degrees around Z)
@@ -509,8 +509,8 @@ static int TestFQuaternion()
 	FVector3<T> Rotated = SlerpHalf * vSlerp;
 	const T Sqrt2Over2 = FMath::Sqrt(T(0.5));
 	if (FMath::Abs(Rotated.x - Sqrt2Over2) > EpsilonLarge ||
-	    FMath::Abs(Rotated.y - Sqrt2Over2) > EpsilonLarge ||
-	    FMath::Abs(Rotated.z - T(0)) > EpsilonLarge)
+		FMath::Abs(Rotated.y - Sqrt2Over2) > EpsilonLarge ||
+		FMath::Abs(Rotated.z - T(0)) > EpsilonLarge)
 		return __LINE__;
 	if (FMath::Abs(FQuaternion<T>::Magnitude(SlerpHalf) - T(1)) > EpsilonLarge)
 		return __LINE__;
@@ -520,9 +520,9 @@ static int TestFQuaternion()
 	FQuaternion<T> qB = -qA;
 	FQuaternion<T> SlerpSame = FQuaternion<T>::Slerp(qA, qB, T(0.5));
 	if (FMath::Abs(SlerpSame.x - qA.x) > EpsilonLarge ||
-	    FMath::Abs(SlerpSame.y - qA.y) > EpsilonLarge ||
-	    FMath::Abs(SlerpSame.z - qA.z) > EpsilonLarge ||
-	    FMath::Abs(SlerpSame.w - qA.w) > EpsilonLarge)
+		FMath::Abs(SlerpSame.y - qA.y) > EpsilonLarge ||
+		FMath::Abs(SlerpSame.z - qA.z) > EpsilonLarge ||
+		FMath::Abs(SlerpSame.w - qA.w) > EpsilonLarge)
 		return __LINE__;
 
 	// ===== Free function operator * (scalar) =====

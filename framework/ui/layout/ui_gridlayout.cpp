@@ -67,7 +67,7 @@ void FGridLayout::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextP
 		const int GridColumn = GridNumber % m_nColumns;
 		const int GridRow = GridNumber / m_nColumns;
 		const int GridLeft = Left + GridColumn * RectWidth / m_nColumns;
-		const int GridTop = Top  + GridRow * RectHeight / m_nRows;
+		const int GridTop = Top + GridRow * RectHeight / m_nRows;
 		const int GridRight = Left + (GridColumn + 1) * RectWidth / m_nColumns;
 		const int GridBottom = Top + (GridRow + 1) * RectHeight / m_nRows;
 
