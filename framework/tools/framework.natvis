@@ -40,7 +40,7 @@
 		</Expand>
 	</Type>
 	<Type Name="FProperty">
-		<DisplayString Condition="m_Type == FProperty::T_BOOL">{{{m_Value_Bool})}}</DisplayString>
+		<DisplayString Condition="m_Type == FProperty::T_BOOL">{{{m_Value_Bool}}}</DisplayString>
 		<DisplayString Condition="m_Type == FProperty::T_INT32">{{{m_Value_Int32}}}</DisplayString>
 		<DisplayString Condition="m_Type == FProperty::T_INT64">{{{m_Value_Int64}}}</DisplayString>
 		<DisplayString Condition="m_Type == FProperty::T_FLOAT32">{{{m_Value_Float}}}</DisplayString>
@@ -110,6 +110,7 @@
 		</Expand>
 	</Type>
 	<Type Name="FVector2&lt;float&gt;">
+		<DisplayString>{{x={x} y={y}}}</DisplayString>
 		<Expand HideRawView="1">
 			<Item Name="x">x</Item>
 			<Item Name="y">y</Item>
@@ -131,6 +132,7 @@
 		</Expand>
 	</Type>
 	<Type Name="FVector2&lt;double&gt;">
+		<DisplayString>{{x={float(x)} y={float(y)}}}</DisplayString>
 		<Expand HideRawView="1">
 			<Item Name="x">x</Item>
 			<Item Name="y">y</Item>
@@ -151,7 +153,15 @@
 			</CustomListItems>
 		</Expand>
 	</Type>
+	<Type Name="FVector2&lt;int&gt;">
+		<DisplayString>{{x={x} y={y}}}</DisplayString>
+		<Expand HideRawView="1">
+			<Item Name="x">x</Item>
+			<Item Name="y">y</Item>
+		</Expand>
+	</Type>
 	<Type Name="FVector3&lt;float&gt;">
+		<DisplayString>{{x={x} y={y} z={z}}}</DisplayString>
 		<Expand HideRawView="1">
 			<Item Name="x">x</Item>
 			<Item Name="y">y</Item>
@@ -174,6 +184,7 @@
 		</Expand>
 	</Type>
 	<Type Name="FVector3&lt;double&gt;">
+		<DisplayString>{{x={float(x)} y={float(y)} z={float(z)}}}</DisplayString>
 		<Expand HideRawView="1">
 			<Item Name="x">x</Item>
 			<Item Name="y">y</Item>
@@ -195,22 +206,87 @@
 			</CustomListItems>
 		</Expand>
 	</Type>
-	<Type Name="FMatrix4x4&lt;float&gt;">
-		<DisplayString>{{{(float*)m_c[0],4na}, {(float*)m_c[1],4na}, {(float*)m_c[2],4na}, {(float*)m_c[3],4na}}}</DisplayString>
+	<Type Name="FVector3&lt;int&gt;">
+		<DisplayString>{{x={x} y={y} z={z}}}</DisplayString>
 		<Expand HideRawView="1">
-			<Item Name="[0]">(float*)m_c[0],4na</Item>
-			<Item Name="[1]">(float*)m_c[1],4na</Item>
-			<Item Name="[2]">(float*)m_c[2],4na</Item>
-			<Item Name="[3]">(float*)m_c[3],4na</Item>
+			<Item Name="x">x</Item>
+			<Item Name="y">y</Item>
+			<Item Name="z">z</Item>
+		</Expand>
+	</Type>
+	<Type Name="FVector4&lt;int&gt;">
+		<DisplayString>{{x={x} y={y} z={z} w={w}}}</DisplayString>
+		<Expand HideRawView="1">
+			<Item Name="x">x</Item>
+			<Item Name="y">y</Item>
+			<Item Name="z">z</Item>
+			<Item Name="w">w</Item>
+		</Expand>
+	</Type>
+	<Type Name="FVector4&lt;float&gt;">
+		<DisplayString>{{x={x} y={y} z={z} w={w}}}</DisplayString>
+		<Expand HideRawView="1">
+			<Item Name="x">x</Item>
+			<Item Name="y">y</Item>
+			<Item Name="z">z</Item>
+			<Item Name="w">w</Item>
+			<CustomListItems MaxItemsPerView="1">
+				<Variable Name="k" InitialValue="x*x + y*y + z*z"/>
+				<Variable Name="n" InitialValue="k * 0.5f"/>
+				<Variable Name="i" InitialValue="0x5F3759DF - ((*(unsigned int *)&amp;k) &gt;&gt; 1)"/>
+				<If Condition="k != 0">
+					<Exec>k = *(float *)&amp;i</Exec>
+					<Exec>k = k * (1.5f - (n * k * k))</Exec>
+					<Exec>k = k * (1.5f - (n * k * k))</Exec>
+					<Exec>k = k * (1.5f - (n * k * k))</Exec>
+					<Item Name="[Length]" Condition="w == 0.0f">1.0f / k</Item>
+				</If>
+				<If Condition="k == 0">
+					<Item Name="[Length]" Condition="w == 0.0f">0.0f</Item>
+				</If>
+			</CustomListItems>
+		</Expand>
+	</Type>
+	<Type Name="FVector4&lt;double&gt;">
+		<DisplayString>{{x={float(x)} y={float(y)} z={float(z)} w={float(w)}}}</DisplayString>
+		<Expand HideRawView="1">
+			<Item Name="x">x</Item>
+			<Item Name="y">y</Item>
+			<Item Name="z">z</Item>
+			<Item Name="w">w</Item>
+			<CustomListItems MaxItemsPerView="1">
+				<Variable Name="k" InitialValue="x*x + y*y + z*z"/>
+				<Variable Name="n" InitialValue="k * 0.5"/>
+				<Variable Name="i" InitialValue="0x5FE6EB50C7B537A9 - ((*(unsigned long long *)&amp;k) &gt;&gt; 1)"/>
+				<If Condition="k != 0">
+					<Exec>k = *(double *)&amp;i</Exec>
+					<Exec>k = k * (1.5 - (n * k * k))</Exec>
+					<Exec>k = k * (1.5 - (n * k * k))</Exec>
+					<Exec>k = k * (1.5 - (n * k * k))</Exec>
+					<Item Name="[Length]" Condition="w == 0.0">1.0 / k</Item>
+				</If>
+				<If Condition="k == 0">
+					<Item Name="[Length]" Condition="w == 0.0">0.0</Item>
+				</If>
+			</CustomListItems>
+		</Expand>
+	</Type>
+	<Type Name="FMatrix4x4&lt;float&gt;">
+		<DisplayString>{{{(float*)m_c[0].m,4na}, {(float*)m_c[1].m,4na}, {(float*)m_c[2].m,4na}, {(float*)m_c[3].m,4na}}}</DisplayString>
+		<Expand HideRawView="1">
+			<Item Name="[0]">(float*)m_c[0].m,4na</Item>
+			<Item Name="[1]">(float*)m_c[1].m,4na</Item>
+			<Item Name="[2]">(float*)m_c[2].m,4na</Item>
+			<Item Name="[3]">(float*)m_c[3].m,4na</Item>
 		</Expand>
 	</Type>
 	<Type Name="FMatrix4x4&lt;double&gt;">
-		<DisplayString>{{{(double*)m_c[0],4na}, {(double*)m_c[1],4na}, {(double*)m_c[2],4na}, {(double*)m_c[3],4na}}}</DisplayString>
+		<DisplayString>{{{(double*)m_c[0].m,4na}, {(double*)m_c[1].m,4na}, {(double*)m_c[2].m,4na}, {(double*)m_c[3].m,4na}}}</DisplayString>
 		<Expand HideRawView="1">
-			<Item Name="[0]">(double*)m_c[0],4na</Item>
-			<Item Name="[1]">(double*)m_c[1],4na</Item>
-			<Item Name="[2]">(double*)m_c[2],4na</Item>
-			<Item Name="[3]">(double*)m_c[3],4na</Item>
+			<Item Name="[0]">(double*)m_c[0].m,4na</Item>
+			<Item Name="[1]">(double*)m_c[1].m,4na</Item>
+			<Item Name="[2]">(double*)m_c[2].m,4na</Item>
+			<Item Name="[3]">(double*)m_c[3].m,4na</Item>
 		</Expand>
 	</Type>
 	<Type Name="FRect&lt;*&gt;">
