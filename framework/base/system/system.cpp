@@ -148,40 +148,6 @@ int64 FSystem::GetLocalTime()
 	return (int64)time(nullptr);
 }
 
-// ----------------------------------------------------------------
-// Function:	GetLocalTime
-// Description: N/A
-// ----------------------------------------------------------------
-void FSystem::GetLocalTime(int& rHour, int& rMin, int& rSec)
-{
-	time_t t;
-	tm* tinfo;
-
-	time(&t);
-	tinfo = localtime(&t);
-
-	rHour = tinfo->tm_hour;
-	rMin = tinfo->tm_min;
-	rSec = tinfo->tm_sec;
-}
-
-// ----------------------------------------------------------------
-// Function:	GetLocalDate
-// Description: N/A
-// ----------------------------------------------------------------
-void FSystem::GetLocalDate(int& rYear, int& rMonth, int& rDay)
-{
-	time_t t;
-	tm* tinfo;
-
-	time(&t);
-	tinfo = localtime(&t);
-
-	rYear = tinfo->tm_year;
-	rMonth = tinfo->tm_mon;
-	rDay = tinfo->tm_mday;
-}
-
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
