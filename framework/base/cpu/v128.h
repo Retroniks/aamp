@@ -229,13 +229,10 @@ public:
 	F_INLINE static float32 Extract(const v128 v)
 	{
 #if defined F_CPU_SIMD_SSE
-		switch (i)
-		{
-		case 0: return _mm_cvtss_f32(v.m);
-		case 1: return _mm_cvtss_f32(_mm_shuffle_ps(v.m, v.m, _MM_SHUFFLE(0, 0, 0, 1)));
-		case 2: return _mm_cvtss_f32(_mm_shuffle_ps(v.m, v.m, _MM_SHUFFLE(0, 0, 0, 2)));
-		default: return _mm_cvtss_f32(_mm_shuffle_ps(v.m, v.m, _MM_SHUFFLE(0, 0, 0, 3)));
-		}
+		if constexpr (i == 0) return _mm_cvtss_f32(v.m);
+		else if constexpr (i == 1) return _mm_cvtss_f32(_mm_shuffle_ps(v.m, v.m, _MM_SHUFFLE(0, 0, 0, 1)));
+		else if constexpr (i == 2) return _mm_cvtss_f32(_mm_shuffle_ps(v.m, v.m, _MM_SHUFFLE(0, 0, 0, 2)));
+		else return _mm_cvtss_f32(_mm_shuffle_ps(v.m, v.m, _MM_SHUFFLE(0, 0, 0, 3)));
 #elif defined F_CPU_SIMD_NEON
 		return vgetq_lane_f32(v.m, i);
 #else
@@ -249,13 +246,10 @@ public:
 	{
 #if defined F_CPU_SIMD_SSE
 		const __m128i vi = _mm_castps_si128(v.m);
-		switch (i)
-		{
-		case 0: return _mm_cvtsi128_si32(vi);
-		case 1: return _mm_extract_epi32(vi, 1);
-		case 2: return _mm_extract_epi32(vi, 2);
-		default: return _mm_extract_epi32(vi, 3);
-		}
+		if constexpr (i == 0) return _mm_cvtsi128_si32(vi);
+		else if constexpr (i == 1) return _mm_extract_epi32(vi, 1);
+		else if constexpr (i == 2) return _mm_extract_epi32(vi, 2);
+		else return _mm_extract_epi32(vi, 3);
 #elif defined F_CPU_SIMD_NEON
 		return vgetq_lane_s32(vreinterpretq_s32_f32(v.m), i);
 #else
@@ -1077,26 +1071,20 @@ public:
 	F_INLINE static v128 Splat(const v128 v)
 	{
 #if defined F_CPU_SIMD_SSE
-		switch (i)
-		{
-		case 0: return _mm_shuffle_ps(v.m, v.m, _MM_SHUFFLE(0, 0, 0, 0));
-		case 1: return _mm_shuffle_ps(v.m, v.m, _MM_SHUFFLE(1, 1, 1, 1));
-		case 2: return _mm_shuffle_ps(v.m, v.m, _MM_SHUFFLE(2, 2, 2, 2));
-		default: return _mm_shuffle_ps(v.m, v.m, _MM_SHUFFLE(3, 3, 3, 3));
-		}
+		if constexpr (i == 0) return _mm_shuffle_ps(v.m, v.m, _MM_SHUFFLE(0, 0, 0, 0));
+		else if constexpr (i == 1) return _mm_shuffle_ps(v.m, v.m, _MM_SHUFFLE(1, 1, 1, 1));
+		else if constexpr (i == 2) return _mm_shuffle_ps(v.m, v.m, _MM_SHUFFLE(2, 2, 2, 2));
+		else return _mm_shuffle_ps(v.m, v.m, _MM_SHUFFLE(3, 3, 3, 3));
 #elif defined F_CPU_SIMD_NEON
 		if constexpr (i == 0) return vdupq_laneq_f32(v.m, 0);
 		else if constexpr (i == 1) return vdupq_laneq_f32(v.m, 1);
 		else if constexpr (i == 2) return vdupq_laneq_f32(v.m, 2);
 		else return vdupq_laneq_f32(v.m, 3);
 #else
-		switch (i)
-		{
-		case 0: return v128(v.u.f32[0]);
-		case 1: return v128(v.u.f32[1]);
-		case 2: return v128(v.u.f32[2]);
-		default: return v128(v.u.f32[3]);
-		}
+		if constexpr (i == 0) return v128(v.u.f32[0]);
+		else if constexpr (i == 1) return v128(v.u.f32[1]);
+		else if constexpr (i == 2) return v128(v.u.f32[2]);
+		else return v128(v.u.f32[3]);
 #endif
 	}
 
