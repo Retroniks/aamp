@@ -107,7 +107,7 @@ private:
 	FUniquePtr<FVoiceGroup<FModuleVoice>> m_VoiceGroup;
 	FMutex m_Mutex;
 	FMutex m_MutexVisFrames;
-	atomic<bool> m_bPlaying = false;
+	std::atomic<bool> m_bPlaying = false;
 	float m_VolumeDB = 0.0f;
 	bool m_bVisualize = false;
 	bool m_bMono = false;

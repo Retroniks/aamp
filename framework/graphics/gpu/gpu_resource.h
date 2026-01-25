@@ -25,7 +25,7 @@ public:
 	FGpuContext* GetContext() { return m_pContext; }
 
 protected:
-	atomic<FGpuContext*> m_pContext;
+	std::atomic<FGpuContext*> m_pContext;
 };
 
 // ----------------------------------------------------------------
@@ -43,7 +43,7 @@ public:
 	void Delete();
 
 protected:
-	atomic<FGpuApiResource*> m_pApiResource = nullptr;
+	std::atomic<FGpuApiResource*> m_pApiResource = nullptr;
 };
 
 // ----------------------------------------------------------------

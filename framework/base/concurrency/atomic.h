@@ -7,4 +7,3 @@
 #pragma once
 
 #include <atomic>
-using std::atomic;

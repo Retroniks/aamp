@@ -84,9 +84,9 @@ private:
 	FMutex m_Mutex;
 
 	bool m_bClipDetection = false;
-	atomic<bint> m_bClipStatus = false;
-	atomic<uint64> m_SampleClock = 0;
-	atomic<uint64> m_SampleClockCounterStart = 0;
+	std::atomic<bint> m_bClipStatus = false;
+	std::atomic<uint64> m_SampleClock = 0;
+	std::atomic<uint64> m_SampleClockCounterStart = 0;
 };
 
 // ----------------------------------------------------------------

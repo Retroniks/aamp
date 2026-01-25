@@ -55,7 +55,7 @@ public:
 	void Unlock() const;
 
 private:
-	mutable atomic<int> m_Lock;
+	mutable std::atomic<int> m_Lock;
 };
 
 // ----------------------------------------------------------------

@@ -22,7 +22,7 @@ class FGpuBuffer : public FGpuResource
 
 	struct LPendingUpdate
 	{
-		atomic<uint8*> m_pLocalData = nullptr;
+		std::atomic<uint8*> m_pLocalData = nullptr;
 		int32 m_ByteOffset = 0;
 		int32 m_ByteWidth = 0;
 		bool m_bNeedFree = false;

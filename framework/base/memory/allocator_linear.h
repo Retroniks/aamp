@@ -52,7 +52,7 @@ public:
 	uint32 GetBytesAllocated() const { return m_Cursor; }
 
 private:
-	atomic<uint32> m_Cursor;
+	std::atomic<uint32> m_Cursor;
 	uint8* m_pStorage;
 	uint m_Size;
 	uint m_DefaultAlignment;

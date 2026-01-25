@@ -60,7 +60,7 @@ public:
 
 protected:
 	FArray<T*> m_Voices;
-	atomic<fp32> m_Volume = 1.0f;
+	std::atomic<fp32> m_Volume = 1.0f;
 };
 
 // ----------------------------------------------------------------

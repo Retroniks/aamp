@@ -49,5 +49,5 @@ private:
 	FCondition m_QueueNotEmpty;
 	FMutex m_QueueMutex;
 	bool m_bQueueEmpty = false;
-	atomic<bool> m_bReloadPrograms = false;
+	std::atomic<bool> m_bReloadPrograms = false;
 };

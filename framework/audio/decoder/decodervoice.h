@@ -38,5 +38,5 @@ private:
 	int m_SampleRate = 0;
 	int m_nChannels = 0;
 
-	atomic<bool> m_bPlaying = false;
+	std::atomic<bool> m_bPlaying = false;
 };

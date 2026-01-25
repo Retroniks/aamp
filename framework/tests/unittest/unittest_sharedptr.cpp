@@ -16,7 +16,7 @@
 class FSharedPtrTestObject
 {
 public:
-	FSharedPtrTestObject(atomic<int>* pCounter) : m_pCounter(pCounter)
+	FSharedPtrTestObject(std::atomic<int>* pCounter) : m_pCounter(pCounter)
 	{
 		if (m_pCounter)
 			++(*m_pCounter);
@@ -32,7 +32,7 @@ public:
 	void SetValue(int Value) { m_Value = Value; }
 
 private:
-	atomic<int>* m_pCounter;
+	std::atomic<int>* m_pCounter;
 	int m_Value = 42;
 };
 
@@ -43,7 +43,7 @@ private:
 class FDerivedTestObject : public FSharedPtrTestObject
 {
 public:
-	FDerivedTestObject(atomic<int>* pCounter) : FSharedPtrTestObject(pCounter), m_DerivedValue(99) {}
+	FDerivedTestObject(std::atomic<int>* pCounter) : FSharedPtrTestObject(pCounter), m_DerivedValue(99) {}
 
 	int GetDerivedValue() const { return m_DerivedValue; }
 
@@ -57,7 +57,7 @@ private:
 // ----------------------------------------------------------------
 static int TestBasicConstruction()
 {
-	atomic<int> Counter = 0;
+	std::atomic<int> Counter = 0;
 
 	// Test nullptr construction
 	{
@@ -92,7 +92,7 @@ static int TestBasicConstruction()
 // ----------------------------------------------------------------
 static int TestCopySemantics()
 {
-	atomic<int> Counter = 0;
+	std::atomic<int> Counter = 0;
 
 	{
 		FSharedPtr<FSharedPtrTestObject> ptr1(new FSharedPtrTestObject(&Counter));
@@ -141,7 +141,7 @@ static int TestCopySemantics()
 // ----------------------------------------------------------------
 static int TestMoveSemantics()
 {
-	atomic<int> Counter = 0;
+	std::atomic<int> Counter = 0;
 
 	{
 		FSharedPtr<FSharedPtrTestObject> ptr1(new FSharedPtrTestObject(&Counter));
@@ -183,7 +183,7 @@ static int TestMoveSemantics()
 // ----------------------------------------------------------------
 static int TestReset()
 {
-	atomic<int> Counter = 0;
+	std::atomic<int> Counter = 0;
 
 	{
 		FSharedPtr<FSharedPtrTestObject> ptr1(new FSharedPtrTestObject(&Counter));
@@ -216,7 +216,7 @@ static int TestReset()
 // ----------------------------------------------------------------
 static int TestWeakPtr()
 {
-	atomic<int> Counter = 0;
+	std::atomic<int> Counter = 0;
 
 	{
 		FWeakPtr<FSharedPtrTestObject> weak1;
@@ -270,7 +270,7 @@ static int TestWeakPtr()
 // ----------------------------------------------------------------
 static int TestWeakPtrCopy()
 {
-	atomic<int> Counter = 0;
+	std::atomic<int> Counter = 0;
 
 	{
 		FSharedPtr<FSharedPtrTestObject> shared1(new FSharedPtrTestObject(&Counter));
@@ -308,7 +308,7 @@ static int TestWeakPtrCopy()
 // ----------------------------------------------------------------
 static int TestComparisons()
 {
-	atomic<int> Counter = 0;
+	std::atomic<int> Counter = 0;
 
 	{
 		FSharedPtr<FSharedPtrTestObject> ptr1(new FSharedPtrTestObject(&Counter));
@@ -355,7 +355,7 @@ static int TestComparisons()
 // ----------------------------------------------------------------
 static int TestCasting()
 {
-	atomic<int> Counter = 0;
+	std::atomic<int> Counter = 0;
 
 	{
 		FSharedPtr<FDerivedTestObject> derived(new FDerivedTestObject(&Counter));
@@ -391,10 +391,10 @@ static int TestCasting()
 struct FThreadTestData
 {
 	FSharedPtr<FSharedPtrTestObject> SharedPtr;
-	atomic<int>* pCounter;
-	atomic<int>* pReadyCount;
-	atomic<bool>* pStart;
-	atomic<int>* pErrorLine;
+	std::atomic<int>* pCounter;
+	std::atomic<int>* pReadyCount;
+	std::atomic<bool>* pStart;
+	std::atomic<int>* pErrorLine;
 };
 
 // ----------------------------------------------------------------
@@ -505,10 +505,10 @@ static int TestThreadedSharedPtr()
 	FThread Threads[NumThreads];
 	FThreadTestData ThreadData[NumThreads];
 
-	atomic<int> Counter = 0;
-	atomic<int> ReadyCount = 0;
-	atomic<bool> Start = false;
-	atomic<int> ErrorLine = 0;
+	std::atomic<int> Counter = 0;
+	std::atomic<int> ReadyCount = 0;
+	std::atomic<bool> Start = false;
+	std::atomic<int> ErrorLine = 0;
 
 	// Create shared object
 	FSharedPtr<FSharedPtrTestObject> sharedObj(new FSharedPtrTestObject(&Counter));
@@ -578,10 +578,10 @@ static int TestThreadedWeakPtr()
 	FThread Threads[NumThreads];
 	FThreadTestData ThreadData[NumThreads];
 
-	atomic<int> Counter = 0;
-	atomic<int> ReadyCount = 0;
-	atomic<bool> Start = false;
-	atomic<int> ErrorLine = 0;
+	std::atomic<int> Counter = 0;
+	std::atomic<int> ReadyCount = 0;
+	std::atomic<bool> Start = false;
+	std::atomic<int> ErrorLine = 0;
 
 	// Create shared object
 	FSharedPtr<FSharedPtrTestObject> sharedObj(new FSharedPtrTestObject(&Counter));

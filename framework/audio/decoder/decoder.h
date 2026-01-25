@@ -40,7 +40,7 @@ public:
 	static int GetGlobalDecodeBufferSize() { return ms_DecodeBufferSizeMS; }
 
 private:
-	atomic<bool> m_bReady = false;
+	std::atomic<bool> m_bReady = false;
 	FJobHandle m_hProduceJob;
 	fp32* m_pBuffer = nullptr;
 	uint m_nMaxFrames = 0;

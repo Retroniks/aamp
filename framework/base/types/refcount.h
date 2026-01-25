@@ -38,9 +38,9 @@ public:
 
 private:
 	// Hard reference count
-	atomic<uint32> m_Hard = 1;
+	std::atomic<uint32> m_Hard = 1;
 	// Weak reference count
-	atomic<uint32> m_Weak = 0;
+	std::atomic<uint32> m_Weak = 0;
 };
 
 // ----------------------------------------------------------------

@@ -67,5 +67,5 @@ private:
 	bool m_bMute = false;
 
 	// Only these atomic variable can be set from main thread at any time
-	atomic<bool> m_bInterpolation = true;
+	std::atomic<bool> m_bInterpolation = true;
 };

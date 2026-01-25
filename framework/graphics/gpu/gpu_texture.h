@@ -71,7 +71,7 @@ public:
 	static int GetFormatBytesPerPixel(FGpuTextureFormat);
 
 public:
-	atomic<uint8*> m_pLocalData = nullptr;
+	std::atomic<uint8*> m_pLocalData = nullptr;
 
 	FColor128f m_LinearAverage;
 	uint16 m_Width;
