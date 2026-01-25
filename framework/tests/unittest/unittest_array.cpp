@@ -6,6 +6,7 @@
 
 #include <framework/base/random/random.h>
 #include <framework/base/container/array.h>
+#include <framework/base/container/arrayview.h>
 #include <framework/base/container/string.h>
 #include "unittest.h"
 
@@ -241,3 +242,130 @@ static int FUnitTest_FArrayInplace()
 	return 0;
 }
 F_UNITTEST_REGISTER("FArrayInplace", FUnitTest_FArrayInplace);
+
+// ----------------------------------------------------------------
+// Function:	FUnitTest_FArrayView
+// Description: N/A
+// ----------------------------------------------------------------
+static int FUnitTest_FArrayView()
+{
+	// Test creating view from FArray
+	{
+		FArray<int> Array;
+		Array.PushBack(1);
+		Array.PushBack(2);
+		Array.PushBack(3);
+		Array.PushBack(4);
+		Array.PushBack(5);
+
+		FArrayView<int> View(Array);
+
+		if (View.GetNum() != 5)
+			return 1;
+		if (View[0] != 1)
+			return 2;
+		if (View[4] != 5)
+			return 3;
+	}
+
+	// Test creating view from raw array
+	{
+		int RawArray[] = { 10, 20, 30, 40, 50 };
+		FArrayView<int> View(RawArray, 5);
+
+		if (View.GetNum() != 5)
+			return 4;
+		if (View[0] != 10)
+			return 5;
+		if (View[4] != 50)
+			return 6;
+	}
+
+	// Test const view
+	{
+		const FArray<FString> Array = { FString("Hello"), FString("World"), FString("Test") };
+		FArrayView<const FString> View(Array);
+
+		if (View.GetNum() != 3)
+			return 7;
+		if (View[0] != "Hello")
+			return 8;
+		if (View[1] != "World")
+			return 9;
+		if (View[2] != "Test")
+			return 10;
+	}
+
+	// Test iteration
+	{
+		FArray<uint32> Array;
+		for (uint32 i = 0; i < 10; i++)
+			Array.PushBack(i * 2);
+
+		FArrayView<uint32> View(Array);
+
+		uint32 Index = 0;
+		for (const auto& Value : View)
+		{
+			if (Value != Index * 2)
+				return 11;
+			Index++;
+		}
+
+		if (Index != 10)
+			return 12;
+	}
+
+	// Test empty view
+	{
+		FArrayView<int> EmptyView;
+
+		if (EmptyView.GetNum() != 0)
+			return 13;
+		if (EmptyView.IsNonEmpty())
+			return 14;
+	}
+
+	// Test modification through non-const view
+	{
+		FArray<int> Array;
+		Array.PushBack(1);
+		Array.PushBack(2);
+		Array.PushBack(3);
+
+		FArrayView<int> View(Array);
+		View[0] = 10;
+		View[1] = 20;
+		View[2] = 30;
+
+		if (Array[0] != 10)
+			return 15;
+		if (Array[1] != 20)
+			return 16;
+		if (Array[2] != 30)
+			return 17;
+	}
+
+	// Test with complex types
+	{
+		FArray<FString> Array;
+		Array.PushBack("First");
+		Array.PushBack("Second");
+		Array.PushBack("Third");
+
+		FArrayView<FString> View(Array);
+
+		if (View.GetNum() != 3)
+			return 18;
+		if (View[0] != "First")
+			return 19;
+		if (View[1] != "Second")
+			return 20;
+		if (View[2] != "Third")
+			return 21;
+	}
+
+	return 0;
+}
+F_UNITTEST_REGISTER("FArrayView", FUnitTest_FArrayView);
+

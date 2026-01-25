@@ -115,8 +115,6 @@ public:
 	F_INLINE bool IsNonEmpty() const { return m_Num > 0; }
 	// Returns true if the specified index is a valid index
 	F_INLINE bool IsValidIndex(int iIndex) const { return iIndex >= 0 && iIndex < int(m_Num); }
-	// Returns true if the specified index is a valid index
-	F_INLINE bool IsValidIndex(uint iIndex) const { return iIndex < m_Num; }
 
 	// Copies the content of another array structure
 	void operator = (const FArray<T, TMemAlignment>&) noexcept;
