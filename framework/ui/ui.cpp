@@ -302,7 +302,7 @@ bool FUserInterface::HandleWidgetEvent(FWidgetEventDelegate* pEventDelegate, con
 		{
 			// Call asynchronous
 			FFireAsyncEventJob* pJob = new FFireAsyncEventJob(this, Event, pEventDelegate->m_Delegate);
-			m_ThreadPool.ScheduleJob(pJob);
+			m_ThreadPool.Schedule(pJob);
 
 			return true;
 		}

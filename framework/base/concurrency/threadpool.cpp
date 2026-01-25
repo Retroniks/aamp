@@ -11,22 +11,56 @@
 //#define F_THREADPOOL_DISABLE
 
 // ----------------------------------------------------------------
+// Function:	CompareJobs
+// Description:	Used for sorting job queue based on priority
+// ----------------------------------------------------------------
+static bool CompareJobs(FJob* const& pJob0, FJob* const& pJob1, void*)
+{
+	return pJob0->GetPriority() < pJob1->GetPriority();
+}
+
+// ----------------------------------------------------------------
 // Class:		FLambdaJob
-// Description: Helper for executing lambdas
+// Description:	Executes a lambda function as a job
 // ----------------------------------------------------------------
 class FLambdaJob : public FJob
 {
 public:
-	FLambdaJob(const std::function<void()>& Lambda) : m_Lambda(Lambda)
+	FLambdaJob(const std::function<void()>& Function) : m_Function(Function)
 	{
 	}
 
 	void operator() ()
 	{
-		m_Lambda();
+		m_Function();
 	}
 
-	std::function<void()> m_Lambda;
+	std::function<void()> m_Function;
+};
+
+// ----------------------------------------------------------------
+// Class:		FIndexedJob
+// Description:	Executes a lambda function with start and end indices
+// ----------------------------------------------------------------
+class FIndexedJob : public FJob
+{
+public:
+	FIndexedJob(const std::function<void(int, int)>& Function, int iStart, int iEnd)
+		: m_Function(Function)
+		, m_iStart(iStart)
+		, m_iEnd(iEnd)
+	{
+	}
+
+	void operator() ()
+	{
+		m_Function(m_iStart, m_iEnd);
+	}
+
+private:
+	std::function<void(int, int)> m_Function;
+	int m_iStart;
+	int m_iEnd;
 };
 
 // ----------------------------------------------------------------
@@ -66,24 +100,15 @@ void FThreadPool::WorkerThread(FThread*, void* pData)
 			// Run job
 			(*pJob)();
 
-			// Delete
-			delete pJob;
-
 			pThreadPool->m_JobQueueMutex.Lock();
 			pThreadContext->m_hRunningJob.Invalidate();
 			pThreadPool->m_JobConsumed.Signal();
 			pThreadPool->m_JobQueueMutex.Unlock();
+
+			// Delete
+			delete pJob;
 		}
 	}
-}
-
-// ----------------------------------------------------------------
-// Function:	Compare
-// Description: N/A
-// ----------------------------------------------------------------
-bool FThreadPool::Compare(FJob* const& pJob0, FJob* const& pJob1, void*)
-{
-	return pJob0->m_Priority < pJob1->m_Priority;
 }
 
 // ----------------------------------------------------------------
@@ -105,7 +130,7 @@ FThreadPool::FThreadPool(const char* pName, int nWorkerThreads, FThread::LPriori
 #endif
 
 	m_bNeedSort = false;
-	m_hNextHandle = FJobHandle(0);
+	m_hNextHandle = 0;
 	m_bTerminating = false;
 	m_bSingleThread = nWorkerThreads <= 0;
 
@@ -157,10 +182,10 @@ FThreadPool::~FThreadPool()
 }
 
 // ----------------------------------------------------------------
-// Function:	ScheduleJob
+// Function:	Schedule
 // Description: N/A
 // ----------------------------------------------------------------
-FJobHandle FThreadPool::ScheduleJob(FJob* pJob)
+FJobHandle FThreadPool::Schedule(FJob* pJob)
 {
 	F_ASSERT(pJob != nullptr);
 
@@ -195,15 +220,15 @@ FJobHandle FThreadPool::ScheduleJob(FJob* pJob)
 }
 
 // ----------------------------------------------------------------
-// Function:	ScheduleLambda
+// Function:	Schedule
 // Description: N/A
 // ----------------------------------------------------------------
-FJobHandle FThreadPool::ScheduleLambda(const std::function<void()>& Lambda, FJobPriority Priority)
+FJobHandle FThreadPool::Schedule(const std::function<void()>& Lambda, FJobPriority Priority)
 {
 	FJob* pJob = new FLambdaJob(Lambda);
 	pJob->SetPriority(Priority);
 
-	return ScheduleJob(pJob);
+	return Schedule(pJob);
 }
 
 // ----------------------------------------------------------------
@@ -227,15 +252,13 @@ void FThreadPool::WaitJob(FJobHandle hJob)
 }
 
 // ----------------------------------------------------------------
-// Function:	WaitJobList
+// Function:	WaitJobs
 // Description: N/A
 // ----------------------------------------------------------------
-void FThreadPool::WaitJobList(FJobList& rJobList)
+void FThreadPool::WaitJobs(const FArrayView<FJobHandle>& Jobs)
 {
-	for (int i = 0; i < rJobList.m_nJobs; i++)
-		WaitJob(rJobList.m_pJobs[i]);
-
-	rJobList.m_nJobs = 0;
+	for (int i = 0; i < Jobs.GetNum(); i++)
+		WaitJob(Jobs[i]);
 }
 
 // ----------------------------------------------------------------
@@ -286,10 +309,125 @@ void FThreadPool::WaitAllJobs()
 }
 
 // ----------------------------------------------------------------
+// Function:	ScheduleGraph
+// Description: N/A
+// ----------------------------------------------------------------
+void FThreadPool::ScheduleGraph(FJobGraph& rGraph)
+{
+	F_CRITICAL_SECTION_SCOPE(rGraph.m_Mutex);
+
+	F_ASSERT(rGraph.m_bScheduled == false);
+	F_ASSERT(rGraph.m_nPendingJobs == 0);
+
+	rGraph.Validate();
+	rGraph.m_bScheduled = true;
+	rGraph.m_pThreadPool = this;
+
+	// Initialize pending dependency counts
+	for (int i = 0; i < rGraph.m_Nodes.GetNum(); i++)
+	{
+		rGraph.m_Nodes[i].m_nPendingDependencies = rGraph.m_Nodes[i].m_Dependencies.GetNum();
+		rGraph.m_nPendingJobs++;
+	}
+
+	// Schedule all jobs with no dependencies
+	for (int i = 0; i < rGraph.m_Nodes.GetNum(); i++)
+	{
+		rGraph.TryScheduleNode(i);
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	WaitGraph
+// Description: N/A
+// ----------------------------------------------------------------
+void FThreadPool::WaitGraph(FJobGraph& rGraph)
+{
+	F_CRITICAL_SECTION_SCOPE(rGraph.m_Mutex);
+	F_ASSERT(rGraph.m_bScheduled == true);
+
+	while (rGraph.m_nPendingJobs > 0)
+	{
+		rGraph.m_AllComplete.Wait(rGraph.m_Mutex);
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	ScheduleIndexed
+// Description: Splits [0, nCount) into chunks and schedules one job per chunk
+// ----------------------------------------------------------------
+FArray<FJobHandle> FThreadPool::ScheduleIndexed(int nCount, const std::function<void(int, int)>& Callback, FJobPriority Priority)
+{
+	// Calculate chunk size to distribute evenly across worker threads
+	const int nThreads = m_bSingleThread ? 1 : m_Threads.GetNum();
+	const int ChunkSize = (nCount + nThreads - 1) / nThreads;
+	return ScheduleIndexed(nCount, ChunkSize, Callback, Priority);
+}
+
+// ----------------------------------------------------------------
+// Function:	ScheduleIndexed
+// Description: Splits [0, nCount) into chunks of ChunkSize and schedules one job per chunk
+// ----------------------------------------------------------------
+FArray<FJobHandle> FThreadPool::ScheduleIndexed(int nCount, int ChunkSize, const std::function<void(int, int)>& Callback, FJobPriority Priority)
+{
+	FArray<FJobHandle> Handles;
+
+	if (nCount <= 0)
+		return Handles;
+
+	// Clamp chunk size
+	if (ChunkSize <= 0)
+		ChunkSize = 1;
+	else if (ChunkSize > nCount)
+		ChunkSize = nCount;
+
+	// Calculate number of chunks
+	const int nChunks = (nCount + ChunkSize - 1) / ChunkSize;
+	Handles.Reserve(nChunks);
+
+	int iStart = 0;
+	while (iStart < nCount)
+	{
+		const int iEnd = FMin(iStart + ChunkSize, nCount);
+
+		FJob* pJob = new FIndexedJob(Callback, iStart, iEnd);
+		pJob->SetPriority(Priority);
+
+		const FJobHandle hJob = Schedule(pJob);
+		if (hJob.IsValid())
+			Handles.PushBack(hJob);
+
+		iStart = iEnd;
+	}
+
+	return Handles;
+}
+
+// ----------------------------------------------------------------
+// Function:	ParallelFor
+// Description: Schedules indexed jobs and waits for all to complete
+// ----------------------------------------------------------------
+void FThreadPool::ParallelFor(int nCount, const std::function<void(int, int)>& Callback, FJobPriority Priority)
+{
+	FArray<FJobHandle> Handles = ScheduleIndexed(nCount, Callback, Priority);
+	WaitJobs(Handles);
+}
+
+// ----------------------------------------------------------------
+// Function:	ParallelFor
+// Description: Schedules indexed jobs with explicit chunk size and waits for all to complete
+// ----------------------------------------------------------------
+void FThreadPool::ParallelFor(int nCount, int ChunkSize, const std::function<void(int, int)>& Callback, FJobPriority Priority)
+{
+	FArray<FJobHandle> Handles = ScheduleIndexed(nCount, ChunkSize, Callback, Priority);
+	WaitJobs(Handles);
+}
+
+// ----------------------------------------------------------------
 // Function:	IsConsumed
 // Description: N/A
 // ----------------------------------------------------------------
-bool FThreadPool::IsConsumed(int32 hJob)
+bool FThreadPool::IsConsumed(FJobHandle hJob)
 {
 	// Check job queue
 	for (int i = m_JobQueue.GetNum(); i--;)
@@ -318,11 +456,258 @@ FJob* FThreadPool::FetchNext()
 
 	if (m_bNeedSort)
 	{
-		m_JobQueue.Sort(Compare, nullptr);
+		m_JobQueue.Sort(CompareJobs, nullptr);
 		m_bNeedSort = false;
 	}
 
-	FJob* pJob = m_JobQueue[0];
-	m_JobQueue.RemoveAt(0);
-	return pJob;
+	return m_JobQueue.PopBack();
+}
+
+// ----------------------------------------------------------------
+// Class:		FJobGraph::LGraphJobWrapper
+// Description: Wrapper job that notifies graph on completion
+// ----------------------------------------------------------------
+class FJobGraph::LGraphJobWrapper : public FJob
+{
+public:
+	LGraphJobWrapper(FJobGraph* pGraph, FJob* pInnerJob, int iNode)
+		: m_pGraph(pGraph)
+		, m_pInnerJob(pInnerJob)
+		, m_iNode(iNode)
+	{
+	}
+
+	~LGraphJobWrapper()
+	{
+		delete m_pInnerJob;
+	}
+
+	void operator() ()
+	{
+		(*m_pInnerJob)();
+		m_pGraph->OnJobComplete(m_iNode);
+	}
+
+private:
+	FJobGraph* m_pGraph;
+	FJob* m_pInnerJob;
+	int m_iNode;
+};
+
+// ----------------------------------------------------------------
+// Function:	FJobGraph
+// Description: N/A
+// ----------------------------------------------------------------
+FJobGraph::FJobGraph()
+{
+}
+
+// ----------------------------------------------------------------
+// Function:	~FJobGraph
+// Description: N/A
+// ----------------------------------------------------------------
+FJobGraph::~FJobGraph()
+{
+	Reset();
+}
+
+// ----------------------------------------------------------------
+// Function:	AddJob
+// Description: N/A
+// ----------------------------------------------------------------
+FJobNodeHandle FJobGraph::AddJob(FJob* pJob)
+{
+	F_ASSERT(m_bScheduled == false);
+	F_ASSERT(pJob != nullptr);
+
+	LGraphNode Node;
+	Node.m_pJob = pJob;
+
+	const int iIndex = m_Nodes.PushBack(Node);
+	return FJobNodeHandle(iIndex);
+}
+
+// ----------------------------------------------------------------
+// Function:	AddLambda
+// Description: N/A
+// ----------------------------------------------------------------
+FJobNodeHandle FJobGraph::AddLambda(const std::function<void()>& Lambda, FJobPriority Priority)
+{
+	FJob* pJob = new FLambdaJob(Lambda);
+	pJob->SetPriority(Priority);
+	return AddJob(pJob);
+}
+
+// ----------------------------------------------------------------
+// Function:	AddLink
+// Description: N/A
+// ----------------------------------------------------------------
+void FJobGraph::AddLink(FJobNodeHandle hPredecessor, FJobNodeHandle hSuccessor)
+{
+	F_ASSERT(m_bScheduled == false);
+	F_ASSERT(hPredecessor.IsValid() && hSuccessor.IsValid());
+	F_ASSERT(m_Nodes.IsValidIndex(hPredecessor.GetValue()) && m_Nodes.IsValidIndex(hSuccessor.GetValue()));
+	F_ASSERT(hPredecessor != hSuccessor);
+
+	LGraphNode& rPredecessor = m_Nodes[hPredecessor.GetValue()];
+	LGraphNode& rSuccessor = m_Nodes[hSuccessor.GetValue()];
+
+	rSuccessor.m_Dependencies.PushBack(hPredecessor);
+	rPredecessor.m_Dependents.PushBack(hSuccessor);
+}
+
+// ----------------------------------------------------------------
+// Function:	IsComplete
+// Description: N/A
+// ----------------------------------------------------------------
+bool FJobGraph::IsComplete() const
+{
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+	return m_nPendingJobs == 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	Reset
+// Description: N/A
+// ----------------------------------------------------------------
+void FJobGraph::Reset()
+{
+	m_Mutex.Lock();
+
+	// Delete any unscheduled jobs
+	for (int i = 0; i < m_Nodes.GetNum(); i++)
+	{
+		if (m_Nodes[i].m_pJob && !m_Nodes[i].m_hScheduledJob.IsValid())
+		{
+			delete m_Nodes[i].m_pJob;
+		}
+	}
+
+	m_Nodes.Clear();
+	m_pThreadPool = nullptr;
+	m_nPendingJobs = 0;
+	m_bScheduled = false;
+
+	m_Mutex.Unlock();
+}
+
+// ----------------------------------------------------------------
+// Function:	OnJobComplete
+// Description: N/A
+// ----------------------------------------------------------------
+void FJobGraph::OnJobComplete(int iNode)
+{
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+
+	LGraphNode& rNode = m_Nodes[iNode];
+	rNode.m_bCompleted = true;
+	m_nPendingJobs--;
+
+	// Schedule any dependent jobs that are now ready
+	for (int i = 0; i < rNode.m_Dependents.GetNum(); i++)
+	{
+		const int iDependentIndex = rNode.m_Dependents[i].GetValue();
+		LGraphNode& rDependent = m_Nodes[iDependentIndex];
+		rDependent.m_nPendingDependencies--;
+		TryScheduleNode(iDependentIndex);
+	}
+
+	if (m_nPendingJobs == 0)
+		m_AllComplete.Signal();
+}
+
+// ----------------------------------------------------------------
+// Function:	TryScheduleNode
+// Description: N/A
+// ----------------------------------------------------------------
+void FJobGraph::TryScheduleNode(int iNode)
+{
+	LGraphNode& rNode = m_Nodes[iNode];
+
+	if (rNode.m_nPendingDependencies == 0 && !rNode.m_hScheduledJob.IsValid() && !rNode.m_bCompleted)
+	{
+		// Wrap the job to get completion notification
+		LGraphJobWrapper* pWrapper = new LGraphJobWrapper(this, rNode.m_pJob, iNode);
+		pWrapper->SetPriority(rNode.m_pJob->GetPriority());
+		rNode.m_hScheduledJob = m_pThreadPool->Schedule(pWrapper);
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	Validate
+// Description: Validates graph integrity - checks for cycles, duplicate
+//              links, and other issues that could cause deadlocks
+// ----------------------------------------------------------------
+void FJobGraph::Validate() const
+{
+#ifdef F_DEBUG
+	const int nNodes = m_Nodes.GetNum();
+
+	// Check each node
+	for (int iNode = 0; iNode < nNodes; iNode++)
+	{
+		const LGraphNode& rNode = m_Nodes[iNode];
+
+		// Check for duplicate dependencies
+		for (int i = 0; i < rNode.m_Dependencies.GetNum(); i++)
+		{
+			const FJobNodeHandle hDep = rNode.m_Dependencies[i];
+			F_ASSERT_MSG(hDep.IsValid() && m_Nodes.IsValidIndex(hDep.GetValue()), "Invalid dependency handle");
+
+			for (int j = i + 1; j < rNode.m_Dependencies.GetNum(); j++)
+			{
+				F_ASSERT_MSG(rNode.m_Dependencies[j] != hDep, "Duplicate dependency in job graph");
+			}
+		}
+	}
+
+	// Check for cycles using DFS with coloring
+	// 0 = unvisited, 1 = visiting (in current path), 2 = visited (complete)
+	FArrayInplace<int, 64> Colors;
+	Colors.SetNum(nNodes, 0);
+
+	for (int iStart = 0; iStart < nNodes; iStart++)
+	{
+		if (Colors[iStart] != 0)
+			continue;
+
+		// Iterative DFS using stack of (node, dependency index)
+		FArrayInplace<int, 64> NodeStack;
+		FArrayInplace<int, 64> IndexStack;
+		NodeStack.PushBack(iStart);
+		IndexStack.PushBack(0);
+		Colors[iStart] = 1;
+
+		while (NodeStack.IsNonEmpty())
+		{
+			const int iCurrent = NodeStack.GetLast();
+			const int iDepIndex = IndexStack.GetLast();
+			const LGraphNode& rCurrent = m_Nodes[iCurrent];
+
+			if (iDepIndex < rCurrent.m_Dependencies.GetNum())
+			{
+				// Process next dependency
+				IndexStack.GetLast()++;
+				const int iDep = rCurrent.m_Dependencies[iDepIndex].GetValue();
+
+				F_ASSERT_MSG(Colors[iDep] != 1, "Cycle detected in job graph - would cause deadlock");
+
+				if (Colors[iDep] == 0)
+				{
+					// Unvisited - push onto stack
+					Colors[iDep] = 1;
+					NodeStack.PushBack(iDep);
+					IndexStack.PushBack(0);
+				}
+			}
+			else
+			{
+				// All dependencies processed - mark as complete
+				Colors[iCurrent] = 2;
+				NodeStack.PopBack();
+				IndexStack.PopBack();
+			}
+		}
+	}
+#endif
 }

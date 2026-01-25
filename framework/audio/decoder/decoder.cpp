@@ -111,7 +111,7 @@ void FAudioDecodeBuffer::Produce(ma_decoder* pDecoder)
 void FAudioDecodeBuffer::ProduceAsync(ma_decoder* pDecoder)
 {
 	m_bReady = false;
-	m_hProduceJob = AudioThreadPool.ScheduleLambda(
+	m_hProduceJob = AudioThreadPool.Schedule(
 		[this, pDecoder]()
 		{
 			Produce(pDecoder);

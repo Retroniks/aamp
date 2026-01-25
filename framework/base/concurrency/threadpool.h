@@ -9,10 +9,13 @@
 #include <framework/base/types/handle.h>
 #include <framework/base/types/sharedptr.h>
 #include <framework/base/container/array.h>
+#include <framework/base/container/arrayview.h>
 #include <framework/base/concurrency/thread.h>
 #include <framework/base/concurrency/mutex.h>
+#include <framework/base/concurrency/atomic.h>
 #include <functional>
 
+// Job priority levels
 enum class FJobPriority
 {
 	LOWEST,
@@ -22,7 +25,8 @@ enum class FJobPriority
 	HIGHEST
 };
 
-typedef FHandle<int32, -1> FJobHandle;
+using FJobHandle = FHandle<int32, -1>;
+using FJobNodeHandle = FHandle<int32, -1>;
 
 // ----------------------------------------------------------------
 // Class:		FJob
@@ -33,53 +37,78 @@ class FJob
 	friend class FThreadPool;
 
 public:
+	// Job destructor
 	virtual ~FJob() { }
+	// Job execution function
 	virtual void operator() () pure;
 
 	// Set job priority, must be set before scheduling
-	void SetPriority(FJobPriority Priority) { m_Priority = (int)Priority; }
+	F_INLINE void SetPriority(FJobPriority Priority) { m_Priority = Priority; }
+	// Get job priority
+	F_INLINE FJobPriority GetPriority() const { return FJobPriority(m_Priority); }
 
 private:
-	int32 m_Priority = (int)FJobPriority::MEDIUM;
 	FJobHandle m_hJob;
+	FJobPriority m_Priority = FJobPriority::MEDIUM;
 };
 
 // ----------------------------------------------------------------
-// Class:		FJobList
-// Description: N/A
+// Class:		FJobGraph
+// Description: Manages a graph of jobs with dependencies. Jobs are
+//              scheduled when all their dependencies complete.
 // ----------------------------------------------------------------
-class FJobList
+class FJobGraph
 {
-public:
-	void operator += (FJobHandle hJob)
+	friend class FThreadPool;
+
+	struct LGraphNode
 	{
-		F_ASSERT_MSG(m_nJobs < m_nMaxJobs, "Job list too small");
-		m_pJobs[m_nJobs++] = hJob;
-	}
+		// Job to execute
+		FJob* m_pJob = nullptr;
+		// Handle when scheduled to thread pool
+		FJobHandle m_hScheduledJob;
+		// Indices of nodes this node depends on
+		FArrayInplace<FJobNodeHandle, 4> m_Dependencies;
+		// Indices of nodes that depend on this node
+		FArrayInplace<FJobNodeHandle, 4> m_Dependents;
+		// Count of dependencies not yet completed
+		int m_nPendingDependencies = 0;
+		// Whether this job has completed
+		bool m_bCompleted = false;
+	};
 
-	int GetMaxJobs() const { return m_nMaxJobs; }
-
-	FJobHandle* m_pJobs = nullptr;
-	int32 m_nJobs = 0;
-	int32 m_nMaxJobs = 0;
-};
-
-// ----------------------------------------------------------------
-// Class:		FJobListStatic
-// Description: N/A
-// ----------------------------------------------------------------
-template <int TMaxJobs>
-class FJobListStatic : public FJobList
-{
 public:
-	FJobListStatic()
-	{
-		m_pJobs = m_aJobs;
-		m_nMaxJobs = TMaxJobs;
-	}
+	FJobGraph();
+	~FJobGraph();
+
+	// Add a job to the graph and return a handle to it
+	FJobNodeHandle AddJob(FJob* pJob);
+	// Add a lambda job to the graph and return a handle to it
+	FJobNodeHandle AddLambda(const std::function<void()>& Lambda, FJobPriority Priority = FJobPriority::MEDIUM);
+	// Add a link ensuring that hSuccessor will not run until hPredecessor completes
+	void AddLink(FJobNodeHandle hPredecessor, FJobNodeHandle hSuccessor);
+	// Returns true if all jobs are complete
+	bool IsComplete() const;
+	// Reset the graph to empty state for reuse
+	void Reset();
 
 private:
-	FJobHandle m_aJobs[TMaxJobs];
+	// Called when a job completes to schedule dependent jobs
+	void OnJobComplete(int iNode);
+	// Schedule a single node if ready
+	void TryScheduleNode(int iNode);
+	// Validate graph integrity (cycles, duplicates, etc.) - asserts on failure
+	void Validate() const;
+	// Wrapper job that notifies graph on completion
+	class LGraphJobWrapper;
+
+private:
+	FThreadPool* m_pThreadPool = nullptr;
+	FArray<LGraphNode> m_Nodes;
+	FMutex m_Mutex;
+	FCondition m_AllComplete;
+	int m_nPendingJobs = 0;
+	std::atomic<bool> m_bScheduled = false;
 };
 
 // ----------------------------------------------------------------
@@ -96,35 +125,50 @@ class FThreadPool
 	};
 
 public:
+	// Create thread pool with default number of worker threads
 	FThreadPool(const char* pName, FThread::LPriority ThreadPriority = FThread::LPriority::NORMAL);
+	// Create thread pool with specified number of worker threads
 	FThreadPool(const char* pName, int nWorkerThreads, FThread::LPriority ThreadPriority = FThread::LPriority::NORMAL);
+	// Destructor
 	~FThreadPool();
 
-	// Schedule a new job and returns a handle to it
-	FJobHandle ScheduleJob(FJob*);
-	// Schedule a new job and returns a handle to it
-	FJobHandle ScheduleLambda(const std::function<void()>&, FJobPriority Priority = FJobPriority::MEDIUM);
+	// Schedule a job and returns a handle to it
+	FJobHandle Schedule(FJob*);
+	// Schedule a lambda job and returns a handle to it
+	FJobHandle Schedule(const std::function<void()>&, FJobPriority Priority = FJobPriority::MEDIUM);
 	// Wait for job to complete
 	void WaitJob(FJobHandle hJob);
-	// Wait for job list to complete
-	void WaitJobList(FJobList&);
+	// Wait for array of job to complete
+	void WaitJobs(const FArrayView<FJobHandle>& Jobs);
 	// Returns true if job is consumed and false if not
 	bool TryWaitJob(FJobHandle hJob);
 	// Wait for all jobs to complete
 	void WaitAllJobs();
+
+	// Splits [0, nCount) into chunks and schedules one job per chunk
+	FArray<FJobHandle> ScheduleIndexed(int nCount, const std::function<void(int, int)>& Callback, FJobPriority Priority = FJobPriority::MEDIUM);
+	// Splits [0, nCount) into chunks of ChunkSize and schedules one job per chunk
+	FArray<FJobHandle> ScheduleIndexed(int nCount, int ChunkSize, const std::function<void(int, int)>& Callback, FJobPriority Priority = FJobPriority::MEDIUM);
+	// Schedules indexed jobs and waits for all to complete
+	void ParallelFor(int nCount, const std::function<void(int, int)>& Callback, FJobPriority Priority = FJobPriority::MEDIUM);
+	// Schedules indexed jobs with explicit chunk size and waits for all to complete
+	void ParallelFor(int nCount, int ChunkSize, const std::function<void(int, int)>& Callback, FJobPriority Priority = FJobPriority::MEDIUM);
+
+	// Schedule a job graph for execution
+	void ScheduleGraph(FJobGraph& rGraph);
+	// Wait for a job graph to complete
+	void WaitGraph(FJobGraph& rGraph);
 
 	// Returns the number of worker threads
 	int GetNumThreads() const { return m_Threads.GetNum(); }
 
 private:
 	// Returns whether a job is consumed or not
-	bool IsConsumed(int32 hJob);
+	bool IsConsumed(FJobHandle hJob);
 	// Returns next job to process
 	FJob* FetchNext();
 	// Worker thread function
 	static void WorkerThread(FThread*, void*);
-	// Sort function
-	static bool Compare(FJob* const&, FJob* const&, void*);
 
 private:
 	FArray<FJob*> m_JobQueue;
@@ -134,7 +178,7 @@ private:
 	FCondition m_JobQueueNotEmpty;
 	FMutex m_JobQueueMutex;
 
-	int32 m_hNextHandle;
+	FJobHandle::ValueType m_hNextHandle;
 
 	bool m_bNeedSort;
 	bool m_bTerminating;

@@ -252,7 +252,7 @@ void FDiskBrowser::ScheduleListingJob()
 	FFileListingJob* pJob = new FFileListingJob(m_CurrentPath.GetDirectories(), m_ListFileTypes);
 	pJob->m_FinishedCallback = FDelegate1<FJob*>::MemberConstruct<LThisClass, &LThisClass::OnListingFinished>(GetThis());
 
-	m_hListingJob = m_pThreadPool->ScheduleJob(pJob);
+	m_hListingJob = m_pThreadPool->Schedule(pJob);
 }
 
 // ----------------------------------------------------------------
