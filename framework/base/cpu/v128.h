@@ -113,11 +113,8 @@ public:
 #if defined F_CPU_SIMD_SSE
 		return _mm_setr_ps(x, y, z, w);
 #elif defined F_CPU_SIMD_NEON
-		float32x4_t r = vdupq_n_f32(x);
-		r = vsetq_lane_f32(y, r, 1);
-		r = vsetq_lane_f32(z, r, 2);
-		r = vsetq_lane_f32(w, r, 3);
-		return r;
+		alignas(16) const float32 v[4] = { x, y, z, w };
+		return vld1q_f32(v);
 #else
 		return v128(x, y, z, w);
 #endif
@@ -129,11 +126,8 @@ public:
 #if defined F_CPU_SIMD_SSE
 		return _mm_castsi128_ps(_mm_setr_epi32(x, y, z, w));
 #elif defined F_CPU_SIMD_NEON
-		int32x4_t r = vdupq_n_s32(x);
-		r = vsetq_lane_s32(y, r, 1);
-		r = vsetq_lane_s32(z, r, 2);
-		r = vsetq_lane_s32(w, r, 3);
-		return vreinterpretq_f32_s32(r);
+		alignas(16) const int32 v[4] = { x, y, z, w };
+		return vreinterpretq_f32_s32(vld1q_s32(v));
 #else
 		return v128(x, y, z, w);
 #endif
