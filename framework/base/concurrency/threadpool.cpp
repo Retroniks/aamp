@@ -6,6 +6,8 @@
 
 #include <functional>
 #include <framework/base/system/system.h>
+#include <framework/base/io/file.h>
+#include <framework/base/io/streamutil.h>
 #include "threadpool.h"
 
 //#define F_THREADPOOL_DISABLE
@@ -515,13 +517,14 @@ FJobGraph::~FJobGraph()
 // Function:	AddJob
 // Description: N/A
 // ----------------------------------------------------------------
-FJobNodeHandle FJobGraph::AddJob(FJob* pJob)
+FJobNodeHandle FJobGraph::AddJob(const FStaticString& Name, FJob* pJob)
 {
 	F_ASSERT(m_bScheduled == false);
 	F_ASSERT(pJob != nullptr);
 
 	LGraphNode Node;
 	Node.m_pJob = pJob;
+	Node.m_Name = Name;
 
 	const int iIndex = m_Nodes.PushBack(Node);
 	return FJobNodeHandle(iIndex);
@@ -531,11 +534,11 @@ FJobNodeHandle FJobGraph::AddJob(FJob* pJob)
 // Function:	AddLambda
 // Description: N/A
 // ----------------------------------------------------------------
-FJobNodeHandle FJobGraph::AddLambda(const std::function<void()>& Lambda, FJobPriority Priority)
+FJobNodeHandle FJobGraph::AddLambda(const FStaticString& Name, const std::function<void()>& Lambda, FJobPriority Priority)
 {
 	FJob* pJob = new FLambdaJob(Lambda);
 	pJob->SetPriority(Priority);
-	return AddJob(pJob);
+	return AddJob(Name, pJob);
 }
 
 // ----------------------------------------------------------------
@@ -589,6 +592,46 @@ void FJobGraph::Reset()
 	m_bScheduled = false;
 
 	m_Mutex.Unlock();
+}
+
+// ----------------------------------------------------------------
+// Function:	WriteDGML
+// Description: Write the graph to a DGML file for visualization
+// ----------------------------------------------------------------
+bool FJobGraph::WriteDGML(const FString& Filename) const
+{
+	FFileWriter FileWriter(Filename);
+	if (!FileWriter.IsReady())
+		return false;
+
+	FStreamUtil::WriteLine(FileWriter, "<?xml version=\"1.0\" encoding=\"utf-8\"?>");
+	FStreamUtil::WriteLine(FileWriter, "<DirectedGraph xmlns=\"http://schemas.microsoft.com/vs/2009/dgml\">");
+	FStreamUtil::WriteLine(FileWriter, "\t<Nodes>");
+
+	// Write nodes
+	for (int i = 0; i < m_Nodes.GetNum(); i++)
+	{
+		FStreamUtil::WriteLine(FileWriter, FStringFormat("\t\t<Node Id=\"node%d\" Label=\"%s\"/>", i, m_Nodes[i].m_Name.GetPtr()));
+	}
+
+	FStreamUtil::WriteLine(FileWriter, "\t</Nodes>");
+	FStreamUtil::WriteLine(FileWriter, "\t<Links>");
+
+	// Write links (dependencies)
+	for (int i = 0; i < m_Nodes.GetNum(); i++)
+	{
+		const LGraphNode& rNode = m_Nodes[i];
+		for (int j = 0; j < rNode.m_Dependencies.GetNum(); j++)
+		{
+			const int iDep = rNode.m_Dependencies[j].GetValue();
+			FStreamUtil::WriteLine(FileWriter, FStringFormat("\t\t<Link Source=\"node%d\" Target=\"node%d\"/>", iDep, i));
+		}
+	}
+
+	FStreamUtil::WriteLine(FileWriter, "\t</Links>");
+	FStreamUtil::WriteLine(FileWriter, "</DirectedGraph>");
+
+	return true;
 }
 
 // ----------------------------------------------------------------

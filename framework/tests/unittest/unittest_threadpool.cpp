@@ -354,21 +354,21 @@ static int FUnitTest_FThreadPool()
 		FJobGraph Graph;
 
 		// Create jobs with dependencies: Job1 -> Job2 -> Job3
-		const auto h1 = Graph.AddLambda([&]() {
+		const auto h1 = Graph.AddLambda("Job1", [&]() {
 			Mutex.Lock();
 			ExecutionOrder.PushBack(1);
 			Mutex.Unlock();
 			Counter.fetch_add(1);
 			});
 
-		const auto h2 = Graph.AddLambda([&]() {
+		const auto h2 = Graph.AddLambda("Job2", [&]() {
 			Mutex.Lock();
 			ExecutionOrder.PushBack(2);
 			Mutex.Unlock();
 			Counter.fetch_add(1);
 			});
 
-		const auto h3 = Graph.AddLambda([&]() {
+		const auto h3 = Graph.AddLambda("Job3", [&]() {
 			Mutex.Lock();
 			ExecutionOrder.PushBack(3);
 			Mutex.Unlock();
@@ -410,7 +410,7 @@ static int FUnitTest_FThreadPool()
 		//    \    /
 		//     Job4
 
-		const auto h1 = Graph.AddLambda([&]() {
+		const auto h1 = Graph.AddLambda("Job1", [&]() {
 			FSystem::ThreadSleep(0.001);
 			Mutex.Lock();
 			ExecutionOrder.PushBack(1);
@@ -418,7 +418,7 @@ static int FUnitTest_FThreadPool()
 			Counter.fetch_add(1);
 			});
 
-		const auto h2 = Graph.AddLambda([&]() {
+		const auto h2 = Graph.AddLambda("Job2", [&]() {
 			FSystem::ThreadSleep(0.001);
 			Mutex.Lock();
 			ExecutionOrder.PushBack(2);
@@ -426,7 +426,7 @@ static int FUnitTest_FThreadPool()
 			Counter.fetch_add(1);
 			}, FJobPriority::LOW);
 
-		const auto h3 = Graph.AddLambda([&]() {
+		const auto h3 = Graph.AddLambda("Job3", [&]() {
 			FSystem::ThreadSleep(0.001);
 			Mutex.Lock();
 			ExecutionOrder.PushBack(3);
@@ -434,7 +434,7 @@ static int FUnitTest_FThreadPool()
 			Counter.fetch_add(1);
 			});
 
-		const auto h4 = Graph.AddLambda([&]() {
+		const auto h4 = Graph.AddLambda("Job4", [&]() {
 			Mutex.Lock();
 			ExecutionOrder.PushBack(4);
 			Mutex.Unlock();
@@ -489,7 +489,7 @@ static int FUnitTest_FThreadPool()
 		//    \    /
 		//     Job4 (spawns 5 local jobs, waits for all)
 
-		const auto h1 = Graph.AddLambda([&]() {
+		const auto h1 = Graph.AddLambda("Job1", [&]() {
 			GraphJobCounter.fetch_add(1);
 
 			// Spawn local parallel jobs
@@ -503,7 +503,7 @@ static int FUnitTest_FThreadPool()
 			Pool.WaitJobs(LocalHandles);
 			});
 
-		const auto h2 = Graph.AddLambda([&]() {
+		const auto h2 = Graph.AddLambda("Job2", [&]() {
 			GraphJobCounter.fetch_add(1);
 
 			// Spawn local parallel jobs using ParallelFor
@@ -513,7 +513,7 @@ static int FUnitTest_FThreadPool()
 				});
 			});
 
-		const auto h3 = Graph.AddLambda([&]() {
+		const auto h3 = Graph.AddLambda("Job3", [&]() {
 			GraphJobCounter.fetch_add(1);
 
 			// Spawn local parallel jobs using ScheduleIndexed
@@ -524,7 +524,7 @@ static int FUnitTest_FThreadPool()
 			Pool.WaitJobs(LocalHandles);
 			});
 
-		const auto h4 = Graph.AddLambda([&]() {
+		const auto h4 = Graph.AddLambda("Job4", [&]() {
 			GraphJobCounter.fetch_add(1);
 
 			// Spawn local parallel jobs
@@ -566,7 +566,7 @@ static int FUnitTest_FThreadPool()
 		FJobGraph Graph;
 
 		FTestJob* const pJob = new FTestJob(Counter);
-		const FJobNodeHandle h = Graph.AddJob(pJob);
+		const FJobNodeHandle h = Graph.AddJob("TestJob", pJob);
 
 		if (!h.IsValid())
 			return __LINE__;
@@ -581,7 +581,7 @@ static int FUnitTest_FThreadPool()
 	// Test 21: JobGraph - IsComplete before scheduling
 	{
 		FJobGraph Graph;
-		Graph.AddLambda([]() {});
+		Graph.AddLambda("EmptyJob", []() {});
 
 		// Not scheduled yet, pending jobs = 0
 		if (!Graph.IsComplete())
@@ -595,8 +595,8 @@ static int FUnitTest_FThreadPool()
 
 		FJobGraph Graph;
 
-		const auto h1 = Graph.AddLambda([&]() { Counter.fetch_add(1); });
-		const auto h2 = Graph.AddLambda([&]() { Counter.fetch_add(1); });
+		const auto h1 = Graph.AddLambda("Job1", [&]() { Counter.fetch_add(1); });
+		const auto h2 = Graph.AddLambda("Job2", [&]() { Counter.fetch_add(1); });
 		Graph.AddLink(h1, h2);
 
 		Pool.ScheduleGraph(Graph);
@@ -608,8 +608,8 @@ static int FUnitTest_FThreadPool()
 		// Reset and reuse
 		Graph.Reset();
 
-		const auto h3 = Graph.AddLambda([&]() { Counter.fetch_add(10); });
-		const auto h4 = Graph.AddLambda([&]() { Counter.fetch_add(10); });
+		const auto h3 = Graph.AddLambda("Job3", [&]() { Counter.fetch_add(10); });
+		const auto h4 = Graph.AddLambda("Job4", [&]() { Counter.fetch_add(10); });
 		Graph.AddLink(h3, h4);
 
 		Pool.ScheduleGraph(Graph);
@@ -628,7 +628,7 @@ static int FUnitTest_FThreadPool()
 
 		for (int i = 0; i < 10; i++)
 		{
-			Graph.AddLambda([&]() {
+			Graph.AddLambda("ParallelJob", [&]() {
 				FSystem::ThreadSleep(0.001);
 				Counter.fetch_add(1);
 				});

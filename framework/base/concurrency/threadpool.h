@@ -10,6 +10,7 @@
 #include <framework/base/types/sharedptr.h>
 #include <framework/base/container/array.h>
 #include <framework/base/container/arrayview.h>
+#include <framework/base/container/staticstring.h>
 #include <framework/base/concurrency/thread.h>
 #include <framework/base/concurrency/mutex.h>
 #include <framework/base/concurrency/atomic.h>
@@ -63,6 +64,8 @@ class FJobGraph
 
 	struct LGraphNode
 	{
+		// Job name for visualization
+		FStaticString m_Name;
 		// Job to execute
 		FJob* m_pJob = nullptr;
 		// Handle when scheduled to thread pool
@@ -82,15 +85,17 @@ public:
 	~FJobGraph();
 
 	// Add a job to the graph and return a handle to it
-	FJobNodeHandle AddJob(FJob* pJob);
+	FJobNodeHandle AddJob(const FStaticString& Name, FJob* pJob);
 	// Add a lambda job to the graph and return a handle to it
-	FJobNodeHandle AddLambda(const std::function<void()>& Lambda, FJobPriority Priority = FJobPriority::MEDIUM);
+	FJobNodeHandle AddLambda(const FStaticString& Name, const std::function<void()>& Lambda, FJobPriority Priority = FJobPriority::MEDIUM);
 	// Add a link ensuring that hSuccessor will not run until hPredecessor completes
 	void AddLink(FJobNodeHandle hPredecessor, FJobNodeHandle hSuccessor);
 	// Returns true if all jobs are complete
 	bool IsComplete() const;
 	// Reset the graph to empty state for reuse
 	void Reset();
+	// Write the graph to a DGML file for visualization
+	bool WriteDGML(const class FString& Filename) const;
 
 private:
 	// Called when a job completes to schedule dependent jobs
