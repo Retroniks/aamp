@@ -10,7 +10,7 @@
 #include <framework/base/container/staticstring.h>
 #include "hash.h"
 
-#ifdef F_DEBUG
+#ifndef F_RELEASE
 #	define F_STRINGHASH_DEBUG
 #endif
 
@@ -23,7 +23,7 @@ class FStringHash
 #ifdef F_STRINGHASH_DEBUG
 	class FDebugString
 	{
-		static constexpr int MAX_LENGTH = 16;
+		static constexpr int MAX_LENGTH = 32;
 
 	public:
 		// Construct empty string
@@ -78,6 +78,9 @@ public:
 #ifdef F_STRINGHASH_DEBUG
 	// Returns the original string (debug only) and might be truncated
 	F_INLINE const char* GetString() const { return m_String.GetPtr(); }
+#else
+	// Returns dummy string in release
+	F_INLINE const char* GetString() const { return ""; }
 #endif
 
 private:
