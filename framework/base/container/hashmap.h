@@ -43,7 +43,7 @@ struct FHashTraits<FString>
 template <typename TKey, typename TValue>
 struct FHashBucket
 {
-	enum class LState : uint8
+	enum class LState : uint32
 	{
 		Empty,
 		Occupied,
@@ -52,35 +52,35 @@ struct FHashBucket
 
 	F_INLINE FHashBucket() : m_Hash(0), m_State(LState::Empty) { }
 	F_INLINE FHashBucket(uint32 Hash, const TKey& Key, const TValue& Value)
-		: m_Hash(Hash), m_Key(Key), m_Value(Value), m_State(LState::Occupied) { }
+		: m_Hash(Hash), m_State(LState::Occupied), m_Key(Key), m_Value(Value) { }
 	F_INLINE FHashBucket(const FHashBucket& Other)
 		: m_Hash(Other.m_Hash)
+		, m_State(Other.m_State)
 		, m_Key(Other.m_Key)
-		, m_Value(Other.m_Value)
-		, m_State(Other.m_State) { }
+		, m_Value(Other.m_Value) { }
 	F_INLINE FHashBucket(FHashBucket&& Other) noexcept
 		: m_Hash(Other.m_Hash)
+		, m_State(Other.m_State)
 		, m_Key(FMove(Other.m_Key))
-		, m_Value(FMove(Other.m_Value))
-		, m_State(Other.m_State) { }
+		, m_Value(FMove(Other.m_Value)) { }
 	F_INLINE ~FHashBucket() = default;
 
 	// Copy assignment
 	F_INLINE void operator = (const FHashBucket& Other)
 	{
 		m_Hash = Other.m_Hash;
+		m_State = Other.m_State;
 		m_Key = Other.m_Key;
 		m_Value = Other.m_Value;
-		m_State = Other.m_State;
 	}
 
 	// Move assignment
 	F_INLINE void operator = (FHashBucket&& Other) noexcept
 	{
 		m_Hash = Other.m_Hash;
+		m_State = Other.m_State;
 		m_Key = FMove(Other.m_Key);
 		m_Value = FMove(Other.m_Value);
-		m_State = Other.m_State;
 	}
 
 	// Helper methods to check bucket state
@@ -89,9 +89,9 @@ struct FHashBucket
 	F_INLINE bool IsTombstone() const { return m_State == LState::Tombstone; }
 
 	uint32 m_Hash;
+	LState m_State;
 	TKey m_Key;
 	TValue m_Value;
-	LState m_State;
 };
 
 // ----------------------------------------------------------------
@@ -232,7 +232,7 @@ public:
 	// Removes an element by key
 	bool Remove(const TKey& Key);
 	// Removes an element by iterator
-	LIterator Remove(LIterator& It);
+	LIterator Remove(const LIterator& It);
 	// Finds an element by key
 	LIterator Find(const TKey& Key);
 	// Finds an element by key
@@ -384,7 +384,7 @@ bool FHashMap<TKey, TValue, THashTraits>::Remove(const TKey& Key)
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue, typename THashTraits>
-FHashMap<TKey, TValue, THashTraits>::LIterator FHashMap<TKey, TValue, THashTraits>::Remove(LIterator& It)
+FHashMap<TKey, TValue, THashTraits>::LIterator FHashMap<TKey, TValue, THashTraits>::Remove(const LIterator& It)
 {
 	F_ASSERT(It.IsValid());
 
