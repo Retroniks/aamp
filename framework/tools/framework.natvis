@@ -9,17 +9,6 @@
 			</ArrayItems>
 		</Expand>
 	</Type>
-	<Type Name="FMap&lt;*&gt;">
-		<DisplayString>{{Num={m_Array.m_Num}, Capacity={m_Array.m_Capacity}}}</DisplayString>
-		<Expand>
-			<Item Name="[Num]">m_Array.m_Num</Item>
-			<Item Name="[Capacity]">m_Array.m_Capacity</Item>
-			<ArrayItems>
-				<Size>m_Array.m_Num</Size>
-				<ValuePointer>m_Array.m_pData</ValuePointer>
-			</ArrayItems>
-		</Expand>
-	</Type>
 	<Type Name="FPath">
 		<DisplayString>{m_Path.m_Array.m_pData,s}</DisplayString>
 		<StringView>m_Path.m_Array.m_pData,s</StringView>
@@ -27,6 +16,78 @@
 	<Type Name="FString">
 		<DisplayString>{m_Array.m_pData,s}</DisplayString>
 		<StringView>m_Array.m_pData,s</StringView>
+	</Type>
+	<Type Name="FFlatMap&lt;*&gt;::LKeyValuePair">
+		<DisplayString>{{Key={m_Key}, Value={m_Value}}}</DisplayString>
+		<Expand>
+			<Item Name="[Key]">m_Key</Item>
+			<Item Name="[Value]">m_Value</Item>
+		</Expand>
+	</Type>
+	<Type Name="FFlatMap&lt;*&gt;">
+		<DisplayString>{{Num={m_Array.m_Num}, Capacity={m_Array.m_Capacity}}}</DisplayString>
+		<Expand>
+			<Item Name="[Num]">m_Array.m_Num</Item>
+			<Item Name="[Capacity]">m_Array.m_Capacity</Item>
+			<CustomListItems>
+				<Variable Name="i" InitialValue="0"/>
+				<Loop>
+					<Break Condition="i &gt;= m_Array.m_Num"/>
+					<Item Name="[{m_Array.m_pData[i].m_Key}]">m_Array.m_pData[i].m_Value</Item>
+					<Exec>i++</Exec>
+				</Loop>
+			</CustomListItems>
+		</Expand>
+	</Type>
+	<Type Name="FHashBucket&lt;*&gt;">
+		<DisplayString Condition="m_State == 1">{{Key={m_Key}, Value={m_Value}}}</DisplayString>
+		<DisplayString Condition="m_State == 0">[Empty]</DisplayString>
+		<DisplayString Condition="m_State == 2">[Tombstone]</DisplayString>
+		<Expand>
+			<Item Name="[Key]" Condition="m_State == 1">m_Key</Item>
+			<Item Name="[Value]" Condition="m_State == 1">m_Value</Item>
+			<Item Name="[Hash]" Condition="m_State == 1">m_Hash</Item>
+		</Expand>
+	</Type>
+	<Type Name="FHashMap&lt;*&gt;">
+		<DisplayString>{{Num={m_nSize}, Capacity={m_nCapacity}}}</DisplayString>
+		<Expand>
+			<Item Name="[Num]">m_nSize</Item>
+			<Item Name="[Capacity]">m_nCapacity</Item>
+			<Item Name="[Tombstones]">m_nTombstones</Item>
+			<CustomListItems>
+				<Variable Name="i" InitialValue="0"/>
+				<Loop>
+					<Break Condition="i &gt;= m_nCapacity"/>
+					<If Condition="m_pBuckets[i].m_State == 1">
+						<Item Name="[{m_pBuckets[i].m_Key}]">m_pBuckets[i].m_Value</Item>
+					</If>
+					<Exec>i++</Exec>
+				</Loop>
+			</CustomListItems>
+		</Expand>
+	</Type>
+	<Type Name="FTreeMap&lt;*&gt;::LNode">
+		<DisplayString>{{Key={m_Key}, Value={m_Value}}}</DisplayString>
+		<Expand>
+			<Item Name="[Key]">m_Key</Item>
+			<Item Name="[Value]">m_Value</Item>
+			<Item Name="[Left]" Condition="m_pLeft != 0">m_pLeft</Item>
+			<Item Name="[Right]" Condition="m_pRight != 0">m_pRight</Item>
+		</Expand>
+	</Type>
+	<Type Name="FTreeMap&lt;*&gt;">
+		<DisplayString>{{Num={m_nSize}}}</DisplayString>
+		<Expand>
+			<Item Name="[Num]">m_nSize</Item>
+			<TreeItems>
+				<Size>m_nSize</Size>
+				<HeadPointer>m_pRoot</HeadPointer>
+				<LeftPointer>m_pLeft</LeftPointer>
+				<RightPointer>m_pRight</RightPointer>
+				<ValueNode>*this</ValueNode>
+			</TreeItems>
+		</Expand>
 	</Type>
 	<Type Name="FHashKey">
 		<DisplayString>{m_String}</DisplayString>
@@ -80,12 +141,17 @@
 		</Expand>
 	</Type>
 	<Type Name="FPropertyMap&lt;*&gt;">
-		<DisplayString>{{Values={m_Values.m_Array.m_Num}}</DisplayString>
+		<DisplayString>{{Num={m_Values.m_Array.m_Num}}}</DisplayString>
 		<Expand>
-			<ArrayItems>
-				<Size>m_Values.m_Array.m_Num</Size>
-				<ValuePointer>m_Values.m_Array.m_pData</ValuePointer>
-			</ArrayItems>
+			<Item Name="[Num]">m_Values.m_Array.m_Num</Item>
+			<CustomListItems>
+				<Variable Name="i" InitialValue="0"/>
+				<Loop>
+					<Break Condition="i &gt;= m_Values.m_Array.m_Num"/>
+					<Item Name="[{m_Values.m_Array.m_pData[i].m_Key}]">m_Values.m_Array.m_pData[i].m_Value</Item>
+					<Exec>i++</Exec>
+				</Loop>
+			</CustomListItems>
 		</Expand>
 	</Type>
 	<Type Name="FFixedPoint&lt;*&gt;">
