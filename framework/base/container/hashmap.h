@@ -6,35 +6,11 @@
 
 #pragma once
 
-#include <framework/base/hash/hash.h>
+#include <framework/base/hash/hashtraits.h>
 #include <framework/base/math/math.h>
-#include <framework/base/container/string.h>
 
 class FReader;
 class FWriter;
-
-// ----------------------------------------------------------------
-// Struct:		FHashTraits
-// Description:	Default hash trait for types
-// ----------------------------------------------------------------
-template <typename TKey>
-struct FHashTraits
-{
-	static F_INLINE uint32 Hash(const TKey& Key) { return FHash32(&Key, sizeof(TKey)); }
-	static F_INLINE bool IsEqual(const TKey& A, const TKey& B) { return A == B; }
-};
-
-// ----------------------------------------------------------------
-// Struct:		FHashTraits<FString>
-// Description:	Specialization for FString
-// ----------------------------------------------------------------
-class FString;
-template <>
-struct FHashTraits<FString>
-{
-	static uint32 Hash(const FString& Key) { return FHash32(Key); }
-	static bool IsEqual(const FString& A, const FString& B) { return A == B; }
-};
 
 // ----------------------------------------------------------------
 // Class:		FHashBucket

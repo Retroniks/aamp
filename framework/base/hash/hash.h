@@ -8,12 +8,14 @@
 
 #include <framework/base/base.h>
 #include <framework/base/container/string.h>
+#include <framework/base/container/staticstring.h>
 
+// ----------------------------------------------------------------
+// Namespace:	FHashInternal
+// Description: XXH3 64-bit constexpr implementation
+// ----------------------------------------------------------------
 namespace FHashInternal
 {
-	// XXH3 64-bit constexpr implementation
-    // Original code: https://github.com/chys87/constexpr-xxh3
-
     inline constexpr uint32 swap32(uint32 x) noexcept {
         return ((x << 24) & 0xff000000) | ((x << 8) & 0x00ff0000) |
             ((x >> 8) & 0x0000ff00) | ((x >> 24) & 0x000000ff);
@@ -305,6 +307,15 @@ constexpr uint64 FHash64(const char* pStr) noexcept
 // Description: N/A
 // ----------------------------------------------------------------
 constexpr uint64 FHash64(const FString& Str) noexcept
+{
+	return FHashInternal::XXH3_64bits_const(Str.GetPtr(), Str.GetLength());
+}
+
+// ----------------------------------------------------------------
+// Function:	FHash64
+// Description: N/A
+// ----------------------------------------------------------------
+constexpr uint64 FHash64(const FStaticString& Str) noexcept
 {
 	return FHashInternal::XXH3_64bits_const(Str.GetPtr(), Str.GetLength());
 }

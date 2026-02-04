@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/base/hash/hash.h>
+#include <framework/base/hash/hashtraits.h>
 #include <framework/base/container/string.h>
 
 // ----------------------------------------------------------------
@@ -95,4 +95,37 @@ public:
 	F_INLINE FStringKey(const FStaticString& Str) : FString(Str) { }
 
 	static FStringKey GenerateSequential(int Index);
+};
+
+// ----------------------------------------------------------------
+// Struct:		FHashTraits<FHashKey>
+// Description:	Specialization for FHashKey (already contains hash)
+// ----------------------------------------------------------------
+template <>
+struct FHashTraits<FHashKey>
+{
+	static F_INLINE uint32 Hash(const FHashKey& Key) { return uint32(Key); }
+	static F_INLINE bool IsEqual(const FHashKey& A, const FHashKey& B) { return A == B; }
+};
+
+// ----------------------------------------------------------------
+// Struct:		FHashTraits<FStringKey>
+// Description:	Specialization for FStringKey
+// ----------------------------------------------------------------
+template <>
+struct FHashTraits<FStringKey>
+{
+	static F_INLINE uint32 Hash(const FStringKey& Key) { return FHash32(Key); }
+	static F_INLINE bool IsEqual(const FStringKey& A, const FStringKey& B) { return A == B; }
+};
+
+// ----------------------------------------------------------------
+// Struct:		FHashTraits<FStringKeyUpper>
+// Description:	Specialization for FStringKeyUpper
+// ----------------------------------------------------------------
+template <>
+struct FHashTraits<FStringKeyUpper>
+{
+	static F_INLINE uint32 Hash(const FStringKeyUpper& Key) { return FHash32(Key); }
+	static F_INLINE bool IsEqual(const FStringKeyUpper& A, const FStringKeyUpper& B) { return A == B; }
 };

@@ -8,7 +8,7 @@
 
 #include <framework/base/container/string.h>
 #include <framework/base/container/staticstring.h>
-#include "hash.h"
+#include "hashtraits.h"
 
 #ifndef F_RELEASE
 #	define F_STRINGHASH_DEBUG
@@ -138,3 +138,14 @@ F_INLINE FStringHash::FStringHash(const FStaticString& Str)
 {
 	m_Hash = FHash32(Str);
 }
+
+// ----------------------------------------------------------------
+// Struct:		FHashTraits<FStringHash>
+// Description:	Specialization for FStringHash (already contains hash)
+// ----------------------------------------------------------------
+template <>
+struct FHashTraits<FStringHash>
+{
+	static F_INLINE uint32 Hash(const FStringHash& Key) { return Key.GetHash(); }
+	static F_INLINE bool IsEqual(const FStringHash& A, const FStringHash& B) { return A == B; }
+};
