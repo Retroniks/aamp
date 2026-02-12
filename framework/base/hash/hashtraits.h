@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <type_traits>
 #include "hash.h"
 
 // ----------------------------------------------------------------
@@ -15,6 +16,17 @@
 template <typename TKey>
 struct FHashTraits
 {
+};
+
+// ----------------------------------------------------------------
+// Struct:		FHashTraits
+// Description:	Specialization for POD types
+// ----------------------------------------------------------------
+template <typename TKey> requires std::is_trivially_copyable_v<TKey> && std::is_standard_layout_v<TKey>
+struct FHashTraits<TKey>
+{
+	static F_INLINE uint32 Hash(const TKey& Key) { return FHash32(&Key, sizeof(TKey)); }
+	static F_INLINE bool IsEqual(const TKey& A, const TKey& B) { return A == B; }
 };
 
 // ----------------------------------------------------------------
