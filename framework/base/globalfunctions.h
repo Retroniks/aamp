@@ -227,3 +227,15 @@ F_INLINE T0* FSafeCast(T1* pObject) noexcept
 		return nullptr;
 #endif
 }
+
+// ----------------------------------------------------------------
+// Function:	FTruncateCast
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename TTo, typename TFrom>
+F_INLINE TTo FTruncateCast(const TFrom& Value) noexcept
+{
+	const TTo Casted = static_cast<TTo>(Value);
+	F_ASSERT_MSG(static_cast<TFrom>(Casted) == Value, "Truncate cast failed");
+	return Casted;
+}
