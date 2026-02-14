@@ -32,11 +32,13 @@ BuildSystem:AddConfig("release", "buildsystem/config/config_release.lua")
 -- ----------------------------------------------------------------
 -- Add projects
 -- ----------------------------------------------------------------
+local unit_benchmark = BuildSystem:AddUnit("tests/benchmark")
+local unit_telnet = BuildSystem:AddUnit("tests/telnet")
 local unit_testbed = BuildSystem:AddUnit("tests/testbed")
 local unit_unittest = BuildSystem:AddUnit("tests/unittest")
-local unit_telnet = BuildSystem:AddUnit("tests/telnet")
 
 BuildSystem:AddProject("framework", "", {}, nil, false)
+BuildSystem:AddProject("tests/benchmark", "tests/benchmark", {}, unit_benchmark, false)
+BuildSystem:AddProject("tests/telnet", "tests/telnet", {}, unit_telnet, false)
 BuildSystem:AddProject("tests/testbed", "tests/testbed", {}, unit_testbed, false)
 BuildSystem:AddProject("tests/unittest", "tests/unittest", {}, unit_unittest, false)
-BuildSystem:AddProject("tests/telnet", "tests/telnet", {}, unit_telnet, false)
