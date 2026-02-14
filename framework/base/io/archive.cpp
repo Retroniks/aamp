@@ -55,7 +55,7 @@ bool FArchiveReader::Open(const FString& Filename)
 	m_pArchive = new mz_zip_archive;
 	FMemory::Zero(*(mz_zip_archive*)m_pArchive);
 
-	if (!mz_zip_reader_init_file_v2((mz_zip_archive*)m_pArchive, Filename.GetPtr(), 0, 0, 0))
+	if (mz_zip_reader_init_file_v2((mz_zip_archive*)m_pArchive, Filename.GetPtr(), 0, 0, 0) == MZ_FALSE)
 	{
 		delete (mz_zip_archive*)m_pArchive;
 		m_pArchive = nullptr;
@@ -98,7 +98,7 @@ FPath FArchiveReader::GetFilename(int iFile) const
 	F_ASSERT(m_pArchive != nullptr);
 
 	mz_zip_archive_file_stat Stat;
-	F_VERIFY(mz_zip_reader_file_stat((mz_zip_archive*)m_pArchive, iFile, &Stat));
+	F_VERIFY(mz_zip_reader_file_stat((mz_zip_archive*)m_pArchive, iFile, &Stat) == MZ_TRUE);
 
 	return FPath::ConstructFilename(Stat.m_filename);
 }
@@ -112,7 +112,7 @@ FUniquePtr<FReader> FArchiveReader::GetFile(int iFile)
 	F_ASSERT(m_pArchive != nullptr);
 
 	mz_zip_archive_file_stat Stat;
-	if (!mz_zip_reader_file_stat((mz_zip_archive*)m_pArchive, iFile, &Stat))
+	if (mz_zip_reader_file_stat((mz_zip_archive*)m_pArchive, iFile, &Stat) == MZ_FALSE)
 		return nullptr;
 
 	size_t Size;
@@ -183,7 +183,7 @@ bool FArchiveWriter::Open(const FString& Filename)
 	m_pArchive = new mz_zip_archive;
 	FMemory::Zero(*(mz_zip_archive*)m_pArchive);
 
-	if (!mz_zip_writer_init_file_v2((mz_zip_archive*)m_pArchive, Filename.GetPtr(), 0, 0))
+	if (mz_zip_writer_init_file_v2((mz_zip_archive*)m_pArchive, Filename.GetPtr(), 0, 0) == MZ_FALSE)
 	{
 		delete (mz_zip_archive*)m_pArchive;
 		m_pArchive = nullptr;
