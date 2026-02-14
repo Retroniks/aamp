@@ -65,6 +65,15 @@ local function GenerateVisualStudioProject(workspace_path, project)
 
 	local default_filters = { "*.h", "*.inl", "*.c", "*.cpp", "*.lua", "*.natvis", "*.re" }
 
+	-- Parse solution folder from project name (e.g. "tests/testbed" -> folder="tests", short_name="testbed")
+	local folder = nil
+	local short_name = project.name
+	local last_slash = project.name:find("/[^/]*$")
+	if last_slash then
+		folder = project.name:sub(1, last_slash - 1)
+		short_name = project.name:sub(last_slash + 1)
+	end
+
 	-- Collect source files
 	local files = {}
 	for _,filter in ipairs(default_filters) do
@@ -80,10 +89,11 @@ local function GenerateVisualStudioProject(workspace_path, project)
 	print("- " .. #files .. " source files collected")
 
 	-- Write project XML file
-	local vcxproj_xml = TextWriter:Open(PathJoin(workspace_path, project.name).. ".vcxproj")
+	local vcxproj_xml = TextWriter:Open(PathJoin(workspace_path, short_name).. ".vcxproj")
 	local vcxproj = {
 		guid = RandomGuid(),
-		name = project.name,
+		name = short_name,
+		folder = folder,
 		build = project.target_unit ~= nil,
 		filename = vcxproj_xml.filename,
 		default_startup = project.default
@@ -234,6 +244,30 @@ local function GenerateVisualStudioProject(workspace_path, project)
 end
 
 -- -----------------------------------------------------------------
+-- Function:	WriteProject
+-- Description: Helper to write a single project element
+-- -----------------------------------------------------------------
+local function WriteProject(xml, vcxproj)
+	if vcxproj.default_startup then
+		xml:WriteBeginBlock('<Project DefaultStartup="true" Path="%s" Id="%s">', PathFilename(vcxproj.filename), vcxproj.guid)
+	else
+		xml:WriteBeginBlock('<Project Path="%s" Id="%s">', PathFilename(vcxproj.filename), vcxproj.guid)
+	end
+	for _,cid in ipairs(BuildSystem.config_names) do
+		local config = BuildSystem.configs[cid]
+		for _,tid in ipairs(BuildSystem.target_names) do
+			local target = BuildSystem.targets[tid]
+			xml:Write('<BuildType Solution="%s|%s" Project="%s-%s" />', config.name, target.name, config.name, target.name)
+		end
+	end
+	xml:Write('<Platform Project="x64" />')
+	if not vcxproj.build then
+		xml:Write('<Build Project="false" />')
+	end
+	xml:WriteEndBlock('</Project>')
+end
+
+-- -----------------------------------------------------------------
 -- Function:	GenerateVisualStudioSolution
 -- Description: Generates a Visual Studio .slnx file (VS2026 format)
 -- -----------------------------------------------------------------
@@ -260,25 +294,35 @@ local function GenerateVisualStudioSolution(workspace_path, vcxprojs)
 	end
 	slnx_xml:WriteEndBlock('</Configurations>')
 
-	-- Write projects with nested configuration mappings
+	-- Group projects by solution folder
+	local folders = {}       -- ordered list of unique folder names
+	local folder_projects = {} -- folder name -> ordered list of vcxprojs
+	local root_projects = {} -- projects without a folder
+
 	for _, vcxproj in ipairs(vcxprojs) do
-		if vcxproj.default_startup then
-			slnx_xml:WriteBeginBlock('<Project DefaultStartup="true" Path="%s" Id="%s">', PathFilename(vcxproj.filename), vcxproj.guid)
-		else
-			slnx_xml:WriteBeginBlock('<Project Path="%s" Id="%s">', PathFilename(vcxproj.filename), vcxproj.guid)
-		end
-		for _,cid in ipairs(BuildSystem.config_names) do
-			local config = BuildSystem.configs[cid]
-			for _,tid in ipairs(BuildSystem.target_names) do
-				local target = BuildSystem.targets[tid]
-				slnx_xml:Write('<BuildType Solution="%s|%s" Project="%s-%s" />', config.name, target.name, config.name, target.name)
+		if vcxproj.folder then
+			if not table.contains(folders, vcxproj.folder) then
+				table.insert(folders, vcxproj.folder)
+				folder_projects[vcxproj.folder] = {}
 			end
+			table.insert(folder_projects[vcxproj.folder], vcxproj)
+		else
+			table.insert(root_projects, vcxproj)
 		end
-		slnx_xml:Write('<Platform Project="x64" />')
-		if not vcxproj.build then
-			slnx_xml:Write('<Build Project="false" />')
+	end
+
+	-- Write root-level projects (no folder)
+	for _, vcxproj in ipairs(root_projects) do
+		WriteProject(slnx_xml, vcxproj)
+	end
+
+	-- Write folder-grouped projects
+	for _, folder in ipairs(folders) do
+		slnx_xml:WriteBeginBlock('<Folder Name="/%s/">', folder)
+		for _, vcxproj in ipairs(folder_projects[folder]) do
+			WriteProject(slnx_xml, vcxproj)
 		end
-		slnx_xml:WriteEndBlock('</Project>')
+		slnx_xml:WriteEndBlock('</Folder>')
 	end
 
 	slnx_xml:WriteEndBlock('</Solution>')
