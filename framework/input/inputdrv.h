@@ -8,27 +8,22 @@
 
 #include <framework/base/types/sharedptr.h>
 #include <framework/base/container/array.h>
+#include <framework/base/container/string.h>
 #include <framework/base/math/vec2.h>
 #include <framework/driver/devicedriver.h>
 
-class FString;
 class FStepInfo;
 
-// Misc constants
-enum
-{
-	F_INPUT_MAX_DEVICES					= 4,
-	F_INPUT_MAX_TEXT_LENGTH				= 32,
-
-	F_INPUT_SCANCODE_MOUSE_START		= 0,
-	F_INPUT_SCANCODE_MOUSE_NUM			= 16,
-	F_INPUT_SCANCODE_JOYSTICK_START		= F_INPUT_SCANCODE_MOUSE_START + F_INPUT_SCANCODE_MOUSE_NUM,
-	F_INPUT_SCANCODE_JOYSTICK_NUM		= 32,
-	F_INPUT_SCANCODE_KEYBOARD_START		= F_INPUT_SCANCODE_JOYSTICK_START + F_INPUT_SCANCODE_JOYSTICK_NUM,
-	F_INPUT_SCANCODE_KEYBOARD_NUM		= 128,
-
-	F_INPUT_INVALID_WINDOW				= -1,
-};
+// Constants
+inline constexpr int F_INPUT_MAX_DEVICES				= 4;
+inline constexpr int F_INPUT_MAX_TEXT_LENGTH			= 32;
+inline constexpr int F_INPUT_INVALID_WINDOW				= -1;
+inline constexpr int F_INPUT_SCANCODE_MOUSE_START		= 0;
+inline constexpr int F_INPUT_SCANCODE_MOUSE_NUM			= 16;
+inline constexpr int F_INPUT_SCANCODE_JOYSTICK_START	= F_INPUT_SCANCODE_MOUSE_START + F_INPUT_SCANCODE_MOUSE_NUM;
+inline constexpr int F_INPUT_SCANCODE_JOYSTICK_NUM		= 32;
+inline constexpr int F_INPUT_SCANCODE_KEYBOARD_START	= F_INPUT_SCANCODE_JOYSTICK_START + F_INPUT_SCANCODE_JOYSTICK_NUM;
+inline constexpr int F_INPUT_SCANCODE_KEYBOARD_NUM		= 128;
 
 // Install flags
 enum FInputInstallFlag
@@ -39,7 +34,7 @@ enum FInputInstallFlag
 };
 
 // Scan codes
-enum FInputScanCode
+enum FInputScanCode : uint16
 {
 	// Mouse
 	F_INPUT_MOUSE_0	= F_INPUT_SCANCODE_MOUSE_START,
@@ -178,7 +173,7 @@ enum FInputFlag
 };
 
 // Event types
-enum FInputEventType
+enum FInputEventType : uint8
 {
 	F_INPUT_EVENTTYPE_SCANCODE,						// Scancode event
 	F_INPUT_EVENTTYPE_TEXT,							// One or multiple characters
@@ -216,8 +211,8 @@ public:
 	fp32 GetValue() const { return m_Value; }
 
 private:
-	FInputScanCode m_ScanCode : 16;
-	uint8 m_Flags;
+	FInputScanCode m_ScanCode;
+	uint16 m_Flags;
 	fp32 m_Value;
 };
 
@@ -268,9 +263,9 @@ public:
 	const FInputEventText& GetTextEvent() const;
 
 private:
-	uint8 m_iDevice : 4;
-	uint32 m_hWindow : 16;
-	FInputEventType m_Type : 4;
+	uint8 m_iDevice;
+	FInputEventType m_Type;
+	uint16 m_hWindow;
 
 	union
 	{
@@ -285,10 +280,7 @@ private:
 // ----------------------------------------------------------------
 class FInputState
 {
-	enum
-	{
-		KEYSTATE_DOWN = F_BIT(0),
-	};
+	static constexpr int KEYSTATE_DOWN = F_BIT(0);
 
 	struct LRepeatState
 	{
