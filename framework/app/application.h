@@ -62,6 +62,13 @@ public:
 	// Returns true if application is terminating
 	bool IsTerminating() const { return m_bTerminating; }
 
+	// Allocate and attach a console window (Windows: AllocConsole)
+	bool OpenConsole();
+	// Close and detach the console window (Windows: FreeConsole)
+	void CloseConsole();
+	// Returns true if a console window is currently open
+	bool IsConsoleOpen() const { return m_bConsoleOpen; }
+
 	// Set the maximum frames-per-second we want the application to run at
 	void SetMaxFPS(int FPS);
 	// Returns the step info structure
@@ -89,5 +96,6 @@ private:
 	float64 m_DesiredFrameTime = 0.0;
 
 	std::atomic<bool> m_bTerminating = false;
+	bool m_bConsoleOpen = false;
 	int m_ExitCode = 0;
 };

@@ -31,6 +31,8 @@ FApplication::FApplication()
 // ----------------------------------------------------------------
 FApplication::~FApplication()
 {
+	CloseConsole();
+
 	PlatformFinalize();
 
 	FLog::RemoveLogger(&m_FileLogger);
