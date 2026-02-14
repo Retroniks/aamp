@@ -9,3 +9,4 @@
 #undef GetClassName
 #undef CreateWindow
 #undef CreateDirectory
+#undef ERROR
