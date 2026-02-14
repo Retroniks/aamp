@@ -56,7 +56,7 @@ void FMemory::FreeAligned(void* pPointer)
 // Function:	Zero
 // Description: N/A
 // ----------------------------------------------------------------
-void FMemory::Zero(void* pDest, int Size)
+void FMemory::Zero(void* pDest, size_t Size)
 {
 	memset(pDest, 0, Size);
 }
@@ -74,7 +74,7 @@ void FMemory::Fill(void* pDest, int Size, uint8 Value)
 // Function:	Copy
 // Description: N/A
 // ----------------------------------------------------------------
-void FMemory::Copy(void* pDest, const void* pSrc, int Size)
+void FMemory::Copy(void* pDest, const void* pSrc, size_t Size)
 {
 //	F_ASSERT_MSG((pSrc < pDest || pSrc >= (int8*)pDest+Size) && (pDest < pSrc || pDest >= (int8*)pSrc+Size), "Source and destination range can not overlap");
 	memcpy(pDest, pSrc, Size);
@@ -84,7 +84,7 @@ void FMemory::Copy(void* pDest, const void* pSrc, int Size)
 // Function:	Move
 // Description: N/A
 // ----------------------------------------------------------------
-void FMemory::Move(void* pDest, const void* pSrc, int Size)
+void FMemory::Move(void* pDest, const void* pSrc, size_t Size)
 {
 	memmove(pDest, pSrc, Size);
 }
@@ -93,7 +93,7 @@ void FMemory::Move(void* pDest, const void* pSrc, int Size)
 // Function:	Compare
 // Description: N/A
 // ----------------------------------------------------------------
-int FMemory::Compare(const void* pPtr0, const void* pPtr1, int Size)
+int FMemory::Compare(const void* pPtr0, const void* pPtr1, size_t Size)
 {
 	return memcmp(pPtr0, pPtr1, Size);
 }
@@ -102,7 +102,7 @@ int FMemory::Compare(const void* pPtr0, const void* pPtr1, int Size)
 // Function:	IsEqual
 // Description: N/A
 // ----------------------------------------------------------------
-bool FMemory::IsEqual(const void* pPtr0, const void* pPtr1, int Size)
+bool FMemory::IsEqual(const void* pPtr0, const void* pPtr1, size_t Size)
 {
 	return memcmp(pPtr0, pPtr1, Size) == 0;
 }

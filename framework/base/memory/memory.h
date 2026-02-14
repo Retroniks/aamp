@@ -25,7 +25,7 @@ public:
 	static void FreeAligned(void*);
 
 	// Fill memory range with zeros
-	static void Zero(void* pDest, int Size);
+	static void Zero(void* pDest, size_t Size);
 	// Fill memory range with zeros
 	template <typename T> static void Zero(T& rDest) { FMemory::Zero(&rDest, sizeof(T)); }
 	// Fill memory range with the specified byte value
@@ -33,17 +33,17 @@ public:
 	// Fill memory range with the specified byte value
 	template <typename T> static void Fill(T* pDest, uint8 Value) { FMemory::Fill(pDest, sizeof(T), Value); }
 	// Fill memory range with the specified value
-	template <typename T> static void FillAny(void* pDest, int Size, T Value);
+	template <typename T> static void FillAny(void* pDest, size_t Size, T Value);
 	// Copy memory range from pSrc to pDest
 	template <typename T> static void Copy(T& rDest, const T& rSrc) { FMemory::Copy(&rDest, &rSrc, sizeof(T)); }
 	// Copy memory range from pSrc to pDest
-	static void Copy(void* pDest, const void* pSrc, int Size);
+	static void Copy(void* pDest, const void* pSrc, size_t Size);
 	// Move memory range from pSrc to pDest
-	static void Move(void* pDest, const void* pSrc, int Size);
+	static void Move(void* pDest, const void* pSrc, size_t Size);
 	// Compares two memory ranges. See std::memcmp
-	static int Compare(const void* pPtr0, const void* pPtr1, int Size);
+	static int Compare(const void* pPtr0, const void* pPtr1, size_t Size);
 	// Compares two memory ranges for equality
-	static bool IsEqual(const void* pPtr0, const void* pPtr1, int Size);
+	static bool IsEqual(const void* pPtr0, const void* pPtr1, size_t Size);
 };
 
 // ----------------------------------------------------------------
@@ -51,7 +51,7 @@ public:
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-F_INLINE void FMemory::FillAny(void* pDest, int Size, T Value)
+F_INLINE void FMemory::FillAny(void* pDest, size_t Size, T Value)
 {
 	F_ASSERT_MSG(Size % sizeof(T) == 0, "Size must be a multiple of sizeof(T)");
 
