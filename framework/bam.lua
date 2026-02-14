@@ -34,7 +34,9 @@ BuildSystem:AddConfig("release", "buildsystem/config/config_release.lua")
 -- ----------------------------------------------------------------
 local unit_testbed = BuildSystem:AddUnit("tests/testbed")
 local unit_unittest = BuildSystem:AddUnit("tests/unittest")
+local unit_telnet = BuildSystem:AddUnit("tests/telnet")
 
 BuildSystem:AddProject("framework", "", {}, nil, false)
 BuildSystem:AddProject("testbed", "tests/testbed", {}, unit_testbed, false)
 BuildSystem:AddProject("unittest", "tests/unittest", {}, unit_unittest, false)
+BuildSystem:AddProject("telnet", "tests/telnet", {}, unit_telnet, false)
