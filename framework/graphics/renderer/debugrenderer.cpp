@@ -251,8 +251,7 @@ void FDebugRenderer::RenderCircle(const mat4& M, fp32 Radius, int Sides, const F
 // ----------------------------------------------------------------
 void FDebugRenderer::RenderSphere(const mat4& M, fp32 Radius, int Sides, const FColor32& Color, bool bZTest)
 {
-	mat4 Rot;
-	Rot.ConstructRotationX(FMath::Numbers<fp32>::PI_HALF);
+	mat4 Rot = mat4::ConstructRotationX(FMath::Numbers<fp32>::PI_HALF);
 
 	RenderCircle(M, Radius, Sides, Color, bZTest);
 	RenderCircle(M*Rot, Radius, Sides, Color, bZTest);

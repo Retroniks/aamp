@@ -41,16 +41,16 @@ FRenderUtil::FRenderUtil()
 		pVB->Create(F_GPU_BUFFER_VERTEX, F_GPU_USAGE_STATIC, 4*sizeof(vec3));
 		pVB->Update(F_GPU_LOCALDATA_STATIC, pV);
 
-		m_UnitQuadGeometry = FGpuGeometry::NewUniquePtr();
-		m_UnitQuadGeometry->Create(F_GPU_PRIMITIVE_TRIANGLE_STRIP, pVB, pIB, true, sizeof(vec3), 0, 4);
-		m_UnitQuadGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_POSITION, 0, 3);
-	}
+	m_UnitQuadGeometry = FGpuGeometry::NewUniquePtr();
+	m_UnitQuadGeometry->Create(F_GPU_PRIMITIVE_TRIANGLE_STRIP, pVB, pIB, true, sizeof(vec3), 0, 4);
+	m_UnitQuadGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_POSITION, 0, 3);
+}
 
-	m_TextureBiasMat.ConstructTranslation(vec3(0.5f, 0.5f, 0.5f));
-	m_TextureBiasMat.Scale(vec3(0.5f, 0.5f, 0.5f));
-	m_TextureBiasFlipYMat.ConstructTranslation(vec3(0.5f, 0.5f, 0.5f));
-	m_TextureBiasFlipYMat.Scale(vec3(0.5f, -0.5f, 0.5f));
-	m_UnitOrthoProjectionMat = FVectorMath::ConstructOrthographicProjectionMatrix(0, 1, 0, 1, -1, 1);
+m_TextureBiasMat = mat4::ConstructTranslation(vec3(0.5f, 0.5f, 0.5f));
+m_TextureBiasMat.Scale(vec3(0.5f, 0.5f, 0.5f));
+m_TextureBiasFlipYMat = mat4::ConstructTranslation(vec3(0.5f, 0.5f, 0.5f));
+m_TextureBiasFlipYMat.Scale(vec3(0.5f, -0.5f, 0.5f));
+m_UnitOrthoProjectionMat = FVectorMath::ConstructOrthographicProjectionMatrix(0, 1, 0, 1, -1, 1);
 }
 
 // ----------------------------------------------------------------

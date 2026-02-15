@@ -18,8 +18,7 @@ vec3 GetPositionOnCubic(const vec3& StartPos, const vec3& StartVel, const vec3& 
 		vec4( 1,-1, 0, 0)
 	);
 
-	mat4 M;
-	M.ConstructIdentity();
+	mat4 M = mat4::ConstructIdentity();
 	M.SetRow3(0, StartPos);
 	M.SetRow3(1, EndPos);
 	M.SetRow3(2, StartVel);

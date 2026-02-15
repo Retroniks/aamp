@@ -48,7 +48,7 @@ void FViewport::SetDefault()
 	m_FarClip = 0.0f;
 	m_NearClip = 0.0f;
 	m_FieldOfView = 0.0f;
-	m_ProjectionMat.ConstructIdentity();
+	m_ProjectionMat = mat4::ConstructIdentity();
 	m_ProjectionType = PROJECTION_UNDEFINED;
 
 	SetDimensions(ivec2(100, 100));
