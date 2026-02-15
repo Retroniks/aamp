@@ -114,11 +114,11 @@ public:
 	virtual ~FTelnetServerListener() = default;
 
 	// Called when a new client connects
-	virtual void OnClientConnected(FTelnetServerClient* pClient) {}
+	virtual void OnClientConnected(FTelnetServerClient* /*pClient*/) {}
 	// Called when a client disconnects
-	virtual void OnClientDisconnected(FTelnetServerClient* pClient) {}
+	virtual void OnClientDisconnected(FTelnetServerClient* /*pClient*/) {}
 	// Called when data is received from a client (after telnet protocol processing)
-	virtual void OnClientData(FTelnetServerClient* pClient, const char* pData, int nBytes) {}
+	virtual void OnClientData(FTelnetServerClient* /*pClient*/, const char* /*pData*/, int /*nBytes*/) {}
 };
 
 // ----------------------------------------------------------------
