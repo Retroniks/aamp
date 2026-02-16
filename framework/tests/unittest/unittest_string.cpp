@@ -190,6 +190,236 @@ static int FUnitTest_FString()
 			return __LINE__;
 	}
 
+	// Test Find(char) edge cases
+	{
+		// Empty string - should return not-found without asserting
+		FString Empty;
+		if (Empty.Find('a', 0) != F_STRING_INVALID_POSITION)
+			return __LINE__;
+
+		// iStart at end of string - should return not-found without asserting
+		FString Str = "abc";
+		if (Str.Find('a', 3) != F_STRING_INVALID_POSITION)
+			return __LINE__;
+
+		// iStart at last valid position
+		if (Str.Find('c', 2) != 2)
+			return __LINE__;
+		if (Str.Find('a', 2) != F_STRING_INVALID_POSITION)
+			return __LINE__;
+
+		// Find first character
+		if (Str.Find('a', 0) != 0)
+			return __LINE__;
+
+		// Single character string
+		FString Single = "x";
+		if (Single.Find('x', 0) != 0)
+			return __LINE__;
+		if (Single.Find('y', 0) != F_STRING_INVALID_POSITION)
+			return __LINE__;
+		if (Single.Find('x', 1) != F_STRING_INVALID_POSITION)
+			return __LINE__;
+
+		// Repeated characters - should find first from iStart
+		FString Repeated = "aaaa";
+		if (Repeated.Find('a', 0) != 0)
+			return __LINE__;
+		if (Repeated.Find('a', 2) != 2)
+			return __LINE__;
+		if (Repeated.Find('a', 4) != F_STRING_INVALID_POSITION)
+			return __LINE__;
+	}
+
+	// Test Find(FString) edge cases
+	{
+		// Empty string searched in empty string
+		FString Empty;
+		if (Empty.Find(FString("")) != 0)
+			return __LINE__;
+
+		// Empty substring in non-empty string
+		FString Str = "abc";
+		if (Str.Find(FString("")) != 0)
+			return __LINE__;
+		if (Str.Find(FString(""), 2) != 2)
+			return __LINE__;
+		if (Str.Find(FString(""), 3) != 3)
+			return __LINE__;
+
+		// Substring longer than string
+		if (Str.Find(FString("abcdef")) != F_STRING_INVALID_POSITION)
+			return __LINE__;
+
+		// Substring same length as string
+		if (Str.Find(FString("abc")) != 0)
+			return __LINE__;
+		if (Str.Find(FString("abd")) != F_STRING_INVALID_POSITION)
+			return __LINE__;
+
+		// Find at very end
+		FString Str2 = "xxyz";
+		if (Str2.Find(FString("yz")) != 2)
+			return __LINE__;
+
+		// Partial match then full match
+		FString Str3 = "aab";
+		if (Str3.Find(FString("ab")) != 1)
+			return __LINE__;
+
+		// iStart past possible match position
+		FString Str4 = "Hello";
+		if (Str4.Find(FString("Hello"), 1) != F_STRING_INVALID_POSITION)
+			return __LINE__;
+
+		// Search non-empty substring in empty string
+		if (Empty.Find(FString("a")) != F_STRING_INVALID_POSITION)
+			return __LINE__;
+
+		// iStart at end of string
+		if (Str.Find(FString("a"), 3) != F_STRING_INVALID_POSITION)
+			return __LINE__;
+	}
+
+	// Test FindCaseInsensitive edge cases
+	{
+		// Empty string
+		FString Empty;
+		if (Empty.Find(FString("")) != 0)
+			return __LINE__;
+
+		// Mixed case match at boundaries
+		FString Str = "AbCdEf";
+		if (Str.FindCaseInsensitive(FString("abcdef")) != 0)
+			return __LINE__;
+		if (Str.FindCaseInsensitive(FString("ef")) != 4)
+			return __LINE__;
+		if (Str.FindCaseInsensitive(FString("EF"), 4) != 4)
+			return __LINE__;
+
+		// Substring longer than string
+		if (Str.FindCaseInsensitive(FString("abcdefgh")) != F_STRING_INVALID_POSITION)
+			return __LINE__;
+
+		// iStart at end of string
+		if (Str.FindCaseInsensitive(FString("a"), 6) != F_STRING_INVALID_POSITION)
+			return __LINE__;
+	}
+
+	// Test FindReverse edge cases
+	{
+		// Empty string with default iStart (-1) - should return not-found without asserting
+		FString Empty;
+		if (Empty.FindReverse('a') != F_STRING_INVALID_POSITION)
+			return __LINE__;
+
+		// Empty string with explicit iStart
+		if (Empty.FindReverse('a', -1) != F_STRING_INVALID_POSITION)
+			return __LINE__;
+
+		// Single character string
+		FString Single = "x";
+		if (Single.FindReverse('x') != 0)
+			return __LINE__;
+		if (Single.FindReverse('y') != F_STRING_INVALID_POSITION)
+			return __LINE__;
+
+		// FindReverse with explicit start position
+		FString Str = "abcabc";
+		if (Str.FindReverse('a') != 3)
+			return __LINE__;
+		if (Str.FindReverse('a', 2) != 0)
+			return __LINE__;
+		if (Str.FindReverse('a', 0) != 0)
+			return __LINE__;
+		if (Str.FindReverse('c', 4) != 2)
+			return __LINE__;
+
+		// Find first character from the end
+		if (Str.FindReverse('a', 5) != 3)
+			return __LINE__;
+
+		// Character not present
+		if (Str.FindReverse('z') != F_STRING_INVALID_POSITION)
+			return __LINE__;
+
+		// FindReverse at position 0 where char is not at 0
+		FString Str2 = "ba";
+		if (Str2.FindReverse('a', 0) != F_STRING_INVALID_POSITION)
+			return __LINE__;
+		if (Str2.FindReverse('b', 0) != 0)
+			return __LINE__;
+	}
+
+	// Test Find(char) simulating CreateDirectoriesOnDisk pattern
+	{
+		// Path ending with separator - the pattern from CreateDirectoriesOnDisk
+		FString Path = "dir1/dir2/";
+		int iPosition = -1;
+		int nSlashes = 0;
+		while ((iPosition = Path.Find('/', iPosition + 1)) != F_STRING_INVALID_POSITION)
+		{
+			nSlashes++;
+		}
+		if (nSlashes != 2)
+			return __LINE__;
+
+		// Path without trailing separator
+		Path = "dir1/dir2/file.txt";
+		iPosition = -1;
+		nSlashes = 0;
+		while ((iPosition = Path.Find('/', iPosition + 1)) != F_STRING_INVALID_POSITION)
+		{
+			nSlashes++;
+		}
+		if (nSlashes != 2)
+			return __LINE__;
+
+		// Path with leading separator
+		Path = "/dir1/dir2";
+		iPosition = -1;
+		nSlashes = 0;
+		while ((iPosition = Path.Find('/', iPosition + 1)) != F_STRING_INVALID_POSITION)
+		{
+			nSlashes++;
+		}
+		if (nSlashes != 2)
+			return __LINE__;
+
+		// Path with no separator
+		Path = "filename";
+		iPosition = -1;
+		nSlashes = 0;
+		while ((iPosition = Path.Find('/', iPosition + 1)) != F_STRING_INVALID_POSITION)
+		{
+			nSlashes++;
+		}
+		if (nSlashes != 0)
+			return __LINE__;
+
+		// Empty path
+		Path = "";
+		iPosition = -1;
+		nSlashes = 0;
+		while ((iPosition = Path.Find('/', iPosition + 1)) != F_STRING_INVALID_POSITION)
+		{
+			nSlashes++;
+		}
+		if (nSlashes != 0)
+			return __LINE__;
+
+		// Single separator
+		Path = "/";
+		iPosition = -1;
+		nSlashes = 0;
+		while ((iPosition = Path.Find('/', iPosition + 1)) != F_STRING_INVALID_POSITION)
+		{
+			nSlashes++;
+		}
+		if (nSlashes != 1)
+			return __LINE__;
+	}
+
 	// Test replace operations
 	{
 		FString Str = "Hello World";

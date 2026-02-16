@@ -166,13 +166,10 @@ void FPath::StripFileExtension()
 // ----------------------------------------------------------------
 void FPath::PopDirectory()
 {
-	int Last = m_Path.FindReverse('/');
-	int First = m_Path.FindReverse('/', Last - 1);
-
+	const int Last = m_Path.FindReverse('/');
 	if (Last != F_STRING_INVALID_POSITION)
 	{
-		First++;
-
+		const int First = m_Path.FindReverse('/', Last - 1) + 1;
 		for (int i = First; i <= Last; i++)
 			m_Path.RemoveAt(First);
 	}

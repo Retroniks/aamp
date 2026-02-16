@@ -508,9 +508,10 @@ int FString::FindCaseInsensitive(const FString& String, int iStart) const
 // ----------------------------------------------------------------
 int FString::Find(char Char, int iStart) const
 {
-	F_ASSERT(iStart >= 0 && iStart < GetLength());
+	const int Length = GetLength();
 
-	for (int i = iStart; i < GetLength(); i++)
+	F_ASSERT(iStart >= 0 && iStart <= Length);
+	for (int i = iStart; i < Length; i++)
 	{
 		if (m_Array[i] == Char)
 			return i;
@@ -525,12 +526,12 @@ int FString::Find(char Char, int iStart) const
 // ----------------------------------------------------------------
 int FString::FindReverse(char Char, int iStart) const
 {
+	const int Length = GetLength();
 	if (iStart < 0)
-		iStart = GetLength() - 1;
+		iStart = FMax(0, Length - 1);
 
-	F_ASSERT(iStart >= 0 && iStart < GetLength());
-
-	for (int i = iStart + 1; i--;)
+	F_ASSERT(iStart >= 0 && iStart <= Length);
+	for (int i = iStart; i >= 0 && i < Length; i--)
 	{
 		if (m_Array[i] == Char)
 			return i;
