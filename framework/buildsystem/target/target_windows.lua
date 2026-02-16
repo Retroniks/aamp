@@ -18,8 +18,18 @@ local function GetWindowsSDK(program_files_x86_path)
 	local winsdk_lib_path = PathJoin(winsdk_path, "Lib")
 	local winsdk_include_path = PathJoin(winsdk_path, "Include")
 
-	-- Figure out Windows SDK version
-	local winsdk_version = io.popen('dir "' .. winsdk_lib_path .. '" /b /ad'):lines()()
+	-- Pick latests installed Windows SDK version
+	local winsdk_version = nil
+	for version in io.popen('dir "' .. winsdk_lib_path .. '" /b /ad'):lines() do
+		if winsdk_version == nil or version > winsdk_version then
+			winsdk_version = version
+		end
+	end
+	
+	if winsdk_version == nil then
+		error("buildsystem: no Windows SDK found at '" .. winsdk_lib_path .. "'")
+	end
+	
 	winsdk_lib_path = PathJoin(winsdk_lib_path, winsdk_version)
 	winsdk_include_path = PathJoin(winsdk_include_path, winsdk_version)
 
@@ -48,7 +58,7 @@ local function GetVisualStudioPath(program_files_path, supported_versions)
 		end
 	end
 
-	error("buildsystem: No supported version of Visual Studio found (" .. table.concat(supported_versions, ", ") .. ")")
+	error("buildsystem: no supported version of Visual Studio found (" .. table.concat(supported_versions, ", ") .. ")")
 end
 
 -- -----------------------------------------------------------------
