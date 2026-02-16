@@ -277,5 +277,5 @@ public:
 
 	// Poll multiple sockets for readiness. Returns number of sockets with events,
 	// 0 on timeout, -1 on error. TimeoutMs of -1 blocks indefinitely, 0 returns immediately
-	static int Poll(FNetPollEntry* pEntries, int nEntries, int TimeoutMs);
+	int Poll(FNetPollEntry* pEntries, int nEntries, int TimeoutMs);
 };
