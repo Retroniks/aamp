@@ -236,7 +236,7 @@ void FTelnetApplication::OnClientConnected(FTelnetServerClient* pClient)
 void FTelnetApplication::OnClientDisconnected(FTelnetServerClient* pClient)
 {
 	SetCursorColor(FAnsiColor::YELLOW);
-	FLog::Print("\nClient disconnected.\n");
+	FLog::Print("\nClient '%s' disconnected.\n", pClient->GetRemoteAddress().ToString().GetPtr());
 	FLog::Print("Waiting for a new connection...\n");
 	SetCursorColor(FAnsiColor::WHITE);
 }
@@ -245,7 +245,7 @@ void FTelnetApplication::OnClientDisconnected(FTelnetServerClient* pClient)
 // Function:	OnClientData
 // Description: Server callback when data is received from a client
 // ----------------------------------------------------------------
-void FTelnetApplication::OnClientData(FTelnetServerClient* pClient, const char* pData, int nBytes)
+void FTelnetApplication::OnClientData(FTelnetServerClient* /*pClient*/, const char* pData, int nBytes)
 {
 	// Display the received data
 	for (int i = 0; i < nBytes; i++)
@@ -321,7 +321,7 @@ void FTelnetApplication::DisplayReceivedData()
 // Function:	OnInputEvent
 // Description: Handle keyboard input
 // ----------------------------------------------------------------
-void FTelnetApplication::OnInputEvent(const FInputState& InputState, const FInputEvent& Event)
+void FTelnetApplication::OnInputEvent(const FInputState& /*InputState*/, const FInputEvent& Event)
 {
 	if (Event.IsTextEvent())
 	{
