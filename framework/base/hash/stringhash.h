@@ -52,6 +52,8 @@ public:
 	constexpr FStringHash();
 	// Constructs a string hash from a null terminated char array
 	constexpr FStringHash(const char* pStr);
+	// Constructs a string hash from a precomputed hash value
+	constexpr explicit FStringHash(LHashType Hash);
 	// Constructs a string hash from an FString
 	FStringHash(const FString& Str);
 	// Constructs a string hash from an FStaticString
@@ -113,6 +115,18 @@ F_INLINE constexpr FStringHash::FStringHash(const char* pStr)
 #endif
 {
 	m_Hash = FHash32(pStr);
+}
+
+// ----------------------------------------------------------------
+// Function:	FStringHash
+// Description: N/A
+// ----------------------------------------------------------------
+F_INLINE constexpr FStringHash::FStringHash(LHashType Hash)
+#ifdef F_STRINGHASH_DEBUG
+	: m_String("")
+#endif
+{
+	m_Hash = Hash;
 }
 
 // ----------------------------------------------------------------
