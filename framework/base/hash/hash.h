@@ -327,3 +327,4 @@ inline constexpr auto F_HASH64_EMPTYSTRING = FHash64("");
 // Defines
 #define F_HASH32(Expression) FHash32(#Expression)
 #define F_HASH64(Expression) FHash64(#Expression)
+#define F_DECLARE_UNIQUE_CONSTANT(Name) constexpr uint32 F_UNUSED Name = FHash32(#Name)
