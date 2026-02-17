@@ -357,9 +357,19 @@ void AMainFrame::UpdateApp()
 			));
 
 			const FModulePattern& Pattern = m_Song.GetPattern(State.GetPattern());
-			const float Position = (fp32(State.GetOrder()) + fp32(State.GetRow()) / fp32(Pattern.GetNumRows())) / fp32(m_Song.GetNumOrders());
+			const auto nOrders = m_Song.GetNumOrders();
+			const auto nRows = Pattern.GetNumRows();
+			const auto Row = State.GetRow();
+			const auto iOrder = State.GetOrder();
 
-			m_PositionWidget->SetValue(Position, false);
+			if (nRows > 0 && nOrders > 0)
+			{
+				F_ASSERT(Row <= nRows);
+				F_ASSERT(iOrder < nOrders);
+
+				const float32 Position = (float32(iOrder) + float32(Row) / float32(nRows)) / float32(nOrders);
+				m_PositionWidget->SetValue(Position, false);
+			}
 		}
 	}
 }
