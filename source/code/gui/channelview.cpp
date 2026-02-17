@@ -45,7 +45,7 @@ const char* g_aRowStrings[257] = {
 // ----------------------------------------------------------------
 F_INLINE fp32 PeakFalloff(const FTime& Time, const FTime& m_PeakTime)
 {
-	const fp32 f = FMax(0.0f, fp32(Time - m_PeakTime) - 0.5f);
+	const fp32 f = FMax(0.0f, (fp32)(Time - m_PeakTime).ToSeconds() - 0.5f);
 	return f*f*f*f;
 }
 

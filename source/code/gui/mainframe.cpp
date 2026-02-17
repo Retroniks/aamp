@@ -223,7 +223,7 @@ bool AMainFrame::Setup(const FPropertyMapStringKey& Properties)
 // ----------------------------------------------------------------
 void AMainFrame::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
-	const fp32 TimeSinceLastClip = (fp32)m_LastClipTime.GetTimeSince() * 0.25f;
+	const fp32 TimeSinceLastClip = (fp32)m_LastClipTime.GetTimeSince().ToSeconds() * 0.25f;
 	if (TimeSinceLastClip < 1.0f)
 	{
 		FColor32 ClipColor = pStyleSheet->GetColor("CLIPWARNING");
