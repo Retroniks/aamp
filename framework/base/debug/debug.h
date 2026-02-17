@@ -49,10 +49,12 @@ void FAssertHandler(const char* pStatement, const char* pMessage, const char* pF
 #	define F_ASSERT(p)				do { F_ANALYSIS_ASSUME(p); if (!(p)) { FAssertHandler(#p, nullptr, __FILE__, __FUNCTION__, __LINE__); if(FAssertDebuggerPresent()) F_BREAKPOINT; } } while (0)
 #	define F_ASSERT_MSG(p, m)		do { F_ANALYSIS_ASSUME(p); if (!(p)) { FAssertHandler(#p, m, __FILE__, __FUNCTION__, __LINE__); if(FAssertDebuggerPresent()) F_BREAKPOINT; } } while (0)
 #	define F_VERIFY(p)				((p) ? true : (FAssertHandler(#p, nullptr, __FILE__, __FUNCTION__, __LINE__), (FAssertDebuggerPresent() ? (F_BREAKPOINT, false) : false)))
+#	define F_VERIFY_MSG(p, m)		((p) ? true : (FAssertHandler(#p, m, __FILE__, __FUNCTION__, __LINE__), (FAssertDebuggerPresent() ? (F_BREAKPOINT, false) : false)))
 #else
 #	define F_ASSERT(p)				(void)0
 #	define F_ASSERT_MSG(p, m)		(void)0
 #	define F_VERIFY(p)				bool(bool{p}) // avoid unused variable warning with both cl and clang
+#	define F_VERIFY_MSG(p, m)		bool(bool{p}) // avoid unused variable warning with both cl and clang
 #endif
 
 #define F_ASSERT_ALIGNED_16(p)		F_ASSERT_MSG((pint(p) & 15) == 0, #p " is not 16-byte aligned")
