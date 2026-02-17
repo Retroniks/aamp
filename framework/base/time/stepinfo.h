@@ -28,7 +28,7 @@ public:
 
 	void Step()
 	{
-		const fp32 dt = (fp32)m_FrameTimer.Reset();
+		const fp32 dt = (fp32)m_FrameTimer.Reset().ToSeconds();
 		m_FrameTimer.Start();
 		m_Frame++;
 

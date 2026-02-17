@@ -103,9 +103,9 @@ uint64 FSystem::GetPerformanceFrequency()
 // ----------------------------------------------------------------
 FTime FSystem::GetTime()
 {
-	const fp64 Counter = (fp64)GetPerformanceCounter();
-	const fp64 Frequency = (fp64)GetPerformanceFrequency();
-	return Counter / Frequency;
+	const float64 Counter = (float64)GetPerformanceCounter();
+	const float64 Frequency = (float64)GetPerformanceFrequency();
+	return FTime::FromSeconds(Counter / Frequency);
 }
 
 // ----------------------------------------------------------------

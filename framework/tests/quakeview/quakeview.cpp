@@ -60,7 +60,7 @@ void main()
 	{
 		TimerFPS.Start();
 
-		fp64 Time = FSystem::GetTime();
+		fp64 Time = FSystem::GetTime().ToSeconds();
 
 		Display.Clear();
 

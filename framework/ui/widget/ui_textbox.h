@@ -7,6 +7,7 @@
 #pragma once
 
 #include <framework/base/container/string.h>
+#include <framework/base/time/time.h>
 #include <framework/ui/ui_widget.h>
 
 class FUIBrush;
@@ -84,7 +85,7 @@ private:
 	FStringHash m_TypeEvent;
 	FFlagField<LTextBoxFlag> m_TextBoxFlags;
 
-	fp64 m_CaretBlinkStart;
+	FTime m_CaretBlinkStart;
 
 	int32 m_CaretPosition;
 	int32 m_SelectionStart;

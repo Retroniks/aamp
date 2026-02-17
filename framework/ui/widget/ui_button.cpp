@@ -84,9 +84,9 @@ void FButton::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCan
 		const fp32 HintFlashTime = 0.5f;
 		const FTime FlashTime = m_FlashStartTime.GetTimeSince();
 
-		if (FlashTime < HintFlashTime)
+		if (FlashTime < FTime::FromSeconds(HintFlashTime))
 		{
-			const fp32 NormalizedTime = fp32(FlashTime) / HintFlashTime;
+			const fp32 NormalizedTime = (fp32)FlashTime.ToSeconds() / HintFlashTime;
 			const fp32 HintAlpha = 1.0f - FMath::Sqrt(NormalizedTime);
 			const FColor32 Color(1.0f, 1.0f, 1.0f, HintAlpha);
 

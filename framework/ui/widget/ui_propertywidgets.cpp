@@ -225,7 +225,7 @@ bool FPropertyWidget::CalculateKeyAndValueRects(const FStyleSheet* pStyleSheet, 
 		if (pStyleSheet->GetFlagField().IsSet(F_UI_STYLEFLAG_ANIMATE))
 		{
 			const FStyle& Style = GetStyle(pStyleSheet);
-			AnimTime = FMath::SinStep(0.0f, Style.m_AnimDuration, (fp32)TimeSinceExpand);
+			AnimTime = FMath::SinStep(0.0f, Style.m_AnimDuration, (fp32)TimeSinceExpand.ToSeconds());
 			KeyWidth = FMath::RoundToInt32(KeyWidth * (1.0f - AnimTime));
 		}
 		else

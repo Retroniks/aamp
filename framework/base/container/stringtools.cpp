@@ -366,25 +366,26 @@ FString FStringTools::FormatSizeAutomatic(uint64 Bytes)
 // ----------------------------------------------------------------
 FString FStringTools::FormatTimeAutomatic(const FTime& ElapsedTime)
 {
-	if (ElapsedTime < 1.0)
+	const float64 Seconds = ElapsedTime.ToSeconds();
+	if (Seconds < 1.0)
 	{
 		// Miliseconds
-		return FStringFormat("%i milliseconds", int(ElapsedTime * 1000.0 + 0.5));
+		return FStringFormat("%i milliseconds", int(ElapsedTime.ToMilliseconds() + 0.5));
 	}
-	else if (ElapsedTime < 60.0)
+	else if (Seconds < 60.0)
 	{
 		// Seconds
-		return FStringFormat("%.02f seconds", ElapsedTime);
+		return FStringFormat("%.02f seconds", Seconds);
 	}
-	else if (ElapsedTime < 3600.0)
+	else if (Seconds < 3600.0)
 	{
 		// Minutes
-		return FStringFormat("%i minutes %i seconds", int(ElapsedTime) / 60, int(ElapsedTime) % 60);
+		return FStringFormat("%i minutes %i seconds", int(Seconds) / 60, int(Seconds) % 60);
 	}
 	else
 	{
 		// Hours
-		return FStringFormat("%i hours %i minutes %i seconds", int(ElapsedTime) / 3600, int(ElapsedTime) / 60 % 60, int(ElapsedTime) % 60);
+		return FStringFormat("%i hours %i minutes %i seconds", int(Seconds) / 3600, int(Seconds) / 60 % 60, int(Seconds) % 60);
 	}
 }
 

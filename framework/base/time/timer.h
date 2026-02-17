@@ -40,7 +40,7 @@ private:
 class FScopeLogTimer : public FTimer
 {
 public:
-	FScopeLogTimer(const char* pConstructText, const char* pDestructFormatText, FTime Threshold = 0.0);
+	FScopeLogTimer(const char* pConstructText, const char* pDestructFormatText, FTime Threshold = FTime());
 	~FScopeLogTimer();
 
 private:

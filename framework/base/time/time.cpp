@@ -7,7 +7,7 @@
 #include <framework/base/system/system.h>
 #include "time.h"
 
-FTime FTime::ms_Origin(-F_FP32_PMAX);
+FTime FTime::ms_Origin = FTime::FromSeconds(-F_FP32_PMAX);
 
 // ----------------------------------------------------------------
 // Function:	Snapshot

@@ -58,7 +58,7 @@ FTime FTimer::Stop()
 FTime FTimer::Reset()
 {
 	FTime Time = Stop();
-	m_StartTime = m_StopTime = 0.0;
+	m_StartTime = m_StopTime = FTime();
 	return Time;
 }
 
