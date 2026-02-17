@@ -193,7 +193,7 @@ bool FColorWidget::Event_OpenColorPicker(FUserInterface* pUI, const FSharedPtr<F
 // Function:	Event_SetColor
 // Description: N/A
 // ----------------------------------------------------------------
-bool FColorWidget::Event_SetColor(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
+bool FColorWidget::Event_SetColor(F_UNUSED FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
 {
 	F_ASSERT(FSystem::GetCallingThreadId() == pUI->GetThreadId());
 
