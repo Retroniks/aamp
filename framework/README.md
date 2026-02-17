@@ -23,7 +23,7 @@ This repository uses a Lua-based buildsystem on top of [bam](https://github.com/
 
 To build a project (tests as an example):
 
-```console
+```
 # Running without arguments prints help
 bam -s tests/bam.lua
 # For detailed information
@@ -44,7 +44,7 @@ Build outputs are placed under `.bam/<config>/<target>/` (executables in `.bam/<
 
 The buildsystem can generate workspace files for various IDEs:
 
-```console
+```
 # Interactive mode - prompts you to select workspace types
 bam -s tests/bam.lua workspace=interactive
 
