@@ -236,7 +236,7 @@ int AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
 		fp32 Headroom = 10.0f;
 		FString HeadroomStr;
 		if (m_CommandLine.GetSwitch(SWITCH_HEADROOM, &HeadroomStr))
-			Headroom = HeadroomStr.ParseFloat();
+			Headroom = HeadroomStr.ParseFloat32();
 
 		m_AudioDriver->GetMixer().GetMasterSubmixVoice().SetPostVolumeDB(-Headroom);
 	}

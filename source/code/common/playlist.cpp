@@ -298,7 +298,7 @@ void APlaylist::Filter(const FString& Filter)
 void APlaylist::Shuffle()
 {
 	for (int i = m_Order.GetNum(); i--;)
-		m_Order.Swap(i, FRandom::ms_Global.RandomUInt32(i));
+		m_Order.Swap(i, FRandom::ms_Global.RandomUInt32(0, i));
 
 	Filter(m_LastFilter);
 }
