@@ -16,8 +16,7 @@ FNetDriver::FNetDriver()
 {
 #ifdef F_PLATFORM_WINDOWS
 	WSADATA WSAData;
-	const int ReturnValue = WSAStartup(MAKEWORD(2, 2), &WSAData);
-	F_ASSERT_MSG(ReturnValue == 0, "WSAStartup failed");
+	F_VERIFY_MSG(WSAStartup(MAKEWORD(2, 2), &WSAData) == 0, "WSAStartup failed");
 #endif
 }
 
