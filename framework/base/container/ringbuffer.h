@@ -18,30 +18,38 @@ class FRingBuffer
 public:
 	FRingBuffer() { }
 	FRingBuffer(const FRingBuffer&) = delete;
-	~FRingBuffer() { }
+	~FRingBuffer() = default;
 
 	// Init buffer
-	void SetMemory(TValue* pBuffer, int nCapacity);
+	void SetMemory(TValue* pBuffer, uint nCapacity);
 	// Destroy buffer
 	void ReleaseMemory();
 
 	// Remove all elements
 	void Clear();
-	// Push a new element at the end
-	void Push(const TValue&);
+	// Push a new element at the end, returns false if buffer is full
+	bool Push(const TValue& Value);
+	// Push a new element at the end (move), returns false if buffer is full
+	bool Push(TValue&& Value);
 	// Pop the first element and returns true or returns false if the buffer was empty
-	bool Pop(TValue&);
+	bool Pop(TValue& rValue);
 	// Discard the first element and returns true if successful
 	bool Discard();
 	// Peek the first element without removing it, returns nullptr if empty
 	TValue* Peek();
+	// Peek the first element without removing it (const), returns nullptr if empty
+	const TValue* Peek() const;
 
 	// Returns true if empty
 	bool IsEmpty() const { return m_iReadHead == m_iWriteHead; }
+	// Returns true if full
+	bool IsFull() const { return GetNumFree() == 0; }
+	// Returns the buffer capacity
+	uint GetCapacity() const { return m_nCapacity; }
 	// Returns number of free slots
-	int GetNumFree() const { return m_nCapacity - (m_iWriteHead - m_iReadHead); }
+	uint GetNumFree() const { return m_nCapacity - (m_iWriteHead - m_iReadHead); }
 	// Returns number of stored values
-	int GetNumStored() const { return m_iWriteHead - m_iReadHead; }
+	uint GetNumStored() const { return m_iWriteHead - m_iReadHead; }
 
 private:
 	uint m_nCapacity = 0;
@@ -55,7 +63,7 @@ private:
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TValue>
-void FRingBuffer<TValue>::SetMemory(TValue* pBuffer, int nCapacity)
+void FRingBuffer<TValue>::SetMemory(TValue* pBuffer, uint nCapacity)
 {
 	F_ASSERT_MSG(nCapacity > 1 && !(nCapacity & (nCapacity - 1)), "TCapacity must be a power-of-two");
 
@@ -92,10 +100,27 @@ void FRingBuffer<TValue>::Clear()
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename TValue>
-void FRingBuffer<TValue>::Push(const TValue& Value)
+bool FRingBuffer<TValue>::Push(const TValue& Value)
 {
-	F_ASSERT(m_iWriteHead - m_iReadHead < m_nCapacity);
+	if (m_iWriteHead - m_iReadHead >= m_nCapacity)
+		return false;
+
 	m_pBuffer[m_iWriteHead++ & (m_nCapacity - 1)] = Value;
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Push
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename TValue>
+bool FRingBuffer<TValue>::Push(TValue&& Value)
+{
+	if (m_iWriteHead - m_iReadHead >= m_nCapacity)
+		return false;
+
+	m_pBuffer[m_iWriteHead++ & (m_nCapacity - 1)] = FMove(Value);
+	return true;
 }
 
 // ----------------------------------------------------------------
@@ -136,6 +161,19 @@ bool FRingBuffer<TValue>::Discard()
 // ----------------------------------------------------------------
 template <typename TValue>
 TValue* FRingBuffer<TValue>::Peek()
+{
+	if (m_iWriteHead > m_iReadHead)
+		return &m_pBuffer[m_iReadHead & (m_nCapacity - 1)];
+
+	return nullptr;
+}
+
+// ----------------------------------------------------------------
+// Function:	Peek
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename TValue>
+const TValue* FRingBuffer<TValue>::Peek() const
 {
 	if (m_iWriteHead > m_iReadHead)
 		return &m_pBuffer[m_iReadHead & (m_nCapacity - 1)];
