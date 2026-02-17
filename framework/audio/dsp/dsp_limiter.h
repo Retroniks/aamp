@@ -6,52 +6,62 @@
 
 #pragma once
 
-#include <framework/audio/base/audiodrv.h>
+#include <framework/audio/base/audioconstants.h>
 #include <framework/audio/base/mixer/dsp.h>
 #include "envelope.h"
 
 // ----------------------------------------------------------------
 // Class:		FMixerDSP_Limiter
-// Description: N/A
+// Description:	Brickwall limiter with instant attack and
+//				configurable release. Uses peak-linked detection
+//				across all channels. Includes SIMD specializations
+//				for stereo (2.0), 5.1, and 7.1 interleaved formats.
 // ----------------------------------------------------------------
 class alignas(16) FMixerDSP_Limiter : public FMixerDSP
 {
 public:
-	FMixerDSP_Limiter(fp32 ThresholddB, fp32 ReleaseTime);
+	FMixerDSP_Limiter(float32 ThresholddB, float32 ReleaseTime);
 
-	// Returns the last level (used for debug purpuses only)
-	fp32 GetLevel() const { return m_LastLevel; }
+	// Returns the last level (used for debug purposes only)
+	float32 GetLevel() const { return m_LastLevel; }
 	// Returns the linear threshold
-	fp32 GetThreshold() const { return m_Threshold; }
-	// Returns the last calculated compression
-	fp32 GetGainReduction() const { return m_LastGainReduction; }
+	float32 GetThreshold() const { return m_Threshold; }
+	// Returns the last calculated gain reduction
+	float32 GetGainReduction() const { return m_LastGainReduction; }
 
 	// Reset
-	virtual void Reset(const FAudioMixInfo&);
+	virtual void Reset(const FAudioMixInfo&) override final;
 	// Process buffer
-	virtual void Process(const FAudioMixInfo&);
+	virtual void Process(const FAudioMixInfo&) override final;
 
 private:
-	void ProcessAny(fp32* pBuffer, int NumSamples, int NumChannels);
+	void ProcessAny(float32* pBuffer, int nSamples, int nChannels);
+	void ProcessStereo(float32* pBuffer, int nSamples);
+	void Process6(float32* pBuffer, int nSamples);
+	void Process8(float32* pBuffer, int nSamples);
 
-	// Run envelopes and returns a linear gain reduction
-	F_INLINE fp32 RunEnvelopes( fp32 level );
-	F_INLINE v128 RunEnvelopes( v128 levels, v128 & envelopeState );
+	// Run envelope and return a linear gain reduction (scalar)
+	F_INLINE float32 RunEnvelopes(float32 Level);
+	// Run envelope 4 times and return 4 gain reductions (SIMD)
+	F_INLINE v128 RunEnvelopes4(v128 Levels, v128& rEnvelopeState);
 
 private:
 	FEnvelope m_ReleaseEnvelope;
 
-	fp32 m_Threshold;					// threshold (linear)
-	fp32 m_ReleaseTime;					// release time in seconds
-	fp32 m_EnvelopeState;				// over-threshold envelope state (linear)
+	float32 m_Threshold;				// threshold (linear)
+	float32 m_ReleaseTime;				// release time in seconds
+	float32 m_EnvelopeState;			// over-threshold envelope state (linear)
 
-	fp32 m_LastLevel = 0.0f;			// for debug use
-	fp32 m_LastGainReduction = 1.0f;	// last calculated compression
+	float32 m_LastLevel = 0.0f;			// for debug use
+	float32 m_LastGainReduction = 1.0f;	// last calculated gain reduction
 };
 
 // ----------------------------------------------------------------
 // Class:		FMixerDSP_LimiterApply
-// Description: N/A
+// Description:	Applies the gain reduction computed by an
+//				FMixerDSP_Limiter to a separate bus. Useful for
+//				sidechain limiting where detection and gain
+//				application happen on different signal paths.
 // ----------------------------------------------------------------
 class FMixerDSP_LimiterApply : public FMixerDSP
 {
@@ -59,9 +69,9 @@ public:
 	FMixerDSP_LimiterApply(const FMixerDSP_Limiter* pLimiter) : m_pLimiter(pLimiter) { }
 
 	// Reset
-	virtual void Reset(const FAudioMixInfo&);
+	virtual void Reset(const FAudioMixInfo&) override final;
 	// Process buffer
-	virtual void Process(const FAudioMixInfo&);
+	virtual void Process(const FAudioMixInfo&) override final;
 
 private:
 	const FMixerDSP_Limiter* m_pLimiter;
@@ -69,53 +79,70 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	RunEnvelopes
-// Description: N/A
+// Description:	Scalar envelope follower. Instant attack (jump to
+//				peak if above threshold), exponential release.
+//				Returns gain reduction as threshold/envelope.
 // ----------------------------------------------------------------
-fp32 FMixerDSP_Limiter::RunEnvelopes(fp32 Level)
+float32 FMixerDSP_Limiter::RunEnvelopes(float32 Level)
 {
-	fp32 Peak = FMax(m_Threshold, Level);
-	fp32 ReleaseState = m_EnvelopeState;
+	const float32 Peak = FMax(m_Threshold, Level);
+	float32 ReleaseState = m_EnvelopeState;
 
 	m_ReleaseEnvelope.Run(Peak, ReleaseState);
 	m_EnvelopeState = Peak >= m_EnvelopeState ? Peak : ReleaseState;
 
-	// transfer function
-	fp32 GainReduction = m_Threshold / m_EnvelopeState;
-	return GainReduction;
+	return m_Threshold / m_EnvelopeState;
 }
-/*
+
 // ----------------------------------------------------------------
-// Function:	RunEnvelopes
-// Description: N/A
+// Function:	RunEnvelopes4
+// Description:	Processes 4 sequential frames through the envelope
+//				follower with instant attack and smooth release.
+//				Each step depends on the previous state, so they
+//				are run serially. Returns 4 gain reduction values.
 // ----------------------------------------------------------------
-v128 FMixerDSP_Limiter::RunEnvelopes( v128 levels, v128 & envelopeState ) {
-	const v128 threshold_v128 = VLdScalarf( threshold );
-	v128 peaks = VMaxf( threshold_v128, levels );
+v128 FMixerDSP_Limiter::RunEnvelopes4(v128 Levels, v128& rEnvelopeState)
+{
+	const v128 vThreshold = v128::Scalar(m_Threshold);
+	const v128 vPeaks = v128::Max(vThreshold, Levels);
 
-	// run evelopes four times
-	v128 envelopeOutput[4];
-	v128 envelopeInput[4] = {
-		VSplatX(peaks),
-		VSplatY(peaks),
-		VSplatZ(peaks),
-		VSplatW(peaks)
-	};
+	// Unroll 4 steps with instant-attack logic at each step
+	// Step 0
+	v128 vPeak = v128::Splat<0>(vPeaks);
+	v128 vReleaseState = rEnvelopeState;
+	m_ReleaseEnvelope.Run(vPeak, vReleaseState);
+	v128 vMask = v128::CompareGE(vPeak, rEnvelopeState);
+	rEnvelopeState = v128::Select(vReleaseState, vPeak, vMask);
+	const v128 vEnv0 = rEnvelopeState;
 
-	for ( int i = 0; i < 4; i++ ) {
-		v128 releaseState = envelopeState;
-		v128 mask = VCmpGT( envelopeInput[i], envelopeState );
+	// Step 1
+	vPeak = v128::Splat<1>(vPeaks);
+	vReleaseState = rEnvelopeState;
+	m_ReleaseEnvelope.Run(vPeak, vReleaseState);
+	vMask = v128::CompareGE(vPeak, rEnvelopeState);
+	rEnvelopeState = v128::Select(vReleaseState, vPeak, vMask);
+	const v128 vEnv1 = rEnvelopeState;
 
-		releaseEnvelope.Run( envelopeInput[i], releaseState );
-		envelopeOutput[i] = envelopeState = VSel( mask, envelopeInput[i], releaseState );
-	}
+	// Step 2
+	vPeak = v128::Splat<2>(vPeaks);
+	vReleaseState = rEnvelopeState;
+	m_ReleaseEnvelope.Run(vPeak, vReleaseState);
+	vMask = v128::CompareGE(vPeak, rEnvelopeState);
+	rEnvelopeState = v128::Select(vReleaseState, vPeak, vMask);
+	const v128 vEnv2 = rEnvelopeState;
 
-	v128 envelopeOutput_xzxz = VMrgXY( envelopeOutput[0], envelopeOutput[2] );
-	v128 envelopeOutput_ywyw = VMrgXY( envelopeOutput[1], envelopeOutput[3] );
-	v128 envelopeOutput_xyzw = VMrgXY( envelopeOutput_xzxz, envelopeOutput_ywyw );
+	// Step 3
+	vPeak = v128::Splat<3>(vPeaks);
+	vReleaseState = rEnvelopeState;
+	m_ReleaseEnvelope.Run(vPeak, vReleaseState);
+	vMask = v128::CompareGE(vPeak, rEnvelopeState);
+	rEnvelopeState = v128::Select(vReleaseState, vPeak, vMask);
+	const v128 vEnv3 = rEnvelopeState;
 
-	// transfer function
-	v128 gainReduction = VDivf( threshold_v128, envelopeOutput_xyzw );
+	// Pack envelope outputs: [env0, env1, env2, env3]
+	const v128 v01 = v128::MergeLow(vEnv0, vEnv1);					// [e0, e1, e0, e1]
+	const v128 v23 = v128::MergeLow(vEnv2, vEnv3);					// [e2, e3, e2, e3]
+	const v128 vEnvelope = v128::Shuffle2<0, 1, 0, 1>(v01, v23);	// [e0, e1, e2, e3]
 
-	return gainReduction;
+	return v128::Div(vThreshold, vEnvelope);
 }
-*/
