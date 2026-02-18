@@ -18,3 +18,5 @@ uint64 FByteSwap64(uint64 Value);
 uint32 FBitScanForward32(uint32 Mask);
 // Bitscan backward
 uint32 FBitScanReverse32(uint32 Mask);
+// Count number of set bits (population count)
+uint32 FPopCount32(uint32 Value);
