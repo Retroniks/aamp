@@ -65,6 +65,130 @@ namespace v128Util
 	}
 
 	// ----------------------------------------------------------------
+	// Function:	ExpEst
+	// Description:	Polynomial estimate of exp(x) (cephes-based, ~3 terms,
+	//				single precision). Valid for x in [-88.37, +88.37],
+	//				clamped outside this range
+	// ----------------------------------------------------------------
+	F_INLINE v128 ExpEst(v128 x)
+	{
+		const v128 ExpHi    = v128::Scalar(88.3762626647949f);
+		const v128 ExpLo    = v128::Scalar(-88.3762626647949f);
+		const v128 Log2E    = v128::Scalar(1.44269504088896341f);
+		const v128 ExpC1    = v128::Scalar(0.693359375f);
+		const v128 ExpC2    = v128::Scalar(-2.12194440e-4f);
+		const v128 Half     = v128::Scalar(0.5f);
+		const v128 One      = v128::Scalar(1.0f);
+		const v128 P0       = v128::Scalar(1.9875691500E-4f);
+		const v128 P4       = v128::Scalar(1.6666665459E-1f);
+		const v128 P5       = v128::Scalar(5.0000001201E-1f);
+		const v128 Bias     = v128::Scalar_i32(0x7f);
+
+		x = v128::Clamp(x, ExpLo, ExpHi);
+
+		// Express exp(x) as exp(g + n*log(2))
+		v128 Fx = v128::MulAdd(x, Log2E, Half);
+
+		// Floor via truncate + compare
+		v128 Tmp = v128::Cast_f32(v128::Cast_i32(Fx));
+		v128 Mask = v128::CompareG(Tmp, Fx);
+		Mask = v128::And(Mask, One);
+		Fx = v128::Sub(Tmp, Mask);
+
+		// Extended precision subtraction of n*log(2)
+		x = v128::Sub(x, v128::Mul(Fx, ExpC1));
+		x = v128::Sub(x, v128::Mul(Fx, ExpC2));
+
+		const v128 Z = v128::Mul(x, x);
+
+		// Evaluate polynomial (reduced 3-term)
+		v128 Y = v128::MulAdd(P0, x, P4);
+		Y = v128::MulAdd(Y, x, P5);
+		Y = v128::MulAdd(Y, Z, x);
+		Y = v128::Add(Y, One);
+
+		// Build 2^n by shifting integer exponent into float format
+		const v128 Pow2n = v128::ShiftLeft_i32<23>(v128::Add_i32(v128::Cast_i32(Fx), Bias));
+		return v128::Mul(Y, Pow2n);
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	LogEst
+	// Description:	Polynomial estimate of log(x) (cephes-based, ~3 terms,
+	//				single precision). Returns NaN for x <= 0
+	// ----------------------------------------------------------------
+	F_INLINE v128 LogEst(v128 x)
+	{
+		const v128 One        = v128::Scalar(1.0f);
+		const v128 Half       = v128::Scalar(0.5f);
+		const v128 SqrtHalf   = v128::Scalar(0.707106781186547524f);
+		const v128 LogP0      = v128::Scalar(7.0376836292E-2f);
+		const v128 LogP7      = v128::Scalar(-2.4999993993E-1f);
+		const v128 LogP8      = v128::Scalar(3.3333331174E-1f);
+		const v128 LogQ1      = v128::Scalar(-2.12194440e-4f);
+		const v128 LogQ2      = v128::Scalar(0.693359375f);
+		const v128 MinNormPos = v128::Scalar_i32(0x00800000);
+		const v128 InvMantMsk = v128::Scalar_i32(~0x7f800000);
+		const v128 Bias       = v128::Scalar_i32(0x7f);
+
+		const v128 InvalidMask = v128::CompareLE(x, v128::Zero());
+
+		// Cut off denormals
+		x = v128::Max(x, MinNormPos);
+
+		// Extract exponent
+		v128 E = v128::Cast_f32(v128::Sub_i32(v128::ShiftRight_i32<23>(x), Bias));
+		E = v128::Add(E, One);
+
+		// Keep only the fractional part, set exponent to 0 -> range [0.5, 1)
+		x = v128::Or(v128::And(x, InvMantMsk), Half);
+
+		// If x < sqrt(0.5), adjust
+		const v128 Mask = v128::CompareL(x, SqrtHalf);
+		const v128 Tmp = v128::And(x, Mask);
+		x = v128::Sub(x, One);
+		E = v128::Sub(E, v128::And(One, Mask));
+		x = v128::Add(x, Tmp);
+
+		const v128 Z = v128::Mul(x, x);
+
+		// Evaluate polynomial (reduced 3-term)
+		v128 Y = v128::MulAdd(LogP0, x, LogP7);
+		Y = v128::MulAdd(Y, x, LogP8);
+		Y = v128::Mul(Y, x);
+		Y = v128::Mul(Y, Z);
+
+		Y = v128::MulAdd(E, LogQ1, Y);
+		Y = v128::Sub(Y, v128::Mul(Z, Half));
+
+		x = v128::Add(x, Y);
+		x = v128::MulAdd(E, LogQ2, x);
+
+		// Negative arg -> NaN (set all bits)
+		return v128::Or(x, InvalidMask);
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	Exp2Est
+	// Description:	Polynomial estimate of exp2(x) = 2^x
+	// ----------------------------------------------------------------
+	F_INLINE v128 Exp2Est(const v128 x)
+	{
+		const v128 Log2 = v128::Scalar(0.6931471805599f); // log(2)
+		return ExpEst(v128::Mul(x, Log2));
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	Log2Est
+	// Description:	Polynomial estimate of log2(x)
+	// ----------------------------------------------------------------
+	F_INLINE v128 Log2Est(const v128 x)
+	{
+		const v128 Log2E = v128::Scalar(1.44269504088896341f); // 1/log(2)
+		return v128::Mul(LogEst(x), Log2E);
+	}
+
+	// ----------------------------------------------------------------
 	// Function:	Transpose
 	// Description:	Transposes a 4x4 matrix represented by four v128 vectors
 	//				Can be used for both row-major and column-major matrices
