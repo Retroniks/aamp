@@ -507,6 +507,32 @@ F_NOINLINE static int UnitTest_v128()
 	if (!IsEqual(Temp, ivec4(0x02010000, 0x06050403, 0x0A090807, 0x0E0D0C0B)))
 		return __LINE__;
 
+	// ShiftLeft_i32
+	Temp = v128::ShiftLeft_i32<1>(v128::Load_i32(1, 2, 3, 4));
+	if (!IsEqual(Temp, ivec4(2, 4, 6, 8)))
+		return __LINE__;
+	Temp = v128::ShiftLeft_i32<4>(v128::Load_i32(1, 2, 3, 4));
+	if (!IsEqual(Temp, ivec4(16, 32, 48, 64)))
+		return __LINE__;
+	Temp = v128::ShiftLeft_i32<23>(v128::Load_i32(0, 1, 127, 255));
+	if (!IsEqual(Temp, ivec4(0, 1 << 23, 127 << 23, 255 << 23)))
+		return __LINE__;
+
+	// ShiftRight_i32 (logical / unsigned)
+	Temp = v128::ShiftRight_i32<1>(v128::Load_i32(2, 4, 6, 8));
+	if (!IsEqual(Temp, ivec4(1, 2, 3, 4)))
+		return __LINE__;
+	Temp = v128::ShiftRight_i32<4>(v128::Load_i32(16, 32, 48, 64));
+	if (!IsEqual(Temp, ivec4(1, 2, 3, 4)))
+		return __LINE__;
+	Temp = v128::ShiftRight_i32<23>(v128::Load_i32(1 << 23, 127 << 23, 255 << 23, 0));
+	if (!IsEqual(Temp, ivec4(1, 127, 255, 0)))
+		return __LINE__;
+	// Logical (unsigned) shift: high bit should not sign-extend
+	Temp = v128::ShiftRight_i32<1>(v128::Load_i32(-1, -2, int32(0x80000000u), int32(0xFFFFFFFFu)));
+	if (!IsEqual(Temp, ivec4(int32(0x7FFFFFFFu), int32(0x7FFFFFFFu), int32(0x40000000), int32(0x7FFFFFFFu))))
+		return __LINE__;
+
 	// Select (runtime mask)
 	Temp = v128::Select(v128::Load(1.0f, 2.0f, 3.0f, 4.0f), v128::Load(10.0f, 20.0f, 30.0f, 40.0f), v128::Load_i32(0, -1, 0, -1));
 	if (!IsEqual(Temp, vec4(1.0f, 20.0f, 3.0f, 40.0f)))
@@ -546,17 +572,9 @@ F_NOINLINE static int UnitTest_v128()
 
 	// v128Util
 
-	// Cross3
-	Temp = v128Util::Cross3(v128::Load(1.0f, 0.0f, 0.0f, 8.0f), v128::Load(0.0f, 1.0f, 0.0f, 4.0f));
-	if (!IsEqual(Temp, vec4(0.0f, 0.0f, 1.0f, 0.0f)))
-		return __LINE__;
-	Temp = v128Util::Cross3(v128::Load(1.0f, 2.0f, 3.0f, -1.0f), v128::Load(4.0f, 5.0f, 6.0f, 2.0f));
-	if (!IsEqual(Temp, vec4(-3.0f, 6.0f, -3.0f, 0.0f)))
-		return __LINE__;
-
-	// Normalize3
-	Temp = v128Util::Normalize3(v128::Load(3.0f, 0.0f, 4.0f, 99.0f));
-	if (!IsEqual(Temp, vec4(0.6f, 0.0f, 0.8f, 99.0f)))
+	// HSum3
+	Temp = v128Util::HSum3(v128::Load(1.0f, 2.0f, 3.0f, 100.0f));
+	if (!IsEqual(Temp, vec4(6.0f)))
 		return __LINE__;
 
 	// Normalize
@@ -567,15 +585,171 @@ F_NOINLINE static int UnitTest_v128()
 			return __LINE__;
 	}
 
+	// Normalize3
+	Temp = v128Util::Normalize3(v128::Load(3.0f, 0.0f, 4.0f, 99.0f));
+	if (!IsEqual(Temp, vec4(0.6f, 0.0f, 0.8f, 99.0f)))
+		return __LINE__;
+
 	// NormalizeW
 	Temp = v128Util::NormalizeW(v128::Load(2.0f, 4.0f, 6.0f, 2.0f));
 	if (!IsEqual(Temp, vec4(1.0f, 2.0f, 3.0f, 1.0f)))
 		return __LINE__;
 
-	// HSum3
-	Temp = v128Util::HSum3(v128::Load(1.0f, 2.0f, 3.0f, 100.0f));
-	if (!IsEqual(Temp, vec4(6.0f)))
+	// Cross3
+	Temp = v128Util::Cross3(v128::Load(1.0f, 0.0f, 0.0f, 8.0f), v128::Load(0.0f, 1.0f, 0.0f, 4.0f));
+	if (!IsEqual(Temp, vec4(0.0f, 0.0f, 1.0f, 0.0f)))
 		return __LINE__;
+	Temp = v128Util::Cross3(v128::Load(1.0f, 2.0f, 3.0f, -1.0f), v128::Load(4.0f, 5.0f, 6.0f, 2.0f));
+	if (!IsEqual(Temp, vec4(-3.0f, 6.0f, -3.0f, 0.0f)))
+		return __LINE__;
+
+	// ExpEst
+	{
+		const float32 Tol = 1e-4f;
+
+		// exp(0) = 1
+		Temp = v128Util::ExpEst(v128::Zero());
+		if (FMath::Abs(v128::Extract<0>(Temp) - 1.0f) > Tol)
+			return __LINE__;
+
+		// exp(1) = e
+		Temp = v128Util::ExpEst(v128::Scalar(1.0f));
+		if (FMath::Abs(v128::Extract<0>(Temp) - 2.71828182845f) > Tol)
+			return __LINE__;
+
+		// exp(-1) = 1/e
+		Temp = v128Util::ExpEst(v128::Scalar(-1.0f));
+		if (FMath::Abs(v128::Extract<0>(Temp) - 0.36787944117f) > Tol)
+			return __LINE__;
+
+		// Four different values
+		Temp = v128Util::ExpEst(v128::Load(0.0f, 1.0f, -1.0f, 2.0f));
+		if (FMath::Abs(v128::Extract<0>(Temp) - 1.0f) > Tol)
+			return __LINE__;
+		if (FMath::Abs(v128::Extract<1>(Temp) - 2.71828182845f) > Tol)
+			return __LINE__;
+		if (FMath::Abs(v128::Extract<2>(Temp) - 0.36787944117f) > Tol)
+			return __LINE__;
+		if (FMath::Abs(v128::Extract<3>(Temp) - 7.38905609893f) > Tol)
+			return __LINE__;
+
+		// Clamping: large positive
+		Temp = v128Util::ExpEst(v128::Scalar(100.0f));
+		if (v128::Extract<0>(Temp) < 1e30f)
+			return __LINE__;
+
+		// Clamping: large negative -> near zero
+		Temp = v128Util::ExpEst(v128::Scalar(-100.0f));
+		if (v128::Extract<0>(Temp) > 1e-30f)
+			return __LINE__;
+	}
+
+	// LogEst
+	{
+		const float32 Tol = 1e-4f;
+
+		// log(1) = 0
+		Temp = v128Util::LogEst(v128::Scalar(1.0f));
+		if (FMath::Abs(v128::Extract<0>(Temp)) > Tol)
+			return __LINE__;
+
+		// log(e) = 1
+		Temp = v128Util::LogEst(v128::Scalar(2.71828182845f));
+		if (FMath::Abs(v128::Extract<0>(Temp) - 1.0f) > Tol)
+			return __LINE__;
+
+		// log(0.5)
+		Temp = v128Util::LogEst(v128::Scalar(0.5f));
+		if (FMath::Abs(v128::Extract<0>(Temp) - (-0.69314718056f)) > Tol)
+			return __LINE__;
+
+		// Four different values
+		Temp = v128Util::LogEst(v128::Load(1.0f, 2.71828182845f, 10.0f, 0.1f));
+		if (FMath::Abs(v128::Extract<0>(Temp) - 0.0f) > Tol)
+			return __LINE__;
+		if (FMath::Abs(v128::Extract<1>(Temp) - 1.0f) > Tol)
+			return __LINE__;
+		if (FMath::Abs(v128::Extract<2>(Temp) - 2.30258509299f) > Tol)
+			return __LINE__;
+		if (FMath::Abs(v128::Extract<3>(Temp) - (-2.30258509299f)) > Tol)
+			return __LINE__;
+	}
+
+	// Exp2Est
+	{
+		const float32 Tol = 1e-4f;
+
+		// 2^0 = 1
+		Temp = v128Util::Exp2Est(v128::Zero());
+		if (FMath::Abs(v128::Extract<0>(Temp) - 1.0f) > Tol)
+			return __LINE__;
+
+		// 2^1 = 2
+		Temp = v128Util::Exp2Est(v128::Scalar(1.0f));
+		if (FMath::Abs(v128::Extract<0>(Temp) - 2.0f) > Tol)
+			return __LINE__;
+
+		// 2^10 = 1024
+		Temp = v128Util::Exp2Est(v128::Scalar(10.0f));
+		if (FMath::Abs(v128::Extract<0>(Temp) - 1024.0f) > 0.1f)
+			return __LINE__;
+
+		// Four different values
+		Temp = v128Util::Exp2Est(v128::Load(0.0f, 1.0f, -1.0f, 3.0f));
+		if (FMath::Abs(v128::Extract<0>(Temp) - 1.0f) > Tol)
+			return __LINE__;
+		if (FMath::Abs(v128::Extract<1>(Temp) - 2.0f) > Tol)
+			return __LINE__;
+		if (FMath::Abs(v128::Extract<2>(Temp) - 0.5f) > Tol)
+			return __LINE__;
+		if (FMath::Abs(v128::Extract<3>(Temp) - 8.0f) > Tol)
+			return __LINE__;
+	}
+
+	// Log2Est
+	{
+		const float32 Tol = 1e-4f;
+
+		// log2(1) = 0
+		Temp = v128Util::Log2Est(v128::Scalar(1.0f));
+		if (FMath::Abs(v128::Extract<0>(Temp)) > Tol)
+			return __LINE__;
+
+		// log2(2) = 1
+		Temp = v128Util::Log2Est(v128::Scalar(2.0f));
+		if (FMath::Abs(v128::Extract<0>(Temp) - 1.0f) > Tol)
+			return __LINE__;
+
+		// log2(1024) = 10
+		Temp = v128Util::Log2Est(v128::Scalar(1024.0f));
+		if (FMath::Abs(v128::Extract<0>(Temp) - 10.0f) > Tol)
+			return __LINE__;
+
+		// Four different values
+		Temp = v128Util::Log2Est(v128::Load(1.0f, 2.0f, 4.0f, 8.0f));
+		if (FMath::Abs(v128::Extract<0>(Temp) - 0.0f) > Tol)
+			return __LINE__;
+		if (FMath::Abs(v128::Extract<1>(Temp) - 1.0f) > Tol)
+			return __LINE__;
+		if (FMath::Abs(v128::Extract<2>(Temp) - 2.0f) > Tol)
+			return __LINE__;
+		if (FMath::Abs(v128::Extract<3>(Temp) - 3.0f) > Tol)
+			return __LINE__;
+	}
+
+	// Roundtrip: exp(log(x)) ~ x
+	{
+		const float32 Tol = 1e-3f;
+		Temp = v128Util::ExpEst(v128Util::LogEst(v128::Load(0.5f, 1.0f, 5.0f, 100.0f)));
+		if (FMath::Abs(v128::Extract<0>(Temp) - 0.5f) > Tol)
+			return __LINE__;
+		if (FMath::Abs(v128::Extract<1>(Temp) - 1.0f) > Tol)
+			return __LINE__;
+		if (FMath::Abs(v128::Extract<2>(Temp) - 5.0f) > Tol * 5.0f)
+			return __LINE__;
+		if (FMath::Abs(v128::Extract<3>(Temp) - 100.0f) > Tol * 100.0f)
+			return __LINE__;
+	}
 
 	// Transpose (4x4 matrix transpose)
 	{
