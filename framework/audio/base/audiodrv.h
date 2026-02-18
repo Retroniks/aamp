@@ -8,12 +8,12 @@
 
 #include <framework/base/container/string.h>
 #include <framework/audio/base/mixer/mixer.h>
+#include <framework/audio/base/audioconstants.h>
 #include <framework/driver/devicedriver.h>
 
 // Constants
 inline constexpr int F_AUDIO_DEFAULT_API	= -1;
 inline constexpr int F_AUDIO_DEFAULT_RATE	= 0;
-inline constexpr int F_AUDIO_MAX_CHANNELS	= 2;
 
 // ----------------------------------------------------------------
 // Struct:		FAudioApiInfo
