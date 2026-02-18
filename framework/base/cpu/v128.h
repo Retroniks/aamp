@@ -1228,6 +1228,34 @@ public:
 #endif
 	}
 
+	// Shift each 32-bit integer lane left by nBits
+	template <uint nBits>
+	requires (nBits < 32)
+	F_INLINE static v128 ShiftLeft_i32(const v128 v)
+	{
+#if defined F_CPU_SIMD_SSE
+		return _mm_castsi128_ps(_mm_slli_epi32(_mm_castps_si128(v.m), nBits));
+#elif defined F_CPU_SIMD_NEON
+		return vreinterpretq_f32_s32(vshlq_n_s32(vreinterpretq_s32_f32(v.m), nBits));
+#else
+		return v128(v.u.i32[0] << nBits, v.u.i32[1] << nBits, v.u.i32[2] << nBits, v.u.i32[3] << nBits);
+#endif
+	}
+
+	// Shift each 32-bit integer lane right by nBits (logical / unsigned)
+	template <uint nBits>
+	requires (nBits < 32)
+	F_INLINE static v128 ShiftRight_i32(const v128 v)
+	{
+#if defined F_CPU_SIMD_SSE
+		return _mm_castsi128_ps(_mm_srli_epi32(_mm_castps_si128(v.m), nBits));
+#elif defined F_CPU_SIMD_NEON
+		return vreinterpretq_f32_u32(vshrq_n_u32(vreinterpretq_u32_f32(v.m), nBits));
+#else
+		return v128(int32(uint32(v.u.i32[0]) >> nBits), int32(uint32(v.u.i32[1]) >> nBits), int32(uint32(v.u.i32[2]) >> nBits), int32(uint32(v.u.i32[3]) >> nBits));
+#endif
+	}
+
 	// Select elements from v0 or v1 based on Mask (MSB of each component)
 	// vMask is typically the result of a Comparison (0xFFFFFFFF or 0x00000000)
 	F_INLINE static v128 Select(const v128 v0, const v128 v1, const v128 Mask)
@@ -1333,6 +1361,7 @@ public:
 		return v128(float32(v.u.i32[0]), float32(v.u.i32[1]), float32(v.u.i32[2]), float32(v.u.i32[3]));
 #endif
 	}
+
 };
 
 } // End of namespace
