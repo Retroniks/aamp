@@ -13,7 +13,7 @@
 // Function:	FMixerDSP_StateFilter
 // Description: N/A
 // ----------------------------------------------------------------
-FMixerDSP_StateVariableFilter::FMixerDSP_StateVariableFilter(LFilter Filter, fp32 Frequency, fp32 Q)
+FMixerDSP_StateVariableFilter::FMixerDSP_StateVariableFilter(LFilter Filter, float32 Frequency, float32 Q)
 {
 	Reset();
 	SetQ(Q);
@@ -36,14 +36,14 @@ void FMixerDSP_StateVariableFilter::Reset()
 // ----------------------------------------------------------------
 void FMixerDSP_StateVariableFilter::SetFilter(LFilter Filter)
 {
-	m_iSelectedOutput = int(Filter);
+	m_Filter = Filter;
 }
 
 // ----------------------------------------------------------------
 // Function:	SetFrequency
 // Description: N/A
 // ----------------------------------------------------------------
-void FMixerDSP_StateVariableFilter::SetFrequency(fp32 Frequency)
+void FMixerDSP_StateVariableFilter::SetFrequency(float32 Frequency)
 {
 	m_Frequency = Frequency;
 	m_kF = -1.0f;
@@ -53,7 +53,7 @@ void FMixerDSP_StateVariableFilter::SetFrequency(fp32 Frequency)
 // Function:	SetResonance
 // Description: N/A
 // ----------------------------------------------------------------
-void FMixerDSP_StateVariableFilter::SetQ(fp32 Q)
+void FMixerDSP_StateVariableFilter::SetQ(float32 Q)
 {
 	m_kQ = Q;
 }
@@ -79,15 +79,15 @@ void FMixerDSP_StateVariableFilter::Process(const FAudioMixInfo& Context)
 
 	const auto kF = m_kF;
 	const auto kQ = m_kQ;
-	const auto iSelectedOutput = m_iSelectedOutput;
+	const auto iSelectedOutput = uint(m_Filter);
 
-	for (int i = 0, c = 0; i < Context.m_nSamples; i++, c++)
+	for (uint i = 0, c = 0; i < Context.m_nSamples; i++, c++)
 	{
 		if (c == Context.m_nChannels)
 			c = 0;
 
 		LState& rState = m_States[c];
-		fp32& rSample = Context.m_pBuffer[i];
+		float32& rSample = Context.m_pBuffer[i];
 
 		for (int j = 0; j < STATE_FILTER_OVERSAMPLING; j++)
 		{
@@ -97,7 +97,7 @@ void FMixerDSP_StateVariableFilter::Process(const FAudioMixInfo& Context)
 			rState.m_Notch = rState.m_High + rState.m_Low;
 		}
 
-		rSample = ((fp32*)&rState)[iSelectedOutput];
+		rSample = ((float32*)&rState)[iSelectedOutput];
 	}
 }
 
@@ -108,5 +108,5 @@ void FMixerDSP_StateVariableFilter::Process(const FAudioMixInfo& Context)
 void FMixerDSP_StateVariableFilter::Recalculate(const FAudioMixInfo& Context)
 {
 	F_ASSERT(Context.m_SampleRate > 0);
-	m_kF = 2.0f * FMath::Sin(FMath::PI * m_Frequency / (Context.m_SampleRate * STATE_FILTER_OVERSAMPLING));
+	m_kF = 2.0f * FMath::Sin(FMath::Numbers<float32>::PI * m_Frequency / (Context.m_SampleRate * STATE_FILTER_OVERSAMPLING));
 }

@@ -7,6 +7,7 @@
 #pragma once
 
 #include <framework/base/container/array.h>
+#include <framework/base/types/sharedptr.h>
 #include <framework/audio/base/mixer/dsp.h>
 
 // ----------------------------------------------------------------
@@ -20,9 +21,9 @@ public:
 	void AddDSP(const FSharedPtr<FMixerDSP>& DSP);
 
 	// Reset
-	virtual void Reset(const FAudioMixInfo&);
+	virtual void Reset(const FAudioMixInfo&) override final;
 	// Process buffer
-	virtual void Process(const FAudioMixInfo&);
+	virtual void Process(const FAudioMixInfo&) override final;
 
 private:
 	FArray<FSharedPtr<FMixerDSP>> m_Chain;

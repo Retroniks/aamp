@@ -6,7 +6,8 @@
 
 #pragma once
 
-#include <framework/audio/base/audiodrv.h>
+#include <framework/base/base.h>
+#include <framework/audio/base/audioconstants.h>
 #include <framework/audio/base/mixer/dsp.h>
 
 // ----------------------------------------------------------------
@@ -24,31 +25,36 @@ public:
 		NOTCH
 	};
 
-	FMixerDSP_StateVariableFilter(LFilter Filter, fp32 Frequency, fp32 Q = 1.4142f);
+	FMixerDSP_StateVariableFilter(LFilter Filter, float32 Frequency, float32 Q = 1.4142f);
+	~FMixerDSP_StateVariableFilter() = default;
 
+	// Reset filter state for all channels
 	void Reset();
+	// Set filter type (lowpass, highpass, bandpass, notch)
 	void SetFilter(LFilter);
-	void SetFrequency(fp32);
-	void SetQ(fp32);
+	// Set cutoff frequency in Hz
+	void SetFrequency(float32);
+	// Set resonance (Q factor, typically 0.5 to 10.0)
+	void SetQ(float32);
 
 	// Reset
-	virtual void Reset(const FAudioMixInfo&) override;
+	virtual void Reset(const FAudioMixInfo&) override final;
 	// Process buffer
-	virtual void Process(const FAudioMixInfo&) override;
+	virtual void Process(const FAudioMixInfo&) override final;
 
 private:
 	void Recalculate(const FAudioMixInfo&);
 
 	struct LState
 	{
-		fp32 m_Low;
-		fp32 m_High;
-		fp32 m_Band;
-		fp32 m_Notch;
+		float32 m_Low;
+		float32 m_High;
+		float32 m_Band;
+		float32 m_Notch;
 	} m_States[F_AUDIO_MAX_CHANNELS];
 
-	fp32 m_Frequency = 0.0f;
-	fp32 m_kF = 0.0f;
-	fp32 m_kQ = 0.0f;
-	int8 m_iSelectedOutput = 0;
+	LFilter m_Filter = LFilter::LOWPASS;
+	float32 m_Frequency = 0.0f;
+	float32 m_kF = 0.0f;
+	float32 m_kQ = 0.0f;
 };
