@@ -6,36 +6,68 @@
 
 #pragma once
 
-#include <framework/audio/base/mixer/mixer.h>
+#include <framework/base/math/math.h>
+#include <framework/audio/base/audioconstants.h>
+#include <framework/audio/base/mixer/dsp.h>
 
-/*
 // ----------------------------------------------------------------
 // Class:		FMixerDSP_Chorus
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FMixerDSP_Chorus : public FMixerDSP
 {
 public:
-	FMixerDSP_Chorus(FAudioDriver*, int Delay = 30, int Depth = 5, int Rate = 5000);  // In milliseconds
+	struct LParameters
+	{
+		float32 m_DelayMs;		// Base delay time in milliseconds (must be > 0, and > DepthMs)
+		float32 m_DepthMs;		// Modulation depth in milliseconds (must be > 0, and < DelayMs)
+		float32 m_RateHz;		// LFO rate in Hz (must be > 0)
+		float32 m_Feedback;		// Feedback amount [0, 1)
+		float32 m_Wet;			// Wet mix [0, 1]
+		float32 m_Dry;			// Dry mix [0, 1]
+	};
+
+	FMixerDSP_Chorus();
 	~FMixerDSP_Chorus();
 
-	void	Reset();
-	void	Process(int32 Input, int32& rOutput);
-	void	Process(int32 InputL, int32 InputR, int32& rOutputL, int32& rOutputR);
-	bool	IsDone(int Position, int Length) { return true; }
+	// Apply parameters
+	void ApplyParameters(const LParameters& Parameters);
+	// Returns current parameters
+	const LParameters& GetParameters() const { return m_Parameters; }
+
+	// Reset
+	virtual void Reset(const FAudioMixInfo&) override final;
+	// Process buffer
+	virtual void Process(const FAudioMixInfo&) override final;
 
 private:
-	// Sweep
-	int32	m_BufferDepth;
+	void AllocateBuffers();
+	void FreeBuffers();
+	void RecalculateLFO();
 
-	uint8*	m_pSinTable;
-	int32	m_SinTableIndex;
-	int32	m_SinTableLength;
-	int32	m_SinStereoSeparation;
+private:
+	static constexpr int ms_SinTableSize = 1024;
+	F_ASSERT_STATIC(FMath::IsPowerOfTwo(ms_SinTableSize));
 
-	// Buffers
-	int32	m_BufferIndex;
-	int32	m_BufferSize;
-	int32*	m_pBuffers[2];
+	// LFO sine table (normalized -1 to +1)
+	float32 m_aSinTable[ms_SinTableSize];
+
+	// LFO state
+	float32 m_aLFOPhase[2];			// Phase for left/right channels [0, 1]
+	float32 m_LFOPhaseIncrement;	// Phase increment per sample
+
+	// Delay buffers (stereo)
+	float32* m_pDelayBuffers[2];
+	int m_DelayBufferSize;
+	int m_WriteIndex;
+
+	// Derived parameters (in samples)
+	float32 m_DelaySamples;
+	float32 m_DepthSamples;
+
+	// Current sample rate
+	uint32 m_SampleRate;
+
+	// Parameters
+	LParameters m_Parameters;
 };
-*/

@@ -4,46 +4,33 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/audio/base/mixer/mixer.h>
 #include "dsp_chorus.h"
 
-/*
+static constexpr float32 F_CHORUS_STEREO_PHASE = 0.25f;	// 90 degrees phase offset
+
 // ----------------------------------------------------------------
 // Function:	FMixerDSP_Chorus
 // Description: N/A
 // ----------------------------------------------------------------
-FMixerDSP_Chorus::FMixerDSP_Chorus(FAudioDriver* pAudioDriver, int Delay, int Depth, int Rate) : CMixerDSP(pAudioDriver)
+FMixerDSP_Chorus::FMixerDSP_Chorus()
+	: m_LFOPhaseIncrement(0.0f)
+	, m_DelayBufferSize(0)
+	, m_WriteIndex(0)
+	, m_DelaySamples(0.0f)
+	, m_DepthSamples(0.0f)
+	, m_SampleRate(0)
+	, m_Parameters{ 25.0f, 5.0f, 0.25f, 0.2f, 0.4f, 1.0f }
 {
-	F_ASSERT(Depth < Delay);
+	m_pDelayBuffers[0] = nullptr;
+	m_pDelayBuffers[1] = nullptr;
 
-	m_BufferIndex = 0;
-	m_pBuffers[0] = nullptr;
-	m_pBuffers[1] = nullptr;
+	m_aLFOPhase[0] = 0.0f;
+	m_aLFOPhase[1] = F_CHORUS_STEREO_PHASE;	// 90 degree phase offset for stereo width
 
-	int MaxDelay = Delay + Depth;
-
-	// Create FMath::Sin( Table
-	m_SinTableIndex = 0;
-	m_SinTableLength = m_pAudioDriver->GetFramesFromTime(Rate);
-	m_SinStereoSeparation = m_SinTableLength >> 2; // Offset channel 2 by Pi/2 in stereo mode
-	m_pSinTable = new uint8 [m_SinTableLength];
-
-	for (int i = 0; i < m_SinTableLength; i++)
-		m_pSinTable[i] = uint8(255 * FMath::Abs(FMath::Sin((FP32_PI2 * i / m_SinTableLength)));
-
-	// Allocate
-	m_BufferSize = m_pAudioDriver->GetFramesFromTime(MaxDelay);
-	m_BufferDepth = m_pAudioDriver->GetFramesFromTime(Depth);
-
-	if (m_pAudioDriver->GetFormat() == AD_FMT_STEREO)
-	{
-		m_pBuffers[0] = new int32 [m_BufferSize];
-		m_pBuffers[1] = new int32 [m_BufferSize];
-
-		FMemZero(m_pBuffers[0], 4 * m_BufferSize);
-		FMemZero(m_pBuffers[1], 4 * m_BufferSize);
-	}
-	else
-		F_BREAKPOINT;
+	// Build sine table normalized to [-1, 1]
+	for (int i = 0; i < ms_SinTableSize; i++)
+		m_aSinTable[i] = FMath::Sin(FMath::Numbers<float32>::PI_TWO * float32(i) / float32(ms_SinTableSize));
 }
 
 // ----------------------------------------------------------------
@@ -52,35 +39,184 @@ FMixerDSP_Chorus::FMixerDSP_Chorus(FAudioDriver* pAudioDriver, int Delay, int De
 // ----------------------------------------------------------------
 FMixerDSP_Chorus::~FMixerDSP_Chorus()
 {
-	F_SAFEARRAYDELETE(m_pBuffers[0]);
-	F_SAFEARRAYDELETE(m_pBuffers[1]);
-	F_SAFEARRAYDELETE(m_pSinTable);
+	FreeBuffers();
+}
+
+// ----------------------------------------------------------------
+// Function:	ApplyParameters
+// Description: N/A
+// ----------------------------------------------------------------
+void FMixerDSP_Chorus::ApplyParameters(const LParameters& Parameters)
+{
+	F_ASSERT(Parameters.m_DelayMs > 0.0f);
+	F_ASSERT(Parameters.m_DepthMs > 0.0f);
+	F_ASSERT(Parameters.m_DepthMs < Parameters.m_DelayMs);
+	F_ASSERT(Parameters.m_RateHz > 0.0f);
+	F_ASSERT(Parameters.m_Feedback >= 0.0f && Parameters.m_Feedback < 1.0f);
+
+	m_Parameters = Parameters;
+	m_Parameters.m_Wet = FClamp01(Parameters.m_Wet);
+	m_Parameters.m_Dry = FClamp01(Parameters.m_Dry);
+
+	if (m_SampleRate > 0)
+	{
+		const int RequiredSize = int(((m_Parameters.m_DelayMs + m_Parameters.m_DepthMs) / 1000.0f) * float32(m_SampleRate)) + 2;
+
+		if (RequiredSize > m_DelayBufferSize)
+		{
+			m_DelayBufferSize = RequiredSize;
+			m_WriteIndex = 0;
+			m_aLFOPhase[0] = 0.0f;
+			m_aLFOPhase[1] = F_CHORUS_STEREO_PHASE;
+
+			AllocateBuffers();
+		}
+
+		m_DelaySamples = (m_Parameters.m_DelayMs / 1000.0f) * float32(m_SampleRate);
+		m_DepthSamples = (m_Parameters.m_DepthMs / 1000.0f) * float32(m_SampleRate);
+
+		RecalculateLFO();
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	RecalculateLFO
+// Description: N/A
+// ----------------------------------------------------------------
+void FMixerDSP_Chorus::RecalculateLFO()
+{
+	F_ASSERT(m_SampleRate > 0);
+	m_LFOPhaseIncrement = m_Parameters.m_RateHz / float32(m_SampleRate);
+}
+
+// ----------------------------------------------------------------
+// Function:	Reset
+// Description: N/A
+// ----------------------------------------------------------------
+void FMixerDSP_Chorus::Reset(const FAudioMixInfo& Context)
+{
+	m_SampleRate = Context.m_SampleRate;
+	m_DelayBufferSize = int(((m_Parameters.m_DelayMs + m_Parameters.m_DepthMs) / 1000.0f) * float32(m_SampleRate)) + 2;
+
+	AllocateBuffers();
+
+	// Reset write index and LFO phases
+	m_WriteIndex = 0;
+	m_aLFOPhase[0] = 0.0f;
+	m_aLFOPhase[1] = F_CHORUS_STEREO_PHASE;
+
+	// Recalculate derived parameters
+	m_DelaySamples = (m_Parameters.m_DelayMs / 1000.0f) * float32(m_SampleRate);
+	m_DepthSamples = (m_Parameters.m_DepthMs / 1000.0f) * float32(m_SampleRate);
+
+	RecalculateLFO();
+}
+
+// ----------------------------------------------------------------
+// Function:	AllocateBuffers
+// Description: N/A
+// ----------------------------------------------------------------
+void FMixerDSP_Chorus::AllocateBuffers()
+{
+	F_ASSERT(m_DelayBufferSize > 0);
+
+	FreeBuffers();
+
+	for (int iChannel = 0; iChannel < 2; iChannel++)
+	{
+		m_pDelayBuffers[iChannel] = (float32*)FMemory::AllocAligned(m_DelayBufferSize * sizeof(float32), 16);
+		FMemory::Zero(m_pDelayBuffers[iChannel], m_DelayBufferSize * sizeof(float32));
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	FreeBuffers
+// Description: N/A
+// ----------------------------------------------------------------
+void FMixerDSP_Chorus::FreeBuffers()
+{
+	for (int iChannel = 0; iChannel < 2; iChannel++)
+	{
+		if (m_pDelayBuffers[iChannel])
+		{
+			FMemory::FreeAligned(m_pDelayBuffers[iChannel]);
+			m_pDelayBuffers[iChannel] = nullptr;
+		}
+	}
 }
 
 // ----------------------------------------------------------------
 // Function:	Process
-// Description: N/A
+// Description:	Process interleaved stereo buffer with chorus effect.
+//				Uses linear interpolation for smooth delay modulation.
 // ----------------------------------------------------------------
-void FMixerDSP_Chorus::Process(int32 InputL, int32 InputR, int32& rOutputL, int32& rOutputR)
+void FMixerDSP_Chorus::Process(const FAudioMixInfo& Context)
 {
-	int i = m_BufferIndex + (m_pSinTable[m_SinTableIndex] * m_BufferDepth >> 8);
-	int j = m_BufferIndex + (m_pSinTable[(m_SinTableIndex + m_SinStereoSeparation) % m_SinTableLength] * m_BufferDepth >> 8);
+	float32* F_RESTRICT pBuffer = Context.m_pBuffer;
+	const int nFrames = Context.m_nFrames;
+	const int nChannels = Context.m_nChannels;
+    const int DelayBufferSize = m_DelayBufferSize;
 
-	if (i >= m_BufferSize)
-		i -= m_BufferSize;
-	if (j >= m_BufferSize)
-		j -= m_BufferSize;
+	F_ASSERT(nChannels >= 2 && DelayBufferSize > 0 && m_pDelayBuffers[0] != nullptr);
 
-	rOutputL = InputL + m_pBuffers[0][i];
-	rOutputR = InputR + m_pBuffers[1][j];
+	const float32 Wet = m_Parameters.m_Wet;
+	const float32 Dry = m_Parameters.m_Dry;
+	const float32 Feedback = m_Parameters.m_Feedback;
+	const float32 DelaySamples = m_DelaySamples;
+	const float32 DepthSamples = m_DepthSamples;
+	const float32 PhaseInc = m_LFOPhaseIncrement;
 
-	m_pBuffers[0][m_BufferIndex] = InputL;
-	m_pBuffers[1][m_BufferIndex] = InputR;
+	// Verify buffer is large enough for max modulated delay + interpolation neighbor
+	F_ASSERT(DelayBufferSize > int(DelaySamples + DepthSamples) + 1);
 
-	if (++m_BufferIndex >= m_BufferSize)
-		m_BufferIndex = 0;
+	for (int iFrame = 0; iFrame < nFrames; iFrame++)
+	{
+		const int iSample = iFrame * nChannels;
 
-	if (++m_SinTableIndex >= m_SinTableLength)
-		m_SinTableIndex = 0;
+		// Process each channel
+		for (int iChannel = 0; iChannel < 2; iChannel++)
+		{
+			const float32 Input = pBuffer[iSample + iChannel];
+
+			// Read LFO value from sine table with linear interpolation
+			const float32 PhaseFloat = m_aLFOPhase[iChannel] * float32(ms_SinTableSize);
+			const int PhaseInt = int(PhaseFloat);
+			const int Index0 = PhaseInt & (ms_SinTableSize - 1); 
+			const int Index1 = (Index0 + 1) & (ms_SinTableSize - 1);
+
+			// Calculate LFO and modulated delay time
+			const float32 LFO = FMath::Lerp(m_aSinTable[Index0], m_aSinTable[Index1], PhaseFloat - float32(PhaseInt));
+			const float32 ModulatedDelay = DelaySamples + LFO * DepthSamples;
+
+			// Calculate read position with linear interpolation
+			const float32 ReadPosFloat = float32(m_WriteIndex) - ModulatedDelay;
+			const float32 ReadPosFloor = FMath::Floor(ReadPosFloat);
+			const float32 ReadFrac = ReadPosFloat - ReadPosFloor;
+
+			int ReadPos0 = int(ReadPosFloor);
+			if (ReadPos0 < 0)
+				ReadPos0 += DelayBufferSize;
+
+			int ReadPos1 = ReadPos0 + 1;
+            if (ReadPos1 >= DelayBufferSize)
+                ReadPos1 = 0;
+
+			// Read delayed sample with linear interpolation and mix
+			const float32 DelayedSample = FMath::Lerp(m_pDelayBuffers[iChannel][ReadPos0], m_pDelayBuffers[iChannel][ReadPos1], ReadFrac);
+			const float32 Output = Dry * Input + Wet * DelayedSample;
+
+			// Write to delay buffer + feedback
+			m_pDelayBuffers[iChannel][m_WriteIndex] = Input + DelayedSample * Feedback;
+
+			// Write output
+			pBuffer[iSample + iChannel] = Output;
+
+			// Advance LFO phase
+			m_aLFOPhase[iChannel] = FMath::Frac(m_aLFOPhase[iChannel] + PhaseInc);
+		}
+
+		// Advance write index
+		if (++m_WriteIndex >= DelayBufferSize)
+			m_WriteIndex = 0;
+	}
 }
-*/
