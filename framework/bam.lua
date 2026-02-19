@@ -18,11 +18,11 @@ end
 BuildSystem:AddConfig("debug", "buildsystem/config/config_debug.lua")
 BuildSystem:AddConfig("debug-analyze", "buildsystem/config/config_debug_analyze.lua")
 BuildSystem:AddConfig("debug-optimized", "buildsystem/config/config_debug_optimized.lua")
+BuildSystem:AddConfig("sanitize", "buildsystem/config/config_sanitize.lua")
 
 if family == "unix" then
-	BuildSystem:AddConfig("debug-sanitize", "buildsystem/config/config_debug_sanitize.lua")
-	BuildSystem:AddConfig("debug-sanitize-memory", "buildsystem/config/config_debug_sanitize_memory.lua")
-	BuildSystem:AddConfig("debug-sanitize-thread", "buildsystem/config/config_debug_sanitize_thread.lua")
+	BuildSystem:AddConfig("sanitize-memory", "buildsystem/config/config_sanitize_memory.lua")
+	BuildSystem:AddConfig("sanitize-thread", "buildsystem/config/config_sanitize_thread.lua")
 end
 
 BuildSystem:AddConfig("optimized", "buildsystem/config/config_optimized.lua")

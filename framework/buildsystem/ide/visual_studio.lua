@@ -186,8 +186,9 @@ local function GenerateVisualStudioProject(workspace_path, project)
 				local working_directory = project.target_unit:GetWorkingDirectory()
 				vcxproj_xml:Write('<DebuggerFlavor>WindowsLocalDebugger</DebuggerFlavor>')
 				vcxproj_xml:Write('<LocalDebuggerCommand>$(NMakeOutput)</LocalDebuggerCommand>')
-				vcxproj_xml:Write('<LocalDebuggerWorkingDirectory>' .. working_directory .. '</LocalDebuggerWorkingDirectory>')
 				vcxproj_xml:Write('<LocalDebuggerCommandArguments></LocalDebuggerCommandArguments>')
+				vcxproj_xml:Write('<LocalDebuggerEnvironment>PATH=%%PATH%%;%s</LocalDebuggerEnvironment>', table.concat(target.settings.debugger_envs, ";"))
+				vcxproj_xml:Write('<LocalDebuggerWorkingDirectory>%s</LocalDebuggerWorkingDirectory>', working_directory)
 			end
 
 			vcxproj_xml:WriteEndBlock('</PropertyGroup>')

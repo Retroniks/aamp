@@ -114,6 +114,7 @@ function Target:Execute()
 
 	-- Setup toolchain
 	local msvc_path = GetVisualStudioPath(program_files_path, supported_msvc_versions)
+	local debugger_envs = {}
 
 	if use_clang then
 		local llvm_toolchain_path = GetLLVMToolchainPath(msvc_path)
@@ -123,6 +124,8 @@ function Target:Execute()
 		self.settings.cc.exe_cxx = ToQuotedString(PathJoin(llvm_toolchain_bin_path, "clang-cl.exe"))
 		self.settings.lib.exe = ToQuotedString(PathJoin(llvm_toolchain_bin_path, "llvm-lib.exe"))
 		self.settings.link.exe = ToQuotedString(PathJoin(llvm_toolchain_bin_path, "lld-link.exe"))
+
+		table.insert(debugger_envs, PathJoin(llvm_toolchain_path, "x64/lib/clang/20/lib/windows/"))
 	else
 		local msvc_toolchain_path = GetMSVCToolchainPath(msvc_path)
 		local msvc_toolchain_bin_path = PathJoin(msvc_toolchain_path, "bin/HostX64/x64/")
@@ -132,9 +135,13 @@ function Target:Execute()
 		self.settings.lib.exe = ToQuotedString(PathJoin(msvc_toolchain_bin_path, "lib.exe"))
 		self.settings.link.exe = ToQuotedString(PathJoin(msvc_toolchain_bin_path, "link.exe"))
 
-		self.settings.cc.includes:Add(PathJoin(msvc_toolchain_path, "include"))
-		self.settings.link.libpath:Add(PathJoin(msvc_toolchain_path, "lib/x64"))
+		self.settings.cc.includes:Add(PathJoin(msvc_toolchain_path, "include/"))
+		self.settings.link.libpath:Add(PathJoin(msvc_toolchain_path, "lib/x64/"))
+
+		table.insert(debugger_envs, msvc_toolchain_bin_path)
 	end
+
+	rawset(self.settings, "debugger_envs", debugger_envs)
 
 	-- Defines
 	self.settings.cc.defines:Add("F_PLATFORM_WINDOWS=1")
