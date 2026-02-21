@@ -6,13 +6,15 @@
 
 #pragma once
 
+#include <atomic>
+
 struct FAudioMixInfo;
 
 // ----------------------------------------------------------------
 // Class:		FMixerDSP
 // Description: N/A
 // ----------------------------------------------------------------
-class FMixerDSP
+class alignas(16) FMixerDSP
 {
 public:
 	virtual ~FMixerDSP() { }
@@ -21,11 +23,11 @@ public:
 	// Process buffer
 	virtual void Process(const FAudioMixInfo&) pure;
 
-	// Set DSP enabled
-	void SetEnabled(bool bEnabled) { m_bEnabled = bEnabled; }
-	// Returns true if enabled
-	bool IsEnabled() const { return m_bEnabled; }
+    // Set DSP enabled
+    F_INLINE void SetEnabled(bool bEnabled) { m_bEnabled.store(bEnabled, std::memory_order_relaxed); }
+    // Returns true if enabled
+    F_INLINE bool IsEnabled() const { return m_bEnabled.load(std::memory_order_relaxed); }
 
 private:
-	bool m_bEnabled = true;
+    std::atomic<bool> m_bEnabled{ true };
 };

@@ -15,6 +15,7 @@
 FMixerDSP_Limiter::FMixerDSP_Limiter(float32 ThresholddB, float32 ReleaseTime)
 {
 	m_Threshold = FAudioUtil::ConvertdB2Linear(ThresholddB);
+	m_Threshold128 = v128::Scalar(m_Threshold);
 	m_ReleaseTime = ReleaseTime;
 	m_EnvelopeState = m_Threshold;
 }
@@ -30,12 +31,12 @@ void FMixerDSP_Limiter::Reset(const FAudioMixInfo& Context)
 
 // ----------------------------------------------------------------
 // Function:	Process
-// Description:	Dispatches to channel-count specializations.
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_Limiter::Process(const FAudioMixInfo& Context)
 {
 	if (Context.m_nChannels == 2)
-		ProcessStereo(Context.m_pBuffer, Context.m_nSamples);
+		Process2(Context.m_pBuffer, Context.m_nSamples);
 	else if (Context.m_nChannels == 6)
 		Process6(Context.m_pBuffer, Context.m_nSamples);
 	else if (Context.m_nChannels == 8)
@@ -46,18 +47,17 @@ void FMixerDSP_Limiter::Process(const FAudioMixInfo& Context)
 
 // ----------------------------------------------------------------
 // Function:	ProcessAny
-// Description:	Generic scalar path for any channel count.
+// Description:	N/A
 // ----------------------------------------------------------------
-void FMixerDSP_Limiter::ProcessAny(float32* pBuffer, int nSamples, int nChannels)
+void FMixerDSP_Limiter::ProcessAny(float32* F_RESTRICT pBuffer, int nSamples, int nChannels)
 {
 	float32 LinkedLevel = 0.0f;
-	float32 GainReduction = 1.0f;
+	float32 GainReduction = 0.0f;
 
 	for (int i = 0; i < nSamples; i += nChannels)
 	{
-		LinkedLevel = 0.0f;
-
-		for (int c = 0; c < nChannels; c++)
+		LinkedLevel = FMath::Abs(pBuffer[i]);
+		for (int c = 1; c < nChannels; c++)
 			LinkedLevel = FMax(LinkedLevel, FMath::Abs(pBuffer[i + c]));
 
 		GainReduction = RunEnvelopes(LinkedLevel);
@@ -74,306 +74,237 @@ void FMixerDSP_Limiter::ProcessAny(float32* pBuffer, int nSamples, int nChannels
 }
 
 // ----------------------------------------------------------------
-// Function:	ProcessStereo
-// Description:	SIMD-optimized path for stereo (2.0). Processes
-//				4 frames (8 samples) at a time. Each v128 load
-//				gives 2 frames of LR pairs.
+// Function:	Process2
+// Description:	N/A
 // ----------------------------------------------------------------
-void FMixerDSP_Limiter::ProcessStereo(float32* pBuffer, int nSamples)
+void FMixerDSP_Limiter::Process2(float32* F_RESTRICT pBuffer, int nSamples)
 {
 	v128 vEnvelopeState = v128::Scalar(m_EnvelopeState);
-	v128 vGainReduction = v128::Scalar(1.0f);
+	v128 vGainReduction = v128::Zero();
 	v128 vLinkedLevel = v128::Zero();
 
-	// Process 4 frames (8 samples) per iteration
+	// Process 8 samples per iteration
 	int i = 0;
 	for (; i <= nSamples - 8; i += 8)
 	{
-		// Load 4 stereo frames: [L0 R0 L1 R1] [L2 R2 L3 R3]
-		const v128 vIn0 = v128::Load(pBuffer + i);
-		const v128 vIn1 = v128::Load(pBuffer + i + 4);
+		const v128 Frame0011 = v128::Load(pBuffer + i);
+		const v128 Frame2233 = v128::Load(pBuffer + i + 4);
+		const v128 Abs0011 = v128::Abs(Frame0011);
+		const v128 Abs2233 = v128::Abs(Frame2233);
+		const v128 PeaksL = v128::Shuffle2<0, 2, 0, 2>(Abs0011, Abs2233);
+		const v128 PeaksR = v128::Shuffle2<1, 3, 1, 3>(Abs0011, Abs2233);
 
-		// Absolute values
-		const v128 vAbs0 = v128::Abs(vIn0);	// [|L0| |R0| |L1| |R1|]
-		const v128 vAbs1 = v128::Abs(vIn1);	// [|L2| |R2| |L3| |R3|]
-
-		// Max of L,R per frame: shuffle to align channels then max
-		// Swap L<->R within each pair, then max with original
-		const v128 vSwap0 = v128::Shuffle1<1, 0, 3, 2>(vAbs0);	// [|R0| |L0| |R1| |L1|]
-		const v128 vSwap1 = v128::Shuffle1<1, 0, 3, 2>(vAbs1);	// [|R2| |L2| |R3| |L3|]
-		const v128 vMax0 = v128::Max(vAbs0, vSwap0);			// [max0 max0 max1 max1]
-		const v128 vMax1 = v128::Max(vAbs1, vSwap1);			// [max2 max2 max3 max3]
-
-		// Pack per-frame peaks into one vector: [max0 max1 max2 max3]
-		// Take elements 0,2 from each
-		const v128 vPeaks02 = v128::Shuffle1<0, 2, 0, 2>(vMax0);	// [max0 max1 max0 max1]
-		const v128 vPeaks23 = v128::Shuffle1<0, 2, 0, 2>(vMax1);	// [max2 max3 max2 max3]
-		vLinkedLevel = v128::Select<0, 0, 1, 1>(vPeaks02, vPeaks23);	// [max0 max1 max2 max3]
-
-		// Run envelope follower on 4 frames
+		vLinkedLevel = v128::Max(PeaksL, PeaksR);
 		vGainReduction = RunEnvelopes4(vLinkedLevel, vEnvelopeState);
 
-		// Expand gain reduction to match stereo layout: [g0 g0 g1 g1] [g2 g2 g3 g3]
-		const v128 vGR0 = v128::Shuffle1<0, 0, 1, 1>(vGainReduction);
-		const v128 vGR1 = v128::Shuffle1<2, 2, 3, 3>(vGainReduction);
+		const v128 GainReduction0011 = v128::MergeLow(vGainReduction, vGainReduction);
+		const v128 GainReduction2233 = v128::MergeHigh(vGainReduction, vGainReduction);
 
-		v128::Store(v128::Mul(vIn0, vGR0), pBuffer + i);
-		v128::Store(v128::Mul(vIn1, vGR1), pBuffer + i + 4);
+		v128::Store(v128::Mul(Frame0011, GainReduction0011), pBuffer + i);
+		v128::Store(v128::Mul(Frame2233, GainReduction2233), pBuffer + i + 4);
 	}
 
-	// Store envelope state back
 	m_EnvelopeState = v128::Extract<0>(vEnvelopeState);
 
-	// Scalar tail
-	float32 LinkedLevel = 0.0f;
-	float32 GainReduction = 1.0f;
-
-	for (; i < nSamples; i += 2)
+	// Process remaining samples as scalars
+	if (i < nSamples)
 	{
-		LinkedLevel = FMax(FMath::Abs(pBuffer[i]), FMath::Abs(pBuffer[i + 1]));
-		GainReduction = RunEnvelopes(LinkedLevel);
+		float32 LinkedLevel = 0.0f;
+		float32 GainReduction = 0.0f;
 
-		if (GainReduction < 1.0f)
+		F_PRAGMA_LOOP_NOVECTOR
+		for (; i < nSamples; i += 2)
 		{
-			pBuffer[i] *= GainReduction;
-			pBuffer[i + 1] *= GainReduction;
-		}
-	}
+			LinkedLevel = FMax(FMath::Abs(pBuffer[i]), FMath::Abs(pBuffer[i + 1]));
+			GainReduction = RunEnvelopes(LinkedLevel);
 
-	m_LastLevel = LinkedLevel;
-	m_LastGainReduction = GainReduction;
+			if (GainReduction < 1.0f)
+			{
+				pBuffer[i] *= GainReduction;
+				pBuffer[i + 1] *= GainReduction;
+			}
+		}
+
+		m_LastLevel = LinkedLevel;
+		m_LastGainReduction = GainReduction;
+	}
+	else
+	{
+		m_LastLevel = v128::Extract<3>(vLinkedLevel);
+		m_LastGainReduction = v128::Extract<3>(vGainReduction);
+	}
 }
 
 // ----------------------------------------------------------------
 // Function:	Process6
-// Description:	SIMD-optimized path for 5.1 (6 channels).
-//				Processes 4 frames (24 samples) at a time.
-//				Each frame spans 1.5 v128 registers, so 4 frames
-//				map to 6 v128 loads. Registers are named by which
-//				frames they contain: 0000 = pure frame 0 (4 ch),
-//				0011 = boundary (2 ch frame 0, 2 ch frame 1), etc.
+// Description:	N/A
 // ----------------------------------------------------------------
-void FMixerDSP_Limiter::Process6(float32* pBuffer, int nSamples)
+void FMixerDSP_Limiter::Process6(float32* F_RESTRICT pBuffer, int nSamples)
 {
 	v128 vEnvelopeState = v128::Scalar(m_EnvelopeState);
-	v128 vGainReduction = v128::Scalar(1.0f);
+	v128 vGainReduction = v128::Zero();
 	v128 vLinkedLevel = v128::Zero();
 
-	// Process 4 frames (24 samples) per iteration
+	// Process 24 samples per iteration
 	int i = 0;
 	for (; i <= nSamples - 24; i += 24)
 	{
-		const v128 vIn0 = v128::Load(pBuffer + i);
-		const v128 vIn1 = v128::Load(pBuffer + i + 4);
-		const v128 vIn2 = v128::Load(pBuffer + i + 8);
-		const v128 vIn3 = v128::Load(pBuffer + i + 12);
-		const v128 vIn4 = v128::Load(pBuffer + i + 16);
-		const v128 vIn5 = v128::Load(pBuffer + i + 20);
+		const v128 Frame0000 = v128::Load(pBuffer + i);
+		const v128 Frame0011 = v128::Load(pBuffer + i + 4);
+		const v128 Frame1111 = v128::Load(pBuffer + i + 8);
+		const v128 Frame2222 = v128::Load(pBuffer + i + 12);
+		const v128 Frame2233 = v128::Load(pBuffer + i + 16);
+		const v128 Frame3333 = v128::Load(pBuffer + i + 20);
 
-		// Abs — named by frame content
-		const v128 vFrame0000 = v128::Abs(vIn0);	// frame 0: 4 of 6 channels
-		const v128 vFrame0011 = v128::Abs(vIn1);	// boundary: 2 ch frame 0, 2 ch frame 1
-		const v128 vFrame1111 = v128::Abs(vIn2);	// frame 1: 4 of 6 channels
-		const v128 vFrame2222 = v128::Abs(vIn3);	// frame 2: 4 of 6 channels
-		const v128 vFrame2233 = v128::Abs(vIn4);	// boundary: 2 ch frame 2, 2 ch frame 3
-		const v128 vFrame3333 = v128::Abs(vIn5);	// frame 3: 4 of 6 channels
+		const v128 Abs0000 = v128::Abs(Frame0000);
+		const v128 Abs1111 = v128::Abs(Frame1111);
+		const v128 Abs2222 = v128::Abs(Frame2222);
+		const v128 Abs3333 = v128::Abs(Frame3333);
 
-		// Reduce the pure 4-channel registers: swap halves and max
-		v128 vTemp0 = v128::Max(vFrame0000, v128::Shuffle1<2, 3, 0, 1>(vFrame0000));
-		v128 vTemp1 = v128::Max(vFrame1111, v128::Shuffle1<2, 3, 0, 1>(vFrame1111));
-		v128 vTemp2 = v128::Max(vFrame2222, v128::Shuffle1<2, 3, 0, 1>(vFrame2222));
-		v128 vTemp3 = v128::Max(vFrame3333, v128::Shuffle1<2, 3, 0, 1>(vFrame3333));
+		v128 Peaks01 = v128::Max(v128::MuxLow(Abs0000, Abs1111), v128::MuxHigh(Abs0000, Abs1111));
+		v128 Peaks23 = v128::Max(v128::MuxLow(Abs2222, Abs3333), v128::MuxHigh(Abs2222, Abs3333));
+		Peaks01 = v128::Max(Peaks01, v128::Abs(Frame0011));
+		Peaks23 = v128::Max(Peaks23, v128::Abs(Frame2233));
+		Peaks01 = v128::Max(Peaks01, v128::Shuffle1<1, 0, 3, 2>(Peaks01));
+		Peaks23 = v128::Max(Peaks23, v128::Shuffle1<1, 0, 3, 2>(Peaks23));
 
-		// Merge pairs, max with boundary registers, then final reduce
-		vTemp0 = v128::Shuffle2<0, 1, 0, 1>(vTemp0, vTemp1);			// [p0a p0b p1a p1b]
-		vTemp2 = v128::Shuffle2<0, 1, 0, 1>(vTemp2, vTemp3);			// [p2a p2b p3a p3b]
-		vTemp0 = v128::Max(vTemp0, vFrame0011);							// include boundary channels
-		vTemp2 = v128::Max(vTemp2, vFrame2233);
-		vTemp0 = v128::Max(vTemp0, v128::Shuffle1<1, 0, 3, 2>(vTemp0));	// final pair-swap reduce
-		vTemp2 = v128::Max(vTemp2, v128::Shuffle1<1, 0, 3, 2>(vTemp2));
-
-		// Pack peaks: [peak0 peak1 peak2 peak3]
-		vLinkedLevel = v128::Shuffle2<0, 1, 0, 1>(
-			v128::Shuffle1<0, 2, 0, 2>(vTemp0),
-			v128::Shuffle1<0, 2, 0, 2>(vTemp2));
-
-		// Run envelope follower on 4 frames
+		vLinkedLevel = v128::Shuffle2<0, 2, 0, 2>(Peaks01, Peaks23);
 		vGainReduction = RunEnvelopes4(vLinkedLevel, vEnvelopeState);
 
-		// Expand and apply gain reduction per frame
-		const v128 vGR0 = v128::Splat<0>(vGainReduction);
-		const v128 vGR1 = v128::Splat<1>(vGainReduction);
-		const v128 vGR2 = v128::Splat<2>(vGainReduction);
-		const v128 vGR3 = v128::Splat<3>(vGainReduction);
-		const v128 vGR01 = v128::Select<0, 0, 1, 1>(vGR0, vGR1);	// [g0 g0 g1 g1]
-		const v128 vGR23 = v128::Select<0, 0, 1, 1>(vGR2, vGR3);	// [g2 g2 g3 g3]
+		const v128 GainReduction0000 = v128::Splat<0>(vGainReduction);
+		const v128 GainReduction1111 = v128::Splat<1>(vGainReduction);
+		const v128 GainReduction2222 = v128::Splat<2>(vGainReduction);
+		const v128 GainReduction3333 = v128::Splat<3>(vGainReduction);
+		const v128 GainReduction0011 = v128::MergeLow(vGainReduction, vGainReduction);
+		const v128 GainReduction2233 = v128::MergeHigh(vGainReduction, vGainReduction);
 
-		v128::Store(v128::Mul(vIn0, vGR0), pBuffer + i);
-		v128::Store(v128::Mul(vIn1, vGR01), pBuffer + i + 4);
-		v128::Store(v128::Mul(vIn2, vGR1), pBuffer + i + 8);
-		v128::Store(v128::Mul(vIn3, vGR2), pBuffer + i + 12);
-		v128::Store(v128::Mul(vIn4, vGR23), pBuffer + i + 16);
-		v128::Store(v128::Mul(vIn5, vGR3), pBuffer + i + 20);
+		v128::Store(v128::Mul(Frame0000, GainReduction0000), pBuffer + i);
+		v128::Store(v128::Mul(Frame0011, GainReduction0011), pBuffer + i + 4);
+		v128::Store(v128::Mul(Frame1111, GainReduction1111), pBuffer + i + 8);
+		v128::Store(v128::Mul(Frame2222, GainReduction2222), pBuffer + i + 12);
+		v128::Store(v128::Mul(Frame2233, GainReduction2233), pBuffer + i + 16);
+		v128::Store(v128::Mul(Frame3333, GainReduction3333), pBuffer + i + 20);
 	}
 
-	// Store envelope state back
 	m_EnvelopeState = v128::Extract<0>(vEnvelopeState);
 
-	// Scalar tail
-	float32 LinkedLevel = 0.0f;
-	float32 GainReduction = 1.0f;
-
-	for (; i < nSamples; i += 6)
+	// Process remaining samples as scalars
+	if (i < nSamples)
 	{
-		LinkedLevel = 0.0f;
-		for (int c = 0; c < 6; c++)
-			LinkedLevel = FMax(LinkedLevel, FMath::Abs(pBuffer[i + c]));
+		float32 LinkedLevel = 0.0f;
+		float32 GainReduction = 0.0f;
 
-		GainReduction = RunEnvelopes(LinkedLevel);
-
-		if (GainReduction < 1.0f)
+		F_PRAGMA_LOOP_NOVECTOR
+		for (; i < nSamples; i += 6)
 		{
-			for (int c = 0; c < 6; c++)
-				pBuffer[i + c] *= GainReduction;
-		}
-	}
+			const float32 Level0 = FMax(FMath::Abs(pBuffer[i + 0]), FMath::Abs(pBuffer[i + 1]));
+			const float32 Level1 = FMax(FMath::Abs(pBuffer[i + 2]), FMath::Abs(pBuffer[i + 3]));
+			const float32 Level2 = FMax(FMath::Abs(pBuffer[i + 4]), FMath::Abs(pBuffer[i + 5]));
 
-	m_LastLevel = LinkedLevel;
-	m_LastGainReduction = GainReduction;
+			LinkedLevel = FMax3(Level0, Level1, Level2);
+			GainReduction = RunEnvelopes(LinkedLevel);
+
+			if (GainReduction < 1.0f)
+			{
+				for (int c = 0; c < 6; c++)
+					pBuffer[i + c] *= GainReduction;
+			}
+		}
+
+		m_LastLevel = LinkedLevel;
+		m_LastGainReduction = GainReduction;
+	}
+	else
+	{
+		m_LastLevel = v128::Extract<3>(vLinkedLevel);
+		m_LastGainReduction = v128::Extract<3>(vGainReduction);
+	}
 }
 
 // ----------------------------------------------------------------
 // Function:	Process8
-// Description:	SIMD-optimized path for 7.1 (8 channels).
-//				Processes 4 frames (32 samples) at a time.
-//				Each frame is exactly 2 v128 registers, making
-//				the layout very clean.
+// Description:	N/A
 // ----------------------------------------------------------------
-void FMixerDSP_Limiter::Process8(float32* pBuffer, int nSamples)
+void FMixerDSP_Limiter::Process8(float32* F_RESTRICT pBuffer, int nSamples)
 {
 	v128 vEnvelopeState = v128::Scalar(m_EnvelopeState);
-	v128 vGainReduction = v128::Scalar(1.0f);
+	v128 vGainReduction = v128::Zero();
 	v128 vLinkedLevel = v128::Zero();
 
-	// Process 4 frames (32 samples) per iteration
+	// Process 32 samples per iteration
 	int i = 0;
 	for (; i <= nSamples - 32; i += 32)
 	{
-		// Load 4 frames, each frame = 2 v128 (8 channels)
-		const v128 vIn0 = v128::Load(pBuffer + i);		// frame 0, ch 0-3
-		const v128 vIn1 = v128::Load(pBuffer + i + 4);	// frame 0, ch 4-7
-		const v128 vIn2 = v128::Load(pBuffer + i + 8);	// frame 1, ch 0-3
-		const v128 vIn3 = v128::Load(pBuffer + i + 12);	// frame 1, ch 4-7
-		const v128 vIn4 = v128::Load(pBuffer + i + 16);	// frame 2, ch 0-3
-		const v128 vIn5 = v128::Load(pBuffer + i + 20);	// frame 2, ch 4-7
-		const v128 vIn6 = v128::Load(pBuffer + i + 24);	// frame 3, ch 0-3
-		const v128 vIn7 = v128::Load(pBuffer + i + 28);	// frame 3, ch 4-7
+		const v128 Frame0_0 = v128::Load(pBuffer + i);
+		const v128 Frame0_1 = v128::Load(pBuffer + i + 4);
+		const v128 Frame1_0 = v128::Load(pBuffer + i + 8);
+		const v128 Frame1_1 = v128::Load(pBuffer + i + 12);
+		const v128 Frame2_0 = v128::Load(pBuffer + i + 16);
+		const v128 Frame2_1 = v128::Load(pBuffer + i + 20);
+		const v128 Frame3_0 = v128::Load(pBuffer + i + 24);
+		const v128 Frame3_1 = v128::Load(pBuffer + i + 28);
 
-		// Peak per frame: max the two halves, then reduce to scalar
-		v128 vPeak0 = v128::Max(v128::Abs(vIn0), v128::Abs(vIn1));
-		v128 vPeak1 = v128::Max(v128::Abs(vIn2), v128::Abs(vIn3));
-		v128 vPeak2 = v128::Max(v128::Abs(vIn4), v128::Abs(vIn5));
-		v128 vPeak3 = v128::Max(v128::Abs(vIn6), v128::Abs(vIn7));
-
-		// Horizontal max reduce each: swap halves and max
-		vPeak0 = v128::Max(vPeak0, v128::Shuffle1<2, 3, 0, 1>(vPeak0));
-		vPeak1 = v128::Max(vPeak1, v128::Shuffle1<2, 3, 0, 1>(vPeak1));
-		vPeak2 = v128::Max(vPeak2, v128::Shuffle1<2, 3, 0, 1>(vPeak2));
-		vPeak3 = v128::Max(vPeak3, v128::Shuffle1<2, 3, 0, 1>(vPeak3));
-
-		vPeak0 = v128::Max(vPeak0, v128::Shuffle1<1, 0, 3, 2>(vPeak0));
-		vPeak1 = v128::Max(vPeak1, v128::Shuffle1<1, 0, 3, 2>(vPeak1));
-		vPeak2 = v128::Max(vPeak2, v128::Shuffle1<1, 0, 3, 2>(vPeak2));
-		vPeak3 = v128::Max(vPeak3, v128::Shuffle1<1, 0, 3, 2>(vPeak3));
-
-		// Pack: [peak0, peak1, peak2, peak3]
-		const v128 v01 = v128::Shuffle2<0, 1, 0, 1>(vPeak0, vPeak1);
-		const v128 v23 = v128::Shuffle2<0, 1, 0, 1>(vPeak2, vPeak3);
-		vLinkedLevel = v128::Shuffle2<0, 1, 0, 1>(v01, v23);
-
-		// Run envelope follower on 4 frames
+		const v128 Peaks0000 = v128::Max(v128::Abs(Frame0_0), v128::Abs(Frame0_1));
+		const v128 Peaks1111 = v128::Max(v128::Abs(Frame1_0), v128::Abs(Frame1_1));
+		const v128 Peaks2222 = v128::Max(v128::Abs(Frame2_0), v128::Abs(Frame2_1));
+		const v128 Peaks3333 = v128::Max(v128::Abs(Frame3_0), v128::Abs(Frame3_1));
+		const v128 Peaks0011 = v128::Max(v128::MuxLow(Peaks0000, Peaks1111), v128::MuxHigh(Peaks0000, Peaks1111));
+		const v128 Peaks2233 = v128::Max(v128::MuxLow(Peaks2222, Peaks3333), v128::MuxHigh(Peaks2222, Peaks3333));
+		const v128 PeaksL = v128::Shuffle2<0, 2, 0, 2>(Peaks0011, Peaks2233);
+		const v128 PeaksR = v128::Shuffle2<1, 3, 1, 3>(Peaks0011, Peaks2233);
+		
+		vLinkedLevel = v128::Max(PeaksL, PeaksR);
 		vGainReduction = RunEnvelopes4(vLinkedLevel, vEnvelopeState);
 
-		// Apply: each frame gets the same gain across all 8 channels
-		const v128 vGR0 = v128::Splat<0>(vGainReduction);
-		const v128 vGR1 = v128::Splat<1>(vGainReduction);
-		const v128 vGR2 = v128::Splat<2>(vGainReduction);
-		const v128 vGR3 = v128::Splat<3>(vGainReduction);
+		const v128 GainReduction0 = v128::Splat<0>(vGainReduction);
+		const v128 GainReduction1 = v128::Splat<1>(vGainReduction);
+		const v128 GainReduction2 = v128::Splat<2>(vGainReduction);
+		const v128 GainReduction3 = v128::Splat<3>(vGainReduction);
 
-		v128::Store(v128::Mul(vIn0, vGR0), pBuffer + i);
-		v128::Store(v128::Mul(vIn1, vGR0), pBuffer + i + 4);
-		v128::Store(v128::Mul(vIn2, vGR1), pBuffer + i + 8);
-		v128::Store(v128::Mul(vIn3, vGR1), pBuffer + i + 12);
-		v128::Store(v128::Mul(vIn4, vGR2), pBuffer + i + 16);
-		v128::Store(v128::Mul(vIn5, vGR2), pBuffer + i + 20);
-		v128::Store(v128::Mul(vIn6, vGR3), pBuffer + i + 24);
-		v128::Store(v128::Mul(vIn7, vGR3), pBuffer + i + 28);
+		v128::Store(v128::Mul(Frame0_0, GainReduction0), pBuffer + i);
+		v128::Store(v128::Mul(Frame0_1, GainReduction0), pBuffer + i + 4);
+		v128::Store(v128::Mul(Frame1_0, GainReduction1), pBuffer + i + 8);
+		v128::Store(v128::Mul(Frame1_1, GainReduction1), pBuffer + i + 12);
+		v128::Store(v128::Mul(Frame2_0, GainReduction2), pBuffer + i + 16);
+		v128::Store(v128::Mul(Frame2_1, GainReduction2), pBuffer + i + 20);
+		v128::Store(v128::Mul(Frame3_0, GainReduction3), pBuffer + i + 24);
+		v128::Store(v128::Mul(Frame3_1, GainReduction3), pBuffer + i + 28);
 	}
 
-	// Store envelope state back
 	m_EnvelopeState = v128::Extract<0>(vEnvelopeState);
 
-	// Scalar tail
-	float32 LinkedLevel = 0.0f;
-	float32 GainReduction = 1.0f;
-
-	for (; i < nSamples; i += 8)
+	// Process remaining samples as scalars
+	if (i < nSamples)
 	{
-		LinkedLevel = 0.0f;
-		for (int c = 0; c < 8; c++)
-			LinkedLevel = FMax(LinkedLevel, FMath::Abs(pBuffer[i + c]));
+		float32 LinkedLevel = 0.0f;
+		float32 GainReduction = 0.0f;
 
-		GainReduction = RunEnvelopes(LinkedLevel);
-
-		if (GainReduction < 1.0f)
+		F_PRAGMA_LOOP_NOVECTOR
+		for (; i < nSamples; i += 8)
 		{
-			for (int c = 0; c < 8; c++)
-				pBuffer[i + c] *= GainReduction;
+			const float32 Level0 = FMax(FMath::Abs(pBuffer[i + 0]), FMath::Abs(pBuffer[i + 1]));
+			const float32 Level1 = FMax(FMath::Abs(pBuffer[i + 2]), FMath::Abs(pBuffer[i + 3]));
+			const float32 Level2 = FMax(FMath::Abs(pBuffer[i + 4]), FMath::Abs(pBuffer[i + 5]));
+			const float32 Level3 = FMax(FMath::Abs(pBuffer[i + 6]), FMath::Abs(pBuffer[i + 7]));
+			const float32 Level4 = FMax(Level0, Level1);
+			const float32 Level5 = FMax(Level2, Level3);
+
+			LinkedLevel = FMax(Level4, Level5);
+			GainReduction = RunEnvelopes(LinkedLevel);
+
+			if (GainReduction < 1.0f)
+			{
+				for (int c = 0; c < 8; c++)
+					pBuffer[i + c] *= GainReduction;
+			}
 		}
+
+		m_LastLevel = LinkedLevel;
+		m_LastGainReduction = GainReduction;
 	}
-
-	m_LastLevel = LinkedLevel;
-	m_LastGainReduction = GainReduction;
-}
-
-//////////////////////////////////////////////////////////////////////////
-
-// ----------------------------------------------------------------
-// Function:	FMixerDSP_LimiterApply::Reset
-// Description: N/A
-// ----------------------------------------------------------------
-void FMixerDSP_LimiterApply::Reset(const FAudioMixInfo&)
-{
-}
-
-// ----------------------------------------------------------------
-// Function:	FMixerDSP_LimiterApply::Process
-// Description:	Applies the gain reduction from the associated
-//				limiter uniformly to the entire buffer. Uses SIMD
-//				to process 16 samples at a time.
-// ----------------------------------------------------------------
-void FMixerDSP_LimiterApply::Process(const FAudioMixInfo& Context)
-{
-	float32* pBuffer = Context.m_pBuffer;
-	const int nSamples = Context.m_nSamples;
-	const float32 GainReduction = m_pLimiter->GetGainReduction();
-
-	if (GainReduction >= 1.0f)
-		return;
-
-	const v128 vGR = v128::Scalar(GainReduction);
-
-	// SIMD: 16 samples per iteration
-	int i = 0;
-	for (; i <= nSamples - 16; i += 16)
+	else
 	{
-		v128::Store(v128::Mul(v128::Load(pBuffer + i),      vGR), pBuffer + i);
-		v128::Store(v128::Mul(v128::Load(pBuffer + i + 4),  vGR), pBuffer + i + 4);
-		v128::Store(v128::Mul(v128::Load(pBuffer + i + 8),  vGR), pBuffer + i + 8);
-		v128::Store(v128::Mul(v128::Load(pBuffer + i + 12), vGR), pBuffer + i + 12);
+		m_LastLevel = v128::Extract<3>(vLinkedLevel);
+		m_LastGainReduction = v128::Extract<3>(vGainReduction);
 	}
-
-	// Scalar tail
-	for (; i < nSamples; i++)
-		pBuffer[i] *= GainReduction;
 }

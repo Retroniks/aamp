@@ -12,124 +12,106 @@
 #include "envelope.h"
 
 // ----------------------------------------------------------------
-// Struct:		FCompressorParams
-// Description: N/A
-// ----------------------------------------------------------------
-struct FCompressorParams
-{
-	float32 m_Ratio = 1.0f / 4.0f;				// compression ratio (0 = inf)
-	float32 m_ThresholddB = -5.0f;				// threshold (dB)
-	float32 m_AttackTime = 0.1f;				// attack time (seconds)
-	float32 m_ReleaseTime = 2.0f;				// release time (seconds)
-	float32 m_MakeupGain = 1.0f;				// post gain control (linear)
-	float32 m_RMSWindow = 5.0f / 1000.0f;		// RMS window (seconds)
-	bool m_bUseRMS = false;						// if true use RMS, otherwise use peak
-};
-
-// ----------------------------------------------------------------
 // Class:		FMixerDSP_Compressor
-// Description: Dynamic range compressor with configurable attack
-//				and release envelopes. Supports both peak and RMS
-//				detection. Includes SIMD specializations for stereo
-//				(2.0), 5.1, and 7.1 interleaved formats. When
-//				bApply is false, the compressor only calculates
-//				gain reduction without applying it to the buffer.
+// Description: Dynamic range compressor with sidechain support
 // ----------------------------------------------------------------
-class alignas(16) FMixerDSP_Compressor : public FMixerDSP
+class FMixerDSP_Compressor : public FMixerDSP
 {
 public:
-	FMixerDSP_Compressor(const FCompressorParams& Params, bool bApply = true);
+	struct LParameters
+	{
+		// Compression ratio (0 = inf)
+		float32 m_Ratio = 1.0f / 4.0f;
+		// Threshold (dB)
+		float32 m_Threshold = -5.0f;
+		// Attack time (seconds)
+		float32 m_AttackTime = 0.1f;
+		// Release time (seconds)
+		float32 m_ReleaseTime = 2.0f;
+		// Post gain control (linear)
+		float32 m_MakeupGain = 1.0f;
+		// RMS window (seconds)
+		float32 m_RMSWindow = 5.0f / 1000.0f;
+		// If true use RMS, otherwise use peak
+		bool m_bUseRMS = false;
+	};
 
-	// Returns the last level (used for debug purposes only)
-	float32 GetLevel() const { return m_LastLevel; }
-	// Returns the linear threshold
-	float32 GetThreshold() const { return FAudioUtil::ConvertdB2Linear(m_ThresholddB); }
-	// Returns the linear makeup gain
-	float32 GetMakeupGain() const { return m_MakeupGain; }
-	// Returns the last calculated gain reduction
-	float32 GetGainReduction() const { return m_LastGainReduction; }
-	// Returns whether the compressor applies the gain reduction
-	bool GetApply() const { return m_bApply; }
+	FMixerDSP_Compressor(const LParameters& Params, bool bApply = true);
+	~FMixerDSP_Compressor() = default;
 
 	// Reset
 	virtual void Reset(const FAudioMixInfo&) override final;
 	// Process buffer
 	virtual void Process(const FAudioMixInfo&) override final;
 
+	// Returns creation parameters
+	const LParameters& GetParameters() const { return m_Parameters; }
+	// Returns the last level (used for debug purposes only)
+	float32 GetLevel() const { return m_LastLevel; }
+	// Returns the last calculated gain reduction
+	float32 GetGainReduction() const { return m_LastGainReduction; }
+	// Returns whether the compressor applies the gain reduction
+	bool GetApply() const { return m_bApply; }
+
 private:
-	// Scalar fallback for any channel count (peak detection, apply)
-	void ProcessAnyPeak(float32* pBuffer, int nSamples, int nChannels);
-	// Scalar fallback for any channel count (RMS detection, apply)
-	void ProcessAnyRMS(float32* pBuffer, int nSamples, int nChannels);
-	// Scalar fallback for any channel count (peak detection, calc-only)
-	void ProcessAnyCalcPeak(const float32* pBuffer, int nSamples, int nChannels);
-	// Scalar fallback for any channel count (RMS detection, calc-only)
-	void ProcessAnyCalcRMS(const float32* pBuffer, int nSamples, int nChannels);
+	void ProcessRMSAny(float32* pBuffer, int nSamples, int nChannels);
+	void ProcessPeakAny(float32* pBuffer, int nSamples, int nChannels);
+	void ProcessCalcRMSAny(const float32* pBuffer, int nSamples, int nChannels);
+	void ProcessCalcPeakAny(const float32* pBuffer, int nSamples, int nChannels);
 
-	// SIMD stereo path (peak detection, apply)
-	void ProcessStereoPeak(float32* pBuffer, int nSamples);
-	// SIMD stereo path (RMS detection, apply)
-	void ProcessStereoRMS(float32* pBuffer, int nSamples);
-	// SIMD stereo path (peak detection, calc-only)
-	void ProcessStereoCalcPeak(const float32* pBuffer, int nSamples);
-	// SIMD stereo path (RMS detection, calc-only)
-	void ProcessStereoCalcRMS(const float32* pBuffer, int nSamples);
+	// 2.0 SIMD specialization
+	void ProcessRMS2(float32* pBuffer, int nSamples);
+	void ProcessPeak2(float32* pBuffer, int nSamples);
+	void ProcessCalcRMS2(const float32* pBuffer, int nSamples);
+	void ProcessCalcPeak2(const float32* pBuffer, int nSamples);
 
-	// SIMD 5.1 path (peak detection, apply)
-	void Process6Peak(float32* pBuffer, int nSamples);
-	// SIMD 5.1 path (RMS detection, apply)
-	void Process6RMS(float32* pBuffer, int nSamples);
-	// SIMD 5.1 path (peak detection, calc-only)
-	void Process6CalcPeak(const float32* pBuffer, int nSamples);
-	// SIMD 5.1 path (RMS detection, calc-only)
-	void Process6CalcRMS(const float32* pBuffer, int nSamples);
+	// 5.1 SIMD specialization
+	void ProcessRMS6(float32* pBuffer, int nSamples);
+	void ProcessPeak6(float32* pBuffer, int nSamples);
+	void ProcessCalcRMS6(const float32* pBuffer, int nSamples);
+	void ProcessCalcPeak6(const float32* pBuffer, int nSamples);
 
-	// SIMD 7.1 path (peak detection, apply)
-	void Process8Peak(float32* pBuffer, int nSamples);
-	// SIMD 7.1 path (RMS detection, apply)
-	void Process8RMS(float32* pBuffer, int nSamples);
-	// SIMD 7.1 path (peak detection, calc-only)
-	void Process8CalcPeak(const float32* pBuffer, int nSamples);
-	// SIMD 7.1 path (RMS detection, calc-only)
-	void Process8CalcRMS(const float32* pBuffer, int nSamples);
+	// 7.1 SIMD specialization
+	void ProcessRMS8(float32* pBuffer, int nSamples);
+	void ProcessPeak8(float32* pBuffer, int nSamples);
+	void ProcessCalcRMS8(const float32* pBuffer, int nSamples);
+	void ProcessCalcPeak8(const float32* pBuffer, int nSamples);
 
 	// Run envelopes and return a linear gain reduction (scalar)
-	F_INLINE float32 RunEnvelopes(float32 Level);
+	float32 RunEnvelopes(float32 Level);
 	// Run envelopes 4 times and return 4 gain reductions (SIMD)
-	F_INLINE v128 RunEnvelopes4(v128 Levels, v128& rEnvelopeState);
+	v128 RunEnvelopes4(v128 Levels, v128& rEnvelopeState);
 
 private:
-	static constexpr float32 DC_OFFSET = 1e-15f;
+	static inline constexpr float32 DC_OFFSET = 1e-15f;
+	static inline const v128 DC_OFFSET_V128 = v128::Scalar(DC_OFFSET);
+
+	LParameters m_Parameters;
 
 	FEnvelope m_AttackEnvelope;
 	FEnvelope m_ReleaseEnvelope;
 	FEnvelope m_MeanSquareEnvelope;
 
-	FCompressorParams m_Params;					// stored for Reset
+	float32 m_MeanSquare;						// Mean square level
+	float32 m_EnvelopeState;					// Over-threshold envelope state (dB)
+	float32 m_RatioMinusOne;					// Compression ratio minus one
 
-	float32 m_ThresholddB;						// threshold (dB)
-	float32 m_MakeupGain;						// post gain control (linear)
-	float32 m_MeanSquare;						// mean square level
-	float32 m_EnvelopeState;					// over-threshold envelope state (dB)
-	float32 m_RatioMinusOne;					// compression ratio minus one
-	bool m_bUseRMS;								// use RMS instead of peak
-	bool m_bApply;								// apply gain reduction to buffer
+	float32 m_LastLevel;						// For debug use
+	float32 m_LastGainReduction;				// Last calculated gain reduction
 
-	float32 m_LastLevel = 0.0f;					// for debug use
-	float32 m_LastGainReduction = 1.0f;			// last calculated gain reduction
+	bool m_bApply;								// Apply gain reduction to buffer
 };
 
 // ----------------------------------------------------------------
 // Class:		FMixerDSP_CompressorApply
-// Description: Applies the gain reduction computed by an
-//				FMixerDSP_Compressor to a separate bus. Used for
-//				sidechain compression where detection and gain
-//				application happen on different signal paths.
+// Description: Applies gain reduction from another compressor
+// 				for sidechain compression
 // ----------------------------------------------------------------
 class FMixerDSP_CompressorApply : public FMixerDSP
 {
 public:
 	FMixerDSP_CompressorApply(const FMixerDSP_Compressor* pCompressor) : m_pCompressor(pCompressor) { }
+	~FMixerDSP_CompressorApply() = default;
 
 	// Reset
 	virtual void Reset(const FAudioMixInfo&) override final;
@@ -142,81 +124,72 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	RunEnvelopes
-// Description: Scalar envelope follower for compressor. Converts
-//				level to dB, computes over-threshold, runs attack
-//				and release envelopes, and returns the resulting
-//				linear gain reduction multiplied by makeup gain.
+// Description: Scalar envelope follower. Assumes FTZ is enabled.
 // ----------------------------------------------------------------
-float32 FMixerDSP_Compressor::RunEnvelopes(float32 Level)
+F_INLINE float32 FMixerDSP_Compressor::RunEnvelopes(float32 Level)
 {
 	const float32 LeveldB = FAudioUtil::ConvertLinear2dB(Level + DC_OFFSET);
-	float32 OverThresholddB = FMax(0.0f, LeveldB - m_ThresholddB);
+	const float32 OverThresholddB = FMax(0.0f, LeveldB - m_Parameters.m_Threshold);
 
 	// Run envelopes
 	float32 AttackState = m_EnvelopeState;
 	float32 ReleaseState = m_EnvelopeState;
 
-	OverThresholddB += DC_OFFSET;
-
-	m_AttackEnvelope.Run(OverThresholddB, AttackState);
-	m_ReleaseEnvelope.Run(OverThresholddB, ReleaseState);
+	m_AttackEnvelope.Run(OverThresholddB, AttackState); // Attack
+	m_ReleaseEnvelope.Run(OverThresholddB, ReleaseState); // Release
 
 	m_EnvelopeState = OverThresholddB >= m_EnvelopeState ? AttackState : ReleaseState;
-	m_EnvelopeState -= DC_OFFSET;
 
 	// Transfer function
 	const float32 GainReductiondB = m_EnvelopeState * m_RatioMinusOne;
 	const float32 GainReduction = FAudioUtil::ConvertdB2Linear(GainReductiondB);
 
-	return GainReduction * m_MakeupGain;
+	return GainReduction * m_Parameters.m_MakeupGain;
 }
 
 // ----------------------------------------------------------------
 // Function:	RunEnvelopes4
-// Description: Processes 4 sequential frames through the compressor
-//				envelope follower with attack and release. Each step
-//				depends on the previous state, so they run serially.
-//				Returns 4 gain reduction values as a v128.
+// Description: Run 4 sequential frames through the envelope follower.
+//				Assumes FTZ is enabled.
 // ----------------------------------------------------------------
-v128 FMixerDSP_Compressor::RunEnvelopes4(v128 Levels, v128& rEnvelopeState)
+F_INLINE v128 FMixerDSP_Compressor::RunEnvelopes4(v128 Levels, v128& rEnvelopeState)
 {
-	const v128 vThreshold = v128::Scalar(m_ThresholddB);
-	const v128 vMakeupGain = v128::Scalar(m_MakeupGain);
-	const v128 vRatioMinusOne = v128::Scalar(m_RatioMinusOne);
-	const v128 vDCOffset = v128::Scalar(DC_OFFSET);
+	const v128 Threshold = v128::Scalar(m_Parameters.m_Threshold);
+	const v128 MakeupGain = v128::Scalar(m_Parameters.m_MakeupGain);
+	const v128 RatioMinusOne = v128::Scalar(m_RatioMinusOne);
 
-	const v128 vLeveldB = FAudioUtil::ConvertLinear2dB(v128::Add(Levels, vDCOffset));
-	const v128 vOverThresholddB = v128::Max(v128::Zero(), v128::Sub(vLeveldB, vThreshold));
+	const v128 LeveldB = FAudioUtil::ConvertLinear2dB(v128::Add(Levels, DC_OFFSET_V128));
+	const v128 OverThresholddB = v128::Max(v128::Zero(), v128::Sub(LeveldB, Threshold));
 
 	// Run envelopes four times
 	v128 aEnvelopeOutput[4];
 	const v128 aEnvelopeInput[4] = {
-		v128::Splat<0>(vOverThresholddB),
-		v128::Splat<1>(vOverThresholddB),
-		v128::Splat<2>(vOverThresholddB),
-		v128::Splat<3>(vOverThresholddB)
+		v128::Splat<0>(OverThresholddB),
+		v128::Splat<1>(OverThresholddB),
+		v128::Splat<2>(OverThresholddB),
+		v128::Splat<3>(OverThresholddB)
 	};
 
 	for (int i = 0; i < 4; i++)
 	{
-		v128 vAttackState = rEnvelopeState;
-		v128 vReleaseState = rEnvelopeState;
-		const v128 vMask = v128::CompareGE(aEnvelopeInput[i], rEnvelopeState);
+		const v128 Mask = v128::CompareGE(aEnvelopeInput[i], rEnvelopeState);
 
-		m_AttackEnvelope.Run(aEnvelopeInput[i], vAttackState);
-		m_ReleaseEnvelope.Run(aEnvelopeInput[i], vReleaseState);
+		v128 AttackState = rEnvelopeState;
+		v128 ReleaseState = rEnvelopeState;
 
-		aEnvelopeOutput[i] = rEnvelopeState = v128::Select(vReleaseState, vAttackState, vMask);
+		m_AttackEnvelope.Run(aEnvelopeInput[i], AttackState);
+		m_ReleaseEnvelope.Run(aEnvelopeInput[i], ReleaseState);
+
+		aEnvelopeOutput[i] = rEnvelopeState = v128::Select(ReleaseState, AttackState, Mask);
 	}
 
-	// Pack envelope outputs: [env0, env1, env2, env3]
-	const v128 vXZXZ = v128::MergeLow(aEnvelopeOutput[0], aEnvelopeOutput[2]);
-	const v128 vYWYW = v128::MergeLow(aEnvelopeOutput[1], aEnvelopeOutput[3]);
-	const v128 vEnvelope = v128::MergeLow(vXZXZ, vYWYW);
+	const v128 EnvelopeOutput_xzxz = v128::MergeLow(aEnvelopeOutput[0], aEnvelopeOutput[2]);
+	const v128 EnvelopeOutput_ywyw = v128::MergeLow(aEnvelopeOutput[1], aEnvelopeOutput[3]);
+	const v128 EnvelopeOutput_xyzw = v128::MergeLow(EnvelopeOutput_xzxz, EnvelopeOutput_ywyw);
 
 	// Transfer function
-	const v128 vGainReductiondB = v128::Mul(vEnvelope, vRatioMinusOne);
-	const v128 vGainReduction = FAudioUtil::ConvertdB2Linear(vGainReductiondB);
+	const v128 GainReductiondB = v128::Mul(EnvelopeOutput_xyzw, RatioMinusOne);
+	const v128 GainReduction = FAudioUtil::ConvertdB2Linear(GainReductiondB);
 
-	return v128::Mul(vGainReduction, vMakeupGain);
+	return v128::Mul(GainReduction, MakeupGain);
 }

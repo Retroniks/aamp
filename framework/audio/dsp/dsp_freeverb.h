@@ -17,7 +17,7 @@
 //				allpass filters, processed with v128 SIMD (4 filters
 //				per vector). Mono-in/stereo-out with stereo spread.
 // ----------------------------------------------------------------
-class alignas(16) FMixerDSP_Freeverb : public FMixerDSP
+class FMixerDSP_Freeverb : public FMixerDSP
 {
 public:
 	struct LParameters

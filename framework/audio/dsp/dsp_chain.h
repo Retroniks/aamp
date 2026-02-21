@@ -17,8 +17,8 @@
 class FMixerDSP_Chain : public FMixerDSP
 {
 public:
-	// Add DSP effect to chain
-	void AddDSP(const FSharedPtr<FMixerDSP>& DSP);
+	FMixerDSP_Chain(const FArray<FSharedPtr<FMixerDSP>>& Chain) : m_Chain(Chain) {}
+	~FMixerDSP_Chain() = default;
 
 	// Reset
 	virtual void Reset(const FAudioMixInfo&) override final;

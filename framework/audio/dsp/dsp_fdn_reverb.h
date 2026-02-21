@@ -20,7 +20,7 @@
 //				Includes configurable pre-delay, early reflections
 //				via a tapped delay line, and stereo output.
 // ----------------------------------------------------------------
-class alignas(16) FMixerDSP_FDNReverb : public FMixerDSP
+class FMixerDSP_FDNReverb : public FMixerDSP
 {
 public:
 	struct LParameters

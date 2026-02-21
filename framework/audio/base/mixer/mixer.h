@@ -69,8 +69,8 @@ public:
 	// Returns the master sub-mix voice
 	FSubmixVoice& GetMasterSubmixVoice() { return *m_MasterSubmixVoice; }
 
-	// Create DSP effect
-	template <typename T> FSharedPtr<FMixerDSP> CreateDSP();
+	// Create DSP effect (forwards constructor args)
+	template <typename T, typename... TArgs> FSharedPtr<FMixerDSP> CreateDSP(TArgs&&... Args);
 
 private:
 	void ClipBuffer(fp32* pBuffer, uint nSamples);
@@ -93,12 +93,12 @@ private:
 // Function:	CreateDSP
 // Description: N/A
 // ----------------------------------------------------------------
-template <typename T>
-FSharedPtr<FMixerDSP> FAudioMixer::CreateDSP()
+template <typename T, typename... TArgs>
+FSharedPtr<FMixerDSP> FAudioMixer::CreateDSP(TArgs&&... Args)
 {
 	PurgeWeakPointers();
 
-	FSharedPtr<FMixerDSP> DSP(new T);
+	FSharedPtr<FMixerDSP> DSP(new T(std::forward<TArgs>(Args)...));
 	m_RegisteredDSP.PushBack(DSP);
 	DSP->Reset(m_MixInfo);
 	return DSP;
