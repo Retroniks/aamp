@@ -502,7 +502,7 @@ public:
 	F_INLINE static v128 Rcp(const v128 v)
 	{
 #if defined F_CPU_SIMD_SSE
-		return Div(Scalar(1.0f), v);
+		return _mm_div_ps(_mm_set1_ps(1.0f), v.m);
 #elif defined F_CPU_SIMD_NEON
 		return vdivq_f32(vdupq_n_f32(1.0f), v.m);
 #else
@@ -520,6 +520,18 @@ public:
 		return vmulq_f32(Est, vrecpsq_f32(Est, v.m));
 #else
 		return v128(FMath::Rcp(v.u.f32[0]), FMath::Rcp(v.u.f32[1]), FMath::Rcp(v.u.f32[2]), FMath::Rcp(v.u.f32[3]));
+#endif
+	}
+
+	// Element-wise square (x*x)
+	F_INLINE static v128 Square(const v128 v)
+	{
+#if defined F_CPU_SIMD_SSE
+		return _mm_mul_ps(v.m, v.m);
+#elif defined F_CPU_SIMD_NEON
+		return vmulq_f32(v.m, v.m);
+#else
+		return v128(FMath::Square(v.u.f32[0]), FMath::Square(v.u.f32[1]), FMath::Square(v.u.f32[2]), FMath::Square(v.u.f32[3]));
 #endif
 	}
 
@@ -1203,8 +1215,7 @@ public:
 	}
 
 	// Shift vector left by n bytes (element-wise bit shift, not byte shuffle)
-	template <uint nBytes>
-	requires (nBytes <= 16)
+	template <uint nBytes> requires (nBytes <= 16)
 	F_INLINE static v128 ShiftLeftByte(const v128 v)
 	{
 #if defined F_CPU_SIMD_SSE
@@ -1229,8 +1240,7 @@ public:
 	}
 
 	// Shift each 32-bit integer lane left by nBits
-	template <uint nBits>
-	requires (nBits < 32)
+	template <uint nBits> requires (nBits < 32)
 	F_INLINE static v128 ShiftLeft_i32(const v128 v)
 	{
 #if defined F_CPU_SIMD_SSE
@@ -1243,8 +1253,7 @@ public:
 	}
 
 	// Shift each 32-bit integer lane right by nBits (logical / unsigned)
-	template <uint nBits>
-	requires (nBits < 32)
+	template <uint nBits> requires (nBits < 32)
 	F_INLINE static v128 ShiftRight_i32(const v128 v)
 	{
 #if defined F_CPU_SIMD_SSE
@@ -1257,7 +1266,7 @@ public:
 	}
 
 	// Select elements from v0 or v1 based on Mask (MSB of each component)
-	// vMask is typically the result of a Comparison (0xFFFFFFFF or 0x00000000)
+	// Mask is typically the result of a Comparison (0xFFFFFFFF or 0x00000000)
 	F_INLINE static v128 Select(const v128 v0, const v128 v1, const v128 Mask)
 	{
 #if defined F_CPU_SIMD_SSE

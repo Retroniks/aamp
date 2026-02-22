@@ -255,6 +255,11 @@ F_NOINLINE static int UnitTest_v128()
 	if (FMath::Abs(v128::Extract<1>(Temp) - 0.25f) > 0.01f)
 		return __LINE__;
 
+	// Square
+	Temp = v128::Square(v128::Load(4.0f, -9.0f, 16.0f, -25.0f));
+	if (!IsEqual(Temp, vec4(16.0f, 81.0f, 256.0f, 625.0f)))
+		return __LINE__;
+
 	// Sqrt
 	Temp = v128::Sqrt(v128::Load(4.0f, 9.0f, 16.0f, 25.0f));
 	if (!IsEqual(Temp, vec4(2.0f, 3.0f, 4.0f, 5.0f)))
