@@ -480,20 +480,20 @@ F_NOINLINE static int UnitTest_v128()
 	if (!IsEqual(Temp, ivec4(2, 2, 4, 4)))
 		return __LINE__;
 
-	// Merge
-	Temp = v128::MergeLow(v128::Load_i32(1, 2, 3, 4), v128::Load_i32(5, 6, 7, 8));
-	if (!IsEqual(Temp, ivec4(1, 5, 2, 6)))
-		return __LINE__;
-	Temp = v128::MergeHigh(v128::Load_i32(1, 2, 3, 4), v128::Load_i32(5, 6, 7, 8));
-	if (!IsEqual(Temp, ivec4(3, 7, 4, 8)))
-		return __LINE__;
-
-	// Mux
-	Temp = v128::MuxLow(v128::Load_i32(1, 2, 3, 4), v128::Load_i32(5, 6, 7, 8));
+	// Concat
+	Temp = v128::ConcatLow(v128::Load_i32(1, 2, 3, 4), v128::Load_i32(5, 6, 7, 8));
 	if (!IsEqual(Temp, ivec4(1, 2, 5, 6)))
 		return __LINE__;
-	Temp = v128::MuxHigh(v128::Load_i32(1, 2, 3, 4), v128::Load_i32(5, 6, 7, 8));
+	Temp = v128::ConcatHigh(v128::Load_i32(1, 2, 3, 4), v128::Load_i32(5, 6, 7, 8));
 	if (!IsEqual(Temp, ivec4(3, 4, 7, 8)))
+		return __LINE__;
+
+	// Interleave
+	Temp = v128::InterleaveLow(v128::Load_i32(1, 2, 3, 4), v128::Load_i32(5, 6, 7, 8));
+	if (!IsEqual(Temp, ivec4(1, 5, 2, 6)))
+		return __LINE__;
+	Temp = v128::InterleaveHigh(v128::Load_i32(1, 2, 3, 4), v128::Load_i32(5, 6, 7, 8));
+	if (!IsEqual(Temp, ivec4(3, 7, 4, 8)))
 		return __LINE__;
 
 	// Not, And, Or

@@ -195,15 +195,15 @@ namespace v128Util
 	// ----------------------------------------------------------------
 	F_INLINE void Transpose(const v128 Mat0, const v128 Mat1, const v128 Mat2, const v128 Mat3, v128& rTransposed0, v128& rTransposed1, v128& rTransposed2, v128& rTransposed3)
 	{
-		const v128 Tmp0 = v128::MergeHigh(Mat0, Mat2);
-		const v128 Tmp2 = v128::MergeHigh(Mat1, Mat3);
-		const v128 Tmp1 = v128::MergeLow(Mat0, Mat2);
-		const v128 Tmp3 = v128::MergeLow(Mat1, Mat3);
+		const v128 Tmp0 = v128::InterleaveHigh(Mat0, Mat2);
+		const v128 Tmp2 = v128::InterleaveHigh(Mat1, Mat3);
+		const v128 Tmp1 = v128::InterleaveLow(Mat0, Mat2);
+		const v128 Tmp3 = v128::InterleaveLow(Mat1, Mat3);
 
-		rTransposed0 = v128::MergeLow(Tmp1, Tmp3);
-		rTransposed1 = v128::MergeHigh(Tmp1, Tmp3);
-		rTransposed2 = v128::MergeLow(Tmp0, Tmp2);
-		rTransposed3 = v128::MergeHigh(Tmp0, Tmp2);
+		rTransposed0 = v128::InterleaveLow(Tmp1, Tmp3);
+		rTransposed1 = v128::InterleaveHigh(Tmp1, Tmp3);
+		rTransposed2 = v128::InterleaveLow(Tmp0, Tmp2);
+		rTransposed3 = v128::InterleaveHigh(Tmp0, Tmp2);
 	}
 
 	// ----------------------------------------------------------------
@@ -223,14 +223,14 @@ namespace v128Util
 	F_INLINE void Transpose3x3(const v128 Mat0, const v128 Mat1, const v128 Mat2, v128& rTransposed0, v128& rTransposed1, v128& rTransposed2)
 	{
 		const v128 Zero = v128::Zero();
-		const v128 Tmp0 = v128::MergeHigh(Mat0, Mat2);
-		const v128 Tmp2 = v128::MergeHigh(Mat1, Zero);
-		const v128 Tmp1 = v128::MergeLow(Mat0, Mat2);
-		const v128 Tmp3 = v128::MergeLow(Mat1, Zero);
+		const v128 Tmp0 = v128::InterleaveHigh(Mat0, Mat2);
+		const v128 Tmp2 = v128::InterleaveHigh(Mat1, Zero);
+		const v128 Tmp1 = v128::InterleaveLow(Mat0, Mat2);
+		const v128 Tmp3 = v128::InterleaveLow(Mat1, Zero);
 
-		rTransposed0 = v128::MergeLow(Tmp1, Tmp3);
-		rTransposed1 = v128::MergeHigh(Tmp1, Tmp3);
-		rTransposed2 = v128::MergeLow(Tmp0, Tmp2);
+		rTransposed0 = v128::InterleaveLow(Tmp1, Tmp3);
+		rTransposed1 = v128::InterleaveHigh(Tmp1, Tmp3);
+		rTransposed2 = v128::InterleaveLow(Tmp0, Tmp2);
 	}
 
 	// ----------------------------------------------------------------
@@ -287,7 +287,7 @@ namespace v128Util
 			const v128 Dot1 = v128::Dot4(MatCol1, v);
 			const v128 Dot2 = v128::Dot4(MatCol2, v);
 			const v128 Dot3 = v128::Dot4(MatCol3, v);
-			return v128::MuxLow(v128::MergeLow(Dot0, Dot1), v128::MergeLow(Dot2, Dot3));
+			return v128::ConcatLow(v128::InterleaveLow(Dot0, Dot1), v128::InterleaveLow(Dot2, Dot3));
 		}
 
 		// ----------------------------------------------------------------
@@ -301,7 +301,7 @@ namespace v128Util
 			const v128 Dot0 = v128::Dot3(MatCol0, v);
 			const v128 Dot1 = v128::Dot3(MatCol1, v);
 			const v128 Dot2 = v128::Dot3(MatCol2, v);
-			return v128::ReplaceW(v128::MuxLow(v128::MergeLow(Dot0, Dot1), Dot2), v);
+			return v128::ReplaceW(v128::ConcatLow(v128::InterleaveLow(Dot0, Dot1), Dot2), v);
 		}
 
 		// ----------------------------------------------------------------
@@ -377,10 +377,10 @@ namespace v128Util
 			const v128 DetD = v128::Splat<3>(DetSub);
 
 			// Extract 2x2 sub-matrices from columns
-			const v128 SubA = v128::MuxLow(MatCol0, MatCol1);
-			const v128 SubC = v128::MuxHigh(MatCol0, MatCol1);
-			const v128 SubB = v128::MuxLow(MatCol2, MatCol3);
-			const v128 SubD = v128::MuxHigh(MatCol2, MatCol3);
+			const v128 SubA = v128::ConcatLow(MatCol0, MatCol1);
+			const v128 SubC = v128::ConcatHigh(MatCol0, MatCol1);
+			const v128 SubB = v128::ConcatLow(MatCol2, MatCol3);
+			const v128 SubD = v128::ConcatHigh(MatCol2, MatCol3);
 
 			// Compute intermediate products: D#C and A#B (adjugate multiplications)
 			const v128 DC = Mat2AdjMul(SubD, SubC);
@@ -454,10 +454,10 @@ namespace v128Util
 			const v128 DetD = v128::Splat<3>(DetSub);
 
 			// Extract 2x2 sub-matrices from columns
-			const v128 SubA = v128::MuxLow(MatCol0, MatCol1);
-			const v128 SubC = v128::MuxHigh(MatCol0, MatCol1);
-			const v128 SubB = v128::MuxLow(MatCol2, MatCol3);
-			const v128 SubD = v128::MuxHigh(MatCol2, MatCol3);
+			const v128 SubA = v128::ConcatLow(MatCol0, MatCol1);
+			const v128 SubC = v128::ConcatHigh(MatCol0, MatCol1);
+			const v128 SubB = v128::ConcatLow(MatCol2, MatCol3);
+			const v128 SubD = v128::ConcatHigh(MatCol2, MatCol3);
 
 			// Compute intermediate products: D#C and A#B (adjugate multiplications)
 			const v128 DC = Mat2AdjMul(SubD, SubC);
@@ -509,9 +509,9 @@ namespace v128Util
 			const v128 NegDot2 = v128::Negate(v128::Dot3(MatCol3, MatCol2));
 
 			// Combine into translation column: [NegDot0.x, NegDot1.x, NegDot2.x, 1]
-			const v128 TransXY = v128::MergeLow(NegDot0, NegDot1);
-			const v128 TransZW = v128::MergeLow(NegDot2, v128::Scalar(1.0f));
-			rInvCol3 = v128::MuxLow(TransXY, TransZW);
+			const v128 TransXY = v128::InterleaveLow(NegDot0, NegDot1);
+			const v128 TransZW = v128::InterleaveLow(NegDot2, v128::Scalar(1.0f));
+			rInvCol3 = v128::ConcatLow(TransXY, TransZW);
 		}
 	}
 }

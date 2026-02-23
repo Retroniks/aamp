@@ -64,9 +64,9 @@ v128 FEnvelope::Run4(v128 InputVector, v128& rStateScalar)
 	const v128 OutputZ = v128::Add(InputZ, (v128::Mul(Decay128, (v128::Sub(OutputY, InputZ)))));
 	const v128 OutputW = v128::Add(InputW, (v128::Mul(Decay128, (v128::Sub(OutputZ, InputW)))));
 
-	const v128 OutputXZXZ = v128::MergeLow(OutputX, OutputZ);
-	const v128 OutputYWYW = v128::MergeLow(OutputY, OutputW);
-	const v128 OutputXYZW = v128::MergeLow(OutputXZXZ, OutputYWYW);
+	const v128 OutputXZXZ = v128::InterleaveLow(OutputX, OutputZ);
+	const v128 OutputYWYW = v128::InterleaveLow(OutputY, OutputW);
+	const v128 OutputXYZW = v128::InterleaveLow(OutputXZXZ, OutputYWYW);
 
 	rStateScalar = OutputW;
 

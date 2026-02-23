@@ -1118,32 +1118,8 @@ public:
 #endif
 	}
 
-	// Interleave low elements: (l.x, h.x, l.y, h.y)
-	F_INLINE static v128 MergeLow(const v128 l, const v128 h)
-	{
-#if defined F_CPU_SIMD_SSE
-		return _mm_unpacklo_ps(l.m, h.m);
-#elif defined F_CPU_SIMD_NEON
-		return vzip1q_f32(l.m, h.m);
-#else
-		return v128(l.u.f32[0], h.u.f32[0], l.u.f32[1], h.u.f32[1]);
-#endif
-	}
-
-	// Interleave high elements: (l.z, h.z, l.w, h.w)
-	F_INLINE static v128 MergeHigh(const v128 l, const v128 h)
-	{
-#if defined F_CPU_SIMD_SSE
-		return _mm_unpackhi_ps(l.m, h.m);
-#elif defined F_CPU_SIMD_NEON
-		return vzip2q_f32(l.m, h.m);
-#else
-		return v128(l.u.f32[2], h.u.f32[2], l.u.f32[3], h.u.f32[3]);
-#endif
-	}
-
 	// Concatenate low halves: (l.x, l.y, h.x, h.y)
-	F_INLINE static v128 MuxLow(const v128 l, const v128 h)
+	F_INLINE static v128 ConcatLow(const v128 l, const v128 h)
 	{
 #if defined F_CPU_SIMD_SSE
 		return _mm_movelh_ps(l.m, h.m);
@@ -1155,7 +1131,7 @@ public:
 	}
 
 	// Concatenate high halves: (l.z, l.w, h.z, h.w)
-	F_INLINE static v128 MuxHigh(const v128 l, const v128 h)
+	F_INLINE static v128 ConcatHigh(const v128 l, const v128 h)
 	{
 #if defined F_CPU_SIMD_SSE
 		return _mm_movehl_ps(h.m, l.m);
@@ -1163,6 +1139,30 @@ public:
 		return vcombine_f32(vget_high_f32(l.m), vget_high_f32(h.m));
 #else
 		return v128(l.u.f32[2], l.u.f32[3], h.u.f32[2], h.u.f32[3]);
+#endif
+	}
+
+	// Interleave low elements: (l.x, h.x, l.y, h.y)
+	F_INLINE static v128 InterleaveLow(const v128 l, const v128 h)
+	{
+#if defined F_CPU_SIMD_SSE
+		return _mm_unpacklo_ps(l.m, h.m);
+#elif defined F_CPU_SIMD_NEON
+		return vzip1q_f32(l.m, h.m);
+#else
+		return v128(l.u.f32[0], h.u.f32[0], l.u.f32[1], h.u.f32[1]);
+#endif
+	}
+
+	// Interleave high elements: (l.z, h.z, l.w, h.w)
+	F_INLINE static v128 InterleaveHigh(const v128 l, const v128 h)
+	{
+#if defined F_CPU_SIMD_SSE
+		return _mm_unpackhi_ps(l.m, h.m);
+#elif defined F_CPU_SIMD_NEON
+		return vzip2q_f32(l.m, h.m);
+#else
+		return v128(l.u.f32[2], h.u.f32[2], l.u.f32[3], h.u.f32[3]);
 #endif
 	}
 

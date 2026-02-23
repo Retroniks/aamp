@@ -97,8 +97,8 @@ void FMixerDSP_Limiter::Process2(float32* F_RESTRICT pBuffer, int nSamples)
 		vLinkedLevel = v128::Max(PeaksL, PeaksR);
 		vGainReduction = RunEnvelopes4(vLinkedLevel, vEnvelopeState);
 
-		const v128 GainReduction0011 = v128::MergeLow(vGainReduction, vGainReduction);
-		const v128 GainReduction2233 = v128::MergeHigh(vGainReduction, vGainReduction);
+		const v128 GainReduction0011 = v128::InterleaveLow(vGainReduction, vGainReduction);
+		const v128 GainReduction2233 = v128::InterleaveHigh(vGainReduction, vGainReduction);
 
 		v128::Store(v128::Mul(Frame0011, GainReduction0011), pBuffer + i);
 		v128::Store(v128::Mul(Frame2233, GainReduction2233), pBuffer + i + 4);
@@ -161,8 +161,8 @@ void FMixerDSP_Limiter::Process6(float32* F_RESTRICT pBuffer, int nSamples)
 		const v128 Abs2222 = v128::Abs(Frame2222);
 		const v128 Abs3333 = v128::Abs(Frame3333);
 
-		v128 Peaks01 = v128::Max(v128::MuxLow(Abs0000, Abs1111), v128::MuxHigh(Abs0000, Abs1111));
-		v128 Peaks23 = v128::Max(v128::MuxLow(Abs2222, Abs3333), v128::MuxHigh(Abs2222, Abs3333));
+		v128 Peaks01 = v128::Max(v128::ConcatLow(Abs0000, Abs1111), v128::ConcatHigh(Abs0000, Abs1111));
+		v128 Peaks23 = v128::Max(v128::ConcatLow(Abs2222, Abs3333), v128::ConcatHigh(Abs2222, Abs3333));
 		Peaks01 = v128::Max(Peaks01, v128::Abs(Frame0011));
 		Peaks23 = v128::Max(Peaks23, v128::Abs(Frame2233));
 		Peaks01 = v128::Max(Peaks01, v128::Shuffle1<1, 0, 3, 2>(Peaks01));
@@ -175,8 +175,8 @@ void FMixerDSP_Limiter::Process6(float32* F_RESTRICT pBuffer, int nSamples)
 		const v128 GainReduction1111 = v128::Splat<1>(vGainReduction);
 		const v128 GainReduction2222 = v128::Splat<2>(vGainReduction);
 		const v128 GainReduction3333 = v128::Splat<3>(vGainReduction);
-		const v128 GainReduction0011 = v128::MergeLow(vGainReduction, vGainReduction);
-		const v128 GainReduction2233 = v128::MergeHigh(vGainReduction, vGainReduction);
+		const v128 GainReduction0011 = v128::InterleaveLow(vGainReduction, vGainReduction);
+		const v128 GainReduction2233 = v128::InterleaveHigh(vGainReduction, vGainReduction);
 
 		v128::Store(v128::Mul(Frame0000, GainReduction0000), pBuffer + i);
 		v128::Store(v128::Mul(Frame0011, GainReduction0011), pBuffer + i + 4);
@@ -248,8 +248,8 @@ void FMixerDSP_Limiter::Process8(float32* F_RESTRICT pBuffer, int nSamples)
 		const v128 Peaks1111 = v128::Max(v128::Abs(Frame1_0), v128::Abs(Frame1_1));
 		const v128 Peaks2222 = v128::Max(v128::Abs(Frame2_0), v128::Abs(Frame2_1));
 		const v128 Peaks3333 = v128::Max(v128::Abs(Frame3_0), v128::Abs(Frame3_1));
-		const v128 Peaks0011 = v128::Max(v128::MuxLow(Peaks0000, Peaks1111), v128::MuxHigh(Peaks0000, Peaks1111));
-		const v128 Peaks2233 = v128::Max(v128::MuxLow(Peaks2222, Peaks3333), v128::MuxHigh(Peaks2222, Peaks3333));
+		const v128 Peaks0011 = v128::Max(v128::ConcatLow(Peaks0000, Peaks1111), v128::ConcatHigh(Peaks0000, Peaks1111));
+		const v128 Peaks2233 = v128::Max(v128::ConcatLow(Peaks2222, Peaks3333), v128::ConcatHigh(Peaks2222, Peaks3333));
 		const v128 PeaksL = v128::Shuffle2<0, 2, 0, 2>(Peaks0011, Peaks2233);
 		const v128 PeaksR = v128::Shuffle2<1, 3, 1, 3>(Peaks0011, Peaks2233);
 		

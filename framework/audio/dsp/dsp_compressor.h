@@ -183,9 +183,9 @@ F_INLINE v128 FMixerDSP_Compressor::RunEnvelopes4(v128 Levels, v128& rEnvelopeSt
 		aEnvelopeOutput[i] = rEnvelopeState = v128::Select(ReleaseState, AttackState, Mask);
 	}
 
-	const v128 EnvelopeOutput_xzxz = v128::MergeLow(aEnvelopeOutput[0], aEnvelopeOutput[2]);
-	const v128 EnvelopeOutput_ywyw = v128::MergeLow(aEnvelopeOutput[1], aEnvelopeOutput[3]);
-	const v128 EnvelopeOutput_xyzw = v128::MergeLow(EnvelopeOutput_xzxz, EnvelopeOutput_ywyw);
+	const v128 EnvelopeOutput_xzxz = v128::InterleaveLow(aEnvelopeOutput[0], aEnvelopeOutput[2]);
+	const v128 EnvelopeOutput_ywyw = v128::InterleaveLow(aEnvelopeOutput[1], aEnvelopeOutput[3]);
+	const v128 EnvelopeOutput_xyzw = v128::InterleaveLow(EnvelopeOutput_xzxz, EnvelopeOutput_ywyw);
 
 	// Transfer function
 	const v128 GainReductiondB = v128::Mul(EnvelopeOutput_xyzw, RatioMinusOne);
