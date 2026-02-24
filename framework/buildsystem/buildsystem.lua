@@ -140,7 +140,7 @@ function BuildSystem:AddUnit(path, automatic)
 
 	Unit = unit
 	table.insert(self.unit_stack, unit)
-	Import(PathJoin(unit.path, "build.lua"))
+	Import(PathJoin(path, "build.lua"))
 	table.remove(self.unit_stack, #self.unit_stack)
 	Unit = self.unit_stack[#self.unit_stack]
 
