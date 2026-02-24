@@ -24,9 +24,9 @@ public:
 	static constexpr T FRACTION_BITS = TFractionBits;
 	static constexpr T ONE = T{1} << TFractionBits;
 	static constexpr T HALF = ONE >> 1;
-	static constexpr T NEGATIVE_ONE = T(-1) << TFractionBits;
 	static constexpr T FRACTION_MASK = ONE - 1;
-	static constexpr T INTEGER_MASK = ~FRACTION_MASK;
+	static constexpr T INTEGER_MASK = T(~FRACTION_MASK);
+	static constexpr T NEGATIVE_ONE = INTEGER_MASK;
 
 	F_INLINE FFixedPoint() { }
 	F_INLINE constexpr FFixedPoint(const FFixedPoint& v) { x = v.x; }
@@ -94,7 +94,10 @@ namespace FMath
 	F_INLINE FFixedPoint<T, TBig, TFractionBits> Abs(const FFixedPoint<T, TBig, TFractionBits>& f)
 	{
 		FFixedPoint<T, TBig, TFractionBits> r;
-		r.x = std::abs(f.x);
+		if constexpr (std::is_signed<T>())
+			r.x = f.x >= 0 ? f.x : -f.x;
+		else
+			r.x = f.x;
 		return r;
 	}
 
@@ -216,21 +219,19 @@ template <typename T, typename TBig, T TFractionBits>
 template <typename T2, typename TBig2, T2 TFractionBits2>
 F_INLINE constexpr FFixedPoint<T, TBig, TFractionBits>::FFixedPoint(const FFixedPoint<T2, TBig2, TFractionBits2>& From)
 {
-	if constexpr (TFractionBits != TFractionBits2)
+	if constexpr (TFractionBits == TFractionBits2)
 	{
-		const T2 IntegerPart = From.x >> FFixedPoint<T2, TBig2, TFractionBits2>::FRACTION_BITS;
-		const T2 FractionPart = From.x & FFixedPoint<T2, TBig2, TFractionBits2>::MASK;
-
-		x = T(IntegerPart) << TFractionBits;
-
-		if constexpr (TFractionBits > TFractionBits2)
-			x |= T(FractionPart) << T(TFractionBits - TFractionBits2);
-		else
-			x |= T(FractionPart) >> T(TFractionBits2 - TFractionBits);
+		x = T(From.x);
+	}
+	else if constexpr (TFractionBits > TFractionBits2)
+	{
+		// Shifting to higher precision - shift in source type before narrowing
+		x = T(TBig2(From.x) << (TFractionBits - TFractionBits2));
 	}
 	else
 	{
-		x = From.x;
+		// Shifting to lower precision - shift right
+		x = T(From.x >> (TFractionBits2 - TFractionBits));
 	}
 }
 
