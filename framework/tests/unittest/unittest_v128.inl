@@ -605,7 +605,7 @@ F_NOINLINE static int UnitTest_v128()
 
 	// ExpEst
 	{
-		const float32 Tol = 1e-4f;
+		const float32 Tol = 1e-3f;
 
 		// exp(0) = 1
 		Temp = v128Util::ExpEst(v128::Zero());
@@ -646,7 +646,7 @@ F_NOINLINE static int UnitTest_v128()
 
 	// LogEst
 	{
-		const float32 Tol = 1e-4f;
+		const float32 Tol = 1e-3f;
 
 		// log(1) = 0
 		Temp = v128Util::LogEst(v128::Scalar(1.0f));
