@@ -26,6 +26,6 @@ uint32 FMath::Log10(uint32 x)
 		1, 10, 100, 1000, 10000, 100000,
 		1000000, 10000000, 100000000, 1000000000,
 	};
-	const uint32 y = aGuess[FBitScanReverse32(x) + 1];
+	const uint32 y = aGuess[FCpu::BitScanReverse32(x) + 1];
 	return y + (x >= aPowersOf10[y]) - 1;
 }

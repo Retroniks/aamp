@@ -14,7 +14,7 @@
 sockaddr_in Net_TypeConvert(const FNetAddress4& Addr)
 {
 	uint16 Port = Addr.GetPort();
-	FByteSwapCPUtoBE(Port);
+	FCpu::ByteSwapCPUtoBE(Port);
 
 	sockaddr_in SockAddr;
 	FMemory::Zero(&SockAddr, sizeof(sockaddr_in));
@@ -44,7 +44,7 @@ sockaddr_in Net_TypeConvert(const FNetAddress4& Addr)
 FNetAddress4 Net_TypeConvert(const sockaddr_in& SockAddr)
 {
 	uint16 Port = SockAddr.sin_port;
-	FByteSwapBEtoCPU(Port);
+	FCpu::ByteSwapBEtoCPU(Port);
 
 #ifdef F_PLATFORM_WINDOWS
 	return FNetAddress4(

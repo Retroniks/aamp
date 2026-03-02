@@ -6,37 +6,43 @@
 
 #if defined F_COMPILER_CL
 
-#include <intrin.h>
 #include <framework/base/base.h>
 
-// Shouldn't be needed when compiling with /Oi
-#pragma intrinsic(_byteswap_ushort)
-#pragma intrinsic(_byteswap_ulong)
-#pragma intrinsic(_byteswap_uint64)
-#pragma intrinsic(_BitScanForward)
-#pragma intrinsic(_BitScanReverse)
-
-#if defined(_M_X64) || defined(_M_ARM64)
-#	pragma intrinsic(__popcnt)
-#elif defined(_M_IX86)
-#	pragma intrinsic(__popcnt16)
-#endif
-
-uint16 FByteSwap16(uint16 Value) { return _byteswap_ushort(Value); }
-uint32 FByteSwap32(uint32 Value) { return _byteswap_ulong(Value); }
-uint64 FByteSwap64(uint64 Value) { return _byteswap_uint64(Value); }
-uint32 FBitScanForward32(uint32 Mask) { unsigned long i = 0; _BitScanForward(&i, Mask); return i; }
-uint32 FBitScanReverse32(uint32 Mask) { unsigned long i = 0; _BitScanReverse(&i, Mask); return i; }
-
-uint32 FPopCount32(uint32 Value)
+// ----------------------------------------------------------------
+// Function:	SetFlags
+// Description: N/A
+// ----------------------------------------------------------------
+void FCpu::Thread::SetFlags(uint32 Flags)
 {
-#if defined(_M_X64) || defined(_M_ARM64)
-	return uint32(__popcnt(Value));
-#elif defined(_M_IX86)
-	return uint32(__popcnt16(uint16(Value)) + __popcnt16(uint16(Value >> 16)));
-#else
-#	error "Unsupported architecture for FPopCount32"
+#if defined(_M_X64) || defined(_M_IX86)
+	_MM_SET_FLUSH_ZERO_MODE((Flags & FLAG_FTZ) ? _MM_FLUSH_ZERO_ON : _MM_FLUSH_ZERO_OFF);
+	_MM_SET_DENORMALS_ZERO_MODE((Flags & FLAG_FTZ) ? _MM_DENORMALS_ZERO_ON : _MM_DENORMALS_ZERO_OFF);
+#elif defined(_M_ARM64)
+	uint64 Fpcr = _ReadStatusReg(ARM64_FPCR);
+	if (Flags & FLAG_FTZ)
+		Fpcr |= (1ULL << 24);
+	else
+		Fpcr &= ~(1ULL << 24);
+	_WriteStatusReg(ARM64_FPCR, Fpcr);
 #endif
+}
+
+// ----------------------------------------------------------------
+// Function:	GetFlags
+// Description: N/A
+// ----------------------------------------------------------------
+uint32 FCpu::Thread::GetFlags()
+{
+	uint32 Flags = 0;
+#if defined(_M_X64) || defined(_M_IX86)
+	if (_MM_GET_FLUSH_ZERO_MODE() == _MM_FLUSH_ZERO_ON)
+		Flags |= FLAG_FTZ;
+#elif defined(_M_ARM64)
+	uint64 Fpcr = _ReadStatusReg(ARM64_FPCR);
+	if (Fpcr & (1ULL << 24))
+		Flags |= FLAG_FTZ;
+#endif
+	return Flags;
 }
 
 #endif

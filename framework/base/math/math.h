@@ -127,7 +127,7 @@ namespace FMath
 	// Base 2 logarithm
 	F_INLINE fp64 Log2(fp64 x) { return std::log2(x); }
 	// Base 2 logarithm
-	F_INLINE uint32 Log2(uint32 x) { return FBitScanReverse32(x); }
+	F_INLINE uint32 Log2(uint32 x) { return FCpu::BitScanReverse32(x); }
 	// Base 10 logarithm
 	F_INLINE fp32 Log10(fp32 x) { return std::log10(x); }
 	// Base 10 logarithm

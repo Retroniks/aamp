@@ -51,9 +51,9 @@ public:
 	// Templated read (native endian, no swap)
 	template <typename T> F_INLINE bool ReadNE(T& v) { return Read(&v, sizeof(T)) == sizeof(T); }
 	// Templated read (little endian)
-	template <typename T> F_INLINE bool ReadLE(T& v) { if (!ReadNE(v)) return false; FByteSwapLEtoCPU(v); return true; }
+	template <typename T> F_INLINE bool ReadLE(T& v) { if (!ReadNE(v)) return false; FCpu::ByteSwapLEtoCPU(v); return true; }
 	// Templated read (big endian)
-	template <typename T> F_INLINE bool ReadBE(T& v) { if (!ReadNE(v)) return false; FByteSwapBEtoCPU(v); return true; }
+	template <typename T> F_INLINE bool ReadBE(T& v) { if (!ReadNE(v)) return false; FCpu::ByteSwapBEtoCPU(v); return true; }
 	// Templated array read (native endian, no swap)
 	template <typename T> F_INLINE bool ReadArrayNE(T* p, int n);
 	// Templated array read (little endian)
@@ -103,7 +103,7 @@ F_INLINE bool FReader::ReadArrayLE(T* p, int n)
 		return false;
 
 	while (n--)
-		FByteSwapLEtoCPU(*p++);
+		FCpu::ByteSwapLEtoCPU(*p++);
 
 	return true;
 }
@@ -119,7 +119,7 @@ F_INLINE bool FReader::ReadArrayBE(T* p, int n)
 		return false;
 
 	while (n--)
-		FByteSwapBEtoCPU(*p++);
+		FCpu::ByteSwapBEtoCPU(*p++);
 
 	return true;
 }
@@ -149,9 +149,9 @@ public:
 	// Templated write (native endian, no swap)
 	template <typename T> F_INLINE void WriteNE(const T& v) { F_VERIFY(Write(&v, sizeof(T)) == sizeof(T)); }
 	// Templated write (little endian)
-	template <typename T> F_INLINE void WriteLE(const T& v) { T c=v; FByteSwapCPUtoLE(c); WriteNE(c); }
+	template <typename T> F_INLINE void WriteLE(const T& v) { T c=v; FCpu::ByteSwapCPUtoLE(c); WriteNE(c); }
 	// Templated write (big endian)
-	template <typename T> F_INLINE void WriteBE(const T& v) { T c=v; FByteSwapCPUtoBE(c); WriteNE(c); }
+	template <typename T> F_INLINE void WriteBE(const T& v) { T c=v; FCpu::ByteSwapCPUtoBE(c); WriteNE(c); }
 	// Templated array (little endian)
 	template <typename T> F_INLINE void WriteArrayLE(const T* p, int n);
 	// Templated array (big endian)

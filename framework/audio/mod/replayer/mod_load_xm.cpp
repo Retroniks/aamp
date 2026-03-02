@@ -517,7 +517,7 @@ static bool XM_LoadInstrument(FReader& rStream, FModuleInstrument& rInstrument, 
 					for (int s = 0; s < rSample.m_nSamples; s++)
 					{
 						int16& rData = pSampleData16[s];
-						FByteSwapLEtoCPU(rData);
+						FCpu::ByteSwapLEtoCPU(rData);
 						PCM += rData;
 						rData = PCM;
 					}

@@ -41,7 +41,7 @@ void FMixerDSP_MonoDownmix::Process(const FAudioMixInfo& Context)
 
 	// Count channels that contribute to the mix using popcount
 	const uint32 nMask = m_nChannelMask & ((1u << nChannels) - 1u);
-	const int nMixChannels = int(FPopCount32(nMask));
+	const int nMixChannels = int(FCpu::PopCount32(nMask));
 
 	if (nMixChannels == 0)
 	{
