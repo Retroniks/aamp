@@ -16,11 +16,11 @@ class FMemory
 {
 public:
 	// Alloc system memory
-	static void* Alloc(uint Size);
+	static void* Alloc(size_t Size);
 	// Free system memory
 	static void Free(void*);
 	// Alloc aligned system memory
-	static void* AllocAligned(uint Size, uint Alignment);
+	static void* AllocAligned(size_t Size, size_t Alignment);
 	// Free aligned system memory
 	static void FreeAligned(void*);
 
@@ -29,7 +29,7 @@ public:
 	// Fill memory range with zeros
 	template <typename T> static void Zero(T& rDest) { FMemory::Zero(&rDest, sizeof(T)); }
 	// Fill memory range with the specified byte value
-	static void Fill(void* pDest, int Size, uint8 Value);
+	static void Fill(void* pDest, size_t Size, uint8 Value);
 	// Fill memory range with the specified byte value
 	template <typename T> static void Fill(T* pDest, uint8 Value) { FMemory::Fill(pDest, sizeof(T), Value); }
 	// Fill memory range with the specified value

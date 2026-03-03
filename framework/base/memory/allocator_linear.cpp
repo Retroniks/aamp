@@ -37,7 +37,7 @@ FMemoryAllocatorLinear::~FMemoryAllocatorLinear()
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-void FMemoryAllocatorLinear::Create(uint Size, uint DefaultAlignment)
+void FMemoryAllocatorLinear::Create(size_t Size, size_t DefaultAlignment)
 {
 	Create(Size, FMemory::AllocAligned(Size, DefaultAlignment), DefaultAlignment);
 
@@ -48,7 +48,7 @@ void FMemoryAllocatorLinear::Create(uint Size, uint DefaultAlignment)
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-void FMemoryAllocatorLinear::Create(uint Size, void* pStorage, uint DefaultAlignment)
+void FMemoryAllocatorLinear::Create(size_t Size, void* pStorage, size_t DefaultAlignment)
 {
 	F_ASSERT(m_pStorage == nullptr);
 
@@ -56,18 +56,18 @@ void FMemoryAllocatorLinear::Create(uint Size, void* pStorage, uint DefaultAlign
 	m_Cursor = 0;
 	m_pStorage = (uint8*)pStorage;
 	m_bUserStorage = true;
-	m_DefaultAlignment = FMax(1u, DefaultAlignment);
+	m_DefaultAlignment = FMax(size_t(1), DefaultAlignment);
 }
 
 // ----------------------------------------------------------------
 // Function:	Alloc
 // Description: N/A
 // ----------------------------------------------------------------
-void* FMemoryAllocatorLinear::Alloc(uint Size, uint Alignment)
+void* FMemoryAllocatorLinear::Alloc(size_t Size, size_t Alignment)
 {
-	const puint RealAlign = FMax(Alignment, m_DefaultAlignment) - 1;
-	const puint RealSize = Size + RealAlign;
-	const puint BaseOffset = m_Cursor.fetch_add((uint32)RealSize);
+	const size_t RealAlign = FMax(Alignment, m_DefaultAlignment) - 1;
+	const size_t RealSize = Size + RealAlign;
+	const size_t BaseOffset = m_Cursor.fetch_add(RealSize);
 
 	if (BaseOffset + RealSize > m_Size)
 		F_ERROR_OUTOFMEMORY;

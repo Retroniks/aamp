@@ -26,23 +26,23 @@ public:
 	~FMemoryAllocatorTLSF();
 
 	// Create allocator
-	void Create(uint Size, void* pStorage = nullptr, uint DefaultAlignment = DEFAULT_ALIGNMENT);
+	void Create(size_t Size, void* pStorage = nullptr, size_t DefaultAlignment = DEFAULT_ALIGNMENT);
 	// Verify that the heap is not corrupted
 	bool CheckHeap();
 
 	// Allocates n bytes of memory
-	void* Alloc(uint Size, uint Alignment = 0);
+	void* Alloc(size_t Size, size_t Alignment = 0);
 	// Free memory
 	void Free(void*);
 	// Allocate object
-	template <typename T> T* New(uint Alignment = 0);
+	template <typename T> T* New(size_t Alignment = 0);
 	// Delete object
 	template <typename T> void Delete(T* pObj);
 
 private:
 	void* m_hPool;
 	void* m_pSystemStorage;
-	uint32 m_DefaultAlignment;
+	size_t m_DefaultAlignment;
 };
 
 // ----------------------------------------------------------------
@@ -50,9 +50,9 @@ private:
 // Description: N/A
 // ----------------------------------------------------------------
 template <typename T>
-T* FMemoryAllocatorTLSF::New(uint Alignment)
+T* FMemoryAllocatorTLSF::New(size_t Alignment)
 {
-	void* pMem = Alloc(sizeof(T), Alignment);
+	void* pMem = Alloc(sizeof(T), FMax(alignof(T), Alignment));
 	return FPlacementNew<T>(pMem);
 }
 

@@ -191,9 +191,9 @@ public:
 	int32 GetNextSequentialPriority(int nIncrements);
 
 	// Returns the last heap usage in bytes
-	int GetHeapLastUsage() const { return m_pSharedData->m_Allocator.GetBytesAllocated(); }
+	size_t GetHeapLastUsage() const { return m_pSharedData->m_Allocator.GetBytesAllocated(); }
 	// Returns the heap capacity in bytes
-	int GetHeapCapacity() const { return m_pSharedData->m_Allocator.GetSize(); }
+	size_t GetHeapCapacity() const { return m_pSharedData->m_Allocator.GetSize(); }
 
 protected:
 	// Must be 16-byte aligned

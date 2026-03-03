@@ -12,7 +12,7 @@
 // Function:	Alloc
 // Description: N/A
 // ----------------------------------------------------------------
-void* FMemory::Alloc(uint Size)
+void* FMemory::Alloc(size_t Size)
 {
 	return malloc(Size);
 }
@@ -30,7 +30,7 @@ void FMemory::Free(void* pPointer)
 // Function:	AllocAligned
 // Description: N/A
 // ----------------------------------------------------------------
-void* FMemory::AllocAligned(uint Size, uint Alignment)
+void* FMemory::AllocAligned(size_t Size, size_t Alignment)
 {
 #ifdef F_PLATFORM_WINDOWS
 	return _aligned_malloc(Size, Alignment);
@@ -65,7 +65,7 @@ void FMemory::Zero(void* pDest, size_t Size)
 // Function:	Fill
 // Description: N/A
 // ----------------------------------------------------------------
-void FMemory::Fill(void* pDest, int Size, uint8 Value)
+void FMemory::Fill(void* pDest, size_t Size, uint8 Value)
 {
 	memset(pDest, Value, Size);
 }

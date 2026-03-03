@@ -33,7 +33,7 @@ FMemoryAllocatorTLSF::~FMemoryAllocatorTLSF()
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-void FMemoryAllocatorTLSF::Create(uint Size, void* pStorage, uint DefaultAlignment)
+void FMemoryAllocatorTLSF::Create(size_t Size, void* pStorage, size_t DefaultAlignment)
 {
 	if (!pStorage)
 		pStorage = m_pSystemStorage = malloc(Size);
@@ -55,11 +55,11 @@ bool FMemoryAllocatorTLSF::CheckHeap()
 // Function:	Alloc
 // Description: N/A
 // ----------------------------------------------------------------
-void* FMemoryAllocatorTLSF::Alloc(uint Size, uint Alignment)
+void* FMemoryAllocatorTLSF::Alloc(size_t Size, size_t Alignment)
 {
-	void* pBlock;
+	const size_t RealAlign = FMax(Alignment, m_DefaultAlignment);
 
-	int RealAlign = FMax(Alignment, m_DefaultAlignment);
+	void* pBlock;
 	if (RealAlign > 4)
 		pBlock = tlsf_memalign(m_hPool, RealAlign, Size);
 	else
