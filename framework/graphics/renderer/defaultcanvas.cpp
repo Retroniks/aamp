@@ -4,6 +4,7 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/cpu/numericlimits.h>
 #include <framework/base/debug/profile.h>
 #include <framework/graphics/gpu/gpu_geometry.h>
 #include <framework/graphics/gpu/gpu_attribute.h>
@@ -308,7 +309,7 @@ void FDefaultCanvas::AddQuad(LBatch* pBatch, const ivec2& Min, const ivec2& Max,
 	m_Vertices[iVertex].m_aUV[0] = uint16(MaxUV.x);
 	m_Vertices[iVertex].m_aUV[1] = uint16(MinUV.y);
 
-	F_ASSERT(m_Vertices.GetNum() <= F_UINT16_MAX);
+	F_ASSERT(m_Vertices.GetNum() <= FNumericLimits<uint16>::GetMax());
 }
 
 // ----------------------------------------------------------------

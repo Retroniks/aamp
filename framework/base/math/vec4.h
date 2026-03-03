@@ -7,7 +7,7 @@
 #pragma once
 
 #include <type_traits>
-#include "numericlimits.h"
+#include <framework/base/cpu/numericlimits.h>
 #include "vec3.h"
 
 #ifdef F_WITH_MATH_SIMD

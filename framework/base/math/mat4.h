@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include "numericlimits.h"
+#include <framework/base/cpu/numericlimits.h>
 #include "vec3.h"
 #include "vec4.h"
 

@@ -8,6 +8,7 @@
 #include <framework/base/time/stepinfo.h>
 #include <framework/base/debug/profile.h>
 #include <framework/base/system/system.h>
+#include <framework/base/cpu/numericlimits.h>
 #include <framework/base/container/propertyutil.h>
 #include <framework/input/inputdrv.h>
 #include "widget/ui_selectablewidget.h" // TODO: Promote FSelectableWidget to outside widgets/?
@@ -255,7 +256,7 @@ void FUserInterface::RepaintRect(const FCanvasRect& Rect)
 // ----------------------------------------------------------------
 void FUserInterface::RepaintAll()
 {
-	RepaintRect(FCanvasRect(F_INT32_MIN, F_INT32_MIN, F_INT32_MAX, F_INT32_MAX));
+	RepaintRect(FCanvasRect(FNumericLimits<int32>::GetMin(), FNumericLimits<int32>::GetMin(), FNumericLimits<int32>::GetMax(), FNumericLimits<int32>::GetMax()));
 }
 
 // ----------------------------------------------------------------

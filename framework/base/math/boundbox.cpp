@@ -4,7 +4,7 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/math/numericlimits.h>
+#include <framework/base/cpu/numericlimits.h>
 #include "linesegment.h"
 #include "triangle.h"
 #include "sphere.h"

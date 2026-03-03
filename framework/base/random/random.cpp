@@ -307,7 +307,7 @@ uint32 FRandom::RandomUInt32(uint32 Min, uint32 Max)
 		return Min;
 
 	const uint32 Range = Max - Min;
-	if (Range == F_UINT32_MAX)
+	if (Range == FNumericLimits<uint32>::GetMax())
 		return RandomUInt32(); // full range, unbiased, avoids overflow
 
 	// Lemire's method for 32-bit
@@ -373,7 +373,7 @@ uint64 FRandom::RandomUInt64(uint64 Min, uint64 Max)
 		return Min;
 
 	const uint64 Range = Max - Min;
-	if (Range == F_UINT64_MAX)
+	if (Range == FNumericLimits<uint64>::GetMax())
 		return Next();
 
 	const uint64 Bound = Range + 1; // Non-zero here

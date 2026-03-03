@@ -5,6 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/io/file.h>
+#include <framework/base/cpu/numericlimits.h>
 #include <framework/base/container/propertyutil.h>
 #include <framework/graphics/util/atlaspacker.h>
 #include <framework/graphics/raster/bitmap.h>
@@ -196,8 +197,8 @@ FStyle::FStyle()
 	m_FixedHeight = 0;
 	m_MinWidth = 0;
 	m_MinHeight = 0;
-	m_MaxWidth = F_UINT16_MAX;
-	m_MaxHeight = F_UINT16_MAX;
+	m_MaxWidth = FNumericLimits<uint16>::GetMax();
+	m_MaxHeight = FNumericLimits<uint16>::GetMax();
 }
 
 // ----------------------------------------------------------------
@@ -235,8 +236,8 @@ void FStyle::Load(const FPropertyMapHashKey& Properties)
 	m_FixedHeight = Properties.ReturnPropertyValue("FIXEDHEIGHT", 0);
 	m_MinWidth = Properties.ReturnPropertyValue("MINWIDTH", 0);
 	m_MinHeight = Properties.ReturnPropertyValue("MINHEIGHT", 0);
-	m_MaxWidth = Properties.ReturnPropertyValue("MAXWIDTH", (int)F_UINT16_MAX);
-	m_MaxHeight = Properties.ReturnPropertyValue("MAXHEIGHT", (int)F_UINT16_MAX);
+	m_MaxWidth = Properties.ReturnPropertyValue("MAXWIDTH", (int)FNumericLimits<uint16>::GetMax());
+	m_MaxHeight = Properties.ReturnPropertyValue("MAXHEIGHT", (int)FNumericLimits<uint16>::GetMax());
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

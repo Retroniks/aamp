@@ -7,6 +7,7 @@
 #pragma once
 
 #include <framework/base/base.h>
+#include "numericlimits.h"
 
 #if defined F_CPU_SIMD_EMULATED
 #	undef F_CPU_SIMD_SSE
@@ -102,10 +103,10 @@ public:
 	}
 
 	// Create a vector with all elements set to positive infinity
-	F_INLINE static v128 Inf() { return Scalar(F_FP32_INF); }
+	F_INLINE static v128 Inf() { return Scalar(FNumericLimits<float32>::GetInf()); }
 
 	// Create a vector with all elements set to negative infinity
-	F_INLINE static v128 NegInf() { return Scalar(F_FP32_NINF); }
+	F_INLINE static v128 NegInf() { return Scalar(FNumericLimits<float32>::GetNegInf()); }
 
 	// Load four float values into a vector
 	F_INLINE static v128 Load(float32 x, float32 y, float32 z, float32 w)

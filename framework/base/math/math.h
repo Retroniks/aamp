@@ -9,8 +9,8 @@
 #include <bit>
 #include <cmath>
 #include <framework/base/base.h>
+#include <framework/base/cpu/numericlimits.h>
 #include <framework/base/types/concepts.h>
-#include "numericlimits.h"
 
 // ----------------------------------------------------------------
 // Namespace:	FMath

@@ -75,10 +75,10 @@ F_NOINLINE static int UnitTest_v128()
 	if (!IsEqual(Temp, ivec4(42, 42, 42, 42)))
 		return __LINE__;
 	Temp = v128::Inf();
-	if (v128::Extract<0>(Temp) != F_FP32_INF || v128::Extract<1>(Temp) != F_FP32_INF || v128::Extract<2>(Temp) != F_FP32_INF || v128::Extract<3>(Temp) != F_FP32_INF)
+	if (v128::Extract<0>(Temp) != FNumericLimits<fp32>::GetInf() || v128::Extract<1>(Temp) != FNumericLimits<fp32>::GetInf() || v128::Extract<2>(Temp) != FNumericLimits<fp32>::GetInf() || v128::Extract<3>(Temp) != FNumericLimits<fp32>::GetInf())
 		return __LINE__;
 	Temp = v128::NegInf();
-	if (v128::Extract<0>(Temp) != F_FP32_NINF || v128::Extract<1>(Temp) != F_FP32_NINF || v128::Extract<2>(Temp) != F_FP32_NINF || v128::Extract<3>(Temp) != F_FP32_NINF)
+	if (v128::Extract<0>(Temp) != FNumericLimits<fp32>::GetNegInf() || v128::Extract<1>(Temp) != FNumericLimits<fp32>::GetNegInf() || v128::Extract<2>(Temp) != FNumericLimits<fp32>::GetNegInf() || v128::Extract<3>(Temp) != FNumericLimits<fp32>::GetNegInf())
 		return __LINE__;
 
 	// Load (immediate) and Load_i32 (immediate)

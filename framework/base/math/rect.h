@@ -6,8 +6,8 @@
 
 #pragma once
 
+#include <framework/base/cpu/numericlimits.h>
 #include <framework/base/math/vec2.h>
-#include <framework/base/math/numericlimits.h>
 
 // Vertical alignment
 enum FRectVerticalAlign

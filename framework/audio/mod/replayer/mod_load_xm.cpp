@@ -4,6 +4,7 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/cpu/numericlimits.h>
 #include <framework/base/io/stream.h>
 #include "mod_channel_ft2.h"
 #include "mod.h"
@@ -220,7 +221,7 @@ static bool XM_LoadPattern(FReader& rStream, FModulePattern& rPattern, int nChan
 	if (PatternDataSize > 0)
 	{
 		const int nNotes = PatternLength * nChannels;
-		if (uint(nNotes) > uint(F_UINT16_MAX)) {
+		if (uint(nNotes) > uint(FNumericLimits<uint16>::GetMax())) {
 			FLog::Error("XM: Too many notes (%i) in pattern", nNotes);
 			return false;
 		}

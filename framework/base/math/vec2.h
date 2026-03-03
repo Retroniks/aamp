@@ -7,7 +7,6 @@
 #pragma once
 
 #include "math.h"
-#include "numericlimits.h"
 
 // ----------------------------------------------------------------
 // Class:		FVector2
