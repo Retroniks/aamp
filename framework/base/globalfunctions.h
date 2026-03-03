@@ -96,12 +96,14 @@ F_INLINE constexpr T FAlignDown(T Value, int Alignment) noexcept
 }
 
 // ----------------------------------------------------------------
-// Function:	FIsAligned16
-// Description: Returns true if the given pointer is 16 byte aligned
+// Function:	FIsAligned
+// Description: Returns true if the given pointer is aligned to the specified alignment
 // ----------------------------------------------------------------
-F_INLINE bool FIsAligned16(void* pPtr) noexcept
+template <int Alignment>
+F_INLINE bool FIsAligned(void* pPtr) noexcept
 {
-	return (pint(pPtr) & 15) == 0;
+	static_assert((Alignment & (Alignment - 1)) == 0, "Alignment must be a power of two");
+	return (pint(pPtr) & (Alignment - 1)) == 0;
 }
 
 // ----------------------------------------------------------------
