@@ -8,6 +8,7 @@ local function DisableWarnings(settings)
 		settings.cc.flags:Add("/wd4201")								-- disable "nonstandard extension used: nameless struct/union"
 		settings.cc.flags:Add("/wd4702")								-- disable "unreachable code"
 		settings.cc.flags:Add("/wd6255")								-- disable "`_alloca` indicates failure by raising a stack overflow exception"
+		settings.cc.flags:Add("/wd4324")								-- disable "structure was padded due to alignment specifier"
 	end
 
 	if settings.compiler == "clang" or settings.compiler == "clang-cl" then
