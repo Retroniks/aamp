@@ -40,14 +40,18 @@ typedef double				float64;		// 64-bit floating point
 typedef uint64				FThreadId;		// Thread ID
 
 // Limits
+// TODO: Move this or replace with FNumericLimits / std::numeric_limits
+#include <bit>
 inline constexpr fp32 		F_FP32_PMIN{ FLT_MIN };
 inline constexpr fp32 		F_FP32_PMAX{ FLT_MAX };
 inline constexpr fp32 		F_FP32_EPSILON{ FLT_EPSILON };
-inline constexpr fp32		F_FP32_INF{ (fp32)DBL_MAX };
-inline constexpr fp32		F_FP32_NINF{ -(fp32)DBL_MAX };
+inline constexpr fp32		F_FP32_INF{ std::bit_cast<fp32>(uint32{0x7F800000}) };
+inline constexpr fp32		F_FP32_NINF{ std::bit_cast<fp32>(uint32{0xFF800000}) };
 inline constexpr fp64 		F_FP64_PMIN{ DBL_MIN };
 inline constexpr fp64 		F_FP64_PMAX{ DBL_MAX };
 inline constexpr fp64 		F_FP64_EPSILON{ DBL_EPSILON };
+inline constexpr fp64		F_FP64_INF{ std::bit_cast<fp64>(uint64{0x7FF0000000000000}) };
+inline constexpr fp64		F_FP64_NINF{ std::bit_cast<fp64>(uint64{0xFFF0000000000000}) };
 
 inline constexpr int8		F_INT8_MIN{ -1 };
 inline constexpr int8		F_INT8_MAX{ 0x7F };
