@@ -1,5 +1,5 @@
 ImportConfig("preset_common.lua")
-ImportConfig("preset_codegen_fpfast.lua")
+ImportConfig("preset_codegen_fpcontract.lua")
 
 -- -----------------------------------------------------------------
 -- Function:	Config:Execute
