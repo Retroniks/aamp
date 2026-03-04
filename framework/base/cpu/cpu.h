@@ -6,6 +6,8 @@
 
 #pragma once
 
+#include <bit>
+
 #if defined F_COMPILER_CL
 #	include "cpu_cl.h"
 #elif defined F_COMPILER_GCC || defined F_COMPILER_CLANG
@@ -24,9 +26,8 @@ class FByteSwapUtil
 public:
 	static void Swap(T& rValue)
 	{
-		T Copy = rValue;
-
-		int8* pSrc = (int8*)&Copy + TSIZE - 1;
+		const T Copy = rValue;
+		const int8* pSrc = (int8*)&Copy + TSIZE - 1;
 		int8* pDst = (int8*)&rValue;
 
 		for (int i = 0; i < TSIZE; i++)
@@ -55,9 +56,7 @@ class FByteSwapUtil<T, 2>
 public:
 	static void Swap(T& rValue)
 	{
-		uint16 Tmp = *(uint16*)&rValue;
-		Tmp = FCpu::ByteSwap16(Tmp);
-		rValue = *(T*)&Tmp;
+		rValue = std::bit_cast<T>(FCpu::ByteSwap16(std::bit_cast<uint16>(rValue)));
 	}
 };
 
@@ -71,9 +70,7 @@ class FByteSwapUtil<T, 4>
 public:
 	static void Swap(T& rValue)
 	{
-		uint32 Tmp = *(uint32*)&rValue;
-		Tmp = FCpu::ByteSwap32(Tmp);
-		rValue = *(T*)&Tmp;
+		rValue = std::bit_cast<T>(FCpu::ByteSwap32(std::bit_cast<uint32>(rValue)));
 	}
 };
 
@@ -87,9 +84,7 @@ class FByteSwapUtil<T, 8>
 public:
 	static void Swap(T& rValue)
 	{
-		uint64 Tmp = *(uint64*)&rValue;
-		Tmp = FCpu::ByteSwap64(Tmp);
-		rValue = *(T*)&Tmp;
+		rValue = std::bit_cast<T>(FCpu::ByteSwap64(std::bit_cast<uint64>(rValue)));
 	}
 };
 
