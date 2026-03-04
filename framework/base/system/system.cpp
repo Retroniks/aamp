@@ -189,6 +189,9 @@ int main(int nArgs, const char** ppArgs)
 {
 	extern int FMain(int nArgs, const char** ppArgs);
 
+	// Initialize thread
+	FCpu::Thread::DefaultInit();
+
 	// Update executable path
 	FSystemInfo& rSysInfo = const_cast<FSystemInfo&>(FSystem::GetInstance().GetInfo());
 	rSysInfo.m_ExeDirectoryPath = FPath::ConstructFilename(ppArgs[0]).GetDirectories();

@@ -26,7 +26,7 @@ public:
 		CRITICAL
 	};
 
-	typedef void (*LThreadFunc)(FThread*, void*);
+	using LThreadFunc = void (*)(FThread*, void*);
 
 	FThread();
 	virtual ~FThread();
