@@ -150,6 +150,8 @@ public:
 	static FQuaternion<T> Lerp(const FQuaternion<T>&, const FQuaternion<T>&, T t);
 	// Returns spherical linear interpolation between two quaternions
 	static FQuaternion<T> Slerp(const FQuaternion<T>&, const FQuaternion<T>&, T t);
+	// Returns true if quaternion has unit magnitude (is normalized)
+	static bool IsNormalized(const FQuaternion<T>& q, T Epsilon = FNumericLimits<T>::GetEpsilonNormal()) { return FMath::Abs(MagnitudeSqr(q) - T(1)) < Epsilon; }
 };
 
 // ----------------------------------------------------------------

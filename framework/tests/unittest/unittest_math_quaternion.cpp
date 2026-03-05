@@ -525,6 +525,27 @@ static int TestFQuaternion()
 		FMath::Abs(SlerpSame.w - qA.w) > EpsilonLarge)
 		return __LINE__;
 
+	// ===== IsNormalized =====
+
+	// Identity quaternion is normalized
+	if (!FQuaternion<T>::IsNormalized(FQuaternion<T>::ConstructIdentity()))
+		return __LINE__;
+
+	// Axis-angle quaternion is normalized
+	FQuaternion<T> qNormCheck = FQuaternion<T>::ConstructAxisAngle(FVector3<T>(T(0), T(0), T(1)), FMath::Numbers<T>::PI_HALF);
+	if (!FQuaternion<T>::IsNormalized(qNormCheck))
+		return __LINE__;
+
+	// Over-length quaternion is not normalized
+	FQuaternion<T> qNotNorm1(T(1), T(2), T(3), T(4));
+	if (FQuaternion<T>::IsNormalized(qNotNorm1))
+		return __LINE__;
+
+	// Under-length quaternion is not normalized
+	FQuaternion<T> qNotNorm2(T(0.1), T(0), T(0), T(0));
+	if (FQuaternion<T>::IsNormalized(qNotNorm2))
+		return __LINE__;
+
 	// ===== Free function operator * (scalar) =====
 
 	// Test scalar multiplication (quaternion * scalar)
