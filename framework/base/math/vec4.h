@@ -175,6 +175,8 @@ public:
 	static FVector4<T> Rcp3(const FVector4<T>& v);
 	// Returns the vector divided by w
 	static FVector4<T> NormalizeW(const FVector4<T>& v);
+	// Returns the vector with w replaced by the given value
+	static FVector4<T> ReplaceW(const FVector4<T>& v, T w);
 	// Returns the component-wise minimum of two vectors
 	static FVector4<T> Min(const FVector4<T>& a, const FVector4<T>& b);
 	// Returns the component-wise maximum of two vectors
@@ -431,6 +433,16 @@ F_INLINE FVector4<T> FVector4<T>::NormalizeW(const FVector4<T>& v)
 		v.z * wRcp,
 		T(1)
 	);
+}
+
+// ----------------------------------------------------------------
+// Function:	ReplaceW
+// Description: N/A
+// ----------------------------------------------------------------
+template <typename T>
+F_INLINE FVector4<T> FVector4<T>::ReplaceW(const FVector4<T>& v, T w)
+{
+	return FVector4<T>(v.x, v.y, v.z, w);
 }
 
 // ----------------------------------------------------------------
@@ -769,6 +781,16 @@ template <>
 F_INLINE FVector4<float32> FVector4<float32>::NormalizeW(const FVector4<float32>& v)
 {
 	return v128Util::NormalizeW(v.v);
+}
+
+// ----------------------------------------------------------------
+// Function:	ReplaceW
+// Description: N/A
+// ----------------------------------------------------------------
+template <>
+F_INLINE FVector4<float32> FVector4<float32>::ReplaceW(const FVector4<float32>& v, float32 w)
+{
+	return v128Util::ReplaceW(v.v, v128::Scalar(w));
 }
 
 // ----------------------------------------------------------------

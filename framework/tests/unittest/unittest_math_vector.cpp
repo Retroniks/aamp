@@ -958,6 +958,14 @@ static int TestFVector4()
 		if (v35f.x != T(1) || v35f.y != T(2) || v35f.z != T(3) || v35f.w != T(1))
 			return __LINE__;
 
+		// ReplaceW
+		FVector4<T> vRW(T(1), T(2), T(3), T(4));
+		FVector4<T> vRWResult = FVector4<T>::ReplaceW(vRW, T(99));
+		if (vRWResult.x != T(1) || vRWResult.y != T(2) || vRWResult.z != T(3) || vRWResult.w != T(99))
+			return __LINE__;
+		if (vRW.w != T(4))
+			return __LINE__;
+
 		// Min
 		FVector4<T> v36f(T(5), T(15), T(-5), T(20));
 		FVector4<T> v37f(T(10), T(10), T(0), T(15));
