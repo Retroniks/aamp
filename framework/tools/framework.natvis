@@ -337,6 +337,24 @@
 			</CustomListItems>
 		</Expand>
 	</Type>
+	<Type Name="FQuaternion&lt;float&gt;">
+		<DisplayString>{{x={x} y={y} z={z} w={w}}}</DisplayString>
+		<Expand HideRawView="1">
+			<Item Name="x">x</Item>
+			<Item Name="y">y</Item>
+			<Item Name="z">z</Item>
+			<Item Name="w">w</Item>
+		</Expand>
+	</Type>
+	<Type Name="FQuaternion&lt;double&gt;">
+		<DisplayString>{{x={float(x)} y={float(y)} z={float(z)} w={float(w)}}}</DisplayString>
+		<Expand HideRawView="1">
+			<Item Name="x">x</Item>
+			<Item Name="y">y</Item>
+			<Item Name="z">z</Item>
+			<Item Name="w">w</Item>
+		</Expand>
+	</Type>
 	<Type Name="FMatrix4x4&lt;float&gt;">
 		<DisplayString>{{{(float*)m_c[0].m,4na}, {(float*)m_c[1].m,4na}, {(float*)m_c[2].m,4na}, {(float*)m_c[3].m,4na}}}</DisplayString>
 		<Expand HideRawView="1">
@@ -353,6 +371,20 @@
 			<Item Name="[1]">(double*)m_c[1].m,4na</Item>
 			<Item Name="[2]">(double*)m_c[2].m,4na</Item>
 			<Item Name="[3]">(double*)m_c[3].m,4na</Item>
+		</Expand>
+	</Type>
+	<Type Name="FTransform&lt;float&gt;">
+		<DisplayString>{{Position={m_Position} Orientation={m_Orientation}}}</DisplayString>
+		<Expand HideRawView="1">
+			<Item Name="[Position]">m_Position</Item>
+			<Item Name="[Orientation]">m_Orientation</Item>
+		</Expand>
+	</Type>
+	<Type Name="FTransform&lt;double&gt;">
+		<DisplayString>{{Position={m_Position} Orientation={m_Orientation}}}</DisplayString>
+		<Expand HideRawView="1">
+			<Item Name="[Position]">m_Position</Item>
+			<Item Name="[Orientation]">m_Orientation</Item>
 		</Expand>
 	</Type>
 	<Type Name="FRect&lt;*&gt;">
