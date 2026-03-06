@@ -790,7 +790,7 @@ F_INLINE FVector4<float32> FVector4<float32>::NormalizeW(const FVector4<float32>
 template <>
 F_INLINE FVector4<float32> FVector4<float32>::ReplaceW(const FVector4<float32>& v, float32 w)
 {
-	return v128Util::ReplaceW(v.v, v128::Scalar(w));
+	return v128::ReplaceW(v.v, v128::Scalar(w));
 }
 
 // ----------------------------------------------------------------

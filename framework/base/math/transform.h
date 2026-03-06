@@ -408,9 +408,6 @@ F_INLINE FVector4<T> FTransform<T>::GetForwardAxis() const
 	return m_Orientation * FVector4<T>(T(0), T(0), T(1), T(0));
 }
 
-// Type definitions for common transform types
-using transform = FTransform<float32>;
-
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 #ifdef F_WITH_MATH_SIMD
@@ -422,9 +419,9 @@ using transform = FTransform<float32>;
 template <>
 F_INLINE FTransform<float32> FTransform<float32>::operator * (const FTransform<float32>& Other) const
 {
-	const FVector4<T> RotatedOtherPos = m_Orientation * Other.m_Position;
-	return FTransform<T>(
-		m_Position = FVector4<T>::ReplaceW(m_Position + RotatedOtherPos, T(1)),
+	const FVector4<float32> RotatedOtherPos = m_Orientation * Other.m_Position;
+	return FTransform<float32>(
+		FVector4<float32>::ReplaceW(m_Position + RotatedOtherPos, 1.0f),
 		m_Orientation * Other.m_Orientation
 	);
 }
@@ -436,8 +433,8 @@ F_INLINE FTransform<float32> FTransform<float32>::operator * (const FTransform<f
 template <>
 F_INLINE void FTransform<float32>::operator *= (const FTransform<float32>& Other)
 {
-	const FVector4<T> RotatedOtherPos = m_Orientation * Other.m_Position;
-	m_Position = FVector4<T>::ReplaceW(m_Position + RotatedOtherPos, T(1));
+	const FVector4<float32> RotatedOtherPos = m_Orientation * Other.m_Position;
+	m_Position = FVector4<float32>::ReplaceW(m_Position + RotatedOtherPos, 1.0f);
 	m_Orientation *= Other.m_Orientation;
 }
 
@@ -455,7 +452,7 @@ F_INLINE FVector4<float32> FTransform<float32>::TransformPoint(const FVector4<fl
 
 // ----------------------------------------------------------------
 // Function:	Lerp
-// Description: SIMD-optimized lerp: position lerp + orientation Slerp
+// Description: N/A
 // ----------------------------------------------------------------
 template <>
 F_INLINE FTransform<float32> FTransform<float32>::Lerp(const FTransform<float32>& A, const FTransform<float32>& B, float32 t)
@@ -469,17 +466,14 @@ F_INLINE FTransform<float32> FTransform<float32>::Lerp(const FTransform<float32>
 // ----------------------------------------------------------------
 // Function:	ToMatrix
 // Description: SIMD-optimized conversion to 4x4 column-major matrix.
-//              Builds all four columns as v128 registers with no scalar extraction.
-//              Off-diagonal sums/differences and diagonal terms are computed via
-//              Shuffle/Select/ConcatLow/ConcatHigh into final column vectors.
 // ----------------------------------------------------------------
 template <>
 F_INLINE FMatrix4x4<float32> FTransform<float32>::ToMatrix() const
 {
-	const v128 q    = m_Orientation.v;
-	const v128 Two  = v128::Scalar(2.0f);
-	const v128 One  = v128::Scalar(1.0f);
-	const v128 Zer  = v128::Zero();
+	const v128 q = m_Orientation.v;
+	const v128 Two = v128::Scalar(2.0f);
+	const v128 One = v128::Scalar(1.0f);
+	const v128 Zero = v128::Zero();
 
 	// Product vectors: q[i] * q * 2
 	// Qx2 = (xx, xy, xz, wx)*2,  Qy2 = (xy, yy, yz, wy)*2
@@ -490,8 +484,8 @@ F_INLINE FMatrix4x4<float32> FTransform<float32>::ToMatrix() const
 	const v128 Qw2 = v128::Mul(q, v128::Mul(v128::Splat<3>(q), Two));
 
 	// SumD_A = (xy, xz, yz, 0),  SumD_B = (wz, wy, wx, 0)
-	const v128 SumD_A = v128::ReplaceW(v128::Shuffle2<1,2,2,0>(Qx2, Qy2), Zer);
-	const v128 SumD_B = v128::ReplaceW(v128::Shuffle2<2,1,0,0>(Qw2, Qw2), Zer);
+	const v128 SumD_A = v128::ReplaceW(v128::Shuffle2<1,2,2,0>(Qx2, Qy2), Zero);
+	const v128 SumD_B = v128::ReplaceW(v128::Shuffle2<2,1,0,0>(Qw2, Qw2), Zero);
 	// SumD = (xy+wz, xz+wy, yz+wx, 0),  DifD = (xy-wz, xz-wy, yz-wx, 0)
 	const v128 SumD = v128::Add(SumD_A, SumD_B);
 	const v128 DifD = v128::Sub(SumD_A, SumD_B);
@@ -502,20 +496,20 @@ F_INLINE FMatrix4x4<float32> FTransform<float32>::ToMatrix() const
 
 	// DiagProds = (xx, yy, zz, 0)
 	const v128 DiagProds = v128::ReplaceW(
-		v128::Select<0,0,1,0>(v128::Select<0,1,0,0>(Qx2, Qy2), Qz2), Zer);
+		v128::Select<0,0,1,0>(v128::Select<0,1,0,0>(Qx2, Qy2), Qz2), Zero);
 
 	// DiagSums = (yy+zz, xx+zz, xx+yy, 0),  DiagOnes = (1-yy-zz, 1-xx-zz, 1-xx-yy, 1)
-	const v128 ShufA    = v128::ReplaceW(v128::Shuffle1<1,0,0,0>(DiagProds), Zer);
-	const v128 ShufB    = v128::ReplaceW(v128::Shuffle1<2,2,1,0>(DiagProds), Zer);
+	const v128 ShufA    = v128::ReplaceW(v128::Shuffle1<1,0,0,0>(DiagProds), Zero);
+	const v128 ShufB    = v128::ReplaceW(v128::Shuffle1<2,2,1,0>(DiagProds), Zero);
 	const v128 DiagSums = v128::Add(ShufA, ShufB);
 	const v128 DiagOnes = v128::Sub(One, DiagSums);
 
 	// Col0 = (1-yy-zz, xy+wz, xz-wy, 0)
-	const v128 C0_base = v128::ReplaceW(v128::Shuffle1<0,0,3,0>(CL), Zer);
+	const v128 C0_base = v128::ReplaceW(v128::Shuffle1<0,0,3,0>(CL), Zero);
 	const v128 Col0    = v128::Select<1,0,0,0>(C0_base, DiagOnes);
 
 	// Col1 = (xy-wz, 1-xx-zz, yz+wx, 0)
-	const v128 C1_base = v128::ReplaceW(v128::Shuffle2<2,2,0,0>(CL, CH), Zer);
+	const v128 C1_base = v128::ReplaceW(v128::Shuffle2<2,2,0,0>(CL, CH), Zero);
 	const v128 Col1    = v128::Select<0,1,0,0>(C1_base, DiagOnes);
 
 	// Col2 = (xz+wy, yz-wx, 1-xx-yy, 0)
@@ -523,9 +517,12 @@ F_INLINE FMatrix4x4<float32> FTransform<float32>::ToMatrix() const
 	const v128 C2_S2  = v128::Shuffle1<2,2,2,0>(CH);
 	const v128 C2_AB  = v128::Select<0,1,0,0>(C2_S1, C2_S2);
 	const v128 C2_fix = v128::Select<0,0,1,0>(C2_AB, DiagOnes);
-	const v128 Col2   = v128::ReplaceW(C2_fix, Zer);
+	const v128 Col2   = v128::ReplaceW(C2_fix, Zero);
 
 	return FMatrix4x4<float32>(Col0, Col1, Col2, m_Position.v);
 }
 
 #endif // F_WITH_MATH_SIMD
+
+// Type definitions for common transform types
+using transform = FTransform<float32>;
