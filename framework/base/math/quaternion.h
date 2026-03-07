@@ -133,6 +133,8 @@ public:
 	static FQuaternion<T> ConstructAxisAngle(const FVector3<T>& Axis, T Angle);
 	// Returns quaternion from Euler angles
 	static FQuaternion<T> ConstructEulerAngles(T AngleX, T AngleY, T AngleZ);
+	// Returns quaternion from a 3x3 orthonormal rotation matrix given as column vectors
+	static FQuaternion<T> ConstructFromRotationMatrix(const FVector3<T>& Col0, const FVector3<T>& Col1, const FVector3<T>& Col2);
 
 	// Returns the dot product of two quaternions
 	static T Dot(const FQuaternion<T>&, const FQuaternion<T>&);
@@ -383,6 +385,60 @@ F_INLINE FQuaternion<T> FQuaternion<T>::ConstructEulerAngles(T AngleX, T AngleY,
 		CR * CP * SY + SR * SP * CY,
 		CR * CP * CY - SR * SP * SY
 	);
+}
+
+// ----------------------------------------------------------------
+// Function:	ConstructFromRotationMatrix
+// Description: Extracts a unit quaternion from a pure rotation matrix (Shepperd's method)
+// ----------------------------------------------------------------
+template <typename T>
+F_INLINE FQuaternion<T> FQuaternion<T>::ConstructFromRotationMatrix(const FVector3<T>& Col0, const FVector3<T>& Col1, const FVector3<T>& Col2)
+{
+	const T m00 = Col0.x, m01 = Col0.y, m02 = Col0.z;
+	const T m10 = Col1.x, m11 = Col1.y, m12 = Col1.z;
+	const T m20 = Col2.x, m21 = Col2.y, m22 = Col2.z;
+	const T Trace = m00 + m11 + m22;
+
+	FQuaternion<T> q;
+
+	if (Trace > T(0))
+	{
+		const T s = FMath::Sqrt(Trace + T(1)) * T(2); // s = 4 * w
+		const T sRcp = FMath::Rcp(s);
+		q.w = s * T(0.25);
+		q.x = (m12 - m21) * sRcp;
+		q.y = (m20 - m02) * sRcp;
+		q.z = (m01 - m10) * sRcp;
+	}
+	else if (m00 > m11 && m00 > m22)
+	{
+		const T s = FMath::Sqrt(T(1) + m00 - m11 - m22) * T(2); // s = 4 * x
+		const T sRcp = FMath::Rcp(s);
+		q.w = (m12 - m21) * sRcp;
+		q.x = s * T(0.25);
+		q.y = (m10 + m01) * sRcp;
+		q.z = (m20 + m02) * sRcp;
+	}
+	else if (m11 > m22)
+	{
+		const T s = FMath::Sqrt(T(1) + m11 - m00 - m22) * T(2); // s = 4 * y
+		const T sRcp = FMath::Rcp(s);
+		q.w = (m20 - m02) * sRcp;
+		q.x = (m10 + m01) * sRcp;
+		q.y = s * T(0.25);
+		q.z = (m21 + m12) * sRcp;
+	}
+	else
+	{
+		const T s = FMath::Sqrt(T(1) + m22 - m00 - m11) * T(2); // s = 4 * z
+		const T sRcp = FMath::Rcp(s);
+		q.w = (m01 - m10) * sRcp;
+		q.x = (m20 + m02) * sRcp;
+		q.y = (m21 + m12) * sRcp;
+		q.z = s * T(0.25);
+	}
+
+	return FQuaternion<T>::Normalize(q);
 }
 
 // ----------------------------------------------------------------

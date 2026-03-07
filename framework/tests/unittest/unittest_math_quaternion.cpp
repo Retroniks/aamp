@@ -311,6 +311,39 @@ static int TestFQuaternion()
 	if (FMath::Abs(FQuaternion<T>::Magnitude(qXYZ) - T(1)) > EpsilonLarge)
 		return __LINE__;
 
+	// ===== ConstructFromRotationMatrix =====
+
+	// Identity rotation matrix (column vectors)
+	FQuaternion<T> qFromIdentityMatrix = FQuaternion<T>::ConstructFromRotationMatrix(
+		FVector3<T>(T(1), T(0), T(0)),
+		FVector3<T>(T(0), T(1), T(0)),
+		FVector3<T>(T(0), T(0), T(1)));
+	if (FMath::Abs(qFromIdentityMatrix.x) > EpsilonLarge ||
+		FMath::Abs(qFromIdentityMatrix.y) > EpsilonLarge ||
+		FMath::Abs(qFromIdentityMatrix.z) > EpsilonLarge ||
+		FMath::Abs(qFromIdentityMatrix.w - T(1)) > EpsilonLarge)
+		return __LINE__;
+
+	// 90 degrees around Z: columns are (0,1,0), (-1,0,0), (0,0,1)
+	FQuaternion<T> qFromZ90Matrix = FQuaternion<T>::ConstructFromRotationMatrix(
+		FVector3<T>(T(0), T(1), T(0)),
+		FVector3<T>(T(-1), T(0), T(0)),
+		FVector3<T>(T(0), T(0), T(1)));
+	FQuaternion<T> qZ90 = FQuaternion<T>::ConstructAxisAngle(FVector3<T>(T(0), T(0), T(1)), FMath::Numbers<T>::PI_HALF);
+	const T DotZ90 = FQuaternion<T>::Dot(qFromZ90Matrix, qZ90);
+	if (FMath::Abs(FMath::Abs(DotZ90) - T(1)) > EpsilonLarge)
+		return __LINE__;
+
+	// Generic orthonormal basis built from a quaternion should round-trip
+	FQuaternion<T> qSource = FQuaternion<T>::ConstructEulerAngles(FMath::DegToRad(T(20)), FMath::DegToRad(T(-35)), FMath::DegToRad(T(15)));
+	const FVector3<T> c0 = qSource * FVector3<T>(T(1), T(0), T(0));
+	const FVector3<T> c1 = qSource * FVector3<T>(T(0), T(1), T(0));
+	const FVector3<T> c2 = qSource * FVector3<T>(T(0), T(0), T(1));
+	FQuaternion<T> qRoundTrip = FQuaternion<T>::ConstructFromRotationMatrix(c0, c1, c2);
+	const T DotRoundTrip = FQuaternion<T>::Dot(qRoundTrip, qSource);
+	if (FMath::Abs(FMath::Abs(DotRoundTrip) - T(1)) > EpsilonLarge)
+		return __LINE__;
+
 	// ===== Dot =====
 
 	// Test basic dot product
