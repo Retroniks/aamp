@@ -243,9 +243,9 @@ public:
 	template <typename T0, typename T1, typename T2> friend FWriter& operator << (FWriter&, const FHashMap<T0, T1, T2>&);
 
 	// Standard begin/end iterators
-	F_INLINE LIterator begin() { return m_nSize == 0 ? LIterator() : LIterator(m_pBuckets, 0, m_nCapacity); }
+	F_INLINE LIterator begin() { return LIterator(m_pBuckets, 0, m_nCapacity); }
 	F_INLINE LIterator end() { return LIterator(m_pBuckets, m_nCapacity, m_nCapacity); }
-	F_INLINE LConstIterator begin() const { return m_nSize == 0 ? LConstIterator() : LConstIterator(m_pBuckets, 0, m_nCapacity); }
+	F_INLINE LConstIterator begin() const { return LConstIterator(m_pBuckets, 0, m_nCapacity); }
 	F_INLINE LConstIterator end() const { return LConstIterator(m_pBuckets, m_nCapacity, m_nCapacity); }
 
 private:
