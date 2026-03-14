@@ -18,7 +18,7 @@ class FMemoryAllocatorTLSF
 
 	enum
 	{
-		DEFAULT_ALIGNMENT = 8
+		DEFAULT_ALIGNMENT = 16
 	};
 
 public:
@@ -26,12 +26,16 @@ public:
 	~FMemoryAllocatorTLSF();
 
 	// Create allocator
-	void Create(size_t Size, void* pStorage = nullptr, size_t DefaultAlignment = DEFAULT_ALIGNMENT);
+	bool Create(size_t Size, void* pStorage = nullptr, size_t DefaultAlignment = DEFAULT_ALIGNMENT);
+	// Destroy allocator
+	void Destroy();
 	// Verify that the heap is not corrupted
 	bool CheckHeap();
 
-	// Allocates n bytes of memory
+	// Allocates n bytes of memory; asserts on OOM
 	void* Alloc(size_t Size, size_t Alignment = 0);
+	// Allocates n bytes of memory; returns null on OOM without asserting
+	void* TryAlloc(size_t Size, size_t Alignment = 0);
 	// Free memory
 	void Free(void*);
 	// Allocate object

@@ -4,8 +4,8 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
-#include <stdlib.h>
 #include <sdk/tlsf/tlsf.h>
+#include <framework/base/memory/memory.h>
 #include "allocator_tlsf.h"
 
 // ----------------------------------------------------------------
@@ -25,21 +25,41 @@ FMemoryAllocatorTLSF::FMemoryAllocatorTLSF()
 // ----------------------------------------------------------------
 FMemoryAllocatorTLSF::~FMemoryAllocatorTLSF()
 {
-	if (m_pSystemStorage)
-		free(m_pSystemStorage);
+	Destroy();
 }
 
 // ----------------------------------------------------------------
 // Function:	Create
 // Description: N/A
 // ----------------------------------------------------------------
-void FMemoryAllocatorTLSF::Create(size_t Size, void* pStorage, size_t DefaultAlignment)
+bool FMemoryAllocatorTLSF::Create(size_t Size, void* pStorage, size_t DefaultAlignment)
 {
-	if (!pStorage)
-		pStorage = m_pSystemStorage = malloc(Size);
+	if (pStorage == nullptr)
+		pStorage = m_pSystemStorage = FMemory::AllocAligned(Size, DefaultAlignment);
 
 	m_hPool = tlsf_create_with_pool(pStorage, Size);
 	m_DefaultAlignment = DefaultAlignment;
+
+	return m_hPool != nullptr;
+}
+
+// ----------------------------------------------------------------
+// Function:	Destroy
+// Description: N/A
+// ----------------------------------------------------------------
+void FMemoryAllocatorTLSF::Destroy()
+{
+	if (m_hPool)
+	{
+		tlsf_destroy(m_hPool);
+		m_hPool = nullptr;
+	}
+
+	if (m_pSystemStorage)
+	{
+		FMemory::FreeAligned(m_pSystemStorage);
+		m_pSystemStorage = nullptr;
+	}
 }
 
 // ----------------------------------------------------------------
@@ -57,6 +77,19 @@ bool FMemoryAllocatorTLSF::CheckHeap()
 // ----------------------------------------------------------------
 void* FMemoryAllocatorTLSF::Alloc(size_t Size, size_t Alignment)
 {
+	void* pBlock = TryAlloc(Size, Alignment);
+	if (pBlock == nullptr)
+		F_ERROR_OUTOFMEMORY;
+
+	return pBlock;
+}
+
+// ----------------------------------------------------------------
+// Function:	TryAlloc
+// Description: N/A
+// ----------------------------------------------------------------
+void* FMemoryAllocatorTLSF::TryAlloc(size_t Size, size_t Alignment)
+{
 	const size_t RealAlign = FMax(Alignment, m_DefaultAlignment);
 
 	void* pBlock;
@@ -65,10 +98,7 @@ void* FMemoryAllocatorTLSF::Alloc(size_t Size, size_t Alignment)
 	else
 		pBlock = tlsf_malloc(m_hPool, Size); // tlsf_malloc always return 4 byte aligned addresses
 
-	F_ASSERT(((puint)pBlock & (RealAlign - 1)) == 0);
-
-	if (!pBlock)
-		F_ERROR_OUTOFMEMORY;
+	F_ASSERT(((puint)pBlock & (RealAlign - 1)) == 0 || !pBlock);
 
 	return pBlock;
 }
