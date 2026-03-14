@@ -6,20 +6,19 @@
 
 #pragma once
 
-#include <framework/base/types/handle.h>
 #include <framework/base/types/delegate.h>
-#include <framework/base/container/string.h>
+#include <framework/base/types/handle.h>
 #include <framework/base/container/array.h>
 #include <framework/base/container/hashmap.h>
-#include <framework/base/concurrency/threadpool.h>
-#include <framework/base/io/stream.h>
+#include <framework/base/concurrency/mutex.h>
 #include <framework/base/io/memorystream.h>
 #include "streamingbuffer.h"
 
-// Handle identifying an async stream request (0 == invalid)
+class FString;
+class FThreadPool;
+
 using FStreamHandle = FHandle<uint32, 0>;
-// Completion callback fired on the main thread via DispatchCallbacks()
-using FStreamCallback = FDelegate1<const struct FStreamResult&>;
+using FStreamCallback = FDelegate<void(struct FStreamResult&)>;
 
 // Status of an async stream request
 enum class FStreamStatus
@@ -27,8 +26,7 @@ enum class FStreamStatus
 	PENDING,
 	IN_FLIGHT,
 	COMPLETED,
-	FAILED,
-	CANCELLED
+	FAILED
 };
 
 // Priority of an async stream request
@@ -38,6 +36,13 @@ enum class FStreamPriority
 	NORMAL,
 	HIGH,
 	CRITICAL
+};
+
+// Dispatch mode for a stream request
+enum class FStreamDispatch
+{
+	MAIN_THREAD,
+	WORKER_THREAD,
 };
 
 // ----------------------------------------------------------------
@@ -50,10 +55,8 @@ struct FStreamResult
 	FStreamHandle m_Handle;
 	// Terminal status of the request
 	FStreamStatus m_Status;
-	// Data pointer, valid only during the callback
-	const uint8* m_pData;
-	// Number of bytes actually read
-	fint m_nBytes;
+	// Reader over the streamed data
+	FMemoryReader m_Reader;
 };
 
 // ----------------------------------------------------------------
@@ -71,37 +74,42 @@ class FStreamer
 	{
 		FStreamResult m_Result;
 		FStreamCallback m_Callback;
-		void* m_pBuffer;
 	};
 
 public:
 	FStreamer();
 	~FStreamer();
 
-	// Initialise the streamer
+	// Initialize the streamer
 	bool Create(FThreadPool& rThreadPool, FStreamingBuffer& rStreamingBuffer);
 	// Destroy the streamer, waits for all in-flight requests
 	void Destroy();
-	// Returns true if the streamer has been created
-	bool IsCreated() const { return m_pThreadPool != nullptr; }
+	// Fire pending main-thread callbacks
+	void DispatchCallbacks();
 
-	// Submit an async read of nBytes from the current position
-	FStreamHandle Request(FReader* pStream, fint nBytes, FStreamPriority Priority, const FStreamCallback& Callback);
+	// Submit an async read of nBytes from the current stream position
+	FStreamHandle Request(FReader& rReader, fint nBytes, FStreamPriority Priority, const FStreamCallback& Callback, FStreamDispatch Dispatch);
 	// Submit an async partial read of nBytes at Offset
-	FStreamHandle Request(FReader* pStream, fint Offset, fint nBytes, FStreamPriority Priority, const FStreamCallback& Callback);
+	FStreamHandle Request(FReader& rReader, fint Offset, fint nBytes, FStreamPriority Priority, const FStreamCallback& Callback, FStreamDispatch Dispatch);
 	// Submit an async read of an entire file
-	FStreamHandle Request(const FString& Filepath, FStreamPriority Priority, const FStreamCallback& Callback);
-
-	// Returns the current status of a request without blocking
-	FStreamStatus GetStatus(FStreamHandle Handle) const;
+	FStreamHandle Request(const FString& Filepath, FStreamPriority Priority, const FStreamCallback& Callback, FStreamDispatch Dispatch);
 	// Cancel a pending request, returns false if already in a terminal state
 	bool Cancel(FStreamHandle Handle);
 	// Block until the request reaches a terminal state
 	void Wait(FStreamHandle Handle);
-	// Fire pending callbacks and free pool memory. Call once per frame
-	void DispatchCallbacks();
+	// Release pool memory for a completed result and destroy the request
+	void Release(FStreamHandle Handle);
+
+	// Returns the current status of a request without blocking
+	FStreamStatus GetStatus(FStreamHandle Handle) const;
+	// Returns the total number of outstanding requests (submitted but not released)
+	int GetRequestCount() const;
+	// Returns the number of outstanding requests at the given priority
+	int GetRequestCountForPriority(FStreamPriority Priority) const;
 
 private:
+	// Returns true if the streamer has been created
+	bool IsCreated() const { return m_pThreadPool != nullptr; }
 	// Find a request by handle, caller must hold m_Mutex
 	LRequest* FindRequest(FStreamHandle Handle) const;
 	// Try to allocate and schedule, or enqueue. Caller must hold m_Mutex

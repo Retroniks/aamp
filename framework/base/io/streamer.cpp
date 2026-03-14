@@ -5,9 +5,8 @@
 // ----------------------------------------------------------------
 
 #include <atomic>
-#include <framework/base/concurrency/mutex.h>
+#include <framework/base/container/string.h>
 #include <framework/base/concurrency/threadpool.h>
-#include <framework/base/container/array.h>
 #include <framework/base/system/system.h>
 #include "streamer.h"
 #include "filestream.h"
@@ -20,10 +19,14 @@ struct FStreamer::LRequest
 {
 	// Completion callback
 	FStreamCallback m_Callback;
-	// Source stream, owned by the streamer
-	FReader* m_pStream = nullptr;
+	// Dispatch mode
+	FStreamDispatch m_Dispatch = FStreamDispatch::MAIN_THREAD;
+	// Source reader — non-owning unless m_bOwnsReader is true
+	FReader* m_pReader = nullptr;
+	// True when this request opened the reader and is responsible for deleting it
+	bool m_bOwnsReader = false;
 	// Pool-allocated destination buffer
-	void* m_pDest = nullptr;
+	void* m_pBuffer = nullptr;
 	// Byte offset into the stream to start reading from
 	fint m_Offset = 0;
 	// Number of bytes to read
@@ -64,7 +67,8 @@ static FJobPriority ToJobPriority(FStreamPriority Priority)
 // Description: N/A
 // ----------------------------------------------------------------
 FStreamer::FStreamer()
-{}
+{
+}
 
 // ----------------------------------------------------------------
 // Function:	~FStreamer
@@ -106,18 +110,22 @@ void FStreamer::Destroy()
 	{
 		if (pRequest->m_JobHandle.IsValid())
 			m_pThreadPool->WaitJob(pRequest->m_JobHandle);
-		if (pRequest->m_pDest)
-			pPool->Free(pRequest->m_pDest);
-		delete pRequest->m_pStream;
+		if (pRequest->m_pBuffer)
+			pPool->Free(pRequest->m_pBuffer);
+		if (pRequest->m_bOwnsReader)
+			delete pRequest->m_pReader;
+
 		delete pRequest;
 	}
 
 	// Clean up requests still waiting for pool memory
 	for (LRequest* pRequest : m_WaitingRequests)
 	{
-		if (pRequest->m_pDest)
-			pPool->Free(pRequest->m_pDest);
-		delete pRequest->m_pStream;
+		if (pRequest->m_pBuffer)
+			pPool->Free(pRequest->m_pBuffer);
+		if (pRequest->m_bOwnsReader)
+			delete pRequest->m_pReader;
+
 		delete pRequest;
 	}
 
@@ -129,22 +137,31 @@ void FStreamer::Destroy()
 
 	// Drop callbacks that were not dispatched before Destroy
 	F_CRITICAL_SECTION_SCOPE(m_DispatchMutex);
-	for (int i = 0; i < m_PendingDispatch.GetNum(); i++)
-	{
-		if (m_PendingDispatch[i].m_pBuffer)
-			pPool->Free(m_PendingDispatch[i].m_pBuffer);
-	}
 	m_PendingDispatch.Clear();
+}
+
+// ----------------------------------------------------------------
+// Function:	DispatchCallbacks
+// Description: N/A
+// ----------------------------------------------------------------
+void FStreamer::DispatchCallbacks()
+{
+	// Swap the pending list so workers can keep appending
+	m_DispatchMutex.Lock();
+	FArray<LPendingDispatch> ToDispatch = FMove(m_PendingDispatch);
+	m_DispatchMutex.Unlock();
+
+	for (int i = 0; i < ToDispatch.GetNum(); i++)
+		ToDispatch[i].m_Callback(ToDispatch[i].m_Result);
 }
 
 // ----------------------------------------------------------------
 // Function:	Request
 // Description: N/A
 // ----------------------------------------------------------------
-FStreamHandle FStreamer::Request(FReader* pStream, fint Offset, fint nBytes, FStreamPriority Priority, const FStreamCallback& Callback)
+FStreamHandle FStreamer::Request(FReader& rReader, fint Offset, fint nBytes, FStreamPriority Priority, const FStreamCallback& Callback, FStreamDispatch Dispatch)
 {
 	F_ASSERT_MSG(IsCreated(), "FStreamer must be created before submitting requests");
-	F_ASSERT_MSG(pStream != nullptr, "pStream must not be null");
 	F_ASSERT_MSG(nBytes > 0, "nBytes must be greater than zero");
 	F_ASSERT_MSG(Offset >= 0, "Offset must be non-negative");
 
@@ -152,17 +169,18 @@ FStreamHandle FStreamer::Request(FReader* pStream, fint Offset, fint nBytes, FSt
 	if (nBytes > fint(m_pPool->GetTotalSize()))
 	{
 		FLog::Error("FStreamer: request of %lld bytes exceeds pool size of %zu bytes", nBytes, m_pPool->GetTotalSize());
-		delete pStream;
 		return FStreamHandle();
 	}
 
 	// Populate the request and submit under lock
 	LRequest* const pRequest = new LRequest();
-	pRequest->m_pStream = pStream;
+	pRequest->m_pReader = &rReader;
+	pRequest->m_bOwnsReader = false;
 	pRequest->m_Offset = Offset;
 	pRequest->m_nRequestedBytes = nBytes;
 	pRequest->m_JobPriority = ToJobPriority(Priority);
 	pRequest->m_Callback = Callback;
+	pRequest->m_Dispatch = Dispatch;
 
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 	pRequest->m_Id = m_NextId++;
@@ -176,43 +194,38 @@ FStreamHandle FStreamer::Request(FReader* pStream, fint Offset, fint nBytes, FSt
 // Function:	Request
 // Description: N/A
 // ----------------------------------------------------------------
-FStreamHandle FStreamer::Request(FReader* pStream, fint nBytes, FStreamPriority Priority, const FStreamCallback& Callback)
+FStreamHandle FStreamer::Request(FReader& rReader, fint nBytes, FStreamPriority Priority, const FStreamCallback& Callback, FStreamDispatch Dispatch)
 {
-	return Request(pStream, 0, nBytes, Priority, Callback);
+	return Request(rReader, 0, nBytes, Priority, Callback, Dispatch);
 }
 
 // ----------------------------------------------------------------
 // Function:	Request
-// Description: Open and read the entire file into pool memory
+// Description: Open and read an entire file into pool memory
 // ----------------------------------------------------------------
-FStreamHandle FStreamer::Request(const FString& Filepath, FStreamPriority Priority, const FStreamCallback& Callback)
+FStreamHandle FStreamer::Request(const FString& Filepath, FStreamPriority Priority, const FStreamCallback& Callback, FStreamDispatch Dispatch)
 {
 	F_ASSERT_MSG(IsCreated(), "FStreamer must be created before submitting requests");
 
-	// Open the file and query its size
-	FFileReader* const pFile = new FFileReader();
-	if (!pFile->Open(Filepath))
-	{
-		delete pFile;
+	FUniquePtr<FFileReader> File(new FFileReader);
+	if (!File->Open(Filepath))
 		return FStreamHandle();
-	}
 
-	// Reject files that can never fit in the pool
-	const fint FileSize = pFile->GetSize();
+	const fint FileSize = File->GetSize();
 	if (FileSize > fint(m_pPool->GetTotalSize()))
 	{
 		FLog::Error("FStreamer: request for '%s' (%lld bytes) exceeds pool size of %zu bytes", Filepath.GetPtr(), FileSize, m_pPool->GetTotalSize());
-		delete pFile;
 		return FStreamHandle();
 	}
 
-	// Populate the request and submit under lock
 	LRequest* const pRequest = new LRequest();
-	pRequest->m_pStream = pFile;
+	pRequest->m_pReader = File.Release();
+	pRequest->m_bOwnsReader = true;
 	pRequest->m_Offset = 0;
 	pRequest->m_nRequestedBytes = FileSize;
 	pRequest->m_JobPriority = ToJobPriority(Priority);
 	pRequest->m_Callback = Callback;
+	pRequest->m_Dispatch = Dispatch;
 
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 	pRequest->m_Id = m_NextId++;
@@ -233,20 +246,6 @@ void FStreamer::SubmitOrEnqueue(LRequest* pRequest)
 }
 
 // ----------------------------------------------------------------
-// Function:	GetStatus
-// Description: N/A
-// ----------------------------------------------------------------
-FStreamStatus FStreamer::GetStatus(FStreamHandle Handle) const
-{
-	if (Handle.IsInvalid())
-		return FStreamStatus::CANCELLED;
-
-	F_CRITICAL_SECTION_SCOPE(m_Mutex);
-	const LRequest* const pRequest = FindRequest(Handle);
-	return pRequest ? pRequest->m_Status.load() : FStreamStatus::CANCELLED;
-}
-
-// ----------------------------------------------------------------
 // Function:	Cancel
 // Description: N/A
 // ----------------------------------------------------------------
@@ -256,12 +255,34 @@ bool FStreamer::Cancel(FStreamHandle Handle)
 		return false;
 
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
-	LRequest* const pRequest = FindRequest(Handle);
-	if (!pRequest)
+
+	auto It = m_Requests.Find(Handle.GetValue());
+	if (!It.IsValid())
 		return false;
 
-	FStreamStatus Expected = FStreamStatus::PENDING;
-	return pRequest->m_Status.compare_exchange_strong(Expected, FStreamStatus::CANCELLED);
+	LRequest* const pRequest = *It;
+
+	// Once scheduled, the job cannot be cancelled
+	if (pRequest->m_JobHandle.IsValid())
+		return false;
+
+	// Remove from the waiting queue
+	for (int i = 0; i < m_WaitingRequests.GetNum(); i++)
+	{
+		if (m_WaitingRequests[i] == pRequest)
+		{
+			m_WaitingRequests.RemoveAt(i);
+			break;
+		}
+	}
+
+	if (pRequest->m_bOwnsReader)
+		delete pRequest->m_pReader;
+
+	delete pRequest;
+	m_Requests.Remove(It);
+
+	return true;
 }
 
 // ----------------------------------------------------------------
@@ -283,13 +304,8 @@ void FStreamer::Wait(FStreamHandle Handle)
 			m_Mutex.Unlock();
 			return;
 		}
-		const FStreamStatus Status = pRequest->m_Status.load();
 		const FJobHandle JobHandle = pRequest->m_JobHandle;
 		m_Mutex.Unlock();
-
-		// Cancelled while waiting for pool memory, nothing to wait on
-		if (Status == FStreamStatus::CANCELLED)
-			return;
 
 		if (JobHandle.IsValid())
 		{
@@ -302,41 +318,68 @@ void FStreamer::Wait(FStreamHandle Handle)
 }
 
 // ----------------------------------------------------------------
-// Function:	DispatchCallbacks
+// Function:	Release
 // Description: N/A
 // ----------------------------------------------------------------
-void FStreamer::DispatchCallbacks()
+void FStreamer::Release(FStreamHandle Handle)
 {
-	// Swap the pending list so workers can keep appending
-	FArray<LPendingDispatch> ToDispatch;
+	if (Handle.IsInvalid())
+		return;
 
-	m_DispatchMutex.Lock();
-	ToDispatch = FMove(m_PendingDispatch);
-	m_DispatchMutex.Unlock();
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+	auto It = m_Requests.Find(Handle.GetValue());
+	if (!It.IsValid())
+		return;
 
-	for (int i = 0; i < ToDispatch.GetNum(); i++)
+	LRequest* const pRequest = *It;
+	if (pRequest->m_pBuffer)
+		m_pPool->Free(pRequest->m_pBuffer);
+
+	delete pRequest;
+	m_Requests.Remove(It);
+
+	// Re-attempt to schedule requests that were waiting for pool memory
+	ProcessWaitingRequests();
+}
+// ----------------------------------------------------------------
+// Function:	GetStatus
+// Description: N/A
+// ----------------------------------------------------------------
+FStreamStatus FStreamer::GetStatus(FStreamHandle Handle) const
+{
+	if (Handle.IsInvalid())
+		return FStreamStatus::COMPLETED;
+
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+	const LRequest* const pRequest = FindRequest(Handle);
+	return pRequest ? pRequest->m_Status.load() : FStreamStatus::COMPLETED;
+}
+
+// ----------------------------------------------------------------
+// Function:	GetRequestCount
+// Description: N/A
+// ----------------------------------------------------------------
+int FStreamer::GetRequestCount() const
+{
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+	return m_Requests.GetNum();
+}
+
+// ----------------------------------------------------------------
+// Function:	GetRequestCountForPriority
+// Description: N/A
+// ----------------------------------------------------------------
+int FStreamer::GetRequestCountForPriority(FStreamPriority Priority) const
+{
+	const FJobPriority JobPriority = ToJobPriority(Priority);
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+	int nCount = 0;
+	for (LRequest* pRequest : m_Requests)
 	{
-		LPendingDispatch& Dispatch = ToDispatch[i];
-
-		// Fire the user callback
-		Dispatch.m_Callback(Dispatch.m_Result);
-
-		// Return pool memory and remove the completed request
-		if (Dispatch.m_pBuffer)
-			m_pPool->Free(Dispatch.m_pBuffer);
-
-		m_Mutex.Lock();
-		auto It = m_Requests.Find(Dispatch.m_Result.m_Handle.GetValue());
-		if (It.IsValid())
-		{
-			delete* It;
-			m_Requests.Remove(It);
-		}
-
-		// Freed memory may unblock waiting requests
-		ProcessWaitingRequests();
-		m_Mutex.Unlock();
+		if (pRequest->m_JobPriority == JobPriority)
+			nCount++;
 	}
+	return nCount;
 }
 
 // ----------------------------------------------------------------
@@ -370,7 +413,6 @@ void FStreamer::ProcessWaitingRequests()
 	// Sort by descending priority so high-priority requests get memory first
 	m_WaitingRequests.Sort(CompareRequestsByPriority);
 
-	FArray<LPendingDispatch> CancelledDispatches;
 	FArray<LRequest*> StillWaiting;
 
 	// Try to allocate and schedule each waiting request
@@ -378,21 +420,11 @@ void FStreamer::ProcessWaitingRequests()
 	{
 		LRequest* const pRequest = m_WaitingRequests[i];
 
-		if (pRequest->m_Status.load() == FStreamStatus::CANCELLED)
-		{
-			// Cancelled while waiting, clean up and queue callback
-			delete pRequest->m_pStream;
-			pRequest->m_pStream = nullptr;
-			const FStreamResult Result{ FStreamHandle(pRequest->m_Id), FStreamStatus::CANCELLED, nullptr, 0 };
-			CancelledDispatches.PushBack({ Result, pRequest->m_Callback, nullptr });
-			continue;
-		}
-
 		// Try to allocate pool memory, or keep waiting
 		void* const pDest = m_pPool->Alloc(size_t(pRequest->m_nRequestedBytes));
 		if (pDest)
 		{
-			pRequest->m_pDest = pDest;
+			pRequest->m_pBuffer = pDest;
 			pRequest->m_JobHandle = m_pThreadPool->Schedule([this, pRequest]()
 			{
 				ExecuteRequest(pRequest);
@@ -405,14 +437,6 @@ void FStreamer::ProcessWaitingRequests()
 	}
 
 	m_WaitingRequests = FMove(StillWaiting);
-
-	// Queue cancelled callbacks for dispatch
-	if (CancelledDispatches.GetNum() > 0)
-	{
-		F_CRITICAL_SECTION_SCOPE(m_DispatchMutex);
-		for (int i = 0; i < CancelledDispatches.GetNum(); i++)
-			m_PendingDispatch.PushBack(FMove(CancelledDispatches[i]));
-	}
 }
 
 // ----------------------------------------------------------------
@@ -421,56 +445,62 @@ void FStreamer::ProcessWaitingRequests()
 // ----------------------------------------------------------------
 void FStreamer::ExecuteRequest(LRequest* pRequest)
 {
-	// Transition to IN_FLIGHT, bail if already cancelled
-	FStreamStatus Expected = FStreamStatus::PENDING;
-	if (!pRequest->m_Status.compare_exchange_strong(Expected, FStreamStatus::IN_FLIGHT))
-	{
-		// Already cancelled, pool memory freed via m_pBuffer in DispatchCallbacks
-		delete pRequest->m_pStream;
-		pRequest->m_pStream = nullptr;
-		const FStreamResult Result{ FStreamHandle(pRequest->m_Id), FStreamStatus::CANCELLED, nullptr, 0 };
-		F_CRITICAL_SECTION_SCOPE(m_DispatchMutex);
-		m_PendingDispatch.PushBack({ Result, pRequest->m_Callback, pRequest->m_pDest });
-		return;
-	}
-
-	FReader& Stream = *pRequest->m_pStream;
+	const FStreamDispatch Dispatch = pRequest->m_Dispatch;
+	pRequest->m_Status.store(FStreamStatus::IN_FLIGHT);
 
 	// Seek to the requested offset if needed
 	if (pRequest->m_Offset > 0)
 	{
-		if (!Stream.Seek(FSeekOrigin::BEGIN, pRequest->m_Offset))
+		if (!pRequest->m_pReader->Seek(FSeekOrigin::BEGIN, pRequest->m_Offset))
 		{
-			delete pRequest->m_pStream;
-			pRequest->m_pStream = nullptr;
-			pRequest->m_Status.store(FStreamStatus::FAILED);
+			if (pRequest->m_bOwnsReader)
+			{
+				delete pRequest->m_pReader;
+				pRequest->m_pReader = nullptr;
+			}
 
-			const FStreamResult Result{ FStreamHandle(pRequest->m_Id), FStreamStatus::FAILED, nullptr, 0 };
-			F_CRITICAL_SECTION_SCOPE(m_DispatchMutex);
-			m_PendingDispatch.PushBack({ Result, pRequest->m_Callback, pRequest->m_pDest });
+			pRequest->m_Status.store(FStreamStatus::FAILED);
+			FStreamResult Result{ FStreamHandle(pRequest->m_Id), FStreamStatus::FAILED, FMemoryReader() };
+
+			if (Dispatch == FStreamDispatch::WORKER_THREAD)
+			{
+				pRequest->m_Callback(Result);
+			}
+			else
+			{
+				F_CRITICAL_SECTION_SCOPE(m_DispatchMutex);
+				m_PendingDispatch.PushBack({ Result, pRequest->m_Callback });
+			}
 			return;
 		}
 	}
 
-	// Perform the read and close the stream
-	const fint BytesRead = Stream.Read(pRequest->m_pDest, pRequest->m_nRequestedBytes);
+	// Read data
+	const fint BytesRead = pRequest->m_pReader->Read(pRequest->m_pBuffer, pRequest->m_nRequestedBytes);
 
-	delete pRequest->m_pStream;
-	pRequest->m_pStream = nullptr;
+	// Delete reader it was opened internally for this request
+	if (pRequest->m_bOwnsReader)
+	{
+		delete pRequest->m_pReader;
+		pRequest->m_pReader = nullptr;
+	}
 
-	// Build the result and queue for dispatch on the main thread
-	const bool bSuccess = (BytesRead == pRequest->m_nRequestedBytes);
+	// Update status
+	const bool bSuccess = BytesRead == pRequest->m_nRequestedBytes;
 	const FStreamStatus Status = bSuccess ? FStreamStatus::COMPLETED : FStreamStatus::FAILED;
 	pRequest->m_Status.store(Status);
 
-	const FStreamResult Result{
-		FStreamHandle(pRequest->m_Id),
-		Status,
-		bSuccess ? static_cast<const uint8*>(pRequest->m_pDest) : nullptr,
-		bSuccess ? BytesRead : 0
-	};
+	// Prepare result and callback
+	FStreamResult Result{ FStreamHandle(pRequest->m_Id), Status, bSuccess ? FMemoryReader(pRequest->m_pBuffer, BytesRead) : FMemoryReader() };
 
-	F_CRITICAL_SECTION_SCOPE(m_DispatchMutex);
-	m_PendingDispatch.PushBack({ Result, pRequest->m_Callback, pRequest->m_pDest });
+	if (Dispatch == FStreamDispatch::WORKER_THREAD)
+	{
+		pRequest->m_Callback(Result);
+	}
+	else
+	{
+		F_CRITICAL_SECTION_SCOPE(m_DispatchMutex);
+		m_PendingDispatch.PushBack({ Result, pRequest->m_Callback });
+	}
 }
 
