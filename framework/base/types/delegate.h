@@ -6,348 +6,206 @@
 
 #pragma once
 
+#include <type_traits>
 #include <framework/base/class.h>
 #include <framework/base/types/sharedptr.h>
 #include <framework/base/container/array.h>
 
+template<typename TSIGNATURE> class FDelegate;
+template<typename TSIGNATURE> class FMulticastDelegate;
+template<auto TFUNCTION> class FDelegateFactoryImpl;
+
 // ----------------------------------------------------------------
-// Class:		FDelegate0
-// Description: Delegate without any parameters
+// Class:		FDelegate
+// Description: Type-erased delegate for free functions and class member functions
 // ----------------------------------------------------------------
-template <typename TRETURN = void>
-class FDelegate0
+template<typename TRETURN, typename... TARGS>
+class FDelegate<TRETURN(TARGS...)>
 {
-	typedef FDelegate0 LThisClass;
+	using FInvokeFn = TRETURN(*)(const FDelegate*, TARGS...);
 
 public:
-	// Construct empty delegate
-	FDelegate0() : m_pObject(nullptr), m_pfnInvoke(nullptr) { }
 	// Invocation
-	TRETURN operator () () const
+	TRETURN operator () (TARGS... Args) const
 	{
 		F_ASSERT_MSG(m_pfnInvoke, "Delegate not constructed");
-		return (*m_pfnInvoke)(this);
+		return (*m_pfnInvoke)(this, Args...);
 	}
+
 	// Constructs a delegate invoking a static function
-	template <TRETURN (*TFUNCTION)()>
-	static LThisClass StaticConstruct()
+	template<TRETURN (*TFUNCTION)(TARGS...)>
+	static FDelegate StaticConstruct()
 	{
-		LThisClass Delegate;
-		Delegate.m_pObject = nullptr;
-		Delegate.m_pfnInvoke = &StaticInvoke<TFUNCTION>;
-		return Delegate;
+		FDelegate D;
+		D.m_pfnInvoke = &StaticInvoke<TFUNCTION>;
+		return D;
 	}
+
 	// Constructs a delegate invoking a class member function
-	template <class T, TRETURN (T::*TFUNCTION)()>
-	static LThisClass MemberConstruct(T* pObject)
+	template<class T, TRETURN (T::*TFUNCTION)(TARGS...)>
+	static FDelegate MemberConstruct(T* pObject)
 	{
-		LThisClass Delegate;
-		Delegate.m_pObject = pObject;
-		Delegate.m_pfnInvoke = &MemberInvoke<T, TFUNCTION>;
-		return Delegate;
+		FDelegate D;
+		D.m_pObject = pObject;
+		D.m_pfnInvoke = &MemberInvoke<T, TFUNCTION>;
+		return D;
 	}
+
 	// Constructs a delegate invoking a class member function using a smart reference
-	template <class T, TRETURN (T::*TFUNCTION)()>
-	static LThisClass MemberConstruct(const FSharedPtr<T>& Object)
+	template<class T, TRETURN (T::*TFUNCTION)(TARGS...)>
+	static FDelegate MemberConstruct(const FSharedPtr<T>& Object)
 	{
-		LThisClass Delegate;
-		Delegate.m_Object = Object;
-		Delegate.m_pfnInvoke = &MemberInvokeSP<T, TFUNCTION>;
-		return Delegate;
+		FDelegate D;
+		D.m_Object = Object;
+		D.m_pfnInvoke = &MemberInvokeSP<T, TFUNCTION>;
+		return D;
 	}
+
 	// Compare for equality
-	bool operator == (const LThisClass& Other) const
-	{
-		return m_pObject == Other.m_pObject && m_Object == Other.m_Object && m_pfnInvoke == Other.m_pfnInvoke;
-	}
-	// Returns true if constructed, otherwise false
-	operator bool () const { return m_pfnInvoke != nullptr; }
+	bool operator == (const FDelegate& Other) const = default;
+	// Compare for inequality
+	bool operator != (const FDelegate& Other) const = default;
 
 private:
-	template <TRETURN (*TFUNCTION)()>
-	static TRETURN StaticInvoke(const LThisClass* /*pDelegate*/)
+	template<TRETURN (*TFUNCTION)(TARGS...)>
+	static TRETURN StaticInvoke(const FDelegate* /*pDelegate*/, TARGS... Args)
 	{
-		return TFUNCTION();
+		return TFUNCTION(Args...);
 	}
-	template <class T, TRETURN (T::*TFUNCTION)()>
-	static TRETURN MemberInvoke(const LThisClass* pDelegate)
+
+	template<class T, TRETURN (T::*TFUNCTION)(TARGS...)>
+	static TRETURN MemberInvoke(const FDelegate* pDelegate, TARGS... Args)
 	{
 		T* p = static_cast<T*>(pDelegate->m_pObject);
-		return (p->*TFUNCTION)();
+		return (p->*TFUNCTION)(Args...);
 	}
-	template <class T, TRETURN (T::*TFUNCTION)()>
-	static TRETURN MemberInvokeSP(const LThisClass* pDelegate)
+
+	template<class T, TRETURN (T::*TFUNCTION)(TARGS...)>
+	static TRETURN MemberInvokeSP(const FDelegate* pDelegate, TARGS... Args)
 	{
 		FSharedPtr<T> Object = pDelegate->m_Object.Lock();
-		if (Object)
-			return (Object->*TFUNCTION)();
-		else
-			return TRETURN();
+		if (Object == nullptr)
+		{
+			if constexpr (std::is_void_v<TRETURN>)
+			{
+				// Target expired, but return type is void which is acceptable
+				return;
+			}
+			else
+			{
+				FLog::Error("Shared delegate target expired, return value undefined");
+				F_BREAKPOINT;
+			}
+		}
+
+		return (Object->*TFUNCTION)(Args...);
 	}
 
 	// Pointer to object instance
-	void* m_pObject;
-	// Smart-pointer to object instance
-	FWeakPtr<FClass> m_Object;
-	// Pointer to invoke function
-	TRETURN (*m_pfnInvoke)(const LThisClass*);
-};
-
-// ----------------------------------------------------------------
-// Class:		FDelegate1
-// Description: Delegate with one parameter
-// ----------------------------------------------------------------
-template <typename TPARAM0, typename TRETURN = void>
-class FDelegate1
-{
-	typedef FDelegate1 LThisClass;
-
-public:
-	// Construct empty delegate
-	FDelegate1() : m_pObject(nullptr), m_pfnInvoke(nullptr) { }
-	// Invocation
-	TRETURN operator () (TPARAM0 Param0) const
-	{
-		F_ASSERT_MSG(m_pfnInvoke, "Delegate not constructed");
-		return (*m_pfnInvoke)(this, Param0);
-	}
-	// Constructs a delegate invoking a static function
-	template <TRETURN (*TFUNCTION)(TPARAM0)>
-	static LThisClass StaticConstruct()
-	{
-		LThisClass Delegate;
-		Delegate.m_pObject = nullptr;
-		Delegate.m_pfnInvoke = &StaticInvoke<TFUNCTION>;
-		return Delegate;
-	}
-	// Constructs a delegate invoking a class member function
-	template <class T, TRETURN (T::*TFUNCTION)(TPARAM0)>
-	static LThisClass MemberConstruct(T* pObject)
-	{
-		LThisClass Delegate;
-		Delegate.m_pObject = pObject;
-		Delegate.m_pfnInvoke = &MemberInvoke<T, TFUNCTION>;
-		return Delegate;
-	}
-	// Constructs a delegate invoking a class member function using a smart reference
-	template <class T, TRETURN (T::*TFUNCTION)(TPARAM0)>
-	static LThisClass MemberConstruct(const FSharedPtr<T>& Object)
-	{
-		LThisClass Delegate;
-		Delegate.m_Object = Object;
-		Delegate.m_pfnInvoke = &MemberInvokeSP<T, TFUNCTION>;
-		return Delegate;
-	}
-	// Compare for equality
-	bool operator == (const LThisClass& Other) const
-	{
-		return m_pObject == Other.m_pObject && m_Object == Other.m_Object && m_pfnInvoke == Other.m_pfnInvoke;
-	}
-	// Returns true if constructed, otherwise false
-	operator bool () const { return m_pfnInvoke != nullptr; }
-
-private:
-	template <TRETURN (*TFUNCTION)(TPARAM0)>
-	static TRETURN StaticInvoke(const LThisClass*, TPARAM0 Param0)
-	{
-		return TFUNCTION(Param0);
-	}
-	template <class T, TRETURN (T::*TFUNCTION)(TPARAM0)>
-	static TRETURN MemberInvoke(const LThisClass* pDelegate, TPARAM0 Param0)
-	{
-		T* p = static_cast<T*>(pDelegate->m_pObject);
-		return (p->*TFUNCTION)(Param0);
-	}
-	template <class T, TRETURN (T::*TFUNCTION)(TPARAM0)>
-	static TRETURN MemberInvokeSP(const LThisClass* pDelegate, TPARAM0 Param0)
-	{
-		FSharedPtr<T> Object = pDelegate->m_Object.Lock();
-		if (Object)
-			return (Object->*TFUNCTION)(Param0);
-		else
-			return TRETURN();
-	}
-
-	// Pointer to object instance
-	void* m_pObject;
-	// Smart-pointer to object instance
-	FWeakPtr<FClass> m_Object;
-	// Pointer to invoke function
-	TRETURN (*m_pfnInvoke)(const LThisClass*, TPARAM0);
-};
-
-// ----------------------------------------------------------------
-// Class:		FDelegate2
-// Description: Delegate with two parameters
-// ----------------------------------------------------------------
-template <typename TPARAM0, typename TPARAM1, typename TRETURN = void>
-class FDelegate2
-{
-	typedef FDelegate2 LThisClass;
-
-public:
-	// Construct empty delegate
-	FDelegate2() : m_pObject(nullptr), m_pfnInvoke(nullptr) { }
-	// Invocation
-	TRETURN operator () (TPARAM0 Param0, TPARAM1 Param1) const
-	{
-		F_ASSERT_MSG(m_pfnInvoke, "Delegate not constructed");
-		return (*m_pfnInvoke)(this, Param0, Param1);
-	}
-	// Constructs a delegate invoking a static function
-	template <TRETURN (*TFUNCTION)(TPARAM0, TPARAM1)>
-	static LThisClass StaticConstruct()
-	{
-		LThisClass Delegate;
-		Delegate.m_pObject = nullptr;
-		Delegate.m_pfnInvoke = &StaticInvoke<TFUNCTION>;
-		return Delegate;
-	}
-	// Constructs a delegate invoking a class member function
-	template <class T, TRETURN (T::*TFUNCTION)(TPARAM0, TPARAM1)>
-	static LThisClass MemberConstruct(T* pObject)
-	{
-		LThisClass Delegate;
-		Delegate.m_pObject = pObject;
-		Delegate.m_pfnInvoke = &MemberInvoke<T, TFUNCTION>;
-		return Delegate;
-	}
-	// Constructs a delegate invoking a class member function using a smart reference
-	template <class T, TRETURN (T::*TFUNCTION)(TPARAM0, TPARAM1)>
-	static LThisClass MemberConstruct(const FSharedPtr<T>& Object)
-	{
-		LThisClass Delegate;
-		Delegate.m_Object = Object;
-		Delegate.m_pfnInvoke = &MemberInvokeSP<T, TFUNCTION>;
-		return Delegate;
-	}
-	// Compare for equality
-	bool operator == (const LThisClass& Other) const
-	{
-		return m_pObject == Other.m_pObject && m_Object == Other.m_Object && m_pfnInvoke == Other.m_pfnInvoke;
-	}
-	// Returns true if constructed, otherwise false
-	operator bool () const { return m_pfnInvoke != nullptr; }
-
-private:
-	template <TRETURN (*TFUNCTION)(TPARAM0, TPARAM1)>
-	static TRETURN StaticInvoke(const LThisClass* /*pDelegate*/, TPARAM0 Param0, TPARAM1 Param1)
-	{
-		return TFUNCTION(Param0, Param1);
-	}
-	template <class T, TRETURN (T::*TFUNCTION)(TPARAM0, TPARAM1)>
-	static TRETURN MemberInvoke(const LThisClass* pDelegate, TPARAM0 Param0, TPARAM1 Param1)
-	{
-		T* p = static_cast<T*>(pDelegate->m_pObject);
-		return (p->*TFUNCTION)(Param0, Param1);
-	}
-	template <class T, TRETURN (T::*TFUNCTION)(TPARAM0, TPARAM1)>
-	static TRETURN MemberInvokeSP(const LThisClass* pDelegate, TPARAM0 Param0, TPARAM1 Param1)
-	{
-		FSharedPtr<T> Object = pDelegate->m_Object.Lock();
-		if (Object)
-			return (Object->*TFUNCTION)(Param0, Param1);
-		else
-			return TRETURN();
-	}
-
-	// Pointer to object instance
-	void* m_pObject;
+	void* m_pObject = nullptr;
 	// Smart-pointer to FClass instance
 	FWeakPtr<FClass> m_Object;
 	// Pointer to invoke function
-	TRETURN (*m_pfnInvoke)(const LThisClass*, TPARAM0, TPARAM1);
+	FInvokeFn m_pfnInvoke = nullptr;
 };
 
 // ----------------------------------------------------------------
-// Class:		FMulticastDelegateBase
-// Description: Base class of all multi-case delegates
+// Class:		FMulticastDelegate
+// Description: Array of void delegates
 // ----------------------------------------------------------------
-template <typename T>
-class FMulticastDelegateBase
+template<typename... TARGS>
+class FMulticastDelegate<void(TARGS...)>
 {
 public:
-	void operator += (const T& Delegate)
+	// Invocation
+	void operator () (TARGS... Args) const
+	{
+		const auto Delegates = m_Delegates;
+		for (const auto& Delegate : Delegates)
+			Delegate(Args...);
+	}
+
+	// Add a delegate to the invocation list
+	void operator += (const FDelegate<void(TARGS...)>& Delegate)
 	{
 		m_Delegates.PushBack(Delegate);
 	}
-	void operator -= (const T& Delegate)
+
+	// Remove a delegate from the invocation list
+	void operator -= (const FDelegate<void(TARGS...)>& Delegate)
 	{
 		m_Delegates.Remove(Delegate);
 	}
 
-public:
-	FArray<T> m_Delegates;
-};
-
-// ----------------------------------------------------------------
-// Class:		FMulticastDelegate0
-// Description: Array of delegates
-// ----------------------------------------------------------------
-class FMulticastDelegate0 : public FMulticastDelegateBase<FDelegate0<void>>
-{
-public:
-	void operator () () const
-	{
-		for (int i = 0; i < this->m_Delegates.GetNum(); i++)
-			this->m_Delegates[i]();
-	}
-};
-
-// ----------------------------------------------------------------
-// Class:		FMulticastDelegate1
-// Description: Array of delegates
-// ----------------------------------------------------------------
-template <typename TPARAM0>
-class FMulticastDelegate1 : public FMulticastDelegateBase<FDelegate1<TPARAM0, void>>
-{
-public:
-	void operator () (TPARAM0 Param0) const
-	{
-		for (int i = 0; i < this->m_Delegates.GetNum(); i++)
-			this->m_Delegates[i](Param0);
-	}
-};
-
-// ----------------------------------------------------------------
-// Class:		FMulticastDelegate2
-// Description: Array of delegates
-// ----------------------------------------------------------------
-template <typename TPARAM0, typename TPARAM1>
-class FMulticastDelegate2 : public FMulticastDelegateBase<FDelegate2<TPARAM0, TPARAM1, void>>
-{
-public:
-	void operator () (TPARAM0 Param0, TPARAM1 Param1) const
-	{
-		for (int i = 0; i < this->m_Delegates.GetNum(); i++)
-			this->m_Delegates[i](Param0, Param1);
-	}
-};
-
-// ----------------------------------------------------------------
-// Class:		FDelegateUtil
-// Description: N/A
-// ----------------------------------------------------------------
-class FDelegateUtil
-{
-public:
-	// Returns a delegate that calls delete to free memory
-	template <typename T>
-	static FDelegate1<T*> Delete()
-	{
-		return FDelegate1<T*>::template StaticConstruct<DeleteWrapper>();
-	}
-
-	// Calls a delegate for each element in an array
-	template <typename T, typename T2>
-	static void ForEach(FArray<T>& rArray, const FDelegate1<T2>& Delegate)
-	{
-		const int nLength = rArray.GetNum();
-		for (int i = 0; i < nLength; i++)
-			Delegate(rArray[i]);
-	}
-
 private:
-	// Wrapper function for delete
-	template <typename T> static void DeleteWrapper(T* pPtr) { delete pPtr; }
+	FArray<FDelegate<void(TARGS...)>> m_Delegates;
+};
+
+// ----------------------------------------------------------------
+// Class:		FDelegateFactory
+// Description:	Helper class for creating delegates
+// ----------------------------------------------------------------
+class FDelegateFactory
+{
+public:
+	// Creates a delegate from a member function and raw object pointer
+	template<auto TFUNCTION, class T>
+	static auto Create(T* pObject)
+	{
+		return FDelegateFactoryImpl<TFUNCTION>::Create(pObject);
+	}
+
+	// Creates a delegate from a member function and shared object pointer
+	template<auto TFUNCTION, class T>
+	static auto Create(const FSharedPtr<T>& Object)
+	{
+		return FDelegateFactoryImpl<TFUNCTION>::Create(Object);
+	}
+
+	// Creates a delegate from a static or free function
+	template<auto TFUNCTION>
+	static auto Create()
+	{
+		return FDelegateFactoryImpl<TFUNCTION>::Create();
+	}
+};
+
+// ----------------------------------------------------------------
+// Class:		FDelegateFactoryImpl
+// Description:	Non-const member function specialization
+// ----------------------------------------------------------------
+template<typename T, typename TRETURN, typename... TARGS, TRETURN (T::*TMETHOD)(TARGS...)>
+class FDelegateFactoryImpl<TMETHOD>
+{
+public:
+	using FDelegateType = FDelegate<TRETURN(TARGS...)>;
+
+	// Creates a delegate from a member function and raw object pointer
+	static FDelegateType Create(T* pObject)
+	{
+		return FDelegateType::template MemberConstruct<T, TMETHOD>(pObject);
+	}
+
+	// Creates a delegate from a member function and shared object pointer
+	static FDelegateType Create(const FSharedPtr<T>& Object)
+	{
+		return FDelegateType::template MemberConstruct<T, TMETHOD>(Object);
+	}
+};
+
+// ----------------------------------------------------------------
+// Class:		FDelegateFactoryImpl
+// Description:	Static / free function specialization
+// ----------------------------------------------------------------
+template<typename TRETURN, typename... TARGS, TRETURN (*TFUNCTION)(TARGS...)>
+class FDelegateFactoryImpl<TFUNCTION>
+{
+public:
+	using FDelegateType = FDelegate<TRETURN(TARGS...)>;
+
+	// Creates a delegate from a static or free function
+	static FDelegateType Create()
+	{
+		return FDelegateType::template StaticConstruct<TFUNCTION>();
+	}
 };
