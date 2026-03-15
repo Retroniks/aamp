@@ -4,7 +4,7 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/io/file.h>
+#include <framework/base/io/filestream.h>
 #include <framework/base/cpu/numericlimits.h>
 #include <framework/base/container/propertyutil.h>
 #include <framework/graphics/util/atlaspacker.h>

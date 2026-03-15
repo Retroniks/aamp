@@ -8,6 +8,7 @@
 
 #include <framework/base/class.h>
 #include <framework/base/io/stream.h>
+#include <framework/base/io/bitstream.h>
 
 // ----------------------------------------------------------------
 // Class:		FCodec

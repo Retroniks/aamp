@@ -10,7 +10,7 @@
 #include <framework/base/types/guid.h>
 #include <framework/base/concurrency/threadpool.h>
 #include <framework/base/concurrency/mutex.h>
-#include <framework/base/io/file.h>
+#include <framework/base/io/filestream.h>
 #include <framework/base/log/log.h>
 #include <framework/base/log/threadlogger.h>
 #include <framework/base/io/streamer.h>

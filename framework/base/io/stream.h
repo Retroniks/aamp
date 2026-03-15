@@ -6,7 +6,6 @@
 
 #pragma once
 
-#include <framework/base/container/array.h>
 #include <framework/base/container/staticstring.h>
 
 // Seek origin
@@ -24,8 +23,10 @@ enum class FSeekOrigin
 class FReader
 {
 public:
-	FReader() { }
-	virtual ~FReader() { }
+	// Default constructor
+	FReader() = default;
+	// Destructor
+	virtual ~FReader() = default;
 
 	// Read data and returns the number of bytes read
 	virtual fint Read(void* pDest, fint nBytes) pure;
@@ -131,8 +132,10 @@ F_INLINE bool FReader::ReadArrayBE(T* p, int n)
 class FWriter
 {
 public:
-	FWriter() { }
-	virtual ~FWriter() { }
+	// Default constructor
+	FWriter() = default;
+	// Destructor
+	virtual ~FWriter() = default;
 
 	// Write data
 	virtual fint Write(const void* pSrc, fint nBytes) pure;
@@ -187,18 +190,29 @@ F_INLINE void FWriter::WriteArrayBE(const T* p, int n)
 class FChainReader : public FReader
 {
 public:
+	// Default constructor
 	FChainReader() : m_pSource(nullptr) { }
+	// Construct with source reader (reference)
 	FChainReader(FReader& rSource) : m_pSource(&rSource) { }
+	// Construct with source reader (pointer)
 	FChainReader(FReader* pSource) : m_pSource(pSource) { }
 
+	// Read data and returns the number of bytes read
 	virtual fint Read(void* pDest, fint nBytes) override { return m_pSource->Read(pDest, nBytes); }
+	// Seek
 	virtual bool Seek(FSeekOrigin Origin, fint Offset) override { return m_pSource->Seek(Origin, Offset); }
 
+	// End of stream
 	virtual bool IsEOF() const override { return m_pSource->IsEOF(); }
+	// Ready to use
 	virtual bool IsReady() const override { return m_pSource->IsReady(); }
+	// Size left in stream
 	virtual fint GetSize() const override { return m_pSource->GetSize(); }
+	// Position in the stream
 	virtual fint GetPosition() const override { return m_pSource->GetPosition(); }
+	// Hash of the extension of the source filename
 	virtual uint32 GetFormatHash() const override { return m_pSource->GetFormatHash(); }
+	// Source filename for debugging purposes
 	virtual FStaticString GetDebugName() const override { return m_pSource->GetDebugName(); }
 
 private:
@@ -212,156 +226,25 @@ private:
 class FChainWriter : public FWriter
 {
 public:
+	// Construct with destination writer (reference)
 	FChainWriter(FWriter& rDest) : m_pDest(&rDest) { }
+	// Construct with destination writer (pointer)
 	FChainWriter(FWriter* pDest) : m_pDest(pDest) { }
 
+	// Write data
 	virtual fint Write(const void* pSrc, fint nBytes) override { return m_pDest->Write(pSrc, nBytes); }
+	// Seek
 	virtual void Seek(FSeekOrigin Origin, fint Offset) override { return m_pDest->Seek(Origin, Offset); }
+	// Flush data
 	virtual void Flush() override { return m_pDest->Flush(); }
 
+	// Ready to use
 	virtual bool IsReady() const override { return m_pDest->IsReady(); }
+	// Position in the stream
 	virtual fint GetPosition() const override { return m_pDest->GetPosition(); }
 
 private:
 	FWriter* m_pDest;
 };
 
-// ----------------------------------------------------------------
-// Class:		FBlockReader
-// Description: Reads from source stream in buffered blocks
-// ----------------------------------------------------------------
-class FBlockReader : public FChainReader
-{
-public:
-	FBlockReader(FReader&);
-	~FBlockReader();
 
-	virtual fint Read(void* pDest, fint nBytes) override;
-	virtual bool Seek(FSeekOrigin, fint Offset) override;
-
-	virtual bool IsEOF() const override;
-	virtual fint GetPosition() const override;
-
-private:
-	int32 m_BufferLeft;
-	int8* m_pBuffer;
-	int8* m_pBufferEnd;
-};
-
-// ----------------------------------------------------------------
-// Class:		FBlockWriter
-// Description: Writes in buffered blocks
-// ----------------------------------------------------------------
-class FBlockWriter : public FChainWriter
-{
-public:
-	FBlockWriter(FWriter&);
-	~FBlockWriter();
-
-	virtual fint Write(const void* pSrc, fint nBytes) override;
-	virtual void Seek(FSeekOrigin, fint Offset) override;
-	virtual void Flush() override;
-
-	virtual fint GetPosition() const override;
-
-private:
-	void InternalFlush();
-
-	int32 m_BufferPos;
-	int8* m_pBuffer;
-};
-
-// ----------------------------------------------------------------
-// Class:		FBitReader
-// Description: N/A
-// ----------------------------------------------------------------
-class FBitReader : public FChainReader
-{
-public:
-	// nTrailBits is the number of unused bits at end of the last byte
-	FBitReader(FReader& rStream, uint8 nTrailBits);
-
-	virtual fint Read(void* pDest, fint nBytes) override;
-
-	int ReadBit();
-	uint8 ReadByte();
-
-	virtual bool IsEOF() const override;
-	virtual fint GetPosition() const override;
-
-private:
-	uint8 m_Byte;
-	uint8 m_iBit;
-	uint8 m_nTrailBits;
-};
-
-// ----------------------------------------------------------------
-// Class:		FBitWriter
-// Description: N/A
-// ----------------------------------------------------------------
-class FBitWriter : public FWriter
-{
-public:
-	virtual fint Write(const void* pSrc, fint nBytes) override;
-	void WriteBit(int Bit);
-	void WriteByte(uint8 Byte);
-	virtual void Flush() override { }
-	void Flush(FWriter&, bool bWriteTrailBits);
-
-	virtual bool IsReady() const override { return true; }
-	virtual fint GetPosition() const override { return m_Bytes.GetNum(); }
-
-private:
-	FArray<uint8> m_Bytes;
-	uint32 m_iBit = 255;
-};
-
-// ----------------------------------------------------------------
-// Class:		FMemoryWriter
-// Description: N/A
-// ----------------------------------------------------------------
-class FMemoryWriter : public FWriter
-{
-public:
-	void Clear();
-	void Reserve(int Size);
-
-	virtual void Seek(FSeekOrigin, fint Offset) override;
-	virtual fint Write(const void* pSrc, fint nBytes) override;
-	virtual void Flush() override { }
-
-	virtual bool IsReady() const override { return true; }
-	virtual fint GetPosition() const override { return m_Position; }
-	const uint8* GetPtr() const { return m_Bytes.GetPtr(); }
-	fint GetSize() const { return m_Bytes.GetNum(); }
-
-private:
-	FArray<uint8> m_Bytes;
-	int m_Position = 0;
-};
-
-// ----------------------------------------------------------------
-// Class:		FMemoryReader
-// Description: N/A
-// ----------------------------------------------------------------
-class FMemoryReader : public FReader
-{
-public:
-	FMemoryReader(const FMemoryWriter&, const char* pFilename = "");
-	FMemoryReader(const void* pData, int Size, const char* pFilename = "");
-	~FMemoryReader();
-
-	virtual fint Read(void* pDest, fint nBytes) override;
-	virtual bool Seek(FSeekOrigin, fint Offset) override;
-
-	virtual bool IsReady() const override { return m_pData != nullptr && m_Size > 0; }
-	virtual fint GetSize() const override { return m_Size; }
-	virtual fint GetPosition() const override { return m_Position; }
-	virtual uint32 GetFormatHash() const override { return m_FormatHash; }
-
-private:
-	const uint8* m_pData;
-	fint m_Size;
-	fint m_Position;
-	uint32 m_FormatHash;
-};

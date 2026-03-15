@@ -12,6 +12,7 @@
 #include <framework/base/container/string.h>
 #include <framework/base/container/serialize.h>
 #include <framework/base/io/stream.h>
+#include <framework/base/io/memorystream.h>
 #include "unittest.h"
 
 // ----------------------------------------------------------------

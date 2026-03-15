@@ -13,6 +13,7 @@
 #include FT_FREETYPE_H
 
 #include <framework/base/io/serialize.h>
+#include <framework/base/io/memorystream.h>
 #include <framework/base/container/string.h>
 #include "font.h"
 

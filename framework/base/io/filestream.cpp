@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: file.cpp
+// File: filestream.cpp
 //
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
@@ -7,7 +7,7 @@
 #include <framework/base/hash/hash.h>
 #include <framework/base/container/string.h>
 #include <framework/base/container/path.h>
-#include "file.h"
+#include "filestream.h"
 
 #ifdef F_COMPILER_CL
 #	define ftell _ftelli64
@@ -174,15 +174,6 @@ void FBlockFileReader::Close()
 // ----------------------------------------------------------------
 FFileWriter::FFileWriter() : m_hFile(F_FILE_INVALID_HANDLE)
 {
-}
-
-// ----------------------------------------------------------------
-// Function:	FFileWriter
-// Description: N/A
-// ----------------------------------------------------------------
-FFileWriter::FFileWriter(const char* pFilename) : m_hFile(F_FILE_INVALID_HANDLE)
-{
-	Open(pFilename);
 }
 
 // ----------------------------------------------------------------

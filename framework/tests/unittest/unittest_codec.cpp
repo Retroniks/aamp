@@ -5,6 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/io/codec.h>
+#include <framework/base/io/memorystream.h>
 #include <framework/base/random/random.h>
 #include <framework/base/container/array.h>
 #include "unittest.h"

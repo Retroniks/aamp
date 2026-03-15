@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/base.h>
-#include <framework/base/io/file.h>
+#include <framework/base/io/filestream.h>
 #include <framework/base/text/scanner_ini.h>
 #include "propertyutil.h"
 #include "propertymap.h"

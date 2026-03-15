@@ -6,6 +6,7 @@
 
 #include <framework/base/cpu/numericlimits.h>
 #include <framework/base/io/stream.h>
+#include <framework/base/io/memorystream.h>
 #include "mod_channel_ft2.h"
 #include "mod.h"
 

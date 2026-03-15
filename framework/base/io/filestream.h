@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: file.h
+// File: filestream.h
 //
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
@@ -9,32 +9,46 @@
 #include <framework/base/system/filesystem.h>
 #include <framework/base/container/string.h>
 #include "stream.h"
+#include "blockstream.h"
 
 // ----------------------------------------------------------------
 // Class:		FFileReader
 // Description: N/A
 // ----------------------------------------------------------------
-class FFileReader : public FReader
+class FFileReader final : public FReader
 {
 	F_DELETE_COPY_MOVE_ASSIGN(FFileReader);
 
 public:
+	// Default constructor
 	FFileReader();
+	// Open file by name (C string)
 	FFileReader(const char* pFilename);
+	// Open file by name
 	FFileReader(const FString& Filename);
+	// Destruct
 	~FFileReader();
 
+	// Open a file for reading
 	bool Open(const FString& Filename);
+	// Close the file
 	void Close();
 
-	virtual fint Read(void* pDest, fint nBytes) override;
-	virtual bool Seek(FSeekOrigin, fint Offset) override;
+	// Read data and returns the number of bytes read
+	virtual fint Read(void* pDest, fint nBytes) override final;
+	// Seek
+	virtual bool Seek(FSeekOrigin, fint Offset) override final;
 
-	virtual bool IsReady() const override { return m_hFile != F_FILE_INVALID_HANDLE; }
-	virtual fint GetSize() const override { return m_Size; }
-	virtual fint GetPosition() const override;
-	virtual uint32 GetFormatHash() const override { return m_FormatHash; }
-	virtual FStaticString GetDebugName() const override { return m_Filename.GetPtr(); }
+	// Ready to use
+	virtual bool IsReady() const override final { return m_hFile != F_FILE_INVALID_HANDLE; }
+	// Size of the file in bytes
+	virtual fint GetSize() const override final { return m_Size; }
+	// Position in the stream
+	virtual fint GetPosition() const override final;
+	// Hash of the extension of the source filename
+	virtual uint32 GetFormatHash() const override final { return m_FormatHash; }
+	// Source filename for debugging purposes
+	virtual FStaticString GetDebugName() const override final { return m_Filename.GetPtr(); }
 
 private:
 	FFileHandle m_hFile;
@@ -50,10 +64,14 @@ private:
 class FBlockFileReader : public FBlockReader
 {
 public:
+	// Default constructor
 	FBlockFileReader();
+	// Open file by name
 	FBlockFileReader(const FString& Filename);
 
+	// Open a file for reading
 	bool Open(const FString& Filename);
+	// Close the file
 	void Close();
 
 private:
@@ -64,25 +82,34 @@ private:
 // Class:		FFileWriter
 // Description: N/A
 // ----------------------------------------------------------------
-class FFileWriter : public FWriter
+class FFileWriter final : public FWriter
 {
 	F_DELETE_COPY_MOVE_ASSIGN(FFileWriter);
 
 public:
+	// Default constructor
 	FFileWriter();
-	FFileWriter(const char* pFilename);
+	// Open file by name
 	FFileWriter(const FString& Filename);
+	// Destruct
 	~FFileWriter();
 
+	// Open a file for writing
 	bool Open(const FString& Filename);
+	// Close the file
 	void Close();
 
-	virtual fint Write(const void* pSrc, fint nBytes) override;
-	virtual void Seek(FSeekOrigin, fint Offset) override;
-	virtual void Flush() override;
+	// Write data
+	virtual fint Write(const void* pSrc, fint nBytes) override final;
+	// Seek
+	virtual void Seek(FSeekOrigin, fint Offset) override final;
+	// Flush data
+	virtual void Flush() override final;
 
-	virtual bool IsReady() const override;
-	virtual fint GetPosition()	const override;
+	// Ready to use
+	virtual bool IsReady() const override final;
+	// Position in the stream
+	virtual fint GetPosition()	const override final;
 
 private:
 	FFileHandle m_hFile;
@@ -95,11 +122,16 @@ private:
 class FBlockFileWriter : public FBlockWriter
 {
 public:
+	// Default constructor
 	FBlockFileWriter();
+	// Open file by name
 	FBlockFileWriter(const FString& Filename);
+	// Destruct
 	~FBlockFileWriter();
 
+	// Open a file for writing
 	bool Open(const FString& Filename);
+	// Close the file
 	void Close();
 
 private:

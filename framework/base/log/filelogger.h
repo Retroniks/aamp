@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/base/io/file.h>
+#include <framework/base/io/filestream.h>
 
 // ----------------------------------------------------------------
 // Class:		FFileLogger

@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include "layeredfilesystem.h"
-#include "file.h"
+#include "filestream.h"
 
 FLayeredFileSystem g_LayeredFileSystem;
 

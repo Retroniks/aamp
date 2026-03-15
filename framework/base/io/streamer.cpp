@@ -10,7 +10,7 @@
 #include <framework/base/container/array.h>
 #include <framework/base/system/system.h>
 #include "streamer.h"
-#include "file.h"
+#include "filestream.h"
 
 // ----------------------------------------------------------------
 // Struct:		LRequest

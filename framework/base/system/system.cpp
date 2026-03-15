@@ -6,7 +6,7 @@
 
 #include <ctime>
 #include <cstdio>
-#include <framework/base/io/file.h>
+#include <framework/base/io/filestream.h>
 #include <framework/base/container/path.h>
 #include "system.h"
 

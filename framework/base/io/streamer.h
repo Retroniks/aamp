@@ -11,8 +11,9 @@
 #include <framework/base/container/string.h>
 #include <framework/base/container/array.h>
 #include <framework/base/container/hashmap.h>
-#include <framework/base/io/stream.h>
 #include <framework/base/concurrency/threadpool.h>
+#include <framework/base/io/stream.h>
+#include <framework/base/io/memorystream.h>
 #include "streamingbuffer.h"
 
 // Handle identifying an async stream request (0 == invalid)

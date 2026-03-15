@@ -1,6 +1,6 @@
 #include <cstdio>
 #include <framework/base/random/random.h>
-#include <framework/base/io/file.h>
+#include <framework/base/io/filestream.h>
 #include <framework/base/container/array.h>
 #include <framework/base/container/path.h>
 #include <framework/app/application.h>
