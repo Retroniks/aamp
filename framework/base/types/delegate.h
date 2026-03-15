@@ -61,6 +61,8 @@ public:
 		return D;
 	}
 
+	// Returns true if the delegate is valid and can be invoked
+	bool IsValid() const { return m_pfnInvoke != nullptr; }
 	// Compare for equality
 	bool operator == (const FDelegate& Other) const = default;
 	// Compare for inequality
