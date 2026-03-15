@@ -49,7 +49,7 @@ void FButton::Update(const FStepInfo&)
 	}
 
 	// Update status
-	if (m_IsTogglePressed)
+	if (m_IsTogglePressed.IsValid())
 		SetStatus(m_IsTogglePressed() ? STATUS_DOWN : STATUS_UP);
 }
 

@@ -486,7 +486,7 @@ void FColorPicker::SetColor(const FColor32& RGB, const vec3& HSV, bool bUpdateH,
 	m_ColorWidget->SetColor(RGB);
 
 	// Notify
-	if (m_OnColorChanged)
+	if (m_OnColorChanged.IsValid())
 		m_OnColorChanged(RGB);
 }
 
