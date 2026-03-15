@@ -256,7 +256,7 @@ void AModulePlayerGUIApp::Render(FWindow* pWindow, const FStepInfo& StepInfo)
 
 	if (!m_RenderContext->IsEmptyPass(0))
 	{
-		m_RenderContext->AddPageFlip(0, F_INT32_MAX);
+		m_RenderContext->AddPageFlip(0, FNumericLimits<int32>::GetMax());
 
 #if	defined AAMP_USE_GPU_THREAD
 		m_RenderContext->SubmitPass(0, m_GpuThread, pGpuContext);

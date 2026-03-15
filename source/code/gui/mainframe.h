@@ -9,6 +9,7 @@
 #include <framework/ui/ui_event.h>
 #include <framework/ui/layout/ui_filllayout.h>
 #include <framework/audio/base/audiodrv.h>
+#include <framework/base/time/time.h>
 #include "../common/playlist.h"
 
 class FLabel;
@@ -127,7 +128,7 @@ private:
 	FModuleAudioPlayer* m_pPlayer = nullptr;
 	FModuleSong m_Song;
 	FModuleInfo m_Info;
-	FTimestamp m_LastClipTime;
+	FTime m_LastClipTime;
 
 	FMutex m_OpenMutex;
 

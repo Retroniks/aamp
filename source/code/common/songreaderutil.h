@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/base/io/file.h>
+#include <framework/base/io/filestream.h>
 #include <framework/base/io/archive.h>
 #include <framework/base/types/uniqueptr.h>
 #include <framework/base/container/path.h>

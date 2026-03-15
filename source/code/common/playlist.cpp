@@ -6,7 +6,7 @@
 
 #include <framework/base/hash/hash.h>
 #include <framework/base/random/random.h>
-#include <framework/base/io/file.h>
+#include <framework/base/io/filestream.h>
 #include <framework/base/io/archive.h>
 #include <framework/base/io/streamutil.h>
 #include <framework/base/system/filesystem.h>

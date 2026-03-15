@@ -4,9 +4,9 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/io/file.h>
 #include <framework/base/system/system.h>
 #include <framework/base/io/archive.h>
+#include <framework/base/io/memorystream.h>
 #include <framework/input/inputdrv.h>
 #include <framework/audio/base/mixer/mixer.h>
 #include <framework/audio/mod/mod_audioplayer.h>
@@ -204,13 +204,13 @@ bool AMainFrame::Setup(const FPropertyMapStringKey& Properties)
 	m_TabLayout = FindChild("MainFrame.TabLayout");
 
 	FSharedPtr<FButton> PlayButton = FindChild("MainFrame.Play");
-	PlayButton->m_IsTogglePressed = FDelegate0<bool>::MemberConstruct<LThisClass, &LThisClass::IsPlaying>( GetThis() );
+	PlayButton->m_IsTogglePressed = FDelegateFactory::Create<&LThisClass::IsPlaying>( GetThis() );
 
 	FSharedPtr<FButton> PauseButton = FindChild("MainFrame.Pause");
-	PauseButton->m_IsTogglePressed = FDelegate0<bool>::MemberConstruct<LThisClass, &LThisClass::IsPaused>( GetThis() );
+	PauseButton->m_IsTogglePressed = FDelegateFactory::Create<&LThisClass::IsPaused>( GetThis() );
 
 	FSharedPtr<FButton> StarButton = FindChild("MainFrame.Star");
-	StarButton->m_IsTogglePressed = FDelegate0<bool>::MemberConstruct<LThisClass, &LThisClass::IsStarred>( GetThis() );
+	StarButton->m_IsTogglePressed = FDelegateFactory::Create<&LThisClass::IsStarred>( GetThis() );
 
 	RefreshPlaylistWidget();
 
@@ -223,7 +223,7 @@ bool AMainFrame::Setup(const FPropertyMapStringKey& Properties)
 // ----------------------------------------------------------------
 void AMainFrame::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
-	const fp32 TimeSinceLastClip = (fp32)m_LastClipTime.GetTimeSince().ToSeconds() * 0.25f;
+	const auto TimeSinceLastClip = float32((FSystem::GetTime() - m_LastClipTime).ToSeconds()) * 0.25f;
 	if (TimeSinceLastClip < 1.0f)
 	{
 		FColor32 ClipColor = pStyleSheet->GetColor("CLIPWARNING");
@@ -408,7 +408,7 @@ void AMainFrame::OnShutdownAudio()
 // ----------------------------------------------------------------
 void AMainFrame::NotifyAudioClipping()
 {
-	m_LastClipTime.Snapshot();
+	m_LastClipTime = FSystem::GetTime();
 	m_VolumeIconWidget->Repaint();
 }
 

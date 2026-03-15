@@ -8,7 +8,7 @@
 #include <framework/base/log/threadlogger.h>
 #include <framework/base/time/timer.h>
 #include <framework/base/system/system.h>
-#include <framework/base/io/file.h>
+#include <framework/base/io/filestream.h>
 #include <framework/base/io/streamutil.h>
 #include <framework/base/container/path.h>
 #include <framework/base/container/uniquearray.h>
@@ -466,7 +466,7 @@ void AMoudlePlayerApp::RenderingThreadMain(FThread*, void* pData)
 	while (!pModulePlayer->IsTerminating())
 	{
 		// Sleep some
-		FSystem::ThreadSleep(66.0 / 1000.0);
+		FSystem::ThreadSleep(FDuration::FromMilliseconds(66.0));
 
 		pModulePlayer->PrintPlayback();
 
