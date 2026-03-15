@@ -69,7 +69,7 @@ void FMessageBox::ApplyParams(const FMessageBoxParams& Params)
 		ButtonLayout->AddChild(Button);
 
 		// Register event
-		m_EventHandler.Register(EventName, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnClickOption>(this));
+		m_EventHandler.Register(EventName, FDelegateFactory::Create<&LThisClass::Event_OnClickOption>(this));
 	}
 }
 

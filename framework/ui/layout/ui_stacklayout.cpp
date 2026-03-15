@@ -17,11 +17,11 @@ F_CLASS_REGISTER(FStackLayout);
 // ----------------------------------------------------------------
 FStackLayout::FStackLayout()
 {
-	m_EventHandler.Register(FSelectableWidget::m_SelectUpEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectUp>(this));
-	m_EventHandler.Register(FSelectableWidget::m_SelectDownEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectDown>(this));
-	m_EventHandler.Register(FSelectableWidget::m_SelectFirstEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectFirst>(this));
-	m_EventHandler.Register(FSelectableWidget::m_SelectLastEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectLast>(this));
-	m_EventHandler.Register(FSelectableWidget::m_SelectRangeEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectRange>(this));
+	m_EventHandler.Register(FSelectableWidget::m_SelectUpEvent, FDelegateFactory::Create<&LThisClass::Event_SelectUp>(this));
+	m_EventHandler.Register(FSelectableWidget::m_SelectDownEvent, FDelegateFactory::Create<&LThisClass::Event_SelectDown>(this));
+	m_EventHandler.Register(FSelectableWidget::m_SelectFirstEvent, FDelegateFactory::Create<&LThisClass::Event_SelectFirst>(this));
+	m_EventHandler.Register(FSelectableWidget::m_SelectLastEvent, FDelegateFactory::Create<&LThisClass::Event_SelectLast>(this));
+	m_EventHandler.Register(FSelectableWidget::m_SelectRangeEvent, FDelegateFactory::Create<&LThisClass::Event_SelectRange>(this));
 	m_bSameHeightOptimization = false;
 	m_bKeepScrollWindowAtEnd = false;
 	m_iScrollTo = -1;

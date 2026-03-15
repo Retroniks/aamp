@@ -185,7 +185,7 @@ F_CLASS_REGISTER(FSelectableWidgetGroup);
 // ----------------------------------------------------------------
 FSelectableWidgetGroup::FSelectableWidgetGroup()
 {
-	m_EventHandler.Register(FSelectableWidget::m_SelectEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Select>(this));
+	m_EventHandler.Register(FSelectableWidget::m_SelectEvent, FDelegateFactory::Create<&LThisClass::Event_Select>(this));
 }
 
 // ----------------------------------------------------------------

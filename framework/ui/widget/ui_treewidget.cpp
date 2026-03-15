@@ -86,11 +86,11 @@ void FTreeWidget::Construct()
 	m_State = New<FTreeWidgetState>();
 	m_State->SetTreeWidget(this);
 
-	m_EventHandler.Register(FSelectableWidget::m_SelectUpEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectUp>(this));
-	m_EventHandler.Register(FSelectableWidget::m_SelectDownEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectDown>(this));
-	m_EventHandler.Register(FSelectableWidget::m_SelectLeftEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectLeft>(this));
-	m_EventHandler.Register(FSelectableWidget::m_SelectRightEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectRight>(this));
-	m_EventHandler.Register(FSelectableWidget::m_SelectRangeEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SelectRange>(this));
+	m_EventHandler.Register(FSelectableWidget::m_SelectUpEvent, FDelegateFactory::Create<&LThisClass::Event_SelectUp>(this));
+	m_EventHandler.Register(FSelectableWidget::m_SelectDownEvent, FDelegateFactory::Create<&LThisClass::Event_SelectDown>(this));
+	m_EventHandler.Register(FSelectableWidget::m_SelectLeftEvent, FDelegateFactory::Create<&LThisClass::Event_SelectLeft>(this));
+	m_EventHandler.Register(FSelectableWidget::m_SelectRightEvent, FDelegateFactory::Create<&LThisClass::Event_SelectRight>(this));
+	m_EventHandler.Register(FSelectableWidget::m_SelectRangeEvent, FDelegateFactory::Create<&LThisClass::Event_SelectRange>(this));
 }
 
 // ----------------------------------------------------------------

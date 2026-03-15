@@ -28,7 +28,7 @@ F_CLASS_REGISTER(FMenuItemSeparator);
 // ----------------------------------------------------------------
 FMenu::FMenu()
 {
-	m_EventHandler.RegisterAll(FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnAny>(this));
+	m_EventHandler.RegisterAll(FDelegateFactory::Create<&LThisClass::Event_OnAny>(this));
 }
 
 // ----------------------------------------------------------------
@@ -468,8 +468,8 @@ bool FMenuBarItem::IsMenuOpen() const
 // ----------------------------------------------------------------
 FMenuBar::FMenuBar()
 {
-	m_EventHandler.Register(MenuBarItemClickEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnClickMenu>(this));
-	m_EventHandler.Register(MenuBarItemHoverEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnHoverMenu>(this));
+	m_EventHandler.Register(MenuBarItemClickEvent, FDelegateFactory::Create<&LThisClass::Event_OnClickMenu>(this));
+	m_EventHandler.Register(MenuBarItemHoverEvent, FDelegateFactory::Create<&LThisClass::Event_OnHoverMenu>(this));
 }
 
 // ----------------------------------------------------------------

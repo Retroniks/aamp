@@ -202,7 +202,7 @@ FSharedPtr<FMenu> FComboBox::CreateMenu()
 		StackLayout->AddChild(Button);
 
 		// Register click event
-		m_EventHandler.Register(EventName, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SetValue>(this));
+		m_EventHandler.Register(EventName, FDelegateFactory::Create<&LThisClass::Event_SetValue>(this));
 	}
 
 	auto Menu = New<FMenu>();

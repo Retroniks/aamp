@@ -123,8 +123,8 @@ FColorWidget::FColorWidget()
 	m_Color = F_COLOR_WHITE;
 	m_bPickable = true;
 
-	m_EventHandler.Register("FColorWidget:SetColor", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SetColor>(this));
-	m_EventHandler.Register("FColorWidget:OpenColorPicker", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OpenColorPicker>(this), true);
+	m_EventHandler.Register("FColorWidget:SetColor", FDelegateFactory::Create<&LThisClass::Event_SetColor>(this));
+	m_EventHandler.Register("FColorWidget:OpenColorPicker", FDelegateFactory::Create<&LThisClass::Event_OpenColorPicker>(this), true);
 }
 
 // ----------------------------------------------------------------
@@ -176,7 +176,7 @@ bool FColorWidget::Event_OpenColorPicker(FUserInterface* pUI, const FSharedPtr<F
 	FSharedPtr<FCompoundWidget> Root = pUI->GetRootWidget();
 
 	ColorPicker->SetColor(m_Color, RGBToHSV(m_Color));
-	ColorPicker->m_OnColorChanged = FDelegate1<const FColor32&>::MemberConstruct<LThisClass, &LThisClass::SetColor>(this);
+	ColorPicker->m_OnColorChanged = FDelegateFactory::Create<&LThisClass::SetColor>(this);
 	ColorPicker->OpenWindow(Layer, GetThis(), FLayer::LAYERSIZERULE_DESIRED, FLayer::FLAG_MODAL | FLayer::FLAG_ANIMATE, true);
 
 	pUI->LockMutex();
@@ -447,15 +447,15 @@ bool FColorPicker::Setup(const FPropertyMapStringKey& Properties)
 	m_TextBoxKelvin = FindChild("FColorPicker.Kelvin.TextBox");
 	m_ColorWidget = FindChild("FColorPicker.Color");
 
-	m_EventHandler.Register("FColorPicker:OnOK", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnOK>(this));
-	m_EventHandler.Register("FColorPicker:OnCancel", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnCancel>(this));
-	m_EventHandler.Register("FColorPicker:OnChangeH", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnChangeH>(this));
-	m_EventHandler.Register("FColorPicker:OnChangeSV", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnChangeSV>(this));
-	m_EventHandler.Register("FColorPicker:OnChangeR", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnChangeR>(this));
-	m_EventHandler.Register("FColorPicker:OnChangeG", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnChangeG>(this));
-	m_EventHandler.Register("FColorPicker:OnChangeB", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnChangeB>(this));
-	m_EventHandler.Register("FColorPicker:OnChangeHex", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnChangeHex>(this));
-	m_EventHandler.Register("FColorPicker:OnChangeKelvin", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnChangeKelvin>(this));
+	m_EventHandler.Register("FColorPicker:OnOK", FDelegateFactory::Create<&LThisClass::Event_OnOK>(this));
+	m_EventHandler.Register("FColorPicker:OnCancel", FDelegateFactory::Create<&LThisClass::Event_OnCancel>(this));
+	m_EventHandler.Register("FColorPicker:OnChangeH", FDelegateFactory::Create<&LThisClass::Event_OnChangeH>(this));
+	m_EventHandler.Register("FColorPicker:OnChangeSV", FDelegateFactory::Create<&LThisClass::Event_OnChangeSV>(this));
+	m_EventHandler.Register("FColorPicker:OnChangeR", FDelegateFactory::Create<&LThisClass::Event_OnChangeR>(this));
+	m_EventHandler.Register("FColorPicker:OnChangeG", FDelegateFactory::Create<&LThisClass::Event_OnChangeG>(this));
+	m_EventHandler.Register("FColorPicker:OnChangeB", FDelegateFactory::Create<&LThisClass::Event_OnChangeB>(this));
+	m_EventHandler.Register("FColorPicker:OnChangeHex", FDelegateFactory::Create<&LThisClass::Event_OnChangeHex>(this));
+	m_EventHandler.Register("FColorPicker:OnChangeKelvin", FDelegateFactory::Create<&LThisClass::Event_OnChangeKelvin>(this));
 
 	SetColor(F_COLOR_BLACK, RGBToHSV(F_COLOR_BLACK));
 

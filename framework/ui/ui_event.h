@@ -21,7 +21,7 @@ class FWidgetEvent : public FClass
 	F_CLASS_DECLARE(FWidgetEvent, FClass);
 
 public:
-	typedef FDelegate2<FUserInterface*, const FSharedPtr<FWidgetEvent>&, bool> LDelegate;
+	using LDelegate = FDelegate<bool(FUserInterface*, const FSharedPtr<FWidgetEvent>&)>;
 
 	// Set event name
 	void SetName(const FStringHash& Name) { m_Name = Name; }

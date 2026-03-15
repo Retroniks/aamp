@@ -366,9 +366,9 @@ void FPropertyWidgetTextBox::Construct()
 	m_TextBox->SetFocusLostEvent(FocusLostEvent);
 	m_TextBox->GetTextBoxFlagsRef().Add(FTextBox::TEXTBOXFLAG_COMPACT);
 
-	m_EventHandler.Register(TypeEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_TextBoxType>(this));
-	m_EventHandler.Register(FocusEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_TextBoxFocus>(this));
-	m_EventHandler.Register(FocusLostEvent, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_TextBoxFocusLost>(this));
+	m_EventHandler.Register(TypeEvent, FDelegateFactory::Create<&LThisClass::Event_TextBoxType>(this));
+	m_EventHandler.Register(FocusEvent, FDelegateFactory::Create<&LThisClass::Event_TextBoxFocus>(this));
+	m_EventHandler.Register(FocusLostEvent, FDelegateFactory::Create<&LThisClass::Event_TextBoxFocusLost>(this));
 }
 
 // ----------------------------------------------------------------
@@ -593,7 +593,7 @@ void FPropertyWidgetSlider::Construct()
 	m_Slider->SetStyle("FPROPERTYWIDGET.VALUE");
 	m_Slider->SetEvent(EventName);
 
-	m_EventHandler.Register(EventName, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_SliderChanged>(this));
+	m_EventHandler.Register(EventName, FDelegateFactory::Create<&LThisClass::Event_SliderChanged>(this));
 }
 
 // ----------------------------------------------------------------
@@ -670,7 +670,7 @@ void FPropertyWidgetCheckBox::Construct()
 	m_CheckBox->SetStyle("FPROPERTYWIDGET.VALUE");
 	m_CheckBox->SetEvent(EventName);
 
-	m_EventHandler.Register(EventName, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_CheckBoxChanged>(this));
+	m_EventHandler.Register(EventName, FDelegateFactory::Create<&LThisClass::Event_CheckBoxChanged>(this));
 }
 
 // ----------------------------------------------------------------
@@ -744,7 +744,7 @@ void FPropertyWidgetComboBox::Construct()
 	m_ComboBox = New<FComboBox>();
 	m_ComboBox->SetEvent(EventName);
 
-	m_EventHandler.Register(EventName, FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_ComboValueChanged>(this));
+	m_EventHandler.Register(EventName, FDelegateFactory::Create<&LThisClass::Event_ComboValueChanged>(this));
 }
 
 // ----------------------------------------------------------------
@@ -841,7 +841,7 @@ void FPropertyWidgetColor::Construct()
 	m_ColorWidget = New<FColorWidget>();
 	m_ColorWidget->SetStyle("FPROPERTYWIDGET.VALUE");
 
-	m_EventHandler.Register("FColorWidget:OnColorChanged", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnColorChanged>(this));
+	m_EventHandler.Register("FColorWidget:OnColorChanged", FDelegateFactory::Create<&LThisClass::Event_OnColorChanged>(this));
 }
 
 // ----------------------------------------------------------------

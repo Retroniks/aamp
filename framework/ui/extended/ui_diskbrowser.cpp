@@ -77,7 +77,7 @@ public:
 	FArray<FString> m_ListFileTypes;
 	FArray<FString> m_Files;
 	FArray<FString> m_Subdirectories;
-	FDelegate1<FJob*> m_FinishedCallback;
+	FDelegate<void(FJob*)> m_FinishedCallback;
 };
 
 // ----------------------------------------------------------------
@@ -150,13 +150,13 @@ bool FDiskBrowser::Setup(const FPropertyMapStringKey& Properties)
 	m_pFileListWidget = FSafeCast<FListView>(FindChild("FDiskBrowser.FileList"));
 
 	// Register events
-	m_EventHandler.Register("FDiskBrowser:OnOK", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnOK>(this));
-	m_EventHandler.Register("FDiskBrowser:OnCancel", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnCancel>(this));
-	m_EventHandler.Register("FDiskBrowser:OnSelect", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnSelect>(this));
-	m_EventHandler.Register("FDiskBrowser:OnDeselect", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnDeselect>(this));
-	m_EventHandler.Register("FDiskBrowser:OnDoubleClick", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnDoubleClick>(this));
-	m_EventHandler.Register("FDiskBrowser:OnTypePath", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnTypePath>(this));
-	m_EventHandler.Register("FDiskBrowser:OnSetDrive", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnSetDrive>(this));
+	m_EventHandler.Register("FDiskBrowser:OnOK", FDelegateFactory::Create<&LThisClass::Event_OnOK>(this));
+	m_EventHandler.Register("FDiskBrowser:OnCancel", FDelegateFactory::Create<&LThisClass::Event_OnCancel>(this));
+	m_EventHandler.Register("FDiskBrowser:OnSelect", FDelegateFactory::Create<&LThisClass::Event_OnSelect>(this));
+	m_EventHandler.Register("FDiskBrowser:OnDeselect", FDelegateFactory::Create<&LThisClass::Event_OnDeselect>(this));
+	m_EventHandler.Register("FDiskBrowser:OnDoubleClick", FDelegateFactory::Create<&LThisClass::Event_OnDoubleClick>(this));
+	m_EventHandler.Register("FDiskBrowser:OnTypePath", FDelegateFactory::Create<&LThisClass::Event_OnTypePath>(this));
+	m_EventHandler.Register("FDiskBrowser:OnSetDrive", FDelegateFactory::Create<&LThisClass::Event_OnSetDrive>(this));
 
 	return true;
 }
@@ -250,7 +250,7 @@ void FDiskBrowser::ScheduleListingJob()
 
 	// Schedule job
 	FFileListingJob* pJob = new FFileListingJob(m_CurrentPath.GetDirectories(), m_ListFileTypes);
-	pJob->m_FinishedCallback = FDelegate1<FJob*>::MemberConstruct<LThisClass, &LThisClass::OnListingFinished>(GetThis());
+	pJob->m_FinishedCallback = FDelegateFactory::Create<&LThisClass::OnListingFinished>(GetThis());
 
 	m_hListingJob = m_pThreadPool->Schedule(pJob);
 }

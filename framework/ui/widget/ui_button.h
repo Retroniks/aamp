@@ -65,7 +65,7 @@ public:
 	void BeginHintFlash();
 
 	// A delegate that return true if a toggle button is pressed
-	FDelegate0<bool> m_IsTogglePressed;
+	FDelegate<bool()> m_IsTogglePressed;
 
 protected:
 	// Calculates the buttons desired size

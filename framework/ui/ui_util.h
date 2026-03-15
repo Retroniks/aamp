@@ -17,7 +17,7 @@ template <typename T>
 class FWidgetTraverser
 {
 protected:
-	typedef FDelegate1<const FSharedPtr<T>&> LDelegate;
+	using LDelegate = FDelegate<void(const FSharedPtr<T>&)>;
 
 	void Traverse(const FSharedPtr<FWidget>& Widget, LDelegate OnWidget) const
 	{

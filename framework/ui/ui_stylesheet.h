@@ -170,8 +170,8 @@ struct FStyle
 class FStyleSheet
 {
 public:
-	typedef FDelegate2<const FString&, FBitmap&, bool> LBitmapLoader;
-	typedef FDelegate1<const FString&, FSharedPtr<const FTypeFace> > LTypeFaceLoader;
+	using LBitmapLoader   = FDelegate<bool(const FString&, FBitmap&)>;
+	using LTypeFaceLoader = FDelegate<FSharedPtr<const FTypeFace>(const FString&)>;
 
 	// Load from file
 	bool Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, LTypeFaceLoader pfnTypeFaceLoader);

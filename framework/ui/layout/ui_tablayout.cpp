@@ -43,7 +43,7 @@ bool FTabLayout::Setup(const FPropertyMapStringKey& Properties)
 		return false;
 
 	m_BackgroundWidget->Setup(Properties.GetMap("TABLAYOUT.BACKGROUND"));
-	m_EventHandler.Register("OnClickTab", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_ClickTab>(this));
+	m_EventHandler.Register("OnClickTab", FDelegateFactory::Create<&LThisClass::Event_ClickTab>(this));
 
 	return true;
 }
