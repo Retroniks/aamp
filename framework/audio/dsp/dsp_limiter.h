@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <atomic>
 #include <framework/audio/base/audioconstants.h>
 #include <framework/audio/base/mixer/dsp.h>
 #include "envelope.h"
@@ -25,12 +26,12 @@ public:
 	// Process buffer
 	virtual void Process(const FAudioMixInfo&) override final;
 
-	// Returns the last level (used for debug purposes only)
-	float32 GetLevel() const { return m_LastLevel; }
+	// Returns the last level
+	float32 GetLevel() const { return m_LastLevel.load(std::memory_order_relaxed); }
 	// Returns the linear threshold
 	float32 GetThreshold() const { return m_Threshold; }
 	// Returns the last calculated gain reduction
-	float32 GetGainReduction() const { return m_LastGainReduction; }
+	float32 GetGainReduction() const { return m_LastGainReduction.load(std::memory_order_relaxed); }
 
 private:
 	// Process buffer with any number of channels
@@ -58,10 +59,10 @@ private:
 	float32 m_ReleaseTime;
 	// Over-threshold envelope state (linear)
 	float32 m_EnvelopeState;
-	// For debug use
-	float32 m_LastLevel = 0.0f;
-	// Last calculated gain reduction
-	float32 m_LastGainReduction = 1.0f;
+	// Last calculated level (mostly for debug)
+	std::atomic<float32> m_LastLevel = 0.0f;
+	// Last calculated gain reduction (mostly for debug)
+	std::atomic<float32> m_LastGainReduction = 1.0f;
 };
 
 // ----------------------------------------------------------------

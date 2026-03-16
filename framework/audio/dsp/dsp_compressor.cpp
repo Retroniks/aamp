@@ -18,8 +18,8 @@ FMixerDSP_Compressor::FMixerDSP_Compressor(const LParameters& Parameters, bool b
 	m_EnvelopeState = DC_OFFSET;
 	m_MeanSquare = DC_OFFSET;
 	m_RatioMinusOne = Parameters.m_Ratio - 1.0f;
-	m_LastLevel = 0.0f;
-	m_LastGainReduction = 1.0f;
+	m_LastLevel.store(0.0f, std::memory_order_relaxed);
+	m_LastGainReduction.store(1.0f, std::memory_order_relaxed);
 	m_bApply = bApply;
 }
 
@@ -120,8 +120,8 @@ void FMixerDSP_Compressor::ProcessRMSAny(float32* F_RESTRICT pBuffer, int nSampl
 	}
 
 	m_MeanSquare = MeanSquare;
-	m_LastLevel = RMS;
-	m_LastGainReduction = GainReduction;
+	m_LastLevel.store(RMS, std::memory_order_relaxed);
+	m_LastGainReduction.store(GainReduction, std::memory_order_relaxed);
 }
 
 // ----------------------------------------------------------------
@@ -148,8 +148,8 @@ void FMixerDSP_Compressor::ProcessPeakAny(float32* F_RESTRICT pBuffer, int nSamp
 		}
 	}
 
-	m_LastLevel = LinkedLevel;
-	m_LastGainReduction = GainReduction;
+	m_LastLevel.store(LinkedLevel, std::memory_order_relaxed);
+	m_LastGainReduction.store(GainReduction, std::memory_order_relaxed);
 }
 
 // ----------------------------------------------------------------
@@ -174,8 +174,8 @@ void FMixerDSP_Compressor::ProcessCalcRMSAny(const float32* F_RESTRICT pBuffer, 
 	}
 
 	m_MeanSquare = MeanSquare;
-	m_LastLevel = RMS;
-	m_LastGainReduction = GainReduction;
+	m_LastLevel.store(RMS, std::memory_order_relaxed);
+	m_LastGainReduction.store(GainReduction, std::memory_order_relaxed);
 }
 
 // ----------------------------------------------------------------
@@ -196,8 +196,8 @@ void FMixerDSP_Compressor::ProcessCalcPeakAny(const float32* F_RESTRICT pBuffer,
 		GainReduction = RunEnvelopes(LinkedLevel);
 	}
 
-	m_LastLevel = LinkedLevel;
-	m_LastGainReduction = GainReduction;
+	m_LastLevel.store(LinkedLevel, std::memory_order_relaxed);
+	m_LastGainReduction.store(GainReduction, std::memory_order_relaxed);
 }
 
 // ----------------------------------------------------------------
@@ -258,13 +258,13 @@ void FMixerDSP_Compressor::ProcessRMS2(float32* F_RESTRICT pBuffer, int nSamples
 		}
 
 		m_MeanSquare = MeanSquare;
-		m_LastLevel = RMS;
-		m_LastGainReduction = GainReduction;
+		m_LastLevel.store(RMS, std::memory_order_relaxed);
+		m_LastGainReduction.store(GainReduction, std::memory_order_relaxed);
 	}
 	else
 	{
-		m_LastLevel = v128::Extract<3>(vRMS);
-		m_LastGainReduction = v128::Extract<3>(vGainReduction);
+		m_LastLevel.store(v128::Extract<3>(vRMS), std::memory_order_relaxed);
+		m_LastGainReduction.store(v128::Extract<3>(vGainReduction), std::memory_order_relaxed);
 	}
 }
 
@@ -320,13 +320,13 @@ void FMixerDSP_Compressor::ProcessPeak2(float32* F_RESTRICT pBuffer, int nSample
 			}
 		}
 
-		m_LastLevel = LinkedLevel;
-		m_LastGainReduction = GainReduction;
+		m_LastLevel.store(LinkedLevel, std::memory_order_relaxed);
+		m_LastGainReduction.store(GainReduction, std::memory_order_relaxed);
 	}
 	else
 	{
-		m_LastLevel = v128::Extract<3>(vLinkedLevel);
-		m_LastGainReduction = v128::Extract<3>(vGainReduction);
+		m_LastLevel.store(v128::Extract<3>(vLinkedLevel), std::memory_order_relaxed);
+		m_LastGainReduction.store(v128::Extract<3>(vGainReduction), std::memory_order_relaxed);
 	}
 }
 
@@ -376,13 +376,13 @@ void FMixerDSP_Compressor::ProcessCalcRMS2(const float32* F_RESTRICT pBuffer, in
 		}
 
 		m_MeanSquare = MeanSquare;
-		m_LastLevel = RMS;
-		m_LastGainReduction = GainReduction;
+		m_LastLevel.store(RMS, std::memory_order_relaxed);
+		m_LastGainReduction.store(GainReduction, std::memory_order_relaxed);
 	}
 	else
 	{
-		m_LastLevel = v128::Extract<3>(vRMS);
-		m_LastGainReduction = v128::Extract<3>(vGainReduction);
+		m_LastLevel.store(v128::Extract<3>(vRMS), std::memory_order_relaxed);
+		m_LastGainReduction.store(v128::Extract<3>(vGainReduction), std::memory_order_relaxed);
 	}
 }
 
@@ -425,13 +425,13 @@ void FMixerDSP_Compressor::ProcessCalcPeak2(const float32* F_RESTRICT pBuffer, i
 			GainReduction = RunEnvelopes(LinkedLevel);
 		}
 
-		m_LastLevel = LinkedLevel;
-		m_LastGainReduction = GainReduction;
+		m_LastLevel.store(LinkedLevel, std::memory_order_relaxed);
+		m_LastGainReduction.store(GainReduction, std::memory_order_relaxed);
 	}
 	else
 	{
-		m_LastLevel = v128::Extract<3>(vLinkedLevel);
-		m_LastGainReduction = v128::Extract<3>(vGainReduction);
+		m_LastLevel.store(v128::Extract<3>(vLinkedLevel), std::memory_order_relaxed);
+		m_LastGainReduction.store(v128::Extract<3>(vGainReduction), std::memory_order_relaxed);
 	}
 }
 
@@ -514,13 +514,13 @@ void FMixerDSP_Compressor::ProcessRMS6(float32* F_RESTRICT pBuffer, int nSamples
 		}
 
 		m_MeanSquare = MeanSquare;
-		m_LastLevel = RMS;
-		m_LastGainReduction = GainReduction;
+		m_LastLevel.store(RMS, std::memory_order_relaxed);
+		m_LastGainReduction.store(GainReduction, std::memory_order_relaxed);
 	}
 	else
 	{
-		m_LastLevel = v128::Extract<3>(vRMS);
-		m_LastGainReduction = v128::Extract<3>(vGainReduction);
+		m_LastLevel.store(v128::Extract<3>(vRMS), std::memory_order_relaxed);
+		m_LastGainReduction.store(v128::Extract<3>(vGainReduction), std::memory_order_relaxed);
 	}
 }
 
@@ -600,13 +600,13 @@ void FMixerDSP_Compressor::ProcessPeak6(float32* F_RESTRICT pBuffer, int nSample
 			}
 		}
 
-		m_LastLevel = LinkedLevel;
-		m_LastGainReduction = GainReduction;
+		m_LastLevel.store(LinkedLevel, std::memory_order_relaxed);
+		m_LastGainReduction.store(GainReduction, std::memory_order_relaxed);
 	}
 	else
 	{
-		m_LastLevel = v128::Extract<3>(vLinkedLevel);
-		m_LastGainReduction = v128::Extract<3>(vGainReduction);
+		m_LastLevel.store(v128::Extract<3>(vLinkedLevel), std::memory_order_relaxed);
+		m_LastGainReduction.store(v128::Extract<3>(vGainReduction), std::memory_order_relaxed);
 	}
 }
 
@@ -669,13 +669,13 @@ void FMixerDSP_Compressor::ProcessCalcRMS6(const float32* F_RESTRICT pBuffer, in
 		}
 
 		m_MeanSquare = MeanSquare;
-		m_LastLevel = RMS;
-		m_LastGainReduction = GainReduction;
+		m_LastLevel.store(RMS, std::memory_order_relaxed);
+		m_LastGainReduction.store(GainReduction, std::memory_order_relaxed);
 	}
 	else
 	{
-		m_LastLevel = v128::Extract<3>(vRMS);
-		m_LastGainReduction = v128::Extract<3>(vGainReduction);
+		m_LastLevel.store(v128::Extract<3>(vRMS), std::memory_order_relaxed);
+		m_LastGainReduction.store(v128::Extract<3>(vGainReduction), std::memory_order_relaxed);
 	}
 }
 
@@ -735,13 +735,13 @@ void FMixerDSP_Compressor::ProcessCalcPeak6(const float32* F_RESTRICT pBuffer, i
 			GainReduction = RunEnvelopes(LinkedLevel);
 		}
 
-		m_LastLevel = LinkedLevel;
-		m_LastGainReduction = GainReduction;
+		m_LastLevel.store(LinkedLevel, std::memory_order_relaxed);
+		m_LastGainReduction.store(GainReduction, std::memory_order_relaxed);
 	}
 	else
 	{
-		m_LastLevel = v128::Extract<3>(vLinkedLevel);
-		m_LastGainReduction = v128::Extract<3>(vGainReduction);
+		m_LastLevel.store(v128::Extract<3>(vLinkedLevel), std::memory_order_relaxed);
+		m_LastGainReduction.store(v128::Extract<3>(vGainReduction), std::memory_order_relaxed);
 	}
 }
 
@@ -828,13 +828,13 @@ void FMixerDSP_Compressor::ProcessRMS8(float32* F_RESTRICT pBuffer, int nSamples
 		}
 
 		m_MeanSquare = MeanSquare;
-		m_LastLevel = RMS;
-		m_LastGainReduction = GainReduction;
+		m_LastLevel.store(RMS, std::memory_order_relaxed);
+		m_LastGainReduction.store(GainReduction, std::memory_order_relaxed);
 	}
 	else
 	{
-		m_LastLevel = v128::Extract<3>(vRMS);
-		m_LastGainReduction = v128::Extract<3>(vGainReduction);
+		m_LastLevel.store(v128::Extract<3>(vRMS), std::memory_order_relaxed);
+		m_LastGainReduction.store(v128::Extract<3>(vGainReduction), std::memory_order_relaxed);
 	}
 }
 
@@ -916,13 +916,13 @@ void FMixerDSP_Compressor::ProcessPeak8(float32* F_RESTRICT pBuffer, int nSample
 			}
 		}
 
-		m_LastLevel = LinkedLevel;
-		m_LastGainReduction = GainReduction;
+		m_LastLevel.store(LinkedLevel, std::memory_order_relaxed);
+		m_LastGainReduction.store(GainReduction, std::memory_order_relaxed);
 	}
 	else
 	{
-		m_LastLevel = v128::Extract<3>(vLinkedLevel);
-		m_LastGainReduction = v128::Extract<3>(vGainReduction);
+		m_LastLevel.store(v128::Extract<3>(vLinkedLevel), std::memory_order_relaxed);
+		m_LastGainReduction.store(v128::Extract<3>(vGainReduction), std::memory_order_relaxed);
 	}
 }
 
@@ -989,13 +989,13 @@ void FMixerDSP_Compressor::ProcessCalcRMS8(const float32* F_RESTRICT pBuffer, in
 		}
 
 		m_MeanSquare = MeanSquare;
-		m_LastLevel = RMS;
-		m_LastGainReduction = GainReduction;
+		m_LastLevel.store(RMS, std::memory_order_relaxed);
+		m_LastGainReduction.store(GainReduction, std::memory_order_relaxed);
 	}
 	else
 	{
-		m_LastLevel = v128::Extract<3>(vRMS);
-		m_LastGainReduction = v128::Extract<3>(vGainReduction);
+		m_LastLevel.store(v128::Extract<3>(vRMS), std::memory_order_relaxed);
+		m_LastGainReduction.store(v128::Extract<3>(vGainReduction), std::memory_order_relaxed);
 	}
 }
 
@@ -1057,13 +1057,13 @@ void FMixerDSP_Compressor::ProcessCalcPeak8(const float32* F_RESTRICT pBuffer, i
 			GainReduction = RunEnvelopes(LinkedLevel);
 		}
 
-		m_LastLevel = LinkedLevel;
-		m_LastGainReduction = GainReduction;
+		m_LastLevel.store(LinkedLevel, std::memory_order_relaxed);
+		m_LastGainReduction.store(GainReduction, std::memory_order_relaxed);
 	}
 	else
 	{
-		m_LastLevel = v128::Extract<3>(vLinkedLevel);
-		m_LastGainReduction = v128::Extract<3>(vGainReduction);
+		m_LastLevel.store(v128::Extract<3>(vLinkedLevel), std::memory_order_relaxed);
+		m_LastGainReduction.store(v128::Extract<3>(vGainReduction), std::memory_order_relaxed);
 	}
 }
 

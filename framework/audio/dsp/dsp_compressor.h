@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <atomic>
 #include <framework/audio/base/audioconstants.h>
 #include <framework/audio/base/audioutil.h>
 #include <framework/audio/base/mixer/dsp.h>
@@ -47,9 +48,9 @@ public:
 	// Returns creation parameters
 	const LParameters& GetParameters() const { return m_Parameters; }
 	// Returns the last level (used for debug purposes only)
-	float32 GetLevel() const { return m_LastLevel; }
+	float32 GetLevel() const { return m_LastLevel.load(std::memory_order_relaxed); }
 	// Returns the last calculated gain reduction
-	float32 GetGainReduction() const { return m_LastGainReduction; }
+	float32 GetGainReduction() const { return m_LastGainReduction.load(std::memory_order_relaxed); }
 	// Returns whether the compressor applies the gain reduction
 	bool GetApply() const { return m_bApply; }
 
@@ -83,23 +84,30 @@ private:
 	v128 RunEnvelopes4(v128 Levels, v128& rEnvelopeState);
 
 private:
+	// Small DC offset to avoid log(0) in level detection
 	static inline constexpr float32 DC_OFFSET = 1e-15f;
 	static inline const v128 DC_OFFSET_V128 = v128::Scalar(DC_OFFSET);
 
+	// Creation parameters
 	LParameters m_Parameters;
-
+	// Attack envelope follower
 	FEnvelope m_AttackEnvelope;
+	// Release envelope follower
 	FEnvelope m_ReleaseEnvelope;
+	// RMS mean square envelope follower
 	FEnvelope m_MeanSquareEnvelope;
-
-	float32 m_MeanSquare;						// Mean square level
-	float32 m_EnvelopeState;					// Over-threshold envelope state (dB)
-	float32 m_RatioMinusOne;					// Compression ratio minus one
-
-	float32 m_LastLevel;						// For debug use
-	float32 m_LastGainReduction;				// Last calculated gain reduction
-
-	bool m_bApply;								// Apply gain reduction to buffer
+	// Mean square level
+	float32 m_MeanSquare;
+	// Over-threshold envelope state (dB)
+	float32 m_EnvelopeState;
+	// Compression ratio minus one
+	float32 m_RatioMinusOne;
+	// Last calculated level (mostly for debug)
+	std::atomic<float32> m_LastLevel;
+	// Last calculated gain reduction (mostly for debug)
+	std::atomic<float32> m_LastGainReduction;
+	// Apply gain reduction to buffer
+	bool m_bApply;
 };
 
 // ----------------------------------------------------------------
@@ -119,6 +127,7 @@ public:
 	virtual void Process(const FAudioMixInfo&) override final;
 
 private:
+	// Source compressor to read gain reduction from
 	const FMixerDSP_Compressor* m_pCompressor;
 };
 

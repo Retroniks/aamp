@@ -29,5 +29,5 @@ public:
     F_INLINE bool IsEnabled() const { return m_bEnabled.load(std::memory_order_relaxed); }
 
 private:
-    std::atomic<bool> m_bEnabled{ true };
+    std::atomic<bool> m_bEnabled = true;
 };

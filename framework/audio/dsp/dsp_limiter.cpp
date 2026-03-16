@@ -69,8 +69,8 @@ void FMixerDSP_Limiter::ProcessAny(float32* F_RESTRICT pBuffer, int nSamples, in
 		}
 	}
 
-	m_LastLevel = LinkedLevel;
-	m_LastGainReduction = GainReduction;
+	m_LastLevel.store(LinkedLevel, std::memory_order_relaxed);
+	m_LastGainReduction.store(GainReduction, std::memory_order_relaxed);
 }
 
 // ----------------------------------------------------------------
@@ -125,13 +125,13 @@ void FMixerDSP_Limiter::Process2(float32* F_RESTRICT pBuffer, int nSamples)
 			}
 		}
 
-		m_LastLevel = LinkedLevel;
-		m_LastGainReduction = GainReduction;
+		m_LastLevel.store(LinkedLevel, std::memory_order_relaxed);
+		m_LastGainReduction.store(GainReduction, std::memory_order_relaxed);
 	}
 	else
 	{
-		m_LastLevel = v128::Extract<3>(vLinkedLevel);
-		m_LastGainReduction = v128::Extract<3>(vGainReduction);
+		m_LastLevel.store(v128::Extract<3>(vLinkedLevel), std::memory_order_relaxed);
+		m_LastGainReduction.store(v128::Extract<3>(vGainReduction), std::memory_order_relaxed);
 	}
 }
 
@@ -211,13 +211,13 @@ void FMixerDSP_Limiter::Process6(float32* F_RESTRICT pBuffer, int nSamples)
 			}
 		}
 
-		m_LastLevel = LinkedLevel;
-		m_LastGainReduction = GainReduction;
+		m_LastLevel.store(LinkedLevel, std::memory_order_relaxed);
+		m_LastGainReduction.store(GainReduction, std::memory_order_relaxed);
 	}
 	else
 	{
-		m_LastLevel = v128::Extract<3>(vLinkedLevel);
-		m_LastGainReduction = v128::Extract<3>(vGainReduction);
+		m_LastLevel.store(v128::Extract<3>(vLinkedLevel), std::memory_order_relaxed);
+		m_LastGainReduction.store(v128::Extract<3>(vGainReduction), std::memory_order_relaxed);
 	}
 }
 
@@ -299,12 +299,12 @@ void FMixerDSP_Limiter::Process8(float32* F_RESTRICT pBuffer, int nSamples)
 			}
 		}
 
-		m_LastLevel = LinkedLevel;
-		m_LastGainReduction = GainReduction;
+		m_LastLevel.store(LinkedLevel, std::memory_order_relaxed);
+		m_LastGainReduction.store(GainReduction, std::memory_order_relaxed);
 	}
 	else
 	{
-		m_LastLevel = v128::Extract<3>(vLinkedLevel);
-		m_LastGainReduction = v128::Extract<3>(vGainReduction);
+		m_LastLevel.store(v128::Extract<3>(vLinkedLevel), std::memory_order_relaxed);
+		m_LastGainReduction.store(v128::Extract<3>(vGainReduction), std::memory_order_relaxed);
 	}
 }
