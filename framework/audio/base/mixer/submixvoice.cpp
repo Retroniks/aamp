@@ -4,6 +4,7 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/cpu/v128.h>
 #include <framework/audio/base/audioutil.h>
 #include "submixvoice.h"
 #include "voicegroup.h"
@@ -44,8 +45,7 @@ FUniquePtr<FSubmixVoice> FSubmixVoice::CreateSubmixVoice()
 // ----------------------------------------------------------------
 void FSubmixVoice::SetPreVolumeDB(fp32 dB)
 {
-	F_CRITICAL_SECTION_SCOPE(m_Mutex);
-	m_VolumePre = FAudioUtil::ConvertdB2Linear(dB);
+	m_VolumePre.store(FAudioUtil::ConvertdB2Linear(dB), std::memory_order_relaxed);
 }
 
 // ----------------------------------------------------------------
@@ -54,8 +54,7 @@ void FSubmixVoice::SetPreVolumeDB(fp32 dB)
 // ----------------------------------------------------------------
 void FSubmixVoice::SetPostVolumeDB(fp32 dB)
 {
-	F_CRITICAL_SECTION_SCOPE(m_Mutex);
-	m_VolumePost = FAudioUtil::ConvertdB2Linear(dB);
+	m_VolumePost.store(FAudioUtil::ConvertdB2Linear(dB), std::memory_order_relaxed);
 }
 
 // ----------------------------------------------------------------
@@ -64,8 +63,7 @@ void FSubmixVoice::SetPostVolumeDB(fp32 dB)
 // ----------------------------------------------------------------
 void FSubmixVoice::SetEnabled(bool bEnabled)
 {
-	F_CRITICAL_SECTION_SCOPE(m_Mutex);
-	m_bEnabled = bEnabled;
+	m_bEnabled.store(bEnabled, std::memory_order_relaxed);
 }
 
 // ----------------------------------------------------------------
@@ -95,6 +93,7 @@ void FSubmixVoice::SetDSP(const FSharedPtr<FMixerDSP>& DSP)
 // ----------------------------------------------------------------
 FSharedPtr<FMixerDSP> FSubmixVoice::GetDSP() const
 {
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 	return m_DSP;
 }
 
@@ -106,7 +105,7 @@ void FSubmixVoice::Mix(const FAudioMixInfo& Context, bool bMasterSubmix)
 {
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
-	if (!m_bEnabled)
+	if (!m_bEnabled.load(std::memory_order_relaxed))
 		return;
 
 	if (m_VoiceGroups.IsEmpty() && m_SubmixVoices.IsEmpty())
@@ -116,7 +115,7 @@ void FSubmixVoice::Mix(const FAudioMixInfo& Context, bool bMasterSubmix)
 
 	// Get sub-mix buffer if needed
 	const bool bProcessDSP = m_DSP && m_DSP->IsEnabled();
-	const bool bApplyPostVolume = !FMath::IsAlmostEqual(m_VolumePost, 1.0f);
+	const bool bApplyPostVolume = !FMath::IsAlmostEqual(m_VolumePost.load(std::memory_order_relaxed), 1.0f);
 	const bool bUseSubmixBuffer = !bMasterSubmix && (bApplyPostVolume || bProcessDSP);
 
 	if (bUseSubmixBuffer)
@@ -178,15 +177,41 @@ void FSubmixVoice::Mix(const FAudioMixInfo& Context, bool bMasterSubmix)
 	{
 		fp32* pBuffer = Context.m_pBuffer;
 		const fp32* pBufferEnd = pBuffer + Context.m_nSamples;
-		const fp32 Volume = m_VolumePost;
+		const fp32 Volume = m_VolumePost.load(std::memory_order_relaxed);
+		const v128 vVolume = v128::Scalar(Volume);
 
 		if (bMasterSubmix)
 		{
+			const fp32* pBufferEnd16 = pBuffer + (Context.m_nSamples & ~15);
+
+			while (pBuffer < pBufferEnd16)
+			{
+				v128::Store(v128::Mul(v128::Load(pBuffer), vVolume), pBuffer);
+				v128::Store(v128::Mul(v128::Load(pBuffer + 4), vVolume), pBuffer + 4);
+				v128::Store(v128::Mul(v128::Load(pBuffer + 8), vVolume), pBuffer + 8);
+				v128::Store(v128::Mul(v128::Load(pBuffer + 12), vVolume), pBuffer + 12);
+				pBuffer += 16;
+			}
+
+			F_PRAGMA_LOOP_NOVECTOR
 			while (pBuffer < pBufferEnd)
 				*pBuffer++ *= Volume;
 		}
 		else
 		{
+			const fp32* pBufferEnd16 = pBuffer + (Context.m_nSamples & ~15);
+
+			while (pBuffer < pBufferEnd16)
+			{
+				v128::Store(v128::Mul(v128::Load(pMixBuffer), vVolume), pBuffer);
+				v128::Store(v128::Mul(v128::Load(pMixBuffer + 4), vVolume), pBuffer + 4);
+				v128::Store(v128::Mul(v128::Load(pMixBuffer + 8), vVolume), pBuffer + 8);
+				v128::Store(v128::Mul(v128::Load(pMixBuffer + 12), vVolume), pBuffer + 12);
+				pBuffer += 16;
+				pMixBuffer += 16;
+			}
+
+			F_PRAGMA_LOOP_NOVECTOR
 			while (pBuffer < pBufferEnd)
 				*pBuffer++ = *pMixBuffer++ * Volume;
 		}
@@ -201,7 +226,7 @@ void FSubmixVoice::MixVoices(const FAudioMixInfo& Context)
 {
 	// Mix voices
 	for (auto& rVoiceGroup : m_VoiceGroups)
-		rVoiceGroup->Mix(Context, m_VolumePre);
+		rVoiceGroup->Mix(Context, m_VolumePre.load(std::memory_order_relaxed));
 }
 
 // ----------------------------------------------------------------
@@ -215,7 +240,7 @@ void FSubmixVoice::MixVoices(FAudioMixInfo& rContext, uint nFrames)
 
 	// Mix voices
 	for (auto& rVoiceGroup : m_VoiceGroups)
-		rVoiceGroup->Mix(rContext, m_VolumePre);
+		rVoiceGroup->Mix(rContext, m_VolumePre.load(std::memory_order_relaxed));
 
 	rContext.m_pBuffer += rContext.m_nSamples;
 }

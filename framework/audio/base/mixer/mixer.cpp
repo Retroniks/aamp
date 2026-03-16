@@ -58,7 +58,7 @@ void FAudioMixer::Initialize(uint nChannels, uint SampleRate)
 // ----------------------------------------------------------------
 void FAudioMixer::Mix(fp32* pBuffer, uint nFrames, bool bSilenceBuffer)
 {
-	F_ASSERT(FIsAligned<16>(pBuffer));
+	F_ASSERT_MSG(FIsAligned<16>(pBuffer), "Buffer must be 16-byte aligned");
 
 	const uint nSamples = nFrames * m_MixInfo.m_nChannels;
 
@@ -75,7 +75,7 @@ void FAudioMixer::Mix(fp32* pBuffer, uint nFrames, bool bSilenceBuffer)
 	m_MixInfo.m_pBuffer = pBuffer;
 	m_MixInfo.m_nFrames = nFrames;
 	m_MixInfo.m_nSamples = nSamples;
-	m_MixInfo.m_SampleClock = m_SampleClock;
+	m_MixInfo.m_SampleClock = m_SampleClock.load(std::memory_order_relaxed);
 	m_MasterSubmixVoice->Mix(m_MixInfo, true);
 
 	// Clip
@@ -91,14 +91,14 @@ void FAudioMixer::Mix(fp32* pBuffer, uint nFrames, bool bSilenceBuffer)
 // ----------------------------------------------------------------
 void FAudioMixer::UpdateSampleClock(uint nFrames)
 {
-	const uint64 SampleClock = m_SampleClock;
+	const uint64 SampleClock = m_SampleClock.load(std::memory_order_relaxed);
 	const uint64 TickedSampleClock = SampleClock + nFrames;
-	const uint64 ContinuousSampleClock = m_MixInfo.m_SampleRate * (FSystem::GetPerformanceCounter() - m_SampleClockCounterStart) / FSystem::GetPerformanceFrequency();
+	const uint64 ContinuousSampleClock = m_MixInfo.m_SampleRate * (FSystem::GetPerformanceCounter() - m_SampleClockCounterStart.load(std::memory_order_relaxed)) / FSystem::GetPerformanceFrequency();
 
-	if (m_SampleClockCounterStart == 0 || ContinuousSampleClock > TickedSampleClock)
-		m_SampleClockCounterStart = FSystem::GetPerformanceCounter() - FSystem::GetPerformanceFrequency() * SampleClock / m_MixInfo.m_SampleRate;
+	if (m_SampleClockCounterStart.load(std::memory_order_relaxed) == 0 || ContinuousSampleClock > TickedSampleClock)
+		m_SampleClockCounterStart.store(FSystem::GetPerformanceCounter() - FSystem::GetPerformanceFrequency() * SampleClock / m_MixInfo.m_SampleRate, std::memory_order_relaxed);
 
-	m_SampleClock = TickedSampleClock;
+	m_SampleClock.store(TickedSampleClock, std::memory_order_relaxed);
 }
 
 // ----------------------------------------------------------------
@@ -107,7 +107,7 @@ void FAudioMixer::UpdateSampleClock(uint nFrames)
 // ----------------------------------------------------------------
 void FAudioMixer::ResetSampleClock()
 {
-	m_SampleClockCounterStart = 0;
+	m_SampleClockCounterStart.store(0, std::memory_order_relaxed);
 }
 
 // ----------------------------------------------------------------
@@ -116,10 +116,10 @@ void FAudioMixer::ResetSampleClock()
 // ----------------------------------------------------------------
 uint64 FAudioMixer::GetSampleClock() const
 {
-	const uint64 SampleClock = m_SampleClock;
-	const uint64 ContinuousSampleClock = m_MixInfo.m_SampleRate * (FSystem::GetPerformanceCounter() - m_SampleClockCounterStart) / FSystem::GetPerformanceFrequency();
+	const uint64 SampleClock = m_SampleClock.load(std::memory_order_relaxed);
+	const uint64 ContinuousSampleClock = m_MixInfo.m_SampleRate * (FSystem::GetPerformanceCounter() - m_SampleClockCounterStart.load(std::memory_order_relaxed)) / FSystem::GetPerformanceFrequency();
 
-	if (m_SampleClockCounterStart == 0 || ContinuousSampleClock > SampleClock)
+	if (m_SampleClockCounterStart.load(std::memory_order_relaxed) == 0 || ContinuousSampleClock > SampleClock)
 		return SampleClock;
 
 	return ContinuousSampleClock;
@@ -140,15 +140,16 @@ FTime FAudioMixer::GetSampleClockSeconds() const
 // ----------------------------------------------------------------
 void FAudioMixer::ClipBuffer(fp32* pBuffer, uint nSamples)
 {
+	const v128 One = v128::Scalar(1.0f);
+	const v128 NegativeOne = v128::Scalar(-1.0f);
 	const fp32* pBufferEnd = pBuffer + nSamples;
 
-	if (m_bClipDetection)
+	if (m_bClipDetection.load(std::memory_order_relaxed))
 	{
+		bool bClipping = m_bClipping.load(std::memory_order_relaxed);
+
 		// Process in blocks of 16 samples
-		if (FIsAligned<16>(pBuffer))
 		{
-			const v128 One = v128::Scalar(1.0f);
-			const v128 NegativeOne = v128::Scalar(-1.0f);
 			const fp32* pBufferEnd16 = pBuffer + (nSamples & ~15);
 
 			v128 Max = v128::Zero();
@@ -174,7 +175,7 @@ void FAudioMixer::ClipBuffer(fp32* pBuffer, uint nSamples)
 				pBuffer += 16;
 			}
 
-			m_bClipStatus |= v128::Any(v128::CompareG(Max, One));
+			bClipping |= v128::Any(v128::CompareG(Max, One));
 		}
 
 		// Process remaining samples as scalars
@@ -191,12 +192,29 @@ void FAudioMixer::ClipBuffer(fp32* pBuffer, uint nSamples)
 				*pBuffer++ = Sample;
 			}
 
-			m_bClipStatus |= Max > 1.0f;
+			bClipping |= Max > 1.0f;
 		}
+
+		m_bClipping.store(bClipping, std::memory_order_relaxed);
 	}
 	else
 	{
-		// VS2019 auto-vectorizes this but FClamp generates bad code, FClampRef is much better
+		// Process in blocks of 16 samples
+		{
+			const fp32* pBufferEnd16 = pBuffer + (nSamples & ~15);
+
+			while (pBuffer < pBufferEnd16)
+			{
+				v128::Store(v128::Clamp(v128::Load(pBuffer), NegativeOne, One), pBuffer);
+				v128::Store(v128::Clamp(v128::Load(pBuffer + 4), NegativeOne, One), pBuffer + 4);
+				v128::Store(v128::Clamp(v128::Load(pBuffer + 8), NegativeOne, One), pBuffer + 8);
+				v128::Store(v128::Clamp(v128::Load(pBuffer + 12), NegativeOne, One), pBuffer + 12);
+				pBuffer += 16;
+			}
+		}
+
+		// Process remaining samples as scalars
+		F_PRAGMA_LOOP_NOVECTOR
 		while (pBuffer < pBufferEnd)
 		{
 			fp32 Sample = *pBuffer;

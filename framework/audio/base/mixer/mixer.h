@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <atomic>
 #include <framework/base/time/time.h>
 #include <framework/base/types/uniqueptr.h>
 #include <framework/base/types/sharedptr.h>
@@ -54,9 +55,9 @@ public:
 	void Mix(fp32* pBuffer, uint nFrames, bool bSilenceBuffer);
 
 	// Enable or disable clip detection
-	void SetClipDetection(bool bEnabled) { m_bClipDetection = bEnabled; }
+	void SetClipDetection(bool bEnabled);
 	// Returns true if the output signal previously have been clipped and then resets the status
-	bool ReadClipStatus() { return m_bClipStatus.exchange(false); }
+	bool ReadClipStatus();
 
 	void ResetSampleClock();
 	// Returns sample clock in samples
@@ -83,11 +84,30 @@ private:
 	FAudioMixInfo m_MixInfo;
 	FMutex m_Mutex;
 
-	bool m_bClipDetection = false;
-	std::atomic<bint> m_bClipStatus = false;
+	std::atomic<bool> m_bClipDetection = false;
+	std::atomic<bool> m_bClipping = false;
 	std::atomic<uint64> m_SampleClock = 0;
 	std::atomic<uint64> m_SampleClockCounterStart = 0;
 };
+
+// ----------------------------------------------------------------
+// Function:	SetClipDetection
+// Description: N/A
+// ----------------------------------------------------------------
+F_INLINE void FAudioMixer::SetClipDetection(bool bEnabled)
+{
+	m_bClipping.store(false, std::memory_order_relaxed);
+	m_bClipDetection.store(bEnabled, std::memory_order_relaxed);
+}
+
+// ----------------------------------------------------------------
+// Function:	ReadClipStatus
+// Description: N/A
+// ----------------------------------------------------------------
+F_INLINE bool FAudioMixer::ReadClipStatus()
+{
+	return m_bClipping.exchange(false, std::memory_order_relaxed);
+}
 
 // ----------------------------------------------------------------
 // Function:	CreateDSP

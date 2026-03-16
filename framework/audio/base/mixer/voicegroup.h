@@ -119,7 +119,7 @@ T* FVoiceGroup<T>::FindFreeVoice()
 template <typename T>
 void FVoiceGroup<T>::SetVolumeDB(fp32 dB)
 {
-	m_Volume = FAudioUtil::ConvertdB2Linear(dB);
+	m_Volume.store(FAudioUtil::ConvertdB2Linear(dB), std::memory_order_relaxed);
 }
 
 // ----------------------------------------------------------------
@@ -147,7 +147,7 @@ int FVoiceGroup<T>::GetNumPlayingVoices() const
 template <typename T>
 void FVoiceGroup<T>::Mix(const FAudioMixInfo& Context, fp32 OuterVolume)
 {
-	const fp32 Volume = m_Volume * OuterVolume;
+	const fp32 Volume = m_Volume.load(std::memory_order_relaxed) * OuterVolume;
 
 	for (auto pVoice : m_Voices)
 		pVoice->Mix(Context, Volume);

@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <atomic>
 #include <framework/base/types/uniqueptr.h>
 #include <framework/base/types/sharedptr.h>
 #include <framework/base/container/array.h>
@@ -71,7 +72,7 @@ public:
 	// Returns the active DSP effect
 	FSharedPtr<FMixerDSP> GetDSP() const;
 	// Returns true if enabled
-	bool IsEnabled() const { return m_bEnabled; }
+	bool IsEnabled() const { return m_bEnabled.load(std::memory_order_relaxed); }
 
 	// Mix audio
 	void Mix(const FAudioMixInfo&, bool bMasterSubmix);
@@ -94,10 +95,10 @@ private:
 	FMusicCallback* m_pMusic = nullptr;
 	FSubmixVoice* m_pSend = nullptr;
 	FMutex m_Mutex;
-	fp32 m_VolumePre = 1.0f;
-	fp32 m_VolumePost = 1.0f;
+	std::atomic<fp32> m_VolumePre = 1.0f;
+	std::atomic<fp32> m_VolumePost = 1.0f;
+	std::atomic<bool> m_bEnabled = false;
 	uint m_nMusicFramesLeft = 0;
-	bool m_bEnabled = false;
 };
 
 // ----------------------------------------------------------------
