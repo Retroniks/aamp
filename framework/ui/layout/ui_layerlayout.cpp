@@ -6,6 +6,7 @@
 
 #include <framework/ui/ui_stylesheet.h>
 #include <framework/ui/ui.h>
+#include <framework/base/system/system.h>
 #include "ui_layerlayout.h"
 
 F_CLASS_REGISTER(FLayerLayout);
@@ -32,8 +33,8 @@ void FLayer::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanv
 
 	if (bAnimateEnabled && Style.m_Animation.IsSet(FStyle::ANIMATION_FADE))
 	{
-		const FTime TimeSinceOpen = m_AddedTime.GetTimeSince();
-		if (TimeSinceOpen < FTime::FromSeconds(Style.m_AnimDuration) && pStyleSheet->GetFlagField().IsSet(F_UI_STYLEFLAG_ANIMATE))
+		const FDuration TimeSinceOpen = FSystem::GetTime() - m_AddedTime;
+		if (TimeSinceOpen < FDuration::FromSeconds(Style.m_AnimDuration) && pStyleSheet->GetFlagField().IsSet(F_UI_STYLEFLAG_ANIMATE))
 		{
 			Color.SetAlphaF32((fp32)TimeSinceOpen.ToSeconds() / Style.m_AnimDuration);
 			Repaint(); // Keep repainting
@@ -100,7 +101,7 @@ bool FLayer::AnimateAndAlignRect(const FStyleSheet* pStyleSheet, FCanvasRect& La
 	const bool bAnimateEnabled = m_LayerFlags.IsSet(FLAG_ANIMATE) && pStyleSheet->GetFlagField().IsSet(F_UI_STYLEFLAG_ANIMATE);
 	if (bAnimateEnabled && Style.m_Animation.IsAnySet(FStyle::ANIMATION_WIDTH | FStyle::ANIMATION_HEIGHT))
 	{
-		const FTime TimeSinceOpen = m_AddedTime.GetTimeSince();
+		const FDuration TimeSinceOpen = FSystem::GetTime() - m_AddedTime;
 		AnimTime = FMath::SinStep(0.0f, Style.m_AnimDuration, (fp32)TimeSinceOpen.ToSeconds());
 
 		if (Style.m_Animation.IsSet(FStyle::ANIMATION_WIDTH))
@@ -194,7 +195,7 @@ FSharedPtr<FLayer> FLayerLayout::AddLayer(const FSharedPtr<FWidget>& Widget, con
 	Layer->m_LayerSizeRule = SizeRule;
 	Layer->m_LayerFlags = FLayer::LLayerFlags(LayerFlags);
 	Layer->m_AlignRelative = AlignRelative;
-	Layer->m_AddedTime.Snapshot();
+	Layer->m_AddedTime = FSystem::GetTime();
 
 	m_Layers.PushBack(Layer);
 

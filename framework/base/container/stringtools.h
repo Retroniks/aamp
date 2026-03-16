@@ -9,7 +9,7 @@
 #include <cstdarg>
 #include <framework/base/base.h>
 
-class FTime;
+class FDuration;
 class FString;
 
 enum
@@ -89,8 +89,8 @@ public:
 	static FString FormatThousands(int64 Number, char ThousandsSymbol = ' ');
 	// Format byte size into a human readable format
 	static FString FormatSizeAutomatic(uint64 Bytes);
-	// Format elapsed time into a human readable format
-	static FString FormatTimeAutomatic(const FTime& ElapsedTime);
+	// Format duration into a human readable format
+	static FString FormatDurationAutomatic(const FDuration& ElapsedTime);
 
 	// Expands environment-variable strings and replaces them with the values defined for the current user
 	static FString ExpandEnvironmentVariables(const FString&);

@@ -49,7 +49,7 @@ private:
 	FWeakPtr<FWidget> m_AlignRelative;
 	FFlagField<LLayerFlags> m_LayerFlags;
 	LLayerSizeRule m_LayerSizeRule;
-	FTimestamp m_AddedTime;
+	FTime m_AddedTime;
 };
 
 // ----------------------------------------------------------------

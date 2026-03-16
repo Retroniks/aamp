@@ -192,14 +192,14 @@ static void RunMathBenchmark1()
 		}
 	}
 
-	const FTime Elapsed = Timer.Stop();
+	const FDuration Elapsed = Timer.Stop();
 
 	// Hash final results to prevent compiler optimization
 	uint64 Hash = FHash64(pResults, sizeof(vec3) * nWorkArraySize);
 	Hash ^= FHash64(pMatrixResults, sizeof(mat4) * nWorkArraySize);
 
 	// Print results
-	FLog::Print("Completed in %s with hash 0x%llx\n", FStringTools::FormatTimeAutomatic(Elapsed).GetPtr(), Hash);
+	FLog::Print("Completed in %s with hash 0x%llx\n", FStringTools::FormatDurationAutomatic(Elapsed).GetPtr(), Hash);
 	FLog::Print("\n");
 
 	// Cleanup
@@ -397,7 +397,7 @@ static void RunMathBenchmark2()
 		}
 	}
 
-	const FTime Elapsed = Timer.Stop();
+	const FDuration Elapsed = Timer.Stop();
 
 	// Hash final results to prevent compiler optimization
 	uint64 Hash = FHash64(pResults, sizeof(vec4) * nWorkArraySize);
@@ -405,7 +405,7 @@ static void RunMathBenchmark2()
 	Hash ^= FHash64(pQuatResults, sizeof(quat) * nWorkArraySize);
 
 	// Print results
-	FLog::Print("Completed in %s with hash 0x%llx\n", FStringTools::FormatTimeAutomatic(Elapsed).GetPtr(), Hash);
+	FLog::Print("Completed in %s with hash 0x%llx\n", FStringTools::FormatDurationAutomatic(Elapsed).GetPtr(), Hash);
 	FLog::Print("\n");
 
 	// Cleanup

@@ -41,7 +41,7 @@ void FTimer::Start()
 // Function:	Stop
 // Description: N/A
 // ----------------------------------------------------------------
-FTime FTimer::Stop()
+FDuration FTimer::Stop()
 {
 	if (m_bStarted)
 	{
@@ -55,9 +55,9 @@ FTime FTimer::Stop()
 // Function:	Reset
 // Description: N/A
 // ----------------------------------------------------------------
-FTime FTimer::Reset()
+FDuration FTimer::Reset()
 {
-	FTime Time = Stop();
+	FDuration Time = Stop();
 	m_StartTime = m_StopTime = FTime();
 	return Time;
 }
@@ -66,7 +66,7 @@ FTime FTimer::Reset()
 // Function:	GetTime
 // Description: N/A
 // ----------------------------------------------------------------
-FTime FTimer::GetTime() const
+FDuration FTimer::GetTime() const
 {
 	if (m_bStarted)
 		return FSystem::GetTime() - m_StartTime;
@@ -80,7 +80,7 @@ FTime FTimer::GetTime() const
 // Function:	FScopeLogTimer
 // Description: N/A
 // ----------------------------------------------------------------
-FScopeLogTimer::FScopeLogTimer(const char* pConstructText, const char* pDestructFormatText, FTime Threshold) : m_pFormatText(pDestructFormatText), m_Threshold(Threshold)
+FScopeLogTimer::FScopeLogTimer(const char* pConstructText, const char* pDestructFormatText, FDuration Threshold) : m_pFormatText(pDestructFormatText), m_Threshold(Threshold)
 {
 	if (pConstructText && *pConstructText != 0)
 		FLog::Print(pConstructText);
@@ -94,10 +94,10 @@ FScopeLogTimer::FScopeLogTimer(const char* pConstructText, const char* pDestruct
 // ----------------------------------------------------------------
 FScopeLogTimer::~FScopeLogTimer()
 {
-	const FTime ElapsedTime = FTimer::Stop();
+	const FDuration ElapsedTime = FTimer::Stop();
 	if (ElapsedTime > m_Threshold)
 	{
-		const FString TimeStr = FStringTools::FormatTimeAutomatic(ElapsedTime);
+		const FString TimeStr = FStringTools::FormatDurationAutomatic(ElapsedTime);
 		FLog::Print(m_pFormatText, TimeStr.GetPtr());
 	}
 }

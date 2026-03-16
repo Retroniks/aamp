@@ -74,7 +74,7 @@ protected:
 private:
 	FString m_Text;
 	FStringHash m_Event;
-	FTimestamp m_FlashStartTime;
+	FTime m_FlashStartTime;
 
 	LType m_Type;
 	LStatus m_Status;

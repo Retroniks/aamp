@@ -5,6 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/graphics/text/textprocessor.h>
+#include <framework/base/system/system.h>
 #include <framework/ui/ui.h>
 #include <framework/ui/ui_commonevents.h>
 #include <framework/ui/ui_widget.h>
@@ -82,9 +83,9 @@ void FButton::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCan
 	// Hint flash
 	{
 		const fp32 HintFlashTime = 0.5f;
-		const FTime FlashTime = m_FlashStartTime.GetTimeSince();
+		const FDuration FlashTime = FSystem::GetTime() - m_FlashStartTime;
 
-		if (FlashTime < FTime::FromSeconds(HintFlashTime))
+		if (FlashTime < FDuration::FromSeconds(HintFlashTime))
 		{
 			const fp32 NormalizedTime = (fp32)FlashTime.ToSeconds() / HintFlashTime;
 			const fp32 HintAlpha = 1.0f - FMath::Sqrt(NormalizedTime);
@@ -216,7 +217,7 @@ void FButton::SetStatus(LStatus Status)
 // ----------------------------------------------------------------
 void FButton::BeginHintFlash()
 {
-	m_FlashStartTime.Snapshot();
+	m_FlashStartTime = FSystem::GetTime();
 
 	Repaint();
 }

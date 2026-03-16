@@ -361,10 +361,10 @@ FString FStringTools::FormatSizeAutomatic(uint64 Bytes)
 }
 
 // ----------------------------------------------------------------
-// Function:	FormatTimeAutomatic
+// Function:	FormatDurationAutomatic
 // Description: N/A
 // ----------------------------------------------------------------
-FString FStringTools::FormatTimeAutomatic(const FTime& ElapsedTime)
+FString FStringTools::FormatDurationAutomatic(const FDuration& ElapsedTime)
 {
 	const float64 Seconds = ElapsedTime.ToSeconds();
 	if (Seconds < 1.0)

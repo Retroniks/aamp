@@ -20,12 +20,12 @@ public:
 
 	// Start timer
 	void Start();
-	// Stop and return current time
-	FTime Stop();
-	// Stop, return current time and reset to zero
-	FTime Reset();
-	// Return current time
-	FTime GetTime() const;
+	// Stop and return elapsed time
+	FDuration Stop();
+	// Stop, return elapsed time and reset to zero
+	FDuration Reset();
+	// Return elapsed time
+	FDuration GetTime() const;
 
 private:
 	FTime m_StartTime;
@@ -40,10 +40,10 @@ private:
 class FScopeLogTimer : public FTimer
 {
 public:
-	FScopeLogTimer(const char* pConstructText, const char* pDestructFormatText, FTime Threshold = FTime());
+	FScopeLogTimer(const char* pConstructText, const char* pDestructFormatText, FDuration Threshold = FDuration());
 	~FScopeLogTimer();
 
 private:
 	const char* m_pFormatText;
-	FTime m_Threshold;
+	FDuration m_Threshold;
 };

@@ -36,7 +36,7 @@ public:
 		m_dTRcp = 1.0f / FMax(dt, 1e-6f);
 	}
 
-	FTime GetTime() const { return m_Timer.GetTime(); }
+	FDuration GetTime() const { return m_Timer.GetTime(); }
 	fp32 GetDeltaTime() const { return m_dT; }
 	fp32 GetDeltaTimeRcp() const { return m_dTRcp; }
 

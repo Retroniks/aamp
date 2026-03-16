@@ -7,6 +7,7 @@
 #pragma once
 
 #include <framework/base/time/time.h>
+#include <framework/base/system/system.h>
 #include <framework/base/container/uniquearray.h>
 #include <framework/ui/ui_compoundwidget.h>
 #include <framework/ui/ui_event.h>
@@ -22,7 +23,7 @@ class FTreeWidgetState : public FWidget
 	F_CLASS_DECLARE(FTreeWidgetState, FWidget);
 
 public:
-	FTreeWidgetState() : m_pTreeWidget(nullptr), m_ChangedTimestamp(FTime::ms_Origin), m_bExpanded(false) { }
+	FTreeWidgetState() : m_pTreeWidget(nullptr), m_ChangedTimestamp(), m_bExpanded(false) { }
 	~FTreeWidgetState() { }
 
 	// Paint button
@@ -37,11 +38,11 @@ public:
 	// Returns true if expanded, otherwise false
 	bool IsExpanded() const { return m_bExpanded; }
 	// Returns the time since the state was last changed
-	FTime GetTimeSinceStateChange() const { return m_ChangedTimestamp.GetTimeSince(); }
+	FDuration GetTimeSinceStateChange() const { return FSystem::GetTime() - m_ChangedTimestamp; }
 
 private:
 	FTreeWidget* m_pTreeWidget;
-	FTimestamp m_ChangedTimestamp;
+	FTime m_ChangedTimestamp;
 	bool m_bExpanded;
 };
 

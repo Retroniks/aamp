@@ -68,7 +68,7 @@ void FTreeWidgetState::SetExpanded(bool bExpanded, bool bAnimate)
 {
 	m_bExpanded = bExpanded;
 	if (bAnimate)
-		m_ChangedTimestamp.Snapshot();
+		m_ChangedTimestamp = FSystem::GetTime();
 
 	Rearrange();
 }
@@ -212,9 +212,9 @@ ivec2 FTreeWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextPro
 		Height += m_RootWidget->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutSize).y;
 
 	const bool bCollapsed = m_RootWidget && !m_State->IsExpanded();
-	const FTime TimeSinceChange = m_State->GetTimeSinceStateChange();
+	const FDuration TimeSinceChange = m_State->GetTimeSinceStateChange();
 
-	if (!bCollapsed || (bCollapsed && TimeSinceChange > FTime()))
+	if (!bCollapsed || (bCollapsed && TimeSinceChange > FDuration()))
 	{
 		// Measure children
 		int ChildrenHeight = 0;
@@ -354,7 +354,7 @@ void FTreeWidget::GetFlattenedArray(FArray< FSharedPtr<FWidget> >& rList)
 fp32 FTreeWidget::GetAnimTime(const FStyleSheet* pStyleSheet) const
 {
 	const FStyle& Style = GetStyle(pStyleSheet);
-	const FTime TimeSinceChange = m_State->GetTimeSinceStateChange();
+	const FDuration TimeSinceChange = m_State->GetTimeSinceStateChange();
 	return FMath::SinStep(0.0f, Style.m_AnimDuration, (fp32)TimeSinceChange.ToSeconds());
 }
 

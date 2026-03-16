@@ -63,7 +63,7 @@ public:
 	// Returns sample clock in samples
 	uint64 GetSampleClock() const;
 	// Returns sample clock in seconds
-	FTime GetSampleClockSeconds() const;
+	FDuration GetSampleClockSeconds() const;
 
 	// Returns mix info
 	FAudioMixInfo& GetMixInfo() { return m_MixInfo; }

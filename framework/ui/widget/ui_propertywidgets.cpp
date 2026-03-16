@@ -5,6 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/ui/ui.h>
+#include <framework/base/system/system.h>
 #include <framework/ui/ui_stylesheet.h>
 #include <framework/ui/ui_commonevents.h>
 #include <framework/ui/widget/ui_label.h>
@@ -216,7 +217,7 @@ void FPropertyWidget::GetChildren(FArray<FSharedPtr<FWidget>>& rChildren) const
 // ----------------------------------------------------------------
 bool FPropertyWidget::CalculateKeyAndValueRects(const FStyleSheet* pStyleSheet, const FCanvasRect& Rect, FCanvasRect& rKeyRect, FCanvasRect& rValueRect) const
 {
-	FTime TimeSinceExpand;
+	FDuration TimeSinceExpand;
 	fp32 AnimTime = 1.0f;
 	int KeyWidth = Rect.GetWidth() / 2;
 
@@ -437,7 +438,7 @@ bool FPropertyWidgetTextBox::Event_TextBoxType(FUserInterface* pUI, const FShare
 	if (!m_bExpandedView && bExpand)
 	{
 		m_bExpandedView = true;
-		m_ExpandStartTime.Snapshot();
+		m_ExpandStartTime = FSystem::GetTime();
 		Rearrange();
 	}
 
@@ -454,7 +455,7 @@ bool FPropertyWidgetTextBox::Event_TextBoxFocus(FUserInterface*, const FSharedPt
 	if (m_TextBox->GetTextClippedLastPaint())
 	{
 		m_bExpandedView = true;
-		m_ExpandStartTime.Snapshot();
+		m_ExpandStartTime = FSystem::GetTime();
 		Rearrange();
 	}
 	return true;
@@ -470,7 +471,7 @@ bool FPropertyWidgetTextBox::Event_TextBoxFocusLost(FUserInterface*, const FShar
 	if (m_bExpandedView)
 	{
 		m_bExpandedView = false;
-		m_ExpandStartTime.Snapshot();
+		m_ExpandStartTime = FSystem::GetTime();
 		Rearrange();
 	}
 	return true;
@@ -480,9 +481,9 @@ bool FPropertyWidgetTextBox::Event_TextBoxFocusLost(FUserInterface*, const FShar
 // Function:	GetExpandedView
 // Description: N/A
 // ----------------------------------------------------------------
-bool FPropertyWidgetTextBox::GetExpandedView(FTime& rTimeSinceExpand) const
+bool FPropertyWidgetTextBox::GetExpandedView(FDuration& rTimeSinceExpand) const
 {
-	rTimeSinceExpand = m_ExpandStartTime.GetTimeSince();
+	rTimeSinceExpand = FSystem::GetTime() - m_ExpandStartTime;
 	return m_bExpandedView;
 }
 
