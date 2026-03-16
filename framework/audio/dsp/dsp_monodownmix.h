@@ -12,15 +12,15 @@
 // ----------------------------------------------------------------
 // Class:		FMixerDSP_MonoDownmix
 // Description:	Sums selected input channels to mono and duplicates
-//				the result across all output channels. By default,
-//				excludes LFE from the mix. Useful for mono
-//				compatibility testing, analyzing phase issues, or
-//				feeding mono-only effects.
+//				the result across all output channels. Excludes LFE
+//				by default
 // ----------------------------------------------------------------
 class FMixerDSP_MonoDownmix : public FMixerDSP
 {
 public:
-	FMixerDSP_MonoDownmix();
+	// Construct with the specified channel mask (1 = include, 0 = exclude)
+	FMixerDSP_MonoDownmix(uint32 ChannelMask) : m_ChannelMask(ChannelMask) { }
+	// Default destructor
 	~FMixerDSP_MonoDownmix() = default;
 
 	// Reset
@@ -28,11 +28,10 @@ public:
 	// Process buffer
 	virtual void Process(const FAudioMixInfo&) override final;
 
-	// Channel mask control (bit per channel, 0 = exclude, 1 = include)
-	void SetChannelMask(uint32 nMask);
 	// Get current channel mask
-	uint32 GetChannelMask() const;
+	uint32 GetChannelMask() const { return m_ChannelMask; }
 
 private:
-	uint32 m_nChannelMask;	// Bitmask of channels to include in mix
+	// Bitmask of channels to include in mix
+	uint32 m_ChannelMask;
 };

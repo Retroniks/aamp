@@ -10,148 +10,205 @@
 #include "dsp_monodownmix.h"
 
 // ----------------------------------------------------------------
-// Function:	Constructor
-// Description: N/A
-// ----------------------------------------------------------------
-FMixerDSP_MonoDownmix::FMixerDSP_MonoDownmix()
-{
-	// Default: include all channels except LFE
-	m_nChannelMask = ~(1u << F_AUDIO_CHANNEL_LFE);
-}
-
-// ----------------------------------------------------------------
 // Function:	Reset
 // Description: N/A
 // ----------------------------------------------------------------
 void FMixerDSP_MonoDownmix::Reset(const FAudioMixInfo&)
 {
-	// No state to reset
+}
+
+// ----------------------------------------------------------------
+// Function:	ProcessAny
+// Description: N/A
+// ----------------------------------------------------------------
+static void ProcessAny(float32* pMixBuffer, int nFrames, int nChannels, uint32 nChannelMask, float32 Gain)
+{
+	for (int iFrame = 0; iFrame < nFrames; iFrame++)
+	{
+		const int iSample = iFrame * nChannels;
+		float32 Mono = 0.0f;
+
+		for (int c = 0; c < nChannels; c++)
+		{
+			if (nChannelMask & (1u << c))
+				Mono += pMixBuffer[iSample + c];
+		}
+
+		Mono *= Gain;
+
+		for (int c = 0; c < nChannels; c++)
+			pMixBuffer[iSample + c] = Mono;
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	Process2
+// Description: N/A
+// ----------------------------------------------------------------
+static void Process2(float32* pMixBuffer, int nFrames, uint32 nChannelMask, float32 Gain)
+{
+	const v128 vGain = v128::Scalar(Gain);
+	const v128 ChannelMask = v128::Load(
+		(nChannelMask & (1u << 0)) ? 1.0f : 0.0f,
+		(nChannelMask & (1u << 1)) ? 1.0f : 0.0f,
+		(nChannelMask & (1u << 0)) ? 1.0f : 0.0f,
+		(nChannelMask & (1u << 1)) ? 1.0f : 0.0f
+	);
+
+	// Process 4 samples (2 frames) at a time
+	int iFrame = 0;
+	for (; iFrame <= nFrames - 2; iFrame += 2)
+	{
+		const int iSample = iFrame * 2;
+		const v128 Samples = v128::Mul(v128::Load(&pMixBuffer[iSample]), ChannelMask);
+		const v128 Sums = v128::HAdd(Samples, Samples); // [L0+R0, L1+R1, L0+R0, L1+R1]
+		v128::Store(v128::Mul(Sums, vGain), &pMixBuffer[iSample]);
+	}
+
+	// Handle last odd frame as scalar
+	if (iFrame < nFrames)
+	{
+		const int iSample = iFrame * 2;
+		float32 Mono = 0.0f;
+
+		if (nChannelMask & (1u << 0))
+			Mono += pMixBuffer[iSample + 0];
+		if (nChannelMask & (1u << 1))
+			Mono += pMixBuffer[iSample + 1];
+
+		Mono *= Gain;
+
+		pMixBuffer[iSample + 0] = Mono;
+		pMixBuffer[iSample + 1] = Mono;
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	Process6
+// Description: N/A
+// ----------------------------------------------------------------
+static void Process6(float32* pMixBuffer, int nFrames, uint32 nChannelMask, float32 Gain)
+{
+	const v128 vGain = v128::Scalar(Gain);
+	const v128 Mask0 = v128::Load(
+		(nChannelMask & (1u << 0)) ? 1.0f : 0.0f,
+		(nChannelMask & (1u << 1)) ? 1.0f : 0.0f,
+		(nChannelMask & (1u << 2)) ? 1.0f : 0.0f,
+		(nChannelMask & (1u << 3)) ? 1.0f : 0.0f
+	);
+	const v128 Mask1 = v128::Load(
+		(nChannelMask & (1u << 4)) ? 1.0f : 0.0f,
+		(nChannelMask & (1u << 5)) ? 1.0f : 0.0f,
+		(nChannelMask & (1u << 0)) ? 1.0f : 0.0f,
+		(nChannelMask & (1u << 1)) ? 1.0f : 0.0f
+	);
+	const v128 Mask2 = v128::Load(
+		(nChannelMask & (1u << 2)) ? 1.0f : 0.0f,
+		(nChannelMask & (1u << 3)) ? 1.0f : 0.0f,
+		(nChannelMask & (1u << 4)) ? 1.0f : 0.0f,
+		(nChannelMask & (1u << 5)) ? 1.0f : 0.0f
+	);
+
+	// Process 2 frames (12 samples) at a time
+	int iFrame = 0;
+	for (; iFrame <= nFrames - 2; iFrame += 2)
+	{
+		const int iSample = iFrame * 6;
+		const v128 v0 = v128::Mul(v128::Load(&pMixBuffer[iSample + 0]), Mask0);
+		const v128 v1 = v128::Mul(v128::Load(&pMixBuffer[iSample + 4]), Mask1);
+		const v128 v2 = v128::Mul(v128::Load(&pMixBuffer[iSample + 8]), Mask2);
+		const v128 ha01 = v128::HAdd(v0, v1);
+		const v128 ha2  = v128::HAdd(v2, v2);
+		const v128 ha = v128::HAdd(ha01, ha2);
+		const v128 SumsA = v128::Shuffle1<0, 2, 0, 2>(ha);
+		const v128 SumsB = v128::Shuffle1<2, 3, 2, 3>(ha01);
+		const v128 Mono = v128::Mul(v128::Add(SumsA, SumsB), vGain);
+
+		// Distribute results using fast swizzles
+		v128::Store(v128::Splat<0>(Mono), &pMixBuffer[iSample + 0]);
+		v128::Store(v128::Shuffle1<0, 0, 1, 1>(Mono), &pMixBuffer[iSample + 4]);
+		v128::Store(v128::Splat<1>(Mono), &pMixBuffer[iSample + 8]);
+	}
+
+	// Handle last odd frame as scalar
+	if (iFrame < nFrames)
+	{
+		const int iSample = iFrame * 6;
+		float32 Mono = 0.0f;
+
+		for (int c = 0; c < 6; c++)
+		{
+			if (nChannelMask & (1u << c))
+				Mono += pMixBuffer[iSample + c];
+		}
+
+		Mono *= Gain;
+
+		for (int c = 0; c < 6; c++)
+			pMixBuffer[iSample + c] = Mono;
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	Process8
+// Description: N/A
+// ----------------------------------------------------------------
+static void Process8(float32* pMixBuffer, int nFrames, uint32 nChannelMask, float32 Gain)
+{
+	const v128 vGain = v128::Scalar(Gain);
+	const v128 Mask0 = v128::Load(
+		(nChannelMask & (1u << 0)) ? 1.0f : 0.0f,
+		(nChannelMask & (1u << 1)) ? 1.0f : 0.0f,
+		(nChannelMask & (1u << 2)) ? 1.0f : 0.0f,
+		(nChannelMask & (1u << 3)) ? 1.0f : 0.0f
+	);
+	const v128 Mask1 = v128::Load(
+		(nChannelMask & (1u << 4)) ? 1.0f : 0.0f,
+		(nChannelMask & (1u << 5)) ? 1.0f : 0.0f,
+		(nChannelMask & (1u << 6)) ? 1.0f : 0.0f,
+		(nChannelMask & (1u << 7)) ? 1.0f : 0.0f
+	);
+
+	// Process 1 frame (8 samples) at a time
+	for (int iFrame = 0; iFrame < nFrames; iFrame++)
+	{
+		const int iSample = iFrame * 8;
+		const v128 v0 = v128::Mul(v128::Load(&pMixBuffer[iSample + 0]), Mask0);
+		const v128 v1 = v128::Mul(v128::Load(&pMixBuffer[iSample + 4]), Mask1);
+		const v128 Mono = v128::Mul(v128::HSum(v128::Add(v0, v1)), vGain);
+		v128::Store(Mono, &pMixBuffer[iSample + 0]);
+		v128::Store(Mono, &pMixBuffer[iSample + 4]);
+	}
 }
 
 // ----------------------------------------------------------------
 // Function:	Process
-// Description:	Sums selected input channels to mono, then writes
-//				the mono result to all output channels.
+// Description:	Sums selected input channels to mono and writes
+//				the mono result to all output channels
 // ----------------------------------------------------------------
 void FMixerDSP_MonoDownmix::Process(const FAudioMixInfo& Context)
 {
-	float32* const pBuffer = Context.m_pBuffer;
+	float32* const pMixBuffer = Context.m_pBuffer;
 	const int nFrames = Context.m_nFrames;
 	const int nChannels = Context.m_nChannels;
 
 	// Count channels that contribute to the mix using popcount
-	const uint32 nMask = m_nChannelMask & ((1u << nChannels) - 1u);
-	const int nMixChannels = int(FCpu::PopCount32(nMask));
-
+	const uint32 nMixChannels = FCpu::PopCount32(m_ChannelMask & ((1u << nChannels) - 1u));
 	if (nMixChannels == 0)
 	{
 		// No channels selected - silence output
-		FMemory::Zero(pBuffer, nFrames * nChannels * sizeof(float32));
+		FMemory::Zero(pMixBuffer, nFrames * nChannels * sizeof(float32));
 		return;
 	}
 
-	const float32 Gain = 1.0f / float32(nMixChannels);
+	const float32 Gain = FMath::Rcp(float32(nMixChannels));
 
-	// Fast path for stereo using v128
 	if (nChannels == 2)
-	{
-		const float32 MaskL = (m_nChannelMask & (1u << 0)) ? 1.0f : 0.0f;
-		const float32 MaskR = (m_nChannelMask & (1u << 1)) ? 1.0f : 0.0f;
-		const v128 ChannelMask = v128::Load(MaskL, MaskR, MaskL, MaskR);
-		const v128 GainVec = v128::Scalar(Gain);
-
-		// Process 4 samples (2 frames) at a time
-		for (int iFrame = 0; iFrame < nFrames; iFrame += 2)
-		{
-			if (iFrame + 1 < nFrames)
-			{
-				const int iSample = iFrame * 2;
-				// Load [L0, R0, L1, R1], mask, then horizontal add pairs
-				v128 Samples = v128::Load(&pBuffer[iSample]);
-				Samples = v128::Mul(Samples, ChannelMask);
-				const v128 Sums = v128::HAdd(Samples, Samples); // [L0+R0, L1+R1, L0+R0, L1+R1]
-				const v128 Result = v128::Mul(Sums, GainVec);
-				v128::Store(Result, &pBuffer[iSample]);
-			}
-			else
-			{
-				// Handle last frame
-				const int iSample = iFrame * 2;
-				float32 Mono = 0.0f;
-				for (int c = 0; c < 2; c++)
-				{
-					if (m_nChannelMask & (1u << c))
-						Mono += pBuffer[iSample + c];
-				}
-				Mono *= Gain;
-				pBuffer[iSample + 0] = Mono;
-				pBuffer[iSample + 1] = Mono;
-			}
-		}
-
-		return;
-	}
-
-	// Fast path for quad (4ch) using v128
-	if (nChannels == 4)
-	{
-		const float32 Mask0 = (m_nChannelMask & (1u << 0)) ? 1.0f : 0.0f;
-		const float32 Mask1 = (m_nChannelMask & (1u << 1)) ? 1.0f : 0.0f;
-		const float32 Mask2 = (m_nChannelMask & (1u << 2)) ? 1.0f : 0.0f;
-		const float32 Mask3 = (m_nChannelMask & (1u << 3)) ? 1.0f : 0.0f;
-		const v128 ChannelMask = v128::Load(Mask0, Mask1, Mask2, Mask3);
-		const v128 GainVec = v128::Scalar(Gain);
-
-		// Process 4 samples (1 frame) at a time
-		for (int iFrame = 0; iFrame < nFrames; iFrame++)
-		{
-			const int iSample = iFrame * 4;
-			// Load [C0, C1, C2, C3], mask, then horizontal sum
-			v128 Samples = v128::Load(&pBuffer[iSample]);
-			Samples = v128::Mul(Samples, ChannelMask);
-			const v128 Sum = v128::HSum(Samples); // [C0+C1+C2+C3, ...]
-			const v128 Result = v128::Mul(Sum, GainVec);
-			v128::Store(Result, &pBuffer[iSample]);
-		}
-
-		return;
-	}
-
-	// Generic scalar path for other channel counts
-	for (int iFrame = 0; iFrame < nFrames; iFrame++)
-	{
-		const int iSample = iFrame * nChannels;
-
-		// Sum selected channels to mono
-		float32 Mono = 0.0f;
-		for (int c = 0; c < nChannels; c++)
-		{
-			if (m_nChannelMask & (1u << c))
-				Mono += pBuffer[iSample + c];
-		}
-		Mono *= Gain;
-
-		// Write mono result to all channels
-		for (int c = 0; c < nChannels; c++)
-			pBuffer[iSample + c] = Mono;
-	}
-}
-
-// ----------------------------------------------------------------
-// Function:	SetChannelMask
-// Description:	Sets which channels to include in the mono mix.
-//				Bit N set = include channel N.
-// ----------------------------------------------------------------
-void FMixerDSP_MonoDownmix::SetChannelMask(uint32 nMask)
-{
-	m_nChannelMask = nMask;
-}
-
-// ----------------------------------------------------------------
-// Function:	GetChannelMask
-// Description:	Returns the current channel mask.
-// ----------------------------------------------------------------
-uint32 FMixerDSP_MonoDownmix::GetChannelMask() const
-{
-	return m_nChannelMask;
+		Process2(pMixBuffer, nFrames, m_ChannelMask, Gain);
+	else if (nChannels == 6)
+		Process6(pMixBuffer, nFrames, m_ChannelMask, Gain);
+	else if (nChannels == 8)
+		Process8(pMixBuffer, nFrames, m_ChannelMask, Gain);
+	else
+		ProcessAny(pMixBuffer, nFrames, nChannels, m_ChannelMask, Gain);
 }
