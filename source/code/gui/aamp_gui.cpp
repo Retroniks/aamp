@@ -11,6 +11,7 @@
 #include <framework/ui/widget/ui_propertygrid.h>
 #include <framework/audio/base/audioutil.h>
 #include <framework/audio/base/mixer/mixer.h>
+#include <framework/audio/dsp/dsp_limiter.h>
 #include <framework/graphics/gpu/gpu_context.h>
 #include <framework/graphics/gpu/gpu_command.h>
 #include "../common/common.h"
@@ -214,16 +215,9 @@ void AModulePlayerGUIApp::Update(const FStepInfo& StepInfo)
 	const bool bFocus = m_MainWindow->HaveMouseFocus() || m_MainWindow->HaveKeyboardFocus();
 	SetMaxFPS(bFocus ? m_MaxFPSInFocus : m_MaxFPSNotInFocus);
 
-	if (m_AudioDriver && m_AudioDriver->GetMixer().ReadClipStatus())
+	if (m_AudioDriver)
 	{
-		m_MainFrame->NotifyAudioClipping();
-
-		if (m_Player->IsPlaying())
-			m_VolumeModuleDB -= 0.5f;
-		else
-			m_VolumeDecoderDB -= 0.5f;
-
-		ApplyVolume();
+		UpdateVolumeNotification();
 	}
 
 	m_MainFrame->UpdateApp();
@@ -342,11 +336,11 @@ void AModulePlayerGUIApp::ApplyVolume()
 {
 	if (m_AudioDriver && m_Player && m_DecoderVoiceGroup)
 	{
-		m_Player->SetVolumeDB(m_VolumeModuleDB);
-		m_DecoderVoiceGroup->SetVolumeDB(m_VolumeDecoderDB);
+		m_Player->SetVolumeDB(AAMP_DEFAULT_VOLUME_MODULE_DB);
+		m_DecoderVoiceGroup->SetVolumeDB(AAMP_DEFAULT_VOLUME_DECODER_DB);
 
 		const fp32 VolumeDB = FAudioUtil::ConvertLinear2dB(FMath::Square(m_Volume));
-		m_AudioDriver->GetMixer().GetMasterSubmixVoice().SetPostVolumeDB(VolumeDB);
+		m_AudioDriver->GetMixer().GetMasterSubmixVoice().SetPreVolumeDB(VolumeDB);
 	}
 }
 
@@ -476,15 +470,15 @@ void AModulePlayerGUIApp::ApplyPreferences()
 		return;
 	}
 
-	ApplyVolume();
-	ApplyInterpolation();
-
 	const auto bMono = m_Preferences.ReturnPropertyValue<bool>("MONO");
 	const auto iLoopSong = m_Preferences.ReturnPropertyValue<int>("LOOPSONG");
 	const auto Visualization = m_Preferences.ReturnPropertyValue<int>("VISUALIZATION");
 	const auto ModFrequency = m_Preferences.ReturnPropertyValue<int>("MOD_FREQUENCY");
 	const auto ModStereoSeparation = m_Preferences.ReturnPropertyValue<int>("MOD_STEREOSEPARATION");
 	const auto bLimitFPS = m_Preferences.ReturnPropertyValue<bool>("LIMITFPS");
+
+	ApplyVolume();
+	ApplyInterpolation();
 
 	// Application
 	if (bLimitFPS)
@@ -500,7 +494,12 @@ void AModulePlayerGUIApp::ApplyPreferences()
 
 	// Player preferences
 	m_Player->SetMono(bMono);
-	m_Player->SetLoopMode((FModuleLoopMode)iLoopSong);
+	m_Player->SetLoopMode(FModuleLoopMode(iLoopSong));
+
+	// DSP
+	FAudioMixer& rMixer = m_AudioDriver->GetMixer();
+	m_Limiter = rMixer.CreateDSP<FMixerDSP_Limiter>(-0.01f, 0.1f);
+	rMixer.GetMasterSubmixVoice().SetDSP(m_Limiter);
 
 	m_ModulePreferences.m_bNTSC = ModFrequency == 1;
 	m_ModulePreferences.m_StereoSeparation = ModStereoSeparation;
@@ -584,6 +583,7 @@ bool AModulePlayerGUIApp::ApplyAudioDriverChanges()
 	m_MainFrame->OnShutdownAudio();
 
 	// Delete all voice before deleting the audio driver
+	m_Limiter.Reset();
 	m_DecoderVoiceGroup.Reset();
 	m_Player.Reset();
 
@@ -613,11 +613,8 @@ bool AModulePlayerGUIApp::ApplyAudioDriverChanges()
 		return false;
 	}
 
-	// Enable clip detection
-	FAudioMixer& rMixer = m_AudioDriver->GetMixer();
-	rMixer.SetClipDetection(true);
-
 	// Create decoder
+	FAudioMixer& rMixer = m_AudioDriver->GetMixer();
 	FAudioDecodeBuffer::SetGlobalDecodeBufferSize(DecodeBufferSize);
 	m_DecoderVoiceGroup = rMixer.GetMasterSubmixVoice().CreateVoices<FAudioDecoderVoice>(1);
 
@@ -631,6 +628,21 @@ bool AModulePlayerGUIApp::ApplyAudioDriverChanges()
 	ApplyVolume();
 
 	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	UpdateVolumeNotification
+// Description: N/A
+// ----------------------------------------------------------------
+void AModulePlayerGUIApp::UpdateVolumeNotification()
+{
+	static const float32 Threshold = FAudioUtil::ConvertdB2Linear(-0.01f);
+	const float32 GainReduction = m_Limiter->GetGainReduction();
+
+	if (GainReduction < Threshold)
+	{
+		m_MainFrame->NotifyAudioClipping();
+	}
 }
 
 // ----------------------------------------------------------------

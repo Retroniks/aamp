@@ -14,6 +14,7 @@
 #include <framework/graphics/renderer/defaultcanvas.h>
 #include <framework/graphics/renderer/rendercontext.h>
 #include <framework/audio/base/audiodrv.h>
+#include <framework/audio/dsp/dsp_limiter.h>
 #include <framework/audio/mod/mod_audioplayer.h>
 #include <framework/audio/decoder/decodervoice.h>
 #include <framework/ui/ui.h>
@@ -63,6 +64,7 @@ public:
 
 private:
 	bool ApplyAudioDriverChanges();
+	void UpdateVolumeNotification();
 
 	void LoadLayouts();
 	bool LoadBitmap(const FString& Filename, FBitmap& rBitmap);
@@ -70,6 +72,9 @@ private:
 	bool LoadPropertyMap(const FString& Filename, FPropertyMapStringKey&);
 
 private:
+	static inline constexpr fp32 AAMP_DEFAULT_VOLUME_MODULE_DB = -10.0f;
+	static inline constexpr fp32 AAMP_DEFAULT_VOLUME_DECODER_DB = -0.1f;
+
 	FSharedPtr<FWindow> m_MainWindow;
 	FSharedPtr<AMainFrame> m_MainFrame;
 	FUniquePtr<FDefaultCanvas> m_Canvas;
@@ -82,14 +87,13 @@ private:
 	FUniquePtr<FModuleAudioPlayer> m_Player;
 	FUniquePtr<FVoiceGroup<FAudioDecoderVoice>> m_DecoderVoiceGroup;
 	FModulePreferences m_ModulePreferences;
+	FSharedPtr<FMixerDSP_Limiter> m_Limiter;
 
 	FPropertyMapStringKey m_Preferences;
 	FPropertyMapStringKey m_DefaultPreferences;
 	FPropertyMapStringKey m_PreferencesTemplate;
 
 	fp32 m_Volume = 1.0f; // Linear
-	fp32 m_VolumeModuleDB = -10.0f; // dB
-	fp32 m_VolumeDecoderDB = 0.0f; // dB
 
 	int m_iLastAudioAPI = 0;
 	int m_iLastAudioRate = 0;
