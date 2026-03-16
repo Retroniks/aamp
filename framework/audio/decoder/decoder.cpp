@@ -65,7 +65,7 @@ void FAudioDecodeBuffer::Alloc(int SampleRate, int nChannels)
 	m_nFramesLeft = 0;
 	m_nFramesRead = 0;
 	m_nChannels = nChannels;
-	m_bReady = false;
+	m_bReady.store(false, std::memory_order_relaxed);
 	m_bEOF = false;
 
 	m_pBuffer = (fp32*)FMemory::AllocAligned(m_nMaxFrames * nChannels * sizeof(*m_pBuffer), 16);
@@ -101,7 +101,7 @@ void FAudioDecodeBuffer::Produce(ma_decoder* pDecoder)
 	m_nFramesLeft = (uint32)nDecodedFrames;
 	m_nFramesRead = 0;
 	m_bEOF = nDecodedFrames < m_nMaxFrames;
-	m_bReady = true;
+	m_bReady.store(true, std::memory_order_release);
 }
 
 // ----------------------------------------------------------------
@@ -110,7 +110,7 @@ void FAudioDecodeBuffer::Produce(ma_decoder* pDecoder)
 // ----------------------------------------------------------------
 void FAudioDecodeBuffer::ProduceAsync(ma_decoder* pDecoder)
 {
-	m_bReady = false;
+	m_bReady.store(false, std::memory_order_relaxed);
 	m_hProduceJob = AudioThreadPool.Schedule(
 		[this, pDecoder]()
 		{

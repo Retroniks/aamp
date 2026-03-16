@@ -4,6 +4,7 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/cpu/v128.h>
 #include <framework/base/io/stream.h>
 #include <framework/audio/base/mixer/mixer.h>
 #include "decodervoice.h"
@@ -80,9 +81,28 @@ void FAudioDecoderVoice::Mix(const FAudioMixInfo& MixInfo, fp32 OuterVolume)
 	}
 
 	fp32* pMixBuffer = MixInfo.m_pBuffer;
-	fp32* pDecodedFrames = DecodedAudio.m_pBuffer;
-	fp32 const* const pDecodedFramesEnd = pDecodedFrames + DecodedAudio.m_nSamples;
 
+	const fp32* pDecodedFrames = DecodedAudio.m_pBuffer;
+	const fp32* const pDecodedFramesEnd = pDecodedFrames + DecodedAudio.m_nSamples;
+
+	// Process in blocks of 16 samples
+	{
+		const v128 vOuterVolume = v128::Scalar(OuterVolume);
+		const fp32* const pDecodedFramesEnd16 = pDecodedFrames + (DecodedAudio.m_nSamples & ~15);
+
+		while (pDecodedFrames < pDecodedFramesEnd16)
+		{
+			v128::Store(v128::MulAdd(v128::Load(pDecodedFrames), vOuterVolume, v128::Load(pMixBuffer)), pMixBuffer);
+			v128::Store(v128::MulAdd(v128::Load(pDecodedFrames + 4), vOuterVolume, v128::Load(pMixBuffer + 4)), pMixBuffer + 4);
+			v128::Store(v128::MulAdd(v128::Load(pDecodedFrames + 8), vOuterVolume, v128::Load(pMixBuffer + 8)), pMixBuffer + 8);
+			v128::Store(v128::MulAdd(v128::Load(pDecodedFrames + 12), vOuterVolume, v128::Load(pMixBuffer + 12)), pMixBuffer + 12);
+			pDecodedFrames += 16;
+			pMixBuffer += 16;
+		}
+	}
+
+	// Process remaining samples as scalars
+	F_PRAGMA_LOOP_NOVECTOR
 	while (pDecodedFrames < pDecodedFramesEnd)
 		*pMixBuffer++ += *pDecodedFrames++ * OuterVolume;
 }

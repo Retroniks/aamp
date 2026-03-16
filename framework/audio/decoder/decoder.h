@@ -23,20 +23,31 @@ public:
 	FAudioDecodeBuffer() { }
 	~FAudioDecodeBuffer() { Free(); }
 
+	// Allocate decode buffer for the given sample rate and channel count
 	void Alloc(int SampleRate, int nChannels);
+	// Free the decode buffer
 	void Free();
 
+	// Synchronously decode audio into the buffer
 	void Produce(ma_decoder* pDecoder);
+	// Asynchronously decode audio into the buffer
 	void ProduceAsync(ma_decoder* pDecoder);
 
+	// Copy decoded frames into output array, returns number of frames consumed
 	int Consume(FArray<fp32, 16>& rOutData, uint nFrames);
 
+	// Returns the maximum number of frames in the buffer
 	int GetMaxFrames() const { return m_nMaxFrames; }
-	bool IsReady() const { return m_bReady; }
+	// Returns true if the buffer is ready to consume
+	bool IsReady() const { return m_bReady.load(std::memory_order_acquire); }
+	// Returns true if no frames remain
 	bool IsEmpty() const { return m_nFramesLeft == 0; }
+	// Returns true if end of file has been reached
 	bool IsEOF() const { return m_bEOF; }
 
+	// Set the global decode buffer size in milliseconds
 	static void SetGlobalDecodeBufferSize(int BufferSizeMS);
+	// Returns the global decode buffer size in milliseconds
 	static int GetGlobalDecodeBufferSize() { return ms_DecodeBufferSizeMS; }
 
 private:
@@ -69,9 +80,12 @@ public:
 	FAudioDecoder();
 	~FAudioDecoder();
 
+	// Open audio file for decoding, returns true on success
 	bool Open(FUniquePtr<FReader> Reader, int SampleRate, int nChannels);
+	// Close the decoder and release resources
 	void Close();
 
+	// Decode the requested number of frames, returns decoded audio info
 	LDecodedAudio DecodeFrames(int nFrames);
 
 private:
