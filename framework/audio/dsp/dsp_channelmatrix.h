@@ -12,19 +12,21 @@
 
 // ----------------------------------------------------------------
 // Class:		FMixerDSP_ChannelMatrix
-// Description:	Applies an NxN gain matrix to remap or mix channels.
-//				Each output channel is a weighted sum of all inputs.
+// Description:	Applies a gain matrix to remap or mix channels
+//				Each output channel is a weighted sum of all inputs
 // ----------------------------------------------------------------
 class FMixerDSP_ChannelMatrix : public FMixerDSP
 {
-	// Gain matrix indexed as [OutCh][InCh]
-	using LMatrix = float32[F_AUDIO_MAX_CHANNELS][F_AUDIO_MAX_CHANNELS];
+	using LMatrix = float32[F_AUDIO_MAX_CHANNELS][F_AUDIO_MAX_CHANNELS]; // [OutCh][InCh]
 
 public:
 	// Presets
 	static const LMatrix ms_PresetIdentity;
 	static const LMatrix ms_PresetStereoSwap;
 	static const LMatrix ms_PresetStereoToMono;
+	static const LMatrix ms_Preset51ToStereo;
+	static const LMatrix ms_Preset71ToStereo;
+	static const LMatrix ms_Preset71To51;
 
 	FMixerDSP_ChannelMatrix(const LMatrix& Matrix);
 	~FMixerDSP_ChannelMatrix() = default;

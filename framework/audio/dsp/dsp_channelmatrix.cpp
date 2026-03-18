@@ -48,6 +48,53 @@ const float32 FMixerDSP_ChannelMatrix::ms_PresetStereoToMono[F_AUDIO_MAX_CHANNEL
 	{ 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f }
 };
 
+// ITU-R BS.775: 5.1 (L, R, C, LFE, RL, RR) to stereo
+// L_out = L + (1/sqrt2)*C + (1/sqrt2)*RL
+// R_out = R + (1/sqrt2)*C + (1/sqrt2)*RR
+// LFE and remaining channels are discarded
+const float32 FMixerDSP_ChannelMatrix::ms_Preset51ToStereo[F_AUDIO_MAX_CHANNELS][F_AUDIO_MAX_CHANNELS] =
+{	//        L       R       C       LFE     RL      RR      SL      SR
+	{ 1.0000f, 0.0000f, 0.7071f, 0.0000f, 0.7071f, 0.0000f, 0.0000f, 0.0000f },	// L_out
+	{ 0.0000f, 1.0000f, 0.7071f, 0.0000f, 0.0000f, 0.7071f, 0.0000f, 0.0000f },	// R_out
+	{ 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f },
+	{ 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f },
+	{ 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f },
+	{ 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f },
+	{ 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f },
+	{ 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f }
+};
+
+// ITU-R BS.775: 7.1 (L, R, C, LFE, RL, RR, SL, SR) to stereo
+// L_out = L + (1/sqrt2)*C + (1/sqrt2)*RL + (1/sqrt2)*SL
+// R_out = R + (1/sqrt2)*C + (1/sqrt2)*RR + (1/sqrt2)*SR
+// LFE is discarded
+const float32 FMixerDSP_ChannelMatrix::ms_Preset71ToStereo[F_AUDIO_MAX_CHANNELS][F_AUDIO_MAX_CHANNELS] =
+{	//        L       R       C       LFE     RL      RR      SL      SR
+	{ 1.0000f, 0.0000f, 0.7071f, 0.0000f, 0.7071f, 0.0000f, 0.7071f, 0.0000f },	// L_out
+	{ 0.0000f, 1.0000f, 0.7071f, 0.0000f, 0.0000f, 0.7071f, 0.0000f, 0.7071f },	// R_out
+	{ 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f },
+	{ 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f },
+	{ 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f },
+	{ 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f },
+	{ 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f },
+	{ 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f }
+};
+
+// 7.1 to 5.1: fold side channels (SL, SR) into rear (RL, RR), discard sides
+// RL_out = RL + (1/sqrt2)*SL
+// RR_out = RR + (1/sqrt2)*SR
+const float32 FMixerDSP_ChannelMatrix::ms_Preset71To51[F_AUDIO_MAX_CHANNELS][F_AUDIO_MAX_CHANNELS] =
+{	//        L       R       C       LFE     RL      RR      SL      SR
+	{ 1.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f },	// L_out
+	{ 0.0000f, 1.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f },	// R_out
+	{ 0.0000f, 0.0000f, 1.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f },	// C_out
+	{ 0.0000f, 0.0000f, 0.0000f, 1.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f },	// LFE_out
+	{ 0.0000f, 0.0000f, 0.0000f, 0.0000f, 1.0000f, 0.0000f, 0.7071f, 0.0000f },	// RL_out
+	{ 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 1.0000f, 0.0000f, 0.7071f },	// RR_out
+	{ 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f },
+	{ 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f }
+};
+
 // ----------------------------------------------------------------
 // Function:	TransformBlock
 // Description: Multiply a pre-transposed column-major 4x4 block by a vector
