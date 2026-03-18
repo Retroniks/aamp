@@ -39,11 +39,11 @@ public:
 	void ResetIntegrated();
 
 	// Returns momentary loudness (LUFS, 400 ms window). Thread-safe.
-	float32 GetMomentaryLoudness() const { return m_MomentaryLUFS.load(std::memory_order_relaxed); }
+	float32 GetMomentary() const { return m_MomentaryLUFS.load(std::memory_order_relaxed); }
 	// Returns short-term loudness (LUFS, 3 s window). Thread-safe.
-	float32 GetShortTermLoudness() const { return m_ShortTermLUFS.load(std::memory_order_relaxed); }
+	float32 GetShortTerm() const { return m_ShortTermLUFS.load(std::memory_order_relaxed); }
 	// Returns integrated loudness (LUFS, gated, since last reset). Thread-safe.
-	float32 GetIntegratedLoudness() const { return m_IntegratedLUFS.load(std::memory_order_relaxed); }
+	float32 GetIntegrated() const { return m_IntegratedLUFS.load(std::memory_order_relaxed); }
 
 private:
 	// Biquad filter state (direct-form II): x = input history, y = output history
