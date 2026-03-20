@@ -123,7 +123,7 @@ public:
 	static void StackTraceFree(FStackTrace&);
 
 	// Suspend execution of the current thread for the specified time
-	static void ThreadSleep(fp64 Seconds);
+	static void ThreadSleep(FDuration Duration);
 	// Yield execution of the current thread in favor for other threads
 	static void ThreadYield();
 	// Returns the current thread identifier

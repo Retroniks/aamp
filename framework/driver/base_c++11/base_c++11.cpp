@@ -12,9 +12,6 @@
 #include <framework/base/concurrency/mutex.h>
 #include <framework/base/concurrency/thread.h>
 
-//#undef new
-//#undef delete
-
 // ----------------------------------------------------------------
 // Function:	PlatformInitialize
 // Description: N/A
@@ -45,10 +42,9 @@ void FSystem::PlatformFinalize()
 // Function:	ThreadSleep
 // Description: N/A
 // ----------------------------------------------------------------
-void FSystem::ThreadSleep(fp64 Seconds)
+void FSystem::ThreadSleep(FDuration Duration)
 {
-	const auto ns = std::chrono::nanoseconds(int64(Seconds * 1000000000.0));
-	std::this_thread::sleep_for(ns);
+	std::this_thread::sleep_for(std::chrono::nanoseconds(Duration.ToNanoseconds()));
 }
 
 // ----------------------------------------------------------------
@@ -94,9 +90,7 @@ uint64 FSystem::GetPerformanceFrequency()
 // ----------------------------------------------------------------
 FTime FSystem::GetTime()
 {
-	const uint64 Counter = GetPerformanceCounter();
-	const uint64 Frequency = GetPerformanceFrequency();
-	return FTime::FromNanoseconds(int64(Counter * 1000000000ULL / Frequency));
+	return FTime::FromNanoseconds(int64(GetPerformanceCounter()));
 }
 
 // ----------------------------------------------------------------

@@ -4,6 +4,8 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
+#include <thread>
+#include <chrono>
 #include <SDL3/SDL.h>
 #include <framework/base/system/system.h>
 #include <framework/base/concurrency/mutex.h>
@@ -56,9 +58,9 @@ void FSystem::PlatformFinalize()
 // Function:	ThreadSleep
 // Description: N/A
 // ----------------------------------------------------------------
-void FSystem::ThreadSleep(fp64 Seconds)
+void FSystem::ThreadSleep(FDuration Duration)
 {
-	SDL_DelayNS(Uint64(Seconds * 1000000000.0));
+	SDL_DelayNS(Uint64(Duration.ToNanoseconds()));
 }
 
 // ----------------------------------------------------------------
@@ -67,7 +69,7 @@ void FSystem::ThreadSleep(fp64 Seconds)
 // ----------------------------------------------------------------
 void FSystem::ThreadYield()
 {
-	SDL_DelayNS(0);
+	std::this_thread::yield();
 }
 
 // ----------------------------------------------------------------
@@ -85,7 +87,7 @@ FThreadId FSystem::GetCallingThreadId()
 // ----------------------------------------------------------------
 uint64 FSystem::GetPerformanceCounter()
 {
-	return SDL_GetPerformanceCounter();
+	return std::chrono::high_resolution_clock::now().time_since_epoch().count();
 }
 
 // ----------------------------------------------------------------
@@ -94,7 +96,7 @@ uint64 FSystem::GetPerformanceCounter()
 // ----------------------------------------------------------------
 uint64 FSystem::GetPerformanceFrequency()
 {
-	return SDL_GetPerformanceFrequency();
+	return 1000000000ULL;
 }
 
 // ----------------------------------------------------------------
@@ -103,9 +105,7 @@ uint64 FSystem::GetPerformanceFrequency()
 // ----------------------------------------------------------------
 FTime FSystem::GetTime()
 {
-	const uint64 Counter = GetPerformanceCounter();
-	const uint64 Frequency = GetPerformanceFrequency();
-	return FTime::FromNanoseconds(int64(Counter * 1000000000ULL / Frequency));
+	return FTime::FromNanoseconds(int64(GetPerformanceCounter()));
 }
 
 // ----------------------------------------------------------------
