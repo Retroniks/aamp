@@ -173,7 +173,7 @@ enum FInputFlag
 };
 
 // Event types
-enum FInputEventType : uint8
+enum FInputEventType
 {
 	F_INPUT_EVENTTYPE_SCANCODE,						// Scancode event
 	F_INPUT_EVENTTYPE_TEXT,							// One or multiple characters
@@ -263,9 +263,9 @@ public:
 	const FInputEventText& GetTextEvent() const;
 
 private:
-	uint8 m_iDevice;
+	int m_iDevice;
+	int m_hWindow;
 	FInputEventType m_Type;
-	uint16 m_hWindow;
 
 	union
 	{

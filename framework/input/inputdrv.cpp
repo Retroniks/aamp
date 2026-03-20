@@ -530,9 +530,9 @@ void FInputEventText::Construct(const char* pText)
 // ----------------------------------------------------------------
 void FInputEvent::ConstructScanCodeEvent(int iDevice, int hWindow, FInputScanCode ScanCode, fp32 Value, uint8 Flags)
 {
-	m_iDevice = FTruncateCast<uint8>(iDevice);
+	m_iDevice = iDevice;
 	m_Type = F_INPUT_EVENTTYPE_SCANCODE;
-	m_hWindow = FTruncateCast<uint16>(hWindow);
+	m_hWindow = hWindow;
 	m_ScanCodeEvent.Construct(ScanCode, Value, Flags);
 }
 
@@ -542,9 +542,9 @@ void FInputEvent::ConstructScanCodeEvent(int iDevice, int hWindow, FInputScanCod
 // ----------------------------------------------------------------
 void FInputEvent::ConstructTextEvent(int iDevice, int hWindow, char Char)
 {
-	m_iDevice = FTruncateCast<uint8>(iDevice);
+	m_iDevice = iDevice;
 	m_Type = F_INPUT_EVENTTYPE_TEXT;
-	m_hWindow = FTruncateCast<uint16>(hWindow);
+	m_hWindow = hWindow;
 	m_TextEvent.Construct(Char);
 }
 
@@ -554,9 +554,9 @@ void FInputEvent::ConstructTextEvent(int iDevice, int hWindow, char Char)
 // ----------------------------------------------------------------
 void FInputEvent::ConstructTextEvent(int iDevice, int hWindow, const char* pText)
 {
-	m_iDevice = FTruncateCast<uint8>(iDevice);
+	m_iDevice = iDevice;
 	m_Type = F_INPUT_EVENTTYPE_TEXT;
-	m_hWindow = FTruncateCast<uint16>(hWindow);
+	m_hWindow = hWindow;
 	m_TextEvent.Construct(pText);
 }
 
