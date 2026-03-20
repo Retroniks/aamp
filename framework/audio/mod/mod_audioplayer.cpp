@@ -149,6 +149,8 @@ bool FModuleAudioPlayer::UpdateVisualization(uint64 SampleClock, FModuleVisFrame
 // ----------------------------------------------------------------
 void FModuleAudioPlayer::SetVolumeDB(float dB)
 {
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+
 	m_VolumeDB = dB;
 
 	if (m_VoiceGroup)
@@ -210,6 +212,7 @@ void FModuleAudioPlayer::SetChannelMute(int iChannel, bool bMute)
 // ----------------------------------------------------------------
 void FModuleAudioPlayer::SetInterpolation(bool bInterpolation)
 {
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 	F_ASSERT(m_VoiceGroup != nullptr);
 
 	for (int i = 0; i < m_VoiceGroup->GetNumVoices(); i++)

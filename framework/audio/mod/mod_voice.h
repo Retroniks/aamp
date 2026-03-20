@@ -42,8 +42,6 @@ public:
 	bool IsPlaying() const;
 	// Returns RMS without any volume applied
 	fp32 GetRMS() const { return FMath::Sqrt(m_MeanSquareEnvelope); }
-	// Returns the current channel volume
-	fp32 GetVolume(int iChannel) const { return m_aCurrentVolume[iChannel]; }
 
 	// Reset
 	void Reset(const FAudioMixInfo&);
@@ -66,6 +64,5 @@ private:
 	uint8 m_ResumeFlags = 0;
 	bool m_bMute = false;
 
-	// Only these atomic variable can be set from main thread at any time
 	std::atomic<bool> m_bInterpolation = true;
 };
