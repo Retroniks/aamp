@@ -46,6 +46,13 @@ public:
 	// Returns duration in nanoseconds
 	int64 ToNanoseconds() const { return m_Nanoseconds; }
 
+	// Returns true if duration is zero
+	bool IsZero() const { return m_Nanoseconds == 0; }
+	// Returns true if duration is greater than zero
+	bool IsPositive() const { return m_Nanoseconds > 0; }
+	// Returns true if duration is less than zero
+	bool IsNegative() const { return m_Nanoseconds < 0; }
+
 	// Arithmetic operators
 	FDuration operator - () const { return FromNanoseconds(-m_Nanoseconds); }
 	FDuration operator + (const FDuration& Other) const { return FromNanoseconds(m_Nanoseconds + Other.m_Nanoseconds); }
