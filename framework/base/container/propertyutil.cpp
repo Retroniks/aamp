@@ -114,7 +114,7 @@ void FPropertyUtil::ConvertHashToStringKey(const FPropertyMapHashKey& In, FPrope
 
 	for (auto It = In.GetIterator(); It.IsValid(); ++It)
 	{
-		Key.Format("%x", (uint)It.GetKey());
+		Key.Format("%x", It.GetKey().GetHash());
 
 		FPropertyMapStringKey::LValueType Node;
 		ConvertHashToStringKeyNode(*It, Node);
@@ -435,7 +435,7 @@ bool FPropertyUtil::WriteBinary(FWriter& rStream, const FPropertyMapHashKey& Pro
 	// Write values
 	for (auto It = Properties.GetIterator(); It.IsValid(); ++It)
 	{
-		rStream.WriteLE<uint32>(It.GetKey());
+		rStream.WriteLE(It.GetKey().GetHash());
 		WriteBinaryPropertyValue(rStream, *It);
 	}
 

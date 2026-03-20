@@ -208,7 +208,7 @@ FSharedPtr<FMenu> FComboBox::CreateMenu()
 	auto Menu = New<FMenu>();
 	Menu->SetChild(StackLayout);
 
-	if (m_DropDownStyle)
+	if (m_DropDownStyle.IsValidKey())
 		Menu->SetStyle(m_DropDownStyle);
 
 	return Menu;

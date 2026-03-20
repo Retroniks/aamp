@@ -580,7 +580,7 @@ void FUserInterface::PaintRecursively(FStyleSheet* pStyleSheet, FWidget* pWidget
 		if (m_HoveredWidget.Lock() == pWidget)
 			PaintFlags |= FWidget::PAINTFLAG_HOVERED;
 
-		if (WidgetStyle.m_ShadowBrushName)
+		if (WidgetStyle.m_ShadowBrushName.IsValidKey())
 			pStyleSheet->PaintBrush(pCanvas, WidgetStyle.m_ShadowBrushName, WidgetRect);
 
 		if (!bNoClip)

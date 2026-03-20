@@ -395,7 +395,7 @@ void FStyleSheet::PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const i
 // ----------------------------------------------------------------
 const FUIBrush& FStyleSheet::FindBrush(const FHashKey& NameHash) const
 {
-	FFlatMap<uint32, FUIBrush>::LConstIterator It = m_Brushes.Find(NameHash);
+	auto It = m_Brushes.Find(NameHash);
 	if (It.IsValid())
 		return *It;
 
@@ -409,9 +409,9 @@ const FUIBrush& FStyleSheet::FindBrush(const FHashKey& NameHash) const
 // ----------------------------------------------------------------
 const FStyle& FStyleSheet::FindStyle(const FHashKey& NameHash) const
 {
-	if (NameHash != F_HASH32_EMPTYSTRING)
+	if (NameHash.IsValidKey())
 	{
-		FFlatMap<uint32, FStyle>::LConstIterator It = m_Styles.Find(NameHash);
+		auto It = m_Styles.Find(NameHash);
 		if (It.IsValid())
 			return *It;
 	}

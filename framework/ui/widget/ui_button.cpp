@@ -105,7 +105,7 @@ void FButton::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCan
 		pCanvas->PaintText(Rect.GetTranslated(ContentOffset), m_Text, pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
 	}
 
-	if (Style.m_BrushName)
+	if (Style.m_BrushName.IsValidKey())
 		pStyleSheet->PaintBrush(pCanvas, Style.m_BrushName, Rect.GetTranslated(ContentOffset));
 }
 

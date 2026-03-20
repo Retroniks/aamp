@@ -34,7 +34,7 @@ void FIconStringListWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanv
 
 	FCanvasRect TextRect = ContentRect;
 
-	if (m_IconName)
+	if (m_IconName.IsValidKey())
 	{
 		const FUIBrush& Brush = pStyleSheet->FindBrush(m_IconName);
 		if (Brush.GetWidth() > 0)
@@ -63,7 +63,7 @@ ivec2 FIconStringListWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet
 		const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
 		ivec2 DesiredSize = pTextProcessor->Measure(m_Text, pFont, 0);
 
-		if (m_IconName)
+		if (m_IconName.IsValidKey())
 		{
 			const FUIBrush& Brush = pStyleSheet->FindBrush(m_IconName);
 			if (Brush.GetWidth() > 0)

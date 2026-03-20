@@ -170,7 +170,7 @@ struct FStyle
 class FStyleSheet
 {
 public:
-	using LBitmapLoader   = FDelegate<bool(const FString&, FBitmap&)>;
+	using LBitmapLoader = FDelegate<bool(const FString&, FBitmap&)>;
 	using LTypeFaceLoader = FDelegate<FSharedPtr<const FTypeFace>(const FString&)>;
 
 	// Load from file
@@ -193,13 +193,13 @@ public:
 
 private:
 	// Brush definitions
-	FFlatMap<uint32, FUIBrush> m_Brushes;
+	FFlatMap<FHashKey, FUIBrush> m_Brushes;
 	// All image definitions
-	FFlatMap<uint32, FStyle> m_Styles;
+	FFlatMap<FHashKey, FStyle> m_Styles;
 	// Color palette
 	FFlatMap<FHashKey, FColor32> m_ColorPalette;
 	// Type faces
-	FFlatMap<uint32, FSharedPtr<FFont> > m_Fonts;
+	FFlatMap<FHashKey, FSharedPtr<FFont> > m_Fonts;
 	// Skin texture
 	FGpuTextureUniquePtr m_Texture;
 	// Style flags

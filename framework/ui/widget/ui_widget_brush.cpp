@@ -16,7 +16,7 @@ F_CLASS_REGISTER(FWidget_Brush);
 void FWidget_Brush::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int /*PaintFlags*/) const
 {
 	const FStyle& Style = GetStyle(pStyleSheet);
-	if (Style.m_BrushName)
+	if (Style.m_BrushName.IsValidKey())
 		pStyleSheet->PaintBrush(pCanvas, Style.m_BrushName, Rect, m_Color);
 }
 

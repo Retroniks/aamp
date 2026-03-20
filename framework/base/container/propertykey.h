@@ -21,8 +21,9 @@ public:
 	F_INLINE FHashKey(const FString& Str);
 	template <int N> F_INLINE FHashKey(const char (&Str)[N]);
 
-	F_INLINE operator uint32 () { return m_Hash; }
-	F_INLINE operator uint32 () const { return m_Hash; }
+	F_INLINE uint32 GetHash() const { return m_Hash; }
+	F_INLINE bool IsValidKey() const { return m_Hash != F_HASH32_EMPTYSTRING; }
+	F_INLINE bool IsEmptyKey() const { return m_Hash == F_HASH32_EMPTYSTRING; }
 	F_INLINE bool operator < (const FHashKey& Other) const { return m_Hash < Other.m_Hash; }
 	F_INLINE bool operator == (const FHashKey& Other) const { return m_Hash == Other.m_Hash; }
 
@@ -104,7 +105,7 @@ public:
 template <>
 struct FHashTraits<FHashKey>
 {
-	static F_INLINE uint32 Hash(const FHashKey& Key) { return uint32(Key); }
+	static F_INLINE uint32 Hash(const FHashKey& Key) { return Key.GetHash(); }
 	static F_INLINE bool IsEqual(const FHashKey& A, const FHashKey& B) { return A == B; }
 };
 
