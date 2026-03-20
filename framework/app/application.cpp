@@ -64,7 +64,7 @@ int FApplication::Main(int nArgs, const char** ppArgs)
 		FProfiler::Reset();
 #endif
 
-		if (m_DesiredFrameTime > 0)
+		if (m_DesiredFrameTime.IsPositive())
 			FrameLimiterTimer.Start();
 
 		// Update system and all it's subsystems
@@ -90,11 +90,11 @@ int FApplication::Main(int nArgs, const char** ppArgs)
 		}
 
 		// Limit frame time
-		if (m_DesiredFrameTime > 0)
+		if (m_DesiredFrameTime.IsPositive())
 		{
-			const float64 FrameTime = FrameLimiterTimer.Reset().ToSeconds();
-			const float64 SleepDuration = m_DesiredFrameTime - FrameTime;
-			if (SleepDuration > 0.0)
+			const FDuration FrameTime = FrameLimiterTimer.Reset();
+			const FDuration SleepDuration = m_DesiredFrameTime - FrameTime;
+			if (SleepDuration.IsPositive())
 				FSystem::ThreadSleep(SleepDuration);
 		}
 
@@ -140,9 +140,9 @@ int FApplication::Terminate(int ExitCode)
 void FApplication::SetMaxFPS(int FPS)
 {
 	if (FPS > 0)
-		m_DesiredFrameTime = 1.0 / float64(FPS);
+		m_DesiredFrameTime = FDuration::FromSeconds(1.0 / float64(FPS));
 	else
-		m_DesiredFrameTime = 0.0;
+		m_DesiredFrameTime = FDuration();
 }
 
 // ----------------------------------------------------------------
