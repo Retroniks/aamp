@@ -72,9 +72,6 @@ private:
 	bool LoadPropertyMap(const FString& Filename, FPropertyMapStringKey&);
 
 private:
-	static inline constexpr fp32 AAMP_DEFAULT_VOLUME_MODULE_DB = -10.0f;
-	static inline constexpr fp32 AAMP_DEFAULT_VOLUME_DECODER_DB = -0.1f;
-
 	FSharedPtr<FWindow> m_MainWindow;
 	FSharedPtr<AMainFrame> m_MainFrame;
 	FUniquePtr<FDefaultCanvas> m_Canvas;
