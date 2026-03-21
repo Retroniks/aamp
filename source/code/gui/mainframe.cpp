@@ -88,7 +88,7 @@ public:
 
 		for (int i = 0; i < F_STATICARRAYLENGTH(m_aIcons); i++)
 		{
-			if (m_aIcons[i])
+			if (m_aIcons[i].IsValidKey())
 			{
 				const FUIBrush& Brush = pStyleSheet->FindBrush(m_aIcons[i]);
 				Brush.Paint(pCanvas, TextRect);
@@ -110,7 +110,7 @@ public:
 
 			for (int i = 0; i < F_STATICARRAYLENGTH(m_aIcons); i++)
 			{
-				if (m_aIcons[i])
+				if (m_aIcons[i].IsValidKey())
 				{
 					const FUIBrush& Brush = pStyleSheet->FindBrush(m_aIcons[i]);
 					DesiredSize.x += Brush.GetWidth() + 2;
