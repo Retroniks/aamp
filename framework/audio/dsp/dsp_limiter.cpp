@@ -14,6 +14,8 @@
 // ----------------------------------------------------------------
 FMixerDSP_Limiter::FMixerDSP_Limiter(float32 ThresholddB, float32 ReleaseTime)
 {
+	F_ASSERT(ReleaseTime > 0.0f);
+
 	m_Threshold = FAudioUtil::ConvertdB2Linear(ThresholddB);
 	m_Threshold128 = v128::Scalar(m_Threshold);
 	m_ReleaseTime = ReleaseTime;

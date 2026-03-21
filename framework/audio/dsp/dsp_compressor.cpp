@@ -14,6 +14,10 @@
 // ----------------------------------------------------------------
 FMixerDSP_Compressor::FMixerDSP_Compressor(const LParameters& Parameters, bool bApply)
 {
+	F_ASSERT(Parameters.m_AttackTime > 0.0f);
+	F_ASSERT(Parameters.m_ReleaseTime > 0.0f);
+	F_ASSERT(Parameters.m_RMSWindow > 0.0f);
+
 	m_Parameters = Parameters;
 	m_EnvelopeState = DC_OFFSET;
 	m_MeanSquare = DC_OFFSET;
