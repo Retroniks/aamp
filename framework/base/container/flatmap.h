@@ -205,7 +205,8 @@ FFlatMap<TKey, TValue>::LIterator FFlatMap<TKey, TValue>::Remove(const LConstIte
 
 	const int iIndex = int(It.m_pCurrent - m_Array.GetPtr());
 	m_Array.RemoveAt(iIndex);
-	return LIterator(m_Array.GetPtr() + iIndex, &m_Array.GetLast());
+
+	return m_Array.IsEmpty() ? LIterator() : LIterator(m_Array.GetPtr() + iIndex, &m_Array.GetLast());
 }
 
 // ----------------------------------------------------------------

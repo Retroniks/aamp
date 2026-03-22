@@ -199,6 +199,54 @@ static int TestMap()
 			return __LINE__;
 	}
 
+	// Test Remove by iterator - only element
+	{
+		TMapType<int, FString> Map;
+		Map[1] = "One";
+
+		auto It = Map.Find(1);
+		if (!It.IsValid())
+			return __LINE__;
+
+		auto NextIt = Map.Remove(It);
+		if (!Map.IsEmpty())
+			return __LINE__;
+		if (NextIt.IsValid())
+			return __LINE__;
+	}
+
+	// Test Remove by iterator - last element of multi-element map
+	{
+		TMapType<int, FString> Map;
+		Map[1] = "One";
+		Map[2] = "Two";
+		Map[3] = "Three";
+
+		auto It = Map.Find(3);
+		if (!It.IsValid())
+			return __LINE__;
+
+		auto NextIt = Map.Remove(It);
+		if (Map.GetNum() != 2)
+			return __LINE__;
+		if (NextIt.IsValid())
+			return __LINE__;
+	}
+
+	// Test Remove by iterator - drain entire map
+	{
+		TMapType<int, FString> Map;
+		Map[2] = "Two";
+		Map[4] = "Four";
+		Map[6] = "Six";
+
+		for (auto It = Map.begin(); It != Map.end(); )
+			It = Map.Remove(It);
+
+		if (!Map.IsEmpty())
+			return __LINE__;
+	}
+
 	// Test Clear
 	{
 		TMapType<int, FString> Map;
