@@ -122,8 +122,8 @@ private:
 	FThread m_RenderingThread;
 	FMutex m_RenderingMutex;
 
-	int m_LastPrintedPan[32] = {};
-	int m_LastPrintedVolume[32] = {};
+	int m_aLastPrintedPan[32] = {};
+	int m_aLastPrintedVolume[32] = {};
 
 	bool m_bRenderPlaybackFrame = false;
 	bool m_bFinding = false;
@@ -441,8 +441,8 @@ void AMoudlePlayerApp::OnSystemMessage(const FSystemMessage& Msg)
 		m_bRenderPlaybackFrame = true;
 
 		// Clear cached volumes
-		FMemory::Fill(m_LastPrintedPan, sizeof(m_LastPrintedPan), 255);
-		FMemory::Fill(m_LastPrintedVolume, sizeof(m_LastPrintedVolume), 255);
+		FMemory::Fill(m_aLastPrintedPan, sizeof(m_aLastPrintedPan), 255);
+		FMemory::Fill(m_aLastPrintedVolume, sizeof(m_aLastPrintedVolume), 255);
 
 		// Clear screen
 		PrintHeading(false, true);
@@ -508,8 +508,8 @@ bool AMoudlePlayerApp::PlaySong()
 		m_Playlist.SetSelected(iPlayingOrder);
 
 		// Clear cached volumes
-		FMemory::Fill(m_LastPrintedPan, sizeof(m_LastPrintedPan), 255);
-		FMemory::Fill(m_LastPrintedVolume, sizeof(m_LastPrintedVolume), 255);
+		FMemory::Fill(m_aLastPrintedPan, sizeof(m_aLastPrintedPan), 255);
+		FMemory::Fill(m_aLastPrintedVolume, sizeof(m_aLastPrintedVolume), 255);
 
 		// Clear screen
 		PrintHeading(false, true);
@@ -838,7 +838,7 @@ void AMoudlePlayerApp::PrintPlayback()
 		const int Row = StartingRow + (iChannel & 0xF);
 
 		// Channel and volume
-		if (m_LastPrintedVolume[iChannel] != PrintedVoiceVolume)
+		if (m_aLastPrintedVolume[iChannel] != PrintedVoiceVolume)
 		{
 			int Column = StartingColumn;
 
@@ -865,11 +865,11 @@ void AMoudlePlayerApp::PrintPlayback()
 				print(aFractionToChar[nFracSteps - VoiceVolumeFrac]);
 			}
 
-			m_LastPrintedVolume[iChannel] = PrintedVoiceVolume;
+			m_aLastPrintedVolume[iChannel] = PrintedVoiceVolume;
 		}
 
 		// Panning
-		if (m_LastPrintedPan[iChannel] != PrintedVoicePan)
+		if (m_aLastPrintedPan[iChannel] != PrintedVoicePan)
 		{
 			const int Column = StartingColumn + 13 + 3;
 
@@ -887,7 +887,7 @@ void AMoudlePlayerApp::PrintPlayback()
 				print(aFractionToChar[nFracSteps - VoicePanFrac]);
 			}
 
-			m_LastPrintedPan[iChannel] = PrintedVoicePan;
+			m_aLastPrintedPan[iChannel] = PrintedVoicePan;
 		}
 	}
 }
