@@ -40,12 +40,6 @@
 
 const FPath AAMP_PREFERENCES_FILE = AGetUserProfileDirectory() + FPath::ConstructFilename("preferences.upf");
 
-// Constants
-inline constexpr auto VOLUME_MODULE_DB = -10.0f;
-inline constexpr auto VOLUME_DECODER_DB = 0.0f;
-inline constexpr auto LIMITER_THRESHOLD = -0.01f;
-inline constexpr auto LIMITER_RELEASE_TIME = 0.25f;
-
 // Switches
 enum
 {
@@ -423,8 +417,8 @@ void AModulePlayerGUIApp::ApplyVolume()
 {
 	if (m_AudioDriver && m_Player && m_DecoderVoiceGroup)
 	{
-		m_Player->SetVolumeDB(VOLUME_MODULE_DB);
-		m_DecoderVoiceGroup->SetVolumeDB(VOLUME_DECODER_DB);
+		m_Player->SetVolumeDB(AAMP_HEADROOM_MODULE_DB);
+		m_DecoderVoiceGroup->SetVolumeDB(AAMP_HEADROOM_DECODER_DB);
 
 		const fp32 VolumeDB = FAudioUtil::ConvertLinear2dB(FMath::Square(m_Volume));
 		m_AudioDriver->GetMixer().GetMasterSubmixVoice().SetPreVolumeDB(VolumeDB);
@@ -597,7 +591,7 @@ void AModulePlayerGUIApp::ApplyPreferences()
 
 	// DSP
 	FAudioMixer& rMixer = m_AudioDriver->GetMixer();
-	m_Limiter = rMixer.CreateDSP<FMixerDSP_Limiter>(LIMITER_THRESHOLD, LIMITER_RELEASE_TIME);
+	m_Limiter = rMixer.CreateDSP<FMixerDSP_Limiter>(AAMP_LIMITER_THRESHOLD, AAMP_LIMITER_RELEASE_TIME);
 	m_SpectrumAnalyzer = rMixer.CreateDSP<FMixerDSP_SpectrumAnalyzer>(FMixerDSP_SpectrumAnalyzer::ms_PresetDetailed);
 	m_SpectrumAnalyzer->SetEnabled(false);
 	rMixer.GetMasterSubmixVoice().SetDSP(rMixer.CreateDSP<FMixerDSP_Chain>(FArray<FSharedPtr<FMixerDSP>>{m_Limiter, m_SpectrumAnalyzer}));

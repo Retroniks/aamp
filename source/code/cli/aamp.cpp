@@ -17,6 +17,7 @@
 #include <framework/app/consoleapplication.h>
 #include <framework/audio/base/audiodrv.h>
 #include <framework/audio/base/mixer/mixer.h>
+#include <framework/audio/dsp/dsp_limiter.h>
 #include <framework/audio/mod/mod_audioplayer.h>
 #include <framework/input/inputdrv.h>
 #include "../common/common.h"
@@ -37,7 +38,6 @@ enum
 	SWITCH_RECURSIVE,
 	SWITCH_NO_LOOP,
 	SWITCH_MONO,
-	SWITCH_HEADROOM,
 	SWITCH_LOAD_STARRED,
 	SWITCH_LOAD_PLAYLIST,
 	SWITCH_REGRESSION_TEST,
@@ -51,7 +51,6 @@ const FCommandLine::LSwitchDeclaration g_aSwitchDecls[] =
 	{ 'r',	"recursive",		"Collect files recursively", 0 },
 	{ 'n',	"no-loop",			"Never loop looping modules", 0 },
 	{ 0,	"mono",				"Force mono mixing", 0 },
-	{ 0,	"headroom",			"Mixing headroom in dB (default 9 dB)", 0 },
 	{ 0,	"load-starred",		"Load starred songs", 0 },
 	{ 0,	"load-playlist",	"Load songs from text file", 0 },
 	{ 0,	"regression-test",	"", FCommandLine::SWITCHFLAG_HIDDEN },
@@ -231,14 +230,11 @@ int AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
 		return 1;
 	}
 
-	// Set mixing headroom
+	// Initialize mixer
 	{
-		fp32 Headroom = 10.0f;
-		FString HeadroomStr;
-		if (m_CommandLine.GetSwitch(SWITCH_HEADROOM, &HeadroomStr))
-			Headroom = HeadroomStr.ParseFloat32();
-
-		m_AudioDriver->GetMixer().GetMasterSubmixVoice().SetPostVolumeDB(-Headroom);
+		FAudioMixer& rMixer = m_AudioDriver->GetMixer();
+		rMixer.GetMasterSubmixVoice().SetPostVolumeDB(AAMP_HEADROOM_MODULE_DB);
+		rMixer.GetMasterSubmixVoice().SetDSP(rMixer.CreateDSP<FMixerDSP_Limiter>(AAMP_LIMITER_THRESHOLD, AAMP_LIMITER_RELEASE_TIME));
 	}
 
 	// Create player
