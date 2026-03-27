@@ -92,13 +92,23 @@ end
 -- -----------------------------------------------------------------
 local function DefaultPostBuild(self, output)
 	-- post copy
-	if self.executable and self.post_copy ~= nil and not BuildSystem:HasOption("no_post_copy") then
-		local unit_path = self:GetAbsolutePath()
+	if output and self.executable and next(self.post_copy) and not BuildSystem:HasOption("no-post-copy") then
 		for _,post_copy in ipairs(self.post_copy) do
-			local dest = PathJoin(PathJoin(unit_path, post_copy), PathFilename(output))
-			CopyFile(dest, output)
+			local dest = PathJoin(self.post_copy_root, post_copy)
+			if PathUtil.IsDirectoryPath(post_copy) then
+				dest = PathJoin(dest, PathFilename(output))
+			end
+			self:PostCopy(output, dest)
 		end
 	end
+end
+
+-- -----------------------------------------------------------------
+-- Function:	DefaultPostCopy
+-- Description: N/A
+-- -----------------------------------------------------------------
+local function DefaultPostCopy(self, source, dest)
+	CopyFile(dest, source)
 end
 
 -- -----------------------------------------------------------------
@@ -172,7 +182,7 @@ function NewUnit(path, automatic)
 		working_directory = "",
 		deoptimized_configs = {},
 		post_copy = {},
-
+		post_copy_root = PathUtil.GetWorkspacePathAbsolute(),
 		dependencies = {},
 
 		Using = Using,
@@ -186,6 +196,8 @@ function NewUnit(path, automatic)
 		DefaultBuild = DefaultBuild,
 		PostBuild = DefaultPostBuild,
 		DefaultPostBuild = DefaultPostBuild,
+		PostCopy = DefaultPostCopy,
+		DefaultPostCopy = DefaultPostCopy,
 		IncludeInTarget = DefaultIncludeInTarget,
 		DefaultIncludeInTarget = DefaultIncludeInTarget,
 		IncludeInConfig = DefaultIncludeInConfig,

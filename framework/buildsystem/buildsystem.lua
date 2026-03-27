@@ -671,12 +671,8 @@ function BuildSystem:GatherBuildInfo(target, config, gather_build_commands)
 
 			-- Gather executable pathnames
 			if unit.target_name ~= "" then
-				local executable_pathname = IntermediateOutputExe(target, config)(settings, unit.target_name)
-				if unit.post_copy and next(unit.post_copy) then
-					executable_pathname = PathJoin(PathJoin(unit:GetAbsolutePath(), unit.post_copy[1]), PathFilename(executable_pathname))
-				end
-
-				build_info.executables[unit.path] = PathUtil.ToPlatformExecutable(executable_pathname)
+				local output = IntermediateOutputExe(target, config)(settings, unit.target_name)
+				build_info.executables[unit.path] = PathUtil.ToPlatformExecutable(output)
 			end
 
 			-- Gather preprocessor defines
@@ -938,7 +934,7 @@ end
 TableLock(BuildSystem)
 
 -- Add default options
-BuildSystem:AddOption("no_post_copy") -- Disables post copy build step
+BuildSystem:AddOption("no-post-copy") -- Disables post copy build step
 
 -- Import workspace generators after buildsystem is defined
 Import("ide/visual_studio.lua")

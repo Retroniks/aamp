@@ -31,12 +31,28 @@ function PathUtil.IsRelative(path)
 end
 
 -- -----------------------------------------------------------------
--- Function:	PathUtil.ToWindows
+-- Function:	PathUtil.IsFilePath
 -- Description: N/A
 -- -----------------------------------------------------------------
-function PathUtil.ToWindows(path)
-	local new_path, count = string.gsub(path, "/", "\\")
-	return Path(new_path)
+function PathUtil.IsFilePath(path)
+	if not path or path == "" then
+		return false
+	end
+	return path:sub(-1) ~= "/" and path:sub(-1) ~= "\\"
+end
+
+-- -----------------------------------------------------------------
+-- Function:	PathUtil.IsDirectoryPath
+-- Description: N/A
+-- -----------------------------------------------------------------
+function PathUtil.IsDirectoryPath(path)
+	if not path then
+		return false
+	end
+	if path == "" then
+		return true
+	end
+	return path:sub(-1) == "/" or path:sub(-1) == "\\"
 end
 
 -- -----------------------------------------------------------------
