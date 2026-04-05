@@ -296,9 +296,9 @@ local function GenerateVisualStudioSolution(workspace_path, vcxprojs)
 	slnx_xml:WriteEndBlock('</Configurations>')
 
 	-- Group projects by solution folder
-	local folders = {}       -- ordered list of unique folder names
-	local folder_projects = {} -- folder name -> ordered list of vcxprojs
-	local root_projects = {} -- projects without a folder
+	local folders = {}			-- ordered list of unique folder names
+	local folder_projects = {}	-- folder name -> ordered list of vcxprojs
+	local root_projects = {}	-- projects without a folder
 
 	for _, vcxproj in ipairs(vcxprojs) do
 		if vcxproj.folder then
