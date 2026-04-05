@@ -47,7 +47,7 @@ enum class FStreamDispatch
 
 // ----------------------------------------------------------------
 // Struct:		FStreamResult
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 struct FStreamResult
 {
@@ -61,7 +61,7 @@ struct FStreamResult
 
 // ----------------------------------------------------------------
 // Class:		FStreamer
-// Description: Async read-only file streamer
+// Description:	Async read-only file streamer
 // ----------------------------------------------------------------
 class FStreamer
 {

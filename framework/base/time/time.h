@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FDuration
-// Description: Represents a span of time, stored internally as nanoseconds
+// Description:	Represents a span of time, stored internally as nanoseconds
 // ----------------------------------------------------------------
 class FDuration
 {
@@ -76,7 +76,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FTime
-// Description: Represents a point in time, stored internally as nanoseconds
+// Description:	Represents a point in time, stored internally as nanoseconds
 // ----------------------------------------------------------------
 class FTime
 {

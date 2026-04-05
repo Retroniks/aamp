@@ -11,7 +11,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FStreamingBuffer
-// Description: Fixed-size memory pool for streaming I/O
+// Description:	Fixed-size memory pool for streaming I/O
 // ----------------------------------------------------------------
 class FStreamingBuffer
 {

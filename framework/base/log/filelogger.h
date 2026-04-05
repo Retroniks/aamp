@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FFileLogger
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FFileLogger : public FLogger
 {

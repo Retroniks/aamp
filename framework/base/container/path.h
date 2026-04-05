@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FPath
-// Description: Represents a path to a file or directory
+// Description:	Represents a path to a file or directory
 // ----------------------------------------------------------------
 class FPath
 {

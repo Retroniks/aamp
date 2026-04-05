@@ -13,7 +13,7 @@ int FClassFactory::ms_nClasses = 0;
 
 // ----------------------------------------------------------------
 // Function:	CreateRaw
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FClass* FClassFactory::CreateRaw(const FStringHash& StringHash)
 {
@@ -41,7 +41,7 @@ FClass* FClassFactory::CreateRaw(const FStringHash& StringHash)
 
 // ----------------------------------------------------------------
 // Function:	Create
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FClassSP FClassFactory::Create(const FStringHash& StringHash)
 {
@@ -59,7 +59,7 @@ FClassSP FClassFactory::Create(const FStringHash& StringHash)
 
 // ----------------------------------------------------------------
 // Function:	Register
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FClassFactory::Register(const FStringHash& StringHash, LCreateClassFunc pfnCreateFunc)
 {

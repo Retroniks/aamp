@@ -15,7 +15,7 @@
 
 // ----------------------------------------------------------------
 // Function:	operator >>
-// Description: Array serialization
+// Description:	Array serialization
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 FReader& operator >> (FReader& s, FArray<T, TMemAlignment>& v)
@@ -32,7 +32,7 @@ FReader& operator >> (FReader& s, FArray<T, TMemAlignment>& v)
 
 // ----------------------------------------------------------------
 // Function:	operator <<
-// Description: Array serialization
+// Description:	Array serialization
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 FWriter& operator << (FWriter& s, const FArray<T, TMemAlignment>& v)
@@ -48,7 +48,7 @@ FWriter& operator << (FWriter& s, const FArray<T, TMemAlignment>& v)
 
 // ----------------------------------------------------------------
 // Function:	operator >>
-// Description: List deserialization
+// Description:	List deserialization
 // ----------------------------------------------------------------
 template <typename T>
 FReader& operator >> (FReader& s, FList<T>& v)
@@ -69,7 +69,7 @@ FReader& operator >> (FReader& s, FList<T>& v)
 
 // ----------------------------------------------------------------
 // Function:	operator <<
-// Description: List serialization
+// Description:	List serialization
 // ----------------------------------------------------------------
 template <typename T>
 FWriter& operator << (FWriter& s, const FList<T>& v)
@@ -85,7 +85,7 @@ FWriter& operator << (FWriter& s, const FList<T>& v)
 
 // ----------------------------------------------------------------
 // Function:	operator >>
-// Description: FlatMap deserialization
+// Description:	FlatMap deserialization
 // ----------------------------------------------------------------
 template <typename T0, typename T1>
 FReader& operator >> (FReader& s, FFlatMap<T0, T1>& v)
@@ -108,7 +108,7 @@ FReader& operator >> (FReader& s, FFlatMap<T0, T1>& v)
 
 // ----------------------------------------------------------------
 // Function:	operator <<
-// Description: FlatMap serialization
+// Description:	FlatMap serialization
 // ----------------------------------------------------------------
 template <typename T0, typename T1>
 FWriter& operator << (FWriter& s, const FFlatMap<T0, T1>& v)
@@ -124,7 +124,7 @@ FWriter& operator << (FWriter& s, const FFlatMap<T0, T1>& v)
 
 // ----------------------------------------------------------------
 // Function:	operator >>
-// Description: TreeMap deserialization
+// Description:	TreeMap deserialization
 // ----------------------------------------------------------------
 template <typename T0, typename T1>
 FReader& operator >> (FReader& s, FTreeMap<T0, T1>& v)
@@ -146,7 +146,7 @@ FReader& operator >> (FReader& s, FTreeMap<T0, T1>& v)
 
 // ----------------------------------------------------------------
 // Function:	operator <<
-// Description: TreeMap serialization
+// Description:	TreeMap serialization
 // ----------------------------------------------------------------
 template <typename T0, typename T1>
 FWriter& operator << (FWriter& s, const FTreeMap<T0, T1>& v)
@@ -162,7 +162,7 @@ FWriter& operator << (FWriter& s, const FTreeMap<T0, T1>& v)
 
 // ----------------------------------------------------------------
 // Function:	operator >>
-// Description: HashMap deserialization
+// Description:	HashMap deserialization
 // ----------------------------------------------------------------
 template <typename T0, typename T1, typename T2>
 FReader& operator >> (FReader& s, FHashMap<T0, T1, T2>& v)
@@ -185,7 +185,7 @@ FReader& operator >> (FReader& s, FHashMap<T0, T1, T2>& v)
 
 // ----------------------------------------------------------------
 // Function:	operator <<
-// Description: HashMap serialization
+// Description:	HashMap serialization
 // ----------------------------------------------------------------
 template <typename T0, typename T1, typename T2>
 FWriter& operator << (FWriter& s, const FHashMap<T0, T1, T2>& v)

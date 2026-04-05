@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FPerlinNoise
-// Description: Improved Perlin Noise
+// Description:	Improved Perlin Noise
 // ----------------------------------------------------------------
 class FPerlinNoise
 {
@@ -44,7 +44,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FSimplexNoise
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FSimplexNoise
 {

@@ -15,7 +15,7 @@
 
 // ----------------------------------------------------------------
 // Function:	operator >>
-// Description: FVector2 serialization
+// Description:	FVector2 serialization
 // ----------------------------------------------------------------
 template <typename T>
 FReader& operator >> (FReader& s, FVector2<T>& v)
@@ -25,7 +25,7 @@ FReader& operator >> (FReader& s, FVector2<T>& v)
 
 // ----------------------------------------------------------------
 // Function:	operator <<
-// Description: FVector2 serialization
+// Description:	FVector2 serialization
 // ----------------------------------------------------------------
 template <typename T>
 FWriter& operator << (FWriter& s, const FVector2<T>& v)
@@ -35,7 +35,7 @@ FWriter& operator << (FWriter& s, const FVector2<T>& v)
 
 // ----------------------------------------------------------------
 // Function:	operator >>
-// Description: FVector3 serialization
+// Description:	FVector3 serialization
 // ----------------------------------------------------------------
 template <typename T>
 FReader& operator >> (FReader& s, FVector3<T>& v)
@@ -45,7 +45,7 @@ FReader& operator >> (FReader& s, FVector3<T>& v)
 
 // ----------------------------------------------------------------
 // Function:	operator <<
-// Description: FVector3 serialization
+// Description:	FVector3 serialization
 // ----------------------------------------------------------------
 template <typename T>
 FWriter& operator << (FWriter& s, const FVector3<T>& v)
@@ -55,7 +55,7 @@ FWriter& operator << (FWriter& s, const FVector3<T>& v)
 
 // ----------------------------------------------------------------
 // Function:	operator >>
-// Description: FVector4 serialization
+// Description:	FVector4 serialization
 // ----------------------------------------------------------------
 template <typename T>
 FReader& operator >> (FReader& s, FVector4<T>& v)
@@ -65,7 +65,7 @@ FReader& operator >> (FReader& s, FVector4<T>& v)
 
 // ----------------------------------------------------------------
 // Function:	operator <<
-// Description: FVector4 serialization
+// Description:	FVector4 serialization
 // ----------------------------------------------------------------
 template <typename T>
 FWriter& operator << (FWriter& s, const FVector4<T>& v)
@@ -75,7 +75,7 @@ FWriter& operator << (FWriter& s, const FVector4<T>& v)
 
 // ----------------------------------------------------------------
 // Function:	operator >>
-// Description: Plane serialization
+// Description:	Plane serialization
 // ----------------------------------------------------------------
 template <typename T>
 FReader& operator >> (FReader& s, FPlane<T>& p)
@@ -85,7 +85,7 @@ FReader& operator >> (FReader& s, FPlane<T>& p)
 
 // ----------------------------------------------------------------
 // Function:	operator <<
-// Description: Plane serialization
+// Description:	Plane serialization
 // ----------------------------------------------------------------
 template <typename T>
 FWriter& operator << (FWriter& s, const FPlane<T>& p)
@@ -95,7 +95,7 @@ FWriter& operator << (FWriter& s, const FPlane<T>& p)
 
 // ----------------------------------------------------------------
 // Function:	operator >>
-// Description: Winding serialization
+// Description:	Winding serialization
 // ----------------------------------------------------------------
 template <typename T>
 FReader& operator >> (FReader& s, FWinding<T>& w)
@@ -105,7 +105,7 @@ FReader& operator >> (FReader& s, FWinding<T>& w)
 
 // ----------------------------------------------------------------
 // Function:	operator <<
-// Description: Winding serialization
+// Description:	Winding serialization
 // ----------------------------------------------------------------
 template <typename T>
 FWriter& operator << (FWriter& s, const FWinding<T>& w)

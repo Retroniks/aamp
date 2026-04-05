@@ -11,7 +11,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FReferenceCountBase
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FReferenceCountBase
 {
@@ -45,7 +45,7 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	IncrementHardNotZero
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FReferenceCountBase::IncrementHardNotZero()
 {
@@ -62,7 +62,7 @@ bool FReferenceCountBase::IncrementHardNotZero()
 
 // ----------------------------------------------------------------
 // Class:		FReferenceCount
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, typename TDeleter = FDefaultDeleter<T>>
 class FReferenceCount : public FReferenceCountBase

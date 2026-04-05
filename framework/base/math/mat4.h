@@ -17,7 +17,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FMatrix4x4
-// Description: 4x4 column-major matrix
+// Description:	4x4 column-major matrix
 // ----------------------------------------------------------------
 template <typename T>
 class alignas(16) FMatrix4x4
@@ -31,7 +31,7 @@ class alignas(16) FMatrix4x4
 
 	// ----------------------------------------------------------------
 	// Class:		LColumn
-	// Description: Basic storage
+	// Description:	Basic storage
 	// ----------------------------------------------------------------
 	template <bool bSupportsSIMD>
 	struct LColumn
@@ -45,7 +45,7 @@ class alignas(16) FMatrix4x4
 #ifdef F_WITH_MATH_SIMD
 	// ----------------------------------------------------------------
 	// Class:		LColumn
-	// Description: Storage with SIMD support
+	// Description:	Storage with SIMD support
 	// ----------------------------------------------------------------
 	template <>
 	struct LColumn<true>
@@ -203,7 +203,7 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	FMatrix4x4
-// Description: Copy constructor
+// Description:	Copy constructor
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE constexpr FMatrix4x4<T>::FMatrix4x4(const FMatrix4x4<T>& Other)
@@ -216,7 +216,7 @@ F_INLINE constexpr FMatrix4x4<T>::FMatrix4x4(const FMatrix4x4<T>& Other)
 
 // ----------------------------------------------------------------
 // Function:	FMatrix4x4
-// Description: Constructs from three 3D vectors
+// Description:	Constructs from three 3D vectors
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE constexpr FMatrix4x4<T>::FMatrix4x4(const FVector3<T>& X, const FVector3<T>& Y, const FVector3<T>& Z)
@@ -229,7 +229,7 @@ F_INLINE constexpr FMatrix4x4<T>::FMatrix4x4(const FVector3<T>& X, const FVector
 
 // ----------------------------------------------------------------
 // Function:	FMatrix4x4
-// Description: Constructs from four 4D vectors
+// Description:	Constructs from four 4D vectors
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE constexpr FMatrix4x4<T>::FMatrix4x4(const FVector4<T>& X, const FVector4<T>& Y, const FVector4<T>& Z, const FVector4<T>& W)
@@ -242,7 +242,7 @@ F_INLINE constexpr FMatrix4x4<T>::FMatrix4x4(const FVector4<T>& X, const FVector
 
 // ----------------------------------------------------------------
 // Function:	FMatrix4x4
-// Description: Constructs from pointer to 16 floats
+// Description:	Constructs from pointer to 16 floats
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE constexpr FMatrix4x4<T>::FMatrix4x4(const T* pMatrix)
@@ -258,7 +258,7 @@ F_INLINE constexpr FMatrix4x4<T>::FMatrix4x4(const T* pMatrix)
 
 // ----------------------------------------------------------------
 // Function:	FMatrix4x4
-// Description: Typecast constructor
+// Description:	Typecast constructor
 // ----------------------------------------------------------------
 template <typename T>
 template <typename T2>
@@ -275,7 +275,7 @@ F_INLINE FMatrix4x4<T>::FMatrix4x4(const FMatrix4x4<T2>& M)
 
 // ----------------------------------------------------------------
 // Function:	Translate
-// Description: Applies translation transformation
+// Description:	Applies translation transformation
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE void FMatrix4x4<T>::Translate(const FVector3<T>& Translation)
@@ -288,7 +288,7 @@ F_INLINE void FMatrix4x4<T>::Translate(const FVector3<T>& Translation)
 
 // ----------------------------------------------------------------
 // Function:	Translate
-// Description: Applies translation transformation
+// Description:	Applies translation transformation
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE void FMatrix4x4<T>::Translate(const FVector4<T>& Translation)
@@ -301,7 +301,7 @@ F_INLINE void FMatrix4x4<T>::Translate(const FVector4<T>& Translation)
 
 // ----------------------------------------------------------------
 // Function:	Scale
-// Description: Applies scaling transformation
+// Description:	Applies scaling transformation
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE void FMatrix4x4<T>::Scale(const FVector3<T>& Scaling)
@@ -313,7 +313,7 @@ F_INLINE void FMatrix4x4<T>::Scale(const FVector3<T>& Scaling)
 
 // ----------------------------------------------------------------
 // Function:	Scale
-// Description: Applies scaling transformation
+// Description:	Applies scaling transformation
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE void FMatrix4x4<T>::Scale(const FVector4<T>& Scaling)
@@ -325,7 +325,7 @@ F_INLINE void FMatrix4x4<T>::Scale(const FVector4<T>& Scaling)
 
 // ----------------------------------------------------------------
 // Function:	Inverse
-// Description: Inverts matrix in-place
+// Description:	Inverts matrix in-place
 // ----------------------------------------------------------------
 template <typename T>
 bool FMatrix4x4<T>::Inverse(T Epsilon)
@@ -408,7 +408,7 @@ bool FMatrix4x4<T>::Inverse(T Epsilon)
 
 // ----------------------------------------------------------------
 // Function:	InverseOrthogonal
-// Description: Inverts orthogonal matrix in-place
+// Description:	Inverts orthogonal matrix in-place
 // ----------------------------------------------------------------
 template <typename T>
 void FMatrix4x4<T>::InverseOrthogonal()
@@ -426,7 +426,7 @@ void FMatrix4x4<T>::InverseOrthogonal()
 
 // ----------------------------------------------------------------
 // Function:	Transpose
-// Description: Transposes entire matrix
+// Description:	Transposes entire matrix
 // ----------------------------------------------------------------
 template <typename T>
 void FMatrix4x4<T>::Transpose()
@@ -446,7 +446,7 @@ void FMatrix4x4<T>::Transpose()
 
 // ----------------------------------------------------------------
 // Function:	Transpose3x3
-// Description: Transposes upper-left 3x3
+// Description:	Transposes upper-left 3x3
 // ----------------------------------------------------------------
 template <typename T>
 void FMatrix4x4<T>::Transpose3x3()
@@ -466,7 +466,7 @@ void FMatrix4x4<T>::Transpose3x3()
 
 // ----------------------------------------------------------------
 // Function:	OrthoNormalize
-// Description: Orthonormalizes upper-left 3x3
+// Description:	Orthonormalizes upper-left 3x3
 // ----------------------------------------------------------------
 template <typename T>
 void FMatrix4x4<T>::OrthoNormalize()
@@ -486,7 +486,7 @@ void FMatrix4x4<T>::OrthoNormalize()
 
 // ----------------------------------------------------------------
 // Function:	IsOrthonormal
-// Description: Checks if upper-left 3x3 submatrix is orthonormal
+// Description:	Checks if upper-left 3x3 submatrix is orthonormal
 // ----------------------------------------------------------------
 template <typename T>
 bool FMatrix4x4<T>::IsOrthonormal() const
@@ -510,7 +510,7 @@ bool FMatrix4x4<T>::IsOrthonormal() const
 
 // ----------------------------------------------------------------
 // Function:	Transform3x3
-// Description: Transforms vector by 3x3 submatrix
+// Description:	Transforms vector by 3x3 submatrix
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector3<T> FMatrix4x4<T>::Transform3x3(const FVector3<T>& v) const
@@ -524,7 +524,7 @@ F_INLINE FVector3<T> FMatrix4x4<T>::Transform3x3(const FVector3<T>& v) const
 
 // ----------------------------------------------------------------
 // Function:	Transform3x3
-// Description: Transforms vector by 3x3 submatrix and preserves w
+// Description:	Transforms vector by 3x3 submatrix and preserves w
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector4<T> FMatrix4x4<T>::Transform3x3(const FVector4<T>& v) const
@@ -539,7 +539,7 @@ F_INLINE FVector4<T> FMatrix4x4<T>::Transform3x3(const FVector4<T>& v) const
 
 // ----------------------------------------------------------------
 // Function:	TransformTransposed3x3
-// Description: Transforms vector by transposed 3x3
+// Description:	Transforms vector by transposed 3x3
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector3<T> FMatrix4x4<T>::TransformTransposed3x3(const FVector3<T>& v) const
@@ -553,7 +553,7 @@ F_INLINE FVector3<T> FMatrix4x4<T>::TransformTransposed3x3(const FVector3<T>& v)
 
 // ----------------------------------------------------------------
 // Function:	TransformTransposed3x3
-// Description: Transforms vector by transposed 3x3 and preserves w
+// Description:	Transforms vector by transposed 3x3 and preserves w
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector4<T> FMatrix4x4<T>::TransformTransposed3x3(const FVector4<T>& v) const
@@ -568,7 +568,7 @@ F_INLINE FVector4<T> FMatrix4x4<T>::TransformTransposed3x3(const FVector4<T>& v)
 
 // ----------------------------------------------------------------
 // Function:	operator *
-// Description: Matrix multiplication
+// Description:	Matrix multiplication
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FMatrix4x4<T> FMatrix4x4<T>::operator * (const FMatrix4x4<T>& M) const
@@ -591,7 +591,7 @@ F_INLINE FMatrix4x4<T> FMatrix4x4<T>::operator * (const FMatrix4x4<T>& M) const
 
 // ----------------------------------------------------------------
 // Function:	operator *
-// Description: Transform vector (w=1)
+// Description:	Transform vector (w=1)
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector3<T> FMatrix4x4<T>::operator * (const FVector3<T>& v) const
@@ -605,7 +605,7 @@ F_INLINE FVector3<T> FMatrix4x4<T>::operator * (const FVector3<T>& v) const
 
 // ----------------------------------------------------------------
 // Function:	operator *
-// Description: Transform vector
+// Description:	Transform vector
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector4<T> FMatrix4x4<T>::operator * (const FVector4<T>& v) const
@@ -620,7 +620,7 @@ F_INLINE FVector4<T> FMatrix4x4<T>::operator * (const FVector4<T>& v) const
 
 // ----------------------------------------------------------------
 // Function:	operator *
-// Description: Transform vector (v*M with w=1)
+// Description:	Transform vector (v*M with w=1)
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector3<T> operator * (const FVector3<T>& v, const FMatrix4x4<T>& M)
@@ -634,7 +634,7 @@ F_INLINE FVector3<T> operator * (const FVector3<T>& v, const FMatrix4x4<T>& M)
 
 // ----------------------------------------------------------------
 // Function:	operator *
-// Description: Transform vector (v*M)
+// Description:	Transform vector (v*M)
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector4<T> operator * (const FVector4<T>& v, const FMatrix4x4<T>& M)
@@ -649,7 +649,7 @@ F_INLINE FVector4<T> operator * (const FVector4<T>& v, const FMatrix4x4<T>& M)
 
 // ----------------------------------------------------------------
 // Function:	operator *=
-// Description: Multiply and assign
+// Description:	Multiply and assign
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE void FMatrix4x4<T>::operator *= (const FMatrix4x4<T>& M)
@@ -659,7 +659,7 @@ F_INLINE void FMatrix4x4<T>::operator *= (const FMatrix4x4<T>& M)
 
 // ----------------------------------------------------------------
 // Function:	operator ==
-// Description: Compare equality
+// Description:	Compare equality
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE bool FMatrix4x4<T>::operator == (const FMatrix4x4<T>& M) const
@@ -678,7 +678,7 @@ F_INLINE bool FMatrix4x4<T>::operator == (const FMatrix4x4<T>& M) const
 
 // ----------------------------------------------------------------
 // Function:	operator !=
-// Description: Compare inequality
+// Description:	Compare inequality
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE bool FMatrix4x4<T>::operator != (const FMatrix4x4<T>& M) const
@@ -688,7 +688,7 @@ F_INLINE bool FMatrix4x4<T>::operator != (const FMatrix4x4<T>& M) const
 
 // ----------------------------------------------------------------
 // Function:	operator =
-// Description: Assignment operator
+// Description:	Assignment operator
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE const FMatrix4x4<T>& FMatrix4x4<T>::operator = (const FMatrix4x4<T>& M)
@@ -702,7 +702,7 @@ F_INLINE const FMatrix4x4<T>& FMatrix4x4<T>::operator = (const FMatrix4x4<T>& M)
 
 // ----------------------------------------------------------------
 // Function:	ConstructZero
-// Description: Constructs a zero matrix
+// Description:	Constructs a zero matrix
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE constexpr FMatrix4x4<T> FMatrix4x4<T>::ConstructZero()
@@ -712,7 +712,7 @@ F_INLINE constexpr FMatrix4x4<T> FMatrix4x4<T>::ConstructZero()
 
 // ----------------------------------------------------------------
 // Function:	ConstructIdentity
-// Description: Constructs an identity matrix
+// Description:	Constructs an identity matrix
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE constexpr FMatrix4x4<T> FMatrix4x4<T>::ConstructIdentity()
@@ -722,7 +722,7 @@ F_INLINE constexpr FMatrix4x4<T> FMatrix4x4<T>::ConstructIdentity()
 
 // ----------------------------------------------------------------
 // Function:	ConstructTranslation
-// Description: Constructs a translation matrix
+// Description:	Constructs a translation matrix
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FMatrix4x4<T> FMatrix4x4<T>::ConstructTranslation(const FVector3<T>& Translation)
@@ -734,7 +734,7 @@ F_INLINE FMatrix4x4<T> FMatrix4x4<T>::ConstructTranslation(const FVector3<T>& Tr
 
 // ----------------------------------------------------------------
 // Function:	ConstructRotationX
-// Description: Constructs a rotation matrix around X-axis
+// Description:	Constructs a rotation matrix around X-axis
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FMatrix4x4<T> FMatrix4x4<T>::ConstructRotationX(T Angle)
@@ -752,7 +752,7 @@ F_INLINE FMatrix4x4<T> FMatrix4x4<T>::ConstructRotationX(T Angle)
 
 // ----------------------------------------------------------------
 // Function:	ConstructRotationY
-// Description: Constructs a rotation matrix around Y-axis
+// Description:	Constructs a rotation matrix around Y-axis
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FMatrix4x4<T> FMatrix4x4<T>::ConstructRotationY(T Angle)
@@ -770,7 +770,7 @@ F_INLINE FMatrix4x4<T> FMatrix4x4<T>::ConstructRotationY(T Angle)
 
 // ----------------------------------------------------------------
 // Function:	ConstructRotationZ
-// Description: Constructs a rotation matrix around Z-axis
+// Description:	Constructs a rotation matrix around Z-axis
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FMatrix4x4<T> FMatrix4x4<T>::ConstructRotationZ(T Angle)
@@ -788,7 +788,7 @@ F_INLINE FMatrix4x4<T> FMatrix4x4<T>::ConstructRotationZ(T Angle)
 
 // ----------------------------------------------------------------
 // Function:	ConstructRotationXYZ
-// Description: Constructs a rotation matrix (XYZ order)
+// Description:	Constructs a rotation matrix (XYZ order)
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FMatrix4x4<T> FMatrix4x4<T>::ConstructRotationXYZ(T AngleX, T AngleY, T AngleZ)
@@ -808,7 +808,7 @@ F_INLINE FMatrix4x4<T> FMatrix4x4<T>::ConstructRotationXYZ(T AngleX, T AngleY, T
 
 // ----------------------------------------------------------------
 // Function:	ConstructArbitraryRotation
-// Description: Constructs a rotation around arbitrary axis
+// Description:	Constructs a rotation around arbitrary axis
 // ----------------------------------------------------------------
 template <typename T>
 FMatrix4x4<T> FMatrix4x4<T>::ConstructArbitraryRotation(const FVector3<T>& Origin, const FVector3<T>& Axis, T Angle)
@@ -847,7 +847,7 @@ FMatrix4x4<T> FMatrix4x4<T>::ConstructArbitraryRotation(const FVector3<T>& Origi
 
 // ----------------------------------------------------------------
 // Function:	ConstructScaling
-// Description: Constructs a scaling matrix
+// Description:	Constructs a scaling matrix
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FMatrix4x4<T> FMatrix4x4<T>::ConstructScaling(const FVector3<T>& Scaling)
@@ -862,7 +862,7 @@ F_INLINE FMatrix4x4<T> FMatrix4x4<T>::ConstructScaling(const FVector3<T>& Scalin
 
 // ----------------------------------------------------------------
 // Function:	Determinant
-// Description: Calculates determinant using cofactor expansion
+// Description:	Calculates determinant using cofactor expansion
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE T FMatrix4x4<T>::Determinant(const FMatrix4x4<T>& M)
@@ -887,7 +887,7 @@ F_INLINE T FMatrix4x4<T>::Determinant(const FMatrix4x4<T>& M)
 
 // ----------------------------------------------------------------
 // Function:	Inverse
-// Description: Returns inverse matrix
+// Description:	Returns inverse matrix
 // ----------------------------------------------------------------
 template <typename T>
 FMatrix4x4<T> FMatrix4x4<T>::Inverse(const FMatrix4x4<T>& M, T Epsilon)
@@ -899,7 +899,7 @@ FMatrix4x4<T> FMatrix4x4<T>::Inverse(const FMatrix4x4<T>& M, T Epsilon)
 
 // ----------------------------------------------------------------
 // Function:	InverseOrthogonal
-// Description: Returns inverse of orthogonal matrix
+// Description:	Returns inverse of orthogonal matrix
 // ----------------------------------------------------------------
 template <typename T>
 FMatrix4x4<T> FMatrix4x4<T>::InverseOrthogonal(const FMatrix4x4<T>& M)
@@ -911,7 +911,7 @@ FMatrix4x4<T> FMatrix4x4<T>::InverseOrthogonal(const FMatrix4x4<T>& M)
 
 // ----------------------------------------------------------------
 // Function:	Transpose
-// Description: Returns transposed matrix
+// Description:	Returns transposed matrix
 // ----------------------------------------------------------------
 template <typename T>
 FMatrix4x4<T> FMatrix4x4<T>::Transpose(const FMatrix4x4<T>& M)
@@ -923,7 +923,7 @@ FMatrix4x4<T> FMatrix4x4<T>::Transpose(const FMatrix4x4<T>& M)
 
 // ----------------------------------------------------------------
 // Function:	Transpose3x3
-// Description: Returns matrix with transposed 3x3
+// Description:	Returns matrix with transposed 3x3
 // ----------------------------------------------------------------
 template <typename T>
 FMatrix4x4<T> FMatrix4x4<T>::Transpose3x3(const FMatrix4x4<T>& M)
@@ -939,7 +939,7 @@ FMatrix4x4<T> FMatrix4x4<T>::Transpose3x3(const FMatrix4x4<T>& M)
 
 // ----------------------------------------------------------------
 // Function:	FMatrix4x4
-// Description: SIMD-optimized copy constructor
+// Description:	SIMD-optimized copy constructor
 // ----------------------------------------------------------------
 template <>
 F_INLINE constexpr FMatrix4x4<float32>::FMatrix4x4(const FMatrix4x4<float32>& Other)
@@ -952,7 +952,7 @@ F_INLINE constexpr FMatrix4x4<float32>::FMatrix4x4(const FMatrix4x4<float32>& Ot
 
 // ----------------------------------------------------------------
 // Function:	Translate
-// Description: SIMD-optimized translation
+// Description:	SIMD-optimized translation
 // ----------------------------------------------------------------
 template <>
 F_INLINE void FMatrix4x4<float32>::Translate(const FVector3<float32>& Translation)
@@ -970,7 +970,7 @@ F_INLINE void FMatrix4x4<float32>::Translate(const FVector3<float32>& Translatio
 
 // ----------------------------------------------------------------
 // Function:	Translate
-// Description: SIMD-optimized translation
+// Description:	SIMD-optimized translation
 // ----------------------------------------------------------------
 template <>
 F_INLINE void FMatrix4x4<float32>::Translate(const FVector4<float32>& Translation)
@@ -988,7 +988,7 @@ F_INLINE void FMatrix4x4<float32>::Translate(const FVector4<float32>& Translatio
 
 // ----------------------------------------------------------------
 // Function:	Scale
-// Description: SIMD-optimized scaling
+// Description:	SIMD-optimized scaling
 // ----------------------------------------------------------------
 template <>
 F_INLINE void FMatrix4x4<float32>::Scale(const FVector3<float32>& Scaling)
@@ -1000,7 +1000,7 @@ F_INLINE void FMatrix4x4<float32>::Scale(const FVector3<float32>& Scaling)
 
 // ----------------------------------------------------------------
 // Function:	Scale
-// Description: SIMD-optimized scaling
+// Description:	SIMD-optimized scaling
 // ----------------------------------------------------------------
 template <>
 F_INLINE void FMatrix4x4<float32>::Scale(const FVector4<float32>& Scaling)
@@ -1012,7 +1012,7 @@ F_INLINE void FMatrix4x4<float32>::Scale(const FVector4<float32>& Scaling)
 
 // ----------------------------------------------------------------
 // Function:	Inverse
-// Description: SIMD-optimized matrix inversion
+// Description:	SIMD-optimized matrix inversion
 // ----------------------------------------------------------------
 template <>
 F_INLINE bool FMatrix4x4<float32>::Inverse(float32 Epsilon)
@@ -1026,7 +1026,7 @@ F_INLINE bool FMatrix4x4<float32>::Inverse(float32 Epsilon)
 
 // ----------------------------------------------------------------
 // Function:	InverseOrthogonal
-// Description: SIMD-optimized orthogonal matrix inversion
+// Description:	SIMD-optimized orthogonal matrix inversion
 // ----------------------------------------------------------------
 template <>
 F_INLINE void FMatrix4x4<float32>::InverseOrthogonal()
@@ -1039,7 +1039,7 @@ F_INLINE void FMatrix4x4<float32>::InverseOrthogonal()
 
 // ----------------------------------------------------------------
 // Function:	Transpose
-// Description: SIMD-optimized transpose
+// Description:	SIMD-optimized transpose
 // ----------------------------------------------------------------
 template <>
 F_INLINE void FMatrix4x4<float32>::Transpose()
@@ -1049,7 +1049,7 @@ F_INLINE void FMatrix4x4<float32>::Transpose()
 
 // ----------------------------------------------------------------
 // Function:	Transpose3x3
-// Description: SIMD-optimized 3x3 transpose
+// Description:	SIMD-optimized 3x3 transpose
 // ----------------------------------------------------------------
 template <>
 F_INLINE void FMatrix4x4<float32>::Transpose3x3()
@@ -1059,7 +1059,7 @@ F_INLINE void FMatrix4x4<float32>::Transpose3x3()
 
 // ----------------------------------------------------------------
 // Function:	OrthoNormalize
-// Description: SIMD-optimized orthonormalization
+// Description:	SIMD-optimized orthonormalization
 // ----------------------------------------------------------------
 template <>
 F_INLINE void FMatrix4x4<float32>::OrthoNormalize()
@@ -1078,7 +1078,7 @@ F_INLINE void FMatrix4x4<float32>::OrthoNormalize()
 
 // ----------------------------------------------------------------
 // Function:	IsOrthonormal
-// Description: SIMD-optimized orthonormality check
+// Description:	SIMD-optimized orthonormality check
 // ----------------------------------------------------------------
 template <>
 F_INLINE bool FMatrix4x4<float32>::IsOrthonormal() const
@@ -1115,7 +1115,7 @@ F_INLINE bool FMatrix4x4<float32>::IsOrthonormal() const
 
 // ----------------------------------------------------------------
 // Function:	Transform3x3
-// Description: SIMD-optimized 3x3 transformation
+// Description:	SIMD-optimized 3x3 transformation
 // ----------------------------------------------------------------
 template <>
 F_INLINE FVector4<float32> FMatrix4x4<float32>::Transform3x3(const FVector4<float32>& v) const
@@ -1125,7 +1125,7 @@ F_INLINE FVector4<float32> FMatrix4x4<float32>::Transform3x3(const FVector4<floa
 
 // ----------------------------------------------------------------
 // Function:	TransformTransposed3x3
-// Description: SIMD-optimized transposed 3x3 transformation
+// Description:	SIMD-optimized transposed 3x3 transformation
 // ----------------------------------------------------------------
 template <>
 F_INLINE FVector4<float32> FMatrix4x4<float32>::TransformTransposed3x3(const FVector4<float32>& v) const
@@ -1135,7 +1135,7 @@ F_INLINE FVector4<float32> FMatrix4x4<float32>::TransformTransposed3x3(const FVe
 
 // ----------------------------------------------------------------
 // Function:	operator *
-// Description: SIMD-optimized matrix multiplication
+// Description:	SIMD-optimized matrix multiplication
 // ----------------------------------------------------------------
 template <>
 F_INLINE FMatrix4x4<float32> FMatrix4x4<float32>::operator * (const FMatrix4x4<float32>& M) const
@@ -1153,7 +1153,7 @@ F_INLINE FMatrix4x4<float32> FMatrix4x4<float32>::operator * (const FMatrix4x4<f
 
 // ----------------------------------------------------------------
 // Function:	operator *
-// Description: SIMD-optimized matrix-vector multiplication
+// Description:	SIMD-optimized matrix-vector multiplication
 // ----------------------------------------------------------------
 template <>
 F_INLINE FVector4<float32> FMatrix4x4<float32>::operator * (const FVector4<float32>& v) const
@@ -1163,7 +1163,7 @@ F_INLINE FVector4<float32> FMatrix4x4<float32>::operator * (const FVector4<float
 
 // ----------------------------------------------------------------
 // Function:	operator *
-// Description: SIMD-optimized vector-matrix multiplication
+// Description:	SIMD-optimized vector-matrix multiplication
 // ----------------------------------------------------------------
 template <>
 F_INLINE FVector4<float32> operator * (const FVector4<float32>& v, const FMatrix4x4<float32>& M)
@@ -1173,7 +1173,7 @@ F_INLINE FVector4<float32> operator * (const FVector4<float32>& v, const FMatrix
 
 // ----------------------------------------------------------------
 // Function:	operator *=
-// Description: SIMD-optimized multiply and assign
+// Description:	SIMD-optimized multiply and assign
 // ----------------------------------------------------------------
 template <>
 F_INLINE void FMatrix4x4<float32>::operator *= (const FMatrix4x4<float32>& M)
@@ -1187,7 +1187,7 @@ F_INLINE void FMatrix4x4<float32>::operator *= (const FMatrix4x4<float32>& M)
 
 // ----------------------------------------------------------------
 // Function:	operator ==
-// Description: SIMD-optimized equality comparison
+// Description:	SIMD-optimized equality comparison
 // ----------------------------------------------------------------
 template <>
 F_INLINE bool FMatrix4x4<float32>::operator == (const FMatrix4x4<float32>& M) const
@@ -1201,7 +1201,7 @@ F_INLINE bool FMatrix4x4<float32>::operator == (const FMatrix4x4<float32>& M) co
 
 // ----------------------------------------------------------------
 // Function:	operator !=
-// Description: SIMD-optimized inequality comparison
+// Description:	SIMD-optimized inequality comparison
 // ----------------------------------------------------------------
 template <>
 F_INLINE bool FMatrix4x4<float32>::operator != (const FMatrix4x4<float32>& M) const
@@ -1215,7 +1215,7 @@ F_INLINE bool FMatrix4x4<float32>::operator != (const FMatrix4x4<float32>& M) co
 
 // ----------------------------------------------------------------
 // Function:	operator =
-// Description: SIMD-optimized assignment
+// Description:	SIMD-optimized assignment
 // ----------------------------------------------------------------
 template <>
 F_INLINE const FMatrix4x4<float32>& FMatrix4x4<float32>::operator = (const FMatrix4x4<float32>& M)
@@ -1229,7 +1229,7 @@ F_INLINE const FMatrix4x4<float32>& FMatrix4x4<float32>::operator = (const FMatr
 
 // ----------------------------------------------------------------
 // Function:	SetColumn
-// Description: SIMD-optimized column setter
+// Description:	SIMD-optimized column setter
 // ----------------------------------------------------------------
 template <>
 F_INLINE constexpr void FMatrix4x4<float32>::SetColumn(int i, const FVector4<float32>& v)
@@ -1239,7 +1239,7 @@ F_INLINE constexpr void FMatrix4x4<float32>::SetColumn(int i, const FVector4<flo
 
 // ----------------------------------------------------------------
 // Function:	GetColumn
-// Description: SIMD-optimized column getter
+// Description:	SIMD-optimized column getter
 // ----------------------------------------------------------------
 template <>
 F_INLINE FVector4<float32> FMatrix4x4<float32>::GetColumn(int i) const
@@ -1249,7 +1249,7 @@ F_INLINE FVector4<float32> FMatrix4x4<float32>::GetColumn(int i) const
 
 // ----------------------------------------------------------------
 // Function:	Determinant
-// Description: SIMD-optimized determinant calculation
+// Description:	SIMD-optimized determinant calculation
 // ----------------------------------------------------------------
 template <>
 F_INLINE float32 FMatrix4x4<float32>::Determinant(const FMatrix4x4<float32>& M)
@@ -1261,7 +1261,7 @@ F_INLINE float32 FMatrix4x4<float32>::Determinant(const FMatrix4x4<float32>& M)
 
 // ----------------------------------------------------------------
 // Function:	Inverse
-// Description: SIMD-optimized inverse matrix
+// Description:	SIMD-optimized inverse matrix
 // ----------------------------------------------------------------
 template <>
 F_INLINE FMatrix4x4<float32> FMatrix4x4<float32>::Inverse(const FMatrix4x4<float32>& M, float32 Epsilon)
@@ -1277,7 +1277,7 @@ F_INLINE FMatrix4x4<float32> FMatrix4x4<float32>::Inverse(const FMatrix4x4<float
 
 // ----------------------------------------------------------------
 // Function:	InverseOrthogonal
-// Description: SIMD-optimized inverse orthogonal matrix
+// Description:	SIMD-optimized inverse orthogonal matrix
 // ----------------------------------------------------------------
 template <>
 F_INLINE FMatrix4x4<float32> FMatrix4x4<float32>::InverseOrthogonal(const FMatrix4x4<float32>& M)
@@ -1292,7 +1292,7 @@ F_INLINE FMatrix4x4<float32> FMatrix4x4<float32>::InverseOrthogonal(const FMatri
 
 // ----------------------------------------------------------------
 // Function:	Transpose
-// Description: SIMD-optimized transpose
+// Description:	SIMD-optimized transpose
 // ----------------------------------------------------------------
 template <>
 F_INLINE FMatrix4x4<float32> FMatrix4x4<float32>::Transpose(const FMatrix4x4<float32>& M)

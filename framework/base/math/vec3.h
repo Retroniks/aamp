@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FVector3
-// Description: 3-dimensional cartesian vector
+// Description:	3-dimensional cartesian vector
 // ----------------------------------------------------------------
 template <typename T>
 class FVector3
@@ -112,7 +112,7 @@ public:
 
 // ----------------------------------------------------------------
 // Function:	Dot
-// Description: Computes the dot product of two vectors
+// Description:	Computes the dot product of two vectors
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE T FVector3<T>::Dot(const FVector3<T>& a, const FVector3<T>& b)
@@ -122,7 +122,7 @@ F_INLINE T FVector3<T>::Dot(const FVector3<T>& a, const FVector3<T>& b)
 
 // ----------------------------------------------------------------
 // Function:	Length
-// Description: Returns the length/magnitude of the vector
+// Description:	Returns the length/magnitude of the vector
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE T FVector3<T>::Length(const FVector3<T>& v)
@@ -132,7 +132,7 @@ F_INLINE T FVector3<T>::Length(const FVector3<T>& v)
 
 // ----------------------------------------------------------------
 // Function:	LengthSqr
-// Description: Returns the squared length/magnitude of the vector
+// Description:	Returns the squared length/magnitude of the vector
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE T FVector3<T>::LengthSqr(const FVector3<T>& v)
@@ -142,7 +142,7 @@ F_INLINE T FVector3<T>::LengthSqr(const FVector3<T>& v)
 
 // ----------------------------------------------------------------
 // Function:	Distance
-// Description: Returns the distance between two points
+// Description:	Returns the distance between two points
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE T FVector3<T>::Distance(const FVector3<T>& a, const FVector3<T>& b)
@@ -152,7 +152,7 @@ F_INLINE T FVector3<T>::Distance(const FVector3<T>& a, const FVector3<T>& b)
 
 // ----------------------------------------------------------------
 // Function:	DistanceSqr
-// Description: Returns the squared distance between two points
+// Description:	Returns the squared distance between two points
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE T FVector3<T>::DistanceSqr(const FVector3<T>& a, const FVector3<T>& b)
@@ -162,7 +162,7 @@ F_INLINE T FVector3<T>::DistanceSqr(const FVector3<T>& a, const FVector3<T>& b)
 
 // ----------------------------------------------------------------
 // Function:	Cross
-// Description: Computes the cross product of two vectors
+// Description:	Computes the cross product of two vectors
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector3<T> FVector3<T>::Cross(const FVector3<T>& a, const FVector3<T>& b)
@@ -172,7 +172,7 @@ F_INLINE FVector3<T> FVector3<T>::Cross(const FVector3<T>& a, const FVector3<T>&
 
 // ----------------------------------------------------------------
 // Function:	Normalize
-// Description: Returns normalized vector
+// Description:	Returns normalized vector
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector3<T> FVector3<T>::Normalize(const FVector3<T>& v)
@@ -190,7 +190,7 @@ F_INLINE FVector3<T> FVector3<T>::Normalize(const FVector3<T>& v)
 
 // ----------------------------------------------------------------
 // Function:	Normalize
-// Description: Returns normalized vector and outputs original length
+// Description:	Returns normalized vector and outputs original length
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector3<T> FVector3<T>::Normalize(const FVector3<T>& v, T& rOutLength)
@@ -208,7 +208,7 @@ F_INLINE FVector3<T> FVector3<T>::Normalize(const FVector3<T>& v, T& rOutLength)
 
 // ----------------------------------------------------------------
 // Function:	NormalizeSafe
-// Description: Returns normalized vector with zero-length check
+// Description:	Returns normalized vector with zero-length check
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector3<T> FVector3<T>::NormalizeSafe(const FVector3<T>& v, T Epsilon)
@@ -229,7 +229,7 @@ F_INLINE FVector3<T> FVector3<T>::NormalizeSafe(const FVector3<T>& v, T Epsilon)
 
 // ----------------------------------------------------------------
 // Function:	OrthoNormalize
-// Description: Returns orthonormalized vector using Gram-Schmidt
+// Description:	Returns orthonormalized vector using Gram-Schmidt
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector3<T> FVector3<T>::OrthoNormalize(const FVector3<T>& a, const FVector3<T>& b)
@@ -239,7 +239,7 @@ F_INLINE FVector3<T> FVector3<T>::OrthoNormalize(const FVector3<T>& a, const FVe
 
 // ----------------------------------------------------------------
 // Function:	Reflect
-// Description: Reflects vector around normal
+// Description:	Reflects vector around normal
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector3<T> FVector3<T>::Reflect(const FVector3<T>& a, const FVector3<T>& b)
@@ -250,7 +250,7 @@ F_INLINE FVector3<T> FVector3<T>::Reflect(const FVector3<T>& a, const FVector3<T
 
 // ----------------------------------------------------------------
 // Function:	Project
-// Description: Projects vector onto another vector
+// Description:	Projects vector onto another vector
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector3<T> FVector3<T>::Project(const FVector3<T>& a, const FVector3<T>& b)
@@ -261,7 +261,7 @@ F_INLINE FVector3<T> FVector3<T>::Project(const FVector3<T>& a, const FVector3<T
 
 // ----------------------------------------------------------------
 // Function:	Rcp
-// Description: Returns the reciprocal of all components
+// Description:	Returns the reciprocal of all components
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector3<T> FVector3<T>::Rcp(const FVector3<T>& v)
@@ -271,7 +271,7 @@ F_INLINE FVector3<T> FVector3<T>::Rcp(const FVector3<T>& v)
 
 // ----------------------------------------------------------------
 // Function:	Min
-// Description: Returns component-wise minimum
+// Description:	Returns component-wise minimum
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector3<T> FVector3<T>::Min(const FVector3<T>& a, const FVector3<T>& b)
@@ -281,7 +281,7 @@ F_INLINE FVector3<T> FVector3<T>::Min(const FVector3<T>& a, const FVector3<T>& b
 
 // ----------------------------------------------------------------
 // Function:	Max
-// Description: Returns component-wise maximum
+// Description:	Returns component-wise maximum
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector3<T> FVector3<T>::Max(const FVector3<T>& a, const FVector3<T>& b)
@@ -291,7 +291,7 @@ F_INLINE FVector3<T> FVector3<T>::Max(const FVector3<T>& a, const FVector3<T>& b
 
 // ----------------------------------------------------------------
 // Function:	Clamp
-// Description: Clamps vector components to specified range
+// Description:	Clamps vector components to specified range
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector3<T> FVector3<T>::Clamp(const FVector3<T>& Value, const FVector3<T>& Min, const FVector3<T>& Max)
@@ -301,7 +301,7 @@ F_INLINE FVector3<T> FVector3<T>::Clamp(const FVector3<T>& Value, const FVector3
 
 // ----------------------------------------------------------------
 // Function:	IsZero
-// Description: Returns true if all components are zero
+// Description:	Returns true if all components are zero
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE bool FVector3<T>::IsZero(const FVector3<T>& v)
@@ -311,7 +311,7 @@ F_INLINE bool FVector3<T>::IsZero(const FVector3<T>& v)
 
 // ----------------------------------------------------------------
 // Function:	IsNormalized
-// Description: Returns true if the vector is normalized
+// Description:	Returns true if the vector is normalized
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE bool FVector3<T>::IsNormalized(const FVector3<T>& v, T Epsilon)
@@ -321,7 +321,7 @@ F_INLINE bool FVector3<T>::IsNormalized(const FVector3<T>& v, T Epsilon)
 
 // ----------------------------------------------------------------
 // Function:	IsOrthogonal
-// Description: Returns true if two vectors are orthogonal
+// Description:	Returns true if two vectors are orthogonal
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE bool FVector3<T>::IsOrthogonal(const FVector3<T>& a, const FVector3<T>& b, T Epsilon)

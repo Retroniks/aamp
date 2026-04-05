@@ -17,7 +17,7 @@ template <typename T> class FPlane;
 
 // ----------------------------------------------------------------
 // Class:		FLineIntersection
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 struct FLineIntersection
 {
@@ -31,7 +31,7 @@ struct FLineIntersection
 
 // ----------------------------------------------------------------
 // Function:	FVectorMath
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FVectorMath
 {
@@ -80,7 +80,7 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	ConvertQuaternionToMatrix4x4
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template<typename T>
 F_INLINE FMatrix4x4<T> FVectorMath::ConvertQuaternionToMatrix4x4(const FQuaternion<T>& Quat)
@@ -119,7 +119,7 @@ F_INLINE FMatrix4x4<T> FVectorMath::ConvertQuaternionToMatrix4x4(const FQuaterni
 
 // ----------------------------------------------------------------
 // Function:	ComputeArealCoordinates
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 bool FVectorMath::ComputeArealCoordinates(const FVector2<T>& p0, const FVector2<T>& p1, const FVector2<T>& p2, const FVector2<T>& p, T& w0, T& w1, T& w2, T eps)
@@ -152,7 +152,7 @@ bool FVectorMath::ComputeArealCoordinates(const FVector2<T>& p0, const FVector2<
 
 // ----------------------------------------------------------------
 // Function:	ComputeSphericalCoordinate
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 FVector3<T> FVectorMath::ComputeCartesianFromSphericalCoordinate(T Radius, T Phi, T Theta)
@@ -163,7 +163,7 @@ FVector3<T> FVectorMath::ComputeCartesianFromSphericalCoordinate(T Radius, T Phi
 
 // ----------------------------------------------------------------
 // Function:	GetAngle
-// Description: Returns the angle between two 2-dimensional vectors
+// Description:	Returns the angle between two 2-dimensional vectors
 // ----------------------------------------------------------------
 template <typename T>
 T FVectorMath::GetAngle(const FVector2<T>& u, const FVector2<T>& v)
@@ -173,7 +173,7 @@ T FVectorMath::GetAngle(const FVector2<T>& u, const FVector2<T>& v)
 
 // ----------------------------------------------------------------
 // Function:	GetAngle
-// Description: Returns the angle between two 3-dimensional vectors
+// Description:	Returns the angle between two 3-dimensional vectors
 // ----------------------------------------------------------------
 template <typename T>
 T FVectorMath::GetAngle(const FVector3<T>& u, const FVector3<T>& v)
@@ -183,7 +183,7 @@ T FVectorMath::GetAngle(const FVector3<T>& u, const FVector3<T>& v)
 
 // ----------------------------------------------------------------
 // Function:	GetOrthonormalBasis
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 void FVectorMath::GetOrthonormalBasis(const FVector3<T>& Normal, FVector3<T>& rBasis0, FVector3<T>& rBasis1)
@@ -211,7 +211,7 @@ void FVectorMath::GetOrthonormalBasis(const FVector3<T>& Normal, FVector3<T>& rB
 
 // ----------------------------------------------------------------
 // Function:	IntersectPolygonPolygon2D
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 bool FVectorMath::IntersectPolygonPolygon2D(const FVector2<T>* pVerticesA, int nVerticesA, const FVector2<T>* pVerticesB, int nVerticesB, T Epsilon)
@@ -249,7 +249,7 @@ bool FVectorMath::IntersectPolygonPolygon2D(const FVector2<T>* pVerticesA, int n
 
 // ----------------------------------------------------------------
 // Function:	ProjectPolygon2D
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 FInterval<T> FVectorMath::ProjectPolygon2D(const FVector2<T>* pVertices, int nVertices, const FVector2<T>& Axis)

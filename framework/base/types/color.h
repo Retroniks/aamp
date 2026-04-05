@@ -15,7 +15,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FColor32
-// Description: 32-bit RGBA color representation
+// Description:	32-bit RGBA color representation
 // ----------------------------------------------------------------
 class FColor32
 {
@@ -156,7 +156,7 @@ public:
 
 // ----------------------------------------------------------------
 // Class:		FColor128f
-// Description: 128-bit RGBA floating point color representation
+// Description:	128-bit RGBA floating point color representation
 // ----------------------------------------------------------------
 class FColor128f
 {

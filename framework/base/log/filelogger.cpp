@@ -8,7 +8,7 @@
 
 // ----------------------------------------------------------------
 // Function:	Open
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FFileLogger::Open(const FString& Filename)
 {
@@ -17,7 +17,7 @@ bool FFileLogger::Open(const FString& Filename)
 
 // ----------------------------------------------------------------
 // Function:	WriteToFile
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FFileLogger::WriteToFile(const char* pMessage)
 {

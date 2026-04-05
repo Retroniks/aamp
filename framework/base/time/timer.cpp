@@ -9,7 +9,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FTimer
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FTimer::FTimer() : m_bStarted(false)
 {
@@ -18,7 +18,7 @@ FTimer::FTimer() : m_bStarted(false)
 
 // ----------------------------------------------------------------
 // Function:	~FTimer
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FTimer::~FTimer()
 {
@@ -26,7 +26,7 @@ FTimer::~FTimer()
 
 // ----------------------------------------------------------------
 // Function:	Reset
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FTimer::Reset()
 {
@@ -37,7 +37,7 @@ void FTimer::Reset()
 
 // ----------------------------------------------------------------
 // Function:	Start
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FTimer::Start()
 {
@@ -50,7 +50,7 @@ void FTimer::Start()
 
 // ----------------------------------------------------------------
 // Function:	Restart
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FDuration FTimer::Restart()
 {
@@ -64,7 +64,7 @@ FDuration FTimer::Restart()
 
 // ----------------------------------------------------------------
 // Function:	Stop
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FDuration FTimer::Stop()
 {
@@ -79,7 +79,7 @@ FDuration FTimer::Stop()
 
 // ----------------------------------------------------------------
 // Function:	GetElapsed
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FDuration FTimer::GetElapsed() const
 {
@@ -93,7 +93,7 @@ FDuration FTimer::GetElapsed() const
 
 // ----------------------------------------------------------------
 // Function:	FScopeLogTimer
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FScopeLogTimer::FScopeLogTimer(const char* pConstructText, const char* pDestructFormatText, FDuration Threshold) : m_pFormatText(pDestructFormatText), m_Threshold(Threshold)
 {
@@ -105,7 +105,7 @@ FScopeLogTimer::FScopeLogTimer(const char* pConstructText, const char* pDestruct
 
 // ----------------------------------------------------------------
 // Function:	~FScopeLogTimer
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FScopeLogTimer::~FScopeLogTimer()
 {

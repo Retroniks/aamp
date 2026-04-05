@@ -9,7 +9,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FMemoryAllocatorLinear
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FMemoryAllocatorLinear::FMemoryAllocatorLinear()
 {
@@ -22,7 +22,7 @@ FMemoryAllocatorLinear::FMemoryAllocatorLinear()
 
 // ----------------------------------------------------------------
 // Function:	~FMemoryAllocatorLinear
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FMemoryAllocatorLinear::~FMemoryAllocatorLinear()
 {
@@ -35,7 +35,7 @@ FMemoryAllocatorLinear::~FMemoryAllocatorLinear()
 
 // ----------------------------------------------------------------
 // Function:	Create
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMemoryAllocatorLinear::Create(size_t Size, size_t DefaultAlignment)
 {
@@ -46,7 +46,7 @@ void FMemoryAllocatorLinear::Create(size_t Size, size_t DefaultAlignment)
 
 // ----------------------------------------------------------------
 // Function:	Create
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMemoryAllocatorLinear::Create(size_t Size, void* pStorage, size_t DefaultAlignment)
 {
@@ -61,7 +61,7 @@ void FMemoryAllocatorLinear::Create(size_t Size, void* pStorage, size_t DefaultA
 
 // ----------------------------------------------------------------
 // Function:	Alloc
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void* FMemoryAllocatorLinear::Alloc(size_t Size, size_t Alignment)
 {

@@ -18,7 +18,7 @@ typedef FSharedPtr<FClass> FClassSP;
 
 // ----------------------------------------------------------------
 // Class:		FClass
-// Description: The base class of all objects. Provides run-time
+// Description:	The base class of all objects. Provides run-time
 //				type information and creation through the factory
 // ----------------------------------------------------------------
 class FClass
@@ -58,7 +58,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FClassFactory
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FClassFactory
 {
@@ -92,7 +92,7 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	Create
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 FSharedPtr<T> FClassFactory::Create()
@@ -104,7 +104,7 @@ FSharedPtr<T> FClassFactory::Create()
 
 // ----------------------------------------------------------------
 // Function:	Create
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, typename TDeleter>
 FSharedPtr<T> FClassFactory::Create()
@@ -116,7 +116,7 @@ FSharedPtr<T> FClassFactory::Create()
 
 // ----------------------------------------------------------------
 // Function:	FDynamicCast
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 T* FDynamicCast(FClass* pClass)
@@ -129,7 +129,7 @@ T* FDynamicCast(FClass* pClass)
 
 // ----------------------------------------------------------------
 // Function:	FDynamicCast
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 T* FDynamicCast(const FClass* pClass)

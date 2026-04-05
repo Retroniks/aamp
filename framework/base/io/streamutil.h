@@ -15,7 +15,7 @@ class FWriter;
 
 // ----------------------------------------------------------------
 // Class:		FStreamUtil
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FStreamUtil
 {
@@ -32,7 +32,7 @@ public:
 
 // ----------------------------------------------------------------
 // Class:		operator >>
-// Description: Serialize with smart pointer to stream
+// Description:	Serialize with smart pointer to stream
 // ----------------------------------------------------------------
 template <typename T> FReader& operator >> (FUniquePtr<FReader>& s, T& v)
 {
@@ -41,7 +41,7 @@ template <typename T> FReader& operator >> (FUniquePtr<FReader>& s, T& v)
 
 // ----------------------------------------------------------------
 // Class:		operator >>
-// Description: Serialize with smart pointer to stream
+// Description:	Serialize with smart pointer to stream
 // ----------------------------------------------------------------
 template <typename T> FReader& operator >> (FSharedPtr<FReader>& s, T& v)
 {
@@ -50,7 +50,7 @@ template <typename T> FReader& operator >> (FSharedPtr<FReader>& s, T& v)
 
 // ----------------------------------------------------------------
 // Class:		operator <<
-// Description: Serialize with smart pointer to stream
+// Description:	Serialize with smart pointer to stream
 // ----------------------------------------------------------------
 template <typename T> FWriter& operator << (FUniquePtr<FWriter>& s, T& v)
 {
@@ -59,7 +59,7 @@ template <typename T> FWriter& operator << (FUniquePtr<FWriter>& s, T& v)
 
 // ----------------------------------------------------------------
 // Class:		operator <<
-// Description: Serialize with smart pointer to stream
+// Description:	Serialize with smart pointer to stream
 // ----------------------------------------------------------------
 template <typename T> FWriter& operator << (FSharedPtr<FWriter>& s, T& v)
 {

@@ -25,7 +25,7 @@ static const char* g_pTypeNames[FProperty::T_MAX_TYPES] = {
 
 // ----------------------------------------------------------------
 // Function:	FProperty
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FProperty::FProperty() : m_Value_pString(nullptr), m_Type(T_UNASSIGNED)
 {
@@ -33,7 +33,7 @@ FProperty::FProperty() : m_Value_pString(nullptr), m_Type(T_UNASSIGNED)
 
 // ----------------------------------------------------------------
 // Function:	FProperty
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FProperty::FProperty(const FProperty& Other) : FProperty()
 {
@@ -42,7 +42,7 @@ FProperty::FProperty(const FProperty& Other) : FProperty()
 
 // ----------------------------------------------------------------
 // Function:	FProperty
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FProperty::FProperty(FProperty&& rOther) noexcept : FProperty()
 {
@@ -51,7 +51,7 @@ FProperty::FProperty(FProperty&& rOther) noexcept : FProperty()
 
 // ----------------------------------------------------------------
 // Function:	~FProperty
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FProperty::~FProperty()
 {
@@ -60,7 +60,7 @@ FProperty::~FProperty()
 
 // ----------------------------------------------------------------
 // Function:	Clear
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FProperty::Clear()
 {
@@ -89,7 +89,7 @@ void FProperty::Clear()
 
 // ----------------------------------------------------------------
 // Function:	SetValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FProperty::SetValue(bool bValue)
 {
@@ -101,7 +101,7 @@ void FProperty::SetValue(bool bValue)
 
 // ----------------------------------------------------------------
 // Function:	SetValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FProperty::SetValue(int32 Value)
 {
@@ -113,7 +113,7 @@ void FProperty::SetValue(int32 Value)
 
 // ----------------------------------------------------------------
 // Function:	SetValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FProperty::SetValue(int64 Value)
 {
@@ -125,7 +125,7 @@ void FProperty::SetValue(int64 Value)
 
 // ----------------------------------------------------------------
 // Function:	SetValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FProperty::SetValue(fp32 Value)
 {
@@ -137,7 +137,7 @@ void FProperty::SetValue(fp32 Value)
 
 // ----------------------------------------------------------------
 // Function:	SetValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FProperty::SetValue(fp64 Value)
 {
@@ -149,7 +149,7 @@ void FProperty::SetValue(fp64 Value)
 
 // ----------------------------------------------------------------
 // Function:	SetValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FProperty::SetValue(const vec2& Value)
 {
@@ -162,7 +162,7 @@ void FProperty::SetValue(const vec2& Value)
 
 // ----------------------------------------------------------------
 // Function:	SetValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FProperty::SetValue(const vec3& Value)
 {
@@ -176,7 +176,7 @@ void FProperty::SetValue(const vec3& Value)
 
 // ----------------------------------------------------------------
 // Function:	SetValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FProperty::SetValue(const vec4& Value)
 {
@@ -191,7 +191,7 @@ void FProperty::SetValue(const vec4& Value)
 
 // ----------------------------------------------------------------
 // Function:	SetValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FProperty::SetValue(const ivec2& Value)
 {
@@ -204,7 +204,7 @@ void FProperty::SetValue(const ivec2& Value)
 
 // ----------------------------------------------------------------
 // Function:	SetValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FProperty::SetValue(const ivec3& Value)
 {
@@ -218,7 +218,7 @@ void FProperty::SetValue(const ivec3& Value)
 
 // ----------------------------------------------------------------
 // Function:	SetValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FProperty::SetValue(const ivec4& Value)
 {
@@ -233,7 +233,7 @@ void FProperty::SetValue(const ivec4& Value)
 
 // ----------------------------------------------------------------
 // Function:	SetValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FProperty::SetValue(const mat4& Value)
 {
@@ -245,7 +245,7 @@ void FProperty::SetValue(const mat4& Value)
 
 // ----------------------------------------------------------------
 // Function:	SetValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FProperty::SetValue(const char* pValue)
 {
@@ -263,7 +263,7 @@ void FProperty::SetValue(const char* pValue)
 
 // ----------------------------------------------------------------
 // Function:	SetValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FProperty::SetValue(const FString& Value)
 {
@@ -272,7 +272,7 @@ void FProperty::SetValue(const FString& Value)
 
 // ----------------------------------------------------------------
 // Function:	SetValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FProperty::SetValue(LType Type, const FString& String)
 {
@@ -342,7 +342,7 @@ bool FProperty::SetValue(LType Type, const FString& String)
 
 // ----------------------------------------------------------------
 // Function:	GetValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FProperty::GetValue(bool& rValue) const
 {
@@ -357,7 +357,7 @@ bool FProperty::GetValue(bool& rValue) const
 
 // ----------------------------------------------------------------
 // Function:	GetValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FProperty::GetValue(int8& rValue) const
 {
@@ -373,7 +373,7 @@ bool FProperty::GetValue(int8& rValue) const
 
 // ----------------------------------------------------------------
 // Function:	GetValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FProperty::GetValue(int16& rValue) const
 {
@@ -389,7 +389,7 @@ bool FProperty::GetValue(int16& rValue) const
 
 // ----------------------------------------------------------------
 // Function:	GetValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FProperty::GetValue(int32& rValue) const
 {
@@ -404,7 +404,7 @@ bool FProperty::GetValue(int32& rValue) const
 
 // ----------------------------------------------------------------
 // Function:	GetValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FProperty::GetValue(int64& rValue) const
 {
@@ -419,7 +419,7 @@ bool FProperty::GetValue(int64& rValue) const
 
 // ----------------------------------------------------------------
 // Function:	GetValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FProperty::GetValue(fp32& rValue) const
 {
@@ -434,7 +434,7 @@ bool FProperty::GetValue(fp32& rValue) const
 
 // ----------------------------------------------------------------
 // Function:	GetValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FProperty::GetValue(fp64& rValue) const
 {
@@ -449,7 +449,7 @@ bool FProperty::GetValue(fp64& rValue) const
 
 // ----------------------------------------------------------------
 // Function:	GetValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FProperty::GetValue(vec2& rValue) const
 {
@@ -465,7 +465,7 @@ bool FProperty::GetValue(vec2& rValue) const
 
 // ----------------------------------------------------------------
 // Function:	GetValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FProperty::GetValue(vec3& rValue) const
 {
@@ -482,7 +482,7 @@ bool FProperty::GetValue(vec3& rValue) const
 
 // ----------------------------------------------------------------
 // Function:	GetValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FProperty::GetValue(vec4& rValue) const
 {
@@ -500,7 +500,7 @@ bool FProperty::GetValue(vec4& rValue) const
 
 // ----------------------------------------------------------------
 // Function:	GetValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FProperty::GetValue(ivec2& rValue) const
 {
@@ -516,7 +516,7 @@ bool FProperty::GetValue(ivec2& rValue) const
 
 // ----------------------------------------------------------------
 // Function:	GetValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FProperty::GetValue(ivec3& rValue) const
 {
@@ -533,7 +533,7 @@ bool FProperty::GetValue(ivec3& rValue) const
 
 // ----------------------------------------------------------------
 // Function:	GetValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FProperty::GetValue(ivec4& rValue) const
 {
@@ -551,7 +551,7 @@ bool FProperty::GetValue(ivec4& rValue) const
 
 // ----------------------------------------------------------------
 // Function:	GetValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FProperty::GetValue(mat4& rValue) const
 {
@@ -566,7 +566,7 @@ bool FProperty::GetValue(mat4& rValue) const
 
 // ----------------------------------------------------------------
 // Function:	GetValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FProperty::GetValue(FString& rValue) const
 {
@@ -582,7 +582,7 @@ bool FProperty::GetValue(FString& rValue) const
 
 // ----------------------------------------------------------------
 // Function:	GetValueAsString
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FProperty::GetValueAsString(FString& rValue) const
 {
@@ -644,7 +644,7 @@ bool FProperty::GetValueAsString(FString& rValue) const
 
 // ----------------------------------------------------------------
 // Function:	GetTypeAsString
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 const char* FProperty::GetTypeAsString() const
 {
@@ -653,7 +653,7 @@ const char* FProperty::GetTypeAsString() const
 
 // ----------------------------------------------------------------
 // Function:	GetTypeFromString
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FProperty::LType FProperty::GetTypeFromString(const FString& TypeName)
 {
@@ -666,7 +666,7 @@ FProperty::LType FProperty::GetTypeFromString(const FString& TypeName)
 
 // ----------------------------------------------------------------
 // Function:	operator =
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FProperty::operator = (const FProperty& Other)
 {
@@ -712,7 +712,7 @@ void FProperty::operator = (const FProperty& Other)
 
 // ----------------------------------------------------------------
 // Function:	operator =
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FProperty::operator = (FProperty&& rOther) noexcept
 {
@@ -725,7 +725,7 @@ void FProperty::operator = (FProperty&& rOther) noexcept
 
 // ----------------------------------------------------------------
 // Function:	operator ==
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FProperty::operator == (const FProperty& Other) const
 {
@@ -775,7 +775,7 @@ bool FProperty::operator == (const FProperty& Other) const
 
 // ----------------------------------------------------------------
 // Function:	operator !=
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FProperty::operator != (const FProperty& Other) const
 {

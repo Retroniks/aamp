@@ -12,7 +12,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FCodec
-// Description: Coder/decoder base class
+// Description:	Coder/decoder base class
 // ----------------------------------------------------------------
 class FCodec : public FClass
 {
@@ -25,7 +25,7 @@ public:
 
 // ----------------------------------------------------------------
 // Class:		FCodec_RLE
-// Description: Run-length compressor
+// Description:	Run-length compressor
 // ----------------------------------------------------------------
 class FCodec_RLE : public FCodec
 {
@@ -41,7 +41,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FCodec_Huffman
-// Description: Huffman compressor
+// Description:	Huffman compressor
 // ----------------------------------------------------------------
 class FCodec_Huffman : public FCodec
 {
@@ -51,7 +51,7 @@ class FCodec_Huffman : public FCodec
 
 	// ----------------------------------------------------------------
 	// Class:		LHuffmanNode
-	// Description: Huffman node
+	// Description:	Huffman node
 	// ----------------------------------------------------------------
 	struct LHuffmanNode
 	{
@@ -71,7 +71,7 @@ class FCodec_Huffman : public FCodec
 
 	// ----------------------------------------------------------------
 	// Class:		LNodeAllocator
-	// Description: For fast allocation during compression/decompression
+	// Description:	For fast allocation during compression/decompression
 	// ----------------------------------------------------------------
 	struct LNodeAllocator
 	{
@@ -92,7 +92,7 @@ public:
 
 // ----------------------------------------------------------------
 // Class:		FCodec_MiniZ
-// Description: MiniZ compressor
+// Description:	MiniZ compressor
 // ----------------------------------------------------------------
 class FCodec_MiniZ : public FCodec
 {

@@ -15,7 +15,7 @@
 
 // ----------------------------------------------------------------
 // Function:	SetFlags
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FCpu::Thread::SetFlags(uint32 Flags)
 {
@@ -43,7 +43,7 @@ void FCpu::Thread::SetFlags(uint32 Flags)
 
 // ----------------------------------------------------------------
 // Function:	GetFlags
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 uint32 FCpu::Thread::GetFlags()
 {

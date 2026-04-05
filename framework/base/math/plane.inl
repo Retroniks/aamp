@@ -9,7 +9,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FPlane
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 FPlane<T>::FPlane(T a, T b, T c, T d)
@@ -19,7 +19,7 @@ FPlane<T>::FPlane(T a, T b, T c, T d)
 
 // ----------------------------------------------------------------
 // Function:	FPlane
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 FPlane<T>::FPlane(const FVector3<T>& Point, const FVector3<T>& Normal)
@@ -34,7 +34,7 @@ FPlane<T>::FPlane(const FVector3<T>& Point, const FVector3<T>& Normal)
 
 // ----------------------------------------------------------------
 // Function:	FPlane
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 FPlane<T>::FPlane(const FVector3<T>& v0, const FVector3<T>& v1, const FVector3<T>& v2)
@@ -49,7 +49,7 @@ FPlane<T>::FPlane(const FVector3<T>& v0, const FVector3<T>& v1, const FVector3<T
 
 // ----------------------------------------------------------------
 // Function:	Flip
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 void FPlane<T>::Flip()
@@ -59,7 +59,7 @@ void FPlane<T>::Flip()
 
 // ----------------------------------------------------------------
 // Function:	ProjectPoint
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 FVector3<T> FPlane<T>::ProjectPoint(const FVector3<T>& Point) const
@@ -69,7 +69,7 @@ FVector3<T> FPlane<T>::ProjectPoint(const FVector3<T>& Point) const
 
 // ----------------------------------------------------------------
 // Function:	Classify
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 typename FPlane<T>::LPlaneClassification FPlane<T>::Classify(const FPlane<T>& Plane) const
@@ -87,7 +87,7 @@ typename FPlane<T>::LPlaneClassification FPlane<T>::Classify(const FPlane<T>& Pl
 
 // ----------------------------------------------------------------
 // Function:	Classify
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 typename FPlane<T>::LObjectClassification FPlane<T>::Classify(const FVector3<T>& Point) const
@@ -102,7 +102,7 @@ typename FPlane<T>::LObjectClassification FPlane<T>::Classify(const FVector3<T>&
 
 // ----------------------------------------------------------------
 // Function:	Classify
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 typename FPlane<T>::LObjectClassification FPlane<T>::Classify(const FBoundBox& BoundBox) const
@@ -133,7 +133,7 @@ typename FPlane<T>::LObjectClassification FPlane<T>::Classify(const FBoundBox& B
 
 // ----------------------------------------------------------------
 // Function:	Classify
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 typename FPlane<T>::LObjectClassification FPlane<T>::Classify(const FVector3<T>* pVertices, int nVertices, T EpsilonCoplanar, T EpsilonCut) const
@@ -176,7 +176,7 @@ typename FPlane<T>::LObjectClassification FPlane<T>::Classify(const FVector3<T>*
 
 // ----------------------------------------------------------------
 // Function:	GetClosestPoint
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 FVector3<T> FPlane<T>::GetClosestPoint(const FVector3<T>& Point) const

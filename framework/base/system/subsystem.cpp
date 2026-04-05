@@ -9,7 +9,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FSubsystem
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FSubsystem::FSubsystem() : m_pSystem(&FSystem::GetInstance())
 {
@@ -18,7 +18,7 @@ FSubsystem::FSubsystem() : m_pSystem(&FSystem::GetInstance())
 
 // ----------------------------------------------------------------
 // Function:	~FSubsystem
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FSubsystem::~FSubsystem()
 {

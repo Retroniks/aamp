@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FPath
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FPath::FPath(const FString& String, LConstruct Method) : m_Path(String)
 {
@@ -35,7 +35,7 @@ FPath::FPath(const FString& String, LConstruct Method) : m_Path(String)
 
 // ----------------------------------------------------------------
 // Function:	Clear
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPath::Clear()
 {
@@ -44,7 +44,7 @@ void FPath::Clear()
 
 // ----------------------------------------------------------------
 // Function:	CleanUp
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPath::CleanUp()
 {
@@ -74,7 +74,7 @@ void FPath::CleanUp()
 
 // ----------------------------------------------------------------
 // Function:	Concatenate
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPath::Concatenate(const FPath& Path)
 {
@@ -92,7 +92,7 @@ void FPath::Concatenate(const FPath& Path)
 
 // ----------------------------------------------------------------
 // Function:	Replace
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FPath::Replace(const FPath& OldPath, const FPath& NewPath)
 {
@@ -101,7 +101,7 @@ bool FPath::Replace(const FPath& OldPath, const FPath& NewPath)
 
 // ----------------------------------------------------------------
 // Function:	MakeLowerCase
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPath::MakeLowerCase()
 {
@@ -110,7 +110,7 @@ void FPath::MakeLowerCase()
 
 // ----------------------------------------------------------------
 // Function:	StripDirectories
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPath::StripDirectories()
 {
@@ -122,7 +122,7 @@ void FPath::StripDirectories()
 
 // ----------------------------------------------------------------
 // Function:	StripFilename
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPath::StripFilename()
 {
@@ -143,7 +143,7 @@ void FPath::StripFilename()
 
 // ----------------------------------------------------------------
 // Function:	StripFileExtension
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPath::StripFileExtension()
 {
@@ -162,7 +162,7 @@ void FPath::StripFileExtension()
 
 // ----------------------------------------------------------------
 // Function:	PopDirectory
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPath::PopDirectory()
 {
@@ -177,7 +177,7 @@ void FPath::PopDirectory()
 
 // ----------------------------------------------------------------
 // Function:	SetFilename
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPath::SetFilename(const FString& Filename)
 {
@@ -189,7 +189,7 @@ void FPath::SetFilename(const FString& Filename)
 
 // ----------------------------------------------------------------
 // Function:	SetFileExtension
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPath::SetFileExtension(const FString& Ext)
 {
@@ -207,7 +207,7 @@ void FPath::SetFileExtension(const FString& Ext)
 
 // ----------------------------------------------------------------
 // Function:	GetFilename
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FPath FPath::GetFilename() const
 {
@@ -219,7 +219,7 @@ FPath FPath::GetFilename() const
 
 // ----------------------------------------------------------------
 // Function:	GetDirectories
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FPath FPath::GetDirectories() const
 {
@@ -233,7 +233,7 @@ FPath FPath::GetDirectories() const
 
 // ----------------------------------------------------------------
 // Function:	GetTail
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FPath FPath::GetTail(int nLevels) const
 {
@@ -247,7 +247,7 @@ FPath FPath::GetTail(int nLevels) const
 
 // ----------------------------------------------------------------
 // Function:	GetFilenameWithoutExtension
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FString FPath::GetFilenameWithoutExtension() const
 {
@@ -262,7 +262,7 @@ FString FPath::GetFilenameWithoutExtension() const
 
 // ----------------------------------------------------------------
 // Function:	GetFileExtensionPtr
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 const char* FPath::GetFileExtensionPtr() const
 {
@@ -278,7 +278,7 @@ const char* FPath::GetFileExtensionPtr() const
 
 // ----------------------------------------------------------------
 // Function:	GetNumDirectories
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FPath::GetNumDirectories() const
 {
@@ -296,7 +296,7 @@ int FPath::GetNumDirectories() const
 
 // ----------------------------------------------------------------
 // Function:	IsRelative
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FPath::IsRelative() const
 {
@@ -305,7 +305,7 @@ bool FPath::IsRelative() const
 
 // ----------------------------------------------------------------
 // Function:	IsAbsolute
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FPath::IsAbsolute() const
 {
@@ -318,7 +318,7 @@ bool FPath::IsAbsolute() const
 
 // ----------------------------------------------------------------
 // Function:	IsFilePath
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FPath::IsFilePath() const
 {
@@ -327,7 +327,7 @@ bool FPath::IsFilePath() const
 
 // ----------------------------------------------------------------
 // Function:	IsDirectoryPath
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FPath::IsDirectoryPath() const
 {
@@ -336,7 +336,7 @@ bool FPath::IsDirectoryPath() const
 
 // ----------------------------------------------------------------
 // Function:	IsNetworkPath
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FPath::IsNetworkPath() const
 {
@@ -348,7 +348,7 @@ bool FPath::IsNetworkPath() const
 
 // ----------------------------------------------------------------
 // Function:	BeginsWithSlash
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FPath::BeginsWithSlash() const
 {
@@ -357,7 +357,7 @@ bool FPath::BeginsWithSlash() const
 
 // ----------------------------------------------------------------
 // Function:	EndsWithSlash
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FPath::EndsWithSlash() const
 {
@@ -366,7 +366,7 @@ bool FPath::EndsWithSlash() const
 
 // ----------------------------------------------------------------
 // Function:	operator +
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FPath FPath::operator + (const FPath& Path) const
 {
@@ -377,7 +377,7 @@ FPath FPath::operator + (const FPath& Path) const
 
 // ----------------------------------------------------------------
 // Function:	CreateDirectoriesOnDisk
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FPath::CreateDirectoriesOnDisk() const
 {

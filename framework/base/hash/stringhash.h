@@ -16,7 +16,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FStringHash
-// Description: 32-bit hashed string
+// Description:	32-bit hashed string
 // ----------------------------------------------------------------
 class FStringHash
 {
@@ -95,7 +95,7 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	FStringHash
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 F_INLINE constexpr FStringHash::FStringHash()
 #ifdef F_STRINGHASH_DEBUG
@@ -107,7 +107,7 @@ F_INLINE constexpr FStringHash::FStringHash()
 
 // ----------------------------------------------------------------
 // Function:	FStringHash
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 F_INLINE constexpr FStringHash::FStringHash(const char* pStr)
 #ifdef F_STRINGHASH_DEBUG
@@ -119,7 +119,7 @@ F_INLINE constexpr FStringHash::FStringHash(const char* pStr)
 
 // ----------------------------------------------------------------
 // Function:	FStringHash
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 F_INLINE constexpr FStringHash::FStringHash(LHashType Hash)
 #ifdef F_STRINGHASH_DEBUG
@@ -131,7 +131,7 @@ F_INLINE constexpr FStringHash::FStringHash(LHashType Hash)
 
 // ----------------------------------------------------------------
 // Function:	FStringHash
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 F_INLINE FStringHash::FStringHash(const FString& Str)
 #ifdef F_STRINGHASH_DEBUG
@@ -143,7 +143,7 @@ F_INLINE FStringHash::FStringHash(const FString& Str)
 
 // ----------------------------------------------------------------
 // Function:	FStringHash
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 F_INLINE FStringHash::FStringHash(const FStaticString& Str)
 #ifdef F_STRINGHASH_DEBUG

@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FUniquePtr
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, typename TDeleter = FDefaultDeleter<T>>
 class FUniquePtr
@@ -56,7 +56,7 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	~FUniquePtr
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, typename TDeleter>
 FUniquePtr<T, TDeleter>::~FUniquePtr()
@@ -67,7 +67,7 @@ FUniquePtr<T, TDeleter>::~FUniquePtr()
 
 // ----------------------------------------------------------------
 // Function:	Reset
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, typename TDeleter>
 void FUniquePtr<T, TDeleter>::Reset(T* p)
@@ -80,7 +80,7 @@ void FUniquePtr<T, TDeleter>::Reset(T* p)
 
 // ----------------------------------------------------------------
 // Function:	Release
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, typename TDeleter>
 T* FUniquePtr<T, TDeleter>::Release()
@@ -90,7 +90,7 @@ T* FUniquePtr<T, TDeleter>::Release()
 
 // ----------------------------------------------------------------
 // Function:	operator =
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, typename TDeleter>
 void FUniquePtr<T, TDeleter>::operator = (const FUniquePtr<T, TDeleter>& Other)
@@ -104,7 +104,7 @@ void FUniquePtr<T, TDeleter>::operator = (const FUniquePtr<T, TDeleter>& Other)
 
 // ----------------------------------------------------------------
 // Function:	operator =
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, typename TDeleter>
 void FUniquePtr<T, TDeleter>::operator = (FUniquePtr<T, TDeleter>&& rOther) noexcept

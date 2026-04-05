@@ -11,7 +11,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FFlagField
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 class FFlagField

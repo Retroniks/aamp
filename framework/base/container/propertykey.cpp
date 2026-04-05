@@ -10,7 +10,7 @@
 /*
 // ----------------------------------------------------------------
 // Function:	FHashKey
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FHashKey::FHashKey(const char* pKey)
 {
@@ -19,7 +19,7 @@ FHashKey::FHashKey(const char* pKey)
 
 // ----------------------------------------------------------------
 // Function:	FHashKey
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FHashKey::FHashKey(const FString& Key)
 {
@@ -29,7 +29,7 @@ FHashKey::FHashKey(const FString& Key)
 
 // ----------------------------------------------------------------
 // Function:	GenerateSequential
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FStringKeyUpper FStringKeyUpper::GenerateSequential(int Index)
 {
@@ -38,7 +38,7 @@ FStringKeyUpper FStringKeyUpper::GenerateSequential(int Index)
 
 // ----------------------------------------------------------------
 // Function:	GenerateSequential
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FStringKey FStringKey::GenerateSequential(int Index)
 {

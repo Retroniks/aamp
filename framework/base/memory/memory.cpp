@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Function:	Alloc
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void* FMemory::Alloc(size_t Size)
 {
@@ -19,7 +19,7 @@ void* FMemory::Alloc(size_t Size)
 
 // ----------------------------------------------------------------
 // Function:	Free
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMemory::Free(void* pPointer)
 {
@@ -28,7 +28,7 @@ void FMemory::Free(void* pPointer)
 
 // ----------------------------------------------------------------
 // Function:	AllocAligned
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void* FMemory::AllocAligned(size_t Size, size_t Alignment)
 {
@@ -41,7 +41,7 @@ void* FMemory::AllocAligned(size_t Size, size_t Alignment)
 
 // ----------------------------------------------------------------
 // Function:	FreeAligned
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMemory::FreeAligned(void* pPointer)
 {
@@ -54,7 +54,7 @@ void FMemory::FreeAligned(void* pPointer)
 
 // ----------------------------------------------------------------
 // Function:	Zero
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMemory::Zero(void* pDest, size_t Size)
 {
@@ -63,7 +63,7 @@ void FMemory::Zero(void* pDest, size_t Size)
 
 // ----------------------------------------------------------------
 // Function:	Fill
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMemory::Fill(void* pDest, size_t Size, uint8 Value)
 {
@@ -72,7 +72,7 @@ void FMemory::Fill(void* pDest, size_t Size, uint8 Value)
 
 // ----------------------------------------------------------------
 // Function:	Copy
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMemory::Copy(void* pDest, const void* pSrc, size_t Size)
 {
@@ -82,7 +82,7 @@ void FMemory::Copy(void* pDest, const void* pSrc, size_t Size)
 
 // ----------------------------------------------------------------
 // Function:	Move
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMemory::Move(void* pDest, const void* pSrc, size_t Size)
 {
@@ -91,7 +91,7 @@ void FMemory::Move(void* pDest, const void* pSrc, size_t Size)
 
 // ----------------------------------------------------------------
 // Function:	Compare
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FMemory::Compare(const void* pPtr0, const void* pPtr1, size_t Size)
 {
@@ -100,7 +100,7 @@ int FMemory::Compare(const void* pPtr0, const void* pPtr1, size_t Size)
 
 // ----------------------------------------------------------------
 // Function:	IsEqual
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FMemory::IsEqual(const void* pPtr0, const void* pPtr1, size_t Size)
 {

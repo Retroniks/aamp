@@ -18,7 +18,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FByteSwapUtil
-// Description: Generic byte swap
+// Description:	Generic byte swap
 // ----------------------------------------------------------------
 template <typename T, int TSIZE>
 class FByteSwapUtil
@@ -37,7 +37,7 @@ public:
 
 // ----------------------------------------------------------------
 // Class:		FByteSwapUtil
-// Description: 8-bit
+// Description:	8-bit
 // ----------------------------------------------------------------
 template <typename T>
 class FByteSwapUtil<T, 1>
@@ -48,7 +48,7 @@ public:
 
 // ----------------------------------------------------------------
 // Class:		FByteSwapUtil
-// Description: 16-bit
+// Description:	16-bit
 // ----------------------------------------------------------------
 template <typename T>
 class FByteSwapUtil<T, 2>
@@ -62,7 +62,7 @@ public:
 
 // ----------------------------------------------------------------
 // Class:		FByteSwapUtil
-// Description: 32-bit
+// Description:	32-bit
 // ----------------------------------------------------------------
 template <typename T>
 class FByteSwapUtil<T, 4>
@@ -76,7 +76,7 @@ public:
 
 // ----------------------------------------------------------------
 // Class:		FByteSwapUtil
-// Description: 64-bit
+// Description:	64-bit
 // ----------------------------------------------------------------
 template <typename T>
 class FByteSwapUtil<T, 8>
@@ -90,7 +90,7 @@ public:
 
 // ----------------------------------------------------------------
 // Namespace:	FCpu
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 namespace FCpu
 {

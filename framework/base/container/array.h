@@ -14,7 +14,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FArray
-// Description: Generic array class
+// Description:	Generic array class
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment = 0>
 class FArray
@@ -165,7 +165,7 @@ protected:
 
 // ----------------------------------------------------------------
 // Function:	FArray
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 FArray<T, TMemAlignment>::FArray()
@@ -179,7 +179,7 @@ FArray<T, TMemAlignment>::FArray()
 
 // ----------------------------------------------------------------
 // Function:	FArray
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 FArray<T, TMemAlignment>::FArray(const FArray<T, TMemAlignment>& Other) : FArray()
@@ -189,7 +189,7 @@ FArray<T, TMemAlignment>::FArray(const FArray<T, TMemAlignment>& Other) : FArray
 
 // ----------------------------------------------------------------
 // Function:	FArray
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 FArray<T, TMemAlignment>::FArray(FArray<T, TMemAlignment>&& rOther) noexcept : FArray()
@@ -199,7 +199,7 @@ FArray<T, TMemAlignment>::FArray(FArray<T, TMemAlignment>&& rOther) noexcept : F
 
 // ----------------------------------------------------------------
 // Function:	FArray
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 FArray<T, TMemAlignment>::FArray(void* pMem, int nBytes, bool bAllowHeapGrow) : FArray()
@@ -209,7 +209,7 @@ FArray<T, TMemAlignment>::FArray(void* pMem, int nBytes, bool bAllowHeapGrow) : 
 
 // ----------------------------------------------------------------
 // Function:	FArray
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 FArray<T, TMemAlignment>::FArray(const std::initializer_list<T>& InitializerList) : FArray()
@@ -219,7 +219,7 @@ FArray<T, TMemAlignment>::FArray(const std::initializer_list<T>& InitializerList
 
 // ----------------------------------------------------------------
 // Function:	~FArray
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 FArray<T, TMemAlignment>::~FArray()
@@ -229,7 +229,7 @@ FArray<T, TMemAlignment>::~FArray()
 
 // ----------------------------------------------------------------
 // Function:	SetUserMemory
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 void FArray<T, TMemAlignment>::SetUserMemory(void* pMem, uint nBytes, bool bAllowHeapGrow)
@@ -244,7 +244,7 @@ void FArray<T, TMemAlignment>::SetUserMemory(void* pMem, uint nBytes, bool bAllo
 
 // ----------------------------------------------------------------
 // Function:	InsertAt
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 void FArray<T, TMemAlignment>::InsertAt(int iIndex, const T& Value)
@@ -276,7 +276,7 @@ void FArray<T, TMemAlignment>::InsertAt(int iIndex, const T& Value)
 
 // ----------------------------------------------------------------
 // Function:	InsertAt
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 void FArray<T, TMemAlignment>::InsertAt(int iIndex, T&& Value)
@@ -308,7 +308,7 @@ void FArray<T, TMemAlignment>::InsertAt(int iIndex, T&& Value)
 
 // ----------------------------------------------------------------
 // Function:	Append
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 F_INLINE void FArray<T, TMemAlignment>::Append(const T* pValues, uint Length)
@@ -319,7 +319,7 @@ F_INLINE void FArray<T, TMemAlignment>::Append(const T* pValues, uint Length)
 
 // ----------------------------------------------------------------
 // Function:	Append
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 F_INLINE void FArray<T, TMemAlignment>::Append(const FArray<T, TMemAlignment>& v)
@@ -329,7 +329,7 @@ F_INLINE void FArray<T, TMemAlignment>::Append(const FArray<T, TMemAlignment>& v
 
 // ----------------------------------------------------------------
 // Function:	Append
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 F_INLINE void FArray<T, TMemAlignment>::Append(const std::initializer_list<T>& InitializerList)
@@ -340,7 +340,7 @@ F_INLINE void FArray<T, TMemAlignment>::Append(const std::initializer_list<T>& I
 
 // ----------------------------------------------------------------
 // Function:	PushBack
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 F_INLINE int FArray<T, TMemAlignment>::PushBack(const T& Value)
@@ -351,7 +351,7 @@ F_INLINE int FArray<T, TMemAlignment>::PushBack(const T& Value)
 
 // ----------------------------------------------------------------
 // Function:	PushBack
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 F_INLINE int FArray<T, TMemAlignment>::PushBack(T&& Value)
@@ -363,7 +363,7 @@ F_INLINE int FArray<T, TMemAlignment>::PushBack(T&& Value)
 
 // ----------------------------------------------------------------
 // Function:	RemoveAt
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 void FArray<T, TMemAlignment>::RemoveAt(int iIndex)
@@ -378,7 +378,7 @@ void FArray<T, TMemAlignment>::RemoveAt(int iIndex)
 
 // ----------------------------------------------------------------
 // Function:	RemoveAtSwap
-// Description: O(1) erase. Does not preserve order!
+// Description:	O(1) erase. Does not preserve order!
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 void FArray<T, TMemAlignment>::RemoveAtSwap(int iIndex)
@@ -393,7 +393,7 @@ void FArray<T, TMemAlignment>::RemoveAtSwap(int iIndex)
 
 // ----------------------------------------------------------------
 // Function:	Remove
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 bool FArray<T, TMemAlignment>::Remove(const T& Elem)
@@ -412,7 +412,7 @@ bool FArray<T, TMemAlignment>::Remove(const T& Elem)
 
 // ----------------------------------------------------------------
 // Function:	RemoveSwap
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 bool FArray<T, TMemAlignment>::RemoveSwap(const T& Elem)
@@ -431,7 +431,7 @@ bool FArray<T, TMemAlignment>::RemoveSwap(const T& Elem)
 
 // ----------------------------------------------------------------
 // Function:	PopBack
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 F_INLINE T FArray<T, TMemAlignment>::PopBack()
@@ -444,7 +444,7 @@ F_INLINE T FArray<T, TMemAlignment>::PopBack()
 
 // ----------------------------------------------------------------
 // Function:	Clear
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 F_INLINE void FArray<T, TMemAlignment>::Clear()
@@ -455,7 +455,7 @@ F_INLINE void FArray<T, TMemAlignment>::Clear()
 
 // ----------------------------------------------------------------
 // Function:	ClearAndDeallocate
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 F_INLINE void FArray<T, TMemAlignment>::ClearAndDeallocate()
@@ -466,7 +466,7 @@ F_INLINE void FArray<T, TMemAlignment>::ClearAndDeallocate()
 
 // ----------------------------------------------------------------
 // Function:	OptimizeCapacity
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 F_INLINE void FArray<T, TMemAlignment>::OptimizeCapacity()
@@ -476,7 +476,7 @@ F_INLINE void FArray<T, TMemAlignment>::OptimizeCapacity()
 
 // ----------------------------------------------------------------
 // Function:	SetMemoryZero
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 F_INLINE void FArray<T, TMemAlignment>::SetMemoryZero()
@@ -489,7 +489,7 @@ F_INLINE void FArray<T, TMemAlignment>::SetMemoryZero()
 
 // ----------------------------------------------------------------
 // Function:	SetNum
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 void FArray<T, TMemAlignment>::SetNum(int Num, const T& DefaultValue)
@@ -504,7 +504,7 @@ void FArray<T, TMemAlignment>::SetNum(int Num, const T& DefaultValue)
 
 // ----------------------------------------------------------------
 // Function:	Expand
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 F_INLINE void FArray<T, TMemAlignment>::Expand(int n, const T& DefaultValue)
@@ -516,7 +516,7 @@ F_INLINE void FArray<T, TMemAlignment>::Expand(int n, const T& DefaultValue)
 
 // ----------------------------------------------------------------
 // Function:	Shrink
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 F_INLINE void FArray<T, TMemAlignment>::Shrink(int n)
@@ -528,7 +528,7 @@ F_INLINE void FArray<T, TMemAlignment>::Shrink(int n)
 
 // ----------------------------------------------------------------
 // Function:	Reserve
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 F_INLINE void FArray<T, TMemAlignment>::Reserve(int Capacity)
@@ -538,7 +538,7 @@ F_INLINE void FArray<T, TMemAlignment>::Reserve(int Capacity)
 
 // ----------------------------------------------------------------
 // Function:	Find
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 FValidatedIndex FArray<T, TMemAlignment>::Find(const T& v) const
@@ -554,7 +554,7 @@ FValidatedIndex FArray<T, TMemAlignment>::Find(const T& v) const
 
 // ----------------------------------------------------------------
 // Function:	Swap
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 F_INLINE void FArray<T, TMemAlignment>::Swap(int i0, int i1)
@@ -567,7 +567,7 @@ F_INLINE void FArray<T, TMemAlignment>::Swap(int i0, int i1)
 
 // ----------------------------------------------------------------
 // Function:	Sort
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 void FArray<T, TMemAlignment>::Sort()
@@ -577,7 +577,7 @@ void FArray<T, TMemAlignment>::Sort()
 
 // ----------------------------------------------------------------
 // Function:	Sort
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 void FArray<T, TMemAlignment>::Sort(bool (*pfnLessThan)(const T&, const T&, void*), void* pContext)
@@ -587,7 +587,7 @@ void FArray<T, TMemAlignment>::Sort(bool (*pfnLessThan)(const T&, const T&, void
 
 // ----------------------------------------------------------------
 // Function:	BinarySearch
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 bool FArray<T, TMemAlignment>::BinarySearch(const T& Value, uint* piIndex) const
@@ -615,7 +615,7 @@ bool FArray<T, TMemAlignment>::BinarySearch(const T& Value, uint* piIndex) const
 
 // ----------------------------------------------------------------
 // Function:	GetFirst
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 F_INLINE T& FArray<T, TMemAlignment>::GetFirst()
@@ -626,7 +626,7 @@ F_INLINE T& FArray<T, TMemAlignment>::GetFirst()
 
 // ----------------------------------------------------------------
 // Function:	GetFirst
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 F_INLINE const T& FArray<T, TMemAlignment>::GetFirst() const
@@ -637,7 +637,7 @@ F_INLINE const T& FArray<T, TMemAlignment>::GetFirst() const
 
 // ----------------------------------------------------------------
 // Function:	GetLast
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 F_INLINE T& FArray<T, TMemAlignment>::GetLast()
@@ -648,7 +648,7 @@ F_INLINE T& FArray<T, TMemAlignment>::GetLast()
 
 // ----------------------------------------------------------------
 // Function:	GetLast
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 F_INLINE const T& FArray<T, TMemAlignment>::GetLast() const
@@ -659,7 +659,7 @@ F_INLINE const T& FArray<T, TMemAlignment>::GetLast() const
 
 // ----------------------------------------------------------------
 // Function:	operator =
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 void FArray<T, TMemAlignment>::operator = (const FArray<T, TMemAlignment>& Other) noexcept
@@ -673,7 +673,7 @@ void FArray<T, TMemAlignment>::operator = (const FArray<T, TMemAlignment>& Other
 
 // ----------------------------------------------------------------
 // Function:	operator =
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 void FArray<T, TMemAlignment>::operator = (FArray<T, TMemAlignment>&& rOther) noexcept
@@ -705,7 +705,7 @@ void FArray<T, TMemAlignment>::operator = (FArray<T, TMemAlignment>&& rOther) no
 
 // ----------------------------------------------------------------
 // Function:	operator ==
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 bool FArray<T, TMemAlignment>::operator == (const FArray<T, TMemAlignment>& v) const
@@ -724,7 +724,7 @@ bool FArray<T, TMemAlignment>::operator == (const FArray<T, TMemAlignment>& v) c
 
 // ----------------------------------------------------------------
 // Function:	operator []
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 F_INLINE T& FArray<T, TMemAlignment>::operator [] (int i)
@@ -735,7 +735,7 @@ F_INLINE T& FArray<T, TMemAlignment>::operator [] (int i)
 
 // ----------------------------------------------------------------
 // Function:	operator []
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 F_INLINE const T& FArray<T, TMemAlignment>::operator [] (int i) const
@@ -746,7 +746,7 @@ F_INLINE const T& FArray<T, TMemAlignment>::operator [] (int i) const
 
 // ----------------------------------------------------------------
 // Function:	QuickSort
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 void FArray<T, TMemAlignment>::QuickSort(int i0, int i1, bool (*pfnLessThan)(const T&, const T&, void*), void* pContext)
@@ -799,7 +799,7 @@ void FArray<T, TMemAlignment>::QuickSort(int i0, int i1, bool (*pfnLessThan)(con
 
 // ----------------------------------------------------------------
 // Function:	InternalExpand
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 F_INLINE void FArray<T, TMemAlignment>::InternalExpand(uint n)
@@ -816,7 +816,7 @@ F_INLINE void FArray<T, TMemAlignment>::InternalExpand(uint n)
 
 // ----------------------------------------------------------------
 // Function:	InternalShrink
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 F_INLINE void FArray<T, TMemAlignment>::InternalShrink(uint n)
@@ -827,7 +827,7 @@ F_INLINE void FArray<T, TMemAlignment>::InternalShrink(uint n)
 
 // ----------------------------------------------------------------
 // Function:	InternalAllocate
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 void FArray<T, TMemAlignment>::InternalAllocate(uint Capacity, bool bAllowShrink)
@@ -877,7 +877,7 @@ void FArray<T, TMemAlignment>::InternalAllocate(uint Capacity, bool bAllowShrink
 
 // ----------------------------------------------------------------
 // Function:	InternalDeallocate
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 void FArray<T, TMemAlignment>::InternalDeallocate()
@@ -898,7 +898,7 @@ void FArray<T, TMemAlignment>::InternalDeallocate()
 
 // ----------------------------------------------------------------
 // Function:	CopyConstruct
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 F_INLINE void FArray<T, TMemAlignment>::CopyConstruct(T& rDst, const T& Src)
@@ -911,7 +911,7 @@ F_INLINE void FArray<T, TMemAlignment>::CopyConstruct(T& rDst, const T& Src)
 
 // ----------------------------------------------------------------
 // Function:	MoveConstruct
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 F_INLINE void FArray<T, TMemAlignment>::MoveConstruct(T& rDst, T& rSrc)
@@ -924,7 +924,7 @@ F_INLINE void FArray<T, TMemAlignment>::MoveConstruct(T& rDst, T& rSrc)
 
 // ----------------------------------------------------------------
 // Function:	CopyConstructRange
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 F_INLINE void FArray<T, TMemAlignment>::CopyConstructRange(T* pPtr, int iStart, int iEnd, const T& Value)
@@ -943,7 +943,7 @@ F_INLINE void FArray<T, TMemAlignment>::CopyConstructRange(T* pPtr, int iStart, 
 
 // ----------------------------------------------------------------
 // Function:	CopyConstructRange
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 F_INLINE void FArray<T, TMemAlignment>::CopyConstructRange(T* pPtr, int iStart, int iEnd, const T* pValues)
@@ -961,7 +961,7 @@ F_INLINE void FArray<T, TMemAlignment>::CopyConstructRange(T* pPtr, int iStart, 
 
 // ----------------------------------------------------------------
 // Function:	Destruct
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 F_INLINE void FArray<T, TMemAlignment>::Destruct(T& rValues)
@@ -972,7 +972,7 @@ F_INLINE void FArray<T, TMemAlignment>::Destruct(T& rValues)
 
 // ----------------------------------------------------------------
 // Function:	Destruct
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
 F_INLINE void FArray<T, TMemAlignment>::DestructRange(T* pValues, int iStart, int iEnd)
@@ -988,7 +988,7 @@ F_INLINE void FArray<T, TMemAlignment>::DestructRange(T* pValues, int iStart, in
 
 // ----------------------------------------------------------------
 // Class:		FArrayInplace
-// Description: Array using inplace memory (stack)
+// Description:	Array using inplace memory (stack)
 // ----------------------------------------------------------------
 template <typename T, int TCapacity, bool THeapGrow = false>
 class FArrayInplace : public FArray<T>
@@ -1013,7 +1013,7 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	FArrayInplace
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, int TCapacity, bool THeapGrow>
 F_INLINE FArrayInplace<T, TCapacity, THeapGrow>::FArrayInplace(const FArrayInplace<T, TCapacity, THeapGrow>& Other)
@@ -1024,7 +1024,7 @@ F_INLINE FArrayInplace<T, TCapacity, THeapGrow>::FArrayInplace(const FArrayInpla
 
 // ----------------------------------------------------------------
 // Function:	FArrayInplace
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, int TCapacity, bool THeapGrow>
 F_INLINE FArrayInplace<T, TCapacity, THeapGrow>::FArrayInplace(FArrayInplace<T, TCapacity, THeapGrow>&& rOther) noexcept
@@ -1035,7 +1035,7 @@ F_INLINE FArrayInplace<T, TCapacity, THeapGrow>::FArrayInplace(FArrayInplace<T, 
 
 // ----------------------------------------------------------------
 // Function:	FArrayInplace
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, int TCapacity, bool THeapGrow>
 F_INLINE FArrayInplace<T, TCapacity, THeapGrow>::FArrayInplace(const std::initializer_list<T>& InitializerList)
@@ -1048,7 +1048,7 @@ F_INLINE FArrayInplace<T, TCapacity, THeapGrow>::FArrayInplace(const std::initia
 
 // ----------------------------------------------------------------
 // Class:		FFixedArray
-// Description: Array with fixed size. I don't like this, remove!
+// Description:	Array with fixed size. I don't like this, remove!
 // ----------------------------------------------------------------
 template <typename T>
 class FFixedArray

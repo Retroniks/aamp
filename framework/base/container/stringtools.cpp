@@ -22,7 +22,7 @@
 
 // ----------------------------------------------------------------
 // Function:	IsPrint
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FStringTools::IsPrint(char Char)
 {
@@ -31,7 +31,7 @@ bool FStringTools::IsPrint(char Char)
 
 // ----------------------------------------------------------------
 // Function:	IsGraph
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FStringTools::IsGraph(char Char)
 {
@@ -40,7 +40,7 @@ bool FStringTools::IsGraph(char Char)
 
 // ----------------------------------------------------------------
 // Function:	IsSpace
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FStringTools::IsSpace(char Char)
 {
@@ -49,7 +49,7 @@ bool FStringTools::IsSpace(char Char)
 
 // ----------------------------------------------------------------
 // Function:	IsAlpha
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FStringTools::IsAlpha(char Char)
 {
@@ -58,7 +58,7 @@ bool FStringTools::IsAlpha(char Char)
 
 // ----------------------------------------------------------------
 // Function:	IsNumeric
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FStringTools::IsNumeric(char Char)
 {
@@ -67,7 +67,7 @@ bool FStringTools::IsNumeric(char Char)
 
 // ----------------------------------------------------------------
 // Function:	IsAlphanumeric
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FStringTools::IsAlphanumeric(char Char)
 {
@@ -76,7 +76,7 @@ bool FStringTools::IsAlphanumeric(char Char)
 
 // ----------------------------------------------------------------
 // Function:	IsUpper
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FStringTools::IsUpper(char Char)
 {
@@ -85,7 +85,7 @@ bool FStringTools::IsUpper(char Char)
 
 // ----------------------------------------------------------------
 // Function:	IsLower
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FStringTools::IsLower(char Char)
 {
@@ -94,7 +94,7 @@ bool FStringTools::IsLower(char Char)
 
 // ----------------------------------------------------------------
 // Function:	ToUpper
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 char FStringTools::ToUpper(char Char)
 {
@@ -103,7 +103,7 @@ char FStringTools::ToUpper(char Char)
 
 // ----------------------------------------------------------------
 // Function:	ToLower
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 char FStringTools::ToLower(char Char)
 {
@@ -112,7 +112,7 @@ char FStringTools::ToLower(char Char)
 
 // ----------------------------------------------------------------
 // Function:	ParseInt32
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int32 FStringTools::ParseInt32(const char* pStr)
 {
@@ -121,7 +121,7 @@ int32 FStringTools::ParseInt32(const char* pStr)
 
 // ----------------------------------------------------------------
 // Function:	ParseInt64
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int64 FStringTools::ParseInt64(const char* pStr)
 {
@@ -130,7 +130,7 @@ int64 FStringTools::ParseInt64(const char* pStr)
 
 // ----------------------------------------------------------------
 // Function:	ParseBool
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FStringTools::ParseBool(const char* pStr)
 {
@@ -149,7 +149,7 @@ bool FStringTools::ParseBool(const char* pStr)
 
 // ----------------------------------------------------------------
 // Function:	ParseFloat32
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 float32 FStringTools::ParseFloat32(const char* pStr)
 {
@@ -158,7 +158,7 @@ float32 FStringTools::ParseFloat32(const char* pStr)
 
 // ----------------------------------------------------------------
 // Function:	ParseFloat64
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 float64 FStringTools::ParseFloat64(const char* pStr)
 {
@@ -167,7 +167,7 @@ float64 FStringTools::ParseFloat64(const char* pStr)
 
 // ----------------------------------------------------------------
 // Function:	Copy
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FStringTools::Copy(char* pDest, const char* pSrc, int BufferSize)
 {
@@ -176,7 +176,7 @@ void FStringTools::Copy(char* pDest, const char* pSrc, int BufferSize)
 
 // ----------------------------------------------------------------
 // Function:	Concat
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FStringTools::Concat(char* pDest, const char* pSrc, int BufferSize)
 {
@@ -185,7 +185,7 @@ void FStringTools::Concat(char* pDest, const char* pSrc, int BufferSize)
 
 // ----------------------------------------------------------------
 // Function:	Find
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FStringTools::Find(const char* pStr, char ToFind)
 {
@@ -199,7 +199,7 @@ int FStringTools::Find(const char* pStr, char ToFind)
 
 // ----------------------------------------------------------------
 // Function:	Find
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FStringTools::Find(const char* pStr, const char* pToFind)
 {
@@ -213,7 +213,7 @@ int FStringTools::Find(const char* pStr, const char* pToFind)
 
 // ----------------------------------------------------------------
 // Function:	FindReverse
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FStringTools::FindReverse(const char* pStr, char ToFind)
 {
@@ -227,7 +227,7 @@ int FStringTools::FindReverse(const char* pStr, char ToFind)
 
 // ----------------------------------------------------------------
 // Function:	Length
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FStringTools::Length(const char* pSrc)
 {
@@ -236,7 +236,7 @@ int FStringTools::Length(const char* pSrc)
 
 // ----------------------------------------------------------------
 // Function:	Compare
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FStringTools::Compare(const char* pStr0, const char* pStr1)
 {
@@ -245,7 +245,7 @@ int FStringTools::Compare(const char* pStr0, const char* pStr1)
 
 // ----------------------------------------------------------------
 // Function:	Compare
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FStringTools::Compare(const char* pStr0, const char* pStr1, int Max)
 {
@@ -254,7 +254,7 @@ int FStringTools::Compare(const char* pStr0, const char* pStr1, int Max)
 
 // ----------------------------------------------------------------
 // Function:	CompareCaseInsensitive
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FStringTools::CompareCaseInsensitive(const char* pStr0, const char* pStr1)
 {
@@ -263,7 +263,7 @@ int FStringTools::CompareCaseInsensitive(const char* pStr0, const char* pStr1)
 
 // ----------------------------------------------------------------
 // Function:	CompareCaseInsensitive
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FStringTools::CompareCaseInsensitive(const char* pStr0, const char* pStr1, int Max)
 {
@@ -272,7 +272,7 @@ int FStringTools::CompareCaseInsensitive(const char* pStr0, const char* pStr1, i
 
 // ----------------------------------------------------------------
 // Function:	Format
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FStringTools::Format(char* pDest, int BufferSize, const char* pFormat, ...)
 {
@@ -285,7 +285,7 @@ int FStringTools::Format(char* pDest, int BufferSize, const char* pFormat, ...)
 
 // ----------------------------------------------------------------
 // Function:	FormatArgList
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FStringTools::FormatArgList(char* pDest, int BufferSize, const char* pFormat, va_list ArgList)
 {
@@ -294,7 +294,7 @@ int FStringTools::FormatArgList(char* pDest, int BufferSize, const char* pFormat
 
 // ----------------------------------------------------------------
 // Function:	Parse
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FStringTools::Parse(const char* pStr, const char* pFormat, ...)
 {
@@ -307,7 +307,7 @@ int FStringTools::Parse(const char* pStr, const char* pFormat, ...)
 
 // ----------------------------------------------------------------
 // Function:	ParseArgList
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FStringTools::ParseArgList(const char* pStr, const char* pFormat, va_list ArgList)
 {
@@ -316,7 +316,7 @@ int FStringTools::ParseArgList(const char* pStr, const char* pFormat, va_list Ar
 
 // ----------------------------------------------------------------
 // Function:	FormatThousands
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FString FStringTools::FormatThousands(int64 Number, char ThousandsSymbol)
 {
@@ -340,7 +340,7 @@ FString FStringTools::FormatThousands(int64 Number, char ThousandsSymbol)
 
 // ----------------------------------------------------------------
 // Function:	FormatSizeAutomatic
-// Description: Format bytes into kibi, mibi and gibi-bytes
+// Description:	Format bytes into kibi, mibi and gibi-bytes
 // ----------------------------------------------------------------
 FString FStringTools::FormatSizeAutomatic(uint64 Bytes)
 {
@@ -362,7 +362,7 @@ FString FStringTools::FormatSizeAutomatic(uint64 Bytes)
 
 // ----------------------------------------------------------------
 // Function:	FormatDurationAutomatic
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FString FStringTools::FormatDurationAutomatic(const FDuration& ElapsedTime)
 {
@@ -391,7 +391,7 @@ FString FStringTools::FormatDurationAutomatic(const FDuration& ElapsedTime)
 
 // ----------------------------------------------------------------
 // Function:	ExpandEnvironmentVariables
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FString FStringTools::ExpandEnvironmentVariables(const FString& In)
 {
@@ -423,7 +423,7 @@ FString FStringTools::ExpandEnvironmentVariables(const FString& In)
 
 // ----------------------------------------------------------------
 // Function:	MatchWildcards
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FStringTools::MatchWildcards(const char* pString, const char* pPattern)
 {

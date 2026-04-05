@@ -11,7 +11,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FMemoryAllocatorLinear
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FMemoryAllocatorLinear
 {
@@ -61,7 +61,7 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	New
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 T* FMemoryAllocatorLinear::New(size_t Alignment)
@@ -72,7 +72,7 @@ T* FMemoryAllocatorLinear::New(size_t Alignment)
 
 // ----------------------------------------------------------------
 // Function:	Delete
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 void FMemoryAllocatorLinear::Delete(T* pObj)

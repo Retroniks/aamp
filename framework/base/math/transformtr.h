@@ -12,7 +12,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FTransformTR
-// Description: Represents the position and orientation of a 3D object
+// Description:	Represents the position and orientation of a 3D object
 // ----------------------------------------------------------------
 template <typename T>
 class FTransformTR
@@ -81,7 +81,7 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	FTransformTR
-// Description: Construct identity transform
+// Description:	Construct identity transform
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE constexpr FTransformTR<T>::FTransformTR()
@@ -92,7 +92,7 @@ F_INLINE constexpr FTransformTR<T>::FTransformTR()
 
 // ----------------------------------------------------------------
 // Function:	FTransformTR
-// Description: Construct from position only
+// Description:	Construct from position only
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE constexpr FTransformTR<T>::FTransformTR(const FVector4<T>& Position)
@@ -103,7 +103,7 @@ F_INLINE constexpr FTransformTR<T>::FTransformTR(const FVector4<T>& Position)
 
 // ----------------------------------------------------------------
 // Function:	FTransformTR
-// Description: Construct from orientation only
+// Description:	Construct from orientation only
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE constexpr FTransformTR<T>::FTransformTR(const FQuaternion<T>& Orientation)
@@ -114,7 +114,7 @@ F_INLINE constexpr FTransformTR<T>::FTransformTR(const FQuaternion<T>& Orientati
 
 // ----------------------------------------------------------------
 // Function:	FTransformTR
-// Description: Construct from position and orientation
+// Description:	Construct from position and orientation
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE constexpr FTransformTR<T>::FTransformTR(const FVector4<T>& Position, const FQuaternion<T>& Orientation)
@@ -125,7 +125,7 @@ F_INLINE constexpr FTransformTR<T>::FTransformTR(const FVector4<T>& Position, co
 
 // ----------------------------------------------------------------
 // Function:	FTransformTR
-// Description: Construct from a 4x4 matrix (must be orthonormal rotation + translation)
+// Description:	Construct from a 4x4 matrix (must be orthonormal rotation + translation)
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FTransformTR<T>::FTransformTR(const FMatrix4x4<T>& Matrix)
@@ -135,7 +135,7 @@ F_INLINE FTransformTR<T>::FTransformTR(const FMatrix4x4<T>& Matrix)
 
 // ----------------------------------------------------------------
 // Function:	FTransformTR
-// Description: Copy constructor
+// Description:	Copy constructor
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE constexpr FTransformTR<T>::FTransformTR(const FTransformTR<T>& Other)
@@ -146,7 +146,7 @@ F_INLINE constexpr FTransformTR<T>::FTransformTR(const FTransformTR<T>& Other)
 
 // ----------------------------------------------------------------
 // Function:	operator =
-// Description: Assignment
+// Description:	Assignment
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE const FTransformTR<T>& FTransformTR<T>::operator = (const FTransformTR<T>& Other)
@@ -158,10 +158,10 @@ F_INLINE const FTransformTR<T>& FTransformTR<T>::operator = (const FTransformTR<
 
 // ----------------------------------------------------------------
 // Function:	operator *
-// Description: Compose two transforms.
-//              Result = this * Other applies Other first, then this.
-//              Position: this.Pos + this.Rot * Other.Pos
-//              Orientation: this.Rot * Other.Rot
+// Description:	Compose two transforms.
+//				Result = this * Other applies Other first, then this.
+//				Position: this.Pos + this.Rot * Other.Pos
+//				Orientation: this.Rot * Other.Rot
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FTransformTR<T> FTransformTR<T>::operator * (const FTransformTR<T>& Other) const
@@ -180,7 +180,7 @@ F_INLINE FTransformTR<T> FTransformTR<T>::operator * (const FTransformTR<T>& Oth
 
 // ----------------------------------------------------------------
 // Function:	operator *=
-// Description: Compose and assign
+// Description:	Compose and assign
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE void FTransformTR<T>::operator *= (const FTransformTR<T>& Other)
@@ -192,7 +192,7 @@ F_INLINE void FTransformTR<T>::operator *= (const FTransformTR<T>& Other)
 
 // ----------------------------------------------------------------
 // Function:	operator ==
-// Description: Compare equality
+// Description:	Compare equality
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE bool FTransformTR<T>::operator == (const FTransformTR<T>& Other) const
@@ -202,7 +202,7 @@ F_INLINE bool FTransformTR<T>::operator == (const FTransformTR<T>& Other) const
 
 // ----------------------------------------------------------------
 // Function:	operator !=
-// Description: Compare inequality
+// Description:	Compare inequality
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE bool FTransformTR<T>::operator != (const FTransformTR<T>& Other) const
@@ -212,7 +212,7 @@ F_INLINE bool FTransformTR<T>::operator != (const FTransformTR<T>& Other) const
 
 // ----------------------------------------------------------------
 // Function:	TransformPoint
-// Description: Rotate then translate a point
+// Description:	Rotate then translate a point
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector4<T> FTransformTR<T>::TransformPoint(const FVector4<T>& Point) const
@@ -228,7 +228,7 @@ F_INLINE FVector4<T> FTransformTR<T>::TransformPoint(const FVector4<T>& Point) c
 
 // ----------------------------------------------------------------
 // Function:	TransformDirection
-// Description: Rotate a direction (no translation applied)
+// Description:	Rotate a direction (no translation applied)
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector4<T> FTransformTR<T>::TransformDirection(const FVector4<T>& Direction) const
@@ -238,7 +238,7 @@ F_INLINE FVector4<T> FTransformTR<T>::TransformDirection(const FVector4<T>& Dire
 
 // ----------------------------------------------------------------
 // Function:	ToMatrix
-// Description: Convert transform to a 4x4 column-major matrix
+// Description:	Convert transform to a 4x4 column-major matrix
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FMatrix4x4<T> FTransformTR<T>::ToMatrix() const
@@ -272,7 +272,7 @@ F_INLINE FMatrix4x4<T> FTransformTR<T>::ToMatrix() const
 
 // ----------------------------------------------------------------
 // Function:	ConstructIdentity
-// Description: Returns an identity transform
+// Description:	Returns an identity transform
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE constexpr FTransformTR<T> FTransformTR<T>::ConstructIdentity()
@@ -282,8 +282,8 @@ F_INLINE constexpr FTransformTR<T> FTransformTR<T>::ConstructIdentity()
 
 // ----------------------------------------------------------------
 // Function:	ConstructFromMatrix
-// Description: Extracts position and orientation from a 4x4 matrix.
-//              The upper-left 3x3 must be orthonormal (rotation only).
+// Description:	Extracts position and orientation from a 4x4 matrix.
+//				The upper-left 3x3 must be orthonormal (rotation only).
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FTransformTR<T> FTransformTR<T>::ConstructFromMatrix(const FMatrix4x4<T>& Matrix)
@@ -296,9 +296,9 @@ F_INLINE FTransformTR<T> FTransformTR<T>::ConstructFromMatrix(const FMatrix4x4<T
 
 // ----------------------------------------------------------------
 // Function:	Inverse
-// Description: Returns the inverse transform:
-//              InvRot = Conjugate(Rot)
-//              InvPos = -(InvRot * Pos)
+// Description:	Returns the inverse transform:
+//				InvRot = Conjugate(Rot)
+//				InvPos = -(InvRot * Pos)
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FTransformTR<T> FTransformTR<T>::Inverse(const FTransformTR<T>& Transform)
@@ -310,7 +310,7 @@ F_INLINE FTransformTR<T> FTransformTR<T>::Inverse(const FTransformTR<T>& Transfo
 
 // ----------------------------------------------------------------
 // Function:	Lerp
-// Description: Linearly interpolates position and spherically interpolates orientation
+// Description:	Linearly interpolates position and spherically interpolates orientation
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FTransformTR<T> FTransformTR<T>::Lerp(const FTransformTR<T>& A, const FTransformTR<T>& B, T t)
@@ -327,7 +327,7 @@ F_INLINE FTransformTR<T> FTransformTR<T>::Lerp(const FTransformTR<T>& A, const F
 
 // ----------------------------------------------------------------
 // Function:	GetRightAxis
-// Description: Returns the local X-axis (right vector)
+// Description:	Returns the local X-axis (right vector)
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector4<T> FTransformTR<T>::GetRightAxis() const
@@ -337,7 +337,7 @@ F_INLINE FVector4<T> FTransformTR<T>::GetRightAxis() const
 
 // ----------------------------------------------------------------
 // Function:	GetUpAxis
-// Description: Returns the local Y-axis (up vector)
+// Description:	Returns the local Y-axis (up vector)
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector4<T> FTransformTR<T>::GetUpAxis() const
@@ -347,7 +347,7 @@ F_INLINE FVector4<T> FTransformTR<T>::GetUpAxis() const
 
 // ----------------------------------------------------------------
 // Function:	GetForwardAxis
-// Description: Returns the local Z-axis (forward vector)
+// Description:	Returns the local Z-axis (forward vector)
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector4<T> FTransformTR<T>::GetForwardAxis() const
@@ -361,7 +361,7 @@ F_INLINE FVector4<T> FTransformTR<T>::GetForwardAxis() const
 
 // ----------------------------------------------------------------
 // Function:	operator *
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <>
 F_INLINE FTransformTR<float32> FTransformTR<float32>::operator * (const FTransformTR<float32>& Other) const
@@ -375,7 +375,7 @@ F_INLINE FTransformTR<float32> FTransformTR<float32>::operator * (const FTransfo
 
 // ----------------------------------------------------------------
 // Function:	operator *=
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <>
 F_INLINE void FTransformTR<float32>::operator *= (const FTransformTR<float32>& Other)
@@ -387,7 +387,7 @@ F_INLINE void FTransformTR<float32>::operator *= (const FTransformTR<float32>& O
 
 // ----------------------------------------------------------------
 // Function:	TransformPoint
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <>
 F_INLINE FVector4<float32> FTransformTR<float32>::TransformPoint(const FVector4<float32>& Point) const
@@ -399,7 +399,7 @@ F_INLINE FVector4<float32> FTransformTR<float32>::TransformPoint(const FVector4<
 
 // ----------------------------------------------------------------
 // Function:	Lerp
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <>
 F_INLINE FTransformTR<float32> FTransformTR<float32>::Lerp(const FTransformTR<float32>& A, const FTransformTR<float32>& B, float32 t)
@@ -412,7 +412,7 @@ F_INLINE FTransformTR<float32> FTransformTR<float32>::Lerp(const FTransformTR<fl
 
 // ----------------------------------------------------------------
 // Function:	ToMatrix
-// Description: SIMD-optimized conversion to 4x4 column-major matrix.
+// Description:	SIMD-optimized conversion to 4x4 column-major matrix.
 // ----------------------------------------------------------------
 template <>
 F_INLINE FMatrix4x4<float32> FTransformTR<float32>::ToMatrix() const
@@ -442,29 +442,28 @@ F_INLINE FMatrix4x4<float32> FTransformTR<float32>::ToMatrix() const
 	const v128 CH = v128::ConcatHigh(SumD, DifD);
 
 	// DiagProds = (xx, yy, zz, 0)
-	const v128 DiagProds = v128::ReplaceW(
-		v128::Select<0,0,1,0>(v128::Select<0,1,0,0>(Qx2, Qy2), Qz2), Zero);
+	const v128 DiagProds = v128::ReplaceW(v128::Select<0,0,1,0>(v128::Select<0,1,0,0>(Qx2, Qy2), Qz2), Zero);
 
 	// DiagSums = (yy+zz, xx+zz, xx+yy, 0),  DiagOnes = (1-yy-zz, 1-xx-zz, 1-xx-yy, 1)
-	const v128 ShufA    = v128::ReplaceW(v128::Shuffle1<1,0,0,0>(DiagProds), Zero);
-	const v128 ShufB    = v128::ReplaceW(v128::Shuffle1<2,2,1,0>(DiagProds), Zero);
+	const v128 ShufA = v128::ReplaceW(v128::Shuffle1<1,0,0,0>(DiagProds), Zero);
+	const v128 ShufB = v128::ReplaceW(v128::Shuffle1<2,2,1,0>(DiagProds), Zero);
 	const v128 DiagSums = v128::Add(ShufA, ShufB);
 	const v128 DiagOnes = v128::Sub(One, DiagSums);
 
 	// Col0 = (1-yy-zz, xy+wz, xz-wy, 0)
 	const v128 C0_base = v128::ReplaceW(v128::Shuffle1<0,0,3,0>(CL), Zero);
-	const v128 Col0    = v128::Select<1,0,0,0>(C0_base, DiagOnes);
+	const v128 Col0 = v128::Select<1,0,0,0>(C0_base, DiagOnes);
 
 	// Col1 = (xy-wz, 1-xx-zz, yz+wx, 0)
 	const v128 C1_base = v128::ReplaceW(v128::Shuffle2<2,2,0,0>(CL, CH), Zero);
-	const v128 Col1    = v128::Select<0,1,0,0>(C1_base, DiagOnes);
+	const v128 Col1 = v128::Select<0,1,0,0>(C1_base, DiagOnes);
 
 	// Col2 = (xz+wy, yz-wx, 1-xx-yy, 0)
-	const v128 C2_S1  = v128::Shuffle1<1,1,1,0>(CL);
-	const v128 C2_S2  = v128::Shuffle1<2,2,2,0>(CH);
-	const v128 C2_AB  = v128::Select<0,1,0,0>(C2_S1, C2_S2);
+	const v128 C2_S1 = v128::Shuffle1<1,1,1,0>(CL);
+	const v128 C2_S2 = v128::Shuffle1<2,2,2,0>(CH);
+	const v128 C2_AB = v128::Select<0,1,0,0>(C2_S1, C2_S2);
 	const v128 C2_fix = v128::Select<0,0,1,0>(C2_AB, DiagOnes);
-	const v128 Col2   = v128::ReplaceW(C2_fix, Zero);
+	const v128 Col2 = v128::ReplaceW(C2_fix, Zero);
 
 	return FMatrix4x4<float32>(Col0, Col1, Col2, m_Position.v);
 }

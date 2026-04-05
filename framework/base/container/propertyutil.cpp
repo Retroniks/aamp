@@ -14,7 +14,7 @@ uint32 FPropertyUtil::ms_SequentialKey = 0;
 
 // ----------------------------------------------------------------
 // Function:	FPropertyUtil
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FPropertyUtil::FPropertyUtil()
 {
@@ -22,7 +22,7 @@ FPropertyUtil::FPropertyUtil()
 
 // ----------------------------------------------------------------
 // Function:	~FPropertyUtil
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FPropertyUtil::~FPropertyUtil()
 {
@@ -30,7 +30,7 @@ FPropertyUtil::~FPropertyUtil()
 
 // ----------------------------------------------------------------
 // Function:	ConvertStringToHashKeyNode
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static void ConvertStringToHashKeyNode(const FPropertyMapStringKey::LValueType& In, FPropertyMapHashKey::LValueType& rOut)
 {
@@ -59,7 +59,7 @@ static void ConvertStringToHashKeyNode(const FPropertyMapStringKey::LValueType& 
 
 // ----------------------------------------------------------------
 // Function:	ConvertStringToHashKey
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPropertyUtil::ConvertStringToHashKey(const FPropertyMapStringKey& In, FPropertyMapHashKey& rOut)
 {
@@ -75,7 +75,7 @@ void FPropertyUtil::ConvertStringToHashKey(const FPropertyMapStringKey& In, FPro
 
 // ----------------------------------------------------------------
 // Name:		ConvertHashToStringKeyNode
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static void ConvertHashToStringKeyNode(const FPropertyMapHashKey::LValueType& In, FPropertyMapStringKey::LValueType& rOut)
 {
@@ -104,7 +104,7 @@ static void ConvertHashToStringKeyNode(const FPropertyMapHashKey::LValueType& In
 
 // ----------------------------------------------------------------
 // Name:		ConvertHashToStringKey
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPropertyUtil::ConvertHashToStringKey(const FPropertyMapHashKey& In, FPropertyMapStringKey& rOut)
 {
@@ -125,7 +125,7 @@ void FPropertyUtil::ConvertHashToStringKey(const FPropertyMapHashKey& In, FPrope
 
 // ----------------------------------------------------------------
 // Name:		ParseINI
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FPropertyUtil::ParseINI(const FString& Filename, FPropertyMapStringKey& rProperties)
 {
@@ -173,7 +173,7 @@ bool FPropertyUtil::ParseINI(const FString& Filename, FPropertyMapStringKey& rPr
 
 // ----------------------------------------------------------------
 // Name:		WriteINI
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FPropertyUtil::WriteINI(const FString& Filename, const FPropertyMapStringKey& Properties)
 {
@@ -222,7 +222,7 @@ bool FPropertyUtil::WriteINI(const FString& Filename, const FPropertyMapStringKe
 
 // ----------------------------------------------------------------
 // Name:		ReadBinaryProperty
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static void ReadBinaryProperty(FReader& rStream, FProperty& rProperty)
 {
@@ -277,7 +277,7 @@ static void ReadBinaryProperty(FReader& rStream, FProperty& rProperty)
 
 // ----------------------------------------------------------------
 // Name:		WriteBinaryProperty
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static void WriteBinaryProperty(FWriter& rStream, const FProperty& Property)
 {
@@ -324,7 +324,7 @@ static void WriteBinaryProperty(FWriter& rStream, const FProperty& Property)
 
 // ----------------------------------------------------------------
 // Name:		ReadBinaryPropertyValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 static void ReadBinaryPropertyValue(FReader& rStream, FPropertyMapValue<T>& rValue)
@@ -362,7 +362,7 @@ static void ReadBinaryPropertyValue(FReader& rStream, FPropertyMapValue<T>& rVal
 
 // ----------------------------------------------------------------
 // Name:		WriteBinaryPropertyValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 static void WriteBinaryPropertyValue(FWriter& rStream, const FPropertyMapValue<T>& Value)
@@ -392,7 +392,7 @@ static void WriteBinaryPropertyValue(FWriter& rStream, const FPropertyMapValue<T
 
 // ----------------------------------------------------------------
 // Name:		ReadBinary
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FPropertyUtil::ReadBinary(FReader& rStream, FPropertyMapHashKey& rProperties)
 {
@@ -422,7 +422,7 @@ bool FPropertyUtil::ReadBinary(FReader& rStream, FPropertyMapHashKey& rPropertie
 
 // ----------------------------------------------------------------
 // Name:		WriteBinary
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FPropertyUtil::WriteBinary(FWriter& rStream, const FPropertyMapHashKey& Properties)
 {
@@ -444,7 +444,7 @@ bool FPropertyUtil::WriteBinary(FWriter& rStream, const FPropertyMapHashKey& Pro
 
 // ----------------------------------------------------------------
 // Function:	WriteText
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FPropertyUtil::WriteText(const FString& Filename, const FPropertyMapStringKey& Map, int Indentation)
 {
@@ -454,7 +454,7 @@ bool FPropertyUtil::WriteText(const FString& Filename, const FPropertyMapStringK
 
 // ----------------------------------------------------------------
 // Function:	WriteText
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FPropertyUtil::WriteText(FWriter& rStream, const FPropertyMapStringKey& Map, int Indentation)
 {
@@ -491,7 +491,7 @@ bool FPropertyUtil::WriteText(FWriter& rStream, const FPropertyMapStringKey& Map
 
 // ----------------------------------------------------------------
 // Function:	WriteTextPropertyValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPropertyUtil::WriteTextPropertyValue(FWriter& rStream, const FPropertyMapValue<FStringKeyUpper>& Value, int Indentation)
 {
@@ -546,7 +546,7 @@ void FPropertyUtil::WriteTextPropertyValue(FWriter& rStream, const FPropertyMapV
 
 // ----------------------------------------------------------------
 // Function:	WriteNewLine
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPropertyUtil::WriteNewLine(FWriter& rStream, int Indentation)
 {
@@ -558,7 +558,7 @@ void FPropertyUtil::WriteNewLine(FWriter& rStream, int Indentation)
 
 // ----------------------------------------------------------------
 // Function:	ReportError
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPropertyUtil::ReportError(FReader& rStream, const FString& Msg, int LineNumber)
 {

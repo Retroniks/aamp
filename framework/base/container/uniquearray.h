@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FUniqueArray
-// Description: Wrapper around FArray to hold unique elements only
+// Description:	Wrapper around FArray to hold unique elements only
 // ----------------------------------------------------------------
 template <typename T, typename TArray = FArray<T> >
 class FUniqueArray
@@ -72,7 +72,7 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	Insert
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, typename TArray>
 bool FUniqueArray<T, TArray>::Insert(const T& Elem)
@@ -88,7 +88,7 @@ bool FUniqueArray<T, TArray>::Insert(const T& Elem)
 
 // ----------------------------------------------------------------
 // Function:	Remove
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, typename TArray>
 bool FUniqueArray<T, TArray>::Remove(const T& Elem)

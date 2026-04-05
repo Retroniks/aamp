@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FileOpen
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FFileHandle FFileSystem::FileOpen(const FString& Filename, LOpenMode Mode)
 {
@@ -32,7 +32,7 @@ FFileHandle FFileSystem::FileOpen(const FString& Filename, LOpenMode Mode)
 
 // ----------------------------------------------------------------
 // Function:	FileClose
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FFileSystem::FileClose(FFileHandle hFile)
 {
@@ -41,7 +41,7 @@ bool FFileSystem::FileClose(FFileHandle hFile)
 
 // ----------------------------------------------------------------
 // Function:	FileRead
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 fint FFileSystem::FileRead(FFileHandle hFile, void* pDest, fint nBytes)
 {
@@ -50,7 +50,7 @@ fint FFileSystem::FileRead(FFileHandle hFile, void* pDest, fint nBytes)
 
 // ----------------------------------------------------------------
 // Function:	FileWrite
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 fint FFileSystem::FileWrite(FFileHandle hFile, const void* pSrc, fint nBytes)
 {
@@ -59,7 +59,7 @@ fint FFileSystem::FileWrite(FFileHandle hFile, const void* pSrc, fint nBytes)
 
 // ----------------------------------------------------------------
 // Function:	FileFlush
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FFileSystem::FileFlush(FFileHandle hFile)
 {
@@ -68,7 +68,7 @@ void FFileSystem::FileFlush(FFileHandle hFile)
 
 // ----------------------------------------------------------------
 // Function:	FileSeekBegin
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FFileSystem::FileSeekBegin(FFileHandle hFile, fint Offset)
 {
@@ -81,7 +81,7 @@ bool FFileSystem::FileSeekBegin(FFileHandle hFile, fint Offset)
 
 // ----------------------------------------------------------------
 // Function:	FileSeekEnd
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FFileSystem::FileSeekEnd(FFileHandle hFile, fint Offset)
 {
@@ -94,7 +94,7 @@ bool FFileSystem::FileSeekEnd(FFileHandle hFile, fint Offset)
 
 // ----------------------------------------------------------------
 // Function:	FileSeekCurrent
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FFileSystem::FileSeekCurrent(FFileHandle hFile, fint Offset)
 {
@@ -107,7 +107,7 @@ bool FFileSystem::FileSeekCurrent(FFileHandle hFile, fint Offset)
 
 // ----------------------------------------------------------------
 // Function:	FilePosition
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 fint FFileSystem::FilePosition(FFileHandle hFile)
 {
@@ -120,7 +120,7 @@ fint FFileSystem::FilePosition(FFileHandle hFile)
 
 // ----------------------------------------------------------------
 // Function:	FileSize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 fint FFileSystem::FileSize(const FString& Filename)
 {
@@ -138,7 +138,7 @@ fint FFileSystem::FileSize(const FString& Filename)
 
 // ----------------------------------------------------------------
 // Function:	FileExist
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FFileSystem::FileExist(const FString& File)
 {
@@ -152,7 +152,7 @@ bool FFileSystem::FileExist(const FString& File)
 
 // ----------------------------------------------------------------
 // Function:	FileDelete
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FFileSystem::FileDelete(const FString& File)
 {
@@ -161,7 +161,7 @@ bool FFileSystem::FileDelete(const FString& File)
 
 // ----------------------------------------------------------------
 // Function:	FileRename
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FFileSystem::FileRename(const FString& OldFile, const FString& NewFile)
 {
@@ -173,7 +173,7 @@ bool FFileSystem::FileRename(const FString& OldFile, const FString& NewFile)
 
 // ----------------------------------------------------------------
 // Function:	Collect
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FFileCollector::Collect(const FPath& Path, const FString& Pattern, bool bRecursive, bool bIncludeBasePath)
 {
@@ -183,7 +183,7 @@ bool FFileCollector::Collect(const FPath& Path, const FString& Pattern, bool bRe
 
 // ----------------------------------------------------------------
 // Function:	OnWalkFile
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FFileCollector::OnWalkFile(const FPath& BasePath, const FPath& FilePath)
 {

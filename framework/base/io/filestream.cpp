@@ -16,7 +16,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FFileReader
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FFileReader::FFileReader() : m_hFile(F_FILE_INVALID_HANDLE), m_Size(0)
 {
@@ -24,7 +24,7 @@ FFileReader::FFileReader() : m_hFile(F_FILE_INVALID_HANDLE), m_Size(0)
 
 // ----------------------------------------------------------------
 // Function:	FFileReader
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FFileReader::FFileReader(const char* pFilename) : m_hFile(F_FILE_INVALID_HANDLE), m_Size(0), m_FormatHash(0)
 {
@@ -33,7 +33,7 @@ FFileReader::FFileReader(const char* pFilename) : m_hFile(F_FILE_INVALID_HANDLE)
 
 // ----------------------------------------------------------------
 // Function:	FFileReader
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FFileReader::FFileReader(const FString& Filename) : m_hFile(F_FILE_INVALID_HANDLE), m_Size(0), m_FormatHash(0)
 {
@@ -42,7 +42,7 @@ FFileReader::FFileReader(const FString& Filename) : m_hFile(F_FILE_INVALID_HANDL
 
 // ----------------------------------------------------------------
 // Function:	~FFileReader
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FFileReader::~FFileReader()
 {
@@ -51,7 +51,7 @@ FFileReader::~FFileReader()
 
 // ----------------------------------------------------------------
 // Function:	Open
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FFileReader::Open(const FString& Filename)
 {
@@ -79,7 +79,7 @@ bool FFileReader::Open(const FString& Filename)
 
 // ----------------------------------------------------------------
 // Function:	Close
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FFileReader::Close()
 {
@@ -95,7 +95,7 @@ void FFileReader::Close()
 
 // ----------------------------------------------------------------
 // Function:	Read
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 fint FFileReader::Read(void* pDest, fint nBytes)
 {
@@ -105,7 +105,7 @@ fint FFileReader::Read(void* pDest, fint nBytes)
 
 // ----------------------------------------------------------------
 // Function:	Seek
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FFileReader::Seek(FSeekOrigin Origin, fint Offset)
 {
@@ -121,7 +121,7 @@ bool FFileReader::Seek(FSeekOrigin Origin, fint Offset)
 
 // ----------------------------------------------------------------
 // Function:	GetPosition
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 fint FFileReader::GetPosition() const
 {
@@ -133,7 +133,7 @@ fint FFileReader::GetPosition() const
 
 // ----------------------------------------------------------------
 // Function:	FBlockFileReader
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FBlockFileReader::FBlockFileReader() : FBlockReader(m_File)
 {
@@ -141,7 +141,7 @@ FBlockFileReader::FBlockFileReader() : FBlockReader(m_File)
 
 // ----------------------------------------------------------------
 // Function:	FBlockFileReader
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FBlockFileReader::FBlockFileReader(const FString& Filename) : FBlockReader(m_File)
 {
@@ -150,7 +150,7 @@ FBlockFileReader::FBlockFileReader(const FString& Filename) : FBlockReader(m_Fil
 
 // ----------------------------------------------------------------
 // Function:	Open
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FBlockFileReader::Open(const FString& Filename)
 {
@@ -159,7 +159,7 @@ bool FBlockFileReader::Open(const FString& Filename)
 
 // ----------------------------------------------------------------
 // Function:	Close
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FBlockFileReader::Close()
 {
@@ -170,7 +170,7 @@ void FBlockFileReader::Close()
 
 // ----------------------------------------------------------------
 // Function:	FFileWriter
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FFileWriter::FFileWriter() : m_hFile(F_FILE_INVALID_HANDLE)
 {
@@ -178,7 +178,7 @@ FFileWriter::FFileWriter() : m_hFile(F_FILE_INVALID_HANDLE)
 
 // ----------------------------------------------------------------
 // Function:	FFileWriter
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FFileWriter::FFileWriter(const FString& Filename) : m_hFile(F_FILE_INVALID_HANDLE)
 {
@@ -187,7 +187,7 @@ FFileWriter::FFileWriter(const FString& Filename) : m_hFile(F_FILE_INVALID_HANDL
 
 // ----------------------------------------------------------------
 // Function:	~FFileWriter
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FFileWriter::~FFileWriter()
 {
@@ -196,7 +196,7 @@ FFileWriter::~FFileWriter()
 
 // ----------------------------------------------------------------
 // Function:	Open
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FFileWriter::Open(const FString& Filename)
 {
@@ -209,7 +209,7 @@ bool FFileWriter::Open(const FString& Filename)
 
 // ----------------------------------------------------------------
 // Function:	Close
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FFileWriter::Close()
 {
@@ -222,7 +222,7 @@ void FFileWriter::Close()
 
 // ----------------------------------------------------------------
 // Function:	Write
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 fint FFileWriter::Write(const void* pSrc, fint nBytes)
 {
@@ -232,7 +232,7 @@ fint FFileWriter::Write(const void* pSrc, fint nBytes)
 
 // ----------------------------------------------------------------
 // Function:	Seek
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FFileWriter::Seek(FSeekOrigin Origin, fint Offset)
 {
@@ -248,7 +248,7 @@ void FFileWriter::Seek(FSeekOrigin Origin, fint Offset)
 
 // ----------------------------------------------------------------
 // Function:	Flush
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FFileWriter::Flush()
 {
@@ -258,7 +258,7 @@ void FFileWriter::Flush()
 
 // ----------------------------------------------------------------
 // Function:	IsReady
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FFileWriter::IsReady() const
 {
@@ -267,7 +267,7 @@ bool FFileWriter::IsReady() const
 
 // ----------------------------------------------------------------
 // Function:	GetPosition
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 fint FFileWriter::GetPosition() const
 {
@@ -279,7 +279,7 @@ fint FFileWriter::GetPosition() const
 
 // ----------------------------------------------------------------
 // Function:	FBlockFileWriter
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FBlockFileWriter::FBlockFileWriter() : FBlockWriter(m_File)
 {
@@ -287,7 +287,7 @@ FBlockFileWriter::FBlockFileWriter() : FBlockWriter(m_File)
 
 // ----------------------------------------------------------------
 // Function:	FBlockFileWriter
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FBlockFileWriter::FBlockFileWriter(const FString& Filename) : FBlockWriter(m_File)
 {
@@ -296,7 +296,7 @@ FBlockFileWriter::FBlockFileWriter(const FString& Filename) : FBlockWriter(m_Fil
 
 // ----------------------------------------------------------------
 // Function:	~FBlockFileWriter
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FBlockFileWriter::~FBlockFileWriter()
 {
@@ -305,7 +305,7 @@ FBlockFileWriter::~FBlockFileWriter()
 
 // ----------------------------------------------------------------
 // Function:	Open
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FBlockFileWriter::Open(const FString& Filename)
 {
@@ -314,7 +314,7 @@ bool FBlockFileWriter::Open(const FString& Filename)
 
 // ----------------------------------------------------------------
 // Function:	Close
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FBlockFileWriter::Close()
 {

@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FIndexPool
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FIndexPool
 {
@@ -32,7 +32,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FTrackedIndexPool
-// Description: Same as FIndexPool but also keeps a list of currently allocated indices
+// Description:	Same as FIndexPool but also keeps a list of currently allocated indices
 // ----------------------------------------------------------------
 class FTrackedIndexPool : public FIndexPool
 {

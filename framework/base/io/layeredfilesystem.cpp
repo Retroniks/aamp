@@ -11,7 +11,7 @@ FLayeredFileSystem g_LayeredFileSystem;
 
 // ----------------------------------------------------------------
 // Function:	FLayeredFileSystem
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FLayeredFileSystem::FLayeredFileSystem()
 {
@@ -20,7 +20,7 @@ FLayeredFileSystem::FLayeredFileSystem()
 
 // ----------------------------------------------------------------
 // Function:	AddPath
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FLayeredFileSystem::AddPath(const FPath& Path)
 {
@@ -35,7 +35,7 @@ bool FLayeredFileSystem::AddPath(const FPath& Path)
 
 // ----------------------------------------------------------------
 // Function:	AddArchive
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FLayeredFileSystem::AddArchive(const FString& Filename)
 {
@@ -54,7 +54,7 @@ bool FLayeredFileSystem::AddArchive(const FString& Filename)
 
 // ----------------------------------------------------------------
 // Function:	Open
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FUniquePtr<FReader> FLayeredFileSystem::Open(const FString& Filename)
 {
@@ -100,7 +100,7 @@ FUniquePtr<FReader> FLayeredFileSystem::Open(const FString& Filename)
 
 // ----------------------------------------------------------------
 // Function:	Collect
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FUniqueArray<FString> FLayeredFileSystem::Collect(const FString& Pattern)
 {

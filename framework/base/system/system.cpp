@@ -39,7 +39,7 @@ F_ASSERT_STATIC(sizeof(float64) == 8);
 
 // ----------------------------------------------------------------
 // Function:	FSystem
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FSystem::FSystem()
 {
@@ -72,7 +72,7 @@ FSystem::FSystem()
 
 // ----------------------------------------------------------------
 // Function:	~FSystem
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FSystem::~FSystem()
 {
@@ -91,7 +91,7 @@ FSystem::~FSystem()
 
 // ----------------------------------------------------------------
 // Function:	AddSubsystem
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSystem::AddSubsystem(FSubsystem* pSubsystem)
 {
@@ -101,7 +101,7 @@ void FSystem::AddSubsystem(FSubsystem* pSubsystem)
 
 // ----------------------------------------------------------------
 // Function:	RemoveSubsystem
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSystem::RemoveSubsystem(FSubsystem* pSubsystem)
 {
@@ -110,7 +110,7 @@ void FSystem::RemoveSubsystem(FSubsystem* pSubsystem)
 
 // ----------------------------------------------------------------
 // Function:	BroadcastMessage
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSystem::BroadcastMessage(const FSystemMessage& Msg)
 {
@@ -122,7 +122,7 @@ void FSystem::BroadcastMessage(const FSystemMessage& Msg)
 
 // ----------------------------------------------------------------
 // Function:	Update
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSystem::Update(const FStepInfo& StepInfo)
 {
@@ -132,7 +132,7 @@ void FSystem::Update(const FStepInfo& StepInfo)
 
 // ----------------------------------------------------------------
 // Function:	GetInstance
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FSystem& FSystem::GetInstance()
 {
@@ -141,7 +141,7 @@ FSystem& FSystem::GetInstance()
 
 // ----------------------------------------------------------------
 // Function:	GetLocalTime
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int64 FSystem::GetLocalTime()
 {
@@ -152,7 +152,7 @@ int64 FSystem::GetLocalTime()
 
 // ----------------------------------------------------------------
 // Function:	Lock
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSpinLock::Lock() const
 {
@@ -162,7 +162,7 @@ void FSpinLock::Lock() const
 
 // ----------------------------------------------------------------
 // Function:	TryLock
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FSpinLock::TryLock() const
 {
@@ -172,7 +172,7 @@ bool FSpinLock::TryLock() const
 
 // ----------------------------------------------------------------
 // Function:	Unlock
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSpinLock::Unlock() const
 {
@@ -183,7 +183,7 @@ void FSpinLock::Unlock() const
 
 // ----------------------------------------------------------------
 // Function:	main
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int main(int nArgs, const char** ppArgs)
 {

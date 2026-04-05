@@ -11,7 +11,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FMargin
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 struct FMargin
@@ -47,7 +47,7 @@ struct FMargin
 
 // ----------------------------------------------------------------
 // Function:	FMargin
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 FMargin<T>::FMargin() :
@@ -58,7 +58,7 @@ FMargin<T>::FMargin() :
 
 // ----------------------------------------------------------------
 // Function:	FMargin
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 FMargin<T>::FMargin(T Uniform) :
@@ -69,7 +69,7 @@ FMargin<T>::FMargin(T Uniform) :
 
 // ----------------------------------------------------------------
 // Function:	FMargin
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 FMargin<T>::FMargin(T Horizontal, T Vertical) :
@@ -80,7 +80,7 @@ FMargin<T>::FMargin(T Horizontal, T Vertical) :
 
 // ----------------------------------------------------------------
 // Function:	FMargin
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 FMargin<T>::FMargin(T Left, T Top, T Right, T Bottom) :
@@ -91,7 +91,7 @@ FMargin<T>::FMargin(T Left, T Top, T Right, T Bottom) :
 
 // ----------------------------------------------------------------
 // Function:	FMargin
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 FMargin<T>::FMargin(const FString& String)
@@ -163,7 +163,7 @@ FMargin<T>::FMargin(const FString& String)
 
 // ----------------------------------------------------------------
 // Function:	operator +
-// Description: Adds a margin to a rect resulting in a larger rect
+// Description:	Adds a margin to a rect resulting in a larger rect
 //				and returns the result
 // ----------------------------------------------------------------
 template <typename T>
@@ -200,7 +200,7 @@ FRect<T> operator + (const FRect<T>& Rect, const FMargin<T>& Margin)
 
 // ----------------------------------------------------------------
 // Function:	operator -
-// Description: Subtracts a margin to a rect resulting in a smaller
+// Description:	Subtracts a margin to a rect resulting in a smaller
 //				rect and returns the result
 // ----------------------------------------------------------------
 template <typename T>
@@ -260,7 +260,7 @@ FRect<T> operator - (const FRect<T>& Rect, const FMargin<T>& Margin)
 
 // ----------------------------------------------------------------
 // Function:	operator +
-// Description: Adds a margin to a rect resulting in a larger rect
+// Description:	Adds a margin to a rect resulting in a larger rect
 // ----------------------------------------------------------------
 template <typename T>
 void operator += (FRect<T>& rRect, const FMargin<T>& Margin)
@@ -270,7 +270,7 @@ void operator += (FRect<T>& rRect, const FMargin<T>& Margin)
 
 // ----------------------------------------------------------------
 // Function:	operator -
-// Description: Subtracts a margin to a rect resulting in a smaller
+// Description:	Subtracts a margin to a rect resulting in a smaller
 //				rect
 // ----------------------------------------------------------------
 template <typename T>
@@ -281,7 +281,7 @@ void operator -= (FRect<T>& rRect, const FMargin<T>& Margin)
 
 // ----------------------------------------------------------------
 // Function:	operator +
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 FVector2<T> operator + (const FVector2<T>& Size, const FMargin<T>& Margin)
@@ -317,7 +317,7 @@ FVector2<T> operator + (const FVector2<T>& Size, const FMargin<T>& Margin)
 
 // ----------------------------------------------------------------
 // Function:	operator -
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 FVector2<T> operator - (const FVector2<T>& Size, const FMargin<T>& Margin)
@@ -356,7 +356,7 @@ FVector2<T> operator - (const FVector2<T>& Size, const FMargin<T>& Margin)
 
 // ----------------------------------------------------------------
 // Function:	operator +=
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 void operator += (FVector2<T>& rSize, const FMargin<T>& Margin)
@@ -366,7 +366,7 @@ void operator += (FVector2<T>& rSize, const FMargin<T>& Margin)
 
 // ----------------------------------------------------------------
 // Function:	operator -=
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 void operator -= (FVector2<T>& rSize, const FMargin<T>& Margin)
@@ -376,7 +376,7 @@ void operator -= (FVector2<T>& rSize, const FMargin<T>& Margin)
 
 // ----------------------------------------------------------------
 // Function:	FMin
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 FMargin<T> FMin(const FMargin<T>& x, const FMargin<T>& y)
@@ -391,7 +391,7 @@ FMargin<T> FMin(const FMargin<T>& x, const FMargin<T>& y)
 
 // ----------------------------------------------------------------
 // Function:	FMax
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 FMargin<T> FMax(const FMargin<T>& x, const FMargin<T>& y)

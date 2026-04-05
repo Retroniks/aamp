@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FStreamingBuffer
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FStreamingBuffer::FStreamingBuffer() : m_TotalSize(0)
 {
@@ -18,7 +18,7 @@ FStreamingBuffer::FStreamingBuffer() : m_TotalSize(0)
 
 // ----------------------------------------------------------------
 // Function:	~FStreamingBuffer
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FStreamingBuffer::~FStreamingBuffer()
 {
@@ -27,7 +27,7 @@ FStreamingBuffer::~FStreamingBuffer()
 
 // ----------------------------------------------------------------
 // Function:	Create
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FStreamingBuffer::Create(size_t nBytes)
 {
@@ -43,7 +43,7 @@ bool FStreamingBuffer::Create(size_t nBytes)
 
 // ----------------------------------------------------------------
 // Function:	Destroy
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FStreamingBuffer::Destroy()
 {
@@ -54,7 +54,7 @@ void FStreamingBuffer::Destroy()
 
 // ----------------------------------------------------------------
 // Function:	Alloc
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void* FStreamingBuffer::Alloc(size_t nBytes)
 {
@@ -65,7 +65,7 @@ void* FStreamingBuffer::Alloc(size_t nBytes)
 
 // ----------------------------------------------------------------
 // Function:	Free
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FStreamingBuffer::Free(void* pPtr)
 {

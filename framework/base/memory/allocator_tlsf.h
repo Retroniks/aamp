@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FMemoryAllocatorTLSF
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FMemoryAllocatorTLSF
 {
@@ -51,7 +51,7 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	New
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 T* FMemoryAllocatorTLSF::New(size_t Alignment)
@@ -62,7 +62,7 @@ T* FMemoryAllocatorTLSF::New(size_t Alignment)
 
 // ----------------------------------------------------------------
 // Function:	Delete
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 void FMemoryAllocatorTLSF::Delete(T* pObj)

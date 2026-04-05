@@ -12,7 +12,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FBitReader
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FBitReader::FBitReader(FReader& rStream, uint8 nTrailBits) : FChainReader(rStream), m_Byte(0), m_iBit(8), m_nTrailBits(nTrailBits)
 {
@@ -21,7 +21,7 @@ FBitReader::FBitReader(FReader& rStream, uint8 nTrailBits) : FChainReader(rStrea
 
 // ----------------------------------------------------------------
 // Function:	ReadBit
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FBitReader::ReadBit()
 {
@@ -37,7 +37,7 @@ int FBitReader::ReadBit()
 
 // ----------------------------------------------------------------
 // Function:	ReadByte
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 uint8 FBitReader::ReadByte()
 {
@@ -57,7 +57,7 @@ uint8 FBitReader::ReadByte()
 
 // ----------------------------------------------------------------
 // Function:	Read
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 fint FBitReader::Read(void* pDest, fint nBytes)
 {
@@ -72,7 +72,7 @@ fint FBitReader::Read(void* pDest, fint nBytes)
 
 // ----------------------------------------------------------------
 // Function:	IsEOF
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FBitReader::IsEOF() const
 {
@@ -81,7 +81,7 @@ bool FBitReader::IsEOF() const
 
 // ----------------------------------------------------------------
 // Function:	GetPosition
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 fint FBitReader::GetPosition() const
 {
@@ -94,7 +94,7 @@ fint FBitReader::GetPosition() const
 
 // ----------------------------------------------------------------
 // Function:	Write
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 fint FBitWriter::Write(const void* pSrc, fint nBytes)
 {
@@ -107,7 +107,7 @@ fint FBitWriter::Write(const void* pSrc, fint nBytes)
 
 // ----------------------------------------------------------------
 // Function:	WriteBit
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FBitWriter::WriteBit(int Bit)
 {
@@ -125,7 +125,7 @@ void FBitWriter::WriteBit(int Bit)
 
 // ----------------------------------------------------------------
 // Function:	WriteByte
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FBitWriter::WriteByte(uint8 Byte)
 {
@@ -141,7 +141,7 @@ void FBitWriter::WriteByte(uint8 Byte)
 
 // ----------------------------------------------------------------
 // Function:	Flush
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FBitWriter::Flush(FWriter& rStream, bool bWriteTrailBits)
 {

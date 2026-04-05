@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FGuid64
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FGuid64::FGuid64(const FString& Str)
 {
@@ -27,7 +27,7 @@ FGuid64::FGuid64(const FString& Str)
 
 // ----------------------------------------------------------------
 // Function:	Generate
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FGuid64::Generate()
 {
@@ -38,7 +38,7 @@ void FGuid64::Generate()
 
 // ----------------------------------------------------------------
 // Function:	GetStringValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FString FGuid64::GetStringValue() const
 {

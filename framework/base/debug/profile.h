@@ -13,7 +13,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FScope
-// Description: Profiler scope
+// Description:	Profiler scope
 // ----------------------------------------------------------------
 struct FScope
 {
@@ -29,7 +29,7 @@ typedef FArray<struct FScopeLink, false> FScopeGraph;
 
 // ----------------------------------------------------------------
 // Class:		FProfiler
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FProfiler
 {
@@ -59,7 +59,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FProfileMeasureScope
-// Description: Utility class to measure the execution
+// Description:	Utility class to measure the execution
 //				time of a given scope
 // ----------------------------------------------------------------
 class FProfileMeasureScope

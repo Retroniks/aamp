@@ -8,7 +8,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FIndexPool
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FIndexPool::FIndexPool() : m_iFree(-1)
 {
@@ -16,7 +16,7 @@ FIndexPool::FIndexPool() : m_iFree(-1)
 
 // ----------------------------------------------------------------
 // Function:	FIndexPool
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FIndexPool::FIndexPool(int nSize) : m_iNext(nSize), m_iFree(0)
 {
@@ -30,7 +30,7 @@ FIndexPool::FIndexPool(int nSize) : m_iNext(nSize), m_iFree(0)
 
 // ----------------------------------------------------------------
 // Function:	Alloc
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FIndexPool::Alloc()
 {
@@ -47,7 +47,7 @@ int FIndexPool::Alloc()
 
 // ----------------------------------------------------------------
 // Function:	Free
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FIndexPool::Free(int iIndex)
 {
@@ -61,7 +61,7 @@ void FIndexPool::Free(int iIndex)
 
 // ----------------------------------------------------------------
 // Function:	FTrackedIndexPool
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FTrackedIndexPool::FTrackedIndexPool() : FIndexPool()
 {
@@ -69,7 +69,7 @@ FTrackedIndexPool::FTrackedIndexPool() : FIndexPool()
 
 // ----------------------------------------------------------------
 // Function:	FTrackedIndexPool
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FTrackedIndexPool::FTrackedIndexPool(int nSize) : FIndexPool(nSize)
 {
@@ -78,7 +78,7 @@ FTrackedIndexPool::FTrackedIndexPool(int nSize) : FIndexPool(nSize)
 
 // ----------------------------------------------------------------
 // Function:	Alloc
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FTrackedIndexPool::Alloc()
 {
@@ -91,7 +91,7 @@ int FTrackedIndexPool::Alloc()
 
 // ----------------------------------------------------------------
 // Function:	Free
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FTrackedIndexPool::Free(int iIndex)
 {

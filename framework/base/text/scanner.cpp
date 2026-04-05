@@ -9,7 +9,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FScanner
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FScanner::FScanner(FReader& rStream)
 {
@@ -26,7 +26,7 @@ FScanner::FScanner(FReader& rStream)
 
 // ----------------------------------------------------------------
 // Function:	LogError
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FScanner::LogError(const FString& Message)
 {
@@ -35,7 +35,7 @@ void FScanner::LogError(const FString& Message)
 
 // ----------------------------------------------------------------
 // Function:	CountLineBreaks
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FScanner::CountLineBreaks(const char* pString, int nLength)
 {

@@ -31,7 +31,7 @@ using FJobNodeHandle = FHandle<int32, -1>;
 
 // ----------------------------------------------------------------
 // Class:		FJob
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FJob
 {
@@ -55,8 +55,8 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FJobGraph
-// Description: Manages a graph of jobs with dependencies. Jobs are
-//              scheduled when all their dependencies complete.
+// Description:	Manages a graph of jobs with dependencies. Jobs are
+//				scheduled when all their dependencies complete.
 // ----------------------------------------------------------------
 class FJobGraph
 {
@@ -118,7 +118,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FThreadPool
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FThreadPool
 {

@@ -12,7 +12,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FArchiveMemoryReader
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FArchiveMemoryReader : public FMemoryReader
 {
@@ -30,7 +30,7 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	FArchiveReader
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FArchiveReader::FArchiveReader()
 {
@@ -38,7 +38,7 @@ FArchiveReader::FArchiveReader()
 
 // ----------------------------------------------------------------
 // Function:	~FArchiveReader
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FArchiveReader::~FArchiveReader()
 {
@@ -47,7 +47,7 @@ FArchiveReader::~FArchiveReader()
 
 // ----------------------------------------------------------------
 // Function:	Open
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FArchiveReader::Open(const FString& Filename)
 {
@@ -68,7 +68,7 @@ bool FArchiveReader::Open(const FString& Filename)
 
 // ----------------------------------------------------------------
 // Function:	Close
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FArchiveReader::Close()
 {
@@ -82,7 +82,7 @@ void FArchiveReader::Close()
 
 // ----------------------------------------------------------------
 // Function:	GetNumFiles
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FArchiveReader::GetNumFiles() const
 {
@@ -92,7 +92,7 @@ int FArchiveReader::GetNumFiles() const
 
 // ----------------------------------------------------------------
 // Function:	GetFilename
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FPath FArchiveReader::GetFilename(int iFile) const
 {
@@ -106,7 +106,7 @@ FPath FArchiveReader::GetFilename(int iFile) const
 
 // ----------------------------------------------------------------
 // Function:	GetFile
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FUniquePtr<FReader> FArchiveReader::GetFile(int iFile)
 {
@@ -133,7 +133,7 @@ FUniquePtr<FReader> FArchiveReader::GetFile(int iFile)
 
 // ----------------------------------------------------------------
 // Function:	GetFile
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FUniquePtr<FReader> FArchiveReader::GetFile(const FString& Filename)
 {
@@ -158,7 +158,7 @@ FUniquePtr<FReader> FArchiveReader::GetFile(const FString& Filename)
 
 // ----------------------------------------------------------------
 // Function:	FArchiveWriter
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FArchiveWriter::FArchiveWriter()
 {
@@ -166,7 +166,7 @@ FArchiveWriter::FArchiveWriter()
 
 // ----------------------------------------------------------------
 // Function:	~FArchiveWriter
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FArchiveWriter::~FArchiveWriter()
 {
@@ -175,7 +175,7 @@ FArchiveWriter::~FArchiveWriter()
 
 // ----------------------------------------------------------------
 // Function:	Open
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FArchiveWriter::Open(const FString& Filename)
 {
@@ -196,7 +196,7 @@ bool FArchiveWriter::Open(const FString& Filename)
 
 // ----------------------------------------------------------------
 // Function:	Close
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FArchiveWriter::Close()
 {
@@ -211,7 +211,7 @@ void FArchiveWriter::Close()
 
 // ----------------------------------------------------------------
 // Function:	AddFile
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FArchiveWriter::AddFile(const FString& Filename, const FString& DiskFilename, uint CompressionLevel)
 {
@@ -221,7 +221,7 @@ bool FArchiveWriter::AddFile(const FString& Filename, const FString& DiskFilenam
 
 // ----------------------------------------------------------------
 // Function:	AddFile
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FArchiveWriter::AddFile(const FString& Filename, const void* pContents, fint Size, uint CompressionLevel)
 {

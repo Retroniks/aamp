@@ -8,7 +8,7 @@
 
 // ----------------------------------------------------------------
 // Function:	VirtualThreadEntry
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static void VirtualThreadEntry(FThread* pThread, void* /*pUserData*/)
 {
@@ -19,7 +19,7 @@ static void VirtualThreadEntry(FThread* pThread, void* /*pUserData*/)
 
 // ----------------------------------------------------------------
 // Function:	Create
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FThread::Create(const char* pName, LPriority Priority)
 {

@@ -11,7 +11,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FGuid64
-// Description: 64-bit global unique identifier
+// Description:	64-bit global unique identifier
 // ----------------------------------------------------------------
 class FGuid64
 {

@@ -13,7 +13,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FFileReader
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FFileReader final : public FReader
 {
@@ -59,7 +59,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FBlockFileReader
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FBlockFileReader : public FBlockReader
 {
@@ -80,7 +80,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FFileWriter
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FFileWriter final : public FWriter
 {
@@ -117,7 +117,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FBlockFileWriter
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FBlockFileWriter : public FBlockWriter
 {

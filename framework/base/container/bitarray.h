@@ -11,7 +11,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FBitArray
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FBitArray
 {
@@ -60,7 +60,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FBitArrayStatic
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <int TNumBits>
 class FBitArrayStatic
@@ -97,7 +97,7 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	FBitArrayStatic
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <int TNumBits>
 FBitArrayStatic<TNumBits>::FBitArrayStatic()
@@ -107,7 +107,7 @@ FBitArrayStatic<TNumBits>::FBitArrayStatic()
 
 // ----------------------------------------------------------------
 // Function:	FBitArrayStatic
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <int TNumBits>
 FBitArrayStatic<TNumBits>::FBitArrayStatic(const FBitArrayStatic<TNumBits>& Other)
@@ -117,7 +117,7 @@ FBitArrayStatic<TNumBits>::FBitArrayStatic(const FBitArrayStatic<TNumBits>& Othe
 
 // ----------------------------------------------------------------
 // Function:	ClearBits
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <int TNumBits>
 void FBitArrayStatic<TNumBits>::ClearBits()
@@ -127,7 +127,7 @@ void FBitArrayStatic<TNumBits>::ClearBits()
 
 // ----------------------------------------------------------------
 // Function:	SetBit
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <int TNumBits>
 void FBitArrayStatic<TNumBits>::SetBit(uint iBit, bool bValue)
@@ -141,7 +141,7 @@ void FBitArrayStatic<TNumBits>::SetBit(uint iBit, bool bValue)
 
 // ----------------------------------------------------------------
 // Function:	GetBit
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <int TNumBits>
 bool FBitArrayStatic<TNumBits>::GetBit(uint iBit) const
@@ -152,7 +152,7 @@ bool FBitArrayStatic<TNumBits>::GetBit(uint iBit) const
 
 // ----------------------------------------------------------------
 // Function:	operator =
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <int TNumBits>
 void FBitArrayStatic<TNumBits>::operator = (const FBitArrayStatic<TNumBits>& Other)
@@ -163,7 +163,7 @@ void FBitArrayStatic<TNumBits>::operator = (const FBitArrayStatic<TNumBits>& Oth
 
 // ----------------------------------------------------------------
 // Function:	operator ==
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <int TNumBits>
 bool FBitArrayStatic<TNumBits>::operator == (const FBitArrayStatic<TNumBits>& Other) const

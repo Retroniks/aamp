@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FBlockReader
-// Description: Reads from source stream in buffered blocks
+// Description:	Reads from source stream in buffered blocks
 // ----------------------------------------------------------------
 class FBlockReader : public FChainReader
 {
@@ -38,7 +38,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FBlockWriter
-// Description: Writes in buffered blocks
+// Description:	Writes in buffered blocks
 // ----------------------------------------------------------------
 class FBlockWriter : public FChainWriter
 {

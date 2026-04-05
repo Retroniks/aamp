@@ -9,7 +9,7 @@
 
 // ----------------------------------------------------------------
 // Function:	ClangAnalyzerNoReturn
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void ClangAnalyzerNoReturn()
 {
@@ -17,7 +17,7 @@ void ClangAnalyzerNoReturn()
 
 // ----------------------------------------------------------------
 // Function:	FAssertDebuggerPresent
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FAssertDebuggerPresent()
 {
@@ -26,7 +26,7 @@ bool FAssertDebuggerPresent()
 
 // ----------------------------------------------------------------
 // Function:	FAssertHandler
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FAssertHandler(const char* pStatement, const char* pMessage, const char* pFile, const char* pFunc, int Line)
 {

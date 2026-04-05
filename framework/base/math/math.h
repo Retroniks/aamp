@@ -14,7 +14,7 @@
 
 // ----------------------------------------------------------------
 // Namespace:	FMath
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 namespace FMath
 {
@@ -222,7 +222,7 @@ namespace FMath
 
 // ----------------------------------------------------------------
 // Function:	SinCos
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 F_INLINE void FMath::SinCos(fp32 x, fp32& rSin, fp32& rCos)
 {
@@ -232,7 +232,7 @@ F_INLINE void FMath::SinCos(fp32 x, fp32& rSin, fp32& rCos)
 
 // ----------------------------------------------------------------
 // Function:	SinCos
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 F_INLINE void FMath::SinCos(fp64 x, fp64& rSin, fp64& rCos)
 {
@@ -242,7 +242,7 @@ F_INLINE void FMath::SinCos(fp64 x, fp64& rSin, fp64& rCos)
 
 // ----------------------------------------------------------------
 // Function:	Lerp
-// Description: Linear interpolation
+// Description:	Linear interpolation
 // ----------------------------------------------------------------
 template <typename T1, typename T2>
 F_INLINE constexpr T1 FMath::Lerp(const T1& a, const T1& b, T2 t)
@@ -252,7 +252,7 @@ F_INLINE constexpr T1 FMath::Lerp(const T1& a, const T1& b, T2 t)
 
 // ----------------------------------------------------------------
 // Function:	Step
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE constexpr T FMath::Step(T Edge, T Value)
@@ -262,7 +262,7 @@ F_INLINE constexpr T FMath::Step(T Edge, T Value)
 
 // ----------------------------------------------------------------
 // Function:	SinStep
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE T FMath::SinStep(T Min, T Max, T Value)
@@ -278,7 +278,7 @@ F_INLINE T FMath::SinStep(T Min, T Max, T Value)
 
 // ----------------------------------------------------------------
 // Function:	BoingStep
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE T FMath::BoingStep(T Min, T Max, T Value)
@@ -294,7 +294,7 @@ F_INLINE T FMath::BoingStep(T Min, T Max, T Value)
 
 // ----------------------------------------------------------------
 // Function:	SmoothStep
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE constexpr T FMath::SmoothStep(T Min, T Max, T Value)
@@ -310,7 +310,7 @@ F_INLINE constexpr T FMath::SmoothStep(T Min, T Max, T Value)
 
 // ----------------------------------------------------------------
 // Function:	SmootherStep
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE constexpr T FMath::SmootherStep(T Min, T Max, T Value)
@@ -326,7 +326,7 @@ F_INLINE constexpr T FMath::SmootherStep(T Min, T Max, T Value)
 
 // ----------------------------------------------------------------
 // Function:	EaseStep
-// Description: 2nd degree function with continuous 1st derivative (velocity)
+// Description:	2nd degree function with continuous 1st derivative (velocity)
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE constexpr T FMath::EaseStep(T Min, T Max, T Value, T EaseIn, T EaseOut)
@@ -396,7 +396,7 @@ F_INLINE constexpr T FMath::EaseStep(T Min, T Max, T Value, T EaseIn, T EaseOut)
 
 // ----------------------------------------------------------------
 // Function:	EaserStep
-// Description: 3rd degree function with continuous 2nd derivative (acceleration)
+// Description:	3rd degree function with continuous 2nd derivative (acceleration)
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE constexpr T FMath::EaserStep(T Min, T Max, T Value, T EaseIn, T EaseOut)

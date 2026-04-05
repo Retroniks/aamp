@@ -26,7 +26,7 @@ class FTreeMap
 
 	// ----------------------------------------------------------------
 	// Struct:		LNode
-	// Description: Node in a red-black tree
+	// Description:	Node in a red-black tree
 	// ----------------------------------------------------------------
 	struct LNode
 	{
@@ -170,7 +170,7 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	operator ++
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
 void FTreeMap<TKey, TValue>::LIterator::operator ++ ()
@@ -181,7 +181,7 @@ void FTreeMap<TKey, TValue>::LIterator::operator ++ ()
 
 // ----------------------------------------------------------------
 // Function:	operator ++
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
 void FTreeMap<TKey, TValue>::LConstIterator::operator ++ ()
@@ -192,7 +192,7 @@ void FTreeMap<TKey, TValue>::LConstIterator::operator ++ ()
 
 // ----------------------------------------------------------------
 // Function:	FTreeMap
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
 FTreeMap<TKey, TValue>::FTreeMap(const FTreeMap<TKey, TValue>& Other)
@@ -203,7 +203,7 @@ FTreeMap<TKey, TValue>::FTreeMap(const FTreeMap<TKey, TValue>& Other)
 
 // ----------------------------------------------------------------
 // Function:	FTreeMap
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
 FTreeMap<TKey, TValue>::FTreeMap(FTreeMap<TKey, TValue>&& rOther) noexcept
@@ -215,7 +215,7 @@ FTreeMap<TKey, TValue>::FTreeMap(FTreeMap<TKey, TValue>&& rOther) noexcept
 
 // ----------------------------------------------------------------
 // Function:	Clear
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
 void FTreeMap<TKey, TValue>::Clear()
@@ -227,7 +227,7 @@ void FTreeMap<TKey, TValue>::Clear()
 
 // ----------------------------------------------------------------
 // Function:	DeleteClear
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
 void FTreeMap<TKey, TValue>::DeleteClear()
@@ -243,7 +243,7 @@ void FTreeMap<TKey, TValue>::DeleteClear()
 
 // ----------------------------------------------------------------
 // Function:	Remove
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
 bool FTreeMap<TKey, TValue>::Remove(const TKey& Key)
@@ -301,7 +301,7 @@ bool FTreeMap<TKey, TValue>::Remove(const TKey& Key)
 
 // ----------------------------------------------------------------
 // Function:	Remove
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
 FTreeMap<TKey, TValue>::LIterator FTreeMap<TKey, TValue>::Remove(const LIterator& It)
@@ -316,7 +316,7 @@ FTreeMap<TKey, TValue>::LIterator FTreeMap<TKey, TValue>::Remove(const LIterator
 
 // ----------------------------------------------------------------
 // Function:	Find
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
 FTreeMap<TKey, TValue>::LIterator FTreeMap<TKey, TValue>::Find(const TKey& Key)
@@ -326,7 +326,7 @@ FTreeMap<TKey, TValue>::LIterator FTreeMap<TKey, TValue>::Find(const TKey& Key)
 
 // ----------------------------------------------------------------
 // Function:	Find
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
 FTreeMap<TKey, TValue>::LConstIterator FTreeMap<TKey, TValue>::Find(const TKey& Key) const
@@ -336,7 +336,7 @@ FTreeMap<TKey, TValue>::LConstIterator FTreeMap<TKey, TValue>::Find(const TKey& 
 
 // ----------------------------------------------------------------
 // Function:	operator []
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
 TValue& FTreeMap<TKey, TValue>::operator [] (const TKey& Key)
@@ -381,7 +381,7 @@ TValue& FTreeMap<TKey, TValue>::operator [] (const TKey& Key)
 
 // ----------------------------------------------------------------
 // Function:	operator []
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
 const TValue& FTreeMap<TKey, TValue>::operator [] (const TKey& Key) const
@@ -393,7 +393,7 @@ const TValue& FTreeMap<TKey, TValue>::operator [] (const TKey& Key) const
 
 // ----------------------------------------------------------------
 // Function:	operator =
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
 void FTreeMap<TKey, TValue>::operator = (const FTreeMap<TKey, TValue>& Other)
@@ -412,7 +412,7 @@ void FTreeMap<TKey, TValue>::operator = (const FTreeMap<TKey, TValue>& Other)
 
 // ----------------------------------------------------------------
 // Function:	operator =
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
 void FTreeMap<TKey, TValue>::operator = (FTreeMap<TKey, TValue>&& rOther) noexcept
@@ -431,7 +431,7 @@ void FTreeMap<TKey, TValue>::operator = (FTreeMap<TKey, TValue>&& rOther) noexce
 
 // ----------------------------------------------------------------
 // Function:	operator ==
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
 bool FTreeMap<TKey, TValue>::operator == (const FTreeMap<TKey, TValue>& Other) const
@@ -455,7 +455,7 @@ bool FTreeMap<TKey, TValue>::operator == (const FTreeMap<TKey, TValue>& Other) c
 
 // ----------------------------------------------------------------
 // Function:	InternalRotateLeft
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
 void FTreeMap<TKey, TValue>::InternalRotateLeft(LNode* pNode)
@@ -481,7 +481,7 @@ void FTreeMap<TKey, TValue>::InternalRotateLeft(LNode* pNode)
 
 // ----------------------------------------------------------------
 // Function:	InternalRotateRight
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
 void FTreeMap<TKey, TValue>::InternalRotateRight(LNode* pNode)
@@ -507,7 +507,7 @@ void FTreeMap<TKey, TValue>::InternalRotateRight(LNode* pNode)
 
 // ----------------------------------------------------------------
 // Function:	InternalFixInsert
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
 void FTreeMap<TKey, TValue>::InternalFixInsert(LNode* pNode)
@@ -564,7 +564,7 @@ void FTreeMap<TKey, TValue>::InternalFixInsert(LNode* pNode)
 
 // ----------------------------------------------------------------
 // Function:	InternalFixRemove
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
 void FTreeMap<TKey, TValue>::InternalFixRemove(LNode* pNode, LNode* pParent)
@@ -673,7 +673,7 @@ void FTreeMap<TKey, TValue>::InternalFixRemove(LNode* pNode, LNode* pParent)
 
 // ----------------------------------------------------------------
 // Function:	InternalTransplant
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
 void FTreeMap<TKey, TValue>::InternalTransplant(LNode* pOld, LNode* pNew)
@@ -691,7 +691,7 @@ void FTreeMap<TKey, TValue>::InternalTransplant(LNode* pOld, LNode* pNew)
 
 // ----------------------------------------------------------------
 // Function:	InternalFindNode
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
 FTreeMap<TKey, TValue>::LNode* FTreeMap<TKey, TValue>::InternalFindNode(const TKey& Key) const
@@ -713,7 +713,7 @@ FTreeMap<TKey, TValue>::LNode* FTreeMap<TKey, TValue>::InternalFindNode(const TK
 
 // ----------------------------------------------------------------
 // Function:	InternalFindMin
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
 FTreeMap<TKey, TValue>::LNode* FTreeMap<TKey, TValue>::InternalFindMin(LNode* pNode)
@@ -729,7 +729,7 @@ FTreeMap<TKey, TValue>::LNode* FTreeMap<TKey, TValue>::InternalFindMin(LNode* pN
 
 // ----------------------------------------------------------------
 // Function:	InternalFindMax
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
 FTreeMap<TKey, TValue>::LNode* FTreeMap<TKey, TValue>::InternalFindMax(LNode* pNode)
@@ -745,7 +745,7 @@ FTreeMap<TKey, TValue>::LNode* FTreeMap<TKey, TValue>::InternalFindMax(LNode* pN
 
 // ----------------------------------------------------------------
 // Function:	InternalFindSuccessor
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
 FTreeMap<TKey, TValue>::LNode* FTreeMap<TKey, TValue>::InternalFindSuccessor(LNode* pNode)
@@ -768,7 +768,7 @@ FTreeMap<TKey, TValue>::LNode* FTreeMap<TKey, TValue>::InternalFindSuccessor(LNo
 
 // ----------------------------------------------------------------
 // Function:	InternalClearRecursive
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
 void FTreeMap<TKey, TValue>::InternalClearRecursive(LNode* pNode)
@@ -784,7 +784,7 @@ void FTreeMap<TKey, TValue>::InternalClearRecursive(LNode* pNode)
 
 // ----------------------------------------------------------------
 // Function:	InternalCopyRecursive
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
 FTreeMap<TKey, TValue>::LNode* FTreeMap<TKey, TValue>::InternalCopyRecursive(const LNode* pNode, LNode* pParent)

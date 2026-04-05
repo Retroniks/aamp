@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Function:	ReadLine
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FStreamUtil::ReadLine(FReader& rStream, FString& rString)
 {
@@ -28,7 +28,7 @@ void FStreamUtil::ReadLine(FReader& rStream, FString& rString)
 
 // ----------------------------------------------------------------
 // Function:	ReadStream
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FStreamUtil::ReadStream(FReader& rStream, FString& rString)
 {
@@ -40,7 +40,7 @@ void FStreamUtil::ReadStream(FReader& rStream, FString& rString)
 
 // ----------------------------------------------------------------
 // Function:	ReadStreamAsText
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FStreamUtil::ReadStreamAsText(FReader& rStream, FString& rString)
 {
@@ -57,7 +57,7 @@ void FStreamUtil::ReadStreamAsText(FReader& rStream, FString& rString)
 
 // ----------------------------------------------------------------
 // Function:	WriteLine
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FStreamUtil::WriteLine(FWriter& rStream, const FString& String)
 {
@@ -67,7 +67,7 @@ void FStreamUtil::WriteLine(FWriter& rStream, const FString& String)
 
 // ----------------------------------------------------------------
 // Function:	WriteString
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FStreamUtil::WriteString(FWriter& rStream, const char* pString)
 {
@@ -76,7 +76,7 @@ void FStreamUtil::WriteString(FWriter& rStream, const char* pString)
 
 // ----------------------------------------------------------------
 // Function:	WriteString
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FStreamUtil::WriteString(FWriter& rStream, const FString& String)
 {
@@ -85,7 +85,7 @@ void FStreamUtil::WriteString(FWriter& rStream, const FString& String)
 
 // ----------------------------------------------------------------
 // Function:	WriteNewLine
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FStreamUtil::WriteNewLine(FWriter& rStream)
 {

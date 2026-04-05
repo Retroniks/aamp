@@ -12,7 +12,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FWinding
-// Description: Simple class to encapsule a convex polygon in 3D
+// Description:	Simple class to encapsule a convex polygon in 3D
 // ----------------------------------------------------------------
 template <typename T>
 class FWinding
@@ -56,7 +56,7 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	FWinding
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 template <typename T2>
@@ -70,7 +70,7 @@ FWinding<T>::FWinding(const FWinding<T2>& Other)
 
 // ----------------------------------------------------------------
 // Function:	Add
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 void FWinding<T>::Add(const FVector3<T>& Point)
@@ -81,7 +81,7 @@ void FWinding<T>::Add(const FVector3<T>& Point)
 
 // ----------------------------------------------------------------
 // Function:	Split
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 void FWinding<T>::Split(const FPlane<T>& Plane, FWinding<T>* pFrontWinding, FWinding<T>* pBackWinding, T Epsilon) const

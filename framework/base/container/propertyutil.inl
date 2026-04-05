@@ -8,7 +8,7 @@
 
 // ----------------------------------------------------------------
 // Function:	ParseText
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 bool FPropertyUtil::ParseText(const FString& Filename, FPropertyMap<T>& rPropertyMap, LLoadContext* pContext)
@@ -31,7 +31,7 @@ bool FPropertyUtil::ParseText(const FString& Filename, FPropertyMap<T>& rPropert
 
 // ----------------------------------------------------------------
 // Function:	ParseMap
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 bool FPropertyUtil::ParseMap(FScanner_PropertyFile& rScanner, const FArray<FPropertyMap<T>*> PropertyMapStack, LLoadContext* pContext, bool bAllowEOF)
@@ -143,7 +143,7 @@ bool FPropertyUtil::ParseMap(FScanner_PropertyFile& rScanner, const FArray<FProp
 
 // ----------------------------------------------------------------
 // Function:	ParseValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 bool FPropertyUtil::ParseValue(FScanner_PropertyFile& rScanner, const FArray<FPropertyMap<T>*>& PropertyMapStack, FPropertyMapValue<T>& rValue, LLoadContext* pContext)
@@ -246,7 +246,7 @@ bool FPropertyUtil::ParseValue(FScanner_PropertyFile& rScanner, const FArray<FPr
 
 // ----------------------------------------------------------------
 // Function:	Join
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 bool FPropertyUtil::Join(const FArray<FPropertyMap<T>*>& Stack, const FString& Name, bool bFile, LLoadContext* pContext)
@@ -282,7 +282,7 @@ bool FPropertyUtil::Join(const FArray<FPropertyMap<T>*>& Stack, const FString& N
 
 // ----------------------------------------------------------------
 // Function:	ParseRect
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, typename T2>
 FRect<T2> FPropertyUtil::ParseRect(const FPropertyMap<T>& Properties, const T& Key, const FRect<T2>& Default)
@@ -306,7 +306,7 @@ FRect<T2> FPropertyUtil::ParseRect(const FPropertyMap<T>& Properties, const T& K
 
 // ----------------------------------------------------------------
 // Function:	ParseMargin
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, typename T2>
 FMargin<T2> FPropertyUtil::ParseMargin(const FPropertyMap<T>& Properties, const T& Key, const FMargin<T2>& Default)
@@ -356,7 +356,7 @@ FMargin<T2> FPropertyUtil::ParseMargin(const FPropertyMap<T>& Properties, const 
 
 // ----------------------------------------------------------------
 // Function:	GetAndSetValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, typename T2>
 T2 FPropertyUtil::GetAndSetValue(FPropertyMap<T>& rProperties, const T& Key, const T2& DefaultValue)

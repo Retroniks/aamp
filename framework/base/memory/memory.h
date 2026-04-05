@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FMemory
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FMemory
 {
@@ -48,7 +48,7 @@ public:
 
 // ----------------------------------------------------------------
 // Function:	FillAny
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE void FMemory::FillAny(void* pDest, size_t Size, T Value)

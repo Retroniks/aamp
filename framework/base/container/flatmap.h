@@ -52,7 +52,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Class:		LIterator
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	class LIterator
 	{
@@ -77,7 +77,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Class:		LConstIterator
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	class LConstIterator
 	{
@@ -166,7 +166,7 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	DeleteClear
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
 void FFlatMap<TKey, TValue>::DeleteClear()
@@ -179,7 +179,7 @@ void FFlatMap<TKey, TValue>::DeleteClear()
 
 // ----------------------------------------------------------------
 // Function:	Remove
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
 bool FFlatMap<TKey, TValue>::Remove(const TKey& Key)
@@ -196,7 +196,7 @@ bool FFlatMap<TKey, TValue>::Remove(const TKey& Key)
 
 // ----------------------------------------------------------------
 // Function:	Remove
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
 FFlatMap<TKey, TValue>::LIterator FFlatMap<TKey, TValue>::Remove(const LConstIterator& It)
@@ -211,7 +211,7 @@ FFlatMap<TKey, TValue>::LIterator FFlatMap<TKey, TValue>::Remove(const LConstIte
 
 // ----------------------------------------------------------------
 // Function:	Find
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
 FFlatMap<TKey, TValue>::LIterator FFlatMap<TKey, TValue>::Find(const TKey& Key)
@@ -225,7 +225,7 @@ FFlatMap<TKey, TValue>::LIterator FFlatMap<TKey, TValue>::Find(const TKey& Key)
 
 // ----------------------------------------------------------------
 // Function:	Find
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
 FFlatMap<TKey, TValue>::LConstIterator FFlatMap<TKey, TValue>::Find(const TKey& Key) const
@@ -239,7 +239,7 @@ FFlatMap<TKey, TValue>::LConstIterator FFlatMap<TKey, TValue>::Find(const TKey& 
 
 // ----------------------------------------------------------------
 // Function:	operator []
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
 TValue& FFlatMap<TKey, TValue>::operator [] (const TKey& Key)
@@ -254,7 +254,7 @@ TValue& FFlatMap<TKey, TValue>::operator [] (const TKey& Key)
 
 // ----------------------------------------------------------------
 // Function:	operator []
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
 const TValue& FFlatMap<TKey, TValue>::operator [] (const TKey& Key) const
@@ -267,7 +267,7 @@ const TValue& FFlatMap<TKey, TValue>::operator [] (const TKey& Key) const
 
 // ----------------------------------------------------------------
 // Function:	operator ==
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
 bool FFlatMap<TKey, TValue>::operator == (const FFlatMap<TKey, TValue>& Other) const

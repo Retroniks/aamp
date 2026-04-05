@@ -13,7 +13,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FViewFrustum
-// Description: View frustum
+// Description:	View frustum
 // ----------------------------------------------------------------
 class FViewFrustum
 {

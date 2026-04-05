@@ -9,7 +9,7 @@
 
 // ----------------------------------------------------------------
 // Function:	operator <<
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FWriter& operator << (FWriter& s, const char* v)
 {

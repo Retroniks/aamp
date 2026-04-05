@@ -13,7 +13,7 @@ template <class T> class FWeakPtr;
 
 // ----------------------------------------------------------------
 // Class:		FSharedPtr
-// Description: Reference counted pointer with ownership
+// Description:	Reference counted pointer with ownership
 // ----------------------------------------------------------------
 template <class T>
 class FSharedPtr
@@ -24,7 +24,7 @@ class FSharedPtr
 public:
 	// ----------------------------------------------------------------
 	// Function:	FSharedPtr
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	F_INLINE FSharedPtr(decltype(nullptr) = nullptr) : m_pPtr(nullptr), m_pRefCount(nullptr)
 	{
@@ -32,7 +32,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	FSharedPtr
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	F_INLINE explicit FSharedPtr(T* p) : m_pPtr(p), m_pRefCount(new FReferenceCount<T>)
 	{
@@ -41,7 +41,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	FSharedPtr
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	template <typename TDeleter>
 	F_INLINE explicit FSharedPtr(T* p, const TDeleter&) : m_pPtr(p), m_pRefCount(new FReferenceCount<T, TDeleter>)
@@ -51,7 +51,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	FSharedPtr
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	FSharedPtr(FSharedPtr<T>&& p) : m_pPtr(p.m_pPtr), m_pRefCount(p.m_pRefCount)
 	{
@@ -61,7 +61,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	FSharedPtr
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	FSharedPtr(const FSharedPtr<T>& p) : m_pPtr(nullptr), m_pRefCount(nullptr)
 	{
@@ -75,7 +75,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	FSharedPtr
-	// Description: Copy-construct with type checks for FClass objects
+	// Description:	Copy-construct with type checks for FClass objects
 	// ----------------------------------------------------------------
 	template <typename T2>
 	FSharedPtr(const FSharedPtr<T2>& p) : m_pPtr(nullptr), m_pRefCount(nullptr)
@@ -90,7 +90,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	~FSharedPtr
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	~FSharedPtr()
 	{
@@ -99,7 +99,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	Reset
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void Reset(T* pPtr = nullptr)
 	{
@@ -124,7 +124,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	operator =
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	FSharedPtr<T>& operator = (const FSharedPtr<T>& sp)
 	{
@@ -144,7 +144,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	operator =
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	FSharedPtr<T>& operator = (FSharedPtr<T>&& sp)
 	{
@@ -164,7 +164,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	GetHardReferenceCount
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	int GetHardReferenceCount() const
 	{
@@ -191,7 +191,7 @@ public:
 private:
 	// ----------------------------------------------------------------
 	// Function:	FSharedPtr
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	F_INLINE explicit FSharedPtr(T* p, FReferenceCountBase* pRefCount) : m_pPtr(p), m_pRefCount(pRefCount)
 	{
@@ -207,7 +207,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FWeakPtr
-// Description: Reference counted pointer without ownership
+// Description:	Reference counted pointer without ownership
 // ----------------------------------------------------------------
 template <class T>
 class FWeakPtr
@@ -217,7 +217,7 @@ class FWeakPtr
 public:
 	// ----------------------------------------------------------------
 	// Function:	FWeakPtr
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	F_INLINE FWeakPtr() : m_pPtr(nullptr), m_pRefCount(nullptr)
 	{
@@ -225,7 +225,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	FWeakPtr
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	FWeakPtr(FWeakPtr<T>&& wp) : m_pPtr(wp.m_pPtr), m_pRefCount(wp.m_pRefCount)
 	{
@@ -235,7 +235,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	FWeakPtr
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	FWeakPtr(const FWeakPtr<T>& wp) : m_pPtr(nullptr), m_pRefCount(nullptr)
 	{
@@ -250,7 +250,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	FWeakPtr
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	template <typename T2>
 	FWeakPtr(const FWeakPtr<T2>& wp) : m_pPtr(nullptr), m_pRefCount(nullptr)
@@ -266,7 +266,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	FWeakPtr
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	FWeakPtr(const FSharedPtr<T>& sp) : m_pPtr(nullptr), m_pRefCount(nullptr)
 	{
@@ -280,7 +280,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	FWeakPtr
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	template <typename T2>
 	FWeakPtr(const FSharedPtr<T2>& sp) : m_pPtr(nullptr), m_pRefCount(nullptr)
@@ -296,7 +296,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	~FWeakPtr
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	~FWeakPtr()
 	{
@@ -305,7 +305,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	Reset
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void Reset()
 	{
@@ -319,7 +319,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	Lock
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	FSharedPtr<T> Lock() const
 	{
@@ -331,7 +331,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	operator =
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	FWeakPtr<T>& operator = (const FWeakPtr<T>& wp)
 	{
@@ -364,7 +364,7 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	FSafeCast
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T0, typename T1>
 FSharedPtr<T0> FSafeCast(const FSharedPtr<T1>& Object)
@@ -380,7 +380,7 @@ FSharedPtr<T0> FSafeCast(const FSharedPtr<T1>& Object)
 
 // ----------------------------------------------------------------
 // Function:	FDynamicCast
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T0, typename T1>
 FSharedPtr<T0> FDynamicCast(const FSharedPtr<T1>& Object)

@@ -25,7 +25,7 @@ FWriter& operator << (FWriter& s, const char* v);
 
 // ----------------------------------------------------------------
 // Function:	operator >>
-// Description: C array deserialization
+// Description:	C array deserialization
 // ----------------------------------------------------------------
 template <typename T, size_t N>
 F_INLINE FReader& operator >> (FReader& s, T (&aValues)[N]) {
@@ -37,7 +37,7 @@ F_INLINE FReader& operator >> (FReader& s, T (&aValues)[N]) {
 
 // ----------------------------------------------------------------
 // Function:	operator <<
-// Description: C array serialization
+// Description:	C array serialization
 // ----------------------------------------------------------------
 template <typename T, size_t N>
 F_INLINE FWriter& operator << (FWriter& s, const T (&aValues)[N]) {
@@ -49,7 +49,7 @@ F_INLINE FWriter& operator << (FWriter& s, const T (&aValues)[N]) {
 
 // ----------------------------------------------------------------
 // Function:	operator >>
-// Description: Enum deserialization
+// Description:	Enum deserialization
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE typename std::enable_if<std::is_enum<T>::value, FReader&>::type operator >> (FReader& s, T& rEnum) {
@@ -61,7 +61,7 @@ F_INLINE typename std::enable_if<std::is_enum<T>::value, FReader&>::type operato
 
 // ----------------------------------------------------------------
 // Function:	operator <<
-// Description: Enum serialization
+// Description:	Enum serialization
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE typename std::enable_if<std::is_enum<T>::value, FWriter&>::type operator << (FWriter& os, T Enum) {

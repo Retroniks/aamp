@@ -15,7 +15,7 @@ class FString;
 
 // ----------------------------------------------------------------
 // Class:		FProperty
-// Description: Variant value container
+// Description:	Variant value container
 // ----------------------------------------------------------------
 class FProperty
 {

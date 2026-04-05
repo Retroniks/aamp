@@ -14,7 +14,7 @@ class FWriter;
 
 // ----------------------------------------------------------------
 // Class:		FPlane
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 class alignas(16) FPlane

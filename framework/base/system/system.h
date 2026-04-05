@@ -18,7 +18,7 @@ class FStepInfo;
 
 // ----------------------------------------------------------------
 // Struct:		FSystemInfo
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 struct FSystemInfo
 {
@@ -34,7 +34,7 @@ struct FSystemInfo
 
 // ----------------------------------------------------------------
 // Struct:		FSystemInfo
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 struct FProcessInfo
 {
@@ -173,7 +173,7 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	FindSubsystem
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 T* FSystem::FindSubsystem()

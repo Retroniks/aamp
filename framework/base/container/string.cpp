@@ -24,7 +24,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FString
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FString::FString()
 {
@@ -33,7 +33,7 @@ FString::FString()
 
 // ----------------------------------------------------------------
 // Function:	FString
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FString::FString(const char* pString)
 {
@@ -42,7 +42,7 @@ FString::FString(const char* pString)
 
 // ----------------------------------------------------------------
 // Function:	FString
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FString::FString(const char* pString, int Length)
 {
@@ -58,7 +58,7 @@ FString::FString(const char* pString, int Length)
 
 // ----------------------------------------------------------------
 // Function:	FString
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FString::FString(const FString& String) : m_Array(String.m_Array)
 {
@@ -66,7 +66,7 @@ FString::FString(const FString& String) : m_Array(String.m_Array)
 
 // ----------------------------------------------------------------
 // Function:	FString
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FString::FString(const FStaticString& String)
 {
@@ -75,7 +75,7 @@ FString::FString(const FStaticString& String)
 
 // ----------------------------------------------------------------
 // Function:	~FString
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FString::~FString()
 {
@@ -83,7 +83,7 @@ FString::~FString()
 
 // ----------------------------------------------------------------
 // Function:	operator ==
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FString::operator == (const char* s) const
 {
@@ -92,7 +92,7 @@ bool FString::operator == (const char* s) const
 
 // ----------------------------------------------------------------
 // Function:	operator ==
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FString::operator == (const FString& s) const
 {
@@ -104,7 +104,7 @@ bool FString::operator == (const FString& s) const
 
 // ----------------------------------------------------------------
 // Function:	operator !=
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FString::operator != (const FString& String) const
 {
@@ -113,7 +113,7 @@ bool FString::operator != (const FString& String) const
 
 // ----------------------------------------------------------------
 // Function:	operator <
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FString::operator < (const FString& s) const
 {
@@ -122,7 +122,7 @@ bool FString::operator < (const FString& s) const
 
 // ----------------------------------------------------------------
 // Function:	operator >
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FString::operator > (const FString& s) const
 {
@@ -131,7 +131,7 @@ bool FString::operator > (const FString& s) const
 
 // ----------------------------------------------------------------
 // Function:	operator +
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FString FString::operator + (char Char) const
 {
@@ -146,7 +146,7 @@ FString FString::operator + (char Char) const
 
 // ----------------------------------------------------------------
 // Function:	operator +
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FString FString::operator + (const FString& String) const
 {
@@ -160,7 +160,7 @@ FString FString::operator + (const FString& String) const
 
 // ----------------------------------------------------------------
 // Function:	operator +=
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FString::operator += (char Char)
 {
@@ -170,7 +170,7 @@ void FString::operator += (char Char)
 
 // ----------------------------------------------------------------
 // Function:	operator +=
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FString::operator += (const FString& String)
 {
@@ -180,7 +180,7 @@ void FString::operator += (const FString& String)
 
 // ----------------------------------------------------------------
 // Function:	BeginsWith
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FString::BeginsWith(const FString& Substring, bool bCaseSensitive) const
 {
@@ -211,7 +211,7 @@ bool FString::BeginsWith(const FString& Substring, bool bCaseSensitive) const
 
 // ----------------------------------------------------------------
 // Function:	EndsWith
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FString::EndsWith(const FString& Substring, bool bCaseSensitive) const
 {
@@ -242,7 +242,7 @@ bool FString::EndsWith(const FString& Substring, bool bCaseSensitive) const
 
 // ----------------------------------------------------------------
 // Function:	InsertAt
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FString::InsertAt(int Index, char Char)
 {
@@ -251,7 +251,7 @@ void FString::InsertAt(int Index, char Char)
 
 // ----------------------------------------------------------------
 // Function:	InsertAt
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FString::InsertAt(int Index, const FString& Text)
 {
@@ -263,7 +263,7 @@ void FString::InsertAt(int Index, const FString& Text)
 
 // ----------------------------------------------------------------
 // Function:	RemoveAt
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FString::RemoveAt(int i)
 {
@@ -274,7 +274,7 @@ void FString::RemoveAt(int i)
 
 // ----------------------------------------------------------------
 // Function:	RemoveRange
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FString::RemoveRange(int iStart, int iEnd)
 {
@@ -284,7 +284,7 @@ void FString::RemoveRange(int iStart, int iEnd)
 
 // ----------------------------------------------------------------
 // Function:	PopBack
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FString::PopBack(int nCount)
 {
@@ -299,7 +299,7 @@ void FString::PopBack(int nCount)
 
 // ----------------------------------------------------------------
 // Function:	Clear
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FString::Clear()
 {
@@ -309,7 +309,7 @@ void FString::Clear()
 
 // ----------------------------------------------------------------
 // Function:	OptimizeCapacity
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FString::OptimizeCapacity()
 {
@@ -318,7 +318,7 @@ void FString::OptimizeCapacity()
 
 // ----------------------------------------------------------------
 // Function:	SetLength
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FString::SetLength(int Length)
 {
@@ -329,7 +329,7 @@ void FString::SetLength(int Length)
 
 // ----------------------------------------------------------------
 // Function:	IsEmpty
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FString::IsEmpty() const
 {
@@ -338,7 +338,7 @@ bool FString::IsEmpty() const
 
 // ----------------------------------------------------------------
 // Function:	IsNonEmpty
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FString::IsNonEmpty() const
 {
@@ -347,7 +347,7 @@ bool FString::IsNonEmpty() const
 
 // ----------------------------------------------------------------
 // Function:	IsValidIndex
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FString::IsValidIndex(int Index) const
 {
@@ -356,7 +356,7 @@ bool FString::IsValidIndex(int Index) const
 
 // ----------------------------------------------------------------
 // Function:	Reserve
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FString::Reserve(int Length)
 {
@@ -366,7 +366,7 @@ void FString::Reserve(int Length)
 
 // ----------------------------------------------------------------
 // Function:	MakeLowerCase
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FString::MakeLowerCase()
 {
@@ -376,7 +376,7 @@ void FString::MakeLowerCase()
 
 // ----------------------------------------------------------------
 // Function:	MakeUpperCase
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FString::MakeUpperCase()
 {
@@ -386,7 +386,7 @@ void FString::MakeUpperCase()
 
 // ----------------------------------------------------------------
 // Function:	Format
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 const FString& FString::Format(const char* pFormat, ...)
 {
@@ -415,7 +415,7 @@ const FString& FString::Format(const char* pFormat, ...)
 
 // ----------------------------------------------------------------
 // Function:	Parse
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FString::Parse(const char* pFormat, ...) const
 {
@@ -427,7 +427,7 @@ void FString::Parse(const char* pFormat, ...) const
 
 // ----------------------------------------------------------------
 // Function:	Trim
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FString::Trim()
 {
@@ -440,7 +440,7 @@ void FString::Trim()
 
 // ----------------------------------------------------------------
 // Function:	TrimTrailing
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FString::TrimTrailing()
 {
@@ -450,7 +450,7 @@ void FString::TrimTrailing()
 
 // ----------------------------------------------------------------
 // Function:	Find
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FString::Find(const FString& String, int iStart) const
 {
@@ -476,7 +476,7 @@ int FString::Find(const FString& String, int iStart) const
 
 // ----------------------------------------------------------------
 // Function:	FindCaseInsensitive
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FString::FindCaseInsensitive(const FString& String, int iStart) const
 {
@@ -504,7 +504,7 @@ int FString::FindCaseInsensitive(const FString& String, int iStart) const
 
 // ----------------------------------------------------------------
 // Function:	Find
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FString::Find(char Char, int iStart) const
 {
@@ -522,7 +522,7 @@ int FString::Find(char Char, int iStart) const
 
 // ----------------------------------------------------------------
 // Function:	FindReverse
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FString::FindReverse(char Char, int iStart) const
 {
@@ -542,7 +542,7 @@ int FString::FindReverse(char Char, int iStart) const
 
 // ----------------------------------------------------------------
 // Function:	Replace
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FString::Replace(char Replace, char With)
 {
@@ -562,7 +562,7 @@ bool FString::Replace(char Replace, char With)
 
 // ----------------------------------------------------------------
 // Function:	Replace
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FString::Replace(const FString& Replace, const FString& With)
 {
@@ -587,7 +587,7 @@ bool FString::Replace(const FString& Replace, const FString& With)
 
 // ----------------------------------------------------------------
 // Function:	RemoveAll
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FString::RemoveAll(char Char)
 {
@@ -598,7 +598,7 @@ void FString::RemoveAll(char Char)
 
 // ----------------------------------------------------------------
 // Function:	ParseInt32
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int32 FString::ParseInt32() const
 {
@@ -607,7 +607,7 @@ int32 FString::ParseInt32() const
 
 // ----------------------------------------------------------------
 // Function:	ParseInt64
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int64 FString::ParseInt64() const
 {
@@ -616,7 +616,7 @@ int64 FString::ParseInt64() const
 
 // ----------------------------------------------------------------
 // Function:	ParseFloat32
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 float32 FString::ParseFloat32() const
 {
@@ -625,7 +625,7 @@ float32 FString::ParseFloat32() const
 
 // ----------------------------------------------------------------
 // Function:	ParseFloat64
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 float64 FString::ParseFloat64() const
 {
@@ -634,7 +634,7 @@ float64 FString::ParseFloat64() const
 
 // ----------------------------------------------------------------
 // Function:	ParseBool
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FString::ParseBool() const
 {
@@ -643,7 +643,7 @@ bool FString::ParseBool() const
 
 // ----------------------------------------------------------------
 // Function:	GetLowerCase
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FString FString::GetLowerCase() const
 {
@@ -654,7 +654,7 @@ FString FString::GetLowerCase() const
 
 // ----------------------------------------------------------------
 // Function:	GetUpperCase
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FString FString::GetUpperCase() const
 {
@@ -665,7 +665,7 @@ FString FString::GetUpperCase() const
 
 // ----------------------------------------------------------------
 // Function:	GetSubstring
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FString FString::GetSubstring(int iStart, int iEnd) const
 {
@@ -685,7 +685,7 @@ FString FString::GetSubstring(int iStart, int iEnd) const
 
 // ----------------------------------------------------------------
 // Function:	GetSubstringBySeparator
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FString::GetSubstringBySeparator(int& iStart, char Separator, FString& rSubstring) const
 {
@@ -709,7 +709,7 @@ bool FString::GetSubstringBySeparator(int& iStart, char Separator, FString& rSub
 
 // ----------------------------------------------------------------
 // Function:	Split
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FString::Split(FArray<FString>& rSubstrings, char Seperator) const
 {
@@ -732,7 +732,7 @@ void FString::Split(FArray<FString>& rSubstrings, char Seperator) const
 
 // ----------------------------------------------------------------
 // Function:	Compare
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FString::Compare(const FString& Other) const
 {
@@ -741,7 +741,7 @@ int FString::Compare(const FString& Other) const
 
 // ----------------------------------------------------------------
 // Function:	CompareCaseInsensitive
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FString::CompareCaseInsensitive(const FString& Other) const
 {
@@ -750,7 +750,7 @@ int FString::CompareCaseInsensitive(const FString& Other) const
 
 // ----------------------------------------------------------------
 // Function:	operator >>
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FReader& operator >> (FReader& rReader, FString& rStr)
 {
@@ -763,7 +763,7 @@ FReader& operator >> (FReader& rReader, FString& rStr)
 
 // ----------------------------------------------------------------
 // Function:	operator <<
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FWriter& operator << (FWriter& rWriter, const FString& Str)
 {

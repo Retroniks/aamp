@@ -17,7 +17,7 @@
 
 // ----------------------------------------------------------------
 // Namespace:	FQuaternionInternal
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 namespace FQuaternionInternal
 {
@@ -31,7 +31,7 @@ namespace FQuaternionInternal
 
 	// ----------------------------------------------------------------
 	// Class:		LStorage
-	// Description: Basic storage
+	// Description:	Basic storage
 	// ----------------------------------------------------------------
 	template <typename T, bool bSupportsSIMD>
 	struct LStorage
@@ -46,7 +46,7 @@ namespace FQuaternionInternal
 #ifdef F_WITH_MATH_SIMD
 	// ----------------------------------------------------------------
 	// Class:		LStorage
-	// Description: Storage with SIMD support
+	// Description:	Storage with SIMD support
 	// ----------------------------------------------------------------
 	template <typename T>
 	struct LStorage<T, true>
@@ -70,7 +70,7 @@ namespace FQuaternionInternal
 
 // ----------------------------------------------------------------
 // Class:		FQuaternion
-// Description: Quaternion for representing rotations
+// Description:	Quaternion for representing rotations
 // ----------------------------------------------------------------
 template <typename T>
 class alignas(16) FQuaternion : public FQuaternionInternal::LStorage<T, FQuaternionInternal::bSupportsSIMD<T>>
@@ -158,7 +158,7 @@ public:
 
 // ----------------------------------------------------------------
 // Function:	operator -
-// Description: Negates quaternion
+// Description:	Negates quaternion
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FQuaternion<T> FQuaternion<T>::operator - () const
@@ -168,7 +168,7 @@ F_INLINE FQuaternion<T> FQuaternion<T>::operator - () const
 
 // ----------------------------------------------------------------
 // Function:	operator +
-// Description: Adds two quaternions
+// Description:	Adds two quaternions
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FQuaternion<T> FQuaternion<T>::operator + (const FQuaternion<T>& q) const
@@ -178,7 +178,7 @@ F_INLINE FQuaternion<T> FQuaternion<T>::operator + (const FQuaternion<T>& q) con
 
 // ----------------------------------------------------------------
 // Function:	operator -
-// Description: Subtracts two quaternions
+// Description:	Subtracts two quaternions
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FQuaternion<T> FQuaternion<T>::operator - (const FQuaternion<T>& q) const
@@ -188,7 +188,7 @@ F_INLINE FQuaternion<T> FQuaternion<T>::operator - (const FQuaternion<T>& q) con
 
 // ----------------------------------------------------------------
 // Function:	operator *
-// Description: Multiplies two quaternions
+// Description:	Multiplies two quaternions
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FQuaternion<T> FQuaternion<T>::operator * (const FQuaternion<T>& q) const
@@ -203,7 +203,7 @@ F_INLINE FQuaternion<T> FQuaternion<T>::operator * (const FQuaternion<T>& q) con
 
 // ----------------------------------------------------------------
 // Function:	operator *
-// Description: Transform 3-component vector
+// Description:	Transform 3-component vector
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector3<T> FQuaternion<T>::operator * (const FVector3<T>& v) const
@@ -221,7 +221,7 @@ F_INLINE FVector3<T> FQuaternion<T>::operator * (const FVector3<T>& v) const
 
 // ----------------------------------------------------------------
 // Function:	operator *
-// Description: Transform 4-component vector (preserving w)
+// Description:	Transform 4-component vector (preserving w)
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector4<T> FQuaternion<T>::operator * (const FVector4<T>& v) const
@@ -240,7 +240,7 @@ F_INLINE FVector4<T> FQuaternion<T>::operator * (const FVector4<T>& v) const
 
 // ----------------------------------------------------------------
 // Function:	operator *
-// Description: Multiply quaternion by scalar
+// Description:	Multiply quaternion by scalar
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FQuaternion<T> operator * (const FQuaternion<T>& q, T v)
@@ -250,7 +250,7 @@ F_INLINE FQuaternion<T> operator * (const FQuaternion<T>& q, T v)
 
 // ----------------------------------------------------------------
 // Function:	operator *
-// Description: Multiply scalar by quaternion
+// Description:	Multiply scalar by quaternion
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FQuaternion<T> operator * (T v, const FQuaternion<T>& q)
@@ -260,7 +260,7 @@ F_INLINE FQuaternion<T> operator * (T v, const FQuaternion<T>& q)
 
 // ----------------------------------------------------------------
 // Function:	operator +=
-// Description: Add and assign
+// Description:	Add and assign
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE void FQuaternion<T>::operator += (const FQuaternion<T>& q)
@@ -273,7 +273,7 @@ F_INLINE void FQuaternion<T>::operator += (const FQuaternion<T>& q)
 
 // ----------------------------------------------------------------
 // Function:	operator -=
-// Description: Subtract and assign
+// Description:	Subtract and assign
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE void FQuaternion<T>::operator -= (const FQuaternion<T>& q)
@@ -286,7 +286,7 @@ F_INLINE void FQuaternion<T>::operator -= (const FQuaternion<T>& q)
 
 // ----------------------------------------------------------------
 // Function:	operator *=
-// Description: Multiply and assign (quaternion multiplication)
+// Description:	Multiply and assign (quaternion multiplication)
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE void FQuaternion<T>::operator *= (const FQuaternion<T>& q)
@@ -296,7 +296,7 @@ F_INLINE void FQuaternion<T>::operator *= (const FQuaternion<T>& q)
 
 // ----------------------------------------------------------------
 // Function:	operator *=
-// Description: Multiply and assign by scalar
+// Description:	Multiply and assign by scalar
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE void FQuaternion<T>::operator *= (T s)
@@ -309,7 +309,7 @@ F_INLINE void FQuaternion<T>::operator *= (T s)
 
 // ----------------------------------------------------------------
 // Function:	operator ==
-// Description: Compare equality
+// Description:	Compare equality
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE bool FQuaternion<T>::operator == (const FQuaternion<T>& q) const
@@ -319,7 +319,7 @@ F_INLINE bool FQuaternion<T>::operator == (const FQuaternion<T>& q) const
 
 // ----------------------------------------------------------------
 // Function:	operator !=
-// Description: Compare inequality
+// Description:	Compare inequality
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE bool FQuaternion<T>::operator != (const FQuaternion<T>& q) const
@@ -329,7 +329,7 @@ F_INLINE bool FQuaternion<T>::operator != (const FQuaternion<T>& q) const
 
 // ----------------------------------------------------------------
 // Function:	operator =
-// Description: Assign quaternion
+// Description:	Assign quaternion
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE const FQuaternion<T>& FQuaternion<T>::operator = (const FQuaternion<T>& q)
@@ -343,7 +343,7 @@ F_INLINE const FQuaternion<T>& FQuaternion<T>::operator = (const FQuaternion<T>&
 
 // ----------------------------------------------------------------
 // Function:	ConstructIdentity
-// Description: Returns identity quaternion
+// Description:	Returns identity quaternion
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE constexpr FQuaternion<T> FQuaternion<T>::ConstructIdentity()
@@ -353,7 +353,7 @@ F_INLINE constexpr FQuaternion<T> FQuaternion<T>::ConstructIdentity()
 
 // ----------------------------------------------------------------
 // Function:	ConstructAxisAngle
-// Description: Returns quaternion from axis and angle
+// Description:	Returns quaternion from axis and angle
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FQuaternion<T> FQuaternion<T>::ConstructAxisAngle(const FVector3<T>& Axis, T Angle)
@@ -367,7 +367,7 @@ F_INLINE FQuaternion<T> FQuaternion<T>::ConstructAxisAngle(const FVector3<T>& Ax
 
 // ----------------------------------------------------------------
 // Function:	ConstructEulerAngles
-// Description: Returns quaternion from Euler angles
+// Description:	Returns quaternion from Euler angles
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FQuaternion<T> FQuaternion<T>::ConstructEulerAngles(T AngleX, T AngleY, T AngleZ)
@@ -389,7 +389,7 @@ F_INLINE FQuaternion<T> FQuaternion<T>::ConstructEulerAngles(T AngleX, T AngleY,
 
 // ----------------------------------------------------------------
 // Function:	ConstructFromRotationMatrix
-// Description: Extracts a unit quaternion from a pure rotation matrix (Shepperd's method)
+// Description:	Extracts a unit quaternion from a pure rotation matrix (Shepperd's method)
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FQuaternion<T> FQuaternion<T>::ConstructFromRotationMatrix(const FVector3<T>& Col0, const FVector3<T>& Col1, const FVector3<T>& Col2)
@@ -443,7 +443,7 @@ F_INLINE FQuaternion<T> FQuaternion<T>::ConstructFromRotationMatrix(const FVecto
 
 // ----------------------------------------------------------------
 // Function:	Dot
-// Description: Computes dot product of two quaternions
+// Description:	Computes dot product of two quaternions
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE T FQuaternion<T>::Dot(const FQuaternion<T>& a, const FQuaternion<T>& b)
@@ -453,7 +453,7 @@ F_INLINE T FQuaternion<T>::Dot(const FQuaternion<T>& a, const FQuaternion<T>& b)
 
 // ----------------------------------------------------------------
 // Function:	Magnitude
-// Description: Returns the magnitude
+// Description:	Returns the magnitude
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE T FQuaternion<T>::Magnitude(const FQuaternion<T>& q)
@@ -463,7 +463,7 @@ F_INLINE T FQuaternion<T>::Magnitude(const FQuaternion<T>& q)
 
 // ----------------------------------------------------------------
 // Function:	MagnitudeSqr
-// Description: Returns the squared magnitude
+// Description:	Returns the squared magnitude
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE T FQuaternion<T>::MagnitudeSqr(const FQuaternion<T>& q)
@@ -473,7 +473,7 @@ F_INLINE T FQuaternion<T>::MagnitudeSqr(const FQuaternion<T>& q)
 
 // ----------------------------------------------------------------
 // Function:	Normalize
-// Description: Returns normalized quaternion
+// Description:	Returns normalized quaternion
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FQuaternion<T> FQuaternion<T>::Normalize(const FQuaternion<T>& q)
@@ -492,7 +492,7 @@ F_INLINE FQuaternion<T> FQuaternion<T>::Normalize(const FQuaternion<T>& q)
 
 // ----------------------------------------------------------------
 // Function:	Conjugate
-// Description: Returns the conjugate (inverse rotation)
+// Description:	Returns the conjugate (inverse rotation)
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FQuaternion<T> FQuaternion<T>::Conjugate(const FQuaternion<T>& q)
@@ -502,7 +502,7 @@ F_INLINE FQuaternion<T> FQuaternion<T>::Conjugate(const FQuaternion<T>& q)
 
 // ----------------------------------------------------------------
 // Function:	Inverse
-// Description: Returns inverse quaternion
+// Description:	Returns inverse quaternion
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FQuaternion<T> FQuaternion<T>::Inverse(const FQuaternion<T>& q)
@@ -523,7 +523,7 @@ F_INLINE FQuaternion<T> FQuaternion<T>::Inverse(const FQuaternion<T>& q)
 
 // ----------------------------------------------------------------
 // Function:	Lerp
-// Description: Linear interpolation between quaternions
+// Description:	Linear interpolation between quaternions
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FQuaternion<T> FQuaternion<T>::Lerp(const FQuaternion<T>& q0, const FQuaternion<T>& q1, T t)
@@ -543,7 +543,7 @@ F_INLINE FQuaternion<T> FQuaternion<T>::Lerp(const FQuaternion<T>& q0, const FQu
 
 // ----------------------------------------------------------------
 // Function:	Slerp
-// Description: Spherical linear interpolation between quaternions
+// Description:	Spherical linear interpolation between quaternions
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FQuaternion<T> FQuaternion<T>::Slerp(const FQuaternion<T>& q0, const FQuaternion<T>& q1, T t)
@@ -593,7 +593,7 @@ F_INLINE FQuaternion<T> FQuaternion<T>::Slerp(const FQuaternion<T>& q0, const FQ
 
 // ----------------------------------------------------------------
 // Function:	operator -
-// Description: SIMD-optimized negation
+// Description:	SIMD-optimized negation
 // ----------------------------------------------------------------
 template <>
 F_INLINE FQuaternion<float32> FQuaternion<float32>::operator - () const
@@ -603,7 +603,7 @@ F_INLINE FQuaternion<float32> FQuaternion<float32>::operator - () const
 
 // ----------------------------------------------------------------
 // Function:	operator +
-// Description: SIMD-optimized addition
+// Description:	SIMD-optimized addition
 // ----------------------------------------------------------------
 template <>
 F_INLINE FQuaternion<float32> FQuaternion<float32>::operator + (const FQuaternion<float32>& q) const
@@ -613,7 +613,7 @@ F_INLINE FQuaternion<float32> FQuaternion<float32>::operator + (const FQuaternio
 
 // ----------------------------------------------------------------
 // Function:	operator -
-// Description: SIMD-optimized subtraction
+// Description:	SIMD-optimized subtraction
 // ----------------------------------------------------------------
 template <>
 F_INLINE FQuaternion<float32> FQuaternion<float32>::operator - (const FQuaternion<float32>& q) const
@@ -623,7 +623,7 @@ F_INLINE FQuaternion<float32> FQuaternion<float32>::operator - (const FQuaternio
 
 // ----------------------------------------------------------------
 // Function:	operator *
-// Description: SIMD-optimized quaternion multiplication
+// Description:	SIMD-optimized quaternion multiplication
 // ----------------------------------------------------------------
 template <>
 F_INLINE FQuaternion<float32> FQuaternion<float32>::operator * (const FQuaternion<float32>& q) const
@@ -649,7 +649,7 @@ F_INLINE FQuaternion<float32> FQuaternion<float32>::operator * (const FQuaternio
 
 // ----------------------------------------------------------------
 // Function:	operator *
-// Description: SIMD-optimized 3D vector rotation
+// Description:	SIMD-optimized 3D vector rotation
 // ----------------------------------------------------------------
 template <>
 F_INLINE FVector3<float32> FQuaternion<float32>::operator * (const FVector3<float32>& Vector3) const
@@ -670,7 +670,7 @@ F_INLINE FVector3<float32> FQuaternion<float32>::operator * (const FVector3<floa
 
 // ----------------------------------------------------------------
 // Function:	operator *
-// Description: SIMD-optimized 4D vector rotation
+// Description:	SIMD-optimized 4D vector rotation
 // ----------------------------------------------------------------
 template <>
 F_INLINE FVector4<float32> FQuaternion<float32>::operator * (const FVector4<float32>& Vector4) const
@@ -685,7 +685,7 @@ F_INLINE FVector4<float32> FQuaternion<float32>::operator * (const FVector4<floa
 
 // ----------------------------------------------------------------
 // Function:	operator *
-// Description: SIMD-optimized quaternion * scalar
+// Description:	SIMD-optimized quaternion * scalar
 // ----------------------------------------------------------------
 template <>
 F_INLINE FQuaternion<float32> operator * (const FQuaternion<float32>& q, float32 v)
@@ -695,7 +695,7 @@ F_INLINE FQuaternion<float32> operator * (const FQuaternion<float32>& q, float32
 
 // ----------------------------------------------------------------
 // Function:	operator *
-// Description: SIMD-optimized scalar * quaternion
+// Description:	SIMD-optimized scalar * quaternion
 // ----------------------------------------------------------------
 template <>
 F_INLINE FQuaternion<float32> operator * (float32 v, const FQuaternion<float32>& q)
@@ -705,7 +705,7 @@ F_INLINE FQuaternion<float32> operator * (float32 v, const FQuaternion<float32>&
 
 // ----------------------------------------------------------------
 // Function:	operator +=
-// Description: SIMD-optimized add and assign
+// Description:	SIMD-optimized add and assign
 // ----------------------------------------------------------------
 template <>
 F_INLINE void FQuaternion<float32>::operator += (const FQuaternion<float32>& q)
@@ -715,7 +715,7 @@ F_INLINE void FQuaternion<float32>::operator += (const FQuaternion<float32>& q)
 
 // ----------------------------------------------------------------
 // Function:	operator -=
-// Description: SIMD-optimized subtract and assign
+// Description:	SIMD-optimized subtract and assign
 // ----------------------------------------------------------------
 template <>
 F_INLINE void FQuaternion<float32>::operator -= (const FQuaternion<float32>& q)
@@ -725,7 +725,7 @@ F_INLINE void FQuaternion<float32>::operator -= (const FQuaternion<float32>& q)
 
 // ----------------------------------------------------------------
 // Function:	operator *=
-// Description: SIMD-optimized multiply and assign by scalar
+// Description:	SIMD-optimized multiply and assign by scalar
 // ----------------------------------------------------------------
 template <>
 F_INLINE void FQuaternion<float32>::operator *= (float32 s)
@@ -735,7 +735,7 @@ F_INLINE void FQuaternion<float32>::operator *= (float32 s)
 
 // ----------------------------------------------------------------
 // Function:	operator ==
-// Description: SIMD-optimized equality comparison
+// Description:	SIMD-optimized equality comparison
 // ----------------------------------------------------------------
 template <>
 F_INLINE bool FQuaternion<float32>::operator == (const FQuaternion<float32>& q) const
@@ -745,7 +745,7 @@ F_INLINE bool FQuaternion<float32>::operator == (const FQuaternion<float32>& q) 
 
 // ----------------------------------------------------------------
 // Function:	operator !=
-// Description: SIMD-optimized inequality comparison
+// Description:	SIMD-optimized inequality comparison
 // ----------------------------------------------------------------
 template <>
 F_INLINE bool FQuaternion<float32>::operator != (const FQuaternion<float32>& q) const
@@ -755,7 +755,7 @@ F_INLINE bool FQuaternion<float32>::operator != (const FQuaternion<float32>& q) 
 
 // ----------------------------------------------------------------
 // Function:	operator =
-// Description: SIMD-optimized assignment
+// Description:	SIMD-optimized assignment
 // ----------------------------------------------------------------
 template <>
 F_INLINE const FQuaternion<float32>& FQuaternion<float32>::operator = (const FQuaternion<float32>& q)
@@ -766,7 +766,7 @@ F_INLINE const FQuaternion<float32>& FQuaternion<float32>::operator = (const FQu
 
 // ----------------------------------------------------------------
 // Function:	Dot
-// Description: SIMD-optimized dot product
+// Description:	SIMD-optimized dot product
 // ----------------------------------------------------------------
 template <>
 F_INLINE float32 FQuaternion<float32>::Dot(const FQuaternion<float32>& a, const FQuaternion<float32>& b)
@@ -776,7 +776,7 @@ F_INLINE float32 FQuaternion<float32>::Dot(const FQuaternion<float32>& a, const 
 
 // ----------------------------------------------------------------
 // Function:	Magnitude
-// Description: SIMD-optimized magnitude
+// Description:	SIMD-optimized magnitude
 // ----------------------------------------------------------------
 template <>
 F_INLINE float32 FQuaternion<float32>::Magnitude(const FQuaternion<float32>& q)
@@ -786,7 +786,7 @@ F_INLINE float32 FQuaternion<float32>::Magnitude(const FQuaternion<float32>& q)
 
 // ----------------------------------------------------------------
 // Function:	MagnitudeSqr
-// Description: SIMD-optimized squared magnitude
+// Description:	SIMD-optimized squared magnitude
 // ----------------------------------------------------------------
 template <>
 F_INLINE float32 FQuaternion<float32>::MagnitudeSqr(const FQuaternion<float32>& q)
@@ -796,7 +796,7 @@ F_INLINE float32 FQuaternion<float32>::MagnitudeSqr(const FQuaternion<float32>& 
 
 // ----------------------------------------------------------------
 // Function:	Normalize
-// Description: SIMD-optimized normalization
+// Description:	SIMD-optimized normalization
 // ----------------------------------------------------------------
 template <>
 F_INLINE FQuaternion<float32> FQuaternion<float32>::Normalize(const FQuaternion<float32>& q)
@@ -806,7 +806,7 @@ F_INLINE FQuaternion<float32> FQuaternion<float32>::Normalize(const FQuaternion<
 
 // ----------------------------------------------------------------
 // Function:	Conjugate
-// Description: SIMD-optimized conjugate
+// Description:	SIMD-optimized conjugate
 // ----------------------------------------------------------------
 template <>
 F_INLINE FQuaternion<float32> FQuaternion<float32>::Conjugate(const FQuaternion<float32>& q)
@@ -816,7 +816,7 @@ F_INLINE FQuaternion<float32> FQuaternion<float32>::Conjugate(const FQuaternion<
 
 // ----------------------------------------------------------------
 // Function:	Inverse
-// Description: SIMD-optimized inverse
+// Description:	SIMD-optimized inverse
 // ----------------------------------------------------------------
 template <>
 F_INLINE FQuaternion<float32> FQuaternion<float32>::Inverse(const FQuaternion<float32>& q)
@@ -828,7 +828,7 @@ F_INLINE FQuaternion<float32> FQuaternion<float32>::Inverse(const FQuaternion<fl
 
 // ----------------------------------------------------------------
 // Function:	Lerp
-// Description: SIMD-optimized linear interpolation
+// Description:	SIMD-optimized linear interpolation
 // ----------------------------------------------------------------
 template <>
 F_INLINE FQuaternion<float32> FQuaternion<float32>::Lerp(const FQuaternion<float32>& q0, const FQuaternion<float32>& q1, float32 t)
@@ -841,7 +841,7 @@ F_INLINE FQuaternion<float32> FQuaternion<float32>::Lerp(const FQuaternion<float
 
 // ----------------------------------------------------------------
 // Function:	Slerp
-// Description: SIMD-optimized spherical linear interpolation
+// Description:	SIMD-optimized spherical linear interpolation
 // ----------------------------------------------------------------
 template <>
 F_INLINE FQuaternion<float32> FQuaternion<float32>::Slerp(const FQuaternion<float32>& q0, const FQuaternion<float32>& q1, float32 t)

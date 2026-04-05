@@ -11,7 +11,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FMemoryWriter
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FMemoryWriter : public FWriter
 {
@@ -45,7 +45,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FMemoryReader
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FMemoryReader : public FReader
 {

@@ -14,7 +14,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FTriangle
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FTriangle::FTriangle(const vec3& v0, const vec3& v1, const vec3& v2)
 {
@@ -27,7 +27,7 @@ FTriangle::FTriangle(const vec3& v0, const vec3& v1, const vec3& v2)
 
 // ----------------------------------------------------------------
 // Function:	Rebuild
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FTriangle::Rebuild()
 {
@@ -45,7 +45,7 @@ void FTriangle::Rebuild()
 
 // ----------------------------------------------------------------
 // Function:	OverlapsPoint
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FTriangle::OverlapsPoint(const vec3& Point) const
 {
@@ -69,14 +69,14 @@ bool FTriangle::OverlapsPoint(const vec3& Point) const
 /*
 // ----------------------------------------------------------------
 // Function:	OverlapsRay
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FTriangle::OverlapsRay(const FLineSegment &Ray) const
 {
 	if ((m_Plane.GetNormal().Dot(Ray.m_Start) + m_Plane.GetDistance()) * (m_Plane.GetNormal().Dot(Ray.m_End) + m_Plane.GetDistance()) >= 0)
 		return false;
 
-	fp32 Numerator   = -m_Plane.GetNormal().Dot(Ray.m_Start) - m_Plane.GetDistance();
+	fp32 Numerator = -m_Plane.GetNormal().Dot(Ray.m_Start) - m_Plane.GetDistance();
 	fp32 Denominator =  m_Plane.GetNormal().Dot(Ray.m_Direction);
 
 	vec3 Point;
@@ -91,14 +91,14 @@ bool FTriangle::OverlapsRay(const FLineSegment &Ray) const
 
 // ----------------------------------------------------------------
 // Function:	OverlapsRay
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FTriangle::OverlapsRay(const FLineSegment &Ray, vec3 &rIntersectionPoint) const
 {
 	if ((m_Plane.GetNormal().Dot(Ray.m_Start) + m_Plane.GetDistance()) * (m_Plane.GetNormal().Dot(Ray.m_End) + m_Plane.GetDistance()) >= 0)
 		return false;
 
-	fp32 Numerator   = -m_Plane.GetNormal().Dot(Ray.m_Start) - m_Plane.GetDistance();
+	fp32 Numerator = -m_Plane.GetNormal().Dot(Ray.m_Start) - m_Plane.GetDistance();
 	fp32 Denominator =  m_Plane.GetNormal().Dot(Ray.m_Direction);
 
 	Denominator == 0.0f ? rIntersectionPoint = Ray.m_Start : rIntersectionPoint = Ray.m_Start + Ray.m_Direction * (Numerator / Denominator);
@@ -112,7 +112,7 @@ bool FTriangle::OverlapsRay(const FLineSegment &Ray, vec3 &rIntersectionPoint) c
 
 // ----------------------------------------------------------------
 // Function:	OverlapsSphere
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FTriangle::OverlapsSphere(const FSphere& Sphere) const
 {
@@ -139,7 +139,7 @@ bool FTriangle::OverlapsSphere(const FSphere& Sphere) const
 
 // ----------------------------------------------------------------
 // Function:	EdgesOverlapsSphere
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FTriangle::EdgesOverlapsSphere(const FSphere& Sphere) const
 {
@@ -162,7 +162,7 @@ bool FTriangle::EdgesOverlapsSphere(const FSphere& Sphere) const
 
 // ----------------------------------------------------------------
 // Function:	Split
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FTriangle::Split(const FPlane& Plane, FArray<vec3> &rPosConvexPoly, FArray<vec3> &rNegConvexPoly) const
 {
@@ -252,7 +252,7 @@ void FTriangle::Split(const FPlane& Plane, FArray<vec3> &rPosConvexPoly, FArray<
 
 // ----------------------------------------------------------------
 // Function:	InsertUnique
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FTriangle::InsertUnique(FArray<vec3> &v, const vec3& e) const
 {

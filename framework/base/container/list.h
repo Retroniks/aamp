@@ -11,7 +11,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FList
-// Description: Linked list
+// Description:	Linked list
 //				This was one of the first classes ever written in the framework,
 // 				around 2000-2001. It has since then been neglected and not used
 //				but it was updated on 2025-12-22 to be usable
@@ -21,7 +21,7 @@ class FList
 {
 	// ----------------------------------------------------------------
 	// Class:		LNode
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	class LNode
 	{
@@ -87,7 +87,7 @@ class FList
 
 	// ----------------------------------------------------------------
 	// Class:		LIterator
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	class LIterator
 	{
@@ -232,7 +232,7 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	FList
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 FList<T>::FList()
@@ -243,7 +243,7 @@ FList<T>::FList()
 
 // ----------------------------------------------------------------
 // Function:	FList
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 FList<T>::FList(const LIterator& It)
@@ -257,7 +257,7 @@ FList<T>::FList(const LIterator& It)
 
 // ----------------------------------------------------------------
 // Function:	FList
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 FList<T>::FList(const FList<T>& List)
@@ -271,7 +271,7 @@ FList<T>::FList(const FList<T>& List)
 
 // ----------------------------------------------------------------
 // Function:	FList
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 FList<T>::FList(FList<T>&& rList)
@@ -286,7 +286,7 @@ FList<T>::FList(FList<T>&& rList)
 
 // ----------------------------------------------------------------
 // Function:	~FList
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 FList<T>::~FList()
@@ -299,7 +299,7 @@ FList<T>::~FList()
 
 // ----------------------------------------------------------------
 // Function:	Clear
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 void FList<T>::Clear()
@@ -319,7 +319,7 @@ void FList<T>::Clear()
 
 // ----------------------------------------------------------------
 // Function:	Insert
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 FList<T>::LIterator FList<T>::Insert(const LIterator& It, const T& Value)
@@ -340,7 +340,7 @@ FList<T>::LIterator FList<T>::Insert(const LIterator& It, const T& Value)
 
 // ----------------------------------------------------------------
 // Function:	Insert
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 FList<T>::LIterator FList<T>::Insert(const LIterator& It, T&& Value)
@@ -361,7 +361,7 @@ FList<T>::LIterator FList<T>::Insert(const LIterator& It, T&& Value)
 
 // ----------------------------------------------------------------
 // Function:	Remove
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 bool FList<T>::Remove(const LIterator& It)
@@ -381,7 +381,7 @@ bool FList<T>::Remove(const LIterator& It)
 
 // ----------------------------------------------------------------
 // Function:	Sort
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 void FList<T>::Sort()
@@ -417,7 +417,7 @@ void FList<T>::Sort()
 
 // ----------------------------------------------------------------
 // Function:	Sort
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 void FList<T>::Sort(bool (*pfnCompare)(const T&, const T&, void*), void* pContext)
@@ -453,7 +453,7 @@ void FList<T>::Sort(bool (*pfnCompare)(const T&, const T&, void*), void* pContex
 
 // ----------------------------------------------------------------
 // Function:	operator ==
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 bool FList<T>::operator == (const FList<T>& Other) const
@@ -478,7 +478,7 @@ bool FList<T>::operator == (const FList<T>& Other) const
 
 // ----------------------------------------------------------------
 // Function:	operator =
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 FList<T>& FList<T>::operator = (const FList<T>& Other)
@@ -496,7 +496,7 @@ FList<T>& FList<T>::operator = (const FList<T>& Other)
 
 // ----------------------------------------------------------------
 // Function:	operator =
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 FList<T>& FList<T>::operator = (FList<T>&& rOther) noexcept

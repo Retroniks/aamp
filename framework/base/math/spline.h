@@ -11,7 +11,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FSplineRN
-// Description: Rounded Non-Uniform Spline (Game Programming Gems 4)
+// Description:	Rounded Non-Uniform Spline (Game Programming Gems 4)
 // ----------------------------------------------------------------
 class FSplineRN
 {

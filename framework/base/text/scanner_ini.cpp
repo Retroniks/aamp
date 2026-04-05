@@ -11,7 +11,7 @@
 
 // ----------------------------------------------------------------
 // Function:	ScanNext
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FScanner_INI::LToken FScanner_INI::ScanNext(FString& rTokenString)
 {

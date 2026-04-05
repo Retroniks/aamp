@@ -16,7 +16,7 @@ const int STREAM_BUFFER_SIZE_WRITE	= F_KIBIBYTES(64);
 
 // ----------------------------------------------------------------
 // Function:	FBlockReader
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FBlockReader::FBlockReader(FReader& rStream) : FChainReader(rStream), m_BufferLeft(0)
 {
@@ -26,7 +26,7 @@ FBlockReader::FBlockReader(FReader& rStream) : FChainReader(rStream), m_BufferLe
 
 // ----------------------------------------------------------------
 // Function:	~FBlockReader
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FBlockReader::~FBlockReader()
 {
@@ -35,7 +35,7 @@ FBlockReader::~FBlockReader()
 
 // ----------------------------------------------------------------
 // Function:	Read
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 fint FBlockReader::Read(void* pDest, fint nBytesToRead)
 {
@@ -84,7 +84,7 @@ fint FBlockReader::Read(void* pDest, fint nBytesToRead)
 
 // ----------------------------------------------------------------
 // Function:	Seek
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FBlockReader::Seek(FSeekOrigin Origin, fint Offset)
 {
@@ -105,7 +105,7 @@ bool FBlockReader::Seek(FSeekOrigin Origin, fint Offset)
 
 // ----------------------------------------------------------------
 // Function:	IsEOF
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FBlockReader::IsEOF() const
 {
@@ -114,7 +114,7 @@ bool FBlockReader::IsEOF() const
 
 // ----------------------------------------------------------------
 // Function:	GetPosition
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 fint FBlockReader::GetPosition() const
 {
@@ -127,7 +127,7 @@ fint FBlockReader::GetPosition() const
 
 // ----------------------------------------------------------------
 // Function:	FBlockWriter
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FBlockWriter::FBlockWriter(FWriter& rStream) : FChainWriter(rStream), m_BufferPos(0)
 {
@@ -136,7 +136,7 @@ FBlockWriter::FBlockWriter(FWriter& rStream) : FChainWriter(rStream), m_BufferPo
 
 // ----------------------------------------------------------------
 // Function:	~FBlockWriter
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FBlockWriter::~FBlockWriter()
 {
@@ -147,7 +147,7 @@ FBlockWriter::~FBlockWriter()
 
 // ----------------------------------------------------------------
 // Function:	Write
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 fint FBlockWriter::Write(const void* pSrc, fint nBytes)
 {
@@ -170,7 +170,7 @@ fint FBlockWriter::Write(const void* pSrc, fint nBytes)
 
 // ----------------------------------------------------------------
 // Function:	Seek
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FBlockWriter::Seek(FSeekOrigin Origin, fint Offset)
 {
@@ -181,7 +181,7 @@ void FBlockWriter::Seek(FSeekOrigin Origin, fint Offset)
 
 // ----------------------------------------------------------------
 // Function:	InternalFlush
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FBlockWriter::InternalFlush()
 {
@@ -194,7 +194,7 @@ void FBlockWriter::InternalFlush()
 
 // ----------------------------------------------------------------
 // Function:	Flush
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FBlockWriter::Flush()
 {
@@ -204,7 +204,7 @@ void FBlockWriter::Flush()
 
 // ----------------------------------------------------------------
 // Function:	GetPosition
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 fint FBlockWriter::GetPosition() const
 {

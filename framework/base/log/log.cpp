@@ -14,7 +14,7 @@ static FArray<FLogger*> s_Loggers;
 
 // ----------------------------------------------------------------
 // Function:	InternalPrint
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static void InternalPrint(const char* pPrefix, const char* pFormat, va_list ArgList, bool (FLogger::* pfnLogger)(const char*), bool bAppendNewline)
 {
@@ -87,7 +87,7 @@ static void InternalPrint(const char* pPrefix, const char* pFormat, va_list ArgL
 
 // ----------------------------------------------------------------
 // Function:	AddLogger
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FLog::AddLogger(FLogger* pLogger)
 {
@@ -97,7 +97,7 @@ void FLog::AddLogger(FLogger* pLogger)
 
 // ----------------------------------------------------------------
 // Function:	RemoveLogger
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FLog::RemoveLogger(FLogger* pLogger)
 {
@@ -107,7 +107,7 @@ void FLog::RemoveLogger(FLogger* pLogger)
 
 // ----------------------------------------------------------------
 // Function:	RemoveAllLoggers
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FLog::RemoveAllLoggers()
 {
@@ -117,7 +117,7 @@ void FLog::RemoveAllLoggers()
 
 // ----------------------------------------------------------------
 // Function:	Print
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FLog::Print(const char* pFormat, ...)
 {
@@ -129,7 +129,7 @@ void FLog::Print(const char* pFormat, ...)
 
 // ----------------------------------------------------------------
 // Function:	Info
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FLog::Info(const char* pFormat, ...)
 {
@@ -143,7 +143,7 @@ void FLog::Info(const char* pFormat, ...)
 
 // ----------------------------------------------------------------
 // Function:	DebugInfo
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FLog::DebugInfo(F_UNUSED const char* pFormat, ...)
 {
@@ -159,7 +159,7 @@ void FLog::DebugInfo(F_UNUSED const char* pFormat, ...)
 
 // ----------------------------------------------------------------
 // Function:	Warning
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FLog::Warning(const char* pFormat, ...)
 {
@@ -173,7 +173,7 @@ void FLog::Warning(const char* pFormat, ...)
 
 // ----------------------------------------------------------------
 // Function:	Error
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FLog::Error(const char* pFormat, ...)
 {
@@ -190,7 +190,7 @@ void FLog::Error(const char* pFormat, ...)
 
 // ----------------------------------------------------------------
 // Function:	FatalError
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FLog::FatalError(const char* pFormat, ...)
 {

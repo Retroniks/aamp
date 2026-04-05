@@ -8,7 +8,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FLogger
-// Description: Logger base class
+// Description:	Logger base class
 // ----------------------------------------------------------------
 class FLogger
 {
@@ -22,7 +22,7 @@ public:
 
 // ----------------------------------------------------------------
 // Class:		FLog
-// Description: Program wide logging
+// Description:	Program wide logging
 // ----------------------------------------------------------------
 class FLog
 {
@@ -54,7 +54,7 @@ public:
 
 // ----------------------------------------------------------------
 // Class:		FScopeLogger
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FScopeLogger
 {

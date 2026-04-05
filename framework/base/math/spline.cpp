@@ -31,7 +31,7 @@ vec3 GetPositionOnCubic(const vec3& StartPos, const vec3& StartVel, const vec3& 
 
 // ----------------------------------------------------------------
 // Function:	AddBegin
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSplineRN::AddBegin()
 {
@@ -41,7 +41,7 @@ void FSplineRN::AddBegin()
 
 // ----------------------------------------------------------------
 // Function:	AddNode
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSplineRN::AddNode(const vec3& Position)
 {
@@ -60,7 +60,7 @@ void FSplineRN::AddNode(const vec3& Position)
 
 // ----------------------------------------------------------------
 // Function:	AddEnd
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSplineRN::AddEnd()
 {
@@ -81,7 +81,7 @@ void FSplineRN::AddEnd()
 
 // ----------------------------------------------------------------
 // Function:	Evaluate
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 vec3 FSplineRN::Evaluate(fp32 Time)
 {
@@ -92,7 +92,7 @@ vec3 FSplineRN::Evaluate(fp32 Time)
 
 // ----------------------------------------------------------------
 // Function:	Evaluate
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSplineRN::Evaluate(fp32 Time, vec3* pPosition, vec3* pTangent)
 {
@@ -129,7 +129,7 @@ void FSplineRN::Evaluate(fp32 Time, vec3* pPosition, vec3* pTangent)
 
 // ----------------------------------------------------------------
 // Function:	GetStartVelocity
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 vec3 FSplineRN::GetStartVelocity(int iNode)
 {
@@ -139,7 +139,7 @@ vec3 FSplineRN::GetStartVelocity(int iNode)
 
 // ----------------------------------------------------------------
 // Function:	GetEndVelocity
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 vec3 FSplineRN::GetEndVelocity(int iNode)
 {

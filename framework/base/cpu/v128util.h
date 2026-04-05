@@ -72,17 +72,17 @@ namespace v128Util
 	// ----------------------------------------------------------------
 	F_INLINE v128 ExpEst(v128 x)
 	{
-		const v128 ExpHi    = v128::Scalar(88.3762626647949f);
-		const v128 ExpLo    = v128::Scalar(-88.3762626647949f);
-		const v128 Log2E    = v128::Scalar(1.44269504088896341f);
-		const v128 ExpC1    = v128::Scalar(0.693359375f);
-		const v128 ExpC2    = v128::Scalar(-2.12194440e-4f);
-		const v128 Half     = v128::Scalar(0.5f);
-		const v128 One      = v128::Scalar(1.0f);
-		const v128 P0       = v128::Scalar(1.9875691500E-4f);
-		const v128 P4       = v128::Scalar(1.6666665459E-1f);
-		const v128 P5       = v128::Scalar(5.0000001201E-1f);
-		const v128 Bias     = v128::Scalar_i32(0x7f);
+		const v128 ExpHi = v128::Scalar(88.3762626647949f);
+		const v128 ExpLo = v128::Scalar(-88.3762626647949f);
+		const v128 Log2E = v128::Scalar(1.44269504088896341f);
+		const v128 ExpC1 = v128::Scalar(0.693359375f);
+		const v128 ExpC2 = v128::Scalar(-2.12194440e-4f);
+		const v128 Half = v128::Scalar(0.5f);
+		const v128 One = v128::Scalar(1.0f);
+		const v128 P0 = v128::Scalar(1.9875691500E-4f);
+		const v128 P4 = v128::Scalar(1.6666665459E-1f);
+		const v128 P5 = v128::Scalar(5.0000001201E-1f);
+		const v128 Bias = v128::Scalar_i32(0x7f);
 
 		x = v128::Clamp(x, ExpLo, ExpHi);
 
@@ -119,17 +119,17 @@ namespace v128Util
 	// ----------------------------------------------------------------
 	F_INLINE v128 LogEst(v128 x)
 	{
-		const v128 One        = v128::Scalar(1.0f);
-		const v128 Half       = v128::Scalar(0.5f);
-		const v128 SqrtHalf   = v128::Scalar(0.707106781186547524f);
-		const v128 LogP0      = v128::Scalar(7.0376836292E-2f);
-		const v128 LogP7      = v128::Scalar(-2.4999993993E-1f);
-		const v128 LogP8      = v128::Scalar(3.3333331174E-1f);
-		const v128 LogQ1      = v128::Scalar(-2.12194440e-4f);
-		const v128 LogQ2      = v128::Scalar(0.693359375f);
+		const v128 One = v128::Scalar(1.0f);
+		const v128 Half = v128::Scalar(0.5f);
+		const v128 SqrtHalf = v128::Scalar(0.707106781186547524f);
+		const v128 LogP0 = v128::Scalar(7.0376836292E-2f);
+		const v128 LogP7 = v128::Scalar(-2.4999993993E-1f);
+		const v128 LogP8 = v128::Scalar(3.3333331174E-1f);
+		const v128 LogQ1 = v128::Scalar(-2.12194440e-4f);
+		const v128 LogQ2 = v128::Scalar(0.693359375f);
 		const v128 MinNormPos = v128::Scalar_i32(0x00800000);
 		const v128 InvMantMsk = v128::Scalar_i32(~0x7f800000);
-		const v128 Bias       = v128::Scalar_i32(0x7f);
+		const v128 Bias = v128::Scalar_i32(0x7f);
 
 		const v128 InvalidMask = v128::CompareLE(x, v128::Zero());
 

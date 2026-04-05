@@ -9,7 +9,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FThreadLogger
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FThreadLogger::FThreadLogger(int Supress) : m_ThreadId(FSystem::GetCallingThreadId()), m_Supress(Supress)
 {
@@ -17,7 +17,7 @@ FThreadLogger::FThreadLogger(int Supress) : m_ThreadId(FSystem::GetCallingThread
 
 // ----------------------------------------------------------------
 // Function:	Clear
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FThreadLogger::Clear()
 {
@@ -28,7 +28,7 @@ void FThreadLogger::Clear()
 
 // ----------------------------------------------------------------
 // Function:	OnInfo
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FThreadLogger::OnInfo(const char* pMessage)
 {
@@ -43,7 +43,7 @@ bool FThreadLogger::OnInfo(const char* pMessage)
 
 // ----------------------------------------------------------------
 // Function:	OnWarning
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FThreadLogger::OnWarning(const char* pMessage)
 {
@@ -59,7 +59,7 @@ bool FThreadLogger::OnWarning(const char* pMessage)
 
 // ----------------------------------------------------------------
 // Function:	OnError
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FThreadLogger::OnError(const char* pMessage)
 {

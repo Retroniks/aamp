@@ -17,7 +17,7 @@
 
 // ----------------------------------------------------------------
 // Namespace:	FVector4Internal
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 namespace FVector4Internal
 {
@@ -31,7 +31,7 @@ namespace FVector4Internal
 
 	// ----------------------------------------------------------------
 	// Class:		LStorage
-	// Description: Basic storage
+	// Description:	Basic storage
 	// ----------------------------------------------------------------
 	template <typename T, bool bSupportsSIMD>
 	struct LStorage
@@ -46,7 +46,7 @@ namespace FVector4Internal
 #ifdef F_WITH_MATH_SIMD
 	// ----------------------------------------------------------------
 	// Class:		LStorage
-	// Description: Storage with SIMD support
+	// Description:	Storage with SIMD support
 	// ----------------------------------------------------------------
 	template <typename T>
 	struct LStorage<T, true>
@@ -70,7 +70,7 @@ namespace FVector4Internal
 
 // ----------------------------------------------------------------
 // Class:		FVector4
-// Description: 4-dimensional cartesian vector
+// Description:	4-dimensional cartesian vector
 // ----------------------------------------------------------------
 template <typename T>
 class alignas(16) FVector4 : public FVector4Internal::LStorage<T, FVector4Internal::bSupportsSIMD<T>>
@@ -197,7 +197,7 @@ public:
 
 // ----------------------------------------------------------------
 // Function:	operator *
-// Description: Multiply vector by scalar
+// Description:	Multiply vector by scalar
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector4<T> operator * (const FVector4<T>& a, const T& b)
@@ -207,7 +207,7 @@ F_INLINE FVector4<T> operator * (const FVector4<T>& a, const T& b)
 
 // ----------------------------------------------------------------
 // Function:	operator *
-// Description: Multiply scalar by vector
+// Description:	Multiply scalar by vector
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector4<T> operator * (const T& b, const FVector4<T>& a)
@@ -217,7 +217,7 @@ F_INLINE FVector4<T> operator * (const T& b, const FVector4<T>& a)
 
 // ----------------------------------------------------------------
 // Function:	operator /
-// Description: Divide vector by scalar
+// Description:	Divide vector by scalar
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector4<T> operator / (const FVector4<T>& a, const T& b)
@@ -227,7 +227,7 @@ F_INLINE FVector4<T> operator / (const FVector4<T>& a, const T& b)
 
 // ----------------------------------------------------------------
 // Function:	Dot3
-// Description: Computes dot product of xyz with FVector3
+// Description:	Computes dot product of xyz with FVector3
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE T FVector4<T>::Dot3(const FVector4<T>& a, const FVector3<T>& b)
@@ -237,7 +237,7 @@ F_INLINE T FVector4<T>::Dot3(const FVector4<T>& a, const FVector3<T>& b)
 
 // ----------------------------------------------------------------
 // Function:	Dot3
-// Description: Computes dot product of xyz components
+// Description:	Computes dot product of xyz components
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE T FVector4<T>::Dot3(const FVector4<T>& a, const FVector4<T>& b)
@@ -247,7 +247,7 @@ F_INLINE T FVector4<T>::Dot3(const FVector4<T>& a, const FVector4<T>& b)
 
 // ----------------------------------------------------------------
 // Function:	Dot4
-// Description: Computes dot product of all four components
+// Description:	Computes dot product of all four components
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE T FVector4<T>::Dot4(const FVector4<T>& a, const FVector4<T>& b)
@@ -257,7 +257,7 @@ F_INLINE T FVector4<T>::Dot4(const FVector4<T>& a, const FVector4<T>& b)
 
 // ----------------------------------------------------------------
 // Function:	Length3
-// Description: Returns the length of xyz components only
+// Description:	Returns the length of xyz components only
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE T FVector4<T>::Length3(const FVector4<T>& v)
@@ -267,7 +267,7 @@ F_INLINE T FVector4<T>::Length3(const FVector4<T>& v)
 
 // ----------------------------------------------------------------
 // Function:	LengthSqr3
-// Description: Returns the squared length of xyz components only
+// Description:	Returns the squared length of xyz components only
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE T FVector4<T>::LengthSqr3(const FVector4<T>& v)
@@ -277,7 +277,7 @@ F_INLINE T FVector4<T>::LengthSqr3(const FVector4<T>& v)
 
 // ----------------------------------------------------------------
 // Function:	Distance3
-// Description: Returns the distance between two points (xyz only)
+// Description:	Returns the distance between two points (xyz only)
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE T FVector4<T>::Distance3(const FVector4<T>& a, const FVector4<T>& b)
@@ -287,7 +287,7 @@ F_INLINE T FVector4<T>::Distance3(const FVector4<T>& a, const FVector4<T>& b)
 
 // ----------------------------------------------------------------
 // Function:	DistanceSqr3
-// Description: Returns the squared distance between two points (xyz only)
+// Description:	Returns the squared distance between two points (xyz only)
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE T FVector4<T>::DistanceSqr3(const FVector4<T>& a, const FVector4<T>& b)
@@ -297,7 +297,7 @@ F_INLINE T FVector4<T>::DistanceSqr3(const FVector4<T>& a, const FVector4<T>& b)
 
 // ----------------------------------------------------------------
 // Function:	Cross3
-// Description: Computes cross product of xyz components
+// Description:	Computes cross product of xyz components
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector4<T> FVector4<T>::Cross3(const FVector4<T>& a, const FVector4<T>& b)
@@ -307,7 +307,7 @@ F_INLINE FVector4<T> FVector4<T>::Cross3(const FVector4<T>& a, const FVector4<T>
 
 // ----------------------------------------------------------------
 // Function:	Normalize3
-// Description: Returns vector with normalized xyz
+// Description:	Returns vector with normalized xyz
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector4<T> FVector4<T>::Normalize3(const FVector4<T>& v)
@@ -326,7 +326,7 @@ F_INLINE FVector4<T> FVector4<T>::Normalize3(const FVector4<T>& v)
 
 // ----------------------------------------------------------------
 // Function:	Normalize3
-// Description: Returns vector with normalized xyz and outputs original length
+// Description:	Returns vector with normalized xyz and outputs original length
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector4<T> FVector4<T>::Normalize3(const FVector4<T>& v, T& rOutLength)
@@ -345,7 +345,7 @@ F_INLINE FVector4<T> FVector4<T>::Normalize3(const FVector4<T>& v, T& rOutLength
 
 // ----------------------------------------------------------------
 // Function:	NormalizeSafe3
-// Description: Returns vector with normalized xyz (safe for zero-length)
+// Description:	Returns vector with normalized xyz (safe for zero-length)
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector4<T> FVector4<T>::NormalizeSafe3(const FVector4<T>& v, T Epsilon)
@@ -367,7 +367,7 @@ F_INLINE FVector4<T> FVector4<T>::NormalizeSafe3(const FVector4<T>& v, T Epsilon
 
 // ----------------------------------------------------------------
 // Function:	OrthoNormalize3
-// Description: Returns orthonormalized xyz vector using Gram-Schmidt
+// Description:	Returns orthonormalized xyz vector using Gram-Schmidt
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector4<T> FVector4<T>::OrthoNormalize3(const FVector4<T>& a, const FVector4<T>& b)
@@ -377,7 +377,7 @@ F_INLINE FVector4<T> FVector4<T>::OrthoNormalize3(const FVector4<T>& a, const FV
 
 // ----------------------------------------------------------------
 // Function:	Reflect3
-// Description: Reflects xyz vector around normal
+// Description:	Reflects xyz vector around normal
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector4<T> FVector4<T>::Reflect3(const FVector4<T>& a, const FVector4<T>& b)
@@ -388,7 +388,7 @@ F_INLINE FVector4<T> FVector4<T>::Reflect3(const FVector4<T>& a, const FVector4<
 
 // ----------------------------------------------------------------
 // Function:	Project3
-// Description: Projects xyz vector onto another vector
+// Description:	Projects xyz vector onto another vector
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector4<T> FVector4<T>::Project3(const FVector4<T>& a, const FVector4<T>& b)
@@ -399,7 +399,7 @@ F_INLINE FVector4<T> FVector4<T>::Project3(const FVector4<T>& a, const FVector4<
 
 // ----------------------------------------------------------------
 // Function:	Rcp
-// Description: Returns the reciprocal of all components
+// Description:	Returns the reciprocal of all components
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector4<T> FVector4<T>::Rcp(const FVector4<T>& v)
@@ -409,7 +409,7 @@ F_INLINE FVector4<T> FVector4<T>::Rcp(const FVector4<T>& v)
 
 // ----------------------------------------------------------------
 // Function:	Rcp3
-// Description: Returns the reciprocal of xyz components only (w preserved)
+// Description:	Returns the reciprocal of xyz components only (w preserved)
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector4<T> FVector4<T>::Rcp3(const FVector4<T>& v)
@@ -419,7 +419,7 @@ F_INLINE FVector4<T> FVector4<T>::Rcp3(const FVector4<T>& v)
 
 // ----------------------------------------------------------------
 // Function:	NormalizeW
-// Description: Returns vector divided by w
+// Description:	Returns vector divided by w
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector4<T> FVector4<T>::NormalizeW(const FVector4<T>& v)
@@ -437,7 +437,7 @@ F_INLINE FVector4<T> FVector4<T>::NormalizeW(const FVector4<T>& v)
 
 // ----------------------------------------------------------------
 // Function:	ReplaceW
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector4<T> FVector4<T>::ReplaceW(const FVector4<T>& v, T w)
@@ -447,7 +447,7 @@ F_INLINE FVector4<T> FVector4<T>::ReplaceW(const FVector4<T>& v, T w)
 
 // ----------------------------------------------------------------
 // Function:	Min
-// Description: Returns component-wise minimum
+// Description:	Returns component-wise minimum
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector4<T> FVector4<T>::Min(const FVector4<T>& a, const FVector4<T>& b)
@@ -457,7 +457,7 @@ F_INLINE FVector4<T> FVector4<T>::Min(const FVector4<T>& a, const FVector4<T>& b
 
 // ----------------------------------------------------------------
 // Function:	Max
-// Description: Returns component-wise maximum
+// Description:	Returns component-wise maximum
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector4<T> FVector4<T>::Max(const FVector4<T>& a, const FVector4<T>& b)
@@ -467,7 +467,7 @@ F_INLINE FVector4<T> FVector4<T>::Max(const FVector4<T>& a, const FVector4<T>& b
 
 // ----------------------------------------------------------------
 // Function:	Clamp
-// Description: Clamps vector components to specified range
+// Description:	Clamps vector components to specified range
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector4<T> FVector4<T>::Clamp(const FVector4<T>& Value, const FVector4<T>& Min, const FVector4<T>& Max)
@@ -477,7 +477,7 @@ F_INLINE FVector4<T> FVector4<T>::Clamp(const FVector4<T>& Value, const FVector4
 
 // ----------------------------------------------------------------
 // Function:	ToVector3
-// Description: Returns the xyz components as FVector3
+// Description:	Returns the xyz components as FVector3
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FVector3<T> FVector4<T>::ToVector3(const FVector4<T>& v)
@@ -487,7 +487,7 @@ F_INLINE FVector3<T> FVector4<T>::ToVector3(const FVector4<T>& v)
 
 // ----------------------------------------------------------------
 // Function:	IsZero
-// Description: Returns true if all components are zero
+// Description:	Returns true if all components are zero
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE bool FVector4<T>::IsZero(const FVector4<T>& v)
@@ -497,7 +497,7 @@ F_INLINE bool FVector4<T>::IsZero(const FVector4<T>& v)
 
 // ----------------------------------------------------------------
 // Function:	IsZero3
-// Description: Returns true if xyz components are zero
+// Description:	Returns true if xyz components are zero
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE bool FVector4<T>::IsZero3(const FVector4<T>& v)
@@ -507,7 +507,7 @@ F_INLINE bool FVector4<T>::IsZero3(const FVector4<T>& v)
 
 // ----------------------------------------------------------------
 // Function:	IsNormalized3
-// Description: Returns true if xyz components are normalized
+// Description:	Returns true if xyz components are normalized
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE bool FVector4<T>::IsNormalized3(const FVector4<T>& v, T Epsilon)
@@ -517,7 +517,7 @@ F_INLINE bool FVector4<T>::IsNormalized3(const FVector4<T>& v, T Epsilon)
 
 // ----------------------------------------------------------------
 // Function:	IsOrthogonal3
-// Description: Returns true if xyz components of two vectors are orthogonal
+// Description:	Returns true if xyz components of two vectors are orthogonal
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE bool FVector4<T>::IsOrthogonal3(const FVector4<T>& a, const FVector4<T>& b, T Epsilon)
@@ -532,7 +532,7 @@ F_INLINE bool FVector4<T>::IsOrthogonal3(const FVector4<T>& a, const FVector4<T>
 
 // ----------------------------------------------------------------
 // Function:	operator -
-// Description: SIMD-optimized negation
+// Description:	SIMD-optimized negation
 // ----------------------------------------------------------------
 template <>
 F_INLINE FVector4<float32> FVector4<float32>::operator - () const
@@ -542,7 +542,7 @@ F_INLINE FVector4<float32> FVector4<float32>::operator - () const
 
 // ----------------------------------------------------------------
 // Function:	operator +
-// Description: SIMD-optimized addition
+// Description:	SIMD-optimized addition
 // ----------------------------------------------------------------
 template <>
 F_INLINE FVector4<float32> FVector4<float32>::operator + (const FVector4<float32>& a) const
@@ -552,7 +552,7 @@ F_INLINE FVector4<float32> FVector4<float32>::operator + (const FVector4<float32
 
 // ----------------------------------------------------------------
 // Function:	operator -
-// Description: SIMD-optimized subtraction
+// Description:	SIMD-optimized subtraction
 // ----------------------------------------------------------------
 template <>
 F_INLINE FVector4<float32> FVector4<float32>::operator - (const FVector4<float32>& a) const
@@ -562,7 +562,7 @@ F_INLINE FVector4<float32> FVector4<float32>::operator - (const FVector4<float32
 
 // ----------------------------------------------------------------
 // Function:	operator *
-// Description: SIMD-optimized multiplication
+// Description:	SIMD-optimized multiplication
 // ----------------------------------------------------------------
 template <>
 F_INLINE FVector4<float32> FVector4<float32>::operator * (const FVector4<float32>& a) const
@@ -572,7 +572,7 @@ F_INLINE FVector4<float32> FVector4<float32>::operator * (const FVector4<float32
 
 // ----------------------------------------------------------------
 // Function:	operator /
-// Description: SIMD-optimized division
+// Description:	SIMD-optimized division
 // ----------------------------------------------------------------
 template <>
 F_INLINE FVector4<float32> FVector4<float32>::operator / (const FVector4<float32>& a) const
@@ -582,7 +582,7 @@ F_INLINE FVector4<float32> FVector4<float32>::operator / (const FVector4<float32
 
 // ----------------------------------------------------------------
 // Function:	operator *
-// Description: SIMD-optimized vector * scalar
+// Description:	SIMD-optimized vector * scalar
 // ----------------------------------------------------------------
 template <>
 F_INLINE FVector4<float32> operator * (const FVector4<float32>& a, const float32& b)
@@ -592,7 +592,7 @@ F_INLINE FVector4<float32> operator * (const FVector4<float32>& a, const float32
 
 // ----------------------------------------------------------------
 // Function:	operator *
-// Description: SIMD-optimized scalar * vector
+// Description:	SIMD-optimized scalar * vector
 // ----------------------------------------------------------------
 template <>
 F_INLINE FVector4<float32> operator * (const float32& b, const FVector4<float32>& a)
@@ -602,7 +602,7 @@ F_INLINE FVector4<float32> operator * (const float32& b, const FVector4<float32>
 
 // ----------------------------------------------------------------
 // Function:	operator /
-// Description: SIMD-optimized vector / scalar
+// Description:	SIMD-optimized vector / scalar
 // ----------------------------------------------------------------
 template <>
 F_INLINE FVector4<float32> operator / (const FVector4<float32>& a, const float32& b)
@@ -612,7 +612,7 @@ F_INLINE FVector4<float32> operator / (const FVector4<float32>& a, const float32
 
 // ----------------------------------------------------------------
 // Function:	operator +=
-// Description: SIMD-optimized add and assign
+// Description:	SIMD-optimized add and assign
 // ----------------------------------------------------------------
 template <>
 F_INLINE void FVector4<float32>::operator += (const FVector4<float32>& a)
@@ -622,7 +622,7 @@ F_INLINE void FVector4<float32>::operator += (const FVector4<float32>& a)
 
 // ----------------------------------------------------------------
 // Function:	operator -=
-// Description: SIMD-optimized subtract and assign
+// Description:	SIMD-optimized subtract and assign
 // ----------------------------------------------------------------
 template <>
 F_INLINE void FVector4<float32>::operator -= (const FVector4<float32>& a)
@@ -632,7 +632,7 @@ F_INLINE void FVector4<float32>::operator -= (const FVector4<float32>& a)
 
 // ----------------------------------------------------------------
 // Function:	operator *=
-// Description: SIMD-optimized multiply and assign
+// Description:	SIMD-optimized multiply and assign
 // ----------------------------------------------------------------
 template <>
 F_INLINE void FVector4<float32>::operator *= (const FVector4<float32>& a)
@@ -642,7 +642,7 @@ F_INLINE void FVector4<float32>::operator *= (const FVector4<float32>& a)
 
 // ----------------------------------------------------------------
 // Function:	operator *=
-// Description: SIMD-optimized scalar multiply and assign
+// Description:	SIMD-optimized scalar multiply and assign
 // ----------------------------------------------------------------
 template <>
 F_INLINE void FVector4<float32>::operator *= (float32 a)
@@ -652,7 +652,7 @@ F_INLINE void FVector4<float32>::operator *= (float32 a)
 
 // ----------------------------------------------------------------
 // Function:	operator /=
-// Description: SIMD-optimized scalar divide and assign
+// Description:	SIMD-optimized scalar divide and assign
 // ----------------------------------------------------------------
 template <>
 F_INLINE void FVector4<float32>::operator /= (float32 a)
@@ -662,7 +662,7 @@ F_INLINE void FVector4<float32>::operator /= (float32 a)
 
 // ----------------------------------------------------------------
 // Function:	operator ==
-// Description: SIMD-optimized equality comparison
+// Description:	SIMD-optimized equality comparison
 // ----------------------------------------------------------------
 template <>
 F_INLINE bool FVector4<float32>::operator == (const FVector4<float32>& a) const
@@ -672,7 +672,7 @@ F_INLINE bool FVector4<float32>::operator == (const FVector4<float32>& a) const
 
 // ----------------------------------------------------------------
 // Function:	operator !=
-// Description: SIMD-optimized inequality comparison
+// Description:	SIMD-optimized inequality comparison
 // ----------------------------------------------------------------
 template <>
 F_INLINE bool FVector4<float32>::operator != (const FVector4<float32>& a) const
@@ -682,7 +682,7 @@ F_INLINE bool FVector4<float32>::operator != (const FVector4<float32>& a) const
 
 // ----------------------------------------------------------------
 // Function:	operator =
-// Description: SIMD-optimized assignment
+// Description:	SIMD-optimized assignment
 // ----------------------------------------------------------------
 template <>
 F_INLINE const FVector4<float32>& FVector4<float32>::operator = (const FVector4<float32>& a)
@@ -693,7 +693,7 @@ F_INLINE const FVector4<float32>& FVector4<float32>::operator = (const FVector4<
 
 // ----------------------------------------------------------------
 // Function:	Dot3
-// Description: SIMD-optimized xyz dot product
+// Description:	SIMD-optimized xyz dot product
 // ----------------------------------------------------------------
 template <>
 F_INLINE float32 FVector4<float32>::Dot3(const FVector4<float32>& a, const FVector4<float32>& b)
@@ -703,7 +703,7 @@ F_INLINE float32 FVector4<float32>::Dot3(const FVector4<float32>& a, const FVect
 
 // ----------------------------------------------------------------
 // Function:	Dot4
-// Description: SIMD-optimized 4D dot product
+// Description:	SIMD-optimized 4D dot product
 // ----------------------------------------------------------------
 template <>
 F_INLINE float32 FVector4<float32>::Dot4(const FVector4<float32>& a, const FVector4<float32>& b)
@@ -713,7 +713,7 @@ F_INLINE float32 FVector4<float32>::Dot4(const FVector4<float32>& a, const FVect
 
 // ----------------------------------------------------------------
 // Function:	Length3
-// Description: SIMD-optimized xyz length calculation
+// Description:	SIMD-optimized xyz length calculation
 // ----------------------------------------------------------------
 template <>
 F_INLINE float32 FVector4<float32>::Length3(const FVector4<float32>& v)
@@ -723,7 +723,7 @@ F_INLINE float32 FVector4<float32>::Length3(const FVector4<float32>& v)
 
 // ----------------------------------------------------------------
 // Function:	LengthSqr3
-// Description: SIMD-optimized xyz squared length
+// Description:	SIMD-optimized xyz squared length
 // ----------------------------------------------------------------
 template <>
 F_INLINE float32 FVector4<float32>::LengthSqr3(const FVector4<float32>& v)
@@ -733,7 +733,7 @@ F_INLINE float32 FVector4<float32>::LengthSqr3(const FVector4<float32>& v)
 
 // ----------------------------------------------------------------
 // Function:	Distance3
-// Description: SIMD-optimized distance calculation
+// Description:	SIMD-optimized distance calculation
 // ----------------------------------------------------------------
 template <>
 F_INLINE float32 FVector4<float32>::Distance3(const FVector4<float32>& a, const FVector4<float32>& b)
@@ -744,7 +744,7 @@ F_INLINE float32 FVector4<float32>::Distance3(const FVector4<float32>& a, const 
 
 // ----------------------------------------------------------------
 // Function:	DistanceSqr3
-// Description: SIMD-optimized squared distance
+// Description:	SIMD-optimized squared distance
 // ----------------------------------------------------------------
 template <>
 F_INLINE float32 FVector4<float32>::DistanceSqr3(const FVector4<float32>& a, const FVector4<float32>& b)
@@ -755,7 +755,7 @@ F_INLINE float32 FVector4<float32>::DistanceSqr3(const FVector4<float32>& a, con
 
 // ----------------------------------------------------------------
 // Function:	Cross3
-// Description: SIMD-optimized xyz cross product
+// Description:	SIMD-optimized xyz cross product
 // ----------------------------------------------------------------
 template <>
 F_INLINE FVector4<float32> FVector4<float32>::Cross3(const FVector4<float32>& a, const FVector4<float32>& b)
@@ -765,7 +765,7 @@ F_INLINE FVector4<float32> FVector4<float32>::Cross3(const FVector4<float32>& a,
 
 // ----------------------------------------------------------------
 // Function:	Normalize3
-// Description: SIMD-optimized xyz normalization
+// Description:	SIMD-optimized xyz normalization
 // ----------------------------------------------------------------
 template <>
 F_INLINE FVector4<float32> FVector4<float32>::Normalize3(const FVector4<float32>& v)
@@ -775,7 +775,7 @@ F_INLINE FVector4<float32> FVector4<float32>::Normalize3(const FVector4<float32>
 
 // ----------------------------------------------------------------
 // Function:	NormalizeW
-// Description: SIMD-optimized perspective divide
+// Description:	SIMD-optimized perspective divide
 // ----------------------------------------------------------------
 template <>
 F_INLINE FVector4<float32> FVector4<float32>::NormalizeW(const FVector4<float32>& v)
@@ -785,7 +785,7 @@ F_INLINE FVector4<float32> FVector4<float32>::NormalizeW(const FVector4<float32>
 
 // ----------------------------------------------------------------
 // Function:	ReplaceW
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <>
 F_INLINE FVector4<float32> FVector4<float32>::ReplaceW(const FVector4<float32>& v, float32 w)
@@ -795,7 +795,7 @@ F_INLINE FVector4<float32> FVector4<float32>::ReplaceW(const FVector4<float32>& 
 
 // ----------------------------------------------------------------
 // Function:	NormalizeSafe3
-// Description: SIMD-optimized xyz normalization (safe for zero-length, branchless)
+// Description:	SIMD-optimized xyz normalization (safe for zero-length, branchless)
 // ----------------------------------------------------------------
 template <>
 F_INLINE FVector4<float32> FVector4<float32>::NormalizeSafe3(const FVector4<float32>& v, float32 Epsilon)
@@ -809,7 +809,7 @@ F_INLINE FVector4<float32> FVector4<float32>::NormalizeSafe3(const FVector4<floa
 
 // ----------------------------------------------------------------
 // Function:	OrthoNormalize3
-// Description: SIMD-optimized orthonormalization using Gram-Schmidt
+// Description:	SIMD-optimized orthonormalization using Gram-Schmidt
 // ----------------------------------------------------------------
 template <>
 F_INLINE FVector4<float32> FVector4<float32>::OrthoNormalize3(const FVector4<float32>& a, const FVector4<float32>& b)
@@ -824,7 +824,7 @@ F_INLINE FVector4<float32> FVector4<float32>::OrthoNormalize3(const FVector4<flo
 
 // ----------------------------------------------------------------
 // Function:	Reflect3
-// Description: SIMD-optimized xyz reflection around normal
+// Description:	SIMD-optimized xyz reflection around normal
 // ----------------------------------------------------------------
 template <>
 F_INLINE FVector4<float32> FVector4<float32>::Reflect3(const FVector4<float32>& a, const FVector4<float32>& b)
@@ -835,7 +835,7 @@ F_INLINE FVector4<float32> FVector4<float32>::Reflect3(const FVector4<float32>& 
 
 // ----------------------------------------------------------------
 // Function:	Project3
-// Description: SIMD-optimized xyz projection onto another vector
+// Description:	SIMD-optimized xyz projection onto another vector
 // ----------------------------------------------------------------
 template <>
 F_INLINE FVector4<float32> FVector4<float32>::Project3(const FVector4<float32>& a, const FVector4<float32>& b)
@@ -845,7 +845,7 @@ F_INLINE FVector4<float32> FVector4<float32>::Project3(const FVector4<float32>& 
 
 // ----------------------------------------------------------------
 // Function:	Rcp
-// Description: SIMD-optimized reciprocal of all components
+// Description:	SIMD-optimized reciprocal of all components
 // ----------------------------------------------------------------
 template <>
 F_INLINE FVector4<float32> FVector4<float32>::Rcp(const FVector4<float32>& v)
@@ -855,7 +855,7 @@ F_INLINE FVector4<float32> FVector4<float32>::Rcp(const FVector4<float32>& v)
 
 // ----------------------------------------------------------------
 // Function:	Rcp3
-// Description: SIMD-optimized reciprocal of xyz components only
+// Description:	SIMD-optimized reciprocal of xyz components only
 // ----------------------------------------------------------------
 template <>
 F_INLINE FVector4<float32> FVector4<float32>::Rcp3(const FVector4<float32>& v)
@@ -865,7 +865,7 @@ F_INLINE FVector4<float32> FVector4<float32>::Rcp3(const FVector4<float32>& v)
 
 // ----------------------------------------------------------------
 // Function:	Min
-// Description: SIMD-optimized component-wise minimum
+// Description:	SIMD-optimized component-wise minimum
 // ----------------------------------------------------------------
 template <>
 F_INLINE FVector4<float32> FVector4<float32>::Min(const FVector4<float32>& a, const FVector4<float32>& b)
@@ -875,7 +875,7 @@ F_INLINE FVector4<float32> FVector4<float32>::Min(const FVector4<float32>& a, co
 
 // ----------------------------------------------------------------
 // Function:	Max
-// Description: SIMD-optimized component-wise maximum
+// Description:	SIMD-optimized component-wise maximum
 // ----------------------------------------------------------------
 template <>
 F_INLINE FVector4<float32> FVector4<float32>::Max(const FVector4<float32>& a, const FVector4<float32>& b)
@@ -885,7 +885,7 @@ F_INLINE FVector4<float32> FVector4<float32>::Max(const FVector4<float32>& a, co
 
 // ----------------------------------------------------------------
 // Function:	Clamp
-// Description: SIMD-optimized component-wise clamp
+// Description:	SIMD-optimized component-wise clamp
 // ----------------------------------------------------------------
 template <>
 F_INLINE FVector4<float32> FVector4<float32>::Clamp(const FVector4<float32>& Value, const FVector4<float32>& Min, const FVector4<float32>& Max)
@@ -895,7 +895,7 @@ F_INLINE FVector4<float32> FVector4<float32>::Clamp(const FVector4<float32>& Val
 
 // ----------------------------------------------------------------
 // Function:	IsZero
-// Description: SIMD-optimized zero check
+// Description:	SIMD-optimized zero check
 // ----------------------------------------------------------------
 template <>
 F_INLINE bool FVector4<float32>::IsZero(const FVector4<float32>& v)
@@ -905,7 +905,7 @@ F_INLINE bool FVector4<float32>::IsZero(const FVector4<float32>& v)
 
 // ----------------------------------------------------------------
 // Function:	IsNormalized3
-// Description: SIMD-optimized check if xyz components are normalized
+// Description:	SIMD-optimized check if xyz components are normalized
 // ----------------------------------------------------------------
 template <>
 F_INLINE bool FVector4<float32>::IsNormalized3(const FVector4<float32>& v, float32 Epsilon)
@@ -916,7 +916,7 @@ F_INLINE bool FVector4<float32>::IsNormalized3(const FVector4<float32>& v, float
 
 // ----------------------------------------------------------------
 // Function:	IsOrthogonal3
-// Description: SIMD-optimized check if xyz components are orthogonal
+// Description:	SIMD-optimized check if xyz components are orthogonal
 // ----------------------------------------------------------------
 template <>
 F_INLINE bool FVector4<float32>::IsOrthogonal3(const FVector4<float32>& a, const FVector4<float32>& b, float32 Epsilon)
@@ -930,7 +930,7 @@ F_INLINE bool FVector4<float32>::IsOrthogonal3(const FVector4<float32>& a, const
 
 // ----------------------------------------------------------------
 // Function:	operator -
-// Description: SIMD-optimized negation
+// Description:	SIMD-optimized negation
 // ----------------------------------------------------------------
 template <>
 F_INLINE FVector4<int32> FVector4<int32>::operator - () const
@@ -940,7 +940,7 @@ F_INLINE FVector4<int32> FVector4<int32>::operator - () const
 
 // ----------------------------------------------------------------
 // Function:	operator +
-// Description: SIMD-optimized addition
+// Description:	SIMD-optimized addition
 // ----------------------------------------------------------------
 template <>
 F_INLINE FVector4<int32> FVector4<int32>::operator + (const FVector4<int32>& a) const
@@ -950,7 +950,7 @@ F_INLINE FVector4<int32> FVector4<int32>::operator + (const FVector4<int32>& a) 
 
 // ----------------------------------------------------------------
 // Function:	operator -
-// Description: SIMD-optimized subtraction
+// Description:	SIMD-optimized subtraction
 // ----------------------------------------------------------------
 template <>
 F_INLINE FVector4<int32> FVector4<int32>::operator - (const FVector4<int32>& a) const
@@ -960,7 +960,7 @@ F_INLINE FVector4<int32> FVector4<int32>::operator - (const FVector4<int32>& a) 
 
 // ----------------------------------------------------------------
 // Function:	operator *
-// Description: SIMD-optimized multiplication
+// Description:	SIMD-optimized multiplication
 // ----------------------------------------------------------------
 template <>
 F_INLINE FVector4<int32> FVector4<int32>::operator * (const FVector4<int32>& a) const
@@ -970,7 +970,7 @@ F_INLINE FVector4<int32> FVector4<int32>::operator * (const FVector4<int32>& a) 
 
 // ----------------------------------------------------------------
 // Function:	operator +=
-// Description: SIMD-optimized add and assign
+// Description:	SIMD-optimized add and assign
 // ----------------------------------------------------------------
 template <>
 F_INLINE void FVector4<int32>::operator += (const FVector4<int32>& a)
@@ -980,7 +980,7 @@ F_INLINE void FVector4<int32>::operator += (const FVector4<int32>& a)
 
 // ----------------------------------------------------------------
 // Function:	operator -=
-// Description: SIMD-optimized subtract and assign
+// Description:	SIMD-optimized subtract and assign
 // ----------------------------------------------------------------
 template <>
 F_INLINE void FVector4<int32>::operator -= (const FVector4<int32>& a)
@@ -990,7 +990,7 @@ F_INLINE void FVector4<int32>::operator -= (const FVector4<int32>& a)
 
 // ----------------------------------------------------------------
 // Function:	operator *=
-// Description: SIMD-optimized multiply and assign
+// Description:	SIMD-optimized multiply and assign
 // ----------------------------------------------------------------
 template <>
 F_INLINE void FVector4<int32>::operator *= (const FVector4<int32>& a)
@@ -1000,7 +1000,7 @@ F_INLINE void FVector4<int32>::operator *= (const FVector4<int32>& a)
 
 // ----------------------------------------------------------------
 // Function:	operator *=
-// Description: SIMD-optimized scalar multiply and assign
+// Description:	SIMD-optimized scalar multiply and assign
 // ----------------------------------------------------------------
 template <>
 F_INLINE void FVector4<int32>::operator *= (int32 a)
@@ -1010,7 +1010,7 @@ F_INLINE void FVector4<int32>::operator *= (int32 a)
 
 // ----------------------------------------------------------------
 // Function:	operator *
-// Description: SIMD-optimized vector * scalar
+// Description:	SIMD-optimized vector * scalar
 // ----------------------------------------------------------------
 template <>
 F_INLINE FVector4<int32> operator * (const FVector4<int32>& a, const int32& b)
@@ -1020,7 +1020,7 @@ F_INLINE FVector4<int32> operator * (const FVector4<int32>& a, const int32& b)
 
 // ----------------------------------------------------------------
 // Function:	operator *
-// Description: SIMD-optimized scalar * vector
+// Description:	SIMD-optimized scalar * vector
 // ----------------------------------------------------------------
 template <>
 F_INLINE FVector4<int32> operator * (const int32& b, const FVector4<int32>& a)
@@ -1030,7 +1030,7 @@ F_INLINE FVector4<int32> operator * (const int32& b, const FVector4<int32>& a)
 
 // ----------------------------------------------------------------
 // Function:	operator ==
-// Description: SIMD-optimized equality comparison
+// Description:	SIMD-optimized equality comparison
 // ----------------------------------------------------------------
 template <>
 F_INLINE bool FVector4<int32>::operator == (const FVector4<int32>& a) const
@@ -1040,7 +1040,7 @@ F_INLINE bool FVector4<int32>::operator == (const FVector4<int32>& a) const
 
 // ----------------------------------------------------------------
 // Function:	operator !=
-// Description: SIMD-optimized inequality comparison
+// Description:	SIMD-optimized inequality comparison
 // ----------------------------------------------------------------
 template <>
 F_INLINE bool FVector4<int32>::operator != (const FVector4<int32>& a) const
@@ -1050,7 +1050,7 @@ F_INLINE bool FVector4<int32>::operator != (const FVector4<int32>& a) const
 
 // ----------------------------------------------------------------
 // Function:	operator =
-// Description: SIMD-optimized assignment
+// Description:	SIMD-optimized assignment
 // ----------------------------------------------------------------
 template <>
 F_INLINE const FVector4<int32>& FVector4<int32>::operator = (const FVector4<int32>& a)
@@ -1061,7 +1061,7 @@ F_INLINE const FVector4<int32>& FVector4<int32>::operator = (const FVector4<int3
 
 // ----------------------------------------------------------------
 // Function:	Min
-// Description: SIMD-optimized component-wise minimum
+// Description:	SIMD-optimized component-wise minimum
 // ----------------------------------------------------------------
 template <>
 F_INLINE FVector4<int32> FVector4<int32>::Min(const FVector4<int32>& a, const FVector4<int32>& b)
@@ -1071,7 +1071,7 @@ F_INLINE FVector4<int32> FVector4<int32>::Min(const FVector4<int32>& a, const FV
 
 // ----------------------------------------------------------------
 // Function:	Max
-// Description: SIMD-optimized component-wise maximum
+// Description:	SIMD-optimized component-wise maximum
 // ----------------------------------------------------------------
 template <>
 F_INLINE FVector4<int32> FVector4<int32>::Max(const FVector4<int32>& a, const FVector4<int32>& b)
@@ -1081,7 +1081,7 @@ F_INLINE FVector4<int32> FVector4<int32>::Max(const FVector4<int32>& a, const FV
 
 // ----------------------------------------------------------------
 // Function:	Clamp
-// Description: SIMD-optimized component-wise clamp
+// Description:	SIMD-optimized component-wise clamp
 // ----------------------------------------------------------------
 template <>
 F_INLINE FVector4<int32> FVector4<int32>::Clamp(const FVector4<int32>& Value, const FVector4<int32>& Min, const FVector4<int32>& Max)
@@ -1091,7 +1091,7 @@ F_INLINE FVector4<int32> FVector4<int32>::Clamp(const FVector4<int32>& Value, co
 
 // ----------------------------------------------------------------
 // Function:	IsZero
-// Description: SIMD-optimized zero check
+// Description:	SIMD-optimized zero check
 // ----------------------------------------------------------------
 template <>
 F_INLINE bool FVector4<int32>::IsZero(const FVector4<int32>& v)

@@ -9,7 +9,7 @@
 
 // ----------------------------------------------------------------
 // Function:	operator ==
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FStaticString::operator == (const FStaticString& String) const
 {
@@ -18,7 +18,7 @@ bool FStaticString::operator == (const FStaticString& String) const
 
 // ----------------------------------------------------------------
 // Function:	operator !=
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FStaticString::operator != (const FStaticString& String) const
 {
@@ -27,7 +27,7 @@ bool FStaticString::operator != (const FStaticString& String) const
 
 // ----------------------------------------------------------------
 // Function:	operator []
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 char FStaticString::operator [] (int i) const
 {
@@ -37,7 +37,7 @@ char FStaticString::operator [] (int i) const
 
 // ----------------------------------------------------------------
 // Function:	ParseInt32
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int32 FStaticString::ParseInt32() const
 {
@@ -46,7 +46,7 @@ int32 FStaticString::ParseInt32() const
 
 // ----------------------------------------------------------------
 // Function:	ParseInt64
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int64 FStaticString::ParseInt64() const
 {
@@ -55,7 +55,7 @@ int64 FStaticString::ParseInt64() const
 
 // ----------------------------------------------------------------
 // Function:	ParseBool
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FStaticString::ParseBool() const
 {
@@ -64,7 +64,7 @@ bool FStaticString::ParseBool() const
 
 // ----------------------------------------------------------------
 // Function:	ParseFloat32
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 float32 FStaticString::ParseFloat32() const
 {
@@ -73,7 +73,7 @@ float32 FStaticString::ParseFloat32() const
 
 // ----------------------------------------------------------------
 // Function:	ParseFloat64
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 float64 FStaticString::ParseFloat64() const
 {
@@ -82,7 +82,7 @@ float64 FStaticString::ParseFloat64() const
 
 // ----------------------------------------------------------------
 // Function:	GetLength
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FStaticString::GetLength() const
 {

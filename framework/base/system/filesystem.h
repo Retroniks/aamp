@@ -13,7 +13,7 @@ const FFileHandle F_FILE_INVALID_HANDLE = nullptr;
 
 // ----------------------------------------------------------------
 // Class:		FFileSystem
-// Description: Low-level file system functions
+// Description:	Low-level file system functions
 // ----------------------------------------------------------------
 class FFileSystem
 {
@@ -86,7 +86,7 @@ public:
 
 // ----------------------------------------------------------------
 // Class:		FFileSystemWalker
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FFileSystemWalker
 {
@@ -102,7 +102,7 @@ public:
 
 // ----------------------------------------------------------------
 // Class:		FFileCollector
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FFileCollector : public FFileSystemWalker
 {

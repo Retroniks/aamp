@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FRingBuffer
-// Description: TCapacity must be a power-of-two
+// Description:	TCapacity must be a power-of-two
 // ----------------------------------------------------------------
 template <typename TValue>
 class FRingBuffer
@@ -60,7 +60,7 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	SetMemory
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TValue>
 void FRingBuffer<TValue>::SetMemory(TValue* pBuffer, uint nCapacity)
@@ -73,7 +73,7 @@ void FRingBuffer<TValue>::SetMemory(TValue* pBuffer, uint nCapacity)
 
 // ----------------------------------------------------------------
 // Function:	ReleaseMemory
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TValue>
 void FRingBuffer<TValue>::ReleaseMemory()
@@ -86,7 +86,7 @@ void FRingBuffer<TValue>::ReleaseMemory()
 
 // ----------------------------------------------------------------
 // Function:	Clear
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TValue>
 void FRingBuffer<TValue>::Clear()
@@ -97,7 +97,7 @@ void FRingBuffer<TValue>::Clear()
 
 // ----------------------------------------------------------------
 // Function:	Push
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TValue>
 bool FRingBuffer<TValue>::Push(const TValue& Value)
@@ -111,7 +111,7 @@ bool FRingBuffer<TValue>::Push(const TValue& Value)
 
 // ----------------------------------------------------------------
 // Function:	Push
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TValue>
 bool FRingBuffer<TValue>::Push(TValue&& Value)
@@ -125,7 +125,7 @@ bool FRingBuffer<TValue>::Push(TValue&& Value)
 
 // ----------------------------------------------------------------
 // Function:	Pop
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TValue>
 bool FRingBuffer<TValue>::Pop(TValue& rValue)
@@ -141,7 +141,7 @@ bool FRingBuffer<TValue>::Pop(TValue& rValue)
 
 // ----------------------------------------------------------------
 // Function:	Discard
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TValue>
 bool FRingBuffer<TValue>::Discard()
@@ -157,7 +157,7 @@ bool FRingBuffer<TValue>::Discard()
 
 // ----------------------------------------------------------------
 // Function:	Peek
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TValue>
 TValue* FRingBuffer<TValue>::Peek()
@@ -170,7 +170,7 @@ TValue* FRingBuffer<TValue>::Peek()
 
 // ----------------------------------------------------------------
 // Function:	Peek
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TValue>
 const TValue* FRingBuffer<TValue>::Peek() const
@@ -185,7 +185,7 @@ const TValue* FRingBuffer<TValue>::Peek() const
 
 // ----------------------------------------------------------------
 // Class:		FRingBufferInplace
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TValue, int TCapacity>
 class FRingBufferInplace : public FRingBuffer<TValue>
@@ -203,7 +203,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FRingBufferHeap
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TValue>
 class FRingBufferHeap : public FRingBuffer<TValue>
@@ -220,7 +220,7 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	Alloc
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TValue>
 void FRingBufferHeap<TValue>::Alloc(int nCapacity)
@@ -234,7 +234,7 @@ void FRingBufferHeap<TValue>::Alloc(int nCapacity)
 
 // ----------------------------------------------------------------
 // Function:	Free
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TValue>
 void FRingBufferHeap<TValue>::Free()

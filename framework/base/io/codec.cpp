@@ -18,7 +18,7 @@ const uint8 RLE_LEAD = 3;
 
 // ----------------------------------------------------------------
 // Function:	EncodeWriteRun
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FCodec_RLE::EncodeWriteRun(FWriter& rOut, uint8 Byte, uint8 Count)
 {
@@ -31,7 +31,7 @@ void FCodec_RLE::EncodeWriteRun(FWriter& rOut, uint8 Byte, uint8 Count)
 
 // ----------------------------------------------------------------
 // Function:	Encode
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FCodec_RLE::Encode(FReader& rIn, FWriter& rOut)
 {
@@ -63,7 +63,7 @@ bool FCodec_RLE::Encode(FReader& rIn, FWriter& rOut)
 
 // ----------------------------------------------------------------
 // Function:	Decode
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FCodec_RLE::Decode(FReader& rIn, FWriter& rOut)
 {
@@ -106,7 +106,7 @@ F_CLASS_REGISTER(FCodec_Huffman);
 
 // ----------------------------------------------------------------
 // Function:	Encode
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FCodec_Huffman::Encode(FReader& rIn, FWriter& rOut)
 {
@@ -188,7 +188,7 @@ bool FCodec_Huffman::Encode(FReader& rIn, FWriter& rOut)
 
 // ----------------------------------------------------------------
 // Function:	Decode
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FCodec_Huffman::Decode(FReader& rIn, FWriter& rOut)
 {
@@ -217,7 +217,7 @@ bool FCodec_Huffman::Decode(FReader& rIn, FWriter& rOut)
 
 // ----------------------------------------------------------------
 // Function:	ReadTable
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FCodec_Huffman::LHuffmanNode::ReadTable(FBitReader& rBitReader, LNodeAllocator& rNodeAllocator)
 {
@@ -236,7 +236,7 @@ void FCodec_Huffman::LHuffmanNode::ReadTable(FBitReader& rBitReader, LNodeAlloca
 
 // ----------------------------------------------------------------
 // Function:	WriteTable
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FCodec_Huffman::LHuffmanNode::WriteTable(FBitWriter& rBitWriter) const
 {
@@ -254,7 +254,7 @@ void FCodec_Huffman::LHuffmanNode::WriteTable(FBitWriter& rBitWriter) const
 
 // ----------------------------------------------------------------
 // Function:	BuildTableBitCodes
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FCodec_Huffman::LHuffmanNode::BuildTableBitCodes(FString BitCodes[256], FString& rCurrent) const
 {
@@ -281,7 +281,7 @@ F_CLASS_REGISTER(FCodec_MiniZ);
 
 // ----------------------------------------------------------------
 // Function:	Encode
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FCodec_MiniZ::Encode(FReader& rIn, FWriter& rOut)
 {
@@ -328,7 +328,7 @@ bool FCodec_MiniZ::Encode(FReader& rIn, FWriter& rOut)
 
 // ----------------------------------------------------------------
 // Function:	Decode
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FCodec_MiniZ::Decode(FReader& rIn, FWriter& rOut)
 {

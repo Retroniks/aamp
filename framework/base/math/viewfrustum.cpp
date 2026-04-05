@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Function:	Extract
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FViewFrustum::Extract(const mat4& ViewProjection, const vec3& ViewOrigin)
 {
@@ -29,7 +29,7 @@ void FViewFrustum::Extract(const mat4& ViewProjection, const vec3& ViewOrigin)
 
 // ----------------------------------------------------------------
 // Function:	OverlapsPoint
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FViewFrustum::OverlapsPoint(const vec3& Point) const
 {
@@ -44,7 +44,7 @@ bool FViewFrustum::OverlapsPoint(const vec3& Point) const
 
 // ----------------------------------------------------------------
 // Function:	OverlapsPointCloud
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FViewFrustum::OverlapsPointCloud(const vec3* pPoints, int nPoints) const
 {
@@ -70,7 +70,7 @@ bool FViewFrustum::OverlapsPointCloud(const vec3* pPoints, int nPoints) const
 
 // ----------------------------------------------------------------
 // Function:	OverlapsSphere
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FViewFrustum::OverlapsSphere(const vec3& Center, fp32 Radius) const
 {
@@ -85,7 +85,7 @@ bool FViewFrustum::OverlapsSphere(const vec3& Center, fp32 Radius) const
 
 // ----------------------------------------------------------------
 // Function:	OverlapsBoundBox
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FViewFrustum::OverlapsBoundBox(const FBoundBox& BoundBox) const
 {
@@ -110,7 +110,7 @@ bool FViewFrustum::OverlapsBoundBox(const FBoundBox& BoundBox) const
 
 // ----------------------------------------------------------------
 // Function:	Clear
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FViewFrustum::Clear()
 {
@@ -120,7 +120,7 @@ void FViewFrustum::Clear()
 
 // ----------------------------------------------------------------
 // Function:	Clear
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FViewFrustum::Clear(LPlaneTag Tag)
 {
@@ -136,7 +136,7 @@ void FViewFrustum::Clear(LPlaneTag Tag)
 
 // ----------------------------------------------------------------
 // Function:	AddPlane
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FViewFrustum::AddPlane(const FPlane<fp32>& Plane, LPlaneTag PlaneType)
 {

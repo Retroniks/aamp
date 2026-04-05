@@ -12,7 +12,7 @@ template <typename T> class FMatrix4x4;
 
 // ----------------------------------------------------------------
 // Class:		FLineSegment
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FLineSegment
 {

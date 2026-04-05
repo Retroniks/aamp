@@ -18,7 +18,7 @@ enum class FSeekOrigin
 
 // ----------------------------------------------------------------
 // Class:		FReader
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FReader
 {
@@ -84,7 +84,7 @@ protected:
 
 // ----------------------------------------------------------------
 // Function:	ReadArrayNE
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE bool FReader::ReadArrayNE(T* p, int n)
@@ -95,7 +95,7 @@ F_INLINE bool FReader::ReadArrayNE(T* p, int n)
 
 // ----------------------------------------------------------------
 // Function:	ReadArrayLE
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE bool FReader::ReadArrayLE(T* p, int n)
@@ -111,7 +111,7 @@ F_INLINE bool FReader::ReadArrayLE(T* p, int n)
 
 // ----------------------------------------------------------------
 // Function:	ReadArrayBE
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE bool FReader::ReadArrayBE(T* p, int n)
@@ -127,7 +127,7 @@ F_INLINE bool FReader::ReadArrayBE(T* p, int n)
 
 // ----------------------------------------------------------------
 // Class:		FWriter
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FWriter
 {
@@ -163,7 +163,7 @@ public:
 
 // ----------------------------------------------------------------
 // Function:	WriteArrayLE
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE void FWriter::WriteArrayLE(const T* p, int n)
@@ -174,7 +174,7 @@ F_INLINE void FWriter::WriteArrayLE(const T* p, int n)
 
 // ----------------------------------------------------------------
 // Function:	WriteArrayBE
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE void FWriter::WriteArrayBE(const T* p, int n)
@@ -185,7 +185,7 @@ F_INLINE void FWriter::WriteArrayBE(const T* p, int n)
 
 // ----------------------------------------------------------------
 // Class:		FChainReader
-// Description: Reader that reads from another reader
+// Description:	Reader that reads from another reader
 // ----------------------------------------------------------------
 class FChainReader : public FReader
 {
@@ -221,7 +221,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FChainWriter
-// Description: Writer that writes to another writer
+// Description:	Writer that writes to another writer
 // ----------------------------------------------------------------
 class FChainWriter : public FWriter
 {

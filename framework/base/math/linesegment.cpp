@@ -9,7 +9,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FLineSegment
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FLineSegment::FLineSegment(const vec3& Start, const vec3& End)
 {
@@ -22,7 +22,7 @@ FLineSegment::FLineSegment(const vec3& Start, const vec3& End)
 
 // ----------------------------------------------------------------
 // Function:	GetPointAt
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 vec3 FLineSegment::GetPointAt(fp32 t) const
 {
@@ -31,7 +31,7 @@ vec3 FLineSegment::GetPointAt(fp32 t) const
 
 // ----------------------------------------------------------------
 // Function:	GetClosestApproach
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 vec3 FLineSegment::GetClosestApproach(const vec3& Point) const
 {
@@ -47,7 +47,7 @@ vec3 FLineSegment::GetClosestApproach(const vec3& Point) const
 
 // ----------------------------------------------------------------
 // Function:	GetClosestApproach
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FLineSegment::GetClosestApproach(const FLineSegment& Other, vec3& p0, vec3& p1) const
 {
@@ -80,7 +80,7 @@ void FLineSegment::GetClosestApproach(const FLineSegment& Other, vec3& p0, vec3&
 
 // ----------------------------------------------------------------
 // Function:	GetTransformed
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FLineSegment FLineSegment::GetTransformed(const FMatrix4x4<fp32>& Transform) const
 {

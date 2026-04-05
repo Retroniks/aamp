@@ -13,7 +13,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FMemoryReader
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FMemoryReader::FMemoryReader(const FMemoryWriter& Writer, const char* pFilename)
 {
@@ -25,7 +25,7 @@ FMemoryReader::FMemoryReader(const FMemoryWriter& Writer, const char* pFilename)
 
 // ----------------------------------------------------------------
 // Function:	FMemoryReader
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FMemoryReader::FMemoryReader(const void* pData, fint Size, const char* pFilename)
 {
@@ -37,7 +37,7 @@ FMemoryReader::FMemoryReader(const void* pData, fint Size, const char* pFilename
 
 // ----------------------------------------------------------------
 // Function:	~FMemoryReader
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FMemoryReader::~FMemoryReader()
 {
@@ -45,7 +45,7 @@ FMemoryReader::~FMemoryReader()
 
 // ----------------------------------------------------------------
 // Function:	Read
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 fint FMemoryReader::Read(void* pDest, fint nBytes)
 {
@@ -61,7 +61,7 @@ fint FMemoryReader::Read(void* pDest, fint nBytes)
 
 // ----------------------------------------------------------------
 // Function:	Seek
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FMemoryReader::Seek(FSeekOrigin Origin, fint Offset)
 {
@@ -87,7 +87,7 @@ bool FMemoryReader::Seek(FSeekOrigin Origin, fint Offset)
 
 // ----------------------------------------------------------------
 // Function:	Clear
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMemoryWriter::Clear()
 {
@@ -97,7 +97,7 @@ void FMemoryWriter::Clear()
 
 // ----------------------------------------------------------------
 // Function:	Reserve
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMemoryWriter::Reserve(int Size)
 {
@@ -106,7 +106,7 @@ void FMemoryWriter::Reserve(int Size)
 
 // ----------------------------------------------------------------
 // Function:	Seek
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMemoryWriter::Seek(FSeekOrigin Origin, fint Offset)
 {
@@ -128,7 +128,7 @@ void FMemoryWriter::Seek(FSeekOrigin Origin, fint Offset)
 
 // ----------------------------------------------------------------
 // Function:	Write
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 fint FMemoryWriter::Write(const void* pSrc, fint nBytes)
 {

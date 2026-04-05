@@ -11,7 +11,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FFixedPoint
-// Description: Fixed-point number
+// Description:	Fixed-point number
 // ----------------------------------------------------------------
 template <typename T, typename TBig, T TFractionBits>
 class FFixedPoint
@@ -82,13 +82,13 @@ public:
 
 // ----------------------------------------------------------------
 // Namespace:	FMath
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 namespace FMath
 {
 	// ----------------------------------------------------------------
 	// Function:	Abs
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	template <typename T, typename TBig, T TFractionBits>
 	F_INLINE FFixedPoint<T, TBig, TFractionBits> Abs(const FFixedPoint<T, TBig, TFractionBits>& f)
@@ -103,7 +103,7 @@ namespace FMath
 
 	// ----------------------------------------------------------------
 	// Function:	Sign
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	template <typename T, typename TBig, T TFractionBits>
 	F_INLINE FFixedPoint<T, TBig, TFractionBits> Sign(const FFixedPoint<T, TBig, TFractionBits>& f)
@@ -122,7 +122,7 @@ namespace FMath
 
 	// ----------------------------------------------------------------
 	// Function:	Trunc
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	template <typename T, typename TBig, T TFractionBits>
 	F_INLINE FFixedPoint<T, TBig, TFractionBits> Trunc(const FFixedPoint<T, TBig, TFractionBits>& f)
@@ -144,7 +144,7 @@ namespace FMath
 
 	// ----------------------------------------------------------------
 	// Function:	Frac
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	template <typename T, typename TBig, T TFractionBits>
 	F_INLINE FFixedPoint<T, TBig, TFractionBits> Frac(const FFixedPoint<T, TBig, TFractionBits>& f)
@@ -166,7 +166,7 @@ namespace FMath
 
 	// ----------------------------------------------------------------
 	// Function:	Ceil
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	template <typename T, typename TBig, T TFractionBits>
 	F_INLINE FFixedPoint<T, TBig, TFractionBits> Ceil(const FFixedPoint<T, TBig, TFractionBits>& f)
@@ -178,7 +178,7 @@ namespace FMath
 
 	// ----------------------------------------------------------------
 	// Function:	Floor
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	template <typename T, typename TBig, T TFractionBits>
 	F_INLINE FFixedPoint<T, TBig, TFractionBits> Floor(const FFixedPoint<T, TBig, TFractionBits>& f)
@@ -190,7 +190,7 @@ namespace FMath
 
 	// ----------------------------------------------------------------
 	// Function:	Round
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	template <typename T, typename TBig, T TFractionBits>
 	F_INLINE FFixedPoint<T, TBig, TFractionBits> Round(const FFixedPoint<T, TBig, TFractionBits>& f)
@@ -213,7 +213,7 @@ namespace FMath
 
 // ----------------------------------------------------------------
 // Class:		FFixedPoint::FFixedPoint
-// Description: Cast from one fixed-point type to another
+// Description:	Cast from one fixed-point type to another
 // ----------------------------------------------------------------
 template <typename T, typename TBig, T TFractionBits>
 template <typename T2, typename TBig2, T2 TFractionBits2>
@@ -237,7 +237,7 @@ F_INLINE constexpr FFixedPoint<T, TBig, TFractionBits>::FFixedPoint(const FFixed
 
 // ----------------------------------------------------------------
 // Function:	Truncate operator
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, typename TBig, T TFractionBits>
 F_INLINE FFixedPoint<T, TBig, TFractionBits>::operator T () const

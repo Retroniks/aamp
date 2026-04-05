@@ -67,7 +67,7 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	WorkerThread
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FThreadPool::WorkerThread(FThread*, void* pData)
 {
@@ -115,7 +115,7 @@ void FThreadPool::WorkerThread(FThread*, void* pData)
 
 // ----------------------------------------------------------------
 // Function:	FThreadPool
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FThreadPool::FThreadPool(const char* pName, FThread::LPriority ThreadPriority) : FThreadPool(pName, FSystem::GetInstance().GetInfo().m_nHardwareThreads, ThreadPriority)
 {
@@ -123,7 +123,7 @@ FThreadPool::FThreadPool(const char* pName, FThread::LPriority ThreadPriority) :
 
 // ----------------------------------------------------------------
 // Function:	FThreadPool
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FThreadPool::FThreadPool(const char* pName, int nWorkerThreads, FThread::LPriority ThreadPriority)
 {
@@ -155,7 +155,7 @@ FThreadPool::FThreadPool(const char* pName, int nWorkerThreads, FThread::LPriori
 
 // ----------------------------------------------------------------
 // Function:	~FThreadPool
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FThreadPool::~FThreadPool()
 {
@@ -185,7 +185,7 @@ FThreadPool::~FThreadPool()
 
 // ----------------------------------------------------------------
 // Function:	Schedule
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FJobHandle FThreadPool::Schedule(FJob* pJob)
 {
@@ -223,7 +223,7 @@ FJobHandle FThreadPool::Schedule(FJob* pJob)
 
 // ----------------------------------------------------------------
 // Function:	Schedule
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FJobHandle FThreadPool::Schedule(const std::function<void()>& Lambda, FJobPriority Priority)
 {
@@ -235,7 +235,7 @@ FJobHandle FThreadPool::Schedule(const std::function<void()>& Lambda, FJobPriori
 
 // ----------------------------------------------------------------
 // Function:	WaitJob
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FThreadPool::WaitJob(FJobHandle hJob)
 {
@@ -255,7 +255,7 @@ void FThreadPool::WaitJob(FJobHandle hJob)
 
 // ----------------------------------------------------------------
 // Function:	WaitJobs
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FThreadPool::WaitJobs(const FArrayView<FJobHandle>& Jobs)
 {
@@ -265,7 +265,7 @@ void FThreadPool::WaitJobs(const FArrayView<FJobHandle>& Jobs)
 
 // ----------------------------------------------------------------
 // Function:	TryWaitJob
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FThreadPool::TryWaitJob(FJobHandle hJob)
 {
@@ -278,7 +278,7 @@ bool FThreadPool::TryWaitJob(FJobHandle hJob)
 
 // ----------------------------------------------------------------
 // Function:	WaitAllJobs
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FThreadPool::WaitAllJobs()
 {
@@ -312,7 +312,7 @@ void FThreadPool::WaitAllJobs()
 
 // ----------------------------------------------------------------
 // Function:	ScheduleGraph
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FThreadPool::ScheduleGraph(FJobGraph& rGraph)
 {
@@ -341,7 +341,7 @@ void FThreadPool::ScheduleGraph(FJobGraph& rGraph)
 
 // ----------------------------------------------------------------
 // Function:	WaitGraph
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FThreadPool::WaitGraph(FJobGraph& rGraph)
 {
@@ -356,7 +356,7 @@ void FThreadPool::WaitGraph(FJobGraph& rGraph)
 
 // ----------------------------------------------------------------
 // Function:	ScheduleIndexed
-// Description: Splits [0, nCount) into chunks and schedules one job per chunk
+// Description:	Splits [0, nCount) into chunks and schedules one job per chunk
 // ----------------------------------------------------------------
 FArray<FJobHandle> FThreadPool::ScheduleIndexed(int nCount, const std::function<void(int, int)>& Callback, FJobPriority Priority)
 {
@@ -368,7 +368,7 @@ FArray<FJobHandle> FThreadPool::ScheduleIndexed(int nCount, const std::function<
 
 // ----------------------------------------------------------------
 // Function:	ScheduleIndexed
-// Description: Splits [0, nCount) into chunks of ChunkSize and schedules one job per chunk
+// Description:	Splits [0, nCount) into chunks of ChunkSize and schedules one job per chunk
 // ----------------------------------------------------------------
 FArray<FJobHandle> FThreadPool::ScheduleIndexed(int nCount, int ChunkSize, const std::function<void(int, int)>& Callback, FJobPriority Priority)
 {
@@ -407,7 +407,7 @@ FArray<FJobHandle> FThreadPool::ScheduleIndexed(int nCount, int ChunkSize, const
 
 // ----------------------------------------------------------------
 // Function:	ParallelFor
-// Description: Schedules indexed jobs and waits for all to complete
+// Description:	Schedules indexed jobs and waits for all to complete
 // ----------------------------------------------------------------
 void FThreadPool::ParallelFor(int nCount, const std::function<void(int, int)>& Callback, FJobPriority Priority)
 {
@@ -417,7 +417,7 @@ void FThreadPool::ParallelFor(int nCount, const std::function<void(int, int)>& C
 
 // ----------------------------------------------------------------
 // Function:	ParallelFor
-// Description: Schedules indexed jobs with explicit chunk size and waits for all to complete
+// Description:	Schedules indexed jobs with explicit chunk size and waits for all to complete
 // ----------------------------------------------------------------
 void FThreadPool::ParallelFor(int nCount, int ChunkSize, const std::function<void(int, int)>& Callback, FJobPriority Priority)
 {
@@ -427,7 +427,7 @@ void FThreadPool::ParallelFor(int nCount, int ChunkSize, const std::function<voi
 
 // ----------------------------------------------------------------
 // Function:	IsConsumed
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FThreadPool::IsConsumed(FJobHandle hJob)
 {
@@ -450,7 +450,7 @@ bool FThreadPool::IsConsumed(FJobHandle hJob)
 
 // ----------------------------------------------------------------
 // Function:	FetchNext
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FJob* FThreadPool::FetchNext()
 {
@@ -467,7 +467,7 @@ FJob* FThreadPool::FetchNext()
 
 // ----------------------------------------------------------------
 // Class:		FJobGraph::LGraphJobWrapper
-// Description: Wrapper job that notifies graph on completion
+// Description:	Wrapper job that notifies graph on completion
 // ----------------------------------------------------------------
 class FJobGraph::LGraphJobWrapper : public FJob
 {
@@ -498,7 +498,7 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	FJobGraph
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FJobGraph::FJobGraph()
 {
@@ -506,7 +506,7 @@ FJobGraph::FJobGraph()
 
 // ----------------------------------------------------------------
 // Function:	~FJobGraph
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FJobGraph::~FJobGraph()
 {
@@ -515,7 +515,7 @@ FJobGraph::~FJobGraph()
 
 // ----------------------------------------------------------------
 // Function:	AddJob
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FJobNodeHandle FJobGraph::AddJob(const FStaticString& Name, FJob* pJob)
 {
@@ -532,7 +532,7 @@ FJobNodeHandle FJobGraph::AddJob(const FStaticString& Name, FJob* pJob)
 
 // ----------------------------------------------------------------
 // Function:	AddLambda
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FJobNodeHandle FJobGraph::AddLambda(const FStaticString& Name, const std::function<void()>& Lambda, FJobPriority Priority)
 {
@@ -543,7 +543,7 @@ FJobNodeHandle FJobGraph::AddLambda(const FStaticString& Name, const std::functi
 
 // ----------------------------------------------------------------
 // Function:	AddLink
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FJobGraph::AddLink(FJobNodeHandle hPredecessor, FJobNodeHandle hSuccessor)
 {
@@ -561,7 +561,7 @@ void FJobGraph::AddLink(FJobNodeHandle hPredecessor, FJobNodeHandle hSuccessor)
 
 // ----------------------------------------------------------------
 // Function:	IsComplete
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FJobGraph::IsComplete() const
 {
@@ -571,7 +571,7 @@ bool FJobGraph::IsComplete() const
 
 // ----------------------------------------------------------------
 // Function:	Reset
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FJobGraph::Reset()
 {
@@ -596,7 +596,7 @@ void FJobGraph::Reset()
 
 // ----------------------------------------------------------------
 // Function:	WriteDGML
-// Description: Write the graph to a DGML file for visualization
+// Description:	Write the graph to a DGML file for visualization
 // ----------------------------------------------------------------
 bool FJobGraph::WriteDGML(const FString& Filename) const
 {
@@ -636,7 +636,7 @@ bool FJobGraph::WriteDGML(const FString& Filename) const
 
 // ----------------------------------------------------------------
 // Function:	OnJobComplete
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FJobGraph::OnJobComplete(int iNode)
 {
@@ -661,7 +661,7 @@ void FJobGraph::OnJobComplete(int iNode)
 
 // ----------------------------------------------------------------
 // Function:	TryScheduleNode
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FJobGraph::TryScheduleNode(int iNode)
 {
@@ -678,8 +678,8 @@ void FJobGraph::TryScheduleNode(int iNode)
 
 // ----------------------------------------------------------------
 // Function:	Validate
-// Description: Validates graph integrity - checks for cycles, duplicate
-//              links, and other issues that could cause deadlocks
+// Description:	Validates graph integrity - checks for cycles, duplicate
+//				links, and other issues that could cause deadlocks
 // ----------------------------------------------------------------
 void FJobGraph::Validate() const
 {

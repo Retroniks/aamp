@@ -33,7 +33,7 @@ enum FRectHorizontalAlign
 
 // ----------------------------------------------------------------
 // Class:		FRect
-// Description: Rectangle
+// Description:	Rectangle
 // ----------------------------------------------------------------
 template <typename T>
 class FRect
@@ -141,7 +141,7 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	Invalidate
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 void FRect<T>::Invalidate()
@@ -154,7 +154,7 @@ void FRect<T>::Invalidate()
 
 // ----------------------------------------------------------------
 // Function:	Union
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 void FRect<T>::Union(const FRect<T>& Rect)
@@ -167,7 +167,7 @@ void FRect<T>::Union(const FRect<T>& Rect)
 
 // ----------------------------------------------------------------
 // Function:	Intersect
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 void FRect<T>::Intersect(const FRect<T>& Rect)
@@ -183,7 +183,7 @@ void FRect<T>::Intersect(const FRect<T>& Rect)
 
 // ----------------------------------------------------------------
 // Function:	Overlaps
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 bool FRect<T>::Overlaps(const FRect<T>& Rect) const
@@ -194,7 +194,7 @@ bool FRect<T>::Overlaps(const FRect<T>& Rect) const
 
 // ----------------------------------------------------------------
 // Function:	Overlaps
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 bool FRect<T>::Overlaps(const LVec2& Point) const
@@ -205,7 +205,7 @@ bool FRect<T>::Overlaps(const LVec2& Point) const
 
 // ----------------------------------------------------------------
 // Function:	Align
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 void FRect<T>::Align(const FRect<T>& LayoutRect, FRectHorizontalAlign HAlign, FRectVerticalAlign VAlign, T HorizontalOffset, T VerticalOffset)

@@ -11,7 +11,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FHashKey
-// Description: uint32 wrapper
+// Description:	uint32 wrapper
 // ----------------------------------------------------------------
 class FHashKey
 {
@@ -38,7 +38,7 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	FHashKey
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FHashKey::FHashKey(const FString& Str)
 {
@@ -51,7 +51,7 @@ FHashKey::FHashKey(const FString& Str)
 
 // ----------------------------------------------------------------
 // Function:	FHashKey
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <int N>
 FHashKey::FHashKey(const char (&Str)[N])
@@ -70,7 +70,7 @@ FHashKey::FHashKey(const char (&Str)[N])
 
 // ----------------------------------------------------------------
 // Class:		FStringKeyUpper
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FStringKeyUpper : public FStringUpper
 {
@@ -85,7 +85,7 @@ public:
 
 // ----------------------------------------------------------------
 // Class:		FStringKey
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FStringKey : public FString
 {

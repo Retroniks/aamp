@@ -12,7 +12,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FLayeredFileSystem
-// Description: High-level file system functions with support for
+// Description:	High-level file system functions with support for
 //				multiple search paths and Zip archives
 // ----------------------------------------------------------------
 class FLayeredFileSystem

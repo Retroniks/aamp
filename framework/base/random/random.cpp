@@ -24,7 +24,7 @@ static F_INLINE uint64 SplitMix64(uint64& State)
 
 // ----------------------------------------------------------------
 // Function:	FRandom
-// Description: Default constructor with fixed seed
+// Description:	Default constructor with fixed seed
 // ----------------------------------------------------------------
 FRandom::FRandom()
 {
@@ -33,7 +33,7 @@ FRandom::FRandom()
 
 // ----------------------------------------------------------------
 // Function:	FRandom
-// Description: Constructor with custom seed
+// Description:	Constructor with custom seed
 // ----------------------------------------------------------------
 FRandom::FRandom(uint64 Seed)
 {
@@ -42,7 +42,7 @@ FRandom::FRandom(uint64 Seed)
 
 // ----------------------------------------------------------------
 // Function:	Seed
-// Description: Re-seed the generator
+// Description:	Re-seed the generator
 // ----------------------------------------------------------------
 void FRandom::Seed(uint64 Seed)
 {
@@ -51,7 +51,7 @@ void FRandom::Seed(uint64 Seed)
 
 // ----------------------------------------------------------------
 // Function:	SeedFromLocalTime
-// Description: Seed from current local time
+// Description:	Seed from current local time
 // ----------------------------------------------------------------
 void FRandom::SeedFromLocalTime()
 {
@@ -60,7 +60,7 @@ void FRandom::SeedFromLocalTime()
 
 // ----------------------------------------------------------------
 // Function:	Jump
-// Description: Jump ahead 2^128 calls (for parallel streams)
+// Description:	Jump ahead 2^128 calls (for parallel streams)
 // ----------------------------------------------------------------
 void FRandom::Jump()
 {
@@ -96,7 +96,7 @@ void FRandom::Jump()
 
 // ----------------------------------------------------------------
 // Function:	LongJump
-// Description: Jump ahead 2^192 calls
+// Description:	Jump ahead 2^192 calls
 // ----------------------------------------------------------------
 void FRandom::LongJump()
 {
@@ -132,7 +132,7 @@ void FRandom::LongJump()
 
 // ----------------------------------------------------------------
 // Function:	RandomFloat32
-// Description: Generate random float32 in [0, 1]
+// Description:	Generate random float32 in [0, 1]
 // ----------------------------------------------------------------
 float32 FRandom::RandomFloat32()
 {
@@ -144,7 +144,7 @@ float32 FRandom::RandomFloat32()
 
 // ----------------------------------------------------------------
 // Function:	RandomFloat32
-// Description: Generate random float32 in [Min, Max]
+// Description:	Generate random float32 in [Min, Max]
 // ----------------------------------------------------------------
 float32 FRandom::RandomFloat32(float32 Min, float32 Max)
 {
@@ -154,7 +154,7 @@ float32 FRandom::RandomFloat32(float32 Min, float32 Max)
 
 // ----------------------------------------------------------------
 // Function:	RandomFloat32Exc
-// Description: Generate random float32 in [0, 1)
+// Description:	Generate random float32 in [0, 1)
 // ----------------------------------------------------------------
 float32 FRandom::RandomFloat32Exc()
 {
@@ -166,7 +166,7 @@ float32 FRandom::RandomFloat32Exc()
 
 // ----------------------------------------------------------------
 // Function:	RandomFloat32Exc
-// Description: Generate random float32 in [Min, Max)
+// Description:	Generate random float32 in [Min, Max)
 // ----------------------------------------------------------------
 float32 FRandom::RandomFloat32Exc(float32 Min, float32 Max)
 {
@@ -176,7 +176,7 @@ float32 FRandom::RandomFloat32Exc(float32 Min, float32 Max)
 
 // ----------------------------------------------------------------
 // Function:	RandomFloat32DblExc
-// Description: Generate random float32 in (0, 1)
+// Description:	Generate random float32 in (0, 1)
 // ----------------------------------------------------------------
 float32 FRandom::RandomFloat32DblExc()
 {
@@ -189,7 +189,7 @@ float32 FRandom::RandomFloat32DblExc()
 
 // ----------------------------------------------------------------
 // Function:	RandomFloat32DblExc
-// Description: Generate random float32 in (Min, Max)
+// Description:	Generate random float32 in (Min, Max)
 // ----------------------------------------------------------------
 float32 FRandom::RandomFloat32DblExc(float32 Min, float32 Max)
 {
@@ -199,7 +199,7 @@ float32 FRandom::RandomFloat32DblExc(float32 Min, float32 Max)
 
 // ----------------------------------------------------------------
 // Function:	RandomFloat64
-// Description: Generate random float64 in [0, 1]
+// Description:	Generate random float64 in [0, 1]
 // ----------------------------------------------------------------
 float64 FRandom::RandomFloat64()
 {
@@ -211,7 +211,7 @@ float64 FRandom::RandomFloat64()
 
 // ----------------------------------------------------------------
 // Function:	RandomFloat64
-// Description: Generate random float64 in [Min, Max]
+// Description:	Generate random float64 in [Min, Max]
 // ----------------------------------------------------------------
 float64 FRandom::RandomFloat64(float64 Min, float64 Max)
 {
@@ -221,7 +221,7 @@ float64 FRandom::RandomFloat64(float64 Min, float64 Max)
 
 // ----------------------------------------------------------------
 // Function:	RandomFloat64Exc
-// Description: Generate random float64 in [0, 1)
+// Description:	Generate random float64 in [0, 1)
 // ----------------------------------------------------------------
 float64 FRandom::RandomFloat64Exc()
 {
@@ -233,7 +233,7 @@ float64 FRandom::RandomFloat64Exc()
 
 // ----------------------------------------------------------------
 // Function:	RandomFloat64Exc
-// Description: Generate random float64 in [Min, Max)
+// Description:	Generate random float64 in [Min, Max)
 // ----------------------------------------------------------------
 float64 FRandom::RandomFloat64Exc(float64 Min, float64 Max)
 {
@@ -243,7 +243,7 @@ float64 FRandom::RandomFloat64Exc(float64 Min, float64 Max)
 
 // ----------------------------------------------------------------
 // Function:	RandomFloat64DblExc
-// Description: Generate random float64 in (0, 1)
+// Description:	Generate random float64 in (0, 1)
 // ----------------------------------------------------------------
 float64 FRandom::RandomFloat64DblExc()
 {
@@ -256,7 +256,7 @@ float64 FRandom::RandomFloat64DblExc()
 
 // ----------------------------------------------------------------
 // Function:	RandomFloat64DblExc
-// Description: Generate random float64 in (Min, Max)
+// Description:	Generate random float64 in (Min, Max)
 // ----------------------------------------------------------------
 float64 FRandom::RandomFloat64DblExc(float64 Min, float64 Max)
 {
@@ -266,7 +266,7 @@ float64 FRandom::RandomFloat64DblExc(float64 Min, float64 Max)
 
 // ----------------------------------------------------------------
 // Function:	RandomInt32
-// Description: Generate random 32-bit signed integer
+// Description:	Generate random 32-bit signed integer
 // ----------------------------------------------------------------
 int32 FRandom::RandomInt32()
 {
@@ -275,7 +275,7 @@ int32 FRandom::RandomInt32()
 
 // ----------------------------------------------------------------
 // Function:	RandomInt32
-// Description: Generate random int32 in [Min, Max]
+// Description:	Generate random int32 in [Min, Max]
 // ----------------------------------------------------------------
 int32 FRandom::RandomInt32(int32 Min, int32 Max)
 {
@@ -289,7 +289,7 @@ int32 FRandom::RandomInt32(int32 Min, int32 Max)
 
 // ----------------------------------------------------------------
 // Function:	RandomUInt32
-// Description: Generate random 32-bit unsigned integer
+// Description:	Generate random 32-bit unsigned integer
 // ----------------------------------------------------------------
 uint32 FRandom::RandomUInt32()
 {
@@ -298,7 +298,7 @@ uint32 FRandom::RandomUInt32()
 
 // ----------------------------------------------------------------
 // Function:	RandomUInt32
-// Description: Generate random uint32 in [Min, Max]
+// Description:	Generate random uint32 in [Min, Max]
 // ----------------------------------------------------------------
 uint32 FRandom::RandomUInt32(uint32 Min, uint32 Max)
 {
@@ -331,7 +331,7 @@ uint32 FRandom::RandomUInt32(uint32 Min, uint32 Max)
 
 // ----------------------------------------------------------------
 // Function:	RandomInt64
-// Description: Generate random 64-bit signed integer
+// Description:	Generate random 64-bit signed integer
 // ----------------------------------------------------------------
 int64 FRandom::RandomInt64()
 {
@@ -340,7 +340,7 @@ int64 FRandom::RandomInt64()
 
 // ----------------------------------------------------------------
 // Function:	RandomInt64
-// Description: Generate random int64 in [Min, Max]
+// Description:	Generate random int64 in [Min, Max]
 // ----------------------------------------------------------------
 int64 FRandom::RandomInt64(int64 Min, int64 Max)
 {
@@ -355,7 +355,7 @@ int64 FRandom::RandomInt64(int64 Min, int64 Max)
 
 // ----------------------------------------------------------------
 // Function:	RandomUInt64
-// Description: Generate random 64-bit unsigned integer
+// Description:	Generate random 64-bit unsigned integer
 // ----------------------------------------------------------------
 uint64 FRandom::RandomUInt64()
 {
@@ -364,7 +364,7 @@ uint64 FRandom::RandomUInt64()
 
 // ----------------------------------------------------------------
 // Function:	RandomUInt64
-// Description: Generate random uint64 in [Min, Max]
+// Description:	Generate random uint64 in [Min, Max]
 // ----------------------------------------------------------------
 uint64 FRandom::RandomUInt64(uint64 Min, uint64 Max)
 {
@@ -391,7 +391,7 @@ uint64 FRandom::RandomUInt64(uint64 Min, uint64 Max)
 
 // ----------------------------------------------------------------
 // Function:	RotateLeft
-// Description: Rotate bits left by K positions
+// Description:	Rotate bits left by K positions
 // ----------------------------------------------------------------
 constexpr uint64 FRandom::RotateLeft(uint64 X, int K)
 {
@@ -400,7 +400,7 @@ constexpr uint64 FRandom::RotateLeft(uint64 X, int K)
 
 // ----------------------------------------------------------------
 // Function:	Initialize
-// Description: Initialize 256-bit state from seed
+// Description:	Initialize 256-bit state from seed
 // ----------------------------------------------------------------
 void FRandom::Initialize(uint64 Seed)
 {
@@ -412,7 +412,7 @@ void FRandom::Initialize(uint64 Seed)
 
 // ----------------------------------------------------------------
 // Function:	Next
-// Description: Generate next 64-bit random value
+// Description:	Generate next 64-bit random value
 // ----------------------------------------------------------------
 uint64 FRandom::Next()
 {

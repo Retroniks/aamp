@@ -17,7 +17,7 @@ class FStaticString;
 
 // ----------------------------------------------------------------
 // Class:		FString
-// Description: String class
+// Description:	String class
 // ----------------------------------------------------------------
 class FString
 {
@@ -191,7 +191,7 @@ F_ASSERT_STATIC(sizeof(FString) == 128);
 
 // ----------------------------------------------------------------
 // Function:	ParseEnum
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TENUM>
 TENUM FString::ParseEnum(const char** ppTbl, int Base)
@@ -214,7 +214,7 @@ TENUM FString::ParseEnum(const char** ppTbl, int Base)
 
 // ----------------------------------------------------------------
 // Function:	ParseFlags
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <FConcept::Unsigned TVALUE>
 bool FString::ParseFlags(TVALUE& rValue, const char** ppTbl, int BaseBit)
@@ -278,7 +278,7 @@ bool FString::ParseFlags(TVALUE& rValue, const char** ppTbl, int BaseBit)
 
 // ----------------------------------------------------------------
 // Class:		FStringLower
-// Description: String that always constructs in lower case
+// Description:	String that always constructs in lower case
 // ----------------------------------------------------------------
 class FStringLower : public FString
 {
@@ -295,7 +295,7 @@ public:
 
 // ----------------------------------------------------------------
 // Class:		FStringUpper
-// Description: String that always constructs in upper case
+// Description:	String that always constructs in upper case
 // ----------------------------------------------------------------
 class FStringUpper : public FString
 {

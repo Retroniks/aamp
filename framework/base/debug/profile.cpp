@@ -44,7 +44,7 @@ FProfileMeasureScope::~FProfileMeasureScope()
 
 // ----------------------------------------------------------------
 // Function:	Reset
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FProfiler::Reset()
 {
@@ -75,7 +75,7 @@ void FProfiler::Reset()
 
 // ----------------------------------------------------------------
 // Function:	PushScope
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FProfiler::PushScope(FScope* pScope)
 {
@@ -90,7 +90,7 @@ void FProfiler::PushScope(FScope* pScope)
 
 // ----------------------------------------------------------------
 // Function:	PopScope
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FProfiler::PopScope(fp64 TimeSec)
 {
@@ -103,7 +103,7 @@ void FProfiler::PopScope(fp64 TimeSec)
 
 // ----------------------------------------------------------------
 // Function:	CompileGraph
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FProfiler::CompileGraph(FScopeGraph& rGraph, bool bCollapse)
 {
@@ -121,7 +121,7 @@ void FProfiler::CompileGraph(FScopeGraph& rGraph, bool bCollapse)
 
 // ----------------------------------------------------------------
 // Function:	TraceScopes
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FProfiler::TraceScopes(FScopeGraph& rGraph, int iScope, int CurrentIndent)
 {
@@ -145,7 +145,7 @@ void FProfiler::TraceScopes(FScopeGraph& rGraph, int iScope, int CurrentIndent)
 
 // ----------------------------------------------------------------
 // Function:	TraceScopes
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FProfiler::TraceScopes()
 {
@@ -154,7 +154,7 @@ void FProfiler::TraceScopes()
 
 // ----------------------------------------------------------------
 // Function:	CompileTopList
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FProfiler::CompileTopList(FScopeGraph& rGraph, int MaxSize)
 {
@@ -174,7 +174,7 @@ void FProfiler::CompileTopList(FScopeGraph& rGraph, int MaxSize)
 
 // ----------------------------------------------------------------
 // Function:	GetActiveScope
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FScope* FProfiler::GetActiveScope()
 {

@@ -11,7 +11,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FArrayView
-// Description: Non-owning view over contiguous array
+// Description:	Non-owning view over contiguous array
 // ----------------------------------------------------------------
 template <typename T>
 class FArrayView
@@ -81,7 +81,7 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	FArrayView
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 FArrayView<T>::FArrayView()
@@ -92,7 +92,7 @@ FArrayView<T>::FArrayView()
 
 // ----------------------------------------------------------------
 // Function:	FArrayView
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 FArrayView<T>::FArrayView(T* pData, int Num)
@@ -103,7 +103,7 @@ FArrayView<T>::FArrayView(T* pData, int Num)
 
 // ----------------------------------------------------------------
 // Function:	FArrayView
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 template <int N>
@@ -115,7 +115,7 @@ FArrayView<T>::FArrayView(T(&aArray)[N])
 
 // ----------------------------------------------------------------
 // Function:	FArrayView
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 template <uint TMemAlignment>
@@ -127,7 +127,7 @@ FArrayView<T>::FArrayView(FArray<T, TMemAlignment>& rArray)
 
 // ----------------------------------------------------------------
 // Function:	FArrayView
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 template <uint TMemAlignment, typename U, typename>
@@ -139,7 +139,7 @@ FArrayView<T>::FArrayView(const FArray<std::remove_const_t<T>, TMemAlignment>& r
 
 // ----------------------------------------------------------------
 // Function:	Slice
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 FArrayView<T> FArrayView<T>::Slice(int iStart, int Length) const
@@ -151,7 +151,7 @@ FArrayView<T> FArrayView<T>::Slice(int iStart, int Length) const
 
 // ----------------------------------------------------------------
 // Function:	SliceFrom
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 FArrayView<T> FArrayView<T>::SliceFrom(int iStart) const
@@ -162,7 +162,7 @@ FArrayView<T> FArrayView<T>::SliceFrom(int iStart) const
 
 // ----------------------------------------------------------------
 // Function:	SliceFirst
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 FArrayView<T> FArrayView<T>::SliceFirst(int Length) const
@@ -173,7 +173,7 @@ FArrayView<T> FArrayView<T>::SliceFirst(int Length) const
 
 // ----------------------------------------------------------------
 // Function:	SliceLast
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 FArrayView<T> FArrayView<T>::SliceLast(int Length) const
@@ -184,7 +184,7 @@ FArrayView<T> FArrayView<T>::SliceLast(int Length) const
 
 // ----------------------------------------------------------------
 // Function:	GetFirst
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE T& FArrayView<T>::GetFirst()
@@ -195,7 +195,7 @@ F_INLINE T& FArrayView<T>::GetFirst()
 
 // ----------------------------------------------------------------
 // Function:	GetFirst
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE const T& FArrayView<T>::GetFirst() const
@@ -206,7 +206,7 @@ F_INLINE const T& FArrayView<T>::GetFirst() const
 
 // ----------------------------------------------------------------
 // Function:	GetLast
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE T& FArrayView<T>::GetLast()
@@ -217,7 +217,7 @@ F_INLINE T& FArrayView<T>::GetLast()
 
 // ----------------------------------------------------------------
 // Function:	GetLast
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE const T& FArrayView<T>::GetLast() const
@@ -228,7 +228,7 @@ F_INLINE const T& FArrayView<T>::GetLast() const
 
 // ----------------------------------------------------------------
 // Function:	operator ==
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 bool FArrayView<T>::operator == (FArrayView<T> Other) const
@@ -247,7 +247,7 @@ bool FArrayView<T>::operator == (FArrayView<T> Other) const
 
 // ----------------------------------------------------------------
 // Function:	operator []
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE T& FArrayView<T>::operator [] (int i)
@@ -258,7 +258,7 @@ F_INLINE T& FArrayView<T>::operator [] (int i)
 
 // ----------------------------------------------------------------
 // Function:	operator []
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE const T& FArrayView<T>::operator [] (int i) const

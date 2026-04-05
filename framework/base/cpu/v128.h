@@ -31,7 +31,7 @@
 
 // ----------------------------------------------------------------
 // Class:		v128
-// Description: 128-bit SIMD vector abstraction
+// Description:	128-bit SIMD vector abstraction
 //				Provides a unified interface for SIMD operations and
 //				supports both float32 and int32 types. There is also
 //				an emulated path for reference.

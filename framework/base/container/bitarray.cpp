@@ -9,7 +9,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FBitArray
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FBitArray::FBitArray()
 {
@@ -19,7 +19,7 @@ FBitArray::FBitArray()
 
 // ----------------------------------------------------------------
 // Function:	FBitArray
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FBitArray::FBitArray(uint nBits)
 {
@@ -33,7 +33,7 @@ FBitArray::FBitArray(uint nBits)
 
 // ----------------------------------------------------------------
 // Function:	FBitArray
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FBitArray::FBitArray(FBitArray&& rOther) noexcept
 {
@@ -43,7 +43,7 @@ FBitArray::FBitArray(FBitArray&& rOther) noexcept
 
 // ----------------------------------------------------------------
 // Function:	FBitArray
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FBitArray::FBitArray(const FBitArray& Other) : FBitArray()
 {
@@ -52,7 +52,7 @@ FBitArray::FBitArray(const FBitArray& Other) : FBitArray()
 
 // ----------------------------------------------------------------
 // Function:	~FBitArray
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FBitArray::~FBitArray()
 {
@@ -61,7 +61,7 @@ FBitArray::~FBitArray()
 
 // ----------------------------------------------------------------
 // Function:	SetLength
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FBitArray::SetNum(uint nBits)
 {
@@ -77,7 +77,7 @@ void FBitArray::SetNum(uint nBits)
 
 // ----------------------------------------------------------------
 // Function:	ClearBits
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FBitArray::ClearBits()
 {
@@ -90,7 +90,7 @@ void FBitArray::ClearBits()
 
 // ----------------------------------------------------------------
 // Function:	SetBit
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FBitArray::SetBit(uint iBit, bool bValue)
 {
@@ -103,7 +103,7 @@ void FBitArray::SetBit(uint iBit, bool bValue)
 
 // ----------------------------------------------------------------
 // Function:	GetBit
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FBitArray::GetBit(uint iBit) const
 {
@@ -113,7 +113,7 @@ bool FBitArray::GetBit(uint iBit) const
 
 // ----------------------------------------------------------------
 // Function:	operator =
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FBitArray::operator = (const FBitArray& Other)
 {
@@ -126,7 +126,7 @@ void FBitArray::operator = (const FBitArray& Other)
 
 // ----------------------------------------------------------------
 // Function:	operator =
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FBitArray::operator = (FBitArray&& rOther) noexcept
 {
@@ -141,7 +141,7 @@ void FBitArray::operator = (FBitArray&& rOther) noexcept
 
 // ----------------------------------------------------------------
 // Function:	operator ==
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FBitArray::operator == (const FBitArray& Other) const
 {

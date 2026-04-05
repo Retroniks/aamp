@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FStaticString
-// Description: Lightweight non-owning wrapper around a const char pointer
+// Description:	Lightweight non-owning wrapper around a const char pointer
 // ----------------------------------------------------------------
 class FStaticString
 {

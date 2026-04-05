@@ -8,7 +8,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FColor32
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FColor32::FColor32(const class FColor128f& c)
 {
@@ -20,7 +20,7 @@ FColor32::FColor32(const class FColor128f& c)
 
 // ----------------------------------------------------------------
 // Function:	Saturate
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FColor128f::Saturate()
 {
@@ -32,7 +32,7 @@ void FColor128f::Saturate()
 
 // ----------------------------------------------------------------
 // Function:	GetSaturated
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FColor128f FColor128f::GetSaturated() const
 {
@@ -43,7 +43,7 @@ FColor128f FColor128f::GetSaturated() const
 
 // ----------------------------------------------------------------
 // Function:	GammaCorrection
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FColor128f::GammaCorrection(fp32 Gamma)
 {

@@ -11,7 +11,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FBitReader
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FBitReader final : public FChainReader
 {
@@ -42,7 +42,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FBitWriter
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FBitWriter final : public FWriter
 {

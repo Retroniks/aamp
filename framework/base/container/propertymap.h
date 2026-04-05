@@ -16,7 +16,7 @@ class FPropertyMap;
 
 // ----------------------------------------------------------------
 // Class:		FPropertyMapValue
-// Description: Can either be another map, a property or an array of values
+// Description:	Can either be another map, a property or an array of values
 // ----------------------------------------------------------------
 template <typename TKey>
 class FPropertyMapValue
@@ -73,7 +73,7 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	~FPropertyMapValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 void FPropertyMapValue<TKey>::Delete()
@@ -93,7 +93,7 @@ void FPropertyMapValue<TKey>::Delete()
 
 // ----------------------------------------------------------------
 // Function:	Clone
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 FPropertyMapValue<TKey> FPropertyMapValue<TKey>::Clone() const
@@ -125,7 +125,7 @@ FPropertyMapValue<TKey> FPropertyMapValue<TKey>::Clone() const
 
 // ----------------------------------------------------------------
 // Function:	operator ==
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 bool FPropertyMapValue<TKey>::operator == (const FPropertyMapValue<TKey>& Other) const
@@ -161,7 +161,7 @@ bool FPropertyMapValue<TKey>::operator == (const FPropertyMapValue<TKey>& Other)
 
 // ----------------------------------------------------------------
 // Class:		FPropertyMap
-// Description: Map with keys and values
+// Description:	Map with keys and values
 // ----------------------------------------------------------------
 template <typename TKey>
 class FPropertyMap
@@ -287,7 +287,7 @@ using FPropertyMapStringKey = FPropertyMap<FStringKeyUpper>;
 
 // ----------------------------------------------------------------
 // Function:	FPropertyMap
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 FPropertyMap<TKey>::FPropertyMap()
@@ -296,7 +296,7 @@ FPropertyMap<TKey>::FPropertyMap()
 
 // ----------------------------------------------------------------
 // Function:	FPropertyMap
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 FPropertyMap<TKey>::FPropertyMap(const FPropertyMap<TKey>& Other)
@@ -306,7 +306,7 @@ FPropertyMap<TKey>::FPropertyMap(const FPropertyMap<TKey>& Other)
 
 // ----------------------------------------------------------------
 // Function:	FPropertyMap
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 FPropertyMap<TKey>::FPropertyMap(FPropertyMap<TKey>&& rOther) noexcept : m_Values(FMove(rOther.m_Values))
@@ -315,7 +315,7 @@ FPropertyMap<TKey>::FPropertyMap(FPropertyMap<TKey>&& rOther) noexcept : m_Value
 
 // ----------------------------------------------------------------
 // Function:	~FPropertyMap
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 FPropertyMap<TKey>::~FPropertyMap()
@@ -325,7 +325,7 @@ FPropertyMap<TKey>::~FPropertyMap()
 
 // ----------------------------------------------------------------
 // Function:	Clear
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 void FPropertyMap<TKey>::Clear()
@@ -338,7 +338,7 @@ void FPropertyMap<TKey>::Clear()
 
 // ----------------------------------------------------------------
 // Function:	Join
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 void FPropertyMap<TKey>::Join(const FPropertyMap<TKey>& Parent)
@@ -357,7 +357,7 @@ void FPropertyMap<TKey>::Join(const FPropertyMap<TKey>& Parent)
 
 // ----------------------------------------------------------------
 // Function:	SetValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 void FPropertyMap<TKey>::SetValue(LKeyCRef Key, const LValueType& Value)
@@ -375,7 +375,7 @@ void FPropertyMap<TKey>::SetValue(LKeyCRef Key, const LValueType& Value)
 
 // ----------------------------------------------------------------
 // Function:	SetProperty
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 void FPropertyMap<TKey>::SetProperty(LKeyCRef Key, FProperty* pProperty)
@@ -393,7 +393,7 @@ void FPropertyMap<TKey>::SetProperty(LKeyCRef Key, FProperty* pProperty)
 
 // ----------------------------------------------------------------
 // Function:	SetProperty
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 void FPropertyMap<TKey>::SetProperty(LKeyCRef Key, const FProperty& Property)
@@ -403,7 +403,7 @@ void FPropertyMap<TKey>::SetProperty(LKeyCRef Key, const FProperty& Property)
 
 // ----------------------------------------------------------------
 // Function:	SetMap
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 void FPropertyMap<TKey>::SetMap(LKeyCRef Key, FPropertyMap* pMap)
@@ -421,7 +421,7 @@ void FPropertyMap<TKey>::SetMap(LKeyCRef Key, FPropertyMap* pMap)
 
 // ----------------------------------------------------------------
 // Function:	SetMap
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 void FPropertyMap<TKey>::SetMap(LKeyCRef Key, const FPropertyMap& Map)
@@ -431,7 +431,7 @@ void FPropertyMap<TKey>::SetMap(LKeyCRef Key, const FPropertyMap& Map)
 
 // ----------------------------------------------------------------
 // Function:	SetArray
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 void FPropertyMap<TKey>::SetArray(LKeyCRef Key, LValueType* pArray, int nArrayLength)
@@ -449,7 +449,7 @@ void FPropertyMap<TKey>::SetArray(LKeyCRef Key, LValueType* pArray, int nArrayLe
 
 // ----------------------------------------------------------------
 // Function:	Remove
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 bool FPropertyMap<TKey>::Remove(LKeyCRef Key)
@@ -467,7 +467,7 @@ bool FPropertyMap<TKey>::Remove(LKeyCRef Key)
 
 // ----------------------------------------------------------------
 // Function:	RemoveAllMapValues
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 void FPropertyMap<TKey>::RemoveAllMapValues()
@@ -483,7 +483,7 @@ void FPropertyMap<TKey>::RemoveAllMapValues()
 
 // ----------------------------------------------------------------
 // Function:	Remove
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 typename FPropertyMap<TKey>::LValueIterator FPropertyMap<TKey>::Remove(const LValueIterator& It)
@@ -499,7 +499,7 @@ typename FPropertyMap<TKey>::LValueIterator FPropertyMap<TKey>::Remove(const LVa
 
 // ----------------------------------------------------------------
 // Function:	GetValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 FPropertyMapValue<TKey>* FPropertyMap<TKey>::GetValue(LKeyCRef Key)
@@ -513,7 +513,7 @@ FPropertyMapValue<TKey>* FPropertyMap<TKey>::GetValue(LKeyCRef Key)
 
 // ----------------------------------------------------------------
 // Function:	GetValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 const FPropertyMapValue<TKey>* FPropertyMap<TKey>::GetValue(LKeyCRef Key) const
@@ -527,7 +527,7 @@ const FPropertyMapValue<TKey>* FPropertyMap<TKey>::GetValue(LKeyCRef Key) const
 
 // ----------------------------------------------------------------
 // Function:	GetProperty
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 FProperty& FPropertyMap<TKey>::GetProperty(LKeyCRef Key)
@@ -543,7 +543,7 @@ FProperty& FPropertyMap<TKey>::GetProperty(LKeyCRef Key)
 
 // ----------------------------------------------------------------
 // Function:	GetProperty
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 const FProperty& FPropertyMap<TKey>::GetProperty(LKeyCRef Key) const
@@ -558,7 +558,7 @@ const FProperty& FPropertyMap<TKey>::GetProperty(LKeyCRef Key) const
 
 // ----------------------------------------------------------------
 // Function:	GetMap
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 FPropertyMap<TKey>& FPropertyMap<TKey>::GetMap(LKeyCRef Key)
@@ -574,7 +574,7 @@ FPropertyMap<TKey>& FPropertyMap<TKey>::GetMap(LKeyCRef Key)
 
 // ----------------------------------------------------------------
 // Function:	GetMap
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 const FPropertyMap<TKey>& FPropertyMap<TKey>::GetMap(LKeyCRef Key) const
@@ -589,7 +589,7 @@ const FPropertyMap<TKey>& FPropertyMap<TKey>::GetMap(LKeyCRef Key) const
 
 // ----------------------------------------------------------------
 // Function:	GetMapFromPath
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 FPropertyMap<TKey>& FPropertyMap<TKey>::GetMapFromPath(LKeyCRef Path)
@@ -603,7 +603,7 @@ FPropertyMap<TKey>& FPropertyMap<TKey>::GetMapFromPath(LKeyCRef Path)
 
 // ----------------------------------------------------------------
 // Function:	GetMapFromPath
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 const FPropertyMap<TKey>& FPropertyMap<TKey>::GetMapFromPath(LKeyCRef Path) const
@@ -617,7 +617,7 @@ const FPropertyMap<TKey>& FPropertyMap<TKey>::GetMapFromPath(LKeyCRef Path) cons
 
 // ----------------------------------------------------------------
 // Function:	operator =
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 void FPropertyMap<TKey>::operator = (const FPropertyMap<TKey>& Other)
@@ -633,7 +633,7 @@ void FPropertyMap<TKey>::operator = (const FPropertyMap<TKey>& Other)
 
 // ----------------------------------------------------------------
 // Function:	operator =
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 void FPropertyMap<TKey>::operator = (FPropertyMap<TKey>&& rOther) noexcept
@@ -647,7 +647,7 @@ void FPropertyMap<TKey>::operator = (FPropertyMap<TKey>&& rOther) noexcept
 
 // ----------------------------------------------------------------
 // Function:	IsMap
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 bool FPropertyMap<TKey>::IsMap(LKeyCRef Key) const
@@ -658,7 +658,7 @@ bool FPropertyMap<TKey>::IsMap(LKeyCRef Key) const
 
 // ----------------------------------------------------------------
 // Function:	IsProperty
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 bool FPropertyMap<TKey>::IsProperty(LKeyCRef Key) const
@@ -669,7 +669,7 @@ bool FPropertyMap<TKey>::IsProperty(LKeyCRef Key) const
 
 // ----------------------------------------------------------------
 // Function:	IsArray
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 bool FPropertyMap<TKey>::IsArray(LKeyCRef Key) const
@@ -680,7 +680,7 @@ bool FPropertyMap<TKey>::IsArray(LKeyCRef Key) const
 
 // ----------------------------------------------------------------
 // Function:	GetValueAsString
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 bool FPropertyMap<TKey>::GetValueAsString(LKeyCRef Key, FString& rValue) const
@@ -693,7 +693,7 @@ bool FPropertyMap<TKey>::GetValueAsString(LKeyCRef Key, FString& rValue) const
 
 // ----------------------------------------------------------------
 // Function:	SetPropertyValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 template <typename TValue>
@@ -706,7 +706,7 @@ void FPropertyMap<TKey>::SetPropertyValue(LKeyCRef Key, const TValue& rValue)
 
 // ----------------------------------------------------------------
 // Function:	GetPropertyValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 template <typename TValue>
@@ -720,7 +720,7 @@ bool FPropertyMap<TKey>::GetPropertyValue(LKeyCRef Key, TValue& rValue) const
 
 // ----------------------------------------------------------------
 // Function:	GetPropertyValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 template <typename TValue>
@@ -736,7 +736,7 @@ bool FPropertyMap<TKey>::GetPropertyValue(LKeyCRef Key, TValue& rValue, const TV
 
 // ----------------------------------------------------------------
 // Function:	ReturnPropertyValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 template <typename TValue>
@@ -754,7 +754,7 @@ TValue FPropertyMap<TKey>::ReturnPropertyValue(LKeyCRef Key) const
 
 // ----------------------------------------------------------------
 // Function:	ReturnPropertyValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 template <typename TValue>
@@ -771,7 +771,7 @@ TValue FPropertyMap<TKey>::ReturnPropertyValue(LKeyCRef Key, const TValue& Defau
 
 // ----------------------------------------------------------------
 // Function:	GetArrayValues
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 template <typename TValue>
@@ -801,7 +801,7 @@ bool FPropertyMap<TKey>::GetArrayValues(LKeyCRef Key, FArray<TValue>& rArrayValu
 
 // ----------------------------------------------------------------
 // Function:	ParseFlags
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 template <typename TValue>
@@ -818,7 +818,7 @@ bool FPropertyMap<TKey>::ParseFlags(LKeyCRef Key, const char** ppTbl, TValue& rV
 
 // ----------------------------------------------------------------
 // Function:	ParseFlags
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 template <typename TEnum>
@@ -832,7 +832,7 @@ bool FPropertyMap<TKey>::ParseFlags(LKeyCRef Key, const char** ppTbl, FFlagField
 
 //// ----------------------------------------------------------------
 //// Function:	ParseFlags
-//// Description: N/A
+//// Description:	N/A
 //// ----------------------------------------------------------------
 //template <typename TKey>
 //template <typename TValue>
@@ -845,7 +845,7 @@ bool FPropertyMap<TKey>::ParseFlags(LKeyCRef Key, const char** ppTbl, FFlagField
 
 // ----------------------------------------------------------------
 // Function:	ParseEnum
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey>
 template <typename TEnum>

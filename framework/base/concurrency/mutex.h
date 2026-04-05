@@ -11,7 +11,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FMutex
-// Description: Reentrant mutex
+// Description:	Reentrant mutex
 // ----------------------------------------------------------------
 class FMutex
 {
@@ -37,7 +37,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FSpinLock
-// Description: Not reentrant
+// Description:	Not reentrant
 // ----------------------------------------------------------------
 class FSpinLock
 {
@@ -60,7 +60,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FCondition
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FCondition
 {
@@ -86,7 +86,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FEvent
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FEvent
 {
@@ -108,7 +108,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FCriticalSectionScope
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 class FCriticalSectionScope

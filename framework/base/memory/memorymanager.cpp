@@ -57,7 +57,7 @@ namespace
 #if F_MEMORY_SAVE_STACKTRACE()
 // ----------------------------------------------------------------
 // Function:	PrintStackTrace
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static void PrintStackTrace(const FStackTrace& StackTrace)
 {
@@ -76,7 +76,7 @@ static void PrintStackTrace(const FStackTrace& StackTrace)
 
 // ----------------------------------------------------------------
 // Function:	AddBlock
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static void AddBlock(SMemoryBlock* pBlock)
 {
@@ -86,7 +86,7 @@ static void AddBlock(SMemoryBlock* pBlock)
 
 // ----------------------------------------------------------------
 // Function:	RemoveBlock
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static bool RemoveBlock(SMemoryBlock* pBlock)
 {
@@ -114,7 +114,7 @@ static bool RemoveBlock(SMemoryBlock* pBlock)
 
 // ----------------------------------------------------------------
 // Function:	ValidateBlock
-// Description: Check guard bytes of a memory block
+// Description:	Check guard bytes of a memory block
 // ----------------------------------------------------------------
 static bool ValidateBlock(SMemoryBlock* pBlock)
 {
@@ -142,7 +142,7 @@ static bool ValidateBlock(SMemoryBlock* pBlock)
 
 // ----------------------------------------------------------------
 // Function:	DebugAlloc
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void* DebugAlloc(uint Size, const char* pFile, int Line, bool bArray)
 {
@@ -193,7 +193,7 @@ void* DebugAlloc(uint Size, const char* pFile, int Line, bool bArray)
 
 // ----------------------------------------------------------------
 // Function:	DebugFree
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void DebugFree(void* pPtr, bool bArray)
 {
@@ -233,7 +233,7 @@ void DebugFree(void* pPtr, bool bArray)
 
 // ----------------------------------------------------------------
 // Function:	new
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void* operator new (size_t Size) F_NEW_DELETE_NOEXCEPT
 {
@@ -242,7 +242,7 @@ void* operator new (size_t Size) F_NEW_DELETE_NOEXCEPT
 
 // ----------------------------------------------------------------
 // Function:	new []
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void* operator new [] (size_t Size) F_NEW_DELETE_NOEXCEPT
 {
@@ -251,7 +251,7 @@ void* operator new [] (size_t Size) F_NEW_DELETE_NOEXCEPT
 
 // ----------------------------------------------------------------
 // Function:	new
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void* operator new (size_t Size, const char* pFile, int Line) F_NEW_DELETE_NOEXCEPT
 {
@@ -260,7 +260,7 @@ void* operator new (size_t Size, const char* pFile, int Line) F_NEW_DELETE_NOEXC
 
 // ----------------------------------------------------------------
 // Function:	new []
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void* operator new [] (size_t Size, const char* pFile, int Line) F_NEW_DELETE_NOEXCEPT
 {
@@ -269,7 +269,7 @@ void* operator new [] (size_t Size, const char* pFile, int Line) F_NEW_DELETE_NO
 
 // ----------------------------------------------------------------
 // Function:	delete
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void operator delete (void* pPtr) F_NEW_DELETE_NOEXCEPT
 {
@@ -278,7 +278,7 @@ void operator delete (void* pPtr) F_NEW_DELETE_NOEXCEPT
 
 // ----------------------------------------------------------------
 // Function:	delete []
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void operator delete []	(void* pPtr) F_NEW_DELETE_NOEXCEPT
 {
@@ -287,7 +287,7 @@ void operator delete []	(void* pPtr) F_NEW_DELETE_NOEXCEPT
 
 // ----------------------------------------------------------------
 // Function:	Initialize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void NMemoryManager::Initialize()
 {
@@ -300,7 +300,7 @@ void NMemoryManager::Initialize()
 
 // ----------------------------------------------------------------
 // Function:	Finalize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void NMemoryManager::Finalize()
 {
@@ -311,7 +311,7 @@ void NMemoryManager::Finalize()
 
 // ----------------------------------------------------------------
 // Function:	GetMemoryStats
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void NMemoryManager::GetMemoryStats(SMemoryStats& rStats)
 {
@@ -320,7 +320,7 @@ void NMemoryManager::GetMemoryStats(SMemoryStats& rStats)
 
 // ----------------------------------------------------------------
 // Function:	DumpAllocations
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int NMemoryManager::DumpAllocations()
 {
@@ -358,7 +358,7 @@ int NMemoryManager::DumpAllocations()
 
 // ----------------------------------------------------------------
 // Function:	ValidateMemory
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool NMemoryManager::ValidateMemory()
 {

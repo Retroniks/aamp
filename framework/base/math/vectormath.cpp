@@ -14,7 +14,7 @@
 
 // ----------------------------------------------------------------
 // Function:	ConstructLookAtMatrix
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 mat4 FVectorMath::ConstructLookAtMatrix(const vec3& View, const vec3& Up)
 {
@@ -32,7 +32,7 @@ mat4 FVectorMath::ConstructLookAtMatrix(const vec3& View, const vec3& Up)
 
 // ----------------------------------------------------------------
 // Function:	ConstructLookAtMatrix
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 mat4 FVectorMath::ConstructLookAtMatrix(const vec3& Position, const vec3& View, const vec3& Up)
 {
@@ -43,7 +43,7 @@ mat4 FVectorMath::ConstructLookAtMatrix(const vec3& Position, const vec3& View, 
 
 // ----------------------------------------------------------------
 // Function:	ConstructOrthographicProjectionMatrix
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 mat4 FVectorMath::ConstructOrthographicProjectionMatrix(fp32 XMin, fp32 XMax, fp32 YMin, fp32 YMax, fp32 ZMin, fp32 ZMax)
 {
@@ -66,7 +66,7 @@ mat4 FVectorMath::ConstructOrthographicProjectionMatrix(fp32 XMin, fp32 XMax, fp
 
 // ----------------------------------------------------------------
 // Function:	ConstructPerspectiveProjectionMatrix
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 mat4 FVectorMath::ConstructPerspectiveProjectionMatrix(fp32 FieldOfView, fp32 Aspect, fp32 Near, fp32 Far)
 {
@@ -86,7 +86,7 @@ mat4 FVectorMath::ConstructPerspectiveProjectionMatrix(fp32 FieldOfView, fp32 As
 
 // ----------------------------------------------------------------
 // Function:	IntersectLinePlane
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FVectorMath::IntersectLinePlane(const FLineSegment& Line, const FPlane<fp32>& Plane, FLineIntersection& rIntersection)
 {
@@ -110,7 +110,7 @@ bool FVectorMath::IntersectLinePlane(const FLineSegment& Line, const FPlane<fp32
 
 // ----------------------------------------------------------------
 // Function:	IntersectLineSphere
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FVectorMath::IntersectLineSphere(const FLineSegment& Line, const FSphere& Sphere, FLineIntersection& rIntersection)
 {
@@ -134,7 +134,7 @@ bool FVectorMath::IntersectLineSphere(const FLineSegment& Line, const FSphere& S
 
 // ----------------------------------------------------------------
 // Function:	IntersectLineBoundBox
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FVectorMath::IntersectLineBoundBox(const FLineSegment& Line, const FBoundBox& BoundBox, FLineIntersection& rIntersection)
 {
@@ -154,7 +154,7 @@ bool FVectorMath::IntersectLineBoundBox(const FLineSegment& Line, const FBoundBo
 
 // ----------------------------------------------------------------
 // Function:	GetCameraVectors
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FVectorMath::GetCameraVectors(const mat4& ViewMat, vec3& rFwd, vec3& rRight, vec3& rUp)
 {
@@ -165,7 +165,7 @@ void FVectorMath::GetCameraVectors(const mat4& ViewMat, vec3& rFwd, vec3& rRight
 
 // ----------------------------------------------------------------
 // Function:	GetMatrixEulerAngles
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FVectorMath::GetMatrixEulerAngles(const mat4& Mat, fp32& rAngleX, fp32& rAngleY, fp32& rAngleZ)
 {
@@ -180,7 +180,7 @@ void FVectorMath::GetMatrixEulerAngles(const mat4& Mat, fp32& rAngleX, fp32& rAn
 /*
 // ----------------------------------------------------------------
 // Function:	RandomSphereCoords
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 vec3 RandomSphereCoords(fp32 Radius)
 {
@@ -195,7 +195,7 @@ vec3 RandomSphereCoords(fp32 Radius)
 /*
 // ----------------------------------------------------------------
 // Function:	PointOnLine
-// Description: Check if a point lies on a line
+// Description:	Check if a point lies on a line
 // ----------------------------------------------------------------
 bool PointOnLine(const vec3 &_Point, const vec3 &_LineStartPoint, const vec3 &_LineEndPoint)
 {
@@ -222,7 +222,7 @@ bool PointOnLine(const vec3 &_Point, const vec3 &_LineStartPoint, const vec3 &_L
 
 // ----------------------------------------------------------------
 // Function:	IsPointInsideTriangle
-// Description: Check if a point lies inside a triangle
+// Description:	Check if a point lies inside a triangle
 // ----------------------------------------------------------------
 bool IsPointInsideTriangle(const vec2& p, const vec2& v0, const vec2& v1, const vec2& v2, fp32 Epsilon)
 {
@@ -254,7 +254,7 @@ bool IsPointInsideTriangle(const vec2& p, const vec2& v0, const vec2& v1, const 
 
 // ----------------------------------------------------------------
 // Function:	PointInsideTriangle
-// Description: Check if a point lies inside a triangle
+// Description:	Check if a point lies inside a triangle
 // ----------------------------------------------------------------
 bool IsPointInsideTriangle(const vec3& p, const vec3& v0, const vec3& v1, const vec3& v2, const vec3& n, fp32 Epsilon)
 {
@@ -283,7 +283,7 @@ bool IsPointInsideTriangle(const vec3& p, const vec3& v0, const vec3& v1, const 
 
 // ----------------------------------------------------------------
 // Function:	LineSegmentIntersectionTest
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool LineSegmentIntersectionTest(const vec2& s0, const vec2& e0, const vec2& s1, const vec2& e1)
 {
@@ -307,7 +307,7 @@ bool LineSegmentIntersectionTest(const vec2& s0, const vec2& e0, const vec2& s1,
 
 // ----------------------------------------------------------------
 // Function:	PointInsidePolygon
-// Description: Check if a point lies inside a polygon
+// Description:	Check if a point lies inside a polygon
 // ----------------------------------------------------------------
 bool PointInsidePolygon(const vec3& _Point, int32 _NumVertices, const vec3 _aVertices[], const vec3& _Normal)
 {
@@ -334,7 +334,7 @@ bool PointInsidePolygon(const vec3& _Point, int32 _NumVertices, const vec3 _aVer
 
 // ----------------------------------------------------------------
 // Function:	PointBoxIntersectionTest
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool PointBoxIntersectionTest(const vec3& _Point, const vec3& _BoxCenter, fp32 _BoxWidth, fp32 _BoxHeight, fp32 _BoxDepth)
 {
@@ -348,7 +348,7 @@ bool PointBoxIntersectionTest(const vec3& _Point, const vec3& _BoxCenter, fp32 _
 
 // ----------------------------------------------------------------
 // Function:	LinePlaneIntersectionTest
-// Description: Check if a line intersects a plane
+// Description:	Check if a line intersects a plane
 // ----------------------------------------------------------------
 bool LinePlaneIntersectionTest(const vec3& _LineStartPoint, const vec3& _LineEndPoint, const vec3& _PlaneOrigin, const vec3& _PlaneNormal, vec3& _rIntersectionPoint)
 {
@@ -368,7 +368,7 @@ bool LinePlaneIntersectionTest(const vec3& _LineStartPoint, const vec3& _LineEnd
 
 // ----------------------------------------------------------------
 // Function:	LinePlaneIntersectionTest
-// Description: Check if a line intersects a plane
+// Description:	Check if a line intersects a plane
 // ----------------------------------------------------------------
 bool LinePlaneIntersectionTest(const vec3& _LineStartPoint, const vec3& _LineEndPoint, const vec3& _PlaneOrigin, const vec3& _PlaneNormal, vec3& _rIntersectionPoint, fp32& _rWeight)
 {
@@ -401,7 +401,7 @@ bool LinePlaneIntersectionTest(const vec3& _LineStartPoint, const vec3& _LineEnd
 
 // ----------------------------------------------------------------
 // Function:	LineTriIntersectionTest
-// Description: Check if a line intersects a triangle
+// Description:	Check if a line intersects a triangle
 // ----------------------------------------------------------------
 bool LineTriIntersectionTest(const vec3& _LineStartPoint, const vec3& _LineEndPoint, const vec3& _Vertex0, const vec3& _Vertex1, const vec3& _Vertex2, const vec3& _Normal)
 {
@@ -411,7 +411,7 @@ bool LineTriIntersectionTest(const vec3& _LineStartPoint, const vec3& _LineEndPo
 		return false;
 
 	vec3 Point,  LineDirection = (_LineEndPoint - _LineStartPoint).Normalize();
-	fp32 Numerator   = -_Normal.Dot(_LineStartPoint) - OriginDistance;
+	fp32 Numerator = -_Normal.Dot(_LineStartPoint) - OriginDistance;
 	fp32 Denominator =  _Normal.Dot(LineDirection);
 
 	Denominator == 0.0f ? Point = _LineStartPoint : Point = _LineStartPoint + LineDirection * (Numerator / Denominator);
@@ -424,7 +424,7 @@ bool LineTriIntersectionTest(const vec3& _LineStartPoint, const vec3& _LineEndPo
 
 // ----------------------------------------------------------------
 // Function:	LineTriIntersectionTest
-// Description: Check if a line intersects a triangle
+// Description:	Check if a line intersects a triangle
 // ----------------------------------------------------------------
 bool LineTriIntersectionTest(const vec3& _LineStartPoint, const vec3& _LineEndPoint, const vec3& _LightDirection, const vec3& _Vertex0, const vec3& _Vertex1, const vec3& _Vertex2, const vec3& _Normal)
 {
@@ -434,7 +434,7 @@ bool LineTriIntersectionTest(const vec3& _LineStartPoint, const vec3& _LineEndPo
 		return false;
 
 	vec3 Point;
-	fp32 Numerator   = -_Normal.Dot(_LineStartPoint) - OriginDistance;
+	fp32 Numerator = -_Normal.Dot(_LineStartPoint) - OriginDistance;
 	fp32 Denominator =  _Normal.Dot(_LightDirection);
 
 	Denominator == 0.0f ? Point = _LineStartPoint : Point = _LineStartPoint + _LightDirection * (Numerator / Denominator);
@@ -447,7 +447,7 @@ bool LineTriIntersectionTest(const vec3& _LineStartPoint, const vec3& _LineEndPo
 
 // ----------------------------------------------------------------
 // Function:	LineTriIntersectionTest
-// Description: Check if a line intersects a triangle and
+// Description:	Check if a line intersects a triangle and
 //				returns the intersection point
 // ----------------------------------------------------------------
 bool LineTriIntersectionTest(const vec3& _LineStartPoint, const vec3& _LineEndPoint, const vec3& _Vertex0, const vec3& _Vertex1, const vec3& _Vertex2, const vec3& _Normal, vec3& _rIntersectionPoint)
@@ -458,7 +458,7 @@ bool LineTriIntersectionTest(const vec3& _LineStartPoint, const vec3& _LineEndPo
 		return false;
 
 	vec3 LineDirection = (_LineEndPoint - _LineStartPoint).Normalize();
-	fp32 Numerator   = -_Normal.Dot(_LineStartPoint) - OriginDistance;
+	fp32 Numerator = -_Normal.Dot(_LineStartPoint) - OriginDistance;
 	fp32 Denominator =  _Normal.Dot(LineDirection);
 
 	Denominator == 0.0f ? _rIntersectionPoint = _LineStartPoint : _rIntersectionPoint = _LineStartPoint + LineDirection * (Numerator / Denominator);
@@ -471,7 +471,7 @@ bool LineTriIntersectionTest(const vec3& _LineStartPoint, const vec3& _LineEndPo
 
 // ----------------------------------------------------------------
 // Function:	LineCubeInsersectionTest
-// Description: Check if a line intersects a cube
+// Description:	Check if a line intersects a cube
 // ----------------------------------------------------------------
 bool LineCubeInsersectionTest(const vec3& _LineStartPoint, const vec3& _LineEndPoint, const vec3& _CubeCenter, fp32 _CubeSize)
 {
@@ -573,7 +573,7 @@ public bool Intersects(Ray ray,  fp32 maxT)
 
 // ----------------------------------------------------------------
 // Function:	SphereTriEdgesIntersectionTest
-// Description: Check if a sphere collides with triangle edge
+// Description:	Check if a sphere collides with triangle edge
 // ----------------------------------------------------------------
 bool SphereTriEdgesIntersectionTest(const vec3& _SphereCenter, fp32 _SphereRadius, const vec3& _Vertex0, const vec3& _Vertex1, const vec3& _Vertex2, vec3& _IntersectionNormal, fp32& _Distance)
 {
@@ -642,7 +642,7 @@ bool SphereTriEdgesIntersectionTest(const vec3& _SphereCenter, fp32 _SphereRadiu
 
 // ----------------------------------------------------------------
 // Function:	SphereTriIntersectionTest
-// Description: Check if a sphere collides with a triangle
+// Description:	Check if a sphere collides with a triangle
 // ----------------------------------------------------------------
 bool SphereTriIntersectionTest(const vec3& _SphereCenter, fp32 _SphereRadius, const vec3& _Vertex0, const vec3& _Vertex1, const vec3& _Vertex2, const vec3& _Normal, vec3& _IntersectionNormal, fp32& _Distance)
 {
@@ -677,7 +677,7 @@ bool SphereTriIntersectionTest(const vec3& _SphereCenter, fp32 _SphereRadius, co
 
 // ----------------------------------------------------------------
 // Function:	SphereBoxIntersectionTest
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool SphereBoxIntersectionTest(const vec3& _SphereCenter, fp32 _SphereRadius, const vec3& _BoxCenter, fp32 _BoxWidth, fp32 _BoxHeight, fp32 _BoxDepth)
 {
@@ -746,7 +746,7 @@ bool SphereBoxIntersectionTest(const vec3& _SphereCenter, fp32 _SphereRadius, co
 
 // ----------------------------------------------------------------
 // Function:	SphereCubeIntersectionTest
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool SphereCubeIntersectionTest(const vec3& _SphereCenter, fp32 _SphereRadius, const vec3& _CubeCenter, fp32 _CubeSize)
 {
@@ -755,7 +755,7 @@ bool SphereCubeIntersectionTest(const vec3& _SphereCenter, fp32 _SphereRadius, c
 
 // ----------------------------------------------------------------
 // Function:	SphereSphereIntersectionTest
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool SphereSphereIntersectionTest(const vec3& _Sphere1Center, fp32 _Sphere1Radius, const vec3& _Sphere2Center, fp32 _Sphere2Radius)
 {
@@ -767,12 +767,12 @@ bool SphereSphereIntersectionTest(const vec3& _Sphere1Center, fp32 _Sphere1Radiu
 
 // ----------------------------------------------------------------
 // Function:	BoxFaceIntersectionTest
-// Description: Check if a box collides with a triangle
+// Description:	Check if a box collides with a triangle
 // ----------------------------------------------------------------
 bool BoxFaceIntersectionTest(const vec3& _BoxCenter, fp32 _BoxXSize, fp32 _BoxYSize, fp32 _BoxZSize, const vec3& _Vertex0, const vec3& _Vertex1, const vec3& _Vertex2)
 {
 	//======================== X-tests ========================
-#define AXISTEST_X01(a,  e10,  fa,  fb)							    \
+#define AXISTEST_X01(a,  e10,  fa,  fb)								\
 		p0 = a*v0.y - e10*v0.z;										\
 		p2 = a*v2.y - e10*v2.z;										\
 		if (p0 < p2) { Min_=p0; Max_=p2; } else { Min_=p2; Max_=p0; }	\

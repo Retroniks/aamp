@@ -13,7 +13,7 @@
 
 // ----------------------------------------------------------------
 // Struct:		LRequest
-// Description: Internal state for a single async stream request
+// Description:	Internal state for a single async stream request
 // ----------------------------------------------------------------
 struct FStreamer::LRequest
 {
@@ -43,7 +43,7 @@ struct FStreamer::LRequest
 
 // ----------------------------------------------------------------
 // Function:	ToJobPriority
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static FJobPriority ToJobPriority(FStreamPriority Priority)
 {
@@ -64,7 +64,7 @@ static FJobPriority ToJobPriority(FStreamPriority Priority)
 
 // ----------------------------------------------------------------
 // Function:	FStreamer
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FStreamer::FStreamer()
 {
@@ -72,7 +72,7 @@ FStreamer::FStreamer()
 
 // ----------------------------------------------------------------
 // Function:	~FStreamer
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FStreamer::~FStreamer()
 {
@@ -81,7 +81,7 @@ FStreamer::~FStreamer()
 
 // ----------------------------------------------------------------
 // Function:	Create
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FStreamer::Create(FThreadPool& rThreadPool, FStreamingBuffer& rStreamingBuffer)
 {
@@ -93,7 +93,7 @@ bool FStreamer::Create(FThreadPool& rThreadPool, FStreamingBuffer& rStreamingBuf
 
 // ----------------------------------------------------------------
 // Function:	Destroy
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FStreamer::Destroy()
 {
@@ -142,7 +142,7 @@ void FStreamer::Destroy()
 
 // ----------------------------------------------------------------
 // Function:	DispatchCallbacks
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FStreamer::DispatchCallbacks()
 {
@@ -157,7 +157,7 @@ void FStreamer::DispatchCallbacks()
 
 // ----------------------------------------------------------------
 // Function:	Request
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FStreamHandle FStreamer::Request(FReader& rReader, fint Offset, fint nBytes, FStreamPriority Priority, const FStreamCallback& Callback, FStreamDispatch Dispatch)
 {
@@ -192,7 +192,7 @@ FStreamHandle FStreamer::Request(FReader& rReader, fint Offset, fint nBytes, FSt
 
 // ----------------------------------------------------------------
 // Function:	Request
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FStreamHandle FStreamer::Request(FReader& rReader, fint nBytes, FStreamPriority Priority, const FStreamCallback& Callback, FStreamDispatch Dispatch)
 {
@@ -201,7 +201,7 @@ FStreamHandle FStreamer::Request(FReader& rReader, fint nBytes, FStreamPriority 
 
 // ----------------------------------------------------------------
 // Function:	Request
-// Description: Open and read an entire file into pool memory
+// Description:	Open and read an entire file into pool memory
 // ----------------------------------------------------------------
 FStreamHandle FStreamer::Request(const FString& Filepath, FStreamPriority Priority, const FStreamCallback& Callback, FStreamDispatch Dispatch)
 {
@@ -237,7 +237,7 @@ FStreamHandle FStreamer::Request(const FString& Filepath, FStreamPriority Priori
 
 // ----------------------------------------------------------------
 // Function:	SubmitOrEnqueue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FStreamer::SubmitOrEnqueue(LRequest* pRequest)
 {
@@ -247,7 +247,7 @@ void FStreamer::SubmitOrEnqueue(LRequest* pRequest)
 
 // ----------------------------------------------------------------
 // Function:	Cancel
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FStreamer::Cancel(FStreamHandle Handle)
 {
@@ -287,7 +287,7 @@ bool FStreamer::Cancel(FStreamHandle Handle)
 
 // ----------------------------------------------------------------
 // Function:	Wait
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FStreamer::Wait(FStreamHandle Handle)
 {
@@ -319,7 +319,7 @@ void FStreamer::Wait(FStreamHandle Handle)
 
 // ----------------------------------------------------------------
 // Function:	Release
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FStreamer::Release(FStreamHandle Handle)
 {
@@ -343,7 +343,7 @@ void FStreamer::Release(FStreamHandle Handle)
 }
 // ----------------------------------------------------------------
 // Function:	GetStatus
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FStreamStatus FStreamer::GetStatus(FStreamHandle Handle) const
 {
@@ -357,7 +357,7 @@ FStreamStatus FStreamer::GetStatus(FStreamHandle Handle) const
 
 // ----------------------------------------------------------------
 // Function:	GetRequestCount
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FStreamer::GetRequestCount() const
 {
@@ -367,7 +367,7 @@ int FStreamer::GetRequestCount() const
 
 // ----------------------------------------------------------------
 // Function:	GetRequestCountForPriority
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FStreamer::GetRequestCountForPriority(FStreamPriority Priority) const
 {
@@ -384,7 +384,7 @@ int FStreamer::GetRequestCountForPriority(FStreamPriority Priority) const
 
 // ----------------------------------------------------------------
 // Function:	FindRequest
-// Description: Find a request by handle, caller must hold m_Mutex
+// Description:	Find a request by handle, caller must hold m_Mutex
 // ----------------------------------------------------------------
 FStreamer::LRequest* FStreamer::FindRequest(FStreamHandle Handle) const
 {
@@ -394,7 +394,7 @@ FStreamer::LRequest* FStreamer::FindRequest(FStreamHandle Handle) const
 
 // ----------------------------------------------------------------
 // Function:	CompareRequestsByPriority
-// Description: Sort comparator, higher priority first
+// Description:	Sort comparator, higher priority first
 // ----------------------------------------------------------------
 bool FStreamer::CompareRequestsByPriority(LRequest* const& pA, LRequest* const& pB, void*)
 {
@@ -403,7 +403,7 @@ bool FStreamer::CompareRequestsByPriority(LRequest* const& pA, LRequest* const& 
 
 // ----------------------------------------------------------------
 // Function:	ProcessWaitingRequests
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FStreamer::ProcessWaitingRequests()
 {
@@ -441,7 +441,7 @@ void FStreamer::ProcessWaitingRequests()
 
 // ----------------------------------------------------------------
 // Function:	ExecuteRequest
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FStreamer::ExecuteRequest(LRequest* pRequest)
 {

@@ -17,7 +17,7 @@ template<auto TFUNCTION> class FDelegateFactoryImpl;
 
 // ----------------------------------------------------------------
 // Class:		FDelegate
-// Description: Type-erased delegate for free functions and class member functions
+// Description:	Type-erased delegate for free functions and class member functions
 // ----------------------------------------------------------------
 template<typename TRETURN, typename... TARGS>
 class FDelegate<TRETURN(TARGS...)>
@@ -113,7 +113,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FMulticastDelegate
-// Description: Array of void delegates
+// Description:	Array of void delegates
 // ----------------------------------------------------------------
 template<typename... TARGS>
 class FMulticastDelegate<void(TARGS...)>

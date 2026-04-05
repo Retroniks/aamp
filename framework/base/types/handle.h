@@ -8,7 +8,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FHandle
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, T TInvalidHandle>
 class FHandle

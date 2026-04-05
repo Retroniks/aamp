@@ -15,7 +15,7 @@ class FReader;
 
 // ----------------------------------------------------------------
 // Class:		FArchiveReader
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FArchiveReader
 {
@@ -45,7 +45,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FArchiveWriter
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FArchiveWriter
 {

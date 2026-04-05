@@ -12,7 +12,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FNumericLimits
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 class FNumericLimits
@@ -21,7 +21,7 @@ class FNumericLimits
 
 // ----------------------------------------------------------------
 // Class:		FNumericLimits<int8>
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <>
 class FNumericLimits<int8>
@@ -35,7 +35,7 @@ public:
 
 // ----------------------------------------------------------------
 // Class:		FNumericLimits<int16>
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <>
 class FNumericLimits<int16>
@@ -49,7 +49,7 @@ public:
 
 // ----------------------------------------------------------------
 // Class:		FNumericLimits<int32>
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <>
 class FNumericLimits<int32>
@@ -63,7 +63,7 @@ public:
 
 // ----------------------------------------------------------------
 // Class:		FNumericLimits<int64>
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <>
 class FNumericLimits<int64>
@@ -77,7 +77,7 @@ public:
 
 // ----------------------------------------------------------------
 // Class:		FNumericLimits<uint8>
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <>
 class FNumericLimits<uint8>
@@ -91,7 +91,7 @@ public:
 
 // ----------------------------------------------------------------
 // Class:		FNumericLimits<uint16>
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <>
 class FNumericLimits<uint16>
@@ -105,7 +105,7 @@ public:
 
 // ----------------------------------------------------------------
 // Class:		FNumericLimits<uint32>
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <>
 class FNumericLimits<uint32>
@@ -119,7 +119,7 @@ public:
 
 // ----------------------------------------------------------------
 // Class:		FNumericLimits<uint64>
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <>
 class FNumericLimits<uint64>
@@ -133,7 +133,7 @@ public:
 
 // ----------------------------------------------------------------
 // Class:		FNumericLimits<fp32>
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <>
 class FNumericLimits<fp32>
@@ -161,7 +161,7 @@ public:
 
 // ----------------------------------------------------------------
 // Class:		FNumericLimits<fp64>
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <>
 class FNumericLimits<fp64>

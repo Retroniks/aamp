@@ -11,7 +11,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FBoundBox
-// Description: Axis-aligned bounding box
+// Description:	Axis-aligned bounding box
 // ----------------------------------------------------------------
 class FBoundBox
 {

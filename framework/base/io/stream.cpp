@@ -14,7 +14,7 @@
 
 // ----------------------------------------------------------------
 // Function:	IsEOF
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FReader::IsEOF() const
 {
@@ -23,7 +23,7 @@ bool FReader::IsEOF() const
 
 // ----------------------------------------------------------------
 // Function:	Pipe
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 fint FReader::Pipe(FWriter& rWriter, fint nBytes)
 {
@@ -51,7 +51,7 @@ fint FReader::Pipe(FWriter& rWriter, fint nBytes)
 
 // ----------------------------------------------------------------
 // Function:	GetFormatFromFilename
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 uint32 FReader::GetFormatFromFilename(const char* pFilename)
 {

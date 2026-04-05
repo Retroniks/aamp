@@ -11,7 +11,7 @@
 
 // ----------------------------------------------------------------
 // Function:	ScanNext
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FScanner_PropertyFile::LToken FScanner_PropertyFile::ScanNext(FString& rTokenString)
 {

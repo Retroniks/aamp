@@ -265,7 +265,7 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	Clear
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue, typename THashTraits>
 void FHashMap<TKey, TValue, THashTraits>::Clear()
@@ -288,7 +288,7 @@ void FHashMap<TKey, TValue, THashTraits>::Clear()
 
 // ----------------------------------------------------------------
 // Function:	ClearAndDeallocate
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue, typename THashTraits>
 void FHashMap<TKey, TValue, THashTraits>::ClearAndDeallocate()
@@ -299,7 +299,7 @@ void FHashMap<TKey, TValue, THashTraits>::ClearAndDeallocate()
 
 // ----------------------------------------------------------------
 // Function:	DeleteClear
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue, typename THashTraits>
 void FHashMap<TKey, TValue, THashTraits>::DeleteClear()
@@ -318,7 +318,7 @@ void FHashMap<TKey, TValue, THashTraits>::DeleteClear()
 
 // ----------------------------------------------------------------
 // Function:	Reserve
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue, typename THashTraits>
 void FHashMap<TKey, TValue, THashTraits>::Reserve(int Size)
@@ -330,7 +330,7 @@ void FHashMap<TKey, TValue, THashTraits>::Reserve(int Size)
 
 // ----------------------------------------------------------------
 // Function:	Remove
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue, typename THashTraits>
 bool FHashMap<TKey, TValue, THashTraits>::Remove(const TKey& Key)
@@ -357,7 +357,7 @@ bool FHashMap<TKey, TValue, THashTraits>::Remove(const TKey& Key)
 
 // ----------------------------------------------------------------
 // Function:	Remove
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue, typename THashTraits>
 FHashMap<TKey, TValue, THashTraits>::LIterator FHashMap<TKey, TValue, THashTraits>::Remove(const LIterator& It)
@@ -383,7 +383,7 @@ FHashMap<TKey, TValue, THashTraits>::LIterator FHashMap<TKey, TValue, THashTrait
 
 // ----------------------------------------------------------------
 // Function:	Find
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue, typename THashTraits>
 FHashMap<TKey, TValue, THashTraits>::LIterator FHashMap<TKey, TValue, THashTraits>::Find(const TKey& Key)
@@ -402,7 +402,7 @@ FHashMap<TKey, TValue, THashTraits>::LIterator FHashMap<TKey, TValue, THashTrait
 
 // ----------------------------------------------------------------
 // Function:	Find
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue, typename THashTraits>
 FHashMap<TKey, TValue, THashTraits>::LConstIterator FHashMap<TKey, TValue, THashTraits>::Find(const TKey& Key) const
@@ -421,7 +421,7 @@ FHashMap<TKey, TValue, THashTraits>::LConstIterator FHashMap<TKey, TValue, THash
 
 // ----------------------------------------------------------------
 // Function:	operator []
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue, typename THashTraits>
 TValue& FHashMap<TKey, TValue, THashTraits>::operator [] (const TKey& Key)
@@ -446,7 +446,7 @@ TValue& FHashMap<TKey, TValue, THashTraits>::operator [] (const TKey& Key)
 
 // ----------------------------------------------------------------
 // Function:	operator []
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue, typename THashTraits>
 const TValue& FHashMap<TKey, TValue, THashTraits>::operator [] (const TKey& Key) const
@@ -462,7 +462,7 @@ const TValue& FHashMap<TKey, TValue, THashTraits>::operator [] (const TKey& Key)
 
 // ----------------------------------------------------------------
 // Function:	operator =
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue, typename THashTraits>
 void FHashMap<TKey, TValue, THashTraits>::operator = (const FHashMap<TKey, TValue, THashTraits>& Other)
@@ -491,7 +491,7 @@ void FHashMap<TKey, TValue, THashTraits>::operator = (const FHashMap<TKey, TValu
 
 // ----------------------------------------------------------------
 // Function:	operator =
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue, typename THashTraits>
 void FHashMap<TKey, TValue, THashTraits>::operator = (FHashMap<TKey, TValue, THashTraits>&& rOther) noexcept
@@ -515,7 +515,7 @@ void FHashMap<TKey, TValue, THashTraits>::operator = (FHashMap<TKey, TValue, THa
 
 // ----------------------------------------------------------------
 // Function:	operator ==
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue, typename THashTraits>
 bool FHashMap<TKey, TValue, THashTraits>::operator == (const FHashMap<TKey, TValue, THashTraits>& Other) const
@@ -538,7 +538,7 @@ bool FHashMap<TKey, TValue, THashTraits>::operator == (const FHashMap<TKey, TVal
 
 // ----------------------------------------------------------------
 // Function:	InternalFindBucket
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue, typename THashTraits>
 int FHashMap<TKey, TValue, THashTraits>::InternalFindBucket(const TKey& Key, uint32 Hash) const
@@ -568,7 +568,7 @@ int FHashMap<TKey, TValue, THashTraits>::InternalFindBucket(const TKey& Key, uin
 
 // ----------------------------------------------------------------
 // Function:	InternalFindOrInsertBucket
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue, typename THashTraits>
 int FHashMap<TKey, TValue, THashTraits>::InternalFindOrInsertBucket(const TKey& Key, uint32 Hash)
@@ -609,7 +609,7 @@ int FHashMap<TKey, TValue, THashTraits>::InternalFindOrInsertBucket(const TKey& 
 
 // ----------------------------------------------------------------
 // Function:	InternalCheckLoadFactor
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue, typename THashTraits>
 void FHashMap<TKey, TValue, THashTraits>::InternalCheckLoadFactor()
@@ -628,7 +628,7 @@ void FHashMap<TKey, TValue, THashTraits>::InternalCheckLoadFactor()
 
 // ----------------------------------------------------------------
 // Function:	InternalRehash
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue, typename THashTraits>
 void FHashMap<TKey, TValue, THashTraits>::InternalRehash(int NewCapacity)
@@ -661,7 +661,7 @@ void FHashMap<TKey, TValue, THashTraits>::InternalRehash(int NewCapacity)
 
 // ----------------------------------------------------------------
 // Function:	InternalAllocate
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue, typename THashTraits>
 void FHashMap<TKey, TValue, THashTraits>::InternalAllocate(int Capacity)
@@ -675,7 +675,7 @@ void FHashMap<TKey, TValue, THashTraits>::InternalAllocate(int Capacity)
 
 // ----------------------------------------------------------------
 // Function:	InternalDeallocate
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue, typename THashTraits>
 void FHashMap<TKey, TValue, THashTraits>::InternalDeallocate()

@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FThreadLogger
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FThreadLogger : public FLogger
 {

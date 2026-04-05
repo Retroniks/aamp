@@ -8,7 +8,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FInterval
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 class FInterval
@@ -27,7 +27,7 @@ public:
 
 // ----------------------------------------------------------------
 // Function:	FInterval
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 FInterval<T>::FInterval(T Min, T Max) : m_Min(Min), m_Max(Max)
@@ -37,7 +37,7 @@ FInterval<T>::FInterval(T Min, T Max) : m_Min(Min), m_Max(Max)
 
 // ----------------------------------------------------------------
 // Function:	Overlaps
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 bool FInterval<T>::Overlaps(const FInterval& Other, T Epsilon) const
