@@ -25,16 +25,41 @@ FTimer::~FTimer()
 }
 
 // ----------------------------------------------------------------
+// Function:	Reset
+// Description: N/A
+// ----------------------------------------------------------------
+void FTimer::Reset()
+{
+	m_StartTime = FTime();
+	m_StopTime = FTime();
+	m_bStarted = false;
+}
+
+// ----------------------------------------------------------------
 // Function:	Start
 // Description: N/A
 // ----------------------------------------------------------------
 void FTimer::Start()
 {
-	F_ASSERT(!m_bStarted);
-	m_bStarted = true;
+	F_ASSERT(m_bStarted == false);
 
-	const auto ElapsedTime = m_StopTime - m_StartTime;
-	m_StartTime = FSystem::GetTime() - ElapsedTime;
+	const FDuration Elapsed = m_StopTime - m_StartTime;
+	m_StartTime = FSystem::GetTime() - Elapsed;
+	m_bStarted = true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Restart
+// Description: N/A
+// ----------------------------------------------------------------
+FDuration FTimer::Restart()
+{
+	const FDuration Elapsed = GetElapsed();
+
+	Reset();
+	Start();
+
+	return Elapsed;
 }
 
 // ----------------------------------------------------------------
@@ -48,25 +73,15 @@ FDuration FTimer::Stop()
 		m_StopTime = FSystem::GetTime();
 		m_bStarted = false;
 	}
+
 	return m_StopTime - m_StartTime;
 }
 
 // ----------------------------------------------------------------
-// Function:	Reset
+// Function:	GetElapsed
 // Description: N/A
 // ----------------------------------------------------------------
-FDuration FTimer::Reset()
-{
-	FDuration Time = Stop();
-	m_StartTime = m_StopTime = FTime();
-	return Time;
-}
-
-// ----------------------------------------------------------------
-// Function:	GetTime
-// Description: N/A
-// ----------------------------------------------------------------
-FDuration FTimer::GetTime() const
+FDuration FTimer::GetElapsed() const
 {
 	if (m_bStarted)
 		return FSystem::GetTime() - m_StartTime;

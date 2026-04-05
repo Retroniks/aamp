@@ -18,14 +18,16 @@ public:
 	FTimer();
 	~FTimer();
 
+	// Stop and reset to zero
+	void Reset();
 	// Start timer
 	void Start();
+	// Restart timer and return previous elapsed time
+	FDuration Restart();
 	// Stop and return elapsed time
 	FDuration Stop();
-	// Stop, return elapsed time and reset to zero
-	FDuration Reset();
 	// Return elapsed time
-	FDuration GetTime() const;
+	FDuration GetElapsed() const;
 
 private:
 	FTime m_StartTime;

@@ -64,8 +64,10 @@ int FApplication::Main(int nArgs, const char** ppArgs)
 		FProfiler::Reset();
 #endif
 
-		if (m_DesiredFrameTime.IsPositive())
-			FrameLimiterTimer.Start();
+		// Restart frame limiter
+		const bool bFrameLimiter = m_DesiredFrameTime.IsPositive();
+		if (bFrameLimiter)
+			FrameLimiterTimer.Restart();
 
 		// Update system and all it's subsystems
 		pSystem->Update(m_StepInfo);
@@ -90,10 +92,11 @@ int FApplication::Main(int nArgs, const char** ppArgs)
 		}
 
 		// Limit frame time
-		if (m_DesiredFrameTime.IsPositive())
+		if (bFrameLimiter)
 		{
-			const FDuration FrameTime = FrameLimiterTimer.Reset();
+			const FDuration FrameTime = FrameLimiterTimer.GetElapsed();
 			const FDuration SleepDuration = m_DesiredFrameTime - FrameTime;
+
 			if (SleepDuration.IsPositive())
 				FSystem::ThreadSleep(SleepDuration);
 		}
