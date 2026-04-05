@@ -9,7 +9,7 @@
 
 // ----------------------------------------------------------------
 // Function:	PaintInnerMargin
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FCanvas::PaintInnerMargin(const FCanvasRect& Rect, const FCanvasMargin& Margin, const FColor32& Color, FGpuBlendMode BlendMode)
 {

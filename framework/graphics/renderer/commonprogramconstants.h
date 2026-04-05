@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Struct:		FGpuProgramConstants_ConstantColor
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 struct FGpuProgramConstants_ConstantColor
 {

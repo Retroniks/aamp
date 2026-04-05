@@ -17,7 +17,7 @@ class FWriter;
 
 // ----------------------------------------------------------------
 // Class:		FPalette
-// Description: 256 color palette
+// Description:	256 color palette
 // ----------------------------------------------------------------
 struct FPalette
 {
@@ -28,14 +28,14 @@ typedef FSharedPtr<FPalette> FPaletteSP;
 
 // ----------------------------------------------------------------
 // Class:		FBitmap
-// Description: Graphical image representation
+// Description:	Graphical image representation
 // ----------------------------------------------------------------
 class FBitmap
 {
 public:
 	// ----------------------------------------------------------------
 	// Class:		LFilter
-	// Description: 3x3 kernel filter
+	// Description:	3x3 kernel filter
 	// ----------------------------------------------------------------
 	class LFilter
 	{

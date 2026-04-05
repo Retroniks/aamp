@@ -29,7 +29,7 @@ enum FCanvasSpace
 
 // ----------------------------------------------------------------
 // Class:		FCanvas
-// Description: Interface for drawing 2D elements
+// Description:	Interface for drawing 2D elements
 // ----------------------------------------------------------------
 class FCanvas
 {

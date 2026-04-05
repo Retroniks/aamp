@@ -8,7 +8,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FAtlasPacker
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FAtlasPacker::FAtlasPacker(const ivec2& RectSize)
 {

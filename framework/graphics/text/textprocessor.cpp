@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Function:	Measure
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 ivec2 FTextProcessor::Measure(const FString& Text, const FFont* pFont, int TextStyle, const ivec2* pLayoutSize)
 {

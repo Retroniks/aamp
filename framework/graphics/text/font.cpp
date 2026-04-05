@@ -45,7 +45,7 @@ uint16 FTypeFace::ms_NextUniqueId = 0;
 
 // ----------------------------------------------------------------
 // Function:	FTypeFace
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FTypeFace::FTypeFace()
 {

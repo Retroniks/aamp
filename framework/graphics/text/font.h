@@ -17,7 +17,7 @@ class FReader;
 
 // ----------------------------------------------------------------
 // Class:		FFontMetrics
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 struct FFontMetrics
 {

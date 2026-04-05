@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Function:	Begin
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FRasterizer::Begin(int Width, int Height, uint32* pPixels)
 {
@@ -23,7 +23,7 @@ void FRasterizer::Begin(int Width, int Height, uint32* pPixels)
 
 // ----------------------------------------------------------------
 // Function:	Clear
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FRasterizer::Clear()
 {
@@ -32,7 +32,7 @@ void FRasterizer::Clear()
 
 // ----------------------------------------------------------------
 // Function:	Line
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FRasterizer::Line(fp32 x0, fp32 y0, fp32 x1, fp32 y1, uint32 Color) const
 {
@@ -59,7 +59,7 @@ void FRasterizer::Line(fp32 x0, fp32 y0, fp32 x1, fp32 y1, uint32 Color) const
 
 // ----------------------------------------------------------------
 // Function:	LineBlended
-// Description: Anti-aliased line using Wu's algorithm
+// Description:	Anti-aliased line using Wu's algorithm
 // ----------------------------------------------------------------
 void FRasterizer::LineBlended(fp32 x0, fp32 y0, fp32 x1, fp32 y1, uint32 Color) const
 {

@@ -18,7 +18,7 @@ class FRenderContext;
 
 // ----------------------------------------------------------------
 // Class:		FDebugRenderer
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FDebugRenderer
 {

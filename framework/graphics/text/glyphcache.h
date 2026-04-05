@@ -17,7 +17,7 @@ struct FGlyph;
 
 // ----------------------------------------------------------------
 // Class:		FCachedGlyph
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 struct FCachedGlyph
 {

@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FCamera
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FCamera::FCamera() : m_bViewTransformDirty(true)
 {

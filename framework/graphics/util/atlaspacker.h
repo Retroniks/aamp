@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FAtlasPacker
-// Description: Texture Atlas Packer
+// Description:	Texture Atlas Packer
 // ----------------------------------------------------------------
 class FAtlasPacker
 {

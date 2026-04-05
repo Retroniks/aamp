@@ -27,7 +27,7 @@ enum FTextStyle
 
 // ----------------------------------------------------------------
 // Class:		FTextEditParams
-// Description: Optional parameters for text rendering
+// Description:	Optional parameters for text rendering
 // ----------------------------------------------------------------
 struct FTextEditParams
 {

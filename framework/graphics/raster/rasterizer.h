@@ -11,7 +11,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FRasterizer
-// Description: Software rasterizer
+// Description:	Software rasterizer
 // ----------------------------------------------------------------
 class FRasterizer
 {

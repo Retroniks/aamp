@@ -9,7 +9,7 @@
 
 // ----------------------------------------------------------------
 // Function:	GlyphCompare
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static bool GlyphCompare(FCachedGlyph* const& pGlyph0, FCachedGlyph* const& pGlyph1, void* /*pContext*/)
 {
@@ -21,7 +21,7 @@ static bool GlyphCompare(FCachedGlyph* const& pGlyph0, FCachedGlyph* const& pGly
 
 // ----------------------------------------------------------------
 // Function:	GlyphBlit
-// Description: Blit the glyph bitmap to an image
+// Description:	Blit the glyph bitmap to an image
 // ----------------------------------------------------------------
 static void GlyphBlit(const FGlyph& Glyph, FBitmap& rBitmap, const ivec2& Position)
 {
@@ -39,7 +39,7 @@ static void GlyphBlit(const FGlyph& Glyph, FBitmap& rBitmap, const ivec2& Positi
 
 // ----------------------------------------------------------------
 // Function:	FGlyphCache
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FGlyphCache::FGlyphCache()
 {
@@ -49,7 +49,7 @@ FGlyphCache::FGlyphCache()
 
 // ----------------------------------------------------------------
 // Function:	~FGlyphCache
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FGlyphCache::~FGlyphCache()
 {
@@ -57,7 +57,7 @@ FGlyphCache::~FGlyphCache()
 
 // ----------------------------------------------------------------
 // Function:	Create
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FGlyphCache::Create(int Width, int Height)
 {
@@ -73,7 +73,7 @@ void FGlyphCache::Create(int Width, int Height)
 
 // ----------------------------------------------------------------
 // Function:	BuildTexture
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FGlyphCache::BuildTexture()
 {
@@ -111,7 +111,7 @@ void FGlyphCache::BuildTexture()
 
 // ----------------------------------------------------------------
 // Function:	CacheGlyph
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 const FCachedGlyph& FGlyphCache::CacheGlyph(const FFont* pFont, uint32 Char)
 {
@@ -184,7 +184,7 @@ const FCachedGlyph& FGlyphCache::CacheGlyph(const FFont* pFont, uint32 Char)
 
 // ----------------------------------------------------------------
 // Function:	RepackAllGlyphs
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FGlyphCache::RepackAllGlyphs(uint64 LoadedKey, const FGlyph& LoadedGlyph)
 {

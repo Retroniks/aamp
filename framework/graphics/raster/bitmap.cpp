@@ -23,7 +23,7 @@ static uint32 g_Hash_JPEG = FHash32("jpeg");
 
 // ----------------------------------------------------------------
 // Function:	LFilter
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FBitmap::LFilter::LFilter()
 {
@@ -38,7 +38,7 @@ FBitmap::LFilter::LFilter()
 
 // ----------------------------------------------------------------
 // Function:	FBitmap
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FBitmap::FBitmap()
 {
@@ -52,7 +52,7 @@ FBitmap::FBitmap()
 
 // ----------------------------------------------------------------
 // Function:	FBitmap
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FBitmap::FBitmap(const FBitmap& Bitmap)
 {
@@ -62,7 +62,7 @@ FBitmap::FBitmap(const FBitmap& Bitmap)
 
 // ----------------------------------------------------------------
 // Function:	~FBitmap
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FBitmap::~FBitmap()
 {
@@ -71,7 +71,7 @@ FBitmap::~FBitmap()
 
 // ----------------------------------------------------------------
 // Function:	Create
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FBitmap::Create(LFormat Format, int Width, int Height, void* pData)
 {
@@ -96,7 +96,7 @@ bool FBitmap::Create(LFormat Format, int Width, int Height, void* pData)
 
 // ----------------------------------------------------------------
 // Function:	Read
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FBitmap::Read(FReader& rStream)
 {
@@ -133,7 +133,7 @@ bool FBitmap::Read(FReader& rStream)
 
 // ----------------------------------------------------------------
 // Function:	Read
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FBitmap::Read(const FString& Filename)
 {
@@ -146,7 +146,7 @@ bool FBitmap::Read(const FString& Filename)
 
 // ----------------------------------------------------------------
 // Function:	Write
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FBitmap::Write(const FString& Filename) const
 {
@@ -185,7 +185,7 @@ bool FBitmap::Write(const FString& Filename) const
 
 // ----------------------------------------------------------------
 // Function:	Destroy
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FBitmap::Destroy()
 {
@@ -201,7 +201,7 @@ void FBitmap::Destroy()
 
 // ----------------------------------------------------------------
 // Function:	ClearToBlack
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FBitmap::ClearToBlack()
 {
@@ -210,7 +210,7 @@ void FBitmap::ClearToBlack()
 
 // ----------------------------------------------------------------
 // Function:	ClearToColor
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FBitmap::ClearToColor(const FColor32& Color)
 {
@@ -221,7 +221,7 @@ void FBitmap::ClearToColor(const FColor32& Color)
 
 // ----------------------------------------------------------------
 // Function:	Blit
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FBitmap::Blit(FBitmap& rDstBitmap, ivec2 SrcPos, ivec2 DstPos, ivec2 Size)
 {
@@ -260,7 +260,7 @@ void FBitmap::Blit(FBitmap& rDstBitmap, ivec2 SrcPos, ivec2 DstPos, ivec2 Size)
 
 // ----------------------------------------------------------------
 // Function:	SetPixel
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FBitmap::SetPixel(int x, int y, const FColor32& Color)
 {
@@ -291,7 +291,7 @@ void FBitmap::SetPixel(int x, int y, const FColor32& Color)
 
 // ----------------------------------------------------------------
 // Function:	SetPixelSafe
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FBitmap::SetPixelSafe(int x, int y, const FColor32& Color)
 {
@@ -301,7 +301,7 @@ void FBitmap::SetPixelSafe(int x, int y, const FColor32& Color)
 
 // ----------------------------------------------------------------
 // Function:	SetPixel8
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FBitmap::SetPixel8(int x, int y, uint8 Color)
 {
@@ -314,7 +314,7 @@ void FBitmap::SetPixel8(int x, int y, uint8 Color)
 
 // ----------------------------------------------------------------
 // Function:	SetPixel8Safe
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FBitmap::SetPixel8Safe(int x, int y, uint8 Color)
 {
@@ -324,7 +324,7 @@ void FBitmap::SetPixel8Safe(int x, int y, uint8 Color)
 
 // ----------------------------------------------------------------
 // Function:	SetPixelF
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FBitmap::SetPixelF(int x, int y, const FColor128f& Color)
 {
@@ -344,7 +344,7 @@ void FBitmap::SetPixelF(int x, int y, const FColor128f& Color)
 
 // ----------------------------------------------------------------
 // Function:	SetPixelFSafe
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FBitmap::SetPixelFSafe(int x, int y, const FColor128f& Color)
 {
@@ -354,7 +354,7 @@ void FBitmap::SetPixelFSafe(int x, int y, const FColor128f& Color)
 
 // ----------------------------------------------------------------
 // Function:	GetPixel8
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 uint8 FBitmap::GetPixel8(int x, int y) const
 {
@@ -367,7 +367,7 @@ uint8 FBitmap::GetPixel8(int x, int y) const
 
 // ----------------------------------------------------------------
 // Function:	GetPixel
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FColor32 FBitmap::GetPixel(int x, int y) const
 {
@@ -409,7 +409,7 @@ FColor32 FBitmap::GetPixel(int x, int y) const
 
 // ----------------------------------------------------------------
 // Function:	GetPixelF
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FColor128f FBitmap::GetPixelF(int x, int y) const
 {
@@ -433,7 +433,7 @@ FColor128f FBitmap::GetPixelF(int x, int y) const
 
 // ----------------------------------------------------------------
 // Function:	IsValid
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FBitmap::IsValid() const
 {
@@ -442,7 +442,7 @@ bool FBitmap::IsValid() const
 
 // ----------------------------------------------------------------
 // Function:	SetPalette
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FBitmap::SetPalette(const FSharedPtr<FPalette>& Palette)
 {
@@ -451,7 +451,7 @@ void FBitmap::SetPalette(const FSharedPtr<FPalette>& Palette)
 
 // ----------------------------------------------------------------
 // Function:	GenerateMipmap
-// Description: Simple box filter in linear color space
+// Description:	Simple box filter in linear color space
 // ----------------------------------------------------------------
 void FBitmap::GenerateMipmap(FBitmap& rDest, int MipLevel) const
 {
@@ -498,7 +498,7 @@ void FBitmap::GenerateMipmap(FBitmap& rDest, int MipLevel) const
 
 // ----------------------------------------------------------------
 // Function:	operator =
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FBitmap::operator = (const FBitmap& Bitmap)
 {
@@ -518,7 +518,7 @@ void FBitmap::operator = (const FBitmap& Bitmap)
 
 // ----------------------------------------------------------------
 // Function:	GenerateNormalMap
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FBitmap::GenerateNormalMap(FBitmap& rDest, fp32 Slope)
 {
@@ -565,7 +565,7 @@ void FBitmap::GenerateNormalMap(FBitmap& rDest, fp32 Slope)
 
 // ----------------------------------------------------------------
 // Function:	RepeatPosition
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FBitmap::RepeatPosition(int& rX, int& rY)
 {
