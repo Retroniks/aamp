@@ -181,7 +181,7 @@ enum FInputEventType
 
 // ----------------------------------------------------------------
 // Class:		FInputEventScanCode
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FInputEventScanCode
 {
@@ -218,7 +218,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FInputEventText
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FInputEventText
 {
@@ -237,7 +237,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FInputEvent
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FInputEvent
 {
@@ -276,7 +276,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FInputState
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FInputState
 {
@@ -354,7 +354,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FInputDriver
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FInputDriver : public FDeviceDriver
 {

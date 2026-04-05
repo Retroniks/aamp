@@ -144,7 +144,7 @@ FInputScanCodeName g_ScanCodeTable[] =
 
 // ----------------------------------------------------------------
 // Function:	FInputState
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FInputState::FInputState()
 {
@@ -157,7 +157,7 @@ FInputState::FInputState()
 
 // ----------------------------------------------------------------
 // Function:	~FInputState
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FInputState::~FInputState()
 {
@@ -165,7 +165,7 @@ FInputState::~FInputState()
 
 // ----------------------------------------------------------------
 // Function:	Tick
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FInputState::Tick(const FStepInfo& StepInfo)
 {
@@ -176,7 +176,7 @@ void FInputState::Tick(const FStepInfo& StepInfo)
 
 // ----------------------------------------------------------------
 // Function:	IsDown
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FInputState::IsDown(FInputScanCode ScanCode, int iDevice) const
 {
@@ -185,7 +185,7 @@ bool FInputState::IsDown(FInputScanCode ScanCode, int iDevice) const
 
 // ----------------------------------------------------------------
 // Function:	IsPressed
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FInputState::IsPressed(FInputScanCode ScanCode, int iDevice) const
 {
@@ -195,7 +195,7 @@ bool FInputState::IsPressed(FInputScanCode ScanCode, int iDevice) const
 
 // ----------------------------------------------------------------
 // Function:	IsReleased
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FInputState::IsReleased(FInputScanCode ScanCode, int iDevice) const
 {
@@ -205,7 +205,7 @@ bool FInputState::IsReleased(FInputScanCode ScanCode, int iDevice) const
 
 // ----------------------------------------------------------------
 // Function:	IsModifierDown
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FInputState::IsModifierDown(int iDevice) const
 {
@@ -220,7 +220,7 @@ bool FInputState::IsModifierDown(int iDevice) const
 
 // ----------------------------------------------------------------
 // Function:	GetValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 fp32 FInputState::GetValue(FInputScanCode ScanCode, int iDevice) const
 {
@@ -229,7 +229,7 @@ fp32 FInputState::GetValue(FInputScanCode ScanCode, int iDevice) const
 
 // ----------------------------------------------------------------
 // Function:	GetMousePosition
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 ivec2 FInputState::GetMousePosition(int iDevice) const
 {
@@ -241,7 +241,7 @@ ivec2 FInputState::GetMousePosition(int iDevice) const
 
 // ----------------------------------------------------------------
 // Function:	GetMouseMovement
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 vec2 FInputState::GetMouseMovement(int iDevice) const
 {
@@ -253,7 +253,7 @@ vec2 FInputState::GetMouseMovement(int iDevice) const
 
 // ----------------------------------------------------------------
 // Function:	AddEvent
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FInputState::AddEvent(const FInputEvent& Event)
 {
@@ -262,7 +262,7 @@ void FInputState::AddEvent(const FInputEvent& Event)
 
 // ----------------------------------------------------------------
 // Function:	PollEvent
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FInputState::PollEvent(FInputEvent& rEvent)
 {
@@ -277,7 +277,7 @@ bool FInputState::PollEvent(FInputEvent& rEvent)
 
 // ----------------------------------------------------------------
 // Function:	ClearEvents
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FInputState::ClearEvents()
 {
@@ -286,7 +286,7 @@ void FInputState::ClearEvents()
 
 // ----------------------------------------------------------------
 // Function:	UpdateScanCode
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FInputState::UpdateScanCode(int iDevice, int hWindow, FInputScanCode ScanCode, fp32 Value, int ForcePressOrRelease)
 {
@@ -331,7 +331,7 @@ void FInputState::UpdateScanCode(int iDevice, int hWindow, FInputScanCode ScanCo
 
 // ----------------------------------------------------------------
 // Function:	UpdateMouse
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FInputState::UpdateMouse(int iDevice, int hWindow, const vec2& Position, const vec2& Movement)
 {
@@ -365,7 +365,7 @@ void FInputState::UpdateMouse(int iDevice, int hWindow, const vec2& Position, co
 
 // ----------------------------------------------------------------
 // Function:	RepeatStart
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FInputState::RepeatStart(int iDevice, int hWindow, char Char)
 {
@@ -377,7 +377,7 @@ void FInputState::RepeatStart(int iDevice, int hWindow, char Char)
 
 // ----------------------------------------------------------------
 // Function:	RepeatStop
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FInputState::RepeatStop(int iDevice, int hWindow, char Char)
 {
@@ -389,7 +389,7 @@ void FInputState::RepeatStop(int iDevice, int hWindow, char Char)
 
 // ----------------------------------------------------------------
 // Function:	RepeatStart
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FInputState::RepeatStart(int iDevice, int hWindow, FInputScanCode ScanCode)
 {
@@ -401,7 +401,7 @@ void FInputState::RepeatStart(int iDevice, int hWindow, FInputScanCode ScanCode)
 
 // ----------------------------------------------------------------
 // Function:	RepeatStop
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FInputState::RepeatStop(int iDevice, int hWindow, FInputScanCode ScanCode)
 {
@@ -413,7 +413,7 @@ void FInputState::RepeatStop(int iDevice, int hWindow, FInputScanCode ScanCode)
 
 // ----------------------------------------------------------------
 // Function:	RepeatUpdate
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FInputState::RepeatUpdate(const FStepInfo& StepInfo)
 {
@@ -457,7 +457,7 @@ void FInputState::RepeatUpdate(const FStepInfo& StepInfo)
 
 // ----------------------------------------------------------------
 // Function:	Construct
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FInputEventScanCode::Construct(FInputScanCode ScanCode, fp32 Value, uint8 Flags)
 {
@@ -468,7 +468,7 @@ void FInputEventScanCode::Construct(FInputScanCode ScanCode, fp32 Value, uint8 F
 
 // ----------------------------------------------------------------
 // Function:	IsMouseScanCode
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FInputEventScanCode::IsMouseScanCode() const
 {
@@ -479,7 +479,7 @@ bool FInputEventScanCode::IsMouseScanCode() const
 
 // ----------------------------------------------------------------
 // Function:	IsJoystickScanCode
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FInputEventScanCode::IsJoystickScanCode() const
 {
@@ -490,7 +490,7 @@ bool FInputEventScanCode::IsJoystickScanCode() const
 
 // ----------------------------------------------------------------
 // Function:	IsKeyboardScanCode
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FInputEventScanCode::IsKeyboardScanCode() const
 {
@@ -503,7 +503,7 @@ bool FInputEventScanCode::IsKeyboardScanCode() const
 
 // ----------------------------------------------------------------
 // Function:	Construct
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FInputEventText::Construct(const char Char)
 {
@@ -513,7 +513,7 @@ void FInputEventText::Construct(const char Char)
 
 // ----------------------------------------------------------------
 // Function:	Construct
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FInputEventText::Construct(const char* pText)
 {
@@ -526,7 +526,7 @@ void FInputEventText::Construct(const char* pText)
 
 // ----------------------------------------------------------------
 // Function:	ConstructScanCodeEvent
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FInputEvent::ConstructScanCodeEvent(int iDevice, int hWindow, FInputScanCode ScanCode, fp32 Value, uint8 Flags)
 {
@@ -538,7 +538,7 @@ void FInputEvent::ConstructScanCodeEvent(int iDevice, int hWindow, FInputScanCod
 
 // ----------------------------------------------------------------
 // Function:	ConstructCharEvent
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FInputEvent::ConstructTextEvent(int iDevice, int hWindow, char Char)
 {
@@ -550,7 +550,7 @@ void FInputEvent::ConstructTextEvent(int iDevice, int hWindow, char Char)
 
 // ----------------------------------------------------------------
 // Function:	ConstructTextEvent
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FInputEvent::ConstructTextEvent(int iDevice, int hWindow, const char* pText)
 {
@@ -562,7 +562,7 @@ void FInputEvent::ConstructTextEvent(int iDevice, int hWindow, const char* pText
 
 // ----------------------------------------------------------------
 // Function:	GetScanCodeEvent
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 const FInputEventScanCode& FInputEvent::GetScanCodeEvent() const
 {
@@ -572,7 +572,7 @@ const FInputEventScanCode& FInputEvent::GetScanCodeEvent() const
 
 // ----------------------------------------------------------------
 // Function:	GetTextEvent
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 const FInputEventText& FInputEvent::GetTextEvent() const
 {
@@ -584,7 +584,7 @@ const FInputEventText& FInputEvent::GetTextEvent() const
 
 // ----------------------------------------------------------------
 // Function:	FInputDriver
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FInputDriver::FInputDriver()
 {
@@ -593,7 +593,7 @@ FInputDriver::FInputDriver()
 
 // ----------------------------------------------------------------
 // Function:	~FInputDriver
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FInputDriver::~FInputDriver()
 {
@@ -601,7 +601,7 @@ FInputDriver::~FInputDriver()
 
 // ----------------------------------------------------------------
 // Function:	TranslateScanCodeToName
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FString FInputDriver::TranslateScanCodeToName(FInputScanCode ScanCode)
 {
@@ -619,7 +619,7 @@ FString FInputDriver::TranslateScanCodeToName(FInputScanCode ScanCode)
 
 // ----------------------------------------------------------------
 // Function:	TranslateNameToScanCode
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FInputScanCode FInputDriver::TranslateNameToScanCode(const FString& Name)
 {
