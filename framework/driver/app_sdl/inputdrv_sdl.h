@@ -8,7 +8,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FInputDriver_SDL
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FInputDriver_SDL : public FInputDriver
 {

@@ -17,7 +17,7 @@
 
 // ----------------------------------------------------------------
 // Function:	ResizeCallback
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static void ResizeCallback(int sig)
 {
@@ -29,7 +29,7 @@ static void ResizeCallback(int sig)
 
 // ----------------------------------------------------------------
 // Function:	PlatformInitialize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FConsoleApplication::PlatformInitialize()
 {
@@ -46,7 +46,7 @@ void FConsoleApplication::PlatformInitialize()
 
 // ----------------------------------------------------------------
 // Function:	PlatformFinalize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FConsoleApplication::PlatformFinalize()
 {
@@ -56,7 +56,7 @@ void FConsoleApplication::PlatformFinalize()
 
 // ----------------------------------------------------------------
 // Function:	ShowCursor
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FConsoleApplication::ShowCursor()
 {
@@ -65,7 +65,7 @@ void FConsoleApplication::ShowCursor()
 
 // ----------------------------------------------------------------
 // Function:	HideCursor
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FConsoleApplication::HideCursor()
 {
@@ -74,7 +74,7 @@ void FConsoleApplication::HideCursor()
 
 // ----------------------------------------------------------------
 // Function:	ResetCursor
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FConsoleApplication::ResetCursor()
 {
@@ -85,7 +85,7 @@ void FConsoleApplication::ResetCursor()
 
 // ----------------------------------------------------------------
 // Function:	ClearScreen
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FConsoleApplication::ClearScreen()
 {
@@ -95,7 +95,7 @@ void FConsoleApplication::ClearScreen()
 
 // ----------------------------------------------------------------
 // Function:	SetCursorColumn
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FConsoleApplication::SetCursorColumn(int x)
 {
@@ -104,7 +104,7 @@ void FConsoleApplication::SetCursorColumn(int x)
 
 // ----------------------------------------------------------------
 // Function:	SetCursorPosition
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FConsoleApplication::SetCursorPosition(int x, int y)
 {
@@ -113,7 +113,7 @@ void FConsoleApplication::SetCursorPosition(int x, int y)
 
 // ----------------------------------------------------------------
 // Function:	SetCursorColor
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FConsoleApplication::SetCursorColor(FAnsiColor Fore, FAnsiColor Back)
 {

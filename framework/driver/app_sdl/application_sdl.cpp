@@ -21,7 +21,7 @@
 #if defined WINDOW_RESIZE_HACK
 // ----------------------------------------------------------------
 // Function:	SDLEventFilter
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static bool SDLEventFilter(void* pUserdata, SDL_Event* pEvent)
 {
@@ -49,7 +49,7 @@ static bool SDLEventFilter(void* pUserdata, SDL_Event* pEvent)
 
 // ----------------------------------------------------------------
 // Function:	PlatformInitialize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FApplication::PlatformInitialize()
 {
@@ -69,7 +69,7 @@ void FApplication::PlatformInitialize()
 
 // ----------------------------------------------------------------
 // Function:	PlatformFinalize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FApplication::PlatformFinalize()
 {
@@ -78,7 +78,7 @@ void FApplication::PlatformFinalize()
 
 // ----------------------------------------------------------------
 // Function:	Initialize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FApplication::Initialize(int /*nArgs*/, const char** /*ppArgs*/, LOptions Options)
 {
@@ -99,7 +99,7 @@ int FApplication::Initialize(int /*nArgs*/, const char** /*ppArgs*/, LOptions Op
 
 // ----------------------------------------------------------------
 // Function:	Finalize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FApplication::Finalize()
 {
@@ -112,7 +112,7 @@ void FApplication::Finalize()
 
 // ----------------------------------------------------------------
 // Function:	Update
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FApplication::Update(const FStepInfo&)
 {
@@ -153,7 +153,7 @@ void FApplication::Update(const FStepInfo&)
 
 // ----------------------------------------------------------------
 // Function:	CreateWindow
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FSharedPtr<FWindow> FApplication::CreateWindow(const FWindowInfo& Info)
 {
@@ -169,7 +169,7 @@ FSharedPtr<FWindow> FApplication::CreateWindow(const FWindowInfo& Info)
 
 // ----------------------------------------------------------------
 // Function:	CreateWindow
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FSharedPtr<FWindow> FApplication::GetWindowFromHandle(int hWindow) const
 {
@@ -179,4 +179,39 @@ FSharedPtr<FWindow> FApplication::GetWindowFromHandle(int hWindow) const
 		pWindow->GetThis();
 
 	return nullptr;
+}
+
+// ----------------------------------------------------------------
+// Function:	GetDisplayCount
+// Description:	N/A
+// ----------------------------------------------------------------
+int FApplication::GetDisplayCount() const
+{
+	int nDisplays = 0;
+	SDL_GetDisplays(&nDisplays);
+	return nDisplays;
+}
+
+// ----------------------------------------------------------------
+// Function:	GetDisplayProperties
+// Description:	N/A
+// ----------------------------------------------------------------
+FApplication::LDisplayProperties FApplication::GetDisplayProperties(int iDisplay) const
+{
+	LDisplayProperties Properties{};
+
+	int nDisplays = 0;
+	SDL_DisplayID* pDisplayIDs = SDL_GetDisplays(&nDisplays);
+
+	if (F_VERIFY(iDisplay < nDisplays))
+	{
+		const SDL_DisplayMode* pDisplayMode = SDL_GetDesktopDisplayMode(pDisplayIDs[iDisplay]);
+		if (pDisplayMode)
+		{
+			Properties.m_Resolution = ivec2(pDisplayMode->w, pDisplayMode->h);
+			Properties.m_RefreshRate = pDisplayMode->refresh_rate;
+		}
+	}
+
+	return Properties;
 }

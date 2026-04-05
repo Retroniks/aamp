@@ -11,7 +11,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FWindow_SDL
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FWindow_SDL::FWindow_SDL()
 {
@@ -24,7 +24,7 @@ FWindow_SDL::FWindow_SDL()
 
 // ----------------------------------------------------------------
 // Function:	~FWindow_SDL
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FWindow_SDL::~FWindow_SDL()
 {
@@ -43,7 +43,7 @@ FWindow_SDL::~FWindow_SDL()
 
 // ----------------------------------------------------------------
 // Function:	Show
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FWindow_SDL::Show()
 {
@@ -53,7 +53,7 @@ void FWindow_SDL::Show()
 
 // ----------------------------------------------------------------
 // Function:	Hide
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FWindow_SDL::Hide()
 {
@@ -63,7 +63,7 @@ void FWindow_SDL::Hide()
 
 // ----------------------------------------------------------------
 // Function:	SetCaption
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FWindow_SDL::SetCaption(const FString& Caption)
 {
@@ -72,7 +72,7 @@ void FWindow_SDL::SetCaption(const FString& Caption)
 
 // ----------------------------------------------------------------
 // Function:	SetPosition
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FWindow_SDL::SetPosition(const ivec2& Position) const
 {
@@ -81,7 +81,7 @@ void FWindow_SDL::SetPosition(const ivec2& Position) const
 
 // ----------------------------------------------------------------
 // Function:	GetPosition
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 ivec2 FWindow_SDL::GetPosition() const
 {
@@ -92,7 +92,7 @@ ivec2 FWindow_SDL::GetPosition() const
 
 // ----------------------------------------------------------------
 // Function:	GetSize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 ivec2 FWindow_SDL::GetSize() const
 {
@@ -104,7 +104,7 @@ ivec2 FWindow_SDL::GetSize() const
 
 // ----------------------------------------------------------------
 // Function:	GetDrawableSize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 ivec2 FWindow_SDL::GetDrawableSize() const
 {
@@ -116,7 +116,7 @@ ivec2 FWindow_SDL::GetDrawableSize() const
 
 // ----------------------------------------------------------------
 // Function:	LockFramebuffer
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 uint32* FWindow_SDL::LockFramebuffer()
 {
@@ -127,7 +127,7 @@ uint32* FWindow_SDL::LockFramebuffer()
 
 // ----------------------------------------------------------------
 // Function:	UnlockFramebuffer
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FWindow_SDL::UnlockFramebuffer()
 {
@@ -137,8 +137,35 @@ void FWindow_SDL::UnlockFramebuffer()
 }
 
 // ----------------------------------------------------------------
+// Function:	GetOSHandle
+// Description:	N/A
+// ----------------------------------------------------------------
+void* FWindow_SDL::GetOSHandle()
+{
+#if F_PLATFORM_WINDOWS
+	return SDL_GetPointerProperty(SDL_GetWindowProperties(m_pSDLWindow), SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL);
+#elif F_PLATFORM_NIX
+	if (SDL_strcmp(SDL_GetCurrentVideoDriver(), "x11") == 0)
+	{
+		Display* xdisplay = (Display*)SDL_GetPointerProperty(SDL_GetWindowProperties(m_pSDLWindow), SDL_PROP_WINDOW_X11_DISPLAY_POINTER, NULL);
+		return (Window)SDL_GetNumberProperty(SDL_GetWindowProperties(m_pSDLWindow), SDL_PROP_WINDOW_X11_WINDOW_NUMBER, 0);
+	}
+	else if (SDL_strcmp(SDL_GetCurrentVideoDriver(), "wayland") == 0)
+	{
+		struct wl_display* display = (struct wl_display*)SDL_GetPointerProperty(SDL_GetWindowProperties(m_pSDLWindow), SDL_PROP_WINDOW_WAYLAND_DISPLAY_POINTER, NULL);
+		struct wl_surface* surface = (struct wl_surface*)SDL_GetPointerProperty(SDL_GetWindowProperties(m_pSDLWindow), SDL_PROP_WINDOW_WAYLAND_SURFACE_POINTER, NULL);
+		return surface;
+	}
+#elif F_PLATFORM_OSX
+	return (__bridge NSWindow*)SDL_GetPointerProperty(SDL_GetWindowProperties(m_pSDLWindow), SDL_PROP_WINDOW_COCOA_WINDOW_POINTER, NULL);
+#else
+#	error "Unsupported platform"
+#endif
+}
+
+// ----------------------------------------------------------------
 // Function:	Create
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FWindow_SDL::Create(const FWindowInfo& Info)
 {
@@ -222,7 +249,7 @@ bool FWindow_SDL::Create(const FWindowInfo& Info)
 
 // ----------------------------------------------------------------
 // Function:	OnEvent
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FWindow_SDL::OnEvent(const SDL_WindowEvent& Event)
 {
@@ -264,7 +291,7 @@ void FWindow_SDL::OnEvent(const SDL_WindowEvent& Event)
 
 // ----------------------------------------------------------------
 // Function:	OnDropEvent
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FWindow_SDL::OnDropEvent(const SDL_DropEvent& Event)
 {

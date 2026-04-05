@@ -9,7 +9,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FNetSocketTCP
-// Description: Default constructor
+// Description:	Default constructor
 // ----------------------------------------------------------------
 FNetSocketTCP::FNetSocketTCP()
 {
@@ -19,7 +19,7 @@ FNetSocketTCP::FNetSocketTCP()
 
 // ----------------------------------------------------------------
 // Function:	FNetSocketTCP
-// Description: Private constructor for accepted connections
+// Description:	Private constructor for accepted connections
 // ----------------------------------------------------------------
 FNetSocketTCP::FNetSocketTCP(puint hSocket, ENetSocketState State)
 {
@@ -29,7 +29,7 @@ FNetSocketTCP::FNetSocketTCP(puint hSocket, ENetSocketState State)
 
 // ----------------------------------------------------------------
 // Function:	~FNetSocketTCP
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FNetSocketTCP::~FNetSocketTCP()
 {
@@ -38,7 +38,7 @@ FNetSocketTCP::~FNetSocketTCP()
 
 // ----------------------------------------------------------------
 // Function:	Open
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FNetSocketTCP::Open(bool bBlocking)
 {
@@ -56,7 +56,7 @@ bool FNetSocketTCP::Open(bool bBlocking)
 
 // ----------------------------------------------------------------
 // Function:	Close
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FNetSocketTCP::Close()
 {
@@ -73,7 +73,7 @@ bool FNetSocketTCP::Close()
 
 // ----------------------------------------------------------------
 // Function:	Bind
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FNetSocketTCP::Bind(const FNetAddress4& Address)
 {
@@ -89,7 +89,7 @@ bool FNetSocketTCP::Bind(const FNetAddress4& Address)
 
 // ----------------------------------------------------------------
 // Function:	Connect
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FNetSocketTCP::Connect(const FNetAddress4& Address)
 {
@@ -105,7 +105,7 @@ bool FNetSocketTCP::Connect(const FNetAddress4& Address)
 
 // ----------------------------------------------------------------
 // Function:	Listen
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FNetSocketTCP::Listen(int Backlog)
 {
@@ -121,7 +121,7 @@ bool FNetSocketTCP::Listen(int Backlog)
 
 // ----------------------------------------------------------------
 // Function:	Accept
-// Description: Accept incoming connection
+// Description:	Accept incoming connection
 // ----------------------------------------------------------------
 FSharedPtr<FNetSocketTCP> FNetSocketTCP::Accept()
 {
@@ -131,7 +131,7 @@ FSharedPtr<FNetSocketTCP> FNetSocketTCP::Accept()
 
 // ----------------------------------------------------------------
 // Function:	Accept
-// Description: Accept incoming connection with remote address
+// Description:	Accept incoming connection with remote address
 // ----------------------------------------------------------------
 FSharedPtr<FNetSocketTCP> FNetSocketTCP::Accept(FNetAddress4& rRemoteAddress)
 {
@@ -158,7 +158,7 @@ FSharedPtr<FNetSocketTCP> FNetSocketTCP::Accept(FNetAddress4& rRemoteAddress)
 
 // ----------------------------------------------------------------
 // Function:	Send
-// Description: Send data over connected socket
+// Description:	Send data over connected socket
 // ----------------------------------------------------------------
 int FNetSocketTCP::Send(const void* pData, int Size)
 {
@@ -179,7 +179,7 @@ int FNetSocketTCP::Send(const void* pData, int Size)
 
 // ----------------------------------------------------------------
 // Function:	SendAll
-// Description: Send all data, looping until complete
+// Description:	Send all data, looping until complete
 // ----------------------------------------------------------------
 bool FNetSocketTCP::SendAll(const void* pData, int Size)
 {
@@ -212,7 +212,7 @@ bool FNetSocketTCP::SendAll(const void* pData, int Size)
 
 // ----------------------------------------------------------------
 // Function:	Receive
-// Description: Receive data from connected socket
+// Description:	Receive data from connected socket
 // ----------------------------------------------------------------
 int FNetSocketTCP::Receive(void* pBuffer, int BufferSize)
 {
@@ -233,7 +233,7 @@ int FNetSocketTCP::Receive(void* pBuffer, int BufferSize)
 
 // ----------------------------------------------------------------
 // Function:	Peek
-// Description: Peek at incoming data without consuming it
+// Description:	Peek at incoming data without consuming it
 // ----------------------------------------------------------------
 int FNetSocketTCP::Peek(void* pBuffer, int BufferSize)
 {
@@ -254,7 +254,7 @@ int FNetSocketTCP::Peek(void* pBuffer, int BufferSize)
 
 // ----------------------------------------------------------------
 // Function:	Shutdown
-// Description: Shut down one or both directions of the connection
+// Description:	Shut down one or both directions of the connection
 // ----------------------------------------------------------------
 bool FNetSocketTCP::Shutdown(ENetShutdownMode Mode)
 {
@@ -280,7 +280,7 @@ bool FNetSocketTCP::Shutdown(ENetShutdownMode Mode)
 
 // ----------------------------------------------------------------
 // Function:	SetOption
-// Description: Set a socket option
+// Description:	Set a socket option
 // ----------------------------------------------------------------
 bool FNetSocketTCP::SetOption(ENetSocketOption Option, int Value)
 {
@@ -289,7 +289,7 @@ bool FNetSocketTCP::SetOption(ENetSocketOption Option, int Value)
 
 // ----------------------------------------------------------------
 // Function:	GetOption
-// Description: Get a socket option value
+// Description:	Get a socket option value
 // ----------------------------------------------------------------
 bool FNetSocketTCP::GetOption(ENetSocketOption Option, int& rOutValue)
 {
@@ -331,7 +331,7 @@ bool FNetSocketTCP::GetOption(ENetSocketOption Option, int& rOutValue)
 
 // ----------------------------------------------------------------
 // Function:	SetSendTimeout
-// Description: Set send timeout in milliseconds
+// Description:	Set send timeout in milliseconds
 // ----------------------------------------------------------------
 bool FNetSocketTCP::SetSendTimeout(int Milliseconds)
 {
@@ -350,7 +350,7 @@ bool FNetSocketTCP::SetSendTimeout(int Milliseconds)
 
 // ----------------------------------------------------------------
 // Function:	SetReceiveTimeout
-// Description: Set receive timeout in milliseconds
+// Description:	Set receive timeout in milliseconds
 // ----------------------------------------------------------------
 bool FNetSocketTCP::SetReceiveTimeout(int Milliseconds)
 {
@@ -369,7 +369,7 @@ bool FNetSocketTCP::SetReceiveTimeout(int Milliseconds)
 
 // ----------------------------------------------------------------
 // Function:	GetLocalAddress
-// Description: Get the local address the socket is bound to
+// Description:	Get the local address the socket is bound to
 // ----------------------------------------------------------------
 bool FNetSocketTCP::GetLocalAddress(FNetAddress4& rAddress) const
 {
@@ -393,7 +393,7 @@ bool FNetSocketTCP::GetLocalAddress(FNetAddress4& rAddress) const
 
 // ----------------------------------------------------------------
 // Function:	GetRemoteAddress
-// Description: Get the remote address the socket is connected to
+// Description:	Get the remote address the socket is connected to
 // ----------------------------------------------------------------
 bool FNetSocketTCP::GetRemoteAddress(FNetAddress4& rAddress) const
 {
@@ -417,7 +417,7 @@ bool FNetSocketTCP::GetRemoteAddress(FNetAddress4& rAddress) const
 
 // ----------------------------------------------------------------
 // Function:	SetBlocking
-// Description: Set the socket blocking mode
+// Description:	Set the socket blocking mode
 // ----------------------------------------------------------------
 void FNetSocketTCP::SetBlocking(bool bBlocking)
 {
@@ -427,7 +427,7 @@ void FNetSocketTCP::SetBlocking(bool bBlocking)
 
 // ----------------------------------------------------------------
 // Function:	HasDataAvailable
-// Description: Check if data is available to read (non-blocking)
+// Description:	Check if data is available to read (non-blocking)
 // ----------------------------------------------------------------
 bool FNetSocketTCP::HasDataAvailable() const
 {
@@ -436,7 +436,7 @@ bool FNetSocketTCP::HasDataAvailable() const
 
 // ----------------------------------------------------------------
 // Function:	GetBytesAvailable
-// Description: Get number of bytes available to read
+// Description:	Get number of bytes available to read
 // ----------------------------------------------------------------
 int FNetSocketTCP::GetBytesAvailable() const
 {
@@ -453,7 +453,7 @@ int FNetSocketTCP::GetBytesAvailable() const
 
 // ----------------------------------------------------------------
 // Function:	GetLastError
-// Description: Returns the last socket error code
+// Description:	Returns the last socket error code
 // ----------------------------------------------------------------
 int FNetSocketTCP::GetLastError() const
 {

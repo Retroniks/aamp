@@ -8,7 +8,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FInputDriver_Stub
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FInputDriver_Stub : public FInputDriver
 {

@@ -21,7 +21,7 @@ const int F_PORTAUDIO_EXLUSIVE_BIT = F_BIT(16);
 
 // ----------------------------------------------------------------
 // Class:		FAudioDriver_PortAudio
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FAudioDriver_PortAudio : public FAudioDriver
 {
@@ -49,7 +49,7 @@ F_CLASS_REGISTER_EX(FAudioDriver_PortAudio, "PortAudioDrv");
 
 // ----------------------------------------------------------------
 // Function:	PortAudioCallback
-// Description: Heart
+// Description:	Heart
 // ----------------------------------------------------------------
 static int PortAudioCallback(const void* /*pInputBuffer*/, void* pOutputBuffer, unsigned long nFrames, const PaStreamCallbackTimeInfo* /*pTimeInfo*/, PaStreamCallbackFlags /*Status*/, void* pUserData)
 {
@@ -60,7 +60,7 @@ static int PortAudioCallback(const void* /*pInputBuffer*/, void* pOutputBuffer, 
 
 // ----------------------------------------------------------------
 // Function:	FAudioDriver
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FAudioDriver_PortAudio::FAudioDriver_PortAudio()
 {
@@ -71,7 +71,7 @@ FAudioDriver_PortAudio::FAudioDriver_PortAudio()
 
 // ----------------------------------------------------------------
 // Function:	~FAudioDriver
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FAudioDriver_PortAudio::~FAudioDriver_PortAudio()
 {
@@ -81,7 +81,7 @@ FAudioDriver_PortAudio::~FAudioDriver_PortAudio()
 
 // ----------------------------------------------------------------
 // Function:	Install
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FAudioDriver_PortAudio::Install(const FAudioInitInfo& InitInfo)
 {
@@ -162,7 +162,7 @@ bool FAudioDriver_PortAudio::Install(const FAudioInitInfo& InitInfo)
 
 // ----------------------------------------------------------------
 // Function:	Uninstall
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FAudioDriver_PortAudio::Uninstall()
 {
@@ -174,7 +174,7 @@ void FAudioDriver_PortAudio::Uninstall()
 
 // ----------------------------------------------------------------
 // Function:	Start
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FAudioDriver_PortAudio::Start()
 {
@@ -189,7 +189,7 @@ void FAudioDriver_PortAudio::Start()
 
 // ----------------------------------------------------------------
 // Function:	Stop
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FAudioDriver_PortAudio::Stop()
 {
@@ -199,7 +199,7 @@ void FAudioDriver_PortAudio::Stop()
 
 // ----------------------------------------------------------------
 // Function:	IsStarted
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FAudioDriver_PortAudio::IsStarted()
 {
@@ -211,7 +211,7 @@ bool FAudioDriver_PortAudio::IsStarted()
 
 // ----------------------------------------------------------------
 // Function:	GetLoad
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 fp32 FAudioDriver_PortAudio::GetLoad() const
 {
@@ -224,7 +224,7 @@ fp32 FAudioDriver_PortAudio::GetLoad() const
 
 // ----------------------------------------------------------------
 // Function:	EnumerateAPI
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FArray<FAudioApiInfo> FAudioDriver_PortAudio::EnumerateAPI() const
 {
@@ -263,7 +263,7 @@ FArray<FAudioApiInfo> FAudioDriver_PortAudio::EnumerateAPI() const
 
 // ----------------------------------------------------------------
 // Class:		GetHostApiIndex
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 PaHostApiIndex FAudioDriver_PortAudio::GetHostApiIndex(const FAudioInitInfo& InitInfo, bool& bOutExclusive)
 {

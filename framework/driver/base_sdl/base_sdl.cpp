@@ -13,7 +13,7 @@
 
 // ----------------------------------------------------------------
 // Function:	PlatformInitialize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSystem::PlatformInitialize()
 {
@@ -36,7 +36,7 @@ void FSystem::PlatformInitialize()
 
 // ----------------------------------------------------------------
 // Function:	PlatformInitialize2
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSystem::PlatformInitialize2()
 {
@@ -46,7 +46,7 @@ void FSystem::PlatformInitialize2()
 
 // ----------------------------------------------------------------
 // Function:	PlatformFinalize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSystem::PlatformFinalize()
 {
@@ -56,7 +56,7 @@ void FSystem::PlatformFinalize()
 
 // ----------------------------------------------------------------
 // Function:	ThreadSleep
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSystem::ThreadSleep(FDuration Duration)
 {
@@ -65,7 +65,7 @@ void FSystem::ThreadSleep(FDuration Duration)
 
 // ----------------------------------------------------------------
 // Function:	ThreadYield
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSystem::ThreadYield()
 {
@@ -74,7 +74,7 @@ void FSystem::ThreadYield()
 
 // ----------------------------------------------------------------
 // Function:	GetCallingThreadId
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FThreadId FSystem::GetCallingThreadId()
 {
@@ -83,7 +83,7 @@ FThreadId FSystem::GetCallingThreadId()
 
 // ----------------------------------------------------------------
 // Function:	GetPerformanceCounter
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 uint64 FSystem::GetPerformanceCounter()
 {
@@ -92,7 +92,7 @@ uint64 FSystem::GetPerformanceCounter()
 
 // ----------------------------------------------------------------
 // Function:	GetPerformanceFrequency
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 uint64 FSystem::GetPerformanceFrequency()
 {
@@ -101,7 +101,7 @@ uint64 FSystem::GetPerformanceFrequency()
 
 // ----------------------------------------------------------------
 // Function:	GetTime
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FTime FSystem::GetTime()
 {
@@ -110,7 +110,7 @@ FTime FSystem::GetTime()
 
 // ----------------------------------------------------------------
 // Function:	SetClipboardText
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSystem::SetClipboardText(const FString& Text)
 {
@@ -119,7 +119,7 @@ void FSystem::SetClipboardText(const FString& Text)
 
 // ----------------------------------------------------------------
 // Function:	GetClipboardText
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FString FSystem::GetClipboardText()
 {
@@ -130,7 +130,7 @@ FString FSystem::GetClipboardText()
 
 // ----------------------------------------------------------------
 // Class:		FThreadImpl
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 struct FThreadImpl
 {
@@ -143,7 +143,7 @@ struct FThreadImpl
 
 // ----------------------------------------------------------------
 // Function:	SDLThreadMain
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static int SDLThreadMain(void* pData)
 {
@@ -174,7 +174,7 @@ static int SDLThreadMain(void* pData)
 
 // ----------------------------------------------------------------
 // Function:	FThread
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FThread::FThread() : m_bTerminate(false)
 {
@@ -185,7 +185,7 @@ FThread::FThread() : m_bTerminate(false)
 
 // ----------------------------------------------------------------
 // Function:	~FThread
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FThread::~FThread()
 {
@@ -195,7 +195,7 @@ FThread::~FThread()
 
 // ----------------------------------------------------------------
 // Function:	Create
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FThread::Create(const char* pName, LThreadFunc pfnFunc, void* pUserData, LPriority Priority)
 {
@@ -208,7 +208,7 @@ void FThread::Create(const char* pName, LThreadFunc pfnFunc, void* pUserData, LP
 
 // ----------------------------------------------------------------
 // Function:	Wait
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FThread::Wait()
 {
@@ -221,7 +221,7 @@ void FThread::Wait()
 
 // ----------------------------------------------------------------
 // Function:	Terminate
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FThread::Terminate(bool bWait)
 {
@@ -240,7 +240,7 @@ struct FMutexImpl
 
 // ----------------------------------------------------------------
 // Function:	FMutex
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FMutex::FMutex()
 {
@@ -251,7 +251,7 @@ FMutex::FMutex()
 
 // ----------------------------------------------------------------
 // Function:	~FMutex
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FMutex::~FMutex()
 {
@@ -261,7 +261,7 @@ FMutex::~FMutex()
 
 // ----------------------------------------------------------------
 // Function:	Lock
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMutex::Lock() const
 {
@@ -270,7 +270,7 @@ void FMutex::Lock() const
 
 // ----------------------------------------------------------------
 // Function:	TryLock
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FMutex::TryLock() const
 {
@@ -279,7 +279,7 @@ bool FMutex::TryLock() const
 
 // ----------------------------------------------------------------
 // Function:	Unlock
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMutex::Unlock() const
 {
@@ -295,7 +295,7 @@ struct FConditionImpl
 
 // ----------------------------------------------------------------
 // Function:	FCondition
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FCondition::FCondition()
 {
@@ -306,7 +306,7 @@ FCondition::FCondition()
 
 // ----------------------------------------------------------------
 // Function:	~FCondition
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FCondition::~FCondition()
 {
@@ -316,7 +316,7 @@ FCondition::~FCondition()
 
 // ----------------------------------------------------------------
 // Function:	Wait
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FCondition::Wait(const FMutex& Mutex)
 {
@@ -325,7 +325,7 @@ void FCondition::Wait(const FMutex& Mutex)
 
 // ----------------------------------------------------------------
 // Function:	WaitTimeout
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FCondition::WaitTimeout(const FMutex& Mutex, int TimeoutMsec)
 {
@@ -334,7 +334,7 @@ void FCondition::WaitTimeout(const FMutex& Mutex, int TimeoutMsec)
 
 // ----------------------------------------------------------------
 // Function:	Signal
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FCondition::Signal()
 {
@@ -343,7 +343,7 @@ void FCondition::Signal()
 
 // ----------------------------------------------------------------
 // Function:	Broadcast
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FCondition::Broadcast()
 {

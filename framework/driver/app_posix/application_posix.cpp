@@ -8,7 +8,7 @@
 
 // ----------------------------------------------------------------
 // Function:	OpenConsole
-// Description: No-op on POSIX (stdout is already available)
+// Description:	No-op on POSIX (stdout is already available)
 // ----------------------------------------------------------------
 bool FApplication::OpenConsole()
 {
@@ -17,7 +17,7 @@ bool FApplication::OpenConsole()
 
 // ----------------------------------------------------------------
 // Function:	CloseConsole
-// Description: No-op on POSIX
+// Description:	No-op on POSIX
 // ----------------------------------------------------------------
 void FApplication::CloseConsole()
 {

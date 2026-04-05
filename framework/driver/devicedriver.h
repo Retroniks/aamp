@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FDeviceDriver
-// Description: The base class of all device drivers
+// Description:	The base class of all device drivers
 // ----------------------------------------------------------------
 class FDeviceDriver : public FSubsystem
 {

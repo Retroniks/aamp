@@ -16,7 +16,7 @@ const int F_MINIAUDIO_EXLUSIVE_BIT = F_BIT(16);
 
 // ----------------------------------------------------------------
 // Class:		FAudioDriver_MiniAudio
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FAudioDriver_MiniAudio : public FAudioDriver
 {
@@ -45,7 +45,7 @@ F_CLASS_REGISTER_EX(FAudioDriver_MiniAudio, "MiniAudioDrv");
 
 // ----------------------------------------------------------------
 // Function:	MiniAudioCallback
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static void MiniAudioCallback(ma_device* pDevice, void* pOutput, const void* /*pInput*/, ma_uint32 frameCount)
 {
@@ -55,7 +55,7 @@ static void MiniAudioCallback(ma_device* pDevice, void* pOutput, const void* /*p
 
 // ----------------------------------------------------------------
 // Function:	FAudioDriver
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FAudioDriver_MiniAudio::FAudioDriver_MiniAudio()
 {
@@ -65,7 +65,7 @@ FAudioDriver_MiniAudio::FAudioDriver_MiniAudio()
 
 // ----------------------------------------------------------------
 // Function:	~FAudioDriver
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FAudioDriver_MiniAudio::~FAudioDriver_MiniAudio()
 {
@@ -74,7 +74,7 @@ FAudioDriver_MiniAudio::~FAudioDriver_MiniAudio()
 
 // ----------------------------------------------------------------
 // Function:	Install
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FAudioDriver_MiniAudio::Install(const FAudioInitInfo& InitInfo)
 {
@@ -118,7 +118,7 @@ bool FAudioDriver_MiniAudio::Install(const FAudioInitInfo& InitInfo)
 
 // ----------------------------------------------------------------
 // Function:	Uninstall
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FAudioDriver_MiniAudio::Uninstall()
 {
@@ -131,7 +131,7 @@ void FAudioDriver_MiniAudio::Uninstall()
 
 // ----------------------------------------------------------------
 // Function:	Start
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FAudioDriver_MiniAudio::Start()
 {
@@ -148,7 +148,7 @@ void FAudioDriver_MiniAudio::Start()
 
 // ----------------------------------------------------------------
 // Function:	Stop
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FAudioDriver_MiniAudio::Stop()
 {
@@ -157,7 +157,7 @@ void FAudioDriver_MiniAudio::Stop()
 
 // ----------------------------------------------------------------
 // Function:	IsStarted
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FAudioDriver_MiniAudio::IsStarted()
 {
@@ -166,7 +166,7 @@ bool FAudioDriver_MiniAudio::IsStarted()
 
 // ----------------------------------------------------------------
 // Function:	EnumerateAPI
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FArray<FAudioApiInfo> FAudioDriver_MiniAudio::EnumerateAPI() const
 {
@@ -199,7 +199,7 @@ FArray<FAudioApiInfo> FAudioDriver_MiniAudio::EnumerateAPI() const
 
 // ----------------------------------------------------------------
 // Function:	GetBackend
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 ma_backend FAudioDriver_MiniAudio::GetBackend(const FAudioInitInfo& InitInfo, bool& bOutExclusive)
 {

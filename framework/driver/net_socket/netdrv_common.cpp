@@ -9,7 +9,7 @@
 
 // ----------------------------------------------------------------
 // Function:	Net_TypeConvert
-// Description: FNetAddress4 -> sockaddr_in
+// Description:	FNetAddress4 -> sockaddr_in
 // ----------------------------------------------------------------
 sockaddr_in Net_TypeConvert(const FNetAddress4& Addr)
 {
@@ -39,7 +39,7 @@ sockaddr_in Net_TypeConvert(const FNetAddress4& Addr)
 
 // ----------------------------------------------------------------
 // Function:	Net_TypeConvert
-// Description: sockaddr_in -> FNetAddress4
+// Description:	sockaddr_in -> FNetAddress4
 // ----------------------------------------------------------------
 FNetAddress4 Net_TypeConvert(const sockaddr_in& SockAddr)
 {
@@ -66,7 +66,7 @@ FNetAddress4 Net_TypeConvert(const sockaddr_in& SockAddr)
 
 // ----------------------------------------------------------------
 // Function:	Net_CheckError
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool Net_CheckError(int ReturnValue, const char* pFunction, const char* pParentFunction, int LineNumber)
 {
@@ -84,7 +84,7 @@ bool Net_CheckError(int ReturnValue, const char* pFunction, const char* pParentF
 
 // ----------------------------------------------------------------
 // Function:	Net_GetLastError
-// Description: Get the last socket error code
+// Description:	Get the last socket error code
 // ----------------------------------------------------------------
 int Net_GetLastError()
 {
@@ -97,7 +97,7 @@ int Net_GetLastError()
 
 // ----------------------------------------------------------------
 // Function:	Net_SetBlocking
-// Description: Set blocking mode on a socket
+// Description:	Set blocking mode on a socket
 // ----------------------------------------------------------------
 void Net_SetBlocking(puint hSocket, bool bBlocking)
 {
@@ -107,7 +107,7 @@ void Net_SetBlocking(puint hSocket, bool bBlocking)
 
 // ----------------------------------------------------------------
 // Function:	Net_CloseSocket
-// Description: Platform-specific socket close
+// Description:	Platform-specific socket close
 // ----------------------------------------------------------------
 void Net_CloseSocket(puint hSocket)
 {
@@ -122,7 +122,7 @@ void Net_CloseSocket(puint hSocket)
 
 // ----------------------------------------------------------------
 // Function:	Net_SetSocketOption
-// Description: Apply a socket option to the given socket handle
+// Description:	Apply a socket option to the given socket handle
 // ----------------------------------------------------------------
 bool Net_SetSocketOption(puint hSocket, ENetSocketOption Option, int Value)
 {

@@ -8,7 +8,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FAudioDriver_Stub
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FAudioDriver_Stub : public FAudioDriver
 {

@@ -27,7 +27,7 @@ static void SetupSignalCallbacks();
 
 // ----------------------------------------------------------------
 // Function:	SignalCallback_Break
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static void SignalCallback_Break(int)
 {
@@ -40,7 +40,7 @@ static void SignalCallback_Break(int)
 
 // ----------------------------------------------------------------
 // Function:	SetupSignalCallbacks
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static void SetupSignalCallbacks()
 {
@@ -53,7 +53,7 @@ static void SetupSignalCallbacks()
 
 // ----------------------------------------------------------------
 // Function:	PlatformInitialize3
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSystem::PlatformInitialize3()
 {
@@ -62,7 +62,7 @@ void FSystem::PlatformInitialize3()
 
 // ----------------------------------------------------------------
 // Function:	PlatformFinalize2
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSystem::PlatformFinalize2()
 {
@@ -70,7 +70,7 @@ void FSystem::PlatformFinalize2()
 
 // ----------------------------------------------------------------
 // Function:	Trace
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSystem::Trace(const char* pMessage)
 {
@@ -80,7 +80,7 @@ void FSystem::Trace(const char* pMessage)
 
 // ----------------------------------------------------------------
 // Function:	Trace
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSystem::Trace(const char* pMessage, int Length)
 {
@@ -90,7 +90,7 @@ void FSystem::Trace(const char* pMessage, int Length)
 
 // ----------------------------------------------------------------
 // Function:	CaptureStackTrace
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FStackTrace FSystem::StackTraceCapture()
 {
@@ -100,7 +100,7 @@ FStackTrace FSystem::StackTraceCapture()
 
 // ----------------------------------------------------------------
 // Function:	FreeStackTrace
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSystem::StackTraceFree(FStackTrace& rStackTrace)
 {
@@ -111,7 +111,7 @@ void FSystem::StackTraceFree(FStackTrace& rStackTrace)
 
 // ----------------------------------------------------------------
 // Function:	GetProcessInfo
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FProcessInfo FSystem::GetProcessInfo()
 {
@@ -124,7 +124,7 @@ FProcessInfo FSystem::GetProcessInfo()
 
 // ----------------------------------------------------------------
 // Function:	GetLocalTime
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSystem::GetLocalTime(int& rHour, int& rMin, int& rSec)
 {
@@ -140,7 +140,7 @@ void FSystem::GetLocalTime(int& rHour, int& rMin, int& rSec)
 
 // ----------------------------------------------------------------
 // Function:	GetLocalDate
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSystem::GetLocalDate(int& rYear, int& rMonth, int& rDay)
 {
@@ -156,7 +156,7 @@ void FSystem::GetLocalDate(int& rYear, int& rMonth, int& rDay)
 
 // ----------------------------------------------------------------
 // Function:	IsDebuggerPresent
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FSystem::IsDebuggerPresent()
 {
@@ -171,7 +171,7 @@ bool FSystem::IsDebuggerPresent()
 
 // ----------------------------------------------------------------
 // Function:	Walk
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FFileSystem::Walk(const FPath& BasePath, const FString& Pattern, bool bRecursive, FFileSystemWalker* pCallback)
 {
@@ -253,7 +253,7 @@ bool FFileSystem::Walk(const FPath& BasePath, const FString& Pattern, bool bRecu
 
 // ----------------------------------------------------------------
 // Function:	FFileCopy
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FFileSystem::FileCopy(const FString& SourceFile, const FString& DestinationFile)
 {
@@ -288,7 +288,7 @@ bool FFileSystem::FileCopy(const FString& SourceFile, const FString& Destination
 
 // ----------------------------------------------------------------
 // Function:	DirectoryCreate
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FFileSystem::DirectoryCreate(const FString& Directory)
 {
@@ -297,7 +297,7 @@ bool FFileSystem::DirectoryCreate(const FString& Directory)
 
 // ----------------------------------------------------------------
 // Function:	DirectoryDelete
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FFileSystem::DirectoryDelete(const FString& Directory)
 {
@@ -306,7 +306,7 @@ bool FFileSystem::DirectoryDelete(const FString& Directory)
 
 // ----------------------------------------------------------------
 // Function:	DirectoryChange
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FFileSystem::DirectoryChange(const FString& Path)
 {
@@ -315,7 +315,7 @@ void FFileSystem::DirectoryChange(const FString& Path)
 
 // ----------------------------------------------------------------
 // Function:	DirectoryGetCurrent
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FString FFileSystem::DirectoryGetCurrent()
 {
@@ -326,7 +326,7 @@ FString FFileSystem::DirectoryGetCurrent()
 
 // ----------------------------------------------------------------
 // Function:	DirectoryExists
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FFileSystem::DirectoryExists(const FString& Path)
 {
@@ -336,7 +336,7 @@ bool FFileSystem::DirectoryExists(const FString& Path)
 
 // ----------------------------------------------------------------
 // Function:	FileTouch
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FFileSystem::FileTouch(const FString& File, bool bAllowCreate)
 {
@@ -356,7 +356,7 @@ bool FFileSystem::FileTouch(const FString& File, bool bAllowCreate)
 
 // ----------------------------------------------------------------
 // Function:	FileTime
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 uint64 FFileSystem::FileTime(const FString& File, LTime Time)
 {
@@ -369,7 +369,7 @@ uint64 FFileSystem::FileTime(const FString& File, LTime Time)
 
 // ----------------------------------------------------------------
 // Function:	FileTimeLocal
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FString FFileSystem::FileTimeLocal(const FString& File, LTime Time)
 {
@@ -391,7 +391,7 @@ FString FFileSystem::FileTimeLocal(const FString& File, LTime Time)
 
 // ----------------------------------------------------------------
 // Function:	EnumerateDrives
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FArray<FString> FFileSystem::EnumerateDrives()
 {

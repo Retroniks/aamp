@@ -12,7 +12,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FInputDriver_WinConsole
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FInputDriver_WinConsole : public FInputDriver
 {
@@ -38,7 +38,7 @@ F_CLASS_REGISTER_EX(FInputDriver_WinConsole, "ConsoleInputDrv");
 
 // ----------------------------------------------------------------
 // Function:	TranslateWindowsKeyCode
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static FInputScanCode TranslateWindowsKeyCode(WORD VirtualKeyCode)
 {
@@ -83,7 +83,7 @@ static FInputScanCode TranslateWindowsKeyCode(WORD VirtualKeyCode)
 
 // ----------------------------------------------------------------
 // Function:	Install
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FInputDriver_WinConsole::Install(uint /*Flags*/)
 {
@@ -92,7 +92,7 @@ bool FInputDriver_WinConsole::Install(uint /*Flags*/)
 
 // ----------------------------------------------------------------
 // Function:	OnSystemUpdate
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FInputDriver_WinConsole::OnSystemUpdate(const FStepInfo& StepInfo)
 {

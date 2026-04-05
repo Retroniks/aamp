@@ -13,7 +13,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FAudioDriver_SDL
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FAudioDriver_SDL : public FAudioDriver
 {
@@ -39,7 +39,7 @@ F_CLASS_REGISTER_EX(FAudioDriver_SDL, "SDLAudioDrv");
 
 // ----------------------------------------------------------------
 // Function:	SDLAudioCallback
-// Description: Heart
+// Description:	Heart
 // ----------------------------------------------------------------
 static void SDLAudioCallback(void* pUserData, SDL_AudioStream* pStream, int RequiredAmount, int /*TotalAmount*/)
 {
@@ -57,7 +57,7 @@ static void SDLAudioCallback(void* pUserData, SDL_AudioStream* pStream, int Requ
 
 // ----------------------------------------------------------------
 // Function:	FAudioDriver
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FAudioDriver_SDL::FAudioDriver_SDL()
 {
@@ -65,7 +65,7 @@ FAudioDriver_SDL::FAudioDriver_SDL()
 
 // ----------------------------------------------------------------
 // Function:	~FAudioDriver
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FAudioDriver_SDL::~FAudioDriver_SDL()
 {
@@ -74,7 +74,7 @@ FAudioDriver_SDL::~FAudioDriver_SDL()
 
 // ----------------------------------------------------------------
 // Function:	Install
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FAudioDriver_SDL::Install(const FAudioInitInfo& InitInfo)
 {
@@ -124,7 +124,7 @@ bool FAudioDriver_SDL::Install(const FAudioInitInfo& InitInfo)
 
 // ----------------------------------------------------------------
 // Function:	Uninstall
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FAudioDriver_SDL::Uninstall()
 {
@@ -141,7 +141,7 @@ void FAudioDriver_SDL::Uninstall()
 
 // ----------------------------------------------------------------
 // Function:	Start
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FAudioDriver_SDL::Start()
 {
@@ -155,7 +155,7 @@ void FAudioDriver_SDL::Start()
 
 // ----------------------------------------------------------------
 // Function:	Stop
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FAudioDriver_SDL::Stop()
 {
@@ -164,7 +164,7 @@ void FAudioDriver_SDL::Stop()
 
 // ----------------------------------------------------------------
 // Function:	IsStarted
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FAudioDriver_SDL::IsStarted()
 {

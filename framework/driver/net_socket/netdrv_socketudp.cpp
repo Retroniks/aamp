@@ -9,7 +9,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FNetSocketUDP
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FNetSocketUDP::FNetSocketUDP()
 {
@@ -19,7 +19,7 @@ FNetSocketUDP::FNetSocketUDP()
 
 // ----------------------------------------------------------------
 // Function:	~FNetSocketUDP
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FNetSocketUDP::~FNetSocketUDP()
 {
@@ -28,7 +28,7 @@ FNetSocketUDP::~FNetSocketUDP()
 
 // ----------------------------------------------------------------
 // Function:	Open
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FNetSocketUDP::Open(bool bBlocking)
 {
@@ -46,7 +46,7 @@ bool FNetSocketUDP::Open(bool bBlocking)
 
 // ----------------------------------------------------------------
 // Function:	Close
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FNetSocketUDP::Close()
 {
@@ -63,7 +63,7 @@ bool FNetSocketUDP::Close()
 
 // ----------------------------------------------------------------
 // Function:	Bind
-// Description: Bind to the specified address
+// Description:	Bind to the specified address
 // ----------------------------------------------------------------
 bool FNetSocketUDP::Bind(const FNetAddress4& Address)
 {
@@ -79,7 +79,7 @@ bool FNetSocketUDP::Bind(const FNetAddress4& Address)
 
 // ----------------------------------------------------------------
 // Function:	SendTo
-// Description: Send data to specified address
+// Description:	Send data to specified address
 // ----------------------------------------------------------------
 int FNetSocketUDP::SendTo(const void* pData, int Size, const FNetAddress4& Address)
 {
@@ -101,7 +101,7 @@ int FNetSocketUDP::SendTo(const void* pData, int Size, const FNetAddress4& Addre
 
 // ----------------------------------------------------------------
 // Function:	SetOption
-// Description: Set a socket option
+// Description:	Set a socket option
 // ----------------------------------------------------------------
 bool FNetSocketUDP::SetOption(ENetSocketOption Option, int Value)
 {
@@ -110,7 +110,7 @@ bool FNetSocketUDP::SetOption(ENetSocketOption Option, int Value)
 
 // ----------------------------------------------------------------
 // Function:	SetBlocking
-// Description: Set the socket blocking mode
+// Description:	Set the socket blocking mode
 // ----------------------------------------------------------------
 void FNetSocketUDP::SetBlocking(bool bBlocking)
 {
@@ -120,7 +120,7 @@ void FNetSocketUDP::SetBlocking(bool bBlocking)
 
 // ----------------------------------------------------------------
 // Function:	HasDataAvailable
-// Description: Check if data is available to read (non-blocking)
+// Description:	Check if data is available to read (non-blocking)
 // ----------------------------------------------------------------
 bool FNetSocketUDP::HasDataAvailable() const
 {
@@ -129,7 +129,7 @@ bool FNetSocketUDP::HasDataAvailable() const
 
 // ----------------------------------------------------------------
 // Function:	GetBytesAvailable
-// Description: Get number of bytes available to read
+// Description:	Get number of bytes available to read
 // ----------------------------------------------------------------
 int FNetSocketUDP::GetBytesAvailable() const
 {
@@ -146,7 +146,7 @@ int FNetSocketUDP::GetBytesAvailable() const
 
 // ----------------------------------------------------------------
 // Function:	PeekFrom
-// Description: Peek at incoming data without consuming it
+// Description:	Peek at incoming data without consuming it
 // ----------------------------------------------------------------
 int FNetSocketUDP::PeekFrom(void* pBuffer, int BufferSize, FNetAddress4& rSenderAddress)
 {
@@ -177,7 +177,7 @@ int FNetSocketUDP::PeekFrom(void* pBuffer, int BufferSize, FNetAddress4& rSender
 
 // ----------------------------------------------------------------
 // Function:	GetOption
-// Description: Get a socket option value
+// Description:	Get a socket option value
 // ----------------------------------------------------------------
 bool FNetSocketUDP::GetOption(ENetSocketOption Option, int& rOutValue)
 {
@@ -219,7 +219,7 @@ bool FNetSocketUDP::GetOption(ENetSocketOption Option, int& rOutValue)
 
 // ----------------------------------------------------------------
 // Function:	SetSendTimeout
-// Description: Set send timeout in milliseconds
+// Description:	Set send timeout in milliseconds
 // ----------------------------------------------------------------
 bool FNetSocketUDP::SetSendTimeout(int Milliseconds)
 {
@@ -238,7 +238,7 @@ bool FNetSocketUDP::SetSendTimeout(int Milliseconds)
 
 // ----------------------------------------------------------------
 // Function:	SetReceiveTimeout
-// Description: Set receive timeout in milliseconds
+// Description:	Set receive timeout in milliseconds
 // ----------------------------------------------------------------
 bool FNetSocketUDP::SetReceiveTimeout(int Milliseconds)
 {
@@ -257,7 +257,7 @@ bool FNetSocketUDP::SetReceiveTimeout(int Milliseconds)
 
 // ----------------------------------------------------------------
 // Function:	JoinMulticastGroup
-// Description: Join a multicast group
+// Description:	Join a multicast group
 // ----------------------------------------------------------------
 bool FNetSocketUDP::JoinMulticastGroup(const FNetAddress4& GroupAddress, const FNetAddress4& InterfaceAddress)
 {
@@ -276,7 +276,7 @@ bool FNetSocketUDP::JoinMulticastGroup(const FNetAddress4& GroupAddress, const F
 
 // ----------------------------------------------------------------
 // Function:	LeaveMulticastGroup
-// Description: Leave a multicast group
+// Description:	Leave a multicast group
 // ----------------------------------------------------------------
 bool FNetSocketUDP::LeaveMulticastGroup(const FNetAddress4& GroupAddress, const FNetAddress4& InterfaceAddress)
 {
@@ -295,7 +295,7 @@ bool FNetSocketUDP::LeaveMulticastGroup(const FNetAddress4& GroupAddress, const 
 
 // ----------------------------------------------------------------
 // Function:	GetLocalAddress
-// Description: Get the local address the socket is bound to
+// Description:	Get the local address the socket is bound to
 // ----------------------------------------------------------------
 bool FNetSocketUDP::GetLocalAddress(FNetAddress4& rAddress) const
 {
@@ -319,7 +319,7 @@ bool FNetSocketUDP::GetLocalAddress(FNetAddress4& rAddress) const
 
 // ----------------------------------------------------------------
 // Function:	GetLastError
-// Description: Returns the last socket error code
+// Description:	Returns the last socket error code
 // ----------------------------------------------------------------
 int FNetSocketUDP::GetLastError() const
 {

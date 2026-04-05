@@ -14,7 +14,7 @@
 
 // ----------------------------------------------------------------
 // Function:	OpenConsole
-// Description: Allocate a console window for the graphical application
+// Description:	Allocate a console window for the graphical application
 // ----------------------------------------------------------------
 bool FApplication::OpenConsole()
 {
@@ -36,7 +36,7 @@ bool FApplication::OpenConsole()
 
 // ----------------------------------------------------------------
 // Function:	CloseConsole
-// Description: Close and detach the console window
+// Description:	Close and detach the console window
 // ----------------------------------------------------------------
 void FApplication::CloseConsole()
 {

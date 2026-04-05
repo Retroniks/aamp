@@ -12,7 +12,7 @@ F_CLASS_REGISTER_EX(FInputDriver_SDL, "InputDrv");
 
 // ----------------------------------------------------------------
 // Function:	TranslateSDLScanCode
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static int TranslateSDLScanCode(SDL_Scancode Scancode)
 {
@@ -94,7 +94,7 @@ static int TranslateSDLScanCode(SDL_Scancode Scancode)
 
 // ----------------------------------------------------------------
 // Function:	Install
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FInputDriver_SDL::Install(uint Flags)
 {
@@ -116,7 +116,7 @@ bool FInputDriver_SDL::Install(uint Flags)
 
 // ----------------------------------------------------------------
 // Function:	Uninstall
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FInputDriver_SDL::Uninstall()
 {
@@ -129,7 +129,7 @@ void FInputDriver_SDL::Uninstall()
 
 // ----------------------------------------------------------------
 // Function:	ShowSystemMouseCursor
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FInputDriver_SDL::ShowSystemMouseCursor()
 {
@@ -138,7 +138,7 @@ void FInputDriver_SDL::ShowSystemMouseCursor()
 
 // ----------------------------------------------------------------
 // Function:	HideSystemMouseCursor
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FInputDriver_SDL::HideSystemMouseCursor()
 {
@@ -147,7 +147,7 @@ void FInputDriver_SDL::HideSystemMouseCursor()
 
 // ----------------------------------------------------------------
 // Function:	OnSystemUpdate
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FInputDriver_SDL::OnSystemUpdate(const FStepInfo& StepInfo)
 {
@@ -156,7 +156,7 @@ void FInputDriver_SDL::OnSystemUpdate(const FStepInfo& StepInfo)
 
 // ----------------------------------------------------------------
 // Function:	HandleSDLEvent
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FInputDriver_SDL::HandleSDLEvent(const SDL_Event& Event)
 {

@@ -10,7 +10,7 @@ F_CLASS_REGISTER_EX(FNetDriver, "NetDrv");
 
 // ----------------------------------------------------------------
 // Function:	FNetDriver
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FNetDriver::FNetDriver()
 {
@@ -22,7 +22,7 @@ FNetDriver::FNetDriver()
 
 // ----------------------------------------------------------------
 // Function:	~FNetDriver
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FNetDriver::~FNetDriver()
 {
@@ -33,7 +33,7 @@ FNetDriver::~FNetDriver()
 
 // ----------------------------------------------------------------
 // Function:	Poll
-// Description: Poll multiple sockets for readiness
+// Description:	Poll multiple sockets for readiness
 // ----------------------------------------------------------------
 int FNetDriver::Poll(FNetPollEntry* pEntries, int nEntries, int TimeoutMs)
 {

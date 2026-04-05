@@ -74,7 +74,7 @@ static int kbhit_block_timeout(int ms)
 
 // ----------------------------------------------------------------
 // Class:		FInputDriver_Posix
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FInputDriver_Posix : public FInputDriver
 {
@@ -96,7 +96,7 @@ F_CLASS_REGISTER_EX(FInputDriver_Posix, "ConsoleInputDrv");
 
 // ----------------------------------------------------------------
 // Function:	OnSystemUpdate
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FInputDriver_Posix::OnSystemUpdate(const FStepInfo& StepInfo)
 {

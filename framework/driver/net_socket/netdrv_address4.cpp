@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FNetAddress4
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FNetAddress4::FNetAddress4()
 {
@@ -19,7 +19,7 @@ FNetAddress4::FNetAddress4()
 
 // ----------------------------------------------------------------
 // Function:	FNetAddress4
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FNetAddress4::FNetAddress4(uint16 Port)
 {
@@ -28,7 +28,7 @@ FNetAddress4::FNetAddress4(uint16 Port)
 
 // ----------------------------------------------------------------
 // Function:	FNetAddress4
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FNetAddress4::FNetAddress4(uint8 Addr0, uint8 Addr1, uint8 Addr2, uint8 Addr3, uint16 Port)
 {
@@ -37,7 +37,7 @@ FNetAddress4::FNetAddress4(uint8 Addr0, uint8 Addr1, uint8 Addr2, uint8 Addr3, u
 
 // ----------------------------------------------------------------
 // Function:	FNetAddress4
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FNetAddress4::FNetAddress4(const FString& Hostname, uint16 Port)
 {
@@ -46,7 +46,7 @@ FNetAddress4::FNetAddress4(const FString& Hostname, uint16 Port)
 
 // ----------------------------------------------------------------
 // Function:	Set
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FNetAddress4::Set(uint8 Addr0, uint8 Addr1, uint8 Addr2, uint8 Addr3, uint16 Port)
 {
@@ -59,7 +59,7 @@ void FNetAddress4::Set(uint8 Addr0, uint8 Addr1, uint8 Addr2, uint8 Addr3, uint1
 
 // ----------------------------------------------------------------
 // Function:	Set
-// Description: Set address from hostname string
+// Description:	Set address from hostname string
 // ----------------------------------------------------------------
 bool FNetAddress4::Set(const FString& Hostname, uint16 Port)
 {
@@ -96,7 +96,7 @@ bool FNetAddress4::Set(const FString& Hostname, uint16 Port)
 
 // ----------------------------------------------------------------
 // Function:	GetAddress32
-// Description: Returns the full address as a 32-bit integer
+// Description:	Returns the full address as a 32-bit integer
 // ----------------------------------------------------------------
 uint32 FNetAddress4::GetAddress32() const
 {
@@ -108,7 +108,7 @@ uint32 FNetAddress4::GetAddress32() const
 
 // ----------------------------------------------------------------
 // Function:	ToString
-// Description: Returns the address as "x.y.z.w:port"
+// Description:	Returns the address as "x.y.z.w:port"
 // ----------------------------------------------------------------
 FString FNetAddress4::ToString() const
 {
@@ -118,7 +118,7 @@ FString FNetAddress4::ToString() const
 
 // ----------------------------------------------------------------
 // Function:	IsAny
-// Description: Returns true if this is the any address (0.0.0.0)
+// Description:	Returns true if this is the any address (0.0.0.0)
 // ----------------------------------------------------------------
 bool FNetAddress4::IsAny() const
 {
@@ -127,7 +127,7 @@ bool FNetAddress4::IsAny() const
 
 // ----------------------------------------------------------------
 // Function:	IsLoopback
-// Description: Returns true if this is the loopback address
+// Description:	Returns true if this is the loopback address
 // ----------------------------------------------------------------
 bool FNetAddress4::IsLoopback() const
 {
@@ -136,7 +136,7 @@ bool FNetAddress4::IsLoopback() const
 
 // ----------------------------------------------------------------
 // Function:	operator ==
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FNetAddress4::operator == (const FNetAddress4& Other) const
 {
@@ -149,7 +149,7 @@ bool FNetAddress4::operator == (const FNetAddress4& Other) const
 
 // ----------------------------------------------------------------
 // Function:	operator !=
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FNetAddress4::operator != (const FNetAddress4& Other) const
 {
@@ -158,7 +158,7 @@ bool FNetAddress4::operator != (const FNetAddress4& Other) const
 
 // ----------------------------------------------------------------
 // Function:	Loopback
-// Description: Returns 127.0.0.1 with specified port
+// Description:	Returns 127.0.0.1 with specified port
 // ----------------------------------------------------------------
 FNetAddress4 FNetAddress4::Loopback(uint16 Port)
 {
@@ -167,7 +167,7 @@ FNetAddress4 FNetAddress4::Loopback(uint16 Port)
 
 // ----------------------------------------------------------------
 // Function:	Any
-// Description: Returns 0.0.0.0 with specified port
+// Description:	Returns 0.0.0.0 with specified port
 // ----------------------------------------------------------------
 FNetAddress4 FNetAddress4::Any(uint16 Port)
 {
