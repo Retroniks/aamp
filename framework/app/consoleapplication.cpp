@@ -11,7 +11,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FConsoleApplication
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FConsoleApplication::FConsoleApplication()
 {
@@ -20,7 +20,7 @@ FConsoleApplication::FConsoleApplication()
 
 // ----------------------------------------------------------------
 // Function:	~FConsoleApplication
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FConsoleApplication::~FConsoleApplication()
 {
@@ -29,7 +29,7 @@ FConsoleApplication::~FConsoleApplication()
 
 // ----------------------------------------------------------------
 // Function:	Main
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FConsoleApplication::Main(int nArgs, const char** ppArgs)
 {
@@ -66,7 +66,7 @@ int FConsoleApplication::Main(int nArgs, const char** ppArgs)
 
 // ----------------------------------------------------------------
 // Function:	Initialize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FConsoleApplication::Initialize(int /*nArgs*/, const char** /*ppArgs*/)
 {
@@ -75,7 +75,7 @@ int FConsoleApplication::Initialize(int /*nArgs*/, const char** /*ppArgs*/)
 
 // ----------------------------------------------------------------
 // Function:	Finalize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FConsoleApplication::Finalize()
 {
@@ -84,7 +84,7 @@ void FConsoleApplication::Finalize()
 
 // ----------------------------------------------------------------
 // Function:	OnSystemMessage
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FConsoleApplication::OnSystemMessage(const FSystemMessage& Msg)
 {
@@ -107,7 +107,7 @@ void FConsoleApplication::OnSystemMessage(const FSystemMessage& Msg)
 
 // ----------------------------------------------------------------
 // Function:	Terminate
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FConsoleApplication::Terminate(int ExitCode)
 {
@@ -118,7 +118,7 @@ int FConsoleApplication::Terminate(int ExitCode)
 
 // ----------------------------------------------------------------
 // Function:	CreateInputDriver
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FConsoleApplication::CreateInputDriver()
 {
@@ -135,7 +135,7 @@ bool FConsoleApplication::CreateInputDriver()
 
 // ----------------------------------------------------------------
 // Function:	DestroyInputDriver
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FConsoleApplication::DestroyInputDriver()
 {

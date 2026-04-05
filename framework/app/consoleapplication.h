@@ -15,7 +15,7 @@ class FInputState;
 
 // ----------------------------------------------------------------
 // Class:		FAnsiColor
-// Description: ANSI color codes for text console applications
+// Description:	ANSI color codes for text console applications
 // ----------------------------------------------------------------
 enum class FAnsiColor
 {
@@ -39,7 +39,7 @@ enum class FAnsiColor
 
 // ----------------------------------------------------------------
 // Class:		FConsoleApplication
-// Description: Text console application base class
+// Description:	Text console application base class
 // ----------------------------------------------------------------
 class FConsoleApplication : public FSubsystem
 {

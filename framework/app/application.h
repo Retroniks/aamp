@@ -17,7 +17,7 @@ struct FWindowInfo;
 
 // ----------------------------------------------------------------
 // Class:		FApplication
-// Description: Graphical application base class
+// Description:	Graphical application base class
 // ----------------------------------------------------------------
 class FApplication : public FSubsystem
 {

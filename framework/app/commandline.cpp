@@ -8,7 +8,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FindCommandDeclIndex
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static int FindCommandDeclIndex(const FStaticString& Name, const FCommandLine::LCommandDeclaration* pDecls, int nDecls)
 {
@@ -23,7 +23,7 @@ static int FindCommandDeclIndex(const FStaticString& Name, const FCommandLine::L
 
 // ----------------------------------------------------------------
 // Function:	FindSwitchDecl
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static const FCommandLine::LSwitchDeclaration* FindSwitchDecl(const FStaticString& LongName, const FCommandLine::LSwitchDeclaration* pDecls, int nDecls)
 {
@@ -38,7 +38,7 @@ static const FCommandLine::LSwitchDeclaration* FindSwitchDecl(const FStaticStrin
 
 // ----------------------------------------------------------------
 // Function:	FindSwitchDecl
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static const FCommandLine::LSwitchDeclaration* FindSwitchDecl(char ShortName, const FCommandLine::LSwitchDeclaration* pDecls, int nDecls)
 {
@@ -53,7 +53,7 @@ static const FCommandLine::LSwitchDeclaration* FindSwitchDecl(char ShortName, co
 
 // ----------------------------------------------------------------
 // Function:	Parse
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FCommandLine::Parse(int nArgs, const char** ppArgs, const LDeclaration& Decl)
 {
@@ -165,7 +165,7 @@ bool FCommandLine::Parse(int nArgs, const char** ppArgs, const LDeclaration& Dec
 
 // ----------------------------------------------------------------
 // Function:	GetCommand
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FCommandLine::GetCommand(int iCommand, FArray<FStaticString>& rArguments) const
 {
@@ -180,7 +180,7 @@ int FCommandLine::GetCommand(int iCommand, FArray<FStaticString>& rArguments) co
 
 // ----------------------------------------------------------------
 // Function:	GetSwitch
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FCommandLine::GetSwitch(int iSwitchDecl, FString* pValue) const
 {
@@ -194,7 +194,7 @@ bool FCommandLine::GetSwitch(int iSwitchDecl, FString* pValue) const
 
 // ----------------------------------------------------------------
 // Function:	PrintHelp
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FCommandLine::PrintHelp()
 {

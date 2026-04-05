@@ -14,7 +14,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FApplication
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FApplication::FApplication()
 {
@@ -27,7 +27,7 @@ FApplication::FApplication()
 
 // ----------------------------------------------------------------
 // Function:	~FApplication
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FApplication::~FApplication()
 {
@@ -40,7 +40,7 @@ FApplication::~FApplication()
 
 // ----------------------------------------------------------------
 // Function:	Main
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FApplication::Main(int nArgs, const char** ppArgs)
 {
@@ -112,7 +112,7 @@ int FApplication::Main(int nArgs, const char** ppArgs)
 
 // ----------------------------------------------------------------
 // Function:	OnSystemMessage
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FApplication::OnSystemMessage(const FSystemMessage& Msg)
 {
@@ -127,7 +127,7 @@ void FApplication::OnSystemMessage(const FSystemMessage& Msg)
 
 // ----------------------------------------------------------------
 // Function:	Terminate
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FApplication::Terminate(int ExitCode)
 {
@@ -138,7 +138,7 @@ int FApplication::Terminate(int ExitCode)
 
 // ----------------------------------------------------------------
 // Function:	SetMaxFPS
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FApplication::SetMaxFPS(int FPS)
 {
@@ -150,7 +150,7 @@ void FApplication::SetMaxFPS(int FPS)
 
 // ----------------------------------------------------------------
 // Function:	GetInputState
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 const FInputState& FApplication::GetInputState() const
 {
@@ -160,7 +160,7 @@ const FInputState& FApplication::GetInputState() const
 
 // ----------------------------------------------------------------
 // Function:	CreateFileLogger
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FApplication::CreateFileLogger(const char* pExePath)
 {

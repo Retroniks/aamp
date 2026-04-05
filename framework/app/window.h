@@ -18,7 +18,7 @@ class FGpuContext;
 
 // ----------------------------------------------------------------
 // Struct:		FWindowFramebufferType
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 enum class FWindowFramebufferType {
 	// Hardware accelerated
@@ -29,7 +29,7 @@ enum class FWindowFramebufferType {
 
 // ----------------------------------------------------------------
 // Struct:		FWindowGpuContextInfo
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 struct FWindowGpuContextInfo
 {
@@ -43,7 +43,7 @@ struct FWindowGpuContextInfo
 
 // ----------------------------------------------------------------
 // Struct:		FWindowInfo
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 struct FWindowInfo
 {
@@ -74,7 +74,7 @@ struct FWindowInfo
 
 // ----------------------------------------------------------------
 // Class:		FWindowCallbacks
-// Description: N/a
+// Description:	N/a
 // ----------------------------------------------------------------
 class FWindowCallbacks : public FClass
 {
@@ -97,7 +97,7 @@ public:
 
 // ----------------------------------------------------------------
 // Class:		FWindow
-// Description: N/a
+// Description:	N/a
 // ----------------------------------------------------------------
 class FWindow : public FClass
 {
