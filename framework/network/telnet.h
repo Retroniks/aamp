@@ -13,7 +13,7 @@
 
 // ----------------------------------------------------------------
 // Enum:		ETelnetIACState
-// Description: Tracks IAC command sequence parsing across buffers
+// Description:	Tracks IAC command sequence parsing across buffers
 // ----------------------------------------------------------------
 enum class ETelnetIACState
 {
@@ -24,7 +24,7 @@ enum class ETelnetIACState
 
 // ----------------------------------------------------------------
 // Class:		FTelnetClient
-// Description: Telnet client for outgoing connections
+// Description:	Telnet client for outgoing connections
 // ----------------------------------------------------------------
 class FTelnetClient
 {
@@ -70,7 +70,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FTelnetServerClient
-// Description: Represents a connected client on the server side
+// Description:	Represents a connected client on the server side
 // ----------------------------------------------------------------
 class FTelnetServerClient
 {
@@ -106,7 +106,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FTelnetServerListener
-// Description: Callback interface for telnet server events
+// Description:	Callback interface for telnet server events
 // ----------------------------------------------------------------
 class FTelnetServerListener
 {
@@ -123,7 +123,7 @@ public:
 
 // ----------------------------------------------------------------
 // Class:		FTelnetServer
-// Description: Telnet server that can accept multiple clients
+// Description:	Telnet server that can accept multiple clients
 // ----------------------------------------------------------------
 class FTelnetServer
 {

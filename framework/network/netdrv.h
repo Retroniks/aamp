@@ -15,7 +15,7 @@ class FNetSocketUDP;
 
 // ----------------------------------------------------------------
 // Enum:		ENetSocketOption
-// Description: Socket option flags
+// Description:	Socket option flags
 // ----------------------------------------------------------------
 enum class ENetSocketOption
 {
@@ -30,7 +30,7 @@ enum class ENetSocketOption
 
 // ----------------------------------------------------------------
 // Enum:		ENetSocketState
-// Description: Current state of a socket
+// Description:	Current state of a socket
 // ----------------------------------------------------------------
 enum class ENetSocketState
 {
@@ -45,7 +45,7 @@ enum class ENetSocketState
 
 // ----------------------------------------------------------------
 // Enum:		ENetShutdownMode
-// Description: Controls which direction of a connection to shut down
+// Description:	Controls which direction of a connection to shut down
 // ----------------------------------------------------------------
 enum class ENetShutdownMode
 {
@@ -56,7 +56,7 @@ enum class ENetShutdownMode
 
 // ----------------------------------------------------------------
 // Enum:		ENetPollFlags
-// Description: Flags for polling socket readiness
+// Description:	Flags for polling socket readiness
 // ----------------------------------------------------------------
 enum ENetPollFlags
 {
@@ -67,7 +67,7 @@ enum ENetPollFlags
 
 // ----------------------------------------------------------------
 // Struct:		FNetPollEntry
-// Description: Entry for polling multiple sockets
+// Description:	Entry for polling multiple sockets
 // ----------------------------------------------------------------
 struct FNetPollEntry
 {
@@ -79,7 +79,7 @@ struct FNetPollEntry
 
 // ----------------------------------------------------------------
 // Class:		FNetAddress4
-// Description: IPv4 address
+// Description:	IPv4 address
 // ----------------------------------------------------------------
 class FNetAddress4
 {
@@ -129,7 +129,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FNetSocketUDP
-// Description: UDP socket
+// Description:	UDP socket
 // ----------------------------------------------------------------
 class FNetSocketUDP
 {
@@ -191,7 +191,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FNetSocketTCP
-// Description: TCP socket
+// Description:	TCP socket
 // ----------------------------------------------------------------
 class FNetSocketTCP
 {
@@ -265,7 +265,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FNetDriver
-// Description: Network device driver
+// Description:	Network device driver
 // ----------------------------------------------------------------
 class FNetDriver : public FDeviceDriver
 {
