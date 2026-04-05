@@ -17,7 +17,7 @@ inline constexpr int F_AUDIO_DEFAULT_RATE	= 0;
 
 // ----------------------------------------------------------------
 // Struct:		FAudioApiInfo
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 struct FAudioApiInfo
 {
@@ -29,7 +29,7 @@ struct FAudioApiInfo
 
 // ----------------------------------------------------------------
 // Struct:		FAudioInitInfo
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 struct FAudioInitInfo
 {
@@ -43,7 +43,7 @@ struct FAudioInitInfo
 
 // ----------------------------------------------------------------
 // Class:		FAudioDriver
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FAudioDriver : public FDeviceDriver
 {

@@ -8,7 +8,7 @@
 
 // ----------------------------------------------------------------
 // Function:	Reset
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_Chain::Reset(const FAudioMixInfo& Context)
 {
@@ -20,7 +20,7 @@ void FMixerDSP_Chain::Reset(const FAudioMixInfo& Context)
 
 // ----------------------------------------------------------------
 // Function:	Process
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_Chain::Process(const FAudioMixInfo& Context)
 {

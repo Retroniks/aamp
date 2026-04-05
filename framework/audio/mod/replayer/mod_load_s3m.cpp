@@ -44,7 +44,7 @@ enum
 
 // ----------------------------------------------------------------
 // Struct:		S3M_Header
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 struct S3M_Header
 {
@@ -69,7 +69,7 @@ struct S3M_Header
 
 // ----------------------------------------------------------------
 // Struct:		S3M_Sample
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 struct S3M_Sample
 {
@@ -91,7 +91,7 @@ struct S3M_Sample
 
 // ----------------------------------------------------------------
 // Function:	S3M_LoadInstrument
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static bool S3M_LoadInstrument(FReader& rStream, FModuleInstrument& rInstrument, FModuleInfo* pInfo)
 {
@@ -206,7 +206,7 @@ static bool S3M_LoadInstrument(FReader& rStream, FModuleInstrument& rInstrument,
 
 // ----------------------------------------------------------------
 // Function:	S3M_LoadPattern
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static bool S3M_LoadPattern(FReader& rStream, FModulePattern& rPattern, int aChannelMap[32], int nChannels)
 {
@@ -294,7 +294,7 @@ static bool S3M_LoadPattern(FReader& rStream, FModulePattern& rPattern, int aCha
 
 // ----------------------------------------------------------------
 // Function:	LoadS3M
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FModuleSong::LoadS3M(FReader& rStream, const FModulePreferences&, FModuleInfo* pModuleInfo)
 {

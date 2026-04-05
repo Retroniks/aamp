@@ -12,7 +12,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FModuleChannel_ST3
-// Description: Scream Tracker 3 emulation
+// Description:	Scream Tracker 3 emulation
 // ----------------------------------------------------------------
 class FModuleChannel_ST3 : public FModuleChannel
 {
@@ -62,7 +62,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	FModuleChannel_ST3
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	FModuleChannel_ST3()
 	{
@@ -94,7 +94,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	ResetPattern
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	virtual void ResetPattern(FModuleState*) override
 	{
@@ -106,7 +106,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	ProcessRow
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	virtual void ProcessRow(FModuleState* pState, const FModuleNote& Note) override
 	{
@@ -151,7 +151,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	HandleNewNote
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	int HandleNewNote()
 	{
@@ -217,7 +217,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	InitEffects
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void InitEffects(FModuleState* pState, int NotePeriod)
 	{
@@ -410,7 +410,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	ProcessEffects
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	virtual void ProcessEffects(FModuleState* pState) override
 	{
@@ -506,7 +506,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	ComputeFinalVolume
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	virtual void ComputeFinalVolume(int& rVolumeL, int& rVolumeR) const override
 	{
@@ -520,7 +520,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	ComputeFinalFrequency
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	virtual int ComputeFinalFrequency() const override
 	{
@@ -529,7 +529,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	ComputeFinalPeriod
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	int ComputeFinalPeriod() const
 	{
@@ -544,7 +544,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	ComputeNotePeriod
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	int ComputeNotePeriod(int Note, int C4Frequency) const
 	{
@@ -553,7 +553,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	ResetInstrument
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void ResetInstrument()
 	{
@@ -580,7 +580,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	SetPeriodWithLimit
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void SetPeriodWithLimit(int Period)
 	{
@@ -600,7 +600,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	InitArpeggio
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void InitArpeggio()
 	{
@@ -609,7 +609,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	UpdateArpeggio
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void UpdateArpeggio(int Tick)
 	{
@@ -637,7 +637,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	InitVolumeSlide
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void InitVolumeSlide()
 	{
@@ -648,7 +648,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	UpdateVolumeSlide
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	bool UpdateVolumeSlide(int Tick)
 	{
@@ -707,7 +707,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	InitPortaUp
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void InitPortaUp()
 	{
@@ -716,7 +716,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	UpdatePortaUp
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void UpdatePortaUp(int Tick)
 	{
@@ -750,7 +750,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	InitPortaDown
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void InitPortaDown()
 	{
@@ -759,7 +759,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	UpdatePortaDown
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void UpdatePortaDown(int Tick)
 	{
@@ -794,7 +794,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	InitTonePorta
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void InitTonePorta(int NotePeriod, int Speed)
 	{
@@ -817,7 +817,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	UpdateTonePorta
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void UpdateTonePorta()
 	{
@@ -834,7 +834,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	UpdateGlissando
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void UpdateGlissando()
 	{
@@ -869,7 +869,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	InitVibrato
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void InitVibrato(uint8 Param)
 	{
@@ -884,7 +884,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	UpdateVibrato
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void UpdateVibrato()
 	{
@@ -924,7 +924,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	UpdateFineVibrato
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void UpdateFineVibrato()
 	{
@@ -964,7 +964,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	UpdateTremolo
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void UpdateTremolo()
 	{
@@ -1006,7 +1006,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	UpdateTremor
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void UpdateTremor()
 	{
@@ -1032,7 +1032,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	UpdateRetrig
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void UpdateRetrig()
 	{
@@ -1109,7 +1109,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	DoNoteCut
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void DoNoteCut(int Delay, int CurrentTick)
 	{
@@ -1122,7 +1122,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	DoNoteDelay
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void DoNoteDelay(FModuleState* pState, int Delay)
 	{
@@ -1136,7 +1136,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	DoPatternRepeat
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void DoPatternRepeat(FModuleState* pState, int Count)
 	{
@@ -1171,7 +1171,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	IsTonePortamento
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	bool IsTonePortamento() const
 	{
@@ -1181,7 +1181,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	IsKeyOff
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	bool IsKeyOff() const
 	{

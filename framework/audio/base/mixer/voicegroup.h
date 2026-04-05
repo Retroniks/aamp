@@ -15,7 +15,7 @@ struct FAudioMixInfo;
 
 // ----------------------------------------------------------------
 // Class:		FVoiceGroupBase
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FVoiceGroupBase
 {
@@ -29,7 +29,7 @@ protected:
 
 // ----------------------------------------------------------------
 // Class:		FVoiceGroup
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 class FVoiceGroup : public FVoiceGroupBase
@@ -65,7 +65,7 @@ protected:
 
 // ----------------------------------------------------------------
 // Function:	FVoiceGroup
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 FVoiceGroup<T>::FVoiceGroup(const FAudioMixInfo& MixInfo, int nMaxVoices, FSubmixVoice& rSend)
@@ -82,7 +82,7 @@ FVoiceGroup<T>::FVoiceGroup(const FAudioMixInfo& MixInfo, int nMaxVoices, FSubmi
 
 // ----------------------------------------------------------------
 // Function:	~FVoiceGroup
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 FVoiceGroup<T>::~FVoiceGroup()
@@ -98,7 +98,7 @@ FVoiceGroup<T>::~FVoiceGroup()
 
 // ----------------------------------------------------------------
 // Function:	FindFreeVoice
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 T* FVoiceGroup<T>::FindFreeVoice()
@@ -114,7 +114,7 @@ T* FVoiceGroup<T>::FindFreeVoice()
 
 // ----------------------------------------------------------------
 // Function:	SetVolumeDB
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 void FVoiceGroup<T>::SetVolumeDB(fp32 dB)
@@ -124,7 +124,7 @@ void FVoiceGroup<T>::SetVolumeDB(fp32 dB)
 
 // ----------------------------------------------------------------
 // Function:	GetNumPlayingVoices
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 int FVoiceGroup<T>::GetNumPlayingVoices() const
@@ -142,7 +142,7 @@ int FVoiceGroup<T>::GetNumPlayingVoices() const
 
 // ----------------------------------------------------------------
 // Function:	Mix
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 void FVoiceGroup<T>::Mix(const FAudioMixInfo& Context, fp32 OuterVolume)

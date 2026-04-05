@@ -24,7 +24,7 @@ const FMixerDSP_Freeverb::LParameters FMixerDSP_Freeverb::ms_PresetPlate		= { 0.
 
 // ----------------------------------------------------------------
 // Function:	FMixerDSP_Freeverb
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FMixerDSP_Freeverb::FMixerDSP_Freeverb()
 	: m_CombFeedback(v128::Zero())
@@ -43,7 +43,7 @@ FMixerDSP_Freeverb::FMixerDSP_Freeverb()
 
 // ----------------------------------------------------------------
 // Function:	~FMixerDSP_Freeverb
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FMixerDSP_Freeverb::~FMixerDSP_Freeverb()
 {
@@ -67,7 +67,7 @@ void FMixerDSP_Freeverb::ApplyParameters(const LParameters& Parameters)
 
 // ----------------------------------------------------------------
 // Function:	RecalculateCoefficients
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_Freeverb::RecalculateCoefficients()
 {
@@ -85,7 +85,7 @@ void FMixerDSP_Freeverb::RecalculateCoefficients()
 
 // ----------------------------------------------------------------
 // Function:	Reset
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_Freeverb::Reset(const FAudioMixInfo& Context)
 {
@@ -99,7 +99,7 @@ void FMixerDSP_Freeverb::Reset(const FAudioMixInfo& Context)
 
 // ----------------------------------------------------------------
 // Function:	AllocateBuffers
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_Freeverb::AllocateBuffers()
 {
@@ -146,7 +146,7 @@ void FMixerDSP_Freeverb::AllocateBuffers()
 
 // ----------------------------------------------------------------
 // Function:	FreeBuffers
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_Freeverb::FreeBuffers()
 {
@@ -178,7 +178,7 @@ void FMixerDSP_Freeverb::FreeBuffers()
 
 // ----------------------------------------------------------------
 // Function:	ClearBuffers
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_Freeverb::ClearBuffers()
 {

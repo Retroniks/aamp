@@ -11,7 +11,7 @@ static constexpr float32 F_CHORUS_STEREO_PHASE = 0.25f;	// 90 degrees phase offs
 
 // ----------------------------------------------------------------
 // Function:	FMixerDSP_Chorus
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FMixerDSP_Chorus::FMixerDSP_Chorus()
 	: m_LFOPhaseIncrement(0.0f)
@@ -35,7 +35,7 @@ FMixerDSP_Chorus::FMixerDSP_Chorus()
 
 // ----------------------------------------------------------------
 // Function:	~FMixerDSP_Chorus
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FMixerDSP_Chorus::~FMixerDSP_Chorus()
 {
@@ -44,7 +44,7 @@ FMixerDSP_Chorus::~FMixerDSP_Chorus()
 
 // ----------------------------------------------------------------
 // Function:	ApplyParameters
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_Chorus::ApplyParameters(const LParameters& Parameters)
 {
@@ -81,7 +81,7 @@ void FMixerDSP_Chorus::ApplyParameters(const LParameters& Parameters)
 
 // ----------------------------------------------------------------
 // Function:	RecalculateLFO
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_Chorus::RecalculateLFO()
 {
@@ -91,7 +91,7 @@ void FMixerDSP_Chorus::RecalculateLFO()
 
 // ----------------------------------------------------------------
 // Function:	Reset
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_Chorus::Reset(const FAudioMixInfo& Context)
 {
@@ -114,7 +114,7 @@ void FMixerDSP_Chorus::Reset(const FAudioMixInfo& Context)
 
 // ----------------------------------------------------------------
 // Function:	AllocateBuffers
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_Chorus::AllocateBuffers()
 {
@@ -131,7 +131,7 @@ void FMixerDSP_Chorus::AllocateBuffers()
 
 // ----------------------------------------------------------------
 // Function:	FreeBuffers
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_Chorus::FreeBuffers()
 {
@@ -155,7 +155,7 @@ void FMixerDSP_Chorus::Process(const FAudioMixInfo& Context)
 	float32* F_RESTRICT pBuffer = Context.m_pBuffer;
 	const int nFrames = Context.m_nFrames;
 	const int nChannels = Context.m_nChannels;
-    const int DelayBufferSize = m_DelayBufferSize;
+	const int DelayBufferSize = m_DelayBufferSize;
 
 	F_ASSERT(nChannels >= 2 && DelayBufferSize > 0 && m_pDelayBuffers[0] != nullptr);
 
@@ -198,8 +198,8 @@ void FMixerDSP_Chorus::Process(const FAudioMixInfo& Context)
 				ReadPos0 += DelayBufferSize;
 
 			int ReadPos1 = ReadPos0 + 1;
-            if (ReadPos1 >= DelayBufferSize)
-                ReadPos1 = 0;
+			if (ReadPos1 >= DelayBufferSize)
+				ReadPos1 = 0;
 
 			// Read delayed sample with linear interpolation and mix
 			const float32 DelayedSample = FMath::Lerp(m_pDelayBuffers[iChannel][ReadPos0], m_pDelayBuffers[iChannel][ReadPos1], ReadFrac);

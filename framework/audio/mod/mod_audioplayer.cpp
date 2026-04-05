@@ -12,7 +12,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FModuleAudioPlayer
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FModuleAudioPlayer::FModuleAudioPlayer(FSubmixVoice& rSubmix) : m_pSubmix(&rSubmix)
 {
@@ -21,7 +21,7 @@ FModuleAudioPlayer::FModuleAudioPlayer(FSubmixVoice& rSubmix) : m_pSubmix(&rSubm
 
 // ----------------------------------------------------------------
 // Function:	~FModuleAudioPlayer
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FModuleAudioPlayer::~FModuleAudioPlayer()
 {
@@ -30,7 +30,7 @@ FModuleAudioPlayer::~FModuleAudioPlayer()
 
 // ----------------------------------------------------------------
 // Function:	Play
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FModuleAudioPlayer::Play(const FModuleSong* pModule)
 {
@@ -60,7 +60,7 @@ bool FModuleAudioPlayer::Play(const FModuleSong* pModule)
 
 // ----------------------------------------------------------------
 // Function:	Stop
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleAudioPlayer::Stop()
 {
@@ -74,7 +74,7 @@ void FModuleAudioPlayer::Stop()
 
 // ----------------------------------------------------------------
 // Function:	DumbSeek
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleAudioPlayer::DumbSeek(fp32 TargetPosition)
 {
@@ -125,7 +125,7 @@ void FModuleAudioPlayer::DumbSeek(fp32 TargetPosition)
 
 // ----------------------------------------------------------------
 // Function:	UpdateVisualization
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FModuleAudioPlayer::UpdateVisualization(uint64 SampleClock, FModuleVisFrame& rFrame)
 {
@@ -145,7 +145,7 @@ bool FModuleAudioPlayer::UpdateVisualization(uint64 SampleClock, FModuleVisFrame
 
 // ----------------------------------------------------------------
 // Function:	SetVolumeDB
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleAudioPlayer::SetVolumeDB(float dB)
 {
@@ -159,7 +159,7 @@ void FModuleAudioPlayer::SetVolumeDB(float dB)
 
 // ----------------------------------------------------------------
 // Function:	SetMono
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleAudioPlayer::SetMono(bool bMono)
 {
@@ -170,7 +170,7 @@ void FModuleAudioPlayer::SetMono(bool bMono)
 
 // ----------------------------------------------------------------
 // Function:	SetVisualize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleAudioPlayer::SetVisualize(bool bVisualize)
 {
@@ -186,7 +186,7 @@ void FModuleAudioPlayer::SetVisualize(bool bVisualize)
 
 // ----------------------------------------------------------------
 // Function:	SetLoopMode
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleAudioPlayer::SetLoopMode(FModuleLoopMode LoopMode)
 {
@@ -197,7 +197,7 @@ void FModuleAudioPlayer::SetLoopMode(FModuleLoopMode LoopMode)
 
 // ----------------------------------------------------------------
 // Function:	SetChannelMute
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleAudioPlayer::SetChannelMute(int iChannel, bool bMute)
 {
@@ -208,7 +208,7 @@ void FModuleAudioPlayer::SetChannelMute(int iChannel, bool bMute)
 
 // ----------------------------------------------------------------
 // Function:	SetInterpolation
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleAudioPlayer::SetInterpolation(bool bInterpolation)
 {
@@ -221,7 +221,7 @@ void FModuleAudioPlayer::SetInterpolation(bool bInterpolation)
 
 // ----------------------------------------------------------------
 // Function:	RenderFrame
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleAudioPlayer::RenderFrame(uint64 SampleClock, bool bSeek)
 {
@@ -342,7 +342,7 @@ void FModuleAudioPlayer::RenderFrame(uint64 SampleClock, bool bSeek)
 
 // ----------------------------------------------------------------
 // Function:	ClearVisualizationData
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleAudioPlayer::ClearVisualizationData()
 {
@@ -354,7 +354,7 @@ void FModuleAudioPlayer::ClearVisualizationData()
 
 // ----------------------------------------------------------------
 // Function:	ProduceVisualizationData
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleAudioPlayer::ProduceVisualizationData(uint64 SampleClock)
 {

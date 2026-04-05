@@ -12,7 +12,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FSubmixVoice
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FSubmixVoice::FSubmixVoice(FAudioMixer* pMixer) : m_pMixer(pMixer)
 {
@@ -20,7 +20,7 @@ FSubmixVoice::FSubmixVoice(FAudioMixer* pMixer) : m_pMixer(pMixer)
 
 // ----------------------------------------------------------------
 // Function:	~FSubmixVoice
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FSubmixVoice::~FSubmixVoice()
 {
@@ -30,7 +30,7 @@ FSubmixVoice::~FSubmixVoice()
 
 // ----------------------------------------------------------------
 // Function:	CreateSubmixVoice
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FUniquePtr<FSubmixVoice> FSubmixVoice::CreateSubmixVoice()
 {
@@ -41,7 +41,7 @@ FUniquePtr<FSubmixVoice> FSubmixVoice::CreateSubmixVoice()
 
 // ----------------------------------------------------------------
 // Function:	SetPreVolumeDB
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSubmixVoice::SetPreVolumeDB(fp32 dB)
 {
@@ -50,7 +50,7 @@ void FSubmixVoice::SetPreVolumeDB(fp32 dB)
 
 // ----------------------------------------------------------------
 // Function:	SetPostVolumeDB
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSubmixVoice::SetPostVolumeDB(fp32 dB)
 {
@@ -59,7 +59,7 @@ void FSubmixVoice::SetPostVolumeDB(fp32 dB)
 
 // ----------------------------------------------------------------
 // Function:	SetEnabled
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSubmixVoice::SetEnabled(bool bEnabled)
 {
@@ -68,7 +68,7 @@ void FSubmixVoice::SetEnabled(bool bEnabled)
 
 // ----------------------------------------------------------------
 // Function:	SetMusicCallback
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSubmixVoice::SetMusicCallback(FMusicCallback* pCallback)
 {
@@ -79,7 +79,7 @@ void FSubmixVoice::SetMusicCallback(FMusicCallback* pCallback)
 
 // ----------------------------------------------------------------
 // Function:	SetDSP
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSubmixVoice::SetDSP(const FSharedPtr<FMixerDSP>& DSP)
 {
@@ -89,7 +89,7 @@ void FSubmixVoice::SetDSP(const FSharedPtr<FMixerDSP>& DSP)
 
 // ----------------------------------------------------------------
 // Function:	GetDSP
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FSharedPtr<FMixerDSP> FSubmixVoice::GetDSP() const
 {
@@ -99,7 +99,7 @@ FSharedPtr<FMixerDSP> FSubmixVoice::GetDSP() const
 
 // ----------------------------------------------------------------
 // Function:	Mix
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSubmixVoice::Mix(const FAudioMixInfo& Context, bool bMasterSubmix)
 {
@@ -220,7 +220,7 @@ void FSubmixVoice::Mix(const FAudioMixInfo& Context, bool bMasterSubmix)
 
 // ----------------------------------------------------------------
 // Function:	MixVoices
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSubmixVoice::MixVoices(const FAudioMixInfo& Context)
 {
@@ -231,7 +231,7 @@ void FSubmixVoice::MixVoices(const FAudioMixInfo& Context)
 
 // ----------------------------------------------------------------
 // Function:	MixVoices
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSubmixVoice::MixVoices(FAudioMixInfo& rContext, uint nFrames)
 {
@@ -247,7 +247,7 @@ void FSubmixVoice::MixVoices(FAudioMixInfo& rContext, uint nFrames)
 
 // ----------------------------------------------------------------
 // Function:	Add
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSubmixVoice::Add(FVoiceGroupBase* pVoiceGroup)
 {
@@ -258,7 +258,7 @@ void FSubmixVoice::Add(FVoiceGroupBase* pVoiceGroup)
 
 // ----------------------------------------------------------------
 // Function:	Add
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSubmixVoice::Add(FSubmixVoice* pSubmixVoice)
 {
@@ -269,7 +269,7 @@ void FSubmixVoice::Add(FSubmixVoice* pSubmixVoice)
 
 // ----------------------------------------------------------------
 // Function:	Remove
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSubmixVoice::Remove(FVoiceGroupBase* pVoiceGroup)
 {
@@ -279,7 +279,7 @@ void FSubmixVoice::Remove(FVoiceGroupBase* pVoiceGroup)
 
 // ----------------------------------------------------------------
 // Function:	Remove
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSubmixVoice::Remove(FSubmixVoice* pSubmixVoice)
 {

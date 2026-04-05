@@ -28,7 +28,7 @@ const auto F_MIXER_RAMP_DURATION = 170.0f;
 
 // ----------------------------------------------------------------
 // Function:	SampleMonoWaveform
-// Description: Sample a mono waveform
+// Description:	Sample a mono waveform
 // ----------------------------------------------------------------
 F_INLINE fp32 SampleMonoWaveform(const int16* pData, const int64 Position)
 {
@@ -37,7 +37,7 @@ F_INLINE fp32 SampleMonoWaveform(const int16* pData, const int64 Position)
 
 // ----------------------------------------------------------------
 // Function:	SampleMonoWaveformCubic
-// Description: Sample a mono waveform with cubic interpolation
+// Description:	Sample a mono waveform with cubic interpolation
 // ----------------------------------------------------------------
 F_INLINE fp32 SampleMonoWaveformCubic(const int16* pData, const int64 Position)
 {
@@ -65,7 +65,7 @@ F_INLINE fp32 SampleMonoWaveformCubic(const int16* pData, const int64 Position)
 
 // ----------------------------------------------------------------
 // Function:	RampVolume
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 F_INLINE void RampVolume(fp32& rCurrent, fp32 Target, fp32 Speed)
 {
@@ -77,7 +77,7 @@ F_INLINE void RampVolume(fp32& rCurrent, fp32 Target, fp32 Speed)
 
 // ----------------------------------------------------------------
 // Function:	StepLoopNone
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 F_INLINE void StepLoopNone(int64& rPosition, uint8& rFlags, const int64 Speed, const int64 WaveformEnd)
 {
@@ -89,7 +89,7 @@ F_INLINE void StepLoopNone(int64& rPosition, uint8& rFlags, const int64 Speed, c
 
 // ----------------------------------------------------------------
 // Function:	StepLoopForward
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 F_INLINE void StepLoopForward(int64& rPosition, const int64 Speed, const int64& LoopStart, const int64& LoopEnd)
 {
@@ -101,7 +101,7 @@ F_INLINE void StepLoopForward(int64& rPosition, const int64 Speed, const int64& 
 
 // ----------------------------------------------------------------
 // Function:	StepLoopBidirectional
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 F_INLINE void StepLoopBidirectional(int64& rPosition, uint8& rFlags, const int64 Speed, const int64& LoopStart, const int64& LoopEnd)
 {
@@ -154,7 +154,7 @@ F_INLINE void StepLoopBidirectional(int64& rPosition, uint8& rFlags, const int64
 
 // ----------------------------------------------------------------
 // Function:	Start
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FModuleVoice::Start(uint SampleOffset)
 {
@@ -182,7 +182,7 @@ bool FModuleVoice::Start(uint SampleOffset)
 
 // ----------------------------------------------------------------
 // Function:	Stop
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FModuleVoice::Stop()
 {
@@ -207,7 +207,7 @@ bool FModuleVoice::Stop()
 
 // ----------------------------------------------------------------
 // Function:	Resume
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FModuleVoice::Resume()
 {
@@ -227,7 +227,7 @@ bool FModuleVoice::Resume()
 
 // ----------------------------------------------------------------
 // Function:	SetWaveform
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleVoice::SetWaveform(const FModuleWaveform* pWaveform)
 {
@@ -239,7 +239,7 @@ void FModuleVoice::SetWaveform(const FModuleWaveform* pWaveform)
 
 // ----------------------------------------------------------------
 // Function:	SetInterpolation
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleVoice::SetInterpolation(bool bInterpolation)
 {
@@ -248,7 +248,7 @@ void FModuleVoice::SetInterpolation(bool bInterpolation)
 
 // ----------------------------------------------------------------
 // Function:	IsPlaying
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FModuleVoice::IsPlaying() const
 {
@@ -257,7 +257,7 @@ bool FModuleVoice::IsPlaying() const
 
 // ----------------------------------------------------------------
 // Function:	Reset
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleVoice::Reset(const FAudioMixInfo&)
 {
@@ -265,7 +265,7 @@ void FModuleVoice::Reset(const FAudioMixInfo&)
 
 // ----------------------------------------------------------------
 // Function:	Mix
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleVoice::Mix(const FAudioMixInfo& MixInfo, fp32 OuterVolume)
 {

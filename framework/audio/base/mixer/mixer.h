@@ -24,7 +24,7 @@ const int F_AUDIO_MIXER_SAMPLE_RATE_RCP_BITS = 32;
 
 // ----------------------------------------------------------------
 // Class:		FAudioMixInfo
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 struct FAudioMixInfo
 {
@@ -41,7 +41,7 @@ struct FAudioMixInfo
 
 // ----------------------------------------------------------------
 // Class:		FAudioMixer
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FAudioMixer
 {
@@ -92,7 +92,7 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	SetClipDetection
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 F_INLINE void FAudioMixer::SetClipDetection(bool bEnabled)
 {
@@ -102,7 +102,7 @@ F_INLINE void FAudioMixer::SetClipDetection(bool bEnabled)
 
 // ----------------------------------------------------------------
 // Function:	ReadClipStatus
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 F_INLINE bool FAudioMixer::ReadClipStatus()
 {
@@ -111,7 +111,7 @@ F_INLINE bool FAudioMixer::ReadClipStatus()
 
 // ----------------------------------------------------------------
 // Function:	CreateDSP
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, typename... TArgs>
 FSharedPtr<FMixerDSP> FAudioMixer::CreateDSP(TArgs&&... Args)

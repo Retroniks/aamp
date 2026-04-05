@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Struct:		FModuleNote
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 struct FModuleNote
 {
@@ -33,7 +33,7 @@ struct FModuleNote
 
 // ----------------------------------------------------------------
 // Class:		FModulePattern
-// Description: Only stores non-empty notes
+// Description:	Only stores non-empty notes
 // ----------------------------------------------------------------
 class FModulePattern
 {

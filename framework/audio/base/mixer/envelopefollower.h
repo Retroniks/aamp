@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FEnvelopeFollower
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FEnvelopeFollower
 {

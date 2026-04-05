@@ -11,7 +11,7 @@
 
 // ----------------------------------------------------------------
 // Function:	Reset
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_MonoDownmix::Reset(const FAudioMixInfo&)
 {
@@ -19,7 +19,7 @@ void FMixerDSP_MonoDownmix::Reset(const FAudioMixInfo&)
 
 // ----------------------------------------------------------------
 // Function:	ProcessAny
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static void ProcessAny(float32* pMixBuffer, int nFrames, int nChannels, uint32 nChannelMask, float32 Gain)
 {
@@ -43,7 +43,7 @@ static void ProcessAny(float32* pMixBuffer, int nFrames, int nChannels, uint32 n
 
 // ----------------------------------------------------------------
 // Function:	Process2
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static void Process2(float32* pMixBuffer, int nFrames, uint32 nChannelMask, float32 Gain)
 {
@@ -85,7 +85,7 @@ static void Process2(float32* pMixBuffer, int nFrames, uint32 nChannelMask, floa
 
 // ----------------------------------------------------------------
 // Function:	Process6
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static void Process6(float32* pMixBuffer, int nFrames, uint32 nChannelMask, float32 Gain)
 {
@@ -151,7 +151,7 @@ static void Process6(float32* pMixBuffer, int nFrames, uint32 nChannelMask, floa
 
 // ----------------------------------------------------------------
 // Function:	Process8
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static void Process8(float32* pMixBuffer, int nFrames, uint32 nChannelMask, float32 Gain)
 {

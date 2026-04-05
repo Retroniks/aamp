@@ -17,7 +17,7 @@ class FReader;
 
 // ----------------------------------------------------------------
 // Class:		FModuleInfo
-// Description: Optional module information
+// Description:	Optional module information
 // ----------------------------------------------------------------
 struct FModuleInfo
 {
@@ -30,7 +30,7 @@ struct FModuleInfo
 
 // ----------------------------------------------------------------
 // Class:		FModulePreferences
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 struct FModulePreferences
 {
@@ -42,7 +42,7 @@ struct FModulePreferences
 
 // ----------------------------------------------------------------
 // Class:		FModuleSong
-// Description: Mod container object
+// Description:	Mod container object
 // ----------------------------------------------------------------
 class FModuleSong : public FClass
 {

@@ -8,7 +8,7 @@
 
 // ----------------------------------------------------------------
 // Function:	IsEmpty
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FModuleNote::IsEmpty() const
 {
@@ -19,7 +19,7 @@ bool FModuleNote::IsEmpty() const
 
 // ----------------------------------------------------------------
 // Function:	FModulePattern
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FModulePattern::FModulePattern() : m_nRows(0)
 {
@@ -27,7 +27,7 @@ FModulePattern::FModulePattern() : m_nRows(0)
 
 // ----------------------------------------------------------------
 // Function:	~FModulePattern
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FModulePattern::~FModulePattern()
 {
@@ -35,7 +35,7 @@ FModulePattern::~FModulePattern()
 
 // ----------------------------------------------------------------
 // Function:	Construct
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModulePattern::Construct(const FArray<FModuleNote>& Notes, int nRows)
 {
@@ -45,7 +45,7 @@ void FModulePattern::Construct(const FArray<FModuleNote>& Notes, int nRows)
 
 // ----------------------------------------------------------------
 // Function:	ConstructEmpty
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModulePattern::ConstructEmpty(int nRows)
 {
@@ -55,7 +55,7 @@ void FModulePattern::ConstructEmpty(int nRows)
 
 // ----------------------------------------------------------------
 // Function:	GetNote
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 const FModuleNote& FModulePattern::GetNote(int Index, int& rCachedIndex) const
 {

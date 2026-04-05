@@ -36,7 +36,7 @@ enum
 
 // ----------------------------------------------------------------
 // Struct:		XM_Header
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 struct XM_Header
 {
@@ -58,7 +58,7 @@ struct XM_Header
 
 // ----------------------------------------------------------------
 // Struct:		XM_Sample
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 struct XM_Sample
 {
@@ -76,7 +76,7 @@ struct XM_Sample
 
 // ----------------------------------------------------------------
 // Struct:		XM_EnvelopePoint
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 struct XM_EnvelopePoint
 {
@@ -86,7 +86,7 @@ struct XM_EnvelopePoint
 
 // ----------------------------------------------------------------
 // Struct:		XM_Instrument
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 struct XM_Instrument
 {
@@ -124,7 +124,7 @@ struct XM_Instrument
 
 // ----------------------------------------------------------------
 // Function:	XM_ComputeEnvelopeTable
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static bool XM_ComputeEnvelopeTable(int nPoints, XM_EnvelopePoint pPoints[12], uint16& rTableSize, uint8 *&pTable)
 {
@@ -193,7 +193,7 @@ static bool XM_ComputeEnvelopeTable(int nPoints, XM_EnvelopePoint pPoints[12], u
 
 // ----------------------------------------------------------------
 // Function:	XM_LoadPattern
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static bool XM_LoadPattern(FReader& rStream, FModulePattern& rPattern, int nChannels)
 {
@@ -285,7 +285,7 @@ static bool XM_LoadPattern(FReader& rStream, FModulePattern& rPattern, int nChan
 
 // ----------------------------------------------------------------
 // Function:	XM_LoadInstrument
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static bool XM_LoadInstrument(FReader& rStream, FModuleInstrument& rInstrument, FModuleInfo* pInfo)
 {
@@ -556,7 +556,7 @@ static bool XM_LoadInstrument(FReader& rStream, FModuleInstrument& rInstrument, 
 
 // ----------------------------------------------------------------
 // Function:	LoadXM
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FModuleSong::LoadXM(FReader& rStream, const FModulePreferences&, FModuleInfo* pModuleInfo)
 {

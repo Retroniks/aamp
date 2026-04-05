@@ -19,7 +19,7 @@ static constexpr float32 RELATIVE_GATE_OFFSET = -10.0f;
 
 // ----------------------------------------------------------------
 // Function:	FMixerDSP_LoudnessMeter
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FMixerDSP_LoudnessMeter::FMixerDSP_LoudnessMeter()
 {
@@ -31,7 +31,7 @@ FMixerDSP_LoudnessMeter::FMixerDSP_LoudnessMeter()
 
 // ----------------------------------------------------------------
 // Function:	Reset
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_LoudnessMeter::Reset(const FAudioMixInfo& Context)
 {
@@ -50,7 +50,7 @@ void FMixerDSP_LoudnessMeter::Reset(const FAudioMixInfo& Context)
 
 // ----------------------------------------------------------------
 // Function:	ResetIntegrated
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_LoudnessMeter::ResetIntegrated()
 {
@@ -76,7 +76,7 @@ void FMixerDSP_LoudnessMeter::ResetIntegrated()
 
 // ----------------------------------------------------------------
 // Function:	Process
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_LoudnessMeter::Process(const FAudioMixInfo& Context)
 {
@@ -92,8 +92,7 @@ void FMixerDSP_LoudnessMeter::Process(const FAudioMixInfo& Context)
 		for (int Ch = 0; Ch < nChannels; Ch++)
 		{
 			const float32 X = pBuffer[Frame * nChannels + Ch];
-			const float32 Y = RunBiquad(m_aStage2[Ch], m_Stage2Coeffs,
-			                  RunBiquad(m_aStage1[Ch], m_Stage1Coeffs, X));
+			const float32 Y = RunBiquad(m_aStage2[Ch], m_Stage2Coeffs, RunBiquad(m_aStage1[Ch], m_Stage1Coeffs, X));
 			m_aBlockEnergy[Ch] += Y * Y;
 		}
 
@@ -105,12 +104,11 @@ void FMixerDSP_LoudnessMeter::Process(const FAudioMixInfo& Context)
 
 // ----------------------------------------------------------------
 // Function:	RunBiquad
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 float32 FMixerDSP_LoudnessMeter::RunBiquad(LBiquadState& rState, const LBiquadCoeffs& Coeffs, float32 X)
 {
-	const float32 Y = Coeffs.b[0] * X + Coeffs.b[1] * rState.x[0] + Coeffs.b[2] * rState.x[1]
-	                                   - Coeffs.a[0] * rState.y[0] - Coeffs.a[1] * rState.y[1];
+	const float32 Y = Coeffs.b[0] * X + Coeffs.b[1] * rState.x[0] + Coeffs.b[2] * rState.x[1] - Coeffs.a[0] * rState.y[0] - Coeffs.a[1] * rState.y[1];
 	rState.x[1] = rState.x[0]; rState.x[0] = X;
 	rState.y[1] = rState.y[0]; rState.y[0] = Y;
 	return Y;
@@ -118,7 +116,7 @@ float32 FMixerDSP_LoudnessMeter::RunBiquad(LBiquadState& rState, const LBiquadCo
 
 // ----------------------------------------------------------------
 // Function:	OnBlockComplete
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_LoudnessMeter::OnBlockComplete(uint32 nChannels)
 {
@@ -158,7 +156,7 @@ void FMixerDSP_LoudnessMeter::OnBlockComplete(uint32 nChannels)
 
 // ----------------------------------------------------------------
 // Function:	AverageRingPower
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 float32 FMixerDSP_LoudnessMeter::AverageRingPower(int nBlocks, float32 PowerGate) const
 {
@@ -186,7 +184,7 @@ float32 FMixerDSP_LoudnessMeter::AverageRingPower(int nBlocks, float32 PowerGate
 
 // ----------------------------------------------------------------
 // Function:	ComputeIntegratedLUFS
-// Description: Two-pass gated loudness per EBU R128
+// Description:	Two-pass gated loudness per EBU R128
 // ----------------------------------------------------------------
 float32 FMixerDSP_LoudnessMeter::ComputeIntegratedLUFS() const
 {
@@ -236,7 +234,7 @@ float32 FMixerDSP_LoudnessMeter::ComputeIntegratedLUFS() const
 
 // ----------------------------------------------------------------
 // Function:	PowerToLUFS
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 float32 FMixerDSP_LoudnessMeter::PowerToLUFS(float32 Power)
 {
@@ -248,7 +246,7 @@ float32 FMixerDSP_LoudnessMeter::PowerToLUFS(float32 Power)
 
 // ----------------------------------------------------------------
 // Function:	CalculateKWeightingCoeffs
-// Description: Computes K-weighting biquad coefficients per ITU-R BS.1770-4
+// Description:	Computes K-weighting biquad coefficients per ITU-R BS.1770-4
 // ----------------------------------------------------------------
 void FMixerDSP_LoudnessMeter::CalculateKWeightingCoeffs(uint32 SampleRate)
 {

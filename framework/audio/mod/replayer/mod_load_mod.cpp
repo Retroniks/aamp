@@ -11,7 +11,7 @@
 
 // ----------------------------------------------------------------
 // Struct:		MOD_Sample
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 struct MOD_Sample
 {
@@ -25,7 +25,7 @@ struct MOD_Sample
 
 // ----------------------------------------------------------------
 // Function:	MOD_Identify
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static bool MOD_Identify(const char aSignature[4], int& rnSamples, int& rnChannels, FModuleSong::LTracker& rTrackerEmulation)
 {
@@ -114,7 +114,7 @@ static bool MOD_Identify(const char aSignature[4], int& rnSamples, int& rnChanne
 
 // ----------------------------------------------------------------
 // Function:	MOD_LoadSample
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static bool MOD_LoadSample(FReader& rStream, FModuleInstrument& rInstrument, FModuleInfo* pInfo)
 {
@@ -167,7 +167,7 @@ static bool MOD_LoadSample(FReader& rStream, FModuleInstrument& rInstrument, FMo
 
 // ----------------------------------------------------------------
 // Function:	MOD_LoadPattern
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static bool MOD_LoadPattern(FReader& rStream, FModulePattern& rPattern, int NumChannels, int PlaybackMode)
 {
@@ -236,7 +236,7 @@ static bool MOD_LoadPattern(FReader& rStream, FModulePattern& rPattern, int NumC
 
 // ----------------------------------------------------------------
 // Function:	LoadMOD
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FModuleSong::LoadMOD(FReader& rStream, const FModulePreferences& Preferences, FModuleInfo* pModuleInfo)
 {

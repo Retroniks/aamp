@@ -17,7 +17,7 @@ enum
 
 // ----------------------------------------------------------------
 // Struct:		MTM_Header
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 struct MTM_Header
 {
@@ -37,7 +37,7 @@ struct MTM_Header
 
 // ----------------------------------------------------------------
 // Struct:		MTM_Sample
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 struct MTM_Sample
 {
@@ -52,7 +52,7 @@ struct MTM_Sample
 
 // ----------------------------------------------------------------
 // Struct:		MTM_Track
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 struct MTM_Track
 {
@@ -61,7 +61,7 @@ struct MTM_Track
 
 // ----------------------------------------------------------------
 // Function:	MTM_LoadSample
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static bool MTM_LoadSample(FReader& rStream, FModuleInstrument& rInstrument, bool& rb16Bit, FModuleInfo* pInfo)
 {
@@ -120,7 +120,7 @@ static bool MTM_LoadSample(FReader& rStream, FModuleInstrument& rInstrument, boo
 
 // ----------------------------------------------------------------
 // Function:	MTM_LoadPattern
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static bool MTM_LoadPattern(FReader& rStream, FModulePattern& rPattern, const FFixedArray<MTM_Track>& Tracks, int nChannels)
 {
@@ -166,7 +166,7 @@ static bool MTM_LoadPattern(FReader& rStream, FModulePattern& rPattern, const FF
 
 // ----------------------------------------------------------------
 // Function:	LoadMTM
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FModuleSong::LoadMTM(FReader& rStream, const FModulePreferences&, FModuleInfo* pModuleInfo)
 {

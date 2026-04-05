@@ -9,7 +9,7 @@
 
 // ----------------------------------------------------------------
 // Function:	Initialize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FEnvelope::Initialize(int SampleRate, float32 Time)
 {

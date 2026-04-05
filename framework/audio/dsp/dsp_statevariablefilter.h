@@ -12,7 +12,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FMixerDSP_StateFilter
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FMixerDSP_StateVariableFilter : public FMixerDSP
 {

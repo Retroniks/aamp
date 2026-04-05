@@ -9,7 +9,7 @@
 
 // ----------------------------------------------------------------
 // Function:	GetNoteFromAmigaPeriod
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FModuleUtil::GetNoteFromAmigaPeriod(int Period)
 {
@@ -18,7 +18,7 @@ int FModuleUtil::GetNoteFromAmigaPeriod(int Period)
 
 // ----------------------------------------------------------------
 // Function:	RaiseAmigaPeriod
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FModuleUtil::RaiseAmigaPeriod(int Period, int HalfNotes)
 {

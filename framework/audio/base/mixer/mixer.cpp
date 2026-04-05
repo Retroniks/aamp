@@ -12,7 +12,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FAudioMixer
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FAudioMixer::FAudioMixer()
 {
@@ -22,7 +22,7 @@ FAudioMixer::FAudioMixer()
 
 // ----------------------------------------------------------------
 // Function:	~FAudioMixer
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FAudioMixer::~FAudioMixer()
 {
@@ -30,7 +30,7 @@ FAudioMixer::~FAudioMixer()
 
 // ----------------------------------------------------------------
 // Function:	Initialize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FAudioMixer::Initialize(uint nChannels, uint SampleRate)
 {
@@ -54,7 +54,7 @@ void FAudioMixer::Initialize(uint nChannels, uint SampleRate)
 
 // ----------------------------------------------------------------
 // Function:	Mix
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FAudioMixer::Mix(fp32* pBuffer, uint nFrames, bool bSilenceBuffer)
 {
@@ -87,7 +87,7 @@ void FAudioMixer::Mix(fp32* pBuffer, uint nFrames, bool bSilenceBuffer)
 
 // ----------------------------------------------------------------
 // Function:	UpdateSampleClock
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FAudioMixer::UpdateSampleClock(uint nFrames)
 {
@@ -103,7 +103,7 @@ void FAudioMixer::UpdateSampleClock(uint nFrames)
 
 // ----------------------------------------------------------------
 // Function:	ResetSampleClock
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FAudioMixer::ResetSampleClock()
 {
@@ -112,7 +112,7 @@ void FAudioMixer::ResetSampleClock()
 
 // ----------------------------------------------------------------
 // Function:	GetSampleClock
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 uint64 FAudioMixer::GetSampleClock() const
 {
@@ -127,7 +127,7 @@ uint64 FAudioMixer::GetSampleClock() const
 
 // ----------------------------------------------------------------
 // Function:	GetSampleClockSeconds
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FDuration FAudioMixer::GetSampleClockSeconds() const
 {
@@ -136,7 +136,7 @@ FDuration FAudioMixer::GetSampleClockSeconds() const
 
 // ----------------------------------------------------------------
 // Function:	ClipBuffer
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FAudioMixer::ClipBuffer(fp32* pBuffer, uint nSamples)
 {
@@ -226,7 +226,7 @@ void FAudioMixer::ClipBuffer(fp32* pBuffer, uint nSamples)
 
 // ----------------------------------------------------------------
 // Function:	PurgeWeakPointers
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FAudioMixer::PurgeWeakPointers()
 {

@@ -21,7 +21,7 @@ const FMixerDSP_FDNReverb::LParameters FMixerDSP_FDNReverb::ms_PresetPlate		= { 
 
 // ----------------------------------------------------------------
 // Function:	FMixerDSP_FDNReverb
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FMixerDSP_FDNReverb::FMixerDSP_FDNReverb()
 	: m_DampState(v128::Zero())
@@ -49,7 +49,7 @@ FMixerDSP_FDNReverb::FMixerDSP_FDNReverb()
 
 // ----------------------------------------------------------------
 // Function:	~FMixerDSP_FDNReverb
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FMixerDSP_FDNReverb::~FMixerDSP_FDNReverb()
 {
@@ -126,7 +126,7 @@ void FMixerDSP_FDNReverb::RecalculateCoefficients()
 
 // ----------------------------------------------------------------
 // Function:	Reset
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_FDNReverb::Reset(const FAudioMixInfo& Context)
 {
@@ -140,7 +140,7 @@ void FMixerDSP_FDNReverb::Reset(const FAudioMixInfo& Context)
 
 // ----------------------------------------------------------------
 // Function:	AllocateBuffers
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_FDNReverb::AllocateBuffers()
 {
@@ -179,7 +179,7 @@ void FMixerDSP_FDNReverb::AllocateBuffers()
 
 // ----------------------------------------------------------------
 // Function:	FreeBuffers
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_FDNReverb::FreeBuffers()
 {
@@ -207,7 +207,7 @@ void FMixerDSP_FDNReverb::FreeBuffers()
 
 // ----------------------------------------------------------------
 // Function:	ClearBuffers
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_FDNReverb::ClearBuffers()
 {
@@ -224,10 +224,10 @@ void FMixerDSP_FDNReverb::ClearBuffers()
 // Function:	HadamardMix
 // Description:	4x4 Hadamard matrix multiply using only v128 adds
 //				and subs (no multiplies). The Hadamard matrix H4 is:
-//				  [+1 +1 +1 +1]
-//				  [+1 -1 +1 -1]   * 0.5
-//				  [+1 +1 -1 -1]
-//				  [+1 -1 -1 +1]
+//				[+1 +1 +1 +1]
+//				[+1 -1 +1 -1] * 0.5
+//				[+1 +1 -1 -1]
+//				[+1 -1 -1 +1]
 //				Implemented via two butterfly stages of adds/subs,
 //				followed by a normalization multiply.
 // ----------------------------------------------------------------
@@ -246,8 +246,8 @@ static F_INLINE v128 HadamardMix(v128 v)
 	//   [a+c, b+d, a-c, b-d]
 	const v128 vLo = v128::Shuffle1<0, 1, 0, 1>(vS1);	// [a, b, a, b]
 	const v128 vHi = v128::Shuffle1<2, 3, 2, 3>(vS1);	// [c, d, c, d]
-	const v128 vAdd2 = v128::Add(vLo, vHi);			// [a+c, b+d, ...]
-	const v128 vSub2 = v128::Sub(vLo, vHi);			// [a-c, b-d, ...]
+	const v128 vAdd2 = v128::Add(vLo, vHi);				// [a+c, b+d, ...]
+	const v128 vSub2 = v128::Sub(vLo, vHi);				// [a-c, b-d, ...]
 	const v128 vResult = v128::Select<0, 0, 1, 1>(vAdd2, vSub2);
 
 	// Normalize by 1/sqrt(4) = 0.5

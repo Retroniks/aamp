@@ -11,7 +11,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FMixerDSP_StateFilter
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FMixerDSP_StateVariableFilter::FMixerDSP_StateVariableFilter(LFilter Filter, float32 Frequency, float32 Q)
 {
@@ -23,7 +23,7 @@ FMixerDSP_StateVariableFilter::FMixerDSP_StateVariableFilter(LFilter Filter, flo
 
 // ----------------------------------------------------------------
 // Function:	Reset
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_StateVariableFilter::Reset()
 {
@@ -32,7 +32,7 @@ void FMixerDSP_StateVariableFilter::Reset()
 
 // ----------------------------------------------------------------
 // Function:	SetFilter
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_StateVariableFilter::SetFilter(LFilter Filter)
 {
@@ -41,7 +41,7 @@ void FMixerDSP_StateVariableFilter::SetFilter(LFilter Filter)
 
 // ----------------------------------------------------------------
 // Function:	SetFrequency
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_StateVariableFilter::SetFrequency(float32 Frequency)
 {
@@ -51,7 +51,7 @@ void FMixerDSP_StateVariableFilter::SetFrequency(float32 Frequency)
 
 // ----------------------------------------------------------------
 // Function:	SetResonance
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_StateVariableFilter::SetQ(float32 Q)
 {
@@ -60,7 +60,7 @@ void FMixerDSP_StateVariableFilter::SetQ(float32 Q)
 
 // ----------------------------------------------------------------
 // Function:	Reset
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_StateVariableFilter::Reset(const FAudioMixInfo& Context)
 {
@@ -70,7 +70,7 @@ void FMixerDSP_StateVariableFilter::Reset(const FAudioMixInfo& Context)
 
 // ----------------------------------------------------------------
 // Function:	Process
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_StateVariableFilter::Process(const FAudioMixInfo& Context)
 {
@@ -103,7 +103,7 @@ void FMixerDSP_StateVariableFilter::Process(const FAudioMixInfo& Context)
 
 // ----------------------------------------------------------------
 // Function:	Recalculate
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_StateVariableFilter::Recalculate(const FAudioMixInfo& Context)
 {

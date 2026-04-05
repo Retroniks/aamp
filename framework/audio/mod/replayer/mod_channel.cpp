@@ -12,7 +12,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FModuleChannel
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FModuleChannel::FModuleChannel()
 {
@@ -39,7 +39,7 @@ FModuleChannel::FModuleChannel()
 
 // ----------------------------------------------------------------
 // Function:	Initialize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleChannel::Initialize(const FModuleSong* pSong, int iChannel)
 {
@@ -51,7 +51,7 @@ void FModuleChannel::Initialize(const FModuleSong* pSong, int iChannel)
 
 // ----------------------------------------------------------------
 // Function:	RetrigVoice
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleChannel::RetrigVoice()
 {
@@ -66,7 +66,7 @@ void FModuleChannel::RetrigVoice()
 
 // ----------------------------------------------------------------
 // Function:	StopVoice
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleChannel::StopVoice()
 {
@@ -81,7 +81,7 @@ void FModuleChannel::StopVoice()
 
 // ----------------------------------------------------------------
 // Function:	ResumeVoice
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleChannel::ResumeVoice()
 {
@@ -94,7 +94,7 @@ void FModuleChannel::ResumeVoice()
 
 // ----------------------------------------------------------------
 // Function:	ApplyMixerChanges
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleChannel::ApplyMixerChanges(const FModuleState* pState, FModuleFrame& rFrame)
 {
@@ -156,7 +156,7 @@ void FModuleChannel::ApplyMixerChanges(const FModuleState* pState, FModuleFrame&
 
 // ----------------------------------------------------------------
 // Function:	SetMuted
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleChannel::SetMuted(bool bMuted)
 {
@@ -169,7 +169,7 @@ void FModuleChannel::SetMuted(bool bMuted)
 
 // ----------------------------------------------------------------
 // Function:	SetVolume
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleChannel::SetVolume(int Volume)
 {
@@ -185,7 +185,7 @@ void FModuleChannel::SetVolume(int Volume)
 
 // ----------------------------------------------------------------
 // Function:	SetVolumeAdd
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleChannel::SetVolumeAdd(int Add)
 {
@@ -198,7 +198,7 @@ void FModuleChannel::SetVolumeAdd(int Add)
 
 // ----------------------------------------------------------------
 // Function:	SetPanning
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleChannel::SetPanning(int Panning)
 {
@@ -213,7 +213,7 @@ void FModuleChannel::SetPanning(int Panning)
 
 // ----------------------------------------------------------------
 // Function:	SetPeriod
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleChannel::SetPeriod(int Period)
 {
@@ -228,7 +228,7 @@ void FModuleChannel::SetPeriod(int Period)
 
 // ----------------------------------------------------------------
 // Function:	SetPeriodAdd
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleChannel::SetPeriodAdd(int Add)
 {
@@ -241,7 +241,7 @@ void FModuleChannel::SetPeriodAdd(int Add)
 
 // ----------------------------------------------------------------
 // Function:	SetPeriodAdd2
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleChannel::SetPeriodAdd2(int Add)
 {
@@ -254,7 +254,7 @@ void FModuleChannel::SetPeriodAdd2(int Add)
 
 // ----------------------------------------------------------------
 // Function:	SetActiveInstrumentSample
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleChannel::SetActiveInstrumentSample(int iInstrument, int iSample)
 {
@@ -270,7 +270,7 @@ void FModuleChannel::SetActiveInstrumentSample(int iInstrument, int iSample)
 
 // ----------------------------------------------------------------
 // Function:	SetActiveInstrumentSampleFromNote
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleChannel::SetActiveInstrumentSampleFromNote(int iInstrument, int Note)
 {
@@ -285,7 +285,7 @@ void FModuleChannel::SetActiveInstrumentSampleFromNote(int iInstrument, int Note
 
 // ----------------------------------------------------------------
 // Function:	ClearActiveInstrumentSample
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleChannel::ClearActiveInstrumentSample()
 {

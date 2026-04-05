@@ -11,7 +11,7 @@ struct FAudioMixInfo;
 
 // ----------------------------------------------------------------
 // Class:		FAudioDecoderVoice
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FAudioDecoderVoice
 {

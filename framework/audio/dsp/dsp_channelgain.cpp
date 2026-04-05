@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FMixerDSP_ChannelGain
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FMixerDSP_ChannelGain::FMixerDSP_ChannelGain()
 {
@@ -21,7 +21,7 @@ FMixerDSP_ChannelGain::FMixerDSP_ChannelGain()
 
 // ----------------------------------------------------------------
 // Function:	SetChannelGain
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_ChannelGain::SetChannelGain(int iChannel, float32 Gain)
 {
@@ -31,7 +31,7 @@ void FMixerDSP_ChannelGain::SetChannelGain(int iChannel, float32 Gain)
 
 // ----------------------------------------------------------------
 // Function:	GetChannelGain
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 float32 FMixerDSP_ChannelGain::GetChannelGain(int iChannel) const
 {
@@ -41,7 +41,7 @@ float32 FMixerDSP_ChannelGain::GetChannelGain(int iChannel) const
 
 // ----------------------------------------------------------------
 // Function:	SetAllChannels
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_ChannelGain::SetAllChannels(float32 Gain)
 {
@@ -51,7 +51,7 @@ void FMixerDSP_ChannelGain::SetAllChannels(float32 Gain)
 
 // ----------------------------------------------------------------
 // Function:	MuteChannel
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_ChannelGain::MuteChannel(int iChannel)
 {
@@ -60,7 +60,7 @@ void FMixerDSP_ChannelGain::MuteChannel(int iChannel)
 
 // ----------------------------------------------------------------
 // Function:	UnmuteChannel
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_ChannelGain::UnmuteChannel(int iChannel)
 {
@@ -69,7 +69,7 @@ void FMixerDSP_ChannelGain::UnmuteChannel(int iChannel)
 
 // ----------------------------------------------------------------
 // Function:	Reset
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_ChannelGain::Reset(const FAudioMixInfo&)
 {

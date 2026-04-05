@@ -9,7 +9,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FModuleWaveform
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FModuleWaveform::FModuleWaveform()
 	: m_pPCM(nullptr)
@@ -22,7 +22,7 @@ FModuleWaveform::FModuleWaveform()
 
 // ----------------------------------------------------------------
 // Function:	~FModuleWaveform
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FModuleWaveform::~FModuleWaveform()
 {
@@ -31,7 +31,7 @@ FModuleWaveform::~FModuleWaveform()
 
 // ----------------------------------------------------------------
 // Function:	Allocate
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleWaveform::Allocate(const int8* pPCM, uint nSamples)
 {
@@ -49,7 +49,7 @@ void FModuleWaveform::Allocate(const int8* pPCM, uint nSamples)
 
 // ----------------------------------------------------------------
 // Function:	Allocate
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleWaveform::Allocate(const int16* pPCM, uint nSamples)
 {
@@ -66,7 +66,7 @@ void FModuleWaveform::Allocate(const int16* pPCM, uint nSamples)
 
 // ----------------------------------------------------------------
 // Function:	Create
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleWaveform::Create(LLoopMode LoopMode, uint LoopStart, uint LoopEnd)
 {
@@ -97,7 +97,7 @@ void FModuleWaveform::Create(LLoopMode LoopMode, uint LoopStart, uint LoopEnd)
 
 // ----------------------------------------------------------------
 // Function:	Destroy
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleWaveform::Destroy()
 {

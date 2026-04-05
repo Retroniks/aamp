@@ -22,7 +22,7 @@ template <typename T> class FVoiceGroup;
 
 // ----------------------------------------------------------------
 // Class:		FMusicCallback
-// Description: Callback for background music playback
+// Description:	Callback for background music playback
 // ----------------------------------------------------------------
 class FMusicCallback
 {
@@ -42,7 +42,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FSubmixVoice
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FSubmixVoice
 {
@@ -103,7 +103,7 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	CreateVoices
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 FUniquePtr<FVoiceGroup<T>> FSubmixVoice::CreateVoices(int nMaxVoices)

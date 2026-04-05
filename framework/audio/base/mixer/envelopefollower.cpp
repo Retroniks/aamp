@@ -9,7 +9,7 @@
 
 // ----------------------------------------------------------------
 // Function:	Initialize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FEnvelopeFollower::Initialize(int SampleRate, fp32 AttackTime, fp32 ReleaseTime)
 {

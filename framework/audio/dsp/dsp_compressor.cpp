@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FMixerDSP_Compressor
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FMixerDSP_Compressor::FMixerDSP_Compressor(const LParameters& Parameters, bool bApply)
 {
@@ -29,7 +29,7 @@ FMixerDSP_Compressor::FMixerDSP_Compressor(const LParameters& Parameters, bool b
 
 // ----------------------------------------------------------------
 // Function:	Reset
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_Compressor::Reset(const FAudioMixInfo& Context)
 {
@@ -40,7 +40,7 @@ void FMixerDSP_Compressor::Reset(const FAudioMixInfo& Context)
 
 // ----------------------------------------------------------------
 // Function:	Process
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_Compressor::Process(const FAudioMixInfo& Context)
 {
@@ -98,7 +98,7 @@ void FMixerDSP_Compressor::Process(const FAudioMixInfo& Context)
 
 // ----------------------------------------------------------------
 // Function:	ProcessRMSAny
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_Compressor::ProcessRMSAny(float32* F_RESTRICT pBuffer, int nSamples, int nChannels)
 {
@@ -158,7 +158,7 @@ void FMixerDSP_Compressor::ProcessPeakAny(float32* F_RESTRICT pBuffer, int nSamp
 
 // ----------------------------------------------------------------
 // Function:	ProcessCalcRMSAny
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_Compressor::ProcessCalcRMSAny(const float32* F_RESTRICT pBuffer, int nSamples, int nChannels)
 {
@@ -184,7 +184,7 @@ void FMixerDSP_Compressor::ProcessCalcRMSAny(const float32* F_RESTRICT pBuffer, 
 
 // ----------------------------------------------------------------
 // Function:	ProcessCalcPeakAny
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_Compressor::ProcessCalcPeakAny(const float32* F_RESTRICT pBuffer, int nSamples, int nChannels)
 {
@@ -206,7 +206,7 @@ void FMixerDSP_Compressor::ProcessCalcPeakAny(const float32* F_RESTRICT pBuffer,
 
 // ----------------------------------------------------------------
 // Function:	ProcessRMS2
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_Compressor::ProcessRMS2(float32* F_RESTRICT pBuffer, int nSamples)
 {
@@ -274,7 +274,7 @@ void FMixerDSP_Compressor::ProcessRMS2(float32* F_RESTRICT pBuffer, int nSamples
 
 // ----------------------------------------------------------------
 // Function:	ProcessPeak2
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_Compressor::ProcessPeak2(float32* F_RESTRICT pBuffer, int nSamples)
 {
@@ -441,7 +441,7 @@ void FMixerDSP_Compressor::ProcessCalcPeak2(const float32* F_RESTRICT pBuffer, i
 
 // ----------------------------------------------------------------
 // Function:	ProcessRMS6
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_Compressor::ProcessRMS6(float32* F_RESTRICT pBuffer, int nSamples)
 {
@@ -530,7 +530,7 @@ void FMixerDSP_Compressor::ProcessRMS6(float32* F_RESTRICT pBuffer, int nSamples
 
 // ----------------------------------------------------------------
 // Function:	ProcessPeak6
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_Compressor::ProcessPeak6(float32* F_RESTRICT pBuffer, int nSamples)
 {
@@ -616,7 +616,7 @@ void FMixerDSP_Compressor::ProcessPeak6(float32* F_RESTRICT pBuffer, int nSample
 
 // ----------------------------------------------------------------
 // Function:	ProcessCalcRMS6
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_Compressor::ProcessCalcRMS6(const float32* F_RESTRICT pBuffer, int nSamples)
 {
@@ -685,7 +685,7 @@ void FMixerDSP_Compressor::ProcessCalcRMS6(const float32* F_RESTRICT pBuffer, in
 
 // ----------------------------------------------------------------
 // Function:	ProcessCalcPeak6
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_Compressor::ProcessCalcPeak6(const float32* F_RESTRICT pBuffer, int nSamples)
 {
@@ -751,7 +751,7 @@ void FMixerDSP_Compressor::ProcessCalcPeak6(const float32* F_RESTRICT pBuffer, i
 
 // ----------------------------------------------------------------
 // Function:	ProcessRMS8
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_Compressor::ProcessRMS8(float32* F_RESTRICT pBuffer, int nSamples)
 {
@@ -844,7 +844,7 @@ void FMixerDSP_Compressor::ProcessRMS8(float32* F_RESTRICT pBuffer, int nSamples
 
 // ----------------------------------------------------------------
 // Function:	ProcessPeak8
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_Compressor::ProcessPeak8(float32* F_RESTRICT pBuffer, int nSamples)
 {
@@ -932,7 +932,7 @@ void FMixerDSP_Compressor::ProcessPeak8(float32* F_RESTRICT pBuffer, int nSample
 
 // ----------------------------------------------------------------
 // Function:	ProcessCalcRMS8
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_Compressor::ProcessCalcRMS8(const float32* F_RESTRICT pBuffer, int nSamples)
 {
@@ -1005,7 +1005,7 @@ void FMixerDSP_Compressor::ProcessCalcRMS8(const float32* F_RESTRICT pBuffer, in
 
 // ----------------------------------------------------------------
 // Function:	ProcessCalcPeak8
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_Compressor::ProcessCalcPeak8(const float32* F_RESTRICT pBuffer, int nSamples)
 {
@@ -1075,7 +1075,7 @@ void FMixerDSP_Compressor::ProcessCalcPeak8(const float32* F_RESTRICT pBuffer, i
 
 // ----------------------------------------------------------------
 // Function:	FMixerDSP_CompressorApply::Reset
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_CompressorApply::Reset(const FAudioMixInfo&)
 {
@@ -1083,7 +1083,7 @@ void FMixerDSP_CompressorApply::Reset(const FAudioMixInfo&)
 
 // ----------------------------------------------------------------
 // Function:	FMixerDSP_CompressorApply::Process
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_CompressorApply::Process(const FAudioMixInfo& Context)
 {

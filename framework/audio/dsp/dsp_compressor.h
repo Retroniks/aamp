@@ -14,7 +14,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FMixerDSP_Compressor
-// Description: Dynamic range compressor with sidechain support
+// Description:	Dynamic range compressor with sidechain support
 // ----------------------------------------------------------------
 class FMixerDSP_Compressor : public FMixerDSP
 {
@@ -112,7 +112,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FMixerDSP_CompressorApply
-// Description: Applies gain reduction from another compressor
+// Description:	Applies gain reduction from another compressor
 // 				for sidechain compression
 // ----------------------------------------------------------------
 class FMixerDSP_CompressorApply : public FMixerDSP
@@ -133,7 +133,7 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	RunEnvelopes
-// Description: Scalar envelope follower. Assumes FTZ is enabled.
+// Description:	Scalar envelope follower. Assumes FTZ is enabled.
 // ----------------------------------------------------------------
 F_INLINE float32 FMixerDSP_Compressor::RunEnvelopes(float32 Level)
 {
@@ -158,7 +158,7 @@ F_INLINE float32 FMixerDSP_Compressor::RunEnvelopes(float32 Level)
 
 // ----------------------------------------------------------------
 // Function:	RunEnvelopes4
-// Description: Run 4 sequential frames through the envelope follower.
+// Description:	Run 4 sequential frames through the envelope follower.
 //				Assumes FTZ is enabled.
 // ----------------------------------------------------------------
 F_INLINE v128 FMixerDSP_Compressor::RunEnvelopes4(v128 Levels, v128& rEnvelopeState)

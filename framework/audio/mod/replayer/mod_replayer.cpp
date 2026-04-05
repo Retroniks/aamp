@@ -13,7 +13,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FModuleEvent
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FModuleEvent::FModuleEvent(LType Type, uint8 iChannel, int32 Parameter0, int32 Parameter1)
 	: m_Type(Type)
@@ -27,7 +27,7 @@ FModuleEvent::FModuleEvent(LType Type, uint8 iChannel, int32 Parameter0, int32 P
 
 // ----------------------------------------------------------------
 // Function:	FModuleState
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FModuleState::FModuleState()
 {
@@ -36,7 +36,7 @@ FModuleState::FModuleState()
 
 // ----------------------------------------------------------------
 // Function:	ResetSong
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleState::ResetSong(const FModuleSong* pSong)
 {
@@ -67,7 +67,7 @@ void FModuleState::ResetSong(const FModuleSong* pSong)
 
 // ----------------------------------------------------------------
 // Function:	ResetRow
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleState::ResetRow()
 {
@@ -101,7 +101,7 @@ void FModuleState::ResetRow()
 
 // ----------------------------------------------------------------
 // Function:	ResetTick
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleState::ResetTick()
 {
@@ -110,7 +110,7 @@ void FModuleState::ResetTick()
 
 // ----------------------------------------------------------------
 // Function:	StepTick
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleState::StepTick()
 {
@@ -122,7 +122,7 @@ void FModuleState::StepTick()
 
 // ----------------------------------------------------------------
 // Function:	SetOrder
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FModuleState::SetOrder(int iOrder, int Row)
 {
@@ -150,7 +150,7 @@ bool FModuleState::SetOrder(int iOrder, int Row)
 
 // ----------------------------------------------------------------
 // Function:	SetNextOrder
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FModuleState::SetNextOrder()
 {
@@ -181,7 +181,7 @@ bool FModuleState::SetNextOrder()
 
 // ----------------------------------------------------------------
 // Function:	SetGlobalVolume
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleState::SetGlobalVolume(int GlobalVolume)
 {
@@ -198,7 +198,7 @@ void FModuleState::SetGlobalVolume(int GlobalVolume)
 
 // ----------------------------------------------------------------
 // Function:	SetPatternJump
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleState::SetPatternJump(int iOrder)
 {
@@ -218,7 +218,7 @@ void FModuleState::SetPatternJump(int iOrder)
 
 // ----------------------------------------------------------------
 // Function:	SetPatternBreak
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleState::SetPatternBreak(int Row)
 {
@@ -230,7 +230,7 @@ void FModuleState::SetPatternBreak(int Row)
 
 // ----------------------------------------------------------------
 // Function:	FModuleReplayer
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FModuleReplayer::FModuleReplayer()
 {
@@ -241,7 +241,7 @@ FModuleReplayer::FModuleReplayer()
 
 // ----------------------------------------------------------------
 // Function:	~FModuleReplayer
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FModuleReplayer::~FModuleReplayer()
 {
@@ -250,7 +250,7 @@ FModuleReplayer::~FModuleReplayer()
 
 // ----------------------------------------------------------------
 // Function:	AllocateChannels
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleReplayer::AllocateChannels()
 {
@@ -277,7 +277,7 @@ void FModuleReplayer::AllocateChannels()
 
 // ----------------------------------------------------------------
 // Function:	FreeChannels
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleReplayer::FreeChannels()
 {
@@ -289,7 +289,7 @@ void FModuleReplayer::FreeChannels()
 
 // ----------------------------------------------------------------
 // Function:	Load
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FModuleReplayer::Load(const FModuleSong* pSong)
 {
@@ -315,7 +315,7 @@ bool FModuleReplayer::Load(const FModuleSong* pSong)
 
 // ----------------------------------------------------------------
 // Function:	RenderFrame
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FModuleReplayer::RenderFrame(FModuleFrame& rFrame)
 {
@@ -359,7 +359,7 @@ bool FModuleReplayer::RenderFrame(FModuleFrame& rFrame)
 
 // ----------------------------------------------------------------
 // Function:	SetLoopMode
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleReplayer::SetLoopMode(FModuleLoopMode LoopMode)
 {
@@ -368,7 +368,7 @@ void FModuleReplayer::SetLoopMode(FModuleLoopMode LoopMode)
 
 // ----------------------------------------------------------------
 // Function:	ProcessRow
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleReplayer::ProcessRow()
 {
@@ -406,7 +406,7 @@ void FModuleReplayer::ProcessRow()
 
 // ----------------------------------------------------------------
 // Function:	ProcessEffects
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleReplayer::ProcessEffects()
 {
@@ -416,7 +416,7 @@ void FModuleReplayer::ProcessEffects()
 
 // ----------------------------------------------------------------
 // Function:	SetOrder
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FModuleReplayer::SetOrder(int iOrder, int Row)
 {
@@ -434,7 +434,7 @@ bool FModuleReplayer::SetOrder(int iOrder, int Row)
 
 // ----------------------------------------------------------------
 // Function:	SetNextOrder
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FModuleReplayer::SetNextOrder()
 {

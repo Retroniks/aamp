@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FEnvelope
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class alignas(16) FEnvelope
 {
@@ -32,7 +32,7 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	Run
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FEnvelope::Run(float32 Input, float32& rState)
 {
@@ -41,7 +41,7 @@ void FEnvelope::Run(float32 Input, float32& rState)
 
 // ----------------------------------------------------------------
 // Function:	Run
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FEnvelope::Run(v128 InputScalar, v128& rStateScalar)
 {
@@ -50,7 +50,7 @@ void FEnvelope::Run(v128 InputScalar, v128& rStateScalar)
 
 // ----------------------------------------------------------------
 // Function:	Run4
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 v128 FEnvelope::Run4(v128 InputVector, v128& rStateScalar)
 {

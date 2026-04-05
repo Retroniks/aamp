@@ -18,7 +18,7 @@ class FModuleSong;
 
 // ----------------------------------------------------------------
 // Struct:		FModuleVisFrame
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 struct FModuleVisFrame
 {
@@ -37,7 +37,7 @@ struct FModuleVisFrame
 
 // ----------------------------------------------------------------
 // Class:		FModuleAudioPlayer
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FModuleAudioPlayer : protected FMusicCallback
 {

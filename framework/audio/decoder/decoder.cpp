@@ -15,7 +15,7 @@ int FAudioDecodeBuffer::ms_DecodeBufferSizeMS = 1000;
 
 // ----------------------------------------------------------------
 // Function:	ma_decoder_read
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static ma_result ma_decoder_read(ma_decoder* pDecoder, void* pBufferOut, size_t bytesToRead, size_t* pBytesRead)
 {
@@ -26,7 +26,7 @@ static ma_result ma_decoder_read(ma_decoder* pDecoder, void* pBufferOut, size_t 
 
 // ----------------------------------------------------------------
 // Function:	ma_decoder_seek
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static ma_result ma_decoder_seek(ma_decoder* pDecoder, ma_int64 byteOffset, ma_seek_origin origin)
 {
@@ -55,7 +55,7 @@ static ma_result ma_decoder_seek(ma_decoder* pDecoder, ma_int64 byteOffset, ma_s
 
 // ----------------------------------------------------------------
 // Function:	Alloc
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FAudioDecodeBuffer::Alloc(int SampleRate, int nChannels)
 {
@@ -73,7 +73,7 @@ void FAudioDecodeBuffer::Alloc(int SampleRate, int nChannels)
 
 // ----------------------------------------------------------------
 // Function:	Free
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FAudioDecodeBuffer::Free()
 {
@@ -89,7 +89,7 @@ void FAudioDecodeBuffer::Free()
 
 // ----------------------------------------------------------------
 // Function:	Produce
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FAudioDecodeBuffer::Produce(ma_decoder* pDecoder)
 {
@@ -106,7 +106,7 @@ void FAudioDecodeBuffer::Produce(ma_decoder* pDecoder)
 
 // ----------------------------------------------------------------
 // Function:	ProduceAsync
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FAudioDecodeBuffer::ProduceAsync(ma_decoder* pDecoder)
 {
@@ -121,7 +121,7 @@ void FAudioDecodeBuffer::ProduceAsync(ma_decoder* pDecoder)
 
 // ----------------------------------------------------------------
 // Function:	Consume
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FAudioDecodeBuffer::Consume(FArray<fp32, 16>& rOutData, uint nFrames)
 {
@@ -147,7 +147,7 @@ int FAudioDecodeBuffer::Consume(FArray<fp32, 16>& rOutData, uint nFrames)
 
 // ----------------------------------------------------------------
 // Function:	SetGlobalDecodeBufferSize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FAudioDecodeBuffer::SetGlobalDecodeBufferSize(int BufferSizeMS)
 {
@@ -159,7 +159,7 @@ void FAudioDecodeBuffer::SetGlobalDecodeBufferSize(int BufferSizeMS)
 
 // ----------------------------------------------------------------
 // Function:	FAudioDecoder
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FAudioDecoder::FAudioDecoder()
 {
@@ -167,7 +167,7 @@ FAudioDecoder::FAudioDecoder()
 
 // ----------------------------------------------------------------
 // Function:	~FAudioDecoder
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FAudioDecoder::~FAudioDecoder()
 {
@@ -176,7 +176,7 @@ FAudioDecoder::~FAudioDecoder()
 
 // ----------------------------------------------------------------
 // Function:	Open
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FAudioDecoder::Open(FUniquePtr<FReader> Reader, int SampleRate, int nChannels)
 {
@@ -205,7 +205,7 @@ bool FAudioDecoder::Open(FUniquePtr<FReader> Reader, int SampleRate, int nChanne
 
 // ----------------------------------------------------------------
 // Function:	Close
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FAudioDecoder::Close()
 {
@@ -223,7 +223,7 @@ void FAudioDecoder::Close()
 
 // ----------------------------------------------------------------
 // Function:	DecodeFrames
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FAudioDecoder::LDecodedAudio FAudioDecoder::DecodeFrames(int nFrames)
 {

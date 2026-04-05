@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FModuleSong
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FModuleSong::FModuleSong()
 {
@@ -19,7 +19,7 @@ FModuleSong::FModuleSong()
 
 // ----------------------------------------------------------------
 // Function:	~FModuleSong
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FModuleSong::~FModuleSong()
 {
@@ -27,7 +27,7 @@ FModuleSong::~FModuleSong()
 
 // ----------------------------------------------------------------
 // Function:	Load
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FModuleSong::Load(FReader& rStream, const FModulePreferences& Preferences, FModuleInfo* pModuleInfo)
 {
@@ -65,7 +65,7 @@ bool FModuleSong::Load(FReader& rStream, const FModulePreferences& Preferences, 
 
 // ----------------------------------------------------------------
 // Function:	Clear
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleSong::Clear()
 {
@@ -88,7 +88,7 @@ void FModuleSong::Clear()
 
 // ----------------------------------------------------------------
 // Function:	Prepare
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleSong::Prepare()
 {
@@ -101,7 +101,7 @@ void FModuleSong::Prepare()
 
 // ----------------------------------------------------------------
 // Function:	IsValidNote
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FModuleSong::IsValidNote(int iInstrument, int Note) const
 {
@@ -115,7 +115,7 @@ bool FModuleSong::IsValidNote(int iInstrument, int Note) const
 
 // ----------------------------------------------------------------
 // Function:	IsValidInstrument
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FModuleSong::IsValidInstrument(int iInstrument) const
 {
@@ -124,7 +124,7 @@ bool FModuleSong::IsValidInstrument(int iInstrument) const
 
 // ----------------------------------------------------------------
 // Function:	IsValidInstrumentSample
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FModuleSong::IsValidInstrumentSample(int iInstrument, int iSample) const
 {
@@ -135,7 +135,7 @@ bool FModuleSong::IsValidInstrumentSample(int iInstrument, int iSample) const
 
 // ----------------------------------------------------------------
 // Function:	AllocatePatterns
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleSong::AllocatePatterns(int n)
 {
@@ -144,7 +144,7 @@ void FModuleSong::AllocatePatterns(int n)
 
 // ----------------------------------------------------------------
 // Function:	AllocateInstrument
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleSong::AllocateInstruments(int n)
 {

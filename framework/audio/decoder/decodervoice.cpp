@@ -11,7 +11,7 @@
 
 // ----------------------------------------------------------------
 // Function:	Start
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FAudioDecoderVoice::Start(FUniquePtr<FReader> Reader)
 {
@@ -30,7 +30,7 @@ bool FAudioDecoderVoice::Start(FUniquePtr<FReader> Reader)
 
 // ----------------------------------------------------------------
 // Function:	Stop
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FAudioDecoderVoice::Stop()
 {
@@ -43,7 +43,7 @@ bool FAudioDecoderVoice::Stop()
 
 // ----------------------------------------------------------------
 // Function:	Resume
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FAudioDecoderVoice::Resume()
 {
@@ -52,7 +52,7 @@ bool FAudioDecoderVoice::Resume()
 
 // ----------------------------------------------------------------
 // Function:	Reset
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FAudioDecoderVoice::Reset(const FAudioMixInfo& MixInfo)
 {
@@ -62,7 +62,7 @@ void FAudioDecoderVoice::Reset(const FAudioMixInfo& MixInfo)
 
 // ----------------------------------------------------------------
 // Function:	Mix
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FAudioDecoderVoice::Mix(const FAudioMixInfo& MixInfo, fp32 OuterVolume)
 {

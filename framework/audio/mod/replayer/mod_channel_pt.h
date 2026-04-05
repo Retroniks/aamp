@@ -11,7 +11,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FModuleChannel_PT
-// Description: Pro Tracker emulation
+// Description:	Pro Tracker emulation
 // ----------------------------------------------------------------
 class FModuleChannel_PT : public FModuleChannel
 {
@@ -54,7 +54,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	FModuleChannel_PT
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	FModuleChannel_PT()
 	{
@@ -78,7 +78,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	ResetPattern
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	virtual void ResetPattern(FModuleState*) override
 	{
@@ -86,7 +86,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	ProcessRow
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	virtual void ProcessRow(FModuleState* pState, const FModuleNote& Note) override
 	{
@@ -119,7 +119,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	HandleNewInstrument
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void HandleNewInstrument()
 	{
@@ -133,7 +133,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	HandleNewNote
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	int HandleNewNote()
 	{
@@ -162,7 +162,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	InitEffects
-	// Description: Only on tick 0
+	// Description:	Only on tick 0
 	// ----------------------------------------------------------------
 	void InitEffects(FModuleState* pState, int NotePeriod)
 	{
@@ -284,7 +284,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	ProcessEffects
-	// Description: Only on tick > 0
+	// Description:	Only on tick > 0
 	// ----------------------------------------------------------------
 	virtual void ProcessEffects(FModuleState* pState) override
 	{
@@ -361,7 +361,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	ComputeFinalVolume
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	virtual void ComputeFinalVolume(int& rVolumeL, int& rVolumeR) const override
 	{
@@ -375,7 +375,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	ComputeFinalFrequency
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	virtual int ComputeFinalFrequency() const override
 	{
@@ -389,7 +389,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	ComputeFinalPeriod
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	int ComputeFinalPeriod() const
 	{
@@ -398,7 +398,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	ComputeNotePeriod
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	int ComputeNotePeriod(int Note, int FineTune) const
 	{
@@ -407,7 +407,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	ResetPeriodAdd
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void ResetPeriodAdd()
 	{
@@ -424,7 +424,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	ResetInstrument
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void ResetInstrument()
 	{
@@ -440,7 +440,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	RaisePeriod
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void RaisePeriod(int Delta)
 	{
@@ -450,7 +450,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	LowerPeriod
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void LowerPeriod(int Delta)
 	{
@@ -460,7 +460,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	DoVolumeSlide
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void DoVolumeSlide(int UpSpeed, int DownSpeed)
 	{
@@ -472,7 +472,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	DoPortaUp
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void DoPortaUp(int Speed)
 	{
@@ -484,7 +484,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	DoPortaDown
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void DoPortaDown(int Speed)
 	{
@@ -496,7 +496,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	InitTonePorta
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void InitTonePorta(int NotePeriod, uint8 Speed)
 	{
@@ -509,7 +509,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	UpdateTonePorta
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void UpdateTonePorta()
 	{
@@ -534,7 +534,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	DoNoteCut
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void DoNoteCut(int Delay, int CurrentTick)
 	{
@@ -544,7 +544,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	DoNoteDelay
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void DoNoteDelay(FModuleState* pState, int Delay)
 	{
@@ -558,7 +558,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	DoArpeggio
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void DoArpeggio(int Tick)
 	{
@@ -586,7 +586,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	InitVibrato
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void InitVibrato(uint8 Speed, uint8 Depth)
 	{
@@ -599,7 +599,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	UpdateVibrato
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void UpdateVibrato()
 	{
@@ -624,7 +624,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	InitTremolo
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void InitTremolo(uint8 Speed, uint8 Depth)
 	{
@@ -637,7 +637,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	UpdateTremolo
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void UpdateTremolo()
 	{
@@ -662,7 +662,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	DoSampleOffset
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void DoSampleOffset(int SampleOffset)
 	{
@@ -694,7 +694,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	DoPatternRepeat
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	void DoPatternRepeat(FModuleState* pState, int Count)
 	{
@@ -721,7 +721,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	IsTonePortamento
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	bool IsTonePortamento() const
 	{
@@ -732,7 +732,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	IsNoteDelay
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	bool IsNoteDelay() const
 	{
@@ -741,7 +741,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	GetFineTune
-	// Description: N/A
+	// Description:	N/A
 	// ----------------------------------------------------------------
 	int32 GetFineTune() const
 	{

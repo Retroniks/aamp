@@ -13,7 +13,7 @@ class FModuleChannel;
 
 // ----------------------------------------------------------------
 // Struct:		FModuleEvent
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 struct FModuleEvent
 {
@@ -37,7 +37,7 @@ struct FModuleEvent
 
 // ----------------------------------------------------------------
 // Class:		FModuleState
-// Description: Module player state
+// Description:	Module player state
 // ----------------------------------------------------------------
 class FModuleState
 {
@@ -115,7 +115,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FModuleFrame
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 struct FModuleFrame
 {
@@ -125,7 +125,7 @@ struct FModuleFrame
 
 // ----------------------------------------------------------------
 // Class:		FModuleReplayer
-// Description: Module replayer main class
+// Description:	Module replayer main class
 // ----------------------------------------------------------------
 class FModuleReplayer
 {

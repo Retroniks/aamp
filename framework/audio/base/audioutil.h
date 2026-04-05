@@ -11,7 +11,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FAudioUtil
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FAudioUtil
 {
@@ -27,7 +27,7 @@ public:
 
 // ----------------------------------------------------------------
 // Function:	ConvertdB2Linear
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 F_INLINE float32 FAudioUtil::ConvertdB2Linear(float32 dB)
 {
@@ -37,7 +37,7 @@ F_INLINE float32 FAudioUtil::ConvertdB2Linear(float32 dB)
 
 // ----------------------------------------------------------------
 // Function:	ConvertLinear2dB
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 F_INLINE float32 FAudioUtil::ConvertLinear2dB(float32 Linear)
 {
@@ -60,7 +60,7 @@ F_INLINE v128 FAudioUtil::ConvertdB2Linear(v128 dB)
 
 // ----------------------------------------------------------------
 // Function:	ConvertLinear2dB (v128)
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 F_INLINE v128 FAudioUtil::ConvertLinear2dB(v128 Linear)
 {

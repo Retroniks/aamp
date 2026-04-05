@@ -53,7 +53,7 @@ const float32 FMixerDSP_ChannelMatrix::ms_PresetStereoToMono[F_AUDIO_MAX_CHANNEL
 // R_out = R + (1/sqrt2)*C + (1/sqrt2)*RR
 // LFE and remaining channels are discarded
 const float32 FMixerDSP_ChannelMatrix::ms_Preset51ToStereo[F_AUDIO_MAX_CHANNELS][F_AUDIO_MAX_CHANNELS] =
-{	//        L       R       C       LFE     RL      RR      SL      SR
+{	// L       R        C        LFE      RL       RR       SL       SR
 	{ 1.0000f, 0.0000f, 0.7071f, 0.0000f, 0.7071f, 0.0000f, 0.0000f, 0.0000f },	// L_out
 	{ 0.0000f, 1.0000f, 0.7071f, 0.0000f, 0.0000f, 0.7071f, 0.0000f, 0.0000f },	// R_out
 	{ 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f },
@@ -69,7 +69,7 @@ const float32 FMixerDSP_ChannelMatrix::ms_Preset51ToStereo[F_AUDIO_MAX_CHANNELS]
 // R_out = R + (1/sqrt2)*C + (1/sqrt2)*RR + (1/sqrt2)*SR
 // LFE is discarded
 const float32 FMixerDSP_ChannelMatrix::ms_Preset71ToStereo[F_AUDIO_MAX_CHANNELS][F_AUDIO_MAX_CHANNELS] =
-{	//        L       R       C       LFE     RL      RR      SL      SR
+{	// L       R        C        LFE      RL       RR       SL       SR
 	{ 1.0000f, 0.0000f, 0.7071f, 0.0000f, 0.7071f, 0.0000f, 0.7071f, 0.0000f },	// L_out
 	{ 0.0000f, 1.0000f, 0.7071f, 0.0000f, 0.0000f, 0.7071f, 0.0000f, 0.7071f },	// R_out
 	{ 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f },
@@ -84,7 +84,7 @@ const float32 FMixerDSP_ChannelMatrix::ms_Preset71ToStereo[F_AUDIO_MAX_CHANNELS]
 // RL_out = RL + (1/sqrt2)*SL
 // RR_out = RR + (1/sqrt2)*SR
 const float32 FMixerDSP_ChannelMatrix::ms_Preset71To51[F_AUDIO_MAX_CHANNELS][F_AUDIO_MAX_CHANNELS] =
-{	//        L       R       C       LFE     RL      RR      SL      SR
+{	// L       R        C        LFE      RL       RR       SL       SR
 	{ 1.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f },	// L_out
 	{ 0.0000f, 1.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f },	// R_out
 	{ 0.0000f, 0.0000f, 1.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f },	// C_out
@@ -97,7 +97,7 @@ const float32 FMixerDSP_ChannelMatrix::ms_Preset71To51[F_AUDIO_MAX_CHANNELS][F_A
 
 // ----------------------------------------------------------------
 // Function:	TransformBlock
-// Description: Multiply a pre-transposed column-major 4x4 block by a vector
+// Description:	Multiply a pre-transposed column-major 4x4 block by a vector
 // ----------------------------------------------------------------
 F_INLINE static v128 TransformBlock(const v128 aBlock[4], const v128 In)
 {
@@ -106,7 +106,7 @@ F_INLINE static v128 TransformBlock(const v128 aBlock[4], const v128 In)
 
 // ----------------------------------------------------------------
 // Function:	FMixerDSP_ChannelMatrix
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FMixerDSP_ChannelMatrix::FMixerDSP_ChannelMatrix(const LMatrix& Matrix)
 {
@@ -115,7 +115,7 @@ FMixerDSP_ChannelMatrix::FMixerDSP_ChannelMatrix(const LMatrix& Matrix)
 
 // ----------------------------------------------------------------
 // Function:	ApplyMatrix
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_ChannelMatrix::ApplyMatrix(const LMatrix& Matrix)
 {
@@ -143,7 +143,7 @@ void FMixerDSP_ChannelMatrix::ApplyMatrix(const LMatrix& Matrix)
 
 // ----------------------------------------------------------------
 // Function:	Reset
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_ChannelMatrix::Reset(const FAudioMixInfo&)
 {
@@ -192,7 +192,7 @@ static void Process8(float32* pMixBuffer, int nFrames, const v128 aBlocks[2][2][
 
 // ----------------------------------------------------------------
 // Function:	ProcessAny
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static void ProcessAny(float32* pMixBuffer, int nFrames, int nChannels, const float32 aMatrix[F_AUDIO_MAX_CHANNELS][F_AUDIO_MAX_CHANNELS])
 {
@@ -216,7 +216,7 @@ static void ProcessAny(float32* pMixBuffer, int nFrames, int nChannels, const fl
 
 // ----------------------------------------------------------------
 // Function:	Process
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_ChannelMatrix::Process(const FAudioMixInfo& Context)
 {

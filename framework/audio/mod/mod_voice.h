@@ -13,7 +13,7 @@ struct FAudioMixInfo;
 
 // ----------------------------------------------------------------
 // Class:		FModuleVoice
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FModuleVoice
 {

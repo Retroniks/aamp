@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FMixerDSP_Limiter
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FMixerDSP_Limiter::FMixerDSP_Limiter(float32 ThresholddB, float32 ReleaseTime)
 {
@@ -24,7 +24,7 @@ FMixerDSP_Limiter::FMixerDSP_Limiter(float32 ThresholddB, float32 ReleaseTime)
 
 // ----------------------------------------------------------------
 // Function:	Reset
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_Limiter::Reset(const FAudioMixInfo& Context)
 {

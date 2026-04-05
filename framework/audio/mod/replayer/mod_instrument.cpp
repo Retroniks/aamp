@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FModuleSample
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FModuleSample::FModuleSample()
 {
@@ -27,7 +27,7 @@ FModuleSample::FModuleSample()
 
 // ----------------------------------------------------------------
 // Function:	~FModuleSample
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FModuleSample::~FModuleSample()
 {
@@ -35,7 +35,7 @@ FModuleSample::~FModuleSample()
 
 // ----------------------------------------------------------------
 // Function:	Prepare
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleSample::Prepare()
 {
@@ -68,7 +68,7 @@ void FModuleSample::Prepare()
 
 // ----------------------------------------------------------------
 // Function:	LEnvelope
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FModuleInstrument::LEnvelope::LEnvelope()
 {
@@ -82,7 +82,7 @@ FModuleInstrument::LEnvelope::LEnvelope()
 
 // ----------------------------------------------------------------
 // Function:	~LEnvelope
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FModuleInstrument::LEnvelope::~LEnvelope()
 {
@@ -91,7 +91,7 @@ FModuleInstrument::LEnvelope::~LEnvelope()
 
 // ----------------------------------------------------------------
 // Function:	LVibrato
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FModuleInstrument::LVibrato::LVibrato()
 {
@@ -103,7 +103,7 @@ FModuleInstrument::LVibrato::LVibrato()
 
 // ----------------------------------------------------------------
 // Function:	FModuleInstrument
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FModuleInstrument::FModuleInstrument()
 {
@@ -115,7 +115,7 @@ FModuleInstrument::FModuleInstrument()
 
 // ----------------------------------------------------------------
 // Function:	~FModuleInstrument
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FModuleInstrument::~FModuleInstrument()
 {
@@ -124,7 +124,7 @@ FModuleInstrument::~FModuleInstrument()
 
 // ----------------------------------------------------------------
 // Function:	Prepare
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleInstrument::Prepare()
 {
@@ -139,7 +139,7 @@ void FModuleInstrument::Prepare()
 
 // ----------------------------------------------------------------
 // Function:	AllocateSamples
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleInstrument::AllocateSamples(int n)
 {
@@ -148,7 +148,7 @@ void FModuleInstrument::AllocateSamples(int n)
 
 // ----------------------------------------------------------------
 // Function:	DestroySamples
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleInstrument::DestroySamples()
 {
@@ -157,7 +157,7 @@ void FModuleInstrument::DestroySamples()
 
 // ----------------------------------------------------------------
 // Function:	IsValidSample
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FModuleInstrument::IsValidSample(int iSample) const
 {

@@ -13,7 +13,7 @@ class FModuleReplayer;
 
 // ----------------------------------------------------------------
 // Class:		FModuleChannel
-// Description: MOD replayer channel
+// Description:	MOD replayer channel
 // ----------------------------------------------------------------
 class FModuleChannel
 {

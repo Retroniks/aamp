@@ -15,7 +15,7 @@ struct ma_decoder;
 
 // ----------------------------------------------------------------
 // Class:		FAudioDecodeBuffer
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FAudioDecodeBuffer
 {
@@ -65,7 +65,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FAudioDecoder
-// Description: Decoder for various audio file formats
+// Description:	Decoder for various audio file formats
 // ----------------------------------------------------------------
 class FAudioDecoder
 {

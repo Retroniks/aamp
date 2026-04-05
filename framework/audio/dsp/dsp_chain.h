@@ -12,7 +12,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FMixerDSP_Chain
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FMixerDSP_Chain : public FMixerDSP
 {
