@@ -12,7 +12,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FTestJob
-// Description: Simple test job that increments a counter
+// Description:	Simple test job that increments a counter
 // ----------------------------------------------------------------
 class FTestJob : public FJob
 {
@@ -32,7 +32,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FSlowJob
-// Description: Job that sleeps for a short duration
+// Description:	Job that sleeps for a short duration
 // ----------------------------------------------------------------
 
 class FSlowJob : public FJob
@@ -56,7 +56,7 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FThreadPool
-// Description: Tests in order of FThreadPool API declaration
+// Description:	Tests in order of FThreadPool API declaration
 // ----------------------------------------------------------------
 static int FUnitTest_FThreadPool()
 {

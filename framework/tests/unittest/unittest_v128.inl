@@ -11,7 +11,7 @@
 
 // ----------------------------------------------------------------
 // Function:	IsEqual
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 F_NOINLINE static bool IsEqual(v128 a, vec4 b)
 {
@@ -31,7 +31,7 @@ F_NOINLINE static bool IsEqual(v128 a, vec4 b)
 
 // ----------------------------------------------------------------
 // Function:	IsEqual
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 F_NOINLINE static bool IsEqual(v128 a, ivec4 b)
 {
@@ -49,7 +49,7 @@ F_NOINLINE static bool IsEqual(v128 a, ivec4 b)
 
 // ----------------------------------------------------------------
 // Function:	UnitTest_v128
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 F_NOINLINE static int UnitTest_v128()
 {

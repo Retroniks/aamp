@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Function:	TestFTransformTR
-// Description: Test all FTransformTR functionality
+// Description:	Test all FTransformTR functionality
 // ----------------------------------------------------------------
 template <typename T>
 static int TestFTransformTR()

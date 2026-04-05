@@ -12,7 +12,7 @@
 
 // ----------------------------------------------------------------
 // Function:	GenerateData
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static void GenerateData(FFixedArray<uint8>& rArray)
 {
@@ -27,7 +27,7 @@ static void GenerateData(FFixedArray<uint8>& rArray)
 
 // ----------------------------------------------------------------
 // Function:	RunCodecTest
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename TCodec>
 static int RunCodecTest()
@@ -58,7 +58,7 @@ static int RunCodecTest()
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_CodecRLE
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static int FUnitTest_CodecRLE()
 {
@@ -68,7 +68,7 @@ F_UNITTEST_REGISTER("FCodec_RLE", FUnitTest_CodecRLE);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_CodecHuffman
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static int FUnitTest_CodecHuffman()
 {
@@ -78,7 +78,7 @@ F_UNITTEST_REGISTER("FCodec_Huffman", FUnitTest_CodecHuffman);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_CodecMiniZ
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static int FUnitTest_CodecMiniZ()
 {

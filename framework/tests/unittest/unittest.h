@@ -14,7 +14,7 @@ using FUnitTestFunc = int(*)();
 
 // ----------------------------------------------------------------
 // Class:		FUnitTestApplication
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FUnitTestApplication : public FConsoleApplication
 {

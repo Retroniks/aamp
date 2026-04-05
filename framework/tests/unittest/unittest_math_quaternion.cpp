@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Function:	TestFQuaternion
-// Description: Test all FQuaternion functionality
+// Description:	Test all FQuaternion functionality
 // ----------------------------------------------------------------
 template <typename T>
 static int TestFQuaternion()

@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FIndexPool
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static int FUnitTest_FIndexPool()
 {
@@ -210,7 +210,7 @@ F_UNITTEST_REGISTER("FIndexPool", FUnitTest_FIndexPool);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FIndexPoolWithList
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static int FUnitTest_FIndexPoolWithList()
 {

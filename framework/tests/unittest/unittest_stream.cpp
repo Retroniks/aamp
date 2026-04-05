@@ -13,7 +13,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_MemoryStream
-// Description: Test FMemoryWriter and FMemoryReader
+// Description:	Test FMemoryWriter and FMemoryReader
 // ----------------------------------------------------------------
 static int FUnitTest_MemoryStream()
 {
@@ -134,7 +134,7 @@ F_UNITTEST_REGISTER("FMemoryStream", FUnitTest_MemoryStream);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_StreamPipe
-// Description: Test FReader::Pipe
+// Description:	Test FReader::Pipe
 // ----------------------------------------------------------------
 static int FUnitTest_StreamPipe()
 {
@@ -160,7 +160,7 @@ F_UNITTEST_REGISTER("FReader::Pipe", FUnitTest_StreamPipe);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_BlockStream
-// Description: Test FBlockReader and FBlockWriter
+// Description:	Test FBlockReader and FBlockWriter
 // ----------------------------------------------------------------
 static int FUnitTest_BlockStream()
 {
@@ -241,7 +241,7 @@ F_UNITTEST_REGISTER("FBlockStream", FUnitTest_BlockStream);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_BitStream
-// Description: Test FBitReader and FBitWriter
+// Description:	Test FBitReader and FBitWriter
 // ----------------------------------------------------------------
 static int FUnitTest_BitStream()
 {
@@ -300,9 +300,9 @@ static int FUnitTest_BitStream()
 	// Unaligned byte round-trip (exercises slow path in ReadByte/WriteByte)
 	{
 		FBitWriter BitWriter;
-		BitWriter.WriteBit(1);       // misalign by 1 bit
-		BitWriter.WriteByte(0xAB);   // written across two bytes (slow path)
-		BitWriter.WriteBit(0);       // trailing bit
+		BitWriter.WriteBit(1);		// misalign by 1 bit
+		BitWriter.WriteByte(0xAB);	// written across two bytes (slow path)
+		BitWriter.WriteBit(0);		// trailing bit
 
 		FMemoryWriter MemWriter;
 		BitWriter.Flush(MemWriter, true);
@@ -323,7 +323,7 @@ static int FUnitTest_BitStream()
 		FBitWriter BitWriter;
 		BitWriter.WriteBit(1);
 		BitWriter.WriteBit(0);
-		BitWriter.WriteBit(1);   // 3 bits → 5 trail bits
+		BitWriter.WriteBit(1); // 3 bits → 5 trail bits
 
 		FMemoryWriter MemWriter;
 		BitWriter.Flush(MemWriter, true);

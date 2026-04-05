@@ -127,7 +127,7 @@ private:
 
 // ----------------------------------------------------------------
 // Name:		Init
-// Description: None
+// Description:	None
 // ----------------------------------------------------------------
 bool CSWRenderer::Init()
 {
@@ -140,7 +140,7 @@ bool CSWRenderer::Init()
 
 // ----------------------------------------------------------------
 // Name:		SetViewport
-// Description: None
+// Description:	None
 // ----------------------------------------------------------------
 void CSWRenderer::SetViewport(int32 _Width, int32 _Height)
 {
@@ -158,7 +158,7 @@ void CSWRenderer::SetViewport(int32 _Width, int32 _Height)
 
 // ----------------------------------------------------------------
 // Name:		SetPerspectiveProjection
-// Description: None
+// Description:	None
 // ----------------------------------------------------------------
 void CSWRenderer::SetPerspectiveProjection(fp32 _zNear, fp32 _zFar, fp32 _FOV)
 {
@@ -190,7 +190,7 @@ void CSWRenderer::SetPerspectiveProjection(fp32 _zNear, fp32 _zFar, fp32 _FOV)
 
 // ----------------------------------------------------------------
 // Name:		ClearZBuffer
-// Description: None
+// Description:	None
 // ----------------------------------------------------------------
 void CSWRenderer::ClearZBuffer()
 {
@@ -206,7 +206,7 @@ void CSWRenderer::ClearZBuffer()
 /*
 // ----------------------------------------------------------------
 // Name:		ClipConvexPolygon
-// Description: None
+// Description:	None
 // ----------------------------------------------------------------
 TVector<CVertex> CSWRenderer::ClipConvexPolygon(const TVector<CVertex> &_ConvexPolygon, const vec3 &_PlaneOrigin, const vec3 &_PlaneNormal)
 {
@@ -260,7 +260,7 @@ TVector<CVertex> CSWRenderer::ClipConvexPolygon(const TVector<CVertex> &_ConvexP
 
 // ----------------------------------------------------------------
 // Name:		DrawTriangle
-// Description: None
+// Description:	None
 // ----------------------------------------------------------------
 void CSWRenderer::DrawTriangle(const vec3 &v0, const vec3 &v1, const vec3 &v2, const vec2 &uv0, const vec2 &uv1, const vec2 &uv2)
 {
@@ -269,7 +269,7 @@ void CSWRenderer::DrawTriangle(const vec3 &v0, const vec3 &v1, const vec3 &v2, c
 
 // ----------------------------------------------------------------
 // Name:		ClipX
-// Description: None
+// Description:	None
 // ----------------------------------------------------------------
 CSWRenderer::CVertexList CSWRenderer::ClipX(const CVertexList &_ConvexPolygon)
 {
@@ -387,7 +387,7 @@ CSWRenderer::CVertexList CSWRenderer::ClipX(const CVertexList &_ConvexPolygon)
 
 // ----------------------------------------------------------------
 // Name:		ClipY
-// Description: None
+// Description:	None
 // ----------------------------------------------------------------
 CSWRenderer::CVertexList CSWRenderer::ClipY(const CVertexList &_ConvexPolygon)
 {
@@ -498,7 +498,7 @@ CSWRenderer::CVertexList CSWRenderer::ClipY(const CVertexList &_ConvexPolygon)
 
 // ----------------------------------------------------------------
 // Name:		ClipZ
-// Description: None
+// Description:	None
 // ----------------------------------------------------------------
 CSWRenderer::CVertexList CSWRenderer::ClipZ(const CVertexList &_ConvexPolygon)
 {
@@ -609,7 +609,7 @@ CSWRenderer::CVertexList CSWRenderer::ClipZ(const CVertexList &_ConvexPolygon)
 
 // ----------------------------------------------------------------
 // Name:		ClipTriangle
-// Description: None
+// Description:	None
 // ----------------------------------------------------------------
 bool CSWRenderer::ClipTriangle(CVertexList &_rClippedPolygon, const vec4 &h0, const vec4 &h1, const vec4 &h2, const vec2 &uv0, const vec2 &uv1, const vec2 &uv2)
 {
@@ -648,7 +648,7 @@ bool CSWRenderer::ClipTriangle(CVertexList &_rClippedPolygon, const vec4 &h0, co
 
 // ----------------------------------------------------------------
 // Name:		ProjectTriangle
-// Description: None
+// Description:	None
 // ----------------------------------------------------------------
 void CSWRenderer::ProjectTriangle(const vec3 &v0, const vec3 &v1, const vec3 &v2, const vec2 &uv0, const vec2 &uv1, const vec2 &uv2)
 {
@@ -713,7 +713,7 @@ void CSWRenderer::ProjectTriangle(const vec3 &v0, const vec3 &v1, const vec3 &v2
 
 // ----------------------------------------------------------------
 // Name:		RasterizeTriangle
-// Description: None
+// Description:	None
 // ----------------------------------------------------------------
 void CSWRenderer::RasterizeTriangle(vec3 *_pVertex0, vec3 *_pVertex1, vec3 *_pVertex2, vec3 *_pUV0, vec3 *_pUV1, vec3 *_pUV2)
 {
@@ -916,7 +916,7 @@ void CSWRenderer::RasterizeTriangle(vec3 *_pVertex0, vec3 *_pVertex1, vec3 *_pVe
 /*
 // ----------------------------------------------------------------
 // Name:		RasterizeTriangle
-// Description: None
+// Description:	None
 // ----------------------------------------------------------------
 void CSWRenderer::RasterizeTriangle(vec3 *_pVertex0, vec3 *_pVertex1, vec3 *_pVertex2, vec3 *_pUV0, vec3 *_pUV1, vec3 *_pUV2)
 {

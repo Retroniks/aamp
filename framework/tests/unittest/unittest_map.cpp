@@ -12,7 +12,7 @@
 
 // ----------------------------------------------------------------
 // Function:	TestMap
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <template <typename, typename> typename TMapType>
 static int TestMap()
@@ -557,7 +557,7 @@ static int TestMap()
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FFlatMap
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static int FUnitTest_FFlatMap()
 {
@@ -572,7 +572,7 @@ F_UNITTEST_REGISTER("FFlatMap", FUnitTest_FFlatMap);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FTreeMap
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static int FUnitTest_FTreeMap()
 {
@@ -587,7 +587,7 @@ F_UNITTEST_REGISTER("FTreeMap", FUnitTest_FTreeMap);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FHashMap
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static int FUnitTest_FHashMap()
 {

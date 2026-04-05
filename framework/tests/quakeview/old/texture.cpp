@@ -11,7 +11,7 @@
 
 // ----------------------------------------------------------------
 // Name:		Load
-// Description: None
+// Description:	None
 // ----------------------------------------------------------------
 bool CTexture::Load(const CString &Filename)
 {
@@ -69,7 +69,7 @@ bool CTexture::Load(const CString &Filename)
 
 // ----------------------------------------------------------------
 // Name:		GetColor
-// Description: None
+// Description:	None
 // ----------------------------------------------------------------
 uint16 CTexture::GetColor(int x, int y)
 {
@@ -78,7 +78,7 @@ uint16 CTexture::GetColor(int x, int y)
 
 // ----------------------------------------------------------------
 // Name:		ReadBox
-// Description: None
+// Description:	None
 // ----------------------------------------------------------------
 uint16 CTexture::ReadBox(const vec2 &p)
 {
@@ -90,7 +90,7 @@ uint16 CTexture::ReadBox(const vec2 &p)
 
 // ----------------------------------------------------------------
 // Name:		Lerp16
-// Description: Do linear interpolation between two 16 bit colors
+// Description:	Do linear interpolation between two 16 bit colors
 // ----------------------------------------------------------------
 inline uint16 CTexture::Lerp16(uint16 a, uint16 b, fp32 w)
 {
@@ -109,7 +109,7 @@ inline uint16 CTexture::Lerp16(uint16 a, uint16 b, fp32 w)
 
 // ----------------------------------------------------------------
 // Name:		ReadBilinear
-// Description: None
+// Description:	None
 // ----------------------------------------------------------------
 uint16 CTexture::ReadBilinear(const vec2 &p)
 {

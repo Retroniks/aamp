@@ -49,7 +49,7 @@ static const FCommandLine::LDeclaration g_CmdLineDecl =
 
 // ----------------------------------------------------------------
 // Class:		FTelnetApplication
-// Description: Telnet client and server application
+// Description:	Telnet client and server application
 // ----------------------------------------------------------------
 class FTelnetApplication : public FConsoleApplication, public FTelnetServerListener
 {
@@ -85,7 +85,7 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	Initialize
-// Description: Parse command line and start client or server
+// Description:	Parse command line and start client or server
 // ----------------------------------------------------------------
 int FTelnetApplication::Initialize(int nArgs, const char** ppArgs)
 {
@@ -161,7 +161,7 @@ int FTelnetApplication::Initialize(int nArgs, const char** ppArgs)
 
 // ----------------------------------------------------------------
 // Function:	OnSystemUpdate
-// Description: Update loop - accept clients and receive data
+// Description:	Update loop - accept clients and receive data
 // ----------------------------------------------------------------
 void FTelnetApplication::OnSystemUpdate(const FStepInfo& StepInfo)
 {
@@ -177,7 +177,7 @@ void FTelnetApplication::OnSystemUpdate(const FStepInfo& StepInfo)
 
 // ----------------------------------------------------------------
 // Function:	StartClient
-// Description: Open a TCP connection to a remote host
+// Description:	Open a TCP connection to a remote host
 // ----------------------------------------------------------------
 bool FTelnetApplication::StartClient(const char* pHost, uint16 Port)
 {
@@ -194,7 +194,7 @@ bool FTelnetApplication::StartClient(const char* pHost, uint16 Port)
 
 // ----------------------------------------------------------------
 // Function:	StartServer
-// Description: Bind and listen for incoming connections
+// Description:	Bind and listen for incoming connections
 // ----------------------------------------------------------------
 bool FTelnetApplication::StartServer(uint16 Port)
 {
@@ -209,7 +209,7 @@ bool FTelnetApplication::StartServer(uint16 Port)
 
 // ----------------------------------------------------------------
 // Function:	Shutdown
-// Description: Close all connections
+// Description:	Close all connections
 // ----------------------------------------------------------------
 void FTelnetApplication::Shutdown()
 {
@@ -219,7 +219,7 @@ void FTelnetApplication::Shutdown()
 
 // ----------------------------------------------------------------
 // Function:	OnClientConnected
-// Description: Server callback when a client connects
+// Description:	Server callback when a client connects
 // ----------------------------------------------------------------
 void FTelnetApplication::OnClientConnected(FTelnetServerClient* pClient)
 {
@@ -231,7 +231,7 @@ void FTelnetApplication::OnClientConnected(FTelnetServerClient* pClient)
 
 // ----------------------------------------------------------------
 // Function:	OnClientDisconnected
-// Description: Server callback when a client disconnects
+// Description:	Server callback when a client disconnects
 // ----------------------------------------------------------------
 void FTelnetApplication::OnClientDisconnected(FTelnetServerClient* pClient)
 {
@@ -243,7 +243,7 @@ void FTelnetApplication::OnClientDisconnected(FTelnetServerClient* pClient)
 
 // ----------------------------------------------------------------
 // Function:	OnClientData
-// Description: Server callback when data is received from a client
+// Description:	Server callback when data is received from a client
 // ----------------------------------------------------------------
 void FTelnetApplication::OnClientData(FTelnetServerClient* /*pClient*/, const char* pData, int nBytes)
 {
@@ -254,7 +254,7 @@ void FTelnetApplication::OnClientData(FTelnetServerClient* /*pClient*/, const ch
 
 // ----------------------------------------------------------------
 // Function:	SendLine
-// Description: Send a line of text with CRLF termination
+// Description:	Send a line of text with CRLF termination
 // ----------------------------------------------------------------
 void FTelnetApplication::SendLine(const FString& Line)
 {
@@ -277,7 +277,7 @@ void FTelnetApplication::SendLine(const FString& Line)
 
 // ----------------------------------------------------------------
 // Function:	ReceiveData
-// Description: Check for and receive incoming data (for client mode)
+// Description:	Check for and receive incoming data (for client mode)
 // ----------------------------------------------------------------
 void FTelnetApplication::ReceiveData()
 {
@@ -291,7 +291,7 @@ void FTelnetApplication::ReceiveData()
 
 // ----------------------------------------------------------------
 // Function:	DisplayReceivedData
-// Description: Display data received by the client
+// Description:	Display data received by the client
 // ----------------------------------------------------------------
 void FTelnetApplication::DisplayReceivedData()
 {
@@ -319,7 +319,7 @@ void FTelnetApplication::DisplayReceivedData()
 
 // ----------------------------------------------------------------
 // Function:	OnInputEvent
-// Description: Handle keyboard input
+// Description:	Handle keyboard input
 // ----------------------------------------------------------------
 void FTelnetApplication::OnInputEvent(const FInputState& /*InputState*/, const FInputEvent& Event)
 {
@@ -361,7 +361,7 @@ void FTelnetApplication::OnInputEvent(const FInputState& /*InputState*/, const F
 
 // ----------------------------------------------------------------
 // Function:	FMain
-// Description: Application entry point
+// Description:	Application entry point
 // ----------------------------------------------------------------
 int FMain(int nArgs, const char** ppArgs)
 {

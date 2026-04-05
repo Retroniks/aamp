@@ -11,7 +11,7 @@
 
 // ----------------------------------------------------------------
 // Function:	RunMathBenchmark1
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static void RunMathBenchmark1()
 {
@@ -212,7 +212,7 @@ static void RunMathBenchmark1()
 
 // ----------------------------------------------------------------
 // Function:	RunMathBenchmark2
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static void RunMathBenchmark2()
 {
@@ -419,7 +419,7 @@ static void RunMathBenchmark2()
 
 // ----------------------------------------------------------------
 // Class:		FBenchmarkApplication
-// Description: Benchmark application for testing 3D math performance
+// Description:	Benchmark application for testing 3D math performance
 // ----------------------------------------------------------------
 class FBenchmarkApplication : public FConsoleApplication
 {
@@ -437,7 +437,7 @@ public:
 
 // ----------------------------------------------------------------
 // Function:	FMain
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FMain(int nArgs, const char** ppArgs)
 {

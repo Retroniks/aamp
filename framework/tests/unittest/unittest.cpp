@@ -32,7 +32,7 @@ FUnitTestApplication::LUnitTest FUnitTestApplication::ms_aUnitTests[MAX_UNITTEST
 
 // ----------------------------------------------------------------
 // Function:	Register
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FUnitTestApplication::Register(const char* pName, FUnitTestFunc pfnUnitTest)
 {
@@ -46,7 +46,7 @@ void FUnitTestApplication::Register(const char* pName, FUnitTestFunc pfnUnitTest
 
 // ----------------------------------------------------------------
 // Function:	RunAll
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FUnitTestApplication::RunAll()
 {
@@ -117,7 +117,7 @@ bool FUnitTestApplication::RunAll()
 
 // ----------------------------------------------------------------
 // Function:	Main
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FUnitTestApplication::Main(int nArgs, const char** ppArgs)
 {
@@ -132,7 +132,7 @@ int FUnitTestApplication::Main(int nArgs, const char** ppArgs)
 
 // ----------------------------------------------------------------
 // Function:	FMain
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FMain(int nArgs, const char** ppArgs)
 {

@@ -9,7 +9,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FBitArray
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static int FUnitTest_FBitArray()
 {
@@ -336,7 +336,7 @@ F_UNITTEST_REGISTER("FBitArray", FUnitTest_FBitArray);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FBitArrayStatic
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static int FUnitTest_FBitArrayStatic()
 {

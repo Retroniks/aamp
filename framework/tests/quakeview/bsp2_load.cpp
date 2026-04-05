@@ -45,7 +45,7 @@ void DecompressVis(uint8* in, uint8* out, int nClusters)
 
 // ----------------------------------------------------------------
 // Function:	Load
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool BSP2World::Load(FReader& rStream)
 {
@@ -72,7 +72,7 @@ bool BSP2World::Load(FReader& rStream)
 
 // ----------------------------------------------------------------
 // Function:	LoadLump_Nodes
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void BSP2World::LoadLump_Nodes(FReader& rStream, const BSP2Header& Header)
 {
@@ -97,7 +97,7 @@ void BSP2World::LoadLump_Nodes(FReader& rStream, const BSP2Header& Header)
 
 // ----------------------------------------------------------------
 // Function:	LoadLump_Leafs
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void BSP2World::LoadLump_Leafs(FReader& rStream, const BSP2Header& Header)
 {
@@ -124,7 +124,7 @@ void BSP2World::LoadLump_Leafs(FReader& rStream, const BSP2Header& Header)
 
 // ----------------------------------------------------------------
 // Function:	LoadLump_Edges
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void BSP2World::LoadLump_Edges(FReader& rStream, const BSP2Header& Header)
 {
@@ -144,7 +144,7 @@ void BSP2World::LoadLump_Edges(FReader& rStream, const BSP2Header& Header)
 
 // ----------------------------------------------------------------
 // Function:	LoadLump_Faces
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void BSP2World::LoadLump_Faces(FReader& rStream, const BSP2Header& Header)
 {
@@ -172,7 +172,7 @@ void BSP2World::LoadLump_Faces(FReader& rStream, const BSP2Header& Header)
 
 // ----------------------------------------------------------------
 // Function:	LoadLump_Planes
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void BSP2World::LoadLump_Planes(FReader& rStream, const BSP2Header& Header)
 {
@@ -193,7 +193,7 @@ void BSP2World::LoadLump_Planes(FReader& rStream, const BSP2Header& Header)
 
 // ----------------------------------------------------------------
 // Function:	LoadLump_Vertices
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void BSP2World::LoadLump_Vertices(FReader& rStream, const BSP2Header& Header)
 {
@@ -210,7 +210,7 @@ void BSP2World::LoadLump_Vertices(FReader& rStream, const BSP2Header& Header)
 
 // ----------------------------------------------------------------
 // Function:	LoadLump_FaceEdges
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void BSP2World::LoadLump_FaceEdges(FReader& rStream, const BSP2Header& Header)
 {
@@ -227,7 +227,7 @@ void BSP2World::LoadLump_FaceEdges(FReader& rStream, const BSP2Header& Header)
 
 // ----------------------------------------------------------------
 // Function:	LoadLump_LeafFaces
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void BSP2World::LoadLump_LeafFaces(FReader& rStream, const BSP2Header& Header)
 {
@@ -244,7 +244,7 @@ void BSP2World::LoadLump_LeafFaces(FReader& rStream, const BSP2Header& Header)
 
 // ----------------------------------------------------------------
 // Function:	LoadLump_Visibility
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void BSP2World::LoadLump_Visibility(FReader& rStream, const BSP2Header& Header)
 {

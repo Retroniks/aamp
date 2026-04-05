@@ -11,7 +11,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FSharedPtrTestObject
-// Description: Test object to track construction/destruction
+// Description:	Test object to track construction/destruction
 // ----------------------------------------------------------------
 class FSharedPtrTestObject
 {
@@ -38,7 +38,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FDerivedTestObject
-// Description: Derived test object for casting tests
+// Description:	Derived test object for casting tests
 // ----------------------------------------------------------------
 class FDerivedTestObject : public FSharedPtrTestObject
 {
@@ -53,7 +53,7 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	TestBasicConstruction
-// Description: Tests basic construction and destruction
+// Description:	Tests basic construction and destruction
 // ----------------------------------------------------------------
 static int TestBasicConstruction()
 {
@@ -88,7 +88,7 @@ static int TestBasicConstruction()
 
 // ----------------------------------------------------------------
 // Function:	TestCopySemantics
-// Description: Tests copy construction and assignment
+// Description:	Tests copy construction and assignment
 // ----------------------------------------------------------------
 static int TestCopySemantics()
 {
@@ -137,7 +137,7 @@ static int TestCopySemantics()
 
 // ----------------------------------------------------------------
 // Function:	TestMoveSemantics
-// Description: Tests move construction and assignment
+// Description:	Tests move construction and assignment
 // ----------------------------------------------------------------
 static int TestMoveSemantics()
 {
@@ -179,7 +179,7 @@ static int TestMoveSemantics()
 
 // ----------------------------------------------------------------
 // Function:	TestReset
-// Description: Tests Reset functionality
+// Description:	Tests Reset functionality
 // ----------------------------------------------------------------
 static int TestReset()
 {
@@ -212,7 +212,7 @@ static int TestReset()
 
 // ----------------------------------------------------------------
 // Function:	TestWeakPtr
-// Description: Tests FWeakPtr functionality
+// Description:	Tests FWeakPtr functionality
 // ----------------------------------------------------------------
 static int TestWeakPtr()
 {
@@ -266,7 +266,7 @@ static int TestWeakPtr()
 
 // ----------------------------------------------------------------
 // Function:	TestWeakPtrCopy
-// Description: Tests FWeakPtr copy semantics
+// Description:	Tests FWeakPtr copy semantics
 // ----------------------------------------------------------------
 static int TestWeakPtrCopy()
 {
@@ -304,7 +304,7 @@ static int TestWeakPtrCopy()
 
 // ----------------------------------------------------------------
 // Function:	TestComparisons
-// Description: Tests comparison operators
+// Description:	Tests comparison operators
 // ----------------------------------------------------------------
 static int TestComparisons()
 {
@@ -351,7 +351,7 @@ static int TestComparisons()
 
 // ----------------------------------------------------------------
 // Function:	TestCasting
-// Description: Tests FSafeCast
+// Description:	Tests FSafeCast
 // ----------------------------------------------------------------
 static int TestCasting()
 {
@@ -386,7 +386,7 @@ static int TestCasting()
 
 // ----------------------------------------------------------------
 // Struct:		FThreadTestData
-// Description: Data for threaded tests
+// Description:	Data for threaded tests
 // ----------------------------------------------------------------
 struct FThreadTestData
 {
@@ -399,7 +399,7 @@ struct FThreadTestData
 
 // ----------------------------------------------------------------
 // Function:	ThreadFunc_SharedPtrCopy
-// Description: Thread function that copies shared pointers
+// Description:	Thread function that copies shared pointers
 // ----------------------------------------------------------------
 static void ThreadFunc_SharedPtrCopy(FThread* pThread, void* pUserData)
 {
@@ -445,7 +445,7 @@ static void ThreadFunc_SharedPtrCopy(FThread* pThread, void* pUserData)
 
 // ----------------------------------------------------------------
 // Function:	ThreadFunc_WeakPtrLock
-// Description: Thread function that locks weak pointers
+// Description:	Thread function that locks weak pointers
 // ----------------------------------------------------------------
 static void ThreadFunc_WeakPtrLock(FThread* pThread, void* pUserData)
 {
@@ -497,7 +497,7 @@ static void ThreadFunc_WeakPtrLock(FThread* pThread, void* pUserData)
 
 // ----------------------------------------------------------------
 // Function:	TestThreadedSharedPtr
-// Description: Tests FSharedPtr in multithreaded environment
+// Description:	Tests FSharedPtr in multithreaded environment
 // ----------------------------------------------------------------
 static int TestThreadedSharedPtr()
 {
@@ -570,7 +570,7 @@ static int TestThreadedSharedPtr()
 
 // ----------------------------------------------------------------
 // Function:	TestThreadedWeakPtr
-// Description: Tests FWeakPtr in multithreaded environment
+// Description:	Tests FWeakPtr in multithreaded environment
 // ----------------------------------------------------------------
 static int TestThreadedWeakPtr()
 {
@@ -643,7 +643,7 @@ static int TestThreadedWeakPtr()
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FSharedPtr
-// Description: Main unit test entry point
+// Description:	Main unit test entry point
 // ----------------------------------------------------------------
 static int FUnitTest_FSharedPtr()
 {

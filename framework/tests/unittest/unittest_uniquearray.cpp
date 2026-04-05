@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FUniqueArray
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static int FUnitTest_FUniqueArray()
 {

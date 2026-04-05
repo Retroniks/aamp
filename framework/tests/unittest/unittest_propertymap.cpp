@@ -9,7 +9,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FPropertyMap
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static int FUnitTest_FPropertyMap()
 {

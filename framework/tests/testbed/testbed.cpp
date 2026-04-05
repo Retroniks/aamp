@@ -20,7 +20,7 @@ F_CLASS_LINK(FGpuContext_OpenGL3_SDL);
 
 // ----------------------------------------------------------------
 // Class:		FTestApplication
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FTestApplication : public FApplication, public FWindowCallbacks
 {

@@ -3,7 +3,7 @@
 
 // ----------------------------------------------------------------
 // Function:	Render
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void BSP2World::Render(QRasterizer& Raster, const vec3& ViewPos)
 {
@@ -29,7 +29,7 @@ void BSP2World::Render(QRasterizer& Raster, const vec3& ViewPos)
 
 // ----------------------------------------------------------------
 // Function:	RenderBackToFront
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void BSP2World::RenderBackToFront(class QRasterizer& Raster, const BSP2Cluster& Cluster, const vec3& ViewPos, int iNode)
 {
@@ -51,7 +51,7 @@ void BSP2World::RenderBackToFront(class QRasterizer& Raster, const BSP2Cluster& 
 
 // ----------------------------------------------------------------
 // Function:	RenderLeaf
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void BSP2World::RenderLeaf(QRasterizer& Raster, const BSP2Leaf* pLeaf)
 {
@@ -88,7 +88,7 @@ void BSP2World::RenderLeaf(QRasterizer& Raster, const BSP2Leaf* pLeaf)
 
 // ----------------------------------------------------------------
 // Function:	RenderFace
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void BSP2World::RenderFace(QRasterizer& Raster, const vec3& Normal, uint16* piV, int nV)
 {
@@ -108,7 +108,7 @@ void BSP2World::RenderFace(QRasterizer& Raster, const vec3& Normal, uint16* piV,
 
 // ----------------------------------------------------------------
 // Function:	FindLeaf
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 const BSP2Leaf* BSP2World::FindLeaf(const vec3& Position) const
 {

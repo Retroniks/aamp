@@ -15,7 +15,7 @@ using FArrayInplace2 = FArrayInplace<T, 2, true>;
 
 // ----------------------------------------------------------------
 // Class:		FArrayTester
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FArrayTester
 {
@@ -57,7 +57,7 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	TestArray
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <template <typename> typename TArrayType>
 static int TestArray()
@@ -215,7 +215,7 @@ static int TestArray()
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FArray
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static int FUnitTest_FArray()
 {
@@ -230,7 +230,7 @@ F_UNITTEST_REGISTER("FArray", FUnitTest_FArray);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FArrayInplace
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static int FUnitTest_FArrayInplace()
 {
@@ -245,7 +245,7 @@ F_UNITTEST_REGISTER("FArrayInplace", FUnitTest_FArrayInplace);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FArrayView
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static int FUnitTest_FArrayView()
 {

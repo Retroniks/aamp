@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FRingBufferTester
-// Description: Test class with move semantics
+// Description:	Test class with move semantics
 // ----------------------------------------------------------------
 class FRingBufferTester
 {
@@ -56,7 +56,7 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FRingBuffer
-// Description: Test FRingBuffer base functionality
+// Description:	Test FRingBuffer base functionality
 // ----------------------------------------------------------------
 static int FUnitTest_FRingBuffer()
 {
@@ -242,7 +242,7 @@ F_UNITTEST_REGISTER("FRingBuffer", FUnitTest_FRingBuffer);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FRingBufferInplace
-// Description: Test FRingBufferInplace with stack allocation
+// Description:	Test FRingBufferInplace with stack allocation
 // ----------------------------------------------------------------
 static int FUnitTest_FRingBufferInplace()
 {
@@ -296,7 +296,7 @@ F_UNITTEST_REGISTER("FRingBufferInplace", FUnitTest_FRingBufferInplace);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FRingBufferHeap
-// Description: Test FRingBufferHeap with heap allocation
+// Description:	Test FRingBufferHeap with heap allocation
 // ----------------------------------------------------------------
 static int FUnitTest_FRingBufferHeap()
 {
@@ -347,7 +347,7 @@ F_UNITTEST_REGISTER("FRingBufferHeap", FUnitTest_FRingBufferHeap);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FRingBufferMove
-// Description: Test move semantics
+// Description:	Test move semantics
 // ----------------------------------------------------------------
 static int FUnitTest_FRingBufferMove()
 {
@@ -399,7 +399,7 @@ F_UNITTEST_REGISTER("FRingBufferMove", FUnitTest_FRingBufferMove);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FRingBufferEdgeCases
-// Description: Test edge cases and boundary conditions
+// Description:	Test edge cases and boundary conditions
 // ----------------------------------------------------------------
 static int FUnitTest_FRingBufferEdgeCases()
 {

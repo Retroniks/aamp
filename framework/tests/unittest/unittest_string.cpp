@@ -12,7 +12,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FString
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static int FUnitTest_FString()
 {
@@ -572,7 +572,7 @@ F_UNITTEST_REGISTER("FString", FUnitTest_FString);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FPath
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static int FUnitTest_FPath()
 {

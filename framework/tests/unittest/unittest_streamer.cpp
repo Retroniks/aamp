@@ -51,8 +51,8 @@ struct LTempFile
 // Helper: callback receiver that copies data inside the callback and stores the result for Release()
 struct LCallbackReceiver
 {
-	FStreamStatus    m_Status   = FStreamStatus::PENDING;
-	FArray<uint8>    m_Data;
+	FStreamStatus m_Status = FStreamStatus::PENDING;
+	FArray<uint8> m_Data;
 	std::atomic<int> m_nCallbacks;
 
 	LCallbackReceiver() : m_nCallbacks(0) {}
@@ -77,7 +77,7 @@ struct LCallbackReceiver
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FStreamer_BasicRead
-// Description: Read a known file and verify the received data
+// Description:	Read a known file and verify the received data
 // ----------------------------------------------------------------
 static int FUnitTest_FStreamer_BasicRead()
 {
@@ -123,7 +123,7 @@ static int FUnitTest_FStreamer_BasicRead()
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FStreamer_InvalidPath
-// Description: Requesting a nonexistent file returns an invalid handle without firing callback
+// Description:	Requesting a nonexistent file returns an invalid handle without firing callback
 // ----------------------------------------------------------------
 static int FUnitTest_FStreamer_InvalidPath()
 {
@@ -151,8 +151,8 @@ static int FUnitTest_FStreamer_InvalidPath()
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FStreamer_CancelPending
-// Description: Cancel a request while it is waiting for pool memory.
-//              No callback must fire and the handle is immediately invalid.
+// Description:	Cancel a request while it is waiting for pool memory.
+//				No callback must fire and the handle is immediately invalid.
 // ----------------------------------------------------------------
 static int FUnitTest_FStreamer_CancelPending()
 {
@@ -205,7 +205,7 @@ static int FUnitTest_FStreamer_CancelPending()
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FStreamer_MultipleRequests
-// Description: Submit many concurrent requests and verify all complete
+// Description:	Submit many concurrent requests and verify all complete
 // ----------------------------------------------------------------
 static int FUnitTest_FStreamer_MultipleRequests()
 {
@@ -253,7 +253,7 @@ static int FUnitTest_FStreamer_MultipleRequests()
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FStreamer_PartialRead
-// Description: Verify that a partial read returns only the requested bytes at the correct offset
+// Description:	Verify that a partial read returns only the requested bytes at the correct offset
 // ----------------------------------------------------------------
 static int FUnitTest_FStreamer_PartialRead()
 {
@@ -275,8 +275,8 @@ static int FUnitTest_FStreamer_PartialRead()
 	LCallbackReceiver Receiver;
 	const FStreamHandle Handle = Streamer.Request(
 		File,
-		2,   // Offset
-		3,   // nBytes
+		2, // Offset
+		3, // nBytes
 		FStreamPriority::NORMAL,
 		Receiver.MakeCallback(),
 		FStreamDispatch::MAIN_THREAD);
@@ -297,8 +297,8 @@ static int FUnitTest_FStreamer_PartialRead()
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FStreamer_PoolWaiting
-// Description: Submit a request that fills the pool, then a second request;
-//              verify the second waits and completes after the first is dispatched
+// Description:	Submit a request that fills the pool, then a second request;
+//				verify the second waits and completes after the first is dispatched
 // ----------------------------------------------------------------
 static int FUnitTest_FStreamer_PoolWaiting()
 {
@@ -357,8 +357,8 @@ static int FUnitTest_FStreamer_PoolWaiting()
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FStreamer_PoolTooLarge
-// Description: Submitting a file larger than the entire pool must log an error
-//              and return an invalid handle
+// Description:	Submitting a file larger than the entire pool must log an error
+//				and return an invalid handle
 // ----------------------------------------------------------------
 static int FUnitTest_FStreamer_PoolTooLarge()
 {
@@ -400,16 +400,16 @@ static int FUnitTest_FStreamer_PoolTooLarge()
 
 // ----------------------------------------------------------------
 // Struct:		LWorkerReceiver
-// Description: Callback receiver for WORKER_THREAD dispatch test — stores result
-//              from a worker thread without capturing local variables
+// Description:	Callback receiver for WORKER_THREAD dispatch test — stores result
+//				from a worker thread without capturing local variables
 // ----------------------------------------------------------------
 struct LWorkerReceiver
 {
 	std::atomic<int> m_nCallbacks;
-	FStreamStatus    m_Status = FStreamStatus::PENDING;
-	FArray<uint8>    m_Data;
-	FMutex           m_Mutex;
-	FStreamer*       m_pStreamer = nullptr;
+	FStreamStatus m_Status = FStreamStatus::PENDING;
+	FArray<uint8> m_Data;
+	FMutex m_Mutex;
+	FStreamer* m_pStreamer = nullptr;
 
 	LWorkerReceiver() : m_nCallbacks(0) {}
 
@@ -430,8 +430,8 @@ struct LWorkerReceiver
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FStreamer_WorkerDispatch
-// Description: Verify that WORKER_THREAD dispatch fires the callback on
-//              a worker thread without calling DispatchCallbacks()
+// Description:	Verify that WORKER_THREAD dispatch fires the callback on
+//				a worker thread without calling DispatchCallbacks()
 // ----------------------------------------------------------------
 static int FUnitTest_FStreamer_WorkerDispatch()
 {
@@ -486,7 +486,7 @@ static int FUnitTest_FStreamer_WorkerDispatch()
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FStreamer_RequestCount
-// Description: Verify GetRequestCount and GetRequestCountForPriority
+// Description:	Verify GetRequestCount and GetRequestCountForPriority
 // ----------------------------------------------------------------
 static int FUnitTest_FStreamer_RequestCount()
 {
@@ -516,7 +516,7 @@ static int FUnitTest_FStreamer_RequestCount()
 	if (!FileA.IsReady() || !FileB.IsReady())
 		return __LINE__;
 
-	const FStreamHandle hA = Streamer.Request(FileA, FileA.GetSize(), FStreamPriority::HIGH,   ReceiverA.MakeCallback(), FStreamDispatch::MAIN_THREAD);
+	const FStreamHandle hA = Streamer.Request(FileA, FileA.GetSize(), FStreamPriority::HIGH, ReceiverA.MakeCallback(), FStreamDispatch::MAIN_THREAD);
 	const FStreamHandle hB = Streamer.Request(FileB, FileB.GetSize(), FStreamPriority::NORMAL, ReceiverB.MakeCallback(), FStreamDispatch::MAIN_THREAD);
 
 	if (Streamer.GetRequestCount() != 2)
@@ -549,12 +549,12 @@ static int FUnitTest_FStreamer_RequestCount()
 	return 0;
 }
 
-F_UNITTEST_REGISTER("FStreamer_BasicRead",       FUnitTest_FStreamer_BasicRead);
-F_UNITTEST_REGISTER("FStreamer_InvalidPath",     FUnitTest_FStreamer_InvalidPath);
-F_UNITTEST_REGISTER("FStreamer_CancelPending",   FUnitTest_FStreamer_CancelPending);
-F_UNITTEST_REGISTER("FStreamer_MultipleRequests",FUnitTest_FStreamer_MultipleRequests);
-F_UNITTEST_REGISTER("FStreamer_PartialRead",     FUnitTest_FStreamer_PartialRead);
-F_UNITTEST_REGISTER("FStreamer_PoolWaiting",     FUnitTest_FStreamer_PoolWaiting);
-F_UNITTEST_REGISTER("FStreamer_PoolTooLarge",    FUnitTest_FStreamer_PoolTooLarge);
-F_UNITTEST_REGISTER("FStreamer_RequestCount",    FUnitTest_FStreamer_RequestCount);
-F_UNITTEST_REGISTER("FStreamer_WorkerDispatch",  FUnitTest_FStreamer_WorkerDispatch);
+F_UNITTEST_REGISTER("FStreamer_BasicRead", FUnitTest_FStreamer_BasicRead);
+F_UNITTEST_REGISTER("FStreamer_InvalidPath", FUnitTest_FStreamer_InvalidPath);
+F_UNITTEST_REGISTER("FStreamer_CancelPending", FUnitTest_FStreamer_CancelPending);
+F_UNITTEST_REGISTER("FStreamer_MultipleRequests", FUnitTest_FStreamer_MultipleRequests);
+F_UNITTEST_REGISTER("FStreamer_PartialRead", FUnitTest_FStreamer_PartialRead);
+F_UNITTEST_REGISTER("FStreamer_PoolWaiting", FUnitTest_FStreamer_PoolWaiting);
+F_UNITTEST_REGISTER("FStreamer_PoolTooLarge", FUnitTest_FStreamer_PoolTooLarge);
+F_UNITTEST_REGISTER("FStreamer_RequestCount", FUnitTest_FStreamer_RequestCount);
+F_UNITTEST_REGISTER("FStreamer_WorkerDispatch", FUnitTest_FStreamer_WorkerDispatch);

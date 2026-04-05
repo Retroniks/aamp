@@ -7,7 +7,7 @@ uint32 Color;
 
 // ----------------------------------------------------------------
 // Function:	QRasterizer
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 QRasterizer::QRasterizer(QFramebuffer Framebuffer) : m_Framebuffer(Framebuffer)
 {
@@ -17,7 +17,7 @@ QRasterizer::QRasterizer(QFramebuffer Framebuffer) : m_Framebuffer(Framebuffer)
 
 // ----------------------------------------------------------------
 // Function:	~QRasterizer
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 QRasterizer::~QRasterizer()
 {
@@ -25,7 +25,7 @@ QRasterizer::~QRasterizer()
 
 // ----------------------------------------------------------------
 // Function:	SetModelViewMatrix
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void QRasterizer::SetModelViewMatrix(const mat4& Mat)
 {
@@ -34,7 +34,7 @@ void QRasterizer::SetModelViewMatrix(const mat4& Mat)
 
 // ----------------------------------------------------------------
 // Function:	SetProjectionMatrix
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void QRasterizer::SetProjectionMatrix(const mat4& Mat)
 {
@@ -43,7 +43,7 @@ void QRasterizer::SetProjectionMatrix(const mat4& Mat)
 
 // ----------------------------------------------------------------
 // Function:	RasterBegin
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void QRasterizer::RasterBegin()
 {
@@ -51,7 +51,7 @@ void QRasterizer::RasterBegin()
 
 // ----------------------------------------------------------------
 // Function:	RasterEnd
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void QRasterizer::RasterEnd()
 {
@@ -69,7 +69,7 @@ int Winding(vec4* pV0, vec4* pV1, vec4* pV2)
 
 // ----------------------------------------------------------------
 // Function:	RasterTriangle
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void QRasterizer::RasterTriangle(const vec3& N, vec3* pV, vec2* pUV)
 {
@@ -148,7 +148,7 @@ void QRasterizer::RasterTriangle(const vec3& N, vec3* pV, vec2* pUV)
 
 // ----------------------------------------------------------------
 // Function:	ScanTriangle
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void QRasterizer::ScanTriangle(const vec4* pV0, const vec4* pV1, const vec4* pV2)
 {
@@ -318,7 +318,7 @@ void QRasterizer::ScanTriangle(const vec4* pV0, const vec4* pV1, const vec4* pV2
 
 // ----------------------------------------------------------------
 // Function:	ScanTriangle2
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void QRasterizer::ScanTriangle2(const vec4* pV0, const vec4* pV1, const vec4* pV2)
 {
@@ -468,7 +468,7 @@ void QRasterizer::ScanTriangle2(const vec4* pV0, const vec4* pV1, const vec4* pV
 
 // ----------------------------------------------------------------
 // Function:	ClipTriangle
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void QRasterizer::ClipTriangle(fp32 NearClip, vec4* pVIn, vec4* pVOut, int& nVOut)
 {

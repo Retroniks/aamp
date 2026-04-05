@@ -494,8 +494,8 @@ static int TestFMatrix4x4()
 	FVector3<T> VYs(T(0), T(1), T(0));
 	FVector3<T> ResultYs = m4s.Transform3x3(VYs);
 	if (FMath::Abs(ResultYs.x - T(0)) > Epsilon ||
-	    FMath::Abs(ResultYs.y - T(0)) > Epsilon ||
-	    FMath::Abs(ResultYs.z - T(1)) > Epsilon)
+		FMath::Abs(ResultYs.y - T(0)) > Epsilon ||
+		FMath::Abs(ResultYs.z - T(1)) > Epsilon)
 		return __LINE__;
 
 	// Test ConstructRotationY - rotates Z-axis to X-axis
@@ -503,8 +503,8 @@ static int TestFMatrix4x4()
 	FVector3<T> VZs(T(0), T(0), T(1));
 	FVector3<T> ResultZs = m5s.Transform3x3(VZs);
 	if (FMath::Abs(ResultZs.x - T(1)) > Epsilon ||
-	    FMath::Abs(ResultZs.y - T(0)) > Epsilon ||
-	    FMath::Abs(ResultZs.z - T(0)) > Epsilon)
+		FMath::Abs(ResultZs.y - T(0)) > Epsilon ||
+		FMath::Abs(ResultZs.z - T(0)) > Epsilon)
 		return __LINE__;
 
 	// Test ConstructRotationZ - rotates X-axis to Y-axis
@@ -512,8 +512,8 @@ static int TestFMatrix4x4()
 	FVector3<T> VXs(T(1), T(0), T(0));
 	FVector3<T> ResultXs = m6s.Transform3x3(VXs);
 	if (FMath::Abs(ResultXs.x - T(0)) > Epsilon ||
-	    FMath::Abs(ResultXs.y - T(1)) > Epsilon ||
-	    FMath::Abs(ResultXs.z - T(0)) > Epsilon)
+		FMath::Abs(ResultXs.y - T(1)) > Epsilon ||
+		FMath::Abs(ResultXs.z - T(0)) > Epsilon)
 		return __LINE__;
 
 	// Test ConstructRotationXYZ with known values
@@ -521,8 +521,8 @@ static int TestFMatrix4x4()
 	FVector3<T> v1s(T(1), T(0), T(0));
 	FVector3<T> Result1s = m7s.Transform3x3(v1s);
 	if (FMath::Abs(Result1s.x - T(0.353553355)) > Epsilon ||
-	    FMath::Abs(Result1s.y - T(0.926776707)) > Epsilon ||
-	    FMath::Abs(Result1s.z - T(0.126826555)) > Epsilon)
+		FMath::Abs(Result1s.y - T(0.926776707)) > Epsilon ||
+		FMath::Abs(Result1s.z - T(0.126826555)) > Epsilon)
 		return __LINE__;
 
 	// Test ConstructArbitraryRotation - rotation around Z-axis at origin
@@ -532,8 +532,8 @@ static int TestFMatrix4x4()
 	FVector3<T> v2s(T(1), T(0), T(0));
 	FVector3<T> Result2s = m8s.Transform3x3(v2s);
 	if (FMath::Abs(Result2s.x - T(0)) > Epsilon ||
-	    FMath::Abs(Result2s.y - T(1)) > Epsilon ||
-	    FMath::Abs(Result2s.z - T(0)) > Epsilon)
+		FMath::Abs(Result2s.y - T(1)) > Epsilon ||
+		FMath::Abs(Result2s.z - T(0)) > Epsilon)
 		return __LINE__;
 
 	// Test ConstructArbitraryRotation - rotation around offset axis
@@ -545,16 +545,16 @@ static int TestFMatrix4x4()
 	FVector3<T> PointOnAxis = OriginOff + FVector3<T>(T(0), T(1), T(0));
 	FVector3<T> PointOnAxisResult = m8sOff * PointOnAxis;
 	if (FMath::Abs(PointOnAxisResult.x - PointOnAxis.x) > Epsilon ||
-	    FMath::Abs(PointOnAxisResult.y - PointOnAxis.y) > Epsilon ||
-	    FMath::Abs(PointOnAxisResult.z - PointOnAxis.z) > Epsilon)
+		FMath::Abs(PointOnAxisResult.y - PointOnAxis.y) > Epsilon ||
+		FMath::Abs(PointOnAxisResult.z - PointOnAxis.z) > Epsilon)
 		return __LINE__;
 
-	// Point offset from axis should rotate 180° around origin
+	// Point offset from axis should rotate 180Â° around origin
 	FVector3<T> PointOffAxis(T(2), T(2), T(3));
 	FVector3<T> PointOffAxisResult = m8sOff * PointOffAxis;
 	if (FMath::Abs(PointOffAxisResult.x - T(0)) > Epsilon ||
-	    FMath::Abs(PointOffAxisResult.y - T(2)) > Epsilon ||
-	    FMath::Abs(PointOffAxisResult.z - T(3)) > Epsilon)
+		FMath::Abs(PointOffAxisResult.y - T(2)) > Epsilon ||
+		FMath::Abs(PointOffAxisResult.z - T(3)) > Epsilon)
 		return __LINE__;
 
 	// Test ConstructScaling
@@ -618,7 +618,7 @@ static int TestFMatrix4x4()
 	if (FMath::Abs(DetTest - T(30)) > Epsilon)
 		return __LINE__;
 
-	// Test Determinant - Rotation matrix should be ±1
+	// Test Determinant - Rotation matrix should be Â±1
 	FMatrix4x4<T> MRot = FMatrix4x4<T>::ConstructRotationZ(FMath::DegToRad(T(45)));
 	T DetRot = FMatrix4x4<T>::Determinant(MRot);
 	if (FMath::Abs(FMath::Abs(DetRot) - T(1)) > Epsilon)

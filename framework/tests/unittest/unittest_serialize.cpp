@@ -17,7 +17,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_SerializeArray
-// Description: Test FArray serialization
+// Description:	Test FArray serialization
 // ----------------------------------------------------------------
 static int FUnitTest_SerializeArray()
 {
@@ -91,7 +91,7 @@ F_UNITTEST_REGISTER("Serialize FArray", FUnitTest_SerializeArray);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_SerializeList
-// Description: Test FList serialization
+// Description:	Test FList serialization
 // ----------------------------------------------------------------
 static int FUnitTest_SerializeList()
 {
@@ -173,7 +173,7 @@ F_UNITTEST_REGISTER("Serialize FList", FUnitTest_SerializeList);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_SerializeFlatMap
-// Description: Test FFlatMap serialization
+// Description:	Test FFlatMap serialization
 // ----------------------------------------------------------------
 static int FUnitTest_SerializeFlatMap()
 {
@@ -251,7 +251,7 @@ F_UNITTEST_REGISTER("Serialize FFlatMap", FUnitTest_SerializeFlatMap);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_SerializeTreeMap
-// Description: Test FTreeMap serialization
+// Description:	Test FTreeMap serialization
 // ----------------------------------------------------------------
 static int FUnitTest_SerializeTreeMap()
 {
@@ -332,7 +332,7 @@ F_UNITTEST_REGISTER("Serialize FTreeMap", FUnitTest_SerializeTreeMap);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_SerializeHashMap
-// Description: Test FHashMap serialization
+// Description:	Test FHashMap serialization
 // ----------------------------------------------------------------
 static int FUnitTest_SerializeHashMap()
 {
@@ -410,7 +410,7 @@ F_UNITTEST_REGISTER("Serialize FHashMap", FUnitTest_SerializeHashMap);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_SerializeNested
-// Description: Test nested container serialization
+// Description:	Test nested container serialization
 // ----------------------------------------------------------------
 static int FUnitTest_SerializeNested()
 {

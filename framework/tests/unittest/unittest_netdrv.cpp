@@ -11,7 +11,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FNetAddress4
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static int FUnitTest_FNetAddress4()
 {

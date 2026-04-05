@@ -15,7 +15,7 @@ FReader& operator >> (FReader& s, PAKFile& v)
 
 // ----------------------------------------------------------------
 // Function:	Open
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool PAK::Open(const FString& Filename)
 {
@@ -53,7 +53,7 @@ bool PAK::Open(const FString& Filename)
 
 // ----------------------------------------------------------------
 // Function:	Close
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void PAK::Close()
 {
@@ -63,7 +63,7 @@ void PAK::Close()
 
 // ----------------------------------------------------------------
 // Function:	GetFile
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool PAK::GetFile(const FString& Filename, FSharedPtr<FReader>& rStream)
 {
