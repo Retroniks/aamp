@@ -8,7 +8,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FGridLayout
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FGridLayout : public FCompoundWidgetMapped
 {
@@ -35,7 +35,7 @@ F_CLASS_REGISTER(FGridLayout);
 
 // ----------------------------------------------------------------
 // Function:	Setup
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FGridLayout::Setup(const FPropertyMapStringKey& Properties)
 {
@@ -50,7 +50,7 @@ bool FGridLayout::Setup(const FPropertyMapStringKey& Properties)
 
 // ----------------------------------------------------------------
 // Function:	Arrange
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FGridLayout::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
@@ -78,7 +78,7 @@ void FGridLayout::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextP
 
 // ----------------------------------------------------------------
 // Function:	CalculateDesiredSize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 ivec2 FGridLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
 {

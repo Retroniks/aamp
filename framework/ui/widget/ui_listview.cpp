@@ -11,7 +11,7 @@ F_CLASS_REGISTER(FListView);
 
 // ----------------------------------------------------------------
 // Function:	Construct
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FListView::Construct()
 {
@@ -29,7 +29,7 @@ void FListView::Construct()
 
 // ----------------------------------------------------------------
 // Function:	Setup
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FListView::Setup(const FPropertyMapStringKey& Properties)
 {
@@ -44,7 +44,7 @@ bool FListView::Setup(const FPropertyMapStringKey& Properties)
 
 // ----------------------------------------------------------------
 // Function:	Paint
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FListView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
@@ -55,7 +55,7 @@ void FListView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FC
 
 // ----------------------------------------------------------------
 // Function:	Rearrange
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FListView::Rearrange(bool bRepaint)
 {
@@ -67,7 +67,7 @@ void FListView::Rearrange(bool bRepaint)
 
 // ----------------------------------------------------------------
 // Function:	ClearList
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FListView::ClearList()
 {
@@ -79,7 +79,7 @@ void FListView::ClearList()
 
 // ----------------------------------------------------------------
 // Function:	AddListItem
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FListView::AddListItem(const FSharedPtr<FWidget>& Widget)
 {
@@ -90,7 +90,7 @@ void FListView::AddListItem(const FSharedPtr<FWidget>& Widget)
 
 // ----------------------------------------------------------------
 // Function:	RemoveListItem
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FListView::RemoveListItem(const FSharedPtr<FWidget>& Widget)
 {
@@ -101,7 +101,7 @@ bool FListView::RemoveListItem(const FSharedPtr<FWidget>& Widget)
 
 // ----------------------------------------------------------------
 // Function:	RemoveListItem
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FListView::RemoveListItem(int iItem)
 {
@@ -112,7 +112,7 @@ void FListView::RemoveListItem(int iItem)
 
 // ----------------------------------------------------------------
 // Function:	AddChildFromProperties
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FListView::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyMapStringKey& Properties)
 {

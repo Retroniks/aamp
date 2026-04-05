@@ -13,7 +13,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FStackLayout
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FStackLayout : public FCompoundWidgetLinear
 {

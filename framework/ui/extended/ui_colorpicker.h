@@ -16,7 +16,7 @@ class FTextBox;
 
 // ----------------------------------------------------------------
 // Class:		FColorWidget
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FColorWidget : public FWidget
 {
@@ -58,7 +58,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FColorPickerHSVComponent
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FColorPickerHSVComponent : public FWidget
 {
@@ -105,7 +105,7 @@ protected:
 
 // ----------------------------------------------------------------
 // Class:		FColorPickerHComponent
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FColorPickerHComponent : public FColorPickerHSVComponent
 {
@@ -125,7 +125,7 @@ public:
 
 // ----------------------------------------------------------------
 // Class:		FColorPickerSVComponent
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FColorPickerSVComponent : public FColorPickerHSVComponent
 {
@@ -145,7 +145,7 @@ public:
 
 // ----------------------------------------------------------------
 // Class:		FColorPicker
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FColorPicker : public FPopupWindow
 {

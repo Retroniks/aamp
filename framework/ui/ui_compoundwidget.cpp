@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Function:	Setup
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FCompoundWidget::Setup(const FPropertyMapStringKey& Properties)
 {
@@ -37,7 +37,7 @@ bool FCompoundWidget::Setup(const FPropertyMapStringKey& Properties)
 
 // ----------------------------------------------------------------
 // Function:	FindChild
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FSharedPtr<FWidget> FCompoundWidget::FindChild(const FStringHash& Name)
 {
@@ -71,7 +71,7 @@ FSharedPtr<FWidget> FCompoundWidget::FindChild(const FStringHash& Name)
 
 // ----------------------------------------------------------------
 // Function:	AddChildFromProperties
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FCompoundWidgetSingle::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyMapStringKey& /*Properties*/)
 {
@@ -82,7 +82,7 @@ void FCompoundWidgetSingle::AddChildFromProperties(const FSharedPtr<FWidget>& Wi
 
 // ----------------------------------------------------------------
 // Function:	GetChildren
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FCompoundWidgetSingle::GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const
 {
@@ -93,7 +93,7 @@ void FCompoundWidgetSingle::GetChildren(FArray< FSharedPtr<FWidget> >& rArray) c
 
 // ----------------------------------------------------------------
 // Function:	SetChild
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FCompoundWidgetSingle::SetChild(const FSharedPtr<FWidget>& Widget)
 {
@@ -109,7 +109,7 @@ void FCompoundWidgetSingle::SetChild(const FSharedPtr<FWidget>& Widget)
 
 // ----------------------------------------------------------------
 // Function:	AddChildFromProperties
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FCompoundWidgetLinear::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyMapStringKey& /*Properties*/)
 {
@@ -118,7 +118,7 @@ void FCompoundWidgetLinear::AddChildFromProperties(const FSharedPtr<FWidget>& Wi
 
 // ----------------------------------------------------------------
 // Function:	AddChild
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FCompoundWidgetLinear::AddChild(const FSharedPtr<FWidget>& Widget)
 {
@@ -130,7 +130,7 @@ void FCompoundWidgetLinear::AddChild(const FSharedPtr<FWidget>& Widget)
 
 // ----------------------------------------------------------------
 // Function:	RemoveChild
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FCompoundWidgetLinear::RemoveChild(const FSharedPtr<FWidget>& Widget)
 {
@@ -141,7 +141,7 @@ bool FCompoundWidgetLinear::RemoveChild(const FSharedPtr<FWidget>& Widget)
 
 // ----------------------------------------------------------------
 // Function:	RemoveChild
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FCompoundWidgetLinear::RemoveChild(int iChild)
 {
@@ -152,7 +152,7 @@ void FCompoundWidgetLinear::RemoveChild(int iChild)
 
 // ----------------------------------------------------------------
 // Function:	RemoveAllChildren
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FCompoundWidgetLinear::RemoveAllChildren()
 {
@@ -165,7 +165,7 @@ void FCompoundWidgetLinear::RemoveAllChildren()
 
 // ----------------------------------------------------------------
 // Function:	AddChildFromProperties
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FCompoundWidgetMapped::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyMapStringKey& Properties)
 {
@@ -184,7 +184,7 @@ void FCompoundWidgetMapped::AddChildFromProperties(const FSharedPtr<FWidget>& Wi
 
 // ----------------------------------------------------------------
 // Function:	GetChildren
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FCompoundWidgetMapped::GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const
 {

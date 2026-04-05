@@ -12,7 +12,7 @@ F_CLASS_REGISTER(FGroupBox);
 
 // ----------------------------------------------------------------
 // Function:	Setup
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FGroupBox::Setup(const FPropertyMapStringKey& Properties)
 {
@@ -26,7 +26,7 @@ bool FGroupBox::Setup(const FPropertyMapStringKey& Properties)
 
 // ----------------------------------------------------------------
 // Function:	Paint
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FGroupBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int /*PaintFlags*/) const
 {
@@ -37,7 +37,7 @@ void FGroupBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FC
 
 // ----------------------------------------------------------------
 // Function:	Arrange
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FGroupBox::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
@@ -54,7 +54,7 @@ void FGroupBox::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextPro
 
 // ----------------------------------------------------------------
 // Function:	CalculateDesiredSize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 ivec2 FGroupBox::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
 {

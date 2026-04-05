@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FDockLayout
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FDockLayout : public FCompoundWidget
 {

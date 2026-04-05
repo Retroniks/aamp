@@ -9,7 +9,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FSplitLayout
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FSplitLayout : public FCompoundWidgetLinear
 {
@@ -33,7 +33,7 @@ protected:
 
 // ----------------------------------------------------------------
 // Function:	Setup
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FSplitLayout::Setup(const FPropertyMapStringKey& Properties)
 {
@@ -52,7 +52,7 @@ bool FSplitLayout::Setup(const FPropertyMapStringKey& Properties)
 
 // ----------------------------------------------------------------
 // Class:		FSplitLayoutVertical
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FSplitLayoutVertical : public FSplitLayout
 {
@@ -69,7 +69,7 @@ F_CLASS_REGISTER(FSplitLayoutVertical);
 
 // ----------------------------------------------------------------
 // Function:	Arrange
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSplitLayoutVertical::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
@@ -100,7 +100,7 @@ void FSplitLayoutVertical::Arrange(const FStyleSheet* pStyleSheet, FTextProcesso
 
 // ----------------------------------------------------------------
 // Function:	CalculateDesiredSize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 ivec2 FSplitLayoutVertical::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
 {
@@ -124,7 +124,7 @@ ivec2 FSplitLayoutVertical::CalculateDesiredSize(const FStyleSheet* pStyleSheet,
 
 // ----------------------------------------------------------------
 // Class:		FSplitLayoutHorizontal
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FSplitLayoutHorizontal : public FSplitLayout
 {
@@ -141,7 +141,7 @@ F_CLASS_REGISTER(FSplitLayoutHorizontal);
 
 // ----------------------------------------------------------------
 // Function:	Arrange
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSplitLayoutHorizontal::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
@@ -172,7 +172,7 @@ void FSplitLayoutHorizontal::Arrange(const FStyleSheet* pStyleSheet, FTextProces
 
 // ----------------------------------------------------------------
 // Function:	CalculateDesiredSize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 ivec2 FSplitLayoutHorizontal::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
 {

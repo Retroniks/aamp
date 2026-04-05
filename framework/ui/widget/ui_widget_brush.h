@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FWidgetBrush
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FWidget_Brush : public FWidget
 {

@@ -12,7 +12,7 @@ F_CLASS_REGISTER(FLabel);
 
 // ----------------------------------------------------------------
 // Function:	Setup
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FLabel::Setup(const FPropertyMapStringKey& Properties)
 {
@@ -28,7 +28,7 @@ bool FLabel::Setup(const FPropertyMapStringKey& Properties)
 
 // ----------------------------------------------------------------
 // Function:	Paint
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FLabel::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
@@ -51,7 +51,7 @@ void FLabel::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanv
 
 // ----------------------------------------------------------------
 // Function:	SetText
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FLabel::SetText(const FString& Text)
 {
@@ -66,7 +66,7 @@ void FLabel::SetText(const FString& Text)
 
 // ----------------------------------------------------------------
 // Function:	SetUsageText
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FLabel::SetUsageText(const FString& Text)
 {
@@ -81,7 +81,7 @@ void FLabel::SetUsageText(const FString& Text)
 
 // ----------------------------------------------------------------
 // Function:	CalculateDesiredSize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 ivec2 FLabel::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
 {
@@ -100,7 +100,7 @@ ivec2 FLabel::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcesso
 
 // ----------------------------------------------------------------
 // Function:	GetTextStyle
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FLabel::GetTextStyle(const FStyleSheet* pStyleSheet) const
 {

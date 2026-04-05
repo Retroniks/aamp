@@ -13,7 +13,7 @@ class FMenu;
 
 // ----------------------------------------------------------------
 // Class:		FButton
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FComboBox : public FWidget
 {

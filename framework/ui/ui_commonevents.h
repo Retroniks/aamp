@@ -12,7 +12,7 @@ class FInputEvent;
 
 // ----------------------------------------------------------------
 // Class:		FWidgetEvent_Parameter
-// Description: Event with a single parameter
+// Description:	Event with a single parameter
 // ----------------------------------------------------------------
 template <typename T>
 class FWidgetEvent_Parameter : public FWidgetEvent
@@ -31,7 +31,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FWidgetEvent_Parameters2
-// Description: Event with two parameters
+// Description:	Event with two parameters
 // ----------------------------------------------------------------
 template <typename T0, typename T1>
 class FWidgetEvent_Parameters2 : public FWidgetEvent
@@ -53,7 +53,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FWidgetEvent_Click
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FWidgetEvent_Click : public FWidgetEvent
 {
@@ -74,7 +74,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FWidgetEvent_Input
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FWidgetEvent_Input : public FWidgetEvent
 {

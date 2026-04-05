@@ -24,7 +24,7 @@ F_CLASS_REGISTER(FMenuItemSeparator);
 
 // ----------------------------------------------------------------
 // Function:	FMenu
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FMenu::FMenu()
 {
@@ -33,7 +33,7 @@ FMenu::FMenu()
 
 // ----------------------------------------------------------------
 // Function:	~FMenu
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FMenu::~FMenu()
 {
@@ -42,7 +42,7 @@ FMenu::~FMenu()
 
 // ----------------------------------------------------------------
 // Function:	OnFocusLost
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMenu::OnFocusLost(const FSharedPtr<FWidget>& FocusedWidget)
 {
@@ -54,7 +54,7 @@ void FMenu::OnFocusLost(const FSharedPtr<FWidget>& FocusedWidget)
 
 // ----------------------------------------------------------------
 // Function:	OnChildFocusLost
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMenu::OnChildFocusLost(const FSharedPtr<FWidget>& FocusedWidget)
 {
@@ -66,7 +66,7 @@ void FMenu::OnChildFocusLost(const FSharedPtr<FWidget>& FocusedWidget)
 
 // ----------------------------------------------------------------
 // Function:	Open
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMenu::Open(const FSharedPtr<FLayerLayout>& LayerLayout, const FSharedPtr<FWidget>& AlignRelative)
 {
@@ -78,7 +78,7 @@ void FMenu::Open(const FSharedPtr<FLayerLayout>& LayerLayout, const FSharedPtr<F
 
 // ----------------------------------------------------------------
 // Function:	Close
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FMenu::Close()
 {
@@ -102,7 +102,7 @@ bool FMenu::Close()
 
 // ----------------------------------------------------------------
 // Function:	IsOpen
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FMenu::IsOpen() const
 {
@@ -111,7 +111,7 @@ bool FMenu::IsOpen() const
 
 // ----------------------------------------------------------------
 // Function:	SetEventReceiver
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMenu::SetEventReceiver(const FWeakPtr<FWidget>& EventReciever)
 {
@@ -120,7 +120,7 @@ void FMenu::SetEventReceiver(const FWeakPtr<FWidget>& EventReciever)
 
 // ----------------------------------------------------------------
 // Function:	Event_OnAny
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FMenu::Event_OnAny(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
@@ -136,7 +136,7 @@ bool FMenu::Event_OnAny(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 
 // ----------------------------------------------------------------
 // Function:	New
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FSharedPtr<FMenu> FMenu::New(FUserInterface* pUI, const FStringHash& MenuName)
 {
@@ -149,7 +149,7 @@ FSharedPtr<FMenu> FMenu::New(FUserInterface* pUI, const FStringHash& MenuName)
 
 // ----------------------------------------------------------------
 // Function:	FMenuItem
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FMenuItem::FMenuItem()
 {
@@ -159,7 +159,7 @@ FMenuItem::FMenuItem()
 
 // ----------------------------------------------------------------
 // Function:	~FMenuItem
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FMenuItem::~FMenuItem()
 {
@@ -167,7 +167,7 @@ FMenuItem::~FMenuItem()
 
 // ----------------------------------------------------------------
 // Function:	Setup
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FMenuItem::Setup(const FPropertyMapStringKey& Properties)
 {
@@ -194,7 +194,7 @@ bool FMenuItem::Setup(const FPropertyMapStringKey& Properties)
 
 // ----------------------------------------------------------------
 // Function:	OnMouseMove
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FMenuItem::OnMouseMove(const FInputState&)
 {
@@ -208,7 +208,7 @@ bool FMenuItem::OnMouseMove(const FInputState&)
 
 // ----------------------------------------------------------------
 // Function:	OnMouseLeave
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMenuItem::OnMouseLeave(const FInputState&)
 {
@@ -218,7 +218,7 @@ void FMenuItem::OnMouseLeave(const FInputState&)
 
 // ----------------------------------------------------------------
 // Function:	GetStyle
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 const FStyle& FMenuItem::GetStyle(const FStyleSheet* pStyleSheet) const
 {
@@ -230,7 +230,7 @@ const FStyle& FMenuItem::GetStyle(const FStyleSheet* pStyleSheet) const
 
 // ----------------------------------------------------------------
 // Function:	CloseMenu
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FMenuItem::CloseMenu()
 {
@@ -242,7 +242,7 @@ bool FMenuItem::CloseMenu()
 
 // ----------------------------------------------------------------
 // Function:	Setup
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FMenuItemButton::Setup(const FPropertyMapStringKey& Properties)
 {
@@ -256,7 +256,7 @@ bool FMenuItemButton::Setup(const FPropertyMapStringKey& Properties)
 
 // ----------------------------------------------------------------
 // Function:	OnMouseClick
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FMenuItemButton::OnMouseClick(const FInputState&, int /*Button*/)
 {
@@ -271,7 +271,7 @@ bool FMenuItemButton::OnMouseClick(const FInputState&, int /*Button*/)
 
 // ----------------------------------------------------------------
 // Function:	Setup
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FMenuItemCheckBox::Setup(const FPropertyMapStringKey& Properties)
 {
@@ -287,7 +287,7 @@ bool FMenuItemCheckBox::Setup(const FPropertyMapStringKey& Properties)
 
 // ----------------------------------------------------------------
 // Function:	OnMouseClick
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FMenuItemCheckBox::OnMouseClick(const FInputState& InputState, int Button)
 {
@@ -298,7 +298,7 @@ bool FMenuItemCheckBox::OnMouseClick(const FInputState& InputState, int Button)
 
 // ----------------------------------------------------------------
 // Function:	Setup
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FMenuItemSeparator::Setup(const FPropertyMapStringKey& Properties)
 {
@@ -310,7 +310,7 @@ bool FMenuItemSeparator::Setup(const FPropertyMapStringKey& Properties)
 
 // ----------------------------------------------------------------
 // Function:	Paint
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMenuItemSeparator::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
@@ -321,7 +321,7 @@ void FMenuItemSeparator::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas,
 
 // ----------------------------------------------------------------
 // Function:	CalculateDesiredSize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 ivec2 FMenuItemSeparator::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor*, const ivec2& /*LayoutSize*/) const
 {
@@ -332,7 +332,7 @@ ivec2 FMenuItemSeparator::CalculateDesiredSize(const FStyleSheet* pStyleSheet, F
 
 // ----------------------------------------------------------------
 // Function:	FMenuBarItem
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FMenuBarItem::FMenuBarItem()
 {
@@ -344,7 +344,7 @@ FMenuBarItem::FMenuBarItem()
 
 // ----------------------------------------------------------------
 // Function:	Setup
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FMenuBarItem::Setup(const FPropertyMapStringKey& Properties)
 {
@@ -365,7 +365,7 @@ bool FMenuBarItem::Setup(const FPropertyMapStringKey& Properties)
 
 // ----------------------------------------------------------------
 // Function:	OnMouseEnter
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMenuBarItem::OnMouseEnter(const FInputState&)
 {
@@ -378,7 +378,7 @@ void FMenuBarItem::OnMouseEnter(const FInputState&)
 
 // ----------------------------------------------------------------
 // Function:	OnMouseLeave
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMenuBarItem::OnMouseLeave(const FInputState&)
 {
@@ -389,7 +389,7 @@ void FMenuBarItem::OnMouseLeave(const FInputState&)
 
 // ----------------------------------------------------------------
 // Function:	OnMouseClick
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FMenuBarItem::OnMouseClick(const FInputState&, int Button)
 {
@@ -404,7 +404,7 @@ bool FMenuBarItem::OnMouseClick(const FInputState&, int Button)
 
 // ----------------------------------------------------------------
 // Function:	GetStyle
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 const FStyle& FMenuBarItem::GetStyle(const FStyleSheet* pStyleSheet) const
 {
@@ -418,7 +418,7 @@ const FStyle& FMenuBarItem::GetStyle(const FStyleSheet* pStyleSheet) const
 
 // ----------------------------------------------------------------
 // Function:	OpenMenu
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMenuBarItem::OpenMenu(FUserInterface* pUI)
 {
@@ -436,7 +436,7 @@ void FMenuBarItem::OpenMenu(FUserInterface* pUI)
 
 // ----------------------------------------------------------------
 // Function:	CloseMenu
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMenuBarItem::CloseMenu()
 {
@@ -449,7 +449,7 @@ void FMenuBarItem::CloseMenu()
 
 // ----------------------------------------------------------------
 // Function:	IsMenuOpen
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FMenuBarItem::IsMenuOpen() const
 {
@@ -464,7 +464,7 @@ bool FMenuBarItem::IsMenuOpen() const
 
 // ----------------------------------------------------------------
 // Function:	FMenuBar
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FMenuBar::FMenuBar()
 {
@@ -474,7 +474,7 @@ FMenuBar::FMenuBar()
 
 // ----------------------------------------------------------------
 // Function:	Event_OnClickMenu
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FMenuBar::Event_OnClickMenu(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
 {
@@ -485,7 +485,7 @@ bool FMenuBar::Event_OnClickMenu(FUserInterface* pUI, const FSharedPtr<FWidgetEv
 
 // ----------------------------------------------------------------
 // Function:	Event_OnHoverMenu
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FMenuBar::Event_OnHoverMenu(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
 {
@@ -497,7 +497,7 @@ bool FMenuBar::Event_OnHoverMenu(FUserInterface* pUI, const FSharedPtr<FWidgetEv
 
 // ----------------------------------------------------------------
 // Function:	OpenMenu
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMenuBar::OpenMenu(FUserInterface* pUI, const FSharedPtr<FMenuBarItem>& MenuBarItem)
 {
@@ -511,7 +511,7 @@ void FMenuBar::OpenMenu(FUserInterface* pUI, const FSharedPtr<FMenuBarItem>& Men
 
 // ----------------------------------------------------------------
 // Function:	CloseMenu
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMenuBar::CloseMenu()
 {

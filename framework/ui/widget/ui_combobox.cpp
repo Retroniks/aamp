@@ -15,7 +15,7 @@ F_CLASS_REGISTER(FComboBox);
 
 // ----------------------------------------------------------------
 // Function:	FComboBox
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FComboBox::FComboBox()
 {
@@ -24,7 +24,7 @@ FComboBox::FComboBox()
 
 // ----------------------------------------------------------------
 // Function:	~FComboBox
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FComboBox::~FComboBox()
 {
@@ -32,7 +32,7 @@ FComboBox::~FComboBox()
 
 // ----------------------------------------------------------------
 // Function:	Setup
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FComboBox::Setup(const FPropertyMapStringKey& Properties)
 {
@@ -53,7 +53,7 @@ bool FComboBox::Setup(const FPropertyMapStringKey& Properties)
 
 // ----------------------------------------------------------------
 // Function:	OnMouseClick
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FComboBox::OnMouseClick(const FInputState& InputState, int Button)
 {
@@ -70,7 +70,7 @@ bool FComboBox::OnMouseClick(const FInputState& InputState, int Button)
 
 // ----------------------------------------------------------------
 // Function:	Paint
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FComboBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
@@ -100,7 +100,7 @@ void FComboBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FC
 
 // ----------------------------------------------------------------
 // Function:	SetSelected
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FComboBox::SetSelected(int iValue)
 {
@@ -115,7 +115,7 @@ void FComboBox::SetSelected(int iValue)
 
 // ----------------------------------------------------------------
 // Function:	SetSelected
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FComboBox::SetSelected(const FString& Value)
 {
@@ -126,7 +126,7 @@ void FComboBox::SetSelected(const FString& Value)
 
 // ----------------------------------------------------------------
 // Function:	SetValues
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FComboBox::SetValues(const FArray<FString>& Values)
 {
@@ -138,7 +138,7 @@ void FComboBox::SetValues(const FArray<FString>& Values)
 
 // ----------------------------------------------------------------
 // Function:	CalculateDesiredSize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 ivec2 FComboBox::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& /*LayoutSize*/) const
 {
@@ -158,7 +158,7 @@ ivec2 FComboBox::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProce
 
 // ----------------------------------------------------------------
 // Function:	Event_SetValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FComboBox::Event_SetValue(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
@@ -179,7 +179,7 @@ bool FComboBox::Event_SetValue(FUserInterface*, const FSharedPtr<FWidgetEvent>& 
 
 // ----------------------------------------------------------------
 // Function:	CreateMenu
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FSharedPtr<FMenu> FComboBox::CreateMenu()
 {
@@ -216,7 +216,7 @@ FSharedPtr<FMenu> FComboBox::CreateMenu()
 
 // ----------------------------------------------------------------
 // Function:	GetMenuItemEventName
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FStringHash FComboBox::GetMenuItemEventName(int iItem)
 {

@@ -19,7 +19,7 @@ const fp32 SCROLL_STICKINESS = 0.5f;
 
 // ----------------------------------------------------------------
 // Function:	FScrollBar
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FScrollBar::FScrollBar()
 {
@@ -37,7 +37,7 @@ FScrollBar::FScrollBar()
 
 // ----------------------------------------------------------------
 // Function:	Setup
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FScrollBar::Setup(const FPropertyMapStringKey& Properties)
 {
@@ -54,7 +54,7 @@ bool FScrollBar::Setup(const FPropertyMapStringKey& Properties)
 
 // ----------------------------------------------------------------
 // Function:	Update
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FScrollBar::Update(const FStepInfo& StepInfo)
 {
@@ -83,7 +83,7 @@ void FScrollBar::Update(const FStepInfo& StepInfo)
 
 // ----------------------------------------------------------------
 // Function:	OnMouseWheel
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FScrollBar::OnMouseWheel(const FInputState&, int Delta)
 {
@@ -93,7 +93,7 @@ bool FScrollBar::OnMouseWheel(const FInputState&, int Delta)
 
 // ----------------------------------------------------------------
 // Function:	OnMouseMove
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FScrollBar::OnMouseMove(const FInputState& InputState)
 {
@@ -116,7 +116,7 @@ bool FScrollBar::OnMouseMove(const FInputState& InputState)
 
 // ----------------------------------------------------------------
 // Function:	OnMouseClick
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FScrollBar::OnMouseClick(const FInputState& InputState, int Button)
 {
@@ -157,7 +157,7 @@ bool FScrollBar::OnMouseClick(const FInputState& InputState, int Button)
 
 // ----------------------------------------------------------------
 // Function:	OnMouseRelease
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FScrollBar::OnMouseRelease(const FInputState&, int Button)
 {
@@ -172,7 +172,7 @@ bool FScrollBar::OnMouseRelease(const FInputState&, int Button)
 
 // ----------------------------------------------------------------
 // Function:	OnMouseLeave
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FScrollBar::OnMouseLeave(const FInputState&)
 {
@@ -181,7 +181,7 @@ void FScrollBar::OnMouseLeave(const FInputState&)
 
 // ----------------------------------------------------------------
 // Function:	Scroll
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FScrollBar::Scroll(fp32 Amount)
 {
@@ -205,7 +205,7 @@ void FScrollBar::Scroll(fp32 Amount)
 
 // ----------------------------------------------------------------
 // Function:	SetWindowPosition
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FScrollBar::SetWindowPosition(int WindowPosition)
 {
@@ -216,7 +216,7 @@ void FScrollBar::SetWindowPosition(int WindowPosition)
 
 // ----------------------------------------------------------------
 // Function:	SetContentHeight
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FScrollBar::SetContentHeight(int WindowHeight, int ContentHeight, bool bKeepWindowAtEnd)
 {
@@ -238,7 +238,7 @@ void FScrollBar::SetContentHeight(int WindowHeight, int ContentHeight, bool bKee
 
 // ----------------------------------------------------------------
 // Function:	GetWindowPosition
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FScrollBar::GetWindowPosition() const
 {
@@ -247,7 +247,7 @@ int FScrollBar::GetWindowPosition() const
 
 // ----------------------------------------------------------------
 // Function:	StopScrolling
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FScrollBar::StopScrolling()
 {
@@ -261,7 +261,7 @@ F_CLASS_REGISTER(FScrollBarVertical);
 
 // ----------------------------------------------------------------
 // Function:	Paint
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FScrollBarVertical::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
@@ -283,7 +283,7 @@ void FScrollBarVertical::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas,
 
 // ----------------------------------------------------------------
 // Function:	CalculateDesiredSize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 ivec2 FScrollBarVertical::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor*, const ivec2& LayoutSize) const
 {
@@ -293,7 +293,7 @@ ivec2 FScrollBarVertical::CalculateDesiredSize(const FStyleSheet* pStyleSheet, F
 
 // ----------------------------------------------------------------
 // Function:	GetThumbRect
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FCanvasRect FScrollBarVertical::GetThumbRect(const FCanvasRect &Rect) const
 {

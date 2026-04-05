@@ -9,7 +9,7 @@
 
 // ----------------------------------------------------------------
 // Function:	Get
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 const FStyle& FCachedStyle::Get(const FStyleSheet* pStyleSheet, const FHashKey& Name) const
 {
@@ -25,7 +25,7 @@ const FStyle& FCachedStyle::Get(const FStyleSheet* pStyleSheet, const FHashKey& 
 
 // ----------------------------------------------------------------
 // Function:	Refresh
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FCachedDesiredSize::Refresh(const FStyleSheet* pStyleSheet, const ivec2& DesiredSize)
 {
@@ -36,7 +36,7 @@ void FCachedDesiredSize::Refresh(const FStyleSheet* pStyleSheet, const ivec2& De
 
 // ----------------------------------------------------------------
 // Function:	IsDirty
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FCachedDesiredSize::IsDirty(const FStyleSheet* pStyleSheet) const
 {

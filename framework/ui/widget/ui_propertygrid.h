@@ -14,7 +14,7 @@ class FTreeWidget;
 
 // ----------------------------------------------------------------
 // Class:		FWidgetEvent_PropertyChanged
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FWidgetEvent_PropertyChanged : public FWidgetEvent
 {
@@ -35,7 +35,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FPropertyGrid
-// Description: Displays a property tree
+// Description:	Displays a property tree
 // ----------------------------------------------------------------
 class FPropertyGrid : public FCompoundWidget
 {

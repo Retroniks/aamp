@@ -14,7 +14,7 @@ class FStringHash;
 
 // ----------------------------------------------------------------
 // Class:		FWidgetEvent
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FWidgetEvent : public FClass
 {
@@ -40,7 +40,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FWidgetEventDelegate
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 struct FWidgetEventDelegate
 {
@@ -50,7 +50,7 @@ struct FWidgetEventDelegate
 
 // ----------------------------------------------------------------
 // Class:		FWidgetEventHandler
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FWidgetEventHandler : public FClass
 {

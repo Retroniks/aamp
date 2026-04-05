@@ -12,7 +12,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FLayerLayout
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FLayer : public FFillLayout
 {
@@ -54,7 +54,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FLayerLayout
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FLayerLayout : public FCompoundWidget
 {

@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Function:	Clear
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FWidgetEventHandler::Clear()
 {
@@ -20,7 +20,7 @@ void FWidgetEventHandler::Clear()
 
 // ----------------------------------------------------------------
 // Function:	Register
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FWidgetEventHandler::Register(const FStringHash& EventName, const FWidgetEvent::LDelegate& Delegate, bool bAsync)
 {
@@ -33,7 +33,7 @@ void FWidgetEventHandler::Register(const FStringHash& EventName, const FWidgetEv
 
 // ----------------------------------------------------------------
 // Function:	RegisterAll
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FWidgetEventHandler::RegisterAll(const FWidgetEvent::LDelegate& Delegate)
 {
@@ -45,7 +45,7 @@ void FWidgetEventHandler::RegisterAll(const FWidgetEvent::LDelegate& Delegate)
 
 // ----------------------------------------------------------------
 // Function:	FindDelegate
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FWidgetEventDelegate* FWidgetEventHandler::FindDelegate(const FStringHash& EventName)
 {

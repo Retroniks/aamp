@@ -11,7 +11,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FFillLayout
-// Description: A single child that fills the entire layout rect
+// Description:	A single child that fills the entire layout rect
 // ----------------------------------------------------------------
 class FFillLayout : public FCompoundWidgetSingle
 {

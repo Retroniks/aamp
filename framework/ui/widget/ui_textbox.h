@@ -14,7 +14,7 @@ class FUIBrush;
 
 // ----------------------------------------------------------------
 // Class:		FTextBox
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FTextBox : public FWidget
 {

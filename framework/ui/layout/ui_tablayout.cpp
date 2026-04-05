@@ -14,7 +14,7 @@ F_CLASS_REGISTER(FTabLayout);
 
 // ----------------------------------------------------------------
 // Function:	FTabLayout
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FTabLayout::FTabLayout()
 {
@@ -23,7 +23,7 @@ FTabLayout::FTabLayout()
 
 // ----------------------------------------------------------------
 // Function:	Construct
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FTabLayout::Construct()
 {
@@ -35,7 +35,7 @@ void FTabLayout::Construct()
 
 // ----------------------------------------------------------------
 // Function:	Setup
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FTabLayout::Setup(const FPropertyMapStringKey& Properties)
 {
@@ -50,7 +50,7 @@ bool FTabLayout::Setup(const FPropertyMapStringKey& Properties)
 
 // ----------------------------------------------------------------
 // Function:	Arrange
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FTabLayout::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
@@ -92,7 +92,7 @@ void FTabLayout::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextPr
 
 // ----------------------------------------------------------------
 // Function:	AddChildFromProperties
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FTabLayout::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyMapStringKey& Properties)
 {
@@ -102,7 +102,7 @@ void FTabLayout::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const
 
 // ----------------------------------------------------------------
 // Function:	AddTab
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FTabLayout::AddTab(const FString& Name, const FSharedPtr<FWidget>& Widget, bool bHintFlash)
 {
@@ -131,7 +131,7 @@ int FTabLayout::AddTab(const FString& Name, const FSharedPtr<FWidget>& Widget, b
 
 // ----------------------------------------------------------------
 // Function:	RemoveTab
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FTabLayout::RemoveTab(int iTab)
 {
@@ -152,7 +152,7 @@ bool FTabLayout::RemoveTab(int iTab)
 
 // ----------------------------------------------------------------
 // Function:	SetActiveTab
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FTabLayout::SetActiveTab(int iTab)
 {
@@ -170,7 +170,7 @@ bool FTabLayout::SetActiveTab(int iTab)
 
 // ----------------------------------------------------------------
 // Function:	Event_ClickTab
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FTabLayout::Event_ClickTab(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
@@ -205,7 +205,7 @@ bool FTabLayout::Event_ClickTab(FUserInterface*, const FSharedPtr<FWidgetEvent>&
 
 // ----------------------------------------------------------------
 // Function:	UpdateButtonStatus
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FTabLayout::UpdateButtonStatus()
 {
@@ -220,7 +220,7 @@ void FTabLayout::UpdateButtonStatus()
 
 // ----------------------------------------------------------------
 // Function:	GetChildren
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FTabLayout::GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const
 {
@@ -238,7 +238,7 @@ void FTabLayout::GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const
 
 // ----------------------------------------------------------------
 // Function:	CalculateDesiredSize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 ivec2 FTabLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
 {

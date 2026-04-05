@@ -19,7 +19,7 @@ class FPropertyWidget;
 
 // ----------------------------------------------------------------
 // Class:		FPropertyWidgetConstraint
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FPropertyWidgetConstraint : public FClass
 {
@@ -36,7 +36,7 @@ public:
 
 // ----------------------------------------------------------------
 // Class:		FPropertyWidget
-// Description: Representing a single editable property
+// Description:	Representing a single editable property
 // ----------------------------------------------------------------
 class FPropertyWidget : public FCompoundWidget
 {
@@ -106,7 +106,7 @@ protected:
 
 // ----------------------------------------------------------------
 // Function:	SetPropertyValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 void FPropertyWidget::SetPropertyValue(const T& Value)
@@ -119,7 +119,7 @@ void FPropertyWidget::SetPropertyValue(const T& Value)
 
 // ----------------------------------------------------------------
 // Function:	GetPropertyValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 void FPropertyWidget::GetPropertyValue(T& rValue)
@@ -129,7 +129,7 @@ void FPropertyWidget::GetPropertyValue(T& rValue)
 
 // ----------------------------------------------------------------
 // Class:		FPropertyWidgetTextBox
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FPropertyWidgetTextBox : public FPropertyWidget
 {
@@ -168,7 +168,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FPropertyWidgetFloat
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FPropertyWidgetFloat : public FPropertyWidgetTextBox
 {
@@ -195,7 +195,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FPropertyWidgetSlider
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FPropertyWidgetSlider : public FPropertyWidget
 {
@@ -222,7 +222,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FPropertyWidgetCheckBox
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FPropertyWidgetCheckBox : public FPropertyWidget
 {
@@ -249,7 +249,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FPropertyWidgetComboBox
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FPropertyWidgetComboBox : public FPropertyWidget
 {
@@ -278,7 +278,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FPropertyWidgetColor
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FPropertyWidgetColor : public FPropertyWidget
 {

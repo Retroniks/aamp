@@ -13,7 +13,7 @@
 
 // ----------------------------------------------------------------
 // Function:	FArrangedWidget
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FArrangedWidget::FArrangedWidget(FWidget* pWidget) : m_pWidget(pWidget), m_bRearrange(true)
 {
@@ -21,7 +21,7 @@ FArrangedWidget::FArrangedWidget(FWidget* pWidget) : m_pWidget(pWidget), m_bRear
 
 // ----------------------------------------------------------------
 // Function:	~FArrangedWidget
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FArrangedWidget::~FArrangedWidget()
 {
@@ -29,7 +29,7 @@ FArrangedWidget::~FArrangedWidget()
 
 // ----------------------------------------------------------------
 // Function:	Clear
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FArrangedWidget::Clear()
 {
@@ -38,7 +38,7 @@ void FArrangedWidget::Clear()
 
 // ----------------------------------------------------------------
 // Function:	ArrangeRoot
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FArrangedWidget::ArrangeRoot(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FSharedPtr<FWidget>& Root, const FCanvasRect& Rect)
 {
@@ -63,7 +63,7 @@ void FArrangedWidget::ArrangeRoot(const FStyleSheet* pStyleSheet, FTextProcessor
 
 // ----------------------------------------------------------------
 // Function:	ArrangeChild
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FSharedPtr<FWidget>& Child, const FCanvasRect& Rect)
 {
@@ -98,7 +98,7 @@ void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FTextProcesso
 
 // ----------------------------------------------------------------
 // Function:	Repaint
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FArrangedWidget::Repaint() const
 {
@@ -107,7 +107,7 @@ void FArrangedWidget::Repaint() const
 
 // ----------------------------------------------------------------
 // Function:	Rearrange
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FArrangedWidget::Rearrange()
 {
@@ -123,7 +123,7 @@ void FArrangedWidget::Rearrange()
 
 // ----------------------------------------------------------------
 // Function:	GetLayoutRect
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FCanvasRect FArrangedWidget::GetLayoutRect(const FStyleSheet* pStyleSheet) const
 {
@@ -132,7 +132,7 @@ FCanvasRect FArrangedWidget::GetLayoutRect(const FStyleSheet* pStyleSheet) const
 
 // ----------------------------------------------------------------
 // Function:	operator !=
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FArrangedWidget::operator != (const FArrangedWidget& Other) const
 {
@@ -144,7 +144,7 @@ bool FArrangedWidget::operator != (const FArrangedWidget& Other) const
 
 // ----------------------------------------------------------------
 // Function:	FindChild
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FArrangedWidget::FindChild(const FWidget* pWidget) const
 {
@@ -165,7 +165,7 @@ bool FArrangedWidget::FindChild(const FWidget* pWidget) const
 
 // ----------------------------------------------------------------
 // Function:	FWidget
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FWidget::FWidget() : m_Arranged(this), m_PreviousArranged(nullptr), m_pUserInterface(nullptr)
 {
@@ -173,7 +173,7 @@ FWidget::FWidget() : m_Arranged(this), m_PreviousArranged(nullptr), m_pUserInter
 
 // ----------------------------------------------------------------
 // Function:	~FWidget
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FWidget::~FWidget()
 {
@@ -181,7 +181,7 @@ FWidget::~FWidget()
 
 // ----------------------------------------------------------------
 // Function:	Construct
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FWidget::Construct()
 {
@@ -190,7 +190,7 @@ void FWidget::Construct()
 
 // ----------------------------------------------------------------
 // Function:	Setup
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FWidget::Setup(const FPropertyMapStringKey& Properties)
 {
@@ -208,7 +208,7 @@ bool FWidget::Setup(const FPropertyMapStringKey& Properties)
 
 // ----------------------------------------------------------------
 // Function:	Paint
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int /*PaintFlags*/) const
 {
@@ -219,7 +219,7 @@ void FWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCan
 
 // ----------------------------------------------------------------
 // Function:	OnHitTest
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FWidget::OnHitTest(const ivec2& Position) const
 {
@@ -228,7 +228,7 @@ bool FWidget::OnHitTest(const ivec2& Position) const
 
 // ----------------------------------------------------------------
 // Function:	OnFocus
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FWidget::OnFocus()
 {
@@ -238,7 +238,7 @@ void FWidget::OnFocus()
 
 // ----------------------------------------------------------------
 // Function:	OnFocusLost
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FWidget::OnFocusLost(const FSharedPtr<FWidget>& /*FocusedWidget*/)
 {
@@ -248,7 +248,7 @@ void FWidget::OnFocusLost(const FSharedPtr<FWidget>& /*FocusedWidget*/)
 
 // ----------------------------------------------------------------
 // Function:	GetStyle
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 const FStyle& FWidget::GetStyle(const FStyleSheet* pStyleSheet) const
 {
@@ -257,7 +257,7 @@ const FStyle& FWidget::GetStyle(const FStyleSheet* pStyleSheet) const
 
 // ----------------------------------------------------------------
 // Function:	InvokeEvent
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FWidget::InvokeEvent(const FStringHash& EventName)
 {
@@ -266,7 +266,7 @@ bool FWidget::InvokeEvent(const FStringHash& EventName)
 
 // ----------------------------------------------------------------
 // Function:	InvokeEvent
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FWidget::InvokeEvent(const FStringHash& EventName, FWidgetEvent* pEvent)
 {
@@ -287,7 +287,7 @@ bool FWidget::InvokeEvent(const FStringHash& EventName, FWidgetEvent* pEvent)
 
 // ----------------------------------------------------------------
 // Function:	FindParent
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FWidget::FindParent(const FWidget* pWidget) const
 {
@@ -303,7 +303,7 @@ bool FWidget::FindParent(const FWidget* pWidget) const
 
 // ----------------------------------------------------------------
 // Function:	FindParent
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FSharedPtr<FWidget> FWidget::FindParent(const FStringHash& Name) const
 {
@@ -319,7 +319,7 @@ FSharedPtr<FWidget> FWidget::FindParent(const FStringHash& Name) const
 
 // ----------------------------------------------------------------
 // Function:	SetStyle
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FWidget::SetStyle(const FHashKey& Style)
 {
@@ -332,7 +332,7 @@ void FWidget::SetStyle(const FHashKey& Style)
 
 // ----------------------------------------------------------------
 // Function:	SetParent
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FWidget::SetParent(FWidget* pWidget)
 {
@@ -342,7 +342,7 @@ void FWidget::SetParent(FWidget* pWidget)
 
 // ----------------------------------------------------------------
 // Function:	GetMargin
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 const FCanvasMargin& FWidget::GetMargin(const FStyleSheet* pStyleSheet) const
 {
@@ -352,7 +352,7 @@ const FCanvasMargin& FWidget::GetMargin(const FStyleSheet* pStyleSheet) const
 
 // ----------------------------------------------------------------
 // Function:	GetBorder
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 const FCanvasMargin& FWidget::GetBorder(const FStyleSheet* pStyleSheet) const
 {
@@ -362,7 +362,7 @@ const FCanvasMargin& FWidget::GetBorder(const FStyleSheet* pStyleSheet) const
 
 // ----------------------------------------------------------------
 // Function:	GetPadding
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 const FCanvasMargin& FWidget::GetPadding(const FStyleSheet* pStyleSheet) const
 {
@@ -372,7 +372,7 @@ const FCanvasMargin& FWidget::GetPadding(const FStyleSheet* pStyleSheet) const
 
 // ----------------------------------------------------------------
 // Function:	CalculateDesiredSize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 ivec2 FWidget::CalculateDesiredSize(const FStyleSheet*, FTextProcessor*, const ivec2& /*LayoutSize*/) const
 {
@@ -382,7 +382,7 @@ ivec2 FWidget::CalculateDesiredSize(const FStyleSheet*, FTextProcessor*, const i
 
 // ----------------------------------------------------------------
 // Function:	GetDesiredSize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 ivec2 FWidget::GetDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize, bool bCalculateHorizontal, bool bCalculateVertical) const
 {
@@ -417,7 +417,7 @@ ivec2 FWidget::GetDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pT
 
 // ----------------------------------------------------------------
 // Function:	GetContentRect
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FCanvasRect FWidget::GetContentRect(const FStyleSheet* pStyleSheet, const FCanvasRect& Rect) const
 {
@@ -426,7 +426,7 @@ FCanvasRect FWidget::GetContentRect(const FStyleSheet* pStyleSheet, const FCanva
 
 // ----------------------------------------------------------------
 // Function:	Align
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FCanvasRect FWidget::Align(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FCanvasRect& LayoutRect)
 {
@@ -464,7 +464,7 @@ FCanvasRect FWidget::Align(const FStyleSheet* pStyleSheet, FTextProcessor* pText
 
 // ----------------------------------------------------------------
 // Function:	New
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FSharedPtr<FWidget> FWidget::New(const FStringHash& ClassName)
 {
@@ -480,7 +480,7 @@ FSharedPtr<FWidget> FWidget::New(const FStringHash& ClassName)
 
 // ----------------------------------------------------------------
 // Function:	New
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FSharedPtr<FWidget> FWidget::New(const FStringHash& ClassName, FUserInterface* pUserInterface)
 {
@@ -495,7 +495,7 @@ FSharedPtr<FWidget> FWidget::New(const FStringHash& ClassName, FUserInterface* p
 
 // ----------------------------------------------------------------
 // Function:	GetTextColor
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 const FColor32& FWidget::GetTextColor(const FStyleSheet* pStyleSheet) const
 {
@@ -504,7 +504,7 @@ const FColor32& FWidget::GetTextColor(const FStyleSheet* pStyleSheet) const
 
 // ----------------------------------------------------------------
 // Function:	GetArranged
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FArrangedWidget& FWidget::GetArranged()
 {
@@ -513,7 +513,7 @@ FArrangedWidget& FWidget::GetArranged()
 
 // ----------------------------------------------------------------
 // Function:	GetArranged
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 const FArrangedWidget& FWidget::GetArranged() const
 {

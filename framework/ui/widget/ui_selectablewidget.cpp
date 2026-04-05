@@ -20,7 +20,7 @@ FStringHash FSelectableWidget::m_SelectRangeEvent	= "SelectableWidget:SelectRang
 
 // ----------------------------------------------------------------
 // Function:	OnMouseClick
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FSelectableWidget::OnMouseClick(const FInputState& InputState, int Button)
 {
@@ -32,7 +32,7 @@ bool FSelectableWidget::OnMouseClick(const FInputState& InputState, int Button)
 
 // ----------------------------------------------------------------
 // Function:	OnMouseRelease
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FSelectableWidget::OnMouseRelease(const FInputState&, int /*Button*/)
 {
@@ -41,7 +41,7 @@ bool FSelectableWidget::OnMouseRelease(const FInputState&, int /*Button*/)
 
 // ----------------------------------------------------------------
 // Function:	Select
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSelectableWidget::Select(FWidgetSelectMode Mode)
 {
@@ -50,7 +50,7 @@ void FSelectableWidget::Select(FWidgetSelectMode Mode)
 
 // ----------------------------------------------------------------
 // Function:	OnKeyboardScanCode
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FSelectableWidget::OnKeyboardScanCode(const FInputState& InputState, const FInputEvent&, const FInputEventScanCode& ScanCode)
 {
@@ -96,7 +96,7 @@ bool FSelectableWidget::OnKeyboardScanCode(const FInputState& InputState, const 
 
 // ----------------------------------------------------------------
 // Function:	PaintSelection
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSelectableWidget::PaintSelection(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
@@ -111,7 +111,7 @@ void FSelectableWidget::PaintSelection(const FStyleSheet* pStyleSheet, FCanvas* 
 
 // ----------------------------------------------------------------
 // Function:	SelectFromMouseEvent
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSelectableWidget::SelectFromMouseEvent(const FInputState& InputState)
 {
@@ -140,7 +140,7 @@ void FSelectableWidget::SelectFromMouseEvent(const FInputState& InputState)
 
 // ----------------------------------------------------------------
 // Function:	SetSelectedFlag
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSelectableWidget::SetSelectedFlag(bool bSelected)
 {
@@ -153,7 +153,7 @@ void FSelectableWidget::SetSelectedFlag(bool bSelected)
 
 // ----------------------------------------------------------------
 // Function:	Select
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSelectableWidget::Select(FWidget* pWidget, FWidgetSelectMode Mode)
 {
@@ -165,7 +165,7 @@ void FSelectableWidget::Select(FWidget* pWidget, FWidgetSelectMode Mode)
 
 // ----------------------------------------------------------------
 // Function:	CheckMultiSelectModifier
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FSelectableWidget::CheckMultiSelectModifier(const FInputState& InputState, bool bSelectRange)
 {
@@ -181,7 +181,7 @@ F_CLASS_REGISTER(FSelectableWidgetGroup);
 
 // ----------------------------------------------------------------
 // Function:	FSelectableWidgetGroup
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FSelectableWidgetGroup::FSelectableWidgetGroup()
 {
@@ -190,7 +190,7 @@ FSelectableWidgetGroup::FSelectableWidgetGroup()
 
 // ----------------------------------------------------------------
 // Function:	Setup
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FSelectableWidgetGroup::Setup(const FPropertyMapStringKey& Properties)
 {
@@ -207,7 +207,7 @@ bool FSelectableWidgetGroup::Setup(const FPropertyMapStringKey& Properties)
 
 // ----------------------------------------------------------------
 // Function:	OnDrag
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FArray<FSharedPtr<FWidget>> FSelectableWidgetGroup::OnDrag()
 {
@@ -227,7 +227,7 @@ FArray<FSharedPtr<FWidget>> FSelectableWidgetGroup::OnDrag()
 
 // ----------------------------------------------------------------
 // Function:	SelectNone
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSelectableWidgetGroup::SelectNone(bool bInvokeEvent)
 {
@@ -250,7 +250,7 @@ void FSelectableWidgetGroup::SelectNone(bool bInvokeEvent)
 
 // ----------------------------------------------------------------
 // Function:	Select
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSelectableWidgetGroup::Select(const FSharedPtr<FSelectableWidget>& Widget, FWidgetSelectMode Mode, bool bSetFocus, bool bInvokeEvent)
 {
@@ -324,7 +324,7 @@ void FSelectableWidgetGroup::Select(const FSharedPtr<FSelectableWidget>& Widget,
 
 // ----------------------------------------------------------------
 // Function:	SelectFromUserData
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSelectableWidgetGroup::SelectFromUserData(const FWeakPtr<FClass>& UserData, FWidgetSelectMode Mode, bool bSetFocus, bool bInvokeEvent)
 {
@@ -334,7 +334,7 @@ void FSelectableWidgetGroup::SelectFromUserData(const FWeakPtr<FClass>& UserData
 
 // ----------------------------------------------------------------
 // Function:	SelectFromUserData
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FSelectableWidgetGroup::SelectFromUserData(const FSharedPtr<FCompoundWidget>& Root, const FWeakPtr<FClass>& UserData, FWidgetSelectMode Mode, bool bSetFocus, bool bInvokeEvent)
 {
@@ -366,7 +366,7 @@ bool FSelectableWidgetGroup::SelectFromUserData(const FSharedPtr<FCompoundWidget
 
 // ----------------------------------------------------------------
 // Function:	GetFirstSelected
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FSharedPtr<FSelectableWidget> FSelectableWidgetGroup::GetFirstSelected() const
 {
@@ -382,7 +382,7 @@ FSharedPtr<FSelectableWidget> FSelectableWidgetGroup::GetFirstSelected() const
 
 // ----------------------------------------------------------------
 // Function:	GetLastSelected
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FSharedPtr<FSelectableWidget> FSelectableWidgetGroup::GetLastSelected() const
 {
@@ -398,7 +398,7 @@ FSharedPtr<FSelectableWidget> FSelectableWidgetGroup::GetLastSelected() const
 
 // ----------------------------------------------------------------
 // Function:	GetAllSelected
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FArray<FSharedPtr<FSelectableWidget>> FSelectableWidgetGroup::GetAllSelected() const
 {
@@ -417,7 +417,7 @@ FArray<FSharedPtr<FSelectableWidget>> FSelectableWidgetGroup::GetAllSelected() c
 
 // ----------------------------------------------------------------
 // Function:	Event_Select
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FSelectableWidgetGroup::Event_Select(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {

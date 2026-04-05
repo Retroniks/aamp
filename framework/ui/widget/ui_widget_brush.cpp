@@ -11,7 +11,7 @@ F_CLASS_REGISTER(FWidget_Brush);
 
 // ----------------------------------------------------------------
 // Function:	Paint
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FWidget_Brush::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int /*PaintFlags*/) const
 {
@@ -22,7 +22,7 @@ void FWidget_Brush::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, cons
 
 // ----------------------------------------------------------------
 // Function:	SetColor
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FWidget_Brush::SetColor(const FColor32& Color)
 {
@@ -35,7 +35,7 @@ void FWidget_Brush::SetColor(const FColor32& Color)
 
 // ----------------------------------------------------------------
 // Function:	CalculateDesiredSize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 ivec2 FWidget_Brush::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor*, const ivec2& /*LayoutSize*/) const
 {

@@ -17,7 +17,7 @@ F_CLASS_REGISTER(FButton);
 
 // ----------------------------------------------------------------
 // Function:	Setup
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FButton::Setup(const FPropertyMapStringKey& Properties)
 {
@@ -39,7 +39,7 @@ bool FButton::Setup(const FPropertyMapStringKey& Properties)
 
 // ----------------------------------------------------------------
 // Function:	Update
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FButton::Update(const FStepInfo&)
 {
@@ -56,7 +56,7 @@ void FButton::Update(const FStepInfo&)
 
 // ----------------------------------------------------------------
 // Function:	Paint
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FButton::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int /*PaintFlags*/) const
 {
@@ -111,7 +111,7 @@ void FButton::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCan
 
 // ----------------------------------------------------------------
 // Function:	OnMouseClick
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FButton::OnMouseClick(const FInputState&, int Button)
 {
@@ -136,7 +136,7 @@ bool FButton::OnMouseClick(const FInputState&, int Button)
 
 // ----------------------------------------------------------------
 // Function:	OnMouseRelease
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FButton::OnMouseRelease(const FInputState&, int Button)
 {
@@ -160,7 +160,7 @@ bool FButton::OnMouseRelease(const FInputState&, int Button)
 
 // ----------------------------------------------------------------
 // Function:	OnMouseLeave
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FButton::OnMouseLeave(const FInputState&)
 {
@@ -170,7 +170,7 @@ void FButton::OnMouseLeave(const FInputState&)
 
 // ----------------------------------------------------------------
 // Function:	CalculateDesiredSize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 ivec2 FButton::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& /*LayoutSize*/) const
 {
@@ -187,7 +187,7 @@ ivec2 FButton::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcess
 
 // ----------------------------------------------------------------
 // Function:	SetText
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FButton::SetText(const FString& Text)
 {
@@ -199,7 +199,7 @@ void FButton::SetText(const FString& Text)
 
 // ----------------------------------------------------------------
 // Function:	SetStatus
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FButton::SetStatus(LStatus Status)
 {
@@ -213,7 +213,7 @@ void FButton::SetStatus(LStatus Status)
 
 // ----------------------------------------------------------------
 // Function:	BeginHintFlash
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FButton::BeginHintFlash()
 {

@@ -17,7 +17,7 @@ class FLayerLayout;
 
 // ----------------------------------------------------------------
 // Class:		FMenu
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FMenu : public FFillLayout
 {
@@ -58,7 +58,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FMenuItem
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FMenuItem : public FFlowLayoutHorizontal
 {
@@ -87,7 +87,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FMenuItemButton
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FMenuItemButton : public FMenuItem
 {
@@ -108,7 +108,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FMenuItemCheckBox
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FMenuItemCheckBox : public FMenuItem
 {
@@ -123,7 +123,7 @@ public:
 
 // ----------------------------------------------------------------
 // Class:		FMenuItemSeparator
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FMenuItemSeparator : public FWidget
 {
@@ -142,7 +142,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FMenuBarItem
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FMenuBarItem : public FLabel
 {
@@ -181,7 +181,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FMenuBar
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FMenuBar : public FFlowLayoutHorizontal
 {

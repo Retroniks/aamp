@@ -19,7 +19,7 @@ F_CLASS_REGISTER(FColorWidget);
 
 // ----------------------------------------------------------------
 // Function:	HSVToRGB
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static FColor32 HSVToRGB(const vec3& HSV)
 {
@@ -33,7 +33,7 @@ static FColor32 HSVToRGB(const vec3& HSV)
 
 // ----------------------------------------------------------------
 // Function:	RGBToHSV
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static vec3 RGBToHSV(const FColor32& Color)
 {
@@ -80,7 +80,7 @@ static vec3 RGBToHSV(const FColor32& Color)
 
 // ----------------------------------------------------------------
 // Function:	KelvinToRGB
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static FColor32 KelvinToRGB(fp32 Kelvin)
 {
@@ -116,7 +116,7 @@ static FColor32 KelvinToRGB(fp32 Kelvin)
 
 // ----------------------------------------------------------------
 // Function:	FColorWidget
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FColorWidget::FColorWidget()
 {
@@ -129,7 +129,7 @@ FColorWidget::FColorWidget()
 
 // ----------------------------------------------------------------
 // Function:	Setup
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FColorWidget::Setup(const FPropertyMapStringKey& Properties)
 {
@@ -143,7 +143,7 @@ bool FColorWidget::Setup(const FPropertyMapStringKey& Properties)
 
 // ----------------------------------------------------------------
 // Function:	Paint
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FColorWidget::Paint(const FStyleSheet*, FCanvas* pCanvas, const FCanvasRect& Rect, int /*PaintFlags*/) const
 {
@@ -152,7 +152,7 @@ void FColorWidget::Paint(const FStyleSheet*, FCanvas* pCanvas, const FCanvasRect
 
 // ----------------------------------------------------------------
 // Function:	OnMouseClick
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FColorWidget::OnMouseClick(const FInputState&, int /*Button*/)
 {
@@ -167,7 +167,7 @@ bool FColorWidget::OnMouseClick(const FInputState&, int /*Button*/)
 
 // ----------------------------------------------------------------
 // Function:	Event_OpenColorPicker
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FColorWidget::Event_OpenColorPicker(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
 {
@@ -191,7 +191,7 @@ bool FColorWidget::Event_OpenColorPicker(FUserInterface* pUI, const FSharedPtr<F
 
 // ----------------------------------------------------------------
 // Function:	Event_SetColor
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FColorWidget::Event_SetColor(F_UNUSED FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
 {
@@ -206,7 +206,7 @@ bool FColorWidget::Event_SetColor(F_UNUSED FUserInterface* pUI, const FSharedPtr
 
 // ----------------------------------------------------------------
 // Function:	SetColor
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FColorWidget::SetColor(const FColor32& Color)
 {
@@ -221,7 +221,7 @@ void FColorWidget::SetColor(const FColor32& Color)
 
 // ----------------------------------------------------------------
 // Function:	FColorPickerHSVComponent
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FColorPickerHSVComponent::FColorPickerHSVComponent()
 {
@@ -237,7 +237,7 @@ FColorPickerHSVComponent::FColorPickerHSVComponent()
 
 // ----------------------------------------------------------------
 // Function:	Setup
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FColorPickerHSVComponent::Setup(const FPropertyMapStringKey& Properties)
 {
@@ -251,7 +251,7 @@ bool FColorPickerHSVComponent::Setup(const FPropertyMapStringKey& Properties)
 
 // ----------------------------------------------------------------
 // Function:	Paint
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FColorPickerHSVComponent::Paint(const FStyleSheet*, FCanvas* pCanvas, const FCanvasRect& Rect, int /*PaintFlags*/) const
 {
@@ -261,7 +261,7 @@ void FColorPickerHSVComponent::Paint(const FStyleSheet*, FCanvas* pCanvas, const
 
 // ----------------------------------------------------------------
 // Function:	OnMouseClick
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FColorPickerHSVComponent::OnMouseClick(const FInputState& InputState, int /*Button*/)
 {
@@ -280,7 +280,7 @@ bool FColorPickerHSVComponent::OnMouseClick(const FInputState& InputState, int /
 
 // ----------------------------------------------------------------
 // Function:	OnMouseRelease
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FColorPickerHSVComponent::OnMouseRelease(const FInputState&, int /*Button*/)
 {
@@ -293,7 +293,7 @@ bool FColorPickerHSVComponent::OnMouseRelease(const FInputState&, int /*Button*/
 
 // ----------------------------------------------------------------
 // Function:	OnMouseMove
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FColorPickerHSVComponent::OnMouseMove(const FInputState& InputState)
 {
@@ -315,7 +315,7 @@ bool FColorPickerHSVComponent::OnMouseMove(const FInputState& InputState)
 
 // ----------------------------------------------------------------
 // Function:	SetHSV
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FColorPickerHSVComponent::SetHSV(const vec3& HSV)
 {
@@ -330,7 +330,7 @@ F_CLASS_REGISTER(FColorPickerHComponent);
 
 // ----------------------------------------------------------------
 // Function:	FColorPickerHComponent
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FColorPickerHComponent::FColorPickerHComponent()
 {
@@ -339,7 +339,7 @@ FColorPickerHComponent::FColorPickerHComponent()
 
 // ----------------------------------------------------------------
 // Function:	Paint
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FColorPickerHComponent::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
@@ -360,7 +360,7 @@ void FColorPickerHComponent::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCan
 
 // ----------------------------------------------------------------
 // Function:	SetHSV
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FColorPickerHComponent::SetHSV(const vec3& HSV)
 {
@@ -371,7 +371,7 @@ void FColorPickerHComponent::SetHSV(const vec3& HSV)
 
 // ----------------------------------------------------------------
 // Function:	GetH
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 fp32 FColorPickerHComponent::GetH() const
 {
@@ -384,7 +384,7 @@ F_CLASS_REGISTER(FColorPickerSVComponent);
 
 // ----------------------------------------------------------------
 // Function:	FColorPickerSVComponent
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FColorPickerSVComponent::FColorPickerSVComponent()
 {
@@ -393,7 +393,7 @@ FColorPickerSVComponent::FColorPickerSVComponent()
 
 // ----------------------------------------------------------------
 // Function:	Paint
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FColorPickerSVComponent::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
@@ -406,7 +406,7 @@ void FColorPickerSVComponent::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCa
 
 // ----------------------------------------------------------------
 // Function:	SetHSV
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FColorPickerSVComponent::SetHSV(const vec3& HSV)
 {
@@ -418,7 +418,7 @@ void FColorPickerSVComponent::SetHSV(const vec3& HSV)
 
 // ----------------------------------------------------------------
 // Function:	GetSV
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 vec2 FColorPickerSVComponent::GetSV() const
 {
@@ -431,7 +431,7 @@ F_CLASS_REGISTER(FColorPicker);
 
 // ----------------------------------------------------------------
 // Function:	Setup
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FColorPicker::Setup(const FPropertyMapStringKey& Properties)
 {
@@ -464,7 +464,7 @@ bool FColorPicker::Setup(const FPropertyMapStringKey& Properties)
 
 // ----------------------------------------------------------------
 // Function:	SetColor
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FColorPicker::SetColor(const FColor32& RGB, const vec3& HSV, bool bUpdateH, bool bUpdateSV)
 {
@@ -492,7 +492,7 @@ void FColorPicker::SetColor(const FColor32& RGB, const vec3& HSV, bool bUpdateH,
 
 // ----------------------------------------------------------------
 // Function:	Event_OnOK
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FColorPicker::Event_OnOK(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
@@ -502,7 +502,7 @@ bool FColorPicker::Event_OnOK(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 
 // ----------------------------------------------------------------
 // Function:	Event_OnCancel
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FColorPicker::Event_OnCancel(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
@@ -512,7 +512,7 @@ bool FColorPicker::Event_OnCancel(FUserInterface*, const FSharedPtr<FWidgetEvent
 
 // ----------------------------------------------------------------
 // Function:	Event_OnChangeH
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FColorPicker::Event_OnChangeH(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
@@ -527,7 +527,7 @@ bool FColorPicker::Event_OnChangeH(FUserInterface*, const FSharedPtr<FWidgetEven
 
 // ----------------------------------------------------------------
 // Function:	Event_OnChangeSV
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FColorPicker::Event_OnChangeSV(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
@@ -542,7 +542,7 @@ bool FColorPicker::Event_OnChangeSV(FUserInterface*, const FSharedPtr<FWidgetEve
 
 // ----------------------------------------------------------------
 // Function:	Event_OnChangeR
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FColorPicker::Event_OnChangeR(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
@@ -554,7 +554,7 @@ bool FColorPicker::Event_OnChangeR(FUserInterface*, const FSharedPtr<FWidgetEven
 
 // ----------------------------------------------------------------
 // Function:	Event_OnChangeG
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FColorPicker::Event_OnChangeG(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
@@ -566,7 +566,7 @@ bool FColorPicker::Event_OnChangeG(FUserInterface*, const FSharedPtr<FWidgetEven
 
 // ----------------------------------------------------------------
 // Function:	Event_OnChangeB
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FColorPicker::Event_OnChangeB(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
@@ -578,7 +578,7 @@ bool FColorPicker::Event_OnChangeB(FUserInterface*, const FSharedPtr<FWidgetEven
 
 // ----------------------------------------------------------------
 // Function:	Event_OnChangeHex
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FColorPicker::Event_OnChangeHex(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
@@ -600,7 +600,7 @@ bool FColorPicker::Event_OnChangeHex(FUserInterface*, const FSharedPtr<FWidgetEv
 
 // ----------------------------------------------------------------
 // Function:	Event_OnChangeKelvin
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FColorPicker::Event_OnChangeKelvin(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
@@ -622,7 +622,7 @@ bool FColorPicker::Event_OnChangeKelvin(FUserInterface*, const FSharedPtr<FWidge
 
 // ----------------------------------------------------------------
 // Function:	New
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FSharedPtr<FColorPicker> FColorPicker::New(FUserInterface* pUI)
 {

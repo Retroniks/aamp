@@ -13,7 +13,7 @@ F_CLASS_REGISTER(FMessageBox);
 
 // ----------------------------------------------------------------
 // Function:	Open
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FMessageBox::Open(FUserInterface* pUI, const FMessageBoxParams& Params)
 {
@@ -37,7 +37,7 @@ int FMessageBox::Open(FUserInterface* pUI, const FMessageBoxParams& Params)
 
 // ----------------------------------------------------------------
 // Function:	ApplyParams
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FMessageBox::ApplyParams(const FMessageBoxParams& Params)
 {
@@ -75,7 +75,7 @@ void FMessageBox::ApplyParams(const FMessageBoxParams& Params)
 
 // ----------------------------------------------------------------
 // Function:	Event_OnClickOption
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FMessageBox::Event_OnClickOption(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {

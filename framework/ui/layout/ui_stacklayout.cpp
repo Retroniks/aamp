@@ -13,7 +13,7 @@ F_CLASS_REGISTER(FStackLayout);
 
 // ----------------------------------------------------------------
 // Function:	FStackLayout
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FStackLayout::FStackLayout()
 {
@@ -29,7 +29,7 @@ FStackLayout::FStackLayout()
 
 // ----------------------------------------------------------------
 // Function:	Setup
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FStackLayout::Setup(const FPropertyMapStringKey& Properties)
 {
@@ -44,7 +44,7 @@ bool FStackLayout::Setup(const FPropertyMapStringKey& Properties)
 
 // ----------------------------------------------------------------
 // Function:	Update
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FStackLayout::Update(const FStepInfo& StepInfo)
 {
@@ -53,7 +53,7 @@ void FStackLayout::Update(const FStepInfo& StepInfo)
 
 // ----------------------------------------------------------------
 // Function:	Arrange
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FStackLayout::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
@@ -157,7 +157,7 @@ void FStackLayout::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pText
 
 // ----------------------------------------------------------------
 // Function:	OnDragOver
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FStackLayout::OnDragOver(const FInputState& InputState)
 {
@@ -182,7 +182,7 @@ bool FStackLayout::OnDragOver(const FInputState& InputState)
 
 // ----------------------------------------------------------------
 // Function:	OnMouseWheel
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FStackLayout::OnMouseWheel(const FInputState& InputState, int Delta)
 {
@@ -194,7 +194,7 @@ bool FStackLayout::OnMouseWheel(const FInputState& InputState, int Delta)
 
 // ----------------------------------------------------------------
 // Function:	Event_SelectUp
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FStackLayout::Event_SelectUp(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
@@ -222,7 +222,7 @@ bool FStackLayout::Event_SelectUp(FUserInterface*, const FSharedPtr<FWidgetEvent
 
 // ----------------------------------------------------------------
 // Function:	Event_SelectDown
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FStackLayout::Event_SelectDown(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
@@ -250,7 +250,7 @@ bool FStackLayout::Event_SelectDown(FUserInterface*, const FSharedPtr<FWidgetEve
 
 // ----------------------------------------------------------------
 // Function:	Event_SelectFirst
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FStackLayout::Event_SelectFirst(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
@@ -273,7 +273,7 @@ bool FStackLayout::Event_SelectFirst(FUserInterface*, const FSharedPtr<FWidgetEv
 
 // ----------------------------------------------------------------
 // Function:	Event_SelectLast
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FStackLayout::Event_SelectLast(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
@@ -298,7 +298,7 @@ bool FStackLayout::Event_SelectLast(FUserInterface*, const FSharedPtr<FWidgetEve
 
 // ----------------------------------------------------------------
 // Function:	Event_SelectRange
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FStackLayout::Event_SelectRange(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
@@ -342,7 +342,7 @@ bool FStackLayout::Event_SelectRange(FUserInterface*, const FSharedPtr<FWidgetEv
 
 // ----------------------------------------------------------------
 // Function:	ScrollTo
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FStackLayout::ScrollTo(int iItem)
 {
@@ -353,7 +353,7 @@ void FStackLayout::ScrollTo(int iItem)
 
 // ----------------------------------------------------------------
 // Function:	ScrollTo
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FStackLayout::ScrollTo(const FSharedPtr<FWidget>& Widget)
 {
@@ -364,7 +364,7 @@ void FStackLayout::ScrollTo(const FSharedPtr<FWidget>& Widget)
 
 // ----------------------------------------------------------------
 // Function:	CalculateDesiredSize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 ivec2 FStackLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
 {

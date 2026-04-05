@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FIconStringListWidget
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FIconStringListWidget : public FSelectableWidget
 {

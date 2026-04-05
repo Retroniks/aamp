@@ -29,7 +29,7 @@ extern const FHashKey F_UI_COLOR_DROPTARGET_INVALID;
 
 // ----------------------------------------------------------------
 // Class:		FUIBrush
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FUIBrush
 {
@@ -91,7 +91,7 @@ public:
 
 // ----------------------------------------------------------------
 // Class:		FStyle
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 struct FStyle
 {
@@ -165,7 +165,7 @@ struct FStyle
 
 // ----------------------------------------------------------------
 // Class:		FStyleSheet
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FStyleSheet
 {

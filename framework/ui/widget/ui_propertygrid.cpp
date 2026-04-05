@@ -26,7 +26,7 @@ F_CLASS_REGISTER(FPropertyGrid);
 
 // ----------------------------------------------------------------
 // Function:	GetDisplayNameFromKey
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static FString GetDisplayNameFromKey(const FString& Key)
 {
@@ -52,7 +52,7 @@ static FString GetDisplayNameFromKey(const FString& Key)
 
 // ----------------------------------------------------------------
 // Function:	Construct
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPropertyGrid::Construct()
 {
@@ -63,7 +63,7 @@ void FPropertyGrid::Construct()
 
 // ----------------------------------------------------------------
 // Function:	Setup
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FPropertyGrid::Setup(const FPropertyMapStringKey& Properties)
 {
@@ -77,7 +77,7 @@ bool FPropertyGrid::Setup(const FPropertyMapStringKey& Properties)
 
 // ----------------------------------------------------------------
 // Function:	Arrange
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPropertyGrid::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
@@ -86,7 +86,7 @@ void FPropertyGrid::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTex
 
 // ----------------------------------------------------------------
 // Function:	Clear
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPropertyGrid::Clear()
 {
@@ -97,7 +97,7 @@ void FPropertyGrid::Clear()
 
 // ----------------------------------------------------------------
 // Function:	Create
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPropertyGrid::Create(const FPropertyMapStringKey& Template, const FPropertyMapStringKey& ChangedProperties)
 {
@@ -116,7 +116,7 @@ void FPropertyGrid::Create(const FPropertyMapStringKey& Template, const FPropert
 
 // ----------------------------------------------------------------
 // Function:	AddPropertyWidgetFromTemplate
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyMapStringKey& Template, FSharedPtr<FTreeWidget>& rParent)
 {
@@ -247,7 +247,7 @@ void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyMapStringKey& T
 
 // ----------------------------------------------------------------
 // Function:	GetChildren
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPropertyGrid::GetChildren(FArray< FSharedPtr<FWidget> >& rChildren) const
 {
@@ -257,7 +257,7 @@ void FPropertyGrid::GetChildren(FArray< FSharedPtr<FWidget> >& rChildren) const
 
 // ----------------------------------------------------------------
 // Function:	CalculateDesiredSize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 ivec2 FPropertyGrid::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
 {
@@ -266,7 +266,7 @@ ivec2 FPropertyGrid::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextP
 
 // ----------------------------------------------------------------
 // Function:	SetProperty
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPropertyGrid::SetProperty(const FString& Key, const FProperty& Property)
 {
@@ -284,7 +284,7 @@ void FPropertyGrid::SetProperty(const FString& Key, const FProperty& Property)
 
 // ----------------------------------------------------------------
 // Function:	ResetProperty
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPropertyGrid::ResetProperty(const FString& Key)
 {
@@ -295,7 +295,7 @@ void FPropertyGrid::ResetProperty(const FString& Key)
 
 // ----------------------------------------------------------------
 // Function:	GetProperty
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 const FProperty& FPropertyGrid::GetProperty(const FString& Key)
 {
@@ -308,7 +308,7 @@ const FProperty& FPropertyGrid::GetProperty(const FString& Key)
 
 // ----------------------------------------------------------------
 // Function:	GetFinalProperties
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 const FPropertyMapStringKey FPropertyGrid::GetFinalProperties() const
 {
@@ -319,7 +319,7 @@ const FPropertyMapStringKey FPropertyGrid::GetFinalProperties() const
 
 // ----------------------------------------------------------------
 // Function:	IsPropertyChanged
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FPropertyGrid::IsPropertyChanged(const FString& Key) const
 {

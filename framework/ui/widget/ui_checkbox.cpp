@@ -14,7 +14,7 @@ const int CHECKBOX_TEXTSPACING = 4;
 
 // ----------------------------------------------------------------
 // Function:	Setup
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FCheckBox::Setup(const FPropertyMapStringKey& Properties)
 {
@@ -30,7 +30,7 @@ bool FCheckBox::Setup(const FPropertyMapStringKey& Properties)
 
 // ----------------------------------------------------------------
 // Function:	Paint
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FCheckBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
@@ -57,7 +57,7 @@ void FCheckBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FC
 
 // ----------------------------------------------------------------
 // Function:	CalculateDesiredSize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 ivec2 FCheckBox::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
 {
@@ -83,7 +83,7 @@ ivec2 FCheckBox::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProce
 
 // ----------------------------------------------------------------
 // Function:	SetStatus
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FCheckBox::SetStatus(LStatus Status)
 {
@@ -96,7 +96,7 @@ void FCheckBox::SetStatus(LStatus Status)
 
 // ----------------------------------------------------------------
 // Function:	OnMouseClick
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FCheckBox::OnMouseClick(const FInputState&, int /*Button*/)
 {

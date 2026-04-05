@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FSeparatorVertical
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FSeparatorVertical : public FWidget
 {

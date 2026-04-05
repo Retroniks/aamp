@@ -13,7 +13,7 @@ F_CLASS_REGISTER(FPopupWindow);
 
 // ----------------------------------------------------------------
 // Function:	FPopupWindow
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FPopupWindow::FPopupWindow()
 {
@@ -22,7 +22,7 @@ FPopupWindow::FPopupWindow()
 
 // ----------------------------------------------------------------
 // Function:	~FPopupWindow
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FPopupWindow::~FPopupWindow()
 {
@@ -30,7 +30,7 @@ FPopupWindow::~FPopupWindow()
 
 // ----------------------------------------------------------------
 // Function:	Setup
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FPopupWindow::Setup(const FPropertyMapStringKey& Properties)
 {
@@ -44,7 +44,7 @@ bool FPopupWindow::Setup(const FPropertyMapStringKey& Properties)
 
 // ----------------------------------------------------------------
 // Function:	OpenWindow
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPopupWindow::OpenWindow(const FSharedPtr<FLayerLayout>& LayerLayout, const FSharedPtr<FWidget>& AlignRelative, FLayer::LLayerSizeRule SizeRule, int LayerFlags, bool bBlocking)
 {
@@ -57,7 +57,7 @@ void FPopupWindow::OpenWindow(const FSharedPtr<FLayerLayout>& LayerLayout, const
 
 // ----------------------------------------------------------------
 // Function:	CloseWindow
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPopupWindow::CloseWindow(LReturnCode ReturnCode)
 {
@@ -75,7 +75,7 @@ void FPopupWindow::CloseWindow(LReturnCode ReturnCode)
 
 // ----------------------------------------------------------------
 // Function:	OnRemoved
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPopupWindow::OnRemoved()
 {
@@ -86,7 +86,7 @@ void FPopupWindow::OnRemoved()
 
 // ----------------------------------------------------------------
 // Function:	OnKeyboardScanCode
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FPopupWindow::OnKeyboardScanCode(const FInputState&, const FInputEvent&, const FInputEventScanCode& ScanCodeEvent)
 {

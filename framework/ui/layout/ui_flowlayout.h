@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FFlowLayout
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FFlowLayout : public FCompoundWidgetLinear
 {
@@ -57,7 +57,7 @@ protected:
 
 // ----------------------------------------------------------------
 // Class:		FFlowLayoutVertical
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FFlowLayoutVertical : public FFlowLayout
 {
@@ -69,7 +69,7 @@ public:
 
 // ----------------------------------------------------------------
 // Class:		FFlowLayoutHorizontal
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FFlowLayoutHorizontal : public FFlowLayout
 {

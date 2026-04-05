@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FMessageBoxParams
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 struct FMessageBoxParams
 {
@@ -26,7 +26,7 @@ struct FMessageBoxParams
 
 // ----------------------------------------------------------------
 // Class:		FMessageBox
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FMessageBox : public FPopupWindow
 {

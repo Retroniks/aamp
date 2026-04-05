@@ -11,7 +11,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FPopupWindow
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FPopupWindow : public FFillLayout
 {

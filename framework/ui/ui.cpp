@@ -27,7 +27,7 @@ const int UI_THREAD_POOL_SIZE	= 2;
 
 // ----------------------------------------------------------------
 // Class:		FFireAsyncEventJob
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FFireAsyncEventJob : public FJob
 {
@@ -46,7 +46,7 @@ public:
 
 // ----------------------------------------------------------------
 // Function:	FUserInterface
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FUserInterface::FUserInterface() : m_ThreadPool("UI Event", UI_THREAD_POOL_SIZE)
 {
@@ -60,7 +60,7 @@ FUserInterface::FUserInterface() : m_ThreadPool("UI Event", UI_THREAD_POOL_SIZE)
 
 // ----------------------------------------------------------------
 // Function:	~FUserInterface
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FUserInterface::~FUserInterface()
 {
@@ -69,7 +69,7 @@ FUserInterface::~FUserInterface()
 
 // ----------------------------------------------------------------
 // Function:	Clear
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FUserInterface::Clear()
 {
@@ -83,7 +83,7 @@ void FUserInterface::Clear()
 
 // ----------------------------------------------------------------
 // Function:	UpdateAndPaint
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FUserInterface::UpdateAndPaint(FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo)
 {
@@ -95,7 +95,7 @@ void FUserInterface::UpdateAndPaint(FStyleSheet* pStyleSheet, FCanvas* pCanvas, 
 
 // ----------------------------------------------------------------
 // Function:	Update
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FUserInterface::Update(FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo)
 {
@@ -167,7 +167,7 @@ void FUserInterface::Update(FStyleSheet* pStyleSheet, FTextProcessor* pTextProce
 
 // ----------------------------------------------------------------
 // Function:	Paint
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FUserInterface::Paint(FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Viewport)
 {
@@ -231,7 +231,7 @@ void FUserInterface::Paint(FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 
 // ----------------------------------------------------------------
 // Function:	RepaintRect
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FUserInterface::RepaintRect(const FCanvasRect& Rect)
 {
@@ -252,7 +252,7 @@ void FUserInterface::RepaintRect(const FCanvasRect& Rect)
 
 // ----------------------------------------------------------------
 // Function:	RepaintAll
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FUserInterface::RepaintAll()
 {
@@ -261,7 +261,7 @@ void FUserInterface::RepaintAll()
 
 // ----------------------------------------------------------------
 // Function:	InvokeEvent
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FUserInterface::InvokeEvent(const FSharedPtr<FWidget>& Target, const FSharedPtr<FWidgetEvent>& Event)
 {
@@ -293,7 +293,7 @@ bool FUserInterface::InvokeEvent(const FSharedPtr<FWidget>& Target, const FShare
 
 // ----------------------------------------------------------------
 // Function:	HandleWidgetEvent
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FUserInterface::HandleWidgetEvent(FWidgetEventDelegate* pEventDelegate, const FSharedPtr<FWidgetEvent>& Event)
 {
@@ -330,7 +330,7 @@ bool FUserInterface::HandleWidgetEvent(FWidgetEventDelegate* pEventDelegate, con
 
 // ----------------------------------------------------------------
 // Function:	FireWidgetEvent
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FUserInterface::FireWidgetEvent(FWidgetEvent::LDelegate& Delegate, const FSharedPtr<FWidgetEvent>& Event)
 {
@@ -354,7 +354,7 @@ bool FUserInterface::FireWidgetEvent(FWidgetEvent::LDelegate& Delegate, const FS
 
 // ----------------------------------------------------------------
 // Function:	HandleInputEvent
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FUserInterface::HandleInputEvent(const FInputState& InputState, const FInputEvent& InputEvent)
 {
@@ -403,7 +403,7 @@ void FUserInterface::HandleInputEvent(const FInputState& InputState, const FInpu
 
 // ----------------------------------------------------------------
 // Function:	HandleSystemDropFile
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FUserInterface::HandleSystemDropFile(const FPath& File)
 {
@@ -416,7 +416,7 @@ void FUserInterface::HandleSystemDropFile(const FPath& File)
 
 // ----------------------------------------------------------------
 // Function:	HandleSystemDropText
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FUserInterface::HandleSystemDropText(const FString& Text)
 {
@@ -429,7 +429,7 @@ void FUserInterface::HandleSystemDropText(const FString& Text)
 
 // ----------------------------------------------------------------
 // Function:	LoadLayout
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FUserInterface::LoadLayout(const FString& Filename)
 {
@@ -452,7 +452,7 @@ bool FUserInterface::LoadLayout(const FString& Filename)
 
 // ----------------------------------------------------------------
 // Function:	InstanceLayout
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FSharedPtr<FWidget> FUserInterface::InstanceLayout(const FStringHash& Name)
 {
@@ -465,7 +465,7 @@ FSharedPtr<FWidget> FUserInterface::InstanceLayout(const FStringHash& Name)
 
 // ----------------------------------------------------------------
 // Function:	InstanceLayout
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FSharedPtr<FWidget> FUserInterface::InstanceLayout(const FPropertyMapStringKey& Layout)
 {
@@ -489,7 +489,7 @@ FSharedPtr<FWidget> FUserInterface::InstanceLayout(const FPropertyMapStringKey& 
 
 // ----------------------------------------------------------------
 // Function:	InstanceLayoutFile
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FSharedPtr<FWidget> FUserInterface::InstanceLayoutFile(const FString& Filename)
 {
@@ -503,7 +503,7 @@ FSharedPtr<FWidget> FUserInterface::InstanceLayoutFile(const FString& Filename)
 
 // ----------------------------------------------------------------
 // Function:	LockFocus
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FUserInterface::LockFocus(const FSharedPtr<FWidget>& Widget)
 {
@@ -513,7 +513,7 @@ void FUserInterface::LockFocus(const FSharedPtr<FWidget>& Widget)
 
 // ----------------------------------------------------------------
 // Function:	UnlockFocus
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FUserInterface::UnlockFocus(const FSharedPtr<FWidget>& Widget)
 {
@@ -523,7 +523,7 @@ void FUserInterface::UnlockFocus(const FSharedPtr<FWidget>& Widget)
 
 // ----------------------------------------------------------------
 // Function:	UpdateRecursively
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FUserInterface::UpdateRecursively(FStyleSheet* pStyleSheet, FWidget* pWidget, const FStepInfo& StepInfo)
 {
@@ -542,7 +542,7 @@ void FUserInterface::UpdateRecursively(FStyleSheet* pStyleSheet, FWidget* pWidge
 
 // ----------------------------------------------------------------
 // Function:	ArrangeRecursively
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FUserInterface::ArrangeRecursively(FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FCanvasRect& Viewport)
 {
@@ -561,7 +561,7 @@ void FUserInterface::ArrangeRecursively(FStyleSheet* pStyleSheet, FTextProcessor
 
 // ----------------------------------------------------------------
 // Function:	PaintRecursively
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FUserInterface::PaintRecursively(FStyleSheet* pStyleSheet, FWidget* pWidget, FCanvas* pCanvas, const FCanvasRect& DirtyRect)
 {
@@ -604,7 +604,7 @@ void FUserInterface::PaintRecursively(FStyleSheet* pStyleSheet, FWidget* pWidget
 
 // ----------------------------------------------------------------
 // Function:	NotifyRemovedRecursively
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FUserInterface::NotifyRemovedRecursively(const FSharedPtr<FWidget>& Widget)
 {
@@ -625,7 +625,7 @@ void FUserInterface::NotifyRemovedRecursively(const FSharedPtr<FWidget>& Widget)
 
 // ----------------------------------------------------------------
 // Function:	FindHoveredWidget
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FSharedPtr<FWidget> FUserInterface::FindHoveredWidget()
 {
@@ -637,7 +637,7 @@ FSharedPtr<FWidget> FUserInterface::FindHoveredWidget()
 
 // ----------------------------------------------------------------
 // Function:	FindHoveredWidgetHelper
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FSharedPtr<FWidget> FUserInterface::FindHoveredWidgetHelper(const FWidget* pWidget)
 {
@@ -665,7 +665,7 @@ FSharedPtr<FWidget> FUserInterface::FindHoveredWidgetHelper(const FWidget* pWidg
 
 // ----------------------------------------------------------------
 // Function:	HandleMouseMove
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FUserInterface::HandleMouseMove(const FInputState& InputState)
 {
@@ -678,7 +678,7 @@ void FUserInterface::HandleMouseMove(const FInputState& InputState)
 
 // ----------------------------------------------------------------
 // Function:	HandleMouseWheel
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FUserInterface::HandleMouseWheel(const FInputState& InputState, int Value)
 {
@@ -691,7 +691,7 @@ void FUserInterface::HandleMouseWheel(const FInputState& InputState, int Value)
 
 // ----------------------------------------------------------------
 // Function:	HandleMouseClick
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FUserInterface::HandleMouseClick(const FInputState& InputState, int Button)
 {
@@ -713,7 +713,7 @@ void FUserInterface::HandleMouseClick(const FInputState& InputState, int Button)
 
 // ----------------------------------------------------------------
 // Function:	HandleMouseDbClick
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FUserInterface::HandleMouseDbClick(const FInputState& InputState, int Button)
 {
@@ -734,7 +734,7 @@ void FUserInterface::HandleMouseDbClick(const FInputState& InputState, int Butto
 
 // ----------------------------------------------------------------
 // Function:	HandleMouseRelease
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FUserInterface::HandleMouseRelease(const FInputState& InputState, int Button)
 {
@@ -749,7 +749,7 @@ void FUserInterface::HandleMouseRelease(const FInputState& InputState, int Butto
 
 // ----------------------------------------------------------------
 // Function:	HandleMouseEnterAndLeave
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FUserInterface::HandleMouseEnterAndLeave(const FInputState& InputState, const FSharedPtr<FWidget>& OldHoveredWidget, const FSharedPtr<FWidget>& NewHoveredWidget)
 {
@@ -774,7 +774,7 @@ void FUserInterface::HandleMouseEnterAndLeave(const FInputState& InputState, con
 
 // ----------------------------------------------------------------
 // Function:	HandleKeyboardType
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FUserInterface::HandleKeyboardType(const FInputState& InputState, const FInputEvent& InputEvent, const FString& TypedText)
 {
@@ -787,7 +787,7 @@ void FUserInterface::HandleKeyboardType(const FInputState& InputState, const FIn
 
 // ----------------------------------------------------------------
 // Function:	HandleKeyboardScanCode
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FUserInterface::HandleKeyboardScanCode(const FInputState& InputState, const FInputEvent& InputEvent, const FInputEventScanCode& ScanCodeEvent)
 {
@@ -803,7 +803,7 @@ void FUserInterface::HandleKeyboardScanCode(const FInputState& InputState, const
 
 // ----------------------------------------------------------------
 // Function:	HandleDrag
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FUserInterface::HandleDrag(const FInputState& InputState, FStyleSheet* pStyleSheet)
 {
@@ -853,7 +853,7 @@ void FUserInterface::HandleDrag(const FInputState& InputState, FStyleSheet* pSty
 
 // ----------------------------------------------------------------
 // Function:	HandleDrop
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FUserInterface::HandleDrop()
 {
@@ -876,7 +876,7 @@ void FUserInterface::HandleDrop()
 
 // ----------------------------------------------------------------
 // Function:	ClearDrag
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FUserInterface::ClearDrag()
 {
@@ -890,7 +890,7 @@ void FUserInterface::ClearDrag()
 
 // ----------------------------------------------------------------
 // Function:	SetRootWidget
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FUserInterface::SetRootWidget(const FSharedPtr<FCompoundWidget>& Widget)
 {
@@ -901,7 +901,7 @@ void FUserInterface::SetRootWidget(const FSharedPtr<FCompoundWidget>& Widget)
 
 // ----------------------------------------------------------------
 // Function:	SetFocusedWidget
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FUserInterface::SetFocusedWidget(const FSharedPtr<FWidget>& Widget)
 {

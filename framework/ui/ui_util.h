@@ -11,7 +11,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FWidgetTraverser
-// Description: Utility class for widget traversal
+// Description:	Utility class for widget traversal
 // ----------------------------------------------------------------
 template <typename T>
 class FWidgetTraverser

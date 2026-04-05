@@ -11,7 +11,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FGroupBox
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FGroupBox : public FFillLayout
 {

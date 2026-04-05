@@ -16,7 +16,7 @@ class FTreeWidget;
 
 // ----------------------------------------------------------------
 // Class:		FTreeWidgetState
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FTreeWidgetState : public FWidget
 {
@@ -48,7 +48,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FTreeWidget
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FTreeWidget : public FCompoundWidget
 {

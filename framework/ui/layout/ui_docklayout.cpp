@@ -12,7 +12,7 @@ F_CLASS_REGISTER(FDockLayout);
 
 // ----------------------------------------------------------------
 // Function:	Arrange
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FDockLayout::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
@@ -67,7 +67,7 @@ void FDockLayout::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextP
 
 // ----------------------------------------------------------------
 // Function:	AddChildFromProperties
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FDockLayout::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyMapStringKey& Properties)
 {
@@ -78,7 +78,7 @@ void FDockLayout::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, cons
 
 // ----------------------------------------------------------------
 // Function:	AddChild
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FDockLayout::AddChild(const FSharedPtr<FWidget>& Widget, LDock Dock)
 {
@@ -93,7 +93,7 @@ void FDockLayout::AddChild(const FSharedPtr<FWidget>& Widget, LDock Dock)
 
 // ----------------------------------------------------------------
 // Function:	CalculateDesiredSize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 ivec2 FDockLayout::CalculateDesiredSize(const FStyleSheet*, FTextProcessor*, const ivec2& LayoutSize) const
 {

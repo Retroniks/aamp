@@ -12,7 +12,7 @@ F_CLASS_REGISTER(FFlowLayoutHorizontal);
 
 // ----------------------------------------------------------------
 // Function:	Setup
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FFlowLayout::Setup(const FPropertyMapStringKey& Properties)
 {
@@ -26,7 +26,7 @@ bool FFlowLayout::Setup(const FPropertyMapStringKey& Properties)
 
 // ----------------------------------------------------------------
 // Function:	Arrange
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FFlowLayout::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
@@ -103,7 +103,7 @@ void FFlowLayout::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextP
 
 // ----------------------------------------------------------------
 // Function:	ArrangeHorizontalSequence
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FFlowLayout::ArrangeHorizontalSequence(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FCanvasRect& LayoutRect, FArray<LChildRectPair>& ChildRectsLeft, FArray<LChildRectPair>& ChildRectsRight, int SequenceHeight)
 {
@@ -136,7 +136,7 @@ void FFlowLayout::ArrangeHorizontalSequence(const FStyleSheet* pStyleSheet, FTex
 
 // ----------------------------------------------------------------
 // Function:	ArrangeVerticalSequence
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FFlowLayout::ArrangeVerticalSequence(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FCanvasRect& LayoutRect, FArray<LChildRectPair>& ChildRectsTop, FArray<LChildRectPair>& ChildRectsBottom, int SequenceWidth)
 {
@@ -169,7 +169,7 @@ void FFlowLayout::ArrangeVerticalSequence(const FStyleSheet* pStyleSheet, FTextP
 
 // ----------------------------------------------------------------
 // Function:	CalculateDesiredSize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 ivec2 FFlowLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
 {

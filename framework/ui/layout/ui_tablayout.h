@@ -15,7 +15,7 @@ class FButton;
 
 // ----------------------------------------------------------------
 // Class:		FTabLayout
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FTabLayout : public FCompoundWidget
 {

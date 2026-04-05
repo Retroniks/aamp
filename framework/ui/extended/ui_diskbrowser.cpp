@@ -24,7 +24,7 @@ const FHashKey DirectoryIcon	= "FDISKBROWSER.ICON.DIRECTORY";
 
 // ----------------------------------------------------------------
 // Function:	FFileListingJob
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FFileListingJob : public FJob, public FFileSystemWalker
 {
@@ -82,7 +82,7 @@ public:
 
 // ----------------------------------------------------------------
 // Class:		FFileListWidget
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FFileListWidget : public FIconStringListWidget
 {
@@ -121,7 +121,7 @@ public:
 
 // ----------------------------------------------------------------
 // Function:	FDiskBrowser
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FDiskBrowser::FDiskBrowser()
 {
@@ -129,7 +129,7 @@ FDiskBrowser::FDiskBrowser()
 
 // ----------------------------------------------------------------
 // Function:	~FDiskBrowser
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FDiskBrowser::~FDiskBrowser()
 {
@@ -137,7 +137,7 @@ FDiskBrowser::~FDiskBrowser()
 
 // ----------------------------------------------------------------
 // Function:	Setup
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FDiskBrowser::Setup(const FPropertyMapStringKey& Properties)
 {
@@ -163,7 +163,7 @@ bool FDiskBrowser::Setup(const FPropertyMapStringKey& Properties)
 
 // ----------------------------------------------------------------
 // Function:	OnKeyboardScanCode
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FDiskBrowser::OnKeyboardScanCode(const FInputState& InputState, const FInputEvent& InputEvent, const FInputEventScanCode& InputScanCode)
 {
@@ -190,7 +190,7 @@ bool FDiskBrowser::OnKeyboardScanCode(const FInputState& InputState, const FInpu
 
 // ----------------------------------------------------------------
 // Function:	WaitListingJob
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FDiskBrowser::WaitListingJob()
 {
@@ -201,7 +201,7 @@ void FDiskBrowser::WaitListingJob()
 
 // ----------------------------------------------------------------
 // Function:	ScheduleListingJob
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FDiskBrowser::ScheduleListingJob()
 {
@@ -257,7 +257,7 @@ void FDiskBrowser::ScheduleListingJob()
 
 // ----------------------------------------------------------------
 // Function:	OnListingFinished
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FDiskBrowser::OnListingFinished(FJob* pJob)
 {
@@ -301,7 +301,7 @@ void FDiskBrowser::OnListingFinished(FJob* pJob)
 
 // ----------------------------------------------------------------
 // Function:	SetDriveFromPath
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FDiskBrowser::SetDriveFromPath()
 {
@@ -326,7 +326,7 @@ bool FDiskBrowser::SetDriveFromPath()
 
 // ----------------------------------------------------------------
 // Function:	Event_OnOK
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FDiskBrowser::Event_OnOK(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
@@ -347,7 +347,7 @@ bool FDiskBrowser::Event_OnOK(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 
 // ----------------------------------------------------------------
 // Function:	Event_OnCancel
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FDiskBrowser::Event_OnCancel(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
@@ -358,7 +358,7 @@ bool FDiskBrowser::Event_OnCancel(FUserInterface*, const FSharedPtr<FWidgetEvent
 
 // ----------------------------------------------------------------
 // Function:	Event_OnSelect
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FDiskBrowser::Event_OnSelect(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
@@ -380,7 +380,7 @@ bool FDiskBrowser::Event_OnSelect(FUserInterface*, const FSharedPtr<FWidgetEvent
 
 // ----------------------------------------------------------------
 // Function:	Event_OnDeselect
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FDiskBrowser::Event_OnDeselect(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
@@ -389,7 +389,7 @@ bool FDiskBrowser::Event_OnDeselect(FUserInterface*, const FSharedPtr<FWidgetEve
 
 // ----------------------------------------------------------------
 // Function:	Event_OnDoubleClick
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FDiskBrowser::Event_OnDoubleClick(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
@@ -414,7 +414,7 @@ bool FDiskBrowser::Event_OnDoubleClick(FUserInterface*, const FSharedPtr<FWidget
 
 // ----------------------------------------------------------------
 // Function:	Event_OnTypePath
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FDiskBrowser::Event_OnTypePath(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
@@ -439,7 +439,7 @@ bool FDiskBrowser::Event_OnTypePath(FUserInterface*, const FSharedPtr<FWidgetEve
 
 // ----------------------------------------------------------------
 // Function:	Event_OnSetDrive
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FDiskBrowser::Event_OnSetDrive(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
@@ -455,7 +455,7 @@ bool FDiskBrowser::Event_OnSetDrive(FUserInterface*, const FSharedPtr<FWidgetEve
 
 // ----------------------------------------------------------------
 // Function:	Open
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FDiskBrowser::LReturnCode FDiskBrowser::Open(FUserInterface* pUI, const LParams& ParamsIn, LResult& rParamsOut)
 {
@@ -467,7 +467,7 @@ FDiskBrowser::LReturnCode FDiskBrowser::Open(FUserInterface* pUI, const LParams&
 
 // ----------------------------------------------------------------
 // Function:	OpenHelper
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FDiskBrowser::LReturnCode FDiskBrowser::OpenHelper(FUserInterface* pUI, const LParams& ParamsIn, LResult& rParamsOut)
 {

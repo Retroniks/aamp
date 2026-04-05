@@ -16,7 +16,7 @@ class FStyleSheet;
 
 // ----------------------------------------------------------------
 // Class:		FUserInterface
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FUserInterface
 {

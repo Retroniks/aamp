@@ -13,7 +13,7 @@ F_CLASS_REGISTER(FSlider);
 
 // ----------------------------------------------------------------
 // Function:	Setup
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FSlider::Setup(const FPropertyMapStringKey& Properties)
 {
@@ -29,7 +29,7 @@ bool FSlider::Setup(const FPropertyMapStringKey& Properties)
 
 // ----------------------------------------------------------------
 // Function:	Paint
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSlider::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
@@ -60,7 +60,7 @@ void FSlider::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCan
 
 // ----------------------------------------------------------------
 // Function:	CalculateDesiredSize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 ivec2 FSlider::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor*, const ivec2& /*LayoutSize*/) const
 {
@@ -70,7 +70,7 @@ ivec2 FSlider::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcess
 
 // ----------------------------------------------------------------
 // Function:	OnMouseClick
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FSlider::OnMouseClick(const FInputState& InputState, int /*Button*/)
 {
@@ -92,7 +92,7 @@ bool FSlider::OnMouseClick(const FInputState& InputState, int /*Button*/)
 
 // ----------------------------------------------------------------
 // Function:	OnMouseRelease
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FSlider::OnMouseRelease(const FInputState&, int /*Button*/)
 {
@@ -102,7 +102,7 @@ bool FSlider::OnMouseRelease(const FInputState&, int /*Button*/)
 
 // ----------------------------------------------------------------
 // Function:	OnMouseMove
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FSlider::OnMouseMove(const FInputState& InputState)
 {
@@ -122,7 +122,7 @@ bool FSlider::OnMouseMove(const FInputState& InputState)
 
 // ----------------------------------------------------------------
 // Function:	SetValue
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FSlider::SetValue(const fp32 Value, bool bInvokeEvent)
 {

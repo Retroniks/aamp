@@ -19,7 +19,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FPropertyWidgetConstraint_Clamp
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FPropertyWidgetConstraint_Clamp : public FPropertyWidgetConstraint
 {
@@ -132,7 +132,7 @@ F_CLASS_REGISTER(FPropertyWidgetConstraint_Clamp);
 
 // ----------------------------------------------------------------
 // Function:	Construct
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPropertyWidget::Construct()
 {
@@ -144,7 +144,7 @@ void FPropertyWidget::Construct()
 
 // ----------------------------------------------------------------
 // Function:	Arrange
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPropertyWidget::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
@@ -160,7 +160,7 @@ void FPropertyWidget::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pT
 
 // ----------------------------------------------------------------
 // Function:	Paint
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPropertyWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
@@ -190,7 +190,7 @@ void FPropertyWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, co
 
 // ----------------------------------------------------------------
 // Function:	CalculateDesiredSize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 ivec2 FPropertyWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
 {
@@ -202,7 +202,7 @@ ivec2 FPropertyWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTex
 
 // ----------------------------------------------------------------
 // Function:	GetChildren
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPropertyWidget::GetChildren(FArray<FSharedPtr<FWidget>>& rChildren) const
 {
@@ -213,7 +213,7 @@ void FPropertyWidget::GetChildren(FArray<FSharedPtr<FWidget>>& rChildren) const
 
 // ----------------------------------------------------------------
 // Function:	CalculateKeyAndValueRects
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FPropertyWidget::CalculateKeyAndValueRects(const FStyleSheet* pStyleSheet, const FCanvasRect& Rect, FCanvasRect& rKeyRect, FCanvasRect& rValueRect) const
 {
@@ -244,7 +244,7 @@ bool FPropertyWidget::CalculateKeyAndValueRects(const FStyleSheet* pStyleSheet, 
 
 // ----------------------------------------------------------------
 // Function:	Initialize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPropertyWidget::Initialize(FPropertyGrid* pPropertyGrid, const FString& Key, const FString& DisplayName, FProperty::LType Type, bool bReadOnly, bool bUnknown)
 {
@@ -263,7 +263,7 @@ void FPropertyWidget::Initialize(FPropertyGrid* pPropertyGrid, const FString& Ke
 
 // ----------------------------------------------------------------
 // Function:	SetProperty
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPropertyWidget::SetProperty(FProperty& rProperty)
 {
@@ -282,7 +282,7 @@ void FPropertyWidget::SetProperty(FProperty& rProperty)
 
 // ----------------------------------------------------------------
 // Function:	GetProperty
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 const FProperty& FPropertyWidget::GetProperty() const
 {
@@ -291,7 +291,7 @@ const FProperty& FPropertyWidget::GetProperty() const
 
 // ----------------------------------------------------------------
 // Function:	SetPropertyValueFromString
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPropertyWidget::SetPropertyValueFromString(const FString& Value)
 {
@@ -303,7 +303,7 @@ void FPropertyWidget::SetPropertyValueFromString(const FString& Value)
 
 // ----------------------------------------------------------------
 // Function:	GetPropertyValueAsString
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FString FPropertyWidget::GetPropertyValueAsString() const
 {
@@ -314,7 +314,7 @@ FString FPropertyWidget::GetPropertyValueAsString() const
 
 // ----------------------------------------------------------------
 // Function:	OnPropertyChanged
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPropertyWidget::OnPropertyChanged()
 {
@@ -334,7 +334,7 @@ F_CLASS_REGISTER(FPropertyWidgetTextBox);
 
 // ----------------------------------------------------------------
 // Function:	FPropertyWidgetTextBox
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FPropertyWidgetTextBox::FPropertyWidgetTextBox() : m_bExpandedView(false)
 {
@@ -342,7 +342,7 @@ FPropertyWidgetTextBox::FPropertyWidgetTextBox() : m_bExpandedView(false)
 
 // ----------------------------------------------------------------
 // Function:	~FPropertyWidgetTextBox
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FPropertyWidgetTextBox::~FPropertyWidgetTextBox()
 {
@@ -350,7 +350,7 @@ FPropertyWidgetTextBox::~FPropertyWidgetTextBox()
 
 // ----------------------------------------------------------------
 // Function:	Construct
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPropertyWidgetTextBox::Construct()
 {
@@ -374,7 +374,7 @@ void FPropertyWidgetTextBox::Construct()
 
 // ----------------------------------------------------------------
 // Function:	SetWidgetProperties
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FPropertyWidgetTextBox::SetWidgetProperties(const FPropertyMapStringKey& Properties)
 {
@@ -387,7 +387,7 @@ bool FPropertyWidgetTextBox::SetWidgetProperties(const FPropertyMapStringKey& Pr
 
 // ----------------------------------------------------------------
 // Function:	GetValueWidget
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FSharedPtr<FWidget> FPropertyWidgetTextBox::GetValueWidget() const
 {
@@ -396,7 +396,7 @@ FSharedPtr<FWidget> FPropertyWidgetTextBox::GetValueWidget() const
 
 // ----------------------------------------------------------------
 // Function:	OnPropertyChanged
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPropertyWidgetTextBox::OnPropertyChanged()
 {
@@ -412,7 +412,7 @@ void FPropertyWidgetTextBox::OnPropertyChanged()
 
 // ----------------------------------------------------------------
 // Function:	Event_TextBoxType
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FPropertyWidgetTextBox::Event_TextBoxType(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
 {
@@ -447,7 +447,7 @@ bool FPropertyWidgetTextBox::Event_TextBoxType(FUserInterface* pUI, const FShare
 
 // ----------------------------------------------------------------
 // Function:	Event_TextBoxFocus
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FPropertyWidgetTextBox::Event_TextBoxFocus(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
@@ -463,7 +463,7 @@ bool FPropertyWidgetTextBox::Event_TextBoxFocus(FUserInterface*, const FSharedPt
 
 // ----------------------------------------------------------------
 // Function:	Event_TextBoxFocusLost
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FPropertyWidgetTextBox::Event_TextBoxFocusLost(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
@@ -479,7 +479,7 @@ bool FPropertyWidgetTextBox::Event_TextBoxFocusLost(FUserInterface*, const FShar
 
 // ----------------------------------------------------------------
 // Function:	GetExpandedView
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FPropertyWidgetTextBox::GetExpandedView(FDuration& rTimeSinceExpand) const
 {
@@ -493,7 +493,7 @@ F_CLASS_REGISTER(FPropertyWidgetFloat);
 
 // ----------------------------------------------------------------
 // Function:	OnMouseClick
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FPropertyWidgetFloat::OnMouseClick(const FInputState&, int Button)
 {
@@ -508,7 +508,7 @@ bool FPropertyWidgetFloat::OnMouseClick(const FInputState&, int Button)
 
 // ----------------------------------------------------------------
 // Function:	OnMouseRelease
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FPropertyWidgetFloat::OnMouseRelease(const FInputState&, int Button)
 {
@@ -523,7 +523,7 @@ bool FPropertyWidgetFloat::OnMouseRelease(const FInputState&, int Button)
 
 // ----------------------------------------------------------------
 // Function:	OnMouseMove
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FPropertyWidgetFloat::OnMouseMove(const FInputState& InputState)
 {
@@ -551,7 +551,7 @@ bool FPropertyWidgetFloat::OnMouseMove(const FInputState& InputState)
 
 // ----------------------------------------------------------------
 // Function:	SetWidgetProperties
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FPropertyWidgetFloat::SetWidgetProperties(const FPropertyMapStringKey& Properties)
 {
@@ -566,7 +566,7 @@ F_CLASS_REGISTER(FPropertyWidgetSlider);
 
 // ----------------------------------------------------------------
 // Function:	FPropertyWidgetSlider
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FPropertyWidgetSlider::FPropertyWidgetSlider()
 {
@@ -574,7 +574,7 @@ FPropertyWidgetSlider::FPropertyWidgetSlider()
 
 // ----------------------------------------------------------------
 // Function:	~FPropertyWidgetSlider
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FPropertyWidgetSlider::~FPropertyWidgetSlider()
 {
@@ -582,7 +582,7 @@ FPropertyWidgetSlider::~FPropertyWidgetSlider()
 
 // ----------------------------------------------------------------
 // Function:	Construct
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPropertyWidgetSlider::Construct()
 {
@@ -599,7 +599,7 @@ void FPropertyWidgetSlider::Construct()
 
 // ----------------------------------------------------------------
 // Function:	GetValueWidget
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FSharedPtr<FWidget> FPropertyWidgetSlider::GetValueWidget() const
 {
@@ -608,7 +608,7 @@ FSharedPtr<FWidget> FPropertyWidgetSlider::GetValueWidget() const
 
 // ----------------------------------------------------------------
 // Function:	OnPropertyChanged
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPropertyWidgetSlider::OnPropertyChanged()
 {
@@ -623,7 +623,7 @@ void FPropertyWidgetSlider::OnPropertyChanged()
 
 // ----------------------------------------------------------------
 // Function:	Event_SliderChanged
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FPropertyWidgetSlider::Event_SliderChanged(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
@@ -643,7 +643,7 @@ F_CLASS_REGISTER(FPropertyWidgetCheckBox);
 
 // ----------------------------------------------------------------
 // Function:	FPropertyWidgetCheckBox
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FPropertyWidgetCheckBox::FPropertyWidgetCheckBox()
 {
@@ -651,7 +651,7 @@ FPropertyWidgetCheckBox::FPropertyWidgetCheckBox()
 
 // ----------------------------------------------------------------
 // Function:	~FPropertyWidgetCheckBox
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FPropertyWidgetCheckBox::~FPropertyWidgetCheckBox()
 {
@@ -659,7 +659,7 @@ FPropertyWidgetCheckBox::~FPropertyWidgetCheckBox()
 
 // ----------------------------------------------------------------
 // Function:	Construct
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPropertyWidgetCheckBox::Construct()
 {
@@ -676,7 +676,7 @@ void FPropertyWidgetCheckBox::Construct()
 
 // ----------------------------------------------------------------
 // Function:	GetValueWidget
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FSharedPtr<FWidget> FPropertyWidgetCheckBox::GetValueWidget() const
 {
@@ -685,7 +685,7 @@ FSharedPtr<FWidget> FPropertyWidgetCheckBox::GetValueWidget() const
 
 // ----------------------------------------------------------------
 // Function:	OnPropertyChanged
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPropertyWidgetCheckBox::OnPropertyChanged()
 {
@@ -702,7 +702,7 @@ void FPropertyWidgetCheckBox::OnPropertyChanged()
 
 // ----------------------------------------------------------------
 // Function:	Event_CheckBoxChanged
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FPropertyWidgetCheckBox::Event_CheckBoxChanged(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
@@ -718,7 +718,7 @@ F_CLASS_REGISTER(FPropertyWidgetComboBox);
 
 // ----------------------------------------------------------------
 // Function:	FPropertyWidgetComboBox
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FPropertyWidgetComboBox::FPropertyWidgetComboBox()
 {
@@ -726,7 +726,7 @@ FPropertyWidgetComboBox::FPropertyWidgetComboBox()
 
 // ----------------------------------------------------------------
 // Function:	~FPropertyWidgetComboBox
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FPropertyWidgetComboBox::~FPropertyWidgetComboBox()
 {
@@ -734,7 +734,7 @@ FPropertyWidgetComboBox::~FPropertyWidgetComboBox()
 
 // ----------------------------------------------------------------
 // Function:	Construct
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPropertyWidgetComboBox::Construct()
 {
@@ -750,7 +750,7 @@ void FPropertyWidgetComboBox::Construct()
 
 // ----------------------------------------------------------------
 // Function:	SetWidgetProperties
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FPropertyWidgetComboBox::SetWidgetProperties(const FPropertyMapStringKey& Propeties)
 {
@@ -766,7 +766,7 @@ bool FPropertyWidgetComboBox::SetWidgetProperties(const FPropertyMapStringKey& P
 
 // ----------------------------------------------------------------
 // Function:	GetValueWidget
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FSharedPtr<FWidget> FPropertyWidgetComboBox::GetValueWidget() const
 {
@@ -775,7 +775,7 @@ FSharedPtr<FWidget> FPropertyWidgetComboBox::GetValueWidget() const
 
 // ----------------------------------------------------------------
 // Function:	OnPropertyChanged
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPropertyWidgetComboBox::OnPropertyChanged()
 {
@@ -797,7 +797,7 @@ void FPropertyWidgetComboBox::OnPropertyChanged()
 
 // ----------------------------------------------------------------
 // Function:	Event_ComboValueChanged
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FPropertyWidgetComboBox::Event_ComboValueChanged(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
@@ -817,7 +817,7 @@ F_CLASS_REGISTER(FPropertyWidgetColor);
 
 // ----------------------------------------------------------------
 // Function:	FPropertyWidgetColor
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FPropertyWidgetColor::FPropertyWidgetColor()
 {
@@ -825,7 +825,7 @@ FPropertyWidgetColor::FPropertyWidgetColor()
 
 // ----------------------------------------------------------------
 // Function:	~FPropertyWidgetColor
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FPropertyWidgetColor::~FPropertyWidgetColor()
 {
@@ -833,7 +833,7 @@ FPropertyWidgetColor::~FPropertyWidgetColor()
 
 // ----------------------------------------------------------------
 // Function:	Construct
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPropertyWidgetColor::Construct()
 {
@@ -847,7 +847,7 @@ void FPropertyWidgetColor::Construct()
 
 // ----------------------------------------------------------------
 // Function:	GetValueWidget
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FSharedPtr<FWidget> FPropertyWidgetColor::GetValueWidget() const
 {
@@ -856,7 +856,7 @@ FSharedPtr<FWidget> FPropertyWidgetColor::GetValueWidget() const
 
 // ----------------------------------------------------------------
 // Function:	CalculateDesiredSize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 ivec2 FPropertyWidgetColor::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
 {
@@ -866,7 +866,7 @@ ivec2 FPropertyWidgetColor::CalculateDesiredSize(const FStyleSheet* pStyleSheet,
 
 // ----------------------------------------------------------------
 // Function:	OnPropertyChanged
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FPropertyWidgetColor::OnPropertyChanged()
 {
@@ -880,7 +880,7 @@ void FPropertyWidgetColor::OnPropertyChanged()
 
 // ----------------------------------------------------------------
 // Function:	Event_OnColorChanged
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FPropertyWidgetColor::Event_OnColorChanged(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {

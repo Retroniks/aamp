@@ -13,7 +13,7 @@ F_CLASS_REGISTER(FLayerLayout);
 
 // ----------------------------------------------------------------
 // Function:	FLayer
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FLayer::FLayer()
 {
@@ -22,7 +22,7 @@ FLayer::FLayer()
 
 // ----------------------------------------------------------------
 // Function:	Paint
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FLayer::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
@@ -51,7 +51,7 @@ void FLayer::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanv
 
 // ----------------------------------------------------------------
 // Function:	Arrange
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FLayer::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
@@ -75,7 +75,7 @@ void FLayer::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProces
 
 // ----------------------------------------------------------------
 // Function:	OnPostPaintChildren
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FLayer::OnPostPaintChildren(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& /*Rect*/, int /*PaintFlags*/) const
 {
@@ -90,7 +90,7 @@ void FLayer::OnPostPaintChildren(const FStyleSheet* pStyleSheet, FCanvas* pCanva
 
 // ----------------------------------------------------------------
 // Function:	Arrange
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FLayer::AnimateAndAlignRect(const FStyleSheet* pStyleSheet, FCanvasRect& LayerRect)
 {
@@ -125,7 +125,7 @@ bool FLayer::AnimateAndAlignRect(const FStyleSheet* pStyleSheet, FCanvasRect& La
 
 // ----------------------------------------------------------------
 // Function:	Arrange
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FLayerLayout::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
 {
@@ -154,7 +154,7 @@ void FLayerLayout::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pText
 
 // ----------------------------------------------------------------
 // Function:	AddChildFromProperties
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FLayerLayout::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyMapStringKey& /*Properties*/)
 {
@@ -163,7 +163,7 @@ void FLayerLayout::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, con
 
 // ----------------------------------------------------------------
 // Function:	GetChildren
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FLayerLayout::GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const
 {
@@ -174,7 +174,7 @@ void FLayerLayout::GetChildren(FArray< FSharedPtr<FWidget> >& rArray) const
 
 // ----------------------------------------------------------------
 // Function:	CalculateDesiredSize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 ivec2 FLayerLayout::CalculateDesiredSize(const FStyleSheet*, FTextProcessor*, const ivec2& LayoutSize) const
 {
@@ -183,7 +183,7 @@ ivec2 FLayerLayout::CalculateDesiredSize(const FStyleSheet*, FTextProcessor*, co
 
 // ----------------------------------------------------------------
 // Function:	AddLayer
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FSharedPtr<FLayer> FLayerLayout::AddLayer(const FSharedPtr<FWidget>& Widget, const FSharedPtr<FWidget>& AlignRelative, FLayer::LLayerSizeRule SizeRule, int LayerFlags)
 {
@@ -209,7 +209,7 @@ FSharedPtr<FLayer> FLayerLayout::AddLayer(const FSharedPtr<FWidget>& Widget, con
 
 // ----------------------------------------------------------------
 // Function:	RemoveLayer
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FLayerLayout::RemoveLayer(const FSharedPtr<FLayer>& Layer)
 {
@@ -220,7 +220,7 @@ bool FLayerLayout::RemoveLayer(const FSharedPtr<FLayer>& Layer)
 
 // ----------------------------------------------------------------
 // Function:	IsLastLayer
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FLayerLayout::IsLastLayer(const FSharedPtr<FLayer>& Layer) const
 {
@@ -233,7 +233,7 @@ bool FLayerLayout::IsLastLayer(const FSharedPtr<FLayer>& Layer) const
 
 // ----------------------------------------------------------------
 // Function:	FindParentLayerLayout
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FSharedPtr<FLayerLayout> FLayerLayout::FindParentLayerLayout(FUserInterface* pUI, const FSharedPtr<FWidget>& Widget)
 {

@@ -13,7 +13,7 @@ struct FStyle;
 
 // ----------------------------------------------------------------
 // Class:		FCachedStyle
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FCachedStyle
 {
@@ -31,7 +31,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FCachedDesiredSize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FCachedDesiredSize
 {

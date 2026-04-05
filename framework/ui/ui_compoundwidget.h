@@ -11,7 +11,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FCompoundWidget
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FCompoundWidget : public FWidget
 {
@@ -31,7 +31,7 @@ public:
 
 // ----------------------------------------------------------------
 // Class:		FCompoundWidgetSingle
-// Description: Helper class for compounds widgets that have one child
+// Description:	Helper class for compounds widgets that have one child
 // ----------------------------------------------------------------
 class FCompoundWidgetSingle : public FCompoundWidget
 {
@@ -55,7 +55,7 @@ protected:
 
 // ----------------------------------------------------------------
 // Class:		FCompoundWidgetLinear
-// Description: Helper class for compounds widgets that prefer a
+// Description:	Helper class for compounds widgets that prefer a
 //				linear array of children
 // ----------------------------------------------------------------
 class FCompoundWidgetLinear : public FCompoundWidget
@@ -88,7 +88,7 @@ protected:
 
 // ----------------------------------------------------------------
 // Class:		FCompoundWidgetMapped
-// Description: Helper class for compounds widgets that prefer to
+// Description:	Helper class for compounds widgets that prefer to
 //				map children to slots
 // ----------------------------------------------------------------
 class FCompoundWidgetMapped : public FCompoundWidget

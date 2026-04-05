@@ -21,7 +21,7 @@ class FThreadPool;
 
 // ----------------------------------------------------------------
 // Class:		FDiskBrowser
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FDiskBrowser : public FPopupWindow
 {

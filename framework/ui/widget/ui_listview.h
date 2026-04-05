@@ -13,7 +13,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FListView
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FListView : public FDockLayout
 {

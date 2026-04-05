@@ -29,7 +29,7 @@ class FArrangedWidget;
 
 // ----------------------------------------------------------------
 // Class:		FArrangedWidget
-// Description: Arranged widget is a widget associated with a
+// Description:	Arranged widget is a widget associated with a
 //				position, size and a parent/child hierarchy
 // ----------------------------------------------------------------
 class FArrangedWidget
@@ -81,7 +81,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FWidget
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FWidget : public FClass
 {
@@ -266,7 +266,7 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	FindParent
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 FSharedPtr<T> FWidget::FindParent() const
@@ -283,7 +283,7 @@ FSharedPtr<T> FWidget::FindParent() const
 
 // ----------------------------------------------------------------
 // Function:	New
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 FSharedPtr<T> FWidget::New()
@@ -300,7 +300,7 @@ FSharedPtr<T> FWidget::New()
 
 // ----------------------------------------------------------------
 // Function:	New
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
 FSharedPtr<T> FWidget::New(FUserInterface* pUserInterface)

@@ -16,7 +16,7 @@ F_CLASS_REGISTER(FTextBox);
 
 // ----------------------------------------------------------------
 // Function:	FTextBox
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FTextBox::FTextBox()
 {
@@ -29,7 +29,7 @@ FTextBox::FTextBox()
 
 // ----------------------------------------------------------------
 // Function:	Setup
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FTextBox::Setup(const FPropertyMapStringKey& Properties)
 {
@@ -50,7 +50,7 @@ bool FTextBox::Setup(const FPropertyMapStringKey& Properties)
 
 // ----------------------------------------------------------------
 // Function:	Paint
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FTextBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
@@ -119,7 +119,7 @@ void FTextBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 
 // ----------------------------------------------------------------
 // Function:	OnMouseClick
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FTextBox::OnMouseClick(const FInputState&, int /*Button*/)
 {
@@ -130,7 +130,7 @@ bool FTextBox::OnMouseClick(const FInputState&, int /*Button*/)
 
 // ----------------------------------------------------------------
 // Function:	OnKeyboardType
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FTextBox::OnKeyboardType(const FInputState&, const FInputEvent& Event, const FString& Text)
 {
@@ -152,7 +152,7 @@ bool FTextBox::OnKeyboardType(const FInputState&, const FInputEvent& Event, cons
 
 // ----------------------------------------------------------------
 // Function:	OnKeyboardEvent
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FTextBox::OnKeyboardScanCode(const FInputState& InputState, const FInputEvent& Event, const FInputEventScanCode& ScanCodeEvent)
 {
@@ -263,7 +263,7 @@ bool FTextBox::OnKeyboardScanCode(const FInputState& InputState, const FInputEve
 
 // ----------------------------------------------------------------
 // Function:	CalculateDesiredSize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 ivec2 FTextBox::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
 {
@@ -291,7 +291,7 @@ ivec2 FTextBox::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProces
 
 // ----------------------------------------------------------------
 // Function:	SetCaretPosition
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FTextBox::SetCaretPosition(int Position)
 {
@@ -305,7 +305,7 @@ void FTextBox::SetCaretPosition(int Position)
 
 // ----------------------------------------------------------------
 // Function:	RemoveSelection
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FTextBox::RemoveSelection()
 {
@@ -317,7 +317,7 @@ void FTextBox::RemoveSelection()
 
 // ----------------------------------------------------------------
 // Function:	EraseSelection
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FTextBox::EraseSelection()
 {
@@ -336,7 +336,7 @@ void FTextBox::EraseSelection()
 
 // ----------------------------------------------------------------
 // Function:	SetText
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FTextBox::SetText(const FString& Text)
 {
@@ -353,7 +353,7 @@ void FTextBox::SetText(const FString& Text)
 
 // ----------------------------------------------------------------
 // Function:	SetSuffix
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FTextBox::SetSuffix(const FString& Suffix)
 {
@@ -367,7 +367,7 @@ void FTextBox::SetSuffix(const FString& Suffix)
 
 // ----------------------------------------------------------------
 // Function:	SetUsageText
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FTextBox::SetUsageText(const FString& Text)
 {
@@ -382,7 +382,7 @@ void FTextBox::SetUsageText(const FString& Text)
 
 // ----------------------------------------------------------------
 // Function:	InsertText
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FTextBox::InsertText(const FString& Text)
 {
@@ -396,7 +396,7 @@ void FTextBox::InsertText(const FString& Text)
 
 // ----------------------------------------------------------------
 // Function:	GetSelectedText
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FString FTextBox::GetSelectedText() const
 {
@@ -407,7 +407,7 @@ FString FTextBox::GetSelectedText() const
 
 // ----------------------------------------------------------------
 // Function:	GetTextRect
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FCanvasRect FTextBox::GetTextRect(const FStyleSheet*, const FUIBrush* pBorderBrush, const FCanvasRect& Rect) const
 {
@@ -423,7 +423,7 @@ FCanvasRect FTextBox::GetTextRect(const FStyleSheet*, const FUIBrush* pBorderBru
 
 // ----------------------------------------------------------------
 // Function:	GetTextStyle
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FTextBox::GetTextStyle(const FStyleSheet* pStyleSheet) const
 {

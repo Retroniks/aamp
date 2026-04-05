@@ -12,7 +12,7 @@ F_CLASS_REGISTER(FIconStringListWidget);
 
 // ----------------------------------------------------------------
 // Function:	FIconStringListWidget
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FIconStringListWidget::FIconStringListWidget()
 {
@@ -23,7 +23,7 @@ FIconStringListWidget::FIconStringListWidget()
 
 // ----------------------------------------------------------------
 // Function:	Paint
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FIconStringListWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
@@ -54,7 +54,7 @@ void FIconStringListWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanv
 
 // ----------------------------------------------------------------
 // Function:	CalculateDesiredSize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 ivec2 FIconStringListWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& /*LayoutSize*/) const
 {

@@ -24,7 +24,7 @@ const FHashKey F_UI_COLOR_DROPTARGET_INVALID = "DROPTARGETINVALID";
 
 // ----------------------------------------------------------------
 // Function:	Load
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FUIBrush::Load(const FPropertyMapHashKey& Properties)
 {
@@ -40,7 +40,7 @@ void FUIBrush::Load(const FPropertyMapHashKey& Properties)
 
 // ----------------------------------------------------------------
 // Function:	Paint
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FUIBrush::Paint(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
@@ -71,7 +71,7 @@ void FUIBrush::Paint(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& 
 
 // ----------------------------------------------------------------
 // Function:	PaintTile
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FUIBrush::PaintTile(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
@@ -80,7 +80,7 @@ void FUIBrush::PaintTile(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor
 
 // ----------------------------------------------------------------
 // Function:	PaintUnscaled
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FUIBrush::PaintUnscaled(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
@@ -92,7 +92,7 @@ void FUIBrush::PaintUnscaled(FCanvas* pCanvas, const FCanvasRect& Rect, const FC
 
 // ----------------------------------------------------------------
 // Function:	PaintBox
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FUIBrush::PaintBox(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
@@ -101,7 +101,7 @@ void FUIBrush::PaintBox(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor3
 
 // ----------------------------------------------------------------
 // Function:	PaintBoxHollow
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FUIBrush::PaintBoxHollow(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
@@ -110,7 +110,7 @@ void FUIBrush::PaintBoxHollow(FCanvas* pCanvas, const FCanvasRect& Rect, const F
 
 // ----------------------------------------------------------------
 // Function:	PaintOuterBorder
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FUIBrush::PaintOuterBorder(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
@@ -123,7 +123,7 @@ void FUIBrush::PaintOuterBorder(FCanvas* pCanvas, const FCanvasRect& Rect, const
 
 // ----------------------------------------------------------------
 // Function:	PaintBoxInternal
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FUIBrush::PaintBoxInternal(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color, bool bMiddle) const
 {
@@ -183,7 +183,7 @@ void FUIBrush::PaintBoxInternal(FCanvas* pCanvas, const FCanvasRect& Rect, const
 
 // ----------------------------------------------------------------
 // Function:	FStyle
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FStyle::FStyle()
 {
@@ -203,7 +203,7 @@ FStyle::FStyle()
 
 // ----------------------------------------------------------------
 // Function:	~FStyle
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FStyle::~FStyle()
 {
@@ -211,7 +211,7 @@ FStyle::~FStyle()
 
 // ----------------------------------------------------------------
 // Function:	Load
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FStyle::Load(const FPropertyMapHashKey& Properties)
 {
@@ -244,7 +244,7 @@ void FStyle::Load(const FPropertyMapHashKey& Properties)
 
 // ----------------------------------------------------------------
 // Function:	Load
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FStyleSheet::Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, LTypeFaceLoader pfnTypeFaceLoader)
 {
@@ -365,7 +365,7 @@ bool FStyleSheet::Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, L
 
 // ----------------------------------------------------------------
 // Function:	PaintBrush
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FStyleSheet::PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const FCanvasRect& Rect, const FColor32& Color) const
 {
@@ -374,7 +374,7 @@ void FStyleSheet::PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const F
 
 // ----------------------------------------------------------------
 // Function:	PaintBrush
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FStyleSheet::PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const ivec2& Position, const FColor32& Color) const
 {
@@ -391,7 +391,7 @@ void FStyleSheet::PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const i
 
 // ----------------------------------------------------------------
 // Function:	FindBrush
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 const FUIBrush& FStyleSheet::FindBrush(const FHashKey& NameHash) const
 {
@@ -405,7 +405,7 @@ const FUIBrush& FStyleSheet::FindBrush(const FHashKey& NameHash) const
 
 // ----------------------------------------------------------------
 // Function:	FindStyle
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 const FStyle& FStyleSheet::FindStyle(const FHashKey& NameHash) const
 {
@@ -422,7 +422,7 @@ const FStyle& FStyleSheet::FindStyle(const FHashKey& NameHash) const
 
 // ----------------------------------------------------------------
 // Function:	GetFont
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FFont* FStyleSheet::GetFont(const FStyle& Style) const
 {

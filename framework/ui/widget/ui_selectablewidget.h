@@ -21,7 +21,7 @@ enum FWidgetSelectMode
 
 // ----------------------------------------------------------------
 // Class:		FWidgetEvent_Select
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FWidgetEvent_Select : public FWidgetEvent
 {
@@ -46,7 +46,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FSelectableWidget
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FSelectableWidget : public FWidget
 {
@@ -118,7 +118,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		FSelectableWidgetGroup
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FSelectableWidgetGroup : public FFillLayout
 {

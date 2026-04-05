@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FScrollBar
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FScrollBar : public FWidget
 {
@@ -82,7 +82,7 @@ protected:
 
 // ----------------------------------------------------------------
 // Class:		FScrollBarVertical
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FScrollBarVertical : public FScrollBar
 {
