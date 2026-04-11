@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: scanner_ini.cpp
 //
-// Copyright (C) Markus Buretorp
+// Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/base/container/property.h>
@@ -34,6 +34,7 @@ next:
 	[ \t\r\f]					{ goto next; }
 	"["[^\]]+"]"				{
 		rTokenString = FString(pToken + 1, int(m_pCursor - pToken) - 2);
+		m_LineNumber += CountLineBreaks(pToken, int(m_pCursor - pToken));
 		return TOKEN_SECTION;
 	}
 	[^\n\r\[\]]+				{

@@ -52,10 +52,12 @@ next:
 	}
 	["][^"]*["]					{
 		rTokenString = FString(pToken + 1, int(m_pCursor - pToken) - 2);
+		m_LineNumber += CountLineBreaks(pToken, int(m_pCursor - pToken));
 		return TOKEN_STRING;
 	}
 	[']['][^']*['][']			{
 		rTokenString = FString(pToken + 2, int(m_pCursor - pToken) - 4);
+		m_LineNumber += CountLineBreaks(pToken, int(m_pCursor - pToken));
 		return TOKEN_STRING;
 	}
 	[^]							{
