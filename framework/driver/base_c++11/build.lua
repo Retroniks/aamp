@@ -1,5 +1,5 @@
 function Unit:PatchLocal(settings, target, config)
-	self:DefaultPatch(settings, target, config)
+	self:DefaultPatchLocal(settings, target, config)
 
 	if family == "windows" then
 		settings.link.libs:Add("winmm")
