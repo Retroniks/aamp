@@ -12,9 +12,9 @@ tab_width = 4
 trim_trailing_whitespace = true
 
 # C/C++
-[*.{h,c,hpp,cpp,inl]
+[*.{h,hpp,inl,c,cpp,cxx}]
 insert_final_newline = true
 
-# Windows batch files
-[*.{bat,cmd}]
+# Windows files
+[*.{txt,bat,natvis}]
 end_of_line = crlf
