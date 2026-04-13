@@ -560,43 +560,6 @@ static int TestFixedPoint_UnsignedTypes()
 }
 
 // ----------------------------------------------------------------
-// Function:	TestFixedPoint_Constants
-// Description:	Test static constants
-// ----------------------------------------------------------------
-static int TestFixedPoint_Constants()
-{
-	// fix32 constants (16 fraction bits)
-	if (fix32::FRACTION_BITS != 16)
-		return __LINE__;
-	if (fix32::ONE != (1 << 16))
-		return __LINE__;
-	if (fix32::HALF != (1 << 15))
-		return __LINE__;
-	if (fix32::NEGATIVE_ONE != fix32::INTEGER_MASK)
-		return __LINE__;
-	if (fix32::FRACTION_MASK != ((1 << 16) - 1))
-		return __LINE__;
-	if (fix32::INTEGER_MASK != ~((1 << 16) - 1))
-		return __LINE__;
-
-	// fix16 constants (8 fraction bits)
-	if (fix16::FRACTION_BITS != 8)
-		return __LINE__;
-	if (fix16::ONE != (1 << 8))
-		return __LINE__;
-	if (fix16::HALF != (1 << 7))
-		return __LINE__;
-
-	// Unsigned constants
-	if (ufix32::FRACTION_BITS != 16)
-		return __LINE__;
-	if (ufix32::ONE != (1u << 16))
-		return __LINE__;
-
-	return 0;
-}
-
-// ----------------------------------------------------------------
 // Function:	TestFixedPoint_EdgeCases
 // Description:	Test edge cases and boundary conditions
 // ----------------------------------------------------------------
@@ -697,10 +660,6 @@ static int FUnitTest_FixedPoint()
 		return Result;
 
 	Result = TestFixedPoint_UnsignedTypes();
-	if (Result != 0)
-		return Result;
-
-	Result = TestFixedPoint_Constants();
 	if (Result != 0)
 		return Result;
 

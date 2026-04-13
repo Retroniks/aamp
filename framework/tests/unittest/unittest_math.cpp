@@ -498,7 +498,7 @@ static int TestFMath_Interpolation()
 		return __LINE__;
 	if (FMath::Abs(FMath::SmoothStep(0.0f, 1.0f, 0.5f) - 0.5f) > Epsilon)
 		return __LINE__;
-	const fp32 SmoothMid = FMath::SmoothStep(0.0f, 1.0f, 0.5f);
+	const volatile fp32 SmoothMid = FMath::SmoothStep(0.0f, 1.0f, 0.5f);
 	if (SmoothMid < 0.4f || SmoothMid > 0.6f)
 		return __LINE__;
 
@@ -507,7 +507,7 @@ static int TestFMath_Interpolation()
 		return __LINE__;
 	if (FMath::Abs(FMath::SmootherStep(0.0f, 1.0f, 1.5f) - 1.0f) > Epsilon)
 		return __LINE__;
-	const fp32 SmootherMid = FMath::SmootherStep(0.0f, 1.0f, 0.5f);
+	const volatile fp32 SmootherMid = FMath::SmootherStep(0.0f, 1.0f, 0.5f);
 	if (SmootherMid < 0.4f || SmootherMid > 0.6f)
 		return __LINE__;
 
@@ -516,7 +516,7 @@ static int TestFMath_Interpolation()
 		return __LINE__;
 	if (FMath::Abs(FMath::SinStep(0.0f, 1.0f, 1.5f) - 1.0f) > Epsilon)
 		return __LINE__;
-	const fp32 SinMid = FMath::SinStep(0.0f, 1.0f, 0.5f);
+	const volatile fp32 SinMid = FMath::SinStep(0.0f, 1.0f, 0.5f);
 	if (SinMid < 0.6f || SinMid > 0.8f)
 		return __LINE__;
 
@@ -525,7 +525,7 @@ static int TestFMath_Interpolation()
 		return __LINE__;
 	if (FMath::Abs(FMath::EaseStep(0.0f, 1.0f, 1.5f, 0.2f, 0.2f) - 1.0f) > Epsilon)
 		return __LINE__;
-	const fp32 EaseMid = FMath::EaseStep(0.0f, 1.0f, 0.5f, 0.2f, 0.2f);
+	const volatile fp32 EaseMid = FMath::EaseStep(0.0f, 1.0f, 0.5f, 0.2f, 0.2f);
 	if (EaseMid < 0.3f || EaseMid > 0.7f)
 		return __LINE__;
 
@@ -534,7 +534,7 @@ static int TestFMath_Interpolation()
 		return __LINE__;
 	if (FMath::Abs(FMath::EaserStep(0.0f, 1.0f, 1.5f, 0.2f, 0.2f) - 1.0f) > Epsilon)
 		return __LINE__;
-	const fp32 EaserMid = FMath::EaserStep(0.0f, 1.0f, 0.5f, 0.2f, 0.2f);
+	const volatile fp32 EaserMid = FMath::EaserStep(0.0f, 1.0f, 0.5f, 0.2f, 0.2f);
 	if (EaserMid < 0.3f || EaserMid > 0.7f)
 		return __LINE__;
 
