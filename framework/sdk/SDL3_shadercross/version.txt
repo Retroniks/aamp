@@ -1,0 +1,7 @@
+URL: https://github.com/libsdl-org/SDL_shadercross
+Version: git HEAD
+
+> git show HEAD
+commit f5c01f451e835f6b38e151e064a32999a0985563 (HEAD -> main, origin/main, origin/HEAD)
+Author: Anonymous Maarten <anonymous.maarten@gmail.com>
+Date:   Sat Apr 11 17:44:05 2026 +0200
