@@ -4,32 +4,28 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-"Outputs": {
-	"OutColor": int "0"
-},
-
 "Header": ''
-	uniform ub0
+	F_UNIFORM(0, ub0)
 	{
 		mat4 ProjectionMat;
 	};
 '',
 
 "VertexProgram": ''
-	in vec4 VPosition;
-	in vec4 VColor;
-	out vec4 Color;
+	F_LOCATION(F_VATTRIB_POSITION) in ivec2 VPosition;
+	F_LOCATION(F_VATTRIB_COLOR) in vec4 VColor;
+	F_LOCATION(0) out vec4 Color;
 
 	void main()
 	{
-		gl_Position = ProjectionMat * VPosition;
+		gl_Position = ProjectionMat * vec4(VPosition, 0, 1);
 		Color = VColor;
 	}
 '',
 
 "FragmentProgram": ''
-	in vec4 Color;
-	out vec4 OutColor;
+	F_LOCATION(0) in vec4 Color;
+	F_LOCATION(0) out vec4 OutColor;
 
 	void main()
 	{

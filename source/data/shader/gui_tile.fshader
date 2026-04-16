@@ -4,16 +4,8 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-"Outputs": {
-	"OutColor": int "0"
-},
-
-"Samplers": {
-	"Sampler": int "0"
-},
-
 "Header": ''
-	uniform ub0
+	F_UNIFORM(0, ub0)
 	{
 		mat4 ProjMat;
 		vec4 Color;
@@ -21,52 +13,28 @@
 '',
 
 "VertexProgram": ''
-	uniform sampler2D Sampler;
+	F_SAMPLER(0, sampler2D, Sampler);
 
-	in vec4 VPosition;
-	in vec2 VTexCoord0;
-	noperspective out vec2 TexCoordVS;
-
-	void main()
-	{
-		gl_Position = ProjMat * VPosition;
-		TexCoordVS = VTexCoord0 / textureSize(Sampler, 0);
-	}
-'',
-
-"GeometryProgram": ''
-	layout(triangles) in;
-	layout(triangle_strip, max_vertices = 3) out;
-
-	uniform sampler2D Sampler;
-
-	noperspective in vec2 TexCoordVS[];
-	out vec4 TextureRect;
+	F_LOCATION(F_VATTRIB_POSITION)  in ivec2 VPosition;
+	F_LOCATION(F_VATTRIB_TEXCOORD0) in uvec2 VTexCoord0;
+	F_LOCATION(F_VATTRIB_TEXCOORD1) in uvec4 VTexCoord1;
+	F_LOCATION(0) out vec4 TextureRect;
 
 	void main()
 	{
-		TextureRect.xy = TexCoordVS[0];
-		TextureRect.zw = max(TexCoordVS[1] - TexCoordVS[0], TexCoordVS[2] - TexCoordVS[0]);
-
-		gl_Position = gl_in[0].gl_Position;
-		EmitVertex();
-
-		gl_Position = gl_in[1].gl_Position;
-		EmitVertex();
-
-		gl_Position = gl_in[2].gl_Position;
-		EmitVertex();
-
-		EndPrimitive();
+		gl_Position = ProjMat * vec4(VPosition, 0, 1);
+		vec2 TexSize = vec2(textureSize(Sampler, 0));
+		TextureRect.xy = vec2(VTexCoord1.xy) / TexSize;
+		TextureRect.zw = (vec2(VTexCoord1.zw) - vec2(VTexCoord1.xy)) / TexSize;
 	}
 '',
 
 "FragmentProgram": ''
-	uniform sampler2D Sampler;
+	F_SAMPLER(0, sampler2D, Sampler);
 
-	in vec4 TextureRect;
+	F_LOCATION(0) in vec4 TextureRect;
 
-	out vec4 OutColor;
+	F_LOCATION(0) out vec4 OutColor;
 
 	void main()
 	{

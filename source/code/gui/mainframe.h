@@ -28,7 +28,7 @@ class AModulePlayerGUIApp;
 
 // ----------------------------------------------------------------
 // Class:		AMainFrame
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class AMainFrame : public FFillLayout
 {
@@ -98,6 +98,7 @@ private:
 	bool Event_Star(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_OnPreferencesCreated(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_OnPreferencesRestored(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	bool Event_OnGpuDriverChanged(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_DropFile(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_ChangeVolume(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_ChangePosition(FUserInterface*, const FSharedPtr<FWidgetEvent>&);

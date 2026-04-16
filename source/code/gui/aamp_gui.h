@@ -11,8 +11,10 @@
 #include <framework/app/application.h>
 #include <framework/app/window.h>
 #include <framework/graphics/gpu/gpu_thread.h>
+#include <framework/graphics/gpu/gpu_framebuffer.h>
 #include <framework/graphics/renderer/defaultcanvas.h>
 #include <framework/graphics/renderer/rendercontext.h>
+#include <framework/graphics/renderer/renderutil.h>
 #include <framework/audio/base/audiodrv.h>
 #include <framework/audio/dsp/dsp_limiter.h>
 #include <framework/audio/mod/mod_audioplayer.h>
@@ -23,7 +25,7 @@
 
 // ----------------------------------------------------------------
 // Class:		AModulePlayerGUIApp
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class AModulePlayerGUIApp : public FApplication, public FWindowCallbacks
 {
@@ -49,6 +51,7 @@ public:
 
 	void SetPreferences(const FPropertyMapStringKey&);
 	void ApplyPreferences();
+	bool ReadPreferencesFile();
 	bool LoadPreferences();
 	bool VerifyPreferences();
 	void SavePreferences();
@@ -78,6 +81,8 @@ private:
 	FUniquePtr<FRenderContext> m_RenderContext;
 	FUniquePtr<FUserInterface> m_UserInterface;
 	FUniquePtr<FStyleSheet> m_StyleSheet;
+	FUniquePtr<FGpuFramebuffer> m_UIFramebuffer;
+	FUniquePtr<FRenderUtil> m_RenderUtil;
 	FGpuThread m_GpuThread;
 
 	FSharedPtr<FAudioDriver> m_AudioDriver;

@@ -62,7 +62,7 @@ const FCommandLine::LSwitchDeclaration g_aSwitchDecls[] =
 const FCommandLine::LDeclaration g_CommandLineDecl =
 {
 	nullptr, 0,
-	g_aSwitchDecls, F_STATICARRAYLENGTH(g_aSwitchDecls)
+	g_aSwitchDecls, F_ARRAY_LENGTH(g_aSwitchDecls)
 };
 
 inline void print(const char Char) { fputc(Char, stdout); }
@@ -70,7 +70,7 @@ inline void print(const char* pString) { fputs(pString, stdout); }
 
 // ----------------------------------------------------------------
 // Function:	TruncateFilename
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static void TruncateFilename(FString& rFilename, int MaxLength)
 {
@@ -83,7 +83,7 @@ static void TruncateFilename(FString& rFilename, int MaxLength)
 
 // ----------------------------------------------------------------
 // Class:		AMoudlePlayerApp
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class AMoudlePlayerApp : public FConsoleApplication
 {
@@ -132,7 +132,7 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	Initialize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
 {
@@ -258,7 +258,7 @@ int AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
 
 // ----------------------------------------------------------------
 // Function:	Finalize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AMoudlePlayerApp::Finalize()
 {
@@ -281,7 +281,7 @@ void AMoudlePlayerApp::Finalize()
 
 // ----------------------------------------------------------------
 // Function:	HandleInputEvent
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AMoudlePlayerApp::OnInputEvent(const FInputState&, const FInputEvent& Event)
 {
@@ -432,7 +432,7 @@ void AMoudlePlayerApp::OnInputEvent(const FInputState&, const FInputEvent& Event
 
 // ----------------------------------------------------------------
 // Function:	OnSystemMessage
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AMoudlePlayerApp::OnSystemMessage(const FSystemMessage& Msg)
 {
@@ -457,7 +457,7 @@ void AMoudlePlayerApp::OnSystemMessage(const FSystemMessage& Msg)
 
 // ----------------------------------------------------------------
 // Function:	RenderingThreadMain
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AMoudlePlayerApp::RenderingThreadMain(FThread*, void* pData)
 {
@@ -486,7 +486,7 @@ void AMoudlePlayerApp::RenderingThreadMain(FThread*, void* pData)
 
 // ----------------------------------------------------------------
 // Function:	PlaySong
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool AMoudlePlayerApp::PlaySong()
 {
@@ -542,7 +542,7 @@ bool AMoudlePlayerApp::PlaySong()
 
 // ----------------------------------------------------------------
 // Function:	PlayFirstSong
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool AMoudlePlayerApp::PlayFirstSong()
 {
@@ -563,7 +563,7 @@ bool AMoudlePlayerApp::PlayFirstSong()
 
 // ----------------------------------------------------------------
 // Function:	PlayNextSong
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool AMoudlePlayerApp::PlayNextSong()
 {
@@ -580,7 +580,7 @@ bool AMoudlePlayerApp::PlayNextSong()
 
 // ----------------------------------------------------------------
 // Function:	PrintHeading
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AMoudlePlayerApp::PrintHeading(bool bEndScreen, bool bClearScreen)
 {
@@ -609,7 +609,7 @@ void AMoudlePlayerApp::PrintHeading(bool bEndScreen, bool bClearScreen)
 
 // ----------------------------------------------------------------
 // Function:	PrintPlaylist
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AMoudlePlayerApp::PrintPlaylist()
 {
@@ -702,7 +702,7 @@ void AMoudlePlayerApp::PrintPlaylist()
 
 // ----------------------------------------------------------------
 // Function:	CalcQuantizedFloat
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static void CalcQuantizedFloat(fp32 Input, int nSteps, int nFractionSteps, int& rOutInt, int& rOutFraction)
 {
@@ -714,7 +714,7 @@ static void CalcQuantizedFloat(fp32 Input, int nSteps, int nFractionSteps, int& 
 
 // ----------------------------------------------------------------
 // Function:	PrintPlayback
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AMoudlePlayerApp::PrintPlayback()
 {
@@ -898,7 +898,7 @@ void AMoudlePlayerApp::PrintPlayback()
 
 // ----------------------------------------------------------------
 // Function:	RunRegressionTests
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int AMoudlePlayerApp::RunRegressionTests()
 {
@@ -1076,7 +1076,7 @@ int AMoudlePlayerApp::RunRegressionTests()
 
 // ----------------------------------------------------------------
 // Function:	RunLoadTests
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int AMoudlePlayerApp::RunLoadTests()
 {
@@ -1152,7 +1152,7 @@ int AMoudlePlayerApp::RunLoadTests()
 
 // ----------------------------------------------------------------
 // Function:	FMain
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FMain(int nArgs, const char** ppArgs)
 {

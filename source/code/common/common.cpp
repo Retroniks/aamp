@@ -8,7 +8,7 @@
 
 // ----------------------------------------------------------------
 // Function:	AGetUserProfileDirectory
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 const FPath& AGetUserProfileDirectory()
 {

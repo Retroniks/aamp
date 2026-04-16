@@ -17,7 +17,7 @@ const FPath AAMP_PLAYLIST_STARRED = AGetUserProfileDirectory() + FPath::Construc
 
 // ----------------------------------------------------------------
 // Function:	IsSupportedFormat
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static bool IsSupportedFormat(const FPath& Path, bool bIncludeArchive)
 {
@@ -38,14 +38,14 @@ static bool IsSupportedFormat(const FPath& Path, bool bIncludeArchive)
 
 	const uint32 FileExtHash = FHash32(Path.GetFileExtension().GetLowerCase());
 
-	for (int i = F_STATICARRAYLENGTH(aSupported); i--;)
+	for (int i = F_ARRAY_LENGTH(aSupported); i--;)
 	{
 		if (FileExtHash == aSupported[i])
 			return true;
 	}
 	if (bIncludeArchive)
 	{
-		for (int i = F_STATICARRAYLENGTH(aSupportedArchives); i--;)
+		for (int i = F_ARRAY_LENGTH(aSupportedArchives); i--;)
 		{
 			if (FileExtHash == aSupportedArchives[i])
 				return true;
@@ -57,7 +57,7 @@ static bool IsSupportedFormat(const FPath& Path, bool bIncludeArchive)
 
 // ----------------------------------------------------------------
 // Class:		AModuleCollector
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class AModuleCollector : public FFileCollector
 {
@@ -73,7 +73,7 @@ public:
 
 // ----------------------------------------------------------------
 // Function:	APlaylist
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 APlaylist::APlaylist() : m_iPlayingSong(-1), m_iSelectedOrder(-1), m_nFilterLevels(0)
 {
@@ -84,7 +84,7 @@ APlaylist::APlaylist() : m_iPlayingSong(-1), m_iSelectedOrder(-1), m_nFilterLeve
 
 // ----------------------------------------------------------------
 // Function:	~APlaylist
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 APlaylist::~APlaylist()
 {
@@ -92,7 +92,7 @@ APlaylist::~APlaylist()
 
 // ----------------------------------------------------------------
 // Function:	Clear
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void APlaylist::Clear()
 {
@@ -103,7 +103,7 @@ void APlaylist::Clear()
 
 // ----------------------------------------------------------------
 // Function:	Load
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void APlaylist::Load(const FArray<FPath>& Songs)
 {
@@ -154,7 +154,7 @@ void APlaylist::Load(const FArray<FPath>& Songs)
 
 // ----------------------------------------------------------------
 // Function:	LoadM3U
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void APlaylist::LoadM3U(const FString& Filename)
 {
@@ -181,7 +181,7 @@ void APlaylist::LoadM3U(const FString& Filename)
 
 // ----------------------------------------------------------------
 // Function:	LoadPattern
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void APlaylist::LoadPattern(const FString& Filter, bool bRecursive)
 {
@@ -195,7 +195,7 @@ void APlaylist::LoadPattern(const FString& Filter, bool bRecursive)
 
 // ----------------------------------------------------------------
 // Function:	LoadStarred
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void APlaylist::LoadStarred()
 {
@@ -204,7 +204,7 @@ void APlaylist::LoadStarred()
 
 // ----------------------------------------------------------------
 // Function:	SaveM3U
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool APlaylist::SaveM3U(const FString& Filename, bool bFiltered)
 {
@@ -222,7 +222,7 @@ bool APlaylist::SaveM3U(const FString& Filename, bool bFiltered)
 
 // ----------------------------------------------------------------
 // Function:	StarPlaying
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool APlaylist::StarPlaying()
 {
@@ -246,7 +246,7 @@ bool APlaylist::StarPlaying()
 
 // ----------------------------------------------------------------
 // Function:	IsStarredSong
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool APlaylist::IsStarredSong(int iOrder)
 {
@@ -255,7 +255,7 @@ bool APlaylist::IsStarredSong(int iOrder)
 
 // ----------------------------------------------------------------
 // Function:	Filter
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void APlaylist::Filter(const FString& Filter)
 {
@@ -293,7 +293,7 @@ void APlaylist::Filter(const FString& Filter)
 
 // ----------------------------------------------------------------
 // Function:	Shuffle
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void APlaylist::Shuffle()
 {
@@ -305,7 +305,7 @@ void APlaylist::Shuffle()
 
 // ----------------------------------------------------------------
 // Function:	CompareByName
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool CompareByName(const int& a, const int& b, void* pContext)
 {
@@ -320,7 +320,7 @@ bool CompareByName(const int& a, const int& b, void* pContext)
 
 // ----------------------------------------------------------------
 // Function:	SortByName
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void APlaylist::SortByName()
 {
@@ -330,7 +330,7 @@ void APlaylist::SortByName()
 
 // ----------------------------------------------------------------
 // Function:	CompareByFormat
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool CompareByFormat(const int& a, const int& b, void* pContext)
 {
@@ -347,7 +347,7 @@ bool CompareByFormat(const int& a, const int& b, void* pContext)
 
 // ----------------------------------------------------------------
 // Function:	SortByFormat
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void APlaylist::SortByFormat()
 {
@@ -357,7 +357,7 @@ void APlaylist::SortByFormat()
 
 // ----------------------------------------------------------------
 // Function:	Remove
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void APlaylist::Remove(int iSong)
 {
@@ -386,7 +386,7 @@ void APlaylist::Remove(int iSong)
 
 // ----------------------------------------------------------------
 // Function:	SetNextPlaying
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool APlaylist::SetNextPlaying()
 {
@@ -405,7 +405,7 @@ bool APlaylist::SetNextPlaying()
 
 // ----------------------------------------------------------------
 // Function:	SetPreviousPlaying
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool APlaylist::SetPreviousPlaying()
 {
@@ -424,7 +424,7 @@ bool APlaylist::SetPreviousPlaying()
 
 // ----------------------------------------------------------------
 // Function:	SetPlaying
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool APlaylist::SetPlaying(int iOrder)
 {
@@ -439,7 +439,7 @@ bool APlaylist::SetPlaying(int iOrder)
 
 // ----------------------------------------------------------------
 // Function:	SetSelected
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void APlaylist::SetSelected(int iOrder)
 {
@@ -448,7 +448,7 @@ void APlaylist::SetSelected(int iOrder)
 
 // ----------------------------------------------------------------
 // Function:	SetSelected
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int APlaylist::GetPlaying() const
 {
@@ -460,7 +460,7 @@ int APlaylist::GetPlaying() const
 
 // ----------------------------------------------------------------
 // Function:	ReadStarredSongs
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void APlaylist::ReadStarredSongs()
 {
@@ -478,7 +478,7 @@ void APlaylist::ReadStarredSongs()
 
 // ----------------------------------------------------------------
 // Function:	WriteStarredSongs
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void APlaylist::WriteStarredSongs()
 {
@@ -497,7 +497,7 @@ void APlaylist::WriteStarredSongs()
 
 // ----------------------------------------------------------------
 // Function:	GetDisplayNameStart
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int APlaylist::GetDisplayNameStart(const FString& Path) const
 {

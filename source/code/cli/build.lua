@@ -7,7 +7,7 @@ Unit:Using("../../../framework/driver/consoleapp_posix")
 function Unit:Init()
 	self.executable = true
 	self.target_name = "aamp-cli"
-	self.working_directory = "../../data/"
+	self.working_directory = "../../../"
 end
 
 function Unit:Patch(settings, target, config)

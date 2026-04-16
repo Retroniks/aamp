@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Class:		APreferences
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class APreferences : public FFillLayout
 {
@@ -27,6 +27,7 @@ private:
 	void PopulateAll();
 	void PopulateApiList();
 	void PopulateDriverList();
+	void PopulateGpuDriverList();
 
 private:
 	FWidgetEventHandler m_EventHandler;

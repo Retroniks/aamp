@@ -8,10 +8,8 @@
 #include <framework/ui/ui_stylesheet.h>
 #include <framework/input/inputdrv.h>
 #include <framework/audio/base/audiodrv.h>
-#include <framework/audio/mod/mod_voice.h>
 #include <framework/audio/mod/mod_audioplayer.h>
 #include <framework/graphics/text/textprocessor.h>
-#include <framework/graphics/renderer/commonprogramconstants.h>
 #include "channelview.h"
 
 F_CLASS_REGISTER(AChannelView);
@@ -41,7 +39,7 @@ const char* g_aRowStrings[257] = {
 
 // ----------------------------------------------------------------
 // Function:	PeakFalloff
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 F_INLINE fp32 PeakFalloff(const FTime& Time, const FTime& m_PeakTime)
 {
@@ -51,7 +49,7 @@ F_INLINE fp32 PeakFalloff(const FTime& Time, const FTime& m_PeakTime)
 
 // ----------------------------------------------------------------
 // Function:	Clear
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void APatternVis::Clear()
 {
@@ -63,7 +61,7 @@ void APatternVis::Clear()
 
 // ----------------------------------------------------------------
 // Function:	Update
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void APatternVis::Update(const FModuleSong* pSong, const FModuleState& State)
 {
@@ -97,7 +95,7 @@ void APatternVis::Update(const FModuleSong* pSong, const FModuleState& State)
 
 // ----------------------------------------------------------------
 // Function:	AChannelView
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 AChannelView::AChannelView()
 {
@@ -107,7 +105,7 @@ AChannelView::AChannelView()
 
 // ----------------------------------------------------------------
 // Function:	Initialize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AChannelView::Initialize(FAudioDriver* pAudioDriver, FModuleAudioPlayer* pPlayer, const FModuleInfo* pInfo)
 {
@@ -125,7 +123,7 @@ void AChannelView::Initialize(FAudioDriver* pAudioDriver, FModuleAudioPlayer* pP
 
 // ----------------------------------------------------------------
 // Function:	UpdatePlayerState
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AChannelView::UpdatePlayerState()
 {
@@ -149,7 +147,7 @@ void AChannelView::UpdatePlayerState()
 
 // ----------------------------------------------------------------
 // Function:	Paint
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int /*PaintFlags*/) const
 {
@@ -361,7 +359,7 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 
 // ----------------------------------------------------------------
 // Function:	OnMouseClick
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool AChannelView::OnMouseClick(const FInputState& InputState, int /*Button*/)
 {
@@ -370,7 +368,7 @@ bool AChannelView::OnMouseClick(const FInputState& InputState, int /*Button*/)
 
 // ----------------------------------------------------------------
 // Function:	OnMouseRelease
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool AChannelView::OnMouseRelease(const FInputState&, int /*Button*/)
 {
@@ -388,7 +386,7 @@ bool AChannelView::OnMouseRelease(const FInputState&, int /*Button*/)
 
 // ----------------------------------------------------------------
 // Function:	OnMouseMove
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool AChannelView::OnMouseMove(const FInputState& InputState)
 {

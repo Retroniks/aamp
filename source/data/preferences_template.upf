@@ -4,14 +4,32 @@ sequential:
 	"Value": int "1",
 	"bHidden": bool "true"
 },
-// Device
+// Video Device
 sequential:
 {
-	"Key": "Device"
+	"Key": "Video Device"
 },
 sequential:
 {
-	"Key": "Driver",
+	"Key": "GpuDriver",
+	"DisplayName": "Driver",
+	"Value": int "0",
+
+	"Widget":
+	{
+		"Name": "Preferences.GpuDriver",
+		"Type": "ComboBox",
+		"Values": [ "Dummy" ]
+	}
+},
+// Audio Device
+sequential:
+{
+	"Key": "Audio Device"
+},
+sequential:
+{
+	"Key": "AudioDriver",
 	"Value": int "0",
 
 	"Widget":

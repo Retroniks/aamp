@@ -37,7 +37,7 @@ const FPath AAMP_PLAYLIST_LAST = AGetUserProfileDirectory() + FPath::ConstructFi
 
 // ----------------------------------------------------------------
 // Class:		FIconStringListWidget
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class APlaylistSongWidget : public FSelectableWidget
 {
@@ -86,7 +86,7 @@ public:
 
 		FCanvasRect TextRect = ContentRect;
 
-		for (int i = 0; i < F_STATICARRAYLENGTH(m_aIcons); i++)
+		for (int i = 0; i < F_ARRAY_LENGTH(m_aIcons); i++)
 		{
 			if (m_aIcons[i].IsValidKey())
 			{
@@ -108,7 +108,7 @@ public:
 			const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
 			ivec2 DesiredSize = pTextProcessor->Measure(m_Text, pFont, 0);
 
-			for (int i = 0; i < F_STATICARRAYLENGTH(m_aIcons); i++)
+			for (int i = 0; i < F_ARRAY_LENGTH(m_aIcons); i++)
 			{
 				if (m_aIcons[i].IsValidKey())
 				{
@@ -137,33 +137,34 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	AMainFrame
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 AMainFrame::AMainFrame()
 {
-	m_EventHandler.Register("MainFrame.Playlist:Clear", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_Clear>(this));
-	m_EventHandler.Register("MainFrame.Playlist:Open", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_Open>(this), true);
-	m_EventHandler.Register("MainFrame.Playlist:OpenDirectory", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_OpenDirectory>(this), true);
-	m_EventHandler.Register("MainFrame.Playlist:OpenStarred", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_OpenStarred>(this));
-	m_EventHandler.Register("MainFrame.Playlist:SaveAs", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_SaveAs>(this), true);
-	m_EventHandler.Register("MainFrame.Playlist:SaveFilteredAs", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_SaveFilteredAs>(this), true);
-	m_EventHandler.Register("MainFrame.Playlist:WriteZip", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_WriteZip>(this), true);
-	m_EventHandler.Register("MainFrame.Playlist:Shuffle", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_Shuffle>(this));
-	m_EventHandler.Register("MainFrame.Playlist:SortByName", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_SortByName>(this));
-	m_EventHandler.Register("MainFrame.Playlist:SortByFormat", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Playlist_SortByFormat>(this));
-	m_EventHandler.Register("MainFrame.PlaylistFilter:Clear", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_FilterClear>(this));
-	m_EventHandler.Register("MainFrame.PlaylistFilter:Type", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_FilterType>(this));
-	m_EventHandler.Register("MainFrame:Play", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Play>(this));
-	m_EventHandler.Register("MainFrame:Pause", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Pause>(this));
-	m_EventHandler.Register("MainFrame:Stop", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Stop>(this));
-	m_EventHandler.Register("MainFrame:Previous", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Previous>(this));
-	m_EventHandler.Register("MainFrame:Next", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Next>(this));
-	m_EventHandler.Register("MainFrame:Star", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Star>(this));
-	m_EventHandler.Register("MainFrame:OnPreferencesCreated", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnPreferencesCreated>(this), true);
-	m_EventHandler.Register("MainFrame:OnPreferencesRestored", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_OnPreferencesRestored>(this), true);
-	m_EventHandler.Register("MainFrame:DropFile", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_DropFile>(this), true);
-	m_EventHandler.Register("MainFrame:ChangeVolume", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_ChangeVolume>(this));
-	m_EventHandler.Register("MainFrame:ChangePosition", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_ChangePosition>(this));
+	m_EventHandler.Register("MainFrame.Playlist:Clear", FDelegateFactory::Create<&LThisClass::Event_Playlist_Clear>(this));
+	m_EventHandler.Register("MainFrame.Playlist:Open", FDelegateFactory::Create<&LThisClass::Event_Playlist_Open>(this), true);
+	m_EventHandler.Register("MainFrame.Playlist:OpenDirectory", FDelegateFactory::Create<&LThisClass::Event_Playlist_OpenDirectory>(this), true);
+	m_EventHandler.Register("MainFrame.Playlist:OpenStarred", FDelegateFactory::Create<&LThisClass::Event_Playlist_OpenStarred>(this));
+	m_EventHandler.Register("MainFrame.Playlist:SaveAs", FDelegateFactory::Create<&LThisClass::Event_Playlist_SaveAs>(this), true);
+	m_EventHandler.Register("MainFrame.Playlist:SaveFilteredAs", FDelegateFactory::Create<&LThisClass::Event_Playlist_SaveFilteredAs>(this), true);
+	m_EventHandler.Register("MainFrame.Playlist:WriteZip", FDelegateFactory::Create<&LThisClass::Event_Playlist_WriteZip>(this), true);
+	m_EventHandler.Register("MainFrame.Playlist:Shuffle", FDelegateFactory::Create<&LThisClass::Event_Playlist_Shuffle>(this));
+	m_EventHandler.Register("MainFrame.Playlist:SortByName", FDelegateFactory::Create<&LThisClass::Event_Playlist_SortByName>(this));
+	m_EventHandler.Register("MainFrame.Playlist:SortByFormat", FDelegateFactory::Create<&LThisClass::Event_Playlist_SortByFormat>(this));
+	m_EventHandler.Register("MainFrame.PlaylistFilter:Clear", FDelegateFactory::Create<&LThisClass::Event_FilterClear>(this));
+	m_EventHandler.Register("MainFrame.PlaylistFilter:Type", FDelegateFactory::Create<&LThisClass::Event_FilterType>(this));
+	m_EventHandler.Register("MainFrame:Play", FDelegateFactory::Create<&LThisClass::Event_Play>(this));
+	m_EventHandler.Register("MainFrame:Pause", FDelegateFactory::Create<&LThisClass::Event_Pause>(this));
+	m_EventHandler.Register("MainFrame:Stop", FDelegateFactory::Create<&LThisClass::Event_Stop>(this));
+	m_EventHandler.Register("MainFrame:Previous", FDelegateFactory::Create<&LThisClass::Event_Previous>(this));
+	m_EventHandler.Register("MainFrame:Next", FDelegateFactory::Create<&LThisClass::Event_Next>(this));
+	m_EventHandler.Register("MainFrame:Star", FDelegateFactory::Create<&LThisClass::Event_Star>(this));
+	m_EventHandler.Register("MainFrame:OnPreferencesCreated", FDelegateFactory::Create<&LThisClass::Event_OnPreferencesCreated>(this), true);
+	m_EventHandler.Register("MainFrame:OnPreferencesRestored", FDelegateFactory::Create<&LThisClass::Event_OnPreferencesRestored>(this), true);
+	m_EventHandler.Register("MainFrame:OnGpuDriverChanged", FDelegateFactory::Create<&LThisClass::Event_OnGpuDriverChanged>(this), true);
+	m_EventHandler.Register("MainFrame:DropFile", FDelegateFactory::Create<&LThisClass::Event_DropFile>(this), true);
+	m_EventHandler.Register("MainFrame:ChangeVolume", FDelegateFactory::Create<&LThisClass::Event_ChangeVolume>(this));
+	m_EventHandler.Register("MainFrame:ChangePosition", FDelegateFactory::Create<&LThisClass::Event_ChangePosition>(this));
 
 	m_Playlist.SetNumFilterLevels(nDirectoresInPlaylist);
 	m_Playlist.LoadM3U(AAMP_PLAYLIST_LAST);
@@ -171,7 +172,7 @@ AMainFrame::AMainFrame()
 
 // ----------------------------------------------------------------
 // Function:	~AMainFrame
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 AMainFrame::~AMainFrame()
 {
@@ -180,7 +181,7 @@ AMainFrame::~AMainFrame()
 
 // ----------------------------------------------------------------
 // Function:	Setup
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool AMainFrame::Setup(const FPropertyMapStringKey& Properties)
 {
@@ -219,7 +220,7 @@ bool AMainFrame::Setup(const FPropertyMapStringKey& Properties)
 
 // ----------------------------------------------------------------
 // Function:	Paint
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AMainFrame::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
@@ -238,7 +239,7 @@ void AMainFrame::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const F
 
 // ----------------------------------------------------------------
 // Function:	OnSystemDropFile
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool AMainFrame::OnSystemDropFile(const FPath& Path)
 {
@@ -248,7 +249,7 @@ bool AMainFrame::OnSystemDropFile(const FPath& Path)
 
 // ----------------------------------------------------------------
 // Function:	OnKeyboardScanCode
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool AMainFrame::OnKeyboardScanCode(const FInputState& State, const FInputEvent& Event, const FInputEventScanCode& ScanCodeEvent)
 {
@@ -326,7 +327,7 @@ bool AMainFrame::OnKeyboardScanCode(const FInputState& State, const FInputEvent&
 
 // ----------------------------------------------------------------
 // Function:	Initialize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AMainFrame::Initialize(AModulePlayerGUIApp* pApp)
 {
@@ -335,7 +336,7 @@ void AMainFrame::Initialize(AModulePlayerGUIApp* pApp)
 
 // ----------------------------------------------------------------
 // Function:	UpdateApp
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AMainFrame::UpdateApp()
 {
@@ -376,7 +377,7 @@ void AMainFrame::UpdateApp()
 
 // ----------------------------------------------------------------
 // Function:	OnInitializeAudio
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AMainFrame::OnInitializeAudio(FAudioDriver* pAudioDriver, FModuleAudioPlayer* pPlayer, FAudioDecoderVoice* pDecoderVoice)
 {
@@ -389,7 +390,7 @@ void AMainFrame::OnInitializeAudio(FAudioDriver* pAudioDriver, FModuleAudioPlaye
 
 // ----------------------------------------------------------------
 // Function:	OnShutdownAudio
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AMainFrame::OnShutdownAudio()
 {
@@ -404,7 +405,7 @@ void AMainFrame::OnShutdownAudio()
 
 // ----------------------------------------------------------------
 // Function:	NotifyAudioClipping
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AMainFrame::NotifyAudioClipping()
 {
@@ -414,7 +415,7 @@ void AMainFrame::NotifyAudioClipping()
 
 // ----------------------------------------------------------------
 // Function:	ClearFilter
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AMainFrame::ClearFilter()
 {
@@ -427,7 +428,7 @@ void AMainFrame::ClearFilter()
 
 // ----------------------------------------------------------------
 // Function:	RefreshSongWidgets
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AMainFrame::RefreshSongWidgets()
 {
@@ -495,7 +496,7 @@ void AMainFrame::RefreshSongWidgets()
 
 // ----------------------------------------------------------------
 // Function:	RefreshPlaylistWidget
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AMainFrame::RefreshPlaylistWidget()
 {
@@ -559,7 +560,7 @@ void AMainFrame::RefreshPlaylistWidget()
 
 // ----------------------------------------------------------------
 // Function:	OpenPopup
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AMainFrame::OpenPopup(const FString& Message)
 {
@@ -575,7 +576,7 @@ void AMainFrame::OpenPopup(const FString& Message)
 
 // ----------------------------------------------------------------
 // Function:	ClosePopup
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AMainFrame::ClosePopup()
 {
@@ -590,7 +591,7 @@ void AMainFrame::ClosePopup()
 
 // ----------------------------------------------------------------
 // Function:	ShowMessage
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AMainFrame::ShowMessage(const FString& Caption, const FString& Message)
 {
@@ -605,7 +606,7 @@ void AMainFrame::ShowMessage(const FString& Caption, const FString& Message)
 
 // ----------------------------------------------------------------
 // Function:	SetItemPlaying
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AMainFrame::SetItemPlaying(const FSharedPtr<APlaylistSongWidget>& Item, bool bPlaying)
 {
@@ -626,7 +627,7 @@ void AMainFrame::SetItemPlaying(const FSharedPtr<APlaylistSongWidget>& Item, boo
 
 // ----------------------------------------------------------------
 // Function:	SetItemStarred
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AMainFrame::SetItemStarred(const FSharedPtr<APlaylistSongWidget>& Item, bool bStarred)
 {
@@ -640,7 +641,7 @@ void AMainFrame::SetItemStarred(const FSharedPtr<APlaylistSongWidget>& Item, boo
 
 // ----------------------------------------------------------------
 // Function:	GetPlayingListItem
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FSharedPtr<APlaylistSongWidget> AMainFrame::GetPlayingListItem()
 {
@@ -653,7 +654,7 @@ FSharedPtr<APlaylistSongWidget> AMainFrame::GetPlayingListItem()
 
 // ----------------------------------------------------------------
 // Function:	OpenPath
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AMainFrame::OpenPath(const FPath& Path)
 {
@@ -689,7 +690,7 @@ void AMainFrame::OpenPath(const FPath& Path)
 
 // ----------------------------------------------------------------
 // Function:	Play
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AMainFrame::Play(bool bScrollTo)
 {
@@ -746,7 +747,7 @@ void AMainFrame::Play(bool bScrollTo)
 
 // ----------------------------------------------------------------
 // Function:	Stop
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AMainFrame::Stop()
 {
@@ -779,7 +780,7 @@ void AMainFrame::Stop()
 
 // ----------------------------------------------------------------
 // Function:	Pause
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AMainFrame::Pause()
 {
@@ -802,7 +803,7 @@ void AMainFrame::Pause()
 
 // ----------------------------------------------------------------
 // Function:	Next
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AMainFrame::Next()
 {
@@ -827,7 +828,7 @@ void AMainFrame::Next()
 
 // ----------------------------------------------------------------
 // Function:	Previous
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AMainFrame::Previous()
 {
@@ -842,7 +843,7 @@ void AMainFrame::Previous()
 
 // ----------------------------------------------------------------
 // Function:	Event_Playlist_Clear
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool AMainFrame::Event_Playlist_Clear(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
@@ -856,7 +857,7 @@ bool AMainFrame::Event_Playlist_Clear(FUserInterface*, const FSharedPtr<FWidgetE
 
 // ----------------------------------------------------------------
 // Function:	Event_Playlist_Open
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool AMainFrame::Event_Playlist_Open(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
 {
@@ -889,7 +890,7 @@ bool AMainFrame::Event_Playlist_Open(FUserInterface* pUI, const FSharedPtr<FWidg
 
 // ----------------------------------------------------------------
 // Function:	Event_Playlist_OpenDirectory
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool AMainFrame::Event_Playlist_OpenDirectory(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
 {
@@ -912,7 +913,7 @@ bool AMainFrame::Event_Playlist_OpenDirectory(FUserInterface* pUI, const FShared
 
 // ----------------------------------------------------------------
 // Function:	Event_Playlist_OpenStarred
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool AMainFrame::Event_Playlist_OpenStarred(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
@@ -930,7 +931,7 @@ bool AMainFrame::Event_Playlist_OpenStarred(FUserInterface*, const FSharedPtr<FW
 
 // ----------------------------------------------------------------
 // Function:	Event_Playlist_SaveAs
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool AMainFrame::Event_Playlist_SaveAs(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
 {
@@ -972,7 +973,7 @@ bool AMainFrame::Event_Playlist_SaveAs(FUserInterface* pUI, const FSharedPtr<FWi
 
 // ----------------------------------------------------------------
 // Function:	Event_Playlist_SaveFilteredAs
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool AMainFrame::Event_Playlist_SaveFilteredAs(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
 {
@@ -1014,7 +1015,7 @@ bool AMainFrame::Event_Playlist_SaveFilteredAs(FUserInterface* pUI, const FShare
 
 // ----------------------------------------------------------------
 // Function:	Event_Playlist_WriteZip
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool AMainFrame::Event_Playlist_WriteZip(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
 {
@@ -1085,7 +1086,7 @@ bool AMainFrame::Event_Playlist_WriteZip(FUserInterface* pUI, const FSharedPtr<F
 
 // ----------------------------------------------------------------
 // Function:	Event_Playlist_Shuffle
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool AMainFrame::Event_Playlist_Shuffle(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
@@ -1096,7 +1097,7 @@ bool AMainFrame::Event_Playlist_Shuffle(FUserInterface*, const FSharedPtr<FWidge
 
 // ----------------------------------------------------------------
 // Function:	Event_Playlist_SortByName
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool AMainFrame::Event_Playlist_SortByName(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
@@ -1107,7 +1108,7 @@ bool AMainFrame::Event_Playlist_SortByName(FUserInterface*, const FSharedPtr<FWi
 
 // ----------------------------------------------------------------
 // Function:	Event_Playlist_SortByFormat
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool AMainFrame::Event_Playlist_SortByFormat(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
@@ -1118,7 +1119,7 @@ bool AMainFrame::Event_Playlist_SortByFormat(FUserInterface*, const FSharedPtr<F
 
 // ----------------------------------------------------------------
 // Function:	Event_FilterClear
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool AMainFrame::Event_FilterClear(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
 {
@@ -1142,7 +1143,7 @@ bool AMainFrame::Event_FilterClear(FUserInterface* pUI, const FSharedPtr<FWidget
 
 // ----------------------------------------------------------------
 // Function:	Event_FilterType
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool AMainFrame::Event_FilterType(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>& Event)
 {
@@ -1186,7 +1187,7 @@ bool AMainFrame::Event_FilterType(FUserInterface* pUI, const FSharedPtr<FWidgetE
 
 // ----------------------------------------------------------------
 // Function:	Event_Play
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool AMainFrame::Event_Play(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
@@ -1213,7 +1214,7 @@ bool AMainFrame::Event_Play(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 
 // ----------------------------------------------------------------
 // Function:	Event_Pause
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool AMainFrame::Event_Pause(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
@@ -1223,7 +1224,7 @@ bool AMainFrame::Event_Pause(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 
 // ----------------------------------------------------------------
 // Function:	Event_Stop
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool AMainFrame::Event_Stop(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
@@ -1233,7 +1234,7 @@ bool AMainFrame::Event_Stop(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 
 // ----------------------------------------------------------------
 // Function:	Event_Previous
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool AMainFrame::Event_Previous(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
@@ -1243,7 +1244,7 @@ bool AMainFrame::Event_Previous(FUserInterface*, const FSharedPtr<FWidgetEvent>&
 
 // ----------------------------------------------------------------
 // Function:	Event_Next
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool AMainFrame::Event_Next(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
@@ -1253,7 +1254,7 @@ bool AMainFrame::Event_Next(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 
 // ----------------------------------------------------------------
 // Function:	Event_Star
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool AMainFrame::Event_Star(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
@@ -1271,7 +1272,7 @@ bool AMainFrame::Event_Star(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 
 // ----------------------------------------------------------------
 // Function:	Event_OnPreferencesCreated
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool AMainFrame::Event_OnPreferencesCreated(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
@@ -1280,7 +1281,7 @@ bool AMainFrame::Event_OnPreferencesCreated(FUserInterface*, const FSharedPtr<FW
 
 // ----------------------------------------------------------------
 // Function:	Event_OnPreferencesRestored
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool AMainFrame::Event_OnPreferencesRestored(FUserInterface* /*pUI*/, const FSharedPtr<FWidgetEvent>&)
 {
@@ -1290,8 +1291,19 @@ bool AMainFrame::Event_OnPreferencesRestored(FUserInterface* /*pUI*/, const FSha
 }
 
 // ----------------------------------------------------------------
+// Function:	Event_OnGpuDriverChanged
+// Description:	N/A
+// ----------------------------------------------------------------
+bool AMainFrame::Event_OnGpuDriverChanged(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
+{
+	ShowMessage("Notification", "A restart is required for the GPU driver change to take effect.");
+
+	return true;
+}
+
+// ----------------------------------------------------------------
 // Function:	Event_DropFile
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool AMainFrame::Event_DropFile(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
@@ -1301,7 +1313,7 @@ bool AMainFrame::Event_DropFile(FUserInterface*, const FSharedPtr<FWidgetEvent>&
 
 // ----------------------------------------------------------------
 // Function:	Event_ChangeVolume
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool AMainFrame::Event_ChangeVolume(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
@@ -1313,7 +1325,7 @@ bool AMainFrame::Event_ChangeVolume(FUserInterface*, const FSharedPtr<FWidgetEve
 
 // ----------------------------------------------------------------
 // Function:	Event_ChangePosition
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool AMainFrame::Event_ChangePosition(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {

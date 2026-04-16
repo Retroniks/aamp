@@ -24,7 +24,7 @@ class FAudioDriver;
 
 // ----------------------------------------------------------------
 // Class:		APatternVis
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class APatternVis
 {
@@ -52,7 +52,7 @@ private:
 
 // ----------------------------------------------------------------
 // Class:		AChannelView
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class AChannelView : public FFillLayout
 {

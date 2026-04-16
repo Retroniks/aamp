@@ -13,7 +13,7 @@
 #include <framework/audio/base/mixer/mixer.h>
 #include <framework/audio/dsp/dsp_limiter.h>
 #include <framework/graphics/gpu/gpu_context.h>
-#include <framework/graphics/gpu/gpu_command.h>
+#include <framework/graphics/gputools/gpu_shadercompiler.h>
 #include "../common/common.h"
 #include "channelview.h"
 #include "aamp_gui.h"
@@ -27,8 +27,12 @@
 #if F_WITH_AUDIODRV_SDL
 	F_CLASS_LINK(FAudioDriver_SDL);
 #endif
+#if F_WITH_GPUDRV_SDL
+	F_CLASS_LINK(FGpuContext_SDL);
+#endif
 #if F_WITH_GPUDRV_OPENGL
 	F_CLASS_LINK(FGpuContext_OpenGL3_SDL);
+	F_CLASS_LINK(FGpuContext_OpenGL4_SDL);
 #endif
 
 #define AAMP_USE_GPU_THREAD
@@ -55,7 +59,7 @@ const FCommandLine::LSwitchDeclaration g_aSwitchDecls[] =
 const FCommandLine::LDeclaration g_CommandLineDecl =
 {
 	nullptr, 0,
-	g_aSwitchDecls, F_STATICARRAYLENGTH(g_aSwitchDecls)
+	g_aSwitchDecls, F_ARRAY_LENGTH(g_aSwitchDecls)
 };
 
 // Audio drivers
@@ -71,9 +75,20 @@ const FStaticString g_aAudioDrivers[] = {
 #endif
 };
 
+// GPU drivers
+const FStaticString g_aGpuDrivers[] = {
+#if F_WITH_GPUDRV_OPENGL
+	"OpenGL3Drv",
+	"OpenGL4Drv",
+#endif
+#if F_WITH_GPUDRV_SDL
+	"SDLGpuDrv",
+#endif
+};
+
 // ----------------------------------------------------------------
 // Function:	Initialize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Options)
 {
@@ -101,20 +116,87 @@ int AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Opt
 	g_LayeredFileSystem.AddPath(BasePath);
 	g_LayeredFileSystem.AddArchive(FPath::ConstructFilename("aamp.dat"));
 
+	// Read preferences file
+	if (!ReadPreferencesFile())
+	{
+		FLog::Error("Failed to read preferences file");
+		return 1;
+	}
+
+	// Create main window
+	const ivec2 WindowSize = m_Preferences.ReturnPropertyValue<ivec2>("WINDOWSIZE", ivec2(900, 400));
+	const ivec2 WindowPosition = m_Preferences.ReturnPropertyValue<ivec2>("WINDOWPOSITION", ivec2(-1, -1));
+	int iGpuDriver = FClamp(m_Preferences.ReturnPropertyValue<int>("GPUDRIVER", 0), 0, int(F_ARRAY_LENGTH(g_aGpuDrivers) - 1));
+
+	FWindowInfo MainWindowInfo;
+	MainWindowInfo.m_Size = WindowSize;
+	MainWindowInfo.m_Position = WindowPosition;
+	MainWindowInfo.m_Caption = "aamp " AAMP_VERSION ", built " AAMP_DATE;
+	MainWindowInfo.m_bHidden = true;
+	MainWindowInfo.m_bCentered = WindowPosition.x < 0 || WindowPosition.y < 0;
+	MainWindowInfo.m_bResizeable = true;
+	MainWindowInfo.m_bResizeContent = true;
+	MainWindowInfo.m_GpuContextInfo.m_ClassName = g_aGpuDrivers[iGpuDriver];
+	MainWindowInfo.m_GpuContextInfo.m_SwapInterval = FGpuSwapInterval::VSYNC;
+#ifdef F_DEBUG
+	MainWindowInfo.m_GpuContextInfo.m_bDebug = true;
+#else
+	MainWindowInfo.m_GpuContextInfo.m_bDebug = false;
+#endif
+	MainWindowInfo.m_Icon.Read("app/icon.png");
+
+	m_MainWindow = CreateWindow(MainWindowInfo);
+
+	// Fallback to OpenGL3Drv if selected driver failed to initialize
+	if (m_MainWindow == nullptr && iGpuDriver != 0)
+	{
+		FLog::Warning("[GPU] Failed to initialize %s, falling back to OpenGL3Drv", g_aGpuDrivers[iGpuDriver].GetPtr());
+		iGpuDriver = 0;
+		MainWindowInfo.m_GpuContextInfo.m_ClassName = g_aGpuDrivers[iGpuDriver];
+		m_Preferences.SetPropertyValue("GPUDRIVER", iGpuDriver);
+		m_MainWindow = CreateWindow(MainWindowInfo);
+	}
+	if (m_MainWindow == nullptr)
+		return 1;
+
+	FGpuShaderCompiler ShaderCompiler;
+	FArray<FGpuShaderBinary> Shaders;
+	if (!ShaderCompiler.CompileDirectory("shader/", { FGpuShaderFormat::OPENGL, FGpuShaderFormat::SPIR_V }, Shaders))
+		return 1;
+
+	m_MainWindow->SetCallbacks(this);
+	m_MainWindow->GetGpuContext()->LoadShaders(Shaders);
+
+	// Create render context
+	m_RenderContext.Reset(new FRenderContext);
+	m_RenderContext->Create(m_MainWindow->GetGpuContext(), F_KIBIBYTES(256), F_KIBIBYTES(128), F_KIBIBYTES(64), nullptr);
+	m_RenderContext->DeclarePass(0, "UI", 512, false);
+
+	// Create render utilities (before GPU thread deactivates context)
+	m_RenderUtil.Reset(new FRenderUtil(m_MainWindow->GetGpuContext()));
+
+	// Create render thread
+#if defined AAMP_USE_GPU_THREAD
+	m_MainWindow->GetGpuContext()->Deactivate();
+	m_GpuThread.Create();
+#endif
+
 	// Create user interface
 	{
+		FGpuContext* pGpuContext = m_MainWindow->GetGpuContext();
+
 		FStyleSheet::LBitmapLoader BitmapLoader = FStyleSheet::LBitmapLoader::MemberConstruct<LThisClass, &LThisClass::LoadBitmap>(this);
 		FStyleSheet::LTypeFaceLoader TypeFaceLoader = FStyleSheet::LTypeFaceLoader::MemberConstruct<LThisClass, &LThisClass::LoadTypeFace>(this);
 
 		m_StyleSheet.Reset(new FStyleSheet);
-		if (!m_StyleSheet->Load("default.uistyle", BitmapLoader, TypeFaceLoader))
+		if (!m_StyleSheet->Load(pGpuContext, "default.uistyle", BitmapLoader, TypeFaceLoader))
 			return 1;
 
 		FPropertyMapStringKey MainFrameLayout;
 		if (!LoadPropertyMap("layout/main.ui", MainFrameLayout))
 			return 1;
 
-		m_Canvas.Reset(new FDefaultCanvas(256));
+		m_Canvas.Reset(new FDefaultCanvas(pGpuContext, 256));
 		m_UserInterface.Reset(new FUserInterface);
 
 		m_MainFrame = m_UserInterface->InstanceLayout(MainFrameLayout);
@@ -137,52 +219,18 @@ int AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Opt
 		return 1;
 	}
 
-	// Apply preferences
-	ApplyPreferences();
-
-	// Create main window
-	const ivec2 WindowSize = m_Preferences.ReturnPropertyValue<ivec2>("WINDOWSIZE", ivec2(900, 400));
-	const ivec2 WindowPosition = m_Preferences.ReturnPropertyValue<ivec2>("WINDOWPOSITION", ivec2(-1, -1));
-
-	FWindowInfo MainWindowInfo;
-	MainWindowInfo.m_Size = WindowSize;
-	MainWindowInfo.m_Position = WindowPosition;
-	MainWindowInfo.m_Caption = "aamp " AAMP_VERSION ", built " AAMP_DATE;
-	MainWindowInfo.m_bHidden = true;
-	MainWindowInfo.m_bCentered = WindowPosition.x < 0 || WindowPosition.y < 0;
-	MainWindowInfo.m_bResizeable = true;
-	MainWindowInfo.m_bResizeContent = true;
-	MainWindowInfo.m_GpuContextInfo.m_ClassName = "OpenGL3Drv";
-	MainWindowInfo.m_GpuContextInfo.m_SwapInterval = 1;
-	MainWindowInfo.m_Icon.Read("app/icon.png");
-
-	m_MainWindow = CreateWindow(MainWindowInfo);
-	if (m_MainWindow == nullptr)
-		return 1;
-
-	m_MainWindow->SetCallbacks(this);
-	m_MainWindow->GetGpuContext()->LoadPrograms("shader/");
-
-	// Create render context
-	m_RenderContext.Reset(new FRenderContext);
-	m_RenderContext->Create(m_MainWindow->GetGpuContext(), F_KIBIBYTES(256), F_KIBIBYTES(128), F_KIBIBYTES(64), F_KIBIBYTES(32), nullptr);
-	m_RenderContext->DeclarePass(0, "UI", 512, false);
-
-	// Create render thread
-#if defined AAMP_USE_GPU_THREAD
-	m_MainWindow->GetGpuContext()->Deactivate();
-	m_GpuThread.Create();
-#endif
-
 	// Set default path
 	m_MainFrame->SetDefaultOpenPath(m_Preferences.ReturnPropertyValue<FString>("DEFAULTPATH", ""));
+
+	// Apply preferences
+	ApplyPreferences();
 
 	return 0;
 }
 
 // ----------------------------------------------------------------
 // Function:	Finalize
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AModulePlayerGUIApp::Finalize()
 {
@@ -205,6 +253,8 @@ void AModulePlayerGUIApp::Finalize()
 		m_AudioDriver->Uninstall();
 
 	m_GpuThread.Terminate();
+	m_UIFramebuffer.Reset();
+	m_RenderUtil.Reset();
 	m_Canvas.Reset();
 	m_StyleSheet.Reset();
 	m_RenderContext.Reset();
@@ -214,7 +264,7 @@ void AModulePlayerGUIApp::Finalize()
 
 // ----------------------------------------------------------------
 // Function:	Update
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AModulePlayerGUIApp::Update(const FStepInfo& StepInfo)
 {
@@ -233,7 +283,7 @@ void AModulePlayerGUIApp::Update(const FStepInfo& StepInfo)
 
 // ----------------------------------------------------------------
 // Function:	Render
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AModulePlayerGUIApp::Render(FWindow* pWindow, const FStepInfo& StepInfo)
 {
@@ -251,34 +301,60 @@ void AModulePlayerGUIApp::Render(FWindow* pWindow, const FStepInfo& StepInfo)
 	m_GpuThread.Wait();
 #endif
 
-	m_RenderContext->Clear();
-	m_RenderContext->PushViewport(&Viewport);
+	// Lazily create or recreate off-screen UI framebuffer when window size changes
+	const ivec2 DrawableSize = pWindow->GetDrawableSize();
+	if (DrawableSize.x == 0 || DrawableSize.y == 0)
+		return;
 
-	m_Canvas->Render(m_RenderContext.GetPtr(), 0, 0, 1000);
-
-	if (!m_RenderContext->IsEmptyPass(0))
+	if (!m_UIFramebuffer || m_UIFramebuffer->GetDimensions() != DrawableSize)
 	{
-		m_RenderContext->AddPageFlip(0, FNumericLimits<int32>::GetMax());
+		m_UIFramebuffer.Reset(new FGpuFramebuffer);
+		m_UIFramebuffer->Create(pGpuContext, DrawableSize.x, DrawableSize.y);
+		m_UIFramebuffer->AttachTexture(F_GPU_TEXTURE_FORMAT_RGBA8);
+		m_UserInterface->RepaintAll();
+	}
+
+	m_RenderContext->Clear();
+
+	// Pass 1: Render UI canvas into off-screen framebuffer (preserve existing content with LOAD)
+	m_RenderContext->BeginRender(0, m_UIFramebuffer.GetPtr(), 0, F_GPU_LOAD_COLOR);
+	m_RenderContext->PushViewport(&Viewport);
+	m_Canvas->Render(m_RenderContext.GetPtr(), 0, 0, 1000);
+	m_RenderContext->PopViewport();
+	m_RenderContext->EndRender(0);
+
+	// Pass 2: Blit off-screen framebuffer to swapchain (full overwrite, DONT_CARE is fine)
+	m_RenderContext->BeginRender(0, nullptr, 0);
+	{
+		FGpuAttrib* pAttrib = m_RenderContext->AllocAttrib();
+		pAttrib->SetProgram("blit");
+		pAttrib->SetVertexAttribUsageMask(F_GPU_VATTRIB_BIT_POSITION);
+		pAttrib->SetTexture(0, m_UIFramebuffer->GetColorAttachment(0), pGpuContext->GetBuiltinSampler(F_GPU_SAMPLER_NEAREST));
+		pAttrib->SetZTest(F_GPU_TEST_ALWAYS);
+		pAttrib->SetZWrite(false);
+		pAttrib->SetFaceCull(F_GPU_CULL_NONE);
+		m_RenderContext->RenderGeometry(0, 200, pAttrib, m_RenderUtil->GetUnitQuadGeometry());
+	}
+	m_RenderContext->EndRender(0);
 
 #if	defined AAMP_USE_GPU_THREAD
-		m_RenderContext->SubmitPass(0, m_GpuThread, pGpuContext);
+	m_RenderContext->SubmitPass(0, m_GpuThread);
 #else
-		m_RenderContext->SubmitPass(0, pGpuContext);
+	m_RenderContext->SubmitPass(0);
 #endif
 
-		// Show window after first page flip
-		static bool bFirstRender = true;
-		if (bFirstRender)
-		{
-			bFirstRender = false;
-			m_MainWindow->Show();
-		}
+	// Show window after first page flip
+	static bool bFirstRender = true;
+	if (bFirstRender)
+	{
+		bFirstRender = false;
+		m_MainWindow->Show();
 	}
 }
 
 // ----------------------------------------------------------------
 // Function:	OnInputEvent
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AModulePlayerGUIApp::OnInputEvent(const FInputState& InputState, const FInputEvent& InputEvent)
 {
@@ -287,12 +363,13 @@ void AModulePlayerGUIApp::OnInputEvent(const FInputState& InputState, const FInp
 
 // ----------------------------------------------------------------
 // Function:	OnWindowExposed
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
-void AModulePlayerGUIApp::OnWindowExposed(FWindow* /*pWindow*/)
+void AModulePlayerGUIApp::OnWindowExposed(FWindow* pWindow)
 {
 	// Intel driver workaround
 #ifdef AAMP_USE_GPU_THREAD
+	(void)pWindow;
 	m_GpuThread.Submit(nullptr, nullptr);
 #else
 	pWindow->GetGpuContext()->Deactivate();
@@ -305,7 +382,7 @@ void AModulePlayerGUIApp::OnWindowExposed(FWindow* /*pWindow*/)
 
 // ----------------------------------------------------------------
 // Function:	OnWindowFocusChanged
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AModulePlayerGUIApp::OnWindowFocusChanged(FWindow* /*pWindow*/, bool /*bFocus*/)
 {
@@ -320,7 +397,7 @@ void AModulePlayerGUIApp::OnWindowFocusChanged(FWindow* /*pWindow*/, bool /*bFoc
 
 // ----------------------------------------------------------------
 // Function:	OnDropFile
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AModulePlayerGUIApp::OnDropFile(FWindow*, const FPath& File)
 {
@@ -329,7 +406,7 @@ void AModulePlayerGUIApp::OnDropFile(FWindow*, const FPath& File)
 
 // ----------------------------------------------------------------
 // Function:	OnDropText
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AModulePlayerGUIApp::OnDropText(FWindow*, const FString& Text)
 {
@@ -338,7 +415,7 @@ void AModulePlayerGUIApp::OnDropText(FWindow*, const FString& Text)
 
 // ----------------------------------------------------------------
 // Function:	ApplyVolume
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AModulePlayerGUIApp::ApplyVolume()
 {
@@ -354,7 +431,7 @@ void AModulePlayerGUIApp::ApplyVolume()
 
 // ----------------------------------------------------------------
 // Function:	ApplyInterpolation
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AModulePlayerGUIApp::ApplyInterpolation()
 {
@@ -381,7 +458,7 @@ void AModulePlayerGUIApp::ApplyInterpolation()
 
 // ----------------------------------------------------------------
 // Function:	SetPreferences
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AModulePlayerGUIApp::SetPreferences(const FPropertyMapStringKey& Preferences)
 {
@@ -392,22 +469,32 @@ void AModulePlayerGUIApp::SetPreferences(const FPropertyMapStringKey& Preference
 }
 
 // ----------------------------------------------------------------
-// Function:	LoadPreferences
-// Description: N/A
+// Function:	ReadPreferencesFile
+// Description:	N/A
 // ----------------------------------------------------------------
-bool AModulePlayerGUIApp::LoadPreferences()
+bool AModulePlayerGUIApp::ReadPreferencesFile()
 {
 	// Read template
 	if (!LoadPropertyMap("preferences_template.upf", m_PreferencesTemplate))
 		return false;
 
+	// Read preferences
+	return FPropertyUtil::ParseText(AAMP_PREFERENCES_FILE, m_Preferences);
+}
+
+// ----------------------------------------------------------------
+// Function:	LoadPreferences
+// Description:	N/A
+// ----------------------------------------------------------------
+bool AModulePlayerGUIApp::LoadPreferences()
+{
 	// Generate default preferences
 	FSharedPtr<FPropertyGrid> PreferencesWidget = FWidget::New<FPropertyGrid>(m_UserInterface.GetPtr());
 	PreferencesWidget->Create(m_PreferencesTemplate, FPropertyMapStringKey());
 	m_DefaultPreferences = PreferencesWidget->GetFinalProperties();
 
 	// Read preferences
-	if (FPropertyUtil::ParseText(AAMP_PREFERENCES_FILE, m_Preferences))
+	if (ReadPreferencesFile())
 	{
 		// Verify that the VERSION key is intact, if it is not we can't trust this data
 		if (!m_Preferences.IsKeyUsed("VERSION") || m_Preferences.GetProperty("VERSION").GetType() != FProperty::T_INT32)
@@ -428,7 +515,7 @@ bool AModulePlayerGUIApp::LoadPreferences()
 
 // ----------------------------------------------------------------
 // Function:	VerifyPreferences
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool AModulePlayerGUIApp::VerifyPreferences()
 {
@@ -436,13 +523,15 @@ bool AModulePlayerGUIApp::VerifyPreferences()
 	if (m_DefaultPreferences.ReturnPropertyValue<int>("VERSION") != m_Preferences.ReturnPropertyValue<int>("VERSION"))
 		return false;
 
-	const uint iAudioDriver = m_Preferences.ReturnPropertyValue<int>("DRIVER");
+	const uint iAudioDriver = m_Preferences.ReturnPropertyValue<int>("AUDIODRIVER");
+	const uint iGpuDriver = m_Preferences.ReturnPropertyValue<int>("GPUDRIVER");
 	const uint iLoopSong = m_Preferences.ReturnPropertyValue<int>("LOOPSONG");
 	const uint ModStereoSeparation = m_Preferences.ReturnPropertyValue<int>("MOD_STEREOSEPARATION");
 	const uint DecodeBufferSize = m_Preferences.ReturnPropertyValue<int>("DECODEBUFFERSIZE");
 
 	// Verify some properties
-	if (iAudioDriver >= F_STATICARRAYLENGTH(g_aAudioDrivers) ||
+	if (iAudioDriver >= F_ARRAY_LENGTH(g_aAudioDrivers) ||
+		iGpuDriver >= F_ARRAY_LENGTH(g_aGpuDrivers) ||
 		iLoopSong > 2 ||
 		ModStereoSeparation > 100 ||
 		DecodeBufferSize < 250 || DecodeBufferSize > 10000)
@@ -455,7 +544,7 @@ bool AModulePlayerGUIApp::VerifyPreferences()
 
 // ----------------------------------------------------------------
 // Function:	SavePreferences
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AModulePlayerGUIApp::SavePreferences()
 {
@@ -467,7 +556,7 @@ void AModulePlayerGUIApp::SavePreferences()
 
 // ----------------------------------------------------------------
 // Function:	ApplyPreferences
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AModulePlayerGUIApp::ApplyPreferences()
 {
@@ -516,16 +605,16 @@ void AModulePlayerGUIApp::ApplyPreferences()
 	FSharedPtr<AChannelView> ChannelView = m_MainFrame->FindChild("MainFrame.ChannelView");
 	switch (Visualization)
 	{
-	case 0: ChannelView->SetVisualization(0); break;
-	case 1: ChannelView->SetVisualization(A_VISUALIZATION_BAR); break;
-	case 2: ChannelView->SetVisualization(A_VISUALIZATION_BAR | A_VISUALIZATION_PEAK); break;
-	case 3: ChannelView->SetVisualization(A_VISUALIZATION_STRIPE); break;
+		case 0: ChannelView->SetVisualization(0); break;
+		case 1: ChannelView->SetVisualization(A_VISUALIZATION_BAR); break;
+		case 2: ChannelView->SetVisualization(A_VISUALIZATION_BAR | A_VISUALIZATION_PEAK); break;
+		case 3: ChannelView->SetVisualization(A_VISUALIZATION_STRIPE); break;
 	}
 }
 
 // ----------------------------------------------------------------
 // Function:	RestorePreferences
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AModulePlayerGUIApp::RestorePreferences()
 {
@@ -534,7 +623,7 @@ void AModulePlayerGUIApp::RestorePreferences()
 
 // ----------------------------------------------------------------
 // Function:	PopulateAudioAPIList
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AModulePlayerGUIApp::PopulateAudioAPIList(FArray<FString>& APIList) const
 {
@@ -555,7 +644,7 @@ void AModulePlayerGUIApp::PopulateAudioAPIList(FArray<FString>& APIList) const
 
 // ----------------------------------------------------------------
 // Function:	ApplyAudioDriverChanges
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool AModulePlayerGUIApp::ApplyAudioDriverChanges()
 {
@@ -564,7 +653,7 @@ bool AModulePlayerGUIApp::ApplyAudioDriverChanges()
 	const auto DecodeBufferSize = m_Preferences.ReturnPropertyValue<int>("DECODEBUFFERSIZE");
 	const bool bDecodeBufferSizeChanged = DecodeBufferSize != FAudioDecodeBuffer::GetGlobalDecodeBufferSize();
 
-	const auto iAudioDriver = m_Preferences.ReturnPropertyValue<int>("DRIVER");
+	const auto iAudioDriver = m_Preferences.ReturnPropertyValue<int>("AUDIODRIVER");
 	const auto iAudioRate = m_Preferences.ReturnPropertyValue<int>("SAMPLERATE");
 	auto iAudioAPI = m_Preferences.ReturnPropertyValue<int>("API");
 
@@ -601,7 +690,7 @@ bool AModulePlayerGUIApp::ApplyAudioDriverChanges()
 		return false;
 
 	FAudioInitInfo AudioInitInfo;
-	if (iAudioRate >= 0 && iAudioRate < F_STATICARRAYLENGTH(aSampleRates))
+	if (iAudioRate >= 0 && iAudioRate < F_ARRAY_LENGTH(aSampleRates))
 		AudioInitInfo.m_SampleRate = aSampleRates[iAudioRate];
 
 	if (iAudioAPI > 0)
@@ -640,7 +729,7 @@ bool AModulePlayerGUIApp::ApplyAudioDriverChanges()
 
 // ----------------------------------------------------------------
 // Function:	UpdateVolumeNotification
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AModulePlayerGUIApp::UpdateVolumeNotification()
 {
@@ -655,7 +744,7 @@ void AModulePlayerGUIApp::UpdateVolumeNotification()
 
 // ----------------------------------------------------------------
 // Function:	LoadLayouts
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void AModulePlayerGUIApp::LoadLayouts()
 {
@@ -666,7 +755,7 @@ void AModulePlayerGUIApp::LoadLayouts()
 
 // ----------------------------------------------------------------
 // Function:	LoadBitmap
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool AModulePlayerGUIApp::LoadBitmap(const FString& Filename, FBitmap& rBitmap)
 {
@@ -679,7 +768,7 @@ bool AModulePlayerGUIApp::LoadBitmap(const FString& Filename, FBitmap& rBitmap)
 
 // ----------------------------------------------------------------
 // Function:	LoadTypeFace
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FSharedPtr<const FTypeFace> AModulePlayerGUIApp::LoadTypeFace(const FString& Name)
 {
@@ -693,7 +782,7 @@ FSharedPtr<const FTypeFace> AModulePlayerGUIApp::LoadTypeFace(const FString& Nam
 
 // ----------------------------------------------------------------
 // Function:	LoadPropertyMap
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool AModulePlayerGUIApp::LoadPropertyMap(const FString& Filename, FPropertyMapStringKey& rPropertyMap)
 {
@@ -702,7 +791,7 @@ bool AModulePlayerGUIApp::LoadPropertyMap(const FString& Filename, FPropertyMapS
 
 // ----------------------------------------------------------------
 // Function:	GetInstance
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 AModulePlayerGUIApp& AModulePlayerGUIApp::GetInstance()
 {
@@ -712,7 +801,7 @@ AModulePlayerGUIApp& AModulePlayerGUIApp::GetInstance()
 
 // ----------------------------------------------------------------
 // Function:	FMain
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FMain(int nArgs, const char** ppArgs)
 {

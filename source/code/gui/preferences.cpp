@@ -15,15 +15,15 @@ F_CLASS_REGISTER(APreferences);
 
 // ----------------------------------------------------------------
 // Function:	Setup
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool APreferences::Setup(const FPropertyMapStringKey& Properties)
 {
 	if (!LSuperClass::Setup(Properties))
 		return false;
 
-	m_EventHandler.Register("Preferences:Restore", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_Restore>(this));
-	m_EventHandler.Register("Preferences:Changed", FWidgetEvent::LDelegate::MemberConstruct<LThisClass, &LThisClass::Event_PropertyChanged>(this));
+	m_EventHandler.Register("Preferences:Restore", FDelegateFactory::Create<&LThisClass::Event_Restore>(this));
+	m_EventHandler.Register("Preferences:Changed", FDelegateFactory::Create<&LThisClass::Event_PropertyChanged>(this));
 
 	PopulateAll();
 
@@ -32,7 +32,7 @@ bool APreferences::Setup(const FPropertyMapStringKey& Properties)
 
 // ----------------------------------------------------------------
 // Function:	Event_Restore
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool APreferences::Event_Restore(FUserInterface*, const FSharedPtr<FWidgetEvent>& /*Event*/)
 {
@@ -51,7 +51,7 @@ bool APreferences::Event_Restore(FUserInterface*, const FSharedPtr<FWidgetEvent>
 
 // ----------------------------------------------------------------
 // Function:	Event_PropertyChanged
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool APreferences::Event_PropertyChanged(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
@@ -73,7 +73,7 @@ bool APreferences::Event_PropertyChanged(FUserInterface*, const FSharedPtr<FWidg
 
 // ----------------------------------------------------------------
 // Function:	PopulateAll
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void APreferences::PopulateAll()
 {
@@ -85,11 +85,12 @@ void APreferences::PopulateAll()
 
 	PopulateApiList();
 	PopulateDriverList();
+	PopulateGpuDriverList();
 }
 
 // ----------------------------------------------------------------
 // Function:	PopulateApiList
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void APreferences::PopulateApiList()
 {
@@ -105,7 +106,7 @@ void APreferences::PopulateApiList()
 
 // ----------------------------------------------------------------
 // Function:	PopulateDriverList
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void APreferences::PopulateDriverList()
 {
@@ -121,6 +122,27 @@ void APreferences::PopulateDriverList()
 #endif
 #if F_WITH_AUDIODRV_SDL
 	DriverList.PushBack("SDL");
+#endif
+
+	ComboBox->SetValues(DriverList);
+}
+
+// ----------------------------------------------------------------
+// Function:	PopulateGpuDriverList
+// Description:	N/A
+// ----------------------------------------------------------------
+void APreferences::PopulateGpuDriverList()
+{
+	FSharedPtr<FPropertyWidgetComboBox> PropertyWidgetComboBox = FindChild("Preferences.GpuDriver");
+	FSharedPtr<FComboBox> ComboBox = PropertyWidgetComboBox->GetValueWidget();
+	FArray<FString> DriverList;
+
+#if F_WITH_GPUDRV_OPENGL
+	DriverList.PushBack("OpenGL 3");
+	DriverList.PushBack("OpenGL 4");
+#endif
+#if F_WITH_GPUDRV_SDL
+	DriverList.PushBack("SDL GPU");
 #endif
 
 	ComboBox->SetValues(DriverList);
