@@ -8,12 +8,29 @@ function Unit:Patch(settings, target, config)
 	self:DefaultPatch(settings, target, config)
 
 	if family == "windows" then
-		settings.link.libpath:Add(PathJoin(self.path, "lib/x64"))
+		settings.link.libpath:Add(PathJoin(self.path, "lib"))
 		settings.cc.includes:Add(PathJoin(self.path, "include"))
+		settings.link.libs:Add("SDL3-static")
+
+		-- SDL3 static library dependencies
+		settings.link.libs:Add("kernel32")
+		settings.link.libs:Add("user32")
+		settings.link.libs:Add("gdi32")
+		settings.link.libs:Add("winmm")
+		settings.link.libs:Add("imm32")
+		settings.link.libs:Add("ole32")
+		settings.link.libs:Add("oleaut32")
+		settings.link.libs:Add("version")
+		settings.link.libs:Add("uuid")
+		settings.link.libs:Add("advapi32")
+		settings.link.libs:Add("setupapi")
+		settings.link.libs:Add("shell32")
+		settings.link.libs:Add("hid")
+		settings.link.libs:Add("dinput8")
 	elseif platform == "linux" then
 		settings.cc.includes:Add("/usr/include/SDL3")
+		settings.link.libs:Add("SDL3")
 	end
 
-	settings.link.libs:Add("SDL3")
 	settings.cc.defines:Add("F_WITH_SDL3=1")
 end
