@@ -23,7 +23,7 @@ const FCommandLine::LSwitchDeclaration g_SwitchDecls[] =
 const FCommandLine::LDeclaration g_CommandLineDecl =
 {
 	nullptr, 0,
-	g_SwitchDecls, F_STATICARRAYLENGTH(g_SwitchDecls)
+	g_SwitchDecls, F_ARRAY_LENGTH(g_SwitchDecls)
 };
 
 // Static member initialization

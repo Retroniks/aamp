@@ -15,7 +15,7 @@
 // Returns bytes * 1024 * 1024
 #define F_MEBIBYTES(Bytes)						(uint64{Bytes} << 20ull)
 // Returns the length of a static C array
-#define F_STATICARRAYLENGTH(a)					int(sizeof(a) / sizeof(*(a)))
+#define F_ARRAY_LENGTH(a)						int(sizeof(a) / sizeof(*(a)))
 // Defines a four character constant
 #define F_FOURCC(a,b,c,d)						uint32{(uint8{a} << 24u) | (uint8{b} << 16u) | (uint8{c} << 8u) | uint8{d}}
 // Make the copy constructor and assignment operator private

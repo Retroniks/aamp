@@ -201,7 +201,7 @@ bool FGpuShaderCompiler::CompileShaderSource_GLSL_Vulkan(const FGpuShaderSource&
 			};
 
 			FUniquePtr<glslang::TShader> Shader(new glslang::TShader(Stage));
-			Shader->setStrings(aSourceCodes, F_STATICARRAYLENGTH(aSourceCodes));
+			Shader->setStrings(aSourceCodes, F_ARRAY_LENGTH(aSourceCodes));
 
 			// Set the target environment to SPIR-V
 			Shader->setEnvInput(glslang::EShSourceGlsl, Stage, glslang::EShClientVulkan, GLSL_VERSION);

@@ -43,8 +43,8 @@ static const FCommandLine::LSwitchDeclaration g_SwitchDecls[] =
 
 static const FCommandLine::LDeclaration g_CmdLineDecl =
 {
-	g_CommandDecls, F_STATICARRAYLENGTH(g_CommandDecls),
-	g_SwitchDecls, F_STATICARRAYLENGTH(g_SwitchDecls)
+	g_CommandDecls, F_ARRAY_LENGTH(g_CommandDecls),
+	g_SwitchDecls, F_ARRAY_LENGTH(g_SwitchDecls)
 };
 
 // ----------------------------------------------------------------
