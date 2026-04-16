@@ -9,6 +9,7 @@
 #include <framework/base/container/propertyutil.h>
 #include <framework/graphics/util/atlaspacker.h>
 #include <framework/graphics/raster/bitmap.h>
+#include <framework/graphics/gpu/gpu_context.h>
 #include "ui_stylesheet.h"
 
 static const char* g_aSizeRuleEnumStrings[] = { "fill", "auto", "auto_vertical", "auto_horizontal", nullptr };
@@ -246,7 +247,7 @@ void FStyle::Load(const FPropertyMapHashKey& Properties)
 // Function:	Load
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FStyleSheet::Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, LTypeFaceLoader pfnTypeFaceLoader)
+bool FStyleSheet::Load(FGpuContext* pContext, const FString& Filename, LBitmapLoader pfnBitmapLoader, LTypeFaceLoader pfnTypeFaceLoader)
 {
 	FPropertyMapHashKey Properties;
 
@@ -306,8 +307,6 @@ bool FStyleSheet::Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, L
 
 		FAtlasPacker Packer(PackedBitmap.GetDimensions());
 
-		m_Texture = FGpuTexture::NewUniquePtr();
-
 		const FPropertyMapHashKey& Brushes = Properties.GetMap("BRUSHES");
 		for (auto It = Brushes.GetIterator(); It.IsValid(); ++It)
 		{
@@ -333,7 +332,6 @@ bool FStyleSheet::Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, L
 				BrushBitmap.Blit(PackedBitmap, ivec2(0, 0), BrushPosition, BrushDimensions);
 
 				Brush.Load(BrushProperties);
-				Brush.m_pTexture = m_Texture.GetPtr();
 				Brush.m_TextureRect = FCanvasRect::SizeConstruct(BrushPosition, BrushDimensions);
 
 				m_Brushes[It.GetKey()] = Brush;
@@ -343,7 +341,13 @@ bool FStyleSheet::Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, L
 		//PackedBitmap.Write("ui_texture.bmp");
 
 		// Create texture with all packed brushes
-		m_Texture->Create(PackedBitmap, F_GPU_TEXTURE_FILTER_NEAREST, F_GPU_TEXTURE_WRAP_CLAMP);
+		FGpuTextureDesc Desc;
+		Desc.LoadBitmap(PackedBitmap, false);
+		m_Texture.Reset(pContext->CreateTexture(Desc));
+
+		// Set texture pointer on all brushes
+		for (auto It = m_Brushes.GetIterator(); It.IsValid(); ++It)
+			It->m_pTexture = m_Texture.GetPtr();
 	}
 
 	// Load styles

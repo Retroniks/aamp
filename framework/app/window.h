@@ -11,6 +11,7 @@
 #include <framework/base/types/delegate.h>
 #include <framework/base/container/staticstring.h>
 #include <framework/graphics/raster/bitmap.h>
+#include <framework/graphics/gpu/gpu_types.h>
 
 class FPath;
 class FWindow;
@@ -35,10 +36,12 @@ struct FWindowGpuContextInfo
 {
 	// Name GPU context class
 	FString m_ClassName;
+	// Shared resources with context
+	FGpuContext* m_pShareContext = nullptr;
 	// Default swap interval
-	int m_SwapInterval = 0;
-	// Set to true to share resources with active context
-	bool m_bShare = false;
+	FGpuSwapInterval m_SwapInterval = FGpuSwapInterval::VSYNC;
+	// Set to true to create a debug context
+	bool m_bDebug = false;
 };
 
 // ----------------------------------------------------------------
@@ -122,6 +125,8 @@ public:
 	virtual ivec2 GetDrawableSize() const pure;
 	// Returns the GPU rendering context or nullptr if not created
 	virtual FGpuContext* GetGpuContext() pure;
+	// Returns native OS window handle
+	virtual void* GetOSHandle() pure;
 	// Returns true if window have mouse focus
 	virtual bool HaveMouseFocus() const pure;
 	// Returns true if window have keyboard focus

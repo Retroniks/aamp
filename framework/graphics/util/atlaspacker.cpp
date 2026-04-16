@@ -23,7 +23,7 @@ FAtlasPacker::FAtlasPacker(const ivec2& RectSize)
 
 // ----------------------------------------------------------------
 // Function:	FAtlasPacker
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FAtlasPacker::FAtlasPacker(const ivec2& RectPos, const ivec2& RectSize)
 {
@@ -38,7 +38,7 @@ FAtlasPacker::FAtlasPacker(const ivec2& RectPos, const ivec2& RectSize)
 
 // ----------------------------------------------------------------
 // Function:	~FAtlasPacker
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FAtlasPacker::~FAtlasPacker()
 {
@@ -48,7 +48,7 @@ FAtlasPacker::~FAtlasPacker()
 
 // ----------------------------------------------------------------
 // Function:	Pack
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FAtlasPacker::Pack(const ivec2& RectSize, ivec2& rRectPos)
 {

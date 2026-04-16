@@ -7,10 +7,9 @@
 #include <framework/base/memory/memory.h>
 #include "gpu_geometry.h"
 #include "gpu_buffer.h"
-
 // ----------------------------------------------------------------
 // Function:	FGpuGeometry
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FGpuGeometry::FGpuGeometry()
 {
@@ -27,7 +26,7 @@ FGpuGeometry::FGpuGeometry()
 
 // ----------------------------------------------------------------
 // Function:	~FGpuGeometry
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FGpuGeometry::~FGpuGeometry()
 {
@@ -36,11 +35,11 @@ FGpuGeometry::~FGpuGeometry()
 
 // ----------------------------------------------------------------
 // Function:	Create
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FGpuGeometry::Create(FGpuPrimitive Primitive, FGpuBuffer* pVB, bool bFreeBuffers, int Stride, int iFirst, int nCount)
 {
-	F_ASSERT(pVB->m_Type == F_GPU_BUFFER_VERTEX);
+	F_ASSERT(pVB->GetUsage() & F_GPU_BUFFER_USAGE_VERTEX);
 
 	Destroy();
 
@@ -57,12 +56,12 @@ void FGpuGeometry::Create(FGpuPrimitive Primitive, FGpuBuffer* pVB, bool bFreeBu
 
 // ----------------------------------------------------------------
 // Function:	Create
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FGpuGeometry::Create(FGpuPrimitive Primitive, FGpuBuffer* pVB, FGpuBuffer* pIB, bool bFreeBuffers, int Stride, int iFirst, int nCount)
 {
-	F_ASSERT(pIB->m_Type == F_GPU_BUFFER_INDEX);
-	F_ASSERT(pVB->m_Type == F_GPU_BUFFER_VERTEX);
+	F_ASSERT(pIB->GetUsage() & F_GPU_BUFFER_USAGE_INDEX);
+	F_ASSERT(pVB->GetUsage() & F_GPU_BUFFER_USAGE_VERTEX);
 
 	Destroy();
 
@@ -79,16 +78,16 @@ void FGpuGeometry::Create(FGpuPrimitive Primitive, FGpuBuffer* pVB, FGpuBuffer* 
 
 // ----------------------------------------------------------------
 // Function:	Destroy
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FGpuGeometry::Destroy()
 {
 	if (m_bFreeBuffers)
 	{
 		if (m_pIB)
-			m_pIB->Delete();
+			m_pIB->Release();
 		if (m_pVB)
-			m_pVB->Delete();
+			m_pVB->Release();
 
 		m_pIB = nullptr;
 		m_pVB = nullptr;
@@ -98,44 +97,15 @@ void FGpuGeometry::Destroy()
 
 // ----------------------------------------------------------------
 // Function:	DeclareVertexAttrib
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FGpuGeometry::DeclareVertexAttrib(FGpuVertexAttrib iAttrib, int ByteOffset, int nComponents, FGpuDataType DataType, bool bNormalize)
 {
 	LVertexAttrib& rAttrib = m_VertexAttribs[iAttrib];
 
-	rAttrib.m_ByteOffset = ByteOffset;
+	rAttrib.m_Offset = ByteOffset;
 	rAttrib.m_nComponents = nComponents;
 	rAttrib.m_DataType = DataType;
 	rAttrib.m_bNormalize = bNormalize;
 	rAttrib.m_bDeclared = true;
-}
-
-// ----------------------------------------------------------------
-// Function:	PlacementNew
-// Description: N/A
-// ----------------------------------------------------------------
-FGpuGeometry* FGpuGeometry::PlacementNew(void* pPtr)
-{
-	return FPlacementNew<FGpuGeometry>(pPtr);
-}
-
-// ----------------------------------------------------------------
-// Function:	NewSharedPtr
-// Description: N/A
-// ----------------------------------------------------------------
-FSharedPtr<FGpuGeometry> FGpuGeometry::NewSharedPtr()
-{
-	FSharedPtr<FGpuGeometry> Shared(new FGpuGeometry, FGpuResourceDeleter());
-	Shared->ClassConstruct(Shared);
-	return Shared;
-}
-
-// ----------------------------------------------------------------
-// Function:	NewUniquePtr
-// Description: N/A
-// ----------------------------------------------------------------
-FUniquePtr<FGpuGeometry, FGpuResourceDeleter> FGpuGeometry::NewUniquePtr()
-{
-	return FGpuGeometryUniquePtr(new FGpuGeometry);
 }

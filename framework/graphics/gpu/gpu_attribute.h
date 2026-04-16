@@ -10,32 +10,35 @@
 #include <framework/base/hash/stringhash.h>
 #include "gpu_types.h"
 
-class FGpuBuffer;
 class FGpuTexture;
+class FGpuSampler;
+class FGpuBuffer;
 
 // ----------------------------------------------------------------
 // Class:		FGpuAttrib
-// Description: Render attribute state. Need shrinkage
+// Description:	Render attribute state
 // ----------------------------------------------------------------
 class FGpuAttrib
 {
 public:
-	FGpuAttrib();
-	~FGpuAttrib();
+	FGpuAttrib() { SetDefault(); }
+	~FGpuAttrib() = default;
 
 	// Clear all texture slots
 	void ClearTextures();
 	// Disables clip rectangle test
-	void ClearClipRect();
+	void ClearScissorRect();
 
 	// Set default values
 	void SetDefault();
 	// Set program
 	void SetProgram(const FStringHash& Name, uint32 Combination = 0);
 	// Set program constants
-	void SetProgramConstants(int iBinding, FGpuBuffer*);
-	// Set texture
-	void SetTexture(int iBinding, const FGpuTexture*);
+	void SetShaderConstants(int iBinding, const void* pData, uint32 Size);
+	// Set texture and sampler at specified binding slot
+	void SetTexture(int iBinding, const FGpuTexture*, const FGpuSampler*);
+	// Set storage buffer at specified binding slot (read-only in vertex/fragment shaders)
+	void SetStorageBuffer(int iBinding, FGpuBuffer* pBuffer);
 	// Sets depth-test mode
 	void SetZTest(FGpuTest ZTest) { m_ZTest = ZTest; }
 	// Sets face culling mode
@@ -76,24 +79,26 @@ public:
 	void Disable(FGpuAttributeFlag Flag) { m_Flags &= ~Flag; }
 
 public:
-	FGpuBuffer* m_pProgramConstants[F_GPU_MAX_CONSTANTBINDINGS];
-	FGpuTexture* m_pTextures[F_GPU_MAX_TEXTUREBINDINGS];
+	FGpuShaderConstants m_ShaderConstants[F_GPU_MAX_CONSTANT_BINDINGS];
+	FGpuTexture* m_pTextures[F_GPU_MAX_TEXTURE_BINDINGS];
+	FGpuSampler* m_pSamplers[F_GPU_MAX_TEXTURE_BINDINGS];
+	FGpuBuffer* m_pStorageBuffers[F_GPU_MAX_STORAGE_BINDINGS];
 	FStringHash m_Program;
-	uint64 m_ScissorRect			: 48;
-	uint32 m_ProgramCombination		: 32;
-	uint32 m_StencilTestBack		: 20;			// Test  | (Ref<<4) | (Mask<<12)
-	uint32 m_StencilTestFront		: 20;			// Test  | (Ref<<4) | (Mask<<12)
-	uint32 m_StencilOpBack			: 16;			// SFail | (ZFail<<4) | (ZPass<<8)
-	uint32 m_StencilOpFront			: 16;			// SFail | (ZFail<<4) | (ZPass<<8)
-	uint32 m_DepthOffset			: 16;			// Units | (Factor<<8)
-	uint32 m_StencilMask			: 8;
-	uint32 m_VertexAttribUsageMask	: 8;
-	uint32 m_Flags					: 8;
-	uint32 m_BlendMode				: 4;
-	uint32 m_ZTest					: 3;
-	uint32 m_FaceCull				: 2;
-	uint32 m_RasterMode				: 2;
-	uint32 m_bWriteZ				: 1;
-	uint32 m_bWriteColor			: 1;
-	uint32 m_bStencil				: 1;
+	uint64 m_ScissorRect			: 56;			// 14 bits per component
+	uint64 m_StencilTestBack		: 20;			// Test  | (Ref<<4) | (Mask<<12)
+	uint64 m_StencilTestFront		: 20;			// Test  | (Ref<<4) | (Mask<<12)
+	uint64 m_StencilOpBack			: 16;			// SFail | (ZFail<<4) | (ZPass<<8)
+	uint64 m_StencilOpFront			: 16;			// SFail | (ZFail<<4) | (ZPass<<8)
+	uint64 m_DepthOffset			: 16;			// Units | (Factor<<8)
+	uint64 m_StencilMask			: 8;
+	uint64 m_VertexAttribUsageMask	: 8;
+	uint64 m_ProgramCombination		: 8;
+	uint64 m_Flags					: 8;
+	uint64 m_BlendMode				: 4;
+	uint64 m_ZTest					: 3;
+	uint64 m_FaceCull				: 2;
+	uint64 m_RasterMode				: 2;
+	uint64 m_bWriteZ				: 1;
+	uint64 m_bWriteColor			: 1;
+	uint64 m_bStencil				: 1;
 };

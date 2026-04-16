@@ -20,7 +20,7 @@ FCamera::FCamera() : m_bViewTransformDirty(true)
 
 // ----------------------------------------------------------------
 // Function:	~FCamera
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FCamera::~FCamera()
 {
@@ -28,7 +28,7 @@ FCamera::~FCamera()
 
 // ----------------------------------------------------------------
 // Function:	SetPosition
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FCamera::SetPosition(const vec3& Position)
 {
@@ -38,7 +38,7 @@ void FCamera::SetPosition(const vec3& Position)
 
 // ----------------------------------------------------------------
 // Function:	SetUp
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FCamera::SetUp(const vec3& Up)
 {
@@ -48,7 +48,7 @@ void FCamera::SetUp(const vec3& Up)
 
 // ----------------------------------------------------------------
 // Function:	LookAt
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FCamera::LookAt(const vec3& Point)
 {
@@ -72,7 +72,7 @@ void FCamera::LookAt(const vec3& Point)
 
 // ----------------------------------------------------------------
 // Function:	SetForward
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FCamera::SetForward(const vec3& View)
 {
@@ -96,7 +96,7 @@ void FCamera::SetForward(const vec3& View)
 
 // ----------------------------------------------------------------
 // Function:	Move
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FCamera::Move(const vec3& Velocity)
 {
@@ -106,7 +106,7 @@ void FCamera::Move(const vec3& Velocity)
 
 // ----------------------------------------------------------------
 // Function:	Look
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FCamera::Look(const vec2& Delta)
 {
@@ -135,7 +135,7 @@ void FCamera::Look(const vec2& Delta)
 
 // ----------------------------------------------------------------
 // Function:	UpdateMatrices
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FCamera::UpdateMatrices()
 {
@@ -149,7 +149,7 @@ void FCamera::UpdateMatrices()
 
 // ----------------------------------------------------------------
 // Function:	GetInverseViewTransform
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 const mat4& FCamera::GetInverseViewTransform()
 {
@@ -159,7 +159,7 @@ const mat4& FCamera::GetInverseViewTransform()
 
 // ----------------------------------------------------------------
 // Function:	GetViewTransform
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 const mat4& FCamera::GetViewTransform()
 {
@@ -169,7 +169,7 @@ const mat4& FCamera::GetViewTransform()
 
 // ----------------------------------------------------------------
 // Function:	GetRight
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 vec3 FCamera::GetRight()
 {

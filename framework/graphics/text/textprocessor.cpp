@@ -27,7 +27,7 @@ ivec2 FTextProcessor::Measure(const FString& Text, const FFont* pFont, int TextS
 
 // ----------------------------------------------------------------
 // Function:	BuildGeometry
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 ivec2 FTextProcessor::BuildGeometry(const FRect<int>& LayoutRect, const FString& Text, const FFont* pFont, const int TextStyle, FArray<LTextGeometry>& rTextGeometry, const FTextEditParams* pTextEditParams)
 {
@@ -37,7 +37,7 @@ ivec2 FTextProcessor::BuildGeometry(const FRect<int>& LayoutRect, const FString&
 
 // ----------------------------------------------------------------
 // Function:	InternalProcess
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, const int TextStyle, const FRect<int>* pLayoutRect, FArray<LTextGeometry>* pTextGeometry, const FTextEditParams* pTextEditParams)
 {
@@ -265,7 +265,7 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, c
 
 // ----------------------------------------------------------------
 // Function:	BuildTextEditGeometry
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FTextProcessor::BuildTextEditGeometry(LTextEditState& rState, const FFontMetrics& FontMetrics, int LeftPenX, int /*RightPenX*/, int PenY, int PenPosition, bool bLineBreak, FArray<LTextGeometry>& rTextGeometry)
 {
@@ -320,7 +320,7 @@ void FTextProcessor::BuildTextEditGeometry(LTextEditState& rState, const FFontMe
 
 // ----------------------------------------------------------------
 // Function:	CheckWordWrap
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FTextProcessor::CheckWordWrap(const FFont* pFont, const char* pRemainingGlyphCodes, int RemainingLayoutWidth)
 {
@@ -363,7 +363,7 @@ bool FTextProcessor::CheckWordWrap(const FFont* pFont, const char* pRemainingGly
 
 // ----------------------------------------------------------------
 // Function:	IsWordWrapGlyph
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FTextProcessor::IsWordWrapGlyph(uint32 GlyphCode) const
 {

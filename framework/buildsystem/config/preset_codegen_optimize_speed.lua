@@ -9,11 +9,12 @@ function Config:Execute()
 	self.settings.cc.defines:Add("F_NO_RTTI=1")
 
 	if self.settings.compiler == "cl" or self.settings.compiler == "clang-cl" then
-		self.settings.cc.flags:Add("/MT")								-- runtime
+		self.settings.cc.flags:Add("/MD")								-- runtime
 		self.settings.cc.flags:Add("/O2")								-- maximize speed
 		self.settings.cc.flags:Add("/GR-")								-- disable rtti
 		self.settings.cc.flags:Add("/GS-")								-- disable security checks
 		self.settings.link.flags:Add("/OPT:REF")						-- strip unreferenced
+		self.settings.link.flags:Add("/NODEFAULTLIB:libcmt")			-- ignore release runtime in precompiled SDL3 libs
 	else
 		self.settings.cc.flags:Add("-O3")								-- maximize speed
 		self.settings.cc.flags_cxx:Add("-fno-rtti")						-- disable rtti

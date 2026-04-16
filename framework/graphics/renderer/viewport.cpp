@@ -19,7 +19,7 @@ FViewport::FViewport()
 
 // ----------------------------------------------------------------
 // Function:	FViewport
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FViewport::FViewport(const ivec2& Dimensions)
 {
@@ -29,7 +29,7 @@ FViewport::FViewport(const ivec2& Dimensions)
 
 // ----------------------------------------------------------------
 // Function:	FViewport
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FViewport::FViewport(const ivec2& Position, const ivec2& Dimensions)
 {
@@ -40,11 +40,10 @@ FViewport::FViewport(const ivec2& Position, const ivec2& Dimensions)
 
 // ----------------------------------------------------------------
 // Function:	SetDefault
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FViewport::SetDefault()
 {
-	m_Origin = ORIGIN_TOPLEFT;
 	m_FarClip = 0.0f;
 	m_NearClip = 0.0f;
 	m_FieldOfView = 0.0f;
@@ -56,7 +55,7 @@ void FViewport::SetDefault()
 
 // ----------------------------------------------------------------
 // Function:	SetPosition
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FViewport::SetPosition(const ivec2& Position)
 {
@@ -72,7 +71,7 @@ void FViewport::SetPosition(const ivec2& Position)
 
 // ----------------------------------------------------------------
 // Function:	SetDimensions
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FViewport::SetDimensions(const ivec2& Dimensions)
 {
@@ -92,7 +91,7 @@ void FViewport::SetDimensions(const ivec2& Dimensions)
 
 // ----------------------------------------------------------------
 // Function:	SetPerspectiveProjection
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FViewport::SetPerspectiveProjection(fp32 FieldOfView, fp32 NearClip, fp32 FarClip)
 {
@@ -110,7 +109,7 @@ void FViewport::SetPerspectiveProjection(fp32 FieldOfView, fp32 NearClip, fp32 F
 
 // ----------------------------------------------------------------
 // Function:	SetOrthographicProjection
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FViewport::SetOrthographicProjection()
 {
@@ -133,7 +132,7 @@ void FViewport::SetOrthographicProjection()
 
 // ----------------------------------------------------------------
 // Function:	SetCustomProjection
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FViewport::SetCustomProjection(const mat4& ProjectionMat)
 {
@@ -147,7 +146,7 @@ void FViewport::SetCustomProjection(const mat4& ProjectionMat)
 
 // ----------------------------------------------------------------
 // Function:	SetProjectionMatrix
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FViewport::SetProjectionMatrix(const mat4& ProjectionMat)
 {

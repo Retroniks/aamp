@@ -1,0 +1,111 @@
+// ----------------------------------------------------------------
+// File: gpu_opengl_context.h
+//
+// Copyright (C) Marcus Buretorp
+// ----------------------------------------------------------------
+
+#pragma once
+
+#include <framework/base/types/sharedptr.h>
+#include <framework/graphics/gpu/gpu_context.h>
+#include <framework/graphics/gpu/gpu_command.h>
+#include <framework/graphics/gpu/gpu_buffer.h>
+#include <framework/graphics/gpu/gpu_texture.h>
+#include <framework/graphics/gpu/gpu_geometry.h>
+#include <framework/graphics/gpu/gpu_attribute.h>
+#include <framework/graphics/gpu/gpu_resource_delete_queue.h>
+#include "gpu_opengl_shaderregistry.h"
+#include "gpu_opengl_transfer.h"
+
+class FGpuFramebuffer;
+
+// ----------------------------------------------------------------
+// Class:		FGpuContext_OpenGL
+// Description:	OpenGL implementation
+// ----------------------------------------------------------------
+class FGpuContext_OpenGL : public FGpuContext
+{
+	F_CLASS_DECLARE(FGpuContext_OpenGL, FGpuContext);
+
+	struct LConstantScratch
+	{
+		static constexpr size_t SIZE = 256 * 1024;
+
+		FGpuBuffer_OpenGL* m_pBuffer = nullptr;
+		size_t m_Offset = 0;
+		int m_Alignment = 256;
+	};
+
+	struct LPendingSync
+	{
+		GLsync m_Sync;
+		uint64 m_SubmitID;
+	};
+
+public:
+	FGpuContext_OpenGL();
+	~FGpuContext_OpenGL();
+
+	virtual bool Create(FWindow*, const FWindowGpuContextInfo&) override;
+	virtual void Destroy() override;
+	virtual void PageFlip();
+
+	virtual bool LoadShaders(const FArray<FGpuShaderBinary>&) override final;
+
+	virtual void Dispatch(FGpuCommandBufferDesc&) override final;
+	virtual FGpuFence* DispatchAndFence(FGpuCommandBufferDesc&) override final;
+	virtual void WaitForGPUIdle() override final;
+
+	virtual FGpuBuffer* CreateBuffer(const FGpuBufferDesc&) override final;
+	virtual FGpuTransferBuffer* CreateTransferBuffer(const FGpuTransferBufferDesc&) override final;
+	virtual FGpuTexture* CreateTexture(const FGpuTextureDesc&) override final;
+	virtual FGpuSampler* CreateSampler(const FGpuSamplerDesc&) override final;
+
+	virtual void Delete(FGpuResource* pResource) override;
+
+	virtual ivec2 GetBackbufferSize() const override final { return m_BackbufferSize; }
+	virtual FGpuVendor GetVendor() const override final { return m_Vendor; };
+	virtual const FGpuCapabilities& GetCapabilities() const override final { return m_Capabilities; }
+	virtual const FGpuContextStats& GetStatistics() const override final { return m_Stat; }
+	virtual uint64 GetLastSubmittedID() const override final { return m_LastSubmittedID; }
+	virtual uint64 GetLastCompletedID() const override final { return m_LastCompletedID; }
+
+	virtual void OnWindowResize(FWindow*) override final;
+
+private:
+	void DetectVendor();
+	void Clear(int ClearFlags);
+	void SetViewport(const ivec2& Position, const ivec2& Dimensions);
+	void SetFramebuffer(FGpuFramebuffer* pFramebuffer, int ColorAttachmentMipLevel, int ColorAttachmentLayer);
+	void ApplyAttrib(const FGpuGeometry*, const FGpuAttrib*, bool bForce);
+	void RenderGeometry(const FGpuCommand_Geometry*);
+	void RealizeTexture(FGpuTexture*);
+	void RealizeFramebuffer(FGpuFramebuffer*);
+	void PollCompletedSyncs();
+
+protected:
+	FString m_DriverName;
+
+	FGpuVendor m_Vendor = F_GPU_VENDOR_UNKNOWN;
+	FGpuCapabilities m_Capabilities;
+	FGpuContextStats m_Stat;
+	FGpuAttrib m_CachedState;
+	FGpuFramebuffer* m_pFramebuffer = nullptr;
+	FGpuResourceDeleteQueue m_DeleteQueue;
+
+	FSharedPtr<FGpuShaderRegistry_OpenGL> m_ShaderRegistry;
+	FArray<LPendingSync> m_PendingSyncs;
+	LConstantScratch m_ConstantScratch;
+	uint64 m_LastSubmittedID = 0;
+	uint64 m_LastCompletedID = 0;
+	GLuint m_hLastProgram = 0;
+
+	ivec2 m_ViewportPos;
+	ivec2 m_ViewportDim;
+	ivec2 m_BackbufferSize;
+
+	int m_FramebufferHeight = 0;
+	int m_BeginRenderCount = 0;
+	int m_OpenGLVersion = 0; // 330 = OpenGL 3.3, 460 = OpenGL 4.6
+	int m_DispatchDepth = 0;
+};

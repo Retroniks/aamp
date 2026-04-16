@@ -51,7 +51,7 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	Pixel
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 F_INLINE void FRasterizer::Pixel(int x, int y, uint32 Color) const
 {
@@ -61,7 +61,7 @@ F_INLINE void FRasterizer::Pixel(int x, int y, uint32 Color) const
 
 // ----------------------------------------------------------------
 // Function:	PixelBlended
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 F_INLINE void FRasterizer::PixelBlended(int x, int y, uint32 Color, fp32 Alpha) const
 {
@@ -95,7 +95,7 @@ F_INLINE void FRasterizer::PixelBlended(int x, int y, v128 ColorLinear, fp32 Alp
 
 // ----------------------------------------------------------------
 // Function:	PixelBilinear
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 F_INLINE void FRasterizer::PixelBilinear(fp32 x, fp32 y, uint32 Color) const
 {
@@ -114,7 +114,7 @@ F_INLINE void FRasterizer::PixelBilinear(fp32 x, fp32 y, uint32 Color) const
 
 // ----------------------------------------------------------------
 // Function:	ToLinearColor
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 F_INLINE v128 FRasterizer::ToLinearColor(uint32 Color) const
 {

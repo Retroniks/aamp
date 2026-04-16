@@ -6,84 +6,69 @@
 
 #pragma once
 
-#include <framework/base/class.h>
-#include <framework/base/concurrency/mutex.h>
+#include <framework/base/base.h>
 
 class FGpuContext;
 
 // ----------------------------------------------------------------
-// Class:		FGpuApiResource
-// Description: N/A
-// ----------------------------------------------------------------
-class FGpuApiResource
-{
-public:
-	FGpuApiResource(FGpuContext* pContext) : m_pContext(pContext) { }
-	virtual ~FGpuApiResource() { }
-
-	// Returns the context from where this resource was created
-	FGpuContext* GetContext() { return m_pContext; }
-
-protected:
-	std::atomic<FGpuContext*> m_pContext;
-};
-
-// ----------------------------------------------------------------
 // Class:		FGpuResource
-// Description: N/A
+// Description:	Abstract base for all GPU-managed resources
 // ----------------------------------------------------------------
-class FGpuResource : public FClass
+class FGpuResource
 {
 public:
-	// Set the underlying API implementation
-	void SetApiResource(FGpuApiResource* pApiResource) { m_pApiResource = pApiResource; }
-	// Returns the underlying API implementation
-	FGpuApiResource* GetApiResource() { return m_pApiResource; }
-	// Delete this
-	void Delete();
+	// Release resource
+	virtual void Release() pure;
+
+	// Intercepts all delete and routes to Release() before the destructor runs
+	inline void operator delete(FGpuResource* p, std::destroying_delete_t) noexcept { p->Release(); }
+	// Destroys a resource and deallocates memory
+	static void Destroy(FGpuResource* p) noexcept;
 
 protected:
-	std::atomic<FGpuApiResource*> m_pApiResource = nullptr;
+	FGpuResource() = default;
+	virtual ~FGpuResource() = default;
 };
 
 // ----------------------------------------------------------------
-// Class:		FGpuResourceDeleter
-// Description: N/A
+// Class:		FGpuNativeResource
+// Description:	Base class for GPU API objects (textures, buffers, etc.)
 // ----------------------------------------------------------------
-struct FGpuResourceDeleter
+class FGpuNativeResource : public FGpuResource
 {
-	static void Delete(const FClass* pClass)
-	{
-		FGpuResource* pResource = FSafeCast<FGpuResource>(const_cast<FClass*>(pClass));
-		F_ASSERT(pResource != nullptr);
-		pResource->Delete();
-	}
-};
-
-// ----------------------------------------------------------------
-// Class:		FGpuResourceDeferredDelete
-// Description: N/A
-// ----------------------------------------------------------------
-class FGpuResourceDeferredDelete
-{
-	struct LDeferredDelete
-	{
-		FGpuResource* m_pResource;
-		int m_nKeepAliveFrames;
-	};
-
 public:
-	~FGpuResourceDeferredDelete();
+	// Release resource
+	virtual void Release() override;
 
-	// Adds a resource for deferred deletion
-	void Add(FGpuResource*);
-	// Do the actual deferred deletion of resources for the active context. If bOnContextDestroy is set all resources for that context will be deleted regardless
-	void Update(FGpuContext*, bool bOnContextDestroy);
+protected:
+	FGpuNativeResource() = default;
+	virtual ~FGpuNativeResource() = default;
+};
 
-	// Returns the global instance
-	static FGpuResourceDeferredDelete& GetInstance();
+// ----------------------------------------------------------------
+// Class:		FGpuProxyResource
+// Description:	Base for user-facing GPU resource wrappers
+// ----------------------------------------------------------------
+class FGpuProxyResource : public FGpuResource
+{
+public:
+	// Release resource
+	virtual void Release() override;
 
-private:
-	FArray<LDeferredDelete> m_DeferredDelete;
-	FMutex m_Mutex;
+	// Sets the underlying resource
+	void SetNativeResource(FGpuNativeResource* pResource) { m_pNativeResource = pResource; }
+	// Returns the lazily-initialized underlying resource or nullptr before first use
+	FGpuNativeResource* GetNativeResource() const { return m_pNativeResource; }
+
+protected:
+	FGpuProxyResource() = default;
+	virtual ~FGpuProxyResource() = default;
+
+	// Release and clear the underlying resource
+	void ReleaseApiResource();
+
+	// Owning GPU context
+	FGpuContext* m_pContext = nullptr;
+	// Underlying API resource
+	FGpuNativeResource* m_pNativeResource = nullptr;
 };

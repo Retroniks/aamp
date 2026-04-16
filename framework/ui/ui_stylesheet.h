@@ -7,13 +7,16 @@
 #pragma once
 
 #include <framework/base/types/delegate.h>
+#include <framework/base/types/uniqueptr.h>
+#include <framework/base/types/flagfield.h>
 #include <framework/base/container/flatmap.h>
 #include <framework/base/container/propertykey.h>
+#include <framework/base/container/propertymap.h>
 #include <framework/graphics/text/font.h>
 #include <framework/graphics/renderer/canvas.h>
 #include <framework/graphics/gpu/gpu_texture.h>
-#include "ui_widget.h"
 
+class FGpuContext;
 class FTextProcessor;
 
 // Global style flags
@@ -174,7 +177,7 @@ public:
 	using LTypeFaceLoader = FDelegate<FSharedPtr<const FTypeFace>(const FString&)>;
 
 	// Load from file
-	bool Load(const FString& Filename, LBitmapLoader pfnBitmapLoader, LTypeFaceLoader pfnTypeFaceLoader);
+	bool Load(FGpuContext* pContext, const FString& Filename, LBitmapLoader pfnBitmapLoader, LTypeFaceLoader pfnTypeFaceLoader);
 	// Paint a brush
 	void PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const FCanvasRect&, const FColor32& Color = F_COLOR_WHITE) const;
 	// Paint a brush centered around the specified position
@@ -201,7 +204,7 @@ private:
 	// Type faces
 	FFlatMap<FHashKey, FSharedPtr<FFont> > m_Fonts;
 	// Skin texture
-	FGpuTextureUniquePtr m_Texture;
+	FUniquePtr<FGpuTexture> m_Texture;
 	// Style flags
 	FFlagField<FGlobalStyleFlags> m_Flags;
 };

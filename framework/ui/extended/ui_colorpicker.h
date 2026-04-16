@@ -64,7 +64,7 @@ class FColorPickerHSVComponent : public FWidget
 {
 	F_CLASS_DECLARE(FColorPickerHSVComponent, FWidget);
 
-	struct LProgramConstants
+	struct LShaderConstants
 	{
 		vec3 m_HSV;
 	};
@@ -93,7 +93,7 @@ protected:
 	// Render attrib
 	FGpuAttrib m_Attrib;
 	// Render constants containing the HSV value
-	FGpuBufferUniquePtr m_Constants;
+	LShaderConstants m_Constants;
 	// Event to trigger when color is changed
 	FStringHash m_Event;
 	// Current HSV coordinate (Hue or Saturation + Value)

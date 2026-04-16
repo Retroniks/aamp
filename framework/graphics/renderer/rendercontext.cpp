@@ -4,6 +4,7 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/memory/memory.h>
 #include <framework/graphics/gpu/gpu_thread.h>
 #include <framework/graphics/gpu/gpu_context.h>
 #include <framework/graphics/gpu/gpu_command.h>
@@ -13,79 +14,90 @@
 
 // ----------------------------------------------------------------
 // Function:	URenderBufferAllocator
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
-UGpuBufferAllocator::UGpuBufferAllocator(FGpuContext* pGpuContext, int VBSize, int IBSize, int CBSize)
+FGpuBufferAllocator::FGpuBufferAllocator(FGpuContext* pGpuContext, int VBSize, int IBSize)
 {
-	const int IBAlign = pGpuContext->GetCapability(F_GPU_CAPABILITY_ALIGNMENT_INDEXBUFFER);
-	const int VBAlign = pGpuContext->GetCapability(F_GPU_CAPABILITY_ALIGNMENT_VERTEXBUFFER);
-	const int CBAlign = pGpuContext->GetCapability(F_GPU_CAPABILITY_ALIGNMENT_CONSTANTBUFFER);
+	const FGpuCapabilities& Capabilities = pGpuContext->GetCapabilities();
 
-	m_IBAllocator.Create(IBSize, nullptr, IBAlign);
-	m_VBAllocator.Create(VBSize, nullptr, VBAlign);
-	m_CBAllocator.Create(CBSize, nullptr, CBAlign);
+	m_IBAllocator.Create(IBSize, nullptr, Capabilities.m_AlignmentIndexBuffer);
+	m_VBAllocator.Create(VBSize, nullptr, Capabilities.m_AlignmentVertexBuffer);
 
-	m_IB = FGpuBuffer::NewUniquePtr();
-	m_VB = FGpuBuffer::NewUniquePtr();
-	m_CB = FGpuBuffer::NewUniquePtr();
+	m_pIB = pGpuContext->CreateBuffer({F_GPU_BUFFER_USAGE_INDEX, F_GPU_USAGE_DYNAMIC, size_t(IBSize)});
+	m_pVB = pGpuContext->CreateBuffer({F_GPU_BUFFER_USAGE_VERTEX, F_GPU_USAGE_DYNAMIC, size_t(VBSize)});
 
-	m_IB->Create(F_GPU_BUFFER_INDEX, F_GPU_USAGE_DYNAMIC, IBSize);
-	m_VB->Create(F_GPU_BUFFER_VERTEX, F_GPU_USAGE_DYNAMIC, VBSize);
-	m_CB->Create(F_GPU_BUFFER_CONSTANT, F_GPU_USAGE_DYNAMIC, CBSize);
+	m_pVBStaging = new uint8 [VBSize];
+	m_pIBStaging = new uint8 [IBSize];
 
 	Clear();
 }
 
 // ----------------------------------------------------------------
-// Function:	~URenderBufferAllocator
-// Description: N/A
+// Function:	~FGpuBufferAllocator
+// Description:	N/A
 // ----------------------------------------------------------------
-UGpuBufferAllocator::~UGpuBufferAllocator()
+FGpuBufferAllocator::~FGpuBufferAllocator()
 {
+	delete m_pVB;
+	delete m_pIB;
+	delete[] m_pVBStaging;
+	delete[] m_pIBStaging;
 }
 
 // ----------------------------------------------------------------
 // Function:	Clear
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
-void UGpuBufferAllocator::Clear()
+void FGpuBufferAllocator::Clear()
 {
 	m_VBAllocator.Rewind();
 	m_IBAllocator.Rewind();
-	m_CBAllocator.Rewind();
 }
 
 // ----------------------------------------------------------------
 // Function:	Alloc
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
-FGpuBuffer* UGpuBufferAllocator::Alloc(FRenderContext* pRC, FGpuBufferType Type, int Size)
+FGpuBuffer* FGpuBufferAllocator::Alloc(FRenderContext* pRC, uint32 Usage, int Size, const void* pData)
 {
-	FGpuBuffer* pBuffer = FGpuBuffer::PlacementNew(pRC->Alloc(sizeof(FGpuBuffer)));
-
-	switch (Type)
+	if (Usage & F_GPU_BUFFER_USAGE_INDEX)
 	{
-		case F_GPU_BUFFER_INDEX:
-			pBuffer->Create(m_IB.GetPtr(), (int)(pint)m_IBAllocator.Alloc(Size), Size);
-			break;
-		case F_GPU_BUFFER_VERTEX:
-			pBuffer->Create(m_VB.GetPtr(), (int)(pint)m_VBAllocator.Alloc(Size), Size);
-			break;
-		case F_GPU_BUFFER_CONSTANT:
-			pBuffer->Create(m_CB.GetPtr(), (int)(pint)m_CBAllocator.Alloc(Size), Size);
-			break;
-		default:
-			break;
+		size_t Offset = size_t(m_IBAllocator.Alloc(Size));
+		if (pData)
+			FMemory::Copy(m_pIBStaging + Offset, pData, Size);
+		return pRC->Alloc<FGpuBufferView>(m_pIB, Offset, size_t(Size));
 	}
+	if (Usage & F_GPU_BUFFER_USAGE_VERTEX)
+	{
+		size_t Offset = size_t(m_VBAllocator.Alloc(Size));
+		if (pData)
+			FMemory::Copy(m_pVBStaging + Offset, pData, Size);
+		return pRC->Alloc<FGpuBufferView>(m_pVB, Offset, size_t(Size));
+	}
+	F_ASSERT(false);
+	return nullptr;
+}
 
-	return pBuffer;
+// ----------------------------------------------------------------
+// Function:	FlushUploads
+// Description:	Upload accumulated staging data to GPU
+// ----------------------------------------------------------------
+void FGpuBufferAllocator::FlushUploads(FGpuContext* pGpuContext)
+{
+	const size_t VBUsed = m_VBAllocator.GetBytesAllocated();
+	const size_t IBUsed = m_IBAllocator.GetBytesAllocated();
+
+	if (VBUsed > 0)
+		pGpuContext->GetTransferManager()->UploadBufferData(m_pVB, m_pVBStaging, VBUsed, 0, true);
+	if (IBUsed > 0)
+		pGpuContext->GetTransferManager()->UploadBufferData(m_pIB, m_pIBStaging, IBUsed, 0, true);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
 // Function:	FRenderPassContext
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FRenderPassContext::FRenderPassContext()
 {
@@ -98,7 +110,7 @@ FRenderPassContext::FRenderPassContext()
 
 // ----------------------------------------------------------------
 // Function:	Clear
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FRenderPassContext::Clear()
 {
@@ -109,7 +121,7 @@ void FRenderPassContext::Clear()
 
 // ----------------------------------------------------------------
 // Function:	Declare
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FRenderPassContext::Declare(const char* pName, int nMaxCommands, bool bSort)
 {
@@ -124,9 +136,9 @@ void FRenderPassContext::Declare(const char* pName, int nMaxCommands, bool bSort
 
 // ----------------------------------------------------------------
 // Function:	Add
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
-void FRenderPassContext::Add(FMemoryAllocatorLinear* pAllocator, FGpuCommand* pCommand)
+void FRenderPassContext::Add(FMemoryAllocatorLinear* pAllocator, const FGpuCommand* pCommand)
 {
 	F_ASSERT(IsCreated());
 	F_ASSERT(!IsSubmitted());
@@ -144,7 +156,7 @@ void FRenderPassContext::Add(FMemoryAllocatorLinear* pAllocator, FGpuCommand* pC
 	{
 		F_CRITICAL_SECTION_SCOPE(m_AllocMutex);
 		if (m_ppCommands == nullptr)
-			m_ppCommands = (FGpuCommand**)pAllocator->Alloc(sizeof(FGpuCommand*) * m_nMaxCommands);
+			m_ppCommands = (const FGpuCommand**)pAllocator->Alloc(sizeof(FGpuCommand*) * m_nMaxCommands);
 	}
 
 	m_ppCommands[iCommand] = pCommand;
@@ -152,7 +164,7 @@ void FRenderPassContext::Add(FMemoryAllocatorLinear* pAllocator, FGpuCommand* pC
 
 // ----------------------------------------------------------------
 // Function:	Submit
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FRenderPassContext::Submit(FRenderContext* pRC, FGpuThread* pGpuThread, FGpuContext* pGpuContext)
 {
@@ -178,43 +190,43 @@ void FRenderPassContext::Submit(FRenderContext* pRC, FGpuThread* pGpuThread, FGp
 
 // ----------------------------------------------------------------
 // Function:	FRenderContext
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FRenderContext::FRenderContext()
 {
-	m_bFork = false;
-	m_pSharedData = nullptr;
-
-	Clear();
 }
 
 // ----------------------------------------------------------------
 // Function:	FRenderContext
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FRenderContext::FRenderContext(const FRenderContext& RC)
 {
 	// Manual copy constructor since std::atomic deletes the default
 	m_ViewMatStack = RC.m_ViewMatStack;
 	m_ViewportStack = RC.m_ViewportStack;
+	m_BeginBlockActive = RC.m_BeginBlockActive;
 
-	m_IncrementalPriority = RC.m_IncrementalPriority.load();
+	m_pGpuContext = RC.m_pGpuContext;
 	m_pSharedData = RC.m_pSharedData;
 
 	m_ViewFrustum = RC.m_ViewFrustum;
 	m_ViewMatInverse = RC.m_ViewMatInverse;
 	m_ViewProjMat = RC.m_ViewProjMat;
+	m_NativeClipSpaceTransform = RC.m_NativeClipSpaceTransform;
 
 	m_ViewMatInverse_bDirty = RC.m_ViewMatInverse_bDirty;
 	m_ViewProjMat_bDirty = RC.m_ViewProjMat_bDirty;
 	m_ViewFrustum_bDirty = RC.m_ViewFrustum_bDirty;
+
+	m_IncrementalPriority = RC.m_IncrementalPriority.load();
 
 	m_bFork = true;
 }
 
 // ----------------------------------------------------------------
 // Function:	~FRenderContext
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FRenderContext::~FRenderContext()
 {
@@ -224,26 +236,41 @@ FRenderContext::~FRenderContext()
 
 // ----------------------------------------------------------------
 // Function:	Create
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
-void FRenderContext::Create(FGpuContext* pGpuContext, int SysMem, int VertexBufferMem, int IndexBufferMem, int ConstantBufferMem, void* pUserData)
+void FRenderContext::Create(FGpuContext* pGpuContext, int SysMem, int VertexBufferMem, int IndexBufferMem, void* pUserData)
 {
 	F_ASSERT(m_pSharedData == nullptr);
 
+	m_pGpuContext = pGpuContext;
+	m_NativeClipSpaceTransform = pGpuContext->GetCapabilities().m_NativeClipSpaceTransform;
 	m_pSharedData = new FRenderContextSharedData;
 	m_pSharedData->m_pUserData = pUserData;
-	m_pSharedData->m_BufferAllocator.Reset(new UGpuBufferAllocator(pGpuContext, VertexBufferMem, IndexBufferMem, ConstantBufferMem));
+	m_pSharedData->m_BufferAllocator.Reset(new FGpuBufferAllocator(pGpuContext, VertexBufferMem, IndexBufferMem));
 	m_pSharedData->m_Allocator.Create(SysMem, 16);
 }
 
 // ----------------------------------------------------------------
+// Function:	DeclarePass
+// Description:	N/A
+// ----------------------------------------------------------------
+void FRenderContext::DeclarePass(int iPass, const char* pName, int nMaxCommands, bool bSort)
+{
+	F_ASSERT(!m_bFork);
+	F_ASSERT(iPass >= 0 && iPass < F_RENDERCONTEXT_MAX_PASSES);
+
+	m_pSharedData->m_aPasses[iPass].Declare(pName, nMaxCommands, bSort);
+}
+
+// ----------------------------------------------------------------
 // Function:	Clear
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FRenderContext::Clear()
 {
 	m_ViewMatStack.Clear();
 	m_ViewportStack.Clear();
+	m_BeginBlockActive.ClearBits();
 	m_ViewFrustum_bDirty = true;
 	m_ViewProjMat_bDirty = true;
 	m_ViewMatInverse_bDirty = true;
@@ -260,44 +287,34 @@ void FRenderContext::Clear()
 }
 
 // ----------------------------------------------------------------
-// Function:	DeclarePass
-// Description: N/A
+// Function:	SubmitPass
+// Description:	N/A
 // ----------------------------------------------------------------
-void FRenderContext::DeclarePass(int iPass, const char* pName, int nMaxCommands, bool bSort)
+void FRenderContext::SubmitPass(int iPass)
 {
 	F_ASSERT(!m_bFork);
 	F_ASSERT(iPass >= 0 && iPass < F_RENDERCONTEXT_MAX_PASSES);
 
-	m_pSharedData->m_aPasses[iPass].Declare(pName, nMaxCommands, bSort);
+	m_pSharedData->m_BufferAllocator->FlushUploads(m_pGpuContext);
+	m_pSharedData->m_aPasses[iPass].Submit(this, nullptr, m_pGpuContext);
 }
 
 // ----------------------------------------------------------------
 // Function:	SubmitPass
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
-void FRenderContext::SubmitPass(int iPass, FGpuContext* pGpuContext)
+void FRenderContext::SubmitPass(int iPass, FGpuThread& rGpuThread)
 {
 	F_ASSERT(!m_bFork);
 	F_ASSERT(iPass >= 0 && iPass < F_RENDERCONTEXT_MAX_PASSES);
 
-	m_pSharedData->m_aPasses[iPass].Submit(this, nullptr, pGpuContext);
-}
-
-// ----------------------------------------------------------------
-// Function:	SubmitPass
-// Description: N/A
-// ----------------------------------------------------------------
-void FRenderContext::SubmitPass(int iPass, FGpuThread& rGpuThread, FGpuContext* pGpuContext)
-{
-	F_ASSERT(!m_bFork);
-	F_ASSERT(iPass >= 0 && iPass < F_RENDERCONTEXT_MAX_PASSES);
-
-	m_pSharedData->m_aPasses[iPass].Submit(this, &rGpuThread, pGpuContext);
+	m_pSharedData->m_BufferAllocator->FlushUploads(m_pGpuContext);
+	m_pSharedData->m_aPasses[iPass].Submit(this, &rGpuThread, m_pGpuContext);
 }
 
 // ----------------------------------------------------------------
 // Function:	IsEmptyPass
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FRenderContext::IsEmptyPass(int iPass) const
 {
@@ -310,7 +327,7 @@ bool FRenderContext::IsEmptyPass(int iPass) const
 
 // ----------------------------------------------------------------
 // Function:	Add
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FRenderContext::Add(int iPass, FGpuCommand* pCommand)
 {
@@ -323,77 +340,108 @@ void FRenderContext::Add(int iPass, FGpuCommand* pCommand)
 		const ivec2& ViewportPos = pViewport->GetPosition();
 		const ivec2& ViewportDim = pViewport->GetDimensions();
 
-		pCommand->m_ViewportX = ViewportPos.x;
-		pCommand->m_ViewportY = ViewportPos.y;
-		pCommand->m_ViewportW = ViewportDim.x;
-		pCommand->m_ViewportH = ViewportDim.y;
-		pCommand->m_ViewportOriginTopLeft = pViewport->GetOrigin() == FViewport::ORIGIN_TOPLEFT ? 1 : 0;
+		pCommand->SetViewport(uint16(ViewportPos.x), uint16(ViewportPos.y), uint16(ViewportDim.x), uint16(ViewportDim.y));
 	}
 	else
-		pCommand->m_Viewport = 0;
+		pCommand->ClearViewport();
 
 	m_pSharedData->m_aPasses[iPass].Add(&m_pSharedData->m_Allocator, pCommand);
 }
 
 // ----------------------------------------------------------------
-// Function:	AddClear
-// Description: N/A
+// Function:	BeginRender
+// Description:	N/A
 // ----------------------------------------------------------------
-void FRenderContext::AddClear(int iPass, int32 Priority, int ClearFlags, const FColor128f& Color, fp32 Depth, uint8 Stencil)
+void FRenderContext::BeginRender(int iPass, const FGpuFramebuffer* pFramebuffer, int iMipLevel, int ClearFlags, const FColor128f& ClearColor, fp32 ClearDepth, uint8 ClearStencil)
 {
-	FGpuCommand_Clear* pCommand = Alloc<FGpuCommand_Clear>();
-	pCommand->SetPriority(Priority);
-	pCommand->m_Color = Color;
-	pCommand->m_Depth = Depth;
-	pCommand->m_Stencil = Stencil;
+	F_ASSERT(iPass >= 0 && iPass < F_RENDERCONTEXT_MAX_PASSES);
+	F_ASSERT(m_ViewportStack.IsEmpty() && m_ViewMatStack.IsEmpty());
+	F_ASSERT_MSG(m_BeginBlockActive.GetBit(iPass) == false, "BeginRender called while a render block is active on this pass");
+
+	m_BeginBlockActive.SetBit(iPass, true);
+
+	FGpuCommand_BeginRender* pCommand = Alloc<FGpuCommand_BeginRender>();
+	pCommand->SetFramebuffer(pFramebuffer);
+	pCommand->m_ColorAttachmentMipLevel = uint8(iMipLevel);
 	pCommand->m_ClearFlags = uint8(ClearFlags);
+	pCommand->m_Color = ClearColor;
+	pCommand->m_Depth = ClearDepth;
+	pCommand->m_Stencil = ClearStencil;
 
 	Add(iPass, pCommand);
 }
 
 // ----------------------------------------------------------------
-// Function:	AddGeometry
-// Description: N/A
+// Function:	RenderGeometry
+// Description:	N/A
 // ----------------------------------------------------------------
-void FRenderContext::AddGeometry(int iPass, int32 Priority, FGpuAttrib* pAttrib, const FGpuGeometry* pGeometry)
+void FRenderContext::RenderGeometry(int iPass, int Priority, FGpuAttrib* pAttrib, const FGpuGeometry* pGeometry, uint32 nInstances, uint32 iFirstInstance)
 {
 	FGpuCommand_Geometry* pCommand = Alloc<FGpuCommand_Geometry>();
 	pCommand->SetAttrib(pAttrib);
 	pCommand->SetPriority(Priority);
 	pCommand->SetGeometry(pGeometry);
+	pCommand->m_nInstances = nInstances;
+	pCommand->m_iFirstInstance = iFirstInstance;
 
 	Add(iPass, pCommand);
 }
 
 // ----------------------------------------------------------------
-// Function:	AddFramebuffer
-// Description: N/A
+// Function:	RenderGeometryIndirect
+// Description:	Adds an indirect geometry command; draw args come from pIndirectBuffer
 // ----------------------------------------------------------------
-void FRenderContext::AddFramebuffer(int iPass, int32 Priority, const FGpuFramebuffer* pFramebuffer, int iMipLevel)
+void FRenderContext::RenderGeometryIndirect(int iPass, int Priority, FGpuAttrib* pAttrib, const FGpuGeometry* pGeometry, FGpuBuffer* pIndirectBuffer, uint32 nDrawCount, uint32 IndirectOffset)
 {
-	FGpuCommand_Framebuffer* pCommand = Alloc<FGpuCommand_Framebuffer>();
+	FGpuCommand_Geometry* pCommand = Alloc<FGpuCommand_Geometry>();
+	pCommand->SetAttrib(pAttrib);
 	pCommand->SetPriority(Priority);
-	pCommand->SetFramebuffer(pFramebuffer);
-	pCommand->m_ColorAttachmentMipLevel = uint8(iMipLevel);
+	pCommand->SetGeometry(pGeometry);
+	pCommand->m_pIndirectBuffer = pIndirectBuffer;
+	pCommand->m_nDrawCount = nDrawCount;
+	pCommand->m_IndirectOffset = IndirectOffset;
 
 	Add(iPass, pCommand);
 }
 
 // ----------------------------------------------------------------
-// Function:	AddPageFlip
-// Description: N/A
+// Function:	DispatchCompute
+// Description:	Adds a compute dispatch command
 // ----------------------------------------------------------------
-void FRenderContext::AddPageFlip(int iPass, int32 Priority)
+void FRenderContext::DispatchCompute(int iPass, FGpuAttrib* pAttrib, FGpuBuffer* const* ppStorageBuffers, int nStorageBuffers, uint32 GroupCountX, uint32 GroupCountY, uint32 GroupCountZ)
 {
-	FGpuCommand_PageFlip* pCommand = Alloc<FGpuCommand_PageFlip>();
-	pCommand->SetPriority(Priority);
+	FGpuCommand_DispatchCompute* pCommand = Alloc<FGpuCommand_DispatchCompute>();
+	pCommand->SetAttrib(pAttrib);
+	pCommand->m_GroupCountX = GroupCountX;
+	pCommand->m_GroupCountY = GroupCountY;
+	pCommand->m_GroupCountZ = GroupCountZ;
 
+	const int nBound = FMin(nStorageBuffers, F_GPU_MAX_STORAGE_BINDINGS);
+	for (int i = 0; i < nBound; i++)
+		pCommand->m_pStorageBuffers[i] = ppStorageBuffers[i];
+
+	Add(iPass, pCommand);
+}
+
+// ----------------------------------------------------------------
+// Function:	EndRender
+// Description:	N/A
+// ----------------------------------------------------------------
+void FRenderContext::EndRender(int iPass)
+{
+	F_ASSERT(iPass >= 0 && iPass < F_RENDERCONTEXT_MAX_PASSES);
+	F_ASSERT(m_ViewportStack.IsEmpty() && m_ViewMatStack.IsEmpty());
+	F_ASSERT_MSG(m_BeginBlockActive.GetBit(iPass) == true, "EndRender called without matching BeginRender on this pass");
+
+	m_BeginBlockActive.SetBit(iPass, false);
+
+	FGpuCommand_EndRender* pCommand = Alloc<FGpuCommand_EndRender>();
 	Add(iPass, pCommand);
 }
 
 // ----------------------------------------------------------------
 // Function:	PushViewTransform
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FRenderContext::PushViewTransform(const mat4& ViewMat)
 {
@@ -405,7 +453,7 @@ void FRenderContext::PushViewTransform(const mat4& ViewMat)
 
 // ----------------------------------------------------------------
 // Function:	PopViewTransform
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FRenderContext::PopViewTransform()
 {
@@ -417,7 +465,7 @@ void FRenderContext::PopViewTransform()
 
 // ----------------------------------------------------------------
 // Function:	GetViewPosition
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 vec3 FRenderContext::GetViewPosition()
 {
@@ -426,7 +474,7 @@ vec3 FRenderContext::GetViewPosition()
 
 // ----------------------------------------------------------------
 // Function:	GetViewTransform
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 const mat4& FRenderContext::GetViewTransform()
 {
@@ -435,7 +483,7 @@ const mat4& FRenderContext::GetViewTransform()
 
 // ----------------------------------------------------------------
 // Function:	GetViewTransformInverse
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 const mat4& FRenderContext::GetViewTransformInverse()
 {
@@ -451,13 +499,16 @@ const mat4& FRenderContext::GetViewTransformInverse()
 
 // ----------------------------------------------------------------
 // Function:	GetViewProjectionTransform
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 const mat4& FRenderContext::GetViewProjectionTransform()
 {
 	if (m_ViewProjMat_bDirty)
 	{
-		m_ViewProjMat = GetViewport()->GetProjectionMat() * GetViewTransform();
+		const mat4 ProjectionMat = GetViewport()->GetProjectionMat();
+		const mat4 ViewTransform = GetViewTransform();
+
+		m_ViewProjMat = m_NativeClipSpaceTransform * ProjectionMat * ViewTransform;
 		m_ViewProjMat_bDirty = false;
 	}
 
@@ -466,7 +517,7 @@ const mat4& FRenderContext::GetViewProjectionTransform()
 
 // ----------------------------------------------------------------
 // Function:	GetViewFrustum
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 const FViewFrustum& FRenderContext::GetViewFrustum()
 {
@@ -481,7 +532,7 @@ const FViewFrustum& FRenderContext::GetViewFrustum()
 
 // ----------------------------------------------------------------
 // Function:	PushViewport
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FRenderContext::PushViewport(const FViewport& Viewport)
 {
@@ -492,7 +543,7 @@ void FRenderContext::PushViewport(const FViewport& Viewport)
 
 // ----------------------------------------------------------------
 // Function:	PushViewport
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FRenderContext::PushViewport(const FViewport* pViewport)
 {
@@ -501,7 +552,7 @@ void FRenderContext::PushViewport(const FViewport* pViewport)
 
 // ----------------------------------------------------------------
 // Function:	PopViewport
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FRenderContext::PopViewport()
 {
@@ -511,7 +562,7 @@ void FRenderContext::PopViewport()
 
 // ----------------------------------------------------------------
 // Function:	GetViewport
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 const FViewport* FRenderContext::GetViewport()
 {
@@ -520,7 +571,7 @@ const FViewport* FRenderContext::GetViewport()
 
 // ----------------------------------------------------------------
 // Function:	Alloc
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void* FRenderContext::Alloc(int nBytes, const void* pInitialData)
 {
@@ -534,7 +585,7 @@ void* FRenderContext::Alloc(int nBytes, const void* pInitialData)
 
 // ----------------------------------------------------------------
 // Function:	AllocAttrib
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FGpuAttrib* FRenderContext::AllocAttrib(const FGpuAttrib* pTemplate)
 {
@@ -549,42 +600,40 @@ FGpuAttrib* FRenderContext::AllocAttrib(const FGpuAttrib* pTemplate)
 
 // ----------------------------------------------------------------
 // Function:	AllocBuffer
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
-FGpuBuffer* FRenderContext::AllocBuffer(FGpuBufferType Type, int nBytes, const void* pData)
+FGpuBuffer* FRenderContext::AllocBuffer(uint32 Usage, int nBytes, const void* pData)
 {
-	FGpuBuffer* pBuffer = m_pSharedData->m_BufferAllocator->Alloc(this, Type, nBytes);
-	pBuffer->Update(F_GPU_LOCALDATA_STATIC, pData);
-	return pBuffer;
+	return m_pSharedData->m_BufferAllocator->Alloc(this, Usage, nBytes, pData);
 }
 
 // ----------------------------------------------------------------
 // Function:	AllocGeometry
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FGpuGeometry* FRenderContext::AllocGeometry()
 {
-	return FGpuGeometry::PlacementNew(Alloc(sizeof(FGpuGeometry)));
+	return FPlacementNew<FGpuGeometry>(Alloc(sizeof(FGpuGeometry)));
 }
 
 // ----------------------------------------------------------------
 // Function:	AllocChain
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FGpuCommand_Chain* FRenderContext::AllocChain(uint16 nMaxCommands)
 {
 	FGpuCommand_Chain* pChain = Alloc<FGpuCommand_Chain>();
 	pChain->m_nCommands = 0;
-	pChain->m_ppCommands = (FGpuCommand**)Alloc(nMaxCommands * sizeof(FGpuCommand*));
+	pChain->m_ppCommands = (const FGpuCommand**)Alloc(nMaxCommands * sizeof(FGpuCommand*));
 	pChain->m_nMaxCommands = nMaxCommands;
 	return pChain;
 }
 
 // ----------------------------------------------------------------
 // Function:	GetNextSequentialPriority
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
-int32 FRenderContext::GetNextSequentialPriority(int nIncrements)
+int FRenderContext::GetNextSequentialPriority(int nIncrements)
 {
 	return m_IncrementalPriority.fetch_add(nIncrements);
 }

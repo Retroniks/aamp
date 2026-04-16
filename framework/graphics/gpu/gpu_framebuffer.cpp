@@ -6,20 +6,11 @@
 
 #include "gpu_framebuffer.h"
 #include "gpu_texture.h"
-
-// ----------------------------------------------------------------
-// Function:	FGpuFramebuffer
-// Description: N/A
-// ----------------------------------------------------------------
-FGpuFramebuffer::FGpuFramebuffer()
-{
-	m_Width = m_Height = 0;
-	m_nColorAttachments = 0;
-}
+#include "gpu_context.h"
 
 // ----------------------------------------------------------------
 // Function:	~FGpuFramebuffer
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FGpuFramebuffer::~FGpuFramebuffer()
 {
@@ -28,26 +19,29 @@ FGpuFramebuffer::~FGpuFramebuffer()
 
 // ----------------------------------------------------------------
 // Function:	Create
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
-void FGpuFramebuffer::Create(int Width, int Height)
+void FGpuFramebuffer::Create(FGpuContext* pContext, int Width, int Height)
 {
+	F_ASSERT(Width > 0 && Width < F_GPU_MAX_TEXTURE_SIZE && Height > 0 && Height < F_GPU_MAX_TEXTURE_SIZE);
+
 	Destroy();
 
-	m_Width = Width;
-	m_Height = Height;
+	m_pContext = pContext;
+	m_Width = uint16(Width);
+	m_Height = uint16(Height);
 	m_nColorAttachments = 0;
 }
 
 // ----------------------------------------------------------------
 // Function:	Destroy
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FGpuFramebuffer::Destroy()
 {
-	delete m_pApiResource.exchange(nullptr);
+	ReleaseApiResource();
 
-	for (int i = F_GPU_MAX_COLORATTACHMENTS; i--;)
+	for (int i = F_GPU_MAX_COLOR_ATTACHMENTS; i--;)
 		m_ColorAttachments[i].Reset();
 
 	m_DepthAttachment.Reset();
@@ -55,7 +49,7 @@ void FGpuFramebuffer::Destroy()
 
 // ----------------------------------------------------------------
 // Function:	AttachTexture
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FGpuFramebuffer::AttachTexture(const FSharedPtr<FGpuTexture>& Texture)
 {
@@ -68,57 +62,44 @@ void FGpuFramebuffer::AttachTexture(const FSharedPtr<FGpuTexture>& Texture)
 	}
 	else
 	{
-		F_ASSERT_MSG(m_nColorAttachments < F_GPU_MAX_COLORATTACHMENTS, "Too many color attachments");
+		F_ASSERT_MSG(m_nColorAttachments < F_GPU_MAX_COLOR_ATTACHMENTS, "Too many color attachments");
 		m_ColorAttachments[m_nColorAttachments++] = Texture;
 	}
 }
 
 // ----------------------------------------------------------------
 // Function:	AttachTexture
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
-void FGpuFramebuffer::AttachTexture(FGpuTextureFormat Format, FGpuTextureFilter Filter, FGpuTextureWrap Wrap, int TextureFlags)
+void FGpuFramebuffer::AttachTexture(FGpuTextureFormat Format, int TextureFlags)
 {
-	FSharedPtr<FGpuTexture> Texture = FGpuTexture::NewSharedPtr();
-	Texture->Create(m_Width, m_Height, nullptr, Format, Filter, Wrap, TextureFlags);
+	F_ASSERT(m_pContext != nullptr);
+
+	FGpuTextureDesc Desc;
+	Desc.m_Width = m_Width;
+	Desc.m_Height = m_Height;
+	Desc.m_Format = Format;
+	Desc.m_Flags = FTruncateCast<uint16>(TextureFlags);
+
+	FSharedPtr<FGpuTexture> Texture(m_pContext->CreateTexture(Desc));
 	AttachTexture(Texture);
 }
 
 // ----------------------------------------------------------------
 // Function:	GetColorAttachment
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FGpuTexture* FGpuFramebuffer::GetColorAttachment(int iIndex) const
 {
-	F_ASSERT(iIndex >= 0 && iIndex < F_GPU_MAX_COLORATTACHMENTS);
+	F_ASSERT(iIndex >= 0 && iIndex < F_GPU_MAX_COLOR_ATTACHMENTS);
 	return m_ColorAttachments[iIndex];
 }
 
 // ----------------------------------------------------------------
 // Function:	GetDepthAttachment
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FGpuTexture* FGpuFramebuffer::GetDepthAttachment() const
 {
 	return m_DepthAttachment;
-}
-
-// ----------------------------------------------------------------
-// Function:	NewSharedPtr
-// Description: N/A
-// ----------------------------------------------------------------
-FSharedPtr<FGpuFramebuffer> FGpuFramebuffer::NewSharedPtr()
-{
-	FSharedPtr<FGpuFramebuffer> Shared(new FGpuFramebuffer, FGpuResourceDeleter());
-	Shared->ClassConstruct(Shared);
-	return Shared;
-}
-
-// ----------------------------------------------------------------
-// Function:	NewUniquePtr
-// Description: N/A
-// ----------------------------------------------------------------
-FUniquePtr<FGpuFramebuffer, FGpuResourceDeleter> FGpuFramebuffer::NewUniquePtr()
-{
-	return FGpuFramebufferUniquePtr(new FGpuFramebuffer);
 }

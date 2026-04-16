@@ -30,6 +30,14 @@ public:
 		int m_InputInstallFlags = 0;
 	};
 
+	struct LDisplayProperties
+	{
+		// Native or desktop resolution
+		ivec2 m_Resolution;
+		// Refresh rate in Hz
+		float m_RefreshRate;
+	};
+
 	FApplication();
 	~FApplication();
 
@@ -56,6 +64,11 @@ public:
 	FSharedPtr<FWindow> CreateWindow(const FWindowInfo&);
 	// Returns pointer to window from handle
 	FSharedPtr<FWindow> GetWindowFromHandle(int hWindow) const;
+
+	// Get number of displays
+	int GetDisplayCount() const;
+	// Returns native or desktop resolution of the primary display
+	LDisplayProperties GetDisplayProperties(int iDisplay) const;
 
 	// Request termination and returns passed exit code
 	int Terminate(int ExitCode);

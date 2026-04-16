@@ -61,6 +61,28 @@ FBitmap::FBitmap(const FBitmap& Bitmap)
 }
 
 // ----------------------------------------------------------------
+// Function:	FBitmap
+// Description:	N/A
+// ----------------------------------------------------------------
+FBitmap::FBitmap(FBitmap&& Bitmap)
+{
+	m_Palette = FMove(Bitmap.m_Palette);
+	m_pData = Bitmap.m_pData;
+	m_Width = Bitmap.m_Width;
+	m_Height = Bitmap.m_Height;
+	m_Pitch = Bitmap.m_Pitch;
+	m_BytesPerPixel = Bitmap.m_BytesPerPixel;
+	m_Format = Bitmap.m_Format;
+
+	Bitmap.m_pData = nullptr;
+	Bitmap.m_Width = 0;
+	Bitmap.m_Height = 0;
+	Bitmap.m_Pitch = 0;
+	Bitmap.m_BytesPerPixel = 0;
+	Bitmap.m_Format = FMT_UNASSIGNED;
+}
+
+// ----------------------------------------------------------------
 // Function:	~FBitmap
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -481,12 +503,14 @@ void FBitmap::GenerateMipmap(FBitmap& rDest, int MipLevel) const
 			Color.SetBlack();
 
 			for (int u = 0; u < KernelW; u++)
+			{
 				for (int v = 0; v < KernelH; v++)
 				{
 					Color2 = GetPixel(x*KernelW+u, y*KernelH+v);
 					Color2.GammaCorrection(Gamma);
 					Color += Color2;
 				}
+			}
 
 			Color *= Weight;
 			Color.GammaCorrection(1.0f / Gamma);
@@ -517,17 +541,44 @@ void FBitmap::operator = (const FBitmap& Bitmap)
 }
 
 // ----------------------------------------------------------------
+// Function:	operator =
+// Description:	N/A
+// ----------------------------------------------------------------
+void FBitmap::operator = (FBitmap&& Bitmap)
+{
+	if (this != &Bitmap)
+	{
+		Destroy();
+
+		m_Palette = FMove(Bitmap.m_Palette);
+		m_pData = Bitmap.m_pData;
+		m_Width = Bitmap.m_Width;
+		m_Height = Bitmap.m_Height;
+		m_Pitch = Bitmap.m_Pitch;
+		m_BytesPerPixel = Bitmap.m_BytesPerPixel;
+		m_Format = Bitmap.m_Format;
+
+		Bitmap.m_pData = nullptr;
+		Bitmap.m_Width = 0;
+		Bitmap.m_Height = 0;
+		Bitmap.m_Pitch = 0;
+		Bitmap.m_BytesPerPixel = 0;
+		Bitmap.m_Format = FMT_UNASSIGNED;
+	}
+}
+
+// ----------------------------------------------------------------
 // Function:	GenerateNormalMap
 // Description:	N/A
 // ----------------------------------------------------------------
 void FBitmap::GenerateNormalMap(FBitmap& rDest, fp32 Slope)
 {
-	LFilter dx,dy;
-
+	LFilter dx;
 	dx[0][0] = -1; dx[0][2] = 1;
 	dx[1][0] = -2; dx[1][2] = 2;
 	dx[2][0] = -1; dx[2][2] = 1;
 
+	LFilter dy;
 	dy[0][0] = -1; dy[2][0] = 1;
 	dy[0][1] = -2; dy[2][1] = 2;
 	dy[0][2] = -1; dy[2][2] = 1;
@@ -540,17 +591,19 @@ void FBitmap::GenerateNormalMap(FBitmap& rDest, fp32 Slope)
 		{
 			vec3 v(0,0,0);
 
-			for (int32 i = 0; i < 3; i++)
-				for (int32 j = 0; j < 3; j++)
+			for (int i = 0; i < 3; i++)
+			{
+				for (int j = 0; j < 3; j++)
 				{
-					int32 nx = x + i - 1;
-					int32 ny = y + j - 1;
+					int nx = x + i - 1;
+					int ny = y + j - 1;
 
 					RepeatPosition(nx, ny);
 
 					v.x += (fp32)GetPixel(nx, ny).GetRedI8() * dx[j][i];
 					v.y += (fp32)GetPixel(nx, ny).GetRedI8() * dy[j][i];
 				}
+			}
 
 			v.z = Slope;
 			v = vec3::Normalize(v);
@@ -561,6 +614,23 @@ void FBitmap::GenerateNormalMap(FBitmap& rDest, fp32 Slope)
 			rDest.SetPixel(x, y, FColor32(v[0], v[1], v[2], 0.0f));
 		}
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	DuplicateData
+// Description:	N/A
+// ----------------------------------------------------------------
+void* FBitmap::DuplicateData() const
+{
+	if (IsValid())
+	{
+		const int DataSize = GetDataSize();
+		void* pData = FMemory::Alloc(DataSize);
+		FMemory::Copy(pData, m_pData, DataSize);
+		return pData;
+	}
+
+	return nullptr;
 }
 
 // ----------------------------------------------------------------

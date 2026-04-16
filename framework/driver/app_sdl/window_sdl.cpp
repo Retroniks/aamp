@@ -5,6 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <SDL3/SDL.h>
+//#include <SDL3/SDL_syswm.h>
 #include <framework/base/system/filesystem.h>
 #include <framework/graphics/gpu/gpu_context.h>
 #include "window_sdl.h"
@@ -219,11 +220,13 @@ bool FWindow_SDL::Create(const FWindowInfo& Info)
 	// Create GPU context
 	if (Info.m_FramebufferType == FWindowFramebufferType::GPU)
 	{
-		m_pGpuContext = FSafeCast<FGpuContext>(FClassFactory::CreateRaw(Info.m_GpuContextInfo.m_ClassName));
+		const FString ClassName = Info.m_GpuContextInfo.m_pShareContext ? Info.m_GpuContextInfo.m_pShareContext->GetClassName() : Info.m_GpuContextInfo.m_ClassName;
+
+		m_pGpuContext = FSafeCast<FGpuContext>(FClassFactory::CreateRaw(ClassName));
 
 		if (m_pGpuContext == nullptr)
 		{
-			const FString ErrorMessage = FStringFormat("Failed to create GPU context class '%s'", Info.m_GpuContextInfo.m_ClassName.GetPtr());
+			const FString ErrorMessage = FStringFormat("Failed to create GPU context class '%s'", ClassName.GetPtr());
 
 			FLog::Error("[SDLApp] %s", ErrorMessage.GetPtr());
 			SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, Info.m_Caption.GetPtr(), ErrorMessage.GetPtr(), 0);
@@ -233,7 +236,7 @@ bool FWindow_SDL::Create(const FWindowInfo& Info)
 
 		if (m_pGpuContext && !m_pGpuContext->Create(this, Info.m_GpuContextInfo))
 		{
-			const FString ErrorMessage = FStringFormat("Failed to initialize GPU context class '%s'", Info.m_GpuContextInfo.m_ClassName.GetPtr());
+			const FString ErrorMessage = FStringFormat("Failed to initialize GPU context class '%s'", ClassName.GetPtr());
 
 			FLog::Error("[SDLApp] %s", ErrorMessage.GetPtr());
 			SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, Info.m_Caption.GetPtr(), ErrorMessage.GetPtr(), 0);

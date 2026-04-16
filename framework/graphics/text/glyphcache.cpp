@@ -6,6 +6,7 @@
 
 #include "glyphcache.h"
 #include "font.h"
+#include <framework/graphics/gpu/gpu_context.h>
 
 // ----------------------------------------------------------------
 // Function:	GlyphCompare
@@ -43,6 +44,7 @@ static void GlyphBlit(const FGlyph& Glyph, FBitmap& rBitmap, const ivec2& Positi
 // ----------------------------------------------------------------
 FGlyphCache::FGlyphCache()
 {
+	m_pContext = nullptr;
 	m_bStale = true;
 	m_Frame = 0;
 }
@@ -59,9 +61,11 @@ FGlyphCache::~FGlyphCache()
 // Function:	Create
 // Description:	N/A
 // ----------------------------------------------------------------
-void FGlyphCache::Create(int Width, int Height)
+void FGlyphCache::Create(FGpuContext* pContext, int Width, int Height)
 {
 	F_ASSERT(FMath::IsPowerOfTwo(Width) && FMath::IsPowerOfTwo(Height));
+
+	m_pContext = pContext;
 
 	// Create image
 	m_Bitmap.Create(FBitmap::FMT_GREY8, Width, Height);
@@ -81,8 +85,8 @@ void FGlyphCache::BuildTexture()
 	{
 		m_bStale = false;
 
-		int Width = m_Bitmap.GetWidth();
-		int Height = m_Bitmap.GetHeight();
+		const int Width = m_Bitmap.GetWidth();
+		const int Height = m_Bitmap.GetHeight();
 
 		FBitmap BitmapRGBA;
 		BitmapRGBA.Create(FBitmap::FMT_RGBA8, Width, Height);
@@ -96,10 +100,9 @@ void FGlyphCache::BuildTexture()
 			}
 		}
 
-		if (m_Texture == nullptr)
-			m_Texture = FGpuTexture::NewUniquePtr();
-
-		m_Texture->Create(BitmapRGBA, F_GPU_TEXTURE_FILTER_NEAREST, F_GPU_TEXTURE_WRAP_REPEAT);
+		FGpuTextureDesc Desc;
+		Desc.LoadBitmap(BitmapRGBA, true);
+		m_Texture.Reset(m_pContext->CreateTexture(Desc));
 
 		//m_Bitmap.Save(FStringFormat("c:/glyphcache_%x.tga", (int32)this));
 

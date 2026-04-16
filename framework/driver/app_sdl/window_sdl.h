@@ -8,6 +8,10 @@
 
 #include <framework/app/window.h>
 
+struct SDL_Window;
+struct SDL_WindowEvent;
+struct SDL_DropEvent;
+
 // ----------------------------------------------------------------
 // Class:		FWindow_SDL
 // Description:	N/A
@@ -36,6 +40,8 @@ public:
 	virtual ivec2 GetDrawableSize() const override;
 	// Returns the GPU rendering context or nullptr if not created
 	virtual FGpuContext* GetGpuContext() override { return m_pGpuContext;  }
+	// Returns native OS window handle
+	virtual void* GetOSHandle() override;
 	// Returns true if window have mouse focus
 	virtual bool HaveMouseFocus() const override { return m_bMouseFocus; }
 	// Returns true if window have keyboard focus

@@ -8,16 +8,8 @@
 #include "gpu_thread.h"
 
 // ----------------------------------------------------------------
-// Function:	FGpuThread
-// Description: N/A
-// ----------------------------------------------------------------
-FGpuThread::FGpuThread()
-{
-}
-
-// ----------------------------------------------------------------
 // Function:	~FGpuThread
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FGpuThread::~FGpuThread()
 {
@@ -25,77 +17,8 @@ FGpuThread::~FGpuThread()
 }
 
 // ----------------------------------------------------------------
-// Function:	Create
-// Description: N/A
-// ----------------------------------------------------------------
-void FGpuThread::Create()
-{
-	FThread::Create("GPU Dispatch");
-}
-
-// ----------------------------------------------------------------
-// Function:	Submit
-// Description: N/A
-// ----------------------------------------------------------------
-void FGpuThread::Submit(FGpuContext* pContext, const FGpuCommandBufferDesc* pCommandBufferDesc)
-{
-	F_ASSERT(!IsTerminating());
-	F_ASSERT((pContext && pCommandBufferDesc) || (!pContext && !pCommandBufferDesc));
-
-	LSubmitInfo SubmitInfo;
-	SubmitInfo.m_pContext = pContext;
-	SubmitInfo.m_pCommandBufferDesc = pCommandBufferDesc;
-
-	m_QueueMutex.Lock();
-	m_bQueueEmpty = false;
-	m_Queue.Push(SubmitInfo);
-	m_QueueNotEmpty.Signal();
-	m_QueueMutex.Unlock();
-}
-
-// ----------------------------------------------------------------
-// Function:	ReloadPrograms
-// Description: N/A
-// ----------------------------------------------------------------
-void FGpuThread::ReloadPrograms(FGpuContext* /*pContext*/)
-{
-	// TODO: Reload programs for the correct context
-	m_bReloadPrograms = true;
-}
-
-// ----------------------------------------------------------------
-// Function:	Wait
-// Description: N/A
-// ----------------------------------------------------------------
-void FGpuThread::Wait()
-{
-	m_QueueMutex.Lock();
-
-	if (!m_bQueueEmpty)
-		m_QueueEmpty.Wait(m_QueueMutex);
-
-	m_QueueMutex.Unlock();
-}
-
-// ----------------------------------------------------------------
-// Function:	Terminate
-// Description: N/A
-// ----------------------------------------------------------------
-void FGpuThread::Terminate()
-{
-	FThread::Terminate(false);
-
-	// Wake thread
-	m_QueueMutex.Lock();
-	m_QueueNotEmpty.Signal();
-	m_QueueMutex.Unlock();
-
-	FThread::Wait();
-}
-
-// ----------------------------------------------------------------
 // Function:	VirtualEntry
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FGpuThread::VirtualEntry()
 {
@@ -146,12 +69,64 @@ void FGpuThread::VirtualEntry()
 
 		// Dispatch commands
 		pActiveContext->Dispatch(*SubmitInfo.m_pCommandBufferDesc);
-
-		// Reload programs
-		if (m_bReloadPrograms)
-		{
-			pActiveContext->ReloadPrograms();
-			m_bReloadPrograms = false;
-		}
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	Create
+// Description:	N/A
+// ----------------------------------------------------------------
+void FGpuThread::Create()
+{
+	FThread::Create("GPU Dispatch");
+}
+
+// ----------------------------------------------------------------
+// Function:	Submit
+// Description:	N/A
+// ----------------------------------------------------------------
+void FGpuThread::Submit(FGpuContext* pContext, FGpuCommandBufferDesc* pCommandBufferDesc)
+{
+	F_ASSERT(!IsTerminating());
+	F_ASSERT((pContext && pCommandBufferDesc) || (!pContext && !pCommandBufferDesc));
+
+	LSubmitInfo SubmitInfo;
+	SubmitInfo.m_pContext = pContext;
+	SubmitInfo.m_pCommandBufferDesc = pCommandBufferDesc;
+
+	m_QueueMutex.Lock();
+	m_bQueueEmpty = false;
+	m_Queue.Push(SubmitInfo);
+	m_QueueNotEmpty.Signal();
+	m_QueueMutex.Unlock();
+}
+
+// ----------------------------------------------------------------
+// Function:	Wait
+// Description:	N/A
+// ----------------------------------------------------------------
+void FGpuThread::Wait()
+{
+	m_QueueMutex.Lock();
+
+	if (!m_bQueueEmpty)
+		m_QueueEmpty.Wait(m_QueueMutex);
+
+	m_QueueMutex.Unlock();
+}
+
+// ----------------------------------------------------------------
+// Function:	Terminate
+// Description:	N/A
+// ----------------------------------------------------------------
+void FGpuThread::Terminate()
+{
+	FThread::Terminate(false);
+
+	// Wake thread
+	m_QueueMutex.Lock();
+	m_QueueNotEmpty.Signal();
+	m_QueueMutex.Unlock();
+
+	FThread::Wait();
 }

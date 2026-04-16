@@ -7,14 +7,16 @@
 #pragma once
 
 #include <framework/base/math/mat4.h>
+#include <framework/base/types/uniqueptr.h>
 #include <framework/graphics/gpu/gpu_geometry.h>
 
+class FGpuContext;
 class FGpuFramebuffer;
 class FRenderContext;
 
 // ----------------------------------------------------------------
 // Class:		FRenderUtil
-// Description: Helper class
+// Description:	Helper class
 // ----------------------------------------------------------------
 class FRenderUtil
 {
@@ -30,11 +32,11 @@ public:
 		BILLBOARD_FLAG_PERSPECTIVE_SCALE = F_BIT(0), // Scale with perspective
 	};
 
-	FRenderUtil();
+	FRenderUtil(FGpuContext* pGpuContext);
 	~FRenderUtil();
 
 	// Apply Gaussian blur on pFramebuffer using another temporary framebuffer
-	void GaussianBlur(FRenderContext*, int iPass, FGpuFramebuffer* pFramebuffer, FGpuFramebuffer* pTempFramebuffer, int iMipmap = 0, int iTempMipmap = 0);
+	void GaussianBlur(FRenderContext*, int iPass, FGpuFramebuffer* pFramebuffer, FGpuFramebuffer* pTempFramebuffer, int MipLevel = 0, int iTempMipmap = 0);
 
 	// Matrix for transforming [-1,1] to [0,1]. Useful in texture projection
 	const mat4& GetTextureBiasMat() const { return m_TextureBiasMat; }
@@ -46,11 +48,11 @@ public:
 	FGpuGeometry* GetUnitQuadGeometry() { return m_UnitQuadGeometry.GetPtr(); }
 
 	// Creates a cone around the Z axis
-	static void CreateCone(fp32 Height, fp32 Radius, int nSegments, FGpuGeometry*);
+	static void CreateCone(FGpuContext*, fp32 Height, fp32 Radius, int nSegments, FGpuGeometry*);
 	// Creates a geodesic sphere
-	static void CreateSphere(fp32 Radius, int nSubdivisions, FGpuGeometry*);
+	static void CreateSphere(FGpuContext*, fp32 Radius, int nSubdivisions, FGpuGeometry*);
 	// Creates a rectangle on the XZ plane
-	static void CreateRectangle(fp32 SizeX, fp32 SizeZ, FGpuGeometry*);
+	static void CreateRectangle(FGpuContext*, fp32 SizeX, fp32 SizeZ, FGpuGeometry*);
 	// Create billboard geometry
 	static FGpuGeometry* CreateDynamicBillboard(FRenderContext*, const vec3& Position, fp32 Size, int Flags = 0);
 
@@ -58,5 +60,6 @@ private:
 	mat4 m_TextureBiasMat;
 	mat4 m_TextureBiasFlipYMat;
 	mat4 m_UnitOrthoProjectionMat;
-	FGpuGeometryUniquePtr m_UnitQuadGeometry;
+	FUniquePtr<FGpuGeometry> m_UnitQuadGeometry;
+	FGpuContext* m_pContext;
 };

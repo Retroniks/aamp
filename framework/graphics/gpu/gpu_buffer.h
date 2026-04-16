@@ -6,62 +6,113 @@
 
 #pragma once
 
-#include <framework/base/types/uniqueptr.h>
-#include <framework/base/concurrency/atomic.h>
-#include "gpu_resource.h"
 #include "gpu_types.h"
+#include "gpu_resource.h"
+
+// ----------------------------------------------------------------
+// Class:		FGpuBufferDesc
+// Description:	Buffer descriptor
+// ----------------------------------------------------------------
+struct FGpuBufferDesc
+{
+	// Buffer usage flags (FGpuBufferUsage)
+	uint32 m_Usage = 0;
+	// Buffer update hint
+	FGpuUsage m_Hint = F_GPU_USAGE_STATIC;
+	// Byte size
+	size_t m_Size = 0;
+	// Optional initialization data
+	const void* m_pData = nullptr;
+};
 
 // ----------------------------------------------------------------
 // Class:		FGpuBuffer
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
-class FGpuBuffer : public FGpuResource
+class FGpuBuffer : public FGpuNativeResource
 {
-	F_CLASS_DECLARE(FGpuBuffer, FGpuResource);
-	F_ALLOW_PLACEMENT_NEW();
-
-	struct LPendingUpdate
-	{
-		std::atomic<uint8*> m_pLocalData = nullptr;
-		int32 m_ByteOffset = 0;
-		int32 m_ByteWidth = 0;
-		bool m_bNeedFree = false;
-	};
-
 public:
-	~FGpuBuffer();
+	// Returns the reference buffer or nullptr
+	FGpuBuffer* GetReferenceBuffer() const { return m_pReferenceBuffer; }
+	// Returns the buffer usage flags
+	uint32 GetUsage() const { return m_Usage; }
+	// Returns the buffer update hint
+	FGpuUsage GetHint() const { return m_Hint; }
+	// Returns the byte offset into the reference buffer
+	size_t GetOffset() const { return m_Offset; }
+	// Returns the buffer size in bytes
+	size_t GetSize() const { return m_Size; }
 
-	// Create buffer
-	void Create(FGpuBufferType Type, FGpuUsage Usage, int ByteWidth);
-	// Create a reference to a larger buffer
-	void Create(FGpuBuffer* pReferenceBuffer, int ByteOffset, int ByteWidth);
-	// Destroy buffer
-	void Destroy();
-	// Update buffer from system memory data
-	void Update(FGpuLocalDataUsage LocalDataUsage, const void* pLocalData, int ByteOffset = 0, int ByteWidth = -1);
+protected:
+	// Only the GPU context can create buffers
+	FGpuBuffer() = default;
+	// Resolve reference-buffer indirection and accumulate byte offset
+	static FGpuBuffer* ResolveBuffer(FGpuBuffer* pBuffer, size_t& rByteOffset);
+	// Resolve reference-buffer indirection and accumulate byte offset
+	static const FGpuBuffer* ResolveBuffer(const FGpuBuffer* pBuffer, size_t& rByteOffset);
 
-	// Creates a new instance
-	static FGpuBuffer* New() { return new FGpuBuffer; }
-	// Creates a new instance
-	static FGpuBuffer* PlacementNew(void* pPtr);
-	// Creates a new shared pointer instance
-	static FSharedPtr<FGpuBuffer> NewSharedPtr();
-	// Creates a new unique pointer instance
-	static FUniquePtr<FGpuBuffer, FGpuResourceDeleter> NewUniquePtr();
-
-public:
-	// If non-zero this buffer is a subset of a larger buffer
+	// If non-null this buffer is a view into a larger buffer
 	FGpuBuffer* m_pReferenceBuffer = nullptr;
-	// Used to update buffer content
-	LPendingUpdate m_PendingUpdate;
-	// Buffer usage
-	FGpuUsage m_Usage = F_GPU_USAGE_STATIC;
-	// Buffer type
-	FGpuBufferType m_Type = F_GPU_BUFFER_UNASSIGNED;
+	// Buffer usage flags
+	uint32 m_Usage = 0;
+	// Buffer update hint
+	FGpuUsage m_Hint = F_GPU_USAGE_STATIC;
 	// Byte offset into reference buffer
-	int32 m_ByteOffset = 0;
-	// Byffer byte width
-	int32 m_ByteWidth = 0;
+	size_t m_Offset = 0;
+	// Byte size
+	size_t m_Size = 0;
 };
 
-typedef FUniquePtr<FGpuBuffer, FGpuResourceDeleter> FGpuBufferUniquePtr;
+// ----------------------------------------------------------------
+// Class:		FGpuBufferView
+// Description:	N/A
+// ----------------------------------------------------------------
+class FGpuBufferView : public FGpuBuffer
+{
+	F_ALLOW_PLACEMENT_NEW();
+
+public:
+	// Construct a view into a reference buffer at the given offset and size
+	FGpuBufferView(FGpuBuffer* pReferenceBuffer, size_t Offset, size_t Size);
+	// Default destructor
+	~FGpuBufferView() = default;
+};
+
+// ----------------------------------------------------------------
+// Class:		FGpuTransferBufferDesc
+// Description:	Transfer buffer descriptor
+// ----------------------------------------------------------------
+struct FGpuTransferBufferDesc
+{
+	// Buffer usage
+	FGpuTransferBufferUsage m_Usage = FGpuTransferBufferUsage::UNASSIGNED;
+	// Byte size
+	size_t m_Size = 0;
+};
+
+// ----------------------------------------------------------------
+// Class:		FGpuTransferBuffer
+// Description:	Used for transferring data between CPU and GPU
+// ----------------------------------------------------------------
+class FGpuTransferBuffer : public FGpuNativeResource
+{
+public:
+	// Map transfer buffer to CPU accessible memory
+	virtual void* Map(bool bCycle) pure;
+	// Unmap transfer buffer from CPU accessible memory
+	virtual void Unmap() pure;
+
+	// Returns the transfer buffer usage
+	FGpuTransferBufferUsage GetUsage() const { return m_Usage; }
+	// Returns the transfer buffer size in bytes
+	size_t GetSize() const { return m_Size; }
+
+protected:
+	// Only the GPU context can create transfer buffers
+	FGpuTransferBuffer() = default;
+
+	// Buffer usage
+	FGpuTransferBufferUsage m_Usage = FGpuTransferBufferUsage::UNASSIGNED;
+	// Byte size
+	size_t m_Size = 0;
+};

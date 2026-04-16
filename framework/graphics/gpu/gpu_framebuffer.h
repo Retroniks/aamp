@@ -8,38 +8,39 @@
 
 #include <framework/base/math/vec2.h>
 #include <framework/base/types/sharedptr.h>
-#include <framework/base/types/uniqueptr.h>
 #include "gpu_resource.h"
 #include "gpu_types.h"
 
+class FGpuContext;
 class FGpuTexture;
 
 // ----------------------------------------------------------------
 // Class:		FGpuFramebuffer
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
-class FGpuFramebuffer : public FGpuResource
+class FGpuFramebuffer : public FGpuProxyResource
 {
-	F_CLASS_DECLARE(FGpuFramebuffer, FGpuResource);
-
-	FGpuFramebuffer();
-
 public:
+	FGpuFramebuffer() = default;
 	virtual ~FGpuFramebuffer();
 
 	// Create render target
-	void Create(int Width, int Height);
+	void Create(FGpuContext* pContext, int Width, int Height);
 	// Destroy render target
 	void Destroy();
 	// Attach a texture (color/depth/stencil)
 	void AttachTexture(const FSharedPtr<FGpuTexture>&);
-	// Attach a texture (color/depth/stencil)
-	void AttachTexture(FGpuTextureFormat, FGpuTextureFilter, FGpuTextureWrap, int TextureFlags = 0);
+	// Create and attach a texture (color/depth/stencil). Texture flags refers to FGpuTextureFlag
+	void AttachTexture(FGpuTextureFormat, int TextureFlags = 0);
 
 	// Returns render target width
-	int GetWidth(int iMipmap = 0) const { return m_Width >> iMipmap; }
+	int GetWidth() const { return m_Width; }
 	// Returns render target height
-	int GetHeight(int iMipmap = 0) const { return m_Height >> iMipmap; }
+	int GetHeight() const { return m_Height; }
+	// Returns render target width at a specific mip level, clamped to minimum 1
+	int GetMipWidth(int MipLevel) const { return FMax(1, m_Width >> MipLevel); }
+	// Returns render target height at a specific mip level, clamped to minimum 1
+	int GetMipHeight(int MipLevel) const { return FMax(1, m_Height >> MipLevel); }
 	// Returns the number of color attachments
 	int GetNumColorAttachments() const { return m_nColorAttachments; }
 	// Returns render target dimensions
@@ -49,20 +50,15 @@ public:
 	// Returns the depth texture if available
 	FGpuTexture* GetDepthAttachment() const;
 
-	// Creates a new instance
-	static FGpuFramebuffer* New() { return new FGpuFramebuffer; }
-	// Creates a new shared pointer instance
-	static FSharedPtr<FGpuFramebuffer> NewSharedPtr();
-	// Creates a new unique pointer instance
-	static FUniquePtr<FGpuFramebuffer, FGpuResourceDeleter> NewUniquePtr();
-
-public:
-	FSharedPtr<FGpuTexture> m_ColorAttachments[F_GPU_MAX_COLORATTACHMENTS];
+private:
+	// Color attachments
+	FSharedPtr<FGpuTexture> m_ColorAttachments[F_GPU_MAX_COLOR_ATTACHMENTS];
+	// Depth/stencil attachment
 	FSharedPtr<FGpuTexture> m_DepthAttachment;
-
-	int32 m_Width;
-	int32 m_Height;
-	int32 m_nColorAttachments;
+	// Framebuffer width
+	uint16 m_Width = 0;
+	// Framebuffer height
+	uint16 m_Height = 0;
+	// Number of color attachments
+	uint16 m_nColorAttachments = 0;
 };
-
-typedef FUniquePtr<FGpuFramebuffer, FGpuResourceDeleter> FGpuFramebufferUniquePtr;

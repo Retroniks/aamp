@@ -5,13 +5,14 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/math/vectormath.h>
+#include <framework/graphics/gpu/gpu_context.h>
 #include <framework/graphics/gpu/gpu_texture.h>
 #include <framework/graphics/gpu/gpu_attribute.h>
 #include <framework/graphics/gpu/gpu_framebuffer.h>
 #include "rendercontext.h"
 #include "renderutil.h"
 
-struct UProgramConstants_GaussianBlur
+struct UShaderConstants_GaussianBlur
 {
 	vec4 m_Weights;
 	vec2 m_Samples0;
@@ -23,39 +24,35 @@ struct UProgramConstants_GaussianBlur
 
 // ----------------------------------------------------------------
 // Function:	FRenderUtil
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
-FRenderUtil::FRenderUtil()
+FRenderUtil::FRenderUtil(FGpuContext* pGpuContext)
 {
+	m_pContext = pGpuContext;
+
 	// Create unit quad geometry
 	{
 		static uint16 pI[4] = { 0, 1, 3, 2 };
 		static vec3 pV[4] = { vec3(0, 1, 0), vec3(0, 0, 0), vec3(1, 0, 0), vec3(1, 1, 0) };
 
-		FGpuBuffer* pIB = FGpuBuffer::New();
-		FGpuBuffer* pVB = FGpuBuffer::New();
+		FGpuBuffer* pIB = pGpuContext->CreateBuffer({F_GPU_BUFFER_USAGE_INDEX, F_GPU_USAGE_STATIC, 4*2, pI});
+		FGpuBuffer* pVB = pGpuContext->CreateBuffer({F_GPU_BUFFER_USAGE_VERTEX, F_GPU_USAGE_STATIC, 4*sizeof(vec3), pV});
 
-		pIB->Create(F_GPU_BUFFER_INDEX, F_GPU_USAGE_STATIC, 4*2);
-		pIB->Update(F_GPU_LOCALDATA_STATIC, pI);
-
-		pVB->Create(F_GPU_BUFFER_VERTEX, F_GPU_USAGE_STATIC, 4*sizeof(vec3));
-		pVB->Update(F_GPU_LOCALDATA_STATIC, pV);
-
-	m_UnitQuadGeometry = FGpuGeometry::NewUniquePtr();
+	m_UnitQuadGeometry = FUniquePtr<FGpuGeometry>(new FGpuGeometry);
 	m_UnitQuadGeometry->Create(F_GPU_PRIMITIVE_TRIANGLE_STRIP, pVB, pIB, true, sizeof(vec3), 0, 4);
 	m_UnitQuadGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_POSITION, 0, 3);
 }
 
-m_TextureBiasMat = mat4::ConstructTranslation(vec3(0.5f, 0.5f, 0.5f));
-m_TextureBiasMat.Scale(vec3(0.5f, 0.5f, 0.5f));
-m_TextureBiasFlipYMat = mat4::ConstructTranslation(vec3(0.5f, 0.5f, 0.5f));
-m_TextureBiasFlipYMat.Scale(vec3(0.5f, -0.5f, 0.5f));
-m_UnitOrthoProjectionMat = FVectorMath::ConstructOrthographicProjectionMatrix(0, 1, 0, 1, -1, 1);
+	m_TextureBiasMat = mat4::ConstructTranslation(vec3(0.5f, 0.5f, 0.5f));
+	m_TextureBiasMat.Scale(vec3(0.5f, 0.5f, 0.5f));
+	m_TextureBiasFlipYMat = mat4::ConstructTranslation(vec3(0.5f, 0.5f, 0.5f));
+	m_TextureBiasFlipYMat.Scale(vec3(0.5f, -0.5f, 0.5f));
+	m_UnitOrthoProjectionMat = FVectorMath::ConstructOrthographicProjectionMatrix(0, 1, 0, 1, -1, 1);
 }
 
 // ----------------------------------------------------------------
 // Function:	~FRenderUtil
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FRenderUtil::~FRenderUtil()
 {
@@ -63,18 +60,17 @@ FRenderUtil::~FRenderUtil()
 
 // ----------------------------------------------------------------
 // Function:	GaussianBlur
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
-void FRenderUtil::GaussianBlur(FRenderContext* pRC, int iPass, FGpuFramebuffer* pFramebuffer, FGpuFramebuffer* pTempFramebuffer, int iMipmap, int iTempMipmap)
+void FRenderUtil::GaussianBlur(FRenderContext* pRC, int iPass, FGpuFramebuffer* pFramebuffer, FGpuFramebuffer* pTempFramebuffer, int MipLevel, int iTempMipmap)
 {
 	auto Gaussian = [](const fp32 x, const fp32 q)
 	{
 		return FMath::Exp(-x*x / (2 * q*q)) / FMath::Sqrt(FMath::Numbers<fp32>::PI_TWO * q * q);
 	};
 
-	F_ASSERT_MSG(pFramebuffer->GetColorAttachment(0)->HasBilinearFilter(), "Bilinear filtering required");
-	F_ASSERT(pFramebuffer->GetWidth(iMipmap) == pTempFramebuffer->GetWidth(iTempMipmap));
-	F_ASSERT(pFramebuffer->GetHeight(iMipmap) == pTempFramebuffer->GetHeight(iTempMipmap));
+	F_ASSERT(pFramebuffer->GetMipWidth(MipLevel) == pTempFramebuffer->GetMipWidth(iTempMipmap));
+	F_ASSERT(pFramebuffer->GetMipHeight(MipLevel) == pTempFramebuffer->GetMipHeight(iTempMipmap));
 
 	const fp32 q = 2.5f;
 	const fp32 WeightSum = Gaussian(0, q) + 2 * Gaussian(1, q) + 2 * Gaussian(2, q) + 2 * Gaussian(3, q) + 2 * Gaussian(4, q) + 2 * Gaussian(5, q) + 2 * Gaussian(6, q);
@@ -83,8 +79,8 @@ void FRenderUtil::GaussianBlur(FRenderContext* pRC, int iPass, FGpuFramebuffer* 
 	for (int i = 0; i < 7; i++)
 		Weights[i] = Gaussian((fp32)i, q) / WeightSum;
 
-	const int Width = pFramebuffer->GetWidth(iMipmap);
-	const int Height = pFramebuffer->GetHeight(iMipmap);
+	const int Width = pFramebuffer->GetMipWidth(MipLevel);
+	const int Height = pFramebuffer->GetMipHeight(MipLevel);
 
 	const fp32 WidthRcp = 1.0f / Width;
 	const fp32 HeightRcp = 1.0f / Height;
@@ -102,26 +98,26 @@ void FRenderUtil::GaussianBlur(FRenderContext* pRC, int iPass, FGpuFramebuffer* 
 
 	vec4 SampleWeights(Weights[0], Weights[1] + Weights[2], Weights[3] + Weights[4], Weights[5] + Weights[6]);
 
-	UProgramConstants_GaussianBlur* pParams = pRC->Alloc<UProgramConstants_GaussianBlur>();
-	FGpuBuffer* pCB = pRC->AllocBuffer(F_GPU_BUFFER_CONSTANT, sizeof(*pParams), pParams);
+	UShaderConstants_GaussianBlur* pParams = pRC->Alloc<UShaderConstants_GaussianBlur>();
 	pParams->m_Weights = SampleWeights;
 	pParams->m_Samples0 = vec2(OffsetX0, OffsetY0);
 	pParams->m_Samples1 = vec2(OffsetX1, OffsetY1);
 	pParams->m_Samples2 = vec2(OffsetX2, OffsetY2);
 	pParams->m_MipmapVertical = (fp32)iTempMipmap;
-	pParams->m_MipmapHorizontal = (fp32)iMipmap;
+	pParams->m_MipmapHorizontal = (fp32)MipLevel;
 
 	// Blur horizontally
 	{
 		FGpuAttrib* pAttrib = pRC->AllocAttrib();
 		pAttrib->SetZTest(F_GPU_TEST_ALWAYS);
 		pAttrib->SetZWrite(false);
-		pAttrib->SetTexture(0, pFramebuffer->GetColorAttachment(0));
+		pAttrib->SetTexture(0, pFramebuffer->GetColorAttachment(0), m_pContext->GetBuiltinSampler(F_GPU_SAMPLER_BILINEAR));
 		pAttrib->SetProgram("postprocess_gaussianblur13x13", 0);
-		pAttrib->SetProgramConstants(0, pCB);
+		pAttrib->SetShaderConstants(0, pParams, sizeof(*pParams));
 
-		pRC->AddFramebuffer(iPass, 0, pTempFramebuffer, iTempMipmap);
-		pRC->AddGeometry(iPass, 0, pAttrib, m_UnitQuadGeometry.GetPtr());
+		pRC->BeginRender(iPass, pTempFramebuffer, iTempMipmap);
+		pRC->RenderGeometry(iPass, 0, pAttrib, m_UnitQuadGeometry.GetPtr());
+		pRC->EndRender(iPass);
 	}
 
 	// Blur vertically
@@ -129,20 +125,21 @@ void FRenderUtil::GaussianBlur(FRenderContext* pRC, int iPass, FGpuFramebuffer* 
 		FGpuAttrib* pAttrib = pRC->AllocAttrib();
 		pAttrib->SetZTest(F_GPU_TEST_ALWAYS);
 		pAttrib->SetZWrite(false);
-		pAttrib->SetTexture(0, pTempFramebuffer->GetColorAttachment(0));
+		pAttrib->SetTexture(0, pTempFramebuffer->GetColorAttachment(0), m_pContext->GetBuiltinSampler(F_GPU_SAMPLER_BILINEAR));
 		pAttrib->SetProgram("postprocess_gaussianblur13x13", 1);
-		pAttrib->SetProgramConstants(0, pCB);
+		pAttrib->SetShaderConstants(0, pParams, sizeof(*pParams));
 
-		pRC->AddFramebuffer(iPass, 0, pFramebuffer, iMipmap);
-		pRC->AddGeometry(iPass, 0, pAttrib, m_UnitQuadGeometry.GetPtr());
+		pRC->BeginRender(iPass, pFramebuffer, MipLevel);
+		pRC->RenderGeometry(iPass, 0, pAttrib, m_UnitQuadGeometry.GetPtr());
+		pRC->EndRender(iPass);
 	}
 }
 
 // ----------------------------------------------------------------
 // Function:	CreateCone
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
-void FRenderUtil::CreateCone(fp32 Height, fp32 Radius, int nSegments, FGpuGeometry* pGeometry)
+void FRenderUtil::CreateCone(FGpuContext* pGpuContext, fp32 Height, fp32 Radius, int nSegments, FGpuGeometry* pGeometry)
 {
 	F_ASSERT(nSegments > 2);
 
@@ -169,14 +166,8 @@ void FRenderUtil::CreateCone(fp32 Height, fp32 Radius, int nSegments, FGpuGeomet
 	VertexList[nSegments + 1] = vec3(0, 0, -Height);
 
 	// Create geometry
-	FGpuBuffer* pIB = FGpuBuffer::New();
-	FGpuBuffer* pVB = FGpuBuffer::New();
-
-	pIB->Create(F_GPU_BUFFER_INDEX, F_GPU_USAGE_STATIC, IndexList.GetByteSize());
-	pIB->Update(F_GPU_LOCALDATA_COPY, IndexList.GetPtr());
-
-	pVB->Create(F_GPU_BUFFER_VERTEX, F_GPU_USAGE_STATIC, VertexList.GetByteSize());
-	pVB->Update(F_GPU_LOCALDATA_COPY, VertexList.GetPtr());
+	FGpuBuffer* pIB = pGpuContext->CreateBuffer({F_GPU_BUFFER_USAGE_INDEX, F_GPU_USAGE_STATIC, size_t(IndexList.GetByteSize()), IndexList.GetPtr()});
+	FGpuBuffer* pVB = pGpuContext->CreateBuffer({F_GPU_BUFFER_USAGE_VERTEX, F_GPU_USAGE_STATIC, size_t(VertexList.GetByteSize()), VertexList.GetPtr()});
 
 	pGeometry->Create(F_GPU_PRIMITIVE_TRIANGLE_LIST, pVB, pIB, true, sizeof(vec3), 0, IndexList.GetNum());
 	pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_POSITION, 0, 3);
@@ -184,9 +175,9 @@ void FRenderUtil::CreateCone(fp32 Height, fp32 Radius, int nSegments, FGpuGeomet
 
 // ----------------------------------------------------------------
 // Function:	CreateSphere
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
-void FRenderUtil::CreateSphere(fp32 Radius, int nSubdivisions, FGpuGeometry* pGeometry)
+void FRenderUtil::CreateSphere(FGpuContext* pGpuContext, fp32 Radius, int nSubdivisions, FGpuGeometry* pGeometry)
 {
 	struct LTriangle
 	{
@@ -274,14 +265,8 @@ void FRenderUtil::CreateSphere(fp32 Radius, int nSubdivisions, FGpuGeometry* pGe
 		VertexList[i] = Radius * vec3::Normalize(VertexList[i]);
 
 	// Create geometry
-	FGpuBuffer* pIB = FGpuBuffer::New();
-	FGpuBuffer* pVB = FGpuBuffer::New();
-
-	pIB->Create(F_GPU_BUFFER_INDEX, F_GPU_USAGE_STATIC, TriangleList.GetByteSize());
-	pIB->Update(F_GPU_LOCALDATA_COPY, TriangleList.GetPtr());
-
-	pVB->Create(F_GPU_BUFFER_VERTEX, F_GPU_USAGE_STATIC, VertexList.GetByteSize());
-	pVB->Update(F_GPU_LOCALDATA_COPY, VertexList.GetPtr());
+	FGpuBuffer* pIB = pGpuContext->CreateBuffer({F_GPU_BUFFER_USAGE_INDEX, F_GPU_USAGE_STATIC, size_t(TriangleList.GetByteSize()), TriangleList.GetPtr()});
+	FGpuBuffer* pVB = pGpuContext->CreateBuffer({F_GPU_BUFFER_USAGE_VERTEX, F_GPU_USAGE_STATIC, size_t(VertexList.GetByteSize()), VertexList.GetPtr()});
 
 	pGeometry->Create(F_GPU_PRIMITIVE_TRIANGLE_LIST, pVB, pIB, true, sizeof(vec3), 0, 3 * TriangleList.GetNum());
 	pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_POSITION, 0, 3);
@@ -289,9 +274,9 @@ void FRenderUtil::CreateSphere(fp32 Radius, int nSubdivisions, FGpuGeometry* pGe
 
 // ----------------------------------------------------------------
 // Function:	CreateRectangle
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
-void FRenderUtil::CreateRectangle(fp32 SizeX, fp32 SizeZ, FGpuGeometry* pGeometry)
+void FRenderUtil::CreateRectangle(FGpuContext* pGpuContext, fp32 SizeX, fp32 SizeZ, FGpuGeometry* pGeometry)
 {
 	const vec3 aVertices[4] = {
 		vec3(0, 0, 0),
@@ -308,14 +293,8 @@ void FRenderUtil::CreateRectangle(fp32 SizeX, fp32 SizeZ, FGpuGeometry* pGeometr
 	};
 
 	// Create geometry
-	FGpuBuffer* pIB = FGpuBuffer::New();
-	FGpuBuffer* pVB = FGpuBuffer::New();
-
-	pIB->Create(F_GPU_BUFFER_INDEX, F_GPU_USAGE_STATIC, sizeof aIndices);
-	pIB->Update(F_GPU_LOCALDATA_COPY, aIndices);
-
-	pVB->Create(F_GPU_BUFFER_VERTEX, F_GPU_USAGE_STATIC, sizeof aVertices);
-	pVB->Update(F_GPU_LOCALDATA_COPY, aVertices);
+	FGpuBuffer* pIB = pGpuContext->CreateBuffer({F_GPU_BUFFER_USAGE_INDEX, F_GPU_USAGE_STATIC, sizeof aIndices, aIndices});
+	FGpuBuffer* pVB = pGpuContext->CreateBuffer({F_GPU_BUFFER_USAGE_VERTEX, F_GPU_USAGE_STATIC, sizeof aVertices, aVertices});
 
 	pGeometry->Create(F_GPU_PRIMITIVE_TRIANGLE_LIST, pVB, pIB, true, sizeof(vec3), 0, 12);
 	pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_POSITION, 0, 3);
@@ -323,7 +302,7 @@ void FRenderUtil::CreateRectangle(fp32 SizeX, fp32 SizeZ, FGpuGeometry* pGeometr
 
 // ----------------------------------------------------------------
 // Function:	CreateDynamicBillboard
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FGpuGeometry* FRenderUtil::CreateDynamicBillboard(FRenderContext* pRC, const vec3& Position, fp32 Size, int Flags)
 {
@@ -360,8 +339,8 @@ FGpuGeometry* FRenderUtil::CreateDynamicBillboard(FRenderContext* pRC, const vec
 	pV[3].m_TexCoord = vec2(1, 0);
 
 	// Create geometry
-	FGpuBuffer* pIB = pRC->AllocBuffer(F_GPU_BUFFER_INDEX, IBSize, pI);
-	FGpuBuffer* pVB = pRC->AllocBuffer(F_GPU_BUFFER_VERTEX, VBSize, pV);
+	FGpuBuffer* pIB = pRC->AllocBuffer(F_GPU_BUFFER_USAGE_INDEX, IBSize, pI);
+	FGpuBuffer* pVB = pRC->AllocBuffer(F_GPU_BUFFER_USAGE_VERTEX, VBSize, pV);
 	FGpuGeometry* pGeometry = pRC->AllocGeometry();
 
 	pGeometry->Create(F_GPU_PRIMITIVE_TRIANGLE_STRIP, pVB, pIB, false, sizeof(LBillboardVertex), 0, 4);

@@ -7,9 +7,18 @@
 #pragma once
 
 #include <framework/base/base.h>
+#include <framework/base/math/mat4.h>
 
-const int F_GPU_TEXTURE_BIT_ZFMT			= 0x40;								// Bit to indicate depth format
-const int F_GPU_TEXTURE_BIT_MIPMAP			= 0x20;								// Bit set if filter has mipmapping
+inline constexpr int F_GPU_MAX_TEXTURE_BINDINGS		= 8;						// Maximum number of textures in a attrib struct
+inline constexpr int F_GPU_MAX_ARRAY_LAYERS			= 16;						// Maximum number of layers in a 2D texture array
+inline constexpr int F_GPU_MAX_CONSTANT_BINDINGS	= 2;						// Maximum number of constant buffers in a attrib struct
+inline constexpr int F_GPU_MAX_STORAGE_BINDINGS		= 8;						// Maximum number of storage buffers in a compute dispatch
+inline constexpr int F_GPU_MAX_COLOR_ATTACHMENTS	= 8;						// Maximum number of color attachments in a render target
+inline constexpr int F_GPU_MAX_TEXTURE_SIZE			= 1 << 14;					// Maximum texture size (16384x16384)
+inline constexpr int F_GPU_MAX_MIP_LEVELS			= 14;						// Maximum number of mipmap levels
+inline constexpr int F_GPU_MAX_SHADER_FLAGS			= 8;						// Maximum number of shader combination flags (2^8 = 256 combinations)
+inline constexpr int F_GPU_TEXTURE_BIT_ZFMT			= 0x40;						// Bit to indicate depth format
+inline constexpr int F_GPU_TEXTURE_BIT_MIPMAP		= 0x20;						// Bit set if filter has mipmapping
 
 // GPU vendor
 enum FGpuVendor
@@ -20,24 +29,15 @@ enum FGpuVendor
 	F_GPU_VENDOR_UNKNOWN,
 };
 
-// GPU capability
-enum FGpuCapability
-{
-	F_GPU_CAPABILITY_PROGRAM_GEOMETRY,											// Geometry program support
-	F_GPU_CAPABILITY_PROGRAM_TESSELLATION,										// Tessellation program support
-	F_GPU_CAPABILITY_PROGRAM_COMPUTE,											// Compute program support
-	F_GPU_CAPABILITY_ALIGNMENT_INDEXBUFFER,										// All index buffers must be aligned to this value
-	F_GPU_CAPABILITY_ALIGNMENT_VERTEXBUFFER,									// All vertex buffers must be aligned to this value
-	F_GPU_CAPABILITY_ALIGNMENT_CONSTANTBUFFER,									// All constant buffers must be aligned to this value
-	F_GPU_CAPABILITY_HARDWARE_PCF,												// Supports hardware shadow map PCF
-};
-
 // Clear flags
 enum FGpuClearFlag
 {
-	F_GPU_CLEAR_COLOR						= F_BIT(0),
-	F_GPU_CLEAR_DEPTH						= F_BIT(1),
-	F_GPU_CLEAR_STENCIL						= F_BIT(2),
+	F_GPU_CLEAR_COLOR						= F_BIT(0),							// Clear color buffer
+	F_GPU_CLEAR_DEPTH						= F_BIT(1),							// Clear depth buffer
+	F_GPU_CLEAR_STENCIL						= F_BIT(2),							// Clear stencil buffer
+	F_GPU_LOAD_COLOR						= F_BIT(3),							// Preserve previous color contents
+	F_GPU_LOAD_DEPTH						= F_BIT(4),							// Preserve previous depth contents
+	F_GPU_LOAD_STENCIL						= F_BIT(5),							// Preserve previous stencil contents
 };
 
 // Primitives
@@ -68,8 +68,21 @@ enum FGpuCullMode
 enum FGpuTextureType
 {
 	F_GPU_TEXTURE_2D,															// 2D texture
+	F_GPU_TEXTURE_2D_ARRAY,														// 2D texture array
 	F_GPU_TEXTURE_3D,															// 3D texture
-	F_GPU_TEXTURE_CUBEMAP,														// Cube texture
+	F_GPU_TEXTURE_CUBE,															// Cube texture
+};
+
+// Cube map face indices
+enum FGpuCubeFace
+{
+	F_GPU_CUBE_FACE_POSITIVE_X,													// +X face
+	F_GPU_CUBE_FACE_NEGATIVE_X,													// -X face
+	F_GPU_CUBE_FACE_POSITIVE_Y,													// +Y face
+	F_GPU_CUBE_FACE_NEGATIVE_Y,													// -Y face
+	F_GPU_CUBE_FACE_POSITIVE_Z,													// +Z face
+	F_GPU_CUBE_FACE_NEGATIVE_Z,													// -Z face
+	F_GPU_CUBE_FACE_COUNT
 };
 
 // Texture formats
@@ -86,6 +99,10 @@ enum FGpuTextureFormat
 	F_GPU_TEXTURE_FORMAT_RGB16F,												// Float format
 	F_GPU_TEXTURE_FORMAT_RGBA16F,												// Float format
 	F_GPU_TEXTURE_FORMAT_R11F_G11F_B10F,										// Float format
+	F_GPU_TEXTURE_FORMAT_RG8,													// 2-channel 8-bit unorm
+	F_GPU_TEXTURE_FORMAT_RG16F,													// 2-channel 16-bit float
+	F_GPU_TEXTURE_FORMAT_RGBA32F,												// 4-channel 32-bit float
+	F_GPU_TEXTURE_FORMAT_R32UI,													// 1-channel 32-bit unsigned integer (compute)
 
 	F_GPU_TEXTURE_FORMAT_Z16 				= F_GPU_TEXTURE_BIT_ZFMT,			// 16-bit depth
 	F_GPU_TEXTURE_FORMAT_Z24,													// 24-bit depth
@@ -114,6 +131,19 @@ enum FGpuTextureFilter
 enum FGpuTextureFlag
 {
 	F_GPU_TEXTURE_FLAG_SHADOWMAP			= F_BIT(0),							// Texture is shadow map
+	F_GPU_TEXTURE_FLAG_MIPMAPS				= F_BIT(1),							// Texture has mipmap levels allocated
+};
+
+// Builtin samplers
+enum FGpuBuiltinSampler
+{
+	F_GPU_SAMPLER_NEAREST,														// Nearest filter, clamp wrap
+	F_GPU_SAMPLER_NEAREST_REPEAT,												// Nearest filter, repeat wrap
+	F_GPU_SAMPLER_BILINEAR,														// Bilinear filter, clamp wrap
+	F_GPU_SAMPLER_BILINEAR_REPEAT,												// Bilinear filter, repeat wrap
+	F_GPU_SAMPLER_BILINEAR_MIPMAP,												// Bilinear filter with mipmaps, repeat wrap
+	F_GPU_SAMPLER_SHADOW,														// Shadow map sampler (PCF compare, clamp wrap)
+	F_GPU_SAMPLER_COUNT
 };
 
 // Tests
@@ -185,7 +215,7 @@ enum FGpuVertexAttrib
 	F_GPU_VATTRIB_TEXCOORD0,													// "VTexCoord0"
 	F_GPU_VATTRIB_TEXCOORD1,													// "VTexCoord1"
 	F_GPU_VATTRIB_COLOR,														// "VColor"
-	F_GPU_MAX_VATTRIB,
+	F_GPU_MAX_VERTEX_ATTRIBS,
 };
 
 // Vertex attributes bits. Used for enabling/disabling vertex attributes
@@ -199,14 +229,31 @@ enum FGpuVertexAttribBit
 	F_GPU_VATTRIB_BIT_COLOR					= F_BIT(5)
 };
 
-// Buffer types
-enum FGpuBufferType
+// Buffer usage flags (combinable)
+enum FGpuBufferUsage
 {
-	F_GPU_BUFFER_UNASSIGNED,													// Used for initialization only
-	F_GPU_BUFFER_INDEX,															// Index buffer
-	F_GPU_BUFFER_VERTEX,														// Vertex buffer
-	F_GPU_BUFFER_CONSTANT,														// Program constants
-	F_GPU_BUFFER_STORAGE														// Program storage
+	F_GPU_BUFFER_USAGE_VERTEX			= F_BIT(0),								// Vertex buffer
+	F_GPU_BUFFER_USAGE_INDEX			= F_BIT(1),								// Index buffer
+	F_GPU_BUFFER_USAGE_CONSTANT			= F_BIT(2),								// Constant/uniform buffer
+	F_GPU_BUFFER_USAGE_STORAGE_READ		= F_BIT(3),								// Shader storage read
+	F_GPU_BUFFER_USAGE_STORAGE_WRITE	= F_BIT(4),								// Shader storage write
+	F_GPU_BUFFER_USAGE_INDIRECT			= F_BIT(5),								// Indirect draw/dispatch arguments
+};
+
+// Transfer buffer usage
+enum class FGpuTransferBufferUsage
+{
+	UNASSIGNED,																	// Used for initialization only
+	UPLOAD,																		// Upload
+	DOWNLOAD																	// Download
+};
+
+// Swap interval / present mode
+enum class FGpuSwapInterval
+{
+	VSYNC,																		// Wait for vblank; no tearing
+	IMMEDIATE,																	// Present immediately; lowest latency, may tear
+	MAILBOX,																	// Wait for vblank; replaces pending frame
 };
 
 // Data types
@@ -221,19 +268,18 @@ enum FGpuDataType
 	F_GPU_DATATYPE_FLOAT32,
 };
 
-// Buffer usage
+// Buffer hint (how the buffer will be updated)
 enum FGpuUsage
 {
 	F_GPU_USAGE_STATIC,															// Static usage. Fill once render many
 	F_GPU_USAGE_DYNAMIC															// Dynamic usage. Fill many render many
 };
 
-// How to treat local data (system memory) after uploaded to render device
-enum FGpuLocalDataUsage
+// Shader constant data for one uniform binding slot
+struct FGpuShaderConstants
 {
-	F_GPU_LOCALDATA_STATIC,														// Data is considered static and available through the entire program
-	F_GPU_LOCALDATA_COPY,														// Copy data before using it (scoped heap allocation)
-	F_GPU_LOCALDATA_FREE,														// Free data when done (heap allocation without an associated free)
+	const void* m_pData = nullptr;
+	uint32 m_Size = 0;
 };
 
 // Command buffer flags
@@ -242,10 +288,57 @@ enum LGpuCommandBufferFlags
 	F_GPU_CMDBUFFERFLAG_SORT				= F_BIT(0),							// Sort commands on priority and attributes
 };
 
-// Misc constants
-enum
+// ----------------------------------------------------------------
+// Struct:		FGpuCapabilities
+// Description:	N/A
+// ----------------------------------------------------------------
+struct FGpuCapabilities
 {
-	F_GPU_MAX_COLORATTACHMENTS				= 8,								// Maximum number of color attachments in a render target
-	F_GPU_MAX_TEXTUREBINDINGS				= 8,								// Maximum number of textures in a attrib struct
-	F_GPU_MAX_CONSTANTBINDINGS				= 2,								// Maximum number of constant buffers in a attrib struct
+	mat4 m_NativeClipSpaceTransform = mat4::ConstructIdentity();				// Transforms universal clip space to native
+
+	const char* m_pDriverName = nullptr;										// Driver name
+
+	int m_AlignmentIndexBuffer = 0;												// All index buffers must be aligned to this value
+	int m_AlignmentVertexBuffer = 0;											// All vertex buffers must be aligned to this value
+	int m_AlignmentStorageBuffer = 0;											// All storage buffers must be aligned to this value
+	int m_AlignmentConstantBuffer = 0;											// All constant buffers must be aligned to this value
+
+	bool m_bSupportComputeShader = false;										// Compute shader support
+	bool m_bSupportHardwarePCF = false;											// Supports hardware shadow map PCF
+};
+
+// ----------------------------------------------------------------
+// Struct:		FGpuIndirectDrawArgs
+// Description:	Arguments for indirect draw calls
+// ----------------------------------------------------------------
+struct FGpuIndirectDrawArgs
+{
+	uint32 m_nVertices = 0;														// Number of vertices to draw
+	uint32 m_nInstances = 1;													// Number of instances to draw
+	uint32 m_iFirstVertex = 0;													// First vertex for the draw command. Do not rely on this as a portable F_VERTEX_ID offset
+	uint32 m_iFirstInstance = 0;												// First instance for the draw command. Not folded into F_INSTANCE_ID on all implementations
+};
+
+// ----------------------------------------------------------------
+// Struct:		FGpuIndexedIndirectDrawArgs
+// Description:	Arguments for indexed indirect draw calls
+// ----------------------------------------------------------------
+struct FGpuIndexedIndirectDrawArgs
+{
+	uint32 m_nIndices = 0;														// Number of indices to draw
+	uint32 m_nInstances = 1;													// Number of instances to draw
+	uint32 m_iFirstIndex = 0;													// First index in the index buffer
+	int32 m_VertexOffset = 0;													// Base vertex added to each index before vertex fetch
+	uint32 m_iFirstInstance = 0;                                                // First instance for the draw command. Not folded into F_INSTANCE_ID on all implementations
+};
+
+// ----------------------------------------------------------------
+// Struct:		FGpuIndirectDispatchArgs
+// Description:	Arguments for an indirect compute dispatch
+// ----------------------------------------------------------------
+struct FGpuIndirectDispatchArgs
+{
+	uint32 m_GroupCountX = 1;													// Number of workgroups in X
+	uint32 m_GroupCountY = 1;													// Number of workgroups in Y
+	uint32 m_GroupCountZ = 1;													// Number of workgroups in Z
 };

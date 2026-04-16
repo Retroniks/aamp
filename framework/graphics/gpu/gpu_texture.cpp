@@ -4,14 +4,13 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/io/layeredfilesystem.h>
+#include <framework/base/memory/memory.h>
 #include <framework/graphics/raster/bitmap.h>
 #include "gpu_texture.h"
-#include "gpu_context.h"
 
 // ----------------------------------------------------------------
 // Function:	TranslateBitmapFormat
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 static FGpuTextureFormat TranslateBitmapFormat(const FBitmap& Bitmap)
 {
@@ -33,115 +32,170 @@ static FGpuTextureFormat TranslateBitmapFormat(const FBitmap& Bitmap)
 }
 
 // ----------------------------------------------------------------
-// Function:	FGpuTexture
-// Description: N/A
+// Function:	~FGpuTextureDesc
+// Description:	N/A
 // ----------------------------------------------------------------
-FGpuTexture::FGpuTexture()
+FGpuTextureDesc::~FGpuTextureDesc()
 {
-	m_Flags = 0;
-	m_Width = 0;
-	m_Height = 0;
-	m_pLocalData = nullptr;
+	if (m_bFreeData)
+	{
+		for (int i = 0; i < F_GPU_MAX_MIP_LEVELS; i++)
+			FMemory::Free(const_cast<void*>(m_aData[i]));
+	}
 }
 
 // ----------------------------------------------------------------
-// Function:	~FGpuTexture
-// Description: N/A
+// Function:	LoadBitmap
+// Description:	N/A
 // ----------------------------------------------------------------
-FGpuTexture::~FGpuTexture()
-{
-	Destroy();
-}
-
-// ----------------------------------------------------------------
-// Function:	Create
-// Description: N/A
-// ----------------------------------------------------------------
-bool FGpuTexture::Create(const FBitmap& Bitmap, FGpuTextureFilter Filter, FGpuTextureWrap Wrap)
+bool FGpuTextureDesc::LoadBitmap(const FBitmap& Bitmap, bool bGenerateMips, bool bTemporaryBitmap)
 {
 	F_ASSERT(Bitmap.IsValid());
-	Create(Bitmap.GetWidth(), Bitmap.GetHeight(), Bitmap.GetDataPtr(), TranslateBitmapFormat(Bitmap), Filter, Wrap);
+	F_ASSERT(m_Type == F_GPU_TEXTURE_2D);
+
+	// Reject bitmaps that exceed maximum texture size
+	if (Bitmap.GetWidth() > F_GPU_MAX_TEXTURE_SIZE || Bitmap.GetHeight() > F_GPU_MAX_TEXTURE_SIZE)
+		return false;
+
+	m_Format = TranslateBitmapFormat(Bitmap);
+	m_Width = uint16(Bitmap.GetWidth());
+	m_Height = uint16(Bitmap.GetHeight());
+	m_Flags = bGenerateMips ? F_GPU_TEXTURE_FLAG_MIPMAPS : 0;
+
+	// Use bitmap data directly if it's persistent and no mipmaps are requested, otherwise duplicate the data
+	if (!bTemporaryBitmap && !bGenerateMips)
+	{
+		m_aData[0] = Bitmap.GetDataPtr();
+		m_bFreeData = false;
+	}
+	else
+	{
+		m_aData[0] = Bitmap.DuplicateData();
+		m_bFreeData = true;
+	}
+
+	// Generate mipmaps if requested
+	if (bGenerateMips)
+	{
+		const int nMipLevels = FGpuTexture::GetNumMipLevels(m_Width, m_Height, 0);
+		for (int i = 1; i < nMipLevels; i++)
+		{
+			FBitmap Mipmap;
+			Bitmap.GenerateMipmap(Mipmap, i);
+			m_aData[i] = Mipmap.DuplicateData();
+		}
+	}
+
 	return true;
 }
 
 // ----------------------------------------------------------------
-// Function:	Create
-// Description: N/A
+// Function:	LoadBitmapFile
+// Description:	N/A
 // ----------------------------------------------------------------
-bool FGpuTexture::Create(const FString& Filename, FGpuTextureFilter Filter, FGpuTextureWrap Wrap)
+bool FGpuTextureDesc::LoadBitmapFile(const FString& Filepath, bool bGenerateMips)
 {
-	auto Reader = g_LayeredFileSystem.Open(Filename);
-	if (!Reader)
+	FBitmap Bitmap;
+	if (!Bitmap.Read(Filepath))
 		return false;
 
-	FBitmap Bitmap;
-	if (Bitmap.Read(Reader))
-		return Create(Bitmap, Filter, Wrap);
-
-	return false;
+	return LoadBitmap(Bitmap, bGenerateMips, true);
 }
 
 // ----------------------------------------------------------------
-// Function:	Create
-// Description: N/A
+// Function:	Validate
+// Description:	N/A
 // ----------------------------------------------------------------
-void FGpuTexture::Create(int Width, int Height, const void* pData, FGpuTextureFormat Format, FGpuTextureFilter Filter, FGpuTextureWrap Wrap, int Flags)
+bool FGpuTextureDesc::Validate() const
 {
-	Destroy();
+	if (m_Width <= 0 || m_Height <= 0)
+		return false;
 
-	uint8* pDataCopy = nullptr;
-
-	if (pData)
+	// Type-specific validation
+	if (m_Type == F_GPU_TEXTURE_3D)
 	{
-		const int nBytes = Width * Height * GetFormatBytesPerPixel(Format);
-		pDataCopy = new uint8 [nBytes];
-		FMemory::Copy(pDataCopy, pData, nBytes);
+		if (m_Depth <= 0)
+			return false;
+	}
+	else if (m_Type == F_GPU_TEXTURE_CUBE)
+	{
+		if (m_Width != m_Height)
+			return false;
+		if (m_Depth != 0)
+			return false;
+	}
+	else if (m_Type == F_GPU_TEXTURE_2D_ARRAY)
+	{
+		if (m_Depth <= 0)
+			return false;
+	}
+	else // F_GPU_TEXTURE_2D
+	{
+		if (m_Depth != 0)
+			return false;
 	}
 
-	m_Width = uint16(Width);
-	m_Height = uint16(Height);
-	m_Flags = uint16(Flags);
-	m_Format = Format;
-	m_Filter = Filter;
-	m_Wrap = Wrap;
+	// Data is optional, if base level is absent all levels must be absent
+	if (m_aData[0] == nullptr)
+	{
+		for (int i = 1; i < F_GPU_MAX_MIP_LEVELS; i++)
+		{
+			if (m_aData[i] != nullptr)
+				return false;
+		}
+		return true;
+	}
 
-	m_pLocalData = pDataCopy;
+	// Base level is present
+	const bool bMipmaps = (m_Flags & F_GPU_TEXTURE_FLAG_MIPMAPS) != 0;
+	const int MipDepth = m_Type == F_GPU_TEXTURE_3D ? int(m_Depth) : 0;
+	const int nMipLevels = FGpuTexture::GetNumMipLevels(m_Width, m_Height, MipDepth);
+	const int nExpectedLevels = bMipmaps ? nMipLevels : 1;
+
+	for (int i = 0; i < F_GPU_MAX_MIP_LEVELS; i++)
+	{
+		const bool bExpected = i < nExpectedLevels;
+		const bool bPresent = m_aData[i] != nullptr;
+		if (bExpected != bPresent)
+			return false;
+	}
+
+	return true;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ----------------------------------------------------------------
+// Function:	FGpuTexture
+// Description:	Initialize from a descriptor
+// ----------------------------------------------------------------
+FGpuTexture::FGpuTexture(const FGpuTextureDesc& Desc)
+{
+	m_Type = Desc.m_Type;
+	m_Format = Desc.m_Format;
+	m_Width = Desc.m_Width;
+	m_Height = Desc.m_Height;
+	m_Depth = Desc.m_Depth;
+	m_Flags = Desc.m_Flags;
 }
 
 // ----------------------------------------------------------------
-// Function:	Destroy
-// Description: N/A
+// Function:	GetNumMipLevels
+// Description:	N/A
 // ----------------------------------------------------------------
-void FGpuTexture::Destroy()
+int FGpuTexture::GetNumMipLevels(int Width, int Height, int Depth)
 {
-	delete [] m_pLocalData.exchange(nullptr);
-	delete m_pApiResource.exchange(nullptr);
-}
-
-// ----------------------------------------------------------------
-// Function:	FetchTexel
-// Description: N/A
-// ----------------------------------------------------------------
-vec3 FGpuTexture::FetchTexel(fp32 u, fp32 v) const
-{
-	F_ASSERT(m_pLocalData != nullptr);
-	F_ASSERT(m_Format == F_GPU_TEXTURE_FORMAT_RGBA8);
-
-	const uint x = FClamp(int(u * m_Width + 0.5f), 0, m_Width - 1);
-	const uint y = FClamp(int(v * m_Height + 0.5f), 0, m_Height - 1);
-	const uint8* pTexels = (uint8*)m_pLocalData.load();
-	pTexels += 4 * (y*m_Height + x);
-
-	return vec3(pTexels[0], pTexels[1], pTexels[2]) * (1.0f / 255.0f);
+	F_ASSERT(Width > 0 && Height > 0 && Depth >= 0);
+	return 1 + FMath::Log2(uint32(FMax3(Width, Height, Depth)));
 }
 
 // ----------------------------------------------------------------
 // Function:	GetFormatBytesPerPixel
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
-int FGpuTexture::GetFormatBytesPerPixel(FGpuTextureFormat Fmt)
+int FGpuTexture::GetFormatBytesPerPixel(FGpuTextureFormat Format)
 {
-	switch (Fmt)
+	switch (Format)
 	{
 		case F_GPU_TEXTURE_FORMAT_R8:				return 1;
 		case F_GPU_TEXTURE_FORMAT_RGB8:				return 3;
@@ -149,11 +203,15 @@ int FGpuTexture::GetFormatBytesPerPixel(FGpuTextureFormat Fmt)
 		case F_GPU_TEXTURE_FORMAT_RGB10_A2:			return 4;
 		case F_GPU_TEXTURE_FORMAT_SRGB8:			return 3;
 		case F_GPU_TEXTURE_FORMAT_SRGB8_A8:			return 4;
-		case F_GPU_TEXTURE_FORMAT_R16F:				return 4;
+		case F_GPU_TEXTURE_FORMAT_R16F:				return 2;
 		case F_GPU_TEXTURE_FORMAT_R32F:				return 4;
-		case F_GPU_TEXTURE_FORMAT_RGB16F:			return 3*4;
-		case F_GPU_TEXTURE_FORMAT_RGBA16F:			return 4*4;
-		case F_GPU_TEXTURE_FORMAT_R11F_G11F_B10F:	return 3*4;
+		case F_GPU_TEXTURE_FORMAT_RGB16F:			return 3*2;
+		case F_GPU_TEXTURE_FORMAT_RGBA16F:			return 4*2;
+		case F_GPU_TEXTURE_FORMAT_R11F_G11F_B10F:	return 4;
+		case F_GPU_TEXTURE_FORMAT_RG8:				return 2;
+		case F_GPU_TEXTURE_FORMAT_RG16F:			return 2*2;
+		case F_GPU_TEXTURE_FORMAT_RGBA32F:			return 4*4;
+		case F_GPU_TEXTURE_FORMAT_R32UI:			return 4;
 		case F_GPU_TEXTURE_FORMAT_Z16:				return 2;
 		case F_GPU_TEXTURE_FORMAT_Z24:				return 3;
 		case F_GPU_TEXTURE_FORMAT_Z32:				return 4;
@@ -162,24 +220,4 @@ int FGpuTexture::GetFormatBytesPerPixel(FGpuTextureFormat Fmt)
 
 	F_BREAKPOINT;
 	return 0;
-}
-
-// ----------------------------------------------------------------
-// Function:	NewSharedPtr
-// Description: N/A
-// ----------------------------------------------------------------
-FSharedPtr<FGpuTexture> FGpuTexture::NewSharedPtr()
-{
-	FSharedPtr<FGpuTexture> Shared(new FGpuTexture, FGpuResourceDeleter());
-	Shared->ClassConstruct(Shared);
-	return Shared;
-}
-
-// ----------------------------------------------------------------
-// Function:	NewUniquePtr
-// Description: N/A
-// ----------------------------------------------------------------
-FUniquePtr<FGpuTexture, FGpuResourceDeleter> FGpuTexture::NewUniquePtr()
-{
-	return FGpuTextureUniquePtr(new FGpuTexture);
 }

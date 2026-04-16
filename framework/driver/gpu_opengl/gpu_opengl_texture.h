@@ -1,0 +1,43 @@
+// ----------------------------------------------------------------
+// File: gpu_opengl_texture.h
+//
+// Copyright (C) Marcus Buretorp
+// ----------------------------------------------------------------
+
+#pragma once
+
+#include <framework/graphics/gpu/gpu_texture.h>
+#include "gpu_opengl_translation.h"
+
+class FGpuContext_OpenGL;
+
+// ----------------------------------------------------------------
+// Class:		FGpuTexture_OpenGL
+// Description:	N/A
+// ----------------------------------------------------------------
+class FGpuTexture_OpenGL : public FGpuTexture
+{
+public:
+	FGpuTexture_OpenGL(FGpuContext_OpenGL* pContext, const FGpuTextureDesc& Desc);
+	virtual ~FGpuTexture_OpenGL();
+
+	// Enqueue for deletion
+	virtual void Release() override final;
+
+	// Create the GL texture object (must be called on the GL thread)
+	void Realize();
+	// Update texture data for a specific mip level and layer
+	void UpdateData(const void* pData, int MipLevel, int Layer);
+
+	// Returns the GL texture handle
+	GLuint GetTextureGL() const { return m_hTextureGL; }
+	// Returns the GL texture target
+	GLenum GetTargetGL() const { return m_TargetGL; }
+
+private:
+	GLuint m_hTextureGL = 0;
+	GLenum m_TargetGL = GL_TEXTURE_2D;
+
+	FGpuContext_OpenGL* m_pContext;
+	uint8* m_aInitialData[F_GPU_MAX_MIP_LEVELS] = {};
+};

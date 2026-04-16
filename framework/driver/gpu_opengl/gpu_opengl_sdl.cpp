@@ -4,34 +4,28 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
-#if defined F_PLATFORM_WINDOWS
-#	include <framework/driver/base_win/windows_h_pre.h>
-#endif
 #include <SDL3/SDL.h>
-#include <SDL3/SDL_opengl.h>
-#if defined F_PLATFORM_WINDOWS
-#	include <framework/driver/base_win/windows_h_post.h>
-#endif
-
+#include <glad/gl.h>
 #include <framework/base/debug/profile.h>
 #include <framework/base/system/system.h>
-#include <framework/driver/gpu_opengl/gpu_opengl.h>
+#include <framework/driver/gpu_opengl/gpu_opengl_context.h>
 #include <framework/driver/app_sdl/window_sdl.h>
 
 // ----------------------------------------------------------------
 // Class:		FGpuContext_OpenGL_SDL
-// Description: OpenGL with SDL context handling
+// Description:	OpenGL with SDL context handling
 // ----------------------------------------------------------------
 class FGpuContext_OpenGL_SDL : public FGpuContext_OpenGL
 {
 	F_CLASS_DECLARE(FGpuContext_OpenGL_SDL, FGpuContext_OpenGL);
 
 public:
-	virtual bool Create(FWindow*, const FWindowGpuContextInfo&) override;
-	virtual void Destroy() override;
-	virtual void Activate() override;
-	virtual void Deactivate() override;
-	virtual void PageFlip() override;
+	virtual bool Create(FWindow*, const FWindowGpuContextInfo&) override final;
+	virtual void Destroy() override final;
+	virtual void Activate() override final;
+	virtual void Deactivate() override final;
+	virtual void PageFlip() override final;
+	virtual void SetSwapInterval(FGpuSwapInterval Interval) override final;
 
 private:
 	SDL_Window* m_pSDLWindow = nullptr;
@@ -40,28 +34,34 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	Create
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FGpuContext_OpenGL_SDL::Create(FWindow* pWindow, const FWindowGpuContextInfo& Info)
 {
-	F_ASSERT(m_Version > 0);
+	F_ASSERT(m_OpenGLVersion > 0);
 
-	const int MajorVersion = m_Version >> 4;
-	const int MinorVersion = m_Version & 0xF;
-
-	m_pSDLWindow = FSafeCast<FWindow_SDL>(pWindow)->m_pSDLWindow;
+	const int MajorVersion = m_OpenGLVersion / 100;
+	const int MinorVersion = (m_OpenGLVersion / 10) % 10;
 
 	int ContextFlags = SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG;
 	if (Info.m_bDebug)
 		ContextFlags |= SDL_GL_CONTEXT_DEBUG_FLAG;
 
+	if (Info.m_pShareContext)
+	{
+		Info.m_pShareContext->Activate();
+		m_ShaderRegistry = FSafeCast<FGpuContext_OpenGL_SDL>(Info.m_pShareContext)->m_ShaderRegistry;
+	}
+
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, MajorVersion);
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, MinorVersion);
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, ContextFlags);
-	SDL_GL_SetAttribute(SDL_GL_SHARE_WITH_CURRENT_CONTEXT, Info.m_bShare);
+	SDL_GL_SetAttribute(SDL_GL_SHARE_WITH_CURRENT_CONTEXT, Info.m_pShareContext != nullptr);
 
+	m_pSDLWindow = FSafeCast<FWindow_SDL>(pWindow)->m_pSDLWindow;
 	m_pSDLGLContext = SDL_GL_CreateContext(m_pSDLWindow);
+
 	if (m_pSDLGLContext == nullptr)
 	{
 		const FString ErrorMessage = FStringFormat(
@@ -78,14 +78,21 @@ bool FGpuContext_OpenGL_SDL::Create(FWindow* pWindow, const FWindowGpuContextInf
 		return false;
 	}
 
-	SDL_GL_SetSwapInterval(Info.m_SwapInterval);
+	SDL_GL_MakeCurrent(m_pSDLWindow, m_pSDLGLContext);
+	SetSwapInterval(Info.m_SwapInterval);
+
+	if (!gladLoadGL(SDL_GL_GetProcAddress))
+	{
+		FLog::Error("[OpenGLDrv] gladLoadGL failed");
+		return false;
+	}
 
 	return LSuperClass::Create(pWindow, Info);
 }
 
 // ----------------------------------------------------------------
 // Function:	Destroy
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FGpuContext_OpenGL_SDL::Destroy()
 {
@@ -100,7 +107,7 @@ void FGpuContext_OpenGL_SDL::Destroy()
 
 // ----------------------------------------------------------------
 // Function:	Activate
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FGpuContext_OpenGL_SDL::Activate()
 {
@@ -110,16 +117,17 @@ void FGpuContext_OpenGL_SDL::Activate()
 
 // ----------------------------------------------------------------
 // Function:	Deactivate
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FGpuContext_OpenGL_SDL::Deactivate()
 {
-	SDL_GL_MakeCurrent(m_pSDLWindow, nullptr);
+	if (SDL_GL_GetCurrentContext() == m_pSDLGLContext)
+		SDL_GL_MakeCurrent(m_pSDLWindow, nullptr);
 }
 
 // ----------------------------------------------------------------
 // Function:	PageFlip
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FGpuContext_OpenGL_SDL::PageFlip()
 {
@@ -132,11 +140,39 @@ void FGpuContext_OpenGL_SDL::PageFlip()
 	LSuperClass::PageFlip();
 }
 
+// ----------------------------------------------------------------
+// Function:	SetSwapInterval
+// Description:	N/A
+// ----------------------------------------------------------------
+void FGpuContext_OpenGL_SDL::SetSwapInterval(FGpuSwapInterval Interval)
+{
+	m_SwapInterval = Interval;
+
+	int SDLInterval = 1;
+	switch (Interval)
+	{
+		case FGpuSwapInterval::VSYNC:
+			SDLInterval = 1;
+			break;
+		case FGpuSwapInterval::IMMEDIATE:
+			SDLInterval = 0;
+			break;
+		case FGpuSwapInterval::MAILBOX:
+			SDLInterval = -1;
+			break;
+		default:
+			F_ASSERT_MSG(false, "Invalid swap interval");
+			break;
+	}
+
+	SDL_GL_SetSwapInterval(SDLInterval);
+}
+
 //////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
 // Class:		FGpuContext_OpenGL3_SDL
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FGpuContext_OpenGL3_SDL : public FGpuContext_OpenGL_SDL
 {
@@ -145,8 +181,7 @@ class FGpuContext_OpenGL3_SDL : public FGpuContext_OpenGL_SDL
 public:
 	FGpuContext_OpenGL3_SDL()
 	{
-		m_Version = 0x33;
-		m_ShadingLanguageVersion = "330";
+		m_OpenGLVersion = 330;
 	}
 };
 
@@ -156,7 +191,7 @@ F_CLASS_REGISTER_EX(FGpuContext_OpenGL3_SDL, "OpenGL3Drv");
 
 // ----------------------------------------------------------------
 // Class:		FGpuContext_OpenGL4_SDL
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FGpuContext_OpenGL4_SDL : public FGpuContext_OpenGL_SDL
 {
@@ -165,8 +200,7 @@ class FGpuContext_OpenGL4_SDL : public FGpuContext_OpenGL_SDL
 public:
 	FGpuContext_OpenGL4_SDL()
 	{
-		m_Version = 0x42;
-		m_ShadingLanguageVersion = "420";
+		m_OpenGLVersion = 460;
 	}
 };
 

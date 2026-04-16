@@ -5,28 +5,32 @@
 // ----------------------------------------------------------------
 
 #include "gpu_attribute.h"
-#include "gpu_buffer.h"
 
 // ----------------------------------------------------------------
-// Function:	FGpuAttrib
-// Description: N/A
+// Function:	ClearTextures
+// Description:	N/A
 // ----------------------------------------------------------------
-FGpuAttrib::FGpuAttrib()
+void FGpuAttrib::ClearTextures()
 {
-	SetDefault();
+	for (int i = F_GPU_MAX_TEXTURE_BINDINGS; i--;)
+	{
+		m_pTextures[i] = nullptr;
+		m_pSamplers[i] = nullptr;
+	}
 }
 
 // ----------------------------------------------------------------
-// Function:	~FGpuAttrib
-// Description: N/A
+// Function:	ClearScissorRect
+// Description:	N/A
 // ----------------------------------------------------------------
-FGpuAttrib::~FGpuAttrib()
+void FGpuAttrib::ClearScissorRect()
 {
+	m_ScissorRect = 0;
 }
 
 // ----------------------------------------------------------------
 // Function:	SetDefault
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FGpuAttrib::SetDefault()
 {
@@ -49,12 +53,56 @@ void FGpuAttrib::SetDefault()
 	m_VertexAttribUsageMask = 0xFF;
 
 	FMemory::Zero(m_pTextures, sizeof(m_pTextures));
-	FMemory::Zero(m_pProgramConstants, sizeof(m_pProgramConstants));
+	FMemory::Zero(m_pSamplers, sizeof(m_pSamplers));
+	FMemory::Zero(m_pStorageBuffers, sizeof(m_pStorageBuffers));
+	FMemory::Zero(m_ShaderConstants, sizeof(m_ShaderConstants));
+}
+
+// ----------------------------------------------------------------
+// Function:	SetProgram
+// Description:	N/A
+// ----------------------------------------------------------------
+void FGpuAttrib::SetProgram(const FStringHash& Name, uint32 Combination)
+{
+	m_Program = Name;
+	m_ProgramCombination = Combination;
+}
+
+// ----------------------------------------------------------------
+// Function:	SetShaderConstants
+// Description:	N/A
+// ----------------------------------------------------------------
+void FGpuAttrib::SetShaderConstants(int iBinding, const void* pData, uint32 Size)
+{
+	F_ASSERT_MSG(iBinding >= 0 && iBinding < F_GPU_MAX_CONSTANT_BINDINGS, "Index out of range");
+	m_ShaderConstants[iBinding].m_pData = pData;
+	m_ShaderConstants[iBinding].m_Size = Size;
+}
+
+// ----------------------------------------------------------------
+// Function:	SetTexture
+// Description:	N/A
+// ----------------------------------------------------------------
+void FGpuAttrib::SetTexture(int iBinding, const FGpuTexture* pTexture, const FGpuSampler* pSampler)
+{
+	F_ASSERT(iBinding >= 0 && iBinding < F_GPU_MAX_TEXTURE_BINDINGS);
+	m_pTextures[iBinding] = const_cast<FGpuTexture*>(pTexture);
+	m_pSamplers[iBinding] = const_cast<FGpuSampler*>(pSampler);
+}
+
+// ----------------------------------------------------------------
+// Function:	SetStorageBuffer
+// Description:	N/A
+// ----------------------------------------------------------------
+void FGpuAttrib::SetStorageBuffer(int iBinding, FGpuBuffer* pBuffer)
+{
+	F_ASSERT(iBinding >= 0 && iBinding < F_GPU_MAX_STORAGE_BINDINGS);
+	m_pStorageBuffers[iBinding] = pBuffer;
 }
 
 // ----------------------------------------------------------------
 // Function:	SetStencilTest
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FGpuAttrib::SetStencilTest(FGpuTest Test, int Ref, int Mask)
 {
@@ -64,7 +112,7 @@ void FGpuAttrib::SetStencilTest(FGpuTest Test, int Ref, int Mask)
 
 // ----------------------------------------------------------------
 // Function:	SetStencilTestBack
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FGpuAttrib::SetStencilTestBack(FGpuTest Test, int Ref, int Mask)
 {
@@ -73,7 +121,7 @@ void FGpuAttrib::SetStencilTestBack(FGpuTest Test, int Ref, int Mask)
 
 // ----------------------------------------------------------------
 // Function:	SetStencilTestFront
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FGpuAttrib::SetStencilTestFront(FGpuTest Test, int Ref, int Mask)
 {
@@ -82,7 +130,7 @@ void FGpuAttrib::SetStencilTestFront(FGpuTest Test, int Ref, int Mask)
 
 // ----------------------------------------------------------------
 // Function:	SetStencilOp
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FGpuAttrib::SetStencilOp(FGpuStencilOperation StencilFail, FGpuStencilOperation ZFail, FGpuStencilOperation ZPass)
 {
@@ -92,7 +140,7 @@ void FGpuAttrib::SetStencilOp(FGpuStencilOperation StencilFail, FGpuStencilOpera
 
 // ----------------------------------------------------------------
 // Function:	SetStencilOpBack
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FGpuAttrib::SetStencilOpBack(FGpuStencilOperation StencilFail, FGpuStencilOperation ZFail, FGpuStencilOperation ZPass)
 {
@@ -101,7 +149,7 @@ void FGpuAttrib::SetStencilOpBack(FGpuStencilOperation StencilFail, FGpuStencilO
 
 // ----------------------------------------------------------------
 // Function:	SetStencilOpFront
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FGpuAttrib::SetStencilOpFront(FGpuStencilOperation StencilFail, FGpuStencilOperation ZFail, FGpuStencilOperation ZPass)
 {
@@ -109,68 +157,13 @@ void FGpuAttrib::SetStencilOpFront(FGpuStencilOperation StencilFail, FGpuStencil
 }
 
 // ----------------------------------------------------------------
-// Function:	SetProgram
-// Description: N/A
-// ----------------------------------------------------------------
-void FGpuAttrib::SetProgram(const FStringHash& Name, uint32 Combination)
-{
-	m_Program = Name;
-	m_ProgramCombination = Combination;
-}
-
-// ----------------------------------------------------------------
-// Function:	SetProgramConstants
-// Description: N/A
-// ----------------------------------------------------------------
-void FGpuAttrib::SetProgramConstants(int iBinding, FGpuBuffer* pBuffer)
-{
-	F_ASSERT(pBuffer->m_Type == F_GPU_BUFFER_CONSTANT);
-	F_ASSERT_MSG(iBinding >= 0 && iBinding < F_GPU_MAX_CONSTANTBINDINGS, "Index out of range");
-	m_pProgramConstants[iBinding] = pBuffer;
-}
-
-// ----------------------------------------------------------------
-// Function:	SetTexture
-// Description: N/A
-// ----------------------------------------------------------------
-void FGpuAttrib::SetTexture(int iBinding, const FGpuTexture* pTexture)
-{
-	F_ASSERT(iBinding >= 0 && iBinding < F_GPU_MAX_TEXTUREBINDINGS);
-	m_pTextures[iBinding] = const_cast<FGpuTexture*>(pTexture);
-}
-
-// ----------------------------------------------------------------
 // Function:	SetScissorRect
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FGpuAttrib::SetScissorRect(const ivec2& Min, const ivec2& Max)
 {
+	F_ASSERT(Min.x >= 0 && Min.y >= 0 && Max.x <= 0x3FFF && Max.y <= 0x3FFF);
 	F_ASSERT(Min.x <= Max.x && Min.y <= Max.y);
 
-	m_ScissorRect |= Max.y;
-	m_ScissorRect <<= 12;
-	m_ScissorRect |= Max.x;
-	m_ScissorRect <<= 12;
-	m_ScissorRect |= Min.y;
-	m_ScissorRect <<= 12;
-	m_ScissorRect |= Min.x;
-}
-
-// ----------------------------------------------------------------
-// Function:	ClearClipRect
-// Description: N/A
-// ----------------------------------------------------------------
-void FGpuAttrib::ClearClipRect()
-{
-	m_ScissorRect = 0;
-}
-
-// ----------------------------------------------------------------
-// Function:	ClearTextures
-// Description: N/A
-// ----------------------------------------------------------------
-void FGpuAttrib::ClearTextures()
-{
-	for (int i = F_GPU_MAX_TEXTUREBINDINGS; i--;)
-		m_pTextures[i] = 0;
+	m_ScissorRect = uint64(Min.x) | (uint64(Min.y) << 14) | (uint64(Max.x) << 28) | (uint64(Max.y) << 42);
 }

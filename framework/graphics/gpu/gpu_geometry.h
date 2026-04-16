@@ -6,27 +6,20 @@
 
 #pragma once
 
-#include <framework/base/types/uniqueptr.h>
 #include "gpu_types.h"
-#include "gpu_resource.h"
 
 class FGpuBuffer;
 
 // ----------------------------------------------------------------
 // Class:		FGpuGeometry
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
-class FGpuGeometry : public FGpuResource
+class FGpuGeometry
 {
-	F_CLASS_DECLARE(FGpuGeometry, FGpuResource);
-	F_ALLOW_PLACEMENT_NEW();
-
-	FGpuGeometry();
-
 public:
 	struct LVertexAttrib
 	{
-		uint32 m_ByteOffset;
+		uint32 m_Offset;
 		uint32 m_nComponents : 8;
 		uint32 m_DataType : 8;
 		uint32 m_bNormalize : 1;
@@ -35,6 +28,7 @@ public:
 	};
 	static_assert(sizeof(LVertexAttrib) == 8);
 
+	FGpuGeometry();
 	~FGpuGeometry();
 
 	// Set geometry and primitive topology
@@ -51,32 +45,39 @@ public:
 	// Returns pointer to vertex buffer
 	FGpuBuffer* GetVertexBuffer() { return m_pVB; }
 	// Returns pointer to index buffer
-	const FGpuBuffer* GetIndexBuffer() const { return m_pIB; }
+	FGpuBuffer* GetIndexBuffer() const { return m_pIB; }
 	// Returns pointer to vertex buffer
-	const FGpuBuffer* GetVertexBuffer() const { return m_pVB; }
+	FGpuBuffer* GetVertexBuffer() const { return m_pVB; }
+	// Returns the primitive topology
+	FGpuPrimitive GetPrimitive() const { return m_Primitive; }
+	// Returns the first element index
+	uint32 GetFirst() const { return m_iFirst; }
+	// Returns the element count
+	uint32 GetCount() const { return m_nCount; }
+	// Returns the vertex buffer stride in bytes
+	uint16 GetStride() const { return m_Stride; }
+	// Returns a pointer to the full vertex attribute array
+	const LVertexAttrib* GetVertexAttribs() const { return m_VertexAttribs; }
+	// Returns the vertex attribute at the specified index
+	const LVertexAttrib& GetVertexAttrib(int iAttrib) const { return m_VertexAttribs[iAttrib]; }
 	// Returns true if this geometry structure is empty
 	bool IsEmpty() const { return m_nCount == 0; }
 
-	// Creates a new instance
-	static FGpuGeometry* New() { return new FGpuGeometry; }
-	// Creates a new instance
-	static FGpuGeometry* PlacementNew(void* pPtr);
-	// Creates a new shared pointer instance
-	static FSharedPtr<FGpuGeometry> NewSharedPtr();
-	// Creates a new unique pointer instance
-	static FUniquePtr<FGpuGeometry, FGpuResourceDeleter> NewUniquePtr();
-
-public:
+private:
+	// Primitive to render
 	FGpuPrimitive m_Primitive;
-
-	FGpuBuffer* m_pIB; // Index buffer
-	FGpuBuffer* m_pVB; // Vertex buffer
-
-	LVertexAttrib m_VertexAttribs[F_GPU_MAX_VATTRIB];
+	// Index buffer
+	FGpuBuffer* m_pIB;
+	// Vertex buffer
+	FGpuBuffer* m_pVB;
+	// Vertex attributes
+	LVertexAttrib m_VertexAttribs[F_GPU_MAX_VERTEX_ATTRIBS];
+	// First element index
 	uint32 m_iFirst;
+	// Element count
 	uint32 m_nCount;
+	// Vertex buffer stride in bytes
 	uint16 m_Stride;
+	// Whether to free the vertex and index buffers when this geometry is destroyed
 	bool m_bFreeBuffers;
 };
-
-typedef FUniquePtr<FGpuGeometry, FGpuResourceDeleter> FGpuGeometryUniquePtr;

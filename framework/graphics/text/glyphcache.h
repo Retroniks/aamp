@@ -13,6 +13,7 @@
 #include <framework/graphics/util/atlaspacker.h>
 
 class FFont;
+class FGpuContext;
 struct FGlyph;
 
 // ----------------------------------------------------------------
@@ -38,7 +39,7 @@ struct FCachedGlyph
 
 // ----------------------------------------------------------------
 // Class:		FGlyphCache
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FGlyphCache
 {
@@ -51,7 +52,7 @@ public:
 	~FGlyphCache();
 
 	// Create glyph cache. Width and Height must be power-of-two
-	void Create(int Width, int Height);
+	void Create(FGpuContext* pContext, int Width, int Height);
 	// Cache a glyph return a reference to it
 	const FCachedGlyph& CacheGlyph(const FFont* pFont, uint32 Char);
 	// Rebuilds the texture if needed
@@ -64,6 +65,8 @@ private:
 	bool RepackAllGlyphs(uint64 LoadedKey, const FGlyph& LoadedGlyph);
 
 private:
+	// GPU context for texture creation
+	FGpuContext* m_pContext;
 	// True if m_Texture needs to be updated
 	bool m_bStale;
 	// Current local frame number
@@ -73,7 +76,7 @@ private:
 	// All cached glyphs
 	LGlyphMap m_Glyphs;
 	// Texture version of m_Bitmap
-	FGpuTextureUniquePtr m_Texture;
+	FUniquePtr<FGpuTexture> m_Texture;
 	// Glyph packer
 	FUniquePtr<FAtlasPacker> m_Packer;
 };

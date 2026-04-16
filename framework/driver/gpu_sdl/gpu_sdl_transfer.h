@@ -1,0 +1,49 @@
+// ----------------------------------------------------------------
+// File: gpu_sdl_transfer.h
+//
+// Copyright (C) Marcus Buretorp
+// ----------------------------------------------------------------
+
+#pragma once
+
+#include <SDL3/SDL.h>
+#include <framework/base/container/array.h>
+#include <framework/base/container/uniquearray.h>
+#include <framework/graphics/gpu/gpu_transfer.h>
+
+class FGpuBuffer;
+class FGpuTexture_SDL;
+
+// ----------------------------------------------------------------
+// Class:		FGpuTransferManager_SDL
+// Description:	N/A
+// ----------------------------------------------------------------
+class FGpuTransferManager_SDL : public FGpuTransferManager
+{
+	struct LQueuedBufferUpload
+	{
+		SDL_GPUTransferBuffer* m_pTransferBuffer;
+		SDL_GPUBuffer* m_pDest;
+		uint32 m_Offset;
+		uint32 m_Size;
+		bool m_bCycle;
+	};
+
+public:
+	FGpuTransferManager_SDL(SDL_GPUDevice* pDevice) : m_pSDLDevice(pDevice) { }
+
+	// Queue a CPU -> GPU buffer copy for the next flush
+	virtual void UploadBufferData(FGpuBuffer* pDest, const void* pData, size_t Size, size_t Offset, bool bCycleGpuBuffer) override final;
+	// Stage a CPU -> GPU texture upload for the next flush
+	virtual void UploadTextureData(FGpuTexture* pDest, const void* pData, int nMipLevel, int Layer) override final;
+
+	// Register a texture that already has pending staged uploads (used by CreateTexture)
+	void RegisterPendingTexture(FGpuTexture_SDL* pTexture);
+	// Emit all pending buffer and texture copies through SDL copy passes
+	void FlushQueuedUploads(SDL_GPUCommandBuffer* pSDLCommandBuffer);
+
+private:
+	SDL_GPUDevice* m_pSDLDevice;
+	FArray<LQueuedBufferUpload> m_QueuedBufferUploads;
+	FUniqueArray<FGpuTexture_SDL*> m_PendingTextureUploads;
+};

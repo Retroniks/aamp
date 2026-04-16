@@ -6,81 +6,97 @@
 
 #pragma once
 
-#include <framework/base/class.h>
 #include <framework/base/math/vec2.h>
-#include <framework/base/math/vec3.h>
-#include <framework/base/types/color.h>
-#include <framework/base/types/uniqueptr.h>
-#include <framework/base/concurrency/atomic.h>
 #include "gpu_types.h"
 #include "gpu_resource.h"
 
-class FString;
 class FBitmap;
+class FString;
+
+// ----------------------------------------------------------------
+// Struct:		FGpuTextureDesc
+// Description:	Texture descriptor
+// ----------------------------------------------------------------
+struct FGpuTextureDesc
+{
+	FGpuTextureDesc() = default;
+	~FGpuTextureDesc();
+
+	// Utility function to load from bitmap, bTemporaryBitmap means the bitmap data will be copied otherwise referenced
+	bool LoadBitmap(const FBitmap& Bitmap, bool bGenerateMips, bool bTemporaryBitmap = true);
+	// Utility function to load from bitmap file
+	bool LoadBitmapFile(const FString& Filepath, bool bGenerateMips);
+	// Validate texture descriptor, returns true if valid
+	bool Validate() const;
+
+	// Texture type
+	FGpuTextureType m_Type = F_GPU_TEXTURE_2D;
+	// Texture format
+	FGpuTextureFormat m_Format = F_GPU_TEXTURE_FORMAT_RGBA8;
+	// Initialization data for each mipmap. For cubemaps all 6 faces packed sequentially (+X,-X,+Y,-Y,+Z,-Z)
+	const void* m_aData[F_GPU_MAX_MIP_LEVELS] = {};
+	// Texture width
+	uint16 m_Width = 0;
+	// Texture height
+	uint16 m_Height = 0;
+	// Depth for 3D textures
+	uint16 m_Depth = 0;
+	// Texture flags (FGpuTextureFlag)
+	uint16 m_Flags = 0;
+	// Free data on destruction
+	bool m_bFreeData = false;
+};
 
 // ----------------------------------------------------------------
 // Class:		FGpuTexture
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
-class FGpuTexture : public FGpuResource
+class FGpuTexture : public FGpuNativeResource
 {
-	F_CLASS_DECLARE(FGpuTexture, FGpuResource);
-
-	FGpuTexture();
-
 public:
-	virtual ~FGpuTexture();
-
-	// Creates a color texture
-	bool Create(const FBitmap&, FGpuTextureFilter, FGpuTextureWrap);
-	// Creates a color texture from file
-	bool Create(const FString& Filename, FGpuTextureFilter, FGpuTextureWrap);
-	// Creates a texture
-	void Create(int Width, int Height, const void* pData, FGpuTextureFormat, FGpuTextureFilter, FGpuTextureWrap, int Flags = 0);
-	// Destroys texture
-	void Destroy();
-
+	// Returns texture type
+	FGpuTextureType GetType() const { return m_Type; }
 	// Returns texture width
-	int GetWidth(int iMipmap = 0) const { return m_Width >> iMipmap; }
+	int GetWidth() const { return m_Width; }
 	// Returns texture height
-	int GetHeight(int iMipmap = 0) const { return m_Height >> iMipmap; }
+	int GetHeight() const { return m_Height; }
+	// Returns texture width at a specific mip level, clamped to minimum 1
+	int GetMipWidth(int MipLevel = 0) const { return FMax(1, int(m_Width) >> MipLevel); }
+	// Returns texture height at a specific mip level, clamped to minimum 1
+	int GetMipHeight(int MipLevel = 0) const { return FMax(1, int(m_Height) >> MipLevel); }
+	// Returns texture depth
+	int GetDepth() const { return m_Depth; }
 	// Returns texture dimensions
-	ivec2 GetDimensions(int iMipmap = 0) const { return ivec2(GetWidth(iMipmap), GetHeight(iMipmap)); }
+	ivec2 GetDimensions() const { return ivec2(GetWidth(), GetHeight()); }
+	// Returns texture dimensions at a specific mip level, clamped to minimum 1x1
+	ivec2 GetMipDimensions(int MipLevel) const { return ivec2(GetMipWidth(MipLevel), GetMipHeight(MipLevel)); }
+	// Returns texture format
+	FGpuTextureFormat GetFormat() const { return m_Format; }
 	// Returns true if this is a depth texture
 	bool IsDepthTexture() const { return (m_Format & F_GPU_TEXTURE_BIT_ZFMT) != 0; }
-	// Returns true if texture has mipmap filtering enabled
-	bool HasMipmapFilter() const { return (m_Filter & F_GPU_TEXTURE_BIT_MIPMAP) != 0; }
-	// Returns true if texture has bilinear filtering enabled
-	bool HasBilinearFilter() const { return m_Filter == F_GPU_TEXTURE_FILTER_BILINEAR || m_Filter == F_GPU_TEXTURE_FILTER_BILINEAR_MIPMAP; }
+	// Returns true if texture has mipmap levels allocated
+	bool HasMipmaps() const { return (m_Flags & F_GPU_TEXTURE_FLAG_MIPMAPS) != 0; }
 
-	// Sets the linear average color
-	void SetLinearAverage(const FColor128f& LinearAverage) { m_LinearAverage = LinearAverage; }
-	// Returns the linear average color (if calculated)
-	FColor128f GetLinearAverage() const { return m_LinearAverage; }
-	// For fetching a texel on the CPU. This will not work if the texture have been used for rendering
-	vec3 FetchTexel(fp32 u, fp32 v) const;
-
-	// Creates a new instance
-	static FGpuTexture* New() { return new FGpuTexture; }
-	// Creates a new shared pointer instance
-	static FSharedPtr<FGpuTexture> NewSharedPtr();
-	// Creates a new unique pointer instance
-	static FUniquePtr<FGpuTexture, FGpuResourceDeleter> NewUniquePtr();
-
+	// Returns the number of mip levels for a texture of the given dimensions
+	static int GetNumMipLevels(int Width, int Height, int Depth);
 	// Returns the number of bytes per texel of specific color format
 	static int GetFormatBytesPerPixel(FGpuTextureFormat);
 
-public:
-	std::atomic<uint8*> m_pLocalData = nullptr;
+protected:
+	// Only the GPU context can create textures
+	FGpuTexture() = default;
+	FGpuTexture(const FGpuTextureDesc& Desc);
 
-	FColor128f m_LinearAverage;
-	uint16 m_Width;
-	uint16 m_Height;
-	uint16 m_Flags;
-
-	FGpuTextureFormat m_Format : 16;
-	FGpuTextureFilter m_Filter : 8;
-	FGpuTextureWrap m_Wrap : 8;
+	// Texture type
+	FGpuTextureType m_Type = F_GPU_TEXTURE_2D;
+	// Texture format
+	FGpuTextureFormat m_Format = F_GPU_TEXTURE_FORMAT_RGBA8;
+	// Texture width
+	uint16 m_Width = 0;
+	// Texture height
+	uint16 m_Height = 0;
+	// Texture depth
+	uint16 m_Depth = 0;
+	// Texture flags (FGpuTextureFlag)
+	uint16 m_Flags = 0;
 };
-
-typedef FUniquePtr<FGpuTexture, FGpuResourceDeleter> FGpuTextureUniquePtr;

@@ -26,14 +26,15 @@ end
 -- -----------------------------------------------------------------
 -- Function:	DisableWarningsInDevelopmentDebug
 -- Description: These warnings can be annoying when commenting out
---				code in debugging purposes so disable them in dev configs
+--				code in debugging purposes so disable them in debug configs
 -- -----------------------------------------------------------------
 function DisableWarningsInDevelopmentDebug(settings)
-	if settings.compiler == "cl" or settings.compiler == "clang-cl" then
+	if settings.compiler == "cl" then
 		settings.cc.flags:Add("/wd4100")								-- disable "unreferenced parameter" in dev
 		settings.cc.flags:Add("/wd4189")								-- disable "local variable is initialized but not referenced" in dev
 	else
 		settings.cc.flags:Add("-Wno-unused-variable")					-- disable "unused variable" in dev
+		settings.cc.flags:Add("-Wno-unused-parameter")					-- disable "unused parameter" in dev
 	end
 end
 

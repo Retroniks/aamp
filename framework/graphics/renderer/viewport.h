@@ -24,18 +24,10 @@ class FViewport
 	};
 
 public:
-	enum LOrigin
-	{
-		ORIGIN_TOPLEFT,		// (0,0) is top-left
-		ORIGIN_NATIVE,		// (0,0) is native to the underlying graphics API
-	};
-
 	FViewport();
 	explicit FViewport(const ivec2& Dimensions);
 	explicit FViewport(const ivec2& Position, const ivec2& Dimensions);
 
-	// Set origin of position (0,0)
-	void SetOrigin(LOrigin Origin) { m_Origin = Origin; }
 	// Set view rectangle top-left position
 	void SetPosition(const ivec2& Position);
 	// Set view rectangle dimensions
@@ -70,8 +62,6 @@ public:
 	fp32 GetAspectRatioRcp() const { return m_AspectRatioRcp; }
 	// Returns current projection matrix
 	const mat4& GetProjectionMat() const { return m_ProjectionMat; }
-	// Returns the origin
-	LOrigin GetOrigin() const { return m_Origin; }
 
 private:
 	void SetDefault();
@@ -87,5 +77,4 @@ private:
 	fp32 m_AspectRatio;
 	fp32 m_AspectRatioRcp;
 	LProjection m_ProjectionType;
-	LOrigin m_Origin;
 };

@@ -11,12 +11,12 @@
 #include <framework/graphics/gpu/gpu_attribute.h>
 #include <framework/graphics/gpu/gpu_geometry.h>
 #include <framework/graphics/renderer/rendercontext.h>
-#include "commonprogramconstants.h"
+#include "commonshaderconstants.h"
 #include "debugrenderer.h"
 
 // ----------------------------------------------------------------
 // Function:	Clear
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FDebugRenderer::LWireArray::Clear()
 {
@@ -26,7 +26,7 @@ void FDebugRenderer::LWireArray::Clear()
 
 // ----------------------------------------------------------------
 // Function:	Submit
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FDebugRenderer::LWireArray::Submit(FRenderContext* pRC, int iPass, bool bZTest)
 {
@@ -42,9 +42,8 @@ void FDebugRenderer::LWireArray::Submit(FRenderContext* pRC, int iPass, bool bZT
 	const void* pVBData = pRC->Alloc(nVBBytes, m_Vertices.GetPtr());
 	const void* pCBData = pRC->Alloc(sizeof(mat4), &pRC->GetViewProjectionTransform());
 
-	FGpuBuffer* pIB = pRC->AllocBuffer(F_GPU_BUFFER_INDEX, nIBBytes, pIBData);
-	FGpuBuffer* pVB = pRC->AllocBuffer(F_GPU_BUFFER_VERTEX, nVBBytes, pVBData);
-	FGpuBuffer* pCB = pRC->AllocBuffer(F_GPU_BUFFER_CONSTANT, sizeof(mat4), pCBData);
+	FGpuBuffer* pIB = pRC->AllocBuffer(F_GPU_BUFFER_USAGE_INDEX, nIBBytes, pIBData);
+	FGpuBuffer* pVB = pRC->AllocBuffer(F_GPU_BUFFER_USAGE_VERTEX, nVBBytes, pVBData);
 	FGpuAttrib* pAttrib = pRC->AllocAttrib();
 	FGpuGeometry* pGeometry = pRC->AllocGeometry();
 
@@ -54,7 +53,7 @@ void FDebugRenderer::LWireArray::Submit(FRenderContext* pRC, int iPass, bool bZT
 
 	pAttrib->SetBlendMode(F_GPU_BLENDMODE_ALPHABLEND);
 	pAttrib->SetProgram("vertexcolor");
-	pAttrib->SetProgramConstants(0, pCB);
+	pAttrib->SetShaderConstants(0, pCBData, sizeof(mat4));
 
 	if (bZTest)
 	{
@@ -67,7 +66,7 @@ void FDebugRenderer::LWireArray::Submit(FRenderContext* pRC, int iPass, bool bZT
 		pAttrib->SetZWrite(false);
 	}
 
-	pRC->AddGeometry(iPass, 0, pAttrib, pGeometry);
+	pRC->RenderGeometry(iPass, 0, pAttrib, pGeometry);
 
 	// Clean up
 	Clear();
@@ -75,7 +74,7 @@ void FDebugRenderer::LWireArray::Submit(FRenderContext* pRC, int iPass, bool bZT
 
 // ----------------------------------------------------------------
 // Function:	AddWire
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FDebugRenderer::LWireArray::AddWire(const vec3& a, const vec3& b, const vec4& Color)
 {
@@ -95,7 +94,7 @@ void FDebugRenderer::LWireArray::AddWire(const vec3& a, const vec3& b, const vec
 
 // ----------------------------------------------------------------
 // Function:	Clear
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FDebugRenderer::LGeometryArray::Clear()
 {
@@ -104,7 +103,7 @@ void FDebugRenderer::LGeometryArray::Clear()
 
 // ----------------------------------------------------------------
 // Function:	Submit
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FDebugRenderer::LGeometryArray::Submit(FRenderContext* pRC, int iPass, bool bZTest)
 {
@@ -115,18 +114,17 @@ void FDebugRenderer::LGeometryArray::Submit(FRenderContext* pRC, int iPass, bool
 	{
 		const LEntry& Entry = m_Array[i];
 
-		FGpuProgramConstants_ConstantColor* pCBData = pRC->Alloc<FGpuProgramConstants_ConstantColor>();
+		FGpuShaderConstants_ConstantColor* pCBData = pRC->Alloc<FGpuShaderConstants_ConstantColor>();
 		pCBData->m_ProjMat = pRC->GetViewProjectionTransform() * Entry.m_Transform;
 		pCBData->m_Color = Entry.m_Color;
 
-		FGpuBuffer* pCB = pRC->AllocBuffer(F_GPU_BUFFER_CONSTANT, sizeof(FGpuProgramConstants_ConstantColor), pCBData);
 		FGpuAttrib* pAttrib = pRC->AllocAttrib();
 
 		pAttrib->SetFaceCull(F_GPU_CULL_NONE);
 		pAttrib->SetBlendMode(F_GPU_BLENDMODE_ALPHABLEND);
 		pAttrib->SetRasterMode(F_GPU_RASTERMODE_WIRE);
 		pAttrib->SetProgram("constantcolor");
-		pAttrib->SetProgramConstants(0, pCB);
+		pAttrib->SetShaderConstants(0, pCBData, sizeof(FGpuShaderConstants_ConstantColor));
 		pAttrib->SetVertexAttribUsageMask(F_GPU_VATTRIB_BIT_POSITION);
 
 		if (bZTest)
@@ -140,7 +138,7 @@ void FDebugRenderer::LGeometryArray::Submit(FRenderContext* pRC, int iPass, bool
 			pAttrib->SetZWrite(false);
 		}
 
-		pRC->AddGeometry(iPass, 0, pAttrib, Entry.m_pGeometry);
+		pRC->RenderGeometry(iPass, 0, pAttrib, Entry.m_pGeometry);
 	}
 
 	// Clean up
@@ -149,7 +147,7 @@ void FDebugRenderer::LGeometryArray::Submit(FRenderContext* pRC, int iPass, bool
 
 // ----------------------------------------------------------------
 // Function:	AddGeometry
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FDebugRenderer::LGeometryArray::AddGeometry(const mat4& Transform, const FGpuGeometry& Geometry, const vec4& Color)
 {
@@ -160,7 +158,7 @@ void FDebugRenderer::LGeometryArray::AddGeometry(const mat4& Transform, const FG
 
 // ----------------------------------------------------------------
 // Function:	Submit
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FDebugRenderer::Submit(FRenderContext* pRC, int iPass)
 {
@@ -174,7 +172,7 @@ void FDebugRenderer::Submit(FRenderContext* pRC, int iPass)
 
 // ----------------------------------------------------------------
 // Function:	RenderWire
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FDebugRenderer::RenderWire(const vec3& a, const vec3& b, const FColor32& Color, bool bZTest)
 {
@@ -188,7 +186,7 @@ void FDebugRenderer::RenderWire(const vec3& a, const vec3& b, const FColor32& Co
 
 // ----------------------------------------------------------------
 // Function:	RenderVector
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FDebugRenderer::RenderVector(const vec3& Positon, const vec3& Direction, const FColor32& Color, bool bZTest /*= true*/)
 {
@@ -211,7 +209,7 @@ void FDebugRenderer::RenderVector(const vec3& Positon, const vec3& Direction, co
 
 // ----------------------------------------------------------------
 // Function:	RenderBasis
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FDebugRenderer::RenderBasis(const mat4& M, fp32 Size, bool bZTest)
 {
@@ -227,7 +225,7 @@ void FDebugRenderer::RenderBasis(const mat4& M, fp32 Size, bool bZTest)
 
 // ----------------------------------------------------------------
 // Function:	RenderCircle
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FDebugRenderer::RenderCircle(const mat4& M, fp32 Radius, int Sides, const FColor32& Color, bool bZTest)
 {
@@ -247,7 +245,7 @@ void FDebugRenderer::RenderCircle(const mat4& M, fp32 Radius, int Sides, const F
 
 // ----------------------------------------------------------------
 // Function:	RenderSphere
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FDebugRenderer::RenderSphere(const mat4& M, fp32 Radius, int Sides, const FColor32& Color, bool bZTest)
 {
@@ -259,7 +257,7 @@ void FDebugRenderer::RenderSphere(const mat4& M, fp32 Radius, int Sides, const F
 
 // ----------------------------------------------------------------
 // Function:	RenderBoundBox
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FDebugRenderer::RenderBoundBox(const FBoundBox& BoundBox, const FColor32& Color, bool bZTest)
 {
@@ -284,7 +282,7 @@ void FDebugRenderer::RenderBoundBox(const FBoundBox& BoundBox, const FColor32& C
 
 // ----------------------------------------------------------------
 // Function:	RenderWireGeometry
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 void FDebugRenderer::RenderWireGeometry(const mat4& Transform, const FGpuGeometry& Geometry, const FColor32& Color, bool bZTest)
 {

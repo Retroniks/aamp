@@ -10,70 +10,81 @@
 #include "gpu_types.h"
 
 class FGpuAttrib;
+class FGpuBuffer;
 class FGpuGeometry;
 class FGpuFramebuffer;
+class FGpuTexture;
+class FGpuTransferBuffer;
 
 // Command types
-enum FGpuCommandType
+enum FGpuCommandType : uint8
 {
 	F_GPU_COMMAND_CHAIN,			// Chain of commands
-	F_GPU_COMMAND_CLEAR,			// Clear buffers
-	F_GPU_COMMAND_GEOMETRY,			// Push geometry
-	F_GPU_COMMAND_FRAMEBUFFER,		// Switch framebuffer
-	F_GPU_COMMAND_PAGEFLIP,			// Page flip
+
+	F_GPU_COMMAND_BEGIN_RENDER,		// Begin render to a framebuffer or backbuffer
+	F_GPU_COMMAND_RENDER_GEOMETRY,	// Render geometry
+	F_GPU_COMMAND_END_RENDER,		// End render
+
+	F_GPU_COMMAND_COPY_BUFFER,		// Copy between a transfer buffer and a GPU buffer
+
+	F_GPU_COMMAND_DISPATCH_COMPUTE,	// Dispatch compute shader
 };
 
 // ----------------------------------------------------------------
 // Class:		FGpuCommand
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FGpuCommand
 {
 public:
 	FGpuCommand() : m_pAttrib(nullptr), m_Viewport(0), m_Priority(0) { }
 
+	// Set command priority where lower means earlier execution
 	void SetPriority(int32 Priority) { m_Priority = Priority; }
+	// Set attributes
 	void SetAttrib(FGpuAttrib* pAttrib) { m_pAttrib = pAttrib; }
+	// Set the viewport
+	void SetViewport(uint16 X, uint16 Y, uint16 W, uint16 H) { m_ViewportX = X; m_ViewportY = Y; m_ViewportW = W; m_ViewportH = H; }
+	// Clear viewport
+	void ClearViewport() { m_Viewport = 0; }
 
 	// Attributes, can be null
 	FGpuAttrib const* m_pAttrib;
-	// Viewport <x,y,w,h> 15-bit each, 4-bits for flags
+	// Packed viewport
 	union
 	{
 		uint64 m_Viewport;
 		struct
 		{
-			uint32 m_ViewportX : 15;
-			uint32 m_ViewportY : 15;
-			uint32 m_ViewportW : 15;
-			uint32 m_ViewportH : 15;
-			uint32 m_ViewportOriginTopLeft : 1;
-			uint32 m_ViewportUnsued : 3;
+			uint16 m_ViewportX;
+			uint16 m_ViewportY;
+			uint16 m_ViewportW;
+			uint16 m_ViewportH;
 		};
 	};
 	// Priority
 	int32 m_Priority;
-	// Command id
-	FGpuCommandType m_Type : 4;
+	// Command type
+	FGpuCommandType m_Type;
 };
 
 // ----------------------------------------------------------------
 // Class:		FGpuCommand_Chain
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FGpuCommand_Chain : public FGpuCommand
 {
 public:
 	FGpuCommand_Chain() { m_Type = F_GPU_COMMAND_CHAIN; }
 
-	void Add(FGpuCommand* pCmd)
+	void Add(const FGpuCommand* pCmd)
 	{
 		F_ASSERT_MSG(m_nCommands < m_nMaxCommands, "Command chain overrun");
 		m_ppCommands[m_nCommands++] = pCmd;
 	}
 
 	// Pointer to command list
-	FGpuCommand** m_ppCommands;
+	FGpuCommand const** m_ppCommands;
 	// Maximum number of commands that can be hold
 	uint16 m_nMaxCommands;
 	// Current number of commands
@@ -81,13 +92,19 @@ public:
 };
 
 // ----------------------------------------------------------------
-// Class:		FGpuCommand_Clear
-// Description: N/A
+// Class:		FGpuCommand_BeginRender
+// Description:	N/A
 // ----------------------------------------------------------------
-class FGpuCommand_Clear : public FGpuCommand
+class FGpuCommand_BeginRender : public FGpuCommand
 {
 public:
-	FGpuCommand_Clear() : m_ClearFlags(0) { m_Type = F_GPU_COMMAND_CLEAR; }
+	FGpuCommand_BeginRender() { m_Type = F_GPU_COMMAND_BEGIN_RENDER; }
+
+	// Set framebuffer to switch to
+	void SetFramebuffer(const FGpuFramebuffer* pFramebuffer)
+	{
+		m_pFramebuffer = const_cast<FGpuFramebuffer*>(pFramebuffer);
+	}
 
 	// Enable color-buffer clear
 	void ClearColor(const FColor128f& ClearTo)
@@ -113,21 +130,28 @@ public:
 	// Clear color to clear to
 	FColor128f m_Color;
 	// Depth value to clear to
-	fp32 m_Depth;
+	fp32 m_Depth = 0.0f;
 	// Stencil value to clear to
-	uint8 m_Stencil;
+	uint8 m_Stencil = 0;
 	// What buffers to clear
-	uint8 m_ClearFlags;
+	uint8 m_ClearFlags = 0;
+
+	// Framebuffer to switch to
+	FGpuFramebuffer* m_pFramebuffer = nullptr;
+	// What mipmap level to render to (default 0)
+	uint8 m_ColorAttachmentMipLevel = 0;
+	// What layer to render to, cubemap face or 3D depth slice
+	uint8 m_ColorAttachmentLayer = 0;
 };
 
 // ----------------------------------------------------------------
 // Class:		FGpuCommand_Geometry
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FGpuCommand_Geometry : public FGpuCommand
 {
 public:
-	FGpuCommand_Geometry() : m_pGeometry(nullptr) { m_Type = F_GPU_COMMAND_GEOMETRY; }
+	FGpuCommand_Geometry() : m_pGeometry(nullptr) { m_Type = F_GPU_COMMAND_RENDER_GEOMETRY; }
 
 	// Set geometry
 	void SetGeometry(const FGpuGeometry* pGeometry) { m_pGeometry = pGeometry; }
@@ -136,32 +160,74 @@ public:
 
 	// Pointer to geometry
 	FGpuGeometry const* m_pGeometry;
+
+	// If non-null, draw arguments are read from this buffer instead of geometry
+	FGpuBuffer* m_pIndirectBuffer = nullptr;
+	// Byte offset into the indirect buffer
+	uint32 m_IndirectOffset = 0;
+	// Number of draw calls to issue (multi-draw indirect when > 1)
+	uint32 m_nDrawCount = 1;
+	// Number of instances to draw (1 = no instancing)
+	uint32 m_nInstances = 1;
+	// Index of the first instance
+	uint32 m_iFirstInstance = 0;
 };
 
 // ----------------------------------------------------------------
-// Class:		FGpuCommand_Framebuffer
-// Description: N/A
+// Class:		FGpuCommand_EndRender
+// Description:	N/A
 // ----------------------------------------------------------------
-class FGpuCommand_Framebuffer : public FGpuCommand
+class FGpuCommand_EndRender : public FGpuCommand
 {
 public:
-	FGpuCommand_Framebuffer() : m_pFramebuffer(nullptr), m_ColorAttachmentMipLevel(0) { m_Type = F_GPU_COMMAND_FRAMEBUFFER; }
-
-	// Set framebuffer to switch to
-	void SetFramebuffer(const FGpuFramebuffer* pFramebuffer) { m_pFramebuffer = const_cast<FGpuFramebuffer*>(pFramebuffer); }
-
-	// Framebuffer to switch to
-	FGpuFramebuffer* m_pFramebuffer;
-	// What mipmap level to render to (default 0)
-	uint8 m_ColorAttachmentMipLevel;
+	FGpuCommand_EndRender() { m_Type = F_GPU_COMMAND_END_RENDER; }
 };
 
 // ----------------------------------------------------------------
-// Class:		FGpuCommand_PageFlip
-// Description: N/A
+// Class:		FGpuCommand_CopyBuffer
+// Description:	Copies data between a transfer buffer and a GPU buffer
+//				The direction is determined by the transfer buffers usage
 // ----------------------------------------------------------------
-class FGpuCommand_PageFlip : public FGpuCommand
+class FGpuCommand_CopyBuffer : public FGpuCommand
 {
 public:
-	FGpuCommand_PageFlip() { m_Type = F_GPU_COMMAND_PAGEFLIP; }
+	FGpuCommand_CopyBuffer() { m_Type = F_GPU_COMMAND_COPY_BUFFER; }
+
+	// Source (UPLOAD) or destination (DOWNLOAD)
+	FGpuTransferBuffer* m_pTransferBuffer = nullptr;
+	// Destination (UPLOAD) or source (DOWNLOAD)
+	FGpuBuffer* m_pGpuBuffer = nullptr;
+	// Byte offset into transfer buffer
+	size_t m_TransferOffset = 0;
+	// Byte offset into GPU buffer
+	size_t m_GpuBufferOffset = 0;
+	// Bytes to copy where 0 is entire buffer
+	size_t m_Size = 0;
+};
+
+// ----------------------------------------------------------------
+// Class:		FGpuCommand_DispatchCompute
+// Description:	N/A
+// ----------------------------------------------------------------
+class FGpuCommand_DispatchCompute : public FGpuCommand
+{
+public:
+	FGpuCommand_DispatchCompute() { m_Type = F_GPU_COMMAND_DISPATCH_COMPUTE; }
+
+	// Read-write storage buffers
+	FGpuBuffer* m_pStorageBuffers[F_GPU_MAX_STORAGE_BINDINGS] = {};
+	// Read-write storage textures
+	FGpuTexture* m_pStorageTextures[F_GPU_MAX_TEXTURE_BINDINGS] = {};
+	// Layer for each storage texture
+	uint8 m_aStorageTextureLayers[F_GPU_MAX_TEXTURE_BINDINGS] = {};
+	// If non-null, dispatch arguments are read from this buffer instead of m_GroupCount
+	FGpuBuffer* m_pIndirectBuffer = nullptr;
+	// Byte offset into the indirect buffer
+	uint32 m_IndirectOffset = 0;
+	// Number of work groups to dispatch in X dimension
+	uint32 m_GroupCountX = 1;
+	// Number of work groups to dispatch in Y dimension
+	uint32 m_GroupCountY = 1;
+	// Number of work groups to dispatch in Z dimension
+	uint32 m_GroupCountZ = 1;
 };

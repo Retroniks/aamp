@@ -55,7 +55,7 @@ FTypeFace::FTypeFace()
 
 // ----------------------------------------------------------------
 // Function:	~FTypeFace
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FTypeFace::~FTypeFace()
 {
@@ -68,7 +68,7 @@ FTypeFace::~FTypeFace()
 
 // ----------------------------------------------------------------
 // Function:	Load
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FTypeFace::Load(FReader& rReader)
 {
@@ -85,7 +85,7 @@ bool FTypeFace::Load(FReader& rReader)
 
 // ----------------------------------------------------------------
 // Function:	GetFont
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FSharedPtr<FFont> FTypeFace::GetFont(int Size) const
 {
@@ -96,7 +96,7 @@ FSharedPtr<FFont> FTypeFace::GetFont(int Size) const
 
 // ----------------------------------------------------------------
 // Function:	FFont
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 FFont::FFont(const FSharedPtr<FTypeFace>& TypeFace, int Size)  : m_TypeFace(TypeFace), m_Size(Size)
 {
@@ -119,7 +119,7 @@ FFont::FFont(const FSharedPtr<FTypeFace>& TypeFace, int Size)  : m_TypeFace(Type
 
 // ----------------------------------------------------------------
 // Function:	LoadGlyph
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 bool FFont::LoadGlyph(uint32 Char, FGlyph& rGlyph) const
 {
@@ -143,7 +143,7 @@ bool FFont::LoadGlyph(uint32 Char, FGlyph& rGlyph) const
 
 // ----------------------------------------------------------------
 // Function:	RasterString
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 /*
 bool FFont::RasterString(const FString& Str, FBitmap& rDest)
@@ -187,7 +187,7 @@ bool FFont::RasterString(const FString& Str, FBitmap& rDest)
 
 // ----------------------------------------------------------------
 // Function:	GetKerning
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 int FFont::GetKerning(uint32 iGlyphLeft, uint32 iGlyph) const
 {
@@ -198,7 +198,7 @@ int FFont::GetKerning(uint32 iGlyphLeft, uint32 iGlyph) const
 
 // ----------------------------------------------------------------
 // Function:	GetGlyphKey
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 uint64 FFont::GetGlyphKey(uint32 Char) const
 {

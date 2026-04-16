@@ -45,7 +45,7 @@ struct FTextEditParams
 
 // ----------------------------------------------------------------
 // Class:		FTextProcessor
-// Description: N/A
+// Description:	N/A
 // ----------------------------------------------------------------
 class FTextProcessor
 {

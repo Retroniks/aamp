@@ -8,76 +8,43 @@
 #include "gpu_context.h"
 
 // ----------------------------------------------------------------
-// Function:	Delete
-// Description: N/A
+// Function:	Destroy
+// Description:	N/A
 // ----------------------------------------------------------------
-void FGpuResource::Delete()
+void FGpuResource::Destroy(FGpuResource* p) noexcept
 {
-	FGpuResourceDeferredDelete::GetInstance().Add(this);
-}
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-// ----------------------------------------------------------------
-// Function:	~FGpuResourceDeferredDelete
-// Description: N/A
-// ----------------------------------------------------------------
-FGpuResourceDeferredDelete::~FGpuResourceDeferredDelete()
-{
-	// This will clean-up unreferenced resources
-	Update(nullptr, true);
-
-	F_ASSERT_MSG(m_DeferredDelete.IsEmpty(), "GPU resource leak");
+	p->~FGpuResource();
+	::operator delete(p);
 }
 
 // ----------------------------------------------------------------
-// Function:	Add
-// Description: N/A
+// Function:	Release
+// Description:	N/A
 // ----------------------------------------------------------------
-void FGpuResourceDeferredDelete::Add(FGpuResource* pResource)
+void FGpuNativeResource::Release()
 {
-	LDeferredDelete DeferredDelete;
-	DeferredDelete.m_pResource = pResource;
-	DeferredDelete.m_nKeepAliveFrames = 2;
-
-	m_Mutex.Lock();
-	m_DeferredDelete.PushBack(DeferredDelete);
-	m_Mutex.Unlock();
+	FGpuResource::Destroy(this);
 }
 
 // ----------------------------------------------------------------
-// Function:	Update
-// Description: N/A
+// Function:	Release
+// Description:	N/A
 // ----------------------------------------------------------------
-void FGpuResourceDeferredDelete::Update(FGpuContext* pActiveContext, bool bOnContextDestroy)
+void FGpuProxyResource::Release()
 {
-	m_Mutex.Lock();
+	m_pContext->Delete(this);
+}
 
-	for (int i = 0; i < m_DeferredDelete.GetNum(); i++)
+// ----------------------------------------------------------------
+// Function:	 ReleaseApiResource
+// Description:	N/A
+// ----------------------------------------------------------------
+void FGpuProxyResource::ReleaseApiResource()
+{
+	FGpuNativeResource* pResource = m_pNativeResource;
+	if (pResource)
 	{
-		FGpuApiResource* pApiResource = m_DeferredDelete[i].m_pResource->GetApiResource();
-
-		if (pApiResource == nullptr || pApiResource->GetContext() == pActiveContext)
-		{
-			if (bOnContextDestroy || --m_DeferredDelete[i].m_nKeepAliveFrames <= 0)
-			{
-				// Free resource using the global delete operator
-				delete m_DeferredDelete[i].m_pResource;
-				// Remove from array
-				m_DeferredDelete.RemoveAtSwap(i--);
-			}
-		}
+		m_pNativeResource = nullptr;
+		pResource->Release();
 	}
-
-	m_Mutex.Unlock();
-}
-
-// ----------------------------------------------------------------
-// Function:	GetInstance
-// Description: N/A
-// ----------------------------------------------------------------
-FGpuResourceDeferredDelete& FGpuResourceDeferredDelete::GetInstance()
-{
-	static FGpuResourceDeferredDelete Queue;
-	return Queue;
 }
