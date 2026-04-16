@@ -4,6 +4,7 @@
 .bam
 .zed
 .vscode
-.clangd
+.clang*
+.editorconfig
 .workspace
 bam_local.lua
