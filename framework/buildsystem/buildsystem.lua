@@ -1,31 +1,36 @@
-BuildSystem = {
-	units = {},							-- Unit table
-	unit_stack = {},					-- Unit stack array to keep track of the current unit in recursive adds
-	targets = {},						-- Target table
-	target_names = {},					-- Target name array to preserve order
-	configs = {},						-- Config table
-	config_names = {},					-- Config name array to preserve order
-	projects = {},						-- Project array
-	workspaces = {},					-- Workspace table
-	workspace_name = "",				-- Generated workspace name, if not set, use default project name
-	options = {},						-- Available build options table
-	enabled_options = {},				-- Enabled build options table
-	use_hash_intermediate_path = false	-- Use hash for intermediate path instead of subdirectories
-}
-
+-- Import utils
 Import("util/util.lua")
 Import("util/path.lua")
 Import("util/settings.lua")
 Import("util/textwriter.lua")
 Import("util/language_ext.lua")
 
-Import("compiler/compiler_cl.lua")
-Import("compiler/compiler_gcc.lua")
-Import("compiler/compiler_clang.lua")
+-- Declare build system
+BuildSystem = {
+	framework_root = PathJoin(PathUtil.GetScriptPath(), ".."),		-- Framework root path
+	units = {},														-- Unit table
+	unit_stack = {},												-- Unit stack array to keep track of the current unit in recursive adds
+	targets = {},													-- Target table
+	target_names = {},												-- Target name array to preserve order
+	configs = {},													-- Config table
+	config_names = {},												-- Config name array to preserve order
+	projects = {},													-- Project array
+	workspaces = {},												-- Workspace table
+	workspace_name = "",											-- Generated workspace name, if not set, use default project name
+	options = {},													-- Available build options table
+	enabled_options = {},											-- Enabled build options table
+	use_hash_intermediate_path = false								-- Use hash for intermediate path instead of subdirectories
+}
 
+-- Import subsystems
 Import("unit.lua")
 Import("config.lua")
 Import("target.lua")
+
+-- Import compilers
+Import("compiler/compiler_cl.lua")
+Import("compiler/compiler_gcc.lua")
+Import("compiler/compiler_clang.lua")
 
 -- -----------------------------------------------------------------
 -- Function:	MakeIntermediateOutput
@@ -714,13 +719,17 @@ function BuildSystem:GenerateWorkspace()
 		print("buildsystem: warning: no default project defined")
 	end
 
+	local script_path = PathUtil.GetScriptPath()
 	local workspace_path = PathUtil.GetWorkspacePathRelative()
-	MakeDirectory(workspace_path)
-
-	print("buildsystem: generating workspace in '" .. workspace_path .. "':")
-
 	local workspace_keys = table.keys(self.workspaces)
 	local arg = ScriptArgs["workspace"]
+
+	-- Create directory
+	print("buildsystem: generating workspace in '" .. workspace_path .. "':")
+	MakeDirectory(workspace_path)
+
+	-- Copy default files
+	CopyFile(PathJoin(script_path, ".editorconfig"), PathJoin(self.framework_root, ".editorconfig"))
 
 	-- Generate
 	local interactive_mode = arg == "interactive"
