@@ -319,7 +319,7 @@
 	{
 		"Font": "FixedSys"
 	},
-	"MainFrame.AudioInfo":
+	"MainFrame.DeviceInfo":
 	{
 		"Font": "FixedSys",
 		"Margin": "4, 0, 0, 0",

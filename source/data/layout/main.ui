@@ -42,10 +42,10 @@ sequential:
 			sequential:
 			{
 				"Class": "FTextBox",
-				"Style": "MainFrame.AudioInfo",
-				"Name": "MainFrame.AudioInfo",
+				"Style": "MainFrame.DeviceInfo",
+				"Name": "MainFrame.DeviceInfo",
 				"Text": "",
-				"UsageText": "Audio Info",
+				"UsageText": "Device Info",
 				"TextBoxFlags": "+readonly"
 			}
 		},

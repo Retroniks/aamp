@@ -22,6 +22,7 @@ class FWidget_Brush;
 class FSelectableWidgetGroup;
 class FAudioDecoderVoice;
 class FModuleAudioPlayer;
+class FGpuContext;
 class AChannelView;
 class APlaylistSongWidget;
 class AModulePlayerGUIApp;
@@ -47,7 +48,8 @@ public:
 	void Initialize(AModulePlayerGUIApp* pApp);
 	void UpdateApp();
 
-	void OnInitializeAudio(FAudioDriver* pAudioDriver, FModuleAudioPlayer* pPlayer, FAudioDecoderVoice* pDecoderVoice);
+	void OnInitializeAudio(FAudioDriver* pAudioDriver, FModuleAudioPlayer* pPlayer, FAudioDecoderVoice* pDecoderVoice, const FString& ApiName);
+	void OnInitializeGPU(FGpuContext* pGpuContext);
 	void OnShutdownAudio();
 
 	void NotifyAudioClipping();
@@ -57,6 +59,7 @@ public:
 
 private:
 	void ClearFilter();
+	void RefreshDeviceInfo();
 	void RefreshSongWidgets();
 	void RefreshPlaylistWidget();
 	void OpenPopup(const FString&);
@@ -112,7 +115,7 @@ private:
 	FSharedPtr<FTabLayout> m_TabLayout;
 	FSharedPtr<FTextBox> m_PlaylistFilterWidget;
 	FSharedPtr<FTextBox> m_PlaybackInfoWidget;
-	FSharedPtr<FTextBox> m_AudioInfoWidget;
+	FSharedPtr<FTextBox> m_DeviceInfoWidget;
 	FSharedPtr<FTextBox> m_TrackerNameWidget;
 	FSharedPtr<FTextBox> m_ModuleNameWidget;
 	FSharedPtr<FListView> m_PlaylistWidget;
@@ -135,6 +138,8 @@ private:
 
 	FPath m_LastSongPath;
 	FPath m_DefaultOpenPath;
+	FString m_AudioInfoString;
+	FString m_GpuInfoString;
 	fint m_LastSongSize = 0;
 
 	bool m_bPlaying = false;

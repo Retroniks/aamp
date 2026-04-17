@@ -25,6 +25,7 @@
 #include <framework/ui/extended/ui_messagebox.h>
 #include <framework/ui/extended/ui_diskbrowser.h>
 #include <framework/graphics/text/textprocessor.h>
+#include <framework/graphics/gpu/gpu_context.h>
 #include "../common/common.h"
 #include "../common/songreaderutil.h"
 #include "channelview.h"
@@ -191,7 +192,7 @@ bool AMainFrame::Setup(const FPropertyMapStringKey& Properties)
 	m_PlaylistSelectionGroup = FindChild("MainFrame.PlaylistSelectionGroup");
 	m_PlaylistFilterWidget = FindChild("MainFrame.PlaylistFilter");
 	m_PlaybackInfoWidget = FindChild("MainFrame.PlaybackInfo");
-	m_AudioInfoWidget = FindChild("MainFrame.AudioInfo");
+	m_DeviceInfoWidget = FindChild("MainFrame.DeviceInfo");
 	m_InstrumentsWidget = FindChild("MainFrame.Instruments");
 	m_TrackerNameWidget = FindChild("MainFrame.TrackerName");
 	m_VolumeIconWidget = FindChild("MainFrame.VolumeIcon");
@@ -379,13 +380,37 @@ void AMainFrame::UpdateApp()
 // Function:	OnInitializeAudio
 // Description:	N/A
 // ----------------------------------------------------------------
-void AMainFrame::OnInitializeAudio(FAudioDriver* pAudioDriver, FModuleAudioPlayer* pPlayer, FAudioDecoderVoice* pDecoderVoice)
+void AMainFrame::OnInitializeAudio(FAudioDriver* pAudioDriver, FModuleAudioPlayer* pPlayer, FAudioDecoderVoice* pDecoderVoice, const FString& ApiName)
 {
 	m_pAudioDriver = pAudioDriver;
 	m_pPlayer = pPlayer;
 	m_pDecoderVoice = pDecoderVoice;
 
 	m_ChannelView->Initialize(m_pAudioDriver, m_pPlayer, &m_Info);
+
+	// Strip "FAudioDriver_" prefix to get friendly driver name
+	const FString ClassName = m_pAudioDriver->GetClassName();
+	const FString Prefix("FAudioDriver_");
+	const FString FriendlyName = ClassName.BeginsWith(Prefix, true) ? ClassName.GetSubstring(Prefix.GetLength()) : ClassName;
+	const int SampleRate = m_pAudioDriver->GetMixer().GetMixInfo().m_SampleRate;
+
+	if (!ApiName.IsEmpty())
+		m_AudioInfoString = FStringFormat("Audio: %s (%s) %i Hz", FriendlyName.GetPtr(), ApiName.GetPtr(), SampleRate);
+	else
+		m_AudioInfoString = FStringFormat("Audio: %s %i Hz", FriendlyName.GetPtr(), SampleRate);
+
+	RefreshDeviceInfo();
+}
+
+// ----------------------------------------------------------------
+// Function:	OnInitializeGPU
+// Description:	N/A
+// ----------------------------------------------------------------
+void AMainFrame::OnInitializeGPU(FGpuContext* pGpuContext)
+{
+	const char* pDriverName = pGpuContext->GetCapabilities().m_pDriverName;
+	m_GpuInfoString = FStringFormat("Graphics: %s", pDriverName);
+	RefreshDeviceInfo();
 }
 
 // ----------------------------------------------------------------
@@ -401,6 +426,9 @@ void AMainFrame::OnShutdownAudio()
 	m_pDecoderVoice = nullptr;
 
 	m_ChannelView->Initialize(nullptr, nullptr, &m_Info);
+
+	m_AudioInfoString = "";
+	RefreshDeviceInfo();
 }
 
 // ----------------------------------------------------------------
@@ -424,6 +452,23 @@ void AMainFrame::ClearFilter()
 	GetUserInterface()->UnlockMutex();
 
 	m_Playlist.Filter("");
+}
+
+// ----------------------------------------------------------------
+// Function:	RefreshDeviceInfo
+// Description:	N/A
+// ----------------------------------------------------------------
+void AMainFrame::RefreshDeviceInfo()
+{
+	if (!m_DeviceInfoWidget)
+		return;
+
+	if (!m_AudioInfoString.IsEmpty() && !m_GpuInfoString.IsEmpty())
+		m_DeviceInfoWidget->SetText(FStringFormat("%s | %s", m_AudioInfoString.GetPtr(), m_GpuInfoString.GetPtr()));
+	else if (!m_AudioInfoString.IsEmpty())
+		m_DeviceInfoWidget->SetText(m_AudioInfoString);
+	else
+		m_DeviceInfoWidget->SetText(m_GpuInfoString);
 }
 
 // ----------------------------------------------------------------
@@ -459,9 +504,6 @@ void AMainFrame::RefreshSongWidgets()
 	m_PlaybackInfoWidget->SetText("");
 	m_DetailsWidget->ClearList();
 	m_InstrumentsWidget->ClearList();
-
-	const int SampleRate = m_pAudioDriver->GetMixer().GetMixInfo().m_SampleRate;
-	m_AudioInfoWidget->SetText(FStringFormat("Audio Out: %i Hz", SampleRate));
 
 	FString DateString = FFileSystem::FileTimeLocal(m_LastSongPath, FFileSystem::LTime::MODIFIED);
 	if (DateString.IsEmpty())
@@ -766,7 +808,6 @@ void AMainFrame::Stop()
 	m_CommentWidget->SetText("");
 	m_ModuleNameWidget->SetText("");
 	m_TrackerNameWidget->SetText("");
-	m_AudioInfoWidget->SetText("");
 	m_PlaybackInfoWidget->SetText("");
 	m_DetailsWidget->ClearList();
 	m_InstrumentsWidget->ClearList();

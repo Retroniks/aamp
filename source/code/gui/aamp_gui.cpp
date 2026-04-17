@@ -207,6 +207,7 @@ int AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Opt
 		}
 
 		m_MainFrame->Initialize(this);
+		m_MainFrame->OnInitializeGPU(m_MainWindow->GetGpuContext());
 		m_UserInterface->SetRootWidget(m_MainFrame);
 
 		LoadLayouts();
@@ -693,14 +694,20 @@ bool AModulePlayerGUIApp::ApplyAudioDriverChanges()
 	if (iAudioRate >= 0 && iAudioRate < F_ARRAY_LENGTH(aSampleRates))
 		AudioInitInfo.m_SampleRate = aSampleRates[iAudioRate];
 
+	FString AudioApiName;
 	if (iAudioAPI > 0)
 	{
-		const auto PlatformApis = m_AudioDriver->EnumerateAPI();
+		const auto PlatformAPIs = m_AudioDriver->EnumerateAPI();
 
-		if (PlatformApis.IsValidIndex(iAudioAPI - 1))
-			AudioInitInfo.m_PlatformAPI = PlatformApis[iAudioAPI - 1].m_PlatformAPI;
+		if (PlatformAPIs.IsValidIndex(iAudioAPI - 1))
+		{
+			AudioInitInfo.m_PlatformAPI = PlatformAPIs[iAudioAPI - 1].m_PlatformAPI;
+			AudioApiName = PlatformAPIs[iAudioAPI - 1].m_Name;
+		}
 		else
+		{
 			m_Preferences.SetPropertyValue("API", 0);
+		}
 	}
 
 	// Install audio
@@ -720,7 +727,7 @@ bool AModulePlayerGUIApp::ApplyAudioDriverChanges()
 	m_Player->SetVisualize(true);
 
 	// Initialize mainframe audio
-	m_MainFrame->OnInitializeAudio(m_AudioDriver.GetPtr(), m_Player.GetPtr(), &m_DecoderVoiceGroup->GetVoice(0));
+	m_MainFrame->OnInitializeAudio(m_AudioDriver.GetPtr(), m_Player.GetPtr(), &m_DecoderVoiceGroup->GetVoice(0), AudioApiName);
 
 	ApplyVolume();
 

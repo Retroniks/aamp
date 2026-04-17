@@ -30,6 +30,7 @@ sequential:
 sequential:
 {
 	"Key": "AudioDriver",
+	"DisplayName": "Driver",
 	"Value": int "0",
 
 	"Widget":
@@ -207,7 +208,7 @@ sequential:
 {
 	"Key": "DecodeBufferSize",
 	"DisplayName": "Buffer Size",
-	"Value": int "1000",
+	"Value": int "2000",
 
 	"Constraint":
 	{
