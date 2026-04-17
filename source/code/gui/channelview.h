@@ -7,20 +7,22 @@
 #pragma once
 
 #include <framework/base/time/time.h>
-#include <framework/ui/ui_widget.h>
 #include <framework/ui/layout/ui_filllayout.h>
 #include <framework/audio/mod/mod_audioplayer.h>
 #include <framework/graphics/gpu/gpu_attribute.h>
 
-// Visualization modes
-enum
-{
-	A_VISUALIZATION_BAR		= F_BIT(0),
-	A_VISUALIZATION_PEAK	= F_BIT(1),
-	A_VISUALIZATION_STRIPE	= F_BIT(2)
-};
-
 class FAudioDriver;
+class FMixerDSP_SpectrumAnalyzer;
+
+// Visualization modes
+enum class AVisualization
+{
+	OFF,
+	BARS,
+	BARS_WITH_PEAK,
+	STRIPE,
+	SPECTRUM
+};
 
 // ----------------------------------------------------------------
 // Class:		APatternVis
@@ -67,12 +69,27 @@ class AChannelView : public FFillLayout
 		FTime m_aPeakTime[2];
 	};
 
+	struct LColors
+	{
+		const FColor32& Note;
+		const FColor32& NoteLight;
+		const FColor32& NoteCurrent;
+		const FColor32& Vis0;
+		const FColor32& Vis1;
+		const FColor32& ChannelOn;
+		const FColor32& ChannelOff;
+		const FColor32& ChannelMuted;
+		const FColor32& Bg0;
+		const FColor32& Bg1;
+	};
+
 public:
 	AChannelView();
 
 	void Initialize(FAudioDriver* pAudioDriver, FModuleAudioPlayer*, const FModuleInfo*);
 	void UpdatePlayerState();
-	void SetVisualization(int Visualization) { m_Visualization = Visualization; }
+	void SetVisualization(AVisualization Visualization);
+	void SetSpectrumAnalyzer(FMixerDSP_SpectrumAnalyzer* pAnalyzer) { m_pSpectrumAnalyzer = pAnalyzer; }
 
 	virtual void Paint(const FStyleSheet*, FCanvas*, const FCanvasRect&, int PaintFlags) const override;
 	virtual bool OnMouseClick(const FInputState&, int Button) override;
@@ -82,17 +99,24 @@ public:
 	const FModuleState& GetState() const { return m_FrameVis.m_State; }
 
 private:
+	void PaintBackground(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const LColors& Colors) const;
+	void PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const LColors& Colors) const;
+	void PaintSpectrum(FCanvas* pCanvas, const FCanvasRect& Rect, const LColors& Colors) const;
+	void PaintText(FCanvas* pCanvas, const FCanvasRect& Rect, const FModuleState& State, int nChannels, const FFont* pFont, int FontSize, const LColors& Colors) const;
+
+private:
 	FAudioDriver* m_pAudioDriver = nullptr;
+	FMixerDSP_SpectrumAnalyzer* m_pSpectrumAnalyzer = nullptr;
 	FModuleAudioPlayer* m_pPlayer = nullptr;
 	FModuleInfo const* m_pInfo = nullptr;
 	FGpuAttrib m_Attrib;
-	int m_Visualization = 0;
+	FGpuAttrib m_SpectrumAttrib;
+	AVisualization m_Visualization = AVisualization::OFF;
+	APatternVis m_PatternVis;
+	FModuleVisFrame m_FrameVis;
 
 	bool m_bPlaying = false;
 	bool m_bSoloing = false;
-
-	APatternVis m_PatternVis;
-	FModuleVisFrame m_FrameVis;
 
 	mutable FArray<LChannelVisInfo> m_ChannelVisInfo;
 };

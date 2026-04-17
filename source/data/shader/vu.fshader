@@ -4,13 +4,9 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
-"Outputs": {
-	"OutColor": int "0"
-},
-
-"Samplers": {
-	"Sampler": int "0"
-},
+"Flags": [
+	"SPECTRUM"
+],
 
 "Header": ''
 	F_UNIFORM(0, ub0)
@@ -43,7 +39,11 @@
 	void main()
 	{
 		OutColor = Color;
+#ifdef SPECTRUM
+		OutColor.a *= mod(TexCoord.y, 3.0) < 2.0 ? 1.0 : 0.25;
+#else
 		OutColor.a *= mod(TexCoord.x, 3.0) < 2.0 ? 1.0 : 0.25;
 		OutColor.a *= mod(TexCoord.y, 3.0) < 2.0 ? 1.0 : 0.25;
+#endif
 	}
 ''

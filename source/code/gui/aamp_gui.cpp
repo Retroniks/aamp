@@ -12,6 +12,7 @@
 #include <framework/audio/base/audioutil.h>
 #include <framework/audio/base/mixer/mixer.h>
 #include <framework/audio/dsp/dsp_limiter.h>
+#include <framework/audio/dsp/dsp_chain.h>
 #include <framework/graphics/gpu/gpu_context.h>
 #include <framework/graphics/gputools/gpu_shadercompiler.h>
 #include "../common/common.h"
@@ -185,8 +186,8 @@ int AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Opt
 	{
 		FGpuContext* pGpuContext = m_MainWindow->GetGpuContext();
 
-		FStyleSheet::LBitmapLoader BitmapLoader = FStyleSheet::LBitmapLoader::MemberConstruct<LThisClass, &LThisClass::LoadBitmap>(this);
-		FStyleSheet::LTypeFaceLoader TypeFaceLoader = FStyleSheet::LTypeFaceLoader::MemberConstruct<LThisClass, &LThisClass::LoadTypeFace>(this);
+		FStyleSheet::LBitmapLoader BitmapLoader = FDelegateFactory::Create<&LThisClass::LoadBitmap>(this);
+		FStyleSheet::LTypeFaceLoader TypeFaceLoader = FDelegateFactory::Create<&LThisClass::LoadTypeFace>(this);
 
 		m_StyleSheet.Reset(new FStyleSheet);
 		if (!m_StyleSheet->Load(pGpuContext, "default.uistyle", BitmapLoader, TypeFaceLoader))
@@ -597,19 +598,23 @@ void AModulePlayerGUIApp::ApplyPreferences()
 	// DSP
 	FAudioMixer& rMixer = m_AudioDriver->GetMixer();
 	m_Limiter = rMixer.CreateDSP<FMixerDSP_Limiter>(LIMITER_THRESHOLD, LIMITER_RELEASE_TIME);
-	rMixer.GetMasterSubmixVoice().SetDSP(m_Limiter);
+	m_SpectrumAnalyzer = rMixer.CreateDSP<FMixerDSP_SpectrumAnalyzer>(FMixerDSP_SpectrumAnalyzer::ms_PresetDetailed);
+	m_SpectrumAnalyzer->SetEnabled(false);
+	rMixer.GetMasterSubmixVoice().SetDSP(rMixer.CreateDSP<FMixerDSP_Chain>(FArray<FSharedPtr<FMixerDSP>>{m_Limiter, m_SpectrumAnalyzer}));
 
 	m_ModulePreferences.m_bNTSC = ModFrequency == 1;
 	m_ModulePreferences.m_StereoSeparation = ModStereoSeparation;
 
 	// Visualization
 	FSharedPtr<AChannelView> ChannelView = m_MainFrame->FindChild("MainFrame.ChannelView");
+	ChannelView->SetSpectrumAnalyzer(m_SpectrumAnalyzer.GetPtr());
 	switch (Visualization)
 	{
-		case 0: ChannelView->SetVisualization(0); break;
-		case 1: ChannelView->SetVisualization(A_VISUALIZATION_BAR); break;
-		case 2: ChannelView->SetVisualization(A_VISUALIZATION_BAR | A_VISUALIZATION_PEAK); break;
-		case 3: ChannelView->SetVisualization(A_VISUALIZATION_STRIPE); break;
+		case 0: ChannelView->SetVisualization(AVisualization::OFF); break;
+		case 1: ChannelView->SetVisualization(AVisualization::BARS); break;
+		case 2: ChannelView->SetVisualization(AVisualization::BARS_WITH_PEAK); break;
+		case 3: ChannelView->SetVisualization(AVisualization::STRIPE); break;
+		case 4: ChannelView->SetVisualization(AVisualization::SPECTRUM); break;
 	}
 }
 
@@ -682,6 +687,7 @@ bool AModulePlayerGUIApp::ApplyAudioDriverChanges()
 
 	// Delete all voice before deleting the audio driver
 	m_Limiter.Reset();
+	m_SpectrumAnalyzer.Reset();
 	m_DecoderVoiceGroup.Reset();
 	m_Player.Reset();
 

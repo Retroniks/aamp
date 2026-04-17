@@ -14,6 +14,7 @@ sequential:
 	"Key": "GpuDriver",
 	"DisplayName": "Driver",
 	"Value": int "0",
+	"Event": "MainFrame:OnGpuDriverChanged",
 
 	"Widget":
 	{
@@ -94,9 +95,10 @@ sequential:
 		"Type": "ComboBox",
 		"Values": [
 			"Off",
-			"RMS",
-			"RMS + Peak",
-			"Stripe"
+			"Bars",
+			"Bars with Peak",
+			"Stripe",
+			"Spectrum"
 		]
 	}
 },

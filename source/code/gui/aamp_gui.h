@@ -17,6 +17,7 @@
 #include <framework/graphics/renderer/renderutil.h>
 #include <framework/audio/base/audiodrv.h>
 #include <framework/audio/dsp/dsp_limiter.h>
+#include <framework/audio/dsp/dsp_spectrumanalyzer.h>
 #include <framework/audio/mod/mod_audioplayer.h>
 #include <framework/audio/decoder/decodervoice.h>
 #include <framework/ui/ui.h>
@@ -90,6 +91,7 @@ private:
 	FUniquePtr<FVoiceGroup<FAudioDecoderVoice>> m_DecoderVoiceGroup;
 	FModulePreferences m_ModulePreferences;
 	FSharedPtr<FMixerDSP_Limiter> m_Limiter;
+	FSharedPtr<FMixerDSP_SpectrumAnalyzer> m_SpectrumAnalyzer;
 
 	FPropertyMapStringKey m_Preferences;
 	FPropertyMapStringKey m_DefaultPreferences;
