@@ -43,53 +43,6 @@ FMixerDSP_Chorus::~FMixerDSP_Chorus()
 }
 
 // ----------------------------------------------------------------
-// Function:	ApplyParameters
-// Description:	N/A
-// ----------------------------------------------------------------
-void FMixerDSP_Chorus::ApplyParameters(const LParameters& Parameters)
-{
-	F_ASSERT(Parameters.m_DelayMs > 0.0f);
-	F_ASSERT(Parameters.m_DepthMs > 0.0f);
-	F_ASSERT(Parameters.m_DepthMs < Parameters.m_DelayMs);
-	F_ASSERT(Parameters.m_RateHz > 0.0f);
-	F_ASSERT(Parameters.m_Feedback >= 0.0f && Parameters.m_Feedback < 1.0f);
-
-	m_Parameters = Parameters;
-	m_Parameters.m_Wet = FClamp01(Parameters.m_Wet);
-	m_Parameters.m_Dry = FClamp01(Parameters.m_Dry);
-
-	if (m_SampleRate > 0)
-	{
-		const int RequiredSize = int(((m_Parameters.m_DelayMs + m_Parameters.m_DepthMs) / 1000.0f) * float32(m_SampleRate)) + 2;
-
-		if (RequiredSize > m_DelayBufferSize)
-		{
-			m_DelayBufferSize = RequiredSize;
-			m_WriteIndex = 0;
-			m_aLFOPhase[0] = 0.0f;
-			m_aLFOPhase[1] = F_CHORUS_STEREO_PHASE;
-
-			AllocateBuffers();
-		}
-
-		m_DelaySamples = (m_Parameters.m_DelayMs / 1000.0f) * float32(m_SampleRate);
-		m_DepthSamples = (m_Parameters.m_DepthMs / 1000.0f) * float32(m_SampleRate);
-
-		RecalculateLFO();
-	}
-}
-
-// ----------------------------------------------------------------
-// Function:	RecalculateLFO
-// Description:	N/A
-// ----------------------------------------------------------------
-void FMixerDSP_Chorus::RecalculateLFO()
-{
-	F_ASSERT(m_SampleRate > 0);
-	m_LFOPhaseIncrement = m_Parameters.m_RateHz / float32(m_SampleRate);
-}
-
-// ----------------------------------------------------------------
 // Function:	Reset
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -110,39 +63,6 @@ void FMixerDSP_Chorus::Reset(const FAudioMixInfo& Context)
 	m_DepthSamples = (m_Parameters.m_DepthMs / 1000.0f) * float32(m_SampleRate);
 
 	RecalculateLFO();
-}
-
-// ----------------------------------------------------------------
-// Function:	AllocateBuffers
-// Description:	N/A
-// ----------------------------------------------------------------
-void FMixerDSP_Chorus::AllocateBuffers()
-{
-	F_ASSERT(m_DelayBufferSize > 0);
-
-	FreeBuffers();
-
-	for (int iChannel = 0; iChannel < 2; iChannel++)
-	{
-		m_pDelayBuffers[iChannel] = (float32*)FMemory::AllocAligned(m_DelayBufferSize * sizeof(float32), 16);
-		FMemory::Zero(m_pDelayBuffers[iChannel], m_DelayBufferSize * sizeof(float32));
-	}
-}
-
-// ----------------------------------------------------------------
-// Function:	FreeBuffers
-// Description:	N/A
-// ----------------------------------------------------------------
-void FMixerDSP_Chorus::FreeBuffers()
-{
-	for (int iChannel = 0; iChannel < 2; iChannel++)
-	{
-		if (m_pDelayBuffers[iChannel])
-		{
-			FMemory::FreeAligned(m_pDelayBuffers[iChannel]);
-			m_pDelayBuffers[iChannel] = nullptr;
-		}
-	}
 }
 
 // ----------------------------------------------------------------
@@ -219,4 +139,84 @@ void FMixerDSP_Chorus::Process(const FAudioMixInfo& Context)
 		if (++m_WriteIndex >= DelayBufferSize)
 			m_WriteIndex = 0;
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	ApplyParameters
+// Description:	N/A
+// ----------------------------------------------------------------
+void FMixerDSP_Chorus::ApplyParameters(const LParameters& Parameters)
+{
+	F_ASSERT(Parameters.m_DelayMs > 0.0f);
+	F_ASSERT(Parameters.m_DepthMs > 0.0f);
+	F_ASSERT(Parameters.m_DepthMs < Parameters.m_DelayMs);
+	F_ASSERT(Parameters.m_RateHz > 0.0f);
+	F_ASSERT(Parameters.m_Feedback >= 0.0f && Parameters.m_Feedback < 1.0f);
+
+	m_Parameters = Parameters;
+	m_Parameters.m_Wet = FClamp01(Parameters.m_Wet);
+	m_Parameters.m_Dry = FClamp01(Parameters.m_Dry);
+
+	if (m_SampleRate > 0)
+	{
+		const int RequiredSize = int(((m_Parameters.m_DelayMs + m_Parameters.m_DepthMs) / 1000.0f) * float32(m_SampleRate)) + 2;
+
+		if (RequiredSize > m_DelayBufferSize)
+		{
+			m_DelayBufferSize = RequiredSize;
+			m_WriteIndex = 0;
+			m_aLFOPhase[0] = 0.0f;
+			m_aLFOPhase[1] = F_CHORUS_STEREO_PHASE;
+
+			AllocateBuffers();
+		}
+
+		m_DelaySamples = (m_Parameters.m_DelayMs / 1000.0f) * float32(m_SampleRate);
+		m_DepthSamples = (m_Parameters.m_DepthMs / 1000.0f) * float32(m_SampleRate);
+
+		RecalculateLFO();
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	AllocateBuffers
+// Description:	N/A
+// ----------------------------------------------------------------
+void FMixerDSP_Chorus::AllocateBuffers()
+{
+	F_ASSERT(m_DelayBufferSize > 0);
+
+	FreeBuffers();
+
+	for (int iChannel = 0; iChannel < 2; iChannel++)
+	{
+		m_pDelayBuffers[iChannel] = (float32*)FMemory::AllocAligned(m_DelayBufferSize * sizeof(float32), 16);
+		FMemory::Zero(m_pDelayBuffers[iChannel], m_DelayBufferSize * sizeof(float32));
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	FreeBuffers
+// Description:	N/A
+// ----------------------------------------------------------------
+void FMixerDSP_Chorus::FreeBuffers()
+{
+	for (int iChannel = 0; iChannel < 2; iChannel++)
+	{
+		if (m_pDelayBuffers[iChannel])
+		{
+			FMemory::FreeAligned(m_pDelayBuffers[iChannel]);
+			m_pDelayBuffers[iChannel] = nullptr;
+		}
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	RecalculateLFO
+// Description:	N/A
+// ----------------------------------------------------------------
+void FMixerDSP_Chorus::RecalculateLFO()
+{
+	F_ASSERT(m_SampleRate > 0);
+	m_LFOPhaseIncrement = m_Parameters.m_RateHz / float32(m_SampleRate);
 }

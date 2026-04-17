@@ -19,26 +19,32 @@ class FMixerDSP_Chorus : public FMixerDSP
 public:
 	struct LParameters
 	{
-		float32 m_DelayMs;		// Base delay time in milliseconds (must be > 0, and > DepthMs)
-		float32 m_DepthMs;		// Modulation depth in milliseconds (must be > 0, and < DelayMs)
-		float32 m_RateHz;		// LFO rate in Hz (must be > 0)
-		float32 m_Feedback;		// Feedback amount [0, 1)
-		float32 m_Wet;			// Wet mix [0, 1]
-		float32 m_Dry;			// Dry mix [0, 1]
+		// Base delay time in milliseconds (must be > 0, and > DepthMs)
+		float32 m_DelayMs;
+		// Modulation depth in milliseconds (must be > 0, and < DelayMs)
+		float32 m_DepthMs;
+		// LFO rate in Hz (must be > 0)
+		float32 m_RateHz;
+		// Feedback amount [0, 1)
+		float32 m_Feedback;
+		// Wet mix [0, 1]
+		float32 m_Wet;
+		// Dry mix [0, 1]
+		float32 m_Dry;
 	};
 
 	FMixerDSP_Chorus();
 	~FMixerDSP_Chorus();
 
-	// Apply parameters
-	void ApplyParameters(const LParameters& Parameters);
-	// Returns current parameters
-	const LParameters& GetParameters() const { return m_Parameters; }
-
 	// Reset
 	virtual void Reset(const FAudioMixInfo&) override final;
 	// Process buffer
 	virtual void Process(const FAudioMixInfo&) override final;
+
+	// Apply parameters
+	void ApplyParameters(const LParameters& Parameters);
+	// Returns current parameters
+	const LParameters& GetParameters() const { return m_Parameters; }
 
 private:
 	void AllocateBuffers();
