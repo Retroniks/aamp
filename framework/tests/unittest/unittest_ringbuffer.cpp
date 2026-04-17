@@ -5,6 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/container/ringbuffer.h>
+#include <framework/base/container/circularbuffer.h>
 #include <framework/base/container/string.h>
 #include "unittest.h"
 
@@ -482,3 +483,180 @@ static int FUnitTest_FRingBufferEdgeCases()
 	return 0;
 }
 F_UNITTEST_REGISTER("FRingBufferEdgeCases", FUnitTest_FRingBufferEdgeCases);
+
+// ----------------------------------------------------------------
+// Function:	FUnitTest_FSPSCCircularBuffer
+// Description:	Test basic write/read and ReadLast semantics
+// ----------------------------------------------------------------
+static int FUnitTest_FSPSCCircularBuffer()
+{
+	// Basic write and ReadLast
+	{
+		int aBuffer[8];
+		FSPSCCircularBuffer<int> Buf;
+		Buf.SetMemory(aBuffer, 8);
+
+		if (Buf.GetCapacity() != 8)
+			return __LINE__;
+		if (Buf.GetWriteCount() != 0)
+			return __LINE__;
+
+		// ReadLast should fail before anything is written
+		int aDest[4] = {};
+		if (Buf.ReadLast(aDest, 1))
+			return __LINE__;
+
+		// Write 4 elements
+		const int aSrc[4] = { 10, 20, 30, 40 };
+		Buf.Write(aSrc, 4);
+
+		if (Buf.GetWriteCount() != 4)
+			return __LINE__;
+
+		// ReadLast(4) should return the 4 elements in order
+		if (!Buf.ReadLast(aDest, 4))
+			return __LINE__;
+		if (aDest[0] != 10 || aDest[1] != 20 || aDest[2] != 30 || aDest[3] != 40)
+			return __LINE__;
+
+		// ReadLast(2) should return only the most recent 2
+		if (!Buf.ReadLast(aDest, 2))
+			return __LINE__;
+		if (aDest[0] != 30 || aDest[1] != 40)
+			return __LINE__;
+
+		// ReadLast(5) should fail — only 4 written so far
+		if (Buf.ReadLast(aDest, 5))
+			return __LINE__;
+
+		Buf.ReleaseMemory();
+	}
+
+	// Write count is monotonically increasing
+	{
+		int aBuffer[4];
+		FSPSCCircularBuffer<int> Buf;
+		Buf.SetMemory(aBuffer, 4);
+
+		const int aBatch[4] = { 1, 2, 3, 4 };
+		Buf.Write(aBatch, 4);
+		if (Buf.GetWriteCount() != 4)
+			return __LINE__;
+
+		Buf.Write(aBatch, 4);
+		if (Buf.GetWriteCount() != 8)
+			return __LINE__;
+
+		Buf.ReleaseMemory();
+	}
+
+	// Write wraps around: overwrite old data, ReadLast sees newest elements
+	{
+		int aBuffer[4];
+		FSPSCCircularBuffer<int> Buf;
+		Buf.SetMemory(aBuffer, 4);
+
+		// Write 6 elements into a capacity-4 buffer (wraps twice)
+		const int aSrc[6] = { 1, 2, 3, 4, 5, 6 };
+		Buf.Write(aSrc, 6);
+
+		// Most recent 4 should be 3, 4, 5, 6
+		int aDest[4] = {};
+		if (!Buf.ReadLast(aDest, 4))
+			return __LINE__;
+		if (aDest[0] != 3 || aDest[1] != 4 || aDest[2] != 5 || aDest[3] != 6)
+			return __LINE__;
+
+		Buf.ReleaseMemory();
+	}
+
+	// Multiple sequential writes compose correctly
+	{
+		int aBuffer[8];
+		FSPSCCircularBuffer<int> Buf;
+		Buf.SetMemory(aBuffer, 8);
+
+		const int aBatch1[3] = { 1, 2, 3 };
+		const int aBatch2[3] = { 4, 5, 6 };
+		Buf.Write(aBatch1, 3);
+		Buf.Write(aBatch2, 3);
+
+		if (Buf.GetWriteCount() != 6)
+			return __LINE__;
+
+		int aDest[6] = {};
+		if (!Buf.ReadLast(aDest, 6))
+			return __LINE__;
+		if (aDest[0] != 1 || aDest[1] != 2 || aDest[2] != 3 || aDest[3] != 4 || aDest[4] != 5 || aDest[5] != 6)
+			return __LINE__;
+
+		Buf.ReleaseMemory();
+	}
+
+	// ReleaseMemory resets write count
+	{
+		int aBuffer[4];
+		FSPSCCircularBuffer<int> Buf;
+		Buf.SetMemory(aBuffer, 4);
+
+		const int aSrc[2] = { 7, 8 };
+		Buf.Write(aSrc, 2);
+		if (Buf.GetWriteCount() != 2)
+			return __LINE__;
+
+		Buf.ReleaseMemory();
+		if (Buf.GetWriteCount() != 0)
+			return __LINE__;
+	}
+
+	return 0;
+}
+F_UNITTEST_REGISTER("FSPSCCircularBuffer", FUnitTest_FSPSCCircularBuffer);
+
+// ----------------------------------------------------------------
+// Function:	FUnitTest_FSPSCCircularBufferHeap
+// Description:	Test heap allocation variant
+// ----------------------------------------------------------------
+static int FUnitTest_FSPSCCircularBufferHeap()
+{
+	// Basic alloc / write / read
+	{
+		FSPSCCircularBufferHeap<int> Buf;
+		Buf.Alloc(8);
+
+		if (Buf.GetCapacity() != 8)
+			return __LINE__;
+
+		const int aSrc[4] = { 10, 20, 30, 40 };
+		Buf.Write(aSrc, 4);
+
+		int aDest[4] = {};
+		if (!Buf.ReadLast(aDest, 4))
+			return __LINE__;
+		if (aDest[0] != 10 || aDest[1] != 20 || aDest[2] != 30 || aDest[3] != 40)
+			return __LINE__;
+
+		Buf.Free();
+	}
+
+	// Double Free should be safe
+	{
+		FSPSCCircularBufferHeap<int> Buf;
+		Buf.Alloc(4);
+		Buf.Free();
+		Buf.Free(); // Must not crash
+	}
+
+	// Destructor cleans up
+	{
+		FSPSCCircularBufferHeap<int>* pBuf = new FSPSCCircularBufferHeap<int>();
+		pBuf->Alloc(4);
+		const int aSrc[2] = { 1, 2 };
+		pBuf->Write(aSrc, 2);
+		delete pBuf; // Must not leak or crash
+	}
+
+	return 0;
+}
+F_UNITTEST_REGISTER("FSPSCCircularBufferHeap", FUnitTest_FSPSCCircularBufferHeap);
+
