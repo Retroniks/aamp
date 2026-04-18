@@ -11,6 +11,7 @@
 const FStringKeyUpper F_TEMPLATE_KEY_KEY = "Key";
 const FStringKeyUpper F_TEMPLATE_KEY_VALUE = "Value";
 const FStringKeyUpper F_TEMPLATE_KEY_NAME = "Name";
+const FStringKeyUpper F_TEMPLATE_KEY_EVENT = "Event";
 const FStringKeyUpper F_TEMPLATE_KEY_WIDGET = "Widget";
 const FStringKeyUpper F_TEMPLATE_KEY_WIDGET_TYPE = "Type";
 const FStringKeyUpper F_TEMPLATE_KEY_HIDDEN = "bHidden";
@@ -92,6 +93,7 @@ void FPropertyGrid::Clear()
 {
 	m_ChangedProperties.Clear();
 	m_DefaultProperties.Clear();
+	m_PropertyEvents.Clear();
 	m_TreeWidget->Clear();
 }
 
@@ -127,6 +129,11 @@ void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyMapStringKey& T
 	const bool bValid = Template.GetPropertyValue(F_TEMPLATE_KEY_KEY, Key);
 	if (!bValid)
 		return;
+
+	// Store per-property event if defined
+	FString PropertyEvent;
+	if (Template.GetPropertyValue(F_TEMPLATE_KEY_EVENT, PropertyEvent))
+		m_PropertyEvents[Key] = FStringHash(PropertyEvent);
 
 	if (Template.IsProperty(F_TEMPLATE_KEY_VALUE))
 	{
@@ -280,6 +287,10 @@ void FPropertyGrid::SetProperty(const FString& Key, const FProperty& Property)
 		m_ChangedProperties.SetProperty(Key, Property);
 
 	InvokeEvent(m_ChangeEvent, new FWidgetEvent_PropertyChanged(m_ChangedProperties, Key));
+
+	const auto It = m_PropertyEvents.Find(Key);
+	if (It.IsValid())
+		InvokeEvent(*It);
 }
 
 // ----------------------------------------------------------------
@@ -291,6 +302,10 @@ void FPropertyGrid::ResetProperty(const FString& Key)
 	m_ChangedProperties.Remove(Key);
 
 	InvokeEvent(m_ChangeEvent, new FWidgetEvent_PropertyChanged(m_ChangedProperties, Key));
+
+	const auto It = m_PropertyEvents.Find(Key);
+	if (It.IsValid())
+		InvokeEvent(*It);
 }
 
 // ----------------------------------------------------------------

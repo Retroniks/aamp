@@ -90,4 +90,6 @@ private:
 	FSharedPtr<FTreeWidget> m_TreeWidget;
 	// Event to trigger when a property is changed
 	FStringHash m_ChangeEvent;
+	// Events to fire when a specific property changes
+	FFlatMap<FString, FStringHash> m_PropertyEvents;
 };
