@@ -98,8 +98,8 @@ FGpuShaderRegistry_OpenGL::FGpuShaderRegistry_OpenGL(FGpuContext* pGpuContext, c
 {
 	m_Version = Version;
 	m_Shaders.Reserve(512);
-	m_bSupportsHardwarePCF = pGpuContext->GetCapabilities().m_bSupportHardwarePCF;
-	m_bSupportsComputeShader = pGpuContext->GetCapabilities().m_bSupportComputeShader;
+	m_bSupportsHardwarePCF = pGpuContext->GetCapabilities().m_bSupportsHardwarePCF;
+	m_bSupportsComputeShader = pGpuContext->GetCapabilities().m_bSupportsComputeShader;
 }
 
 // ----------------------------------------------------------------
@@ -131,9 +131,7 @@ bool FGpuShaderRegistry_OpenGL::LoadShaders(const FArray<FGpuShaderBinary>& Shad
 			const FGpuShaderIR& IR = Shader.GetIR(FGpuShaderFormat::OPENGL, Combination);
 
 			// Skip compute-only shaders if compute is not supported on this context
-			if (!m_bSupportsComputeShader
-				&& IR.ContainsStage(FGpuShaderStage::COMPUTE)
-				&& !IR.ContainsStage(FGpuShaderStage::VERTEX))
+			if (!m_bSupportsComputeShader && IR.ContainsStage(FGpuShaderStage::COMPUTE) && !IR.ContainsStage(FGpuShaderStage::VERTEX))
 			{
 				FLog::DebugInfo("[OpenGLDrv] Skipping compute shader '%s' (not supported on this context)", Shader.GetName().GetPtr());
 				continue;

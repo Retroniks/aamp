@@ -106,8 +106,8 @@ bool FGpuContext_SDL::Create(FWindow* pWindow, const FWindowGpuContextInfo& Info
 	m_Capabilities.m_pDriverName = m_DriverName.GetPtr();
 
 	// Get capabilities
-	m_Capabilities.m_bSupportComputeShader = true;
-	m_Capabilities.m_bSupportHardwarePCF = true;
+	m_Capabilities.m_bSupportsComputeShader = true;
+	m_Capabilities.m_bSupportsHardwarePCF = true;
 
 	// Calculate clip-space transform, SDL3 GPU uses negative viewport height which flips Y so only Z needs remapping
 	mat4 NativeClip = mat4::ConstructIdentity();

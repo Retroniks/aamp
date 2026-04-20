@@ -68,8 +68,8 @@ bool FGpuContext_OpenGL::Create(FWindow* pWindow, const FWindowGpuContextInfo& I
 	m_Capabilities.m_pDriverName = m_DriverName.GetPtr();
 
 	// Get capabilities
-	m_Capabilities.m_bSupportComputeShader = m_OpenGLVersion >= 430;
-	m_Capabilities.m_bSupportHardwarePCF = m_Vendor == F_GPU_VENDOR_NVIDIA || m_Vendor == F_GPU_VENDOR_INTEL;
+	m_Capabilities.m_bSupportsComputeShader = m_OpenGLVersion >= 430;
+	m_Capabilities.m_bSupportsHardwarePCF = m_Vendor == F_GPU_VENDOR_NVIDIA || m_Vendor == F_GPU_VENDOR_INTEL;
 	m_Capabilities.m_AlignmentIndexBuffer = 32;
 	m_Capabilities.m_AlignmentVertexBuffer = 32;
 

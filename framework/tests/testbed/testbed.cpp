@@ -207,7 +207,7 @@ public:
 			F_VERIFY(m_WindowInstances[iWindow].m_Window->GetGpuContext()->LoadShaders(ShaderBinaries));
 
 			// Create compute + indirect draw resources if compute is supported
-			if (pContext->GetCapabilities().m_bSupportComputeShader)
+			if (pContext->GetCapabilities().m_bSupportsComputeShader)
 			{
 				constexpr int nTriangles = 16;
 				constexpr fp32 Dummy = 0.0f;

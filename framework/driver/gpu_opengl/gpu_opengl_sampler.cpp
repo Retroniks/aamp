@@ -73,7 +73,7 @@ void FGpuSampler_OpenGL::Realize()
 		// Shadow sampler: depth comparison mode with configurable compare function
 		glSamplerParameteri(m_hSamplerGL, GL_TEXTURE_COMPARE_MODE, GL_COMPARE_REF_TO_TEXTURE);
 		glSamplerParameteri(m_hSamplerGL, GL_TEXTURE_COMPARE_FUNC, FGpuTranslation_OpenGL::ToStencilTest(m_Desc.m_CompareOp));
-		Filter = m_pContext->GetCapabilities().m_bSupportHardwarePCF ? F_GPU_TEXTURE_FILTER_BILINEAR : F_GPU_TEXTURE_FILTER_NEAREST;
+		Filter = m_pContext->GetCapabilities().m_bSupportsHardwarePCF ? F_GPU_TEXTURE_FILTER_BILINEAR : F_GPU_TEXTURE_FILTER_NEAREST;
 	}
 
 	switch (Filter)

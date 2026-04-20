@@ -303,8 +303,8 @@ struct FGpuCapabilities
 	int m_AlignmentStorageBuffer = 0;											// All storage buffers must be aligned to this value
 	int m_AlignmentConstantBuffer = 0;											// All constant buffers must be aligned to this value
 
-	bool m_bSupportComputeShader = false;										// Compute shader support
-	bool m_bSupportHardwarePCF = false;											// Supports hardware shadow map PCF
+	bool m_bSupportsComputeShader = false;										// Supports compute shaders
+	bool m_bSupportsHardwarePCF = false;										// Supports hardware shadow map PCF
 };
 
 // ----------------------------------------------------------------
