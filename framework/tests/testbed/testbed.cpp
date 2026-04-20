@@ -24,7 +24,7 @@
 #include <framework/graphics/gpu/gpu_thread.h>
 #include <framework/graphics/gputools/gpu_shadercompiler.h>
 #include <framework/graphics/text/font.h>
-#include <framework/graphics/renderer/defaultcanvas.h>
+#include <framework/graphics/renderer/gpucanvas.h>
 #include <framework/graphics/renderer/rendercontext.h>
 #include <framework/graphics/gpu/gpu_framebuffer.h>
 #include <framework/graphics/renderer/renderutil.h>
@@ -127,7 +127,7 @@ class FTestApplication : public FApplication, public FWindowCallbacks
 		}
 
 		FSharedPtr<FWindow> m_Window;
-		FUniquePtr<FDefaultCanvas> m_Canvas;
+		FUniquePtr<FGpuCanvas> m_Canvas;
 		FUniquePtr<FRenderContext> m_RenderContext;
 		FUniquePtr<FRenderUtil> m_RenderUtil;
 		FUniquePtr<FGpuTexture> m_BrickTexture;
@@ -187,7 +187,7 @@ public:
 			m_WindowInstances[iWindow].m_Window = CreateWindow(WindowInfo);
 
 			// Create canvas
-			m_WindowInstances[iWindow].m_Canvas.Reset(new FDefaultCanvas(m_WindowInstances[iWindow].m_Window->GetGpuContext(), 256));
+			m_WindowInstances[iWindow].m_Canvas.Reset(new FGpuCanvas(m_WindowInstances[iWindow].m_Window->GetGpuContext(), 256));
 
 			// Create render context
 			m_WindowInstances[iWindow].m_RenderContext.Reset(new FRenderContext);
@@ -362,7 +362,7 @@ public:
 	{
 		FWindow* pWindow = rInstance.m_Window;
 		FRenderContext* pRC = rInstance.m_RenderContext;
-		FDefaultCanvas* pCanvas = rInstance.m_Canvas;
+		FGpuCanvas* pCanvas = rInstance.m_Canvas;
 
 		FViewport Viewport(ivec2(0, 0), pWindow->GetDrawableSize());
 		Viewport.SetOrthographicProjection();

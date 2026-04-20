@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: defaultcanvas.cpp
+// File: gpucanvas.cpp
 //
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
@@ -12,14 +12,14 @@
 #include <framework/graphics/text/font.h>
 #include "commonshaderconstants.h"
 #include "rendercontext.h"
-#include "defaultcanvas.h"
+#include "gpucanvas.h"
 #include "canvas.h"
 
 // ----------------------------------------------------------------
-// Function:	FDefaultCanvas
+// Function:	FGpuCanvas
 // Description:	N/A
 // ----------------------------------------------------------------
-FDefaultCanvas::FDefaultCanvas(FGpuContext* pContext, int nMaxBatches)
+FGpuCanvas::FGpuCanvas(FGpuContext* pContext, int nMaxBatches)
 {
 	m_pContext = pContext;
 	m_nBatches = 0;
@@ -46,10 +46,10 @@ FDefaultCanvas::FDefaultCanvas(FGpuContext* pContext, int nMaxBatches)
 }
 
 // ----------------------------------------------------------------
-// Function:	~FDefaultCanvas
+// Function:	~FGpuCanvas
 // Description:	N/A
 // ----------------------------------------------------------------
-FDefaultCanvas::~FDefaultCanvas()
+FGpuCanvas::~FGpuCanvas()
 {
 }
 
@@ -57,7 +57,7 @@ FDefaultCanvas::~FDefaultCanvas()
 // Function:	NewLayer
 // Description:	N/A
 // ----------------------------------------------------------------
-void FDefaultCanvas::NewLayer(int /*Priority*/)
+void FGpuCanvas::NewLayer(int /*Priority*/)
 {
 	// TODO: Priority
 	++m_CurrentLayer;
@@ -67,7 +67,7 @@ void FDefaultCanvas::NewLayer(int /*Priority*/)
 // Function:	PushColor
 // Description:	N/A
 // ----------------------------------------------------------------
-void FDefaultCanvas::PushColor(const FColor32& Color)
+void FGpuCanvas::PushColor(const FColor32& Color)
 {
 	m_ColorStack.PushBack(Color);
 
@@ -80,7 +80,7 @@ void FDefaultCanvas::PushColor(const FColor32& Color)
 // Function:	PopColor
 // Description:	N/A
 // ----------------------------------------------------------------
-void FDefaultCanvas::PopColor()
+void FGpuCanvas::PopColor()
 {
 	F_ASSERT(m_ColorStack.GetNum() > 0);
 	m_ColorStack.PopBack();
@@ -90,7 +90,7 @@ void FDefaultCanvas::PopColor()
 // Function:	PushViewport
 // Description:	N/A
 // ----------------------------------------------------------------
-void FDefaultCanvas::PushViewport(const FCanvasRect& Rect)
+void FGpuCanvas::PushViewport(const FCanvasRect& Rect)
 {
 	FCanvasRect RectCopy = Rect;
 
@@ -108,7 +108,7 @@ void FDefaultCanvas::PushViewport(const FCanvasRect& Rect)
 // Function:	PopViewport
 // Description:	N/A
 // ----------------------------------------------------------------
-void FDefaultCanvas::PopViewport()
+void FGpuCanvas::PopViewport()
 {
 	m_ViewportStack.PopBack();
 }
@@ -117,7 +117,7 @@ void FDefaultCanvas::PopViewport()
 // Function:	PaintText
 // Description:	N/A
 // ----------------------------------------------------------------
-ivec2 FDefaultCanvas::PaintText(const FCanvasRect& LayoutRect, const FString& Text, const FFont* pFont, const FColor32& Color, int TextStyle, FTextEditParams* pTextEditParams, FGpuBlendMode BlendMode)
+ivec2 FGpuCanvas::PaintText(const FCanvasRect& LayoutRect, const FString& Text, const FFont* pFont, const FColor32& Color, int TextStyle, FTextEditParams* pTextEditParams, FGpuBlendMode BlendMode)
 {
 	const ivec2 Measure = m_TextProcessor.BuildGeometry(LayoutRect, Text, pFont, TextStyle, m_TextGeometry, pTextEditParams);
 
@@ -155,7 +155,7 @@ ivec2 FDefaultCanvas::PaintText(const FCanvasRect& LayoutRect, const FString& Te
 // Function:	PaintLine
 // Description:	N/A
 // ----------------------------------------------------------------
-void FDefaultCanvas::PaintLine(const ivec2& p0, const ivec2& p1, const FColor32& Color, FGpuBlendMode BlendMode)
+void FGpuCanvas::PaintLine(const ivec2& p0, const ivec2& p1, const FColor32& Color, FGpuBlendMode BlendMode)
 {
 	LBatch* pBatch = AllocBatch(BATCHTYPE_LINE, nullptr, F_COLOR_WHITE, BlendMode);
 	if (pBatch)
@@ -166,7 +166,7 @@ void FDefaultCanvas::PaintLine(const ivec2& p0, const ivec2& p1, const FColor32&
 // Function:	PaintRect
 // Description:	N/A
 // ----------------------------------------------------------------
-void FDefaultCanvas::PaintRect(const FCanvasRect& Rect, const FColor32& Color, FGpuBlendMode BlendMode)
+void FGpuCanvas::PaintRect(const FCanvasRect& Rect, const FColor32& Color, FGpuBlendMode BlendMode)
 {
 	FCanvas::PaintTextureStretched(Rect, m_TextureWhite.GetPtr(), Color, BlendMode);
 }
@@ -175,7 +175,7 @@ void FDefaultCanvas::PaintRect(const FCanvasRect& Rect, const FColor32& Color, F
 // Function:	PaintTextureTiled
 // Description:	N/A
 // ----------------------------------------------------------------
-void FDefaultCanvas::PaintTextureTiled(const FCanvasRect& Rect, const FCanvasRect& RectUV, FGpuTexture* pTexture, const FColor32& Color, FGpuBlendMode BlendMode)
+void FGpuCanvas::PaintTextureTiled(const FCanvasRect& Rect, const FCanvasRect& RectUV, FGpuTexture* pTexture, const FColor32& Color, FGpuBlendMode BlendMode)
 {
 	LBatch* pBatch = AllocBatch(BATCHTYPE_QUAD_TILED, pTexture, Color, BlendMode);
 	if (pBatch)
@@ -186,7 +186,7 @@ void FDefaultCanvas::PaintTextureTiled(const FCanvasRect& Rect, const FCanvasRec
 // Function:	PaintTextureStretched
 // Description:	N/A
 // ----------------------------------------------------------------
-void FDefaultCanvas::PaintTextureStretched(const FCanvasRect& Rect, const FCanvasRect& RectUV, FGpuTexture* pTexture, const FColor32& Color, FGpuBlendMode BlendMode)
+void FGpuCanvas::PaintTextureStretched(const FCanvasRect& Rect, const FCanvasRect& RectUV, FGpuTexture* pTexture, const FColor32& Color, FGpuBlendMode BlendMode)
 {
 	LBatch* pBatch = AllocBatch(BATCHTYPE_QUAD, pTexture, Color, BlendMode);
 	if (pBatch)
@@ -197,7 +197,7 @@ void FDefaultCanvas::PaintTextureStretched(const FCanvasRect& Rect, const FCanva
 // Function:	PaintComplex
 // Description:	N/A
 // ----------------------------------------------------------------
-void FDefaultCanvas::PaintComplex(const FCanvasRect& Rect, const FCanvasRect& RectUV, const FGpuAttrib* pAttrib, const FColor32& Color)
+void FGpuCanvas::PaintComplex(const FCanvasRect& Rect, const FCanvasRect& RectUV, const FGpuAttrib* pAttrib, const FColor32& Color)
 {
 	LBatch* pBatch = AllocBatch(pAttrib, Color);
 	if (pBatch)
@@ -208,7 +208,7 @@ void FDefaultCanvas::PaintComplex(const FCanvasRect& Rect, const FCanvasRect& Re
 // Function:	Render
 // Description:	N/A
 // ----------------------------------------------------------------
-void FDefaultCanvas::Render(FRenderContext* pRC, int iPass, int BackPriority, int /*ForePriority*/)
+void FGpuCanvas::Render(FRenderContext* pRC, int iPass, int BackPriority, int /*ForePriority*/)
 {
 	F_PROFILER_SCOPE();
 
@@ -258,7 +258,7 @@ void FDefaultCanvas::Render(FRenderContext* pRC, int iPass, int BackPriority, in
 // Function:	AddLine
 // Description:	N/A
 // ----------------------------------------------------------------
-void FDefaultCanvas::AddLine(LBatch* pBatch, const ivec2& p0, const ivec2& p1, const FColor32& Color)
+void FGpuCanvas::AddLine(LBatch* pBatch, const ivec2& p0, const ivec2& p1, const FColor32& Color)
 {
 	F_ASSERT(pBatch->m_Type == BATCHTYPE_LINE);
 
@@ -286,7 +286,7 @@ void FDefaultCanvas::AddLine(LBatch* pBatch, const ivec2& p0, const ivec2& p1, c
 // Function:	AddQuad
 // Description:	N/A
 // ----------------------------------------------------------------
-void FDefaultCanvas::AddQuad(LBatch* pBatch, const ivec2& Min, const ivec2& Max, const ivec2& MinUV, const ivec2& MaxUV)
+void FGpuCanvas::AddQuad(LBatch* pBatch, const ivec2& Min, const ivec2& Max, const ivec2& MinUV, const ivec2& MaxUV)
 {
 	F_ASSERT(pBatch->m_Type != BATCHTYPE_LINE);
 
@@ -385,7 +385,7 @@ void FDefaultCanvas::AddQuad(LBatch* pBatch, const ivec2& Min, const ivec2& Max,
 // Function:	RenderBatch
 // Description:	N/A
 // ----------------------------------------------------------------
-void FDefaultCanvas::RenderBatch(FRenderContext* pRC, int iPass, LBatch* pBatch, FGpuBuffer* pVB, FGpuBuffer* pVBTiled, int Priority)
+void FGpuCanvas::RenderBatch(FRenderContext* pRC, int iPass, LBatch* pBatch, FGpuBuffer* pVB, FGpuBuffer* pVBTiled, int Priority)
 {
 	const LBatchType BatchType = pBatch->m_Type;
 
@@ -494,7 +494,7 @@ void FDefaultCanvas::RenderBatch(FRenderContext* pRC, int iPass, LBatch* pBatch,
 // Function:	AllocBatch
 // Description:	N/A
 // ----------------------------------------------------------------
-FDefaultCanvas::LBatch* FDefaultCanvas::AllocBatch(const FGpuAttrib* pCustomAttrib, const FColor32& Color)
+FGpuCanvas::LBatch* FGpuCanvas::AllocBatch(const FGpuAttrib* pCustomAttrib, const FColor32& Color)
 {
 	const FCanvasRect& Viewport = GetViewport();
 
@@ -533,7 +533,7 @@ FDefaultCanvas::LBatch* FDefaultCanvas::AllocBatch(const FGpuAttrib* pCustomAttr
 // Function:	AllocBatch
 // Description:	N/A
 // ----------------------------------------------------------------
-FDefaultCanvas::LBatch* FDefaultCanvas::AllocBatch(LBatchType Type, FGpuTexture* pTexture, const FColor32& Color, FGpuBlendMode BlendMode)
+FGpuCanvas::LBatch* FGpuCanvas::AllocBatch(LBatchType Type, FGpuTexture* pTexture, const FColor32& Color, FGpuBlendMode BlendMode)
 {
 	F_ASSERT(Type != BATCHTYPE_CUSTOM);
 
@@ -578,7 +578,7 @@ FDefaultCanvas::LBatch* FDefaultCanvas::AllocBatch(LBatchType Type, FGpuTexture*
 // Function:	AllocConstantBuffer
 // Description:	N/A
 // ----------------------------------------------------------------
-FGpuShaderConstants_ConstantColor* FDefaultCanvas::AllocConstantBuffer(FRenderContext* pRC, const vec4& Color)
+FGpuShaderConstants_ConstantColor* FGpuCanvas::AllocConstantBuffer(FRenderContext* pRC, const vec4& Color)
 {
 	for (const LConstantBuffer& ConstantBuffer : m_ConstantBufferCache)
 	{

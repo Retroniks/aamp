@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: defaultcanvas.h
+// File: gpucanvas.h
 //
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
@@ -19,10 +19,10 @@ class FRenderContext;
 struct FGpuShaderConstants_ConstantColor;
 
 // ----------------------------------------------------------------
-// Class:		FDefaultCanvas
-// Description:	Default implementation
+// Class:		FGpuCanvas
+// Description:	GPU implementation
 // ----------------------------------------------------------------
-class FDefaultCanvas : public FCanvas
+class FGpuCanvas : public FCanvas
 {
 	enum LBatchType
 	{
@@ -81,8 +81,8 @@ class FDefaultCanvas : public FCanvas
 	typedef FArray<LConstantBuffer> LConstantBufferCache;
 
 public:
-	FDefaultCanvas(FGpuContext* pContext, int nMaxBatches);
-	~FDefaultCanvas();
+	FGpuCanvas(FGpuContext* pContext, int nMaxBatches);
+	~FGpuCanvas();
 
 	void Render(FRenderContext*, int iPass, int BackPriority, int ForePriority);
 
