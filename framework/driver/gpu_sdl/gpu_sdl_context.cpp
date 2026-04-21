@@ -106,6 +106,7 @@ bool FGpuContext_SDL::Create(FWindow* pWindow, const FWindowGpuContextInfo& Info
 	m_Capabilities.m_pDriverName = m_DriverName.GetPtr();
 
 	// Get capabilities
+	m_Capabilities.m_bSupportsStorageBuffer = true;
 	m_Capabilities.m_bSupportsComputeShader = true;
 	m_Capabilities.m_bSupportsHardwarePCF = true;
 
