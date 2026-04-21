@@ -54,6 +54,7 @@ class FGpuTransferManager_Stub : public FGpuTransferManager
 {
 	virtual void UploadBufferData(FGpuBuffer*, const void*, size_t, size_t, bool) override final { }
 	virtual void UploadTextureData(FGpuTexture*, const void*, int, int) override final { }
+	virtual void UploadTextureSubData(FGpuTexture*, const void*, int, int, int, int, int, int, int) override final { }
 };
 
 // ----------------------------------------------------------------

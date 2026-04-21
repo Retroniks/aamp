@@ -55,6 +55,49 @@ void FGpuTransferManager_OpenGL::UploadTextureData(FGpuTexture* pDest, const voi
 	LQueuedTextureUpload Upload;
 	Upload.m_pDest = pDestTextureGL;
 	Upload.m_pData = pCopy;
+	Upload.m_X = 0;
+	Upload.m_Y = 0;
+	Upload.m_Width = 0;
+	Upload.m_Height = 0;
+	Upload.m_MipLevel = MipLevel;
+	Upload.m_Layer = Layer;
+	m_QueuedTextureUploads.PushBack(Upload);
+}
+
+// ----------------------------------------------------------------
+// Function:	UploadTextureSubData
+// Description:	Queue a texture sub-region upload to be flushed at the next Dispatch
+// ----------------------------------------------------------------
+void FGpuTransferManager_OpenGL::UploadTextureSubData(FGpuTexture* pDest, const void* pData, int SrcRowPitch, int x, int y, int Width, int Height, int MipLevel, int Layer)
+{
+	F_ASSERT(pDest != nullptr);
+	F_ASSERT(pData != nullptr);
+	F_ASSERT(Width > 0 && Height > 0);
+
+	FGpuTexture_OpenGL* pDestTextureGL = static_cast<FGpuTexture_OpenGL*>(pDest);
+
+	const int BytesPerPixel = FGpuTexture::GetFormatBytesPerPixel(pDest->GetFormat());
+	const int RowBytes = Width * BytesPerPixel;
+	const int nBytes = RowBytes * Height;
+
+	void* pDataCopy = FMemory::Alloc(nBytes);
+	const uint8* pSrcRow = static_cast<const uint8*>(pData);
+	uint8* pDstRow = static_cast<uint8*>(pDataCopy);
+
+	for (int i = 0; i < Height; i++)
+	{
+		FMemory::Copy(pDstRow, pSrcRow, RowBytes);
+		pSrcRow += SrcRowPitch;
+		pDstRow += RowBytes;
+	}
+
+	LQueuedTextureUpload Upload;
+	Upload.m_pDest = pDestTextureGL;
+	Upload.m_pData = pDataCopy;
+	Upload.m_X = x;
+	Upload.m_Y = y;
+	Upload.m_Width = Width;
+	Upload.m_Height = Height;
 	Upload.m_MipLevel = MipLevel;
 	Upload.m_Layer = Layer;
 	m_QueuedTextureUploads.PushBack(Upload);
@@ -77,8 +120,14 @@ void FGpuTransferManager_OpenGL::FlushQueuedUploads()
 
 	for (const LQueuedTextureUpload& Upload : m_QueuedTextureUploads)
 	{
-		Upload.m_pDest->UpdateData(Upload.m_pData, Upload.m_MipLevel, Upload.m_Layer);
-		delete[] reinterpret_cast<const uint8*>(Upload.m_pData);
+		Upload.m_pDest->Realize();
+
+		if (Upload.m_Width == 0)
+			Upload.m_pDest->UpdateData(Upload.m_pData, Upload.m_MipLevel, Upload.m_Layer);
+		else
+			Upload.m_pDest->UpdateSubData(Upload.m_pData, Upload.m_X, Upload.m_Y, Upload.m_Width, Upload.m_Height, Upload.m_MipLevel, Upload.m_Layer);
+
+		FMemory::Free(Upload.m_pData);
 	}
 	m_QueuedTextureUploads.Clear();
 }

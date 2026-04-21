@@ -36,6 +36,8 @@ public:
 	virtual void UploadBufferData(FGpuBuffer* pDest, const void* pData, size_t Size, size_t Offset, bool bCycleGpuBuffer) override final;
 	// Stage a CPU -> GPU texture upload for the next flush
 	virtual void UploadTextureData(FGpuTexture* pDest, const void* pData, int nMipLevel, int Layer) override final;
+	// Stage a CPU -> GPU texture sub-region upload for the next flush
+	virtual void UploadTextureSubData(FGpuTexture* pDest, const void* pData, int SrcRowPitch, int x, int y, int Width, int Height, int MipLevel, int Layer) override final;
 
 	// Register a texture that already has pending staged uploads (used by CreateTexture)
 	void RegisterPendingTexture(FGpuTexture_SDL* pTexture);

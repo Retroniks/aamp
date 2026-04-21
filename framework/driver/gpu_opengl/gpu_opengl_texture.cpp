@@ -187,3 +187,36 @@ void FGpuTexture_OpenGL::UpdateData(const void* pData, int MipLevel, int Layer)
 
 	glBindTexture(m_TargetGL, 0);
 }
+
+// ----------------------------------------------------------------
+// Function:	UpdateSubData
+// Description:	Update a sub-region of a texture at the given mip level and layer (must be on GL thread)
+// ----------------------------------------------------------------
+void FGpuTexture_OpenGL::UpdateSubData(const void* pData, int x, int y, int Width, int Height, int MipLevel, int Layer)
+{
+	F_ASSERT(m_hTextureGL != 0);
+
+	const GLenum PixelTypeGL = GLenum(FGpuTranslation_OpenGL::ToTextureType(m_Format));
+	const GLenum FormatGL = GLenum(FGpuTranslation_OpenGL::ToTextureBaseFormat(m_Format));
+
+	glBindTexture(m_TargetGL, m_hTextureGL);
+
+	if (m_Type == F_GPU_TEXTURE_CUBE)
+	{
+		glTexSubImage2D(GLenum(GL_TEXTURE_CUBE_MAP_POSITIVE_X + Layer), MipLevel, x, y, Width, Height, FormatGL, PixelTypeGL, pData);
+	}
+	else if (m_Type == F_GPU_TEXTURE_2D_ARRAY)
+	{
+		glTexSubImage3D(GL_TEXTURE_2D_ARRAY, MipLevel, x, y, Layer, Width, Height, 1, FormatGL, PixelTypeGL, pData);
+	}
+	else if (m_Type == F_GPU_TEXTURE_3D)
+	{
+		glTexSubImage3D(GL_TEXTURE_3D, MipLevel, x, y, Layer, Width, Height, 1, FormatGL, PixelTypeGL, pData);
+	}
+	else
+	{
+		glTexSubImage2D(GL_TEXTURE_2D, MipLevel, x, y, Width, Height, FormatGL, PixelTypeGL, pData);
+	}
+
+	glBindTexture(m_TargetGL, 0);
+}

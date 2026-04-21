@@ -28,6 +28,8 @@ public:
 	void Realize();
 	// Update texture data for a specific mip level and layer
 	void UpdateData(const void* pData, int MipLevel, int Layer);
+	// Update a sub-region of a texture at the given mip level and layer
+	void UpdateSubData(const void* pData, int x, int y, int Width, int Height, int MipLevel, int Layer);
 
 	// Returns the GL texture handle
 	GLuint GetTextureGL() const { return m_hTextureGL; }

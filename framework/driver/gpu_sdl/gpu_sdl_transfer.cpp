@@ -37,7 +37,7 @@ void FGpuTransferManager_SDL::UploadBufferData(FGpuBuffer* pDest, const void* pD
 
 // ----------------------------------------------------------------
 // Function:	UploadTextureData
-// Description:	Stage a CPU→GPU texture upload for the specified mip level; flushed at next Dispatch
+// Description:	Stage a CPU→GPU texture upload for the specified mip level
 // ----------------------------------------------------------------
 void FGpuTransferManager_SDL::UploadTextureData(FGpuTexture* pDest, const void* pData, int MipLevel, int Layer)
 {
@@ -46,6 +46,22 @@ void FGpuTransferManager_SDL::UploadTextureData(FGpuTexture* pDest, const void* 
 	FGpuTexture_SDL* pTextureSDL = static_cast<FGpuTexture_SDL*>(pDest);
 	const int BytesPerPixel = FGpuTexture::GetFormatBytesPerPixel(pDest->GetFormat());
 	pTextureSDL->StageUpload(pData, BytesPerPixel, MipLevel, Layer, 1);
+
+	RegisterPendingTexture(pTextureSDL);
+}
+
+// ----------------------------------------------------------------
+// Function:	UploadTextureSubData
+// Description:	Stage a CPU->GPU texture sub-region upload for the specified mip level
+// ----------------------------------------------------------------
+void FGpuTransferManager_SDL::UploadTextureSubData(FGpuTexture* pDest, const void* pData, int SrcRowPitch, int x, int y, int Width, int Height, int MipLevel, int Layer)
+{
+	F_ASSERT(pDest != nullptr && pData != nullptr);
+	F_ASSERT(Width > 0 && Height > 0);
+
+	FGpuTexture_SDL* pTextureSDL = static_cast<FGpuTexture_SDL*>(pDest);
+	const int BytesPerPixel = FGpuTexture::GetFormatBytesPerPixel(pDest->GetFormat());
+	pTextureSDL->StageSubUpload(pData, SrcRowPitch, BytesPerPixel, x, y, Width, Height, MipLevel, Layer);
 
 	RegisterPendingTexture(pTextureSDL);
 }

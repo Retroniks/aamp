@@ -157,6 +157,43 @@ void FGpuTexture_SDL::StageUpload(const void* pData, int BytesPerPixel, int MipL
 }
 
 // ----------------------------------------------------------------
+// Function:	StageSubUpload
+// Description:	Stage a sub-region upload; rows are copied from pData into a contiguous transfer buffer
+// ----------------------------------------------------------------
+void FGpuTexture_SDL::StageSubUpload(const void* pData, int SrcRowPitch, int BytesPerPixel, int X, int Y, int Width, int Height, int MipLevel, int LayerOrDepthSlice)
+{
+	const int RowBytes = Width * BytesPerPixel;
+	const size_t DataSize = size_t(RowBytes) * Height;
+
+	SDL_GPUTransferBufferCreateInfo TBInfo{};
+	TBInfo.size = FTruncateCast<uint32>(DataSize);
+	TBInfo.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
+	SDL_GPUTransferBuffer* pTransferBuffer = SDL_CreateGPUTransferBuffer(m_pSDLDevice, &TBInfo);
+
+	uint8* pMapped = static_cast<uint8*>(SDL_MapGPUTransferBuffer(m_pSDLDevice, pTransferBuffer, false));
+	const uint8* pSrcRow = static_cast<const uint8*>(pData);
+
+	for (int y = 0; y < Height; y++)
+	{
+		FMemory::Copy(pMapped + y * RowBytes, pSrcRow, RowBytes);
+		pSrcRow += SrcRowPitch;
+	}
+
+	SDL_UnmapGPUTransferBuffer(m_pSDLDevice, pTransferBuffer);
+
+	F_ASSERT(m_nPendingUploads < MAX_PENDING_UPLOADS);
+	LPendingUpload& rUpload = m_aPendingUploads[m_nPendingUploads++];
+	rUpload.m_pTransferBuffer = pTransferBuffer;
+	rUpload.m_MipLevel = MipLevel;
+	rUpload.m_LayerOrDepthSlice = LayerOrDepthSlice;
+	rUpload.m_DepthSliceCount = 1;
+	rUpload.m_X = X;
+	rUpload.m_Y = Y;
+	rUpload.m_Width = Width;
+	rUpload.m_Height = Height;
+}
+
+// ----------------------------------------------------------------
 // Function:	FlushUpload
 // Description:	Issue all pending texture upload commands in a copy pass and release transfer buffers
 // ----------------------------------------------------------------
@@ -172,16 +209,16 @@ void FGpuTexture_SDL::FlushUpload(SDL_GPUCopyPass* pCopyPass)
 		SDL_GPUTextureTransferInfo Source{};
 		Source.transfer_buffer = rUpload.m_pTransferBuffer;
 		Source.offset = 0;
-		Source.pixels_per_row = MipWidth;
-		Source.rows_per_layer = MipHeight;
+		Source.pixels_per_row = rUpload.m_Width > 0 ? rUpload.m_Width : MipWidth;
+		Source.rows_per_layer = rUpload.m_Height > 0 ? rUpload.m_Height : MipHeight;
 
 		SDL_GPUTextureRegion Destination{};
 		Destination.texture = m_pSDLTexture;
 		Destination.mip_level = rUpload.m_MipLevel;
-		Destination.x = 0;
-		Destination.y = 0;
-		Destination.w = MipWidth;
-		Destination.h = MipHeight;
+		Destination.x = rUpload.m_X;
+		Destination.y = rUpload.m_Y;
+		Destination.w = rUpload.m_Width > 0 ? rUpload.m_Width : MipWidth;
+		Destination.h = rUpload.m_Height > 0 ? rUpload.m_Height : MipHeight;
 
 		if (m_Type == F_GPU_TEXTURE_CUBE)
 		{

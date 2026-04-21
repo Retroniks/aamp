@@ -25,6 +25,10 @@ class FGpuTexture_SDL : public FGpuTexture
 		int m_MipLevel = 0;
 		int m_LayerOrDepthSlice = 0;
 		int m_DepthSliceCount = 1;
+		int m_X = 0;
+		int m_Y = 0;
+		int m_Width = 0;	// 0 means full mip width
+		int m_Height = 0;	// 0 means full mip height
 	};
 
 public:
@@ -36,6 +40,8 @@ public:
 
 	// Stage new pixel data for upload to an existing GPU texture at the specified mip level and layer-or-depth-slice
 	void StageUpload(const void* pData, int BytesPerPixel, int MipLevel, int LayerOrDepthSlice, int DepthSliceCount);
+	// Stage a sub-region upload. pData points to the top-left pixel; SrcRowPitch is the source row pitch in bytes
+	void StageSubUpload(const void* pData, int SrcRowPitch, int BytesPerPixel, int X, int Y, int Width, int Height, int MipLevel, int LayerOrDepthSlice);
 	// Issue the texture upload command in a copy pass and release the transfer buffer
 	void FlushUpload(SDL_GPUCopyPass* pCopyPass);
 
