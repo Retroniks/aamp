@@ -194,10 +194,10 @@ void FGpuCanvas::PaintTextureStretched(const FCanvasRect& Rect, const FCanvasRec
 }
 
 // ----------------------------------------------------------------
-// Function:	PaintComplex
+// Function:	PaintCustom
 // Description:	N/A
 // ----------------------------------------------------------------
-void FGpuCanvas::PaintComplex(const FCanvasRect& Rect, const FCanvasRect& RectUV, const FGpuAttrib* pAttrib, const FColor32& Color)
+void FGpuCanvas::PaintCustom(const FCanvasRect& Rect, const FCanvasRect& RectUV, const FGpuAttrib* pAttrib, const FColor32& Color)
 {
 	LBatch* pBatch = AllocBatch(pAttrib, Color);
 	if (pBatch)
@@ -208,7 +208,7 @@ void FGpuCanvas::PaintComplex(const FCanvasRect& Rect, const FCanvasRect& RectUV
 // Function:	Render
 // Description:	N/A
 // ----------------------------------------------------------------
-void FGpuCanvas::Render(FRenderContext* pRC, int iPass, int BackPriority, int /*ForePriority*/)
+void FGpuCanvas::Render(FRenderContext* pRC, int iPass, int BasePriority)
 {
 	F_PROFILER_SCOPE();
 
@@ -237,10 +237,11 @@ void FGpuCanvas::Render(FRenderContext* pRC, int iPass, int BackPriority, int /*
 	// Render batches
 	for (int iBatch = 0; iBatch < m_nBatches; iBatch++)
 	{
-		int Priority = BackPriority;/*m_Batches[iBatch].m_BaseLayer == F_CANVAS_BASELAYER_BACK ? BackPriority : ForePriority*/;
-		Priority += iBatch;
+		LBatch& rBatch = m_Batches[iBatch];
+		//const int Priority = BasePriority + iBatch;
+		const int Priority = BasePriority + rBatch.m_Layer;
 
-		RenderBatch(pRC, iPass, &m_Batches[iBatch], pVB, pVBTiled, Priority);
+		RenderBatch(pRC, iPass, &rBatch, pVB, pVBTiled, Priority);
 	}
 
 	m_Vertices.Clear();
@@ -290,6 +291,7 @@ void FGpuCanvas::AddQuad(LBatch* pBatch, const ivec2& Min, const ivec2& Max, con
 {
 	F_ASSERT(pBatch->m_Type != BATCHTYPE_LINE);
 
+	// Reject quads fully outside the viewport
 	if (!GetViewport().Overlaps(FCanvasRect::PositionConstruct(Min, Max)))
 		return;
 
@@ -390,7 +392,6 @@ void FGpuCanvas::RenderBatch(FRenderContext* pRC, int iPass, LBatch* pBatch, FGp
 	const LBatchType BatchType = pBatch->m_Type;
 
 	const int nIndices = pBatch->m_Indices.GetNum();
-	const int nIBBytes = pBatch->m_Indices.GetByteSize();
 
 	if (nIndices == 0)
 		return;
@@ -405,8 +406,7 @@ void FGpuCanvas::RenderBatch(FRenderContext* pRC, int iPass, LBatch* pBatch, FGp
 		pAttrib->SetScissorRect(pBatch->m_Viewport.GetTopLeftPosition(), pBatch->m_Viewport.GetBottomRightPosition());
 
 	// Alloc buffers
-	void* pIBData = pRC->Alloc(nIBBytes, pBatch->m_Indices.GetPtr());
-	FGpuBuffer* pIB = pRC->AllocBuffer(F_GPU_BUFFER_USAGE_INDEX, nIBBytes, pIBData);
+	FGpuBuffer* pIB = pRC->AllocBuffer(F_GPU_BUFFER_USAGE_INDEX, pBatch->m_Indices.GetByteSize(), pBatch->m_Indices.GetPtr());
 	FGpuShaderConstants_ConstantColor* pCBData = AllocConstantBuffer(pRC, pBatch->m_Color);
 
 	// Allocate geometry object
@@ -457,7 +457,7 @@ void FGpuCanvas::RenderBatch(FRenderContext* pRC, int iPass, LBatch* pBatch, FGp
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_TEXCOORD0, 4, 2, F_GPU_DATATYPE_UINT16);
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_TEXCOORD1, 8, 4, F_GPU_DATATYPE_UINT16);
 
-		pAttrib->SetProgram("gui_tile");
+		pAttrib->SetProgram("gui", 1);
 		pAttrib->SetShaderConstants(0, pCBData, sizeof(FGpuShaderConstants_ConstantColor));
 		pAttrib->SetBlendMode(pBatch->m_BlendMode);
 		pAttrib->SetTexture(0, pBatch->m_pTexture, m_pContext->GetBuiltinSampler(F_GPU_SAMPLER_NEAREST_REPEAT));
@@ -477,17 +477,6 @@ void FGpuCanvas::RenderBatch(FRenderContext* pRC, int iPass, LBatch* pBatch, FGp
 
 		pRC->RenderGeometry(iPass, Priority, pAttrib, pGeometry);
 	}
-
-	// Deallocate underused index buffers. Memory management for index buffers needs to be revisited!
-	if (pBatch->m_Indices.GetNum() > 256 && pBatch->m_Indices.GetNum() < (pBatch->m_Indices.GetCapacity() >> 1))
-	{
-		if (pBatch->m_IndicesDeallocateCounter > 0)
-			--pBatch->m_IndicesDeallocateCounter;
-		else
-			pBatch->m_Indices.ClearAndDeallocate();
-	}
-	else
-		pBatch->m_IndicesDeallocateCounter = 255;
 }
 
 // ----------------------------------------------------------------
@@ -580,19 +569,18 @@ FGpuCanvas::LBatch* FGpuCanvas::AllocBatch(LBatchType Type, FGpuTexture* pTextur
 // ----------------------------------------------------------------
 FGpuShaderConstants_ConstantColor* FGpuCanvas::AllocConstantBuffer(FRenderContext* pRC, const vec4& Color)
 {
-	for (const LConstantBuffer& ConstantBuffer : m_ConstantBufferCache)
+	for (const auto& ConstantBuffer : m_ConstantBufferCache)
 	{
-		if (ConstantBuffer.m_pData->m_Color == Color)
-			return ConstantBuffer.m_pData;
+		if (ConstantBuffer->m_Color == Color)
+			return ConstantBuffer;
 	}
 
 	m_ConstantBufferCache.Expand(1);
 
-	LConstantBuffer& rConstantBuffer = m_ConstantBufferCache.GetLast();
-	rConstantBuffer.m_pData = pRC->Alloc<FGpuShaderConstants_ConstantColor>();
-	const mat4& Proj = pRC->GetViewport()->GetProjectionMat();
-	rConstantBuffer.m_pData->m_ProjMat = m_pContext->GetCapabilities().m_NativeClipSpaceTransform * Proj;
-	rConstantBuffer.m_pData->m_Color = Color;
+	FGpuShaderConstants_ConstantColor*& rConstantBuffer = m_ConstantBufferCache.GetLast();
+	rConstantBuffer = pRC->Alloc<FGpuShaderConstants_ConstantColor>();
+	rConstantBuffer->m_ProjMat = pRC->GetProjectionTransform();
+	rConstantBuffer->m_Color = Color;
 
-	return rConstantBuffer.m_pData;
+	return rConstantBuffer;
 }

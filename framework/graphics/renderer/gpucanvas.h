@@ -30,7 +30,7 @@ class FGpuCanvas : public FCanvas
 		BATCHTYPE_QUAD_TILED,
 		BATCHTYPE_GLYPH,
 		BATCHTYPE_LINE,
-		BATCHTYPE_CUSTOM,
+		BATCHTYPE_CUSTOM
 	};
 
 	struct LVertex
@@ -45,21 +45,18 @@ class FGpuCanvas : public FCanvas
 
 	struct LVertexTiled
 	{
-		int16  m_aPosition[2];	// 4 bytes
+		int16 m_aPosition[2];	// 4 bytes
 		uint16 m_aUV[2];		// 4 bytes
-		uint16 m_aTexRect[4];	// 8 bytes — (minU, minV, maxU, maxV) texel-space, same for all 4 verts of a quad
+		uint16 m_aTexRect[4];	// 8 bytes — (minU, minV, maxU, maxV)
 	};
 
 	struct LBatch
 	{
-		LBatch() : m_IndicesDeallocateCounter(0) { }
-
 		FArray<uint16> m_Indices;
 		LBatchType m_Type;
 		FCanvasRect m_Viewport;
 		FColor32 m_Color;
 		int32 m_Layer;
-		uint8 m_IndicesDeallocateCounter;
 
 		union
 		{
@@ -73,18 +70,11 @@ class FGpuCanvas : public FCanvas
 		};
 	};
 
-	struct LConstantBuffer
-	{
-		FGpuShaderConstants_ConstantColor* m_pData;
-	};
-
-	typedef FArray<LConstantBuffer> LConstantBufferCache;
-
 public:
 	FGpuCanvas(FGpuContext* pContext, int nMaxBatches);
 	~FGpuCanvas();
 
-	void Render(FRenderContext*, int iPass, int BackPriority, int ForePriority);
+	void Render(FRenderContext*, int iPass, int BasePriority);
 
 	virtual void NewLayer(int Priority) override;
 
@@ -99,7 +89,7 @@ public:
 	virtual void PaintRect(const FCanvasRect& Rect, const FColor32&, FGpuBlendMode) override;
 	virtual void PaintTextureTiled(const FCanvasRect& Rect, const FCanvasRect& RectUV, FGpuTexture*, const FColor32&, FGpuBlendMode) override;
 	virtual void PaintTextureStretched(const FCanvasRect& Rect, const FCanvasRect& RectUV, FGpuTexture*, const FColor32&, FGpuBlendMode) override;
-	virtual void PaintComplex(const FCanvasRect& Rect, const FCanvasRect& RectUV, const FGpuAttrib* pAttrib, const FColor32&) override;
+	virtual void PaintCustom(const FCanvasRect& Rect, const FCanvasRect& RectUV, const FGpuAttrib* pAttrib, const FColor32&) override;
 
 	virtual FTextProcessor& GetTextProcessor() override { return m_TextProcessor; }
 
@@ -126,8 +116,8 @@ private:
 	FArray<FColor32> m_ColorStack;
 	FArray<FCanvasRect> m_ViewportStack;
 	FArray<FTextProcessor::LTextGeometry> m_TextGeometry;
+	FArray<FGpuShaderConstants_ConstantColor*> m_ConstantBufferCache;
 	FFixedArray<LBatch> m_Batches;
-	LConstantBufferCache m_ConstantBufferCache;
 
 	int m_nBatches;
 	int m_CurrentLayer;

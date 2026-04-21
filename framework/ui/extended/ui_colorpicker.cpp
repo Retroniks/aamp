@@ -254,7 +254,7 @@ bool FColorPickerHSVComponent::Setup(const FPropertyMapStringKey& Properties)
 void FColorPickerHSVComponent::Paint(const FStyleSheet*, FCanvas* pCanvas, const FCanvasRect& Rect, int /*PaintFlags*/) const
 {
 	const FCanvasRect RectUV = FCanvasRect::SizeConstruct(1, 1);
-	pCanvas->PaintComplex(Rect, RectUV, &m_Attrib);
+	pCanvas->PaintCustom(Rect, RectUV, &m_Attrib);
 }
 
 // ----------------------------------------------------------------
