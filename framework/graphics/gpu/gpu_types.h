@@ -88,26 +88,40 @@ enum FGpuCubeFace
 // Texture formats
 enum FGpuTextureFormat
 {
-	F_GPU_TEXTURE_FORMAT_R8,													// Integer format
-	F_GPU_TEXTURE_FORMAT_RGB8,													// Integer format
-	F_GPU_TEXTURE_FORMAT_RGBA8,													// Integer format
-	F_GPU_TEXTURE_FORMAT_RGB10_A2,												// Integer format
-	F_GPU_TEXTURE_FORMAT_SRGB8,													// Integer format
-	F_GPU_TEXTURE_FORMAT_SRGB8_A8,												// Integer format
-	F_GPU_TEXTURE_FORMAT_R16F,													// Float format
-	F_GPU_TEXTURE_FORMAT_R32F,													// Float format
-	F_GPU_TEXTURE_FORMAT_RGB16F,												// Float format
-	F_GPU_TEXTURE_FORMAT_RGBA16F,												// Float format
-	F_GPU_TEXTURE_FORMAT_R11F_G11F_B10F,										// Float format
-	F_GPU_TEXTURE_FORMAT_RG8,													// 2-channel 8-bit unorm
+	F_GPU_TEXTURE_FORMAT_R8,													// 1-channel 8-bit
+	F_GPU_TEXTURE_FORMAT_RG8,													// 2-channel 8-bit
+	F_GPU_TEXTURE_FORMAT_RGBA8,													// 4-channel 8-bit
+	F_GPU_TEXTURE_FORMAT_R16,													// 1-channel 16-bit
+	F_GPU_TEXTURE_FORMAT_RG16,													// 2-channel 16-bit
+	F_GPU_TEXTURE_FORMAT_RGBA16,												// 4-channel 16-bit
+	F_GPU_TEXTURE_FORMAT_RGB10_A2,												// 10-10-10-2 packed
+
+	F_GPU_TEXTURE_FORMAT_SRGB8_A8,												// 4-channel 8-bit sRGB + alpha
+
+	F_GPU_TEXTURE_FORMAT_R16F,													// 1-channel 16-bit float
 	F_GPU_TEXTURE_FORMAT_RG16F,													// 2-channel 16-bit float
+	F_GPU_TEXTURE_FORMAT_RGBA16F,												// 4-channel 16-bit float
+
+	F_GPU_TEXTURE_FORMAT_R32F,													// 1-channel 32-bit float
+	F_GPU_TEXTURE_FORMAT_RG32F,													// 2-channel 32-bit float
 	F_GPU_TEXTURE_FORMAT_RGBA32F,												// 4-channel 32-bit float
-	F_GPU_TEXTURE_FORMAT_R32UI,													// 1-channel 32-bit unsigned integer (compute)
+
+	F_GPU_TEXTURE_FORMAT_R11F_G11F_B10F,										// 11-11-10 packed float
+
+	F_GPU_TEXTURE_FORMAT_R16UI,													// 1-channel 16-bit unsigned integer
+	F_GPU_TEXTURE_FORMAT_R32UI,													// 1-channel 32-bit unsigned integer
+	F_GPU_TEXTURE_FORMAT_RGBA8UI,												// 4-channel 8-bit unsigned integer
+	F_GPU_TEXTURE_FORMAT_RGBA16UI,												// 4-channel 16-bit unsigned integer
+	F_GPU_TEXTURE_FORMAT_RGBA32UI,												// 4-channel 32-bit unsigned integer
+
+	F_GPU_TEXTURE_FORMAT_R32I,													// 1-channel 32-bit signed integer
+	F_GPU_TEXTURE_FORMAT_RGBA32I,												// 4-channel 32-bit signed integer
 
 	F_GPU_TEXTURE_FORMAT_Z16 				= F_GPU_TEXTURE_BIT_ZFMT,			// 16-bit depth
 	F_GPU_TEXTURE_FORMAT_Z24,													// 24-bit depth
-	F_GPU_TEXTURE_FORMAT_Z32,													// 32-bit depth
+	F_GPU_TEXTURE_FORMAT_Z32,													// 32-bit float depth
 	F_GPU_TEXTURE_FORMAT_Z24_S8,												// 24-bit depth + 8-bit stencil
+	F_GPU_TEXTURE_FORMAT_Z32F_S8,												// 32-bit float depth + 8-bit stencil
 };
 
 // Texture wrap

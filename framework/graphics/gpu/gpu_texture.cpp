@@ -56,14 +56,12 @@ static FGpuTextureFormat TranslateBitmapFormat(const FBitmap& Bitmap)
 	{
 		case FBitmap::FMT_GREY8:
 			return F_GPU_TEXTURE_FORMAT_R8;
-		case FBitmap::FMT_RGB8:
-			return F_GPU_TEXTURE_FORMAT_RGB8;
 		case FBitmap::FMT_RGBA8:
 			return F_GPU_TEXTURE_FORMAT_RGBA8;
+		case FBitmap::FMT_RGB8:
 		case FBitmap::FMT_RGB32F:
-			return F_GPU_TEXTURE_FORMAT_RGB16F;
 		default:
-			F_ASSERT(false);
+			F_ASSERT_MSG(false, "3-component formats are not supported on GPU");
 	}
 
 	return F_GPU_TEXTURE_FORMAT_RGBA8;
@@ -355,24 +353,32 @@ int FGpuTexture::GetFormatBytesPerPixel(FGpuTextureFormat Format)
 	switch (Format)
 	{
 		case F_GPU_TEXTURE_FORMAT_R8:				return 1;
-		case F_GPU_TEXTURE_FORMAT_RGB8:				return 3;
+		case F_GPU_TEXTURE_FORMAT_RG8:				return 2;
 		case F_GPU_TEXTURE_FORMAT_RGBA8:			return 4;
+		case F_GPU_TEXTURE_FORMAT_R16:				return 2;
+		case F_GPU_TEXTURE_FORMAT_RG16:				return 4;
+		case F_GPU_TEXTURE_FORMAT_RGBA16:			return 8;
 		case F_GPU_TEXTURE_FORMAT_RGB10_A2:			return 4;
-		case F_GPU_TEXTURE_FORMAT_SRGB8:			return 3;
 		case F_GPU_TEXTURE_FORMAT_SRGB8_A8:			return 4;
 		case F_GPU_TEXTURE_FORMAT_R16F:				return 2;
-		case F_GPU_TEXTURE_FORMAT_R32F:				return 4;
-		case F_GPU_TEXTURE_FORMAT_RGB16F:			return 3*2;
-		case F_GPU_TEXTURE_FORMAT_RGBA16F:			return 4*2;
-		case F_GPU_TEXTURE_FORMAT_R11F_G11F_B10F:	return 4;
-		case F_GPU_TEXTURE_FORMAT_RG8:				return 2;
 		case F_GPU_TEXTURE_FORMAT_RG16F:			return 2*2;
+		case F_GPU_TEXTURE_FORMAT_RGBA16F:			return 4*2;
+		case F_GPU_TEXTURE_FORMAT_R32F:				return 4;
+		case F_GPU_TEXTURE_FORMAT_RG32F:			return 8;
 		case F_GPU_TEXTURE_FORMAT_RGBA32F:			return 4*4;
+		case F_GPU_TEXTURE_FORMAT_R11F_G11F_B10F:	return 4;
+		case F_GPU_TEXTURE_FORMAT_R16UI:			return 2;
 		case F_GPU_TEXTURE_FORMAT_R32UI:			return 4;
+		case F_GPU_TEXTURE_FORMAT_RGBA8UI:			return 4;
+		case F_GPU_TEXTURE_FORMAT_RGBA16UI:			return 8;
+		case F_GPU_TEXTURE_FORMAT_RGBA32UI:			return 16;
+		case F_GPU_TEXTURE_FORMAT_R32I:				return 4;
+		case F_GPU_TEXTURE_FORMAT_RGBA32I:			return 16;
 		case F_GPU_TEXTURE_FORMAT_Z16:				return 2;
 		case F_GPU_TEXTURE_FORMAT_Z24:				return 3;
 		case F_GPU_TEXTURE_FORMAT_Z32:				return 4;
 		case F_GPU_TEXTURE_FORMAT_Z24_S8:			return 4;
+		case F_GPU_TEXTURE_FORMAT_Z32F_S8:			return 8;
 	}
 
 	F_BREAKPOINT;
