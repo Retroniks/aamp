@@ -96,26 +96,13 @@ void FGpuBufferAllocator::FlushUploads(FGpuContext* pGpuContext)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Function:	FRenderPassContext
-// Description:	N/A
-// ----------------------------------------------------------------
-FRenderPassContext::FRenderPassContext()
-{
-	m_ppCommands = nullptr;
-	m_nCommands = 0;
-	m_nMaxCommands = 0;
-	m_bSubmitted = false;
-	m_bSort = false;
-}
-
-// ----------------------------------------------------------------
 // Function:	Clear
 // Description:	N/A
 // ----------------------------------------------------------------
 void FRenderPassContext::Clear()
 {
-	m_ppCommands = nullptr;
-	m_nCommands = 0;
+	m_ppCommands.store(nullptr, std::memory_order_relaxed);
+	m_nCommands.store(0, std::memory_order_relaxed);
 	m_bSubmitted = false;
 }
 
@@ -142,9 +129,9 @@ void FRenderPassContext::Add(FMemoryAllocatorLinear* pAllocator, const FGpuComma
 {
 	F_ASSERT(IsCreated());
 	F_ASSERT(!IsSubmitted());
-	F_ASSERT_MSG(m_nCommands < m_nMaxCommands, "Max render commands reached");
+	F_ASSERT_MSG(m_nCommands.load(std::memory_order_relaxed) < m_nMaxCommands, "Max render commands reached");
 
-	const uint32 iCommand = m_nCommands++;
+	const uint32 iCommand = m_nCommands.fetch_add(1, std::memory_order_relaxed);
 
 	if (iCommand >= m_nMaxCommands)
 	{
@@ -152,14 +139,19 @@ void FRenderPassContext::Add(FMemoryAllocatorLinear* pAllocator, const FGpuComma
 		return;
 	}
 
-	if (m_ppCommands == nullptr)
+	const FGpuCommand** pCommands = m_ppCommands.load(std::memory_order_acquire);
+	if (pCommands == nullptr)
 	{
 		F_CRITICAL_SECTION_SCOPE(m_AllocMutex);
-		if (m_ppCommands == nullptr)
-			m_ppCommands = (const FGpuCommand**)pAllocator->Alloc(sizeof(FGpuCommand*) * m_nMaxCommands);
+		pCommands = m_ppCommands.load(std::memory_order_relaxed);
+		if (pCommands == nullptr)
+		{
+			pCommands = (const FGpuCommand**)pAllocator->Alloc(sizeof(FGpuCommand*) * m_nMaxCommands);
+			m_ppCommands.store(pCommands, std::memory_order_release);
+		}
 	}
 
-	m_ppCommands[iCommand] = pCommand;
+	pCommands[iCommand] = pCommand;
 }
 
 // ----------------------------------------------------------------
@@ -170,11 +162,12 @@ void FRenderPassContext::Submit(FRenderContext* pRC, FGpuThread* pGpuThread, FGp
 {
 	F_ASSERT(IsCreated());
 
-	if (m_nCommands > 0)
+	const uint32 nCommands = m_nCommands.load(std::memory_order_relaxed);
+	if (nCommands > 0)
 	{
 		FGpuCommandBufferDesc* pCommandBufferDesc = pRC->Alloc<FGpuCommandBufferDesc>();
-		pCommandBufferDesc->m_ppCommands = m_ppCommands;
-		pCommandBufferDesc->m_nCommands = m_nCommands;
+		pCommandBufferDesc->m_ppCommands = m_ppCommands.load(std::memory_order_relaxed);
+		pCommandBufferDesc->m_nCommands = nCommands;
 		pCommandBufferDesc->m_Flags = m_bSort ? F_GPU_CMDBUFFERFLAG_SORT : 0;
 
 		if (pGpuThread)
@@ -219,7 +212,7 @@ FRenderContext::FRenderContext(const FRenderContext& RC)
 	m_ViewProjMat_bDirty = RC.m_ViewProjMat_bDirty;
 	m_ViewFrustum_bDirty = RC.m_ViewFrustum_bDirty;
 
-	m_IncrementalPriority = RC.m_IncrementalPriority.load();
+	m_IncrementalPriority.store(RC.m_IncrementalPriority.load(std::memory_order_relaxed), std::memory_order_relaxed);
 
 	m_bFork = true;
 }
@@ -274,7 +267,7 @@ void FRenderContext::Clear()
 	m_ViewFrustum_bDirty = true;
 	m_ViewProjMat_bDirty = true;
 	m_ViewMatInverse_bDirty = true;
-	m_IncrementalPriority = 1;
+	m_IncrementalPriority.store(1, std::memory_order_relaxed);
 
 	if (!m_bFork && m_pSharedData)
 	{
@@ -473,6 +466,15 @@ vec3 FRenderContext::GetViewPosition()
 }
 
 // ----------------------------------------------------------------
+// Function:	GetProjectionTransform
+// Description:	N/A
+// ----------------------------------------------------------------
+mat4 FRenderContext::GetProjectionTransform()
+{
+	return m_NativeClipSpaceTransform * GetViewport()->GetProjectionMat();
+}
+
+// ----------------------------------------------------------------
 // Function:	GetViewTransform
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -505,10 +507,10 @@ const mat4& FRenderContext::GetViewProjectionTransform()
 {
 	if (m_ViewProjMat_bDirty)
 	{
-		const mat4 ProjectionMat = GetViewport()->GetProjectionMat();
-		const mat4 ViewTransform = GetViewTransform();
+		const mat4 ProjectionTransform = GetProjectionTransform();
+		const mat4& ViewTransform = GetViewTransform();
 
-		m_ViewProjMat = m_NativeClipSpaceTransform * ProjectionMat * ViewTransform;
+		m_ViewProjMat = ProjectionTransform * ViewTransform;
 		m_ViewProjMat_bDirty = false;
 	}
 
@@ -635,5 +637,5 @@ FGpuCommand_Chain* FRenderContext::AllocChain(uint16 nMaxCommands)
 // ----------------------------------------------------------------
 int FRenderContext::GetNextSequentialPriority(int nIncrements)
 {
-	return m_IncrementalPriority.fetch_add(nIncrements);
+	return m_IncrementalPriority.fetch_add(nIncrements, std::memory_order_relaxed);
 }

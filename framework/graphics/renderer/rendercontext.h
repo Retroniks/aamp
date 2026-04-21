@@ -14,8 +14,7 @@
 #include <framework/base/math/mat4.h>
 #include <framework/base/math/viewfrustum.h>
 #include <framework/base/memory/allocator_linear.h>
-#include <framework/graphics/gpu/gpu_types.h>
-#include <framework/graphics/gpu/gpu_buffer.h>
+//#include <framework/graphics/gpu/gpu_buffer.h>
 #include "viewport.h"
 
 class FColor128f;
@@ -27,9 +26,9 @@ class FGpuCommand_Chain;
 class FGpuGeometry;
 class FGpuFramebuffer;
 
-constexpr int F_RENDERCONTEXT_MAX_PASSES	= 16;
-constexpr int F_RENDERCONTEXT_MAX_MATRICES	= 16;
-constexpr int F_RENDERCONTEXT_MAX_VIEWPORTS	= 16;
+inline constexpr int F_RENDERCONTEXT_MAX_PASSES		= 16;
+inline constexpr int F_RENDERCONTEXT_MAX_MATRICES	= 16;
+inline constexpr int F_RENDERCONTEXT_MAX_VIEWPORTS	= 16;
 
 // ----------------------------------------------------------------
 // Class:		FGpuBufferAllocator
@@ -70,10 +69,11 @@ class FRenderPassContext
 	F_DELETE_COPY_MOVE_ASSIGN(FRenderPassContext);
 
 public:
-	FRenderPassContext();
+	FRenderPassContext() = default;
+	~FRenderPassContext() = default;
 
 	// Returns true if the pass is empty
-	bool IsEmpty() const { return m_nCommands == 0; }
+	bool IsEmpty() const { return m_nCommands.load(std::memory_order_relaxed) == 0; }
 	// Returns true if the pass is created
 	bool IsCreated() const { return m_nMaxCommands > 0; }
 	// Returns true if the pass is submitted for rendering and can not be used
@@ -91,13 +91,11 @@ public:
 private:
 	FStaticString m_Name;
 	FMutex m_AllocMutex;
-	FGpuCommand const** m_ppCommands;
-
-	std::atomic<uint32> m_nCommands;
-	uint32 m_nMaxCommands;
-
-	bool m_bSubmitted;
-	bool m_bSort;
+	std::atomic<const FGpuCommand**> m_ppCommands = nullptr;
+	std::atomic<uint32> m_nCommands = 0;
+	uint32 m_nMaxCommands = 0;
+	bool m_bSubmitted = false;
+	bool m_bSort = false;
 };
 
 // ----------------------------------------------------------------
@@ -167,6 +165,8 @@ public:
 	void PopViewTransform();
 	// Returns the view position
 	vec3 GetViewPosition();
+	// Returns the projection transform
+	mat4 GetProjectionTransform();
 	// Returns the view transform
 	const mat4& GetViewTransform();
 	// Returns the view transform inverse
