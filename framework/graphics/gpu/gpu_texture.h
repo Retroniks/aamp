@@ -12,6 +12,7 @@
 
 class FBitmap;
 class FString;
+template <typename> class FArrayView;
 
 // ----------------------------------------------------------------
 // Struct:		FGpuTextureDesc
@@ -26,6 +27,14 @@ struct FGpuTextureDesc
 	bool LoadBitmap(const FBitmap& Bitmap, bool bGenerateMips, bool bTemporaryBitmap = true);
 	// Utility function to load from bitmap file
 	bool LoadBitmapFile(const FString& Filepath, bool bGenerateMips);
+	// Utility function to load a cubemap from 6 bitmaps ordered (+X,-X,+Y,-Y,+Z,-Z). All faces must be square and identical in size/format
+	bool LoadCubeBitmaps(const FBitmap (&aBitmaps)[6], bool bGenerateMips);
+	// Utility function to load a cubemap from 6 bitmap files ordered (+X,-X,+Y,-Y,+Z,-Z)
+	bool LoadCubeBitmapFiles(const FString (&aFilepaths)[6], bool bGenerateMips);
+	// Utility function to load a 2D array texture from a view of bitmaps. All layers must be identical in size and format
+	bool LoadArrayBitmaps(const FArrayView<const FBitmap>& Bitmaps, bool bGenerateMips);
+	// Utility function to load a 2D array texture from view of bitmap filepaths. All layers must be identical in size and format
+	bool LoadArrayBitmapFiles(const FArrayView<const FString>& Filepaths, bool bGenerateMips);
 	// Validate texture descriptor, returns true if valid
 	bool Validate() const;
 

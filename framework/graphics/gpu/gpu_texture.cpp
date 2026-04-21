@@ -5,8 +5,46 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/memory/memory.h>
+#include <framework/base/container/arrayview.h>
+#include <framework/base/container/string.h>
 #include <framework/graphics/raster/bitmap.h>
 #include "gpu_texture.h"
+
+// ----------------------------------------------------------------
+// Function:	PackBitmapsAtMip
+// Description:	Packs several bitmaps at the given mip level into a single allocation
+// ----------------------------------------------------------------
+static void* PackBitmapsAtMip(const FArrayView<const FBitmap>& Bitmaps, int MipLevel)
+{
+	const int nBitmaps = Bitmaps.GetNum();
+	if (MipLevel == 0)
+	{
+		const int FaceSize = Bitmaps[0].GetDataSize();
+		uint8* pData = (uint8*)FMemory::Alloc(FaceSize * nBitmaps);
+
+		for (int i = 0; i < nBitmaps; i++)
+			FMemory::Copy(pData + i * FaceSize, Bitmaps[i].GetDataPtr(), FaceSize);
+
+		return pData;
+	}
+	else
+	{
+		FBitmap MipBitmap;
+		Bitmaps[0].GenerateMipmap(MipBitmap, MipLevel);
+
+		const int FaceSize = MipBitmap.GetDataSize();
+		uint8* pData = (uint8*)FMemory::Alloc(FaceSize * nBitmaps);
+		FMemory::Copy(pData, MipBitmap.GetDataPtr(), FaceSize);
+
+		for (int i = 1; i < nBitmaps; i++)
+		{
+			Bitmaps[i].GenerateMipmap(MipBitmap, MipLevel);
+			FMemory::Copy(pData + i * FaceSize, MipBitmap.GetDataPtr(), FaceSize);
+		}
+
+		return pData;
+	}
+}
 
 // ----------------------------------------------------------------
 // Function:	TranslateBitmapFormat
@@ -103,6 +141,118 @@ bool FGpuTextureDesc::LoadBitmapFile(const FString& Filepath, bool bGenerateMips
 }
 
 // ----------------------------------------------------------------
+// Function:	LoadCubeBitmaps
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FGpuTextureDesc::LoadCubeBitmaps(const FBitmap(&aBitmaps)[6], bool bGenerateMips)
+{
+	for (int i = 0; i < 6; i++)
+	{
+		F_ASSERT(aBitmaps[i].IsValid());
+		F_ASSERT(aBitmaps[i].GetWidth() == aBitmaps[0].GetWidth());
+		F_ASSERT(aBitmaps[i].GetHeight() == aBitmaps[0].GetHeight());
+		F_ASSERT(aBitmaps[i].GetFormat() == aBitmaps[0].GetFormat());
+	}
+
+	const int Width = aBitmaps[0].GetWidth();
+	const int Height = aBitmaps[0].GetHeight();
+
+	// Cubemap faces must be square and within the size limit
+	if (Width != Height || Width > F_GPU_MAX_TEXTURE_SIZE)
+		return false;
+
+	m_Type = F_GPU_TEXTURE_CUBE;
+	m_Format = TranslateBitmapFormat(aBitmaps[0]);
+	m_Width = uint16(Width);
+	m_Height = uint16(Height);
+	m_Depth = 0;
+	m_Flags = bGenerateMips ? F_GPU_TEXTURE_FLAG_MIPMAPS : 0;
+	m_bFreeData = true;
+
+	const int nMipLevels = bGenerateMips ? FGpuTexture::GetNumMipLevels(m_Width, m_Height, 0) : 1;
+	for (int i = 0; i < nMipLevels; i++)
+		m_aData[i] = PackBitmapsAtMip(aBitmaps, i);
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	LoadCubeBitmapFiles
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FGpuTextureDesc::LoadCubeBitmapFiles(const FString (&aFilepaths)[6], bool bGenerateMips)
+{
+	FBitmap aBitmaps[6];
+
+	for (int i = 0; i < 6; i++)
+	{
+		if (!aBitmaps[i].Read(aFilepaths[i]))
+			return false;
+	}
+
+	return LoadCubeBitmaps(aBitmaps, bGenerateMips);
+}
+
+// ----------------------------------------------------------------
+// Function:	LoadArrayBitmaps
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FGpuTextureDesc::LoadArrayBitmaps(const FArrayView<const FBitmap>& Bitmaps, bool bGenerateMips)
+{
+	const int nBitmaps = Bitmaps.GetNum();
+	F_ASSERT(nBitmaps > 0 && nBitmaps <= F_GPU_MAX_ARRAY_LAYERS);
+
+	for (int i = 0; i < nBitmaps; i++)
+	{
+		F_ASSERT(Bitmaps[i].IsValid());
+		F_ASSERT(Bitmaps[i].GetWidth() == Bitmaps[0].GetWidth());
+		F_ASSERT(Bitmaps[i].GetHeight() == Bitmaps[0].GetHeight());
+		F_ASSERT(Bitmaps[i].GetFormat() == Bitmaps[0].GetFormat());
+	}
+
+	const int Width = Bitmaps[0].GetWidth();
+	const int Height = Bitmaps[0].GetHeight();
+
+	if (Width > F_GPU_MAX_TEXTURE_SIZE || Height > F_GPU_MAX_TEXTURE_SIZE)
+		return false;
+
+	m_Type = F_GPU_TEXTURE_2D_ARRAY;
+	m_Format = TranslateBitmapFormat(Bitmaps[0]);
+	m_Width = uint16(Width);
+	m_Height = uint16(Height);
+	m_Depth = uint16(nBitmaps);
+	m_Flags = bGenerateMips ? F_GPU_TEXTURE_FLAG_MIPMAPS : 0;
+	m_bFreeData = true;
+
+	const int nMipLevels = bGenerateMips ? FGpuTexture::GetNumMipLevels(m_Width, m_Height, 0) : 1;
+	for (int i = 0; i < nMipLevels; i++)
+		m_aData[i] = PackBitmapsAtMip(Bitmaps, i);
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	LoadArrayBitmapFiles
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FGpuTextureDesc::LoadArrayBitmapFiles(const FArrayView<const FString>& Filepaths, bool bGenerateMips)
+{
+	const int nBitmaps = Filepaths.GetNum();
+	F_ASSERT(nBitmaps > 0 && nBitmaps <= F_GPU_MAX_ARRAY_LAYERS);
+
+	FArray<FBitmap> Bitmaps;
+	Bitmaps.SetNum(nBitmaps);
+
+	for (int i = 0; i < nBitmaps; i++)
+	{
+		if (!Bitmaps[i].Read(Filepaths[i]))
+			return false;
+	}
+
+	return LoadArrayBitmaps(Bitmaps, bGenerateMips);
+}
+
+// ----------------------------------------------------------------
 // Function:	Validate
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -186,7 +336,14 @@ FGpuTexture::FGpuTexture(const FGpuTextureDesc& Desc)
 int FGpuTexture::GetNumMipLevels(int Width, int Height, int Depth)
 {
 	F_ASSERT(Width > 0 && Height > 0 && Depth >= 0);
-	return 1 + FMath::Log2(uint32(FMax3(Width, Height, Depth)));
+	uint32 Size = uint32(FMax3(Width, Height, Depth));
+	int NumLevels = 1;
+	while (Size > 1)
+	{
+		Size >>= 1;
+		NumLevels++;
+	}
+	return NumLevels;
 }
 
 // ----------------------------------------------------------------
