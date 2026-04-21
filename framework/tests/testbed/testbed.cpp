@@ -378,7 +378,7 @@ public:
 		pCanvas->PopViewport();
 
 		pRC->PushViewport(Viewport);
-		pCanvas->Render(pRC, 0, 1000, 2000);
+		pCanvas->Render(pRC, 0, 1000);
 		pRC->PopViewport();
 	}
 

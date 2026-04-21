@@ -4,6 +4,11 @@
 // Copyright (C) Markus Buretorp
 // ----------------------------------------------------------------
 
+"Flags": [
+	"TILED",
+	"GLYPH"
+],
+
 "Header": ''
 	F_UNIFORM(0, ub0)
 	{
@@ -32,11 +37,22 @@
 
 	void main()
 	{
-		vec4 Sample = textureLod(Sampler, TexCoord / vec2(textureSize(Sampler, 0)), 0) * Color;
+		vec2 UV = TexCoord / vec2(textureSize(Sampler, 0));
+#ifdef GLYPH
+		// R8 glyph coverage atlas: coverage is baked with gamma, use .r as alpha
+		float Coverage = textureLod(Sampler, UV, 0).r;
+
+		if (Coverage < 0.0001)
+			discard;
+
+		OutColor = vec4(Color.rgb, Color.a * Coverage);
+#else
+		vec4 Sample = textureLod(Sampler, UV, 0) * Color;
 
 		if (Sample.a < 0.0001)
 			discard;
 
 		OutColor = Sample;
+#endif
 	}
 ''
