@@ -106,6 +106,8 @@ public:
 	void DeleteClear();
 	// Ensures no reallocation occurs for any size less than the specified
 	void Reserve(int Size) { (void)Size; /* No-op for tree */ }
+	// Inserts a key-value pair or replaces value if key already exists
+	void Insert(const TKey& Key, const TValue& Value);
 	// Removes an element by key
 	bool Remove(const TKey& Key);
 	// Removes an element by iterator
@@ -239,6 +241,16 @@ void FTreeMap<TKey, TValue>::DeleteClear()
 			delete *It;
 	}
 	Clear();
+}
+
+// ----------------------------------------------------------------
+// Function:	Insert
+// Description:	N/A
+// ----------------------------------------------------------------
+template <typename TKey, typename TValue>
+void FTreeMap<TKey, TValue>::Insert(const TKey& Key, const TValue& Value)
+{
+	(*this)[Key] = Value;
 }
 
 // ----------------------------------------------------------------

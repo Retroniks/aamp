@@ -117,6 +117,8 @@ public:
 	void DeleteClear();
 	// Ensures no reallocation occurs for any size less than the specified
 	void Reserve(int Size) { m_Array.Reserve(Size); }
+	// Inserts a key-value pair or replaces value if key already exists
+	void Insert(const TKey& Key, const TValue& Value);
 	// Removes an element by key
 	bool Remove(const TKey& Key);
 	// Removes an element by iterator
@@ -175,6 +177,20 @@ void FFlatMap<TKey, TValue>::DeleteClear()
 		delete m_Array[i].m_Value;
 
 	m_Array.Clear();
+}
+
+// ----------------------------------------------------------------
+// Function:	Insert
+// Description:	N/A
+// ----------------------------------------------------------------
+template <typename TKey, typename TValue>
+void FFlatMap<TKey, TValue>::Insert(const TKey& Key, const TValue& Value)
+{
+	uint iIndex;
+	if (m_Array.BinarySearch(LKeyValuePair(Key), &iIndex))
+		m_Array[iIndex].m_Value = Value;
+	else
+		m_Array.InsertAt(iIndex, LKeyValuePair(Key, Value));
 }
 
 // ----------------------------------------------------------------

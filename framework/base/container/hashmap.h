@@ -205,6 +205,8 @@ public:
 	void DeleteClear();
 	// Ensures no reallocation occurs for any size less than the specified
 	void Reserve(int Size);
+	// Inserts a key-value pair or replaces value if key already exists
+	void Insert(const TKey& Key, const TValue& Value);
 	// Removes an element by key
 	bool Remove(const TKey& Key);
 	// Removes an element by iterator
@@ -326,6 +328,16 @@ void FHashMap<TKey, TValue, THashTraits>::Reserve(int Size)
 	const int NewCapacity = FMax(16, int(FMath::CeilPowerOfTwo(uint32(Size * 2))));
 	if (NewCapacity > m_nCapacity)
 		InternalRehash(NewCapacity);
+}
+
+// ----------------------------------------------------------------
+// Function:	Insert
+// Description:	N/A
+// ----------------------------------------------------------------
+template <typename TKey, typename TValue, typename THashTraits>
+void FHashMap<TKey, TValue, THashTraits>::Insert(const TKey& Key, const TValue& Value)
+{
+	(*this)[Key] = Value;
 }
 
 // ----------------------------------------------------------------

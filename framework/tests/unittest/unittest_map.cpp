@@ -122,6 +122,30 @@ static int TestMap()
 			return __LINE__;
 	}
 
+	// Test Insert
+	{
+		TMapType<int, FString> Map;
+		Map.Insert(1, "One");
+		Map.Insert(2, "Two");
+		Map.Insert(3, "Three");
+
+		if (Map.GetNum() != 3)
+			return __LINE__;
+		if (Map[1] != "One")
+			return __LINE__;
+		if (Map[2] != "Two")
+			return __LINE__;
+		if (Map[3] != "Three")
+			return __LINE__;
+
+		// Insert on existing key should replace value
+		Map.Insert(2, "Updated Two");
+		if (Map.GetNum() != 3)
+			return __LINE__;
+		if (Map[2] != "Updated Two")
+			return __LINE__;
+	}
+
 	// Test Find
 	{
 		TMapType<int, FString> Map;
