@@ -4,11 +4,11 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
-#include "glyphcache.h"
-#include "font.h"
 #include <framework/base/math/math.h>
 #include <framework/graphics/gpu/gpu_context.h>
 #include <framework/graphics/gpu/gpu_transfer.h>
+#include "glyphcache.h"
+#include "font.h"
 
 // ----------------------------------------------------------------
 // Struct:		FCoverageGammaLUT
