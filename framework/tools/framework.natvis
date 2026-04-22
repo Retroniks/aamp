@@ -391,20 +391,20 @@
 		<DisplayString>{{Left={m_Left}, Top={m_Top}, Width={m_Right - m_Left}, Height={m_Bottom - m_Top}}}</DisplayString>
 	</Type>
 	<Type Name="FDuration">
-		<DisplayString>{double(m_Nanoseconds) * 1e-9,g}s</DisplayString>
+		<DisplayString>{double(m_Nanoseconds) * 1.0e-9,g}s</DisplayString>
 		<Expand HideRawView="1">
-			<Item Name="[Seconds]">double(m_Nanoseconds) * 1e-9</Item>
-			<Item Name="[Milliseconds]">double(m_Nanoseconds) * 1e-6</Item>
-			<Item Name="[Microseconds]">double(m_Nanoseconds) * 1e-3</Item>
+			<Item Name="[Seconds]">double(m_Nanoseconds) * 1.0e-9</Item>
+			<Item Name="[Milliseconds]">double(m_Nanoseconds) * 1.0e-6</Item>
+			<Item Name="[Microseconds]">double(m_Nanoseconds) * 1.0e-3</Item>
 			<Item Name="[Nanoseconds]">m_Nanoseconds</Item>
 		</Expand>
 	</Type>
 	<Type Name="FTime">
-		<DisplayString>{double(m_Nanoseconds) * 1e-9,g}s</DisplayString>
+		<DisplayString>{double(m_Nanoseconds) * 1.0e-9,g}s</DisplayString>
 		<Expand HideRawView="1">
-			<Item Name="[Seconds]">double(m_Nanoseconds) * 1e-9</Item>
-			<Item Name="[Milliseconds]">double(m_Nanoseconds) * 1e-6</Item>
-			<Item Name="[Microseconds]">double(m_Nanoseconds) * 1e-3</Item>
+			<Item Name="[Seconds]">double(m_Nanoseconds) * 1.0e-9</Item>
+			<Item Name="[Milliseconds]">double(m_Nanoseconds) * 1.0e-6</Item>
+			<Item Name="[Microseconds]">double(m_Nanoseconds) * 1.0e-3</Item>
 			<Item Name="[Nanoseconds]">m_Nanoseconds</Item>
 		</Expand>
 	</Type>
