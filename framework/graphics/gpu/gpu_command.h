@@ -127,6 +127,8 @@ public:
 		m_ClearFlags |= F_GPU_CLEAR_STENCIL;
 	}
 
+	// Memory barrier flags
+	uint32 m_BarrierFlags = F_GPU_BARRIER_NONE;
 	// Clear color to clear to
 	FColor128f m_Color;
 	// Depth value to clear to
@@ -151,7 +153,7 @@ public:
 class FGpuCommand_Geometry : public FGpuCommand
 {
 public:
-	FGpuCommand_Geometry() : m_pGeometry(nullptr) { m_Type = F_GPU_COMMAND_RENDER_GEOMETRY; }
+	FGpuCommand_Geometry() { m_Type = F_GPU_COMMAND_RENDER_GEOMETRY; }
 
 	// Set geometry
 	void SetGeometry(const FGpuGeometry* pGeometry) { m_pGeometry = pGeometry; }
@@ -159,10 +161,11 @@ public:
 	void SetGeometry(const FGpuGeometry& rGeometry) { m_pGeometry = &rGeometry; }
 
 	// Pointer to geometry
-	FGpuGeometry const* m_pGeometry;
-
+	FGpuGeometry const* m_pGeometry = nullptr;
 	// If non-null, draw arguments are read from this buffer instead of geometry
 	FGpuBuffer* m_pIndirectBuffer = nullptr;
+	// Pre-draw memory barrier flags
+	uint32 m_BarrierFlags = F_GPU_BARRIER_NONE;
 	// Byte offset into the indirect buffer
 	uint32 m_IndirectOffset = 0;
 	// Number of draw calls to issue (multi-draw indirect when > 1)
@@ -214,6 +217,8 @@ class FGpuCommand_DispatchCompute : public FGpuCommand
 public:
 	FGpuCommand_DispatchCompute() { m_Type = F_GPU_COMMAND_DISPATCH_COMPUTE; }
 
+	// Post-dispatch memory barrier flags
+	uint32 m_BarrierFlags = F_GPU_BARRIER_ALL;
 	// Read-write storage buffers
 	FGpuBuffer* m_pStorageBuffers[F_GPU_MAX_STORAGE_BINDINGS] = {};
 	// Read-write storage textures

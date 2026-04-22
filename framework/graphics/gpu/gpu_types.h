@@ -302,6 +302,19 @@ enum LGpuCommandBufferFlags
 	F_GPU_CMDBUFFERFLAG_SORT				= F_BIT(0),							// Sort commands on priority and attributes
 };
 
+// Memory barrier flags
+enum FGpuBarrierFlags : uint32
+{
+	F_GPU_BARRIER_NONE						= 0,								// No barrier
+	F_GPU_BARRIER_STORAGE					= F_BIT(0),							// Storage buffer reads (SSBO)
+	F_GPU_BARRIER_SAMPLED_IMAGE				= F_BIT(1),							// Sampled texture reads (texture + sampler)
+	F_GPU_BARRIER_STORAGE_IMAGE				= F_BIT(2),							// Image load/store
+	F_GPU_BARRIER_UNIFORM					= F_BIT(3),							// Uniform/constant buffer reads
+	F_GPU_BARRIER_INDIRECT					= F_BIT(4),							// Indirect draw/dispatch argument reads
+	F_GPU_BARRIER_FRAMEBUFFER				= F_BIT(5),							// Render target / framebuffer access
+	F_GPU_BARRIER_ALL						= ~uint32(0),						// All barriers
+};
+
 // ----------------------------------------------------------------
 // Struct:		FGpuCapabilities
 // Description:	N/A

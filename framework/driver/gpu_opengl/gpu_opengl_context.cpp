@@ -34,6 +34,33 @@ static void GL_DebugMessage(GLenum /*source*/, GLenum /*type*/, GLuint /*id*/, G
 }
 
 // ----------------------------------------------------------------
+// Function:	InsertMemoryBarrier
+// Description:	Translates FGpuBarrierFlags to a OpenGL barrier
+// ----------------------------------------------------------------
+static void InsertMemoryBarrier(uint32 BarrierFlags)
+{
+	if (BarrierFlags != F_GPU_BARRIER_NONE)
+	{
+		GLbitfield GLBarrierBits = 0;
+
+		if (BarrierFlags & F_GPU_BARRIER_STORAGE)
+			GLBarrierBits |= GL_SHADER_STORAGE_BARRIER_BIT;
+		if (BarrierFlags & F_GPU_BARRIER_SAMPLED_IMAGE)
+			GLBarrierBits |= GL_TEXTURE_FETCH_BARRIER_BIT;
+		if (BarrierFlags & F_GPU_BARRIER_STORAGE_IMAGE)
+			GLBarrierBits |= GL_SHADER_IMAGE_ACCESS_BARRIER_BIT;
+		if (BarrierFlags & F_GPU_BARRIER_UNIFORM)
+			GLBarrierBits |= GL_UNIFORM_BARRIER_BIT;
+		if (BarrierFlags & F_GPU_BARRIER_INDIRECT)
+			GLBarrierBits |= GL_COMMAND_BARRIER_BIT;
+		if (BarrierFlags & F_GPU_BARRIER_FRAMEBUFFER)
+			GLBarrierBits |= GL_FRAMEBUFFER_BARRIER_BIT;
+
+		glMemoryBarrier(GLBarrierBits);
+	}
+}
+
+// ----------------------------------------------------------------
 // Function:	FGpuContext_OpenGL
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -219,6 +246,7 @@ void FGpuContext_OpenGL::Dispatch(FGpuCommandBufferDesc& Buffer)
 				const FGpuCommand_BeginRender* pCommandData = (FGpuCommand_BeginRender*)pCommand;
 				const auto ClearFlags = pCommandData->m_ClearFlags;
 
+				InsertMemoryBarrier(pCommandData->m_BarrierFlags);
 				SetFramebuffer(pCommandData->m_pFramebuffer, pCommandData->m_ColorAttachmentMipLevel, pCommandData->m_ColorAttachmentLayer);
 				ViewportCache = 0; // Reset viewport cache
 
@@ -241,6 +269,7 @@ void FGpuContext_OpenGL::Dispatch(FGpuCommandBufferDesc& Buffer)
 			{
 				F_ASSERT_MSG(m_BeginRenderCount > 0, "Mismatching begin/end render commands");
 				const FGpuCommand_Geometry* pCommandData = (FGpuCommand_Geometry*)pCommand;
+				InsertMemoryBarrier(pCommandData->m_BarrierFlags);
 				RenderGeometry(pCommandData);
 				break;
 			}
@@ -364,8 +393,9 @@ void FGpuContext_OpenGL::Dispatch(FGpuCommandBufferDesc& Buffer)
 					glDispatchCompute(pCommandData->m_GroupCountX, pCommandData->m_GroupCountY, pCommandData->m_GroupCountZ);
 				}
 
-				// Sync, this should probably be a seperate command
-				glMemoryBarrier(GL_ALL_BARRIER_BITS);
+				// Memory barrier
+				InsertMemoryBarrier(pCommandData->m_BarrierFlags);
+
 				break;
 			}
 		}
