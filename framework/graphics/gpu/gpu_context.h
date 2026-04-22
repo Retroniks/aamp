@@ -8,12 +8,14 @@
 
 #include <framework/base/math/vec2.h>
 #include <framework/base/types/uniqueptr.h>
+#include <framework/base/container/array.h>
 #include <framework/app/window.h>
 #include <framework/driver/devicedriver.h>
 #include "gpu_types.h"
 #include "gpu_resource.h"
 #include "gpu_buffer.h"
 #include "gpu_transfer.h"
+#include "gpu_pipeline.h"
 
 class FGpuBuffer;
 class FGpuCommand;
@@ -87,6 +89,13 @@ public:
 
 	// Load shaders
 	virtual bool LoadShaders(const FArray<FGpuShaderBinary>&) pure;
+
+	// Start recording used pipelines
+	virtual void StartPipelineRecord() pure;
+	// Stop recording and return the list of recorded pipeline descriptors
+	virtual FArray<FGpuPipelineDesc> StopPipelineRecord() pure;
+	// Precompile a list of pipelines
+	virtual void BuildPipelines(const FArray<FGpuPipelineDesc>&) pure;
 
 	// Dispatch command buffer
 	virtual void Dispatch(FGpuCommandBufferDesc&) pure;

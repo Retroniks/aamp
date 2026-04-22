@@ -8,38 +8,9 @@
 
 #include <SDL3/SDL.h>
 #include <framework/base/container/flatmap.h>
+#include <framework/graphics/gpu/gpu_pipeline.h>
 #include <framework/graphics/gpu/gpu_shader.h>
-#include <framework/graphics/gpu/gpu_attribute.h>
-#include <framework/graphics/gpu/gpu_geometry.h>
 #include "gpu_sdl_shaderregistry.h"
-
-// ----------------------------------------------------------------
-// Struct:		FGpuPipelineKey
-// Description:	Pipeline cache key
-// ----------------------------------------------------------------
-struct FGpuPipelineKey
-{
-	// Construct a pipeline key from render state, geometry layout and opaque target format ints
-	FGpuPipelineKey(const FGpuAttrib* pAttrib, const FGpuGeometry* pGeometry, int ColorFormat, int DepthFormat);
-	// Default destructor
-	~FGpuPipelineKey() = default;
-
-	// Default equality operator
-	bool operator == (const FGpuPipelineKey& o) const = default;
-	// Default inequality operator
-	bool operator != (const FGpuPipelineKey& o) const = default;
-	// Less-than operator for sorting
-	bool operator < (const FGpuPipelineKey& o) const
-	{
-		if (m_ShaderKey != o.m_ShaderKey)
-			return m_ShaderKey < o.m_ShaderKey;
-		else
-			return m_StateKey < o.m_StateKey;
-	}
-
-	uint64 m_ShaderKey;
-	uint64 m_StateKey;
-};
 
 // ----------------------------------------------------------------
 // Class:		FGpuPipelineCache_SDL
@@ -58,9 +29,11 @@ public:
 
 	// Get or create a graphics pipeline matching the specified render state, geometry layout and target formats
 	SDL_GPUGraphicsPipeline* GetOrCreate(const FGpuAttrib* pAttrib, const FGpuGeometry* pGeometry, const FGpuShader_SDL* pShader, SDL_GPUTextureFormat ColorFormat, SDL_GPUTextureFormat DepthFormat);
+	// Get or create a graphics pipeline from a pipeline descriptor (used for precompilation)
+	SDL_GPUGraphicsPipeline* GetOrCreate(const FGpuPipelineDesc& Desc, const FGpuShader_SDL* pShader);
 
 private:
-	SDL_GPUGraphicsPipeline* BuildPipeline(const FGpuAttrib* pAttrib, const FGpuGeometry* pGeometry, const FGpuShader_SDL* pShader, SDL_GPUTextureFormat ColorFormat, SDL_GPUTextureFormat DepthFormat);
+	SDL_GPUGraphicsPipeline* BuildPipeline(const FGpuPipelineDesc& Desc, const FGpuShader_SDL* pShader);
 
 	SDL_GPUDevice* m_pSDLDevice = nullptr;
 	FFlatMap<FGpuPipelineKey, SDL_GPUGraphicsPipeline*> m_Pipelines;

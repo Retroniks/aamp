@@ -48,27 +48,27 @@ void FGpuPipelineCache_SDL::Destroy()
 }
 
 // ----------------------------------------------------------------
-// Function:	FGpuPipelineKey
-// Description:	Pack shader identity and render state into a pipeline cache key
-// ----------------------------------------------------------------
-FGpuPipelineKey::FGpuPipelineKey(const FGpuAttrib* pAttrib, const FGpuGeometry* pGeometry, int ColorFormat, int DepthFormat)
-{
-	m_ShaderKey = FGpuShaderBinary::GetUniqueKey(pAttrib->m_Shader.GetHash(), int(pAttrib->m_ShaderCombination));
-	m_StateKey = FGpuPipelineUtil::GetStateKey(*pAttrib, *pGeometry, ColorFormat, DepthFormat);
-}
-
-// ----------------------------------------------------------------
 // Function:	GetOrCreate
 // Description:	N/A
 // ----------------------------------------------------------------
 SDL_GPUGraphicsPipeline* FGpuPipelineCache_SDL::GetOrCreate(const FGpuAttrib* pAttrib, const FGpuGeometry* pGeometry, const FGpuShader_SDL* pShader, SDL_GPUTextureFormat ColorFormat, SDL_GPUTextureFormat DepthFormat)
 {
-	const FGpuPipelineKey Key(pAttrib, pGeometry, int(ColorFormat), int(DepthFormat));
+	const FGpuPipelineDesc Desc(*pAttrib, *pGeometry, int(ColorFormat), int(DepthFormat));
+	return GetOrCreate(Desc, pShader);
+}
+
+// ----------------------------------------------------------------
+// Function:	GetOrCreate (from FGpuPipelineDesc)
+// Description:	N/A
+// ----------------------------------------------------------------
+SDL_GPUGraphicsPipeline* FGpuPipelineCache_SDL::GetOrCreate(const FGpuPipelineDesc& Desc, const FGpuShader_SDL* pShader)
+{
+	const FGpuPipelineKey Key(Desc);
 	const auto It = m_Pipelines.Find(Key);
 	if (It.IsValid())
 		return *It;
 
-	SDL_GPUGraphicsPipeline* pPipeline = BuildPipeline(pAttrib, pGeometry, pShader, ColorFormat, DepthFormat);
+	SDL_GPUGraphicsPipeline* pPipeline = BuildPipeline(Desc, pShader);
 	if (pPipeline)
 		m_Pipelines[Key] = pPipeline;
 
@@ -79,14 +79,17 @@ SDL_GPUGraphicsPipeline* FGpuPipelineCache_SDL::GetOrCreate(const FGpuAttrib* pA
 // Function:	BuildPipeline
 // Description:	N/A
 // ----------------------------------------------------------------
-SDL_GPUGraphicsPipeline* FGpuPipelineCache_SDL::BuildPipeline(const FGpuAttrib* pAttrib, const FGpuGeometry* pGeometry, const FGpuShader_SDL* pShader, SDL_GPUTextureFormat ColorFormat, SDL_GPUTextureFormat DepthFormat)
+SDL_GPUGraphicsPipeline* FGpuPipelineCache_SDL::BuildPipeline(const FGpuPipelineDesc& Desc, const FGpuShader_SDL* pShader)
 {
+	const SDL_GPUTextureFormat ColorFormat = SDL_GPUTextureFormat(Desc.m_ColorFormat);
+	const SDL_GPUTextureFormat DepthFormat = SDL_GPUTextureFormat(Desc.m_DepthFormat);
+
 	// Vertex input
 	SDL_GPUVertexAttribute aAttributes[F_GPU_MAX_VERTEX_ATTRIBS]{};
 	int nVertexAttribs = 0;
 	for (int i = 0; i < F_GPU_MAX_VERTEX_ATTRIBS; i++)
 	{
-		const FGpuGeometry::LVertexAttrib& VA = pGeometry->GetVertexAttrib(i);
+		const FGpuGeometry::LVertexAttrib& VA = Desc.m_VertexAttribs[i];
 		if (!VA.m_bDeclared)
 			continue;
 
@@ -99,7 +102,7 @@ SDL_GPUGraphicsPipeline* FGpuPipelineCache_SDL::BuildPipeline(const FGpuAttrib* 
 
 	SDL_GPUVertexBufferDescription VBDesc{};
 	VBDesc.slot = 0;
-	VBDesc.pitch = pGeometry->GetStride();
+	VBDesc.pitch = Desc.m_Stride;
 	VBDesc.input_rate = SDL_GPU_VERTEXINPUTRATE_VERTEX;
 	VBDesc.instance_step_rate = 0;
 
@@ -111,9 +114,9 @@ SDL_GPUGraphicsPipeline* FGpuPipelineCache_SDL::BuildPipeline(const FGpuAttrib* 
 
 	// Rasterizer
 	SDL_GPURasterizerState RastState{};
-	RastState.fill_mode = pAttrib->m_RasterMode == F_GPU_RASTERMODE_WIRE ? SDL_GPU_FILLMODE_LINE : SDL_GPU_FILLMODE_FILL;
+	RastState.fill_mode = Desc.m_RasterMode == F_GPU_RASTERMODE_WIRE ? SDL_GPU_FILLMODE_LINE : SDL_GPU_FILLMODE_FILL;
 
-	switch (FGpuCullMode(pAttrib->m_FaceCull))
+	switch (FGpuCullMode(Desc.m_FaceCull))
 	{
 		case F_GPU_CULL_NONE:
 			RastState.cull_mode = SDL_GPU_CULLMODE_NONE;
@@ -135,31 +138,31 @@ SDL_GPUGraphicsPipeline* FGpuPipelineCache_SDL::BuildPipeline(const FGpuAttrib* 
 	DSState.compare_op = SDL_GPU_COMPAREOP_ALWAYS;
 	if (bHasDepth)
 	{
-		DSState.enable_depth_test = pAttrib->m_ZTest != F_GPU_TEST_ALWAYS;
-		DSState.enable_depth_write = bool(pAttrib->m_bWriteZ);
-		DSState.compare_op = FGpuTranslation_SDL::ToCompareOp(pAttrib->m_ZTest);
+		DSState.enable_depth_test = Desc.m_ZTest != F_GPU_TEST_ALWAYS;
+		DSState.enable_depth_write = Desc.m_bWriteZ;
+		DSState.compare_op = FGpuTranslation_SDL::ToCompareOp(Desc.m_ZTest);
 
-		if (pAttrib->m_bStencil)
+		if (Desc.m_bStencil)
 		{
 			DSState.enable_stencil_test = true;
-			DSState.front_stencil_state.fail_op = FGpuTranslation_SDL::ToStencilOp(pAttrib->m_StencilOpFront & 0xF);
-			DSState.front_stencil_state.depth_fail_op = FGpuTranslation_SDL::ToStencilOp((pAttrib->m_StencilOpFront >> 4) & 0xF);
-			DSState.front_stencil_state.pass_op = FGpuTranslation_SDL::ToStencilOp((pAttrib->m_StencilOpFront >> 8) & 0xF);
-			DSState.front_stencil_state.compare_op = FGpuTranslation_SDL::ToCompareOp(pAttrib->m_StencilTestFront & 0xF);
-			DSState.back_stencil_state.fail_op = FGpuTranslation_SDL::ToStencilOp(pAttrib->m_StencilOpBack & 0xF);
-			DSState.back_stencil_state.depth_fail_op = FGpuTranslation_SDL::ToStencilOp((pAttrib->m_StencilOpBack >> 4) & 0xF);
-			DSState.back_stencil_state.pass_op = FGpuTranslation_SDL::ToStencilOp((pAttrib->m_StencilOpBack >> 8) & 0xF);
-			DSState.back_stencil_state.compare_op = FGpuTranslation_SDL::ToCompareOp(pAttrib->m_StencilTestBack & 0xF);
-			DSState.compare_mask = uint8((pAttrib->m_StencilTestFront >> 12) & 0xFF);
-			DSState.write_mask = uint8(pAttrib->m_StencilMask);
+			DSState.front_stencil_state.fail_op = FGpuTranslation_SDL::ToStencilOp(Desc.m_StencilOpFront & 0xF);
+			DSState.front_stencil_state.depth_fail_op = FGpuTranslation_SDL::ToStencilOp((Desc.m_StencilOpFront >> 4) & 0xF);
+			DSState.front_stencil_state.pass_op = FGpuTranslation_SDL::ToStencilOp((Desc.m_StencilOpFront >> 8) & 0xF);
+			DSState.front_stencil_state.compare_op = FGpuTranslation_SDL::ToCompareOp(Desc.m_StencilTestFront & 0xF);
+			DSState.back_stencil_state.fail_op = FGpuTranslation_SDL::ToStencilOp(Desc.m_StencilOpBack & 0xF);
+			DSState.back_stencil_state.depth_fail_op = FGpuTranslation_SDL::ToStencilOp((Desc.m_StencilOpBack >> 4) & 0xF);
+			DSState.back_stencil_state.pass_op = FGpuTranslation_SDL::ToStencilOp((Desc.m_StencilOpBack >> 8) & 0xF);
+			DSState.back_stencil_state.compare_op = FGpuTranslation_SDL::ToCompareOp(Desc.m_StencilTestBack & 0xF);
+			DSState.compare_mask = uint8((Desc.m_StencilTestFront >> 12) & 0xFF);
+			DSState.write_mask = uint8(Desc.m_StencilMask);
 		}
 	}
 
 	// Color target
 	SDL_GPUColorTargetDescription aColorTargets[1]{};
 	aColorTargets[0].format = ColorFormat;
-	aColorTargets[0].blend_state = FGpuTranslation_SDL::ToBlendMode(FGpuBlendMode(pAttrib->m_BlendMode));
-	aColorTargets[0].blend_state.color_write_mask = pAttrib->m_bWriteColor ? 0xF : 0x0;
+	aColorTargets[0].blend_state = FGpuTranslation_SDL::ToBlendMode(FGpuBlendMode(Desc.m_BlendMode));
+	aColorTargets[0].blend_state.color_write_mask = Desc.m_bWriteColor ? 0xF : 0x0;
 
 	// Target info
 	SDL_GPUGraphicsPipelineTargetInfo TargetInfo{};
@@ -173,7 +176,7 @@ SDL_GPUGraphicsPipeline* FGpuPipelineCache_SDL::BuildPipeline(const FGpuAttrib* 
 	PipelineInfo.vertex_shader = pShader->m_aStage[int(FGpuShaderStage::VERTEX)];
 	PipelineInfo.fragment_shader = pShader->m_aStage[int(FGpuShaderStage::FRAGMENT)];
 	PipelineInfo.vertex_input_state = VertexInputState;
-	PipelineInfo.primitive_type = FGpuTranslation_SDL::ToPrimitive(pGeometry->GetPrimitive());
+	PipelineInfo.primitive_type = FGpuTranslation_SDL::ToPrimitive(Desc.m_Primitive);
 	PipelineInfo.rasterizer_state = RastState;
 	PipelineInfo.multisample_state = {};
 	PipelineInfo.depth_stencil_state = DSState;

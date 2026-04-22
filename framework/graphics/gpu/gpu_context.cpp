@@ -8,8 +8,8 @@
 #include "gpu_attribute.h"
 #include "gpu_command.h"
 #include "gpu_context.h"
-#include "gpu_pipeline_util.h"
 #include "gpu_sampler.h"
+#include "gpu_pipeline_util.h"
 
 // Mapping from FGpuBuiltinSampler to FGpuSamplerDesc
 static const FGpuSamplerDesc g_aBuiltinSamplerDescs[F_GPU_SAMPLER_COUNT] =

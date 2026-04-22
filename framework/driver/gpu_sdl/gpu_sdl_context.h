@@ -8,6 +8,7 @@
 
 #include <SDL3/SDL.h>
 #include <framework/base/container/array.h>
+#include <framework/base/container/flatmap.h>
 #include <framework/graphics/gpu/gpu_buffer.h>
 #include <framework/graphics/gpu/gpu_command.h>
 #include <framework/graphics/gpu/gpu_context.h>
@@ -47,6 +48,10 @@ public:
 	virtual void Deactivate() override final {}
 
 	virtual bool LoadShaders(const FArray<FGpuShaderBinary>&) override final;
+
+	virtual void StartPipelineRecord() override;
+	virtual FArray<FGpuPipelineDesc> StopPipelineRecord() override;
+	virtual void BuildPipelines(const FArray<FGpuPipelineDesc>& Pipelines) override;
 
 	virtual void Dispatch(FGpuCommandBufferDesc&) override final;
 	virtual FGpuFence* DispatchAndFence(FGpuCommandBufferDesc&) override final;
@@ -101,4 +106,7 @@ private:
 
 	uint64 m_LastSubmittedID = 0;
 	uint64 m_LastCompletedID = 0;
+
+	bool m_bRecording = false;
+	FFlatMap<FGpuPipelineKey, FGpuPipelineDesc> m_RecordedPipelines;
 };

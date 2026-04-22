@@ -71,6 +71,9 @@ public:
 	virtual void Activate() override final { }
 	virtual void Deactivate() override final { }
 	virtual bool LoadShaders(const FArray<FGpuShaderBinary>&) override final { return true; }
+	virtual void StartPipelineRecord() override final {}
+	virtual FArray<FGpuPipelineDesc> StopPipelineRecord() override final { return {}; }
+	virtual void BuildPipelines(const FArray<FGpuPipelineDesc>&) override final {}
 	virtual void Dispatch(FGpuCommandBufferDesc&) override final { }
 	virtual void WaitForGPUIdle() override final { }
 	virtual FGpuFence* DispatchAndFence(FGpuCommandBufferDesc& Buffer) override final { Dispatch(Buffer); return nullptr; }
