@@ -5,7 +5,6 @@
 // ----------------------------------------------------------------
 
 #include <SDL3/SDL.h>
-//#include <SDL3/SDL_syswm.h>
 #include <framework/base/system/filesystem.h>
 #include <framework/graphics/gpu/gpu_context.h>
 #include "window_sdl.h"
@@ -19,7 +18,7 @@ FWindow_SDL::FWindow_SDL()
 	m_pSDLWindow = nullptr;
 	m_pGpuContext = nullptr;
 	m_bMouseFocus = false;
-	m_bKeyboardFocus = true;
+	m_bKeyboardFocus = false;
 	m_bResizeContent = false;
 }
 

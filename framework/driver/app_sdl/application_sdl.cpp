@@ -29,16 +29,14 @@ static bool SDLEventFilter(void* pUserdata, SDL_Event* pEvent)
 	{
 		SDL_Window* pSDLWindow = SDL_GetWindowFromID(pEvent->window.windowID);
 		FWindow_SDL* pWindow = (FWindow_SDL*)SDL_GetPointerProperty(SDL_GetWindowProperties(pSDLWindow), "FWindow", nullptr);
+
 		if (pWindow && pWindow->m_bResizeContent)
 		{
+			// Handle window resize event immediately
 			pWindow->OnEvent(pEvent->window);
+			// Render window
 			static_cast<FApplication*>(pUserdata)->Render(pWindow, FStepInfo());
-
-			// I really do not know why this sleep is needed, but it fixes rendering glitches when resizing the window.
-			// What also work is to dispatch all GL commands on this thread.
-			// Note: NVIDIA only
-			//FSystem::ThreadSleep(1.0 / 120.0);
-
+			// Skip event from further processing
 			return 0;
 		}
 	}
@@ -129,9 +127,7 @@ void FApplication::Update(const FStepInfo&)
 		{
 			SDL_Window* pSDLWindow = SDL_GetWindowFromID(Event.window.windowID);
 			FWindow_SDL* pWindow = (FWindow_SDL*)SDL_GetPointerProperty(SDL_GetWindowProperties(pSDLWindow), "FWindow", nullptr);
-#if defined WINDOW_RESIZE_HACK
-			if (pWindow && !pWindow->m_bResizeContent)
-#endif
+			if (pWindow)
 				pWindow->OnEvent(Event.window);
 			break;
 		}
