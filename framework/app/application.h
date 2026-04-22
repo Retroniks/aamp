@@ -35,7 +35,7 @@ public:
 		// Native or desktop resolution
 		ivec2 m_Resolution;
 		// Refresh rate in Hz
-		float m_RefreshRate;
+		float32 m_RefreshRate;
 	};
 
 	FApplication();
