@@ -102,7 +102,7 @@ private:
 	// Build geometry for text editing graphics
 	void BuildTextEditGeometry(LTextEditState&, const FFontMetrics&, int LeftPenX, int RightPenX, int PenY, int PenPosition, bool bLineBreak, FArray<LTextGeometry>& rTextGeometry);
 	// Returns true if a line break is necessary for word-wrapping
-	bool CheckWordWrap(const FFont*, const char* pRemainingGlyphCodes, int RemainingLayoutWidth);
+	bool CheckWordWrap(const FFont*, const char* pRemainingGlyphCodes, float32 RemainingLayoutWidth);
 	// Returns true if the glyph can be followed by a line break
 	bool IsWordWrapGlyph(uint32 GlyphCode) const;
 

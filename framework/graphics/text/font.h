@@ -43,8 +43,8 @@ struct FGlyph
 	int16 m_Width;
 	// Height in pixels
 	int16 m_Height;
-	// Width to advance in a text flow
-	int16 m_AdvanceX;
+	// Width to advance in a text flow (fractional pixels)
+	float32 m_AdvanceX;
 	// Position offset
 	FVector2<int16> m_Offset;
 	// Data
@@ -63,8 +63,8 @@ public:
 	// Construct font from typeface and size
 	FFont(const FSharedPtr<FTypeFace>& TypeFace, int Size);
 
-	// Load glyph bitmap data
-	bool LoadGlyph(uint32 Char, FGlyph&) const;
+	// Load glyph bitmap data at the given sub-pixel phase
+	bool LoadGlyph(uint32 Char, FGlyph&, int SubpixelPhase) const;
 	// Raster a string as an image
 	bool RasterString(const FString&, FBitmap& rDest);
 
@@ -72,10 +72,14 @@ public:
 	int GetSize() const { return m_Size; }
 	// Returns kerning value given two glyphs
 	int GetKerning(uint32 iGlyphLeft, uint32 iGlyph) const;
+	// Returns the sub-pixel phase for a given horizontal position
+	int GetSubpixelPhase(float PositionX) const;
 	// Returns the font metrics
 	const FFontMetrics& GetMetrics() const { return m_Metrics; }
-	// Returns a key describing a character glyph in this font
-	uint64 GetGlyphKey(uint32 Char) const;
+	// Returns a key describing a character glyph at a given sub-pixel phase in this font
+	uint64 GetGlyphKey(uint32 Char, int SubpixelPhase) const;
+	// Returns the number of sub-pixel phases used by this font (1 for bitmap/strike fonts, 4 for outline fonts)
+	int GetSubpixelPhases() const { return m_SubpixelPhases; }
 	// Returns the typeface
 	const FSharedPtr<FTypeFace>& GetTypeFace() const { return m_TypeFace; }
 
@@ -83,6 +87,7 @@ private:
 	FSharedPtr<FTypeFace> m_TypeFace;
 	FFontMetrics m_Metrics;
 	int m_Size;
+	int m_SubpixelPhases;
 };
 
 // ----------------------------------------------------------------
@@ -103,6 +108,8 @@ public:
 	bool Load(FReader&);
 	// Returns a specific font from this typeface
 	FSharedPtr<FFont> GetFont(int Size) const;
+	// Returns the recommended number of sub-pixel phases for the given size
+	int GetRecommendedSubpixelPhases(int Size) const;
 
 private:
 	struct FTypeFacePrivateData* m_pPrivateData;

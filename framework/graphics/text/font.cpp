@@ -92,6 +92,30 @@ FSharedPtr<FFont> FTypeFace::GetFont(int Size) const
 	return FSharedPtr<FFont>(new FFont(GetThis(), Size));
 }
 
+// ----------------------------------------------------------------
+// Function:	GetRecommendedSubpixelPhases
+// Description:	N/A
+// ----------------------------------------------------------------
+int FTypeFace::GetRecommendedSubpixelPhases(int Size) const
+{
+	const FT_Face FTFace = m_pPrivateData->m_FTFace;
+
+	if (!FT_IS_SCALABLE(FTFace))
+		return 1;
+
+	if (FT_HAS_FIXED_SIZES(FTFace))
+	{
+		for (int i = 0; i < FTFace->num_fixed_sizes; ++i)
+		{
+			const FT_Bitmap_Size& Strike = FTFace->available_sizes[i];
+			if (Strike.height == Size || (Strike.y_ppem >> 6) == Size)
+				return 1;
+		}
+	}
+
+	return 4;
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
@@ -101,15 +125,16 @@ FSharedPtr<FFont> FTypeFace::GetFont(int Size) const
 FFont::FFont(const FSharedPtr<FTypeFace>& TypeFace, int Size)  : m_TypeFace(TypeFace), m_Size(Size)
 {
 	const FT_Face FTFace = m_TypeFace->m_pPrivateData->m_FTFace;
-
 	FT_VERIFY( FT_Set_Pixel_Sizes(FTFace, 0, m_Size) );
 
-	// Work out a the "visual ascender" by testing with the height of O and X
+	m_SubpixelPhases = TypeFace->GetRecommendedSubpixelPhases(Size);
+
+	// Work out the "visual ascender" by testing with the height of O and X
 	FGlyph VisualAscenderGlyph;
 
-	LoadGlyph('O', VisualAscenderGlyph);
+	LoadGlyph('O', VisualAscenderGlyph, 0);
 	m_Metrics.m_VisualAscender = VisualAscenderGlyph.m_Height;
-	LoadGlyph('X', VisualAscenderGlyph);
+	LoadGlyph('H', VisualAscenderGlyph, 0);
 	m_Metrics.m_VisualAscender = FMax(m_Metrics.m_VisualAscender, VisualAscenderGlyph.m_Height);
 
 	m_Metrics.m_Height = int16(FTFace->size->metrics.height >> 6);
@@ -121,11 +146,18 @@ FFont::FFont(const FSharedPtr<FTypeFace>& TypeFace, int Size)  : m_TypeFace(Type
 // Function:	LoadGlyph
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FFont::LoadGlyph(uint32 Char, FGlyph& rGlyph) const
+bool FFont::LoadGlyph(uint32 Char, FGlyph& rGlyph, int SubpixelPhase) const
 {
 	const FT_Face FTFace = m_TypeFace->m_pPrivateData->m_FTFace;
 
 	FT_VERIFY( FT_Set_Pixel_Sizes(FTFace, 0, m_Size) );
+
+	// Apply sub-pixel phase shift (FT_Vector units are 1/64th of a pixel)
+	FT_Matrix Identity = { 0x10000, 0, 0, 0x10000 };
+	FT_Vector Delta = { FT_Pos(SubpixelPhase * 64 / m_SubpixelPhases), 0 };
+	FT_Set_Transform(FTFace, &Identity, &Delta);
+
+	// Load glyph
 	FT_VERIFY( FT_Load_Char(FTFace, Char, FT_LOAD_RENDER) );
 
 	const FT_Bitmap& FTBitmap = FTFace->glyph->bitmap;
@@ -136,7 +168,7 @@ bool FFont::LoadGlyph(uint32 Char, FGlyph& rGlyph) const
 	rGlyph.m_pBitmap = FTBitmap.buffer;
 	rGlyph.m_Offset.x = int16(FTFace->glyph->bitmap_left);
 	rGlyph.m_Offset.y = int16(-FTFace->glyph->bitmap_top);
-	rGlyph.m_AdvanceX = int16(FTFace->glyph->advance.x >> 6);
+	rGlyph.m_AdvanceX = float32(FTFace->glyph->linearHoriAdvance) / 65536.0f;
 
 	return true;
 }
@@ -197,14 +229,23 @@ int FFont::GetKerning(uint32 iGlyphLeft, uint32 iGlyph) const
 }
 
 // ----------------------------------------------------------------
+// Function:	GetSubpixelPhase
+// Description:	N/A
+// ----------------------------------------------------------------
+int FFont::GetSubpixelPhase(float PositionX) const
+{
+	return int(PositionX * m_SubpixelPhases) & (m_SubpixelPhases - 1);
+}
+
+// ----------------------------------------------------------------
 // Function:	GetGlyphKey
 // Description:	N/A
 // ----------------------------------------------------------------
-uint64 FFont::GetGlyphKey(uint32 Char) const
+uint64 FFont::GetGlyphKey(uint32 Char, int SubpixelPhase) const
 {
 	const uint64 Size = m_Size;
 	const uint64 iGlyph = FT_Get_Char_Index(m_TypeFace->m_pPrivateData->m_FTFace, Char);
 	const uint64 TypeFaceId = m_TypeFace->m_UniqueId;
 
-	return (iGlyph << 32) | (TypeFaceId << 16) | Size;
+	return (iGlyph << 32) | (TypeFaceId << 16) | (Size * m_SubpixelPhases + SubpixelPhase);
 }

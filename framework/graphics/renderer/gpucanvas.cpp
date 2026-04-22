@@ -215,8 +215,8 @@ void FGpuCanvas::Render(FRenderContext* pRC, int iPass, int BasePriority)
 	if (m_Vertices.IsEmpty() && m_VerticesTiled.IsEmpty())
 		return;
 
-	// Build font cache
-	m_GlyphCache.BuildTexture();
+	// Update font cache texture
+	m_GlyphCache.UpdateTexture();
 
 	// Allocate vertex buffer (non-tiled)
 	FGpuBuffer* pVB = nullptr;
@@ -442,7 +442,7 @@ void FGpuCanvas::RenderBatch(FRenderContext* pRC, int iPass, LBatch* pBatch, FGp
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_POSITION, 0, 2, F_GPU_DATATYPE_INT16);
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_TEXCOORD0, 4, 2, F_GPU_DATATYPE_UINT16);
 
-		pAttrib->SetProgram("gui");
+		pAttrib->SetProgram("gui", 2);
 		pAttrib->SetShaderConstants(0, pCBData, sizeof(FGpuShaderConstants_ConstantColor));
 		pAttrib->SetBlendMode(pBatch->m_BlendMode);
 		pAttrib->SetTexture(0, m_GlyphCache.GetTexture(), m_pContext->GetBuiltinSampler(F_GPU_SAMPLER_NEAREST));

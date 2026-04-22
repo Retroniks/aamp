@@ -59,7 +59,7 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, c
 	const bool bAlignVBottom = (TextStyle & F_TEXTSTYLE_ALIGN_V_BOTTOM) != 0;
 	const bool bAlignVCenter = (TextStyle & F_TEXTSTYLE_ALIGN_V_CENTER) != 0;
 
-	int PenX = 0;
+	float32 PenX = 0.0f;
 	int PenY = 0;
 	int nLines = 0;
 	int CaretX = -1;
@@ -78,7 +78,7 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, c
 	for (int PenPosition = 0; PenPosition <= nGlyphCodes; PenPosition++)
 	{
 		const uint32 GlyphCode = pGlyphCodes[PenPosition];
-		const int PreviousPenX = PenX;
+		const float32 PreviousPenX = PenX;
 
 		bool bLineBreak = GlyphCode == '\n';
 		bool bTerminator = GlyphCode == 0;
@@ -105,11 +105,14 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, c
 
 				// Handle glyph
 				{
-					const FCachedGlyph& GlyphData = m_pGlyphCache->CacheGlyph(pFont, GlyphCode);
+					// Select the sub-pixel phase from the fractional part of the pen position
+					const int SubpixelPhase = pFont->GetSubpixelPhase(PenX);
+					const FCachedGlyph& GlyphData = m_pGlyphCache->CacheGlyph(pFont, GlyphCode, SubpixelPhase);
 
-					// Construct glyph quad
+					// Construct glyph quad. Floor PenX so the fractional part baked into the
+					// phase-shifted bitmap is expressed correctly relative to the pixel grid.
 					const int Kerning = PreviousGlyphCode ? pFont->GetKerning(PreviousGlyphCode, GlyphCode) : 0;
-					const ivec2 QuadMin = ivec2(PenX + Kerning, PenY) + ivec2(GlyphData.m_Offset);
+					const ivec2 QuadMin = ivec2(int(PenX) + Kerning, PenY) + ivec2(GlyphData.m_Offset);
 					const ivec2 QuadMax = QuadMin + ivec2(GlyphData.m_MaxUV - GlyphData.m_MinUV);
 
 					if (pTextGeometry)
@@ -124,7 +127,7 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, c
 					}
 
 					PenX += GlyphData.m_AdvanceX;
-					LineWidth = FMax(LineWidth, PenX);
+					LineWidth = FMax(LineWidth, FMath::RoundToInt32(PenX));
 					PreviousGlyphCode = GlyphCode;
 				}
 
@@ -132,13 +135,13 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, c
 				if (pLayoutRect)
 				{
 					const bool bCanIgnoreLine = !bAlignHRight && !bAlignHCenter && (pTextEditParams == nullptr || bPastCaretLine);
-					if (bCanIgnoreLine && PenX + TextOffsetH >= pLayoutRect->GetWidth())
+					if (bCanIgnoreLine && int(PenX) + TextOffsetH >= pLayoutRect->GetWidth())
 						bIgnoreLine = true;
 
 					// Word-wrapping
 					if (bWordWrap)
 					{
-						const int RemainingLayoutWidth = pLayoutRect->GetWidth() - PenX - TextOffsetH;
+						const float32 RemainingLayoutWidth = float32(pLayoutRect->GetWidth() - TextOffsetH) - PenX;
 						if (CheckWordWrap(pFont, pGlyphCodes + PenPosition + 1, RemainingLayoutWidth))
 						{
 							// Line break
@@ -154,16 +157,16 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, c
 		// Build text edit geometry (caret and selection)
 		if (pTextEditParams && pTextGeometry)
 		{
-			BuildTextEditGeometry(TextEditState, FontMetrics, PreviousPenX, PenX, PenY, PenPosition, bLineBreak, *pTextGeometry);
+			BuildTextEditGeometry(TextEditState, FontMetrics, FMath::RoundToInt32(PreviousPenX), FMath::RoundToInt32(PenX), PenY, PenPosition, bLineBreak, *pTextGeometry);
 
 			if (pTextEditParams->m_CaretPosition == PenPosition)
-				CaretX = PenX;
+				CaretX = FMath::RoundToInt32(PenX);
 		}
 
 		// Move the pen to the next line on a line break
 		if (bLineBreak)
 		{
-			PenX = 0;
+			PenX = 0.0f;
 			PenY += FontMetrics.m_Height;
 
 			// If we have a caret position we are past the caret line
@@ -322,12 +325,12 @@ void FTextProcessor::BuildTextEditGeometry(LTextEditState& rState, const FFontMe
 // Function:	CheckWordWrap
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FTextProcessor::CheckWordWrap(const FFont* pFont, const char* pRemainingGlyphCodes, int RemainingLayoutWidth)
+bool FTextProcessor::CheckWordWrap(const FFont* pFont, const char* pRemainingGlyphCodes, float32 RemainingLayoutWidth)
 {
 	if (IsWordWrapGlyph(*pRemainingGlyphCodes))
 	{
 		// We begin at a separator
-		const FCachedGlyph& GlyphData = m_pGlyphCache->CacheGlyph(pFont, *pRemainingGlyphCodes);
+		const FCachedGlyph& GlyphData = m_pGlyphCache->CacheGlyph(pFont, *pRemainingGlyphCodes, 0);
 		return GlyphData.m_AdvanceX >= RemainingLayoutWidth;
 	}
 
@@ -350,7 +353,7 @@ bool FTextProcessor::CheckWordWrap(const FFont* pFont, const char* pRemainingGly
 				if (IsWordWrapGlyph(GlyphCode))
 					return false;
 
-				const FCachedGlyph& GlyphData = m_pGlyphCache->CacheGlyph(pFont, GlyphCode);
+				const FCachedGlyph& GlyphData = m_pGlyphCache->CacheGlyph(pFont, GlyphCode, 0);
 				RemainingLayoutWidth -= GlyphData.m_AdvanceX;
 				if (RemainingLayoutWidth <= 0)
 					return true;

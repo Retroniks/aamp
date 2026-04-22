@@ -6,7 +6,30 @@
 
 #include "glyphcache.h"
 #include "font.h"
+#include <framework/base/math/math.h>
 #include <framework/graphics/gpu/gpu_context.h>
+#include <framework/graphics/gpu/gpu_transfer.h>
+
+// ----------------------------------------------------------------
+// Struct:		FCoverageGammaLUT
+// Description:	Coverage-gamma LUT that thickens thin stems for better visual quality
+// ----------------------------------------------------------------
+struct FCoverageGammaLUT
+{
+	static constexpr float32 GAMMA = 1.43f;
+
+	FCoverageGammaLUT()
+	{
+		m_aTable[0] = 0;
+
+		for (int i = 1; i < 256; i++)
+			m_aTable[i] = uint8(FMath::Round(255.0f * FMath::Pow(i / 255.0f, 1.0f / GAMMA)));
+	}
+
+	uint8 m_aTable[256];
+};
+
+static const FCoverageGammaLUT g_CoverageGammaLUT;
 
 // ----------------------------------------------------------------
 // Function:	GlyphCompare
@@ -14,15 +37,15 @@
 // ----------------------------------------------------------------
 static bool GlyphCompare(FCachedGlyph* const& pGlyph0, FCachedGlyph* const& pGlyph1, void* /*pContext*/)
 {
-	const int32 Area0 = (pGlyph0->m_MaxUV[0] - pGlyph0->m_MinUV[0]) * (pGlyph0->m_MaxUV[1] - pGlyph0->m_MinUV[1]);
-	const int32 Area1 = (pGlyph1->m_MaxUV[0] - pGlyph1->m_MinUV[0]) * (pGlyph1->m_MaxUV[1] - pGlyph1->m_MinUV[1]);
+	const int Area0 = (int(pGlyph0->m_MaxUV[0]) - int(pGlyph0->m_MinUV[0])) * (int(pGlyph0->m_MaxUV[1]) - int(pGlyph0->m_MinUV[1]));
+	const int Area1 = (int(pGlyph1->m_MaxUV[0]) - int(pGlyph1->m_MinUV[0])) * (int(pGlyph1->m_MaxUV[1]) - int(pGlyph1->m_MinUV[1]));
 
 	return Area0 < Area1;
 }
 
 // ----------------------------------------------------------------
 // Function:	GlyphBlit
-// Description:	Blit the glyph bitmap to an image
+// Description:	Blit the glyph bitmap to an image, applying coverage gamma
 // ----------------------------------------------------------------
 static void GlyphBlit(const FGlyph& Glyph, FBitmap& rBitmap, const ivec2& Position)
 {
@@ -31,30 +54,12 @@ static void GlyphBlit(const FGlyph& Glyph, FBitmap& rBitmap, const ivec2& Positi
 
 	for (int y = 0; y < Glyph.m_Height; y++)
 	{
-		FMemory::Copy(pDst, pSrc, Glyph.m_Width);
+		for (int x = 0; x < int(Glyph.m_Width); x++)
+			pDst[x] = g_CoverageGammaLUT.m_aTable[pSrc[x]];
 
 		pSrc += Glyph.m_Pitch;
 		pDst += rBitmap.GetPitch();
 	}
-}
-
-// ----------------------------------------------------------------
-// Function:	FGlyphCache
-// Description:	N/A
-// ----------------------------------------------------------------
-FGlyphCache::FGlyphCache()
-{
-	m_pContext = nullptr;
-	m_bStale = true;
-	m_Frame = 0;
-}
-
-// ----------------------------------------------------------------
-// Function:	~FGlyphCache
-// Description:	N/A
-// ----------------------------------------------------------------
-FGlyphCache::~FGlyphCache()
-{
 }
 
 // ----------------------------------------------------------------
@@ -73,52 +78,80 @@ void FGlyphCache::Create(FGpuContext* pContext, int Width, int Height)
 
 	// Create packer
 	m_Packer.Reset(new FAtlasPacker(m_Bitmap.GetDimensions()));
+
+	// Create the GPU texture once with no initial data; content is populated via uploads
+	FGpuTextureDesc Desc;
+	Desc.m_Format = F_GPU_TEXTURE_FORMAT_R8;
+	Desc.m_Width = uint16(Width);
+	Desc.m_Height = uint16(Height);
+	m_Texture.Reset(m_pContext->CreateTexture(Desc));
 }
 
 // ----------------------------------------------------------------
-// Function:	BuildTexture
+// Function:	UpdateTexture
 // Description:	N/A
 // ----------------------------------------------------------------
-void FGlyphCache::BuildTexture()
+void FGlyphCache::UpdateTexture()
 {
-	if (m_bStale)
+	constexpr int MAX_SUB_DATA_UPLOADS = 16;
+
+	FGpuTransferManager* pTransfer = m_pContext->GetTransferManager();
+
+	if (m_bRequiresFullUpload || m_DirtyRects.GetNum() > MAX_SUB_DATA_UPLOADS)
 	{
-		m_bStale = false;
-
-		const int Width = m_Bitmap.GetWidth();
-		const int Height = m_Bitmap.GetHeight();
-
-		FBitmap BitmapRGBA;
-		BitmapRGBA.Create(FBitmap::FMT_RGBA8, Width, Height);
-
-		for (int y = Height; y--;)
+		// Full repack occurred or too many dirty rects
+		pTransfer->UploadTextureData(m_Texture.GetPtr(), m_Bitmap.GetDataPtr(), 0, 0);
+	}
+	else if (m_DirtyRects.IsNonEmpty())
+	{
+		// Upload only the newly packed sub-regions
+		for (const LDirtyRect& Rect : m_DirtyRects)
 		{
-			for (int x = Width; x--;)
-			{
-				const int Alpha = m_Bitmap.GetPixel8(x, y);
-				BitmapRGBA.SetPixel(x, y, FColor32(255, 255, 255, Alpha));
-			}
+			const uint8* pSrc = static_cast<const uint8*>(m_Bitmap.GetDataPtr()) + Rect.m_Position.y * m_Bitmap.GetPitch() + Rect.m_Position.x;
+
+			pTransfer->UploadTextureSubData(
+				m_Texture.GetPtr(),
+				pSrc,
+				m_Bitmap.GetPitch(),
+				Rect.m_Position.x, Rect.m_Position.y,
+				Rect.m_Dimensions.x, Rect.m_Dimensions.y,
+				0, 0
+			);
 		}
-
-		FGpuTextureDesc Desc;
-		Desc.LoadBitmap(BitmapRGBA, true);
-		m_Texture.Reset(m_pContext->CreateTexture(Desc));
-
-		//m_Bitmap.Save(FStringFormat("c:/glyphcache_%x.tga", (int32)this));
-
-		//FLog::Print("[FGlyphCache] Font cache texture rebuilt\n");
 	}
 
+	m_bRequiresFullUpload = false;
+	m_DirtyRects.Clear();
 	m_Frame++;
+}
+
+// ----------------------------------------------------------------
+// Function:	GetOccupancyPercent
+// Description:	N/A
+// ----------------------------------------------------------------
+int FGlyphCache::GetOccupancyPercent() const
+{
+	const int TotalArea = m_Bitmap.GetWidth() * m_Bitmap.GetHeight();
+	if (TotalArea <= 0)
+		return 0;
+
+	int UsedArea = 0;
+	for (auto It = m_Glyphs.GetIterator(); It.IsValid(); ++It)
+	{
+		const ivec2 Dimensions = It->GetDimensions();
+		UsedArea += Dimensions.x * Dimensions.y;
+	}
+
+	return 100 * UsedArea / TotalArea;
 }
 
 // ----------------------------------------------------------------
 // Function:	CacheGlyph
 // Description:	N/A
 // ----------------------------------------------------------------
-const FCachedGlyph& FGlyphCache::CacheGlyph(const FFont* pFont, uint32 Char)
+const FCachedGlyph& FGlyphCache::CacheGlyph(const FFont* pFont, uint32 Char, int SubpixelPhase)
 {
-	const uint64 Key = pFont->GetGlyphKey(Char);
+	const uint64 Key = pFont->GetGlyphKey(Char, SubpixelPhase);
 
 	auto It = m_Glyphs.Find(Key);
 	if (It.IsValid())
@@ -128,12 +161,9 @@ const FCachedGlyph& FGlyphCache::CacheGlyph(const FFont* pFont, uint32 Char)
 		return *It;
 	}
 
-	// Mark as stale
-	m_bStale = true;
-
 	// Not cached. Rasterize and pack
 	FGlyph LoadedGlyph;
-	pFont->LoadGlyph(Char, LoadedGlyph);
+	pFont->LoadGlyph(Char, LoadedGlyph, SubpixelPhase);
 
 	// Add glyph entry
 	FCachedGlyph* pCachedGlyph = &m_Glyphs[Key];
@@ -152,11 +182,16 @@ const FCachedGlyph& FGlyphCache::CacheGlyph(const FFont* pFont, uint32 Char)
 	}
 	else if (m_Packer->Pack(GlyphDimensions, GlyphPosition))
 	{
-		// Glyph fits in cache. Copy bitmap
+		// Glyph fits in cache. Copy bitmap and record dirty rect
 		GlyphBlit(LoadedGlyph, m_Bitmap, GlyphPosition);
 
 		pCachedGlyph->m_MinUV = FVector2<int16>(GlyphPosition);
 		pCachedGlyph->m_MaxUV = FVector2<int16>(GlyphPosition + GlyphDimensions);
+
+		LDirtyRect DirtyRect;
+		DirtyRect.m_Position = GlyphPosition;
+		DirtyRect.m_Dimensions = GlyphDimensions;
+		m_DirtyRects.PushBack(DirtyRect);
 	}
 	else
 	{
@@ -228,12 +263,11 @@ bool FGlyphCache::RepackAllGlyphs(uint64 LoadedKey, const FGlyph& LoadedGlyph)
 	for (int i = GlyphArray.GetNum(); i--;)
 	{
 		FCachedGlyph* pGlyph = GlyphArray[i];
-
-		ivec2 GlyphPosition;
-		ivec2 GlyphDimensions = pGlyph->GetDimensions();
+		const ivec2 GlyphDimensions = pGlyph->GetDimensions();
 
 		if (GlyphDimensions.x > 0 && GlyphDimensions.y > 0)
 		{
+			ivec2 GlyphPosition;
 			if (!m_Packer->Pack(GlyphDimensions, GlyphPosition))
 				return false;
 
@@ -247,11 +281,11 @@ bool FGlyphCache::RepackAllGlyphs(uint64 LoadedKey, const FGlyph& LoadedGlyph)
 	for (int i = 0; i < GlyphArray.GetNum(); i++)
 	{
 		FCachedGlyph* pGlyph = GlyphArray[i];
-		ivec2 GlyphDimensions = pGlyph->GetDimensions();
+		const ivec2 GlyphDimensions = pGlyph->GetDimensions();
 
 		if (GlyphDimensions.x > 0 && GlyphDimensions.y > 0)
 		{
-			ivec2 GlyphPosition = GlyphPositions.PopBack();
+			const ivec2 GlyphPosition = GlyphPositions.PopBack();
 
 			if (pGlyph == pCurrentCachedGlyph)
 				GlyphBlit(LoadedGlyph, NewBitmap, GlyphPosition);
@@ -264,6 +298,10 @@ bool FGlyphCache::RepackAllGlyphs(uint64 LoadedKey, const FGlyph& LoadedGlyph)
 	}
 
 	m_Bitmap = NewBitmap;
+
+	// The entire texture layout changed
+	m_bRequiresFullUpload = true;
+	m_DirtyRects.Clear();
 
 	return true;
 }
