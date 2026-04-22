@@ -562,5 +562,5 @@ void FPropertyUtil::WriteNewLine(FWriter& rStream, int Indentation)
 // ----------------------------------------------------------------
 void FPropertyUtil::ReportError(FReader& rStream, const FString& Msg, int LineNumber)
 {
-	FLog::Error("%s(%i) : error : %s", rStream.GetDebugName().GetPtr(), LineNumber, Msg.GetPtr());
+	FLog::Error("%s(%i) : error : %s", rStream.GetSourceName().GetPtr(), LineNumber, Msg.GetPtr());
 }

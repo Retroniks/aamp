@@ -47,14 +47,14 @@ public:
 	virtual fint GetPosition() const override final;
 	// Hash of the extension of the source filename
 	virtual uint32 GetFormatHash() const override final { return m_FormatHash; }
-	// Source filename for debugging purposes
-	virtual FStaticString GetDebugName() const override final { return m_Filename.GetPtr(); }
+	// Returns the filename
+	virtual FStaticString GetSourceName() const override final { return m_Filename.GetPtr(); }
 
 private:
+	FString m_Filename;
 	FFileHandle m_hFile;
 	fint m_Size;
 	uint32 m_FormatHash;
-	FString m_Filename;
 };
 
 // ----------------------------------------------------------------

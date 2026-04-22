@@ -43,8 +43,8 @@ public:
 	virtual fint GetPosition() const pure;
 	// Hash of the extension of the source filename
 	virtual uint32 GetFormatHash() const { return 0; }
-	// Source filename for debugging purposes
-	virtual FStaticString GetDebugName() const { return ""; }
+	// Returns the source name
+	virtual FStaticString GetSourceName() const { return ""; }
 
 	// Read to writer
 	fint Pipe(class FWriter& rWriter, fint nBytes);
@@ -212,8 +212,8 @@ public:
 	virtual fint GetPosition() const override { return m_pSource->GetPosition(); }
 	// Hash of the extension of the source filename
 	virtual uint32 GetFormatHash() const override { return m_pSource->GetFormatHash(); }
-	// Source filename for debugging purposes
-	virtual FStaticString GetDebugName() const override { return m_pSource->GetDebugName(); }
+	// Returns the source name
+	virtual FStaticString GetSourceName() const override { return m_pSource->GetSourceName(); }
 
 private:
 	FReader* m_pSource;

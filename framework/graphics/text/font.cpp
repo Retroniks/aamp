@@ -77,7 +77,7 @@ bool FTypeFace::Load(FReader& rReader)
 	if (!rReader.IsReady())
 		return false;
 
-	m_Name = rReader.GetDebugName();
+	m_Name = rReader.GetSourceName();
 	m_pPrivateData = new FTypeFacePrivateData;
 	m_pPrivateData->m_Data << rReader;
 

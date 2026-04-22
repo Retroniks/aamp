@@ -15,7 +15,7 @@ FScanner::FScanner(FReader& rStream)
 {
 	const fint Size = rStream.GetSize();
 	m_Source.SetLength(int(Size));
-	m_SourceName = rStream.GetDebugName();
+	m_SourceName = rStream.GetSourceName();
 
 	F_VERIFY(rStream.Read(m_Source.GetPtr(), Size) == Size);
 
