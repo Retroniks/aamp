@@ -4,7 +4,7 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/concurrency/atomic.h>
+#include <atomic>
 #include "decoder.h"
 
 struct FAudioMixInfo;

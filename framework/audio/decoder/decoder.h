@@ -6,8 +6,8 @@
 
 #pragma once
 
+#include <atomic>
 #include <framework/base/types/uniqueptr.h>
-#include <framework/base/concurrency/atomic.h>
 #include <framework/base/concurrency/threadpool.h>
 
 class FReader;

@@ -1,9 +1,9 @@
+#include <atomic>
 #include <framework/base/base.h>
 #include <framework/base/random/random.h>
 #include <framework/base/container/flatmap.h>
 #include <framework/base/container/path.h>
 #include <framework/base/container/string.h>
-#include <framework/base/concurrency/atomic.h>
 #include <framework/base/concurrency/threadpool.h>
 #include <framework/base/math/math.h>
 #include <framework/base/math/mat4.h>

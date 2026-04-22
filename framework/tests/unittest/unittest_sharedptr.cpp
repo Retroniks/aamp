@@ -4,9 +4,9 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
+#include <atomic>
 #include <framework/base/types/sharedptr.h>
 #include <framework/base/concurrency/thread.h>
-#include <framework/base/concurrency/atomic.h>
 #include "unittest.h"
 
 // ----------------------------------------------------------------

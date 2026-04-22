@@ -6,8 +6,8 @@
 
 #pragma once
 
+#include <atomic>
 #include <framework/base/container/array.h>
-#include <framework/base/concurrency/atomic.h>
 #include <framework/audio/base/audioutil.h>
 #include "submixvoice.h"
 

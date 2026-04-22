@@ -6,6 +6,8 @@
 
 #pragma once
 
+#include <atomic>
+#include <functional>
 #include <framework/base/types/handle.h>
 #include <framework/base/types/sharedptr.h>
 #include <framework/base/container/array.h>
@@ -13,8 +15,6 @@
 #include <framework/base/container/staticstring.h>
 #include <framework/base/concurrency/thread.h>
 #include <framework/base/concurrency/mutex.h>
-#include <framework/base/concurrency/atomic.h>
-#include <functional>
 
 // Job priority levels
 enum class FJobPriority

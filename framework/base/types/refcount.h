@@ -6,8 +6,8 @@
 
 #pragma once
 
+#include <atomic>
 #include <framework/base/base.h>
-#include <framework/base/concurrency/atomic.h>
 
 // ----------------------------------------------------------------
 // Class:		FReferenceCountBase

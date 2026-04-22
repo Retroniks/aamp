@@ -12,7 +12,6 @@
 #include <framework/base/types/sharedptr.h>
 #include <framework/base/container/array.h>
 #include <framework/base/concurrency/mutex.h>
-#include <framework/base/concurrency/atomic.h>
 #include "envelopefollower.h"
 #include "dsp.h"
 

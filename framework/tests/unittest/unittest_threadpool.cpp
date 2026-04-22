@@ -4,9 +4,9 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
+#include <atomic>
 #include <framework/base/system/system.h>
 #include <framework/base/concurrency/threadpool.h>
-#include <framework/base/concurrency/atomic.h>
 #include <framework/base/container/array.h>
 #include "unittest.h"
 

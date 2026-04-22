@@ -6,9 +6,9 @@
 
 #pragma once
 
+#include <atomic>
 #include <framework/base/container/ringbuffer.h>
 #include <framework/base/concurrency/mutex.h>
-#include <framework/base/concurrency/atomic.h>
 #include <framework/audio/base/mixer/voicegroup.h>
 #include <framework/audio/base/mixer/submixvoice.h>
 #include "replayer/mod_replayer.h"

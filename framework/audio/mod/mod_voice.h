@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include <framework/base/concurrency/atomic.h>
+#include <atomic>
 
 class FModuleWaveform;
 struct FAudioMixInfo;
