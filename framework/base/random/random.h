@@ -16,15 +16,21 @@
 class FRandom
 {
 public:
+	enum class LSeed
+	{
+		DEFAULT,	// Default seed (fixed value)
+		RANDOM,		// Random seed based on local time and thread id
+	};
+
 	// Construct with default seed
-	FRandom();
+	FRandom(LSeed SeedType = LSeed::DEFAULT);
 	// Construct with a 64-bit seed
 	FRandom(uint64 Seed);
 
 	// Seed the generator with a 64-bit value
 	void Seed(uint64 Seed);
-	// Seed from current local time
-	void SeedFromLocalTime();
+	// Generate a random seed based on clock and thread id
+	void SeedRandom();
 
 	// Jump ahead 2^128 calls (for parallel streams)
 	void Jump();
@@ -83,6 +89,8 @@ private:
 	static constexpr uint64 RotateLeft(uint64 X, int K);
 	// Initialize 256-bit state from seed
 	void Initialize(uint64 Seed);
+	// Initialize 256-bit state from two seeds
+	void Initialize(uint64 Seed0, uint64 Seed1);
 	// Generate next 64-bit random value
 	uint64 Next();
 

@@ -8,7 +8,7 @@
 #include <base/math/math.h>
 #include "random.h"
 
-thread_local FRandom FRandom::ms_Global;
+thread_local FRandom FRandom::ms_Global(FRandom::LSeed::RANDOM);
 
 // ----------------------------------------------------------------
 // Function:	SplitMix64
@@ -26,9 +26,12 @@ static F_INLINE uint64 SplitMix64(uint64& State)
 // Function:	FRandom
 // Description:	Default constructor with fixed seed
 // ----------------------------------------------------------------
-FRandom::FRandom()
+FRandom::FRandom(LSeed SeedType)
 {
-	Initialize(0x123456789ABCDEF0ULL);
+	if (SeedType == LSeed::DEFAULT)
+		Initialize(0x123456789ABCDEF0ULL);
+	else
+		SeedRandom();
 }
 
 // ----------------------------------------------------------------
@@ -50,12 +53,15 @@ void FRandom::Seed(uint64 Seed)
 }
 
 // ----------------------------------------------------------------
-// Function:	SeedFromLocalTime
-// Description:	Seed from current local time
+// Function:	SeedRandom
+// Description:	Seed from clock and thread ID
 // ----------------------------------------------------------------
-void FRandom::SeedFromLocalTime()
+void FRandom::SeedRandom()
 {
-	Initialize(uint64(FSystem::GetLocalTime()));
+	const uint64 Clock = FSystem::GetPerformanceCounter();
+	const uint64 ThreadId = uint64(FSystem::GetCallingThreadId());
+
+	Initialize(Clock, ThreadId);
 }
 
 // ----------------------------------------------------------------
@@ -270,7 +276,7 @@ float64 FRandom::RandomFloat64DblExc(float64 Min, float64 Max)
 // ----------------------------------------------------------------
 int32 FRandom::RandomInt32()
 {
-	return (int32)RandomUInt32();
+	return int32(RandomUInt32());
 }
 
 // ----------------------------------------------------------------
@@ -284,7 +290,7 @@ int32 FRandom::RandomInt32(int32 Min, int32 Max)
 		return Min;
 
 	const uint32 Range = uint32(int64(Max) - int64(Min));
-	return Min + (int32)RandomUInt32(0u, Range);
+	return Min + int32(RandomUInt32(0u, Range));
 }
 
 // ----------------------------------------------------------------
@@ -293,7 +299,7 @@ int32 FRandom::RandomInt32(int32 Min, int32 Max)
 // ----------------------------------------------------------------
 uint32 FRandom::RandomUInt32()
 {
-	return (uint32)Next();
+	return uint32(Next());
 }
 
 // ----------------------------------------------------------------
@@ -312,8 +318,8 @@ uint32 FRandom::RandomUInt32(uint32 Min, uint32 Max)
 
 	// Lemire's method for 32-bit
 	uint32 X = RandomUInt32();
-	uint64 M = (uint64)X * (uint64)(Range + 1);
-	uint32 L = (uint32)M;
+	uint64 M = uint64(X) * uint64(Range + 1);
+	uint32 L = uint32(M);
 
 	if (L <= Range)
 	{
@@ -321,12 +327,12 @@ uint32 FRandom::RandomUInt32(uint32 Min, uint32 Max)
 		while (L < T)
 		{
 			X = RandomUInt32();
-			M = (uint64)X * (uint64)(Range + 1);
-			L = (uint32)M;
+			M = uint64(X) * uint64(Range + 1);
+			L = uint32(M);
 		}
 	}
 
-	return Min + (uint32)(M >> 32);
+	return Min + uint32(M >> 32);
 }
 
 // ----------------------------------------------------------------
@@ -335,7 +341,7 @@ uint32 FRandom::RandomUInt32(uint32 Min, uint32 Max)
 // ----------------------------------------------------------------
 int64 FRandom::RandomInt64()
 {
-	return (int64)Next();
+	return int64(Next());
 }
 
 // ----------------------------------------------------------------
@@ -349,8 +355,8 @@ int64 FRandom::RandomInt64(int64 Min, int64 Max)
 		return Min;
 
 	// Convert to unsigned range
-	const uint64 Range = (uint64)Max - (uint64)Min;
-	return Min + (int64)RandomUInt64(0ull, Range);
+	const uint64 Range = uint64(Max) - uint64(Min);
+	return Min + int64(RandomUInt64(0ull, Range));
 }
 
 // ----------------------------------------------------------------
@@ -408,6 +414,18 @@ void FRandom::Initialize(uint64 Seed)
 	m_aState[1] = SplitMix64(Seed);
 	m_aState[2] = SplitMix64(Seed);
 	m_aState[3] = SplitMix64(Seed);
+}
+
+// ----------------------------------------------------------------
+// Function:	Initialize
+// Description:	Initialize 256-bit state from two seeds
+// ----------------------------------------------------------------
+void FRandom::Initialize(uint64 Seed0, uint64 Seed1)
+{
+	m_aState[0] = SplitMix64(Seed0);
+	m_aState[1] = SplitMix64(Seed0);
+	m_aState[2] = SplitMix64(Seed1);
+	m_aState[3] = SplitMix64(Seed1);
 }
 
 // ----------------------------------------------------------------
