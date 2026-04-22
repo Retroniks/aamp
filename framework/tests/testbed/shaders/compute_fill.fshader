@@ -11,7 +11,7 @@
 	};
 '',
 
-"ComputeProgram": ''
+"ComputeShader": ''
 	F_STORAGE_RW(0, OutputBuffer)
 	{
 		float Data[];

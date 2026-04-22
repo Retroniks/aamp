@@ -7,7 +7,7 @@
 	};
 '',
 
-"VertexProgram": ''
+"VertexShader": ''
 	F_LOCATION(F_VATTRIB_POSITION) in vec3 VPosition;
 	F_LOCATION(F_VATTRIB_NORMAL) in vec3 VNormal;
 	F_LOCATION(F_VATTRIB_TEXCOORD0) in vec2 VTexCoord0;
@@ -24,7 +24,7 @@
 	}
 '',
 
-"FragmentProgram": ''
+"FragmentShader": ''
 	F_SAMPLER(0, sampler2D, Sampler);
 
 	F_LOCATION(0) in vec3 WorldNormal;

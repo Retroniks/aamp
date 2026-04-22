@@ -330,7 +330,7 @@ F_CLASS_REGISTER(FColorPickerHComponent);
 // ----------------------------------------------------------------
 FColorPickerHComponent::FColorPickerHComponent()
 {
-	m_Attrib.SetProgram("gui_colorpicker", 1);
+	m_Attrib.SetShader("gui_colorpicker", 1);
 }
 
 // ----------------------------------------------------------------
@@ -384,7 +384,7 @@ F_CLASS_REGISTER(FColorPickerSVComponent);
 // ----------------------------------------------------------------
 FColorPickerSVComponent::FColorPickerSVComponent()
 {
-	m_Attrib.SetProgram("gui_colorpicker", 0);
+	m_Attrib.SetShader("gui_colorpicker", 0);
 }
 
 // ----------------------------------------------------------------

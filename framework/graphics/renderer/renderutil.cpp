@@ -112,7 +112,7 @@ void FRenderUtil::GaussianBlur(FRenderContext* pRC, int iPass, FGpuFramebuffer* 
 		pAttrib->SetZTest(F_GPU_TEST_ALWAYS);
 		pAttrib->SetZWrite(false);
 		pAttrib->SetTexture(0, pFramebuffer->GetColorAttachment(0), m_pContext->GetBuiltinSampler(F_GPU_SAMPLER_BILINEAR));
-		pAttrib->SetProgram("postprocess_gaussianblur13x13", 0);
+		pAttrib->SetShader("postprocess_gaussianblur13x13", 0);
 		pAttrib->SetShaderConstants(0, pParams, sizeof(*pParams));
 
 		pRC->BeginRender(iPass, pTempFramebuffer, iTempMipmap);
@@ -126,7 +126,7 @@ void FRenderUtil::GaussianBlur(FRenderContext* pRC, int iPass, FGpuFramebuffer* 
 		pAttrib->SetZTest(F_GPU_TEST_ALWAYS);
 		pAttrib->SetZWrite(false);
 		pAttrib->SetTexture(0, pTempFramebuffer->GetColorAttachment(0), m_pContext->GetBuiltinSampler(F_GPU_SAMPLER_BILINEAR));
-		pAttrib->SetProgram("postprocess_gaussianblur13x13", 1);
+		pAttrib->SetShader("postprocess_gaussianblur13x13", 1);
 		pAttrib->SetShaderConstants(0, pParams, sizeof(*pParams));
 
 		pRC->BeginRender(iPass, pFramebuffer, MipLevel);

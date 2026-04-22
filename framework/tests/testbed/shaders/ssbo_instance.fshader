@@ -7,7 +7,7 @@
 // Per-instance data buffer: x, y position (NDC), hue, padding
 // Requires GLSL 430+ (OpenGL 4.3) or Vulkan; guarded below for GL 3.3 compatibility.
 
-"VertexProgram": ''
+"VertexShader": ''
 #if __VERSION__ >= 430
 	F_STORAGE_RO(0, InstanceDataBuf)
 	{
@@ -45,7 +45,7 @@
 	}
 '',
 
-"FragmentProgram": ''
+"FragmentShader": ''
 	F_LOCATION(0) in vec3 VColor;
 	F_LOCATION(0) out vec4 OutColor;
 

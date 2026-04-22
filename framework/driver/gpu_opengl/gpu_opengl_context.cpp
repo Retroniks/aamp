@@ -283,7 +283,7 @@ void FGpuContext_OpenGL::Dispatch(FGpuCommandBufferDesc& Buffer)
 				const FGpuAttrib* pComputeAttrib = pCommandData->m_pAttrib;
 				F_ASSERT(pComputeAttrib != nullptr);
 
-				const GLuint hProgram = m_ShaderRegistry->GetShader(pComputeAttrib->m_Program.GetHash(), pComputeAttrib->m_ProgramCombination);
+				const GLuint hProgram = m_ShaderRegistry->GetShader(pComputeAttrib->m_Shader.GetHash(), pComputeAttrib->m_ShaderCombination);
 				if (hProgram == 0)
 					break;
 
@@ -586,19 +586,19 @@ void FGpuContext_OpenGL::ApplyAttrib(const FGpuGeometry* pGeometry, const FGpuAt
 	bool bNewShader = false;
 
 	// Shader
-	if (hProgram == 0 || m_CachedState.m_Program != pAttrib->m_Program || m_CachedState.m_ProgramCombination != pAttrib->m_ProgramCombination)
+	if (hProgram == 0 || m_CachedState.m_Shader != pAttrib->m_Shader || m_CachedState.m_ShaderCombination != pAttrib->m_ShaderCombination)
 	{
-		m_CachedState.m_Program = pAttrib->m_Program;
-		m_CachedState.m_ProgramCombination = pAttrib->m_ProgramCombination;
+		m_CachedState.m_Shader = pAttrib->m_Shader;
+		m_CachedState.m_ShaderCombination = pAttrib->m_ShaderCombination;
 
-		hProgram = m_ShaderRegistry->GetShader(pAttrib->m_Program.GetHash(), pAttrib->m_ProgramCombination);
+		hProgram = m_ShaderRegistry->GetShader(pAttrib->m_Shader.GetHash(), pAttrib->m_ShaderCombination);
 		m_hLastProgram = hProgram;
 		bNewShader = true;
 
 #ifdef F_DEBUG
 		if (!bForce && hProgram == 0)
 		{
-			FLog::Error("[OpenGLDrv] Shader '%s' not found", pAttrib->m_Program.GetString());
+			FLog::Error("[OpenGLDrv] Shader '%s' not found", pAttrib->m_Shader.GetString());
 			return;
 		}
 #endif

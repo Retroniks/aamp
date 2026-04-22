@@ -31,9 +31,9 @@ public:
 
 	// Set default values
 	void SetDefault();
-	// Set program
-	void SetProgram(const FStringHash& Name, uint32 Combination = 0);
-	// Set program constants
+	// Set shader
+	void SetShader(const FStringHash& Name, uint32 Combination = 0);
+	// Set shader constants
 	void SetShaderConstants(int iBinding, const void* pData, uint32 Size);
 	// Set texture and sampler at specified binding slot
 	void SetTexture(int iBinding, const FGpuTexture*, const FGpuSampler*);
@@ -83,7 +83,7 @@ public:
 	FGpuTexture* m_pTextures[F_GPU_MAX_TEXTURE_BINDINGS];
 	FGpuSampler* m_pSamplers[F_GPU_MAX_TEXTURE_BINDINGS];
 	FGpuBuffer* m_pStorageBuffers[F_GPU_MAX_STORAGE_BINDINGS];
-	FStringHash m_Program;
+	FStringHash m_Shader;
 	uint64 m_ScissorRect			: 56;			// 14 bits per component
 	uint64 m_StencilTestBack		: 20;			// Test  | (Ref<<4) | (Mask<<12)
 	uint64 m_StencilTestFront		: 20;			// Test  | (Ref<<4) | (Mask<<12)
@@ -92,7 +92,7 @@ public:
 	uint64 m_DepthOffset			: 16;			// Units | (Factor<<8)
 	uint64 m_StencilMask			: 8;
 	uint64 m_VertexAttribUsageMask	: 8;
-	uint64 m_ProgramCombination		: 8;
+	uint64 m_ShaderCombination		: 8;
 	uint64 m_Flags					: 8;
 	uint64 m_BlendMode				: 4;
 	uint64 m_ZTest					: 3;

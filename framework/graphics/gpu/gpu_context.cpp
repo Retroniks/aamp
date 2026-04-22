@@ -77,11 +77,11 @@ void FGpuContext::SortCommandBuffer(FGpuCommandBufferDesc& rCommandBuffer)
 
 			if (pA->m_pAttrib != nullptr && pB->m_pAttrib != nullptr)
 			{
-				if (pA->m_pAttrib->m_Program != pB->m_pAttrib->m_Program)
-					return pA->m_pAttrib->m_Program < pB->m_pAttrib->m_Program;
+				if (pA->m_pAttrib->m_Shader != pB->m_pAttrib->m_Shader)
+					return pA->m_pAttrib->m_Shader < pB->m_pAttrib->m_Shader;
 
-				if (pA->m_pAttrib->m_ProgramCombination != pB->m_pAttrib->m_ProgramCombination)
-					return pA->m_pAttrib->m_ProgramCombination < pB->m_pAttrib->m_ProgramCombination;
+				if (pA->m_pAttrib->m_ShaderCombination != pB->m_pAttrib->m_ShaderCombination)
+					return pA->m_pAttrib->m_ShaderCombination < pB->m_pAttrib->m_ShaderCombination;
 
 				const uint64 AttribKeyA = FGpuPipelineUtil::GetAttribKey(*pA->m_pAttrib);
 				const uint64 AttribKeyB = FGpuPipelineUtil::GetAttribKey(*pB->m_pAttrib);

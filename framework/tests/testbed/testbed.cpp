@@ -312,7 +312,7 @@ public:
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_TEXCOORD0, 24, 2);
 
 		FGpuAttrib* pAttrib = pRC->AllocAttrib();
-		pAttrib->SetProgram("testbed");
+		pAttrib->SetShader("testbed");
 		pAttrib->SetVertexAttribUsageMask(F_GPU_VATTRIB_BIT_POSITION | F_GPU_VATTRIB_BIT_NORMAL | F_GPU_VATTRIB_BIT_TEXCOORD0);
 		pAttrib->SetShaderConstants(0, pConstants, sizeof(LConstants));
 		pAttrib->SetFaceCull(F_GPU_CULL_BACK);
@@ -390,7 +390,7 @@ public:
 		pParams->_Pad[0] = pParams->_Pad[1] = pParams->_Pad[2] = 0.0f;
 
 		FGpuAttrib* pAttrib = pRC->AllocAttrib();
-		pAttrib->SetProgram("compute_indirect_gen");
+		pAttrib->SetShader("compute_indirect_gen");
 		pAttrib->SetShaderConstants(0, pParams, sizeof(LParams));
 
 		FGpuBuffer* pBufs[] = { rInstance.m_IndirectBuffer.GetPtr() };
@@ -403,7 +403,7 @@ public:
 		pGeometry->Create(F_GPU_PRIMITIVE_TRIANGLE_LIST, rInstance.m_DummyVB, false, 4, 0, 48);
 
 		FGpuAttrib* pAttrib = pRC->AllocAttrib();
-		pAttrib->SetProgram("compute_indirect_tri");
+		pAttrib->SetShader("compute_indirect_tri");
 		pAttrib->SetZTest(F_GPU_TEST_ALWAYS);
 		pAttrib->SetZWrite(false);
 		pAttrib->SetFaceCull(F_GPU_CULL_NONE);
@@ -418,7 +418,7 @@ public:
 		pGeometry->Create(F_GPU_PRIMITIVE_TRIANGLE_LIST, rInstance.m_DummyVB, false, 4, 0, 3);
 
 		FGpuAttrib* pAttrib = pRC->AllocAttrib();
-		pAttrib->SetProgram("instanced_tri");
+		pAttrib->SetShader("instanced_tri");
 		pAttrib->SetZTest(F_GPU_TEST_ALWAYS);
 		pAttrib->SetZWrite(false);
 		pAttrib->SetFaceCull(F_GPU_CULL_NONE);
@@ -436,7 +436,7 @@ public:
 		pGeometry->Create(F_GPU_PRIMITIVE_TRIANGLE_LIST, rInstance.m_DummyVB, false, 4, 0, 3);
 
 		FGpuAttrib* pAttrib = pRC->AllocAttrib();
-		pAttrib->SetProgram("ssbo_instance");
+		pAttrib->SetShader("ssbo_instance");
 		pAttrib->SetZTest(F_GPU_TEST_ALWAYS);
 		pAttrib->SetZWrite(false);
 		pAttrib->SetFaceCull(F_GPU_CULL_NONE);
@@ -450,7 +450,7 @@ public:
 		FRenderContext* pRC = rInstance.m_RenderContext;
 
 		FGpuAttrib* pAttrib = pRC->AllocAttrib();
-		pAttrib->SetProgram("testbed_blit");
+		pAttrib->SetShader("testbed_blit");
 		pAttrib->SetVertexAttribUsageMask(F_GPU_VATTRIB_BIT_POSITION);
 		pAttrib->SetTexture(0, rInstance.m_SceneFramebuffer->GetColorAttachment(0), rInstance.m_Window->GetGpuContext()->GetBuiltinSampler(F_GPU_SAMPLER_NEAREST));
 		pAttrib->SetZTest(F_GPU_TEST_ALWAYS);
@@ -558,7 +558,7 @@ public:
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_TEXCOORD0, 24, 2);
 
 		FGpuAttrib* pAttrib = pRC->AllocAttrib();
-		pAttrib->SetProgram("testbed_cubemap");
+		pAttrib->SetShader("testbed_cubemap");
 		pAttrib->SetVertexAttribUsageMask(F_GPU_VATTRIB_BIT_POSITION | F_GPU_VATTRIB_BIT_NORMAL | F_GPU_VATTRIB_BIT_TEXCOORD0);
 		pAttrib->SetShaderConstants(0, pConstants, sizeof(LCubemapConstants));
 		pAttrib->SetFaceCull(F_GPU_CULL_BACK);

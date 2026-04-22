@@ -39,7 +39,7 @@ void FGpuAttrib::SetDefault()
 	m_BlendMode = F_GPU_BLENDMODE_REPLACE;
 	m_RasterMode = F_GPU_RASTERMODE_FILL;
 	m_Flags = 0;
-	m_Program = FStringHash();
+	m_Shader = FStringHash();
 	m_DepthOffset = 0;
 	m_ScissorRect = 0;
 	m_StencilMask = 0xFF;
@@ -59,13 +59,13 @@ void FGpuAttrib::SetDefault()
 }
 
 // ----------------------------------------------------------------
-// Function:	SetProgram
+// Function:	SetShader
 // Description:	N/A
 // ----------------------------------------------------------------
-void FGpuAttrib::SetProgram(const FStringHash& Name, uint32 Combination)
+void FGpuAttrib::SetShader(const FStringHash& Name, uint32 Combination)
 {
-	m_Program = Name;
-	m_ProgramCombination = Combination;
+	m_Shader = Name;
+	m_ShaderCombination = Combination;
 }
 
 // ----------------------------------------------------------------

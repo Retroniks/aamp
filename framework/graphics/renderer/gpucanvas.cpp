@@ -429,7 +429,7 @@ void FGpuCanvas::RenderBatch(FRenderContext* pRC, int iPass, LBatch* pBatch, FGp
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_POSITION, 0, 2, F_GPU_DATATYPE_INT16);
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_TEXCOORD0, 4, 2, F_GPU_DATATYPE_UINT16);
 
-		pAttrib->SetProgram("gui");
+		pAttrib->SetShader("gui");
 		pAttrib->SetShaderConstants(0, pCBData, sizeof(FGpuShaderConstants_ConstantColor));
 		pAttrib->SetBlendMode(pBatch->m_BlendMode);
 		pAttrib->SetTexture(0, pBatch->m_pTexture, m_pContext->GetBuiltinSampler(F_GPU_SAMPLER_NEAREST));
@@ -442,7 +442,7 @@ void FGpuCanvas::RenderBatch(FRenderContext* pRC, int iPass, LBatch* pBatch, FGp
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_POSITION, 0, 2, F_GPU_DATATYPE_INT16);
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_TEXCOORD0, 4, 2, F_GPU_DATATYPE_UINT16);
 
-		pAttrib->SetProgram("gui", 2);
+		pAttrib->SetShader("gui", 2);
 		pAttrib->SetShaderConstants(0, pCBData, sizeof(FGpuShaderConstants_ConstantColor));
 		pAttrib->SetBlendMode(pBatch->m_BlendMode);
 		pAttrib->SetTexture(0, m_GlyphCache.GetTexture(), m_pContext->GetBuiltinSampler(F_GPU_SAMPLER_NEAREST));
@@ -457,7 +457,7 @@ void FGpuCanvas::RenderBatch(FRenderContext* pRC, int iPass, LBatch* pBatch, FGp
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_TEXCOORD0, 4, 2, F_GPU_DATATYPE_UINT16);
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_TEXCOORD1, 8, 4, F_GPU_DATATYPE_UINT16);
 
-		pAttrib->SetProgram("gui", 1);
+		pAttrib->SetShader("gui", 1);
 		pAttrib->SetShaderConstants(0, pCBData, sizeof(FGpuShaderConstants_ConstantColor));
 		pAttrib->SetBlendMode(pBatch->m_BlendMode);
 		pAttrib->SetTexture(0, pBatch->m_pTexture, m_pContext->GetBuiltinSampler(F_GPU_SAMPLER_NEAREST_REPEAT));
@@ -471,7 +471,7 @@ void FGpuCanvas::RenderBatch(FRenderContext* pRC, int iPass, LBatch* pBatch, FGp
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_POSITION, 0, 2, F_GPU_DATATYPE_INT16);
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_COLOR, 4, 4, F_GPU_DATATYPE_UINT8, true);
 
-		pAttrib->SetProgram("vertexcolor");
+		pAttrib->SetShader("vertexcolor");
 		pAttrib->SetShaderConstants(0, pCBData, sizeof(FGpuShaderConstants_ConstantColor));
 		pAttrib->SetBlendMode(pBatch->m_BlendMode);
 

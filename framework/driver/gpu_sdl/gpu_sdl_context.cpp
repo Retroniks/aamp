@@ -402,7 +402,7 @@ void FGpuContext_SDL::Dispatch(FGpuCommandBufferDesc& Buffer)
 				const FGpuAttrib* pComputeAttrib = pCommandData->m_pAttrib;
 				F_ASSERT(pComputeAttrib != nullptr);
 
-				SDL_GPUComputePipeline* pPipeline = m_ComputePipelineCache.GetOrCreate(pComputeAttrib->m_Program.GetHash(), pComputeAttrib->m_ProgramCombination, *m_ShaderRegistry);
+				SDL_GPUComputePipeline* pPipeline = m_ComputePipelineCache.GetOrCreate(pComputeAttrib->m_Shader.GetHash(), pComputeAttrib->m_ShaderCombination, *m_ShaderRegistry);
 				if (!pPipeline)
 					break;
 
@@ -659,10 +659,10 @@ void FGpuContext_SDL::RenderGeometry(SDL_GPURenderPass* pRenderPass, SDL_GPUComm
 	const FGpuAttrib* pAttrib = pCommand->m_pAttrib;
 
 	// Get shader
-	const FGpuShader_SDL* pShader = m_ShaderRegistry->GetShader(pAttrib->m_Program.GetHash(), pAttrib->m_ProgramCombination);
+	const FGpuShader_SDL* pShader = m_ShaderRegistry->GetShader(pAttrib->m_Shader.GetHash(), pAttrib->m_ShaderCombination);
 	if (!pShader)
 	{
-		FLog::Warning("[SDLGpuDrv] Shader not found (hash=0x%08X, combination=%u)", pAttrib->m_Program.GetHash(), pAttrib->m_ProgramCombination);
+		FLog::Warning("[SDLGpuDrv] Shader not found (hash=0x%08X, combination=%u)", pAttrib->m_Shader.GetHash(), pAttrib->m_ShaderCombination);
 		return;
 	}
 

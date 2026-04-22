@@ -52,7 +52,7 @@ void FDebugRenderer::LWireArray::Submit(FRenderContext* pRC, int iPass, bool bZT
 	pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_POSITION, 16, 3);
 
 	pAttrib->SetBlendMode(F_GPU_BLENDMODE_ALPHABLEND);
-	pAttrib->SetProgram("vertexcolor");
+	pAttrib->SetShader("vertexcolor");
 	pAttrib->SetShaderConstants(0, pCBData, sizeof(mat4));
 
 	if (bZTest)
@@ -123,7 +123,7 @@ void FDebugRenderer::LGeometryArray::Submit(FRenderContext* pRC, int iPass, bool
 		pAttrib->SetFaceCull(F_GPU_CULL_NONE);
 		pAttrib->SetBlendMode(F_GPU_BLENDMODE_ALPHABLEND);
 		pAttrib->SetRasterMode(F_GPU_RASTERMODE_WIRE);
-		pAttrib->SetProgram("constantcolor");
+		pAttrib->SetShader("constantcolor");
 		pAttrib->SetShaderConstants(0, pCBData, sizeof(FGpuShaderConstants_ConstantColor));
 		pAttrib->SetVertexAttribUsageMask(F_GPU_VATTRIB_BIT_POSITION);
 

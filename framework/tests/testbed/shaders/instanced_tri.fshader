@@ -4,7 +4,7 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
-"VertexProgram": ''
+"VertexShader": ''
 	F_LOCATION(0) out vec3 VColor;
 
 	void main()
@@ -30,7 +30,7 @@
 	}
 '',
 
-"FragmentProgram": ''
+"FragmentShader": ''
 	F_LOCATION(0) in vec3 VColor;
 	F_LOCATION(0) out vec4 OutColor;
 

@@ -11,7 +11,7 @@
 	};
 '',
 
-"ComputeProgram": ''
+"ComputeShader": ''
 	struct IndirectArgs
 	{
 		uint nVertices;

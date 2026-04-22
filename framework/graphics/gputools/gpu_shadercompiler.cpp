@@ -44,15 +44,15 @@ bool FGpuShaderCompiler::LoadSource(const FString& Filename, FGpuShaderSource& r
 		{
 			It->GetProperty().GetValue(HeaderSource);
 		}
-		else if (It.GetKey() == "VertexProgram")
+		else if (It.GetKey() == "VertexShader")
 		{
 			It->GetProperty().GetValue(rShaderSource.m_aSource[int(FGpuShaderStage::VERTEX)]);
 		}
-		else if (It.GetKey() == "FragmentProgram")
+		else if (It.GetKey() == "FragmentShader")
 		{
 			It->GetProperty().GetValue(rShaderSource.m_aSource[int(FGpuShaderStage::FRAGMENT)]);
 		}
-		else if (It.GetKey() == "ComputeProgram")
+		else if (It.GetKey() == "ComputeShader")
 		{
 			It->GetProperty().GetValue(rShaderSource.m_aSource[int(FGpuShaderStage::COMPUTE)]);
 		}

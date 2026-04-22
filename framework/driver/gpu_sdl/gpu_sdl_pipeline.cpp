@@ -53,7 +53,7 @@ void FGpuPipelineCache_SDL::Destroy()
 // ----------------------------------------------------------------
 FGpuPipelineKey::FGpuPipelineKey(const FGpuAttrib* pAttrib, const FGpuGeometry* pGeometry, int ColorFormat, int DepthFormat)
 {
-	m_ShaderKey = FGpuShaderBinary::GetUniqueKey(pAttrib->m_Program.GetHash(), int(pAttrib->m_ProgramCombination));
+	m_ShaderKey = FGpuShaderBinary::GetUniqueKey(pAttrib->m_Shader.GetHash(), int(pAttrib->m_ShaderCombination));
 	m_StateKey = FGpuPipelineUtil::GetStateKey(*pAttrib, *pGeometry, ColorFormat, DepthFormat);
 }
 
