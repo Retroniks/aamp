@@ -77,6 +77,7 @@ bool FTypeFace::Load(FReader& rReader)
 	if (!rReader.IsReady())
 		return false;
 
+	m_Name = rReader.GetDebugName();
 	m_pPrivateData = new FTypeFacePrivateData;
 	m_pPrivateData->m_Data << rReader;
 
@@ -161,11 +162,17 @@ bool FFont::LoadGlyph(uint32 Char, FGlyph& rGlyph, int SubpixelPhase) const
 	FT_VERIFY( FT_Load_Char(FTFace, Char, FT_LOAD_RENDER) );
 
 	const FT_Bitmap& FTBitmap = FTFace->glyph->bitmap;
+	if (FTBitmap.pixel_mode != FT_PIXEL_MODE_MONO && FTBitmap.pixel_mode != FT_PIXEL_MODE_GRAY)
+	{
+		FLog::Warning("Unsupported pixel mode %d for char %u in font %s", FTBitmap.pixel_mode, Char, m_TypeFace->GetName().GetPtr());
+		return false;
+	}
 
 	rGlyph.m_Pitch = uint16(FTBitmap.pitch);
 	rGlyph.m_Width = uint16(FTBitmap.width);
 	rGlyph.m_Height = uint16(FTBitmap.rows);
 	rGlyph.m_pBitmap = FTBitmap.buffer;
+	rGlyph.m_Format = FTBitmap.pixel_mode == FT_PIXEL_MODE_MONO ? FGlyph::FORMAT_MONO : FGlyph::FORMAT_GRAY;
 	rGlyph.m_Offset.x = int16(FTFace->glyph->bitmap_left);
 	rGlyph.m_Offset.y = int16(-FTFace->glyph->bitmap_top);
 	rGlyph.m_AdvanceX = float32(FTFace->glyph->linearHoriAdvance) / 65536.0f;

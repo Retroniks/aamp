@@ -8,10 +8,9 @@
 
 #include <framework/base/class.h>
 #include <framework/base/math/vec2.h>
-#include <framework/base/container/flatmap.h>
+#include <framework/base/container/string.h>
 
 class FBitmap;
-class FString;
 class FTypeFace;
 class FReader;
 
@@ -37,18 +36,27 @@ struct FFontMetrics
 // ----------------------------------------------------------------
 struct FGlyph
 {
+	// Pixel format of glyph bitmap
+	enum LFormat : uint16
+	{
+		FORMAT_GRAY, // 8-bit gray (1 byte per pixel)
+		FORMAT_MONO, // 1-bit mono (1 bit per pixel)
+	};
+
 	// Bytes per row
 	int16 m_Pitch;
 	// Width in pixels
 	int16 m_Width;
 	// Height in pixels
 	int16 m_Height;
+	// Data format
+	LFormat m_Format;
+	// Data pointer
+	uint8* m_pBitmap;
 	// Width to advance in a text flow (fractional pixels)
 	float32 m_AdvanceX;
 	// Position offset
 	FVector2<int16> m_Offset;
-	// Data
-	uint8* m_pBitmap;
 };
 
 // ----------------------------------------------------------------
@@ -106,12 +114,15 @@ public:
 
 	// Load from stream
 	bool Load(FReader&);
+	// Returns the name of this typeface
+	const FString& GetName() const { return m_Name; }
 	// Returns a specific font from this typeface
 	FSharedPtr<FFont> GetFont(int Size) const;
 	// Returns the recommended number of sub-pixel phases for the given size
 	int GetRecommendedSubpixelPhases(int Size) const;
 
 private:
+	FString m_Name;
 	struct FTypeFacePrivateData* m_pPrivateData;
 	static uint16 ms_NextUniqueId;
 	uint16 m_UniqueId;

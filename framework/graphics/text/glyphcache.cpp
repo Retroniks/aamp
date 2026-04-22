@@ -54,8 +54,16 @@ static void GlyphBlit(const FGlyph& Glyph, FBitmap& rBitmap, const ivec2& Positi
 
 	for (int y = 0; y < Glyph.m_Height; y++)
 	{
-		for (int x = 0; x < int(Glyph.m_Width); x++)
-			pDst[x] = g_CoverageGammaLUT.m_aTable[pSrc[x]];
+		if (Glyph.m_Format == FGlyph::FORMAT_MONO)
+		{
+			for (int x = 0; x < Glyph.m_Width; x++)
+				pDst[x] = (pSrc[x >> 3] & (0x80 >> (x & 7))) ? 255 : 0;
+		}
+		else if (Glyph.m_Format == FGlyph::FORMAT_GRAY)
+		{
+			for (int x = 0; x < Glyph.m_Width; x++)
+				pDst[x] = g_CoverageGammaLUT.m_aTable[pSrc[x]];
+		}
 
 		pSrc += Glyph.m_Pitch;
 		pDst += rBitmap.GetPitch();
