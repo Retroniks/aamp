@@ -131,16 +131,16 @@ void FGpuTexture_SDL::Release()
 
 // ----------------------------------------------------------------
 // Function:	StageUpload
-// Description:	Stage new pixel data for upload to an existing GPU texture at the specified mip level
+// Description:	Stage new pixel data for upload to an existing GPU texture
 // ----------------------------------------------------------------
 void FGpuTexture_SDL::StageUpload(const void* pData, int BytesPerPixel, int MipLevel, int LayerOrDepthSlice, int DepthSliceCount)
 {
 	const int MipWidth = GetMipWidth(MipLevel);
 	const int MipHeight = GetMipHeight(MipLevel);
-	const size_t DataSize = MipWidth * MipHeight * DepthSliceCount * BytesPerPixel;
+	const int DataSize = MipWidth * MipHeight * DepthSliceCount * BytesPerPixel;
 
 	SDL_GPUTransferBufferCreateInfo TBInfo{};
-	TBInfo.size = FTruncateCast<uint32>(DataSize);
+	TBInfo.size = DataSize;
 	TBInfo.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
 	SDL_GPUTransferBuffer* pTransferBuffer = SDL_CreateGPUTransferBuffer(m_pSDLDevice, &TBInfo);
 
@@ -150,6 +150,8 @@ void FGpuTexture_SDL::StageUpload(const void* pData, int BytesPerPixel, int MipL
 
 	F_ASSERT(m_nPendingUploads < MAX_PENDING_UPLOADS);
 	LPendingUpload& rUpload = m_aPendingUploads[m_nPendingUploads++];
+
+	rUpload = {};
 	rUpload.m_pTransferBuffer = pTransferBuffer;
 	rUpload.m_MipLevel = MipLevel;
 	rUpload.m_LayerOrDepthSlice = LayerOrDepthSlice;
@@ -158,15 +160,15 @@ void FGpuTexture_SDL::StageUpload(const void* pData, int BytesPerPixel, int MipL
 
 // ----------------------------------------------------------------
 // Function:	StageSubUpload
-// Description:	Stage a sub-region upload; rows are copied from pData into a contiguous transfer buffer
+// Description:	Stage a sub-region upload to an existing GPU texture
 // ----------------------------------------------------------------
 void FGpuTexture_SDL::StageSubUpload(const void* pData, int SrcRowPitch, int BytesPerPixel, int X, int Y, int Width, int Height, int MipLevel, int LayerOrDepthSlice)
 {
 	const int RowBytes = Width * BytesPerPixel;
-	const size_t DataSize = size_t(RowBytes) * Height;
+	const int DataSize = RowBytes * Height;
 
 	SDL_GPUTransferBufferCreateInfo TBInfo{};
-	TBInfo.size = FTruncateCast<uint32>(DataSize);
+	TBInfo.size = DataSize;
 	TBInfo.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
 	SDL_GPUTransferBuffer* pTransferBuffer = SDL_CreateGPUTransferBuffer(m_pSDLDevice, &TBInfo);
 
@@ -183,6 +185,8 @@ void FGpuTexture_SDL::StageSubUpload(const void* pData, int SrcRowPitch, int Byt
 
 	F_ASSERT(m_nPendingUploads < MAX_PENDING_UPLOADS);
 	LPendingUpload& rUpload = m_aPendingUploads[m_nPendingUploads++];
+
+	rUpload = {};
 	rUpload.m_pTransferBuffer = pTransferBuffer;
 	rUpload.m_MipLevel = MipLevel;
 	rUpload.m_LayerOrDepthSlice = LayerOrDepthSlice;

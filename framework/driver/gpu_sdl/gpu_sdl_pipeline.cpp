@@ -93,7 +93,7 @@ SDL_GPUGraphicsPipeline* FGpuPipelineCache_SDL::BuildPipeline(const FGpuPipeline
 		if (!VA.m_bDeclared)
 			continue;
 
-		aAttributes[nVertexAttribs].location = FTruncateCast<uint32>(i);
+		aAttributes[nVertexAttribs].location = i;
 		aAttributes[nVertexAttribs].buffer_slot = 0;
 		aAttributes[nVertexAttribs].format = FGpuTranslation_SDL::ToVertexElementFormat(FGpuDataType(VA.m_DataType), VA.m_nComponents, bool(VA.m_bNormalize));
 		aAttributes[nVertexAttribs].offset = VA.m_Offset;
@@ -110,7 +110,7 @@ SDL_GPUGraphicsPipeline* FGpuPipelineCache_SDL::BuildPipeline(const FGpuPipeline
 	VertexInputState.vertex_buffer_descriptions = &VBDesc;
 	VertexInputState.num_vertex_buffers = 1;
 	VertexInputState.vertex_attributes = aAttributes;
-	VertexInputState.num_vertex_attributes = FTruncateCast<uint32>(nVertexAttribs);
+	VertexInputState.num_vertex_attributes = nVertexAttribs;
 
 	// Rasterizer
 	SDL_GPURasterizerState RastState{};

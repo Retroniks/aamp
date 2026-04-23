@@ -24,7 +24,7 @@ void FGpuTransferManager_SDL::UploadBufferData(FGpuBuffer* pDest, const void* pD
 	FGpuBuffer_SDL* pBufferSDL = FGpuBuffer_SDL::Get(pDest, ResolvedOffset);
 
 	SDL_GPUTransferBufferCreateInfo TBInfo{};
-	TBInfo.size = FTruncateCast<uint32>(Size);
+	TBInfo.size = uint32(Size);
 	TBInfo.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
 	SDL_GPUTransferBuffer* pTransfer = SDL_CreateGPUTransferBuffer(m_pSDLDevice, &TBInfo);
 
