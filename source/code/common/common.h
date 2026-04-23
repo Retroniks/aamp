@@ -22,6 +22,6 @@
 inline constexpr auto AAMP_HEADROOM_MODULE_DB = -10.0f;
 inline constexpr auto AAMP_HEADROOM_DECODER_DB = 0.0f;
 inline constexpr auto AAMP_LIMITER_THRESHOLD = -0.3f;
-inline constexpr auto AAMP_LIMITER_RELEASE_TIME = 0.25f;
+inline constexpr auto AAMP_LIMITER_RELEASE_TIME = 0.5f;
 
 const FPath& AGetUserProfileDirectory();

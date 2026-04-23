@@ -5,6 +5,8 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/container/propertyutil.h>
+#include <framework/base/container/serialize.h>
+#include <framework/base/io/filestream.h>
 #include <framework/app/commandline.h>
 #include <framework/ui/classlink.h>
 #include <framework/ui/widget/ui_menu.h>
@@ -39,6 +41,7 @@
 #define AAMP_USE_GPU_THREAD
 
 const FPath AAMP_PREFERENCES_FILE = AGetUserProfileDirectory() + FPath::ConstructFilename("preferences.upf");
+const FPath AAMP_PIPELINE_CACHE_FILE = AGetUserProfileDirectory() + FPath::ConstructFilename("pipelines.bin");
 
 // Switches
 enum
@@ -161,6 +164,7 @@ int AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Opt
 
 	m_MainWindow->SetCallbacks(this);
 	m_MainWindow->GetGpuContext()->LoadShaders(Shaders);
+	BuildPipelinesAndStartRecord();
 
 	// Create render context
 	m_RenderContext.Reset(new FRenderContext);
@@ -191,7 +195,7 @@ int AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Opt
 		if (!LoadPropertyMap("layout/main.ui", MainFrameLayout))
 			return 1;
 
-		m_Canvas.Reset(new FDefaultCanvas(pGpuContext, 256));
+		m_Canvas.Reset(new FGpuCanvas(pGpuContext, 256));
 		m_UserInterface.Reset(new FUserInterface);
 
 		m_MainFrame = m_UserInterface->InstanceLayout(MainFrameLayout);
@@ -249,6 +253,9 @@ void AModulePlayerGUIApp::Finalize()
 		m_AudioDriver->Uninstall();
 
 	m_GpuThread.Terminate();
+
+	StopAndSavePipelineRecord();
+
 	m_UIFramebuffer.Reset();
 	m_RenderUtil.Reset();
 	m_Canvas.Reset();
@@ -270,9 +277,7 @@ void AModulePlayerGUIApp::Update(const FStepInfo& StepInfo)
 	SetMaxFPS(bFocus ? m_MaxFPSInFocus : m_MaxFPSNotInFocus);
 
 	if (m_AudioDriver)
-	{
-		UpdateVolumeNotification();
-	}
+		UpdateAutoVolume(StepInfo);
 
 	m_MainFrame->UpdateApp();
 }
@@ -312,18 +317,18 @@ void AModulePlayerGUIApp::Render(FWindow* pWindow, const FStepInfo& StepInfo)
 
 	m_RenderContext->Clear();
 
-	// Pass 1: Render UI canvas into off-screen framebuffer (preserve existing content with LOAD)
+	// Render canvas into framebuffer
 	m_RenderContext->BeginRender(0, m_UIFramebuffer.GetPtr(), 0, F_GPU_LOAD_COLOR);
 	m_RenderContext->PushViewport(&Viewport);
-	m_Canvas->Render(m_RenderContext.GetPtr(), 0, 0, 1000);
+	m_Canvas->Render(m_RenderContext.GetPtr(), 0, 0);
 	m_RenderContext->PopViewport();
 	m_RenderContext->EndRender(0);
 
-	// Pass 2: Blit off-screen framebuffer to swapchain (full overwrite, DONT_CARE is fine)
+	// Blit framebuffer to backbuffer
 	m_RenderContext->BeginRender(0, nullptr, 0);
 	{
 		FGpuAttrib* pAttrib = m_RenderContext->AllocAttrib();
-		pAttrib->SetProgram("blit");
+		pAttrib->SetShader("blit");
 		pAttrib->SetVertexAttribUsageMask(F_GPU_VATTRIB_BIT_POSITION);
 		pAttrib->SetTexture(0, m_UIFramebuffer->GetColorAttachment(0), pGpuContext->GetBuiltinSampler(F_GPU_SAMPLER_NEAREST));
 		pAttrib->SetZTest(F_GPU_TEST_ALWAYS);
@@ -410,6 +415,17 @@ void AModulePlayerGUIApp::OnDropText(FWindow*, const FString& Text)
 }
 
 // ----------------------------------------------------------------
+// Function:	SetVolume
+// Description:	N/A
+// ----------------------------------------------------------------
+void AModulePlayerGUIApp::SetVolume(float32 Volume)
+{
+	m_Volume = FClamp01(Volume);
+
+	ApplyVolume();
+}
+
+// ----------------------------------------------------------------
 // Function:	ApplyVolume
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -450,6 +466,23 @@ void AModulePlayerGUIApp::ApplyInterpolation()
 			m_Player->SetInterpolation(bInterpolation);
 		}
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	ApplyFrameRateLimiter
+// Description:	N/A
+// ----------------------------------------------------------------
+void AModulePlayerGUIApp::ApplyFrameRateLimiter()
+{
+	float32 DisplayRefreshRate = 60.0f;
+	for (int i = 0; i < GetDisplayCount(); i++)
+		DisplayRefreshRate = FMax(DisplayRefreshRate, GetDisplayProperties(i).m_RefreshRate);
+
+	const auto bReducedFPS = m_Preferences.ReturnPropertyValue<bool>("REDUCEDFPS");
+	const int DesiredFPS = int(FMath::Ceil(DisplayRefreshRate));
+
+	m_MaxFPSInFocus = DesiredFPS;
+	m_MaxFPSNotInFocus = bReducedFPS ? 30 : DesiredFPS;
 }
 
 // ----------------------------------------------------------------
@@ -568,22 +601,10 @@ void AModulePlayerGUIApp::ApplyPreferences()
 	const auto Visualization = m_Preferences.ReturnPropertyValue<int>("VISUALIZATION");
 	const auto ModFrequency = m_Preferences.ReturnPropertyValue<int>("MOD_FREQUENCY");
 	const auto ModStereoSeparation = m_Preferences.ReturnPropertyValue<int>("MOD_STEREOSEPARATION");
-	const auto bLimitFPS = m_Preferences.ReturnPropertyValue<bool>("LIMITFPS");
 
 	ApplyVolume();
 	ApplyInterpolation();
-
-	// Application
-	if (bLimitFPS)
-	{
-		m_MaxFPSInFocus = 65;
-		m_MaxFPSNotInFocus = 25;
-	}
-	else
-	{
-		m_MaxFPSInFocus = 65;
-		m_MaxFPSNotInFocus = 65;
-	}
+	ApplyFrameRateLimiter();
 
 	// Player preferences
 	m_Player->SetMono(bMono);
@@ -735,17 +756,76 @@ bool AModulePlayerGUIApp::ApplyAudioDriverChanges()
 }
 
 // ----------------------------------------------------------------
-// Function:	UpdateVolumeNotification
+// Function:	UpdateAutoVolume
 // Description:	N/A
 // ----------------------------------------------------------------
-void AModulePlayerGUIApp::UpdateVolumeNotification()
+void AModulePlayerGUIApp::UpdateAutoVolume(const FStepInfo& StepInfo)
 {
 	static const float32 Threshold = FAudioUtil::ConvertdB2Linear(-0.01f);
-	const float32 GainReduction = m_Limiter->GetGainReduction();
+	const float32 LimiterGainReduction = m_Limiter->GetGainReduction();
 
-	if (GainReduction < Threshold)
+	if (LimiterGainReduction < Threshold)
 	{
-		m_MainFrame->NotifyAudioClipping();
+		// Reduce volume if auto volume is enabled and we are hitting the limiter threshold
+		const auto bAutoVolume = m_Preferences.ReturnPropertyValue<bool>("AUTOVOLUME");
+		if (bAutoVolume)
+		{
+			const float32 DeltaTime = StepInfo.GetDeltaTime();
+			const float32 LimiterReleaseTime = m_Limiter->GetReleaseTime();
+			const float32 LimiterGainReductionDB = FAudioUtil::ConvertLinear2dB(LimiterGainReduction);
+			const float32 VolumeDB = FAudioUtil::ConvertLinear2dB(FMath::Square(m_Volume));
+			const float32 ReductionDB = -LimiterGainReductionDB * FClamp(DeltaTime / LimiterReleaseTime, 0.0f, 1.0f);
+			const float32 ReducedVolumeDB = VolumeDB - ReductionDB;
+			const float32 ReducedVolume = FMath::Sqrt(FAudioUtil::ConvertdB2Linear(ReducedVolumeDB));
+
+			SetVolume(ReducedVolume);
+		}
+
+		// Update UI
+		m_MainFrame->NotifyAudioClipping(m_Volume);
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	BuildPipelinesAndStartRecord
+// Description:	N/A
+// ----------------------------------------------------------------
+void AModulePlayerGUIApp::BuildPipelinesAndStartRecord()
+{
+	FFileReader Reader;
+	if (Reader.Open(AAMP_PIPELINE_CACHE_FILE.GetString()))
+	{
+		FArray<FGpuPipelineDesc> Pipelines;
+		Reader >> Pipelines;
+
+		if (Pipelines.GetNum() > 0)
+		{
+			FLog::Info("Building %d cached pipeline(s) from %s", Pipelines.GetNum(), AAMP_PIPELINE_CACHE_FILE.GetString().GetPtr());
+			m_MainWindow->GetGpuContext()->BuildPipelines(Pipelines);
+		}
+	}
+
+	m_MainWindow->GetGpuContext()->StartPipelineRecord();
+}
+
+// ----------------------------------------------------------------
+// Function:	StopAndSavePipelineRecord
+// Description:	N/A
+// ----------------------------------------------------------------
+void AModulePlayerGUIApp::StopAndSavePipelineRecord()
+{
+	FGpuContext* pGpuContext = m_MainWindow->GetGpuContext();
+	const FArray<FGpuPipelineDesc> Pipelines = pGpuContext->StopPipelineRecord();
+
+	FFileWriter Writer;
+	if (Writer.Open(AAMP_PIPELINE_CACHE_FILE.GetString()))
+	{
+		Writer << Pipelines;
+		FLog::Info("Saved %d pipeline(s) to %s", Pipelines.GetNum(), AAMP_PIPELINE_CACHE_FILE.GetString().GetPtr());
+	}
+	else
+	{
+		FLog::Warning("[GPU] Failed to save pipeline cache to %s", AAMP_PIPELINE_CACHE_FILE.GetString().GetPtr());
 	}
 }
 

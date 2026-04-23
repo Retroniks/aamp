@@ -1,4 +1,4 @@
-"VertexProgram": ''
+"VertexShader": ''
 	F_LOCATION(F_VATTRIB_POSITION) in vec3 VPosition;
 
 	F_LOCATION(0) out vec2 TexCoord;
@@ -10,7 +10,7 @@
 	}
 '',
 
-"FragmentProgram": ''
+"FragmentShader": ''
 	F_SAMPLER(0, sampler2D, Sampler);
 
 	F_LOCATION(0) in vec2 TexCoord;

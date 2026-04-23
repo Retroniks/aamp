@@ -29,7 +29,7 @@
 	"Default":
 	{
 		"Filename": "font/segoeui.ttf",
-		"Size": int "13"
+		"Size": int "14"
 	},
 	"Caption":
 	{
@@ -39,7 +39,7 @@
 	"FixedSys":
 	{
 		"Filename": "font/fixedsys.ttf",
-		"Size": int "15"
+		"Size": int "16"
 	}
 },
 
@@ -417,8 +417,8 @@
 	"Menu.Preferences":
 	{
 		"Margin": "1",
-		"FixedWidth": int "300",
-		"FixedHeight": int "300"
+		"FixedWidth": int "350",
+		"FixedHeight": int "450"
 	},
 
 	//

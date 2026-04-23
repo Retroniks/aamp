@@ -11,7 +11,7 @@
 	};
 '',
 
-"VertexProgram": ''
+"VertexShader": ''
 	F_LOCATION(F_VATTRIB_POSITION) in ivec2 VPosition;
 	F_LOCATION(F_VATTRIB_COLOR) in vec4 VColor;
 	F_LOCATION(0) out vec4 Color;
@@ -23,7 +23,7 @@
 	}
 '',
 
-"FragmentProgram": ''
+"FragmentShader": ''
 	F_LOCATION(0) in vec4 Color;
 	F_LOCATION(0) out vec4 OutColor;
 

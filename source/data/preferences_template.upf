@@ -104,8 +104,8 @@ sequential:
 },
 sequential:
 {
-	"Key": "LimitFPS",
-	"DisplayName": "Limit FPS",
+	"Key": "ReducedFPS",
+	"DisplayName": "Reduced FPS",
 	"Value": bool "false"
 },
 // Playback
@@ -133,6 +133,12 @@ sequential:
 {
 	"Key": "LoopPlaylist",
 	"DisplayName": "Loop Playlist",
+	"Value": bool "false"
+},
+sequential:
+{
+	"Key": "AutoVolume",
+	"DisplayName": "Auto Volume",
 	"Value": bool "false"
 },
 sequential:
@@ -201,10 +207,10 @@ sequential:
 	"DisplayName": "Interpolation",
 	"Value": bool "true"
 },
-// Audio files
+// Decoding
 sequential:
 {
-	"Key": "Audio Files"
+	"Key": "Decoding"
 },
 sequential:
 {

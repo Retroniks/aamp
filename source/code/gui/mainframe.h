@@ -52,7 +52,7 @@ public:
 	void OnInitializeGPU(FGpuContext* pGpuContext);
 	void OnShutdownAudio();
 
-	void NotifyAudioClipping();
+	void NotifyAudioClipping(float32 NewVolume);
 
 	void SetDefaultOpenPath(const FString& Path ) { m_DefaultOpenPath = FPath::ConstructDirectory(Path); }
 	const FString& GetDefaultOpenPath() const { return m_DefaultOpenPath; }

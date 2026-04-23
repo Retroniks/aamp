@@ -16,7 +16,7 @@
 	};
 '',
 
-"VertexProgram": ''
+"VertexShader": ''
 	F_SAMPLER(0, sampler2D, Sampler);
 
 	F_LOCATION(F_VATTRIB_POSITION) in ivec2 VPosition;
@@ -30,7 +30,7 @@
 	}
 '',
 
-"FragmentProgram": ''
+"FragmentShader": ''
 	F_SAMPLER(0, sampler2D, Sampler);
 
 	F_LOCATION(0) noperspective in vec2 TexCoord;

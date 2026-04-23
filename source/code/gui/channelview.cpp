@@ -100,9 +100,9 @@ void APatternVis::Update(const FModuleSong* pSong, const FModuleState& State)
 // ----------------------------------------------------------------
 AChannelView::AChannelView()
 {
-	m_Attrib.SetProgram("vu");
+	m_Attrib.SetShader("vu");
 	m_Attrib.SetBlendMode(F_GPU_BLENDMODE_ALPHABLEND);
-	m_SpectrumAttrib.SetProgram("vu", 1);
+	m_SpectrumAttrib.SetShader("vu", 1);
 	m_SpectrumAttrib.SetBlendMode(F_GPU_BLENDMODE_ALPHABLEND);
 }
 
@@ -267,7 +267,7 @@ void AChannelView::PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect,
 				FCanvasRect ScreenRect(0, 0, ColumnWidthHalf - 1, rVisInfo.m_aSmoothEnvelope[0]);
 				ScreenRect.Align(ChannelRect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_BOTTOM);
 				ScreenRect.Translate(1, 0);
-				pCanvas->PaintComplex(ScreenRect, TextureRect, &m_Attrib, ColorVisualization);
+				pCanvas->PaintCustom(ScreenRect, TextureRect, &m_Attrib, ColorVisualization);
 			}
 			if (rVisInfo.m_aSmoothEnvelope[1] > 0)
 			{
@@ -275,7 +275,7 @@ void AChannelView::PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect,
 				FCanvasRect ScreenRect(0, 0, ColumnWidthHalf - 1, rVisInfo.m_aSmoothEnvelope[1]);
 				ScreenRect.Align(ChannelRect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_BOTTOM);
 				ScreenRect.Translate(-1, 0);
-				pCanvas->PaintComplex(ScreenRect, TextureRect, &m_Attrib, ColorVisualization);
+				pCanvas->PaintCustom(ScreenRect, TextureRect, &m_Attrib, ColorVisualization);
 			}
 		}
 
@@ -340,9 +340,12 @@ void AChannelView::PaintSpectrum(FCanvas* pCanvas, const FCanvasRect& Rect, cons
 	if (m_Visualization != AVisualization::SPECTRUM || m_pSpectrumAnalyzer == nullptr)
 		return;
 
+	FCanvasRect SpectrumRect = Rect;
+	SpectrumRect.TranslateLeft(ColumnWidth);
+
 	const int nBars = m_pSpectrumAnalyzer->GetNumBars();
-	const int TotalWidth = Rect.GetWidth();
-	const int AreaHeight = Rect.GetHeight();
+	const int TotalWidth = SpectrumRect.GetWidth();
+	const int AreaHeight = SpectrumRect.GetHeight();
 
 	for (int iBar = 0; iBar < nBars; iBar++)
 	{
@@ -351,16 +354,16 @@ void AChannelView::PaintSpectrum(FCanvas* pCanvas, const FCanvasRect& Rect, cons
 		if (BarHeight <= 0)
 			continue;
 
-		const int BarLeft = Rect.GetLeft() + iBar * TotalWidth / nBars;
-		const int BarRight = Rect.GetLeft() + (iBar + 1) * TotalWidth / nBars - 1;
+		const int BarLeft = SpectrumRect.GetLeft() + iBar * TotalWidth / nBars;
+		const int BarRight = SpectrumRect.GetLeft() + (iBar + 1) * TotalWidth / nBars - 1;
 
 		const FCanvasRect TextureRect(0, BarHeight, BarRight - BarLeft, 0);
-		const FCanvasRect ScreenRect(BarLeft, Rect.GetBottom() - BarHeight, BarRight, Rect.GetBottom());
+		const FCanvasRect ScreenRect(BarLeft, SpectrumRect.GetBottom() - BarHeight, BarRight, SpectrumRect.GetBottom());
 
 		FColor32 BarColor = Colors.Vis1;
 		BarColor.LerpTo(Colors.Vis0, FClamp01(Magnitude * 8.0f));
 
-		pCanvas->PaintComplex(ScreenRect, TextureRect, &m_SpectrumAttrib, BarColor);
+		pCanvas->PaintCustom(ScreenRect, TextureRect, &m_SpectrumAttrib, BarColor);
 	}
 }
 

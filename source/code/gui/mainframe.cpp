@@ -435,9 +435,11 @@ void AMainFrame::OnShutdownAudio()
 // Function:	NotifyAudioClipping
 // Description:	N/A
 // ----------------------------------------------------------------
-void AMainFrame::NotifyAudioClipping()
+void AMainFrame::NotifyAudioClipping(float32 NewVolume)
 {
 	m_LastClipTime = FSystem::GetTime();
+
+	m_VolumeWidget->SetValue(NewVolume, false);
 	m_VolumeIconWidget->Repaint();
 }
 

@@ -7,12 +7,11 @@
 #pragma once
 
 #include <framework/base/container/path.h>
-#include <framework/base/io/layeredfilesystem.h>
 #include <framework/app/application.h>
 #include <framework/app/window.h>
 #include <framework/graphics/gpu/gpu_thread.h>
 #include <framework/graphics/gpu/gpu_framebuffer.h>
-#include <framework/graphics/renderer/defaultcanvas.h>
+#include <framework/graphics/renderer/gpucanvas.h>
 #include <framework/graphics/renderer/rendercontext.h>
 #include <framework/graphics/renderer/renderutil.h>
 #include <framework/audio/base/audiodrv.h>
@@ -46,9 +45,10 @@ public:
 	virtual void OnDropFile(FWindow*, const FPath& File) override;
 	virtual void OnDropText(FWindow*, const FString& Text) override;
 
-	void SetVolume(fp32 Volume) { m_Volume = Volume; ApplyVolume(); }
+	void SetVolume(float32 Volume);
 	void ApplyVolume();
 	void ApplyInterpolation();
+	void ApplyFrameRateLimiter();
 
 	void SetPreferences(const FPropertyMapStringKey&);
 	void ApplyPreferences();
@@ -68,7 +68,9 @@ public:
 
 private:
 	bool ApplyAudioDriverChanges();
-	void UpdateVolumeNotification();
+	void UpdateAutoVolume(const FStepInfo&);
+	void BuildPipelinesAndStartRecord();
+	void StopAndSavePipelineRecord();
 
 	void LoadLayouts();
 	bool LoadBitmap(const FString& Filename, FBitmap& rBitmap);
@@ -78,7 +80,7 @@ private:
 private:
 	FSharedPtr<FWindow> m_MainWindow;
 	FSharedPtr<AMainFrame> m_MainFrame;
-	FUniquePtr<FDefaultCanvas> m_Canvas;
+	FUniquePtr<FGpuCanvas> m_Canvas;
 	FUniquePtr<FRenderContext> m_RenderContext;
 	FUniquePtr<FUserInterface> m_UserInterface;
 	FUniquePtr<FStyleSheet> m_StyleSheet;
