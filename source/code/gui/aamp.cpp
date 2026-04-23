@@ -129,7 +129,7 @@ int AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Opt
 	FWindowInfo MainWindowInfo;
 	MainWindowInfo.m_Size = WindowSize;
 	MainWindowInfo.m_Position = WindowPosition;
-	MainWindowInfo.m_Caption = "aamp " AAMP_VERSION ", built " AAMP_DATE;
+	MainWindowInfo.m_Caption = "aamp " AAMP_VERSION;
 	MainWindowInfo.m_bHidden = true;
 	MainWindowInfo.m_bCentered = WindowPosition.x < 0 || WindowPosition.y < 0;
 	MainWindowInfo.m_bResizeable = true;
