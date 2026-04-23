@@ -30,6 +30,8 @@ public:
 	float32 GetLevel() const { return m_LastLevel.load(std::memory_order_relaxed); }
 	// Returns the linear threshold
 	float32 GetThreshold() const { return m_Threshold; }
+	// Returns the limiter release time in seconds
+	float32 GetReleaseTime() const { return m_ReleaseTime; }
 	// Returns the last calculated gain reduction
 	float32 GetGainReduction() const { return m_LastGainReduction.load(std::memory_order_relaxed); }
 
