@@ -9,6 +9,7 @@
 #include <framework/base/types/uniqueptr.h>
 #include <framework/base/container/flatmap.h>
 #include <framework/base/container/array.h>
+#include <framework/base/math/vec2.h>
 #include <framework/graphics/raster/bitmap.h>
 #include <framework/graphics/gpu/gpu_texture.h>
 #include <framework/graphics/util/atlaspacker.h>

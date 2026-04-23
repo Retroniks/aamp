@@ -175,7 +175,7 @@ const FCachedGlyph& FGlyphCache::CacheGlyph(const FFont* pFont, uint32 Char, int
 
 	// Add glyph entry
 	FCachedGlyph* pCachedGlyph = &m_Glyphs[Key];
-	pCachedGlyph->m_Offset = LoadedGlyph.m_Offset;
+	pCachedGlyph->m_Offset = FVector2<int16>(LoadedGlyph.m_OffsetX, LoadedGlyph.m_OffsetY);
 	pCachedGlyph->m_AdvanceX = LoadedGlyph.m_AdvanceX;
 	pCachedGlyph->m_FrameTouched = m_Frame;
 

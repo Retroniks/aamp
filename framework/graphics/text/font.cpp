@@ -5,11 +5,7 @@
 // ----------------------------------------------------------------
 
 // FreeType 2
-#include <freetype2/ft2build.h>
-#ifdef F_PLATFORM_WINDOWS
-#	undef FT_TYPES_H
-#	define FT_TYPES_H "fttypes.h" // To avoid conflict with <fttypes.h> in Windows SDK
-#endif
+#include <ft2build.h>
 #include FT_FREETYPE_H
 
 #include <framework/base/io/serialize.h>
@@ -88,9 +84,9 @@ bool FTypeFace::Load(FReader& rReader)
 // Function:	GetFont
 // Description:	N/A
 // ----------------------------------------------------------------
-FSharedPtr<FFont> FTypeFace::GetFont(int Size) const
+FSharedPtr<FFont> FTypeFace::GetFont(int Size, FFontHinting Hinting) const
 {
-	return FSharedPtr<FFont>(new FFont(GetThis(), Size));
+	return FSharedPtr<FFont>(new FFont(GetThis(), Size, Hinting));
 }
 
 // ----------------------------------------------------------------
@@ -123,14 +119,14 @@ int FTypeFace::GetRecommendedSubpixelPhases(int Size) const
 // Function:	FFont
 // Description:	N/A
 // ----------------------------------------------------------------
-FFont::FFont(const FSharedPtr<FTypeFace>& TypeFace, int Size)  : m_TypeFace(TypeFace), m_Size(Size)
+FFont::FFont(const FSharedPtr<FTypeFace>& TypeFace, int Size, FFontHinting Hinting) : m_TypeFace(TypeFace), m_Hinting(Hinting), m_Size(Size)
 {
 	const FT_Face FTFace = m_TypeFace->m_pPrivateData->m_FTFace;
 	FT_VERIFY( FT_Set_Pixel_Sizes(FTFace, 0, m_Size) );
 
 	m_SubpixelPhases = TypeFace->GetRecommendedSubpixelPhases(Size);
 
-	// Work out the "visual ascender" by testing with the height of O and X
+	// Work out the visual ascender by testing with the height of O and H
 	FGlyph VisualAscenderGlyph;
 
 	LoadGlyph('O', VisualAscenderGlyph, 0);
@@ -158,8 +154,23 @@ bool FFont::LoadGlyph(uint32 Char, FGlyph& rGlyph, int SubpixelPhase) const
 	FT_Vector Delta = { FT_Pos(SubpixelPhase * 64 / m_SubpixelPhases), 0 };
 	FT_Set_Transform(FTFace, &Identity, &Delta);
 
+	// Build load flags from hinting mode
+	FT_Int32 LoadFlags = FT_LOAD_RENDER;
+	switch (m_Hinting)
+	{
+		case FFontHinting::NONE:
+			LoadFlags = FT_LOAD_RENDER | FT_LOAD_NO_HINTING;
+			break;
+		case FFontHinting::NORMAL:
+			LoadFlags = FT_LOAD_RENDER;
+			break;
+		case FFontHinting::LIGHT:
+			LoadFlags = FT_LOAD_RENDER | FT_LOAD_TARGET_LIGHT;
+			break;
+	}
+
 	// Load glyph
-	FT_VERIFY( FT_Load_Char(FTFace, Char, FT_LOAD_RENDER) );
+	FT_VERIFY( FT_Load_Char(FTFace, Char, LoadFlags) );
 
 	const FT_Bitmap& FTBitmap = FTFace->glyph->bitmap;
 	if (FTBitmap.pixel_mode != FT_PIXEL_MODE_MONO && FTBitmap.pixel_mode != FT_PIXEL_MODE_GRAY)
@@ -171,11 +182,11 @@ bool FFont::LoadGlyph(uint32 Char, FGlyph& rGlyph, int SubpixelPhase) const
 	rGlyph.m_Pitch = uint16(FTBitmap.pitch);
 	rGlyph.m_Width = uint16(FTBitmap.width);
 	rGlyph.m_Height = uint16(FTBitmap.rows);
-	rGlyph.m_pBitmap = FTBitmap.buffer;
+	rGlyph.m_OffsetX = int16(FTFace->glyph->bitmap_left);
+	rGlyph.m_OffsetY = int16(-FTFace->glyph->bitmap_top);
 	rGlyph.m_Format = FTBitmap.pixel_mode == FT_PIXEL_MODE_MONO ? FGlyph::FORMAT_MONO : FGlyph::FORMAT_GRAY;
-	rGlyph.m_Offset.x = int16(FTFace->glyph->bitmap_left);
-	rGlyph.m_Offset.y = int16(-FTFace->glyph->bitmap_top);
 	rGlyph.m_AdvanceX = float32(FTFace->glyph->linearHoriAdvance) / 65536.0f;
+	rGlyph.m_pBitmap = FTBitmap.buffer;
 
 	return true;
 }
@@ -254,5 +265,7 @@ uint64 FFont::GetGlyphKey(uint32 Char, int SubpixelPhase) const
 	const uint64 iGlyph = FT_Get_Char_Index(m_TypeFace->m_pPrivateData->m_FTFace, Char);
 	const uint64 TypeFaceId = m_TypeFace->m_UniqueId;
 
-	return (iGlyph << 32) | (TypeFaceId << 16) | (Size * m_SubpixelPhases + SubpixelPhase);
+	// Bits 32-63: glyph index, bits 16-31: typeface ID
+	// Bits 12-13: hinting mode (0-3), bits 0-11: size*phases+phase
+	return (iGlyph << 32) | (TypeFaceId << 16) | (uint64(m_Hinting) << 12) | (Size * m_SubpixelPhases + SubpixelPhase);
 }

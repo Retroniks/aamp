@@ -17,6 +17,7 @@ static const char* g_aAnimationFlagStrings[] = { "fade", "width", "height", null
 static const char* g_aTextStyleFlagStrings[] = { "align_center", "align_right", "wordwrap" };
 static const char* g_aVerticalAlignmentEnumStrings[] = { "above", "top", "center", "bottom", "below", nullptr };
 static const char* g_aHorizontalAlignmentEnumStrings[] = { "left_of", "left", "center", "right", "right_of" , nullptr };
+static const char* g_aFontHintingEnumStrings[] = { "none", "normal", "light", nullptr };
 
 const FHashKey F_UI_COLOR_SELECTION = "SELECTION";
 const FHashKey F_UI_COLOR_SELECTION_INACTIVE = "SELECTIONINACTIVE";
@@ -295,7 +296,9 @@ bool FStyleSheet::Load(FGpuContext* pContext, const FString& Filename, LBitmapLo
 			if (!TypeFace)
 				continue;
 
-			m_Fonts[It.GetKey()] = TypeFace->GetFont(Size);
+			const FFontHinting Hinting = Map.ParseEnum<FFontHinting>("HINTING", g_aFontHintingEnumStrings, FFontHinting::NORMAL);
+
+			m_Fonts[It.GetKey()] = TypeFace->GetFont(Size, Hinting);
 		}
 	}
 

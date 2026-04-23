@@ -7,12 +7,22 @@
 #pragma once
 
 #include <framework/base/class.h>
-#include <framework/base/math/vec2.h>
 #include <framework/base/container/string.h>
 
 class FBitmap;
-class FTypeFace;
 class FReader;
+class FTypeFace;
+
+// ----------------------------------------------------------------
+// Enum:		FFontHinting
+// Description:	N/A
+// ----------------------------------------------------------------
+enum class FFontHinting
+{
+	NONE,
+	NORMAL,
+	LIGHT,
+};
 
 // ----------------------------------------------------------------
 // Class:		FFontMetrics
@@ -49,14 +59,16 @@ struct FGlyph
 	int16 m_Width;
 	// Height in pixels
 	int16 m_Height;
+	// Horizontal offset
+	int16 m_OffsetX;
+	// Vertical offset
+	int16 m_OffsetY;
 	// Data format
 	LFormat m_Format;
-	// Data pointer
-	uint8* m_pBitmap;
 	// Width to advance in a text flow (fractional pixels)
 	float32 m_AdvanceX;
-	// Position offset
-	FVector2<int16> m_Offset;
+	// Data pointer
+	uint8* m_pBitmap;
 };
 
 // ----------------------------------------------------------------
@@ -67,9 +79,9 @@ class FFont
 {
 public:
 	// Construct empty font
-	FFont() : m_Size(0) { }
-	// Construct font from typeface and size
-	FFont(const FSharedPtr<FTypeFace>& TypeFace, int Size);
+	FFont() = default;
+	// Construct font from typeface, size, and hinting mode
+	FFont(const FSharedPtr<FTypeFace>& TypeFace, int Size, FFontHinting Hinting = FFontHinting::NORMAL);
 
 	// Load glyph bitmap data at the given sub-pixel phase
 	bool LoadGlyph(uint32 Char, FGlyph&, int SubpixelPhase) const;
@@ -78,6 +90,8 @@ public:
 
 	// Returns the font size
 	int GetSize() const { return m_Size; }
+	// Returns the font hinting mode
+	FFontHinting GetHinting() const { return m_Hinting; }
 	// Returns kerning value given two glyphs
 	int GetKerning(uint32 iGlyphLeft, uint32 iGlyph) const;
 	// Returns the sub-pixel phase for a given horizontal position
@@ -93,9 +107,10 @@ public:
 
 private:
 	FSharedPtr<FTypeFace> m_TypeFace;
-	FFontMetrics m_Metrics;
-	int m_Size;
-	int m_SubpixelPhases;
+	FFontMetrics m_Metrics = {};
+	FFontHinting m_Hinting = FFontHinting::NORMAL;
+	int m_Size = 0;
+	int m_SubpixelPhases = 0;
 };
 
 // ----------------------------------------------------------------
@@ -117,7 +132,7 @@ public:
 	// Returns the name of this typeface
 	const FString& GetName() const { return m_Name; }
 	// Returns a specific font from this typeface
-	FSharedPtr<FFont> GetFont(int Size) const;
+	FSharedPtr<FFont> GetFont(int Size, FFontHinting Hinting = FFontHinting::NORMAL) const;
 	// Returns the recommended number of sub-pixel phases for the given size
 	int GetRecommendedSubpixelPhases(int Size) const;
 
