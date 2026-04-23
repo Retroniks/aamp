@@ -202,7 +202,7 @@ TENUM FString::ParseEnum(const char** ppTbl, int Base)
 	while (*ppTbl)
 	{
 		if (StrLower == *ppTbl)
-			return (TENUM)Value;
+			return TENUM(Value);
 
 		++ppTbl;
 		++Value;
