@@ -9,7 +9,7 @@
 #include <framework/ui/widget/ui_propertygrid.h>
 #include <framework/ui/widget/ui_propertywidgets.h>
 #include "preferences.h"
-#include "aamp_gui.h"
+#include "aamp.h"
 
 F_CLASS_REGISTER(APreferences);
 

@@ -30,7 +30,7 @@
 #include "../common/songreaderutil.h"
 #include "channelview.h"
 #include "mainframe.h"
-#include "aamp_gui.h"
+#include "aamp.h"
 
 F_CLASS_REGISTER(AMainFrame);
 

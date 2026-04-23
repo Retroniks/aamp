@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: aamp_gui.cpp
+// File: aamp.cpp
 //
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
@@ -19,7 +19,7 @@
 #include <framework/graphics/gputools/gpu_shadercompiler.h>
 #include "../common/common.h"
 #include "channelview.h"
-#include "aamp_gui.h"
+#include "aamp.h"
 
 #if F_WITH_AUDIODRV_MINIAUDIO
 	F_CLASS_LINK(FAudioDriver_MiniAudio);
