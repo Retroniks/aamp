@@ -8,6 +8,7 @@ function Unit:Init()
 	self.executable = true
 	self.target_name = "aamp-cli"
 	self.working_directory = "../../../"
+	--self.post_copy = { "exe/" }
 end
 
 function Unit:Patch(settings, target, config)

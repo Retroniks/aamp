@@ -10,30 +10,9 @@ Unit:Using("../../../framework/driver/audio_sdl")
 Unit:Using("../../../framework/driver/audio_miniaudio")
 Unit:Using("../../../framework/driver/audio_portaudio")
 
-BuildSystem:AddOption("no_rcedit")
-
 function Unit:Init()
 	self.executable = true
 	self.target_name = "aamp"
 	self.working_directory = "../../data/"
-end
-
-function Unit:PostBuild(output)
-	if self.executable and self.post_copy ~= nil and not BuildSystem:HasOption("no_post_copy") then
-		for _,postcopy in ipairs(self.post_copy) do
-			local dest = PathJoin(postcopy, PathFilename(output))
-
-			if family == "windows" and not BuildSystem:HasOption("no_rcedit") then
-				local command_path = PathJoin(PathUtil.GetScriptPath(), "source/bin/rccopy.bat")
-				AddJob(
-					dest,
-					"rccopy " .. output .. " -> " .. dest,
-					PathUtil.ToWindows(command_path .. " " .. output .. " " .. dest),
-					output
-				)
-			else
-				CopyFile(dest, output)
-			end
-		end
-	end
+	self.rc_files = { "../../data/app/app.rc" }
 end
