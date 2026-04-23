@@ -23,10 +23,11 @@ void FGpuTransferManager_SDL::UploadBufferData(FGpuBuffer* pDest, const void* pD
 	size_t ResolvedOffset = Offset;
 	FGpuBuffer_SDL* pBufferSDL = FGpuBuffer_SDL::Get(pDest, ResolvedOffset);
 
-	SDL_GPUTransferBufferCreateInfo TBInfo{};
-	TBInfo.size = uint32(Size);
-	TBInfo.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
-	SDL_GPUTransferBuffer* pTransfer = SDL_CreateGPUTransferBuffer(m_pSDLDevice, &TBInfo);
+	SDL_GPUTransferBufferCreateInfo TransferBufferInfo{};
+	TransferBufferInfo.size = uint32(Size);
+	TransferBufferInfo.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
+
+	SDL_GPUTransferBuffer* pTransfer = SDL_CreateGPUTransferBuffer(m_pSDLDevice, &TransferBufferInfo);
 
 	void* pMapped = SDL_MapGPUTransferBuffer(m_pSDLDevice, pTransfer, false);
 	FMemory::Copy(pMapped, pData, Size);

@@ -49,26 +49,26 @@ FGpuTexture_SDL::FGpuTexture_SDL(FGpuContext_SDL* pContext, const FGpuTextureDes
 	}
 
 	// Create GPU texture
-	SDL_GPUTextureCreateInfo TexInfo{};
-	TexInfo.props = Props;
-	TexInfo.type = FGpuTranslation_SDL::ToTextureType(m_Type);
-	TexInfo.format = m_SDLFormat;
-	TexInfo.usage = Usage;
-	TexInfo.width = m_Width;
-	TexInfo.height = m_Height;
-	TexInfo.num_levels = nMipLevels;
-	TexInfo.sample_count = SDL_GPU_SAMPLECOUNT_1;
+	SDL_GPUTextureCreateInfo TextureInfo{};
+	TextureInfo.props = Props;
+	TextureInfo.type = FGpuTranslation_SDL::ToTextureType(m_Type);
+	TextureInfo.format = m_SDLFormat;
+	TextureInfo.usage = Usage;
+	TextureInfo.width = m_Width;
+	TextureInfo.height = m_Height;
+	TextureInfo.num_levels = nMipLevels;
+	TextureInfo.sample_count = SDL_GPU_SAMPLECOUNT_1;
 
 	if (m_Type == F_GPU_TEXTURE_CUBE)
-		TexInfo.layer_count_or_depth = F_GPU_CUBE_FACE_COUNT;
+		TextureInfo.layer_count_or_depth = F_GPU_CUBE_FACE_COUNT;
 	else if (m_Type == F_GPU_TEXTURE_3D)
-		TexInfo.layer_count_or_depth = Depth;
+		TextureInfo.layer_count_or_depth = Depth;
 	else if (m_Type == F_GPU_TEXTURE_2D_ARRAY)
-		TexInfo.layer_count_or_depth = m_Depth;
+		TextureInfo.layer_count_or_depth = m_Depth;
 	else
-		TexInfo.layer_count_or_depth = 1;
+		TextureInfo.layer_count_or_depth = 1;
 
-	m_pSDLTexture = SDL_CreateGPUTexture(m_pSDLDevice, &TexInfo);
+	m_pSDLTexture = SDL_CreateGPUTexture(m_pSDLDevice, &TextureInfo);
 
 	// Stage all provided mip levels for upload
 	const int BytesPerPixel = GetFormatBytesPerPixel(m_Format);
@@ -139,10 +139,11 @@ void FGpuTexture_SDL::StageUpload(const void* pData, int BytesPerPixel, int MipL
 	const int MipHeight = GetMipHeight(MipLevel);
 	const int DataSize = MipWidth * MipHeight * DepthSliceCount * BytesPerPixel;
 
-	SDL_GPUTransferBufferCreateInfo TBInfo{};
-	TBInfo.size = DataSize;
-	TBInfo.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
-	SDL_GPUTransferBuffer* pTransferBuffer = SDL_CreateGPUTransferBuffer(m_pSDLDevice, &TBInfo);
+	SDL_GPUTransferBufferCreateInfo TransferBufferInfo{};
+	TransferBufferInfo.size = DataSize;
+	TransferBufferInfo.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
+
+	SDL_GPUTransferBuffer* pTransferBuffer = SDL_CreateGPUTransferBuffer(m_pSDLDevice, &TransferBufferInfo);
 
 	void* pMapped = SDL_MapGPUTransferBuffer(m_pSDLDevice, pTransferBuffer, false);
 	FMemory::Copy(pMapped, pData, DataSize);
@@ -167,10 +168,11 @@ void FGpuTexture_SDL::StageSubUpload(const void* pData, int SrcRowPitch, int Byt
 	const int RowBytes = Width * BytesPerPixel;
 	const int DataSize = RowBytes * Height;
 
-	SDL_GPUTransferBufferCreateInfo TBInfo{};
-	TBInfo.size = DataSize;
-	TBInfo.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
-	SDL_GPUTransferBuffer* pTransferBuffer = SDL_CreateGPUTransferBuffer(m_pSDLDevice, &TBInfo);
+	SDL_GPUTransferBufferCreateInfo TransferBufferInfo{};
+	TransferBufferInfo.size = DataSize;
+	TransferBufferInfo.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
+
+	SDL_GPUTransferBuffer* pTransferBuffer = SDL_CreateGPUTransferBuffer(m_pSDLDevice, &TransferBufferInfo);
 
 	uint8* pMapped = static_cast<uint8*>(SDL_MapGPUTransferBuffer(m_pSDLDevice, pTransferBuffer, false));
 	const uint8* pSrcRow = static_cast<const uint8*>(pData);

@@ -33,6 +33,7 @@ FGpuSampler_SDL::FGpuSampler_SDL(FGpuContext_SDL* pContext, const FGpuSamplerDes
 	SamplerInfo.max_anisotropy = bAnisotropy ? Desc.m_MaxAnisotropy : 0.0f;
 	SamplerInfo.enable_compare = bShadow;
 	SamplerInfo.compare_op = bShadow ? FGpuTranslation_SDL::ToCompareOp(Desc.m_CompareOp) : SDL_GPU_COMPAREOP_INVALID;
+
 	m_pSDLSampler = SDL_CreateGPUSampler(m_pSDLDevice, &SamplerInfo);
 }
 

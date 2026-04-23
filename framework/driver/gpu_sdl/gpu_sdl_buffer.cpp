@@ -19,8 +19,8 @@ FGpuBuffer_SDL::FGpuBuffer_SDL(FGpuContext_SDL* pContext, const FGpuBufferDesc& 
 	m_Hint = Desc.m_Hint;
 	m_Size = Desc.m_Size;
 
-	SDL_GPUBufferCreateInfo CreateInfo{};
-	CreateInfo.size = uint32(Desc.m_Size);
+	SDL_GPUBufferCreateInfo BufferInfo{};
+	BufferInfo.size = uint32(Desc.m_Size);
 
 	uint32 SDLUsage = 0;
 	if (Desc.m_Usage & F_GPU_BUFFER_USAGE_VERTEX)
@@ -34,9 +34,9 @@ FGpuBuffer_SDL::FGpuBuffer_SDL(FGpuContext_SDL* pContext, const FGpuBufferDesc& 
 	if (Desc.m_Usage & F_GPU_BUFFER_USAGE_STORAGE_WRITE)
 		SDLUsage |= SDL_GPU_BUFFERUSAGE_COMPUTE_STORAGE_WRITE;
 	F_ASSERT_MSG(SDLUsage != 0, "Buffer created with no usage flags");
-	CreateInfo.usage = SDLUsage;
+	BufferInfo.usage = SDLUsage;
 
-	m_pSDLBuffer = SDL_CreateGPUBuffer(m_pSDLDevice, &CreateInfo);
+	m_pSDLBuffer = SDL_CreateGPUBuffer(m_pSDLDevice, &BufferInfo);
 }
 
 // ----------------------------------------------------------------
@@ -95,11 +95,11 @@ FGpuTransferBuffer_SDL::FGpuTransferBuffer_SDL(FGpuContext_SDL* pContext, const 
 	m_Usage = Desc.m_Usage;
 	m_Size = Desc.m_Size;
 
-	SDL_GPUTransferBufferCreateInfo CreateInfo{};
-	CreateInfo.size = uint32(Desc.m_Size);
-	CreateInfo.usage = Desc.m_Usage == FGpuTransferBufferUsage::UPLOAD ? SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD : SDL_GPU_TRANSFERBUFFERUSAGE_DOWNLOAD;
+	SDL_GPUTransferBufferCreateInfo TransferBufferInfo{};
+	TransferBufferInfo.size = uint32(Desc.m_Size);
+	TransferBufferInfo.usage = Desc.m_Usage == FGpuTransferBufferUsage::UPLOAD ? SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD : SDL_GPU_TRANSFERBUFFERUSAGE_DOWNLOAD;
 
-	m_pSDLTransferBuffer = SDL_CreateGPUTransferBuffer(m_pSDLDevice, &CreateInfo);
+	m_pSDLTransferBuffer = SDL_CreateGPUTransferBuffer(m_pSDLDevice, &TransferBufferInfo);
 }
 
 // ----------------------------------------------------------------

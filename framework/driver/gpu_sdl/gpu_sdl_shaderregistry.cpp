@@ -93,18 +93,18 @@ bool FGpuShaderRegistry_SDL::LoadShaders(const FArray<FGpuShaderBinary>& Shaders
 						else
 	#endif
 						{
-							SDL_GPUShaderCreateInfo CreateInfo{};
-							CreateInfo.code_size = ByteCode.GetNum();
-							CreateInfo.code = ByteCode.GetPtr();
-							CreateInfo.entrypoint = "main";
-							CreateInfo.format = SDL_GPU_SHADERFORMAT_SPIRV;
-							CreateInfo.stage = Stage == FGpuShaderStage::VERTEX ? SDL_GPU_SHADERSTAGE_VERTEX : SDL_GPU_SHADERSTAGE_FRAGMENT;
-							CreateInfo.num_samplers = Reflection.m_nSamplers;
-							CreateInfo.num_storage_buffers = Reflection.m_nStorageBuffers;
-							CreateInfo.num_storage_textures = Reflection.m_nStorageTextures;
-							CreateInfo.num_uniform_buffers = Reflection.m_nUniformBuffers;
+							SDL_GPUShaderCreateInfo ShaderInfo{};
+							ShaderInfo.code_size = ByteCode.GetNum();
+							ShaderInfo.code = ByteCode.GetPtr();
+							ShaderInfo.entrypoint = "main";
+							ShaderInfo.format = SDL_GPU_SHADERFORMAT_SPIRV;
+							ShaderInfo.stage = Stage == FGpuShaderStage::VERTEX ? SDL_GPU_SHADERSTAGE_VERTEX : SDL_GPU_SHADERSTAGE_FRAGMENT;
+							ShaderInfo.num_samplers = Reflection.m_nSamplers;
+							ShaderInfo.num_storage_buffers = Reflection.m_nStorageBuffers;
+							ShaderInfo.num_storage_textures = Reflection.m_nStorageTextures;
+							ShaderInfo.num_uniform_buffers = Reflection.m_nUniformBuffers;
 
-							pSDLShader = SDL_CreateGPUShader(m_pSDLDevice, &CreateInfo);
+							pSDLShader = SDL_CreateGPUShader(m_pSDLDevice, &ShaderInfo);
 						}
 
 						if (pSDLShader == nullptr)

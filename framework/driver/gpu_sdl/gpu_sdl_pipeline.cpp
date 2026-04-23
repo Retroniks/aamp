@@ -240,20 +240,20 @@ SDL_GPUComputePipeline* FGpuComputePipelineCache_SDL::GetOrCreate(uint32 NameHas
 	if (pData == nullptr)
 		return nullptr;
 
-	SDL_GPUComputePipelineCreateInfo CreateInfo{};
-	CreateInfo.code_size = pData->m_ByteCode.GetNum();
-	CreateInfo.code = pData->m_ByteCode.GetPtr();
-	CreateInfo.entrypoint = "main";
-	CreateInfo.format = SDL_GPU_SHADERFORMAT_SPIRV;
-	CreateInfo.num_samplers = pData->m_Reflection.m_nSamplers;
-	CreateInfo.num_readonly_storage_textures = 0;
-	CreateInfo.num_readonly_storage_buffers = 0;
-	CreateInfo.num_readwrite_storage_textures = pData->m_Reflection.m_nStorageTextures;
-	CreateInfo.num_readwrite_storage_buffers = pData->m_Reflection.m_nStorageBuffers;
-	CreateInfo.num_uniform_buffers = pData->m_Reflection.m_nUniformBuffers;
-	CreateInfo.threadcount_x = pData->m_Reflection.m_LocalSizeX;
-	CreateInfo.threadcount_y = pData->m_Reflection.m_LocalSizeY;
-	CreateInfo.threadcount_z = pData->m_Reflection.m_LocalSizeZ;
+	SDL_GPUComputePipelineCreateInfo ComputePipelineInfo{};
+	ComputePipelineInfo.code_size = pData->m_ByteCode.GetNum();
+	ComputePipelineInfo.code = pData->m_ByteCode.GetPtr();
+	ComputePipelineInfo.entrypoint = "main";
+	ComputePipelineInfo.format = SDL_GPU_SHADERFORMAT_SPIRV;
+	ComputePipelineInfo.num_samplers = pData->m_Reflection.m_nSamplers;
+	ComputePipelineInfo.num_readonly_storage_textures = 0;
+	ComputePipelineInfo.num_readonly_storage_buffers = 0;
+	ComputePipelineInfo.num_readwrite_storage_textures = pData->m_Reflection.m_nStorageTextures;
+	ComputePipelineInfo.num_readwrite_storage_buffers = pData->m_Reflection.m_nStorageBuffers;
+	ComputePipelineInfo.num_uniform_buffers = pData->m_Reflection.m_nUniformBuffers;
+	ComputePipelineInfo.threadcount_x = pData->m_Reflection.m_LocalSizeX;
+	ComputePipelineInfo.threadcount_y = pData->m_Reflection.m_LocalSizeY;
+	ComputePipelineInfo.threadcount_z = pData->m_Reflection.m_LocalSizeZ;
 
 	SDL_GPUComputePipeline* pPipeline = nullptr;
 #ifdef F_WITH_SDL_SHADERCROSS
@@ -281,7 +281,7 @@ SDL_GPUComputePipeline* FGpuComputePipelineCache_SDL::GetOrCreate(uint32 NameHas
 	else
 #endif
 	{
-		pPipeline = SDL_CreateGPUComputePipeline(m_pSDLDevice, &CreateInfo);
+		pPipeline = SDL_CreateGPUComputePipeline(m_pSDLDevice, &ComputePipelineInfo);
 	}
 
 	if (pPipeline == nullptr)
