@@ -58,10 +58,19 @@ end
 local function DefaultBuild(self, settings)
 	assert(settings)
 
+	-- Compile RC files
+	if next(self.rc_files) and settings.RC then
+		for _,rc_file in ipairs(self.rc_files) do
+			settings.RC(settings, PathJoin(self.path, rc_file))
+		end
+	end
+
+	-- Collect source files
 	local c_src = CollectRecursive(PathJoin(self.path, "*.c"))
 	local cpp_src = CollectRecursive(PathJoin(self.path, "*.cpp"))
 	local output = nil
 
+	-- Compile sources
 	if next(c_src) or next(cpp_src) then
 		local obj = Compile(settings, c_src, cpp_src)
 		if self.static_library then
@@ -183,6 +192,7 @@ function NewUnit(path, automatic)
 		deoptimized_configs = {},
 		post_copy = {},
 		post_copy_root = PathUtil.GetWorkspacePathAbsolute(),
+		rc_files = {},
 		dependencies = {},
 
 		Using = Using,

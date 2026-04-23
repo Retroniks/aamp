@@ -10,6 +10,33 @@ if arch == "amd64" then
 end
 
 -- -----------------------------------------------------------------
+-- Function:	ScanRCDependencies
+-- Description:	.rc file dependency scanner
+-- -----------------------------------------------------------------
+local function ScanRCDependencies(rc_path)
+	local rc_dir = PathDir(rc_path)
+	local file = io.open(rc_path, "r")
+	if not file then
+		return {}
+	end
+
+	local deps = {}
+	for line in file:lines() do
+		local stripped = line:match("^%s*(.-)%s*$")
+		if not stripped:match("^//") and not stripped:match("^#") then
+			for path in stripped:gmatch('"([^"]+%.[^"]+)"') do
+				table.insert(deps, PathJoin(rc_dir, path))
+			end
+		end
+	end
+
+	file:close()
+
+	return deps
+end
+
+
+-- -----------------------------------------------------------------
 -- Function:	GetWindowsSDK
 -- Description: N/A
 -- -----------------------------------------------------------------
@@ -29,14 +56,12 @@ local function GetWindowsSDK(program_files_x86_path)
 	if winsdk_version == nil then
 		error("buildsystem: no Windows SDK found at '" .. winsdk_lib_path .. "'")
 	end
-	
-	winsdk_lib_path = PathJoin(winsdk_lib_path, winsdk_version)
-	winsdk_include_path = PathJoin(winsdk_include_path, winsdk_version)
 
 	return {
 		version = winsdk_version,
-		lib_path = winsdk_lib_path,
-		include_path = winsdk_include_path
+		bin_path = PathJoin(PathJoin(winsdk_path, "bin"), winsdk_version .. "/x64"),
+		lib_path = PathJoin(winsdk_lib_path, winsdk_version),
+		include_path = PathJoin(winsdk_include_path, winsdk_version)
 	}
 end
 
@@ -142,6 +167,27 @@ function Target:Execute()
 	end
 
 	rawset(self.settings, "debugger_envs", debugger_envs)
+
+	-- Resource compiler setup
+	local rc_exe = ToQuotedString(PathJoin(winsdk.bin_path, "rc.exe"))
+	rawset(self.settings, "RC", function(settings, rc_file)
+		local res_path = PathBase(settings.cc.Output(settings, rc_file)) .. ".res"
+		local command_line = string.format("%s /nologo /fo %s /i %s %s", 
+			rc_exe, 
+			PathUtil.ToWindows(res_path), 
+			PathUtil.ToWindows(PathDir(rc_file)), 
+			PathUtil.ToWindows(rc_file)
+		)
+
+		AddJob(res_path, "rc " .. rc_file, command_line)
+		AddDependency(res_path, rc_file)
+	
+		for _, dep in ipairs(ScanRCDependencies(rc_file)) do
+			AddDependency(res_path, dep)
+		end
+
+		settings.link.extrafiles:Add(res_path)
+	end)
 
 	-- Defines
 	self.settings.cc.defines:Add("F_PLATFORM_WINDOWS=1")
