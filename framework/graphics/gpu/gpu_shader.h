@@ -135,36 +135,3 @@ private:
 	// Number of flag combinations
 	int m_nCombinations = 0;
 };
-
-/*
-// ----------------------------------------------------------------
-// Class:		FGpuShader
-// Description:	Runtime object representing a compiled shader
-// ----------------------------------------------------------------
-class FGpuShader
-{
-	//struct LBlendFunction
-	//{
-	//	FGpuBlendOperation m_Source;
-	//	FGpuBlendOperation m_Destination;
-	//};
-
-	//struct LStencilFunction
-	//{
-	//	FGpuStencilOperation m_Fail : 4;
-	//	FGpuStencilOperation m_ZFail : 4;
-	//	FGpuStencilOperation m_ZPass : 4;
-	//};
-
-public:
-	FGpuShader() = default;
-	virtual ~FGpuShader() = default;
-
-private:
-	//LBlendFunction m_BlendFunction;
-	//LStencilFunction m_StencilFunctionBack;
-	//LStencilFunction m_StencilFunctionFront;
-
-	//uint32 m_StencilMask;
-};
-*/
