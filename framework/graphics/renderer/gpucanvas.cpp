@@ -317,28 +317,31 @@ void FGpuCanvas::AddQuad(LBatch* pBatch, const ivec2& Min, const ivec2& Max, con
 			m_VerticesTiled[iVertex + i].m_aTexRect[3] = uint16(MaxUV.y);
 		}
 
+		const uint16 LocalW = uint16(Max.x - Min.x);
+		const uint16 LocalH = uint16(Max.y - Min.y);
+
 		m_VerticesTiled[iVertex].m_aPosition[0] = int16(Min.x);
 		m_VerticesTiled[iVertex].m_aPosition[1] = int16(Min.y);
-		m_VerticesTiled[iVertex].m_aUV[0] = uint16(MinUV.x);
-		m_VerticesTiled[iVertex].m_aUV[1] = uint16(MinUV.y);
+		m_VerticesTiled[iVertex].m_aUV[0] = 0;
+		m_VerticesTiled[iVertex].m_aUV[1] = 0;
 		++iVertex;
 
 		m_VerticesTiled[iVertex].m_aPosition[0] = int16(Min.x);
 		m_VerticesTiled[iVertex].m_aPosition[1] = int16(Max.y);
-		m_VerticesTiled[iVertex].m_aUV[0] = uint16(MinUV.x);
-		m_VerticesTiled[iVertex].m_aUV[1] = uint16(MaxUV.y);
+		m_VerticesTiled[iVertex].m_aUV[0] = 0;
+		m_VerticesTiled[iVertex].m_aUV[1] = LocalH;
 		++iVertex;
 
 		m_VerticesTiled[iVertex].m_aPosition[0] = int16(Max.x);
 		m_VerticesTiled[iVertex].m_aPosition[1] = int16(Max.y);
-		m_VerticesTiled[iVertex].m_aUV[0] = uint16(MaxUV.x);
-		m_VerticesTiled[iVertex].m_aUV[1] = uint16(MaxUV.y);
+		m_VerticesTiled[iVertex].m_aUV[0] = LocalW;
+		m_VerticesTiled[iVertex].m_aUV[1] = LocalH;
 		++iVertex;
 
 		m_VerticesTiled[iVertex].m_aPosition[0] = int16(Max.x);
 		m_VerticesTiled[iVertex].m_aPosition[1] = int16(Min.y);
-		m_VerticesTiled[iVertex].m_aUV[0] = uint16(MaxUV.x);
-		m_VerticesTiled[iVertex].m_aUV[1] = uint16(MinUV.y);
+		m_VerticesTiled[iVertex].m_aUV[0] = LocalW;
+		m_VerticesTiled[iVertex].m_aUV[1] = 0;
 
 		F_ASSERT(m_VerticesTiled.GetNum() <= FNumericLimits<uint16>::GetMax());
 	}

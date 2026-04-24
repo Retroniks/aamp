@@ -19,13 +19,8 @@ class FTextProcessor;
 class FGpuAttrib;
 struct FTextEditParams;
 
-typedef FRect<int> FCanvasRect;
-typedef FMargin<int> FCanvasMargin;
-
-enum FCanvasSpace
-{
-	F_CANVAS_SPACE_SCREEN,	// Screen-space for pixel perfect rendering
-};
+using FCanvasRect = FRect<int>;
+using FCanvasMargin = FMargin<int>;
 
 // ----------------------------------------------------------------
 // Class:		FCanvas
