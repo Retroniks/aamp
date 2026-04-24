@@ -77,6 +77,9 @@ private:
 	FSharedPtr<const FTypeFace> LoadTypeFace(const FString& Name);
 	bool LoadPropertyMap(const FString& Filename, FPropertyMapStringKey&);
 
+	void LoadUserLayout();
+	void SaveUserLayout();
+
 private:
 	FSharedPtr<FWindow> m_MainWindow;
 	FSharedPtr<AMainFrame> m_MainFrame;

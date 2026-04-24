@@ -140,6 +140,15 @@
 		"Brush": "Menu.Separator",
 		"Margin": "0, 8"
 	},
+	"FSplitLayout.Divider":
+	{
+		"Brush": "SplitDivider"
+	},
+	"FSplitLayout.Divider:Dragging":
+	{
+		join: "FSplitLayout.Divider",
+		"Brush": "SplitDivider.Dragging"
+	},
 
 	//
 	// Menus
@@ -277,13 +286,6 @@
 	"MainFrame.VerticalSplit":
 	{
 		"Margin": int "4"
-	},
-	"MainFrame.TabLayout":
-	{
-	},
-	"MainFrame.PlaylistLayout":
-	{
-		"Margin": "0, 0, 4, 0"
 	},
 	"MainFrame.Playlist":
 	{
@@ -458,47 +460,59 @@
 	"Highlight":
 	{
 		"Bitmap": "texture/highlight.png",
-		"Type": "box",
+		"Type": "slice",
 		"Margin": int "4"
 	},
 	"Shadow":
 	{
 		"Bitmap": "texture/shadow.png",
-		"Type": "box_hollow",
+		"Type": "frame",
 		"Offset": vec2 "10, 10",
 		"Margin": int "16"
 	},
 	"Selection.Active":
 	{
 		"Bitmap": "texture/selection.png",
-		"Type": "box",
+		"Type": "slice",
 		"Color": vec4 "0.25, 0.5, 1, 0.5",
 		"Margin": int "4"
 	},
 	"Selection.Inactive":
 	{
 		"Bitmap": "texture/selection.png",
-		"Type": "box",
+		"Type": "slice",
 		"Color": vec4 "0.25, 0.5, 1, 0.3",
 		"Margin": int "4"
+	},
+
+	// Splitters
+	"SplitDivider":
+	{
+		"Bitmap": "texture/splitter.png",
+		"Type": "tile"
+	},
+	"SplitDivider.Dragging":
+	{
+		"Bitmap": "texture/splitter_dragging.png",
+		"Type": "tile"
 	},
 
 	// Menus
 	"Menu.Separator":
 	{
 		"Bitmap": "texture/vertical_separator.png",
-		"Type": "box"
+		"Type": "slice"
 	},
 	"MenuBarItem.Hovered":
 	{
 		"Bitmap": "texture/button_up.png",
-		"Type": "box",
+		"Type": "slice",
 		"Margin": int "4"
 	},
 	"MenuBarItem.Clicked":
 	{
 		"Bitmap": "texture/button_down.png",
-		"Type": "box",
+		"Type": "slice",
 		"Margin": int "4"
 	},
 
@@ -506,7 +520,7 @@
 	"Window":
 	{
 		"Bitmap": "texture/window.png",
-		"Type": "box",
+		"Type": "slice",
 		"Margin": int "4"
 	},
 
@@ -514,19 +528,19 @@
 	"Button.Up":
 	{
 		"Bitmap": "texture/button_up.png",
-		"Type": "box",
+		"Type": "slice",
 		"Margin": int "4"
 	},
 	"Button.Down":
 	{
 		"Bitmap": "texture/button_down.png",
-		"Type": "box",
+		"Type": "slice",
 		"Margin": int "4"
 	},
 	"Button.Hint":
 	{
 		"Bitmap": "texture/button_hint.png",
-		"Type": "box",
+		"Type": "slice",
 		"Margin": int "4"
 	},
 
@@ -534,13 +548,13 @@
 	"Tab.Background":
 	{
 		"Bitmap": "texture/tab_background.png",
-		"Type": "box",
+		"Type": "slice",
 		"Margin": int "4"
 	},
 	"Tab.Button":
 	{
 		"Bitmap": "texture/tab_button.png",
-		"Type": "box",
+		"Type": "slice",
 		"Margin": int "4"
 	},
 
@@ -548,7 +562,7 @@
 	"TextBox":
 	{
 		"Bitmap": "texture/textbox.png",
-		"Type": "box",
+		"Type": "slice",
 		"Margin": int "4"
 	},
 
@@ -556,7 +570,7 @@
 	"ListView":
 	{
 		"Bitmap": "texture/textbox.png",
-		"Type": "box",
+		"Type": "slice",
 		"Margin": int "8"
 	},
 
@@ -564,19 +578,19 @@
 	"ScrollBar.Vertical.Background":
 	{
 		"Bitmap": "texture/scrollbar_background.png",
-		"Type": "box",
+		"Type": "slice",
 		"Margin": vec2 "0, 4"
 	},
 	"ScrollBar.Vertical.Thumb":
 	{
 		"Bitmap": "texture/scrollbar_thumb.png",
-		"Type": "box",
+		"Type": "slice",
 		"Margin": vec2 "0, 4"
 	},
 	"ScrollBar.Vertical.Thumb.Usable":
 	{
 		"Bitmap": "texture/scrollbar_thumb_markings.png",
-		"Type": "unscaled",
+		"Type": "image",
 		"HorizontalAlignment": "center",
 		"VerticalAlignment": "center"
 	},
@@ -585,13 +599,13 @@
 	"TreeView.Collapse":
 	{
 		"Bitmap": "texture/collapse.png",
-		"Type": "unscaled",
+		"Type": "image",
 		"VerticalAlignment": "center"
 	},
 	"TreeView.Expand":
 	{
 		"Bitmap": "texture/expand.png",
-		"Type": "unscaled",
+		"Type": "image",
 		"VerticalAlignment": "center"
 	},
 
@@ -599,38 +613,38 @@
 	"Slider.Track":
 	{
 		"Bitmap": "texture/slider_track.png",
-		"Type": "box",
+		"Type": "slice",
 		"Margin": "4, 0"
 	},
 	"Slider.Progress":
 	{
 		"Bitmap": "texture/slider_progress.png",
-		"Type": "box",
+		"Type": "slice",
 		"Margin": "4, 0"
 	},
 	"Slider.Handle":
 	{
 		"Bitmap": "texture/slider_handle.png",
-		"Type": "unscaled"
+		"Type": "image"
 	},
 
 	// Checkbox
 	"CheckBox.Checked":
 	{
 		"Bitmap": "texture/checkbox_checked.png",
-		"Type": "unscaled"
+		"Type": "image"
 	},
 	"CheckBox.Unchecked":
 	{
 		"Bitmap": "texture/checkbox_unchecked.png",
-		"Type": "unscaled"
+		"Type": "image"
 	},
 
 	// Combobox
 	"ComboBox.Arrow":
 	{
 		"Bitmap": "texture/combobox_arrow.png",
-		"Type": "unscaled",
+		"Type": "image",
 		"HorizontalAlignment": "right",
 		"VerticalAlignment": "center"
 	},
@@ -639,7 +653,7 @@
 	"PropertyWidget":
 	{
 		"Bitmap": "texture/propertywidget.png",
-		"Type": "box",
+		"Type": "slice",
 		"Margin": int "4"
 	},
 	"PropertyWidget.ReadOnly":
@@ -651,129 +665,129 @@
 	"FDiskBrowser.Icon.Directory":
 	{
 		"Bitmap": "texture/icon_folder.png",
-		"Type": "unscaled"
+		"Type": "image"
 	},
 	"FDiskBrowser.Icon.File":
 	{
 		//"Bitmap": "texture/icon_folder.png",
-		//"Type": "unscaled"
+		//"Type": "image"
 	},
 
 	// AAMP brushes
 	"Popup.Background":
 	{
 		"Bitmap": "texture/selection.png",
-		"Type": "box",
+		"Type": "slice",
 		"Color": vec4 "0, 0, 0, 0.5",
 		"Margin": int "4"
 	},
 	"Playlist.Playing":
 	{
 		"Bitmap": "texture/selection.png",
-		"Type": "box",
+		"Type": "slice",
 		"Color": vec4 "1, 1, 1, 0.15",
 		"Margin": int "4"
 	},
 	"Icon.Playing":
 	{
 		"Bitmap": "texture/icon_playing.png",
-		"Type": "unscaled",
+		"Type": "image",
 		"VerticalAlignment": "center"
 	},
 	"Icon.Starred":
 	{
 		"Bitmap": "texture/icon_star.png",
-		"Type": "unscaled",
+		"Type": "image",
 		"VerticalAlignment": "center"
 	},
 	"Icon.Play":
 	{
 		"Bitmap": "texture/icon_play.png",
-		"Type": "unscaled",
+		"Type": "image",
 		"HorizontalAlignment": "center",
 		"VerticalAlignment": "center"
 	},
 	"Icon.Stop":
 	{
 		"Bitmap": "texture/icon_stop.png",
-		"Type": "unscaled",
+		"Type": "image",
 		"HorizontalAlignment": "center",
 		"VerticalAlignment": "center"
 	},
 	"Icon.Pause":
 	{
 		"Bitmap": "texture/icon_pause.png",
-		"Type": "unscaled",
+		"Type": "image",
 		"HorizontalAlignment": "center",
 		"VerticalAlignment": "center"
 	},
 	"Icon.Next":
 	{
 		"Bitmap": "texture/icon_next.png",
-		"Type": "unscaled",
+		"Type": "image",
 		"HorizontalAlignment": "center",
 		"VerticalAlignment": "center"
 	},
 	"Icon.Previous":
 	{
 		"Bitmap": "texture/icon_prev.png",
-		"Type": "unscaled",
+		"Type": "image",
 		"HorizontalAlignment": "center",
 		"VerticalAlignment": "center"
 	},
 	"Icon.Star":
 	{
 		"Bitmap": "texture/icon_star.png",
-		"Type": "unscaled",
+		"Type": "image",
 		"HorizontalAlignment": "center",
 		"VerticalAlignment": "center"
 	},
 	"Icon.MOD":
 	{
 		"Bitmap": "texture/icon_mod.png",
-		"Type": "unscaled",
+		"Type": "image",
 		"VerticalAlignment": "center"
 	},
 	"Icon.MTM":
 	{
 		"Bitmap": "texture/icon_mtm.png",
-		"Type": "unscaled",
+		"Type": "image",
 		"VerticalAlignment": "center"
 	},
 	"Icon.S3M":
 	{
 		"Bitmap": "texture/icon_s3m.png",
-		"Type": "unscaled",
+		"Type": "image",
 		"VerticalAlignment": "center"
 	},
 	"Icon.XM":
 	{
 		"Bitmap": "texture/icon_xm.png",
-		"Type": "unscaled",
+		"Type": "image",
 		"VerticalAlignment": "center"
 	},
 	"Icon.WAV":
 	{
 		"Bitmap": "texture/icon_wav.png",
-		"Type": "unscaled",
+		"Type": "image",
 		"VerticalAlignment": "center"
 	},
 	"Icon.MP3":
 	{
 		"Bitmap": "texture/icon_mp3.png",
-		"Type": "unscaled",
+		"Type": "image",
 		"VerticalAlignment": "center"
 	},
 	"Icon.OGG":
 	{
 		"Bitmap": "texture/icon_ogg.png",
-		"Type": "unscaled",
+		"Type": "image",
 		"VerticalAlignment": "center"
 	},
 	"Icon.FLAC":
 	{
 		"Bitmap": "texture/icon_flac.png",
-		"Type": "unscaled",
+		"Type": "image",
 		"VerticalAlignment": "center"
 	}
 }

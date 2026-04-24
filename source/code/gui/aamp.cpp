@@ -41,6 +41,7 @@
 #define AAMP_USE_GPU_THREAD
 
 const FPath AAMP_PREFERENCES_FILE = AGetUserProfileDirectory() + FPath::ConstructFilename("preferences.upf");
+const FPath AAMP_UI_SETTINGS_FILE = AGetUserProfileDirectory() + FPath::ConstructFilename("layout.upf");
 const FPath AAMP_PIPELINE_CACHE_FILE = AGetUserProfileDirectory() + FPath::ConstructFilename("pipelines.bin");
 
 // Switches
@@ -198,6 +199,8 @@ int AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Opt
 		m_Canvas.Reset(new FGpuCanvas(pGpuContext, 256));
 		m_UserInterface.Reset(new FUserInterface);
 
+		LoadUserLayout();
+
 		m_MainFrame = m_UserInterface->InstanceLayout(MainFrameLayout);
 		if (!m_MainFrame)
 		{
@@ -243,6 +246,7 @@ void AModulePlayerGUIApp::Finalize()
 		m_Preferences.SetPropertyValue("DEFAULTPATH", m_MainFrame->GetDefaultOpenPath());
 
 		SavePreferences();
+		SaveUserLayout();
 
 		m_MainFrame.Reset();
 	}
@@ -874,6 +878,28 @@ FSharedPtr<const FTypeFace> AModulePlayerGUIApp::LoadTypeFace(const FString& Nam
 bool AModulePlayerGUIApp::LoadPropertyMap(const FString& Filename, FPropertyMapStringKey& rPropertyMap)
 {
 	return FPropertyUtil::ParseText(Filename, rPropertyMap);
+}
+
+// ----------------------------------------------------------------
+// Function:	LoadUserLayout
+// Description:	N/A
+// ----------------------------------------------------------------
+void AModulePlayerGUIApp::LoadUserLayout()
+{
+	FPropertyMapStringKey UISettings;
+	FPropertyUtil::ParseText(AAMP_UI_SETTINGS_FILE, UISettings);
+	m_UserInterface->SetUserSettings(UISettings);
+}
+
+// ----------------------------------------------------------------
+// Function:	SaveUserLayout
+// Description:	N/A
+// ----------------------------------------------------------------
+void AModulePlayerGUIApp::SaveUserLayout()
+{
+	FPropertyMapStringKey UISettings;
+	m_UserInterface->CollectUserSettings(UISettings);
+	FPropertyUtil::WriteText(AAMP_UI_SETTINGS_FILE, UISettings);
 }
 
 // ----------------------------------------------------------------

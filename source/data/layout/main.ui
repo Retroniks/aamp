@@ -52,14 +52,17 @@ sequential:
 		sequential:
 		{
 			"Class": "FSplitLayoutHorizontal",
+			"Name": "MainFrame.Split",
 			"SplitPosition": "first",
-			"SplitPercentage": float "25",
+			"SplitPercent": int "25",
+			"bDraggable": bool "true",
+			"MinSplitSize": int "200",
+			"MaxSplitPercent": int "50",
 
 			sequential:
 			{
 				"Class": "FSplitLayoutVertical",
 				"SplitPosition": "second",
-				"Style": "MainFrame.PlaylistLayout",
 
 				sequential:
 				{
@@ -177,7 +180,6 @@ sequential:
 				sequential:
 				{
 					"Class": "FTabLayout",
-					"Style": "MainFrame.TabLayout",
 					"Name": "MainFrame.TabLayout",
 
 					sequential:
