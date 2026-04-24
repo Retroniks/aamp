@@ -416,7 +416,7 @@ FCanvasRect FTextBox::GetTextRect(const FStyleSheet*, const FUIBrush* pBorderBru
 	if (!m_TextBoxFlags.IsSet(TEXTBOXFLAG_COMPACT))
 		TextRect -= pBorderBrush->m_TextureMargin;
 	else
-		TextRect -= FCanvasMargin(pBorderBrush->m_TextureMargin.m_Left, 0, pBorderBrush->m_TextureMargin.m_Right, 0);
+		TextRect -= FCanvasMargin(pBorderBrush->m_TextureMargin.GetLeft(), 0, pBorderBrush->m_TextureMargin.GetRight(), 0);
 
 	return TextRect;
 }

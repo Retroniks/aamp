@@ -14,8 +14,9 @@
 // Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
-struct FMargin
+class FMargin
 {
+public:
 	enum LUnit
 	{
 		UNIT_POINT,		// "25pt"
@@ -33,7 +34,23 @@ struct FMargin
 	// Constructs a margin from a comma separated string
 	FMargin(const FString& String);
 
-	//private:
+	// Returns the left margin value, asserts that the unit is UNIT_POINT
+	constexpr T GetLeft() const { F_ASSERT(m_LeftUnit == UNIT_POINT); return m_Left; }
+	// Returns the top margin value, asserts that the unit is UNIT_POINT
+	constexpr T GetTop() const { F_ASSERT(m_TopUnit == UNIT_POINT); return m_Top; }
+	// Returns the right margin value, asserts that the unit is UNIT_POINT
+	constexpr T GetRight() const { F_ASSERT(m_RightUnit == UNIT_POINT); return m_Right; }
+	// Returns the bottom margin value, asserts that the unit is UNIT_POINT
+	constexpr T GetBottom() const { F_ASSERT(m_BottomUnit == UNIT_POINT); return m_Bottom; }
+
+	template <typename U> friend FRect<U> operator - (const FRect<U>& Rect, const FMargin<U>& Margin);
+	template <typename U> friend FRect<U> operator + (const FRect<U>& Rect, const FMargin<U>& Margin);
+	template <typename U> friend FVector2<U> operator - (const FVector2<U>& Size, const FMargin<U>& Margin);
+	template <typename U> friend FVector2<U> operator + (const FVector2<U>& Size, const FMargin<U>& Margin);
+	template <typename U> friend FMargin<U> FMin(const FMargin<U>&, const FMargin<U>&);
+	template <typename U> friend FMargin<U> FMax(const FMargin<U>&, const FMargin<U>&);
+
+private:
 	T m_Left;
 	T m_Top;
 	T m_Right;
@@ -110,8 +127,8 @@ FMargin<T>::FMargin(const FString& String)
 	{
 		Values[nValues].m_Unit = UNIT_POINT;
 
-		int Length = Substring.GetLength();
-		if (Length > 1 && !FStringTools::IsNumeric(Substring[Length-1]) && Substring[Length-1] != '.')
+		const int Length = Substring.GetLength();
+		if (Length > 1 && !FStringTools::IsNumeric(Substring[Length - 1]) && Substring[Length - 1] != '.')
 		{
 			const char* pSubstring = Substring.GetPtr();
 
@@ -122,7 +139,7 @@ FMargin<T>::FMargin(const FString& String)
 				Substring.PopBack();
 			}
 			// Xpt
-			else if (Length > 2 && !FStringTools::Compare(pSubstring+Length-2, "pt", 2))
+			else if (Length > 2 && !FStringTools::Compare(pSubstring + Length - 2, "pt", 2))
 			{
 				Values[nValues].m_Unit = UNIT_POINT;
 				Substring.PopBack(2);
@@ -148,14 +165,14 @@ FMargin<T>::FMargin(const FString& String)
 	}
 	else if (nValues == 4)
 	{
-		m_Left		= Values[0].m_nUnits;
-		m_LeftUnit	= Values[0].m_Unit;
-		m_Top		= Values[1].m_nUnits;
-		m_TopUnit	= Values[1].m_Unit;
-		m_Right		= Values[2].m_nUnits;
+		m_Left = Values[0].m_nUnits;
+		m_LeftUnit = Values[0].m_Unit;
+		m_Top = Values[1].m_nUnits;
+		m_TopUnit = Values[1].m_Unit;
+		m_Right = Values[2].m_nUnits;
 		m_RightUnit = Values[2].m_Unit;
-		m_Bottom	= Values[3].m_nUnits;
-		m_BottomUnit= Values[3].m_Unit;
+		m_Bottom = Values[3].m_nUnits;
+		m_BottomUnit = Values[3].m_Unit;
 	}
 	else
 		F_ASSERT(false);
@@ -386,7 +403,7 @@ FMargin<T> FMin(const FMargin<T>& x, const FMargin<T>& y)
 		FMin(x.m_Top, y.m_Top),
 		FMin(x.m_Right, y.m_Right),
 		FMin(x.m_Bottom, y.m_Bottom)
-		);
+	);
 }
 
 // ----------------------------------------------------------------
@@ -401,5 +418,5 @@ FMargin<T> FMax(const FMargin<T>& x, const FMargin<T>& y)
 		FMax(x.m_Top, y.m_Top),
 		FMax(x.m_Right, y.m_Right),
 		FMax(x.m_Bottom, y.m_Bottom)
-		);
+	);
 }

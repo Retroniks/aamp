@@ -139,10 +139,10 @@ void FUIBrush::PaintSliceInternal(FCanvas* pCanvas, const FCanvasRect& Rect, con
 	const int u1 = m_TextureRect.GetRight();
 	const int v0 = m_TextureRect.GetTop();
 	const int v1 = m_TextureRect.GetBottom();
-	const int TopM = m_TextureMargin.m_Top;
-	const int LeftM = m_TextureMargin.m_Left;
-	const int RightM = m_TextureMargin.m_Right;
-	const int BottomM = m_TextureMargin.m_Bottom;
+	const int TopM = m_TextureMargin.GetTop();
+	const int LeftM = m_TextureMargin.GetLeft();
+	const int RightM = m_TextureMargin.GetRight();
+	const int BottomM = m_TextureMargin.GetBottom();
 
 	const FColor32 CombinedColor = m_Color * Color;
 
