@@ -4,8 +4,10 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/input/inputdrv.h>
 #include <framework/ui/ui_stylesheet.h>
 #include <framework/ui/ui_compoundwidget.h>
+#include <framework/ui/ui.h>
 
 // ----------------------------------------------------------------
 // Class:		FSplitLayout
@@ -25,10 +27,30 @@ public:
 
 	// Setup
 	virtual bool Setup(const FPropertyMapStringKey&) override;
+	// Paint divider strip
+	virtual void Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
+	// Saves dragged divider position as a percentage for persistence
+	virtual void SaveUserSettings(FPropertyMapStringKey& rSettings) const override;
 
 protected:
-	LSplitPosition m_SplitPosition;
-	fp32 m_FixedPercentage;
+	// Returns the layout extent along the split axis
+	virtual int GetDividerExtent() const pure;
+	// Returns the divider thickness in pixels, derived from the brush dimensions
+	virtual int GetDividerThickness(const FStyleSheet* pStyleSheet) const pure;
+	// Clamps a raw divider position to the configured min/max and the layout bounds
+	int ClampDividerPosition(int Position, int Extent, int Thickness) const;
+
+	LSplitPosition m_SplitPosition = SPLIT_FIXED;
+	int m_FixedPercent = 50;
+
+	FCanvasRect m_DividerRect;
+	int m_DividerPosition = -1;
+	int m_MinSplitSize = -1;
+	int m_MinSplitPercent = -1;
+	int m_MaxSplitSize = -1;
+	int m_MaxSplitPercent = -1;
+	bool m_bDraggable = false;
+	bool m_bDragging = false;
 };
 
 // ----------------------------------------------------------------
@@ -43,9 +65,67 @@ bool FSplitLayout::Setup(const FPropertyMapStringKey& Properties)
 	const char* ppSplitPositionTable[] = { "fixed", "first", "second" };
 
 	m_SplitPosition = Properties.ParseEnum("SPLITPOSITION", ppSplitPositionTable, SPLIT_FIXED);
-	m_FixedPercentage = FClamp01( Properties.ReturnPropertyValue<fp32>("SPLITPERCENTAGE", 50.0f) / 100.0f );
+	m_FixedPercent = FClamp(Properties.ReturnPropertyValue<int>("SPLITPERCENT", 50), 0, 100);
+	m_DividerPosition = -1;
+	m_MinSplitSize = Properties.ReturnPropertyValue<int>("MINSPLITSIZE", -1);
+	m_MinSplitPercent = Properties.ReturnPropertyValue<int>("MINSPLITPERCENT", -1);
+	m_MaxSplitSize = Properties.ReturnPropertyValue<int>("MAXSPLITSIZE", -1);
+	m_MaxSplitPercent = Properties.ReturnPropertyValue<int>("MAXSPLITPERCENT", -1);
+	m_bDraggable = Properties.ReturnPropertyValue<bool>("BDRAGGABLE", false);
+	m_bDragging = false;
+
+	if (m_bDraggable)
+		m_Flags.Add(FLAG_SAVE_USER_SETTINGS);
+	else
+		m_Flags.Remove(FLAG_SAVE_USER_SETTINGS);
 
 	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	SaveUserSettings
+// Description:	N/A
+// ----------------------------------------------------------------
+void FSplitLayout::SaveUserSettings(FPropertyMapStringKey& rSettings) const
+{
+	if (m_bDraggable)
+	{
+		const int Percentage = m_DividerPosition * 100 / GetDividerExtent();
+		rSettings.SetPropertyValue("SPLITPERCENT", Percentage);
+		rSettings.SetPropertyValue("SPLITPOSITION", FString("fixed"));
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	Paint
+// Description:	N/A
+// ----------------------------------------------------------------
+void FSplitLayout::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect&, int /*PaintFlags*/) const
+{
+	if (m_bDraggable)
+	{
+		const FStyle& Style = pStyleSheet->FindStyle(m_bDragging ? FHashKey("FSPLITLAYOUT.DIVIDER:DRAGGING") : FHashKey("FSPLITLAYOUT.DIVIDER"));
+		if (Style.m_BrushName.IsValidKey())
+			pStyleSheet->PaintBrush(pCanvas, Style.m_BrushName, m_DividerRect);
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	ClampDividerPosition
+// Description:	N/A
+// ----------------------------------------------------------------
+int FSplitLayout::ClampDividerPosition(int Position, int Extent, int Thickness) const
+{
+	const int MinFromPixels = m_MinSplitSize >= 0 ? m_MinSplitSize : 0;
+	const int MinFromPercent = m_MinSplitPercent >= 0 ? Extent * m_MinSplitPercent / 100 : 0;
+	const int MinPos = FMax(MinFromPixels, MinFromPercent);
+
+	const int EdgeMax = FMax(MinPos, Extent - Thickness);
+	const int MaxFromPixels = m_MaxSplitSize >= 0 ? FMin(m_MaxSplitSize, EdgeMax) : EdgeMax;
+	const int MaxFromPercent = m_MaxSplitPercent >= 0 ? FMin(Extent * m_MaxSplitPercent / 100, EdgeMax) : EdgeMax;
+	const int MaxPos = FMin(MaxFromPixels, MaxFromPercent);
+
+	return FClamp(Position, MinPos, MaxPos);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -63,6 +143,18 @@ public:
 	virtual void Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
 	// Calculate desired size
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override;
+	// Called when a mouse button is clicked
+	virtual bool OnMouseClick(const FInputState& InputState, int Button) override;
+	// Called when a mouse button is released
+	virtual bool OnMouseRelease(const FInputState& InputState, int Button) override;
+	// Called when the mouse moves
+	virtual bool OnMouseMove(const FInputState& InputState) override;
+
+protected:
+	// Returns the layout extent along the split axis
+	virtual int GetDividerExtent() const override;
+	// Returns the divider thickness in pixels, derived from the brush dimensions
+	virtual int GetDividerThickness(const FStyleSheet* pStyleSheet) const override;
 };
 
 F_CLASS_REGISTER(FSplitLayoutVertical);
@@ -82,15 +174,40 @@ void FSplitLayoutVertical::Arrange(const FStyleSheet* pStyleSheet, FTextProcesso
 
 	int DividerPosition = 0;
 
-	if (m_SplitPosition == FSplitLayout::SPLIT_FIXED)
-		DividerPosition = FMath::RoundToInt32(m_FixedPercentage * LayoutRect.GetHeight());
-	else if (m_SplitPosition == FSplitLayout::SPLIT_FIRST_DECIDES)
-		DividerPosition = GetChild(0)->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions(), false, true).y;
-	else if (m_SplitPosition == FSplitLayout::SPLIT_SECOND_DECIDES)
-		DividerPosition = LayoutRect.GetHeight() - GetChild(1)->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions(), false, true).y;
+	if (m_DividerPosition >= 0)
+	{
+		DividerPosition = m_DividerPosition;
+	}
+	else
+	{
+		if (m_SplitPosition == FSplitLayout::SPLIT_FIXED)
+			DividerPosition = LayoutRect.GetHeight() * m_FixedPercent / 100;
+		else if (m_SplitPosition == FSplitLayout::SPLIT_FIRST_DECIDES)
+			DividerPosition = GetChild(0)->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions(), false, true).y;
+		else if (m_SplitPosition == FSplitLayout::SPLIT_SECOND_DECIDES)
+			DividerPosition = LayoutRect.GetHeight() - GetChild(1)->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions(), false, true).y;
 
-	Rect0.TranslateBottom(-(LayoutRect.GetHeight() - DividerPosition));
-	Rect1.TranslateTop(DividerPosition);
+		if (m_bDraggable)
+			m_DividerPosition = DividerPosition;
+	}
+
+	if (m_bDraggable)
+	{
+		const int Thickness = GetDividerThickness(pStyleSheet);
+		DividerPosition = ClampDividerPosition(DividerPosition, LayoutRect.GetHeight(), Thickness);
+
+		Rect0.TranslateBottom(-(LayoutRect.GetHeight() - DividerPosition));
+		Rect1.TranslateTop(DividerPosition + Thickness);
+
+		m_DividerRect = LayoutRect;
+		m_DividerRect.TranslateTop(DividerPosition);
+		m_DividerRect.TranslateBottom(-(LayoutRect.GetHeight() - DividerPosition - Thickness));
+	}
+	else
+	{
+		Rect0.TranslateBottom(-(LayoutRect.GetHeight() - DividerPosition));
+		Rect1.TranslateTop(DividerPosition);
+	}
 
 	if (nChildren > 0)
 		m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, GetChild(0), Rect0);
@@ -120,6 +237,87 @@ ivec2 FSplitLayoutVertical::CalculateDesiredSize(const FStyleSheet* pStyleSheet,
 	return DesiredSize;
 }
 
+// ----------------------------------------------------------------
+// Function:	OnMouseClick
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FSplitLayoutVertical::OnMouseClick(const FInputState& InputState, int /*Button*/)
+{
+	if (m_bDraggable && InputState.IsDown(F_INPUT_MOUSE_0) && m_DividerRect.Overlaps(InputState.GetMousePosition()))
+	{
+		m_bDragging = true;
+
+		GetUserInterface()->LockFocus(GetThis());
+
+		return true;
+	}
+
+	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	OnMouseRelease
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FSplitLayoutVertical::OnMouseRelease(const FInputState& /*InputState*/, int /*Button*/)
+{
+	if (m_bDragging)
+	{
+		m_bDragging = false;
+
+		Repaint();
+		GetUserInterface()->UnlockFocus(GetThis());
+
+		return true;
+	}
+
+	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	OnMouseMove
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FSplitLayoutVertical::OnMouseMove(const FInputState& InputState)
+{
+	if (m_bDragging)
+	{
+		const FCanvasRect LayoutRect = m_Arranged.GetRect();
+		const int NewPosition = ClampDividerPosition(InputState.GetMousePosition().y - LayoutRect.GetTop(), LayoutRect.GetHeight(), m_DividerRect.GetHeight());
+
+		if (NewPosition != m_DividerPosition)
+		{
+			m_DividerPosition = NewPosition;
+			Rearrange();
+		}
+
+		return true;
+	}
+
+	return false;
+}
+// ----------------------------------------------------------------
+// Function:	GetDividerExtent
+// Description:	N/A
+// ----------------------------------------------------------------
+int FSplitLayoutVertical::GetDividerExtent() const
+{
+	return m_Arranged.GetRect().GetHeight();
+}
+
+// ----------------------------------------------------------------
+// Function:	GetDividerThickness
+// Description:	N/A
+// ----------------------------------------------------------------
+int FSplitLayoutVertical::GetDividerThickness(const FStyleSheet* pStyleSheet) const
+{
+	const FStyle& Style = pStyleSheet->FindStyle(FHashKey("FSPLITLAYOUT.DIVIDER"));
+	if (Style.m_BrushName.IsValidKey())
+		return FMax(1, pStyleSheet->FindBrush(Style.m_BrushName).GetHeight());
+
+	return 0;
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
@@ -135,6 +333,18 @@ public:
 	virtual void Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
 	// Calculate desired size
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override;
+	// Called when a mouse button is clicked
+	virtual bool OnMouseClick(const FInputState& InputState, int Button) override;
+	// Called when a mouse button is released
+	virtual bool OnMouseRelease(const FInputState& InputState, int Button) override;
+	// Called when the mouse moves
+	virtual bool OnMouseMove(const FInputState& InputState) override;
+
+protected:
+	// Returns the layout extent along the split axis
+	virtual int GetDividerExtent() const override;
+	// Returns the divider thickness in pixels, derived from the brush dimensions
+	virtual int GetDividerThickness(const FStyleSheet* pStyleSheet) const override;
 };
 
 F_CLASS_REGISTER(FSplitLayoutHorizontal);
@@ -154,15 +364,40 @@ void FSplitLayoutHorizontal::Arrange(const FStyleSheet* pStyleSheet, FTextProces
 
 	int DividerPosition = 0;
 
-	if (m_SplitPosition == FSplitLayout::SPLIT_FIXED)
-		DividerPosition = FMath::RoundToInt32(m_FixedPercentage * LayoutRect.GetWidth());
-	else if (m_SplitPosition == FSplitLayout::SPLIT_FIRST_DECIDES)
-		DividerPosition = GetChild(0)->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions(), true, false).x;
-	else if (m_SplitPosition == FSplitLayout::SPLIT_SECOND_DECIDES)
-		DividerPosition = LayoutRect.GetWidth() - GetChild(1)->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions(), true, false).x;
+	if (m_DividerPosition >= 0)
+	{
+		DividerPosition = m_DividerPosition;
+	}
+	else
+	{
+		if (m_SplitPosition == FSplitLayout::SPLIT_FIXED)
+			DividerPosition = LayoutRect.GetWidth() * m_FixedPercent / 100;
+		else if (m_SplitPosition == FSplitLayout::SPLIT_FIRST_DECIDES)
+			DividerPosition = GetChild(0)->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions(), true, false).x;
+		else if (m_SplitPosition == FSplitLayout::SPLIT_SECOND_DECIDES)
+			DividerPosition = LayoutRect.GetWidth() - GetChild(1)->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions(), true, false).x;
 
-	Rect0.TranslateRight(-(LayoutRect.GetWidth() - DividerPosition));
-	Rect1.TranslateLeft(DividerPosition);
+		if (m_bDraggable)
+			m_DividerPosition = DividerPosition;
+	}
+
+	if (m_bDraggable)
+	{
+		const int Thickness = GetDividerThickness(pStyleSheet);
+		DividerPosition = ClampDividerPosition(DividerPosition, LayoutRect.GetWidth(), Thickness);
+
+		Rect0.TranslateRight(-(LayoutRect.GetWidth() - DividerPosition));
+		Rect1.TranslateLeft(DividerPosition + Thickness);
+
+		m_DividerRect = LayoutRect;
+		m_DividerRect.TranslateLeft(DividerPosition);
+		m_DividerRect.TranslateRight(-(LayoutRect.GetWidth() - DividerPosition - Thickness));
+	}
+	else
+	{
+		Rect0.TranslateRight(-(LayoutRect.GetWidth() - DividerPosition));
+		Rect1.TranslateLeft(DividerPosition);
+	}
 
 	if (nChildren > 0)
 		m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, GetChild(0), Rect0);
@@ -190,4 +425,86 @@ ivec2 FSplitLayoutHorizontal::CalculateDesiredSize(const FStyleSheet* pStyleShee
 	}
 
 	return DesiredSize;
+}
+
+// ----------------------------------------------------------------
+// Function:	OnMouseClick
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FSplitLayoutHorizontal::OnMouseClick(const FInputState& InputState, int /*Button*/)
+{
+	if (m_bDraggable && InputState.IsDown(F_INPUT_MOUSE_0) && m_DividerRect.Overlaps(InputState.GetMousePosition()))
+	{
+		m_bDragging = true;
+
+		GetUserInterface()->LockFocus(GetThis());
+
+		return true;
+	}
+
+	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	OnMouseRelease
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FSplitLayoutHorizontal::OnMouseRelease(const FInputState& /*InputState*/, int /*Button*/)
+{
+	if (m_bDragging)
+	{
+		m_bDragging = false;
+
+		Repaint();
+		GetUserInterface()->UnlockFocus(GetThis());
+
+		return true;
+	}
+
+	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	OnMouseMove
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FSplitLayoutHorizontal::OnMouseMove(const FInputState& InputState)
+{
+	if (m_bDragging)
+	{
+		const FCanvasRect LayoutRect = m_Arranged.GetRect();
+		const int NewPosition = ClampDividerPosition(InputState.GetMousePosition().x - LayoutRect.GetLeft(), LayoutRect.GetWidth(), m_DividerRect.GetWidth());
+
+		if (NewPosition != m_DividerPosition)
+		{
+			m_DividerPosition = NewPosition;
+			Rearrange();
+		}
+
+		return true;
+	}
+
+	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	GetDividerExtent
+// Description:	N/A
+// ----------------------------------------------------------------
+int FSplitLayoutHorizontal::GetDividerExtent() const
+{
+	return m_Arranged.GetRect().GetWidth();
+}
+
+// ----------------------------------------------------------------
+// Function:	GetDividerThickness
+// Description:	N/A
+// ----------------------------------------------------------------
+int FSplitLayoutHorizontal::GetDividerThickness(const FStyleSheet* pStyleSheet) const
+{
+	const FStyle& Style = pStyleSheet->FindStyle(FHashKey("FSPLITLAYOUT.DIVIDER"));
+	if (Style.m_BrushName.IsValidKey())
+		return FMax(1, pStyleSheet->FindBrush(Style.m_BrushName).GetWidth());
+
+	return 0;
 }
