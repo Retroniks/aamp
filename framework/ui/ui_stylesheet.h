@@ -39,28 +39,17 @@ class FUIBrush
 public:
 	enum LType
 	{
-		TYPE_UNSCALED,		// Unscaled texture aligned in the input rectangle
+		TYPE_IMAGE,			// Single image placed in the input rectangle without scaling
 		TYPE_TILE,			// Tile the entire texture inside of the input rectangle
-		TYPE_BOX,			// A 3x3 box where the sides and the middle stretch based on the margin
-		TYPE_BOX_HOLLOW,	// A 3x3 box where the sides stretch based on the margin. The middle is not painted
-		TYPE_OUTERBORDER,	// A 3x3 border outside the input rectangle where the sides tile and the middle is empty. Used for drop shadows
+		TYPE_SLICE,			// 9-slice scaling: corners are fixed, sides and middle stretch based on the margin
+		TYPE_FRAME,			// 9-slice scaling: corners and sides only, middle is not painted
+		TYPE_OUTER_FRAME,	// 9-slice frame outside the input rectangle where the sides tile and the middle is empty. Used for drop shadows
 	};
 
 	// Load
 	void Load(const FPropertyMapHashKey&);
-
 	// Paint brush
 	void Paint(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color = F_COLOR_WHITE) const;
-	// Paint as TYPE_UNSCALED
-	void PaintUnscaled(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const;
-	// Paint as TYPE_TILE
-	void PaintTile(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const;
-	// Paint as TYPE_BOX
-	void PaintBox(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const;
-	// Paint as TYPE_BOX_HOLLOW
-	void PaintBoxHollow(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const;
-	// Paint as TYPE_OUTERBORDER
-	void PaintOuterBorder(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const;
 
 	// Returns the texture width
 	int GetWidth() const { return m_TextureRect.GetWidth(); }
@@ -70,12 +59,22 @@ public:
 	ivec2 GetDimensions() const { return m_TextureRect.GetDimensions(); }
 
 private:
-	// Paint a 3x3 box with optional middle
-	void PaintBoxInternal(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color, bool bMiddle) const;
+	// Paint as TYPE_IMAGE
+	void PaintImage(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const;
+	// Paint as TYPE_TILE
+	void PaintTile(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const;
+	// Paint as TYPE_SLICE
+	void PaintSlice(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const;
+	// Paint as TYPE_FRAME
+	void PaintFrame(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const;
+	// Paint a 9-slice with optional middle
+	void PaintSliceInternal(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color, bool bMiddle) const;
+	// Paint as TYPE_OUTER_FRAME
+	void PaintOuterFrame(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const;
 
 public:
 	// Brush type
-	LType m_Type = TYPE_UNSCALED;
+	LType m_Type = TYPE_IMAGE;
 	// Texture
 	FGpuTexture* m_pTexture = nullptr;
 	// Texture coordinates

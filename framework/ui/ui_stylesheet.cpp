@@ -30,9 +30,9 @@ const FHashKey F_UI_COLOR_DROPTARGET_INVALID = "DROPTARGETINVALID";
 // ----------------------------------------------------------------
 void FUIBrush::Load(const FPropertyMapHashKey& Properties)
 {
-	const char* ppBrushTypeTable[] = { "unscaled", "tile", "box", "box_hollow", "outerborder", nullptr };
+	const char* ppBrushTypeTable[] = { "image", "tile", "slice", "frame", "outer_frame", nullptr };
 
-	m_Type = Properties.ParseEnum<FUIBrush::LType>("TYPE", ppBrushTypeTable, FUIBrush::TYPE_BOX);
+	m_Type = Properties.ParseEnum<FUIBrush::LType>("TYPE", ppBrushTypeTable, FUIBrush::TYPE_SLICE);
 	m_Color = Properties.ReturnPropertyValue<vec4>("COLOR", vec4(1.0f));
 	m_Offset = Properties.ReturnPropertyValue<ivec2>("OFFSET", ivec2(0, 0));
 	m_TextureMargin = FPropertyUtil::ParseMargin(Properties, FHashKey("MARGIN"), FCanvasMargin(0));
@@ -51,20 +51,20 @@ void FUIBrush::Paint(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& 
 
 	switch (m_Type)
 	{
-	case TYPE_UNSCALED:
-		PaintUnscaled(pCanvas, Rect, Color);
+	case TYPE_IMAGE:
+		PaintImage(pCanvas, Rect, Color);
 		break;
 	case TYPE_TILE:
 		PaintTile(pCanvas, Rect, Color);
 		break;
-	case TYPE_BOX:
-		PaintBox(pCanvas, Rect, Color);
+	case TYPE_SLICE:
+		PaintSlice(pCanvas, Rect, Color);
 		break;
-	case TYPE_BOX_HOLLOW:
-		PaintBoxHollow(pCanvas, Rect, Color);
+	case TYPE_FRAME:
+		PaintFrame(pCanvas, Rect, Color);
 		break;
-	case TYPE_OUTERBORDER:
-		PaintOuterBorder(pCanvas, Rect, Color);
+	case TYPE_OUTER_FRAME:
+		PaintOuterFrame(pCanvas, Rect, Color);
 		break;
 	default:
 		F_BREAKPOINT;
@@ -81,10 +81,10 @@ void FUIBrush::PaintTile(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor
 }
 
 // ----------------------------------------------------------------
-// Function:	PaintUnscaled
+// Function:	PaintImage
 // Description:	N/A
 // ----------------------------------------------------------------
-void FUIBrush::PaintUnscaled(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
+void FUIBrush::PaintImage(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
 	FCanvasRect AlignedRect = m_TextureRect;
 	AlignedRect.Align(Rect, m_HorizontalAlignment, m_VerticalAlignment);
@@ -93,41 +93,41 @@ void FUIBrush::PaintUnscaled(FCanvas* pCanvas, const FCanvasRect& Rect, const FC
 }
 
 // ----------------------------------------------------------------
-// Function:	PaintBox
+// Function:	PaintSlice
 // Description:	N/A
 // ----------------------------------------------------------------
-void FUIBrush::PaintBox(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
+void FUIBrush::PaintSlice(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
-	PaintBoxInternal(pCanvas, Rect.GetTranslated(m_Offset), Color, true);
+	PaintSliceInternal(pCanvas, Rect.GetTranslated(m_Offset), Color, true);
 }
 
 // ----------------------------------------------------------------
-// Function:	PaintBoxHollow
+// Function:	PaintFrame
 // Description:	N/A
 // ----------------------------------------------------------------
-void FUIBrush::PaintBoxHollow(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
+void FUIBrush::PaintFrame(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
-	PaintBoxInternal(pCanvas, Rect.GetTranslated(m_Offset), Color, false);
+	PaintSliceInternal(pCanvas, Rect.GetTranslated(m_Offset), Color, false);
 }
 
 // ----------------------------------------------------------------
-// Function:	PaintOuterBorder
+// Function:	PaintOuterFrame
 // Description:	N/A
 // ----------------------------------------------------------------
-void FUIBrush::PaintOuterBorder(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
+void FUIBrush::PaintOuterFrame(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
 	FCanvasRect OuterRect = Rect;
 	OuterRect += m_TextureMargin;
 	OuterRect.Translate(m_Offset);
 
-	PaintBoxInternal(pCanvas, OuterRect, Color, false);
+	PaintSliceInternal(pCanvas, OuterRect, Color, false);
 }
 
 // ----------------------------------------------------------------
-// Function:	PaintBoxInternal
+// Function:	PaintSliceInternal
 // Description:	N/A
 // ----------------------------------------------------------------
-void FUIBrush::PaintBoxInternal(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color, bool bMiddle) const
+void FUIBrush::PaintSliceInternal(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color, bool bMiddle) const
 {
 	const FGpuBlendMode BlendMode = F_GPU_BLENDMODE_ALPHABLEND;
 
