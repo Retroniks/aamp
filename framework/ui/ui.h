@@ -80,6 +80,11 @@ public:
 	// Sets the currently focused widget
 	void SetFocusedWidget(const FSharedPtr<FWidget>& Widget);
 
+	// Sets user settings
+	void SetUserSettings(const FPropertyMapStringKey& UserSettings) { m_UserSettings = UserSettings; }
+	// Collects all user settings
+	void CollectUserSettings(FPropertyMapStringKey&) const;
+
 	// Returns the root widget
 	FSharedPtr<FCompoundWidget> GetRootWidget() const { return m_RootWidget; }
 	// Returns the currently focused widget
@@ -108,6 +113,8 @@ private:
 	void PaintRecursively(FStyleSheet*, FWidget*, FCanvas*, const FCanvasRect& DirtyRect);
 	// Notify widgets that they are removed from this user interface
 	void NotifyRemovedRecursively(const FSharedPtr<FWidget>&);
+	// Recursive helper for CollectUserSettings
+	void CollectUserSettingsRecursively(const FSharedPtr<FWidget>&, FPropertyMapStringKey&) const;
 
 	// Calls event delegate function
 	bool FireWidgetEvent(FWidgetEvent::LDelegate&, const FSharedPtr<FWidgetEvent>& Event);
@@ -168,6 +175,8 @@ private:
 	FArray<ivec2> m_DragWidgetOffsets;
 	// Root widget
 	FSharedPtr<FCompoundWidget> m_RootWidget;
+	// User settings
+	FPropertyMapStringKey m_UserSettings;
 	// Thread pool for async events
 	FThreadPool m_ThreadPool;
 	// Lock for thread safe handling of widgets

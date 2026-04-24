@@ -475,9 +475,28 @@ FSharedPtr<FWidget> FUserInterface::InstanceLayout(const FPropertyMapStringKey& 
 
 		F_ASSERT_MSG(Widget != nullptr, "Failed to create widget class");
 
-		// Setup widget
+		// Setup widget with layout + user settings if available
+		if (!m_UserSettings.IsEmpty())
+		{
+			if (FString WidgetName; Layout.GetPropertyValue("NAME", WidgetName) && !WidgetName.IsEmpty())
+			{
+				const auto* pUserProperties = m_UserSettings.GetValue(FStringFormat("%x", FStringHash(WidgetName).GetHash()));
+				if (pUserProperties && pUserProperties->IsMap())
+				{
+					FPropertyMapStringKey MergedLayout = pUserProperties->GetMap();
+					MergedLayout.Join(Layout);
+
+					if (!Widget->Setup(MergedLayout))
+						Widget.Reset();
+
+					return Widget;
+				}
+			}
+		}
+
+		// Setup widget with default layout
 		if (!Widget->Setup(Layout))
-			Widget.Reset(); // Failed
+			Widget.Reset();
 	}
 
 	return Widget;
@@ -616,6 +635,40 @@ void FUserInterface::NotifyRemovedRecursively(const FSharedPtr<FWidget>& Widget)
 		}
 
 		Widget->OnRemoved();
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	CollectUserSettings
+// Description:	N/A
+// ----------------------------------------------------------------
+void FUserInterface::CollectUserSettings(FPropertyMapStringKey& rOut) const
+{
+	if (m_RootWidget)
+		CollectUserSettingsRecursively(m_RootWidget, rOut);
+}
+
+// ----------------------------------------------------------------
+// Function:	CollectUserSettingsRecursively
+// Description:	N/A
+// ----------------------------------------------------------------
+void FUserInterface::CollectUserSettingsRecursively(const FSharedPtr<FWidget>& Widget, FPropertyMapStringKey& rOut) const
+{
+	if (Widget)
+	{
+		if (Widget->GetFlags().IsSet(FWidget::FLAG_SAVE_USER_SETTINGS) && Widget->GetName().IsSet())
+		{
+			Widget->SaveUserSettings(rOut.GetMap(FStringFormat("%x", Widget->GetName().GetHash())));
+		}
+
+		if (Widget->IsClass<FCompoundWidget>())
+		{
+			FArray<FSharedPtr<FWidget>> Children;
+			FSafeCast<FCompoundWidget>(Widget)->GetChildren(Children);
+
+			for (int i = 0; i < Children.GetNum(); i++)
+				CollectUserSettingsRecursively(Children[i], rOut);
+		}
 	}
 }
 

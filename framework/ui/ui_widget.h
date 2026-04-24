@@ -93,10 +93,11 @@ class FWidget : public FClass
 public:
 	enum LFlags
 	{
-		FLAG_UPDATE				= F_BIT(0),	// Update this widget
-		FLAG_UPDATE_IN_FOCUS	= F_BIT(1),	// Update this widget only if it's in focus
-		FLAG_NO_CLIP			= F_BIT(2), // Skip bounds clipping when painting
-		FLAG_NO_NEW_LAYER		= F_BIT(3), // Paint on existing layer
+		FLAG_UPDATE					= F_BIT(0),	// Update this widget
+		FLAG_UPDATE_IN_FOCUS		= F_BIT(1),	// Update this widget only if it's in focus
+		FLAG_NO_CLIP				= F_BIT(2), // Skip bounds clipping when painting
+		FLAG_NO_NEW_LAYER			= F_BIT(3), // Paint on existing layer
+		FLAG_SAVE_USER_SETTINGS		= F_BIT(4),	// This widget saves state to user settings
 	};
 
 	enum LPaintFlags
@@ -112,13 +113,15 @@ public:
 	virtual void Construct();
 	// Setup widget
 	virtual bool Setup(const FPropertyMapStringKey&);
-
 	// Update
 	virtual void Update(const FStepInfo&) { }
 	// Arrange children
 	virtual void Arrange(const FStyleSheet*, FTextProcessor*) { }
 	// Paint this widget
 	virtual void Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
+	// Saves user settings into the settings map
+	virtual void SaveUserSettings(FPropertyMapStringKey&) const { }
+
 	// Called after all children have been painted
 	virtual void OnPostPaintChildren(const FStyleSheet*, FCanvas*, const FCanvasRect&, int /*PaintFlags*/) const { }
 	// Returns true if the widget consider itself hit, otherwise false
