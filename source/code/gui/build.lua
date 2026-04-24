@@ -14,5 +14,5 @@ function Unit:Init()
 	self.executable = true
 	self.target_name = "aamp"
 	self.working_directory = "../../data/"
-	self.rc_files = { "../../data/app/app.rc" }
+	self.rc_files = { "aamp.rc" }
 end
