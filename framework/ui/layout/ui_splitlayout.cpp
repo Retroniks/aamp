@@ -229,7 +229,7 @@ ivec2 FSplitLayoutVertical::CalculateDesiredSize(const FStyleSheet* pStyleSheet,
 
 	if (nChildren > 1)
 	{
-		ivec2 ChildDesiredSize = GetChild(1)->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutSize);
+		const ivec2 ChildDesiredSize = GetChild(1)->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutSize);
 		DesiredSize.x = FMax(DesiredSize.x, ChildDesiredSize.x);
 		DesiredSize.y += ChildDesiredSize.y;
 	}
@@ -419,7 +419,7 @@ ivec2 FSplitLayoutHorizontal::CalculateDesiredSize(const FStyleSheet* pStyleShee
 
 	if (nChildren > 1)
 	{
-		ivec2 ChildDesiredSize = GetChild(1)->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutSize);
+		const ivec2 ChildDesiredSize = GetChild(1)->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutSize);
 		DesiredSize.x += ChildDesiredSize.x;
 		DesiredSize.y = FMax(DesiredSize.y, ChildDesiredSize.y);
 	}
