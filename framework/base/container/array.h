@@ -533,7 +533,8 @@ F_INLINE void FArray<T, TMemAlignment>::Shrink(int n)
 template <typename T, uint TMemAlignment>
 F_INLINE void FArray<T, TMemAlignment>::Reserve(int Capacity)
 {
-	InternalAllocate(Capacity);
+	if (Capacity > int(m_Capacity))
+		InternalAllocate(Capacity);
 }
 
 // ----------------------------------------------------------------
