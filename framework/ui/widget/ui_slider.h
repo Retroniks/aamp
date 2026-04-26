@@ -19,7 +19,7 @@ class FSlider : public FWidget
 	F_CLASS_DECLARE(FSlider, FWidget);
 
 public:
-	typedef FWidgetEvent_Parameter<fp32> LEventClass;
+	using LEventClass = FWidgetEvent_Parameter<fp32>;
 
 	// Setup
 	virtual bool Setup(const FPropertyMapStringKey&) override;

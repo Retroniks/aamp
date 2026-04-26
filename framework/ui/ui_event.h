@@ -55,7 +55,7 @@ struct FWidgetEventDelegate
 class FWidgetEventHandler : public FClass
 {
 public:
-	typedef FFlatMap<uint32, FWidgetEventDelegate> LEventCallbackMap;
+	using LEventCallbackMap = FFlatMap<uint32, FWidgetEventDelegate>;
 
 	// Clear all registered events
 	void Clear();

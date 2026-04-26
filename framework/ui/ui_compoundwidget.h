@@ -95,7 +95,7 @@ class FCompoundWidgetMapped : public FCompoundWidget
 {
 	F_CLASS_DECLARE(FCompoundWidgetMapped, FCompoundWidget);
 
-	typedef FFlatMap< int16, FSharedPtr<FWidget> > LChildrenMap;
+	using LChildrenMap = FFlatMap<int16, FSharedPtr<FWidget>>;
 
 public:
 	// Adds a child

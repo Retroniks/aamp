@@ -26,7 +26,7 @@ public:
 		STATUS_UNCHECKED,
 	};
 
-	typedef FWidgetEvent_Parameter<FCheckBox::LStatus> LEventClass;
+	using LEventClass = FWidgetEvent_Parameter<FCheckBox::LStatus>;
 
 	FCheckBox() : m_Status(STATUS_UNCHECKED) { }
 
