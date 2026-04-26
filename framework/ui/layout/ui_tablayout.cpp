@@ -13,15 +13,6 @@
 F_CLASS_REGISTER(FTabLayout);
 
 // ----------------------------------------------------------------
-// Function:	FTabLayout
-// Description:	N/A
-// ----------------------------------------------------------------
-FTabLayout::FTabLayout()
-{
-	m_iActiveTab = -1;
-}
-
-// ----------------------------------------------------------------
 // Function:	Construct
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -140,9 +131,10 @@ bool FTabLayout::RemoveTab(int iTab)
 		m_Tabs.RemoveAt(iTab);
 
 		if (m_iActiveTab >= iTab)
-			SetActiveTab(m_iActiveTab - 1);
-		else
-			Rearrange();
+			m_iActiveTab--;
+
+		UpdateButtonStatus();
+		Rearrange();
 
 		return true;
 	}

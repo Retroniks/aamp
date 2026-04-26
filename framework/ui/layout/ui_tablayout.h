@@ -29,9 +29,6 @@ class FTabLayout : public FCompoundWidget
 	};
 
 public:
-	FTabLayout();
-	~FTabLayout() { }
-
 	// Construct
 	virtual void Construct() override;
 	// Setup
@@ -70,5 +67,5 @@ private:
 	// Array of tabs
 	FArray<LTab> m_Tabs;
 	// Currently active tab index
-	int m_iActiveTab;
+	int m_iActiveTab = -1;
 };
