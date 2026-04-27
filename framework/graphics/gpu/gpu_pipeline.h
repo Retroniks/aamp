@@ -20,7 +20,7 @@ class FGpuAttrib;
 struct FGpuPipelineDesc
 {
 	FGpuPipelineDesc() = default;
-	FGpuPipelineDesc(const FGpuAttrib& Attrib, const FGpuGeometry& Geometry, int ColorFormat, int DepthFormat);
+	FGpuPipelineDesc(const FGpuAttrib& Attrib, const FGpuGeometry& Geometry, const int* pColorFormats, int nColorFormats, int DepthFormat);
 
 	// Deserialize
 	friend FReader& operator >> (FReader&, FGpuPipelineDesc&);
@@ -39,6 +39,7 @@ struct FGpuPipelineDesc
 	uint8 m_FaceCull;
 	uint8 m_RasterMode;
 	uint8 m_StencilMask;
+	uint16 m_DepthOffset;
 	bool m_bWriteZ;
 	bool m_bWriteColor;
 	bool m_bStencil;
@@ -49,7 +50,8 @@ struct FGpuPipelineDesc
 	uint16 m_Stride;
 
 	// Target formats
-	int m_ColorFormat;
+	int m_aColorFormats[F_GPU_MAX_COLOR_ATTACHMENTS];
+	uint8 m_nColorAttachments;
 	int m_DepthFormat;
 };
 
@@ -72,7 +74,11 @@ public:
 
 private:
 	uint64 m_ShaderKey;
-	uint64 m_StateKey;
+	uint32 m_StateKey;
+	uint32 m_FormatKey;
+	uint32 m_StencilKey;
+	uint32 m_GeometryHash;
+	uint16 m_DepthOffset;
 };
 
 // ----------------------------------------------------------------
@@ -83,6 +89,13 @@ inline bool FGpuPipelineKey::operator < (const FGpuPipelineKey& o) const
 {
 	if (m_ShaderKey != o.m_ShaderKey)
 		return m_ShaderKey < o.m_ShaderKey;
-	else
+	if (m_StateKey != o.m_StateKey)
 		return m_StateKey < o.m_StateKey;
+	if (m_FormatKey != o.m_FormatKey)
+		return m_FormatKey < o.m_FormatKey;
+	if (m_StencilKey != o.m_StencilKey)
+		return m_StencilKey < o.m_StencilKey;
+	if (m_DepthOffset != o.m_DepthOffset)
+		return m_DepthOffset < o.m_DepthOffset;
+	return m_GeometryHash < o.m_GeometryHash;
 }

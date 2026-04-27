@@ -42,14 +42,14 @@ public:
 	// Set command priority where lower means earlier execution
 	void SetPriority(int32 Priority) { m_Priority = Priority; }
 	// Set attributes
-	void SetAttrib(FGpuAttrib* pAttrib) { m_pAttrib = pAttrib; }
+	void SetAttrib(const FGpuAttrib* pAttrib) { m_pAttrib = pAttrib; }
 	// Set the viewport
 	void SetViewport(uint16 X, uint16 Y, uint16 W, uint16 H) { m_ViewportX = X; m_ViewportY = Y; m_ViewportW = W; m_ViewportH = H; }
 	// Clear viewport
 	void ClearViewport() { m_Viewport = 0; }
 
 	// Attributes, can be null
-	FGpuAttrib const* m_pAttrib;
+	const FGpuAttrib* m_pAttrib;
 	// Packed viewport
 	union
 	{
@@ -164,10 +164,10 @@ public:
 	FGpuGeometry const* m_pGeometry = nullptr;
 	// If non-null, draw arguments are read from this buffer instead of geometry
 	FGpuBuffer* m_pIndirectBuffer = nullptr;
+	// Byte offset into the indirect buffer
+	size_t m_IndirectOffset = 0;
 	// Pre-draw memory barrier flags
 	uint32 m_BarrierFlags = F_GPU_BARRIER_NONE;
-	// Byte offset into the indirect buffer
-	uint32 m_IndirectOffset = 0;
 	// Number of draw calls to issue (multi-draw indirect when > 1)
 	uint32 m_nDrawCount = 1;
 	// Number of instances to draw (1 = no instancing)

@@ -268,7 +268,7 @@ GLuint FGpuShaderRegistry_OpenGL::CompileCombination(const FGpuShaderBinary& Sha
 		Source = VersionString;
 
 		if (Stage == FGpuShaderStage::FRAGMENT && m_bSupportsHardwarePCF)
-			Source += "#define FEATURE_HARDWARE_PCF\n";
+			Source += "#define F_SUPPORTS_HARDWARE_PCF\n";
 
 		Source += FString((const char*)ByteCode.GetPtr(), ByteCode.GetNum());
 
@@ -319,7 +319,7 @@ GLuint FGpuShaderRegistry_OpenGL::CompileCombination(const FGpuShaderBinary& Sha
 		glDeleteProgram(hProgram);
 		hProgram = 0;
 
-		FLog::Error("[OpenGLDrv] Shader link error: %s", LinkLog.GetPtr());
+		FLog::Error("[OpenGLDrv] Shader '%s' link error: %s", Shader.GetName().GetPtr(), LinkLog.GetPtr());
 		return 0;
 	}
 

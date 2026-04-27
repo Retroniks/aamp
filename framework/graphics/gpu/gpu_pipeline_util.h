@@ -18,13 +18,18 @@ struct FGpuPipelineDesc;
 // ----------------------------------------------------------------
 namespace FGpuPipelineUtil
 {
-	// Pack all pipeline-affecting render state into bits 0-29 of a uint64
-	uint64 GetAttribKey(const FGpuAttrib& Attrib);
-	uint64 GetAttribKey(const FGpuPipelineDesc& Desc);
-	// Hash the geometry vertex layout
+	// Pack render state into bits 0-29 of a uint32 (blend, ZTest, ZWrite, cull, raster, stencil op)
+	uint32 GetStateKey(const FGpuAttrib& Attrib);
+	// Pack render state into bits 0-29 of a uint32 (blend, ZTest, ZWrite, cull, raster, stencil op)
+	uint32 GetStateKey(const FGpuPipelineDesc& Desc);
+	// Pack the stencil pipeline state into a uint32
+	uint32 GetStencilKey(const FGpuAttrib& Attrib);
+	// Pack the stencil pipeline state into a uint32
+	uint32 GetStencilKey(const FGpuPipelineDesc& Desc);
+	// Hash the geometry vertex layout and primitive
 	uint32 GetGeometryHash(const FGpuGeometry& Geometry);
+	// Hash the geometry vertex layout and primitive
 	uint32 GetGeometryHash(const FGpuPipelineDesc& Desc);
-	// Build the full packed pipeline state key from attrib, geometry and opaque target format ints
-	uint64 GetStateKey(const FGpuAttrib& Attrib, const FGpuGeometry& Geometry, int ColorFormat, int DepthFormat);
-	uint64 GetStateKey(const FGpuPipelineDesc& Desc);
+	// Hash the color attachment formats and depth format
+	uint32 GetFormatKey(const FGpuPipelineDesc& Desc);
 }

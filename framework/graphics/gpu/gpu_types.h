@@ -7,7 +7,6 @@
 #pragma once
 
 #include <framework/base/base.h>
-#include <framework/base/math/mat4.h>
 
 inline constexpr int F_GPU_MAX_TEXTURE_BINDINGS		= 8;						// Maximum number of textures in a attrib struct
 inline constexpr int F_GPU_MAX_ARRAY_LAYERS			= 16;						// Maximum number of layers in a 2D texture array
@@ -151,10 +150,10 @@ enum FGpuTextureFlag
 // Builtin samplers
 enum FGpuBuiltinSampler
 {
-	F_GPU_SAMPLER_NEAREST,														// Nearest filter, clamp wrap
-	F_GPU_SAMPLER_NEAREST_REPEAT,												// Nearest filter, repeat wrap
-	F_GPU_SAMPLER_BILINEAR,														// Bilinear filter, clamp wrap
-	F_GPU_SAMPLER_BILINEAR_REPEAT,												// Bilinear filter, repeat wrap
+	F_GPU_SAMPLER_NEAREST,														// Nearest filter, repeat wrap
+	F_GPU_SAMPLER_NEAREST_CLAMP,												// Nearest filter, clamp wrap
+	F_GPU_SAMPLER_BILINEAR,														// Bilinear filter, repeat wrap
+	F_GPU_SAMPLER_BILINEAR_CLAMP,												// Bilinear filter, clamp wrap
 	F_GPU_SAMPLER_BILINEAR_MIPMAP,												// Bilinear filter with mipmaps, repeat wrap
 	F_GPU_SAMPLER_SHADOW,														// Shadow map sampler (PCF compare, clamp wrap)
 	F_GPU_SAMPLER_COUNT
@@ -289,13 +288,6 @@ enum FGpuUsage
 	F_GPU_USAGE_DYNAMIC															// Dynamic usage. Fill many render many
 };
 
-// Shader constant data for one uniform binding slot
-struct FGpuShaderConstants
-{
-	const void* m_pData = nullptr;
-	uint32 m_Size = 0;
-};
-
 // Command buffer flags
 enum LGpuCommandBufferFlags
 {
@@ -313,26 +305,6 @@ enum FGpuBarrierFlags : uint32
 	F_GPU_BARRIER_INDIRECT					= F_BIT(4),							// Indirect draw/dispatch argument reads
 	F_GPU_BARRIER_FRAMEBUFFER				= F_BIT(5),							// Render target / framebuffer access
 	F_GPU_BARRIER_ALL						= ~uint32(0),						// All barriers
-};
-
-// ----------------------------------------------------------------
-// Struct:		FGpuCapabilities
-// Description:	N/A
-// ----------------------------------------------------------------
-struct FGpuCapabilities
-{
-	mat4 m_NativeClipSpaceTransform = mat4::ConstructIdentity();				// Transforms universal clip space to native
-
-	const char* m_pDriverName = nullptr;										// Driver name
-
-	int m_AlignmentIndexBuffer = 0;												// All index buffers must be aligned to this value
-	int m_AlignmentVertexBuffer = 0;											// All vertex buffers must be aligned to this value
-	int m_AlignmentStorageBuffer = 0;											// All storage buffers must be aligned to this value
-	int m_AlignmentConstantBuffer = 0;											// All constant buffers must be aligned to this value
-
-	bool m_bSupportsStorageBuffer = false;										// Supports shader storage buffers
-	bool m_bSupportsComputeShader = false;										// Supports compute shaders
-	bool m_bSupportsHardwarePCF = false;										// Supports hardware shadow map PCF
 };
 
 // ----------------------------------------------------------------
@@ -357,7 +329,7 @@ struct FGpuIndexedIndirectDrawArgs
 	uint32 m_nInstances = 1;													// Number of instances to draw
 	uint32 m_iFirstIndex = 0;													// First index in the index buffer
 	int32 m_VertexOffset = 0;													// Base vertex added to each index before vertex fetch
-	uint32 m_iFirstInstance = 0;                                                // First instance for the draw command. Not folded into F_INSTANCE_ID on all implementations
+	uint32 m_iFirstInstance = 0;												// First instance for the draw command. Not folded into F_INSTANCE_ID on all implementations
 };
 
 // ----------------------------------------------------------------
@@ -369,4 +341,14 @@ struct FGpuIndirectDispatchArgs
 	uint32 m_GroupCountX = 1;													// Number of workgroups in X
 	uint32 m_GroupCountY = 1;													// Number of workgroups in Y
 	uint32 m_GroupCountZ = 1;													// Number of workgroups in Z
+};
+
+// ----------------------------------------------------------------
+// Struct:		FGpuShaderConstants
+// Description:	Shader constant data for one uniform binding slot
+// ----------------------------------------------------------------
+struct FGpuShaderConstants
+{
+	const void* m_pData = nullptr;
+	uint32 m_Size = 0;
 };

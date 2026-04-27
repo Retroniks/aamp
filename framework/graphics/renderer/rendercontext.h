@@ -8,17 +8,16 @@
 
 #include <framework/base/types/uniqueptr.h>
 #include <framework/base/container/array.h>
-#include <framework/base/container/bitarray.h>
 #include <framework/base/container/staticstring.h>
 #include <framework/base/concurrency/mutex.h>
 #include <framework/base/math/mat4.h>
 #include <framework/base/math/viewfrustum.h>
 #include <framework/base/memory/allocator_linear.h>
-//#include <framework/graphics/gpu/gpu_buffer.h>
 #include "viewport.h"
 
 class FColor128f;
 class FGpuAttrib;
+class FGpuBuffer;
 class FGpuThread;
 class FGpuContext;
 class FGpuCommand;
@@ -30,6 +29,13 @@ inline constexpr int F_RENDERCONTEXT_MAX_PASSES		= 16;
 inline constexpr int F_RENDERCONTEXT_MAX_MATRICES	= 16;
 inline constexpr int F_RENDERCONTEXT_MAX_VIEWPORTS	= 16;
 
+// Clone flags
+enum
+{
+	F_RENDERCONTEXT_CLONE_ATTRIB	= F_BIT(0),		// Clone attrib into frame memory
+	F_RENDERCONTEXT_CLONE_GEOMETRY	= F_BIT(1),		// Clone geometry into frame memory
+};
+
 // ----------------------------------------------------------------
 // Class:		FGpuBufferAllocator
 // Description:	Incremental GPU memory allocator
@@ -39,13 +45,13 @@ class FGpuBufferAllocator
 	F_DELETE_COPY_MOVE_ASSIGN(FGpuBufferAllocator);
 
 public:
-	FGpuBufferAllocator(FGpuContext*, int VBSize, int IBSize);
+	FGpuBufferAllocator(FGpuContext*, size_t VBSize, size_t IBSize);
 	~FGpuBufferAllocator();
 
 	// Clear memory
 	void Clear();
 	// Allocates a dynamic buffer view and copies data into CPU staging. Only valid for one frame
-	FGpuBuffer* Alloc(class FRenderContext* pRC, uint32 Usage, int ByteWidth, const void* pData);
+	FGpuBuffer* Alloc(class FRenderContext* pRC, uint32 Usage, size_t Size, const void* pData);
 	// Flush CPU staging data to GPU via UploadBufferData
 	void FlushUploads(FGpuContext*);
 
@@ -74,6 +80,8 @@ public:
 
 	// Returns true if the pass is empty
 	bool IsEmpty() const { return m_nCommands.load(std::memory_order_relaxed) == 0; }
+	// Returns true if the pass has at least one non-barrier (non-Begin/End) command
+	bool HasContent() const { return m_nNonBarrierCommands.load(std::memory_order_relaxed) > 0; }
 	// Returns true if the pass is created
 	bool IsCreated() const { return m_nMaxCommands > 0; }
 	// Returns true if the pass is submitted for rendering and can not be used
@@ -93,6 +101,7 @@ private:
 	FMutex m_AllocMutex;
 	std::atomic<const FGpuCommand**> m_ppCommands = nullptr;
 	std::atomic<uint32> m_nCommands = 0;
+	std::atomic<uint32> m_nNonBarrierCommands = 0;
 	uint32 m_nMaxCommands = 0;
 	bool m_bSubmitted = false;
 	bool m_bSort = false;
@@ -134,21 +143,29 @@ public:
 	void SubmitPass(int iPass);
 	// Submit pass to GPU thread
 	void SubmitPass(int iPass, FGpuThread&);
-	// Returns true if the specified pass is empty
+	// Returns true if the specified pass is empty (has no commands at all, including Begin/End)
 	bool IsEmptyPass(int iPass) const;
+	// Returns true if the specified pass has at least one non-barrier command
+	bool IsValidPass(int iPass) const;
 
 	// Adds a command
 	void Add(int iPass, FGpuCommand*);
 	// Begin render to framebuffer
 	void BeginRender(int iPass, const FGpuFramebuffer*, int iMipLevel, int ClearFlags = 0, const FColor128f& ClearColor = FColor128f{}, fp32 ClearDepth = 1.0f, uint8 ClearStencil = 0);
-	// Helper: Adds a geometry command
-	void RenderGeometry(int iPass, int Priority, FGpuAttrib* pAttrib, const FGpuGeometry* pGeometry, uint32 nInstances = 1, uint32 iFirstInstance = 0);
-	// Helper: Adds an indirect geometry command
-	void RenderGeometryIndirect(int iPass, int Priority, FGpuAttrib* pAttrib, const FGpuGeometry* pGeometry, FGpuBuffer* pIndirectBuffer, uint32 nDrawCount, uint32 IndirectOffset = 0);
-	// Helper: Adds a compute dispatch command
-	void DispatchCompute(int iPass, FGpuAttrib* pAttrib, FGpuBuffer* const* ppStorageBuffers, int nStorageBuffers, uint32 GroupCountX, uint32 GroupCountY = 1, uint32 GroupCountZ = 1);
 	// Helper: Adds a end render command
 	void EndRender(int iPass);
+	// Route all subsequent Add calls for iPass into a new chain
+	void BeginChain(int iPass, uint16 nMaxCommands);
+	// Finalize the active chain for iPass
+	void EndChain(int iPass);
+	// Helper: Adds a geometry command
+	void RenderGeometry(int iPass, int Priority, const FGpuAttrib* pAttrib, const FGpuGeometry* pGeometry, int CloneFlags = 0);
+	// Helper: Adds an instanced geometry command
+	void RenderGeometryInstanced(int iPass, int Priority, const FGpuAttrib* pAttrib, const FGpuGeometry* pGeometry, uint32 nInstances, uint32 iFirstInstance, int CloneFlags = 0);
+	// Helper: Adds an indirect geometry command
+	void RenderGeometryIndirect(int iPass, int Priority, const FGpuAttrib* pAttrib, const FGpuGeometry* pGeometry, FGpuBuffer* pIndirectBuffer, uint32 nDrawCount, uint32 IndirectOffset);
+	// Helper: Adds a compute dispatch command
+	void DispatchCompute(int iPass, const FGpuAttrib* pAttrib, FGpuBuffer* const* ppStorageBuffers, int nStorageBuffers, uint32 GroupCountX, uint32 GroupCountY, uint32 GroupCountZ);
 
 	// Push viewport to stack
 	void PushViewport(const FViewport&);
@@ -177,7 +194,7 @@ public:
 	const FViewFrustum& GetViewFrustum();
 
 	// Allocates frame scoped memory
-	void* Alloc(int nBytes, const void* pInitialData = nullptr);
+	void* Alloc(size_t nBytes, const void* pInitialData = nullptr);
 	// Helper: Allocates any type and call it's constructor
 	template <typename T> T* Alloc();
 	// Helper: Allocates any type and forwards args to its constructor
@@ -187,7 +204,7 @@ public:
 	// Helper: Allocates an attrib
 	FGpuAttrib* AllocAttrib(const FGpuAttrib* pTemplate = nullptr);
 	// Helper: Allocates a dynamic buffer
-	FGpuBuffer* AllocBuffer(uint32 Usage, int nBytes, const void* pData);
+	FGpuBuffer* AllocBuffer(uint32 Usage, size_t nBytes, const void* pData);
 	// Helper: Allocates a geometry
 	FGpuGeometry* AllocGeometry();
 	// Helper: Allocates a command chain
@@ -202,10 +219,20 @@ public:
 	size_t GetHeapCapacity() const { return m_pSharedData->m_Allocator.GetSize(); }
 
 protected:
+	// State saved when BeginRender suspends an outer block for a nested inner block
+	struct FBeginRenderState
+	{
+		const FGpuFramebuffer* m_pFramebuffer;
+		int m_MipLevel;
+	};
+
 	// Must be 16-byte aligned
 	FArrayInplace<mat4, F_RENDERCONTEXT_MAX_MATRICES> m_ViewMatStack;
 	FArrayInplace<FViewport, F_RENDERCONTEXT_MAX_VIEWPORTS> m_ViewportStack;
-	FBitArrayStatic<F_RENDERCONTEXT_MAX_PASSES> m_BeginBlockActive;
+	FArrayInplace<FBeginRenderState, 4> m_BeginStack[F_RENDERCONTEXT_MAX_PASSES];
+
+	// Per-pass active capture chain; non-null while a BeginChain/EndChain scope is open
+	FGpuCommand_Chain* m_pCaptureChain[F_RENDERCONTEXT_MAX_PASSES] = {};
 
 	FGpuContext* m_pGpuContext = nullptr;
 	FRenderContextSharedData* m_pSharedData = nullptr;

@@ -7,6 +7,7 @@
 #pragma once
 
 #include <framework/base/container/array.h>
+#include <framework/base/concurrency/mutex.h>
 #include <framework/graphics/gpu/gpu_transfer.h>
 
 class FGpuBuffer;
@@ -52,6 +53,7 @@ public:
 	void FlushQueuedUploads();
 
 private:
+	FMutex m_Mutex;
 	FArray<LQueuedBufferUpload> m_QueuedBufferUploads;
 	FArray<LQueuedTextureUpload> m_QueuedTextureUploads;
 };

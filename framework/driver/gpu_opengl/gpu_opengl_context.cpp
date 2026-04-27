@@ -90,19 +90,22 @@ bool FGpuContext_OpenGL::Create(FWindow* pWindow, const FWindowGpuContextInfo& I
 	// Detect driver vendor
 	DetectVendor();
 
-	// Store driver and API names
-	m_DriverName.Format("OpenGL %d.%d", m_OpenGLVersion / 100, m_OpenGLVersion % 100 / 10);
-	m_Capabilities.m_pDriverName = m_DriverName.GetPtr();
+	// Store driver name (not vendor driver)
+	m_Info.m_DriverName.Format("OpenGL %d.%d", m_OpenGLVersion / 100, m_OpenGLVersion % 100 / 10);
 
-	// Get capabilities
-	m_Capabilities.m_bSupportsStorageBuffer = m_OpenGLVersion >= 430;
-	m_Capabilities.m_bSupportsComputeShader = m_OpenGLVersion >= 430;
-	m_Capabilities.m_bSupportsHardwarePCF = m_Vendor == F_GPU_VENDOR_NVIDIA || m_Vendor == F_GPU_VENDOR_INTEL;
+	// Fill in capabilities
 	m_Capabilities.m_AlignmentIndexBuffer = 32;
 	m_Capabilities.m_AlignmentVertexBuffer = 32;
+	m_Capabilities.m_bSupportsStorageBuffer = m_OpenGLVersion >= 430;
+	m_Capabilities.m_bSupportsComputeShader = m_OpenGLVersion >= 430;
+	m_Capabilities.m_bSupportsHardwarePCF = m_Info.m_Vendor == F_GPU_VENDOR_NVIDIA || m_Info.m_Vendor == F_GPU_VENDOR_INTEL;
 
 	glGetIntegerv(GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT, &m_Capabilities.m_AlignmentConstantBuffer);
 	glGetIntegerv(GL_SHADER_STORAGE_BUFFER_OFFSET_ALIGNMENT, &m_Capabilities.m_AlignmentStorageBuffer);
+
+	// Fill in transforms
+	m_Transforms.m_ShadowBiasTransform = mat4::ConstructTranslation(vec3(0.5f, 0.5f, 0.5f));
+	m_Transforms.m_ShadowBiasTransform.Scale(vec3(0.5f, 0.5f, 0.5f));
 
 	// Enable debug output in OpenGL version 4.3 or higher
 	if (Info.m_bDebug && m_OpenGLVersion >= 430)
@@ -368,7 +371,8 @@ void FGpuContext_OpenGL::Dispatch(FGpuCommandBufferDesc& Buffer)
 					glActiveTexture(GL_TEXTURE0 + iTexture);
 					glBindTexture(GL_TEXTURE_2D, pTextureGL->GetTextureGL());
 
-					FGpuSampler_OpenGL* pSamplerGL = static_cast<FGpuSampler_OpenGL*>(pComputeAttrib->m_pSamplers[iTexture]);
+					FGpuSampler_OpenGL* pSamplerGL = GetResolvedSampler(pComputeAttrib, iTexture);
+
 					if (pSamplerGL)
 					{
 						pSamplerGL->Realize();
@@ -502,13 +506,13 @@ void FGpuContext_OpenGL::DetectVendor()
 	const char* pVendorString = (const char*)glGetString(GL_VENDOR);
 
 	if (FStringTools::Find(pVendorString, "NVIDIA") != -1)
-		m_Vendor = F_GPU_VENDOR_NVIDIA;
+		m_Info.m_Vendor = F_GPU_VENDOR_NVIDIA;
 	else if (FStringTools::Find(pVendorString, "Intel") != -1)
-		m_Vendor = F_GPU_VENDOR_INTEL;
+		m_Info.m_Vendor = F_GPU_VENDOR_INTEL;
 	else if (FStringTools::Find(pVendorString, "ATI") != -1 || FStringTools::Find(pVendorString, "AMD") != -1)
-		m_Vendor = F_GPU_VENDOR_AMD;
+		m_Info.m_Vendor = F_GPU_VENDOR_AMD;
 	else
-		m_Vendor = F_GPU_VENDOR_UNKNOWN;
+		m_Info.m_Vendor = F_GPU_VENDOR_UNKNOWN;
 
 	FLog::Info("[OpenGLDrv] GL_VENDOR: %s", pVendorString);
 	FLog::Info("[OpenGLDrv] GL_VERSION: %s", glGetString(GL_VERSION));
@@ -550,7 +554,14 @@ void FGpuContext_OpenGL::Clear(int ClearFlags)
 // ----------------------------------------------------------------
 void FGpuContext_OpenGL::SetViewport(const ivec2& Position, const ivec2& Dimensions)
 {
-	glViewport(Position.x, Position.y, Dimensions.x, Dimensions.y);
+	// Off-screen FBOs are treated as bottom-left-origin (top-left game coords pass through;
+	// shader-side UV layout, shadow bias matrix, and cascade tile offsets all assume this).
+	// The GL backbuffer is genuinely bottom-up for window presentation, so for it we flip Y
+	// to convert top-left game coords into GL window coords.
+	if (m_pFramebuffer == nullptr)
+		glViewport(Position.x, m_FramebufferHeight - Position.y - Dimensions.y, Dimensions.x, Dimensions.y);
+	else
+		glViewport(Position.x, Position.y, Dimensions.x, Dimensions.y);
 
 	m_ViewportPos = Position;
 	m_ViewportDim = Dimensions;
@@ -592,11 +603,27 @@ void FGpuContext_OpenGL::SetFramebuffer(FGpuFramebuffer* pFramebuffer, int Color
 			glReadBuffer(GL_NONE);
 		}
 
+		// Enable sRGB only when this FBO has an sRGB attachment
+		bool bHasSRGBAttachment = false;
+		for (int i = 0; i < nColorAttachments; i++)
+		{
+			if (pFramebuffer->GetColorAttachment(i)->GetFormat() == F_GPU_TEXTURE_FORMAT_SRGB8_A8)
+			{
+				bHasSRGBAttachment = true;
+				break;
+			}
+		}
+
+		if (bHasSRGBAttachment)
+			glEnable(GL_FRAMEBUFFER_SRGB);
+		else
+			glDisable(GL_FRAMEBUFFER_SRGB);
+
 		m_FramebufferHeight = pFramebuffer->GetHeight() >> ColorAttachmentMipLevel;
 	}
 	else
 	{
-		// Set backbuffer
+		glDisable(GL_FRAMEBUFFER_SRGB);
 		glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
 		glDrawBuffer(GL_BACK);
@@ -716,6 +743,11 @@ void FGpuContext_OpenGL::ApplyAttrib(const FGpuGeometry* pGeometry, const FGpuAt
 			const int MaxY = (m_CachedState.m_ScissorRect >> 42) & 0x3FFF;
 
 			glEnable(GL_SCISSOR_TEST);
+			// Always flip Y against the current target's height, regardless of FBO/backbuffer.
+			// For the backbuffer this matches the SetViewport flip. For FBOs the geometry is
+			// rendered without a viewport flip, but with default GL clip-space (LOWER_LEFT)
+			// NDC.y=+1 still lands at the high-window-Y end of memory, so partial scissors
+			// must also be measured from that end to line up with the rendered pixels.
 			glScissor(MinX, m_FramebufferHeight - MaxY, MaxX - MinX, MaxY - MinY);
 		}
 		else
@@ -838,7 +870,7 @@ void FGpuContext_OpenGL::ApplyAttrib(const FGpuGeometry* pGeometry, const FGpuAt
 		if (m_CachedState.m_pTextures[i] != pAttrib->m_pTextures[i] || m_CachedState.m_pSamplers[i] != pAttrib->m_pSamplers[i] || bForce)
 		{
 			FGpuTexture* pTexture = pAttrib->m_pTextures[i];
-			FGpuSampler_OpenGL* pSamplerGL = static_cast<FGpuSampler_OpenGL*>(pAttrib->m_pSamplers[i]);
+			FGpuSampler_OpenGL* pSamplerGL = GetResolvedSampler(pAttrib, i);
 
 			m_CachedState.m_pTextures[i] = pTexture;
 			m_CachedState.m_pSamplers[i] = pAttrib->m_pSamplers[i];
@@ -1034,4 +1066,18 @@ void FGpuContext_OpenGL::PollCompletedSyncs()
 		m_LastCompletedID = rPending.m_SubmitID;
 		m_PendingSyncs.RemoveAt(0);
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	GetResolvedSampler
+// Description:	N/A
+// ----------------------------------------------------------------
+FGpuSampler_OpenGL* FGpuContext_OpenGL::GetResolvedSampler(const FGpuAttrib* pAttrib, int iBinding)
+{
+	FGpuSampler* pSampler = pAttrib->m_pSamplers[iBinding];
+
+	if (FGpuAttrib::IsBuiltinSamplerEnum(pSampler))
+		pSampler = GetBuiltinSampler(FGpuAttrib::GetBuiltinSamplerEnum(pSampler));
+
+	return static_cast<FGpuSampler_OpenGL*>(pSampler);
 }

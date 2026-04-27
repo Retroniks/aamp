@@ -28,7 +28,11 @@ public:
 	};
 	static_assert(sizeof(LVertexAttrib) == 8);
 
+	// Constructor
 	FGpuGeometry();
+	// Copy constructor for a non-owning copy
+	FGpuGeometry(const FGpuGeometry& Other);
+	// Destructor
 	~FGpuGeometry();
 
 	// Set geometry and primitive topology

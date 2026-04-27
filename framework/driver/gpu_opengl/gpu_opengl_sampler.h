@@ -30,7 +30,7 @@ public:
 	GLuint GetSamplerGL() const { return m_hSamplerGL; }
 
 private:
-	GLuint m_hSamplerGL = 0;
-	FGpuContext_OpenGL* m_pContext;
 	FGpuSamplerDesc m_Desc;
+	FGpuContext_OpenGL* m_pContext;
+	GLuint m_hSamplerGL = 0;
 };

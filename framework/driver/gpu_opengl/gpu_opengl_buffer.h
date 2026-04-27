@@ -23,6 +23,8 @@ public:
 	// Enqueue for deletion
 	virtual void Release() override final;
 
+	// Create the GL buffer object and upload initial data (must be called on the GL thread)
+	void Realize();
 	// Write new data into a sub-range of the buffer
 	void Update(const void* pData, size_t ByteOffset, size_t ByteWidth);
 	// Orphan and reallocate the buffer (avoids stalling when GPU still references it)
@@ -30,8 +32,8 @@ public:
 
 	// Returns the GL buffer target (GL_ARRAY_BUFFER, etc.)
 	GLuint GetTargetGL() const { return m_TargetGL; }
-	// Returns the GL buffer handle
-	GLuint GetBufferGL() const { return m_hBufferGL; }
+	// Returns the GL buffer handle, realizing the buffer if needed
+	GLuint GetBufferGL() { Realize(); return m_hBufferGL; }
 
 	// Resolve reference-buffer indirection and return the underlying GL resource
 	static FGpuBuffer_OpenGL* Get(FGpuBuffer* pBuffer, size_t& rByteOffset);
@@ -41,6 +43,7 @@ public:
 private:
 	GLuint m_TargetGL = 0;
 	GLuint m_hBufferGL = 0;
+	uint8* m_pInitialData = nullptr;
 	FGpuContext_OpenGL* m_pContext;
 };
 

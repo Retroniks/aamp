@@ -102,18 +102,18 @@ bool FGpuContext_SDL::Create(FWindow* pWindow, const FWindowGpuContextInfo& Info
 	DetectVendor();
 
 	// Store driver and API names
-	m_DriverName.Format("SDL3 GPU (%s)", SDL_GetGPUDeviceDriver(m_pSDLDevice));
-	m_Capabilities.m_pDriverName = m_DriverName.GetPtr();
+	m_Info.m_DriverName.Format("SDL3 GPU (%s)", SDL_GetGPUDeviceDriver(m_pSDLDevice));
 
-	// Get capabilities
+	// Fill in capabilities
 	m_Capabilities.m_bSupportsStorageBuffer = true;
 	m_Capabilities.m_bSupportsComputeShader = true;
 	m_Capabilities.m_bSupportsHardwarePCF = true;
 
-	// Calculate clip-space transform, SDL3 GPU uses negative viewport height which flips Y so only Z needs remapping
-	mat4 NativeClip = mat4::ConstructIdentity();
-	NativeClip.SetRow(2, NativeClip.GetRow(2) * 0.5f + NativeClip.GetRow(3) * 0.5f); // Z remap: [-1,1] → [0,1]
-	m_Capabilities.m_NativeClipSpaceTransform = NativeClip;
+	// Fill in transforms
+	m_Transforms.m_NativeClipSpaceTransform = mat4::ConstructIdentity();
+	m_Transforms.m_NativeClipSpaceTransform.SetRow(2, vec4(0.0f, 0.0f, 0.5f, 0.5f));
+	m_Transforms.m_ShadowBiasTransform = mat4::ConstructTranslation(vec3(0.5f, 0.5f, 0.5f));
+	m_Transforms.m_ShadowBiasTransform.Scale(vec3(0.5f, -0.5f, 0.5f));
 
 	// Create shader registry, pipeline cache, and transfer manager
 	m_ShaderRegistry.Reset(new FGpuShaderRegistry_SDL(this));
@@ -184,25 +184,37 @@ void FGpuContext_SDL::Dispatch(FGpuCommandBufferDesc& Buffer)
 {
 	F_UNUSED const auto InitialBeginRenderCount = m_BeginRenderCount;
 
-	m_DispatchDepth++;
-
 	// Sort command buffer if requested
 	SortCommandBuffer(Buffer);
 
-	// Acquire a command buffer
+	// Acquire a command buffer and flush all pending uploads through copy passes
 	SDL_GPUCommandBuffer* pSDLCommandBuffer = SDL_AcquireGPUCommandBuffer(m_pSDLDevice);
-
-	// At the outermost Dispatch, flush all pending uploads through copy passes
-	if (m_DispatchDepth == 1)
-		static_cast<FGpuTransferManager_SDL*>(m_pTransferManager)->FlushQueuedUploads(pSDLCommandBuffer);
+	static_cast<FGpuTransferManager_SDL*>(m_pTransferManager)->FlushQueuedUploads(pSDLCommandBuffer);
 
 	// Build render passes
 	SDL_GPURenderPass* pSDLRenderPass = nullptr;
 	uint64 Viewport = 0;
 
-	for (int iCommand = 0; iCommand < Buffer.m_nCommands; iCommand++)
+	DispatchCommands(pSDLCommandBuffer, pSDLRenderPass, Viewport, Buffer.m_ppCommands, Buffer.m_nCommands);
+
+	// Submit, acquire fence, and flush the delete queue for completed submissions
+	SDL_GPUFence* pFence = SDL_SubmitGPUCommandBufferAndAcquireFence(pSDLCommandBuffer);
+	m_PendingSubmissions.PushBack({ pFence, ++m_LastSubmittedID });
+	PollCompletedSubmissions();
+	m_DeleteQueue.Flush(GetLastCompletedID());
+
+	F_ASSERT_MSG(m_BeginRenderCount == InitialBeginRenderCount, "Mismatching begin/end render commands");
+}
+
+// ----------------------------------------------------------------
+// Function:	DispatchCommands
+// Description:	N/A
+// ----------------------------------------------------------------
+void FGpuContext_SDL::DispatchCommands(SDL_GPUCommandBuffer* pSDLCommandBuffer, SDL_GPURenderPass*& pSDLRenderPass, uint64& Viewport, const FGpuCommand* const* ppCommands, int nCommands)
+{
+	for (int iCommand = 0; iCommand < nCommands; iCommand++)
 	{
-		const FGpuCommand* pCommand = Buffer.m_ppCommands[iCommand];
+		const FGpuCommand* pCommand = ppCommands[iCommand];
 
 		// Update viewport if necessary
 		if (pSDLRenderPass && pCommand->m_Viewport && pCommand->m_Viewport != Viewport)
@@ -223,8 +235,7 @@ void FGpuContext_SDL::Dispatch(FGpuCommandBufferDesc& Buffer)
 			case F_GPU_COMMAND_CHAIN:
 			{
 				const FGpuCommand_Chain* pCommandData = static_cast<const FGpuCommand_Chain*>(pCommand);
-				FGpuCommandBufferDesc ChainCommandBuffer(pCommandData->m_ppCommands, pCommandData->m_nCommands, 0);
-				Dispatch(ChainCommandBuffer);
+				DispatchCommands(pSDLCommandBuffer, pSDLRenderPass, Viewport, pCommandData->m_ppCommands, pCommandData->m_nCommands);
 				break;
 			}
 			case F_GPU_COMMAND_BEGIN_RENDER:
@@ -264,6 +275,8 @@ void FGpuContext_SDL::Dispatch(FGpuCommandBufferDesc& Buffer)
 					aColorTargetInfo[0].mip_level = pCommandData->m_ColorAttachmentMipLevel;
 					aColorTargetInfo[0].layer_or_depth_plane = pCommandData->m_ColorAttachmentLayer;
 
+					m_nActiveColorAttachments = nColorAttachments;
+
 					// Resolve color attachment textures
 					for (int i = 0; i < nColorAttachments; i++)
 					{
@@ -278,8 +291,8 @@ void FGpuContext_SDL::Dispatch(FGpuCommandBufferDesc& Buffer)
 
 						FGpuTexture_SDL* pTextureSDL = static_cast<FGpuTexture_SDL*>(pFramebuffer->GetColorAttachment(i));
 						aColorTargetInfo[i].texture = pTextureSDL ? pTextureSDL->GetSDLTexture() : nullptr;
-						if (i == 0)
-							m_ActiveColorFormat = pTextureSDL ? pTextureSDL->GetSDLFormat() : SDL_GPU_TEXTUREFORMAT_INVALID;
+						F_ASSERT(aColorTargetInfo[i].texture != nullptr);
+						m_aActiveColorFormats[i] = pTextureSDL ? pTextureSDL->GetSDLFormat() : SDL_GPU_TEXTUREFORMAT_INVALID;
 					}
 
 					// Resolve depth attachment texture
@@ -287,6 +300,7 @@ void FGpuContext_SDL::Dispatch(FGpuCommandBufferDesc& Buffer)
 					{
 						FGpuTexture_SDL* pDepthTextureSDL = static_cast<FGpuTexture_SDL*>(pFramebuffer->GetDepthAttachment());
 						DepthStencilTargetInfo.texture = pDepthTextureSDL ? pDepthTextureSDL->GetSDLTexture() : nullptr;
+						F_ASSERT(DepthStencilTargetInfo.texture != nullptr);
 						m_ActiveDepthFormat = pDepthTextureSDL ? pDepthTextureSDL->GetSDLFormat() : SDL_GPU_TEXTUREFORMAT_INVALID;
 					}
 					else
@@ -296,8 +310,11 @@ void FGpuContext_SDL::Dispatch(FGpuCommandBufferDesc& Buffer)
 				}
 				else
 				{
-					SDL_WaitAndAcquireGPUSwapchainTexture(pSDLCommandBuffer, m_pSDLWindow, &aColorTargetInfo[0].texture, nullptr, nullptr);
-					m_ActiveColorFormat = SDL_GetGPUSwapchainTextureFormat(m_pSDLDevice, m_pSDLWindow);
+					if (!SDL_WaitAndAcquireGPUSwapchainTexture(pSDLCommandBuffer, m_pSDLWindow, &aColorTargetInfo[0].texture, nullptr, nullptr))
+						FLog::Error("[SDLGpuDrv] SDL_WaitAndAcquireGPUSwapchainTexture failed: %s", SDL_GetError());
+
+					m_aActiveColorFormats[0] = SDL_GetGPUSwapchainTextureFormat(m_pSDLDevice, m_pSDLWindow);
+					m_nActiveColorAttachments = 1;
 					m_ActiveDepthFormat = SDL_GPU_TEXTUREFORMAT_INVALID;
 				}
 
@@ -326,10 +343,15 @@ void FGpuContext_SDL::Dispatch(FGpuCommandBufferDesc& Buffer)
 					DepthStencilTargetInfo.stencil_load_op = SDL_GPU_LOADOP_LOAD;
 				}
 
-				// Begin render pass
-				pSDLRenderPass = SDL_BeginGPURenderPass(pSDLCommandBuffer, aColorTargetInfo, nColorAttachments, bHasDepthStencilAttachment ? &DepthStencilTargetInfo : nullptr);
 				m_BeginRenderCount++;
 				Viewport = 0;
+
+				// Swapchain may be unavailable under certain conditions
+				if (nColorAttachments > 0 && aColorTargetInfo[0].texture == nullptr)
+					break;
+
+				// Begin render pass
+				pSDLRenderPass = SDL_BeginGPURenderPass(pSDLCommandBuffer, aColorTargetInfo, nColorAttachments, bHasDepthStencilAttachment ? &DepthStencilTargetInfo : nullptr);
 
 				// Set initial full viewport
 				SDL_GPUViewport InitViewport{};
@@ -346,16 +368,22 @@ void FGpuContext_SDL::Dispatch(FGpuCommandBufferDesc& Buffer)
 			{
 				F_ASSERT_MSG(m_BeginRenderCount > 0, "Mismatching begin/end render commands");
 
-				const FGpuCommand_Geometry* pCommandData = static_cast<const FGpuCommand_Geometry*>(pCommand);
-				RenderGeometry(pSDLRenderPass, pSDLCommandBuffer, pCommandData);
+				if (pSDLRenderPass)
+				{
+					const FGpuCommand_Geometry* pCommandData = static_cast<const FGpuCommand_Geometry*>(pCommand);
+					RenderGeometry(pSDLRenderPass, pSDLCommandBuffer, pCommandData);
+				}
 				break;
 			}
 			case F_GPU_COMMAND_END_RENDER:
 			{
 				F_ASSERT_MSG(m_BeginRenderCount > 0, "Mismatching begin/end render commands");
 
-				SDL_EndGPURenderPass(pSDLRenderPass);
-				pSDLRenderPass = nullptr;
+				if (pSDLRenderPass)
+				{
+					SDL_EndGPURenderPass(pSDLRenderPass);
+					pSDLRenderPass = nullptr;
+				}
 				m_BeginRenderCount--;
 				break;
 			}
@@ -369,7 +397,7 @@ void FGpuContext_SDL::Dispatch(FGpuCommandBufferDesc& Buffer)
 				FGpuBuffer_SDL* pBufferSDL = FGpuBuffer_SDL::Get(pCommandData->m_pGpuBuffer, ResolvedBufferOffset);
 				FGpuTransferBuffer_SDL* pTransferBufferSDL = static_cast<FGpuTransferBuffer_SDL*>(pCommandData->m_pTransferBuffer);
 
-				const size_t Size = pCommandData->m_Size ? pCommandData->m_Size : pBufferSDL->GetSize();
+				const uint32 Size = uint32(pCommandData->m_Size ? pCommandData->m_Size : pBufferSDL->GetSize());
 				const uint32 GpuBufferOffset = uint32(pCommandData->m_GpuBufferOffset + ResolvedBufferOffset);
 
 				// Begin copy pass
@@ -379,13 +407,13 @@ void FGpuContext_SDL::Dispatch(FGpuCommandBufferDesc& Buffer)
 				{
 					// Upload
 					const SDL_GPUTransferBufferLocation Src{ pTransferBufferSDL->GetSDLTransferBuffer(), uint32(pCommandData->m_TransferOffset) };
-					const SDL_GPUBufferRegion Dst{ pBufferSDL->GetSDLBuffer(), GpuBufferOffset, uint32(Size) };
+					const SDL_GPUBufferRegion Dst{ pBufferSDL->GetSDLBuffer(), GpuBufferOffset, Size };
 					SDL_UploadToGPUBuffer(pCopyPass, &Src, &Dst, false);
 				}
 				else
 				{
 					// Download
-					const SDL_GPUBufferRegion Src{ pBufferSDL->GetSDLBuffer(), GpuBufferOffset, uint32(Size) };
+					const SDL_GPUBufferRegion Src{ pBufferSDL->GetSDLBuffer(), GpuBufferOffset, Size};
 					const SDL_GPUTransferBufferLocation Dst{ pTransferBufferSDL->GetSDLTransferBuffer(), uint32(pCommandData->m_TransferOffset) };
 					SDL_DownloadFromGPUBuffer(pCopyPass, &Src, &Dst);
 				}
@@ -450,14 +478,17 @@ void FGpuContext_SDL::Dispatch(FGpuCommandBufferDesc& Buffer)
 				// Bind sampled textures and samplers from attrib
 				{
 					SDL_GPUTextureSamplerBinding aBindings[F_GPU_MAX_TEXTURE_BINDINGS]{};
-					uint32 nSamplers = 0;
+					int nSamplers = 0;
 
 					for (int iTexture = 0; iTexture < F_GPU_MAX_TEXTURE_BINDINGS; iTexture++)
 					{
 						FGpuTexture_SDL* pTextureSDL = static_cast<FGpuTexture_SDL*>(pComputeAttrib->m_pTextures[iTexture]);
-						FGpuSampler_SDL* pSamplerSDL = static_cast<FGpuSampler_SDL*>(pComputeAttrib->m_pSamplers[iTexture]);
+						FGpuSampler_SDL* pSamplerSDL = GetResolvedSampler(pComputeAttrib, iTexture);
 						if (!pTextureSDL || !pSamplerSDL)
 							continue;
+
+						if (iTexture != nSamplers)
+							FLog::Error("[SDLGpuDrv] Compute shader '%s' has a gap in texture bindings", pComputeAttrib->m_Shader.GetString());
 
 						aBindings[nSamplers].texture = pTextureSDL->GetSDLTexture();
 						aBindings[nSamplers].sampler = pSamplerSDL->GetSDLSampler();
@@ -482,7 +513,7 @@ void FGpuContext_SDL::Dispatch(FGpuCommandBufferDesc& Buffer)
 					// Dispatch with indirect args
 					size_t IndirectBufferOffset = 0;
 					FGpuBuffer_SDL* pIndirectBufferSDL = FGpuBuffer_SDL::Get(pCommandData->m_pIndirectBuffer, IndirectBufferOffset);
-					const uint32 Offset = pCommandData->m_IndirectOffset + uint32(IndirectBufferOffset);
+					const uint32 Offset = uint32(pCommandData->m_IndirectOffset + IndirectBufferOffset);
 					SDL_DispatchGPUComputeIndirect(pComputePass, pIndirectBufferSDL->GetSDLBuffer(), Offset);
 				}
 				else
@@ -497,16 +528,6 @@ void FGpuContext_SDL::Dispatch(FGpuCommandBufferDesc& Buffer)
 			}
 		}
 	}
-
-	// Submit, acquire fence, and flush the delete queue for completed submissions
-	SDL_GPUFence* pFence = SDL_SubmitGPUCommandBufferAndAcquireFence(pSDLCommandBuffer);
-	m_PendingSubmissions.PushBack({ pFence, ++m_LastSubmittedID });
-	PollCompletedSubmissions();
-	m_DeleteQueue.Flush(GetLastCompletedID());
-
-	F_ASSERT_MSG(m_BeginRenderCount == InitialBeginRenderCount, "Mismatching begin/end render commands");
-
-	m_DispatchDepth--;
 }
 
 // ----------------------------------------------------------------
@@ -552,6 +573,9 @@ FGpuBuffer* FGpuContext_SDL::CreateBuffer(const FGpuBufferDesc& Desc)
 	if (Desc.m_pData)
 		GetTransferManager()->UploadBufferData(pBuffer, Desc.m_pData, Desc.m_Size, 0, false);
 
+	if (Desc.m_bFreeData && Desc.m_pData)
+		delete[] static_cast<const uint8*>(Desc.m_pData);
+
 	return pBuffer;
 }
 
@@ -572,6 +596,12 @@ FGpuTexture* FGpuContext_SDL::CreateTexture(const FGpuTextureDesc& Desc)
 {
 	F_ASSERT(Desc.Validate());
 	FGpuTexture_SDL* pTexture = new FGpuTexture_SDL(this, Desc);
+
+	if (Desc.m_bFreeData)
+	{
+		for (int i = 0; i < F_GPU_MAX_MIP_LEVELS; i++)
+			delete[] static_cast<uint8*>(const_cast<void*>(Desc.m_aData[i]));
+	}
 
 	if (pTexture->HasPendingUploads())
 		static_cast<FGpuTransferManager_SDL*>(m_pTransferManager)->RegisterPendingTexture(pTexture);
@@ -667,19 +697,26 @@ void FGpuContext_SDL::RenderGeometry(SDL_GPURenderPass* pRenderPass, SDL_GPUComm
 	}
 
 	// Get or create pipeline
-	SDL_GPUGraphicsPipeline* pPipeline = m_PipelineCache.GetOrCreate(pAttrib, pGeometry, pShader, m_ActiveColorFormat, m_ActiveDepthFormat);
+	SDL_GPUGraphicsPipeline* pPipeline = m_PipelineCache.GetOrCreate(pAttrib, pGeometry, pShader, m_aActiveColorFormats, m_nActiveColorAttachments, m_ActiveDepthFormat);
 	if (!pPipeline)
 		return;
 
 	// Record pipeline if recording is active
 	if (m_bRecording)
 	{
-		const FGpuPipelineDesc Desc(*pAttrib, *pGeometry, int(m_ActiveColorFormat), int(m_ActiveDepthFormat));
+		int aColorFormats[F_GPU_MAX_COLOR_ATTACHMENTS]{};
+		for (int i = 0; i < m_nActiveColorAttachments; i++)
+			aColorFormats[i] = int(m_aActiveColorFormats[i]);
+		const FGpuPipelineDesc Desc(*pAttrib, *pGeometry, aColorFormats, m_nActiveColorAttachments, int(m_ActiveDepthFormat));
 		m_RecordedPipelines.Insert(FGpuPipelineKey(Desc), Desc);
 	}
 
 	// Bind pipeline
 	SDL_BindGPUGraphicsPipeline(pRenderPass, pPipeline);
+
+	// Apply stencil reference (dynamic state, not part of the pipeline object)
+	if (pAttrib->m_bStencil)
+		SDL_SetGPUStencilReference(pRenderPass, uint8((pAttrib->m_StencilTestFront >> 4) & 0xFF));
 
 	// Apply scissor rectangle if set
 	if (pAttrib->m_ScissorRect != 0)
@@ -726,9 +763,12 @@ void FGpuContext_SDL::RenderGeometry(SDL_GPURenderPass* pRenderPass, SDL_GPUComm
 		for (int i = 0; i < F_GPU_MAX_TEXTURE_BINDINGS; i++)
 		{
 			FGpuTexture_SDL* pTextureSDL = static_cast<FGpuTexture_SDL*>(pAttrib->m_pTextures[i]);
-			FGpuSampler_SDL* pSamplerSDL = static_cast<FGpuSampler_SDL*>(pAttrib->m_pSamplers[i]);
+			FGpuSampler_SDL* pSamplerSDL = GetResolvedSampler(pAttrib, i);
 			if (!pTextureSDL || !pSamplerSDL)
 				continue;
+
+			if (i != nActiveTextures)
+				FLog::Error("[SDLGpuDrv] Shader '%s' has a gap in texture bindings", pAttrib->m_Shader.GetString());
 
 			aBindings[nActiveTextures].texture = pTextureSDL->GetSDLTexture();
 			aBindings[nActiveTextures].sampler = pSamplerSDL->GetSDLSampler();
@@ -775,7 +815,7 @@ void FGpuContext_SDL::RenderGeometry(SDL_GPURenderPass* pRenderPass, SDL_GPUComm
 		// Indirect
 		size_t IndirectBufferOffset = 0;
 		FGpuBuffer_SDL* pIndirectBufferSDL = FGpuBuffer_SDL::Get(pCommand->m_pIndirectBuffer, IndirectBufferOffset);
-		const uint32 Offset = pCommand->m_IndirectOffset + uint32(IndirectBufferOffset);
+		const uint32 Offset = uint32(pCommand->m_IndirectOffset + IndirectBufferOffset);
 
 		if (pGeometry->GetIndexBuffer())
 			SDL_DrawGPUIndexedPrimitivesIndirect(pRenderPass, pIndirectBufferSDL->GetSDLBuffer(), Offset, pCommand->m_nDrawCount);
@@ -861,6 +901,20 @@ void FGpuContext_SDL::PollCompletedSubmissions()
 }
 
 // ----------------------------------------------------------------
+// Function:	GetResolvedSampler
+// Description:	N/A
+// ----------------------------------------------------------------
+FGpuSampler_SDL* FGpuContext_SDL::GetResolvedSampler(const FGpuAttrib* pAttrib, int iBinding)
+{
+	FGpuSampler* pSampler = pAttrib->m_pSamplers[iBinding];
+
+	if (FGpuAttrib::IsBuiltinSamplerEnum(pSampler))
+		pSampler = GetBuiltinSampler(FGpuAttrib::GetBuiltinSamplerEnum(pSampler));
+
+	return static_cast<FGpuSampler_SDL*>(pSampler);
+}
+
+// ----------------------------------------------------------------
 // Function:	DetectVendor
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -871,13 +925,13 @@ void FGpuContext_SDL::DetectVendor()
 	const char* pDriverName = SDL_GetStringProperty(Props, SDL_PROP_GPU_DEVICE_DRIVER_NAME_STRING, "unknown");
 
 	if (FStringTools::Find(pDeviceName, "NVIDIA") != -1)
-		m_Vendor = F_GPU_VENDOR_NVIDIA;
+		m_Info.m_Vendor = F_GPU_VENDOR_NVIDIA;
 	else if (FStringTools::Find(pDeviceName, "AMD") != -1 || FStringTools::Find(pDeviceName, "ATI") != -1 || FStringTools::Find(pDeviceName, "Radeon") != -1)
-		m_Vendor = F_GPU_VENDOR_AMD;
+		m_Info.m_Vendor = F_GPU_VENDOR_AMD;
 	else if (FStringTools::Find(pDeviceName, "Intel") != -1 || FStringTools::Find(pDriverName, "Intel") != -1)
-		m_Vendor = F_GPU_VENDOR_INTEL;
+		m_Info.m_Vendor = F_GPU_VENDOR_INTEL;
 	else
-		m_Vendor = F_GPU_VENDOR_UNKNOWN;
+		m_Info.m_Vendor = F_GPU_VENDOR_UNKNOWN;
 
 	FLog::Info("[SDLGpuDrv] Device: %s", pDeviceName);
 	FLog::Info("[SDLGpuDrv] Driver: %s", pDriverName);

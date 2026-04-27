@@ -431,7 +431,7 @@ void FGpuCanvas::RenderBatch(FRenderContext* pRC, int iPass, LBatch* pBatch, FGp
 		pAttrib->SetShader("gui");
 		pAttrib->SetShaderConstants(0, pCBData, sizeof(FGpuShaderConstants_ConstantColor));
 		pAttrib->SetBlendMode(pBatch->m_BlendMode);
-		pAttrib->SetTexture(0, pBatch->m_pTexture, m_pContext->GetBuiltinSampler(F_GPU_SAMPLER_NEAREST));
+		pAttrib->SetTexture(0, pBatch->m_pTexture, F_GPU_SAMPLER_NEAREST_CLAMP);
 
 		pRC->RenderGeometry(iPass, Priority, pAttrib, pGeometry);
 	}
@@ -444,7 +444,7 @@ void FGpuCanvas::RenderBatch(FRenderContext* pRC, int iPass, LBatch* pBatch, FGp
 		pAttrib->SetShader("gui", 2);
 		pAttrib->SetShaderConstants(0, pCBData, sizeof(FGpuShaderConstants_ConstantColor));
 		pAttrib->SetBlendMode(pBatch->m_BlendMode);
-		pAttrib->SetTexture(0, m_GlyphCache.GetTexture(), m_pContext->GetBuiltinSampler(F_GPU_SAMPLER_NEAREST));
+		pAttrib->SetTexture(0, m_GlyphCache.GetTexture(), F_GPU_SAMPLER_NEAREST_CLAMP);
 
 		pRC->RenderGeometry(iPass, Priority, pAttrib, pGeometry);
 	}
@@ -458,7 +458,7 @@ void FGpuCanvas::RenderBatch(FRenderContext* pRC, int iPass, LBatch* pBatch, FGp
 		pAttrib->SetShader("gui", 1);
 		pAttrib->SetShaderConstants(0, pCBData, sizeof(FGpuShaderConstants_ConstantColor));
 		pAttrib->SetBlendMode(pBatch->m_BlendMode);
-		pAttrib->SetTexture(0, pBatch->m_pTexture, m_pContext->GetBuiltinSampler(F_GPU_SAMPLER_NEAREST_REPEAT));
+		pAttrib->SetTexture(0, pBatch->m_pTexture, F_GPU_SAMPLER_NEAREST);
 
 		pRC->RenderGeometry(iPass, Priority, pAttrib, pGeometry);
 	}

@@ -33,6 +33,7 @@ void FGpuTransferManager_SDL::UploadBufferData(FGpuBuffer* pDest, const void* pD
 	FMemory::Copy(pMapped, pData, Size);
 	SDL_UnmapGPUTransferBuffer(m_pSDLDevice, pTransfer);
 
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 	m_QueuedBufferUploads.PushBack({ pTransfer, pBufferSDL->GetSDLBuffer(), uint32(ResolvedOffset), uint32(Size), bCycleGpuBuffer });
 }
 
@@ -73,6 +74,7 @@ void FGpuTransferManager_SDL::UploadTextureSubData(FGpuTexture* pDest, const voi
 // ----------------------------------------------------------------
 void FGpuTransferManager_SDL::RegisterPendingTexture(FGpuTexture_SDL* pTexture)
 {
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 	m_PendingTextureUploads.Insert(pTexture);
 }
 
@@ -82,11 +84,19 @@ void FGpuTransferManager_SDL::RegisterPendingTexture(FGpuTexture_SDL* pTexture)
 // ----------------------------------------------------------------
 void FGpuTransferManager_SDL::FlushQueuedUploads(SDL_GPUCommandBuffer* pSDLCommandBuffer)
 {
-	if (m_QueuedBufferUploads.IsNonEmpty())
+	FArray<LQueuedBufferUpload> LocalBuffers;
+	FUniqueArray<FGpuTexture_SDL*> LocalTextures;
+	{
+		F_CRITICAL_SECTION_SCOPE(m_Mutex);
+		FSwap(LocalBuffers, m_QueuedBufferUploads);
+		FSwap(LocalTextures, m_PendingTextureUploads);
+	}
+
+	if (LocalBuffers.IsNonEmpty())
 	{
 		SDL_GPUCopyPass* pCopyPass = SDL_BeginGPUCopyPass(pSDLCommandBuffer);
 
-		for (const LQueuedBufferUpload& Upload : m_QueuedBufferUploads)
+		for (const LQueuedBufferUpload& Upload : LocalBuffers)
 		{
 			SDL_GPUTransferBufferLocation Src{ Upload.m_pTransferBuffer, 0 };
 			SDL_GPUBufferRegion Dst{ Upload.m_pDest, Upload.m_Offset, Upload.m_Size };
@@ -95,15 +105,13 @@ void FGpuTransferManager_SDL::FlushQueuedUploads(SDL_GPUCommandBuffer* pSDLComma
 		}
 
 		SDL_EndGPUCopyPass(pCopyPass);
-		m_QueuedBufferUploads.Clear();
 	}
 
-	if (m_PendingTextureUploads.IsNonEmpty())
+	if (LocalTextures.IsNonEmpty())
 	{
 		SDL_GPUCopyPass* pCopyPass = SDL_BeginGPUCopyPass(pSDLCommandBuffer);
-		for (FGpuTexture_SDL* pTextureSDL : m_PendingTextureUploads)
+		for (FGpuTexture_SDL* pTextureSDL : LocalTextures)
 			pTextureSDL->FlushUpload(pCopyPass);
 		SDL_EndGPUCopyPass(pCopyPass);
-		m_PendingTextureUploads.Clear();
 	}
 }

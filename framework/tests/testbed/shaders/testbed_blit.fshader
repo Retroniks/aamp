@@ -18,6 +18,6 @@
 
 	void main()
 	{
-		OutColor = texture(Sampler, F_TO_NATIVE_TC(TexCoord));
+		OutColor = texture(Sampler, F_FRAMEBUFFER_UV(TexCoord));
 	}
 ''

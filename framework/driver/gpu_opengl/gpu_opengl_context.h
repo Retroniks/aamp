@@ -18,6 +18,7 @@
 #include "gpu_opengl_transfer.h"
 
 class FGpuFramebuffer;
+class FGpuSampler_OpenGL;
 
 // ----------------------------------------------------------------
 // Class:		FGpuContext_OpenGL
@@ -68,8 +69,9 @@ public:
 	virtual void Delete(FGpuResource* pResource) override;
 
 	virtual ivec2 GetBackbufferSize() const override final { return m_BackbufferSize; }
-	virtual FGpuVendor GetVendor() const override final { return m_Vendor; };
+	virtual const FGpuInfo& GetInfo() const override final { return m_Info; }
 	virtual const FGpuCapabilities& GetCapabilities() const override final { return m_Capabilities; }
+	virtual const FGpuTransforms& GetTransforms() const override final { return m_Transforms; }
 	virtual const FGpuContextStats& GetStatistics() const override final { return m_Stat; }
 	virtual uint64 GetLastSubmittedID() const override final { return m_LastSubmittedID; }
 	virtual uint64 GetLastCompletedID() const override final { return m_LastCompletedID; }
@@ -86,12 +88,12 @@ private:
 	void RealizeTexture(FGpuTexture*);
 	void RealizeFramebuffer(FGpuFramebuffer*);
 	void PollCompletedSyncs();
+	FGpuSampler_OpenGL* GetResolvedSampler(const FGpuAttrib* pAttrib, int iBinding);
 
 protected:
-	FString m_DriverName;
-
-	FGpuVendor m_Vendor = F_GPU_VENDOR_UNKNOWN;
+	FGpuInfo m_Info;
 	FGpuCapabilities m_Capabilities;
+	FGpuTransforms m_Transforms;
 	FGpuContextStats m_Stat;
 	FGpuAttrib m_CachedState;
 	FGpuFramebuffer* m_pFramebuffer = nullptr;

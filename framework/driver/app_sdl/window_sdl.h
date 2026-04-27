@@ -39,7 +39,7 @@ public:
 	// Returns the drawable size of the window
 	virtual ivec2 GetDrawableSize() const override;
 	// Returns the GPU rendering context or nullptr if not created
-	virtual FGpuContext* GetGpuContext() override { return m_pGpuContext;  }
+	virtual FGpuContext* GetGpuContext() override { return m_pGpuContext; }
 	// Returns native OS window handle
 	virtual void* GetOSHandle() override;
 	// Returns true if window have mouse focus

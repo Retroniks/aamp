@@ -13,7 +13,7 @@
 // Function:	FGpuSampler_OpenGL
 // Description:	N/A
 // ----------------------------------------------------------------
-FGpuSampler_OpenGL::FGpuSampler_OpenGL(FGpuContext_OpenGL* pContext, const FGpuSamplerDesc& Desc) : m_pContext(pContext), m_Desc(Desc)
+FGpuSampler_OpenGL::FGpuSampler_OpenGL(FGpuContext_OpenGL* pContext, const FGpuSamplerDesc& Desc) : m_Desc(Desc), m_pContext(pContext)
 {
 }
 

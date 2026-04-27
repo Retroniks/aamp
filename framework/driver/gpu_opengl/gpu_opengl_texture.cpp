@@ -38,8 +38,15 @@ FGpuTexture_OpenGL::FGpuTexture_OpenGL(FGpuContext_OpenGL* pContext, const FGpuT
 		else
 			nBytes = MipWidth * MipHeight * BytesPerPixel;
 
-		m_aInitialData[i] = new uint8 [nBytes];
-		FMemory::Copy(m_aInitialData[i], Desc.m_aData[i], nBytes);
+		if (Desc.m_bFreeData)
+		{
+			m_aInitialData[i] = const_cast<uint8*>(static_cast<const uint8*>(Desc.m_aData[i]));
+		}
+		else
+		{
+			m_aInitialData[i] = new uint8 [nBytes];
+			FMemory::Copy(m_aInitialData[i], Desc.m_aData[i], nBytes);
+		}
 	}
 }
 

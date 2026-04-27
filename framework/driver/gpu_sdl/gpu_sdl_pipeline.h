@@ -28,7 +28,7 @@ public:
 	void Destroy();
 
 	// Get or create a graphics pipeline matching the specified render state, geometry layout and target formats
-	SDL_GPUGraphicsPipeline* GetOrCreate(const FGpuAttrib* pAttrib, const FGpuGeometry* pGeometry, const FGpuShader_SDL* pShader, SDL_GPUTextureFormat ColorFormat, SDL_GPUTextureFormat DepthFormat);
+	SDL_GPUGraphicsPipeline* GetOrCreate(const FGpuAttrib* pAttrib, const FGpuGeometry* pGeometry, const FGpuShader_SDL* pShader, const SDL_GPUTextureFormat* pColorFormats, int nColorFormats, SDL_GPUTextureFormat DepthFormat);
 	// Get or create a graphics pipeline from a pipeline descriptor (used for precompilation)
 	SDL_GPUGraphicsPipeline* GetOrCreate(const FGpuPipelineDesc& Desc, const FGpuShader_SDL* pShader);
 

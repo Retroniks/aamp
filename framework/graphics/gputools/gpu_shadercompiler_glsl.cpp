@@ -68,9 +68,12 @@ static EShLanguage GetGlslangStage(FGpuShaderStage Stage)
 {
 	switch (Stage)
 	{
-	case FGpuShaderStage::VERTEX:	return EShLangVertex;
-	case FGpuShaderStage::FRAGMENT:	return EShLangFragment;
-	case FGpuShaderStage::COMPUTE:	return EShLangCompute;
+		case FGpuShaderStage::VERTEX:
+			return EShLangVertex;
+		case FGpuShaderStage::FRAGMENT:
+			return EShLangFragment;
+		case FGpuShaderStage::COMPUTE:
+			return EShLangCompute;
 	}
 
 	F_BREAKPOINT;
@@ -121,7 +124,7 @@ FGpuShaderCompiler::FGpuShaderCompiler()
 		"#endif\n"
 		"#define F_VERTEX_ID gl_VertexID\n"
 		"#define F_INSTANCE_ID gl_InstanceID\n"
-		"#define F_TO_NATIVE_TC(tc) vec2((tc).x, 1.0 - (tc).y)\n"
+		"#define F_FRAMEBUFFER_UV(tc) vec2((tc).x, 1.0 - (tc).y)\n"
 		+ AttribHeader;
 
 	m_HeaderVulkan = 
@@ -132,7 +135,8 @@ FGpuShaderCompiler::FGpuShaderCompiler()
 		"#define F_VERTEX_ID gl_VertexIndex\n"
 		"#define F_INSTANCE_ID gl_InstanceIndex\n"
 		"#define F_STORAGE_RO(index, Name) layout(std430, set=0, binding=index) readonly buffer Name\n"
-		"#define F_TO_NATIVE_TC(tc) (tc)\n"
+		"#define F_FRAMEBUFFER_UV(tc) (tc)\n"
+		"#define F_SUPPORTS_HARDWARE_PCF\n"
 		+ AttribHeader;
 }
 
@@ -261,7 +265,7 @@ bool FGpuShaderCompiler::CompileShaderSource_GLSL_Vulkan(const FGpuShaderSource&
 			{
 				const auto& Block = Program.getUniformBlock(i);
 				if (Block.stages & (1 << GLStage))
-					rReflection.m_nUniformBuffers++;
+					rReflection.m_nUniformBuffers = FMax(rReflection.m_nUniformBuffers, uint32(Block.getBinding() + 1));
 			}
 
 			// Count SSBOs referenced by this stage
@@ -287,7 +291,6 @@ bool FGpuShaderCompiler::CompileShaderSource_GLSL_Vulkan(const FGpuShaderSource&
 				{
 					const glslang::TSampler& Sampler = pType->getSampler();
 					const int ElementCount = pType->isArray() ? pType->getCumulativeArraySize() : 1;
-
 					if (Sampler.isImage())
 						rReflection.m_nStorageTextures += ElementCount;
 					else

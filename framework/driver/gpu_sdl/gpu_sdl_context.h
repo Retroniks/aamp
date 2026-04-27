@@ -18,10 +18,10 @@
 #include "gpu_sdl_pipeline.h"
 #include "gpu_sdl_transfer.h"
 
-class FGpuTexture_SDL;
 class FGpuBuffer_SDL;
 class FGpuTransferBuffer_SDL;
 class FGpuSampler_SDL;
+class FGpuTexture_SDL;
 class FGpuFramebuffer;
 
 // ----------------------------------------------------------------
@@ -67,8 +67,9 @@ public:
 	virtual void SetSwapInterval(FGpuSwapInterval Interval) override;
 
 	virtual ivec2 GetBackbufferSize() const override final { return m_BackbufferSize; }
-	virtual FGpuVendor GetVendor() const override final { return m_Vendor; }
+	virtual const FGpuInfo& GetInfo() const override final { return m_Info; }
 	virtual const FGpuCapabilities& GetCapabilities() const override final { return m_Capabilities; }
+	virtual const FGpuTransforms& GetTransforms() const override final { return m_Transforms; }
 	virtual const FGpuContextStats& GetStatistics() const override final { static FGpuContextStats Stat{}; return Stat; }
 	virtual uint64 GetLastSubmittedID() const override final { return m_LastSubmittedID; }
 	virtual uint64 GetLastCompletedID() const override final { return m_LastCompletedID; }
@@ -80,8 +81,10 @@ public:
 
 private:
 	void DetectVendor();
+	void DispatchCommands(SDL_GPUCommandBuffer*, SDL_GPURenderPass*&, uint64&, const FGpuCommand* const*, int);
 	void RenderGeometry(SDL_GPURenderPass*, SDL_GPUCommandBuffer*, const FGpuCommand_Geometry*);
 	void PollCompletedSubmissions();
+	FGpuSampler_SDL* GetResolvedSampler(const FGpuAttrib* pAttrib, int iBinding);
 
 private:
 	FString m_DriverName;
@@ -89,20 +92,21 @@ private:
 	SDL_Window* m_pSDLWindow = nullptr;
 	SDL_GPUDevice* m_pSDLDevice = nullptr;
 
-	FGpuVendor m_Vendor = F_GPU_VENDOR_UNKNOWN;
+	FGpuInfo m_Info;
 	FGpuCapabilities m_Capabilities;
+	FGpuTransforms m_Transforms;
 	FUniquePtr<FGpuShaderRegistry_SDL> m_ShaderRegistry;
 	FGpuPipelineCache_SDL m_PipelineCache;
 	FGpuComputePipelineCache_SDL m_ComputePipelineCache;
 	FGpuResourceDeleteQueue m_DeleteQueue;
 	FArray<LPendingSubmission> m_PendingSubmissions;
 
-	SDL_GPUTextureFormat m_ActiveColorFormat = SDL_GPU_TEXTUREFORMAT_INVALID;
+	SDL_GPUTextureFormat m_aActiveColorFormats[F_GPU_MAX_COLOR_ATTACHMENTS] = {};
+	int m_nActiveColorAttachments = 0;
 	SDL_GPUTextureFormat m_ActiveDepthFormat = SDL_GPU_TEXTUREFORMAT_INVALID;
 
 	ivec2 m_BackbufferSize = { 0, 0 };
 	int m_BeginRenderCount = 0;
-	int m_DispatchDepth = 0;
 
 	uint64 m_LastSubmittedID = 0;
 	uint64 m_LastCompletedID = 0;

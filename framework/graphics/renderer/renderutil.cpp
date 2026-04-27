@@ -28,20 +28,18 @@ struct UShaderConstants_GaussianBlur
 // ----------------------------------------------------------------
 FRenderUtil::FRenderUtil(FGpuContext* pGpuContext)
 {
-	m_pContext = pGpuContext;
-
 	// Create unit quad geometry
 	{
-		static uint16 pI[4] = { 0, 1, 3, 2 };
-		static vec3 pV[4] = { vec3(0, 1, 0), vec3(0, 0, 0), vec3(1, 0, 0), vec3(1, 1, 0) };
+		const uint16 pI[4] = { 0, 1, 3, 2 };
+		const vec3 pV[4] = { vec3(0, 1, 0), vec3(0, 0, 0), vec3(1, 0, 0), vec3(1, 1, 0) };
 
 		FGpuBuffer* pIB = pGpuContext->CreateBuffer({F_GPU_BUFFER_USAGE_INDEX, F_GPU_USAGE_STATIC, 4*2, pI});
 		FGpuBuffer* pVB = pGpuContext->CreateBuffer({F_GPU_BUFFER_USAGE_VERTEX, F_GPU_USAGE_STATIC, 4*sizeof(vec3), pV});
 
-	m_UnitQuadGeometry = FUniquePtr<FGpuGeometry>(new FGpuGeometry);
-	m_UnitQuadGeometry->Create(F_GPU_PRIMITIVE_TRIANGLE_STRIP, pVB, pIB, true, sizeof(vec3), 0, 4);
-	m_UnitQuadGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_POSITION, 0, 3);
-}
+		m_UnitQuadGeometry = FUniquePtr<FGpuGeometry>(new FGpuGeometry);
+		m_UnitQuadGeometry->Create(F_GPU_PRIMITIVE_TRIANGLE_STRIP, pVB, pIB, true, sizeof(vec3), 0, 4);
+		m_UnitQuadGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_POSITION, 0, 3);
+	}
 
 	m_TextureBiasMat = mat4::ConstructTranslation(vec3(0.5f, 0.5f, 0.5f));
 	m_TextureBiasMat.Scale(vec3(0.5f, 0.5f, 0.5f));
@@ -111,7 +109,7 @@ void FRenderUtil::GaussianBlur(FRenderContext* pRC, int iPass, FGpuFramebuffer* 
 		FGpuAttrib* pAttrib = pRC->AllocAttrib();
 		pAttrib->SetZTest(F_GPU_TEST_ALWAYS);
 		pAttrib->SetZWrite(false);
-		pAttrib->SetTexture(0, pFramebuffer->GetColorAttachment(0), m_pContext->GetBuiltinSampler(F_GPU_SAMPLER_BILINEAR));
+		pAttrib->SetTexture(0, pFramebuffer->GetColorAttachment(0), F_GPU_SAMPLER_BILINEAR_CLAMP);
 		pAttrib->SetShader("postprocess_gaussianblur13x13", 0);
 		pAttrib->SetShaderConstants(0, pParams, sizeof(*pParams));
 
@@ -125,7 +123,7 @@ void FRenderUtil::GaussianBlur(FRenderContext* pRC, int iPass, FGpuFramebuffer* 
 		FGpuAttrib* pAttrib = pRC->AllocAttrib();
 		pAttrib->SetZTest(F_GPU_TEST_ALWAYS);
 		pAttrib->SetZWrite(false);
-		pAttrib->SetTexture(0, pTempFramebuffer->GetColorAttachment(0), m_pContext->GetBuiltinSampler(F_GPU_SAMPLER_BILINEAR));
+		pAttrib->SetTexture(0, pTempFramebuffer->GetColorAttachment(0), F_GPU_SAMPLER_BILINEAR_CLAMP);
 		pAttrib->SetShader("postprocess_gaussianblur13x13", 1);
 		pAttrib->SetShaderConstants(0, pParams, sizeof(*pParams));
 

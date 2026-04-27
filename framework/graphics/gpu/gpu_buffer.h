@@ -23,6 +23,8 @@ struct FGpuBufferDesc
 	size_t m_Size = 0;
 	// Optional initialization data
 	const void* m_pData = nullptr;
+	// If true, the GPU context takes ownership of the data and will free using delete[]
+	bool m_bFreeData = false;
 };
 
 // ----------------------------------------------------------------

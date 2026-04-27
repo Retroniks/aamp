@@ -9,6 +9,7 @@
 #include <SDL3/SDL.h>
 #include <framework/base/container/array.h>
 #include <framework/base/container/uniquearray.h>
+#include <framework/base/concurrency/mutex.h>
 #include <framework/graphics/gpu/gpu_transfer.h>
 
 class FGpuBuffer;
@@ -45,6 +46,7 @@ public:
 	void FlushQueuedUploads(SDL_GPUCommandBuffer* pSDLCommandBuffer);
 
 private:
+	FMutex m_Mutex;
 	SDL_GPUDevice* m_pSDLDevice;
 	FArray<LQueuedBufferUpload> m_QueuedBufferUploads;
 	FUniqueArray<FGpuTexture_SDL*> m_PendingTextureUploads;

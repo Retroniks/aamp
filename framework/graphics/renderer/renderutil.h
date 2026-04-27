@@ -61,5 +61,4 @@ private:
 	mat4 m_TextureBiasFlipYMat;
 	mat4 m_UnitOrthoProjectionMat;
 	FUniquePtr<FGpuGeometry> m_UnitQuadGeometry;
-	FGpuContext* m_pContext;
 };

@@ -31,6 +31,8 @@ void FGpuTransferManager_OpenGL::UploadBufferData(FGpuBuffer* pDest, const void*
 	Upload.m_Size = Size;
 	Upload.m_Offset = ResolvedOffset;
 	Upload.m_bCycle = bCycleGpuBuffer;
+
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 	m_QueuedBufferUploads.PushBack(Upload);
 }
 
@@ -61,6 +63,8 @@ void FGpuTransferManager_OpenGL::UploadTextureData(FGpuTexture* pDest, const voi
 	Upload.m_Height = 0;
 	Upload.m_MipLevel = MipLevel;
 	Upload.m_Layer = Layer;
+
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 	m_QueuedTextureUploads.PushBack(Upload);
 }
 
@@ -80,7 +84,7 @@ void FGpuTransferManager_OpenGL::UploadTextureSubData(FGpuTexture* pDest, const 
 	const int RowBytes = Width * BytesPerPixel;
 	const int nBytes = RowBytes * Height;
 
-	void* pDataCopy = FMemory::Alloc(nBytes);
+	void* pDataCopy = new uint8 [nBytes];
 	const uint8* pSrcRow = static_cast<const uint8*>(pData);
 	uint8* pDstRow = static_cast<uint8*>(pDataCopy);
 
@@ -100,6 +104,8 @@ void FGpuTransferManager_OpenGL::UploadTextureSubData(FGpuTexture* pDest, const 
 	Upload.m_Height = Height;
 	Upload.m_MipLevel = MipLevel;
 	Upload.m_Layer = Layer;
+
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 	m_QueuedTextureUploads.PushBack(Upload);
 }
 
@@ -109,16 +115,23 @@ void FGpuTransferManager_OpenGL::UploadTextureSubData(FGpuTexture* pDest, const 
 // ----------------------------------------------------------------
 void FGpuTransferManager_OpenGL::FlushQueuedUploads()
 {
-	for (const LQueuedBufferUpload& Upload : m_QueuedBufferUploads)
+	FArray<LQueuedBufferUpload> LocalBuffers;
+	FArray<LQueuedTextureUpload> LocalTextures;
+	{
+		F_CRITICAL_SECTION_SCOPE(m_Mutex);
+		FSwap(LocalBuffers, m_QueuedBufferUploads);
+		FSwap(LocalTextures, m_QueuedTextureUploads);
+	}
+
+	for (const LQueuedBufferUpload& Upload : LocalBuffers)
 	{
 		if (Upload.m_bCycle)
 			Upload.m_pDest->Orphan();
 
 		Upload.m_pDest->Update(Upload.m_pData, Upload.m_Offset, Upload.m_Size);
 	}
-	m_QueuedBufferUploads.Clear();
 
-	for (const LQueuedTextureUpload& Upload : m_QueuedTextureUploads)
+	for (const LQueuedTextureUpload& Upload : LocalTextures)
 	{
 		Upload.m_pDest->Realize();
 
@@ -127,7 +140,6 @@ void FGpuTransferManager_OpenGL::FlushQueuedUploads()
 		else
 			Upload.m_pDest->UpdateSubData(Upload.m_pData, Upload.m_X, Upload.m_Y, Upload.m_Width, Upload.m_Height, Upload.m_MipLevel, Upload.m_Layer);
 
-		FMemory::Free(Upload.m_pData);
+		delete[] static_cast<uint8*>(Upload.m_pData);
 	}
-	m_QueuedTextureUploads.Clear();
 }

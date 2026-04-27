@@ -91,6 +91,17 @@ void FGpuAttrib::SetTexture(int iBinding, const FGpuTexture* pTexture, const FGp
 }
 
 // ----------------------------------------------------------------
+// Function:	SetTexture
+// Description:	N/A
+// ----------------------------------------------------------------
+void FGpuAttrib::SetTexture(int iBinding, const FGpuTexture* pTexture, FGpuBuiltinSampler Sampler)
+{
+	F_ASSERT(iBinding >= 0 && iBinding < F_GPU_MAX_TEXTURE_BINDINGS);
+	m_pTextures[iBinding] = const_cast<FGpuTexture*>(pTexture);
+	m_pSamplers[iBinding] = reinterpret_cast<FGpuSampler*>((uintptr(Sampler) << 1) | 1);
+}
+
+// ----------------------------------------------------------------
 // Function:	SetStorageBuffer
 // Description:	N/A
 // ----------------------------------------------------------------

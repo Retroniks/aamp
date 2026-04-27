@@ -295,7 +295,7 @@ public:
 		m_GpuThread.Wait();
 	}
 
-	void RenderCube(FRenderContext* pRC, FGpuContext* pContext, int32 Priority, const mat4& ModelMat, const FGpuTexture* pTexture, FGpuBuiltinSampler Sampler, const vec3& LightDir)
+	void RenderCube(FRenderContext* pRC, int32 Priority, const mat4& ModelMat, const FGpuTexture* pTexture, FGpuBuiltinSampler Sampler, const vec3& LightDir)
 	{
 		LConstants* pConstants = pRC->Alloc<LConstants>();
 		pConstants->m_ViewProjectionMat = pRC->GetViewProjectionTransform();
@@ -317,7 +317,7 @@ public:
 		pAttrib->SetShaderConstants(0, pConstants, sizeof(LConstants));
 		pAttrib->SetFaceCull(F_GPU_CULL_BACK);
 		pAttrib->SetZTest(F_GPU_TEST_LESS);
-		pAttrib->SetTexture(0, pTexture, pContext->GetBuiltinSampler(Sampler));
+		pAttrib->SetTexture(0, pTexture, Sampler);
 
 		pRC->RenderGeometry(0, Priority, pAttrib, pGeometry);
 	}
@@ -339,19 +339,18 @@ public:
 		pRC->PushViewTransform(FVectorMath::ConstructLookAtMatrix(CameraPos, CameraForward, vec3(0.0f, 1.0f, 0.0f)));
 
 		const vec3 LightDir = vec3::Normalize(vec3(0.5f, 0.8f, 0.3f));
-		FGpuContext* pContext = rInstance.m_Window->GetGpuContext();
 
 		// Static brick cube with cubemap reflections
 		{
 			const mat4 ModelMat = mat4::ConstructTranslation(vec3(-1.0f, 0.0f, 0.0f));
-			RenderCubeWithReflection(pRC, pContext, 1, ModelMat, rInstance.m_BrickTexture, rInstance.m_CubemapTexture, LightDir, CameraPos);
+			RenderCubeWithReflection(pRC, 1, ModelMat, rInstance.m_BrickTexture, rInstance.m_CubemapTexture, LightDir, CameraPos);
 		}
 
 		// Smaller static plasma cube
 		{
 			mat4 ModelMat = mat4::ConstructScaling(vec3(0.6f, 0.6f, 0.6f));
 			ModelMat = mat4::ConstructTranslation(vec3(1.5f, 0.0f, 0.0f)) * ModelMat;
-			RenderCube(pRC, pContext, 2, ModelMat, rInstance.m_PlasmaTexture, F_GPU_SAMPLER_NEAREST_REPEAT, LightDir);
+			RenderCube(pRC, 2, ModelMat, rInstance.m_PlasmaTexture, F_GPU_SAMPLER_NEAREST, LightDir);
 		}
 
 		pRC->PopViewTransform();
@@ -394,7 +393,7 @@ public:
 		pAttrib->SetShaderConstants(0, pParams, sizeof(LParams));
 
 		FGpuBuffer* pBufs[] = { rInstance.m_IndirectBuffer.GetPtr() };
-		pRC->DispatchCompute(0, pAttrib, pBufs, 1, 1);
+		pRC->DispatchCompute(0, pAttrib, pBufs, 1, 1, 1, 1);
 	}
 
 	void DrawIndirectTriangles(LWindowInstance& rInstance, FRenderContext* pRC)
@@ -408,7 +407,7 @@ public:
 		pAttrib->SetZWrite(false);
 		pAttrib->SetFaceCull(F_GPU_CULL_NONE);
 
-		pRC->RenderGeometryIndirect(0, 5, pAttrib, pGeometry, rInstance.m_IndirectBuffer, 1);
+		pRC->RenderGeometryIndirect(0, 5, pAttrib, pGeometry, rInstance.m_IndirectBuffer, 1, 0);
 	}
 
 	// Feature A: draw 25 instances of a small triangle using F_INSTANCE_ID for grid layout
@@ -423,7 +422,7 @@ public:
 		pAttrib->SetZWrite(false);
 		pAttrib->SetFaceCull(F_GPU_CULL_NONE);
 
-		pRC->RenderGeometry(0, 6, pAttrib, pGeometry, 25);
+		pRC->RenderGeometryInstanced(0, 6, pAttrib, pGeometry, 25, 0);
 	}
 
 	// Feature C: draw 16 instances driven by per-instance data in a storage buffer
@@ -442,7 +441,7 @@ public:
 		pAttrib->SetFaceCull(F_GPU_CULL_NONE);
 		pAttrib->SetStorageBuffer(0, rInstance.m_InstanceDataBuffer);
 
-		pRC->RenderGeometry(0, 7, pAttrib, pGeometry, 16);
+		pRC->RenderGeometryInstanced(0, 7, pAttrib, pGeometry, 16, 0);
 	}
 
 	void RenderBlit(LWindowInstance& rInstance)
@@ -452,7 +451,7 @@ public:
 		FGpuAttrib* pAttrib = pRC->AllocAttrib();
 		pAttrib->SetShader("testbed_blit");
 		pAttrib->SetVertexAttribUsageMask(F_GPU_VATTRIB_BIT_POSITION);
-		pAttrib->SetTexture(0, rInstance.m_SceneFramebuffer->GetColorAttachment(0), rInstance.m_Window->GetGpuContext()->GetBuiltinSampler(F_GPU_SAMPLER_NEAREST));
+		pAttrib->SetTexture(0, rInstance.m_SceneFramebuffer->GetColorAttachment(0), F_GPU_SAMPLER_NEAREST_CLAMP);
 		pAttrib->SetZTest(F_GPU_TEST_ALWAYS);
 		pAttrib->SetZWrite(false);
 		pAttrib->SetFaceCull(F_GPU_CULL_NONE);
@@ -536,7 +535,7 @@ public:
 		vec4 m_TexParams;	// x = texture array frame index
 	};
 
-	void RenderCubeWithReflection(FRenderContext* pRC, FGpuContext* pContext, int32 Priority, const mat4& ModelMat, const FGpuTexture* pDiffuse, const FGpuTexture* pCubemap, const vec3& LightDir, const vec3& CameraPos)
+	void RenderCubeWithReflection(FRenderContext* pRC, int32 Priority, const mat4& ModelMat, const FGpuTexture* pDiffuse, const FGpuTexture* pCubemap, const vec3& LightDir, const vec3& CameraPos)
 	{
 		LCubemapConstants* pConstants = pRC->Alloc<LCubemapConstants>();
 		pConstants->m_ViewProjectionMat = pRC->GetViewProjectionTransform();
@@ -563,8 +562,8 @@ public:
 		pAttrib->SetShaderConstants(0, pConstants, sizeof(LCubemapConstants));
 		pAttrib->SetFaceCull(F_GPU_CULL_BACK);
 		pAttrib->SetZTest(F_GPU_TEST_LESS);
-		pAttrib->SetTexture(0, pDiffuse, pContext->GetBuiltinSampler(F_GPU_SAMPLER_BILINEAR));
-		pAttrib->SetTexture(1, pCubemap, pContext->GetBuiltinSampler(F_GPU_SAMPLER_BILINEAR));
+		pAttrib->SetTexture(0, pDiffuse, F_GPU_SAMPLER_BILINEAR_CLAMP);
+		pAttrib->SetTexture(1, pCubemap, F_GPU_SAMPLER_BILINEAR_CLAMP);
 
 		pRC->RenderGeometry(0, Priority, pAttrib, pGeometry);
 	}

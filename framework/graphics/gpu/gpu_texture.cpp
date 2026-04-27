@@ -20,7 +20,7 @@ static void* PackBitmapsAtMip(const FArrayView<const FBitmap>& Bitmaps, int MipL
 	if (MipLevel == 0)
 	{
 		const int FaceSize = Bitmaps[0].GetDataSize();
-		uint8* pData = (uint8*)FMemory::Alloc(FaceSize * nBitmaps);
+		uint8* pData = new uint8 [FaceSize * nBitmaps];
 
 		for (int i = 0; i < nBitmaps; i++)
 			FMemory::Copy(pData + i * FaceSize, Bitmaps[i].GetDataPtr(), FaceSize);
@@ -33,7 +33,7 @@ static void* PackBitmapsAtMip(const FArrayView<const FBitmap>& Bitmaps, int MipL
 		Bitmaps[0].GenerateMipmap(MipBitmap, MipLevel);
 
 		const int FaceSize = MipBitmap.GetDataSize();
-		uint8* pData = (uint8*)FMemory::Alloc(FaceSize * nBitmaps);
+		uint8* pData = new uint8 [FaceSize * nBitmaps];
 		FMemory::Copy(pData, MipBitmap.GetDataPtr(), FaceSize);
 
 		for (int i = 1; i < nBitmaps; i++)
@@ -65,19 +65,6 @@ static FGpuTextureFormat TranslateBitmapFormat(const FBitmap& Bitmap)
 	}
 
 	return F_GPU_TEXTURE_FORMAT_RGBA8;
-}
-
-// ----------------------------------------------------------------
-// Function:	~FGpuTextureDesc
-// Description:	N/A
-// ----------------------------------------------------------------
-FGpuTextureDesc::~FGpuTextureDesc()
-{
-	if (m_bFreeData)
-	{
-		for (int i = 0; i < F_GPU_MAX_MIP_LEVELS; i++)
-			FMemory::Free(const_cast<void*>(m_aData[i]));
-	}
 }
 
 // ----------------------------------------------------------------

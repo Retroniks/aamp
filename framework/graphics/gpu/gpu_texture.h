@@ -20,9 +20,6 @@ template <typename> class FArrayView;
 // ----------------------------------------------------------------
 struct FGpuTextureDesc
 {
-	FGpuTextureDesc() = default;
-	~FGpuTextureDesc();
-
 	// Utility function to load from bitmap, bTemporaryBitmap means the bitmap data will be copied otherwise referenced
 	bool LoadBitmap(const FBitmap& Bitmap, bool bGenerateMips, bool bTemporaryBitmap = true);
 	// Utility function to load from bitmap file

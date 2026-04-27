@@ -7,8 +7,10 @@
 #pragma once
 
 #include <framework/base/math/vec2.h>
+#include <framework/base/math/mat4.h>
 #include <framework/base/types/uniqueptr.h>
 #include <framework/base/container/array.h>
+#include <framework/base/container/string.h>
 #include <framework/app/window.h>
 #include <framework/driver/devicedriver.h>
 #include "gpu_types.h"
@@ -26,6 +28,42 @@ class FGpuTransferBuffer;
 class FGpuTexture;
 struct FGpuTextureDesc;
 struct FGpuSamplerDesc;
+
+// ----------------------------------------------------------------
+// Struct:		FGpuInfo
+// Description:	N/A
+// ----------------------------------------------------------------
+struct FGpuInfo
+{
+	FGpuVendor m_Vendor = F_GPU_VENDOR_UNKNOWN;									// GPU vendor
+	FString m_DriverName;														// Driver name
+};
+
+// ----------------------------------------------------------------
+// Struct:		FGpuCapabilities
+// Description:	N/A
+// ----------------------------------------------------------------
+struct FGpuCapabilities
+{
+	int m_AlignmentIndexBuffer = 0;												// All index buffers must be aligned to this value
+	int m_AlignmentVertexBuffer = 0;											// All vertex buffers must be aligned to this value
+	int m_AlignmentStorageBuffer = 0;											// All storage buffers must be aligned to this value
+	int m_AlignmentConstantBuffer = 0;											// All constant buffers must be aligned to this value
+
+	bool m_bSupportsStorageBuffer = false;										// Supports shader storage buffers
+	bool m_bSupportsComputeShader = false;										// Supports compute shaders
+	bool m_bSupportsHardwarePCF = false;										// Supports hardware shadow map PCF
+};
+
+// ----------------------------------------------------------------
+// Struct:		FGpuTransforms
+// Description:	Mapping from universal coordinate spaces to native
+// ----------------------------------------------------------------
+struct FGpuTransforms
+{
+	mat4 m_NativeClipSpaceTransform = mat4::ConstructIdentity();				// Transforms universal clip space to native
+	mat4 m_ShadowBiasTransform = mat4::ConstructIdentity();						// Maps clip-space NDC to shadow map UV/Z
+};
 
 // ----------------------------------------------------------------
 // Class:		FGpuCommandBufferDesc
@@ -121,10 +159,12 @@ public:
 
 	// Returns the dimensions of the backbuffer
 	virtual ivec2 GetBackbufferSize() const pure;
-	// Returns the backend vendor
-	virtual FGpuVendor GetVendor() const pure;
-	// Returns capabilites
+	// Returns context information
+	virtual const FGpuInfo& GetInfo() const pure;
+	// Returns context capabilites
 	virtual const FGpuCapabilities& GetCapabilities() const pure;
+	// Returns transforms from universal coordinate spaces to native
+	virtual const FGpuTransforms& GetTransforms() const pure;
 	// Returns statistics
 	virtual const FGpuContextStats& GetStatistics() const pure;
 	// Returns the monotonic submission counter (incremented once per Dispatch)

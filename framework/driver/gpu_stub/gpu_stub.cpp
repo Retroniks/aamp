@@ -87,8 +87,9 @@ public:
 	virtual void OnWindowResize(FWindow*) override final { }
 
 	virtual ivec2 GetBackbufferSize() const override final { return ivec2(1280, 720); }
-	virtual FGpuVendor GetVendor() const override final { return F_GPU_VENDOR_UNKNOWN; };
+	virtual const FGpuInfo& GetInfo() const override final { static FGpuInfo Info{}; return Info; }
 	virtual const FGpuCapabilities& GetCapabilities() const override final { static FGpuCapabilities Caps{}; return Caps; }
+	virtual const FGpuTransforms& GetTransforms() const override final { static FGpuTransforms Transforms{}; return Transforms; }
 	virtual const FGpuContextStats& GetStatistics() const override final { static FGpuContextStats Stat{}; return Stat; }
 	virtual uint64 GetLastSubmittedID() const override final { return 0; }
 	virtual uint64 GetLastCompletedID() const override final { return 0; }

@@ -625,7 +625,7 @@ void* FBitmap::DuplicateData() const
 	if (IsValid())
 	{
 		const int DataSize = GetDataSize();
-		void* pData = FMemory::Alloc(DataSize);
+		uint8* pData = new uint8 [DataSize];
 		FMemory::Copy(pData, m_pData, DataSize);
 		return pData;
 	}

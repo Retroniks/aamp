@@ -37,6 +37,9 @@ public:
 	void SetShaderConstants(int iBinding, const void* pData, uint32 Size);
 	// Set texture and sampler at specified binding slot
 	void SetTexture(int iBinding, const FGpuTexture*, const FGpuSampler*);
+	// Set texture with a builtin sampler at specified binding slot
+	void SetTexture(int iBinding, const FGpuTexture*, FGpuBuiltinSampler Sampler);
+
 	// Set storage buffer at specified binding slot (read-only in vertex/fragment shaders)
 	void SetStorageBuffer(int iBinding, FGpuBuffer* pBuffer);
 	// Sets depth-test mode
@@ -77,6 +80,11 @@ public:
 	void Enable(FGpuAttributeFlag Flag) { m_Flags |= Flag; }
 	// Disable flag
 	void Disable(FGpuAttributeFlag Flag) { m_Flags &= ~Flag; }
+
+	// Returns true if the sampler pointer is a builtin sampler index
+	static bool IsBuiltinSamplerEnum(const FGpuSampler* p) { return uintptr(p) & 1; }
+	// Extracts the builtin sampler enum from a sentinel pointer
+	static FGpuBuiltinSampler GetBuiltinSamplerEnum(const FGpuSampler* p) { return FGpuBuiltinSampler(uintptr(p) >> 1); }
 
 public:
 	FGpuShaderConstants m_ShaderConstants[F_GPU_MAX_CONSTANT_BINDINGS];

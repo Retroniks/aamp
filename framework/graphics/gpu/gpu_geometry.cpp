@@ -25,6 +25,22 @@ FGpuGeometry::FGpuGeometry()
 }
 
 // ----------------------------------------------------------------
+// Function:	FGpuGeometry
+// Description:	N/A
+// ----------------------------------------------------------------
+FGpuGeometry::FGpuGeometry(const FGpuGeometry& Other)
+	: m_Primitive(Other.m_Primitive)
+	, m_pIB(Other.m_pIB)
+	, m_pVB(Other.m_pVB)
+	, m_iFirst(Other.m_iFirst)
+	, m_nCount(Other.m_nCount)
+	, m_Stride(Other.m_Stride)
+	, m_bFreeBuffers(false)
+{
+	FMemory::Copy(m_VertexAttribs, Other.m_VertexAttribs, sizeof(m_VertexAttribs));
+}
+
+// ----------------------------------------------------------------
 // Function:	~FGpuGeometry
 // Description:	N/A
 // ----------------------------------------------------------------
