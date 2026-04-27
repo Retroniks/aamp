@@ -43,7 +43,7 @@ public:
 	// Copies the content of another set structure
 	F_INLINE void operator = (const FUniqueArray<T, TArray>& Other) { m_Array = Other.m_Array; }
 	// Moves the content from another set structure
-	F_INLINE void operator = (FUniqueArray<T, TArray>&& Other) { FMove(m_Array, Other.m_Array); }
+	F_INLINE void operator = (FUniqueArray<T, TArray>&& Other) { m_Array = FMove(Other.m_Array); }
 	// Compares this array with the other array
 	F_INLINE bool operator == (const FUniqueArray<T, TArray>& Other) const { return m_Array == Other.m_Array; }
 
