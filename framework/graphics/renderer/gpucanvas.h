@@ -76,7 +76,7 @@ public:
 
 	void Render(FRenderContext*, int iPass, int BasePriority);
 
-	virtual void NewLayer(int Priority) override;
+	virtual void NewLayer() override;
 
 	virtual void PushColor(const FColor32&) override;
 	virtual void PopColor() override;

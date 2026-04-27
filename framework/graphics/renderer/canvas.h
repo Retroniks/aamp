@@ -32,7 +32,7 @@ public:
 	virtual ~FCanvas() { }
 
 	// Creating a new layer means that no previous draw calls will be reused
-	virtual void NewLayer(int Priority = 0) pure;
+	virtual void NewLayer() pure;
 
 	// Push color multiplied with the top of the stack
 	virtual void PushColor(const FColor32&) pure;

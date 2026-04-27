@@ -57,9 +57,8 @@ FGpuCanvas::~FGpuCanvas()
 // Function:	NewLayer
 // Description:	N/A
 // ----------------------------------------------------------------
-void FGpuCanvas::NewLayer(int /*Priority*/)
+void FGpuCanvas::NewLayer()
 {
-	// TODO: Priority
 	++m_CurrentLayer;
 }
 
@@ -238,10 +237,7 @@ void FGpuCanvas::Render(FRenderContext* pRC, int iPass, int BasePriority)
 	for (int iBatch = 0; iBatch < m_nBatches; iBatch++)
 	{
 		LBatch& rBatch = m_Batches[iBatch];
-		//const int Priority = BasePriority + iBatch;
-		const int Priority = BasePriority + rBatch.m_Layer;
-
-		RenderBatch(pRC, iPass, &rBatch, pVB, pVBTiled, Priority);
+		RenderBatch(pRC, iPass, &rBatch, pVB, pVBTiled, BasePriority + iBatch);
 	}
 
 	m_Vertices.Clear();
@@ -454,9 +450,8 @@ void FGpuCanvas::RenderBatch(FRenderContext* pRC, int iPass, LBatch* pBatch, FGp
 	}
 	else if (BatchType == BATCHTYPE_QUAD_TILED)
 	{
-		// Uses LVertexTiled (16 bytes) in a separate VB — includes the UV rect for geometry-shader-free tiling
 		pGeometry->Create(F_GPU_PRIMITIVE_TRIANGLE_LIST, pVBTiled, pIB, false, sizeof(LVertexTiled), 0, nIndices);
-		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_POSITION,  0, 2, F_GPU_DATATYPE_INT16);
+		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_POSITION, 0, 2, F_GPU_DATATYPE_INT16);
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_TEXCOORD0, 4, 2, F_GPU_DATATYPE_UINT16);
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_TEXCOORD1, 8, 4, F_GPU_DATATYPE_UINT16);
 
