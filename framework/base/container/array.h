@@ -106,7 +106,7 @@ public:
 	// Returns the number of values in the array
 	F_INLINE int GetNum() const { return m_Num; }
 	// Returns the size in bytes
-	F_INLINE int GetByteSize() const { return m_Num * sizeof(T); }
+	F_INLINE size_t GetByteSize() const { return size_t(m_Num) * sizeof(T); }
 	// Returns the number of values this array currently can hold
 	F_INLINE int GetCapacity() const { return m_Capacity; }
 	// Returns true if this array is empty
