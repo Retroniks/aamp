@@ -198,21 +198,32 @@ bool FPropertyUtil::WriteINI(const FString& Filename, const FPropertyMapStringKe
 	if (!File.IsReady())
 		return false;
 
+	bool bNeedsSeparator = false;
+
 	// Save root properties
 	for (auto It = Properties.GetIterator(); It.IsValid(); ++It)
-		WriteProperty(File, It);
+	{
+		if (It->IsProperty())
+		{
+			bNeedsSeparator = true;
+			WriteProperty(File, It);
+		}
+	}
 
 	// Save containers
 	for (auto It = Properties.GetIterator(); It.IsValid(); ++It)
 	{
 		if (It->IsMap())
 		{
+			if (bNeedsSeparator)
+				FStreamUtil::WriteNewLine(File);
+			else
+				bNeedsSeparator = true;
+
 			FStreamUtil::WriteLine(File, "[" + It.GetKey() + "]");
 
 			for (auto PropertyIt = It->GetMap().GetIterator(); PropertyIt.IsValid(); ++PropertyIt)
 				WriteProperty(File, PropertyIt);
-
-			FStreamUtil::WriteNewLine(File);
 		}
 	}
 
