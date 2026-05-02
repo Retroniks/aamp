@@ -86,7 +86,10 @@ bool FTypeFace::Load(FReader& rReader)
 // ----------------------------------------------------------------
 FSharedPtr<FFont> FTypeFace::GetFont(int Size, FFontHinting Hinting) const
 {
-	return FSharedPtr<FFont>(new FFont(GetThis(), Size, Hinting));
+	if (m_pPrivateData)
+		return FSharedPtr<FFont>(new FFont(GetThis(), Size, Hinting));
+	else
+		return FSharedPtr<FFont>();
 }
 
 // ----------------------------------------------------------------
