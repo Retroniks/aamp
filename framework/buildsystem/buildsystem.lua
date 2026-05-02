@@ -559,6 +559,11 @@ function BuildSystem:BuildUnits()
 
 					unit:Patch(settings, target, config)
 					unit:PatchLocal(settings, target, config)
+
+					for global_path,global_unit in pairs(unit_to_build) do
+						global_unit:PatchGlobal(settings, target, config)
+					end
+
 					unit:Build(settings)
 				end
 			end
@@ -663,6 +668,10 @@ function BuildSystem:GatherBuildInfo(target, config, gather_build_commands)
 
 			unit:Patch(settings, target, config)
 			unit:PatchLocal(settings, target, config)
+
+			for global_path,global_unit in pairs(self.units) do
+				global_unit:PatchGlobal(settings, target, config)
+			end
 
 			-- Gather build commands
 			if gather_build_commands then

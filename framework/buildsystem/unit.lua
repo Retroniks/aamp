@@ -52,6 +52,13 @@ local function DefaultPatchLocal(self, settings, target, config)
 end
 
 -- -----------------------------------------------------------------
+-- Function:	DefaultPatchGlobal
+-- Description: N/A
+-- -----------------------------------------------------------------
+local function DefaultPatchGlobal(self, settings, target, config)
+end
+
+-- -----------------------------------------------------------------
 -- Function:	DefaultBuild
 -- Description: N/A
 -- -----------------------------------------------------------------
@@ -202,6 +209,8 @@ function NewUnit(path, automatic)
 		DefaultPatch = DefaultPatch,
 		PatchLocal = DefaultPatchLocal,
 		DefaultPatchLocal = DefaultPatchLocal,
+		PatchGlobal = DefaultPatchGlobal,
+		DefaultPatchGlobal = DefaultPatchGlobal,
 		Build = DefaultBuild,
 		DefaultBuild = DefaultBuild,
 		PostBuild = DefaultPostBuild,
