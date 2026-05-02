@@ -86,7 +86,7 @@ public:
 	using LStorageClass::w;
 
 	// Construct identity quaternion
-	F_INLINE constexpr FQuaternion() : LStorageClass() {  }
+	F_INLINE constexpr FQuaternion() : LStorageClass() {}
 	// Construct a copy of another quaternion
 	F_INLINE constexpr FQuaternion(const FQuaternion<T>& q) : LStorageClass(q) {}
 	// Construct from components

@@ -132,9 +132,9 @@ public:
 	// Assign vector
 	F_INLINE const FVector4<T>& operator = (const FVector4<T>& a) { x = a.x; y = a.y; z = a.z; w = a.w; return *this; }
 	// Access component by index
-	F_INLINE T& operator [] (int i) { F_ASSERT(i >= 0 && i < 4); return *(&x + i);  }
+	F_INLINE T& operator [] (int i) { F_ASSERT(i >= 0 && i < 4); return *(&x + i); }
 	// Access component by index (const)
-	F_INLINE const T& operator [] (int i) const { F_ASSERT(i >= 0 && i < 4); return *(&x + i);  }
+	F_INLINE const T& operator [] (int i) const { F_ASSERT(i >= 0 && i < 4); return *(&x + i); }
 
 	// Constructs a FVector4 representing a point (w = 1)
 	static constexpr FVector4<T> ConstructPoint(const FVector3<T>& v) { return FVector4<T>(v.x, v.y, v.z, T(1)); }

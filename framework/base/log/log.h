@@ -62,7 +62,7 @@ public:
 	FScopeLogger() = delete;
 	FScopeLogger(FScopeLogger&&) = delete;
 	FScopeLogger(const FScopeLogger&) = delete;
-	FScopeLogger(FLogger* pLogger) : m_pLogger(pLogger) { FLog::AddLogger(m_pLogger);  }
+	FScopeLogger(FLogger* pLogger) : m_pLogger(pLogger) { FLog::AddLogger(m_pLogger); }
 	~FScopeLogger() { FLog::RemoveLogger(m_pLogger); }
 
 private:

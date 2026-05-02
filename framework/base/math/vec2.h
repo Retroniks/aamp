@@ -63,9 +63,9 @@ public:
 	// Assign vector
 	F_INLINE const FVector2<T>& operator = (const FVector2<T>& a) { x = a.x; y = a.y; return *this; }
 	// Access component by index
-	F_INLINE T& operator [] (int i) { F_ASSERT(i >= 0 && i < 2); return *(&x + i);  }
+	F_INLINE T& operator [] (int i) { F_ASSERT(i >= 0 && i < 2); return *(&x + i); }
 	// Access component by index (const)
-	F_INLINE  const T& operator [] (int i) const { F_ASSERT(i >= 0 && i < 2); return *(&x + i);  }
+	F_INLINE  const T& operator [] (int i) const { F_ASSERT(i >= 0 && i < 2); return *(&x + i); }
 
 	// Returns the dot product of two vectors
 	static T Dot(const FVector2<T>& a, const FVector2<T>& b);

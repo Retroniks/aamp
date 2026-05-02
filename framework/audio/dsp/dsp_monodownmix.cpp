@@ -118,7 +118,7 @@ static void Process6(float32* pMixBuffer, int nFrames, uint32 nChannelMask, floa
 		const v128 v1 = v128::Mul(v128::Load(&pMixBuffer[iSample + 4]), Mask1);
 		const v128 v2 = v128::Mul(v128::Load(&pMixBuffer[iSample + 8]), Mask2);
 		const v128 ha01 = v128::HAdd(v0, v1);
-		const v128 ha2  = v128::HAdd(v2, v2);
+		const v128 ha2 = v128::HAdd(v2, v2);
 		const v128 ha = v128::HAdd(ha01, ha2);
 		const v128 SumsA = v128::Shuffle1<0, 2, 0, 2>(ha);
 		const v128 SumsB = v128::Shuffle1<2, 3, 2, 3>(ha01);

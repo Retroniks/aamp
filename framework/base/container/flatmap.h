@@ -38,7 +38,7 @@ class FFlatMap
 
 		F_INLINE void operator = (const LKeyValuePair& Other) { m_Key = Other.m_Key; m_Value = Other.m_Value; }
 		F_INLINE void operator = (LKeyValuePair&& rOther) noexcept { m_Key = FMove(rOther.m_Key); m_Value = FMove(rOther.m_Value); }
-		F_INLINE bool operator <  (const LKeyValuePair& Other) const { return m_Key < Other.m_Key; }
+		F_INLINE bool operator < (const LKeyValuePair& Other) const { return m_Key < Other.m_Key; }
 		F_INLINE bool operator == (const LKeyValuePair& Other) const { return m_Key == Other.m_Key; }
 		F_INLINE bool operator != (const LKeyValuePair& Other) const { return m_Key != Other.m_Key; }
 

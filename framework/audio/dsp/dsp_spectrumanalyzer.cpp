@@ -91,10 +91,10 @@ void FMixerDSP_SpectrumAnalyzer::Reset(const FAudioMixInfo& Context)
 
 	for (int i = 0; i < nBars; i++)
 	{
-		const float32 FreqLow  = m_Parameters.m_MinFrequency * FMath::Exp(LogRatio * float32(i)     / float32(nBars));
+		const float32 FreqLow = m_Parameters.m_MinFrequency * FMath::Exp(LogRatio * float32(i) / float32(nBars));
 		const float32 FreqHigh = m_Parameters.m_MinFrequency * FMath::Exp(LogRatio * float32(i + 1) / float32(nBars));
 
-		m_BarBinStart[i] = FClamp(int(FreqLow  / FreqPerBin), 1, MaxBin);
+		m_BarBinStart[i] = FClamp(int(FreqLow / FreqPerBin), 1, MaxBin);
 		m_BarBinEnd[i] = FClamp(int(FreqHigh / FreqPerBin), 1, MaxBin);
 
 		if (m_BarBinEnd[i] < m_BarBinStart[i])
@@ -162,10 +162,10 @@ void FMixerDSP_SpectrumAnalyzer::Compute()
 	// Compute per-call N-step decay: Pow(perSampleDecay, nElapsed) collapses N
 	// sequential envelope steps into one multiply, giving correct timing at any call rate
 	const uint WriteCount = m_SampleBuffer.GetWriteCount();
-	const uint nElapsed   = WriteCount - m_nLastComputeWriteCount;
+	const uint nElapsed = WriteCount - m_nLastComputeWriteCount;
 	m_nLastComputeWriteCount = WriteCount;
 
-	const float32 AttackDecayN  = FMath::Pow(m_AttackDecay,  float32(nElapsed));
+	const float32 AttackDecayN = FMath::Pow(m_AttackDecay, float32(nElapsed));
 	const float32 ReleaseDecayN = FMath::Pow(m_ReleaseDecay, float32(nElapsed));
 
 	// Apply Hann window and expand to complex interleaved format (imaginary = 0)
@@ -173,7 +173,7 @@ void FMixerDSP_SpectrumAnalyzer::Compute()
 	for (int i = FFTSize - 1; i >= 0; i--)
 	{
 		const float32 Sample = m_FFTBuffer[i];
-		m_FFTBuffer[2 * i]     = Sample * m_Window[i];
+		m_FFTBuffer[2 * i] = Sample * m_Window[i];
 		m_FFTBuffer[2 * i + 1] = 0.0f;
 	}
 
@@ -218,7 +218,7 @@ void FMixerDSP_SpectrumAnalyzer::RunFFT(float32* pData) const
 		const int j = m_BitReversal[i];
 		if (i < j)
 		{
-			FSwap(pData[2 * i],     pData[2 * j]);
+			FSwap(pData[2 * i], pData[2 * j]);
 			FSwap(pData[2 * i + 1], pData[2 * j + 1]);
 		}
 	}

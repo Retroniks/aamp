@@ -143,7 +143,7 @@ void FWinding<T>::Split(const FPlane<T>& Plane, FWinding<T>* pFrontWinding, FWin
 
 			const FVector3<T> Edge = m_Vertices[i1] - m_Vertices[i0];
 			const T Numerator = -FVector4<T>::Dot4(ClipPlaneCoff, FVector4<T>(m_Vertices[i0]));
-			const T Denominator =  FVector4<T>::Dot4(ClipPlaneCoff, FVector4<T>(Edge, 0));
+			const T Denominator = FVector4<T>::Dot4(ClipPlaneCoff, FVector4<T>(Edge, 0));
 			const FVector3<T> p = m_Vertices[i0] + Edge * Numerator / Denominator;
 
 			if (pFrontWinding)

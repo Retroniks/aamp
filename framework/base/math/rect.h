@@ -41,7 +41,7 @@ class FRect
 	typedef FVector2<T> LVec2;
 
 public:
-	FRect() { Invalidate();  }
+	FRect() { Invalidate(); }
 	FRect(T Left, T Top, T Right, T Bottom) : m_Left(Left), m_Top(Top), m_Right(Right), m_Bottom(Bottom) { }
 
 	// Construct rect from min and max positions
