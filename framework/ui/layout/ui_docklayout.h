@@ -27,8 +27,18 @@ public:
 		DOCK_UNASSIGNED,
 	};
 
+	// Setup widget
+	virtual bool Setup(const FPropertyMapStringKey&) override;
 	// Arrange children
 	virtual void Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
+	// Paint divider strips
+	virtual void Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
+	// Called when a mouse button is clicked
+	virtual bool OnMouseClick(const FInputState& InputState, int Button) override;
+	// Called when a mouse button is released
+	virtual bool OnMouseRelease(const FInputState& InputState, int Button) override;
+	// Called when the mouse moves
+	virtual bool OnMouseMove(const FInputState& InputState) override;
 	// Adds a child from a declaration
 	virtual void AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyMapStringKey& Properties) override;
 	// Returns all children
@@ -40,8 +50,18 @@ public:
 protected:
 	// Calculates the desired size
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override;
+	// Returns the divider thickness in pixels derived from the brush dimensions
+	int GetDividerThickness(LDock Dock, const FStyleSheet* pStyleSheet) const;
 
 private:
+
 	FArray<LDock> m_ChildrenDock;
 	FArray<FSharedPtr<FWidget>> m_Children;
+	FArray<int> m_ChildrenOverrideSize;
+	FArray<FCanvasRect> m_SeparatorRects;
+	FArray<int> m_ChildrenBasePos;
+
+	bool m_bDraggable = false;
+	bool m_bDragging = false;
+	int m_iDraggingChild = -1;
 };

@@ -37,6 +37,8 @@ protected:
 	virtual int GetDividerExtent() const pure;
 	// Returns the divider thickness in pixels, derived from the brush dimensions
 	virtual int GetDividerThickness(const FStyleSheet* pStyleSheet) const pure;
+	// Returns the brush name to use for painting the divider strip
+	virtual FHashKey GetDividerBrushName(bool bDragging) const pure;
 	// Clamps a raw divider position to the configured min/max and the layout bounds
 	int ClampDividerPosition(int Position, int Extent, int Thickness) const;
 
@@ -103,11 +105,7 @@ void FSplitLayout::SaveUserSettings(FPropertyMapStringKey& rSettings) const
 void FSplitLayout::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect&, int /*PaintFlags*/) const
 {
 	if (m_bDraggable)
-	{
-		const FStyle& Style = pStyleSheet->FindStyle(m_bDragging ? FHashKey("FSPLITLAYOUT.DIVIDER:DRAGGING") : FHashKey("FSPLITLAYOUT.DIVIDER"));
-		if (Style.m_BrushName.IsValidKey())
-			pStyleSheet->PaintBrush(pCanvas, Style.m_BrushName, m_DividerRect);
-	}
+		pStyleSheet->PaintBrush(pCanvas, GetDividerBrushName(m_bDragging), m_DividerRect);
 }
 
 // ----------------------------------------------------------------
@@ -155,6 +153,8 @@ protected:
 	virtual int GetDividerExtent() const override;
 	// Returns the divider thickness in pixels, derived from the brush dimensions
 	virtual int GetDividerThickness(const FStyleSheet* pStyleSheet) const override;
+	// Returns the brush name to use for painting the divider strip
+	virtual FHashKey GetDividerBrushName(bool bDragging) const override;
 };
 
 F_CLASS_REGISTER(FSplitLayoutVertical);
@@ -247,6 +247,7 @@ bool FSplitLayoutVertical::OnMouseClick(const FInputState& InputState, int /*But
 	{
 		m_bDragging = true;
 
+		Repaint();
 		GetUserInterface()->LockFocus(GetThis());
 
 		return true;
@@ -311,11 +312,17 @@ int FSplitLayoutVertical::GetDividerExtent() const
 // ----------------------------------------------------------------
 int FSplitLayoutVertical::GetDividerThickness(const FStyleSheet* pStyleSheet) const
 {
-	const FStyle& Style = pStyleSheet->FindStyle(FHashKey("FSPLITLAYOUT.DIVIDER"));
-	if (Style.m_BrushName.IsValidKey())
-		return FMax(1, pStyleSheet->FindBrush(Style.m_BrushName).GetHeight());
+	const int h = pStyleSheet->FindBrush("SPLITDIVIDER.HORIZONTAL").GetHeight();
+	return h > 0 ? FMax(1, h) : 0;
+}
 
-	return 0;
+// ----------------------------------------------------------------
+// Function:	GetDividerBrushName
+// Description:	N/A
+// ----------------------------------------------------------------
+FHashKey FSplitLayoutVertical::GetDividerBrushName(bool bDragging) const
+{
+	return bDragging ? FHashKey("SPLITDIVIDER.HORIZONTAL.DRAGGING") : FHashKey("SPLITDIVIDER.HORIZONTAL");
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -345,6 +352,8 @@ protected:
 	virtual int GetDividerExtent() const override;
 	// Returns the divider thickness in pixels, derived from the brush dimensions
 	virtual int GetDividerThickness(const FStyleSheet* pStyleSheet) const override;
+	// Returns the brush name to use for painting the divider strip
+	virtual FHashKey GetDividerBrushName(bool bDragging) const override;
 };
 
 F_CLASS_REGISTER(FSplitLayoutHorizontal);
@@ -437,6 +446,7 @@ bool FSplitLayoutHorizontal::OnMouseClick(const FInputState& InputState, int /*B
 	{
 		m_bDragging = true;
 
+		Repaint();
 		GetUserInterface()->LockFocus(GetThis());
 
 		return true;
@@ -502,9 +512,15 @@ int FSplitLayoutHorizontal::GetDividerExtent() const
 // ----------------------------------------------------------------
 int FSplitLayoutHorizontal::GetDividerThickness(const FStyleSheet* pStyleSheet) const
 {
-	const FStyle& Style = pStyleSheet->FindStyle(FHashKey("FSPLITLAYOUT.DIVIDER"));
-	if (Style.m_BrushName.IsValidKey())
-		return FMax(1, pStyleSheet->FindBrush(Style.m_BrushName).GetWidth());
+	const int w = pStyleSheet->FindBrush("SPLITDIVIDER.VERTICAL").GetWidth();
+	return w > 0 ? FMax(1, w) : 0;
+}
 
-	return 0;
+// ----------------------------------------------------------------
+// Function:	GetDividerBrushName
+// Description:	N/A
+// ----------------------------------------------------------------
+FHashKey FSplitLayoutHorizontal::GetDividerBrushName(bool bDragging) const
+{
+	return bDragging ? FHashKey("SPLITDIVIDER.VERTICAL.DRAGGING") : FHashKey("SPLITDIVIDER.VERTICAL");
 }
