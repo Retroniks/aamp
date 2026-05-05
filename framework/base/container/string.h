@@ -197,7 +197,7 @@ template <typename TENUM>
 TENUM FString::ParseEnum(const char** ppTbl, int Base)
 {
 	int Value = Base;
-	FString StrLower = GetLowerCase();
+	const FString StrLower = GetLowerCase();
 
 	while (*ppTbl)
 	{
@@ -220,12 +220,12 @@ template <FConcept::Unsigned TVALUE>
 bool FString::ParseFlags(TVALUE& rValue, const char** ppTbl, int BaseBit)
 {
 	FString FlagStr;
-	FString StrLower = GetLowerCase();
+	const FString StrLower = GetLowerCase();
 
 	for (int iChar = 0; iChar < StrLower.GetLength();)
 	{
 		// Get flag sign
-		char Op = StrLower[iChar++];
+		const char Op = StrLower[iChar++];
 		if (Op != '-' && Op != '+')
 		{
 			F_ASSERT(false);
@@ -236,7 +236,7 @@ bool FString::ParseFlags(TVALUE& rValue, const char** ppTbl, int BaseBit)
 		FlagStr.Clear();
 		while (iChar < StrLower.GetLength() && StrLower[iChar] != '-' && StrLower[iChar] != '+')
 		{
-			char Char = StrLower[iChar++];
+			const char Char = StrLower[iChar++];
 			F_ASSERT_MSG(Char == FStringTools::ToLower(Char), "All flags should be in lower case");
 			FlagStr += Char;
 		}
@@ -254,7 +254,7 @@ bool FString::ParseFlags(TVALUE& rValue, const char** ppTbl, int BaseBit)
 			bool bFlagFound = false;
 			for (int iTbl = 0; ppTbl[iTbl] != nullptr; iTbl++)
 			{
-				int BitValue = 1 << (BaseBit + iTbl);
+				const int BitValue = 1 << (BaseBit + iTbl);
 
 				if (FlagStr == ppTbl[iTbl])
 				{
