@@ -18,6 +18,8 @@
 #	define WINDOW_RESIZE_HACK
 #endif
 
+static SDL_Cursor* g_aCursorCache[int(FSystemCursor::COUNT)] = {};
+
 #if defined WINDOW_RESIZE_HACK
 // ----------------------------------------------------------------
 // Function:	SDLEventFilter
@@ -71,7 +73,46 @@ void FApplication::PlatformInitialize()
 // ----------------------------------------------------------------
 void FApplication::PlatformFinalize()
 {
+	for (int i = 0; i < int(FSystemCursor::COUNT); i++)
+	{
+		if (g_aCursorCache[i])
+			SDL_DestroyCursor(g_aCursorCache[i]);
+	}
+
 	SDL_QuitSubSystem(SDL_INIT_VIDEO);
+}
+
+// ----------------------------------------------------------------
+// Function:	SetCursor
+// Description:	N/A
+// ----------------------------------------------------------------
+void FApplication::SetCursor(FSystemCursor Cursor)
+{
+	if (m_CurrentCursor == Cursor)
+		return;
+
+	m_CurrentCursor = Cursor;
+
+	constexpr SDL_SystemCursor aSDLCursors[int(FSystemCursor::COUNT)] =
+	{
+		SDL_SYSTEM_CURSOR_DEFAULT,
+		SDL_SYSTEM_CURSOR_TEXT,
+		SDL_SYSTEM_CURSOR_CROSSHAIR,
+		SDL_SYSTEM_CURSOR_POINTER,
+		SDL_SYSTEM_CURSOR_NS_RESIZE,
+		SDL_SYSTEM_CURSOR_EW_RESIZE,
+		SDL_SYSTEM_CURSOR_NESW_RESIZE,
+		SDL_SYSTEM_CURSOR_NWSE_RESIZE,
+		SDL_SYSTEM_CURSOR_MOVE,
+		SDL_SYSTEM_CURSOR_WAIT,
+		SDL_SYSTEM_CURSOR_NOT_ALLOWED,
+	};
+
+	const int iCursor = int(Cursor);
+	if (g_aCursorCache[iCursor] == nullptr)
+		g_aCursorCache[iCursor] = SDL_CreateSystemCursor(aSDLCursors[iCursor]);
+
+	SDL_SetCursor(g_aCursorCache[iCursor]);
 }
 
 // ----------------------------------------------------------------

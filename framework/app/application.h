@@ -11,6 +11,7 @@
 #include <framework/base/log/filelogger.h>
 #include <framework/base/system/subsystem.h>
 #include <framework/input/inputdrv.h>
+#include "cursor.h"
 
 class FWindow;
 struct FWindowInfo;
@@ -82,6 +83,11 @@ public:
 	// Returns true if a console window is currently open
 	bool IsConsoleOpen() const { return m_bConsoleOpen; }
 
+	// Set OS mouse cursor
+	void SetCursor(FSystemCursor Cursor);
+	// Returns the current OS mouse cursor
+	FSystemCursor GetCursor() const { return m_CurrentCursor; }
+
 	// Set the maximum frames-per-second we want the application to run at
 	void SetMaxFPS(int FPS);
 	// Returns the step info structure
@@ -107,7 +113,7 @@ private:
 	FFileLogger m_FileLogger;
 	FStepInfo m_StepInfo;
 	FDuration m_DesiredFrameTime;
-
+	FSystemCursor m_CurrentCursor = FSystemCursor::DEFAULT;
 	std::atomic<bool> m_bTerminating = false;
 	bool m_bConsoleOpen = false;
 	int m_ExitCode = 0;
