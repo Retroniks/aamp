@@ -9,9 +9,11 @@
 #include <framework/base/concurrency/mutex.h>
 #include <framework/base/concurrency/threadpool.h>
 #include <framework/graphics/renderer/canvas.h>
+#include <framework/app/cursor.h>
 #include "ui_compoundwidget.h"
 #include "ui_event.h"
 
+class FApplication;
 class FStyleSheet;
 
 // ----------------------------------------------------------------
@@ -38,8 +40,13 @@ public:
 
 	// Removes all widgets
 	void Clear();
-	// Update and paint
-	void UpdateAndPaint(FStyleSheet*, FCanvas*, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo);
+	// Update
+	void Update(FApplication* pApp, FStyleSheet*, FTextProcessor* pTextProcessor, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo);
+	// Paint
+	void Paint(FStyleSheet*, FCanvas*);
+
+	// Request OS mouse cursor for this frame
+	void RequestCursor(FSystemCursor Cursor);
 
 	// Handle and dispatch input events
 	void HandleInputEvent(const FInputState&, const FInputEvent&);
@@ -100,11 +107,6 @@ public:
 	FThreadId GetThreadId() const { return m_ThreadId; }
 
 private:
-	// Update
-	void Update(FStyleSheet*, FTextProcessor* pTextProcessor, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo);
-	// Paint
-	void Paint(FStyleSheet*, FCanvas*, const FCanvasRect& Viewport);
-
 	// Update widgets
 	void UpdateRecursively(FStyleSheet*, FWidget*, const FStepInfo&);
 	// Arrange widgets recursively
@@ -155,7 +157,7 @@ private:
 	FArray<LDirtyRect> m_DirtyRects;
 	// Queued events from other threads
 	FArray<LQueuedWidgetEvent> m_QueuedWidgetEvents;
-	// Mutex for the queue aboive
+	// Mutex for widget event queue
 	FMutex m_QueuedWidgetEventsMutex;
 	// Focused widget
 	FWeakPtr<FWidget> m_FocusedWidget;
@@ -177,6 +179,8 @@ private:
 	FSharedPtr<FCompoundWidget> m_RootWidget;
 	// User settings
 	FPropertyMapStringKey m_UserSettings;
+	// Viewport
+	FCanvasRect m_Viewport;
 	// Thread pool for async events
 	FThreadPool m_ThreadPool;
 	// Lock for thread safe handling of widgets
@@ -189,6 +193,8 @@ private:
 	int m_DirtyRectFrameCounter;
 	// Double click timer
 	fp32 m_DoubleClickTimer;
+	// Cursor requested for this frame
+	FSystemCursor m_RequestedCursor;
 	// True if drag and drop should can be started
 	bool m_bCanBeginDrag;
 };

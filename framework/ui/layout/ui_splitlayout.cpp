@@ -5,6 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/input/inputdrv.h>
+#include <framework/app/cursor.h>
 #include <framework/ui/ui_stylesheet.h>
 #include <framework/ui/ui_compoundwidget.h>
 #include <framework/ui/ui.h>
@@ -292,8 +293,12 @@ bool FSplitLayoutVertical::OnMouseMove(const FInputState& InputState)
 			Rearrange();
 		}
 
+		GetUserInterface()->RequestCursor(FSystemCursor::RESIZE_NS);
 		return true;
 	}
+
+	if (m_bDraggable && m_DividerRect.Overlaps(InputState.GetMousePosition()))
+		GetUserInterface()->RequestCursor(FSystemCursor::RESIZE_NS);
 
 	return false;
 }
@@ -491,8 +496,12 @@ bool FSplitLayoutHorizontal::OnMouseMove(const FInputState& InputState)
 			Rearrange();
 		}
 
+		GetUserInterface()->RequestCursor(FSystemCursor::RESIZE_EW);
 		return true;
 	}
+
+	if (m_bDraggable && m_DividerRect.Overlaps(InputState.GetMousePosition()))
+		GetUserInterface()->RequestCursor(FSystemCursor::RESIZE_EW);
 
 	return false;
 }

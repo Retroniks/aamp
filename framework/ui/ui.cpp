@@ -11,6 +11,7 @@
 #include <framework/base/cpu/numericlimits.h>
 #include <framework/base/container/propertyutil.h>
 #include <framework/input/inputdrv.h>
+#include <framework/app/application.h>
 #include "widget/ui_selectablewidget.h" // TODO: Promote FSelectableWidget to outside widgets/?
 #include "ui_compoundwidget.h"
 #include "ui_stylesheet.h"
@@ -50,6 +51,7 @@ FUserInterface::FUserInterface() : m_ThreadPool("UI Event", UI_THREAD_POOL_SIZE)
 	m_DirtyRectFrameCounter = 0;
 	m_DoubleClickTimer = 0.0f;
 	m_bCanBeginDrag = false;
+	m_RequestedCursor = FSystemCursor::DEFAULT;
 
 	RepaintAll();
 }
@@ -78,24 +80,14 @@ void FUserInterface::Clear()
 }
 
 // ----------------------------------------------------------------
-// Function:	UpdateAndPaint
-// Description:	N/A
-// ----------------------------------------------------------------
-void FUserInterface::UpdateAndPaint(FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo)
-{
-	F_CRITICAL_SECTION_SCOPE(m_Mutex);
-
-	Update(pStyleSheet, &pCanvas->GetTextProcessor(), Viewport, InputState, StepInfo);
-	Paint(pStyleSheet, pCanvas, Viewport);
-}
-
-// ----------------------------------------------------------------
 // Function:	Update
 // Description:	N/A
 // ----------------------------------------------------------------
-void FUserInterface::Update(FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo)
+void FUserInterface::Update(FApplication* pApp, FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo)
 {
 	F_PROFILER_SCOPE();
+
+	m_Viewport = Viewport;
 
 	// Decrease double click timer
 	if (m_DoubleClickTimer > 0.0f)
@@ -153,10 +145,15 @@ void FUserInterface::Update(FStyleSheet* pStyleSheet, FTextProcessor* pTextProce
 		{
 			m_MousePosition = MousePosition;
 
+			m_RequestedCursor = FSystemCursor::DEFAULT;
+
 			// OnDrag and OnDrop
 			HandleDrag(InputState, pStyleSheet);
 			// OnMouseMove
 			HandleMouseMove(InputState);
+
+			if (pApp)
+				pApp->SetCursor(m_RequestedCursor);
 		}
 	}
 }
@@ -165,7 +162,7 @@ void FUserInterface::Update(FStyleSheet* pStyleSheet, FTextProcessor* pTextProce
 // Function:	Paint
 // Description:	N/A
 // ----------------------------------------------------------------
-void FUserInterface::Paint(FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Viewport)
+void FUserInterface::Paint(FStyleSheet* pStyleSheet, FCanvas* pCanvas)
 {
 	if (!m_RootWidget)
 		return;
@@ -194,7 +191,7 @@ void FUserInterface::Paint(FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 	}
 
 	// Push viewports
-	pCanvas->PushViewport(Viewport);
+	pCanvas->PushViewport(m_Viewport);
 	pCanvas->PushViewport(CombinedDirtyRect);
 
 	// Paint arranged widgets
@@ -223,6 +220,15 @@ void FUserInterface::Paint(FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 
 	pCanvas->PopViewport();
 	pCanvas->PopViewport();
+}
+
+// ----------------------------------------------------------------
+// Function:	RequestCursor
+// Description:	N/A
+// ----------------------------------------------------------------
+void FUserInterface::RequestCursor(FSystemCursor Cursor)
+{
+	m_RequestedCursor = Cursor;
 }
 
 // ----------------------------------------------------------------

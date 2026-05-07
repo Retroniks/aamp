@@ -6,6 +6,7 @@
 
 #include "ui_docklayout.h"
 #include <framework/input/inputdrv.h>
+#include <framework/app/cursor.h>
 #include <framework/ui/ui_stylesheet.h>
 #include <framework/ui/ui.h>
 
@@ -241,15 +242,19 @@ bool FDockLayout::OnMouseMove(const FInputState& InputState)
 		{
 			case DOCK_TOP:
 				NewSize = MousePosition.y - m_ChildrenBasePos[iDraggingChild];
+				GetUserInterface()->RequestCursor(FSystemCursor::RESIZE_NS);
 				break;
 			case DOCK_LEFT:
 				NewSize = MousePosition.x - m_ChildrenBasePos[iDraggingChild];
+				GetUserInterface()->RequestCursor(FSystemCursor::RESIZE_EW);
 				break;
 			case DOCK_BOTTOM:
 				NewSize = m_ChildrenBasePos[iDraggingChild] - MousePosition.y;
+				GetUserInterface()->RequestCursor(FSystemCursor::RESIZE_NS);
 				break;
 			case DOCK_RIGHT:
 				NewSize = m_ChildrenBasePos[iDraggingChild] - MousePosition.x;
+				GetUserInterface()->RequestCursor(FSystemCursor::RESIZE_EW);
 				break;
 			default:
 				return false;
@@ -261,6 +266,24 @@ bool FDockLayout::OnMouseMove(const FInputState& InputState)
 		{
 			m_ChildrenOverrideSize[iDraggingChild] = NewSize;
 			Rearrange();
+		}
+	}
+	else if (m_bDraggable)
+	{
+		const ivec2 MousePosition = InputState.GetMousePosition();
+		const int nChildren = m_Children.GetNum();
+
+		for (int i = 0; i < nChildren; i++)
+		{
+			if (m_ChildrenDock[i] == DOCK_FILL)
+				continue;
+
+			if (m_SeparatorRects[i].Overlaps(MousePosition))
+			{
+				const bool bVertical = m_ChildrenDock[i] == DOCK_TOP || m_ChildrenDock[i] == DOCK_BOTTOM;
+				GetUserInterface()->RequestCursor(bVertical ? FSystemCursor::RESIZE_NS : FSystemCursor::RESIZE_EW);
+				break;
+			}
 		}
 	}
 
