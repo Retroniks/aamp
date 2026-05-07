@@ -7,6 +7,7 @@
 #pragma once
 
 #include <framework/base/types/uniqueptr.h>
+#include <framework/base/types/color.h>
 #include <framework/base/container/array.h>
 #include <framework/base/container/staticstring.h>
 #include <framework/base/concurrency/mutex.h>
@@ -15,7 +16,6 @@
 #include <framework/base/memory/allocator_linear.h>
 #include "viewport.h"
 
-class FColor128f;
 class FGpuAttrib;
 class FGpuBuffer;
 class FGpuThread;

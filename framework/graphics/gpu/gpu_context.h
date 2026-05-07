@@ -185,6 +185,7 @@ public:
 protected:
 	void DestroyBuiltinSamplers();
 	static void SortCommandBuffer(FGpuCommandBufferDesc&);
+	static void LogBeginEndRenderMismatch(const FGpuCommand* const* ppCommands, int nCommands, int iCommand);
 
 protected:
 	FGpuSwapInterval m_SwapInterval = FGpuSwapInterval::VSYNC;

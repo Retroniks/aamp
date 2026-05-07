@@ -270,7 +270,8 @@ void FGpuContext_OpenGL::Dispatch(FGpuCommandBufferDesc& Buffer)
 			}
 			case F_GPU_COMMAND_RENDER_GEOMETRY:
 			{
-				F_ASSERT_MSG(m_BeginRenderCount > 0, "Mismatching begin/end render commands");
+				if (m_BeginRenderCount <= 0)
+					LogBeginEndRenderMismatch(Buffer.m_ppCommands, Buffer.m_nCommands, i);
 				const FGpuCommand_Geometry* pCommandData = (FGpuCommand_Geometry*)pCommand;
 				InsertMemoryBarrier(pCommandData->m_BarrierFlags);
 				RenderGeometry(pCommandData);
@@ -278,7 +279,8 @@ void FGpuContext_OpenGL::Dispatch(FGpuCommandBufferDesc& Buffer)
 			}
 			case F_GPU_COMMAND_END_RENDER:
 			{
-				F_ASSERT_MSG(m_BeginRenderCount > 0, "Mismatching begin/end render commands");
+				if (m_BeginRenderCount <= 0)
+					LogBeginEndRenderMismatch(Buffer.m_ppCommands, Buffer.m_nCommands, i);
 				if (--m_BeginRenderCount == 0 && m_pFramebuffer == nullptr)
 					PageFlip();
 				break;

@@ -366,7 +366,8 @@ void FGpuContext_SDL::DispatchCommands(SDL_GPUCommandBuffer* pSDLCommandBuffer, 
 			}
 			case F_GPU_COMMAND_RENDER_GEOMETRY:
 			{
-				F_ASSERT_MSG(m_BeginRenderCount > 0, "Mismatching begin/end render commands");
+				if (m_BeginRenderCount <= 0)
+					LogBeginEndRenderMismatch(ppCommands, nCommands, iCommand);
 
 				if (pSDLRenderPass)
 				{
@@ -377,7 +378,8 @@ void FGpuContext_SDL::DispatchCommands(SDL_GPUCommandBuffer* pSDLCommandBuffer, 
 			}
 			case F_GPU_COMMAND_END_RENDER:
 			{
-				F_ASSERT_MSG(m_BeginRenderCount > 0, "Mismatching begin/end render commands");
+				if (m_BeginRenderCount <= 0)
+					LogBeginEndRenderMismatch(ppCommands, nCommands, iCommand);
 
 				if (pSDLRenderPass)
 				{

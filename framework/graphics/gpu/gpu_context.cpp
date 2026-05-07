@@ -136,3 +136,83 @@ void FGpuContext::SortCommandBuffer(FGpuCommandBufferDesc& rCommandBuffer)
 		SortCommandRange(rCommandBuffer.m_ppCommands, iSegmentStart, rCommandBuffer.m_nCommands);
 	}
 }
+
+// ----------------------------------------------------------------
+// Function:	LogBeginEndRenderMismatch
+// Description:	Log a command buffer dump and break when a command is encountered without a matching begin-render
+// ----------------------------------------------------------------
+void FGpuContext::LogBeginEndRenderMismatch(const FGpuCommand* const* ppCommands, int nCommands, int iCommand)
+{
+	// Translate command type to a readable name
+	const auto GetCommandTypeName = [](FGpuCommandType Type) -> const char*
+	{
+		switch (Type)
+		{
+			case F_GPU_COMMAND_CHAIN:
+				return "CHAIN";
+			case F_GPU_COMMAND_BEGIN_RENDER:
+				return "BEGIN_RENDER";
+			case F_GPU_COMMAND_RENDER_GEOMETRY:
+				return "RENDER_GEOMETRY";
+			case F_GPU_COMMAND_END_RENDER:
+				return "END_RENDER";
+			case F_GPU_COMMAND_COPY_BUFFER:
+				return "COPY_BUFFER";
+			case F_GPU_COMMAND_DISPATCH_COMPUTE:
+				return "DISPATCH_COMPUTE";
+			default:
+				return "UNKNOWN";
+		}
+	};
+
+	// Compute width needed to align all indices
+	int IndexWidth = 1;
+	for (int n = nCommands - 1; n >= 10; n /= 10)
+		IndexWidth++;
+
+	// Dump every command in the buffer
+	FLog::Print("Command buffer dump (%d commands):\n", nCommands);
+
+	for (int i = 0; i < nCommands; i++)
+	{
+		const FGpuCommand* pCmd = ppCommands[i];
+		const bool bError = i == iCommand;
+
+		switch (pCmd->m_Type)
+		{
+			case F_GPU_COMMAND_CHAIN:
+			{
+				const FGpuCommand_Chain* p = static_cast<const FGpuCommand_Chain*>(pCmd);
+				FLog::Print(" [%*d] CHAIN  nCommands=%d%s\n", IndexWidth, i, int(p->m_nCommands), bError ? "  <-- ERROR" : "");
+				break;
+			}
+			case F_GPU_COMMAND_BEGIN_RENDER:
+			{
+				const FGpuCommand_BeginRender* p = static_cast<const FGpuCommand_BeginRender*>(pCmd);
+				const uint8 Flags = p->m_ClearFlags;
+				FLog::Print(" [%*d] BEGIN_RENDER  fb=%p  clear=%s%s%s%s\n",
+					IndexWidth,
+					i,
+					static_cast<const void*>(p->m_pFramebuffer),
+					Flags & F_GPU_CLEAR_COLOR   ? "color "   : "",
+					Flags & F_GPU_CLEAR_DEPTH   ? "depth "   : "",
+					Flags & F_GPU_CLEAR_STENCIL ? "stencil " : "",
+					bError ? " <-- ERROR" : "");
+				break;
+			}
+			case F_GPU_COMMAND_RENDER_GEOMETRY:
+			{
+				const FGpuCommand_Geometry* p = static_cast<const FGpuCommand_Geometry*>(pCmd);
+				FLog::Print(" [%*d] RENDER_GEOMETRY  geo=%p%s\n", IndexWidth, i, static_cast<const void*>(p->m_pGeometry), bError ? "  <-- ERROR" : "");
+				break;
+			}
+			default:
+			{
+				FLog::Print(" [%*d] %s%s\n", IndexWidth, i, GetCommandTypeName(pCmd->m_Type), bError ? "  <-- ERROR" : "");
+				break;
+			}
+		}
+	}
+
+	FLog::FatalError("[GpuDrv] Mismatching begin/end render commands: %s at index %d has no preceding BEGIN_RENDER", GetCommandTypeName(ppCommands[iCommand]->m_Type), iCommand);
+}
