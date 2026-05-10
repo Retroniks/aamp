@@ -277,12 +277,14 @@ void FTextProcessor::BuildTextEditGeometry(LTextEditState& rState, const FFontMe
 	// Caret
 	if (pTextEditParams->m_bPaintCaret && pTextEditParams->m_CaretPosition == PenPosition)
 	{
+		constexpr int CaretShrink = 1;
+
 		rTextGeometry.Expand(1);
 		LTextGeometry& rCaretGeometry = rTextGeometry.GetLast();
 
 		rCaretGeometry.m_Type = GEOMETRY_CARET;
-		rCaretGeometry.m_Min = FVector2<int16>(int16(LeftPenX + 0), int16(PenY - FontMetrics.m_VisualAscender - 2));
-		rCaretGeometry.m_Max = FVector2<int16>(int16(LeftPenX + 1), int16(PenY - FontMetrics.m_Descender));
+		rCaretGeometry.m_Min = FVector2<int16>(int16(LeftPenX + 0), int16(PenY - FontMetrics.m_Ascender + CaretShrink));
+		rCaretGeometry.m_Max = FVector2<int16>(int16(LeftPenX + 1), int16(PenY - FontMetrics.m_Descender - CaretShrink));
 	}
 
 	// Selection
@@ -304,13 +306,15 @@ void FTextProcessor::BuildTextEditGeometry(LTextEditState& rState, const FFontMe
 		}
 		else if (rState.m_SelectionState == SELECTION_STARTED && (PenPosition == SelectionEnd || bLineBreak))
 		{
+			constexpr int SelectionShrink = 1;
+
 			// Stop selection
 			rTextGeometry.Expand(1);
 			LTextGeometry& rSelectionGeometry = rTextGeometry.GetLast();
 
 			rSelectionGeometry.m_Type = GEOMETRY_SELECTION;
-			rSelectionGeometry.m_Min = FVector2<int16>(int16(rState.m_SelectionStartX), int16(PenY - FontMetrics.m_VisualAscender - 2));
-			rSelectionGeometry.m_Max = FVector2<int16>(int16(LeftPenX), int16(PenY - FontMetrics.m_Descender));
+			rSelectionGeometry.m_Min = FVector2<int16>(int16(rState.m_SelectionStartX), int16(PenY - FontMetrics.m_Ascender + SelectionShrink));
+			rSelectionGeometry.m_Max = FVector2<int16>(int16(LeftPenX), int16(PenY - FontMetrics.m_Descender - SelectionShrink));
 
 			// If this is a line break continue selection on next line
 			if (bLineBreak && SelectionEnd > PenPosition + 1)
