@@ -200,7 +200,7 @@ FRenderContext::FRenderContext()
 FRenderContext::FRenderContext(const FRenderContext& RC)
 {
 	// Manual copy constructor since std::atomic deletes the default
-	m_ViewMatStack = RC.m_ViewMatStack;
+	m_ViewTransformStack = RC.m_ViewTransformStack;
 	m_ViewportStack = RC.m_ViewportStack;
 	for (int i = 0; i < F_RENDERCONTEXT_MAX_PASSES; i++)
 		m_BeginStack[i] = RC.m_BeginStack[i];
@@ -209,12 +209,12 @@ FRenderContext::FRenderContext(const FRenderContext& RC)
 	m_pSharedData = RC.m_pSharedData;
 
 	m_ViewFrustum = RC.m_ViewFrustum;
-	m_ViewMatInverse = RC.m_ViewMatInverse;
-	m_ViewProjMat = RC.m_ViewProjMat;
+	m_ViewTransformInverse = RC.m_ViewTransformInverse;
+	m_ViewProjectionTransform = RC.m_ViewProjectionTransform;
 	m_NativeClipSpaceTransform = RC.m_NativeClipSpaceTransform;
 
-	m_ViewMatInverse_bDirty = RC.m_ViewMatInverse_bDirty;
-	m_ViewProjMat_bDirty = RC.m_ViewProjMat_bDirty;
+	m_ViewTransformInverse_bDirty = RC.m_ViewTransformInverse_bDirty;
+	m_ViewProjectionTransform_bDirty = RC.m_ViewProjectionTransform_bDirty;
 	m_ViewFrustum_bDirty = RC.m_ViewFrustum_bDirty;
 
 	m_IncrementalPriority.store(RC.m_IncrementalPriority.load(std::memory_order_relaxed), std::memory_order_relaxed);
@@ -266,13 +266,13 @@ void FRenderContext::DeclarePass(int iPass, const char* pName, int nMaxCommands,
 // ----------------------------------------------------------------
 void FRenderContext::Clear()
 {
-	m_ViewMatStack.Clear();
+	m_ViewTransformStack.Clear();
 	m_ViewportStack.Clear();
 	for (int i = 0; i < F_RENDERCONTEXT_MAX_PASSES; i++)
 		m_BeginStack[i].Clear();
 	m_ViewFrustum_bDirty = true;
-	m_ViewProjMat_bDirty = true;
-	m_ViewMatInverse_bDirty = true;
+	m_ViewProjectionTransform_bDirty = true;
+	m_ViewTransformInverse_bDirty = true;
 	m_IncrementalPriority.store(1, std::memory_order_relaxed);
 
 	if (!m_bFork && m_pSharedData)
@@ -530,11 +530,11 @@ void FRenderContext::DispatchCompute(int iPass, const FGpuAttrib* pAttrib, FGpuB
 // Function:	PushViewTransform
 // Description:	N/A
 // ----------------------------------------------------------------
-void FRenderContext::PushViewTransform(const mat4& ViewMat)
+void FRenderContext::PushViewTransform(const mat4& ViewTransform)
 {
-	m_ViewMatStack.PushBack(ViewMat);
-	m_ViewMatInverse_bDirty = true;
-	m_ViewProjMat_bDirty = true;
+	m_ViewTransformStack.PushBack(ViewTransform);
+	m_ViewTransformInverse_bDirty = true;
+	m_ViewProjectionTransform_bDirty = true;
 	m_ViewFrustum_bDirty = true;
 }
 
@@ -544,9 +544,9 @@ void FRenderContext::PushViewTransform(const mat4& ViewMat)
 // ----------------------------------------------------------------
 void FRenderContext::PopViewTransform()
 {
-	m_ViewMatStack.PopBack();
-	m_ViewMatInverse_bDirty = true;
-	m_ViewProjMat_bDirty = true;
+	m_ViewTransformStack.PopBack();
+	m_ViewTransformInverse_bDirty = true;
+	m_ViewProjectionTransform_bDirty = true;
 	m_ViewFrustum_bDirty = true;
 }
 
@@ -565,7 +565,7 @@ vec3 FRenderContext::GetViewPosition()
 // ----------------------------------------------------------------
 mat4 FRenderContext::GetProjectionTransform()
 {
-	return m_NativeClipSpaceTransform * GetViewport()->GetProjectionMat();
+	return m_NativeClipSpaceTransform * GetViewport()->GetProjectionTransform();
 }
 
 // ----------------------------------------------------------------
@@ -574,7 +574,7 @@ mat4 FRenderContext::GetProjectionTransform()
 // ----------------------------------------------------------------
 const mat4& FRenderContext::GetViewTransform()
 {
-	return m_ViewMatStack.GetLast();
+	return m_ViewTransformStack.GetLast();
 }
 
 // ----------------------------------------------------------------
@@ -583,14 +583,14 @@ const mat4& FRenderContext::GetViewTransform()
 // ----------------------------------------------------------------
 const mat4& FRenderContext::GetViewTransformInverse()
 {
-	if (m_ViewMatInverse_bDirty)
+	if (m_ViewTransformInverse_bDirty)
 	{
-		m_ViewMatInverse = GetViewTransform();
-		m_ViewMatInverse.InverseOrthogonal();
-		m_ViewMatInverse_bDirty = false;
+		m_ViewTransformInverse = GetViewTransform();
+		m_ViewTransformInverse.InverseOrthogonal();
+		m_ViewTransformInverse_bDirty = false;
 	}
 
-	return m_ViewMatInverse;
+	return m_ViewTransformInverse;
 }
 
 // ----------------------------------------------------------------
@@ -599,16 +599,16 @@ const mat4& FRenderContext::GetViewTransformInverse()
 // ----------------------------------------------------------------
 const mat4& FRenderContext::GetViewProjectionTransform()
 {
-	if (m_ViewProjMat_bDirty)
+	if (m_ViewProjectionTransform_bDirty)
 	{
 		const mat4 ProjectionTransform = GetProjectionTransform();
 		const mat4& ViewTransform = GetViewTransform();
 
-		m_ViewProjMat = ProjectionTransform * ViewTransform;
-		m_ViewProjMat_bDirty = false;
+		m_ViewProjectionTransform = ProjectionTransform * ViewTransform;
+		m_ViewProjectionTransform_bDirty = false;
 	}
 
-	return m_ViewProjMat;
+	return m_ViewProjectionTransform;
 }
 
 // ----------------------------------------------------------------
@@ -633,7 +633,7 @@ const FViewFrustum& FRenderContext::GetViewFrustum()
 void FRenderContext::PushViewport(const FViewport& Viewport)
 {
 	m_ViewportStack.PushBack(Viewport);
-	m_ViewProjMat_bDirty = true;
+	m_ViewProjectionTransform_bDirty = true;
 	m_ViewFrustum_bDirty = true;
 }
 
@@ -653,7 +653,7 @@ void FRenderContext::PushViewport(const FViewport* pViewport)
 void FRenderContext::PopViewport()
 {
 	m_ViewportStack.PopBack();
-	m_ViewProjMat_bDirty = true;
+	m_ViewProjectionTransform_bDirty = true;
 }
 
 // ----------------------------------------------------------------

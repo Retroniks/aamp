@@ -115,7 +115,7 @@ void FDebugRenderer::LGeometryArray::Submit(FRenderContext* pRC, int iPass, bool
 		const LEntry& Entry = m_Array[i];
 
 		FGpuShaderConstants_ConstantColor* pCBData = pRC->Alloc<FGpuShaderConstants_ConstantColor>();
-		pCBData->m_ProjMat = pRC->GetViewProjectionTransform() * Entry.m_Transform;
+		pCBData->m_ProjectionTransform = pRC->GetViewProjectionTransform() * Entry.m_Transform;
 		pCBData->m_Color = Entry.m_Color;
 
 		FGpuAttrib* pAttrib = pRC->AllocAttrib();

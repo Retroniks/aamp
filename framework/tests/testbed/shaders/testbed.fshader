@@ -1,8 +1,8 @@
 "Header": ''
 	F_UNIFORM(0, ub0)
 	{
-		mat4 ViewProjectionMat;
-		mat4 ModelMat;
+		mat4 ViewProjectionTransform;
+		mat4 ModelTransform;
 		vec4 LightDir;
 	};
 '',
@@ -17,9 +17,9 @@
 
 	void main()
 	{
-		vec4 WorldPos = ModelMat * vec4(VPosition, 1.0);
-		gl_Position = ViewProjectionMat * WorldPos;
-		WorldNormal = mat3(ModelMat) * VNormal;
+		vec4 WorldPos = ModelTransform * vec4(VPosition, 1.0);
+		gl_Position = ViewProjectionTransform * WorldPos;
+		WorldNormal = mat3(ModelTransform) * VNormal;
 		TexCoord = VTexCoord0;
 	}
 '',

@@ -104,8 +104,8 @@ class FTestApplication : public FApplication, public FWindowCallbacks
 
 	struct LConstants
 	{
-		mat4 m_ViewProjectionMat;
-		mat4 m_ModelMat;
+		mat4 m_ViewProjectionTransform;
+		mat4 m_ModelTransform;
 		vec4 m_LightDir;
 	};
 
@@ -295,11 +295,11 @@ public:
 		m_GpuThread.Wait();
 	}
 
-	void RenderCube(FRenderContext* pRC, int32 Priority, const mat4& ModelMat, const FGpuTexture* pTexture, FGpuBuiltinSampler Sampler, const vec3& LightDir)
+	void RenderCube(FRenderContext* pRC, int32 Priority, const mat4& ModelTransform, const FGpuTexture* pTexture, FGpuBuiltinSampler Sampler, const vec3& LightDir)
 	{
 		LConstants* pConstants = pRC->Alloc<LConstants>();
-		pConstants->m_ViewProjectionMat = pRC->GetViewProjectionTransform();
-		pConstants->m_ModelMat = ModelMat;
+		pConstants->m_ViewProjectionTransform = pRC->GetViewProjectionTransform();
+		pConstants->m_ModelTransform = ModelTransform;
 		pConstants->m_LightDir = vec4(LightDir, 0.0f);
 
 		FGpuBuffer* pVB = pRC->AllocBuffer(F_GPU_BUFFER_USAGE_VERTEX, sizeof(g_aCubeVertices), g_aCubeVertices);
@@ -342,15 +342,15 @@ public:
 
 		// Static brick cube with cubemap reflections
 		{
-			const mat4 ModelMat = mat4::ConstructTranslation(vec3(-1.0f, 0.0f, 0.0f));
-			RenderCubeWithReflection(pRC, 1, ModelMat, rInstance.m_BrickTexture, rInstance.m_CubemapTexture, LightDir, CameraPos);
+			const mat4 ModelTransform = mat4::ConstructTranslation(vec3(-1.0f, 0.0f, 0.0f));
+			RenderCubeWithReflection(pRC, 1, ModelTransform, rInstance.m_BrickTexture, rInstance.m_CubemapTexture, LightDir, CameraPos);
 		}
 
 		// Smaller static plasma cube
 		{
-			mat4 ModelMat = mat4::ConstructScaling(vec3(0.6f, 0.6f, 0.6f));
-			ModelMat = mat4::ConstructTranslation(vec3(1.5f, 0.0f, 0.0f)) * ModelMat;
-			RenderCube(pRC, 2, ModelMat, rInstance.m_PlasmaTexture, F_GPU_SAMPLER_NEAREST, LightDir);
+			mat4 ModelTransform = mat4::ConstructScaling(vec3(0.6f, 0.6f, 0.6f));
+			ModelTransform = mat4::ConstructTranslation(vec3(1.5f, 0.0f, 0.0f)) * ModelTransform;
+			RenderCube(pRC, 2, ModelTransform, rInstance.m_PlasmaTexture, F_GPU_SAMPLER_NEAREST, LightDir);
 		}
 
 		pRC->PopViewTransform();
@@ -528,18 +528,18 @@ public:
 
 	struct LCubemapConstants
 	{
-		mat4 m_ViewProjectionMat;
-		mat4 m_ModelMat;
+		mat4 m_ViewProjectionTransform;
+		mat4 m_ModelTransform;
 		vec4 m_LightDir;
 		vec4 m_CameraPos;
 		vec4 m_TexParams;	// x = texture array frame index
 	};
 
-	void RenderCubeWithReflection(FRenderContext* pRC, int32 Priority, const mat4& ModelMat, const FGpuTexture* pDiffuse, const FGpuTexture* pCubemap, const vec3& LightDir, const vec3& CameraPos)
+	void RenderCubeWithReflection(FRenderContext* pRC, int32 Priority, const mat4& ModelTransform, const FGpuTexture* pDiffuse, const FGpuTexture* pCubemap, const vec3& LightDir, const vec3& CameraPos)
 	{
 		LCubemapConstants* pConstants = pRC->Alloc<LCubemapConstants>();
-		pConstants->m_ViewProjectionMat = pRC->GetViewProjectionTransform();
-		pConstants->m_ModelMat = ModelMat;
+		pConstants->m_ViewProjectionTransform = pRC->GetViewProjectionTransform();
+		pConstants->m_ModelTransform = ModelTransform;
 		pConstants->m_LightDir = vec4(LightDir, 0.0f);
 		pConstants->m_CameraPos = vec4(CameraPos, 0.0f);
 

@@ -14,6 +14,6 @@
 // ----------------------------------------------------------------
 struct FGpuShaderConstants_ConstantColor
 {
-	mat4 m_ProjMat;
+	mat4 m_ProjectionTransform;
 	vec4 m_Color;
 };

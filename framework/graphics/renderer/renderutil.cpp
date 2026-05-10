@@ -41,11 +41,11 @@ FRenderUtil::FRenderUtil(FGpuContext* pGpuContext)
 		m_UnitQuadGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_POSITION, 0, 3);
 	}
 
-	m_TextureBiasMat = mat4::ConstructTranslation(vec3(0.5f, 0.5f, 0.5f));
-	m_TextureBiasMat.Scale(vec3(0.5f, 0.5f, 0.5f));
-	m_TextureBiasFlipYMat = mat4::ConstructTranslation(vec3(0.5f, 0.5f, 0.5f));
-	m_TextureBiasFlipYMat.Scale(vec3(0.5f, -0.5f, 0.5f));
-	m_UnitOrthoProjectionMat = FVectorMath::ConstructOrthographicProjectionMatrix(0, 1, 0, 1, -1, 1);
+	m_TextureBiasTransform = mat4::ConstructTranslation(vec3(0.5f, 0.5f, 0.5f));
+	m_TextureBiasTransform.Scale(vec3(0.5f, 0.5f, 0.5f));
+	m_TextureBiasFlipYTransform = mat4::ConstructTranslation(vec3(0.5f, 0.5f, 0.5f));
+	m_TextureBiasFlipYTransform.Scale(vec3(0.5f, -0.5f, 0.5f));
+	m_UnitOrthoProjectionTransform = FVectorMath::ConstructOrthographicProjectionMatrix(0, 1, 0, 1, -1, 1);
 }
 
 // ----------------------------------------------------------------

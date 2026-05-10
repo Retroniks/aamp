@@ -577,7 +577,7 @@ FGpuShaderConstants_ConstantColor* FGpuCanvas::AllocConstantBuffer(FRenderContex
 
 	FGpuShaderConstants_ConstantColor*& rConstantBuffer = m_ConstantBufferCache.GetLast();
 	rConstantBuffer = pRC->Alloc<FGpuShaderConstants_ConstantColor>();
-	rConstantBuffer->m_ProjMat = pRC->GetProjectionTransform();
+	rConstantBuffer->m_ProjectionTransform = pRC->GetProjectionTransform();
 	rConstantBuffer->m_Color = Color;
 
 	return rConstantBuffer;

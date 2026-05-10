@@ -38,12 +38,12 @@ public:
 	// Apply Gaussian blur on pFramebuffer using another temporary framebuffer
 	void GaussianBlur(FRenderContext*, int iPass, FGpuFramebuffer* pFramebuffer, FGpuFramebuffer* pTempFramebuffer, int MipLevel = 0, int iTempMipmap = 0);
 
-	// Matrix for transforming [-1,1] to [0,1]. Useful in texture projection
-	const mat4& GetTextureBiasMat() const { return m_TextureBiasMat; }
-	// Matrix for transforming [-1,1] to [0,1] with flipped y coordinate. Useful in texture projection
-	const mat4& GetTextureBiasFlipYMat() const { return m_TextureBiasFlipYMat; }
-	// Matrix for transforming [-1,1] to [0,1] with flipped y coordinate. Useful in texture projection
-	const mat4& GetUnitOrthoProjectionMat() const { return m_UnitOrthoProjectionMat; }
+	// Transform for mapping [-1,1] to [0,1]. Useful in texture projection
+	const mat4& GetTextureBiasTransform() const { return m_TextureBiasTransform; }
+	// Transform for mapping [-1,1] to [0,1] with flipped y coordinate. Useful in texture projection
+	const mat4& GetTextureBiasFlipYTransform() const { return m_TextureBiasFlipYTransform; }
+	// Unit orthographic projection transform mapping [0,1] to clip space
+	const mat4& GetUnitOrthoProjectionTransform() const { return m_UnitOrthoProjectionTransform; }
 	// Geometry forming a quad from top left (0,0) to bottom right (1,1)
 	FGpuGeometry* GetUnitQuadGeometry() { return m_UnitQuadGeometry.GetPtr(); }
 
@@ -57,8 +57,8 @@ public:
 	static FGpuGeometry* CreateDynamicBillboard(FRenderContext*, const vec3& Position, fp32 Size, int Flags = 0);
 
 private:
-	mat4 m_TextureBiasMat;
-	mat4 m_TextureBiasFlipYMat;
-	mat4 m_UnitOrthoProjectionMat;
+	mat4 m_TextureBiasTransform;
+	mat4 m_TextureBiasFlipYTransform;
+	mat4 m_UnitOrthoProjectionTransform;
 	FUniquePtr<FGpuGeometry> m_UnitQuadGeometry;
 };

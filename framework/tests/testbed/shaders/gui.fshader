@@ -12,7 +12,7 @@
 "Header": ''
 	F_UNIFORM(0, ub0)
 	{
-		mat4 ProjMat;
+		mat4 ProjectionTransform;
 		vec4 Color;
 	};
 '',
@@ -24,7 +24,7 @@
 
 	void main()
 	{
-		gl_Position = ProjMat * vec4(VPosition, 0, 1);
+		gl_Position = ProjectionTransform * vec4(VPosition, 0, 1);
 		TexCoord = vec2(VTexCoord0);
 	}
 '',

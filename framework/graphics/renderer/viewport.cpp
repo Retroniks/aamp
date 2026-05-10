@@ -47,7 +47,7 @@ void FViewport::SetDefault()
 	m_FarClip = 0.0f;
 	m_NearClip = 0.0f;
 	m_FieldOfView = 0.0f;
-	m_ProjectionMat = mat4::ConstructIdentity();
+	m_ProjectionTransform = mat4::ConstructIdentity();
 	m_ProjectionType = PROJECTION_UNDEFINED;
 
 	SetDimensions(ivec2(100, 100));
@@ -104,7 +104,7 @@ void FViewport::SetPerspectiveProjection(fp32 FieldOfView, fp32 NearClip, fp32 F
 
 	const mat4 P = FVectorMath::ConstructPerspectiveProjectionMatrix(m_FieldOfView, m_AspectRatio, m_NearClip, m_FarClip);
 
-	SetProjectionMatrix(P);
+	SetProjectionTransform(P);
 }
 
 // ----------------------------------------------------------------
@@ -122,9 +122,7 @@ void FViewport::SetOrthographicProjection()
 
 	const mat4 P = FVectorMath::ConstructOrthographicProjectionMatrix(XMin, XMax, YMax, YMin, ZMin, ZMax);
 
-	SetProjectionMatrix(P);
-
-	m_FarClip = ZMax;
+	SetProjectionTransform(P);
 	m_NearClip = ZMin;
 	m_FieldOfView = 0.0f;
 	m_ProjectionType = PROJECTION_ORTHOGRAPHIC;
@@ -134,9 +132,9 @@ void FViewport::SetOrthographicProjection()
 // Function:	SetCustomProjection
 // Description:	N/A
 // ----------------------------------------------------------------
-void FViewport::SetCustomProjection(const mat4& ProjectionMat)
+void FViewport::SetCustomProjection(const mat4& ProjectionTransform)
 {
-	SetProjectionMatrix(ProjectionMat);
+	SetProjectionTransform(ProjectionTransform);
 
 	m_FarClip = 0.0f;
 	m_NearClip = 0.0f;
@@ -145,10 +143,10 @@ void FViewport::SetCustomProjection(const mat4& ProjectionMat)
 }
 
 // ----------------------------------------------------------------
-// Function:	SetProjectionMatrix
+// Function:	SetProjectionTransform
 // Description:	N/A
 // ----------------------------------------------------------------
-void FViewport::SetProjectionMatrix(const mat4& ProjectionMat)
+void FViewport::SetProjectionTransform(const mat4& ProjectionTransform)
 {
-	m_ProjectionMat = ProjectionMat;
+	m_ProjectionTransform = ProjectionTransform;
 }

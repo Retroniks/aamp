@@ -177,7 +177,7 @@ public:
 	const FViewport* GetViewport();
 
 	// Push view transform
-	void PushViewTransform(const mat4& ViewMat);
+	void PushViewTransform(const mat4& ViewTransform);
 	// Pop view transform
 	void PopViewTransform();
 	// Returns the view position
@@ -227,7 +227,7 @@ protected:
 	};
 
 	// Must be 16-byte aligned
-	FArrayInplace<mat4, F_RENDERCONTEXT_MAX_MATRICES> m_ViewMatStack;
+	FArrayInplace<mat4, F_RENDERCONTEXT_MAX_MATRICES> m_ViewTransformStack;
 	FArrayInplace<FViewport, F_RENDERCONTEXT_MAX_VIEWPORTS> m_ViewportStack;
 	FArrayInplace<FBeginRenderState, 4> m_BeginStack[F_RENDERCONTEXT_MAX_PASSES];
 
@@ -238,14 +238,14 @@ protected:
 	FRenderContextSharedData* m_pSharedData = nullptr;
 
 	FViewFrustum m_ViewFrustum;
-	mat4 m_ViewMatInverse;
-	mat4 m_ViewProjMat;
+	mat4 m_ViewTransformInverse;
+	mat4 m_ViewProjectionTransform;
 	mat4 m_NativeClipSpaceTransform;
 
 	std::atomic<int> m_IncrementalPriority = 0;
 
-	bool m_ViewMatInverse_bDirty = false;
-	bool m_ViewProjMat_bDirty = false;
+	bool m_ViewTransformInverse_bDirty = false;
+	bool m_ViewProjectionTransform_bDirty = false;
 	bool m_ViewFrustum_bDirty = false;
 	bool m_bFork = false;
 };

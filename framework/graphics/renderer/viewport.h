@@ -60,15 +60,15 @@ public:
 	fp32 GetAspectRatio() const { return m_AspectRatio;; }
 	// Returns one over aspect ratio
 	fp32 GetAspectRatioRcp() const { return m_AspectRatioRcp; }
-	// Returns current projection matrix
-	const mat4& GetProjectionMat() const { return m_ProjectionMat; }
+	// Returns current projection transform
+	const mat4& GetProjectionTransform() const { return m_ProjectionTransform; }
 
 private:
 	void SetDefault();
-	void SetProjectionMatrix(const mat4& ProjectionMat);
+	void SetProjectionTransform(const mat4& ProjectionTransform);
 
 private:
-	mat4 m_ProjectionMat;
+	mat4 m_ProjectionTransform;
 	ivec2 m_Position;
 	ivec2 m_Dimensions;
 	fp32 m_FieldOfView;
