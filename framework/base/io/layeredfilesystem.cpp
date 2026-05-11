@@ -107,6 +107,21 @@ FUniqueArray<FString> FLayeredFileSystem::Collect(const FString& Pattern)
 	FUniqueArray<FString> Files;
 	FFileCollector FileCollector;
 
+	const FPath PatternPath = FPath::ConstructAuto(Pattern);
+	if (PatternPath.IsAbsolute())
+	{
+		// Absolute path
+		FPath AbsoluteDirectory = PatternPath;
+		AbsoluteDirectory.StripFilename();
+		FileCollector.Collect(AbsoluteDirectory, PatternPath.GetFilename(), true, true);
+
+		const int nFiles = FileCollector.GetNum();
+		for (int i = 0; i < nFiles; i++)
+			Files.Insert(FileCollector.GetFile(i));
+
+		return Files;
+	}
+
 	for (auto& rEntry : m_SearchEntries)
 	{
 		if (rEntry.m_Archive)
