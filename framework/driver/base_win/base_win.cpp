@@ -304,20 +304,20 @@ bool FFileSystem::DirectoryDelete(const FString& Directory)
 // Function:	DirectoryChange
 // Description:	N/A
 // ----------------------------------------------------------------
-void FFileSystem::DirectoryChange(const FString& Path)
+bool FFileSystem::DirectoryChange(const FString& Path)
 {
-	SetCurrentDirectoryA(Path.GetPtr());
+	return SetCurrentDirectoryA(Path.GetPtr()) != 0;
 }
 
 // ----------------------------------------------------------------
 // Function:	DirectoryGetCurrent
 // Description:	N/A
 // ----------------------------------------------------------------
-FString FFileSystem::DirectoryGetCurrent()
+FPath FFileSystem::DirectoryGetCurrent()
 {
 	char aWorkingDirectory[MAX_PATH];
 	GetCurrentDirectoryA(sizeof(aWorkingDirectory), aWorkingDirectory);
-	return aWorkingDirectory;
+	return FPath::ConstructDirectory(aWorkingDirectory);
 }
 
 // ----------------------------------------------------------------

@@ -219,7 +219,7 @@ void FDiskBrowser::ScheduleListingJob()
 			m_CurrentPath.Clear();
 
 		// Resolve a relative path
-		m_CurrentPath = FPath::ConstructDirectory(FFileSystem::DirectoryGetCurrent()) + m_CurrentPath;
+		m_CurrentPath = FFileSystem::DirectoryGetCurrent() + m_CurrentPath;
 		F_VERIFY(SetDriveFromPath());
 	}
 
@@ -478,7 +478,7 @@ FDiskBrowser::LReturnCode FDiskBrowser::OpenHelper(FUserInterface* pUI, const LP
 	m_pUserInterface = pUI;
 
 	if (m_CurrentPath.IsEmpty())
-		m_CurrentPath = FPath::ConstructDirectory(FFileSystem::DirectoryGetCurrent());
+		m_CurrentPath = FFileSystem::DirectoryGetCurrent();
 
 	// Add drives
 	const FArray<FString>& Drives = FFileSystem::EnumerateDrives();

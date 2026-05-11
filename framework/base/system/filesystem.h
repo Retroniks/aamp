@@ -76,9 +76,9 @@ public:
 	// Delete a directory
 	static bool DirectoryDelete(const FString& Directory);
 	// Set current working directory
-	static void DirectoryChange(const FString& Path);
+	static bool DirectoryChange(const FString& Path);
 	// Returns the current working directory
-	static FString DirectoryGetCurrent();
+	static FPath DirectoryGetCurrent();
 
 	// Enumerate drives (C: etc on Windows)
 	static FArray<FString> EnumerateDrives();
