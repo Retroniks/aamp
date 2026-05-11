@@ -1,0 +1,1853 @@
+// ----------------------------------------------------------------
+// File: gpu_vulkan_context.cpp
+//
+// Copyright (C) Marcus Buretorp
+// ----------------------------------------------------------------
+
+#include <SDL3/SDL_vulkan.h>
+#include <framework/base/system/system.h>
+#include <framework/driver/app_sdl/window_sdl.h>
+#include <framework/graphics/gpu/gpu_attribute.h>
+#include <framework/graphics/gpu/gpu_framebuffer.h>
+#include "gpu_vulkan_context.h"
+#include "gpu_vulkan_buffer.h"
+#include "gpu_vulkan_fence.h"
+#include "gpu_vulkan_sampler.h"
+#include "gpu_vulkan_texture.h"
+#include "gpu_vulkan_transfer.h"
+
+F_CLASS_REGISTER_EX(FGpuContext_Vulkan, "VulkanDrv");
+
+// ----------------------------------------------------------------
+// Function:	DebugMessengerCallback
+// Description:	Forward Vulkan validation messages to the log
+// ----------------------------------------------------------------
+static VKAPI_ATTR VkBool32 VKAPI_CALL DebugMessengerCallback(VkDebugUtilsMessageSeverityFlagBitsEXT Severity, VkDebugUtilsMessageTypeFlagsEXT /*MessageType*/, const VkDebugUtilsMessengerCallbackDataEXT* pCallbackData, void* /*pUserData*/)
+{
+	if (Severity >= VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT)
+		FLog::Error("[VulkanDrv] %s", pCallbackData->pMessage);
+	else if (Severity >= VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT)
+		FLog::Warning("[VulkanDrv] %s", pCallbackData->pMessage);
+
+	return VK_FALSE;
+}
+
+// ----------------------------------------------------------------
+// Function:	FGpuContext_Vulkan
+// Description:	N/A
+// ----------------------------------------------------------------
+FGpuContext_Vulkan::FGpuContext_Vulkan()
+{
+}
+
+// ----------------------------------------------------------------
+// Function:	~FGpuContext_Vulkan
+// Description:	N/A
+// ----------------------------------------------------------------
+FGpuContext_Vulkan::~FGpuContext_Vulkan()
+{
+}
+
+// ----------------------------------------------------------------
+// Function:	Create
+// Description:	Create instance, device, swapchain and all driver subsystems
+// ----------------------------------------------------------------
+bool FGpuContext_Vulkan::Create(FWindow* pWindow, const FWindowGpuContextInfo& Info)
+{
+	m_BackbufferSize = pWindow->GetDrawableSize();
+	m_SwapInterval = Info.m_SwapInterval;
+	SDL_Window* pSDLWindow = FSafeCast<FWindow_SDL>(pWindow)->m_pSDLWindow;
+
+	if (!CreateInstance(Info.m_ApplicationName, Info.m_bDebug))
+		return false;
+
+	if (!CreateSurface(pSDLWindow))
+		return false;
+
+	if (!SelectPhysicalDevice())
+		return false;
+
+	if (!CreateDevice(Info.m_bDebug))
+		return false;
+
+	m_MemoryAllocator.Create(m_Device, m_PhysicalDevice);
+
+	if (!CreateSwapchain())
+		return false;
+
+	if (!CreateFrameData())
+		return false;
+
+	// Create timeline semaphore
+	{
+		VkSemaphoreTypeCreateInfo SemaphoreTypeInfo{};
+		SemaphoreTypeInfo.sType = VK_STRUCTURE_TYPE_SEMAPHORE_TYPE_CREATE_INFO;
+		SemaphoreTypeInfo.semaphoreType = VK_SEMAPHORE_TYPE_TIMELINE;
+		SemaphoreTypeInfo.initialValue = 0;
+
+		VkSemaphoreCreateInfo SemaphoreInfo{};
+		SemaphoreInfo.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
+		SemaphoreInfo.pNext = &SemaphoreTypeInfo;
+
+		if (vkCreateSemaphore(m_Device, &SemaphoreInfo, nullptr, &m_TimelineSemaphore) != VK_SUCCESS)
+		{
+			FLog::Error("[VulkanDrv] Failed to create timeline semaphore");
+			return false;
+		}
+	}
+
+	m_ShaderRegistry.Reset(new FGpuShaderRegistry_Vulkan(this));
+	m_PipelineCache.Create(m_Device, m_PhysicalDevice);
+	m_ComputePipelineCache.Create(m_Device, &m_PipelineCache);
+	m_pTransferManager = new FGpuTransferManager_Vulkan(this);
+
+	// Fill in capabilities
+	m_Capabilities.m_bSupportsStorageBuffer = true;
+	m_Capabilities.m_bSupportsComputeShader = true;
+	m_Capabilities.m_bSupportsHardwarePCF = true;
+	m_Capabilities.m_AlignmentConstantBuffer = int(m_MinUniformBufferOffsetAlignment);
+
+	// Clip space: Vulkan NDC Z is [0, 1], same as SDL Vulkan backend
+	m_Transforms.m_NativeClipSpaceTransform = mat4::ConstructIdentity();
+	m_Transforms.m_NativeClipSpaceTransform.SetRow(2, vec4(0.0f, 0.0f, 0.5f, 0.5f));
+	m_Transforms.m_ShadowBiasTransform = mat4::ConstructTranslation(vec3(0.5f, 0.5f, 0.5f));
+	m_Transforms.m_ShadowBiasTransform.Scale(vec3(0.5f, -0.5f, 0.5f));
+
+	// Store Vulkan version in driver string
+	m_Info.m_DriverName = FStringFormat("Vulkan %u.%u", VK_API_VERSION_MAJOR(F_VULKAN_API_VERSION), VK_API_VERSION_MINOR(F_VULKAN_API_VERSION));
+
+	// Set initial swap interval
+	SetSwapInterval(Info.m_SwapInterval);
+
+	// Log info
+	FLog::Info("[VulkanDrv] Initialized %s", m_Info.m_DriverName.GetPtr());
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	CreateInstance
+// Description:	Create VkInstance with SDL extensions and optional validation
+// ----------------------------------------------------------------
+bool FGpuContext_Vulkan::CreateInstance(const FString& ApplicationName, bool bDebug)
+{
+	// SDL Vulkan instance extensions
+	uint32 nSDLExtensions = 0;
+	const char* const* ppSDLExtensions = SDL_Vulkan_GetInstanceExtensions(&nSDLExtensions);
+	if (ppSDLExtensions == nullptr)
+	{
+		FLog::Error("[VulkanDrv] SDL_Vulkan_GetInstanceExtensions failed: %s", SDL_GetError());
+		return false;
+	}
+
+	FArray<const char*> InstanceExtensions;
+	for (uint32 i = 0; i < nSDLExtensions; i++)
+		InstanceExtensions.PushBack(ppSDLExtensions[i]);
+	if (bDebug)
+		InstanceExtensions.PushBack(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
+
+	const char* apValidationLayers[] = { "VK_LAYER_KHRONOS_validation" };
+	const uint32 nValidationLayers = bDebug ? 1 : 0;
+
+	VkApplicationInfo AppInfo{};
+	AppInfo.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
+	AppInfo.pApplicationName = ApplicationName.GetPtr();
+	AppInfo.applicationVersion = VK_MAKE_API_VERSION(0, 1, 0, 0);
+	AppInfo.apiVersion = F_VULKAN_API_VERSION;
+
+	VkInstanceCreateInfo InstanceInfo{};
+	InstanceInfo.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
+	InstanceInfo.pApplicationInfo = &AppInfo;
+	InstanceInfo.enabledExtensionCount = InstanceExtensions.GetNum();
+	InstanceInfo.ppEnabledExtensionNames = InstanceExtensions.GetPtr();
+	InstanceInfo.enabledLayerCount = nValidationLayers;
+	InstanceInfo.ppEnabledLayerNames = nValidationLayers > 0 ? apValidationLayers : nullptr;
+
+	if (vkCreateInstance(&InstanceInfo, nullptr, &m_Instance) != VK_SUCCESS)
+	{
+		FLog::Error("[VulkanDrv] vkCreateInstance failed");
+		return false;
+	}
+
+	// Setup debug messenger if validation is enabled
+	if (bDebug)
+	{
+		auto CreateDebugMessenger = reinterpret_cast<PFN_vkCreateDebugUtilsMessengerEXT>(vkGetInstanceProcAddr(m_Instance, "vkCreateDebugUtilsMessengerEXT"));
+		if (CreateDebugMessenger != nullptr)
+		{
+			VkDebugUtilsMessengerCreateInfoEXT DebugInfo{};
+			DebugInfo.sType = VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CREATE_INFO_EXT;
+			DebugInfo.messageSeverity = VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT | VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT;
+			DebugInfo.messageType = VK_DEBUG_UTILS_MESSAGE_TYPE_GENERAL_BIT_EXT | VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT;
+			DebugInfo.pfnUserCallback = DebugMessengerCallback;
+			CreateDebugMessenger(m_Instance, &DebugInfo, nullptr, &m_DebugMessenger);
+		}
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	SelectPhysicalDevice
+// Description:	Pick the best available physical device
+// ----------------------------------------------------------------
+bool FGpuContext_Vulkan::SelectPhysicalDevice()
+{
+	uint32 nDevices = 0;
+	vkEnumeratePhysicalDevices(m_Instance, &nDevices, nullptr);
+	if (nDevices == 0)
+	{
+		FLog::Error("[VulkanDrv] No Vulkan physical devices found");
+		return false;
+	}
+
+	FArray<VkPhysicalDevice> PhysicalDevices;
+	PhysicalDevices.SetNum(nDevices);
+	vkEnumeratePhysicalDevices(m_Instance, &nDevices, PhysicalDevices.GetPtr());
+
+	// Prefer discrete GPU; fall back to any device
+	for (int iDevice = 0; iDevice < PhysicalDevices.GetNum(); iDevice++)
+	{
+		VkPhysicalDeviceProperties Properties{};
+		vkGetPhysicalDeviceProperties(PhysicalDevices[iDevice], &Properties);
+		if (Properties.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU)
+		{
+			m_PhysicalDevice = PhysicalDevices[iDevice];
+			break;
+		}
+	}
+
+	if (m_PhysicalDevice == VK_NULL_HANDLE)
+		m_PhysicalDevice = PhysicalDevices[0];
+
+	// Read limits
+	VkPhysicalDeviceProperties DeviceProperties{};
+	vkGetPhysicalDeviceProperties(m_PhysicalDevice, &DeviceProperties);
+	m_MinUniformBufferOffsetAlignment = DeviceProperties.limits.minUniformBufferOffsetAlignment;
+
+	// Find graphics queue family that supports present
+	uint32 nQueueFamilies = 0;
+	vkGetPhysicalDeviceQueueFamilyProperties(m_PhysicalDevice, &nQueueFamilies, nullptr);
+	FArray<VkQueueFamilyProperties> QueueFamilies;
+	QueueFamilies.SetNum(nQueueFamilies);
+	vkGetPhysicalDeviceQueueFamilyProperties(m_PhysicalDevice, &nQueueFamilies, QueueFamilies.GetPtr());
+
+	m_GraphicsQueueFamily = UINT32_MAX;
+	for (uint32 iFamily = 0; iFamily < nQueueFamilies; iFamily++)
+	{
+		if (!(QueueFamilies[iFamily].queueFlags & VK_QUEUE_GRAPHICS_BIT))
+			continue;
+
+		VkBool32 bSupportsPresent = VK_FALSE;
+		vkGetPhysicalDeviceSurfaceSupportKHR(m_PhysicalDevice, iFamily, m_Surface, &bSupportsPresent);
+		if (bSupportsPresent)
+		{
+			m_GraphicsQueueFamily = iFamily;
+			break;
+		}
+	}
+
+	if (m_GraphicsQueueFamily == UINT32_MAX)
+	{
+		FLog::Error("[VulkanDrv] No suitable graphics+present queue family found");
+		return false;
+	}
+
+	FLog::Info("[VulkanDrv] Physical device: %s", DeviceProperties.deviceName);
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	CreateDevice
+// Description:	Create logical device with Vulkan 1.2/1.3 feature chains and push descriptor extension
+// ----------------------------------------------------------------
+bool FGpuContext_Vulkan::CreateDevice(bool bDebug)
+{
+	const char* apDeviceExtensions[] =
+	{
+		VK_KHR_SWAPCHAIN_EXTENSION_NAME,
+	};
+
+	const float QueuePriority = 1.0f;
+	VkDeviceQueueCreateInfo QueueInfo{};
+	QueueInfo.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
+	QueueInfo.queueFamilyIndex = m_GraphicsQueueFamily;
+	QueueInfo.queueCount = 1;
+	QueueInfo.pQueuePriorities = &QueuePriority;
+
+	// Enable the 1.2/1.3 features we use (core version structs, not extensions)
+	VkPhysicalDeviceVulkan13Features Vk13Features{};
+	Vk13Features.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES;
+	Vk13Features.dynamicRendering = VK_TRUE;
+	Vk13Features.synchronization2 = VK_TRUE;
+
+	VkPhysicalDeviceVulkan12Features Vk12Features{};
+	Vk12Features.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES;
+	Vk12Features.timelineSemaphore = VK_TRUE;
+	Vk12Features.pNext = &Vk13Features;
+
+	VkPhysicalDeviceFeatures2 Features2{};
+	Features2.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
+	Features2.pNext = &Vk12Features;
+
+	const char* apValidationLayers[] = { "VK_LAYER_KHRONOS_validation" };
+	const uint32 nValidationLayers = bDebug ? 1 : 0;
+
+	VkDeviceCreateInfo DeviceInfo{};
+	DeviceInfo.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
+	DeviceInfo.pNext = &Features2;
+	DeviceInfo.queueCreateInfoCount = 1;
+	DeviceInfo.pQueueCreateInfos = &QueueInfo;
+	DeviceInfo.enabledExtensionCount = 1;
+	DeviceInfo.ppEnabledExtensionNames = apDeviceExtensions;
+	DeviceInfo.enabledLayerCount = nValidationLayers;
+	DeviceInfo.ppEnabledLayerNames = nValidationLayers > 0 ? apValidationLayers : nullptr;
+
+	if (vkCreateDevice(m_PhysicalDevice, &DeviceInfo, nullptr, &m_Device) != VK_SUCCESS)
+	{
+		FLog::Error("[VulkanDrv] vkCreateDevice failed");
+		return false;
+	}
+
+	vkGetDeviceQueue(m_Device, m_GraphicsQueueFamily, 0, &m_GraphicsQueue);
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	CreateSurface
+// Description:	Create a VkSurfaceKHR from the SDL window
+// ----------------------------------------------------------------
+bool FGpuContext_Vulkan::CreateSurface(SDL_Window* pSDLWindow)
+{
+	if (!SDL_Vulkan_CreateSurface(pSDLWindow, m_Instance, nullptr, &m_Surface))
+	{
+		FLog::Error("[VulkanDrv] SDL_Vulkan_CreateSurface failed: %s", SDL_GetError());
+		return false;
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	CreateSwapchain
+// Description:	Create VkSwapchainKHR and image views
+// ----------------------------------------------------------------
+bool FGpuContext_Vulkan::CreateSwapchain()
+{
+	VkSurfaceCapabilitiesKHR SurfaceCapabilities{};
+	vkGetPhysicalDeviceSurfaceCapabilitiesKHR(m_PhysicalDevice, m_Surface, &SurfaceCapabilities);
+
+	// Choose image count
+	uint32 ImageCount = SurfaceCapabilities.minImageCount + 1;
+	if (SurfaceCapabilities.maxImageCount > 0 && ImageCount > SurfaceCapabilities.maxImageCount)
+		ImageCount = SurfaceCapabilities.maxImageCount;
+
+	// Choose format: prefer BGRA8 SRGB or fall back to first available
+	uint32 nFormats = 0;
+	vkGetPhysicalDeviceSurfaceFormatsKHR(m_PhysicalDevice, m_Surface, &nFormats, nullptr);
+	FArray<VkSurfaceFormatKHR> SurfaceFormats;
+	SurfaceFormats.SetNum(nFormats);
+	vkGetPhysicalDeviceSurfaceFormatsKHR(m_PhysicalDevice, m_Surface, &nFormats, SurfaceFormats.GetPtr());
+
+	VkSurfaceFormatKHR ChosenFormat = SurfaceFormats[0];
+	for (int iFormat = 0; iFormat < SurfaceFormats.GetNum(); iFormat++)
+	{
+		if (SurfaceFormats[iFormat].format == VK_FORMAT_B8G8R8A8_UNORM && SurfaceFormats[iFormat].colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR)
+		{
+			ChosenFormat = SurfaceFormats[iFormat];
+			break;
+		}
+	}
+
+	m_SwapchainFormat = ChosenFormat.format;
+
+	// Choose present mode
+	VkPresentModeKHR ChosenPresentMode = VK_PRESENT_MODE_FIFO_KHR;
+	if (m_SwapInterval == FGpuSwapInterval::IMMEDIATE || m_SwapInterval == FGpuSwapInterval::MAILBOX)
+	{
+		uint32 nPresentModes = 0;
+		vkGetPhysicalDeviceSurfacePresentModesKHR(m_PhysicalDevice, m_Surface, &nPresentModes, nullptr);
+		FArray<VkPresentModeKHR> PresentModes;
+		PresentModes.SetNum(nPresentModes);
+		vkGetPhysicalDeviceSurfacePresentModesKHR(m_PhysicalDevice, m_Surface, &nPresentModes, PresentModes.GetPtr());
+
+		const VkPresentModeKHR Desired = m_SwapInterval == FGpuSwapInterval::MAILBOX ? VK_PRESENT_MODE_MAILBOX_KHR : VK_PRESENT_MODE_IMMEDIATE_KHR;
+		for (int iMode = 0; iMode < PresentModes.GetNum(); iMode++)
+		{
+			if (PresentModes[iMode] == Desired)
+			{
+				ChosenPresentMode = Desired;
+				break;
+			}
+		}
+	}
+
+	// Choose extent
+	if (SurfaceCapabilities.currentExtent.width != UINT32_MAX)
+	{
+		m_SwapchainExtent = SurfaceCapabilities.currentExtent;
+	}
+	else
+	{
+		m_SwapchainExtent.width = FClamp(uint32(m_BackbufferSize.x), SurfaceCapabilities.minImageExtent.width, SurfaceCapabilities.maxImageExtent.width);
+		m_SwapchainExtent.height = FClamp(uint32(m_BackbufferSize.y), SurfaceCapabilities.minImageExtent.height, SurfaceCapabilities.maxImageExtent.height);
+	}
+
+	VkSwapchainCreateInfoKHR SwapchainInfo{};
+	SwapchainInfo.sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR;
+	SwapchainInfo.surface = m_Surface;
+	SwapchainInfo.minImageCount = ImageCount;
+	SwapchainInfo.imageFormat = ChosenFormat.format;
+	SwapchainInfo.imageColorSpace = ChosenFormat.colorSpace;
+	SwapchainInfo.imageExtent = m_SwapchainExtent;
+	SwapchainInfo.imageArrayLayers = 1;
+	SwapchainInfo.imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
+	SwapchainInfo.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
+	SwapchainInfo.preTransform = SurfaceCapabilities.currentTransform;
+	SwapchainInfo.compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
+	SwapchainInfo.presentMode = ChosenPresentMode;
+	SwapchainInfo.clipped = VK_TRUE;
+
+	if (vkCreateSwapchainKHR(m_Device, &SwapchainInfo, nullptr, &m_Swapchain) != VK_SUCCESS)
+	{
+		FLog::Error("[VulkanDrv] vkCreateSwapchainKHR failed");
+		return false;
+	}
+
+	// Get swapchain images
+	uint32 nImages = 0;
+	vkGetSwapchainImagesKHR(m_Device, m_Swapchain, &nImages, nullptr);
+	m_SwapchainImages.SetNum(nImages);
+	vkGetSwapchainImagesKHR(m_Device, m_Swapchain, &nImages, m_SwapchainImages.GetPtr());
+
+	// Create image views
+	m_SwapchainImageViews.SetNum(nImages);
+	for (uint32 iImage = 0; iImage < nImages; iImage++)
+	{
+		VkImageViewCreateInfo ImageViewInfo{};
+		ImageViewInfo.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
+		ImageViewInfo.image = m_SwapchainImages[iImage];
+		ImageViewInfo.viewType = VK_IMAGE_VIEW_TYPE_2D;
+		ImageViewInfo.format = m_SwapchainFormat;
+		ImageViewInfo.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+		ImageViewInfo.subresourceRange.baseMipLevel = 0;
+		ImageViewInfo.subresourceRange.levelCount = 1;
+		ImageViewInfo.subresourceRange.baseArrayLayer = 0;
+		ImageViewInfo.subresourceRange.layerCount = 1;
+
+		if (vkCreateImageView(m_Device, &ImageViewInfo, nullptr, &m_SwapchainImageViews[iImage]) != VK_SUCCESS)
+		{
+			FLog::Error("[VulkanDrv] Failed to create swapchain image view");
+			return false;
+		}
+	}
+
+	// Create render complete semaphores for each swapchain image
+	VkSemaphoreCreateInfo SemInfo{};
+	SemInfo.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
+	for (uint32 iImage = 0; iImage < nImages; iImage++)
+	{
+		if (vkCreateSemaphore(m_Device, &SemInfo, nullptr, &m_aRenderComplete[iImage]) != VK_SUCCESS)
+		{
+			FLog::Error("[VulkanDrv] Failed to create render complete semaphore");
+			return false;
+		}
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	DestroySwapchain
+// Description:	Destroy swapchain and its image views
+// ----------------------------------------------------------------
+void FGpuContext_Vulkan::DestroySwapchain()
+{
+	for (int iView = 0; iView < m_SwapchainImageViews.GetNum(); iView++)
+		vkDestroyImageView(m_Device, m_SwapchainImageViews[iView], nullptr);
+
+	for (int iImage = 0; iImage < F_VULKAN_MAX_SWAPCHAIN_IMAGES; iImage++)
+	{
+		if (m_aRenderComplete[iImage] != VK_NULL_HANDLE)
+		{
+			vkDestroySemaphore(m_Device, m_aRenderComplete[iImage], nullptr);
+			m_aRenderComplete[iImage] = VK_NULL_HANDLE;
+		}
+	}
+
+	if (m_Swapchain != VK_NULL_HANDLE)
+	{
+		vkDestroySwapchainKHR(m_Device, m_Swapchain, nullptr);
+		m_Swapchain = VK_NULL_HANDLE;
+	}
+
+	m_SwapchainImageViews.Clear();
+	m_SwapchainImages.Clear();
+}
+
+// ----------------------------------------------------------------
+// Function:	CreateFrameData
+// Description:	Create frame local command pools, uniform buffers and semaphores
+// ----------------------------------------------------------------
+bool FGpuContext_Vulkan::CreateFrameData()
+{
+	for (int iFrame = 0; iFrame < F_VULKAN_FRAMES_IN_FLIGHT; iFrame++)
+	{
+		LFrameData& rFrameData = m_aFrameData[iFrame];
+
+		// Command pool
+		VkCommandPoolCreateInfo PoolInfo{};
+		PoolInfo.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
+		PoolInfo.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
+		PoolInfo.queueFamilyIndex = m_GraphicsQueueFamily;
+		if (vkCreateCommandPool(m_Device, &PoolInfo, nullptr, &rFrameData.m_CommandPool) != VK_SUCCESS)
+		{
+			FLog::Error("[VulkanDrv] Failed to create command pool");
+			return false;
+		}
+
+		// Command buffer
+		VkCommandBufferAllocateInfo AllocInfo{};
+		AllocInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
+		AllocInfo.commandPool = rFrameData.m_CommandPool;
+		AllocInfo.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
+		AllocInfo.commandBufferCount = 1;
+		if (vkAllocateCommandBuffers(m_Device, &AllocInfo, &rFrameData.m_CommandBuffer) != VK_SUCCESS)
+		{
+			FLog::Error("[VulkanDrv] Failed to allocate command buffer");
+			return false;
+		}
+
+		// Uniform buffer
+		VkBufferCreateInfo UniformBufferInfo{};
+		UniformBufferInfo.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
+		UniformBufferInfo.size = F_VULKAN_UNIFORM_BUFFER_SIZE;
+		UniformBufferInfo.usage = VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT;
+		UniformBufferInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
+		if (vkCreateBuffer(m_Device, &UniformBufferInfo, nullptr, &rFrameData.m_UniformBuffer) != VK_SUCCESS)
+		{
+			FLog::Error("[VulkanDrv] Failed to create uniform buffer");
+			return false;
+		}
+
+		VkMemoryRequirements UniformMemoryRequirements{};
+		vkGetBufferMemoryRequirements(m_Device, rFrameData.m_UniformBuffer, &UniformMemoryRequirements);
+
+		const VkMemoryPropertyFlags HostMemoryFlags = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
+		if (!m_MemoryAllocator.Allocate(UniformMemoryRequirements, HostMemoryFlags, rFrameData.m_UniformAllocation))
+		{
+			FLog::Error("[VulkanDrv] Failed to allocate uniform buffer memory");
+			return false;
+		}
+
+		vkBindBufferMemory(m_Device, rFrameData.m_UniformBuffer, rFrameData.m_UniformAllocation.m_Memory, 0);
+		rFrameData.m_pUniformData = static_cast<uint8*>(rFrameData.m_UniformAllocation.m_pMappedData);
+
+		// Descriptor pool
+		VkDescriptorPoolSize aPoolSizes[3]{};
+		aPoolSizes[0].type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+		aPoolSizes[0].descriptorCount = F_VULKAN_DESCRIPTOR_POOL_MAX_COMBINED_IMAGE_SAMPLERS;
+		aPoolSizes[1].type = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
+		aPoolSizes[1].descriptorCount = F_VULKAN_DESCRIPTOR_POOL_MAX_UNIFORM_BUFFERS;
+		aPoolSizes[2].type = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
+		aPoolSizes[2].descriptorCount = F_VULKAN_DESCRIPTOR_POOL_MAX_STORAGE_BUFFERS;
+
+		VkDescriptorPoolCreateInfo DescriptorPoolInfo{};
+		DescriptorPoolInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
+		DescriptorPoolInfo.maxSets = F_VULKAN_DESCRIPTOR_POOL_MAX_SETS;
+		DescriptorPoolInfo.poolSizeCount = 3;
+		DescriptorPoolInfo.pPoolSizes = aPoolSizes;
+
+		if (vkCreateDescriptorPool(m_Device, &DescriptorPoolInfo, nullptr, &rFrameData.m_DescriptorPool) != VK_SUCCESS)
+		{
+			FLog::Error("[VulkanDrv] Failed to create frame local descriptor pool");
+			return false;
+		}
+
+		// Binary semaphore for image availability
+		VkSemaphoreCreateInfo BinarySemaphoreInfo{};
+		BinarySemaphoreInfo.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO;
+
+		if (vkCreateSemaphore(m_Device, &BinarySemaphoreInfo, nullptr, &rFrameData.m_ImageAvailable) != VK_SUCCESS)
+		{
+			FLog::Error("[VulkanDrv] Failed to create binary semaphores");
+			return false;
+		}
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	DestroyFrameData
+// Description:	N/A
+// ----------------------------------------------------------------
+void FGpuContext_Vulkan::DestroyFrameData()
+{
+	for (int iFrame = 0; iFrame < F_VULKAN_FRAMES_IN_FLIGHT; iFrame++)
+	{
+		LFrameData& rFrameData = m_aFrameData[iFrame];
+
+		for (int iRelease = 0; iRelease < rFrameData.m_StagingReleases.GetNum(); iRelease++)
+		{
+			vkDestroyBuffer(m_Device, rFrameData.m_StagingReleases[iRelease].m_Buffer, nullptr);
+			m_MemoryAllocator.Free(rFrameData.m_StagingReleases[iRelease].m_Allocation);
+		}
+		rFrameData.m_StagingReleases.Clear();
+
+		if (rFrameData.m_DescriptorPool != VK_NULL_HANDLE)
+		{
+			vkDestroyDescriptorPool(m_Device, rFrameData.m_DescriptorPool, nullptr);
+			rFrameData.m_DescriptorPool = VK_NULL_HANDLE;
+		}
+		if (rFrameData.m_ImageAvailable != VK_NULL_HANDLE)
+		{
+			vkDestroySemaphore(m_Device, rFrameData.m_ImageAvailable, nullptr);
+			rFrameData.m_ImageAvailable = VK_NULL_HANDLE;
+		}
+		if (rFrameData.m_UniformBuffer != VK_NULL_HANDLE)
+		{
+			vkDestroyBuffer(m_Device, rFrameData.m_UniformBuffer, nullptr);
+			m_MemoryAllocator.Free(rFrameData.m_UniformAllocation);
+			rFrameData.m_UniformBuffer = VK_NULL_HANDLE;
+			rFrameData.m_pUniformData = nullptr;
+		}
+		if (rFrameData.m_CommandPool != VK_NULL_HANDLE)
+		{
+			vkDestroyCommandPool(m_Device, rFrameData.m_CommandPool, nullptr);
+			rFrameData.m_CommandPool = VK_NULL_HANDLE;
+		}
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	Destroy
+// Description:	Destroy all Vulkan resources
+// ----------------------------------------------------------------
+void FGpuContext_Vulkan::Destroy()
+{
+	if (m_Device != VK_NULL_HANDLE)
+		vkDeviceWaitIdle(m_Device);
+
+	// Flush delete queue with max ID to free all resources
+	m_LastSubmittedID = FNumericLimits<uint64>::GetMax();
+	m_DeleteQueue.Flush(FNumericLimits<uint64>::GetMax());
+
+	DestroyBuiltinSamplers();
+
+	m_PipelineCache.Destroy();
+	m_ComputePipelineCache.Destroy();
+	m_ShaderRegistry.Reset();
+
+	delete m_pTransferManager;
+	m_pTransferManager = nullptr;
+
+	DestroySwapchain();
+	DestroyFrameData();
+
+	if (m_TimelineSemaphore != VK_NULL_HANDLE)
+	{
+		vkDestroySemaphore(m_Device, m_TimelineSemaphore, nullptr);
+		m_TimelineSemaphore = VK_NULL_HANDLE;
+	}
+
+	m_MemoryAllocator.Destroy();
+
+	if (m_Device != VK_NULL_HANDLE)
+	{
+		vkDestroyDevice(m_Device, nullptr);
+		m_Device = VK_NULL_HANDLE;
+	}
+
+	if (m_Surface != VK_NULL_HANDLE)
+	{
+		vkDestroySurfaceKHR(m_Instance, m_Surface, nullptr);
+		m_Surface = VK_NULL_HANDLE;
+	}
+
+	if (m_DebugMessenger != VK_NULL_HANDLE)
+	{
+		auto DestroyDebugMessenger = reinterpret_cast<PFN_vkDestroyDebugUtilsMessengerEXT>(vkGetInstanceProcAddr(m_Instance, "vkDestroyDebugUtilsMessengerEXT"));
+		if (DestroyDebugMessenger != nullptr)
+			DestroyDebugMessenger(m_Instance, m_DebugMessenger, nullptr);
+
+		m_DebugMessenger = VK_NULL_HANDLE;
+	}
+
+	if (m_Instance != VK_NULL_HANDLE)
+	{
+		vkDestroyInstance(m_Instance, nullptr);
+		m_Instance = VK_NULL_HANDLE;
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	LoadShaders
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FGpuContext_Vulkan::LoadShaders(const FArray<FGpuShaderBinary>& Shaders)
+{
+	return m_ShaderRegistry->LoadShaders(Shaders);
+}
+
+// ----------------------------------------------------------------
+// Function:	GetLastCompletedID
+// Description:	Query the timeline semaphore to determine the last completed submission
+// ----------------------------------------------------------------
+uint64 FGpuContext_Vulkan::GetLastCompletedID() const
+{
+	if (m_TimelineSemaphore == VK_NULL_HANDLE)
+		return 0;
+
+	uint64 TimelineValue = 0;
+	vkGetSemaphoreCounterValue(m_Device, m_TimelineSemaphore, &TimelineValue);
+	return TimelineValue;
+}
+
+// ----------------------------------------------------------------
+// Function:	Dispatch
+// Description:	Submit a command buffer for execution on the GPU
+// ----------------------------------------------------------------
+void FGpuContext_Vulkan::Dispatch(FGpuCommandBufferDesc& Buffer)
+{
+	F_UNUSED const int InitialBeginRenderCount = m_BeginRenderCount;
+
+	SortCommandBuffer(Buffer);
+
+	// Select frame slot and wait for it to be available
+	m_FrameIndex = (m_FrameIndex + 1) % F_VULKAN_FRAMES_IN_FLIGHT;
+
+	LFrameData& rFrameData = m_aFrameData[m_FrameIndex];
+	if (rFrameData.m_SubmitID > 0)
+	{
+		const uint64 WaitValue = rFrameData.m_SubmitID;
+		VkSemaphoreWaitInfo WaitInfo{};
+		WaitInfo.sType = VK_STRUCTURE_TYPE_SEMAPHORE_WAIT_INFO;
+		WaitInfo.semaphoreCount = 1;
+		WaitInfo.pSemaphores = &m_TimelineSemaphore;
+		WaitInfo.pValues = &WaitValue;
+		vkWaitSemaphores(m_Device, &WaitInfo, UINT64_MAX);
+	}
+
+	// Release staging resources from the completed frame
+	for (int iRelease = 0; iRelease < rFrameData.m_StagingReleases.GetNum(); iRelease++)
+	{
+		vkDestroyBuffer(m_Device, rFrameData.m_StagingReleases[iRelease].m_Buffer, nullptr);
+		m_MemoryAllocator.Free(rFrameData.m_StagingReleases[iRelease].m_Allocation);
+	}
+	rFrameData.m_StagingReleases.Clear();
+
+	// Reset command pool and begin recording
+	vkResetCommandPool(m_Device, rFrameData.m_CommandPool, 0);
+	vkResetDescriptorPool(m_Device, rFrameData.m_DescriptorPool, 0);
+	rFrameData.m_UniformOffset = 0;
+	m_bSwapchainUsedThisFrame = false;
+
+	VkCommandBufferBeginInfo BeginInfo{};
+	BeginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
+	BeginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
+	vkBeginCommandBuffer(rFrameData.m_CommandBuffer, &BeginInfo);
+
+	// Flush pending resource uploads
+	static_cast<FGpuTransferManager_Vulkan*>(m_pTransferManager)->FlushQueuedUploads(rFrameData.m_CommandBuffer);
+
+	// Dispatch all commands
+	DispatchCommands(rFrameData.m_CommandBuffer, Buffer.m_ppCommands, Buffer.m_nCommands);
+
+	vkEndCommandBuffer(rFrameData.m_CommandBuffer);
+
+	// Build submit info
+	const uint64 SignalValue = ++m_LastSubmittedID;
+	rFrameData.m_SubmitID = SignalValue;
+
+	// +1 for swapchain image available
+	VkSemaphoreSubmitInfo aWaitSemaphores[1]{};
+	VkSemaphoreSubmitInfo aSignalSemaphores[2]{};
+	int nWaitSemaphores = 0;
+	int nSignalSemaphores = 0;
+
+	// Timeline signal (always)
+	aSignalSemaphores[nSignalSemaphores].sType = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO;
+	aSignalSemaphores[nSignalSemaphores].semaphore = m_TimelineSemaphore;
+	aSignalSemaphores[nSignalSemaphores].value = SignalValue;
+	aSignalSemaphores[nSignalSemaphores].stageMask = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
+	nSignalSemaphores++;
+
+	if (m_bSwapchainUsedThisFrame)
+	{
+		// Wait for image available
+		aWaitSemaphores[nWaitSemaphores].sType = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO;
+		aWaitSemaphores[nWaitSemaphores].semaphore = rFrameData.m_ImageAvailable;
+		aWaitSemaphores[nWaitSemaphores].stageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT;
+		nWaitSemaphores++;
+
+		// Signal render complete (swapchain image specific semaphore)
+		aSignalSemaphores[nSignalSemaphores].sType = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO;
+		aSignalSemaphores[nSignalSemaphores].semaphore = m_aRenderComplete[m_CurrentSwapchainImageIndex];
+		aSignalSemaphores[nSignalSemaphores].stageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT;
+		nSignalSemaphores++;
+	}
+
+	VkCommandBufferSubmitInfo CommandBufferSubmitInfo{};
+	CommandBufferSubmitInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_SUBMIT_INFO;
+	CommandBufferSubmitInfo.commandBuffer = rFrameData.m_CommandBuffer;
+
+	VkSubmitInfo2 SubmitInfo2{};
+	SubmitInfo2.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO_2;
+	SubmitInfo2.waitSemaphoreInfoCount = nWaitSemaphores;
+	SubmitInfo2.pWaitSemaphoreInfos = nWaitSemaphores > 0 ? aWaitSemaphores : nullptr;
+	SubmitInfo2.commandBufferInfoCount = 1;
+	SubmitInfo2.pCommandBufferInfos = &CommandBufferSubmitInfo;
+	SubmitInfo2.signalSemaphoreInfoCount = nSignalSemaphores;
+	SubmitInfo2.pSignalSemaphoreInfos = aSignalSemaphores;
+
+	vkQueueSubmit2(m_GraphicsQueue, 1, &SubmitInfo2, VK_NULL_HANDLE);
+	m_DeleteQueue.Flush(GetLastCompletedID());
+
+	// Present if swapchain was used
+	if (m_bSwapchainUsedThisFrame)
+	{
+		VkPresentInfoKHR PresentInfo{};
+		PresentInfo.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
+		PresentInfo.waitSemaphoreCount = 1;
+		PresentInfo.pWaitSemaphores = &m_aRenderComplete[m_CurrentSwapchainImageIndex];
+		PresentInfo.swapchainCount = 1;
+		PresentInfo.pSwapchains = &m_Swapchain;
+		PresentInfo.pImageIndices = &m_CurrentSwapchainImageIndex;
+
+		const VkResult PresentResult = vkQueuePresentKHR(m_GraphicsQueue, &PresentInfo);
+		if (PresentResult == VK_ERROR_OUT_OF_DATE_KHR || PresentResult == VK_SUBOPTIMAL_KHR)
+		{
+			vkDeviceWaitIdle(m_Device);
+			DestroySwapchain();
+			CreateSwapchain();
+		}
+	}
+
+	if (Buffer.m_Flags & F_GPU_CMDBUFFERFLAG_SYNC_GPU)
+		WaitForGPUIdle();
+
+	F_ASSERT_MSG(m_BeginRenderCount == InitialBeginRenderCount, "Mismatching begin/end render commands");
+}
+
+// ----------------------------------------------------------------
+// Function:	DispatchAndFence
+// Description:	Dispatch command buffer and return a fence for the caller to wait on
+// ----------------------------------------------------------------
+FGpuFence* FGpuContext_Vulkan::DispatchAndFence(FGpuCommandBufferDesc& Buffer)
+{
+	Dispatch(Buffer);
+	return new FGpuFence_Vulkan(this, m_LastSubmittedID);
+}
+
+// ----------------------------------------------------------------
+// Function:	WaitForGPUIdle
+// Description:	Block until all submitted work has completed
+// ----------------------------------------------------------------
+void FGpuContext_Vulkan::WaitForGPUIdle()
+{
+	vkDeviceWaitIdle(m_Device);
+}
+
+// ----------------------------------------------------------------
+// Function:	TransitionSwapchainImage
+// Description:	Emit a pipeline barrier to transition a swapchain image layout
+// ----------------------------------------------------------------
+void FGpuContext_Vulkan::TransitionSwapchainImage(VkCommandBuffer CommandBuffer, VkImage Image, VkImageLayout OldLayout, VkImageLayout NewLayout)
+{
+	VkImageMemoryBarrier2 Barrier{};
+	Barrier.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2;
+
+	if (OldLayout == VK_IMAGE_LAYOUT_UNDEFINED && NewLayout == VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL)
+	{
+		Barrier.srcStageMask = VK_PIPELINE_STAGE_2_NONE;
+		Barrier.srcAccessMask = VK_ACCESS_2_NONE;
+		Barrier.dstStageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT;
+		Barrier.dstAccessMask = VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT;
+	}
+	else if (OldLayout == VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL && NewLayout == VK_IMAGE_LAYOUT_PRESENT_SRC_KHR)
+	{
+		Barrier.srcStageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT;
+		Barrier.srcAccessMask = VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT;
+		Barrier.dstStageMask = VK_PIPELINE_STAGE_2_NONE;
+		Barrier.dstAccessMask = VK_ACCESS_2_NONE;
+	}
+	else
+	{
+		Barrier.srcStageMask = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
+		Barrier.srcAccessMask = VK_ACCESS_2_MEMORY_WRITE_BIT;
+		Barrier.dstStageMask = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
+		Barrier.dstAccessMask = VK_ACCESS_2_MEMORY_READ_BIT | VK_ACCESS_2_MEMORY_WRITE_BIT;
+	}
+
+	Barrier.oldLayout = OldLayout;
+	Barrier.newLayout = NewLayout;
+	Barrier.image = Image;
+	Barrier.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+	Barrier.subresourceRange.baseMipLevel = 0;
+	Barrier.subresourceRange.levelCount = 1;
+	Barrier.subresourceRange.baseArrayLayer = 0;
+	Barrier.subresourceRange.layerCount = 1;
+
+	VkDependencyInfo DependencyInfo{};
+	DependencyInfo.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
+	DependencyInfo.imageMemoryBarrierCount = 1;
+	DependencyInfo.pImageMemoryBarriers = &Barrier;
+
+	vkCmdPipelineBarrier2(CommandBuffer, &DependencyInfo);
+}
+
+// ----------------------------------------------------------------
+// Function:	TransitionImageLayout
+// Description:	Transition a texture to the requested layout using sync2
+// ----------------------------------------------------------------
+void FGpuContext_Vulkan::TransitionImageLayout(VkCommandBuffer CommandBuffer, FGpuTexture_Vulkan* pTexture, VkImageLayout TargetLayout)
+{
+	const VkImageLayout CurrentLayout = pTexture->GetCurrentLayout();
+	if (CurrentLayout != TargetLayout)
+	{
+		VkImageMemoryBarrier2 Barrier{};
+		Barrier.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2;
+		Barrier.oldLayout = CurrentLayout;
+		Barrier.newLayout = TargetLayout;
+		Barrier.image = pTexture->GetImage();
+		Barrier.subresourceRange.aspectMask = pTexture->GetAspectFlags();
+		Barrier.subresourceRange.baseMipLevel = 0;
+		Barrier.subresourceRange.levelCount = VK_REMAINING_MIP_LEVELS;
+		Barrier.subresourceRange.baseArrayLayer = 0;
+		Barrier.subresourceRange.layerCount = VK_REMAINING_ARRAY_LAYERS;
+		Barrier.srcStageMask = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
+		Barrier.srcAccessMask = VK_ACCESS_2_MEMORY_READ_BIT | VK_ACCESS_2_MEMORY_WRITE_BIT;
+		Barrier.dstStageMask = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
+		Barrier.dstAccessMask = VK_ACCESS_2_MEMORY_READ_BIT | VK_ACCESS_2_MEMORY_WRITE_BIT;
+
+		VkDependencyInfo DependencyInfo{};
+		DependencyInfo.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
+		DependencyInfo.imageMemoryBarrierCount = 1;
+		DependencyInfo.pImageMemoryBarriers = &Barrier;
+
+		vkCmdPipelineBarrier2(CommandBuffer, &DependencyInfo);
+		pTexture->SetCurrentLayout(TargetLayout);
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	DispatchCommands
+// Description:	Process all GPU commands in a command buffer
+// ----------------------------------------------------------------
+void FGpuContext_Vulkan::DispatchCommands(VkCommandBuffer CommandBuffer, const FGpuCommand* const* ppCommands, int nCommands)
+{
+	LFrameData& rFrameData = m_aFrameData[m_FrameIndex];
+
+	for (int iCommand = 0; iCommand < nCommands; iCommand++)
+	{
+		const FGpuCommand* pCommand = ppCommands[iCommand];
+
+		// Update viewport if inside a render pass and viewport has changed
+		if (m_BeginRenderCount > 0 && pCommand->m_Viewport && pCommand->m_Viewport != m_ActiveViewport)
+		{
+			m_ActiveViewport = pCommand->m_Viewport;
+			VkViewport Viewport{};
+			Viewport.x = float32(pCommand->m_ViewportX);
+			Viewport.y = float32(pCommand->m_ViewportY + pCommand->m_ViewportH);
+			Viewport.width = float32(pCommand->m_ViewportW);
+			Viewport.height = -float32(pCommand->m_ViewportH);
+			Viewport.minDepth = 0.0f;
+			Viewport.maxDepth = 1.0f;
+			vkCmdSetViewport(CommandBuffer, 0, 1, &Viewport);
+		}
+
+		switch (pCommand->m_Type)
+		{
+			case F_GPU_COMMAND_CHAIN:
+			{
+				const FGpuCommand_Chain* pCommandData = static_cast<const FGpuCommand_Chain*>(pCommand);
+				DispatchCommands(CommandBuffer, pCommandData->m_ppCommands, pCommandData->m_nCommands);
+				break;
+			}
+			case F_GPU_COMMAND_BEGIN_RENDER:
+			{
+				const FGpuCommand_BeginRender* pCommandData = static_cast<const FGpuCommand_BeginRender*>(pCommand);
+				const FGpuFramebuffer* pFramebuffer = pCommandData->m_pFramebuffer;
+				const auto ClearFlags = pCommandData->m_ClearFlags;
+
+				VkRenderingAttachmentInfo aColorAttachmentInfos[F_GPU_MAX_COLOR_ATTACHMENTS]{};
+				VkRenderingAttachmentInfo DepthAttachmentInfo{};
+				VkRenderingAttachmentInfo StencilAttachmentInfo{};
+				int nColorAttachments = 0;
+				int RenderWidth = 0;
+				int RenderHeight = 0;
+				bool bHasDepth = false;
+				bool bHasStencil = false;
+
+				if (pFramebuffer)
+				{
+					nColorAttachments = pFramebuffer->GetNumColorAttachments();
+					bHasDepth = pFramebuffer->GetDepthAttachment() != nullptr;
+					RenderWidth = pFramebuffer->GetWidth();
+					RenderHeight = pFramebuffer->GetHeight();
+
+					m_nActiveColorAttachments = nColorAttachments;
+
+					for (int iAttachment = 0; iAttachment < nColorAttachments; iAttachment++)
+					{
+						FGpuTexture_Vulkan* pColorTexture = static_cast<FGpuTexture_Vulkan*>(pFramebuffer->GetColorAttachment(iAttachment));
+						F_ASSERT(pColorTexture != nullptr);
+
+						TransitionImageLayout(CommandBuffer, pColorTexture, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
+						m_apActiveColorTextures[iAttachment] = pColorTexture;
+
+						VkRenderingAttachmentInfo& rAttachment = aColorAttachmentInfos[iAttachment];
+						rAttachment.sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;
+						rAttachment.imageView = pColorTexture->GetImageView();
+						rAttachment.imageLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+						rAttachment.loadOp = (ClearFlags & F_GPU_CLEAR_COLOR) ? VK_ATTACHMENT_LOAD_OP_CLEAR : (ClearFlags & F_GPU_LOAD_COLOR) ? VK_ATTACHMENT_LOAD_OP_LOAD : VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+						rAttachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+
+						if (ClearFlags & F_GPU_CLEAR_COLOR)
+						{
+							rAttachment.clearValue.color.float32[0] = pCommandData->m_Color.GetRedF32();
+							rAttachment.clearValue.color.float32[1] = pCommandData->m_Color.GetGreenF32();
+							rAttachment.clearValue.color.float32[2] = pCommandData->m_Color.GetBlueF32();
+							rAttachment.clearValue.color.float32[3] = pCommandData->m_Color.GetAlphaF32();
+						}
+
+						m_aActiveColorFormats[iAttachment] = pColorTexture->GetVulkanFormat();
+					}
+
+					if (bHasDepth)
+					{
+						FGpuTexture_Vulkan* pDepthTexture = static_cast<FGpuTexture_Vulkan*>(pFramebuffer->GetDepthAttachment());
+						F_ASSERT(pDepthTexture != nullptr);
+
+						TransitionImageLayout(CommandBuffer, pDepthTexture, VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL);
+						m_pActiveDepthTexture = pDepthTexture;
+
+						DepthAttachmentInfo.sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;
+						DepthAttachmentInfo.imageView = pDepthTexture->GetImageView();
+						DepthAttachmentInfo.imageLayout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
+						DepthAttachmentInfo.loadOp = (ClearFlags & F_GPU_CLEAR_DEPTH) ? VK_ATTACHMENT_LOAD_OP_CLEAR : (ClearFlags & F_GPU_LOAD_DEPTH) ? VK_ATTACHMENT_LOAD_OP_LOAD : VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+						DepthAttachmentInfo.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+
+						if (ClearFlags & F_GPU_CLEAR_DEPTH)
+							DepthAttachmentInfo.clearValue.depthStencil.depth = pCommandData->m_Depth;
+
+						// For depth+stencil formats, stencil attachment must also be provided
+						bHasStencil = (pDepthTexture->GetAspectFlags() & VK_IMAGE_ASPECT_STENCIL_BIT) != 0;
+						if (bHasStencil)
+						{
+							StencilAttachmentInfo = DepthAttachmentInfo;
+							StencilAttachmentInfo.loadOp = (ClearFlags & F_GPU_CLEAR_STENCIL) ? VK_ATTACHMENT_LOAD_OP_CLEAR : (ClearFlags & F_GPU_LOAD_STENCIL) ? VK_ATTACHMENT_LOAD_OP_LOAD : VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+							if (ClearFlags & F_GPU_CLEAR_STENCIL)
+								StencilAttachmentInfo.clearValue.depthStencil.stencil = pCommandData->m_Stencil;
+						}
+
+						m_ActiveDepthFormat = pDepthTexture->GetVulkanFormat();
+					}
+					else
+					{
+						m_ActiveDepthFormat = VK_FORMAT_UNDEFINED;
+						m_pActiveDepthTexture = nullptr;
+					}
+				}
+				else
+				{
+					// Backbuffer render — acquire swapchain image
+					const VkResult AcquireResult = vkAcquireNextImageKHR(m_Device, m_Swapchain, UINT64_MAX, rFrameData.m_ImageAvailable, VK_NULL_HANDLE, &m_CurrentSwapchainImageIndex);
+					if (AcquireResult == VK_ERROR_OUT_OF_DATE_KHR || AcquireResult == VK_SUBOPTIMAL_KHR)
+					{
+						vkDeviceWaitIdle(m_Device);
+						DestroySwapchain();
+						CreateSwapchain();
+						break;
+					}
+
+					m_bSwapchainUsedThisFrame = true;
+					TransitionSwapchainImage(CommandBuffer, m_SwapchainImages[m_CurrentSwapchainImageIndex], VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
+
+					VkRenderingAttachmentInfo& rAttachment = aColorAttachmentInfos[0];
+					rAttachment.sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;
+					rAttachment.imageView = m_SwapchainImageViews[m_CurrentSwapchainImageIndex];
+					rAttachment.imageLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
+					rAttachment.loadOp = (ClearFlags & F_GPU_CLEAR_COLOR) ? VK_ATTACHMENT_LOAD_OP_CLEAR : (ClearFlags & F_GPU_LOAD_COLOR) ? VK_ATTACHMENT_LOAD_OP_LOAD : VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+					rAttachment.storeOp = VK_ATTACHMENT_STORE_OP_STORE;
+
+					if (ClearFlags & F_GPU_CLEAR_COLOR)
+					{
+						rAttachment.clearValue.color.float32[0] = pCommandData->m_Color.GetRedF32();
+						rAttachment.clearValue.color.float32[1] = pCommandData->m_Color.GetGreenF32();
+						rAttachment.clearValue.color.float32[2] = pCommandData->m_Color.GetBlueF32();
+						rAttachment.clearValue.color.float32[3] = pCommandData->m_Color.GetAlphaF32();
+					}
+
+					nColorAttachments = 1;
+					m_nActiveColorAttachments = 1;
+					m_aActiveColorFormats[0] = m_SwapchainFormat;
+					m_apActiveColorTextures[0] = nullptr; // swapchain image, no texture transition needed
+					m_ActiveDepthFormat = VK_FORMAT_UNDEFINED;
+					m_pActiveDepthTexture = nullptr;
+					RenderWidth = int(m_SwapchainExtent.width);
+					RenderHeight = int(m_SwapchainExtent.height);
+				}
+
+				m_BeginRenderCount++;
+				m_ActiveViewport = 0;
+
+				// vkCmdBeginRendering supports 0 color attachments (depth-only pass)
+				VkRenderingInfo RenderingInfo{};
+				RenderingInfo.sType = VK_STRUCTURE_TYPE_RENDERING_INFO;
+				RenderingInfo.renderArea.offset = { 0, 0 };
+				RenderingInfo.renderArea.extent = { uint32(RenderWidth), uint32(RenderHeight) };
+				RenderingInfo.layerCount = 1;
+				RenderingInfo.colorAttachmentCount = nColorAttachments;
+				RenderingInfo.pColorAttachments = aColorAttachmentInfos;
+				RenderingInfo.pDepthAttachment = bHasDepth ? &DepthAttachmentInfo : nullptr;
+				RenderingInfo.pStencilAttachment = bHasStencil ? &StencilAttachmentInfo : nullptr;
+
+				vkCmdBeginRendering(CommandBuffer, &RenderingInfo);
+
+				// Set default full viewport with negative-height flip (matches SDL Vulkan backend)
+				VkViewport InitViewport{};
+				InitViewport.x = 0.0f;
+				InitViewport.y = float32(RenderHeight);
+				InitViewport.width = float32(RenderWidth);
+				InitViewport.height = -float32(RenderHeight);
+				InitViewport.minDepth = 0.0f;
+				InitViewport.maxDepth = 1.0f;
+				vkCmdSetViewport(CommandBuffer, 0, 1, &InitViewport);
+
+				// Default scissor to full render area
+				VkRect2D DefaultScissor{};
+				DefaultScissor.offset = { 0, 0 };
+				DefaultScissor.extent = { uint32(RenderWidth), uint32(RenderHeight) };
+				vkCmdSetScissor(CommandBuffer, 0, 1, &DefaultScissor);
+				break;
+			}
+			case F_GPU_COMMAND_RENDER_GEOMETRY:
+			{
+				if (m_BeginRenderCount <= 0)
+					LogBeginEndRenderMismatch(ppCommands, nCommands, iCommand);
+
+				const FGpuCommand_Geometry* pCommandData = static_cast<const FGpuCommand_Geometry*>(pCommand);
+				RenderGeometry(CommandBuffer, pCommandData);
+				break;
+			}
+			case F_GPU_COMMAND_END_RENDER:
+			{
+				if (m_BeginRenderCount <= 0)
+					LogBeginEndRenderMismatch(ppCommands, nCommands, iCommand);
+
+				if (m_BeginRenderCount > 0)
+				{
+					vkCmdEndRendering(CommandBuffer);
+
+					// Transition swapchain image to present layout
+					if (m_bSwapchainUsedThisFrame && m_BeginRenderCount == 1)
+						TransitionSwapchainImage(CommandBuffer, m_SwapchainImages[m_CurrentSwapchainImageIndex], VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+
+					// Transition off-screen color attachments to shader-readable layout
+					for (int i = 0; i < m_nActiveColorAttachments; i++)
+					{
+						if (m_apActiveColorTextures[i] != nullptr)
+							TransitionImageLayout(CommandBuffer, m_apActiveColorTextures[i], VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+					}
+
+					// Transition off-screen depth attachment to shader-readable layout
+					if (m_pActiveDepthTexture != nullptr)
+						TransitionImageLayout(CommandBuffer, m_pActiveDepthTexture, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+				}
+				m_BeginRenderCount--;
+				break;
+			}
+			case F_GPU_COMMAND_COPY_BUFFER:
+			{
+				F_ASSERT_MSG(m_BeginRenderCount == 0, "COPY_BUFFER issued inside a render pass");
+
+				const FGpuCommand_CopyBuffer* pCommandData = static_cast<const FGpuCommand_CopyBuffer*>(pCommand);
+
+				size_t ResolvedBufferOffset = 0;
+				FGpuBuffer_Vulkan* pBufferVulkan = FGpuBuffer_Vulkan::Get(pCommandData->m_pGpuBuffer, ResolvedBufferOffset);
+				FGpuTransferBuffer_Vulkan* pTransferBufferVulkan = static_cast<FGpuTransferBuffer_Vulkan*>(pCommandData->m_pTransferBuffer);
+
+				const uint32 Size = uint32(pCommandData->m_Size ? pCommandData->m_Size : pBufferVulkan->GetSize());
+				const uint32 GpuBufferOffset = uint32(pCommandData->m_GpuBufferOffset + ResolvedBufferOffset);
+
+				if (pTransferBufferVulkan->GetUsage() == FGpuTransferBufferUsage::UPLOAD)
+				{
+					// Transition destination to transfer-dst
+					VkBufferMemoryBarrier2 BarrierInfo{};
+					BarrierInfo.sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER_2;
+					BarrierInfo.srcStageMask = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
+					BarrierInfo.srcAccessMask = VK_ACCESS_2_MEMORY_READ_BIT | VK_ACCESS_2_MEMORY_WRITE_BIT;
+					BarrierInfo.dstStageMask = VK_PIPELINE_STAGE_2_COPY_BIT;
+					BarrierInfo.dstAccessMask = VK_ACCESS_2_TRANSFER_WRITE_BIT;
+					BarrierInfo.buffer = pBufferVulkan->GetBuffer();
+					BarrierInfo.offset = GpuBufferOffset;
+					BarrierInfo.size = Size;
+
+					VkDependencyInfo DependencyInfo{};
+					DependencyInfo.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
+					DependencyInfo.bufferMemoryBarrierCount = 1;
+					DependencyInfo.pBufferMemoryBarriers = &BarrierInfo;
+					vkCmdPipelineBarrier2(CommandBuffer, &DependencyInfo);
+
+					VkBufferCopy CopyRegion{};
+					CopyRegion.srcOffset = pCommandData->m_TransferOffset;
+					CopyRegion.dstOffset = GpuBufferOffset;
+					CopyRegion.size = Size;
+					vkCmdCopyBuffer(CommandBuffer, pTransferBufferVulkan->GetBuffer(), pBufferVulkan->GetBuffer(), 1, &CopyRegion);
+				}
+				else
+				{
+					VkBufferCopy CopyRegion{};
+					CopyRegion.srcOffset = GpuBufferOffset;
+					CopyRegion.dstOffset = pCommandData->m_TransferOffset;
+					CopyRegion.size = Size;
+					vkCmdCopyBuffer(CommandBuffer, pBufferVulkan->GetBuffer(), pTransferBufferVulkan->GetBuffer(), 1, &CopyRegion);
+				}
+				break;
+			}
+			case F_GPU_COMMAND_COPY_TEXTURE_TO_BUFFER:
+			{
+				F_ASSERT_MSG(m_BeginRenderCount == 0, "COPY_TEXTURE_TO_BUFFER issued inside a render pass");
+
+				const FGpuCommand_CopyTextureToBuffer* pCommandData = static_cast<const FGpuCommand_CopyTextureToBuffer*>(pCommand);
+				FGpuTexture_Vulkan* pTextureVulkan = static_cast<FGpuTexture_Vulkan*>(pCommandData->m_pTexture);
+				FGpuTransferBuffer_Vulkan* pTransferBufferVulkan = static_cast<FGpuTransferBuffer_Vulkan*>(pCommandData->m_pTransferBuffer);
+
+				const int Width = pTextureVulkan->GetMipWidth(pCommandData->m_MipLevel);
+				const int Height = pTextureVulkan->GetMipHeight(pCommandData->m_MipLevel);
+
+				// Transition to TRANSFER_SRC_OPTIMAL
+				TransitionImageLayout(CommandBuffer, pTextureVulkan, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
+
+				VkBufferImageCopy CopyRegion{};
+				CopyRegion.bufferOffset = 0;
+				CopyRegion.imageSubresource.aspectMask = pTextureVulkan->GetAspectFlags();
+				CopyRegion.imageSubresource.mipLevel = pCommandData->m_MipLevel;
+				CopyRegion.imageSubresource.baseArrayLayer = pCommandData->m_Layer;
+				CopyRegion.imageSubresource.layerCount = 1;
+				CopyRegion.imageOffset = { 0, 0, 0 };
+				CopyRegion.imageExtent = { uint32(Width), uint32(Height), 1 };
+
+				vkCmdCopyImageToBuffer(CommandBuffer, pTextureVulkan->GetImage(), VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, pTransferBufferVulkan->GetBuffer(), 1, &CopyRegion);
+
+				// Transition back to shader read
+				TransitionImageLayout(CommandBuffer, pTextureVulkan, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+				break;
+			}
+			case F_GPU_COMMAND_DISPATCH_COMPUTE:
+			{
+				F_ASSERT_MSG(m_BeginRenderCount == 0, "DISPATCH_COMPUTE issued inside a render pass");
+
+				const FGpuCommand_DispatchCompute* pCommandData = static_cast<const FGpuCommand_DispatchCompute*>(pCommand);
+				const FGpuAttrib* pComputeAttrib = pCommandData->m_pAttrib;
+				F_ASSERT(pComputeAttrib != nullptr);
+
+				const VkPipeline ComputePipeline = m_ComputePipelineCache.GetOrCreate(pComputeAttrib->m_Shader.GetHash(), pComputeAttrib->m_ShaderCombination, *m_ShaderRegistry);
+				if (ComputePipeline == VK_NULL_HANDLE)
+					break;
+
+				vkCmdBindPipeline(CommandBuffer, VK_PIPELINE_BIND_POINT_COMPUTE, ComputePipeline);
+
+				const VkPipelineLayout ComputeLayout = m_PipelineCache.GetComputePipelineLayout();
+
+				// Allocate 3 descriptor sets from the frame local pool
+				const VkDescriptorSetLayout aComputeLayouts[3] =
+				{
+					m_PipelineCache.GetSamplerSetLayout(),
+					m_PipelineCache.GetStorageSetLayout(),
+					m_PipelineCache.GetUBOSetLayout(),
+				};
+
+				VkDescriptorSetAllocateInfo ComputeSetAllocInfo{};
+				ComputeSetAllocInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
+				ComputeSetAllocInfo.descriptorPool = rFrameData.m_DescriptorPool;
+				ComputeSetAllocInfo.descriptorSetCount = 3;
+				ComputeSetAllocInfo.pSetLayouts = aComputeLayouts;
+
+				VkDescriptorSet aComputeSets[3]{};
+				if (vkAllocateDescriptorSets(m_Device, &ComputeSetAllocInfo, aComputeSets) != VK_SUCCESS)
+					break;
+
+				// Set 0: sampled textures
+				{
+					VkWriteDescriptorSet aWrites[F_GPU_MAX_TEXTURE_BINDINGS]{};
+					VkDescriptorImageInfo aImageInfos[F_GPU_MAX_TEXTURE_BINDINGS]{};
+					int nWrites = 0;
+
+					for (int iTexture = 0; iTexture < F_GPU_MAX_TEXTURE_BINDINGS; iTexture++)
+					{
+						FGpuTexture_Vulkan* pTextureVulkan = static_cast<FGpuTexture_Vulkan*>(pComputeAttrib->m_pTextures[iTexture]);
+						FGpuSampler_Vulkan* pSamplerVulkan = GetResolvedSampler(pComputeAttrib, iTexture);
+						if (pTextureVulkan == nullptr || pSamplerVulkan == nullptr)
+							continue;
+
+						aImageInfos[nWrites].imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+						aImageInfos[nWrites].imageView = pTextureVulkan->GetImageView();
+						aImageInfos[nWrites].sampler = pSamplerVulkan->GetSampler();
+
+						aWrites[nWrites].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+						aWrites[nWrites].dstSet = aComputeSets[0];
+						aWrites[nWrites].dstBinding = iTexture;
+						aWrites[nWrites].descriptorCount = 1;
+						aWrites[nWrites].descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+						aWrites[nWrites].pImageInfo = &aImageInfos[nWrites];
+						nWrites++;
+					}
+
+					if (nWrites > 0)
+						vkUpdateDescriptorSets(m_Device, nWrites, aWrites, 0, nullptr);
+				}
+
+				// Set 1: storage buffers
+				{
+					VkWriteDescriptorSet aWrites[F_GPU_MAX_STORAGE_BINDINGS]{};
+					VkDescriptorBufferInfo aBufferInfos[F_GPU_MAX_STORAGE_BINDINGS]{};
+					int nWrites = 0;
+
+					for (int iBuffer = 0; iBuffer < F_GPU_MAX_STORAGE_BINDINGS; iBuffer++)
+					{
+						FGpuBuffer* pBuffer = pCommandData->m_pStorageBuffers[iBuffer];
+						if (pBuffer == nullptr)
+							continue;
+
+						FGpuBuffer_Vulkan* pBufferVulkan = FGpuBuffer_Vulkan::Get(pBuffer);
+
+						aBufferInfos[nWrites].buffer = pBufferVulkan->GetBuffer();
+						aBufferInfos[nWrites].offset = 0;
+						aBufferInfos[nWrites].range = VK_WHOLE_SIZE;
+
+						aWrites[nWrites].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+						aWrites[nWrites].dstSet = aComputeSets[1];
+						aWrites[nWrites].dstBinding = iBuffer;
+						aWrites[nWrites].descriptorCount = 1;
+						aWrites[nWrites].descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
+						aWrites[nWrites].pBufferInfo = &aBufferInfos[nWrites];
+						nWrites++;
+					}
+
+					if (nWrites > 0)
+						vkUpdateDescriptorSets(m_Device, nWrites, aWrites, 0, nullptr);
+				}
+
+				// Set 2: uniform buffers
+				{
+					VkWriteDescriptorSet aWrites[F_GPU_MAX_CONSTANT_BINDINGS]{};
+					VkDescriptorBufferInfo aBufferInfos[F_GPU_MAX_CONSTANT_BINDINGS]{};
+					int nWrites = 0;
+
+					for (int iConstantBuffer = 0; iConstantBuffer < F_GPU_MAX_CONSTANT_BINDINGS; iConstantBuffer++)
+					{
+						const FGpuShaderConstants& Constants = pComputeAttrib->m_ShaderConstants[iConstantBuffer];
+						if (!Constants.m_pData)
+							continue;
+
+						const uint32 AlignedSize = uint32((Constants.m_Size + m_MinUniformBufferOffsetAlignment - 1) & ~(m_MinUniformBufferOffsetAlignment - 1));
+						const uint32 SlotOffset = AllocateUniformSlot(AlignedSize);
+
+						FMemory::Copy(rFrameData.m_pUniformData + SlotOffset, Constants.m_pData, Constants.m_Size);
+
+						aBufferInfos[nWrites].buffer = rFrameData.m_UniformBuffer;
+						aBufferInfos[nWrites].offset = SlotOffset;
+						aBufferInfos[nWrites].range = Constants.m_Size;
+
+						aWrites[nWrites].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+						aWrites[nWrites].dstSet = aComputeSets[2];
+						aWrites[nWrites].dstBinding = iConstantBuffer;
+						aWrites[nWrites].descriptorCount = 1;
+						aWrites[nWrites].descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
+						aWrites[nWrites].pBufferInfo = &aBufferInfos[nWrites];
+						nWrites++;
+					}
+
+					if (nWrites > 0)
+						vkUpdateDescriptorSets(m_Device, nWrites, aWrites, 0, nullptr);
+				}
+
+				// Bind all 3 compute descriptor sets
+				vkCmdBindDescriptorSets(CommandBuffer, VK_PIPELINE_BIND_POINT_COMPUTE, ComputeLayout, 0, 3, aComputeSets, 0, nullptr);
+
+				// Dispatch
+				if (pCommandData->m_pIndirectBuffer)
+				{
+					size_t IndirectBufferOffset = 0;
+					FGpuBuffer_Vulkan* pIndirectBufferVulkan = FGpuBuffer_Vulkan::Get(pCommandData->m_pIndirectBuffer, IndirectBufferOffset);
+					const uint32 Offset = uint32(pCommandData->m_IndirectOffset + IndirectBufferOffset);
+					vkCmdDispatchIndirect(CommandBuffer, pIndirectBufferVulkan->GetBuffer(), Offset);
+				}
+				else
+				{
+					vkCmdDispatch(CommandBuffer, pCommandData->m_GroupCountX, pCommandData->m_GroupCountY, pCommandData->m_GroupCountZ);
+				}
+				break;
+			}
+		}
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	AllocateUniformSlot
+// Description:	Sub allocate a slice of the frame local uniform buffer
+// ----------------------------------------------------------------
+uint32 FGpuContext_Vulkan::AllocateUniformSlot(uint32 Size)
+{
+	LFrameData& rFrameData = m_aFrameData[m_FrameIndex];
+	const uint32 Offset = rFrameData.m_UniformOffset;
+	rFrameData.m_UniformOffset += Size;
+	F_ASSERT_MSG(rFrameData.m_UniformOffset <= F_VULKAN_UNIFORM_BUFFER_SIZE, "Frame local uniform buffer overflow");
+	return Offset;
+}
+
+// ----------------------------------------------------------------
+// Function:	GetResolvedSampler
+// Description:	Resolve builtin sampler enum or return explicit sampler
+// ----------------------------------------------------------------
+FGpuSampler_Vulkan* FGpuContext_Vulkan::GetResolvedSampler(const FGpuAttrib* pAttrib, int iBinding)
+{
+	const FGpuSampler* pSampler = pAttrib->m_pSamplers[iBinding];
+	if (pSampler == nullptr)
+		return nullptr;
+
+	if (FGpuAttrib::IsBuiltinSamplerEnum(pSampler))
+	{
+		const FGpuBuiltinSampler BuiltinSampler = FGpuAttrib::GetBuiltinSamplerEnum(pSampler);
+		pSampler = GetBuiltinSampler(BuiltinSampler);
+	}
+
+	return static_cast<FGpuSampler_Vulkan*>(const_cast<FGpuSampler*>(pSampler));
+}
+
+// ----------------------------------------------------------------
+// Function:	RenderGeometry
+// Description:	Bind pipeline, descriptors, buffers and issue draw call
+// ----------------------------------------------------------------
+void FGpuContext_Vulkan::RenderGeometry(VkCommandBuffer CommandBuffer, const FGpuCommand_Geometry* pCommand)
+{
+	const FGpuGeometry* pGeometry = pCommand->m_pGeometry;
+	const FGpuAttrib* pAttrib = pCommand->m_pAttrib;
+	LFrameData& rFrameData = m_aFrameData[m_FrameIndex];
+
+	// Get shader
+	const FGpuShader_Vulkan* pShader = m_ShaderRegistry->GetShader(pAttrib->m_Shader.GetHash(), pAttrib->m_ShaderCombination);
+	if (pShader == nullptr)
+	{
+		FLog::Warning("[VulkanDrv] Shader not found (hash=0x%08X, combination=%u)", pAttrib->m_Shader.GetHash(), pAttrib->m_ShaderCombination);
+		return;
+	}
+
+	// Get or create pipeline
+	VkPipeline GraphicsPipeline = m_PipelineCache.GetOrCreate(pAttrib, pGeometry, pShader, m_aActiveColorFormats, m_nActiveColorAttachments, m_ActiveDepthFormat);
+	if (GraphicsPipeline == VK_NULL_HANDLE)
+		return;
+
+	// Record pipeline for recording
+	if (m_bRecording)
+	{
+		int aColorFormats[F_GPU_MAX_COLOR_ATTACHMENTS]{};
+		for (int iFormat = 0; iFormat < m_nActiveColorAttachments; iFormat++)
+			aColorFormats[iFormat] = int(m_aActiveColorFormats[iFormat]);
+
+		const FGpuPipelineDesc PipelineDesc(*pAttrib, *pGeometry, aColorFormats, m_nActiveColorAttachments, int(m_ActiveDepthFormat));
+		m_RecordedPipelines.Insert(FGpuPipelineKey(PipelineDesc), PipelineDesc);
+	}
+
+	vkCmdBindPipeline(CommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, GraphicsPipeline);
+
+	const VkPipelineLayout GraphicsLayout = m_PipelineCache.GetGraphicsPipelineLayout();
+
+	// Apply stencil reference
+	if (pAttrib->m_bStencil)
+		vkCmdSetStencilReference(CommandBuffer, VK_STENCIL_FACE_FRONT_AND_BACK, uint32((pAttrib->m_StencilTestFront >> 4) & 0xFF));
+
+	// Apply scissor rectangle
+	if (pAttrib->m_ScissorRect != 0)
+	{
+		const int MinX = int(pAttrib->m_ScissorRect) & 0x3FFF;
+		const int MinY = int(pAttrib->m_ScissorRect >> 14) & 0x3FFF;
+		const int MaxX = int(pAttrib->m_ScissorRect >> 28) & 0x3FFF;
+		const int MaxY = int(pAttrib->m_ScissorRect >> 42) & 0x3FFF;
+
+		VkRect2D ScissorRect{};
+		ScissorRect.offset = { MinX, MinY };
+		ScissorRect.extent = { uint32(MaxX - MinX), uint32(MaxY - MinY) };
+		vkCmdSetScissor(CommandBuffer, 0, 1, &ScissorRect);
+	}
+
+	// Allocate all 5 descriptor sets from the frame local pool
+	const VkDescriptorSetLayout aSamplerLayout = m_PipelineCache.GetSamplerSetLayout();
+	const VkDescriptorSetLayout aUBOLayout = m_PipelineCache.GetUBOSetLayout();
+	const VkDescriptorSetLayout aStorageLayout = m_PipelineCache.GetStorageSetLayout();
+	const VkDescriptorSetLayout aSetLayouts[5] = { aSamplerLayout, aUBOLayout, aSamplerLayout, aUBOLayout, aStorageLayout };
+
+	VkDescriptorSetAllocateInfo SetAllocInfo{};
+	SetAllocInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
+	SetAllocInfo.descriptorPool = rFrameData.m_DescriptorPool;
+	SetAllocInfo.descriptorSetCount = 5;
+	SetAllocInfo.pSetLayouts = aSetLayouts;
+
+	VkDescriptorSet aDescriptorSets[5]{};
+	if (vkAllocateDescriptorSets(m_Device, &SetAllocInfo, aDescriptorSets) != VK_SUCCESS)
+	{
+		FLog::Warning("[VulkanDrv] Failed to allocate descriptor sets for draw call");
+		return;
+	}
+
+	// Set 0: VS combined image samplers
+	{
+		VkWriteDescriptorSet aWrites[F_GPU_MAX_TEXTURE_BINDINGS]{};
+		VkDescriptorImageInfo aImageInfos[F_GPU_MAX_TEXTURE_BINDINGS]{};
+		int nWrites = 0;
+
+		if (pShader->m_aSamplerCount[int(FGpuShaderStage::VERTEX)] > 0)
+		{
+			for (int iTexture = 0; iTexture < F_GPU_MAX_TEXTURE_BINDINGS; iTexture++)
+			{
+				FGpuTexture_Vulkan* pTextureVulkan = static_cast<FGpuTexture_Vulkan*>(pAttrib->m_pTextures[iTexture]);
+				FGpuSampler_Vulkan* pSamplerVulkan = GetResolvedSampler(pAttrib, iTexture);
+				if (pTextureVulkan == nullptr || pSamplerVulkan == nullptr)
+					continue;
+
+				aImageInfos[nWrites].imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+				aImageInfos[nWrites].imageView = pTextureVulkan->GetImageView();
+				aImageInfos[nWrites].sampler = pSamplerVulkan->GetSampler();
+
+				aWrites[nWrites].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+				aWrites[nWrites].dstSet = aDescriptorSets[0];
+				aWrites[nWrites].dstBinding = iTexture;
+				aWrites[nWrites].descriptorCount = 1;
+				aWrites[nWrites].descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+				aWrites[nWrites].pImageInfo = &aImageInfos[nWrites];
+				nWrites++;
+			}
+
+			if (nWrites > 0)
+				vkUpdateDescriptorSets(m_Device, nWrites, aWrites, 0, nullptr);
+		}
+	}
+
+	// Set 1: VS uniform buffers
+	{
+		VkWriteDescriptorSet aWrites[F_GPU_MAX_CONSTANT_BINDINGS]{};
+		VkDescriptorBufferInfo aBufferInfos[F_GPU_MAX_CONSTANT_BINDINGS]{};
+		int nWrites = 0;
+
+		for (int iConstantBuffer = 0; iConstantBuffer < F_GPU_MAX_CONSTANT_BINDINGS; iConstantBuffer++)
+		{
+			const FGpuShaderConstants& Constants = pAttrib->m_ShaderConstants[iConstantBuffer];
+			if (!Constants.m_pData)
+				continue;
+
+			const uint32 AlignedSize = uint32((Constants.m_Size + m_MinUniformBufferOffsetAlignment - 1) & ~(m_MinUniformBufferOffsetAlignment - 1));
+			const uint32 SlotOffset = AllocateUniformSlot(AlignedSize);
+
+			FMemory::Copy(rFrameData.m_pUniformData + SlotOffset, Constants.m_pData, Constants.m_Size);
+
+			aBufferInfos[nWrites].buffer = rFrameData.m_UniformBuffer;
+			aBufferInfos[nWrites].offset = SlotOffset;
+			aBufferInfos[nWrites].range = Constants.m_Size;
+
+			aWrites[nWrites].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+			aWrites[nWrites].dstSet = aDescriptorSets[1];
+			aWrites[nWrites].dstBinding = iConstantBuffer;
+			aWrites[nWrites].descriptorCount = 1;
+			aWrites[nWrites].descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
+			aWrites[nWrites].pBufferInfo = &aBufferInfos[nWrites];
+			nWrites++;
+		}
+
+		if (nWrites > 0)
+			vkUpdateDescriptorSets(m_Device, nWrites, aWrites, 0, nullptr);
+	}
+
+	// Set 2: FS combined image samplers
+	{
+		VkWriteDescriptorSet aWrites[F_GPU_MAX_TEXTURE_BINDINGS]{};
+		VkDescriptorImageInfo aImageInfos[F_GPU_MAX_TEXTURE_BINDINGS]{};
+		int nWrites = 0;
+
+		for (int iTexture = 0; iTexture < F_GPU_MAX_TEXTURE_BINDINGS; iTexture++)
+		{
+			FGpuTexture_Vulkan* pTextureVulkan = static_cast<FGpuTexture_Vulkan*>(pAttrib->m_pTextures[iTexture]);
+			FGpuSampler_Vulkan* pSamplerVulkan = GetResolvedSampler(pAttrib, iTexture);
+			if (pTextureVulkan == nullptr || pSamplerVulkan == nullptr)
+				continue;
+
+			aImageInfos[nWrites].imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+			aImageInfos[nWrites].imageView = pTextureVulkan->GetImageView();
+			aImageInfos[nWrites].sampler = pSamplerVulkan->GetSampler();
+
+			aWrites[nWrites].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+			aWrites[nWrites].dstSet = aDescriptorSets[2];
+			aWrites[nWrites].dstBinding = iTexture;
+			aWrites[nWrites].descriptorCount = 1;
+			aWrites[nWrites].descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+			aWrites[nWrites].pImageInfo = &aImageInfos[nWrites];
+			nWrites++;
+		}
+
+		if (nWrites > 0)
+			vkUpdateDescriptorSets(m_Device, nWrites, aWrites, 0, nullptr);
+	}
+
+	// Set 3: FS uniform buffers
+	{
+		VkWriteDescriptorSet aWrites[F_GPU_MAX_CONSTANT_BINDINGS]{};
+		VkDescriptorBufferInfo aBufferInfos[F_GPU_MAX_CONSTANT_BINDINGS]{};
+		int nWrites = 0;
+
+		for (int iConstantBuffer = 0; iConstantBuffer < F_GPU_MAX_CONSTANT_BINDINGS; iConstantBuffer++)
+		{
+			const FGpuShaderConstants& Constants = pAttrib->m_ShaderConstants[iConstantBuffer];
+			if (!Constants.m_pData)
+				continue;
+
+			const uint32 AlignedSize = uint32((Constants.m_Size + m_MinUniformBufferOffsetAlignment - 1) & ~(m_MinUniformBufferOffsetAlignment - 1));
+			const uint32 SlotOffset = AllocateUniformSlot(AlignedSize);
+
+			FMemory::Copy(rFrameData.m_pUniformData + SlotOffset, Constants.m_pData, Constants.m_Size);
+
+			aBufferInfos[nWrites].buffer = rFrameData.m_UniformBuffer;
+			aBufferInfos[nWrites].offset = SlotOffset;
+			aBufferInfos[nWrites].range = Constants.m_Size;
+
+			aWrites[nWrites].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+			aWrites[nWrites].dstSet = aDescriptorSets[3];
+			aWrites[nWrites].dstBinding = iConstantBuffer;
+			aWrites[nWrites].descriptorCount = 1;
+			aWrites[nWrites].descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
+			aWrites[nWrites].pBufferInfo = &aBufferInfos[nWrites];
+			nWrites++;
+		}
+
+		if (nWrites > 0)
+			vkUpdateDescriptorSets(m_Device, nWrites, aWrites, 0, nullptr);
+	}
+
+	// Set 4: graphics storage buffers
+	{
+		VkWriteDescriptorSet aWrites[F_GPU_MAX_STORAGE_BINDINGS]{};
+		VkDescriptorBufferInfo aBufferInfos[F_GPU_MAX_STORAGE_BINDINGS]{};
+		int nWrites = 0;
+
+		for (int iBuffer = 0; iBuffer < F_GPU_MAX_STORAGE_BINDINGS; iBuffer++)
+		{
+			FGpuBuffer* pBuffer = pAttrib->m_pStorageBuffers[iBuffer];
+			if (pBuffer == nullptr)
+				continue;
+
+			size_t BufferOffset = 0;
+			FGpuBuffer_Vulkan* pBufferVulkan = FGpuBuffer_Vulkan::Get(pBuffer, BufferOffset);
+
+			aBufferInfos[nWrites].buffer = pBufferVulkan->GetBuffer();
+			aBufferInfos[nWrites].offset = BufferOffset;
+			aBufferInfos[nWrites].range = VK_WHOLE_SIZE;
+
+			aWrites[nWrites].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+			aWrites[nWrites].dstSet = aDescriptorSets[4];
+			aWrites[nWrites].dstBinding = iBuffer;
+			aWrites[nWrites].descriptorCount = 1;
+			aWrites[nWrites].descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
+			aWrites[nWrites].pBufferInfo = &aBufferInfos[nWrites];
+			nWrites++;
+		}
+
+		if (nWrites > 0)
+			vkUpdateDescriptorSets(m_Device, nWrites, aWrites, 0, nullptr);
+	}
+
+	// Bind all 5 descriptor sets in one call
+	vkCmdBindDescriptorSets(CommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, GraphicsLayout, 0, 5, aDescriptorSets, 0, nullptr);
+
+	// Bind vertex buffer
+	size_t VertexBufferOffset = 0;
+	FGpuBuffer_Vulkan* pVertexBufferVulkan = FGpuBuffer_Vulkan::Get(pGeometry->GetVertexBuffer(), VertexBufferOffset);
+	const VkDeviceSize VertexOffset = VertexBufferOffset;
+	VkBuffer VertexBuffer = pVertexBufferVulkan->GetBuffer();
+	vkCmdBindVertexBuffers(CommandBuffer, 0, 1, &VertexBuffer, &VertexOffset);
+
+	// Bind index buffer if present
+	if (pGeometry->GetIndexBuffer())
+	{
+		size_t IndexBufferOffset = 0;
+		FGpuBuffer_Vulkan* pIndexBufferVulkan = FGpuBuffer_Vulkan::Get(pGeometry->GetIndexBuffer(), IndexBufferOffset);
+		vkCmdBindIndexBuffer(CommandBuffer, pIndexBufferVulkan->GetBuffer(), IndexBufferOffset, VK_INDEX_TYPE_UINT16);
+	}
+
+	// Draw
+	if (pCommand->m_pIndirectBuffer)
+	{
+		size_t IndirectBufferOffset = 0;
+		FGpuBuffer_Vulkan* pIndirectBufferVulkan = FGpuBuffer_Vulkan::Get(pCommand->m_pIndirectBuffer, IndirectBufferOffset);
+		const uint32 IndirectOffset = uint32(pCommand->m_IndirectOffset + IndirectBufferOffset);
+
+		if (pGeometry->GetIndexBuffer())
+			vkCmdDrawIndexedIndirect(CommandBuffer, pIndirectBufferVulkan->GetBuffer(), IndirectOffset, pCommand->m_nDrawCount, sizeof(VkDrawIndexedIndirectCommand));
+		else
+			vkCmdDrawIndirect(CommandBuffer, pIndirectBufferVulkan->GetBuffer(), IndirectOffset, pCommand->m_nDrawCount, sizeof(VkDrawIndirectCommand));
+	}
+	else if (pGeometry->GetIndexBuffer())
+	{
+		vkCmdDrawIndexed(CommandBuffer, pGeometry->GetCount(), pCommand->m_nInstances, pGeometry->GetFirst(), 0, pCommand->m_iFirstInstance);
+	}
+	else
+	{
+		vkCmdDraw(CommandBuffer, pGeometry->GetCount(), pCommand->m_nInstances, pGeometry->GetFirst(), pCommand->m_iFirstInstance);
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	CreateBuffer
+// Description:	N/A
+// ----------------------------------------------------------------
+FGpuBuffer* FGpuContext_Vulkan::CreateBuffer(const FGpuBufferDesc& Desc)
+{
+	FGpuBuffer_Vulkan* pBuffer = new FGpuBuffer_Vulkan(this, Desc);
+
+	if (Desc.m_pData)
+		GetTransferManager()->UploadBufferData(pBuffer, Desc.m_pData, Desc.m_Size, 0, false);
+
+	if (Desc.m_bFreeData && Desc.m_pData)
+		delete[] static_cast<const uint8*>(Desc.m_pData);
+
+	return pBuffer;
+}
+
+// ----------------------------------------------------------------
+// Function:	CreateTransferBuffer
+// Description:	N/A
+// ----------------------------------------------------------------
+FGpuTransferBuffer* FGpuContext_Vulkan::CreateTransferBuffer(const FGpuTransferBufferDesc& Desc)
+{
+	return new FGpuTransferBuffer_Vulkan(this, Desc);
+}
+
+// ----------------------------------------------------------------
+// Function:	CreateTexture
+// Description:	N/A
+// ----------------------------------------------------------------
+FGpuTexture* FGpuContext_Vulkan::CreateTexture(const FGpuTextureDesc& Desc)
+{
+	F_ASSERT(Desc.Validate());
+	FGpuTexture_Vulkan* pTexture = new FGpuTexture_Vulkan(this, Desc);
+
+	if (Desc.m_bFreeData)
+	{
+		for (int iMip = 0; iMip < F_GPU_MAX_MIP_LEVELS; iMip++)
+			delete[] static_cast<const uint8*>(Desc.m_aData[iMip]);
+	}
+
+	if (pTexture->HasPendingUploads())
+		static_cast<FGpuTransferManager_Vulkan*>(m_pTransferManager)->RegisterPendingTexture(pTexture);
+
+	return pTexture;
+}
+
+// ----------------------------------------------------------------
+// Function:	CreateSampler
+// Description:	N/A
+// ----------------------------------------------------------------
+FGpuSampler* FGpuContext_Vulkan::CreateSampler(const FGpuSamplerDesc& Desc)
+{
+	return new FGpuSampler_Vulkan(this, Desc);
+}
+
+// ----------------------------------------------------------------
+// Function:	Delete
+// Description:	Enqueue a resource for deletion once no longer in use
+// ----------------------------------------------------------------
+void FGpuContext_Vulkan::Delete(FGpuResource* pResource)
+{
+	m_DeleteQueue.Enqueue(pResource, GetLastSubmittedID() + 1 + F_VULKAN_FRAMES_IN_FLIGHT);
+}
+
+// ----------------------------------------------------------------
+// Function:	EnqueueStagingRelease
+// Description:	Schedule a staging buffer for release after current frame completes
+// ----------------------------------------------------------------
+void FGpuContext_Vulkan::EnqueueStagingRelease(VkBuffer Buffer, const FGpuAllocation& Allocation)
+{
+	LFrameData& rFrameData = m_aFrameData[m_FrameIndex];
+	LPendingStagingRelease Release{};
+	Release.m_Buffer = Buffer;
+	Release.m_Allocation = Allocation;
+	rFrameData.m_StagingReleases.PushBack(Release);
+}
+
+// ----------------------------------------------------------------
+// Function:	SetSwapInterval
+// Description:	Recreate swapchain with the requested present mode
+// ----------------------------------------------------------------
+void FGpuContext_Vulkan::SetSwapInterval(FGpuSwapInterval Interval)
+{
+	if (m_SwapInterval == Interval)
+	{
+		m_SwapInterval = Interval;
+
+		if (m_Swapchain != VK_NULL_HANDLE)
+		{
+			vkDeviceWaitIdle(m_Device);
+			DestroySwapchain();
+			CreateSwapchain();
+		}
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	OnWindowResize
+// Description:	Recreate the swapchain for the new window size
+// ----------------------------------------------------------------
+void FGpuContext_Vulkan::OnWindowResize(FWindow* pWindow)
+{
+	const ivec2 DrawableSize = pWindow->GetDrawableSize();
+
+	if (DrawableSize.x > 0 && DrawableSize.y > 0 && DrawableSize != m_BackbufferSize)
+	{
+		m_BackbufferSize = DrawableSize;
+
+		GetSystem().BroadcastMessage({ FSystemMessage::DISPLAY_MODE_CHANGE, { DrawableSize.x, DrawableSize.y } });
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	StartPipelineRecord
+// Description:	N/A
+// ----------------------------------------------------------------
+void FGpuContext_Vulkan::StartPipelineRecord()
+{
+	m_RecordedPipelines.Clear();
+	m_bRecording = true;
+}
+
+// ----------------------------------------------------------------
+// Function:	StopPipelineRecord
+// Description:	N/A
+// ----------------------------------------------------------------
+FArray<FGpuPipelineDesc> FGpuContext_Vulkan::StopPipelineRecord()
+{
+	FArray<FGpuPipelineDesc> Result;
+	Result.Reserve(m_RecordedPipelines.GetNum());
+
+	for (auto Iterator = m_RecordedPipelines.GetIterator(); Iterator.IsValid(); ++Iterator)
+		Result.PushBack(*Iterator);
+
+	m_RecordedPipelines.Clear();
+	m_bRecording = false;
+	return Result;
+}
+
+// ----------------------------------------------------------------
+// Function:	BuildPipelines
+// Description:	Precompile pipelines from a descriptor list
+// ----------------------------------------------------------------
+void FGpuContext_Vulkan::BuildPipelines(const FArray<FGpuPipelineDesc>& Pipelines)
+{
+	for (const FGpuPipelineDesc& Desc : Pipelines)
+	{
+		const FGpuShader_Vulkan* pShader = m_ShaderRegistry->GetShader(Desc.m_Shader.GetHash(), Desc.m_ShaderCombination);
+		if (pShader != nullptr)
+			m_PipelineCache.GetOrCreate(Desc, pShader);
+	}
+}

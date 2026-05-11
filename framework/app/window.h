@@ -36,6 +36,8 @@ struct FWindowGpuContextInfo
 {
 	// Name GPU context class
 	FString m_ClassName;
+	// Name of application
+	FString m_ApplicationName;
 	// Shared resources with context
 	FGpuContext* m_pShareContext = nullptr;
 	// Default swap interval

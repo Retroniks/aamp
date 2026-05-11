@@ -27,7 +27,8 @@ static const char* pShaderStageHeader[F_GPU_MAX_SHADER_STAGES] = {
 // Vulkan binding macros. Configured to match the expected layout in SDL GPU:
 //   VS: set 0 = samplers/textures, set 1 = UBOs
 //   FS: set 2 = samplers/textures, set 3 = UBOs
-//   Compute: set 0 = readonly, set 1 = readwrite, set 2 = UBOs
+//   Graphics storage buffers: set 4
+//   Compute: set 1 = storage buffers, set 2 = UBOs
 static const char* pShaderStageHeaderVulkan[F_GPU_MAX_SHADER_STAGES] = {
 	"#define STAGE_VERTEX\n"
 	"#define F_SAMPLER(index, Type, Name) layout(set=0, binding=index) uniform Type Name\n"
@@ -134,7 +135,7 @@ FGpuShaderCompiler::FGpuShaderCompiler()
 		"#define F_LOCATION(index) layout(location = index)\n"
 		"#define F_VERTEX_ID gl_VertexIndex\n"
 		"#define F_INSTANCE_ID gl_InstanceIndex\n"
-		"#define F_STORAGE_RO(index, Name) layout(std430, set=0, binding=index) readonly buffer Name\n"
+		"#define F_STORAGE_RO(index, Name) layout(std430, set=4, binding=index) readonly buffer Name\n"
 		"#define F_FRAMEBUFFER_UV(tc) (tc)\n"
 		"#define F_SUPPORTS_HARDWARE_PCF\n"
 		+ AttribHeader;

@@ -1,0 +1,181 @@
+// ----------------------------------------------------------------
+// File: gpu_vulkan_context.h
+//
+// Copyright (C) Marcus Buretorp
+// ----------------------------------------------------------------
+
+#pragma once
+
+#include <vulkan/vulkan.h>
+#include <SDL3/SDL.h>
+#include <framework/base/container/array.h>
+#include <framework/base/container/flatmap.h>
+#include <framework/graphics/gpu/gpu_context.h>
+#include <framework/graphics/gpu/gpu_command.h>
+#include <framework/graphics/gpu/gpu_resource_delete_queue.h>
+#include "gpu_vulkan_config.h"
+#include "gpu_vulkan_memory.h"
+#include "gpu_vulkan_pipeline.h"
+#include "gpu_vulkan_shaderregistry.h"
+
+class FString;
+class FGpuBuffer;
+class FGpuSampler;
+class FGpuTexture;
+class FGpuBuffer_Vulkan;
+class FGpuTexture_Vulkan;
+class FGpuSampler_Vulkan;
+struct FGpuBufferDesc;
+struct FGpuSamplerDesc;
+struct FGpuTextureDesc;
+
+// ----------------------------------------------------------------
+// Class:		FGpuContext_Vulkan
+// Description:	Vulkan GPU context
+// ----------------------------------------------------------------
+class FGpuContext_Vulkan : public FGpuContext
+{
+	F_CLASS_DECLARE(FGpuContext_Vulkan, FGpuContext);
+
+	struct LPendingStagingRelease
+	{
+		VkBuffer m_Buffer;
+		FGpuAllocation m_Allocation;
+	};
+
+	struct LFrameData
+	{
+		FArray<LPendingStagingRelease> m_StagingReleases;
+		VkCommandPool m_CommandPool = VK_NULL_HANDLE;
+		VkCommandBuffer m_CommandBuffer = VK_NULL_HANDLE;
+		VkDescriptorPool m_DescriptorPool = VK_NULL_HANDLE;
+		VkSemaphore m_ImageAvailable = VK_NULL_HANDLE;
+		VkBuffer m_UniformBuffer = VK_NULL_HANDLE;
+		FGpuAllocation m_UniformAllocation;
+		uint8* m_pUniformData = nullptr;
+		uint32 m_UniformOffset = 0;
+		uint64 m_SubmitID = 0;
+	};
+
+public:
+	FGpuContext_Vulkan();
+	~FGpuContext_Vulkan();
+
+	virtual bool Create(FWindow*, const FWindowGpuContextInfo&) override final;
+	virtual void Destroy() override final;
+	virtual void Activate() override final {}
+	virtual void Deactivate() override final {}
+
+	virtual bool LoadShaders(const FArray<FGpuShaderBinary>&) override final;
+
+	virtual void StartPipelineRecord() override final;
+	virtual FArray<FGpuPipelineDesc> StopPipelineRecord() override final;
+	virtual void BuildPipelines(const FArray<FGpuPipelineDesc>& Pipelines) override final;
+
+	virtual void Dispatch(FGpuCommandBufferDesc&) override final;
+	virtual FGpuFence* DispatchAndFence(FGpuCommandBufferDesc&) override final;
+	virtual void WaitForGPUIdle() override final;
+
+	virtual FGpuBuffer* CreateBuffer(const FGpuBufferDesc&) override final;
+	virtual FGpuTransferBuffer* CreateTransferBuffer(const FGpuTransferBufferDesc&) override final;
+	virtual FGpuTexture* CreateTexture(const FGpuTextureDesc&) override final;
+	virtual FGpuSampler* CreateSampler(const FGpuSamplerDesc&) override final;
+
+	virtual void Delete(FGpuResource* pResource) override final;
+
+	virtual void SetSwapInterval(FGpuSwapInterval Interval) override final;
+
+	virtual ivec2 GetBackbufferSize() const override final { return m_BackbufferSize; }
+	virtual const FGpuInfo& GetInfo() const override final { return m_Info; }
+	virtual const FGpuCapabilities& GetCapabilities() const override final { return m_Capabilities; }
+	virtual const FGpuTransforms& GetTransforms() const override final { return m_Transforms; }
+	virtual const FGpuContextStats& GetStatistics() const override final { static FGpuContextStats Stat{}; return Stat; }
+	virtual uint64 GetLastSubmittedID() const override final { return m_LastSubmittedID; }
+	virtual uint64 GetLastCompletedID() const override final;
+
+	virtual void OnWindowResize(FWindow*) override final;
+
+	// Returns the logical Vulkan device
+	VkDevice GetDevice() const { return m_Device; }
+	// Returns the memory allocator
+	FGpuMemoryAllocator_Vulkan& GetMemoryAllocator() { return m_MemoryAllocator; }
+	// Returns the timeline semaphore used for GPU synchronization
+	VkSemaphore& GetTimelineSemaphore() { return m_TimelineSemaphore; }
+
+	// Take ownership of a staging buffer and release it when the current frame completes
+	void EnqueueStagingRelease(VkBuffer Buffer, const FGpuAllocation& Allocation);
+
+private:
+	bool CreateInstance(const FString& ApplicationName, bool bDebug);
+	bool SelectPhysicalDevice();
+	bool CreateDevice(bool bDebug);
+	bool CreateSurface(SDL_Window* pSDLWindow);
+	bool CreateSwapchain();
+	void DestroySwapchain();
+	bool CreateFrameData();
+	void DestroyFrameData();
+
+	void DispatchCommands(VkCommandBuffer CommandBuffer, const FGpuCommand* const* ppCommands, int nCommands);
+	void RenderGeometry(VkCommandBuffer CommandBuffer, const FGpuCommand_Geometry* pCommand);
+	void TransitionImageLayout(VkCommandBuffer CommandBuffer, FGpuTexture_Vulkan* pTexture, VkImageLayout TargetLayout);
+	void TransitionSwapchainImage(VkCommandBuffer CommandBuffer, VkImage Image, VkImageLayout OldLayout, VkImageLayout NewLayout);
+	FGpuSampler_Vulkan* GetResolvedSampler(const FGpuAttrib* pAttrib, int iBinding);
+	uint32 AllocateUniformSlot(uint32 Size);
+
+private:
+	VkInstance m_Instance = VK_NULL_HANDLE;
+	VkPhysicalDevice m_PhysicalDevice = VK_NULL_HANDLE;
+	VkDevice m_Device = VK_NULL_HANDLE;
+	VkQueue m_GraphicsQueue = VK_NULL_HANDLE;
+	uint32 m_GraphicsQueueFamily = 0;
+	VkSurfaceKHR m_Surface = VK_NULL_HANDLE;
+	VkDebugUtilsMessengerEXT m_DebugMessenger = VK_NULL_HANDLE;
+
+	// Swapchain
+	VkSwapchainKHR m_Swapchain = VK_NULL_HANDLE;
+	FArray<VkImage> m_SwapchainImages;
+	FArray<VkImageView> m_SwapchainImageViews;
+	VkSemaphore m_aRenderComplete[F_VULKAN_MAX_SWAPCHAIN_IMAGES]{};
+	VkFormat m_SwapchainFormat = VK_FORMAT_UNDEFINED;
+	VkExtent2D m_SwapchainExtent{};
+	uint32 m_CurrentSwapchainImageIndex = 0;
+	bool m_bSwapchainUsedThisFrame = false;
+
+	// Frame data
+	LFrameData m_aFrameData[F_VULKAN_FRAMES_IN_FLIGHT];
+	int m_FrameIndex = 0;
+
+	// Timeline semaphore
+	VkSemaphore m_TimelineSemaphore = VK_NULL_HANDLE;
+	uint64 m_LastSubmittedID = 0;
+
+	// Physical device limits
+	VkDeviceSize m_MinUniformBufferOffsetAlignment = 256;
+
+	// GPU subsystems
+	FGpuMemoryAllocator_Vulkan m_MemoryAllocator;
+	FUniquePtr<FGpuShaderRegistry_Vulkan> m_ShaderRegistry;
+	FGpuPipelineCache_Vulkan m_PipelineCache;
+	FGpuComputePipelineCache_Vulkan m_ComputePipelineCache;
+	FGpuResourceDeleteQueue m_DeleteQueue;
+
+	// Active render pass state
+	VkFormat m_aActiveColorFormats[F_GPU_MAX_COLOR_ATTACHMENTS]{};
+	VkFormat m_ActiveDepthFormat = VK_FORMAT_UNDEFINED;
+	FGpuTexture_Vulkan* m_apActiveColorTextures[F_GPU_MAX_COLOR_ATTACHMENTS]{};
+	FGpuTexture_Vulkan* m_pActiveDepthTexture = nullptr;
+	int m_nActiveColorAttachments = 0;
+	int m_BeginRenderCount = 0;
+
+	// Viewport tracking
+	uint64 m_ActiveViewport = 0;
+
+	FGpuInfo m_Info;
+	FGpuCapabilities m_Capabilities;
+	FGpuTransforms m_Transforms;
+	ivec2 m_BackbufferSize{ 0, 0 };
+
+	// Pipeline recording
+	FFlatMap<FGpuPipelineKey, FGpuPipelineDesc> m_RecordedPipelines;
+	bool m_bRecording = false;
+};

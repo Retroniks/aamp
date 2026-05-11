@@ -1,0 +1,71 @@
+// ----------------------------------------------------------------
+// File: gpu_vulkan_texture.h
+//
+// Copyright (C) Marcus Buretorp
+// ----------------------------------------------------------------
+
+#pragma once
+
+#include <vulkan/vulkan.h>
+#include <framework/graphics/gpu/gpu_texture.h>
+#include "gpu_vulkan_memory.h"
+
+class FGpuContext_Vulkan;
+
+// ----------------------------------------------------------------
+// Class:		FGpuTexture_Vulkan
+// Description:	Vulkan texture resource with image layout tracking
+// ----------------------------------------------------------------
+class FGpuTexture_Vulkan : public FGpuTexture
+{
+	static constexpr int MAX_PENDING_UPLOADS = F_GPU_MAX_MIP_LEVELS * FMax(int(F_GPU_CUBE_FACE_COUNT), F_GPU_MAX_ARRAY_LAYERS);
+
+	struct LPendingUpload
+	{
+		VkBuffer m_StagingBuffer = VK_NULL_HANDLE;
+		FGpuAllocation m_StagingAllocation;
+		int m_MipLevel = 0;
+		int m_LayerOrDepthSlice = 0;
+		int m_DepthSliceCount = 1;
+	};
+
+public:
+	FGpuTexture_Vulkan(FGpuContext_Vulkan* pContext, const FGpuTextureDesc& Desc);
+	virtual ~FGpuTexture_Vulkan();
+
+	// Enqueue for deletion
+	virtual void Release() override final;
+
+	// Stage pixel data for upload at the specified mip level and layer
+	void StageUpload(const void* pData, int BytesPerPixel, int MipLevel, int LayerOrDepthSlice, int DepthSliceCount);
+	// Issue all pending upload commands into CommandBuffer and release staging resources
+	void FlushUploads(VkCommandBuffer CommandBuffer);
+
+	// Returns true if there are staged uploads waiting
+	bool HasPendingUploads() const { return m_nPendingUploads > 0; }
+
+	// Returns the Vulkan image handle
+	VkImage GetImage() const { return m_Image; }
+	// Returns the default image view
+	VkImageView GetImageView() const { return m_ImageView; }
+	// Returns the Vulkan format
+	VkFormat GetVulkanFormat() const { return m_VulkanFormat; }
+	// Returns the current image layout
+	VkImageLayout GetCurrentLayout() const { return m_CurrentLayout; }
+	// Sets the tracked image layout
+	void SetCurrentLayout(VkImageLayout Layout) { m_CurrentLayout = Layout; }
+	// Returns the image aspect flags (color, depth, stencil)
+	VkImageAspectFlags GetAspectFlags() const;
+
+private:
+	FGpuContext_Vulkan* m_pContext = nullptr;
+	VkDevice m_Device = VK_NULL_HANDLE;
+	VkImage m_Image = VK_NULL_HANDLE;
+	VkImageView m_ImageView = VK_NULL_HANDLE;
+	VkFormat m_VulkanFormat = VK_FORMAT_UNDEFINED;
+	VkImageLayout m_CurrentLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+	FGpuAllocation m_Allocation;
+
+	LPendingUpload m_aPendingUploads[MAX_PENDING_UPLOADS];
+	int m_nPendingUploads = 0;
+};

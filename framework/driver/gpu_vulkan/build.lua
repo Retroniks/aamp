@@ -1,0 +1,17 @@
+Unit:Using("../../graphics/gpu")
+Unit:Using("../../sdk/SDL3")
+
+function Unit:Patch(settings, target, config)
+	self:DefaultPatch(settings, target, config)
+
+	if family == "windows" then
+		local vulkan_sdk = os.getenv("VULKAN_SDK")
+		settings.cc.includes:Add(vulkan_sdk .. "/Include")
+		settings.link.libpath:Add(vulkan_sdk .. "/Lib")
+		settings.link.libs:Add("vulkan-1")
+	elseif family == "unix" then
+		settings.link.libs:Add("vulkan")
+	end
+
+	settings.cc.defines:Add("F_WITH_GPUDRV_VULKAN=1")
+end
