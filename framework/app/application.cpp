@@ -79,6 +79,10 @@ int FApplication::Main(int nArgs, const char** ppArgs)
 		// Update
 		Update(m_StepInfo);
 
+		// Update may request termination, so check before rendering
+		if (IsTerminating())
+			break;
+
 		// Render windows
 		BeginRender();
 
