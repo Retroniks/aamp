@@ -203,6 +203,9 @@ void FGpuContext_SDL::Dispatch(FGpuCommandBufferDesc& Buffer)
 	PollCompletedSubmissions();
 	m_DeleteQueue.Flush(GetLastCompletedID());
 
+	if (Buffer.m_Flags & F_GPU_CMDBUFFERFLAG_SYNC_GPU)
+		WaitForGPUIdle();
+
 	F_ASSERT_MSG(m_BeginRenderCount == InitialBeginRenderCount, "Mismatching begin/end render commands");
 }
 
@@ -421,6 +424,25 @@ void FGpuContext_SDL::DispatchCommands(SDL_GPUCommandBuffer* pSDLCommandBuffer, 
 				}
 
 				// End copy pass
+				SDL_EndGPUCopyPass(pCopyPass);
+				break;
+			}
+			case F_GPU_COMMAND_COPY_TEXTURE_TO_BUFFER:
+			{
+				F_ASSERT_MSG(pSDLRenderPass == nullptr, "COPY_TEXTURE_TO_BUFFER issued inside a render pass");
+
+				const FGpuCommand_CopyTextureToBuffer* pCommandData = static_cast<const FGpuCommand_CopyTextureToBuffer*>(pCommand);
+				const FGpuTexture_SDL* pTextureSDL = static_cast<const FGpuTexture_SDL*>(pCommandData->m_pTexture);
+				FGpuTransferBuffer_SDL* pTransferBufferSDL = static_cast<FGpuTransferBuffer_SDL*>(pCommandData->m_pTransferBuffer);
+
+				const int Width = pTextureSDL->GetMipWidth(pCommandData->m_MipLevel);
+				const int Height = pTextureSDL->GetMipHeight(pCommandData->m_MipLevel);
+
+				const SDL_GPUTextureRegion Src{ pTextureSDL->GetSDLTexture(), uint32(pCommandData->m_MipLevel), uint32(pCommandData->m_Layer), 0, 0, 0, uint32(Width), uint32(Height), 1 };
+				const SDL_GPUTextureTransferInfo Dst{ pTransferBufferSDL->GetSDLTransferBuffer(), 0, 0, 0 };
+
+				SDL_GPUCopyPass* pCopyPass = SDL_BeginGPUCopyPass(pSDLCommandBuffer);
+				SDL_DownloadFromGPUTexture(pCopyPass, &Src, &Dst);
 				SDL_EndGPUCopyPass(pCopyPass);
 				break;
 			}
@@ -673,7 +695,7 @@ void FGpuContext_SDL::OnWindowResize(FWindow* pWindow)
 {
 	const ivec2 DrawableSize = pWindow->GetDrawableSize();
 
-	if (DrawableSize.x > 0 && DrawableSize.y > 0)
+	if (DrawableSize.x > 0 && DrawableSize.y > 0 && DrawableSize != m_BackbufferSize)
 	{
 		m_BackbufferSize = DrawableSize;
 

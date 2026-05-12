@@ -311,6 +311,41 @@ void FGpuContext_OpenGL::Dispatch(FGpuCommandBufferDesc& Buffer)
 				}
 				break;
 			}
+			case F_GPU_COMMAND_COPY_TEXTURE_TO_BUFFER:
+			{
+				const FGpuCommand_CopyTextureToBuffer* pCommandData = static_cast<const FGpuCommand_CopyTextureToBuffer*>(pCommand);
+				const FGpuTexture_OpenGL* pTextureGL = static_cast<const FGpuTexture_OpenGL*>(pCommandData->m_pTexture);
+				FGpuTransferBuffer_OpenGL* pTransfer = static_cast<FGpuTransferBuffer_OpenGL*>(pCommandData->m_pTransferBuffer);
+
+				const FGpuTextureFormat Format = pTextureGL->GetFormat();
+				const int Width = pTextureGL->GetMipWidth(pCommandData->m_MipLevel);
+				const int Height = pTextureGL->GetMipHeight(pCommandData->m_MipLevel);
+				const int BytesPerPixel = FGpuTexture::GetFormatBytesPerPixel(Format);
+				const int RowPitch = Width * BytesPerPixel;
+				const GLsizei BufferSize = RowPitch * Height;
+
+				glGetTextureSubImage(
+					pTextureGL->GetTextureGL(),
+					pCommandData->m_MipLevel,
+					0, 0, pCommandData->m_Layer,
+					Width, Height, 1,
+					FGpuTranslation_OpenGL::ToTextureBaseFormat(Format),
+					FGpuTranslation_OpenGL::ToTextureType(Format),
+					BufferSize,
+					pTransfer->GetData()
+				);
+
+				// OpenGL origin is bottom-left so flip rows to match top-left convention
+				uint8* pData = pTransfer->GetData();
+				for (int iTop = 0, iBottom = Height - 1; iTop < iBottom; iTop++, iBottom--)
+				{
+					uint8* pTop = pData + iTop * RowPitch;
+					uint8* pBottom = pData + iBottom * RowPitch;
+					for (int x = 0; x < RowPitch; x++)
+						FSwap(pTop[x], pBottom[x]);
+				}
+				break;
+			}
 			case F_GPU_COMMAND_DISPATCH_COMPUTE:
 			{
 				const FGpuCommand_DispatchCompute* pCommandData = static_cast<const FGpuCommand_DispatchCompute*>(pCommand);
@@ -413,6 +448,9 @@ void FGpuContext_OpenGL::Dispatch(FGpuCommandBufferDesc& Buffer)
 	const GLsync hSync = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
 	m_PendingSyncs.PushBack({ hSync, ++m_LastSubmittedID });
 
+	if (Buffer.m_Flags & F_GPU_CMDBUFFERFLAG_SYNC_GPU)
+		WaitForGPUIdle();
+
 	m_DispatchDepth--;
 }
 
@@ -491,7 +529,7 @@ void FGpuContext_OpenGL::OnWindowResize(FWindow* pWindow)
 {
 	const ivec2 DrawableSize = pWindow->GetDrawableSize();
 
-	if (DrawableSize.x > 0 && DrawableSize.y > 0)
+	if (DrawableSize.x > 0 && DrawableSize.y > 0 && DrawableSize != m_BackbufferSize)
 	{
 		m_BackbufferSize = DrawableSize;
 

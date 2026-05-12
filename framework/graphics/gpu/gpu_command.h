@@ -19,15 +19,16 @@ class FGpuTransferBuffer;
 // Command types
 enum FGpuCommandType : uint8
 {
-	F_GPU_COMMAND_CHAIN,			// Chain of commands
+	F_GPU_COMMAND_CHAIN,					// Unsorted command chain
 
-	F_GPU_COMMAND_BEGIN_RENDER,		// Begin render to a framebuffer or backbuffer
-	F_GPU_COMMAND_RENDER_GEOMETRY,	// Render geometry
-	F_GPU_COMMAND_END_RENDER,		// End render
+	F_GPU_COMMAND_BEGIN_RENDER,				// Begin render to a framebuffer or backbuffer
+	F_GPU_COMMAND_RENDER_GEOMETRY,			// Render geometry
+	F_GPU_COMMAND_END_RENDER,				// End render
 
-	F_GPU_COMMAND_COPY_BUFFER,		// Copy between a transfer buffer and a GPU buffer
+	F_GPU_COMMAND_COPY_BUFFER,				// Copy between a transfer buffer and a GPU buffer
+	F_GPU_COMMAND_COPY_TEXTURE_TO_BUFFER,	// Copy pixel data from a GPU texture to a transfer buffer
 
-	F_GPU_COMMAND_DISPATCH_COMPUTE,	// Dispatch compute shader
+	F_GPU_COMMAND_DISPATCH_COMPUTE,			// Dispatch compute shader
 };
 
 // ----------------------------------------------------------------
@@ -206,6 +207,25 @@ public:
 	size_t m_GpuBufferOffset = 0;
 	// Bytes to copy where 0 is entire buffer
 	size_t m_Size = 0;
+};
+
+// ----------------------------------------------------------------
+// Class:		FGpuCommand_CopyTextureToBuffer
+// Description:	Copies pixel data from a GPU texture to a DOWNLOAD transfer buffer
+// ----------------------------------------------------------------
+class FGpuCommand_CopyTextureToBuffer : public FGpuCommand
+{
+public:
+	FGpuCommand_CopyTextureToBuffer() { m_Type = F_GPU_COMMAND_COPY_TEXTURE_TO_BUFFER; }
+
+	// Source texture
+	FGpuTexture* m_pTexture = nullptr;
+	// Destination transfer buffer (must be DOWNLOAD)
+	FGpuTransferBuffer* m_pTransferBuffer = nullptr;
+	// Mip level to copy from
+	int m_MipLevel = 0;
+	// Array layer to copy from (0 for non-array textures)
+	int m_Layer = 0;
 };
 
 // ----------------------------------------------------------------
