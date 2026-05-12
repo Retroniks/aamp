@@ -115,7 +115,7 @@ bool FGpuContext_SDL::Create(FWindow* pWindow, const FWindowGpuContextInfo& Info
 	m_Transforms.m_ShadowBiasTransform = mat4::ConstructTranslation(vec3(0.5f, 0.5f, 0.5f));
 	m_Transforms.m_ShadowBiasTransform.Scale(vec3(0.5f, -0.5f, 0.5f));
 
-	// Create shader registry, pipeline cache, and transfer manager
+	// Create shader registry, pipeline cache and transfer manager
 	m_ShaderRegistry.Reset(new FGpuShaderRegistry_SDL(this));
 	m_PipelineCache.Create(m_pSDLDevice);
 	m_ComputePipelineCache.Create(m_pSDLDevice);
@@ -197,7 +197,7 @@ void FGpuContext_SDL::Dispatch(FGpuCommandBufferDesc& Buffer)
 
 	DispatchCommands(pSDLCommandBuffer, pSDLRenderPass, Viewport, Buffer.m_ppCommands, Buffer.m_nCommands);
 
-	// Submit, acquire fence, and flush the delete queue for completed submissions
+	// Submit, acquire fence and flush the delete queue for completed submissions
 	SDL_GPUFence* pFence = SDL_SubmitGPUCommandBufferAndAcquireFence(pSDLCommandBuffer);
 	m_PendingSubmissions.PushBack({ pFence, ++m_LastSubmittedID });
 	PollCompletedSubmissions();

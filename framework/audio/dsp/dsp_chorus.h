@@ -19,9 +19,9 @@ class FMixerDSP_Chorus : public FMixerDSP
 public:
 	struct LParameters
 	{
-		// Base delay time in milliseconds (must be > 0, and > DepthMs)
+		// Base delay time in milliseconds (must be > 0 and > DepthMs)
 		float32 m_DelayMs;
-		// Modulation depth in milliseconds (must be > 0, and < DelayMs)
+		// Modulation depth in milliseconds (must be > 0 and < DelayMs)
 		float32 m_DepthMs;
 		// LFO rate in Hz (must be > 0)
 		float32 m_RateHz;

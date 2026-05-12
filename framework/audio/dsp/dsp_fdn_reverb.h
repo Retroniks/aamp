@@ -18,7 +18,7 @@
 //				subtracts (no actual matrix multiply needed). Each
 //				delay line has a one-pole lowpass damping filter.
 //				Includes configurable pre-delay, early reflections
-//				via a tapped delay line, and stereo output.
+//				via a tapped delay line and stereo output.
 // ----------------------------------------------------------------
 class FMixerDSP_FDNReverb : public FMixerDSP
 {

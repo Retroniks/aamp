@@ -65,7 +65,7 @@ static int TestFTransformTRS()
 	if (tFromScale.GetOrientation().x != T(0) || tFromScale.GetOrientation().y != T(0) || tFromScale.GetOrientation().z != T(0) || tFromScale.GetOrientation().w != T(1))
 		return __LINE__;
 
-	// ===== Constructor from position, orientation, and scale =====
+	// ===== Constructor from position, orientation and scale =====
 
 	FTransformTRS<T> tFull(FVector4<T>(T(3), T(4), T(5), T(1)), qZ, T(2));
 	if (tFull.GetPosition().x != T(3) || tFull.GetPosition().y != T(4) || tFull.GetPosition().z != T(5) || tFull.GetPosition().w != T(1))

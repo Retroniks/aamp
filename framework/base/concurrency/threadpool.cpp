@@ -679,7 +679,7 @@ void FJobGraph::TryScheduleNode(int iNode)
 // ----------------------------------------------------------------
 // Function:	Validate
 // Description:	Validates graph integrity - checks for cycles, duplicate
-//				links, and other issues that could cause deadlocks
+//				links and other issues that could cause deadlocks
 // ----------------------------------------------------------------
 void FJobGraph::Validate() const
 {

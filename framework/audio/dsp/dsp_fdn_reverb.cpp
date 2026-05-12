@@ -95,7 +95,7 @@ void FMixerDSP_FDNReverb::ApplyParameters(const LParameters& Parameters)
 // ----------------------------------------------------------------
 // Function:	RecalculateCoefficients
 // Description:	Compute feedback gains from decay time and delay
-//				lengths, damping coefficients, and stereo width gains.
+//				lengths, damping coefficients and stereo width gains.
 // ----------------------------------------------------------------
 void FMixerDSP_FDNReverb::RecalculateCoefficients()
 {

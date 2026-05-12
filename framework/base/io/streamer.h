@@ -132,7 +132,7 @@ private:
 	FArray<LRequest*> m_WaitingRequests;
 	// Callbacks waiting to be dispatched on the main thread
 	FArray<LPendingDispatch> m_PendingDispatch;
-	// Guards m_Requests, m_WaitingRequests, and m_NextId
+	// Guards m_Requests, m_WaitingRequests and m_NextId
 	FMutex m_Mutex;
 	// Guards m_PendingDispatch
 	FMutex m_DispatchMutex;

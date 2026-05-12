@@ -80,7 +80,7 @@ class FFont
 public:
 	// Construct empty font
 	FFont() = default;
-	// Construct font from typeface, size, and hinting mode
+	// Construct font from typeface, size and hinting mode
 	FFont(const FSharedPtr<FTypeFace>& TypeFace, int Size, FFontHinting Hinting = FFontHinting::NORMAL);
 
 	// Load glyph bitmap data at the given sub-pixel phase

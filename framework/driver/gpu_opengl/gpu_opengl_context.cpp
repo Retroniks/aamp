@@ -595,7 +595,7 @@ void FGpuContext_OpenGL::Clear(int ClearFlags)
 void FGpuContext_OpenGL::SetViewport(const ivec2& Position, const ivec2& Dimensions)
 {
 	// Off-screen FBOs are treated as bottom-left-origin (top-left game coords pass through;
-	// shader-side UV layout, shadow bias matrix, and cascade tile offsets all assume this).
+	// shader-side UV layout, shadow bias matrix and cascade tile offsets all assume this).
 	// The GL backbuffer is genuinely bottom-up for window presentation, so for it we flip Y
 	// to convert top-left game coords into GL window coords.
 	if (m_pFramebuffer == nullptr)

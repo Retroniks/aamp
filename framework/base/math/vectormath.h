@@ -62,7 +62,7 @@ public:
 	// Returns true if the two 2D convex polygons are overlapping
 	template <typename T> static bool IntersectPolygonPolygon2D(const FVector2<T>* pVerticesA, int nVerticesA, const FVector2<T>* pVerticesB, int nVerticesB, T Epsilon = 0);
 
-	// Returns the world-space forward, right, and up vectors from a view matrix
+	// Returns the world-space forward, right and up vectors from a view matrix
 	static void GetCameraVectors(const mat4& ViewMat, vec3& rFwd, vec3& rRight, vec3& rUp);
 	// Returns the euler angles of an rotation matrix
 	static void GetMatrixEulerAngles(const mat4& Mat, fp32& rAngleX, fp32& rAngleY, fp32& rAngleZ);
