@@ -138,7 +138,7 @@ void FDebugRenderer::LGeometryArray::Submit(FRenderContext* pRC, int iPass, bool
 			pAttrib->SetZWrite(false);
 		}
 
-		pRC->RenderGeometry(iPass, 0, pAttrib, Entry.m_pGeometry);
+		pRC->RenderGeometry(iPass, 0, pAttrib, &Entry.m_Geometry, F_RENDERCONTEXT_CLONE_GEOMETRY);
 	}
 
 	// Clean up
@@ -151,7 +151,7 @@ void FDebugRenderer::LGeometryArray::Submit(FRenderContext* pRC, int iPass, bool
 // ----------------------------------------------------------------
 void FDebugRenderer::LGeometryArray::AddGeometry(const mat4& Transform, const FGpuGeometry& Geometry, const vec4& Color)
 {
-	m_Array.PushBack({Transform, Color, &Geometry});
+	m_Array.PushBack({Transform, Color, Geometry});
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

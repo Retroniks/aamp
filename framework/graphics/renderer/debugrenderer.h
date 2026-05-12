@@ -10,10 +10,10 @@
 #include <framework/base/math/mat4.h>
 #include <framework/base/container/array.h>
 #include <framework/base/concurrency/mutex.h>
+#include <framework/graphics/gpu/gpu_geometry.h>
 
 class FColor32;
 class FBoundBox;
-class FGpuGeometry;
 class FRenderContext;
 
 // ----------------------------------------------------------------
@@ -46,7 +46,7 @@ class FDebugRenderer
 		{
 			mat4 m_Transform;
 			vec4 m_Color;
-			const FGpuGeometry* m_pGeometry;
+			FGpuGeometry m_Geometry;
 		};
 
 	public:
