@@ -38,6 +38,9 @@
 #ifdef F_WITH_GPUDRV_OPENGL
 	F_CLASS_LINK(FGpuContext_OpenGL3_SDL);
 #endif
+#ifdef F_WITH_GPUDRV_VULKAN
+	F_CLASS_LINK(FGpuContext_Vulkan);
+#endif
 
 // ----------------------------------------------------------------
 // Cube mesh data
@@ -151,16 +154,23 @@ public:
 		F_VERIFY(ShaderCompiler.CompileDirectory("shaders/", { FGpuShaderFormat::OPENGL, FGpuShaderFormat::SPIR_V }, ShaderBinaries));
 
 		// Create multiple windows with different GPU contexts
-		const int nWindows = 4;
-		const char* aGpuContextClassNames[] = { "OpenGL3Drv", "OpenGL4Drv", "Share", "SDLGpuDrv" };
+		const int nWindows = 5;
+		const char* aGpuContextClassNames[] = { "OpenGL3Drv", "OpenGL4Drv", "Share", "SDLGpuDrv", "VulkanDrv" };
 		const LDisplayProperties& DisplayProperties = FApplication::GetDisplayProperties(0);
 
 		m_WindowInstances.SetNum(nWindows);
 
 		for (int iWindow = 0; iWindow < nWindows; iWindow++)
 		{
+			constexpr int nWindowColumns = 3;
+			constexpr int nWindowRows = 2;
 			constexpr int WindowMargin = 50;
-			const ivec2 WindowSize(DisplayProperties.m_Resolution.x / 2 - 100, DisplayProperties.m_Resolution.y / 2 - 100);
+			const ivec2 WindowSize(DisplayProperties.m_Resolution.x / nWindowColumns - 100, DisplayProperties.m_Resolution.y / nWindowRows - 100);
+			const ivec2 WindowGridOrigin(
+				(DisplayProperties.m_Resolution.x - WindowSize.x * nWindowColumns - WindowMargin * (nWindowColumns - 1)) / 2,
+				(DisplayProperties.m_Resolution.y - WindowSize.y * nWindowRows - WindowMargin * (nWindowRows - 1)) / 2);
+			const int iWindowColumn = iWindow % nWindowColumns;
+			const int iWindowRow = iWindow / nWindowColumns;
 			const bool bShareContext = FStringTools::CompareCaseInsensitive(aGpuContextClassNames[iWindow], "share") == 0;
 			F_ASSERT(bShareContext && iWindow > 0 || !bShareContext);
 
@@ -172,9 +182,8 @@ public:
 			WindowInfo.m_bCentered = false;
 			WindowInfo.m_Size = WindowSize;
 			WindowInfo.m_Position = ivec2(
-				DisplayProperties.m_Resolution.x / 2 + ((iWindow % 2) ? WindowMargin / 2 : -WindowMargin / 2 - WindowSize.x),
-				DisplayProperties.m_Resolution.y / 2 + ((iWindow / 2) ? WindowMargin / 2 : -WindowMargin / 2 - WindowSize.y)
-			);
+				WindowGridOrigin.x + iWindowColumn * (WindowSize.x + WindowMargin),
+				WindowGridOrigin.y + iWindowRow * (WindowSize.y + WindowMargin));
 
 			if (bShareContext)
 			{
