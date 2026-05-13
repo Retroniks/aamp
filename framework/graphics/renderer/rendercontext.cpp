@@ -686,9 +686,24 @@ void* FRenderContext::Alloc(size_t nBytes, const void* pInitialData)
 FGpuAttrib* FRenderContext::AllocAttrib(const FGpuAttrib* pTemplate)
 {
 	if (pTemplate)
-		return Alloc<FGpuAttrib>(*pTemplate);
+	{
+		FGpuAttrib* pAttrib = Alloc<FGpuAttrib>(*pTemplate);
+
+		// Clone shader constant data
+		for (int i = 0; i < F_GPU_MAX_CONSTANT_BINDINGS; i++)
+		{
+			FGpuShaderConstants& rShaderConstants = pAttrib->m_ShaderConstants[i];
+
+			if (rShaderConstants.m_pData != nullptr)
+				rShaderConstants.m_pData = Alloc(rShaderConstants.m_Size, rShaderConstants.m_pData);
+		}
+
+		return pAttrib;
+	}
 	else
+	{
 		return Alloc<FGpuAttrib>();
+	}
 }
 
 // ----------------------------------------------------------------
