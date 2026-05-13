@@ -10,11 +10,13 @@
 #include <framework/driver/app_sdl/window_sdl.h>
 #include <framework/graphics/gpu/gpu_attribute.h>
 #include <framework/graphics/gpu/gpu_framebuffer.h>
+#include "gpu_sdl_config.h"
 #include "gpu_sdl_context.h"
 #include "gpu_sdl_buffer.h"
 #include "gpu_sdl_fence.h"
 #include "gpu_sdl_sampler.h"
 #include "gpu_sdl_texture.h"
+#include "gpu_sdl_transfer.h"
 
 #ifdef F_WITH_SDL_SHADERCROSS
 #include <SDL3_shadercross/SDL_shadercross.h>
@@ -684,7 +686,7 @@ void FGpuContext_SDL::SetSwapInterval(FGpuSwapInterval Interval)
 // ----------------------------------------------------------------
 void FGpuContext_SDL::Delete(FGpuResource* pResource)
 {
-	m_DeleteQueue.Enqueue(pResource, GetLastSubmittedID());
+	m_DeleteQueue.Enqueue(pResource, GetLastSubmittedID() + 1 + F_SDL_FRAMES_IN_FLIGHT);
 }
 
 // ----------------------------------------------------------------

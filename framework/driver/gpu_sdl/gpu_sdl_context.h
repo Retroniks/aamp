@@ -9,20 +9,18 @@
 #include <SDL3/SDL.h>
 #include <framework/base/container/array.h>
 #include <framework/base/container/flatmap.h>
-#include <framework/graphics/gpu/gpu_buffer.h>
 #include <framework/graphics/gpu/gpu_command.h>
 #include <framework/graphics/gpu/gpu_context.h>
-#include <framework/graphics/gpu/gpu_texture.h>
-#include <framework/graphics/gpu/gpu_resource.h>
 #include <framework/graphics/gpu/gpu_resource_delete_queue.h>
 #include "gpu_sdl_pipeline.h"
-#include "gpu_sdl_transfer.h"
 
-class FGpuBuffer_SDL;
-class FGpuTransferBuffer_SDL;
+class FGpuBuffer;
+class FGpuSampler;
+class FGpuTexture;
 class FGpuSampler_SDL;
-class FGpuTexture_SDL;
-class FGpuFramebuffer;
+struct FGpuBufferDesc;
+struct FGpuSamplerDesc;
+struct FGpuTextureDesc;
 
 // ----------------------------------------------------------------
 // Class:		FGpuContext_SDL
@@ -102,11 +100,11 @@ private:
 	FArray<LPendingSubmission> m_PendingSubmissions;
 
 	SDL_GPUTextureFormat m_aActiveColorFormats[F_GPU_MAX_COLOR_ATTACHMENTS] = {};
-	int m_nActiveColorAttachments = 0;
 	SDL_GPUTextureFormat m_ActiveDepthFormat = SDL_GPU_TEXTUREFORMAT_INVALID;
+	int m_nActiveColorAttachments = 0;
+	int m_BeginRenderCount = 0;
 
 	ivec2 m_BackbufferSize = { 0, 0 };
-	int m_BeginRenderCount = 0;
 
 	uint64 m_LastSubmittedID = 0;
 	uint64 m_LastCompletedID = 0;
