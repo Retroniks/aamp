@@ -39,7 +39,7 @@ ivec2 FTextProcessor::BuildGeometry(const FRect<int>& LayoutRect, const FString&
 // Function:	InternalProcess
 // Description:	N/A
 // ----------------------------------------------------------------
-ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, const int TextStyle, const FRect<int>* pLayoutRect, FArray<LTextGeometry>* pTextGeometry, const FTextEditParams* pTextEditParams)
+ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, const int TextStyle, const FRect<int>* pLayoutRect, FArray<LTextGeometry>* pTextGeometry, const FTextEditParams* pTextEditParams, LHitTestRequest* pHitTest)
 {
 	F_ASSERT(pFont != nullptr);
 	F_ASSERT_MSG(m_pGlyphCache, "Not initialized properly");
@@ -65,6 +65,7 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, c
 	int CaretX = -1;
 	int TextOffsetH = 0;
 	int iFirstLineGlyphData = 0;
+	int iFirstLineCaretPosition = 0;
 	int LineWidth = 0;
 	int TextBlockWidth = 0;
 	bool bIgnoreLine = false;
@@ -156,12 +157,14 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, c
 
 		// Build text edit geometry (caret and selection)
 		if (pTextEditParams && pTextGeometry)
-		{
 			BuildTextEditGeometry(TextEditState, FontMetrics, FMath::RoundToInt32(PreviousPenX), FMath::RoundToInt32(PenX), PenY, PenPosition, bLineBreak, *pTextGeometry);
 
-			if (pTextEditParams->m_CaretPosition == PenPosition)
-				CaretX = FMath::RoundToInt32(PenX);
-		}
+		if (pTextEditParams && pTextEditParams->m_CaretPosition == PenPosition)
+			CaretX = FMath::RoundToInt32(PenX);
+
+		// Record caret screen position for hit-testing
+		if (pHitTest)
+			pHitTest->m_CaretScreenPositions.PushBack(ivec2(FMath::RoundToInt32(PreviousPenX), PenY));
 
 		// Move the pen to the next line on a line break
 		if (bLineBreak)
@@ -212,11 +215,36 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, c
 				iFirstLineGlyphData = nTextGeometry;
 			}
 
+			// Align line horizontally for hit-test positions
+			if (pLayoutRect && pHitTest)
+			{
+				int HorizontalOffset = 0;
+
+				if (bAlignHCenter)
+					HorizontalOffset = (pLayoutRect->GetWidth() - LineWidth) / 2;
+				else if (bAlignHRight)
+					HorizontalOffset = pLayoutRect->GetWidth() - LineWidth;
+
+				const int nCaretPositions = pHitTest->m_CaretScreenPositions.GetNum();
+
+				if (HorizontalOffset)
+				{
+					for (int j = iFirstLineCaretPosition; j < nCaretPositions; j++)
+						pHitTest->m_CaretScreenPositions[j].x += HorizontalOffset;
+				}
+
+				iFirstLineCaretPosition = nCaretPositions;
+			}
+
 			CaretX = -1;
 			LineWidth = 0;
 			PreviousGlyphCode = 0;
 			bIgnoreLine = false;
 			nLines++;
+
+			// Early exit for hit-testing once we have passed the clicked line
+			if (pHitTest && pHitTest->m_HitTestMaxY >= 0 && !bAlignVCenter && !bAlignVBottom && PenY > pHitTest->m_HitTestMaxY)
+				break;
 
 			// Abort if we have went passed the layout rect, but not if we are measuring
 			if (pTextGeometry && pLayoutRect && PenY > pLayoutRect->GetHeight())
@@ -258,12 +286,92 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, c
 		}
 	}
 
+	// Apply screen offset to hit-test caret positions
+	if (pLayoutRect && pHitTest)
+	{
+		const int nCaretPositions = pHitTest->m_CaretScreenPositions.GetNum();
+		if (nCaretPositions > 0)
+		{
+			ivec2 HitTestOffset = pLayoutRect->GetTopLeftPosition();
+			HitTestOffset.x += TextOffsetH;
+			HitTestOffset.y += FontMetrics.m_VisualAscender;
+
+			if (bAlignVCenter)
+				HitTestOffset.y += (pLayoutRect->GetHeight() - TextBlockHeight) / 2;
+			else if (bAlignVBottom)
+				HitTestOffset.y += pLayoutRect->GetHeight() - TextBlockHeight;
+
+			for (int i = 0; i < nCaretPositions; i++)
+				pHitTest->m_CaretScreenPositions[i] += HitTestOffset;
+		}
+	}
+
 	TextBlockHeight = nLines * FontMetrics.m_Height;
 
 	if (pLayoutRect && bWordWrap)
 		F_ASSERT(TextBlockWidth <= pLayoutRect->GetWidth());
 
 	return ivec2(TextBlockWidth, TextBlockHeight);
+}
+
+// ----------------------------------------------------------------
+// Function:	HitTest
+// Description:	N/A
+// ----------------------------------------------------------------
+int FTextProcessor::HitTest(const FRect<int>& LayoutRect, const FString& Text, const FFont* pFont, int TextStyle, int CaretPosition, ivec2 PixelPos)
+{
+	F_ASSERT(pFont != nullptr);
+
+	const FFontMetrics& FontMetrics = pFont->GetMetrics();
+
+	FTextEditParams TextEditParams;
+	TextEditParams.m_bPaintCaret = false;
+	TextEditParams.m_bPaintSelection = false;
+	TextEditParams.m_CaretPosition = CaretPosition;
+	TextEditParams.m_SelectionPosition = CaretPosition;
+	TextEditParams.m_SelectionColor = FColor32();
+
+	LHitTestRequest HitTestReq;
+	HitTestReq.m_HitTestMaxY = PixelPos.y - LayoutRect.GetTop() - FontMetrics.m_VisualAscender;
+
+	InternalProcess(Text, pFont, TextStyle, &LayoutRect, nullptr, &TextEditParams, &HitTestReq);
+
+	const int nPositions = HitTestReq.m_CaretScreenPositions.GetNum();
+	if (nPositions == 0)
+		return 0;
+
+	// Find the line whose Y is closest to PixelPos.y
+	int BestLineY = HitTestReq.m_CaretScreenPositions[0].y;
+	int BestLineDist = FMath::Abs(BestLineY - PixelPos.y);
+
+	for (int i = 1; i < nPositions; i++)
+	{
+		const int Dist = FMath::Abs(HitTestReq.m_CaretScreenPositions[i].y - PixelPos.y);
+		if (Dist < BestLineDist)
+		{
+			BestLineDist = Dist;
+			BestLineY = HitTestReq.m_CaretScreenPositions[i].y;
+		}
+	}
+
+	// Find the closest X on that line
+	int BestIndex = 0;
+	int BestXDist = -1;
+
+	for (int i = 0; i < nPositions; i++)
+	{
+		if (HitTestReq.m_CaretScreenPositions[i].y != BestLineY)
+			continue;
+
+		const int Dist = FMath::Abs(HitTestReq.m_CaretScreenPositions[i].x - PixelPos.x);
+		if (BestXDist < 0 || Dist < BestXDist)
+		{
+			BestXDist = Dist;
+			BestIndex = i;
+		}
+	}
+
+	return BestIndex;
 }
 
 // ----------------------------------------------------------------

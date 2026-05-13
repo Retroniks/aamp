@@ -66,6 +66,16 @@ FUserInterface::~FUserInterface()
 }
 
 // ----------------------------------------------------------------
+// Function:	Initialize
+// Description:	N/A
+// ----------------------------------------------------------------
+void FUserInterface::Initialize(FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
+{
+	m_pStyleSheet = pStyleSheet;
+	m_pTextProcessor = pTextProcessor;
+}
+
+// ----------------------------------------------------------------
 // Function:	Clear
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -83,9 +93,12 @@ void FUserInterface::Clear()
 // Function:	Update
 // Description:	N/A
 // ----------------------------------------------------------------
-void FUserInterface::Update(FApplication* pApp, FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo)
+void FUserInterface::Update(FApplication* pApp, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo)
 {
 	F_PROFILER_SCOPE();
+
+	F_ASSERT(m_pStyleSheet != nullptr);
+	F_ASSERT(m_pTextProcessor != nullptr);
 
 	m_Viewport = Viewport;
 
@@ -117,10 +130,10 @@ void FUserInterface::Update(FApplication* pApp, FStyleSheet* pStyleSheet, FTextP
 	if (m_RootWidget)
 	{
 		// Arrange widgets recursively
-		ArrangeRecursively(pStyleSheet, pTextProcessor, Viewport);
+		ArrangeRecursively(m_pStyleSheet, m_pTextProcessor, Viewport);
 
 		// Update arranged widgets
-		UpdateRecursively(pStyleSheet, m_RootWidget, StepInfo);
+		UpdateRecursively(m_pStyleSheet, m_RootWidget, StepInfo);
 
 		// Find the widget hovered by the mouse cursor
 		FSharedPtr<FWidget> NewHoveredWidget = FindHoveredWidget();
@@ -148,7 +161,7 @@ void FUserInterface::Update(FApplication* pApp, FStyleSheet* pStyleSheet, FTextP
 			m_RequestedCursor = FSystemCursor::DEFAULT;
 
 			// OnDrag and OnDrop
-			HandleDrag(InputState, pStyleSheet);
+			HandleDrag(InputState, m_pStyleSheet);
 			// OnMouseMove
 			HandleMouseMove(InputState);
 
@@ -162,10 +175,13 @@ void FUserInterface::Update(FApplication* pApp, FStyleSheet* pStyleSheet, FTextP
 // Function:	Paint
 // Description:	N/A
 // ----------------------------------------------------------------
-void FUserInterface::Paint(FStyleSheet* pStyleSheet, FCanvas* pCanvas)
+void FUserInterface::Paint(FCanvas* pCanvas)
 {
 	if (!m_RootWidget)
 		return;
+
+	F_ASSERT(m_pStyleSheet != nullptr);
+	F_ASSERT(m_pTextProcessor != nullptr);
 
 	F_PROFILER_SCOPE();
 
@@ -195,7 +211,7 @@ void FUserInterface::Paint(FStyleSheet* pStyleSheet, FCanvas* pCanvas)
 	pCanvas->PushViewport(CombinedDirtyRect);
 
 	// Paint arranged widgets
-	PaintRecursively(pStyleSheet, m_RootWidget, pCanvas, CombinedDirtyRect);
+	PaintRecursively(m_pStyleSheet, m_RootWidget, pCanvas, CombinedDirtyRect);
 
 	// Paint drop highlights
 	FSharedPtr<FWidget> HoveredWidget = m_HoveredWidget.Lock();
@@ -207,7 +223,7 @@ void FUserInterface::Paint(FStyleSheet* pStyleSheet, FCanvas* pCanvas)
 		for (int i = 0; i < m_DragWidgets.GetNum(); i++)
 			bCanDrop &= HoveredWidget->OnDrop(m_DragWidgets[i], DropPosition, true);
 
-		const FColor32& Color = pStyleSheet->GetColor(bCanDrop ? F_UI_COLOR_DROPTARGET_VALID : F_UI_COLOR_DROPTARGET_INVALID);
+		const FColor32& Color = m_pStyleSheet->GetColor(bCanDrop ? F_UI_COLOR_DROPTARGET_VALID : F_UI_COLOR_DROPTARGET_INVALID);
 		pCanvas->PaintRect(HoveredWidget->GetArranged().GetRect(), Color);
 		HoveredWidget->Repaint();
 	}

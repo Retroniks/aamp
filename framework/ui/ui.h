@@ -38,12 +38,14 @@ public:
 	FUserInterface();
 	~FUserInterface();
 
+	// Initialize with stylesheet and text processor
+	void Initialize(FStyleSheet*, FTextProcessor*);
 	// Removes all widgets
 	void Clear();
 	// Update
-	void Update(FApplication* pApp, FStyleSheet*, FTextProcessor* pTextProcessor, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo);
+	void Update(FApplication* pApp, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo);
 	// Paint
-	void Paint(FStyleSheet*, FCanvas*);
+	void Paint(FCanvas*);
 
 	// Request OS mouse cursor for this frame
 	void RequestCursor(FSystemCursor Cursor);
@@ -105,6 +107,10 @@ public:
 	FThreadPool* GetThreadPool() { return &m_ThreadPool; }
 	// Returns the UI thread identifier
 	FThreadId GetThreadId() const { return m_ThreadId; }
+	// Returns the stylesheet
+	FStyleSheet* GetStyleSheet() const { return m_pStyleSheet; }
+	// Returns the text processor
+	FTextProcessor* GetTextProcessor() const { return m_pTextProcessor; }
 
 private:
 	// Update widgets
@@ -183,12 +189,16 @@ private:
 	FCanvasRect m_Viewport;
 	// Thread pool for async events
 	FThreadPool m_ThreadPool;
-	// Lock for thread safe handling of widgets
-	FMutex m_Mutex;
-	// Mouse position
-	ivec2 m_MousePosition;
 	// Thread ID
 	FThreadId m_ThreadId;
+	// Lock for thread safe handling of widgets
+	FMutex m_Mutex;
+	// Stylesheet
+	FStyleSheet* m_pStyleSheet = nullptr;
+	// Text processor
+	FTextProcessor* m_pTextProcessor = nullptr;
+	// Mouse position
+	ivec2 m_MousePosition;
 	// Dirty rect clear counter
 	int m_DirtyRectFrameCounter;
 	// Double click timer

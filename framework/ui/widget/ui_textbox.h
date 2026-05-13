@@ -37,6 +37,10 @@ public:
 	virtual void Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 	// Click event
 	virtual bool OnMouseClick(const FInputState&, int Button) override;
+	// Mouse release event
+	virtual bool OnMouseRelease(const FInputState&, int Button) override;
+	// Mouse move event
+	virtual bool OnMouseMove(const FInputState&) override;
 	// Type event
 	virtual bool OnKeyboardType(const FInputState&, const FInputEvent& Event, const FString& Text) override;
 	// Scancode event
@@ -91,6 +95,7 @@ private:
 	int32 m_SelectionStart;
 
 	bool m_bDoSelect;
+	bool m_bMouseSelecting;
 
 	mutable bool m_bTextClippedLastPaint;
 	mutable FCachedDesiredSize m_CachedDesiredSize;

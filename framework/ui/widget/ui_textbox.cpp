@@ -5,6 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/system/system.h>
+#include <framework/app/cursor.h>
 #include <framework/input/inputdrv.h>
 #include <framework/graphics/text/textprocessor.h>
 #include <framework/ui/ui.h>
@@ -21,6 +22,7 @@ F_CLASS_REGISTER(FTextBox);
 FTextBox::FTextBox()
 {
 	m_bDoSelect = false;
+	m_bMouseSelecting = false;
 	m_bTextClippedLastPaint = false;
 	m_CaretBlinkStart = FSystem::GetTime();
 	m_CaretPosition = 0;
@@ -121,11 +123,78 @@ void FTextBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 // Function:	OnMouseClick
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FTextBox::OnMouseClick(const FInputState&, int /*Button*/)
+bool FTextBox::OnMouseClick(const FInputState& InputState, int Button)
 {
+	if (!m_TextBoxFlags.IsSet(TEXTBOXFLAG_READONLY) && Button == F_INPUT_MOUSE_0)
+	{
+		FUserInterface* pUI = GetUserInterface();
+		FStyleSheet* pStyleSheet = pUI->GetStyleSheet();
+		FTextProcessor* pTextProcessor = pUI->GetTextProcessor();
+
+		const FCanvasRect WidgetRect = GetArranged().GetRect();
+		const FUIBrush& BorderBrush = pStyleSheet->FindBrush("TEXTBOX");
+		const FCanvasRect TextRect = GetTextRect(pStyleSheet, &BorderBrush, WidgetRect);
+		const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
+		const ivec2 PixelPos = InputState.GetMousePosition();
+		const int NewCaretPos = pTextProcessor->HitTest(TextRect, m_Text, pFont, GetTextStyle(pStyleSheet), m_CaretPosition, PixelPos);
+		const bool bShift = InputState.IsDown(F_INPUT_KEY_LSHIFT) || InputState.IsDown(F_INPUT_KEY_RSHIFT);
+
+		if (!bShift)
+			m_SelectionStart = NewCaretPos;
+
+		m_CaretPosition = NewCaretPos;
+		m_bMouseSelecting = true;
+
+		pUI->LockFocus(GetThis());
+	}
+
 	m_CaretBlinkStart = FSystem::GetTime();
 	Repaint();
 	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	OnMouseRelease
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FTextBox::OnMouseRelease(const FInputState& /*InputState*/, int /*Button*/)
+{
+	if (m_bMouseSelecting)
+	{
+		m_bMouseSelecting = false;
+		GetUserInterface()->UnlockFocus(GetThis());
+		return true;
+	}
+
+	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	OnMouseMove
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FTextBox::OnMouseMove(const FInputState& InputState)
+{
+	if (!m_TextBoxFlags.IsSet(TEXTBOXFLAG_READONLY))
+		GetUserInterface()->RequestCursor(FSystemCursor::TEXT);
+
+	if (m_bMouseSelecting)
+	{
+		FUserInterface* pUI = GetUserInterface();
+		FStyleSheet* pStyleSheet = pUI->GetStyleSheet();
+		FTextProcessor* pTextProcessor = pUI->GetTextProcessor();
+
+		const FCanvasRect WidgetRect = GetArranged().GetRect();
+		const FUIBrush& BorderBrush = pStyleSheet->FindBrush("TEXTBOX");
+		const FCanvasRect TextRect = GetTextRect(pStyleSheet, &BorderBrush, WidgetRect);
+		const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
+		const ivec2 PixelPos = InputState.GetMousePosition();
+
+		m_CaretPosition = pTextProcessor->HitTest(TextRect, m_Text, pFont, GetTextStyle(pStyleSheet), m_CaretPosition, PixelPos);
+		Repaint();
+	}
+
+	return false;
 }
 
 // ----------------------------------------------------------------

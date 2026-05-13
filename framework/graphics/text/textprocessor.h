@@ -65,6 +65,12 @@ class FTextProcessor
 		int m_SelectionStartX;
 	};
 
+	struct LHitTestRequest
+	{
+		FArray<ivec2> m_CaretScreenPositions;
+		int m_HitTestMaxY = -1; // Early-exit hint
+	};
+
 public:
 	enum LGeometryType
 	{
@@ -95,10 +101,12 @@ public:
 	ivec2 Measure(const FString& Text, const FFont*, int TextStyle, const ivec2* pLayoutSize = nullptr);
 	// Build glyph geometry of the specified text string with the specified font and flags
 	ivec2 BuildGeometry(const FRect<int>& LayoutRect, const FString& Text, const FFont*, int TextStyle, FArray<LTextGeometry>& rTextGeometry, const FTextEditParams* = nullptr);
+	// Returns the caret index nearest to the specified screen position
+	int HitTest(const FRect<int>& LayoutRect, const FString& Text, const FFont*, int TextStyle, int CaretPosition, ivec2 PixelPos);
 
 private:
 	// Used by Measure and BuildGeometry
-	ivec2 InternalProcess(const FString& Text, const FFont*, int TextStyle, const FRect<int>* pLayoutRect, FArray<LTextGeometry>* pTextGeometry, const FTextEditParams*);
+	ivec2 InternalProcess(const FString& Text, const FFont*, int TextStyle, const FRect<int>* pLayoutRect, FArray<LTextGeometry>* pTextGeometry, const FTextEditParams*, LHitTestRequest* = nullptr);
 	// Build geometry for text editing graphics
 	void BuildTextEditGeometry(LTextEditState&, const FFontMetrics&, int LeftPenX, int RightPenX, int PenY, int PenPosition, bool bLineBreak, FArray<LTextGeometry>& rTextGeometry);
 	// Returns true if a line break is necessary for word-wrapping
