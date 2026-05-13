@@ -8,11 +8,13 @@
 #include <framework/app/window.h>
 #include <framework/base/cpu/numericlimits.h>
 #include <framework/base/system/system.h>
+#include "gpu_opengl_config.h"
 #include "gpu_opengl_context.h"
 #include "gpu_opengl_buffer.h"
 #include "gpu_opengl_fence.h"
 #include "gpu_opengl_sampler.h"
 #include "gpu_opengl_texture.h"
+#include "gpu_opengl_transfer.h"
 #include "gpu_opengl_framebuffer.h"
 #include "gpu_opengl_translation.h"
 
@@ -134,7 +136,7 @@ bool FGpuContext_OpenGL::Create(FWindow* pWindow, const FWindowGpuContextInfo& I
 
 	// Constant scratch buffer for push constants
 	m_ConstantScratch.m_Alignment = m_Capabilities.m_AlignmentConstantBuffer;
-	m_ConstantScratch.m_pBuffer = static_cast<FGpuBuffer_OpenGL*>(CreateBuffer({F_GPU_BUFFER_USAGE_CONSTANT, F_GPU_USAGE_DYNAMIC, LConstantScratch::SIZE}));
+	m_ConstantScratch.m_pBuffer = static_cast<FGpuBuffer_OpenGL*>(CreateBuffer({F_GPU_BUFFER_USAGE_CONSTANT, F_GPU_USAGE_DYNAMIC, F_OPENGL_UNIFORM_BUFFER_SIZE}));
 
 	// Transfer manager
 	m_pTransferManager = new FGpuTransferManager_OpenGL;
@@ -377,7 +379,7 @@ void FGpuContext_OpenGL::Dispatch(FGpuCommandBufferDesc& Buffer)
 						continue;
 
 					const size_t AlignedSize = FAlignUp(size_t(Constants.m_Size), m_ConstantScratch.m_Alignment);
-					if (m_ConstantScratch.m_Offset + AlignedSize > LConstantScratch::SIZE)
+					if (m_ConstantScratch.m_Offset + AlignedSize > F_OPENGL_UNIFORM_BUFFER_SIZE)
 						FLog::FatalError("[OpenGLDrv] Constant scratch buffer overflow (%zu bytes requested)", m_ConstantScratch.m_Offset + AlignedSize);
 
 					FGpuBuffer_OpenGL* pScratchBufferGL = m_ConstantScratch.m_pBuffer;
@@ -867,7 +869,7 @@ void FGpuContext_OpenGL::ApplyAttrib(const FGpuGeometry* pGeometry, const FGpuAt
 			if (Constants.m_pData)
 			{
 				const size_t AlignedSize = FAlignUp(size_t(Constants.m_Size), m_ConstantScratch.m_Alignment);
-				if (m_ConstantScratch.m_Offset + AlignedSize > LConstantScratch::SIZE)
+				if (m_ConstantScratch.m_Offset + AlignedSize > F_OPENGL_UNIFORM_BUFFER_SIZE)
 					FLog::FatalError("[OpenGLDrv] Constant scratch buffer overflow (%zu bytes requested)", m_ConstantScratch.m_Offset + AlignedSize);
 
 				FGpuBuffer_OpenGL* pScratchBufferGL = m_ConstantScratch.m_pBuffer;

@@ -9,16 +9,20 @@
 #include <framework/base/types/sharedptr.h>
 #include <framework/graphics/gpu/gpu_context.h>
 #include <framework/graphics/gpu/gpu_command.h>
-#include <framework/graphics/gpu/gpu_buffer.h>
-#include <framework/graphics/gpu/gpu_texture.h>
-#include <framework/graphics/gpu/gpu_geometry.h>
 #include <framework/graphics/gpu/gpu_attribute.h>
 #include <framework/graphics/gpu/gpu_resource_delete_queue.h>
 #include "gpu_opengl_shaderregistry.h"
-#include "gpu_opengl_transfer.h"
 
+class FGpuBuffer;
+class FGpuSampler;
+class FGpuTexture;
+class FGpuGeometry;
 class FGpuFramebuffer;
+class FGpuBuffer_OpenGL;
 class FGpuSampler_OpenGL;
+struct FGpuBufferDesc;
+struct FGpuSamplerDesc;
+struct FGpuTextureDesc;
 
 // ----------------------------------------------------------------
 // Class:		FGpuContext_OpenGL
@@ -30,8 +34,6 @@ class FGpuContext_OpenGL : public FGpuContext
 
 	struct LConstantScratch
 	{
-		static constexpr size_t SIZE = 256 * 1024;
-
 		FGpuBuffer_OpenGL* m_pBuffer = nullptr;
 		size_t m_Offset = 0;
 		int m_Alignment = 256;
