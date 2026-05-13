@@ -117,6 +117,8 @@ SDL_GPUGraphicsPipeline* FGpuPipelineCache_SDL::BuildPipeline(const FGpuPipeline
 	// Rasterizer
 	SDL_GPURasterizerState RastState{};
 	RastState.fill_mode = Desc.m_RasterMode == F_GPU_RASTERMODE_WIRE ? SDL_GPU_FILLMODE_LINE : SDL_GPU_FILLMODE_FILL;
+	RastState.front_face = SDL_GPU_FRONTFACE_COUNTER_CLOCKWISE;
+	RastState.enable_depth_clip = true;
 
 	switch (FGpuCullMode(Desc.m_FaceCull))
 	{
@@ -131,7 +133,6 @@ SDL_GPUGraphicsPipeline* FGpuPipelineCache_SDL::BuildPipeline(const FGpuPipeline
 			break;
 	}
 
-	RastState.front_face = SDL_GPU_FRONTFACE_COUNTER_CLOCKWISE;
 	if (Desc.m_DepthOffset != 0)
 	{
 		RastState.enable_depth_bias = true;
