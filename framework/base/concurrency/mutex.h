@@ -31,8 +31,8 @@ public:
 	void Unlock() const;
 
 private:
-	struct FMutexImpl* GetImpl() const { return (FMutexImpl*)m_ImplData; }
-	uint8 m_ImplData[128];
+	struct FMutexImpl* GetImpl() const { return (FMutexImpl*)m_aImplStorage; }
+	alignas(std::max_align_t) uint8 m_aImplStorage[128];
 };
 
 // ----------------------------------------------------------------
@@ -80,8 +80,8 @@ public:
 	void Broadcast();
 
 private:
-	struct FConditionImpl* GetImpl() { return (FConditionImpl*)m_aImplData; }
-	uint8 m_aImplData[96];
+	struct FConditionImpl* GetImpl() { return (FConditionImpl*)m_aImplStorage; }
+	alignas(std::max_align_t) uint8 m_aImplStorage[96];
 };
 
 // ----------------------------------------------------------------

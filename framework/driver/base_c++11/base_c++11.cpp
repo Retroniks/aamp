@@ -127,8 +127,8 @@ struct FThreadImpl
 // ----------------------------------------------------------------
 FThread::FThread() : m_bTerminate(false)
 {
-	F_ASSERT_STATIC(sizeof(FThreadImpl) < sizeof(m_aImplData));
-	FPlacementNew<FThreadImpl>(m_aImplData);
+	F_ASSERT_STATIC(sizeof(FThreadImpl) < sizeof(m_aImplStorage));
+	FPlacementNew<FThreadImpl>(m_aImplStorage);
 }
 
 // ----------------------------------------------------------------
@@ -185,8 +185,8 @@ struct FMutexImpl
 // ----------------------------------------------------------------
 FMutex::FMutex()
 {
-	F_ASSERT_STATIC(sizeof(FMutexImpl) < sizeof(m_ImplData));
-	FPlacementNew<FMutexImpl>(m_ImplData);
+	F_ASSERT_STATIC(sizeof(FMutexImpl) < sizeof(m_aImplStorage));
+	FPlacementNew<FMutexImpl>(m_aImplStorage);
 }
 
 // ----------------------------------------------------------------

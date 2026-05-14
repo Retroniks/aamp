@@ -178,8 +178,8 @@ static int SDLThreadMain(void* pData)
 // ----------------------------------------------------------------
 FThread::FThread() : m_bTerminate(false)
 {
-	F_ASSERT_STATIC(sizeof(FThreadImpl) < sizeof(m_aImplData));
-	FPlacementNew<FThreadImpl>(m_aImplData);
+	F_ASSERT_STATIC(sizeof(FThreadImpl) < sizeof(m_aImplStorage));
+	FPlacementNew<FThreadImpl>(m_aImplStorage);
 	GetImpl()->m_pThread = this;
 }
 
@@ -244,8 +244,8 @@ struct FMutexImpl
 // ----------------------------------------------------------------
 FMutex::FMutex()
 {
-	F_ASSERT_STATIC(sizeof(FMutexImpl) < sizeof(m_ImplData));
-	FPlacementNew<FMutexImpl>(m_ImplData);
+	F_ASSERT_STATIC(sizeof(FMutexImpl) < sizeof(m_aImplStorage));
+	FPlacementNew<FMutexImpl>(m_aImplStorage);
 	GetImpl()->m_pMutex = SDL_CreateMutex();
 }
 
@@ -299,8 +299,8 @@ struct FConditionImpl
 // ----------------------------------------------------------------
 FCondition::FCondition()
 {
-	F_ASSERT_STATIC(sizeof(FConditionImpl) < sizeof(m_aImplData));
-	FPlacementNew<FConditionImpl>(m_aImplData);
+	F_ASSERT_STATIC(sizeof(FConditionImpl) < sizeof(m_aImplStorage));
+	FPlacementNew<FConditionImpl>(m_aImplStorage);
 	GetImpl()->m_pCond = SDL_CreateCondition();
 }
 

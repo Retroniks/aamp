@@ -46,8 +46,8 @@ public:
 	virtual void VirtualEntry() { F_BREAKPOINT; /* Override this function */ }
 
 private:
-	struct FThreadImpl* GetImpl() { return (FThreadImpl*)m_aImplData; }
-	uint8 m_aImplData[64];
+	struct FThreadImpl* GetImpl() { return (FThreadImpl*)m_aImplStorage; }
+	alignas(std::max_align_t) uint8 m_aImplStorage[64];
 
 	std::atomic<bool> m_bTerminate = false;
 };
