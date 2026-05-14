@@ -289,6 +289,7 @@ bool FGpuContext_Vulkan::CreateDevice(bool bDebug)
 
 	VkPhysicalDeviceFeatures2 Features2{};
 	Features2.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2;
+	Features2.features.fillModeNonSolid = VK_TRUE;
 	Features2.pNext = &Vk12Features;
 
 	const char* apValidationLayers[] = { "VK_LAYER_KHRONOS_validation" };
