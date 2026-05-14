@@ -238,8 +238,8 @@ struct FConditionImpl
 // ----------------------------------------------------------------
 FCondition::FCondition()
 {
-	F_ASSERT_STATIC(sizeof(FConditionImpl) < sizeof(m_aImplData));
-	FPlacementNew<FConditionImpl>(m_aImplData);
+	F_ASSERT_STATIC(sizeof(FConditionImpl) < sizeof(m_aImplStorage));
+	FPlacementNew<FConditionImpl>(m_aImplStorage);
 }
 
 // ----------------------------------------------------------------
