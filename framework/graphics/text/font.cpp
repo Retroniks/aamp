@@ -7,10 +7,12 @@
 // FreeType 2
 #include <ft2build.h>
 #include FT_FREETYPE_H
+#include FT_TRUETYPE_TABLES_H
 
 #include <framework/base/io/serialize.h>
 #include <framework/base/io/memorystream.h>
 #include <framework/base/container/string.h>
+#include <framework/base/math/math.h>
 #include "font.h"
 
 static FT_Library g_FTLibrary;
@@ -129,17 +131,39 @@ FFont::FFont(const FSharedPtr<FTypeFace>& TypeFace, int Size, FFontHinting Hinti
 
 	m_SubpixelPhases = TypeFace->GetRecommendedSubpixelPhases(Size);
 
-	// Work out the visual ascender by testing with the height of O and H
-	FGlyph VisualAscenderGlyph;
-
-	LoadGlyph('O', VisualAscenderGlyph, 0);
-	m_Metrics.m_VisualAscender = VisualAscenderGlyph.m_Height;
-	LoadGlyph('H', VisualAscenderGlyph, 0);
-	m_Metrics.m_VisualAscender = FMax(m_Metrics.m_VisualAscender, VisualAscenderGlyph.m_Height);
-
 	m_Metrics.m_Height = int16(FTFace->size->metrics.height >> 6);
 	m_Metrics.m_Ascender = int16(FTFace->size->metrics.ascender >> 6);
 	m_Metrics.m_Descender = int16(FTFace->size->metrics.descender >> 6);
+
+	// Work out the visual ascender and caret size
+	{
+		bool bMetricsSet = false;
+
+		// Try OS2 font table first
+		const TT_OS2* pOS2 = (const TT_OS2*)FT_Get_Sfnt_Table(FTFace, FT_SFNT_OS2);
+		if (pOS2 != nullptr && pOS2->sCapHeight > 0 && FTFace->units_per_EM > 0)
+		{
+			const auto Scale = float32(m_Size) / float32(FTFace->units_per_EM);
+			m_Metrics.m_VisualAscender = int16(FMath::RoundToInt32(pOS2->sCapHeight * Scale));
+			m_Metrics.m_CaretAscender = int16(FMath::RoundToInt32(pOS2->sTypoAscender * Scale));
+			m_Metrics.m_CaretDescender = int16(FMath::RoundToInt32(pOS2->sTypoDescender * Scale));
+			bMetricsSet = true;
+		}
+
+		if (!bMetricsSet)
+		{
+			// Fallback to glyph measurements
+			FGlyph TestGlyph;
+
+			LoadGlyph('H', TestGlyph, 0);
+			m_Metrics.m_VisualAscender = -TestGlyph.m_OffsetY;
+			m_Metrics.m_CaretAscender = m_Metrics.m_VisualAscender;
+
+			LoadGlyph('j', TestGlyph, 0);
+			m_Metrics.m_CaretAscender = FMax(m_Metrics.m_CaretAscender, int16(-TestGlyph.m_OffsetY));
+			m_Metrics.m_CaretDescender = int16(-TestGlyph.m_Height - TestGlyph.m_OffsetY);
+		}
+	}
 }
 
 // ----------------------------------------------------------------

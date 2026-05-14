@@ -22,7 +22,9 @@ ivec2 FTextProcessor::Measure(const FString& Text, const FFont* pFont, int TextS
 		return InternalProcess(Text, pFont, TextStyle, &LayoutRect, nullptr, nullptr);
 	}
 	else
+	{
 		return InternalProcess(Text, pFont, TextStyle, nullptr, nullptr, nullptr);
+	}
 }
 
 // ----------------------------------------------------------------
@@ -111,7 +113,7 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, c
 					const FCachedGlyph& GlyphData = m_pGlyphCache->CacheGlyph(pFont, GlyphCode, SubpixelPhase);
 
 					// Construct glyph quad. Floor PenX so the fractional part baked into the
-					// phase-shifted bitmap is expressed correctly relative to the pixel grid.
+					// phase-shifted bitmap is expressed correctly relative to the pixel grid
 					const int Kerning = PreviousGlyphCode ? pFont->GetKerning(PreviousGlyphCode, GlyphCode) : 0;
 					const ivec2 QuadMin = ivec2(int(PenX) + Kerning + GlyphData.m_Offset.x, PenY + GlyphData.m_Offset.y);
 					const ivec2 QuadMax = QuadMin + ivec2(GlyphData.m_MaxUV - GlyphData.m_MinUV);
@@ -385,14 +387,12 @@ void FTextProcessor::BuildTextEditGeometry(LTextEditState& rState, const FFontMe
 	// Caret
 	if (pTextEditParams->m_bPaintCaret && pTextEditParams->m_CaretPosition == PenPosition)
 	{
-		constexpr int CaretShrink = 1;
-
 		rTextGeometry.Expand(1);
 		LTextGeometry& rCaretGeometry = rTextGeometry.GetLast();
 
 		rCaretGeometry.m_Type = GEOMETRY_CARET;
-		rCaretGeometry.m_Min = FVector2<int16>(int16(LeftPenX + 0), int16(PenY - FontMetrics.m_Ascender + CaretShrink));
-		rCaretGeometry.m_Max = FVector2<int16>(int16(LeftPenX + 1), int16(PenY - FontMetrics.m_Descender - CaretShrink));
+		rCaretGeometry.m_Min = FVector2<int16>(int16(LeftPenX + 0), int16(PenY - FontMetrics.m_CaretAscender));
+		rCaretGeometry.m_Max = FVector2<int16>(int16(LeftPenX + 1), int16(PenY - FontMetrics.m_CaretDescender));
 	}
 
 	// Selection
@@ -414,15 +414,13 @@ void FTextProcessor::BuildTextEditGeometry(LTextEditState& rState, const FFontMe
 		}
 		else if (rState.m_SelectionState == SELECTION_STARTED && (PenPosition == SelectionEnd || bLineBreak))
 		{
-			constexpr int SelectionShrink = 1;
-
 			// Stop selection
 			rTextGeometry.Expand(1);
 			LTextGeometry& rSelectionGeometry = rTextGeometry.GetLast();
 
 			rSelectionGeometry.m_Type = GEOMETRY_SELECTION;
-			rSelectionGeometry.m_Min = FVector2<int16>(int16(rState.m_SelectionStartX), int16(PenY - FontMetrics.m_Ascender + SelectionShrink));
-			rSelectionGeometry.m_Max = FVector2<int16>(int16(LeftPenX), int16(PenY - FontMetrics.m_Descender - SelectionShrink));
+			rSelectionGeometry.m_Min = FVector2<int16>(int16(rState.m_SelectionStartX), int16(PenY - FontMetrics.m_CaretAscender));
+			rSelectionGeometry.m_Max = FVector2<int16>(int16(LeftPenX), int16(PenY - FontMetrics.m_CaretDescender));
 
 			// If this is a line break continue selection on next line
 			if (bLineBreak && SelectionEnd > PenPosition + 1)

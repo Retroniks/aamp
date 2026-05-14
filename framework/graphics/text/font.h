@@ -38,6 +38,10 @@ struct FFontMetrics
 	int16 m_Descender;
 	// A measured ascender and not read from the font file
 	int16 m_VisualAscender;
+	// Caret size above the baseline
+	int16 m_CaretAscender;
+	// Caret size below the baseline
+	int16 m_CaretDescender;
 };
 
 // ----------------------------------------------------------------
