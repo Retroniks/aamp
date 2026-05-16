@@ -1,4 +1,5 @@
 local supported_msvc_versions = { "18", "2022" }
+local supported_msvc_editions = { "Enterprise", "Professional", "Community", "BuildTools" }
 
 BuildSystem:AddOption("compiler:clang-cl")	-- Use clang-cl compiler instead of cl
 
@@ -35,7 +36,6 @@ local function ScanRCDependencies(rc_path)
 	return deps
 end
 
-
 -- -----------------------------------------------------------------
 -- Function:	GetWindowsSDK
 -- Description: N/A
@@ -47,15 +47,19 @@ local function GetWindowsSDK(program_files_x86_path)
 
 	-- Pick latests installed Windows SDK version
 	local winsdk_version = nil
-	for version in io.popen('dir "' .. winsdk_lib_path .. '" /b /ad'):lines() do
+	local handle = io.popen('dir "' .. winsdk_lib_path .. '" /b /ad')
+	for version in handle:lines() do
 		if winsdk_version == nil or version > winsdk_version then
 			winsdk_version = version
 		end
 	end
+	handle:close()
 	
 	if winsdk_version == nil then
 		error("buildsystem: no Windows SDK found at '" .. winsdk_lib_path .. "'")
 	end
+
+	print("buildsystem: using Windows SDK " .. winsdk_version)
 
 	return {
 		version = winsdk_version,
@@ -69,17 +73,20 @@ end
 -- Function:	GetVisualStudioPath
 -- Description: N/A
 -- -----------------------------------------------------------------
-local function GetVisualStudioPath(program_files_path, supported_versions)
-	-- Find the first installed version of Visual Studio given the argument
+local function GetVisualStudioPath(program_files_path, supported_versions, supported_editions)
+	-- Find the first installed version of Visual Studio given the priority order
 	for _, version in ipairs(supported_versions) do
 		local msvc_path = PathJoin(program_files_path, PathJoin("Microsoft Visual Studio", version))
 
-		-- Figure out which edition of Visual Studio is installed and append to path
-		-- Suppress "File Not Found" output by redirecting stderr to nul
-		local edition = io.popen('dir "' .. msvc_path .. '" /b /ad 2>nul'):lines()()
-		if edition ~= nil and edition ~= "File Not Found" then
-			msvc_path = PathJoin(msvc_path, edition)
-			return msvc_path
+		for _, edition in ipairs(supported_editions) do
+			local edition_path = PathJoin(msvc_path, edition)
+			local handle = io.popen('dir "' .. edition_path .. '" /b /ad 2>nul')
+			local exists = handle:read("*a")
+			handle:close()
+			if exists ~= nil and exists ~= "" then
+				print("buildsystem: using Visual Studio " .. version .. " (" .. edition .. ")")
+				return edition_path
+			end
 		end
 	end
 
@@ -91,10 +98,24 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 local function GetMSVCToolchainPath(msvc_path)
-	-- Figure out installed tools version
+	-- Pick the latest installed MSVC toolchain version
 	local toolchain_path = PathJoin(msvc_path, "VC/Tools/MSVC")
-	toolchain_path = PathJoin(toolchain_path, io.popen('dir "' .. toolchain_path .. '" /b /ad'):lines()())
-	toolchain_path = toolchain_path .. "/"
+	local latest_version = nil
+	local handle = io.popen('dir "' .. toolchain_path .. '" /b /ad')
+	for version in handle:lines() do
+		if latest_version == nil or version > latest_version then
+			latest_version = version
+		end
+	end
+	handle:close()
+
+	if latest_version == nil then
+		error("buildsystem: no MSVC toolchain found at '" .. toolchain_path .. "'")
+	end
+
+	print("buildsystem: using MSVC toolchain " .. latest_version)
+
+	toolchain_path = PathJoin(toolchain_path, latest_version) .. "/"
 	return toolchain_path
 end
 
@@ -138,7 +159,7 @@ function Target:Execute()
 	self.settings.link.libs:Add("dbghelp")
 
 	-- Setup toolchain
-	local msvc_path = GetVisualStudioPath(program_files_path, supported_msvc_versions)
+	local msvc_path = GetVisualStudioPath(program_files_path, supported_msvc_versions, supported_msvc_editions)
 	local debugger_envs = {}
 
 	if use_clang then
