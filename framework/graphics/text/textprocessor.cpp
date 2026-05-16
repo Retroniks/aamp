@@ -6,6 +6,7 @@
 
 #include <framework/graphics/text/font.h>
 #include <framework/graphics/text/glyphcache.h>
+#include <framework/base/container/stringtools.h>
 #include "textprocessor.h"
 
 // ----------------------------------------------------------------
@@ -78,9 +79,18 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, c
 	const int nGlyphCodes = Text.GetLength();
 	const char* pGlyphCodes = Text.GetPtr();
 
-	for (int PenPosition = 0; PenPosition <= nGlyphCodes; PenPosition++)
+	for (int PenPosition = 0; PenPosition <= nGlyphCodes; )
 	{
-		const uint32 GlyphCode = pGlyphCodes[PenPosition];
+		uint32 GlyphCode;
+		int ByteCount;
+		if (PenPosition < nGlyphCodes)
+			ByteCount = FStringTools::DecodeUtf8Codepoint(pGlyphCodes + PenPosition, GlyphCode);
+		else
+		{
+			GlyphCode = 0;
+			ByteCount = 1;
+		}
+
 		const float32 PreviousPenX = PenX;
 
 		bool bLineBreak = GlyphCode == '\n';
@@ -256,6 +266,8 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, c
 			if (bTerminator)
 				break;
 		}
+
+		PenPosition += ByteCount;
 	}
 
 	// TODO: Explain this
@@ -437,16 +449,21 @@ void FTextProcessor::BuildTextEditGeometry(LTextEditState& rState, const FFontMe
 // ----------------------------------------------------------------
 bool FTextProcessor::CheckWordWrap(const FFont* pFont, const char* pRemainingGlyphCodes, float32 RemainingLayoutWidth)
 {
-	if (IsWordWrapGlyph(*pRemainingGlyphCodes))
+	uint32 FirstGlyph;
+	FStringTools::DecodeUtf8Codepoint(pRemainingGlyphCodes, FirstGlyph);
+
+	if (IsWordWrapGlyph(FirstGlyph))
 	{
 		// We begin at a separator
-		const FCachedGlyph& GlyphData = m_pGlyphCache->CacheGlyph(pFont, *pRemainingGlyphCodes, 0);
+		const FCachedGlyph& GlyphData = m_pGlyphCache->CacheGlyph(pFont, FirstGlyph, 0);
 		return GlyphData.m_AdvanceX >= RemainingLayoutWidth;
 	}
 
 	while (*pRemainingGlyphCodes)
 	{
-		const uint32 GlyphCode = *pRemainingGlyphCodes++;
+		uint32 GlyphCode;
+		const int ByteCount = FStringTools::DecodeUtf8Codepoint(pRemainingGlyphCodes, GlyphCode);
+		pRemainingGlyphCodes += ByteCount;
 
 		switch (GlyphCode)
 		{
