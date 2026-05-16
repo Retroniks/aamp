@@ -29,7 +29,7 @@ public:
 	};
 
 	FTextBox();
-	~FTextBox() { }
+	~FTextBox() = default;
 
 	// Setup text box
 	virtual bool Setup(const FPropertyMapStringKey&) override;
@@ -83,6 +83,11 @@ protected:
 	int GetTextStyle(const FStyleSheet*) const;
 
 private:
+	// Returns the byte position of the word boundary to the left
+	int FindWordBoundaryLeft(int iPosition) const;
+	// Returns the byte position of the word boundary to the right
+	int FindWordBoundaryRight(int iPosition) const;
+
 	FString m_Text;
 	FString m_Suffix;
 	FString m_UsageText;
