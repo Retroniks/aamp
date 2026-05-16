@@ -20,8 +20,8 @@ public:
 	FGpuShaderCompiler();
 	~FGpuShaderCompiler() = default;
 
-	// Load shader source from file
-	bool LoadSource(const FString& Filename, FGpuShaderSource& rShaderSource);
+	// Load shader source from file; optionally collects all included header paths into pOutDependencies
+	bool LoadSource(const FString& Filename, FGpuShaderSource& rShaderSource, FArray<FString>* pOutDependencies = nullptr);
 	// Compile shader source to binary
 	bool CompileSource(const FGpuShaderSource& Source, const FArray<FGpuShaderFormat>& Formats, FGpuShaderBinary& rShaderBinary);
 	// Compile all shaders in a directory
@@ -30,8 +30,8 @@ public:
 	static constexpr uint32 GetVersion() { return 1; }
 
 private:
-	// Resolve #include directives
-	bool ResolveIncludes(const FString& Filename, FString& rSource);
+	// Resolve #include directives; optionally collects resolved include paths into pDependencies
+	bool ResolveIncludes(const FString& Filename, FString& rSource, FArray<FString>* pDependencies);
 	// Get flag defines string
 	FString GetFlagDefinesString(const FGpuShaderSource& Source, int Combination);
 

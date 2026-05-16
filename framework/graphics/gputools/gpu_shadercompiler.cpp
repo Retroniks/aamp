@@ -12,7 +12,7 @@
 // Name:		LoadSource
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FGpuShaderCompiler::LoadSource(const FString& Filename, FGpuShaderSource& rShaderSource)
+bool FGpuShaderCompiler::LoadSource(const FString& Filename, FGpuShaderSource& rShaderSource, FArray<FString>* pOutDependencies)
 {
 	rShaderSource = {};
 	rShaderSource.m_Language = FGpuShaderLanguage::GLSL;
@@ -64,14 +64,14 @@ bool FGpuShaderCompiler::LoadSource(const FString& Filename, FGpuShaderSource& r
 	}
 
 	// Resolve includes and add header
-	if (!ResolveIncludes(Filename, HeaderSource))
+	if (!ResolveIncludes(Filename, HeaderSource, pOutDependencies))
 		return false;
 
 	for (FString& rStageSource : rShaderSource.m_aSource)
 	{
 		if (rStageSource.IsNonEmpty())
 		{
-			if (!ResolveIncludes(Filename, rStageSource))
+			if (!ResolveIncludes(Filename, rStageSource, pOutDependencies))
 				return false;
 
 			rStageSource = HeaderSource + rStageSource;
@@ -149,7 +149,7 @@ bool FGpuShaderCompiler::CompileDirectory(const FString& Path, const FArray<FGpu
 // Function:	ResolveIncludes
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FGpuShaderCompiler::ResolveIncludes(const FString& Filename, FString& rShaderSource)
+bool FGpuShaderCompiler::ResolveIncludes(const FString& Filename, FString& rShaderSource, FArray<FString>* pDependencies)
 {
 	int iIncludeDirective;
 	FString IncludeSource;
@@ -181,8 +181,12 @@ bool FGpuShaderCompiler::ResolveIncludes(const FString& Filename, FString& rShad
 		IncludeSource.SetLength((int)Reader->GetSize());
 		Reader->Read(IncludeSource.GetPtr(), Reader->GetSize());
 
+		// Track this header as a dependency
+		if (pDependencies)
+			pDependencies->PushBack(IncludePath.GetString());
+
 		// Resolve includes recursively
-		ResolveIncludes(IncludePath, IncludeSource);
+		ResolveIncludes(IncludePath, IncludeSource, pDependencies);
 
 		// Insert include source
 		rShaderSource.InsertAt(iIncludeDirective, IncludeSource);
