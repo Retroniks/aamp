@@ -24,14 +24,34 @@ class FUserInterface
 {
 	struct LQueuedWidgetEvent
 	{
+		// Event delegate to invoke
 		FWidgetEvent::LDelegate m_Delegate;
+		// Event to dispatch
 		FSharedPtr<FWidgetEvent> m_Event;
 	};
 
 	struct LDirtyRect
 	{
+		// Screen-space rectangle that needs repainting
 		FCanvasRect m_Rect;
+		// Counts down frames before the rect is cleared
 		int m_FrameCounter;
+	};
+
+	struct LDragState
+	{
+		// Parent of the widget that initiated the drag
+		FWeakPtr<FWidget> m_Parent;
+		// Widget hovered at the time drag was armed (mouse button pressed)
+		FWeakPtr<FWidget> m_StartWidget;
+		// Widgets currently being dragged
+		FArray<FSharedPtr<FWidget>> m_Widgets;
+		// Offset from widget corner to cursor, computed at drag start
+		FArray<ivec2> m_WidgetOffsets;
+		// Mouse position at the time drag was armed (mouse button pressed)
+		ivec2 m_StartPosition;
+		// True if drag can be started (armed on mouse press, cleared on drag begin)
+		bool m_bCanBegin = false;
 	};
 
 public:
@@ -175,12 +195,6 @@ private:
 	FWeakPtr<FWidget> m_HoveredWidget;
 	// Locked focus widget
 	FSharedPtr<FWidget> m_LockedFocusWidget;
-	// m_DragWidgets source
-	FWeakPtr<FWidget> m_DragParent;
-	// Widgets currently being dragged
-	FArray<FSharedPtr<FWidget>> m_DragWidgets;
-	// Offset from widget corner
-	FArray<ivec2> m_DragWidgetOffsets;
 	// Root widget
 	FSharedPtr<FCompoundWidget> m_RootWidget;
 	// User settings
@@ -199,12 +213,13 @@ private:
 	FTextProcessor* m_pTextProcessor = nullptr;
 	// Mouse position
 	ivec2 m_MousePosition;
+	// Drag and drop state
+	LDragState m_Drag;
 	// Dirty rect clear counter
 	int m_DirtyRectFrameCounter;
 	// Double click timer
 	fp32 m_DoubleClickTimer;
 	// Cursor requested for this frame
 	FSystemCursor m_RequestedCursor;
-	// True if drag and drop should can be started
-	bool m_bCanBeginDrag;
 };
+
