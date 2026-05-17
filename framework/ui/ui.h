@@ -217,8 +217,6 @@ private:
 	LDragState m_Drag;
 	// Dirty rect clear counter
 	int m_DirtyRectFrameCounter;
-	// Double click timer
-	fp32 m_DoubleClickTimer;
 	// Cursor requested for this frame
 	FSystemCursor m_RequestedCursor;
 };

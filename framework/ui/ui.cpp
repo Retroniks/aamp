@@ -50,7 +50,6 @@ FUserInterface::FUserInterface() : m_ThreadPool("UI Event", UI_THREAD_POOL_SIZE)
 {
 	m_ThreadId = FSystem::GetCallingThreadId();
 	m_DirtyRectFrameCounter = 0;
-	m_DoubleClickTimer = 0.0f;
 	m_RequestedCursor = FSystemCursor::DEFAULT;
 
 	RepaintAll();
@@ -101,10 +100,6 @@ void FUserInterface::Update(FApplication* pApp, const FCanvasRect& Viewport, con
 	F_ASSERT(m_pTextProcessor != nullptr);
 
 	m_Viewport = Viewport;
-
-	// Decrease double click timer
-	if (m_DoubleClickTimer > 0.0f)
-		m_DoubleClickTimer -= StepInfo.GetDeltaTime();
 
 	// Set focused widget from pending
 	{
@@ -401,7 +396,7 @@ void FUserInterface::HandleInputEvent(const FInputState& InputState, const FInpu
 			{
 				if (ScanCodeEvent.IsPress())
 				{
-					if (m_DoubleClickTimer > 0.0f)
+					if (ScanCodeEvent.IsDoubleClick())
 						HandleMouseDbClick(InputState, ScanCode);
 					else
 						HandleMouseClick(InputState, ScanCode);
@@ -781,7 +776,6 @@ void FUserInterface::HandleMouseClick(const FInputState& InputState, int Button)
 	m_Drag.m_bCanBegin = true;
 	m_Drag.m_StartPosition = InputState.GetMousePosition();
 	m_Drag.m_StartWidget = m_HoveredWidget;
-	m_DoubleClickTimer = 0.35f;
 }
 
 // ----------------------------------------------------------------
@@ -801,8 +795,6 @@ void FUserInterface::HandleMouseDbClick(const FInputState& InputState, int Butto
 				break;
 		}
 	}
-
-	m_DoubleClickTimer = 0.0f;
 }
 
 // ----------------------------------------------------------------
@@ -841,8 +833,6 @@ void FUserInterface::HandleMouseEnterAndLeave(const FInputState& InputState, con
 		Widget->OnMouseEnter(InputState);
 		Widget = Widget->GetParent();
 	}
-
-	m_DoubleClickTimer = 0.0f;
 }
 
 // ----------------------------------------------------------------
