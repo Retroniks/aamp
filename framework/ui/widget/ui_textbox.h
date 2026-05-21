@@ -78,7 +78,7 @@ protected:
 	// Calculates the desired size
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override;
 	// Returns the inner rectangle holding the text
-	FCanvasRect GetTextRect(const FStyleSheet*, const FUIBrush* pBorderBrush, const FCanvasRect& Rect) const;
+	FCanvasRect GetTextRect(const FUIBrush* pBorderBrush, const FCanvasRect& Rect) const;
 	// Returns the text style
 	int GetTextStyle(const FStyleSheet*) const;
 

@@ -43,7 +43,9 @@ public:
 		FSharedPtr<FLayerLayout> m_LayerLayout;
 		// Align relative to
 		FSharedPtr<FWidget> m_AlignRelative;
-		// Initial path relative to root
+		// Optional locked root path
+		FPath m_LockedRootPath;
+		// Initial path
 		FPath m_InitialPath;
 		// Only show these file types unless empty
 		FArray<FString> m_ListFileTypes;
@@ -60,9 +62,6 @@ public:
 	FDiskBrowser();
 	~FDiskBrowser();
 
-	// Opens a file browser. Returns true if successful or false if the user canceled. This is a blocking call.
-	static LReturnCode Open(FUserInterface*, const LParams&, LResult&);
-
 	// Setup
 	virtual bool Setup(const FPropertyMapStringKey&) override;
 	// Called when a key is pressed which is not considered as text input. Returns true if event is handled
@@ -70,9 +69,14 @@ public:
 	// Returns the event handler
 	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
 
+	// Opens a file browser. Returns true if successful or false if the user canceled. This is a blocking call.
+	static LReturnCode Open(FUserInterface*, const LParams&, LResult&);
+
 private:
 	// Open window
 	LReturnCode OpenHelper(FUserInterface*, const LParams&, LResult&);
+	// Returns true if m_LockedRootPath is set
+	bool IsLockedRoot() const;
 
 	// Wait for listing job
 	void WaitListingJob();
@@ -100,8 +104,12 @@ private:
 	bool Event_OnSetDrive(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 
 private:
-	// Current relative path
+	// Root path for all relative paths
+	FPath m_RootPath;
+	// Current path
 	FPath m_CurrentPath;
+	// Enumerated drives
+	FArray<FPath> m_Drives;
 	// Only show these file types unless empty
 	FArray<FString> m_ListFileTypes;
 

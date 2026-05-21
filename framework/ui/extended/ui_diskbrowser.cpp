@@ -54,7 +54,6 @@ public:
 				{
 					// Found
 					m_Files.PushBack(FilePath);
-					//m_OnListFile(Name);
 					break;
 				}
 			}
@@ -63,14 +62,12 @@ public:
 		{
 			// List every file
 			m_Files.PushBack(FilePath);
-			//m_OnListFile(Name);
 		}
 	}
 
 	virtual void OnEnterDirectory(const FPath& /*BasePath*/, const FPath& DirectoryPath)
 	{
 		m_Subdirectories.PushBack(DirectoryPath);
-		//m_OnListDirectory(Name);
 	}
 
 	FPath m_Path;
@@ -189,6 +186,77 @@ bool FDiskBrowser::OnKeyboardScanCode(const FInputState& InputState, const FInpu
 }
 
 // ----------------------------------------------------------------
+// Function:	OpenHelper
+// Description:	N/A
+// ----------------------------------------------------------------
+FDiskBrowser::LReturnCode FDiskBrowser::OpenHelper(FUserInterface* pUI, const LParams& ParamsIn, LResult& rParamsOut)
+{
+	m_pUserInterface = pUI;
+	m_pThreadPool = pUI->GetThreadPool();
+	m_ParamsIn = ParamsIn;
+	m_ListFileTypes = ParamsIn.m_ListFileTypes;
+	m_RootPath = FFileSystem::DirectoryGetCurrent();
+
+	if (IsLockedRoot())
+	{
+		F_ASSERT(ParamsIn.m_InitialPath.IsRelative());
+
+		if (ParamsIn.m_LockedRootPath.IsRelative())
+			m_RootPath += ParamsIn.m_LockedRootPath;
+		else
+			m_RootPath = ParamsIn.m_LockedRootPath;
+
+		m_RootPath.Normalize();
+		m_CurrentPath = ParamsIn.m_InitialPath;
+	}
+	else
+	{
+		m_CurrentPath = ParamsIn.m_InitialPath;
+		m_CurrentPath.Normalize();
+
+		if (m_CurrentPath.IsEmpty())
+			m_CurrentPath = m_RootPath;
+	}
+
+	// Add drives
+	if (IsLockedRoot())
+	{
+		m_Drives = { m_RootPath };
+		m_pDriveWidget->SetValues({ m_RootPath });
+		m_pDriveWidget->SetSelected(0);
+	}
+	else
+	{
+		m_Drives = FFileSystem::EnumerateDrives();
+
+		if (m_Drives.IsEmpty())
+			m_pDriveWidget->SetHidden(true);
+		else
+			m_pDriveWidget->SetValues(FArray<FString>(m_Drives));
+	}
+
+	// Schedule initial listing
+	ScheduleListingJob();
+
+	// Open window and wait until closed
+	OpenWindow(ParamsIn.m_LayerLayout, ParamsIn.m_AlignRelative, FLayer::LAYERSIZERULE_FILL, FLayer::FLAG_ANIMATE | FLayer::FLAG_DIM_BACKGROUND, true);
+
+	// Return selected path
+	rParamsOut.m_Path = m_CurrentPath;
+
+	return GetReturnCode();
+}
+
+// ----------------------------------------------------------------
+// Function:	IsLockedRoot
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FDiskBrowser::IsLockedRoot() const
+{
+	return m_ParamsIn.m_LockedRootPath.IsEmpty() == false;
+}
+
+// ----------------------------------------------------------------
 // Function:	WaitListingJob
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -209,32 +277,44 @@ void FDiskBrowser::ScheduleListingJob()
 
 	WaitListingJob();
 
-	const FPath Filename = m_CurrentPath.GetFilename();
+	if (m_ParamsIn.m_Mode == LMode::OPEN_DIRECTORY)
+		m_CurrentPath.StripFilename();
 
-	m_CurrentPath.StripFilename();
-
-	if (!SetDriveFromPath())
+	if (IsLockedRoot())
 	{
-		if (!m_CurrentPath.IsRelative())
+		// If root path is locked m_CurrentPath should always be relative, and it is not allowed to escape the locked root
+		if (m_CurrentPath.IsEscaping())
 			m_CurrentPath.Clear();
+	}
+	else
+	{
+		// If path is not locked m_CurrentPath should be absolute
+		if (m_CurrentPath.IsRelative())
+		{
+			m_CurrentPath = m_RootPath + m_CurrentPath;
+			m_CurrentPath.Normalize();
+		}
 
-		// Resolve a relative path
-		m_CurrentPath = FFileSystem::DirectoryGetCurrent() + m_CurrentPath;
-		F_VERIFY(SetDriveFromPath());
+		if (!SetDriveFromPath())
+			m_CurrentPath.Clear();
 	}
 
-	m_CurrentPath.CleanUp();
+	// Ensure path is normalized
+	m_CurrentPath.Normalize();
 
+	// Erase non-existing directories from path
 	if (!m_CurrentPath.IsNetworkPath())
 	{
-		while (m_CurrentPath.GetNumDirectories() > 0 && !FFileSystem::DirectoryExists(m_CurrentPath))
+		while (m_CurrentPath.GetNumDirectories() > 0 && !FFileSystem::DirectoryExists(m_CurrentPath.GetAbsolute(m_RootPath).GetDirectories()))
 			m_CurrentPath.PopDirectory();
 	}
 
+	// Update widgets
+	m_pUserInterface->LockMutex();
 	m_pFileListWidget->ClearList();
 
 	// Add ".."
-	if (m_CurrentPath.GetNumDirectories() > 1)
+	if (m_CurrentPath.GetNumDirectories() > 0)
 	{
 		FSharedPtr<FFileListWidget> Item = New<FFileListWidget>();
 		Item->SetText("..");
@@ -243,13 +323,11 @@ void FDiskBrowser::ScheduleListingJob()
 		m_pFileListWidget->AddListItem(Item);
 	}
 
-	if (m_ParamsIn.m_Mode == LMode::OPEN_FILE || m_ParamsIn.m_Mode == LMode::SAVE_FILE)
-		m_CurrentPath.SetFilename(Filename);
-
 	m_pPathWidget->SetText(m_CurrentPath);
+	m_pUserInterface->UnlockMutex();
 
 	// Schedule job
-	FFileListingJob* pJob = new FFileListingJob(m_CurrentPath.GetDirectories(), m_ListFileTypes);
+	FFileListingJob* pJob = new FFileListingJob(m_CurrentPath.GetAbsolute(m_RootPath).GetDirectories(), m_ListFileTypes);
 	pJob->m_FinishedCallback = FDelegateFactory::Create<&LThisClass::OnListingFinished>(GetThis());
 
 	m_hListingJob = m_pThreadPool->Schedule(pJob);
@@ -305,16 +383,18 @@ void FDiskBrowser::OnListingFinished(FJob* pJob)
 // ----------------------------------------------------------------
 bool FDiskBrowser::SetDriveFromPath()
 {
+	F_ASSERT(IsLockedRoot() == false);
+
 	if (m_CurrentPath.IsNetworkPath())
 	{
 		m_pDriveWidget->SetSelected(-1);
 		return true;
 	}
 
-	const auto& Drives = m_pDriveWidget->GetValues();
-	for (int i = Drives.GetNum(); i--;)
+	const FPath Drive = m_CurrentPath.GetDrive();
+	for (int i = m_Drives.GetNum(); i--;)
 	{
-		if (m_CurrentPath.GetString().BeginsWith(Drives[i], false))
+		if (Drive == m_Drives[i])
 		{
 			m_pDriveWidget->SetSelected(i);
 			return true;
@@ -463,36 +543,4 @@ FDiskBrowser::LReturnCode FDiskBrowser::Open(FUserInterface* pUI, const LParams&
 
 	FSharedPtr<FDiskBrowser> DiskBrowser = pUI->InstanceLayout("ui_diskbrowser");
 	return DiskBrowser->OpenHelper(pUI, ParamsIn, rParamsOut);
-}
-
-// ----------------------------------------------------------------
-// Function:	OpenHelper
-// Description:	N/A
-// ----------------------------------------------------------------
-FDiskBrowser::LReturnCode FDiskBrowser::OpenHelper(FUserInterface* pUI, const LParams& ParamsIn, LResult& rParamsOut)
-{
-	m_ParamsIn = ParamsIn;
-	m_CurrentPath = ParamsIn.m_InitialPath;
-	m_ListFileTypes = ParamsIn.m_ListFileTypes;
-	m_pThreadPool = pUI->GetThreadPool();
-	m_pUserInterface = pUI;
-
-	if (m_CurrentPath.IsEmpty())
-		m_CurrentPath = FFileSystem::DirectoryGetCurrent();
-
-	// Add drives
-	const FArray<FString>& Drives = FFileSystem::EnumerateDrives();
-	if (Drives.IsEmpty())
-		m_pDriveWidget->SetStyle("HIDDEN");
-	else
-		m_pDriveWidget->SetValues(Drives);
-
-	ScheduleListingJob();
-
-	// Open window and wait until closed
-	OpenWindow(ParamsIn.m_LayerLayout, ParamsIn.m_AlignRelative, FLayer::LAYERSIZERULE_FILL, FLayer::FLAG_ANIMATE | FLayer::FLAG_DIM_BACKGROUND, true);
-
-	rParamsOut.m_Path = m_CurrentPath;
-
-	return GetReturnCode();
 }

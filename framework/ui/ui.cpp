@@ -164,7 +164,6 @@ void FUserInterface::Update(FApplication* pApp, const FCanvasRect& Viewport, con
 		if (MousePosition != m_MousePosition)
 		{
 			m_MousePosition = MousePosition;
-
 			m_RequestedCursor = FSystemCursor::DEFAULT;
 
 			// OnDrag and OnDrop

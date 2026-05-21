@@ -62,6 +62,9 @@ void FTextBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 	const bint bFocused = PaintFlags & PAINTFLAG_FOCUSED;
 	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
 	const FUIBrush& BorderBrush = pStyleSheet->FindBrush("TEXTBOX");
+	const FColor32 TextColor = GetTextColor(pStyleSheet);
+	const FColor32 TextColorDim(TextColor, uint8(TextColor.GetAlphaI8() * 32 / 256));
+	const auto TextStyle = GetTextStyle(pStyleSheet);
 
 	// Paint border
 	if (!m_TextBoxFlags.IsSet(TEXTBOXFLAG_COMPACT))
@@ -90,21 +93,19 @@ void FTextBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 			Repaint();
 		}
 
-		FCanvasRect TextRect = GetTextRect(pStyleSheet, &BorderBrush, Rect);
-		FColor32 TextColor = GetTextColor(pStyleSheet);
+		FCanvasRect TextRect = GetTextRect(&BorderBrush, Rect);
 
 		pCanvas->PushViewport(TextRect + FCanvasMargin(2));
 
 		// Keep track of text going outside the rectangle
-		const ivec2 TextMeasure = pCanvas->PaintText(TextRect, m_Text, pFont, TextColor, GetTextStyle(pStyleSheet), &TextEditParams);
+		const ivec2 TextMeasure = pCanvas->PaintText(TextRect, m_Text, pFont, TextColor, TextStyle, &TextEditParams);
 		m_bTextClippedLastPaint = TextMeasure.x > TextRect.GetWidth();
 
 		// Paint suffix
 		if (m_Suffix.IsNonEmpty() && !m_bTextClippedLastPaint)
 		{
 			TextRect.TranslateLeft(TextMeasure.x);
-			TextColor.SetAlphaI8(uint8(TextColor.GetAlphaI8() * 32 / 256));
-			pCanvas->PaintText(TextRect, m_Suffix, pFont, TextColor, GetTextStyle(pStyleSheet));
+			pCanvas->PaintText(TextRect, m_Suffix, pFont, TextColorDim, TextStyle);
 		}
 
 		pCanvas->PopViewport();
@@ -112,11 +113,8 @@ void FTextBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 	else if (m_UsageText.IsNonEmpty())
 	{
 		// Paint usage text
-		FColor32 TextColor = GetTextColor(pStyleSheet);
-		TextColor.SetAlphaI8(uint8(TextColor.GetAlphaI8() * 32 / 256));
-
-		const FCanvasRect& TextRect = GetTextRect(pStyleSheet, &BorderBrush, Rect);
-		pCanvas->PaintText(TextRect, m_UsageText, pFont, TextColor, GetTextStyle(pStyleSheet));
+		const FCanvasRect& TextRect = GetTextRect(&BorderBrush, Rect);
+		pCanvas->PaintText(TextRect, m_UsageText, pFont, TextColorDim, TextStyle);
 	}
 }
 
@@ -132,18 +130,18 @@ bool FTextBox::OnMouseClick(const FInputState& InputState, int Button)
 		FStyleSheet* pStyleSheet = pUI->GetStyleSheet();
 		FTextProcessor* pTextProcessor = pUI->GetTextProcessor();
 
-		const FCanvasRect WidgetRect = GetArranged().GetRect();
-		const FUIBrush& BorderBrush = pStyleSheet->FindBrush("TEXTBOX");
-		const FCanvasRect TextRect = GetTextRect(pStyleSheet, &BorderBrush, WidgetRect);
 		const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
-		const ivec2 PixelPos = InputState.GetMousePosition();
-		const int NewCaretPos = pTextProcessor->HitTest(TextRect, m_Text, pFont, GetTextStyle(pStyleSheet), m_CaretPosition, PixelPos);
+		const FUIBrush& BorderBrush = pStyleSheet->FindBrush("TEXTBOX");
+		const FCanvasRect WidgetRect = GetArranged().GetRect();
+		const FCanvasRect TextRect = GetTextRect(&BorderBrush, WidgetRect);
+		const ivec2 MousePosition = InputState.GetMousePosition();
+		const int NewCaretPosition = pTextProcessor->HitTest(TextRect, m_Text, pFont, GetTextStyle(pStyleSheet), m_CaretPosition, MousePosition);
 		const bool bShift = InputState.IsDown(F_INPUT_KEY_LSHIFT) || InputState.IsDown(F_INPUT_KEY_RSHIFT);
 
 		if (!bShift)
-			m_SelectionStart = NewCaretPos;
+			m_SelectionStart = NewCaretPosition;
 
-		m_CaretPosition = NewCaretPos;
+		m_CaretPosition = NewCaretPosition;
 		m_bMouseSelecting = true;
 
 		pUI->LockFocus(GetThis());
@@ -185,13 +183,14 @@ bool FTextBox::OnMouseMove(const FInputState& InputState)
 		FStyleSheet* pStyleSheet = pUI->GetStyleSheet();
 		FTextProcessor* pTextProcessor = pUI->GetTextProcessor();
 
-		const FCanvasRect WidgetRect = GetArranged().GetRect();
-		const FUIBrush& BorderBrush = pStyleSheet->FindBrush("TEXTBOX");
-		const FCanvasRect TextRect = GetTextRect(pStyleSheet, &BorderBrush, WidgetRect);
 		const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
-		const ivec2 PixelPos = InputState.GetMousePosition();
+		const FUIBrush& BorderBrush = pStyleSheet->FindBrush("TEXTBOX");
+		const FCanvasRect WidgetRect = GetArranged().GetRect();
+		const FCanvasRect TextRect = GetTextRect(&BorderBrush, WidgetRect);
+		const ivec2 MousePosition = InputState.GetMousePosition();
 
-		m_CaretPosition = pTextProcessor->HitTest(TextRect, m_Text, pFont, GetTextStyle(pStyleSheet), m_CaretPosition, PixelPos);
+		m_CaretPosition = pTextProcessor->HitTest(TextRect, m_Text, pFont, GetTextStyle(pStyleSheet), m_CaretPosition, MousePosition);
+
 		Repaint();
 	}
 
@@ -361,14 +360,14 @@ bool FTextBox::OnKeyboardScanCode(const FInputState& InputState, const FInputEve
 // ----------------------------------------------------------------
 ivec2 FTextBox::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const
 {
-	const int TextStyle = GetTextStyle(pStyleSheet);
+	const auto TextStyle = GetTextStyle(pStyleSheet);
 
 	if (m_CachedDesiredSize.IsDirty(pStyleSheet) || (TextStyle & F_TEXTSTYLE_WORDWRAP))
 	{
+		const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
 		const FUIBrush& BorderBrush = pStyleSheet->FindBrush("TEXTBOX");
 		const FCanvasRect LayoutRect = FCanvasRect::SizeConstruct(LayoutSize);
-		const FCanvasRect TextRect = GetTextRect(pStyleSheet, &BorderBrush, LayoutRect);
-		const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
+		const FCanvasRect TextRect = GetTextRect(&BorderBrush, LayoutRect);
 		const ivec2 TextRectDimensions = TextRect.GetDimensions();
 
 		ivec2 Measure = pTextProcessor->Measure(m_Text.IsEmpty() ? m_UsageText : m_Text, pFont, TextStyle, &TextRectDimensions);
@@ -503,7 +502,7 @@ FString FTextBox::GetSelectedText() const
 // Function:	GetTextRect
 // Description:	N/A
 // ----------------------------------------------------------------
-FCanvasRect FTextBox::GetTextRect(const FStyleSheet*, const FUIBrush* pBorderBrush, const FCanvasRect& Rect) const
+FCanvasRect FTextBox::GetTextRect(const FUIBrush* pBorderBrush, const FCanvasRect& Rect) const
 {
 	FCanvasRect TextRect = Rect;
 
