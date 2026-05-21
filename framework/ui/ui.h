@@ -62,10 +62,8 @@ public:
 	void Initialize(FStyleSheet*, FTextProcessor*);
 	// Removes all widgets
 	void Clear();
-	// Update
-	void Update(FApplication* pApp, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo);
-	// Paint
-	void Paint(FCanvas*);
+	// Update and paint
+	void UpdateAndPaint(FApplication*, FCanvas*, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo);
 
 	// Request OS mouse cursor for this frame
 	void RequestCursor(FSystemCursor Cursor);
@@ -133,6 +131,10 @@ public:
 	FTextProcessor* GetTextProcessor() const { return m_pTextProcessor; }
 
 private:
+	// Update
+	void Update(FApplication*, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo);
+	// Paint
+	void Paint(FCanvas*);
 	// Update widgets
 	void UpdateRecursively(FStyleSheet*, FWidget*, const FStepInfo&);
 	// Arrange widgets recursively

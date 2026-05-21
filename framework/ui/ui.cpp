@@ -89,6 +89,18 @@ void FUserInterface::Clear()
 }
 
 // ----------------------------------------------------------------
+// Function:	UpdateAndPaint
+// Description:	N/A
+// ----------------------------------------------------------------
+void FUserInterface::UpdateAndPaint(FApplication* pApp, FCanvas* pCanvas, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo)
+{
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+
+	Update(pApp, Viewport, InputState, StepInfo);
+	Paint(pCanvas);
+}
+
+// ----------------------------------------------------------------
 // Function:	Update
 // Description:	N/A
 // ----------------------------------------------------------------
