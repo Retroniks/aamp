@@ -417,15 +417,15 @@ FString FFileSystem::FileTimeLocal(const FString& File, LTime Time)
 // Function:	EnumerateDrives
 // Description:	N/A
 // ----------------------------------------------------------------
-FArray<FString> FFileSystem::EnumerateDrives()
+FArray<FPath> FFileSystem::EnumerateDrives()
 {
-	FArray<FString> Drives;
+	FArray<FPath> Drives;
 
 	DWORD Mask = GetLogicalDrives();
 	for (char Drive = 'A'; Drive <= 'Z'; Drive++, Mask >>= 1)
 	{
 		if (Mask & 1)
-			Drives.PushBack(FStringFormat("%c:/", Drive));
+			Drives.PushBack(FPath::ConstructDirectory(FStringFormat("%c:/", Drive)));
 	}
 
 	return Drives;

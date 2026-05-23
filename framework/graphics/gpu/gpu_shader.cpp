@@ -79,7 +79,7 @@ void FGpuShaderBinary::Initialize(const FGpuShaderSource& Source, const FArray<F
 	ShaderHashName.StripFileExtension();
 
 	m_Name = Source.m_Name;
-	m_NameHash = FHash32(ShaderHashName.GetString());
+	m_NameHash = FHash32(ShaderHashName.GetPosixString());
 	F_ASSERT_MSG(Source.m_Flags.GetNum() <= F_GPU_MAX_SHADER_FLAGS, "Shader has too many combination flags");
 	m_nCombinations = 1 << Source.m_Flags.GetNum();
 

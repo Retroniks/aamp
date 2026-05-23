@@ -183,7 +183,7 @@ bool FGpuShaderCompiler::ResolveIncludes(const FString& Filename, FString& rShad
 
 		// Track this header as a dependency
 		if (pDependencies)
-			pDependencies->PushBack(IncludePath.GetString());
+			pDependencies->PushBack(IncludePath.GetPosixString());
 
 		// Resolve includes recursively
 		ResolveIncludes(IncludePath, IncludeSource, pDependencies);

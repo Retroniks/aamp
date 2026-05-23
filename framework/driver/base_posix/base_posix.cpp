@@ -393,9 +393,9 @@ FString FFileSystem::FileTimeLocal(const FString& File, LTime Time)
 // Function:	EnumerateDrives
 // Description:	N/A
 // ----------------------------------------------------------------
-FArray<FString> FFileSystem::EnumerateDrives()
+FArray<FPath> FFileSystem::EnumerateDrives()
 {
-	return FArray<FString>{ "/" };
+	return FArray<FPath>{ FPath::ConstructDirectory("/") };
 }
 
 #endif

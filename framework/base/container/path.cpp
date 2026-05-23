@@ -43,10 +43,10 @@ void FPath::Clear()
 }
 
 // ----------------------------------------------------------------
-// Function:	CleanUp
+// Function:	Normalize
 // Description:	N/A
 // ----------------------------------------------------------------
-void FPath::CleanUp()
+void FPath::Normalize()
 {
 	// Remove /./
 	while (m_Path.Replace("/./", "/"));
@@ -62,6 +62,13 @@ void FPath::CleanUp()
 		const int RemoveFrom = m_Path.FindReverse('/', FindPosition - 1) + 1;
 		if (m_Path.GetSubstring(RemoveFrom, FindPosition) != "..")
 		{
+			// Handle "/.." at end of string with no trailing slash
+			if (FindPosition + 3 == m_Path.GetLength())
+			{
+				m_Path.RemoveRange(RemoveFrom, m_Path.GetLength());
+				break;
+			}
+
 			m_Path.RemoveRange(RemoveFrom, FindPosition + 4);
 			FindPosition = FMax(0, RemoveFrom - 1);
 		}
@@ -78,14 +85,8 @@ void FPath::CleanUp()
 // ----------------------------------------------------------------
 void FPath::Concatenate(const FPath& Path)
 {
-	if (IsEmpty())
-	{
-		m_Path = Path;
-		return;
-	}
-
+	F_ASSERT(Path.IsRelative());
 	F_ASSERT(IsDirectoryPath());
-	F_ASSERT(!Path.BeginsWithSlash());
 
 	m_Path += Path;
 }
@@ -166,12 +167,12 @@ void FPath::StripFileExtension()
 // ----------------------------------------------------------------
 void FPath::PopDirectory()
 {
-	const int Last = m_Path.FindReverse('/');
-	if (Last != F_STRING_INVALID_POSITION)
+	const int iLast = m_Path.FindReverse('/');
+	if (iLast != F_STRING_INVALID_POSITION)
 	{
-		const int First = m_Path.FindReverse('/', Last - 1) + 1;
-		for (int i = First; i <= Last; i++)
-			m_Path.RemoveAt(First);
+		const int iFirst = m_Path.FindReverse('/', iLast - 1) + 1;
+		for (int i = iFirst; i <= iLast; i++)
+			m_Path.RemoveAt(iFirst);
 	}
 }
 
@@ -232,11 +233,115 @@ FPath FPath::GetDirectories() const
 }
 
 // ----------------------------------------------------------------
+// Function:	GetAbsolute
+// Description:	N/A
+// ----------------------------------------------------------------
+FPath FPath::GetAbsolute(const FPath& Root) const
+{
+	return IsAbsolute() ? *this : Root + *this;
+}
+
+// ----------------------------------------------------------------
+// Function:	GetRelative
+// Description:	N/A
+// ----------------------------------------------------------------
+FPath FPath::GetRelative(const FPath& Base) const
+{
+	F_ASSERT(IsNormalized());
+	F_ASSERT(Base.IsNormalized());
+	F_ASSERT(IsAbsolute() == Base.IsAbsolute());
+
+	const FString& BaseStr = Base.GetPosixString();
+	const FString TargetDirStr = GetDirectories().GetPosixString();
+	const FPath TargetFilename = GetFilename();
+
+#ifdef F_PLATFORM_WINDOWS
+	// Return *this when the paths are on different drives (e.g. C:/ vs D:/)
+	if (BaseStr.GetLength() >= 2 && BaseStr[1] == ':' &&
+		TargetDirStr.GetLength() >= 2 && TargetDirStr[1] == ':' &&
+		FStringTools::ToLower(BaseStr[0]) != FStringTools::ToLower(TargetDirStr[0]))
+		return *this;
+#endif
+
+	// Return *this when both are network paths with different UNC roots (//server/share/)
+	if (Base.IsNetworkPath() && IsNetworkPath())
+	{
+		auto ExtractUNCRoot = [](const FString& Path) -> FString
+		{
+			int nSlash = 0;
+			for (int i = 2; i < Path.GetLength(); i++)
+			{
+				if (Path[i] == '/' && ++nSlash == 2)
+					return Path.GetSubstring(0, i + 1);
+			}
+			return Path;
+		};
+
+		const FString BaseRoot = ExtractUNCRoot(BaseStr);
+		const FString TargetRoot = ExtractUNCRoot(TargetDirStr);
+#ifdef F_PLATFORM_WINDOWS
+		if (BaseRoot.CompareCaseInsensitive(TargetRoot) != 0)
+			return *this;
+#else
+		if (BaseRoot.Compare(TargetRoot) != 0)
+			return *this;
+#endif
+	}
+
+	// Find the length of the longest common prefix aligned to a '/' boundary
+	const int BaseLength = BaseStr.GetLength();
+	const int DirLength = TargetDirStr.GetLength();
+	const int ScanLength = BaseLength < DirLength ? BaseLength : DirLength;
+
+	int CommonLength = 0;
+	int i = 0;
+
+	for (; i < ScanLength; i++)
+	{
+#ifdef F_PLATFORM_WINDOWS
+		const char B = FStringTools::ToLower(BaseStr[i]);
+		const char T = FStringTools::ToLower(TargetDirStr[i]);
+#else
+		const char B = BaseStr[i];
+		const char T = TargetDirStr[i];
+#endif
+		if (B != T)
+			break;
+		if (BaseStr[i] == '/')
+			CommonLength = i + 1;
+	}
+
+	// If both strings were fully consumed, the entire prefix is shared
+	if (i == BaseLength && i == DirLength)
+		CommonLength = ScanLength;
+
+	// Emit one ../ for each directory remaining in Base after the common prefix
+	FString Result;
+	Result.Reserve((BaseLength - CommonLength) * 3 / 2 + (DirLength - CommonLength) + TargetFilename.GetLength()); // Upper bound estimate
+
+	for (int j = CommonLength; j < BaseLength; j++)
+	{
+		if (BaseStr[j] == '/')
+			Result += "../";
+	}
+
+	// Append remaining target directories and filename
+	if (CommonLength < DirLength)
+		Result += TargetDirStr.GetSubstring(CommonLength);
+	if (TargetFilename.IsFilePath())
+		Result += TargetFilename.GetPosixString();
+
+	return ConstructAuto(Result);
+}
+
+// ----------------------------------------------------------------
 // Function:	GetTail
 // Description:	N/A
 // ----------------------------------------------------------------
 FPath FPath::GetTail(int nLevels) const
 {
+	F_ASSERT(nLevels >= 0);
+
 	int i0 = m_Path.GetLength();
 
 	while (i0 > 0 && nLevels-- >= 0)
@@ -246,18 +351,35 @@ FPath FPath::GetTail(int nLevels) const
 }
 
 // ----------------------------------------------------------------
-// Function:	GetFilenameWithoutExtension
+// Function:	GetDrive
+// Description:	Returns the drive root ("C:/" on Windows, "/" on POSIX)
+// ----------------------------------------------------------------
+FPath FPath::GetDrive() const
+{
+	F_ASSERT(!IsRelative());
+
+#ifdef F_PLATFORM_WINDOWS
+	if (m_Path.GetLength() >= 3 && m_Path[1] == ':')
+		return ConstructDirectory(FStringFormat("%c:/", FStringTools::ToUpper(m_Path[0])));
+	return FPath();
+#else
+	return ConstructDirectory("/");
+#endif
+}
+
+// ----------------------------------------------------------------
+// Function:	GetWindowsString
 // Description:	N/A
 // ----------------------------------------------------------------
-FString FPath::GetFilenameWithoutExtension() const
+FString FPath::GetWindowsString() const
 {
-	if (IsDirectoryPath())
-		return "";
-
-	const int i0 = m_Path.FindReverse('/');
-	const int i1 = m_Path.FindReverse('.');
-
-	return m_Path.GetSubstring(i0 + 1, i1);
+	FString Result = m_Path;
+	for (int i = 0; i < Result.GetLength(); i++)
+	{
+		if (Result[i] == '/')
+			Result[i] = '\\';
+	}
+	return Result;
 }
 
 // ----------------------------------------------------------------
@@ -273,7 +395,30 @@ const char* FPath::GetFileExtensionPtr() const
 	if (Pos == F_STRING_INVALID_POSITION)
 		return "";
 
+	// Dot must be in the filename, not in a directory component
+	if (Pos <= m_Path.FindReverse('/'))
+		return "";
+
 	return m_Path.GetPtr() + Pos + 1;
+}
+
+// ----------------------------------------------------------------
+// Function:	GetFilenameWithoutExtension
+// Description:	N/A
+// ----------------------------------------------------------------
+FString FPath::GetFilenameWithoutExtension() const
+{
+	if (IsDirectoryPath())
+		return "";
+
+	const int i0 = m_Path.FindReverse('/');
+	const int i1 = m_Path.FindReverse('.');
+
+	// Dot must be in the filename, not in a directory component
+	if (i1 <= i0)
+		return m_Path.GetSubstring(i0 + 1);
+
+	return m_Path.GetSubstring(i0 + 1, i1);
 }
 
 // ----------------------------------------------------------------
@@ -285,9 +430,9 @@ int FPath::GetNumDirectories() const
 	int i = m_Path.GetLength() - 1;
 	int nDirectories = 0;
 
-	while (i > 0)
+	for (; i > 0; i--)
 	{
-		if (m_Path[i--] == '/')
+		if (m_Path[i] == '/' && m_Path[i - 1] != ':')
 			nDirectories++;
 	}
 
@@ -344,6 +489,31 @@ bool FPath::IsNetworkPath() const
 		return false;
 
 	return m_Path[0] == '/' && m_Path[1] == '/';
+}
+
+// ----------------------------------------------------------------
+// Function:	IsEscaping
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FPath::IsEscaping() const
+{
+	if (IsAbsolute() || BeginsWithSlash())
+		return true;
+
+	FPath Copy = *this;
+	Copy.Normalize();
+	return Copy.m_Path.BeginsWith("../", true) || Copy.m_Path == "..";
+}
+
+// ----------------------------------------------------------------
+// Function:	IsNormalized
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FPath::IsNormalized() const
+{
+	FPath Copy = *this;
+	Copy.Normalize();
+	return Copy.m_Path == m_Path;
 }
 
 // ----------------------------------------------------------------

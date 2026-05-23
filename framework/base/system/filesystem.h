@@ -81,7 +81,7 @@ public:
 	static FPath DirectoryGetCurrent();
 
 	// Enumerate drives (C: etc on Windows)
-	static FArray<FString> EnumerateDrives();
+	static FArray<FPath> EnumerateDrives();
 };
 
 // ----------------------------------------------------------------

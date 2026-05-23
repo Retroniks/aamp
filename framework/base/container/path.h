@@ -36,8 +36,8 @@ public:
 
 	// Make empty
 	void Clear();
-	// Remove redundant .. in path
-	void CleanUp();
+	// Resolve . and .. segments in the path
+	void Normalize();
 	// Concatenate
 	void Concatenate(const FPath&);
 	// Replaces a sub path with another path and returns true on success
@@ -66,10 +66,20 @@ public:
 	FPath GetFilename() const;
 	// Returns all directories in the path
 	FPath GetDirectories() const;
+	// Returns this path if absolute otherwise Root + this
+	FPath GetAbsolute(const FPath& Root) const;
+	// Returns this path relative to Base. Both this and Base must be normalized and either both absolute or both relative. Returns *this for incompatible roots
+	FPath GetRelative(const FPath& Base) const;
 	// Returns a path from end and n levels up
 	FPath GetTail(int nLevels) const;
+	// Returns the drive root ("C:/" on Windows, "/" on POSIX)
+	FPath GetDrive() const;
 	// Returns file extension
 	FString GetFileExtension() const { return GetFileExtensionPtr(); }
+	// Returns a const reference to the POSIX string representation
+	const FString& GetPosixString() const { return m_Path; }
+	// Returns the path string with backslashes for use with Windows APIs
+	FString GetWindowsString() const;
 	// Returns file extension as char pointer to avoid creating temp strings
 	const char* GetFileExtensionPtr() const;
 	// Returns filename with out extension
@@ -77,9 +87,9 @@ public:
 	// Returns the number of directories
 	int GetNumDirectories() const;
 	// Returns a pointer to the internal string representation
-	const char* GetPtr() const { return m_Path.GetPtr(); }
-	// Returns a const reference to the internal string representation
-	const FString& GetString() const { return m_Path; }
+	auto GetPtr() const { return m_Path.GetPtr(); }
+	// Returns the length of the path string
+	auto GetLength() const { return m_Path.GetLength(); }
 
 	// Returns true if empty
 	bool IsEmpty() const { return m_Path.IsEmpty(); }
@@ -91,11 +101,15 @@ public:
 	bool IsFilePath() const;
 	// Returns true if this is a path to a directory
 	bool IsDirectoryPath() const;
-	// Returns true if this is a network path (\\domain\directory\)
+	// Returns true if this path is a network path (\\domain\directory\)
 	bool IsNetworkPath() const;
+	// Returns true if this path escapes the current working directory
+	bool IsEscaping() const;
+	// Returns true if the path contains no . or .. segments that can be resolved
+	bool IsNormalized() const;
 
 	// Returns a reference to the internal string representation
-	operator const FString& () const { return GetString(); }
+	operator const FString& () const { return GetPosixString(); }
 	// Assignment
 	void operator = (const FPath& Other) { m_Path = Other.m_Path; }
 	// Move assignment
