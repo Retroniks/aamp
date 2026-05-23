@@ -73,11 +73,11 @@ static int TestArray()
 		TArrayType<FString> Array2;
 		Array2 = FMove(Array0);
 		if (Array0.IsNonEmpty())
-			return 1;
+			return __LINE__;
 
 		Array0 = FMove(Array2);
 		if (Array2.IsNonEmpty())
-			return 2;
+			return __LINE__;
 	}
 
 	{
@@ -130,7 +130,7 @@ static int TestArray()
 		for (int i = 0; i < Array.GetNum() - 1; i++)
 		{
 			if (Array[i] > Array[i + 1])
-				return 3;
+				return __LINE__;
 		}
 	}
 
@@ -143,13 +143,13 @@ static int TestArray()
 		Array.PushBack(FString("Third"));
 
 		if (Array.GetNum() != 3)
-			return 4;
+			return __LINE__;
 		if (Array[0] != "First")
-			return 5;
+			return __LINE__;
 		if (Array[1] != "Second")
-			return 6;
+			return __LINE__;
 		if (Array[2] != "Third")
-			return 7;
+			return __LINE__;
 	}
 
 	// Test InsertAt with move semantics
@@ -161,13 +161,13 @@ static int TestArray()
 		Array.InsertAt(1, FString("Second"));
 
 		if (Array.GetNum() != 3)
-			return 8;
+			return __LINE__;
 		if (Array[0] != "First")
-			return 9;
+			return __LINE__;
 		if (Array[1] != "Second")
-			return 10;
+			return __LINE__;
 		if (Array[2] != "Third")
-			return 11;
+			return __LINE__;
 	}
 
 	// Test explicit move with PushBack
@@ -181,11 +181,11 @@ static int TestArray()
 		Array.PushBack(FMove(str2));
 
 		if (Array.GetNum() != 2)
-			return 12;
+			return __LINE__;
 		if (Array[0] != "Hello")
-			return 13;
+			return __LINE__;
 		if (Array[1] != "World")
-			return 14;
+			return __LINE__;
 	}
 
 	// Test explicit move with InsertAt
@@ -201,13 +201,125 @@ static int TestArray()
 		Array.InsertAt(1, FMove(Str2));
 
 		if (Array.GetNum() != 3)
-			return 15;
+			return __LINE__;
 		if (Array[0] != "First")
-			return 16;
+			return __LINE__;
 		if (Array[1] != "Second")
-			return 17;
+			return __LINE__;
 		if (Array[2] != "Third")
-			return 18;
+			return __LINE__;
+	}
+
+	// Test converting copy constructor FArray(const FArray<U>&)
+	{
+		struct LConvertible
+		{
+			int m_Value;
+			operator int() const { return m_Value; }
+		};
+
+		// Empty source array
+		{
+			FArray<int> Src;
+			FArray<float> Dst(Src);
+			if (Dst.GetNum() != 0)
+				return __LINE__;
+			if (Dst.IsNonEmpty())
+				return __LINE__;
+		}
+
+		// Single element int -> float
+		{
+			FArray<int> Src;
+			Src.PushBack(7);
+
+			FArray<float> Dst(Src);
+			if (Dst.GetNum() != 1)
+				return __LINE__;
+			if (Dst[0] != 7.0f)
+				return __LINE__;
+		}
+
+		// Multiple elements int -> float
+		{
+			FArray<int> Src;
+			Src.PushBack(1);
+			Src.PushBack(2);
+			Src.PushBack(3);
+			Src.PushBack(4);
+			Src.PushBack(5);
+
+			FArray<float> Dst(Src);
+			if (Dst.GetNum() != 5)
+				return __LINE__;
+			if (Dst[0] != 1.0f)
+				return __LINE__;
+			if (Dst[1] != 2.0f)
+				return __LINE__;
+			if (Dst[2] != 3.0f)
+				return __LINE__;
+			if (Dst[3] != 4.0f)
+				return __LINE__;
+			if (Dst[4] != 5.0f)
+				return __LINE__;
+		}
+
+		// float -> int (truncation)
+		{
+			FArray<float> Src;
+			Src.PushBack(1.9f);
+			Src.PushBack(2.1f);
+			Src.PushBack(3.5f);
+
+			FArray<int> Dst(Src);
+			if (Dst.GetNum() != 3)
+				return __LINE__;
+			if (Dst[0] != 1)
+				return __LINE__;
+			if (Dst[1] != 2)
+				return __LINE__;
+			if (Dst[2] != 3)
+				return __LINE__;
+		}
+
+		// Independence - modifying source after copy does not affect the copy
+		{
+			FArray<int> Src;
+			Src.PushBack(10);
+			Src.PushBack(20);
+			Src.PushBack(30);
+
+			FArray<float> Dst(Src);
+
+			Src[0] = 99;
+			Src[1] = 99;
+			Src[2] = 99;
+
+			if (Dst[0] != 10.0f)
+				return __LINE__;
+			if (Dst[1] != 20.0f)
+				return __LINE__;
+			if (Dst[2] != 30.0f)
+				return __LINE__;
+		}
+
+		// Custom type with implicit conversion to int
+		{
+			FArray<LConvertible> Src;
+			Src.PushBack(LConvertible{100});
+			Src.PushBack(LConvertible{200});
+			Src.PushBack(LConvertible{300});
+
+			FArray<int> Dst(Src);
+			if (Dst.GetNum() != 3)
+				return __LINE__;
+			if (Dst[0] != 100)
+				return __LINE__;
+			if (Dst[1] != 200)
+				return __LINE__;
+			if (Dst[2] != 300)
+				return __LINE__;
+		}
 	}
 
 	return 0;
@@ -261,11 +373,11 @@ static int FUnitTest_FArrayView()
 		FArrayView<int> View(Array);
 
 		if (View.GetNum() != 5)
-			return 1;
+			return __LINE__;
 		if (View[0] != 1)
-			return 2;
+			return __LINE__;
 		if (View[4] != 5)
-			return 3;
+			return __LINE__;
 	}
 
 	// Test creating view from raw array
@@ -274,11 +386,11 @@ static int FUnitTest_FArrayView()
 		FArrayView<int> View(RawArray, 5);
 
 		if (View.GetNum() != 5)
-			return 4;
+			return __LINE__;
 		if (View[0] != 10)
-			return 5;
+			return __LINE__;
 		if (View[4] != 50)
-			return 6;
+			return __LINE__;
 	}
 
 	// Test const view
@@ -287,13 +399,13 @@ static int FUnitTest_FArrayView()
 		FArrayView<const FString> View(Array);
 
 		if (View.GetNum() != 3)
-			return 7;
+			return __LINE__;
 		if (View[0] != "Hello")
-			return 8;
+			return __LINE__;
 		if (View[1] != "World")
-			return 9;
+			return __LINE__;
 		if (View[2] != "Test")
-			return 10;
+			return __LINE__;
 	}
 
 	// Test iteration
@@ -308,12 +420,12 @@ static int FUnitTest_FArrayView()
 		for (const auto& Value : View)
 		{
 			if (Value != Index * 2)
-				return 11;
+				return __LINE__;
 			Index++;
 		}
 
 		if (Index != 10)
-			return 12;
+			return __LINE__;
 	}
 
 	// Test empty view
@@ -321,9 +433,9 @@ static int FUnitTest_FArrayView()
 		FArrayView<int> EmptyView;
 
 		if (EmptyView.GetNum() != 0)
-			return 13;
+			return __LINE__;
 		if (EmptyView.IsNonEmpty())
-			return 14;
+			return __LINE__;
 	}
 
 	// Test modification through non-const view
@@ -339,11 +451,11 @@ static int FUnitTest_FArrayView()
 		View[2] = 30;
 
 		if (Array[0] != 10)
-			return 15;
+			return __LINE__;
 		if (Array[1] != 20)
-			return 16;
+			return __LINE__;
 		if (Array[2] != 30)
-			return 17;
+			return __LINE__;
 	}
 
 	// Test with complex types
@@ -356,13 +468,13 @@ static int FUnitTest_FArrayView()
 		FArrayView<FString> View(Array);
 
 		if (View.GetNum() != 3)
-			return 18;
+			return __LINE__;
 		if (View[0] != "First")
-			return 19;
+			return __LINE__;
 		if (View[1] != "Second")
-			return 20;
+			return __LINE__;
 		if (View[2] != "Third")
-			return 21;
+			return __LINE__;
 	}
 
 	return 0;

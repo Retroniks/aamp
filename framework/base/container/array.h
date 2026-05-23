@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <concepts>
 #include <type_traits>
 #include <initializer_list>
 #include <framework/base/math/math.h>
@@ -26,6 +27,8 @@ public:
 	FArray(const FArray<T, TMemAlignment>&);
 	// Constructs from rvalue reference
 	FArray(FArray<T, TMemAlignment>&&) noexcept;
+	// Constructs a copy of another array with element conversion
+	template <typename U> requires (!std::same_as<U, T> && std::convertible_to<const U&, T>) explicit FArray(const FArray<U, TMemAlignment>&);
 	// Constructs a zero length array from user allocated memory
 	FArray(void* pMem, int nBytes, bool bAllowHeapGrow);
 	// Constructs from initializer_list
@@ -195,6 +198,26 @@ template <typename T, uint TMemAlignment>
 FArray<T, TMemAlignment>::FArray(FArray<T, TMemAlignment>&& rOther) noexcept : FArray()
 {
 	operator = (FMove(rOther));
+}
+
+// ----------------------------------------------------------------
+// Function:	FArray
+// Description:	Constructs a copy of another array with element conversion
+// ----------------------------------------------------------------
+template <typename T, uint TMemAlignment>
+template <typename U>
+requires (!std::same_as<U, T> && std::convertible_to<const U&, T>)
+FArray<T, TMemAlignment>::FArray(const FArray<U, TMemAlignment>& Other) : FArray()
+{
+	m_Num = Other.GetNum();
+
+	if (m_Num > 0)
+	{
+		InternalAllocate(m_Num);
+
+		for (uint i = 0; i < m_Num; i++)
+			CopyConstruct(m_pData[i], static_cast<T>(Other[i]));
+	}
 }
 
 // ----------------------------------------------------------------
@@ -593,8 +616,8 @@ void FArray<T, TMemAlignment>::Sort(bool (*pfnLessThan)(const T&, const T&, void
 template <typename T, uint TMemAlignment>
 bool FArray<T, TMemAlignment>::BinarySearch(const T& Value, uint* piIndex) const
 {
-	const uint nLength = GetNum();
-	uint iHigh = nLength;
+	const uint Num = GetNum();
+	uint iHigh = Num;
 	uint iLow = 0;
 	uint iMid;
 
@@ -611,7 +634,7 @@ bool FArray<T, TMemAlignment>::BinarySearch(const T& Value, uint* piIndex) const
 	if (piIndex)
 		*piIndex = iLow;
 
-	return iLow < nLength && m_pData[iLow] == Value;
+	return iLow < Num && m_pData[iLow] == Value;
 }
 
 // ----------------------------------------------------------------
