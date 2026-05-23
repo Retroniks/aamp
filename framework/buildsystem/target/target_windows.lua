@@ -41,6 +41,10 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 local function GetWindowsSDK(program_files_x86_path)
+	if cached_windows_sdk then
+		return cached_windows_sdk
+	end
+
 	local winsdk_path = PathJoin(program_files_x86_path, "Windows Kits/10/")
 	local winsdk_lib_path = PathJoin(winsdk_path, "Lib")
 	local winsdk_include_path = PathJoin(winsdk_path, "Include")
@@ -61,12 +65,13 @@ local function GetWindowsSDK(program_files_x86_path)
 
 	print("buildsystem: using Windows SDK " .. winsdk_version)
 
-	return {
+	cached_windows_sdk = {
 		version = winsdk_version,
 		bin_path = PathJoin(PathJoin(winsdk_path, "bin"), winsdk_version .. "/x64"),
 		lib_path = PathJoin(winsdk_lib_path, winsdk_version),
 		include_path = PathJoin(winsdk_include_path, winsdk_version)
 	}
+	return cached_windows_sdk
 end
 
 -- -----------------------------------------------------------------
@@ -74,6 +79,10 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 local function GetVisualStudioPath(program_files_path, supported_versions, supported_editions)
+	if cached_vs_path then
+		return cached_vs_path
+	end
+
 	-- Find the first installed version of Visual Studio given the priority order
 	for _, version in ipairs(supported_versions) do
 		local msvc_path = PathJoin(program_files_path, PathJoin("Microsoft Visual Studio", version))
@@ -85,7 +94,8 @@ local function GetVisualStudioPath(program_files_path, supported_versions, suppo
 			handle:close()
 			if exists ~= nil and exists ~= "" then
 				print("buildsystem: using Visual Studio " .. version .. " (" .. edition .. ")")
-				return edition_path
+				cached_vs_path = edition_path
+				return cached_vs_path
 			end
 		end
 	end
@@ -98,6 +108,10 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 local function GetMSVCToolchainPath(msvc_path)
+	if cached_msvc_toolchain_path then
+		return cached_msvc_toolchain_path
+	end
+
 	-- Pick the latest installed MSVC toolchain version
 	local toolchain_path = PathJoin(msvc_path, "VC/Tools/MSVC")
 	local latest_version = nil
@@ -115,8 +129,8 @@ local function GetMSVCToolchainPath(msvc_path)
 
 	print("buildsystem: using MSVC toolchain " .. latest_version)
 
-	toolchain_path = PathJoin(toolchain_path, latest_version) .. "/"
-	return toolchain_path
+	cached_msvc_toolchain_path = PathJoin(toolchain_path, latest_version) .. "/"
+	return cached_msvc_toolchain_path
 end
 
 -- -----------------------------------------------------------------

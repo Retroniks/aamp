@@ -19,7 +19,8 @@ BuildSystem = {
 	workspace_name = "",											-- Generated workspace name, if not set, use default project name
 	options = {},													-- Available build options table
 	enabled_options = {},											-- Enabled build options table
-	use_hash_intermediate_path = false								-- Use hash for intermediate path instead of subdirectories
+	use_hash_intermediate_path = false,								-- Use hash for intermediate path instead of subdirectories
+	dep_array_cache = {}											-- Cache for BuildDependencyArray
 }
 
 -- Import subsystems
@@ -320,6 +321,11 @@ end
 -- Description: Builds a list of dependencies for a given unit
 -- -----------------------------------------------------------------
 function BuildSystem:BuildDependencyArray(unit, target)
+	local cache_key = unit.path .. "|" .. target.name
+	if self.dep_array_cache[cache_key] then
+		return self.dep_array_cache[cache_key]
+	end
+
 	local list = {}
 	local list_set = {}
 
@@ -327,16 +333,20 @@ function BuildSystem:BuildDependencyArray(unit, target)
 		local dep_unit = self.units[dep_path]
 		if dep_unit:IncludeInTarget(target) then
 			local subdep_array = BuildSystem:BuildDependencyArray(dep_unit, target)
-			table.insert(subdep_array, dep_path)
 			for _,subdep_path in ipairs(subdep_array) do
 				if list_set[subdep_path] == nil then
 					list_set[subdep_path] = true
 					table.insert(list, subdep_path)
 				end
 			end
+			if list_set[dep_path] == nil then
+				list_set[dep_path] = true
+				table.insert(list, dep_path)
+			end
 		end
 	end
 
+	self.dep_array_cache[cache_key] = list
 	return list
 end
 
@@ -709,6 +719,21 @@ function BuildSystem:GatherBuildInfo(target, config, gather_build_commands)
 	print = builtin_print
 
 	return build_info
+end
+
+-- -----------------------------------------------------------------
+-- Function:	GatherBuildInfos
+-- Description:	Gathers build information for all targets and configs
+-- -----------------------------------------------------------------
+function BuildSystem:GatherBuildInfos()
+	local build_infos = {}
+	for _,cid in ipairs(self.config_names) do
+		build_infos[cid] = {}
+		for _,tid in ipairs(self.target_names) do
+			build_infos[cid][tid] = self:GatherBuildInfo(self.targets[tid], self.configs[cid])
+		end
+	end
+	return build_infos
 end
 
 -- -----------------------------------------------------------------

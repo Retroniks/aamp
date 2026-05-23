@@ -60,7 +60,7 @@ end
 -- Function:	GenerateVisualStudioProject
 -- Description: Generates a Visual Studio .vcxproj file
 -- -----------------------------------------------------------------
-local function GenerateVisualStudioProject(workspace_path, project)
+local function GenerateVisualStudioProject(workspace_path, project, build_infos)
 	print("# Generating " .. msvc_version_name .. " project: " .. project.name)
 
 	local default_filters = { "*.h", "*.inl", "*.c", "*.cpp", "*.lua", "*.natvis", "*.re" }
@@ -155,7 +155,7 @@ local function GenerateVisualStudioProject(workspace_path, project)
 		local config = BuildSystem.configs[cid]
 		for _,tid in ipairs(BuildSystem.target_names) do
 			local target = BuildSystem.targets[tid]
-			local build_info = BuildSystem:GatherBuildInfo(target, config)
+			local build_info = build_infos[cid][tid]
 
 			vcxproj_xml:WriteBeginBlock('<PropertyGroup Condition="\'$(Configuration)|$(Platform)\'==\'%s-%s|x64\'">', cid, tid)
 			vcxproj_xml:Write('<NMakePreprocessorDefinitions>%s</NMakePreprocessorDefinitions>', table.concat(build_info.defines, ";"))
@@ -337,10 +337,12 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 local function GenerateVisualStudioWorkspace(workspace_path)
+	local build_infos = BuildSystem:GatherBuildInfos()
+
 	-- Generate projects
 	local vcxprojs = {}
 	for _,project in ipairs(BuildSystem.projects) do
-		local vcxproj = GenerateVisualStudioProject(workspace_path, project)
+		local vcxproj = GenerateVisualStudioProject(workspace_path, project, build_infos)
 		table.insert(vcxprojs, vcxproj)
 	end
 

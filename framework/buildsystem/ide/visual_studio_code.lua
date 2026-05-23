@@ -126,12 +126,13 @@ local function GenerateVSCodeOSS_Launch(workspace_path, vscode_path, project)
 
 	local configuration_count = table.size(BuildSystem.configs) * table.size(BuildSystem.targets)
 	local configuration_index = 0
+	local build_infos = BuildSystem:GatherBuildInfos()
 
 	for _,cid in ipairs(BuildSystem.config_names) do
 		local config = BuildSystem.configs[cid]
 		for _,tid in ipairs(BuildSystem.target_names) do
 			local target = BuildSystem.targets[tid]
-			local build_info = BuildSystem:GatherBuildInfo(target, config)
+			local build_info = build_infos[cid][tid]
 			local executable_pathname = PathUtil.ToAbsolute(PathJoin(root_path, build_info.executables[project.target_unit.path]))
 
 			local debugger_executable_name = nil
@@ -334,12 +335,13 @@ local function GenerateVSCodeMS_CppProperties(workspace_path, vscode_path, proje
 
 	local configuration_count = table.size(BuildSystem.configs) * table.size(BuildSystem.targets)
 	local configuration_index = 0
+	local build_infos = BuildSystem:GatherBuildInfos()
 
 	for _,cid in ipairs(BuildSystem.config_names) do
 		local config = BuildSystem.configs[cid]
 		for _,tid in ipairs(BuildSystem.target_names) do
 			local target = BuildSystem.targets[tid]
-			local build_info = BuildSystem:GatherBuildInfo(target, config)
+			local build_info = build_infos[cid][tid]
 			local compiler_path = ToUnquotedString(target.settings.cc.exe_cxx)
 			local executable_pathname = PathUtil.ToAbsolute(PathJoin(root_path, build_info.executables[project.target_unit.path]))
 

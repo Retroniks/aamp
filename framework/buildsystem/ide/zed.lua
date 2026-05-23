@@ -45,7 +45,6 @@ local function GenerateZedTasks(root_path, zed_path, project)
 		local config = BuildSystem.configs[cid]
 		for _,tid in ipairs(BuildSystem.target_names) do
 			local target = BuildSystem.targets[tid]
-			local build_info = BuildSystem:GatherBuildInfo(target, config)
 
 			file:WriteBeginBlock('{')
 			file:Write('"label": "%s|%s"', config.name, target.name)
@@ -73,11 +72,13 @@ local function GenerateZedDebug(root_path, zed_path, project)
 	file:SetSeparator(',')
 	file:WriteBeginBlock('[')
 
+	local build_infos = BuildSystem:GatherBuildInfos()
+
 	for _,cid in ipairs(BuildSystem.config_names) do
 		local config = BuildSystem.configs[cid]
 		for _,tid in ipairs(BuildSystem.target_names) do
 			local target = BuildSystem.targets[tid]
-			local build_info = BuildSystem:GatherBuildInfo(target, config)
+			local build_info = build_infos[cid][tid]
 			local executable_pathname = PathUtil.ToAbsolute(PathJoin(root_path, build_info.executables[project.target_unit.path]))
 
 			file:WriteBeginBlock('{')
