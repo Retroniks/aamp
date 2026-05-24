@@ -98,6 +98,7 @@ public:
 		FLAG_NO_CLIP				= F_BIT(2), // Skip bounds clipping when painting
 		FLAG_NO_NEW_LAYER			= F_BIT(3), // Paint on existing layer
 		FLAG_SAVE_USER_SETTINGS		= F_BIT(4),	// This widget saves state to user settings
+		FLAG_HIDDEN					= F_BIT(5),	// Widget is hidden and takes no space in the layout
 	};
 
 	enum LPaintFlags
@@ -189,6 +190,8 @@ public:
 
 	// Set widget style
 	void SetStyle(const FHashKey& Style);
+	// Set hidden state
+	void SetHidden(bool bHidden);
 	// Set name
 	void SetName(const FStringHash& Name) { m_Name = Name; }
 	// Set focus event
@@ -212,6 +215,8 @@ public:
 	const FFlagField<LFlags>& GetFlags() const { return m_Flags; }
 	// Returns the flag field
 	FFlagField<LFlags>& GetFlagsRef() { return m_Flags; }
+	// Returns true if the widget is hidden
+	bool IsHidden() const { return m_Flags.IsSet(FLAG_HIDDEN); }
 	// Returns the arranged widget
 	FArrangedWidget& GetArranged();
 	// Returns the arranged widget

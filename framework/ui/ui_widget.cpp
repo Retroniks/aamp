@@ -69,6 +69,9 @@ void FArrangedWidget::ArrangeChild(const FStyleSheet* pStyleSheet, FTextProcesso
 {
 	F_ASSERT(Child != nullptr && Child->GetThis() != nullptr && Child->GetUserInterface() != nullptr);
 
+	if (Child->IsHidden())
+		return;
+
 	const FCanvasRect AlignedRect = Child->Align(pStyleSheet, pTextProcessor, Rect);
 	if (GetLayoutRect(pStyleSheet).Overlaps(AlignedRect))
 	{
@@ -331,6 +334,23 @@ void FWidget::SetStyle(const FHashKey& Style)
 }
 
 // ----------------------------------------------------------------
+// Function:	SetHidden
+// Description:	N/A
+// ----------------------------------------------------------------
+void FWidget::SetHidden(bool bHidden)
+{
+	const bool bWasHidden = IsHidden();
+
+	if (bHidden)
+		m_Flags.Add(FLAG_HIDDEN);
+	else
+		m_Flags.Remove(FLAG_HIDDEN);
+
+	if (IsHidden() != bWasHidden)
+		Rearrange();
+}
+
+// ----------------------------------------------------------------
 // Function:	SetParent
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -387,6 +407,9 @@ ivec2 FWidget::CalculateDesiredSize(const FStyleSheet*, FTextProcessor*, const i
 ivec2 FWidget::GetDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize, bool bCalculateHorizontal, bool bCalculateVertical) const
 {
 	F_ASSERT_MSG(bCalculateHorizontal || bCalculateVertical, "Nonsense");
+
+	if (m_Flags.IsSet(FLAG_HIDDEN))
+		return ivec2(0, 0);
 
 	const FStyle& Style = GetStyle(pStyleSheet);
 
