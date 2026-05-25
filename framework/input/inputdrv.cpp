@@ -7,9 +7,13 @@
 #include <framework/base/time/stepinfo.h>
 #include "inputdrv.h"
 
-#define F_INPUT_REPEAT_RATE		0.025f
-#define F_INPUT_REPEAT_DELAY	0.3f
+constexpr fp32 F_INPUT_REPEAT_RATE	= 0.025f;
+constexpr fp32 F_INPUT_REPEAT_DELAY	= 0.3f;
 
+// ----------------------------------------------------------------
+// Struct:		FInputScanCodeName
+// Description:	N/A
+// ----------------------------------------------------------------
 struct FInputScanCodeName
 {
 	FInputScanCode m_ScanCode;
@@ -421,9 +425,7 @@ void FInputState::RepeatStart(int iDevice, int hWindow, FInputScanCode ScanCode)
 // ----------------------------------------------------------------
 void FInputState::RepeatStop(int iDevice, int hWindow, FInputScanCode ScanCode)
 {
-	if ((int32)ScanCode == m_RepeatScanCode.m_Key &&
-		iDevice == m_RepeatScanCode.m_iDevice &&
-		hWindow == m_RepeatScanCode.m_hWindow)
+	if ((int32)ScanCode == m_RepeatScanCode.m_Key && iDevice == m_RepeatScanCode.m_iDevice && hWindow == m_RepeatScanCode.m_hWindow)
 		m_RepeatScanCode.m_Key = -1;
 }
 
@@ -500,8 +502,7 @@ bool FInputEventScanCode::IsMouseScanCode() const
 bool FInputEventScanCode::IsMouseButtonScanCode() const
 {
 	const int ScanCode = int(m_ScanCode);
-	return	ScanCode >= F_INPUT_SCANCODE_MOUSE_START &&
-			ScanCode < F_INPUT_SCANCODE_MOUSE_START + F_INPUT_SCANCODE_MOUSE_BUTTON_NUM;
+	return ScanCode >= F_INPUT_SCANCODE_MOUSE_START && ScanCode < F_INPUT_SCANCODE_MOUSE_START + F_INPUT_SCANCODE_MOUSE_BUTTON_NUM;
 }
 
 // ----------------------------------------------------------------
@@ -511,8 +512,7 @@ bool FInputEventScanCode::IsMouseButtonScanCode() const
 bool FInputEventScanCode::IsJoystickScanCode() const
 {
 	const int ScanCode = int(m_ScanCode);
-	return	ScanCode >= F_INPUT_SCANCODE_JOYSTICK_START &&
-			ScanCode < F_INPUT_SCANCODE_JOYSTICK_START + F_INPUT_SCANCODE_JOYSTICK_NUM;
+	return ScanCode >= F_INPUT_SCANCODE_JOYSTICK_START && ScanCode < F_INPUT_SCANCODE_JOYSTICK_START + F_INPUT_SCANCODE_JOYSTICK_NUM;
 }
 
 // ----------------------------------------------------------------
@@ -522,8 +522,7 @@ bool FInputEventScanCode::IsJoystickScanCode() const
 bool FInputEventScanCode::IsKeyboardScanCode() const
 {
 	const int ScanCode = int(m_ScanCode);
-	return	ScanCode >= F_INPUT_SCANCODE_KEYBOARD_START &&
-			ScanCode < F_INPUT_SCANCODE_KEYBOARD_START + F_INPUT_SCANCODE_KEYBOARD_NUM;
+	return ScanCode >= F_INPUT_SCANCODE_KEYBOARD_START && ScanCode < F_INPUT_SCANCODE_KEYBOARD_START + F_INPUT_SCANCODE_KEYBOARD_NUM;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
