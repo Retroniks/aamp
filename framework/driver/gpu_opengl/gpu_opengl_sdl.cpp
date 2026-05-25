@@ -204,4 +204,4 @@ public:
 	}
 };
 
-F_CLASS_REGISTER_EX(FGpuContext_OpenGL4_SDL, "OpenGL4Drv");
+F_CLASS_REGISTER_EX(FGpuContext_OpenGL4_SDL, "OpenGLDrv");

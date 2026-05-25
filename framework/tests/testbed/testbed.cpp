@@ -155,7 +155,7 @@ public:
 
 		// Create multiple windows with different GPU contexts
 		const int nWindows = 5;
-		const char* aGpuContextClassNames[] = { "OpenGL3Drv", "OpenGL4Drv", "Share", "SDLGpuDrv", "VulkanDrv" };
+		const char* aGpuContextClassNames[] = { "OpenGL3Drv", "OpenGLDrv", "Share", "SDLGpuDrv", "VulkanDrv" };
 		const LDisplayProperties& DisplayProperties = FApplication::GetDisplayProperties(0);
 
 		m_WindowInstances.SetNum(nWindows);
