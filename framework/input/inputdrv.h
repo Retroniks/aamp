@@ -20,6 +20,7 @@ inline constexpr int F_INPUT_MAX_TEXT_LENGTH			= 32;
 inline constexpr int F_INPUT_INVALID_WINDOW				= -1;
 inline constexpr int F_INPUT_SCANCODE_MOUSE_START		= 0;
 inline constexpr int F_INPUT_SCANCODE_MOUSE_NUM			= 16;
+inline constexpr int F_INPUT_SCANCODE_MOUSE_BUTTON_NUM	= 8;
 inline constexpr int F_INPUT_SCANCODE_JOYSTICK_START	= F_INPUT_SCANCODE_MOUSE_START + F_INPUT_SCANCODE_MOUSE_NUM;
 inline constexpr int F_INPUT_SCANCODE_JOYSTICK_NUM		= 32;
 inline constexpr int F_INPUT_SCANCODE_KEYBOARD_START	= F_INPUT_SCANCODE_JOYSTICK_START + F_INPUT_SCANCODE_JOYSTICK_NUM;
@@ -203,6 +204,8 @@ public:
 
 	// Returns true if this is a mouse scan code
 	bool IsMouseScanCode() const;
+	// Returns true if this is a mouse button scan code
+	bool IsMouseButtonScanCode() const;
 	// Returns true if this is a joystick scan code
 	bool IsJoystickScanCode() const;
 	// Returns true if this is a keyboard scan code
@@ -328,6 +331,8 @@ public:
 	void UpdateMouse(int iDevice, int hWindow, const vec2& Position, const vec2& Movement);
 	// Update scan code state
 	void UpdateScanCode(int iDevice, int hWindow, FInputScanCode ScanCode, fp32 Value, int ForcePressOrRelease = 0, int ExtraEventFlags = 0);
+	// Update analog scan code value (no press/release semantics)
+	void UpdateAnalogScanCode(int iDevice, int hWindow, FInputScanCode ScanCode, fp32 Value);
 
 	// Start emitting char repeat events if enabled
 	void RepeatStart(int iDevice, int hWindow, char Char);

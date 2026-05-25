@@ -330,36 +330,52 @@ void FInputState::UpdateScanCode(int iDevice, int hWindow, FInputScanCode ScanCo
 }
 
 // ----------------------------------------------------------------
+// Function:	UpdateAnalogScanCode
+// Description:	Updates analog scan code value without press/release semantics
+// ----------------------------------------------------------------
+void FInputState::UpdateAnalogScanCode(int iDevice, int hWindow, FInputScanCode ScanCode, fp32 Value)
+{
+	if (Value == m_ScanCodeValue[ScanCode][iDevice])
+		return;
+
+	FInputEvent Event;
+	Event.ConstructScanCodeEvent(iDevice, hWindow, ScanCode, Value, F_INPUT_FLAG_VALUE_CHANGED);
+	AddEvent(Event);
+
+	m_ScanCodeValue[ScanCode][iDevice] = Value;
+}
+
+// ----------------------------------------------------------------
 // Function:	UpdateMouse
 // Description:	N/A
 // ----------------------------------------------------------------
 void FInputState::UpdateMouse(int iDevice, int hWindow, const vec2& Position, const vec2& Movement)
 {
-	UpdateScanCode(iDevice, hWindow, F_INPUT_MOUSE_ABS_X, Position.x);
-	UpdateScanCode(iDevice, hWindow, F_INPUT_MOUSE_ABS_Y, Position.y);
+	UpdateAnalogScanCode(iDevice, hWindow, F_INPUT_MOUSE_ABS_X, Position.x);
+	UpdateAnalogScanCode(iDevice, hWindow, F_INPUT_MOUSE_ABS_Y, Position.y);
 
 	// X
 	if (Movement.x > 0)
 	{
-		UpdateScanCode(iDevice, hWindow, F_INPUT_MOUSE_REL_X_POS, Movement.x);
-		UpdateScanCode(iDevice, hWindow, F_INPUT_MOUSE_REL_X_NEG, 0);
+		UpdateAnalogScanCode(iDevice, hWindow, F_INPUT_MOUSE_REL_X_POS, Movement.x);
+		UpdateAnalogScanCode(iDevice, hWindow, F_INPUT_MOUSE_REL_X_NEG, 0);
 	}
 	else
 	{
-		UpdateScanCode(iDevice, hWindow, F_INPUT_MOUSE_REL_X_POS, 0);
-		UpdateScanCode(iDevice, hWindow, F_INPUT_MOUSE_REL_X_NEG, -Movement.x);
+		UpdateAnalogScanCode(iDevice, hWindow, F_INPUT_MOUSE_REL_X_POS, 0);
+		UpdateAnalogScanCode(iDevice, hWindow, F_INPUT_MOUSE_REL_X_NEG, -Movement.x);
 	}
 
-	// X
+	// Y
 	if (Movement.y > 0)
 	{
-		UpdateScanCode(iDevice, hWindow, F_INPUT_MOUSE_REL_Y_POS, Movement.y);
-		UpdateScanCode(iDevice, hWindow, F_INPUT_MOUSE_REL_Y_NEG, 0);
+		UpdateAnalogScanCode(iDevice, hWindow, F_INPUT_MOUSE_REL_Y_POS, Movement.y);
+		UpdateAnalogScanCode(iDevice, hWindow, F_INPUT_MOUSE_REL_Y_NEG, 0);
 	}
 	else
 	{
-		UpdateScanCode(iDevice, hWindow, F_INPUT_MOUSE_REL_Y_POS, 0);
-		UpdateScanCode(iDevice, hWindow, F_INPUT_MOUSE_REL_Y_NEG, -Movement.y);
+		UpdateAnalogScanCode(iDevice, hWindow, F_INPUT_MOUSE_REL_Y_POS, 0);
+		UpdateAnalogScanCode(iDevice, hWindow, F_INPUT_MOUSE_REL_Y_NEG, -Movement.y);
 	}
 }
 
@@ -475,6 +491,17 @@ bool FInputEventScanCode::IsMouseScanCode() const
 	const int ScanCode = int(m_ScanCode);
 	return	ScanCode >= F_INPUT_SCANCODE_MOUSE_START &&
 			ScanCode < F_INPUT_SCANCODE_MOUSE_START + F_INPUT_SCANCODE_MOUSE_NUM;
+}
+
+// ----------------------------------------------------------------
+// Function:	IsMouseButtonScanCode
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FInputEventScanCode::IsMouseButtonScanCode() const
+{
+	const int ScanCode = int(m_ScanCode);
+	return	ScanCode >= F_INPUT_SCANCODE_MOUSE_START &&
+			ScanCode < F_INPUT_SCANCODE_MOUSE_START + F_INPUT_SCANCODE_MOUSE_BUTTON_NUM;
 }
 
 // ----------------------------------------------------------------
