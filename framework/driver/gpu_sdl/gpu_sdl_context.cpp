@@ -141,7 +141,7 @@ void FGpuContext_SDL::Destroy()
 		SDL_ReleaseGPUFence(m_pSDLDevice, m_PendingSubmissions.PopBack().m_pFence);
 
 	// Treat all pending submissions as complete so every queued resource is freed
-	m_LastCompletedID = m_LastSubmittedID;
+	m_LastCompletedID = m_LastSubmittedID.load(std::memory_order_relaxed);
 	m_DeleteQueue.Flush(FNumericLimits<uint64>::GetMax());
 
 	// Destroy builtin resources
@@ -201,7 +201,7 @@ void FGpuContext_SDL::Dispatch(FGpuCommandBufferDesc& Buffer)
 
 	// Submit, acquire fence and flush the delete queue for completed submissions
 	SDL_GPUFence* pFence = SDL_SubmitGPUCommandBufferAndAcquireFence(pSDLCommandBuffer);
-	m_PendingSubmissions.PushBack({ pFence, ++m_LastSubmittedID });
+	m_PendingSubmissions.PushBack({ pFence, m_LastSubmittedID.fetch_add(1, std::memory_order_release) + 1 });
 	PollCompletedSubmissions();
 	m_DeleteQueue.Flush(GetLastCompletedID());
 

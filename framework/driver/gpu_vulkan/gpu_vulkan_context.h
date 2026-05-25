@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <atomic>
 #include <vulkan/vulkan.h>
 #include <SDL3/SDL.h>
 #include <framework/base/container/array.h>
@@ -90,7 +91,7 @@ public:
 	virtual const FGpuCapabilities& GetCapabilities() const override final { return m_Capabilities; }
 	virtual const FGpuTransforms& GetTransforms() const override final { return m_Transforms; }
 	virtual const FGpuContextStats& GetStatistics() const override final { static FGpuContextStats Stat{}; return Stat; }
-	virtual uint64 GetLastSubmittedID() const override final { return m_LastSubmittedID; }
+	virtual uint64 GetLastSubmittedID() const override final { return m_LastSubmittedID.load(std::memory_order_acquire); }
 	virtual uint64 GetLastCompletedID() const override final;
 
 	virtual void OnWindowResize(FWindow*) override final;
@@ -147,7 +148,7 @@ private:
 
 	// Timeline semaphore
 	VkSemaphore m_TimelineSemaphore = VK_NULL_HANDLE;
-	uint64 m_LastSubmittedID = 0;
+	std::atomic<uint64> m_LastSubmittedID = 0;
 
 	// Physical device limits
 	VkDeviceSize m_MinUniformBufferOffsetAlignment = 256;

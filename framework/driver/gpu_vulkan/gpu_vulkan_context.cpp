@@ -633,7 +633,7 @@ void FGpuContext_Vulkan::Destroy()
 		vkDeviceWaitIdle(m_Device);
 
 	// Flush delete queue with max ID to free all resources
-	m_LastSubmittedID = FNumericLimits<uint64>::GetMax();
+	m_LastSubmittedID.store(FNumericLimits<uint64>::GetMax(), std::memory_order_relaxed);
 	m_DeleteQueue.Flush(FNumericLimits<uint64>::GetMax());
 
 	DestroyBuiltinSamplers();
@@ -760,7 +760,7 @@ void FGpuContext_Vulkan::Dispatch(FGpuCommandBufferDesc& Buffer)
 	vkEndCommandBuffer(rFrameData.m_CommandBuffer);
 
 	// Build submit info
-	const uint64 SignalValue = ++m_LastSubmittedID;
+	const uint64 SignalValue = m_LastSubmittedID.fetch_add(1, std::memory_order_release) + 1;
 	rFrameData.m_SubmitID = SignalValue;
 
 	// +1 for swapchain image available
@@ -840,7 +840,7 @@ void FGpuContext_Vulkan::Dispatch(FGpuCommandBufferDesc& Buffer)
 FGpuFence* FGpuContext_Vulkan::DispatchAndFence(FGpuCommandBufferDesc& Buffer)
 {
 	Dispatch(Buffer);
-	return new FGpuFence_Vulkan(this, m_LastSubmittedID);
+	return new FGpuFence_Vulkan(this, m_LastSubmittedID.load(std::memory_order_relaxed));
 }
 
 // ----------------------------------------------------------------

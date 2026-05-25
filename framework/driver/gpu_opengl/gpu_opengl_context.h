@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <atomic>
 #include <framework/base/types/sharedptr.h>
 #include <framework/graphics/gpu/gpu_context.h>
 #include <framework/graphics/gpu/gpu_command.h>
@@ -75,7 +76,7 @@ public:
 	virtual const FGpuCapabilities& GetCapabilities() const override final { return m_Capabilities; }
 	virtual const FGpuTransforms& GetTransforms() const override final { return m_Transforms; }
 	virtual const FGpuContextStats& GetStatistics() const override final { return m_Stat; }
-	virtual uint64 GetLastSubmittedID() const override final { return m_LastSubmittedID; }
+	virtual uint64 GetLastSubmittedID() const override final { return m_LastSubmittedID.load(std::memory_order_acquire); }
 	virtual uint64 GetLastCompletedID() const override final { return m_LastCompletedID; }
 
 	virtual void OnWindowResize(FWindow*) override final;
@@ -104,7 +105,7 @@ protected:
 	FSharedPtr<FGpuShaderRegistry_OpenGL> m_ShaderRegistry;
 	FArray<LPendingSync> m_PendingSyncs;
 	LConstantScratch m_ConstantScratch;
-	uint64 m_LastSubmittedID = 0;
+	std::atomic<uint64> m_LastSubmittedID = 0;
 	uint64 m_LastCompletedID = 0;
 	GLuint m_hLastProgram = 0;
 

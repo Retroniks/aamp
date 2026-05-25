@@ -164,7 +164,7 @@ void FGpuContext_OpenGL::Destroy()
 		glDeleteSync(m_PendingSyncs.PopBack().m_Sync);
 
 	// Treat all pending submissions as complete so every queued resource is freed
-	m_LastCompletedID = m_LastSubmittedID;
+	m_LastCompletedID = m_LastSubmittedID.load(std::memory_order_relaxed);
 	m_DeleteQueue.Flush(FNumericLimits<uint64>::GetMax());
 
 	// Delete constant scratch buffer
@@ -448,7 +448,7 @@ void FGpuContext_OpenGL::Dispatch(FGpuCommandBufferDesc& Buffer)
 
 	// Insert a fence so we can detect when this submission is complete
 	const GLsync hSync = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
-	m_PendingSyncs.PushBack({ hSync, ++m_LastSubmittedID });
+	m_PendingSyncs.PushBack({ hSync, m_LastSubmittedID.fetch_add(1, std::memory_order_release) + 1 });
 
 	if (Buffer.m_Flags & F_GPU_CMDBUFFERFLAG_SYNC_GPU)
 		WaitForGPUIdle();
