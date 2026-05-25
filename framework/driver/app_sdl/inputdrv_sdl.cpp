@@ -100,10 +100,10 @@ bool FInputDriver_SDL::Install(uint Flags)
 {
 	m_SDLSubSystems = SDL_INIT_EVENTS;
 
-	if (Flags & F_INPUT_FLAG_GAMEPAD)
+	if (Flags & F_INPUT_INSTALL_FLAG_GAMEPAD)
 		m_SDLSubSystems |= SDL_INIT_GAMEPAD;
 
-	SDL_SetHint(SDL_HINT_MOUSE_FOCUS_CLICKTHROUGH, Flags & F_INPUT_FLAG_FOCUS_CLICKTHROUGH ? "1" : "0");
+	SDL_SetHint(SDL_HINT_MOUSE_FOCUS_CLICKTHROUGH, Flags & F_INPUT_INSTALL_FLAG_FOCUS_CLICKTHROUGH ? "1" : "0");
 
 	if (SDL_InitSubSystem(m_SDLSubSystems) == false)
 	{
@@ -213,7 +213,8 @@ bool FInputDriver_SDL::HandleSDLEvent(const SDL_Event& Event)
 				Button ^= 1;
 
 			const fp32 Value = Event.type == SDL_EVENT_MOUSE_BUTTON_DOWN ? 1.0f : 0.0f;
-			m_State->UpdateScanCode(Event.button.which,	Event.button.windowID, FInputScanCode(F_INPUT_MOUSE_0 + Button - 1), Value);
+			const int ExtraEventFlags = (Event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && Event.button.clicks >= 2) ? F_INPUT_FLAG_DOUBLE_CLICK : 0;
+			m_State->UpdateScanCode(Event.button.which, Event.button.windowID, FInputScanCode(F_INPUT_MOUSE_0 + Button - 1), Value, 0, ExtraEventFlags);
 
 			return true;
 		}

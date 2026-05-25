@@ -124,7 +124,7 @@ bool FConsoleApplication::CreateInputDriver()
 {
 	FSharedPtr<FInputDriver> InputDrv = FClassFactory::Create("ConsoleInputDrv");
 
-	if (InputDrv == nullptr || InputDrv->Install(F_INPUT_FLAG_NONE) == false)
+	if (InputDrv == nullptr || InputDrv->Install(F_INPUT_INSTALL_FLAG_NONE) == false)
 		return false;
 
 	m_InputState = InputDrv->GetState();

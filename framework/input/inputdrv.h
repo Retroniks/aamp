@@ -28,9 +28,19 @@ inline constexpr int F_INPUT_SCANCODE_KEYBOARD_NUM		= 128;
 // Install flags
 enum FInputInstallFlag
 {
-	F_INPUT_FLAG_NONE					= 0,
-	F_INPUT_FLAG_GAMEPAD				= F_BIT(0),
-	F_INPUT_FLAG_FOCUS_CLICKTHROUGH		= F_BIT(1),
+	F_INPUT_INSTALL_FLAG_NONE							= 0,			// No flags
+	F_INPUT_INSTALL_FLAG_GAMEPAD						= F_BIT(0),		// Enable gamepad support
+	F_INPUT_INSTALL_FLAG_FOCUS_CLICKTHROUGH				= F_BIT(1),		// Mouse clicks pass through when window gains focus
+};
+
+// Flags
+enum FInputFlag
+{
+	F_INPUT_FLAG_PRESS									= F_BIT(0),		// Pressed flag
+	F_INPUT_FLAG_RELEASE								= F_BIT(1),		// Released flag
+	F_INPUT_FLAG_REPEAT									= F_BIT(2),		// Repeat flag
+	F_INPUT_FLAG_VALUE_CHANGED							= F_BIT(3),		// Value changed flag
+	F_INPUT_FLAG_DOUBLE_CLICK							= F_BIT(4),		// Double-click flag
 };
 
 // Scan codes
@@ -163,15 +173,6 @@ enum FInputScanCode : uint16
 	F_INPUT_MAX_SCANCODES
 };
 
-// Flags
-enum FInputFlag
-{
-	F_INPUT_FLAG_PRESS				= F_BIT(0),		// Pressed flag
-	F_INPUT_FLAG_RELEASE			= F_BIT(1),		// Released flag
-	F_INPUT_FLAG_REPEAT				= F_BIT(2),		// Repeat flag
-	F_INPUT_FLAG_VALUECHANGED		= F_BIT(3),		// Value changed flag
-};
-
 // Event types
 enum FInputEventType
 {
@@ -196,7 +197,9 @@ public:
 	// Returns true if the scan code was released
 	int IsRelease() const { return m_Flags & F_INPUT_FLAG_RELEASE; }
 	// Returns true if the value of the scan code was changed on this input frame
-	int IsValueChanged() const { return m_Flags & F_INPUT_FLAG_VALUECHANGED; }
+	int IsValueChanged() const { return m_Flags & F_INPUT_FLAG_VALUE_CHANGED; }
+	// Returns true if this press is a double-click
+	int IsDoubleClick() const { return m_Flags & F_INPUT_FLAG_DOUBLE_CLICK; }
 
 	// Returns true if this is a mouse scan code
 	bool IsMouseScanCode() const;
@@ -324,7 +327,7 @@ public:
 	// Update mouse movement
 	void UpdateMouse(int iDevice, int hWindow, const vec2& Position, const vec2& Movement);
 	// Update scan code state
-	void UpdateScanCode(int iDevice, int hWindow, FInputScanCode ScanCode, fp32 Value, int ForcePressOrRelease = 0);
+	void UpdateScanCode(int iDevice, int hWindow, FInputScanCode ScanCode, fp32 Value, int ForcePressOrRelease = 0, int ExtraEventFlags = 0);
 
 	// Start emitting char repeat events if enabled
 	void RepeatStart(int iDevice, int hWindow, char Char);

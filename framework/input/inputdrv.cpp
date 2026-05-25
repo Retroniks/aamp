@@ -288,7 +288,7 @@ void FInputState::ClearEvents()
 // Function:	UpdateScanCode
 // Description:	N/A
 // ----------------------------------------------------------------
-void FInputState::UpdateScanCode(int iDevice, int hWindow, FInputScanCode ScanCode, fp32 Value, int ForcePressOrRelease)
+void FInputState::UpdateScanCode(int iDevice, int hWindow, FInputScanCode ScanCode, fp32 Value, int ForcePressOrRelease, int ExtraEventFlags)
 {
 	const auto ValueOld = m_ScanCodeValue[ScanCode][iDevice];
 
@@ -305,7 +305,7 @@ void FInputState::UpdateScanCode(int iDevice, int hWindow, FInputScanCode ScanCo
 		m_ScanCodeFrame[ScanCode][iDevice] = m_Frame;
 
 		FInputEvent Event;
-		Event.ConstructScanCodeEvent(iDevice, hWindow, ScanCode, Value, F_INPUT_FLAG_PRESS | F_INPUT_FLAG_VALUECHANGED);
+		Event.ConstructScanCodeEvent(iDevice, hWindow, ScanCode, Value, uint8(F_INPUT_FLAG_PRESS | F_INPUT_FLAG_VALUE_CHANGED | ExtraEventFlags));
 		AddEvent(Event);
 	}
 	else if ((!bLessThanHalfOld && bLessThanHalf) || (ForcePressOrRelease & F_INPUT_FLAG_RELEASE))
@@ -315,14 +315,14 @@ void FInputState::UpdateScanCode(int iDevice, int hWindow, FInputScanCode ScanCo
 		m_ScanCodeFrame[ScanCode][iDevice] = m_Frame;
 
 		FInputEvent Event;
-		Event.ConstructScanCodeEvent(iDevice, hWindow, ScanCode, Value, F_INPUT_FLAG_RELEASE | F_INPUT_FLAG_VALUECHANGED);
+		Event.ConstructScanCodeEvent(iDevice, hWindow, ScanCode, Value, F_INPUT_FLAG_RELEASE | F_INPUT_FLAG_VALUE_CHANGED);
 		AddEvent(Event);
 	}
 	else
 	{
 		// No press or release just a change in the analog value
 		FInputEvent Event;
-		Event.ConstructScanCodeEvent(iDevice, hWindow, ScanCode, Value, F_INPUT_FLAG_VALUECHANGED);
+		Event.ConstructScanCodeEvent(iDevice, hWindow, ScanCode, Value, F_INPUT_FLAG_VALUE_CHANGED);
 		AddEvent(Event);
 	}
 
