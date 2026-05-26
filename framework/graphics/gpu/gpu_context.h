@@ -140,7 +140,7 @@ public:
 	// Dispatch command buffer and return a fence that signals when complete
 	virtual FGpuFence* DispatchAndFence(FGpuCommandBufferDesc&) pure;
 	// Wait for all pending GPU work to complete
-	virtual void WaitForGPUIdle() pure;
+	virtual void WaitForGpuIdle() pure;
 
 	// Allocates and creates a new buffer resource
 	virtual FGpuBuffer* CreateBuffer(const FGpuBufferDesc&) pure;
@@ -168,9 +168,9 @@ public:
 	// Returns statistics
 	virtual const FGpuContextStats& GetStatistics() const pure;
 	// Returns the monotonic submission counter (incremented once per Dispatch)
-	virtual uint64 GetLastSubmittedID() const pure;
+	virtual uint64 GetLastSubmittedId() const pure;
 	// Returns the ID of the last submission confirmed complete by the GPU
-	virtual uint64 GetLastCompletedID() const pure;
+	virtual uint64 GetLastCompletedId() const pure;
 
 	// Called when the window that owns this context is resized
 	virtual void OnWindowResize(FWindow*) pure;

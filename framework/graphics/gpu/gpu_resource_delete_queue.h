@@ -20,7 +20,7 @@ class FGpuResourceDeleteQueue
 	struct LEntry
 	{
 		FGpuResource* m_pResource;
-		uint64 m_SubmitID;
+		uint64 m_SubmitId;
 	};
 
 public:
@@ -28,8 +28,8 @@ public:
 	~FGpuResourceDeleteQueue();
 
 	// Enqueue a resource for deletion
-	void Enqueue(FGpuResource* pResource, uint64 SubmitID);
-	// Delete all entries whose SubmitID <= CompletedID
+	void Enqueue(FGpuResource* pResource, uint64 SubmitId);
+	// Delete all entries whose SubmitId <= CompletedID
 	void Flush(uint64 CompletedID);
 
 private:

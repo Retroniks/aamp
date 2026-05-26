@@ -75,7 +75,7 @@ public:
 	virtual FArray<FGpuPipelineDesc> StopPipelineRecord() override final { return {}; }
 	virtual void BuildPipelines(const FArray<FGpuPipelineDesc>&) override final {}
 	virtual void Dispatch(FGpuCommandBufferDesc&) override final { }
-	virtual void WaitForGPUIdle() override final { }
+	virtual void WaitForGpuIdle() override final { }
 	virtual FGpuFence* DispatchAndFence(FGpuCommandBufferDesc& Buffer) override final { Dispatch(Buffer); return nullptr; }
 
 	virtual FGpuBuffer* CreateBuffer(const FGpuBufferDesc&) override final { return new FGpuBuffer_Stub; }
@@ -91,8 +91,8 @@ public:
 	virtual const FGpuCapabilities& GetCapabilities() const override final { static FGpuCapabilities Caps{}; return Caps; }
 	virtual const FGpuTransforms& GetTransforms() const override final { static FGpuTransforms Transforms{}; return Transforms; }
 	virtual const FGpuContextStats& GetStatistics() const override final { static FGpuContextStats Stat{}; return Stat; }
-	virtual uint64 GetLastSubmittedID() const override final { return 0; }
-	virtual uint64 GetLastCompletedID() const override final { return 0; }
+	virtual uint64 GetLastSubmittedId() const override final { return 0; }
+	virtual uint64 GetLastCompletedId() const override final { return 0; }
 };
 
 F_CLASS_REGISTER_EX(FGpuContext_Stub, "StubGpuDrv");

@@ -43,7 +43,7 @@ class FGpuContext_OpenGL : public FGpuContext
 	struct LPendingSync
 	{
 		GLsync m_Sync;
-		uint64 m_SubmitID;
+		uint64 m_SubmitId;
 	};
 
 public:
@@ -62,7 +62,7 @@ public:
 
 	virtual void Dispatch(FGpuCommandBufferDesc&) override final;
 	virtual FGpuFence* DispatchAndFence(FGpuCommandBufferDesc&) override final;
-	virtual void WaitForGPUIdle() override final;
+	virtual void WaitForGpuIdle() override final;
 
 	virtual FGpuBuffer* CreateBuffer(const FGpuBufferDesc&) override final;
 	virtual FGpuTransferBuffer* CreateTransferBuffer(const FGpuTransferBufferDesc&) override final;
@@ -76,8 +76,8 @@ public:
 	virtual const FGpuCapabilities& GetCapabilities() const override final { return m_Capabilities; }
 	virtual const FGpuTransforms& GetTransforms() const override final { return m_Transforms; }
 	virtual const FGpuContextStats& GetStatistics() const override final { return m_Stat; }
-	virtual uint64 GetLastSubmittedID() const override final { return m_LastSubmittedID.load(std::memory_order_acquire); }
-	virtual uint64 GetLastCompletedID() const override final { return m_LastCompletedID; }
+	virtual uint64 GetLastSubmittedId() const override final { return m_LastSubmittedId.load(std::memory_order_acquire); }
+	virtual uint64 GetLastCompletedId() const override final { return m_LastCompletedId; }
 
 	virtual void OnWindowResize(FWindow*) override final;
 
@@ -106,8 +106,8 @@ protected:
 	FSharedPtr<FGpuShaderRegistry_OpenGL> m_ShaderRegistry;
 	FArray<LPendingSync> m_PendingSyncs;
 	LConstantScratch m_ConstantScratch;
-	std::atomic<uint64> m_LastSubmittedID = 0;
-	uint64 m_LastCompletedID = 0;
+	std::atomic<uint64> m_LastSubmittedId = 0;
+	uint64 m_LastCompletedId = 0;
 	GLuint m_hLastProgram = 0;
 
 	ivec2 m_ViewportPos;

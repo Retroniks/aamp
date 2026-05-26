@@ -55,7 +55,7 @@ class FGpuContext_Vulkan : public FGpuContext
 		FGpuAllocation m_UniformAllocation;
 		uint8* m_pUniformData = nullptr;
 		uint32 m_UniformOffset = 0;
-		uint64 m_SubmitID = 0;
+		uint64 m_SubmitId = 0;
 	};
 
 public:
@@ -75,7 +75,7 @@ public:
 
 	virtual void Dispatch(FGpuCommandBufferDesc&) override final;
 	virtual FGpuFence* DispatchAndFence(FGpuCommandBufferDesc&) override final;
-	virtual void WaitForGPUIdle() override final;
+	virtual void WaitForGpuIdle() override final;
 
 	virtual FGpuBuffer* CreateBuffer(const FGpuBufferDesc&) override final;
 	virtual FGpuTransferBuffer* CreateTransferBuffer(const FGpuTransferBufferDesc&) override final;
@@ -91,8 +91,8 @@ public:
 	virtual const FGpuCapabilities& GetCapabilities() const override final { return m_Capabilities; }
 	virtual const FGpuTransforms& GetTransforms() const override final { return m_Transforms; }
 	virtual const FGpuContextStats& GetStatistics() const override final { static FGpuContextStats Stat{}; return Stat; }
-	virtual uint64 GetLastSubmittedID() const override final { return m_LastSubmittedID.load(std::memory_order_acquire); }
-	virtual uint64 GetLastCompletedID() const override final;
+	virtual uint64 GetLastSubmittedId() const override final { return m_LastSubmittedId.load(std::memory_order_acquire); }
+	virtual uint64 GetLastCompletedId() const override final;
 
 	virtual void OnWindowResize(FWindow*) override final;
 
@@ -149,7 +149,7 @@ private:
 
 	// Timeline semaphore
 	VkSemaphore m_TimelineSemaphore = VK_NULL_HANDLE;
-	std::atomic<uint64> m_LastSubmittedID = 0;
+	std::atomic<uint64> m_LastSubmittedId = 0;
 
 	// Physical device limits
 	VkDeviceSize m_MinUniformBufferOffsetAlignment = 256;

@@ -164,7 +164,7 @@ void FGpuContext_OpenGL::Destroy()
 		glDeleteSync(m_PendingSyncs.PopBack().m_Sync);
 
 	// Treat all pending submissions as complete so every queued resource is freed
-	m_LastCompletedID = m_LastSubmittedID.load(std::memory_order_relaxed);
+	m_LastCompletedId = m_LastSubmittedId.load(std::memory_order_relaxed);
 	m_DeleteQueue.Flush(FNumericLimits<uint64>::GetMax());
 
 	// Delete constant scratch buffer
@@ -453,10 +453,10 @@ void FGpuContext_OpenGL::Dispatch(FGpuCommandBufferDesc& Buffer)
 
 	// Insert a fence so we can detect when this submission is complete
 	const GLsync hSync = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
-	m_PendingSyncs.PushBack({ hSync, m_LastSubmittedID.fetch_add(1, std::memory_order_release) + 1 });
+	m_PendingSyncs.PushBack({ hSync, m_LastSubmittedId.fetch_add(1, std::memory_order_release) + 1 });
 
 	if (Buffer.m_Flags & F_GPU_CMDBUFFERFLAG_SYNC_GPU)
-		WaitForGPUIdle();
+		WaitForGpuIdle();
 
 	m_DispatchDepth--;
 }
@@ -474,17 +474,17 @@ FGpuFence* FGpuContext_OpenGL::DispatchAndFence(FGpuCommandBufferDesc& Buffer)
 }
 
 // ----------------------------------------------------------------
-// Function:	WaitForGPUIdle
+// Function:	WaitForGpuIdle
 // Description:	Wait for all pending GPU work to complete
 // ----------------------------------------------------------------
-void FGpuContext_OpenGL::WaitForGPUIdle()
+void FGpuContext_OpenGL::WaitForGpuIdle()
 {
 	glFinish();
 
 	for (LPendingSync& rPending : m_PendingSyncs)
 	{
 		glDeleteSync(rPending.m_Sync);
-		m_LastCompletedID = rPending.m_SubmitID;
+		m_LastCompletedId = rPending.m_SubmitId;
 	}
 	m_PendingSyncs.Clear();
 }
@@ -505,7 +505,7 @@ void FGpuContext_OpenGL::PageFlip()
 void FGpuContext_OpenGL::FlushDeleteQueue()
 {
 	PollCompletedSyncs();
-	m_DeleteQueue.Flush(GetLastCompletedID());
+	m_DeleteQueue.Flush(GetLastCompletedId());
 }
 
 // ----------------------------------------------------------------
@@ -514,7 +514,7 @@ void FGpuContext_OpenGL::FlushDeleteQueue()
 // ----------------------------------------------------------------
 void FGpuContext_OpenGL::Delete(FGpuResource* pResource)
 {
-	m_DeleteQueue.Enqueue(pResource, GetLastSubmittedID());
+	m_DeleteQueue.Enqueue(pResource, GetLastSubmittedId());
 }
 
 // ----------------------------------------------------------------
@@ -1103,7 +1103,7 @@ void FGpuContext_OpenGL::RealizeFramebuffer(FGpuFramebuffer* pFramebuffer)
 
 // ----------------------------------------------------------------
 // Function:	PollCompletedSyncs
-// Description:	Advance m_LastCompletedID for each signalled sync.
+// Description:	Advance m_LastCompletedId for each signalled sync
 // ----------------------------------------------------------------
 void FGpuContext_OpenGL::PollCompletedSyncs()
 {
@@ -1117,7 +1117,7 @@ void FGpuContext_OpenGL::PollCompletedSyncs()
 			break;
 
 		glDeleteSync(rPending.m_Sync);
-		m_LastCompletedID = rPending.m_SubmitID;
+		m_LastCompletedId = rPending.m_SubmitId;
 		m_PendingSyncs.RemoveAt(0);
 	}
 }

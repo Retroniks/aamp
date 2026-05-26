@@ -20,11 +20,11 @@ FGpuResourceDeleteQueue::~FGpuResourceDeleteQueue()
 // Function:	Enqueue
 // Description:	N/A
 // ----------------------------------------------------------------
-void FGpuResourceDeleteQueue::Enqueue(FGpuResource* pResource, uint64 SubmitID)
+void FGpuResourceDeleteQueue::Enqueue(FGpuResource* pResource, uint64 SubmitId)
 {
 	LEntry Entry;
 	Entry.m_pResource = pResource;
-	Entry.m_SubmitID = SubmitID;
+	Entry.m_SubmitId = SubmitId;
 	m_Mutex.Lock();
 	m_Queue.PushBack(Entry);
 	m_Mutex.Unlock();
@@ -43,7 +43,7 @@ void FGpuResourceDeleteQueue::Flush(uint64 CompletedID)
 		FGpuResource* pToDelete = nullptr;
 		for (int i = m_Queue.GetNum(); i--;)
 		{
-			if (CompletedID >= m_Queue[i].m_SubmitID)
+			if (CompletedID >= m_Queue[i].m_SubmitId)
 			{
 				pToDelete = m_Queue[i].m_pResource;
 				m_Queue.RemoveAtSwap(i);

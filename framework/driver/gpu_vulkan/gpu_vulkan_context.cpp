@@ -633,7 +633,7 @@ void FGpuContext_Vulkan::Destroy()
 		vkDeviceWaitIdle(m_Device);
 
 	// Flush delete queue with max ID to free all resources
-	m_LastSubmittedID.store(FNumericLimits<uint64>::GetMax(), std::memory_order_relaxed);
+	m_LastSubmittedId.store(FNumericLimits<uint64>::GetMax(), std::memory_order_relaxed);
 	m_DeleteQueue.Flush(FNumericLimits<uint64>::GetMax());
 
 	DestroyBuiltinSamplers();
@@ -694,10 +694,10 @@ bool FGpuContext_Vulkan::LoadShaders(const FArray<FGpuShaderBinary>& Shaders)
 }
 
 // ----------------------------------------------------------------
-// Function:	GetLastCompletedID
+// Function:	GetLastCompletedId
 // Description:	Query the timeline semaphore to determine the last completed submission
 // ----------------------------------------------------------------
-uint64 FGpuContext_Vulkan::GetLastCompletedID() const
+uint64 FGpuContext_Vulkan::GetLastCompletedId() const
 {
 	if (m_TimelineSemaphore == VK_NULL_HANDLE)
 		return 0;
@@ -721,9 +721,9 @@ void FGpuContext_Vulkan::Dispatch(FGpuCommandBufferDesc& Buffer)
 	m_FrameIndex = (m_FrameIndex + 1) % F_VULKAN_FRAMES_IN_FLIGHT;
 
 	LFrameData& rFrameData = m_aFrameData[m_FrameIndex];
-	if (rFrameData.m_SubmitID > 0)
+	if (rFrameData.m_SubmitId > 0)
 	{
-		const uint64 WaitValue = rFrameData.m_SubmitID;
+		const uint64 WaitValue = rFrameData.m_SubmitId;
 		VkSemaphoreWaitInfo WaitInfo{};
 		WaitInfo.sType = VK_STRUCTURE_TYPE_SEMAPHORE_WAIT_INFO;
 		WaitInfo.semaphoreCount = 1;
@@ -760,8 +760,8 @@ void FGpuContext_Vulkan::Dispatch(FGpuCommandBufferDesc& Buffer)
 	vkEndCommandBuffer(rFrameData.m_CommandBuffer);
 
 	// Build submit info
-	const uint64 SignalValue = m_LastSubmittedID.fetch_add(1, std::memory_order_release) + 1;
-	rFrameData.m_SubmitID = SignalValue;
+	const uint64 SignalValue = m_LastSubmittedId.fetch_add(1, std::memory_order_release) + 1;
+	rFrameData.m_SubmitId = SignalValue;
 
 	// +1 for swapchain image available
 	VkSemaphoreSubmitInfo aWaitSemaphores[1]{};
@@ -827,7 +827,7 @@ void FGpuContext_Vulkan::Dispatch(FGpuCommandBufferDesc& Buffer)
 	}
 
 	if (Buffer.m_Flags & F_GPU_CMDBUFFERFLAG_SYNC_GPU)
-		WaitForGPUIdle();
+		WaitForGpuIdle();
 
 	F_ASSERT_MSG(m_BeginRenderCount == InitialBeginRenderCount, "Mismatching begin/end render commands");
 }
@@ -839,14 +839,14 @@ void FGpuContext_Vulkan::Dispatch(FGpuCommandBufferDesc& Buffer)
 FGpuFence* FGpuContext_Vulkan::DispatchAndFence(FGpuCommandBufferDesc& Buffer)
 {
 	Dispatch(Buffer);
-	return new FGpuFence_Vulkan(this, m_LastSubmittedID.load(std::memory_order_relaxed));
+	return new FGpuFence_Vulkan(this, m_LastSubmittedId.load(std::memory_order_relaxed));
 }
 
 // ----------------------------------------------------------------
-// Function:	WaitForGPUIdle
+// Function:	WaitForGpuIdle
 // Description:	Block until all submitted work has completed
 // ----------------------------------------------------------------
-void FGpuContext_Vulkan::WaitForGPUIdle()
+void FGpuContext_Vulkan::WaitForGpuIdle()
 {
 	vkDeviceWaitIdle(m_Device);
 }
@@ -1765,7 +1765,7 @@ FGpuSampler* FGpuContext_Vulkan::CreateSampler(const FGpuSamplerDesc& Desc)
 // ----------------------------------------------------------------
 void FGpuContext_Vulkan::Delete(FGpuResource* pResource)
 {
-	m_DeleteQueue.Enqueue(pResource, GetLastSubmittedID() + 1 + F_VULKAN_FRAMES_IN_FLIGHT);
+	m_DeleteQueue.Enqueue(pResource, GetLastSubmittedId() + 1 + F_VULKAN_FRAMES_IN_FLIGHT);
 }
 
 // ----------------------------------------------------------------
@@ -1774,7 +1774,7 @@ void FGpuContext_Vulkan::Delete(FGpuResource* pResource)
 // ----------------------------------------------------------------
 void FGpuContext_Vulkan::FlushDeleteQueue()
 {
-	m_DeleteQueue.Flush(GetLastCompletedID());
+	m_DeleteQueue.Flush(GetLastCompletedId());
 }
 
 // ----------------------------------------------------------------

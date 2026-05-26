@@ -23,7 +23,7 @@ FGpuFence_Vulkan::FGpuFence_Vulkan(FGpuContext_Vulkan* pContext, uint64 Timeline
 // ----------------------------------------------------------------
 bool FGpuFence_Vulkan::Query() const
 {
-	return m_pContext->GetLastCompletedID() >= m_TimelineValue;
+	return m_pContext->GetLastCompletedId() >= m_TimelineValue;
 }
 
 // ----------------------------------------------------------------

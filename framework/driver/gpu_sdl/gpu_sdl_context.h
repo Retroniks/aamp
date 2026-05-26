@@ -34,7 +34,7 @@ class FGpuContext_SDL : public FGpuContext
 	struct LPendingSubmission
 	{
 		SDL_GPUFence* m_pFence;
-		uint64 m_SubmitID;
+		uint64 m_SubmitId;
 	};
 
 public:
@@ -54,7 +54,7 @@ public:
 
 	virtual void Dispatch(FGpuCommandBufferDesc&) override final;
 	virtual FGpuFence* DispatchAndFence(FGpuCommandBufferDesc&) override final;
-	virtual void WaitForGPUIdle() override final;
+	virtual void WaitForGpuIdle() override final;
 
 	virtual FGpuBuffer* CreateBuffer(const FGpuBufferDesc&) override final;
 	virtual FGpuTransferBuffer* CreateTransferBuffer(const FGpuTransferBufferDesc&) override final;
@@ -70,8 +70,8 @@ public:
 	virtual const FGpuCapabilities& GetCapabilities() const override final { return m_Capabilities; }
 	virtual const FGpuTransforms& GetTransforms() const override final { return m_Transforms; }
 	virtual const FGpuContextStats& GetStatistics() const override final { static FGpuContextStats Stat{}; return Stat; }
-	virtual uint64 GetLastSubmittedID() const override final { return m_LastSubmittedID.load(std::memory_order_acquire); }
-	virtual uint64 GetLastCompletedID() const override final { return m_LastCompletedID; }
+	virtual uint64 GetLastSubmittedId() const override final { return m_LastSubmittedId.load(std::memory_order_acquire); }
+	virtual uint64 GetLastCompletedId() const override final { return m_LastCompletedId; }
 
 	virtual void OnWindowResize(FWindow*) override final;
 
@@ -108,8 +108,8 @@ private:
 
 	ivec2 m_BackbufferSize = { 0, 0 };
 
-	std::atomic<uint64> m_LastSubmittedID = 0;
-	uint64 m_LastCompletedID = 0;
+	std::atomic<uint64> m_LastSubmittedId = 0;
+	uint64 m_LastCompletedId = 0;
 
 	bool m_bRecording = false;
 	FFlatMap<FGpuPipelineKey, FGpuPipelineDesc> m_RecordedPipelines;

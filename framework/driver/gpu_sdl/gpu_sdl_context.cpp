@@ -141,7 +141,7 @@ void FGpuContext_SDL::Destroy()
 		SDL_ReleaseGPUFence(m_pSDLDevice, m_PendingSubmissions.PopBack().m_pFence);
 
 	// Treat all pending submissions as complete so every queued resource is freed
-	m_LastCompletedID = m_LastSubmittedID.load(std::memory_order_relaxed);
+	m_LastCompletedId = m_LastSubmittedId.load(std::memory_order_relaxed);
 	m_DeleteQueue.Flush(FNumericLimits<uint64>::GetMax());
 
 	// Destroy builtin resources
@@ -201,10 +201,10 @@ void FGpuContext_SDL::Dispatch(FGpuCommandBufferDesc& Buffer)
 
 	// Submit, acquire fence and flush the delete queue for completed submissions
 	SDL_GPUFence* pFence = SDL_SubmitGPUCommandBufferAndAcquireFence(pSDLCommandBuffer);
-	m_PendingSubmissions.PushBack({ pFence, m_LastSubmittedID.fetch_add(1, std::memory_order_release) + 1 });
+	m_PendingSubmissions.PushBack({ pFence, m_LastSubmittedId.fetch_add(1, std::memory_order_release) + 1 });
 
 	if (Buffer.m_Flags & F_GPU_CMDBUFFERFLAG_SYNC_GPU)
-		WaitForGPUIdle();
+		WaitForGpuIdle();
 
 	F_ASSERT_MSG(m_BeginRenderCount == InitialBeginRenderCount, "Mismatching begin/end render commands");
 }
@@ -575,10 +575,10 @@ FGpuFence* FGpuContext_SDL::DispatchAndFence(FGpuCommandBufferDesc& Buffer)
 }
 
 // ----------------------------------------------------------------
-// Function:	WaitForGPUIdle
+// Function:	WaitForGpuIdle
 // Description:	Wait for all pending GPU work to complete
 // ----------------------------------------------------------------
-void FGpuContext_SDL::WaitForGPUIdle()
+void FGpuContext_SDL::WaitForGpuIdle()
 {
 	SDL_WaitForGPUIdle(m_pSDLDevice);
 
@@ -586,7 +586,7 @@ void FGpuContext_SDL::WaitForGPUIdle()
 	for (LPendingSubmission& rPending : m_PendingSubmissions)
 	{
 		SDL_ReleaseGPUFence(m_pSDLDevice, rPending.m_pFence);
-		m_LastCompletedID = rPending.m_SubmitID;
+		m_LastCompletedId = rPending.m_SubmitId;
 	}
 	m_PendingSubmissions.Clear();
 }
@@ -689,7 +689,7 @@ void FGpuContext_SDL::SetSwapInterval(FGpuSwapInterval Interval)
 // ----------------------------------------------------------------
 void FGpuContext_SDL::Delete(FGpuResource* pResource)
 {
-	m_DeleteQueue.Enqueue(pResource, GetLastSubmittedID() + 1 + F_SDL_FRAMES_IN_FLIGHT);
+	m_DeleteQueue.Enqueue(pResource, GetLastSubmittedId() + 1 + F_SDL_FRAMES_IN_FLIGHT);
 }
 
 // ----------------------------------------------------------------
@@ -699,7 +699,7 @@ void FGpuContext_SDL::Delete(FGpuResource* pResource)
 void FGpuContext_SDL::FlushDeleteQueue()
 {
 	PollCompletedSubmissions();
-	m_DeleteQueue.Flush(GetLastCompletedID());
+	m_DeleteQueue.Flush(GetLastCompletedId());
 }
 
 // ----------------------------------------------------------------
@@ -922,7 +922,7 @@ void FGpuContext_SDL::BuildPipelines(const FArray<FGpuPipelineDesc>& Pipelines)
 
 // ----------------------------------------------------------------
 // Function:	PollCompletedSubmissions
-// Description:	Advance m_LastCompletedID for each signalled fence
+// Description:	Advance m_LastCompletedId for each signalled fence
 // ----------------------------------------------------------------
 void FGpuContext_SDL::PollCompletedSubmissions()
 {
@@ -934,7 +934,7 @@ void FGpuContext_SDL::PollCompletedSubmissions()
 
 		SDL_ReleaseGPUFence(m_pSDLDevice, rPending.m_pFence);
 
-		m_LastCompletedID = rPending.m_SubmitID;
+		m_LastCompletedId = rPending.m_SubmitId;
 		m_PendingSubmissions.RemoveAt(0);
 	}
 }
