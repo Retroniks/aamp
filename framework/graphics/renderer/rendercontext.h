@@ -154,6 +154,8 @@ public:
 	void BeginRender(int iPass, const FGpuFramebuffer*, int iMipLevel, int ClearFlags = 0, const FColor128f& ClearColor = FColor128f{}, fp32 ClearDepth = 1.0f, uint8 ClearStencil = 0);
 	// Helper: Adds a end render command
 	void EndRender(int iPass);
+	// Helper: Adds an end frame command
+	void EndFrame(int iPass);
 	// Route all subsequent Add calls for iPass into a new chain
 	void BeginChain(int iPass, uint16 nMaxCommands);
 	// Finalize the active chain for iPass
@@ -231,10 +233,8 @@ protected:
 	FArrayInplace<FViewport, F_RENDERCONTEXT_MAX_VIEWPORTS> m_ViewportStack;
 	FArrayInplace<FBeginRenderState, 4> m_BeginStack[F_RENDERCONTEXT_MAX_PASSES];
 
-	// Per-pass active capture chain; non-null while a BeginChain/EndChain scope is open
-	FGpuCommand_Chain* m_pCaptureChain[F_RENDERCONTEXT_MAX_PASSES] = {};
-
 	FGpuContext* m_pGpuContext = nullptr;
+	FGpuCommand_Chain* m_pCaptureChain[F_RENDERCONTEXT_MAX_PASSES] = {};
 	FRenderContextSharedData* m_pSharedData = nullptr;
 
 	FViewFrustum m_ViewFrustum;

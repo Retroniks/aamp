@@ -805,7 +805,6 @@ void FGpuContext_Vulkan::Dispatch(FGpuCommandBufferDesc& Buffer)
 	SubmitInfo2.pSignalSemaphoreInfos = aSignalSemaphores;
 
 	vkQueueSubmit2(m_GraphicsQueue, 1, &SubmitInfo2, VK_NULL_HANDLE);
-	m_DeleteQueue.Flush(GetLastCompletedID());
 
 	// Present if swapchain was used
 	if (m_bSwapchainUsedThisFrame)
@@ -1385,6 +1384,11 @@ void FGpuContext_Vulkan::DispatchCommands(VkCommandBuffer CommandBuffer, const F
 				}
 				break;
 			}
+			case F_GPU_COMMAND_END_FRAME:
+			{
+				FlushDeleteQueue();
+				break;
+			}
 		}
 	}
 }
@@ -1762,6 +1766,15 @@ FGpuSampler* FGpuContext_Vulkan::CreateSampler(const FGpuSamplerDesc& Desc)
 void FGpuContext_Vulkan::Delete(FGpuResource* pResource)
 {
 	m_DeleteQueue.Enqueue(pResource, GetLastSubmittedID() + 1 + F_VULKAN_FRAMES_IN_FLIGHT);
+}
+
+// ----------------------------------------------------------------
+// Function:	FlushDeleteQueue
+// Description:	N/A
+// ----------------------------------------------------------------
+void FGpuContext_Vulkan::FlushDeleteQueue()
+{
+	m_DeleteQueue.Flush(GetLastCompletedID());
 }
 
 // ----------------------------------------------------------------

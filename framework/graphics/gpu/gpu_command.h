@@ -29,6 +29,8 @@ enum FGpuCommandType : uint8
 	F_GPU_COMMAND_COPY_TEXTURE_TO_BUFFER,	// Copy pixel data from a GPU texture to a transfer buffer
 
 	F_GPU_COMMAND_DISPATCH_COMPUTE,			// Dispatch compute shader
+
+	F_GPU_COMMAND_END_FRAME,				// End of frame
 };
 
 // ----------------------------------------------------------------
@@ -185,6 +187,16 @@ class FGpuCommand_EndRender : public FGpuCommand
 {
 public:
 	FGpuCommand_EndRender() { m_Type = F_GPU_COMMAND_END_RENDER; }
+};
+
+// ----------------------------------------------------------------
+// Class:		FGpuCommand_EndFrame
+// Description:	N/A
+// ----------------------------------------------------------------
+class FGpuCommand_EndFrame : public FGpuCommand
+{
+public:
+	FGpuCommand_EndFrame() { m_Type = F_GPU_COMMAND_END_FRAME; }
 };
 
 // ----------------------------------------------------------------

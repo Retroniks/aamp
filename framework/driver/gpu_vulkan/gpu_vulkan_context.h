@@ -118,6 +118,7 @@ private:
 
 	void DispatchCommands(VkCommandBuffer CommandBuffer, const FGpuCommand* const* ppCommands, int nCommands);
 	void RenderGeometry(VkCommandBuffer CommandBuffer, const FGpuCommand_Geometry* pCommand);
+	void FlushDeleteQueue();
 	void TransitionImageLayout(VkCommandBuffer CommandBuffer, FGpuTexture_Vulkan* pTexture, VkImageLayout TargetLayout);
 	void TransitionSwapchainImage(VkCommandBuffer CommandBuffer, VkImage Image, VkImageLayout OldLayout, VkImageLayout NewLayout);
 	FGpuSampler_Vulkan* GetResolvedSampler(const FGpuAttrib* pAttrib, int iBinding);

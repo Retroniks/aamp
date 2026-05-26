@@ -91,6 +91,7 @@ private:
 	void RealizeTexture(FGpuTexture*);
 	void RealizeFramebuffer(FGpuFramebuffer*);
 	void PollCompletedSyncs();
+	void FlushDeleteQueue();
 	FGpuSampler_OpenGL* GetResolvedSampler(const FGpuAttrib* pAttrib, int iBinding);
 
 protected:

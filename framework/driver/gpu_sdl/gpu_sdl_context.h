@@ -83,6 +83,7 @@ private:
 	void DispatchCommands(SDL_GPUCommandBuffer*, SDL_GPURenderPass*&, uint64&, const FGpuCommand* const*, int);
 	void RenderGeometry(SDL_GPURenderPass*, SDL_GPUCommandBuffer*, const FGpuCommand_Geometry*);
 	void PollCompletedSubmissions();
+	void FlushDeleteQueue();
 	FGpuSampler_SDL* GetResolvedSampler(const FGpuAttrib* pAttrib, int iBinding);
 
 private:

@@ -426,6 +426,18 @@ void FRenderContext::EndRender(int iPass)
 }
 
 // ----------------------------------------------------------------
+// Function:	EndFrame
+// Description:	N/A
+// ----------------------------------------------------------------
+void FRenderContext::EndFrame(int iPass)
+{
+	F_ASSERT(iPass >= 0 && iPass < F_RENDERCONTEXT_MAX_PASSES);
+
+	FGpuCommand_EndFrame* pCommand = Alloc<FGpuCommand_EndFrame>();
+	Add(iPass, pCommand);
+}
+
+// ----------------------------------------------------------------
 // Function:	BeginChain
 // Description:	N/A
 // ----------------------------------------------------------------

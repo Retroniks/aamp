@@ -160,6 +160,8 @@ void FGpuContext::LogBeginEndRenderMismatch(const FGpuCommand* const* ppCommands
 				return "COPY_BUFFER";
 			case F_GPU_COMMAND_DISPATCH_COMPUTE:
 				return "DISPATCH_COMPUTE";
+			case F_GPU_COMMAND_END_FRAME:
+				return "END_FRAME";
 			default:
 				return "UNKNOWN";
 		}

@@ -202,8 +202,6 @@ void FGpuContext_SDL::Dispatch(FGpuCommandBufferDesc& Buffer)
 	// Submit, acquire fence and flush the delete queue for completed submissions
 	SDL_GPUFence* pFence = SDL_SubmitGPUCommandBufferAndAcquireFence(pSDLCommandBuffer);
 	m_PendingSubmissions.PushBack({ pFence, m_LastSubmittedID.fetch_add(1, std::memory_order_release) + 1 });
-	PollCompletedSubmissions();
-	m_DeleteQueue.Flush(GetLastCompletedID());
 
 	if (Buffer.m_Flags & F_GPU_CMDBUFFERFLAG_SYNC_GPU)
 		WaitForGPUIdle();
@@ -552,6 +550,11 @@ void FGpuContext_SDL::DispatchCommands(SDL_GPUCommandBuffer* pSDLCommandBuffer, 
 				SDL_EndGPUComputePass(pComputePass);
 				break;
 			}
+			case F_GPU_COMMAND_END_FRAME:
+			{
+				FlushDeleteQueue();
+				break;
+			}
 		}
 	}
 }
@@ -687,6 +690,16 @@ void FGpuContext_SDL::SetSwapInterval(FGpuSwapInterval Interval)
 void FGpuContext_SDL::Delete(FGpuResource* pResource)
 {
 	m_DeleteQueue.Enqueue(pResource, GetLastSubmittedID() + 1 + F_SDL_FRAMES_IN_FLIGHT);
+}
+
+// ----------------------------------------------------------------
+// Function:	FlushDeleteQueue
+// Description:	N/A
+// ----------------------------------------------------------------
+void FGpuContext_SDL::FlushDeleteQueue()
+{
+	PollCompletedSubmissions();
+	m_DeleteQueue.Flush(GetLastCompletedID());
 }
 
 // ----------------------------------------------------------------

@@ -441,6 +441,11 @@ void FGpuContext_OpenGL::Dispatch(FGpuCommandBufferDesc& Buffer)
 
 				break;
 			}
+			case F_GPU_COMMAND_END_FRAME:
+			{
+				FlushDeleteQueue();
+				break;
+			}
 		}
 	}
 
@@ -491,7 +496,14 @@ void FGpuContext_OpenGL::WaitForGPUIdle()
 void FGpuContext_OpenGL::PageFlip()
 {
 	m_Stat.Reset();
+}
 
+// ----------------------------------------------------------------
+// Function:	FlushDeleteQueue
+// Description:	N/A
+// ----------------------------------------------------------------
+void FGpuContext_OpenGL::FlushDeleteQueue()
+{
 	PollCompletedSyncs();
 	m_DeleteQueue.Flush(GetLastCompletedID());
 }
