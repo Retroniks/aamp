@@ -40,6 +40,6 @@ void FWidget_Brush::SetColor(const FColor32& Color)
 ivec2 FWidget_Brush::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor*, const ivec2& /*LayoutSize*/) const
 {
 	const FStyle& Style = GetStyle(pStyleSheet);
-	const FUIBrush& Brush = pStyleSheet->FindBrush(Style.m_BrushName);
+	const FStyleBrush& Brush = pStyleSheet->FindBrush(Style.m_BrushName);
 	return Brush.GetDimensions();
 }

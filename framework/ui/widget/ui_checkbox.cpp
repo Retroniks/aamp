@@ -36,7 +36,7 @@ void FCheckBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FC
 {
 	LSuperClass::Paint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
-	const FUIBrush* pBrush;
+	const FStyleBrush* pBrush;
 
 	if (m_Status == STATUS_CHECKED)
 		pBrush = &pStyleSheet->FindBrush("CHECKBOX.CHECKED");
@@ -63,7 +63,7 @@ ivec2 FCheckBox::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProce
 {
 	if (m_CachedDesiredSize.IsDirty(pStyleSheet))
 	{
-		const FUIBrush& Brush = pStyleSheet->FindBrush("CHECKBOX.CHECKED");
+		const FStyleBrush& Brush = pStyleSheet->FindBrush("CHECKBOX.CHECKED");
 		const ivec2 BrushDimensions = Brush.GetDimensions();
 
 		ivec2 TextDimensions(0, 0);

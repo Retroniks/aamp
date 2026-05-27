@@ -35,9 +35,9 @@ void FSlider::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCan
 {
 	LSuperClass::Paint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
-	const FUIBrush& TrackBrush = pStyleSheet->FindBrush("SLIDER.TRACK");
-	const FUIBrush& HandleBrush = pStyleSheet->FindBrush("SLIDER.HANDLE");
-	const FUIBrush& ProgressBrush = pStyleSheet->FindBrush("SLIDER.PROGRESS");
+	const FStyleBrush& TrackBrush = pStyleSheet->FindBrush("SLIDER.TRACK");
+	const FStyleBrush& HandleBrush = pStyleSheet->FindBrush("SLIDER.HANDLE");
+	const FStyleBrush& ProgressBrush = pStyleSheet->FindBrush("SLIDER.PROGRESS");
 	const int HandleBrushWidthHalf = HandleBrush.GetWidth() / 2;
 
 	FCanvasRect TrackRect = Rect;
@@ -64,7 +64,7 @@ void FSlider::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCan
 // ----------------------------------------------------------------
 ivec2 FSlider::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor*, const ivec2& /*LayoutSize*/) const
 {
-	const FUIBrush& Brush = pStyleSheet->FindBrush("SLIDER.TRACK");
+	const FStyleBrush& Brush = pStyleSheet->FindBrush("SLIDER.TRACK");
 	return Brush.GetDimensions();
 }
 

@@ -343,7 +343,7 @@ void FColorPickerHComponent::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCan
 
 	// Paint vertical selector
 	const FHashKey BrushName("FCOLORPICKER.VERTICAL");
-	const FUIBrush& Brush = pStyleSheet->FindBrush(BrushName);
+	const FStyleBrush& Brush = pStyleSheet->FindBrush(BrushName);
 
 	const int BrushHeight = Brush.GetHeight();
 	const int RectTop = Rect.GetTop() + FMath::RoundToInt32(m_HSVCoordinate.y * Rect.GetHeight() - (BrushHeight & ~1) / 2);

@@ -125,7 +125,7 @@ void FTreeWidget::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextP
 
 		// Arrange expand/collapse button
 		{
-			const FUIBrush& Brush = pStyleSheet->FindBrush("TREEVIEW.COLLAPSE");
+			const FStyleBrush& Brush = pStyleSheet->FindBrush("TREEVIEW.COLLAPSE");
 			FCanvasRect ButtonRect = FCanvasRect::SizeConstruct(0, LayoutRect.GetTop(), 0, WidgetDesiredSize.y);
 			ButtonRect -= m_RootWidget->GetMargin(pStyleSheet);
 			ButtonRect.SetLeft(LayoutRect.GetLeft());

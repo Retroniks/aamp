@@ -28,11 +28,11 @@ const FHashKey F_UI_COLOR_DROPTARGET_INVALID = "DROPTARGETINVALID";
 // Function:	Load
 // Description:	N/A
 // ----------------------------------------------------------------
-void FUIBrush::Load(const FPropertyMapHashKey& Properties)
+void FStyleBrush::Load(const FPropertyMapHashKey& Properties)
 {
 	const char* ppBrushTypeTable[] = { "image", "tile", "slice", "frame", "outer_frame", nullptr };
 
-	m_Type = Properties.ParseEnum<FUIBrush::LType>("TYPE", ppBrushTypeTable, FUIBrush::TYPE_SLICE);
+	m_Type = Properties.ParseEnum<FStyleBrush::LType>("TYPE", ppBrushTypeTable, FStyleBrush::TYPE_SLICE);
 	m_Color = Properties.ReturnPropertyValue<vec4>("COLOR", vec4(1.0f));
 	m_Offset = Properties.ReturnPropertyValue<ivec2>("OFFSET", ivec2(0, 0));
 	m_TextureMargin = FPropertyUtil::ParseMargin(Properties, FHashKey("MARGIN"), FCanvasMargin(0));
@@ -44,7 +44,7 @@ void FUIBrush::Load(const FPropertyMapHashKey& Properties)
 // Function:	Paint
 // Description:	N/A
 // ----------------------------------------------------------------
-void FUIBrush::Paint(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
+void FStyleBrush::Paint(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
 	if (!m_pTexture)
 		return;
@@ -75,7 +75,7 @@ void FUIBrush::Paint(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& 
 // Function:	PaintTile
 // Description:	N/A
 // ----------------------------------------------------------------
-void FUIBrush::PaintTile(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
+void FStyleBrush::PaintTile(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
 	pCanvas->PaintTextureTiled(Rect, m_TextureRect.GetTranslated(m_Offset), m_pTexture, m_Color * Color);
 }
@@ -84,7 +84,7 @@ void FUIBrush::PaintTile(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor
 // Function:	PaintImage
 // Description:	N/A
 // ----------------------------------------------------------------
-void FUIBrush::PaintImage(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
+void FStyleBrush::PaintImage(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
 	FCanvasRect AlignedRect = m_TextureRect;
 	AlignedRect.Align(Rect, m_HorizontalAlignment, m_VerticalAlignment);
@@ -96,7 +96,7 @@ void FUIBrush::PaintImage(FCanvas* pCanvas, const FCanvasRect& Rect, const FColo
 // Function:	PaintSlice
 // Description:	N/A
 // ----------------------------------------------------------------
-void FUIBrush::PaintSlice(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
+void FStyleBrush::PaintSlice(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
 	PaintSliceInternal(pCanvas, Rect.GetTranslated(m_Offset), Color, true);
 }
@@ -105,7 +105,7 @@ void FUIBrush::PaintSlice(FCanvas* pCanvas, const FCanvasRect& Rect, const FColo
 // Function:	PaintFrame
 // Description:	N/A
 // ----------------------------------------------------------------
-void FUIBrush::PaintFrame(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
+void FStyleBrush::PaintFrame(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
 	PaintSliceInternal(pCanvas, Rect.GetTranslated(m_Offset), Color, false);
 }
@@ -114,7 +114,7 @@ void FUIBrush::PaintFrame(FCanvas* pCanvas, const FCanvasRect& Rect, const FColo
 // Function:	PaintOuterFrame
 // Description:	N/A
 // ----------------------------------------------------------------
-void FUIBrush::PaintOuterFrame(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
+void FStyleBrush::PaintOuterFrame(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
 	FCanvasRect OuterRect = Rect;
 	OuterRect += m_TextureMargin;
@@ -127,7 +127,7 @@ void FUIBrush::PaintOuterFrame(FCanvas* pCanvas, const FCanvasRect& Rect, const 
 // Function:	PaintSliceInternal
 // Description:	N/A
 // ----------------------------------------------------------------
-void FUIBrush::PaintSliceInternal(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color, bool bMiddle) const
+void FStyleBrush::PaintSliceInternal(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color, bool bMiddle) const
 {
 	const FGpuBlendMode BlendMode = F_GPU_BLENDMODE_ALPHABLEND;
 
@@ -317,7 +317,7 @@ bool FStyleSheet::Load(FGpuContext* pContext, const FString& Filename, LBitmapLo
 
 			const FPropertyMapHashKey& BrushProperties = It->GetMap();
 
-			FUIBrush Brush;
+			FStyleBrush Brush;
 			FString BitmapFile;
 
 			// Load brush image
@@ -385,7 +385,7 @@ void FStyleSheet::PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const F
 // ----------------------------------------------------------------
 void FStyleSheet::PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const ivec2& Position, const FColor32& Color) const
 {
-	const FUIBrush& Brush = FindBrush(NameHash);
+	const FStyleBrush& Brush = FindBrush(NameHash);
 
 	// Create a rectangle centered around the position
 	const int BrushWidth = Brush.GetWidth();
@@ -400,13 +400,13 @@ void FStyleSheet::PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const i
 // Function:	FindBrush
 // Description:	N/A
 // ----------------------------------------------------------------
-const FUIBrush& FStyleSheet::FindBrush(const FHashKey& NameHash) const
+const FStyleBrush& FStyleSheet::FindBrush(const FHashKey& NameHash) const
 {
 	auto It = m_Brushes.Find(NameHash);
 	if (It.IsValid())
 		return *It;
 
-	static const FUIBrush Dummy{};
+	static const FStyleBrush Dummy{};
 	return Dummy;
 }
 

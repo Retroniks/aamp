@@ -31,10 +31,10 @@ extern const FHashKey F_UI_COLOR_DROPTARGET_VALID;
 extern const FHashKey F_UI_COLOR_DROPTARGET_INVALID;
 
 // ----------------------------------------------------------------
-// Class:		FUIBrush
+// Class:		FStyleBrush
 // Description:	N/A
 // ----------------------------------------------------------------
-class FUIBrush
+class FStyleBrush
 {
 public:
 	enum LType
@@ -182,7 +182,7 @@ public:
 	// Paint a brush centered around the specified position
 	void PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const ivec2& Position, const FColor32& Color = F_COLOR_WHITE) const;
 	// Find a image by name
-	const FUIBrush& FindBrush(const FHashKey& NameHash) const;
+	const FStyleBrush& FindBrush(const FHashKey& NameHash) const;
 	// Find a style by name
 	const FStyle& FindStyle(const FHashKey& NameHash) const;
 
@@ -195,7 +195,7 @@ public:
 
 private:
 	// Brush definitions
-	FFlatMap<FHashKey, FUIBrush> m_Brushes;
+	FFlatMap<FHashKey, FStyleBrush> m_Brushes;
 	// All image definitions
 	FFlatMap<FHashKey, FStyle> m_Styles;
 	// Color palette
