@@ -47,6 +47,7 @@ private:
 	bool AnimateAndAlignRect(const FStyleSheet* pStyleSheet, FCanvasRect& LayerRect);
 
 	FWeakPtr<FWidget> m_AlignRelative;
+	FWeakPtr<FWidget> m_FocusBeforeOpen;
 	FFlagField<LLayerFlags> m_LayerFlags;
 	LLayerSizeRule m_LayerSizeRule;
 	FTime m_AddedTime;

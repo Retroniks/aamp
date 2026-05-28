@@ -9,6 +9,24 @@
 #include "ui.h"
 
 // ----------------------------------------------------------------
+// Function:	RedirectFocusIfDescendant
+// Description:	N/A
+// ----------------------------------------------------------------
+static void RedirectFocusIfDescendant(FUserInterface* pUI, const FSharedPtr<FWidget>& Owner, const FSharedPtr<FWidget>& Subtree)
+{
+	const FSharedPtr<FWidget> FocusedWidget = pUI->GetFocusedWidget();
+	FSharedPtr<FWidget> Check = FocusedWidget;
+
+	while (Check && Check != Subtree)
+		Check = Check->GetParent();
+
+	if (Check)
+		pUI->SetFocusedWidget(Owner);
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ----------------------------------------------------------------
 // Function:	Setup
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -136,6 +154,9 @@ bool FCompoundWidgetLinear::RemoveChild(const FSharedPtr<FWidget>& Widget)
 {
 	Rearrange();
 
+	// If the focused widget is inside the removed child, redirect focus to this widget
+	RedirectFocusIfDescendant(GetUserInterface(), GetThis(), Widget);
+
 	return m_Children.Remove(Widget);
 }
 
@@ -147,6 +168,9 @@ void FCompoundWidgetLinear::RemoveChild(int iChild)
 {
 	Rearrange();
 
+	// If the focused widget is inside the removed child, redirect focus to this widget
+	RedirectFocusIfDescendant(GetUserInterface(), GetThis(), m_Children[iChild]);
+
 	m_Children.RemoveAt(iChild);
 }
 
@@ -157,6 +181,9 @@ void FCompoundWidgetLinear::RemoveChild(int iChild)
 void FCompoundWidgetLinear::RemoveAllChildren()
 {
 	Rearrange();
+
+	// If the focused widget is a descendant, redirect focus to this widget
+	RedirectFocusIfDescendant(GetUserInterface(), GetThis(), GetThis());
 
 	m_Children.Clear();
 }

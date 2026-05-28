@@ -196,6 +196,7 @@ FSharedPtr<FLayer> FLayerLayout::AddLayer(const FSharedPtr<FWidget>& Widget, con
 	Layer->m_LayerFlags = FLayer::LLayerFlags(LayerFlags);
 	Layer->m_AlignRelative = AlignRelative;
 	Layer->m_AddedTime = FSystem::GetTime();
+	Layer->m_FocusBeforeOpen = GetUserInterface()->GetFocusedWidget();
 
 	m_Layers.PushBack(Layer);
 
@@ -214,6 +215,13 @@ FSharedPtr<FLayer> FLayerLayout::AddLayer(const FSharedPtr<FWidget>& Widget, con
 bool FLayerLayout::RemoveLayer(const FSharedPtr<FLayer>& Layer)
 {
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+
+	// Restore focus to what it was before this layer was opened
+	const FSharedPtr<FWidget> FocusedWidget = GetUserInterface()->GetFocusedWidget();
+	const FSharedPtr<FWidget> FocusBeforeOpen = Layer->m_FocusBeforeOpen.Lock();
+	if (FocusBeforeOpen && (FocusedWidget == nullptr || Layer->GetArranged().FindChild(FocusedWidget.GetPtr())))
+		GetUserInterface()->SetFocusedWidget(FocusBeforeOpen);
+
 	Rearrange();
 	return m_Layers.Remove(Layer);
 }
