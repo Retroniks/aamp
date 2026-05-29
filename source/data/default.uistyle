@@ -46,231 +46,7 @@
 // Style list
 "Styles":
 {
-	"Hidden":
-	{
-		"MaxWidth": int "0",
-		"MaxHeight": int "0"
-	},
-
-	//
-	// Native classes
-	//
-	"FLabel":
-	{
-	},
-	"FButton":
-	{
-		"Padding": "16pt, 30%, 16pt, 30%"
-	},
-	"FTextBox":
-	{
-	},
-	"FGroupBox":
-	{
-		"Font": "Default",
-		"Margin": "4",
-		"Padding": "4"
-	},
-	"FComboBox":
-	{
-		"Padding": "8pt, 30%, 24pt, 30%"
-	},
-	"FListView":
-	{
-	},
-	"FListView.StackLayout":
-	{
-		"Margin": "4"
-	},
-	"FListView.VerticalScrollBar":
-	{
-		"Margin": "2"
-	},
-	"FTabLayout.Tab":
-	{
-		"Font": "Default",
-		"Padding": "16pt, 25%, 16pt, 25%"
-	},
-	"FTabLayout.TabBackground":
-	{
-		"Brush": "Tab.Background"
-	},
-	"FPropertyGrid.Category":
-	{
-		"Brush": "PROPERTYWIDGET",
-		"Padding": "10, 2",
-		"Margin": "0, 20%, 0, 0",
-		"Font": "Default" // "Heading"
-	},
-	"FPropertyWidget":
-	{
-	},
-	"FPropertyWidget.Key":
-	{
-		"Margin": "4, 2",
-		"TextStyle": "+align_right"
-	},
-	"FPropertyWidget.Key.Changed":
-	{
-		join: "FPropertyWidget.Key",
-		"Font": "Default" // "Italic"
-	},
-	"FPropertyWidget.Value":
-	{
-		"Margin": "4, 2"
-	},
-	"FPropertyWidgetTextBox":
-	{
-		join: "FPropertyWidget"
-	},
-	"FPropertyWidgetCheckBox":
-	{
-		join: "FPropertyWidget"
-	},
-	"FPropertyWidgetFloat":
-	{
-		join: "FPropertyWidget"
-	},
-	"FPropertyWidgetColor":
-	{
-		join: "FPropertyWidget"
-	},
-	"FSeparatorVertical":
-	{
-		"Brush": "Menu.Separator",
-		"Margin": "0, 8"
-	},
-	"FSplitLayout.Divider":
-	{
-		"Brush": "SplitDivider"
-	},
-	"FSplitLayout.Divider:Dragging":
-	{
-		join: "FSplitLayout.Divider",
-		"Brush": "SplitDivider.Dragging"
-	},
-
-	//
-	// Menus
-	//
-	"FMenu":
-	{
-		"Brush": "Window",
-		"ShadowBrush": "Shadow",
-		"VerticalAlignment": "below",
-		"HorizontalAlignment": "left",
-		"Padding": "2"
-		//"Animation": "+height"
-	},
-	"FMenuItem":
-	{
-		"Padding": "16pt, 30%, 16pt, 30%",
-		"Border": "0, 0, 50pt, 0"
-	},
-	"FMenuItem:Hovered":
-	{
-		join: "FMenuItem",
-		"Brush": "Button.Up"
-	},
-	"FMenuItemButton":
-	{
-		join: "FMenuItem"
-	},
-	"FMenuBarItem":
-	{
-		"Margin": "0, 0, 8, 0",
-		"Padding": "8, 2"
-	},
-	"FMenuBarItem:Hovered":
-	{
-		join: "FMenuBarItem",
-		"Brush": "Button.Up"
-	},
-	"FMenuBarItem:Open":
-	{
-		join: "FMenuBarItem",
-		"Brush": "Button.Down"
-	},
-
-	//
-	// MessageBox
-	//
-	"FMessageBox":
-	{
-		"SizeRule": "auto",
-		"Brush": "Window",
-		"ShadowBrush": "Shadow",
-		"Animation": "+fade",
-		"VerticalAlignment": "center",
-		"HorizontalAlignment": "center",
-		"Padding": "4",
-		"MinWidth": int "300",
-		"MaxWidth": int "400",
-		"MinHeight": int "75"
-	},
-	"FMessageBox.Caption":
-	{
-		join: "FLabel",
-		"Margin": "8",
-		"Font": "Caption"
-	},
-	"FMessageBox.Message":
-	{
-		join: "FLabel",
-		"Margin": "8, 0, 8, 16"
-	},
-	"FMessageBox.Button":
-	{
-		join: "FButton",
-		"HorizontalAlignment": "right"
-	},
-
-	//
-	// Disk browser
-	//
-	"FDiskBrowser":
-	{
-		"Brush": "Window",
-		"ShadowBrush": "Shadow",
-		"Animation": "+fade",
-		"VerticalAlignment": "center",
-		"HorizontalAlignment": "center",
-		"Padding": "6",
-		"Margin": "25%, 25%"
-	},
-	"FDiskBrowser.FileList":
-	{
-		join: "FListView",
-		"Margin": "0, 0, 0, 4"
-	},
-	"FDiskBrowser.Drive":
-	{
-		join: "FComboBox",
-		"Margin": "0, 0, 4, 0"
-	},
-	"FDiskBrowser.DriveList":
-	{
-		join: "FMenu",
-		"VerticalAlignment": "above"
-	},
-	"FDiskBrowser.Path":
-	{
-		join: "FTextBox",
-		"SizeRule": "auto_vertical",
-		"VerticalAlignment": "center"
-	},
-	"FDiskBrowser.OK":
-	{
-		join: "FButton",
-		"HorizontalAlignment": "right",
-		"Margin": "4, 0, 0, 0"
-	},
-	"FDiskBrowser.Cancel":
-	{
-		join: "FButton",
-		"HorizontalAlignment": "right",
-		"Margin": "4, 0, 0, 0"
-	},
+	join: file "framework_styles.uistyle",
 
 	//
 	// Mainframe components
@@ -486,12 +262,22 @@
 	},
 
 	// Splitters
-	"SplitDivider":
+	"SplitDivider.Horizontal":
 	{
 		"Bitmap": "texture/splitter.png",
 		"Type": "tile"
 	},
-	"SplitDivider.Dragging":
+	"SplitDivider.Horizontal.Dragging":
+	{
+		"Bitmap": "texture/splitter_dragging.png",
+		"Type": "tile"
+	},
+	"SplitDivider.Vertical":
+	{
+		"Bitmap": "texture/splitter.png",
+		"Type": "tile"
+	},
+	"SplitDivider.Vertical.Dragging":
 	{
 		"Bitmap": "texture/splitter_dragging.png",
 		"Type": "tile"
