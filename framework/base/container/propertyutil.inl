@@ -42,7 +42,9 @@ bool FPropertyUtil::ParseMap(FScanner_PropertyFile& rScanner, const FArray<FProp
 	FPropertyMap<T>& rPropertyMap = *PropertyMapStack.GetLast();
 	rPropertyMap.Clear();
 
-	int ExpectedTokens = FScanner_PropertyFile::TOKEN_STRING | FScanner_PropertyFile::TOKEN_SEQUENTIAL | FScanner_PropertyFile::TOKEN_JOIN | FScanner_PropertyFile::TOKEN_MAP_END;;
+	int ExpectedTokens = FScanner_PropertyFile::TOKEN_STRING | FScanner_PropertyFile::TOKEN_SEQUENTIAL | FScanner_PropertyFile::TOKEN_JOIN | FScanner_PropertyFile::TOKEN_MAP_END;
+	if (bAllowEOF)
+		ExpectedTokens |= FScanner_PropertyFile::TOKEN_EOF;
 
 	while (true)
 	{
