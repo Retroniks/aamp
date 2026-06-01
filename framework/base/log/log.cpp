@@ -78,7 +78,7 @@ static void InternalPrint(const char* pPrefix, const char* pFormat, va_list ArgL
 	}
 
 	// System trace
-	FSystem::Trace(aBuffer, Length);
+	FPlatform::Trace(aBuffer, Length);
 
 	// Warn if log message was truncated
 	if (bTruncated)
@@ -184,7 +184,7 @@ void FLog::Error(const char* pFormat, ...)
 	InternalPrint("[ERROR] ", pFormat, ArgList, &FLogger::OnError, true);
 	va_end(ArgList);
 
-	//if (FSystem::IsDebuggerPresent())
+	//if (FPlatform::IsDebuggerPresent())
 	//	F_ASSERT(false);
 }
 
@@ -201,6 +201,6 @@ void FLog::FatalError(const char* pFormat, ...)
 	InternalPrint("[FATAL ERROR] ", pFormat, ArgList, &FLogger::OnError, true);
 	va_end(ArgList);
 
-	if (FSystem::IsDebuggerPresent())
+	if (FPlatform::IsDebuggerPresent())
 		F_BREAKPOINT;
 }

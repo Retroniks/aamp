@@ -283,7 +283,6 @@ public:
 		glEnd();
 
 		m_RenderDrv.PageFlip();
-		NMemoryManager::ValidateMemory();
 	}
 
 private:

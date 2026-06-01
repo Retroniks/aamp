@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <atomic>
-#include <framework/base/system/filesystem.h>
+#include <framework/base/platform/filesystem.h>
 #include <framework/base/system/system.h>
 #include <framework/base/types/guid.h>
 #include <framework/base/concurrency/threadpool.h>
@@ -466,7 +466,7 @@ static int FUnitTest_FStreamer_WorkerDispatch()
 	// Callback fires on the worker — no DispatchCallbacks() needed
 	Streamer.Wait(Handle);
 	while (Receiver.m_nCallbacks.load() == 0)
-		FSystem::ThreadYield();
+		FPlatform::ThreadYield();
 
 	if (Receiver.m_nCallbacks.load() != 1)
 		return __LINE__;

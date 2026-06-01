@@ -102,7 +102,7 @@ int FApplication::Main(int nArgs, const char** ppArgs)
 			const FDuration SleepDuration = m_DesiredFrameTime - FrameTime;
 
 			if (SleepDuration.IsPositive())
-				FSystem::ThreadSleep(SleepDuration);
+				FPlatform::ThreadSleep(SleepDuration);
 		}
 
 		// Step time

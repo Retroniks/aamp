@@ -6,11 +6,9 @@
 
 #pragma once
 
-#include <framework/base/class.h>
 #include <framework/base/types/uniqueptr.h>
-#include <framework/base/container/path.h>
-#include <framework/base/time/time.h>
 #include <framework/base/concurrency/mutex.h>
+#include "../platform/platform.h"
 #include "subsystem.h"
 
 class FSystem;
@@ -30,20 +28,6 @@ struct FSystemInfo
 	FString m_DefinesUsed;
 	// Number of hardware threads
 	int32 m_nHardwareThreads;
-};
-
-// ----------------------------------------------------------------
-// Struct:		FSystemInfo
-// Description:	N/A
-// ----------------------------------------------------------------
-struct FProcessInfo
-{
-	FProcessInfo() : m_CPUUsage(-1), m_MemoryUsageKB(-1) { }
-
-	// Process CPU usage estimate in percent
-	int m_CPUUsage;
-	// Process memory usage in kibibytes
-	int m_MemoryUsageKB;
 };
 
 // ----------------------------------------------------------------
@@ -68,23 +52,8 @@ struct FSystemMessage
 };
 
 // ----------------------------------------------------------------
-// Class:		FStackTrace
-// Description:	N/A
-// ----------------------------------------------------------------
-struct FStackTrace
-{
-	struct LFrame
-	{
-		char m_Name[64];
-	};
-
-	LFrame* m_pFrames = nullptr;
-	uint32 m_nFrames = 0;
-};
-
-// ----------------------------------------------------------------
 // Class:		FSystem
-// Description:	Represent the underlying platform/OS
+// Description:	Subsystem orchestrator and application singleton
 //				Completely thread-safe
 // ----------------------------------------------------------------
 class FSystem
@@ -106,63 +75,11 @@ public:
 	void BroadcastMessage(const FSystemMessage&);
 	// Retrieve system info
 	const FSystemInfo& GetInfo() const { return *m_SystemInfo; }
-	// Retrieve process info
-	static FProcessInfo GetProcessInfo();
 
 	// Returns the global system instance
 	static FSystem& GetInstance();
-
-	// Trace message to stdout and debugger
-	static void Trace(const char* pMessage);
-	// Trace message to stdout and debugger. Use this function if the string length is known beforehand
-	static void Trace(const char* pMessage, int Length);
-
-	// Capture current stack trace
-	static FStackTrace StackTraceCapture();
-	// Free a captured stack trace
-	static void StackTraceFree(FStackTrace&);
-
-	// Suspend execution of the current thread for the specified time
-	static void ThreadSleep(FDuration Duration);
-	// Yield execution of the current thread in favor for other threads
-	static void ThreadYield();
-	// Returns the current thread identifier
-	static FThreadId GetCallingThreadId();
 	// Returns true if the calling thread is the main thread
-	static bool IsMainThread() { return GetCallingThreadId() == GetInstance().m_MainThreadId; }
-
-	// Returns the current value of the high resolution counter
-	static uint64 GetPerformanceCounter();
-	// Returns the count per second of the high resolution counter
-	static uint64 GetPerformanceFrequency();
-	// Returns the elapsed time since program start in seconds
-	static FTime GetTime();
-	// Returns the local time
-	static int64 GetLocalTime();
-	// Returns the local time
-	static void GetLocalTime(int& rHour, int& rMin, int& rSec);
-	// Returns the local date
-	static void GetLocalDate(int& rYear, int& rMonth, int& rDay);
-
-	// Set clipboard text
-	static void SetClipboardText(const FString&);
-	// Get clipboard text
-	static FString GetClipboardText();
-
-	// Returns true if a debugger is present
-	static bool IsDebuggerPresent();
-
-private:
-	// Initializes target platform
-	void PlatformInitialize();
-	// Initializes target platform, called after PlatformInitialize
-	void PlatformInitialize2();
-	// Initializes target platform, called after PlatformInitialize2
-	void PlatformInitialize3();
-	// Finalizes target platform
-	void PlatformFinalize();
-	// Finalizes target platform, called after PlatformFinalize
-	void PlatformFinalize2();
+	static bool IsMainThread() { return FPlatform::GetCallingThreadId() == GetInstance().m_MainThreadId; }
 
 private:
 	FUniquePtr<FMutex> m_MessageMutex;

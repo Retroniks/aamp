@@ -45,7 +45,7 @@ public:
 
 	void operator()() override
 	{
-		FSystem::ThreadSleep(m_SleepDuration);
+		FPlatform::ThreadSleep(m_SleepDuration);
 		m_Counter.fetch_add(1);
 	}
 
@@ -120,14 +120,14 @@ static int FUnitTest_FThreadPool()
 
 		// Schedule low priority job first
 		Pool.Schedule([&]() {
-			FSystem::ThreadSleep(FDuration::FromMilliseconds(2.0));
+			FPlatform::ThreadSleep(FDuration::FromMilliseconds(2.0));
 			Mutex.Lock();
 			ExecutionOrder.PushBack(1);
 			Mutex.Unlock();
 			}, FJobPriority::LOW);
 
 		// Give it time to start
-		FSystem::ThreadSleep(FDuration::FromMilliseconds(1.0));
+		FPlatform::ThreadSleep(FDuration::FromMilliseconds(1.0));
 
 		// Schedule high priority jobs - they should execute before remaining low priority
 		Pool.Schedule([&]() {
@@ -162,7 +162,7 @@ static int FUnitTest_FThreadPool()
 		std::atomic<int> Counter(0);
 
 		const FJobHandle h = Pool.Schedule([&Counter]() {
-			FSystem::ThreadSleep(FDuration::FromMilliseconds(5.0));
+			FPlatform::ThreadSleep(FDuration::FromMilliseconds(5.0));
 			Counter.fetch_add(1);
 			});
 
@@ -210,7 +210,7 @@ static int FUnitTest_FThreadPool()
 
 		// Schedule a slow job first
 		Pool.Schedule([&Counter]() {
-			FSystem::ThreadSleep(FDuration::FromMilliseconds(50.0));
+			FPlatform::ThreadSleep(FDuration::FromMilliseconds(50.0));
 			Counter.fetch_add(1);
 			});
 
@@ -411,7 +411,7 @@ static int FUnitTest_FThreadPool()
 		//     Job4
 
 		const auto h1 = Graph.AddLambda("Job1", [&]() {
-			FSystem::ThreadSleep(FDuration::FromMilliseconds(1.0));
+			FPlatform::ThreadSleep(FDuration::FromMilliseconds(1.0));
 			Mutex.Lock();
 			ExecutionOrder.PushBack(1);
 			Mutex.Unlock();
@@ -419,7 +419,7 @@ static int FUnitTest_FThreadPool()
 			});
 
 		const auto h2 = Graph.AddLambda("Job2", [&]() {
-			FSystem::ThreadSleep(FDuration::FromMilliseconds(1.0));
+			FPlatform::ThreadSleep(FDuration::FromMilliseconds(1.0));
 			Mutex.Lock();
 			ExecutionOrder.PushBack(2);
 			Mutex.Unlock();
@@ -427,7 +427,7 @@ static int FUnitTest_FThreadPool()
 			}, FJobPriority::LOW);
 
 		const auto h3 = Graph.AddLambda("Job3", [&]() {
-			FSystem::ThreadSleep(FDuration::FromMilliseconds(1.0));
+			FPlatform::ThreadSleep(FDuration::FromMilliseconds(1.0));
 			Mutex.Lock();
 			ExecutionOrder.PushBack(3);
 			Mutex.Unlock();
@@ -629,7 +629,7 @@ static int FUnitTest_FThreadPool()
 		for (int i = 0; i < 10; i++)
 		{
 			Graph.AddLambda("ParallelJob", [&]() {
-					FSystem::ThreadSleep(FDuration::FromMilliseconds(1.0));
+					FPlatform::ThreadSleep(FDuration::FromMilliseconds(1.0));
 				Counter.fetch_add(1);
 				});
 		}

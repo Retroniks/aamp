@@ -68,7 +68,7 @@ void FTreeWidgetState::SetExpanded(bool bExpanded, bool bAnimate)
 {
 	m_bExpanded = bExpanded;
 	if (bAnimate)
-		m_ChangedTimestamp = FSystem::GetTime();
+		m_ChangedTimestamp = FPlatform::GetTime();
 
 	Rearrange();
 }

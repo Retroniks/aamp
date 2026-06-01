@@ -25,7 +25,7 @@ FTextBox::FTextBox()
 	m_bDoSelect = false;
 	m_bMouseSelecting = false;
 	m_bTextClippedLastPaint = false;
-	m_CaretBlinkStart = FSystem::GetTime();
+	m_CaretBlinkStart = FPlatform::GetTime();
 	m_CaretPosition = 0;
 	m_SelectionStart = 0;
 }
@@ -89,7 +89,7 @@ void FTextBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 		// Caret blink
 		if (TextEditParams.m_bPaintCaret)
 		{
-			TextEditParams.m_bPaintCaret &= FMath::Modulo((FSystem::GetTime() - m_CaretBlinkStart).ToSeconds(), 1.0) <= 0.5;
+			TextEditParams.m_bPaintCaret &= FMath::Modulo((FPlatform::GetTime() - m_CaretBlinkStart).ToSeconds(), 1.0) <= 0.5;
 			Repaint();
 		}
 
@@ -147,7 +147,7 @@ bool FTextBox::OnMouseClick(const FInputState& InputState, int Button)
 		pUI->LockFocus(GetThis());
 	}
 
-	m_CaretBlinkStart = FSystem::GetTime();
+	m_CaretBlinkStart = FPlatform::GetTime();
 	Repaint();
 	return true;
 }
@@ -214,7 +214,7 @@ bool FTextBox::OnKeyboardType(const FInputState&, const FInputEvent& Event, cons
 	// Invoke event
 	InvokeEvent(m_TypeEvent, new FWidgetEvent_Input(Event));
 
-	m_CaretBlinkStart = FSystem::GetTime();
+	m_CaretBlinkStart = FPlatform::GetTime();
 
 	return true;
 }
@@ -308,20 +308,20 @@ bool FTextBox::OnKeyboardScanCode(const FInputState& InputState, const FInputEve
 			case F_INPUT_KEY_C:
 				if (InputState.IsDown(F_INPUT_KEY_LCTRL) || InputState.IsDown(F_INPUT_KEY_RCTRL))
 				{
-					FSystem::SetClipboardText(GetSelectedText());
+					FPlatform::SetClipboardText(GetSelectedText());
 				}
 				break;
 			case F_INPUT_KEY_X:
 				if (InputState.IsDown(F_INPUT_KEY_LCTRL) || InputState.IsDown(F_INPUT_KEY_RCTRL))
 				{
-					FSystem::SetClipboardText(GetSelectedText());
+					FPlatform::SetClipboardText(GetSelectedText());
 					EraseSelection();
 				}
 				break;
 			case F_INPUT_KEY_V:
 				if (InputState.IsDown(F_INPUT_KEY_LCTRL) || InputState.IsDown(F_INPUT_KEY_RCTRL))
 				{
-					InsertText(FSystem::GetClipboardText());
+					InsertText(FPlatform::GetClipboardText());
 				}
 				break;
 			default:
@@ -349,7 +349,7 @@ bool FTextBox::OnKeyboardScanCode(const FInputState& InputState, const FInputEve
 	// Repaint
 	Repaint();
 
-	m_CaretBlinkStart = FSystem::GetTime();
+	m_CaretBlinkStart = FPlatform::GetTime();
 
 	return true;
 }

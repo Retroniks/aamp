@@ -44,7 +44,7 @@ void FTimer::Start()
 	F_ASSERT(m_bStarted == false);
 
 	const FDuration Elapsed = m_StopTime - m_StartTime;
-	m_StartTime = FSystem::GetTime() - Elapsed;
+	m_StartTime = FPlatform::GetTime() - Elapsed;
 	m_bStarted = true;
 }
 
@@ -70,7 +70,7 @@ FDuration FTimer::Stop()
 {
 	if (m_bStarted)
 	{
-		m_StopTime = FSystem::GetTime();
+		m_StopTime = FPlatform::GetTime();
 		m_bStarted = false;
 	}
 
@@ -84,7 +84,7 @@ FDuration FTimer::Stop()
 FDuration FTimer::GetElapsed() const
 {
 	if (m_bStarted)
-		return FSystem::GetTime() - m_StartTime;
+		return FPlatform::GetTime() - m_StartTime;
 	else
 		return m_StopTime - m_StartTime;
 }

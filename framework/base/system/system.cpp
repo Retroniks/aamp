@@ -4,7 +4,6 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
-#include <ctime>
 #include <cstdio>
 #include <framework/base/io/filestream.h>
 #include <framework/base/container/path.h>
@@ -48,26 +47,23 @@ FSystem::FSystem()
 	// On the other hand line buffering makes no sense since almost all prints contain newlines so we might as well disable it
 	setvbuf(stdout, NULL, _IONBF, BUFSIZ);
 
-	// First attempt to initialize target platform
-	PlatformInitialize();
-
-	// Setup heap
-	NMemoryManager::Initialize();
+	// First attempt to initialize platform layer
+	FPlatform::Initialize();
 
 	// Alloc system info struct from heap so we can destruct in order
 	m_SystemInfo.Reset(new FSystemInfo);
 
 	// Get main thread handle
-	m_MainThreadId = GetCallingThreadId();
+	m_MainThreadId = FPlatform::GetCallingThreadId();
 
 	// Create mutex after system initialization
 	m_MessageMutex.Reset(new FMutex);
 
-	// Second attempt to initialize target platform, we can now do memory heap allocations
-	PlatformInitialize2();
+	// Second attempt to initialize platform layer, we can now do memory heap allocations
+	FPlatform::Initialize2(m_SystemInfo.GetPtr());
 
-	// Third attempt to initialize target platform
-	PlatformInitialize3();
+	// Third attempt to initialize platform layer
+	FPlatform::Initialize3();
 }
 
 // ----------------------------------------------------------------
@@ -82,11 +78,8 @@ FSystem::~FSystem()
 	m_SystemInfo.Reset();
 	m_Subsystems.ClearAndDeallocate();
 
-	NMemoryManager::DumpAllocations();
-	NMemoryManager::Finalize();
-
-	PlatformFinalize();
-	PlatformFinalize2();
+	FPlatform::Finalize();
+	FPlatform::Finalize2();
 }
 
 // ----------------------------------------------------------------
@@ -139,15 +132,6 @@ FSystem& FSystem::GetInstance()
 	return g_System;
 }
 
-// ----------------------------------------------------------------
-// Function:	GetLocalTime
-// Description:	N/A
-// ----------------------------------------------------------------
-int64 FSystem::GetLocalTime()
-{
-	return (int64)time(nullptr);
-}
-
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
@@ -157,7 +141,7 @@ int64 FSystem::GetLocalTime()
 void FSpinLock::Lock() const
 {
 	while (!TryLock())
-		FSystem::ThreadYield();
+		FPlatform::ThreadYield();
 }
 
 // ----------------------------------------------------------------

@@ -58,8 +58,8 @@ void FRandom::Seed(uint64 Seed)
 // ----------------------------------------------------------------
 void FRandom::SeedRandom()
 {
-	const uint64 Clock = FSystem::GetPerformanceCounter();
-	const uint64 ThreadId = uint64(FSystem::GetCallingThreadId());
+	const uint64 Clock = FPlatform::GetPerformanceCounter();
+	const uint64 ThreadId = uint64(FPlatform::GetCallingThreadId());
 
 	Initialize(Clock, ThreadId);
 }

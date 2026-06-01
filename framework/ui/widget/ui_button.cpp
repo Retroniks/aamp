@@ -83,7 +83,7 @@ void FButton::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCan
 	// Hint flash
 	{
 		const fp32 HintFlashTime = 0.5f;
-		const FDuration FlashTime = FSystem::GetTime() - m_FlashStartTime;
+		const FDuration FlashTime = FPlatform::GetTime() - m_FlashStartTime;
 
 		if (FlashTime < FDuration::FromSeconds(HintFlashTime))
 		{
@@ -217,7 +217,7 @@ void FButton::SetStatus(LStatus Status)
 // ----------------------------------------------------------------
 void FButton::BeginHintFlash()
 {
-	m_FlashStartTime = FSystem::GetTime();
+	m_FlashStartTime = FPlatform::GetTime();
 
 	Repaint();
 }

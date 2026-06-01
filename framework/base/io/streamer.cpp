@@ -313,7 +313,7 @@ void FStreamer::Wait(FStreamHandle Handle)
 			return;
 		}
 
-		FSystem::ThreadYield();
+		FPlatform::ThreadYield();
 	}
 }
 

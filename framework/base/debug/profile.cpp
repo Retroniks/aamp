@@ -34,12 +34,12 @@ static bool Compare(FScope* const& A, FScope* const& B, void* pContext)
 FProfileMeasureScope::FProfileMeasureScope(FScope* pScope)
 {
 	FProfiler::PushScope(pScope);
-	m_StartTime = FSystem::GetTime();
+	m_StartTime = FPlatform::GetTime();
 }
 
 FProfileMeasureScope::~FProfileMeasureScope()
 {
-	FProfiler::PopScope(FSystem::GetTime() - m_StartTime);
+	FProfiler::PopScope(FPlatform::GetTime() - m_StartTime);
 }
 
 // ----------------------------------------------------------------

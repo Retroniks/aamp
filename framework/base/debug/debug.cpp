@@ -21,7 +21,7 @@ void ClangAnalyzerNoReturn()
 // ----------------------------------------------------------------
 bool FAssertDebuggerPresent()
 {
-	return FSystem::IsDebuggerPresent();
+	return FPlatform::IsDebuggerPresent();
 }
 
 // ----------------------------------------------------------------

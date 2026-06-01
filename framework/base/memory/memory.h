@@ -6,7 +6,24 @@
 
 #pragma once
 
+#include <new>
 #include <framework/base/base.h>
+
+// Stack allocation
+#if defined F_COMPILER_CL
+#	define FAllocStack(Type, Num) (Type*)_alloca(Num * sizeof(Type))
+#	define FAllocStackAligned(Type, Num, Alignment) (Type*)(((pint)_alloca(Num * sizeof(Type) + Alignment - 1) + (Alignment - 1)) & ~(Alignment - 1))
+#else
+#	define FAllocStack(Type, Num) (Type*)__builtin_alloca(Num * sizeof(Type))
+#	define FAllocStackAligned(Type, Num, Alignment) (Type*)__builtin_alloca_with_align(Num * sizeof(Type), 8 * Alignment)
+#endif
+
+// Allow private constructors to be called by FPlacementNew
+#define F_ALLOW_PLACEMENT_NEW() \
+	template <typename T> friend T* FPlacementNew(void*) noexcept; \
+	template <typename T> friend T* FPlacementNew(void* pWhere, T&& DefaultValue) noexcept; \
+	template <typename T> friend T* FPlacementNew(void* pWhere, const T& DefaultValue) noexcept; \
+	template <typename T, typename... TArgs> friend T* FPlacementNew(void* pWhere, TArgs&&... Args) noexcept
 
 // ----------------------------------------------------------------
 // Function:	FMemory
@@ -62,3 +79,13 @@ F_INLINE void FMemory::FillAny(void* pDest, size_t Size, T Value)
 	while (pNext < pEnd)
 		*pNext++ = Value;
 }
+
+// ----------------------------------------------------------------
+// Struct:		FDefaultDeleter
+// Description:	Default deleter using operator delete
+// ----------------------------------------------------------------
+template <typename T>
+struct FDefaultDeleter
+{
+	static void Delete(const T* pPtr) { delete pPtr; }
+};

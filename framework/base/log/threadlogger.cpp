@@ -11,7 +11,7 @@
 // Function:	FThreadLogger
 // Description:	N/A
 // ----------------------------------------------------------------
-FThreadLogger::FThreadLogger(int Supress) : m_ThreadId(FSystem::GetCallingThreadId()), m_Supress(Supress)
+FThreadLogger::FThreadLogger(int Supress) : m_ThreadId(FPlatform::GetCallingThreadId()), m_Supress(Supress)
 {
 }
 
@@ -32,7 +32,7 @@ void FThreadLogger::Clear()
 // ----------------------------------------------------------------
 bool FThreadLogger::OnInfo(const char* pMessage)
 {
-	if (FSystem::GetCallingThreadId() == m_ThreadId)
+	if (FPlatform::GetCallingThreadId() == m_ThreadId)
 	{
 		m_Log += pMessage;
 		return (m_Supress & SUPRESS_INFO) == 0;
@@ -47,7 +47,7 @@ bool FThreadLogger::OnInfo(const char* pMessage)
 // ----------------------------------------------------------------
 bool FThreadLogger::OnWarning(const char* pMessage)
 {
-	if (FSystem::GetCallingThreadId() == m_ThreadId)
+	if (FPlatform::GetCallingThreadId() == m_ThreadId)
 	{
 		m_Log += pMessage;
 		m_Warnings.PushBack(pMessage);
@@ -63,7 +63,7 @@ bool FThreadLogger::OnWarning(const char* pMessage)
 // ----------------------------------------------------------------
 bool FThreadLogger::OnError(const char* pMessage)
 {
-	if (FSystem::GetCallingThreadId() == m_ThreadId)
+	if (FPlatform::GetCallingThreadId() == m_ThreadId)
 	{
 		m_Log += pMessage;
 		m_Errors.PushBack(pMessage);

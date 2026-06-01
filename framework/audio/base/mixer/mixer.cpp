@@ -93,10 +93,10 @@ void FAudioMixer::UpdateSampleClock(uint nFrames)
 {
 	const uint64 SampleClock = m_SampleClock.load(std::memory_order_relaxed);
 	const uint64 TickedSampleClock = SampleClock + nFrames;
-	const uint64 ContinuousSampleClock = m_MixInfo.m_SampleRate * (FSystem::GetPerformanceCounter() - m_SampleClockCounterStart.load(std::memory_order_relaxed)) / FSystem::GetPerformanceFrequency();
+	const uint64 ContinuousSampleClock = m_MixInfo.m_SampleRate * (FPlatform::GetPerformanceCounter() - m_SampleClockCounterStart.load(std::memory_order_relaxed)) / FPlatform::GetPerformanceFrequency();
 
 	if (m_SampleClockCounterStart.load(std::memory_order_relaxed) == 0 || ContinuousSampleClock > TickedSampleClock)
-		m_SampleClockCounterStart.store(FSystem::GetPerformanceCounter() - FSystem::GetPerformanceFrequency() * SampleClock / m_MixInfo.m_SampleRate, std::memory_order_relaxed);
+		m_SampleClockCounterStart.store(FPlatform::GetPerformanceCounter() - FPlatform::GetPerformanceFrequency() * SampleClock / m_MixInfo.m_SampleRate, std::memory_order_relaxed);
 
 	m_SampleClock.store(TickedSampleClock, std::memory_order_relaxed);
 }
@@ -117,7 +117,7 @@ void FAudioMixer::ResetSampleClock()
 uint64 FAudioMixer::GetSampleClock() const
 {
 	const uint64 SampleClock = m_SampleClock.load(std::memory_order_relaxed);
-	const uint64 ContinuousSampleClock = m_MixInfo.m_SampleRate * (FSystem::GetPerformanceCounter() - m_SampleClockCounterStart.load(std::memory_order_relaxed)) / FSystem::GetPerformanceFrequency();
+	const uint64 ContinuousSampleClock = m_MixInfo.m_SampleRate * (FPlatform::GetPerformanceCounter() - m_SampleClockCounterStart.load(std::memory_order_relaxed)) / FPlatform::GetPerformanceFrequency();
 
 	if (m_SampleClockCounterStart.load(std::memory_order_relaxed) == 0 || ContinuousSampleClock > SampleClock)
 		return SampleClock;

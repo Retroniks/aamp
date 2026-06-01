@@ -6,7 +6,7 @@
 
 #include <framework/base/random/random.h>
 #include <framework/base/container/path.h>
-#include <framework/base/system/filesystem.h>
+#include <framework/base/platform/filesystem.h>
 #include <framework/base/types/guid.h>
 #include "unittest.h"
 

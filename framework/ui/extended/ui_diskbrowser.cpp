@@ -4,7 +4,7 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/system/filesystem.h>
+#include <framework/base/platform/filesystem.h>
 #include <framework/base/container/propertyutil.h>
 #include <framework/base/concurrency/threadpool.h>
 #include <framework/input/inputdrv.h>

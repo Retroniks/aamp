@@ -438,7 +438,7 @@ bool FPropertyWidgetTextBox::Event_TextBoxType(FUserInterface* pUI, const FShare
 	if (!m_bExpandedView && bExpand)
 	{
 		m_bExpandedView = true;
-		m_ExpandStartTime = FSystem::GetTime();
+		m_ExpandStartTime = FPlatform::GetTime();
 		Rearrange();
 	}
 
@@ -455,7 +455,7 @@ bool FPropertyWidgetTextBox::Event_TextBoxFocus(FUserInterface*, const FSharedPt
 	if (m_TextBox->GetTextClippedLastPaint())
 	{
 		m_bExpandedView = true;
-		m_ExpandStartTime = FSystem::GetTime();
+		m_ExpandStartTime = FPlatform::GetTime();
 		Rearrange();
 	}
 	return true;
@@ -471,7 +471,7 @@ bool FPropertyWidgetTextBox::Event_TextBoxFocusLost(FUserInterface*, const FShar
 	if (m_bExpandedView)
 	{
 		m_bExpandedView = false;
-		m_ExpandStartTime = FSystem::GetTime();
+		m_ExpandStartTime = FPlatform::GetTime();
 		Rearrange();
 	}
 	return true;
@@ -483,7 +483,7 @@ bool FPropertyWidgetTextBox::Event_TextBoxFocusLost(FUserInterface*, const FShar
 // ----------------------------------------------------------------
 bool FPropertyWidgetTextBox::GetExpandedView(FDuration& rTimeSinceExpand) const
 {
-	rTimeSinceExpand = FSystem::GetTime() - m_ExpandStartTime;
+	rTimeSinceExpand = FPlatform::GetTime() - m_ExpandStartTime;
 	return m_bExpandedView;
 }
 

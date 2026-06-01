@@ -33,7 +33,7 @@ void FLayer::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanv
 
 	if (bAnimateEnabled && Style.m_Animation.IsSet(FStyle::ANIMATION_FADE))
 	{
-		const FDuration TimeSinceOpen = FSystem::GetTime() - m_AddedTime;
+		const FDuration TimeSinceOpen = FPlatform::GetTime() - m_AddedTime;
 		if (TimeSinceOpen < FDuration::FromSeconds(Style.m_AnimDuration) && pStyleSheet->GetFlagField().IsSet(F_UI_STYLEFLAG_ANIMATE))
 		{
 			Color.SetAlphaF32((fp32)TimeSinceOpen.ToSeconds() / Style.m_AnimDuration);
@@ -101,7 +101,7 @@ bool FLayer::AnimateAndAlignRect(const FStyleSheet* pStyleSheet, FCanvasRect& La
 	const bool bAnimateEnabled = m_LayerFlags.IsSet(FLAG_ANIMATE) && pStyleSheet->GetFlagField().IsSet(F_UI_STYLEFLAG_ANIMATE);
 	if (bAnimateEnabled && Style.m_Animation.IsAnySet(FStyle::ANIMATION_WIDTH | FStyle::ANIMATION_HEIGHT))
 	{
-		const FDuration TimeSinceOpen = FSystem::GetTime() - m_AddedTime;
+		const FDuration TimeSinceOpen = FPlatform::GetTime() - m_AddedTime;
 		AnimTime = FMath::SinStep(0.0f, Style.m_AnimDuration, (fp32)TimeSinceOpen.ToSeconds());
 
 		if (Style.m_Animation.IsSet(FStyle::ANIMATION_WIDTH))
@@ -195,7 +195,7 @@ FSharedPtr<FLayer> FLayerLayout::AddLayer(const FSharedPtr<FWidget>& Widget, con
 	Layer->m_LayerSizeRule = SizeRule;
 	Layer->m_LayerFlags = FLayer::LLayerFlags(LayerFlags);
 	Layer->m_AlignRelative = AlignRelative;
-	Layer->m_AddedTime = FSystem::GetTime();
+	Layer->m_AddedTime = FPlatform::GetTime();
 	Layer->m_FocusBeforeOpen = GetUserInterface()->GetFocusedWidget();
 
 	m_Layers.PushBack(Layer);

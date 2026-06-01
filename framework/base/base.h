@@ -52,7 +52,7 @@
 #include "cpu/datatypes.h"
 #include "cpu/cpu.h"
 #include "debug/debug.h"
-#include "memory/memorymanager.h"
+#include "memory/memory.h"
 #include "globalfunctions.h"
 #include "log/log.h"
 

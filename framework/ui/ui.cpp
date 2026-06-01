@@ -48,7 +48,7 @@ public:
 // ----------------------------------------------------------------
 FUserInterface::FUserInterface() : m_ThreadPool("UI Event", UI_THREAD_POOL_SIZE)
 {
-	m_ThreadId = FSystem::GetCallingThreadId();
+	m_ThreadId = FPlatform::GetCallingThreadId();
 	m_DirtyRectFrameCounter = 0;
 	m_RequestedCursor = FSystemCursor::DEFAULT;
 
@@ -331,7 +331,7 @@ bool FUserInterface::HandleWidgetEvent(FWidgetEventDelegate* pEventDelegate, con
 
 			return true;
 		}
-		else if (FSystem::GetCallingThreadId() != m_ThreadId)
+		else if (FPlatform::GetCallingThreadId() != m_ThreadId)
 		{
 			F_CRITICAL_SECTION_SCOPE(m_QueuedWidgetEventsMutex);
 
@@ -980,7 +980,7 @@ void FUserInterface::SetRootWidget(const FSharedPtr<FCompoundWidget>& Widget)
 void FUserInterface::SetFocusedWidget(const FSharedPtr<FWidget>& Widget)
 {
 	// If called from some other thread then queue for next Update
-	if (FSystem::GetCallingThreadId() != m_ThreadId)
+	if (FPlatform::GetCallingThreadId() != m_ThreadId)
 	{
 		m_PendingFocusedWidget = Widget;
 		return;

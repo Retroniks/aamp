@@ -5,7 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <SDL3/SDL.h>
-#include <framework/base/system/filesystem.h>
+#include <framework/base/platform/filesystem.h>
 #include <framework/graphics/gpu/gpu_context.h>
 #include "window_sdl.h"
 
