@@ -83,11 +83,16 @@ void FMenu::Open(const FSharedPtr<FLayerLayout>& LayerLayout, const FSharedPtr<F
 bool FMenu::Close()
 {
 	FSharedPtr<FLayerLayout> LayerLayout = m_LayerLayout.Lock();
-	if (LayerLayout && LayerLayout->IsLastLayer(m_Layer.Lock()))
+	FSharedPtr<FLayer> Layer = m_Layer.Lock();
+
+	if (LayerLayout && LayerLayout->IsLastLayer(Layer))
 	{
-		F_VERIFY(LayerLayout->RemoveLayer(m_Layer.Lock()));
+		// Reset before RemoveLayer to prevent reentrant Close() calls via OnChildFocusLost
 		m_LayerLayout.Reset();
 		m_Layer.Reset();
+
+		F_VERIFY(LayerLayout->RemoveLayer(Layer));
+		Layer.Reset();
 
 		// Set focus to event receiver
 		auto EventReceiver = m_EventReceiver.Lock();
