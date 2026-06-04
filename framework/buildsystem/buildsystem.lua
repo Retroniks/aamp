@@ -59,12 +59,25 @@ local function MakeIntermediateOutput(path)
 end
 
 -- -----------------------------------------------------------------
+-- Function:	HashSettings
+-- Description: Returns a hash of all defines in a settings object
+-- -----------------------------------------------------------------
+local function HashSettings(settings)
+	local defines = {}
+	for _,v in ipairs(settings.cc.defines) do
+		table.insert(defines, v)
+	end
+	table.sort(defines)
+	return Hash(table.concat(defines, ""))
+end
+
+-- -----------------------------------------------------------------
 -- Function:	IntermediateOutputObj
 -- Description: N/A
 -- -----------------------------------------------------------------
-local function IntermediateOutputObj(target, config)
+local function IntermediateOutputObj(target, config, context_hash)
 	return function(settings, input)
-		return PathJoin(PathJoin(config.output_directory, "obj"), MakeIntermediateOutput(input))
+		return PathJoin(PathJoin(config.output_directory, "obj/" .. context_hash), MakeIntermediateOutput(input))
 	end
 end
 
@@ -72,9 +85,9 @@ end
 -- Function:	IntermediateOutputLib
 -- Description: N/A
 -- -----------------------------------------------------------------
-local function IntermediateOutputLib(target, config)
+local function IntermediateOutputLib(target, config, context_hash)
 	return function(settings, input)
-		return PathJoin(PathJoin(config.output_directory, "lib"), MakeIntermediateOutput(input))
+		return PathJoin(PathJoin(config.output_directory, "lib/" .. context_hash), MakeIntermediateOutput(input))
 	end
 end
 
@@ -511,32 +524,40 @@ function BuildSystem:BuildUnits()
 		end
 
 		-- Gather all units to build including dependencies
-		local unit_to_build = {}
-		local unit_info_string = ""
+		local unit_names = ""
+		local units_to_build = {}
 		for i,path in ipairs(input_unit_array) do
-			unit_to_build[path] = self.units[path]
+			units_to_build[path] = self.units[path]
 			local dep_array = self:BuildDependencyArray(self.units[path], target)
 			for _,dep_path in ipairs(dep_array) do
-				unit_to_build[dep_path] = self.units[dep_path]
+				units_to_build[dep_path] = self.units[dep_path]
 			end
 
-			unit_info_string = unit_info_string .. PathFilename(path)
+			unit_names = unit_names .. PathFilename(path)
 			if i < #input_unit_array then
-				unit_info_string = unit_info_string .. ", "
+				unit_names = unit_names .. ", "
 			end
 		end
 
+		-- Sort paths for determinism
+		local unit_paths_sorted = {}
+		for path,_ in pairs(units_to_build) do
+			table.insert(unit_paths_sorted, path)
+		end
+		table.sort(unit_paths_sorted)
+
 		-- Print build information
 		print(string.format("buildsystem: building units '%s' and %d deps using target='%s', config='%s', option='%s'",
-			unit_info_string,
-			table.size(unit_to_build) - #input_unit_array,
+			unit_names,
+			table.size(units_to_build) - #input_unit_array,
 			target.name,
 			table.concat(input_config_array, ", "),
-			target:GetEnabledOptionsString()))
+			target:GetEnabledOptionsString())
+		)
 
 		-- Initialize units
-		for path,unit in pairs(unit_to_build) do
-			unit:Init()
+		for _,path in ipairs(unit_paths_sorted) do
+			units_to_build[path]:Init()
 		end
 
 		-- Build configs
@@ -551,12 +572,21 @@ function BuildSystem:BuildUnits()
 				hook.Execute(config, target)
 			end
 
+			-- Patch global
+			for _,global_path in ipairs(unit_paths_sorted) do
+				units_to_build[global_path]:PatchGlobal(config.settings, target, config)
+			end
+
+			-- Hash global settings
+			local settings_hash = HashSettings(config.settings)
+
 			-- Patch and build units
-			for path,unit in pairs(unit_to_build) do
+			for _,path in ipairs(unit_paths_sorted) do
+				local unit = units_to_build[path]
 				if unit:IncludeInTarget(target) and unit:IncludeInConfig(config) then
 					local settings = config.settings:Copy()
-					settings.cc.Output = IntermediateOutputObj(target, config)
-					settings.lib.Output = IntermediateOutputLib(target, config)
+					settings.cc.Output = IntermediateOutputObj(target, config, settings_hash)
+					settings.lib.Output = IntermediateOutputLib(target, config, settings_hash)
 					settings.link.Output = IntermediateOutputExe(target, config)
 					settings.dll.Output = IntermediateOutputExe(target, config)
 					settings.config_ext = target.settings.config_ext .. config.settings.config_ext
@@ -569,11 +599,6 @@ function BuildSystem:BuildUnits()
 
 					unit:Patch(settings, target, config)
 					unit:PatchLocal(settings, target, config)
-
-					for global_path,global_unit in pairs(unit_to_build) do
-						global_unit:PatchGlobal(settings, target, config)
-					end
-
 					unit:Build(settings)
 				end
 			end
@@ -656,16 +681,31 @@ function BuildSystem:GatherBuildInfo(target, config, gather_build_commands)
 	end
 
 	-- Initialize units
-	for path,unit in pairs(self.units) do
-		unit:Init()
+	local unit_paths_sorted = {}
+	for path,_ in pairs(self.units) do
+		table.insert(unit_paths_sorted, path)
+	end
+	table.sort(unit_paths_sorted)
+
+	for _,path in ipairs(unit_paths_sorted) do
+		self.units[path]:Init()
 	end
 
+	-- Patch global
+	for _,global_path in ipairs(unit_paths_sorted) do
+		self.units[global_path]:PatchGlobal(config.settings, target, config)
+	end
+
+	-- Hash global settings
+	local settings_hash = HashSettings(config.settings)
+
 	-- Patch units
-	for path,unit in pairs(self.units) do
+	for _,path in ipairs(unit_paths_sorted) do
+		local unit = self.units[path]
 		if unit:IncludeInTarget(target) and unit:IncludeInConfig(config) then
 			local settings = config.settings:Copy()
-			settings.cc.Output = IntermediateOutputObj(target, config)
-			settings.lib.Output = IntermediateOutputLib(target, config)
+			settings.cc.Output = IntermediateOutputObj(target, config, settings_hash)
+			settings.lib.Output = IntermediateOutputLib(target, config, settings_hash)
 			settings.link.Output = IntermediateOutputExe(target, config)
 			settings.dll.Output = IntermediateOutputExe(target, config)
 			settings.config_ext = target.settings.config_ext .. config.settings.config_ext
@@ -678,10 +718,6 @@ function BuildSystem:GatherBuildInfo(target, config, gather_build_commands)
 
 			unit:Patch(settings, target, config)
 			unit:PatchLocal(settings, target, config)
-
-			for global_path,global_unit in pairs(self.units) do
-				global_unit:PatchGlobal(settings, target, config)
-			end
 
 			-- Gather build commands
 			if gather_build_commands then
