@@ -1,0 +1,342 @@
+// ----------------------------------------------------------------
+// File: virtualfilesystem.cpp
+//
+// Copyright (C) Marcus Buretorp
+// ----------------------------------------------------------------
+
+#include <framework/base/platform/filesystem.h>
+#include <framework/base/platform/platform.h>
+#include <framework/base/container/array.h>
+#include <framework/base/container/stringtools.h>
+#include "virtualfilesystem.h"
+#include "filestream.h"
+#include "mount.h"
+
+// ----------------------------------------------------------------
+// Struct:		LMountEntry
+// Description:	A backend mounted under a virtual drive
+// ----------------------------------------------------------------
+struct LMountEntry
+{
+	// Empty for the default drive
+	FString m_Drive;
+	// Implementation
+	FUniquePtr<FMount> m_Mount;
+};
+
+// ----------------------------------------------------------------
+// Function:	GetMounts
+// Description:	Returns the static mount table
+// ----------------------------------------------------------------
+static FArray<LMountEntry>& GetMounts()
+{
+	static FArray<LMountEntry> s_Mounts;
+	return s_Mounts;
+}
+
+// ----------------------------------------------------------------
+// Function:	NormalizeDrive
+// Description:	Strips a trailing colon or slash from a drive name
+// ----------------------------------------------------------------
+static FString NormalizeDrive(const FString& Drive)
+{
+	FString Result = Drive;
+	while (Result.IsNonEmpty() && (Result.GetLast() == ':' || Result.GetLast() == '/'))
+		Result.PopBack();
+
+	return Result;
+}
+
+// ----------------------------------------------------------------
+// Function:	SplitDrive
+// Description:	Splits a virtual path into a drive and a mount-relative
+//				remainder. Returns false if there is no drive prefix
+// ----------------------------------------------------------------
+static bool SplitDrive(const FString& Path, FString& rDrive, FPath& rRest)
+{
+	int iSlash = Path.Find('/');
+	const int iBackslash = Path.Find('\\');
+	if (iBackslash != F_STRING_INVALID_POSITION && (iSlash == F_STRING_INVALID_POSITION || iBackslash < iSlash))
+		iSlash = iBackslash;
+
+	const int iColon = Path.Find(':');
+
+	// A drive is at least two characters to avoid colliding with OS drive letters (C:)
+	if (iColon < 2 || (iSlash != F_STRING_INVALID_POSITION && iSlash < iColon))
+		return false;
+
+	rDrive = Path.GetSubstring(0, iColon);
+
+	FString Remainder = Path.GetSubstring(iColon + 1);
+	if (Remainder.IsNonEmpty() && (Remainder[0] == '/' || Remainder[0] == '\\'))
+		Remainder.RemoveAt(0);
+
+	rRest = FPath::ConstructFilename(Remainder);
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Mount
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FVirtualFileSystem::Mount(const FString& Drive, FUniquePtr<FMount> Mount)
+{
+	if (!Mount.IsValid())
+		return false;
+
+	LMountEntry Entry;
+	Entry.m_Drive = NormalizeDrive(Drive);
+	Entry.m_Mount = FMove(Mount);
+	GetMounts().PushBack(FMove(Entry));
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Mount
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FVirtualFileSystem::Mount(const FString& Drive, const FPath& Directory, bool bWritable)
+{
+	return Mount(Drive, FUniquePtr<FMount>(new FDirectoryMount(Directory, bWritable)));
+}
+
+// ----------------------------------------------------------------
+// Function:	MountArchive
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FVirtualFileSystem::MountArchive(const FString& Drive, const FString& ArchiveFilename)
+{
+	FUniquePtr<FArchiveMount> Archive(new FArchiveMount);
+	if (!Archive->Open(ArchiveFilename))
+		return false;
+
+	return Mount(Drive, FUniquePtr<FMount>(Archive.Release()));
+}
+
+// ----------------------------------------------------------------
+// Function:	MountSave
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FVirtualFileSystem::MountSave(const FString& Organization, const FString& AppName)
+{
+	const FPath SaveDirectory = FPlatform::GetUserPreferenceDirectory(Organization, AppName);
+	if (!SaveDirectory.CreateDirectoriesOnDisk())
+		return false;
+
+	return Mount("save", SaveDirectory, true);
+}
+
+// ----------------------------------------------------------------
+// Function:	Unmount
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FVirtualFileSystem::Unmount(const FString& Drive)
+{
+	const FString DriveName = NormalizeDrive(Drive);
+
+	FArray<LMountEntry>& rMounts = GetMounts();
+	bool bRemoved = false;
+
+	for (int i = rMounts.GetNum() - 1; i >= 0; i--)
+	{
+		if (rMounts[i].m_Drive == DriveName)
+		{
+			rMounts.RemoveAt(i);
+			bRemoved = true;
+		}
+	}
+
+	return bRemoved;
+}
+
+// ----------------------------------------------------------------
+// Function:	UnmountAll
+// Description:	N/A
+// ----------------------------------------------------------------
+void FVirtualFileSystem::UnmountAll()
+{
+	GetMounts().Clear();
+}
+
+// ----------------------------------------------------------------
+// Function:	Open
+// Description:	N/A
+// ----------------------------------------------------------------
+FUniquePtr<FReader> FVirtualFileSystem::Open(const FString& VirtualPath)
+{
+	const FPath FilePath = FPath::ConstructFilename(VirtualPath);
+
+	// Real OS path: open directly from disk
+	if (FilePath.IsAbsolute())
+	{
+		FUniquePtr<FReader> Reader(new FBlockFileReader(FilePath));
+		if (Reader->IsReady())
+			return Reader;
+
+		return nullptr;
+	}
+
+	FString Drive;
+	FPath Rest;
+
+	const bool bHasDrive = SplitDrive(VirtualPath, Drive, Rest);
+	if (!bHasDrive)
+		Rest = FilePath;
+
+	// Walk mounts newest-first so the last-mounted source wins
+	FArray<LMountEntry>& rMounts = GetMounts();
+	for (int i = rMounts.GetNum() - 1; i >= 0; i--)
+	{
+		LMountEntry& rEntry = rMounts[i];
+		if (rEntry.m_Drive != Drive)
+			continue;
+
+		FUniquePtr<FReader> Reader = rEntry.m_Mount->Open(Rest);
+		if (Reader.IsValid())
+			return Reader;
+	}
+
+	// Disk fallback for drive-less paths only
+	if (!bHasDrive)
+	{
+		FUniquePtr<FReader> Reader(new FBlockFileReader(FilePath));
+		if (Reader->IsReady())
+			return Reader;
+	}
+
+	return nullptr;
+}
+
+// ----------------------------------------------------------------
+// Function:	OpenWrite
+// Description:	N/A
+// ----------------------------------------------------------------
+FUniquePtr<FWriter> FVirtualFileSystem::OpenWrite(const FString& VirtualPath)
+{
+	const FPath FilePath = FPath::ConstructFilename(VirtualPath);
+
+	// Real OS path: write directly to disk
+	if (FilePath.IsAbsolute())
+	{
+		FUniquePtr<FWriter> Writer(new FBlockFileWriter(FilePath));
+		if (Writer->IsReady())
+			return Writer;
+
+		return nullptr;
+	}
+
+	FString Drive;
+	FPath Rest;
+	const bool bHasDrive = SplitDrive(VirtualPath, Drive, Rest);
+	if (!bHasDrive)
+		Rest = FilePath;
+
+	FArray<LMountEntry>& rMounts = GetMounts();
+	for (int i = rMounts.GetNum() - 1; i >= 0; i--)
+	{
+		LMountEntry& rEntry = rMounts[i];
+		if (rEntry.m_Drive != Drive || !rEntry.m_Mount->IsWritable())
+			continue;
+
+		FUniquePtr<FWriter> Writer = rEntry.m_Mount->OpenWrite(Rest);
+		if (Writer.IsValid())
+			return Writer;
+	}
+
+	// Disk fallback for drive-less paths only
+	if (!bHasDrive)
+	{
+		FUniquePtr<FWriter> Writer(new FBlockFileWriter(FilePath));
+		if (Writer->IsReady())
+			return Writer;
+	}
+
+	return nullptr;
+}
+
+// ----------------------------------------------------------------
+// Function:	Exists
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FVirtualFileSystem::Exists(const FString& VirtualPath)
+{
+	const FPath FilePath = FPath::ConstructFilename(VirtualPath);
+
+	if (FilePath.IsAbsolute())
+		return FFileSystem::FileExist(FilePath);
+
+	FString Drive;
+	FPath Rest;
+	const bool bHasDrive = SplitDrive(VirtualPath, Drive, Rest);
+	if (!bHasDrive)
+		Rest = FilePath;
+
+	FArray<LMountEntry>& rMounts = GetMounts();
+	for (int i = rMounts.GetNum() - 1; i >= 0; i--)
+	{
+		const LMountEntry& rEntry = rMounts[i];
+		if (rEntry.m_Drive != Drive)
+			continue;
+
+		if (rEntry.m_Mount->Exists(Rest))
+			return true;
+	}
+
+	if (!bHasDrive && FFileSystem::FileExist(FilePath))
+		return true;
+
+	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	Collect
+// Description:	N/A
+// ----------------------------------------------------------------
+FUniqueArray<FString> FVirtualFileSystem::Collect(const FString& Pattern)
+{
+	FUniqueArray<FString> Files;
+
+	const FPath PatternPath = FPath::ConstructAuto(Pattern);
+	if (PatternPath.IsAbsolute())
+	{
+		// Absolute path
+		FFileCollector Collector;
+		FPath AbsoluteDirectory = PatternPath;
+		AbsoluteDirectory.StripFilename();
+		Collector.Collect(AbsoluteDirectory, PatternPath.GetFilename(), true, true);
+
+		const int nFiles = Collector.GetNum();
+		for (int i = 0; i < nFiles; i++)
+			Files.Insert(Collector.GetFile(i));
+
+		return Files;
+	}
+
+	FString Drive;
+	FPath RestPattern;
+	const bool bHasDrive = SplitDrive(Pattern, Drive, RestPattern);
+	const FString MountPattern = bHasDrive ? RestPattern.GetPosixString() : Pattern;
+
+	FArray<LMountEntry>& rMounts = GetMounts();
+	for (int i = 0; i < rMounts.GetNum(); i++)
+	{
+		const LMountEntry& rEntry = rMounts[i];
+		if (rEntry.m_Drive != Drive)
+			continue;
+
+		FUniqueArray<FString> MountFiles;
+		rEntry.m_Mount->Collect(MountPattern, MountFiles);
+
+		// Re-prefix with the drive so returned paths round-trip back into Open
+		for (const FString& rName : MountFiles)
+		{
+			if (bHasDrive)
+				Files.Insert(FStringFormat("%s:/%s", Drive.GetPtr(), rName.GetPtr()));
+			else
+				Files.Insert(rName);
+		}
+	}
+
+	return Files;
+}

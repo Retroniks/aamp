@@ -6,6 +6,7 @@
 
 #include <framework/base/base.h>
 #include <framework/base/io/filestream.h>
+#include <framework/base/io/virtualfilesystem.h>
 #include <framework/base/text/scanner_ini.h>
 #include "propertyutil.h"
 #include "propertymap.h"
@@ -128,7 +129,7 @@ void FPropertyUtil::ConvertHashToStringKey(const FPropertyMapHashKey& In, FPrope
 // ----------------------------------------------------------------
 bool FPropertyUtil::ParseINI(const FString& Filename, FPropertyMapStringKey& rProperties)
 {
-	auto Reader = g_LayeredFileSystem.Open(Filename);
+	auto Reader = FVirtualFileSystem::Open(Filename);
 	if (!Reader)
 		return false;
 

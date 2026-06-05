@@ -12,7 +12,7 @@
 #include <framework/base/math/vectormath.h>
 #include <framework/base/cpu/cpu.h>
 #include <framework/base/system/system.h>
-#include <framework/base/io/layeredfilesystem.h>
+#include <framework/base/io/virtualfilesystem.h>
 #include <framework/app/application.h>
 #include <framework/app/window.h>
 #include <framework/graphics/gpu/gpu_attribute.h>
@@ -257,7 +257,7 @@ public:
 
 		// Load font
 		FSharedPtr<FTypeFace> TypeFace = FClassFactory::Create<FTypeFace>();
-		if (!TypeFace->Load(g_LayeredFileSystem.Open("font.ttf")))
+		if (!TypeFace->Load(FVirtualFileSystem::Open("font.ttf")))
 			return 1;
 
 		m_Font = TypeFace->GetFont(25);

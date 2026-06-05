@@ -7,7 +7,7 @@
 #include <sdk/stb_image/stb_image.h>
 #include <sdk/stb_image/stb_image_write.h>
 #include <framework/base/hash/hash.h>
-#include <framework/base/io/layeredfilesystem.h>
+#include <framework/base/io/virtualfilesystem.h>
 #include <framework/base/memory/memory.h>
 #include <framework/base/container/string.h>
 #include <framework/base/types/color.h>
@@ -159,7 +159,7 @@ bool FBitmap::Read(FReader& rStream)
 // ----------------------------------------------------------------
 bool FBitmap::Read(const FString& Filename)
 {
-	auto Reader = g_LayeredFileSystem.Open(Filename);
+	auto Reader = FVirtualFileSystem::Open(Filename);
 	if (!Reader)
 		return false;
 

@@ -4,7 +4,7 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/io/layeredfilesystem.h>
+#include <framework/base/io/virtualfilesystem.h>
 
 // ----------------------------------------------------------------
 // Function:	ParseText
@@ -13,7 +13,7 @@
 template <typename T>
 bool FPropertyUtil::ParseText(const FString& Filename, FPropertyMap<T>& rPropertyMap, LLoadContext* pContext)
 {
-	auto Reader = g_LayeredFileSystem.Open(Filename);
+	auto Reader = FVirtualFileSystem::Open(Filename);
 	if (!Reader)
 		return false;
 

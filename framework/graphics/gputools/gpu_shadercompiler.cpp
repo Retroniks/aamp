@@ -6,6 +6,7 @@
 
 #include <framework/base/container/propertymap.h>
 #include <framework/base/container/propertyutil.h>
+#include <framework/base/io/virtualfilesystem.h>
 #include "gpu_shadercompiler.h"
 
 // ----------------------------------------------------------------
@@ -125,7 +126,7 @@ bool FGpuShaderCompiler::CompileSource(const FGpuShaderSource& Source, const FAr
 bool FGpuShaderCompiler::CompileDirectory(const FString& Path, const FArray<FGpuShaderFormat>& Formats, FArray<FGpuShaderBinary>& rShaderBinaries)
 {
 	const auto CollectPath = FPath::ConstructDirectory(Path) + FPath::ConstructFilename("*.fshader");
-	const auto Files = g_LayeredFileSystem.Collect(CollectPath);
+	const auto Files = FVirtualFileSystem::Collect(CollectPath);
 
 	rShaderBinaries.Reserve(Files.GetNum());
 
@@ -171,7 +172,7 @@ bool FGpuShaderCompiler::ResolveIncludes(const FString& Filename, FString& rShad
 		rShaderSource.RemoveRange(iIncludeDirective, iNewLine);
 
 		// Read include source
-		auto Reader = g_LayeredFileSystem.Open(IncludePath);
+		auto Reader = FVirtualFileSystem::Open(IncludePath);
 		if (!Reader)
 		{
 			FLog::Error("[FGpuShaderCompiler] Include file '%s' in '%s' not found.", IncludePath.GetPtr(), Filename.GetPtr());

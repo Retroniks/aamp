@@ -1,0 +1,434 @@
+// ----------------------------------------------------------------
+// File: unittest_virtualfs.cpp
+//
+// Copyright (C) Marcus Buretorp
+// ----------------------------------------------------------------
+
+#include <framework/base/types/guid.h>
+#include <framework/base/platform/filesystem.h>
+#include <framework/base/platform/platform.h>
+#include <framework/base/container/stringtools.h>
+#include <framework/base/io/virtualfilesystem.h>
+#include <framework/base/io/mount.h>
+#include <framework/base/io/archive.h>
+#include <framework/base/io/filestream.h>
+#include <framework/base/io/memorystream.h>
+#include "unittest.h"
+
+// ----------------------------------------------------------------
+// Function:	WriteDiskFile
+// Description:	Helper to write a small text file to disk
+// ----------------------------------------------------------------
+static bool WriteDiskFile(const FString& Path, const FString& Contents)
+{
+	const FFileHandle hFile = FFileSystem::FileOpen(Path, FFileSystem::LOpenMode::WRITE);
+	if (hFile == F_FILE_INVALID_HANDLE)
+		return false;
+
+	FFileSystem::FileWrite(hFile, Contents.GetPtr(), Contents.GetLength());
+	FFileSystem::FileClose(hFile);
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	ReaderEquals
+// Description:	Helper that reads a whole reader and compares the bytes
+// ----------------------------------------------------------------
+static bool ReaderEquals(FReader* pReader, const FString& Expected)
+{
+	if (pReader == nullptr || !pReader->IsReady())
+		return false;
+
+	const fint Size = pReader->GetSize();
+	if (int(Size) != Expected.GetLength())
+		return false;
+
+	FArray<char> Buffer;
+	Buffer.Expand(int(Size));
+	if (pReader->Read(Buffer.GetPtr(), Size) != Size)
+		return false;
+
+	const FString Actual(Buffer.GetPtr(), int(Size));
+	return Actual == Expected;
+}
+
+// ----------------------------------------------------------------
+// Function:	FUnitTest_VFS_DefaultDriveAndDisk
+// Description:	N/A
+// ----------------------------------------------------------------
+static int FUnitTest_VFS_DefaultDriveAndDisk()
+{
+	FVirtualFileSystem::UnmountAll();
+
+	FGuid64 Guid;
+	Guid.Generate();
+	const FString DirName = Guid.GetStringValue();
+	if (!FFileSystem::DirectoryCreate(DirName))
+		return __LINE__;
+
+	const FString FilePath = DirName + "/hello.txt";
+	const FString Contents = "default-drive";
+	if (!WriteDiskFile(FilePath, Contents))
+		return __LINE__;
+
+	FVirtualFileSystem::Mount("", FPath::ConstructDirectory(DirName));
+
+	auto Reader = FVirtualFileSystem::Open("hello.txt");
+	if (!ReaderEquals(Reader.GetPtr(), Contents))
+		return __LINE__;
+
+	if (FVirtualFileSystem::Open("does-not-exist.bin").IsValid())
+		return __LINE__;
+	if (!FVirtualFileSystem::Exists("hello.txt"))
+		return __LINE__;
+
+	FVirtualFileSystem::UnmountAll();
+	FFileSystem::FileDelete(FilePath);
+	FFileSystem::DirectoryDelete(DirName);
+	return 0;
+}
+F_UNITTEST_REGISTER("VFS_DefaultDriveAndDisk", FUnitTest_VFS_DefaultDriveAndDisk);
+
+// ----------------------------------------------------------------
+// Function:	FUnitTest_VFS_DriveResolve
+// Description:	N/A
+// ----------------------------------------------------------------
+static int FUnitTest_VFS_DriveResolve()
+{
+	FVirtualFileSystem::UnmountAll();
+
+	FGuid64 Guid;
+	Guid.Generate();
+	const FString DirName = Guid.GetStringValue();
+	if (!FFileSystem::DirectoryCreate(DirName))
+		return __LINE__;
+
+	const FString FilePath = DirName + "/foo.txt";
+	const FString Contents = "data-drive";
+	if (!WriteDiskFile(FilePath, Contents))
+		return __LINE__;
+
+	FVirtualFileSystem::Mount("data", FPath::ConstructDirectory(DirName));
+
+	if (!ReaderEquals(FVirtualFileSystem::Open("data:/foo.txt").GetPtr(), Contents))
+		return __LINE__;
+	// A drive-less lookup must not resolve through the data drive
+	if (FVirtualFileSystem::Open("foo.txt").IsValid())
+		return __LINE__;
+	// A different drive name must not match
+	if (FVirtualFileSystem::Open("database:/foo.txt").IsValid())
+		return __LINE__;
+
+	FVirtualFileSystem::UnmountAll();
+	FFileSystem::FileDelete(FilePath);
+	FFileSystem::DirectoryDelete(DirName);
+	return 0;
+}
+F_UNITTEST_REGISTER("VFS_DriveResolve", FUnitTest_VFS_DriveResolve);
+
+// ----------------------------------------------------------------
+// Function:	FUnitTest_VFS_OverlayOrder
+// Description:	N/A
+// ----------------------------------------------------------------
+static int FUnitTest_VFS_OverlayOrder()
+{
+	FVirtualFileSystem::UnmountAll();
+
+	FGuid64 Guid0;
+	FGuid64 Guid1;
+	Guid0.Generate();
+	Guid1.Generate();
+	const FString Dir0 = Guid0.GetStringValue();
+	const FString Dir1 = Guid1.GetStringValue();
+	if (!FFileSystem::DirectoryCreate(Dir0) || !FFileSystem::DirectoryCreate(Dir1))
+		return __LINE__;
+
+	const FString File0 = Dir0 + "/a.txt";
+	const FString File1 = Dir1 + "/a.txt";
+	if (!WriteDiskFile(File0, "base") || !WriteDiskFile(File1, "patch"))
+		return __LINE__;
+
+	// Mount base first then patch on top: last-mounted wins
+	FVirtualFileSystem::Mount("data", FPath::ConstructDirectory(Dir0));
+	FVirtualFileSystem::Mount("data", FPath::ConstructDirectory(Dir1));
+
+	if (!ReaderEquals(FVirtualFileSystem::Open("data:/a.txt").GetPtr(), "patch"))
+		return __LINE__;
+
+	FVirtualFileSystem::UnmountAll();
+	FFileSystem::FileDelete(File0);
+	FFileSystem::FileDelete(File1);
+	FFileSystem::DirectoryDelete(Dir0);
+	FFileSystem::DirectoryDelete(Dir1);
+	return 0;
+}
+F_UNITTEST_REGISTER("VFS_OverlayOrder", FUnitTest_VFS_OverlayOrder);
+
+// ----------------------------------------------------------------
+// Function:	FUnitTest_VFS_Archive
+// Description:	N/A
+// ----------------------------------------------------------------
+static int FUnitTest_VFS_Archive()
+{
+	FVirtualFileSystem::UnmountAll();
+
+	FGuid64 Guid;
+	Guid.Generate();
+	const FString ZipPath = Guid.GetStringValue() + ".zip";
+	const FString Contents = "archived-bytes";
+
+	{
+		FArchiveWriter Writer;
+		if (!Writer.Open(ZipPath))
+			return __LINE__;
+		if (!Writer.AddFile("tex/x.dat", Contents.GetPtr(), Contents.GetLength()))
+			return __LINE__;
+		Writer.Close();
+	}
+
+	if (!FVirtualFileSystem::MountArchive("data", ZipPath))
+		return __LINE__;
+
+	if (!ReaderEquals(FVirtualFileSystem::Open("data:/tex/x.dat").GetPtr(), Contents))
+		return __LINE__;
+	if (FVirtualFileSystem::Open("data:/tex/missing.dat").IsValid())
+		return __LINE__;
+
+	FVirtualFileSystem::UnmountAll();
+	FFileSystem::FileDelete(ZipPath);
+	return 0;
+}
+F_UNITTEST_REGISTER("VFS_Archive", FUnitTest_VFS_Archive);
+
+// ----------------------------------------------------------------
+// Function:	FUnitTest_VFS_CollectRoundTrip
+// Description:	N/A
+// ----------------------------------------------------------------
+static int FUnitTest_VFS_CollectRoundTrip()
+{
+	FVirtualFileSystem::UnmountAll();
+
+	FGuid64 Guid;
+	Guid.Generate();
+	const FString DirName = Guid.GetStringValue();
+	if (!FFileSystem::DirectoryCreate(DirName))
+		return __LINE__;
+
+	const FString FileA = DirName + "/a.ui";
+	const FString FileB = DirName + "/b.ui";
+	if (!WriteDiskFile(FileA, "aaa") || !WriteDiskFile(FileB, "bbb"))
+		return __LINE__;
+
+	FVirtualFileSystem::Mount("data", FPath::ConstructDirectory(DirName));
+
+	const FUniqueArray<FString> Files = FVirtualFileSystem::Collect("data:/*.ui");
+	if (Files.GetNum() != 2)
+		return __LINE__;
+
+	// Each collected path must round-trip back into Open
+	for (const FString& rName : Files)
+	{
+		if (!FVirtualFileSystem::Open(rName).IsValid())
+			return __LINE__;
+	}
+
+	FVirtualFileSystem::UnmountAll();
+	FFileSystem::FileDelete(FileA);
+	FFileSystem::FileDelete(FileB);
+	FFileSystem::DirectoryDelete(DirName);
+	return 0;
+}
+F_UNITTEST_REGISTER("VFS_CollectRoundTrip", FUnitTest_VFS_CollectRoundTrip);
+
+// ----------------------------------------------------------------
+// Function:	FUnitTest_VFS_Write
+// Description:	N/A
+// ----------------------------------------------------------------
+static int FUnitTest_VFS_Write()
+{
+	FVirtualFileSystem::UnmountAll();
+
+	FGuid64 GuidWrite;
+	FGuid64 GuidRead;
+	GuidWrite.Generate();
+	GuidRead.Generate();
+	const FString DirWrite = GuidWrite.GetStringValue();
+	const FString DirRead = GuidRead.GetStringValue();
+	if (!FFileSystem::DirectoryCreate(DirWrite) || !FFileSystem::DirectoryCreate(DirRead))
+		return __LINE__;
+
+	FVirtualFileSystem::Mount("save", FPath::ConstructDirectory(DirWrite), true);
+	FVirtualFileSystem::Mount("ro", FPath::ConstructDirectory(DirRead), false);
+
+	const FString Contents = "saved-data";
+	{
+		auto Writer = FVirtualFileSystem::OpenWrite("save:/out.bin");
+		if (!Writer.IsValid())
+			return __LINE__;
+		Writer->Write(Contents.GetPtr(), Contents.GetLength());
+		Writer->Flush();
+		Writer.Reset();
+	}
+
+	if (!ReaderEquals(FVirtualFileSystem::Open("save:/out.bin").GetPtr(), Contents))
+		return __LINE__;
+	// A read-only mount must refuse writes
+	if (FVirtualFileSystem::OpenWrite("ro:/nope.bin").IsValid())
+		return __LINE__;
+
+	FVirtualFileSystem::UnmountAll();
+	FFileSystem::FileDelete(DirWrite + "/out.bin");
+	FFileSystem::DirectoryDelete(DirWrite);
+	FFileSystem::DirectoryDelete(DirRead);
+	return 0;
+}
+F_UNITTEST_REGISTER("VFS_Write", FUnitTest_VFS_Write);
+
+// ----------------------------------------------------------------
+// Function:	FUnitTest_VFS_MountSave
+// Description:	N/A
+// ----------------------------------------------------------------
+static int FUnitTest_VFS_MountSave()
+{
+	FVirtualFileSystem::UnmountAll();
+
+	FGuid64 Guid;
+	Guid.Generate();
+	const FString AppName = FStringFormat("aamp-unittest-%s", Guid.GetStringValue().GetPtr());
+	const FPath SaveDirectory = FPlatform::GetUserPreferenceDirectory("", AppName);
+
+	if (!FVirtualFileSystem::MountSave("", AppName))
+		return __LINE__;
+
+	const FString Contents = "preferences";
+	{
+		auto Writer = FVirtualFileSystem::OpenWrite("save:/test.upf");
+		if (!Writer.IsValid())
+			return __LINE__;
+		Writer->Write(Contents.GetPtr(), Contents.GetLength());
+		Writer->Flush();
+		Writer.Reset();
+	}
+
+	if (!ReaderEquals(FVirtualFileSystem::Open("save:/test.upf").GetPtr(), Contents))
+		return __LINE__;
+
+	FVirtualFileSystem::UnmountAll();
+	FFileSystem::FileDelete(SaveDirectory + FPath::ConstructFilename("test.upf"));
+	FFileSystem::DirectoryDelete(SaveDirectory);
+	return 0;
+}
+F_UNITTEST_REGISTER("VFS_MountSave", FUnitTest_VFS_MountSave);
+
+// ----------------------------------------------------------------
+// Function:	FUnitTest_VFS_AbsolutePassthrough
+// Description:	N/A
+// ----------------------------------------------------------------
+static int FUnitTest_VFS_AbsolutePassthrough()
+{
+	FVirtualFileSystem::UnmountAll();
+
+	FGuid64 Guid;
+	Guid.Generate();
+	const FString DirName = Guid.GetStringValue();
+	if (!FFileSystem::DirectoryCreate(DirName))
+		return __LINE__;
+
+	const FString FilePath = DirName + "/abs.txt";
+	const FString Contents = "absolute";
+	if (!WriteDiskFile(FilePath, Contents))
+		return __LINE__;
+
+	const FPath Absolute = FFileSystem::DirectoryGetCurrent() + FPath::ConstructFilename(FilePath);
+
+	// Absolute paths open directly regardless of mounts
+	if (!ReaderEquals(FVirtualFileSystem::Open(Absolute).GetPtr(), Contents))
+		return __LINE__;
+	// A single-letter drive is treated as an OS path, never a virtual drive
+	if (FVirtualFileSystem::Open("z:/no-such-file.bin").IsValid())
+		return __LINE__;
+
+	FVirtualFileSystem::UnmountAll();
+	FFileSystem::FileDelete(FilePath);
+	FFileSystem::DirectoryDelete(DirName);
+	return 0;
+}
+F_UNITTEST_REGISTER("VFS_AbsolutePassthrough", FUnitTest_VFS_AbsolutePassthrough);
+
+// ----------------------------------------------------------------
+// In-memory backend data for the custom-mount test
+// ----------------------------------------------------------------
+static const char s_TestMountData[] = "in-memory-container";
+
+// ----------------------------------------------------------------
+// Class:		LTestMount
+// Description:	A custom FMount backed by a single in-memory file
+// ----------------------------------------------------------------
+class LTestMount final : public FMount
+{
+public:
+	virtual FUniquePtr<FReader> Open(const FPath& RelativePath) override final
+	{
+		if (RelativePath.GetPosixString() == "mem.txt")
+			return FUniquePtr<FReader>(new FMemoryReader(s_TestMountData, fint(sizeof(s_TestMountData) - 1), "mem.txt"));
+
+		return nullptr;
+	}
+
+	virtual bool Exists(const FPath& RelativePath) const override final
+	{
+		return RelativePath.GetPosixString() == "mem.txt";
+	}
+
+	virtual void Collect(const FString& Pattern, FUniqueArray<FString>& rResults) const override final
+	{
+		if (FStringTools::MatchWildcards("mem.txt", Pattern.GetPtr()))
+			rResults.Insert(FString("mem.txt"));
+	}
+};
+
+// ----------------------------------------------------------------
+// Function:	FUnitTest_VFS_CustomMount
+// Description:	N/A
+// ----------------------------------------------------------------
+static int FUnitTest_VFS_CustomMount()
+{
+	FVirtualFileSystem::UnmountAll();
+
+	const FString Expected(s_TestMountData, int(sizeof(s_TestMountData) - 1));
+
+	if (!FVirtualFileSystem::Mount("data", FUniquePtr<FMount>(new LTestMount)))
+		return __LINE__;
+
+	if (!ReaderEquals(FVirtualFileSystem::Open("data:/mem.txt").GetPtr(), Expected))
+		return __LINE__;
+	if (!FVirtualFileSystem::Exists("data:/mem.txt"))
+		return __LINE__;
+
+	const FUniqueArray<FString> Files = FVirtualFileSystem::Collect("data:/*.txt");
+	if (Files.GetNum() != 1 || Files[0] != FString("data:/mem.txt"))
+		return __LINE__;
+
+	// A custom mount on top of a directory overrides it (last-mounted wins)
+	FGuid64 Guid;
+	Guid.Generate();
+	const FString DirName = Guid.GetStringValue();
+	if (!FFileSystem::DirectoryCreate(DirName))
+		return __LINE__;
+	const FString FilePath = DirName + "/mem.txt";
+	if (!WriteDiskFile(FilePath, "on-disk"))
+		return __LINE__;
+
+	FVirtualFileSystem::UnmountAll();
+	FVirtualFileSystem::Mount("data", FPath::ConstructDirectory(DirName));
+	FVirtualFileSystem::Mount("data", FUniquePtr<FMount>(new LTestMount));
+
+	if (!ReaderEquals(FVirtualFileSystem::Open("data:/mem.txt").GetPtr(), Expected))
+		return __LINE__;
+
+	FVirtualFileSystem::UnmountAll();
+	FFileSystem::FileDelete(FilePath);
+	FFileSystem::DirectoryDelete(DirName);
+	return 0;
+}
+F_UNITTEST_REGISTER("VFS_CustomMount", FUnitTest_VFS_CustomMount);
