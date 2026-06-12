@@ -120,6 +120,8 @@ bool FVirtualFileSystem::MountArchive(const FString& Drive, const FString& Archi
 // ----------------------------------------------------------------
 bool FVirtualFileSystem::MountSave(const FString& Organization, const FString& AppName)
 {
+	F_ASSERT(AppName.IsNonEmpty());
+
 	const FPath SaveDirectory = FPlatform::GetUserPreferenceDirectory(Organization, AppName);
 	if (!SaveDirectory.CreateDirectoriesOnDisk())
 		return false;
@@ -154,9 +156,11 @@ bool FVirtualFileSystem::Unmount(const FString& Drive)
 // Function:	UnmountAll
 // Description:	N/A
 // ----------------------------------------------------------------
-void FVirtualFileSystem::UnmountAll()
-{
+int FVirtualFileSystem::UnmountAll()
+{  
+	const int nMounts = GetMounts().GetNum();
 	GetMounts().Clear();
+	return nMounts;
 }
 
 // ----------------------------------------------------------------

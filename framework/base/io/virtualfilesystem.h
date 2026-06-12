@@ -25,15 +25,15 @@ public:
 	// Mount a custom backend under a virtual drive (takes ownership). Empty Drive is the default drive
 	static bool Mount(const FString& Drive, FUniquePtr<FMount> Mount);
 	// Mount a physical directory under a virtual drive
-	static bool Mount(const FString& Drive, const FPath& Directory, bool bWritable = false);
+	static bool Mount(const FString& Drive, const FPath& Directory, bool bWritable);
 	// Mount a Zip archive under a virtual drive
 	static bool MountArchive(const FString& Drive, const FString& ArchiveFilename);
 	// Mount the platform user-preference directory as a writable "save" drive. Organization may be empty
 	static bool MountSave(const FString& Organization, const FString& AppName);
 	// Remove every mount under a drive. Returns true if any were removed
 	static bool Unmount(const FString& Drive);
-	// Remove all mounts
-	static void UnmountAll();
+	// Remove all mounts and returns the number of mounts removed
+	static int UnmountAll();
 
 	// Open a virtual path for reading. Returns null if not found
 	static FUniquePtr<FReader> Open(const FString& VirtualPath);
