@@ -38,6 +38,8 @@ public:
 	FUniquePtr<FReader> GetFile(int iFile);
 	// Open file by name
 	FUniquePtr<FReader> GetFile(const FString& Filename);
+	// Open archive and file within from a compound path (e.g. "d:/dir/archive.zip/file.ext"), returns null on failure
+	FUniquePtr<FReader> OpenFile(const FString& CompoundPath);
 
 private:
 	void* m_pArchive = nullptr;

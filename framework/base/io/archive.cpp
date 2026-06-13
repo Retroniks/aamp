@@ -154,6 +154,25 @@ FUniquePtr<FReader> FArchiveReader::GetFile(const FString& Filename)
 	return nullptr;
 }
 
+// ----------------------------------------------------------------
+// Function:	OpenFile
+// Description:	Open archive and file from a compound path
+// ----------------------------------------------------------------
+FUniquePtr<FReader> FArchiveReader::OpenFile(const FString& CompoundPath)
+{
+	const int Position = CompoundPath.FindCaseInsensitive(".zip/");
+	if (Position < 0)
+		return nullptr;
+
+	const FString ArchivePath = CompoundPath.GetSubstring(0, Position + 4);
+	const FString InternalPath = CompoundPath.GetSubstring(Position + 5);
+
+	if (Open(ArchivePath))
+		return nullptr;
+
+	return GetFile(InternalPath);
+}
+
 //////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
