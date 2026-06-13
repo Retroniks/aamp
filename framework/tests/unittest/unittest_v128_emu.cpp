@@ -17,6 +17,6 @@ static int FUnitTest_v128Emu()
 
 	return UnitTest_v128();
 }
-F_UNITTEST_REGISTER("v128Emu", FUnitTest_v128Emu);
+F_UNITTEST_REGISTER("v128Emu", nullptr, FUnitTest_v128Emu);
 
 #undef F_CPU_SIMD_EMULATED

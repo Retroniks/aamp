@@ -130,7 +130,7 @@ static int FUnitTest_MemoryStream()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("FMemoryStream", FUnitTest_MemoryStream);
+F_UNITTEST_REGISTER("FMemoryStream", nullptr, FUnitTest_MemoryStream);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_StreamPipe
@@ -156,7 +156,7 @@ static int FUnitTest_StreamPipe()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("FReader::Pipe", FUnitTest_StreamPipe);
+F_UNITTEST_REGISTER("FReader::Pipe", nullptr, FUnitTest_StreamPipe);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_BlockStream
@@ -237,7 +237,7 @@ static int FUnitTest_BlockStream()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("FBlockStream", FUnitTest_BlockStream);
+F_UNITTEST_REGISTER("FBlockStream", nullptr, FUnitTest_BlockStream);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_BitStream
@@ -363,4 +363,4 @@ static int FUnitTest_BitStream()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("FBitStream", FUnitTest_BitStream);
+F_UNITTEST_REGISTER("FBitStream", nullptr, FUnitTest_BitStream);

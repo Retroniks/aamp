@@ -239,7 +239,7 @@ static int FUnitTest_FRingBuffer()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("FRingBuffer", FUnitTest_FRingBuffer);
+F_UNITTEST_REGISTER("FRingBuffer", "Basic", FUnitTest_FRingBuffer);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FRingBufferInplace
@@ -293,7 +293,7 @@ static int FUnitTest_FRingBufferInplace()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("FRingBufferInplace", FUnitTest_FRingBufferInplace);
+F_UNITTEST_REGISTER("FRingBuffer", "Inplace", FUnitTest_FRingBufferInplace);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FRingBufferHeap
@@ -344,7 +344,7 @@ static int FUnitTest_FRingBufferHeap()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("FRingBufferHeap", FUnitTest_FRingBufferHeap);
+F_UNITTEST_REGISTER("FRingBuffer", "Heap", FUnitTest_FRingBufferHeap);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FRingBufferMove
@@ -396,7 +396,7 @@ static int FUnitTest_FRingBufferMove()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("FRingBufferMove", FUnitTest_FRingBufferMove);
+F_UNITTEST_REGISTER("FRingBuffer", "Move", FUnitTest_FRingBufferMove);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FRingBufferEdgeCases
@@ -482,7 +482,7 @@ static int FUnitTest_FRingBufferEdgeCases()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("FRingBufferEdgeCases", FUnitTest_FRingBufferEdgeCases);
+F_UNITTEST_REGISTER("FRingBuffer", "EdgeCases", FUnitTest_FRingBufferEdgeCases);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FSPSCCircularBuffer
@@ -611,7 +611,7 @@ static int FUnitTest_FSPSCCircularBuffer()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("FSPSCCircularBuffer", FUnitTest_FSPSCCircularBuffer);
+F_UNITTEST_REGISTER("FSPSCCircularBuffer", "Basic", FUnitTest_FSPSCCircularBuffer);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FSPSCCircularBufferHeap
@@ -658,5 +658,5 @@ static int FUnitTest_FSPSCCircularBufferHeap()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("FSPSCCircularBufferHeap", FUnitTest_FSPSCCircularBufferHeap);
+F_UNITTEST_REGISTER("FSPSCCircularBuffer", "Heap", FUnitTest_FSPSCCircularBufferHeap);
 

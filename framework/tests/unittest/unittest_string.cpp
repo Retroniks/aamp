@@ -567,4 +567,4 @@ static int FUnitTest_FString()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("FString", FUnitTest_FString);
+F_UNITTEST_REGISTER("FString", nullptr, FUnitTest_FString);

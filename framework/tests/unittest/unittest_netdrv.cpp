@@ -169,4 +169,4 @@ static int FUnitTest_FNetAddress4()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("FNetAddress4", FUnitTest_FNetAddress4);
+F_UNITTEST_REGISTER("FNetAddress4", nullptr, FUnitTest_FNetAddress4);

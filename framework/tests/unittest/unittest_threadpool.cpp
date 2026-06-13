@@ -665,4 +665,4 @@ static int FUnitTest_FThreadPool()
 	return 0;
 }
 
-F_UNITTEST_REGISTER("FThreadPool", FUnitTest_FThreadPool);
+F_UNITTEST_REGISTER("FThreadPool", nullptr, FUnitTest_FThreadPool);

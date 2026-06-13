@@ -13,6 +13,7 @@
 #include <framework/base/io/archive.h>
 #include <framework/base/io/filestream.h>
 #include <framework/base/io/memorystream.h>
+#include <framework/base/log/threadlogger.h>
 #include "unittest.h"
 
 // ----------------------------------------------------------------
@@ -71,7 +72,7 @@ static int FUnitTest_VFS_DefaultDriveAndDisk()
 	if (!WriteDiskFile(FilePath, Contents))
 		return __LINE__;
 
-	FVirtualFileSystem::Mount("", FPath::ConstructDirectory(DirName));
+	FVirtualFileSystem::Mount("", FPath::ConstructDirectory(DirName), false);
 
 	auto Reader = FVirtualFileSystem::Open("hello.txt");
 	if (!ReaderEquals(Reader.GetPtr(), Contents))
@@ -82,12 +83,14 @@ static int FUnitTest_VFS_DefaultDriveAndDisk()
 	if (!FVirtualFileSystem::Exists("hello.txt"))
 		return __LINE__;
 
-	FVirtualFileSystem::UnmountAll();
+	if (FVirtualFileSystem::UnmountAll() != 1)
+		return __LINE__;
+	Reader.Reset();
 	FFileSystem::FileDelete(FilePath);
 	FFileSystem::DirectoryDelete(DirName);
 	return 0;
 }
-F_UNITTEST_REGISTER("VFS_DefaultDriveAndDisk", FUnitTest_VFS_DefaultDriveAndDisk);
+F_UNITTEST_REGISTER("FVirtualFileSystem", "DefaultDriveAndDisk", FUnitTest_VFS_DefaultDriveAndDisk);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_VFS_DriveResolve
@@ -108,7 +111,7 @@ static int FUnitTest_VFS_DriveResolve()
 	if (!WriteDiskFile(FilePath, Contents))
 		return __LINE__;
 
-	FVirtualFileSystem::Mount("data", FPath::ConstructDirectory(DirName));
+	FVirtualFileSystem::Mount("data", FPath::ConstructDirectory(DirName), false);
 
 	if (!ReaderEquals(FVirtualFileSystem::Open("data:/foo.txt").GetPtr(), Contents))
 		return __LINE__;
@@ -119,12 +122,13 @@ static int FUnitTest_VFS_DriveResolve()
 	if (FVirtualFileSystem::Open("database:/foo.txt").IsValid())
 		return __LINE__;
 
-	FVirtualFileSystem::UnmountAll();
+	if (FVirtualFileSystem::UnmountAll() != 1)
+		return __LINE__;
 	FFileSystem::FileDelete(FilePath);
 	FFileSystem::DirectoryDelete(DirName);
 	return 0;
 }
-F_UNITTEST_REGISTER("VFS_DriveResolve", FUnitTest_VFS_DriveResolve);
+F_UNITTEST_REGISTER("FVirtualFileSystem", "DriveResolve", FUnitTest_VFS_DriveResolve);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_VFS_OverlayOrder
@@ -149,20 +153,21 @@ static int FUnitTest_VFS_OverlayOrder()
 		return __LINE__;
 
 	// Mount base first then patch on top: last-mounted wins
-	FVirtualFileSystem::Mount("data", FPath::ConstructDirectory(Dir0));
-	FVirtualFileSystem::Mount("data", FPath::ConstructDirectory(Dir1));
+	FVirtualFileSystem::Mount("data", FPath::ConstructDirectory(Dir0), false);
+	FVirtualFileSystem::Mount("data", FPath::ConstructDirectory(Dir1), false);
 
 	if (!ReaderEquals(FVirtualFileSystem::Open("data:/a.txt").GetPtr(), "patch"))
 		return __LINE__;
 
-	FVirtualFileSystem::UnmountAll();
+	if (FVirtualFileSystem::UnmountAll() != 2)
+		return __LINE__;
 	FFileSystem::FileDelete(File0);
 	FFileSystem::FileDelete(File1);
 	FFileSystem::DirectoryDelete(Dir0);
 	FFileSystem::DirectoryDelete(Dir1);
 	return 0;
 }
-F_UNITTEST_REGISTER("VFS_OverlayOrder", FUnitTest_VFS_OverlayOrder);
+F_UNITTEST_REGISTER("FVirtualFileSystem", "OverlayOrder", FUnitTest_VFS_OverlayOrder);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_VFS_Archive
@@ -191,14 +196,22 @@ static int FUnitTest_VFS_Archive()
 
 	if (!ReaderEquals(FVirtualFileSystem::Open("data:/tex/x.dat").GetPtr(), Contents))
 		return __LINE__;
-	if (FVirtualFileSystem::Open("data:/tex/missing.dat").IsValid())
-		return __LINE__;
 
-	FVirtualFileSystem::UnmountAll();
+	{
+		FThreadLogger Logger(FThreadLogger::SUPRESS_WARNING);
+		FScopeLogger ScopeLogger(&Logger);
+		if (FVirtualFileSystem::Open("data:/tex/missing.dat").IsValid())
+			return __LINE__;
+		if (Logger.GetNumWarnings() != 1)
+			return __LINE__;
+	}
+
+	if (FVirtualFileSystem::UnmountAll() != 1)
+		return __LINE__;
 	FFileSystem::FileDelete(ZipPath);
 	return 0;
 }
-F_UNITTEST_REGISTER("VFS_Archive", FUnitTest_VFS_Archive);
+F_UNITTEST_REGISTER("FVirtualFileSystem", "Archive", FUnitTest_VFS_Archive);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_VFS_CollectRoundTrip
@@ -219,7 +232,7 @@ static int FUnitTest_VFS_CollectRoundTrip()
 	if (!WriteDiskFile(FileA, "aaa") || !WriteDiskFile(FileB, "bbb"))
 		return __LINE__;
 
-	FVirtualFileSystem::Mount("data", FPath::ConstructDirectory(DirName));
+	FVirtualFileSystem::Mount("data", FPath::ConstructDirectory(DirName), false);
 
 	const FUniqueArray<FString> Files = FVirtualFileSystem::Collect("data:/*.ui");
 	if (Files.GetNum() != 2)
@@ -232,13 +245,14 @@ static int FUnitTest_VFS_CollectRoundTrip()
 			return __LINE__;
 	}
 
-	FVirtualFileSystem::UnmountAll();
+	if (FVirtualFileSystem::UnmountAll() != 1)
+		return __LINE__;
 	FFileSystem::FileDelete(FileA);
 	FFileSystem::FileDelete(FileB);
 	FFileSystem::DirectoryDelete(DirName);
 	return 0;
 }
-F_UNITTEST_REGISTER("VFS_CollectRoundTrip", FUnitTest_VFS_CollectRoundTrip);
+F_UNITTEST_REGISTER("FVirtualFileSystem", "CollectRoundTrip", FUnitTest_VFS_CollectRoundTrip);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_VFS_Write
@@ -276,13 +290,14 @@ static int FUnitTest_VFS_Write()
 	if (FVirtualFileSystem::OpenWrite("ro:/nope.bin").IsValid())
 		return __LINE__;
 
-	FVirtualFileSystem::UnmountAll();
+	if (FVirtualFileSystem::UnmountAll() != 2)
+		return __LINE__;
 	FFileSystem::FileDelete(DirWrite + "/out.bin");
 	FFileSystem::DirectoryDelete(DirWrite);
 	FFileSystem::DirectoryDelete(DirRead);
 	return 0;
 }
-F_UNITTEST_REGISTER("VFS_Write", FUnitTest_VFS_Write);
+F_UNITTEST_REGISTER("FVirtualFileSystem", "Write", FUnitTest_VFS_Write);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_VFS_MountSave
@@ -313,12 +328,13 @@ static int FUnitTest_VFS_MountSave()
 	if (!ReaderEquals(FVirtualFileSystem::Open("save:/test.upf").GetPtr(), Contents))
 		return __LINE__;
 
-	FVirtualFileSystem::UnmountAll();
+	if (FVirtualFileSystem::UnmountAll() != 1)
+		return __LINE__;
 	FFileSystem::FileDelete(SaveDirectory + FPath::ConstructFilename("test.upf"));
 	FFileSystem::DirectoryDelete(SaveDirectory);
 	return 0;
 }
-F_UNITTEST_REGISTER("VFS_MountSave", FUnitTest_VFS_MountSave);
+F_UNITTEST_REGISTER("FVirtualFileSystem", "MountSave", FUnitTest_VFS_MountSave);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_VFS_AbsolutePassthrough
@@ -348,12 +364,13 @@ static int FUnitTest_VFS_AbsolutePassthrough()
 	if (FVirtualFileSystem::Open("z:/no-such-file.bin").IsValid())
 		return __LINE__;
 
-	FVirtualFileSystem::UnmountAll();
+	if (FVirtualFileSystem::UnmountAll() != 0)
+		return __LINE__;
 	FFileSystem::FileDelete(FilePath);
 	FFileSystem::DirectoryDelete(DirName);
 	return 0;
 }
-F_UNITTEST_REGISTER("VFS_AbsolutePassthrough", FUnitTest_VFS_AbsolutePassthrough);
+F_UNITTEST_REGISTER("FVirtualFileSystem", "AbsolutePassthrough", FUnitTest_VFS_AbsolutePassthrough);
 
 // ----------------------------------------------------------------
 // In-memory backend data for the custom-mount test
@@ -419,16 +436,18 @@ static int FUnitTest_VFS_CustomMount()
 	if (!WriteDiskFile(FilePath, "on-disk"))
 		return __LINE__;
 
-	FVirtualFileSystem::UnmountAll();
-	FVirtualFileSystem::Mount("data", FPath::ConstructDirectory(DirName));
+	if (FVirtualFileSystem::UnmountAll() != 1)
+		return __LINE__;
+	FVirtualFileSystem::Mount("data", FPath::ConstructDirectory(DirName), false);
 	FVirtualFileSystem::Mount("data", FUniquePtr<FMount>(new LTestMount));
 
 	if (!ReaderEquals(FVirtualFileSystem::Open("data:/mem.txt").GetPtr(), Expected))
 		return __LINE__;
 
-	FVirtualFileSystem::UnmountAll();
+	if (FVirtualFileSystem::UnmountAll() != 2)
+		return __LINE__;
 	FFileSystem::FileDelete(FilePath);
 	FFileSystem::DirectoryDelete(DirName);
 	return 0;
 }
-F_UNITTEST_REGISTER("VFS_CustomMount", FUnitTest_VFS_CustomMount);
+F_UNITTEST_REGISTER("FVirtualFileSystem", "CustomMount", FUnitTest_VFS_CustomMount);

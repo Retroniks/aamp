@@ -640,4 +640,4 @@ static int FUnitTest_FMath()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("FMath", FUnitTest_FMath);
+F_UNITTEST_REGISTER("FMath", nullptr, FUnitTest_FMath);

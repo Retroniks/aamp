@@ -332,7 +332,7 @@ static int FUnitTest_FBitArray()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("FBitArray", FUnitTest_FBitArray);
+F_UNITTEST_REGISTER("FBitArray", nullptr, FUnitTest_FBitArray);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FBitArrayStatic
@@ -508,4 +508,4 @@ static int FUnitTest_FBitArrayStatic()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("FBitArrayStatic", FUnitTest_FBitArrayStatic);
+F_UNITTEST_REGISTER("FBitArrayStatic", nullptr, FUnitTest_FBitArrayStatic);

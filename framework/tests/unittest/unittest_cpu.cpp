@@ -42,7 +42,7 @@ static int TestFCpu_ByteSwap()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("FCpu::ByteSwap", TestFCpu_ByteSwap);
+F_UNITTEST_REGISTER("FCpu", "ByteSwap", TestFCpu_ByteSwap);
 
 // ----------------------------------------------------------------
 // Function:	TestFCpu_BitScanForward
@@ -74,7 +74,7 @@ static int TestFCpu_BitScanForward()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("FCpu::BitScanForward", TestFCpu_BitScanForward);
+F_UNITTEST_REGISTER("FCpu", "BitScanForward", TestFCpu_BitScanForward);
 
 // ----------------------------------------------------------------
 // Function:	TestFCpu_BitScanReverse
@@ -106,7 +106,7 @@ static int TestFCpu_BitScanReverse()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("FCpu::BitScanReverse", TestFCpu_BitScanReverse);
+F_UNITTEST_REGISTER("FCpu", "BitScanReverse", TestFCpu_BitScanReverse);
 
 // ----------------------------------------------------------------
 // Function:	TestFCpu_PopCount
@@ -138,7 +138,7 @@ static int TestFCpu_PopCount()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("FCpu::PopCount", TestFCpu_PopCount);
+F_UNITTEST_REGISTER("FCpu", "PopCount", TestFCpu_PopCount);
 
 // ----------------------------------------------------------------
 // Function:	TestFCpu_Prefetch
@@ -151,7 +151,7 @@ static int TestFCpu_Prefetch()
 	FCpu::Prefetch(aBuf + 128);
 	return 0;
 }
-F_UNITTEST_REGISTER("FCpu::Prefetch", TestFCpu_Prefetch);
+F_UNITTEST_REGISTER("FCpu", "Prefetch", TestFCpu_Prefetch);
 
 // ----------------------------------------------------------------
 // Function:	TestFCpu_Thread_Flags
@@ -189,7 +189,7 @@ static int TestFCpu_Thread_Flags()
 	FCpu::Thread::SetFlags(SavedFlags);
 	return 0;
 }
-F_UNITTEST_REGISTER("FCpu::Thread::SetFlags", TestFCpu_Thread_Flags);
+F_UNITTEST_REGISTER("FCpu", "Thread::SetFlags", TestFCpu_Thread_Flags);
 
 // ----------------------------------------------------------------
 // Function:	TestFByteSwapUtil
@@ -314,4 +314,4 @@ static int TestFByteSwapUtil()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("FByteSwapUtil", TestFByteSwapUtil);
+F_UNITTEST_REGISTER("FByteSwapUtil", nullptr, TestFByteSwapUtil);

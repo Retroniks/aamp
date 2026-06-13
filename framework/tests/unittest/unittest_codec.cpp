@@ -64,7 +64,7 @@ static int FUnitTest_CodecRLE()
 {
 	return RunCodecTest<FCodec_RLE>();
 }
-F_UNITTEST_REGISTER("FCodec_RLE", FUnitTest_CodecRLE);
+F_UNITTEST_REGISTER("FCodec", "RLE", FUnitTest_CodecRLE);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_CodecHuffman
@@ -74,7 +74,7 @@ static int FUnitTest_CodecHuffman()
 {
 	return RunCodecTest<FCodec_Huffman>();
 }
-F_UNITTEST_REGISTER("FCodec_Huffman", FUnitTest_CodecHuffman);
+F_UNITTEST_REGISTER("FCodec", "Huffman", FUnitTest_CodecHuffman);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_CodecMiniZ
@@ -84,4 +84,4 @@ static int FUnitTest_CodecMiniZ()
 {
 	return RunCodecTest<FCodec_MiniZ>();
 }
-F_UNITTEST_REGISTER("FCodec_MiniZ", FUnitTest_CodecMiniZ);
+F_UNITTEST_REGISTER("FCodec", "MiniZ", FUnitTest_CodecMiniZ);

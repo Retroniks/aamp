@@ -20,4 +20,4 @@ static int FUnitTest_v128()
 
 	return UnitTest_v128();
 }
-F_UNITTEST_REGISTER("v128", FUnitTest_v128);
+F_UNITTEST_REGISTER("v128", nullptr, FUnitTest_v128);

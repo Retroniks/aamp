@@ -691,4 +691,4 @@ static int FUnitTest_FSharedPtr()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("FSharedPtr", FUnitTest_FSharedPtr);
+F_UNITTEST_REGISTER("FSharedPtr", nullptr, FUnitTest_FSharedPtr);

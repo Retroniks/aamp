@@ -948,4 +948,4 @@ static int FUnitTest_FList()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("FList", FUnitTest_FList);
+F_UNITTEST_REGISTER("FList", nullptr, FUnitTest_FList);

@@ -575,10 +575,10 @@ static int FUnitTest_FTransformTRS_float32()
 {
 	return TestFTransformTRS<float32>();
 }
-F_UNITTEST_REGISTER("FTransformTRS<float32>", FUnitTest_FTransformTRS_float32);
+F_UNITTEST_REGISTER("FTransformTRS", "float32", FUnitTest_FTransformTRS_float32);
 
 static int FUnitTest_FTransformTRS_float64()
 {
 	return TestFTransformTRS<float64>();
 }
-F_UNITTEST_REGISTER("FTransformTRS<float64>", FUnitTest_FTransformTRS_float64);
+F_UNITTEST_REGISTER("FTransformTRS", "float64", FUnitTest_FTransformTRS_float64);

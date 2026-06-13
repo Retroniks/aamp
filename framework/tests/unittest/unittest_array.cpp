@@ -338,7 +338,7 @@ static int FUnitTest_FArray()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("FArray", FUnitTest_FArray);
+F_UNITTEST_REGISTER("FArray", nullptr, FUnitTest_FArray);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FArrayInplace
@@ -353,7 +353,7 @@ static int FUnitTest_FArrayInplace()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("FArrayInplace", FUnitTest_FArrayInplace);
+F_UNITTEST_REGISTER("FArrayInplace", nullptr, FUnitTest_FArrayInplace);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FArrayView
@@ -479,5 +479,5 @@ static int FUnitTest_FArrayView()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("FArrayView", FUnitTest_FArrayView);
+F_UNITTEST_REGISTER("FArrayView", nullptr, FUnitTest_FArrayView);
 

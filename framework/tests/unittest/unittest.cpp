@@ -34,11 +34,12 @@ FUnitTestApplication::LUnitTest FUnitTestApplication::ms_aUnitTests[MAX_UNITTEST
 // Function:	Register
 // Description:	N/A
 // ----------------------------------------------------------------
-void FUnitTestApplication::Register(const char* pName, FUnitTestFunc pfnUnitTest)
+void FUnitTestApplication::Register(const char* pSuite, const char* pName, FUnitTestFunc pfnUnitTest)
 {
 	F_ASSERT(ms_nUnitTests < MAX_UNITTESTS);
 
 	LUnitTest UnitTest;
+	UnitTest.m_pSuite = pSuite;
 	UnitTest.m_pName = pName;
 	UnitTest.m_pfnRun = pfnUnitTest;
 	ms_aUnitTests[ms_nUnitTests++] = UnitTest;
@@ -54,51 +55,146 @@ bool FUnitTestApplication::RunAll()
 	FLog::Print("Defines used: %s\n", FSystem::GetInstance().GetInfo().m_DefinesUsed.GetPtr());
 	FLog::Print("Number of threads: %i\n\n", FSystem::GetInstance().GetInfo().m_nHardwareThreads);
 
+	int nPassed = 0;
 	int nFailed = 0;
-	int LongestName = 0;
+	int LongestSuite = 0;
 
 	for (int i = 0; i < ms_nUnitTests; i++)
 	{
-		const int Length = FStringTools::Length(ms_aUnitTests[i].m_pName);
-		LongestName = FMax(Length, LongestName);
+		const int Length = FStringTools::Length(ms_aUnitTests[i].m_pSuite);
+		LongestSuite = FMax(Length, LongestSuite);
 	}
 
-	for (int i = 0; i < ms_nUnitTests; i++)
+	const int ResultColumn = 19 + LongestSuite;
+
+	int i = 0;
+	while (i < ms_nUnitTests)
 	{
-		SetCursorColor(FAnsiColor::DWHITE);
-		FLog::Print("Running Unit Test: ");
-		SetCursorColor(FAnsiColor::WHITE);
-		FLog::Print("%s", ms_aUnitTests[i].m_pName);
+		const LUnitTest& rFirst = ms_aUnitTests[i];
 
-		// Run test
-		const auto ReturnCode = ms_aUnitTests[i].m_pfnRun();
-
-		// Print result
-		SetCursorColor(FAnsiColor::DWHITE);
-		SetCursorColumn(19 + LongestName);
-		SetCursorColor(FAnsiColor::DWHITE);
-
-		FLog::Print(" [");
-
-		if (ReturnCode == 0)
+		if (rFirst.m_pName == nullptr)
 		{
-			SetCursorColor(FAnsiColor::GREEN);
-			FLog::Print("PASS");
+			// Standalone test — same output as before
+			SetCursorColor(FAnsiColor::DWHITE);
+			FLog::Print("Running Unit Test: ");
+			SetCursorColor(FAnsiColor::WHITE);
+			FLog::Print("%s", rFirst.m_pSuite);
+
+			const int ReturnCode = rFirst.m_pfnRun();
+
+			SetCursorColor(FAnsiColor::DWHITE);
+			SetCursorColumn(ResultColumn);
+			FLog::Print(" [");
+
+			if (ReturnCode == 0)
+			{
+				SetCursorColor(FAnsiColor::GREEN);
+				FLog::Print("PASS");
+				nPassed++;
+			}
+			else
+			{
+				SetCursorColor(FAnsiColor::RED);
+				FLog::Print("FAIL");
+				SetCursorColor(FAnsiColor::DWHITE);
+				FLog::Print(" - error code ");
+				SetCursorColor(FAnsiColor::WHITE);
+				FLog::Print("%i", ReturnCode);
+				nFailed++;
+			}
+
+			SetCursorColor(FAnsiColor::DWHITE);
+			FLog::Print("]\n");
+			i++;
 		}
 		else
 		{
-			SetCursorColor(FAnsiColor::RED);
-			FLog::Print("FAIL");
+			// Collect all consecutive tests belonging to this suite
+			const char* const pSuite = rFirst.m_pSuite;
+			const int iSuiteStart = i;
+
+			while (i < ms_nUnitTests && ms_aUnitTests[i].m_pName != nullptr && FStringTools::Compare(ms_aUnitTests[i].m_pSuite, pSuite) == 0)
+				i++;
+
+			const int iSuiteEnd = i;
+			const int nSuiteTests = iSuiteEnd - iSuiteStart;
+
+			// Run all sub-tests and collect results
+			int* aReturnCodes = new int[nSuiteTests];
+			int nSuiteFailed = 0;
+
+			for (int j = 0; j < nSuiteTests; j++)
+			{
+				aReturnCodes[j] = ms_aUnitTests[iSuiteStart + j].m_pfnRun();
+				if (aReturnCodes[j] != 0)
+					nSuiteFailed++;
+			}
+
+			// Print suite-level result
 			SetCursorColor(FAnsiColor::DWHITE);
-			FLog::Print(" - error code ");
+			FLog::Print("Running Unit Test: ");
 			SetCursorColor(FAnsiColor::WHITE);
-			FLog::Print("%i", ReturnCode);
+			FLog::Print("%s", pSuite);
 
-			nFailed++;
+			SetCursorColor(FAnsiColor::DWHITE);
+			SetCursorColumn(ResultColumn);
+			FLog::Print(" [");
+
+			if (nSuiteFailed == 0)
+			{
+				SetCursorColor(FAnsiColor::GREEN);
+				FLog::Print("PASS");
+				nPassed += nSuiteTests;
+			}
+			else
+			{
+				SetCursorColor(FAnsiColor::RED);
+				FLog::Print("FAIL");
+				nFailed += nSuiteFailed;
+				nPassed += nSuiteTests - nSuiteFailed;
+			}
+
+			SetCursorColor(FAnsiColor::DWHITE);
+			FLog::Print("]\n");
+
+			// On failure expand to show each sub-test
+			if (nSuiteFailed > 0)
+			{
+				for (int j = 0; j < nSuiteTests; j++)
+				{
+					const LUnitTest& rSub = ms_aUnitTests[iSuiteStart + j];
+					const bool bSubFailed = aReturnCodes[j] != 0;
+					SetCursorColor(FAnsiColor::DWHITE);
+					FLog::Print(bSubFailed ? "> " : "- ");
+					SetCursorColor(FAnsiColor::WHITE);
+					FLog::Print("%s", rSub.m_pName);
+
+					SetCursorColor(FAnsiColor::DWHITE);
+					SetCursorColumn(ResultColumn);
+					FLog::Print(" [");
+
+					if (aReturnCodes[j] == 0)
+					{
+						SetCursorColor(FAnsiColor::GREEN);
+						FLog::Print("PASS");
+					}
+					else
+					{
+						SetCursorColor(FAnsiColor::RED);
+						FLog::Print("FAIL");
+						SetCursorColor(FAnsiColor::DWHITE);
+						FLog::Print(" - error code ");
+						SetCursorColor(FAnsiColor::WHITE);
+						FLog::Print("%i", aReturnCodes[j]);
+					}
+
+					SetCursorColor(FAnsiColor::DWHITE);
+					FLog::Print("]\n");
+				}
+			}
+
+			delete[] aReturnCodes;
 		}
-
-		SetCursorColor(FAnsiColor::DWHITE);
-		FLog::Print("]\n");
 	}
 
 	// Print summary
@@ -107,7 +203,7 @@ bool FUnitTestApplication::RunAll()
 	else
 		SetCursorColor(FAnsiColor::DWHITE);
 
-	FLog::Print("\n======== %i passed, %i failed ========\n\n", ms_nUnitTests - nFailed, nFailed);
+	FLog::Print("\n======== %i passed, %i failed ========\n\n", nPassed, nFailed);
 
 	if (FPlatform::IsDebuggerPresent())
 		FPlatform::ThreadSleep(FDuration::FromSeconds(2.0));

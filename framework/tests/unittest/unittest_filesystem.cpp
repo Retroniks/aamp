@@ -79,4 +79,4 @@ static int FUnitTest_FFileSystem()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("FFileSystem", FUnitTest_FFileSystem);
+F_UNITTEST_REGISTER("FFileSystem", nullptr, FUnitTest_FFileSystem);

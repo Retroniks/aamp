@@ -372,4 +372,4 @@ static int FUnitTest_FUniqueArray()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("FUniqueArray", FUnitTest_FUniqueArray);
+F_UNITTEST_REGISTER("FUniqueArray", nullptr, FUnitTest_FUniqueArray);

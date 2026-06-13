@@ -431,4 +431,4 @@ static int FUnitTest_FPropertyMap()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("FPropertyMap", FUnitTest_FPropertyMap);
+F_UNITTEST_REGISTER("FPropertyMap", nullptr, FUnitTest_FPropertyMap);

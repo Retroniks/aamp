@@ -87,7 +87,7 @@ static int FUnitTest_SerializeArray()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("Serialize FArray", FUnitTest_SerializeArray);
+F_UNITTEST_REGISTER("Serialize", "FArray", FUnitTest_SerializeArray);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_SerializeList
@@ -169,7 +169,7 @@ static int FUnitTest_SerializeList()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("Serialize FList", FUnitTest_SerializeList);
+F_UNITTEST_REGISTER("Serialize", "FList", FUnitTest_SerializeList);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_SerializeFlatMap
@@ -247,7 +247,7 @@ static int FUnitTest_SerializeFlatMap()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("Serialize FFlatMap", FUnitTest_SerializeFlatMap);
+F_UNITTEST_REGISTER("Serialize", "FFlatMap", FUnitTest_SerializeFlatMap);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_SerializeTreeMap
@@ -328,7 +328,7 @@ static int FUnitTest_SerializeTreeMap()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("Serialize FTreeMap", FUnitTest_SerializeTreeMap);
+F_UNITTEST_REGISTER("Serialize", "FTreeMap", FUnitTest_SerializeTreeMap);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_SerializeHashMap
@@ -406,7 +406,7 @@ static int FUnitTest_SerializeHashMap()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("Serialize FHashMap", FUnitTest_SerializeHashMap);
+F_UNITTEST_REGISTER("Serialize", "FHashMap", FUnitTest_SerializeHashMap);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_SerializeNested
@@ -547,4 +547,4 @@ static int FUnitTest_SerializeNested()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("Serialize Nested Containers", FUnitTest_SerializeNested);
+F_UNITTEST_REGISTER("Serialize", "Nested", FUnitTest_SerializeNested);

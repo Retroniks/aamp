@@ -603,10 +603,10 @@ static int FUnitTest_FQuaternion_float32()
 {
 	return TestFQuaternion<float32>();
 }
-F_UNITTEST_REGISTER("FQuaternion<float32>", FUnitTest_FQuaternion_float32);
+F_UNITTEST_REGISTER("FQuaternion", "float32", FUnitTest_FQuaternion_float32);
 
 static int FUnitTest_FQuaternion_float64()
 {
 	return TestFQuaternion<float64>();
 }
-F_UNITTEST_REGISTER("FQuaternion<float64>", FUnitTest_FQuaternion_float64);
+F_UNITTEST_REGISTER("FQuaternion", "float64", FUnitTest_FQuaternion_float64);

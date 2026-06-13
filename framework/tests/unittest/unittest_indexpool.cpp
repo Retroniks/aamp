@@ -206,7 +206,7 @@ static int FUnitTest_FIndexPool()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("FIndexPool", FUnitTest_FIndexPool);
+F_UNITTEST_REGISTER("FIndexPool", nullptr, FUnitTest_FIndexPool);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FIndexPoolWithList
@@ -469,4 +469,4 @@ static int FUnitTest_FIndexPoolWithList()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("FTrackedIndexPool", FUnitTest_FIndexPoolWithList);
+F_UNITTEST_REGISTER("FTrackedIndexPool", nullptr, FUnitTest_FIndexPoolWithList);

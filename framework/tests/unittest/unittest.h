@@ -22,6 +22,7 @@ class FUnitTestApplication : public FConsoleApplication
 
 	struct LUnitTest
 	{
+		const char* m_pSuite;
 		const char* m_pName;
 		FUnitTestFunc m_pfnRun;
 	};
@@ -30,7 +31,7 @@ public:
 	// Main entry
 	virtual int Main(int nArgs, const char** ppArgs) override final;
 	// Register a unit test
-	static void Register(const char* pName, FUnitTestFunc pfnUnitTest);
+	static void Register(const char* pSuite, const char* pName, FUnitTestFunc pfnUnitTest);
 
 private:
 	// Run all registered unit tests
@@ -42,11 +43,11 @@ private:
 };
 
 // Macro to register a unit test
-#define F_UNITTEST_REGISTER(Name, Function)													\
+#define F_UNITTEST_REGISTER(Suite, Name, Function)											\
 	struct FUnitTestRegister_##Function														\
 	{																						\
 		FUnitTestRegister_##Function()														\
 		{																					\
-			FUnitTestApplication::Register(Name, Function);											\
+			FUnitTestApplication::Register(Suite, Name, Function);							\
 		}																					\
 	} g_UnitTestRegister_##Function

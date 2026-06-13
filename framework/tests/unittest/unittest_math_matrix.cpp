@@ -675,7 +675,7 @@ static int FUnitTest_FMatrix4x4_float32()
 {
 	return TestFMatrix4x4<float32>();
 }
-F_UNITTEST_REGISTER("FMatrix4x4<float32>", FUnitTest_FMatrix4x4_float32);
+F_UNITTEST_REGISTER("FMatrix4x4", "float32", FUnitTest_FMatrix4x4_float32);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FMatrix4x4_float64
@@ -685,4 +685,4 @@ static int FUnitTest_FMatrix4x4_float64()
 {
 	return TestFMatrix4x4<float64>();
 }
-F_UNITTEST_REGISTER("FMatrix4x4<float64>", FUnitTest_FMatrix4x4_float64);
+F_UNITTEST_REGISTER("FMatrix4x4", "float64", FUnitTest_FMatrix4x4_float64);

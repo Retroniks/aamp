@@ -669,4 +669,4 @@ static int FUnitTest_FixedPoint()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("FFixedPoint", FUnitTest_FixedPoint);
+F_UNITTEST_REGISTER("FFixedPoint", nullptr, FUnitTest_FixedPoint);

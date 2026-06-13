@@ -549,12 +549,12 @@ static int FUnitTest_FStreamer_RequestCount()
 	return 0;
 }
 
-F_UNITTEST_REGISTER("FStreamer_BasicRead", FUnitTest_FStreamer_BasicRead);
-F_UNITTEST_REGISTER("FStreamer_InvalidPath", FUnitTest_FStreamer_InvalidPath);
-F_UNITTEST_REGISTER("FStreamer_CancelPending", FUnitTest_FStreamer_CancelPending);
-F_UNITTEST_REGISTER("FStreamer_MultipleRequests", FUnitTest_FStreamer_MultipleRequests);
-F_UNITTEST_REGISTER("FStreamer_PartialRead", FUnitTest_FStreamer_PartialRead);
-F_UNITTEST_REGISTER("FStreamer_PoolWaiting", FUnitTest_FStreamer_PoolWaiting);
-F_UNITTEST_REGISTER("FStreamer_PoolTooLarge", FUnitTest_FStreamer_PoolTooLarge);
-F_UNITTEST_REGISTER("FStreamer_RequestCount", FUnitTest_FStreamer_RequestCount);
-F_UNITTEST_REGISTER("FStreamer_WorkerDispatch", FUnitTest_FStreamer_WorkerDispatch);
+F_UNITTEST_REGISTER("FStreamer", "BasicRead", FUnitTest_FStreamer_BasicRead);
+F_UNITTEST_REGISTER("FStreamer", "InvalidPath", FUnitTest_FStreamer_InvalidPath);
+F_UNITTEST_REGISTER("FStreamer", "CancelPending", FUnitTest_FStreamer_CancelPending);
+F_UNITTEST_REGISTER("FStreamer", "MultipleRequests", FUnitTest_FStreamer_MultipleRequests);
+F_UNITTEST_REGISTER("FStreamer", "PartialRead", FUnitTest_FStreamer_PartialRead);
+F_UNITTEST_REGISTER("FStreamer", "PoolWaiting", FUnitTest_FStreamer_PoolWaiting);
+F_UNITTEST_REGISTER("FStreamer", "PoolTooLarge", FUnitTest_FStreamer_PoolTooLarge);
+F_UNITTEST_REGISTER("FStreamer", "RequestCount", FUnitTest_FStreamer_RequestCount);
+F_UNITTEST_REGISTER("FStreamer", "WorkerDispatch", FUnitTest_FStreamer_WorkerDispatch);

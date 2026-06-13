@@ -1059,70 +1059,70 @@ static int FUnitTest_FVector2_float32()
 {
 	return TestFVector2<float32>();
 }
-F_UNITTEST_REGISTER("FVector2<float32>", FUnitTest_FVector2_float32);
+F_UNITTEST_REGISTER("FVector2", "float32", FUnitTest_FVector2_float32);
 
 static int FUnitTest_FVector2_float64()
 {
 	return TestFVector2<float64>();
 }
-F_UNITTEST_REGISTER("FVector2<float64>", FUnitTest_FVector2_float64);
+F_UNITTEST_REGISTER("FVector2", "float64", FUnitTest_FVector2_float64);
 
 static int FUnitTest_FVector2_int32()
 {
 	return TestFVector2<int32>();
 }
-F_UNITTEST_REGISTER("FVector2<int32>", FUnitTest_FVector2_int32);
+F_UNITTEST_REGISTER("FVector2", "int32", FUnitTest_FVector2_int32);
 
 static int FUnitTest_FVector2_int64()
 {
 	return TestFVector2<int64>();
 }
-F_UNITTEST_REGISTER("FVector2<int64>", FUnitTest_FVector2_int64);
+F_UNITTEST_REGISTER("FVector2", "int64", FUnitTest_FVector2_int64);
 
 static int FUnitTest_FVector3_float32()
 {
 	return TestFVector3<float32>();
 }
-F_UNITTEST_REGISTER("FVector3<float32>", FUnitTest_FVector3_float32);
+F_UNITTEST_REGISTER("FVector3", "float32", FUnitTest_FVector3_float32);
 
 static int FUnitTest_FVector3_float64()
 {
 	return TestFVector3<float64>();
 }
-F_UNITTEST_REGISTER("FVector3<float64>", FUnitTest_FVector3_float64);
+F_UNITTEST_REGISTER("FVector3", "float64", FUnitTest_FVector3_float64);
 
 static int FUnitTest_FVector3_int32()
 {
 	return TestFVector3<int32>();
 }
-F_UNITTEST_REGISTER("FVector3<int32>", FUnitTest_FVector3_int32);
+F_UNITTEST_REGISTER("FVector3", "int32", FUnitTest_FVector3_int32);
 
 static int FUnitTest_FVector3_int64()
 {
 	return TestFVector3<int64>();
 }
-F_UNITTEST_REGISTER("FVector3<int64>", FUnitTest_FVector3_int64);
+F_UNITTEST_REGISTER("FVector3", "int64", FUnitTest_FVector3_int64);
 
 static int FUnitTest_FVector4_float32()
 {
 	return TestFVector4<float32>();
 }
-F_UNITTEST_REGISTER("FVector4<float32>", FUnitTest_FVector4_float32);
+F_UNITTEST_REGISTER("FVector4", "float32", FUnitTest_FVector4_float32);
 
 static int FUnitTest_FVector4_float64()
 {
 	return TestFVector4<float64>();
 }
-F_UNITTEST_REGISTER("FVector4<float64>", FUnitTest_FVector4_float64);
+F_UNITTEST_REGISTER("FVector4", "float64", FUnitTest_FVector4_float64);
 
 static int FUnitTest_FVector4_int32()
 {
 	return TestFVector4<int32>();
 }
-F_UNITTEST_REGISTER("FVector4<int32>", FUnitTest_FVector4_int32);
+F_UNITTEST_REGISTER("FVector4", "int32", FUnitTest_FVector4_int32);
 
 static int FUnitTest_FVector4_int64()
 {
 	return TestFVector4<int64>();
 }
-F_UNITTEST_REGISTER("FVector4<int64>", FUnitTest_FVector4_int64);
+F_UNITTEST_REGISTER("FVector4", "int64", FUnitTest_FVector4_int64);

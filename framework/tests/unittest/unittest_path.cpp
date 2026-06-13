@@ -865,4 +865,4 @@ static int FUnitTest_FPath()
 	if ((Result = TestPath_Operators()) != 0) return Result;
 	return 0;
 }
-F_UNITTEST_REGISTER("FPath", FUnitTest_FPath);
+F_UNITTEST_REGISTER("FPath", nullptr, FUnitTest_FPath);

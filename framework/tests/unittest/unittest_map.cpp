@@ -592,7 +592,7 @@ static int FUnitTest_FFlatMap()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("FFlatMap", FUnitTest_FFlatMap);
+F_UNITTEST_REGISTER("FFlatMap", nullptr, FUnitTest_FFlatMap);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FTreeMap
@@ -607,7 +607,7 @@ static int FUnitTest_FTreeMap()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("FTreeMap", FUnitTest_FTreeMap);
+F_UNITTEST_REGISTER("FTreeMap", nullptr, FUnitTest_FTreeMap);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FHashMap
@@ -622,4 +622,4 @@ static int FUnitTest_FHashMap()
 
 	return 0;
 }
-F_UNITTEST_REGISTER("FHashMap", FUnitTest_FHashMap);
+F_UNITTEST_REGISTER("FHashMap", nullptr, FUnitTest_FHashMap);
