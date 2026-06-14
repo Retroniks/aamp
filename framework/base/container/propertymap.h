@@ -519,7 +519,7 @@ template <typename TKey>
 const FPropertyMapValue<TKey>* FPropertyMap<TKey>::GetValue(LKeyCRef Key) const
 {
 	const auto It = m_Values.Find(Key);
-	if (It)
+	if (It.IsValid())
 		return &*It;
 
 	return nullptr;
