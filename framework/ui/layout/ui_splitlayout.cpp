@@ -52,7 +52,7 @@ protected:
 	int m_MinSplitPercent = -1;
 	int m_MaxSplitSize = -1;
 	int m_MaxSplitPercent = -1;
-	bool m_bDraggable = false;
+	bool m_bResizable = false;
 	bool m_bDragging = false;
 };
 
@@ -74,10 +74,10 @@ bool FSplitLayout::Setup(const FPropertyMapStringKey& Properties)
 	m_MinSplitPercent = Properties.ReturnPropertyValue<int>("MINSPLITPERCENT", -1);
 	m_MaxSplitSize = Properties.ReturnPropertyValue<int>("MAXSPLITSIZE", -1);
 	m_MaxSplitPercent = Properties.ReturnPropertyValue<int>("MAXSPLITPERCENT", -1);
-	m_bDraggable = Properties.ReturnPropertyValue<bool>("BDRAGGABLE", false);
+	m_bResizable = Properties.ReturnPropertyValue<bool>("BRESIZABLE", false);
 	m_bDragging = false;
 
-	if (m_bDraggable)
+	if (m_bResizable)
 		m_Flags.Add(FLAG_SAVE_USER_SETTINGS);
 	else
 		m_Flags.Remove(FLAG_SAVE_USER_SETTINGS);
@@ -91,7 +91,7 @@ bool FSplitLayout::Setup(const FPropertyMapStringKey& Properties)
 // ----------------------------------------------------------------
 void FSplitLayout::SaveUserSettings(FPropertyMapStringKey& rSettings) const
 {
-	if (m_bDraggable)
+	if (m_bResizable)
 	{
 		const int Percentage = m_DividerPosition * 100 / GetDividerExtent();
 		rSettings.SetPropertyValue("SPLITPERCENT", Percentage);
@@ -105,7 +105,7 @@ void FSplitLayout::SaveUserSettings(FPropertyMapStringKey& rSettings) const
 // ----------------------------------------------------------------
 void FSplitLayout::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect&, int /*PaintFlags*/) const
 {
-	if (m_bDraggable)
+	if (m_bResizable)
 		pStyleSheet->PaintBrush(pCanvas, GetDividerBrushName(m_bDragging), m_DividerRect);
 }
 
@@ -188,11 +188,11 @@ void FSplitLayoutVertical::Arrange(const FStyleSheet* pStyleSheet, FTextProcesso
 		else if (m_SplitPosition == FSplitLayout::SPLIT_SECOND_DECIDES)
 			DividerPosition = LayoutRect.GetHeight() - GetChild(1)->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions(), false, true).y;
 
-		if (m_bDraggable)
+		if (m_bResizable)
 			m_DividerPosition = DividerPosition;
 	}
 
-	if (m_bDraggable)
+	if (m_bResizable)
 	{
 		const int Thickness = GetDividerThickness(pStyleSheet);
 		DividerPosition = ClampDividerPosition(DividerPosition, LayoutRect.GetHeight(), Thickness);
@@ -244,7 +244,7 @@ ivec2 FSplitLayoutVertical::CalculateDesiredSize(const FStyleSheet* pStyleSheet,
 // ----------------------------------------------------------------
 bool FSplitLayoutVertical::OnMouseClick(const FInputState& InputState, int /*Button*/)
 {
-	if (m_bDraggable && InputState.IsDown(F_INPUT_MOUSE_0) && m_DividerRect.Overlaps(InputState.GetMousePosition()))
+	if (m_bResizable && InputState.IsDown(F_INPUT_MOUSE_0) && m_DividerRect.Overlaps(InputState.GetMousePosition()))
 	{
 		m_bDragging = true;
 
@@ -297,7 +297,7 @@ bool FSplitLayoutVertical::OnMouseMove(const FInputState& InputState)
 		return true;
 	}
 
-	if (m_bDraggable && m_DividerRect.Overlaps(InputState.GetMousePosition()))
+	if (m_bResizable && m_DividerRect.Overlaps(InputState.GetMousePosition()))
 		GetUserInterface()->RequestCursor(FSystemCursor::RESIZE_NS);
 
 	return false;
@@ -391,11 +391,11 @@ void FSplitLayoutHorizontal::Arrange(const FStyleSheet* pStyleSheet, FTextProces
 		else if (m_SplitPosition == FSplitLayout::SPLIT_SECOND_DECIDES)
 			DividerPosition = LayoutRect.GetWidth() - GetChild(1)->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions(), true, false).x;
 
-		if (m_bDraggable)
+		if (m_bResizable)
 			m_DividerPosition = DividerPosition;
 	}
 
-	if (m_bDraggable)
+	if (m_bResizable)
 	{
 		const int Thickness = GetDividerThickness(pStyleSheet);
 		DividerPosition = ClampDividerPosition(DividerPosition, LayoutRect.GetWidth(), Thickness);
@@ -447,7 +447,7 @@ ivec2 FSplitLayoutHorizontal::CalculateDesiredSize(const FStyleSheet* pStyleShee
 // ----------------------------------------------------------------
 bool FSplitLayoutHorizontal::OnMouseClick(const FInputState& InputState, int /*Button*/)
 {
-	if (m_bDraggable && InputState.IsDown(F_INPUT_MOUSE_0) && m_DividerRect.Overlaps(InputState.GetMousePosition()))
+	if (m_bResizable && InputState.IsDown(F_INPUT_MOUSE_0) && m_DividerRect.Overlaps(InputState.GetMousePosition()))
 	{
 		m_bDragging = true;
 
@@ -500,7 +500,7 @@ bool FSplitLayoutHorizontal::OnMouseMove(const FInputState& InputState)
 		return true;
 	}
 
-	if (m_bDraggable && m_DividerRect.Overlaps(InputState.GetMousePosition()))
+	if (m_bResizable && m_DividerRect.Overlaps(InputState.GetMousePosition()))
 		GetUserInterface()->RequestCursor(FSystemCursor::RESIZE_EW);
 
 	return false;
