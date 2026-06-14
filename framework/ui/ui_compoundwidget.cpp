@@ -24,6 +24,38 @@ static void RedirectFocusIfDescendant(FUserInterface* pUI, const FSharedPtr<FWid
 		pUI->SetFocusedWidget(Owner);
 }
 
+
+// ----------------------------------------------------------------
+// Function:	PrintWidgetHierarchy
+// Description:	N/A
+// ----------------------------------------------------------------
+static void PrintWidgetHierarchy(FCompoundWidget* pWidget, int Depth)
+{
+	FArray<FSharedPtr<FWidget>> Children;
+	pWidget->GetChildren(Children);
+
+	for (int i = 0; i < Children.GetNum(); i++)
+	{
+		const FSharedPtr<FWidget>& Child = Children[i];
+		const FStringHash& Name = Child->GetName();
+
+		FString Indent;
+		for (int j = 0; j < Depth; j++)
+			Indent += "  ";
+
+		if (Name.IsSet())
+			FLog::Print("%s%s (%s)\n", Indent.GetPtr(), Child->GetClassName(), Name.GetString());
+		else
+			FLog::Print("%s%s\n", Indent.GetPtr(), Child->GetClassName());
+
+		if (Child->IsClass<FCompoundWidget>())
+		{
+			FSharedPtr<FCompoundWidget> CompoundChild = Child;
+			PrintWidgetHierarchy(CompoundChild.GetPtr(), Depth + 1);
+		}
+	}
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
@@ -83,6 +115,23 @@ FSharedPtr<FWidget> FCompoundWidget::FindChild(const FStringHash& Name)
 
 	// Still nothing found
 	return nullptr;
+}
+
+// ----------------------------------------------------------------
+// Function:	FindChildChecked
+// Description:	N/A
+// ----------------------------------------------------------------
+FSharedPtr<FWidget> FCompoundWidget::FindChildChecked(const FStringHash& Name)
+{
+	FSharedPtr<FWidget> Result = FindChild(Name);
+
+	if (Result == nullptr)
+	{
+		PrintWidgetHierarchy(this, 0);
+		FLog::FatalError("[UI] FindChildChecked: '%s' not found", Name.GetString());
+	}
+
+	return Result;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

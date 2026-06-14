@@ -27,6 +27,8 @@ public:
 
 	// Finds a specific widget in the hierarchy
 	FSharedPtr<FWidget> FindChild(const FStringHash& Name);
+	// Finds a specific widget in the hierarchy, prints hierarchy and asserts if not found
+	FSharedPtr<FWidget> FindChildChecked(const FStringHash& Name);
 };
 
 // ----------------------------------------------------------------
