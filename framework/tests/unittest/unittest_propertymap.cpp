@@ -5,7 +5,25 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/container/propertymap.h>
+#include <framework/base/container/propertyutil.h>
+#include <framework/base/platform/filesystem.h>
+#include <framework/base/types/guid.h>
 #include "unittest.h"
+
+// ----------------------------------------------------------------
+// Function:	WritePropertyMapTextFile
+// Description:	Helper to write a small property map text file
+// ----------------------------------------------------------------
+static bool WritePropertyMapTextFile(const FString& Path, const FString& Contents)
+{
+	const FFileHandle hFile = FFileSystem::FileOpen(Path, FFileSystem::LOpenMode::WRITE);
+	if (hFile == F_FILE_INVALID_HANDLE)
+		return false;
+
+	FFileSystem::FileWrite(hFile, Contents.GetPtr(), Contents.GetLength());
+	FFileSystem::FileClose(hFile);
+	return true;
+}
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FPropertyMap
@@ -427,6 +445,48 @@ static int FUnitTest_FPropertyMap()
 			return __LINE__;
 		if (!RootCopy.GetPropertyValue("Name", Name) || Name != "TestApp")
 			return __LINE__;
+	}
+
+	// Test text parsing of empty arrays
+	{
+		FGuid64 Guid;
+		Guid.Generate();
+		const FString ValidPath = Guid.GetStringValue() + ".ui";
+
+		int ErrorLine = 0;
+
+		if (!WritePropertyMapTextFile(ValidPath, "\"Values\": [],\n\"Nested\": [[], \"item\"],\n\"Name\": \"ok\"\n"))
+			ErrorLine = __LINE__;
+		else
+		{
+			FPropertyMapStringKey Map;
+			if (!FPropertyUtil::ParseText(ValidPath, Map))
+				ErrorLine = __LINE__;
+			else if (!Map.IsArray("Values"))
+				ErrorLine = __LINE__;
+			else
+			{
+				const FPropertyMapStringKey::LValueType* pValue = Map.GetValue("Values");
+				if (pValue == nullptr || pValue->GetArrayLength() != 0)
+					ErrorLine = __LINE__;
+
+				FString Name;
+				if (ErrorLine == 0 && (!Map.GetPropertyValue("Name", Name) || Name != "ok"))
+					ErrorLine = __LINE__;
+			}
+			if (ErrorLine == 0)
+			{
+				const FPropertyMapStringKey::LValueType* pNested = Map.GetValue("Nested");
+				if (pNested == nullptr || !pNested->IsArray() || pNested->GetArrayLength() != 2)
+					ErrorLine = __LINE__;
+				else if (!pNested->GetArray()[0].IsArray() || pNested->GetArray()[0].GetArrayLength() != 0)
+					ErrorLine = __LINE__;
+			}
+		}
+
+		FFileSystem::FileDelete(ValidPath);
+		if (ErrorLine != 0)
+			return ErrorLine;
 	}
 
 	return 0;
