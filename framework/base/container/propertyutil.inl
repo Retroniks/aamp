@@ -110,7 +110,7 @@ bool FPropertyUtil::ParseMap(FScanner_PropertyFile& rScanner, const FArray<FProp
 		case FScanner_PropertyFile::TOKEN_COLON:
 		{
 			FPropertyMapValue<T> Value;
-			if (!ParseValue(rScanner, PropertyMapStack, Value, pContext))
+			if (!ParseValue(rScanner, PropertyMapStack, Value, pContext, false))
 			{
 				Value.Delete();
 				return false;
@@ -148,12 +148,14 @@ bool FPropertyUtil::ParseMap(FScanner_PropertyFile& rScanner, const FArray<FProp
 // Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
-bool FPropertyUtil::ParseValue(FScanner_PropertyFile& rScanner, const FArray<FPropertyMap<T>*>& PropertyMapStack, FPropertyMapValue<T>& rValue, LLoadContext* pContext)
+bool FPropertyUtil::ParseValue(FScanner_PropertyFile& rScanner, const FArray<FPropertyMap<T>*>& PropertyMapStack, FPropertyMapValue<T>& rValue, LLoadContext* pContext, bool bAllowArrayEnd)
 {
 	FString TokenString;
 	FProperty::LType Type = FProperty::T_STRING;
 
 	int ExpectedTokens = FScanner_PropertyFile::TOKEN_DATATYPE | FScanner_PropertyFile::TOKEN_STRING | FScanner_PropertyFile::TOKEN_MAP_BEGIN | FScanner_PropertyFile::TOKEN_ARRAY_BEGIN;
+	if (bAllowArrayEnd)
+		ExpectedTokens |= FScanner_PropertyFile::TOKEN_ARRAY_END;
 
 	while (true)
 	{
@@ -200,13 +202,12 @@ bool FPropertyUtil::ParseValue(FScanner_PropertyFile& rScanner, const FArray<FPr
 
 		case FScanner_PropertyFile::TOKEN_ARRAY_BEGIN:
 		{
-			FPropertyMapValue<T> Value;
 			FArray<FPropertyMapValue<T>> Values;
 
 			while (true)
 			{
-				// Parse array value
-				if (!ParseValue(rScanner, PropertyMapStack, Value, pContext))
+				FPropertyMapValue<T> Value;
+				if (!ParseValue(rScanner, PropertyMapStack, Value, pContext, true))
 				{
 					Value.Delete();
 					for (auto& rTemp : Values)
@@ -214,10 +215,11 @@ bool FPropertyUtil::ParseValue(FScanner_PropertyFile& rScanner, const FArray<FPr
 					return false;
 				}
 
-				// Append value
+				if (Value.IsEmpty())
+					break;
+
 				Values.PushBack(Value);
 
-				// Get next token and decide if to continue or abort
 				const auto NextToken = rScanner.ScanNext(TokenString);
 				if (NextToken == FScanner_PropertyFile::TOKEN_COMMA)
 					continue;
@@ -225,6 +227,11 @@ bool FPropertyUtil::ParseValue(FScanner_PropertyFile& rScanner, const FArray<FPr
 					break;
 
 				rScanner.LogError("expected ',' or ']'");
+
+				for (FPropertyMapValue<T>& rTemp : Values)
+					rTemp.Delete();
+
+				return false;
 			}
 
 			FPropertyMapValue<T>* pArray = new FPropertyMapValue<T> [Values.GetNum()];

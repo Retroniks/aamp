@@ -41,7 +41,9 @@ public:
 	// Returns true if this is a map value
 	bool IsMap() const { return m_pMap != nullptr; }
 	// Returns true if this is an array value
-	bool IsArray() const { return m_pArray != nullptr && m_nArrayLength > 0; }
+	bool IsArray() const { return m_pArray != nullptr; }
+	// Returns true if this value is unset
+	bool IsEmpty() const { return m_pProperty == nullptr && m_pMap == nullptr && m_pArray == nullptr; }
 
 	// Returns a read-write pointer to the property
 	FProperty& GetProperty() { F_ASSERT(IsProperty()); return *m_pProperty; }
@@ -100,7 +102,7 @@ FPropertyMapValue<TKey> FPropertyMapValue<TKey>::Clone() const
 {
 	FPropertyMapValue<TKey> Copy;
 
-	if (m_nArrayLength > 0)
+	if (m_pArray != nullptr)
 	{
 		// Clone property array
 		Copy.m_nArrayLength = m_nArrayLength;
@@ -130,7 +132,7 @@ FPropertyMapValue<TKey> FPropertyMapValue<TKey>::Clone() const
 template <typename TKey>
 bool FPropertyMapValue<TKey>::operator == (const FPropertyMapValue<TKey>& Other) const
 {
-	if (m_nArrayLength > 0)
+	if (m_pArray != nullptr)
 	{
 		// Compare property array
 		if (m_nArrayLength != Other.m_nArrayLength)
@@ -156,7 +158,7 @@ bool FPropertyMapValue<TKey>::operator == (const FPropertyMapValue<TKey>& Other)
 	}
 
 	// Other must be empty to be equal now
-	return Other.m_nArrayLength == 0 && Other.m_pProperty == nullptr && Other.m_pMap == nullptr;
+	return Other.m_pArray == nullptr && Other.m_pProperty == nullptr && Other.m_pMap == nullptr;
 }
 
 // ----------------------------------------------------------------
