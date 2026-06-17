@@ -31,10 +31,6 @@ function Unit:Patch(settings, target, config)
 		settings.cc.includes:Add("/usr/include/SDL3")
 		settings.link.libs:Add("SDL3")
 	end
-end
-
-function Unit:PatchGlobal(settings, target, config)
-	self:DefaultPatchGlobal(settings, target, config)
 
 	settings.cc.defines:Add("F_WITH_SDL3=1")
 end
