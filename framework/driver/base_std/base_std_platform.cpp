@@ -106,3 +106,12 @@ FString FPlatform::GetClipboardText()
 {
 	return "";
 }
+
+// ----------------------------------------------------------------
+// Function:	GetUserPreferenceDirectory
+// Description:	N/A
+// ----------------------------------------------------------------
+FPath FPlatform::GetUserPreferenceDirectory(const FString& Organization, const FString& AppName)
+{
+	return GetUserPreferenceDirectoryNative(Organization, AppName);
+}

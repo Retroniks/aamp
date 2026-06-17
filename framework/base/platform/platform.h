@@ -85,4 +85,7 @@ private:
 	static void Finalize();
 	// Shut down the platform layer (called after Finalize)
 	static void Finalize2();
+
+	// Returns the native OS user-writable preferences directory
+	static FPath GetUserPreferenceDirectoryNative(const FString& Organization, const FString& AppName);
 };

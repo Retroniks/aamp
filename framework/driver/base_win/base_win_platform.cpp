@@ -152,17 +152,15 @@ bool FPlatform::IsDebuggerPresent()
 	return ::IsDebuggerPresent() != 0;
 }
 
-#ifndef F_WITH_SDL3
 // ----------------------------------------------------------------
-// Function:	GetUserPreferenceDirectory
+// Function:	GetUserPreferenceDirectoryNative
 // Description:	N/A
 // ----------------------------------------------------------------
-FPath FPlatform::GetUserPreferenceDirectory(const FString& Organization, const FString& AppName)
+FPath FPlatform::GetUserPreferenceDirectoryNative(const FString& Organization, const FString& AppName)
 {
 	const FString SubPath = Organization.IsEmpty() ? AppName : FStringFormat("%s/%s", Organization.GetPtr(), AppName.GetPtr());
 	const char* pAppData = getenv("APPDATA");
 	return FPath::ConstructDirectory(FStringFormat("%s/%s/", pAppData ? pAppData : ".", SubPath.GetPtr()));
 }
-#endif
 
 #endif

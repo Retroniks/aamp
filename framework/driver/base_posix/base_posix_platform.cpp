@@ -139,12 +139,11 @@ bool FPlatform::IsDebuggerPresent()
 #endif
 }
 
-#ifndef F_WITH_SDL3
 // ----------------------------------------------------------------
-// Function:	GetUserPreferenceDirectory
+// Function:	GetUserPreferenceDirectoryNative
 // Description:	N/A
 // ----------------------------------------------------------------
-FPath FPlatform::GetUserPreferenceDirectory(const FString& Organization, const FString& AppName)
+FPath FPlatform::GetUserPreferenceDirectoryNative(const FString& Organization, const FString& AppName)
 {
 	const FString SubPath = Organization.IsEmpty() ? AppName : FStringFormat("%s/%s", Organization.GetPtr(), AppName.GetPtr());
 	const char* pXdgDataHome = getenv("XDG_DATA_HOME");
@@ -153,6 +152,5 @@ FPath FPlatform::GetUserPreferenceDirectory(const FString& Organization, const F
 		return FPath::ConstructDirectory(FStringFormat("%s/%s/", pXdgDataHome, SubPath.GetPtr()));
 	return FPath::ConstructDirectory(FStringFormat("%s/.local/share/%s/", pHome ? pHome : ".", SubPath.GetPtr()));
 }
-#endif
 
 #endif
