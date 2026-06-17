@@ -191,10 +191,6 @@ int main(int nArgs, const char** ppArgs)
 	F_BREAKPOINT;
 #endif
 
-#if defined F_WITH_SDL3
-	rSysInfo.m_PlatformString += ", SDL3";
-#endif
-
 #if defined F_CPU_ARCH_X86
 #	if defined F_CPU_FEATURE_32BIT
 		rSysInfo.m_PlatformString += ", x86";

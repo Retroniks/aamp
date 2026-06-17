@@ -1,3 +1,8 @@
+Target:AddDriver("../../graphics/gpu", "../../driver/gpu_sdl")
+Target:AddDriver("../../graphics/gpu", "../../driver/gpu_opengl")
+Target:AddDriver("../../graphics/gpu", "../../driver/gpu_vulkan")
+Target:AddDriver("../../graphics/gpu", "../../driver/gpu_stub")
+
 local supported_msvc_versions = { "18", "2022" }
 local supported_msvc_editions = { "Enterprise", "Professional", "Community", "BuildTools" }
 
@@ -58,7 +63,7 @@ local function GetWindowsSDK(program_files_x86_path)
 		end
 	end
 	handle:close()
-	
+
 	if winsdk_version == nil then
 		error("buildsystem: no Windows SDK found at '" .. winsdk_lib_path .. "'")
 	end

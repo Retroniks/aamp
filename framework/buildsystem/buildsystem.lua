@@ -317,6 +317,56 @@ function BuildSystem:DeoptimizeUnit(path, config)
 end
 
 -- -----------------------------------------------------------------
+-- Function:	IsTargetDriverPath
+-- Description: Returns true if the path is registered as a target driver
+-- -----------------------------------------------------------------
+local function IsTargetDriverPath(target, path)
+	for _,driver_paths in pairs(target.drivers) do
+		if table.contains(driver_paths, path) then
+			return true
+		end
+	end
+	return false
+end
+
+-- -----------------------------------------------------------------
+-- Function:	AddDependencyPath
+-- Description: Adds a dependency path if it has not already been added
+-- -----------------------------------------------------------------
+local function AddDependencyPath(deps, dep_set, path)
+	if dep_set[path] == nil then
+		dep_set[path] = true
+		table.insert(deps, path)
+	end
+end
+
+-- -----------------------------------------------------------------
+-- Function:	GetDependencyPaths
+-- Description: Returns static and target-provided driver dependencies
+-- -----------------------------------------------------------------
+local function GetDependencyPaths(unit, target)
+	local deps = {}
+	local dep_set = {}
+
+	for _,dep_path in ipairs(unit.dependencies) do
+		AddDependencyPath(deps, dep_set, dep_path)
+	end
+
+	if not IsTargetDriverPath(target, unit.path) then
+		for _,dep_path in ipairs(unit.dependencies) do
+			local driver_paths = target.drivers[dep_path]
+			if driver_paths ~= nil then
+				for _,driver_path in ipairs(driver_paths) do
+					AddDependencyPath(deps, dep_set, driver_path)
+				end
+			end
+		end
+	end
+
+	return deps
+end
+
+-- -----------------------------------------------------------------
 -- Function:	BuildDependencyList
 -- Description: Builds a list of dependencies for a given unit
 -- -----------------------------------------------------------------
@@ -329,7 +379,7 @@ function BuildSystem:BuildDependencyArray(unit, target)
 	local list = {}
 	local list_set = {}
 
-	for _,dep_path in ipairs(unit.dependencies) do
+	for _,dep_path in ipairs(GetDependencyPaths(unit, target)) do
 		local dep_unit = self.units[dep_path]
 		if dep_unit:IncludeInTarget(target) then
 			local subdep_array = BuildSystem:BuildDependencyArray(dep_unit, target)

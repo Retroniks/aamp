@@ -1,3 +1,8 @@
+Target:AddDriver("../../graphics/gpu", "../../driver/gpu_sdl")
+Target:AddDriver("../../graphics/gpu", "../../driver/gpu_opengl")
+Target:AddDriver("../../graphics/gpu", "../../driver/gpu_vulkan")
+Target:AddDriver("../../graphics/gpu", "../../driver/gpu_stub")
+
 BuildSystem:AddOption("compiler:clang")		-- Use Clang compiler
 BuildSystem:AddOption("compiler:gcc")		-- Use GCC compiler
 
