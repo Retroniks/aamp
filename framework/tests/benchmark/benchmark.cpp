@@ -7,7 +7,7 @@
 #include <framework/base/time/timer.h>
 #include <framework/base/random/random.h>
 #include <framework/base/log/log.h>
-#include <framework/app/consoleapplication.h>
+#include <framework/consoleapp/consoleapplication.h>
 
 // ----------------------------------------------------------------
 // Function:	RunMathBenchmark1
@@ -444,4 +444,3 @@ int FMain(int nArgs, const char** ppArgs)
 	static FBenchmarkApplication App;
 	return App.Main(nArgs, ppArgs);
 }
-

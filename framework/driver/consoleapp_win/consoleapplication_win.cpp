@@ -10,7 +10,7 @@
 #include <Windows.h>
 #include <framework/driver/base_win/windows_h_post.h>
 
-#include <framework/app/consoleapplication.h>
+#include <framework/consoleapp/consoleapplication.h>
 
 #ifdef F_WITH_INPUTDRV_WINCONSOLE
 	F_CLASS_LINK(FInputDriver_WinConsole);

@@ -4,7 +4,7 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/app/commandline.h>
+#include <framework/base/text/commandline.h>
 #include <framework/base/system/system.h>
 #include "unittest.h"
 

@@ -4,8 +4,8 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/app/consoleapplication.h>
-#include <framework/app/commandline.h>
+#include <framework/consoleapp/consoleapplication.h>
+#include <framework/base/text/commandline.h>
 #include <framework/base/memory/memory.h>
 #include <framework/base/container/string.h>
 #include <framework/base/log/log.h>

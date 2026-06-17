@@ -7,7 +7,7 @@
 #pragma once
 
 #include <framework/base/base.h>
-#include <framework/app/consoleapplication.h>
+#include <framework/consoleapp/consoleapplication.h>
 
 // Function pointer type for unit tests
 using FUnitTestFunc = int(*)();

@@ -9,7 +9,7 @@
 #include <signal.h>
 #include <sys/ioctl.h>
 #include <framework/base/system/system.h>
-#include <framework/app/consoleapplication.h>
+#include <framework/consoleapp/consoleapplication.h>
 
 #ifdef F_WITH_INPUTDRV_POSIX
 	F_CLASS_LINK(FInputDriver_Posix);
