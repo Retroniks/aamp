@@ -163,7 +163,15 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 function PathUtil.StripLeadingPath(leading_path, path)
-	leading_path = PathJoin(leading_path, "/")
+	if leading_path == "" then
+		return path
+	end
+	if path == leading_path then
+		return ""
+	end
+	if leading_path:sub(-1) ~= "/" then
+		leading_path = leading_path .. "/"
+	end
 	assert(string.sub(path, 1, string.len(leading_path)) == leading_path, "path '" .. path .. "' does not begin with the provided leading path '" .. leading_path .. "'")
 	return string.sub(path, string.len(leading_path) + 1)
 end
