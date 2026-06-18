@@ -42,15 +42,15 @@ int FMessageBox::Open(FUserInterface* pUI, const FMessageBoxParams& Params)
 void FMessageBox::ApplyParams(const FMessageBoxParams& Params)
 {
 	// Set caption
-	FSharedPtr<FLabel> CaptionWidget = FindChild("FMessageBox.Caption");
+	FSharedPtr<FLabel> CaptionWidget = FindChildChecked("FMessageBox.Caption");
 	CaptionWidget->SetText(Params.m_Caption);
 
 	// Set message
-	FSharedPtr<FLabel> MessageWidget = FindChild("FMessageBox.Message");
+	FSharedPtr<FLabel> MessageWidget = FindChildChecked("FMessageBox.Message");
 	MessageWidget->SetText(Params.m_Message);
 
 	// Create buttons
-	FSharedPtr<FCompoundWidgetLinear> ButtonLayout = FindChild("FMessageBox.ButtonLayout");
+	FSharedPtr<FCompoundWidgetLinear> ButtonLayout = FindChildChecked("FMessageBox.ButtonLayout");
 
 	const int nButtons = Params.m_Options.GetNum();
 	for (int i = 0; i < nButtons; i++)

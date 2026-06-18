@@ -434,14 +434,14 @@ bool FColorPicker::Setup(const FPropertyMapStringKey& Properties)
 	if (!LSuperClass::Setup(Properties))
 		return false;
 
-	m_PickerH = FindChild("FColorPicker.H");
-	m_PickerSV = FindChild("FColorPicker.SV");
-	m_TextBoxR = FindChild("FColorPicker.R.TextBox");
-	m_TextBoxG = FindChild("FColorPicker.G.TextBox");
-	m_TextBoxB = FindChild("FColorPicker.B.TextBox");
-	m_TextBoxHex = FindChild("FColorPicker.Hex.TextBox");
-	m_TextBoxKelvin = FindChild("FColorPicker.Kelvin.TextBox");
-	m_ColorWidget = FindChild("FColorPicker.Color");
+	m_PickerH = FindChildChecked("FColorPicker.H");
+	m_PickerSV = FindChildChecked("FColorPicker.SV");
+	m_TextBoxR = FindChildChecked("FColorPicker.R.TextBox");
+	m_TextBoxG = FindChildChecked("FColorPicker.G.TextBox");
+	m_TextBoxB = FindChildChecked("FColorPicker.B.TextBox");
+	m_TextBoxHex = FindChildChecked("FColorPicker.Hex.TextBox");
+	m_TextBoxKelvin = FindChildChecked("FColorPicker.Kelvin.TextBox");
+	m_ColorWidget = FindChildChecked("FColorPicker.Color");
 
 	m_EventHandler.Register("FColorPicker:OnOK", FDelegateFactory::Create<&LThisClass::Event_OnOK>(this));
 	m_EventHandler.Register("FColorPicker:OnCancel", FDelegateFactory::Create<&LThisClass::Event_OnCancel>(this));

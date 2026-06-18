@@ -142,9 +142,9 @@ bool FDiskBrowser::Setup(const FPropertyMapStringKey& Properties)
 		return false;
 
 	// Find widgets
-	m_pPathWidget = FSafeCast<FTextBox>(FindChild("FDiskBrowser.Path"));
-	m_pDriveWidget = FSafeCast<FComboBox>(FindChild("FDiskBrowser.Drive"));
-	m_pFileListWidget = FSafeCast<FListView>(FindChild("FDiskBrowser.FileList"));
+	m_pPathWidget = FSafeCast<FTextBox>(FindChildChecked("FDiskBrowser.Path"));
+	m_pDriveWidget = FSafeCast<FComboBox>(FindChildChecked("FDiskBrowser.Drive"));
+	m_pFileListWidget = FSafeCast<FListView>(FindChildChecked("FDiskBrowser.FileList"));
 
 	// Register events
 	m_EventHandler.Register("FDiskBrowser:OnOK", FDelegateFactory::Create<&LThisClass::Event_OnOK>(this));
