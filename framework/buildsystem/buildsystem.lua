@@ -342,9 +342,9 @@ end
 
 -- -----------------------------------------------------------------
 -- Function:	GetDependencyPaths
--- Description: Returns static and target-provided driver dependencies
+-- Description: Returns static and optional target-provided driver dependencies
 -- -----------------------------------------------------------------
-local function GetDependencyPaths(unit, target)
+local function GetDependencyPaths(unit, target, include_target_drivers)
 	local deps = {}
 	local dep_set = {}
 
@@ -352,7 +352,7 @@ local function GetDependencyPaths(unit, target)
 		AddDependencyPath(deps, dep_set, dep_path)
 	end
 
-	if not IsTargetDriverPath(target, unit.path) then
+	if include_target_drivers then
 		for _,dep_path in ipairs(unit.dependencies) do
 			local driver_paths = target.drivers[dep_path]
 			if driver_paths ~= nil then
@@ -370,8 +370,16 @@ end
 -- Function:	BuildDependencyList
 -- Description: Builds a list of dependencies for a given unit
 -- -----------------------------------------------------------------
-function BuildSystem:BuildDependencyArray(unit, target)
-	local cache_key = unit.path .. "|" .. target.name
+function BuildSystem:BuildDependencyArray(unit, target, include_target_drivers)
+	if include_target_drivers == nil then
+		include_target_drivers = true
+	end
+
+	if IsTargetDriverPath(target, unit.path) then
+		include_target_drivers = false
+	end
+
+	local cache_key = unit.path .. "|" .. target.name .. "|" .. tostring(include_target_drivers)
 	if self.dep_array_cache[cache_key] then
 		return self.dep_array_cache[cache_key]
 	end
@@ -379,17 +387,17 @@ function BuildSystem:BuildDependencyArray(unit, target)
 	local list = {}
 	local list_set = {}
 
-	for _,dep_path in ipairs(GetDependencyPaths(unit, target)) do
+	for _,dep_path in ipairs(GetDependencyPaths(unit, target, include_target_drivers)) do
 		local dep_unit = self.units[dep_path]
 		if dep_unit:IncludeInTarget(target) then
-			local subdep_array = BuildSystem:BuildDependencyArray(dep_unit, target)
+			local subdep_array = BuildSystem:BuildDependencyArray(dep_unit, target, include_target_drivers)
 			for _,subdep_path in ipairs(subdep_array) do
-				if list_set[subdep_path] == nil then
+				if subdep_path ~= unit.path and list_set[subdep_path] == nil then
 					list_set[subdep_path] = true
 					table.insert(list, subdep_path)
 				end
 			end
-			if list_set[dep_path] == nil then
+			if dep_path ~= unit.path and list_set[dep_path] == nil then
 				list_set[dep_path] = true
 				table.insert(list, dep_path)
 			end
