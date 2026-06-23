@@ -232,6 +232,6 @@ int FUnitTestApplication::Main(int nArgs, const char** ppArgs)
 // ----------------------------------------------------------------
 int FMain(int nArgs, const char** ppArgs)
 {
-	static FUnitTestApplication UnitTestApp;
-	return UnitTestApp.Main(nArgs, ppArgs);
+	FSharedPtr<FUnitTestApplication> UnitTestApp = FClassFactory::Create<FUnitTestApplication>();
+	return UnitTestApp->Main(nArgs, ppArgs);
 }

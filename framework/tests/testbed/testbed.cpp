@@ -740,6 +740,7 @@ private:
 
 int FMain(int nArgs, const char** ppArgs)
 {
-	static FTestApplication App;
-	return App.Main(nArgs, ppArgs);
+	FSharedPtr<FApplication> App(new FTestApplication);
+	App->ClassConstruct(App);
+	return App->Main(nArgs, ppArgs);
 }

@@ -441,6 +441,6 @@ public:
 // ----------------------------------------------------------------
 int FMain(int nArgs, const char** ppArgs)
 {
-	static FBenchmarkApplication App;
-	return App.Main(nArgs, ppArgs);
+	FSharedPtr<FBenchmarkApplication> App = FClassFactory::Create<FBenchmarkApplication>();
+	return App->Main(nArgs, ppArgs);
 }

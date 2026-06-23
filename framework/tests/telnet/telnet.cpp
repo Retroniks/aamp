@@ -365,6 +365,6 @@ void FTelnetApplication::OnInputEvent(const FInputState& /*InputState*/, const F
 // ----------------------------------------------------------------
 int FMain(int nArgs, const char** ppArgs)
 {
-	static FTelnetApplication App;
-	return App.Main(nArgs, ppArgs);
+	FSharedPtr<FTelnetApplication> App = FClassFactory::Create<FTelnetApplication>();
+	return App->Main(nArgs, ppArgs);
 }
