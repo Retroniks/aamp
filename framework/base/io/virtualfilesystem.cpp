@@ -18,9 +18,7 @@
 // ----------------------------------------------------------------
 struct LMountEntry
 {
-	// Empty for the default drive
 	FString m_Drive;
-	// Implementation
 	FUniquePtr<FMount> m_Mount;
 };
 
@@ -72,7 +70,19 @@ static bool SplitDrive(const FString& Path, FString& rDrive, FPath& rRest)
 		Remainder.RemoveAt(0);
 
 	rRest = FPath::ConstructFilename(Remainder);
+
 	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	PrepareMountPath
+// Description:	Normalizes and validates a path
+// ----------------------------------------------------------------
+static bool PrepareMountPath(FPath& rPath)
+{
+	F_ASSERT(rPath.IsRelative());
+	rPath.Normalize();
+	return rPath.IsEscaping() == false;
 }
 
 // ----------------------------------------------------------------
@@ -84,10 +94,26 @@ bool FVirtualFileSystem::Mount(const FString& Drive, FUniquePtr<FMount> Mount)
 	if (!Mount.IsValid())
 		return false;
 
-	LMountEntry Entry;
-	Entry.m_Drive = NormalizeDrive(Drive);
-	Entry.m_Mount = FMove(Mount);
-	GetMounts().PushBack(FMove(Entry));
+	const FString NormalizedDrive = NormalizeDrive(Drive);
+
+	if (Mount->IsWritable())
+	{
+		const FArray<LMountEntry>& Mounts = GetMounts();
+		for (const LMountEntry& Entry : Mounts)
+		{
+			if (Entry.m_Drive == NormalizedDrive && Entry.m_Mount->IsWritable())
+			{
+				F_ASSERT_MSG(false, "Only one writable mount is allowed per drive");
+				return false;
+			}
+		}
+	}
+
+	LMountEntry NewEntry;
+	NewEntry.m_Drive = NormalizedDrive;
+	NewEntry.m_Mount = FMove(Mount);
+
+	GetMounts().PushBack(FMove(NewEntry));
 
 	return true;
 }
@@ -99,6 +125,21 @@ bool FVirtualFileSystem::Mount(const FString& Drive, FUniquePtr<FMount> Mount)
 bool FVirtualFileSystem::Mount(const FString& Drive, const FPath& Directory, bool bWritable)
 {
 	return Mount(Drive, FUniquePtr<FMount>(new FDirectoryMount(Directory, bWritable)));
+}
+
+// ----------------------------------------------------------------
+// Function:	Mount
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FVirtualFileSystem::Mount(const FString& Drive, const FArray<FPath>& Directories)
+{
+	for (const auto& Directory : Directories)
+	{
+		if (!Mount(Drive, Directory, false))
+			return false;
+	}
+
+	return true;
 }
 
 // ----------------------------------------------------------------
@@ -187,18 +228,20 @@ FUniquePtr<FReader> FVirtualFileSystem::Open(const FString& VirtualPath)
 	const bool bHasDrive = SplitDrive(VirtualPath, Drive, Rest);
 	if (!bHasDrive)
 		Rest = FilePath;
+	if (!PrepareMountPath(Rest))
+		return nullptr;
 
 	// Walk mounts newest-first so the last-mounted source wins
 	FArray<LMountEntry>& rMounts = GetMounts();
-	for (int i = rMounts.GetNum() - 1; i >= 0; i--)
+	for (int i = rMounts.GetNum(); i--;)
 	{
 		LMountEntry& rEntry = rMounts[i];
-		if (rEntry.m_Drive != Drive)
-			continue;
-
-		FUniquePtr<FReader> Reader = rEntry.m_Mount->Open(Rest);
-		if (Reader.IsValid())
-			return Reader;
+		if (rEntry.m_Drive == Drive)
+		{
+			FUniquePtr<FReader> Reader = rEntry.m_Mount->Open(Rest);
+			if (Reader.IsValid())
+				return Reader;
+		}
 	}
 
 	// Disk fallback for drive-less paths only
@@ -235,6 +278,8 @@ FUniquePtr<FWriter> FVirtualFileSystem::OpenWrite(const FString& VirtualPath)
 	const bool bHasDrive = SplitDrive(VirtualPath, Drive, Rest);
 	if (!bHasDrive)
 		Rest = FilePath;
+	if (!PrepareMountPath(Rest))
+		return nullptr;
 
 	FArray<LMountEntry>& rMounts = GetMounts();
 	for (int i = rMounts.GetNum() - 1; i >= 0; i--)
@@ -275,6 +320,8 @@ bool FVirtualFileSystem::Exists(const FString& VirtualPath)
 	const bool bHasDrive = SplitDrive(VirtualPath, Drive, Rest);
 	if (!bHasDrive)
 		Rest = FilePath;
+	if (!PrepareMountPath(Rest))
+		return false;
 
 	FArray<LMountEntry>& rMounts = GetMounts();
 	for (int i = rMounts.GetNum() - 1; i >= 0; i--)
@@ -320,7 +367,12 @@ FUniqueArray<FString> FVirtualFileSystem::Collect(const FString& Pattern)
 	FString Drive;
 	FPath RestPattern;
 	const bool bHasDrive = SplitDrive(Pattern, Drive, RestPattern);
-	const FString MountPattern = bHasDrive ? RestPattern.GetPosixString() : Pattern;
+	if (!bHasDrive)
+		RestPattern = PatternPath;
+	if (!PrepareMountPath(RestPattern))
+		return Files;
+
+	const FString MountPattern = RestPattern.GetPosixString();
 
 	FArray<LMountEntry>& rMounts = GetMounts();
 	for (int i = 0; i < rMounts.GetNum(); i++)

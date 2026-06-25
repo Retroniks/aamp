@@ -131,6 +131,44 @@ static int FUnitTest_VFS_DriveResolve()
 F_UNITTEST_REGISTER("FVirtualFileSystem", "DriveResolve", FUnitTest_VFS_DriveResolve);
 
 // ----------------------------------------------------------------
+// Function:	FUnitTest_VFS_RejectEscapingPath
+// Description:	N/A
+// ----------------------------------------------------------------
+static int FUnitTest_VFS_RejectEscapingPath()
+{
+	FVirtualFileSystem::UnmountAll();
+
+	FGuid64 Guid;
+	Guid.Generate();
+	const FString BaseDir = Guid.GetStringValue();
+	const FString MountDir = BaseDir + "/root";
+	const FString OutsideReadFile = BaseDir + "/outside.txt";
+	const FString OutsideWriteFile = BaseDir + "/escaped.txt";
+	int Result = 0;
+
+	if (!FFileSystem::DirectoryCreate(BaseDir) || !FFileSystem::DirectoryCreate(MountDir))
+		Result = __LINE__;
+	else if (!WriteDiskFile(OutsideReadFile, "outside"))
+		Result = __LINE__;
+	else if (!FVirtualFileSystem::Mount("data", FPath::ConstructDirectory(MountDir), true))
+		Result = __LINE__;
+	else if (FVirtualFileSystem::Open("data:/../outside.txt").IsValid())
+		Result = __LINE__;
+	else if (FVirtualFileSystem::Exists("data:/../outside.txt"))
+		Result = __LINE__;
+	else if (FVirtualFileSystem::OpenWrite("data:/../escaped.txt").IsValid())
+		Result = __LINE__;
+
+	FVirtualFileSystem::UnmountAll();
+	FFileSystem::FileDelete(OutsideReadFile);
+	FFileSystem::FileDelete(OutsideWriteFile);
+	FFileSystem::DirectoryDelete(MountDir);
+	FFileSystem::DirectoryDelete(BaseDir);
+	return Result;
+}
+F_UNITTEST_REGISTER("FVirtualFileSystem", "RejectEscapingPath", FUnitTest_VFS_RejectEscapingPath);
+
+// ----------------------------------------------------------------
 // Function:	FUnitTest_VFS_OverlayOrder
 // Description:	N/A
 // ----------------------------------------------------------------
