@@ -263,14 +263,11 @@ bool FPropertyUtil::Join(const FArray<FPropertyMap<T>*>& Stack, const FString& N
 	if (bFile)
 	{
 		const FString JoinFilename = pContext->m_Path + Name;
-		if (FFileSystem::FileExist(JoinFilename))
+		FPropertyMap<T> ParentProperties;
+		if (ParseText(JoinFilename, ParentProperties, pContext))
 		{
-			FPropertyMap<T> ParentProperties;
-			if (ParseText(JoinFilename, ParentProperties, pContext))
-			{
-				Stack.GetLast()->Join(ParentProperties);
-				return true;
-			}
+			Stack.GetLast()->Join(ParentProperties);
+			return true;
 		}
 	}
 	else
