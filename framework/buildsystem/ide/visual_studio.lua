@@ -68,6 +68,7 @@ local function GenerateVisualStudioProject(workspace_path, project, build_infos)
 	-- Parse solution folder from project name (e.g. "tests/testbed" -> folder="tests", short_name="testbed")
 	local folder = nil
 	local short_name = project.name
+	local file_name = project.name:gsub("/", "-")
 	local last_slash = project.name:find("/[^/]*$")
 	if last_slash then
 		folder = project.name:sub(1, last_slash - 1)
@@ -89,7 +90,7 @@ local function GenerateVisualStudioProject(workspace_path, project, build_infos)
 	print("- " .. #files .. " source files collected")
 
 	-- Write project XML file
-	local vcxproj_xml = TextWriter:Open(PathJoin(workspace_path, short_name).. ".vcxproj")
+	local vcxproj_xml = TextWriter:Open(PathJoin(workspace_path, file_name).. ".vcxproj")
 	local vcxproj = {
 		guid = RandomGuid(),
 		name = short_name,
