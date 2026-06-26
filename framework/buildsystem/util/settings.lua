@@ -33,3 +33,33 @@ function SettingsUtil.Deoptimize(settings)
 		settings.cc.flags:Add("-g")
 	end
 end
+
+-- -----------------------------------------------------------------
+-- Function:	EnableExceptions
+-- Description: N/A
+-- -----------------------------------------------------------------
+function SettingsUtil.EnableExceptions(settings)
+	if settings.compiler == "cl" or settings.compiler == "clang-cl" then
+		settings.cc.flags:Remove("/EHs-c-")
+		settings.cc.flags:Add("/EHsc")
+		settings.cc.defines:Remove("_HAS_EXCEPTIONS=0")
+		settings.cc.defines:Add("_HAS_EXCEPTIONS=1")
+	else
+		settings.cc.flags_cxx:Remove("-fno-exceptions")
+		settings.cc.flags_cxx:Add("-fexceptions")
+	end
+end
+
+-- -----------------------------------------------------------------
+-- Function:	EnableRtti
+-- Description: N/A
+-- -----------------------------------------------------------------
+function SettingsUtil.EnableRtti(settings)
+	if settings.compiler == "cl" or settings.compiler == "clang-cl" then
+		settings.cc.flags:Remove("/GR-")
+		settings.cc.flags:Add("/GR")
+	else
+		settings.cc.flags_cxx:Remove("-fno-rtti")
+		settings.cc.flags_cxx:Add("-frtti")
+	end
+end
