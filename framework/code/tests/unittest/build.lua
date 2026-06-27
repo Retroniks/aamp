@@ -1,7 +1,7 @@
-Unit:Using("../../consoleapp")
-Unit:Using("../../base")
-Unit:Using("../../driver/net_socket")
-Unit:Using("../../sdk/miniz")
+Unit:Using("../../framework/consoleapp")
+Unit:Using("../../framework/base")
+Unit:Using("../../framework/driver/net_socket")
+Unit:Using("../../../sdk/miniz")
 
 function Unit:Init()
 	self.executable = true

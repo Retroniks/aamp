@@ -1,6 +1,6 @@
 Unit:Using("../../graphics/gpu")
-Unit:Using("../../sdk/SDL3")
-Unit:Using("../../sdk/glad")
+Unit:Using("../../../../sdk/SDL3")
+Unit:Using("../../../../sdk/glad")
 
 function Unit:Patch(settings, target, config)
 	self:DefaultPatch(settings, target, config)

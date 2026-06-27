@@ -4,7 +4,7 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/sdk/miniz/miniz.h>
+#include <sdk/miniz/miniz.h>
 #include <framework/base/io/stream.h>
 #include <framework/base/io/memorystream.h>
 #include <framework/base/container/path.h>

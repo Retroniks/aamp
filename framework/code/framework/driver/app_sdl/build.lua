@@ -1,6 +1,6 @@
 Unit:Using("../../app")
 Unit:Using("../../graphics/gpu")
-Unit:Using("../../sdk/SDL3")
+Unit:Using("../../../../sdk/SDL3")
 
 BuildSystem:AddOption("subsystem:console") -- Use console subsystem on Windows even for windowed applications
 

@@ -1,5 +1,5 @@
 Unit:Using("../../audio/base")
-Unit:Using("../../sdk/portaudio")
+Unit:Using("../../../../sdk/portaudio")
 
 function Unit:Patch(settings, target, config)
 	self:DefaultPatch(settings, target, config)

@@ -4,7 +4,7 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/sdk/miniz/miniz.h>
+#include <sdk/miniz/miniz.h>
 #include <framework/base/io/serialize.h>
 #include <framework/base/container/string.h>
 #include "codec.h"

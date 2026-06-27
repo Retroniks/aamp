@@ -1,5 +1,5 @@
-Unit:Using("../sdk/tlsf")
-Unit:Using("../sdk/miniz")
+Unit:Using("../../../sdk/tlsf")
+Unit:Using("../../../sdk/miniz")
 
 if family == "windows" then
 	Unit:Using("../driver/base_win")

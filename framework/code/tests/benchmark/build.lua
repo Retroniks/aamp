@@ -1,5 +1,5 @@
-Unit:Using("../../consoleapp")
-Unit:Using("../../base")
+Unit:Using("../../framework/consoleapp")
+Unit:Using("../../framework/base")
 
 function Unit:Init()
 	self.executable = true

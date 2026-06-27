@@ -1,15 +1,15 @@
 ImportTarget("toolchain_msvc.lua")
 
-Target:AddDriver("../../consoleapp", "../../driver/base_std")
-Target:AddDriver("../../consoleapp", "../../driver/consoleapp_win")
+Target:AddDriver("../../framework/consoleapp", "../../framework/driver/base_std")
+Target:AddDriver("../../framework/consoleapp", "../../framework/driver/consoleapp_win")
 
-Target:AddDriver("../../app", "../../driver/base_sdl")
-Target:AddDriver("../../app", "../../driver/app_sdl")
-Target:AddDriver("../../app", "../../driver/app_win")
+Target:AddDriver("../../framework/app", "../../framework/driver/base_sdl")
+Target:AddDriver("../../framework/app", "../../framework/driver/app_sdl")
+Target:AddDriver("../../framework/app", "../../framework/driver/app_win")
 
-Target:AddDriver("../../graphics/gpu", "../../driver/gpu_sdl")
-Target:AddDriver("../../graphics/gpu", "../../driver/gpu_opengl")
-Target:AddDriver("../../graphics/gpu", "../../driver/gpu_vulkan")
+Target:AddDriver("../../framework/graphics/gpu", "../../framework/driver/gpu_sdl")
+Target:AddDriver("../../framework/graphics/gpu", "../../framework/driver/gpu_opengl")
+Target:AddDriver("../../framework/graphics/gpu", "../../framework/driver/gpu_vulkan")
 
 -- -----------------------------------------------------------------
 -- Function:	Target:Execute

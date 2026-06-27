@@ -7,7 +7,7 @@ Import("util/language_ext.lua")
 
 -- Declare build system
 BuildSystem = {
-	framework_root = PathJoin(PathUtil.GetScriptPath(), ".."),		-- Framework root path
+	framework_root = PathJoin(PathUtil.GetScriptPath(), "../.."),		-- Framework root path
 	units = {},														-- Unit table
 	unit_stack = {},												-- Unit stack array to keep track of the current unit in recursive adds
 	targets = {},													-- Target table

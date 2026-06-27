@@ -1,7 +1,7 @@
-Unit:Using("../../consoleapp")
-Unit:Using("../../base")
-Unit:Using("../../driver/net_socket")
-Unit:Using("../../network")
+Unit:Using("../../framework/consoleapp")
+Unit:Using("../../framework/base")
+Unit:Using("../../framework/driver/net_socket")
+Unit:Using("../../framework/network")
 
 function Unit:Init()
 	self.executable = true

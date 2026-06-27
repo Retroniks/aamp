@@ -1,6 +1,6 @@
 Unit:Using("../gpu")
-Unit:Using("../../sdk/glslang")
-Unit:Using("../../sdk/SPIRV-Cross")
+Unit:Using("../../../../sdk/glslang")
+Unit:Using("../../../../sdk/SPIRV-Cross")
 
 function Unit:Patch(settings, target, config)
 	self:DefaultPatch(settings, target, config)

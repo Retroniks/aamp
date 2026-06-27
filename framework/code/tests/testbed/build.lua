@@ -1,8 +1,8 @@
-Unit:Using("../../base")
-Unit:Using("../../app")
-Unit:Using("../../graphics/gpu")
-Unit:Using("../../graphics/gputools")
-Unit:Using("../../graphics/renderer")
+Unit:Using("../../framework/base")
+Unit:Using("../../framework/app")
+Unit:Using("../../framework/graphics/gpu")
+Unit:Using("../../framework/graphics/gputools")
+Unit:Using("../../framework/graphics/renderer")
 
 function Unit:Init()
 	self.executable = true
