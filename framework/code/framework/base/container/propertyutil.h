@@ -9,6 +9,7 @@
 #include <framework/base/io/filestream.h>
 #include <framework/base/io/stream.h>
 #include <framework/base/io/streamutil.h>
+#include <framework/base/types/delegate.h>
 #include <framework/base/container/path.h>
 #include <framework/base/container/array.h>
 #include <framework/base/container/string.h>
@@ -42,6 +43,8 @@ class FPropertyUtil
 	{
 		// Path to file. Needed for 'join' command to work with relative paths
 		FString m_Path;
+		// Callback invoked before reading each property file
+		const FDelegate<bool(const FString&)>* m_pDependencyCallback = nullptr;
 	};
 
 public:
@@ -64,7 +67,7 @@ public:
 	static bool WriteBinary(FWriter&, const FPropertyMapHashKey&);
 
 	// Read text property tree
-	template <typename T> static bool ParseText(const FString& Filename, FPropertyMap<T>&, LLoadContext* pContext = nullptr);
+	template <typename T> static bool ParseText(const FString& Filename, FPropertyMap<T>&, const FDelegate<bool(const FString&)>* pDependencyCallback = nullptr);
 	// Write text property tree
 	static bool WriteText(const FString& Filename, const FPropertyMapStringKey&, int Indentation = 0);
 
@@ -77,6 +80,7 @@ public:
 	template <typename T, typename T2> static T2 GetAndSetValue(FPropertyMap<T>&, const T& Key, const T2& DefaultValue);
 
 private:
+	template <typename T> static bool ParseTextInternal(const FString& Filename, FPropertyMap<T>&, LLoadContext* pContext);
 	template <typename T> static bool Join(const FArray<FPropertyMap<T>*>& Stack, const FString& Name, bool bFile, LLoadContext* pContext);
 	template <typename T> static bool ParseMap(FScanner_PropertyFile&, const FArray<FPropertyMap<T>*>, LLoadContext* pContext, bool bAllowEOF);
 	template <typename T> static bool ParseValue(FScanner_PropertyFile&, const FArray<FPropertyMap<T>*>&, FPropertyMapValue<T>&, LLoadContext* pContext, bool bAllowArrayEnd);

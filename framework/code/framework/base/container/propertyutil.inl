@@ -11,15 +11,27 @@
 // Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
-bool FPropertyUtil::ParseText(const FString& Filename, FPropertyMap<T>& rPropertyMap, LLoadContext* pContext)
+bool FPropertyUtil::ParseText(const FString& Filename, FPropertyMap<T>& rPropertyMap, const FDelegate<bool(const FString&)>* pDependencyCallback)
 {
+	LLoadContext Context;
+	Context.m_pDependencyCallback = pDependencyCallback;
+	return ParseTextInternal(Filename, rPropertyMap, &Context);
+}
+
+// ----------------------------------------------------------------
+// Function:	ParseTextInternal
+// Description:	N/A
+// ----------------------------------------------------------------
+template <typename T>
+bool FPropertyUtil::ParseTextInternal(const FString& Filename, FPropertyMap<T>& rPropertyMap, LLoadContext* pContext)
+{
+	if (pContext->m_pDependencyCallback != nullptr && !(*pContext->m_pDependencyCallback)(Filename))
+		return false;
+
 	auto Reader = FVirtualFileSystem::Open(Filename);
 	if (!Reader)
 		return false;
 
-	LLoadContext Context;
-	if (!pContext)
-		pContext = &Context;
 	pContext->m_Path = FPath::ConstructFilename(Filename).GetDirectories();
 
 	FScanner_PropertyFile Scanner(Reader);
@@ -264,7 +276,7 @@ bool FPropertyUtil::Join(const FArray<FPropertyMap<T>*>& Stack, const FString& N
 	{
 		const FString JoinFilename = pContext->m_Path + Name;
 		FPropertyMap<T> ParentProperties;
-		if (ParseText(JoinFilename, ParentProperties, pContext))
+		if (ParseTextInternal(JoinFilename, ParentProperties, pContext))
 		{
 			Stack.GetLast()->Join(ParentProperties);
 			return true;

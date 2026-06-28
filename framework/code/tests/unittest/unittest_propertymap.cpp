@@ -26,6 +26,23 @@ static bool WritePropertyMapTextFile(const FString& Path, const FString& Content
 }
 
 // ----------------------------------------------------------------
+// Class:		LPropertyDependencyCollector
+// Description:	Collects property file dependency callbacks
+// ----------------------------------------------------------------
+class LPropertyDependencyCollector
+{
+public:
+	// Add a dependency path
+	bool Add(const FString& Path)
+	{
+		m_Paths.PushBack(Path);
+		return true;
+	}
+
+	FArray<FString> m_Paths;
+};
+
+// ----------------------------------------------------------------
 // Function:	FUnitTest_FPropertyMap
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -485,6 +502,38 @@ static int FUnitTest_FPropertyMap()
 		}
 
 		FFileSystem::FileDelete(ValidPath);
+		if (ErrorLine != 0)
+			return ErrorLine;
+	}
+
+	// Test text property file dependency callbacks
+	{
+		FGuid64 Guid;
+		Guid.Generate();
+		const FString BaseName = Guid.GetStringValue();
+		const FString RootPath = BaseName + ".ui";
+		const FString ParentPath = BaseName + "_parent.ui";
+
+		int ErrorLine = 0;
+		if (!WritePropertyMapTextFile(ParentPath, "\"Parent\": \"yes\"\n"))
+			ErrorLine = __LINE__;
+		else if (!WritePropertyMapTextFile(RootPath, FStringFormat("join: file \"%s\",\n\"Child\": \"yes\"\n", ParentPath.GetPtr())))
+			ErrorLine = __LINE__;
+		else
+		{
+			LPropertyDependencyCollector Collector;
+			const FDelegate<bool(const FString&)> DependencyCallback = FDelegateFactory::Create<&LPropertyDependencyCollector::Add>(&Collector);
+			FPropertyMapStringKey Map;
+			if (!FPropertyUtil::ParseText(RootPath, Map, &DependencyCallback))
+				ErrorLine = __LINE__;
+			else if (Collector.m_Paths.GetNum() != 2)
+				ErrorLine = __LINE__;
+			else if (Collector.m_Paths[0] != RootPath || Collector.m_Paths[1] != ParentPath)
+				ErrorLine = __LINE__;
+		}
+
+		FFileSystem::FileDelete(RootPath);
+		FFileSystem::FileDelete(ParentPath);
 		if (ErrorLine != 0)
 			return ErrorLine;
 	}
