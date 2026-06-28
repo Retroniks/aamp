@@ -4,6 +4,7 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/platform/fileinfo.h>
 #include <framework/base/platform/filesystem.h>
 #include <framework/base/platform/platform.h>
 #include <framework/base/container/array.h>
@@ -11,6 +12,40 @@
 #include "virtualfilesystem.h"
 #include "filestream.h"
 #include "mount.h"
+#include "stream.h"
+
+// ----------------------------------------------------------------
+// Class:		LVirtualReader
+// Description:	Preserves the logical source name of a mounted reader
+// ----------------------------------------------------------------
+class LVirtualReader final : public FChainReader
+{
+public:
+	// Construct from an owned backend reader
+	LVirtualReader(FUniquePtr<FReader> Reader, const FString& SourceName);
+
+	// Hash of the extension of the virtual source filename
+	virtual uint32 GetFormatHash() const override { return m_FormatHash; }
+	// Returns the virtual source name
+	virtual FStaticString GetSourceName() const override { return m_SourceName.GetPtr(); }
+
+private:
+	FUniquePtr<FReader> m_Reader;
+	FString m_SourceName;
+	uint32 m_FormatHash;
+};
+
+// ----------------------------------------------------------------
+// Function:	LVirtualReader
+// Description:	N/A
+// ----------------------------------------------------------------
+LVirtualReader::LVirtualReader(FUniquePtr<FReader> Reader, const FString& SourceName)
+	: FChainReader(Reader.GetPtr())
+	, m_Reader(FMove(Reader))
+	, m_SourceName(SourceName)
+	, m_FormatHash(GetFormatFromFilename(SourceName.GetPtr()))
+{
+}
 
 // ----------------------------------------------------------------
 // Struct:		LMountEntry
@@ -240,7 +275,7 @@ FUniquePtr<FReader> FVirtualFileSystem::Open(const FString& VirtualPath)
 		{
 			FUniquePtr<FReader> Reader = rEntry.m_Mount->Open(Rest);
 			if (Reader.IsValid())
-				return Reader;
+				return FUniquePtr<FReader>(new LVirtualReader(FMove(Reader), VirtualPath));
 		}
 	}
 
@@ -340,6 +375,38 @@ bool FVirtualFileSystem::Exists(const FString& VirtualPath)
 	return false;
 }
 
+// ----------------------------------------------------------------
+// Function:	GetFileInfo
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FVirtualFileSystem::GetFileInfo(const FString& VirtualPath, FFileInfo& rInfo)
+{
+	const FPath FilePath = FPath::ConstructFilename(VirtualPath);
+
+	if (FilePath.IsAbsolute())
+		return FFileSystem::FileInfo(FilePath, rInfo);
+
+	FString Drive;
+	FPath Rest;
+	const bool bHasDrive = SplitDrive(VirtualPath, Drive, Rest);
+	if (!bHasDrive)
+		Rest = FilePath;
+	if (!PrepareMountPath(Rest))
+		return false;
+
+	FArray<LMountEntry>& rMounts = GetMounts();
+	for (int i = rMounts.GetNum(); i--;)
+	{
+		LMountEntry& rEntry = rMounts[i];
+		if (rEntry.m_Drive == Drive && rEntry.m_Mount->GetFileInfo(Rest, rInfo))
+			return true;
+	}
+
+	if (!bHasDrive)
+		return FFileSystem::FileInfo(FilePath, rInfo);
+
+	return false;
+}
 // ----------------------------------------------------------------
 // Function:	Collect
 // Description:	N/A

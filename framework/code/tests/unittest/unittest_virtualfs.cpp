@@ -5,6 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/types/guid.h>
+#include <framework/base/platform/fileinfo.h>
 #include <framework/base/platform/filesystem.h>
 #include <framework/base/platform/platform.h>
 #include <framework/base/container/stringtools.h>
@@ -194,8 +195,13 @@ static int FUnitTest_VFS_OverlayOrder()
 	FVirtualFileSystem::Mount("data", FPath::ConstructDirectory(Dir0), false);
 	FVirtualFileSystem::Mount("data", FPath::ConstructDirectory(Dir1), false);
 
-	if (!ReaderEquals(FVirtualFileSystem::Open("data:/a.txt").GetPtr(), "patch"))
-		return __LINE__;
+	{
+		FUniquePtr<FReader> Reader = FVirtualFileSystem::Open("data:/a.txt");
+		if (!ReaderEquals(Reader.GetPtr(), "patch"))
+			return __LINE__;
+		if (Reader->GetSourceName() != FStaticString("data:/a.txt"))
+			return __LINE__;
+	}
 
 	if (FVirtualFileSystem::UnmountAll() != 2)
 		return __LINE__;
@@ -232,7 +238,20 @@ static int FUnitTest_VFS_Archive()
 	if (!FVirtualFileSystem::MountArchive("data", ZipPath))
 		return __LINE__;
 
-	if (!ReaderEquals(FVirtualFileSystem::Open("data:/tex/x.dat").GetPtr(), Contents))
+	{
+		FUniquePtr<FReader> Reader = FVirtualFileSystem::Open("data:/tex/x.dat");
+		if (!ReaderEquals(Reader.GetPtr(), Contents))
+			return __LINE__;
+		if (Reader->GetSourceName() != FStaticString("data:/tex/x.dat"))
+			return __LINE__;
+	}
+
+	FFileInfo Info;
+	if (!FVirtualFileSystem::GetFileInfo("data:/tex/x.dat", Info))
+		return __LINE__;
+	if (Info.m_Size != Contents.GetLength() || Info.m_ChangeId == 0)
+		return __LINE__;
+	if (FVirtualFileSystem::GetFileInfo("data:/tex/missing.dat", Info))
 		return __LINE__;
 
 	{
@@ -435,6 +454,17 @@ public:
 		return RelativePath.GetPosixString() == "mem.txt";
 	}
 
+	virtual bool GetFileInfo(const FPath& RelativePath, FFileInfo& rInfo) const override final
+	{
+		if (!Exists(RelativePath))
+			return false;
+
+		rInfo.m_Size = fint(sizeof(s_TestMountData) - 1);
+		rInfo.m_ModifiedTime = 42;
+		rInfo.m_ChangeId = 0x1234;
+		return true;
+	}
+
 	virtual void Collect(const FString& Pattern, FUniqueArray<FString>& rResults) const override final
 	{
 		if (FStringTools::MatchWildcards("mem.txt", Pattern.GetPtr()))
@@ -489,3 +519,49 @@ static int FUnitTest_VFS_CustomMount()
 	return 0;
 }
 F_UNITTEST_REGISTER("FVirtualFileSystem", "CustomMount", FUnitTest_VFS_CustomMount);
+
+// ----------------------------------------------------------------
+// Function:	FUnitTest_VFS_FileInfoOverlay
+// Description:	N/A
+// ----------------------------------------------------------------
+static int FUnitTest_VFS_FileInfoOverlay()
+{
+	FVirtualFileSystem::UnmountAll();
+
+	FGuid64 Guid;
+	Guid.Generate();
+	const FString DirName = Guid.GetStringValue();
+	if (!FFileSystem::DirectoryCreate(DirName))
+		return __LINE__;
+
+	const FString FilePath = DirName + "/mem.txt";
+	if (!WriteDiskFile(FilePath, "disk"))
+		return __LINE__;
+
+	FVirtualFileSystem::Mount("data", FPath::ConstructDirectory(DirName), false);
+
+	FFileInfo DiskInfo;
+	if (!FVirtualFileSystem::GetFileInfo("data:/mem.txt", DiskInfo))
+		return __LINE__;
+	if (DiskInfo.m_Size != 4 || DiskInfo.m_ChangeId == 0)
+		return __LINE__;
+
+	FVirtualFileSystem::Mount("data", FUniquePtr<FMount>(new LTestMount));
+
+	FFileInfo ContainerInfo;
+	if (!FVirtualFileSystem::GetFileInfo("data:/mem.txt", ContainerInfo))
+		return __LINE__;
+	if (ContainerInfo.m_Size != fint(sizeof(s_TestMountData) - 1))
+		return __LINE__;
+	if (ContainerInfo.m_ModifiedTime != 42 || ContainerInfo.m_ChangeId != 0x1234)
+		return __LINE__;
+	if (FVirtualFileSystem::GetFileInfo("data:/missing.txt", ContainerInfo))
+		return __LINE__;
+
+	if (FVirtualFileSystem::UnmountAll() != 2)
+		return __LINE__;
+	FFileSystem::FileDelete(FilePath);
+	FFileSystem::DirectoryDelete(DirName);
+	return 0;
+}
+F_UNITTEST_REGISTER("FVirtualFileSystem", "FileInfoOverlay", FUnitTest_VFS_FileInfoOverlay);

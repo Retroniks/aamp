@@ -6,8 +6,10 @@
 
 #ifdef F_PLATFORM_WINDOWS
 
+#include <framework/base/platform/fileinfo.h>
 #include <framework/base/platform/filesystem.h>
 #include <framework/base/container/path.h>
+#include <framework/base/hash/hash.h>
 
 #include "windows_h_pre.h"
 #include <Windows.h>
@@ -169,6 +171,27 @@ bool FFileSystem::FileTouch(const FString& File, bool bAllowCreate)
 	}
 
 	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	FileInfo
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FFileSystem::FileInfo(const FString& Filename, FFileInfo& rInfo)
+{
+	WIN32_FILE_ATTRIBUTE_DATA Data;
+	if (GetFileAttributesExA(Filename.GetPtr(), GetFileExInfoStandard, &Data) == 0)
+		return false;
+	if (Data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
+		return false;
+
+	rInfo.m_Size = fint((uint64(Data.nFileSizeHigh) << 32) | uint64(Data.nFileSizeLow));
+	rInfo.m_ModifiedTime = (uint64(Data.ftLastWriteTime.dwHighDateTime) << 32) | uint64(Data.ftLastWriteTime.dwLowDateTime);
+
+	const uint64 aChangeData[] = { rInfo.m_ModifiedTime, uint64(rInfo.m_Size) };
+	rInfo.m_ChangeId = FHash64(aChangeData, sizeof(aChangeData));
+
+	return true;
 }
 
 // ----------------------------------------------------------------

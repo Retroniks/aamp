@@ -4,6 +4,7 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/platform/fileinfo.h>
 #include <framework/base/platform/filesystem.h>
 #include <framework/base/container/stringtools.h>
 #include "filestream.h"
@@ -46,6 +47,17 @@ bool FDirectoryMount::Exists(const FPath& RelativePath) const
 	return FFileSystem::FileExist(m_Directory + RelativePath);
 }
 
+// ----------------------------------------------------------------
+// Function:	GetFileInfo
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FDirectoryMount::GetFileInfo(const FPath& RelativePath, FFileInfo& rInfo) const
+{
+	F_ASSERT(RelativePath.IsRelative());
+
+	const FPath FullPath = m_Directory + RelativePath;
+	return FFileSystem::FileInfo(FullPath, rInfo);
+}
 // ----------------------------------------------------------------
 // Function:	Collect
 // Description:	N/A
@@ -122,6 +134,16 @@ bool FArchiveMount::Exists(const FPath& RelativePath) const
 	return false;
 }
 
+// ----------------------------------------------------------------
+// Function:	GetFileInfo
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FArchiveMount::GetFileInfo(const FPath& RelativePath, FFileInfo& rInfo) const
+{
+	F_ASSERT(RelativePath.IsRelative());
+
+	return m_Archive.GetFileInfo(RelativePath.GetPosixString(), rInfo);
+}
 // ----------------------------------------------------------------
 // Function:	Collect
 // Description:	N/A

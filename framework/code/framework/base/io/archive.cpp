@@ -7,7 +7,9 @@
 #include <sdk/miniz/miniz.h>
 #include <framework/base/io/stream.h>
 #include <framework/base/io/memorystream.h>
+#include <framework/base/platform/fileinfo.h>
 #include <framework/base/container/path.h>
+#include <framework/base/hash/hash.h>
 #include "archive.h"
 
 // ----------------------------------------------------------------
@@ -88,6 +90,31 @@ int FArchiveReader::GetNumFiles() const
 {
 	F_ASSERT(m_pArchive != nullptr);
 	return mz_zip_reader_get_num_files((mz_zip_archive*)m_pArchive);
+}
+
+// ----------------------------------------------------------------
+// Function:	GetFileInfo
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FArchiveReader::GetFileInfo(const FString& Filename, FFileInfo& rInfo) const
+{
+	F_ASSERT(m_pArchive != nullptr);
+
+	const int iFile = mz_zip_reader_locate_file((mz_zip_archive*)m_pArchive, Filename.GetPtr(), nullptr, 0);
+	if (iFile < 0)
+		return false;
+
+	mz_zip_archive_file_stat Stat;
+	if (mz_zip_reader_file_stat((mz_zip_archive*)m_pArchive, iFile, &Stat) == MZ_FALSE)
+		return false;
+
+	const uint64 aChangeData[] = { uint64(Stat.m_crc32), uint64(Stat.m_uncomp_size) };
+
+	rInfo.m_Size = fint(Stat.m_uncomp_size);
+	rInfo.m_ModifiedTime = uint64(Stat.m_time);
+	rInfo.m_ChangeId = FHash64(aChangeData, sizeof(aChangeData));
+
+	return true;
 }
 
 // ----------------------------------------------------------------

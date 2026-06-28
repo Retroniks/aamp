@@ -8,6 +8,8 @@
 
 #include <framework/base/container/path.h>
 
+struct FFileInfo;
+
 typedef void* FFileHandle;
 const FFileHandle F_FILE_INVALID_HANDLE = nullptr;
 
@@ -54,6 +56,8 @@ public:
 
 	// Returns the size of a file in bytes
 	static fint FileSize(const FString& Filename);
+	// Return file metadata in one platform query
+	static bool FileInfo(const FString& Filename, FFileInfo& rInfo);
 	// Checks if a file exists
 	static bool FileExist(const FString& File);
 	// Update timestamp of specified file

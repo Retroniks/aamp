@@ -13,6 +13,7 @@
 
 class FReader;
 class FWriter;
+struct FFileInfo;
 
 // ----------------------------------------------------------------
 // Class:		FMount
@@ -30,6 +31,8 @@ public:
 	virtual FUniquePtr<FReader> Open(const FPath& RelativePath) pure;
 	// Returns true if the relative path exists in this backend
 	virtual bool Exists(const FPath& RelativePath) const pure;
+	// Returns metadata for a relative file path
+	virtual bool GetFileInfo(const FPath& RelativePath, FFileInfo& rInfo) const pure;
 	// Append relative paths matching Pattern to rResults
 	virtual void Collect(const FString& Pattern, FUniqueArray<FString>& rResults) const pure;
 
@@ -56,6 +59,8 @@ public:
 	virtual FUniquePtr<FReader> Open(const FPath& RelativePath) override final;
 	// Returns true if the relative path exists on disk
 	virtual bool Exists(const FPath& RelativePath) const override final;
+	// Returns metadata for a relative file path
+	virtual bool GetFileInfo(const FPath& RelativePath, FFileInfo& rInfo) const override final;
 	// Collect files matching Pattern relative to the directory
 	virtual void Collect(const FString& Pattern, FUniqueArray<FString>& rResults) const override final;
 
@@ -88,6 +93,8 @@ public:
 	virtual FUniquePtr<FReader> Open(const FPath& RelativePath) override final;
 	// Returns true if the relative path exists in the archive
 	virtual bool Exists(const FPath& RelativePath) const override final;
+	// Returns metadata for a relative file path
+	virtual bool GetFileInfo(const FPath& RelativePath, FFileInfo& rInfo) const override final;
 	// Collect files matching Pattern inside the archive
 	virtual void Collect(const FString& Pattern, FUniqueArray<FString>& rResults) const override final;
 

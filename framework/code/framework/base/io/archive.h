@@ -12,6 +12,7 @@
 class FPath;
 class FString;
 class FReader;
+struct FFileInfo;
 
 // ----------------------------------------------------------------
 // Class:		FArchiveReader
@@ -34,6 +35,8 @@ public:
 	int GetNumFiles() const;
 	// Returns the filename at the
 	FPath GetFilename(int iFile) const;
+	// Return metadata for a file by name
+	bool GetFileInfo(const FString& Filename, FFileInfo& rInfo) const;
 	// Open file by index
 	FUniquePtr<FReader> GetFile(int iFile);
 	// Open file by name

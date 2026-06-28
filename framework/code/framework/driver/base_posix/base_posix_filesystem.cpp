@@ -15,8 +15,10 @@
 #include <sys/stat.h>
 #include <cstdio>
 #include <ctime>
+#include <framework/base/platform/fileinfo.h>
 #include <framework/base/platform/filesystem.h>
 #include <framework/base/container/path.h>
+#include <framework/base/hash/hash.h>
 
 // ----------------------------------------------------------------
 // Function:	Walk
@@ -201,6 +203,29 @@ bool FFileSystem::FileTouch(const FString& File, bool bAllowCreate)
 	}
 
 	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	FileInfo
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FFileSystem::FileInfo(const FString& Filename, FFileInfo& rInfo)
+{
+	struct stat Stat;
+	if (stat(Filename.GetPtr(), &Stat) != 0 || !S_ISREG(Stat.st_mode))
+		return false;
+
+	rInfo.m_Size = fint(Stat.st_size);
+#if defined F_PLATFORM_OSX
+	rInfo.m_ModifiedTime = uint64(Stat.st_mtimespec.tv_sec) * 1000000000ull + uint64(Stat.st_mtimespec.tv_nsec);
+#else
+	rInfo.m_ModifiedTime = uint64(Stat.st_mtim.tv_sec) * 1000000000ull + uint64(Stat.st_mtim.tv_nsec);
+#endif
+
+	const uint64 aChangeData[] = { rInfo.m_ModifiedTime, uint64(rInfo.m_Size) };
+	rInfo.m_ChangeId = FHash64(aChangeData, sizeof(aChangeData));
+
+	return true;
 }
 
 // ----------------------------------------------------------------
