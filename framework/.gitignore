@@ -6,4 +6,5 @@
 .vscode
 .clangd
 .workspace
+.editorconfig
 bam_local.lua
