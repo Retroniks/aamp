@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <framework/base/types/delegate.h>
 #include <framework/graphics/gpu/gpu_shader.h>
 
 class FString;
@@ -17,11 +18,13 @@ class FString;
 class FGpuShaderCompiler
 {
 public:
+	using LDependencyCallback = FDelegate<bool(const FString&)>;
+
 	FGpuShaderCompiler();
 	~FGpuShaderCompiler() = default;
 
-	// Load shader source from file; optionally collects all included header paths into pOutDependencies
-	bool LoadSource(const FString& Filename, FGpuShaderSource& rShaderSource, FArray<FString>* pOutDependencies = nullptr);
+	// Load shader source from file, optionally collecting paths and invoking a callback before each dependency read
+	bool LoadSource(const FString& Filename, FGpuShaderSource& rShaderSource, FArray<FString>* pOutDependencies = nullptr, const LDependencyCallback* pDependencyCallback = nullptr);
 	// Compile shader source to binary
 	bool CompileSource(const FGpuShaderSource& Source, const FArray<FGpuShaderFormat>& Formats, FGpuShaderBinary& rShaderBinary);
 	// Compile all shaders in a directory
@@ -30,8 +33,8 @@ public:
 	static constexpr uint32 GetVersion() { return 1; }
 
 private:
-	// Resolve #include directives; optionally collects resolved include paths into pDependencies
-	bool ResolveIncludes(const FString& Filename, FString& rSource, FArray<FString>* pDependencies);
+	// Resolve #include directives, optionally collecting paths and invoking a callback before each dependency read
+	bool ResolveIncludes(const FString& Filename, FString& rSource, FArray<FString>* pDependencies, const LDependencyCallback* pDependencyCallback);
 	// Get flag defines string
 	FString GetFlagDefinesString(const FGpuShaderSource& Source, int Combination);
 

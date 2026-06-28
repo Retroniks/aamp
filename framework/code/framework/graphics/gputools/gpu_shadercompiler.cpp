@@ -13,7 +13,7 @@
 // Name:		LoadSource
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FGpuShaderCompiler::LoadSource(const FString& Filename, FGpuShaderSource& rShaderSource, FArray<FString>* pOutDependencies)
+bool FGpuShaderCompiler::LoadSource(const FString& Filename, FGpuShaderSource& rShaderSource, FArray<FString>* pOutDependencies, const LDependencyCallback* pDependencyCallback)
 {
 	rShaderSource = {};
 	rShaderSource.m_Language = FGpuShaderLanguage::GLSL;
@@ -21,7 +21,7 @@ bool FGpuShaderCompiler::LoadSource(const FString& Filename, FGpuShaderSource& r
 
 	// Parse file
 	FPropertyMap<FStringKey> PropertyMap;
-	if (!FPropertyUtil::ParseText(Filename, PropertyMap))
+	if (!FPropertyUtil::ParseText(Filename, PropertyMap, pDependencyCallback))
 	{
 		FLog::Warning("[FGpuShaderCompiler] Failed to parse shader source '%s'", Filename.GetPtr());
 		return false;
@@ -65,14 +65,14 @@ bool FGpuShaderCompiler::LoadSource(const FString& Filename, FGpuShaderSource& r
 	}
 
 	// Resolve includes and add header
-	if (!ResolveIncludes(Filename, HeaderSource, pOutDependencies))
+	if (!ResolveIncludes(Filename, HeaderSource, pOutDependencies, pDependencyCallback))
 		return false;
 
 	for (FString& rStageSource : rShaderSource.m_aSource)
 	{
 		if (rStageSource.IsNonEmpty())
 		{
-			if (!ResolveIncludes(Filename, rStageSource, pOutDependencies))
+			if (!ResolveIncludes(Filename, rStageSource, pOutDependencies, pDependencyCallback))
 				return false;
 
 			rStageSource = HeaderSource + rStageSource;
@@ -150,7 +150,7 @@ bool FGpuShaderCompiler::CompileDirectory(const FString& Path, const FArray<FGpu
 // Function:	ResolveIncludes
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FGpuShaderCompiler::ResolveIncludes(const FString& Filename, FString& rShaderSource, FArray<FString>* pDependencies)
+bool FGpuShaderCompiler::ResolveIncludes(const FString& Filename, FString& rShaderSource, FArray<FString>* pDependencies, const LDependencyCallback* pDependencyCallback)
 {
 	int iIncludeDirective;
 	FString IncludeSource;
@@ -171,6 +171,9 @@ bool FGpuShaderCompiler::ResolveIncludes(const FString& Filename, FString& rShad
 
 		rShaderSource.RemoveRange(iIncludeDirective, iNewLine);
 
+		if (pDependencyCallback != nullptr && !(*pDependencyCallback)(IncludePath.GetPosixString()))
+			return false;
+
 		// Read include source
 		auto Reader = FVirtualFileSystem::Open(IncludePath);
 		if (!Reader)
@@ -187,7 +190,8 @@ bool FGpuShaderCompiler::ResolveIncludes(const FString& Filename, FString& rShad
 			pDependencies->PushBack(IncludePath.GetPosixString());
 
 		// Resolve includes recursively
-		ResolveIncludes(IncludePath, IncludeSource, pDependencies);
+		if (!ResolveIncludes(IncludePath, IncludeSource, pDependencies, pDependencyCallback))
+			return false;
 
 		// Insert include source
 		rShaderSource.InsertAt(iIncludeDirective, IncludeSource);
