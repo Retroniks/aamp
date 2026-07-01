@@ -35,7 +35,7 @@ public:
 
 	virtual void operator() ()
 	{
-		FFileSystem::Walk(m_Path, "*", false, this);
+		FFileSystem::Walk(m_Path, "*", false, *this);
 
 		m_FinishedCallback(this);
 	}
@@ -195,7 +195,7 @@ FDiskBrowser::LReturnCode FDiskBrowser::OpenHelper(FUserInterface* pUI, const LP
 	m_pThreadPool = pUI->GetThreadPool();
 	m_ParamsIn = ParamsIn;
 	m_ListFileTypes = ParamsIn.m_ListFileTypes;
-	m_RootPath = FFileSystem::DirectoryGetCurrent();
+	m_RootPath = FFileSystem::GetCurrentDirectory();
 
 	if (IsLockedRoot())
 	{

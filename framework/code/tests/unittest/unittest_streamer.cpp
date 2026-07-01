@@ -40,7 +40,7 @@ struct LTempFile
 
 	LTempFile() = default;
 	LTempFile(const void* pData, fint nBytes) { m_Path = CreateTempFile(pData, nBytes); }
-	~LTempFile() { if (!m_Path.IsEmpty()) FFileSystem::FileDelete(m_Path); }
+	~LTempFile() { if (!m_Path.IsEmpty()) FFileSystem::DeleteFile(m_Path); }
 
 	const FString& GetPath() const { return m_Path; }
 	bool IsValid() const { return !m_Path.IsEmpty(); }

@@ -22,77 +22,112 @@ static int FUnitTest_FFileSystem()
 	const FString TempName0 = aGuid[0].GetStringValue();
 	const FString TempName1 = aGuid[1].GetStringValue();
 
-	// Test FileTouch without creating files
-	FFileSystem::FileTouch(TempName0, false);
-	if (FFileSystem::FileExist(TempName0))
+	// Test TouchFile without creating files
+	if (FFileSystem::TouchFile(TempName0, false))
+		return __LINE__;
+	if (FFileSystem::FileExists(TempName0))
 		return __LINE__;
 
-	// Test FileTouch with creating files
-	FFileSystem::FileTouch(TempName0, true);
-	if (!FFileSystem::FileExist(TempName0))
+	// Test TouchFile with creating files
+	if (!FFileSystem::TouchFile(TempName0, true))
+		return __LINE__;
+	if (!FFileSystem::FileExists(TempName0))
 		return __LINE__;
 
 	// Write to file
-	FFileHandle hTempFile = FFileSystem::FileOpen(TempName0, FFileSystem::LOpenMode::WRITE);
-	FFileSystem::FileWrite(hTempFile, "1234", 4);
-	FFileSystem::FileClose(hTempFile);
+	FFileHandle hTempFile = FFileSystem::OpenWrite(TempName0);
+	if (hTempFile == F_FILE_INVALID_HANDLE)
+		return __LINE__;
+	if (FFileSystem::Write(hTempFile, "1234", 4) != 4)
+		return __LINE__;
+	if (!FFileSystem::Flush(hTempFile))
+		return __LINE__;
+	if (!FFileSystem::Close(hTempFile))
+		return __LINE__;
+	if (FFileSystem::GetFileSize(TempName0) != 4)
+		return __LINE__;
 
 	FFileInfo InitialInfo;
-	if (!FFileSystem::FileInfo(TempName0, InitialInfo))
+	if (!FFileSystem::GetFileInfo(TempName0, InitialInfo))
 		return __LINE__;
 	if (InitialInfo.m_Size != 4 || InitialInfo.m_ModifiedTime == 0 || InitialInfo.m_ChangeId == 0)
 		return __LINE__;
 
 	FFileInfo StableInfo;
-	if (!FFileSystem::FileInfo(TempName0, StableInfo))
+	if (!FFileSystem::GetFileInfo(TempName0, StableInfo))
 		return __LINE__;
 	if (StableInfo.m_ChangeId != InitialInfo.m_ChangeId)
 		return __LINE__;
 
 	// Touch
-	FFileSystem::FileTouch(TempName0, true);
+	FFileSystem::TouchFile(TempName0, true);
 
 	// Verify what we wrote is still there
-	hTempFile = FFileSystem::FileOpen(TempName0, FFileSystem::LOpenMode::READ);
-	FFileSystem::FileSeekEnd(hTempFile, 0);
-	const fint FileSize = FFileSystem::FilePosition(hTempFile);
-	FFileSystem::FileClose(hTempFile);
+	hTempFile = FFileSystem::OpenRead(TempName0);
+	if (hTempFile == F_FILE_INVALID_HANDLE)
+		return __LINE__;
+	if (!FFileSystem::Seek(hTempFile, FSeekOrigin::END, 0))
+		return __LINE__;
+	const fint FileSize = FFileSystem::GetPosition(hTempFile);
 	if (FileSize != 4)
+		return __LINE__;
+	if (!FFileSystem::Seek(hTempFile, FSeekOrigin::BEGIN, 1))
+		return __LINE__;
+	if (!FFileSystem::Seek(hTempFile, FSeekOrigin::CURRENT, 1))
+		return __LINE__;
+	char aRead[2];
+	if (FFileSystem::Read(hTempFile, aRead, sizeof(aRead)) != sizeof(aRead))
+		return __LINE__;
+	if (aRead[0] != '3' || aRead[1] != '4')
+		return __LINE__;
+	if (!FFileSystem::Close(hTempFile))
 		return __LINE__;
 
 	FFileInfo TouchedInfo;
-	if (!FFileSystem::FileInfo(TempName0, TouchedInfo))
+	if (!FFileSystem::GetFileInfo(TempName0, TouchedInfo))
 		return __LINE__;
 	if (TouchedInfo.m_ChangeId == InitialInfo.m_ChangeId)
 		return __LINE__;
 
 	// Rewrite
-	hTempFile = FFileSystem::FileOpen(TempName0, FFileSystem::LOpenMode::WRITE);
-	FFileSystem::FileWrite(hTempFile, "56789", 5);
-	FFileSystem::FileClose(hTempFile);
+	hTempFile = FFileSystem::OpenWrite(TempName0);
+	if (hTempFile == F_FILE_INVALID_HANDLE || FFileSystem::Write(hTempFile, "56789", 5) != 5)
+		return __LINE__;
+	if (!FFileSystem::Close(hTempFile))
+		return __LINE__;
 
 	FFileInfo RewrittenInfo;
-	if (!FFileSystem::FileInfo(TempName0, RewrittenInfo))
+	if (!FFileSystem::GetFileInfo(TempName0, RewrittenInfo))
 		return __LINE__;
 	if (RewrittenInfo.m_Size != 5 || RewrittenInfo.m_ChangeId == TouchedInfo.m_ChangeId)
 		return __LINE__;
 
-	// Rename
-	FFileSystem::FileRename(TempName0, TempName1);
-	if (FFileSystem::FileExist(TempName0) || !FFileSystem::FileExist(TempName1))
+	// Rename and replace an existing destination
+	if (!FFileSystem::TouchFile(TempName1, true))
+		return __LINE__;
+	if (!FFileSystem::RenameFile(TempName0, TempName1))
+		return __LINE__;
+	if (FFileSystem::FileExists(TempName0) || !FFileSystem::FileExists(TempName1))
+		return __LINE__;
+	if (FFileSystem::GetFileSize(TempName1) != 5)
 		return __LINE__;
 
-	// Copy
-	FFileSystem::FileCopy(TempName1, TempName0);
-	if (!FFileSystem::FileExist(TempName0))
+	// Copy and replace an existing destination
+	if (!FFileSystem::TouchFile(TempName0, true))
+		return __LINE__;
+	if (!FFileSystem::CopyFile(TempName1, TempName0))
+		return __LINE__;
+	if (!FFileSystem::FileExists(TempName0))
+		return __LINE__;
+	if (FFileSystem::GetFileSize(TempName0) != 5)
 		return __LINE__;
 
 	// Delete
-	FFileSystem::FileDelete(TempName0);
-	FFileSystem::FileDelete(TempName1);
-	if (FFileSystem::FileExist(TempName0) || FFileSystem::FileExist(TempName1))
+	FFileSystem::DeleteFile(TempName0);
+	FFileSystem::DeleteFile(TempName1);
+	if (FFileSystem::FileExists(TempName0) || FFileSystem::FileExists(TempName1))
 		return __LINE__;
-	if (FFileSystem::FileInfo(TempName0, StableInfo))
+	if (FFileSystem::GetFileInfo(TempName0, StableInfo))
 		return __LINE__;
 
 	// Directory exists
@@ -100,12 +135,25 @@ static int FUnitTest_FFileSystem()
 		return __LINE__;
 
 	// Directory create
-	FFileSystem::DirectoryCreate(TempName0);
+	if (!FFileSystem::CreateDirectory(TempName0))
+		return __LINE__;
 	if (!FFileSystem::DirectoryExists(TempName0))
 		return __LINE__;
 
+	// Recursive directory create
+	const FPath NestedDirectory = FPath::ConstructDirectory(TempName0 + "/a/b");
+	if (!FFileSystem::CreateDirectories(NestedDirectory))
+		return __LINE__;
+	if (!FFileSystem::DirectoryExists(NestedDirectory))
+		return __LINE__;
+
 	// Directory delete
-	FFileSystem::DirectoryDelete(TempName0);
+	if (!FFileSystem::DeleteDirectory(NestedDirectory))
+		return __LINE__;
+	if (!FFileSystem::DeleteDirectory(TempName0 + "/a"))
+		return __LINE__;
+	if (!FFileSystem::DeleteDirectory(TempName0))
+		return __LINE__;
 	if (FFileSystem::DirectoryExists(TempName0))
 		return __LINE__;
 

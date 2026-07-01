@@ -7,11 +7,12 @@
 #pragma once
 
 #include <framework/base/container/path.h>
+#include <framework/base/types/seekorigin.h>
 
 struct FFileInfo;
 
-typedef void* FFileHandle;
-const FFileHandle F_FILE_INVALID_HANDLE = nullptr;
+using FFileHandle = void*;
+inline constexpr FFileHandle F_FILE_INVALID_HANDLE = nullptr;
 
 // ----------------------------------------------------------------
 // Class:		FFileSystem
@@ -20,69 +21,63 @@ const FFileHandle F_FILE_INVALID_HANDLE = nullptr;
 class FFileSystem
 {
 public:
-	enum class LOpenMode
-	{
-		READ,		// Open file for read
-		WRITE,		// Open file for write
-	};
-
 	enum class LTime
 	{
 		CREATED,
 		MODIFIED
 	};
 
-	// Walk all files in a directory and subdirectories
-	static bool Walk(const FPath& Path, const FString& Pattern, bool bRecursive, class FFileSystemWalker*);
+	// Walk all files in a directory and optionally its subdirectories
+	static bool Walk(const FPath& Path, const FString& Pattern, bool bRecursive, class FFileSystemWalker& rWalker);
 
-	// Open a file for read/write
-	static FFileHandle FileOpen(const FString& Filename, LOpenMode Mode);
+	// Open a file for reading
+	static FFileHandle OpenRead(const FString& Filename);
+	// Open a file for writing and truncate its contents
+	static FFileHandle OpenWrite(const FString& Filename);
 	// Close an opened file
-	static bool FileClose(FFileHandle hFile);
+	static bool Close(FFileHandle hFile);
 	// Read from file and returns the number bytes read
-	static fint FileRead(FFileHandle hFile, void* pDest, fint nBytes);
+	static fint Read(FFileHandle hFile, void* pDest, fint nBytes);
 	// Write to file and returns the number bytes written
-	static fint FileWrite(FFileHandle hFile, const void* pSrc, fint nBytes);
+	static fint Write(FFileHandle hFile, const void* pSrc, fint nBytes);
 	// Flush all buffers
-	static void FileFlush(FFileHandle hFile);
-	// Seek relative to first byte in file
-	static bool FileSeekBegin(FFileHandle hFile, fint Offset);
-	// Seek relative to last byte in file
-	static bool FileSeekEnd(FFileHandle hFile, fint Offset);
-	// Seek relative to current position
-	static bool FileSeekCurrent(FFileHandle hFile, fint Offset);
+	static bool Flush(FFileHandle hFile);
+	// Seek relative to an origin
+	static bool Seek(FFileHandle hFile, FSeekOrigin Origin, fint Offset);
 	// Returns the current position of the file cursor
-	static fint FilePosition(FFileHandle hFile);
+	static fint GetPosition(FFileHandle hFile);
 
 	// Returns the size of a file in bytes
-	static fint FileSize(const FString& Filename);
+	static fint GetFileSize(const FString& Filename);
 	// Return file metadata in one platform query
-	static bool FileInfo(const FString& Filename, FFileInfo& rInfo);
+	static bool GetFileInfo(const FString& Filename, FFileInfo& rInfo);
 	// Checks if a file exists
-	static bool FileExist(const FString& File);
+	static bool FileExists(const FString& File);
 	// Update timestamp of specified file
-	static bool FileTouch(const FString& File, bool bAllowCreate);
+	static bool TouchFile(const FString& File, bool bAllowCreate);
 	// Copy a file
-	static bool FileCopy(const FString& SourceFile, const FString& DestinationFile);
+	static bool CopyFile(const FString& SourceFile, const FString& DestinationFile);
 	// Delete a file
-	static bool FileDelete(const FString& File);
+	static bool DeleteFile(const FString& File);
 	// Rename a file. If the new file already exists it will be overwritten
-	static bool FileRename(const FString& OldFile, const FString& NewFile);
+	static bool RenameFile(const FString& OldFile, const FString& NewFile);
 	// Returns the file time
-	static uint64 FileTime(const FString& File, LTime);
+	static uint64 GetFileTime(const FString& File, LTime);
 	// Returns the file time as a string
-	static FString FileTimeLocal(const FString& File, LTime);
+	static FString GetLocalFileTime(const FString& File, LTime);
 
 	// Check if a directory exists
 	static bool DirectoryExists(const FString& Path);
 	// Create a new directory
-	static bool DirectoryCreate(const FString& Directory);
+	static bool CreateDirectory(const FString& Directory);
+	// Create a directory and any missing parent directories
+	static bool CreateDirectories(const FPath& Directory);
 	// Delete a directory
-	static bool DirectoryDelete(const FString& Directory);
+	static bool DeleteDirectory(const FString& Directory);
 	// Set current working directory
-	static bool DirectoryChange(const FString& Path);
+	static bool SetCurrentDirectory(const FString& Path);
 	// Returns the current working directory
-	static FPath DirectoryGetCurrent();
+	static FPath GetCurrentDirectory();
 
 	// Enumerate drives (C: etc on Windows)
 	static FArray<FPath> EnumerateDrives();
@@ -116,10 +111,10 @@ public:
 	// Clear files
 	void Clear() { m_Files.Clear(); }
 	// Collect files
-	bool Collect(const FPath& Path, const FString& Pattern, bool bRecursive, bool bIncludeBasePath);
+	bool CollectFiles(const FPath& Path, const FString& Pattern, bool bRecursive, bool bIncludeBasePath);
 
 	// Returns the number of files collected
-	int GetNum() const { return m_Files.GetNum(); }
+	int GetNumFiles() const { return m_Files.GetNum(); }
 	// Returns a collected file by index
 	const FPath& GetFile(int iFile) const { return m_Files[iFile]; }
 	// Returns all files

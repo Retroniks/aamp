@@ -28,7 +28,7 @@ bool FPropertyUtil::ParseTextInternal(const FString& Filename, FPropertyMap<T>& 
 	if (pContext->m_pDependencyCallback != nullptr && !(*pContext->m_pDependencyCallback)(Filename))
 		return false;
 
-	auto Reader = FVirtualFileSystem::Open(Filename);
+	auto Reader = FVirtualFileSystem::OpenRead(Filename);
 	if (!Reader)
 		return false;
 

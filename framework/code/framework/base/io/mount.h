@@ -28,13 +28,13 @@ public:
 	virtual ~FMount() = default;
 
 	// Open a file relative to this mount for reading. Returns null if absent
-	virtual FUniquePtr<FReader> Open(const FPath& RelativePath) pure;
+	virtual FUniquePtr<FReader> OpenRead(const FPath& RelativePath) pure;
 	// Returns true if the relative path exists in this backend
-	virtual bool Exists(const FPath& RelativePath) const pure;
+	virtual bool FileExists(const FPath& RelativePath) const pure;
 	// Returns metadata for a relative file path
 	virtual bool GetFileInfo(const FPath& RelativePath, FFileInfo& rInfo) const pure;
 	// Append relative paths matching Pattern to rResults
-	virtual void Collect(const FString& Pattern, FUniqueArray<FString>& rResults) const pure;
+	virtual void CollectFiles(const FString& Pattern, FUniqueArray<FString>& rResults) const pure;
 
 	// Returns true if this backend supports writing
 	virtual bool IsWritable() const { return false; }
@@ -58,13 +58,13 @@ public:
 	~FDirectoryMount() = default;
 
 	// Open a file relative to the directory for reading
-	virtual FUniquePtr<FReader> Open(const FPath& RelativePath) override final;
+	virtual FUniquePtr<FReader> OpenRead(const FPath& RelativePath) override final;
 	// Returns true if the relative path exists on disk
-	virtual bool Exists(const FPath& RelativePath) const override final;
+	virtual bool FileExists(const FPath& RelativePath) const override final;
 	// Returns metadata for a relative file path
 	virtual bool GetFileInfo(const FPath& RelativePath, FFileInfo& rInfo) const override final;
 	// Collect files matching Pattern relative to the directory
-	virtual void Collect(const FString& Pattern, FUniqueArray<FString>& rResults) const override final;
+	virtual void CollectFiles(const FString& Pattern, FUniqueArray<FString>& rResults) const override final;
 
 	// Returns true if this directory was mounted writable
 	virtual bool IsWritable() const override final { return m_bWritable; }
@@ -94,13 +94,13 @@ public:
 	bool Open(const FString& Filename);
 
 	// Open a file inside the archive for reading
-	virtual FUniquePtr<FReader> Open(const FPath& RelativePath) override final;
+	virtual FUniquePtr<FReader> OpenRead(const FPath& RelativePath) override final;
 	// Returns true if the relative path exists in the archive
-	virtual bool Exists(const FPath& RelativePath) const override final;
+	virtual bool FileExists(const FPath& RelativePath) const override final;
 	// Returns metadata for a relative file path
 	virtual bool GetFileInfo(const FPath& RelativePath, FFileInfo& rInfo) const override final;
 	// Collect files matching Pattern inside the archive
-	virtual void Collect(const FString& Pattern, FUniqueArray<FString>& rResults) const override final;
+	virtual void CollectFiles(const FString& Pattern, FUniqueArray<FString>& rResults) const override final;
 
 private:
 	FArchiveReader m_Archive;

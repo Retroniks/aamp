@@ -257,7 +257,7 @@ public:
 
 		// Load font
 		FSharedPtr<FTypeFace> TypeFace = FClassFactory::Create<FTypeFace>();
-		if (!TypeFace->Load(FVirtualFileSystem::Open("font.ttf")))
+		if (!TypeFace->Load(FVirtualFileSystem::OpenRead("font.ttf")))
 			return 1;
 
 		m_Font = TypeFace->GetFont(25);

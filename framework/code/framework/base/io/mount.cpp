@@ -22,10 +22,10 @@ FDirectoryMount::FDirectoryMount(const FPath& Directory, bool bWritable)
 }
 
 // ----------------------------------------------------------------
-// Function:	Open
+// Function:	OpenRead
 // Description:	N/A
 // ----------------------------------------------------------------
-FUniquePtr<FReader> FDirectoryMount::Open(const FPath& RelativePath)
+FUniquePtr<FReader> FDirectoryMount::OpenRead(const FPath& RelativePath)
 {
 	F_ASSERT(RelativePath.IsRelative());
 
@@ -37,14 +37,14 @@ FUniquePtr<FReader> FDirectoryMount::Open(const FPath& RelativePath)
 }
 
 // ----------------------------------------------------------------
-// Function:	Exists
+// Function:	FileExists
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FDirectoryMount::Exists(const FPath& RelativePath) const
+bool FDirectoryMount::FileExists(const FPath& RelativePath) const
 {
 	F_ASSERT(RelativePath.IsRelative());
 
-	return FFileSystem::FileExist(m_Directory + RelativePath);
+	return FFileSystem::FileExists(m_Directory + RelativePath);
 }
 
 // ----------------------------------------------------------------
@@ -56,18 +56,18 @@ bool FDirectoryMount::GetFileInfo(const FPath& RelativePath, FFileInfo& rInfo) c
 	F_ASSERT(RelativePath.IsRelative());
 
 	const FPath FullPath = m_Directory + RelativePath;
-	return FFileSystem::FileInfo(FullPath, rInfo);
+	return FFileSystem::GetFileInfo(FullPath, rInfo);
 }
 // ----------------------------------------------------------------
-// Function:	Collect
+// Function:	CollectFiles
 // Description:	N/A
 // ----------------------------------------------------------------
-void FDirectoryMount::Collect(const FString& Pattern, FUniqueArray<FString>& rResults) const
+void FDirectoryMount::CollectFiles(const FString& Pattern, FUniqueArray<FString>& rResults) const
 {
 	FFileCollector Collector;
-	Collector.Collect(m_Directory, Pattern, true, false);
+	Collector.CollectFiles(m_Directory, Pattern, true, false);
 
-	const int nFiles = Collector.GetNum();
+	const int nFiles = Collector.GetNumFiles();
 	for (int i = 0; i < nFiles; i++)
 		rResults.Insert(Collector.GetFile(i));
 }
@@ -107,7 +107,7 @@ bool FDirectoryMount::DeleteFile(const FPath& RelativePath)
 
 	const FPath FullPath = m_Directory + RelativePath;
 	FFileInfo Info;
-	return FFileSystem::FileInfo(FullPath, Info) && FFileSystem::FileDelete(FullPath);
+	return FFileSystem::GetFileInfo(FullPath, Info) && FFileSystem::DeleteFile(FullPath);
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -122,10 +122,10 @@ bool FArchiveMount::Open(const FString& Filename)
 }
 
 // ----------------------------------------------------------------
-// Function:	Open
+// Function:	OpenRead
 // Description:	N/A
 // ----------------------------------------------------------------
-FUniquePtr<FReader> FArchiveMount::Open(const FPath& RelativePath)
+FUniquePtr<FReader> FArchiveMount::OpenRead(const FPath& RelativePath)
 {
 	F_ASSERT(RelativePath.IsRelative());
 
@@ -133,10 +133,10 @@ FUniquePtr<FReader> FArchiveMount::Open(const FPath& RelativePath)
 }
 
 // ----------------------------------------------------------------
-// Function:	Exists
+// Function:	FileExists
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FArchiveMount::Exists(const FPath& RelativePath) const
+bool FArchiveMount::FileExists(const FPath& RelativePath) const
 {
 	F_ASSERT(RelativePath.IsRelative());
 
@@ -161,10 +161,10 @@ bool FArchiveMount::GetFileInfo(const FPath& RelativePath, FFileInfo& rInfo) con
 	return m_Archive.GetFileInfo(RelativePath.GetPosixString(), rInfo);
 }
 // ----------------------------------------------------------------
-// Function:	Collect
+// Function:	CollectFiles
 // Description:	N/A
 // ----------------------------------------------------------------
-void FArchiveMount::Collect(const FString& Pattern, FUniqueArray<FString>& rResults) const
+void FArchiveMount::CollectFiles(const FString& Pattern, FUniqueArray<FString>& rResults) const
 {
 	const int nFiles = m_Archive.GetNumFiles();
 	for (int i = 0; i < nFiles; i++)

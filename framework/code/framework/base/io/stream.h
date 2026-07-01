@@ -7,14 +7,7 @@
 #pragma once
 
 #include <framework/base/container/staticstring.h>
-
-// Seek origin
-enum class FSeekOrigin
-{
-	BEGIN,	// Seek relative to beginning of stream
-	END,	// Seek relative to end of stream
-	CURRENT	// Seek relative to current position
-};
+#include <framework/base/types/seekorigin.h>
 
 // ----------------------------------------------------------------
 // Class:		FReader
@@ -246,5 +239,4 @@ public:
 private:
 	FWriter* m_pDest;
 };
-
 

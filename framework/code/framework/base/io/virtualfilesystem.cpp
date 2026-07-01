@@ -240,10 +240,10 @@ int FVirtualFileSystem::UnmountAll()
 }
 
 // ----------------------------------------------------------------
-// Function:	Open
+// Function:	OpenRead
 // Description:	N/A
 // ----------------------------------------------------------------
-FUniquePtr<FReader> FVirtualFileSystem::Open(const FString& VirtualPath)
+FUniquePtr<FReader> FVirtualFileSystem::OpenRead(const FString& VirtualPath)
 {
 	const FPath FilePath = FPath::ConstructFilename(VirtualPath);
 
@@ -273,7 +273,7 @@ FUniquePtr<FReader> FVirtualFileSystem::Open(const FString& VirtualPath)
 		LMountEntry& rEntry = rMounts[i];
 		if (rEntry.m_Drive == Drive)
 		{
-			FUniquePtr<FReader> Reader = rEntry.m_Mount->Open(Rest);
+			FUniquePtr<FReader> Reader = rEntry.m_Mount->OpenRead(Rest);
 			if (Reader.IsValid())
 				return FUniquePtr<FReader>(new LVirtualReader(FMove(Reader), VirtualPath));
 		}
@@ -340,15 +340,15 @@ FUniquePtr<FWriter> FVirtualFileSystem::OpenWrite(const FString& VirtualPath)
 }
 
 // ----------------------------------------------------------------
-// Function:	FileExist
+// Function:	FileExists
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FVirtualFileSystem::FileExist(const FString& VirtualPath)
+bool FVirtualFileSystem::FileExists(const FString& VirtualPath)
 {
 	const FPath FilePath = FPath::ConstructFilename(VirtualPath);
 
 	if (FilePath.IsAbsolute())
-		return FFileSystem::FileExist(FilePath);
+		return FFileSystem::FileExists(FilePath);
 
 	FString Drive;
 	FPath Rest;
@@ -365,28 +365,28 @@ bool FVirtualFileSystem::FileExist(const FString& VirtualPath)
 		if (rEntry.m_Drive != Drive)
 			continue;
 
-		if (rEntry.m_Mount->Exists(Rest))
+		if (rEntry.m_Mount->FileExists(Rest))
 			return true;
 	}
 
-	if (!bHasDrive && FFileSystem::FileExist(FilePath))
+	if (!bHasDrive && FFileSystem::FileExists(FilePath))
 		return true;
 
 	return false;
 }
 
 // ----------------------------------------------------------------
-// Function:	FileDelete
+// Function:	DeleteFile
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FVirtualFileSystem::FileDelete(const FString& VirtualPath)
+bool FVirtualFileSystem::DeleteFile(const FString& VirtualPath)
 {
 	const FPath FilePath = FPath::ConstructFilename(VirtualPath);
 
 	if (FilePath.IsAbsolute())
 	{
 		FFileInfo Info;
-		return FFileSystem::FileInfo(FilePath, Info) && FFileSystem::FileDelete(FilePath);
+		return FFileSystem::GetFileInfo(FilePath, Info) && FFileSystem::DeleteFile(FilePath);
 	}
 
 	FString Drive;
@@ -408,7 +408,7 @@ bool FVirtualFileSystem::FileDelete(const FString& VirtualPath)
 	if (!bHasDrive)
 	{
 		FFileInfo Info;
-		return FFileSystem::FileInfo(FilePath, Info) && FFileSystem::FileDelete(FilePath);
+		return FFileSystem::GetFileInfo(FilePath, Info) && FFileSystem::DeleteFile(FilePath);
 	}
 
 	return false;
@@ -423,7 +423,7 @@ bool FVirtualFileSystem::GetFileInfo(const FString& VirtualPath, FFileInfo& rInf
 	const FPath FilePath = FPath::ConstructFilename(VirtualPath);
 
 	if (FilePath.IsAbsolute())
-		return FFileSystem::FileInfo(FilePath, rInfo);
+		return FFileSystem::GetFileInfo(FilePath, rInfo);
 
 	FString Drive;
 	FPath Rest;
@@ -442,15 +442,15 @@ bool FVirtualFileSystem::GetFileInfo(const FString& VirtualPath, FFileInfo& rInf
 	}
 
 	if (!bHasDrive)
-		return FFileSystem::FileInfo(FilePath, rInfo);
+		return FFileSystem::GetFileInfo(FilePath, rInfo);
 
 	return false;
 }
 // ----------------------------------------------------------------
-// Function:	Collect
+// Function:	CollectFiles
 // Description:	N/A
 // ----------------------------------------------------------------
-FUniqueArray<FString> FVirtualFileSystem::Collect(const FString& Pattern)
+FUniqueArray<FString> FVirtualFileSystem::CollectFiles(const FString& Pattern)
 {
 	FUniqueArray<FString> Files;
 
@@ -461,9 +461,9 @@ FUniqueArray<FString> FVirtualFileSystem::Collect(const FString& Pattern)
 		FFileCollector Collector;
 		FPath AbsoluteDirectory = PatternPath;
 		AbsoluteDirectory.StripFilename();
-		Collector.Collect(AbsoluteDirectory, PatternPath.GetFilename(), true, true);
+		Collector.CollectFiles(AbsoluteDirectory, PatternPath.GetFilename(), true, true);
 
-		const int nFiles = Collector.GetNum();
+		const int nFiles = Collector.GetNumFiles();
 		for (int i = 0; i < nFiles; i++)
 			Files.Insert(Collector.GetFile(i));
 
@@ -488,9 +488,9 @@ FUniqueArray<FString> FVirtualFileSystem::Collect(const FString& Pattern)
 			continue;
 
 		FUniqueArray<FString> MountFiles;
-		rEntry.m_Mount->Collect(MountPattern, MountFiles);
+		rEntry.m_Mount->CollectFiles(MountPattern, MountFiles);
 
-		// Re-prefix with the drive so returned paths round-trip back into Open
+		// Re-prefix with the drive so returned paths round-trip back into OpenRead
 		for (const FString& rName : MountFiles)
 		{
 			if (bHasDrive)

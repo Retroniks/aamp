@@ -551,22 +551,5 @@ FPath FPath::operator + (const FPath& Path) const
 // ----------------------------------------------------------------
 bool FPath::CreateDirectoriesOnDisk() const
 {
-	if (FFileSystem::DirectoryExists(GetDirectories()))
-		return true;
-
-	int iPosition = -1;
-	while ((iPosition = m_Path.Find('/', iPosition + 1)) != F_STRING_INVALID_POSITION)
-	{
-		if (iPosition == 0)
-			continue;
-
-		const FString Directories = m_Path.GetSubstring(0, iPosition);
-
-		if (!FFileSystem::DirectoryExists(Directories) && !FFileSystem::DirectoryCreate(Directories))
-			return false;
-
-		F_ASSERT(FFileSystem::DirectoryExists(Directories));
-	}
-
-	return true;
+	return FFileSystem::CreateDirectories(GetDirectories());
 }

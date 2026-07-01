@@ -65,14 +65,14 @@ bool FFileReader::Open(const FString& Filename)
 	m_FormatHash = GetFormatFromFilename(Filename.GetPtr());
 
 	// Open file
-	m_hFile = FFileSystem::FileOpen(Filename.GetPtr(), FFileSystem::LOpenMode::READ);
+	m_hFile = FFileSystem::OpenRead(Filename.GetPtr());
 
 	if (m_hFile == F_FILE_INVALID_HANDLE)
 		return false;
 
-	FFileSystem::FileSeekEnd(m_hFile, 0);
-	m_Size = FFileSystem::FilePosition(m_hFile);
-	FFileSystem::FileSeekBegin(m_hFile, 0);
+	FFileSystem::Seek(m_hFile, FSeekOrigin::END, 0);
+	m_Size = FFileSystem::GetPosition(m_hFile);
+	FFileSystem::Seek(m_hFile, FSeekOrigin::BEGIN, 0);
 
 	return true;
 }
@@ -85,7 +85,7 @@ void FFileReader::Close()
 {
 	if (m_hFile != F_FILE_INVALID_HANDLE)
 	{
-		FFileSystem::FileClose(m_hFile);
+		FFileSystem::Close(m_hFile);
 		m_hFile = F_FILE_INVALID_HANDLE;
 	}
 
@@ -100,7 +100,7 @@ void FFileReader::Close()
 fint FFileReader::Read(void* pDest, fint nBytes)
 {
 	F_ASSERT(IsReady());
-	return FFileSystem::FileRead(m_hFile, pDest, nBytes);
+	return FFileSystem::Read(m_hFile, pDest, nBytes);
 }
 
 // ----------------------------------------------------------------
@@ -111,12 +111,7 @@ bool FFileReader::Seek(FSeekOrigin Origin, fint Offset)
 {
 	F_ASSERT(IsReady());
 
-	if (Origin == FSeekOrigin::BEGIN)
-		return FFileSystem::FileSeekBegin(m_hFile, Offset);
-	else if (Origin == FSeekOrigin::END)
-		return FFileSystem::FileSeekEnd(m_hFile, Offset);
-	else /*if (Origin == S_CURRENT)*/
-		return FFileSystem::FileSeekCurrent(m_hFile, Offset);
+	return FFileSystem::Seek(m_hFile, Origin, Offset);
 }
 
 // ----------------------------------------------------------------
@@ -126,7 +121,7 @@ bool FFileReader::Seek(FSeekOrigin Origin, fint Offset)
 fint FFileReader::GetPosition() const
 {
 	F_ASSERT(IsReady());
-	return FFileSystem::FilePosition(m_hFile);
+	return FFileSystem::GetPosition(m_hFile);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -202,7 +197,7 @@ bool FFileWriter::Open(const FString& Filename)
 {
 	Close();
 
-	m_hFile = FFileSystem::FileOpen(Filename.GetPtr(), FFileSystem::LOpenMode::WRITE);
+	m_hFile = FFileSystem::OpenWrite(Filename.GetPtr());
 
 	return m_hFile != F_FILE_INVALID_HANDLE;
 }
@@ -215,7 +210,7 @@ void FFileWriter::Close()
 {
 	if (m_hFile != F_FILE_INVALID_HANDLE)
 	{
-		FFileSystem::FileClose(m_hFile);
+		FFileSystem::Close(m_hFile);
 		m_hFile = F_FILE_INVALID_HANDLE;
 	}
 }
@@ -227,7 +222,7 @@ void FFileWriter::Close()
 fint FFileWriter::Write(const void* pSrc, fint nBytes)
 {
 	F_ASSERT(IsReady());
-	return FFileSystem::FileWrite(m_hFile, pSrc, nBytes);
+	return FFileSystem::Write(m_hFile, pSrc, nBytes);
 }
 
 // ----------------------------------------------------------------
@@ -238,12 +233,7 @@ void FFileWriter::Seek(FSeekOrigin Origin, fint Offset)
 {
 	F_ASSERT(IsReady());
 
-	if (Origin == FSeekOrigin::BEGIN)
-		FFileSystem::FileSeekBegin(m_hFile, Offset);
-	else if (Origin == FSeekOrigin::END)
-		FFileSystem::FileSeekEnd(m_hFile, Offset);
-	else /*if (Origin == S_CURRENT)*/
-		FFileSystem::FileSeekCurrent(m_hFile, Offset);
+	F_VERIFY(FFileSystem::Seek(m_hFile, Origin, Offset));
 }
 
 // ----------------------------------------------------------------
@@ -253,7 +243,7 @@ void FFileWriter::Seek(FSeekOrigin Origin, fint Offset)
 void FFileWriter::Flush()
 {
 	if (m_hFile != F_FILE_INVALID_HANDLE)
-		FFileSystem::FileFlush(m_hFile);
+		F_VERIFY(FFileSystem::Flush(m_hFile));
 }
 
 // ----------------------------------------------------------------
@@ -272,7 +262,7 @@ bool FFileWriter::IsReady() const
 fint FFileWriter::GetPosition() const
 {
 	F_ASSERT(IsReady());
-	return FFileSystem::FilePosition(m_hFile);
+	return FFileSystem::GetPosition(m_hFile);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

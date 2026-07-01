@@ -129,7 +129,7 @@ void FPropertyUtil::ConvertHashToStringKey(const FPropertyMapHashKey& In, FPrope
 // ----------------------------------------------------------------
 bool FPropertyUtil::ParseINI(const FString& Filename, FPropertyMapStringKey& rProperties)
 {
-	auto Reader = FVirtualFileSystem::Open(Filename);
+	auto Reader = FVirtualFileSystem::OpenRead(Filename);
 	if (!Reader)
 		return false;
 

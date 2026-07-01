@@ -16,12 +16,12 @@
 // ----------------------------------------------------------------
 static bool WritePropertyMapTextFile(const FString& Path, const FString& Contents)
 {
-	const FFileHandle hFile = FFileSystem::FileOpen(Path, FFileSystem::LOpenMode::WRITE);
+	const FFileHandle hFile = FFileSystem::OpenWrite(Path);
 	if (hFile == F_FILE_INVALID_HANDLE)
 		return false;
 
-	FFileSystem::FileWrite(hFile, Contents.GetPtr(), Contents.GetLength());
-	FFileSystem::FileClose(hFile);
+	FFileSystem::Write(hFile, Contents.GetPtr(), Contents.GetLength());
+	FFileSystem::Close(hFile);
 	return true;
 }
 
@@ -501,7 +501,7 @@ static int FUnitTest_FPropertyMap()
 			}
 		}
 
-		FFileSystem::FileDelete(ValidPath);
+		FFileSystem::DeleteFile(ValidPath);
 		if (ErrorLine != 0)
 			return ErrorLine;
 	}
@@ -532,8 +532,8 @@ static int FUnitTest_FPropertyMap()
 				ErrorLine = __LINE__;
 		}
 
-		FFileSystem::FileDelete(RootPath);
-		FFileSystem::FileDelete(ParentPath);
+		FFileSystem::DeleteFile(RootPath);
+		FFileSystem::DeleteFile(ParentPath);
 		if (ErrorLine != 0)
 			return ErrorLine;
 	}

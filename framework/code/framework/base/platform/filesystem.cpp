@@ -6,179 +6,205 @@
 
 #include <stdio.h>
 #include <framework/base/container/path.h>
+#include <framework/base/platform/fileinfo.h>
 #include "filesystem.h"
 
 // ----------------------------------------------------------------
-// Function:	FileOpen
+// Function:	OpenRead
 // Description:	N/A
 // ----------------------------------------------------------------
-FFileHandle FFileSystem::FileOpen(const FString& Filename, LOpenMode Mode)
+FFileHandle FFileSystem::OpenRead(const FString& Filename)
 {
-	const char* pMode = nullptr;
-	switch (Mode)
+	return fopen(Filename.GetPtr(), "rb");
+}
+
+// ----------------------------------------------------------------
+// Function:	OpenWrite
+// Description:	N/A
+// ----------------------------------------------------------------
+FFileHandle FFileSystem::OpenWrite(const FString& Filename)
+{
+	return fopen(Filename.GetPtr(), "wb");
+}
+
+// ----------------------------------------------------------------
+// Function:	Close
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FFileSystem::Close(FFileHandle hFile)
+{
+	F_ASSERT(hFile != F_FILE_INVALID_HANDLE);
+	return fclose(static_cast<FILE*>(hFile)) == 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	Read
+// Description:	N/A
+// ----------------------------------------------------------------
+fint FFileSystem::Read(FFileHandle hFile, void* pDest, fint nBytes)
+{
+	F_ASSERT(hFile != F_FILE_INVALID_HANDLE);
+	F_ASSERT(nBytes >= 0);
+	return fint(fread(pDest, 1, size_t(nBytes), static_cast<FILE*>(hFile)));
+}
+
+// ----------------------------------------------------------------
+// Function:	Write
+// Description:	N/A
+// ----------------------------------------------------------------
+fint FFileSystem::Write(FFileHandle hFile, const void* pSrc, fint nBytes)
+{
+	F_ASSERT(hFile != F_FILE_INVALID_HANDLE);
+	F_ASSERT(nBytes >= 0);
+	return fint(fwrite(pSrc, 1, size_t(nBytes), static_cast<FILE*>(hFile)));
+}
+
+// ----------------------------------------------------------------
+// Function:	Flush
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FFileSystem::Flush(FFileHandle hFile)
+{
+	F_ASSERT(hFile != F_FILE_INVALID_HANDLE);
+	return fflush(static_cast<FILE*>(hFile)) == 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	Seek
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FFileSystem::Seek(FFileHandle hFile, FSeekOrigin Origin, fint Offset)
+{
+	F_ASSERT(hFile != F_FILE_INVALID_HANDLE);
+
+	int NativeOrigin;
+	switch (Origin)
 	{
-	case LOpenMode::READ:
-		pMode = "rb";
-		break;
-	case LOpenMode::WRITE:
-		pMode = "wb";
-		break;
-	default:
-		F_BREAKPOINT;
+		case FSeekOrigin::BEGIN:
+			NativeOrigin = SEEK_SET;
+			break;
+		case FSeekOrigin::END:
+			NativeOrigin = SEEK_END;
+			break;
+		case FSeekOrigin::CURRENT:
+			NativeOrigin = SEEK_CUR;
+			break;
+		default:
+			F_BREAKPOINT;
+			return false;
 	}
 
-	return fopen(Filename.GetPtr(), pMode);
-}
-
-// ----------------------------------------------------------------
-// Function:	FileClose
-// Description:	N/A
-// ----------------------------------------------------------------
-bool FFileSystem::FileClose(FFileHandle hFile)
-{
-	return fclose((FILE*)hFile) == 0;
-}
-
-// ----------------------------------------------------------------
-// Function:	FileRead
-// Description:	N/A
-// ----------------------------------------------------------------
-fint FFileSystem::FileRead(FFileHandle hFile, void* pDest, fint nBytes)
-{
-	return fread(pDest, 1, (size_t)nBytes, (FILE*)hFile);
-}
-
-// ----------------------------------------------------------------
-// Function:	FileWrite
-// Description:	N/A
-// ----------------------------------------------------------------
-fint FFileSystem::FileWrite(FFileHandle hFile, const void* pSrc, fint nBytes)
-{
-	return fwrite(pSrc, 1, (size_t)nBytes, (FILE*)hFile);
-}
-
-// ----------------------------------------------------------------
-// Function:	FileFlush
-// Description:	N/A
-// ----------------------------------------------------------------
-void FFileSystem::FileFlush(FFileHandle hFile)
-{
-	fflush((FILE*)hFile);
-}
-
-// ----------------------------------------------------------------
-// Function:	FileSeekBegin
-// Description:	N/A
-// ----------------------------------------------------------------
-bool FFileSystem::FileSeekBegin(FFileHandle hFile, fint Offset)
-{
 #if defined F_COMPILER_CL
-	return _fseeki64((FILE*)hFile, Offset, SEEK_SET) == 0;
+	return _fseeki64(static_cast<FILE*>(hFile), Offset, NativeOrigin) == 0;
 #else
-	return fseek((FILE*)hFile, Offset, SEEK_SET) == 0;
+	return fseek(static_cast<FILE*>(hFile), Offset, NativeOrigin) == 0;
 #endif
 }
 
 // ----------------------------------------------------------------
-// Function:	FileSeekEnd
+// Function:	GetPosition
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FFileSystem::FileSeekEnd(FFileHandle hFile, fint Offset)
+fint FFileSystem::GetPosition(FFileHandle hFile)
 {
+	F_ASSERT(hFile != F_FILE_INVALID_HANDLE);
 #if defined F_COMPILER_CL
-	return _fseeki64((FILE*)hFile, Offset, SEEK_END) == 0;
+	return _ftelli64(static_cast<FILE*>(hFile));
 #else
-	return fseek((FILE*)hFile, Offset, SEEK_END) == 0;
+	return ftell(static_cast<FILE*>(hFile));
 #endif
 }
 
 // ----------------------------------------------------------------
-// Function:	FileSeekCurrent
+// Function:	GetFileSize
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FFileSystem::FileSeekCurrent(FFileHandle hFile, fint Offset)
+fint FFileSystem::GetFileSize(const FString& Filename)
 {
-#if defined F_COMPILER_CL
-	return _fseeki64((FILE*)hFile, Offset, SEEK_CUR) == 0;
-#else
-	return fseek((FILE*)hFile, Offset, SEEK_CUR) == 0;
-#endif
+	FFileInfo Info;
+	return GetFileInfo(Filename, Info) ? Info.m_Size : -1;
 }
 
 // ----------------------------------------------------------------
-// Function:	FilePosition
+// Function:	FileExists
 // Description:	N/A
 // ----------------------------------------------------------------
-fint FFileSystem::FilePosition(FFileHandle hFile)
+bool FFileSystem::FileExists(const FString& File)
 {
-#if defined F_COMPILER_CL
-	return _ftelli64((FILE*)hFile);
-#else
-	return ftell((FILE*)hFile);
-#endif
+	FFileInfo Info;
+	return GetFileInfo(File, Info);
 }
 
 // ----------------------------------------------------------------
-// Function:	FileSize
+// Function:	DeleteFile
 // Description:	N/A
 // ----------------------------------------------------------------
-fint FFileSystem::FileSize(const FString& Filename)
-{
-	auto hFile = FileOpen(Filename, LOpenMode::READ);
-	if (hFile)
-	{
-		FileSeekEnd(hFile, 0);
-		const fint Size = FilePosition(hFile);
-		FileClose(hFile);
-		return Size;
-	}
-
-	return -1;
-}
-
-// ----------------------------------------------------------------
-// Function:	FileExist
-// Description:	N/A
-// ----------------------------------------------------------------
-bool FFileSystem::FileExist(const FString& File)
-{
-	const FFileHandle hFile = FileOpen(File, LOpenMode::READ);
-	if (hFile == F_FILE_INVALID_HANDLE)
-		return false;
-
-	FileClose(hFile);
-	return true;
-}
-
-// ----------------------------------------------------------------
-// Function:	FileDelete
-// Description:	N/A
-// ----------------------------------------------------------------
-bool FFileSystem::FileDelete(const FString& File)
+bool FFileSystem::DeleteFile(const FString& File)
 {
 	return remove(File.GetPtr()) == 0;
 }
 
 // ----------------------------------------------------------------
-// Function:	FileRename
+// Function:	CreateDirectories
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FFileSystem::FileRename(const FString& OldFile, const FString& NewFile)
+bool FFileSystem::CreateDirectories(const FPath& Directory)
 {
-	FileDelete(NewFile);
-	return rename(OldFile.GetPtr(), NewFile.GetPtr()) == 0;
+	if (Directory.IsEmpty())
+		return true;
+
+	F_ASSERT(Directory.IsDirectoryPath());
+
+	if (DirectoryExists(Directory))
+		return true;
+
+	const FString& Path = Directory.GetPosixString();
+	int iRootEnd = 0;
+	if (Path.GetLength() >= 3 && Path[1] == ':' && Path[2] == '/')
+	{
+		iRootEnd = 3;
+	}
+	else if (Directory.IsNetworkPath())
+	{
+		const int iServerEnd = Path.Find('/', 2);
+		if (iServerEnd == F_STRING_INVALID_POSITION)
+			return false;
+
+		const int iShareEnd = Path.Find('/', iServerEnd + 1);
+		if (iShareEnd == F_STRING_INVALID_POSITION)
+			return false;
+
+		iRootEnd = iShareEnd + 1;
+	}
+	else if (Path[0] == '/')
+	{
+		iRootEnd = 1;
+	}
+
+	int iPosition = -1;
+	while ((iPosition = Path.Find('/', iPosition + 1)) != F_STRING_INVALID_POSITION)
+	{
+		if (iPosition < iRootEnd)
+			continue;
+
+		const FString Parent = Path.GetSubstring(0, iPosition);
+		if (!DirectoryExists(Parent) && !CreateDirectory(Parent))
+			return false;
+	}
+
+	return DirectoryExists(Directory);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Function:	Collect
+// Function:	CollectFiles
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FFileCollector::Collect(const FPath& Path, const FString& Pattern, bool bRecursive, bool bIncludeBasePath)
+bool FFileCollector::CollectFiles(const FPath& Path, const FString& Pattern, bool bRecursive, bool bIncludeBasePath)
 {
 	m_bIncludeBasePath = bIncludeBasePath;
-	return FFileSystem::Walk(Path, Pattern, bRecursive, this);
+	return FFileSystem::Walk(Path, Pattern, bRecursive, *this);
 }
 
 // ----------------------------------------------------------------

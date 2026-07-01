@@ -126,7 +126,7 @@ bool FGpuShaderCompiler::CompileSource(const FGpuShaderSource& Source, const FAr
 bool FGpuShaderCompiler::CompileDirectory(const FString& Path, const FArray<FGpuShaderFormat>& Formats, FArray<FGpuShaderBinary>& rShaderBinaries)
 {
 	const auto CollectPath = FPath::ConstructDirectory(Path) + FPath::ConstructFilename("*.fshader");
-	const auto Files = FVirtualFileSystem::Collect(CollectPath);
+	const auto Files = FVirtualFileSystem::CollectFiles(CollectPath);
 
 	rShaderBinaries.Reserve(Files.GetNum());
 
@@ -175,7 +175,7 @@ bool FGpuShaderCompiler::ResolveIncludes(const FString& Filename, FString& rShad
 			return false;
 
 		// Read include source
-		auto Reader = FVirtualFileSystem::Open(IncludePath);
+		auto Reader = FVirtualFileSystem::OpenRead(IncludePath);
 		if (!Reader)
 		{
 			FLog::Error("[FGpuShaderCompiler] Include file '%s' in '%s' not found.", IncludePath.GetPtr(), Filename.GetPtr());

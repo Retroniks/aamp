@@ -159,7 +159,7 @@ bool FBitmap::Read(FReader& rStream)
 // ----------------------------------------------------------------
 bool FBitmap::Read(const FString& Filename)
 {
-	auto Reader = FVirtualFileSystem::Open(Filename);
+	auto Reader = FVirtualFileSystem::OpenRead(Filename);
 	if (!Reader)
 		return false;
 

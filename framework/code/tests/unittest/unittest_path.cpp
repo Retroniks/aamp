@@ -241,8 +241,8 @@ static int TestPath_DiskOps()
 	FPath DirPath = FPath::ConstructDirectory(Root + "/subdir/");
 	bool bCreated = DirPath.CreateDirectoriesOnDisk();
 	bool bExists = FFileSystem::DirectoryExists(DirPath.GetPosixString());
-	FFileSystem::DirectoryDelete(Root + "/subdir/");
-	FFileSystem::DirectoryDelete(Root + "/");
+	FFileSystem::DeleteDirectory(Root + "/subdir/");
+	FFileSystem::DeleteDirectory(Root + "/");
 	if (!bCreated)
 		return __LINE__;
 	if (!bExists)

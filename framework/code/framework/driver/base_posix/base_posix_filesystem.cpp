@@ -14,6 +14,7 @@
 #include <dirent.h>
 #include <sys/stat.h>
 #include <cstdio>
+#include <cstdlib>
 #include <ctime>
 #include <framework/base/platform/fileinfo.h>
 #include <framework/base/platform/filesystem.h>
@@ -24,7 +25,7 @@
 // Function:	Walk
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FFileSystem::Walk(const FPath& BasePath, const FString& Pattern, bool bRecursive, FFileSystemWalker* pCallback)
+bool FFileSystem::Walk(const FPath& BasePath, const FString& Pattern, bool bRecursive, FFileSystemWalker& rWalker)
 {
 	F_ASSERT(BasePath.IsDirectoryPath());
 
@@ -50,10 +51,8 @@ bool FFileSystem::Walk(const FPath& BasePath, const FString& Pattern, bool bRecu
 		{
 			const char* pEntry = GlobResult.gl_pathv[i];
 
-			stat(pEntry, &Stat);
-
-			if (!S_ISDIR(Stat.st_mode))
-				pCallback->OnWalkFile(BasePath, PatternPath + FPath::ConstructFilename(pEntry).GetFilename());
+			if (stat(pEntry, &Stat) == 0 && !S_ISDIR(Stat.st_mode))
+				rWalker.OnWalkFile(BasePath, PatternPath + FPath::ConstructFilename(pEntry).GetFilename());
 		}
 
 		globfree(&GlobResult);
@@ -77,22 +76,20 @@ bool FFileSystem::Walk(const FPath& BasePath, const FString& Pattern, bool bRecu
 			StatPath = FullPathAndPattern;
 			StatPath += pEntry->d_name;
 
-			stat(StatPath.GetPtr(), &Stat);
-
-			if (S_ISDIR(Stat.st_mode))
+			if (stat(StatPath.GetPtr(), &Stat) == 0 && S_ISDIR(Stat.st_mode))
 			{
 				const FPath DirectoryPath = PatternPath + FPath::ConstructDirectory(pEntry->d_name);
 
-				pCallback->OnEnterDirectory(BasePath, DirectoryPath);
+				rWalker.OnEnterDirectory(BasePath, DirectoryPath);
 
 				if (bRecursive)
 				{
 					FPath NewPattern = DirectoryPath;
 					NewPattern.SetFilename(PatternFilename);
-					FFileSystem::Walk(BasePath, NewPattern, true, pCallback);
+					FFileSystem::Walk(BasePath, NewPattern, true, rWalker);
 				}
 
-				pCallback->OnLeaveDirectory(BasePath, DirectoryPath);
+				rWalker.OnLeaveDirectory(BasePath, DirectoryPath);
 			}
 		}
 
@@ -103,76 +100,118 @@ bool FFileSystem::Walk(const FPath& BasePath, const FString& Pattern, bool bRecu
 }
 
 // ----------------------------------------------------------------
-// Function:	FileCopy
+// Function:	CopyFile
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FFileSystem::FileCopy(const FString& SourceFile, const FString& DestinationFile)
+bool FFileSystem::CopyFile(const FString& SourceFile, const FString& DestinationFile)
 {
-	// Open source file
-	const int source = open(SourceFile.GetPtr(), O_RDONLY, 0);
-	if (source == -1)
+	const int hSource = open(SourceFile.GetPtr(), O_RDONLY);
+	if (hSource == -1)
 		return false;
 
-	// Open destination file
-	const int dest = open(DestinationFile.GetPtr(), O_WRONLY | O_CREAT | O_TRUNC, 0777);
-	if (dest == -1)
+	const int hDestination = open(DestinationFile.GetPtr(), O_WRONLY | O_CREAT | O_TRUNC, 0666);
+	if (hDestination == -1)
 	{
-		close(source);
+		close(hSource);
 		return false;
 	}
 
-	// Copy
-	const int BUFFER_SIZE = 8192;
-	char buf[BUFFER_SIZE];
-	size_t size;
+	bool bSuccess = true;
+	char aBuffer[8192];
+	while (bSuccess)
+	{
+		ssize_t nRead;
+		do
+		{
+			nRead = read(hSource, aBuffer, sizeof(aBuffer));
+		}
+		while (nRead < 0 && errno == EINTR);
 
-	while ((size = read(source, buf, BUFFER_SIZE)) > 0) {
-		F_VERIFY( write(dest, buf, size) == size );
+		if (nRead == 0)
+			break;
+		if (nRead < 0)
+		{
+			bSuccess = false;
+			break;
+		}
+
+		ssize_t nWritten = 0;
+		while (nWritten < nRead)
+		{
+			ssize_t nResult;
+			do
+			{
+				nResult = write(hDestination, aBuffer + nWritten, size_t(nRead - nWritten));
+			}
+			while (nResult < 0 && errno == EINTR);
+
+			if (nResult <= 0)
+			{
+				bSuccess = false;
+				break;
+			}
+
+			nWritten += nResult;
+		}
 	}
 
-	// Close
-	close(source);
-	close(dest);
+	if (close(hSource) != 0)
+		bSuccess = false;
+	if (close(hDestination) != 0)
+		bSuccess = false;
 
-	return true;
+	return bSuccess;
 }
 
 // ----------------------------------------------------------------
-// Function:	DirectoryCreate
+// Function:	RenameFile
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FFileSystem::DirectoryCreate(const FString& Directory)
+bool FFileSystem::RenameFile(const FString& OldFile, const FString& NewFile)
+{
+	return rename(OldFile.GetPtr(), NewFile.GetPtr()) == 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	CreateDirectory
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FFileSystem::CreateDirectory(const FString& Directory)
 {
 	return mkdir(Directory.GetPtr(), 0777) == 0;
 }
 
 // ----------------------------------------------------------------
-// Function:	DirectoryDelete
+// Function:	DeleteDirectory
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FFileSystem::DirectoryDelete(const FString& Directory)
+bool FFileSystem::DeleteDirectory(const FString& Directory)
 {
 	return rmdir(Directory.GetPtr()) == 0;
 }
 
 // ----------------------------------------------------------------
-// Function:	DirectoryChange
+// Function:	SetCurrentDirectory
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FFileSystem::DirectoryChange(const FString& Path)
+bool FFileSystem::SetCurrentDirectory(const FString& Path)
 {
 	return chdir(Path.GetPtr()) == 0;
 }
 
 // ----------------------------------------------------------------
-// Function:	DirectoryGetCurrent
+// Function:	GetCurrentDirectory
 // Description:	N/A
 // ----------------------------------------------------------------
-FPath FFileSystem::DirectoryGetCurrent()
+FPath FFileSystem::GetCurrentDirectory()
 {
-	char cwd[1024];
-	F_VERIFY( getcwd(cwd, sizeof(cwd)) != nullptr );
-	return FPath::ConstructDirectory(cwd);
+	char* pWorkingDirectory = getcwd(nullptr, 0);
+	if (pWorkingDirectory == nullptr)
+		return FPath();
+
+	const FPath WorkingDirectory = FPath::ConstructDirectory(pWorkingDirectory);
+	free(pWorkingDirectory);
+	return WorkingDirectory;
 }
 
 // ----------------------------------------------------------------
@@ -186,30 +225,30 @@ bool FFileSystem::DirectoryExists(const FString& Path)
 }
 
 // ----------------------------------------------------------------
-// Function:	FileTouch
+// Function:	TouchFile
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FFileSystem::FileTouch(const FString& File, bool bAllowCreate)
+bool FFileSystem::TouchFile(const FString& File, bool bAllowCreate)
 {
-	const auto ErrorCode = utime(File.GetPtr(), NULL);
+	const int ErrorCode = utime(File.GetPtr(), nullptr);
+	if (ErrorCode == 0)
+		return true;
+
 	if (ErrorCode == -1 && errno == ENOENT && bAllowCreate)
 	{
 		FILE* pFile = fopen(File.GetPtr(), "w");
 		if (pFile)
-		{
-			fclose(pFile);
-			return true;
-		}
+			return fclose(pFile) == 0;
 	}
 
 	return false;
 }
 
 // ----------------------------------------------------------------
-// Function:	FileInfo
+// Function:	GetFileInfo
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FFileSystem::FileInfo(const FString& Filename, FFileInfo& rInfo)
+bool FFileSystem::GetFileInfo(const FString& Filename, FFileInfo& rInfo)
 {
 	struct stat Stat;
 	if (stat(Filename.GetPtr(), &Stat) != 0 || !S_ISREG(Stat.st_mode))
@@ -229,10 +268,10 @@ bool FFileSystem::FileInfo(const FString& Filename, FFileInfo& rInfo)
 }
 
 // ----------------------------------------------------------------
-// Function:	FileTime
+// Function:	GetFileTime
 // Description:	N/A
 // ----------------------------------------------------------------
-uint64 FFileSystem::FileTime(const FString& File, LTime Time)
+uint64 FFileSystem::GetFileTime(const FString& File, LTime Time)
 {
 	struct stat s;
 	if (stat(File.GetPtr(), &s) == 0)
@@ -242,10 +281,10 @@ uint64 FFileSystem::FileTime(const FString& File, LTime Time)
 }
 
 // ----------------------------------------------------------------
-// Function:	FileTimeLocal
+// Function:	GetLocalFileTime
 // Description:	N/A
 // ----------------------------------------------------------------
-FString FFileSystem::FileTimeLocal(const FString& File, LTime Time)
+FString FFileSystem::GetLocalFileTime(const FString& File, LTime Time)
 {
 	struct stat s;
 	if (stat(File.GetPtr(), &s) == 0)
