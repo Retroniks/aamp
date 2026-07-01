@@ -340,10 +340,10 @@ FUniquePtr<FWriter> FVirtualFileSystem::OpenWrite(const FString& VirtualPath)
 }
 
 // ----------------------------------------------------------------
-// Function:	Exists
+// Function:	FileExist
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FVirtualFileSystem::Exists(const FString& VirtualPath)
+bool FVirtualFileSystem::FileExist(const FString& VirtualPath)
 {
 	const FPath FilePath = FPath::ConstructFilename(VirtualPath);
 
@@ -371,6 +371,45 @@ bool FVirtualFileSystem::Exists(const FString& VirtualPath)
 
 	if (!bHasDrive && FFileSystem::FileExist(FilePath))
 		return true;
+
+	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	FileDelete
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FVirtualFileSystem::FileDelete(const FString& VirtualPath)
+{
+	const FPath FilePath = FPath::ConstructFilename(VirtualPath);
+
+	if (FilePath.IsAbsolute())
+	{
+		FFileInfo Info;
+		return FFileSystem::FileInfo(FilePath, Info) && FFileSystem::FileDelete(FilePath);
+	}
+
+	FString Drive;
+	FPath Rest;
+	const bool bHasDrive = SplitDrive(VirtualPath, Drive, Rest);
+	if (!bHasDrive)
+		Rest = FilePath;
+	if (!PrepareMountPath(Rest))
+		return false;
+
+	FArray<LMountEntry>& rMounts = GetMounts();
+	for (int i = rMounts.GetNum() - 1; i >= 0; i--)
+	{
+		LMountEntry& rEntry = rMounts[i];
+		if (rEntry.m_Drive == Drive && rEntry.m_Mount->IsWritable())
+			return rEntry.m_Mount->DeleteFile(Rest);
+	}
+
+	if (!bHasDrive)
+	{
+		FFileInfo Info;
+		return FFileSystem::FileInfo(FilePath, Info) && FFileSystem::FileDelete(FilePath);
+	}
 
 	return false;
 }

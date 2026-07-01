@@ -40,6 +40,8 @@ public:
 	virtual bool IsWritable() const { return false; }
 	// Open a file relative to this mount for writing. Returns null if unsupported
 	virtual FUniquePtr<FWriter> OpenWrite(const FPath& /*RelativePath*/) { return nullptr; }
+	// Delete a file relative to this mount. Returns false if unsupported
+	virtual bool DeleteFile(const FPath& /*RelativePath*/) { return false; }
 };
 
 // ----------------------------------------------------------------
@@ -68,6 +70,8 @@ public:
 	virtual bool IsWritable() const override final { return m_bWritable; }
 	// Open a file relative to the directory for writing
 	virtual FUniquePtr<FWriter> OpenWrite(const FPath& RelativePath) override final;
+	// Delete a file relative to the directory
+	virtual bool DeleteFile(const FPath& RelativePath) override final;
 
 private:
 	FPath m_Directory;

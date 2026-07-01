@@ -94,6 +94,22 @@ FUniquePtr<FWriter> FDirectoryMount::OpenWrite(const FPath& RelativePath)
 	return nullptr;
 }
 
+// ----------------------------------------------------------------
+// Function:	DeleteFile
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FDirectoryMount::DeleteFile(const FPath& RelativePath)
+{
+	F_ASSERT(RelativePath.IsRelative());
+
+	if (!m_bWritable)
+		return false;
+
+	const FPath FullPath = m_Directory + RelativePath;
+	FFileInfo Info;
+	return FFileSystem::FileInfo(FullPath, Info) && FFileSystem::FileDelete(FullPath);
+}
+
 //////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------

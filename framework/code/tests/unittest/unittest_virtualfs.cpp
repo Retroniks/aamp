@@ -81,7 +81,7 @@ static int FUnitTest_VFS_DefaultDriveAndDisk()
 
 	if (FVirtualFileSystem::Open("does-not-exist.bin").IsValid())
 		return __LINE__;
-	if (!FVirtualFileSystem::Exists("hello.txt"))
+	if (!FVirtualFileSystem::FileExist("hello.txt"))
 		return __LINE__;
 
 	if (FVirtualFileSystem::UnmountAll() != 1)
@@ -155,7 +155,7 @@ static int FUnitTest_VFS_RejectEscapingPath()
 		Result = __LINE__;
 	else if (FVirtualFileSystem::Open("data:/../outside.txt").IsValid())
 		Result = __LINE__;
-	else if (FVirtualFileSystem::Exists("data:/../outside.txt"))
+	else if (FVirtualFileSystem::FileExist("data:/../outside.txt"))
 		Result = __LINE__;
 	else if (FVirtualFileSystem::OpenWrite("data:/../escaped.txt").IsValid())
 		Result = __LINE__;
@@ -253,6 +253,10 @@ static int FUnitTest_VFS_Archive()
 		return __LINE__;
 	if (FVirtualFileSystem::GetFileInfo("data:/tex/missing.dat", Info))
 		return __LINE__;
+	if (FVirtualFileSystem::FileDelete("data:/tex/x.dat"))
+		return __LINE__;
+	if (!FVirtualFileSystem::FileExist("data:/tex/x.dat"))
+		return __LINE__;
 
 	{
 		FThreadLogger Logger(FThreadLogger::SUPRESS_WARNING);
@@ -327,6 +331,10 @@ static int FUnitTest_VFS_Write()
 	const FString DirRead = GuidRead.GetStringValue();
 	if (!FFileSystem::DirectoryCreate(DirWrite) || !FFileSystem::DirectoryCreate(DirRead))
 		return __LINE__;
+	if (!FFileSystem::DirectoryCreate(DirWrite + "/folder"))
+		return __LINE__;
+	if (!WriteDiskFile(DirRead + "/input.bin", "read-only"))
+		return __LINE__;
 
 	FVirtualFileSystem::Mount("save", FPath::ConstructDirectory(DirWrite), true);
 	FVirtualFileSystem::Mount("ro", FPath::ConstructDirectory(DirRead), false);
@@ -346,10 +354,23 @@ static int FUnitTest_VFS_Write()
 	// A read-only mount must refuse writes
 	if (FVirtualFileSystem::OpenWrite("ro:/nope.bin").IsValid())
 		return __LINE__;
+	if (FVirtualFileSystem::FileDelete("ro:/input.bin"))
+		return __LINE__;
+	if (!FVirtualFileSystem::FileExist("ro:/input.bin"))
+		return __LINE__;
+	if (!FVirtualFileSystem::FileDelete("save:/out.bin"))
+		return __LINE__;
+	if (FVirtualFileSystem::FileExist("save:/out.bin"))
+		return __LINE__;
+	if (FVirtualFileSystem::FileDelete("save:/folder"))
+		return __LINE__;
+	if (!FFileSystem::DirectoryExists(DirWrite + "/folder"))
+		return __LINE__;
 
 	if (FVirtualFileSystem::UnmountAll() != 2)
 		return __LINE__;
-	FFileSystem::FileDelete(DirWrite + "/out.bin");
+	FFileSystem::FileDelete(DirRead + "/input.bin");
+	FFileSystem::DirectoryDelete(DirWrite + "/folder");
 	FFileSystem::DirectoryDelete(DirWrite);
 	FFileSystem::DirectoryDelete(DirRead);
 	return 0;
@@ -487,7 +508,7 @@ static int FUnitTest_VFS_CustomMount()
 
 	if (!ReaderEquals(FVirtualFileSystem::Open("data:/mem.txt").GetPtr(), Expected))
 		return __LINE__;
-	if (!FVirtualFileSystem::Exists("data:/mem.txt"))
+	if (!FVirtualFileSystem::FileExist("data:/mem.txt"))
 		return __LINE__;
 
 	const FUniqueArray<FString> Files = FVirtualFileSystem::Collect("data:/*.txt");

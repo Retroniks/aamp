@@ -43,7 +43,9 @@ public:
 	// Open a virtual path for writing in the topmost writable mount of its drive. Returns null otherwise
 	static FUniquePtr<FWriter> OpenWrite(const FString& VirtualPath);
 	// Returns true if the virtual path resolves to a readable file
-	static bool Exists(const FString& VirtualPath);
+	static bool FileExist(const FString& VirtualPath);
+	// Delete a file in the topmost writable mount of its drive
+	static bool FileDelete(const FString& VirtualPath);
 	// Returns metadata for the resolved virtual file
 	static bool GetFileInfo(const FString& VirtualPath, FFileInfo& rInfo);
 	// Collect all files matching the pattern across the drive's mounts. Returns drive-qualified virtual paths
