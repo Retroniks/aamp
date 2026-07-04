@@ -178,6 +178,15 @@ bool FVirtualFileSystem::Mount(const FString& Drive, const FArray<FPath>& Direct
 }
 
 // ----------------------------------------------------------------
+// Function:	MountCWD
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FVirtualFileSystem::MountCWD(bool bWritable)
+{
+	return Mount("", FPath::ConstructDirectory("."), bWritable);
+}
+
+// ----------------------------------------------------------------
 // Function:	MountArchive
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -446,6 +455,7 @@ bool FVirtualFileSystem::GetFileInfo(const FString& VirtualPath, FFileInfo& rInf
 
 	return false;
 }
+
 // ----------------------------------------------------------------
 // Function:	CollectFiles
 // Description:	N/A
@@ -475,6 +485,7 @@ FUniqueArray<FString> FVirtualFileSystem::CollectFiles(const FString& Pattern)
 	const bool bHasDrive = SplitDrive(Pattern, Drive, RestPattern);
 	if (!bHasDrive)
 		RestPattern = PatternPath;
+
 	if (!PrepareMountPath(RestPattern))
 		return Files;
 

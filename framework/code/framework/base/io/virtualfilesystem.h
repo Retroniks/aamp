@@ -29,6 +29,8 @@ public:
 	static bool Mount(const FString& Drive, const FPath& Directory, bool bWritable);
 	// Mount multiple physical directories under a virtual drive
 	static bool Mount(const FString& Drive, const FArray<FPath>& Directories);
+	// Mount current working directory
+	static bool MountCWD(bool bWritable);
 	// Mount a Zip archive under a virtual drive
 	static bool MountArchive(const FString& Drive, const FString& ArchiveFilename);
 	// Mount the platform user-preference directory as a writable "save" drive. Organization may be empty
