@@ -27,8 +27,8 @@ public:
 	bool LoadSource(const FString& Filename, FGpuShaderSource& rShaderSource, FArray<FString>* pOutDependencies = nullptr, const LDependencyCallback* pDependencyCallback = nullptr);
 	// Compile shader source to binary
 	bool CompileSource(const FGpuShaderSource& Source, const FArray<FGpuShaderFormat>& Formats, FGpuShaderBinary& rShaderBinary);
-	// Compile all shaders in a directory
-	bool CompileDirectory(const FString& Path, const FArray<FGpuShaderFormat>& Formats, FArray<FGpuShaderBinary>& rShaderBinaries);
+	// Compile all shaders matching a pattern in a directory
+	bool CompileDirectory(const FString& Path, const FString& Pattern, const FArray<FGpuShaderFormat>& Formats, FArray<FGpuShaderBinary>& rShaderBinaries);
 	// Returns the global shader version, bump to recompile
 	static constexpr uint32 GetVersion() { return 1; }
 

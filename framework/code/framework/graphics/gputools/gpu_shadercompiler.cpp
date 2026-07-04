@@ -123,9 +123,9 @@ bool FGpuShaderCompiler::CompileSource(const FGpuShaderSource& Source, const FAr
 // Name:		CompileDirectory
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FGpuShaderCompiler::CompileDirectory(const FString& Path, const FArray<FGpuShaderFormat>& Formats, FArray<FGpuShaderBinary>& rShaderBinaries)
+bool FGpuShaderCompiler::CompileDirectory(const FString& Path, const FString& Pattern, const FArray<FGpuShaderFormat>& Formats, FArray<FGpuShaderBinary>& rShaderBinaries)
 {
-	const auto CollectPath = FPath::ConstructDirectory(Path) + FPath::ConstructFilename("*.fshader");
+	const auto CollectPath = FPath::ConstructDirectory(Path) + FPath::ConstructFilename(Pattern);
 	const auto Files = FVirtualFileSystem::CollectFiles(CollectPath);
 
 	rShaderBinaries.Reserve(Files.GetNum());

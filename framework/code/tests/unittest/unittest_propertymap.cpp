@@ -468,7 +468,7 @@ static int FUnitTest_FPropertyMap()
 	{
 		FGuid64 Guid;
 		Guid.Generate();
-		const FString ValidPath = Guid.GetStringValue() + ".ui";
+		const FString ValidPath = Guid.GetStringValue() + ".tmp";
 
 		int ErrorLine = 0;
 
@@ -511,8 +511,8 @@ static int FUnitTest_FPropertyMap()
 		FGuid64 Guid;
 		Guid.Generate();
 		const FString BaseName = Guid.GetStringValue();
-		const FString RootPath = BaseName + ".ui";
-		const FString ParentPath = BaseName + "_parent.ui";
+		const FString RootPath = BaseName + ".tmp";
+		const FString ParentPath = BaseName + "_parent.tmp";
 
 		int ErrorLine = 0;
 		if (!WritePropertyMapTextFile(ParentPath, "\"Parent\": \"yes\"\n"))

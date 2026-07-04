@@ -1,5 +1,8 @@
 # Generated from .hgeol by hg-gui
 
+data/**.ui text eol=lf
+data/** binary
+tools/** binary
 **.bat text eol=crlf
 **.txt text eol=crlf
 **.natvis text eol=crlf

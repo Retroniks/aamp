@@ -148,10 +148,12 @@ public:
 		if (const int ReturnCode = LSuperClass::Initialize(nArgs, ppArgs, Options))
 			return ReturnCode;
 
+		FVirtualFileSystem::MountCWD(true);
+
 		// Compile shader
 		FGpuShaderCompiler ShaderCompiler;
 		FArray<FGpuShaderBinary> ShaderBinaries;
-		F_VERIFY(ShaderCompiler.CompileDirectory("shaders/", { FGpuShaderFormat::OPENGL, FGpuShaderFormat::SPIR_V }, ShaderBinaries));
+		F_VERIFY(ShaderCompiler.CompileDirectory("shaders/", "*.fshader", { FGpuShaderFormat::OPENGL, FGpuShaderFormat::SPIR_V }, ShaderBinaries));
 
 		// Create multiple windows with different GPU contexts
 		const int nWindows = 5;

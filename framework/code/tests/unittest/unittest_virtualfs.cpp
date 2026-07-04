@@ -288,14 +288,14 @@ static int FUnitTest_VFS_CollectRoundTrip()
 	if (!FFileSystem::CreateDirectory(DirName))
 		return __LINE__;
 
-	const FString FileA = DirName + "/a.ui";
-	const FString FileB = DirName + "/b.ui";
+	const FString FileA = DirName + "/a.dat";
+	const FString FileB = DirName + "/b.dat";
 	if (!WriteDiskFile(FileA, "aaa") || !WriteDiskFile(FileB, "bbb"))
 		return __LINE__;
 
 	FVirtualFileSystem::Mount("data", FPath::ConstructDirectory(DirName), false);
 
-	const FUniqueArray<FString> Files = FVirtualFileSystem::CollectFiles("data:/*.ui");
+	const FUniqueArray<FString> Files = FVirtualFileSystem::CollectFiles("data:/*.dat");
 	if (Files.GetNum() != 2)
 		return __LINE__;
 
@@ -395,7 +395,7 @@ static int FUnitTest_VFS_MountSave()
 
 	const FString Contents = "preferences";
 	{
-		auto Writer = FVirtualFileSystem::OpenWrite("save:/test.upf");
+		auto Writer = FVirtualFileSystem::OpenWrite("save:/test.dat");
 		if (!Writer.IsValid())
 			return __LINE__;
 		Writer->Write(Contents.GetPtr(), Contents.GetLength());
@@ -403,12 +403,12 @@ static int FUnitTest_VFS_MountSave()
 		Writer.Reset();
 	}
 
-	if (!ReaderEquals(FVirtualFileSystem::OpenRead("save:/test.upf").GetPtr(), Contents))
+	if (!ReaderEquals(FVirtualFileSystem::OpenRead("save:/test.dat").GetPtr(), Contents))
 		return __LINE__;
 
 	if (FVirtualFileSystem::UnmountAll() != 1)
 		return __LINE__;
-	FFileSystem::DeleteFile(SaveDirectory + FPath::ConstructFilename("test.upf"));
+	FFileSystem::DeleteFile(SaveDirectory + FPath::ConstructFilename("test.dat"));
 	FFileSystem::DeleteDirectory(SaveDirectory);
 	return 0;
 }
