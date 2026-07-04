@@ -12,7 +12,7 @@
 // Function:	FPath
 // Description:	N/A
 // ----------------------------------------------------------------
-FPath::FPath(const FString& String, LConstruct Method) : m_Path(String)
+FPath::FPath(const FString& String, LConstruct Method, bool bNormalize) : m_Path(String)
 {
 	bool bPreviousWasSlash = false;
 
@@ -31,6 +31,9 @@ FPath::FPath(const FString& String, LConstruct Method) : m_Path(String)
 		m_Path.PopBack();
 	else if (Method == LConstruct::DIRECTORY && !IsDirectoryPath())
 		m_Path += '/';
+
+	if (bNormalize)
+		Normalize();
 }
 
 // ----------------------------------------------------------------
@@ -110,6 +113,21 @@ void FPath::MakeLowerCase()
 }
 
 // ----------------------------------------------------------------
+// Function:	PopDirectory
+// Description:	N/A
+// ----------------------------------------------------------------
+void FPath::PopDirectory()
+{
+	const int iLast = m_Path.FindReverse('/');
+	if (iLast != F_STRING_INVALID_POSITION)
+	{
+		const int iFirst = m_Path.FindReverse('/', iLast - 1) + 1;
+		for (int i = iFirst; i <= iLast; i++)
+			m_Path.RemoveAt(iFirst);
+	}
+}
+
+// ----------------------------------------------------------------
 // Function:	StripDirectories
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -162,21 +180,6 @@ void FPath::StripFileExtension()
 }
 
 // ----------------------------------------------------------------
-// Function:	PopDirectory
-// Description:	N/A
-// ----------------------------------------------------------------
-void FPath::PopDirectory()
-{
-	const int iLast = m_Path.FindReverse('/');
-	if (iLast != F_STRING_INVALID_POSITION)
-	{
-		const int iFirst = m_Path.FindReverse('/', iLast - 1) + 1;
-		for (int i = iFirst; i <= iLast; i++)
-			m_Path.RemoveAt(iFirst);
-	}
-}
-
-// ----------------------------------------------------------------
 // Function:	SetFilename
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -207,6 +210,15 @@ void FPath::SetFileExtension(const FString& Ext)
 }
 
 // ----------------------------------------------------------------
+// Function:	CreateDirectoriesOnDisk
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FPath::CreateDirectoriesOnDisk() const
+{
+	return FFileSystem::CreateDirectories(GetDirectories());
+}
+
+// ----------------------------------------------------------------
 // Function:	GetFilename
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -230,6 +242,17 @@ FPath FPath::GetDirectories() const
 		return ConstructDirectory("");
 
 	return m_Path.GetSubstring(0, i + 1);
+}
+
+// ----------------------------------------------------------------
+// Function:	GetNormalized
+// Description:	N/A
+// ----------------------------------------------------------------
+FPath FPath::GetNormalized() const
+{
+	FPath Result = *this;
+	Result.Normalize();
+	return Result;
 }
 
 // ----------------------------------------------------------------
@@ -517,6 +540,35 @@ bool FPath::IsNormalized() const
 }
 
 // ----------------------------------------------------------------
+// Function:	operator +
+// Description:	N/A
+// ----------------------------------------------------------------
+FPath FPath::operator + (const FPath& Path) const
+{
+	FPath Full = *this;
+	Full.Concatenate(Path);
+	return Full;
+}
+
+// ----------------------------------------------------------------
+// Function:	operator >>
+// Description:	N/A
+// ----------------------------------------------------------------
+FReader& operator >> (FReader& rReader, FPath& rPath)
+{
+	return rReader >> rPath.m_Path;
+}
+
+// ----------------------------------------------------------------
+// Function:	operator <<
+// Description:	N/A
+// ----------------------------------------------------------------
+FWriter& operator << (FWriter& rWriter, const FPath& Path)
+{
+	return rWriter << Path.m_Path;
+}
+
+// ----------------------------------------------------------------
 // Function:	BeginsWithSlash
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -532,24 +584,4 @@ bool FPath::BeginsWithSlash() const
 bool FPath::EndsWithSlash() const
 {
 	return m_Path.GetLength() > 0 && m_Path.GetLast() == '/';
-}
-
-// ----------------------------------------------------------------
-// Function:	operator +
-// Description:	N/A
-// ----------------------------------------------------------------
-FPath FPath::operator + (const FPath& Path) const
-{
-	FPath Full = *this;
-	Full.Concatenate(Path);
-	return Full;
-}
-
-// ----------------------------------------------------------------
-// Function:	CreateDirectoriesOnDisk
-// Description:	N/A
-// ----------------------------------------------------------------
-bool FPath::CreateDirectoriesOnDisk() const
-{
-	return FFileSystem::CreateDirectories(GetDirectories());
 }

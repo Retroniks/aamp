@@ -6,6 +6,7 @@
 
 #include <framework/base/random/random.h>
 #include <framework/base/container/path.h>
+#include <framework/base/io/memorystream.h>
 #include <framework/base/platform/filesystem.h>
 #include <framework/base/types/guid.h>
 #include "unittest.h"
@@ -43,6 +44,45 @@ static int TestPath_CopyMove()
 	// Move assign
 	Path2 = FMove(Path3);
 	if (Path3.GetPosixString().IsNonEmpty())
+		return __LINE__;
+
+	return 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	TestPath_Serialize
+// Description:	N/A
+// ----------------------------------------------------------------
+static int TestPath_Serialize()
+{
+	const FPath Paths[] =
+	{
+		FPath::ConstructFilename("dir/file.txt"),
+		FPath::ConstructDirectory("dir/subdir"),
+		FPath::ConstructFilename("data:/models/test.umodel"),
+		FPath::ConstructFilename("./dir/../file.txt")
+	};
+
+	FMemoryWriter PathWriter;
+	for (const FPath& Path : Paths)
+		PathWriter << Path;
+
+	FMemoryReader Reader(PathWriter);
+	for (const FPath& Path : Paths)
+	{
+		FPath ReadPath;
+		Reader >> ReadPath;
+		if (ReadPath != Path)
+			return __LINE__;
+	}
+
+	FMemoryWriter StringWriter;
+	for (const FPath& Path : Paths)
+		StringWriter << Path.GetPosixString();
+
+	if (PathWriter.GetSize() != StringWriter.GetSize())
+		return __LINE__;
+	if (FMemory::Compare(PathWriter.GetPtr(), StringWriter.GetPtr(), PathWriter.GetSize()) != 0)
 		return __LINE__;
 
 	return 0;
@@ -108,6 +148,38 @@ static int TestPath_Normalize()
 	Path = FPath::ConstructAuto("foo/bar/..");
 	Path.Normalize();
 	if (Path.GetPosixString() != "foo/")
+		return __LINE__;
+
+	return 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	TestPath_NormalizedConstruction
+// Description:	N/A
+// ----------------------------------------------------------------
+static int TestPath_NormalizedConstruction()
+{
+	const FPath Original = FPath::ConstructFilename("./root/dir/../file.txt");
+	const FPath Normalized = Original.GetNormalized();
+	if (Original.GetPosixString() != "./root/dir/../file.txt")
+		return __LINE__;
+	if (Normalized.GetPosixString() != "root/file.txt")
+		return __LINE__;
+
+	const FPath AutoPath = FPath::ConstructNormalizedAuto("./root/dir/../file.txt");
+	if (AutoPath.GetPosixString() != "root/file.txt")
+		return __LINE__;
+
+	const FPath Filename = FPath::ConstructNormalizedFilename("./root/dir/../file.txt");
+	if (Filename.GetPosixString() != "root/file.txt" || !Filename.IsFilePath())
+		return __LINE__;
+
+	const FPath Directory = FPath::ConstructNormalizedDirectory("./root/dir/../");
+	if (Directory.GetPosixString() != "root/" || !Directory.IsDirectoryPath())
+		return __LINE__;
+
+	const FPath Unresolved = FPath::ConstructFilename("./root/dir/../file.txt");
+	if (Unresolved.IsNormalized())
 		return __LINE__;
 
 	return 0;
@@ -854,8 +926,10 @@ static int FUnitTest_FPath()
 {
 	int Result = 0;
 	if ((Result = TestPath_CopyMove()) != 0) return Result;
+	if ((Result = TestPath_Serialize()) != 0) return Result;
 	if ((Result = TestPath_Construction()) != 0) return Result;
 	if ((Result = TestPath_Normalize()) != 0) return Result;
+	if ((Result = TestPath_NormalizedConstruction()) != 0) return Result;
 	if ((Result = TestPath_Modification()) != 0) return Result;
 	if ((Result = TestPath_DiskOps()) != 0) return Result;
 	if ((Result = TestPath_GetAbsolute()) != 0) return Result;

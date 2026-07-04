@@ -28,11 +28,17 @@ public:
 	~FPath() = default;
 
 	// Construct a path to a file or directory
-	static FPath ConstructAuto(const FString& String) { return FPath(String, LConstruct::AUTO); }
+	static FPath ConstructAuto(const FString& String) { return FPath(String, LConstruct::AUTO, false); }
 	// Construct a path to a file
-	static FPath ConstructFilename(const FString& String) { return FPath(String, LConstruct::FILENAME); }
+	static FPath ConstructFilename(const FString& String) { return FPath(String, LConstruct::FILENAME, false); }
 	// Construct a path to a directory
-	static FPath ConstructDirectory(const FString& String) { return FPath(String, LConstruct::DIRECTORY); }
+	static FPath ConstructDirectory(const FString& String) { return FPath(String, LConstruct::DIRECTORY, false); }
+	// Construct a normalized path to a file or directory
+	static FPath ConstructNormalizedAuto(const FString& String) { return FPath(String, LConstruct::AUTO, true); }
+	// Construct a normalized path to a file
+	static FPath ConstructNormalizedFilename(const FString& String) { return FPath(String, LConstruct::FILENAME, true); }
+	// Construct a normalized path to a directory
+	static FPath ConstructNormalizedDirectory(const FString& String) { return FPath(String, LConstruct::DIRECTORY, true); }
 
 	// Make empty
 	void Clear();
@@ -66,6 +72,8 @@ public:
 	FPath GetFilename() const;
 	// Returns all directories in the path
 	FPath GetDirectories() const;
+	// Returns a normalized copy
+	FPath GetNormalized() const;
 	// Returns this path if absolute otherwise Root + this
 	FPath GetAbsolute(const FPath& Root) const;
 	// Returns this path relative to Base. Both this and Base must be normalized and either both absolute or both relative. Returns *this for incompatible roots
@@ -127,9 +135,14 @@ public:
 	// Returns true if the first character that does not match has a greater value than the argument
 	bool operator > (const FPath& Path) const { return m_Path > Path.m_Path; }
 
+	// Deserialize
+	friend FReader& operator >> (FReader&, FPath&);
+	// Serialize
+	friend FWriter& operator << (FWriter&, const FPath&);
+
 private:
 	FPath(const FString& Path) { m_Path = Path; }
-	FPath(const FString& Path, LConstruct);
+	FPath(const FString& Path, LConstruct, bool bNormalize);
 
 	bool BeginsWithSlash() const;
 	bool EndsWithSlash() const;
