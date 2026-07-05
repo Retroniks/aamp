@@ -574,6 +574,16 @@ static int TestPath_Getters()
 			return __LINE__;
 		if (Path.GetPosixString().Find('\\') != F_STRING_INVALID_POSITION)
 			return __LINE__;
+
+		const FStringView View = Path.GetPosixStringView();
+		if (View != Path.GetPosixString())
+			return __LINE__;
+		if (View.GetPtr() != Path.GetPtr() || View.GetLength() != Path.GetLength())
+			return __LINE__;
+
+		const FPath EmptyPath;
+		if (EmptyPath.GetPosixStringView().IsNonEmpty())
+			return __LINE__;
 	}
 
 	// Test GetWindowsString

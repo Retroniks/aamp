@@ -7,6 +7,7 @@
 #pragma once
 
 #include <framework/base/container/string.h>
+#include <framework/base/container/stringview.h>
 
 // ----------------------------------------------------------------
 // Class:		FPath
@@ -86,6 +87,8 @@ public:
 	FString GetFileExtension() const { return GetFileExtensionPtr(); }
 	// Returns a const reference to the POSIX string representation
 	const FString& GetPosixString() const { return m_Path; }
+	// Returns a view of the POSIX string representation
+	FStringView GetPosixStringView() const { return m_Path; }
 	// Returns the path string with backslashes for use with Windows APIs
 	FString GetWindowsString() const;
 	// Returns file extension as char pointer to avoid creating temp strings

@@ -11,6 +11,7 @@
 #include <framework/base/time/time.h>
 #include "stringtools.h"
 #include "string.h"
+#include "stringview.h"
 
 #ifdef F_PLATFORM_WINDOWS
 #	define stricmp _stricmp
@@ -212,6 +213,79 @@ int FStringTools::Find(const char* pStr, const char* pToFind)
 }
 
 // ----------------------------------------------------------------
+// Function:	Find
+// Description:	N/A
+// ----------------------------------------------------------------
+int FStringTools::Find(const FStringView& String, char ToFind, int iStart)
+{
+	F_ASSERT(iStart >= 0 && iStart <= String.GetLength());
+
+	for (int i = iStart; i < String.GetLength(); i++)
+	{
+		if (String[i] == ToFind)
+			return i;
+	}
+
+	return F_STRING_INVALID_POSITION;
+}
+
+// ----------------------------------------------------------------
+// Function:	Find
+// Description:	N/A
+// ----------------------------------------------------------------
+int FStringTools::Find(const FStringView& String, const FStringView& ToFind, int iStart)
+{
+	F_ASSERT(iStart >= 0 && iStart <= String.GetLength());
+
+	for (int i = iStart; i <= String.GetLength() - ToFind.GetLength(); i++)
+	{
+		bool bFound = true;
+
+		for (int j = 0; j < ToFind.GetLength(); j++)
+		{
+			if (String[i + j] != ToFind[j])
+			{
+				bFound = false;
+				break;
+			}
+		}
+
+		if (bFound)
+			return i;
+	}
+
+	return F_STRING_INVALID_POSITION;
+}
+
+// ----------------------------------------------------------------
+// Function:	FindCaseInsensitive
+// Description:	N/A
+// ----------------------------------------------------------------
+int FStringTools::FindCaseInsensitive(const FStringView& String, const FStringView& ToFind, int iStart)
+{
+	F_ASSERT(iStart >= 0 && iStart <= String.GetLength());
+
+	for (int i = iStart; i <= String.GetLength() - ToFind.GetLength(); i++)
+	{
+		bool bFound = true;
+
+		for (int j = 0; j < ToFind.GetLength(); j++)
+		{
+			if (ToLower(String[i + j]) != ToLower(ToFind[j]))
+			{
+				bFound = false;
+				break;
+			}
+		}
+
+		if (bFound)
+			return i;
+	}
+
+	return F_STRING_INVALID_POSITION;
+}
+
+// ----------------------------------------------------------------
 // Function:	FindReverse
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -221,6 +295,25 @@ int FStringTools::FindReverse(const char* pStr, char ToFind)
 
 	if (pRes)
 		return int(pRes - pStr);
+
+	return F_STRING_INVALID_POSITION;
+}
+
+// ----------------------------------------------------------------
+// Function:	FindReverse
+// Description:	N/A
+// ----------------------------------------------------------------
+int FStringTools::FindReverse(const FStringView& String, char ToFind, int iStart)
+{
+	if (iStart < 0)
+		iStart = FMax(0, String.GetLength() - 1);
+
+	F_ASSERT(iStart >= 0 && iStart <= String.GetLength());
+	for (int i = iStart; i >= 0 && i < String.GetLength(); i--)
+	{
+		if (String[i] == ToFind)
+			return i;
+	}
 
 	return F_STRING_INVALID_POSITION;
 }
@@ -253,6 +346,23 @@ int FStringTools::Compare(const char* pStr0, const char* pStr1, int Max)
 }
 
 // ----------------------------------------------------------------
+// Function:	Compare
+// Description:	N/A
+// ----------------------------------------------------------------
+int FStringTools::Compare(const FStringView& String0, const FStringView& String1)
+{
+	const int Length = FMin(String0.GetLength(), String1.GetLength());
+	for (int i = 0; i < Length; i++)
+	{
+		const int Difference = int(uint8(String0[i])) - int(uint8(String1[i]));
+		if (Difference != 0)
+			return Difference;
+	}
+
+	return String0.GetLength() - String1.GetLength();
+}
+
+// ----------------------------------------------------------------
 // Function:	CompareCaseInsensitive
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -268,6 +378,23 @@ int FStringTools::CompareCaseInsensitive(const char* pStr0, const char* pStr1)
 int FStringTools::CompareCaseInsensitive(const char* pStr0, const char* pStr1, int Max)
 {
 	return strnicmp(pStr0, pStr1, Max);
+}
+
+// ----------------------------------------------------------------
+// Function:	CompareCaseInsensitive
+// Description:	N/A
+// ----------------------------------------------------------------
+int FStringTools::CompareCaseInsensitive(const FStringView& String0, const FStringView& String1)
+{
+	const int Length = FMin(String0.GetLength(), String1.GetLength());
+	for (int i = 0; i < Length; i++)
+	{
+		const int Difference = int(uint8(ToLower(String0[i]))) - int(uint8(ToLower(String1[i])));
+		if (Difference != 0)
+			return Difference;
+	}
+
+	return String0.GetLength() - String1.GetLength();
 }
 
 // ----------------------------------------------------------------

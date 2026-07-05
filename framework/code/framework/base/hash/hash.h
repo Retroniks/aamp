@@ -9,6 +9,7 @@
 #include <framework/base/base.h>
 #include <framework/base/container/string.h>
 #include <framework/base/container/staticstring.h>
+#include <framework/base/container/stringview.h>
 
 // ----------------------------------------------------------------
 // Namespace:	FHashInternal
@@ -282,6 +283,24 @@ constexpr uint32 FHash32(const FString& Str) noexcept
 }
 
 // ----------------------------------------------------------------
+// Function:	FHash32
+// Description:	N/A
+// ----------------------------------------------------------------
+constexpr uint32 FHash32(const FStaticString& Str) noexcept
+{
+	return (uint32)FHashInternal::XXH3_64bits_const(Str.GetPtr(), Str.GetLength());
+}
+
+// ----------------------------------------------------------------
+// Function:	FHash32
+// Description:	N/A
+// ----------------------------------------------------------------
+constexpr uint32 FHash32(const FStringView& Str) noexcept
+{
+	return (uint32)FHashInternal::XXH3_64bits_const(Str.GetPtr(), Str.GetLength());
+}
+
+// ----------------------------------------------------------------
 // Function:	FHash64
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -307,6 +326,15 @@ constexpr uint64 FHash64(const char* pStr) noexcept
 // Description:	N/A
 // ----------------------------------------------------------------
 constexpr uint64 FHash64(const FString& Str) noexcept
+{
+	return FHashInternal::XXH3_64bits_const(Str.GetPtr(), Str.GetLength());
+}
+
+// ----------------------------------------------------------------
+// Function:	FHash64
+// Description:	N/A
+// ----------------------------------------------------------------
+constexpr uint64 FHash64(const FStringView& Str) noexcept
 {
 	return FHashInternal::XXH3_64bits_const(Str.GetPtr(), Str.GetLength());
 }

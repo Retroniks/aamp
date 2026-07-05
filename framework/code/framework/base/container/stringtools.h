@@ -11,6 +11,7 @@
 
 class FDuration;
 class FString;
+class FStringView;
 
 enum
 {
@@ -64,18 +65,30 @@ public:
 	static int Find(const char* pStr, char ToFind);
 	// Finds the position of the specified sub-string, returns F_STRING_INVALID_POSITION if not found
 	static int Find(const char* pStr, const char* pToFind);
+	// Finds the position of the specified character in a string view, returns F_STRING_INVALID_POSITION if not found
+	static int Find(const FStringView& String, char ToFind, int iStart = 0);
+	// Finds the position of the specified sub-string in a string view, returns F_STRING_INVALID_POSITION if not found
+	static int Find(const FStringView& String, const FStringView& ToFind, int iStart = 0);
+	// Finds the position of the specified sub-string ignoring casing, returns F_STRING_INVALID_POSITION if not found
+	static int FindCaseInsensitive(const FStringView& String, const FStringView& ToFind, int iStart = 0);
 	// Finds the position of the specified character starting from the end, returns F_STRING_INVALID_POSITION if not found
 	static int FindReverse(const char* pStr, char ToFind);
+	// Finds the position of the specified character in a string view starting from the end, returns F_STRING_INVALID_POSITION if not found
+	static int FindReverse(const FStringView& String, char ToFind, int iStart = -1);
 	// Returns the length of the string
 	static int Length(const char* pSrc);
 	// Returns an integral value indicating the relationship between the strings where 0 mean equal (see strcmp)
 	static int Compare(const char* pStr0, const char* pStr1);
 	// Returns an integral value indicating the relationship between the strings where 0 mean equal (see strcmp)
 	static int Compare(const char* pStr0, const char* pStr1, int Max);
+	// Returns an integral value indicating the relationship between two string views where 0 mean equal
+	static int Compare(const FStringView& String0, const FStringView& String1);
 	// Returns an integral value indicating the relationship between the strings where 0 mean equal (see strcmp)
 	static int CompareCaseInsensitive(const char* pStr0, const char* pStr1);
 	// Returns an integral value indicating the relationship between the strings where 0 mean equal (see strcmp)
 	static int CompareCaseInsensitive(const char* pStr0, const char* pStr1, int Max);
+	// Returns an integral value indicating the relationship between two string views ignoring casing where 0 mean equal
+	static int CompareCaseInsensitive(const FStringView& String0, const FStringView& String1);
 	// Reads data from the specified string and stores it according to the parameter format into the locations given by the additional arguments
 	static int Parse(const char* pStr, const char* pFormat, ...);
 	// Reads data from the specified string and stores it according to the parameter format into the locations given by the additional arguments

@@ -52,6 +52,17 @@ struct FHashTraits<FString>
 };
 
 // ----------------------------------------------------------------
+// Struct:		FHashTraits<FStringView>
+// Description:	Specialization for FStringView
+// ----------------------------------------------------------------
+template <>
+struct FHashTraits<FStringView>
+{
+	static F_INLINE uint32 Hash(const FStringView& Key) { return FHash32(Key); }
+	static F_INLINE bool IsEqual(const FStringView& A, const FStringView& B) { return A == B; }
+};
+
+// ----------------------------------------------------------------
 // Struct:		FHashTraits<FStaticString>
 // Description:	Specialization for FStaticString
 // ----------------------------------------------------------------

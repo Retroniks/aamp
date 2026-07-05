@@ -13,6 +13,7 @@
 #include "staticstring.h"
 #include "stringtools.h"
 #include "string.h"
+#include "stringview.h"
 
 #ifdef F_PLATFORM_WINDOWS
 #	define stricmp _stricmp
@@ -96,10 +97,7 @@ bool FString::operator == (const char* s) const
 // ----------------------------------------------------------------
 bool FString::operator == (const FString& s) const
 {
-	if (GetLength() != s.GetLength())
-		return false;
-
-	return FStringTools::Compare(GetPtr(), s.GetPtr()) == 0;
+	return FStringTools::Compare(FStringView(*this), FStringView(s)) == 0;
 }
 
 // ----------------------------------------------------------------
@@ -117,7 +115,7 @@ bool FString::operator != (const FString& String) const
 // ----------------------------------------------------------------
 bool FString::operator < (const FString& s) const
 {
-	return FStringTools::Compare(GetPtr(), s.GetPtr()) < 0;
+	return FStringTools::Compare(FStringView(*this), FStringView(s)) < 0;
 }
 
 // ----------------------------------------------------------------
@@ -126,7 +124,7 @@ bool FString::operator < (const FString& s) const
 // ----------------------------------------------------------------
 bool FString::operator > (const FString& s) const
 {
-	return FStringTools::Compare(GetPtr(), s.GetPtr()) > 0;
+	return FStringTools::Compare(FStringView(*this), FStringView(s)) > 0;
 }
 
 // ----------------------------------------------------------------
@@ -454,24 +452,7 @@ void FString::TrimTrailing()
 // ----------------------------------------------------------------
 int FString::Find(const FString& String, int iStart) const
 {
-	F_ASSERT(iStart >= 0 && iStart <= GetLength());
-
-	for (int i = iStart; i <= GetLength() - String.GetLength(); i++)
-	{
-		bool bFound = true;
-
-		for (int j = 0; j < String.GetLength(); j++)
-			if (m_Array[i + j] != String[j])
-			{
-				bFound = false;
-				break;
-			}
-
-		if (bFound)
-			return i;
-	}
-
-	return F_STRING_INVALID_POSITION;
+	return FStringTools::Find(FStringView(*this), FStringView(String), iStart);
 }
 
 // ----------------------------------------------------------------
@@ -480,26 +461,7 @@ int FString::Find(const FString& String, int iStart) const
 // ----------------------------------------------------------------
 int FString::FindCaseInsensitive(const FString& String, int iStart) const
 {
-	F_ASSERT(iStart >= 0 && iStart <= GetLength());
-
-	for (int i = iStart; i <= GetLength() - String.GetLength(); i++)
-	{
-		bool bFound = true;
-
-		for (int j = 0; j < String.GetLength(); j++)
-		{
-			if (FStringTools::ToLower(m_Array[i + j]) != FStringTools::ToLower(String[j]))
-			{
-				bFound = false;
-				break;
-			}
-		}
-
-		if (bFound)
-			return i;
-	}
-
-	return F_STRING_INVALID_POSITION;
+	return FStringTools::FindCaseInsensitive(FStringView(*this), FStringView(String), iStart);
 }
 
 // ----------------------------------------------------------------
@@ -508,16 +470,7 @@ int FString::FindCaseInsensitive(const FString& String, int iStart) const
 // ----------------------------------------------------------------
 int FString::Find(char Char, int iStart) const
 {
-	const int Length = GetLength();
-
-	F_ASSERT(iStart >= 0 && iStart <= Length);
-	for (int i = iStart; i < Length; i++)
-	{
-		if (m_Array[i] == Char)
-			return i;
-	}
-
-	return F_STRING_INVALID_POSITION;
+	return FStringTools::Find(FStringView(*this), Char, iStart);
 }
 
 // ----------------------------------------------------------------
@@ -526,18 +479,7 @@ int FString::Find(char Char, int iStart) const
 // ----------------------------------------------------------------
 int FString::FindReverse(char Char, int iStart) const
 {
-	const int Length = GetLength();
-	if (iStart < 0)
-		iStart = FMax(0, Length - 1);
-
-	F_ASSERT(iStart >= 0 && iStart <= Length);
-	for (int i = iStart; i >= 0 && i < Length; i--)
-	{
-		if (m_Array[i] == Char)
-			return i;
-	}
-
-	return F_STRING_INVALID_POSITION;
+	return FStringTools::FindReverse(FStringView(*this), Char, iStart);
 }
 
 // ----------------------------------------------------------------
@@ -736,7 +678,7 @@ void FString::Split(FArray<FString>& rSubstrings, char Seperator) const
 // ----------------------------------------------------------------
 int FString::Compare(const FString& Other) const
 {
-	return FStringTools::Compare(GetPtr(), Other.GetPtr());
+	return FStringTools::Compare(FStringView(*this), FStringView(Other));
 }
 
 // ----------------------------------------------------------------
@@ -745,7 +687,7 @@ int FString::Compare(const FString& Other) const
 // ----------------------------------------------------------------
 int FString::CompareCaseInsensitive(const FString& Other) const
 {
-	return FStringTools::CompareCaseInsensitive(GetPtr(), Other.GetPtr());
+	return FStringTools::CompareCaseInsensitive(FStringView(*this), FStringView(Other));
 }
 
 // ----------------------------------------------------------------
