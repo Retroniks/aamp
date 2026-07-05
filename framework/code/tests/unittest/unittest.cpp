@@ -10,13 +10,15 @@
 
 enum
 {
-	F_UNITTEST_SWITCH_NOCOLORS
+	F_UNITTEST_SWITCH_NOCOLORS,
+	F_UNITTEST_SWITCH_EXCLUDE_NON_HERMETIC
 };
 
 // Switch declarations
 const FCommandLine::LSwitchDeclaration g_SwitchDecls[] =
 {
 	{ 0, "no-colors", "Disable colored output", 0 },
+	{ 0, "exclude-non-hermetic", "Exclude tests that access state outside the working directory", 0 },
 };
 
 // Command line declaration
@@ -34,7 +36,7 @@ FUnitTestApplication::LUnitTest FUnitTestApplication::ms_aUnitTests[MAX_UNITTEST
 // Function:	Register
 // Description:	N/A
 // ----------------------------------------------------------------
-void FUnitTestApplication::Register(const char* pSuite, const char* pName, FUnitTestFunc pfnUnitTest)
+void FUnitTestApplication::Register(const char* pSuite, const char* pName, FUnitTestFunc pfnUnitTest, int Flags)
 {
 	F_ASSERT(ms_nUnitTests < MAX_UNITTESTS);
 
@@ -42,6 +44,7 @@ void FUnitTestApplication::Register(const char* pSuite, const char* pName, FUnit
 	UnitTest.m_pSuite = pSuite;
 	UnitTest.m_pName = pName;
 	UnitTest.m_pfnRun = pfnUnitTest;
+	UnitTest.m_Flags = Flags;
 	ms_aUnitTests[ms_nUnitTests++] = UnitTest;
 }
 
@@ -49,7 +52,7 @@ void FUnitTestApplication::Register(const char* pSuite, const char* pName, FUnit
 // Function:	RunAll
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FUnitTestApplication::RunAll()
+bool FUnitTestApplication::RunAll(int ExcludedFlags)
 {
 	FLog::Print("Platform: %s\n", FSystem::GetInstance().GetInfo().m_PlatformString.GetPtr());
 	FLog::Print("Defines used: %s\n", FSystem::GetInstance().GetInfo().m_DefinesUsed.GetPtr());
@@ -57,6 +60,7 @@ bool FUnitTestApplication::RunAll()
 
 	int nPassed = 0;
 	int nFailed = 0;
+	int nSkipped = 0;
 	int LongestSuite = 0;
 
 	for (int i = 0; i < ms_nUnitTests; i++)
@@ -80,13 +84,20 @@ bool FUnitTestApplication::RunAll()
 			SetCursorColor(FAnsiColor::WHITE);
 			FLog::Print("%s", rFirst.m_pSuite);
 
-			const int ReturnCode = rFirst.m_pfnRun();
+			const bool bSkipped = (rFirst.m_Flags & ExcludedFlags) != 0;
+			const int ReturnCode = bSkipped ? 0 : rFirst.m_pfnRun();
 
 			SetCursorColor(FAnsiColor::DWHITE);
 			SetCursorColumn(ResultColumn);
 			FLog::Print(" [");
 
-			if (ReturnCode == 0)
+			if (bSkipped)
+			{
+				SetCursorColor(FAnsiColor::YELLOW);
+				FLog::Print("SKIP");
+				nSkipped++;
+			}
+			else if (ReturnCode == 0)
 			{
 				SetCursorColor(FAnsiColor::GREEN);
 				FLog::Print("PASS");
@@ -121,11 +132,23 @@ bool FUnitTestApplication::RunAll()
 
 			// Run all sub-tests and collect results
 			int* aReturnCodes = new int[nSuiteTests];
+			bool* aSkipped = new bool[nSuiteTests];
 			int nSuiteFailed = 0;
+			int nSuiteSkipped = 0;
 
 			for (int j = 0; j < nSuiteTests; j++)
 			{
-				aReturnCodes[j] = ms_aUnitTests[iSuiteStart + j].m_pfnRun();
+				const LUnitTest& rSub = ms_aUnitTests[iSuiteStart + j];
+				if ((rSub.m_Flags & ExcludedFlags) != 0)
+				{
+					aReturnCodes[j] = 0;
+					aSkipped[j] = true;
+					nSuiteSkipped++;
+					continue;
+				}
+
+				aSkipped[j] = false;
+				aReturnCodes[j] = rSub.m_pfnRun();
 				if (aReturnCodes[j] != 0)
 					nSuiteFailed++;
 			}
@@ -140,32 +163,43 @@ bool FUnitTestApplication::RunAll()
 			SetCursorColumn(ResultColumn);
 			FLog::Print(" [");
 
-			if (nSuiteFailed == 0)
+			const int nSuiteRun = nSuiteTests - nSuiteSkipped;
+			if (nSuiteRun == 0)
+			{
+				SetCursorColor(FAnsiColor::YELLOW);
+				FLog::Print("SKIP");
+			}
+			else if (nSuiteFailed == 0)
 			{
 				SetCursorColor(FAnsiColor::GREEN);
 				FLog::Print("PASS");
-				nPassed += nSuiteTests;
+				nPassed += nSuiteRun;
 			}
 			else
 			{
 				SetCursorColor(FAnsiColor::RED);
 				FLog::Print("FAIL");
 				nFailed += nSuiteFailed;
-				nPassed += nSuiteTests - nSuiteFailed;
+				nPassed += nSuiteRun - nSuiteFailed;
 			}
+			nSkipped += nSuiteSkipped;
 
 			SetCursorColor(FAnsiColor::DWHITE);
 			FLog::Print("]\n");
 
-			// On failure expand to show each sub-test
-			if (nSuiteFailed > 0)
+			// On failure show every sub-test, otherwise show only skipped sub-tests
+			if (nSuiteFailed > 0 || nSuiteSkipped > 0)
 			{
 				for (int j = 0; j < nSuiteTests; j++)
 				{
 					const LUnitTest& rSub = ms_aUnitTests[iSuiteStart + j];
-					const bool bSubFailed = aReturnCodes[j] != 0;
+					const bool bSubSkipped = aSkipped[j];
+					const bool bSubFailed = !bSubSkipped && aReturnCodes[j] != 0;
+					if (nSuiteFailed == 0 && !bSubSkipped)
+						continue;
+
 					SetCursorColor(FAnsiColor::DWHITE);
-					FLog::Print(bSubFailed ? "> " : "- ");
+					FLog::Print(bSubFailed && !bSubSkipped ? "> " : "- ");
 					SetCursorColor(FAnsiColor::WHITE);
 					FLog::Print("%s", rSub.m_pName);
 
@@ -173,7 +207,12 @@ bool FUnitTestApplication::RunAll()
 					SetCursorColumn(ResultColumn);
 					FLog::Print(" [");
 
-					if (aReturnCodes[j] == 0)
+					if (bSubSkipped)
+					{
+						SetCursorColor(FAnsiColor::YELLOW);
+						FLog::Print("SKIP");
+					}
+					else if (aReturnCodes[j] == 0)
 					{
 						SetCursorColor(FAnsiColor::GREEN);
 						FLog::Print("PASS");
@@ -193,6 +232,7 @@ bool FUnitTestApplication::RunAll()
 				}
 			}
 
+			delete[] aSkipped;
 			delete[] aReturnCodes;
 		}
 	}
@@ -203,7 +243,7 @@ bool FUnitTestApplication::RunAll()
 	else
 		SetCursorColor(FAnsiColor::DWHITE);
 
-	FLog::Print("\n======== %i passed, %i failed ========\n\n", nPassed, nFailed);
+	FLog::Print("\n======== %i passed, %i failed, %i skipped ========\n\n", nPassed, nFailed, nSkipped);
 
 	if (FPlatform::IsDebuggerPresent())
 		FPlatform::ThreadSleep(FDuration::FromSeconds(2.0));
@@ -223,7 +263,11 @@ int FUnitTestApplication::Main(int nArgs, const char** ppArgs)
 
 	SetColoredText(CommandLine.GetSwitch(F_UNITTEST_SWITCH_NOCOLORS) == false);
 
-	return RunAll() ? 0 : 1;
+	int ExcludedFlags = F_UNITTEST_FLAG_NONE;
+	if (CommandLine.GetSwitch(F_UNITTEST_SWITCH_EXCLUDE_NON_HERMETIC))
+		ExcludedFlags |= F_UNITTEST_FLAG_NON_HERMETIC;
+
+	return RunAll(ExcludedFlags) ? 0 : 1;
 }
 
 // ----------------------------------------------------------------

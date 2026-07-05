@@ -412,7 +412,7 @@ static int FUnitTest_VFS_MountSave()
 	FFileSystem::DeleteDirectory(SaveDirectory);
 	return 0;
 }
-F_UNITTEST_REGISTER("FVirtualFileSystem", "MountSave", FUnitTest_VFS_MountSave);
+F_UNITTEST_REGISTER_FLAGS("FVirtualFileSystem", "MountSave", FUnitTest_VFS_MountSave, F_UNITTEST_FLAG_NON_HERMETIC);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_VFS_AbsolutePassthrough
