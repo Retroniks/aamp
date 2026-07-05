@@ -61,6 +61,7 @@ bool FCommandLine::Parse(int nArgs, const char** ppArgs, const LDeclaration& Dec
 	m_Commands.Clear();
 	m_Switches.Clear();
 	m_SwitchValues.Clear();
+	m_ExeArguments.Clear();
 
 	// First argument is always the executable name
 	m_ExeDirectoryPath = FPath::ConstructFilename(ppArgs[0]).GetDirectories();
@@ -126,13 +127,13 @@ bool FCommandLine::Parse(int nArgs, const char** ppArgs, const LDeclaration& Dec
 			// Check for duplicate switches
 			if (m_Switches.Find(pSwitchDecl).IsValid())
 			{
-				FLog::Error("switch '-%c' or '--%s' passed twice", pSwitchDecl->m_ShortName, pSwitchDecl->m_pLongName);
+				FLog::Error("switch '%s' passed twice", pCmdLineArg);
 				return false;
 			}
 
 			if (!bValuePassed && (pSwitchDecl->m_Flags & SWITCHFLAG_REQUIRE_VALUE))
 			{
-				FLog::Error("switch '-%c' or '--%s' requires a value", pSwitchDecl->m_ShortName, pSwitchDecl->m_pLongName);
+				FLog::Error("switch '%s' requires a value", pCmdLineArg);
 				return false;
 			}
 
