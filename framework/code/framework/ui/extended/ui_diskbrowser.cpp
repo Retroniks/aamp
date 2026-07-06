@@ -7,6 +7,7 @@
 #include <framework/base/platform/filesystem.h>
 #include <framework/base/container/propertyutil.h>
 #include <framework/base/concurrency/threadpool.h>
+#include <framework/base/io/virtualfilesystem.h>
 #include <framework/input/inputdrv.h>
 #include <framework/ui/widget/ui_button.h>
 #include <framework/ui/widget/ui_textbox.h>
@@ -29,13 +30,19 @@ const FHashKey DirectoryIcon	= "FDISKBROWSER.ICON.DIRECTORY";
 class FFileListingJob : public FJob, public FFileSystemWalker
 {
 public:
-	FFileListingJob(const FPath& Path, const FArray<FString>& ListFileTypes) : m_Path(Path), m_ListFileTypes(ListFileTypes)
+	FFileListingJob(const FPath& Path, const FArray<FString>& ListFileTypes, bool bUseVirtualFileSystem)
+		: m_Path(Path)
+		, m_ListFileTypes(ListFileTypes)
+		, m_bUseVirtualFileSystem(bUseVirtualFileSystem)
 	{
 	}
 
 	virtual void operator() ()
 	{
-		FFileSystem::Walk(m_Path, "*", false, *this);
+		if (m_bUseVirtualFileSystem)
+			FVirtualFileSystem::Walk(m_Path, "*", false, *this);
+		else
+			FFileSystem::Walk(m_Path, "*", false, *this);
 
 		m_FinishedCallback(this);
 	}
@@ -72,6 +79,7 @@ public:
 
 	FPath m_Path;
 	FArray<FString> m_ListFileTypes;
+	bool m_bUseVirtualFileSystem;
 	FArray<FString> m_Files;
 	FArray<FString> m_Subdirectories;
 	FDelegate<void(FJob*)> m_FinishedCallback;
@@ -201,7 +209,9 @@ FDiskBrowser::LReturnCode FDiskBrowser::OpenHelper(FUserInterface* pUI, const LP
 	{
 		F_ASSERT(ParamsIn.m_InitialPath.IsRelative());
 
-		if (ParamsIn.m_LockedRootPath.IsRelative())
+		if (ParamsIn.m_bUseVirtualFileSystem)
+			m_RootPath = ParamsIn.m_LockedRootPath;
+		else if (ParamsIn.m_LockedRootPath.IsRelative())
 			m_RootPath += ParamsIn.m_LockedRootPath;
 		else
 			m_RootPath = ParamsIn.m_LockedRootPath;
@@ -257,6 +267,18 @@ bool FDiskBrowser::IsLockedRoot() const
 }
 
 // ----------------------------------------------------------------
+// Function:	DirectoryExists
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FDiskBrowser::DirectoryExists(const FPath& Path) const
+{
+	if (m_ParamsIn.m_bUseVirtualFileSystem)
+		return FVirtualFileSystem::DirectoryExists(Path);
+	else
+		return FFileSystem::DirectoryExists(Path);
+}
+
+// ----------------------------------------------------------------
 // Function:	WaitListingJob
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -305,7 +327,7 @@ void FDiskBrowser::ScheduleListingJob()
 	// Erase non-existing directories from path
 	if (!m_CurrentPath.IsNetworkPath())
 	{
-		while (m_CurrentPath.GetNumDirectories() > 0 && !FFileSystem::DirectoryExists(m_CurrentPath.GetAbsolute(m_RootPath).GetDirectories()))
+		while (m_CurrentPath.GetNumDirectories() > 0 && !DirectoryExists(m_CurrentPath.GetAbsolute(m_RootPath).GetDirectories()))
 			m_CurrentPath.PopDirectory();
 	}
 
@@ -327,7 +349,7 @@ void FDiskBrowser::ScheduleListingJob()
 	m_pUserInterface->UnlockMutex();
 
 	// Schedule job
-	FFileListingJob* pJob = new FFileListingJob(m_CurrentPath.GetAbsolute(m_RootPath).GetDirectories(), m_ListFileTypes);
+	FFileListingJob* pJob = new FFileListingJob(m_CurrentPath.GetAbsolute(m_RootPath).GetDirectories(), m_ListFileTypes, m_ParamsIn.m_bUseVirtualFileSystem);
 	pJob->m_FinishedCallback = FDelegateFactory::Create<&LThisClass::OnListingFinished>(GetThis());
 
 	m_hListingJob = m_pThreadPool->Schedule(pJob);
@@ -505,7 +527,7 @@ bool FDiskBrowser::Event_OnTypePath(FUserInterface*, const FSharedPtr<FWidgetEve
 		const FString& Text = m_pPathWidget->GetText();
 		const FPath Path = FPath::ConstructAuto(Text);
 
-		if (Path.IsDirectoryPath() || FFileSystem::DirectoryExists(Path))
+		if (Path.IsDirectoryPath() || DirectoryExists(Path.GetAbsolute(m_RootPath)))
 			m_CurrentPath = FPath::ConstructDirectory(Text);
 		else
 			m_CurrentPath = FPath::ConstructFilename(Text);

@@ -37,7 +37,7 @@ public:
 
 	struct LParams
 	{
-		LParams() : m_Mode(LMode::OPEN_FILE) { }
+		LParams() : m_Mode(LMode::OPEN_FILE), m_bUseVirtualFileSystem(false) { }
 
 		// Parent widget
 		FSharedPtr<FLayerLayout> m_LayerLayout;
@@ -51,6 +51,8 @@ public:
 		FArray<FString> m_ListFileTypes;
 		// Mode
 		LMode m_Mode;
+		// Use FVirtualFileSystem instead of FFileSystem
+		bool m_bUseVirtualFileSystem;
 	};
 
 	struct LResult
@@ -77,6 +79,8 @@ private:
 	LReturnCode OpenHelper(FUserInterface*, const LParams&, LResult&);
 	// Returns true if m_LockedRootPath is set
 	bool IsLockedRoot() const;
+	// Returns true if the directory exists
+	bool DirectoryExists(const FPath&) const;
 
 	// Wait for listing job
 	void WaitListingJob();
