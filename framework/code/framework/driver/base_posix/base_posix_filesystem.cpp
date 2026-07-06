@@ -215,16 +215,6 @@ FPath FFileSystem::GetCurrentDirectory()
 }
 
 // ----------------------------------------------------------------
-// Function:	DirectoryExists
-// Description:	N/A
-// ----------------------------------------------------------------
-bool FFileSystem::DirectoryExists(const FString& Path)
-{
-	struct stat s;
-	return stat(Path.GetPtr(), &s) == 0 && S_ISDIR(s.st_mode);
-}
-
-// ----------------------------------------------------------------
 // Function:	TouchFile
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -251,17 +241,20 @@ bool FFileSystem::TouchFile(const FString& File, bool bAllowCreate)
 bool FFileSystem::GetFileInfo(const FString& Filename, FFileInfo& rInfo)
 {
 	struct stat Stat;
-	if (stat(Filename.GetPtr(), &Stat) != 0 || !S_ISREG(Stat.st_mode))
+	if (stat(Filename.GetPtr(), &Stat) != 0)
+		return false;
+	if (!S_ISREG(Stat.st_mode) && !S_ISDIR(Stat.st_mode))
 		return false;
 
-	rInfo.m_Size = fint(Stat.st_size);
+	rInfo.m_Type = S_ISDIR(Stat.st_mode) ? FFileInfo::DIRECTORY : FFileInfo::LType::FILE;
+	rInfo.m_Size = rInfo.IsDirectory() ? 0 : fint(Stat.st_size);
 #if defined F_PLATFORM_OSX
 	rInfo.m_ModifiedTime = uint64(Stat.st_mtimespec.tv_sec) * 1000000000ull + uint64(Stat.st_mtimespec.tv_nsec);
 #else
 	rInfo.m_ModifiedTime = uint64(Stat.st_mtim.tv_sec) * 1000000000ull + uint64(Stat.st_mtim.tv_nsec);
 #endif
 
-	const uint64 aChangeData[] = { rInfo.m_ModifiedTime, uint64(rInfo.m_Size) };
+	const uint64 aChangeData[] = { uint64(rInfo.m_Type), rInfo.m_ModifiedTime, uint64(rInfo.m_Size) };
 	rInfo.m_ChangeId = FHash64(aChangeData, sizeof(aChangeData));
 
 	return true;

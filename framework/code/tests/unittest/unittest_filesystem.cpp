@@ -50,7 +50,7 @@ static int FUnitTest_FFileSystem()
 	FFileInfo InitialInfo;
 	if (!FFileSystem::GetFileInfo(TempName0, InitialInfo))
 		return __LINE__;
-	if (InitialInfo.m_Size != 4 || InitialInfo.m_ModifiedTime == 0 || InitialInfo.m_ChangeId == 0)
+	if (!InitialInfo.IsFile() || InitialInfo.m_Size != 4 || InitialInfo.m_ModifiedTime == 0 || InitialInfo.m_ChangeId == 0)
 		return __LINE__;
 
 	FFileInfo StableInfo;
@@ -99,7 +99,7 @@ static int FUnitTest_FFileSystem()
 	FFileInfo RewrittenInfo;
 	if (!FFileSystem::GetFileInfo(TempName0, RewrittenInfo))
 		return __LINE__;
-	if (RewrittenInfo.m_Size != 5 || RewrittenInfo.m_ChangeId == TouchedInfo.m_ChangeId)
+	if (!RewrittenInfo.IsFile() || RewrittenInfo.m_Size != 5 || RewrittenInfo.m_ChangeId == TouchedInfo.m_ChangeId)
 		return __LINE__;
 
 	// Rename and replace an existing destination
@@ -138,6 +138,15 @@ static int FUnitTest_FFileSystem()
 	if (!FFileSystem::CreateDirectory(TempName0))
 		return __LINE__;
 	if (!FFileSystem::DirectoryExists(TempName0))
+		return __LINE__;
+	if (FFileSystem::FileExists(TempName0))
+		return __LINE__;
+	if (FFileSystem::GetFileSize(TempName0) != -1)
+		return __LINE__;
+	FFileInfo DirectoryInfo;
+	if (!FFileSystem::GetFileInfo(TempName0, DirectoryInfo))
+		return __LINE__;
+	if (!DirectoryInfo.IsDirectory())
 		return __LINE__;
 
 	// Recursive directory create

@@ -122,7 +122,7 @@ fint FFileSystem::GetPosition(FFileHandle hFile)
 fint FFileSystem::GetFileSize(const FString& Filename)
 {
 	FFileInfo Info;
-	return GetFileInfo(Filename, Info) ? Info.m_Size : -1;
+	return GetFileInfo(Filename, Info) && Info.IsFile() ? Info.m_Size : -1;
 }
 
 // ----------------------------------------------------------------
@@ -132,7 +132,17 @@ fint FFileSystem::GetFileSize(const FString& Filename)
 bool FFileSystem::FileExists(const FString& File)
 {
 	FFileInfo Info;
-	return GetFileInfo(File, Info);
+	return GetFileInfo(File, Info) && Info.IsFile();
+}
+
+// ----------------------------------------------------------------
+// Function:	DirectoryExists
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FFileSystem::DirectoryExists(const FString& Path)
+{
+	FFileInfo Info;
+	return GetFileInfo(Path, Info) && Info.IsDirectory();
 }
 
 // ----------------------------------------------------------------

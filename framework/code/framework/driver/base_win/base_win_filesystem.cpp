@@ -152,16 +152,6 @@ FPath FFileSystem::GetCurrentDirectory()
 }
 
 // ----------------------------------------------------------------
-// Function:	DirectoryExists
-// Description:	N/A
-// ----------------------------------------------------------------
-bool FFileSystem::DirectoryExists(const FString& Path)
-{
-	const DWORD dwAttrib = GetFileAttributes(Path.GetPtr());
-	return (dwAttrib != INVALID_FILE_ATTRIBUTES) && (dwAttrib & FILE_ATTRIBUTE_DIRECTORY);
-}
-
-// ----------------------------------------------------------------
 // Function:	TouchFile
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -200,13 +190,12 @@ bool FFileSystem::GetFileInfo(const FString& Filename, FFileInfo& rInfo)
 	WIN32_FILE_ATTRIBUTE_DATA Data;
 	if (GetFileAttributesExA(Filename.GetPtr(), GetFileExInfoStandard, &Data) == 0)
 		return false;
-	if (Data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
-		return false;
 
-	rInfo.m_Size = fint((uint64(Data.nFileSizeHigh) << 32) | uint64(Data.nFileSizeLow));
+	rInfo.m_Type = (Data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) ? FFileInfo::DIRECTORY : FFileInfo::LType::FILE;
+	rInfo.m_Size = rInfo.IsDirectory() ? 0 : fint((uint64(Data.nFileSizeHigh) << 32) | uint64(Data.nFileSizeLow));
 	rInfo.m_ModifiedTime = (uint64(Data.ftLastWriteTime.dwHighDateTime) << 32) | uint64(Data.ftLastWriteTime.dwLowDateTime);
 
-	const uint64 aChangeData[] = { rInfo.m_ModifiedTime, uint64(rInfo.m_Size) };
+	const uint64 aChangeData[] = { uint64(rInfo.m_Type), rInfo.m_ModifiedTime, uint64(rInfo.m_Size) };
 	rInfo.m_ChangeId = FHash64(aChangeData, sizeof(aChangeData));
 
 	return true;

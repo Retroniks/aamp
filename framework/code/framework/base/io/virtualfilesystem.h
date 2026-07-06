@@ -13,6 +13,7 @@
 class FReader;
 class FWriter;
 class FMount;
+class FFileSystemWalker;
 struct FFileInfo;
 
 // ----------------------------------------------------------------
@@ -46,10 +47,14 @@ public:
 	static FUniquePtr<FWriter> OpenWrite(const FString& VirtualPath);
 	// Returns true if the virtual path resolves to a readable file
 	static bool FileExists(const FString& VirtualPath);
+	// Returns true if the virtual path resolves to a directory
+	static bool DirectoryExists(const FString& VirtualPath);
 	// Delete a file in the topmost writable mount of its drive
 	static bool DeleteFile(const FString& VirtualPath);
 	// Returns metadata for the resolved virtual file
 	static bool GetFileInfo(const FString& VirtualPath, FFileInfo& rInfo);
+	// Walk all files in a virtual directory and optionally its subdirectories
+	static bool Walk(const FPath& BasePath, const FString& Pattern, bool bRecursive, FFileSystemWalker& rWalker);
 	// Collect all files matching the pattern across the drive's mounts. Returns drive-qualified virtual paths
 	static FUniqueArray<FString> CollectFiles(const FString& Pattern);
 };

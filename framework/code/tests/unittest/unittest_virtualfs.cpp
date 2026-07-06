@@ -55,6 +55,27 @@ static bool ReaderEquals(FReader* pReader, const FString& Expected)
 }
 
 // ----------------------------------------------------------------
+// Class:		LWalkCollector
+// Description:	Collects VFS walk callbacks for unit tests
+// ----------------------------------------------------------------
+class LWalkCollector final : public FFileSystemWalker
+{
+public:
+	virtual void OnWalkFile(const FPath&, const FPath& FilePath) override
+	{
+		m_Files.Insert(FilePath);
+	}
+
+	virtual void OnEnterDirectory(const FPath&, const FPath& DirectoryPath) override
+	{
+		m_Directories.Insert(DirectoryPath);
+	}
+
+	FUniqueArray<FPath> m_Files;
+	FUniqueArray<FPath> m_Directories;
+};
+
+// ----------------------------------------------------------------
 // Function:	FUnitTest_VFS_DefaultDriveAndDisk
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -249,7 +270,7 @@ static int FUnitTest_VFS_Archive()
 	FFileInfo Info;
 	if (!FVirtualFileSystem::GetFileInfo("data:/tex/x.dat", Info))
 		return __LINE__;
-	if (Info.m_Size != Contents.GetLength() || Info.m_ChangeId == 0)
+	if (!Info.IsFile() || Info.m_Size != Contents.GetLength() || Info.m_ChangeId == 0)
 		return __LINE__;
 	if (FVirtualFileSystem::GetFileInfo("data:/tex/missing.dat", Info))
 		return __LINE__;
@@ -314,6 +335,159 @@ static int FUnitTest_VFS_CollectRoundTrip()
 	return 0;
 }
 F_UNITTEST_REGISTER("FVirtualFileSystem", "CollectRoundTrip", FUnitTest_VFS_CollectRoundTrip);
+
+// ----------------------------------------------------------------
+// Function:	FUnitTest_VFS_WalkDirectoryMount
+// Description:	N/A
+// ----------------------------------------------------------------
+static int FUnitTest_VFS_WalkDirectoryMount()
+{
+	FVirtualFileSystem::UnmountAll();
+
+	FGuid64 Guid;
+	Guid.Generate();
+	const FString DirName = Guid.GetStringValue();
+	if (!FFileSystem::CreateDirectory(DirName))
+		return __LINE__;
+	if (!FFileSystem::CreateDirectory(DirName + "/sub"))
+		return __LINE__;
+	if (!FFileSystem::CreateDirectory(DirName + "/sub/nested"))
+		return __LINE__;
+	if (!WriteDiskFile(DirName + "/root.dat", "root"))
+		return __LINE__;
+	if (!WriteDiskFile(DirName + "/root.txt", "text"))
+		return __LINE__;
+	if (!WriteDiskFile(DirName + "/sub/child.dat", "child"))
+		return __LINE__;
+	if (!WriteDiskFile(DirName + "/sub/nested/deep.dat", "deep"))
+		return __LINE__;
+
+	FVirtualFileSystem::Mount("data", FPath::ConstructDirectory(DirName), false);
+
+	if (!FVirtualFileSystem::DirectoryExists("data:/"))
+		return __LINE__;
+	if (!FVirtualFileSystem::DirectoryExists("data:/sub/"))
+		return __LINE__;
+	if (FVirtualFileSystem::DirectoryExists("data:/root.dat"))
+		return __LINE__;
+	if (FVirtualFileSystem::DirectoryExists("data:/missing/"))
+		return __LINE__;
+	FFileInfo SubInfo;
+	if (!FVirtualFileSystem::GetFileInfo("data:/sub/", SubInfo))
+		return __LINE__;
+	if (!SubInfo.IsDirectory())
+		return __LINE__;
+
+	LWalkCollector NonRecursive;
+	if (!FVirtualFileSystem::Walk(FPath::ConstructDirectory("data:/"), "*.dat", false, NonRecursive))
+		return __LINE__;
+	if (!NonRecursive.m_Files.Exists(FPath::ConstructFilename("root.dat")))
+		return __LINE__;
+	if (NonRecursive.m_Files.Exists(FPath::ConstructFilename("root.txt")))
+		return __LINE__;
+	if (NonRecursive.m_Files.Exists(FPath::ConstructFilename("sub/child.dat")))
+		return __LINE__;
+	if (!NonRecursive.m_Directories.Exists(FPath::ConstructDirectory("sub/")))
+		return __LINE__;
+
+	LWalkCollector Recursive;
+	if (!FVirtualFileSystem::Walk(FPath::ConstructDirectory("data:/"), "*.dat", true, Recursive))
+		return __LINE__;
+	if (!Recursive.m_Files.Exists(FPath::ConstructFilename("root.dat")))
+		return __LINE__;
+	if (!Recursive.m_Files.Exists(FPath::ConstructFilename("sub/child.dat")))
+		return __LINE__;
+	if (!Recursive.m_Files.Exists(FPath::ConstructFilename("sub/nested/deep.dat")))
+		return __LINE__;
+	if (!Recursive.m_Directories.Exists(FPath::ConstructDirectory("sub/")))
+		return __LINE__;
+	if (!Recursive.m_Directories.Exists(FPath::ConstructDirectory("sub/nested/")))
+		return __LINE__;
+
+	if (FVirtualFileSystem::Walk(FPath::ConstructDirectory("data:/../"), "*.dat", true, Recursive))
+		return __LINE__;
+
+	if (FVirtualFileSystem::UnmountAll() != 1)
+		return __LINE__;
+	FFileSystem::DeleteFile(DirName + "/sub/nested/deep.dat");
+	FFileSystem::DeleteFile(DirName + "/sub/child.dat");
+	FFileSystem::DeleteFile(DirName + "/root.txt");
+	FFileSystem::DeleteFile(DirName + "/root.dat");
+	FFileSystem::DeleteDirectory(DirName + "/sub/nested");
+	FFileSystem::DeleteDirectory(DirName + "/sub");
+	FFileSystem::DeleteDirectory(DirName);
+	return 0;
+}
+F_UNITTEST_REGISTER("FVirtualFileSystem", "WalkDirectoryMount", FUnitTest_VFS_WalkDirectoryMount);
+
+// ----------------------------------------------------------------
+// Function:	FUnitTest_VFS_WalkArchiveMount
+// Description:	N/A
+// ----------------------------------------------------------------
+static int FUnitTest_VFS_WalkArchiveMount()
+{
+	FVirtualFileSystem::UnmountAll();
+
+	FGuid64 Guid;
+	Guid.Generate();
+	const FString ZipPath = Guid.GetStringValue() + ".zip";
+
+	{
+		FArchiveWriter Writer;
+		if (!Writer.Open(ZipPath))
+			return __LINE__;
+		if (!Writer.AddFile("root.dat", "root", 4))
+			return __LINE__;
+		if (!Writer.AddFile("tex/a.dat", "a", 1))
+			return __LINE__;
+		if (!Writer.AddFile("tex/nested/b.dat", "b", 1))
+			return __LINE__;
+		Writer.Close();
+	}
+
+	if (!FVirtualFileSystem::MountArchive("data", ZipPath))
+		return __LINE__;
+
+	if (!FVirtualFileSystem::DirectoryExists("data:/tex/"))
+		return __LINE__;
+	if (!FVirtualFileSystem::DirectoryExists("data:/tex/nested/"))
+		return __LINE__;
+	FFileInfo TexInfo;
+	if (!FVirtualFileSystem::GetFileInfo("data:/tex/", TexInfo))
+		return __LINE__;
+	if (!TexInfo.IsDirectory())
+		return __LINE__;
+
+	LWalkCollector NonRecursive;
+	if (!FVirtualFileSystem::Walk(FPath::ConstructDirectory("data:/"), "*.dat", false, NonRecursive))
+		return __LINE__;
+	if (!NonRecursive.m_Files.Exists(FPath::ConstructFilename("root.dat")))
+		return __LINE__;
+	if (NonRecursive.m_Files.Exists(FPath::ConstructFilename("tex/a.dat")))
+		return __LINE__;
+	if (!NonRecursive.m_Directories.Exists(FPath::ConstructDirectory("tex/")))
+		return __LINE__;
+
+	LWalkCollector Recursive;
+	if (!FVirtualFileSystem::Walk(FPath::ConstructDirectory("data:/"), "*.dat", true, Recursive))
+		return __LINE__;
+	if (!Recursive.m_Files.Exists(FPath::ConstructFilename("root.dat")))
+		return __LINE__;
+	if (!Recursive.m_Files.Exists(FPath::ConstructFilename("tex/a.dat")))
+		return __LINE__;
+	if (!Recursive.m_Files.Exists(FPath::ConstructFilename("tex/nested/b.dat")))
+		return __LINE__;
+	if (!Recursive.m_Directories.Exists(FPath::ConstructDirectory("tex/")))
+		return __LINE__;
+	if (!Recursive.m_Directories.Exists(FPath::ConstructDirectory("tex/nested/")))
+		return __LINE__;
+
+	if (FVirtualFileSystem::UnmountAll() != 1)
+		return __LINE__;
+	FFileSystem::DeleteFile(ZipPath);
+	return 0;
+}
+F_UNITTEST_REGISTER("FVirtualFileSystem", "WalkArchiveMount", FUnitTest_VFS_WalkArchiveMount);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_VFS_Write
@@ -470,19 +644,34 @@ public:
 		return nullptr;
 	}
 
-	virtual bool FileExists(const FPath& RelativePath) const override final
-	{
-		return RelativePath.GetPosixString() == "mem.txt";
-	}
-
 	virtual bool GetFileInfo(const FPath& RelativePath, FFileInfo& rInfo) const override final
 	{
-		if (!FileExists(RelativePath))
+		if (RelativePath.IsEmpty())
+		{
+			rInfo = FFileInfo();
+			rInfo.m_Type = FFileInfo::DIRECTORY;
+			return true;
+		}
+
+		if (RelativePath.GetPosixString() != "mem.txt")
 			return false;
 
+		rInfo.m_Type = FFileInfo::FILE;
 		rInfo.m_Size = fint(sizeof(s_TestMountData) - 1);
 		rInfo.m_ModifiedTime = 42;
 		rInfo.m_ChangeId = 0x1234;
+
+		return true;
+	}
+
+	virtual bool Walk(const FPath& BasePath, const FString& Pattern, bool, FFileSystemWalker& rWalker) const override final
+	{
+		if (!BasePath.IsEmpty())
+			return false;
+
+		if (FStringTools::MatchWildcards("mem.txt", Pattern.GetPtr()))
+			rWalker.OnWalkFile(BasePath, FPath::ConstructFilename("mem.txt"));
+
 		return true;
 	}
 
@@ -564,7 +753,7 @@ static int FUnitTest_VFS_FileInfoOverlay()
 	FFileInfo DiskInfo;
 	if (!FVirtualFileSystem::GetFileInfo("data:/mem.txt", DiskInfo))
 		return __LINE__;
-	if (DiskInfo.m_Size != 4 || DiskInfo.m_ChangeId == 0)
+	if (!DiskInfo.IsFile() || DiskInfo.m_Size != 4 || DiskInfo.m_ChangeId == 0)
 		return __LINE__;
 
 	FVirtualFileSystem::Mount("data", FUniquePtr<FMount>(new LTestMount));
@@ -572,7 +761,7 @@ static int FUnitTest_VFS_FileInfoOverlay()
 	FFileInfo ContainerInfo;
 	if (!FVirtualFileSystem::GetFileInfo("data:/mem.txt", ContainerInfo))
 		return __LINE__;
-	if (ContainerInfo.m_Size != fint(sizeof(s_TestMountData) - 1))
+	if (!ContainerInfo.IsFile() || ContainerInfo.m_Size != fint(sizeof(s_TestMountData) - 1))
 		return __LINE__;
 	if (ContainerInfo.m_ModifiedTime != 42 || ContainerInfo.m_ChangeId != 0x1234)
 		return __LINE__;

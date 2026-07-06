@@ -13,6 +13,7 @@
 
 class FReader;
 class FWriter;
+class FFileSystemWalker;
 struct FFileInfo;
 
 // ----------------------------------------------------------------
@@ -29,10 +30,10 @@ public:
 
 	// Open a file relative to this mount for reading. Returns null if absent
 	virtual FUniquePtr<FReader> OpenRead(const FPath& RelativePath) pure;
-	// Returns true if the relative path exists in this backend
-	virtual bool FileExists(const FPath& RelativePath) const pure;
-	// Returns metadata for a relative file path
+	// Returns metadata for a relative file or directory path
 	virtual bool GetFileInfo(const FPath& RelativePath, FFileInfo& rInfo) const pure;
+	// Walk files and directories relative to BasePath
+	virtual bool Walk(const FPath& BasePath, const FString& Pattern, bool bRecursive, FFileSystemWalker& rWalker) const pure;
 	// Append relative paths matching Pattern to rResults
 	virtual void CollectFiles(const FString& Pattern, FUniqueArray<FString>& rResults) const pure;
 
@@ -59,10 +60,10 @@ public:
 
 	// Open a file relative to the directory for reading
 	virtual FUniquePtr<FReader> OpenRead(const FPath& RelativePath) override final;
-	// Returns true if the relative path exists on disk
-	virtual bool FileExists(const FPath& RelativePath) const override final;
-	// Returns metadata for a relative file path
+	// Returns metadata for a relative file or directory path
 	virtual bool GetFileInfo(const FPath& RelativePath, FFileInfo& rInfo) const override final;
+	// Walk files and directories relative to the directory
+	virtual bool Walk(const FPath& BasePath, const FString& Pattern, bool bRecursive, FFileSystemWalker& rWalker) const override final;
 	// Collect files matching Pattern relative to the directory
 	virtual void CollectFiles(const FString& Pattern, FUniqueArray<FString>& rResults) const override final;
 
@@ -95,10 +96,10 @@ public:
 
 	// Open a file inside the archive for reading
 	virtual FUniquePtr<FReader> OpenRead(const FPath& RelativePath) override final;
-	// Returns true if the relative path exists in the archive
-	virtual bool FileExists(const FPath& RelativePath) const override final;
-	// Returns metadata for a relative file path
+	// Returns metadata for a relative file or directory path
 	virtual bool GetFileInfo(const FPath& RelativePath, FFileInfo& rInfo) const override final;
+	// Walk files and directories inside the archive
+	virtual bool Walk(const FPath& BasePath, const FString& Pattern, bool bRecursive, FFileSystemWalker& rWalker) const override final;
 	// Collect files matching Pattern inside the archive
 	virtual void CollectFiles(const FString& Pattern, FUniqueArray<FString>& rResults) const override final;
 

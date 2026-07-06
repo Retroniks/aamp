@@ -121,6 +121,49 @@ static bool PrepareMountPath(FPath& rPath)
 }
 
 // ----------------------------------------------------------------
+// Class:		LUniqueVirtualWalkForwarder
+// Description:	Forwards unique mount-relative walk callbacks as virtual callbacks
+// ----------------------------------------------------------------
+class LUniqueVirtualWalkForwarder final : public FFileSystemWalker
+{
+public:
+	LUniqueVirtualWalkForwarder(const FPath& VirtualBasePath, FFileSystemWalker& rWalker)
+		: m_VirtualBasePath(VirtualBasePath)
+		, m_rWalker(rWalker)
+	{
+	}
+
+	virtual void OnWalkFile(const FPath&, const FPath& FilePath) override
+	{
+		if (m_Files.Insert(FilePath))
+			m_rWalker.OnWalkFile(m_VirtualBasePath, FilePath);
+	}
+
+	virtual void OnEnterDirectory(const FPath&, const FPath& DirectoryPath) override
+	{
+		const bool bForward = m_Directories.Insert(DirectoryPath);
+		m_ForwardLeaveStack.PushBack(bForward);
+		if (bForward)
+			m_rWalker.OnEnterDirectory(m_VirtualBasePath, DirectoryPath);
+	}
+
+	virtual void OnLeaveDirectory(const FPath&, const FPath& DirectoryPath) override
+	{
+		F_ASSERT(m_ForwardLeaveStack.IsNonEmpty());
+		const bool bForward = m_ForwardLeaveStack.PopBack();
+		if (bForward)
+			m_rWalker.OnLeaveDirectory(m_VirtualBasePath, DirectoryPath);
+	}
+
+private:
+	const FPath& m_VirtualBasePath;
+	FFileSystemWalker& m_rWalker;
+	FUniqueArray<FPath> m_Files;
+	FUniqueArray<FPath> m_Directories;
+	FArray<bool> m_ForwardLeaveStack;
+};
+
+// ----------------------------------------------------------------
 // Function:	Mount
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -354,34 +397,18 @@ FUniquePtr<FWriter> FVirtualFileSystem::OpenWrite(const FString& VirtualPath)
 // ----------------------------------------------------------------
 bool FVirtualFileSystem::FileExists(const FString& VirtualPath)
 {
-	const FPath FilePath = FPath::ConstructFilename(VirtualPath);
+	FFileInfo Info;
+	return GetFileInfo(VirtualPath, Info) && Info.IsFile();
+}
 
-	if (FilePath.IsAbsolute())
-		return FFileSystem::FileExists(FilePath);
-
-	FString Drive;
-	FPath Rest;
-	const bool bHasDrive = SplitDrive(VirtualPath, Drive, Rest);
-	if (!bHasDrive)
-		Rest = FilePath;
-	if (!PrepareMountPath(Rest))
-		return false;
-
-	FArray<LMountEntry>& rMounts = GetMounts();
-	for (int i = rMounts.GetNum() - 1; i >= 0; i--)
-	{
-		const LMountEntry& rEntry = rMounts[i];
-		if (rEntry.m_Drive != Drive)
-			continue;
-
-		if (rEntry.m_Mount->FileExists(Rest))
-			return true;
-	}
-
-	if (!bHasDrive && FFileSystem::FileExists(FilePath))
-		return true;
-
-	return false;
+// ----------------------------------------------------------------
+// Function:	DirectoryExists
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FVirtualFileSystem::DirectoryExists(const FString& VirtualPath)
+{
+	FFileInfo Info;
+	return GetFileInfo(VirtualPath, Info) && Info.IsDirectory();
 }
 
 // ----------------------------------------------------------------
@@ -395,7 +422,7 @@ bool FVirtualFileSystem::DeleteFile(const FString& VirtualPath)
 	if (FilePath.IsAbsolute())
 	{
 		FFileInfo Info;
-		return FFileSystem::GetFileInfo(FilePath, Info) && FFileSystem::DeleteFile(FilePath);
+		return FFileSystem::GetFileInfo(FilePath, Info) && Info.IsFile() && FFileSystem::DeleteFile(FilePath);
 	}
 
 	FString Drive;
@@ -417,10 +444,51 @@ bool FVirtualFileSystem::DeleteFile(const FString& VirtualPath)
 	if (!bHasDrive)
 	{
 		FFileInfo Info;
-		return FFileSystem::GetFileInfo(FilePath, Info) && FFileSystem::DeleteFile(FilePath);
+		return FFileSystem::GetFileInfo(FilePath, Info) && Info.IsFile() && FFileSystem::DeleteFile(FilePath);
 	}
 
 	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	Walk
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FVirtualFileSystem::Walk(const FPath& BasePath, const FString& Pattern, bool bRecursive, FFileSystemWalker& rWalker)
+{
+	F_ASSERT(BasePath.IsDirectoryPath());
+
+	if (BasePath.IsAbsolute())
+		return FFileSystem::Walk(BasePath, Pattern, bRecursive, rWalker);
+
+	FString Drive;
+	FPath Rest;
+	const bool bHasDrive = SplitDrive(BasePath, Drive, Rest);
+	if (!bHasDrive)
+		Rest = BasePath;
+	if (!Rest.IsDirectoryPath())
+		Rest = FPath::ConstructDirectory(Rest);
+	if (!PrepareMountPath(Rest))
+		return false;
+
+	bool bWalkedMount = false;
+	LUniqueVirtualWalkForwarder Walker(BasePath, rWalker);
+
+	FArray<LMountEntry>& rMounts = GetMounts();
+	for (int i = 0; i < rMounts.GetNum(); i++)
+	{
+		const LMountEntry& rEntry = rMounts[i];
+		if (rEntry.m_Drive != Drive)
+			continue;
+
+		if (rEntry.m_Mount->Walk(Rest, Pattern, bRecursive, Walker))
+			bWalkedMount = true;
+	}
+
+	if (!bHasDrive && FFileSystem::DirectoryExists(BasePath))
+		return FFileSystem::Walk(BasePath, Pattern, bRecursive, Walker) || bWalkedMount;
+
+	return bWalkedMount;
 }
 
 // ----------------------------------------------------------------
@@ -429,16 +497,18 @@ bool FVirtualFileSystem::DeleteFile(const FString& VirtualPath)
 // ----------------------------------------------------------------
 bool FVirtualFileSystem::GetFileInfo(const FString& VirtualPath, FFileInfo& rInfo)
 {
-	const FPath FilePath = FPath::ConstructFilename(VirtualPath);
+	const FPath Path = FPath::ConstructAuto(VirtualPath);
 
-	if (FilePath.IsAbsolute())
-		return FFileSystem::GetFileInfo(FilePath, rInfo);
+	if (Path.IsAbsolute())
+		return FFileSystem::GetFileInfo(Path, rInfo);
 
 	FString Drive;
 	FPath Rest;
 	const bool bHasDrive = SplitDrive(VirtualPath, Drive, Rest);
 	if (!bHasDrive)
-		Rest = FilePath;
+		Rest = Path;
+	else if (Path.IsDirectoryPath() && !Rest.IsDirectoryPath())
+		Rest = FPath::ConstructDirectory(Rest);
 	if (!PrepareMountPath(Rest))
 		return false;
 
@@ -451,7 +521,7 @@ bool FVirtualFileSystem::GetFileInfo(const FString& VirtualPath, FFileInfo& rInf
 	}
 
 	if (!bHasDrive)
-		return FFileSystem::GetFileInfo(FilePath, rInfo);
+		return FFileSystem::GetFileInfo(Path, rInfo);
 
 	return false;
 }
