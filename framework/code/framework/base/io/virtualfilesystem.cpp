@@ -209,11 +209,14 @@ bool FVirtualFileSystem::Mount(const FString& Drive, const FPath& Directory, boo
 // Function:	Mount
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FVirtualFileSystem::Mount(const FString& Drive, const FArray<FPath>& Directories)
+bool FVirtualFileSystem::Mount(const FString& Drive, const FArray<FPath>& Directories, bool bLastWritable)
 {
-	for (const auto& Directory : Directories)
+	for (int i = 0; i < Directories.GetNum(); i++)
 	{
-		if (!Mount(Drive, Directory, false))
+		const FPath& Directory = Directories[i];
+		const bool bLastDirectory = i == Directories.GetNum() - 1;
+
+		if (!Mount(Drive, Directory, bLastWritable && bLastDirectory))
 			return false;
 	}
 

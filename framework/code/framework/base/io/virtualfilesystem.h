@@ -29,7 +29,7 @@ public:
 	// Mount a physical directory under a virtual drive
 	static bool Mount(const FString& Drive, const FPath& Directory, bool bWritable);
 	// Mount multiple physical directories under a virtual drive
-	static bool Mount(const FString& Drive, const FArray<FPath>& Directories);
+	static bool Mount(const FString& Drive, const FArray<FPath>& Directories, bool bLastWritable);
 	// Mount current working directory
 	static bool MountCWD(bool bWritable);
 	// Mount a Zip archive under a virtual drive
