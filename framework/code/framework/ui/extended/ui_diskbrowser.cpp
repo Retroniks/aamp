@@ -508,7 +508,9 @@ bool FDiskBrowser::Event_OnDoubleClick(FUserInterface*, const FSharedPtr<FWidget
 			ScheduleListingJob();
 		}
 		else if (m_ParamsIn.m_Mode == LMode::OPEN_FILE)
+		{
 			CloseWindow(RETURNCODE_OK);
+		}
 	}
 
 	return true;
