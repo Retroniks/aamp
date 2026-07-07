@@ -459,8 +459,8 @@ bool FPropertyUtil::WriteBinary(FWriter& rStream, const FPropertyMapHashKey& Pro
 // ----------------------------------------------------------------
 bool FPropertyUtil::WriteText(const FString& Filename, const FPropertyMapStringKey& Map, int Indentation)
 {
-	FBlockFileWriter File(Filename);
-	return WriteText(File, Map, Indentation);
+	auto Writer = FVirtualFileSystem::OpenWrite(Filename);
+	return WriteText(Writer, Map, Indentation);
 }
 
 // ----------------------------------------------------------------
