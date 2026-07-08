@@ -14,18 +14,11 @@ enum
 	F_UNITTEST_SWITCH_EXCLUDE_NON_HERMETIC
 };
 
-// Switch declarations
-const FCommandLine::LSwitchDeclaration g_SwitchDecls[] =
+// Switch definitions
+const FCommandLineSwitchDef g_SwitchDefs[] =
 {
 	{ 0, "no-colors", "Disable colored output", 0 },
 	{ 0, "exclude-non-hermetic", "Exclude tests that access state outside the working directory", 0 },
-};
-
-// Command line declaration
-const FCommandLine::LDeclaration g_CommandLineDecl =
-{
-	nullptr, 0,
-	g_SwitchDecls, F_ARRAY_LENGTH(g_SwitchDecls)
 };
 
 // Static member initialization
@@ -258,7 +251,7 @@ bool FUnitTestApplication::RunAll(int ExcludedFlags)
 int FUnitTestApplication::Main(int nArgs, const char** ppArgs)
 {
 	FCommandLine CommandLine;
-	if (CommandLine.Parse(nArgs, ppArgs, g_CommandLineDecl) == false)
+	if (CommandLine.Parse(nArgs, ppArgs, g_SwitchDefs) == false)
 		return 1;
 
 	SetColoredText(CommandLine.GetSwitch(F_UNITTEST_SWITCH_NOCOLORS) == false);

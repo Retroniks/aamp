@@ -10,6 +10,7 @@
 #include <framework/base/types/sharedptr.h>
 #include <framework/base/log/filelogger.h>
 #include <framework/base/system/subsystem.h>
+#include <framework/base/text/commandline.h>
 #include <framework/input/inputdrv.h>
 #include "cursor.h"
 
@@ -96,6 +97,12 @@ public:
 	const FInputState& GetInputState() const;
 	// Returns the input state
 	const FInputDriver* GetInputDriver() const { return m_InputDrv.GetPtr(); }
+	// Returns parsed command line
+	const FCommandLine& GetCommandLine() const { return m_CommandLine; }
+
+protected:
+	// Collect command line definition
+	virtual bool CollectCommandLineDefs(FCommandLineDefCollector& rDefCollector) const;
 
 private:
 	// Initialize platform subsystems necessary for a graphical application
@@ -111,6 +118,8 @@ private:
 	FSharedPtr<FInputDriver> m_InputDrv;
 	FSharedPtr<FInputState> m_InputState;
 	FFileLogger m_FileLogger;
+	FCommandLine m_CommandLine;
+	FCommandLineDefCollector m_CommandLineDefCollector;
 	FStepInfo m_StepInfo;
 	FDuration m_DesiredFrameTime;
 	FSystemCursor m_CurrentCursor = FSystemCursor::DEFAULT;

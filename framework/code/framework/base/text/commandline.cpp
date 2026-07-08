@@ -7,14 +7,14 @@
 #include "commandline.h"
 
 // ----------------------------------------------------------------
-// Function:	FindCommandDeclIndex
+// Function:	FindCommandDefIndex
 // Description:	N/A
 // ----------------------------------------------------------------
-static int FindCommandDeclIndex(const FStaticString& Name, const FCommandLine::LCommandDeclaration* pDecls, int nDecls)
+static int FindCommandDefIndex(const FStaticString& Name, const FCommandLineCommandDef* pDefs, int nDefs)
 {
-	for (int i = 0; i < nDecls; i++)
+	for (int i = 0; i < nDefs; i++)
 	{
-		if (Name == pDecls[i].m_pName)
+		if (Name == pDefs[i].m_pName)
 			return i;
 	}
 
@@ -22,30 +22,30 @@ static int FindCommandDeclIndex(const FStaticString& Name, const FCommandLine::L
 }
 
 // ----------------------------------------------------------------
-// Function:	FindSwitchDecl
+// Function:	FindSwitchDef
 // Description:	N/A
 // ----------------------------------------------------------------
-static const FCommandLine::LSwitchDeclaration* FindSwitchDecl(const FStaticString& LongName, const FCommandLine::LSwitchDeclaration* pDecls, int nDecls)
+static const FCommandLineSwitchDef* FindSwitchDef(const FStaticString& LongName, const FCommandLineSwitchDef* pDefs, int nDefs)
 {
-	for (int i = 0; i < nDecls; i++)
+	for (int i = 0; i < nDefs; i++)
 	{
-		if (pDecls[i].m_pLongName && LongName == pDecls[i].m_pLongName)
-			return pDecls + i;
+		if (pDefs[i].m_pLongName && LongName == pDefs[i].m_pLongName)
+			return pDefs + i;
 	}
 
 	return nullptr;
 }
 
 // ----------------------------------------------------------------
-// Function:	FindSwitchDecl
+// Function:	FindSwitchDef
 // Description:	N/A
 // ----------------------------------------------------------------
-static const FCommandLine::LSwitchDeclaration* FindSwitchDecl(char ShortName, const FCommandLine::LSwitchDeclaration* pDecls, int nDecls)
+static const FCommandLineSwitchDef* FindSwitchDef(char ShortName, const FCommandLineSwitchDef* pDefs, int nDefs)
 {
-	for (int i = 0; i < nDecls; i++)
+	for (int i = 0; i < nDefs; i++)
 	{
-		if (ShortName == pDecls[i].m_ShortName)
-			return pDecls + i;
+		if (ShortName == pDefs[i].m_ShortName)
+			return pDefs + i;
 	}
 
 	return nullptr;
@@ -55,9 +55,10 @@ static const FCommandLine::LSwitchDeclaration* FindSwitchDecl(char ShortName, co
 // Function:	Parse
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FCommandLine::Parse(int nArgs, const char** ppArgs, const LDeclaration& Decl)
+bool FCommandLine::Parse(int nArgs, const char** ppArgs, FArrayView<const FCommandLineCommandDef> CommandDefs, FArrayView<const FCommandLineSwitchDef> SwitchDefs)
 {
-	m_pDecl = &Decl;
+	m_CommandDefs = CommandDefs;
+	m_SwitchDefs = SwitchDefs;
 	m_Commands.Clear();
 	m_Switches.Clear();
 	m_SwitchValues.Clear();
@@ -78,7 +79,7 @@ bool FCommandLine::Parse(int nArgs, const char** ppArgs, const LDeclaration& Dec
 		// Switch
 		if (CmdLineArgLength >= 1 && pCmdLineArg[0] == '-')
 		{
-			const LSwitchDeclaration* pSwitchDecl = nullptr;
+			const FCommandLineSwitchDef* pSwitchDef = nullptr;
 
 			const int ValueSeparatorPos = FStringTools::Find(pCmdLineArg, '=');
 			const bool bValuePassed = ValueSeparatorPos != -1;
@@ -103,7 +104,7 @@ bool FCommandLine::Parse(int nArgs, const char** ppArgs, const LDeclaration& Dec
 					return false;
 				}
 
-				pSwitchDecl = FindSwitchDecl(SwitchName.GetPtr() + 2, m_pDecl->m_pSwitchDecls, m_pDecl->m_nSwitchDecls);
+				pSwitchDef = FindSwitchDef(SwitchName.GetPtr() + 2, m_SwitchDefs.GetPtr(), m_SwitchDefs.GetNum());
 			}
 			// Short switch
 			else
@@ -114,41 +115,41 @@ bool FCommandLine::Parse(int nArgs, const char** ppArgs, const LDeclaration& Dec
 					return false;
 				}
 
-				pSwitchDecl = FindSwitchDecl(SwitchName[1], m_pDecl->m_pSwitchDecls, m_pDecl->m_nSwitchDecls);
+				pSwitchDef = FindSwitchDef(SwitchName[1], m_SwitchDefs.GetPtr(), m_SwitchDefs.GetNum());
 			}
 
 			// Check for unknown switch
-			if (!pSwitchDecl)
+			if (!pSwitchDef)
 			{
 				FLog::Error("'%s' is not a valid switch", pCmdLineArg);
 				return false;
 			}
 
 			// Check for duplicate switches
-			if (m_Switches.Find(pSwitchDecl).IsValid())
+			if (m_Switches.Find(pSwitchDef).IsValid())
 			{
 				FLog::Error("switch '%s' passed twice", pCmdLineArg);
 				return false;
 			}
 
-			if (!bValuePassed && (pSwitchDecl->m_Flags & SWITCHFLAG_REQUIRE_VALUE))
+			if (!bValuePassed && (pSwitchDef->m_Flags & FCommandLineSwitchDef::REQUIRE_VALUE))
 			{
 				FLog::Error("switch '%s' requires a value", pCmdLineArg);
 				return false;
 			}
 
-			m_Switches.PushBack(pSwitchDecl);
+			m_Switches.PushBack(pSwitchDef);
 			m_SwitchValues.PushBack(SwitchValue);
 		}
 		// Command or Argument
 		else
 		{
-			const int iCommandDecl = FindCommandDeclIndex(pCmdLineArg, m_pDecl->m_pCommandDecls, m_pDecl->m_nCommandDecls);
-			if (iCommandDecl >= 0)
+			const int iCommandDef = FindCommandDefIndex(pCmdLineArg, m_CommandDefs.GetPtr(), m_CommandDefs.GetNum());
+			if (iCommandDef >= 0)
 			{
 				m_Commands.Expand(1);
 				LParsedCommand& rCommand = m_Commands.GetLast();
-				rCommand.m_iDecl = iCommandDecl;
+				rCommand.m_iDef = iCommandDef;
 			}
 			else
 			{
@@ -165,6 +166,15 @@ bool FCommandLine::Parse(int nArgs, const char** ppArgs, const LDeclaration& Dec
 }
 
 // ----------------------------------------------------------------
+// Function:	Parse
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FCommandLine::Parse(int nArgs, const char** ppArgs, FArrayView<const FCommandLineSwitchDef> SwitchDefs)
+{
+	return Parse(nArgs, ppArgs, FArrayView<const FCommandLineCommandDef>(), SwitchDefs);
+}
+
+// ----------------------------------------------------------------
 // Function:	GetCommand
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -173,7 +183,7 @@ int FCommandLine::GetCommand(int iCommand, FArray<FStaticString>& rArguments) co
 	if (m_Commands.IsValidIndex(iCommand))
 	{
 		rArguments = m_Commands[iCommand].m_Arguments;
-		return m_Commands[iCommand].m_iDecl;
+		return m_Commands[iCommand].m_iDef;
 	}
 
 	return -1;
@@ -183,14 +193,35 @@ int FCommandLine::GetCommand(int iCommand, FArray<FStaticString>& rArguments) co
 // Function:	GetSwitch
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FCommandLine::GetSwitch(int iSwitchDecl, FString* pValue) const
+bool FCommandLine::GetSwitch(int iSwitchDef, FString* pValue) const
 {
-	const auto iSwitch = m_Switches.Find(m_pDecl->m_pSwitchDecls + iSwitchDecl);
+	const auto iSwitch = m_Switches.Find(m_SwitchDefs.GetPtr() + iSwitchDef);
 
 	if (iSwitch.IsValid() && pValue != nullptr)
 		*pValue = m_SwitchValues[*iSwitch];
 
 	return iSwitch.IsValid();
+}
+
+// ----------------------------------------------------------------
+// Function:	GetSwitch
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FCommandLine::GetSwitch(const char* pLongName, FString* pValue) const
+{
+	for (int iSwitch = 0; iSwitch < m_Switches.GetNum(); iSwitch++)
+	{
+		const FCommandLineSwitchDef* pSwitch = m_Switches[iSwitch];
+		if (pSwitch->m_pLongName != nullptr && FStringTools::Compare(pSwitch->m_pLongName, pLongName) == 0)
+		{
+			if (pValue != nullptr)
+				*pValue = m_SwitchValues[iSwitch];
+
+			return true;
+		}
+	}
+
+	return false;
 }
 
 // ----------------------------------------------------------------
@@ -202,38 +233,38 @@ void FCommandLine::PrintHelp()
 	FString DescriptionString;
 
 	// Print command help
-	if (m_pDecl->m_nCommandDecls > 0)
+	if (m_CommandDefs.IsNonEmpty())
 	{
 		FLog::Print("Commands:\n");
 
-		for (int i = 0; i < m_pDecl->m_nCommandDecls; i++)
+		for (int i = 0; i < m_CommandDefs.GetNum(); i++)
 		{
-			const LCommandDeclaration& Command = m_pDecl->m_pCommandDecls[i];
+			const FCommandLineCommandDef& Command = m_CommandDefs[i];
 
 			FLog::Print("  %-30s%s\n", Command.m_pName, Command.m_pHelp);
 		}
 	}
 
 	// Print switch help
-	if (m_pDecl->m_nSwitchDecls > 0)
+	if (m_SwitchDefs.IsNonEmpty())
 	{
-		if (m_pDecl->m_nCommandDecls > 0)
+		if (m_CommandDefs.IsNonEmpty())
 			FLog::Print("\n");
 
 		FLog::Print("Switches:\n");
 
-		for (int i = 0; i < m_pDecl->m_nSwitchDecls; i++)
+		for (int i = 0; i < m_SwitchDefs.GetNum(); i++)
 		{
-			const LSwitchDeclaration& Switch = m_pDecl->m_pSwitchDecls[i];
+			const FCommandLineSwitchDef& Switch = m_SwitchDefs[i];
 
-			if (Switch.m_Flags & SWITCHFLAG_HIDDEN)
+			if (Switch.m_Flags & FCommandLineSwitchDef::HIDDEN)
 				continue;
 
 			DescriptionString.Clear();
 
 			if (Switch.m_pLongName)
 			{
-				if (Switch.m_Flags & SWITCHFLAG_REQUIRE_VALUE)
+				if (Switch.m_Flags & FCommandLineSwitchDef::REQUIRE_VALUE)
 					DescriptionString += FStringFormat("--%s=<val>", Switch.m_pLongName);
 				else
 					DescriptionString += FStringFormat("--%s", Switch.m_pLongName);
@@ -244,7 +275,7 @@ void FCommandLine::PrintHelp()
 				if (Switch.m_pLongName)
 					DescriptionString += ", ";
 
-				if ((Switch.m_Flags & SWITCHFLAG_REQUIRE_VALUE) && !Switch.m_pLongName)
+				if ((Switch.m_Flags & FCommandLineSwitchDef::REQUIRE_VALUE) && !Switch.m_pLongName)
 					DescriptionString += FStringFormat("-%c=<val>", Switch.m_ShortName);
 				else
 					DescriptionString += FStringFormat("-%c", Switch.m_ShortName);
@@ -253,4 +284,89 @@ void FCommandLine::PrintHelp()
 			FLog::Print("  %-30s%s\n", DescriptionString.GetPtr(), Switch.m_pHelp);
 		}
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	Clear
+// Description:	N/A
+// ----------------------------------------------------------------
+void FCommandLineDefCollector::Clear()
+{
+	m_CommandDefs.Clear();
+	m_SwitchDefs.Clear();
+}
+
+// ----------------------------------------------------------------
+// Function:	AddCommands
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FCommandLineDefCollector::AddCommands(const FCommandLineCommandDef* pDefs, int nDefs)
+{
+	for (int iDef = 0; iDef < nDefs; iDef++)
+	{
+		const FCommandLineCommandDef& Def = pDefs[iDef];
+
+		for (int iExisting = 0; iExisting < m_CommandDefs.GetNum(); iExisting++)
+		{
+			if (FStringTools::Compare(m_CommandDefs[iExisting].m_pName, Def.m_pName) == 0)
+			{
+				FLog::Error("command '%s' defined twice", Def.m_pName);
+				return false;
+			}
+		}
+
+		m_CommandDefs.PushBack(Def);
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	AddSwitches
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FCommandLineDefCollector::AddSwitches(const FCommandLineSwitchDef* pDefs, int nDefs)
+{
+	for (int iDef = 0; iDef < nDefs; iDef++)
+	{
+		const FCommandLineSwitchDef& Def = pDefs[iDef];
+
+		for (int iExisting = 0; iExisting < m_SwitchDefs.GetNum(); iExisting++)
+		{
+			const FCommandLineSwitchDef& Existing = m_SwitchDefs[iExisting];
+			if (Def.m_pLongName != nullptr && Existing.m_pLongName != nullptr && FStringTools::Compare(Existing.m_pLongName, Def.m_pLongName) == 0)
+			{
+				FLog::Error("switch '--%s' defined twice", Def.m_pLongName);
+				return false;
+			}
+
+			if (Def.m_ShortName != 0 && Existing.m_ShortName == Def.m_ShortName)
+			{
+				FLog::Error("switch '-%c' defined twice", Def.m_ShortName);
+				return false;
+			}
+		}
+
+		m_SwitchDefs.PushBack(Def);
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	GetCommandDefs
+// Description:	N/A
+// ----------------------------------------------------------------
+FArrayView<const FCommandLineCommandDef> FCommandLineDefCollector::GetCommandDefs() const
+{
+	return FArrayView<const FCommandLineCommandDef>(m_CommandDefs);
+}
+
+// ----------------------------------------------------------------
+// Function:	GetSwitchDefs
+// Description:	N/A
+// ----------------------------------------------------------------
+FArrayView<const FCommandLineSwitchDef> FCommandLineDefCollector::GetSwitchDefs() const
+{
+	return FArrayView<const FCommandLineSwitchDef>(m_SwitchDefs);
 }

@@ -46,6 +46,13 @@ int FApplication::Main(int nArgs, const char** ppArgs)
 {
 	CreateFileLogger(ppArgs[0]);
 
+	m_CommandLineDefCollector.Clear();
+	if (!CollectCommandLineDefs(m_CommandLineDefCollector))
+		return 1;
+
+	if (!m_CommandLine.Parse(nArgs, ppArgs, m_CommandLineDefCollector.GetCommandDefs(), m_CommandLineDefCollector.GetSwitchDefs()))
+		return 1;
+
 	const int InitExitCode = Initialize(nArgs, ppArgs, LOptions());
 	if (InitExitCode != 0)
 		return Terminate(InitExitCode);
@@ -160,6 +167,15 @@ const FInputState& FApplication::GetInputState() const
 {
 	F_ASSERT(m_InputState != nullptr);
 	return *m_InputState;
+}
+
+// ----------------------------------------------------------------
+// Function:	CollectCommandLineDefs
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FApplication::CollectCommandLineDefs(FCommandLineDefCollector&) const
+{
+	return true;
 }
 
 // ----------------------------------------------------------------

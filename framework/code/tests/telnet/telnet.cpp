@@ -15,7 +15,7 @@
 #include <framework/network/telnet.h>
 
 // ----------------------------------------------------------------
-// Command line declarations
+// Command line definitions
 // ----------------------------------------------------------------
 enum
 {
@@ -29,22 +29,16 @@ enum
 	TELNET_SWITCH_HELP,
 };
 
-static const FCommandLine::LCommandDeclaration g_CommandDecls[] =
+static const FCommandLineCommandDef g_CommandDefs[] =
 {
 	{ "connect",	"Connect to a remote host" },
 	{ "listen",		"Listen for incoming connections" },
 };
 
-static const FCommandLine::LSwitchDeclaration g_SwitchDecls[] =
+static const FCommandLineSwitchDef g_SwitchDefs[] =
 {
-	{ 'p', "port",	"Port number (default: 23)",	FCommandLine::SWITCHFLAG_REQUIRE_VALUE },
+	{ 'p', "port",	"Port number (default: 23)",	FCommandLineSwitchDef::REQUIRE_VALUE },
 	{ 'h', "help",	"Show this help message",		0 },
-};
-
-static const FCommandLine::LDeclaration g_CmdLineDecl =
-{
-	g_CommandDecls, F_ARRAY_LENGTH(g_CommandDecls),
-	g_SwitchDecls, F_ARRAY_LENGTH(g_SwitchDecls)
 };
 
 // ----------------------------------------------------------------
@@ -90,7 +84,7 @@ private:
 int FTelnetApplication::Initialize(int nArgs, const char** ppArgs)
 {
 	FCommandLine CmdLine;
-	if (!CmdLine.Parse(nArgs, ppArgs, g_CmdLineDecl))
+	if (!CmdLine.Parse(nArgs, ppArgs, g_CommandDefs, g_SwitchDefs))
 		return 1;
 
 	if (CmdLine.GetSwitch(TELNET_SWITCH_HELP) || CmdLine.GetNumCommands() == 0)

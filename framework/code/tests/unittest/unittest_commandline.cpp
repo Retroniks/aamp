@@ -15,21 +15,15 @@ enum
 	F_COMMANDLINE_SWITCH_OUTPUT
 };
 
-static const FCommandLine::LCommandDeclaration g_CommandDecls[] =
+static const FCommandLineCommandDef g_CommandDefs[] =
 {
 	{ "build", "Build a target" },
 };
 
-static const FCommandLine::LSwitchDeclaration g_SwitchDecls[] =
+static const FCommandLineSwitchDef g_SwitchDefs[] =
 {
 	{ 'v', "verbose", "Enable verbose output", 0 },
-	{ 0, "output", "Set the output", FCommandLine::SWITCHFLAG_REQUIRE_VALUE },
-};
-
-static const FCommandLine::LDeclaration g_Decl =
-{
-	g_CommandDecls, F_ARRAY_LENGTH(g_CommandDecls),
-	g_SwitchDecls, F_ARRAY_LENGTH(g_SwitchDecls)
+	{ 0, "output", "Set the output", FCommandLineSwitchDef::REQUIRE_VALUE },
 };
 
 // ----------------------------------------------------------------
@@ -41,7 +35,7 @@ static bool ParseFailsWithError(FCommandLine& rCommandLine, int nArgs, const cha
 	FThreadLogger Logger(FThreadLogger::SUPRESS_ERROR);
 	FScopeLogger ScopeLogger(&Logger);
 
-	if (rCommandLine.Parse(nArgs, ppArgs, g_Decl))
+	if (rCommandLine.Parse(nArgs, ppArgs, g_CommandDefs, g_SwitchDefs))
 		return false;
 	if (Logger.GetNumErrors() != 1)
 		return false;
@@ -64,7 +58,7 @@ static int FUnitTest_FCommandLine_Parse()
 		"command-argument",
 		"--output=result"
 	};
-	if (!CommandLine.Parse(F_ARRAY_LENGTH(aArgs), aArgs, g_Decl))
+	if (!CommandLine.Parse(F_ARRAY_LENGTH(aArgs), aArgs, g_CommandDefs, g_SwitchDefs))
 		return __LINE__;
 
 	FArray<FStaticString> Arguments;
@@ -104,7 +98,7 @@ static int FUnitTest_FCommandLine_Reset()
 		"command-argument",
 		"--output=result"
 	};
-	if (!CommandLine.Parse(F_ARRAY_LENGTH(aArgs), aArgs, g_Decl))
+	if (!CommandLine.Parse(F_ARRAY_LENGTH(aArgs), aArgs, g_CommandDefs, g_SwitchDefs))
 		return __LINE__;
 
 	const char* aSecondArgs[] =
@@ -112,7 +106,7 @@ static int FUnitTest_FCommandLine_Reset()
 		"tool",
 		"-v"
 	};
-	if (!CommandLine.Parse(F_ARRAY_LENGTH(aSecondArgs), aSecondArgs, g_Decl))
+	if (!CommandLine.Parse(F_ARRAY_LENGTH(aSecondArgs), aSecondArgs, g_CommandDefs, g_SwitchDefs))
 		return __LINE__;
 
 	FArray<FStaticString> Arguments;
@@ -157,3 +151,85 @@ static int FUnitTest_FCommandLine_Errors()
 	return 0;
 }
 F_UNITTEST_REGISTER("FCommandLine", "Errors", FUnitTest_FCommandLine_Errors);
+
+// ----------------------------------------------------------------
+// Function:	FUnitTest_FCommandLineDefCollector_Compose
+// Description:	N/A
+// ----------------------------------------------------------------
+static int FUnitTest_FCommandLineDefCollector_Compose()
+{
+	static const FCommandLineCommandDef aCommandDefs[] =
+	{
+		{ "run", "Run target" },
+	};
+
+	static const FCommandLineSwitchDef aEngineSwitchDefs[] =
+	{
+		{ 0, "smoke-test", "Run smoke test", 0 },
+	};
+
+	static const FCommandLineSwitchDef aGameSwitchDefs[] =
+	{
+		{ 0, "level", "Set level", FCommandLineSwitchDef::REQUIRE_VALUE },
+	};
+
+	FCommandLineDefCollector DefCollector;
+	if (!DefCollector.AddSwitches(aEngineSwitchDefs, F_ARRAY_LENGTH(aEngineSwitchDefs)))
+		return __LINE__;
+	if (!DefCollector.AddCommands(aCommandDefs, F_ARRAY_LENGTH(aCommandDefs)))
+		return __LINE__;
+	if (!DefCollector.AddSwitches(aGameSwitchDefs, F_ARRAY_LENGTH(aGameSwitchDefs)))
+		return __LINE__;
+
+	const char* aArgs[] =
+	{
+		"tool",
+		"--smoke-test",
+		"run",
+		"--level=test"
+	};
+
+	FCommandLine CommandLine;
+	if (!CommandLine.Parse(F_ARRAY_LENGTH(aArgs), aArgs, DefCollector.GetCommandDefs(), DefCollector.GetSwitchDefs()))
+		return __LINE__;
+
+	if (!CommandLine.GetSwitch("smoke-test"))
+		return __LINE__;
+
+	FString Value;
+	if (!CommandLine.GetSwitch("level", &Value) || Value != "test")
+		return __LINE__;
+
+	FArray<FStaticString> Arguments;
+	if (CommandLine.GetCommand(0, Arguments) != 0)
+		return __LINE__;
+
+	return 0;
+}
+F_UNITTEST_REGISTER("FCommandLineDefCollector", "Compose", FUnitTest_FCommandLineDefCollector_Compose);
+
+// ----------------------------------------------------------------
+// Function:	FUnitTest_FCommandLineDefCollector_DuplicateSwitch
+// Description:	N/A
+// ----------------------------------------------------------------
+static int FUnitTest_FCommandLineDefCollector_DuplicateSwitch()
+{
+	static const FCommandLineSwitchDef aSwitchDefs[] =
+	{
+		{ 's', "smoke-test", "Run smoke test", 0 },
+	};
+
+	FThreadLogger Logger(FThreadLogger::SUPRESS_ERROR);
+	FScopeLogger ScopeLogger(&Logger);
+
+	FCommandLineDefCollector DefCollector;
+	if (!DefCollector.AddSwitches(aSwitchDefs, F_ARRAY_LENGTH(aSwitchDefs)))
+		return __LINE__;
+	if (DefCollector.AddSwitches(aSwitchDefs, F_ARRAY_LENGTH(aSwitchDefs)))
+		return __LINE__;
+	if (Logger.GetNumErrors() != 1)
+		return __LINE__;
+
+	return 0;
+}
+F_UNITTEST_REGISTER("FCommandLineDefCollector", "DuplicateSwitch", FUnitTest_FCommandLineDefCollector_DuplicateSwitch);

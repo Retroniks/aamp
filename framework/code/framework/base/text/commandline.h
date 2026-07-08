@@ -6,8 +6,60 @@
 
 #pragma once
 
+#include <framework/base/container/arrayview.h>
 #include <framework/base/container/path.h>
 #include <framework/base/container/staticstring.h>
+
+// ----------------------------------------------------------------
+// Struct:		FCommandLineCommandDef
+// Description:	Command definition
+// ----------------------------------------------------------------
+struct FCommandLineCommandDef
+{
+	const char* m_pName;
+	const char* m_pHelp;
+};
+
+// ----------------------------------------------------------------
+// Struct:		FCommandLineSwitchDef
+// Description:	Switch definition
+// ----------------------------------------------------------------
+struct FCommandLineSwitchDef
+{
+	enum LFlag
+	{
+		HIDDEN = F_BIT(0),
+		REQUIRE_VALUE = F_BIT(1),
+	};
+
+	char m_ShortName; // 0 means no short name is available
+	const char* m_pLongName; // nullptr means no long name is available
+	const char* m_pHelp;
+	int m_Flags;
+};
+
+// ----------------------------------------------------------------
+// Class:		FCommandLineDefCollector
+// Description:	Composed command line definition
+// ----------------------------------------------------------------
+class FCommandLineDefCollector
+{
+public:
+	// Clear all definitions
+	void Clear();
+	// Add command definitions
+	bool AddCommands(const FCommandLineCommandDef* pDefs, int nDefs);
+	// Add switch definitions
+	bool AddSwitches(const FCommandLineSwitchDef* pDefs, int nDefs);
+	// Returns command definitions
+	FArrayView<const FCommandLineCommandDef> GetCommandDefs() const;
+	// Returns switch definitions
+	FArrayView<const FCommandLineSwitchDef> GetSwitchDefs() const;
+
+private:
+	FArray<FCommandLineCommandDef> m_CommandDefs;
+	FArray<FCommandLineSwitchDef> m_SwitchDefs;
+};
 
 // ----------------------------------------------------------------
 // Class:		FCommandLine
@@ -31,52 +83,24 @@ class FCommandLine
 {
 	struct LParsedCommand
 	{
-		int m_iDecl;
+		int m_iDef;
 		FArray<FStaticString> m_Arguments;
 	};
 
 public:
-	// Command declaration
-	struct LCommandDeclaration
-	{
-		const char* m_pName;
-		const char* m_pHelp;
-	};
-
-	// Switch flags
-	enum LSwitchFlag
-	{
-		SWITCHFLAG_HIDDEN			= F_BIT(0),
-		SWITCHFLAG_REQUIRE_VALUE	= F_BIT(1),
-	};
-
-	// Switch declaration
-	struct LSwitchDeclaration
-	{
-		char m_ShortName; // 0 means no short name is available
-		const char* m_pLongName; // nullptr means no long name is available
-		const char* m_pHelp;
-		int m_Flags;
-	};
-
-	// Command line declaration
-	struct LDeclaration
-	{
-		const LCommandDeclaration* m_pCommandDecls;
-		int m_nCommandDecls;
-		const LSwitchDeclaration* m_pSwitchDecls;
-		int m_nSwitchDecls;
-	};
-
 	// Parse command line
-	bool Parse(int nArgs, const char** ppArgs, const LDeclaration&);
+	bool Parse(int nArgs, const char** ppArgs, FArrayView<const FCommandLineCommandDef> CommandDefs, FArrayView<const FCommandLineSwitchDef> SwitchDefs);
+	// Parse command line with switches only
+	bool Parse(int nArgs, const char** ppArgs, FArrayView<const FCommandLineSwitchDef> SwitchDefs);
 
 	// Returns the number of parsed commands
 	int GetNumCommands() const { return m_Commands.GetNum(); }
-	// Returns an index to a command decl and it's arguments as and out parameter
+	// Returns an index to a command def and it's arguments as and out parameter
 	int GetCommand(int iCommand, FArray<FStaticString>& rArguments) const;
 	// Returns true if the specific switch was passed
-	bool GetSwitch(int iSwitchDecl, FString* pValue = nullptr) const;
+	bool GetSwitch(int iSwitchDef, FString* pValue = nullptr) const;
+	// Returns true if the specific long switch was passed
+	bool GetSwitch(const char* pLongName, FString* pValue = nullptr) const;
 	// Returns the arguments that not belong to any command
 	void GetExecutableArguments(FArray<FStaticString>& rArguments) { rArguments = m_ExeArguments; }
 	// Returns the executable path
@@ -86,8 +110,9 @@ public:
 	void PrintHelp();
 
 private:
-	LDeclaration const* m_pDecl;
-	FArrayInplace<const LSwitchDeclaration*, 16, true> m_Switches;
+	FArrayView<const FCommandLineCommandDef> m_CommandDefs;
+	FArrayView<const FCommandLineSwitchDef> m_SwitchDefs;
+	FArrayInplace<const FCommandLineSwitchDef*, 16, true> m_Switches;
 	FArrayInplace<LParsedCommand, 4, true> m_Commands;
 	FArray<FStaticString> m_ExeArguments;
 	FArray<FString> m_SwitchValues;
