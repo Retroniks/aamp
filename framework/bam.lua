@@ -38,6 +38,7 @@ local unit_telnet = BuildSystem:AddUnit("code/tests/telnet")
 local unit_testbed = BuildSystem:AddUnit("code/tests/testbed")
 local unit_unittest = BuildSystem:AddUnit("code/tests/unittest")
 
+BuildSystem:AddProject("framework/buildsystem", "code/buildsystem", {}, nil, false)
 BuildSystem:AddProject("framework/framework", "code/framework", { "AGENTS.md" }, nil, false)
 BuildSystem:AddProject("framework/sdk", "sdk", {}, nil, false)
 BuildSystem:AddProject("framework/tests/testbuild", "code/tests/testbuild", {}, unit_testbuild, false)
