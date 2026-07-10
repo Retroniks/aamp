@@ -77,9 +77,9 @@ public:
 	// Returns true if application is terminating
 	bool IsTerminating() const { return m_bTerminating; }
 
-	// Allocate and attach a console window (Windows: AllocConsole)
+	// Allocate and attach a console window
 	bool OpenConsole();
-	// Close and detach the console window (Windows: FreeConsole)
+	// Close and detach the console window
 	void CloseConsole();
 	// Returns true if a console window is currently open
 	bool IsConsoleOpen() const { return m_bConsoleOpen; }
