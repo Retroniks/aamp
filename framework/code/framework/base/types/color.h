@@ -266,7 +266,7 @@ public:
 	// Returns a vec3 with RGB values
 	constexpr operator vec3 () const { return vec3(m_R, m_G, m_B); }
 	// Returns a FColor32
-	constexpr operator FColor32 () const { return FColor32(m_R, m_G, m_B, m_A); }
+	constexpr operator FColor32 () const { return FColor32(vec4(m_R, m_G, m_B, m_A)); }
 
 	// Deserialize
 	friend FReader& operator >> (FReader& s, FColor128f& c) { return s >> c.m_R >> c.m_G >> c.m_B >> c.m_A; }
