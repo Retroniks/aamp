@@ -185,6 +185,10 @@ public:
 	static FVector4<T> Clamp(const FVector4<T>& Value, const FVector4<T>& Min, const FVector4<T>& Max);
 	// Returns the xyz components as FVector3
 	static FVector3<T> ToVector3(const FVector4<T>& v);
+	// Returns true if all components are almost equal
+	static bool IsAlmostEqual(const FVector4<T>& a, const FVector4<T>& b, T Epsilon = FNumericLimits<T>::GetEpsilonNormal());
+	// Returns true if xyz components are almost equal
+	static bool IsAlmostEqual3(const FVector4<T>& a, const FVector4<T>& b, T Epsilon = FNumericLimits<T>::GetEpsilonNormal());
 	// Returns true if all components are zero
 	static bool IsZero(const FVector4<T>& v);
 	// Returns true if xyz components are zero
@@ -483,6 +487,26 @@ template <typename T>
 F_INLINE FVector3<T> FVector4<T>::ToVector3(const FVector4<T>& v)
 {
 	return FVector3<T>(v.x, v.y, v.z);
+}
+
+// ----------------------------------------------------------------
+// Function:	IsAlmostEqual
+// Description:	Returns true if all components are almost equal
+// ----------------------------------------------------------------
+template <typename T>
+F_INLINE bool FVector4<T>::IsAlmostEqual(const FVector4<T>& a, const FVector4<T>& b, T Epsilon)
+{
+	return FMath::IsAlmostEqual(a.x, b.x, Epsilon) && FMath::IsAlmostEqual(a.y, b.y, Epsilon) && FMath::IsAlmostEqual(a.z, b.z, Epsilon) && FMath::IsAlmostEqual(a.w, b.w, Epsilon);
+}
+
+// ----------------------------------------------------------------
+// Function:	IsAlmostEqual3
+// Description:	Returns true if xyz components are almost equal
+// ----------------------------------------------------------------
+template <typename T>
+F_INLINE bool FVector4<T>::IsAlmostEqual3(const FVector4<T>& a, const FVector4<T>& b, T Epsilon)
+{
+	return FMath::IsAlmostEqual(a.x, b.x, Epsilon) && FMath::IsAlmostEqual(a.y, b.y, Epsilon) && FMath::IsAlmostEqual(a.z, b.z, Epsilon);
 }
 
 // ----------------------------------------------------------------
@@ -891,6 +915,29 @@ template <>
 F_INLINE FVector4<float32> FVector4<float32>::Clamp(const FVector4<float32>& Value, const FVector4<float32>& Min, const FVector4<float32>& Max)
 {
 	return v128::Max(v128::Min(Value.v, Max.v), Min.v);
+}
+
+// ----------------------------------------------------------------
+// Function:	IsAlmostEqual
+// Description:	SIMD-optimized almost equal comparison
+// ----------------------------------------------------------------
+template <>
+F_INLINE bool FVector4<float32>::IsAlmostEqual(const FVector4<float32>& a, const FVector4<float32>& b, float32 Epsilon)
+{
+	const v128 Delta = v128::Abs(v128::Sub(a.v, b.v));
+	return v128::All(v128::CompareL(Delta, v128::Scalar(Epsilon)));
+}
+
+// ----------------------------------------------------------------
+// Function:	IsAlmostEqual3
+// Description:	SIMD-optimized xyz almost equal comparison
+// ----------------------------------------------------------------
+template <>
+F_INLINE bool FVector4<float32>::IsAlmostEqual3(const FVector4<float32>& a, const FVector4<float32>& b, float32 Epsilon)
+{
+	const v128 Delta = v128::Abs(v128::Sub(a.v, b.v));
+	const v128 Mask = v128::ReplaceW(v128::CompareL(Delta, v128::Scalar(Epsilon)), v128::Scalar_i32(-1));
+	return v128::All(Mask);
 }
 
 // ----------------------------------------------------------------

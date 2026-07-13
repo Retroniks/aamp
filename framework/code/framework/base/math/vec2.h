@@ -93,6 +93,8 @@ public:
 	static FVector2<T> Max(const FVector2<T>& a, const FVector2<T>& b);
 	// Returns the component-wise clamped vector
 	static FVector2<T> Clamp(const FVector2<T>& Value, const FVector2<T>& Min, const FVector2<T>& Max);
+	// Returns true if all components are almost equal
+	static bool IsAlmostEqual(const FVector2<T>& a, const FVector2<T>& b, T Epsilon = FNumericLimits<T>::GetEpsilonNormal());
 	// Returns true if all components are zero
 	static bool IsZero(const FVector2<T>& v);
 	// Returns true if the vector is normalized
@@ -251,6 +253,16 @@ template <typename T>
 F_INLINE FVector2<T> FVector2<T>::Clamp(const FVector2<T>& Value, const FVector2<T>& Min, const FVector2<T>& Max)
 {
 	return FVector2<T>(FClamp(Value.x, Min.x, Max.x), FClamp(Value.y, Min.y, Max.y));
+}
+
+// ----------------------------------------------------------------
+// Function:	IsAlmostEqual
+// Description:	Returns true if all components are almost equal
+// ----------------------------------------------------------------
+template <typename T>
+F_INLINE bool FVector2<T>::IsAlmostEqual(const FVector2<T>& a, const FVector2<T>& b, T Epsilon)
+{
+	return FMath::IsAlmostEqual(a.x, b.x, Epsilon) && FMath::IsAlmostEqual(a.y, b.y, Epsilon);
 }
 
 // ----------------------------------------------------------------

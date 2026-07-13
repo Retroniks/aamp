@@ -286,6 +286,18 @@ static int TestFVector2()
 			return __LINE__;
 		if (FVector2<T>::IsOrthogonal(v29f, v31f))
 			return __LINE__;
+
+		// IsAlmostEqual
+		FVector2<T> v32f(T(1), T(2));
+		FVector2<T> v33f(T(1), T(2));
+		FVector2<T> v34f(T(1) + T(0.05), T(2) - T(0.05));
+		FVector2<T> v35f(T(1), T(2) + T(0.2));
+		if (!FVector2<T>::IsAlmostEqual(v32f, v33f))
+			return __LINE__;
+		if (!FVector2<T>::IsAlmostEqual(v32f, v34f, T(0.1)))
+			return __LINE__;
+		if (FVector2<T>::IsAlmostEqual(v32f, v35f, T(0.1)))
+			return __LINE__;
 	}
 
 	// ===== Integer Methods =====
@@ -613,6 +625,18 @@ static int TestFVector3()
 		if (!FVector3<T>::IsOrthogonal(v36f, v37f))
 			return __LINE__;
 		if (FVector3<T>::IsOrthogonal(v36f, v38f))
+			return __LINE__;
+
+		// IsAlmostEqual
+		FVector3<T> v39f(T(1), T(2), T(3));
+		FVector3<T> v40f(T(1), T(2), T(3));
+		FVector3<T> v41f(T(1) + T(0.05), T(2) - T(0.05), T(3) + T(0.05));
+		FVector3<T> v42f(T(1), T(2), T(3) + T(0.2));
+		if (!FVector3<T>::IsAlmostEqual(v39f, v40f))
+			return __LINE__;
+		if (!FVector3<T>::IsAlmostEqual(v39f, v41f, T(0.1)))
+			return __LINE__;
+		if (FVector3<T>::IsAlmostEqual(v39f, v42f, T(0.1)))
 			return __LINE__;
 	}
 
@@ -1023,6 +1047,27 @@ static int TestFVector4()
 		if (!FVector4<T>::IsOrthogonal3(v48f, v49f))
 			return __LINE__;
 		if (FVector4<T>::IsOrthogonal3(v48f, v50f))
+			return __LINE__;
+
+		// IsAlmostEqual
+		FVector4<T> v51f(T(1), T(2), T(3), T(4));
+		FVector4<T> v52f(T(1), T(2), T(3), T(4));
+		FVector4<T> v53f(T(1) + T(0.05), T(2) - T(0.05), T(3) + T(0.05), T(4) - T(0.05));
+		FVector4<T> v54f(T(1), T(2), T(3), T(4) + T(0.2));
+		if (!FVector4<T>::IsAlmostEqual(v51f, v52f))
+			return __LINE__;
+		if (!FVector4<T>::IsAlmostEqual(v51f, v53f, T(0.1)))
+			return __LINE__;
+		if (FVector4<T>::IsAlmostEqual(v51f, v54f, T(0.1)))
+			return __LINE__;
+
+		// IsAlmostEqual3
+		FVector4<T> v55f(T(1), T(2), T(3), T(4));
+		FVector4<T> v56f(T(1) + T(0.05), T(2) - T(0.05), T(3) + T(0.05), T(400));
+		FVector4<T> v57f(T(1), T(2), T(3) + T(0.2), T(4));
+		if (!FVector4<T>::IsAlmostEqual3(v55f, v56f, T(0.1)))
+			return __LINE__;
+		if (FVector4<T>::IsAlmostEqual3(v55f, v57f, T(0.1)))
 			return __LINE__;
 	}
 
