@@ -60,6 +60,7 @@ F_NOINLINE static int UnitTest_v128()
 	const v128 Const3 = v128::Load(0.4f, 0.3f, 0.2f, 0.1f);
 	alignas(16) const float32 LoadSrc[4] = { 0.0f, 1.0f, 2.0f, 3.0f };
 	alignas(16) const int32 LoadSrcI[4] = { 0, 1, 2, 3 };
+	const uint8 LoadSrcU8[4] = { 7, 128, 200, 255 };
 
 	v128 Temp;
 	v128 Temp2;
@@ -96,6 +97,16 @@ F_NOINLINE static int UnitTest_v128()
 	Temp2 = v128::Load_i32(&LoadSrcI[0]);
 	if (!IsEqual(Temp2, ivec4(0, 1, 2, 3)))
 		return __LINE__;
+
+	// Load_u8_i32 / Load_u8_f32 (widening byte loads, zero-extended)
+	{
+		const v128 Bytes_i32 = v128::Load_u8_i32(&LoadSrcU8[0]);
+		if (!IsEqual(Bytes_i32, ivec4(7, 128, 200, 255)))
+			return __LINE__;
+		const v128 Bytes_f32 = v128::Load_u8_f32(&LoadSrcU8[0]);
+		if (!IsEqual(Bytes_f32, vec4(7.0f, 128.0f, 200.0f, 255.0f)))
+			return __LINE__;
+	}
 
 	// Store
 	{

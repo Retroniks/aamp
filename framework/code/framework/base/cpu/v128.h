@@ -158,6 +158,38 @@ public:
 #endif
 	}
 
+	// Load four unsigned bytes and zero-extend into 32-bit integer lanes (reinterpreted as float)
+	F_INLINE static v128 Load_u8_i32(const uint8* p)
+	{
+#if defined F_CPU_SIMD_SSE
+		const uint32 Packed = uint32(p[0]) | (uint32(p[1]) << 8) | (uint32(p[2]) << 16) | (uint32(p[3]) << 24);
+		return _mm_castsi128_ps(_mm_cvtepu8_epi32(_mm_cvtsi32_si128(int32(Packed))));
+#elif defined F_CPU_SIMD_NEON
+		const uint32 Packed = uint32(p[0]) | (uint32(p[1]) << 8) | (uint32(p[2]) << 16) | (uint32(p[3]) << 24);
+		const uint8x8_t Bytes = vreinterpret_u8_u32(vdup_n_u32(Packed));
+		const uint16x4_t W16 = vget_low_u16(vmovl_u8(Bytes));
+		return vreinterpretq_f32_u32(vmovl_u16(W16));
+#else
+		return v128(int32(p[0]), int32(p[1]), int32(p[2]), int32(p[3]));
+#endif
+	}
+
+	// Load four unsigned bytes and widen into float lanes (0..255 as float)
+	F_INLINE static v128 Load_u8_f32(const uint8* p)
+	{
+#if defined F_CPU_SIMD_SSE
+		const uint32 Packed = uint32(p[0]) | (uint32(p[1]) << 8) | (uint32(p[2]) << 16) | (uint32(p[3]) << 24);
+		return _mm_cvtepi32_ps(_mm_cvtepu8_epi32(_mm_cvtsi32_si128(int32(Packed))));
+#elif defined F_CPU_SIMD_NEON
+		const uint32 Packed = uint32(p[0]) | (uint32(p[1]) << 8) | (uint32(p[2]) << 16) | (uint32(p[3]) << 24);
+		const uint8x8_t Bytes = vreinterpret_u8_u32(vdup_n_u32(Packed));
+		const uint16x4_t W16 = vget_low_u16(vmovl_u8(Bytes));
+		return vcvtq_f32_s32(vreinterpretq_s32_u32(vmovl_u16(W16)));
+#else
+		return v128(float32(p[0]), float32(p[1]), float32(p[2]), float32(p[3]));
+#endif
+	}
+
 	// Store four float values to aligned memory
 	F_INLINE static void Store(const v128 v, float32* p)
 	{
