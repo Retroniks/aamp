@@ -24,7 +24,7 @@ struct FPalette
 	FColor32 m_aData[256];
 };
 
-// TODO: Remove this
+// TODO Remove this
 using FPaletteSP = FSharedPtr<FPalette>;
 
 // ----------------------------------------------------------------
@@ -34,30 +34,6 @@ using FPaletteSP = FSharedPtr<FPalette>;
 class FBitmap
 {
 public:
-	// ----------------------------------------------------------------
-	// Class:		LFilter
-	// Description:	3x3 kernel filter
-	// ----------------------------------------------------------------
-	class LFilter
-	{
-	public:
-		LFilter();
-		~LFilter() { }
-
-		fp32* operator [] (int32 y) { return m_pKernel[y]; }
-		const fp32* operator [] (int32 y) const { return m_pKernel[y]; }
-
-		void SetScale(fp32 Scale) { m_Scale = Scale; }
-		void SetOffset(fp32 Offset) { m_Offset = Offset; }
-		void SetRepeat(bool bRepeat) { m_bRepeat = bRepeat; }
-
-	private:
-		bool m_bRepeat;
-		fp32 m_Scale;			// Sum / Scale
-		fp32 m_Offset;
-		fp32 m_pKernel[3][3];	// YxX
-	};
-
 	enum LFormat : uint8
 	{
 		FMT_UNASSIGNED,
@@ -65,14 +41,16 @@ public:
 		FMT_PALETTE8,			// 8-bit
 		FMT_RGB8,				// 24-bit
 		FMT_RGBA8,				// 32-bit
-		FMT_RGB32F,				// 96-bit float - limited support
+		FMT_R32F,				// 32-bit float
+		FMT_RGB32F,				// 96-bit float
+		FMT_RGBA32F,			// 128-bit float
 		MAX_FORMATS
 	};
 
 public:
-	FBitmap();
+	FBitmap() = default;
 	FBitmap(const FBitmap&);
-	FBitmap(FBitmap&&);
+	FBitmap(FBitmap&&) noexcept;
 	~FBitmap();
 
 	// Create bitmap
@@ -115,17 +93,7 @@ public:
 	// Returns the 127-bit float color at the given pixel coordinate
 	FColor128f GetPixelF(int x, int y) const;
 
-	// Apply 3x3 kernel filter
-	void ApplyFilter(const LFilter& Filter);
-	// Apply 3x3 kernel filter and write result to another bitmap
-	void ApplyFilter(const LFilter& Filter, FBitmap& rOutput);
-
-	// Generate mipmap
-	void GenerateMipmap(FBitmap& rDest, int MipLevel) const;
-	// Generate normal map
-	void GenerateNormalMap(FBitmap& rDest, fp32 Slope = 255.0f);
-
-	// Returns duplicated bitmap data and caller is responsible for freeing using FMemory::Free
+	// Returns duplicated bitmap data and caller is responsible for freeing it
 	void* DuplicateData() const;
 
 	// Returns true if the bitmap is valid/created
@@ -156,16 +124,14 @@ public:
 	// Copy assign operator
 	void operator = (const FBitmap&);
 	// Move assign operator
-	void operator = (FBitmap&&);
+	void operator = (FBitmap&&) noexcept;
 
 private:
-	void RepeatPosition(int& rX, int& rY);
-
 	FPaletteSP m_Palette;
-	void* m_pData;
-	int32 m_Width;
-	int32 m_Height;
-	int32 m_Pitch;
-	uint8 m_BytesPerPixel;
-	LFormat m_Format;
+	void* m_pData = nullptr;
+	int32 m_Width = 0;
+	int32 m_Height = 0;
+	int32 m_Pitch = 0;
+	uint8 m_BytesPerPixel = 0;
+	LFormat m_Format = FMT_UNASSIGNED;
 };

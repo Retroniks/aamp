@@ -8,6 +8,7 @@
 #include <framework/base/container/arrayview.h>
 #include <framework/base/container/string.h>
 #include <framework/graphics/raster/bitmap.h>
+#include <framework/graphics/raster/bitmaptools.h>
 #include "gpu_texture.h"
 
 // ----------------------------------------------------------------
@@ -30,7 +31,7 @@ static void* PackBitmapsAtMip(const FArrayView<const FBitmap>& Bitmaps, int MipL
 	else
 	{
 		FBitmap MipBitmap;
-		Bitmaps[0].GenerateMipmap(MipBitmap, MipLevel);
+		FBitmapTools::GenerateMipmap(Bitmaps[0], MipBitmap, MipLevel, FBitmapTools::MIPFILTER_BOX);
 
 		const int FaceSize = MipBitmap.GetDataSize();
 		uint8* pData = new uint8 [FaceSize * nBitmaps];
@@ -38,7 +39,7 @@ static void* PackBitmapsAtMip(const FArrayView<const FBitmap>& Bitmaps, int MipL
 
 		for (int i = 1; i < nBitmaps; i++)
 		{
-			Bitmaps[i].GenerateMipmap(MipBitmap, MipLevel);
+			FBitmapTools::GenerateMipmap(Bitmaps[i], MipBitmap, MipLevel, FBitmapTools::MIPFILTER_BOX);
 			FMemory::Copy(pData + i * FaceSize, MipBitmap.GetDataPtr(), FaceSize);
 		}
 
@@ -58,6 +59,10 @@ static FGpuTextureFormat TranslateBitmapFormat(const FBitmap& Bitmap)
 			return F_GPU_TEXTURE_FORMAT_R8;
 		case FBitmap::FMT_RGBA8:
 			return F_GPU_TEXTURE_FORMAT_RGBA8;
+		case FBitmap::FMT_R32F:
+			return F_GPU_TEXTURE_FORMAT_R32F;
+		case FBitmap::FMT_RGBA32F:
+			return F_GPU_TEXTURE_FORMAT_RGBA32F;
 		case FBitmap::FMT_RGB8:
 		case FBitmap::FMT_RGB32F:
 		default:
@@ -104,7 +109,7 @@ bool FGpuTextureDesc::LoadBitmap(const FBitmap& Bitmap, bool bGenerateMips, bool
 		for (int i = 1; i < nMipLevels; i++)
 		{
 			FBitmap Mipmap;
-			Bitmap.GenerateMipmap(Mipmap, i);
+			FBitmapTools::GenerateMipmap(Bitmap, Mipmap, i, FBitmapTools::MIPFILTER_BOX);
 			m_aData[i] = Mipmap.DuplicateData();
 		}
 	}
