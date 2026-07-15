@@ -254,7 +254,7 @@ bool FVirtualFileSystem::MountSave(const FString& Organization, const FString& A
 	F_ASSERT(AppName.IsNonEmpty());
 
 	const FPath SaveDirectory = FPlatform::GetUserPreferenceDirectory(Organization, AppName);
-	if (!SaveDirectory.CreateDirectoriesOnDisk())
+	if (!FFileSystem::DirectoryExists(SaveDirectory) && !SaveDirectory.CreateDirectoriesOnDisk())
 		return false;
 
 	return Mount("save", SaveDirectory, true);
