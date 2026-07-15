@@ -27,6 +27,25 @@ static const FCommandLineSwitchDef g_SwitchDefs[] =
 };
 
 // ----------------------------------------------------------------
+// Class:		LPrintLogger
+// Description:	Captures plain print output
+// ----------------------------------------------------------------
+class LPrintLogger final : public FLogger
+{
+public:
+	virtual bool OnPrint(const char* pMessage) override final
+	{
+		m_Log += pMessage;
+		return false;
+	}
+
+	const FString& GetLog() const { return m_Log; }
+
+private:
+	FString m_Log;
+};
+
+// ----------------------------------------------------------------
 // Function:	ParseFailsWithError
 // Description:	Parse arguments and verify the expected error
 // ----------------------------------------------------------------
@@ -207,6 +226,51 @@ static int FUnitTest_FCommandLineDefCollector_Compose()
 	return 0;
 }
 F_UNITTEST_REGISTER("FCommandLineDefCollector", "Compose", FUnitTest_FCommandLineDefCollector_Compose);
+
+// ----------------------------------------------------------------
+// Function:	FUnitTest_FCommandLine_PrintHelpGroups
+// Description:	N/A
+// ----------------------------------------------------------------
+static int FUnitTest_FCommandLine_PrintHelpGroups()
+{
+	static const FCommandLineCommandDef aCommandDefs[] =
+	{
+		{ "package", "Package commands" },
+		{ "list", "List package contents", "package" },
+		{ "resolve", "Resolve external package resources", "package" },
+		{ "cook", "Cook resources" },
+	};
+
+	const char* aArgs[] =
+	{
+		"tool"
+	};
+
+	FCommandLine CommandLine;
+	if (!CommandLine.Parse(F_ARRAY_LENGTH(aArgs), aArgs, aCommandDefs, g_SwitchDefs))
+		return __LINE__;
+
+	LPrintLogger Logger;
+	FScopeLogger ScopeLogger(&Logger);
+	CommandLine.PrintHelp();
+
+	const FString& Log = Logger.GetLog();
+	if (Log.Find("Commands:\n") == F_STRING_INVALID_POSITION)
+		return __LINE__;
+	if (Log.Find("  package") == F_STRING_INVALID_POSITION)
+		return __LINE__;
+	if (Log.Find("  cook") == F_STRING_INVALID_POSITION)
+		return __LINE__;
+	if (Log.Find("package subcommands:\n") == F_STRING_INVALID_POSITION)
+		return __LINE__;
+	if (Log.Find("  list") == F_STRING_INVALID_POSITION)
+		return __LINE__;
+	if (Log.Find("  resolve") == F_STRING_INVALID_POSITION)
+		return __LINE__;
+
+	return 0;
+}
+F_UNITTEST_REGISTER("FCommandLine", "PrintHelpGroups", FUnitTest_FCommandLine_PrintHelpGroups);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FCommandLineDefCollector_DuplicateSwitch

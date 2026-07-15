@@ -18,6 +18,7 @@ struct FCommandLineCommandDef
 {
 	const char* m_pName;
 	const char* m_pHelp;
+	const char* m_pParentName = nullptr; // nullptr means top-level command
 };
 
 // ----------------------------------------------------------------

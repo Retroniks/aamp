@@ -22,6 +22,30 @@ static int FindCommandDefIndex(const FStaticString& Name, const FCommandLineComm
 }
 
 // ----------------------------------------------------------------
+// Function:	CommandHasChildren
+// Description:	Returns true when another command is grouped under this command
+// ----------------------------------------------------------------
+static bool CommandHasChildren(const FCommandLineCommandDef* pDefs, int nDefs, const char* pParentName)
+{
+	for (int i = 0; i < nDefs; i++)
+	{
+		if (pDefs[i].m_pParentName != nullptr && FStringTools::Compare(pDefs[i].m_pParentName, pParentName) == 0)
+			return true;
+	}
+
+	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	PrintCommandDef
+// Description:	N/A
+// ----------------------------------------------------------------
+static void PrintCommandDef(const FCommandLineCommandDef& Command)
+{
+	FLog::Print("  %-30s%s\n", Command.m_pName, Command.m_pHelp);
+}
+
+// ----------------------------------------------------------------
 // Function:	FindSwitchDef
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -231,6 +255,7 @@ bool FCommandLine::GetSwitch(const char* pLongName, FString* pValue) const
 void FCommandLine::PrintHelp()
 {
 	FString DescriptionString;
+	bool bPrintedCommands = false;
 
 	// Print command help
 	if (m_CommandDefs.IsNonEmpty())
@@ -240,15 +265,36 @@ void FCommandLine::PrintHelp()
 		for (int i = 0; i < m_CommandDefs.GetNum(); i++)
 		{
 			const FCommandLineCommandDef& Command = m_CommandDefs[i];
+			if (Command.m_pParentName == nullptr)
+			{
+				PrintCommandDef(Command);
+				bPrintedCommands = true;
+			}
+		}
 
-			FLog::Print("  %-30s%s\n", Command.m_pName, Command.m_pHelp);
+		for (int i = 0; i < m_CommandDefs.GetNum(); i++)
+		{
+			const FCommandLineCommandDef& ParentCommand = m_CommandDefs[i];
+			if (ParentCommand.m_pParentName != nullptr || !CommandHasChildren(m_CommandDefs.GetPtr(), m_CommandDefs.GetNum(), ParentCommand.m_pName))
+				continue;
+
+			FLog::Print("\n%s subcommands:\n", ParentCommand.m_pName);
+
+			for (int j = 0; j < m_CommandDefs.GetNum(); j++)
+			{
+				const FCommandLineCommandDef& Command = m_CommandDefs[j];
+				if (Command.m_pParentName != nullptr && FStringTools::Compare(Command.m_pParentName, ParentCommand.m_pName) == 0)
+					PrintCommandDef(Command);
+			}
+
+			bPrintedCommands = true;
 		}
 	}
 
 	// Print switch help
 	if (m_SwitchDefs.IsNonEmpty())
 	{
-		if (m_CommandDefs.IsNonEmpty())
+		if (bPrintedCommands)
 			FLog::Print("\n");
 
 		FLog::Print("Switches:\n");
