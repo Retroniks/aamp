@@ -111,6 +111,8 @@ F_CLASS_REGISTER(FCodec_Huffman);
 bool FCodec_Huffman::Encode(FReader& rIn, FWriter& rOut)
 {
 	const fint SavedPos = rIn.GetPosition();
+	const int64 OriginalSize = rIn.GetSize() - SavedPos;
+	rOut << OriginalSize;
 
 	// Count byte frequencies
 	uint32 ByteCounts[256] = { 0 };
@@ -192,6 +194,11 @@ bool FCodec_Huffman::Encode(FReader& rIn, FWriter& rOut)
 // ----------------------------------------------------------------
 bool FCodec_Huffman::Decode(FReader& rIn, FWriter& rOut)
 {
+	int64 OriginalSize;
+	rIn >> OriginalSize;
+	if (OriginalSize == 0)
+		return true;
+
 	uint8 nTrailBits;
 	rIn.ReadNE(nTrailBits);
 
@@ -205,12 +212,19 @@ bool FCodec_Huffman::Decode(FReader& rIn, FWriter& rOut)
 	LHuffmanNode Root;
 	Root.ReadTable(BitReader, NodeAllocator);
 
-	do
+	if (Root.m_pChilds[0] == nullptr)
+	{
+		while (OriginalSize-- > 0)
+			rOut << Root.m_Byte;
+
+		return true;
+	}
+
+	while (OriginalSize-- > 0 && !BitReader.IsEOF())
 	{
 		for (pNode = &Root; pNode->m_pChilds[0]; pNode = pNode->m_pChilds[BitReader.ReadBit()]);
 		rOut << pNode->m_Byte;
 	}
-	while (!BitReader.IsEOF());
 
 	return true;
 }
