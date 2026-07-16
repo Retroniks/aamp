@@ -90,20 +90,6 @@ bool FDirectoryMount::Walk(const FPath& BasePath, const FString& Pattern, bool b
 }
 
 // ----------------------------------------------------------------
-// Function:	CollectFiles
-// Description:	N/A
-// ----------------------------------------------------------------
-void FDirectoryMount::CollectFiles(const FString& Pattern, FUniqueArray<FString>& rResults) const
-{
-	FFileCollector Collector;
-	Collector.CollectFiles(m_Directory, Pattern, true, false);
-
-	const int nFiles = Collector.GetNumFiles();
-	for (int i = 0; i < nFiles; i++)
-		rResults.Insert(Collector.GetFile(i));
-}
-
-// ----------------------------------------------------------------
 // Function:	OpenWrite
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -271,19 +257,4 @@ bool FArchiveMount::Walk(const FPath& BasePath, const FString& Pattern, bool bRe
 	}
 
 	return true;
-}
-
-// ----------------------------------------------------------------
-// Function:	CollectFiles
-// Description:	N/A
-// ----------------------------------------------------------------
-void FArchiveMount::CollectFiles(const FString& Pattern, FUniqueArray<FString>& rResults) const
-{
-	const int nFiles = m_Archive.GetNumFiles();
-	for (int i = 0; i < nFiles; i++)
-	{
-		const FPath Filename = m_Archive.GetFilename(i);
-		if (FStringTools::MatchWildcards(Filename.GetPtr(), Pattern.GetPtr()))
-			rResults.Insert(Filename);
-	}
 }

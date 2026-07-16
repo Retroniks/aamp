@@ -156,7 +156,39 @@ static int FUnitTest_FFileSystem()
 	if (!FFileSystem::DirectoryExists(NestedDirectory))
 		return __LINE__;
 
+	const FPath RootDatFile = FPath::ConstructDirectory(TempName0 + "/") + FPath::ConstructFilename("root.dat");
+	const FPath RootTxtFile = FPath::ConstructDirectory(TempName0 + "/") + FPath::ConstructFilename("root.txt");
+	const FPath NestedDatFile = NestedDirectory + FPath::ConstructFilename("nested.dat");
+	if (!FFileSystem::TouchFile(RootDatFile, true))
+		return __LINE__;
+	if (!FFileSystem::TouchFile(RootTxtFile, true))
+		return __LINE__;
+	if (!FFileSystem::TouchFile(NestedDatFile, true))
+		return __LINE__;
+
+	const FUniqueArray<FPath> RecursiveFiles = FFileSystem::CollectFiles(TempName0 + "/*.dat");
+	if (RecursiveFiles.GetNum() != 2 || !RecursiveFiles.Exists(RootDatFile) || !RecursiveFiles.Exists(NestedDatFile))
+		return __LINE__;
+
+	const FUniqueArray<FPath> NonRecursiveGlob = FFileSystem::CollectGlob(TempName0 + "/*.dat");
+	if (NonRecursiveGlob.GetNum() != 1 || !NonRecursiveGlob.Exists(RootDatFile))
+		return __LINE__;
+
+	const FUniqueArray<FPath> RecursiveGlobCompact = FFileSystem::CollectGlob(TempName0 + "/**.dat");
+	if (RecursiveGlobCompact.GetNum() != 2 || !RecursiveGlobCompact.Exists(RootDatFile) || !RecursiveGlobCompact.Exists(NestedDatFile))
+		return __LINE__;
+
+	const FUniqueArray<FPath> RecursiveGlobDirectory = FFileSystem::CollectGlob(TempName0 + "/**/*.dat");
+	if (!(RecursiveGlobDirectory == RecursiveGlobCompact))
+		return __LINE__;
+
 	// Directory delete
+	if (!FFileSystem::DeleteFile(NestedDatFile))
+		return __LINE__;
+	if (!FFileSystem::DeleteFile(RootTxtFile))
+		return __LINE__;
+	if (!FFileSystem::DeleteFile(RootDatFile))
+		return __LINE__;
 	if (!FFileSystem::DeleteDirectory(NestedDirectory))
 		return __LINE__;
 	if (!FFileSystem::DeleteDirectory(TempName0 + "/a"))

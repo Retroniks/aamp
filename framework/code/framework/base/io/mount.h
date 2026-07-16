@@ -7,7 +7,6 @@
 #pragma once
 
 #include <framework/base/container/path.h>
-#include <framework/base/container/uniquearray.h>
 #include <framework/base/types/uniqueptr.h>
 #include "archive.h"
 
@@ -34,8 +33,6 @@ public:
 	virtual bool GetFileInfo(const FPath& RelativePath, FFileInfo& rInfo) const pure;
 	// Walk files and directories relative to BasePath
 	virtual bool Walk(const FPath& BasePath, const FString& Pattern, bool bRecursive, FFileSystemWalker& rWalker) const pure;
-	// Append relative paths matching Pattern to rResults
-	virtual void CollectFiles(const FString& Pattern, FUniqueArray<FString>& rResults) const pure;
 
 	// Returns true if this backend supports writing
 	virtual bool IsWritable() const { return false; }
@@ -64,8 +61,6 @@ public:
 	virtual bool GetFileInfo(const FPath& RelativePath, FFileInfo& rInfo) const override final;
 	// Walk files and directories relative to the directory
 	virtual bool Walk(const FPath& BasePath, const FString& Pattern, bool bRecursive, FFileSystemWalker& rWalker) const override final;
-	// Collect files matching Pattern relative to the directory
-	virtual void CollectFiles(const FString& Pattern, FUniqueArray<FString>& rResults) const override final;
 
 	// Returns true if this directory was mounted writable
 	virtual bool IsWritable() const override final { return m_bWritable; }
@@ -100,8 +95,6 @@ public:
 	virtual bool GetFileInfo(const FPath& RelativePath, FFileInfo& rInfo) const override final;
 	// Walk files and directories inside the archive
 	virtual bool Walk(const FPath& BasePath, const FString& Pattern, bool bRecursive, FFileSystemWalker& rWalker) const override final;
-	// Collect files matching Pattern inside the archive
-	virtual void CollectFiles(const FString& Pattern, FUniqueArray<FString>& rResults) const override final;
 
 private:
 	FArchiveReader m_Archive;

@@ -56,5 +56,7 @@ public:
 	// Walk all files in a virtual directory and optionally its subdirectories
 	static bool Walk(const FPath& BasePath, const FString& Pattern, bool bRecursive, FFileSystemWalker& rWalker);
 	// Collect all files matching the pattern across the drive's mounts. Returns drive-qualified virtual paths
-	static FUniqueArray<FString> CollectFiles(const FString& Pattern);
+	static FUniqueArray<FPath> CollectFiles(const FString& Pattern);
+	// Collect files matching a path glob across the drive's mounts. Supports *, ? and ** for recursive directory matching
+	static FUniqueArray<FPath> CollectGlob(const FString& Pattern);
 };

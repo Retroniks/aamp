@@ -316,14 +316,14 @@ static int FUnitTest_VFS_CollectRoundTrip()
 
 	FVirtualFileSystem::Mount("data", FPath::ConstructDirectory(DirName), false);
 
-	const FUniqueArray<FString> Files = FVirtualFileSystem::CollectFiles("data:/*.dat");
+	const FUniqueArray<FPath> Files = FVirtualFileSystem::CollectFiles("data:/*.dat");
 	if (Files.GetNum() != 2)
 		return __LINE__;
 
 	// Each collected path must round-trip back into Open
-	for (const FString& rName : Files)
+	for (const FPath& Filename : Files)
 	{
-		if (!FVirtualFileSystem::OpenRead(rName).IsValid())
+		if (!FVirtualFileSystem::OpenRead(Filename).IsValid())
 			return __LINE__;
 	}
 
@@ -402,6 +402,21 @@ static int FUnitTest_VFS_WalkDirectoryMount()
 	if (!Recursive.m_Directories.Exists(FPath::ConstructDirectory("sub/")))
 		return __LINE__;
 	if (!Recursive.m_Directories.Exists(FPath::ConstructDirectory("sub/nested/")))
+		return __LINE__;
+
+	const FUniqueArray<FPath> NonRecursiveGlob = FVirtualFileSystem::CollectGlob("data:/*.dat");
+	if (NonRecursiveGlob.GetNum() != 1 || !NonRecursiveGlob.Exists(FPath::ConstructFilename("data:/root.dat")))
+		return __LINE__;
+
+	const FUniqueArray<FPath> RecursiveGlobCompact = FVirtualFileSystem::CollectGlob("data:/**.dat");
+	if (RecursiveGlobCompact.GetNum() != 3 ||
+		!RecursiveGlobCompact.Exists(FPath::ConstructFilename("data:/root.dat")) ||
+		!RecursiveGlobCompact.Exists(FPath::ConstructFilename("data:/sub/child.dat")) ||
+		!RecursiveGlobCompact.Exists(FPath::ConstructFilename("data:/sub/nested/deep.dat")))
+		return __LINE__;
+
+	const FUniqueArray<FPath> RecursiveGlobDirectory = FVirtualFileSystem::CollectGlob("data:/**/*.dat");
+	if (!(RecursiveGlobDirectory == RecursiveGlobCompact))
 		return __LINE__;
 
 	if (FVirtualFileSystem::Walk(FPath::ConstructDirectory("data:/../"), "*.dat", true, Recursive))
@@ -675,11 +690,6 @@ public:
 		return true;
 	}
 
-	virtual void CollectFiles(const FString& Pattern, FUniqueArray<FString>& rResults) const override final
-	{
-		if (FStringTools::MatchWildcards("mem.txt", Pattern.GetPtr()))
-			rResults.Insert(FString("mem.txt"));
-	}
 };
 
 // ----------------------------------------------------------------
@@ -700,8 +710,8 @@ static int FUnitTest_VFS_CustomMount()
 	if (!FVirtualFileSystem::FileExists("data:/mem.txt"))
 		return __LINE__;
 
-	const FUniqueArray<FString> Files = FVirtualFileSystem::CollectFiles("data:/*.txt");
-	if (Files.GetNum() != 1 || Files[0] != FString("data:/mem.txt"))
+	const FUniqueArray<FPath> Files = FVirtualFileSystem::CollectFiles("data:/*.txt");
+	if (Files.GetNum() != 1 || Files[0] != FPath::ConstructFilename("data:/mem.txt"))
 		return __LINE__;
 
 	// A custom mount on top of a directory overrides it (last-mounted wins)

@@ -7,6 +7,7 @@
 #pragma once
 
 #include <framework/base/container/path.h>
+#include <framework/base/container/uniquearray.h>
 #include <framework/base/types/seekorigin.h>
 
 struct FFileInfo;
@@ -29,6 +30,10 @@ public:
 
 	// Walk all files in a directory and optionally its subdirectories
 	static bool Walk(const FPath& Path, const FString& Pattern, bool bRecursive, class FFileSystemWalker& rWalker);
+	// Collect files matching a wildcard pattern recursively
+	static FUniqueArray<FPath> CollectFiles(const FString& Pattern);
+	// Collect files matching a path glob. Supports *, ? and ** for recursive directory matching
+	static FUniqueArray<FPath> CollectGlob(const FString& Pattern);
 
 	// Open a file for reading
 	static FFileHandle OpenRead(const FString& Filename);
@@ -97,32 +102,4 @@ public:
 	virtual void OnEnterDirectory(const FPath& /*BasePath*/, const FPath& /*DirectoryPath*/) { }
 	// Called when stepping out of a directory
 	virtual void OnLeaveDirectory(const FPath& /*BasePath*/, const FPath& /*DirectoryPath*/) { }
-};
-
-// ----------------------------------------------------------------
-// Class:		FFileCollector
-// Description:	N/A
-// ----------------------------------------------------------------
-class FFileCollector : public FFileSystemWalker
-{
-public:
-	FFileCollector(int ReserveNumFiles = 256) : m_bIncludeBasePath(false) { m_Files.Reserve(ReserveNumFiles); }
-
-	// Clear files
-	void Clear() { m_Files.Clear(); }
-	// Collect files
-	bool CollectFiles(const FPath& Path, const FString& Pattern, bool bRecursive, bool bIncludeBasePath);
-
-	// Returns the number of files collected
-	int GetNumFiles() const { return m_Files.GetNum(); }
-	// Returns a collected file by index
-	const FPath& GetFile(int iFile) const { return m_Files[iFile]; }
-	// Returns all files
-	const FArray<FPath>& GetFiles() const { return m_Files; }
-
-protected:
-	virtual void OnWalkFile(const FPath& BasePath, const FPath& FilePath) override;
-
-	FArray<FPath> m_Files;
-	bool m_bIncludeBasePath;
 };

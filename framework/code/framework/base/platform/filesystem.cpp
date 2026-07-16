@@ -7,7 +7,95 @@
 #include <stdio.h>
 #include <framework/base/container/path.h>
 #include <framework/base/platform/fileinfo.h>
+#include <framework/base/text/globpattern.h>
 #include "filesystem.h"
+
+// ----------------------------------------------------------------
+// Class:		LFileCollector
+// Description:	Collects walked files into absolute or base-prefixed paths
+// ----------------------------------------------------------------
+class LFileCollector final : public FFileSystemWalker
+{
+public:
+	LFileCollector(FUniqueArray<FPath>& rFiles)
+		: m_rFiles(rFiles)
+	{
+	}
+
+	virtual void OnWalkFile(const FPath& BasePath, const FPath& FilePath) override
+	{
+		m_rFiles.Insert(BasePath + FilePath);
+	}
+
+private:
+	FUniqueArray<FPath>& m_rFiles;
+};
+
+// ----------------------------------------------------------------
+// Class:		LGlobCollector
+// Description:	Collect files that match a base-relative glob
+// ----------------------------------------------------------------
+class LGlobCollector final : public FFileSystemWalker
+{
+public:
+	LGlobCollector(const FGlobPattern& Pattern, FUniqueArray<FPath>& rFiles)
+		: m_Pattern(Pattern)
+		, m_rFiles(rFiles)
+	{
+	}
+
+	virtual void OnWalkFile(const FPath& BasePath, const FPath& FilePath) override
+	{
+		if (m_Pattern.MatchPath(FilePath))
+		{
+			m_rFiles.Insert(BasePath + FilePath);
+		}
+	}
+
+private:
+	const FGlobPattern& m_Pattern;
+	FUniqueArray<FPath>& m_rFiles;
+};
+
+// ----------------------------------------------------------------
+// Function:	CollectFiles
+// Description:	Collect files matching a wildcard pattern recursively
+// ----------------------------------------------------------------
+FUniqueArray<FPath> FFileSystem::CollectFiles(const FString& Pattern)
+{
+	FUniqueArray<FPath> Files;
+
+	const FPath PatternPath = FPath::ConstructAuto(Pattern);
+	FPath BasePath = PatternPath.GetDirectories();
+	const FPath PatternFilename = PatternPath.GetFilename();
+
+	LFileCollector Collector(Files);
+	FFileSystem::Walk(BasePath, PatternFilename, true, Collector);
+	return Files;
+}
+
+// ----------------------------------------------------------------
+// Function:	CollectGlob
+// Description:	Collect files matching a path glob
+// ----------------------------------------------------------------
+FUniqueArray<FPath> FFileSystem::CollectGlob(const FString& Pattern)
+{
+	FUniqueArray<FPath> Files;
+	FPath BasePath;
+	FString RelativePattern;
+
+	if (!FGlobPattern::SplitBase(Pattern, BasePath, RelativePattern))
+	{
+		return Files;
+	}
+
+	FGlobPattern GlobPattern;
+	GlobPattern.Compile(RelativePattern);
+
+	LGlobCollector Collector(GlobPattern, Files);
+	FFileSystem::Walk(BasePath, "*", GlobPattern.RequiresRecursiveWalk(), Collector);
+	return Files;
+}
 
 // ----------------------------------------------------------------
 // Function:	OpenRead
@@ -203,32 +291,4 @@ bool FFileSystem::CreateDirectories(const FPath& Directory)
 	}
 
 	return DirectoryExists(Directory);
-}
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-// ----------------------------------------------------------------
-// Function:	CollectFiles
-// Description:	N/A
-// ----------------------------------------------------------------
-bool FFileCollector::CollectFiles(const FPath& Path, const FString& Pattern, bool bRecursive, bool bIncludeBasePath)
-{
-	m_bIncludeBasePath = bIncludeBasePath;
-	return FFileSystem::Walk(Path, Pattern, bRecursive, *this);
-}
-
-// ----------------------------------------------------------------
-// Function:	OnWalkFile
-// Description:	N/A
-// ----------------------------------------------------------------
-void FFileCollector::OnWalkFile(const FPath& BasePath, const FPath& FilePath)
-{
-	m_Files.Expand(1);
-
-	FPath& rPath = m_Files.GetLast();
-
-	if (m_bIncludeBasePath)
-		rPath += BasePath;
-
-	rPath += FilePath;
 }

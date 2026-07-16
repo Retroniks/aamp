@@ -8,7 +8,7 @@
 #include <framework/base/platform/filesystem.h>
 #include <framework/base/platform/platform.h>
 #include <framework/base/container/array.h>
-#include <framework/base/container/stringtools.h>
+#include <framework/base/text/globpattern.h>
 #include "virtualfilesystem.h"
 #include "filestream.h"
 #include "mount.h"
@@ -119,6 +119,53 @@ static bool PrepareMountPath(FPath& rPath)
 	rPath.Normalize();
 	return rPath.IsEscaping() == false;
 }
+
+// ----------------------------------------------------------------
+// Class:		LVirtualFileCollector
+// Description:	Collects walked files into virtual paths
+// ----------------------------------------------------------------
+class LVirtualFileCollector final : public FFileSystemWalker
+{
+public:
+	LVirtualFileCollector(FUniqueArray<FPath>& rFiles)
+		: m_rFiles(rFiles)
+	{
+	}
+
+	virtual void OnWalkFile(const FPath& BasePath, const FPath& FilePath) override
+	{
+		m_rFiles.Insert(BasePath + FilePath);
+	}
+
+private:
+	FUniqueArray<FPath>& m_rFiles;
+};
+
+// ----------------------------------------------------------------
+// Class:		LVirtualGlobCollector
+// Description:	Collect files that match a base-relative glob
+// ----------------------------------------------------------------
+class LVirtualGlobCollector final : public FFileSystemWalker
+{
+public:
+	LVirtualGlobCollector(const FGlobPattern& Pattern, FUniqueArray<FPath>& rFiles)
+		: m_Pattern(Pattern)
+		, m_rFiles(rFiles)
+	{
+	}
+
+	virtual void OnWalkFile(const FPath& BasePath, const FPath& FilePath) override
+	{
+		if (m_Pattern.MatchPath(FilePath))
+		{
+			m_rFiles.Insert(BasePath + FilePath);
+		}
+	}
+
+private:
+	const FGlobPattern& m_Pattern;
+	FUniqueArray<FPath>& m_rFiles;
+};
 
 // ----------------------------------------------------------------
 // Class:		LUniqueVirtualWalkForwarder
@@ -539,56 +586,48 @@ bool FVirtualFileSystem::GetFileInfo(const FString& VirtualPath, FFileInfo& rInf
 // Function:	CollectFiles
 // Description:	N/A
 // ----------------------------------------------------------------
-FUniqueArray<FString> FVirtualFileSystem::CollectFiles(const FString& Pattern)
+FUniqueArray<FPath> FVirtualFileSystem::CollectFiles(const FString& Pattern)
 {
-	FUniqueArray<FString> Files;
+	FUniqueArray<FPath> Files;
 
 	const FPath PatternPath = FPath::ConstructAuto(Pattern);
 	if (PatternPath.IsAbsolute())
 	{
-		// Absolute path
-		FFileCollector Collector;
-		FPath AbsoluteDirectory = PatternPath;
-		AbsoluteDirectory.StripFilename();
-		Collector.CollectFiles(AbsoluteDirectory, PatternPath.GetFilename(), true, true);
-
-		const int nFiles = Collector.GetNumFiles();
-		for (int i = 0; i < nFiles; i++)
-			Files.Insert(Collector.GetFile(i));
-
-		return Files;
+		return FFileSystem::CollectFiles(Pattern);
 	}
 
-	FString Drive;
-	FPath RestPattern;
-	const bool bHasDrive = SplitDrive(Pattern, Drive, RestPattern);
-	if (!bHasDrive)
-		RestPattern = PatternPath;
+	FPath BasePath = PatternPath.GetDirectories();
+	const FPath PatternFilename = PatternPath.GetFilename();
+	LVirtualFileCollector Collector(Files);
+	FVirtualFileSystem::Walk(BasePath, PatternFilename, true, Collector);
+	return Files;
+}
 
-	if (!PrepareMountPath(RestPattern))
-		return Files;
-
-	const FString MountPattern = RestPattern.GetPosixString();
-
-	FArray<LMountEntry>& rMounts = GetMounts();
-	for (int i = 0; i < rMounts.GetNum(); i++)
+// ----------------------------------------------------------------
+// Function:	CollectGlob
+// Description:	Collect files matching a path glob
+// ----------------------------------------------------------------
+FUniqueArray<FPath> FVirtualFileSystem::CollectGlob(const FString& Pattern)
+{
+	const FPath PatternPath = FPath::ConstructAuto(Pattern);
+	if (PatternPath.IsAbsolute())
 	{
-		const LMountEntry& rEntry = rMounts[i];
-		if (rEntry.m_Drive != Drive)
-			continue;
-
-		FUniqueArray<FString> MountFiles;
-		rEntry.m_Mount->CollectFiles(MountPattern, MountFiles);
-
-		// Re-prefix with the drive so returned paths round-trip back into OpenRead
-		for (const FString& rName : MountFiles)
-		{
-			if (bHasDrive)
-				Files.Insert(FStringFormat("%s:/%s", Drive.GetPtr(), rName.GetPtr()));
-			else
-				Files.Insert(rName);
-		}
+		return FFileSystem::CollectGlob(Pattern);
 	}
 
+	FUniqueArray<FPath> Files;
+	FPath BasePath;
+	FString RelativePattern;
+
+	if (!FGlobPattern::SplitBase(Pattern, BasePath, RelativePattern))
+	{
+		return Files;
+	}
+
+	FGlobPattern GlobPattern;
+	GlobPattern.Compile(RelativePattern);
+
+	LVirtualGlobCollector Collector(GlobPattern, Files);
+	FVirtualFileSystem::Walk(BasePath, "*", GlobPattern.RequiresRecursiveWalk(), Collector);
 	return Files;
 }
