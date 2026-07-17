@@ -75,7 +75,7 @@ void FPropertyUtil::ConvertStringToHashKey(const FPropertyMapStringKey& In, FPro
 }
 
 // ----------------------------------------------------------------
-// Name:		ConvertHashToStringKeyNode
+// Function:	ConvertHashToStringKeyNode
 // Description:	N/A
 // ----------------------------------------------------------------
 static void ConvertHashToStringKeyNode(const FPropertyMapHashKey::LValueType& In, FPropertyMapStringKey::LValueType& rOut)
@@ -104,7 +104,7 @@ static void ConvertHashToStringKeyNode(const FPropertyMapHashKey::LValueType& In
 }
 
 // ----------------------------------------------------------------
-// Name:		ConvertHashToStringKey
+// Function:	ConvertHashToStringKey
 // Description:	N/A
 // ----------------------------------------------------------------
 void FPropertyUtil::ConvertHashToStringKey(const FPropertyMapHashKey& In, FPropertyMapStringKey& rOut)
@@ -124,7 +124,7 @@ void FPropertyUtil::ConvertHashToStringKey(const FPropertyMapHashKey& In, FPrope
 }
 
 // ----------------------------------------------------------------
-// Name:		ParseINI
+// Function:	ParseINI
 // Description:	N/A
 // ----------------------------------------------------------------
 bool FPropertyUtil::ParseINI(const FString& Filename, FPropertyMapStringKey& rProperties)
@@ -172,7 +172,7 @@ bool FPropertyUtil::ParseINI(const FString& Filename, FPropertyMapStringKey& rPr
 }
 
 // ----------------------------------------------------------------
-// Name:		WriteINI
+// Function:	WriteINI
 // Description:	N/A
 // ----------------------------------------------------------------
 bool FPropertyUtil::WriteINI(const FString& Filename, const FPropertyMapStringKey& Properties)
@@ -232,7 +232,7 @@ bool FPropertyUtil::WriteINI(const FString& Filename, const FPropertyMapStringKe
 }
 
 // ----------------------------------------------------------------
-// Name:		ReadBinaryProperty
+// Function:	ReadBinaryProperty
 // Description:	N/A
 // ----------------------------------------------------------------
 static void ReadBinaryProperty(FReader& rStream, FProperty& rProperty)
@@ -287,7 +287,7 @@ static void ReadBinaryProperty(FReader& rStream, FProperty& rProperty)
 }
 
 // ----------------------------------------------------------------
-// Name:		WriteBinaryProperty
+// Function:	WriteBinaryProperty
 // Description:	N/A
 // ----------------------------------------------------------------
 static void WriteBinaryProperty(FWriter& rStream, const FProperty& Property)
@@ -334,7 +334,7 @@ static void WriteBinaryProperty(FWriter& rStream, const FProperty& Property)
 }
 
 // ----------------------------------------------------------------
-// Name:		ReadBinaryPropertyValue
+// Function:	ReadBinaryPropertyValue
 // Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
@@ -372,7 +372,7 @@ static void ReadBinaryPropertyValue(FReader& rStream, FPropertyMapValue<T>& rVal
 }
 
 // ----------------------------------------------------------------
-// Name:		WriteBinaryPropertyValue
+// Function:	WriteBinaryPropertyValue
 // Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
@@ -402,7 +402,7 @@ static void WriteBinaryPropertyValue(FWriter& rStream, const FPropertyMapValue<T
 }
 
 // ----------------------------------------------------------------
-// Name:		ReadBinary
+// Function:	ReadBinary
 // Description:	N/A
 // ----------------------------------------------------------------
 bool FPropertyUtil::ReadBinary(FReader& rStream, FPropertyMapHashKey& rProperties)
@@ -432,7 +432,7 @@ bool FPropertyUtil::ReadBinary(FReader& rStream, FPropertyMapHashKey& rPropertie
 }
 
 // ----------------------------------------------------------------
-// Name:		WriteBinary
+// Function:	WriteBinary
 // Description:	N/A
 // ----------------------------------------------------------------
 bool FPropertyUtil::WriteBinary(FWriter& rStream, const FPropertyMapHashKey& Properties)

@@ -62,7 +62,7 @@ public:
 };
 
 // ----------------------------------------------------------------
-// Name:		GetGlslangStage
+// Function:	GetGlslangStage
 // Description:	N/A
 // ----------------------------------------------------------------
 static EShLanguage GetGlslangStage(FGpuShaderStage Stage)
@@ -82,7 +82,7 @@ static EShLanguage GetGlslangStage(FGpuShaderStage Stage)
 }
 
 // ----------------------------------------------------------------
-// Name:		FGpuShaderCompiler
+// Function:	FGpuShaderCompiler
 // Description:	N/A
 // ----------------------------------------------------------------
 FGpuShaderCompiler::FGpuShaderCompiler()
@@ -142,7 +142,7 @@ FGpuShaderCompiler::FGpuShaderCompiler()
 }
 
 // ----------------------------------------------------------------
-// Name:		CompileShaderSource_GLSL_OpenGL
+// Function:	CompileShaderSource_GLSL_OpenGL
 // Description:	N/A
 // ----------------------------------------------------------------
 bool FGpuShaderCompiler::CompileShaderSource_GLSL_OpenGL(const FGpuShaderSource& Source, int Combination, FGpuShaderBinary& rBinary)
@@ -177,7 +177,7 @@ bool FGpuShaderCompiler::CompileShaderSource_GLSL_OpenGL(const FGpuShaderSource&
 }
 
 // ----------------------------------------------------------------
-// Name:		CompileShaderSource_GLSL_Vulkan
+// Function:	CompileShaderSource_GLSL_Vulkan
 // Description:	N/A
 // ----------------------------------------------------------------
 bool FGpuShaderCompiler::CompileShaderSource_GLSL_Vulkan(const FGpuShaderSource& Source, int Combination, FGpuShaderBinary& rBinary)

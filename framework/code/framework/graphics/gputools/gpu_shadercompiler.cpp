@@ -10,7 +10,7 @@
 #include "gpu_shadercompiler.h"
 
 // ----------------------------------------------------------------
-// Name:		LoadSource
+// Function:	LoadSource
 // Description:	N/A
 // ----------------------------------------------------------------
 bool FGpuShaderCompiler::LoadSource(const FString& Filename, FGpuShaderSource& rShaderSource, FArray<FString>* pOutDependencies, const LDependencyCallback* pDependencyCallback)
@@ -83,7 +83,7 @@ bool FGpuShaderCompiler::LoadSource(const FString& Filename, FGpuShaderSource& r
 }
 
 // ----------------------------------------------------------------
-// Name:		CompileSource
+// Function:	CompileSource
 // Description:	N/A
 // ----------------------------------------------------------------
 bool FGpuShaderCompiler::CompileSource(const FGpuShaderSource& Source, const FArray<FGpuShaderFormat>& Formats, FGpuShaderBinary& rBinary)
@@ -120,7 +120,7 @@ bool FGpuShaderCompiler::CompileSource(const FGpuShaderSource& Source, const FAr
 }
 
 // ----------------------------------------------------------------
-// Name:		CompileDirectory
+// Function:	CompileDirectory
 // Description:	N/A
 // ----------------------------------------------------------------
 bool FGpuShaderCompiler::CompileDirectory(const FString& Path, const FString& Pattern, const FArray<FGpuShaderFormat>& Formats, FArray<FGpuShaderBinary>& rShaderBinaries)
@@ -201,7 +201,7 @@ bool FGpuShaderCompiler::ResolveIncludes(const FString& Filename, FString& rShad
 }
 
 // ----------------------------------------------------------------
-// Name:		GetFlagDefinesString
+// Function:	GetFlagDefinesString
 // Description:	N/A
 // ----------------------------------------------------------------
 FString FGpuShaderCompiler::GetFlagDefinesString(const FGpuShaderSource& Source, int Combination)
