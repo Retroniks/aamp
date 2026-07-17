@@ -62,8 +62,12 @@ struct FWindowInfo
 
 	// Window is created as hidden
 	bool m_bHidden = false;
+	// Attempt to conceal the window until the first frame is presented
+	bool m_bConcealUntilFirstPresent = false;
 	// Window is centered
 	bool m_bCentered = true;
+	// Window is maximized
+	bool m_bMaximized = false;
 	// Window is resizable
 	bool m_bResizeable = false;
 	// Attempt to render window content during resize, might not work on all platforms
@@ -115,6 +119,10 @@ public:
 	virtual void Show() pure;
 	// Hide window
 	virtual void Hide() pure;
+	// Set window opacity in [0,1], returns false if unsupported by the platform
+	virtual bool SetOpacity(float Opacity) pure;
+	// Reveal a window created with m_bConcealUntilFirstPresent, call after the first frame is presented
+	virtual void Reveal() pure;
 	// Set caption text
 	virtual void SetCaption(const FString&) pure;
 	// Set window position
@@ -123,6 +131,14 @@ public:
 	virtual ivec2 GetPosition() const pure;
 	// Returns the window width and height
 	virtual ivec2 GetSize() const pure;
+	// Set window maximized state
+	virtual void SetMaximized(bool bMaximized) pure;
+	// Returns true if window is maximized
+	virtual bool IsMaximized() const pure;
+	// Returns the last known non-maximized window position
+	virtual ivec2 GetNormalPosition() const pure;
+	// Returns the last known non-maximized window width and height
+	virtual ivec2 GetNormalSize() const pure;
 	// Returns the drawable size of the window
 	virtual ivec2 GetDrawableSize() const pure;
 	// Returns the OS display scale for the window

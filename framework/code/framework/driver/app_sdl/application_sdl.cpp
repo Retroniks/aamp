@@ -32,7 +32,7 @@ static bool SDLEventFilter(void* pUserdata, SDL_Event* pEvent)
 		SDL_Window* pSDLWindow = SDL_GetWindowFromID(pEvent->window.windowID);
 		FWindow_SDL* pWindow = (FWindow_SDL*)SDL_GetPointerProperty(SDL_GetWindowProperties(pSDLWindow), "FWindow", nullptr);
 
-		if (pWindow && pWindow->m_bResizeContent)
+		if (pWindow && pWindow->IsResizeContent())
 		{
 			// Handle window resize event immediately
 			pWindow->OnEvent(pEvent->window);
@@ -213,7 +213,7 @@ FSharedPtr<FWindow> FApplication::GetWindowFromHandle(int hWindow) const
 	SDL_Window* pSDLWindow = SDL_GetWindowFromID(hWindow);
 	FWindow* pWindow = (FWindow*)SDL_GetPointerProperty(SDL_GetWindowProperties(pSDLWindow), "FWindow", nullptr);
 	if (pWindow)
-		pWindow->GetThis();
+		return pWindow->GetThis();
 
 	return nullptr;
 }

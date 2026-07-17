@@ -56,7 +56,7 @@ bool FGpuContext_Vulkan::Create(FWindow* pWindow, const FWindowGpuContextInfo& I
 {
 	m_BackbufferSize = pWindow->GetDrawableSize();
 	m_SwapInterval = Info.m_SwapInterval;
-	SDL_Window* pSDLWindow = FSafeCast<FWindow_SDL>(pWindow)->m_pSDLWindow;
+	SDL_Window* pSDLWindow = FSafeCast<FWindow_SDL>(pWindow)->GetSDLWindow();
 
 	if (!CreateInstance(Info.m_ApplicationName, Info.m_bDebug))
 		return false;

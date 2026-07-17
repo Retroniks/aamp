@@ -49,7 +49,7 @@ bool FGpuContext_SDL::Create(FWindow* pWindow, const FWindowGpuContextInfo& Info
 	const FString DeviceName = "vulkan";
 
 	m_BackbufferSize = pWindow->GetDrawableSize();
-	m_pSDLWindow = FSafeCast<FWindow_SDL>(pWindow)->m_pSDLWindow;
+	m_pSDLWindow = FSafeCast<FWindow_SDL>(pWindow)->GetSDLWindow();
 
 #ifdef F_WITH_SDL_SHADERCROSS
 	// Initialize SDL_shadercross if compiled in, required by non-Vulkan devices

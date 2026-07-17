@@ -59,7 +59,7 @@ bool FGpuContext_OpenGL_SDL::Create(FWindow* pWindow, const FWindowGpuContextInf
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, ContextFlags);
 	SDL_GL_SetAttribute(SDL_GL_SHARE_WITH_CURRENT_CONTEXT, Info.m_pShareContext != nullptr);
 
-	m_pSDLWindow = FSafeCast<FWindow_SDL>(pWindow)->m_pSDLWindow;
+	m_pSDLWindow = FSafeCast<FWindow_SDL>(pWindow)->GetSDLWindow();
 	m_pSDLGLContext = SDL_GL_CreateContext(m_pSDLWindow);
 
 	if (m_pSDLGLContext == nullptr)

@@ -10,6 +10,137 @@
 #include "window_sdl.h"
 
 // ----------------------------------------------------------------
+// Function:	GetUsableDisplayBounds
+// Description:	Returns true if display bounds could be resolved
+// ----------------------------------------------------------------
+static bool GetUsableDisplayBounds(SDL_DisplayID DisplayID, SDL_Rect& Bounds)
+{
+	if (SDL_GetDisplayUsableBounds(DisplayID, &Bounds))
+		return true;
+
+	return SDL_GetDisplayBounds(DisplayID, &Bounds);
+}
+
+// ----------------------------------------------------------------
+// Function:	GetRectIntersectionArea
+// Description:	Returns the overlapping area of two rects
+// ----------------------------------------------------------------
+static int64 GetRectIntersectionArea(const SDL_Rect& A, const SDL_Rect& B)
+{
+	const int Left = FMax(A.x, B.x);
+	const int Top = FMax(A.y, B.y);
+	const int Right = FMin(A.x + A.w, B.x + B.w);
+	const int Bottom = FMin(A.y + A.h, B.y + B.h);
+
+	if (Right <= Left || Bottom <= Top)
+		return 0;
+
+	return int64(Right - Left) * int64(Bottom - Top);
+}
+
+// ----------------------------------------------------------------
+// Function:	FindBestDisplayBounds
+// Description:	Returns true if any display bounds could be resolved
+// ----------------------------------------------------------------
+static bool FindBestDisplayBounds(const SDL_Rect& Rect, SDL_Rect& Bounds, bool& bOverlapsDisplay)
+{
+	int nDisplays = 0;
+	SDL_DisplayID* pDisplays = SDL_GetDisplays(&nDisplays);
+	if (pDisplays == nullptr)
+		return false;
+
+	bool bFoundDisplay = false;
+	bOverlapsDisplay = false;
+	int64 BestArea = 0;
+	for (int i = 0; i < nDisplays; i++)
+	{
+		SDL_Rect DisplayBounds;
+		if (!GetUsableDisplayBounds(pDisplays[i], DisplayBounds))
+			continue;
+
+		const int64 Area = GetRectIntersectionArea(Rect, DisplayBounds);
+		if (!bFoundDisplay || Area > BestArea)
+		{
+			Bounds = DisplayBounds;
+			BestArea = Area;
+			bFoundDisplay = true;
+		}
+
+		if (Area > 0)
+			bOverlapsDisplay = true;
+	}
+
+	SDL_free(pDisplays);
+	return bFoundDisplay;
+}
+
+// ----------------------------------------------------------------
+// Function:	ClampWindowRect
+// Description:	Clamps a window rect inside display bounds
+// ----------------------------------------------------------------
+static SDL_Rect ClampWindowRect(const SDL_Rect& Rect, const SDL_Rect& Bounds)
+{
+	return {
+		FClamp(Rect.x, Bounds.x, FMax(Bounds.x, Bounds.x + Bounds.w - Rect.w)),
+		FClamp(Rect.y, Bounds.y, FMax(Bounds.y, Bounds.y + Bounds.h - Rect.h)),
+		Rect.w,
+		Rect.h,
+	};
+}
+
+// ----------------------------------------------------------------
+// Struct:		LStartupConcealment
+// Description:	Configures opacity concealment for window startup
+// ----------------------------------------------------------------
+struct LStartupConcealment
+{
+	bool m_bEnabled;
+	bool m_bResetX11CompositorBypassHint;
+};
+
+// ----------------------------------------------------------------
+// Function:	ConfigureStartupConcealment
+// Description:	Configure opacity concealment for window startup
+// ----------------------------------------------------------------
+static LStartupConcealment ConfigureStartupConcealment(const FWindowInfo& Info)
+{
+	LStartupConcealment Concealment;
+	Concealment.m_bEnabled = Info.m_bConcealUntilFirstPresent;
+	Concealment.m_bResetX11CompositorBypassHint = false;
+
+	if (!Concealment.m_bEnabled)
+		return Concealment;
+
+#if F_PLATFORM_NIX
+	const char* pVideoDriver = SDL_GetCurrentVideoDriver();
+	if (pVideoDriver != nullptr && SDL_strcmp(pVideoDriver, "x11") == 0)
+	{
+		const char* pBypassCompositorHint = SDL_GetHint(SDL_HINT_VIDEO_X11_NET_WM_BYPASS_COMPOSITOR);
+		if (pBypassCompositorHint == nullptr)
+		{
+			if (!SDL_SetHint(SDL_HINT_VIDEO_X11_NET_WM_BYPASS_COMPOSITOR, "0"))
+			{
+				FLog::Warning("[SDLApp] Failed to configure X11 composition for concealed window creation");
+				Concealment.m_bEnabled = false;
+				return Concealment;
+			}
+
+			Concealment.m_bResetX11CompositorBypassHint = true;
+		}
+		else if (SDL_GetHintBoolean(SDL_HINT_VIDEO_X11_NET_WM_BYPASS_COMPOSITOR, true))
+		{
+			FLog::Warning("[SDLApp] X11 compositor bypass prevents concealed window creation");
+			Concealment.m_bEnabled = false;
+		}
+	}
+#endif
+
+	return Concealment;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ----------------------------------------------------------------
 // Function:	FWindow_SDL
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -17,9 +148,13 @@ FWindow_SDL::FWindow_SDL()
 {
 	m_pSDLWindow = nullptr;
 	m_pGpuContext = nullptr;
+	m_NormalPosition = ivec2(0, 0);
+	m_NormalSize = ivec2(0, 0);
+	m_bTrackNormalGeometry = true;
 	m_bMouseFocus = false;
 	m_bKeyboardFocus = false;
 	m_bResizeContent = false;
+	m_bConcealed = false;
 }
 
 // ----------------------------------------------------------------
@@ -62,6 +197,34 @@ void FWindow_SDL::Hide()
 }
 
 // ----------------------------------------------------------------
+// Function:	SetOpacity
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FWindow_SDL::SetOpacity(float Opacity)
+{
+	return SDL_SetWindowOpacity(m_pSDLWindow, Opacity);
+}
+
+// ----------------------------------------------------------------
+// Function:	Reveal
+// Description:	Make a window that was created concealed visible, after the first frame is presented
+// ----------------------------------------------------------------
+void FWindow_SDL::Reveal()
+{
+	if (!m_bConcealed)
+		return;
+
+	if (!SetOpacity(1.0f))
+	{
+		// Keep the concealed state so a later call can retry restoring opacity
+		FLog::Warning("[SDLApp] Failed to restore window opacity on reveal");
+		return;
+	}
+
+	m_bConcealed = false;
+}
+
+// ----------------------------------------------------------------
 // Function:	SetCaption
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -100,6 +263,29 @@ ivec2 FWindow_SDL::GetSize() const
 	int Height = 0;
 	SDL_GetWindowSize(m_pSDLWindow, &Width, &Height);
 	return ivec2(Width, Height);
+}
+
+// ----------------------------------------------------------------
+// Function:	SetMaximized
+// Description:	N/A
+// ----------------------------------------------------------------
+void FWindow_SDL::SetMaximized(bool bMaximized)
+{
+	m_bTrackNormalGeometry = !bMaximized;
+
+	if (bMaximized)
+		SDL_MaximizeWindow(m_pSDLWindow);
+	else
+		SDL_RestoreWindow(m_pSDLWindow);
+}
+
+// ----------------------------------------------------------------
+// Function:	IsMaximized
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FWindow_SDL::IsMaximized() const
+{
+	return (SDL_GetWindowFlags(m_pSDLWindow) & SDL_WINDOW_MAXIMIZED) != 0;
 }
 
 // ----------------------------------------------------------------
@@ -179,9 +365,14 @@ void* FWindow_SDL::GetOSHandle()
 // ----------------------------------------------------------------
 bool FWindow_SDL::Create(const FWindowInfo& Info)
 {
+	F_ASSERT_MSG(!(Info.m_bHidden && Info.m_bConcealUntilFirstPresent), "m_bHidden and m_bConcealUntilFirstPresent are mutually exclusive");
+
+	const LStartupConcealment StartupConcealment = ConfigureStartupConcealment(Info);
+
 	uint32 Flags = 0;
 
-	if (Info.m_bHidden)
+	// Maximized windows are created hidden so their normal geometry can be captured before showing
+	if (Info.m_bHidden || StartupConcealment.m_bEnabled || Info.m_bMaximized)
 		Flags |= SDL_WINDOW_HIDDEN;
 	if (Info.m_bResizeable)
 		Flags |= SDL_WINDOW_RESIZABLE;
@@ -190,16 +381,38 @@ bool FWindow_SDL::Create(const FWindowInfo& Info)
 
 	m_bResizeContent = Info.m_bResizeContent;
 
+	// Center the window if requested, or clamp saved position to visible display bounds
+	bool bCentered = Info.m_bCentered;
+	SDL_Rect WindowRect = { Info.m_Position.x, Info.m_Position.y, Info.m_Size.x, Info.m_Size.y };
+	if (!bCentered)
+	{
+		SDL_Rect DisplayBounds;
+		bool bOverlapsDisplay = false;
+		if (FindBestDisplayBounds(WindowRect, DisplayBounds, bOverlapsDisplay))
+		{
+			if (bOverlapsDisplay)
+				WindowRect = ClampWindowRect(WindowRect, DisplayBounds);
+			else
+				bCentered = true;
+		}
+	}
+
 	// Create window
 	SDL_PropertiesID WindowProperties = SDL_CreateProperties();
 	SDL_SetStringProperty(WindowProperties, SDL_PROP_WINDOW_CREATE_TITLE_STRING, Info.m_Caption.GetPtr());
-	SDL_SetNumberProperty(WindowProperties, SDL_PROP_WINDOW_CREATE_X_NUMBER, Info.m_bCentered ? SDL_WINDOWPOS_CENTERED : Info.m_Position.x);
-	SDL_SetNumberProperty(WindowProperties, SDL_PROP_WINDOW_CREATE_Y_NUMBER, Info.m_bCentered ? SDL_WINDOWPOS_CENTERED : Info.m_Position.y);
-	SDL_SetNumberProperty(WindowProperties, SDL_PROP_WINDOW_CREATE_WIDTH_NUMBER, Info.m_Size.x);
-	SDL_SetNumberProperty(WindowProperties, SDL_PROP_WINDOW_CREATE_HEIGHT_NUMBER, Info.m_Size.y);
+	SDL_SetNumberProperty(WindowProperties, SDL_PROP_WINDOW_CREATE_X_NUMBER, bCentered ? SDL_WINDOWPOS_CENTERED : WindowRect.x);
+	SDL_SetNumberProperty(WindowProperties, SDL_PROP_WINDOW_CREATE_Y_NUMBER, bCentered ? SDL_WINDOWPOS_CENTERED : WindowRect.y);
+	SDL_SetNumberProperty(WindowProperties, SDL_PROP_WINDOW_CREATE_WIDTH_NUMBER, WindowRect.w);
+	SDL_SetNumberProperty(WindowProperties, SDL_PROP_WINDOW_CREATE_HEIGHT_NUMBER, WindowRect.h);
 	SDL_SetNumberProperty(WindowProperties, SDL_PROP_WINDOW_CREATE_FLAGS_NUMBER, Flags);
+	SDL_SetBooleanProperty(WindowProperties, SDL_PROP_WINDOW_CREATE_MAXIMIZED_BOOLEAN, Info.m_bMaximized);
 
 	m_pSDLWindow = SDL_CreateWindowWithProperties(WindowProperties);
+	SDL_DestroyProperties(WindowProperties);
+
+	if (StartupConcealment.m_bResetX11CompositorBypassHint)
+		SDL_ResetHint(SDL_HINT_VIDEO_X11_NET_WM_BYPASS_COMPOSITOR);
+
 	if (m_pSDLWindow == nullptr)
 	{
 		const FString ErrorMessage = FStringFormat("[SDLApp] Failed to create SDL window with error message \"%s\"", SDL_GetError());
@@ -211,6 +424,11 @@ bool FWindow_SDL::Create(const FWindowInfo& Info)
 	}
 
 	SDL_SetPointerProperty(SDL_GetWindowProperties(m_pSDLWindow), "FWindow", this);
+
+	// Capture normal geometry before a maximized window is shown
+	m_NormalPosition = GetPosition();
+	m_NormalSize = GetSize();
+	m_bTrackNormalGeometry = !Info.m_bMaximized;
 
 	if (Info.m_Icon.IsValid() && Info.m_Icon.GetFormat() == FBitmap::FMT_RGBA8)
 	{
@@ -226,37 +444,10 @@ bool FWindow_SDL::Create(const FWindowInfo& Info)
 		SDL_DestroySurface(pSurface);
 	}
 
-	// Create GPU context
-	if (Info.m_FramebufferType == FWindowFramebufferType::GPU)
-	{
-		const FString ClassName = Info.m_GpuContextInfo.m_pShareContext ? Info.m_GpuContextInfo.m_pShareContext->GetClassName() : Info.m_GpuContextInfo.m_ClassName;
+	if (!Info.m_bHidden && (Info.m_bConcealUntilFirstPresent || Info.m_bMaximized))
+		PrepareStartupVisibility(StartupConcealment.m_bEnabled);
 
-		m_pGpuContext = FSafeCast<FGpuContext>(FClassFactory::CreateRaw(ClassName));
-
-		if (m_pGpuContext == nullptr)
-		{
-			const FString ErrorMessage = FStringFormat("Failed to create GPU context class '%s'", ClassName.GetPtr());
-
-			FLog::Error("[SDLApp] %s", ErrorMessage.GetPtr());
-			SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, Info.m_Caption.GetPtr(), ErrorMessage.GetPtr(), 0);
-
-			return false;
-		}
-
-		if (m_pGpuContext && !m_pGpuContext->Create(this, Info.m_GpuContextInfo))
-		{
-			const FString ErrorMessage = FStringFormat("Failed to initialize GPU context class '%s'", ClassName.GetPtr());
-
-			FLog::Error("[SDLApp] %s", ErrorMessage.GetPtr());
-			SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, Info.m_Caption.GetPtr(), ErrorMessage.GetPtr(), 0);
-
-			delete m_pGpuContext;
-			m_pGpuContext = nullptr;
-			return false;
-		}
-	}
-
-	return true;
+	return CreateGpuContext(Info);
 }
 
 // ----------------------------------------------------------------
@@ -291,7 +482,23 @@ void FWindow_SDL::OnEvent(const SDL_WindowEvent& Event)
 		if (m_pCallbacks)
 			m_pCallbacks->OnWindowFocusChanged(this, false);
 		break;
+	case SDL_EVENT_WINDOW_MAXIMIZED:
+	case SDL_EVENT_WINDOW_MINIMIZED:
+	case SDL_EVENT_WINDOW_ENTER_FULLSCREEN:
+		m_bTrackNormalGeometry = false;
+		break;
+	case SDL_EVENT_WINDOW_RESTORED:
+	case SDL_EVENT_WINDOW_LEAVE_FULLSCREEN:
+		m_bTrackNormalGeometry = true;
+		break;
+	case SDL_EVENT_WINDOW_MOVED:
+		if (m_bTrackNormalGeometry)
+			m_NormalPosition = ivec2(Event.data1, Event.data2);
+		break;
 	case SDL_EVENT_WINDOW_RESIZED:
+		if (m_bTrackNormalGeometry)
+			m_NormalSize = ivec2(Event.data1, Event.data2);
+		// Fall through
 	case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
 		if (m_pGpuContext)
 			m_pGpuContext->OnWindowResize(this);
@@ -318,6 +525,89 @@ void FWindow_SDL::OnDropEvent(const SDL_DropEvent& Event)
 				m_pCallbacks->OnDropFile(this, FPath::ConstructFilename(Data));
 		}
 		else if (Event.type == SDL_EVENT_DROP_TEXT)
+		{
 			m_pCallbacks->OnDropText(this, Data);
+		}
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	PrepareStartupVisibility
+// Description:	Prepare window visibility before GPU context creation
+// ----------------------------------------------------------------
+void FWindow_SDL::PrepareStartupVisibility(bool bConceal)
+{
+	bool bWindowShown = false;
+	if (bConceal)
+	{
+		if (!SetOpacity(0.0f))
+		{
+			FLog::Warning("[SDLApp] Window opacity unsupported, starting without concealment");
+		}
+		else
+		{
+			Show();
+			bWindowShown = true;
+			if (SDL_SyncWindow(m_pSDLWindow))
+			{
+				m_bConcealed = true;
+			}
+			else
+			{
+				FLog::Warning("[SDLApp] Failed to synchronize concealed window geometry, starting without concealment");
+				if (!SetOpacity(1.0f))
+				{
+					FLog::Warning("[SDLApp] Failed to restore window opacity after synchronization failure");
+					// Keep concealed so Reveal retries after the first frame is presented
+					m_bConcealed = true;
+				}
+			}
+		}
+	}
+
+	if (!bWindowShown)
+	{
+		Show();
+		if (!SDL_SyncWindow(m_pSDLWindow))
+			FLog::Warning("[SDLApp] Failed to synchronize window geometry during startup");
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	CreateGpuContext
+// Description:	Create GPU context when required by the framebuffer type
+// ----------------------------------------------------------------
+bool FWindow_SDL::CreateGpuContext(const FWindowInfo& Info)
+{
+	if (Info.m_FramebufferType != FWindowFramebufferType::GPU)
+		return true;
+
+	const FString ClassName = Info.m_GpuContextInfo.m_pShareContext ? Info.m_GpuContextInfo.m_pShareContext->GetClassName() : Info.m_GpuContextInfo.m_ClassName;
+
+	m_pGpuContext = FSafeCast<FGpuContext>(FClassFactory::CreateRaw(ClassName));
+
+	if (m_pGpuContext == nullptr)
+	{
+		const FString ErrorMessage = FStringFormat("Failed to create GPU context class '%s'", ClassName.GetPtr());
+
+		FLog::Error("[SDLApp] %s", ErrorMessage.GetPtr());
+		SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, Info.m_Caption.GetPtr(), ErrorMessage.GetPtr(), 0);
+
+		return false;
+	}
+
+	if (!m_pGpuContext->Create(this, Info.m_GpuContextInfo))
+	{
+		const FString ErrorMessage = FStringFormat("Failed to initialize GPU context class '%s'", ClassName.GetPtr());
+
+		FLog::Error("[SDLApp] %s", ErrorMessage.GetPtr());
+		SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, Info.m_Caption.GetPtr(), ErrorMessage.GetPtr(), 0);
+
+		delete m_pGpuContext;
+		m_pGpuContext = nullptr;
+
+		return false;
+	}
+
+	return true;
 }

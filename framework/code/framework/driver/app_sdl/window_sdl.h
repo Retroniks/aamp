@@ -28,6 +28,10 @@ public:
 	virtual void Show() override;
 	// Hide window
 	virtual void Hide() override;
+	// Set window opacity in [0,1], returns false if unsupported by the platform
+	virtual bool SetOpacity(float Opacity) override;
+	// Reveal a window created concealed, call after the first frame is presented
+	virtual void Reveal() override;
 	// Set caption text
 	virtual void SetCaption(const FString&) override;
 	// Set window position
@@ -36,6 +40,14 @@ public:
 	virtual ivec2 GetPosition() const override;
 	// Returns the window width and height
 	virtual ivec2 GetSize() const override;
+	// Set window maximized state
+	virtual void SetMaximized(bool bMaximized) override;
+	// Returns true if window is maximized
+	virtual bool IsMaximized() const override;
+	// Returns the last known non-maximized window position
+	virtual ivec2 GetNormalPosition() const override { return m_NormalPosition; }
+	// Returns the last known non-maximized window width and height
+	virtual ivec2 GetNormalSize() const override { return m_NormalSize; }
 	// Returns the drawable size of the window
 	virtual ivec2 GetDrawableSize() const override;
 	// Returns the OS display scale for the window
@@ -56,16 +68,31 @@ public:
 
 	// Create window
 	bool Create(const FWindowInfo&);
+
+	// Returns the underlying SDL window
+	SDL_Window* GetSDLWindow() const { return m_pSDLWindow; }
+	// Returns true if window content is rendered during resize
+	bool IsResizeContent() const { return m_bResizeContent; }
 	// Handle window event
 	void OnEvent(const SDL_WindowEvent&);
 	// Handle drop event
 	void OnDropEvent(const SDL_DropEvent&);
 
-public:
+private:
+	// Prepare window visibility before GPU context creation
+	void PrepareStartupVisibility(bool bConceal);
+	// Create GPU context when required by the framebuffer type
+	bool CreateGpuContext(const FWindowInfo& Info);
+
+private:
 	SDL_Window* m_pSDLWindow;
 	FGpuContext* m_pGpuContext;
 
+	ivec2 m_NormalPosition;
+	ivec2 m_NormalSize;
+	bool m_bTrackNormalGeometry;
 	bool m_bMouseFocus;
 	bool m_bKeyboardFocus;
 	bool m_bResizeContent;
+	bool m_bConcealed;
 };
