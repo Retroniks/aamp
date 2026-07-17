@@ -177,7 +177,7 @@ bool FPropertyUtil::ParseINI(const FString& Filename, FPropertyMapStringKey& rPr
 // ----------------------------------------------------------------
 bool FPropertyUtil::WriteINI(const FString& Filename, const FPropertyMapStringKey& Properties)
 {
-	const auto WriteProperty = [](FBlockFileWriter& rFile, const FPropertyMapStringKey::LConstValueIterator& It)
+	const auto WriteProperty = [](FWriter& rFile, const FPropertyMapStringKey::LConstValueIterator& It)
 	{
 		if (It->IsProperty())
 		{
@@ -195,8 +195,8 @@ bool FPropertyUtil::WriteINI(const FString& Filename, const FPropertyMapStringKe
 		}
 	};
 
-	FBlockFileWriter File(Filename);
-	if (!File.IsReady())
+	auto File = FVirtualFileSystem::OpenWrite(Filename);
+	if (!File || !File->IsReady())
 		return false;
 
 	bool bNeedsSeparator = false;
@@ -207,7 +207,7 @@ bool FPropertyUtil::WriteINI(const FString& Filename, const FPropertyMapStringKe
 		if (It->IsProperty())
 		{
 			bNeedsSeparator = true;
-			WriteProperty(File, It);
+			WriteProperty(*File, It);
 		}
 	}
 
@@ -221,10 +221,10 @@ bool FPropertyUtil::WriteINI(const FString& Filename, const FPropertyMapStringKe
 			else
 				bNeedsSeparator = true;
 
-			FStreamUtil::WriteLine(File, "[" + It.GetKey() + "]");
+			FStreamUtil::WriteLine(*File, "[" + It.GetKey() + "]");
 
 			for (auto PropertyIt = It->GetMap().GetIterator(); PropertyIt.IsValid(); ++PropertyIt)
-				WriteProperty(File, PropertyIt);
+				WriteProperty(*File, PropertyIt);
 		}
 	}
 
