@@ -355,7 +355,7 @@ fp32 FTreeWidget::GetAnimTime(const FStyleSheet* pStyleSheet) const
 {
 	const FStyle& Style = GetStyle(pStyleSheet);
 	const FDuration TimeSinceChange = m_State->GetTimeSinceStateChange();
-	return FMath::SinStep(0.0f, Style.m_AnimDuration, (fp32)TimeSinceChange.ToSeconds());
+	return FMath::SinStep(0.0f, float32(Style.m_AnimDuration.ToSeconds()), float32(TimeSinceChange.ToSeconds()));
 }
 
 // ----------------------------------------------------------------

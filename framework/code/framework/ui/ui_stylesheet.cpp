@@ -269,7 +269,7 @@ FStyle::FStyle()
 	m_TextColor = "TEXTDEFAULT";
 	m_VerticalAlignment = F_RECT_VALIGN_TOP;
 	m_HorizontalAlignment = F_RECT_HALIGN_LEFT;
-	m_AnimDuration = 0.2f;
+	m_AnimDuration = FDuration::FromSeconds(0.2);
 	m_FixedWidth = 0;
 	m_FixedHeight = 0;
 	m_MinWidth = 0;
@@ -308,7 +308,7 @@ void FStyle::Load(const FPropertyMapHashKey& Properties, float32 DisplayScale)
 	m_TextColor = Properties.ReturnPropertyValue<FString>("TEXTCOLOR", "TEXTDEFAULT");
 	m_VerticalAlignment = Properties.ParseEnum<FRectVerticalAlign>("VERTICALALIGNMENT", g_aVerticalAlignmentEnumStrings, m_VerticalAlignment);
 	m_HorizontalAlignment = Properties.ParseEnum<FRectHorizontalAlign>("HORIZONTALALIGNMENT", g_aHorizontalAlignmentEnumStrings, m_HorizontalAlignment);
-	m_AnimDuration = Properties.ReturnPropertyValue("ANIMDURATION", m_AnimDuration);
+	m_AnimDuration = FDuration::FromSeconds(Properties.ReturnPropertyValue("ANIMDURATION", float32(m_AnimDuration.ToSeconds())));
 	m_FixedWidth = ScaleDisplay(Properties.ReturnPropertyValue("FIXEDWIDTH", 0), DisplayScale);
 	m_FixedHeight = ScaleDisplay(Properties.ReturnPropertyValue("FIXEDHEIGHT", 0), DisplayScale);
 	m_MinWidth = ScaleDisplay(Properties.ReturnPropertyValue("MINWIDTH", 0), DisplayScale);

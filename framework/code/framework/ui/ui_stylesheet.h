@@ -12,6 +12,7 @@
 #include <framework/base/container/flatmap.h>
 #include <framework/base/container/propertykey.h>
 #include <framework/base/container/propertymap.h>
+#include <framework/base/time/time.h>
 #include <framework/graphics/text/font.h>
 #include <framework/graphics/renderer/canvas.h>
 #include <framework/graphics/gpu/gpu_texture.h>
@@ -156,7 +157,7 @@ struct FStyle
 	// Animation
 	FFlagField<LAnimation> m_Animation;
 	// Animation duration
-	fp32 m_AnimDuration;
+	FDuration m_AnimDuration;
 	// Fixed width. Only valid if > 0
 	int m_FixedWidth;
 	// Fixed height. Only valid if > 0

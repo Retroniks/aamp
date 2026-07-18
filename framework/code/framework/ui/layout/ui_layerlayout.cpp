@@ -34,9 +34,9 @@ void FLayer::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanv
 	if (bAnimateEnabled && Style.m_Animation.IsSet(FStyle::ANIMATION_FADE))
 	{
 		const FDuration TimeSinceOpen = FPlatform::GetTime() - m_AddedTime;
-		if (TimeSinceOpen < FDuration::FromSeconds(Style.m_AnimDuration) && pStyleSheet->GetFlagField().IsSet(F_UI_STYLEFLAG_ANIMATE))
+		if (TimeSinceOpen < Style.m_AnimDuration && pStyleSheet->GetFlagField().IsSet(F_UI_STYLEFLAG_ANIMATE))
 		{
-			Color.SetAlphaF32((fp32)TimeSinceOpen.ToSeconds() / Style.m_AnimDuration);
+			Color.SetAlphaF32(float32(TimeSinceOpen.ToSeconds() / Style.m_AnimDuration.ToSeconds()));
 			Repaint(); // Keep repainting
 		}
 
@@ -106,7 +106,7 @@ void FLayer::OnPostPaintChildren(const FStyleSheet* pStyleSheet, FCanvas* pCanva
 // ----------------------------------------------------------------
 bool FLayer::AnimateAndAlignRect(const FStyleSheet* pStyleSheet, FCanvasRect& LayerRect)
 {
-	fp32 AnimTime = 1.0f;
+	float32 AnimTime = 1.0f;
 
 	// Animate
 	const FStyle& Style = m_Child->GetStyle(pStyleSheet);
@@ -114,7 +114,7 @@ bool FLayer::AnimateAndAlignRect(const FStyleSheet* pStyleSheet, FCanvasRect& La
 	if (bAnimateEnabled && Style.m_Animation.IsAnySet(FStyle::ANIMATION_WIDTH | FStyle::ANIMATION_HEIGHT))
 	{
 		const FDuration TimeSinceOpen = FPlatform::GetTime() - m_AddedTime;
-		AnimTime = FMath::SinStep(0.0f, Style.m_AnimDuration, (fp32)TimeSinceOpen.ToSeconds());
+		AnimTime = FMath::SinStep(0.0f, float32(Style.m_AnimDuration.ToSeconds()), float32(TimeSinceOpen.ToSeconds()));
 
 		if (Style.m_Animation.IsSet(FStyle::ANIMATION_WIDTH))
 			LayerRect.SetWidth( FMath::RoundToInt32(LayerRect.GetWidth() * AnimTime) );
