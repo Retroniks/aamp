@@ -30,6 +30,7 @@ public:
 		FLAG_MODAL			= F_BIT(0),
 		FLAG_ANIMATE		= F_BIT(1),
 		FLAG_DIM_BACKGROUND = F_BIT(2),
+		FLAG_PASS_THROUGH	= F_BIT(3),
 	};
 
 	FLayer();
@@ -39,6 +40,8 @@ public:
 	virtual void Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 	// Arrange child
 	virtual void Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
+	// Hit-test only the child when pass-through is enabled
+	virtual bool OnHitTest(const ivec2& Position) const override;
 	// Reverts color change
 	virtual void OnPostPaintChildren(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 

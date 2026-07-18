@@ -74,6 +74,18 @@ void FLayer::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProces
 }
 
 // ----------------------------------------------------------------
+// Function:	OnHitTest
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FLayer::OnHitTest(const ivec2& Position) const
+{
+	if (!m_LayerFlags.IsSet(FLAG_PASS_THROUGH))
+		return LSuperClass::OnHitTest(Position);
+
+	return m_Child && m_Child->OnHitTest(Position);
+}
+
+// ----------------------------------------------------------------
 // Function:	OnPostPaintChildren
 // Description:	N/A
 // ----------------------------------------------------------------
