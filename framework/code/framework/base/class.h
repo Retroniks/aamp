@@ -143,6 +143,7 @@ T* FDynamicCast(const FClass* pClass)
 		typedef Class LThisClass;															\
 		typedef SuperClass LSuperClass;														\
 		virtual const char* GetClassName() const override { return #Class; }				\
+		static constexpr const char* GetClassNameStatic() { return #Class; }				\
 		virtual const FStringHash& GetClassNameHash() const override						\
 		{																					\
 			return Class::GetClassNameHashStatic();											\
@@ -170,6 +171,7 @@ T* FDynamicCast(const FClass* pClass)
 	public:																					\
 		typedef Class LThisClass;															\
 		virtual const char* GetClassName() const override { return #Class; }				\
+		static constexpr const char* GetClassNameStatic() { return #Class; }				\
 		virtual const FStringHash& GetClassNameHash() const	override						\
 		{																					\
 			return Class::GetClassNameHashStatic();											\
