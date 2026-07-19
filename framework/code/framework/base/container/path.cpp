@@ -530,6 +530,21 @@ bool FPath::IsNetworkPath() const
 }
 
 // ----------------------------------------------------------------
+// Function:	IsRootPath
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FPath::IsRootPath() const
+{
+	if (!IsDirectoryPath() || IsEmpty())
+		return false;
+
+	if (GetNumDirectories() != 0)
+		return false;
+
+	return !IsRelative() || IsVirtualPath();
+}
+
+// ----------------------------------------------------------------
 // Function:	IsEscaping
 // Description:	N/A
 // ----------------------------------------------------------------

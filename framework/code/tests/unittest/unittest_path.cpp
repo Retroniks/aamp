@@ -768,6 +768,50 @@ static int TestPath_Predicates()
 			return __LINE__;
 	}
 
+	// Test IsRootPath
+	{
+		// POSIX root
+		if (!FPath::ConstructDirectory("/").IsRootPath())
+			return __LINE__;
+
+		// Virtual scheme roots
+		if (!FPath::ConstructDirectory("data:/").IsRootPath())
+			return __LINE__;
+		if (!FPath::ConstructDirectory("generated:/").IsRootPath())
+			return __LINE__;
+
+#ifdef F_PLATFORM_WINDOWS
+		// Windows drive root
+		if (!FPath::ConstructDirectory("C:/").IsRootPath())
+			return __LINE__;
+
+		// Windows drive with a subdirectory is not a root
+		if (FPath::ConstructDirectory("C:/dir/").IsRootPath())
+			return __LINE__;
+#endif
+
+		// Virtual scheme with a subdirectory is not a root
+		if (FPath::ConstructDirectory("data:/worlds/").IsRootPath())
+			return __LINE__;
+
+		// Plain relative directory is not a root
+		if (FPath::ConstructDirectory("dir/").IsRootPath())
+			return __LINE__;
+
+		// UNC share is not a root
+		if (FPath::ConstructDirectory("//server/share/").IsRootPath())
+			return __LINE__;
+
+		// File paths are never roots
+		if (FPath::ConstructFilename("file.txt").IsRootPath())
+			return __LINE__;
+
+		// Empty path is not a root
+		FPath EmptyPath;
+		if (EmptyPath.IsRootPath())
+			return __LINE__;
+	}
+
 	// Test IsEscaping
 	{
 		// Normal relative path — stays within cwd

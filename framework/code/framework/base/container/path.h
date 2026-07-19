@@ -116,6 +116,8 @@ public:
 	bool IsVirtualPath() const;
 	// Returns true if this path is a network path (\\domain\directory\)
 	bool IsNetworkPath() const;
+	// Returns true if this is a root path (e.g. "/", "C:/" or "data:/")
+	bool IsRootPath() const;
 	// Returns true if this path escapes the current working directory
 	bool IsEscaping() const;
 	// Returns true if the path contains no . or .. segments that can be resolved
