@@ -152,9 +152,12 @@ enum FGpuBuiltinSampler
 {
 	F_GPU_SAMPLER_NEAREST,														// Nearest filter, repeat wrap
 	F_GPU_SAMPLER_NEAREST_CLAMP,												// Nearest filter, clamp wrap
+	F_GPU_SAMPLER_NEAREST_MIPMAP,																	// Nearest filter with mipmaps, repeat wrap
+	F_GPU_SAMPLER_NEAREST_MIPMAP_CLAMP,														// Nearest filter with mipmaps, clamp wrap
 	F_GPU_SAMPLER_BILINEAR,														// Bilinear filter, repeat wrap
 	F_GPU_SAMPLER_BILINEAR_CLAMP,												// Bilinear filter, clamp wrap
 	F_GPU_SAMPLER_BILINEAR_MIPMAP,												// Bilinear filter with mipmaps, repeat wrap
+	F_GPU_SAMPLER_BILINEAR_MIPMAP_CLAMP,													// Bilinear filter with mipmaps, clamp wrap
 	F_GPU_SAMPLER_SHADOW,														// Shadow map sampler (PCF compare, clamp wrap)
 	F_GPU_SAMPLER_COUNT
 };
