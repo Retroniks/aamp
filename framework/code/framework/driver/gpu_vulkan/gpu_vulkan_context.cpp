@@ -67,7 +67,7 @@ bool FGpuContext_Vulkan::Create(FWindow* pWindow, const FWindowGpuContextInfo& I
 	if (!SelectPhysicalDevice())
 		return false;
 
-	if (!CreateDevice(Info.m_bDebug))
+	if (!CreateDevice())
 		return false;
 
 	m_MemoryAllocator.Create(m_Device, m_PhysicalDevice);
@@ -262,7 +262,7 @@ bool FGpuContext_Vulkan::SelectPhysicalDevice()
 // Function:	CreateDevice
 // Description:	Create logical device with Vulkan 1.2/1.3 feature chains and push descriptor extension
 // ----------------------------------------------------------------
-bool FGpuContext_Vulkan::CreateDevice(bool bDebug)
+bool FGpuContext_Vulkan::CreateDevice()
 {
 	const char* apDeviceExtensions[] =
 	{
@@ -292,9 +292,7 @@ bool FGpuContext_Vulkan::CreateDevice(bool bDebug)
 	Features2.features.fillModeNonSolid = VK_TRUE;
 	Features2.pNext = &Vk12Features;
 
-	const char* apValidationLayers[] = { "VK_LAYER_KHRONOS_validation" };
-	const uint32 nValidationLayers = bDebug ? 1 : 0;
-
+	// Device-level layers are deprecated - only instance layers apply, so enabledLayerCount stays 0
 	VkDeviceCreateInfo DeviceInfo{};
 	DeviceInfo.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
 	DeviceInfo.pNext = &Features2;
@@ -302,8 +300,6 @@ bool FGpuContext_Vulkan::CreateDevice(bool bDebug)
 	DeviceInfo.pQueueCreateInfos = &QueueInfo;
 	DeviceInfo.enabledExtensionCount = 1;
 	DeviceInfo.ppEnabledExtensionNames = apDeviceExtensions;
-	DeviceInfo.enabledLayerCount = nValidationLayers;
-	DeviceInfo.ppEnabledLayerNames = nValidationLayers > 0 ? apValidationLayers : nullptr;
 
 	if (vkCreateDevice(m_PhysicalDevice, &DeviceInfo, nullptr, &m_Device) != VK_SUCCESS)
 	{

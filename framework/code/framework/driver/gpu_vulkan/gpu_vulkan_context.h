@@ -109,7 +109,7 @@ public:
 private:
 	bool CreateInstance(const FString& ApplicationName, bool bDebug);
 	bool SelectPhysicalDevice();
-	bool CreateDevice(bool bDebug);
+	bool CreateDevice();
 	bool CreateSurface(SDL_Window* pSDLWindow);
 	bool CreateSwapchain();
 	void DestroySwapchain();
