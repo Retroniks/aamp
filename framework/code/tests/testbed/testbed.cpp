@@ -1,5 +1,6 @@
 #include <atomic>
 #include <framework/base/base.h>
+#include <framework/base/log/log.h>
 #include <framework/base/random/random.h>
 #include <framework/base/container/flatmap.h>
 #include <framework/base/container/path.h>
@@ -20,6 +21,7 @@
 #include <framework/graphics/gpu/gpu_context.h>
 #include <framework/graphics/gpu/gpu_command.h>
 #include <framework/graphics/gpu/gpu_geometry.h>
+#include <framework/graphics/gpu/gpu_sampler.h>
 #include <framework/graphics/gpu/gpu_texture.h>
 #include <framework/graphics/gpu/gpu_thread.h>
 #include <framework/graphics/gputools/gpu_shadercompiler.h>
@@ -142,6 +144,30 @@ class FTestApplication : public FApplication, public FWindowCallbacks
 		FUniquePtr<FGpuBuffer> m_InstanceDataBuffer;
 	};
 
+	// Holds the resources produced by the multi-thread create stress test so they stay alive
+	// until the queued uploads have been flushed on the GPU dispatch thread
+	struct LStressResourceSet
+	{
+		FArray<FUniquePtr<FGpuTexture>> m_Textures;
+		FArray<FUniquePtr<FGpuBuffer>> m_Buffers;
+		FArray<FUniquePtr<FGpuSampler>> m_Samplers;
+		FArray<FUniquePtr<FGpuTransferBuffer>> m_TransferBuffers;
+	};
+
+	// Counts error-level log messages during the stress run so a failed backend create is caught even
+	// when the returned wrapper is non-null (every create-failure path logs an error and the Vulkan
+	// validation layer routes its errors here too)
+	class LErrorCountingLogger : public FLogger
+	{
+	public:
+		virtual bool OnError(const char*) override { m_nErrors.fetch_add(1, std::memory_order_relaxed); return true; }
+
+		int GetErrorCount() const { return m_nErrors.load(std::memory_order_relaxed); }
+
+	private:
+		std::atomic<int> m_nErrors{0};
+	};
+
 public:
 	virtual int Initialize(int nArgs, const char** ppArgs, LOptions Options) override
 	{
@@ -257,6 +283,25 @@ public:
 		// Start GPU thread
 		m_GpuThread.Create();
 
+		// Optional multi-thread CreateXxx stress test that runs against every backend then exits
+		m_bStressCreateMode = GetCommandLine().GetSwitch("stress-create");
+		if (m_bStressCreateMode)
+		{
+			m_StressResources.SetNum(m_WindowInstances.GetNum());
+
+			bool bAllPassed = true;
+			for (int iWindow = 0; iWindow < m_WindowInstances.GetNum(); iWindow++)
+			{
+				FGpuContext* pContext = m_WindowInstances[iWindow].m_Window->GetGpuContext();
+				bAllPassed &= RunCreateConcurrencyStress(pContext, m_StressResources[iWindow]);
+			}
+
+			m_StressExitCode = bAllPassed ? 0 : 1;
+
+			// Let a few frames render so the queued uploads flush on the GPU thread before we exit
+			m_nStressFramesRemaining = 3;
+		}
+
 		// Load font
 		FSharedPtr<FTypeFace> TypeFace = FClassFactory::Create<FTypeFace>();
 		if (!TypeFace->Load(FVirtualFileSystem::OpenRead("font.ttf")))
@@ -267,11 +312,145 @@ public:
 		return 0;
 	}
 
+	// ----------------------------------------------------------------
+	// Function:	CollectCommandLineDefs
+	// Description:	Register the testbed-specific command line switches
+	// ----------------------------------------------------------------
+	virtual bool CollectCommandLineDefs(FCommandLineDefCollector& rCollector) const override
+	{
+		if (!LSuperClass::CollectCommandLineDefs(rCollector))
+			return false;
+
+		static const FCommandLineSwitchDef aSwitchDefs[] =
+		{
+			{ 0, "stress-create", "Run the CreateXxx multi-thread concurrency stress test then exit", 0 },
+		};
+
+		return rCollector.AddSwitches(aSwitchDefs, F_ARRAY_LENGTH(aSwitchDefs));
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	RunCreateConcurrencyStress
+	// Description:	Hammer all four CreateXxx paths from many worker threads to prove they are thread-safe
+	// ----------------------------------------------------------------
+	bool RunCreateConcurrencyStress(FGpuContext* pContext, LStressResourceSet& rOut)
+	{
+		// Bounded counts keep GPU memory reasonable while still forcing heavy contention
+		constexpr int nResourcesPerType = 128;
+		constexpr int TexSize = 8;
+
+		rOut.m_Textures.SetNum(nResourcesPerType);
+		rOut.m_Buffers.SetNum(nResourcesPerType);
+		rOut.m_Samplers.SetNum(nResourcesPerType);
+		rOut.m_TransferBuffers.SetNum(nResourcesPerType);
+
+		std::atomic<int> nFailures(0);
+
+		// A non-null wrapper is not proof of success - backends can return a wrapper with an invalid
+		// native handle after a failed create where every failure path logs an error, so count errors
+		// during the create window and treat any as a failure
+		LErrorCountingLogger ErrorLogger;
+		FScopeLogger ScopeLogger(&ErrorLogger);
+
+		// Each job owns a disjoint index range, so writing into the pre-sized arrays needs no lock
+		FThreadPool ThreadPool("StressCreate");
+		ThreadPool.ParallelFor(nResourcesPerType, [&](int iStart, int iEnd)
+		{
+			for (int i = iStart; i < iEnd; i++)
+			{
+				// Texture with a full mip chain of pixel data (exercises the texture upload path
+				// that registers into the shared pending-texture list)
+				{
+					uint32 aTexels[128];	// 8x8 full mip chain is 85 texels
+					const uint32 PackedColor = FColor32(uint8(i * 7), uint8(i * 13), uint8(i * 29), uint8(255)).GetABGR32();
+					const void* aMipData[F_GPU_MAX_MIP_LEVELS] = {};
+					int TexelOffset = 0;
+					for (int Dim = TexSize, iMip = 0; Dim >= 1; Dim >>= 1, iMip++)
+					{
+						uint32* pMip = aTexels + TexelOffset;
+						for (int iTexel = 0; iTexel < Dim * Dim; iTexel++)
+							pMip[iTexel] = PackedColor;
+						aMipData[iMip] = pMip;
+						TexelOffset += Dim * Dim;
+					}
+
+					FGpuTextureDesc Desc;
+					Desc.m_Type = F_GPU_TEXTURE_2D;
+					Desc.m_Width = TexSize;
+					Desc.m_Height = TexSize;
+					Desc.m_Format = F_GPU_TEXTURE_FORMAT_RGBA8;
+					Desc.m_Flags = F_GPU_TEXTURE_FLAG_MIPMAPS;
+					for (int iMip = 0; iMip < F_GPU_MAX_MIP_LEVELS; iMip++)
+						Desc.m_aData[iMip] = aMipData[iMip];
+
+					FGpuTexture* pTexture = pContext->CreateTexture(Desc);
+					if (pTexture == nullptr)
+						nFailures.fetch_add(1);
+					rOut.m_Textures[i] = FUniquePtr<FGpuTexture>(pTexture);
+				}
+
+				// Buffer with initial data (exercises the shared buffer-upload queue and allocator)
+				{
+					uint32 aBufferData[16];
+					for (int iData = 0; iData < F_ARRAY_LENGTH(aBufferData); iData++)
+						aBufferData[iData] = uint32(i * 16 + iData);
+
+					FGpuBufferDesc Desc;
+					Desc.m_Usage = F_GPU_BUFFER_USAGE_VERTEX;
+					Desc.m_Hint = F_GPU_USAGE_STATIC;
+					Desc.m_Size = sizeof(aBufferData);
+					Desc.m_pData = aBufferData;
+
+					FGpuBuffer* pBuffer = pContext->CreateBuffer(Desc);
+					if (pBuffer == nullptr)
+						nFailures.fetch_add(1);
+					rOut.m_Buffers[i] = FUniquePtr<FGpuBuffer>(pBuffer);
+				}
+
+				// Sampler (pure construction with no shared state)
+				{
+					FGpuSamplerDesc Desc;
+					FGpuSampler* pSampler = pContext->CreateSampler(Desc);
+					if (pSampler == nullptr)
+						nFailures.fetch_add(1);
+					rOut.m_Samplers[i] = FUniquePtr<FGpuSampler>(pSampler);
+				}
+
+				// Transfer buffer (pure construction with no shared state)
+				{
+					FGpuTransferBufferDesc Desc;
+					Desc.m_Usage = FGpuTransferBufferUsage::UPLOAD;
+					Desc.m_Size = 256;
+					FGpuTransferBuffer* pTransfer = pContext->CreateTransferBuffer(Desc);
+					if (pTransfer == nullptr)
+						nFailures.fetch_add(1);
+					rOut.m_TransferBuffers[i] = FUniquePtr<FGpuTransferBuffer>(pTransfer);
+				}
+			}
+		});
+
+		const int NullResults = nFailures.load();
+		const int LoggedErrors = ErrorLogger.GetErrorCount();
+		const bool bPassed = NullResults == 0 && LoggedErrors == 0;
+
+		if (bPassed)
+			FLog::Info("[StressCreate] %s: created %d of each resource type across %d worker threads", pContext->GetClassName(), nResourcesPerType, ThreadPool.GetNumThreads());
+		else
+			FLog::Error("[StressCreate] %s: FAILED with %d null wrappers and %d logged errors", pContext->GetClassName(), NullResults, LoggedErrors);
+
+		return bPassed;
+	}
+
 	virtual void Finalize() override
 	{
 		LSuperClass::Finalize();
 
 		m_GpuThread.Terminate();
+
+		// Releasing the stress resources only enqueues deferred deletes on their contexts
+		// The real GPU object destruction runs later in FGpuContext::Destroy during window teardown
+		// which waits for GPU idle first, so release them before the windows while contexts still exist
+		m_StressResources.ClearAndDeallocate();
 		m_WindowInstances.ClearAndDeallocate();
 	}
 
@@ -280,6 +459,17 @@ public:
 		LSuperClass::Update(StepInfo);
 
 		m_Time = float32(StepInfo.GetElapsed().ToSeconds());
+
+		// In stress-create mode exit after a few frames so the queued uploads have been flushed
+		if (m_bStressCreateMode)
+		{
+			m_nStressFramesRemaining--;
+			if (m_nStressFramesRemaining <= 0)
+			{
+				Terminate(m_StressExitCode);
+				return;
+			}
+		}
 
 		// Update dynamic plasma textures
 		UpdatePlasmaTextures();
@@ -734,10 +924,14 @@ public:
 
 private:
 	FArray<LWindowInstance> m_WindowInstances;
+	FArray<LStressResourceSet> m_StressResources;
 	FSharedPtr<FFont> m_Font;
 	FGpuThread m_GpuThread;
 	uint32 m_CloseWindowBitmask = 0;
 	float32 m_Time = 0.0f;
+	bool m_bStressCreateMode = false;
+	int m_nStressFramesRemaining = 0;
+	int m_StressExitCode = 0;
 };
 
 int FMain(int nArgs, const char** ppArgs)
