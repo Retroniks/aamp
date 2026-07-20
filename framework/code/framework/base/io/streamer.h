@@ -8,6 +8,7 @@
 
 #include <framework/base/types/delegate.h>
 #include <framework/base/types/handle.h>
+#include <framework/base/types/uniqueptr.h>
 #include <framework/base/container/array.h>
 #include <framework/base/container/hashmap.h>
 #include <framework/base/concurrency/mutex.h>
@@ -89,6 +90,8 @@ public:
 
 	// Submit an async read of nBytes from the current stream position
 	FStreamHandle Request(FReader& rReader, fint nBytes, FStreamPriority Priority, const FStreamCallback& Callback, FStreamDispatch Dispatch);
+	// Submit an async read that takes ownership of a reader at its current stream position
+	FStreamHandle Request(FUniquePtr<FReader> Reader, fint nBytes, FStreamPriority Priority, const FStreamCallback& Callback, FStreamDispatch Dispatch);
 	// Submit an async partial read of nBytes at Offset
 	FStreamHandle Request(FReader& rReader, fint Offset, fint nBytes, FStreamPriority Priority, const FStreamCallback& Callback, FStreamDispatch Dispatch);
 	// Submit an async read of an entire file
@@ -106,6 +109,8 @@ public:
 	int GetRequestCount() const;
 	// Returns the number of outstanding requests at the given priority
 	int GetRequestCountForPriority(FStreamPriority Priority) const;
+	// Returns the streaming buffer capacity in bytes
+	size_t GetBufferSize() const { return m_pPool ? m_pPool->GetTotalSize() : 0; }
 
 private:
 	// Returns true if the streamer has been created

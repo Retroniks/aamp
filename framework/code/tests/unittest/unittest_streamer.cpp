@@ -122,6 +122,46 @@ static int FUnitTest_FStreamer_BasicRead()
 }
 
 // ----------------------------------------------------------------
+// Function:	FUnitTest_FStreamer_OwnedReader
+// Description:	Read an owned reader after the submitting scope exits
+// ----------------------------------------------------------------
+static int FUnitTest_FStreamer_OwnedReader()
+{
+	const char pContent[] = "Owned reader";
+	const fint ContentLen = fint(sizeof(pContent) - 1);
+	LTempFile TempFile(pContent, ContentLen);
+
+	FThreadPool Pool("StreamerTestPool", 2);
+	FStreamingBuffer StreamPool;
+	if (!StreamPool.Create(TestPoolSize))
+		return __LINE__;
+
+	FStreamer Streamer;
+	if (!Streamer.Create(Pool, StreamPool))
+		return __LINE__;
+
+	FUniquePtr<FReader> Reader(new FFileReader(TempFile.GetPath()));
+	if (!Reader->IsReady())
+		return __LINE__;
+
+	LCallbackReceiver Receiver;
+	const FStreamHandle Handle = Streamer.Request(FMove(Reader), ContentLen, FStreamPriority::NORMAL, Receiver.MakeCallback(), FStreamDispatch::MAIN_THREAD);
+	if (Handle.IsInvalid() || Reader.IsValid())
+		return __LINE__;
+
+	Streamer.Wait(Handle);
+	Streamer.DispatchCallbacks();
+	Streamer.Release(Handle);
+
+	if (Receiver.m_Status != FStreamStatus::COMPLETED || Receiver.m_Data.GetNum() != int(ContentLen))
+		return __LINE__;
+	if (memcmp(Receiver.m_Data.GetPtr(), pContent, size_t(ContentLen)) != 0)
+		return __LINE__;
+
+	return 0;
+}
+
+// ----------------------------------------------------------------
 // Function:	FUnitTest_FStreamer_InvalidPath
 // Description:	Requesting a nonexistent file returns an invalid handle without firing callback
 // ----------------------------------------------------------------
@@ -151,8 +191,8 @@ static int FUnitTest_FStreamer_InvalidPath()
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FStreamer_CancelPending
-// Description:	Cancel a request while it is waiting for pool memory.
-//				No callback must fire and the handle is immediately invalid.
+// Description:	Cancel a request while it is waiting for pool memory
+//				No callback must fire and the handle is immediately invalid
 // ----------------------------------------------------------------
 static int FUnitTest_FStreamer_CancelPending()
 {
@@ -550,6 +590,7 @@ static int FUnitTest_FStreamer_RequestCount()
 }
 
 F_UNITTEST_REGISTER("FStreamer", "BasicRead", FUnitTest_FStreamer_BasicRead);
+F_UNITTEST_REGISTER("FStreamer", "OwnedReader", FUnitTest_FStreamer_OwnedReader);
 F_UNITTEST_REGISTER("FStreamer", "InvalidPath", FUnitTest_FStreamer_InvalidPath);
 F_UNITTEST_REGISTER("FStreamer", "CancelPending", FUnitTest_FStreamer_CancelPending);
 F_UNITTEST_REGISTER("FStreamer", "MultipleRequests", FUnitTest_FStreamer_MultipleRequests);

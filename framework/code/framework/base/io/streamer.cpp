@@ -201,6 +201,39 @@ FStreamHandle FStreamer::Request(FReader& rReader, fint nBytes, FStreamPriority 
 
 // ----------------------------------------------------------------
 // Function:	Request
+// Description:	Submit an owned reader at its current stream position
+// ----------------------------------------------------------------
+FStreamHandle FStreamer::Request(FUniquePtr<FReader> Reader, fint nBytes, FStreamPriority Priority, const FStreamCallback& Callback, FStreamDispatch Dispatch)
+{
+	F_ASSERT_MSG(IsCreated(), "FStreamer must be created before submitting requests");
+	F_ASSERT_MSG(Reader.IsValid(), "Reader must be valid");
+	F_ASSERT_MSG(nBytes > 0, "nBytes must be greater than zero");
+
+	if (nBytes > fint(m_pPool->GetTotalSize()))
+	{
+		FLog::Error("FStreamer: request of %lld bytes exceeds pool size of %zu bytes", nBytes, m_pPool->GetTotalSize());
+		return FStreamHandle();
+	}
+
+	LRequest* const pRequest = new LRequest();
+	pRequest->m_pReader = Reader.Release();
+	pRequest->m_bOwnsReader = true;
+	pRequest->m_Offset = 0;
+	pRequest->m_nRequestedBytes = nBytes;
+	pRequest->m_JobPriority = ToJobPriority(Priority);
+	pRequest->m_Callback = Callback;
+	pRequest->m_Dispatch = Dispatch;
+
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+	pRequest->m_Id = m_NextId++;
+	m_Requests[pRequest->m_Id] = pRequest;
+	SubmitOrEnqueue(pRequest);
+
+	return FStreamHandle(pRequest->m_Id);
+}
+
+// ----------------------------------------------------------------
+// Function:	Request
 // Description:	Open and read an entire file into pool memory
 // ----------------------------------------------------------------
 FStreamHandle FStreamer::Request(const FString& Filepath, FStreamPriority Priority, const FStreamCallback& Callback, FStreamDispatch Dispatch)
@@ -332,8 +365,22 @@ void FStreamer::Release(FStreamHandle Handle)
 		return;
 
 	LRequest* const pRequest = *It;
+	if (!F_VERIFY(!pRequest->m_JobHandle.IsValid() || pRequest->m_Status.load() == FStreamStatus::COMPLETED || pRequest->m_Status.load() == FStreamStatus::FAILED))
+		return;
+
+	for (int i = 0; i < m_WaitingRequests.GetNum(); i++)
+	{
+		if (m_WaitingRequests[i] == pRequest)
+		{
+			m_WaitingRequests.RemoveAt(i);
+			break;
+		}
+	}
+
 	if (pRequest->m_pBuffer)
 		m_pPool->Free(pRequest->m_pBuffer);
+	if (pRequest->m_bOwnsReader)
+		delete pRequest->m_pReader;
 
 	delete pRequest;
 	m_Requests.Remove(It);
@@ -503,4 +550,3 @@ void FStreamer::ExecuteRequest(LRequest* pRequest)
 		m_PendingDispatch.PushBack({ Result, pRequest->m_Callback });
 	}
 }
-
