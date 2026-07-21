@@ -561,6 +561,46 @@ static int TestFBitmapTools_SampleBilinear_Repeat()
 	return 0;
 }
 
+// ----------------------------------------------------------------
+// Function:	TestFBitmapTools_AddAlphaOutline
+// Description:	An outline must only fill transparent pixels around the original alpha mask
+// ----------------------------------------------------------------
+static int TestFBitmapTools_AddAlphaOutline()
+{
+	FBitmap Bitmap;
+	Bitmap.Create(FBitmap::FMT_RGBA8, 5, 5);
+	Bitmap.ClearToColor(FColor32());
+
+	const FColor32 SourceColor(10, 20, 30, 255);
+	const FColor32 OutlineColor(1, 2, 3, 200);
+	Bitmap.SetPixel(2, 2, SourceColor);
+	FBitmapTools::AddAlphaOutline(Bitmap, OutlineColor, 1);
+
+	if (Bitmap.GetPixel(2, 2) != SourceColor)
+		return __LINE__;
+
+	for (int y = 1; y <= 3; y++)
+	{
+		for (int x = 1; x <= 3; x++)
+		{
+			if (x != 2 || y != 2)
+			{
+				if (Bitmap.GetPixel(x, y) != OutlineColor)
+					return __LINE__;
+			}
+		}
+	}
+
+	if (Bitmap.GetPixel(0, 0) != FColor32())
+		return __LINE__;
+
+	FBitmapTools::AddAlphaOutline(Bitmap, F_COLOR_WHITE, 0);
+	if (Bitmap.GetPixel(0, 0) != FColor32())
+		return __LINE__;
+
+	return 0;
+}
+
 F_UNITTEST_REGISTER("FBitmapTools", "ApplyFilter_Identity", TestFBitmapTools_ApplyFilter_Identity);
 F_UNITTEST_REGISTER("FBitmapTools", "ApplyFilter_Shift", TestFBitmapTools_ApplyFilter_Shift);
 F_UNITTEST_REGISTER("FBitmapTools", "ApplyFilter_UniformBoxBlur", TestFBitmapTools_ApplyFilter_UniformBoxBlur);
@@ -575,3 +615,4 @@ F_UNITTEST_REGISTER("FBitmapTools", "GenerateMipmap_TriangleKaiserSmoke", TestFB
 F_UNITTEST_REGISTER("FBitmapTools", "SampleBilinear_Formats", TestFBitmapTools_SampleBilinear_Formats);
 F_UNITTEST_REGISTER("FBitmapTools", "SampleBilinear_CheapLinear", TestFBitmapTools_SampleBilinear_CheapLinear);
 F_UNITTEST_REGISTER("FBitmapTools", "SampleBilinear_Repeat", TestFBitmapTools_SampleBilinear_Repeat);
+F_UNITTEST_REGISTER("FBitmapTools", "AddAlphaOutline", TestFBitmapTools_AddAlphaOutline);

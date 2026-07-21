@@ -394,6 +394,61 @@ void FBitmapTools::GenerateNormalMap(const FBitmap& Src, FBitmap& rDest, fp32 Sl
 }
 
 // ----------------------------------------------------------------
+// Function:	AddAlphaOutline
+// Description:	N/A
+// ----------------------------------------------------------------
+void FBitmapTools::AddAlphaOutline(FBitmap& rBitmap, const FColor32& Color, int Thickness)
+{
+	F_ASSERT(rBitmap.IsValid());
+	F_ASSERT(rBitmap.GetFormat() == FBitmap::FMT_RGBA8);
+
+	if (Thickness <= 0)
+		return;
+
+	const int Width = rBitmap.GetWidth();
+	const int Height = rBitmap.GetHeight();
+
+	FArray<uint8> Alpha;
+	Alpha.SetNum(Width * Height);
+
+	for (int y = 0; y < Height; y++)
+	{
+		for (int x = 0; x < Width; x++)
+			Alpha[y * Width + x] = rBitmap.GetPixel(x, y).GetAlphaI8();
+	}
+
+	for (int y = 0; y < Height; y++)
+	{
+		for (int x = 0; x < Width; x++)
+		{
+			if (Alpha[y * Width + x] != 0)
+				continue;
+
+			const int x0 = FMax(0, x - Thickness);
+			const int x1 = FMin(Width - 1, x + Thickness);
+			const int y0 = FMax(0, y - Thickness);
+			const int y1 = FMin(Height - 1, y + Thickness);
+			bool bOutline = false;
+
+			for (int sy = y0; sy <= y1 && !bOutline; sy++)
+			{
+				for (int sx = x0; sx <= x1; sx++)
+				{
+					if (Alpha[sy * Width + sx] != 0)
+					{
+						bOutline = true;
+						break;
+					}
+				}
+			}
+
+			if (bOutline)
+				rBitmap.SetPixel(x, y, Color);
+		}
+	}
+}
+
+// ----------------------------------------------------------------
 // Function:	ApplyFilter
 // Description:	N/A
 // ----------------------------------------------------------------

@@ -57,6 +57,8 @@ namespace FBitmapTools
 	void GenerateMipmap(const FBitmap& Src, FBitmap& rDest, int MipLevel, LMipFilter Filter);
 	// Generate normal map
 	void GenerateNormalMap(const FBitmap& Src, FBitmap& rDest, fp32 Slope = 255.0f);
+	// Add an outer outline around non-transparent pixels in an RGBA8 bitmap
+	void AddAlphaOutline(FBitmap& rBitmap, const FColor32& Color, int Thickness);
 
 	// Apply 3x3 kernel filter
 	void ApplyFilter(FBitmap& rBitmap, const LFilter& Filter);
