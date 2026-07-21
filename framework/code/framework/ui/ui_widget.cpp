@@ -190,14 +190,14 @@ void FWidget::Construct()
 {
 	SetStyle(FString(GetClassName()));
 }
-
+ 
 // ----------------------------------------------------------------
 // Function:	Setup
 // Description:	N/A
 // ----------------------------------------------------------------
 bool FWidget::Setup(const FPropertyMapStringKey& Properties)
 {
-	const char* ppFlagStrings[] = { nullptr };
+	const char* ppFlagStrings[] = { "update", "updateinfocus", "noclip", "nonewlayer", "saveusersettings", "hidden", nullptr };
 	Properties.ParseFlags("FLAGS", ppFlagStrings, m_Flags);
 
 	m_Name = Properties.ReturnPropertyValue<FString>("NAME", "");

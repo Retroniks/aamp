@@ -25,6 +25,8 @@ public:
 
 	// Setup combo box
 	virtual bool Setup(const FPropertyMapStringKey&) override;
+	// Saves the selected value
+	virtual void SaveUserSettings(FPropertyMapStringKey&) const override;
 	// Mouse click event
 	virtual bool OnMouseClick(const FInputState&, int Button) override;
 	// Paint combo box

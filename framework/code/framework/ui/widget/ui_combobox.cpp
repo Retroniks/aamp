@@ -52,6 +52,16 @@ bool FComboBox::Setup(const FPropertyMapStringKey& Properties)
 }
 
 // ----------------------------------------------------------------
+// Function:	SaveUserSettings
+// Description:	N/A
+// ----------------------------------------------------------------
+void FComboBox::SaveUserSettings(FPropertyMapStringKey& rSettings) const
+{
+	if (m_Values.IsValidIndex(m_iSelected))
+		rSettings.SetPropertyValue("SELECTED", m_iSelected);
+}
+
+// ----------------------------------------------------------------
 // Function:	OnMouseClick
 // Description:	N/A
 // ----------------------------------------------------------------
