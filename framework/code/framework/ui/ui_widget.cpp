@@ -197,7 +197,7 @@ void FWidget::Construct()
 // ----------------------------------------------------------------
 bool FWidget::Setup(const FPropertyMapStringKey& Properties)
 {
-	const char* ppFlagStrings[] = { "update", "updateinfocus", "noclip", "nonewlayer", "saveusersettings", "hidden", nullptr };
+	const char* ppFlagStrings[] = { "update", "updateinfocus", "noclip", "nonewlayer", "saveusersettings", "hidden", "disabled", nullptr };
 	Properties.ParseFlags("FLAGS", ppFlagStrings, m_Flags);
 
 	m_Name = Properties.ReturnPropertyValue<FString>("NAME", "");

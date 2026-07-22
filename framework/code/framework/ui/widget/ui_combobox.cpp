@@ -67,6 +67,9 @@ void FComboBox::SaveUserSettings(FPropertyMapStringKey& rSettings) const
 // ----------------------------------------------------------------
 bool FComboBox::OnMouseClick(const FInputState& InputState, int Button)
 {
+	if (GetFlags().IsSet(FLAG_DISABLED))
+		return false;
+
 	LSuperClass::OnMouseClick(InputState, Button);
 
 	const auto LayerLayout = FindParent<FLayerLayout>();
@@ -86,18 +89,25 @@ void FComboBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FC
 {
 	LSuperClass::Paint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
+	const bool bDisabled = GetFlags().IsSet(FLAG_DISABLED);
 	ivec2 TextOffset;
 
-	if (m_Menu && m_Menu->IsOpen())
+	if (bDisabled)
 	{
-		pStyleSheet->PaintBrush(pCanvas, "BUTTON.DOWN", Rect);
+		pStyleSheet->PaintBrush(pCanvas, "COMBOBOX.DISABLED", Rect);
+	}
+	else if (m_Menu && m_Menu->IsOpen())
+	{
+		pStyleSheet->PaintBrush(pCanvas, "COMBOBOX.DOWN", Rect);
 		TextOffset = ivec2(1, 1);
 	}
 	else
-		pStyleSheet->PaintBrush(pCanvas, "BUTTON.UP", Rect);
+	{
+		pStyleSheet->PaintBrush(pCanvas, "COMBOBOX.UP", Rect);
+	}
 
 	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
-	const FColor32& TextColor = GetTextColor(pStyleSheet);
+	const FColor32& TextColor = bDisabled ? pStyleSheet->GetColor("COMBOBOX.DISABLEDTEXT") : GetTextColor(pStyleSheet);
 
 	if (m_Values.IsValidIndex(m_iSelected))
 	{
@@ -105,7 +115,10 @@ void FComboBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FC
 		pCanvas->PaintText(TextRect.GetTranslated(TextOffset), m_Values[m_iSelected], pFont, TextColor, F_TEXTSTYLE_ALIGN_V_CENTER);
 	}
 
-	pStyleSheet->PaintBrush(pCanvas, "COMBOBOX.ARROW", Rect.GetTranslated(TextOffset));
+	if (bDisabled)
+		pStyleSheet->PaintBrush(pCanvas, "COMBOBOX.ARROW.DISABLED", Rect.GetTranslated(TextOffset));
+	else
+		pStyleSheet->PaintBrush(pCanvas, "COMBOBOX.ARROW", Rect.GetTranslated(TextOffset));
 }
 
 // ----------------------------------------------------------------
@@ -173,6 +186,8 @@ ivec2 FComboBox::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProce
 bool FComboBox::Event_SetValue(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
 	F_ASSERT(Event->GetSource()->IsClass<FMenuItemButton>());
+	if (GetFlags().IsSet(FLAG_DISABLED))
+		return true;
 
 	for (int iValue = 0; iValue < m_Values.GetNum(); iValue++)
 	{

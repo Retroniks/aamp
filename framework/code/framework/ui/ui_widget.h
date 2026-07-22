@@ -99,6 +99,7 @@ public:
 		FLAG_NO_NEW_LAYER			= F_BIT(3), // Paint on existing layer
 		FLAG_SAVE_USER_SETTINGS		= F_BIT(4),	// This widget saves state to user settings
 		FLAG_HIDDEN					= F_BIT(5),	// Widget is hidden and takes no space in the layout
+		FLAG_DISABLED				= F_BIT(6),	// Widget does not receive dispatched input
 	};
 
 	enum LPaintFlags

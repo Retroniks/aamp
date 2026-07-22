@@ -36,10 +36,15 @@ void FCheckBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FC
 {
 	LSuperClass::Paint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
+	const bool bDisabled = GetFlags().IsSet(FLAG_DISABLED);
 	const FStyleBrush* pBrush;
 
-	if (m_Status == STATUS_CHECKED)
+	if (m_Status == STATUS_CHECKED && bDisabled)
+		pBrush = &pStyleSheet->FindBrush("CHECKBOX.CHECKED.DISABLED");
+	else if (m_Status == STATUS_CHECKED)
 		pBrush = &pStyleSheet->FindBrush("CHECKBOX.CHECKED");
+	else if (bDisabled)
+		pBrush = &pStyleSheet->FindBrush("CHECKBOX.UNCHECKED.DISABLED");
 	else
 		pBrush = &pStyleSheet->FindBrush("CHECKBOX.UNCHECKED");
 
@@ -51,7 +56,8 @@ void FCheckBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FC
 	{
 		FCanvasRect TextRect = Rect;
 		TextRect.TranslateLeft(BrushRect.GetWidth() + CHECKBOX_TEXTSPACING);
-		pCanvas->PaintText(TextRect, m_Text, pStyleSheet->GetFont(GetStyle(pStyleSheet)), GetTextColor(pStyleSheet), F_TEXTSTYLE_ALIGN_V_CENTER);
+		const FColor32& TextColor = bDisabled ? pStyleSheet->GetColor("CHECKBOX.DISABLEDTEXT") : GetTextColor(pStyleSheet);
+		pCanvas->PaintText(TextRect, m_Text, pStyleSheet->GetFont(GetStyle(pStyleSheet)), TextColor, F_TEXTSTYLE_ALIGN_V_CENTER);
 	}
 }
 
@@ -100,6 +106,9 @@ void FCheckBox::SetStatus(LStatus Status)
 // ----------------------------------------------------------------
 bool FCheckBox::OnMouseClick(const FInputState&, int /*Button*/)
 {
+	if (GetFlags().IsSet(FLAG_DISABLED))
+		return false;
+
 	if (m_Status == STATUS_CHECKED)
 		SetStatus(STATUS_UNCHECKED);
 	else

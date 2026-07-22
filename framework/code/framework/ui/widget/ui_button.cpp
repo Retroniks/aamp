@@ -61,12 +61,15 @@ void FButton::Update(const FStepInfo&)
 void FButton::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int /*PaintFlags*/) const
 {
 	const FStyle& Style = GetStyle(pStyleSheet);
+	const bool bDisabled = GetFlags().IsSet(FLAG_DISABLED);
 
 	ivec2 ContentOffset(0, 0);
 
 	if (m_Type == TYPE_STANDARD || m_Type == TYPE_TOGGLE)
 	{
-		if (m_Status == STATUS_DOWN)
+		if (bDisabled)
+			pStyleSheet->PaintBrush(pCanvas, "BUTTON.DISABLED", Rect);
+		else if (m_Status == STATUS_DOWN)
 			pStyleSheet->PaintBrush(pCanvas, "BUTTON.DOWN", Rect);
 		else
 			pStyleSheet->PaintBrush(pCanvas, "BUTTON.UP", Rect);
@@ -76,19 +79,22 @@ void FButton::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCan
 	}
 	else if (m_Type == TYPE_TAB)
 	{
-		if (m_Status == STATUS_DOWN)
+		if (bDisabled && m_Status == STATUS_DOWN)
+			pStyleSheet->PaintBrush(pCanvas, "BUTTON.DISABLED", Rect);
+		else if (m_Status == STATUS_DOWN)
 			pStyleSheet->PaintBrush(pCanvas, "TAB.BUTTON", Rect);
 	}
 
 	// Hint flash
+	if (bDisabled == false)
 	{
-		const fp32 HintFlashTime = 0.5f;
+		const float32 HintFlashTime = 0.5f;
 		const FDuration FlashTime = FPlatform::GetTime() - m_FlashStartTime;
 
 		if (FlashTime < FDuration::FromSeconds(HintFlashTime))
 		{
-			const fp32 NormalizedTime = (fp32)FlashTime.ToSeconds() / HintFlashTime;
-			const fp32 HintAlpha = 1.0f - FMath::Sqrt(NormalizedTime);
+			const float32 NormalizedTime = float32(FlashTime.ToSeconds()) / HintFlashTime;
+			const float32 HintAlpha = 1.0f - FMath::Sqrt(NormalizedTime);
 			const FColor32 Color(1.0f, 1.0f, 1.0f, HintAlpha);
 
 			pStyleSheet->PaintBrush(pCanvas, "BUTTON.HINT", Rect, Color);
@@ -100,7 +106,7 @@ void FButton::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCan
 	if (m_Text.IsNonEmpty())
 	{
 		const FFont* pFont = pStyleSheet->GetFont(Style);
-		const FColor32& TextColor = GetTextColor(pStyleSheet);
+		const FColor32& TextColor = bDisabled ? pStyleSheet->GetColor("BUTTON.DISABLEDTEXT") : GetTextColor(pStyleSheet);
 
 		pCanvas->PaintText(Rect.GetTranslated(ContentOffset), m_Text, pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
 	}
@@ -115,6 +121,9 @@ void FButton::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCan
 // ----------------------------------------------------------------
 bool FButton::OnMouseClick(const FInputState&, int Button)
 {
+	if (GetFlags().IsSet(FLAG_DISABLED))
+		return false;
+
 	switch (m_Type)
 	{
 		case TYPE_STANDARD:
@@ -140,6 +149,9 @@ bool FButton::OnMouseClick(const FInputState&, int Button)
 // ----------------------------------------------------------------
 bool FButton::OnMouseRelease(const FInputState&, int Button)
 {
+	if (GetFlags().IsSet(FLAG_DISABLED))
+		return false;
+
 	switch (m_Type)
 	{
 	case TYPE_STANDARD:

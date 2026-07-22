@@ -232,7 +232,7 @@ void FUserInterface::Paint(FCanvas* pCanvas)
 		bool bCanDrop = true;
 
 		for (int i = 0; i < m_Drag.m_Widgets.GetNum(); i++)
-			bCanDrop &= HoveredWidget->OnDrop(m_Drag.m_Widgets[i], DropPosition, true);
+			bCanDrop &= !HoveredWidget->GetFlags().IsSet(FWidget::FLAG_DISABLED) && HoveredWidget->OnDrop(m_Drag.m_Widgets[i], DropPosition, true);
 
 		const FColor32& Color = m_pStyleSheet->GetColor(bCanDrop ? F_UI_COLOR_DROPTARGET_VALID : F_UI_COLOR_DROPTARGET_INVALID);
 		pCanvas->PaintRect(HoveredWidget->GetArranged().GetRect(), Color);
@@ -455,7 +455,7 @@ void FUserInterface::HandleSystemDropFile(const FPath& File)
 {
 	for (FSharedPtr<FWidget> Widget = m_HoveredWidget.Lock(); Widget; Widget = Widget->GetParent())
 	{
-		if (Widget->OnSystemDropFile(File))
+		if (!Widget->GetFlags().IsSet(FWidget::FLAG_DISABLED) && Widget->OnSystemDropFile(File))
 			break;
 	}
 }
@@ -468,7 +468,7 @@ void FUserInterface::HandleSystemDropText(const FString& Text)
 {
 	for (FSharedPtr<FWidget> Widget = m_HoveredWidget.Lock(); Widget; Widget = Widget->GetParent())
 	{
-		if (Widget->OnSystemDropText(Text))
+		if (!Widget->GetFlags().IsSet(FWidget::FLAG_DISABLED) && Widget->OnSystemDropText(Text))
 			break;
 	}
 }
@@ -770,7 +770,7 @@ void FUserInterface::HandleMouseMove(const FInputState& InputState)
 {
 	for (FSharedPtr<FWidget> Widget = m_HoveredWidget.Lock(); Widget; Widget = Widget->GetParent())
 	{
-		if (Widget->OnMouseMove(InputState))
+		if (!Widget->GetFlags().IsSet(FWidget::FLAG_DISABLED) && Widget->OnMouseMove(InputState))
 			break;
 	}
 }
@@ -783,7 +783,7 @@ void FUserInterface::HandleMouseWheel(const FInputState& InputState, int Value)
 {
 	for (FSharedPtr<FWidget> Widget = m_HoveredWidget.Lock(); Widget; Widget = Widget->GetParent())
 	{
-		if (Widget->OnMouseWheel(InputState, Value))
+		if (!Widget->GetFlags().IsSet(FWidget::FLAG_DISABLED) && Widget->OnMouseWheel(InputState, Value))
 			break;
 	}
 }
@@ -797,11 +797,12 @@ void FUserInterface::HandleMouseClick(const FInputState& InputState, int Button)
 	FSharedPtr<FWidget> HoveredWidget = m_HoveredWidget.Lock();
 	if (HoveredWidget)
 	{
-		SetFocusedWidget(HoveredWidget);
+		if (!HoveredWidget->GetFlags().IsSet(FWidget::FLAG_DISABLED))
+			SetFocusedWidget(HoveredWidget);
 
 		for (FSharedPtr<FWidget> Widget = m_HoveredWidget.Lock(); Widget; Widget = Widget->GetParent())
 		{
-			if (Widget->OnMouseClick(InputState, Button))
+			if (!Widget->GetFlags().IsSet(FWidget::FLAG_DISABLED) && Widget->OnMouseClick(InputState, Button))
 				break;
 		}
 	}
@@ -820,11 +821,12 @@ void FUserInterface::HandleMouseDbClick(const FInputState& InputState, int Butto
 	FSharedPtr<FWidget> HoveredWidget = m_HoveredWidget.Lock();
 	if (HoveredWidget)
 	{
-		SetFocusedWidget(HoveredWidget);
+		if (!HoveredWidget->GetFlags().IsSet(FWidget::FLAG_DISABLED))
+			SetFocusedWidget(HoveredWidget);
 
 		for (FSharedPtr<FWidget> Widget = m_HoveredWidget.Lock(); Widget; Widget = Widget->GetParent())
 		{
-			if (Widget->OnMouseDoubleClick(InputState, Button))
+			if (!Widget->GetFlags().IsSet(FWidget::FLAG_DISABLED) && Widget->OnMouseDoubleClick(InputState, Button))
 				break;
 		}
 	}
@@ -840,7 +842,7 @@ void FUserInterface::HandleMouseRelease(const FInputState& InputState, int Butto
 
 	for (FSharedPtr<FWidget> Widget = m_HoveredWidget.Lock(); Widget; Widget = Widget->GetParent())
 	{
-		if (Widget->OnMouseRelease(InputState, Button))
+		if (!Widget->GetFlags().IsSet(FWidget::FLAG_DISABLED) && Widget->OnMouseRelease(InputState, Button))
 			break;
 	}
 }
@@ -863,7 +865,8 @@ void FUserInterface::HandleMouseEnterAndLeave(const FInputState& InputState, con
 	Widget = NewHoveredWidget;
 	while (Widget && (!OldHoveredWidget || !OldHoveredWidget->FindParent(Widget)))
 	{
-		Widget->OnMouseEnter(InputState);
+		if (!Widget->GetFlags().IsSet(FWidget::FLAG_DISABLED))
+			Widget->OnMouseEnter(InputState);
 		Widget = Widget->GetParent();
 	}
 }
@@ -876,7 +879,7 @@ void FUserInterface::HandleKeyboardType(const FInputState& InputState, const FIn
 {
 	for (FSharedPtr<FWidget> Widget = m_FocusedWidget.Lock(); Widget; Widget = Widget->GetParent())
 	{
-		if (Widget->OnKeyboardType(InputState, InputEvent, TypedText))
+		if (!Widget->GetFlags().IsSet(FWidget::FLAG_DISABLED) && Widget->OnKeyboardType(InputState, InputEvent, TypedText))
 			break;
 	}
 }
@@ -892,7 +895,7 @@ void FUserInterface::HandleKeyboardScanCode(const FInputState& InputState, const
 
 	for (FSharedPtr<FWidget> Widget = m_FocusedWidget.Lock(); Widget; Widget = Widget->GetParent())
 	{
-		if (Widget->OnKeyboardScanCode(InputState, InputEvent, ScanCodeEvent))
+		if (!Widget->GetFlags().IsSet(FWidget::FLAG_DISABLED) && Widget->OnKeyboardScanCode(InputState, InputEvent, ScanCodeEvent))
 			break;
 	}
 }
@@ -918,6 +921,9 @@ void FUserInterface::HandleDrag(const FInputState& InputState, FStyleSheet* pSty
 			// Call OnDrag starting from the widget that was clicked, not the current hovered widget
 			for (FSharedPtr<FWidget> Widget = m_Drag.m_StartWidget.Lock(); Widget; Widget = Widget->GetParent())
 			{
+				if (Widget->GetFlags().IsSet(FWidget::FLAG_DISABLED))
+					continue;
+
 				m_Drag.m_Widgets = Widget->OnDrag();
 				if (m_Drag.m_Widgets.IsNonEmpty())
 				{
@@ -941,7 +947,7 @@ void FUserInterface::HandleDrag(const FInputState& InputState, FStyleSheet* pSty
 		// Dragging
 		for (FSharedPtr<FWidget> Widget = m_HoveredWidget.Lock(); Widget; Widget = Widget->GetParent())
 		{
-			if (Widget->OnDragOver(InputState))
+			if (!Widget->GetFlags().IsSet(FWidget::FLAG_DISABLED) && Widget->OnDragOver(InputState))
 				break;
 		}
 	}
@@ -963,7 +969,8 @@ void FUserInterface::HandleDrop()
 
 			// Drop
 			const ivec2 DropPosition = HoveredWidget->GetArranged().GetLocalPosition(m_MousePosition);
-			HoveredWidget->OnDrop(m_Drag.m_Widgets[i], DropPosition, false);
+			if (!HoveredWidget->GetFlags().IsSet(FWidget::FLAG_DISABLED))
+				HoveredWidget->OnDrop(m_Drag.m_Widgets[i], DropPosition, false);
 		}
 	}
 
