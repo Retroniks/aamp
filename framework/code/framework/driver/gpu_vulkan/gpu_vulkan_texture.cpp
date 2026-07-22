@@ -264,6 +264,7 @@ void FGpuTexture_Vulkan::FlushUploads(VkCommandBuffer CommandBuffer)
 	for (int iUpload = 0; iUpload < m_nPendingUploads; iUpload++)
 	{
 		LPendingUpload& rUpload = m_aPendingUploads[iUpload];
+		F_ASSERT(rUpload.m_StagingBuffer != VK_NULL_HANDLE);
 
 		VkBufferImageCopy CopyRegion{};
 		CopyRegion.bufferOffset = 0;

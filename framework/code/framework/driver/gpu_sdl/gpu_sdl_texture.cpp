@@ -208,6 +208,7 @@ void FGpuTexture_SDL::FlushUpload(SDL_GPUCopyPass* pCopyPass)
 	for (int i = 0; i < m_nPendingUploads; i++)
 	{
 		const LPendingUpload& rUpload = m_aPendingUploads[i];
+		F_ASSERT(rUpload.m_pTransferBuffer != nullptr);
 		const int MipLevel = rUpload.m_MipLevel;
 		const int MipWidth = GetMipWidth(MipLevel);
 		const int MipHeight = GetMipHeight(MipLevel);

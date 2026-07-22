@@ -142,13 +142,13 @@ public:
 	// Wait for all pending GPU work to complete
 	virtual void WaitForGpuIdle() pure;
 
-	// Allocates and creates a new buffer resource
+	// Allocates and creates a new buffer resource (thread-safe)
 	virtual FGpuBuffer* CreateBuffer(const FGpuBufferDesc&) pure;
-	// Allocates and creates a new transfer buffer resource
+	// Allocates and creates a new transfer buffer resource (thread-safe)
 	virtual FGpuTransferBuffer* CreateTransferBuffer(const FGpuTransferBufferDesc&) pure;
-	// Creates a texture resource from a descriptor
+	// Creates a texture resource from a descriptor (thread-safe)
 	virtual FGpuTexture* CreateTexture(const FGpuTextureDesc&) pure;
-	// Creates a sampler object from a descriptor
+	// Creates a sampler object from a descriptor (thread-safe)
 	virtual FGpuSampler* CreateSampler(const FGpuSamplerDesc&) pure;
 
 	// Delete a resource after it is no longer in use

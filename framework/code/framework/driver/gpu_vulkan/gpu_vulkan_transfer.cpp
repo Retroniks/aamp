@@ -85,9 +85,11 @@ void FGpuTransferManager_Vulkan::UploadTextureData(FGpuTexture* pDest, const voi
 {
 	FGpuTexture_Vulkan* pTextureVulkan = static_cast<FGpuTexture_Vulkan*>(pDest);
 	const int BytesPerPixel = FGpuTexture::GetFormatBytesPerPixel(pDest->GetFormat());
+
+	// Serialize against FlushQueuedUploads which reads this texture's pending-upload state on the GPU thread
+	FCriticalSectionScope<FMutex> Lock(m_Mutex);
 	pTextureVulkan->StageUpload(pData, BytesPerPixel, MipLevel, Layer, 1);
 
-	FCriticalSectionScope<FMutex> Lock(m_Mutex);
 	RegisterPendingTexture(pTextureVulkan);
 }
 
@@ -168,12 +170,15 @@ void FGpuTransferManager_Vulkan::UploadTextureSubData(FGpuTexture* pDest, const 
 // ----------------------------------------------------------------
 void FGpuTransferManager_Vulkan::RegisterPendingTexture(FGpuTexture_Vulkan* pTexture)
 {
+	FCriticalSectionScope<FMutex> Lock(m_Mutex);
+
 	// Avoid double-registration
 	for (int iTexture = 0; iTexture < m_PendingTextureUploads.GetNum(); iTexture++)
 	{
 		if (m_PendingTextureUploads[iTexture] == pTexture)
 			return;
 	}
+
 	m_PendingTextureUploads.PushBack(pTexture);
 }
 
