@@ -339,6 +339,7 @@ void AModulePlayerGUIApp::Render(FWindow* pWindow, const FStepInfo& StepInfo)
 		m_RenderContext->RenderGeometry(0, 200, pAttrib, m_RenderUtil->GetUnitQuadGeometry());
 	}
 	m_RenderContext->EndRender(0);
+	m_RenderContext->EndFrame(0);
 
 #if	defined AAMP_USE_GPU_THREAD
 	m_RenderContext->SubmitPass(0, m_GpuThread);
