@@ -5,6 +5,8 @@
 {
 	"TextDefault":			vec4 "240, 240, 240, 255",
 	"TextInfoKey":			vec4 "128, 128, 128, 255",
+	"Button.DisabledText":	vec4 "120, 120, 120, 255",
+	"ComboBox.DisabledText":	vec4 "120, 120, 120, 255",
 
 	"Selection":			vec4 "64, 128, 255, 96",
 	"SelectionInactive":	vec4 "255, 255, 255, 64",
@@ -47,6 +49,12 @@
 "Styles":
 {
 	join: file "framework_styles.uistyle",
+
+	"FPropertyWidget.Key.Changed":
+	{
+		join: "FPropertyWidget.Key",
+		"Font": "Default" // "Italic"
+	},
 
 	//
 	// Mainframe components
@@ -323,6 +331,13 @@
 		"Type": "slice",
 		"Margin": int "4"
 	},
+	"Button.Disabled":
+	{
+		"Bitmap": "texture/button_up.png",
+		"Type": "slice",
+		"Margin": int "4",
+		"Color": vec4 "128, 128, 128, 255"
+	},
 	"Button.Hint":
 	{
 		"Bitmap": "texture/button_hint.png",
@@ -427,12 +442,29 @@
 	},
 
 	// Combobox
+	"ComboBox.Up":
+	{
+		join: "Button.Up"
+	},
+	"ComboBox.Down":
+	{
+		join: "Button.Down"
+	},
 	"ComboBox.Arrow":
 	{
 		"Bitmap": "texture/combobox_arrow.png",
 		"Type": "image",
 		"HorizontalAlignment": "right",
 		"VerticalAlignment": "center"
+	},
+	"ComboBox.Disabled":
+	{
+		join: "Button.Disabled"
+	},
+	"ComboBox.Arrow.Disabled":
+	{
+		join: "ComboBox.Arrow",
+		"Color": vec4 "128, 128, 128, 255"
 	},
 
 	// PropertyWidget

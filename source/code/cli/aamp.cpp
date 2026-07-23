@@ -13,8 +13,8 @@
 #include <framework/base/container/path.h>
 #include <framework/base/container/uniquearray.h>
 #include <framework/base/concurrency/thread.h>
-#include <framework/app/commandline.h>
-#include <framework/app/consoleapplication.h>
+#include <framework/base/text/commandline.h>
+#include <framework/consoleapp/consoleapplication.h>
 #include <framework/audio/base/audiodrv.h>
 #include <framework/audio/base/mixer/mixer.h>
 #include <framework/audio/dsp/dsp_limiter.h>
@@ -45,7 +45,7 @@ enum
 	SWITCH_NO_COLORS,
 };
 
-const FCommandLine::LSwitchDeclaration g_aSwitchDecls[] =
+const FCommandLineSwitchDef g_aSwitchDecls[] =
 {
 	{ 's',	"shuffle",			"Shuffle playlist", 0 },
 	{ 'r',	"recursive",		"Collect files recursively", 0 },
@@ -53,15 +53,9 @@ const FCommandLine::LSwitchDeclaration g_aSwitchDecls[] =
 	{ 0,	"mono",				"Force mono mixing", 0 },
 	{ 0,	"load-starred",		"Load starred songs", 0 },
 	{ 0,	"load-playlist",	"Load songs from text file", 0 },
-	{ 0,	"regression-test",	"", FCommandLine::SWITCHFLAG_HIDDEN },
-	{ 0,	"load-test",		"", FCommandLine::SWITCHFLAG_HIDDEN },
+	{ 0,	"regression-test",	"", FCommandLineSwitchDef::HIDDEN },
+	{ 0,	"load-test",		"", FCommandLineSwitchDef::HIDDEN },
 	{ 0,	"no-colors",		"Disable colored output", 0 },
-};
-
-const FCommandLine::LDeclaration g_CommandLineDecl =
-{
-	nullptr, 0,
-	g_aSwitchDecls, F_ARRAY_LENGTH(g_aSwitchDecls)
 };
 
 inline void print(const char Char) { fputc(Char, stdout); }
@@ -144,7 +138,7 @@ int AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
 		return 1;
 	}
 
-	const bool bParseSuccessful = m_CommandLine.Parse(nArgs, ppArgs, g_CommandLineDecl);
+	const bool bParseSuccessful = m_CommandLine.Parse(nArgs, ppArgs, g_aSwitchDecls);
 	const bool bLoadStarred = m_CommandLine.GetSwitch(SWITCH_LOAD_STARRED);
 	const bool bLoadPlaylist = m_CommandLine.GetSwitch(SWITCH_LOAD_PLAYLIST);
 	const bool bColoredOutput = m_CommandLine.GetSwitch(SWITCH_NO_COLORS) == false;
@@ -1017,7 +1011,7 @@ int AMoudlePlayerApp::RunRegressionTests()
 		else
 			Log = LoadLog.GetLog();
 
-		if (!FFileSystem::FileExist(LogFilename) || FFileSystem::FileTime(Filename, FFileSystem::LTime::MODIFIED) > FFileSystem::FileTime(LogFilename, FFileSystem::LTime::MODIFIED))
+		if (!FFileSystem::FileExists(LogFilename) || FFileSystem::GetFileTime(Filename, FFileSystem::LTime::MODIFIED) > FFileSystem::GetFileTime(LogFilename, FFileSystem::LTime::MODIFIED))
 		{
 			// Generate new log file
 			FBlockFileWriter LogFile(LogFilename);
@@ -1039,7 +1033,7 @@ int AMoudlePlayerApp::RunRegressionTests()
 
 			if (Log == OldLog)
 			{
-				FFileSystem::FileDelete(FailLogFilename);
+				FFileSystem::DeleteFile(FailLogFilename);
 
 				SetCursorColor(FAnsiColor::GREEN);
 				FLog::Print("PASS");
@@ -1152,6 +1146,9 @@ int AMoudlePlayerApp::RunLoadTests()
 // ----------------------------------------------------------------
 int FMain(int nArgs, const char** ppArgs)
 {
+	if (!AMountSave())
+		return 1;
+
 	static AMoudlePlayerApp ModulePlayer;
 	return ModulePlayer.Main(nArgs, ppArgs);
 }

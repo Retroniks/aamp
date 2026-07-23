@@ -1,12 +1,13 @@
 Unit:Using("../common")
-Unit:Using("../../../framework/driver/base_std")
-Unit:Using("../../../framework/driver/audio_miniaudio")
-Unit:Using("../../../framework/driver/consoleapp_win")
-Unit:Using("../../../framework/driver/consoleapp_posix")
+Unit:Using("../../../framework/code/framework/driver/base_std")
+Unit:Using("../../../framework/code/framework/driver/audio_miniaudio")
+Unit:Using("../../../framework/code/framework/driver/consoleapp_win")
+Unit:Using("../../../framework/code/framework/driver/consoleapp_posix")
 
 function Unit:Init()
 	self.executable = true
 	self.target_name = "aamp-cli"
+	self.subsystem = "console"
 	self.working_directory = "../../../"
 	--self.post_copy = { "exe/" }
 end

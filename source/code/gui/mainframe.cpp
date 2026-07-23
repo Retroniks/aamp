@@ -366,7 +366,8 @@ void AMainFrame::UpdateApp()
 			{
 				F_ASSERT(State.GetOrder() < nOrders);
 
-				const float32 Position = State.GetPosition();
+				// Replace with FModuleState::GetPosition() when the pending framework implementation is validated
+				const float32 Position = (float32(State.GetOrder()) + float32(State.GetRow()) / float32(nRows)) / float32(nOrders);
 				m_PositionWidget->SetValue(Position, false);
 			}
 		}
@@ -505,7 +506,7 @@ void AMainFrame::RefreshSongWidgets()
 	m_DetailsWidget->ClearList();
 	m_InstrumentsWidget->ClearList();
 
-	FString DateString = FFileSystem::FileTimeLocal(m_LastSongPath, FFileSystem::LTime::MODIFIED);
+	FString DateString = FFileSystem::GetLocalFileTime(m_LastSongPath, FFileSystem::LTime::MODIFIED);
 	if (DateString.IsEmpty())
 		DateString = "N/A";
 

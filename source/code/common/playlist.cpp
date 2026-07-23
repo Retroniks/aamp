@@ -9,6 +9,7 @@
 #include <framework/base/io/filestream.h>
 #include <framework/base/io/archive.h>
 #include <framework/base/io/streamutil.h>
+#include <framework/base/io/virtualfilesystem.h>
 #include <framework/base/platform/filesystem.h>
 #include "playlist.h"
 #include "common.h"
@@ -59,16 +60,21 @@ static bool IsSupportedFormat(const FPath& Path, bool bIncludeArchive)
 // Class:		AModuleCollector
 // Description:	N/A
 // ----------------------------------------------------------------
-class AModuleCollector : public FFileCollector
+class AModuleCollector : public FFileSystemWalker
 {
 public:
-	AModuleCollector() : FFileCollector(512) { }
+	AModuleCollector() { m_Files.Reserve(512); }
 
 	void OnWalkFile(const FPath& BasePath, const FPath& FilePath) override
 	{
 		if (IsSupportedFormat(FilePath, true))
-			FFileCollector::OnWalkFile(BasePath, FilePath);
+			m_Files.PushBack(BasePath + FilePath);
 	}
+
+	const FArray<FPath>& GetFiles() const { return m_Files; }
+
+private:
+	FArray<FPath> m_Files;
 };
 
 // ----------------------------------------------------------------
@@ -77,7 +83,7 @@ public:
 // ----------------------------------------------------------------
 APlaylist::APlaylist() : m_iPlayingSong(-1), m_iSelectedOrder(-1), m_nFilterLevels(0)
 {
-	m_WorkingDirectory = FPath::ConstructDirectory(FFileSystem::DirectoryGetCurrent());
+	m_WorkingDirectory = FPath::ConstructDirectory(FFileSystem::GetCurrentDirectory());
 
 	ReadStarredSongs();
 }
@@ -188,7 +194,7 @@ void APlaylist::LoadPattern(const FString& Filter, bool bRecursive)
 	const FPath Path = FPath::ConstructFilename(Filter);
 
 	AModuleCollector ModuleCollector;
-	ModuleCollector.Collect(Path.GetDirectories(), Path.GetFilename(), bRecursive, true);
+	FFileSystem::Walk(Path.GetDirectories(), Path.GetFilename(), bRecursive, ModuleCollector);
 
 	Load(ModuleCollector.GetFiles());
 }
@@ -492,7 +498,7 @@ void APlaylist::WriteStarredSongs()
 		}
 	}
 	else
-		FFileSystem::FileDelete(AAMP_PLAYLIST_STARRED);
+		FVirtualFileSystem::DeleteFile(AAMP_PLAYLIST_STARRED);
 }
 
 // ----------------------------------------------------------------

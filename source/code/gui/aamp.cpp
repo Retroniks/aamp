@@ -7,7 +7,7 @@
 #include <framework/base/container/propertyutil.h>
 #include <framework/base/container/serialize.h>
 #include <framework/base/io/filestream.h>
-#include <framework/app/commandline.h>
+#include <framework/base/text/commandline.h>
 #include <framework/ui/classlink.h>
 #include <framework/ui/widget/ui_menu.h>
 #include <framework/ui/widget/ui_propertygrid.h>
@@ -50,15 +50,9 @@ enum
 	SWITCH_BASEPATH,
 };
 
-const FCommandLine::LSwitchDeclaration g_aSwitchDecls[] =
+const FCommandLineSwitchDef g_aSwitchDecls[] =
 {
-	{ 0, "basepath", "Set base path", FCommandLine::SWITCHFLAG_REQUIRE_VALUE }
-};
-
-const FCommandLine::LDeclaration g_CommandLineDecl =
-{
-	nullptr, 0,
-	g_aSwitchDecls, F_ARRAY_LENGTH(g_aSwitchDecls)
+	{ 0, "basepath", "Set base path", FCommandLineSwitchDef::REQUIRE_VALUE }
 };
 
 // Audio drivers
@@ -100,7 +94,7 @@ int AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Opt
 	FPath BasePath;
 	FCommandLine CommandLine;
 
-	if (CommandLine.Parse(nArgs, ppArgs, g_CommandLineDecl))
+	if (CommandLine.Parse(nArgs, ppArgs, g_aSwitchDecls))
 	{
 		FString BasePathString;
 		if (CommandLine.GetSwitch(SWITCH_BASEPATH, &BasePathString))
@@ -114,7 +108,6 @@ int AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Opt
 
 	FVirtualFileSystem::Mount("", BasePath, false);
 	FVirtualFileSystem::MountArchive("", FPath::ConstructFilename("aamp.dat"));
-	FVirtualFileSystem::MountSave("", "aamp");
 
 	// Read preferences file
 	if (!ReadPreferencesFile())
@@ -161,7 +154,7 @@ int AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Opt
 
 	FGpuShaderCompiler ShaderCompiler;
 	FArray<FGpuShaderBinary> Shaders;
-	if (!ShaderCompiler.CompileDirectory("shader/", { FGpuShaderFormat::OPENGL, FGpuShaderFormat::SPIR_V }, Shaders))
+	if (!ShaderCompiler.CompileDirectory("shader/", "*.fshader", { FGpuShaderFormat::OPENGL, FGpuShaderFormat::SPIR_V }, Shaders))
 		return 1;
 
 	m_MainWindow->SetCallbacks(this);
@@ -304,7 +297,7 @@ void AModulePlayerGUIApp::Render(FWindow* pWindow, const FStepInfo& StepInfo)
 	Viewport.SetOrthographicProjection();
 
 	// Update UI
-	m_UserInterface->UpdateAndPaint(this, m_Canvas.GetPtr(), Viewport.GetRect(), GetInputState(), StepInfo);
+	m_UserInterface->UpdateAndPaint(this, pWindow, m_Canvas.GetPtr(), Viewport.GetRect(), GetInputState(), StepInfo);
 
 	// Sync with previous frame
 #if defined AAMP_USE_GPU_THREAD
@@ -509,6 +502,9 @@ bool AModulePlayerGUIApp::ReadPreferencesFile()
 		return false;
 
 	// Read preferences
+	if (!FVirtualFileSystem::FileExists(AAMP_PREFERENCES_FILE))
+		return true;
+
 	return FPropertyUtil::ParseText(AAMP_PREFERENCES_FILE, m_Preferences);
 }
 
@@ -578,7 +574,7 @@ bool AModulePlayerGUIApp::VerifyPreferences()
 // ----------------------------------------------------------------
 void AModulePlayerGUIApp::SavePreferences()
 {
-	if (!FFileSystem::FileExist(AAMP_PREFERENCES_FILE))
+	if (!FVirtualFileSystem::FileExists(AAMP_PREFERENCES_FILE))
 		m_MainFrame->InvokeEvent("MainFrame:OnPreferencesCreated");
 
 	FPropertyUtil::WriteText(AAMP_PREFERENCES_FILE, m_Preferences);
@@ -771,7 +767,7 @@ void AModulePlayerGUIApp::UpdateAutoVolume(const FStepInfo& StepInfo)
 		const auto bAutoVolume = m_Preferences.ReturnPropertyValue<bool>("AUTOVOLUME");
 		if (bAutoVolume)
 		{
-			const float32 DeltaTime = StepInfo.GetDeltaTime();
+			const float32 DeltaTime = StepInfo.GetDeltaTime32();
 			const float32 LimiterReleaseTime = m_Limiter->GetReleaseTime();
 			const float32 LimiterGainReductionDB = FAudioUtil::ConvertLinear2dB(LimiterGainReduction);
 			const float32 VolumeDB = FAudioUtil::ConvertLinear2dB(FMath::Square(m_Volume));
@@ -836,7 +832,7 @@ void AModulePlayerGUIApp::StopAndSavePipelineRecord()
 // ----------------------------------------------------------------
 void AModulePlayerGUIApp::LoadLayouts()
 {
-	const auto Files = FVirtualFileSystem::Collect("layout/persistent/*.ui");
+	const auto Files = FVirtualFileSystem::CollectFiles("layout/persistent/*.ui");
 	for (const auto& File : Files)
 		F_VERIFY(m_UserInterface->LoadLayout(File));
 }
@@ -847,7 +843,7 @@ void AModulePlayerGUIApp::LoadLayouts()
 // ----------------------------------------------------------------
 bool AModulePlayerGUIApp::LoadBitmap(const FString& Filename, FBitmap& rBitmap)
 {
-	FUniquePtr<FReader> Reader = FVirtualFileSystem::Open(Filename);
+	FUniquePtr<FReader> Reader = FVirtualFileSystem::OpenRead(Filename);
 	if (Reader)
 		return rBitmap.Read(Reader);
 
@@ -861,7 +857,7 @@ bool AModulePlayerGUIApp::LoadBitmap(const FString& Filename, FBitmap& rBitmap)
 FSharedPtr<const FTypeFace> AModulePlayerGUIApp::LoadTypeFace(const FString& Name)
 {
 	FSharedPtr<FTypeFace> TypeFace = FClassFactory::Create<FTypeFace>();
-	FUniquePtr<FReader> Reader = FVirtualFileSystem::Open(Name);
+	FUniquePtr<FReader> Reader = FVirtualFileSystem::OpenRead(Name);
 	if (Reader && TypeFace->Load(Reader))
 		return TypeFace;
 
@@ -915,5 +911,8 @@ AModulePlayerGUIApp& AModulePlayerGUIApp::GetInstance()
 // ----------------------------------------------------------------
 int FMain(int nArgs, const char** ppArgs)
 {
+	if (!AMountSave())
+		return 1;
+
 	return AModulePlayerGUIApp::GetInstance().Main(nArgs, ppArgs);
 }
