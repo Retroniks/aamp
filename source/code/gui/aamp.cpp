@@ -40,9 +40,9 @@
 
 #define AAMP_USE_GPU_THREAD
 
-const FPath AAMP_PREFERENCES_FILE = AGetUserProfileDirectory() + FPath::ConstructFilename("preferences.upf");
-const FPath AAMP_UI_SETTINGS_FILE = AGetUserProfileDirectory() + FPath::ConstructFilename("layout.upf");
-const FPath AAMP_PIPELINE_CACHE_FILE = AGetUserProfileDirectory() + FPath::ConstructFilename("pipelines.bin");
+const FPath AAMP_PREFERENCES_FILE = FPath::ConstructFilename("save:/preferences.upf");
+const FPath AAMP_UI_SETTINGS_FILE = FPath::ConstructFilename("save:/layout.upf");
+const FPath AAMP_PIPELINE_CACHE_FILE = FPath::ConstructFilename("save:/pipelines.bin");
 
 // Switches
 enum
@@ -92,7 +92,7 @@ const FStaticString g_aGpuDrivers[] = {
 int AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Options)
 {
 	// Allow mouse click events when focus clicking window
-	Options.m_InputInstallFlags |= F_INPUT_FLAG_FOCUS_CLICKTHROUGH;
+	Options.m_InputInstallFlags |= F_INPUT_INSTALL_FLAG_FOCUS_CLICKTHROUGH;
 
 	if (const int ReturnCode = LSuperClass::Initialize(nArgs, ppArgs, Options))
 		return ReturnCode;
@@ -112,8 +112,9 @@ int AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Opt
 		return 1;
 	}
 
-	g_LayeredFileSystem.AddPath(BasePath);
-	g_LayeredFileSystem.AddArchive(FPath::ConstructFilename("aamp.dat"));
+	FVirtualFileSystem::Mount("", BasePath, false);
+	FVirtualFileSystem::MountArchive("", FPath::ConstructFilename("aamp.dat"));
+	FVirtualFileSystem::MountSave("", "aamp");
 
 	// Read preferences file
 	if (!ReadPreferencesFile())
@@ -196,8 +197,9 @@ int AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Opt
 		if (!LoadPropertyMap("layout/main.ui", MainFrameLayout))
 			return 1;
 
-		m_Canvas.Reset(new FGpuCanvas(pGpuContext, 256));
+		m_Canvas.Reset(new FCanvas(pGpuContext, 256));
 		m_UserInterface.Reset(new FUserInterface);
+		m_UserInterface->Initialize(m_StyleSheet, &m_Canvas->GetTextProcessor());
 
 		LoadUserLayout();
 
@@ -227,6 +229,9 @@ int AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Opt
 
 	// Apply preferences
 	ApplyPreferences();
+
+	// Show window
+	m_MainWindow->Show();
 
 	return 0;
 }
@@ -299,7 +304,7 @@ void AModulePlayerGUIApp::Render(FWindow* pWindow, const FStepInfo& StepInfo)
 	Viewport.SetOrthographicProjection();
 
 	// Update UI
-	m_UserInterface->UpdateAndPaint(m_StyleSheet.GetPtr(), m_Canvas.GetPtr(), Viewport.GetRect(), GetInputState(), StepInfo);
+	m_UserInterface->UpdateAndPaint(this, m_Canvas.GetPtr(), Viewport.GetRect(), GetInputState(), StepInfo);
 
 	// Sync with previous frame
 #if defined AAMP_USE_GPU_THREAD
@@ -347,14 +352,6 @@ void AModulePlayerGUIApp::Render(FWindow* pWindow, const FStepInfo& StepInfo)
 #else
 	m_RenderContext->SubmitPass(0);
 #endif
-
-	// Show window after first page flip
-	static bool bFirstRender = true;
-	if (bFirstRender)
-	{
-		bFirstRender = false;
-		m_MainWindow->Show();
-	}
 }
 
 // ----------------------------------------------------------------
@@ -797,14 +794,14 @@ void AModulePlayerGUIApp::UpdateAutoVolume(const FStepInfo& StepInfo)
 void AModulePlayerGUIApp::BuildPipelinesAndStartRecord()
 {
 	FFileReader Reader;
-	if (Reader.Open(AAMP_PIPELINE_CACHE_FILE.GetString()))
+	if (Reader.Open(AAMP_PIPELINE_CACHE_FILE))
 	{
 		FArray<FGpuPipelineDesc> Pipelines;
 		Reader >> Pipelines;
 
 		if (Pipelines.GetNum() > 0)
 		{
-			FLog::Info("Building %d cached pipeline(s) from %s", Pipelines.GetNum(), AAMP_PIPELINE_CACHE_FILE.GetString().GetPtr());
+			FLog::Info("Building %d cached pipeline(s) from %s", Pipelines.GetNum(), AAMP_PIPELINE_CACHE_FILE.GetPtr());
 			m_MainWindow->GetGpuContext()->BuildPipelines(Pipelines);
 		}
 	}
@@ -822,14 +819,14 @@ void AModulePlayerGUIApp::StopAndSavePipelineRecord()
 	const FArray<FGpuPipelineDesc> Pipelines = pGpuContext->StopPipelineRecord();
 
 	FFileWriter Writer;
-	if (Writer.Open(AAMP_PIPELINE_CACHE_FILE.GetString()))
+	if (Writer.Open(AAMP_PIPELINE_CACHE_FILE))
 	{
 		Writer << Pipelines;
-		FLog::Info("Saved %d pipeline(s) to %s", Pipelines.GetNum(), AAMP_PIPELINE_CACHE_FILE.GetString().GetPtr());
+		FLog::Info("Saved %d pipeline(s) to %s", Pipelines.GetNum(), AAMP_PIPELINE_CACHE_FILE.GetPtr());
 	}
 	else
 	{
-		FLog::Warning("[GPU] Failed to save pipeline cache to %s", AAMP_PIPELINE_CACHE_FILE.GetString().GetPtr());
+		FLog::Warning("[GPU] Failed to save pipeline cache to %s", AAMP_PIPELINE_CACHE_FILE.GetPtr());
 	}
 }
 
@@ -839,7 +836,7 @@ void AModulePlayerGUIApp::StopAndSavePipelineRecord()
 // ----------------------------------------------------------------
 void AModulePlayerGUIApp::LoadLayouts()
 {
-	const auto Files = g_LayeredFileSystem.Collect("layout/persistent/*.ui");
+	const auto Files = FVirtualFileSystem::Collect("layout/persistent/*.ui");
 	for (const auto& File : Files)
 		F_VERIFY(m_UserInterface->LoadLayout(File));
 }
@@ -850,7 +847,7 @@ void AModulePlayerGUIApp::LoadLayouts()
 // ----------------------------------------------------------------
 bool AModulePlayerGUIApp::LoadBitmap(const FString& Filename, FBitmap& rBitmap)
 {
-	FUniquePtr<FReader> Reader = g_LayeredFileSystem.Open(Filename);
+	FUniquePtr<FReader> Reader = FVirtualFileSystem::Open(Filename);
 	if (Reader)
 		return rBitmap.Read(Reader);
 
@@ -864,7 +861,7 @@ bool AModulePlayerGUIApp::LoadBitmap(const FString& Filename, FBitmap& rBitmap)
 FSharedPtr<const FTypeFace> AModulePlayerGUIApp::LoadTypeFace(const FString& Name)
 {
 	FSharedPtr<FTypeFace> TypeFace = FClassFactory::Create<FTypeFace>();
-	FUniquePtr<FReader> Reader = g_LayeredFileSystem.Open(Name);
+	FUniquePtr<FReader> Reader = FVirtualFileSystem::Open(Name);
 	if (Reader && TypeFace->Load(Reader))
 		return TypeFace;
 

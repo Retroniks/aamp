@@ -9,11 +9,11 @@
 #include <framework/base/io/filestream.h>
 #include <framework/base/io/archive.h>
 #include <framework/base/io/streamutil.h>
-#include <framework/base/system/filesystem.h>
+#include <framework/base/platform/filesystem.h>
 #include "playlist.h"
 #include "common.h"
 
-const FPath AAMP_PLAYLIST_STARRED = AGetUserProfileDirectory() + FPath::ConstructFilename("starred.m3u");
+const FPath AAMP_PLAYLIST_STARRED = FPath::ConstructFilename("save:/starred.m3u");
 
 // ----------------------------------------------------------------
 // Function:	IsSupportedFormat
@@ -121,7 +121,7 @@ void APlaylist::Load(const FArray<FPath>& Songs)
 		if (Path.IsRelative())
 		{
 			Path = m_WorkingDirectory + Path;
-			Path.CleanUp();
+			Path.Normalize();
 		}
 
 		if (Path.GetFileExtension() == "zip")
@@ -272,7 +272,7 @@ void APlaylist::Filter(const FString& Filter)
 	{
 		if (Keywords.IsNonEmpty())
 		{
-			const FString& Path = m_Songs[iSong].m_Path.GetString();
+			const FString& Path = m_Songs[iSong].m_Path.GetPosixString();
 			const int iStart = GetDisplayNameStart(Path);
 
 			for (const FString& Keyword : Keywords)
@@ -310,8 +310,8 @@ void APlaylist::Shuffle()
 bool CompareByName(const int& a, const int& b, void* pContext)
 {
 	const APlaylist* pPlaylist = (APlaylist*)pContext;
-	const FString& PathA = pPlaylist->m_Songs[a].m_Path.GetString();
-	const FString& PathB = pPlaylist->m_Songs[b].m_Path.GetString();
+	const FString& PathA = pPlaylist->m_Songs[a].m_Path.GetPosixString();
+	const FString& PathB = pPlaylist->m_Songs[b].m_Path.GetPosixString();
 	const int iStartA = pPlaylist->GetDisplayNameStart(PathA);
 	const int iStartB = pPlaylist->GetDisplayNameStart(PathB);
 

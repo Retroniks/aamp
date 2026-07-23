@@ -23,22 +23,7 @@ public:
 		FUniquePtr<FReader> Reader(new FBlockFileReader(SongPath));
 
 		if (!Reader->IsReady())
-		{
-			Reader.Reset();
-
-			// Check for zip file
-			const int Position = SongPath.GetString().FindCaseInsensitive(".zip/");
-			if (Position > 0)
-			{
-				const FString ZipPath = SongPath.GetString().GetSubstring(0, Position + 4);
-
-				if (m_ArchiveReader.Open(ZipPath))
-				{
-					const FString SongName = SongPath.GetString().GetSubstring(Position + 5);
-					Reader = m_ArchiveReader.GetFile(SongName);
-				}
-			}
-		}
+			Reader = m_ArchiveReader.OpenFile(SongPath.GetPosixString());
 
 		return Reader;
 	}

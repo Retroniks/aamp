@@ -11,7 +11,7 @@
 #include <framework/app/window.h>
 #include <framework/graphics/gpu/gpu_thread.h>
 #include <framework/graphics/gpu/gpu_framebuffer.h>
-#include <framework/graphics/renderer/gpucanvas.h>
+#include <framework/graphics/renderer/canvas.h>
 #include <framework/graphics/renderer/rendercontext.h>
 #include <framework/graphics/renderer/renderutil.h>
 #include <framework/audio/base/audiodrv.h>
@@ -83,7 +83,7 @@ private:
 private:
 	FSharedPtr<FWindow> m_MainWindow;
 	FSharedPtr<AMainFrame> m_MainFrame;
-	FUniquePtr<FGpuCanvas> m_Canvas;
+	FUniquePtr<FCanvas> m_Canvas;
 	FUniquePtr<FRenderContext> m_RenderContext;
 	FUniquePtr<FUserInterface> m_UserInterface;
 	FUniquePtr<FStyleSheet> m_StyleSheet;

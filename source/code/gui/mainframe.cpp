@@ -34,7 +34,7 @@
 
 F_CLASS_REGISTER(AMainFrame);
 
-const FPath AAMP_PLAYLIST_LAST = AGetUserProfileDirectory() + FPath::ConstructFilename("last.m3u");
+const FPath AAMP_PLAYLIST_LAST = FPath::ConstructFilename("save:/last.m3u");
 
 // ----------------------------------------------------------------
 // Class:		FIconStringListWidget
@@ -91,7 +91,7 @@ public:
 		{
 			if (m_aIcons[i].IsValidKey())
 			{
-				const FUIBrush& Brush = pStyleSheet->FindBrush(m_aIcons[i]);
+				const FStyleBrush& Brush = pStyleSheet->FindBrush(m_aIcons[i]);
 				Brush.Paint(pCanvas, TextRect);
 				TextRect.TranslateLeft(Brush.GetWidth() + 2);
 			}
@@ -113,7 +113,7 @@ public:
 			{
 				if (m_aIcons[i].IsValidKey())
 				{
-					const FUIBrush& Brush = pStyleSheet->FindBrush(m_aIcons[i]);
+					const FStyleBrush& Brush = pStyleSheet->FindBrush(m_aIcons[i]);
 					DesiredSize.x += Brush.GetWidth() + 2;
 					DesiredSize.y = FMax(DesiredSize.y, Brush.GetHeight());
 				}
@@ -225,7 +225,7 @@ bool AMainFrame::Setup(const FPropertyMapStringKey& Properties)
 // ----------------------------------------------------------------
 void AMainFrame::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
-	const auto TimeSinceLastClip = float32((FSystem::GetTime() - m_LastClipTime).ToSeconds()) * 0.25f;
+	const auto TimeSinceLastClip = float32((FPlatform::GetTime() - m_LastClipTime).ToSeconds()) * 0.25f;
 	if (TimeSinceLastClip < 1.0f)
 	{
 		FColor32 ClipColor = pStyleSheet->GetColor("CLIPWARNING");
@@ -361,15 +361,12 @@ void AMainFrame::UpdateApp()
 			const FModulePattern& Pattern = m_Song.GetPattern(State.GetPattern());
 			const auto nOrders = m_Song.GetNumOrders();
 			const auto nRows = Pattern.GetNumRows();
-			const auto Row = State.GetRow();
-			const auto iOrder = State.GetOrder();
 
 			if (nRows > 0 && nOrders > 0)
 			{
-				F_ASSERT(Row <= nRows);
-				F_ASSERT(iOrder < nOrders);
+				F_ASSERT(State.GetOrder() < nOrders);
 
-				const float32 Position = (float32(iOrder) + float32(Row) / float32(nRows)) / float32(nOrders);
+				const float32 Position = State.GetPosition();
 				m_PositionWidget->SetValue(Position, false);
 			}
 		}
@@ -408,8 +405,8 @@ void AMainFrame::OnInitializeAudio(FAudioDriver* pAudioDriver, FModuleAudioPlaye
 // ----------------------------------------------------------------
 void AMainFrame::OnInitializeGPU(FGpuContext* pGpuContext)
 {
-	const char* pDriverName = pGpuContext->GetCapabilities().m_pDriverName;
-	m_GpuInfoString = FStringFormat("Graphics: %s", pDriverName);
+	m_GpuInfoString = "Graphics: " + pGpuContext->GetInfo().m_DriverName;
+
 	RefreshDeviceInfo();
 }
 
@@ -428,6 +425,7 @@ void AMainFrame::OnShutdownAudio()
 	m_ChannelView->Initialize(nullptr, nullptr, &m_Info);
 
 	m_AudioInfoString = "";
+
 	RefreshDeviceInfo();
 }
 
@@ -437,7 +435,7 @@ void AMainFrame::OnShutdownAudio()
 // ----------------------------------------------------------------
 void AMainFrame::NotifyAudioClipping(float32 NewVolume)
 {
-	m_LastClipTime = FSystem::GetTime();
+	m_LastClipTime = FPlatform::GetTime();
 
 	m_VolumeWidget->SetValue(NewVolume, false);
 	m_VolumeIconWidget->Repaint();

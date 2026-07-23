@@ -462,7 +462,7 @@ void AMoudlePlayerApp::RenderingThreadMain(FThread*, void* pData)
 	while (!pModulePlayer->IsTerminating())
 	{
 		// Sleep some
-		FSystem::ThreadSleep(FDuration::FromMilliseconds(66.0));
+		FPlatform::ThreadSleep(FDuration::FromMilliseconds(66.0));
 
 		pModulePlayer->PrintPlayback();
 
@@ -1063,7 +1063,7 @@ int AMoudlePlayerApp::RunRegressionTests()
 	{
 		FLog::Print("\n%i tests failed!\n", nFailed);
 
-		if (FSystem::IsDebuggerPresent())
+		if (FPlatform::IsDebuggerPresent())
 			F_BREAKPOINT;
 	}
 

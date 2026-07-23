@@ -281,7 +281,7 @@ void AChannelView::PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect,
 
 		if (m_Visualization == AVisualization::BARS_WITH_PEAK)
 		{
-			const FTime Time = FSystem::GetTime();
+			const FTime Time = FPlatform::GetTime();
 
 			for (int i = 0; i < 2; i++)
 			{
