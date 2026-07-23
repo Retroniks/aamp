@@ -33,7 +33,6 @@ BuildSystem:AddConfig("release", "code/buildsystem/config/config_release.lua")
 -- Add projects
 -- ----------------------------------------------------------------
 local unit_testbuild = BuildSystem:AddUnit("code/tests/testbuild")
-local unit_benchmark = BuildSystem:AddUnit("code/tests/benchmark")
 local unit_telnet = BuildSystem:AddUnit("code/tests/telnet")
 local unit_testbed = BuildSystem:AddUnit("code/tests/testbed")
 local unit_unittest = BuildSystem:AddUnit("code/tests/unittest")
@@ -42,7 +41,6 @@ BuildSystem:AddProject("framework/buildsystem", "code/buildsystem", {}, nil, fal
 BuildSystem:AddProject("framework/framework", "code/framework", { "AGENTS.md" }, nil, false)
 BuildSystem:AddProject("framework/sdk", "sdk", {}, nil, false)
 BuildSystem:AddProject("framework/tests/testbuild", "code/tests/testbuild", {}, unit_testbuild, false)
-BuildSystem:AddProject("framework/tests/benchmark", "code/tests/benchmark", {}, unit_benchmark, false)
 BuildSystem:AddProject("framework/tests/telnet", "code/tests/telnet", {}, unit_telnet, false)
 BuildSystem:AddProject("framework/tests/testbed", "code/tests/testbed", {}, unit_testbed, false)
 BuildSystem:AddProject("framework/tests/unittest", "code/tests/unittest", {}, unit_unittest, false)
