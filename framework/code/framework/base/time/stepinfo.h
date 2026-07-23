@@ -24,21 +24,24 @@ public:
 	// Returns the elapsed time since reset
 	FDuration GetElapsed() const { return m_Timer.GetElapsed(); }
 	// Returns the delta time in seconds
-	float32 GetDeltaTime() const { return float32(m_dT); }
-	// Returns the delta time in seconds
-	float64 GetDeltaTime64() const { return m_dT; }
-	// Returns the delta time reciprocal
-	float32 GetDeltaTimeRcp() const { return float32(m_dTRcp); }
-	// Returns the delta time reciprocal
-	float64 GetDeltaTimeRcp64() const { return m_dTRcp; }
+	FDuration GetDeltaTime() const { return m_DeltaTime; }
+	// Returns the delta time in seconds as 32-bit float
+	float32 GetDeltaTime32() const { return float32(m_DeltaTime64); }
+	// Returns the delta time in seconds as 64-bit float
+	float64 GetDeltaTime64() const { return m_DeltaTime64; }
+	// Returns the delta time reciprocal as 32-bit float
+	float32 GetDeltaTimeRcp32() const { return float32(m_DeltaTimeRcp64); }
+	// Returns the delta time reciprocal as 64-bit float
+	float64 GetDeltaTimeRcp64() const { return m_DeltaTimeRcp64; }
 	// Returns the frame number
 	uint32 GetFrame() const { return m_Frame; }
 
 private:
 	FTimer m_Timer;
 	FTimer m_FrameTimer;
-	float64 m_dT = 0.0;
-	float64 m_dTRcp = 0.0;
+	FDuration m_DeltaTime;
+	float64 m_DeltaTime64 = 0.0;
+	float64 m_DeltaTimeRcp64 = 0.0;
 	uint32 m_Frame = 0;
 };
 
@@ -48,8 +51,8 @@ private:
 // ----------------------------------------------------------------
 inline void FStepInfo::Reset()
 {
-	m_dT = 0.0;
-	m_dTRcp = 0.0;
+	m_DeltaTime64 = 0.0;
+	m_DeltaTimeRcp64 = 0.0;
 	m_Frame = 0;
 
 	m_Timer.Reset();
@@ -64,9 +67,8 @@ inline void FStepInfo::Reset()
 // ----------------------------------------------------------------
 inline void FStepInfo::Step()
 {
-	const float64 DeltaTime = m_FrameTimer.Restart().ToSeconds();
-
-	m_dT = DeltaTime;
-	m_dTRcp = 1.0 / FMax(DeltaTime, 1e-6);
+	m_DeltaTime = m_FrameTimer.Restart();
+	m_DeltaTime64 = m_DeltaTime.ToSeconds();
+	m_DeltaTimeRcp64 = 1.0 / FMax(m_DeltaTime64, 1e-6);
 	m_Frame++;
 }
