@@ -220,6 +220,8 @@ bool FVirtualFileSystem::Mount(const FString& Drive, FUniquePtr<FMount> Mount)
 		return false;
 
 	const FString NormalizedDrive = NormalizeDrive(Drive);
+	if (!F_VERIFY_MSG(NormalizedDrive.GetLength() != 1, "Virtual drive names must contain at least two characters"))
+		return false;
 
 	if (Mount->IsWritable())
 	{
