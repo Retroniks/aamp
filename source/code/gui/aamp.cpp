@@ -128,7 +128,7 @@ int AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Opt
 	MainWindowInfo.m_bHidden = true;
 	MainWindowInfo.m_bCentered = WindowPosition.x < 0 || WindowPosition.y < 0;
 	MainWindowInfo.m_bResizeable = true;
-	MainWindowInfo.m_bResizeContent = true;
+	MainWindowInfo.m_bResizeContent = false; // Disabled because resizing the off-screen UI framebuffer causes severe GPU driver stalls, only works when rendering directly to the backbuffer as previous versions did
 	MainWindowInfo.m_GpuContextInfo.m_ClassName = g_aGpuDrivers[iGpuDriver];
 	MainWindowInfo.m_GpuContextInfo.m_SwapInterval = FGpuSwapInterval::VSYNC;
 #ifdef F_DEBUG
