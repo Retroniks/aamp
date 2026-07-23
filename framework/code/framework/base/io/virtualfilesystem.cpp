@@ -356,6 +356,9 @@ FUniquePtr<FWriter> FVirtualFileSystem::OpenWrite(const FString& VirtualPath)
 	// Real OS path: write directly to disk
 	if (FilePath.IsAbsolute())
 	{
+		if (!FilePath.CreateDirectoriesOnDisk())
+			return nullptr;
+
 		FUniquePtr<FWriter> Writer(new FBlockFileWriter(FilePath));
 		if (Writer->IsReady())
 			return Writer;
@@ -386,6 +389,9 @@ FUniquePtr<FWriter> FVirtualFileSystem::OpenWrite(const FString& VirtualPath)
 	// Disk fallback for drive-less paths only
 	if (!bHasDrive)
 	{
+		if (!FilePath.CreateDirectoriesOnDisk())
+			return nullptr;
+
 		FUniquePtr<FWriter> Writer(new FBlockFileWriter(FilePath));
 		if (Writer->IsReady())
 			return Writer;
