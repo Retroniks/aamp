@@ -138,6 +138,22 @@ static LStartupConcealment ConfigureStartupConcealment(const FWindowInfo& Info)
 	return Concealment;
 }
 
+// ----------------------------------------------------------------
+// Function:	GetGpuWindowFlags
+// Description:	Return the SDL window flags required by the selected GPU driver
+// ----------------------------------------------------------------
+static SDL_WindowFlags GetGpuWindowFlags(const FWindowInfo& Info)
+{
+	const FString ClassName = Info.m_GpuContextInfo.m_pShareContext ? Info.m_GpuContextInfo.m_pShareContext->GetClassName() : Info.m_GpuContextInfo.m_ClassName;
+
+	if (ClassName.Find("OpenGL") != F_STRING_INVALID_POSITION)
+		return SDL_WINDOW_OPENGL;
+	if (ClassName.Find("Vulkan") != F_STRING_INVALID_POSITION)
+		return SDL_WINDOW_VULKAN;
+
+	return 0;
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
@@ -369,7 +385,7 @@ bool FWindow_SDL::Create(const FWindowInfo& Info)
 
 	const LStartupConcealment StartupConcealment = ConfigureStartupConcealment(Info);
 
-	uint32 Flags = 0;
+	SDL_WindowFlags Flags = 0;
 
 	// Maximized windows are created hidden so their normal geometry can be captured before showing
 	if (Info.m_bHidden || StartupConcealment.m_bEnabled || Info.m_bMaximized)
@@ -377,7 +393,7 @@ bool FWindow_SDL::Create(const FWindowInfo& Info)
 	if (Info.m_bResizeable)
 		Flags |= SDL_WINDOW_RESIZABLE;
 	if (Info.m_FramebufferType == FWindowFramebufferType::GPU)
-		Flags |= SDL_WINDOW_OPENGL;
+		Flags |= GetGpuWindowFlags(Info);
 
 	m_bResizeContent = Info.m_bResizeContent;
 
