@@ -1,9 +1,9 @@
 ImportTarget("toolchain_msvc.lua")
 
-Target:AddDriver("../../framework/consoleapp", "../../framework/driver/base_std")
+Target:AddDriver("../../framework/consoleapp", "../../framework/driver/base_std", { group = "base", key = "std", priority = 10 })
 Target:AddDriver("../../framework/consoleapp", "../../framework/driver/consoleapp_win")
 
-Target:AddDriver("../../framework/app", "../../framework/driver/base_sdl")
+Target:AddDriver("../../framework/app", "../../framework/driver/base_sdl", { group = "base", key = "sdl", priority = 20 })
 Target:AddDriver("../../framework/app", "../../framework/driver/app_sdl")
 Target:AddDriver("../../framework/app", "../../framework/driver/app_win")
 

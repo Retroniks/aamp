@@ -51,5 +51,6 @@ end
 
 function Unit:Init()
 	self.executable = true
+	self.subsystem = "windowed"
 	self.target_name = "testbuild"
 end

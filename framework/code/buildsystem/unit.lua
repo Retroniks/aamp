@@ -194,6 +194,7 @@ function NewUnit(path, automatic)
 		post_copy_root = PathUtil.GetWorkspacePathAbsolute(),
 		rc_files = {},
 		dependencies = {},
+		subsystem = "",
 
 		Using = Using,
 		Init = DefaultInit,

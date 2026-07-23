@@ -9,8 +9,4 @@ function Unit:Patch(settings, target, config)
 	self:DefaultPatch(settings, target, config)
 
 	settings.cc.defines:Add("F_WITH_INPUTDRV_WINCONSOLE=1")
-
-	if settings.compiler == "cl" or settings.compiler == "clang-cl" then
-		settings.link.flags:Add("/subsystem:console")
-	end
 end

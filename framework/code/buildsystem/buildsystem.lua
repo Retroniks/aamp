@@ -536,6 +536,83 @@ function BuildSystem:NewSettings()
 end
 
 -- -----------------------------------------------------------------
+-- Function:	ResolveDriverGroups
+-- Description: Select one driver per mutually-exclusive group for a linked image
+-- -----------------------------------------------------------------
+function BuildSystem:ResolveDriverGroups(dep_array, target, unit)
+	local driver_groups = target.driver_groups
+
+	-- One pass: highest-priority driver (and whether it ties) per group
+	local best = {}
+	local tie = {}
+	local grouped = false
+	for _,dep_path in ipairs(dep_array) do
+		local meta = driver_groups[dep_path]
+		if meta ~= nil then
+			grouped = true
+			local current = best[meta.group]
+			if current == nil or meta.priority > current.priority then
+				best[meta.group] = { path = dep_path, priority = meta.priority }
+				tie[meta.group] = false
+			elseif meta.priority == current.priority then
+				tie[meta.group] = true
+			end
+		end
+	end
+
+	if not grouped then
+		return dep_array
+	end
+
+	-- A group whose highest priority is shared is ambiguous
+	for group,is_tie in pairs(tie) do
+		if is_tie then
+			local names = {}
+			for _,dep_path in ipairs(dep_array) do
+				local meta = driver_groups[dep_path]
+				if meta ~= nil and meta.group == group then
+					table.insert(names, meta.key .. " (" .. dep_path .. ")")
+				end
+			end
+			error(string.format("buildsystem: driver group '%s' has no unique highest-priority driver for '%s', candidates: %s",
+				group, unit.path, table.concat(names, ", ")))
+		end
+	end
+
+	-- Keep ungrouped drivers and each group's winner, drop the rest
+	local filtered = {}
+	for _,dep_path in ipairs(dep_array) do
+		local meta = driver_groups[dep_path]
+		if meta == nil or best[meta.group].path == dep_path then
+			table.insert(filtered, dep_path)
+		end
+	end
+
+	return filtered
+end
+
+-- -----------------------------------------------------------------
+-- Function:	PatchExecutableSubsystem
+-- Description: Emit the PE subsystem flag for an MSVC executable from unit.subsystem
+-- -----------------------------------------------------------------
+local function PatchExecutableSubsystem(settings, unit)
+	if not unit.executable then
+		return
+	end
+	if settings.compiler ~= "cl" and settings.compiler ~= "clang-cl" then
+		return
+	end
+
+	if unit.subsystem == "console" then
+		settings.link.flags:Add("/subsystem:console")
+	elseif unit.subsystem == "windowed" then
+		settings.link.flags:Add("/subsystem:windows")
+	else
+		error("buildsystem: executable '" .. unit.path .. "' must set self.subsystem to \"console\" or \"windowed\" for windows targets")
+	end
+end
+
+-- -----------------------------------------------------------------
 -- Function:	BuildUnits
 -- Description: Builds all units in the build system
 -- -----------------------------------------------------------------
@@ -620,6 +697,12 @@ function BuildSystem:BuildUnits()
 					settings.config_ext = target.settings.config_ext .. config.settings.config_ext
 
 					local dep_array = self:BuildDependencyArray(unit, target)
+
+					-- Keep a single driver per mutually-exclusive group for the final linked image
+					if unit.executable or unit.shared_library then
+						dep_array = self:ResolveDriverGroups(dep_array, target, unit)
+					end
+
 					for _,dep_path in ripairs(dep_array) do
 						local dep_unit = self.units[dep_path]
 						dep_unit:Patch(settings, target, config)
@@ -627,6 +710,9 @@ function BuildSystem:BuildUnits()
 
 					unit:Patch(settings, target, config)
 					unit:PatchLocal(settings, target, config)
+
+					PatchExecutableSubsystem(settings, unit)
+
 					unit:Build(settings)
 				end
 			end

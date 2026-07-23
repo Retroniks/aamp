@@ -6,5 +6,6 @@ Unit:Using("../../framework/graphics/renderer")
 
 function Unit:Init()
 	self.executable = true
+	self.subsystem = "windowed"
 	self.target_name = "testbed"
 end

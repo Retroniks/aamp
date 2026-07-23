@@ -4,7 +4,7 @@
 -- -----------------------------------------------------------------
 function ImportTarget(filename)
 	local temp_target = Target
-	Target = { drivers = temp_target.drivers, AddDriver = temp_target.AddDriver }
+	Target = { drivers = temp_target.drivers, driver_groups = temp_target.driver_groups, AddDriver = temp_target.AddDriver }
 	Import(filename)
 	table.insert(TargetArray, Target)
 	Target = temp_target
@@ -23,7 +23,8 @@ function BuildSystem:AddTarget(name, filename, options, default)
 	end
 
 	local drivers = {}
-	local function AddDriverMethod(self, trigger_rel_path, driver_rel_path)
+	local driver_groups = {}
+	local function AddDriverMethod(self, trigger_rel_path, driver_rel_path, options)
 		local trigger = BuildSystem:AddUnit(trigger_rel_path, true)
 		local driver = BuildSystem:AddUnit(driver_rel_path, true)
 
@@ -33,9 +34,21 @@ function BuildSystem:AddTarget(name, filename, options, default)
 		if not table.contains(self.drivers[trigger.path], driver.path) then
 			table.insert(self.drivers[trigger.path], driver.path)
 		end
+
+		-- Optional mutually-exclusive driver group, resolved to one member per linked image in ResolveDriverGroups
+		if options ~= nil and options.group ~= nil then
+			assert(options.key ~= nil, "target driver group '" .. options.group .. "' requires a key: " .. driver.path)
+			assert(options.priority ~= nil, "target driver group '" .. options.group .. "' requires a priority: " .. driver.path)
+
+			local existing = self.driver_groups[driver.path]
+			assert(existing == nil or (existing.group == options.group and existing.key == options.key and existing.priority == options.priority),
+				"target driver registered with conflicting group metadata: " .. driver.path)
+
+			self.driver_groups[driver.path] = { group = options.group, key = options.key, priority = options.priority }
+		end
 	end
 
-	Target = { drivers = drivers, AddDriver = AddDriverMethod }
+	Target = { drivers = drivers, driver_groups = driver_groups, AddDriver = AddDriverMethod }
 	TargetArray = {}
 
 	ImportTarget(filename)
@@ -44,6 +57,7 @@ function BuildSystem:AddTarget(name, filename, options, default)
 		name = name,
 		hooks = TargetArray,
 		drivers = drivers,
+		driver_groups = driver_groups,
 		default = default,
 		settings = {},
 		enabled_options = self:ParseOptionString(options),
