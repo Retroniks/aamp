@@ -15,6 +15,7 @@
 
 class FApplication;
 class FStyleSheet;
+class FWindow;
 
 // ----------------------------------------------------------------
 // Class:		FUserInterface
@@ -63,10 +64,12 @@ public:
 	// Removes all widgets
 	void Clear();
 	// Update and paint
-	void UpdateAndPaint(FApplication*, FCanvas*, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo);
+	void UpdateAndPaint(FApplication*, FWindow*, FCanvas*, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo);
 
 	// Request OS mouse cursor for this frame
 	void RequestCursor(FSystemCursor Cursor);
+	// Set OS display scale used for stylesheet-driven UI layout
+	void SetDisplayScale(float32 Scale);
 
 	// Handle and dispatch input events
 	void HandleInputEvent(const FInputState&, const FInputEvent&);
@@ -129,6 +132,8 @@ public:
 	FStyleSheet* GetStyleSheet() const { return m_pStyleSheet; }
 	// Returns the text processor
 	FTextProcessor* GetTextProcessor() const { return m_pTextProcessor; }
+	// Returns OS display scale used for stylesheet-driven UI layout
+	float32 GetDisplayScale() const { return m_DisplayScale; }
 
 private:
 	// Update
@@ -203,6 +208,8 @@ private:
 	FPropertyMapStringKey m_UserSettings;
 	// Viewport
 	FCanvasRect m_Viewport;
+	// OS display scale used for stylesheet-driven UI layout
+	float32 m_DisplayScale;
 	// Thread pool for async events
 	FThreadPool m_ThreadPool;
 	// Thread ID
@@ -222,4 +229,3 @@ private:
 	// Cursor requested for this frame
 	FSystemCursor m_RequestedCursor;
 };
-

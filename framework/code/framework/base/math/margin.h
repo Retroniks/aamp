@@ -31,6 +31,8 @@ public:
 	FMargin(T Horizontal, T Vertical);
 	// Constructs a margin with individual spacing
 	FMargin(T Left, T Top, T Right, T Bottom);
+	// Constructs a margin with individual spacing and units
+	FMargin(T Left, LUnit LeftUnit, T Top, LUnit TopUnit, T Right, LUnit RightUnit, T Bottom, LUnit BottomUnit);
 	// Constructs a margin from a comma separated string
 	FMargin(const FString& String);
 
@@ -42,6 +44,22 @@ public:
 	constexpr T GetRight() const { F_ASSERT(m_RightUnit == UNIT_POINT); return m_Right; }
 	// Returns the bottom margin value, asserts that the unit is UNIT_POINT
 	constexpr T GetBottom() const { F_ASSERT(m_BottomUnit == UNIT_POINT); return m_Bottom; }
+	// Returns the left margin value
+	constexpr T GetLeftValue() const { return m_Left; }
+	// Returns the top margin value
+	constexpr T GetTopValue() const { return m_Top; }
+	// Returns the right margin value
+	constexpr T GetRightValue() const { return m_Right; }
+	// Returns the bottom margin value
+	constexpr T GetBottomValue() const { return m_Bottom; }
+	// Returns the left margin unit
+	constexpr LUnit GetLeftUnit() const { return m_LeftUnit; }
+	// Returns the top margin unit
+	constexpr LUnit GetTopUnit() const { return m_TopUnit; }
+	// Returns the right margin unit
+	constexpr LUnit GetRightUnit() const { return m_RightUnit; }
+	// Returns the bottom margin unit
+	constexpr LUnit GetBottomUnit() const { return m_BottomUnit; }
 
 	template <typename U> friend FRect<U> operator - (const FRect<U>& Rect, const FMargin<U>& Margin);
 	template <typename U> friend FRect<U> operator + (const FRect<U>& Rect, const FMargin<U>& Margin);
@@ -103,6 +121,17 @@ template <typename T>
 FMargin<T>::FMargin(T Left, T Top, T Right, T Bottom) :
 	m_Left(Left), m_Top(Top), m_Right(Right), m_Bottom(Bottom),
 	m_LeftUnit(UNIT_POINT), m_TopUnit(UNIT_POINT), m_RightUnit(UNIT_POINT), m_BottomUnit(UNIT_POINT)
+{
+}
+
+// ----------------------------------------------------------------
+// Function:	FMargin
+// Description:	N/A
+// ----------------------------------------------------------------
+template <typename T>
+FMargin<T>::FMargin(T Left, LUnit LeftUnit, T Top, LUnit TopUnit, T Right, LUnit RightUnit, T Bottom, LUnit BottomUnit) :
+	m_Left(Left), m_Top(Top), m_Right(Right), m_Bottom(Bottom),
+	m_LeftUnit(LeftUnit), m_TopUnit(TopUnit), m_RightUnit(RightUnit), m_BottomUnit(BottomUnit)
 {
 }
 

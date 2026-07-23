@@ -12,6 +12,7 @@
 #include <framework/base/container/propertyutil.h>
 #include <framework/input/inputdrv.h>
 #include <framework/app/application.h>
+#include <framework/app/window.h>
 #include "widget/ui_selectablewidget.h" // TODO: Promote FSelectableWidget to outside widgets/?
 #include "ui_compoundwidget.h"
 #include "ui_stylesheet.h"
@@ -21,7 +22,7 @@
 
 constexpr int UI_REPAINT_FRAMES			= 1;
 constexpr int UI_THREAD_POOL_SIZE		= 2;
-constexpr int UI_DRAG_MIN_DISTANCE_SQR	= 100; // 10 pixels, should be scaled with DPI
+constexpr int UI_DRAG_MIN_DISTANCE		= 10;
 
 // ----------------------------------------------------------------
 // Class:		FFireAsyncEventJob
@@ -49,6 +50,7 @@ public:
 FUserInterface::FUserInterface() : m_ThreadPool("UI Event", UI_THREAD_POOL_SIZE)
 {
 	m_ThreadId = FPlatform::GetCallingThreadId();
+	m_DisplayScale = 1.0f;
 	m_DirtyRectFrameCounter = 0;
 	m_RequestedCursor = FSystemCursor::DEFAULT;
 
@@ -92,9 +94,12 @@ void FUserInterface::Clear()
 // Function:	UpdateAndPaint
 // Description:	N/A
 // ----------------------------------------------------------------
-void FUserInterface::UpdateAndPaint(FApplication* pApp, FCanvas* pCanvas, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo)
+void FUserInterface::UpdateAndPaint(FApplication* pApp, FWindow* pWindow, FCanvas* pCanvas, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo)
 {
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+
+	if (pWindow)
+		SetDisplayScale(pWindow->GetDisplayScale());
 
 	Update(pApp, Viewport, InputState, StepInfo);
 	Paint(pCanvas);
@@ -251,6 +256,23 @@ void FUserInterface::Paint(FCanvas* pCanvas)
 void FUserInterface::RequestCursor(FSystemCursor Cursor)
 {
 	m_RequestedCursor = Cursor;
+}
+
+// ----------------------------------------------------------------
+// Function:	SetDisplayScale
+// Description:	N/A
+// ----------------------------------------------------------------
+void FUserInterface::SetDisplayScale(float32 Scale)
+{
+	const float32 NewScale = Scale > 0.0f ? Scale : 1.0f;
+	if (NewScale != m_DisplayScale)
+	{
+		m_DisplayScale = NewScale;
+		RepaintAll();
+
+		if (m_RootWidget)
+			m_RootWidget->Rearrange();
+	}
 }
 
 // ----------------------------------------------------------------
@@ -885,7 +907,8 @@ void FUserInterface::HandleDrag(const FInputState& InputState, FStyleSheet* pSty
 	{
 		// Begin drag
 		FSharedPtr<FWidget> HoveredWidget = m_HoveredWidget.Lock();
-		if (m_Drag.m_bCanBegin && HoveredWidget && ivec2::DistanceSqr(m_MousePosition, m_Drag.m_StartPosition) >= UI_DRAG_MIN_DISTANCE_SQR)
+		const int DragMinDistance = FMax(1, FMath::RoundToInt32(float32(UI_DRAG_MIN_DISTANCE) * m_DisplayScale));
+		if (m_Drag.m_bCanBegin && HoveredWidget && ivec2::DistanceSqr(m_MousePosition, m_Drag.m_StartPosition) >= DragMinDistance * DragMinDistance)
 		{
 			m_Drag.m_bCanBegin = false;
 

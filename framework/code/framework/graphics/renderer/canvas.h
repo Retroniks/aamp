@@ -110,7 +110,7 @@ public:
 	// Paints a non-filled rectangle
 	void PaintInnerMargin(const FCanvasRect& Rect, const FCanvasMargin& Margin, const FColor32&, FGpuBlendMode = F_GPU_BLENDMODE_ALPHABLEND);
 	// Paints a tiled texture with custom texture coordinates
-	void PaintTextureTiled(const FCanvasRect& Rect, const FCanvasRect& RectUV, FGpuTexture*, const FColor32& = F_COLOR_WHITE, FGpuBlendMode = F_GPU_BLENDMODE_ALPHABLEND);
+	void PaintTextureTiled(const FCanvasRect& Rect, const FCanvasRect& RectUV, FGpuTexture*, const FColor32& = F_COLOR_WHITE, FGpuBlendMode = F_GPU_BLENDMODE_ALPHABLEND, int TileScale = 1);
 	// Paints a stretched texture
 	void PaintTextureStretched(const FCanvasRect& Rect, FGpuTexture*, const FColor32& = F_COLOR_WHITE, FGpuBlendMode = F_GPU_BLENDMODE_ALPHABLEND);
 	// Paints a stretched texture with custom texture coordinates
@@ -123,7 +123,7 @@ public:
 
 private:
 	void AddLine(LBatch*, const ivec2& p0, const ivec2& p1, const FColor32& Color);
-	void AddQuad(LBatch*, const ivec2& Min, const ivec2& Max, const ivec2& MinUV, const ivec2& MaxUV);
+	void AddQuad(LBatch*, const ivec2& Min, const ivec2& Max, const ivec2& MinUV, const ivec2& MaxUV, int TileScale = 1);
 
 	void RenderBatch(FRenderContext*, int iPass, LBatch*, FGpuBuffer* pVB, FGpuBuffer* pVBTiled, int Priority);
 

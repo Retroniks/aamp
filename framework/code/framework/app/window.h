@@ -125,6 +125,8 @@ public:
 	virtual ivec2 GetSize() const pure;
 	// Returns the drawable size of the window
 	virtual ivec2 GetDrawableSize() const pure;
+	// Returns the OS display scale for the window
+	virtual float32 GetDisplayScale() const pure;
 	// Returns the GPU rendering context or nullptr if not created
 	virtual FGpuContext* GetGpuContext() pure;
 	// Returns native OS window handle

@@ -215,8 +215,7 @@ const FCachedGlyph& FGlyphCache::CacheGlyph(const FFont* pFont, uint32 Char, int
 		// Repack
 		if (!RepackAllGlyphs(Key, LoadedGlyph))
 		{
-			FLog::Print("[FGlyphCache] Cache is full\n");
-			F_BREAKPOINT;
+			FLog::Error("[FGlyphCache] Cache is full");
 		}
 
 		// Update stale pointer

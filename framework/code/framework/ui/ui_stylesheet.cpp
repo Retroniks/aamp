@@ -6,6 +6,7 @@
 
 #include <framework/base/io/filestream.h>
 #include <framework/base/cpu/numericlimits.h>
+#include <framework/base/math/math.h>
 #include <framework/base/container/propertyutil.h>
 #include <framework/graphics/util/atlaspacker.h>
 #include <framework/graphics/raster/bitmap.h>
@@ -25,19 +26,89 @@ const FHashKey F_UI_COLOR_DROPTARGET_VALID = "DROPTARGETVALID";
 const FHashKey F_UI_COLOR_DROPTARGET_INVALID = "DROPTARGETINVALID";
 
 // ----------------------------------------------------------------
+// Function:	ScaleDisplay
+// Description:	N/A
+// ----------------------------------------------------------------
+static int ScaleDisplay(int Value, float32 DisplayScale)
+{
+	if (Value <= 0 || Value == int(FNumericLimits<uint16>::GetMax()))
+		return Value;
+
+	return FMax(1, FMath::RoundToInt32(float32(Value) * DisplayScale));
+}
+
+// ----------------------------------------------------------------
+// Function:	ScaleDisplay
+// Description:	N/A
+// ----------------------------------------------------------------
+static int ScaleDisplay(int Value, float32 DisplayScale, FCanvasMargin::LUnit Unit)
+{
+	return Unit == FCanvasMargin::UNIT_POINT ? ScaleDisplay(Value, DisplayScale) : Value;
+}
+
+// ----------------------------------------------------------------
+// Function:	ScaleDisplay
+// Description:	N/A
+// ----------------------------------------------------------------
+static FCanvasMargin ScaleDisplay(const FCanvasMargin& Margin, float32 DisplayScale)
+{
+	return FCanvasMargin(
+		ScaleDisplay(Margin.GetLeftValue(), DisplayScale, Margin.GetLeftUnit()), Margin.GetLeftUnit(),
+		ScaleDisplay(Margin.GetTopValue(), DisplayScale, Margin.GetTopUnit()), Margin.GetTopUnit(),
+		ScaleDisplay(Margin.GetRightValue(), DisplayScale, Margin.GetRightUnit()), Margin.GetRightUnit(),
+		ScaleDisplay(Margin.GetBottomValue(), DisplayScale, Margin.GetBottomUnit()), Margin.GetBottomUnit()
+	);
+}
+
+// ----------------------------------------------------------------
+// Function:	ScaleBitmapDisplay
+// Description:	N/A
+// ----------------------------------------------------------------
+static int ScaleBitmapDisplay(int Value, int DisplayScale, FCanvasMargin::LUnit Unit)
+{
+	return Unit == FCanvasMargin::UNIT_POINT ? Value * DisplayScale : Value;
+}
+
+// ----------------------------------------------------------------
+// Function:	ScaleBitmapDisplay
+// Description:	N/A
+// ----------------------------------------------------------------
+static FCanvasMargin ScaleBitmapDisplay(const FCanvasMargin& Margin, int DisplayScale)
+{
+	return FCanvasMargin(
+		ScaleBitmapDisplay(Margin.GetLeftValue(), DisplayScale, Margin.GetLeftUnit()), Margin.GetLeftUnit(),
+		ScaleBitmapDisplay(Margin.GetTopValue(), DisplayScale, Margin.GetTopUnit()), Margin.GetTopUnit(),
+		ScaleBitmapDisplay(Margin.GetRightValue(), DisplayScale, Margin.GetRightUnit()), Margin.GetRightUnit(),
+		ScaleBitmapDisplay(Margin.GetBottomValue(), DisplayScale, Margin.GetBottomUnit()), Margin.GetBottomUnit()
+	);
+}
+
+// ----------------------------------------------------------------
+// Function:	GetBitmapDisplayScale
+// Description:	N/A
+// ----------------------------------------------------------------
+static int GetBitmapDisplayScale(float32 DisplayScale)
+{
+	return FClamp(FMath::RoundToInt32(DisplayScale), 1, 3);
+}
+
+// ----------------------------------------------------------------
 // Function:	Load
 // Description:	N/A
 // ----------------------------------------------------------------
-void FStyleBrush::Load(const FPropertyMapHashKey& Properties)
+void FStyleBrush::Load(const FPropertyMapHashKey& Properties, float32 DisplayScale)
 {
 	const char* ppBrushTypeTable[] = { "image", "tile", "slice", "frame", "outer_frame", nullptr };
 
 	m_Type = Properties.ParseEnum<FStyleBrush::LType>("TYPE", ppBrushTypeTable, FStyleBrush::TYPE_SLICE);
 	m_Color = Properties.ReturnPropertyValue<vec4>("COLOR", vec4(1.0f));
 	m_Offset = Properties.ReturnPropertyValue<ivec2>("OFFSET", ivec2(0, 0));
-	m_TextureMargin = FPropertyUtil::ParseMargin(Properties, FHashKey("MARGIN"), FCanvasMargin(0));
+	m_SourceTextureMargin = FPropertyUtil::ParseMargin(Properties, FHashKey("MARGIN"), FCanvasMargin(0));
 	m_VerticalAlignment = Properties.ParseEnum<FRectVerticalAlign>("VERTICALALIGNMENT", g_aVerticalAlignmentEnumStrings, F_RECT_VALIGN_TOP);
 	m_HorizontalAlignment = Properties.ParseEnum<FRectHorizontalAlign>("HORIZONTALALIGNMENT", g_aHorizontalAlignmentEnumStrings, F_RECT_HALIGN_LEFT);
+	m_bDisplayScale = Properties.ReturnPropertyValue<bool>("BDISPLAYSCALE", true);
+	m_DisplayScale = m_bDisplayScale ? GetBitmapDisplayScale(DisplayScale) : 1;
+	m_TextureMargin = ScaleBitmapDisplay(m_SourceTextureMargin, m_DisplayScale);
 }
 
 // ----------------------------------------------------------------
@@ -77,7 +148,7 @@ void FStyleBrush::Paint(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor3
 // ----------------------------------------------------------------
 void FStyleBrush::PaintTile(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
-	pCanvas->PaintTextureTiled(Rect, m_TextureRect.GetTranslated(m_Offset), m_pTexture, m_Color * Color);
+	pCanvas->PaintTextureTiled(Rect, m_TextureRect.GetTranslated(m_Offset), m_pTexture, m_Color * Color, F_GPU_BLENDMODE_ALPHABLEND, m_DisplayScale);
 }
 
 // ----------------------------------------------------------------
@@ -86,7 +157,7 @@ void FStyleBrush::PaintTile(FCanvas* pCanvas, const FCanvasRect& Rect, const FCo
 // ----------------------------------------------------------------
 void FStyleBrush::PaintImage(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
-	FCanvasRect AlignedRect = m_TextureRect;
+	FCanvasRect AlignedRect = FCanvasRect::SizeConstruct(GetDimensions());
 	AlignedRect.Align(Rect, m_HorizontalAlignment, m_VerticalAlignment);
 
 	pCanvas->PaintTextureStretched(AlignedRect, m_TextureRect.GetTranslated(m_Offset), m_pTexture, m_Color * Color);
@@ -143,17 +214,21 @@ void FStyleBrush::PaintSliceInternal(FCanvas* pCanvas, const FCanvasRect& Rect, 
 	const int LeftM = m_TextureMargin.GetLeft();
 	const int RightM = m_TextureMargin.GetRight();
 	const int BottomM = m_TextureMargin.GetBottom();
+	const int SrcTopM = m_SourceTextureMargin.GetTop();
+	const int SrcLeftM = m_SourceTextureMargin.GetLeft();
+	const int SrcRightM = m_SourceTextureMargin.GetRight();
+	const int SrcBottomM = m_SourceTextureMargin.GetBottom();
 
 	const FColor32 CombinedColor = m_Color * Color;
 
 	// Corners
 	if (LeftM || TopM || RightM || BottomM)
 	{
-		pCanvas->PaintTextureStretched(FCanvasRect(x, y, x + LeftM, y + TopM), FCanvasRect(u0, v0, u0 + LeftM, v0 + TopM), m_pTexture, CombinedColor, BlendMode);
-		pCanvas->PaintTextureStretched(FCanvasRect(x + w - RightM, y, x + w, y + TopM), FCanvasRect(u1 - RightM, v0, u1, v0 + TopM), m_pTexture, CombinedColor, BlendMode);
+		pCanvas->PaintTextureStretched(FCanvasRect(x, y, x + LeftM, y + TopM), FCanvasRect(u0, v0, u0 + SrcLeftM, v0 + SrcTopM), m_pTexture, CombinedColor, BlendMode);
+		pCanvas->PaintTextureStretched(FCanvasRect(x + w - RightM, y, x + w, y + TopM), FCanvasRect(u1 - SrcRightM, v0, u1, v0 + SrcTopM), m_pTexture, CombinedColor, BlendMode);
 
-		pCanvas->PaintTextureStretched(FCanvasRect(x, y + h - BottomM, x + LeftM, y + h), FCanvasRect(u0, v1 - BottomM, u0 + LeftM, v1), m_pTexture, CombinedColor, BlendMode);
-		pCanvas->PaintTextureStretched(FCanvasRect(x + w - RightM, y + h - BottomM, x + w, y + h), FCanvasRect(u1 - RightM, v1 - BottomM, u1, v1), m_pTexture, CombinedColor, BlendMode);
+		pCanvas->PaintTextureStretched(FCanvasRect(x, y + h - BottomM, x + LeftM, y + h), FCanvasRect(u0, v1 - SrcBottomM, u0 + SrcLeftM, v1), m_pTexture, CombinedColor, BlendMode);
+		pCanvas->PaintTextureStretched(FCanvasRect(x + w - RightM, y + h - BottomM, x + w, y + h), FCanvasRect(u1 - SrcRightM, v1 - SrcBottomM, u1, v1), m_pTexture, CombinedColor, BlendMode);
 	}
 
 	// Stretch horizontal sides
@@ -161,8 +236,8 @@ void FStyleBrush::PaintSliceInternal(FCanvas* pCanvas, const FCanvasRect& Rect, 
 		const int Start = x + LeftM;
 		const int Width = w - LeftM - RightM;
 
-		pCanvas->PaintTextureStretched(FCanvasRect(Start, y, Start + Width, y + TopM), FCanvasRect(u0 + LeftM, v0, u1 - RightM, v0 + TopM), m_pTexture, CombinedColor, BlendMode);
-		pCanvas->PaintTextureStretched(FCanvasRect(Start, y + h - BottomM, Start + Width, y + h), FCanvasRect(u0 + LeftM, v1 - BottomM, u1 - RightM, v1), m_pTexture, CombinedColor, BlendMode);
+		pCanvas->PaintTextureStretched(FCanvasRect(Start, y, Start + Width, y + TopM), FCanvasRect(u0 + SrcLeftM, v0, u1 - SrcRightM, v0 + SrcTopM), m_pTexture, CombinedColor, BlendMode);
+		pCanvas->PaintTextureStretched(FCanvasRect(Start, y + h - BottomM, Start + Width, y + h), FCanvasRect(u0 + SrcLeftM, v1 - SrcBottomM, u1 - SrcRightM, v1), m_pTexture, CombinedColor, BlendMode);
 	}
 
 	// Stretch vertical sides
@@ -170,14 +245,14 @@ void FStyleBrush::PaintSliceInternal(FCanvas* pCanvas, const FCanvasRect& Rect, 
 		const int Start = y + TopM;
 		const int Height = h - TopM - BottomM;
 
-		pCanvas->PaintTextureStretched(FCanvasRect(x, Start, x + LeftM, Start + Height), FCanvasRect(u0, v0 + TopM, u0 + LeftM, v1 - BottomM), m_pTexture, CombinedColor);
-		pCanvas->PaintTextureStretched(FCanvasRect(x + w - RightM, Start, x + w, Start + Height), FCanvasRect(u1 - RightM, v0 + TopM, u1, v1 - BottomM), m_pTexture, CombinedColor);
+		pCanvas->PaintTextureStretched(FCanvasRect(x, Start, x + LeftM, Start + Height), FCanvasRect(u0, v0 + SrcTopM, u0 + SrcLeftM, v1 - SrcBottomM), m_pTexture, CombinedColor);
+		pCanvas->PaintTextureStretched(FCanvasRect(x + w - RightM, Start, x + w, Start + Height), FCanvasRect(u1 - SrcRightM, v0 + SrcTopM, u1, v1 - SrcBottomM), m_pTexture, CombinedColor);
 	}
 
 	// Middle
 	if (bMiddle)
 	{
-		pCanvas->PaintTextureStretched(FCanvasRect(x + LeftM, y + TopM, x + w - RightM, y + h - BottomM), FCanvasRect(u0 + LeftM, v0 + TopM, u1 - RightM, v1 - BottomM), m_pTexture, CombinedColor);
+		pCanvas->PaintTextureStretched(FCanvasRect(x + LeftM, y + TopM, x + w - RightM, y + h - BottomM), FCanvasRect(u0 + SrcLeftM, v0 + SrcTopM, u1 - SrcRightM, v1 - SrcBottomM), m_pTexture, CombinedColor);
 	}
 }
 
@@ -215,16 +290,16 @@ FStyle::~FStyle()
 // Function:	Load
 // Description:	N/A
 // ----------------------------------------------------------------
-void FStyle::Load(const FPropertyMapHashKey& Properties)
+void FStyle::Load(const FPropertyMapHashKey& Properties, float32 DisplayScale)
 {
 	const FCanvasMargin DefaultMargin;
 
 	Properties.ParseFlags("ANIMATION", g_aAnimationFlagStrings, m_Animation);
 	Properties.ParseFlags("TEXTSTYLE", g_aTextStyleFlagStrings, m_TextStyle);
 
-	m_Margin = FPropertyUtil::ParseMargin(Properties, FHashKey("MARGIN"), DefaultMargin);
-	m_Border = FPropertyUtil::ParseMargin(Properties, FHashKey("BORDER"), DefaultMargin);
-	m_Padding = FPropertyUtil::ParseMargin(Properties, FHashKey("PADDING"), DefaultMargin);
+	m_Margin = ScaleDisplay(FPropertyUtil::ParseMargin(Properties, FHashKey("MARGIN"), DefaultMargin), DisplayScale);
+	m_Border = ScaleDisplay(FPropertyUtil::ParseMargin(Properties, FHashKey("BORDER"), DefaultMargin), DisplayScale);
+	m_Padding = ScaleDisplay(FPropertyUtil::ParseMargin(Properties, FHashKey("PADDING"), DefaultMargin), DisplayScale);
 
 	m_SizeRule = Properties.ParseEnum<LSizeRule>("SIZERULE", g_aSizeRuleEnumStrings, m_SizeRule);
 	m_FontName = Properties.ReturnPropertyValue<FString>("FONT", "DEFAULT");
@@ -234,12 +309,12 @@ void FStyle::Load(const FPropertyMapHashKey& Properties)
 	m_VerticalAlignment = Properties.ParseEnum<FRectVerticalAlign>("VERTICALALIGNMENT", g_aVerticalAlignmentEnumStrings, m_VerticalAlignment);
 	m_HorizontalAlignment = Properties.ParseEnum<FRectHorizontalAlign>("HORIZONTALALIGNMENT", g_aHorizontalAlignmentEnumStrings, m_HorizontalAlignment);
 	m_AnimDuration = Properties.ReturnPropertyValue("ANIMDURATION", m_AnimDuration);
-	m_FixedWidth = Properties.ReturnPropertyValue("FIXEDWIDTH", 0);
-	m_FixedHeight = Properties.ReturnPropertyValue("FIXEDHEIGHT", 0);
-	m_MinWidth = Properties.ReturnPropertyValue("MINWIDTH", 0);
-	m_MinHeight = Properties.ReturnPropertyValue("MINHEIGHT", 0);
-	m_MaxWidth = Properties.ReturnPropertyValue("MAXWIDTH", (int)FNumericLimits<uint16>::GetMax());
-	m_MaxHeight = Properties.ReturnPropertyValue("MAXHEIGHT", (int)FNumericLimits<uint16>::GetMax());
+	m_FixedWidth = ScaleDisplay(Properties.ReturnPropertyValue("FIXEDWIDTH", 0), DisplayScale);
+	m_FixedHeight = ScaleDisplay(Properties.ReturnPropertyValue("FIXEDHEIGHT", 0), DisplayScale);
+	m_MinWidth = ScaleDisplay(Properties.ReturnPropertyValue("MINWIDTH", 0), DisplayScale);
+	m_MinHeight = ScaleDisplay(Properties.ReturnPropertyValue("MINHEIGHT", 0), DisplayScale);
+	m_MaxWidth = ScaleDisplay(Properties.ReturnPropertyValue("MAXWIDTH", int(FNumericLimits<uint16>::GetMax())), DisplayScale);
+	m_MaxHeight = ScaleDisplay(Properties.ReturnPropertyValue("MAXHEIGHT", int(FNumericLimits<uint16>::GetMax())), DisplayScale);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -248,7 +323,7 @@ void FStyle::Load(const FPropertyMapHashKey& Properties)
 // Function:	Load
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FStyleSheet::Load(FGpuContext* pContext, const FString& Filename, LBitmapLoader pfnBitmapLoader, LTypeFaceLoader pfnTypeFaceLoader)
+bool FStyleSheet::Load(FGpuContext* pContext, const FString& Filename, LBitmapLoader pfnBitmapLoader, LTypeFaceLoader pfnTypeFaceLoader, float32 DisplayScale)
 {
 	FPropertyMapHashKey Properties;
 
@@ -298,7 +373,7 @@ bool FStyleSheet::Load(FGpuContext* pContext, const FString& Filename, LBitmapLo
 
 			const FFontHinting Hinting = Map.ParseEnum<FFontHinting>("HINTING", g_aFontHintingEnumStrings, FFontHinting::NORMAL);
 
-			m_Fonts[It.GetKey()] = TypeFace->GetFont(Size, Hinting);
+			m_Fonts[It.GetKey()] = TypeFace->GetFont(ScaleDisplay(Size, DisplayScale), Hinting);
 		}
 	}
 
@@ -334,7 +409,7 @@ bool FStyleSheet::Load(FGpuContext* pContext, const FString& Filename, LBitmapLo
 
 				BrushBitmap.Blit(PackedBitmap, ivec2(0, 0), BrushPosition, BrushDimensions);
 
-				Brush.Load(BrushProperties);
+				Brush.Load(BrushProperties, DisplayScale);
 				Brush.m_TextureRect = FCanvasRect::SizeConstruct(BrushPosition, BrushDimensions);
 
 				m_Brushes[It.GetKey()] = Brush;
@@ -361,7 +436,7 @@ bool FStyleSheet::Load(FGpuContext* pContext, const FString& Filename, LBitmapLo
 			F_ASSERT(It->IsMap());
 
 			FStyle Style;
-			Style.Load(It->GetMap());
+			Style.Load(It->GetMap(), DisplayScale);
 
 			m_Styles[It.GetKey()] = Style;
 		}

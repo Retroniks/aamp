@@ -47,16 +47,16 @@ public:
 	};
 
 	// Load
-	void Load(const FPropertyMapHashKey&);
+	void Load(const FPropertyMapHashKey&, float32 DisplayScale);
 	// Paint brush
 	void Paint(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color = F_COLOR_WHITE) const;
 
 	// Returns the texture width
-	int GetWidth() const { return m_TextureRect.GetWidth(); }
+	int GetWidth() const { return m_TextureRect.GetWidth() * m_DisplayScale; }
 	// Returns the texture height
-	int GetHeight() const { return m_TextureRect.GetHeight(); }
+	int GetHeight() const { return m_TextureRect.GetHeight() * m_DisplayScale; }
 	// Returns the texture dimensions
-	ivec2 GetDimensions() const { return m_TextureRect.GetDimensions(); }
+	ivec2 GetDimensions() const { return m_TextureRect.GetDimensions() * m_DisplayScale; }
 
 private:
 	// Paint as TYPE_IMAGE
@@ -81,6 +81,8 @@ public:
 	FCanvasRect m_TextureRect;
 	// Texture margin
 	FCanvasMargin m_TextureMargin;
+	// Texture margin in source pixels
+	FCanvasMargin m_SourceTextureMargin;
 	// Offset
 	ivec2 m_Offset;
 	// Mul color
@@ -89,6 +91,10 @@ public:
 	FRectVerticalAlign m_VerticalAlignment;
 	// Horizontal alignment
 	FRectHorizontalAlign m_HorizontalAlignment;
+	// True if brush size should use integer display scale
+	bool m_bDisplayScale = true;
+	// Integer display scale for brush dimensions
+	int m_DisplayScale = 1;
 };
 
 // ----------------------------------------------------------------
@@ -123,7 +129,7 @@ struct FStyle
 	~FStyle();
 
 	// Load from property tree
-	void Load(const FPropertyMapHashKey&);
+	void Load(const FPropertyMapHashKey&, float32 DisplayScale);
 
 	// Font to use
 	FHashKey m_FontName;
@@ -176,7 +182,7 @@ public:
 	using LTypeFaceLoader = FDelegate<FSharedPtr<const FTypeFace>(const FString&)>;
 
 	// Load from file
-	bool Load(FGpuContext* pContext, const FString& Filename, LBitmapLoader pfnBitmapLoader, LTypeFaceLoader pfnTypeFaceLoader);
+	bool Load(FGpuContext* pContext, const FString& Filename, LBitmapLoader pfnBitmapLoader, LTypeFaceLoader pfnTypeFaceLoader, float32 DisplayScale = 1.0f);
 	// Paint a brush
 	void PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const FCanvasRect&, const FColor32& Color = F_COLOR_WHITE) const;
 	// Paint a brush centered around the specified position

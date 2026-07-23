@@ -27,7 +27,7 @@ FCanvas::FCanvas(FGpuContext* pContext, int nMaxBatches)
 	m_Batches.SetNum(nMaxBatches);
 
 	// Create font cache
-	m_GlyphCache.Create(pContext, 256, 256);
+	m_GlyphCache.Create(pContext, 512, 512);
 	m_TextProcessor.Initialize(&m_GlyphCache);
 
 	// Create white texture
@@ -173,11 +173,11 @@ void FCanvas::PaintRect(const FCanvasRect& Rect, const FColor32& Color, FGpuBlen
 // Function:	PaintTextureTiled
 // Description:	N/A
 // ----------------------------------------------------------------
-void FCanvas::PaintTextureTiled(const FCanvasRect& Rect, const FCanvasRect& RectUV, FGpuTexture* pTexture, const FColor32& Color, FGpuBlendMode BlendMode)
+void FCanvas::PaintTextureTiled(const FCanvasRect& Rect, const FCanvasRect& RectUV, FGpuTexture* pTexture, const FColor32& Color, FGpuBlendMode BlendMode, int TileScale)
 {
 	LBatch* pBatch = AllocBatch(BATCHTYPE_QUAD_TILED, pTexture, Color, BlendMode);
 	if (pBatch)
-		AddQuad(pBatch, Rect.GetTopLeftPosition(), Rect.GetBottomRightPosition(), RectUV.GetTopLeftPosition(), RectUV.GetBottomRightPosition());
+		AddQuad(pBatch, Rect.GetTopLeftPosition(), Rect.GetBottomRightPosition(), RectUV.GetTopLeftPosition(), RectUV.GetBottomRightPosition(), TileScale);
 }
 
 // ----------------------------------------------------------------
@@ -282,7 +282,7 @@ void FCanvas::AddLine(LBatch* pBatch, const ivec2& p0, const ivec2& p1, const FC
 // Function:	AddQuad
 // Description:	N/A
 // ----------------------------------------------------------------
-void FCanvas::AddQuad(LBatch* pBatch, const ivec2& Min, const ivec2& Max, const ivec2& MinUV, const ivec2& MaxUV)
+void FCanvas::AddQuad(LBatch* pBatch, const ivec2& Min, const ivec2& Max, const ivec2& MinUV, const ivec2& MaxUV, int TileScale)
 {
 	F_ASSERT(pBatch->m_Type != BATCHTYPE_LINE);
 
@@ -292,6 +292,8 @@ void FCanvas::AddQuad(LBatch* pBatch, const ivec2& Min, const ivec2& Max, const 
 
 	if (pBatch->m_Type == BATCHTYPE_QUAD_TILED)
 	{
+		F_ASSERT(TileScale >= 1);
+		const int ClampedTileScale = TileScale > 1 ? TileScale : 1;
 		int iVertex = m_VerticesTiled.GetNum();
 		int iIndex  = pBatch->m_Indices.GetNum();
 
@@ -312,8 +314,8 @@ void FCanvas::AddQuad(LBatch* pBatch, const ivec2& Min, const ivec2& Max, const 
 			m_VerticesTiled[iVertex + i].m_aTexRect[3] = uint16(MaxUV.y);
 		}
 
-		const uint16 LocalW = uint16(Max.x - Min.x);
-		const uint16 LocalH = uint16(Max.y - Min.y);
+		const uint16 LocalW = uint16((Max.x - Min.x) / ClampedTileScale);
+		const uint16 LocalH = uint16((Max.y - Min.y) / ClampedTileScale);
 
 		m_VerticesTiled[iVertex].m_aPosition[0] = int16(Min.x);
 		m_VerticesTiled[iVertex].m_aPosition[1] = int16(Min.y);

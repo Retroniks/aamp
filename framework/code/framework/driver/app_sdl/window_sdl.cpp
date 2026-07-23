@@ -115,6 +115,16 @@ ivec2 FWindow_SDL::GetDrawableSize() const
 }
 
 // ----------------------------------------------------------------
+// Function:	GetDisplayScale
+// Description:	N/A
+// ----------------------------------------------------------------
+float32 FWindow_SDL::GetDisplayScale() const
+{
+	const float32 Scale = SDL_GetWindowDisplayScale(m_pSDLWindow);
+	return FMax(Scale, 1.0f);
+}
+
+// ----------------------------------------------------------------
 // Function:	LockFramebuffer
 // Description:	N/A
 // ----------------------------------------------------------------

@@ -38,6 +38,8 @@ public:
 	virtual ivec2 GetSize() const override;
 	// Returns the drawable size of the window
 	virtual ivec2 GetDrawableSize() const override;
+	// Returns the OS display scale for the window
+	virtual float32 GetDisplayScale() const override;
 	// Returns the GPU rendering context or nullptr if not created
 	virtual FGpuContext* GetGpuContext() override { return m_pGpuContext; }
 	// Returns native OS window handle
