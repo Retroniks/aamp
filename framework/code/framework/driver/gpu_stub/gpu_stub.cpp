@@ -16,6 +16,13 @@
 // ----------------------------------------------------------------
 class FGpuBuffer_Stub : public FGpuBuffer
 {
+public:
+	FGpuBuffer_Stub(const FGpuBufferDesc& Desc)
+	{
+		m_Usage = Desc.m_Usage;
+		m_Hint = Desc.m_Hint;
+		m_Size = Desc.m_Size;
+	}
 };
 
 // ----------------------------------------------------------------
@@ -24,6 +31,14 @@ class FGpuBuffer_Stub : public FGpuBuffer
 // ----------------------------------------------------------------
 class FGpuTransferBuffer_Stub : public FGpuTransferBuffer
 {
+public:
+	FGpuTransferBuffer_Stub(const FGpuTransferBufferDesc& Desc)
+	{
+		m_Usage = Desc.m_Usage;
+		m_Size = Desc.m_Size;
+	}
+
+private:
 	virtual void* Map(bool /*bInvalidate*/) override final { return nullptr; }
 	virtual void Unmap() override final { }
 };
@@ -78,8 +93,8 @@ public:
 	virtual void WaitForGpuIdle() override final { }
 	virtual FGpuFence* DispatchAndFence(FGpuCommandBufferDesc& Buffer) override final { Dispatch(Buffer); return nullptr; }
 
-	virtual FGpuBuffer* CreateBuffer(const FGpuBufferDesc&) override final { return new FGpuBuffer_Stub; }
-	virtual FGpuTransferBuffer* CreateTransferBuffer(const FGpuTransferBufferDesc&) override final { return new FGpuTransferBuffer_Stub; }
+	virtual FGpuBuffer* CreateBuffer(const FGpuBufferDesc& Desc) override final { return new FGpuBuffer_Stub(Desc); }
+	virtual FGpuTransferBuffer* CreateTransferBuffer(const FGpuTransferBufferDesc& Desc) override final { return new FGpuTransferBuffer_Stub(Desc); }
 	virtual FGpuTexture* CreateTexture(const FGpuTextureDesc& Desc) override final { return new FGpuTexture_Stub(Desc); }
 	virtual FGpuSampler* CreateSampler(const FGpuSamplerDesc&) override final { return new FGpuSampler_Stub; }
 	virtual void Delete(FGpuResource* pResource) override final { FGpuResource::Destroy(pResource); }
