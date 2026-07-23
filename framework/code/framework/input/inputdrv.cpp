@@ -7,8 +7,8 @@
 #include <framework/base/time/stepinfo.h>
 #include "inputdrv.h"
 
-constexpr fp32 F_INPUT_REPEAT_RATE	= 0.025f;
-constexpr fp32 F_INPUT_REPEAT_DELAY	= 0.3f;
+const FDuration F_INPUT_REPEAT_RATE	= FDuration::FromMilliseconds(25);
+const FDuration F_INPUT_REPEAT_DELAY	= FDuration::FromMilliseconds(300);
 
 // ----------------------------------------------------------------
 // Struct:		FInputScanCodeName
@@ -440,7 +440,7 @@ void FInputState::RepeatUpdate(const FStepInfo& StepInfo)
 	{
 		m_RepeatChar.m_TimeLeft -= StepInfo.GetDeltaTime();
 
-		if (m_RepeatChar.m_TimeLeft <= 0.0f)
+		if (m_RepeatChar.m_TimeLeft <= FDuration())
 		{
 			FInputEvent Event;
 			Event.ConstructTextEvent(m_RepeatChar.m_iDevice, m_RepeatChar.m_hWindow, (char)m_RepeatChar.m_Key);
@@ -456,7 +456,7 @@ void FInputState::RepeatUpdate(const FStepInfo& StepInfo)
 	{
 		m_RepeatScanCode.m_TimeLeft -= StepInfo.GetDeltaTime();
 
-		if (m_RepeatScanCode.m_TimeLeft <= 0.0f)
+		if (m_RepeatScanCode.m_TimeLeft <= FDuration())
 		{
 			const FInputScanCode ScanCode = (FInputScanCode)m_RepeatScanCode.m_Key;
 			const auto Value = m_ScanCodeValue[ScanCode][m_RepeatScanCode.m_iDevice];

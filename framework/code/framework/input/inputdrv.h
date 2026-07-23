@@ -10,6 +10,7 @@
 #include <framework/base/container/array.h>
 #include <framework/base/container/string.h>
 #include <framework/base/math/vec2.h>
+#include <framework/base/time/time.h>
 #include <framework/driver/devicedriver.h>
 
 class FStepInfo;
@@ -290,12 +291,12 @@ class FInputState
 
 	struct LRepeatState
 	{
-		LRepeatState() : m_Key(-1), m_iDevice(0), m_hWindow(-1), m_TimeLeft(0.0f) { }
+		LRepeatState() : m_Key(-1), m_iDevice(0), m_hWindow(-1), m_TimeLeft() { }
 
 		int m_Key;
 		int m_iDevice;
 		int m_hWindow;
-		fp32 m_TimeLeft;
+		FDuration m_TimeLeft;
 	};
 
 public:
