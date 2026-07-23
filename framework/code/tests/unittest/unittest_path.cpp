@@ -750,6 +750,24 @@ static int TestPath_Predicates()
 			return __LINE__;
 	}
 
+	// Test IsVirtualPath
+	{
+		if (!FPath::ConstructFilename("data:/worlds/whitebox.uworld").IsVirtualPath())
+			return __LINE__;
+		if (!FPath::ConstructFilename("generated:/models/whitebox.umesh").IsVirtualPath())
+			return __LINE__;
+		if (!FPath::ConstructFilename("data:worlds/whitebox.uworld").IsVirtualPath())
+			return __LINE__;
+		if (FPath::ConstructFilename("C:/foo/bar").IsVirtualPath())
+			return __LINE__;
+		if (FPath::ConstructFilename("build/worlds/whitebox.upackage").IsVirtualPath())
+			return __LINE__;
+		if (FPath::ConstructFilename("dir/data:/file.txt").IsVirtualPath())
+			return __LINE__;
+		if (FPath::ConstructFilename("x:/file.txt").IsVirtualPath())
+			return __LINE__;
+	}
+
 	// Test IsEscaping
 	{
 		// Normal relative path — stays within cwd

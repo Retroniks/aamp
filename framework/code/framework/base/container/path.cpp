@@ -503,6 +503,21 @@ bool FPath::IsDirectoryPath() const
 }
 
 // ----------------------------------------------------------------
+// Function:	IsVirtualPath
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FPath::IsVirtualPath() const
+{
+	int iSlash = m_Path.Find('/');
+	const int iBackslash = m_Path.Find('\\');
+	if (iBackslash != F_STRING_INVALID_POSITION && (iSlash == F_STRING_INVALID_POSITION || iBackslash < iSlash))
+		iSlash = iBackslash;
+
+	const int iColon = m_Path.Find(':');
+	return iColon >= 2 && (iSlash == F_STRING_INVALID_POSITION || iSlash > iColon);
+}
+
+// ----------------------------------------------------------------
 // Function:	IsNetworkPath
 // Description:	N/A
 // ----------------------------------------------------------------

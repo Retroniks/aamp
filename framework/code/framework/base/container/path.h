@@ -112,6 +112,8 @@ public:
 	bool IsFilePath() const;
 	// Returns true if this is a path to a directory
 	bool IsDirectoryPath() const;
+	// Returns true if this path begins with a virtual drive prefix
+	bool IsVirtualPath() const;
 	// Returns true if this path is a network path (\\domain\directory\)
 	bool IsNetworkPath() const;
 	// Returns true if this path escapes the current working directory
