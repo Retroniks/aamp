@@ -60,7 +60,7 @@ void FScrollBar::Update(const FStepInfo& StepInfo)
 {
 	if (m_Speed != 0.0f || m_Error != 0.0f)
 	{
-		const fp32 dt = StepInfo.GetDeltaTime();
+		const fp32 dt = StepInfo.GetDeltaTime32();
 
 		// Compute how much to move the window
 		const fp32 WindowOffset = SCROLL_SPEED * dt * m_Speed;
