@@ -54,7 +54,7 @@ bool FPropertyUtil::ParseMap(FScanner_PropertyFile& rScanner, const FArray<FProp
 	FPropertyMap<T>& rPropertyMap = *PropertyMapStack.GetLast();
 	rPropertyMap.Clear();
 
-	int ExpectedTokens = FScanner_PropertyFile::TOKEN_STRING | FScanner_PropertyFile::TOKEN_SEQUENTIAL | FScanner_PropertyFile::TOKEN_JOIN | FScanner_PropertyFile::TOKEN_MAP_END;
+	int ExpectedTokens = FScanner_PropertyFile::TOKEN_STRING | FScanner_PropertyFile::TOKEN_SEQUENTIAL | FScanner_PropertyFile::TOKEN_JOIN | FScanner_PropertyFile::TOKEN_MAP_BEGIN | FScanner_PropertyFile::TOKEN_MAP_END;
 	if (bAllowEOF)
 		ExpectedTokens |= FScanner_PropertyFile::TOKEN_EOF;
 
@@ -81,6 +81,21 @@ bool FPropertyUtil::ParseMap(FScanner_PropertyFile& rScanner, const FArray<FProp
 		{
 			Key = T::GenerateSequential(ms_SequentialKey++);
 			ExpectedTokens = FScanner_PropertyFile::TOKEN_COLON;
+			break;
+		}
+
+		case FScanner_PropertyFile::TOKEN_MAP_BEGIN:
+		{
+			Key = T::GenerateSequential(ms_SequentialKey++);
+
+			FPropertyMapValue<T> Value;
+			if (!ParseMapValue(rScanner, PropertyMapStack, Value, pContext))
+				return false;
+
+			rPropertyMap.SetValue(Key, Value);
+			ExpectedTokens = FScanner_PropertyFile::TOKEN_COMMA | FScanner_PropertyFile::TOKEN_MAP_END;
+			if (bAllowEOF)
+				ExpectedTokens |= FScanner_PropertyFile::TOKEN_EOF;
 			break;
 		}
 
@@ -140,7 +155,7 @@ bool FPropertyUtil::ParseMap(FScanner_PropertyFile& rScanner, const FArray<FProp
 			break;
 
 		case FScanner_PropertyFile::TOKEN_COMMA:
-			ExpectedTokens = FScanner_PropertyFile::TOKEN_STRING | FScanner_PropertyFile::TOKEN_SEQUENTIAL | FScanner_PropertyFile::TOKEN_JOIN;
+			ExpectedTokens = FScanner_PropertyFile::TOKEN_STRING | FScanner_PropertyFile::TOKEN_SEQUENTIAL | FScanner_PropertyFile::TOKEN_JOIN | FScanner_PropertyFile::TOKEN_MAP_BEGIN;
 			break;
 
 		case FScanner_PropertyFile::TOKEN_EOF:
@@ -197,20 +212,7 @@ bool FPropertyUtil::ParseValue(FScanner_PropertyFile& rScanner, const FArray<FPr
 		}
 
 		case FScanner_PropertyFile::TOKEN_MAP_BEGIN:
-		{
-			auto* pPropertyMap = new FPropertyMap<T>;
-			auto NewPropertyMapStack = PropertyMapStack;
-			NewPropertyMapStack.PushBack(pPropertyMap);
-
-			if (!ParseMap(rScanner, NewPropertyMapStack, pContext, false))
-			{
-				delete pPropertyMap;
-				return false;
-			}
-
-			rValue = FPropertyMapValue<T>(pPropertyMap);
-			return true;
-		}
+			return ParseMapValue(rScanner, PropertyMapStack, rValue, pContext);
 
 		case FScanner_PropertyFile::TOKEN_ARRAY_BEGIN:
 		{
@@ -263,6 +265,27 @@ bool FPropertyUtil::ParseValue(FScanner_PropertyFile& rScanner, const FArray<FPr
 	}
 
 	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	ParseMapValue
+// Description:	Parses a nested map value, assuming the opening '{' has already been consumed
+// ----------------------------------------------------------------
+template <typename T>
+bool FPropertyUtil::ParseMapValue(FScanner_PropertyFile& rScanner, const FArray<FPropertyMap<T>*>& PropertyMapStack, FPropertyMapValue<T>& rValue, LLoadContext* pContext)
+{
+	auto* pPropertyMap = new FPropertyMap<T>;
+	auto NewPropertyMapStack = PropertyMapStack;
+	NewPropertyMapStack.PushBack(pPropertyMap);
+
+	if (!ParseMap(rScanner, NewPropertyMapStack, pContext, false))
+	{
+		delete pPropertyMap;
+		return false;
+	}
+
+	rValue = FPropertyMapValue<T>(pPropertyMap);
+	return true;
 }
 
 // ----------------------------------------------------------------

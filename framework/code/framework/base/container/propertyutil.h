@@ -84,6 +84,7 @@ private:
 	template <typename T> static bool Join(const FArray<FPropertyMap<T>*>& Stack, const FString& Name, bool bFile, LLoadContext* pContext);
 	template <typename T> static bool ParseMap(FScanner_PropertyFile&, const FArray<FPropertyMap<T>*>, LLoadContext* pContext, bool bAllowEOF);
 	template <typename T> static bool ParseValue(FScanner_PropertyFile&, const FArray<FPropertyMap<T>*>&, FPropertyMapValue<T>&, LLoadContext* pContext, bool bAllowArrayEnd);
+	template <typename T> static bool ParseMapValue(FScanner_PropertyFile&, const FArray<FPropertyMap<T>*>&, FPropertyMapValue<T>&, LLoadContext* pContext);
 
 	static bool WriteText(FWriter&, const FPropertyMapStringKey&, int Indentation);
 	static void WriteTextPropertyValue(FWriter&, const FPropertyMapValue<FStringKeyUpper>&, int Indentation);
