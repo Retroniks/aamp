@@ -460,7 +460,10 @@ bool FPropertyUtil::WriteBinary(FWriter& rStream, const FPropertyMapHashKey& Pro
 bool FPropertyUtil::WriteText(const FString& Filename, const FPropertyMapStringKey& Map, int Indentation)
 {
 	auto Writer = FVirtualFileSystem::OpenWrite(Filename);
-	return WriteText(Writer, Map, Indentation);
+	if (Writer != nullptr)
+		return WriteText(Writer, Map, Indentation);
+	else
+		return false;
 }
 
 // ----------------------------------------------------------------
