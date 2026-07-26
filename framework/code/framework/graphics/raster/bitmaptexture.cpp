@@ -112,7 +112,7 @@ void FBitmapTexture::GenerateMips()
 	while (m_Mips.GetLast().GetWidth() > 1 || m_Mips.GetLast().GetHeight() > 1)
 	{
 		FBitmap Mip;
-		FBitmapTools::GenerateMipmap(m_Mips.GetLast(), Mip, 1, FBitmapTools::MIPFILTER_BOX);
+		FBitmapTools::GenerateMipmap(m_Mips.GetLast(), Mip, 1, FBitmapTools::LMipFilter::BOX);
 		m_Mips.PushBack(FMove(Mip));
 	}
 }

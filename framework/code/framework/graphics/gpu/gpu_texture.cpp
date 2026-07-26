@@ -31,7 +31,7 @@ static void* PackBitmapsAtMip(const FArrayView<const FBitmap>& Bitmaps, int MipL
 	else
 	{
 		FBitmap MipBitmap;
-		FBitmapTools::GenerateMipmap(Bitmaps[0], MipBitmap, MipLevel, FBitmapTools::MIPFILTER_BOX);
+		FBitmapTools::GenerateMipmap(Bitmaps[0], MipBitmap, MipLevel, FBitmapTools::LMipFilter::BOX);
 
 		const int FaceSize = MipBitmap.GetDataSize();
 		uint8* pData = new uint8 [FaceSize * nBitmaps];
@@ -39,7 +39,7 @@ static void* PackBitmapsAtMip(const FArrayView<const FBitmap>& Bitmaps, int MipL
 
 		for (int i = 1; i < nBitmaps; i++)
 		{
-			FBitmapTools::GenerateMipmap(Bitmaps[i], MipBitmap, MipLevel, FBitmapTools::MIPFILTER_BOX);
+			FBitmapTools::GenerateMipmap(Bitmaps[i], MipBitmap, MipLevel, FBitmapTools::LMipFilter::BOX);
 			FMemory::Copy(pData + i * FaceSize, MipBitmap.GetDataPtr(), FaceSize);
 		}
 
@@ -109,7 +109,7 @@ bool FGpuTextureDesc::LoadBitmap(const FBitmap& Bitmap, bool bGenerateMips, bool
 		for (int i = 1; i < nMipLevels; i++)
 		{
 			FBitmap Mipmap;
-			FBitmapTools::GenerateMipmap(Bitmap, Mipmap, i, FBitmapTools::MIPFILTER_BOX);
+			FBitmapTools::GenerateMipmap(Bitmap, Mipmap, i, FBitmapTools::LMipFilter::BOX);
 			m_aData[i] = Mipmap.DuplicateData();
 		}
 	}

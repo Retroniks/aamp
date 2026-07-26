@@ -297,7 +297,7 @@ static int TestFBitmapTools_BitmapMoveSemantics()
 static int TestFBitmapTools_GenerateMipmap_Uniform()
 {
 	const FColor32 Color(uint8(100), uint8(150), uint8(200), uint8(255));
-	const FBitmapTools::LMipFilter aFilters[] = { FBitmapTools::MIPFILTER_BOX, FBitmapTools::MIPFILTER_TRIANGLE, FBitmapTools::MIPFILTER_KAISER };
+	const FBitmapTools::LMipFilter aFilters[] = { FBitmapTools::LMipFilter::BOX, FBitmapTools::LMipFilter::TRIANGLE, FBitmapTools::LMipFilter::KAISER };
 
 	for (FBitmapTools::LMipFilter Filter : aFilters)
 	{
@@ -331,12 +331,38 @@ static int TestFBitmapTools_GenerateMipmap_Uniform()
 }
 
 // ----------------------------------------------------------------
+// Function:	TestFBitmapTools_GenerateMipmap_ColorSpace
+// Description:	Mipmap filtering must use the selected RGB color space and preserve linear alpha
+// ----------------------------------------------------------------
+static int TestFBitmapTools_GenerateMipmap_ColorSpace()
+{
+	FBitmap Src;
+	Src.Create(FBitmap::FMT_RGBA8, 2, 1);
+	Src.SetPixel(0, 0, FColor32(uint8(0), uint8(0), uint8(0), uint8(0)));
+	Src.SetPixel(1, 0, FColor32(uint8(255), uint8(255), uint8(255), uint8(255)));
+
+	FBitmap SRGB;
+	FBitmapTools::GenerateMipmap(Src, SRGB, 1, FBitmapTools::LMipFilter::BOX, FBitmapTools::LMipColorSpace::SRGB);
+	const FColor32 SRGBPixel = SRGB.GetPixel(0, 0);
+	if (SRGBPixel.GetRedI8() != 187 || SRGBPixel.GetGreenI8() != 187 || SRGBPixel.GetBlueI8() != 187 || SRGBPixel.GetAlphaI8() != 127)
+		return __LINE__;
+
+	FBitmap Linear;
+	FBitmapTools::GenerateMipmap(Src, Linear, 1, FBitmapTools::LMipFilter::BOX, FBitmapTools::LMipColorSpace::LINEAR);
+	const FColor32 LinearPixel = Linear.GetPixel(0, 0);
+	if (LinearPixel.GetRedI8() != 127 || LinearPixel.GetGreenI8() != 127 || LinearPixel.GetBlueI8() != 127 || LinearPixel.GetAlphaI8() != 127)
+		return __LINE__;
+
+	return 0;
+}
+
+// ----------------------------------------------------------------
 // Function:	TestFBitmapTools_GenerateMipmap_FloatFormats
 // Description:	Float formats must mip consistently for every LMipFilter
 // ----------------------------------------------------------------
 static int TestFBitmapTools_GenerateMipmap_FloatFormats()
 {
-	const FBitmapTools::LMipFilter aFilters[] = { FBitmapTools::MIPFILTER_BOX, FBitmapTools::MIPFILTER_TRIANGLE, FBitmapTools::MIPFILTER_KAISER };
+	const FBitmapTools::LMipFilter aFilters[] = { FBitmapTools::LMipFilter::BOX, FBitmapTools::LMipFilter::TRIANGLE, FBitmapTools::LMipFilter::KAISER };
 	const FBitmap::LFormat aFormats[] = { FBitmap::FMT_R32F, FBitmap::FMT_RGB32F, FBitmap::FMT_RGBA32F };
 
 	for (FBitmap::LFormat Format : aFormats)
@@ -397,7 +423,7 @@ static int TestFBitmapTools_GenerateMipmap_TriangleKaiserSmoke()
 		for (int x = 0; x < 16; x++)
 			Src.SetPixel(x, y, FColor32(uint8(x * 16), uint8(y * 16), uint8(128), uint8(255)));
 
-	const FBitmapTools::LMipFilter aFilters[] = { FBitmapTools::MIPFILTER_TRIANGLE, FBitmapTools::MIPFILTER_KAISER };
+	const FBitmapTools::LMipFilter aFilters[] = { FBitmapTools::LMipFilter::TRIANGLE, FBitmapTools::LMipFilter::KAISER };
 
 	for (FBitmapTools::LMipFilter Filter : aFilters)
 	{
@@ -610,6 +636,7 @@ F_UNITTEST_REGISTER("FBitmapTools", "BitmapMoveSemantics", TestFBitmapTools_Bitm
 F_UNITTEST_REGISTER("FBitmapTools", "GenerateNormalMap_Flat", TestFBitmapTools_GenerateNormalMap_Flat);
 F_UNITTEST_REGISTER("FBitmapTools", "GenerateNormalMap_Gradient", TestFBitmapTools_GenerateNormalMap_Gradient);
 F_UNITTEST_REGISTER("FBitmapTools", "GenerateMipmap_Uniform", TestFBitmapTools_GenerateMipmap_Uniform);
+F_UNITTEST_REGISTER("FBitmapTools", "GenerateMipmap_ColorSpace", TestFBitmapTools_GenerateMipmap_ColorSpace);
 F_UNITTEST_REGISTER("FBitmapTools", "GenerateMipmap_FloatFormats", TestFBitmapTools_GenerateMipmap_FloatFormats);
 F_UNITTEST_REGISTER("FBitmapTools", "GenerateMipmap_TriangleKaiserSmoke", TestFBitmapTools_GenerateMipmap_TriangleKaiserSmoke);
 F_UNITTEST_REGISTER("FBitmapTools", "SampleBilinear_Formats", TestFBitmapTools_SampleBilinear_Formats);

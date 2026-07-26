@@ -46,15 +46,22 @@ namespace FBitmapTools
 	};
 
 	// Mipmap generation filter, used by GenerateMipmap
-	enum LMipFilter
+	enum class LMipFilter
 	{
-		MIPFILTER_BOX,			// Exact non-overlapping block average, cheapest
-		MIPFILTER_TRIANGLE,		// Tent filter, wider support radius, smoother falloff
-		MIPFILTER_KAISER,		// Windowed-sinc filter, sharper with less ringing than a plain sinc
+		BOX,			// Exact non-overlapping block average, cheapest
+		TRIANGLE,		// Tent filter, wider support radius, smoother falloff
+		KAISER,			// Windowed-sinc filter, sharper with less ringing than a plain sinc
 	};
 
-	// Generate mipmap using the selected filter in linear color space
-	void GenerateMipmap(const FBitmap& Src, FBitmap& rDest, int MipLevel, LMipFilter Filter);
+	// Color space used while filtering bitmap mip levels
+	enum class LMipColorSpace
+	{
+		SRGB,
+		LINEAR,
+	};
+
+	// Generate mipmap using the selected filter and source color space
+	void GenerateMipmap(const FBitmap& Src, FBitmap& rDest, int MipLevel, LMipFilter Filter, LMipColorSpace ColorSpace = LMipColorSpace::SRGB);
 	// Generate normal map
 	void GenerateNormalMap(const FBitmap& Src, FBitmap& rDest, fp32 Slope = 255.0f);
 	// Add an outer outline around non-transparent pixels in an RGBA8 bitmap
