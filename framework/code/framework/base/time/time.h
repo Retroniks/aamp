@@ -46,6 +46,9 @@ public:
 	// Returns duration in nanoseconds
 	constexpr int64 ToNanoseconds() const { return m_Nanoseconds; }
 
+	// Returns the number of whole Intervals contained in this duration, truncated toward zero
+	constexpr int64 CountIntervals(const FDuration& Interval) const { return m_Nanoseconds / Interval.m_Nanoseconds; }
+
 	// Returns true if duration is zero
 	constexpr bool IsZero() const { return m_Nanoseconds == 0; }
 	// Returns true if duration is greater than zero
