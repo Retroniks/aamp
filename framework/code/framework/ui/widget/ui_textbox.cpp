@@ -89,7 +89,7 @@ void FTextBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 		// Caret blink
 		if (TextEditParams.m_bPaintCaret)
 		{
-			TextEditParams.m_bPaintCaret &= FMath::Modulo((FPlatform::GetTime() - m_CaretBlinkStart).ToSeconds(), 1.0) <= 0.5;
+			TextEditParams.m_bPaintCaret &= (FPlatform::GetTime() - m_CaretBlinkStart) % FDuration::FromSeconds(1.0) <= FDuration::FromMilliseconds(500);
 			Repaint();
 		}
 
