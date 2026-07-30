@@ -7,94 +7,88 @@
 #pragma once
 
 #include <framework/base/hash/hashtraits.h>
+#include <framework/base/hash/stringhash.h>
 #include <framework/base/container/string.h>
 
 // ----------------------------------------------------------------
 // Class:		FHashKey
-// Description:	uint32 wrapper
+// Description:	Case-insensitive FStringHash, canonicalized to uppercase
 // ----------------------------------------------------------------
-class FHashKey
+class FHashKey : public FStringHash
 {
+	template <int N>
+	class LUpperCaseLiteral
+	{
+	public:
+		// Construct from a char array
+		constexpr LUpperCaseLiteral(const char(&Str)[N]) : m_aData{}
+		{
+			for (int i = 0; i < N; i++)
+				m_aData[i] = (Str[i] >= 'a' && Str[i] <= 'z') ? char(Str[i] - ('a' - 'A')) : Str[i];
+		}
+		// Returns pointer to the uppercased string
+		constexpr const char* GetPtr() const { return m_aData; }
+
+	private:
+		char m_aData[N];
+	};
+
 public:
-	F_INLINE FHashKey() : m_Hash(F_HASH32_EMPTYSTRING) { }
-	F_INLINE explicit FHashKey(uint32 Hash) : m_Hash(Hash) { }
-	F_INLINE FHashKey(const FString& Str);
-	template <int N> F_INLINE FHashKey(const char (&Str)[N]);
+	// Constructs an empty key
+	constexpr FHashKey() = default;
+	// Constructs a key from a precomputed hash value
+	F_INLINE constexpr explicit FHashKey(LHashType Hash) : FStringHash(Hash) { }
+	// Constructs a key from a string literal, uppercased at compile time
+	template <int N> F_INLINE constexpr FHashKey(const char (&Str)[N]) : FStringHash(LUpperCaseLiteral<N>(Str).GetPtr()) { }
+	// Constructs a key from an FString, uppercased before hashing
+	F_INLINE FHashKey(const FString& Str) : FStringHash(FStringUpper(Str)) { }
 
-	F_INLINE uint32 GetHash() const { return m_Hash; }
-	F_INLINE bool IsValidKey() const { return m_Hash != F_HASH32_EMPTYSTRING; }
-	F_INLINE bool IsEmptyKey() const { return m_Hash == F_HASH32_EMPTYSTRING; }
-	F_INLINE bool operator < (const FHashKey& Other) const { return m_Hash < Other.m_Hash; }
-	F_INLINE bool operator == (const FHashKey& Other) const { return m_Hash == Other.m_Hash; }
+	// Returns true if the key is non-empty
+	F_INLINE constexpr bool IsValidKey() const { return IsSet(); }
+	// Returns true if the key is empty
+	F_INLINE constexpr bool IsEmptyKey() const { return IsEmpty(); }
 
-	static FHashKey GenerateSequential(int Index) { return FHashKey(Index); }
-
-private:
-	uint32 m_Hash;
-#ifdef F_DEBUG
-	FString m_String;
-#endif
+	// Returns a key for an unnamed property map entry, using the index directly as the hash
+	static constexpr FHashKey GenerateSequential(int Index) { return FHashKey(LHashType(Index)); }
 };
 
 // ----------------------------------------------------------------
-// Function:	FHashKey
-// Description:	N/A
-// ----------------------------------------------------------------
-FHashKey::FHashKey(const FString& Str)
-{
-	const FString StrUpper = Str.GetUpperCase();
-	m_Hash = FHash32(StrUpper);
-#ifdef F_DEBUG
-	m_String = StrUpper;
-#endif
-}
-
-// ----------------------------------------------------------------
-// Function:	FHashKey
-// Description:	N/A
-// ----------------------------------------------------------------
-template <int N>
-FHashKey::FHashKey(const char (&Str)[N])
-{
-#ifdef F_ENABLE_ASSERT
-	// Make sure keys have correct casing
-	for (int i = 0; i < N; i++)
-		F_ASSERT_MSG(!FStringTools::IsLower(Str[i]), "Keys must be in uppercase");
-#endif
-
-	m_Hash = FHash32(Str);
-#ifdef F_DEBUG
-	m_String = Str;
-#endif
-}
-
-// ----------------------------------------------------------------
 // Class:		FStringKeyUpper
-// Description:	N/A
+// Description:	Case-insensitive property map key, canonicalized to uppercase
 // ----------------------------------------------------------------
 class FStringKeyUpper : public FStringUpper
 {
 public:
+	// Constructs an empty key
 	F_INLINE FStringKeyUpper() : FStringUpper() { }
+	// Constructs a key from a null terminated char array, uppercased
 	F_INLINE FStringKeyUpper(const char* pStr) : FStringUpper(pStr) { }
+	// Constructs a key from an FString, uppercased
 	F_INLINE FStringKeyUpper(const FString& Str) : FStringUpper(Str) { }
+	// Constructs a key from an FStaticString, uppercased
 	F_INLINE FStringKeyUpper(const FStaticString& Str) : FStringUpper(Str) { }
 
+	// Returns a key for an unnamed property map entry, the index formatted as a string
 	static FStringKeyUpper GenerateSequential(int Index);
 };
 
 // ----------------------------------------------------------------
 // Class:		FStringKey
-// Description:	N/A
+// Description:	Case-sensitive property map key, retains the original string
 // ----------------------------------------------------------------
 class FStringKey : public FString
 {
 public:
+	// Constructs an empty key
 	F_INLINE FStringKey() : FString() {}
+	// Constructs a key from a null terminated char array
 	F_INLINE FStringKey(const char* pStr) : FString(pStr) {}
+	// Constructs a key from an FString
 	F_INLINE FStringKey(const FString& Str) : FString(Str) {}
+	// Constructs a key from an FStaticString
 	F_INLINE FStringKey(const FStaticString& Str) : FString(Str) { }
 
+	// Returns a key for an unnamed property map entry, the index formatted as a string
 	static FStringKey GenerateSequential(int Index);
 };
 

@@ -89,9 +89,11 @@
 			</TreeItems>
 		</Expand>
 	</Type>
-	<Type Name="FHashKey">
-		<DisplayString>{m_String}</DisplayString>
-		<StringView>m_String.m_Array.m_pData,s</StringView>
+	<!-- Inheritable, so it also covers FHashKey. The debug string is compiled out in release, hence Optional -->
+	<Type Name="FStringHash">
+		<DisplayString Optional="true">{m_String.m_aData,s}</DisplayString>
+		<DisplayString>{{Hash={m_Hash}}}</DisplayString>
+		<StringView Optional="true">m_String.m_aData,s</StringView>
 	</Type>
 	<Type Name="FKeyValuePair&lt;*&gt;">
 		<DisplayString>{{Key={m_Key,na}, Value={m_Value,na}}}</DisplayString>
