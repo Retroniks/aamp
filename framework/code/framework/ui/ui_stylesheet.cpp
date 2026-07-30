@@ -20,10 +20,10 @@ static const char* g_aVerticalAlignmentEnumStrings[] = { "above", "top", "center
 static const char* g_aHorizontalAlignmentEnumStrings[] = { "left_of", "left", "center", "right", "right_of" , nullptr };
 static const char* g_aFontHintingEnumStrings[] = { "none", "normal", "light", nullptr };
 
-const FHashKey F_UI_COLOR_SELECTION = "SELECTION";
-const FHashKey F_UI_COLOR_SELECTION_INACTIVE = "SELECTIONINACTIVE";
-const FHashKey F_UI_COLOR_DROPTARGET_VALID = "DROPTARGETVALID";
-const FHashKey F_UI_COLOR_DROPTARGET_INVALID = "DROPTARGETINVALID";
+extern constexpr FHashKey F_UI_COLOR_SELECTION = "SELECTION";
+extern constexpr FHashKey F_UI_COLOR_SELECTION_INACTIVE = "SELECTIONINACTIVE";
+extern constexpr FHashKey F_UI_COLOR_DROPTARGET_VALID = "DROPTARGETVALID";
+extern constexpr FHashKey F_UI_COLOR_DROPTARGET_INVALID = "DROPTARGETINVALID";
 
 // ----------------------------------------------------------------
 // Function:	ScaleDisplay
@@ -91,6 +91,8 @@ static int GetBitmapDisplayScale(float32 DisplayScale)
 {
 	return FClamp(FMath::RoundToInt32(DisplayScale), 1, 3);
 }
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
 // Function:	Load
