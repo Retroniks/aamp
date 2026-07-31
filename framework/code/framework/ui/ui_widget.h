@@ -234,10 +234,10 @@ public:
 	FSharedPtr<FWidget> New(const FStringHash& ClassName);
 	// Create new widget from string
 	static FSharedPtr<FWidget> New(const FStringHash& ClassName, FUserInterface* pUserInterface);
-	// Create new widget from type
-	template <typename T> FSharedPtr<T> New();
-	// Create new widget from type
-	template <typename T> static FSharedPtr<T> New(FUserInterface* pUserInterface);
+	// Create new widget from type, forwarding any arguments to its constructor
+	template <typename T, typename... TArgs> FSharedPtr<T> New(TArgs&&... Args);
+	// Create new widget from type, forwarding any arguments to its constructor
+	template <typename T, typename... TArgs> static FSharedPtr<T> New(FUserInterface* pUserInterface, TArgs&&... Args);
 
 protected:
 	// Calculates the desired size
@@ -294,12 +294,12 @@ FSharedPtr<T> FWidget::FindParent() const
 // Function:	New
 // Description:	N/A
 // ----------------------------------------------------------------
-template <typename T>
-FSharedPtr<T> FWidget::New()
+template <typename T, typename... TArgs>
+FSharedPtr<T> FWidget::New(TArgs&&... Args)
 {
 	F_ASSERT(GetThis() != nullptr && GetUserInterface() != nullptr);
 
-	FSharedPtr<T> Widget = FClassFactory::Create<T>();
+	FSharedPtr<T> Widget = FClassFactory::Create<T>(static_cast<TArgs&&>(Args)...);
 	Widget->m_pUserInterface = GetUserInterface();
 	Widget->m_Parent = GetThis();
 	Widget->Construct();
@@ -311,12 +311,12 @@ FSharedPtr<T> FWidget::New()
 // Function:	New
 // Description:	N/A
 // ----------------------------------------------------------------
-template <typename T>
-FSharedPtr<T> FWidget::New(FUserInterface* pUserInterface)
+template <typename T, typename... TArgs>
+FSharedPtr<T> FWidget::New(FUserInterface* pUserInterface, TArgs&&... Args)
 {
 	F_ASSERT(pUserInterface != nullptr);
 
-	FSharedPtr<T> Widget = FClassFactory::Create<T>();
+	FSharedPtr<T> Widget = FClassFactory::Create<T>(static_cast<TArgs&&>(Args)...);
 	Widget->m_pUserInterface = pUserInterface;
 	Widget->Construct();
 
