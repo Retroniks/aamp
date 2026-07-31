@@ -9,11 +9,28 @@
 #include <framework/input/inputdrv.h>
 #include <framework/app/cursor.h>
 #include <framework/ui/ui_stylesheet.h>
+#include <framework/ui/widget/ui_divider.h>
 #include <framework/ui/ui.h>
 
 const char* DockEnumStr[] = { "top", "left", "right", "bottom", "fill", nullptr };
 
 F_CLASS_REGISTER(FDockLayout);
+
+// ----------------------------------------------------------------
+// Function:	FDockLayout
+// Description:	N/A
+// ----------------------------------------------------------------
+FDockLayout::FDockLayout()
+{
+}
+
+// ----------------------------------------------------------------
+// Function:	~FDockLayout
+// Description:	N/A
+// ----------------------------------------------------------------
+FDockLayout::~FDockLayout()
+{
+}
 
 // ----------------------------------------------------------------
 // Function:	Setup
@@ -23,12 +40,17 @@ bool FDockLayout::Setup(const FPropertyMapStringKey& Properties)
 {
 	m_DockDragTargetZone = DOCK_UNASSIGNED;
 	m_iDockDragSource = -1;
-	m_iResizeDraggingChild = -1;
 	m_bResizable = Properties.ReturnPropertyValue<bool>("BRESIZABLE", false);
-	m_bResizeDragging = false;
 	m_bDockable = Properties.ReturnPropertyValue<bool>("BDOCKABLE", false);
 	m_bDockDragArmed = false;
 	m_bDockDragging = false;
+
+	// Cancel drags on the existing dividers before LSuperClass::Setup rebuilds the children
+	for (LChild& rChild : m_Children)
+	{
+		if (rChild.m_Divider)
+			rChild.m_Divider->Reset();
+	}
 
 	if (m_bResizable || m_bDockable)
 		m_Flags.Add(FLAG_SAVE_USER_SETTINGS);
@@ -78,10 +100,29 @@ void FDockLayout::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextP
 	{
 		LChild& rChild = m_Children[i];
 		ivec2 DesiredSize;
+		FCanvasRect SeparatorRect;
 
 		const LDock Dock = rChild.m_Dock;
+		const bool bHasDivider = m_bResizable && Dock != DOCK_FILL && rChild.m_Divider;
 
 		ChildRect = LayoutRect;
+
+		if (bHasDivider)
+		{
+			// Re-docking changes the direction of motion, so the axis is assigned every arrange
+			rChild.m_Divider->SetAxis(Dock == DOCK_TOP || Dock == DOCK_BOTTOM ? FDivider::AXIS_VERTICAL : FDivider::AXIS_HORIZONTAL);
+
+			// Pull the dragged size before it is used to compute the child rectangle below
+			if (rChild.m_Divider->IsDragging())
+			{
+				const int Coordinate = rChild.m_Divider->GetDragCoordinate();
+				const bool bFromLowEdge = Dock == DOCK_TOP || Dock == DOCK_LEFT;
+
+				rChild.m_OverrideSize = FMax(0, bFromLowEdge ? Coordinate - rChild.m_BasePosition : rChild.m_BasePosition - Coordinate);
+			}
+		}
+
+		const int Thickness = bHasDivider ? rChild.m_Divider->GetThickness(pStyleSheet) : 0;
 
 		switch (Dock)
 		{
@@ -89,15 +130,14 @@ void FDockLayout::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextP
 				DesiredSize = rChild.m_Widget->GetDesiredSize(pStyleSheet, pTextProcessor, ChildRect.GetDimensions(), false, true);
 				if (m_bResizable)
 				{
-					const int Thickness = GetDividerThickness(Dock, pStyleSheet);
 					const int Size = rChild.m_OverrideSize >= 0 ? rChild.m_OverrideSize : DesiredSize[1];
 					const int ClampedSize = FClamp(Size, 0, FMax(0, LayoutRect.GetHeight() - Thickness));
 
 					rChild.m_BasePosition = LayoutRect.GetTop();
 					ChildRect.SetBottom(LayoutRect.GetTop() + ClampedSize);
-					rChild.m_SeparatorRect = LayoutRect;
-					rChild.m_SeparatorRect.SetTop(LayoutRect.GetTop() + ClampedSize);
-					rChild.m_SeparatorRect.SetBottom(LayoutRect.GetTop() + ClampedSize + Thickness);
+					SeparatorRect = LayoutRect;
+					SeparatorRect.SetTop(LayoutRect.GetTop() + ClampedSize);
+					SeparatorRect.SetBottom(LayoutRect.GetTop() + ClampedSize + Thickness);
 					LayoutRect.TranslateTop(ClampedSize + Thickness);
 				}
 				else
@@ -110,15 +150,14 @@ void FDockLayout::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextP
 				DesiredSize = rChild.m_Widget->GetDesiredSize(pStyleSheet, pTextProcessor, ChildRect.GetDimensions(), true, false);
 				if (m_bResizable)
 				{
-					const int Thickness = GetDividerThickness(Dock, pStyleSheet);
 					const int Size = rChild.m_OverrideSize >= 0 ? rChild.m_OverrideSize : DesiredSize[0];
 					const int ClampedSize = FClamp(Size, 0, FMax(0, LayoutRect.GetWidth() - Thickness));
 
 					rChild.m_BasePosition = LayoutRect.GetLeft();
 					ChildRect.SetRight(LayoutRect.GetLeft() + ClampedSize);
-					rChild.m_SeparatorRect = LayoutRect;
-					rChild.m_SeparatorRect.SetLeft(LayoutRect.GetLeft() + ClampedSize);
-					rChild.m_SeparatorRect.SetRight(LayoutRect.GetLeft() + ClampedSize + Thickness);
+					SeparatorRect = LayoutRect;
+					SeparatorRect.SetLeft(LayoutRect.GetLeft() + ClampedSize);
+					SeparatorRect.SetRight(LayoutRect.GetLeft() + ClampedSize + Thickness);
 					LayoutRect.TranslateLeft(ClampedSize + Thickness);
 				}
 				else
@@ -131,15 +170,14 @@ void FDockLayout::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextP
 				DesiredSize = rChild.m_Widget->GetDesiredSize(pStyleSheet, pTextProcessor, ChildRect.GetDimensions(), false, true);
 				if (m_bResizable)
 				{
-					const int Thickness = GetDividerThickness(Dock, pStyleSheet);
 					const int Size = rChild.m_OverrideSize >= 0 ? rChild.m_OverrideSize : DesiredSize[1];
 					const int ClampedSize = FClamp(Size, 0, FMax(0, LayoutRect.GetHeight() - Thickness));
 
 					rChild.m_BasePosition = LayoutRect.GetBottom();
 					ChildRect.SetTop(LayoutRect.GetBottom() - ClampedSize);
-					rChild.m_SeparatorRect = LayoutRect;
-					rChild.m_SeparatorRect.SetBottom(LayoutRect.GetBottom() - ClampedSize);
-					rChild.m_SeparatorRect.SetTop(LayoutRect.GetBottom() - ClampedSize - Thickness);
+					SeparatorRect = LayoutRect;
+					SeparatorRect.SetBottom(LayoutRect.GetBottom() - ClampedSize);
+					SeparatorRect.SetTop(LayoutRect.GetBottom() - ClampedSize - Thickness);
 					LayoutRect.TranslateBottom(-(ClampedSize + Thickness));
 				}
 				else
@@ -152,15 +190,14 @@ void FDockLayout::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextP
 				DesiredSize = rChild.m_Widget->GetDesiredSize(pStyleSheet, pTextProcessor, ChildRect.GetDimensions(), true, false);
 				if (m_bResizable)
 				{
-					const int Thickness = GetDividerThickness(Dock, pStyleSheet);
 					const int Size = rChild.m_OverrideSize >= 0 ? rChild.m_OverrideSize : DesiredSize[0];
 					const int ClampedSize = FClamp(Size, 0, FMax(0, LayoutRect.GetWidth() - Thickness));
 
 					rChild.m_BasePosition = LayoutRect.GetRight();
 					ChildRect.SetLeft(LayoutRect.GetRight() - ClampedSize);
-					rChild.m_SeparatorRect = LayoutRect;
-					rChild.m_SeparatorRect.SetRight(LayoutRect.GetRight() - ClampedSize);
-					rChild.m_SeparatorRect.SetLeft(LayoutRect.GetRight() - ClampedSize - Thickness);
+					SeparatorRect = LayoutRect;
+					SeparatorRect.SetRight(LayoutRect.GetRight() - ClampedSize);
+					SeparatorRect.SetLeft(LayoutRect.GetRight() - ClampedSize - Thickness);
 					LayoutRect.TranslateRight(-(ClampedSize + Thickness));
 				}
 				else
@@ -187,38 +224,13 @@ void FDockLayout::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextP
 
 		m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, rChild.m_Widget, ChildRect);
 
+		// Arranged after the pane so it wins hit testing along the shared edge
+		if (bHasDivider)
+			m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, rChild.m_Divider, SeparatorRect);
+
 		// If no space is left just return
 		if (LayoutRect.GetWidth() == 0 || LayoutRect.GetHeight() == 0)
 			return;
-	}
-}
-
-// ----------------------------------------------------------------
-// Function:	Paint
-// Description:	N/A
-// ----------------------------------------------------------------
-void FDockLayout::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect&, int /*PaintFlags*/) const
-{
-	if (m_bResizable)
-	{
-		const int nChildren = m_Children.GetNum();
-		for (int i = 0; i < nChildren; i++)
-		{
-			if (m_Children[i].m_Dock == DOCK_FILL)
-				continue;
-
-			const LDock m_Dock = m_Children[i].m_Dock;
-			const bool bIsDragging = m_bResizeDragging && m_iResizeDraggingChild == i;
-			const bool bHorizontal = m_Dock == DOCK_TOP || m_Dock == DOCK_BOTTOM;
-
-			FHashKey BrushName;
-			if (bHorizontal)
-				BrushName = bIsDragging ? FHashKey("SPLITDIVIDER.HORIZONTAL.DRAGGING") : FHashKey("SPLITDIVIDER.HORIZONTAL");
-			else
-				BrushName = bIsDragging ? FHashKey("SPLITDIVIDER.VERTICAL.DRAGGING") : FHashKey("SPLITDIVIDER.VERTICAL");
-
-			pStyleSheet->PaintBrush(pCanvas, BrushName, m_Children[i].m_SeparatorRect);
-		}
 	}
 }
 
@@ -228,48 +240,25 @@ void FDockLayout::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const 
 // ----------------------------------------------------------------
 bool FDockLayout::OnMouseClick(const FInputState& InputState, int /*Button*/)
 {
-	if ((m_bResizable || m_bDockable) && InputState.IsDown(F_INPUT_MOUSE_0))
+	if (m_bDockable && InputState.IsDown(F_INPUT_MOUSE_0))
 	{
 		const ivec2 MousePosition = InputState.GetMousePosition();
 		const int nChildren = m_Children.GetNum();
 
-		if (m_bResizable)
+		for (int i = 0; i < nChildren; i++)
 		{
-			for (int i = 0; i < nChildren; i++)
+			if (m_Children[i].m_Dock == DOCK_FILL)
+				continue;
+
+			if (m_Children[i].m_DragHandleRect.Overlaps(MousePosition))
 			{
-				if (m_Children[i].m_Dock == DOCK_FILL)
-					continue;
+				m_bDockDragArmed = true;
+				m_iDockDragSource = i;
+				m_DockDragStartPos = MousePosition;
 
-				if (m_Children[i].m_SeparatorRect.Overlaps(MousePosition))
-				{
-					m_bResizeDragging = true;
-					m_iResizeDraggingChild = i;
+				GetUserInterface()->LockFocus(GetThis());
 
-					Repaint();
-					GetUserInterface()->LockFocus(GetThis());
-
-					return true;
-				}
-			}
-		}
-
-		if (m_bDockable)
-		{
-			for (int i = 0; i < nChildren; i++)
-			{
-				if (m_Children[i].m_Dock == DOCK_FILL)
-					continue;
-
-				if (m_Children[i].m_DragHandleRect.Overlaps(MousePosition))
-				{
-					m_bDockDragArmed = true;
-					m_iDockDragSource = i;
-					m_DockDragStartPos = MousePosition;
-
-					GetUserInterface()->LockFocus(GetThis());
-
-					return true;
-				}
+				return true;
 			}
 		}
 	}
@@ -283,17 +272,6 @@ bool FDockLayout::OnMouseClick(const FInputState& InputState, int /*Button*/)
 // ----------------------------------------------------------------
 bool FDockLayout::OnMouseRelease(const FInputState& /*InputState*/, int /*Button*/)
 {
-	if (m_bResizeDragging)
-	{
-		m_bResizeDragging = false;
-		m_iResizeDraggingChild = -1;
-
-		Repaint();
-		GetUserInterface()->UnlockFocus(GetThis());
-
-		return true;
-	}
-
 	if (m_bDockDragArmed || m_bDockDragging)
 	{
 		if (m_bDockDragging && m_DockDragTargetZone != DOCK_UNASSIGNED)
@@ -319,43 +297,7 @@ bool FDockLayout::OnMouseRelease(const FInputState& /*InputState*/, int /*Button
 // ----------------------------------------------------------------
 bool FDockLayout::OnMouseMove(const FInputState& InputState)
 {
-	if (m_bResizeDragging)
-	{
-		const int iDraggingChild = m_iResizeDraggingChild;
-		const ivec2 MousePosition = InputState.GetMousePosition();
-		int NewSize;
-
-		switch (m_Children[iDraggingChild].m_Dock)
-		{
-			case DOCK_TOP:
-				NewSize = MousePosition.y - m_Children[iDraggingChild].m_BasePosition;
-				GetUserInterface()->RequestCursor(FSystemCursor::RESIZE_NS);
-				break;
-			case DOCK_LEFT:
-				NewSize = MousePosition.x - m_Children[iDraggingChild].m_BasePosition;
-				GetUserInterface()->RequestCursor(FSystemCursor::RESIZE_EW);
-				break;
-			case DOCK_BOTTOM:
-				NewSize = m_Children[iDraggingChild].m_BasePosition - MousePosition.y;
-				GetUserInterface()->RequestCursor(FSystemCursor::RESIZE_NS);
-				break;
-			case DOCK_RIGHT:
-				NewSize = m_Children[iDraggingChild].m_BasePosition - MousePosition.x;
-				GetUserInterface()->RequestCursor(FSystemCursor::RESIZE_EW);
-				break;
-			default:
-				return false;
-		}
-
-		NewSize = FMax(0, NewSize);
-
-		if (NewSize != m_Children[iDraggingChild].m_OverrideSize)
-		{
-			m_Children[iDraggingChild].m_OverrideSize = NewSize;
-			Rearrange();
-		}
-	}
-	else if (m_bDockDragArmed)
+	if (m_bDockDragArmed)
 	{
 		const ivec2 MousePosition = InputState.GetMousePosition();
 		const ivec2 Delta = MousePosition - m_DockDragStartPos;
@@ -372,7 +314,7 @@ bool FDockLayout::OnMouseMove(const FInputState& InputState)
 			Repaint();
 		}
 	}
-	else if (m_bResizable || m_bDockable)
+	else if (m_bDockable)
 	{
 		const ivec2 MousePosition = InputState.GetMousePosition();
 		const int nChildren = m_Children.GetNum();
@@ -382,14 +324,7 @@ bool FDockLayout::OnMouseMove(const FInputState& InputState)
 			if (m_Children[i].m_Dock == DOCK_FILL)
 				continue;
 
-			if (m_bResizable && m_Children[i].m_SeparatorRect.Overlaps(MousePosition))
-			{
-				const bool bVertical = m_Children[i].m_Dock == DOCK_TOP || m_Children[i].m_Dock == DOCK_BOTTOM;
-				GetUserInterface()->RequestCursor(bVertical ? FSystemCursor::RESIZE_NS : FSystemCursor::RESIZE_EW);
-				break;
-			}
-
-			if (m_bDockable && m_DockHandleHeight > 0 && m_Children[i].m_DragHandleRect.Overlaps(MousePosition))
+			if (m_DockHandleHeight > 0 && m_Children[i].m_DragHandleRect.Overlaps(MousePosition))
 			{
 				GetUserInterface()->RequestCursor(FSystemCursor::RESIZE_ALL);
 				break;
@@ -495,6 +430,13 @@ void FDockLayout::AddChild(const FSharedPtr<FWidget>& m_Widget, LDock m_Dock)
 		Child.m_DockHandle->Setup(DefaultProps);
 	}
 
+	if (m_bResizable && m_Dock != DOCK_FILL)
+	{
+		// The axis is owned by Arrange, since re-docking changes it
+		Child.m_Divider = FWidget::New<FDivider>(GetUserInterface());
+		Child.m_Divider->SetParent(this);
+	}
+
 	m_Children.PushBack(Child);
 }
 
@@ -515,24 +457,6 @@ void FDockLayout::OnPostPaintChildren(const FStyleSheet*, FCanvas* pCanvas, cons
 ivec2 FDockLayout::CalculateDesiredSize(const FStyleSheet*, FTextProcessor*, const ivec2& LayoutSize) const
 {
 	return LayoutSize;
-}
-
-// ----------------------------------------------------------------
-// Function:	GetDividerThickness
-// Description:	N/A
-// ----------------------------------------------------------------
-int FDockLayout::GetDividerThickness(LDock m_Dock, const FStyleSheet* pStyleSheet) const
-{
-	if (m_Dock == DOCK_TOP || m_Dock == DOCK_BOTTOM)
-	{
-		const int Height = pStyleSheet->FindBrush("SPLITDIVIDER.HORIZONTAL").GetHeight();
-		return Height > 0 ? FMax(1, Height) : 0;
-	}
-	else
-	{
-		const int Width = pStyleSheet->FindBrush("SPLITDIVIDER.VERTICAL").GetWidth();
-		return Width > 0 ? FMax(1, Width) : 0;
-	}
 }
 
 // ----------------------------------------------------------------

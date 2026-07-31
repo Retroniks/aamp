@@ -8,6 +8,8 @@
 
 #include <framework/ui/ui_compoundwidget.h>
 
+class FDivider;
+
 // ----------------------------------------------------------------
 // Class:		FDockLayout
 // Description:	N/A
@@ -27,12 +29,13 @@ public:
 		DOCK_UNASSIGNED,
 	};
 
+	FDockLayout();
+	~FDockLayout();
+
 	// Setup widget
 	virtual bool Setup(const FPropertyMapStringKey&) override;
 	// Arrange children
 	virtual void Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor) override;
-	// Paint divider strips
-	virtual void Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 	// Called when a mouse button is clicked
 	virtual bool OnMouseClick(const FInputState& InputState, int Button) override;
 	// Called when a mouse button is released
@@ -54,8 +57,6 @@ public:
 protected:
 	// Calculates the desired size
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override;
-	// Returns the divider thickness in pixels derived from the brush dimensions
-	int GetDividerThickness(LDock Dock, const FStyleSheet* pStyleSheet) const;
 	// Returns the dock zone for a mouse position within the layout
 	LDock GetDockDropZone(const ivec2& MousePosition) const;
 	// Returns the rect for a dock drop zone
@@ -70,7 +71,7 @@ private:
 	{
 		FSharedPtr<FWidget> m_Widget;
 		FSharedPtr<FWidget> m_DockHandle;
-		FCanvasRect m_SeparatorRect;
+		FSharedPtr<FDivider> m_Divider;
 		FCanvasRect m_DragHandleRect;
 		FStringHash m_Name;
 		LDock m_Dock = DOCK_UNASSIGNED;
@@ -88,9 +89,7 @@ private:
 	LDock m_DockDragTargetZone = DOCK_UNASSIGNED;
 	int m_DockHandleHeight = 0;
 	int m_iDockDragSource = -1;
-	int m_iResizeDraggingChild = -1;
 	bool m_bResizable = false;
-	bool m_bResizeDragging = false;
 	bool m_bDockable = false;
 	bool m_bDockDragArmed = false;
 	bool m_bDockDragging = false;

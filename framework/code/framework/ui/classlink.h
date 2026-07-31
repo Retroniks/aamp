@@ -15,6 +15,7 @@ F_CLASS_LINK(FColorPicker);
 F_CLASS_LINK(FColorWidget);
 F_CLASS_LINK(FComboBox);
 F_CLASS_LINK(FDiskBrowser);
+F_CLASS_LINK(FDivider);
 F_CLASS_LINK(FDockHandle);
 F_CLASS_LINK(FDockLayout);
 F_CLASS_LINK(FFillLayout);
