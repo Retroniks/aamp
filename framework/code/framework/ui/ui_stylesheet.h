@@ -213,4 +213,9 @@ private:
 	FUniquePtr<FGpuTexture> m_Texture;
 	// Style flags
 	FFlagField<FGlobalStyleFlags> m_Flags;
+
+#ifdef F_ENABLE_STRINGHASH_DEBUG
+	// Brush names already warned about, since lookups repeat every frame
+	mutable FArray<FHashKey> m_WarnedMissingBrushes;
+#endif
 };

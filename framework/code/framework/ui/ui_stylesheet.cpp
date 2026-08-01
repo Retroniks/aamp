@@ -483,6 +483,14 @@ const FStyleBrush& FStyleSheet::FindBrush(const FHashKey& NameHash) const
 	if (It.IsValid())
 		return *It;
 
+#ifdef F_ENABLE_STRINGHASH_DEBUG
+	if (NameHash.IsValidKey() && !m_WarnedMissingBrushes.Find(NameHash).IsValid())
+	{
+		m_WarnedMissingBrushes.PushBack(NameHash);
+		FLog::Warning("FStyleSheet: Brush \"%s\" is missing", NameHash.GetString());
+	}
+#endif
+
 	static const FStyleBrush Dummy{};
 	return Dummy;
 }
