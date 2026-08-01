@@ -73,7 +73,7 @@ private:
 		FSharedPtr<FWidget> m_DockHandle;
 		FSharedPtr<FDivider> m_Divider;
 		FCanvasRect m_DragHandleRect;
-		FStringHash m_Name;
+		FStringKeyUpper m_Name;
 		LDock m_Dock = DOCK_UNASSIGNED;
 		int m_OverrideSize = -1;
 		int m_iOrder = -1;

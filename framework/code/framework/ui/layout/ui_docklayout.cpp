@@ -339,20 +339,21 @@ bool FDockLayout::OnMouseMove(const FInputState& InputState)
 // Function:	AddChildFromProperties
 // Description:	N/A
 // ----------------------------------------------------------------
-void FDockLayout::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyMapStringKey& /*Properties*/)
+void FDockLayout::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyMapStringKey& Properties)
 {
-	const FStringHash& ChildName = Widget->GetName();
-	if (!ChildName.IsSet())
+	const FString ChildName = Properties.ReturnPropertyValue<FString>("NAME", "");
+	if (ChildName.IsEmpty())
 		return;
 
-	const LDock m_Dock = m_DockMap.ParseEnum<LDock>(ChildName.GetString(), DockEnumStr, DOCK_UNASSIGNED);
-	AddChild(Widget, m_Dock);
+	const LDock Dock = m_DockMap.ParseEnum<LDock>(ChildName, DockEnumStr, DOCK_UNASSIGNED);
+	AddChild(Widget, Dock);
 
-	if (m_Dock != DOCK_UNASSIGNED)
+	if (Dock != DOCK_UNASSIGNED)
 	{
 		LChild& Child = m_Children[m_Children.GetNum() - 1];
-		Child.m_OverrideSize = m_SizeMap.ReturnPropertyValue<int>(ChildName.GetString(), -1);
-		Child.m_iOrder = m_OrderMap.ReturnPropertyValue<int>(ChildName.GetString(), -1);
+		Child.m_Name = ChildName;
+		Child.m_OverrideSize = m_SizeMap.ReturnPropertyValue<int>(ChildName, -1);
+		Child.m_iOrder = m_OrderMap.ReturnPropertyValue<int>(ChildName, -1);
 	}
 }
 
@@ -383,22 +384,22 @@ void FDockLayout::SaveUserSettings(FPropertyMapStringKey& rSettings) const
 	for (int i = 0; i < nChildren; i++)
 	{
 		const LChild& Child = m_Children[i];
-		if (!Child.m_Name.IsSet())
+		if (Child.m_Name.IsEmpty())
 			continue;
 
 		const char* pDockString = Child.m_Dock < DOCK_UNASSIGNED ? DockEnumStr[Child.m_Dock] : "";
 
 		FProperty* pDockProperty = new FProperty;
 		pDockProperty->SetValue(FString(pDockString));
-		pDockMap->SetProperty(Child.m_Name.GetString(), pDockProperty);
+		pDockMap->SetProperty(Child.m_Name, pDockProperty);
 
 		FProperty* pSizeProperty = new FProperty;
 		pSizeProperty->SetValue(Child.m_OverrideSize);
-		pSizeMap->SetProperty(Child.m_Name.GetString(), pSizeProperty);
+		pSizeMap->SetProperty(Child.m_Name, pSizeProperty);
 
 		FProperty* pOrderProperty = new FProperty;
 		pOrderProperty->SetValue(i);
-		pOrderMap->SetProperty(Child.m_Name.GetString(), pOrderProperty);
+		pOrderMap->SetProperty(Child.m_Name, pOrderProperty);
 	}
 
 	rSettings.SetMap("DOCK", pDockMap);
@@ -419,7 +420,6 @@ void FDockLayout::AddChild(const FSharedPtr<FWidget>& m_Widget, LDock m_Dock)
 
 	LChild Child;
 	Child.m_Widget = m_Widget;
-	Child.m_Name = m_Widget->GetName();
 	Child.m_Dock = m_Dock;
 
 	if (m_bDockable && m_Dock != DOCK_FILL)
