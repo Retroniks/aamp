@@ -512,7 +512,7 @@ void FGpuContext_SDL::DispatchCommands(SDL_GPUCommandBuffer* pSDLCommandBuffer, 
 							continue;
 
 						if (iTexture != nSamplers)
-							FLog::Error("[SDLGpuDrv] Compute shader '%s' has a gap in texture bindings", pComputeAttrib->m_Shader.GetString());
+							FLog::Error("[SDLGpuDrv] Compute shader '%s' has a gap in texture bindings", pComputeAttrib->m_Shader.GetDebugString());
 
 						aBindings[nSamplers].texture = pTextureSDL->GetSDLTexture();
 						aBindings[nSamplers].sampler = pSamplerSDL->GetSDLSampler();
@@ -807,7 +807,7 @@ void FGpuContext_SDL::RenderGeometry(SDL_GPURenderPass* pRenderPass, SDL_GPUComm
 				continue;
 
 			if (i != nActiveTextures)
-				FLog::Error("[SDLGpuDrv] Shader '%s' has a gap in texture bindings", pAttrib->m_Shader.GetString());
+				FLog::Error("[SDLGpuDrv] Shader '%s' has a gap in texture bindings", pAttrib->m_Shader.GetDebugString());
 
 			aBindings[nActiveTextures].texture = pTextureSDL->GetSDLTexture();
 			aBindings[nActiveTextures].sampler = pSamplerSDL->GetSDLSampler();

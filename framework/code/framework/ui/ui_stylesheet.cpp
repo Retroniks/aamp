@@ -487,7 +487,7 @@ const FStyleBrush& FStyleSheet::FindBrush(const FHashKey& NameHash) const
 	if (NameHash.IsValidKey() && !m_WarnedMissingBrushes.Find(NameHash).IsValid())
 	{
 		m_WarnedMissingBrushes.PushBack(NameHash);
-		FLog::Warning("FStyleSheet: Brush \"%s\" is missing", NameHash.GetString());
+		FLog::Warning("FStyleSheet: Brush \"%s\" is missing", NameHash.GetDebugString());
 	}
 #endif
 

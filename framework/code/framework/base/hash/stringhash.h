@@ -74,11 +74,11 @@ public:
 	F_INLINE constexpr LHashType GetHash() const { return m_Hash; }
 
 #ifdef F_ENABLE_STRINGHASH_DEBUG
-	// Returns the original string (debug only) and might be truncated
-	F_INLINE const char* GetString() const { return m_String.GetPtr(); }
+	// Returns the original string and might be truncated
+	F_INLINE const char* GetDebugString() const { return m_String.GetPtr(); }
 #else
-	// Returns dummy string in release
-	F_INLINE const char* GetString() const { return ""; }
+	// Returns a dummy string when the debug string is disabled
+	F_INLINE const char* GetDebugString() const { return ""; }
 #endif
 
 private:

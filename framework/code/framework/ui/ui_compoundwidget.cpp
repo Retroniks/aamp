@@ -44,7 +44,7 @@ static void PrintWidgetHierarchy(FCompoundWidget* pWidget, int Depth)
 			Indent += "  ";
 
 		if (Name.IsSet())
-			FLog::Print("%s%s (%s)\n", Indent.GetPtr(), Child->GetClassName(), Name.GetString());
+			FLog::Print("%s%s (%s)\n", Indent.GetPtr(), Child->GetClassName(), Name.GetDebugString());
 		else
 			FLog::Print("%s%s\n", Indent.GetPtr(), Child->GetClassName());
 
@@ -128,7 +128,7 @@ FSharedPtr<FWidget> FCompoundWidget::FindChildChecked(const FStringHash& Name)
 	if (Result == nullptr)
 	{
 		PrintWidgetHierarchy(this, 0);
-		FLog::FatalError("[UI] FindChildChecked: '%s' not found", Name.GetString());
+		FLog::FatalError("[UI] FindChildChecked: '%s' not found", Name.GetDebugString());
 	}
 
 	return Result;

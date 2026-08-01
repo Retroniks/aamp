@@ -330,8 +330,8 @@ bool FUserInterface::InvokeEvent(const FSharedPtr<FWidget>& Target, const FShare
 		Widget = Widget->GetParent();
 	}
 
-#ifdef F_DEBUG
-	FLog::Print("[UI] Unhandled event '%s'\n", EventName.GetString());
+#ifdef F_ENABLE_STRINGHASH_DEBUG
+	FLog::Print("[UI] Unhandled event '%s'\n", EventName.GetDebugString());
 #endif
 
 	return false;
@@ -380,7 +380,7 @@ bool FUserInterface::HandleWidgetEvent(FWidgetEventDelegate* pEventDelegate, con
 // ----------------------------------------------------------------
 bool FUserInterface::FireWidgetEvent(FWidgetEvent::LDelegate& Delegate, const FSharedPtr<FWidgetEvent>& Event)
 {
-#ifndef F_RELEASE
+#ifdef F_ENABLE_STRINGHASH_DEBUG
 	const fp32 TimeThresholdMsec = 10.0f;
 	FTimer Timer;
 	Timer.Start();
@@ -389,10 +389,10 @@ bool FUserInterface::FireWidgetEvent(FWidgetEvent::LDelegate& Delegate, const FS
 	// Call immediately
 	bool bReturnValue = Delegate(this, Event);
 
-#ifndef F_RELEASE
+#ifdef F_ENABLE_STRINGHASH_DEBUG
 	const float64 ElapsedMsec = Timer.Stop().ToMilliseconds();
 	if (ElapsedMsec > TimeThresholdMsec)
-		FLog::Print("[UI] Event '%s' took %f ms to execute, consider making the event asynchronous\n", Event->GetName().GetString(), ElapsedMsec);
+		FLog::Print("[UI] Event '%s' took %f ms to execute, consider making the event asynchronous\n", Event->GetName().GetDebugString(), ElapsedMsec);
 #endif
 
 	return bReturnValue;
