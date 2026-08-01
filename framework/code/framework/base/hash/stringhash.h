@@ -10,26 +10,22 @@
 #include <framework/base/container/staticstring.h>
 #include "hashtraits.h"
 
-#ifndef F_RELEASE
-#	define F_STRINGHASH_DEBUG
-#endif
-
 // ----------------------------------------------------------------
 // Class:		FStringHash
 // Description:	32-bit hashed string
 // ----------------------------------------------------------------
 class FStringHash
 {
-#ifdef F_STRINGHASH_DEBUG
-	class FDebugString
+#ifdef F_ENABLE_STRINGHASH_DEBUG
+	class LDebugString
 	{
 		static constexpr int MAX_LENGTH = 32;
 
 	public:
 		// Construct empty string
-		constexpr FDebugString() : m_aData{} {}
+		constexpr LDebugString() : m_aData{} {}
 		// Construct from C-string
-		constexpr FDebugString(const char* pStr) : m_aData{}
+		constexpr LDebugString(const char* pStr) : m_aData{}
 		{
 			if (pStr)
 			{
@@ -77,7 +73,7 @@ public:
 	// Returns the 32-bit hash value
 	F_INLINE constexpr LHashType GetHash() const { return m_Hash; }
 
-#ifdef F_STRINGHASH_DEBUG
+#ifdef F_ENABLE_STRINGHASH_DEBUG
 	// Returns the original string (debug only) and might be truncated
 	F_INLINE const char* GetString() const { return m_String.GetPtr(); }
 #else
@@ -88,8 +84,8 @@ public:
 private:
 	LHashType m_Hash;
 
-#ifdef F_STRINGHASH_DEBUG
-	FDebugString m_String;
+#ifdef F_ENABLE_STRINGHASH_DEBUG
+	LDebugString m_String;
 #endif
 };
 
@@ -98,7 +94,7 @@ private:
 // Description:	N/A
 // ----------------------------------------------------------------
 F_INLINE constexpr FStringHash::FStringHash()
-#ifdef F_STRINGHASH_DEBUG
+#ifdef F_ENABLE_STRINGHASH_DEBUG
 	: m_String("")
 #endif
 {
@@ -110,7 +106,7 @@ F_INLINE constexpr FStringHash::FStringHash()
 // Description:	N/A
 // ----------------------------------------------------------------
 F_INLINE constexpr FStringHash::FStringHash(const char* pStr)
-#ifdef F_STRINGHASH_DEBUG
+#ifdef F_ENABLE_STRINGHASH_DEBUG
 	: m_String(pStr)
 #endif
 {
@@ -122,7 +118,7 @@ F_INLINE constexpr FStringHash::FStringHash(const char* pStr)
 // Description:	N/A
 // ----------------------------------------------------------------
 F_INLINE constexpr FStringHash::FStringHash(LHashType Hash)
-#ifdef F_STRINGHASH_DEBUG
+#ifdef F_ENABLE_STRINGHASH_DEBUG
 	: m_String("")
 #endif
 {
@@ -134,7 +130,7 @@ F_INLINE constexpr FStringHash::FStringHash(LHashType Hash)
 // Description:	N/A
 // ----------------------------------------------------------------
 F_INLINE FStringHash::FStringHash(const FString& Str)
-#ifdef F_STRINGHASH_DEBUG
+#ifdef F_ENABLE_STRINGHASH_DEBUG
 	: m_String(Str.GetPtr())
 #endif
 {
@@ -146,7 +142,7 @@ F_INLINE FStringHash::FStringHash(const FString& Str)
 // Description:	N/A
 // ----------------------------------------------------------------
 F_INLINE FStringHash::FStringHash(const FStaticString& Str)
-#ifdef F_STRINGHASH_DEBUG
+#ifdef F_ENABLE_STRINGHASH_DEBUG
 	: m_String(Str.GetPtr())
 #endif
 {

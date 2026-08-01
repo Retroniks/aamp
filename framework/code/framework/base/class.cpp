@@ -32,7 +32,7 @@ FClass* FClassFactory::CreateRaw(const FStringHash& StringHash)
 			return ms_aClasses[iClass].m_pfnCreate();
 	}
 
-#ifdef F_STRINGHASH_DEBUG
+#ifdef F_ENABLE_STRINGHASH_DEBUG
 	FLog::Error("Failed to create class '%s'", StringHash.GetString());
 #endif
 
