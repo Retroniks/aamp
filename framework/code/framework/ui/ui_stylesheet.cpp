@@ -381,13 +381,15 @@ bool FStyleSheet::Load(FGpuContext* pContext, const FString& Filename, LBitmapLo
 
 	// Load brushes
 	{
+		const FPropertyMapHashKey& Brushes = Properties.GetMap("BRUSHES");
+
 		FBitmap BrushBitmap;
 		FBitmap PackedBitmap;
 		PackedBitmap.Create(FBitmap::FMT_RGBA8, 512, 512);
-
 		FAtlasPacker Packer(PackedBitmap.GetDimensions());
 
-		const FPropertyMapHashKey& Brushes = Properties.GetMap("BRUSHES");
+		m_Brushes.Reserve(Brushes.GetNumValues());
+
 		for (auto It = Brushes.GetIterator(); It.IsValid(); ++It)
 		{
 			F_ASSERT(It->IsMap());

@@ -10,6 +10,7 @@
 #include <framework/base/types/uniqueptr.h>
 #include <framework/base/types/flagfield.h>
 #include <framework/base/container/flatmap.h>
+#include <framework/base/container/hashmap.h>
 #include <framework/base/container/propertykey.h>
 #include <framework/base/container/propertymap.h>
 #include <framework/base/time/time.h>
@@ -202,7 +203,7 @@ public:
 
 private:
 	// Brush definitions
-	FFlatMap<FHashKey, FStyleBrush> m_Brushes;
+	FHashMap<FHashKey, FStyleBrush> m_Brushes;
 	// All image definitions
 	FFlatMap<FHashKey, FStyle> m_Styles;
 	// Color palette
