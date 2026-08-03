@@ -47,7 +47,13 @@ FGpuContext_SDL::~FGpuContext_SDL()
 // ----------------------------------------------------------------
 bool FGpuContext_SDL::Create(FWindow* pWindow, const FWindowGpuContextInfo& Info)
 {
+#ifdef F_WITH_SDL_SHADERCROSS
+	// Empty lets SDL pick the backend, shaders are cross compiled from SPIR-V whenever it is not Vulkan
+	const FString DeviceName;
+#else
+	// Without shadercross only SPIR-V is available, which restricts SDL to its Vulkan backend
 	const FString DeviceName = "vulkan";
+#endif
 
 	m_BackbufferSize = pWindow->GetDrawableSize();
 	m_pSDLWindow = FSafeCast<FWindow_SDL>(pWindow)->GetSDLWindow();
