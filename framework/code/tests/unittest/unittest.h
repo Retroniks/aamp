@@ -45,7 +45,7 @@ private:
 	// Run all registered unit tests
 	bool RunAll(int ExcludedFlags);
 
-	static constexpr int MAX_UNITTESTS = 128;
+	static constexpr int MAX_UNITTESTS = 256;
 	static int ms_nUnitTests;
 	static LUnitTest ms_aUnitTests[MAX_UNITTESTS];
 };
