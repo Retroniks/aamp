@@ -32,6 +32,7 @@ class FGpuTransferManager_SDL : public FGpuTransferManager
 
 public:
 	FGpuTransferManager_SDL(SDL_GPUDevice* pDevice) : m_pSDLDevice(pDevice) { }
+	~FGpuTransferManager_SDL();
 
 	// Queue a CPU -> GPU buffer copy for the next flush
 	virtual void UploadBufferData(FGpuBuffer* pDest, const void* pData, size_t Size, size_t Offset, bool bCycleGpuBuffer) override final;

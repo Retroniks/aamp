@@ -26,6 +26,23 @@ FGpuTransferManager_Vulkan::FGpuTransferManager_Vulkan(FGpuContext_Vulkan* pCont
 // ----------------------------------------------------------------
 FGpuTransferManager_Vulkan::~FGpuTransferManager_Vulkan()
 {
+	const VkDevice Device = m_pContext->GetDevice();
+
+	for (LQueuedBufferUpload& rUpload : m_QueuedBufferUploads)
+	{
+		vkDestroyBuffer(Device, rUpload.m_StagingBuffer, nullptr);
+		m_pContext->GetMemoryAllocator().Free(rUpload.m_StagingAllocation);
+	}
+
+	for (LSubRegionUpload& rUpload : m_QueuedSubRegionUploads)
+	{
+		vkDestroyBuffer(Device, rUpload.m_StagingBuffer, nullptr);
+		m_pContext->GetMemoryAllocator().Free(rUpload.m_StagingAllocation);
+	}
+
+	m_QueuedBufferUploads.Clear();
+	m_QueuedSubRegionUploads.Clear();
+	m_PendingTextureUploads.Clear();
 }
 
 // ----------------------------------------------------------------

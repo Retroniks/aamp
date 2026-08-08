@@ -45,7 +45,7 @@ class FGpuTransferManager_Vulkan : public FGpuTransferManager
 
 public:
 	FGpuTransferManager_Vulkan(FGpuContext_Vulkan* pContext);
-	virtual ~FGpuTransferManager_Vulkan();
+	~FGpuTransferManager_Vulkan();
 
 	// Queue a CPU->GPU buffer copy for the next flush
 	virtual void UploadBufferData(FGpuBuffer* pDest, const void* pData, size_t Size, size_t Offset, bool bCycleGpuBuffer) override final;

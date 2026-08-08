@@ -13,6 +13,19 @@
 #include "gpu_sdl_texture.h"
 
 // ----------------------------------------------------------------
+// Function:	~FGpuTransferManager_SDL
+// Description:	N/A
+// ----------------------------------------------------------------
+FGpuTransferManager_SDL::~FGpuTransferManager_SDL()
+{
+	for (const LQueuedBufferUpload& Upload : m_QueuedBufferUploads)
+		SDL_ReleaseGPUTransferBuffer(m_pSDLDevice, Upload.m_pTransferBuffer);
+
+	m_QueuedBufferUploads.Clear();
+	m_PendingTextureUploads.Clear();
+}
+
+// ----------------------------------------------------------------
 // Function:	UploadBufferData
 // Description:	Queue a CPU→GPU buffer copy for the next flush
 // ----------------------------------------------------------------
