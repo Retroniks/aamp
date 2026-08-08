@@ -112,7 +112,9 @@ void FGpuContext_OpenGL_SDL::Destroy()
 void FGpuContext_OpenGL_SDL::Activate()
 {
 	F_ASSERT(m_pSDLGLContext != nullptr);
-	SDL_GL_MakeCurrent(m_pSDLWindow, m_pSDLGLContext);
+
+	if (!SDL_GL_MakeCurrent(m_pSDLWindow, m_pSDLGLContext))
+		FLog::Error("[OpenGLDrv] Failed to make the context current with error message \"%s\"", SDL_GetError());
 }
 
 // ----------------------------------------------------------------

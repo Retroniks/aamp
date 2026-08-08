@@ -47,7 +47,14 @@ void FGpuThread::VirtualEntry()
 
 		// Exit if terminating
 		if (IsTerminating())
+		{
+			if (pActiveContext)
+			{
+				pActiveContext->Deactivate();
+				pActiveContext = nullptr;
+			}
 			break;
+		}
 
 		// Check for null context which is used for deactivating the active context
 		if (SubmitInfo.m_pContext == nullptr)
