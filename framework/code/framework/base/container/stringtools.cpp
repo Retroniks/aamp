@@ -517,6 +517,37 @@ FString FStringTools::FormatDurationAutomatic(const FDuration& ElapsedTime)
 }
 
 // ----------------------------------------------------------------
+// Function:	GetCanonicalName
+// Description:	N/A
+// ----------------------------------------------------------------
+FString FStringTools::GetCanonicalName(const FString& DisplayName)
+{
+	FString Name;
+	Name.Reserve(DisplayName.GetLength());
+
+	bool bNewWord = true;
+	for (int i = 0; i < DisplayName.GetLength(); i++)
+	{
+		const uint8 Byte = uint8(DisplayName[i]);
+		if (Byte >= 0x80)
+			continue;
+
+		const char Char = char(Byte);
+		if (IsAlphanumeric(Char))
+		{
+			Name += bNewWord ? ToUpper(Char) : ToLower(Char);
+			bNewWord = false;
+		}
+		else
+		{
+			bNewWord = true;
+		}
+	}
+
+	return Name;
+}
+
+// ----------------------------------------------------------------
 // Function:	ExpandEnvironmentVariables
 // Description:	N/A
 // ----------------------------------------------------------------

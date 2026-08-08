@@ -105,6 +105,9 @@ public:
 	// Format duration into a human readable format
 	static FString FormatDurationAutomatic(const FDuration& ElapsedTime);
 
+	// Converts a display string to a PascalCase ASCII alphanumeric name
+	static FString GetCanonicalName(const FString& DisplayName);
+
 	// Expands environment-variable strings and replaces them with the values defined for the current user
 	static FString ExpandEnvironmentVariables(const FString&);
 
