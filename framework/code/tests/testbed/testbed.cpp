@@ -179,7 +179,7 @@ public:
 		// Compile shader
 		FGpuShaderCompiler ShaderCompiler;
 		FArray<FGpuShaderBinary> ShaderBinaries;
-		F_VERIFY(ShaderCompiler.CompileDirectory("shaders/", "*.fshader", { FGpuShaderFormat::OPENGL, FGpuShaderFormat::SPIR_V }, ShaderBinaries));
+		F_VERIFY(ShaderCompiler.CompileDirectory("shaders/", "*.fshader", { FGpuShaderFormat::OPENGL, FGpuShaderFormat::SPIR_V, FGpuShaderFormat::SPIR_V_SDL }, ShaderBinaries));
 
 		// Create multiple windows with different GPU contexts
 		const int nWindows = 5;

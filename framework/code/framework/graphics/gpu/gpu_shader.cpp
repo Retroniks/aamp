@@ -83,13 +83,16 @@ void FGpuShaderBinary::Initialize(const FGpuShaderSource& Source, const FArray<F
 	F_ASSERT_MSG(Source.m_Flags.GetNum() <= F_GPU_MAX_SHADER_FLAGS, "Shader has too many combination flags");
 	m_nCombinations = 1 << Source.m_Flags.GetNum();
 
+	for (FArray<FGpuShaderIR>& IRs : m_aIR)
+		IRs.Clear();
+
 	for (const FGpuShaderFormat Format : Formats)
 	{
-		m_aIR[int(Format)].SetNum(m_nCombinations);
-
+		FArray<FGpuShaderIR>& IRs = m_aIR[int(Format)];
+		IRs.SetNum(m_nCombinations);
 		for (int Combination = 0; Combination < m_nCombinations; Combination++)
 		{
-			FGpuShaderIR& rIR = m_aIR[int(Format)][Combination];
+			FGpuShaderIR& rIR = IRs[Combination];
 			rIR.m_Format = Format;
 		}
 	}

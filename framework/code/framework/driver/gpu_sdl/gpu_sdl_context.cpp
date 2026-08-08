@@ -476,6 +476,10 @@ void FGpuContext_SDL::DispatchCommands(SDL_GPUCommandBuffer* pSDLCommandBuffer, 
 				const FGpuAttrib* pComputeAttrib = pCommandData->m_pAttrib;
 				F_ASSERT(pComputeAttrib != nullptr);
 
+				const FGpuComputeShader_SDL* pComputeShader = m_ShaderRegistry->GetComputeShader(pComputeAttrib->m_Shader.GetHash(), pComputeAttrib->m_ShaderCombination);
+				if (pComputeShader == nullptr)
+					break;
+
 				SDL_GPUComputePipeline* pPipeline = m_ComputePipelineCache.GetOrCreate(pComputeAttrib->m_Shader.GetHash(), pComputeAttrib->m_ShaderCombination, *m_ShaderRegistry);
 				if (!pPipeline)
 					break;
@@ -524,25 +528,37 @@ void FGpuContext_SDL::DispatchCommands(SDL_GPUCommandBuffer* pSDLCommandBuffer, 
 				// Bind sampled textures and samplers from attrib
 				{
 					SDL_GPUTextureSamplerBinding aBindings[F_GPU_MAX_TEXTURE_BINDINGS]{};
-					int nSamplers = 0;
+					const uint32 nSamplerSlots = pComputeShader->m_Reflection.m_nSamplers;
 
-					for (int iTexture = 0; iTexture < F_GPU_MAX_TEXTURE_BINDINGS; iTexture++)
+					for (uint32 iTexture = 0; iTexture < nSamplerSlots;)
 					{
-						FGpuTexture_SDL* pTextureSDL = static_cast<FGpuTexture_SDL*>(pComputeAttrib->m_pTextures[iTexture]);
-						FGpuSampler_SDL* pSamplerSDL = GetResolvedSampler(pComputeAttrib, iTexture);
-						if (!pTextureSDL || !pSamplerSDL)
-							continue;
+						while (iTexture < nSamplerSlots)
+						{
+							FGpuTexture_SDL* pTextureSDL = static_cast<FGpuTexture_SDL*>(pComputeAttrib->m_pTextures[iTexture]);
+							FGpuSampler_SDL* pSamplerSDL = GetResolvedSampler(pComputeAttrib, iTexture);
+							if (pTextureSDL != nullptr && pSamplerSDL != nullptr)
+								break;
+							iTexture++;
+						}
 
-						if (iTexture != nSamplers)
-							FLog::Error("[SDLGpuDrv] Compute shader '%s' has a gap in texture bindings", pComputeAttrib->m_Shader.GetDebugString());
+						const uint32 FirstSlot = iTexture;
+						uint32 nSamplers = 0;
+						while (iTexture < nSamplerSlots)
+						{
+							FGpuTexture_SDL* pTextureSDL = static_cast<FGpuTexture_SDL*>(pComputeAttrib->m_pTextures[iTexture]);
+							FGpuSampler_SDL* pSamplerSDL = GetResolvedSampler(pComputeAttrib, iTexture);
+							if (pTextureSDL == nullptr || pSamplerSDL == nullptr)
+								break;
 
-						aBindings[nSamplers].texture = pTextureSDL->GetSDLTexture();
-						aBindings[nSamplers].sampler = pSamplerSDL->GetSDLSampler();
-						nSamplers++;
+							aBindings[nSamplers].texture = pTextureSDL->GetSDLTexture();
+							aBindings[nSamplers].sampler = pSamplerSDL->GetSDLSampler();
+							nSamplers++;
+							iTexture++;
+						}
+
+						if (nSamplers > 0)
+							SDL_BindGPUComputeSamplers(pComputePass, FirstSlot, aBindings, nSamplers);
 					}
-
-					if (nSamplers > 0)
-						SDL_BindGPUComputeSamplers(pComputePass, 0, aBindings, nSamplers);
 				}
 
 				// Push uniform data
@@ -819,55 +835,78 @@ void FGpuContext_SDL::RenderGeometry(SDL_GPURenderPass* pRenderPass, SDL_GPUComm
 	// Bind textures
 	{
 		SDL_GPUTextureSamplerBinding aBindings[F_GPU_MAX_TEXTURE_BINDINGS]{};
-		int nActiveTextures = 0;
 
-		for (int i = 0; i < F_GPU_MAX_TEXTURE_BINDINGS; i++)
+		for (int iStage = int(FGpuShaderStage::VERTEX); iStage <= int(FGpuShaderStage::FRAGMENT); iStage++)
 		{
-			FGpuTexture_SDL* pTextureSDL = static_cast<FGpuTexture_SDL*>(pAttrib->m_pTextures[i]);
-			FGpuSampler_SDL* pSamplerSDL = GetResolvedSampler(pAttrib, i);
-			if (!pTextureSDL || !pSamplerSDL)
-				continue;
+			const uint32 nSamplerSlots = pShader->m_aSamplerCount[iStage];
+			for (uint32 iTexture = 0; iTexture < nSamplerSlots;)
+			{
+				while (iTexture < nSamplerSlots)
+				{
+					FGpuTexture_SDL* pTextureSDL = static_cast<FGpuTexture_SDL*>(pAttrib->m_pTextures[iTexture]);
+					FGpuSampler_SDL* pSamplerSDL = GetResolvedSampler(pAttrib, iTexture);
+					if (pTextureSDL != nullptr && pSamplerSDL != nullptr)
+						break;
+					iTexture++;
+				}
 
-			if (i != nActiveTextures)
-				FLog::Error("[SDLGpuDrv] Shader '%s' has a gap in texture bindings", pAttrib->m_Shader.GetDebugString());
+				const uint32 FirstSlot = iTexture;
+				uint32 nSamplers = 0;
+				while (iTexture < nSamplerSlots)
+				{
+					FGpuTexture_SDL* pTextureSDL = static_cast<FGpuTexture_SDL*>(pAttrib->m_pTextures[iTexture]);
+					FGpuSampler_SDL* pSamplerSDL = GetResolvedSampler(pAttrib, iTexture);
+					if (pTextureSDL == nullptr || pSamplerSDL == nullptr)
+						break;
 
-			aBindings[nActiveTextures].texture = pTextureSDL->GetSDLTexture();
-			aBindings[nActiveTextures].sampler = pSamplerSDL->GetSDLSampler();
-			nActiveTextures++;
-		}
+					aBindings[nSamplers].texture = pTextureSDL->GetSDLTexture();
+					aBindings[nSamplers].sampler = pSamplerSDL->GetSDLSampler();
+					nSamplers++;
+					iTexture++;
+				}
 
-		if (nActiveTextures > 0)
-		{
-			SDL_BindGPUFragmentSamplers(pRenderPass, 0, aBindings, nActiveTextures);
-			if (pShader->m_aSamplerCount[int(FGpuShaderStage::VERTEX)] > 0)
-				SDL_BindGPUVertexSamplers(pRenderPass, 0, aBindings, nActiveTextures);
+				if (nSamplers > 0)
+				{
+					if (iStage == int(FGpuShaderStage::VERTEX))
+						SDL_BindGPUVertexSamplers(pRenderPass, FirstSlot, aBindings, nSamplers);
+					else
+						SDL_BindGPUFragmentSamplers(pRenderPass, FirstSlot, aBindings, nSamplers);
+				}
+			}
 		}
 	}
 
-	// Bind storage buffers
+	// Bind storage buffers, per stage so a stage that declares none is left untouched
 	{
-		SDL_GPUBuffer* aVertexStorageBuffers[F_GPU_MAX_STORAGE_BINDINGS]{};
-		SDL_GPUBuffer* aFragmentStorageBuffers[F_GPU_MAX_STORAGE_BINDINGS]{};
-		uint32 nVertexStorageBuffers = 0;
-		uint32 nFragmentStorageBuffers = 0;
+		SDL_GPUBuffer* aBuffers[F_GPU_MAX_STORAGE_BINDINGS]{};
 
-		for (int i = 0; i < F_GPU_MAX_STORAGE_BINDINGS; i++)
+		for (int iStage = int(FGpuShaderStage::VERTEX); iStage <= int(FGpuShaderStage::FRAGMENT); iStage++)
 		{
-			FGpuBuffer* pBuffer = pAttrib->m_pStorageBuffers[i];
-			if (!pBuffer)
-				continue;
+			const uint32 nStorageSlots = pShader->m_aStorageBufferCount[iStage];
+			for (uint32 iBuffer = 0; iBuffer < nStorageSlots;)
+			{
+				while (iBuffer < nStorageSlots && pAttrib->m_pStorageBuffers[iBuffer] == nullptr)
+					iBuffer++;
 
-			FGpuBuffer_SDL* pBufferSDL = FGpuBuffer_SDL::Get(pBuffer);
-			aVertexStorageBuffers[nVertexStorageBuffers] = pBufferSDL->GetSDLBuffer();
-			nVertexStorageBuffers++;
-			aFragmentStorageBuffers[nFragmentStorageBuffers] = pBufferSDL->GetSDLBuffer();
-			nFragmentStorageBuffers++;
+				// Bound as contiguous runs at their real slots, so a gap does not shift the ones after it
+				const uint32 FirstSlot = iBuffer;
+				uint32 nBuffers = 0;
+				while (iBuffer < nStorageSlots && pAttrib->m_pStorageBuffers[iBuffer] != nullptr)
+				{
+					aBuffers[nBuffers] = FGpuBuffer_SDL::Get(pAttrib->m_pStorageBuffers[iBuffer])->GetSDLBuffer();
+					nBuffers++;
+					iBuffer++;
+				}
+
+				if (nBuffers > 0)
+				{
+					if (iStage == int(FGpuShaderStage::VERTEX))
+						SDL_BindGPUVertexStorageBuffers(pRenderPass, FirstSlot, aBuffers, nBuffers);
+					else
+						SDL_BindGPUFragmentStorageBuffers(pRenderPass, FirstSlot, aBuffers, nBuffers);
+				}
+			}
 		}
-
-		if (nVertexStorageBuffers > 0)
-			SDL_BindGPUVertexStorageBuffers(pRenderPass, 0, aVertexStorageBuffers, nVertexStorageBuffers);
-		if (nFragmentStorageBuffers > 0)
-			SDL_BindGPUFragmentStorageBuffers(pRenderPass, 0, aFragmentStorageBuffers, nFragmentStorageBuffers);
 	}
 
 	// Draw

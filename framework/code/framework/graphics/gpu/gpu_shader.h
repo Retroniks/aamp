@@ -11,7 +11,7 @@
 #include "gpu_types.h"
 
 constexpr inline int F_GPU_MAX_SHADER_LANGUAGES		= 1;	// Must match FGpuShaderLanguage
-constexpr inline int F_GPU_MAX_SHADER_FORMATS		= 2;	// Must match FGpuShaderFormat
+constexpr inline int F_GPU_MAX_SHADER_FORMATS		= 3;	// Must match FGpuShaderFormat
 constexpr inline int F_GPU_MAX_SHADER_STAGES		= 3;	// Must match FGpuShaderStage
 
 // Shader languages
@@ -24,7 +24,8 @@ enum class FGpuShaderLanguage : uint8
 enum class FGpuShaderFormat : uint8
 {
 	OPENGL,
-	SPIR_V
+	SPIR_V,
+	SPIR_V_SDL
 };
 
 // Shader stages
@@ -57,11 +58,11 @@ struct FGpuShaderSource
 // ----------------------------------------------------------------
 struct FGpuShaderReflection
 {
-	// Number of samplers used
+	// Number of sampler binding slots required
 	uint32 m_nSamplers = 0;
 	// Number of storage buffers used
 	uint32 m_nStorageBuffers = 0;
-	// Number of storage textures used
+	// Number of storage texture binding slots required
 	uint32 m_nStorageTextures = 0;
 	// Number of uniform buffers used
 	uint32 m_nUniformBuffers = 0;

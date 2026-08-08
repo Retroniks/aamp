@@ -10,6 +10,53 @@
 #include "gpu_shadercompiler.h"
 
 // ----------------------------------------------------------------
+// Function:	GetNativeShaderFormats
+// Description:	N/A
+// ----------------------------------------------------------------
+static bool GetNativeShaderFormats(const FGpuShaderSource& Source, const FArray<FGpuShaderFormat>& Formats, FArray<FGpuShaderFormat>& rNativeFormats, bool& rbRequestSPIR_V_SDL)
+{
+	bool bHasNativeSPIRV = false;
+
+	for (const FGpuShaderFormat Format : Formats)
+	{
+		if (Format == FGpuShaderFormat::SPIR_V_SDL)
+		{
+			rbRequestSPIR_V_SDL = true;
+			continue;
+		}
+
+		rNativeFormats.PushBack(Format);
+		bHasNativeSPIRV |= Format == FGpuShaderFormat::SPIR_V;
+	}
+
+	if (rbRequestSPIR_V_SDL && !bHasNativeSPIRV)
+	{
+		FLog::Error("[FGpuShaderCompiler] SPIR_V_SDL requires SPIR_V for shader source '%s'", Source.m_Name.GetPtr());
+		return false;
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	HasGraphicsStorageBuffers
+// Description:	N/A
+// ----------------------------------------------------------------
+static bool HasGraphicsStorageBuffers(const FGpuShaderBinary& NativeBinary)
+{
+	for (int Combination = 0; Combination < NativeBinary.GetNumCombinations(); Combination++)
+	{
+		const FGpuShaderIR& NativeIR = NativeBinary.GetIR(FGpuShaderFormat::SPIR_V, Combination);
+		if (NativeIR.GetStageReflection(FGpuShaderStage::VERTEX).m_nStorageBuffers > 0 || NativeIR.GetStageReflection(FGpuShaderStage::FRAGMENT).m_nStorageBuffers > 0)
+			return true;
+	}
+
+	return false;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ----------------------------------------------------------------
 // Function:	LoadSource
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -81,42 +128,28 @@ bool FGpuShaderCompiler::LoadSource(const FString& Filename, FGpuShaderSource& r
 
 	return true;
 }
-
 // ----------------------------------------------------------------
 // Function:	CompileSource
 // Description:	N/A
 // ----------------------------------------------------------------
 bool FGpuShaderCompiler::CompileSource(const FGpuShaderSource& Source, const FArray<FGpuShaderFormat>& Formats, FGpuShaderBinary& rBinary)
 {
-	rBinary.Initialize(Source, Formats);
+	FArray<FGpuShaderFormat> NativeFormats;
+	bool bRequestSPIR_V_SDL = false;
+	if (!GetNativeShaderFormats(Source, Formats, NativeFormats, bRequestSPIR_V_SDL))
+		return false;
 
-	// Compile combinations
-	const int nCombinations = 1 << Source.m_Flags.GetNum();
-	for (int Combination = 0; Combination < nCombinations; Combination++)
+	FGpuShaderBinary NativeBinary;
+	if (!CompileNativeFormats(Source, NativeFormats, NativeBinary))
+		return false;
+
+	if (!bRequestSPIR_V_SDL || !HasGraphicsStorageBuffers(NativeBinary))
 	{
-		for (const FGpuShaderFormat Format : Formats)
-		{
-			switch (Format)
-			{
-			case FGpuShaderFormat::OPENGL:
-				if (!CompileShaderSource_GLSL_OpenGL(Source, Combination, rBinary))
-				{
-					FLog::Error("[FGpuShaderCompiler] Failed to compile shader source '%s' to OpenGL", Source.m_Name.GetPtr());
-					return false;
-				}
-				break;
-			case FGpuShaderFormat::SPIR_V:
-				if (!CompileShaderSource_GLSL_Vulkan(Source, Combination, rBinary))
-				{
-					FLog::Error("[FGpuShaderCompiler] Failed to compile shader source '%s' to SPIR-V", Source.m_Name.GetPtr());
-					return false;
-				}
-				break;
-			}
-		}
+		rBinary = FMove(NativeBinary);
+		return true;
 	}
 
-	return true;
+	return CompileSDLFormat(Source, Formats, NativeFormats, NativeBinary, rBinary);
 }
 
 // ----------------------------------------------------------------
@@ -221,4 +254,68 @@ FString FGpuShaderCompiler::GetFlagDefinesString(const FGpuShaderSource& Source,
 	}
 
 	return DefineString;
+}
+
+// ----------------------------------------------------------------
+// Function:	CompileNativeFormats
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FGpuShaderCompiler::CompileNativeFormats(const FGpuShaderSource& Source, const FArray<FGpuShaderFormat>& Formats, FGpuShaderBinary& rBinary)
+{
+	rBinary.Initialize(Source, Formats);
+
+	const int nCombinations = rBinary.GetNumCombinations();
+	for (int Combination = 0; Combination < nCombinations; Combination++)
+	{
+		for (const FGpuShaderFormat Format : Formats)
+		{
+			switch (Format)
+			{
+				case FGpuShaderFormat::OPENGL:
+					if (!CompileShaderSource_GLSL_OpenGL(Source, Combination, rBinary))
+					{
+						FLog::Error("[FGpuShaderCompiler] Failed to compile shader source '%s' to OpenGL", Source.m_Name.GetPtr());
+						return false;
+					}
+					break;
+				case FGpuShaderFormat::SPIR_V:
+					if (!CompileShaderSource_GLSL_Vulkan(Source, Combination, rBinary, Format))
+					{
+						FLog::Error("[FGpuShaderCompiler] Failed to compile shader source '%s' to SPIR-V", Source.m_Name.GetPtr());
+						return false;
+					}
+					break;
+			}
+		}
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	CompileSDLFormat
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FGpuShaderCompiler::CompileSDLFormat(const FGpuShaderSource& Source, const FArray<FGpuShaderFormat>& Formats, const FArray<FGpuShaderFormat>& NativeFormats, FGpuShaderBinary& rNativeBinary, FGpuShaderBinary& rBinary)
+{
+	rBinary.Initialize(Source, Formats);
+
+	const int nCombinations = rBinary.GetNumCombinations();
+	for (const FGpuShaderFormat Format : NativeFormats)
+	{
+		for (int Combination = 0; Combination < nCombinations; Combination++)
+			rBinary.GetIR(Format, Combination) = FMove(rNativeBinary.GetIR(Format, Combination));
+	}
+
+	for (int Combination = 0; Combination < nCombinations; Combination++)
+	{
+		const FGpuShaderIR& NativeIR = rBinary.GetIR(FGpuShaderFormat::SPIR_V, Combination);
+		if (!CompileShaderSource_GLSL_Vulkan(Source, Combination, rBinary, FGpuShaderFormat::SPIR_V_SDL, &NativeIR))
+		{
+			FLog::Error("[FGpuShaderCompiler] Failed to compile shader source '%s' to SDL-compatible SPIR-V", Source.m_Name.GetPtr());
+			return false;
+		}
+	}
+
+	return true;
 }

@@ -38,12 +38,18 @@ private:
 	// Get flag defines string
 	FString GetFlagDefinesString(const FGpuShaderSource& Source, int Combination);
 
+	// Compile all non-SDL formats
+	bool CompileNativeFormats(const FGpuShaderSource& Source, const FArray<FGpuShaderFormat>& Formats, FGpuShaderBinary& rBinary);
+	// Generate the SDL format while retaining the precompiled native formats
+	bool CompileSDLFormat(const FGpuShaderSource& Source, const FArray<FGpuShaderFormat>& Formats, const FArray<FGpuShaderFormat>& NativeFormats, FGpuShaderBinary& rNativeBinary, FGpuShaderBinary& rBinary);
+
 	// Compile GLSL shader source to GLSL to use with OpenGL (not SPIR-V)
 	bool CompileShaderSource_GLSL_OpenGL(const FGpuShaderSource& Source, int Combination, FGpuShaderBinary& rBinary);
-	// Compile GLSL shader source to SPIR-V binary
-	bool CompileShaderSource_GLSL_Vulkan(const FGpuShaderSource& Source, int Combination, FGpuShaderBinary& rBinary);
+	// Compile GLSL shader source to SPIR-V binary, the SDL target packs storage buffers using the native reflection
+	bool CompileShaderSource_GLSL_Vulkan(const FGpuShaderSource& Source, int Combination, FGpuShaderBinary& rBinary, FGpuShaderFormat Format, const FGpuShaderIR* pNativeIR = nullptr);
 
 private:
 	FString m_HeaderOpenGL;
 	FString m_HeaderVulkan;
+	FString m_HeaderVulkanSDL;
 };

@@ -128,17 +128,23 @@ FGpuShaderCompiler::FGpuShaderCompiler()
 		"#define F_FRAMEBUFFER_UV(tc) vec2((tc).x, 1.0 - (tc).y)\n"
 		+ AttribHeader;
 
-	m_HeaderVulkan = 
+	// Shared by both SPIR-V targets, only the storage buffer placement differs between them
+	const FString HeaderVulkanCommon =
 		"#version " F_TO_STRING(GLSL_VERSION) "\n"
 		"layout(std140) uniform;\n"
 		"precision highp float;\n"
 		"#define F_LOCATION(index) layout(location = index)\n"
 		"#define F_VERTEX_ID gl_VertexIndex\n"
 		"#define F_INSTANCE_ID gl_InstanceIndex\n"
-		"#define F_STORAGE_RO(index, Name) layout(std430, set=4, binding=index) readonly buffer Name\n"
 		"#define F_FRAMEBUFFER_UV(tc) (tc)\n"
 		"#define F_SUPPORTS_HARDWARE_PCF\n"
 		+ AttribHeader;
+
+	m_HeaderVulkan = HeaderVulkanCommon
+		+ "#define F_STORAGE_RO(index, Name) layout(std430, set=4, binding=index) readonly buffer Name\n";
+
+	// The SDL target defines F_STORAGE_RO per stage instead, since its binding depends on the resource counts
+	m_HeaderVulkanSDL = HeaderVulkanCommon;
 }
 
 // ----------------------------------------------------------------
@@ -180,11 +186,40 @@ bool FGpuShaderCompiler::CompileShaderSource_GLSL_OpenGL(const FGpuShaderSource&
 // Function:	CompileShaderSource_GLSL_Vulkan
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FGpuShaderCompiler::CompileShaderSource_GLSL_Vulkan(const FGpuShaderSource& Source, int Combination, FGpuShaderBinary& rBinary)
+bool FGpuShaderCompiler::CompileShaderSource_GLSL_Vulkan(const FGpuShaderSource& Source, int Combination, FGpuShaderBinary& rBinary, FGpuShaderFormat Format, const FGpuShaderIR* pNativeIR)
 {
-	FGpuShaderIR& rIR = rBinary.GetIR(FGpuShaderFormat::SPIR_V, Combination);
+	F_ASSERT(Format == FGpuShaderFormat::SPIR_V || Format == FGpuShaderFormat::SPIR_V_SDL);
+	const bool bSDLTarget = Format == FGpuShaderFormat::SPIR_V_SDL;
+	F_ASSERT(!bSDLTarget || pNativeIR != nullptr);
+
+	FGpuShaderIR& rIR = rBinary.GetIR(Format, Combination);
 
 	const FString FlagDefineString = GetFlagDefinesString(Source, Combination);
+
+	FString aSDLStageHeaders[F_GPU_MAX_SHADER_STAGES];
+	if (bSDLTarget)
+	{
+		const uint32 nVertexSamplers = pNativeIR->GetStageReflection(FGpuShaderStage::VERTEX).m_nSamplers;
+		const uint32 nVertexStorageTextures = pNativeIR->GetStageReflection(FGpuShaderStage::VERTEX).m_nStorageTextures;
+		const uint32 nFragmentSamplers = pNativeIR->GetStageReflection(FGpuShaderStage::FRAGMENT).m_nSamplers;
+		const uint32 nFragmentStorageTextures = pNativeIR->GetStageReflection(FGpuShaderStage::FRAGMENT).m_nStorageTextures;
+		aSDLStageHeaders[int(FGpuShaderStage::VERTEX)].Format(
+			"#define STAGE_VERTEX\n"
+			"#define F_SAMPLER(index, Type, Name) layout(set=0, binding=index) uniform Type Name\n"
+			"#define F_UNIFORM(index, Name) layout(set=1, binding=index) uniform Name\n"
+			"#define F_STORAGE_RO(index, Name) layout(std430, set=0, binding=(%u + index)) readonly buffer Name\n",
+			nVertexSamplers + nVertexStorageTextures);
+		aSDLStageHeaders[int(FGpuShaderStage::FRAGMENT)].Format(
+			"#define STAGE_FRAGMENT\n"
+			"#define F_SAMPLER(index, Type, Name) layout(set=2, binding=index) uniform Type Name\n"
+			"#define F_UNIFORM(index, Name) layout(set=3, binding=index) uniform Name\n"
+			"#define F_STORAGE_RO(index, Name) layout(std430, set=2, binding=(%u + index)) readonly buffer Name\n",
+			nFragmentSamplers + nFragmentStorageTextures);
+
+		// Compute layouts already match SDL, so the native bytecode and reflection carry over unchanged
+		rIR.m_aByteCode[int(FGpuShaderStage::COMPUTE)] = pNativeIR->m_aByteCode[int(FGpuShaderStage::COMPUTE)];
+		rIR.m_aReflection[int(FGpuShaderStage::COMPUTE)] = pNativeIR->m_aReflection[int(FGpuShaderStage::COMPUTE)];
+	}
 
 	FUniquePtr<glslang::TShader> aShaders[F_GPU_MAX_SHADER_STAGES];
 
@@ -194,13 +229,16 @@ bool FGpuShaderCompiler::CompileShaderSource_GLSL_Vulkan(const FGpuShaderSource&
 	// Compile each shader stage
 	for (int iStage = 0; iStage < F_GPU_MAX_SHADER_STAGES; ++iStage)
 	{
+		if (bSDLTarget && FGpuShaderStage(iStage) == FGpuShaderStage::COMPUTE)
+			continue;
+
 		const FString& SourceCode = Source.m_aSource[iStage];
 		if (SourceCode.IsNonEmpty())
 		{
 			const EShLanguage Stage = GetGlslangStage(FGpuShaderStage(iStage));
 			const char* aSourceCodes[] = {
-				m_HeaderVulkan.GetPtr(),
-				pShaderStageHeaderVulkan[iStage],
+				(bSDLTarget ? m_HeaderVulkanSDL : m_HeaderVulkan).GetPtr(),
+				bSDLTarget ? aSDLStageHeaders[iStage].GetPtr() : pShaderStageHeaderVulkan[iStage],
 				FlagDefineString.GetPtr(),
 				SourceCode.GetPtr()
 			};
@@ -235,6 +273,9 @@ bool FGpuShaderCompiler::CompileShaderSource_GLSL_Vulkan(const FGpuShaderSource&
 	// Convert to SPIR-V
 	for (int iStage = 0; iStage < F_GPU_MAX_SHADER_STAGES; ++iStage)
 	{
+		if (bSDLTarget && FGpuShaderStage(iStage) == FGpuShaderStage::COMPUTE)
+			continue;
+
 		const EShLanguage Stage = GetGlslangStage(FGpuShaderStage(iStage));
 		const glslang::TIntermediate* pIntermediate = Program.getIntermediate(Stage);
 
@@ -251,14 +292,22 @@ bool FGpuShaderCompiler::CompileShaderSource_GLSL_Vulkan(const FGpuShaderSource&
 
 	if (Program.buildReflection(EShReflectionSeparateBuffers))
 	{
+		static const char* pShaderStageNames[F_GPU_MAX_SHADER_STAGES] = {
+			"vertex",
+			"fragment",
+			"compute"
+		};
+
 		for (int iStage = 0; iStage < F_GPU_MAX_SHADER_STAGES; ++iStage)
 		{
+			if (bSDLTarget && FGpuShaderStage(iStage) == FGpuShaderStage::COMPUTE)
+				continue;
+
 			if (rIR.m_aByteCode[iStage].IsEmpty())
 				continue;
 
 			FGpuShaderReflection& rReflection = rIR.m_aReflection[iStage];
 			rReflection = {};
-
 			const EShLanguage GLStage = GetGlslangStage(FGpuShaderStage(iStage));
 
 			// Count UBOs referenced by this stage
@@ -269,15 +318,52 @@ bool FGpuShaderCompiler::CompileShaderSource_GLSL_Vulkan(const FGpuShaderSource&
 					rReflection.m_nUniformBuffers = FMax(rReflection.m_nUniformBuffers, uint32(Block.getBinding() + 1));
 			}
 
-			// Count SSBOs referenced by this stage
+			bool aStorageBufferBindings[F_GPU_MAX_STORAGE_BINDINGS] = {};
+
+			// A count rather than a binding space, SDL derives the binding from the two counts below it
 			for (int i = 0; i < Program.getNumBufferBlocks(); ++i)
 			{
 				const auto& Block = Program.getBufferBlock(i);
-				if (Block.stages & (1 << GLStage))
-					rReflection.m_nStorageBuffers++;
+				if (!(Block.stages & (1 << GLStage)))
+					continue;
+
+				rReflection.m_nStorageBuffers++;
+
+				// The SDL target offsets these bindings, so only the native ones map to an attrib slot
+				if (!bSDLTarget)
+				{
+					const int Binding = Block.getBinding();
+					if (Binding < 0 || Binding >= F_GPU_MAX_STORAGE_BINDINGS)
+					{
+						FLog::Error("[FGpuShaderCompiler] Storage buffer binding out of range: shader='%s' combination=%d stage=%s binding=%d max=%d", Source.m_Name.GetPtr(), Combination, pShaderStageNames[iStage], Binding, F_GPU_MAX_STORAGE_BINDINGS - 1);
+						return false;
+					}
+
+					aStorageBufferBindings[Binding] = true;
+				}
 			}
 
-			// Count samplers and storage textures referenced by this stage
+			// Bounds the attrib slots the drivers walk when binding, and guards the SDL target the check above skips
+			if (rReflection.m_nStorageBuffers > uint32(F_GPU_MAX_STORAGE_BINDINGS))
+			{
+				FLog::Error("[FGpuShaderCompiler] Too many storage buffers: shader='%s' combination=%d stage=%s count=%u max=%d", Source.m_Name.GetPtr(), Combination, pShaderStageNames[iStage], rReflection.m_nStorageBuffers, F_GPU_MAX_STORAGE_BINDINGS);
+				return false;
+			}
+
+			// SDL packs storage buffers by count behind the textures, so a hole in the used indices cannot be expressed
+			if (!bSDLTarget)
+			{
+				for (uint32 iBinding = 0; iBinding < rReflection.m_nStorageBuffers; iBinding++)
+				{
+					if (!aStorageBufferBindings[iBinding])
+					{
+						FLog::Error("[FGpuShaderCompiler] Storage buffer bindings must be dense from 0: shader='%s' combination=%d stage=%s missing=%u", Source.m_Name.GetPtr(), Combination, pShaderStageNames[iStage], iBinding);
+						return false;
+					}
+				}
+			}
+
+			// Binding space, not a count, a permutation that leaves a slot unused must still reserve it
 			for (int i = 0; i < Program.getNumUniformVariables(); ++i)
 			{
 				const auto& Uniform = Program.getUniform(i);
@@ -292,10 +378,17 @@ bool FGpuShaderCompiler::CompileShaderSource_GLSL_Vulkan(const FGpuShaderSource&
 				{
 					const glslang::TSampler& Sampler = pType->getSampler();
 					const int ElementCount = pType->isArray() ? pType->getCumulativeArraySize() : 1;
+					const int Binding = Uniform.getBinding();
+					if (Binding < 0 || Binding + ElementCount > F_GPU_MAX_TEXTURE_BINDINGS)
+					{
+						FLog::Error("[FGpuShaderCompiler] Sampler binding out of range: shader='%s' combination=%d stage=%s binding=%d count=%d max=%d", Source.m_Name.GetPtr(), Combination, pShaderStageNames[iStage], Binding, ElementCount, F_GPU_MAX_TEXTURE_BINDINGS - 1);
+						return false;
+					}
+
 					if (Sampler.isImage())
-						rReflection.m_nStorageTextures += ElementCount;
+						rReflection.m_nStorageTextures = FMax(rReflection.m_nStorageTextures, uint32(Binding + ElementCount));
 					else
-						rReflection.m_nSamplers += ElementCount;
+						rReflection.m_nSamplers = FMax(rReflection.m_nSamplers, uint32(Binding + ElementCount));
 				}
 			}
 

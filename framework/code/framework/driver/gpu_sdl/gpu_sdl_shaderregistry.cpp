@@ -69,12 +69,13 @@ bool FGpuShaderRegistry_SDL::LoadShaders(const FArray<FGpuShaderBinary>& Shaders
 
 	for (const FGpuShaderBinary& Shader : Shaders)
 	{
-		if (!Shader.ContainsFormat(FGpuShaderFormat::SPIR_V))
+		const FGpuShaderFormat Format = Shader.ContainsFormat(FGpuShaderFormat::SPIR_V_SDL) ? FGpuShaderFormat::SPIR_V_SDL : FGpuShaderFormat::SPIR_V;
+		if (!Shader.ContainsFormat(Format))
 			continue;
 
 		for (int Combination = 0; Combination < Shader.GetNumCombinations(); Combination++)
 		{
-			const FGpuShaderIR& IR = Shader.GetIR(FGpuShaderFormat::SPIR_V, Combination);
+			const FGpuShaderIR& IR = Shader.GetIR(Format, Combination);
 			const auto Key = Shader.GetUniqueKey(Combination);
 
 			FGpuShader_SDL SDLShader;
