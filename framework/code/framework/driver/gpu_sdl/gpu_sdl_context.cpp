@@ -10,6 +10,7 @@
 #include <framework/driver/app_sdl/window_sdl.h>
 #include <framework/graphics/gpu/gpu_attribute.h>
 #include <framework/graphics/gpu/gpu_framebuffer.h>
+#include <framework/graphics/gpu/gpu_pipelinerecord.h>
 #include "gpu_sdl_config.h"
 #include "gpu_sdl_context.h"
 #include "gpu_sdl_buffer.h"
@@ -103,8 +104,9 @@ bool FGpuContext_SDL::Create(FWindow* pWindow, const FWindowGpuContextInfo& Info
 	// Detect driver vendor
 	DetectVendor();
 
-	// Store driver and API names
-	m_Info.m_DriverName.Format("SDL3 GPU (%s)", SDL_GetGPUDeviceDriver(m_pSDLDevice));
+	// Store API names
+	m_Info.m_DisplayName.Format("SDL3 GPU (%s)", SDL_GetGPUDeviceDriver(m_pSDLDevice));
+	m_Info.m_ShortName = "SDL";
 
 	// Fill in capabilities
 	m_Capabilities.m_bSupportsStorageBuffer = true;
@@ -168,14 +170,28 @@ void FGpuContext_SDL::Destroy()
 }
 
 // ----------------------------------------------------------------
-// Function:	LoadShaders
+// Function:	StageShaderBinary
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FGpuContext_SDL::LoadShaders(const FArray<FGpuShaderBinary>& Shaders)
+void FGpuContext_SDL::StageShaderBinary(FGpuShaderBinary&& Binary)
+{
+	m_ShaderRegistry->StageShaderBinary(FMove(Binary));
+}
+
+// ----------------------------------------------------------------
+// Function:	CommitShaderBinaries
+// Description:	N/A
+// ----------------------------------------------------------------
+void FGpuContext_SDL::CommitShaderBinaries()
 {
 	Activate();
 
-	return m_ShaderRegistry->LoadShaders(Shaders);
+	if (m_ShaderRegistry->CommitStagedShaderBinaries())
+	{
+		// Pipelines hold the shaders that were replaced, so they have to be dropped and rebuilt
+		m_PipelineCache.ClearPipelines();
+		m_ComputePipelineCache.ClearPipelines();
+	}
 }
 
 // ----------------------------------------------------------------
@@ -741,13 +757,13 @@ void FGpuContext_SDL::RenderGeometry(SDL_GPURenderPass* pRenderPass, SDL_GPUComm
 		return;
 
 	// Record pipeline if recording is active
-	if (m_bRecording)
+	if (m_PipelineRecording.m_bRecording)
 	{
 		int aColorFormats[F_GPU_MAX_COLOR_ATTACHMENTS]{};
 		for (int i = 0; i < m_nActiveColorAttachments; i++)
 			aColorFormats[i] = int(m_aActiveColorFormats[i]);
 		const FGpuPipelineDesc Desc(*pAttrib, *pGeometry, aColorFormats, m_nActiveColorAttachments, int(m_ActiveDepthFormat));
-		m_RecordedPipelines.Insert(FGpuPipelineKey(Desc), Desc);
+		m_PipelineRecording.m_Pipelines.Insert(FGpuPipelineKey(Desc), Desc);
 	}
 
 	// Bind pipeline
@@ -875,49 +891,56 @@ void FGpuContext_SDL::RenderGeometry(SDL_GPURenderPass* pRenderPass, SDL_GPUComm
 
 // ----------------------------------------------------------------
 // Function:	StartPipelineRecord
-// Description:	N/A
+// Description:	Deliberately keeps whatever ReplayPipelines left behind, so the record is the union of both
 // ----------------------------------------------------------------
 void FGpuContext_SDL::StartPipelineRecord()
 {
-	m_RecordedPipelines.Clear();
-	m_bRecording = true;
+	m_PipelineRecording.m_bRecording = true;
 }
 
 // ----------------------------------------------------------------
 // Function:	StopPipelineRecord
 // Description:	N/A
 // ----------------------------------------------------------------
-FArray<FGpuPipelineDesc> FGpuContext_SDL::StopPipelineRecord()
+FGpuPipelineRecord FGpuContext_SDL::StopPipelineRecord()
 {
-	FArray<FGpuPipelineDesc> Result;
-	Result.Reserve(m_RecordedPipelines.GetNum());
+	m_PipelineRecording.m_bRecording = false;
 
-	for (auto It = m_RecordedPipelines.GetIterator(); It.IsValid(); ++It)
-		Result.PushBack(*It);
+	if (m_PipelineRecording.m_Pipelines.GetNum() == 0)
+		return FGpuPipelineRecord(this);
 
-	m_RecordedPipelines.Clear();
-	m_bRecording = false;
+	FArray<FGpuPipelineDesc> Descs;
+	Descs.Reserve(m_PipelineRecording.m_Pipelines.GetNum());
+	for (auto It = m_PipelineRecording.m_Pipelines.GetIterator(); It.IsValid(); ++It)
+		Descs.PushBack(*It);
 
-	return Result;
+	return FGpuPipelineRecord(this, FMove(Descs));
 }
 
 // ----------------------------------------------------------------
-// Function:	BuildPipelines
-// Description:	Precompile pipelines from a recorded descriptor list to avoid lazy-compilation stutter
+// Function:	ReplayPipelines
+// Description:	N/A
 // ----------------------------------------------------------------
-void FGpuContext_SDL::BuildPipelines(const FArray<FGpuPipelineDesc>& Pipelines)
+void FGpuContext_SDL::ReplayPipelines(const FGpuPipelineRecord& Record)
 {
-	for (const FGpuPipelineDesc& Desc : Pipelines)
+	// SDL manages its own pipeline cache, so there is no persisted payload to import
+	const FArray<FGpuPipelineDesc>& Descs = Record.GetRecordedGraphicsDescs();
+
+	int nBuilt = 0;
+	for (const FGpuPipelineDesc& Desc : Descs)
 	{
 		const FGpuShader_SDL* pShader = m_ShaderRegistry->GetShader(Desc.m_Shader.GetHash(), Desc.m_ShaderCombination);
-		if (!pShader)
-		{
-			FLog::Warning("[SDLGpuDrv] BuildPipelines: shader not found (hash=0x%08X, combination=%u)", Desc.m_Shader.GetHash(), Desc.m_ShaderCombination);
+		if (pShader == nullptr)
 			continue;
-		}
 
-		m_PipelineCache.GetOrCreate(Desc, pShader);
+		if (m_PipelineCache.GetOrCreate(Desc, pShader) != nullptr)
+			nBuilt++;
+
+		m_PipelineRecording.m_Pipelines.Insert(FGpuPipelineKey(Desc), Desc);
 	}
+
+	FLog::Info("[SDLGpuDrv] Built %d of %d recorded pipelines", nBuilt, Descs.GetNum());
+
 }
 
 // ----------------------------------------------------------------

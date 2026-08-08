@@ -241,7 +241,9 @@ public:
 			m_WindowInstances[iWindow].m_RenderUtil.Reset(new FRenderUtil(m_WindowInstances[iWindow].m_Window->GetGpuContext()));
 
 			// Load shaders
-			F_VERIFY(m_WindowInstances[iWindow].m_Window->GetGpuContext()->LoadShaders(ShaderBinaries));
+			for (const FGpuShaderBinary& Binary : ShaderBinaries)
+				pContext->StageShaderBinary(FGpuShaderBinary(Binary));
+			pContext->CommitShaderBinaries();
 
 			// Create compute + indirect draw resources if compute is supported
 			if (pContext->GetCapabilities().m_bSupportsComputeShader)

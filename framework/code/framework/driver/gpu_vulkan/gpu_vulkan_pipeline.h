@@ -28,12 +28,21 @@ public:
 	void Create(VkDevice Device, VkPhysicalDevice PhysicalDevice);
 	// Destroy all pipelines and layouts
 	void Destroy();
+	// Release the cached pipelines but keep the layouts and device, so pipelines can be rebuilt afterwards
+	void ClearPipelines();
 
 	// Get or create a graphics pipeline matching the specified render state and target formats
 	VkPipeline GetOrCreate(const FGpuAttrib* pAttrib, const FGpuGeometry* pGeometry, const FGpuShader_Vulkan* pShader, const VkFormat* pColorFormats, int nColorFormats, VkFormat DepthFormat);
 	// Get or create a graphics pipeline from a descriptor (used for precompilation)
 	VkPipeline GetOrCreate(const FGpuPipelineDesc& Desc, const FGpuShader_Vulkan* pShader);
 
+	// Merge a payload written by ExportData into the Vulkan pipeline cache, returns false when it is not ours to use
+	bool ImportData(const FArray<uint8>& Data);
+	// Write out the Vulkan pipeline cache behind an identity record, so a later run can tell whether it can use it
+	void ExportData(FArray<uint8>& rData) const;
+
+	// Returns the driver pipeline cache, which makes building pipelines that share stages cheaper
+	VkPipelineCache GetVulkanPipelineCache() const { return m_VulkanPipelineCache; }
 	// Returns the graphics pipeline layout (5 descriptor sets)
 	VkPipelineLayout GetGraphicsPipelineLayout() const { return m_GraphicsPipelineLayout; }
 	// Returns the compute pipeline layout (3 descriptor sets)
@@ -49,7 +58,9 @@ private:
 	VkPipeline BuildPipeline(const FGpuPipelineDesc& Desc, const FGpuShader_Vulkan* pShader);
 
 	FFlatMap<FGpuPipelineKey, VkPipeline> m_Pipelines;
+	VkPipelineCache m_VulkanPipelineCache = VK_NULL_HANDLE;
 	VkDevice m_Device = VK_NULL_HANDLE;
+	VkPhysicalDevice m_PhysicalDevice = VK_NULL_HANDLE;
 	VkDescriptorSetLayout m_SamplerSetLayout = VK_NULL_HANDLE;
 	VkDescriptorSetLayout m_UBOSetLayout = VK_NULL_HANDLE;
 	VkDescriptorSetLayout m_StorageSetLayout = VK_NULL_HANDLE;
@@ -71,6 +82,8 @@ public:
 	void Create(VkDevice Device, const FGpuPipelineCache_Vulkan* pPipelineCache);
 	// Destroy all compute pipelines
 	void Destroy();
+	// Release the cached pipelines but keep the device, so pipelines can be rebuilt afterwards
+	void ClearPipelines();
 
 	// Get or create a compute pipeline for the specified shader
 	VkPipeline GetOrCreate(uint32 NameHash, uint32 Combination, const FGpuShaderRegistry_Vulkan& Registry);

@@ -37,6 +37,12 @@ class FGpuContext_SDL : public FGpuContext
 		uint64 m_SubmitId;
 	};
 
+	struct LPipelineRecording
+	{
+		FFlatMap<FGpuPipelineKey, FGpuPipelineDesc> m_Pipelines;
+		bool m_bRecording = false;
+	};
+
 public:
 	FGpuContext_SDL();
 	~FGpuContext_SDL();
@@ -46,11 +52,12 @@ public:
 	virtual void Activate() override final {}
 	virtual void Deactivate() override final {}
 
-	virtual bool LoadShaders(const FArray<FGpuShaderBinary>&) override final;
+	virtual void StageShaderBinary(FGpuShaderBinary&& Binary) override final;
+	virtual void CommitShaderBinaries() override final;
 
 	virtual void StartPipelineRecord() override;
-	virtual FArray<FGpuPipelineDesc> StopPipelineRecord() override;
-	virtual void BuildPipelines(const FArray<FGpuPipelineDesc>& Pipelines) override;
+	virtual FGpuPipelineRecord StopPipelineRecord() override;
+	virtual void ReplayPipelines(const FGpuPipelineRecord& Record) override;
 
 	virtual void Dispatch(FGpuCommandBufferDesc&) override final;
 	virtual FGpuFence* DispatchAndFence(FGpuCommandBufferDesc&) override final;
@@ -87,8 +94,6 @@ private:
 	FGpuSampler_SDL* GetResolvedSampler(const FGpuAttrib* pAttrib, int iBinding);
 
 private:
-	FString m_DriverName;
-
 	SDL_Window* m_pSDLWindow = nullptr;
 	SDL_GPUDevice* m_pSDLDevice = nullptr;
 
@@ -100,6 +105,7 @@ private:
 	FGpuComputePipelineCache_SDL m_ComputePipelineCache;
 	FGpuResourceDeleteQueue m_DeleteQueue;
 	FArray<LPendingSubmission> m_PendingSubmissions;
+	LPipelineRecording m_PipelineRecording;
 
 	SDL_GPUTextureFormat m_aActiveColorFormats[F_GPU_MAX_COLOR_ATTACHMENTS] = {};
 	SDL_GPUTextureFormat m_ActiveDepthFormat = SDL_GPU_TEXTUREFORMAT_INVALID;
@@ -110,7 +116,4 @@ private:
 
 	std::atomic<uint64> m_LastSubmittedId = 0;
 	uint64 m_LastCompletedId = 0;
-
-	bool m_bRecording = false;
-	FFlatMap<FGpuPipelineKey, FGpuPipelineDesc> m_RecordedPipelines;
 };

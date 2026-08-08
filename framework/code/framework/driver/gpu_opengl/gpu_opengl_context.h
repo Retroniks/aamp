@@ -11,6 +11,7 @@
 #include <framework/graphics/gpu/gpu_context.h>
 #include <framework/graphics/gpu/gpu_command.h>
 #include <framework/graphics/gpu/gpu_attribute.h>
+#include <framework/graphics/gpu/gpu_pipelinerecord.h>
 #include <framework/graphics/gpu/gpu_resource_delete_queue.h>
 #include "gpu_opengl_shaderregistry.h"
 
@@ -54,11 +55,12 @@ public:
 	virtual void Destroy() override;
 	virtual void PageFlip();
 
-	virtual bool LoadShaders(const FArray<FGpuShaderBinary>&) override final;
+	virtual void StageShaderBinary(FGpuShaderBinary&& Binary) override final;
+	virtual void CommitShaderBinaries() override final;
 
-	virtual void StartPipelineRecord() override final {}
-	virtual FArray<FGpuPipelineDesc> StopPipelineRecord() override final { return {}; }
-	virtual void BuildPipelines(const FArray<FGpuPipelineDesc>&) override final {}
+	virtual void StartPipelineRecord() override final { }
+	virtual FGpuPipelineRecord StopPipelineRecord() override final { return FGpuPipelineRecord(this); }
+	virtual void ReplayPipelines(const FGpuPipelineRecord&) override final { }
 
 	virtual void Dispatch(FGpuCommandBufferDesc&) override final;
 	virtual FGpuFence* DispatchAndFence(FGpuCommandBufferDesc&) override final;

@@ -26,6 +26,8 @@ public:
 	void Create(SDL_GPUDevice* pDevice);
 	// Destroy graphics pipeline cache
 	void Destroy();
+	// Release the cached pipelines but keep the device, so pipelines can be rebuilt afterwards
+	void ClearPipelines();
 
 	// Get or create a graphics pipeline matching the specified render state, geometry layout and target formats
 	SDL_GPUGraphicsPipeline* GetOrCreate(const FGpuAttrib* pAttrib, const FGpuGeometry* pGeometry, const FGpuShader_SDL* pShader, const SDL_GPUTextureFormat* pColorFormats, int nColorFormats, SDL_GPUTextureFormat DepthFormat);
@@ -53,6 +55,8 @@ public:
 	void Create(SDL_GPUDevice* pDevice);
 	// Destroy compute pipeline cache
 	void Destroy();
+	// Release the cached pipelines but keep the device, so pipelines can be rebuilt afterwards
+	void ClearPipelines();
 
 	// Get or create a compute pipeline matching the specified shader
 	SDL_GPUComputePipeline* GetOrCreate(uint32 NameHash, uint32 Combination, const FGpuShaderRegistry_SDL& Registry);

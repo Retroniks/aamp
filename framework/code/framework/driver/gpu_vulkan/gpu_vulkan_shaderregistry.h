@@ -8,6 +8,7 @@
 
 #include <vulkan/vulkan.h>
 #include <framework/base/container/flatmap.h>
+#include <framework/base/concurrency/mutex.h>
 #include <framework/graphics/gpu/gpu_shader.h>
 
 class FGpuContext_Vulkan;
@@ -55,8 +56,10 @@ public:
 	FGpuShaderRegistry_Vulkan(FGpuContext_Vulkan* pContext);
 	~FGpuShaderRegistry_Vulkan();
 
-	// Compile SPIR-V bytecode into VkShaderModules
-	bool LoadShaders(const FArray<FGpuShaderBinary>& Shaders);
+	// Stage a binary for the next commit (thread-safe)
+	void StageShaderBinary(FGpuShaderBinary&& Binary);
+	// Compile every staged binary into VkShaderModules, returns true when loaded shaders were replaced
+	bool CommitStagedShaderBinaries();
 	// Release all loaded shader modules
 	void UnloadShaders();
 
@@ -66,7 +69,13 @@ public:
 	const FGpuComputeShader_Vulkan* GetComputeShader(uint32 NameHash, uint32 Combination) const;
 
 private:
+	// Compile SPIR-V bytecode into VkShaderModules
+	bool LoadShaders(const FArray<FGpuShaderBinary>& Shaders);
+
+private:
 	FFlatMap<uint64, FGpuShader_Vulkan> m_Shaders;
 	FFlatMap<uint64, FGpuComputeShader_Vulkan> m_ComputeShaders;
+	FArray<FGpuShaderBinary> m_StagedBinaries;
+	FMutex m_StagedMutex;
 	VkDevice m_Device = VK_NULL_HANDLE;
 };

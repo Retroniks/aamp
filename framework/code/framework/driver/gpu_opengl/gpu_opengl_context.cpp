@@ -8,6 +8,7 @@
 #include <framework/app/window.h>
 #include <framework/base/cpu/numericlimits.h>
 #include <framework/base/system/system.h>
+#include <framework/graphics/gpu/gpu_geometry.h>
 #include "gpu_opengl_config.h"
 #include "gpu_opengl_context.h"
 #include "gpu_opengl_buffer.h"
@@ -92,8 +93,9 @@ bool FGpuContext_OpenGL::Create(FWindow* pWindow, const FWindowGpuContextInfo& I
 	// Detect driver vendor
 	DetectVendor();
 
-	// Store driver name (not vendor driver)
-	m_Info.m_DriverName.Format("OpenGL %d.%d", m_OpenGLVersion / 100, m_OpenGLVersion % 100 / 10);
+	// Store API names
+	m_Info.m_DisplayName.Format("OpenGL %d.%d", m_OpenGLVersion / 100, m_OpenGLVersion % 100 / 10);
+	m_Info.m_ShortName.Format("OpenGL%d", m_OpenGLVersion / 100);
 
 	// Fill in capabilities
 	m_Capabilities.m_AlignmentIndexBuffer = 32;
@@ -187,14 +189,24 @@ void FGpuContext_OpenGL::Destroy()
 }
 
 // ----------------------------------------------------------------
-// Function:	LoadShaders
+// Function:	StageShaderBinary
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FGpuContext_OpenGL::LoadShaders(const FArray<FGpuShaderBinary>& Shaders)
+void FGpuContext_OpenGL::StageShaderBinary(FGpuShaderBinary&& Binary)
+{
+	m_ShaderRegistry->StageShaderBinary(FMove(Binary));
+}
+
+// ----------------------------------------------------------------
+// Function:	CommitShaderBinaries
+// Description:	N/A
+// ----------------------------------------------------------------
+void FGpuContext_OpenGL::CommitShaderBinaries()
 {
 	Activate();
 
-	return m_ShaderRegistry->LoadShaders(Shaders);
+	if (m_ShaderRegistry->CommitStagedShaderBinaries())
+		m_hLastProgram = 0;
 }
 
 // ----------------------------------------------------------------

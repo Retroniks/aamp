@@ -7,6 +7,8 @@
 #pragma once
 
 #include <framework/base/container/flatmap.h>
+#include <framework/base/concurrency/mutex.h>
+#include <framework/graphics/gpu/gpu_shader.h>
 
 // ----------------------------------------------------------------
 // Class:		FGpuShaderRegistry_OpenGL
@@ -18,17 +20,21 @@ public:
 	FGpuShaderRegistry_OpenGL(FGpuContext*, const FString& Version);
 	~FGpuShaderRegistry_OpenGL();
 
-	bool LoadShaders(const FArray<FGpuShaderBinary>&);
+	void StageShaderBinary(FGpuShaderBinary&& Binary);
+	bool CommitStagedShaderBinaries();
 	void UnloadShaders();
 
 	GLuint GetShader(uint32 NameHash, uint32 Combination);
 
 private:
+	bool LoadShaders(const FArray<FGpuShaderBinary>&);
 	GLuint CompileCombination(const FGpuShaderBinary&, uint32 Combination);
 
 private:
 	FString m_Version;
 	FFlatMap<uint64, GLuint> m_Shaders;
+	FArray<FGpuShaderBinary> m_StagedBinaries;
+	FMutex m_StagedMutex;
 	bool m_bSupportsHardwarePCF = false;
 	bool m_bSupportsComputeShader = false;
 };

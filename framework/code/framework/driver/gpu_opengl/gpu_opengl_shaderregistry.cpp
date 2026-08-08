@@ -112,11 +112,39 @@ FGpuShaderRegistry_OpenGL::~FGpuShaderRegistry_OpenGL()
 }
 
 // ----------------------------------------------------------------
+// Function:	StageShaderBinary
+// Description:	N/A
+// ----------------------------------------------------------------
+void FGpuShaderRegistry_OpenGL::StageShaderBinary(FGpuShaderBinary&& Binary)
+{
+	F_CRITICAL_SECTION_SCOPE(m_StagedMutex);
+	m_StagedBinaries.PushBack(FMove(Binary));
+}
+
+// ----------------------------------------------------------------
+// Function:	CommitStagedShaderBinaries
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FGpuShaderRegistry_OpenGL::CommitStagedShaderBinaries()
+{
+	// Taken before loading, so a worker staging during the load is picked up by the next commit
+	FArray<FGpuShaderBinary> Staged;
+	{
+		F_CRITICAL_SECTION_SCOPE(m_StagedMutex);
+		FSwap(Staged, m_StagedBinaries);
+	}
+
+	return Staged.IsNonEmpty() && LoadShaders(Staged);
+}
+
+// ----------------------------------------------------------------
 // Function:	LoadShaders
 // Description:	N/A
 // ----------------------------------------------------------------
 bool FGpuShaderRegistry_OpenGL::LoadShaders(const FArray<FGpuShaderBinary>& Shaders)
 {
+	bool bReplacedAny = false;
+
 	for (const FGpuShaderBinary& Shader : Shaders)
 	{
 		if (!Shader.ContainsFormat(FGpuShaderFormat::OPENGL))
@@ -139,21 +167,22 @@ bool FGpuShaderRegistry_OpenGL::LoadShaders(const FArray<FGpuShaderBinary>& Shad
 
 			const auto Key = Shader.GetUniqueKey(Combination);
 
+			const GLuint hShader = CompileCombination(Shader, Combination);
+			if (hShader == 0)
+				continue;
+
 			if (const auto Existing = m_Shaders.Find(Key); Existing.IsValid())
 			{
 				glDeleteProgram(*Existing);
 				m_Shaders.Remove(Existing);
+				bReplacedAny = true;
 			}
-
-			const GLuint hShader = CompileCombination(Shader, Combination);
-			if (hShader == 0)
-				return false;
 
 			m_Shaders[Key] = hShader;
 		}
 	}
 
-	return true;
+	return bReplacedAny;
 }
 
 // ----------------------------------------------------------------
@@ -187,7 +216,7 @@ GLuint FGpuShaderRegistry_OpenGL::GetShader(uint32 NameHash, uint32 Combination)
 // Function:	CompileStageSource
 // Description:	N/A
 // ----------------------------------------------------------------
-static GLuint CompileStageSource(FGpuShaderStage Stage, const FString& Source)
+static GLuint CompileStageSource(const FGpuShaderBinary& Shader, int Combination, FGpuShaderStage Stage, const FString& Source)
 {
 	const GLchar* pSource = Source.GetPtr();
 	const GLint SourceLength = Source.GetLength();
@@ -211,7 +240,7 @@ static GLuint CompileStageSource(FGpuShaderStage Stage, const FString& Source)
 
 	if (hShader == 0)
 	{
-		FLog::Error("[OpenGLDrv] Failed to create shader object for stage %i", int(Stage));
+		FLog::Error("[OpenGLDrv] Failed to create shader object: shader='%s' combination=%d stage=%d", Shader.GetName().GetPtr(), Combination, int(Stage));
 		return 0;
 	}
 
@@ -229,7 +258,7 @@ static GLuint CompileStageSource(FGpuShaderStage Stage, const FString& Source)
 		glDeleteShader(hShader);
 		hShader = 0;
 
-		FLog::Error("[OpenGLDrv] Program compile error: %s", CompileLog.GetPtr());
+		FLog::Error("[OpenGLDrv] Shader compile error: shader='%s' combination=%d stage=%d error='%s'", Shader.GetName().GetPtr(), Combination, int(Stage), CompileLog.GetPtr());
 	}
 
 	return hShader;
@@ -251,7 +280,7 @@ GLuint FGpuShaderRegistry_OpenGL::CompileCombination(const FGpuShaderBinary& Sha
 	GLuint hProgram = glCreateProgram();
 	if (hProgram == 0)
 	{
-		FLog::Error("[OpenGLDrv] Failed to create program object");
+		FLog::Error("[OpenGLDrv] Failed to create program object: shader='%s' combination=%d", Shader.GetName().GetPtr(), Combination);
 		return 0;
 	}
 
@@ -273,16 +302,24 @@ GLuint FGpuShaderRegistry_OpenGL::CompileCombination(const FGpuShaderBinary& Sha
 		Source += FString((const char*)ByteCode.GetPtr(), ByteCode.GetNum());
 
 		// Compile source
-		const GLuint hStageShader = CompileStageSource(Stage, Source);
-		if (hStageShader > 0)
-			StageShaders.PushBack(hStageShader);
+		const GLuint hStageShader = CompileStageSource(Shader, Combination, Stage, Source);
+		if (hStageShader == 0)
+		{
+			for (const GLuint hCompiledStage : StageShaders)
+				glDeleteShader(hCompiledStage);
+
+			glDeleteProgram(hProgram);
+			return 0;
+		}
+
+		StageShaders.PushBack(hStageShader);
 	}
 
 	// Check that at least one stage was compiled
 	if (StageShaders.IsEmpty())
 	{
 		glDeleteProgram(hProgram);
-		FLog::Error("[OpenGLDrv] No shader stages were compiled");
+		FLog::Error("[OpenGLDrv] No shader stages were compiled: shader='%s' combination=%d", Shader.GetName().GetPtr(), Combination);
 		return 0;
 	}
 
@@ -319,7 +356,7 @@ GLuint FGpuShaderRegistry_OpenGL::CompileCombination(const FGpuShaderBinary& Sha
 		glDeleteProgram(hProgram);
 		hProgram = 0;
 
-		FLog::Error("[OpenGLDrv] Shader '%s' link error: %s", Shader.GetName().GetPtr(), LinkLog.GetPtr());
+		FLog::Error("[OpenGLDrv] Shader link error: shader='%s' combination=%d error='%s'", Shader.GetName().GetPtr(), Combination, LinkLog.GetPtr());
 		return 0;
 	}
 

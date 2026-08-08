@@ -13,6 +13,7 @@
 #include <framework/base/container/flatmap.h>
 #include <framework/graphics/gpu/gpu_context.h>
 #include <framework/graphics/gpu/gpu_command.h>
+#include <framework/graphics/gpu/gpu_pipelinerecord.h>
 #include <framework/graphics/gpu/gpu_resource_delete_queue.h>
 #include "gpu_vulkan_config.h"
 #include "gpu_vulkan_memory.h"
@@ -58,6 +59,15 @@ class FGpuContext_Vulkan : public FGpuContext
 		uint64 m_SubmitId = 0;
 	};
 
+	struct LPipelineRecording
+	{
+		FFlatMap<FGpuPipelineKey, FGpuPipelineDesc> m_Pipelines;
+		FGpuPipelineRecord m_SourceRecord;
+		uint64 m_LoadedPipelineDataHash = 0;
+		uint64 m_LoadedRecordHash = 0;
+		bool m_bRecording = false;
+	};
+
 public:
 	FGpuContext_Vulkan();
 	~FGpuContext_Vulkan();
@@ -67,11 +77,12 @@ public:
 	virtual void Activate() override final {}
 	virtual void Deactivate() override final {}
 
-	virtual bool LoadShaders(const FArray<FGpuShaderBinary>&) override final;
+	virtual void StageShaderBinary(FGpuShaderBinary&& Binary) override final;
+	virtual void CommitShaderBinaries() override final;
 
 	virtual void StartPipelineRecord() override final;
-	virtual FArray<FGpuPipelineDesc> StopPipelineRecord() override final;
-	virtual void BuildPipelines(const FArray<FGpuPipelineDesc>& Pipelines) override final;
+	virtual FGpuPipelineRecord StopPipelineRecord() override final;
+	virtual void ReplayPipelines(const FGpuPipelineRecord& Record) override final;
 
 	virtual void Dispatch(FGpuCommandBufferDesc&) override final;
 	virtual FGpuFence* DispatchAndFence(FGpuCommandBufferDesc&) override final;
@@ -96,11 +107,8 @@ public:
 
 	virtual void OnWindowResize(FWindow*) override final;
 
-	// Returns the logical Vulkan device
 	VkDevice GetDevice() const { return m_Device; }
-	// Returns the memory allocator
 	FGpuMemoryAllocator_Vulkan& GetMemoryAllocator() { return m_MemoryAllocator; }
-	// Returns the timeline semaphore used for GPU synchronization
 	VkSemaphore& GetTimelineSemaphore() { return m_TimelineSemaphore; }
 
 	// Take ownership of a staging buffer and release it when the current frame completes
@@ -115,6 +123,9 @@ private:
 	void DestroySwapchain();
 	bool CreateFrameData();
 	void DestroyFrameData();
+	void LoadPipelineCache();
+	void SavePipelineCache();
+	FString GetPipelineCacheFilename() const;
 
 	void DispatchCommands(VkCommandBuffer CommandBuffer, const FGpuCommand* const* ppCommands, int nCommands);
 	void RenderGeometry(VkCommandBuffer CommandBuffer, const FGpuCommand_Geometry* pCommand);
@@ -160,6 +171,12 @@ private:
 	FGpuPipelineCache_Vulkan m_PipelineCache;
 	FGpuComputePipelineCache_Vulkan m_ComputePipelineCache;
 	FGpuResourceDeleteQueue m_DeleteQueue;
+	FGpuInfo m_Info;
+	FGpuCapabilities m_Capabilities;
+	FGpuTransforms m_Transforms;
+
+	// Pipeline recording
+	LPipelineRecording m_PipelineRecording;
 
 	// Active render pass state
 	VkFormat m_aActiveColorFormats[F_GPU_MAX_COLOR_ATTACHMENTS]{};
@@ -171,13 +188,5 @@ private:
 
 	// Viewport tracking
 	uint64 m_ActiveViewport = 0;
-
-	FGpuInfo m_Info;
-	FGpuCapabilities m_Capabilities;
-	FGpuTransforms m_Transforms;
 	ivec2 m_BackbufferSize{ 0, 0 };
-
-	// Pipeline recording
-	FFlatMap<FGpuPipelineKey, FGpuPipelineDesc> m_RecordedPipelines;
-	bool m_bRecording = false;
 };

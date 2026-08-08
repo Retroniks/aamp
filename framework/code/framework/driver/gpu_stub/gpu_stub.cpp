@@ -6,6 +6,7 @@
 
 #include <framework/graphics/gpu/gpu_context.h>
 #include <framework/graphics/gpu/gpu_buffer.h>
+#include <framework/graphics/gpu/gpu_pipelinerecord.h>
 #include <framework/graphics/gpu/gpu_sampler.h>
 #include <framework/graphics/gpu/gpu_texture.h>
 #include <framework/graphics/gpu/gpu_transfer.h>
@@ -85,10 +86,14 @@ public:
 	virtual void Destroy() override final { delete m_pTransferManager; m_pTransferManager = nullptr; }
 	virtual void Activate() override final { }
 	virtual void Deactivate() override final { }
-	virtual bool LoadShaders(const FArray<FGpuShaderBinary>&) override final { return true; }
-	virtual void StartPipelineRecord() override final {}
-	virtual FArray<FGpuPipelineDesc> StopPipelineRecord() override final { return {}; }
-	virtual void BuildPipelines(const FArray<FGpuPipelineDesc>&) override final {}
+
+	virtual void StageShaderBinary(FGpuShaderBinary&&) override final { }
+	virtual void CommitShaderBinaries() override final { }
+
+	virtual void StartPipelineRecord() override final { }
+	virtual FGpuPipelineRecord StopPipelineRecord() override final { return FGpuPipelineRecord(this); }
+	virtual void ReplayPipelines(const FGpuPipelineRecord&) override final { }
+
 	virtual void Dispatch(FGpuCommandBufferDesc&) override final { }
 	virtual void WaitForGpuIdle() override final { }
 	virtual FGpuFence* DispatchAndFence(FGpuCommandBufferDesc& Buffer) override final { Dispatch(Buffer); return nullptr; }
@@ -102,7 +107,7 @@ public:
 	virtual void OnWindowResize(FWindow*) override final { }
 
 	virtual ivec2 GetBackbufferSize() const override final { return ivec2(1280, 720); }
-	virtual const FGpuInfo& GetInfo() const override final { static FGpuInfo Info{}; return Info; }
+	virtual const FGpuInfo& GetInfo() const override final { static const FGpuInfo Info{ "Stub", "Stub" }; return Info; }
 	virtual const FGpuCapabilities& GetCapabilities() const override final { static FGpuCapabilities Caps{}; return Caps; }
 	virtual const FGpuTransforms& GetTransforms() const override final { static FGpuTransforms Transforms{}; return Transforms; }
 	virtual const FGpuContextStats& GetStatistics() const override final { static FGpuContextStats Stat{}; return Stat; }

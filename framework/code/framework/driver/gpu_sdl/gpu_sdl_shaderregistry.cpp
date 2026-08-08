@@ -30,6 +30,32 @@ FGpuShaderRegistry_SDL::~FGpuShaderRegistry_SDL()
 }
 
 // ----------------------------------------------------------------
+// Function:	StageShaderBinary
+// Description:	N/A
+// ----------------------------------------------------------------
+void FGpuShaderRegistry_SDL::StageShaderBinary(FGpuShaderBinary&& Binary)
+{
+	F_CRITICAL_SECTION_SCOPE(m_StagedMutex);
+	m_StagedBinaries.PushBack(FMove(Binary));
+}
+
+// ----------------------------------------------------------------
+// Function:	CommitStagedShaderBinaries
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FGpuShaderRegistry_SDL::CommitStagedShaderBinaries()
+{
+	// Taken before loading, so a worker staging during the load is picked up by the next commit
+	FArray<FGpuShaderBinary> Staged;
+	{
+		F_CRITICAL_SECTION_SCOPE(m_StagedMutex);
+		FSwap(Staged, m_StagedBinaries);
+	}
+
+	return Staged.IsNonEmpty() && LoadShaders(Staged);
+}
+
+// ----------------------------------------------------------------
 // Function:	LoadShaders
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -38,6 +64,8 @@ bool FGpuShaderRegistry_SDL::LoadShaders(const FArray<FGpuShaderBinary>& Shaders
 #ifdef F_WITH_SDL_SHADERCROSS
 	const bool bUseShaderCross = SDL_strcmp(SDL_GetGPUDeviceDriver(m_pSDLDevice), "vulkan") != 0;
 #endif
+
+	bool bReplacedAny = false;
 
 	for (const FGpuShaderBinary& Shader : Shaders)
 	{
@@ -49,15 +77,13 @@ bool FGpuShaderRegistry_SDL::LoadShaders(const FArray<FGpuShaderBinary>& Shaders
 			const FGpuShaderIR& IR = Shader.GetIR(FGpuShaderFormat::SPIR_V, Combination);
 			const auto Key = Shader.GetUniqueKey(Combination);
 
-			if (const auto Existing = m_Shaders.Find(Key); Existing.IsValid())
-			{
-				Existing->Release(m_pSDLDevice);
-				m_Shaders.Remove(Existing);
-			}
-
 			FGpuShader_SDL SDLShader;
+			FGpuComputeShader_SDL ComputeShader;
+			bool bHasGraphics = false;
+			bool bHasCompute = false;
+			bool bCreated = true;
 
-			for (int iStage = 0; iStage < F_GPU_MAX_SHADER_STAGES; iStage++)
+			for (int iStage = 0; iStage < F_GPU_MAX_SHADER_STAGES && bCreated; iStage++)
 			{
 				const FGpuShaderStage Stage = FGpuShaderStage(iStage);
 				if (!IR.ContainsStage(Stage))
@@ -109,33 +135,58 @@ bool FGpuShaderRegistry_SDL::LoadShaders(const FArray<FGpuShaderBinary>& Shaders
 
 						if (pSDLShader == nullptr)
 						{
-							FLog::Error("[SDLGpuDrv] SDL_CreateGPUShader failed: '%s'", SDL_GetError());
-							return false;
+							FLog::Error("[SDLGpuDrv] SDL_CreateGPUShader failed: shader='%s' combination=%d stage=%d error='%s'", Shader.GetName().GetPtr(), Combination, iStage, SDL_GetError());
+							bCreated = false;
+							break;
 						}
 
 						SDLShader.m_aStage[iStage] = pSDLShader;
 						SDLShader.m_aStorageBufferCount[iStage] = Reflection.m_nStorageBuffers;
 						SDLShader.m_aSamplerCount[iStage] = Reflection.m_nSamplers;
+						bHasGraphics = true;
 						break;
 					}
 					case FGpuShaderStage::COMPUTE:
 					{
-						FGpuComputeShader_SDL& rComputeShader = m_ComputeShaders[Key];
-						rComputeShader.m_ByteCode = ByteCode;
-						rComputeShader.m_Reflection.m_nSamplers = Reflection.m_nSamplers;
-						rComputeShader.m_Reflection.m_nStorageTextures = Reflection.m_nStorageTextures;
-						rComputeShader.m_Reflection.m_nStorageBuffers = Reflection.m_nStorageBuffers;
-						rComputeShader.m_Reflection.m_nUniformBuffers = Reflection.m_nUniformBuffers;
+						ComputeShader.m_ByteCode = ByteCode;
+						ComputeShader.m_Reflection.m_nSamplers = Reflection.m_nSamplers;
+						ComputeShader.m_Reflection.m_nStorageTextures = Reflection.m_nStorageTextures;
+						ComputeShader.m_Reflection.m_nStorageBuffers = Reflection.m_nStorageBuffers;
+						ComputeShader.m_Reflection.m_nUniformBuffers = Reflection.m_nUniformBuffers;
+						bHasCompute = true;
 						break;
 					}
 				}
 			}
 
-			m_Shaders[Key] = SDLShader;
+			// Release the shaders this key managed to create and move on, the batch is per key
+			if (!bCreated)
+			{
+				SDLShader.Release(m_pSDLDevice);
+				continue;
+			}
+
+			// Both maps change together, so a key that swapped stage shape leaves nothing stale behind
+			bool bReplaced = false;
+			if (const auto Existing = m_Shaders.Find(Key); Existing.IsValid())
+			{
+				Existing->Release(m_pSDLDevice);
+				m_Shaders.Remove(Existing);
+				bReplaced = true;
+			}
+			bReplaced |= m_ComputeShaders.Remove(Key);
+
+			if (bHasGraphics)
+				m_Shaders[Key] = SDLShader;
+			if (bHasCompute)
+				m_ComputeShaders[Key] = ComputeShader;
+
+			if (bReplaced)
+				bReplacedAny = true;
 		}
 	}
 
-	return true;
+	return bReplacedAny;
 }
 
 // ----------------------------------------------------------------
@@ -186,4 +237,3 @@ const FGpuComputeShader_SDL* FGpuShaderRegistry_SDL::GetComputeShader(uint32 Nam
 
 	return nullptr;
 }
-

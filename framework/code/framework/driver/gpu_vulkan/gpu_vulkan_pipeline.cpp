@@ -4,11 +4,65 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/io/memorystream.h>
+#include <framework/base/io/serialize.h>
 #include <framework/graphics/gpu/gpu_attribute.h>
 #include <framework/graphics/gpu/gpu_pipeline_util.h>
 #include "gpu_vulkan_pipeline.h"
 #include "gpu_vulkan_context.h"
 #include "gpu_vulkan_translation.h"
+
+static constexpr uint32 F_VULKAN_PIPELINE_CACHE_TAG = F_FOURCC('V', 'K', 'P', 'C');
+static constexpr int F_VULKAN_PIPELINE_CACHE_IDENTITY_SIZE = 32;
+static_assert(F_VULKAN_PIPELINE_CACHE_IDENTITY_SIZE % 4 == 0);
+
+// ----------------------------------------------------------------
+// Function:	WriteIdentityRecord
+// Description:	Describe the device and driver the payload was produced on
+// ----------------------------------------------------------------
+static void WriteIdentityRecord(uint8* pRecord, VkPhysicalDevice PhysicalDevice)
+{
+	VkPhysicalDeviceProperties Properties{};
+	vkGetPhysicalDeviceProperties(PhysicalDevice, &Properties);
+
+	FMemoryWriter Writer;
+	Writer << F_VULKAN_PIPELINE_CACHE_TAG;
+	Writer << Properties.vendorID;
+	Writer << Properties.deviceID;
+	Writer << Properties.driverVersion;
+	Writer.Write(Properties.pipelineCacheUUID, VK_UUID_SIZE);
+
+	F_ASSERT(Writer.GetSize() == F_VULKAN_PIPELINE_CACHE_IDENTITY_SIZE);
+	FMemory::Copy(pRecord, Writer.GetPtr(), F_VULKAN_PIPELINE_CACHE_IDENTITY_SIZE);
+}
+
+// ----------------------------------------------------------------
+// Function:	IsIdentityRecordCurrent
+// Description:	Returns true when the payload was produced on this device by this driver
+// ----------------------------------------------------------------
+static bool IsIdentityRecordCurrent(const FArray<uint8>& Data, VkPhysicalDevice PhysicalDevice)
+{
+	if (Data.GetNum() <= F_VULKAN_PIPELINE_CACHE_IDENTITY_SIZE)
+		return false;
+
+	uint8 aExpected[F_VULKAN_PIPELINE_CACHE_IDENTITY_SIZE];
+	WriteIdentityRecord(aExpected, PhysicalDevice);
+
+	// The tag is checked on its own, so the log tells a foreign payload apart from a device or driver change
+	if (FMemory::Compare(Data.GetPtr(), aExpected, sizeof(F_VULKAN_PIPELINE_CACHE_TAG)) != 0)
+	{
+		FLog::Warning("[VulkanDrv] The pipeline cache payload is not a Vulkan payload, rebuilding it");
+		return false;
+	}
+
+	if (FMemory::Compare(Data.GetPtr(), aExpected, F_VULKAN_PIPELINE_CACHE_IDENTITY_SIZE) != 0)
+	{
+		FLog::Warning("[VulkanDrv] The pipeline cache payload was produced on another device or driver, rebuilding it");
+		return false;
+	}
+
+	return true;
+}
 
 // ----------------------------------------------------------------
 // Function:	~FGpuPipelineCache_Vulkan
@@ -23,9 +77,19 @@ FGpuPipelineCache_Vulkan::~FGpuPipelineCache_Vulkan()
 // Function:	Create
 // Description:	Create all shared descriptor set layouts and pipeline layouts
 // ----------------------------------------------------------------
-void FGpuPipelineCache_Vulkan::Create(VkDevice Device, VkPhysicalDevice /*PhysicalDevice*/)
+void FGpuPipelineCache_Vulkan::Create(VkDevice Device, VkPhysicalDevice PhysicalDevice)
 {
 	m_Device = Device;
+	m_PhysicalDevice = PhysicalDevice;
+
+	// Created empty and valid from here on, since pipelines can be built before ImportData sees a persisted one
+	{
+		VkPipelineCacheCreateInfo CacheInfo{};
+		CacheInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_CACHE_CREATE_INFO;
+
+		if (vkCreatePipelineCache(m_Device, &CacheInfo, nullptr, &m_VulkanPipelineCache) != VK_SUCCESS)
+			FLog::Warning("[VulkanDrv] vkCreatePipelineCache failed, pipelines will not share compilation work");
+	}
 
 	// Create sampler set layout (COMBINED_IMAGE_SAMPLER bindings 0..F_GPU_MAX_TEXTURE_BINDINGS-1)
 	{
@@ -128,12 +192,14 @@ void FGpuPipelineCache_Vulkan::Create(VkDevice Device, VkPhysicalDevice /*Physic
 // ----------------------------------------------------------------
 void FGpuPipelineCache_Vulkan::Destroy()
 {
-	for (auto Iterator = m_Pipelines.GetIterator(); Iterator.IsValid(); ++Iterator)
+	ClearPipelines();
+
+	// Deliberately not released by ClearPipelines, so a shader reload keeps the driver's compilation work
+	if (m_VulkanPipelineCache != VK_NULL_HANDLE)
 	{
-		if (*Iterator != VK_NULL_HANDLE)
-			vkDestroyPipeline(m_Device, *Iterator, nullptr);
+		vkDestroyPipelineCache(m_Device, m_VulkanPipelineCache, nullptr);
+		m_VulkanPipelineCache = VK_NULL_HANDLE;
 	}
-	m_Pipelines.Clear();
 
 	if (m_GraphicsPipelineLayout != VK_NULL_HANDLE)
 	{
@@ -161,7 +227,23 @@ void FGpuPipelineCache_Vulkan::Destroy()
 		m_StorageSetLayout = VK_NULL_HANDLE;
 	}
 
+	m_PhysicalDevice = VK_NULL_HANDLE;
 	m_Device = VK_NULL_HANDLE;
+}
+
+// ----------------------------------------------------------------
+// Function:	ClearPipelines
+// Description:	Release the cached pipelines only, the layouts and device stay usable
+// ----------------------------------------------------------------
+void FGpuPipelineCache_Vulkan::ClearPipelines()
+{
+	for (auto Iterator = m_Pipelines.GetIterator(); Iterator.IsValid(); ++Iterator)
+	{
+		if (*Iterator != VK_NULL_HANDLE)
+			vkDestroyPipeline(m_Device, *Iterator, nullptr);
+	}
+
+	m_Pipelines.Clear();
 }
 
 // ----------------------------------------------------------------
@@ -194,6 +276,72 @@ VkPipeline FGpuPipelineCache_Vulkan::GetOrCreate(const FGpuPipelineDesc& Desc, c
 		m_Pipelines[Key] = Pipeline;
 
 	return Pipeline;
+}
+
+// ----------------------------------------------------------------
+// Function:	ImportData
+// Description:	Merge a persisted payload into the live Vulkan pipeline cache
+// ----------------------------------------------------------------
+bool FGpuPipelineCache_Vulkan::ImportData(const FArray<uint8>& Data)
+{
+	if (m_VulkanPipelineCache == VK_NULL_HANDLE)
+		return false;
+
+	// Nothing rejected here ever reaches the driver, which is the point of the record
+	if (!IsIdentityRecordCurrent(Data, m_PhysicalDevice))
+		return false;
+
+	// The live cache keeps its handle, so the payload goes into a temporary that is merged into it
+	VkPipelineCacheCreateInfo CacheInfo{};
+	CacheInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_CACHE_CREATE_INFO;
+	CacheInfo.initialDataSize = Data.GetNum() - F_VULKAN_PIPELINE_CACHE_IDENTITY_SIZE;
+	CacheInfo.pInitialData = Data.GetPtr() + F_VULKAN_PIPELINE_CACHE_IDENTITY_SIZE;
+
+	VkPipelineCache TempCache = VK_NULL_HANDLE;
+	if (vkCreatePipelineCache(m_Device, &CacheInfo, nullptr, &TempCache) != VK_SUCCESS)
+	{
+		FLog::Warning("[VulkanDrv] The persisted pipeline cache payload was rejected by the driver");
+		return false;
+	}
+
+	const VkResult MergeResult = vkMergePipelineCaches(m_Device, m_VulkanPipelineCache, 1, &TempCache);
+	vkDestroyPipelineCache(m_Device, TempCache, nullptr);
+
+	if (MergeResult != VK_SUCCESS)
+	{
+		FLog::Warning("[VulkanDrv] vkMergePipelineCaches failed");
+		return false;
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	ExportData
+// Description:	Write the identity record followed by the Vulkan pipeline cache contents
+// ----------------------------------------------------------------
+void FGpuPipelineCache_Vulkan::ExportData(FArray<uint8>& rData) const
+{
+	rData.Clear();
+
+	if (m_VulkanPipelineCache == VK_NULL_HANDLE)
+		return;
+
+	size_t nBytes = 0;
+	if (vkGetPipelineCacheData(m_Device, m_VulkanPipelineCache, &nBytes, nullptr) != VK_SUCCESS || nBytes == 0)
+		return;
+
+	rData.SetNum(F_VULKAN_PIPELINE_CACHE_IDENTITY_SIZE + int(nBytes));
+	WriteIdentityRecord(rData.GetPtr(), m_PhysicalDevice);
+
+	if (vkGetPipelineCacheData(m_Device, m_VulkanPipelineCache, &nBytes, rData.GetPtr() + F_VULKAN_PIPELINE_CACHE_IDENTITY_SIZE) != VK_SUCCESS)
+	{
+		rData.Clear();
+		return;
+	}
+
+	// The second call can report fewer bytes than the first, so the array is trimmed to what was written
+	rData.SetNum(F_VULKAN_PIPELINE_CACHE_IDENTITY_SIZE + int(nBytes));
 }
 
 // ----------------------------------------------------------------
@@ -374,7 +522,7 @@ VkPipeline FGpuPipelineCache_Vulkan::BuildPipeline(const FGpuPipelineDesc& Desc,
 	PipelineInfo.renderPass = VK_NULL_HANDLE;
 
 	VkPipeline Pipeline = VK_NULL_HANDLE;
-	if (vkCreateGraphicsPipelines(m_Device, VK_NULL_HANDLE, 1, &PipelineInfo, nullptr, &Pipeline) != VK_SUCCESS)
+	if (vkCreateGraphicsPipelines(m_Device, m_VulkanPipelineCache, 1, &PipelineInfo, nullptr, &Pipeline) != VK_SUCCESS)
 	{
 		FLog::Error("[VulkanDrv] vkCreateGraphicsPipelines failed");
 		return VK_NULL_HANDLE;
@@ -410,6 +558,18 @@ void FGpuComputePipelineCache_Vulkan::Create(VkDevice Device, const FGpuPipeline
 // ----------------------------------------------------------------
 void FGpuComputePipelineCache_Vulkan::Destroy()
 {
+	ClearPipelines();
+
+	m_pPipelineCache = nullptr;
+	m_Device = VK_NULL_HANDLE;
+}
+
+// ----------------------------------------------------------------
+// Function:	ClearPipelines
+// Description:	Release the cached pipelines only, the device stays usable
+// ----------------------------------------------------------------
+void FGpuComputePipelineCache_Vulkan::ClearPipelines()
+{
 	for (auto Iterator = m_Pipelines.GetIterator(); Iterator.IsValid(); ++Iterator)
 	{
 		if (*Iterator != VK_NULL_HANDLE)
@@ -417,8 +577,6 @@ void FGpuComputePipelineCache_Vulkan::Destroy()
 	}
 
 	m_Pipelines.Clear();
-	m_pPipelineCache = nullptr;
-	m_Device = VK_NULL_HANDLE;
 }
 
 // ----------------------------------------------------------------
@@ -457,7 +615,7 @@ VkPipeline FGpuComputePipelineCache_Vulkan::GetOrCreate(uint32 NameHash, uint32 
 	ComputePipelineInfo.layout = m_pPipelineCache->GetComputePipelineLayout();
 
 	VkPipeline Pipeline = VK_NULL_HANDLE;
-	const VkResult CreateResult = vkCreateComputePipelines(m_Device, VK_NULL_HANDLE, 1, &ComputePipelineInfo, nullptr, &Pipeline);
+	const VkResult CreateResult = vkCreateComputePipelines(m_Device, m_pPipelineCache->GetVulkanPipelineCache(), 1, &ComputePipelineInfo, nullptr, &Pipeline);
 
 	vkDestroyShaderModule(m_Device, ComputeModule, nullptr);
 

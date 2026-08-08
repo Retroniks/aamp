@@ -37,6 +37,16 @@ void FGpuPipelineCache_SDL::Create(SDL_GPUDevice* pDevice)
 // ----------------------------------------------------------------
 void FGpuPipelineCache_SDL::Destroy()
 {
+	ClearPipelines();
+	m_pSDLDevice = nullptr;
+}
+
+// ----------------------------------------------------------------
+// Function:	ClearPipelines
+// Description:	Release the cached pipelines only, the device stays usable
+// ----------------------------------------------------------------
+void FGpuPipelineCache_SDL::ClearPipelines()
+{
 	for (auto It = m_Pipelines.GetIterator(); It.IsValid(); ++It)
 	{
 		if (*It)
@@ -44,7 +54,6 @@ void FGpuPipelineCache_SDL::Destroy()
 	}
 
 	m_Pipelines.Clear();
-	m_pSDLDevice = nullptr;
 }
 
 // ----------------------------------------------------------------
@@ -230,6 +239,16 @@ void FGpuComputePipelineCache_SDL::Create(SDL_GPUDevice* pDevice)
 // ----------------------------------------------------------------
 void FGpuComputePipelineCache_SDL::Destroy()
 {
+	ClearPipelines();
+	m_pSDLDevice = nullptr;
+}
+
+// ----------------------------------------------------------------
+// Function:	ClearPipelines
+// Description:	Release the cached pipelines only, the device stays usable
+// ----------------------------------------------------------------
+void FGpuComputePipelineCache_SDL::ClearPipelines()
+{
 	for (auto It = m_Pipelines.GetIterator(); It.IsValid(); ++It)
 	{
 		if (*It)
@@ -237,7 +256,6 @@ void FGpuComputePipelineCache_SDL::Destroy()
 	}
 
 	m_Pipelines.Clear();
-	m_pSDLDevice = nullptr;
 }
 
 // ----------------------------------------------------------------

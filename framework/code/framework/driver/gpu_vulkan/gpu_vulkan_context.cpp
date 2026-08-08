@@ -5,10 +5,13 @@
 // ----------------------------------------------------------------
 
 #include <SDL3/SDL_vulkan.h>
+#include <framework/base/hash/hash.h>
+#include <framework/base/io/virtualfilesystem.h>
 #include <framework/base/system/system.h>
 #include <framework/driver/app_sdl/window_sdl.h>
 #include <framework/graphics/gpu/gpu_attribute.h>
 #include <framework/graphics/gpu/gpu_framebuffer.h>
+#include <framework/graphics/gpu/gpu_pipelinecache.h>
 #include "gpu_vulkan_context.h"
 #include "gpu_vulkan_buffer.h"
 #include "gpu_vulkan_fence.h"
@@ -113,14 +116,15 @@ bool FGpuContext_Vulkan::Create(FWindow* pWindow, const FWindowGpuContextInfo& I
 	m_Transforms.m_ShadowBiasTransform = mat4::ConstructTranslation(vec3(0.5f, 0.5f, 0.5f));
 	m_Transforms.m_ShadowBiasTransform.Scale(vec3(0.5f, -0.5f, 0.5f));
 
-	// Store Vulkan version in driver string
-	m_Info.m_DriverName = FStringFormat("Vulkan %u.%u", VK_API_VERSION_MAJOR(F_VULKAN_API_VERSION), VK_API_VERSION_MINOR(F_VULKAN_API_VERSION));
+	// Store API names
+	m_Info.m_DisplayName = FStringFormat("Vulkan %u.%u", VK_API_VERSION_MAJOR(F_VULKAN_API_VERSION), VK_API_VERSION_MINOR(F_VULKAN_API_VERSION));
+	m_Info.m_ShortName = "Vulkan";
 
 	// Set initial swap interval
 	SetSwapInterval(Info.m_SwapInterval);
 
 	// Log info
-	FLog::Info("[VulkanDrv] Initialized %s", m_Info.m_DriverName.GetPtr());
+	FLog::Info("[VulkanDrv] Initialized %s", m_Info.m_DisplayName.GetPtr());
 
 	return true;
 }
@@ -634,6 +638,7 @@ void FGpuContext_Vulkan::Destroy()
 
 	DestroyBuiltinSamplers();
 
+	SavePipelineCache();
 	m_PipelineCache.Destroy();
 	m_ComputePipelineCache.Destroy();
 	m_ShaderRegistry.Reset();
@@ -681,12 +686,25 @@ void FGpuContext_Vulkan::Destroy()
 }
 
 // ----------------------------------------------------------------
-// Function:	LoadShaders
+// Function:	StageShaderBinary
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FGpuContext_Vulkan::LoadShaders(const FArray<FGpuShaderBinary>& Shaders)
+void FGpuContext_Vulkan::StageShaderBinary(FGpuShaderBinary&& Binary)
 {
-	return m_ShaderRegistry->LoadShaders(Shaders);
+	m_ShaderRegistry->StageShaderBinary(FMove(Binary));
+}
+
+// ----------------------------------------------------------------
+// Function:	CommitShaderBinaries
+// Description:	N/A
+// ----------------------------------------------------------------
+void FGpuContext_Vulkan::CommitShaderBinaries()
+{
+	if (m_ShaderRegistry->CommitStagedShaderBinaries())
+	{
+		m_PipelineCache.ClearPipelines();
+		m_ComputePipelineCache.ClearPipelines();
+	}
 }
 
 // ----------------------------------------------------------------
@@ -1445,14 +1463,14 @@ void FGpuContext_Vulkan::RenderGeometry(VkCommandBuffer CommandBuffer, const FGp
 		return;
 
 	// Record pipeline for recording
-	if (m_bRecording)
+	if (m_PipelineRecording.m_bRecording)
 	{
 		int aColorFormats[F_GPU_MAX_COLOR_ATTACHMENTS]{};
 		for (int iFormat = 0; iFormat < m_nActiveColorAttachments; iFormat++)
 			aColorFormats[iFormat] = int(m_aActiveColorFormats[iFormat]);
 
 		const FGpuPipelineDesc PipelineDesc(*pAttrib, *pGeometry, aColorFormats, m_nActiveColorAttachments, int(m_ActiveDepthFormat));
-		m_RecordedPipelines.Insert(FGpuPipelineKey(PipelineDesc), PipelineDesc);
+		m_PipelineRecording.m_Pipelines.Insert(FGpuPipelineKey(PipelineDesc), PipelineDesc);
 	}
 
 	vkCmdBindPipeline(CommandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, GraphicsPipeline);
@@ -1827,37 +1845,151 @@ void FGpuContext_Vulkan::OnWindowResize(FWindow* pWindow)
 // ----------------------------------------------------------------
 void FGpuContext_Vulkan::StartPipelineRecord()
 {
-	m_RecordedPipelines.Clear();
-	m_bRecording = true;
+	m_PipelineRecording.m_bRecording = true;
 }
 
 // ----------------------------------------------------------------
 // Function:	StopPipelineRecord
 // Description:	N/A
 // ----------------------------------------------------------------
-FArray<FGpuPipelineDesc> FGpuContext_Vulkan::StopPipelineRecord()
+FGpuPipelineRecord FGpuContext_Vulkan::StopPipelineRecord()
 {
-	FArray<FGpuPipelineDesc> Result;
-	Result.Reserve(m_RecordedPipelines.GetNum());
+	m_PipelineRecording.m_bRecording = false;
 
-	for (auto Iterator = m_RecordedPipelines.GetIterator(); Iterator.IsValid(); ++Iterator)
-		Result.PushBack(*Iterator);
+	if (m_PipelineRecording.m_Pipelines.GetNum() == 0)
+		return FGpuPipelineRecord(this);
 
-	m_RecordedPipelines.Clear();
-	m_bRecording = false;
-	return Result;
+	FArray<FGpuPipelineDesc> Descs;
+	Descs.Reserve(m_PipelineRecording.m_Pipelines.GetNum());
+	for (auto Iterator = m_PipelineRecording.m_Pipelines.GetIterator(); Iterator.IsValid(); ++Iterator)
+		Descs.PushBack(*Iterator);
+
+	m_PipelineRecording.m_SourceRecord = FGpuPipelineRecord(this, FMove(Descs));
+
+	return m_PipelineRecording.m_SourceRecord;
 }
 
 // ----------------------------------------------------------------
-// Function:	BuildPipelines
-// Description:	Precompile pipelines from a descriptor list
+// Function:	LoadPipelineCache
+// Description:	N/A
 // ----------------------------------------------------------------
-void FGpuContext_Vulkan::BuildPipelines(const FArray<FGpuPipelineDesc>& Pipelines)
+void FGpuContext_Vulkan::LoadPipelineCache()
 {
-	for (const FGpuPipelineDesc& Desc : Pipelines)
+	const FString Filename = GetPipelineCacheFilename();
+
+	FUniquePtr<FReader> Reader = FVirtualFileSystem::OpenRead(Filename);
+	if (!Reader.IsValid())
+		return;
+
+	FGpuPipelineCacheFile PipelineCache(this);
+	const bool bRead = PipelineCache.Read(*Reader);
+
+	// Closed before any delete below, a file cannot be removed while a handle to it is open
+	Reader.Reset();
+
+	// A cache written by another build is expected here, it is discarded and rebuilt rather than reported
+	if (!bRead)
+	{
+		FLog::Info("[VulkanDrv] Pipeline cache unused, it was not written by this build");
+		FVirtualFileSystem::DeleteFile(Filename);
+		return;
+	}
+
+	if (PipelineCache.IsStale(m_PipelineRecording.m_SourceRecord))
+	{
+		FLog::Warning("[VulkanDrv] The pipeline cache was built for another pipeline record, rebuilding it");
+		return;
+	}
+
+	const FArray<uint8>& PipelineData = PipelineCache.GetPipelineData();
+	const bool bImported = m_PipelineCache.ImportData(PipelineData);
+	FLog::Info("[VulkanDrv] Pipeline cache %s", bImported ? "used" : "unused");
+
+	if (bImported)
+	{
+		// Only a payload the driver took is remembered, so a run that rebuilds from scratch always writes at exit
+		m_PipelineRecording.m_LoadedPipelineDataHash = FHash64(PipelineData.GetPtr(), size_t(PipelineData.GetNum()));
+
+		// The import proves the stored stamp matches this record, so recording a different one forces a rewrite
+		m_PipelineRecording.m_LoadedRecordHash = m_PipelineRecording.m_SourceRecord.GetHash();
+	}
+	else
+	{
+		// A cache the driver rejected is removed, the next save writes a fresh one
+		FVirtualFileSystem::DeleteFile(Filename);
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	SavePipelineCache
+// Description:	N/A
+// ----------------------------------------------------------------
+void FGpuContext_Vulkan::SavePipelineCache()
+{
+	// Without a record there is nothing to stamp the cache with, and an unstamped cache would never be admitted
+	if (m_PipelineRecording.m_SourceRecord.IsEmpty())
+		return;
+
+	FArray<uint8> PipelineData;
+	m_PipelineCache.ExportData(PipelineData);
+	if (PipelineData.IsEmpty())
+		return;
+
+	// The driver adds nothing on a fully warm run, so the file is left alone unless the payload or its stamp changed
+	const uint64 PipelineDataHash = FHash64(PipelineData.GetPtr(), size_t(PipelineData.GetNum()));
+	const uint64 RecordHash = m_PipelineRecording.m_SourceRecord.GetHash();
+	if (PipelineDataHash == m_PipelineRecording.m_LoadedPipelineDataHash && RecordHash == m_PipelineRecording.m_LoadedRecordHash)
+		return;
+
+	const FString Filename = GetPipelineCacheFilename();
+	const FGpuPipelineCacheFile PipelineCache(this, m_PipelineRecording.m_SourceRecord, FMove(PipelineData));
+
+	FUniquePtr<FWriter> Writer = FVirtualFileSystem::OpenWrite(Filename);
+	if (Writer.IsValid() && PipelineCache.Write(*Writer))
+	{
+		FLog::Info("[VulkanDrv] Wrote pipeline cache '%s'", Filename.GetPtr());
+	}
+	else
+	{
+		FLog::Error("[VulkanDrv] Failed to write pipeline cache '%s'", Filename.GetPtr());
+		Writer.Reset();
+		FVirtualFileSystem::DeleteFile(Filename);
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	GetPipelineCacheFilename
+// Description:	N/A
+// ----------------------------------------------------------------
+FString FGpuContext_Vulkan::GetPipelineCacheFilename() const
+{
+	return FStringFormat("save:/cache/%s.upipelinecache", GetInfo().m_ShortName.GetPtr());
+}
+
+// ----------------------------------------------------------------
+// Function:	ReplayPipelines
+// Description:	N/A
+// ----------------------------------------------------------------
+void FGpuContext_Vulkan::ReplayPipelines(const FGpuPipelineRecord& Record)
+{
+	const FArray<FGpuPipelineDesc>& Descs = Record.GetRecordedGraphicsDescs();
+
+	m_PipelineRecording.m_SourceRecord = Record;
+
+	LoadPipelineCache();
+
+	int nBuilt = 0;
+	for (const FGpuPipelineDesc& Desc : Descs)
 	{
 		const FGpuShader_Vulkan* pShader = m_ShaderRegistry->GetShader(Desc.m_Shader.GetHash(), Desc.m_ShaderCombination);
 		if (pShader != nullptr)
-			m_PipelineCache.GetOrCreate(Desc, pShader);
+		{
+			if (m_PipelineCache.GetOrCreate(Desc, pShader) != VK_NULL_HANDLE)
+				nBuilt++;
+
+			m_PipelineRecording.m_Pipelines.Insert(FGpuPipelineKey(Desc), Desc);
+		}
 	}
+
+	FLog::Info("[VulkanDrv] Built %d of %d recorded pipelines", nBuilt, Descs.GetNum());
 }

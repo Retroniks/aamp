@@ -9,7 +9,6 @@
 #include <framework/base/math/vec2.h>
 #include <framework/base/math/mat4.h>
 #include <framework/base/types/uniqueptr.h>
-#include <framework/base/container/array.h>
 #include <framework/base/container/string.h>
 #include <framework/app/window.h>
 #include <framework/driver/devicedriver.h>
@@ -17,8 +16,9 @@
 #include "gpu_resource.h"
 #include "gpu_buffer.h"
 #include "gpu_transfer.h"
-#include "gpu_pipeline.h"
 
+class FReader;
+class FWriter;
 class FGpuBuffer;
 class FGpuCommand;
 class FGpuFence;
@@ -26,6 +26,7 @@ class FGpuSampler;
 class FGpuShaderBinary;
 class FGpuTransferBuffer;
 class FGpuTexture;
+class FGpuPipelineRecord;
 struct FGpuTextureDesc;
 struct FGpuSamplerDesc;
 
@@ -35,8 +36,9 @@ struct FGpuSamplerDesc;
 // ----------------------------------------------------------------
 struct FGpuInfo
 {
+	FString m_DisplayName;														// Name and version for logs
+	FString m_ShortName;														// Stable name without spaces
 	FGpuVendor m_Vendor = F_GPU_VENDOR_UNKNOWN;									// GPU vendor
-	FString m_DriverName;														// Driver name
 };
 
 // ----------------------------------------------------------------
@@ -125,15 +127,17 @@ public:
 	// Clears the active context for the the calling thread
 	virtual void Deactivate() pure;
 
-	// Load shaders
-	virtual bool LoadShaders(const FArray<FGpuShaderBinary>&) pure;
+	// Stage a compiled shader binary for the next commit (thread-safe)
+	virtual void StageShaderBinary(FGpuShaderBinary&& Binary) pure;
+	// Commit all staged shader binaries to the driver, must be called on the context thread
+	virtual void CommitShaderBinaries() pure;
 
-	// Start recording used pipelines
+	// Start recording the pipelines used from here on
 	virtual void StartPipelineRecord() pure;
-	// Stop recording and return the list of recorded pipeline descriptors
-	virtual FArray<FGpuPipelineDesc> StopPipelineRecord() pure;
-	// Precompile a list of pipelines
-	virtual void BuildPipelines(const FArray<FGpuPipelineDesc>&) pure;
+	// Stop recording and return the pipelines used, the record is empty when there was nothing to record
+	virtual FGpuPipelineRecord StopPipelineRecord() pure;
+	// Build the pipelines a record holds, importing the optional local pipeline cache first, needs the context thread
+	virtual void ReplayPipelines(const FGpuPipelineRecord&) pure;
 
 	// Dispatch command buffer
 	virtual void Dispatch(FGpuCommandBufferDesc&) pure;

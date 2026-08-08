@@ -8,6 +8,7 @@
 
 #include <SDL3/SDL.h>
 #include <framework/base/container/flatmap.h>
+#include <framework/base/concurrency/mutex.h>
 #include <framework/base/hash/hash.h>
 #include <framework/graphics/gpu/gpu_shader.h>
 
@@ -51,14 +52,19 @@ public:
 	FGpuShaderRegistry_SDL(class FGpuContext_SDL *pContext);
 	~FGpuShaderRegistry_SDL();
 
-	bool LoadShaders(const FArray<FGpuShaderBinary>&);
+	void StageShaderBinary(FGpuShaderBinary&& Binary);
+	bool CommitStagedShaderBinaries();
 	void UnloadShaders();
 
 	const FGpuShader_SDL* GetShader(uint32 NameHash, uint32 Combination) const;
 	const FGpuComputeShader_SDL* GetComputeShader(uint32 NameHash, uint32 Combination) const;
 
 private:
+	bool LoadShaders(const FArray<FGpuShaderBinary>&);
+
 	SDL_GPUDevice* m_pSDLDevice = nullptr;
 	FFlatMap<uint64, FGpuShader_SDL> m_Shaders;
 	FFlatMap<uint64, FGpuComputeShader_SDL> m_ComputeShaders;
+	FArray<FGpuShaderBinary> m_StagedBinaries;
+	FMutex m_StagedMutex;
 };
