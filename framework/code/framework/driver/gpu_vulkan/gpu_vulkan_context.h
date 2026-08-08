@@ -115,7 +115,7 @@ public:
 	void EnqueueStagingRelease(VkBuffer Buffer, const FGpuAllocation& Allocation);
 
 private:
-	bool CreateInstance(const FString& ApplicationName, bool bDebug);
+	bool CreateInstance(const FString& ApplicationName, bool bValidation);
 	bool SelectPhysicalDevice();
 	bool CreateDevice();
 	bool CreateSurface(SDL_Window* pSDLWindow);

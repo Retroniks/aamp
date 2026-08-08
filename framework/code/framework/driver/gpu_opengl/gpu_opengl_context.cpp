@@ -25,15 +25,12 @@
 // ----------------------------------------------------------------
 static void GL_DebugMessage(GLenum /*source*/, GLenum /*type*/, GLuint /*id*/, GLenum severity, GLsizei /*length*/, const GLchar *message, const void */*userParam*/)
 {
-	const char* pSeverity = "<?>";
 	if (severity == GL_DEBUG_SEVERITY_HIGH)
-		pSeverity = "HIGH";
+		FLog::Error("[OpenGLDrv] %s", message);
 	else if (severity == GL_DEBUG_SEVERITY_MEDIUM)
-		pSeverity = "MEDIUM";
-	else if (severity == GL_DEBUG_SEVERITY_LOW)
-		pSeverity = "LOW";
-
-	FLog::Info("[OpenGLDrv] Debug message (%s) '%s'", pSeverity, message);
+		FLog::Warning("[OpenGLDrv] %s", message);
+	else
+		FLog::Info("[OpenGLDrv] %s", message);
 }
 
 // ----------------------------------------------------------------
@@ -112,7 +109,7 @@ bool FGpuContext_OpenGL::Create(FWindow* pWindow, const FWindowGpuContextInfo& I
 	m_Transforms.m_ShadowBiasTransform.Scale(vec3(0.5f, 0.5f, 0.5f));
 
 	// Enable debug output in OpenGL version 4.3 or higher
-	if (Info.m_bDebug && m_OpenGLVersion >= 430)
+	if (Info.m_bValidation && m_OpenGLVersion >= 430)
 	{
 		glEnable(GL_DEBUG_OUTPUT);
 		glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);

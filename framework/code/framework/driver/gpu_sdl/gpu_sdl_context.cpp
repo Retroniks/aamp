@@ -85,7 +85,7 @@ bool FGpuContext_SDL::Create(FWindow* pWindow, const FWindowGpuContextInfo& Info
 	}
 
 	// Create SDL GPU device
-	m_pSDLDevice = SDL_CreateGPUDevice(ShaderFormats, Info.m_bDebug, DeviceName.IsEmpty() ? nullptr : DeviceName.GetPtr());
+	m_pSDLDevice = SDL_CreateGPUDevice(ShaderFormats, Info.m_bValidation, DeviceName.IsEmpty() ? nullptr : DeviceName.GetPtr());
 	if (m_pSDLDevice == nullptr)
 	{
 		FLog::Error("[SDLGpuDrv] SDL_CreateGPUDevice failed with error message '%s'", SDL_GetError());

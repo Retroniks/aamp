@@ -5,6 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <SDL3/SDL_vulkan.h>
+#include <framework/base/container/stringtools.h>
 #include <framework/base/hash/hash.h>
 #include <framework/base/io/virtualfilesystem.h>
 #include <framework/base/system/system.h>
@@ -22,6 +23,56 @@
 F_CLASS_REGISTER_EX(FGpuContext_Vulkan, "VulkanDrv");
 
 // ----------------------------------------------------------------
+// Function:	IsInstanceLayerAvailable
+// Description:	Returns true when the loader can provide the named instance layer
+// ----------------------------------------------------------------
+static bool IsInstanceLayerAvailable(const char* pLayerName)
+{
+	uint32 nLayers = 0;
+	const VkResult CountResult = vkEnumerateInstanceLayerProperties(&nLayers, nullptr);
+	if ((CountResult != VK_SUCCESS && CountResult != VK_INCOMPLETE) || nLayers == 0)
+		return false;
+
+	FArray<VkLayerProperties> Layers;
+	Layers.SetNum(int(nLayers));
+	if (vkEnumerateInstanceLayerProperties(&nLayers, Layers.GetPtr()) != VK_SUCCESS)
+		return false;
+
+	for (const VkLayerProperties& Layer : Layers)
+	{
+		if (FStringTools::Compare(Layer.layerName, pLayerName) == 0)
+			return true;
+	}
+
+	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	IsInstanceExtensionAvailable
+// Description:	Returns true when the named instance extension is available
+// ----------------------------------------------------------------
+static bool IsInstanceExtensionAvailable(const char* pExtensionName)
+{
+	uint32 nExtensions = 0;
+	const VkResult CountResult = vkEnumerateInstanceExtensionProperties(nullptr, &nExtensions, nullptr);
+	if ((CountResult != VK_SUCCESS && CountResult != VK_INCOMPLETE) || nExtensions == 0)
+		return false;
+
+	FArray<VkExtensionProperties> Extensions;
+	Extensions.SetNum(nExtensions);
+	if (vkEnumerateInstanceExtensionProperties(nullptr, &nExtensions, Extensions.GetPtr()) != VK_SUCCESS)
+		return false;
+
+	for (const VkExtensionProperties& Extension : Extensions)
+	{
+		if (FStringTools::Compare(Extension.extensionName, pExtensionName) == 0)
+			return true;
+	}
+
+	return false;
+}
+
+// ----------------------------------------------------------------
 // Function:	DebugMessengerCallback
 // Description:	Forward Vulkan validation messages to the log
 // ----------------------------------------------------------------
@@ -34,6 +85,8 @@ static VKAPI_ATTR VkBool32 VKAPI_CALL DebugMessengerCallback(VkDebugUtilsMessage
 
 	return VK_FALSE;
 }
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
 // Function:	FGpuContext_Vulkan
@@ -61,7 +114,7 @@ bool FGpuContext_Vulkan::Create(FWindow* pWindow, const FWindowGpuContextInfo& I
 	m_SwapInterval = Info.m_SwapInterval;
 	SDL_Window* pSDLWindow = FSafeCast<FWindow_SDL>(pWindow)->GetSDLWindow();
 
-	if (!CreateInstance(Info.m_ApplicationName, Info.m_bDebug))
+	if (!CreateInstance(Info.m_ApplicationName, Info.m_bValidation))
 		return false;
 
 	if (!CreateSurface(pSDLWindow))
@@ -133,7 +186,7 @@ bool FGpuContext_Vulkan::Create(FWindow* pWindow, const FWindowGpuContextInfo& I
 // Function:	CreateInstance
 // Description:	Create VkInstance with SDL extensions and optional validation
 // ----------------------------------------------------------------
-bool FGpuContext_Vulkan::CreateInstance(const FString& ApplicationName, bool bDebug)
+bool FGpuContext_Vulkan::CreateInstance(const FString& ApplicationName, bool bValidation)
 {
 	// SDL Vulkan instance extensions
 	uint32 nSDLExtensions = 0;
@@ -144,14 +197,32 @@ bool FGpuContext_Vulkan::CreateInstance(const FString& ApplicationName, bool bDe
 		return false;
 	}
 
+	// Checked rather than assumed, a missing layer would otherwise fail vkCreateInstance and the whole context
+	const char* pValidationLayers[] = { "VK_LAYER_KHRONOS_validation" };
+	const bool bValidationLayer = bValidation && IsInstanceLayerAvailable(pValidationLayers[0]);
+	const bool bDebugUtils = bValidation && IsInstanceExtensionAvailable(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
+	const uint32 nValidationLayers = bValidationLayer ? 1 : 0;
+
+	if (bValidation && !bValidationLayer)
+		FLog::Warning("[VulkanDrv] %s is not present, continuing without GPU validation", pValidationLayers[0]);
+	if (bValidation && !bDebugUtils)
+		FLog::Warning("[VulkanDrv] %s is not present, validation messages will not reach the log", VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
+
 	FArray<const char*> InstanceExtensions;
 	for (uint32 i = 0; i < nSDLExtensions; i++)
 		InstanceExtensions.PushBack(ppSDLExtensions[i]);
-	if (bDebug)
+	if (bDebugUtils)
 		InstanceExtensions.PushBack(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
 
-	const char* apValidationLayers[] = { "VK_LAYER_KHRONOS_validation" };
-	const uint32 nValidationLayers = bDebug ? 1 : 0;
+	// Declared out here so it can be chained into instance creation and then reused for the messenger itself
+	VkDebugUtilsMessengerCreateInfoEXT DebugInfo{};
+	if (bDebugUtils)
+	{
+		DebugInfo.sType = VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CREATE_INFO_EXT;
+		DebugInfo.messageSeverity = VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT | VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT;
+		DebugInfo.messageType = VK_DEBUG_UTILS_MESSAGE_TYPE_GENERAL_BIT_EXT | VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT;
+		DebugInfo.pfnUserCallback = DebugMessengerCallback;
+	}
 
 	VkApplicationInfo AppInfo{};
 	AppInfo.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
@@ -165,27 +236,22 @@ bool FGpuContext_Vulkan::CreateInstance(const FString& ApplicationName, bool bDe
 	InstanceInfo.enabledExtensionCount = InstanceExtensions.GetNum();
 	InstanceInfo.ppEnabledExtensionNames = InstanceExtensions.GetPtr();
 	InstanceInfo.enabledLayerCount = nValidationLayers;
-	InstanceInfo.ppEnabledLayerNames = nValidationLayers > 0 ? apValidationLayers : nullptr;
+	InstanceInfo.ppEnabledLayerNames = nValidationLayers > 0 ? pValidationLayers : nullptr;
+	InstanceInfo.pNext = bDebugUtils ? &DebugInfo : nullptr;
 
-	if (vkCreateInstance(&InstanceInfo, nullptr, &m_Instance) != VK_SUCCESS)
+	const VkResult CreateResult = vkCreateInstance(&InstanceInfo, nullptr, &m_Instance);
+	if (CreateResult != VK_SUCCESS)
 	{
-		FLog::Error("[VulkanDrv] vkCreateInstance failed");
+		FLog::Error("[VulkanDrv] vkCreateInstance failed (%d)", int(CreateResult));
 		return false;
 	}
 
-	// Setup debug messenger if validation is enabled
-	if (bDebug)
+	// The messenger chained into VkInstanceCreateInfo only lives for that call, this one lasts the whole run
+	if (bDebugUtils)
 	{
 		auto CreateDebugMessenger = reinterpret_cast<PFN_vkCreateDebugUtilsMessengerEXT>(vkGetInstanceProcAddr(m_Instance, "vkCreateDebugUtilsMessengerEXT"));
-		if (CreateDebugMessenger != nullptr)
-		{
-			VkDebugUtilsMessengerCreateInfoEXT DebugInfo{};
-			DebugInfo.sType = VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CREATE_INFO_EXT;
-			DebugInfo.messageSeverity = VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT | VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT;
-			DebugInfo.messageType = VK_DEBUG_UTILS_MESSAGE_TYPE_GENERAL_BIT_EXT | VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT;
-			DebugInfo.pfnUserCallback = DebugMessengerCallback;
-			CreateDebugMessenger(m_Instance, &DebugInfo, nullptr, &m_DebugMessenger);
-		}
+		if (CreateDebugMessenger == nullptr || CreateDebugMessenger(m_Instance, &DebugInfo, nullptr, &m_DebugMessenger) != VK_SUCCESS)
+			FLog::Warning("[VulkanDrv] vkCreateDebugUtilsMessengerEXT failed, validation messages will not reach the log");
 	}
 
 	return true;

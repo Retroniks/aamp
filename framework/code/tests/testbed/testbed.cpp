@@ -204,7 +204,7 @@ public:
 
 			FWindowInfo WindowInfo;
 			WindowInfo.m_GpuContextInfo.m_ClassName = aGpuContextClassNames[iWindow];
-			WindowInfo.m_GpuContextInfo.m_bDebug = true;
+			WindowInfo.m_GpuContextInfo.m_bValidation = true;
 			WindowInfo.m_Caption = aGpuContextClassNames[iWindow];
 			WindowInfo.m_bResizeable = true;
 			WindowInfo.m_bCentered = false;

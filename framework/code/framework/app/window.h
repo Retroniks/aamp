@@ -42,8 +42,8 @@ struct FWindowGpuContextInfo
 	FGpuContext* m_pShareContext = nullptr;
 	// Default swap interval
 	FGpuSwapInterval m_SwapInterval = FGpuSwapInterval::VSYNC;
-	// Set to true to create a debug context
-	bool m_bDebug = false;
+	// Set to true to create a debug context with driver validation, if supported
+	bool m_bValidation = false;
 };
 
 // ----------------------------------------------------------------
