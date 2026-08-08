@@ -99,7 +99,7 @@ bool FStringTools::IsLower(char Char)
 // ----------------------------------------------------------------
 char FStringTools::ToUpper(char Char)
 {
-	return (char)std::toupper(Char);
+	return char(std::toupper(uint8(Char)));
 }
 
 // ----------------------------------------------------------------
@@ -108,7 +108,7 @@ char FStringTools::ToUpper(char Char)
 // ----------------------------------------------------------------
 char FStringTools::ToLower(char Char)
 {
-	return (char)std::tolower(Char);
+	return char(std::tolower(uint8(Char)));
 }
 
 // ----------------------------------------------------------------
@@ -172,7 +172,10 @@ float64 FStringTools::ParseFloat64(const char* pStr)
 // ----------------------------------------------------------------
 void FStringTools::Copy(char* pDest, const char* pSrc, int BufferSize)
 {
+	F_ASSERT(BufferSize > 0);
+
 	std::strncpy(pDest, pSrc, BufferSize);
+	pDest[BufferSize - 1] = 0;
 }
 
 // ----------------------------------------------------------------
@@ -181,7 +184,12 @@ void FStringTools::Copy(char* pDest, const char* pSrc, int BufferSize)
 // ----------------------------------------------------------------
 void FStringTools::Concat(char* pDest, const char* pSrc, int BufferSize)
 {
-	std::strncat(pDest, pSrc, BufferSize);
+	F_ASSERT(BufferSize > 0);
+
+	// BufferSize is the size of pDest, not the number of characters to append
+	const int Available = BufferSize - Length(pDest) - 1;
+	if (Available > 0)
+		std::strncat(pDest, pSrc, Available);
 }
 
 // ----------------------------------------------------------------
@@ -451,16 +459,16 @@ FString FStringTools::FormatThousands(int64 Number, char ThousandsSymbol)
 
 	if (Number < 0) {
 		Str += '-';
-		Str += FStringTools::FormatThousands(-Number);
+		Str += FStringTools::FormatThousands(-Number, ThousandsSymbol);
 		return Str;
 	}
 	if (Number < 1000) {
-		Str.Format("%d", Number);
+		Str.Format("%d", int(Number));
 		return Str;
 	}
 
-	Str += FStringTools::FormatThousands(Number / 1000);
-	Str += FStringFormat("%c%03d", ThousandsSymbol, Number % 1000);
+	Str += FStringTools::FormatThousands(Number / 1000, ThousandsSymbol);
+	Str += FStringFormat("%c%03d", ThousandsSymbol, int(Number % 1000));
 
 	return Str;
 }
@@ -475,7 +483,7 @@ FString FStringTools::FormatSizeAutomatic(uint64 Bytes)
 	fp64 Size = fp64(Bytes);
 	int iUnit = 0;
 
-	while (Size > 1024.0 && ppUnits[iUnit + 1] != nullptr)
+	while (Size >= 1024.0 && ppUnits[iUnit + 1] != nullptr)
 	{
 		Size /= 1024.0;
 		iUnit++;
@@ -639,8 +647,12 @@ int FStringTools::DecodeUtf8Codepoint(const char* pStr, uint32& rCodepoint)
 		const uint8 B1 = uint8(pStr[1]);
 		if ((B1 & 0xC0) == 0x80)
 		{
-			rCodepoint = uint32(B0 & 0x1F) << 6 | uint32(B1 & 0x3F);
-			return 2;
+			const uint32 Codepoint = uint32(B0 & 0x1F) << 6 | uint32(B1 & 0x3F);
+			if (Codepoint >= 0x80)
+			{
+				rCodepoint = Codepoint;
+				return 2;
+			}
 		}
 	}
 	else if ((B0 & 0xF0) == 0xE0)
@@ -650,8 +662,12 @@ int FStringTools::DecodeUtf8Codepoint(const char* pStr, uint32& rCodepoint)
 		const uint8 B2 = uint8(pStr[2]);
 		if ((B1 & 0xC0) == 0x80 && (B2 & 0xC0) == 0x80)
 		{
-			rCodepoint = uint32(B0 & 0x0F) << 12 | uint32(B1 & 0x3F) << 6 | uint32(B2 & 0x3F);
-			return 3;
+			const uint32 Codepoint = uint32(B0 & 0x0F) << 12 | uint32(B1 & 0x3F) << 6 | uint32(B2 & 0x3F);
+			if (Codepoint >= 0x800 && (Codepoint < 0xD800 || Codepoint > 0xDFFF))
+			{
+				rCodepoint = Codepoint;
+				return 3;
+			}
 		}
 	}
 	else if ((B0 & 0xF8) == 0xF0)
@@ -662,8 +678,12 @@ int FStringTools::DecodeUtf8Codepoint(const char* pStr, uint32& rCodepoint)
 		const uint8 B3 = uint8(pStr[3]);
 		if ((B1 & 0xC0) == 0x80 && (B2 & 0xC0) == 0x80 && (B3 & 0xC0) == 0x80)
 		{
-			rCodepoint = uint32(B0 & 0x07) << 18 | uint32(B1 & 0x3F) << 12 | uint32(B2 & 0x3F) << 6 | uint32(B3 & 0x3F);
-			return 4;
+			const uint32 Codepoint = uint32(B0 & 0x07) << 18 | uint32(B1 & 0x3F) << 12 | uint32(B2 & 0x3F) << 6 | uint32(B3 & 0x3F);
+			if (Codepoint >= 0x10000 && Codepoint <= 0x10FFFF)
+			{
+				rCodepoint = Codepoint;
+				return 4;
+			}
 		}
 	}
 
