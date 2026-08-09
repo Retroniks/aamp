@@ -7,6 +7,7 @@
 #include <framework/base/container/string.h>
 #include <framework/base/container/stringtools.h>
 #include <framework/base/container/stringview.h>
+#include <framework/base/cpu/numericlimits.h>
 #include <framework/base/time/time.h>
 #include "unittest.h"
 
@@ -213,6 +214,25 @@ static int FUnitTest_StringTools_Parse()
 		if (!NearlyEqual(FStringTools::ParseFloat64("-12.75"), -12.75, 1e-12))
 			return __LINE__;
 		if (!NearlyEqual(FStringTools::ParseFloat64(""), 0.0, 1e-12))
+			return __LINE__;
+	}
+
+	// Test partial number parsing
+	{
+		float32 FloatValue = 0.0f;
+		const char* pFloatEnd = nullptr;
+		if (!FStringTools::ParseFloat32Prefix(" 1.5 cm", FloatValue, pFloatEnd) || !NearlyEqual(FloatValue, 1.5, 1e-6) || *pFloatEnd != ' ')
+			return __LINE__;
+		if (FStringTools::ParseFloat32Prefix("nan", FloatValue, pFloatEnd) || FStringTools::ParseFloat32Prefix("inf", FloatValue, pFloatEnd))
+			return __LINE__;
+
+		int32 IntValue = 0;
+		const char* pIntEnd = nullptr;
+		if (!FStringTools::ParseInt32Prefix("-2147483648:", IntValue, pIntEnd) || IntValue != FNumericLimits<int32>::GetMin() || *pIntEnd != ':')
+			return __LINE__;
+		if (!FStringTools::ParseInt32Prefix("2147483647", IntValue, pIntEnd) || IntValue != FNumericLimits<int32>::GetMax())
+			return __LINE__;
+		if (FStringTools::ParseInt32Prefix("2147483648", IntValue, pIntEnd) || FStringTools::ParseInt32Prefix("-2147483649", IntValue, pIntEnd))
 			return __LINE__;
 	}
 

@@ -41,11 +41,12 @@ public:
 	static bool IsUpper(char Char);
 	// Returns true if the parameter is an lowercase alphabetic letter
 	static bool IsLower(char Char);
+	// Returns true if the value is finite
+	static bool IsFinite(float32 Value);
 	// Converts parameter c to its uppercase equivalent
 	static char ToUpper(char Char);
 	// Converts parameter c to its lowercase equivalent
 	static char ToLower(char Char);
-
 	// Interpreters the string as an integral value
 	static int32 ParseInt32(const char* pStr);
 	// Interpreters the string as an 64-bit integral value
@@ -54,8 +55,15 @@ public:
 	static bool ParseBool(const char* pStr);
 	// Interpreters the string as a 32-bit floating point value
 	static float32 ParseFloat32(const char* pStr);
+	// Parse a finite 32-bit floating point prefix and return the first unconsumed character
+	static bool ParseFloat32Prefix(const char* pStr, float32& rValue, const char*& rpEnd);
+	// Parse a 32-bit integer prefix and return the first unconsumed character
+	static bool ParseInt32Prefix(const char* pStr, int32& rValue, const char*& rpEnd);
 	// Interpreters the string as a 64-bit floating point value
 	static float64 ParseFloat64(const char* pStr);
+
+	// Skip whitespace and return the first non-whitespace character
+	static const char* SkipWhitespace(const char* pStr);
 
 	// Copy c-string from pSrc to pDest
 	static void Copy(char* pDest, const char* pSrc, int BufferSize);

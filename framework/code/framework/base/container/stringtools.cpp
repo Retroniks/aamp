@@ -94,6 +94,15 @@ bool FStringTools::IsLower(char Char)
 }
 
 // ----------------------------------------------------------------
+// Function:	IsFinite
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FStringTools::IsFinite(float32 Value)
+{
+	return Value >= FNumericLimits<float32>::GetMin() && Value <= FNumericLimits<float32>::GetMax();
+}
+
+// ----------------------------------------------------------------
 // Function:	ToUpper
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -158,12 +167,77 @@ float32 FStringTools::ParseFloat32(const char* pStr)
 }
 
 // ----------------------------------------------------------------
+// Function:	ParseFloat32Prefix
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FStringTools::ParseFloat32Prefix(const char* pStr, float32& rValue, const char*& rpEnd)
+{
+	const char* const pStart = SkipWhitespace(pStr);
+	char* pEnd = nullptr;
+	const float32 Value = std::strtof(pStart, &pEnd);
+	if (pEnd == pStart || !IsFinite(Value))
+		return false;
+
+	rValue = Value;
+	rpEnd = pEnd;
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	ParseInt32Prefix
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FStringTools::ParseInt32Prefix(const char* pStr, int32& rValue, const char*& rpEnd)
+{
+	const char* pCurrent = SkipWhitespace(pStr);
+	const bool bNegative = *pCurrent == '-';
+	if (bNegative || *pCurrent == '+')
+		pCurrent++;
+	if (!IsNumeric(*pCurrent))
+		return false;
+
+	const int64 Min = FNumericLimits<int32>::GetMin();
+	const int64 Max = FNumericLimits<int32>::GetMax();
+	const int64 MaxMagnitude = -Min;
+	int64 Value = 0;
+	while (IsNumeric(*pCurrent))
+	{
+		const int64 Digit = int64(*pCurrent - '0');
+		if (Value > (MaxMagnitude - Digit) / 10)
+			return false;
+		Value = Value * 10 + Digit;
+		pCurrent++;
+	}
+
+	if (!bNegative && Value > Max)
+		return false;
+
+	rValue = Value == MaxMagnitude ? int32(Min) : bNegative ? -int32(Value) : int32(Value);
+	rpEnd = pCurrent;
+
+	return true;
+}
+
+// ----------------------------------------------------------------
 // Function:	ParseFloat64
 // Description:	N/A
 // ----------------------------------------------------------------
 float64 FStringTools::ParseFloat64(const char* pStr)
 {
 	return float64{std::atof(pStr)};
+}
+
+// ----------------------------------------------------------------
+// Function:	SkipWhitespace
+// Description:	N/A
+// ----------------------------------------------------------------
+const char* FStringTools::SkipWhitespace(const char* pStr)
+{
+	while (IsSpace(*pStr))
+		pStr++;
+
+	return pStr;
 }
 
 // ----------------------------------------------------------------
