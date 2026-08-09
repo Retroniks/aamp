@@ -45,6 +45,25 @@ static int TestFCpu_ByteSwap()
 F_UNITTEST_REGISTER("FCpu", "ByteSwap", TestFCpu_ByteSwap);
 
 // ----------------------------------------------------------------
+// Function:	TestFNumericLimits
+// Description:	N/A
+// ----------------------------------------------------------------
+static int TestFNumericLimits()
+{
+	if (FNumericLimits<int8>::GetMin() != -128 || FNumericLimits<int8>::GetMax() != 127)
+		return __LINE__;
+	if (FNumericLimits<int16>::GetMin() != -32768 || FNumericLimits<int16>::GetMax() != 32767)
+		return __LINE__;
+	if (FNumericLimits<int32>::GetMin() != -2147483647 - 1 || FNumericLimits<int32>::GetMax() != 2147483647)
+		return __LINE__;
+	if (FNumericLimits<int64>::GetMin() != -9223372036854775807ll - 1 || FNumericLimits<int64>::GetMax() != 9223372036854775807ll)
+		return __LINE__;
+
+	return 0;
+}
+F_UNITTEST_REGISTER("FNumericLimits", nullptr, TestFNumericLimits);
+
+// ----------------------------------------------------------------
 // Function:	TestFCpu_BitScanForward
 // Description:	N/A
 // ----------------------------------------------------------------

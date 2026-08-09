@@ -28,7 +28,7 @@ class FNumericLimits<int8>
 {
 public:
 	// Returns the minimum representable value for int8
-	static constexpr int8 GetMin() { return int8{ -1 }; }
+	static constexpr int8 GetMin() { return -int8{ 0x7F } - 1; }
 	// Returns the maximum representable value for int8
 	static constexpr int8 GetMax() { return int8{ 0x7F }; }
 };
@@ -42,7 +42,7 @@ class FNumericLimits<int16>
 {
 public:
 	// Returns the minimum representable value for int16
-	static constexpr int16 GetMin() { return int16{ -1 }; }
+	static constexpr int16 GetMin() { return -int16{ 0x7FFF } - 1; }
 	// Returns the maximum representable value for int16
 	static constexpr int16 GetMax() { return int16{ 0x7FFF }; }
 };
@@ -56,7 +56,7 @@ class FNumericLimits<int32>
 {
 public:
 	// Returns the minimum representable value for int32
-	static constexpr int32 GetMin() { return int32{ -1 }; }
+	static constexpr int32 GetMin() { return -int32{ 0x7FFFFFFF } - 1; }
 	// Returns the maximum representable value for int32
 	static constexpr int32 GetMax() { return int32{ 0x7FFFFFFF }; }
 };
@@ -70,7 +70,7 @@ class FNumericLimits<int64>
 {
 public:
 	// Returns the minimum representable value for int64
-	static constexpr int64 GetMin() { return int64{ -1 }; }
+	static constexpr int64 GetMin() { return -int64{ 0x7FFFFFFFFFFFFFFFll } - 1; }
 	// Returns the maximum representable value for int64
 	static constexpr int64 GetMax() { return int64{ 0x7FFFFFFFFFFFFFFFll }; }
 };
