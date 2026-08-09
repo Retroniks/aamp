@@ -7,6 +7,7 @@
 #pragma once
 
 #include <framework/ui/ui_compoundwidget.h>
+#include "ui_propertyunit.h"
 #include "ui_propertygrid.h"
 
 class FLabel;
@@ -76,8 +77,6 @@ public:
 	void SetProperty(FProperty&);
 	// Get property
 	const FProperty& GetProperty() const;
-	// Set property value from a string
-	void SetPropertyValueFromString(const FString& Value);
 	// Get property value as a string
 	FString GetPropertyValueAsString() const;
 	// Set property value
@@ -151,6 +150,8 @@ public:
 private:
 	// Callback when a property is changed
 	virtual void OnPropertyChanged() override;
+	// Set property value from a string
+	void SetPropertyValueFromString(const FString& Value);
 	// Text box type event
 	bool Event_TextBoxType(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	// Text box focus event
@@ -164,6 +165,8 @@ private:
 	FTime m_ExpandStartTime;
 	// If true the value widget is expanded across the entire property field
 	bool m_bExpandedView;
+	// Unit used to present and parse the value
+	FPropertyUnit::LType m_Unit = FPropertyUnit::TYPE_NONE;
 };
 
 // ----------------------------------------------------------------
@@ -190,7 +193,7 @@ public:
 private:
 	bool m_bLocked;
 	bool m_bMouseQuadric;
-	fp32 m_MouseSensitivity;
+	float32 m_MouseSensitivity;
 };
 
 // ----------------------------------------------------------------

@@ -90,7 +90,7 @@ public:
 		return nullptr;
 	}
 
-	FProperty GetPropertyFromFraction(fp32 Fraction) const
+	FProperty GetPropertyFromFraction(float32 Fraction) const
 	{
 		F_ASSERT(Fraction >= 0.0f && Fraction <= 1.0f);
 
@@ -106,12 +106,12 @@ public:
 		return Property;
 	}
 
-	fp32 GetFractionFromProperty(const FProperty& Property) const
+	float32 GetFractionFromProperty(const FProperty& Property) const
 	{
 		F_ASSERT(m_Min.GetType() == Property.GetType());
 
 		if (m_Min.GetType() == FProperty::T_INT32)
-			return fp32(Property.m_Value_Int32 - m_Min.m_Value_Int32) / fp32(m_Max.m_Value_Int32 - m_Min.m_Value_Int32);
+			return float32(Property.m_Value_Int32 - m_Min.m_Value_Int32) / float32(m_Max.m_Value_Int32 - m_Min.m_Value_Int32);
 		else if (m_Min.GetType() == FProperty::T_FLOAT32)
 			return (Property.m_Value_Float - m_Min.m_Value_Float) / (m_Max.m_Value_Float - m_Min.m_Value_Float);
 		else
@@ -218,7 +218,7 @@ void FPropertyWidget::GetChildren(FArray<FSharedPtr<FWidget>>& rChildren) const
 bool FPropertyWidget::CalculateKeyAndValueRects(const FStyleSheet* pStyleSheet, const FCanvasRect& Rect, FCanvasRect& rKeyRect, FCanvasRect& rValueRect) const
 {
 	FDuration TimeSinceExpand;
-	fp32 AnimTime = 1.0f;
+	float32 AnimTime = 1.0f;
 	int KeyWidth = Rect.GetWidth() / 2;
 
 	if (GetExpandedView(TimeSinceExpand))
@@ -289,19 +289,6 @@ const FProperty& FPropertyWidget::GetProperty() const
 	return m_pPropertyGrid->GetProperty(m_Key);
 }
 
-// ----------------------------------------------------------------
-// Function:	SetPropertyValueFromString
-// Description:	N/A
-// ----------------------------------------------------------------
-void FPropertyWidget::SetPropertyValueFromString(const FString& Value)
-{
-	FProperty Property;
-	Property.SetValue(m_Type, Value);
-
-	SetProperty(Property);
-}
-
-// ----------------------------------------------------------------
 // Function:	GetPropertyValueAsString
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -382,6 +369,16 @@ bool FPropertyWidgetTextBox::SetWidgetProperties(const FPropertyMapStringKey& Pr
 	if (Properties.GetPropertyValue("SUFFIX", Suffix))
 		m_TextBox->SetSuffix(Suffix);
 
+	FString Unit;
+	if (Properties.GetPropertyValue("UNIT", Unit))
+	{
+		if (!FPropertyUnit::GetTypeFromString(Unit, m_Unit))
+		{
+			FLog::Warning("FPropertyWidgetTextBox: Unknown unit '%s'", Unit.GetPtr());
+			return false;
+		}
+	}
+
 	return LSuperClass::SetWidgetProperties(Properties);
 }
 
@@ -402,12 +399,48 @@ void FPropertyWidgetTextBox::OnPropertyChanged()
 {
 	FPropertyWidget::OnPropertyChanged();
 
-	m_TextBox->SetText(GetPropertyValueAsString());
+	if (m_Unit == FPropertyUnit::TYPE_NONE)
+	{
+		m_TextBox->SetText(GetPropertyValueAsString());
+	}
+	else
+	{
+		float32 Value;
+		GetPropertyValue(Value);
+
+		FString Text;
+		FString Suffix;
+		FPropertyUnit::Format(m_Unit, Value, Text, Suffix);
+
+		m_TextBox->SetText(Text);
+		m_TextBox->SetSuffix(Suffix);
+	}
 
 	if (m_bReadOnly)
 		m_TextBox->GetTextBoxFlagsRef().Add(FTextBox::TEXTBOXFLAG_READONLY);
 	else
 		m_TextBox->GetTextBoxFlagsRef().Remove(FTextBox::TEXTBOXFLAG_READONLY);
+}
+
+// ----------------------------------------------------------------
+// Function:	SetPropertyValueFromString
+// Description:	N/A
+// ----------------------------------------------------------------
+void FPropertyWidgetTextBox::SetPropertyValueFromString(const FString& Value)
+{
+	if (m_Unit == FPropertyUnit::TYPE_NONE)
+	{
+		FProperty Property;
+		Property.SetValue(m_Type, Value);
+		SetProperty(Property);
+		return;
+	}
+
+	float32 ParsedValue;
+	if (FPropertyUnit::Parse(m_Unit, Value, ParsedValue))
+		SetPropertyValue(ParsedValue);
+	else
+		OnPropertyChanged();
 }
 
 // ----------------------------------------------------------------
@@ -467,6 +500,9 @@ bool FPropertyWidgetTextBox::Event_TextBoxFocus(FUserInterface*, const FSharedPt
 // ----------------------------------------------------------------
 bool FPropertyWidgetTextBox::Event_TextBoxFocusLost(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
+	if (m_Unit != FPropertyUnit::TYPE_NONE)
+		OnPropertyChanged();
+
 	// Contract value view
 	if (m_bExpandedView)
 	{
@@ -531,8 +567,8 @@ bool FPropertyWidgetFloat::OnMouseMove(const FInputState& InputState)
 	{
 		const vec2& MouseMovement = InputState.GetMouseMovement();
 
-		fp32 Delta;
-		fp32 Value = 0.0f;
+		float32 Delta;
+		float32 Value = 0.0f;
 
 		if (FMath::Abs(MouseMovement[0]) > FMath::Abs(MouseMovement[1]))
 			Delta = MouseMovement[0];
@@ -616,7 +652,7 @@ void FPropertyWidgetSlider::OnPropertyChanged()
 
 	const FSharedPtr<FPropertyWidgetConstraint_Clamp> ClampConstraint = m_Constraint;
 	const FProperty& Property = GetProperty();
-	const fp32 Fraction = ClampConstraint->GetFractionFromProperty(Property);
+	const float32 Fraction = ClampConstraint->GetFractionFromProperty(Property);
 
 	m_Slider->SetValue(Fraction, false);
 }
@@ -629,7 +665,7 @@ bool FPropertyWidgetSlider::Event_SliderChanged(FUserInterface*, const FSharedPt
 {
 	const FSharedPtr<FPropertyWidgetConstraint_Clamp> ClampConstraint = m_Constraint;
 	const FSharedPtr<FSlider::LEventClass> EventSlider = Event;
-	const fp32 Fraction = EventSlider->GetParameter();
+	const float32 Fraction = EventSlider->GetParameter();
 
 	FProperty Property = ClampConstraint->GetPropertyFromFraction(Fraction);
 	SetProperty(Property);

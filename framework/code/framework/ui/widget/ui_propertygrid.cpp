@@ -18,6 +18,7 @@ const FStringKeyUpper F_TEMPLATE_KEY_HIDDEN = "bHidden";
 const FStringKeyUpper F_TEMPLATE_KEY_UNKNOWN = "bUnknown";
 const FStringKeyUpper F_TEMPLATE_KEY_READONLY = "bReadOnly";
 const FStringKeyUpper F_TEMPLATE_KEY_DISPLAYNAME = "DisplayName";
+const FStringKeyUpper F_TEMPLATE_KEY_UNIT = "Unit";
 const FStringKeyUpper F_TEMPLATE_KEY_CONSTRAINT = "Constraint";
 const FStringKeyUpper F_TEMPLATE_KEY_CONSTRAINT_TYPE = "Type";
 
@@ -151,6 +152,7 @@ void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyMapStringKey& T
 		const bool bHidden = Template.ReturnPropertyValue(F_TEMPLATE_KEY_HIDDEN, false);
 		const bool bUnknown = Template.ReturnPropertyValue(F_TEMPLATE_KEY_UNKNOWN, false);
 		const bool bReadOnly = Template.ReturnPropertyValue(F_TEMPLATE_KEY_READONLY, false);
+		const bool bHasUnit = Template.IsProperty(F_TEMPLATE_KEY_UNIT);
 
 		// Add to default
 		m_DefaultProperties.SetProperty(Key, ValueProperty);
@@ -217,7 +219,7 @@ void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyMapStringKey& T
 						PropertyWidget = Constraint->NewCustomPropertyWidget(GetThis());
 					break;
 				case FProperty::T_FLOAT32:
-					if (Constraint)
+					if (Constraint && !bHasUnit)
 						PropertyWidget = Constraint->NewCustomPropertyWidget(GetThis());
 					if (!PropertyWidget)
 						PropertyWidget = New<FPropertyWidgetFloat>();
@@ -230,6 +232,10 @@ void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyMapStringKey& T
 			}
 
 			PropertyWidget->SetConstraint(Constraint);
+
+			if (bHasUnit)
+				F_VERIFY(PropertyWidget->SetWidgetProperties(Template));
+
 			PropertyWidget->Initialize(this, Key, DisplayName, ValueProperty.GetType(), bReadOnly, bUnknown);
 
 			rParent->AddChild(PropertyWidget);
