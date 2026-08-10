@@ -45,11 +45,13 @@ const FPath AAMP_UI_SETTINGS_FILE = FPath::ConstructFilename("save:/layout.upf")
 
 // Switches, looked up by name because the collector owns the definitions and their indices
 constexpr const char* AAMP_SWITCH_BASEPATH = "basepath";
+constexpr const char* AAMP_SWITCH_GPU_DRIVER = "gpu-driver";
 constexpr const char* AAMP_SWITCH_GPU_RECORD_PIPELINES = "gpu-record-pipelines";
 
 const FCommandLineSwitchDef g_aSwitchDecls[] =
 {
 	{ 0, AAMP_SWITCH_BASEPATH, "Set base path", FCommandLineSwitchDef::REQUIRE_VALUE },
+	{ 0, AAMP_SWITCH_GPU_DRIVER, "Override the GPU driver class name", FCommandLineSwitchDef::REQUIRE_VALUE },
 	{ 0, AAMP_SWITCH_GPU_RECORD_PIPELINES, "Write the pipelines used back to the data directory", 0 }
 };
 
@@ -133,6 +135,16 @@ int AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Opt
 	const ivec2 WindowSize = m_Preferences.ReturnPropertyValue<ivec2>("WINDOWSIZE", ivec2(900, 400));
 	const ivec2 WindowPosition = m_Preferences.ReturnPropertyValue<ivec2>("WINDOWPOSITION", ivec2(-1, -1));
 	int iGpuDriver = FClamp(m_Preferences.ReturnPropertyValue<int>("GPUDRIVER", 0), 0, int(F_ARRAY_LENGTH(g_aGpuDrivers) - 1));
+	FString GpuDriverName = g_aGpuDrivers[iGpuDriver].GetPtr();
+
+	// An override selects the driver for this run only, leaving the stored preference alone
+	FString GpuDriverOverride;
+	const bool bGpuDriverOverridden = CommandLine.GetSwitch(AAMP_SWITCH_GPU_DRIVER, &GpuDriverOverride) && GpuDriverOverride.IsNonEmpty();
+	if (bGpuDriverOverridden)
+	{
+		FLog::Info("[GPU] Driver overridden to '%s'", GpuDriverOverride.GetPtr());
+		GpuDriverName = GpuDriverOverride;
+	}
 
 	FWindowInfo MainWindowInfo;
 	MainWindowInfo.m_Size = WindowSize;
@@ -142,7 +154,7 @@ int AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Opt
 	MainWindowInfo.m_bCentered = WindowPosition.x < 0 || WindowPosition.y < 0;
 	MainWindowInfo.m_bResizeable = true;
 	MainWindowInfo.m_bResizeContent = false; // Disabled because resizing the off-screen UI framebuffer causes severe GPU driver stalls, only works when rendering directly to the backbuffer as previous versions did
-	MainWindowInfo.m_GpuContextInfo.m_ClassName = g_aGpuDrivers[iGpuDriver];
+	MainWindowInfo.m_GpuContextInfo.m_ClassName = GpuDriverName;
 	MainWindowInfo.m_GpuContextInfo.m_ApplicationName = "aamp";
 	MainWindowInfo.m_GpuContextInfo.m_SwapInterval = FGpuSwapInterval::VSYNC;
 #ifdef F_DEBUG
@@ -154,12 +166,12 @@ int AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Opt
 
 	m_MainWindow = CreateWindow(MainWindowInfo);
 
-	// Fallback to OpenGL3Drv if selected driver failed to initialize
-	if (m_MainWindow == nullptr && iGpuDriver != 0)
+	// Fallback to OpenGL3Drv if the preferred driver failed to initialize, an explicit override is left to fail
+	if (m_MainWindow == nullptr && !bGpuDriverOverridden && iGpuDriver != 0)
 	{
-		FLog::Warning("[GPU] Failed to initialize %s, falling back to OpenGL3Drv", g_aGpuDrivers[iGpuDriver].GetPtr());
+		FLog::Warning("[GPU] Failed to initialize %s, falling back to OpenGL3Drv", GpuDriverName.GetPtr());
 		iGpuDriver = 0;
-		MainWindowInfo.m_GpuContextInfo.m_ClassName = g_aGpuDrivers[iGpuDriver];
+		MainWindowInfo.m_GpuContextInfo.m_ClassName = g_aGpuDrivers[iGpuDriver].GetPtr();
 		m_Preferences.SetPropertyValue("GPUDRIVER", iGpuDriver);
 		m_MainWindow = CreateWindow(MainWindowInfo);
 	}
