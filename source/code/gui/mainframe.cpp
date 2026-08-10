@@ -406,7 +406,7 @@ void AMainFrame::OnInitializeAudio(FAudioDriver* pAudioDriver, FModuleAudioPlaye
 // ----------------------------------------------------------------
 void AMainFrame::OnInitializeGPU(FGpuContext* pGpuContext)
 {
-	m_GpuInfoString = "Graphics: " + pGpuContext->GetInfo().m_DriverName;
+	m_GpuInfoString = "Graphics: " + pGpuContext->GetInfo().m_DisplayName;
 
 	RefreshDeviceInfo();
 }

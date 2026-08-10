@@ -69,7 +69,7 @@ public:
 private:
 	bool ApplyAudioDriverChanges();
 	void UpdateAutoVolume(const FStepInfo&);
-	void BuildPipelinesAndStartRecord();
+	void ReplayPipelinesAndStartRecord();
 	void StopAndSavePipelineRecord();
 
 	void LoadLayouts();
@@ -108,4 +108,6 @@ private:
 	int m_iLastAudioRate = 0;
 	int m_MaxFPSInFocus = 0;
 	int m_MaxFPSNotInFocus = 0;
+
+	bool m_bRecordPipelines = false;
 };

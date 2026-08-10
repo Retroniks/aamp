@@ -5,8 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/container/propertyutil.h>
-#include <framework/base/container/serialize.h>
-#include <framework/base/io/filestream.h>
+#include <framework/base/io/virtualfilesystem.h>
 #include <framework/base/text/commandline.h>
 #include <framework/ui/classlink.h>
 #include <framework/ui/widget/ui_menu.h>
@@ -16,6 +15,7 @@
 #include <framework/audio/dsp/dsp_limiter.h>
 #include <framework/audio/dsp/dsp_chain.h>
 #include <framework/graphics/gpu/gpu_context.h>
+#include <framework/graphics/gpu/gpu_pipelinerecord.h>
 #include <framework/graphics/gputools/gpu_shadercompiler.h>
 #include "../common/common.h"
 #include "channelview.h"
@@ -42,17 +42,18 @@
 
 const FPath AAMP_PREFERENCES_FILE = FPath::ConstructFilename("save:/preferences.upf");
 const FPath AAMP_UI_SETTINGS_FILE = FPath::ConstructFilename("save:/layout.upf");
-const FPath AAMP_PIPELINE_CACHE_FILE = FPath::ConstructFilename("save:/pipelines.bin");
 
 // Switches
 enum
 {
 	SWITCH_BASEPATH,
+	SWITCH_GPU_RECORD_PIPELINES,
 };
 
 const FCommandLineSwitchDef g_aSwitchDecls[] =
 {
-	{ 0, "basepath", "Set base path", FCommandLineSwitchDef::REQUIRE_VALUE }
+	{ 0, "basepath", "Set base path", FCommandLineSwitchDef::REQUIRE_VALUE },
+	{ 0, "gpu-record-pipelines", "Write the pipelines used back to the data directory", 0 }
 };
 
 // Audio drivers
@@ -80,6 +81,15 @@ const FStaticString g_aGpuDrivers[] = {
 };
 
 // ----------------------------------------------------------------
+// Function:	GetPipelineRecordFile
+// Description:	Records ship with the application data and one only replays on the context that wrote it
+// ----------------------------------------------------------------
+static FString GetPipelineRecordFile(const FGpuContext* pGpuContext)
+{
+	return FStringFormat("pipelines/aamp_%s.upipelines", pGpuContext->GetInfo().m_ShortName.GetPtr());
+}
+
+// ----------------------------------------------------------------
 // Function:	Initialize
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -99,6 +109,8 @@ int AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Opt
 		FString BasePathString;
 		if (CommandLine.GetSwitch(SWITCH_BASEPATH, &BasePathString))
 			BasePath = FPath::ConstructDirectory(BasePathString);
+
+		m_bRecordPipelines = CommandLine.GetSwitch(SWITCH_GPU_RECORD_PIPELINES);
 	}
 	else
 	{
@@ -106,7 +118,8 @@ int AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Opt
 		return 1;
 	}
 
-	FVirtualFileSystem::Mount("", BasePath, false);
+	// The pipeline record is authored data, so only a recording run needs to write into the data directory
+	FVirtualFileSystem::Mount("", BasePath, m_bRecordPipelines);
 	FVirtualFileSystem::MountArchive("", FPath::ConstructFilename("aamp.dat"));
 
 	// Read preferences file
@@ -130,11 +143,12 @@ int AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Opt
 	MainWindowInfo.m_bResizeable = true;
 	MainWindowInfo.m_bResizeContent = false; // Disabled because resizing the off-screen UI framebuffer causes severe GPU driver stalls, only works when rendering directly to the backbuffer as previous versions did
 	MainWindowInfo.m_GpuContextInfo.m_ClassName = g_aGpuDrivers[iGpuDriver];
+	MainWindowInfo.m_GpuContextInfo.m_ApplicationName = "aamp";
 	MainWindowInfo.m_GpuContextInfo.m_SwapInterval = FGpuSwapInterval::VSYNC;
 #ifdef F_DEBUG
-	MainWindowInfo.m_GpuContextInfo.m_bDebug = true;
+	MainWindowInfo.m_GpuContextInfo.m_bValidation = true;
 #else
-	MainWindowInfo.m_GpuContextInfo.m_bDebug = false;
+	MainWindowInfo.m_GpuContextInfo.m_bValidation = false;
 #endif
 	MainWindowInfo.m_Icon.Read("app/icon.png");
 
@@ -154,12 +168,17 @@ int AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Opt
 
 	FGpuShaderCompiler ShaderCompiler;
 	FArray<FGpuShaderBinary> Shaders;
-	if (!ShaderCompiler.CompileDirectory("shader/", "*.fshader", { FGpuShaderFormat::OPENGL, FGpuShaderFormat::SPIR_V }, Shaders))
+	if (!ShaderCompiler.CompileDirectory("shader/", "*.fshader", { FGpuShaderFormat::OPENGL, FGpuShaderFormat::SPIR_V, FGpuShaderFormat::SPIR_V_SDL }, Shaders))
 		return 1;
 
 	m_MainWindow->SetCallbacks(this);
-	m_MainWindow->GetGpuContext()->LoadShaders(Shaders);
-	BuildPipelinesAndStartRecord();
+
+	// Commit the shaders while the main thread still holds the context, the pipeline record resolves its descriptors through them
+	for (FGpuShaderBinary& Shader : Shaders)
+		m_MainWindow->GetGpuContext()->StageShaderBinary(FMove(Shader));
+	m_MainWindow->GetGpuContext()->CommitShaderBinaries();
+
+	ReplayPipelinesAndStartRecord();
 
 	// Create render context
 	m_RenderContext.Reset(new FRenderContext);
@@ -256,7 +275,15 @@ void AModulePlayerGUIApp::Finalize()
 
 	m_GpuThread.Terminate();
 
-	StopAndSavePipelineRecord();
+	// The GPU thread released the context when it terminated, so teardown takes it over
+	if (m_MainWindow && m_MainWindow->GetGpuContext())
+	{
+		FGpuContext* pGpuContext = m_MainWindow->GetGpuContext();
+		pGpuContext->Activate();
+		pGpuContext->WaitForGpuIdle();
+
+		StopAndSavePipelineRecord();
+	}
 
 	m_UIFramebuffer.Reset();
 	m_RenderUtil.Reset();
@@ -785,25 +812,26 @@ void AModulePlayerGUIApp::UpdateAutoVolume(const FStepInfo& StepInfo)
 }
 
 // ----------------------------------------------------------------
-// Function:	BuildPipelinesAndStartRecord
+// Function:	ReplayPipelinesAndStartRecord
 // Description:	N/A
 // ----------------------------------------------------------------
-void AModulePlayerGUIApp::BuildPipelinesAndStartRecord()
+void AModulePlayerGUIApp::ReplayPipelinesAndStartRecord()
 {
-	FFileReader Reader;
-	if (Reader.Open(AAMP_PIPELINE_CACHE_FILE))
-	{
-		FArray<FGpuPipelineDesc> Pipelines;
-		Reader >> Pipelines;
+	FGpuContext* pGpuContext = m_MainWindow->GetGpuContext();
 
-		if (Pipelines.GetNum() > 0)
-		{
-			FLog::Info("Building %d cached pipeline(s) from %s", Pipelines.GetNum(), AAMP_PIPELINE_CACHE_FILE.GetPtr());
-			m_MainWindow->GetGpuContext()->BuildPipelines(Pipelines);
-		}
+	// A missing file is the normal case until this context has a record, there is nothing to replay
+	FUniquePtr<FReader> Reader = FVirtualFileSystem::OpenRead(GetPipelineRecordFile(pGpuContext));
+	if (Reader)
+	{
+		// A record is authored and shipped with the data, so one this build cannot read is a developer error
+		FGpuPipelineRecord Record(pGpuContext);
+		if (F_VERIFY(Record.Read(*Reader)))
+			pGpuContext->ReplayPipelines(Record);
 	}
 
-	m_MainWindow->GetGpuContext()->StartPipelineRecord();
+	// A record adds to the replayed set rather than replacing it, so it starts after the replay above
+	if (m_bRecordPipelines)
+		pGpuContext->StartPipelineRecord();
 }
 
 // ----------------------------------------------------------------
@@ -812,18 +840,28 @@ void AModulePlayerGUIApp::BuildPipelinesAndStartRecord()
 // ----------------------------------------------------------------
 void AModulePlayerGUIApp::StopAndSavePipelineRecord()
 {
-	FGpuContext* pGpuContext = m_MainWindow->GetGpuContext();
-	const FArray<FGpuPipelineDesc> Pipelines = pGpuContext->StopPipelineRecord();
+	if (!m_bRecordPipelines)
+		return;
 
-	FFileWriter Writer;
-	if (Writer.Open(AAMP_PIPELINE_CACHE_FILE))
+	FGpuContext* pGpuContext = m_MainWindow->GetGpuContext();
+
+	// Contexts that build no pipeline objects record nothing, keep whatever the data already holds
+	const FGpuPipelineRecord Record = pGpuContext->StopPipelineRecord();
+	if (Record.IsEmpty())
+		return;
+
+	const FString Filename = GetPipelineRecordFile(pGpuContext);
+
+	FUniquePtr<FWriter> Writer = FVirtualFileSystem::OpenWrite(Filename);
+	if (Writer && Record.Write(*Writer))
 	{
-		Writer << Pipelines;
-		FLog::Info("Saved %d pipeline(s) to %s", Pipelines.GetNum(), AAMP_PIPELINE_CACHE_FILE.GetPtr());
+		FLog::Info("[GPU] Wrote %d recorded pipeline(s) to '%s'", Record.GetRecordedGraphicsDescs().GetNum(), Filename.GetPtr());
 	}
 	else
 	{
-		FLog::Warning("[GPU] Failed to save pipeline cache to %s", AAMP_PIPELINE_CACHE_FILE.GetPtr());
+		FLog::Error("[GPU] Failed to write pipeline record '%s'", Filename.GetPtr());
+		Writer.Reset();
+		FVirtualFileSystem::DeleteFile(Filename);
 	}
 }
 
