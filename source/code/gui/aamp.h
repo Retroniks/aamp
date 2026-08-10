@@ -75,6 +75,7 @@ private:
 	void ReplayPipelinesAndStartRecord();
 	void StopAndSavePipelineRecord();
 
+	bool LoadStyleSheet();
 	void LoadLayouts();
 	bool LoadBitmap(const FString& Filename, FBitmap& rBitmap);
 	FSharedPtr<const FTypeFace> LoadTypeFace(const FString& Name);
@@ -106,6 +107,9 @@ private:
 	FPropertyMapStringKey m_PreferencesTemplate;
 
 	fp32 m_Volume = 1.0f; // Linear
+
+	// Display scale the current style sheet was built with, tracked here because the interface syncs its own from the window every frame
+	float32 m_StyleSheetDisplayScale = 0.0f;
 
 	int m_iLastAudioAPI = 0;
 	int m_iLastAudioRate = 0;

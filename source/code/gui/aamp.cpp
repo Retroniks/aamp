@@ -210,20 +210,16 @@ int AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Opt
 	{
 		FGpuContext* pGpuContext = m_MainWindow->GetGpuContext();
 
-		FStyleSheet::LBitmapLoader BitmapLoader = FDelegateFactory::Create<&LThisClass::LoadBitmap>(this);
-		FStyleSheet::LTypeFaceLoader TypeFaceLoader = FDelegateFactory::Create<&LThisClass::LoadTypeFace>(this);
-
-		m_StyleSheet.Reset(new FStyleSheet);
-		if (!m_StyleSheet->Load(pGpuContext, "default.uistyle", BitmapLoader, TypeFaceLoader))
-			return 1;
-
 		FPropertyMapStringKey MainFrameLayout;
 		if (!LoadPropertyMap("layout/main.ui", MainFrameLayout))
 			return 1;
 
+		// The canvas owns the text processor the style sheet loads its fonts through, so it comes first
 		m_Canvas.Reset(new FCanvas(pGpuContext, 256));
 		m_UserInterface.Reset(new FUserInterface);
-		m_UserInterface->Initialize(m_StyleSheet, &m_Canvas->GetTextProcessor());
+
+		if (!LoadStyleSheet())
+			return 1;
 
 		LoadUserLayout();
 
@@ -313,6 +309,10 @@ void AModulePlayerGUIApp::Finalize()
 void AModulePlayerGUIApp::Update(const FStepInfo& StepInfo)
 {
 	LSuperClass::Update(StepInfo);
+
+	// The style sheet bakes the display scale into every metric, so moving to a display with another scale reloads it
+	if (m_MainWindow->GetDisplayScale() != m_StyleSheetDisplayScale)
+		LoadStyleSheet();
 
 	const bool bFocus = m_MainWindow->HaveMouseFocus() || m_MainWindow->HaveKeyboardFocus();
 	SetMaxFPS(bFocus ? m_MaxFPSInFocus : m_MaxFPSNotInFocus);
@@ -875,6 +875,37 @@ void AModulePlayerGUIApp::StopAndSavePipelineRecord()
 		Writer.Reset();
 		FVirtualFileSystem::DeleteFile(Filename);
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	LoadStyleSheet
+// Description:	Also used to rebuild the sheet when the display scale changes
+// ----------------------------------------------------------------
+bool AModulePlayerGUIApp::LoadStyleSheet()
+{
+	FStyleSheet::LBitmapLoader BitmapLoader = FDelegateFactory::Create<&LThisClass::LoadBitmap>(this);
+	FStyleSheet::LTypeFaceLoader TypeFaceLoader = FDelegateFactory::Create<&LThisClass::LoadTypeFace>(this);
+	const float32 DisplayScale = m_MainWindow->GetDisplayScale();
+
+	// Recorded before the load so a failure is reported once instead of retried every frame
+	m_StyleSheetDisplayScale = DisplayScale;
+
+	// Loaded aside so a failed reload keeps the sheet the interface is already running on
+	FUniquePtr<FStyleSheet> StyleSheet(new FStyleSheet);
+	if (!StyleSheet->Load(m_MainWindow->GetGpuContext(), "default.uistyle", BitmapLoader, TypeFaceLoader, DisplayScale))
+	{
+		FLog::Error("Failed to load style sheet");
+		return false;
+	}
+
+	m_StyleSheet = FMove(StyleSheet);
+
+	// Swapping the sheet invalidates the cached desired sizes on its own, the repaint is what still has to be asked for
+	m_UserInterface->SetDisplayScale(DisplayScale);
+	m_UserInterface->Initialize(m_StyleSheet.GetPtr(), &m_Canvas->GetTextProcessor());
+	m_UserInterface->RepaintAll();
+
+	return true;
 }
 
 // ----------------------------------------------------------------
