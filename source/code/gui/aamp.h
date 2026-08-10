@@ -66,6 +66,9 @@ public:
 
 	static AModulePlayerGUIApp& GetInstance();
 
+protected:
+	virtual bool CollectCommandLineDefs(FCommandLineDefCollector&) const override;
+
 private:
 	bool ApplyAudioDriverChanges();
 	void UpdateAutoVolume(const FStepInfo&);

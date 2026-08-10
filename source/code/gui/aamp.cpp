@@ -43,17 +43,14 @@
 const FPath AAMP_PREFERENCES_FILE = FPath::ConstructFilename("save:/preferences.upf");
 const FPath AAMP_UI_SETTINGS_FILE = FPath::ConstructFilename("save:/layout.upf");
 
-// Switches
-enum
-{
-	SWITCH_BASEPATH,
-	SWITCH_GPU_RECORD_PIPELINES,
-};
+// Switches, looked up by name because the collector owns the definitions and their indices
+constexpr const char* AAMP_SWITCH_BASEPATH = "basepath";
+constexpr const char* AAMP_SWITCH_GPU_RECORD_PIPELINES = "gpu-record-pipelines";
 
 const FCommandLineSwitchDef g_aSwitchDecls[] =
 {
-	{ 0, "basepath", "Set base path", FCommandLineSwitchDef::REQUIRE_VALUE },
-	{ 0, "gpu-record-pipelines", "Write the pipelines used back to the data directory", 0 }
+	{ 0, AAMP_SWITCH_BASEPATH, "Set base path", FCommandLineSwitchDef::REQUIRE_VALUE },
+	{ 0, AAMP_SWITCH_GPU_RECORD_PIPELINES, "Write the pipelines used back to the data directory", 0 }
 };
 
 // Audio drivers
@@ -90,6 +87,16 @@ static FString GetPipelineRecordFile(const FGpuContext* pGpuContext)
 }
 
 // ----------------------------------------------------------------
+// Function:	CollectCommandLineDefs
+// Description:	N/A
+// ----------------------------------------------------------------
+bool AModulePlayerGUIApp::CollectCommandLineDefs(FCommandLineDefCollector& rDefCollector) const
+{
+	return LSuperClass::CollectCommandLineDefs(rDefCollector) &&
+		rDefCollector.AddSwitches(g_aSwitchDecls, F_ARRAY_LENGTH(g_aSwitchDecls));
+}
+
+// ----------------------------------------------------------------
 // Function:	Initialize
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -101,22 +108,15 @@ int AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Opt
 	if (const int ReturnCode = LSuperClass::Initialize(nArgs, ppArgs, Options))
 		return ReturnCode;
 
+	// FApplication has already parsed the command line against the switches from CollectCommandLineDefs
+	const FCommandLine& CommandLine = GetCommandLine();
+
 	FPath BasePath;
-	FCommandLine CommandLine;
+	FString BasePathString;
+	if (CommandLine.GetSwitch(AAMP_SWITCH_BASEPATH, &BasePathString))
+		BasePath = FPath::ConstructDirectory(BasePathString);
 
-	if (CommandLine.Parse(nArgs, ppArgs, g_aSwitchDecls))
-	{
-		FString BasePathString;
-		if (CommandLine.GetSwitch(SWITCH_BASEPATH, &BasePathString))
-			BasePath = FPath::ConstructDirectory(BasePathString);
-
-		m_bRecordPipelines = CommandLine.GetSwitch(SWITCH_GPU_RECORD_PIPELINES);
-	}
-	else
-	{
-		FLog::Error("Failed to parse command line");
-		return 1;
-	}
+	m_bRecordPipelines = CommandLine.GetSwitch(AAMP_SWITCH_GPU_RECORD_PIPELINES);
 
 	// The pipeline record is authored data, so only a recording run needs to write into the data directory
 	FVirtualFileSystem::Mount("", BasePath, m_bRecordPipelines);
