@@ -269,23 +269,30 @@
 		"Margin": int "4"
 	},
 
-	// Splitters
-	"SplitDivider.Horizontal":
+	// Dividers
+	"Divider.Horizontal":
 	{
 		"Bitmap": "texture/splitter.png",
 		"Type": "tile"
 	},
-	"SplitDivider.Horizontal.Dragging":
+	"Divider.Horizontal.Dragging":
 	{
 		"Bitmap": "texture/splitter_dragging.png",
 		"Type": "tile"
 	},
-	"SplitDivider.Vertical":
+	"Divider.Vertical":
 	{
 		"Bitmap": "texture/splitter.png",
 		"Type": "tile"
 	},
-	"SplitDivider.Vertical.Dragging":
+	"Divider.Vertical.Dragging":
+	{
+		"Bitmap": "texture/splitter_dragging.png",
+		"Type": "tile"
+	},
+
+	// Docking
+	"DockHandle":
 	{
 		"Bitmap": "texture/splitter_dragging.png",
 		"Type": "tile"

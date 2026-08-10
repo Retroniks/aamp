@@ -86,6 +86,44 @@
 	"Brush": "Menu.Separator",
 	"Margin": "0, 8"
 },
+"FDockHandle":
+{
+	"Brush": "DockHandle"
+},
+
+//
+// Dividers
+//
+"FDivider.Horizontal":
+{
+	"Brush": "Divider.Horizontal"
+},
+"FDivider.Horizontal:Hovered":
+{
+	join: "FDivider.Horizontal"
+},
+"FDivider.Horizontal:Dragging":
+{
+	join: "FDivider.Horizontal",
+	"Brush": "Divider.Horizontal.Dragging"
+},
+"FDivider.Vertical":
+{
+	"Brush": "Divider.Vertical"
+},
+"FDivider.Vertical:Hovered":
+{
+	join: "FDivider.Vertical"
+},
+"FDivider.Vertical:Dragging":
+{
+	join: "FDivider.Vertical",
+	"Brush": "Divider.Vertical.Dragging"
+},
+"FDivider.Background":
+{
+	"Brush": "Background"
+},
 
 //
 // Menus
@@ -323,3 +361,4 @@
 {
 	join: "FButton"
 }
+
