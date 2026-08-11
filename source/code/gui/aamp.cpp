@@ -37,6 +37,9 @@
 	F_CLASS_LINK(FGpuContext_OpenGL3_SDL);
 	F_CLASS_LINK(FGpuContext_OpenGL4_SDL);
 #endif
+#if F_WITH_GPUDRV_VULKAN
+	F_CLASS_LINK(FGpuContext_Vulkan);
+#endif
 
 #define AAMP_USE_GPU_THREAD
 
@@ -76,6 +79,9 @@ const FStaticString g_aGpuDrivers[] = {
 #endif
 #if F_WITH_GPUDRV_SDL
 	"SDLGpuDrv",
+#endif
+#if F_WITH_GPUDRV_VULKAN
+	"VulkanDrv",
 #endif
 };
 

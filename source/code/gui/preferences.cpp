@@ -144,6 +144,9 @@ void APreferences::PopulateGpuDriverList()
 #if F_WITH_GPUDRV_SDL
 	DriverList.PushBack("SDL GPU");
 #endif
+#if F_WITH_GPUDRV_VULKAN
+	DriverList.PushBack("Vulkan");
+#endif
 
 	ComboBox->SetValues(DriverList);
 }
