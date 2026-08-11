@@ -85,7 +85,7 @@ const FStaticString g_aGpuDrivers[] = {
 // ----------------------------------------------------------------
 static FString GetPipelineRecordFile(const FGpuContext* pGpuContext)
 {
-	return FStringFormat("pipelines/aamp_%s.upipelines", pGpuContext->GetInfo().m_ShortName.GetPtr());
+	return FStringFormat("pipelines/%s.upipelines", pGpuContext->GetInfo().m_ShortName.GetPtr());
 }
 
 // ----------------------------------------------------------------
@@ -830,14 +830,16 @@ void AModulePlayerGUIApp::UpdateAutoVolume(const FStepInfo& StepInfo)
 void AModulePlayerGUIApp::ReplayPipelinesAndStartRecord()
 {
 	FGpuContext* pGpuContext = m_MainWindow->GetGpuContext();
+	const FString Filename = GetPipelineRecordFile(pGpuContext);
 
-	// A missing file is the normal case until this context has a record, there is nothing to replay
-	FUniquePtr<FReader> Reader = FVirtualFileSystem::OpenRead(GetPipelineRecordFile(pGpuContext));
-	if (Reader)
+	// A missing record is the normal case until this context has one, so avoid the warning an archive mount logs on open
+	if (FVirtualFileSystem::FileExists(Filename))
 	{
+		FUniquePtr<FReader> Reader = FVirtualFileSystem::OpenRead(Filename);
+
 		// A record is authored and shipped with the data, so one this build cannot read is a developer error
 		FGpuPipelineRecord Record(pGpuContext);
-		if (F_VERIFY(Record.Read(*Reader)))
+		if (Reader != nullptr && F_VERIFY(Record.Read(*Reader)))
 			pGpuContext->ReplayPipelines(Record);
 	}
 
