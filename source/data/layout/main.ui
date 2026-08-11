@@ -55,7 +55,7 @@ sequential:
 			"Name": "MainFrame.Split",
 			"SplitPosition": "first",
 			"SplitPercent": int "25",
-			"bDraggable": bool "true",
+			"bResizable": bool "true",
 			"MinSplitSize": int "200",
 			"MaxSplitPercent": int "50",
 
