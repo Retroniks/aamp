@@ -168,6 +168,14 @@ void APlaylist::LoadM3U(const FString& Filename)
 	if (File == nullptr)
 		return;
 
+	// A playlist is UTF-8 text, any other encoding would be read as nonsense
+	const FByteOrderMark Mark = FStreamUtil::ReadBOM(*File);
+	if (Mark != FByteOrderMark::NONE && Mark != FByteOrderMark::UTF8)
+	{
+		FLog::Error("Playlist '%s' is not UTF-8 text", Filename.GetPtr());
+		return;
+	}
+
 	FString Line;
 	FArray<FPath> Songs;
 	Songs.Reserve(4096);
@@ -176,6 +184,11 @@ void APlaylist::LoadM3U(const FString& Filename)
 	{
 		FStreamUtil::ReadLine(*File, Line);
 		Line.RemoveAll('"');
+
+		// Skip the extended m3u metadata, a title ending in a module extension would otherwise
+		// pass the format check below
+		if (Line.BeginsWith("#", true))
+			continue;
 
 		const FPath Song = FPath::ConstructFilename(Line);
 		if (IsSupportedFormat(Song, true))
@@ -471,6 +484,15 @@ void APlaylist::ReadStarredSongs()
 	FUniquePtr<FReader> File = FVirtualFileSystem::OpenRead(AAMP_PLAYLIST_STARRED);
 	if (File == nullptr)
 		return;
+
+	// The starred list is UTF-8 text, any other encoding would be read as nonsense
+	const FByteOrderMark Mark = FStreamUtil::ReadBOM(*File);
+	if (Mark != FByteOrderMark::NONE && Mark != FByteOrderMark::UTF8)
+	{
+		FLog::Error("Starred song list '%s' is not UTF-8 text", AAMP_PLAYLIST_STARRED.GetPtr());
+
+		return;
+	}
 
 	FString Line;
 	while (!File->IsEOF())
