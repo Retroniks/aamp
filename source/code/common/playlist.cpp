@@ -6,8 +6,8 @@
 
 #include <framework/base/hash/hash.h>
 #include <framework/base/random/random.h>
-#include <framework/base/io/filestream.h>
 #include <framework/base/io/archive.h>
+#include <framework/base/io/stream.h>
 #include <framework/base/io/streamutil.h>
 #include <framework/base/io/virtualfilesystem.h>
 #include <framework/base/platform/filesystem.h>
@@ -164,25 +164,25 @@ void APlaylist::Load(const FArray<FPath>& Songs)
 // ----------------------------------------------------------------
 void APlaylist::LoadM3U(const FString& Filename)
 {
-	FBlockFileReader File(Filename);
-	if (File.IsReady())
+	FUniquePtr<FReader> File = FVirtualFileSystem::OpenRead(Filename);
+	if (File == nullptr)
+		return;
+
+	FString Line;
+	FArray<FPath> Songs;
+	Songs.Reserve(4096);
+
+	while (!File->IsEOF())
 	{
-		FString Line;
-		FArray<FPath> Songs;
-		Songs.Reserve(4096);
+		FStreamUtil::ReadLine(*File, Line);
+		Line.RemoveAll('"');
 
-		while (!File.IsEOF())
-		{
-			FStreamUtil::ReadLine(File, Line);
-			Line.RemoveAll('"');
-
-			const FPath Song = FPath::ConstructFilename(Line);
-			if (IsSupportedFormat(Song, true))
-				Songs.PushBack(Song);
-		}
-
-		Load(Songs);
+		const FPath Song = FPath::ConstructFilename(Line);
+		if (IsSupportedFormat(Song, true))
+			Songs.PushBack(Song);
 	}
+
+	Load(Songs);
 }
 
 // ----------------------------------------------------------------
@@ -214,16 +214,14 @@ void APlaylist::LoadStarred()
 // ----------------------------------------------------------------
 bool APlaylist::SaveM3U(const FString& Filename, bool bFiltered)
 {
-	FBlockFileWriter File(Filename);
-	if (File.IsReady())
-	{
-		for (const auto iSong : bFiltered ? m_FilteredOrder : m_Order)
-			FStreamUtil::WriteLine(File, m_Songs[iSong].m_Path);
+	FUniquePtr<FWriter> File = FVirtualFileSystem::OpenWrite(Filename);
+	if (File == nullptr)
+		return false;
 
-		return true;
-	}
+	for (const auto iSong : bFiltered ? m_FilteredOrder : m_Order)
+		FStreamUtil::WriteLine(*File, m_Songs[iSong].m_Path);
 
-	return false;
+	return true;
 }
 
 // ----------------------------------------------------------------
@@ -470,15 +468,17 @@ int APlaylist::GetPlaying() const
 // ----------------------------------------------------------------
 void APlaylist::ReadStarredSongs()
 {
-	FBlockFileReader File(AAMP_PLAYLIST_STARRED);
-	if (File.IsReady())
+	FUniquePtr<FReader> File = FVirtualFileSystem::OpenRead(AAMP_PLAYLIST_STARRED);
+	if (File == nullptr)
+		return;
+
+	FString Line;
+	while (!File->IsEOF())
 	{
-		FString Line;
-		while (!File.IsEOF())
-		{
-			FStreamUtil::ReadLine(File, Line);
+		FStreamUtil::ReadLine(*File, Line);
+
+		if (Line.IsNonEmpty())
 			m_StarredSongs.Insert(FPath::ConstructFilename(Line));
-		}
 	}
 }
 
@@ -490,11 +490,11 @@ void APlaylist::WriteStarredSongs()
 {
 	if (m_StarredSongs.IsNonEmpty())
 	{
-		FBlockFileWriter File(AAMP_PLAYLIST_STARRED);
-		if (File.IsReady())
+		FUniquePtr<FWriter> File = FVirtualFileSystem::OpenWrite(AAMP_PLAYLIST_STARRED);
+		if (File != nullptr)
 		{
 			for (const auto& Song : m_StarredSongs)
-				FStreamUtil::WriteLine(File, Song);
+				FStreamUtil::WriteLine(*File, Song);
 		}
 	}
 	else
