@@ -75,7 +75,7 @@ const FStaticString g_aAudioDrivers[] = {
 const FStaticString g_aGpuDrivers[] = {
 #if F_WITH_GPUDRV_OPENGL
 	"OpenGL3Drv",
-	"OpenGL4Drv",
+	"OpenGLDrv",
 #endif
 #if F_WITH_GPUDRV_SDL
 	"SDLGpuDrv",
