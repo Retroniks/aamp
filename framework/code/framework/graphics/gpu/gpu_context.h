@@ -38,6 +38,7 @@ struct FGpuInfo
 {
 	FString m_DisplayName;														// Name and version for logs
 	FString m_ShortName;														// Stable name without spaces
+	FString m_DeviceName;														// Name of the graphics device
 	FGpuVendor m_Vendor = F_GPU_VENDOR_UNKNOWN;									// GPU vendor
 };
 

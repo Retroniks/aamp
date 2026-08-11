@@ -1031,6 +1031,8 @@ void FGpuContext_SDL::DetectVendor()
 	const char* pDeviceName = SDL_GetStringProperty(Props, SDL_PROP_GPU_DEVICE_NAME_STRING, "unknown");
 	const char* pDriverName = SDL_GetStringProperty(Props, SDL_PROP_GPU_DEVICE_DRIVER_NAME_STRING, "unknown");
 
+	m_Info.m_DeviceName = pDeviceName;
+
 	if (FStringTools::Find(pDeviceName, "NVIDIA") != -1)
 		m_Info.m_Vendor = F_GPU_VENDOR_NVIDIA;
 	else if (FStringTools::Find(pDeviceName, "AMD") != -1 || FStringTools::Find(pDeviceName, "ATI") != -1 || FStringTools::Find(pDeviceName, "Radeon") != -1)

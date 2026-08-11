@@ -323,6 +323,8 @@ bool FGpuContext_Vulkan::SelectPhysicalDevice()
 		return false;
 	}
 
+	m_Info.m_DeviceName = DeviceProperties.deviceName;
+
 	FLog::Info("[VulkanDrv] Physical device: %s", DeviceProperties.deviceName);
 
 	return true;

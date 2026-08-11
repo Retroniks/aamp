@@ -567,6 +567,10 @@ void FGpuContext_OpenGL::OnWindowResize(FWindow* pWindow)
 void FGpuContext_OpenGL::DetectVendor()
 {
 	const char* pVendorString = (const char*)glGetString(GL_VENDOR);
+	const char* pVersionString = (const char*)glGetString(GL_VERSION);
+	const char* pRendererString = (const char*)glGetString(GL_RENDERER);
+
+	m_Info.m_DeviceName = pRendererString;
 
 	if (FStringTools::Find(pVendorString, "NVIDIA") != -1)
 		m_Info.m_Vendor = F_GPU_VENDOR_NVIDIA;
@@ -578,8 +582,8 @@ void FGpuContext_OpenGL::DetectVendor()
 		m_Info.m_Vendor = F_GPU_VENDOR_UNKNOWN;
 
 	FLog::Info("[OpenGLDrv] GL_VENDOR: %s", pVendorString);
-	FLog::Info("[OpenGLDrv] GL_VERSION: %s", glGetString(GL_VERSION));
-	FLog::Info("[OpenGLDrv] GL_RENDERER: %s", glGetString(GL_RENDERER));
+	FLog::Info("[OpenGLDrv] GL_VERSION: %s", pVersionString);
+	FLog::Info("[OpenGLDrv] GL_RENDERER: %s", pRendererString);
 }
 
 // ----------------------------------------------------------------
