@@ -9,6 +9,52 @@
 #include "streamutil.h"
 
 // ----------------------------------------------------------------
+// Function:	ReadBOM
+// Description:	N/A
+// ----------------------------------------------------------------
+FByteOrderMark FStreamUtil::ReadBOM(FReader& rStream)
+{
+	uint8 aBytes[4] = {};
+
+	const fint Position = rStream.GetPosition();
+	const fint nRead = rStream.Read(aBytes, sizeof(aBytes));
+
+	FByteOrderMark Mark = FByteOrderMark::NONE;
+	fint Length = 0;
+
+	// The four byte marks are tested first, UTF-16 LE is a prefix of UTF-32 LE
+	if (nRead >= 4 && aBytes[0] == 0xFF && aBytes[1] == 0xFE && aBytes[2] == 0x00 && aBytes[3] == 0x00)
+	{
+		Mark = FByteOrderMark::UTF32_LE;
+		Length = 4;
+	}
+	else if (nRead >= 4 && aBytes[0] == 0x00 && aBytes[1] == 0x00 && aBytes[2] == 0xFE && aBytes[3] == 0xFF)
+	{
+		Mark = FByteOrderMark::UTF32_BE;
+		Length = 4;
+	}
+	else if (nRead >= 3 && aBytes[0] == 0xEF && aBytes[1] == 0xBB && aBytes[2] == 0xBF)
+	{
+		Mark = FByteOrderMark::UTF8;
+		Length = 3;
+	}
+	else if (nRead >= 2 && aBytes[0] == 0xFF && aBytes[1] == 0xFE)
+	{
+		Mark = FByteOrderMark::UTF16_LE;
+		Length = 2;
+	}
+	else if (nRead >= 2 && aBytes[0] == 0xFE && aBytes[1] == 0xFF)
+	{
+		Mark = FByteOrderMark::UTF16_BE;
+		Length = 2;
+	}
+
+	rStream.Seek(FSeekOrigin::BEGIN, Position + Length);
+
+	return Mark;
+}
+
+// ----------------------------------------------------------------
 // Function:	ReadLine
 // Description:	N/A
 // ----------------------------------------------------------------

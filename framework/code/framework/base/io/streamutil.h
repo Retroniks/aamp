@@ -13,6 +13,17 @@ class FString;
 class FReader;
 class FWriter;
 
+// Byte order marks
+enum class FByteOrderMark
+{
+	NONE,
+	UTF8,
+	UTF16_LE,
+	UTF16_BE,
+	UTF32_LE,
+	UTF32_BE
+};
+
 // ----------------------------------------------------------------
 // Class:		FStreamUtil
 // Description:	N/A
@@ -20,13 +31,22 @@ class FWriter;
 class FStreamUtil
 {
 public:
+	// Read a byte order mark if present, leaving the position unchanged when there is none, needs a seekable stream
+	static FByteOrderMark ReadBOM(FReader&);
+	// Read a line from the stream
 	static void ReadLine(FReader&, FString&);
+	// Read the complete stream into a string
 	static void ReadStream(FReader&, FString&);
+	// Read the complete stream as text into a string
 	static void ReadStreamAsText(FReader&, FString&);
 
+	// Write a string followed by a newline
 	static void WriteLine(FWriter&, const FString&);
+	// Write a null-terminated string
 	static void WriteString(FWriter&, const char*);
+	// Write a string
 	static void WriteString(FWriter&, const FString&);
+	// Write a newline
 	static void WriteNewLine(FWriter&);
 };
 
