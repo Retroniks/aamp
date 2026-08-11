@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <atomic>
 #include <framework/base/base.h>
 #include <framework/audio/base/audioconstants.h>
 #include <framework/audio/base/mixer/dsp.h>
@@ -22,6 +23,11 @@ public:
 	FMixerDSP_ChannelGain();
 	~FMixerDSP_ChannelGain() = default;
 
+	// Reset
+	virtual void Reset(const FAudioMixInfo&) override final;
+	// Process buffer
+	virtual void Process(const FAudioMixInfo&) override final;
+
 	// Set gain for a specific channel (0.0 = mute, 1.0 = unity)
 	void SetChannelGain(int iChannel, float32 Gain);
 	// Get gain for a specific channel
@@ -33,12 +39,7 @@ public:
 	// Unmute a specific channel (set gain to 1)
 	void UnmuteChannel(int iChannel);
 
-	// Reset
-	virtual void Reset(const FAudioMixInfo&) override final;
-	// Process buffer
-	virtual void Process(const FAudioMixInfo&) override final;
-
 private:
 	// Per-channel gain multipliers
-	float32 m_aGains[F_AUDIO_MAX_CHANNELS];
+	std::atomic<float32> m_aGains[F_AUDIO_MAX_CHANNELS];
 };
