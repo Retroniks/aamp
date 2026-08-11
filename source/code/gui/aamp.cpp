@@ -284,7 +284,7 @@ void AModulePlayerGUIApp::Finalize()
 	m_GpuThread.Terminate();
 
 	// The GPU thread released the context when it terminated, so teardown takes it over
-	if (m_MainWindow && m_MainWindow->GetGpuContext())
+	if (m_MainWindow != nullptr && m_MainWindow->GetGpuContext() != nullptr)
 	{
 		FGpuContext* pGpuContext = m_MainWindow->GetGpuContext();
 		pGpuContext->Activate();
@@ -867,7 +867,7 @@ void AModulePlayerGUIApp::StopAndSavePipelineRecord()
 	const FString Filename = GetPipelineRecordFile(pGpuContext);
 
 	FUniquePtr<FWriter> Writer = FVirtualFileSystem::OpenWrite(Filename);
-	if (Writer && Record.Write(*Writer))
+	if (Writer != nullptr && Record.Write(*Writer))
 	{
 		FLog::Info("[GPU] Wrote %d recorded pipeline(s) to '%s'", Record.GetRecordedGraphicsDescs().GetNum(), Filename.GetPtr());
 	}
