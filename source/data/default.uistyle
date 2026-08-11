@@ -191,6 +191,10 @@
 		"Margin": "4, 4, 1, 4",
 		"Font": "FixedSys"
 	},
+	"AChannelView.Column":
+	{
+		"FixedWidth": int "25"
+	},
 	"AChannelWidget":
 	{
 		"Margin":  "1",

@@ -83,6 +83,16 @@ class AChannelView : public FFillLayout
 		const FColor32& Bg1;
 	};
 
+	struct LMetrics
+	{
+		// Width of one channel column, already scaled by the style sheet
+		int m_ColumnWidth;
+		// Font size, already scaled by the style sheet
+		int m_FontSize;
+		// Scale to apply to the remaining unscaled pixel values
+		float32 m_DisplayScale;
+	};
+
 public:
 	AChannelView();
 
@@ -99,10 +109,11 @@ public:
 	const FModuleState& GetState() const { return m_FrameVis.m_State; }
 
 private:
-	void PaintBackground(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const LColors& Colors) const;
-	void PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const LColors& Colors) const;
-	void PaintSpectrum(FCanvas* pCanvas, const FCanvasRect& Rect, const LColors& Colors) const;
-	void PaintText(FCanvas* pCanvas, const FCanvasRect& Rect, const FModuleState& State, int nChannels, const FFont* pFont, int FontSize, const LColors& Colors) const;
+	int GetColumnWidth() const;
+	void PaintBackground(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const LMetrics& Metrics, const LColors& Colors) const;
+	void PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const LMetrics& Metrics, const LColors& Colors) const;
+	void PaintSpectrum(FCanvas* pCanvas, const FCanvasRect& Rect, const LMetrics& Metrics, const LColors& Colors) const;
+	void PaintText(FCanvas* pCanvas, const FCanvasRect& Rect, const FModuleState& State, int nChannels, const FFont* pFont, const LMetrics& Metrics, const LColors& Colors) const;
 
 private:
 	FAudioDriver* m_pAudioDriver = nullptr;

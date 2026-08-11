@@ -6,6 +6,7 @@
 
 #include <framework/base/system/system.h>
 #include <framework/ui/ui_stylesheet.h>
+#include <framework/ui/ui.h>
 #include <framework/input/inputdrv.h>
 #include <framework/audio/base/audiodrv.h>
 #include <framework/audio/mod/mod_audioplayer.h>
@@ -14,9 +15,6 @@
 #include "channelview.h"
 
 F_CLASS_REGISTER(AChannelView);
-
-const int ColumnWidth = 25;
-const int ColumnWidthHalf = ColumnWidth / 2;
 
 const char* g_aRowStrings[257] = {
 	"00", "01", "02", "03", "04", "05", "06", "07", "08", "09", "0A", "0B", "0C", "0D", "0E", "0F",
@@ -37,6 +35,24 @@ const char* g_aRowStrings[257] = {
 	"F0", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "FA", "FB", "FC", "FD", "FE", "FF",
 	"100"
 };
+
+// ----------------------------------------------------------------
+// Function:	ScaleToDisplay
+// Description:	Scales a value expressed in unscaled pixels to the display scale
+// ----------------------------------------------------------------
+F_INLINE int ScaleToDisplay(int Value, float32 DisplayScale)
+{
+	return FMax(1, FMath::RoundToInt32(float32(Value) * DisplayScale));
+}
+
+// ----------------------------------------------------------------
+// Function:	UnscaleFromDisplay
+// Description:	Converts a scaled pixel size back to unscaled units, for texture coordinates
+// ----------------------------------------------------------------
+F_INLINE int UnscaleFromDisplay(int Value, float32 DisplayScale)
+{
+	return FMax(1, FMath::RoundToInt32(float32(Value) / DisplayScale));
+}
 
 // ----------------------------------------------------------------
 // Function:	PeakFalloff
@@ -180,8 +196,13 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 
 	const FModuleState& State = m_FrameVis.m_State;
 	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
-	const int FontSize = pFont->GetSize();
 	const int nChannels = m_pPlayer->GetNumChannels();
+
+	const LMetrics Metrics = {
+		GetColumnWidth(),
+		pFont->GetSize(),
+		GetUserInterface()->GetDisplayScale(),
+	};
 
 	const LColors Colors = {
 		pStyleSheet->GetColor("NOTE"),
@@ -196,21 +217,32 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 		pStyleSheet->GetColor("CHANNELBACKGROUND1"),
 	};
 
-	PaintBackground(pCanvas, Rect, nChannels, Colors);
-	PaintVisualization(pCanvas, Rect, nChannels, Colors);
-	PaintSpectrum(pCanvas, Rect, Colors);
-	PaintText(pCanvas, Rect, State, nChannels, pFont, FontSize, Colors);
+	PaintBackground(pCanvas, Rect, nChannels, Metrics, Colors);
+	PaintVisualization(pCanvas, Rect, nChannels, Metrics, Colors);
+	PaintSpectrum(pCanvas, Rect, Metrics, Colors);
+	PaintText(pCanvas, Rect, State, nChannels, pFont, Metrics, Colors);
 
 	Repaint();
+}
+
+// ----------------------------------------------------------------
+// Function:	GetColumnWidth
+// Description:	Carried by a style so the display scale is applied when the sheet loads
+// ----------------------------------------------------------------
+int AChannelView::GetColumnWidth() const
+{
+	const FStyleSheet* pStyleSheet = GetUserInterface()->GetStyleSheet();
+
+	return FMax(1, pStyleSheet->FindStyle("AChannelView.Column").m_FixedWidth);
 }
 
 // ----------------------------------------------------------------
 // Function:	PaintBackground
 // Description:	N/A
 // ----------------------------------------------------------------
-void AChannelView::PaintBackground(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const LColors& Colors) const
+void AChannelView::PaintBackground(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const LMetrics& Metrics, const LColors& Colors) const
 {
-	FCanvasRect ChannelRect = FCanvasRect::SizeConstruct(ColumnWidth, Rect.GetHeight());
+	FCanvasRect ChannelRect = FCanvasRect::SizeConstruct(Metrics.m_ColumnWidth, Rect.GetHeight());
 	ChannelRect.Align(Rect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_TOP);
 	ChannelRect.Translate(ChannelRect.GetWidth(), 0);
 
@@ -231,12 +263,18 @@ void AChannelView::PaintBackground(FCanvas* pCanvas, const FCanvasRect& Rect, in
 // Function:	PaintVisualization
 // Description:	N/A
 // ----------------------------------------------------------------
-void AChannelView::PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const LColors& Colors) const
+void AChannelView::PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const LMetrics& Metrics, const LColors& Colors) const
 {
 	if (m_Visualization == AVisualization::OFF || m_Visualization == AVisualization::SPECTRUM)
 		return;
 
-	FCanvasRect ChannelRect = FCanvasRect::SizeConstruct(ColumnWidth, Rect.GetHeight());
+	const int ColumnWidthHalf = Metrics.m_ColumnWidth / 2;
+	const int Inset = ScaleToDisplay(1, Metrics.m_DisplayScale);
+	const int BarWidth = ColumnWidthHalf - Inset;
+	// Texture coordinates stay unscaled so the shader dot pattern keeps its apparent size
+	const int BarPatternWidth = UnscaleFromDisplay(BarWidth, Metrics.m_DisplayScale);
+
+	FCanvasRect ChannelRect = FCanvasRect::SizeConstruct(Metrics.m_ColumnWidth, Rect.GetHeight());
 	ChannelRect.Align(Rect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_TOP);
 	ChannelRect.Translate(ChannelRect.GetWidth(), 0);
 
@@ -263,18 +301,18 @@ void AChannelView::PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect,
 		{
 			if (rVisInfo.m_aSmoothEnvelope[0] > 0)
 			{
-				FCanvasRect TextureRect(0, rVisInfo.m_aSmoothEnvelope[0], ColumnWidthHalf - 1, 0);
-				FCanvasRect ScreenRect(0, 0, ColumnWidthHalf - 1, rVisInfo.m_aSmoothEnvelope[0]);
+				FCanvasRect TextureRect(0, rVisInfo.m_aSmoothEnvelope[0], BarPatternWidth, 0);
+				FCanvasRect ScreenRect(0, 0, BarWidth, ScaleToDisplay(rVisInfo.m_aSmoothEnvelope[0], Metrics.m_DisplayScale));
 				ScreenRect.Align(ChannelRect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_BOTTOM);
-				ScreenRect.Translate(1, 0);
+				ScreenRect.Translate(Inset, 0);
 				pCanvas->PaintCustom(ScreenRect, TextureRect, &m_Attrib, ColorVisualization);
 			}
 			if (rVisInfo.m_aSmoothEnvelope[1] > 0)
 			{
-				FCanvasRect TextureRect(0, rVisInfo.m_aSmoothEnvelope[1], ColumnWidthHalf - 1, 0);
-				FCanvasRect ScreenRect(0, 0, ColumnWidthHalf - 1, rVisInfo.m_aSmoothEnvelope[1]);
+				FCanvasRect TextureRect(0, rVisInfo.m_aSmoothEnvelope[1], BarPatternWidth, 0);
+				FCanvasRect ScreenRect(0, 0, BarWidth, ScaleToDisplay(rVisInfo.m_aSmoothEnvelope[1], Metrics.m_DisplayScale));
 				ScreenRect.Align(ChannelRect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_BOTTOM);
-				ScreenRect.Translate(-1, 0);
+				ScreenRect.Translate(-Inset, 0);
 				pCanvas->PaintCustom(ScreenRect, TextureRect, &m_Attrib, ColorVisualization);
 			}
 		}
@@ -298,11 +336,12 @@ void AChannelView::PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect,
 
 				if (rVisInfo.m_aPeak[i] > 0)
 				{
-					const int y = ChannelRect.GetBottom() - FMath::RoundToInt32(rVisInfo.m_aPeak[i]) - 1;
+					const int PeakHeight = ScaleToDisplay(FMath::RoundToInt32(rVisInfo.m_aPeak[i]), Metrics.m_DisplayScale);
+					const int y = ChannelRect.GetBottom() - PeakHeight - Inset;
 					if (i == 0)
-						pCanvas->PaintLine(ivec2(ChannelRect.GetLeft() + 1, y), ivec2(ChannelRect.GetLeft() + ColumnWidthHalf, y), Colors.Vis0);
+						pCanvas->PaintLine(ivec2(ChannelRect.GetLeft() + Inset, y), ivec2(ChannelRect.GetLeft() + ColumnWidthHalf, y), Colors.Vis0);
 					else
-						pCanvas->PaintLine(ivec2(ChannelRect.GetRight() - ColumnWidthHalf, y), ivec2(ChannelRect.GetRight() - 1, y), Colors.Vis0);
+						pCanvas->PaintLine(ivec2(ChannelRect.GetRight() - ColumnWidthHalf, y), ivec2(ChannelRect.GetRight() - Inset, y), Colors.Vis0);
 				}
 			}
 		}
@@ -314,13 +353,13 @@ void AChannelView::PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect,
 			if (rVisInfo.m_aSmoothEnvelope[0] > 0)
 			{
 				FCanvasRect RectL = ChannelRect;
-				RectL.TranslateRight(-HalfWidth - 1);
+				RectL.TranslateRight(-HalfWidth - Inset);
 				pCanvas->PaintRect(RectL, FColor32(ColorVisualization, (uint8)rVisInfo.m_aSmoothEnvelope[0]));
 			}
 			if (rVisInfo.m_aSmoothEnvelope[1] > 0)
 			{
 				FCanvasRect RectR = ChannelRect;
-				RectR.TranslateLeft(HalfWidth + 1);
+				RectR.TranslateLeft(HalfWidth + Inset);
 				pCanvas->PaintRect(RectR, FColor32(ColorVisualization, (uint8)rVisInfo.m_aSmoothEnvelope[1]));
 			}
 		}
@@ -335,13 +374,13 @@ void AChannelView::PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect,
 // Function:	PaintSpectrum
 // Description:	N/A
 // ----------------------------------------------------------------
-void AChannelView::PaintSpectrum(FCanvas* pCanvas, const FCanvasRect& Rect, const LColors& Colors) const
+void AChannelView::PaintSpectrum(FCanvas* pCanvas, const FCanvasRect& Rect, const LMetrics& Metrics, const LColors& Colors) const
 {
 	if (m_Visualization != AVisualization::SPECTRUM || m_pSpectrumAnalyzer == nullptr)
 		return;
 
 	FCanvasRect SpectrumRect = Rect;
-	SpectrumRect.TranslateLeft(ColumnWidth);
+	SpectrumRect.TranslateLeft(Metrics.m_ColumnWidth);
 
 	const int nBars = m_pSpectrumAnalyzer->GetNumBars();
 	const int TotalWidth = SpectrumRect.GetWidth();
@@ -357,7 +396,11 @@ void AChannelView::PaintSpectrum(FCanvas* pCanvas, const FCanvasRect& Rect, cons
 		const int BarLeft = SpectrumRect.GetLeft() + iBar * TotalWidth / nBars;
 		const int BarRight = SpectrumRect.GetLeft() + (iBar + 1) * TotalWidth / nBars - 1;
 
-		const FCanvasRect TextureRect(0, BarHeight, BarRight - BarLeft, 0);
+		// Texture coordinates stay unscaled so the shader dot pattern keeps its apparent size
+		const int PatternHeight = UnscaleFromDisplay(BarHeight, Metrics.m_DisplayScale);
+		const int PatternWidth = UnscaleFromDisplay(BarRight - BarLeft, Metrics.m_DisplayScale);
+
+		const FCanvasRect TextureRect(0, PatternHeight, PatternWidth, 0);
 		const FCanvasRect ScreenRect(BarLeft, SpectrumRect.GetBottom() - BarHeight, BarRight, SpectrumRect.GetBottom());
 
 		FColor32 BarColor = Colors.Vis1;
@@ -371,15 +414,18 @@ void AChannelView::PaintSpectrum(FCanvas* pCanvas, const FCanvasRect& Rect, cons
 // Function:	PaintText
 // Description:	N/A
 // ----------------------------------------------------------------
-void AChannelView::PaintText(FCanvas* pCanvas, const FCanvasRect& Rect, const FModuleState& State, int nChannels, const FFont* pFont, int FontSize, const LColors& Colors) const
+void AChannelView::PaintText(FCanvas* pCanvas, const FCanvasRect& Rect, const FModuleState& State, int nChannels, const FFont* pFont, const LMetrics& Metrics, const LColors& Colors) const
 {
-	FCanvasRect ChannelRect = FCanvasRect::SizeConstruct(ColumnWidth, Rect.GetHeight());
+	const int FontSize = Metrics.m_FontSize;
+	const int Inset = ScaleToDisplay(1, Metrics.m_DisplayScale);
+
+	FCanvasRect ChannelRect = FCanvasRect::SizeConstruct(Metrics.m_ColumnWidth, Rect.GetHeight());
 	ChannelRect.Align(Rect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_TOP);
 
 	for (int iChannel = -1; iChannel < nChannels; iChannel++)
 	{
 		FCanvasRect TextRect = ChannelRect;
-		TextRect.TranslateTop(FontSize * 2 - 1);
+		TextRect.TranslateTop(FontSize * 2 - Inset);
 
 		const int nVisibleRows = TextRect.GetHeight() / FontSize;
 		const int PlayingRow = State.GetLastRow();
@@ -482,7 +528,7 @@ bool AChannelView::OnMouseMove(const FInputState& InputState)
 {
 	if (InputState.IsDown(F_INPUT_MOUSE_1))
 	{
-		const int iSoloChannel = GetArranged().GetLocalPosition(InputState.GetMousePosition()).x / ColumnWidth - 1;
+		const int iSoloChannel = GetArranged().GetLocalPosition(InputState.GetMousePosition()).x / GetColumnWidth() - 1;
 
 		m_bSoloing = iSoloChannel >= 0 && iSoloChannel < m_pPlayer->GetNumChannels();
 
