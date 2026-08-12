@@ -476,9 +476,7 @@ void AModulePlayerGUIApp::ApplyVolume()
 	{
 		m_Player->SetVolumeDB(AAMP_HEADROOM_MODULE_DB);
 		m_DecoderVoiceGroup->SetVolumeDB(AAMP_HEADROOM_DECODER_DB);
-
-		const fp32 VolumeDB = FAudioUtil::ConvertLinear2dB(FMath::Square(m_Volume));
-		m_AudioDriver->GetMixer().GetMasterSubmixVoice().SetPreVolumeDB(VolumeDB);
+		m_VolumeDSP->SetAllChannels(FMath::Square(m_Volume));
 	}
 }
 
@@ -646,6 +644,18 @@ void AModulePlayerGUIApp::ApplyPreferences()
 	const auto ModFrequency = m_Preferences.ReturnPropertyValue<int>("MOD_FREQUENCY");
 	const auto ModStereoSeparation = m_Preferences.ReturnPropertyValue<int>("MOD_STEREOSEPARATION");
 
+	FAudioMixer& rMixer = m_AudioDriver->GetMixer();
+	FSubmixVoice& rMasterSubmix = rMixer.GetMasterSubmixVoice();
+
+	// Create effect chain
+	m_SpectrumAnalyzerDSP = rMixer.CreateDSP<FMixerDSP_SpectrumAnalyzer>(FMixerDSP_SpectrumAnalyzer::ms_PresetDetailed);
+	m_SpectrumAnalyzerDSP->SetEnabled(false);
+	m_VolumeDSP = rMixer.CreateDSP<FMixerDSP_ChannelGain>();
+	m_LimiterDSP = rMixer.CreateDSP<FMixerDSP_Limiter>(AAMP_LIMITER_THRESHOLD, AAMP_LIMITER_RELEASE_TIME);
+
+	rMasterSubmix.SetDSP(rMixer.CreateDSP<FMixerDSP_Chain>(FArray<FSharedPtr<FMixerDSP>>{m_SpectrumAnalyzerDSP, m_VolumeDSP, m_LimiterDSP}));
+
+	// Apply settings
 	ApplyVolume();
 	ApplyInterpolation();
 	ApplyFrameRateLimiter();
@@ -654,19 +664,12 @@ void AModulePlayerGUIApp::ApplyPreferences()
 	m_Player->SetMono(bMono);
 	m_Player->SetLoopMode(FModuleLoopMode(iLoopSong));
 
-	// DSP
-	FAudioMixer& rMixer = m_AudioDriver->GetMixer();
-	m_Limiter = rMixer.CreateDSP<FMixerDSP_Limiter>(AAMP_LIMITER_THRESHOLD, AAMP_LIMITER_RELEASE_TIME);
-	m_SpectrumAnalyzer = rMixer.CreateDSP<FMixerDSP_SpectrumAnalyzer>(FMixerDSP_SpectrumAnalyzer::ms_PresetDetailed);
-	m_SpectrumAnalyzer->SetEnabled(false);
-	rMixer.GetMasterSubmixVoice().SetDSP(rMixer.CreateDSP<FMixerDSP_Chain>(FArray<FSharedPtr<FMixerDSP>>{m_Limiter, m_SpectrumAnalyzer}));
-
 	m_ModulePreferences.m_bNTSC = ModFrequency == 1;
 	m_ModulePreferences.m_StereoSeparation = ModStereoSeparation;
 
 	// Visualization
 	FSharedPtr<AChannelView> ChannelView = m_MainFrame->FindChild("MainFrame.ChannelView");
-	ChannelView->SetSpectrumAnalyzer(m_SpectrumAnalyzer.GetPtr());
+	ChannelView->SetSpectrumAnalyzer(m_SpectrumAnalyzerDSP.GetPtr());
 	switch (Visualization)
 	{
 		case 0: ChannelView->SetVisualization(AVisualization::OFF); break;
@@ -745,8 +748,9 @@ bool AModulePlayerGUIApp::ApplyAudioDriverChanges()
 	m_MainFrame->OnShutdownAudio();
 
 	// Delete all voice before deleting the audio driver
-	m_Limiter.Reset();
-	m_SpectrumAnalyzer.Reset();
+	m_SpectrumAnalyzerDSP.Reset();
+	m_VolumeDSP.Reset();
+	m_LimiterDSP.Reset();
 	m_DecoderVoiceGroup.Reset();
 	m_Player.Reset();
 
@@ -806,7 +810,7 @@ bool AModulePlayerGUIApp::ApplyAudioDriverChanges()
 void AModulePlayerGUIApp::UpdateAutoVolume(const FStepInfo& StepInfo)
 {
 	static const float32 Threshold = FAudioUtil::ConvertdB2Linear(-0.01f);
-	const float32 LimiterGainReduction = m_Limiter->GetGainReduction();
+	const float32 LimiterGainReduction = m_LimiterDSP->GetGainReduction();
 
 	if (LimiterGainReduction < Threshold)
 	{
@@ -815,7 +819,7 @@ void AModulePlayerGUIApp::UpdateAutoVolume(const FStepInfo& StepInfo)
 		if (bAutoVolume)
 		{
 			const float32 DeltaTime = StepInfo.GetDeltaTime32();
-			const float32 LimiterReleaseTime = m_Limiter->GetReleaseTime();
+			const float32 LimiterReleaseTime = m_LimiterDSP->GetReleaseTime();
 			const float32 LimiterGainReductionDB = FAudioUtil::ConvertLinear2dB(LimiterGainReduction);
 			const float32 VolumeDB = FAudioUtil::ConvertLinear2dB(FMath::Square(m_Volume));
 			const float32 ReductionDB = -LimiterGainReductionDB * FClamp(DeltaTime / LimiterReleaseTime, 0.0f, 1.0f);
