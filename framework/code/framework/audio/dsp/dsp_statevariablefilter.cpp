@@ -25,43 +25,6 @@ FMixerDSP_StateVariableFilter::FMixerDSP_StateVariableFilter(LFilter Filter, flo
 // Function:	Reset
 // Description:	N/A
 // ----------------------------------------------------------------
-void FMixerDSP_StateVariableFilter::Reset()
-{
-	FMemory::Zero(m_States);
-}
-
-// ----------------------------------------------------------------
-// Function:	SetFilter
-// Description:	N/A
-// ----------------------------------------------------------------
-void FMixerDSP_StateVariableFilter::SetFilter(LFilter Filter)
-{
-	m_Filter = Filter;
-}
-
-// ----------------------------------------------------------------
-// Function:	SetFrequency
-// Description:	N/A
-// ----------------------------------------------------------------
-void FMixerDSP_StateVariableFilter::SetFrequency(float32 Frequency)
-{
-	m_Frequency = Frequency;
-	m_kF = -1.0f;
-}
-
-// ----------------------------------------------------------------
-// Function:	SetResonance
-// Description:	N/A
-// ----------------------------------------------------------------
-void FMixerDSP_StateVariableFilter::SetQ(float32 Q)
-{
-	m_kQ = Q;
-}
-
-// ----------------------------------------------------------------
-// Function:	Reset
-// Description:	N/A
-// ----------------------------------------------------------------
 void FMixerDSP_StateVariableFilter::Reset(const FAudioMixInfo& Context)
 {
 	Reset();
@@ -99,6 +62,43 @@ void FMixerDSP_StateVariableFilter::Process(const FAudioMixInfo& Context)
 
 		rSample = ((float32*)&rState)[iSelectedOutput];
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	Reset
+// Description:	N/A
+// ----------------------------------------------------------------
+void FMixerDSP_StateVariableFilter::Reset()
+{
+	FMemory::Zero(m_States);
+}
+
+// ----------------------------------------------------------------
+// Function:	SetFilter
+// Description:	N/A
+// ----------------------------------------------------------------
+void FMixerDSP_StateVariableFilter::SetFilter(LFilter Filter)
+{
+	m_Filter = Filter;
+}
+
+// ----------------------------------------------------------------
+// Function:	SetFrequency
+// Description:	N/A
+// ----------------------------------------------------------------
+void FMixerDSP_StateVariableFilter::SetFrequency(float32 Frequency)
+{
+	m_Frequency = Frequency;
+	m_kF = -1.0f;
+}
+
+// ----------------------------------------------------------------
+// Function:	SetResonance
+// Description:	N/A
+// ----------------------------------------------------------------
+void FMixerDSP_StateVariableFilter::SetQ(float32 Q)
+{
+	m_kQ = Q;
 }
 
 // ----------------------------------------------------------------

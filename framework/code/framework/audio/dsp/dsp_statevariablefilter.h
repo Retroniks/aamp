@@ -28,6 +28,11 @@ public:
 	FMixerDSP_StateVariableFilter(LFilter Filter, float32 Frequency, float32 Q = 1.4142f);
 	~FMixerDSP_StateVariableFilter() = default;
 
+	// Reset
+	virtual void Reset(const FAudioMixInfo&) override final;
+	// Process buffer
+	virtual void Process(const FAudioMixInfo&) override final;
+
 	// Reset filter state for all channels
 	void Reset();
 	// Set filter type (lowpass, highpass, bandpass, notch)
@@ -36,11 +41,6 @@ public:
 	void SetFrequency(float32);
 	// Set resonance (Q factor, typically 0.5 to 10.0)
 	void SetQ(float32);
-
-	// Reset
-	virtual void Reset(const FAudioMixInfo&) override final;
-	// Process buffer
-	virtual void Process(const FAudioMixInfo&) override final;
 
 private:
 	void Recalculate(const FAudioMixInfo&);

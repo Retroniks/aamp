@@ -114,34 +114,6 @@ FMixerDSP_ChannelMatrix::FMixerDSP_ChannelMatrix(const LMatrix& Matrix)
 }
 
 // ----------------------------------------------------------------
-// Function:	ApplyMatrix
-// Description:	N/A
-// ----------------------------------------------------------------
-void FMixerDSP_ChannelMatrix::ApplyMatrix(const LMatrix& Matrix)
-{
-	FMemory::Copy(m_Matrix, Matrix, sizeof(m_Matrix));
-
-	// Precompute column-major 4x4 subblocks by transposing each quadrant of the 8x8 matrix
-	for (int OutGroup = 0; OutGroup < 2; OutGroup++)
-	{
-		for (int InGroup = 0; InGroup < 2; InGroup++)
-		{
-			const int OutBase = OutGroup * 4;
-			const int InBase = InGroup * 4;
-			const v128 R0 = v128::Load(m_Matrix[OutBase + 0][InBase + 0], m_Matrix[OutBase + 0][InBase + 1], m_Matrix[OutBase + 0][InBase + 2], m_Matrix[OutBase + 0][InBase + 3]);
-			const v128 R1 = v128::Load(m_Matrix[OutBase + 1][InBase + 0], m_Matrix[OutBase + 1][InBase + 1], m_Matrix[OutBase + 1][InBase + 2], m_Matrix[OutBase + 1][InBase + 3]);
-			const v128 R2 = v128::Load(m_Matrix[OutBase + 2][InBase + 0], m_Matrix[OutBase + 2][InBase + 1], m_Matrix[OutBase + 2][InBase + 2], m_Matrix[OutBase + 2][InBase + 3]);
-			const v128 R3 = v128::Load(m_Matrix[OutBase + 3][InBase + 0], m_Matrix[OutBase + 3][InBase + 1], m_Matrix[OutBase + 3][InBase + 2], m_Matrix[OutBase + 3][InBase + 3]);
-			v128Util::Transpose(R0, R1, R2, R3, m_aBlocks[OutGroup][InGroup][0], m_aBlocks[OutGroup][InGroup][1], m_aBlocks[OutGroup][InGroup][2], m_aBlocks[OutGroup][InGroup][3]);
-		}
-	}
-
-	// Precompute duplicate rows for 2-channel path: [m[i][0], m[i][1], m[i][0], m[i][1]]
-	m_aRow2[0] = v128::Load(m_Matrix[0][0], m_Matrix[0][1], m_Matrix[0][0], m_Matrix[0][1]);
-	m_aRow2[1] = v128::Load(m_Matrix[1][0], m_Matrix[1][1], m_Matrix[1][0], m_Matrix[1][1]);
-}
-
-// ----------------------------------------------------------------
 // Function:	Reset
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -230,4 +202,32 @@ void FMixerDSP_ChannelMatrix::Process(const FAudioMixInfo& Context)
 		Process8(pMixBuffer, nFrames, m_aBlocks);
 	else
 		ProcessAny(pMixBuffer, nFrames, nChannels, m_Matrix);
+}
+
+// ----------------------------------------------------------------
+// Function:	ApplyMatrix
+// Description:	N/A
+// ----------------------------------------------------------------
+void FMixerDSP_ChannelMatrix::ApplyMatrix(const LMatrix& Matrix)
+{
+	FMemory::Copy(m_Matrix, Matrix, sizeof(m_Matrix));
+
+	// Precompute column-major 4x4 subblocks by transposing each quadrant of the 8x8 matrix
+	for (int OutGroup = 0; OutGroup < 2; OutGroup++)
+	{
+		for (int InGroup = 0; InGroup < 2; InGroup++)
+		{
+			const int OutBase = OutGroup * 4;
+			const int InBase = InGroup * 4;
+			const v128 R0 = v128::Load(m_Matrix[OutBase + 0][InBase + 0], m_Matrix[OutBase + 0][InBase + 1], m_Matrix[OutBase + 0][InBase + 2], m_Matrix[OutBase + 0][InBase + 3]);
+			const v128 R1 = v128::Load(m_Matrix[OutBase + 1][InBase + 0], m_Matrix[OutBase + 1][InBase + 1], m_Matrix[OutBase + 1][InBase + 2], m_Matrix[OutBase + 1][InBase + 3]);
+			const v128 R2 = v128::Load(m_Matrix[OutBase + 2][InBase + 0], m_Matrix[OutBase + 2][InBase + 1], m_Matrix[OutBase + 2][InBase + 2], m_Matrix[OutBase + 2][InBase + 3]);
+			const v128 R3 = v128::Load(m_Matrix[OutBase + 3][InBase + 0], m_Matrix[OutBase + 3][InBase + 1], m_Matrix[OutBase + 3][InBase + 2], m_Matrix[OutBase + 3][InBase + 3]);
+			v128Util::Transpose(R0, R1, R2, R3, m_aBlocks[OutGroup][InGroup][0], m_aBlocks[OutGroup][InGroup][1], m_aBlocks[OutGroup][InGroup][2], m_aBlocks[OutGroup][InGroup][3]);
+		}
+	}
+
+	// Precompute duplicate rows for 2-channel path: [m[i][0], m[i][1], m[i][0], m[i][1]]
+	m_aRow2[0] = v128::Load(m_Matrix[0][0], m_Matrix[0][1], m_Matrix[0][0], m_Matrix[0][1]);
+	m_aRow2[1] = v128::Load(m_Matrix[1][0], m_Matrix[1][1], m_Matrix[1][0], m_Matrix[1][1]);
 }

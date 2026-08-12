@@ -31,15 +31,15 @@ public:
 	FMixerDSP_ChannelMatrix(const LMatrix& Matrix);
 	~FMixerDSP_ChannelMatrix() = default;
 
-	// Apply a new matrix (can be called at runtime)
-	void ApplyMatrix(const LMatrix& Matrix);
-	// Returns the current matrix
-	const LMatrix& GetMatrix() const { return m_Matrix; }
-
 	// Reset
 	virtual void Reset(const FAudioMixInfo&) override final;
 	// Process buffer
 	virtual void Process(const FAudioMixInfo&) override final;
+
+	// Apply a new matrix (can be called at runtime)
+	void ApplyMatrix(const LMatrix& Matrix);
+	// Returns the current matrix
+	const LMatrix& GetMatrix() const { return m_Matrix; }
 
 private:
 	// Gain matrix

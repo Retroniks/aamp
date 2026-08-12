@@ -39,15 +39,15 @@ public:
 	FMixerDSP_Freeverb();
 	~FMixerDSP_Freeverb();
 
-	// Apply parameters
-	void ApplyParameters(const LParameters& Parameters);
-	// Returns current parameters
-	const LParameters& GetParameters() const { return m_Parameters; }
-
 	// Reset
 	virtual void Reset(const FAudioMixInfo&) override final;
 	// Process buffer
 	virtual void Process(const FAudioMixInfo&) override final;
+
+	// Apply parameters
+	void ApplyParameters(const LParameters& Parameters);
+	// Returns current parameters
+	const LParameters& GetParameters() const { return m_Parameters; }
 
 private:
 	void AllocateBuffers();

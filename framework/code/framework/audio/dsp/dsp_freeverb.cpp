@@ -51,21 +51,6 @@ FMixerDSP_Freeverb::~FMixerDSP_Freeverb()
 }
 
 // ----------------------------------------------------------------
-// Function:	ApplyParameters
-// Description:	Apply all parameters from a parameters struct.
-// ----------------------------------------------------------------
-void FMixerDSP_Freeverb::ApplyParameters(const LParameters& Parameters)
-{
-	m_Parameters.m_RoomSize = FClamp01(Parameters.m_RoomSize);
-	m_Parameters.m_Damping = FClamp01(Parameters.m_Damping);
-	m_Parameters.m_Wet = FClamp01(Parameters.m_Wet);
-	m_Parameters.m_Dry = FClamp01(Parameters.m_Dry);
-	m_Parameters.m_Width = FClamp01(Parameters.m_Width);
-
-	RecalculateCoefficients();
-}
-
-// ----------------------------------------------------------------
 // Function:	RecalculateCoefficients
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -361,4 +346,19 @@ void FMixerDSP_Freeverb::Process(const FAudioMixInfo& Context)
 			pBuffer[iSample] = pBuffer[iSample] * Dry + LeftOut * Wet1;
 		}
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	ApplyParameters
+// Description:	Apply all parameters from a parameters struct.
+// ----------------------------------------------------------------
+void FMixerDSP_Freeverb::ApplyParameters(const LParameters& Parameters)
+{
+	m_Parameters.m_RoomSize = FClamp01(Parameters.m_RoomSize);
+	m_Parameters.m_Damping = FClamp01(Parameters.m_Damping);
+	m_Parameters.m_Wet = FClamp01(Parameters.m_Wet);
+	m_Parameters.m_Dry = FClamp01(Parameters.m_Dry);
+	m_Parameters.m_Width = FClamp01(Parameters.m_Width);
+
+	RecalculateCoefficients();
 }

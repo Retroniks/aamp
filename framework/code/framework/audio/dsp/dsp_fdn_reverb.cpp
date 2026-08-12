@@ -57,42 +57,6 @@ FMixerDSP_FDNReverb::~FMixerDSP_FDNReverb()
 }
 
 // ----------------------------------------------------------------
-// Function:	ApplyParameters
-// Description:	Apply all parameters from a parameters struct.
-//				Note: RoomSize changes require buffer reallocation
-//				which is handled internally.
-// ----------------------------------------------------------------
-void FMixerDSP_FDNReverb::ApplyParameters(const LParameters& Parameters)
-{
-	m_Parameters.m_DecayTime = FClamp(Parameters.m_DecayTime, 0.1f, 30.0f);
-	m_Parameters.m_Damping = FClamp01(Parameters.m_Damping);
-	m_Parameters.m_PreDelayMs = FClamp(Parameters.m_PreDelayMs, 0.0f, F_FDN_MAX_PREDELAY_MS);
-	m_Parameters.m_EarlyLevel = FClamp01(Parameters.m_EarlyLevel);
-	m_Parameters.m_LateLevel = FClamp01(Parameters.m_LateLevel);
-	m_Parameters.m_Dry = FClamp01(Parameters.m_Dry);
-	m_Parameters.m_Width = FClamp01(Parameters.m_Width);
-
-	// Room size changes delay lengths, requires reallocation
-	const float32 NewRoomSize = FClamp01(Parameters.m_RoomSize);
-	if (NewRoomSize != m_Parameters.m_RoomSize && m_SampleRate > 0)
-	{
-		m_Parameters.m_RoomSize = NewRoomSize;
-		FreeBuffers();
-		AllocateBuffers();
-		ClearBuffers();
-	}
-	else
-	{
-		m_Parameters.m_RoomSize = NewRoomSize;
-	}
-
-	if (m_SampleRate > 0)
-		m_nPreDelaySamples = FMin((int)(m_Parameters.m_PreDelayMs * 0.001f * m_SampleRate), m_nPreDelayLength - 1);
-
-	RecalculateCoefficients();
-}
-
-// ----------------------------------------------------------------
 // Function:	RecalculateCoefficients
 // Description:	Compute feedback gains from decay time and delay
 //				lengths, damping coefficients and stereo width gains.
@@ -399,4 +363,40 @@ void FMixerDSP_FDNReverb::Process(const FAudioMixInfo& Context)
 
 	// Store damping state for next buffer
 	m_DampState = vDampState;
+}
+
+// ----------------------------------------------------------------
+// Function:	ApplyParameters
+// Description:	Apply all parameters from a parameters struct.
+//				Note: RoomSize changes require buffer reallocation
+//				which is handled internally.
+// ----------------------------------------------------------------
+void FMixerDSP_FDNReverb::ApplyParameters(const LParameters& Parameters)
+{
+	m_Parameters.m_DecayTime = FClamp(Parameters.m_DecayTime, 0.1f, 30.0f);
+	m_Parameters.m_Damping = FClamp01(Parameters.m_Damping);
+	m_Parameters.m_PreDelayMs = FClamp(Parameters.m_PreDelayMs, 0.0f, F_FDN_MAX_PREDELAY_MS);
+	m_Parameters.m_EarlyLevel = FClamp01(Parameters.m_EarlyLevel);
+	m_Parameters.m_LateLevel = FClamp01(Parameters.m_LateLevel);
+	m_Parameters.m_Dry = FClamp01(Parameters.m_Dry);
+	m_Parameters.m_Width = FClamp01(Parameters.m_Width);
+
+	// Room size changes delay lengths, requires reallocation
+	const float32 NewRoomSize = FClamp01(Parameters.m_RoomSize);
+	if (NewRoomSize != m_Parameters.m_RoomSize && m_SampleRate > 0)
+	{
+		m_Parameters.m_RoomSize = NewRoomSize;
+		FreeBuffers();
+		AllocateBuffers();
+		ClearBuffers();
+	}
+	else
+	{
+		m_Parameters.m_RoomSize = NewRoomSize;
+	}
+
+	if (m_SampleRate > 0)
+		m_nPreDelaySamples = FMin((int)(m_Parameters.m_PreDelayMs * 0.001f * m_SampleRate), m_nPreDelayLength - 1);
+
+	RecalculateCoefficients();
 }
