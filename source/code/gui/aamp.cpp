@@ -163,6 +163,7 @@ int AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Opt
 	MainWindowInfo.m_GpuContextInfo.m_ClassName = GpuDriverName;
 	MainWindowInfo.m_GpuContextInfo.m_ApplicationName = "aamp";
 	MainWindowInfo.m_GpuContextInfo.m_SwapInterval = FGpuSwapInterval::VSYNC;
+	MainWindowInfo.m_GpuContextInfo.m_bFavorDiscreteGPU = false;
 #ifdef F_DEBUG
 	MainWindowInfo.m_GpuContextInfo.m_bValidation = true;
 #else
