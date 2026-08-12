@@ -90,8 +90,23 @@ bool FGpuContext_SDL::Create(FWindow* pWindow, const FWindowGpuContextInfo& Info
 #endif
 	}
 
+	// Device properties
+	const SDL_PropertiesID DeviceProperties = SDL_CreateProperties();
+	SDL_SetBooleanProperty(DeviceProperties, SDL_PROP_GPU_DEVICE_CREATE_DEBUGMODE_BOOLEAN, Info.m_bValidation);
+	SDL_SetBooleanProperty(DeviceProperties, SDL_PROP_GPU_DEVICE_CREATE_PREFERLOWPOWER_BOOLEAN, !Info.m_bFavorDiscreteGPU);
+	SDL_SetBooleanProperty(DeviceProperties, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_PRIVATE_BOOLEAN, (ShaderFormats & SDL_GPU_SHADERFORMAT_PRIVATE) != 0);
+	SDL_SetBooleanProperty(DeviceProperties, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_SPIRV_BOOLEAN, (ShaderFormats & SDL_GPU_SHADERFORMAT_SPIRV) != 0);
+	SDL_SetBooleanProperty(DeviceProperties, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_DXBC_BOOLEAN, (ShaderFormats & SDL_GPU_SHADERFORMAT_DXBC) != 0);
+	SDL_SetBooleanProperty(DeviceProperties, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_DXIL_BOOLEAN, (ShaderFormats & SDL_GPU_SHADERFORMAT_DXIL) != 0);
+	SDL_SetBooleanProperty(DeviceProperties, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_MSL_BOOLEAN, (ShaderFormats & SDL_GPU_SHADERFORMAT_MSL) != 0);
+	SDL_SetBooleanProperty(DeviceProperties, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_METALLIB_BOOLEAN, (ShaderFormats & SDL_GPU_SHADERFORMAT_METALLIB) != 0);
+	if (DeviceName.IsNonEmpty())
+		SDL_SetStringProperty(DeviceProperties, SDL_PROP_GPU_DEVICE_CREATE_NAME_STRING, DeviceName.GetPtr());
+
 	// Create SDL GPU device
-	m_pSDLDevice = SDL_CreateGPUDevice(ShaderFormats, Info.m_bValidation, DeviceName.IsEmpty() ? nullptr : DeviceName.GetPtr());
+	m_pSDLDevice = SDL_CreateGPUDeviceWithProperties(DeviceProperties);
+	SDL_DestroyProperties(DeviceProperties);
+
 	if (m_pSDLDevice == nullptr)
 	{
 		FLog::Error("[SDLGpuDrv] SDL_CreateGPUDevice failed with error message '%s'", SDL_GetError());

@@ -44,6 +44,8 @@ struct FWindowGpuContextInfo
 	FGpuSwapInterval m_SwapInterval = FGpuSwapInterval::VSYNC;
 	// Set to true to create a debug context with driver validation, if supported
 	bool m_bValidation = false;
+	// Prefer a discrete GPU when selecting the rendering device, if available
+	bool m_bFavorDiscreteGPU = true;
 };
 
 // ----------------------------------------------------------------

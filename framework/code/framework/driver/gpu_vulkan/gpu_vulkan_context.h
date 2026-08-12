@@ -116,7 +116,7 @@ public:
 
 private:
 	bool CreateInstance(const FString& ApplicationName, bool bValidation);
-	bool SelectPhysicalDevice();
+	bool SelectPhysicalDevice(bool bFavorDiscreteGPU);
 	bool CreateDevice();
 	bool CreateSurface(SDL_Window* pSDLWindow);
 	bool CreateSwapchain();

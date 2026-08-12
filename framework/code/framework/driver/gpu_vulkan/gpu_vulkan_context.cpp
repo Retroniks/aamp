@@ -120,7 +120,7 @@ bool FGpuContext_Vulkan::Create(FWindow* pWindow, const FWindowGpuContextInfo& I
 	if (!CreateSurface(pSDLWindow))
 		return false;
 
-	if (!SelectPhysicalDevice())
+	if (!SelectPhysicalDevice(Info.m_bFavorDiscreteGPU))
 		return false;
 
 	if (!CreateDevice())
@@ -261,7 +261,7 @@ bool FGpuContext_Vulkan::CreateInstance(const FString& ApplicationName, bool bVa
 // Function:	SelectPhysicalDevice
 // Description:	Pick the best available physical device
 // ----------------------------------------------------------------
-bool FGpuContext_Vulkan::SelectPhysicalDevice()
+bool FGpuContext_Vulkan::SelectPhysicalDevice(bool bFavorDiscreteGPU)
 {
 	uint32 nDevices = 0;
 	vkEnumeratePhysicalDevices(m_Instance, &nDevices, nullptr);
@@ -275,12 +275,14 @@ bool FGpuContext_Vulkan::SelectPhysicalDevice()
 	PhysicalDevices.SetNum(nDevices);
 	vkEnumeratePhysicalDevices(m_Instance, &nDevices, PhysicalDevices.GetPtr());
 
-	// Prefer discrete GPU; fall back to any device
+	const VkPhysicalDeviceType PreferredDeviceType = bFavorDiscreteGPU ? VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU : VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU;
+
+	// Prefer the requested device type; fall back to any device
 	for (int iDevice = 0; iDevice < PhysicalDevices.GetNum(); iDevice++)
 	{
 		VkPhysicalDeviceProperties Properties{};
 		vkGetPhysicalDeviceProperties(PhysicalDevices[iDevice], &Properties);
-		if (Properties.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU)
+		if (Properties.deviceType == PreferredDeviceType)
 		{
 			m_PhysicalDevice = PhysicalDevices[iDevice];
 			break;
