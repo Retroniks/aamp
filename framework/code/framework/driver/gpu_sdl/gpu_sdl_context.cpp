@@ -144,9 +144,7 @@ bool FGpuContext_SDL::Create(FWindow* pWindow, const FWindowGpuContextInfo& Info
 	m_ShaderRegistry.Reset(new FGpuShaderRegistry_SDL(this));
 	m_PipelineCache.Create(m_pSDLDevice);
 	m_ComputePipelineCache.Create(m_pSDLDevice);
-
-	// Create transfer manager
-	m_pTransferManager = new FGpuTransferManager_SDL(m_pSDLDevice);
+	m_TransferManager.Reset(new FGpuTransferManager_SDL(m_pSDLDevice));
 
 	SetSwapInterval(Info.m_SwapInterval);
 
@@ -176,8 +174,7 @@ void FGpuContext_SDL::Destroy()
 	m_ShaderRegistry.Reset();
 
 	// Destroy transfer manager
-	delete m_pTransferManager;
-	m_pTransferManager = nullptr;
+	m_TransferManager.Reset();
 
 #ifdef F_WITH_SDL_SHADERCROSS
 	// Quit SDL_shadercross
@@ -186,6 +183,7 @@ void FGpuContext_SDL::Destroy()
 
 	// Destroy SDL GPU device
 	SDL_DestroyGPUDevice(m_pSDLDevice);
+
 	m_pSDLDevice = nullptr;
 	m_pSDLWindow = nullptr;
 }
@@ -228,7 +226,7 @@ void FGpuContext_SDL::Dispatch(FGpuCommandBufferDesc& Buffer)
 
 	// Acquire a command buffer and flush all pending uploads through copy passes
 	SDL_GPUCommandBuffer* pSDLCommandBuffer = SDL_AcquireGPUCommandBuffer(m_pSDLDevice);
-	static_cast<FGpuTransferManager_SDL*>(m_pTransferManager)->FlushQueuedUploads(pSDLCommandBuffer);
+	static_cast<FGpuTransferManager_SDL&>(*m_TransferManager).FlushQueuedUploads(pSDLCommandBuffer);
 
 	// Build render passes
 	SDL_GPURenderPass* pSDLRenderPass = nullptr;
@@ -686,7 +684,7 @@ FGpuTexture* FGpuContext_SDL::CreateTexture(const FGpuTextureDesc& Desc)
 	}
 
 	if (pTexture->HasPendingUploads())
-		static_cast<FGpuTransferManager_SDL*>(m_pTransferManager)->RegisterPendingTexture(pTexture);
+		static_cast<FGpuTransferManager_SDL&>(*m_TransferManager).RegisterPendingTexture(pTexture);
 
 	return pTexture;
 }

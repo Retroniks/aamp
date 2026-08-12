@@ -138,7 +138,7 @@ bool FGpuContext_OpenGL::Create(FWindow* pWindow, const FWindowGpuContextInfo& I
 	m_ConstantScratch.m_pBuffer = static_cast<FGpuBuffer_OpenGL*>(CreateBuffer({F_GPU_BUFFER_USAGE_CONSTANT, F_GPU_USAGE_DYNAMIC, F_OPENGL_UNIFORM_BUFFER_SIZE}));
 
 	// Transfer manager
-	m_pTransferManager = new FGpuTransferManager_OpenGL;
+	m_TransferManager.Reset(new FGpuTransferManager_OpenGL);
 
 	// Create a global VAO and bind it
 	GLuint hGlobalVAO;
@@ -178,8 +178,7 @@ void FGpuContext_OpenGL::Destroy()
 	}
 
 	// Destroy transfer manager
-	delete m_pTransferManager;
-	m_pTransferManager = nullptr;
+	m_TransferManager.Reset();
 
 	// Destroy sampler presets while the GL context is still valid
 	DestroyBuiltinSamplers();
@@ -221,7 +220,7 @@ void FGpuContext_OpenGL::Dispatch(FGpuCommandBufferDesc& Buffer)
 
 	// At the outermost Dispatch, drain any uploads that were queued from a non-GL thread
 	if (m_DispatchDepth == 1)
-		static_cast<FGpuTransferManager_OpenGL*>(m_pTransferManager)->FlushQueuedUploads();
+		static_cast<FGpuTransferManager_OpenGL&>(*m_TransferManager).FlushQueuedUploads();
 
 	// Reset constant scratch buffer at the outermost dispatch only
 	if (m_DispatchDepth == 1)

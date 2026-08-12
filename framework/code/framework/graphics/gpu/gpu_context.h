@@ -183,7 +183,7 @@ public:
 	// Returns a cached builtin sampler, creating it on first use
 	FGpuSampler* GetBuiltinSampler(FGpuBuiltinSampler Sampler);
 	// Returns the transfer manager for this context
-	FGpuTransferManager* GetTransferManager() { return m_pTransferManager; }
+	FGpuTransferManager* GetTransferManager() { return m_TransferManager; }
 	// Returns the current swap interval
 	FGpuSwapInterval GetSwapInterval() const { return m_SwapInterval; }
 
@@ -194,6 +194,6 @@ protected:
 
 protected:
 	FGpuSwapInterval m_SwapInterval = FGpuSwapInterval::VSYNC;
-	FGpuTransferManager* m_pTransferManager = nullptr;
+	FUniquePtr<FGpuTransferManager> m_TransferManager;
 	FUniquePtr<FGpuSampler> m_aBuiltinSamplers[F_GPU_SAMPLER_COUNT];
 };

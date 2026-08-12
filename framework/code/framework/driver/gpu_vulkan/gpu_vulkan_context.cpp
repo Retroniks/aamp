@@ -155,7 +155,7 @@ bool FGpuContext_Vulkan::Create(FWindow* pWindow, const FWindowGpuContextInfo& I
 	m_ShaderRegistry.Reset(new FGpuShaderRegistry_Vulkan(this));
 	m_PipelineCache.Create(m_Device, m_PhysicalDevice);
 	m_ComputePipelineCache.Create(m_Device, &m_PipelineCache);
-	m_pTransferManager = new FGpuTransferManager_Vulkan(this);
+	m_TransferManager.Reset(new FGpuTransferManager_Vulkan(this));
 
 	// Fill in capabilities
 	m_Capabilities.m_bSupportsStorageBuffer = true;
@@ -712,9 +712,7 @@ void FGpuContext_Vulkan::Destroy()
 	m_PipelineCache.Destroy();
 	m_ComputePipelineCache.Destroy();
 	m_ShaderRegistry.Reset();
-
-	delete m_pTransferManager;
-	m_pTransferManager = nullptr;
+	m_TransferManager.Reset();
 
 	DestroySwapchain();
 	DestroyFrameData();
@@ -836,7 +834,7 @@ void FGpuContext_Vulkan::Dispatch(FGpuCommandBufferDesc& Buffer)
 	vkBeginCommandBuffer(rFrameData.m_CommandBuffer, &BeginInfo);
 
 	// Flush pending resource uploads
-	static_cast<FGpuTransferManager_Vulkan*>(m_pTransferManager)->FlushQueuedUploads(rFrameData.m_CommandBuffer);
+	static_cast<FGpuTransferManager_Vulkan&>(*m_TransferManager).FlushQueuedUploads(rFrameData.m_CommandBuffer);
 
 	// Dispatch all commands
 	DispatchCommands(rFrameData.m_CommandBuffer, Buffer.m_ppCommands, Buffer.m_nCommands);
@@ -1829,7 +1827,7 @@ FGpuTexture* FGpuContext_Vulkan::CreateTexture(const FGpuTextureDesc& Desc)
 	}
 
 	if (pTexture->HasPendingUploads())
-		static_cast<FGpuTransferManager_Vulkan*>(m_pTransferManager)->RegisterPendingTexture(pTexture);
+		static_cast<FGpuTransferManager_Vulkan&>(*m_TransferManager).RegisterPendingTexture(pTexture);
 
 	return pTexture;
 }
