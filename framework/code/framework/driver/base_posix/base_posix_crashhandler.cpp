@@ -45,7 +45,7 @@ static void CrashSignalHandler(int Signal)
 			break;
 	}
 
-	FLog::Print("[Crash] Signal %s (%d) - callstack:\n", pSignalName, Signal);
+	FLog::Print("[CrashHandler] Signal %s (%d) - callstack:\n", pSignalName, Signal);
 
 	void* aFrames[MAX_FRAMES];
 	const int nFrames = backtrace(aFrames, MAX_FRAMES);
@@ -56,7 +56,7 @@ static void CrashSignalHandler(int Signal)
 
 	std::free(ppSymbols);
 
-	FLog::Error("[Crash] Signal %s (%d) - aborting", pSignalName, Signal);
+	FLog::Error("[CrashHandler] Signal %s (%d) - aborting", pSignalName, Signal);
 
 	std::abort();
 }

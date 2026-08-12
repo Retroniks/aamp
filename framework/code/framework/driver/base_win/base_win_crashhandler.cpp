@@ -6,6 +6,7 @@
 
 #ifdef F_PLATFORM_WINDOWS
 
+#include <atomic>
 #include <cstdlib>
 #include <framework/base/log/log.h>
 
@@ -16,6 +17,72 @@
 
 static constexpr int MAX_FRAMES = 32;
 static constexpr int MAX_NAME_LENGTH = 256;
+static std::atomic<bool> g_bCrashDumpWritten = false;
+
+// ----------------------------------------------------------------
+// Function:	WriteMiniDump
+// Description:	Write a compact crash dump beside the executable
+// ----------------------------------------------------------------
+static void WriteMiniDump(EXCEPTION_POINTERS* pExceptionInfo)
+{
+	char aFilename[MAX_PATH] = {};
+	const DWORD FilenameLength = GetModuleFileNameA(nullptr, aFilename, DWORD(sizeof(aFilename)));
+	if (FilenameLength == 0 || FilenameLength >= sizeof(aFilename) - 4)
+	{
+		FLog::Print("[CrashHandler] Failed to create minidump filename\n");
+		return;
+	}
+
+	int iExtension = -1;
+	for (int i = 0; aFilename[i] != '\0'; i++)
+	{
+		if (aFilename[i] == '\\' || aFilename[i] == '/')
+			iExtension = -1;
+		else if (aFilename[i] == '.')
+			iExtension = i;
+	}
+	if (iExtension == -1)
+	{
+		FLog::Print("[CrashHandler] Failed to find executable extension for minidump\n");
+		return;
+	}
+
+	aFilename[iExtension + 1] = 'd';
+	aFilename[iExtension + 2] = 'm';
+	aFilename[iExtension + 3] = 'p';
+
+	const HANDLE hFile = CreateFileA(aFilename, GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+	if (hFile == INVALID_HANDLE_VALUE)
+	{
+		FLog::Print("[CrashHandler] Failed to create minidump file (error=%lu)\n", GetLastError());
+		return;
+	}
+
+	MINIDUMP_EXCEPTION_INFORMATION ExceptionInfo{};
+	ExceptionInfo.ThreadId = GetCurrentThreadId();
+	ExceptionInfo.ExceptionPointers = pExceptionInfo;
+	ExceptionInfo.ClientPointers = FALSE;
+
+	const MINIDUMP_TYPE DumpType = MINIDUMP_TYPE(MiniDumpNormal | MiniDumpWithThreadInfo | MiniDumpWithUnloadedModules | MiniDumpWithDataSegs | MiniDumpWithIndirectlyReferencedMemory);
+	const bool bWritten = MiniDumpWriteDump(GetCurrentProcess(), GetCurrentProcessId(), hFile, DumpType, &ExceptionInfo, nullptr, nullptr) != FALSE;
+	const DWORD Error = bWritten ? 0 : GetLastError();
+	CloseHandle(hFile);
+
+	if (bWritten)
+		FLog::Print("[CrashHandler] Minidump written to %s\n", aFilename);
+	else
+		FLog::Print("[CrashHandler] Failed to write minidump (error=%lu)\n", Error);
+}
+
+// ----------------------------------------------------------------
+// Function:	TryWriteMiniDump
+// Description:	Write one dump when an access violation first reaches a crash handler
+// ----------------------------------------------------------------
+static void TryWriteMiniDump(EXCEPTION_POINTERS* pExceptionInfo)
+{
+	if (!g_bCrashDumpWritten.exchange(true, std::memory_order_relaxed))
+		WriteMiniDump(pExceptionInfo);
+}
 
 // ----------------------------------------------------------------
 // Function:	PrintCallstack
@@ -66,10 +133,23 @@ static void PrintCallstack(CONTEXT* pContext)
 // ----------------------------------------------------------------
 static LONG WINAPI UnhandledExceptionCallback(EXCEPTION_POINTERS* pExceptionInfo)
 {
-	FLog::Print("[Crash] Unhandled exception 0x%08X - callstack:\n", pExceptionInfo->ExceptionRecord->ExceptionCode);
+	WriteMiniDump(pExceptionInfo);
+	FLog::Print("[CrashHandler] Unhandled exception 0x%08X - callstack:\n", pExceptionInfo->ExceptionRecord->ExceptionCode);
 	PrintCallstack(pExceptionInfo->ContextRecord);
-	FLog::Error("[Crash] Process is aborting");
+	FLog::Error("[CrashHandler] Process is aborting");
 	std::abort();
+	return EXCEPTION_CONTINUE_SEARCH;
+}
+
+// ----------------------------------------------------------------
+// Function:	VectoredExceptionCallback
+// Description:	Capture access violations before third-party filters can replace ours
+// ----------------------------------------------------------------
+static LONG WINAPI VectoredExceptionCallback(EXCEPTION_POINTERS* pExceptionInfo)
+{
+	if (pExceptionInfo->ExceptionRecord->ExceptionCode == EXCEPTION_ACCESS_VIOLATION)
+		TryWriteMiniDump(pExceptionInfo);
+
 	return EXCEPTION_CONTINUE_SEARCH;
 }
 
@@ -79,6 +159,7 @@ static LONG WINAPI UnhandledExceptionCallback(EXCEPTION_POINTERS* pExceptionInfo
 // ----------------------------------------------------------------
 void InstallCrashHandler()
 {
+	AddVectoredExceptionHandler(1, VectoredExceptionCallback);
 	SetUnhandledExceptionFilter(UnhandledExceptionCallback);
 }
 
