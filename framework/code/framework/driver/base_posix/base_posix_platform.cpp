@@ -8,13 +8,109 @@
 
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <ctime>
 #include <sys/signal.h>
+#include <unistd.h>
+#if defined F_PLATFORM_FREEBSD
+#	include <libutil.h>
+#	include <sys/user.h>
+#endif
 #include <framework/base/system/system.h>
 #include <framework/base/container/path.h>
+#include <framework/base/concurrency/mutex.h>
 
 extern void InstallCrashHandler();
 static void InstallSignalCallbacks();
+
+// ----------------------------------------------------------------
+// Function:	GetProcessCPUUsage
+// Description:	Returns process CPU usage normalized to online processor count
+// ----------------------------------------------------------------
+static int GetProcessCPUUsage()
+{
+	static timespec PreviousWallTime{};
+	static timespec PreviousCPUTime{};
+
+	timespec WallTime;
+	timespec CPUTime;
+	if (clock_gettime(CLOCK_MONOTONIC, &WallTime) != 0 || clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &CPUTime) != 0)
+		return -1;
+
+	if (PreviousWallTime.tv_sec == 0 && PreviousWallTime.tv_nsec == 0)
+	{
+		PreviousWallTime = WallTime;
+		PreviousCPUTime = CPUTime;
+		return -1;
+	}
+
+	const double WallSeconds = double(WallTime.tv_sec - PreviousWallTime.tv_sec) + double(WallTime.tv_nsec - PreviousWallTime.tv_nsec) * 1e-9;
+	const double CPUSeconds = double(CPUTime.tv_sec - PreviousCPUTime.tv_sec) + double(CPUTime.tv_nsec - PreviousCPUTime.tv_nsec) * 1e-9;
+	PreviousWallTime = WallTime;
+	PreviousCPUTime = CPUTime;
+
+	const long nProcessors = sysconf(_SC_NPROCESSORS_ONLN);
+	if (WallSeconds <= 0.0 || nProcessors <= 0)
+		return -1;
+
+	return int(CPUSeconds * 100.0 / (WallSeconds * nProcessors));
+}
+
+#if defined F_PLATFORM_LINUX
+// ----------------------------------------------------------------
+// Function:	GetPrivateMemoryUsageKB
+// Description:	Returns private resident memory from procfs
+// ----------------------------------------------------------------
+static int GetPrivateMemoryUsageKB()
+{
+	constexpr int PRIVATE_CLEAN_PREFIX_LENGTH = sizeof("Private_Clean:") - 1;
+	constexpr int PRIVATE_DIRTY_PREFIX_LENGTH = sizeof("Private_Dirty:") - 1;
+
+	FILE* pFile = std::fopen("/proc/self/smaps_rollup", "r");
+	if (pFile == nullptr)
+		pFile = std::fopen("/proc/self/smaps", "r");
+	if (pFile == nullptr)
+		return -1;
+
+	int nPrivateMemoryKB = 0;
+	char aLine[256];
+	while (std::fgets(aLine, sizeof(aLine), pFile) != nullptr)
+	{
+		int nMemoryKB = 0;
+		if ((std::strncmp(aLine, "Private_Clean:", PRIVATE_CLEAN_PREFIX_LENGTH) == 0 || std::strncmp(aLine, "Private_Dirty:", PRIVATE_DIRTY_PREFIX_LENGTH) == 0) && std::sscanf(aLine + PRIVATE_CLEAN_PREFIX_LENGTH, "%d", &nMemoryKB) == 1)
+			nPrivateMemoryKB += nMemoryKB;
+	}
+
+	std::fclose(pFile);
+	return nPrivateMemoryKB;
+}
+#elif defined F_PLATFORM_FREEBSD
+// ----------------------------------------------------------------
+// Function:	GetPrivateMemoryUsageKB
+// Description:	Returns private resident memory from the process VM map
+// ----------------------------------------------------------------
+static int GetPrivateMemoryUsageKB()
+{
+	int nEntries = 0;
+	struct kinfo_vmentry* pEntries = kinfo_getvmmap(getpid(), &nEntries);
+	if (pEntries == nullptr)
+		return -1;
+
+	const long PageSize = sysconf(_SC_PAGESIZE);
+	if (PageSize <= 0)
+	{
+		std::free(pEntries);
+		return -1;
+	}
+
+	int64 nPrivatePages = 0;
+	for (int iEntry = 0; iEntry < nEntries; iEntry++)
+		nPrivatePages += pEntries[iEntry].kve_private_resident;
+
+	std::free(pEntries);
+	return int(nPrivatePages * PageSize / 1024);
+}
+#endif
 
 // ----------------------------------------------------------------
 // Function:	SignalCallback_Break
@@ -87,9 +183,22 @@ void FPlatform::Trace(const char* pMessage, int Length)
 // ----------------------------------------------------------------
 FProcessInfo FPlatform::GetProcessInfo()
 {
-	FProcessInfo ProcessInfo;
-	ProcessInfo.m_CPUUsage = 0;
-	ProcessInfo.m_MemoryUsageKB = 0;
+	static FProcessInfo ProcessInfo;
+	static timespec LastSampleTime{};
+	static FMutex ProcessInfoMutex;
+	F_CRITICAL_SECTION_SCOPE(ProcessInfoMutex);
+
+	timespec CurrentTime;
+	if (clock_gettime(CLOCK_MONOTONIC, &CurrentTime) != 0)
+		return ProcessInfo;
+
+	const double ElapsedSeconds = double(CurrentTime.tv_sec - LastSampleTime.tv_sec) + double(CurrentTime.tv_nsec - LastSampleTime.tv_nsec) * 1e-9;
+	if (LastSampleTime.tv_sec == 0 || ElapsedSeconds >= 1.0)
+	{
+		ProcessInfo.m_CPUUsage = GetProcessCPUUsage();
+		ProcessInfo.m_PrivateMemoryUsageKB = GetPrivateMemoryUsageKB();
+		LastSampleTime = CurrentTime;
+	}
 
 	return ProcessInfo;
 }

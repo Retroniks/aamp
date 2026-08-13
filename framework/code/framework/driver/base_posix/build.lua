@@ -7,6 +7,8 @@ function Unit:Patch(settings, target, config)
 	if platform == "linux" then
 		settings.link.libs:Add("atomic")
 		--settings.link.libs:Add("dl")
+	elseif platform == "freebsd" then
+		settings.link.libs:Add("util")
 	end
 
 	settings.cc.includes:Add(PathJoin(self.path, "../../."))

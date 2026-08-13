@@ -18,12 +18,12 @@ struct FSystemInfo;
 // ----------------------------------------------------------------
 struct FProcessInfo
 {
-	FProcessInfo() : m_CPUUsage(-1), m_MemoryUsageKB(-1) { }
+	FProcessInfo() : m_CPUUsage(-1), m_PrivateMemoryUsageKB(-1) { }
 
 	// Process CPU usage estimate in percent
 	int m_CPUUsage;
-	// Process memory usage in kibibytes
-	int m_MemoryUsageKB;
+	// Private committed memory usage in kibibytes on Windows and private resident memory usage on Linux and FreeBSD
+	int m_PrivateMemoryUsageKB;
 };
 
 // ----------------------------------------------------------------

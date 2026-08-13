@@ -103,10 +103,11 @@ FProcessInfo FPlatform::GetProcessInfo()
 	static FCPUUsage CPUUsage;
 	ProcessInfo.m_CPUUsage = CPUUsage.GetUsage();
 
-	// Retrieve memory usage
-	PROCESS_MEMORY_COUNTERS ProcessMemoryCounters;
-	if (GetProcessMemoryInfo(GetCurrentProcess(), &ProcessMemoryCounters, sizeof(PROCESS_MEMORY_COUNTERS)))
-		ProcessInfo.m_MemoryUsageKB = int(ProcessMemoryCounters.WorkingSetSize / 1024);
+	// Retrieve private committed memory usage
+	PROCESS_MEMORY_COUNTERS_EX ProcessMemoryCounters;
+	ProcessMemoryCounters.cb = sizeof(ProcessMemoryCounters);
+	if (GetProcessMemoryInfo(GetCurrentProcess(), reinterpret_cast<PROCESS_MEMORY_COUNTERS*>(&ProcessMemoryCounters), sizeof(ProcessMemoryCounters)))
+		ProcessInfo.m_PrivateMemoryUsageKB = int(ProcessMemoryCounters.PrivateUsage / 1024);
 
 	return ProcessInfo;
 }
