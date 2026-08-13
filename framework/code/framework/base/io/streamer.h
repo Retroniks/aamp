@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <atomic>
 #include <framework/base/types/delegate.h>
 #include <framework/base/types/handle.h>
 #include <framework/base/types/uniqueptr.h>
@@ -61,6 +62,16 @@ struct FStreamResult
 };
 
 // ----------------------------------------------------------------
+// Struct:		FStreamerQueueInfo
+// Description:	Outstanding streaming work
+// ----------------------------------------------------------------
+struct FStreamerQueueInfo
+{
+	int m_RequestCount = 0;
+	int64 m_Bytes = 0;
+};
+
+// ----------------------------------------------------------------
 // Class:		FStreamer
 // Description:	Async read-only file streamer
 // ----------------------------------------------------------------
@@ -109,6 +120,8 @@ public:
 	int GetRequestCount() const;
 	// Returns the number of outstanding requests at the given priority
 	int GetRequestCountForPriority(FStreamPriority Priority) const;
+	// Returns an approximate unlocked snapshot of requests that have not yet completed and their requested bytes, for diagnostics only
+	FStreamerQueueInfo GetQueueInfo() const;
 	// Returns the streaming buffer capacity in bytes
 	size_t GetBufferSize() const { return m_pPool ? m_pPool->GetTotalSize() : 0; }
 
@@ -143,4 +156,6 @@ private:
 	FMutex m_DispatchMutex;
 	// Increasing ID counter (0 == invalid)
 	uint32 m_NextId = 1;
+	std::atomic<int> m_QueuedRequestCount = 0;
+	std::atomic<int64> m_QueuedBytes = 0;
 };

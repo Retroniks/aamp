@@ -75,6 +75,54 @@ struct LCallbackReceiver
 	}
 };
 
+// Reader that waits until the test allows its first read to continue
+struct LBlockingMemoryReader : public FMemoryReader
+{
+	LBlockingMemoryReader(const void* pData, fint Size) : FMemoryReader(pData, Size) { }
+
+	virtual fint Read(void* pDest, fint nBytes) override
+	{
+		m_Mutex.Lock();
+		m_bStarted = true;
+		m_Started.Broadcast();
+		while (m_bContinue == false)
+			m_Continue.Wait(m_Mutex);
+		m_Mutex.Unlock();
+
+		return FMemoryReader::Read(pDest, nBytes);
+	}
+
+	void WaitUntilStarted()
+	{
+		m_Mutex.Lock();
+		while (m_bStarted == false)
+			m_Started.Wait(m_Mutex);
+		m_Mutex.Unlock();
+	}
+
+	void Continue()
+	{
+		m_Mutex.Lock();
+		m_bContinue = true;
+		m_Continue.Broadcast();
+		m_Mutex.Unlock();
+	}
+
+	FMutex m_Mutex;
+	FCondition m_Started;
+	FCondition m_Continue;
+	bool m_bStarted = false;
+	bool m_bContinue = false;
+};
+
+// Releases a blocked reader when the test exits early
+struct LContinueOnExit
+{
+	~LContinueOnExit() { m_rReader.Continue(); }
+
+	LBlockingMemoryReader& m_rReader;
+};
+
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FStreamer_BasicRead
 // Description:	Read a known file and verify the received data
@@ -201,7 +249,6 @@ static int FUnitTest_FStreamer_CancelPending()
 	FArray<uint8> BigData;
 	BigData.SetNum(int(HalfPool));
 	FMemory::Fill(BigData.GetPtr(), HalfPool, 0xAB);
-
 	LTempFile TempFileA(BigData.GetPtr(), fint(HalfPool));
 	LTempFile TempFileB(BigData.GetPtr(), fint(HalfPool));
 
@@ -238,6 +285,64 @@ static int FUnitTest_FStreamer_CancelPending()
 	if (ReceiverA.m_Status != FStreamStatus::COMPLETED)
 		return __LINE__;
 	if (ReceiverA.m_nCallbacks.load() != 1)
+		return __LINE__;
+
+	return 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	FUnitTest_FStreamer_ReleasePending
+// Description:	Release a request while it is waiting for pool memory
+// ----------------------------------------------------------------
+static int FUnitTest_FStreamer_ReleasePending()
+{
+	const size_t HalfPool = TestPoolSize / 2 + 1;
+	FArray<uint8> BigData;
+	BigData.SetNum(int(HalfPool));
+	FMemory::Fill(BigData.GetPtr(), HalfPool, 0xAB);
+
+	FThreadPool Pool("StreamerTestPool", 1);
+	FStreamingBuffer StreamPool;
+	StreamPool.Create(TestPoolSize);
+
+	LCallbackReceiver ReceiverA;
+	LCallbackReceiver ReceiverB;
+
+	LBlockingMemoryReader ReaderA(BigData.GetPtr(), fint(HalfPool));
+	FMemoryReader ReaderB(BigData.GetPtr(), fint(HalfPool));
+
+	// The streamer must join its worker before either reader or callback receiver is destroyed
+	FStreamer Streamer;
+	Streamer.Create(Pool, StreamPool);
+
+	const FStreamHandle hA = Streamer.Request(ReaderA, ReaderA.GetSize(), FStreamPriority::NORMAL, ReceiverA.MakeCallback(), FStreamDispatch::MAIN_THREAD);
+	if (hA.IsInvalid())
+		return __LINE__;
+
+	LContinueOnExit ContinueOnExit{ ReaderA };
+	ReaderA.WaitUntilStarted();
+	const FStreamHandle hB = Streamer.Request(ReaderB, ReaderB.GetSize(), FStreamPriority::NORMAL, ReceiverB.MakeCallback(), FStreamDispatch::MAIN_THREAD);
+	if (hB.IsInvalid())
+		return __LINE__;
+
+	const FStreamerQueueInfo InitialQueueInfo = Streamer.GetQueueInfo();
+	if (InitialQueueInfo.m_RequestCount != 2 || InitialQueueInfo.m_Bytes != int64(HalfPool * 2))
+		return __LINE__;
+
+	Streamer.Release(hB);
+	const FStreamerQueueInfo WaitingReleasedQueueInfo = Streamer.GetQueueInfo();
+	if (WaitingReleasedQueueInfo.m_RequestCount != 1 || WaitingReleasedQueueInfo.m_Bytes != int64(HalfPool))
+		return __LINE__;
+	if (ReceiverB.m_nCallbacks.load() != 0)
+		return __LINE__;
+
+	ReaderA.Continue();
+	Streamer.Wait(hA);
+	Streamer.DispatchCallbacks();
+	Streamer.Release(hA);
+
+	const FStreamerQueueInfo FinalQueueInfo = Streamer.GetQueueInfo();
+	if (FinalQueueInfo.m_RequestCount != 0 || FinalQueueInfo.m_Bytes != 0)
 		return __LINE__;
 
 	return 0;
@@ -593,6 +698,7 @@ F_UNITTEST_REGISTER("FStreamer", "BasicRead", FUnitTest_FStreamer_BasicRead);
 F_UNITTEST_REGISTER("FStreamer", "OwnedReader", FUnitTest_FStreamer_OwnedReader);
 F_UNITTEST_REGISTER("FStreamer", "InvalidPath", FUnitTest_FStreamer_InvalidPath);
 F_UNITTEST_REGISTER("FStreamer", "CancelPending", FUnitTest_FStreamer_CancelPending);
+F_UNITTEST_REGISTER("FStreamer", "ReleasePending", FUnitTest_FStreamer_ReleasePending);
 F_UNITTEST_REGISTER("FStreamer", "MultipleRequests", FUnitTest_FStreamer_MultipleRequests);
 F_UNITTEST_REGISTER("FStreamer", "PartialRead", FUnitTest_FStreamer_PartialRead);
 F_UNITTEST_REGISTER("FStreamer", "PoolWaiting", FUnitTest_FStreamer_PoolWaiting);

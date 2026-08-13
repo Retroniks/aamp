@@ -133,6 +133,8 @@ void FStreamer::Destroy()
 	m_pPool = nullptr;
 	m_Requests.Clear();
 	m_WaitingRequests.Clear();
+	m_QueuedRequestCount.store(0, std::memory_order_relaxed);
+	m_QueuedBytes.store(0, std::memory_order_relaxed);
 	m_Mutex.Unlock();
 
 	// Drop callbacks that were not dispatched before Destroy
@@ -185,6 +187,8 @@ FStreamHandle FStreamer::Request(FReader& rReader, fint Offset, fint nBytes, FSt
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 	pRequest->m_Id = m_NextId++;
 	m_Requests[pRequest->m_Id] = pRequest;
+	m_QueuedRequestCount.fetch_add(1, std::memory_order_relaxed);
+	m_QueuedBytes.fetch_add(nBytes, std::memory_order_relaxed);
 	SubmitOrEnqueue(pRequest);
 
 	return FStreamHandle(pRequest->m_Id);
@@ -227,6 +231,8 @@ FStreamHandle FStreamer::Request(FUniquePtr<FReader> Reader, fint nBytes, FStrea
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 	pRequest->m_Id = m_NextId++;
 	m_Requests[pRequest->m_Id] = pRequest;
+	m_QueuedRequestCount.fetch_add(1, std::memory_order_relaxed);
+	m_QueuedBytes.fetch_add(nBytes, std::memory_order_relaxed);
 	SubmitOrEnqueue(pRequest);
 
 	return FStreamHandle(pRequest->m_Id);
@@ -263,6 +269,8 @@ FStreamHandle FStreamer::Request(const FString& Filepath, FStreamPriority Priori
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 	pRequest->m_Id = m_NextId++;
 	m_Requests[pRequest->m_Id] = pRequest;
+	m_QueuedRequestCount.fetch_add(1, std::memory_order_relaxed);
+	m_QueuedBytes.fetch_add(FileSize, std::memory_order_relaxed);
 	SubmitOrEnqueue(pRequest);
 
 	return FStreamHandle(pRequest->m_Id);
@@ -309,11 +317,14 @@ bool FStreamer::Cancel(FStreamHandle Handle)
 		}
 	}
 
+	const fint RequestedBytes = pRequest->m_nRequestedBytes;
 	if (pRequest->m_bOwnsReader)
 		delete pRequest->m_pReader;
 
 	delete pRequest;
 	m_Requests.Remove(It);
+	m_QueuedRequestCount.fetch_sub(1, std::memory_order_relaxed);
+	m_QueuedBytes.fetch_sub(RequestedBytes, std::memory_order_relaxed);
 
 	return true;
 }
@@ -365,8 +376,13 @@ void FStreamer::Release(FStreamHandle Handle)
 		return;
 
 	LRequest* const pRequest = *It;
-	if (!F_VERIFY(!pRequest->m_JobHandle.IsValid() || pRequest->m_Status.load() == FStreamStatus::COMPLETED || pRequest->m_Status.load() == FStreamStatus::FAILED))
+	const FStreamStatus Status = pRequest->m_Status.load();
+	if (!F_VERIFY(!pRequest->m_JobHandle.IsValid() || Status == FStreamStatus::COMPLETED || Status == FStreamStatus::FAILED))
 		return;
+
+	const fint RequestedBytes = pRequest->m_nRequestedBytes;
+	// Only a request that never got pool memory is still accounted, a scheduled one is rejected by the check above
+	const bool bAccounted = Status == FStreamStatus::PENDING;
 
 	for (int i = 0; i < m_WaitingRequests.GetNum(); i++)
 	{
@@ -384,6 +400,11 @@ void FStreamer::Release(FStreamHandle Handle)
 
 	delete pRequest;
 	m_Requests.Remove(It);
+	if (bAccounted)
+	{
+		m_QueuedRequestCount.fetch_sub(1, std::memory_order_relaxed);
+		m_QueuedBytes.fetch_sub(RequestedBytes, std::memory_order_relaxed);
+	}
 
 	// Re-attempt to schedule requests that were waiting for pool memory
 	ProcessWaitingRequests();
@@ -427,6 +448,19 @@ int FStreamer::GetRequestCountForPriority(FStreamPriority Priority) const
 			nCount++;
 	}
 	return nCount;
+}
+
+// ----------------------------------------------------------------
+// Function:	GetQueueInfo
+// Description:	N/A
+// ----------------------------------------------------------------
+FStreamerQueueInfo FStreamer::GetQueueInfo() const
+{
+	FStreamerQueueInfo QueueInfo;
+	QueueInfo.m_RequestCount = m_QueuedRequestCount.load(std::memory_order_relaxed);
+	QueueInfo.m_Bytes = m_QueuedBytes.load(std::memory_order_relaxed);
+
+	return QueueInfo;
 }
 
 // ----------------------------------------------------------------
@@ -507,6 +541,8 @@ void FStreamer::ExecuteRequest(LRequest* pRequest)
 			}
 
 			pRequest->m_Status.store(FStreamStatus::FAILED);
+			m_QueuedRequestCount.fetch_sub(1, std::memory_order_relaxed);
+			m_QueuedBytes.fetch_sub(pRequest->m_nRequestedBytes, std::memory_order_relaxed);
 			FStreamResult Result{ FStreamHandle(pRequest->m_Id), FStreamStatus::FAILED, FMemoryReader() };
 
 			if (Dispatch == FStreamDispatch::WORKER_THREAD)
@@ -536,6 +572,8 @@ void FStreamer::ExecuteRequest(LRequest* pRequest)
 	const bool bSuccess = BytesRead == pRequest->m_nRequestedBytes;
 	const FStreamStatus Status = bSuccess ? FStreamStatus::COMPLETED : FStreamStatus::FAILED;
 	pRequest->m_Status.store(Status);
+	m_QueuedRequestCount.fetch_sub(1, std::memory_order_relaxed);
+	m_QueuedBytes.fetch_sub(pRequest->m_nRequestedBytes, std::memory_order_relaxed);
 
 	// Prepare result and callback
 	FStreamResult Result{ FStreamHandle(pRequest->m_Id), Status, bSuccess ? FMemoryReader(pRequest->m_pBuffer, BytesRead) : FMemoryReader() };
