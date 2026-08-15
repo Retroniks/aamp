@@ -30,6 +30,12 @@ class FGpuTransferManager_SDL : public FGpuTransferManager
 		bool m_bCycle;
 	};
 
+	struct LInitialBatch
+	{
+		FArray<FGpuNativeResource*> m_Resources;
+		SDL_GPUFence* m_pFence = nullptr;
+	};
+
 public:
 	FGpuTransferManager_SDL(SDL_GPUDevice* pDevice) : m_pSDLDevice(pDevice) { }
 	~FGpuTransferManager_SDL();
@@ -41,14 +47,34 @@ public:
 	// Stage a CPU -> GPU texture sub-region upload for the next flush
 	virtual void UploadTextureSubData(FGpuTexture* pDest, const void* pData, int SrcRowPitch, int x, int y, int Width, int Height, int MipLevel, int Layer) override final;
 
+	// Move a newly created queued buffer's initial upload into the next initial-transfer batch
+	virtual void QueueInitialBuffer(FGpuBuffer* pBuffer) override final;
+	// Move a newly created queued texture's initial upload into the next initial-transfer batch
+	virtual void QueueInitialTexture(FGpuTexture* pTexture) override final;
+	// Submit all initial resources queued since the previous submission
+	virtual void SubmitInitialResources() override final;
+	// Append initial resources whose upload has completed
+	virtual void PollCompletedInitialResources(FArray<FGpuNativeResource*>& rCompleted) override final;
+	// Wait for and release all initial-transfer work during context teardown
+	virtual void DrainInitialResources() override final;
+
 	// Register a texture that already has pending staged uploads (used by CreateTexture)
 	void RegisterPendingTexture(FGpuTexture_SDL* pTexture);
 	// Emit all pending buffer and texture copies through SDL copy passes
 	void FlushQueuedUploads(SDL_GPUCommandBuffer* pSDLCommandBuffer);
 
 private:
+	// Lazily begin the copy-only submission used by this dispatch's admitted resources
+	SDL_GPUCopyPass* GetInitialCopyPass();
+
+private:
 	FMutex m_Mutex;
-	SDL_GPUDevice* m_pSDLDevice;
 	FArray<LQueuedBufferUpload> m_QueuedBufferUploads;
 	FUniqueArray<FGpuTexture_SDL*> m_PendingTextureUploads;
+	FArray<FGpuNativeResource*> m_InitialResources;
+	FArray<LInitialBatch> m_InitialBatches;
+	FArray<FGpuNativeResource*> m_CompletedInitialResources;
+	SDL_GPUDevice* m_pSDLDevice;
+	SDL_GPUCommandBuffer* m_pInitialCommandBuffer = nullptr;
+	SDL_GPUCopyPass* m_pInitialCopyPass = nullptr;
 };

@@ -10,6 +10,13 @@
 
 class FGpuContext;
 
+// When the GPU object behind a resource is created
+enum class FGpuResourceCreateMode : uint8
+{
+	IMMEDIATE,	// Created before CreateTexture/CreateBuffer returns
+	QUEUED,		// Created later on the GPU thread within a per-frame budget
+};
+
 // ----------------------------------------------------------------
 // Class:		FGpuResource
 // Description:	Abstract base for all GPU-managed resources
@@ -32,7 +39,7 @@ protected:
 
 // ----------------------------------------------------------------
 // Class:		FGpuNativeResource
-// Description:	Base class for GPU API objects (textures, buffers, etc.)
+// Description:	Base class for GPU API objects (textures, buffers, etc)
 // ----------------------------------------------------------------
 class FGpuNativeResource : public FGpuResource
 {

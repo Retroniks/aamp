@@ -13,6 +13,7 @@
 #include "gpu_vulkan_memory.h"
 
 class FGpuContext_Vulkan;
+class FGpuBuffer_Vulkan;
 class FGpuTexture_Vulkan;
 
 // ----------------------------------------------------------------
@@ -43,6 +44,36 @@ class FGpuTransferManager_Vulkan : public FGpuTransferManager
 		int m_Layer;
 	};
 
+	struct LInitialBufferAcquire
+	{
+		VkBuffer m_Buffer = VK_NULL_HANDLE;
+		VkDeviceSize m_Offset = 0;
+		VkDeviceSize m_Size = 0;
+	};
+
+	struct LInitialTextureAcquire
+	{
+		VkImage m_Image = VK_NULL_HANDLE;
+		VkImageAspectFlags m_AspectFlags = 0;
+	};
+
+	struct LCommandPool
+	{
+		VkCommandPool m_CommandPool = VK_NULL_HANDLE;
+		VkCommandBuffer m_CommandBuffer = VK_NULL_HANDLE;
+		bool m_bInFlight = false;
+	};
+
+	struct LInitialBatch
+	{
+		FArray<FGpuNativeResource*> m_Resources;
+		FArray<FGpuStagingRelease_Vulkan> m_StagingReleases;
+		FArray<LInitialBufferAcquire> m_BufferAcquires;
+		FArray<LInitialTextureAcquire> m_TextureAcquires;
+		uint64 m_TimelineValue = 0;
+		int m_iCommandPool = -1;
+	};
+
 public:
 	FGpuTransferManager_Vulkan(FGpuContext_Vulkan* pContext);
 	~FGpuTransferManager_Vulkan();
@@ -53,6 +84,23 @@ public:
 	virtual void UploadTextureData(FGpuTexture* pDest, const void* pData, int MipLevel, int Layer) override final;
 	// Stage a CPU->GPU texture sub-region upload for the next flush
 	virtual void UploadTextureSubData(FGpuTexture* pDest, const void* pData, int SrcRowPitch, int x, int y, int Width, int Height, int MipLevel, int Layer) override final;
+	// Move a newly created queued buffer's initial upload into the next initial-transfer batch
+	virtual void QueueInitialBuffer(FGpuBuffer* pBuffer) override final;
+	// Move a newly created queued texture's initial upload into the next initial-transfer batch
+	virtual void QueueInitialTexture(FGpuTexture* pTexture) override final;
+	// Submit all initial resources queued since the previous submission
+	virtual void SubmitInitialResources() override final;
+	// Append initial resources whose upload has completed
+	virtual void PollCompletedInitialResources(FArray<FGpuNativeResource*>& rCompleted) override final;
+	// Wait for and release all initial-transfer work during context teardown
+	virtual void DrainInitialResources() override final;
+
+	// Record graphics-queue acquire barriers for completed initial transfers
+	void FlushInitialResourceAcquires(VkCommandBuffer CommandBuffer);
+	// Return and clear the transfer timeline value required by the next graphics submission
+	uint64 TakeInitialResourceWaitValue();
+	// Returns the timeline semaphore signalled by initial-resource transfer batches
+	VkSemaphore GetInitialResourceTimelineSemaphore() const { return m_TransferTimelineSemaphore; }
 
 	// Register a texture that already has pending staged uploads
 	void RegisterPendingTexture(FGpuTexture_Vulkan* pTexture);
@@ -60,9 +108,30 @@ public:
 	void FlushQueuedUploads(VkCommandBuffer CommandBuffer);
 
 private:
+	// Lazily allocate and begin this dispatch's transfer command buffer
+	void BeginInitialBatch();
+	// Destroy staging buffers and free their allocations
+	void ReleaseStaging(FArray<FGpuStagingRelease_Vulkan>& rStagingReleases);
+	// Reset a completed transfer command pool for reuse
+	void RecycleCommandPool(LInitialBatch& rBatch);
+	// Destroy the cached transfer command pools during teardown
+	void DestroyCommandPools();
+
+private:
 	FMutex m_Mutex;
 	FArray<LQueuedBufferUpload> m_QueuedBufferUploads;
 	FArray<LSubRegionUpload> m_QueuedSubRegionUploads;
 	FArray<FGpuTexture_Vulkan*> m_PendingTextureUploads;
+	LInitialBatch m_RecordingBatch;
+	FArray<LInitialBatch> m_InitialBatches;
+	FArray<FGpuNativeResource*> m_CompletedInitialResources;
+	FArray<LInitialBufferAcquire> m_PendingBufferAcquires;
+	FArray<LInitialTextureAcquire> m_PendingTextureAcquires;
+	FArray<LCommandPool> m_CommandPools;
 	FGpuContext_Vulkan* m_pContext = nullptr;
+	VkSemaphore m_TransferTimelineSemaphore = VK_NULL_HANDLE;
+	uint64 m_TransferTimelineValue = 0;
+	uint64 m_GraphicsWaitValue = 0;
+	int m_nCommandPoolHighWater = 0;
+	bool m_bCommandPoolWarningLogged = false;
 };

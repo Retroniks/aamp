@@ -149,6 +149,8 @@ class FTestApplication : public FApplication, public FWindowCallbacks
 	struct LStressResourceSet
 	{
 		FArray<FUniquePtr<FGpuTexture>> m_Textures;
+		FArray<FUniquePtr<FGpuTexture>> m_ArrayTextures;
+		FArray<FUniquePtr<FGpuTexture>> m_CubeTextures;
 		FArray<FUniquePtr<FGpuBuffer>> m_Buffers;
 		FArray<FUniquePtr<FGpuSampler>> m_Samplers;
 		FArray<FUniquePtr<FGpuTransferBuffer>> m_TransferBuffers;
@@ -300,16 +302,39 @@ public:
 
 			m_StressExitCode = bAllPassed ? 0 : 1;
 
-			// Let a few frames render so the queued uploads flush on the GPU thread before we exit
-			m_nStressFramesRemaining = 3;
+			m_nStressFramesElapsed = 0;
+
+			// Count driver and validation errors raised while pending textures are bound to draws
+			m_StressRenderLogger.Reset(new FScopeLogger(&m_StressErrorLogger));
 		}
 
 		// Load font
 		FSharedPtr<FTypeFace> TypeFace = FClassFactory::Create<FTypeFace>();
-		if (!TypeFace->Load(FVirtualFileSystem::OpenRead("font.ttf")))
+		if (TypeFace == nullptr)
+		{
+			FLog::Error("[Testbed] Failed to create typeface for font.ttf");
 			return 1;
+		}
+
+		FUniquePtr<FReader> Reader = FVirtualFileSystem::OpenRead("font.ttf");
+		if (Reader == nullptr)
+		{
+			FLog::Error("[Testbed] Required font file not found: font.ttf");
+			return 1;
+		}
+
+		if (!TypeFace->Load(*Reader))
+		{
+			FLog::Error("[Testbed] Failed to load font file: font.ttf");
+			return 1;
+		}
 
 		m_Font = TypeFace->GetFont(25);
+		if (m_Font == nullptr)
+		{
+			FLog::Error("[Testbed] Failed to create font from font.ttf");
+			return 1;
+		}
 
 		return 0;
 	}
@@ -342,6 +367,8 @@ public:
 		constexpr int TexSize = 8;
 
 		rOut.m_Textures.SetNum(nResourcesPerType);
+		rOut.m_ArrayTextures.SetNum(nResourcesPerType);
+		rOut.m_CubeTextures.SetNum(nResourcesPerType);
 		rOut.m_Buffers.SetNum(nResourcesPerType);
 		rOut.m_Samplers.SetNum(nResourcesPerType);
 		rOut.m_TransferBuffers.SetNum(nResourcesPerType);
@@ -382,6 +409,7 @@ public:
 					Desc.m_Height = TexSize;
 					Desc.m_Format = F_GPU_TEXTURE_FORMAT_RGBA8;
 					Desc.m_Flags = F_GPU_TEXTURE_FLAG_MIPMAPS;
+					Desc.m_CreateMode = FGpuResourceCreateMode::QUEUED;
 					for (int iMip = 0; iMip < F_GPU_MAX_MIP_LEVELS; iMip++)
 						Desc.m_aData[iMip] = aMipData[iMip];
 
@@ -389,6 +417,43 @@ public:
 					if (pTexture == nullptr)
 						nFailures.fetch_add(1);
 					rOut.m_Textures[i] = FUniquePtr<FGpuTexture>(pTexture);
+				}
+
+				// Array and cube textures take the same queued path in production, every texture the
+				// engine loads is queued and its type comes from the asset header, so both need a
+				// type-compatible placeholder while they are pending
+				{
+					const uint32 PackedColor = FColor32(uint8(i * 11), uint8(i * 5), uint8(i * 17), uint8(255)).GetABGR32();
+					uint32 aLayerTexels[F_GPU_CUBE_FACE_COUNT];
+					for (int iTexel = 0; iTexel < F_ARRAY_LENGTH(aLayerTexels); iTexel++)
+						aLayerTexels[iTexel] = PackedColor;
+
+					FGpuTextureDesc ArrayDesc;
+					ArrayDesc.m_Type = F_GPU_TEXTURE_2D_ARRAY;
+					ArrayDesc.m_Width = 1;
+					ArrayDesc.m_Height = 1;
+					ArrayDesc.m_Depth = 1;
+					ArrayDesc.m_Format = F_GPU_TEXTURE_FORMAT_RGBA8;
+					ArrayDesc.m_CreateMode = FGpuResourceCreateMode::QUEUED;
+					ArrayDesc.m_aData[0] = aLayerTexels;
+
+					FGpuTexture* pArrayTexture = pContext->CreateTexture(ArrayDesc);
+					if (pArrayTexture == nullptr)
+						nFailures.fetch_add(1);
+					rOut.m_ArrayTextures[i] = FUniquePtr<FGpuTexture>(pArrayTexture);
+
+					FGpuTextureDesc CubeDesc;
+					CubeDesc.m_Type = F_GPU_TEXTURE_CUBE;
+					CubeDesc.m_Width = 1;
+					CubeDesc.m_Height = 1;
+					CubeDesc.m_Format = F_GPU_TEXTURE_FORMAT_RGBA8;
+					CubeDesc.m_CreateMode = FGpuResourceCreateMode::QUEUED;
+					CubeDesc.m_aData[0] = aLayerTexels;
+
+					FGpuTexture* pCubeTexture = pContext->CreateTexture(CubeDesc);
+					if (pCubeTexture == nullptr)
+						nFailures.fetch_add(1);
+					rOut.m_CubeTextures[i] = FUniquePtr<FGpuTexture>(pCubeTexture);
 				}
 
 				// Buffer with initial data (exercises the shared buffer-upload queue and allocator)
@@ -402,6 +467,7 @@ public:
 					Desc.m_Hint = F_GPU_USAGE_STATIC;
 					Desc.m_Size = sizeof(aBufferData);
 					Desc.m_pData = aBufferData;
+					Desc.m_CreateMode = FGpuResourceCreateMode::QUEUED;
 
 					FGpuBuffer* pBuffer = pContext->CreateBuffer(Desc);
 					if (pBuffer == nullptr)
@@ -443,6 +509,42 @@ public:
 		return bPassed;
 	}
 
+	// ----------------------------------------------------------------
+	// Function:	AreStressResourcesResident
+	// Description:	Returns true once every queued stress resource is resident
+	// ----------------------------------------------------------------
+	bool AreStressResourcesResident() const
+	{
+		for (const LStressResourceSet& ResourceSet : m_StressResources)
+		{
+			for (const FUniquePtr<FGpuTexture>& pTexture : ResourceSet.m_Textures)
+			{
+				if (pTexture == nullptr || !pTexture->IsResident())
+					return false;
+			}
+
+			for (const FUniquePtr<FGpuTexture>& pTexture : ResourceSet.m_ArrayTextures)
+			{
+				if (pTexture == nullptr || !pTexture->IsResident())
+					return false;
+			}
+
+			for (const FUniquePtr<FGpuTexture>& pTexture : ResourceSet.m_CubeTextures)
+			{
+				if (pTexture == nullptr || !pTexture->IsResident())
+					return false;
+			}
+
+			for (const FUniquePtr<FGpuBuffer>& pBuffer : ResourceSet.m_Buffers)
+			{
+				if (pBuffer == nullptr || !pBuffer->IsResident())
+					return false;
+			}
+		}
+
+		return true;
+	}
+
 	virtual void Finalize() override
 	{
 		LSuperClass::Finalize();
@@ -462,13 +564,47 @@ public:
 
 		m_Time = float32(StepInfo.GetElapsed().ToSeconds());
 
-		// In stress-create mode exit after a few frames so the queued uploads have been flushed
+		// In stress-create mode wait for queued resources to become resident
 		if (m_bStressCreateMode)
 		{
-			m_nStressFramesRemaining--;
-			if (m_nStressFramesRemaining <= 0)
+			m_GpuThread.Wait();
+			m_nStressFramesElapsed++;
+			if (AreStressResourcesResident())
 			{
+				// Stop counting before logging the result, the logger is still installed
+				const int RenderErrors = m_StressErrorLogger.GetErrorCount();
+				const int nBoundWhilePending = m_nStressBoundWhilePending;
+				m_StressRenderLogger.Reset();
+
+				// A run where everything was already resident on the first draw proves nothing about the
+				// fallback path, so treat that as a failed test rather than a pass
+				if (nBoundWhilePending == 0)
+				{
+					FLog::Error("[StressCreate] No texture was bound while still pending, the fallback path was never exercised");
+					Terminate(1);
+					return;
+				}
+
+				if (RenderErrors != 0)
+				{
+					FLog::Error("[StressCreate] FAILED with %d errors raised while binding pending textures", RenderErrors);
+					Terminate(1);
+					return;
+				}
+
+				FLog::Info("[StressCreate] Bound %d textures while still pending across %d frames", nBoundWhilePending, m_nStressFramesElapsed);
 				Terminate(m_StressExitCode);
+				return;
+			}
+
+			// Only a hang detector, admission is time-limited so a debug build needs a few hundred frames
+			// to drain three texture types plus buffers across every context
+			constexpr int StressCreateMaxFrames = 1000;
+			if (m_nStressFramesElapsed >= StressCreateMaxFrames)
+			{
+				m_StressRenderLogger.Reset();
+				FLog::Error("[StressCreate] Timed out waiting for queued resources to become resident");
+				Terminate(1);
 				return;
 			}
 		}
@@ -662,11 +798,84 @@ public:
 		pRC->RenderGeometry(0, 200, pAttrib, rInstance.m_RenderUtil->GetUnitQuadGeometry());
 	}
 
+	// ----------------------------------------------------------------
+	// Function:	RenderStressTextures
+	// Description:	Draw every queued stress texture, binding the ones that are not resident yet
+	// ----------------------------------------------------------------
+	void RenderStressTextures(int iWindow, FRenderContext* pRC)
+	{
+		LWindowInstance& rInstance = m_WindowInstances[iWindow];
+		const LStressResourceSet& ResourceSet = m_StressResources[iWindow];
+
+		// RenderCube reads the view-projection transform, so a viewport and view have to be pushed first
+		FViewport Viewport(ivec2(0, 0), rInstance.m_Window->GetDrawableSize());
+		Viewport.SetPerspectiveProjection(FMath::DegToRad(60.0f), 0.001f, 100.0f);
+		pRC->PushViewport(Viewport);
+		pRC->PushViewTransform(FVectorMath::ConstructLookAtMatrix(vec3(0.0f, 0.0f, 0.0f), vec3(0.0f, 0.0f, -1.0f), vec3(0.0f, 1.0f, 0.0f)));
+
+		pRC->BeginRender(0, nullptr, 0, F_GPU_CLEAR_COLOR | F_GPU_CLEAR_DEPTH, FColor128f(0x000000FFu));
+
+		// Each cube allocates its own geometry from the frame linear allocator, so sample a spread of
+		// indices instead of drawing all of them. Proving the fallback binds does not need volume
+		constexpr int nDraws = 8;
+		const int Stride = FMax(1, ResourceSet.m_Textures.GetNum() / nDraws);
+
+		for (int iTexture = 0; iTexture < ResourceSet.m_Textures.GetNum(); iTexture += Stride)
+		{
+			FGpuTexture* pTexture = ResourceSet.m_Textures[iTexture].GetPtr();
+			if (pTexture == nullptr)
+				continue;
+
+			// Binding a texture the manager has not admitted yet is the case under test, it has to
+			// resolve to the fallback rather than to a null or half-created backend texture
+			if (!pTexture->IsResident())
+				m_nStressBoundWhilePending++;
+
+			const float32 x = float32(iTexture / Stride) * 2.0f - float32(nDraws);
+			RenderCube(pRC, iTexture, mat4::ConstructTranslation(vec3(x, 0.0f, -20.0f)), pTexture, F_GPU_SAMPLER_BILINEAR_MIPMAP, vec3(0.0f, 0.0f, -1.0f));
+		}
+
+		// The array and cube slots go through testbed_cubemap, the only shader declaring sampler2DArray
+		// and samplerCube, so a wrong-type placeholder shows up as a descriptor mismatch under validation
+		const int ArrayStride = FMax(1, ResourceSet.m_ArrayTextures.GetNum() / nDraws);
+		for (int iTexture = 0; iTexture < ResourceSet.m_ArrayTextures.GetNum(); iTexture += ArrayStride)
+		{
+			FGpuTexture* pArrayTexture = ResourceSet.m_ArrayTextures[iTexture].GetPtr();
+			FGpuTexture* pCubeTexture = ResourceSet.m_CubeTextures[iTexture].GetPtr();
+			if (pArrayTexture == nullptr || pCubeTexture == nullptr)
+				continue;
+
+			if (!pArrayTexture->IsResident())
+				m_nStressBoundWhilePending++;
+			if (!pCubeTexture->IsResident())
+				m_nStressBoundWhilePending++;
+
+			const float32 x = float32(iTexture / ArrayStride) * 2.0f - float32(nDraws);
+			RenderCubeWithReflection(pRC, iTexture, mat4::ConstructTranslation(vec3(x, 2.5f, -20.0f)), pArrayTexture, pCubeTexture, vec3(0.0f, 0.0f, -1.0f), vec3(0.0f, 0.0f, 0.0f));
+		}
+
+		pRC->EndRender(0);
+
+		pRC->PopViewTransform();
+		pRC->PopViewport();
+	}
+
 	virtual void Render(FWindow* pWindow, const FStepInfo& /*StepInfo*/) override
 	{
 		const int iWindow = FindWindowIndex(pWindow);
 		auto& rInstance = m_WindowInstances[iWindow];
 		FRenderContext* pRC = rInstance.m_RenderContext;
+
+		pRC->Clear();
+
+		// Stress mode draws the queued textures so the ones still pending bind their fallback
+		if (m_bStressCreateMode)
+		{
+			RenderStressTextures(iWindow, pRC);
+			pRC->EndFrame(0);
+			pRC->SubmitPass(0, m_GpuThread);
+			return;
+		}
 
 		// Lazily create or recreate framebuffer when window size changes
 		const ivec2 DrawableSize = pWindow->GetDrawableSize();
@@ -677,8 +886,6 @@ public:
 			rInstance.m_SceneFramebuffer->AttachTexture(F_GPU_TEXTURE_FORMAT_RGBA8);
 			rInstance.m_SceneFramebuffer->AttachTexture(F_GPU_TEXTURE_FORMAT_Z24);
 		}
-
-		pRC->Clear();
 
 		// Dispatch compute to generate indirect draw arguments
 		if (rInstance.m_IndirectBuffer)
@@ -932,8 +1139,11 @@ private:
 	uint32 m_CloseWindowBitmask = 0;
 	float32 m_Time = 0.0f;
 	bool m_bStressCreateMode = false;
-	int m_nStressFramesRemaining = 0;
+	int m_nStressFramesElapsed = 0;
+	int m_nStressBoundWhilePending = 0;
 	int m_StressExitCode = 0;
+	LErrorCountingLogger m_StressErrorLogger;
+	FUniquePtr<FScopeLogger> m_StressRenderLogger;
 };
 
 int FMain(int nArgs, const char** ppArgs)

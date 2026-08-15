@@ -11,6 +11,7 @@
 #include <framework/graphics/gpu/gpu_attribute.h>
 #include <framework/graphics/gpu/gpu_framebuffer.h>
 #include <framework/graphics/gpu/gpu_pipelinerecord.h>
+#include <framework/graphics/gpu/gpu_resourcemanager.h>
 #include "gpu_sdl_config.h"
 #include "gpu_sdl_context.h"
 #include "gpu_sdl_buffer.h"
@@ -29,17 +30,13 @@ F_CLASS_REGISTER_EX(FGpuContext_SDL, "SDLGpuDrv");
 // Function:	FGpuContext_SDL
 // Description:	N/A
 // ----------------------------------------------------------------
-FGpuContext_SDL::FGpuContext_SDL()
-{
-}
+FGpuContext_SDL::FGpuContext_SDL() = default;
 
 // ----------------------------------------------------------------
 // Function:	~FGpuContext_SDL
 // Description:	N/A
 // ----------------------------------------------------------------
-FGpuContext_SDL::~FGpuContext_SDL()
-{
-}
+FGpuContext_SDL::~FGpuContext_SDL() = default;
 
 // ----------------------------------------------------------------
 // Function:	Create
@@ -47,6 +44,8 @@ FGpuContext_SDL::~FGpuContext_SDL()
 // ----------------------------------------------------------------
 bool FGpuContext_SDL::Create(FWindow* pWindow, const FWindowGpuContextInfo& Info)
 {
+	F_ASSERT(m_ResourceManager == nullptr);
+	m_ResourceManager.Reset(new FGpuResourceManager(this, F_SDL_RESOURCE_MANAGER_CONFIG));
 #ifdef F_WITH_SDL_SHADERCROSS
 	// Empty lets SDL pick the backend, shaders are cross compiled from SPIR-V whenever it is not Vulkan
 	const FString DeviceName;
@@ -157,16 +156,10 @@ bool FGpuContext_SDL::Create(FWindow* pWindow, const FWindowGpuContextInfo& Info
 // ----------------------------------------------------------------
 void FGpuContext_SDL::Destroy()
 {
-	// Release all in-flight fences before flushing the delete queue
-	while (m_PendingSubmissions.GetNum() > 0)
-		SDL_ReleaseGPUFence(m_pSDLDevice, m_PendingSubmissions.PopBack().m_pFence);
+	WaitForGpuIdle();
 
-	// Treat all pending submissions as complete so every queued resource is freed
-	m_LastCompletedId = m_LastSubmittedId.load(std::memory_order_relaxed);
-	m_DeleteQueue.Flush(FNumericLimits<uint64>::GetMax());
-
-	// Destroy builtin resources
 	DestroyBuiltinSamplers();
+	m_ResourceManager.Reset();
 
 	// Destroy shader registry and caches
 	m_PipelineCache.Destroy();
@@ -224,7 +217,10 @@ void FGpuContext_SDL::Dispatch(FGpuCommandBufferDesc& Buffer)
 	// Sort command buffer if requested
 	SortCommandBuffer(Buffer);
 
-	// Acquire a command buffer and flush all pending uploads through copy passes
+	// Admit queued resources before acquiring the graphics command buffer so initial copies use their own submission
+	m_ResourceManager->Process();
+
+	// Acquire a graphics command buffer and flush dynamic uploads through its copy passes
 	SDL_GPUCommandBuffer* pSDLCommandBuffer = SDL_AcquireGPUCommandBuffer(m_pSDLDevice);
 	static_cast<FGpuTransferManager_SDL&>(*m_TransferManager).FlushQueuedUploads(pSDLCommandBuffer);
 
@@ -467,7 +463,14 @@ void FGpuContext_SDL::DispatchCommands(SDL_GPUCommandBuffer* pSDLCommandBuffer, 
 				F_ASSERT_MSG(pSDLRenderPass == nullptr, "COPY_TEXTURE_TO_BUFFER issued inside a render pass");
 
 				const FGpuCommand_CopyTextureToBuffer* pCommandData = static_cast<const FGpuCommand_CopyTextureToBuffer*>(pCommand);
-				const FGpuTexture_SDL* pTextureSDL = static_cast<const FGpuTexture_SDL*>(pCommandData->m_pTexture);
+				FGpuTexture* pTexture = pCommandData->m_pTexture;
+				if (pTexture == nullptr || !pTexture->IsResident() || pCommandData->m_MipLevel < 0 || pCommandData->m_MipLevel >= pTexture->GetNumMipLevels())
+				{
+					F_ASSERT_MSG(false, "COPY_TEXTURE_TO_BUFFER requires a resident texture and valid mip level");
+					break;
+				}
+
+				const FGpuTexture_SDL* pTextureSDL = FGpuTexture_SDL::Get(pTexture);
 				FGpuTransferBuffer_SDL* pTransferBufferSDL = static_cast<FGpuTransferBuffer_SDL*>(pCommandData->m_pTransferBuffer);
 
 				const int Width = pTextureSDL->GetMipWidth(pCommandData->m_MipLevel);
@@ -494,7 +497,7 @@ void FGpuContext_SDL::DispatchCommands(SDL_GPUCommandBuffer* pSDLCommandBuffer, 
 					break;
 
 				SDL_GPUComputePipeline* pPipeline = m_ComputePipelineCache.GetOrCreate(pComputeAttrib->m_Shader.GetHash(), pComputeAttrib->m_ShaderCombination, *m_ShaderRegistry);
-				if (!pPipeline)
+				if (pPipeline == nullptr)
 					break;
 
 				// Collect read-write storage buffer bindings
@@ -503,7 +506,7 @@ void FGpuContext_SDL::DispatchCommands(SDL_GPUCommandBuffer* pSDLCommandBuffer, 
 				for (int iBuffer = 0; iBuffer < F_GPU_MAX_STORAGE_BINDINGS; iBuffer++)
 				{
 					FGpuBuffer* pBuffer = pCommandData->m_pStorageBuffers[iBuffer];
-					if (!pBuffer)
+					if (pBuffer == nullptr)
 						continue;
 
 					FGpuBuffer_SDL* pBufferSDL = FGpuBuffer_SDL::Get(pBuffer);
@@ -517,8 +520,8 @@ void FGpuContext_SDL::DispatchCommands(SDL_GPUCommandBuffer* pSDLCommandBuffer, 
 				uint32 nTextureBindings = 0;
 				for (int iTexture = 0; iTexture < F_GPU_MAX_TEXTURE_BINDINGS; iTexture++)
 				{
-					FGpuTexture_SDL* pTextureSDL = static_cast<FGpuTexture_SDL*>(pCommandData->m_pStorageTextures[iTexture]);
-					if (!pTextureSDL)
+					FGpuTexture_SDL* pTextureSDL = FGpuTexture_SDL::Get(pCommandData->m_pStorageTextures[iTexture]);
+					if (pTextureSDL == nullptr)
 						continue;
 
 					aTextureBindings[nTextureBindings].texture = pTextureSDL->GetSDLTexture();
@@ -547,7 +550,7 @@ void FGpuContext_SDL::DispatchCommands(SDL_GPUCommandBuffer* pSDLCommandBuffer, 
 					{
 						while (iTexture < nSamplerSlots)
 						{
-							FGpuTexture_SDL* pTextureSDL = static_cast<FGpuTexture_SDL*>(pComputeAttrib->m_pTextures[iTexture]);
+							FGpuTexture_SDL* pTextureSDL = FGpuTexture_SDL::Get(pComputeAttrib->m_pTextures[iTexture]);
 							FGpuSampler_SDL* pSamplerSDL = GetResolvedSampler(pComputeAttrib, iTexture);
 							if (pTextureSDL != nullptr && pSamplerSDL != nullptr)
 								break;
@@ -558,7 +561,7 @@ void FGpuContext_SDL::DispatchCommands(SDL_GPUCommandBuffer* pSDLCommandBuffer, 
 						uint32 nSamplers = 0;
 						while (iTexture < nSamplerSlots)
 						{
-							FGpuTexture_SDL* pTextureSDL = static_cast<FGpuTexture_SDL*>(pComputeAttrib->m_pTextures[iTexture]);
+							FGpuTexture_SDL* pTextureSDL = FGpuTexture_SDL::Get(pComputeAttrib->m_pTextures[iTexture]);
 							FGpuSampler_SDL* pSamplerSDL = GetResolvedSampler(pComputeAttrib, iTexture);
 							if (pTextureSDL == nullptr || pSamplerSDL == nullptr)
 								break;
@@ -603,6 +606,7 @@ void FGpuContext_SDL::DispatchCommands(SDL_GPUCommandBuffer* pSDLCommandBuffer, 
 			}
 			case F_GPU_COMMAND_END_FRAME:
 			{
+				m_ResourceManager->ResetFrameBudget();
 				FlushDeleteQueue();
 				break;
 			}
@@ -648,6 +652,9 @@ void FGpuContext_SDL::WaitForGpuIdle()
 // ----------------------------------------------------------------
 FGpuBuffer* FGpuContext_SDL::CreateBuffer(const FGpuBufferDesc& Desc)
 {
+	if (Desc.m_CreateMode == FGpuResourceCreateMode::QUEUED && FGpuResourceManager::CanQueue(Desc))
+		return m_ResourceManager->CreateBuffer(Desc);
+
 	FGpuBuffer_SDL* pBuffer = new FGpuBuffer_SDL(this, Desc);
 
 	if (Desc.m_pData)
@@ -674,6 +681,9 @@ FGpuTransferBuffer* FGpuContext_SDL::CreateTransferBuffer(const FGpuTransferBuff
 // ----------------------------------------------------------------
 FGpuTexture* FGpuContext_SDL::CreateTexture(const FGpuTextureDesc& Desc)
 {
+	if (Desc.m_CreateMode == FGpuResourceCreateMode::QUEUED && FGpuResourceManager::CanQueue(Desc))
+		return m_ResourceManager->CreateTexture(Desc);
+
 	F_ASSERT(Desc.Validate());
 	FGpuTexture_SDL* pTexture = new FGpuTexture_SDL(this, Desc);
 
@@ -740,7 +750,10 @@ void FGpuContext_SDL::SetSwapInterval(FGpuSwapInterval Interval)
 // ----------------------------------------------------------------
 void FGpuContext_SDL::Delete(FGpuResource* pResource)
 {
-	m_DeleteQueue.Enqueue(pResource, GetLastSubmittedId() + 1 + F_SDL_FRAMES_IN_FLIGHT);
+	if (!F_VERIFY_MSG(m_ResourceManager != nullptr, "GPU resource released after context destruction"))
+		return;
+
+	m_ResourceManager->EnqueueDelete(pResource, GetLastSubmittedId() + 1 + F_SDL_FRAMES_IN_FLIGHT);
 }
 
 // ----------------------------------------------------------------
@@ -750,7 +763,7 @@ void FGpuContext_SDL::Delete(FGpuResource* pResource)
 void FGpuContext_SDL::FlushDeleteQueue()
 {
 	PollCompletedSubmissions();
-	m_DeleteQueue.Flush(GetLastCompletedId());
+	m_ResourceManager->FlushDeleteQueue(GetLastCompletedId(), F_SDL_RESOURCE_DELETE_CONFIG);
 }
 
 // ----------------------------------------------------------------
@@ -775,12 +788,16 @@ void FGpuContext_SDL::OnWindowResize(FWindow* pWindow)
 // ----------------------------------------------------------------
 void FGpuContext_SDL::RenderGeometry(SDL_GPURenderPass* pRenderPass, SDL_GPUCommandBuffer* pCommandBuffer, const FGpuCommand_Geometry* pCommand)
 {
+	// Skip the draw while the geometry buffers are still queued for creation
+	if (!pCommand->m_pGeometry->IsResident())
+		return;
+
 	const FGpuGeometry* pGeometry = pCommand->m_pGeometry;
 	const FGpuAttrib* pAttrib = pCommand->m_pAttrib;
 
 	// Get shader
 	const FGpuShader_SDL* pShader = m_ShaderRegistry->GetShader(pAttrib->m_Shader.GetHash(), pAttrib->m_ShaderCombination);
-	if (!pShader)
+	if (pShader == nullptr)
 	{
 		FLog::Warning("[SDLGpuDrv] Shader not found (hash=0x%08X, combination=%u)", pAttrib->m_Shader.GetHash(), pAttrib->m_ShaderCombination);
 		return;
@@ -788,7 +805,7 @@ void FGpuContext_SDL::RenderGeometry(SDL_GPURenderPass* pRenderPass, SDL_GPUComm
 
 	// Get or create pipeline
 	SDL_GPUGraphicsPipeline* pPipeline = m_PipelineCache.GetOrCreate(pAttrib, pGeometry, pShader, m_aActiveColorFormats, m_nActiveColorAttachments, m_ActiveDepthFormat);
-	if (!pPipeline)
+	if (pPipeline == nullptr)
 		return;
 
 	// Record pipeline if recording is active
@@ -856,7 +873,7 @@ void FGpuContext_SDL::RenderGeometry(SDL_GPURenderPass* pRenderPass, SDL_GPUComm
 			{
 				while (iTexture < nSamplerSlots)
 				{
-					FGpuTexture_SDL* pTextureSDL = static_cast<FGpuTexture_SDL*>(pAttrib->m_pTextures[iTexture]);
+					FGpuTexture_SDL* pTextureSDL = FGpuTexture_SDL::Get(pAttrib->m_pTextures[iTexture]);
 					FGpuSampler_SDL* pSamplerSDL = GetResolvedSampler(pAttrib, iTexture);
 					if (pTextureSDL != nullptr && pSamplerSDL != nullptr)
 						break;
@@ -867,7 +884,7 @@ void FGpuContext_SDL::RenderGeometry(SDL_GPURenderPass* pRenderPass, SDL_GPUComm
 				uint32 nSamplers = 0;
 				while (iTexture < nSamplerSlots)
 				{
-					FGpuTexture_SDL* pTextureSDL = static_cast<FGpuTexture_SDL*>(pAttrib->m_pTextures[iTexture]);
+					FGpuTexture_SDL* pTextureSDL = FGpuTexture_SDL::Get(pAttrib->m_pTextures[iTexture]);
 					FGpuSampler_SDL* pSamplerSDL = GetResolvedSampler(pAttrib, iTexture);
 					if (pTextureSDL == nullptr || pSamplerSDL == nullptr)
 						break;

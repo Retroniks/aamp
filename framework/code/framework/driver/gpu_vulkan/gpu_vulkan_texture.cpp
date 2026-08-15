@@ -181,6 +181,15 @@ VkImageAspectFlags FGpuTexture_Vulkan::GetAspectFlags() const
 }
 
 // ----------------------------------------------------------------
+// Function:	Get
+// Description:	N/A
+// ----------------------------------------------------------------
+FGpuTexture_Vulkan* FGpuTexture_Vulkan::Get(FGpuTexture* pTexture)
+{
+	return static_cast<FGpuTexture_Vulkan*>(ResolveTexture(pTexture));
+}
+
+// ----------------------------------------------------------------
 // Function:	StageUpload
 // Description:	Create a staging buffer and copy pixel data into it for later upload
 // ----------------------------------------------------------------
@@ -232,6 +241,24 @@ void FGpuTexture_Vulkan::StageUpload(const void* pData, int BytesPerPixel, int M
 // ----------------------------------------------------------------
 void FGpuTexture_Vulkan::FlushUploads(VkCommandBuffer CommandBuffer)
 {
+	FlushUploads(CommandBuffer, nullptr, VK_QUEUE_FAMILY_IGNORED, VK_QUEUE_FAMILY_IGNORED);
+}
+
+// ----------------------------------------------------------------
+// Function:	FlushInitialUploads
+// Description:	Record initial upload commands for the transfer queue
+// ----------------------------------------------------------------
+void FGpuTexture_Vulkan::FlushInitialUploads(VkCommandBuffer CommandBuffer, FArray<FGpuStagingRelease_Vulkan>& rStagingReleases, uint32 SourceQueueFamily, uint32 DestinationQueueFamily)
+{
+	FlushUploads(CommandBuffer, &rStagingReleases, SourceQueueFamily, DestinationQueueFamily);
+}
+
+// ----------------------------------------------------------------
+// Function:	FlushUploads
+// Description:	Transition image, copy all staged data, then transition to shader read
+// ----------------------------------------------------------------
+void FGpuTexture_Vulkan::FlushUploads(VkCommandBuffer CommandBuffer, FArray<FGpuStagingRelease_Vulkan>* pStagingReleases, uint32 SourceQueueFamily, uint32 DestinationQueueFamily)
+{
 	if (m_nPendingUploads == 0)
 		return;
 
@@ -239,6 +266,8 @@ void FGpuTexture_Vulkan::FlushUploads(VkCommandBuffer CommandBuffer)
 	{
 		VkImageMemoryBarrier2 Barrier{};
 		Barrier.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2;
+		Barrier.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+		Barrier.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
 		Barrier.srcStageMask = VK_PIPELINE_STAGE_2_NONE;
 		Barrier.srcAccessMask = VK_ACCESS_2_NONE;
 		Barrier.dstStageMask = VK_PIPELINE_STAGE_2_COPY_BIT;
@@ -291,12 +320,28 @@ void FGpuTexture_Vulkan::FlushUploads(VkCommandBuffer CommandBuffer)
 
 	// Transition: TRANSFER_DST_OPTIMAL -> SHADER_READ_ONLY_OPTIMAL
 	{
+		const bool bQueueFamilyTransfer = pStagingReleases != nullptr && SourceQueueFamily != DestinationQueueFamily;
 		VkImageMemoryBarrier2 Barrier{};
 		Barrier.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2;
+		Barrier.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
+		Barrier.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
 		Barrier.srcStageMask = VK_PIPELINE_STAGE_2_COPY_BIT;
 		Barrier.srcAccessMask = VK_ACCESS_2_TRANSFER_WRITE_BIT;
-		Barrier.dstStageMask = VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT | VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT | VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT;
-		Barrier.dstAccessMask = VK_ACCESS_2_SHADER_READ_BIT;
+		if (pStagingReleases != nullptr)
+		{
+			Barrier.dstStageMask = VK_PIPELINE_STAGE_2_NONE;
+			Barrier.dstAccessMask = VK_ACCESS_2_NONE;
+			if (bQueueFamilyTransfer)
+			{
+				Barrier.srcQueueFamilyIndex = SourceQueueFamily;
+				Barrier.dstQueueFamilyIndex = DestinationQueueFamily;
+			}
+		}
+		else
+		{
+			Barrier.dstStageMask = VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT | VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT | VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT;
+			Barrier.dstAccessMask = VK_ACCESS_2_SHADER_READ_BIT;
+		}
 		Barrier.oldLayout = VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL;
 		Barrier.newLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
 		Barrier.image = m_Image;
@@ -320,7 +365,10 @@ void FGpuTexture_Vulkan::FlushUploads(VkCommandBuffer CommandBuffer)
 	for (int iUpload = 0; iUpload < m_nPendingUploads; iUpload++)
 	{
 		LPendingUpload& rUpload = m_aPendingUploads[iUpload];
-		m_pContext->EnqueueStagingRelease(rUpload.m_StagingBuffer, rUpload.m_StagingAllocation);
+		if (pStagingReleases != nullptr)
+			pStagingReleases->PushBack({ rUpload.m_StagingBuffer, rUpload.m_StagingAllocation });
+		else
+			m_pContext->EnqueueStagingRelease(rUpload.m_StagingBuffer, rUpload.m_StagingAllocation);
 		rUpload.m_StagingBuffer = VK_NULL_HANDLE;
 	}
 

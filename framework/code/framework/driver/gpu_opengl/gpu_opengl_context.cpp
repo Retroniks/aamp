@@ -9,6 +9,7 @@
 #include <framework/base/cpu/numericlimits.h>
 #include <framework/base/system/system.h>
 #include <framework/graphics/gpu/gpu_geometry.h>
+#include <framework/graphics/gpu/gpu_resourcemanager.h>
 #include "gpu_opengl_config.h"
 #include "gpu_opengl_context.h"
 #include "gpu_opengl_buffer.h"
@@ -84,6 +85,8 @@ FGpuContext_OpenGL::~FGpuContext_OpenGL()
 // ----------------------------------------------------------------
 bool FGpuContext_OpenGL::Create(FWindow* pWindow, const FWindowGpuContextInfo& Info)
 {
+	F_ASSERT(m_ResourceManager == nullptr);
+	m_ResourceManager.Reset(new FGpuResourceManager(this, F_OPENGL_RESOURCE_MANAGER_CONFIG));
 	m_BackbufferSize = pWindow->GetDrawableSize();
 	m_pFramebuffer = nullptr;
 
@@ -158,17 +161,15 @@ bool FGpuContext_OpenGL::Create(FWindow* pWindow, const FWindowGpuContextInfo& I
 // ----------------------------------------------------------------
 void FGpuContext_OpenGL::Destroy()
 {
-	// Delete all pending sync objects
-	while (m_PendingSyncs.GetNum() > 0)
-		glDeleteSync(m_PendingSyncs.PopBack().m_Sync);
-
-	// Treat all pending submissions as complete so every queued resource is freed
-	m_LastCompletedId = m_LastSubmittedId.load(std::memory_order_relaxed);
-	m_DeleteQueue.Flush(FNumericLimits<uint64>::GetMax());
+	WaitForGpuIdle();
 
 	// Delete constant scratch buffer
 	delete m_ConstantScratch.m_pBuffer;
 	m_ConstantScratch.m_pBuffer = nullptr;
+
+	// Destroy sampler presets and queued resources while the GL context is still valid
+	DestroyBuiltinSamplers();
+	m_ResourceManager.Reset();
 
 	// Destroy shader registry
 	if (m_ShaderRegistry)
@@ -179,9 +180,6 @@ void FGpuContext_OpenGL::Destroy()
 
 	// Destroy transfer manager
 	m_TransferManager.Reset();
-
-	// Destroy sampler presets while the GL context is still valid
-	DestroyBuiltinSamplers();
 }
 
 // ----------------------------------------------------------------
@@ -218,9 +216,12 @@ void FGpuContext_OpenGL::Dispatch(FGpuCommandBufferDesc& Buffer)
 	// Sort command buffer if requested
 	SortCommandBuffer(Buffer);
 
-	// At the outermost Dispatch, drain any uploads that were queued from a non-GL thread
+	// At the outermost Dispatch, create queued resources and drain any uploads that were queued from a non-GL thread
 	if (m_DispatchDepth == 1)
+	{
+		m_ResourceManager->Process();
 		static_cast<FGpuTransferManager_OpenGL&>(*m_TransferManager).FlushQueuedUploads();
+	}
 
 	// Reset constant scratch buffer at the outermost dispatch only
 	if (m_DispatchDepth == 1)
@@ -324,8 +325,18 @@ void FGpuContext_OpenGL::Dispatch(FGpuCommandBufferDesc& Buffer)
 			case F_GPU_COMMAND_COPY_TEXTURE_TO_BUFFER:
 			{
 				const FGpuCommand_CopyTextureToBuffer* pCommandData = static_cast<const FGpuCommand_CopyTextureToBuffer*>(pCommand);
-				const FGpuTexture_OpenGL* pTextureGL = static_cast<const FGpuTexture_OpenGL*>(pCommandData->m_pTexture);
+				FGpuTexture* pTexture = pCommandData->m_pTexture;
+				if (pTexture == nullptr || !pTexture->IsResident() || pCommandData->m_MipLevel < 0 || pCommandData->m_MipLevel >= pTexture->GetNumMipLevels())
+				{
+					F_ASSERT_MSG(false, "COPY_TEXTURE_TO_BUFFER requires a resident texture and valid mip level");
+					break;
+				}
+
+				const FGpuTexture_OpenGL* pTextureGL = FGpuTexture_OpenGL::Get(pTexture);
 				FGpuTransferBuffer_OpenGL* pTransfer = static_cast<FGpuTransferBuffer_OpenGL*>(pCommandData->m_pTransferBuffer);
+
+				// Residency only means the texture is not a queued proxy, the GL object is created lazily by Realize
+				F_ASSERT_MSG(pTextureGL->GetTextureGL() != 0, "COPY_TEXTURE_TO_BUFFER source was never realized, it has to be rendered to or bound first");
 
 				const FGpuTextureFormat Format = pTextureGL->GetFormat();
 				const int Width = pTextureGL->GetMipWidth(pCommandData->m_MipLevel);
@@ -372,7 +383,7 @@ void FGpuContext_OpenGL::Dispatch(FGpuCommandBufferDesc& Buffer)
 				for (int iBuffer = 0; iBuffer < F_GPU_MAX_STORAGE_BINDINGS; iBuffer++)
 				{
 					FGpuBuffer* pBuffer = pCommandData->m_pStorageBuffers[iBuffer];
-					if (!pBuffer)
+					if (pBuffer == nullptr)
 						continue;
 
 					FGpuBuffer_OpenGL* pBufferGL = FGpuBuffer_OpenGL::Get(pBuffer);
@@ -399,8 +410,8 @@ void FGpuContext_OpenGL::Dispatch(FGpuCommandBufferDesc& Buffer)
 				// Bind storage textures
 				for (int iTexture = 0; iTexture < F_GPU_MAX_TEXTURE_BINDINGS; iTexture++)
 				{
-					FGpuTexture_OpenGL* pTextureGL = static_cast<FGpuTexture_OpenGL*>(pCommandData->m_pStorageTextures[iTexture]);
-					if (!pTextureGL)
+					FGpuTexture_OpenGL* pTextureGL = FGpuTexture_OpenGL::Get(pCommandData->m_pStorageTextures[iTexture]);
+					if (pTextureGL == nullptr)
 						continue;
 
 					const int StorageLayer = pCommandData->m_aStorageTextureLayers[iTexture];
@@ -411,8 +422,8 @@ void FGpuContext_OpenGL::Dispatch(FGpuCommandBufferDesc& Buffer)
 				// Bind textures and samplers
 				for (int iTexture = 0; iTexture < F_GPU_MAX_TEXTURE_BINDINGS; iTexture++)
 				{
-					FGpuTexture_OpenGL* pTextureGL = static_cast<FGpuTexture_OpenGL*>(pComputeAttrib->m_pTextures[iTexture]);
-					if (!pTextureGL)
+					FGpuTexture_OpenGL* pTextureGL = FGpuTexture_OpenGL::Get(pComputeAttrib->m_pTextures[iTexture]);
+					if (pTextureGL == nullptr)
 						continue;
 
 					glActiveTexture(GL_TEXTURE0 + iTexture);
@@ -451,6 +462,7 @@ void FGpuContext_OpenGL::Dispatch(FGpuCommandBufferDesc& Buffer)
 			}
 			case F_GPU_COMMAND_END_FRAME:
 			{
+				m_ResourceManager->ResetFrameBudget();
 				FlushDeleteQueue();
 				break;
 			}
@@ -513,7 +525,7 @@ void FGpuContext_OpenGL::PageFlip()
 void FGpuContext_OpenGL::FlushDeleteQueue()
 {
 	PollCompletedSyncs();
-	m_DeleteQueue.Flush(GetLastCompletedId());
+	m_ResourceManager->FlushDeleteQueue(GetLastCompletedId(), F_OPENGL_RESOURCE_DELETE_CONFIG);
 }
 
 // ----------------------------------------------------------------
@@ -522,7 +534,10 @@ void FGpuContext_OpenGL::FlushDeleteQueue()
 // ----------------------------------------------------------------
 void FGpuContext_OpenGL::Delete(FGpuResource* pResource)
 {
-	m_DeleteQueue.Enqueue(pResource, GetLastSubmittedId());
+	if (!F_VERIFY_MSG(m_ResourceManager != nullptr, "GPU resource released after context destruction"))
+		return;
+
+	m_ResourceManager->EnqueueDelete(pResource, GetLastSubmittedId());
 }
 
 // ----------------------------------------------------------------
@@ -531,6 +546,9 @@ void FGpuContext_OpenGL::Delete(FGpuResource* pResource)
 // ----------------------------------------------------------------
 FGpuBuffer* FGpuContext_OpenGL::CreateBuffer(const FGpuBufferDesc& Desc)
 {
+	if (Desc.m_CreateMode == FGpuResourceCreateMode::QUEUED && FGpuResourceManager::CanQueue(Desc))
+		return m_ResourceManager->CreateBuffer(Desc);
+
 	return new FGpuBuffer_OpenGL(this, Desc);
 }
 
@@ -933,20 +951,18 @@ void FGpuContext_OpenGL::ApplyAttrib(const FGpuGeometry* pGeometry, const FGpuAt
 	// Textures
 	for (int i = 0; i < F_GPU_MAX_TEXTURE_BINDINGS; i++)
 	{
-		if (m_CachedState.m_pTextures[i] != pAttrib->m_pTextures[i] || m_CachedState.m_pSamplers[i] != pAttrib->m_pSamplers[i] || bForce)
+		FGpuTexture_OpenGL* pTextureGL = FGpuTexture_OpenGL::Get(pAttrib->m_pTextures[i]);
+		if (m_CachedState.m_pTextures[i] != pTextureGL || m_CachedState.m_pSamplers[i] != pAttrib->m_pSamplers[i] || bForce)
 		{
-			FGpuTexture* pTexture = pAttrib->m_pTextures[i];
 			FGpuSampler_OpenGL* pSamplerGL = GetResolvedSampler(pAttrib, i);
 
-			m_CachedState.m_pTextures[i] = pTexture;
+			m_CachedState.m_pTextures[i] = pTextureGL;
 			m_CachedState.m_pSamplers[i] = pAttrib->m_pSamplers[i];
-
 			glActiveTexture(GL_TEXTURE0 + i);
 
-			if (pTexture)
+			if (pTextureGL != nullptr)
 			{
-				RealizeTexture(pTexture);
-				FGpuTexture_OpenGL* pTextureGL = static_cast<FGpuTexture_OpenGL*>(pTexture);
+				RealizeTexture(pTextureGL);
 				glBindTexture(pTextureGL->GetTargetGL(), pTextureGL->GetTextureGL());
 			}
 			else
@@ -972,7 +988,7 @@ void FGpuContext_OpenGL::ApplyAttrib(const FGpuGeometry* pGeometry, const FGpuAt
 		for (int i = 0; i < F_GPU_MAX_STORAGE_BINDINGS; i++)
 		{
 			FGpuBuffer* pBuffer = pAttrib->m_pStorageBuffers[i];
-			if (!pBuffer)
+			if (pBuffer == nullptr)
 				continue;
 
 			FGpuBuffer_OpenGL* pBufferGL = FGpuBuffer_OpenGL::Get(pBuffer);
@@ -987,6 +1003,10 @@ void FGpuContext_OpenGL::ApplyAttrib(const FGpuGeometry* pGeometry, const FGpuAt
 // ----------------------------------------------------------------
 void FGpuContext_OpenGL::RenderGeometry(const FGpuCommand_Geometry* pCommand)
 {
+	// Skip the draw while the geometry buffers are still queued for creation
+	if (!pCommand->m_pGeometry->IsResident())
+		return;
+
 	const FGpuGeometry* pGeometry = pCommand->m_pGeometry;
 	const FGpuAttrib* pAttrib = pCommand->m_pAttrib;
 	const GLenum PrimitiveGL = FGpuTranslation_OpenGL::ToPrimitive(pGeometry->GetPrimitive());
@@ -1069,6 +1089,9 @@ void FGpuContext_OpenGL::RenderGeometry(const FGpuCommand_Geometry* pCommand)
 // ----------------------------------------------------------------
 FGpuTexture* FGpuContext_OpenGL::CreateTexture(const FGpuTextureDesc& Desc)
 {
+	if (Desc.m_CreateMode == FGpuResourceCreateMode::QUEUED && FGpuResourceManager::CanQueue(Desc))
+		return m_ResourceManager->CreateTexture(Desc);
+
 	F_ASSERT(Desc.Validate());
 	return new FGpuTexture_OpenGL(this, Desc);
 }
@@ -1086,9 +1109,8 @@ FGpuSampler* FGpuContext_OpenGL::CreateSampler(const FGpuSamplerDesc& Desc)
 // Function:	RealizeTexture
 // Description:	Ensure the GL texture object exists
 // ----------------------------------------------------------------
-void FGpuContext_OpenGL::RealizeTexture(FGpuTexture* pTexture)
+void FGpuContext_OpenGL::RealizeTexture(FGpuTexture_OpenGL* pTextureGL)
 {
-	FGpuTexture_OpenGL* pTextureGL = static_cast<FGpuTexture_OpenGL*>(pTexture);
 	pTextureGL->Realize();
 }
 
@@ -1100,14 +1122,11 @@ void FGpuContext_OpenGL::RealizeFramebuffer(FGpuFramebuffer* pFramebuffer)
 {
 	if (!pFramebuffer->GetNativeResource())
 	{
-		glActiveTexture(GL_TEXTURE0);
-		m_CachedState.m_pTextures[0] = nullptr;
-
 		if (pFramebuffer->GetDepthAttachment())
-			RealizeTexture(pFramebuffer->GetDepthAttachment());
+			RealizeTexture(FGpuTexture_OpenGL::Get(pFramebuffer->GetDepthAttachment()));
 
 		for (int i = pFramebuffer->GetNumColorAttachments(); i--;)
-			RealizeTexture(pFramebuffer->GetColorAttachment(i));
+			RealizeTexture(FGpuTexture_OpenGL::Get(pFramebuffer->GetColorAttachment(i)));
 
 		pFramebuffer->SetNativeResource(new FGpuFramebuffer_OpenGL(this, pFramebuffer));
 	}

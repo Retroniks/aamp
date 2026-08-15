@@ -12,7 +12,6 @@
 #include <framework/base/container/flatmap.h>
 #include <framework/graphics/gpu/gpu_command.h>
 #include <framework/graphics/gpu/gpu_context.h>
-#include <framework/graphics/gpu/gpu_resource_delete_queue.h>
 #include "gpu_sdl_pipeline.h"
 
 class FGpuBuffer;
@@ -103,7 +102,6 @@ private:
 	FUniquePtr<FGpuShaderRegistry_SDL> m_ShaderRegistry;
 	FGpuPipelineCache_SDL m_PipelineCache;
 	FGpuComputePipelineCache_SDL m_ComputePipelineCache;
-	FGpuResourceDeleteQueue m_DeleteQueue;
 	FArray<LPendingSubmission> m_PendingSubmissions;
 	LPipelineRecording m_PipelineRecording;
 

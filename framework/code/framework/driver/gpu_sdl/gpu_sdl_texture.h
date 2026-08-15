@@ -52,6 +52,9 @@ public:
 	// Returns the SDL texture format
 	SDL_GPUTextureFormat GetSDLFormat() const { return m_SDLFormat; }
 
+	// Resolve queued-resource indirection and return the underlying SDL resource
+	static FGpuTexture_SDL* Get(FGpuTexture* pTexture);
+
 private:
 	FGpuContext_SDL* m_pContext = nullptr;
 	SDL_GPUDevice* m_pSDLDevice = nullptr;

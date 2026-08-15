@@ -7,6 +7,7 @@
 #pragma once
 
 #include <vulkan/vulkan.h>
+#include <framework/base/container/array.h>
 #include <framework/graphics/gpu/gpu_texture.h>
 #include "gpu_vulkan_memory.h"
 
@@ -40,6 +41,8 @@ public:
 	void StageUpload(const void* pData, int BytesPerPixel, int MipLevel, int LayerOrDepthSlice, int DepthSliceCount);
 	// Issue all pending upload commands into CommandBuffer and release staging resources
 	void FlushUploads(VkCommandBuffer CommandBuffer);
+	// Issue initial upload commands and retain staging resources until the transfer submission completes
+	void FlushInitialUploads(VkCommandBuffer CommandBuffer, FArray<FGpuStagingRelease_Vulkan>& rStagingReleases, uint32 SourceQueueFamily, uint32 DestinationQueueFamily);
 
 	// Returns true if there are staged uploads waiting
 	bool HasPendingUploads() const { return m_nPendingUploads > 0; }
@@ -56,6 +59,13 @@ public:
 	void SetCurrentLayout(VkImageLayout Layout) { m_CurrentLayout = Layout; }
 	// Returns the image aspect flags (color, depth, stencil)
 	VkImageAspectFlags GetAspectFlags() const;
+
+	// Resolve queued-resource indirection and return the underlying Vulkan resource
+	static FGpuTexture_Vulkan* Get(FGpuTexture* pTexture);
+
+private:
+	// Shared upload path, staging is retained in pStagingReleases when it is not null
+	void FlushUploads(VkCommandBuffer CommandBuffer, FArray<FGpuStagingRelease_Vulkan>* pStagingReleases, uint32 SourceQueueFamily, uint32 DestinationQueueFamily);
 
 private:
 	FGpuContext_Vulkan* m_pContext = nullptr;

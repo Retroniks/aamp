@@ -27,6 +27,7 @@ class FGpuShaderBinary;
 class FGpuTransferBuffer;
 class FGpuTexture;
 class FGpuPipelineRecord;
+class FGpuResourceManager;
 struct FGpuTextureDesc;
 struct FGpuSamplerDesc;
 
@@ -184,16 +185,23 @@ public:
 	FGpuSampler* GetBuiltinSampler(FGpuBuiltinSampler Sampler);
 	// Returns the transfer manager for this context
 	FGpuTransferManager* GetTransferManager() { return m_TransferManager; }
+	// Returns the manager for queued GPU resources while the context is created
+	FGpuResourceManager* GetResourceManager() { return m_ResourceManager; }
 	// Returns the current swap interval
 	FGpuSwapInterval GetSwapInterval() const { return m_SwapInterval; }
 
 protected:
+	// Destroy the cached builtin samplers while the driver context is still valid
 	void DestroyBuiltinSamplers();
+
+	// Sort commands by priority, shader and render state within each range delimited by a barrier, only when the sort flag is set
 	static void SortCommandBuffer(FGpuCommandBufferDesc&);
+	// Dump the command buffer and break when a command is reached without a matching begin-render
 	static void LogBeginEndRenderMismatch(const FGpuCommand* const* ppCommands, int nCommands, int iCommand);
 
 protected:
 	FGpuSwapInterval m_SwapInterval = FGpuSwapInterval::VSYNC;
 	FUniquePtr<FGpuTransferManager> m_TransferManager;
+	FUniquePtr<FGpuResourceManager> m_ResourceManager;
 	FUniquePtr<FGpuSampler> m_aBuiltinSamplers[F_GPU_SAMPLER_COUNT];
 };

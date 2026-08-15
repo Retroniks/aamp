@@ -110,6 +110,84 @@ void FGpuTransferManager_OpenGL::UploadTextureSubData(FGpuTexture* pDest, const 
 }
 
 // ----------------------------------------------------------------
+// Function:	QueueInitialBuffer
+// Description:	N/A
+// ----------------------------------------------------------------
+void FGpuTransferManager_OpenGL::QueueInitialBuffer(FGpuBuffer* pBuffer)
+{
+	FGpuBuffer_OpenGL* pBufferGL = FGpuBuffer_OpenGL::Get(pBuffer);
+	pBufferGL->Realize();
+	m_InitialResources.PushBack(pBufferGL);
+}
+
+// ----------------------------------------------------------------
+// Function:	QueueInitialTexture
+// Description:	N/A
+// ----------------------------------------------------------------
+void FGpuTransferManager_OpenGL::QueueInitialTexture(FGpuTexture* pTexture)
+{
+	FGpuTexture_OpenGL* pTextureGL = static_cast<FGpuTexture_OpenGL*>(pTexture);
+	pTextureGL->Realize();
+	m_InitialResources.PushBack(pTextureGL);
+}
+
+// ----------------------------------------------------------------
+// Function:	SubmitInitialResources
+// Description:	Fence queued resource realization performed during admission
+// ----------------------------------------------------------------
+void FGpuTransferManager_OpenGL::SubmitInitialResources()
+{
+	if (m_InitialResources.IsEmpty())
+		return;
+
+	LInitialBatch Batch;
+	Batch.m_Resources = FMove(m_InitialResources);
+	Batch.m_Sync = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
+	F_ASSERT(Batch.m_Sync != nullptr);
+	glFlush();
+	m_InitialBatches.PushBack(FMove(Batch));
+}
+
+// ----------------------------------------------------------------
+// Function:	PollCompletedInitialResources
+// Description:	N/A
+// ----------------------------------------------------------------
+void FGpuTransferManager_OpenGL::PollCompletedInitialResources(FArray<FGpuNativeResource*>& rCompleted)
+{
+	rCompleted.Append(m_CompletedInitialResources);
+	m_CompletedInitialResources.Clear();
+
+	while (m_InitialBatches.IsNonEmpty())
+	{
+		LInitialBatch& rBatch = m_InitialBatches.GetFirst();
+		const GLenum Status = glClientWaitSync(rBatch.m_Sync, 0, 0);
+		if (Status != GL_ALREADY_SIGNALED && Status != GL_CONDITION_SATISFIED)
+			break;
+
+		glDeleteSync(rBatch.m_Sync);
+		rCompleted.Append(rBatch.m_Resources);
+		m_InitialBatches.RemoveAt(0);
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	DrainInitialResources
+// Description:	N/A
+// ----------------------------------------------------------------
+void FGpuTransferManager_OpenGL::DrainInitialResources()
+{
+	glFinish();
+	for (LInitialBatch& rBatch : m_InitialBatches)
+	{
+		glDeleteSync(rBatch.m_Sync);
+		m_CompletedInitialResources.Append(rBatch.m_Resources);
+	}
+	m_InitialBatches.Clear();
+	m_CompletedInitialResources.Append(m_InitialResources);
+	m_InitialResources.Clear();
+}
+
+// ----------------------------------------------------------------
 // Function:	FlushQueuedUploads
 // Description:	Drain deferred uploads on the GL thread
 // ----------------------------------------------------------------

@@ -12,7 +12,6 @@
 #include <framework/graphics/gpu/gpu_command.h>
 #include <framework/graphics/gpu/gpu_attribute.h>
 #include <framework/graphics/gpu/gpu_pipelinerecord.h>
-#include <framework/graphics/gpu/gpu_resource_delete_queue.h>
 #include "gpu_opengl_shaderregistry.h"
 
 class FGpuBuffer;
@@ -22,6 +21,7 @@ class FGpuGeometry;
 class FGpuFramebuffer;
 class FGpuBuffer_OpenGL;
 class FGpuSampler_OpenGL;
+class FGpuTexture_OpenGL;
 struct FGpuBufferDesc;
 struct FGpuSamplerDesc;
 struct FGpuTextureDesc;
@@ -90,7 +90,7 @@ private:
 	void SetFramebuffer(FGpuFramebuffer* pFramebuffer, int ColorAttachmentMipLevel, int ColorAttachmentLayer);
 	void ApplyAttrib(const FGpuGeometry*, const FGpuAttrib*, bool bForce);
 	void RenderGeometry(const FGpuCommand_Geometry*);
-	void RealizeTexture(FGpuTexture*);
+	void RealizeTexture(FGpuTexture_OpenGL*);
 	void RealizeFramebuffer(FGpuFramebuffer*);
 	void PollCompletedSyncs();
 	void FlushDeleteQueue();
@@ -103,7 +103,6 @@ protected:
 	FGpuContextStats m_Stat;
 	FGpuAttrib m_CachedState;
 	FGpuFramebuffer* m_pFramebuffer = nullptr;
-	FGpuResourceDeleteQueue m_DeleteQueue;
 
 	FSharedPtr<FGpuShaderRegistry_OpenGL> m_ShaderRegistry;
 	FArray<LPendingSync> m_PendingSyncs;

@@ -18,6 +18,11 @@
 // ----------------------------------------------------------------
 FGpuTransferManager_SDL::~FGpuTransferManager_SDL()
 {
+	F_ASSERT(m_InitialResources.IsEmpty());
+	F_ASSERT(m_InitialBatches.IsEmpty());
+	F_ASSERT(m_CompletedInitialResources.IsEmpty());
+	F_ASSERT(m_pInitialCommandBuffer == nullptr && m_pInitialCopyPass == nullptr);
+
 	for (const LQueuedBufferUpload& Upload : m_QueuedBufferUploads)
 		SDL_ReleaseGPUTransferBuffer(m_pSDLDevice, Upload.m_pTransferBuffer);
 
@@ -88,6 +93,120 @@ void FGpuTransferManager_SDL::UploadTextureSubData(FGpuTexture* pDest, const voi
 }
 
 // ----------------------------------------------------------------
+// Function:	QueueInitialBuffer
+// Description:	N/A
+// ----------------------------------------------------------------
+void FGpuTransferManager_SDL::QueueInitialBuffer(FGpuBuffer* pBuffer)
+{
+	FGpuBuffer_SDL* pBufferSDL = FGpuBuffer_SDL::Get(pBuffer);
+	FArray<LQueuedBufferUpload> Uploads;
+	{
+		FCriticalSectionScope<FMutex> Lock(m_Mutex);
+		for (int iUpload = 0; iUpload < m_QueuedBufferUploads.GetNum();)
+		{
+			if (m_QueuedBufferUploads[iUpload].m_pDest != pBufferSDL->GetSDLBuffer())
+			{
+				iUpload++;
+				continue;
+			}
+
+			Uploads.PushBack(FMove(m_QueuedBufferUploads[iUpload]));
+			m_QueuedBufferUploads.RemoveAtSwap(iUpload);
+		}
+	}
+
+	F_ASSERT(Uploads.IsNonEmpty());
+	SDL_GPUCopyPass* pCopyPass = GetInitialCopyPass();
+	for (const LQueuedBufferUpload& Upload : Uploads)
+	{
+		SDL_GPUTransferBufferLocation Src{ Upload.m_pTransferBuffer, 0 };
+		SDL_GPUBufferRegion Dst{ Upload.m_pDest, Upload.m_Offset, Upload.m_Size };
+		SDL_UploadToGPUBuffer(pCopyPass, &Src, &Dst, Upload.m_bCycle);
+		SDL_ReleaseGPUTransferBuffer(m_pSDLDevice, Upload.m_pTransferBuffer);
+	}
+
+	m_InitialResources.PushBack(pBufferSDL);
+}
+
+// ----------------------------------------------------------------
+// Function:	QueueInitialTexture
+// Description:	N/A
+// ----------------------------------------------------------------
+void FGpuTransferManager_SDL::QueueInitialTexture(FGpuTexture* pTexture)
+{
+	FGpuTexture_SDL* pTextureSDL = static_cast<FGpuTexture_SDL*>(pTexture);
+	F_UNUSED bool bRemoved = false;
+	{
+		FCriticalSectionScope<FMutex> Lock(m_Mutex);
+		bRemoved = m_PendingTextureUploads.Remove(pTextureSDL);
+	}
+	F_ASSERT(bRemoved);
+
+	pTextureSDL->FlushUpload(GetInitialCopyPass());
+	m_InitialResources.PushBack(pTextureSDL);
+}
+
+// ----------------------------------------------------------------
+// Function:	SubmitInitialResources
+// Description:	Submit the copy-only initial-resource batch recorded during admission
+// ----------------------------------------------------------------
+void FGpuTransferManager_SDL::SubmitInitialResources()
+{
+	if (m_InitialResources.IsEmpty())
+		return;
+
+	F_ASSERT(m_pInitialCommandBuffer != nullptr && m_pInitialCopyPass != nullptr);
+	SDL_EndGPUCopyPass(m_pInitialCopyPass);
+	m_pInitialCopyPass = nullptr;
+
+	LInitialBatch Batch;
+	Batch.m_Resources = FMove(m_InitialResources);
+	Batch.m_pFence = SDL_SubmitGPUCommandBufferAndAcquireFence(m_pInitialCommandBuffer);
+	F_ASSERT(Batch.m_pFence != nullptr);
+	m_pInitialCommandBuffer = nullptr;
+	m_InitialBatches.PushBack(FMove(Batch));
+}
+
+// ----------------------------------------------------------------
+// Function:	PollCompletedInitialResources
+// Description:	N/A
+// ----------------------------------------------------------------
+void FGpuTransferManager_SDL::PollCompletedInitialResources(FArray<FGpuNativeResource*>& rCompleted)
+{
+	rCompleted.Append(m_CompletedInitialResources);
+	m_CompletedInitialResources.Clear();
+
+	while (m_InitialBatches.IsNonEmpty())
+	{
+		LInitialBatch& rBatch = m_InitialBatches.GetFirst();
+		if (!SDL_QueryGPUFence(m_pSDLDevice, rBatch.m_pFence))
+			break;
+
+		SDL_ReleaseGPUFence(m_pSDLDevice, rBatch.m_pFence);
+		rCompleted.Append(rBatch.m_Resources);
+		m_InitialBatches.RemoveAt(0);
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	DrainInitialResources
+// Description:	N/A
+// ----------------------------------------------------------------
+void FGpuTransferManager_SDL::DrainInitialResources()
+{
+	SubmitInitialResources();
+	SDL_WaitForGPUIdle(m_pSDLDevice);
+
+	while (m_InitialBatches.IsNonEmpty())
+	{
+		LInitialBatch Batch = FMove(m_InitialBatches.GetFirst());
+		m_InitialBatches.RemoveAt(0);
+		SDL_ReleaseGPUFence(m_pSDLDevice, Batch.m_pFence);
+		m_CompletedInitialResources.Append(Batch.m_Resources);
+	}
+}
+
+// ----------------------------------------------------------------
 // Function:	RegisterPendingTexture
 // Description:	Add a texture with staged uploads to the pending flush list
 // ----------------------------------------------------------------
@@ -130,4 +249,21 @@ void FGpuTransferManager_SDL::FlushQueuedUploads(SDL_GPUCommandBuffer* pSDLComma
 		SDL_EndGPUCopyPass(pCopyPass);
 		m_PendingTextureUploads.Clear();
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	GetInitialCopyPass
+// Description:	Lazily begin the copy-only submission used by this dispatch's admitted resources
+// ----------------------------------------------------------------
+SDL_GPUCopyPass* FGpuTransferManager_SDL::GetInitialCopyPass()
+{
+	if (m_pInitialCopyPass == nullptr)
+	{
+		m_pInitialCommandBuffer = SDL_AcquireGPUCommandBuffer(m_pSDLDevice);
+		F_ASSERT(m_pInitialCommandBuffer != nullptr);
+		m_pInitialCopyPass = SDL_BeginGPUCopyPass(m_pInitialCommandBuffer);
+		F_ASSERT(m_pInitialCopyPass != nullptr);
+	}
+
+	return m_pInitialCopyPass;
 }

@@ -14,7 +14,6 @@
 #include <framework/graphics/gpu/gpu_context.h>
 #include <framework/graphics/gpu/gpu_command.h>
 #include <framework/graphics/gpu/gpu_pipelinerecord.h>
-#include <framework/graphics/gpu/gpu_resource_delete_queue.h>
 #include "gpu_vulkan_config.h"
 #include "gpu_vulkan_memory.h"
 #include "gpu_vulkan_pipeline.h"
@@ -39,15 +38,9 @@ class FGpuContext_Vulkan : public FGpuContext
 {
 	F_CLASS_DECLARE(FGpuContext_Vulkan, FGpuContext);
 
-	struct LPendingStagingRelease
-	{
-		VkBuffer m_Buffer;
-		FGpuAllocation m_Allocation;
-	};
-
 	struct LFrameData
 	{
-		FArray<LPendingStagingRelease> m_StagingReleases;
+		FArray<FGpuStagingRelease_Vulkan> m_StagingReleases;
 		VkCommandPool m_CommandPool = VK_NULL_HANDLE;
 		VkCommandBuffer m_CommandBuffer = VK_NULL_HANDLE;
 		VkDescriptorPool m_DescriptorPool = VK_NULL_HANDLE;
@@ -110,6 +103,9 @@ public:
 	VkDevice GetDevice() const { return m_Device; }
 	FGpuMemoryAllocator_Vulkan& GetMemoryAllocator() { return m_MemoryAllocator; }
 	VkSemaphore& GetTimelineSemaphore() { return m_TimelineSemaphore; }
+	VkQueue GetTransferQueue() const { return m_TransferQueue; }
+	uint32 GetGraphicsQueueFamily() const { return m_GraphicsQueueFamily; }
+	uint32 GetTransferQueueFamily() const { return m_TransferQueueFamily; }
 
 	// Take ownership of a staging buffer and release it when the current frame completes
 	void EnqueueStagingRelease(VkBuffer Buffer, const FGpuAllocation& Allocation);
@@ -139,10 +135,13 @@ private:
 	VkInstance m_Instance = VK_NULL_HANDLE;
 	VkPhysicalDevice m_PhysicalDevice = VK_NULL_HANDLE;
 	VkDevice m_Device = VK_NULL_HANDLE;
-	VkQueue m_GraphicsQueue = VK_NULL_HANDLE;
-	uint32 m_GraphicsQueueFamily = 0;
 	VkSurfaceKHR m_Surface = VK_NULL_HANDLE;
 	VkDebugUtilsMessengerEXT m_DebugMessenger = VK_NULL_HANDLE;
+	VkQueue m_GraphicsQueue = VK_NULL_HANDLE;
+	VkQueue m_TransferQueue = VK_NULL_HANDLE;
+	uint32 m_GraphicsQueueFamily = 0;
+	uint32 m_TransferQueueFamily = 0;
+	uint32 m_iTransferQueue = 0;
 
 	// Swapchain
 	VkSwapchainKHR m_Swapchain = VK_NULL_HANDLE;
@@ -170,7 +169,6 @@ private:
 	FUniquePtr<FGpuShaderRegistry_Vulkan> m_ShaderRegistry;
 	FGpuPipelineCache_Vulkan m_PipelineCache;
 	FGpuComputePipelineCache_Vulkan m_ComputePipelineCache;
-	FGpuResourceDeleteQueue m_DeleteQueue;
 	FGpuInfo m_Info;
 	FGpuCapabilities m_Capabilities;
 	FGpuTransforms m_Transforms;

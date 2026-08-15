@@ -10,6 +10,9 @@
 #include <framework/graphics/gpu/gpu_sampler.h>
 #include <framework/graphics/gpu/gpu_texture.h>
 #include <framework/graphics/gpu/gpu_transfer.h>
+#include <framework/graphics/gpu/gpu_resourcemanager.h>
+#include <framework/base/container/array.h>
+#include "gpu_stub_config.h"
 
 // ----------------------------------------------------------------
 // Class:		FGpuBuffer_Stub
@@ -68,9 +71,19 @@ public:
 // ----------------------------------------------------------------
 class FGpuTransferManager_Stub : public FGpuTransferManager
 {
+public:
 	virtual void UploadBufferData(FGpuBuffer*, const void*, size_t, size_t, bool) override final { }
 	virtual void UploadTextureData(FGpuTexture*, const void*, int, int) override final { }
 	virtual void UploadTextureSubData(FGpuTexture*, const void*, int, int, int, int, int, int, int) override final { }
+
+	virtual void QueueInitialBuffer(FGpuBuffer* pBuffer) override final { m_Completed.PushBack(pBuffer); }
+	virtual void QueueInitialTexture(FGpuTexture* pTexture) override final { m_Completed.PushBack(pTexture); }
+	virtual void SubmitInitialResources() override final { }
+	virtual void PollCompletedInitialResources(FArray<FGpuNativeResource*>& rCompleted) override final { rCompleted.Append(m_Completed); m_Completed.Clear(); }
+	virtual void DrainInitialResources() override final { }
+
+private:
+	FArray<FGpuNativeResource*> m_Completed;
 };
 
 // ----------------------------------------------------------------
@@ -82,8 +95,18 @@ class FGpuContext_Stub : public FGpuContext
 	F_CLASS_DECLARE(FGpuContext_Stub, FGpuContext);
 
 public:
-	virtual bool Create(FWindow*, const FWindowGpuContextInfo&) override final { m_pTransferManager = new FGpuTransferManager_Stub; return true; }
-	virtual void Destroy() override final { delete m_pTransferManager; m_pTransferManager = nullptr; }
+	FGpuContext_Stub() = default;
+
+	virtual bool Create(FWindow*, const FWindowGpuContextInfo&) override final
+	{
+		F_ASSERT(m_ResourceManager == nullptr);
+		m_ResourceManager.Reset(new FGpuResourceManager(this, F_STUB_RESOURCE_MANAGER_CONFIG));
+		m_TransferManager.Reset(new FGpuTransferManager_Stub);
+
+		return true;
+	}
+
+	virtual void Destroy() override final { m_ResourceManager.Reset(); m_TransferManager.Reset(); }
 	virtual void Activate() override final { }
 	virtual void Deactivate() override final { }
 
@@ -94,15 +117,34 @@ public:
 	virtual FGpuPipelineRecord StopPipelineRecord() override final { return FGpuPipelineRecord(this); }
 	virtual void ReplayPipelines(const FGpuPipelineRecord&) override final { }
 
-	virtual void Dispatch(FGpuCommandBufferDesc&) override final { }
+	// The stub has no frame boundary to observe, so the budget is refreshed on every dispatch
+	virtual void Dispatch(FGpuCommandBufferDesc&) override final { m_ResourceManager->Process(); m_ResourceManager->ResetFrameBudget(); }
 	virtual void WaitForGpuIdle() override final { }
 	virtual FGpuFence* DispatchAndFence(FGpuCommandBufferDesc& Buffer) override final { Dispatch(Buffer); return nullptr; }
 
-	virtual FGpuBuffer* CreateBuffer(const FGpuBufferDesc& Desc) override final { return new FGpuBuffer_Stub(Desc); }
+	virtual FGpuBuffer* CreateBuffer(const FGpuBufferDesc& Desc) override final
+	{
+		if (Desc.m_CreateMode == FGpuResourceCreateMode::QUEUED && FGpuResourceManager::CanQueue(Desc))
+			return m_ResourceManager->CreateBuffer(Desc);
+
+		return new FGpuBuffer_Stub(Desc);
+	}
 	virtual FGpuTransferBuffer* CreateTransferBuffer(const FGpuTransferBufferDesc& Desc) override final { return new FGpuTransferBuffer_Stub(Desc); }
-	virtual FGpuTexture* CreateTexture(const FGpuTextureDesc& Desc) override final { return new FGpuTexture_Stub(Desc); }
+	virtual FGpuTexture* CreateTexture(const FGpuTextureDesc& Desc) override final
+	{
+		if (Desc.m_CreateMode == FGpuResourceCreateMode::QUEUED && FGpuResourceManager::CanQueue(Desc))
+			return m_ResourceManager->CreateTexture(Desc);
+
+		return new FGpuTexture_Stub(Desc);
+	}
 	virtual FGpuSampler* CreateSampler(const FGpuSamplerDesc&) override final { return new FGpuSampler_Stub; }
-	virtual void Delete(FGpuResource* pResource) override final { FGpuResource::Destroy(pResource); }
+	virtual void Delete(FGpuResource* pResource) override final
+	{
+		if (!F_VERIFY_MSG(m_ResourceManager != nullptr, "GPU resource released after context destruction"))
+			return;
+
+		FGpuResource::Destroy(pResource);
+	}
 
 	virtual void OnWindowResize(FWindow*) override final { }
 

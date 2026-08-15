@@ -7,6 +7,7 @@
 #pragma once
 
 #include <vulkan/vulkan.h>
+#include <framework/graphics/gpu/gpu_resourcemanager.h>
 
 // Vulkan API version requested at instance creation
 inline constexpr uint32 F_VULKAN_API_VERSION = VK_API_VERSION_1_3;
@@ -25,3 +26,23 @@ inline constexpr int F_VULKAN_DESCRIPTOR_POOL_MAX_SETS = 20480; // 4096 * 5
 inline constexpr int F_VULKAN_DESCRIPTOR_POOL_MAX_COMBINED_IMAGE_SAMPLERS = 32768;
 inline constexpr int F_VULKAN_DESCRIPTOR_POOL_MAX_UNIFORM_BUFFERS = 8192;
 inline constexpr int F_VULKAN_DESCRIPTOR_POOL_MAX_STORAGE_BUFFERS = 4096;
+
+inline constexpr int F_VULKAN_INITIAL_TRANSFER_POOL_WARNING_COUNT = 32;
+
+// Queued GPU resource scheduling
+inline constexpr FGpuResourceManagerConfig F_VULKAN_RESOURCE_MANAGER_CONFIG = {
+	.m_MaxAdmissionTime = FDuration::FromMilliseconds(1.0),
+	.m_MaxInFlightBytes = 64 * 1024 * 1024,
+	.m_MaxAdmissionCount = 64,
+	.m_QueueCompactCount = 64,
+	.m_bLogTiming = false
+};
+
+// Deferred GPU resource deletion
+inline constexpr FGpuResourceDeleteConfig F_VULKAN_RESOURCE_DELETE_CONFIG = {
+	.m_MaxDeleteTime = FDuration::FromMilliseconds(1.0),
+	.m_MaxDeleteCount = 64
+};
+
+static_assert(F_VULKAN_RESOURCE_DELETE_CONFIG.m_MaxDeleteCount >= F_VULKAN_RESOURCE_MANAGER_CONFIG.m_MaxAdmissionCount);
+static_assert(F_VULKAN_RESOURCE_DELETE_CONFIG.m_MaxDeleteTime >= F_VULKAN_RESOURCE_MANAGER_CONFIG.m_MaxAdmissionTime);

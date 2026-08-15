@@ -303,6 +303,26 @@ bool FGpuTextureDesc::Validate() const
 	return true;
 }
 
+// ----------------------------------------------------------------
+// Function:	GetMipDataSize
+// Description:	N/A
+// ----------------------------------------------------------------
+size_t FGpuTextureDesc::GetMipDataSize(int iMip) const
+{
+	int nLayers = 1;
+	if (m_Type == F_GPU_TEXTURE_CUBE)
+		nLayers = F_GPU_CUBE_FACE_COUNT;
+	else if (m_Type == F_GPU_TEXTURE_2D_ARRAY)
+		nLayers = int(m_Depth);
+	else if (m_Type == F_GPU_TEXTURE_3D)
+		nLayers = FMax(1, int(m_Depth) >> iMip);
+
+	const int Width = FMax(1, int(m_Width) >> iMip);
+	const int Height = FMax(1, int(m_Height) >> iMip);
+
+	return size_t(Width) * Height * nLayers * FGpuTexture::GetFormatBytesPerPixel(m_Format);
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
@@ -375,4 +395,42 @@ int FGpuTexture::GetFormatBytesPerPixel(FGpuTextureFormat Format)
 
 	F_BREAKPOINT;
 	return 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	IsIntegerFormat
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FGpuTexture::IsIntegerFormat(FGpuTextureFormat Format)
+{
+	switch (Format)
+	{
+		case F_GPU_TEXTURE_FORMAT_R16UI:
+		case F_GPU_TEXTURE_FORMAT_R32UI:
+		case F_GPU_TEXTURE_FORMAT_RGBA8UI:
+		case F_GPU_TEXTURE_FORMAT_RGBA16UI:
+		case F_GPU_TEXTURE_FORMAT_RGBA32UI:
+		case F_GPU_TEXTURE_FORMAT_R32I:
+		case F_GPU_TEXTURE_FORMAT_RGBA32I:
+			return true;
+		default:
+			return false;
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	ResolveTexture
+// Description:	Resolve queued-resource indirection and return the native texture
+// ----------------------------------------------------------------
+FGpuTexture* FGpuTexture::ResolveTexture(FGpuTexture* pTexture)
+{
+	if (pTexture == nullptr)
+		return nullptr;
+
+	FGpuTexture* pResolved = pTexture->ResolveTexture();
+
+	// A queued texture resolves to the placeholder until it is resident, so this is never null
+	F_ASSERT_MSG(pResolved != nullptr, "Using a GPU texture that does not resolve");
+
+	return pResolved;
 }

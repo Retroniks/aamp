@@ -13,6 +13,7 @@
 #include <framework/graphics/gpu/gpu_attribute.h>
 #include <framework/graphics/gpu/gpu_framebuffer.h>
 #include <framework/graphics/gpu/gpu_pipelinecache.h>
+#include <framework/graphics/gpu/gpu_resourcemanager.h>
 #include "gpu_vulkan_context.h"
 #include "gpu_vulkan_buffer.h"
 #include "gpu_vulkan_fence.h"
@@ -92,17 +93,13 @@ static VKAPI_ATTR VkBool32 VKAPI_CALL DebugMessengerCallback(VkDebugUtilsMessage
 // Function:	FGpuContext_Vulkan
 // Description:	N/A
 // ----------------------------------------------------------------
-FGpuContext_Vulkan::FGpuContext_Vulkan()
-{
-}
+FGpuContext_Vulkan::FGpuContext_Vulkan() = default;
 
 // ----------------------------------------------------------------
 // Function:	~FGpuContext_Vulkan
 // Description:	N/A
 // ----------------------------------------------------------------
-FGpuContext_Vulkan::~FGpuContext_Vulkan()
-{
-}
+FGpuContext_Vulkan::~FGpuContext_Vulkan() = default;
 
 // ----------------------------------------------------------------
 // Function:	Create
@@ -110,6 +107,8 @@ FGpuContext_Vulkan::~FGpuContext_Vulkan()
 // ----------------------------------------------------------------
 bool FGpuContext_Vulkan::Create(FWindow* pWindow, const FWindowGpuContextInfo& Info)
 {
+	F_ASSERT(m_ResourceManager == nullptr);
+	m_ResourceManager.Reset(new FGpuResourceManager(this, F_VULKAN_RESOURCE_MANAGER_CONFIG));
 	m_BackbufferSize = pWindow->GetDrawableSize();
 	m_SwapInterval = Info.m_SwapInterval;
 	SDL_Window* pSDLWindow = FSafeCast<FWindow_SDL>(pWindow)->GetSDLWindow();
@@ -277,7 +276,7 @@ bool FGpuContext_Vulkan::SelectPhysicalDevice(bool bFavorDiscreteGPU)
 
 	const VkPhysicalDeviceType PreferredDeviceType = bFavorDiscreteGPU ? VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU : VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU;
 
-	// Prefer the requested device type; fall back to any device
+	// Prefer the requested device type and fall back to any device
 	for (int iDevice = 0; iDevice < PhysicalDevices.GetNum(); iDevice++)
 	{
 		VkPhysicalDeviceProperties Properties{};
@@ -325,9 +324,26 @@ bool FGpuContext_Vulkan::SelectPhysicalDevice(bool bFavorDiscreteGPU)
 		return false;
 	}
 
+	// Prefer a dedicated transfer family. A second graphics-family queue still permits an independent submission when no dedicated family exists
+	m_TransferQueueFamily = m_GraphicsQueueFamily;
+	m_iTransferQueue = 0;
+	for (uint32 iFamily = 0; iFamily < nQueueFamilies; iFamily++)
+	{
+		const VkQueueFlags QueueFlags = QueueFamilies[iFamily].queueFlags;
+		if ((QueueFlags & VK_QUEUE_TRANSFER_BIT) && !(QueueFlags & VK_QUEUE_GRAPHICS_BIT))
+		{
+			m_TransferQueueFamily = iFamily;
+			break;
+		}
+	}
+	if (m_TransferQueueFamily == m_GraphicsQueueFamily && QueueFamilies[m_GraphicsQueueFamily].queueCount > 1)
+		m_iTransferQueue = 1;
+
+	// Device info
 	m_Info.m_DeviceName = DeviceProperties.deviceName;
 
 	FLog::Info("[VulkanDrv] Physical device: %s", DeviceProperties.deviceName);
+	FLog::Info("[VulkanDrv] Initial resource transfer queue: family=%u queue=%u", m_TransferQueueFamily, m_iTransferQueue);
 
 	return true;
 }
@@ -343,12 +359,21 @@ bool FGpuContext_Vulkan::CreateDevice()
 		VK_KHR_SWAPCHAIN_EXTENSION_NAME,
 	};
 
-	const float QueuePriority = 1.0f;
-	VkDeviceQueueCreateInfo QueueInfo{};
-	QueueInfo.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
-	QueueInfo.queueFamilyIndex = m_GraphicsQueueFamily;
-	QueueInfo.queueCount = 1;
-	QueueInfo.pQueuePriorities = &QueuePriority;
+	const float aQueuePriorities[] = { 1.0f, 1.0f };
+	VkDeviceQueueCreateInfo aQueueInfos[2]{};
+	int nQueueInfos = 1;
+	aQueueInfos[0].sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
+	aQueueInfos[0].queueFamilyIndex = m_GraphicsQueueFamily;
+	aQueueInfos[0].queueCount = m_TransferQueueFamily == m_GraphicsQueueFamily && m_iTransferQueue > 0 ? 2 : 1;
+	aQueueInfos[0].pQueuePriorities = aQueuePriorities;
+	if (m_TransferQueueFamily != m_GraphicsQueueFamily)
+	{
+		aQueueInfos[1].sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
+		aQueueInfos[1].queueFamilyIndex = m_TransferQueueFamily;
+		aQueueInfos[1].queueCount = 1;
+		aQueueInfos[1].pQueuePriorities = aQueuePriorities;
+		nQueueInfos++;
+	}
 
 	// Enable the 1.2/1.3 features we use (core version structs, not extensions)
 	VkPhysicalDeviceVulkan13Features Vk13Features{};
@@ -370,8 +395,8 @@ bool FGpuContext_Vulkan::CreateDevice()
 	VkDeviceCreateInfo DeviceInfo{};
 	DeviceInfo.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
 	DeviceInfo.pNext = &Features2;
-	DeviceInfo.queueCreateInfoCount = 1;
-	DeviceInfo.pQueueCreateInfos = &QueueInfo;
+	DeviceInfo.queueCreateInfoCount = nQueueInfos;
+	DeviceInfo.pQueueCreateInfos = aQueueInfos;
 	DeviceInfo.enabledExtensionCount = 1;
 	DeviceInfo.ppEnabledExtensionNames = apDeviceExtensions;
 
@@ -382,6 +407,7 @@ bool FGpuContext_Vulkan::CreateDevice()
 	}
 
 	vkGetDeviceQueue(m_Device, m_GraphicsQueueFamily, 0, &m_GraphicsQueue);
+	vkGetDeviceQueue(m_Device, m_TransferQueueFamily, m_iTransferQueue, &m_TransferQueue);
 
 	return true;
 }
@@ -702,11 +728,8 @@ void FGpuContext_Vulkan::Destroy()
 	if (m_Device != VK_NULL_HANDLE)
 		vkDeviceWaitIdle(m_Device);
 
-	// Flush delete queue with max ID to free all resources
-	m_LastSubmittedId.store(FNumericLimits<uint64>::GetMax(), std::memory_order_relaxed);
-	m_DeleteQueue.Flush(FNumericLimits<uint64>::GetMax());
-
 	DestroyBuiltinSamplers();
+	m_ResourceManager.Reset();
 
 	SavePipelineCache();
 	m_PipelineCache.Destroy();
@@ -797,6 +820,8 @@ void FGpuContext_Vulkan::Dispatch(FGpuCommandBufferDesc& Buffer)
 {
 	F_UNUSED const int InitialBeginRenderCount = m_BeginRenderCount;
 
+	FGpuTransferManager_Vulkan* pTransferManager = static_cast<FGpuTransferManager_Vulkan*>(m_TransferManager.GetPtr());
+
 	SortCommandBuffer(Buffer);
 
 	// Select frame slot and wait for it to be available
@@ -828,13 +853,17 @@ void FGpuContext_Vulkan::Dispatch(FGpuCommandBufferDesc& Buffer)
 	rFrameData.m_UniformOffset = 0;
 	m_bSwapchainUsedThisFrame = false;
 
+	// Admit queued resources before graphics recording so their initial copies use the transfer queue
+	m_ResourceManager->Process();
+
 	VkCommandBufferBeginInfo BeginInfo{};
 	BeginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
 	BeginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
 	vkBeginCommandBuffer(rFrameData.m_CommandBuffer, &BeginInfo);
 
-	// Flush pending resource uploads
-	static_cast<FGpuTransferManager_Vulkan&>(*m_TransferManager).FlushQueuedUploads(rFrameData.m_CommandBuffer);
+	// Acquire completed initial transfers, then flush dynamic uploads through the graphics command buffer
+	pTransferManager->FlushInitialResourceAcquires(rFrameData.m_CommandBuffer);
+	pTransferManager->FlushQueuedUploads(rFrameData.m_CommandBuffer);
 
 	// Dispatch all commands
 	DispatchCommands(rFrameData.m_CommandBuffer, Buffer.m_ppCommands, Buffer.m_nCommands);
@@ -845,11 +874,20 @@ void FGpuContext_Vulkan::Dispatch(FGpuCommandBufferDesc& Buffer)
 	const uint64 SignalValue = m_LastSubmittedId.fetch_add(1, std::memory_order_release) + 1;
 	rFrameData.m_SubmitId = SignalValue;
 
-	// +1 for swapchain image available
-	VkSemaphoreSubmitInfo aWaitSemaphores[1]{};
+	// +1 for completed initial-resource transfers and +1 for swapchain image available
+	VkSemaphoreSubmitInfo aWaitSemaphores[2]{};
 	VkSemaphoreSubmitInfo aSignalSemaphores[2]{};
 	int nWaitSemaphores = 0;
 	int nSignalSemaphores = 0;
+	const uint64 TransferWaitValue = pTransferManager->TakeInitialResourceWaitValue();
+	if (TransferWaitValue > 0)
+	{
+		aWaitSemaphores[nWaitSemaphores].sType = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO;
+		aWaitSemaphores[nWaitSemaphores].semaphore = pTransferManager->GetInitialResourceTimelineSemaphore();
+		aWaitSemaphores[nWaitSemaphores].value = TransferWaitValue;
+		aWaitSemaphores[nWaitSemaphores].stageMask = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
+		nWaitSemaphores++;
+	}
 
 	// Timeline signal (always)
 	aSignalSemaphores[nSignalSemaphores].sType = VK_STRUCTURE_TYPE_SEMAPHORE_SUBMIT_INFO;
@@ -1296,7 +1334,14 @@ void FGpuContext_Vulkan::DispatchCommands(VkCommandBuffer CommandBuffer, const F
 				F_ASSERT_MSG(m_BeginRenderCount == 0, "COPY_TEXTURE_TO_BUFFER issued inside a render pass");
 
 				const FGpuCommand_CopyTextureToBuffer* pCommandData = static_cast<const FGpuCommand_CopyTextureToBuffer*>(pCommand);
-				FGpuTexture_Vulkan* pTextureVulkan = static_cast<FGpuTexture_Vulkan*>(pCommandData->m_pTexture);
+				FGpuTexture* pTexture = pCommandData->m_pTexture;
+				if (pTexture == nullptr || !pTexture->IsResident() || pCommandData->m_MipLevel < 0 || pCommandData->m_MipLevel >= pTexture->GetNumMipLevels())
+				{
+					F_ASSERT_MSG(false, "COPY_TEXTURE_TO_BUFFER requires a resident texture and valid mip level");
+					break;
+				}
+
+				FGpuTexture_Vulkan* pTextureVulkan = FGpuTexture_Vulkan::Get(pTexture);
 				FGpuTransferBuffer_Vulkan* pTransferBufferVulkan = static_cast<FGpuTransferBuffer_Vulkan*>(pCommandData->m_pTransferBuffer);
 
 				const int Width = pTextureVulkan->GetMipWidth(pCommandData->m_MipLevel);
@@ -1362,7 +1407,7 @@ void FGpuContext_Vulkan::DispatchCommands(VkCommandBuffer CommandBuffer, const F
 
 					for (int iTexture = 0; iTexture < F_GPU_MAX_TEXTURE_BINDINGS; iTexture++)
 					{
-						FGpuTexture_Vulkan* pTextureVulkan = static_cast<FGpuTexture_Vulkan*>(pComputeAttrib->m_pTextures[iTexture]);
+						FGpuTexture_Vulkan* pTextureVulkan = FGpuTexture_Vulkan::Get(pComputeAttrib->m_pTextures[iTexture]);
 						FGpuSampler_Vulkan* pSamplerVulkan = GetResolvedSampler(pComputeAttrib, iTexture);
 						if (pTextureVulkan == nullptr || pSamplerVulkan == nullptr)
 							continue;
@@ -1468,6 +1513,7 @@ void FGpuContext_Vulkan::DispatchCommands(VkCommandBuffer CommandBuffer, const F
 			}
 			case F_GPU_COMMAND_END_FRAME:
 			{
+				m_ResourceManager->ResetFrameBudget();
 				FlushDeleteQueue();
 				break;
 			}
@@ -1513,6 +1559,10 @@ FGpuSampler_Vulkan* FGpuContext_Vulkan::GetResolvedSampler(const FGpuAttrib* pAt
 // ----------------------------------------------------------------
 void FGpuContext_Vulkan::RenderGeometry(VkCommandBuffer CommandBuffer, const FGpuCommand_Geometry* pCommand)
 {
+	// Skip the draw while the geometry buffers are still queued for creation
+	if (!pCommand->m_pGeometry->IsResident())
+		return;
+
 	const FGpuGeometry* pGeometry = pCommand->m_pGeometry;
 	const FGpuAttrib* pAttrib = pCommand->m_pAttrib;
 	LFrameData& rFrameData = m_aFrameData[m_FrameIndex];
@@ -1592,7 +1642,7 @@ void FGpuContext_Vulkan::RenderGeometry(VkCommandBuffer CommandBuffer, const FGp
 		{
 			for (int iTexture = 0; iTexture < F_GPU_MAX_TEXTURE_BINDINGS; iTexture++)
 			{
-				FGpuTexture_Vulkan* pTextureVulkan = static_cast<FGpuTexture_Vulkan*>(pAttrib->m_pTextures[iTexture]);
+				FGpuTexture_Vulkan* pTextureVulkan = FGpuTexture_Vulkan::Get(pAttrib->m_pTextures[iTexture]);
 				FGpuSampler_Vulkan* pSamplerVulkan = GetResolvedSampler(pAttrib, iTexture);
 				if (pTextureVulkan == nullptr || pSamplerVulkan == nullptr)
 					continue;
@@ -1657,7 +1707,7 @@ void FGpuContext_Vulkan::RenderGeometry(VkCommandBuffer CommandBuffer, const FGp
 
 		for (int iTexture = 0; iTexture < F_GPU_MAX_TEXTURE_BINDINGS; iTexture++)
 		{
-			FGpuTexture_Vulkan* pTextureVulkan = static_cast<FGpuTexture_Vulkan*>(pAttrib->m_pTextures[iTexture]);
+			FGpuTexture_Vulkan* pTextureVulkan = FGpuTexture_Vulkan::Get(pAttrib->m_pTextures[iTexture]);
 			FGpuSampler_Vulkan* pSamplerVulkan = GetResolvedSampler(pAttrib, iTexture);
 			if (pTextureVulkan == nullptr || pSamplerVulkan == nullptr)
 				continue;
@@ -1791,6 +1841,9 @@ void FGpuContext_Vulkan::RenderGeometry(VkCommandBuffer CommandBuffer, const FGp
 // ----------------------------------------------------------------
 FGpuBuffer* FGpuContext_Vulkan::CreateBuffer(const FGpuBufferDesc& Desc)
 {
+	if (Desc.m_CreateMode == FGpuResourceCreateMode::QUEUED && FGpuResourceManager::CanQueue(Desc))
+		return m_ResourceManager->CreateBuffer(Desc);
+
 	FGpuBuffer_Vulkan* pBuffer = new FGpuBuffer_Vulkan(this, Desc);
 
 	if (Desc.m_pData)
@@ -1817,6 +1870,9 @@ FGpuTransferBuffer* FGpuContext_Vulkan::CreateTransferBuffer(const FGpuTransferB
 // ----------------------------------------------------------------
 FGpuTexture* FGpuContext_Vulkan::CreateTexture(const FGpuTextureDesc& Desc)
 {
+	if (Desc.m_CreateMode == FGpuResourceCreateMode::QUEUED && FGpuResourceManager::CanQueue(Desc))
+		return m_ResourceManager->CreateTexture(Desc);
+
 	F_ASSERT(Desc.Validate());
 	FGpuTexture_Vulkan* pTexture = new FGpuTexture_Vulkan(this, Desc);
 
@@ -1847,7 +1903,10 @@ FGpuSampler* FGpuContext_Vulkan::CreateSampler(const FGpuSamplerDesc& Desc)
 // ----------------------------------------------------------------
 void FGpuContext_Vulkan::Delete(FGpuResource* pResource)
 {
-	m_DeleteQueue.Enqueue(pResource, GetLastSubmittedId() + 1 + F_VULKAN_FRAMES_IN_FLIGHT);
+	if (!F_VERIFY_MSG(m_ResourceManager != nullptr, "GPU resource released after context destruction"))
+		return;
+
+	m_ResourceManager->EnqueueDelete(pResource, GetLastSubmittedId() + 1 + F_VULKAN_FRAMES_IN_FLIGHT);
 }
 
 // ----------------------------------------------------------------
@@ -1856,7 +1915,7 @@ void FGpuContext_Vulkan::Delete(FGpuResource* pResource)
 // ----------------------------------------------------------------
 void FGpuContext_Vulkan::FlushDeleteQueue()
 {
-	m_DeleteQueue.Flush(GetLastCompletedId());
+	m_ResourceManager->FlushDeleteQueue(GetLastCompletedId(), F_VULKAN_RESOURCE_DELETE_CONFIG);
 }
 
 // ----------------------------------------------------------------
@@ -1866,7 +1925,7 @@ void FGpuContext_Vulkan::FlushDeleteQueue()
 void FGpuContext_Vulkan::EnqueueStagingRelease(VkBuffer Buffer, const FGpuAllocation& Allocation)
 {
 	LFrameData& rFrameData = m_aFrameData[m_FrameIndex];
-	LPendingStagingRelease Release{};
+	FGpuStagingRelease_Vulkan Release{};
 	Release.m_Buffer = Buffer;
 	Release.m_Allocation = Allocation;
 	rFrameData.m_StagingReleases.PushBack(Release);
@@ -1994,7 +2053,7 @@ void FGpuContext_Vulkan::LoadPipelineCache()
 // ----------------------------------------------------------------
 void FGpuContext_Vulkan::SavePipelineCache()
 {
-	// Without a record there is nothing to stamp the cache with, and an unstamped cache would never be admitted
+	// Without a record there is nothing to stamp the cache with and an unstamped cache would never be admitted
 	if (m_PipelineRecording.m_SourceRecord.IsEmpty())
 		return;
 

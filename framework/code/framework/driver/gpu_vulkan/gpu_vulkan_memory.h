@@ -20,6 +20,16 @@ struct FGpuAllocation
 };
 
 // ----------------------------------------------------------------
+// Struct:	FGpuStagingRelease_Vulkan
+// Description:	Staging allocation retained until the submission that reads it completes
+// ----------------------------------------------------------------
+struct FGpuStagingRelease_Vulkan
+{
+	VkBuffer m_Buffer = VK_NULL_HANDLE;
+	FGpuAllocation m_Allocation;
+};
+
+// ----------------------------------------------------------------
 // Class:		FGpuMemoryAllocator_Vulkan
 // Description:	Simple dedicated-allocation memory manager for Vulkan resources
 // ----------------------------------------------------------------

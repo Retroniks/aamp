@@ -15,31 +15,17 @@ FGpuBuffer* FGpuBuffer::ResolveBuffer(FGpuBuffer* pBuffer, size_t& rByteOffset)
 {
 	F_ASSERT(pBuffer != nullptr);
 
-	FGpuBuffer* pResolved = pBuffer;
-	while (pResolved->m_pReferenceBuffer)
+	FGpuBuffer* pResolved = pBuffer->ResolveBuffer();
+	while (pResolved != nullptr && pResolved->m_pReferenceBuffer != nullptr)
 	{
 		F_ASSERT(pResolved != pResolved->m_pReferenceBuffer);
 		rByteOffset += pResolved->m_Offset;
-		pResolved = pResolved->m_pReferenceBuffer;
+		pResolved = pResolved->m_pReferenceBuffer->ResolveBuffer();
 	}
-	return pResolved;
-}
 
-// ----------------------------------------------------------------
-// Function:	ResolveBuffer
-// Description:	Resolve reference-buffer indirection and accumulate byte offset
-// ----------------------------------------------------------------
-const FGpuBuffer* FGpuBuffer::ResolveBuffer(const FGpuBuffer* pBuffer, size_t& rByteOffset)
-{
-	F_ASSERT(pBuffer != nullptr);
+	// A queued buffer resolves to null until it is resident, drawing from one is gated by FGpuGeometry::IsResident
+	F_ASSERT_MSG(pResolved != nullptr, "Using a GPU buffer that is not resident");
 
-	const FGpuBuffer* pResolved = pBuffer;
-	while (pResolved->m_pReferenceBuffer)
-	{
-		F_ASSERT(pResolved != pResolved->m_pReferenceBuffer);
-		rByteOffset += pResolved->m_Offset;
-		pResolved = pResolved->m_pReferenceBuffer;
-	}
 	return pResolved;
 }
 

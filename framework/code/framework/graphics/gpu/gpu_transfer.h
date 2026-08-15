@@ -7,8 +7,10 @@
 #pragma once
 
 #include <framework/base/base.h>
+#include <framework/base/container/array.h>
 
 class FGpuBuffer;
+class FGpuNativeResource;
 class FGpuTexture;
 
 // ----------------------------------------------------------------
@@ -26,4 +28,14 @@ public:
 	virtual void UploadTextureData(FGpuTexture* pDest, const void* pData, int MipLevel, int Layer) pure;
 	// Upload CPU data to a sub-region of a GPU texture. SrcRowPitch is the row pitch in bytes of the source buffer (may be larger than Width * BytesPerPixel)
 	virtual void UploadTextureSubData(FGpuTexture* pDest, const void* pData, int SrcRowPitch, int x, int y, int Width, int Height, int MipLevel, int Layer) pure;
+	// Move a newly created queued buffer's initial upload into the next initial-transfer batch
+	virtual void QueueInitialBuffer(FGpuBuffer* pBuffer) pure;
+	// Move a newly created queued texture's initial upload into the next initial-transfer batch
+	virtual void QueueInitialTexture(FGpuTexture* pTexture) pure;
+	// Submit all initial resources queued since the previous submission
+	virtual void SubmitInitialResources() pure;
+	// Append initial resources whose upload has completed
+	virtual void PollCompletedInitialResources(FArray<FGpuNativeResource*>& rCompleted) pure;
+	// Wait for and release all initial-transfer work during context teardown
+	virtual void DrainInitialResources() pure;
 };

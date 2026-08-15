@@ -34,6 +34,8 @@ struct FGpuTextureDesc
 	bool LoadArrayBitmapFiles(const FArrayView<const FString>& Filepaths, bool bGenerateMips);
 	// Validate texture descriptor, returns true if valid
 	bool Validate() const;
+	// Returns the byte size of the initialization data for a mip level, all layers included
+	size_t GetMipDataSize(int iMip) const;
 
 	// Texture type
 	FGpuTextureType m_Type = F_GPU_TEXTURE_2D;
@@ -51,6 +53,8 @@ struct FGpuTextureDesc
 	uint16 m_Flags = 0;
 	// Free data on destruction
 	bool m_bFreeData = false;
+	// When the GPU texture is created
+	FGpuResourceCreateMode m_CreateMode = FGpuResourceCreateMode::IMMEDIATE;
 };
 
 // ----------------------------------------------------------------
@@ -60,12 +64,17 @@ struct FGpuTextureDesc
 class FGpuTexture : public FGpuNativeResource
 {
 public:
+	// Returns whether a native GPU texture backs this texture yet
+	virtual bool IsResident() const { return true; }
+
 	// Returns texture type
 	FGpuTextureType GetType() const { return m_Type; }
 	// Returns texture width
 	int GetWidth() const { return m_Width; }
 	// Returns texture height
 	int GetHeight() const { return m_Height; }
+	// Returns the number of mip levels allocated for this texture
+	int GetNumMipLevels() const { return HasMipmaps() ? GetNumMipLevels(m_Width, m_Height, m_Type == F_GPU_TEXTURE_3D ? m_Depth : 0) : 1; }
 	// Returns texture width at a specific mip level, clamped to minimum 1
 	int GetMipWidth(int MipLevel = 0) const { return FMax(1, int(m_Width) >> MipLevel); }
 	// Returns texture height at a specific mip level, clamped to minimum 1
@@ -87,11 +96,17 @@ public:
 	static int GetNumMipLevels(int Width, int Height, int Depth);
 	// Returns the number of bytes per texel of specific color format
 	static int GetFormatBytesPerPixel(FGpuTextureFormat);
+	// Returns true if the format is sampled as integers rather than as floating point values
+	static bool IsIntegerFormat(FGpuTextureFormat);
 
 protected:
 	// Only the GPU context can create textures
 	FGpuTexture() = default;
 	FGpuTexture(const FGpuTextureDesc& Desc);
+	// Returns the backend texture to bind, never null (GPU thread only)
+	virtual FGpuTexture* ResolveTexture() { return this; }
+	// Resolve queued-resource indirection and return the native texture, null when pTexture is null
+	static FGpuTexture* ResolveTexture(FGpuTexture* pTexture);
 
 	// Texture type
 	FGpuTextureType m_Type = F_GPU_TEXTURE_2D;

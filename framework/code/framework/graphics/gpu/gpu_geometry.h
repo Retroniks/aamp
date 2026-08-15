@@ -7,6 +7,7 @@
 #pragma once
 
 #include "gpu_types.h"
+#include "gpu_resource.h"
 
 class FGpuBuffer;
 
@@ -66,6 +67,8 @@ public:
 	const LVertexAttrib& GetVertexAttrib(int iAttrib) const { return m_VertexAttribs[iAttrib]; }
 	// Returns true if this geometry structure is empty
 	bool IsEmpty() const { return m_nCount == 0; }
+	// Returns true when the vertex and index buffers are resident
+	bool IsResident() const;
 
 private:
 	// Primitive to render

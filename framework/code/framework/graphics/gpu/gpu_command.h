@@ -230,7 +230,7 @@ class FGpuCommand_CopyTextureToBuffer : public FGpuCommand
 public:
 	FGpuCommand_CopyTextureToBuffer() { m_Type = F_GPU_COMMAND_COPY_TEXTURE_TO_BUFFER; }
 
-	// Source texture
+	// Source texture, must be resident
 	FGpuTexture* m_pTexture = nullptr;
 	// Destination transfer buffer (must be DOWNLOAD)
 	FGpuTransferBuffer* m_pTransferBuffer = nullptr;

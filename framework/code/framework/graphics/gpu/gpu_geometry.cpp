@@ -112,6 +112,20 @@ void FGpuGeometry::Destroy()
 }
 
 // ----------------------------------------------------------------
+// Function:	IsResident
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FGpuGeometry::IsResident() const
+{
+	if (m_pVB != nullptr && !m_pVB->IsResident())
+		return false;
+	if (m_pIB != nullptr && !m_pIB->IsResident())
+		return false;
+
+	return true;
+}
+
+// ----------------------------------------------------------------
 // Function:	DeclareVertexAttrib
 // Description:	N/A
 // ----------------------------------------------------------------

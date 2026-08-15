@@ -36,6 +36,9 @@ public:
 	// Returns the GL texture target
 	GLenum GetTargetGL() const { return m_TargetGL; }
 
+	// Resolve queued-resource indirection and return the underlying GL resource
+	static FGpuTexture_OpenGL* Get(FGpuTexture* pTexture);
+
 private:
 	GLuint m_hTextureGL = 0;
 	GLenum m_TargetGL = GL_TEXTURE_2D;

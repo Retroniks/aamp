@@ -258,3 +258,12 @@ void FGpuTexture_SDL::FlushUpload(SDL_GPUCopyPass* pCopyPass)
 
 	m_nPendingUploads = 0;
 }
+
+// ----------------------------------------------------------------
+// Function:	Get
+// Description:	N/A
+// ----------------------------------------------------------------
+FGpuTexture_SDL* FGpuTexture_SDL::Get(FGpuTexture* pTexture)
+{
+	return static_cast<FGpuTexture_SDL*>(ResolveTexture(pTexture));
+}

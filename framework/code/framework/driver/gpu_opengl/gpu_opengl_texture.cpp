@@ -9,6 +9,40 @@
 #include "gpu_opengl_texture.h"
 
 // ----------------------------------------------------------------
+// Function:	GetTextureBindingParameter
+// Description:	Return the OpenGL binding query for a texture target
+// ----------------------------------------------------------------
+static GLenum GetTextureBindingParameter(GLenum Target)
+{
+	switch (Target)
+	{
+		case GL_TEXTURE_2D:
+			return GL_TEXTURE_BINDING_2D;
+		case GL_TEXTURE_CUBE_MAP:
+			return GL_TEXTURE_BINDING_CUBE_MAP;
+		case GL_TEXTURE_2D_ARRAY:
+			return GL_TEXTURE_BINDING_2D_ARRAY;
+		case GL_TEXTURE_3D:
+			return GL_TEXTURE_BINDING_3D;
+		default:
+			F_ASSERT(false);
+			return 0;
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	GetBoundTexture
+// Description:	Return the texture bound to Target on the active texture unit
+// ----------------------------------------------------------------
+static GLuint GetBoundTexture(GLenum Target)
+{
+	GLint hTexture = 0;
+	glGetIntegerv(GetTextureBindingParameter(Target), &hTexture);
+
+	return GLuint(hTexture);
+}
+
+// ----------------------------------------------------------------
 // Function:	FGpuTexture_OpenGL
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -18,25 +52,13 @@ FGpuTexture_OpenGL::FGpuTexture_OpenGL(FGpuContext_OpenGL* pContext, const FGpuT
 
 	const int Depth = m_Type == F_GPU_TEXTURE_3D ? int(m_Depth) : 1;
 	const int nMipLevels = HasMipmaps() ? GetNumMipLevels(m_Width, m_Height, Depth) : 1;
-	const int BytesPerPixel = GetFormatBytesPerPixel(Desc.m_Format);
 
 	for (int i = 0; i < nMipLevels; i++)
 	{
 		if (Desc.m_aData[i] == nullptr)
 			continue;
 
-		const int MipWidth = GetMipWidth(i);
-		const int MipHeight = GetMipHeight(i);
-
-		int nBytes;
-		if (m_Type == F_GPU_TEXTURE_CUBE)
-			nBytes = MipWidth * MipHeight * F_GPU_CUBE_FACE_COUNT * BytesPerPixel;
-		else if (m_Type == F_GPU_TEXTURE_3D)
-			nBytes = MipWidth * MipHeight * FMax(1, Depth >> i) * BytesPerPixel;
-		else if (m_Type == F_GPU_TEXTURE_2D_ARRAY)
-			nBytes = MipWidth * MipHeight * int(m_Depth) * BytesPerPixel;
-		else
-			nBytes = MipWidth * MipHeight * BytesPerPixel;
+		const size_t nBytes = Desc.GetMipDataSize(i);
 
 		if (Desc.m_bFreeData)
 		{
@@ -81,6 +103,7 @@ void FGpuTexture_OpenGL::Realize()
 	if (m_hTextureGL)
 		return;
 
+	const GLuint hPreviousTexture = GetBoundTexture(m_TargetGL);
 	glGenTextures(1, &m_hTextureGL);
 	glBindTexture(m_TargetGL, m_hTextureGL);
 
@@ -153,7 +176,7 @@ void FGpuTexture_OpenGL::Realize()
 	}
 
 	glTexParameteri(m_TargetGL, GL_TEXTURE_MAX_LEVEL, nMipLevels - 1);
-	glBindTexture(m_TargetGL, 0);
+	glBindTexture(m_TargetGL, hPreviousTexture);
 }
 
 // ----------------------------------------------------------------
@@ -169,6 +192,7 @@ void FGpuTexture_OpenGL::UpdateData(const void* pData, int MipLevel, int Layer)
 	const GLenum PixelTypeGL = GLenum(FGpuTranslation_OpenGL::ToTextureType(m_Format));
 	const GLenum FormatGL = GLenum(FGpuTranslation_OpenGL::ToTextureBaseFormat(m_Format));
 
+	const GLuint hPreviousTexture = GetBoundTexture(m_TargetGL);
 	glBindTexture(m_TargetGL, m_hTextureGL);
 
 	if (m_Type == F_GPU_TEXTURE_CUBE)
@@ -192,7 +216,7 @@ void FGpuTexture_OpenGL::UpdateData(const void* pData, int MipLevel, int Layer)
 		glTexSubImage2D(GL_TEXTURE_2D, MipLevel, 0, 0, MipWidth, MipHeight, FormatGL, PixelTypeGL, pData);
 	}
 
-	glBindTexture(m_TargetGL, 0);
+	glBindTexture(m_TargetGL, hPreviousTexture);
 }
 
 // ----------------------------------------------------------------
@@ -206,6 +230,7 @@ void FGpuTexture_OpenGL::UpdateSubData(const void* pData, int x, int y, int Widt
 	const GLenum PixelTypeGL = GLenum(FGpuTranslation_OpenGL::ToTextureType(m_Format));
 	const GLenum FormatGL = GLenum(FGpuTranslation_OpenGL::ToTextureBaseFormat(m_Format));
 
+	const GLuint hPreviousTexture = GetBoundTexture(m_TargetGL);
 	glBindTexture(m_TargetGL, m_hTextureGL);
 
 	if (m_Type == F_GPU_TEXTURE_CUBE)
@@ -225,5 +250,14 @@ void FGpuTexture_OpenGL::UpdateSubData(const void* pData, int x, int y, int Widt
 		glTexSubImage2D(GL_TEXTURE_2D, MipLevel, x, y, Width, Height, FormatGL, PixelTypeGL, pData);
 	}
 
-	glBindTexture(m_TargetGL, 0);
+	glBindTexture(m_TargetGL, hPreviousTexture);
+}
+
+// ----------------------------------------------------------------
+// Function:	Get
+// Description:	N/A
+// ----------------------------------------------------------------
+FGpuTexture_OpenGL* FGpuTexture_OpenGL::Get(FGpuTexture* pTexture)
+{
+	return static_cast<FGpuTexture_OpenGL*>(ResolveTexture(pTexture));
 }

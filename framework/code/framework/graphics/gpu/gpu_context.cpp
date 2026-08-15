@@ -8,6 +8,7 @@
 #include "gpu_attribute.h"
 #include "gpu_command.h"
 #include "gpu_context.h"
+#include "gpu_resourcemanager.h"
 #include "gpu_sampler.h"
 #include "gpu_pipeline_util.h"
 
@@ -29,9 +30,7 @@ static const FGpuSamplerDesc g_aBuiltinSamplerDescs[F_GPU_SAMPLER_COUNT] =
 // Function:	~FGpuContext
 // Description:	N/A
 // ----------------------------------------------------------------
-FGpuContext::~FGpuContext()
-{
-}
+FGpuContext::~FGpuContext() = default;
 
 // ----------------------------------------------------------------
 // Function:	DestroyBuiltinSamplers
@@ -56,6 +55,7 @@ FGpuSampler* FGpuContext::GetBuiltinSampler(FGpuBuiltinSampler Sampler)
 
 	return m_aBuiltinSamplers[Sampler].GetPtr();
 }
+
 
 // ----------------------------------------------------------------
 // Function:	SortCommandBuffer
