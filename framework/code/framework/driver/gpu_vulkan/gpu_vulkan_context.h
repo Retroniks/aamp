@@ -89,6 +89,7 @@ public:
 	virtual void Delete(FGpuResource* pResource) override final;
 
 	virtual void SetSwapInterval(FGpuSwapInterval Interval) override final;
+	virtual FGpuSwapInterval GetSwapInterval() const override final { return m_SwapInterval; }
 
 	virtual ivec2 GetBackbufferSize() const override final { return m_BackbufferSize; }
 	virtual const FGpuInfo& GetInfo() const override final { return m_Info; }
@@ -137,6 +138,7 @@ private:
 	VkDevice m_Device = VK_NULL_HANDLE;
 	VkSurfaceKHR m_Surface = VK_NULL_HANDLE;
 	VkDebugUtilsMessengerEXT m_DebugMessenger = VK_NULL_HANDLE;
+	FGpuSwapInterval m_SwapInterval = FGpuSwapInterval::VSYNC;
 	VkQueue m_GraphicsQueue = VK_NULL_HANDLE;
 	VkQueue m_TransferQueue = VK_NULL_HANDLE;
 	uint32 m_GraphicsQueueFamily = 0;

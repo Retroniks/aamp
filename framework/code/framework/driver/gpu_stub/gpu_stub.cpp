@@ -146,6 +146,9 @@ public:
 		FGpuResource::Destroy(pResource);
 	}
 
+	virtual void SetSwapInterval(FGpuSwapInterval Interval) override final { m_SwapInterval = Interval; }
+	virtual FGpuSwapInterval GetSwapInterval() const override final { return m_SwapInterval; }
+
 	virtual void OnWindowResize(FWindow*) override final { }
 
 	virtual ivec2 GetBackbufferSize() const override final { return ivec2(1280, 720); }
@@ -155,6 +158,9 @@ public:
 	virtual const FGpuContextStats& GetStatistics() const override final { static FGpuContextStats Stat{}; return Stat; }
 	virtual uint64 GetLastSubmittedId() const override final { return 0; }
 	virtual uint64 GetLastCompletedId() const override final { return 0; }
+
+private:
+	FGpuSwapInterval m_SwapInterval = FGpuSwapInterval::VSYNC;
 };
 
 F_CLASS_REGISTER_EX(FGpuContext_Stub, "StubGpuDrv");

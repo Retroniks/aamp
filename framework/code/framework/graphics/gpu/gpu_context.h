@@ -161,7 +161,9 @@ public:
 	virtual void Delete(FGpuResource*) pure;
 
 	// Set the swap interval at runtime
-	virtual void SetSwapInterval(FGpuSwapInterval Interval) { m_SwapInterval = Interval; }
+	virtual void SetSwapInterval(FGpuSwapInterval Interval) pure;
+	// Returns the current swap interval
+	virtual FGpuSwapInterval GetSwapInterval() const pure;
 
 	// Returns the dimensions of the backbuffer
 	virtual ivec2 GetBackbufferSize() const pure;
@@ -187,8 +189,6 @@ public:
 	FGpuTransferManager* GetTransferManager() { return m_TransferManager; }
 	// Returns the manager for queued GPU resources while the context is created
 	FGpuResourceManager* GetResourceManager() { return m_ResourceManager; }
-	// Returns the current swap interval
-	FGpuSwapInterval GetSwapInterval() const { return m_SwapInterval; }
 
 protected:
 	// Destroy the cached builtin samplers while the driver context is still valid
@@ -200,7 +200,6 @@ protected:
 	static void LogBeginEndRenderMismatch(const FGpuCommand* const* ppCommands, int nCommands, int iCommand);
 
 protected:
-	FGpuSwapInterval m_SwapInterval = FGpuSwapInterval::VSYNC;
 	FUniquePtr<FGpuTransferManager> m_TransferManager;
 	FUniquePtr<FGpuResourceManager> m_ResourceManager;
 	FUniquePtr<FGpuSampler> m_aBuiltinSamplers[F_GPU_SAMPLER_COUNT];

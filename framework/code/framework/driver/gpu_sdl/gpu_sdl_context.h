@@ -70,6 +70,7 @@ public:
 	virtual void Delete(FGpuResource* pResource) override;
 
 	virtual void SetSwapInterval(FGpuSwapInterval Interval) override;
+	virtual FGpuSwapInterval GetSwapInterval() const override final { return m_SwapInterval; }
 
 	virtual ivec2 GetBackbufferSize() const override final { return m_BackbufferSize; }
 	virtual const FGpuInfo& GetInfo() const override final { return m_Info; }
@@ -95,6 +96,7 @@ private:
 private:
 	SDL_Window* m_pSDLWindow = nullptr;
 	SDL_GPUDevice* m_pSDLDevice = nullptr;
+	FGpuSwapInterval m_SwapInterval = FGpuSwapInterval::VSYNC;
 
 	FGpuInfo m_Info;
 	FGpuCapabilities m_Capabilities;

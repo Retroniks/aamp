@@ -26,10 +26,12 @@ public:
 	virtual void Deactivate() override final;
 	virtual void PageFlip() override final;
 	virtual void SetSwapInterval(FGpuSwapInterval Interval) override final;
+	virtual FGpuSwapInterval GetSwapInterval() const override final { return m_SwapInterval; }
 
 private:
 	SDL_Window* m_pSDLWindow = nullptr;
 	SDL_GLContext m_pSDLGLContext = nullptr;
+	FGpuSwapInterval m_SwapInterval = FGpuSwapInterval::VSYNC;
 };
 
 // ----------------------------------------------------------------

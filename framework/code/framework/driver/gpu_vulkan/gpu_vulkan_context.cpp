@@ -110,6 +110,8 @@ bool FGpuContext_Vulkan::Create(FWindow* pWindow, const FWindowGpuContextInfo& I
 	F_ASSERT(m_ResourceManager == nullptr);
 	m_ResourceManager.Reset(new FGpuResourceManager(this, F_VULKAN_RESOURCE_MANAGER_CONFIG));
 	m_BackbufferSize = pWindow->GetDrawableSize();
+
+	// CreateSwapchain below picks its present mode from this, SetSwapInterval only handles later changes
 	m_SwapInterval = Info.m_SwapInterval;
 	SDL_Window* pSDLWindow = FSafeCast<FWindow_SDL>(pWindow)->GetSDLWindow();
 
@@ -171,9 +173,6 @@ bool FGpuContext_Vulkan::Create(FWindow* pWindow, const FWindowGpuContextInfo& I
 	// Store API names
 	m_Info.m_DisplayName = FStringFormat("Vulkan %u.%u", VK_API_VERSION_MAJOR(F_VULKAN_API_VERSION), VK_API_VERSION_MINOR(F_VULKAN_API_VERSION));
 	m_Info.m_ShortName = "Vulkan";
-
-	// Set initial swap interval
-	SetSwapInterval(Info.m_SwapInterval);
 
 	// Log info
 	FLog::Info("[VulkanDrv] Initialized %s", m_Info.m_DisplayName.GetPtr());
@@ -1937,7 +1936,7 @@ void FGpuContext_Vulkan::EnqueueStagingRelease(VkBuffer Buffer, const FGpuAlloca
 // ----------------------------------------------------------------
 void FGpuContext_Vulkan::SetSwapInterval(FGpuSwapInterval Interval)
 {
-	if (m_SwapInterval == Interval)
+	if (m_SwapInterval != Interval)
 	{
 		m_SwapInterval = Interval;
 
