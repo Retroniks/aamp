@@ -22,6 +22,36 @@ class FGpuTexture_Vulkan;
 // ----------------------------------------------------------------
 class FGpuTransferManager_Vulkan : public FGpuTransferManager
 {
+	struct LCommandPool
+	{
+		VkCommandPool m_CommandPool = VK_NULL_HANDLE;
+		VkCommandBuffer m_CommandBuffer = VK_NULL_HANDLE;
+		bool m_bInFlight = false;
+	};
+
+	struct LInitialBufferAcquire
+	{
+		VkBuffer m_Buffer = VK_NULL_HANDLE;
+		VkDeviceSize m_Offset = 0;
+		VkDeviceSize m_Size = 0;
+	};
+
+	struct LInitialTextureAcquire
+	{
+		VkImage m_Image = VK_NULL_HANDLE;
+		VkImageAspectFlags m_AspectFlags = 0;
+	};
+
+	struct LInitialBatch
+	{
+		FArray<FGpuNativeResource*> m_Resources;
+		FArray<FGpuStagingRelease_Vulkan> m_StagingReleases;
+		FArray<LInitialBufferAcquire> m_BufferAcquires;
+		FArray<LInitialTextureAcquire> m_TextureAcquires;
+		uint64 m_TimelineValue = 0;
+		int m_iCommandPool = -1;
+	};
+
 	struct LQueuedBufferUpload
 	{
 		VkBuffer m_StagingBuffer;
@@ -42,36 +72,6 @@ class FGpuTransferManager_Vulkan : public FGpuTransferManager
 		int m_Height;
 		int m_MipLevel;
 		int m_Layer;
-	};
-
-	struct LInitialBufferAcquire
-	{
-		VkBuffer m_Buffer = VK_NULL_HANDLE;
-		VkDeviceSize m_Offset = 0;
-		VkDeviceSize m_Size = 0;
-	};
-
-	struct LInitialTextureAcquire
-	{
-		VkImage m_Image = VK_NULL_HANDLE;
-		VkImageAspectFlags m_AspectFlags = 0;
-	};
-
-	struct LCommandPool
-	{
-		VkCommandPool m_CommandPool = VK_NULL_HANDLE;
-		VkCommandBuffer m_CommandBuffer = VK_NULL_HANDLE;
-		bool m_bInFlight = false;
-	};
-
-	struct LInitialBatch
-	{
-		FArray<FGpuNativeResource*> m_Resources;
-		FArray<FGpuStagingRelease_Vulkan> m_StagingReleases;
-		FArray<LInitialBufferAcquire> m_BufferAcquires;
-		FArray<LInitialTextureAcquire> m_TextureAcquires;
-		uint64 m_TimelineValue = 0;
-		int m_iCommandPool = -1;
 	};
 
 public:
@@ -119,15 +119,15 @@ private:
 
 private:
 	FMutex m_Mutex;
-	FArray<LQueuedBufferUpload> m_QueuedBufferUploads;
-	FArray<LSubRegionUpload> m_QueuedSubRegionUploads;
-	FArray<FGpuTexture_Vulkan*> m_PendingTextureUploads;
 	LInitialBatch m_RecordingBatch;
+	FArray<LCommandPool> m_CommandPools;
 	FArray<LInitialBatch> m_InitialBatches;
-	FArray<FGpuNativeResource*> m_CompletedInitialResources;
 	FArray<LInitialBufferAcquire> m_PendingBufferAcquires;
 	FArray<LInitialTextureAcquire> m_PendingTextureAcquires;
-	FArray<LCommandPool> m_CommandPools;
+	FArray<FGpuNativeResource*> m_CompletedInitialResources;
+	FArray<FGpuTexture_Vulkan*> m_PendingTextureUploads;
+	FArray<LQueuedBufferUpload> m_QueuedBufferUploads;
+	FArray<LSubRegionUpload> m_QueuedSubRegionUploads;
 	FGpuContext_Vulkan* m_pContext = nullptr;
 	VkSemaphore m_TransferTimelineSemaphore = VK_NULL_HANDLE;
 	uint64 m_TransferTimelineValue = 0;

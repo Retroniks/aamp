@@ -21,6 +21,12 @@ class FGpuTexture_SDL;
 // ----------------------------------------------------------------
 class FGpuTransferManager_SDL : public FGpuTransferManager
 {
+	struct LInitialBatch
+	{
+		FArray<FGpuNativeResource*> m_Resources;
+		SDL_GPUFence* m_pFence = nullptr;
+	};
+
 	struct LQueuedBufferUpload
 	{
 		SDL_GPUTransferBuffer* m_pTransferBuffer;
@@ -28,12 +34,6 @@ class FGpuTransferManager_SDL : public FGpuTransferManager
 		uint32 m_Offset;
 		uint32 m_Size;
 		bool m_bCycle;
-	};
-
-	struct LInitialBatch
-	{
-		FArray<FGpuNativeResource*> m_Resources;
-		SDL_GPUFence* m_pFence = nullptr;
 	};
 
 public:
@@ -69,11 +69,11 @@ private:
 
 private:
 	FMutex m_Mutex;
+	FArray<LInitialBatch> m_InitialBatches;
+	FArray<FGpuNativeResource*> m_InitialResources;
+	FArray<FGpuNativeResource*> m_CompletedInitialResources;
 	FArray<LQueuedBufferUpload> m_QueuedBufferUploads;
 	FUniqueArray<FGpuTexture_SDL*> m_PendingTextureUploads;
-	FArray<FGpuNativeResource*> m_InitialResources;
-	FArray<LInitialBatch> m_InitialBatches;
-	FArray<FGpuNativeResource*> m_CompletedInitialResources;
 	SDL_GPUDevice* m_pSDLDevice;
 	SDL_GPUCommandBuffer* m_pInitialCommandBuffer = nullptr;
 	SDL_GPUCopyPass* m_pInitialCopyPass = nullptr;

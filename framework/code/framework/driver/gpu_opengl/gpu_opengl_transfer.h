@@ -72,9 +72,9 @@ public:
 
 private:
 	FMutex m_Mutex;
+	FArray<LInitialBatch> m_InitialBatches;
+	FArray<FGpuNativeResource*> m_InitialResources;
+	FArray<FGpuNativeResource*> m_CompletedInitialResources;
 	FArray<LQueuedBufferUpload> m_QueuedBufferUploads;
 	FArray<LQueuedTextureUpload> m_QueuedTextureUploads;
-	FArray<FGpuNativeResource*> m_InitialResources;
-	FArray<LInitialBatch> m_InitialBatches;
-	FArray<FGpuNativeResource*> m_CompletedInitialResources;
 };
