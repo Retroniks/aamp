@@ -13,13 +13,10 @@
 // Description:	N/A
 // ----------------------------------------------------------------
 FGpuBuffer_Vulkan::FGpuBuffer_Vulkan(FGpuContext_Vulkan* pContext, const FGpuBufferDesc& Desc)
-	: m_pContext(pContext)
+	: FGpuBuffer(Desc)
+	, m_pContext(pContext)
 	, m_Device(pContext->GetDevice())
 {
-	m_Usage = Desc.m_Usage;
-	m_Hint = Desc.m_Hint;
-	m_Size = Desc.m_Size;
-
 	VkBufferUsageFlags UsageFlags = VK_BUFFER_USAGE_TRANSFER_DST_BIT;
 	if (Desc.m_Usage & F_GPU_BUFFER_USAGE_VERTEX)
 		UsageFlags |= VK_BUFFER_USAGE_VERTEX_BUFFER_BIT;
@@ -107,12 +104,10 @@ FGpuBuffer_Vulkan* FGpuBuffer_Vulkan::Get(FGpuBuffer* pBuffer)
 // Description:	N/A
 // ----------------------------------------------------------------
 FGpuTransferBuffer_Vulkan::FGpuTransferBuffer_Vulkan(FGpuContext_Vulkan* pContext, const FGpuTransferBufferDesc& Desc)
-	: m_pContext(pContext)
+	: FGpuTransferBuffer(Desc)
+	, m_pContext(pContext)
 	, m_Device(pContext->GetDevice())
 {
-	m_Usage = Desc.m_Usage;
-	m_Size = Desc.m_Size;
-
 	VkBufferCreateInfo BufferInfo{};
 	BufferInfo.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
 	BufferInfo.size = Desc.m_Size;

@@ -12,13 +12,10 @@
 // Description:	N/A
 // ----------------------------------------------------------------
 FGpuBuffer_SDL::FGpuBuffer_SDL(FGpuContext_SDL* pContext, const FGpuBufferDesc& Desc)
-	: m_pSDLDevice(pContext->GetSDLDevice())
+	: FGpuBuffer(Desc)
+	, m_pSDLDevice(pContext->GetSDLDevice())
 	, m_pContext(pContext)
 {
-	m_Usage = Desc.m_Usage;
-	m_Hint = Desc.m_Hint;
-	m_Size = Desc.m_Size;
-
 	SDL_GPUBufferCreateInfo BufferInfo{};
 	BufferInfo.size = uint32(Desc.m_Size);
 
@@ -89,12 +86,10 @@ FGpuBuffer_SDL* FGpuBuffer_SDL::Get(FGpuBuffer* pBuffer)
 // Description:	N/A
 // ----------------------------------------------------------------
 FGpuTransferBuffer_SDL::FGpuTransferBuffer_SDL(FGpuContext_SDL* pContext, const FGpuTransferBufferDesc& Desc)
-	: m_pSDLDevice(pContext->GetSDLDevice())
+	: FGpuTransferBuffer(Desc)
+	, m_pSDLDevice(pContext->GetSDLDevice())
 	, m_pContext(pContext)
 {
-	m_Usage = Desc.m_Usage;
-	m_Size = Desc.m_Size;
-
 	SDL_GPUTransferBufferCreateInfo TransferBufferInfo{};
 	TransferBufferInfo.size = uint32(Desc.m_Size);
 	TransferBufferInfo.usage = Desc.m_Usage == FGpuTransferBufferUsage::UPLOAD ? SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD : SDL_GPU_TRANSFERBUFFERUSAGE_DOWNLOAD;

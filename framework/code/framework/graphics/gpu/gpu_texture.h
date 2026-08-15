@@ -101,7 +101,6 @@ public:
 
 protected:
 	// Only the GPU context can create textures
-	FGpuTexture() = default;
 	FGpuTexture(const FGpuTextureDesc& Desc);
 	// Returns the backend texture to bind, never null (GPU thread only)
 	virtual FGpuTexture* ResolveTexture() { return this; }

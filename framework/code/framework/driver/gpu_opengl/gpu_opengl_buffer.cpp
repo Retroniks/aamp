@@ -14,12 +14,8 @@
 // Function:	FGpuBuffer_OpenGL
 // Description:	N/A
 // ----------------------------------------------------------------
-FGpuBuffer_OpenGL::FGpuBuffer_OpenGL(FGpuContext_OpenGL* pContext, const FGpuBufferDesc& Desc) : m_pContext(pContext)
+FGpuBuffer_OpenGL::FGpuBuffer_OpenGL(FGpuContext_OpenGL* pContext, const FGpuBufferDesc& Desc) : FGpuBuffer(Desc), m_pContext(pContext)
 {
-	m_Usage = Desc.m_Usage;
-	m_Hint = Desc.m_Hint;
-	m_Size = Desc.m_Size;
-
 	m_TargetGL = FGpuTranslation_OpenGL::ToBufferTarget(Desc.m_Usage);
 
 	if (Desc.m_pData && Desc.m_Size > 0)
@@ -130,10 +126,8 @@ FGpuBuffer_OpenGL* FGpuBuffer_OpenGL::Get(FGpuBuffer* pBuffer)
 // Function:	FGpuTransferBuffer_OpenGL
 // Description:	N/A
 // ----------------------------------------------------------------
-FGpuTransferBuffer_OpenGL::FGpuTransferBuffer_OpenGL(const FGpuTransferBufferDesc& Desc)
+FGpuTransferBuffer_OpenGL::FGpuTransferBuffer_OpenGL(const FGpuTransferBufferDesc& Desc) : FGpuTransferBuffer(Desc)
 {
-	m_Usage = Desc.m_Usage;
-	m_Size = Desc.m_Size;
 	m_pData = new uint8[Desc.m_Size];
 }
 

@@ -21,12 +21,7 @@
 class FGpuBuffer_Stub : public FGpuBuffer
 {
 public:
-	FGpuBuffer_Stub(const FGpuBufferDesc& Desc)
-	{
-		m_Usage = Desc.m_Usage;
-		m_Hint = Desc.m_Hint;
-		m_Size = Desc.m_Size;
-	}
+	FGpuBuffer_Stub(const FGpuBufferDesc& Desc) : FGpuBuffer(Desc) { }
 };
 
 // ----------------------------------------------------------------
@@ -36,11 +31,7 @@ public:
 class FGpuTransferBuffer_Stub : public FGpuTransferBuffer
 {
 public:
-	FGpuTransferBuffer_Stub(const FGpuTransferBufferDesc& Desc)
-	{
-		m_Usage = Desc.m_Usage;
-		m_Size = Desc.m_Size;
-	}
+	FGpuTransferBuffer_Stub(const FGpuTransferBufferDesc& Desc) : FGpuTransferBuffer(Desc) { }
 
 private:
 	virtual void* Map(bool /*bInvalidate*/) override final { return nullptr; }

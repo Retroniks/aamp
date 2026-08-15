@@ -51,8 +51,10 @@ public:
 	size_t GetSize() const { return m_Size; }
 
 protected:
-	// Only the GPU context can create buffers
+	// Only the GPU context can create buffers, views construct without a descriptor
 	FGpuBuffer() = default;
+	// Only the GPU context can create buffers
+	FGpuBuffer(const FGpuBufferDesc& Desc);
 	// Returns the backend buffer to bind, null while not resident (GPU thread only)
 	virtual FGpuBuffer* ResolveBuffer() { return this; }
 	// Resolve reference-buffer indirection and accumulate byte offset
@@ -118,7 +120,7 @@ public:
 
 protected:
 	// Only the GPU context can create transfer buffers
-	FGpuTransferBuffer() = default;
+	FGpuTransferBuffer(const FGpuTransferBufferDesc& Desc);
 
 	// Buffer usage
 	FGpuTransferBufferUsage m_Usage = FGpuTransferBufferUsage::UNASSIGNED;

@@ -8,6 +8,17 @@
 #include "gpu_buffer.h"
 
 // ----------------------------------------------------------------
+// Function:	FGpuBuffer
+// Description:	Initialize from a descriptor
+// ----------------------------------------------------------------
+FGpuBuffer::FGpuBuffer(const FGpuBufferDesc& Desc)
+{
+	m_Usage = Desc.m_Usage;
+	m_Hint = Desc.m_Hint;
+	m_Size = Desc.m_Size;
+}
+
+// ----------------------------------------------------------------
 // Function:	ResolveBuffer
 // Description:	Resolve reference-buffer indirection and accumulate byte offset
 // ----------------------------------------------------------------
@@ -45,4 +56,16 @@ FGpuBufferView::FGpuBufferView(FGpuBuffer* pReferenceBuffer, size_t Offset, size
 	m_Hint = pReferenceBuffer->GetHint();
 	m_Offset = Offset;
 	m_Size = Size;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ----------------------------------------------------------------
+// Function:	FGpuTransferBuffer
+// Description:	Initialize from a descriptor
+// ----------------------------------------------------------------
+FGpuTransferBuffer::FGpuTransferBuffer(const FGpuTransferBufferDesc& Desc)
+{
+	m_Usage = Desc.m_Usage;
+	m_Size = Desc.m_Size;
 }
