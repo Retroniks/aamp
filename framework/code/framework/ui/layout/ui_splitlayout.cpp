@@ -101,7 +101,8 @@ void FSplitLayout::SaveUserSettings(FPropertyMapStringKey& rSettings) const
 {
 	if (m_bResizable)
 	{
-		const int Percentage = m_DividerPosition * 100 / m_Divider->GetAxisExtent(m_Arranged.GetRect());
+		const int Extent = m_Divider->GetAxisExtent(m_Arranged.GetRect());
+		const int Percentage = Extent > 0 && m_DividerPosition >= 0 ? m_DividerPosition * 100 / Extent : m_FixedPercent;
 		rSettings.SetPropertyValue("SPLITPERCENT", Percentage);
 		rSettings.SetPropertyValue("SPLITPOSITION", FString("fixed"));
 	}

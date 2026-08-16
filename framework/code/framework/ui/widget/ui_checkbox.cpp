@@ -23,9 +23,19 @@ bool FCheckBox::Setup(const FPropertyMapStringKey& Properties)
 
 	m_Text = Properties.ReturnPropertyValue<FString>("TEXT", "");
 	m_Event = Properties.ReturnPropertyValue<FString>("EVENT", "");
+	m_Status = Properties.ReturnPropertyValue<bool>("bChecked", false) ? STATUS_CHECKED : STATUS_UNCHECKED;
 	m_CachedDesiredSize.MarkDirty();
 
 	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	SaveUserSettings
+// Description:	N/A
+// ----------------------------------------------------------------
+void FCheckBox::SaveUserSettings(FPropertyMapStringKey& rSettings) const
+{
+	rSettings.SetPropertyValue("bChecked", m_Status == STATUS_CHECKED);
 }
 
 // ----------------------------------------------------------------

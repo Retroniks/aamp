@@ -32,6 +32,8 @@ public:
 
 	// Setup
 	virtual bool Setup(const FPropertyMapStringKey&) override;
+	// Save the current status
+	virtual void SaveUserSettings(FPropertyMapStringKey&) const override;
 	// Paint check box
 	virtual void Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 	// Calculates the desired size
