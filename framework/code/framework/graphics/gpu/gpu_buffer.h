@@ -60,6 +60,7 @@ protected:
 	// Resolve reference-buffer indirection and accumulate byte offset
 	static FGpuBuffer* ResolveBuffer(FGpuBuffer* pBuffer, size_t& rByteOffset);
 
+protected:
 	// If non-null this buffer is a view into a larger buffer
 	FGpuBuffer* m_pReferenceBuffer = nullptr;
 	// Buffer usage flags
@@ -122,6 +123,7 @@ protected:
 	// Only the GPU context can create transfer buffers
 	FGpuTransferBuffer(const FGpuTransferBufferDesc& Desc);
 
+protected:
 	// Buffer usage
 	FGpuTransferBufferUsage m_Usage = FGpuTransferBufferUsage::UNASSIGNED;
 	// Byte size

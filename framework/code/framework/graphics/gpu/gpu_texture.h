@@ -107,6 +107,7 @@ protected:
 	// Resolve queued-resource indirection and return the native texture, null when pTexture is null
 	static FGpuTexture* ResolveTexture(FGpuTexture* pTexture);
 
+protected:
 	// Texture type
 	FGpuTextureType m_Type = F_GPU_TEXTURE_2D;
 	// Texture format

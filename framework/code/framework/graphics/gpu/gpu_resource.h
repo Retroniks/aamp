@@ -74,6 +74,7 @@ protected:
 	// Release and clear the underlying resource
 	void ReleaseApiResource();
 
+protected:
 	// Owning GPU context
 	FGpuContext* m_pContext = nullptr;
 	// Underlying API resource

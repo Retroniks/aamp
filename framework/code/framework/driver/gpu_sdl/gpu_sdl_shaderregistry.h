@@ -62,6 +62,7 @@ public:
 private:
 	bool LoadShaders(const FArray<FGpuShaderBinary>&);
 
+private:
 	SDL_GPUDevice* m_pSDLDevice = nullptr;
 	FFlatMap<uint64, FGpuShader_SDL> m_Shaders;
 	FFlatMap<uint64, FGpuComputeShader_SDL> m_ComputeShaders;

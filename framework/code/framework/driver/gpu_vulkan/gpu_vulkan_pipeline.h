@@ -57,6 +57,7 @@ public:
 private:
 	VkPipeline BuildPipeline(const FGpuPipelineDesc& Desc, const FGpuShader_Vulkan* pShader);
 
+private:
 	FFlatMap<FGpuPipelineKey, VkPipeline> m_Pipelines;
 	VkPipelineCache m_VulkanPipelineCache = VK_NULL_HANDLE;
 	VkDevice m_Device = VK_NULL_HANDLE;

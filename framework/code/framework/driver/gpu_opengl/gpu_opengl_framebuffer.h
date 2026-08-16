@@ -29,6 +29,7 @@ public:
 private:
 	void CheckStatus();
 
+private:
 	GLuint m_hFramebufferGL = 0;
 	FGpuFramebuffer* m_pFramebuffer = nullptr;
 	FGpuContext_OpenGL* m_pContext;

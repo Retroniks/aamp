@@ -37,6 +37,7 @@ public:
 private:
 	SDL_GPUGraphicsPipeline* BuildPipeline(const FGpuPipelineDesc& Desc, const FGpuShader_SDL* pShader);
 
+private:
 	SDL_GPUDevice* m_pSDLDevice = nullptr;
 	FFlatMap<FGpuPipelineKey, SDL_GPUGraphicsPipeline*> m_Pipelines;
 };
