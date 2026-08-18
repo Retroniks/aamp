@@ -4,7 +4,9 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
+#include <atomic>
 #include <framework/base/types/guid.h>
+#include <framework/base/concurrency/threadpool.h>
 #include <framework/base/platform/fileinfo.h>
 #include <framework/base/platform/filesystem.h>
 #include <framework/base/platform/platform.h>
@@ -73,6 +75,31 @@ public:
 
 	FUniqueArray<FPath> m_Files;
 	FUniqueArray<FPath> m_Directories;
+};
+
+// ----------------------------------------------------------------
+// Class:		LWalkSequenceCollector
+// Description:	Collects VFS walk callback order for unit tests
+// ----------------------------------------------------------------
+class LWalkSequenceCollector final : public FFileSystemWalker
+{
+public:
+	virtual void OnWalkFile(const FPath&, const FPath& FilePath) override
+	{
+		m_Events.PushBack(FStringFormat("file %s", FilePath.GetPtr()));
+	}
+
+	virtual void OnEnterDirectory(const FPath&, const FPath& DirectoryPath) override
+	{
+		m_Events.PushBack(FStringFormat("enter %s", DirectoryPath.GetPtr()));
+	}
+
+	virtual void OnLeaveDirectory(const FPath&, const FPath& DirectoryPath) override
+	{
+		m_Events.PushBack(FStringFormat("leave %s", DirectoryPath.GetPtr()));
+	}
+
+	FArray<FString> m_Events;
 };
 
 // ----------------------------------------------------------------
@@ -567,6 +594,221 @@ static int FUnitTest_VFS_Write()
 F_UNITTEST_REGISTER("FVirtualFileSystem", "Write", FUnitTest_VFS_Write);
 
 // ----------------------------------------------------------------
+// Function:	FUnitTest_VFS_MemoryMount
+// Description:	N/A
+// ----------------------------------------------------------------
+static int FUnitTest_VFS_MemoryMount()
+{
+	FVirtualFileSystem::UnmountAll();
+
+	if (!FVirtualFileSystem::MountRAM())
+		return __LINE__;
+	if (!FVirtualFileSystem::DirectoryExists("ram:") || !FVirtualFileSystem::DirectoryExists("ram:/"))
+		return __LINE__;
+
+	FArray<FVirtualFileSystem::LMountInfo> MountInfos;
+	FVirtualFileSystem::EnumerateMounts(MountInfos);
+	if (MountInfos.GetNum() != 1 || MountInfos[0].m_Drive != "ram" || !MountInfos[0].m_bWritable || MountInfos[0].m_Description != "RAM drive")
+		return __LINE__;
+
+	{
+		auto Writer = FVirtualFileSystem::OpenWrite("ram:/root.txt");
+		if (!Writer.IsValid())
+			return __LINE__;
+		Writer->Write("root", 4);
+		Writer->Flush();
+	}
+	{
+		auto Writer = FVirtualFileSystem::OpenWrite("ram:/folder/file.txt");
+		if (!Writer.IsValid())
+			return __LINE__;
+		Writer->Write("first", 5);
+		Writer->Flush();
+	}
+	{
+		auto Writer = FVirtualFileSystem::OpenWrite("ram:/folder/nested/file.txt");
+		if (!Writer.IsValid())
+			return __LINE__;
+		Writer->Write("nested", 6);
+		Writer->Flush();
+	}
+	{
+		auto Writer = FVirtualFileSystem::OpenWrite("ram:/empty.txt");
+		if (!Writer.IsValid())
+			return __LINE__;
+		Writer->Flush();
+	}
+
+	if (!FVirtualFileSystem::DirectoryExists("ram:/folder/") || FVirtualFileSystem::DirectoryExists("ram:/file.txt"))
+		return __LINE__;
+
+	FFileInfo FirstInfo;
+	if (!FVirtualFileSystem::GetFileInfo("ram:/folder/file.txt", FirstInfo) || !FirstInfo.IsFile() || FirstInfo.m_Size != 5 || FirstInfo.m_ChangeId == 0)
+		return __LINE__;
+	FFileInfo EmptyInfo;
+	if (!FVirtualFileSystem::GetFileInfo("ram:/empty.txt", EmptyInfo) || !EmptyInfo.IsFile() || EmptyInfo.m_Size != 0 || EmptyInfo.m_ChangeId == 0)
+		return __LINE__;
+
+	auto FirstReader = FVirtualFileSystem::OpenRead("ram:/folder/file.txt");
+	if (!FirstReader.IsValid())
+		return __LINE__;
+	{
+		auto Writer = FVirtualFileSystem::OpenWrite("ram:/folder/file.txt");
+		if (!Writer.IsValid())
+			return __LINE__;
+		Writer->Write("second", 6);
+		Writer->Flush();
+	}
+
+	FFileInfo SecondInfo;
+	if (!FVirtualFileSystem::GetFileInfo("ram:/folder/file.txt", SecondInfo) || SecondInfo.m_Size != 6 || SecondInfo.m_ChangeId == FirstInfo.m_ChangeId)
+		return __LINE__;
+	if (!ReaderEquals(FirstReader.GetPtr(), "first"))
+		return __LINE__;
+	if (!ReaderEquals(FVirtualFileSystem::OpenRead("ram:/folder/file.txt").GetPtr(), "second"))
+		return __LINE__;
+
+	LWalkCollector NonRecursive;
+	if (!FVirtualFileSystem::Walk(FPath::ConstructDirectory("ram:/"), "*.txt", false, NonRecursive))
+		return __LINE__;
+	if (!NonRecursive.m_Files.Exists(FPath::ConstructFilename("root.txt")) || NonRecursive.m_Files.Exists(FPath::ConstructFilename("folder/file.txt")) || !NonRecursive.m_Directories.Exists(FPath::ConstructDirectory("folder/")))
+		return __LINE__;
+
+	LWalkCollector Recursive;
+	if (!FVirtualFileSystem::Walk(FPath::ConstructDirectory("ram:/"), "*.txt", true, Recursive))
+		return __LINE__;
+	if (!Recursive.m_Files.Exists(FPath::ConstructFilename("root.txt")) || !Recursive.m_Files.Exists(FPath::ConstructFilename("folder/file.txt")))
+		return __LINE__;
+	if (FVirtualFileSystem::Walk(FPath::ConstructDirectory("ram:/missing/"), "*.txt", true, Recursive))
+		return __LINE__;
+
+	LWalkSequenceCollector Sequence;
+	if (!FVirtualFileSystem::Walk(FPath::ConstructDirectory("ram:/"), "*.txt", true, Sequence))
+		return __LINE__;
+	static const char* ppExpectedEvents[] =
+	{
+		"file empty.txt",
+		"file root.txt",
+		"enter folder/",
+		"file folder/file.txt",
+		"enter folder/nested/",
+		"file folder/nested/file.txt",
+		"leave folder/nested/",
+		"leave folder/"
+	};
+	if (Sequence.m_Events.GetNum() != F_ARRAY_LENGTH(ppExpectedEvents))
+		return __LINE__;
+	for (int iEvent = 0; iEvent < Sequence.m_Events.GetNum(); iEvent++)
+	{
+		if (Sequence.m_Events[iEvent] != ppExpectedEvents[iEvent])
+			return __LINE__;
+	}
+
+	LWalkSequenceCollector FolderSequence;
+	if (!FVirtualFileSystem::Walk(FPath::ConstructDirectory("ram:/folder/"), "*.txt", false, FolderSequence))
+		return __LINE__;
+	static const char* ppExpectedFolderEvents[] =
+	{
+		"file file.txt",
+		"enter nested/",
+		"leave nested/"
+	};
+	if (FolderSequence.m_Events.GetNum() != F_ARRAY_LENGTH(ppExpectedFolderEvents))
+		return __LINE__;
+	for (int iEvent = 0; iEvent < FolderSequence.m_Events.GetNum(); iEvent++)
+	{
+		if (FolderSequence.m_Events[iEvent] != ppExpectedFolderEvents[iEvent])
+			return __LINE__;
+	}
+
+	{
+		FThreadPool Pool("MemoryMountTest", 2);
+		std::atomic<bool> bSucceeded(true);
+		const FJobHandle hWriter = Pool.Schedule([&bSucceeded]()
+		{
+			for (int i = 0; i < 256; i++)
+			{
+				const FString Value = FStringFormat("%i", i);
+				FUniquePtr<FWriter> Writer = FVirtualFileSystem::OpenWrite("ram:/concurrent.txt");
+				if (!Writer.IsValid() || Writer->Write(Value.GetPtr(), Value.GetLength()) != Value.GetLength())
+				{
+					bSucceeded = false;
+					return;
+				}
+				Writer->Flush();
+			}
+		});
+		const FJobHandle hReader = Pool.Schedule([&bSucceeded]()
+		{
+			for (int i = 0; i < 256; i++)
+			{
+				const FUniquePtr<FReader> Reader = FVirtualFileSystem::OpenRead("ram:/root.txt");
+				if (!Reader.IsValid() || !ReaderEquals(Reader.GetPtr(), "root"))
+				{
+					bSucceeded = false;
+					return;
+				}
+			}
+		});
+		Pool.WaitJob(hWriter);
+		Pool.WaitJob(hReader);
+		if (!bSucceeded)
+			return __LINE__;
+	}
+
+	if (!FVirtualFileSystem::DeleteFile("ram:/folder/nested/file.txt") || FVirtualFileSystem::FileExists("ram:/folder/nested/file.txt"))
+		return __LINE__;
+	if (!FVirtualFileSystem::DeleteFile("ram:/folder/file.txt") || FVirtualFileSystem::FileExists("ram:/folder/file.txt") || FVirtualFileSystem::DirectoryExists("ram:/folder/"))
+		return __LINE__;
+
+	auto DetachedWriter = FVirtualFileSystem::OpenWrite("ram:/detached.txt");
+	if (!DetachedWriter.IsValid())
+		return __LINE__;
+
+	if (FVirtualFileSystem::UnmountAll() != 1)
+		return __LINE__;
+	DetachedWriter->Write("detached", 8);
+	DetachedWriter->Flush();
+	DetachedWriter.Reset();
+	if (FVirtualFileSystem::FileExists("ram:/root.txt"))
+		return __LINE__;
+
+	return 0;
+}
+F_UNITTEST_REGISTER("FVirtualFileSystem", "MemoryMount", FUnitTest_VFS_MemoryMount);
+
+// ----------------------------------------------------------------
+// Function:	FUnitTest_VFS_MemoryMountDrive
+// Description:	N/A
+// ----------------------------------------------------------------
+static int FUnitTest_VFS_MemoryMountDrive()
+{
+	FVirtualFileSystem::UnmountAll();
+
+	if (!FVirtualFileSystem::MountRAM("generated"))
+		return __LINE__;
+
+	{
+		auto Writer = FVirtualFileSystem::OpenWrite("generated:/test.txt");
+		if (!Writer.IsValid())
+			return __LINE__;
+		Writer->Write("generated", 9);
+		Writer->Flush();
+	}
+
+	if (!ReaderEquals(FVirtualFileSystem::OpenRead("generated:/test.txt").GetPtr(), "generated"))
+		return __LINE__;
+
+	FArray<FVirtualFileSystem::LMountInfo> MountInfos;
+	FVirtualFileSystem::EnumerateMounts(MountInfos);
+	if (MountInfos.GetNum() != 1 || MountInfos[0].m_Drive != "generated" || !MountInfos[0].m_bWritable || MountInfos[0].m_Description != "RAM drive")
+		return __LINE__;
+
+	return FVirtualFileSystem::UnmountAll() == 1 ? 0 : __LINE__;
+}
+F_UNITTEST_REGISTER("FVirtualFileSystem", "MemoryMountDrive", FUnitTest_VFS_MemoryMountDrive);
+
+// ----------------------------------------------------------------
 // Function:	FUnitTest_VFS_MountSave
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -689,6 +931,8 @@ public:
 
 		return true;
 	}
+	// Returns a description of this test mount
+	virtual FString GetDescription() const override final { return "custom"; }
 
 };
 
@@ -739,6 +983,41 @@ static int FUnitTest_VFS_CustomMount()
 	return 0;
 }
 F_UNITTEST_REGISTER("FVirtualFileSystem", "CustomMount", FUnitTest_VFS_CustomMount);
+
+// ----------------------------------------------------------------
+// Function:	FUnitTest_VFS_EnumerateMounts
+// Description:	N/A
+// ----------------------------------------------------------------
+static int FUnitTest_VFS_EnumerateMounts()
+{
+	FVirtualFileSystem::UnmountAll();
+
+	FGuid64 Guid;
+	Guid.Generate();
+	const FPath Directory = FPath::ConstructDirectory(Guid.GetStringValue());
+	if (!FFileSystem::CreateDirectory(Directory))
+		return __LINE__;
+
+	if (!FVirtualFileSystem::Mount("data", Directory, true))
+		return __LINE__;
+	if (!FVirtualFileSystem::Mount("data", FUniquePtr<FMount>(new LTestMount)))
+		return __LINE__;
+
+	FArray<FVirtualFileSystem::LMountInfo> MountInfos;
+	FVirtualFileSystem::EnumerateMounts(MountInfos);
+	if (MountInfos.GetNum() != 2)
+		return __LINE__;
+	if (MountInfos[0].m_Drive != "data" || !MountInfos[0].m_bWritable || MountInfos[0].m_Description != FStringFormat("directory %s", Directory.GetPtr()))
+		return __LINE__;
+	if (MountInfos[1].m_Drive != "data" || MountInfos[1].m_bWritable || MountInfos[1].m_Description != "custom")
+		return __LINE__;
+
+	if (FVirtualFileSystem::UnmountAll() != 2)
+		return __LINE__;
+	FFileSystem::DeleteDirectory(Directory);
+	return 0;
+}
+F_UNITTEST_REGISTER("FVirtualFileSystem", "EnumerateMounts", FUnitTest_VFS_EnumerateMounts);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_VFS_FileInfoOverlay

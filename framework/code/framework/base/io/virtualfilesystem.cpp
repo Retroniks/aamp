@@ -9,9 +9,11 @@
 #include <framework/base/platform/platform.h>
 #include <framework/base/container/array.h>
 #include <framework/base/text/globpattern.h>
+#include "archivemount.h"
+#include "directorymount.h"
 #include "virtualfilesystem.h"
 #include "filestream.h"
-#include "mount.h"
+#include "memorymount.h"
 #include "stream.h"
 
 // ----------------------------------------------------------------
@@ -310,6 +312,24 @@ bool FVirtualFileSystem::MountSave(const FString& Organization, const FString& A
 }
 
 // ----------------------------------------------------------------
+// Function:	MountRAM
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FVirtualFileSystem::MountRAM(const FString& Drive)
+{
+	return Mount(Drive, FUniquePtr<FMount>(new FMemoryMount));
+}
+
+// ----------------------------------------------------------------
+// Function:	MountRAM
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FVirtualFileSystem::MountRAM()
+{
+	return MountRAM("ram");
+}
+
+// ----------------------------------------------------------------
 // Function:	Unmount
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -341,6 +361,26 @@ int FVirtualFileSystem::UnmountAll()
 	const int nMounts = GetMounts().GetNum();
 	GetMounts().Clear();
 	return nMounts;
+}
+
+// ----------------------------------------------------------------
+// Function:	EnumerateMounts
+// Description:	N/A
+// ----------------------------------------------------------------
+void FVirtualFileSystem::EnumerateMounts(FArray<LMountInfo>& rMountInfos)
+{
+	rMountInfos.Clear();
+
+	const FArray<LMountEntry>& Mounts = GetMounts();
+	rMountInfos.Reserve(Mounts.GetNum());
+	for (const LMountEntry& Entry : Mounts)
+	{
+		LMountInfo Info;
+		Info.m_Drive = Entry.m_Drive;
+		Info.m_Description = Entry.m_Mount->GetDescription();
+		Info.m_bWritable = Entry.m_Mount->IsWritable();
+		rMountInfos.PushBack(FMove(Info));
+	}
 }
 
 // ----------------------------------------------------------------

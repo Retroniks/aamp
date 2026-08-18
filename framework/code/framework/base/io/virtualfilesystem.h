@@ -24,6 +24,13 @@ struct FFileInfo;
 class FVirtualFileSystem
 {
 public:
+	struct LMountInfo
+	{
+		FString m_Drive;
+		FString m_Description;
+		bool m_bWritable = false;
+	};
+
 	// Mount a custom backend under a virtual drive (takes ownership). Empty Drive is the default drive
 	static bool Mount(const FString& Drive, FUniquePtr<FMount> Mount);
 	// Mount a physical directory under a virtual drive
@@ -36,10 +43,16 @@ public:
 	static bool MountArchive(const FString& Drive, const FString& ArchiveFilename);
 	// Mount the platform user-preference directory as a writable "save" drive. Organization may be empty
 	static bool MountSave(const FString& Organization, const FString& AppName);
+	// Mount an in-memory writable drive
+	static bool MountRAM(const FString& Drive);
+	// Mount an in-memory writable "ram" drive
+	static bool MountRAM();
 	// Remove every mount under a drive. Returns true if any were removed
 	static bool Unmount(const FString& Drive);
 	// Remove all mounts and returns the number of mounts removed
 	static int UnmountAll();
+	// Enumerate mount layers in registration order. Later entries have higher lookup precedence
+	static void EnumerateMounts(FArray<LMountInfo>& rMountInfos);
 
 	// Open a virtual path for reading. Returns null if not found
 	static FUniquePtr<FReader> OpenRead(const FString& VirtualPath);
