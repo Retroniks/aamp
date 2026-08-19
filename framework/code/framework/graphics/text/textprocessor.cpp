@@ -117,6 +117,14 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, c
 					bIgnoreWordWrapGlyphs = false;
 
 				// Handle glyph
+				if (GlyphCode == '\t')
+				{
+					// A tab moves the pen to the next tab stop and draws nothing
+					PenX = GetNextTabStop(pFont, PenX);
+					LineWidth = FMax(LineWidth, FMath::RoundToInt32(PenX));
+					PreviousGlyphCode = 0;
+				}
+				else
 				{
 					// Select the sub-pixel phase from the fractional part of the pen position
 					const int SubpixelPhase = pFont->GetSubpixelPhase(PenX);
@@ -155,7 +163,7 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, c
 					if (bWordWrap)
 					{
 						const float32 RemainingLayoutWidth = float32(pLayoutRect->GetWidth() - TextOffsetH) - PenX;
-						if (CheckWordWrap(pFont, pGlyphCodes + PenPosition + 1, RemainingLayoutWidth))
+						if (CheckWordWrap(pFont, pGlyphCodes + PenPosition + 1, RemainingLayoutWidth, PenX))
 						{
 							// Line break
 							bLineBreak = true;
@@ -447,7 +455,7 @@ void FTextProcessor::BuildTextEditGeometry(LTextEditState& rState, const FFontMe
 // Function:	CheckWordWrap
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FTextProcessor::CheckWordWrap(const FFont* pFont, const char* pRemainingGlyphCodes, float32 RemainingLayoutWidth)
+bool FTextProcessor::CheckWordWrap(const FFont* pFont, const char* pRemainingGlyphCodes, float32 RemainingLayoutWidth, float32 PenX)
 {
 	uint32 FirstGlyph;
 	FStringTools::DecodeUtf8Codepoint(pRemainingGlyphCodes, FirstGlyph);
@@ -455,8 +463,11 @@ bool FTextProcessor::CheckWordWrap(const FFont* pFont, const char* pRemainingGly
 	if (IsWordWrapGlyph(FirstGlyph))
 	{
 		// We begin at a separator
-		const FCachedGlyph& GlyphData = m_pGlyphCache->CacheGlyph(pFont, FirstGlyph, 0);
-		return GlyphData.m_AdvanceX >= RemainingLayoutWidth;
+		const float32 AdvanceX = FirstGlyph == '\t'
+			? GetNextTabStop(pFont, PenX) - PenX
+			: m_pGlyphCache->CacheGlyph(pFont, FirstGlyph, 0).m_AdvanceX;
+
+		return AdvanceX >= RemainingLayoutWidth;
 	}
 
 	while (*pRemainingGlyphCodes)
@@ -489,6 +500,20 @@ bool FTextProcessor::CheckWordWrap(const FFont* pFont, const char* pRemainingGly
 	};
 
 	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	GetNextTabStop
+// Description:	N/A
+// ----------------------------------------------------------------
+float32 FTextProcessor::GetNextTabStop(const FFont* pFont, float32 PenX) const
+{
+	const FCachedGlyph& SpaceGlyph = m_pGlyphCache->CacheGlyph(pFont, ' ', 0);
+	const float32 TabWidth = SpaceGlyph.m_AdvanceX * float32(F_TEXT_TAB_SIZE);
+	if (TabWidth <= 0.0f)
+		return PenX;
+
+	return (FMath::Floor(PenX / TabWidth) + 1.0f) * TabWidth;
 }
 
 // ----------------------------------------------------------------

@@ -25,6 +25,9 @@ enum FTextStyle
 	F_TEXTSTYLE_OUTLINE			= F_BIT(5),
 };
 
+// Number of space widths between tab stops
+inline constexpr int F_TEXT_TAB_SIZE = 4;
+
 // ----------------------------------------------------------------
 // Class:		FTextEditParams
 // Description:	Optional parameters for text rendering
@@ -110,7 +113,9 @@ private:
 	// Build geometry for text editing graphics
 	void BuildTextEditGeometry(LTextEditState&, const FFontMetrics&, int LeftPenX, int RightPenX, int PenY, int PenPosition, bool bLineBreak, FArray<LTextGeometry>& rTextGeometry);
 	// Returns true if a line break is necessary for word-wrapping
-	bool CheckWordWrap(const FFont*, const char* pRemainingGlyphCodes, float32 RemainingLayoutWidth);
+	bool CheckWordWrap(const FFont*, const char* pRemainingGlyphCodes, float32 RemainingLayoutWidth, float32 PenX);
+	// Returns the pen position of the first tab stop after the specified pen position
+	float32 GetNextTabStop(const FFont*, float32 PenX) const;
 	// Returns true if the glyph can be followed by a line break
 	bool IsWordWrapGlyph(uint32 GlyphCode) const;
 
