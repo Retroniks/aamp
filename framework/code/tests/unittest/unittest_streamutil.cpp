@@ -109,6 +109,59 @@ static int TestReadBOM_Position()
 	return 0;
 }
 
+// ----------------------------------------------------------------
+// Function:	TestReadLine_Lines
+// Description:	Both separators split lines and a blank line still counts as read
+// ----------------------------------------------------------------
+static int TestReadLine_Lines()
+{
+	const char aText[] = "first\r\n\nlast";
+
+	FMemoryReader Reader(aText, sizeof(aText) - 1);
+	FString Line;
+
+	if (!FStreamUtil::ReadLine(Reader, Line) || Line != "first")
+		return __LINE__;
+
+	// A blank line reads successfully and yields an empty string
+	if (!FStreamUtil::ReadLine(Reader, Line) || Line.IsNonEmpty())
+		return __LINE__;
+
+	// A final line without a trailing separator is still returned
+	if (!FStreamUtil::ReadLine(Reader, Line) || Line != "last")
+		return __LINE__;
+
+	if (FStreamUtil::ReadLine(Reader, Line))
+		return __LINE__;
+
+	return 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	TestReadLine_EndOfStream
+// Description:	An exhausted stream reports no line and leaves the string empty
+// ----------------------------------------------------------------
+static int TestReadLine_EndOfStream()
+{
+	const char aEmpty[] = "";
+
+	FMemoryReader Reader(aEmpty, 0);
+	FString Line = "stale";
+
+	if (FStreamUtil::ReadLine(Reader, Line))
+		return __LINE__;
+	if (Line.IsNonEmpty())
+		return __LINE__;
+
+	// Repeated calls at the end of the stream keep reporting no line
+	if (FStreamUtil::ReadLine(Reader, Line))
+		return __LINE__;
+
+	return 0;
+}
+
 F_UNITTEST_REGISTER("FStreamUtil", "ReadBOM", TestReadBOM_Marks);
 F_UNITTEST_REGISTER("FStreamUtil", "ReadBOMShortStreams", TestReadBOM_ShortStreams);
 F_UNITTEST_REGISTER("FStreamUtil", "ReadBOMPosition", TestReadBOM_Position);
+F_UNITTEST_REGISTER("FStreamUtil", "ReadLine", TestReadLine_Lines);
+F_UNITTEST_REGISTER("FStreamUtil", "ReadLineEndOfStream", TestReadLine_EndOfStream);

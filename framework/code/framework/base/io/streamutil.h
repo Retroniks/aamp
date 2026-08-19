@@ -33,8 +33,8 @@ class FStreamUtil
 public:
 	// Read a byte order mark if present, leaving the position unchanged when there is none, needs a seekable stream
 	static FByteOrderMark ReadBOM(FReader&);
-	// Read a line from the stream
-	static void ReadLine(FReader&, FString&);
+	// Read a line from the stream, returns false when the stream is at its end
+	static bool ReadLine(FReader&, FString&);
 	// Read the complete stream into a string
 	static void ReadStream(FReader&, FString&);
 	// Read the complete stream as text into a string

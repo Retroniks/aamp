@@ -56,12 +56,15 @@ FByteOrderMark FStreamUtil::ReadBOM(FReader& rStream)
 
 // ----------------------------------------------------------------
 // Function:	ReadLine
-// Description:	N/A
+// Description:	Read a line from the stream and report whether anything was read
 // ----------------------------------------------------------------
-void FStreamUtil::ReadLine(FReader& rStream, FString& rString)
+bool FStreamUtil::ReadLine(FReader& rStream, FString& rString)
 {
 	char Char = 0;
 	rString.Clear();
+
+	if (rStream.IsEOF())
+		return false;
 
 	while (!rStream.IsEOF() && Char != '\n')
 	{
@@ -70,6 +73,8 @@ void FStreamUtil::ReadLine(FReader& rStream, FString& rString)
 		if (Char != 0 && Char != '\n' && Char != '\r')
 			rString += Char;
 	}
+
+	return true;
 }
 
 // ----------------------------------------------------------------
@@ -93,9 +98,8 @@ void FStreamUtil::ReadStreamAsText(FReader& rStream, FString& rString)
 	FString Line;
 	rString.Clear();
 
-	while (!rStream.IsEOF())
+	while (ReadLine(rStream, Line))
 	{
-		ReadLine(rStream, Line);
 		rString += Line;
 		rString += '\n';
 	}
