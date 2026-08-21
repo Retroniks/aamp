@@ -11,6 +11,38 @@
 #include <framework/base/types/sharedptr.h>
 #include <framework/network/netdrv.h>
 
+// Passed through to the application instead of being filtered as a stray control code, so an application can frame its own control channel inside the data stream
+inline constexpr char F_TELNET_APPLICATION_CONTROL = 0x01;
+
+// A client that stops reading is dropped once this much of its output is left waiting
+inline constexpr int F_TELNET_MAX_SEND_BACKLOG = 256 * 1024;
+// Connections beyond this are refused, so the per client backlog is also a total bound
+inline constexpr int F_TELNET_MAX_CLIENTS = 8;
+
+// ----------------------------------------------------------------
+// Struct:		FTelnetSendQueue
+// Description:	Output waiting for a non blocking socket to accept it
+// ----------------------------------------------------------------
+struct FTelnetSendQueue
+{
+	// Queue output for sending
+	void Append(const void* pData, int Size);
+	// Send as much as the socket accepts, returns false only when the socket failed
+	bool Flush(FNetSocketTCP& rSocket);
+	// Drop everything queued
+	void Reset();
+
+	// Returns the number of bytes still waiting to be sent
+	int GetPendingBytes() const { return m_Buffer.GetLength() - m_Offset; }
+
+private:
+	// Drop the already sent prefix once it outweighs what is left
+	void Compact();
+
+	FString m_Buffer;
+	int m_Offset = 0;
+};
+
 // ----------------------------------------------------------------
 // Enum:		ETelnetIACState
 // Description:	Tracks IAC command sequence parsing across buffers
@@ -20,6 +52,8 @@ enum class ETelnetIACState
 	NORMAL,				// Normal data
 	GOT_IAC,			// Received IAC byte (255), waiting for command
 	GOT_COMMAND,		// Received IAC + command (251-254), waiting for option
+	IN_SUBNEGOTIATION,	// Inside IAC SB, discarding the payload until IAC SE
+	SUBNEGOTIATION_IAC,	// Received IAC inside a subnegotiation, waiting for SE
 };
 
 // ----------------------------------------------------------------
@@ -62,9 +96,14 @@ public:
 private:
 	void ReceiveData();
 	void ProcessTelnetData(const char* pData, int nBytes);
+	// Send as much queued output as the socket accepts, returns false when the connection is unusable
+	bool Flush();
+	// Drop every trace of the previous connection, so nothing carries over into the next one
+	void ResetConnectionState();
 
 	FNetSocketTCP m_Socket;
 	FString m_ReceiveBuffer;
+	FTelnetSendQueue m_SendQueue;
 	ETelnetIACState m_IACState;
 };
 
@@ -94,13 +133,23 @@ public:
 	void Disconnect();
 	// Get the underlying socket for advanced operations
 	FNetSocketTCP* GetSocket() const { return m_Socket.GetPtr(); }
+	// Send as much queued output as the socket accepts, returns false when the client must be dropped
+	bool Flush();
+	// Returns the number of bytes still waiting to be sent
+	int GetPendingBytes() const { return m_SendQueue.GetPendingBytes(); }
 	// Get/set the IAC parsing state (used by FTelnetServer for protocol processing)
 	ETelnetIACState GetIACState() const { return m_IACState; }
 	void SetIACState(ETelnetIACState State) { m_IACState = State; }
 
 private:
+	// Returns true when this many more bytes fit within the backlog limit
+	bool CanQueue(int Size) const;
+
 	FSharedPtr<FNetSocketTCP> m_Socket;
 	FNetAddress4 m_RemoteAddress;
+	FTelnetSendQueue m_SendQueue;
+	// Set when output had to be refused, the client is dropped on the next flush pass
+	bool m_bOutputOverflow = false;
 	ETelnetIACState m_IACState;
 };
 
@@ -159,6 +208,7 @@ private:
 	void AcceptClients();
 	void ReceiveData();
 	void ProcessTelnetData(FTelnetServerClient* pClient, const char* pData, int nBytes);
+	void FlushClients();
 	void RemoveDisconnectedClients();
 
 	FNetSocketTCP m_ListenSocket;

@@ -9,6 +9,77 @@
 #include <framework/base/memory/memory.h>
 
 // ----------------------------------------------------------------
+// FTelnetSendQueue Implementation
+// ----------------------------------------------------------------
+
+// ----------------------------------------------------------------
+// Function:	Append
+// Description:	Queue output for sending
+// ----------------------------------------------------------------
+void FTelnetSendQueue::Append(const void* pData, int Size)
+{
+	F_ASSERT(pData != nullptr);
+	F_ASSERT(Size > 0);
+
+	m_Buffer += FString((const char*)pData, Size);
+}
+
+// ----------------------------------------------------------------
+// Function:	Flush
+// Description:	Send as much of the queue as the socket accepts
+// ----------------------------------------------------------------
+bool FTelnetSendQueue::Flush(FNetSocketTCP& rSocket)
+{
+	while (m_Offset < m_Buffer.GetLength())
+	{
+		const int Sent = rSocket.Send(m_Buffer.GetPtr() + m_Offset, m_Buffer.GetLength() - m_Offset);
+		if (Sent > 0)
+		{
+			m_Offset += Sent;
+			continue;
+		}
+
+		// A full socket buffer is not an error, the remainder stays queued for a later flush
+		if (Sent < 0 && rSocket.GetLastErrorWouldBlock())
+		{
+			Compact();
+			return true;
+		}
+
+		return false;
+	}
+
+	// Output normally drains completely, which is the cheapest way to reclaim the buffer
+	Reset();
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Reset
+// Description:	Drop everything queued
+// ----------------------------------------------------------------
+void FTelnetSendQueue::Reset()
+{
+	m_Buffer.Clear();
+	m_Offset = 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	Compact
+// Description:	Reclaim the already sent prefix of the buffer
+// ----------------------------------------------------------------
+void FTelnetSendQueue::Compact()
+{
+	// Without this the buffer keeps every byte ever queued while only the pending count shrinks, so a client that never fully drains grows it without limit
+	if (m_Offset <= 0 || m_Offset < GetPendingBytes())
+		return;
+
+	m_Buffer = m_Buffer.GetSubstring(m_Offset);
+	m_Offset = 0;
+}
+
+// ----------------------------------------------------------------
 // FTelnetClient Implementation
 // ----------------------------------------------------------------
 
@@ -50,16 +121,27 @@ bool FTelnetClient::Connect(const FNetAddress4& Address)
 	}
 
 	m_Socket.SetBlocking(false);
-	m_ReceiveBuffer.Clear();
-	m_IACState = ETelnetIACState::NORMAL;
+	ResetConnectionState();
+
 	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	ResetConnectionState
+// Description:	Drop every trace of the previous connection
+// ----------------------------------------------------------------
+void FTelnetClient::ResetConnectionState()
+{
+	// Everything here belongs to one connection, so a reconnect must not inherit any of it, leaving the send queue behind would flush the previous session's input to the new endpoint
+	m_ReceiveBuffer.Clear();
+	m_SendQueue.Reset();
+	m_IACState = ETelnetIACState::NORMAL;
 }
 
 void FTelnetClient::Disconnect()
 {
 	m_Socket.Close();
-	m_ReceiveBuffer.Clear();
-	m_IACState = ETelnetIACState::NORMAL;
+	ResetConnectionState();
 }
 
 void FTelnetClient::Update()
@@ -68,17 +150,15 @@ void FTelnetClient::Update()
 		return;
 
 	ReceiveData();
+	Flush();
 }
 
 bool FTelnetClient::SendLine(const FString& Line)
 {
-	if (!IsConnected())
-		return false;
-
-	// Build line with CRLF and send as a single operation
 	FString Data = Line;
 	Data += "\r\n";
-	return m_Socket.SendAll(Data.GetPtr(), Data.GetLength());
+
+	return Send(Data.GetPtr(), Data.GetLength());
 }
 
 bool FTelnetClient::Send(const void* pData, int Size)
@@ -86,7 +166,19 @@ bool FTelnetClient::Send(const void* pData, int Size)
 	if (!IsConnected() || Size <= 0)
 		return false;
 
-	return m_Socket.SendAll(pData, Size);
+	// The socket is non-blocking, so output is queued and drained over later updates
+	m_SendQueue.Append(pData, Size);
+
+	return Flush();
+}
+
+bool FTelnetClient::Flush()
+{
+	if (!IsConnected())
+		return false;
+
+	// No backlog limit, a client only ever queues the short lines it types
+	return m_SendQueue.Flush(m_Socket);
 }
 
 int FTelnetClient::GetReceivedData(void* pBuffer, int BufferSize)
@@ -110,7 +202,8 @@ void FTelnetClient::ReceiveData()
 {
 	char aBuffer[4096];
 
-	while (m_Socket.HasDataAvailable())
+	// A closed server reports no bytes available, so a read is the only way to see the end of the stream
+	while (IsConnected())
 	{
 		const int nReceived = m_Socket.Receive(aBuffer, sizeof(aBuffer) - 1);
 
@@ -125,10 +218,14 @@ void FTelnetClient::ReceiveData()
 			Disconnect();
 			return;
 		}
+		else if (m_Socket.GetLastErrorWouldBlock())
+		{
+			// Nothing pending yet on a non-blocking socket
+			return;
+		}
 		else
 		{
-			// Error
-			FLog::Error("Error receiving data");
+			// The connection was reset
 			Disconnect();
 			return;
 		}
@@ -147,6 +244,8 @@ void FTelnetClient::ProcessTelnetData(const char* pData, int nBytes)
 			// This byte is the command after IAC
 			if (c >= 251 && c <= 254)
 				m_IACState = ETelnetIACState::GOT_COMMAND;	// WILL/WONT/DO/DONT - expect option byte
+			else if (c == 250)
+				m_IACState = ETelnetIACState::IN_SUBNEGOTIATION;	// SB - a payload follows, ended by IAC SE
 			else
 				m_IACState = ETelnetIACState::NORMAL;		// Other command - sequence complete
 			break;
@@ -156,12 +255,23 @@ void FTelnetClient::ProcessTelnetData(const char* pData, int nBytes)
 			m_IACState = ETelnetIACState::NORMAL;
 			break;
 
+		case ETelnetIACState::IN_SUBNEGOTIATION:
+			// Subnegotiation payload carries option data, it is never user input
+			if (c == 255)
+				m_IACState = ETelnetIACState::SUBNEGOTIATION_IAC;
+			break;
+
+		case ETelnetIACState::SUBNEGOTIATION_IAC:
+			// SE ends the subnegotiation, a repeated IAC is an escaped 255 inside the payload
+			m_IACState = c == 240 ? ETelnetIACState::NORMAL : ETelnetIACState::IN_SUBNEGOTIATION;
+			break;
+
 		default:
 			if (c == 255)
 			{
 				m_IACState = ETelnetIACState::GOT_IAC;
 			}
-			else if (c >= 32 || c == '\n' || c == '\r' || c == '\t')
+			else if (c >= 32 || c == '\n' || c == '\r' || c == '\t' || c == F_TELNET_APPLICATION_CONTROL)
 			{
 				m_ReceiveBuffer += static_cast<char>(c);
 			}
@@ -188,15 +298,24 @@ FTelnetServerClient::~FTelnetServerClient()
 	Disconnect();
 }
 
+bool FTelnetServerClient::CanQueue(int Size) const
+{
+	return Size > 0 && !m_bOutputOverflow && Size <= F_TELNET_MAX_SEND_BACKLOG - GetPendingBytes();
+}
+
 bool FTelnetServerClient::SendLine(const FString& Line)
 {
-	if (!IsConnected())
+	// Checked before the CRLF copy is built, so an oversized line is not duplicated on the way in either
+	if (!CanQueue(Line.GetLength() + 2))
+	{
+		m_bOutputOverflow = true;
 		return false;
+	}
 
-	// Build line with CRLF and send as a single operation
 	FString Data = Line;
 	Data += "\r\n";
-	return m_Socket->SendAll(Data.GetPtr(), Data.GetLength());
+
+	return Send(Data.GetPtr(), Data.GetLength());
 }
 
 bool FTelnetServerClient::Send(const void* pData, int Size)
@@ -204,7 +323,27 @@ bool FTelnetServerClient::Send(const void* pData, int Size)
 	if (!IsConnected() || Size <= 0)
 		return false;
 
-	return m_Socket->SendAll(pData, Size);
+	// Refused before allocating, otherwise one oversized message is copied into every client's queue and only then are those clients dropped
+	if (!CanQueue(Size))
+	{
+		m_bOutputOverflow = true;
+		return false;
+	}
+
+	// The socket is non-blocking, so output is queued and drained over later updates
+	m_SendQueue.Append(pData, Size);
+
+	return Flush();
+}
+
+bool FTelnetServerClient::Flush()
+{
+	// Reporting failure leaves the removal to FlushClients, which still notifies the listener
+	if (!IsConnected() || m_bOutputOverflow)
+		return false;
+
+	// Every append is gated, so the queue cannot exceed the backlog limit and needs no check here
+	return m_SendQueue.Flush(*m_Socket);
 }
 
 int FTelnetServerClient::Receive(void* pBuffer, int BufferSize)
@@ -225,6 +364,9 @@ bool FTelnetServerClient::HasDataAvailable() const
 
 void FTelnetServerClient::Disconnect()
 {
+	m_bOutputOverflow = false;
+	m_SendQueue.Reset();
+
 	if (m_Socket)
 	{
 		m_Socket->Close();
@@ -303,6 +445,7 @@ void FTelnetServer::Update()
 
 	AcceptClients();
 	ReceiveData();
+	FlushClients();
 	RemoveDisconnectedClients();
 }
 
@@ -316,6 +459,14 @@ void FTelnetServer::AcceptClients()
 
 		if (ClientSocket == nullptr)
 			break;
+
+		// Without a limit the per client send backlog is no bound at all, since the number of clients is whatever a peer chooses to open
+		if (m_Clients.GetNum() >= F_TELNET_MAX_CLIENTS)
+		{
+			FLog::Warning("Refusing telnet client %s, already serving %i", RemoteAddr.ToString().GetPtr(), m_Clients.GetNum());
+			ClientSocket->Close();
+			continue;
+		}
 
 		FTelnetServerClient* pClient = new FTelnetServerClient(ClientSocket, RemoteAddr);
 		m_Clients.PushBack(pClient);
@@ -333,7 +484,8 @@ void FTelnetServer::ReceiveData()
 	{
 		FTelnetServerClient* pClient = m_Clients[i];
 
-		while (pClient->HasDataAvailable())
+		// A closed peer reports no bytes available, so a read is the only way to see the end of the stream
+		while (pClient->IsConnected())
 		{
 			const int nReceived = pClient->Receive(aBuffer, sizeof(aBuffer) - 1);
 
@@ -342,9 +494,14 @@ void FTelnetServer::ReceiveData()
 				aBuffer[nReceived] = '\0';
 				ProcessTelnetData(pClient, aBuffer, nReceived);
 			}
+			else if (nReceived < 0 && pClient->GetSocket()->GetLastErrorWouldBlock())
+			{
+				// Nothing pending yet on a non-blocking socket
+				break;
+			}
 			else
 			{
-				// Disconnected or error
+				// Zero is a clean close, anything else means the connection was reset
 				if (m_pListener)
 					m_pListener->OnClientDisconnected(pClient);
 
@@ -372,6 +529,8 @@ void FTelnetServer::ProcessTelnetData(FTelnetServerClient* pClient, const char* 
 			// This byte is the command after IAC
 			if (c >= 251 && c <= 254)
 				IACState = ETelnetIACState::GOT_COMMAND;	// WILL/WONT/DO/DONT - expect option byte
+			else if (c == 250)
+				IACState = ETelnetIACState::IN_SUBNEGOTIATION;	// SB - a payload follows, ended by IAC SE
 			else
 				IACState = ETelnetIACState::NORMAL;			// Other command - sequence complete
 			break;
@@ -381,12 +540,23 @@ void FTelnetServer::ProcessTelnetData(FTelnetServerClient* pClient, const char* 
 			IACState = ETelnetIACState::NORMAL;
 			break;
 
+		case ETelnetIACState::IN_SUBNEGOTIATION:
+			// Subnegotiation payload carries option data, it is never user input
+			if (c == 255)
+				IACState = ETelnetIACState::SUBNEGOTIATION_IAC;
+			break;
+
+		case ETelnetIACState::SUBNEGOTIATION_IAC:
+			// SE ends the subnegotiation, a repeated IAC is an escaped 255 inside the payload
+			IACState = c == 240 ? ETelnetIACState::NORMAL : ETelnetIACState::IN_SUBNEGOTIATION;
+			break;
+
 		default:
 			if (c == 255)
 			{
 				IACState = ETelnetIACState::GOT_IAC;
 			}
-			else if (c >= 32 || c == '\n' || c == '\r' || c == '\t')
+			else if (c >= 32 || c == '\n' || c == '\r' || c == '\t' || c == F_TELNET_APPLICATION_CONTROL)
 			{
 				ProcessedData += static_cast<char>(c);
 			}
@@ -399,6 +569,25 @@ void FTelnetServer::ProcessTelnetData(FTelnetServerClient* pClient, const char* 
 	// Call the data callback with processed data
 	if (m_pListener && ProcessedData.IsNonEmpty())
 		m_pListener->OnClientData(pClient, ProcessedData.GetPtr(), ProcessedData.GetLength());
+}
+
+void FTelnetServer::FlushClients()
+{
+	for (int i = 0; i < m_Clients.GetNum(); i++)
+	{
+		FTelnetServerClient* pClient = m_Clients[i];
+		if (!pClient->IsConnected() || pClient->Flush())
+			continue;
+
+		// Either the connection failed or the client stopped reading and its backlog grew past the limit
+		FLog::Warning("Dropping telnet client %s with %i bytes of output queued",
+			pClient->GetRemoteAddress().ToString().GetPtr(), pClient->GetPendingBytes());
+
+		if (m_pListener)
+			m_pListener->OnClientDisconnected(pClient);
+
+		pClient->Disconnect();
+	}
 }
 
 void FTelnetServer::RemoveDisconnectedClients()
