@@ -370,7 +370,7 @@ end
 -- Function:	BuildDependencyList
 -- Description: Builds a list of dependencies for a given unit
 -- -----------------------------------------------------------------
-function BuildSystem:BuildDependencyArray(unit, target, include_target_drivers)
+function BuildSystem:BuildDependencyArray(unit, target, config, include_target_drivers)
 	if include_target_drivers == nil then
 		include_target_drivers = true
 	end
@@ -379,7 +379,10 @@ function BuildSystem:BuildDependencyArray(unit, target, include_target_drivers)
 		include_target_drivers = false
 	end
 
-	local cache_key = unit.path .. "|" .. target.name .. "|" .. tostring(include_target_drivers)
+	-- A nil config means do not filter on configuration, which is what the per target passes want
+	local config_key = config and config.name or "*"
+	local cache_key = unit.path .. "|" .. target.name .. "|" .. config_key .. "|" .. tostring(include_target_drivers)
+
 	if self.dep_array_cache[cache_key] then
 		return self.dep_array_cache[cache_key]
 	end
@@ -389,8 +392,8 @@ function BuildSystem:BuildDependencyArray(unit, target, include_target_drivers)
 
 	for _,dep_path in ipairs(GetDependencyPaths(unit, target, include_target_drivers)) do
 		local dep_unit = self.units[dep_path]
-		if dep_unit:IncludeInTarget(target) then
-			local subdep_array = BuildSystem:BuildDependencyArray(dep_unit, target, include_target_drivers)
+		if dep_unit:IncludeInTarget(target) and (config == nil or dep_unit:IncludeInConfig(config)) then
+			local subdep_array = BuildSystem:BuildDependencyArray(dep_unit, target, config, include_target_drivers)
 			for _,subdep_path in ipairs(subdep_array) do
 				if subdep_path ~= unit.path and list_set[subdep_path] == nil then
 					list_set[subdep_path] = true
@@ -696,7 +699,7 @@ function BuildSystem:BuildUnits()
 					settings.dll.Output = IntermediateOutputExe(target, config)
 					settings.config_ext = target.settings.config_ext .. config.settings.config_ext
 
-					local dep_array = self:BuildDependencyArray(unit, target)
+					local dep_array = self:BuildDependencyArray(unit, target, config)
 
 					-- Keep a single driver per mutually-exclusive group for the final linked image
 					if unit.executable or unit.shared_library then
@@ -809,7 +812,7 @@ function BuildSystem:GatherBuildInfo(target, config, gather_build_commands)
 			settings.dll.Output = IntermediateOutputExe(target, config)
 			settings.config_ext = target.settings.config_ext .. config.settings.config_ext
 
-			local dep_array = self:BuildDependencyArray(unit, target)
+			local dep_array = self:BuildDependencyArray(unit, target, config)
 			for _,dep_path in ripairs(dep_array) do
 				local dep_unit = self.units[dep_path]
 				dep_unit:Patch(settings, target, config)
