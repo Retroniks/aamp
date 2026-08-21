@@ -37,6 +37,8 @@ FNetAddress4 Net_TypeConvert(const sockaddr_in& SockAddr);
 bool Net_CheckError(int ReturnValue, const char* pFunction, const char* pParentFunction, int LineNumber);
 // Get the last socket error code
 int Net_GetLastError();
+// Returns true if the last socket error was only that the operation would block
+bool Net_GetLastErrorWouldBlock();
 // Set blocking mode on a socket
 void Net_SetBlocking(puint hSocket, bool bBlocking);
 // Platform-specific socket close

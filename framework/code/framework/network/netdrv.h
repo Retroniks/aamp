@@ -217,7 +217,7 @@ public:
 
 	// Send data. Returns number of bytes sent, or -1 on error
 	int Send(const void* pData, int Size);
-	// Send all data, looping until complete. Returns true if all bytes were sent
+	// Send all data, looping until complete, returns true if all bytes were sent. Only safe on a blocking socket, it discards the unsent remainder if the socket would block
 	bool SendAll(const void* pData, int Size);
 	// Receive data. Returns number of bytes received, 0 on disconnect, or -1 on error
 	int Receive(void* pBuffer, int BufferSize);
@@ -252,6 +252,8 @@ public:
 	int GetBytesAvailable() const;
 	// Returns the last socket error code (platform-specific)
 	int GetLastError() const;
+	// Returns true if the last operation failed only because it would have blocked, only meaningful straight after a call that reported failure
+	bool GetLastErrorWouldBlock() const;
 	// Returns the native socket handle for advanced operations
 	puint GetNativeHandle() const { return m_hSocket; }
 

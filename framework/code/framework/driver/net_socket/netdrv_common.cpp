@@ -96,6 +96,19 @@ int Net_GetLastError()
 }
 
 // ----------------------------------------------------------------
+// Function:	Net_GetLastErrorWouldBlock
+// Description:	Returns true if the last socket error only means the operation would block
+// ----------------------------------------------------------------
+bool Net_GetLastErrorWouldBlock()
+{
+#ifdef F_PLATFORM_WINDOWS
+	return WSAGetLastError() == WSAEWOULDBLOCK;
+#else
+	return errno == EWOULDBLOCK || errno == EAGAIN;
+#endif
+}
+
+// ----------------------------------------------------------------
 // Function:	Net_SetBlocking
 // Description:	Set blocking mode on a socket
 // ----------------------------------------------------------------

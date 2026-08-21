@@ -170,7 +170,10 @@ int FNetSocketTCP::Send(const void* pData, int Size)
 
 	if (Result == SOCKET_ERROR)
 	{
-		NET_CHECKERROR(Result);
+		// A full send buffer on a non-blocking socket is an expected outcome rather than an error
+		if (!Net_GetLastErrorWouldBlock())
+			NET_CHECKERROR(Result);
+
 		return -1;
 	}
 
@@ -224,7 +227,10 @@ int FNetSocketTCP::Receive(void* pBuffer, int BufferSize)
 
 	if (Result == SOCKET_ERROR)
 	{
-		NET_CHECKERROR(Result);
+		// Nothing pending on a non-blocking socket is an expected outcome rather than an error
+		if (!Net_GetLastErrorWouldBlock())
+			NET_CHECKERROR(Result);
+
 		return -1;
 	}
 
@@ -458,4 +464,13 @@ int FNetSocketTCP::GetBytesAvailable() const
 int FNetSocketTCP::GetLastError() const
 {
 	return Net_GetLastError();
+}
+
+// ----------------------------------------------------------------
+// Function:	GetLastErrorWouldBlock
+// Description:	Returns true if the last operation failed only because the socket would block
+// ----------------------------------------------------------------
+bool FNetSocketTCP::GetLastErrorWouldBlock() const
+{
+	return Net_GetLastErrorWouldBlock();
 }
