@@ -6,13 +6,16 @@
 
 #include <framework/consoleapp/consoleapplication.h>
 #include <framework/base/text/commandline.h>
-#include <framework/base/memory/memory.h>
 #include <framework/base/container/string.h>
 #include <framework/base/log/log.h>
-#include <framework/base/system/system.h>
 #include <framework/base/time/stepinfo.h>
 #include <framework/input/inputdrv.h>
+#include <framework/network/netdrv.h>
 #include <framework/network/telnet.h>
+
+#ifdef F_WITH_NETDRV_SOCKET
+	F_CLASS_LINK(FNetDriver);
+#endif
 
 // ----------------------------------------------------------------
 // Command line definitions
@@ -359,6 +362,13 @@ void FTelnetApplication::OnInputEvent(const FInputState& /*InputState*/, const F
 // ----------------------------------------------------------------
 int FMain(int nArgs, const char** ppArgs)
 {
+	const FSharedPtr<FNetDriver> NetDriver = FClassFactory::Create("NetDrv");
+	if (NetDriver == nullptr)
+	{
+		FLog::Error("Failed to create NetDrv");
+		return 1;
+	}
+
 	FSharedPtr<FTelnetApplication> App = FClassFactory::Create<FTelnetApplication>();
 	return App->Main(nArgs, ppArgs);
 }
