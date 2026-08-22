@@ -55,6 +55,10 @@ int FConsoleApplication::Main(int nArgs, const char** ppArgs)
 				OnInputEvent(*m_InputState, Event);
 		}
 
+		// Run periodic update after processing input
+		Update(StepInfo);
+
+		// Step time
 		StepInfo.Step();
 	}
 

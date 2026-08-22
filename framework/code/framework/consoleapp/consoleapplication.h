@@ -57,6 +57,8 @@ public:
 	virtual void Finalize();
 	// Called when a input event is received
 	virtual void OnInputEvent(const FInputState&, const FInputEvent&) { }
+	// Update application after input has been processed
+	virtual void Update(const FStepInfo&) { }
 	// System message
 	virtual void OnSystemMessage(const FSystemMessage&) override;
 
