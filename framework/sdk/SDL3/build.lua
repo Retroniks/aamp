@@ -27,6 +27,9 @@ function Unit:Patch(settings, target, config)
 		settings.link.libs:Add("shell32")
 		settings.link.libs:Add("hid")
 		settings.link.libs:Add("dinput8")
+	elseif platform == "freebsd" then
+		settings.cc.includes:Add("/usr/local/include/SDL3")
+		settings.link.libs:Add("SDL3")
 	elseif platform == "linux" then
 		settings.cc.includes:Add("/usr/include/SDL3")
 		settings.link.libs:Add("SDL3")
