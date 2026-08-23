@@ -61,20 +61,20 @@ public:
 	// Returns the last character in the view
 	const char& GetLast() const;
 	// Returns the pointer to the content. The content is not necessarily null terminated
-	F_INLINE const char* GetPtr() const { return m_pString; }
+	constexpr const char* GetPtr() const { return m_pString; }
 	// Returns the number of characters in the view
-	F_INLINE int GetLength() const { return m_Length; }
+	constexpr int GetLength() const { return m_Length; }
 	// Returns true if the view is empty
-	F_INLINE bool IsEmpty() const { return m_Length == 0; }
+	F_INLINE constexpr bool IsEmpty() const { return m_Length == 0; }
 	// Returns true if the view is non-empty
-	F_INLINE bool IsNonEmpty() const { return m_Length > 0; }
+	F_INLINE constexpr bool IsNonEmpty() const { return m_Length > 0; }
 	// Returns true if the specified index is valid
-	F_INLINE bool IsValidIndex(int iIndex) const { return iIndex >= 0 && iIndex < m_Length; }
+	F_INLINE constexpr bool IsValidIndex(int iIndex) const { return iIndex >= 0 && iIndex < m_Length; }
 
 	// Standard begin iterator
-	F_INLINE const char* begin() const noexcept { return GetPtr(); }
+	F_INLINE constexpr const char* begin() const noexcept { return GetPtr(); }
 	// Standard end iterator
-	F_INLINE const char* end() const noexcept { return GetPtr() + GetLength(); }
+	F_INLINE constexpr const char* end() const noexcept { return GetPtr() + GetLength(); }
 
 	// Accesses an individual character
 	const char& operator [] (int iIndex) const;

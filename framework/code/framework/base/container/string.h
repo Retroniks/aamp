@@ -154,24 +154,24 @@ public:
 	friend FString operator + (const char* pString1, const FString& String2) { return FString(pString1) + String2; }
 
 	// Accesses an individual character
-	F_INLINE char operator [] (int i) const { return m_Array[i]; }
+	F_INLINE constexpr char operator [] (int i) const { return m_Array[i]; }
 	// Accesses an individual character
-	F_INLINE char& operator [] (int i) { return m_Array[i]; }
+	F_INLINE constexpr char& operator [] (int i) { return m_Array[i]; }
 
 	// Returns the number of characters in this string
-	F_INLINE int GetLength() const { return m_Array.GetNum() - 1; }
+	constexpr int GetLength() const { return m_Array.GetNum() - 1; }
 	// Returns the first character in the string
-	F_INLINE char& GetFirst() { return m_Array.GetFirst(); }
+	F_INLINE constexpr char& GetFirst() { return m_Array.GetFirst(); }
 	// Returns the last character in the string
-	F_INLINE char& GetLast() { return m_Array[GetLength()-1]; }
+	F_INLINE constexpr char& GetLast() { return m_Array[GetLength()-1]; }
 	// Returns the first character in the string
-	F_INLINE const char& GetFirst() const { return m_Array.GetFirst(); }
+	F_INLINE constexpr const char& GetFirst() const { return m_Array.GetFirst(); }
 	// Returns the last character in the string
-	F_INLINE const char& GetLast() const { return m_Array[GetLength() - 1]; }
+	F_INLINE constexpr const char& GetLast() const { return m_Array[GetLength() - 1]; }
 	// Returns the pointer to the content of the string
-	F_INLINE const char* GetPtr() const { return m_Array.GetPtr(); }
+	constexpr const char* GetPtr() const { return m_Array.GetPtr(); }
 	// Returns the pointer to the content of the string
-	F_INLINE char* GetPtr() { return m_Array.GetPtr(); }
+	F_INLINE constexpr char* GetPtr() { return m_Array.GetPtr(); }
 
 	// Deserialize
 	friend FReader& operator >> (FReader&, FString&);
@@ -179,10 +179,10 @@ public:
 	friend FWriter& operator << (FWriter&, const FString&);
 
 	// Compatibility with range-based for loops in C++11
-	char* begin() { return GetPtr(); }
-	char* end() { return GetPtr() + GetLength(); }
-	const char* begin() const { return GetPtr(); }
-	const char* end() const { return GetPtr() + GetLength(); }
+	constexpr char* begin() { return GetPtr(); }
+	constexpr char* end() { return GetPtr() + GetLength(); }
+	constexpr const char* begin() const { return GetPtr(); }
+	constexpr const char* end() const { return GetPtr() + GetLength(); }
 
 protected:
 	LArray m_Array;

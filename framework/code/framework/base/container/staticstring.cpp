@@ -79,12 +79,3 @@ float64 FStaticString::ParseFloat64() const
 {
 	return FStringTools::ParseFloat64(m_pString);
 }
-
-// ----------------------------------------------------------------
-// Function:	GetLength
-// Description:	N/A
-// ----------------------------------------------------------------
-int FStaticString::GetLength() const
-{
-	return FStringTools::Length(m_pString);
-}

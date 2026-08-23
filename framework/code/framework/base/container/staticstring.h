@@ -45,7 +45,7 @@ public:
 	float64 ParseFloat64() const;
 
 	// Returns the number of characters in this string
-	int GetLength() const;
+	constexpr int GetLength() const;
 	// Returns true if the string is empty
 	constexpr bool IsEmpty() const { return *m_pString == 0; }
 	// Returns the pointer to the content of the string
@@ -54,3 +54,16 @@ public:
 private:
 	const char*	m_pString;
 };
+
+// ----------------------------------------------------------------
+// Function:	GetLength
+// Description:	N/A
+// ----------------------------------------------------------------
+constexpr int FStaticString::GetLength() const
+{
+	int Length = 0;
+	while (m_pString[Length])
+		Length++;
+
+	return Length;
+}

@@ -95,48 +95,48 @@ public:
 	bool BinarySearch(const T& Value, uint* piIndex) const;
 
 	// Returns a reference to the first value
-	T& GetFirst();
+	constexpr T& GetFirst();
 	// Returns a reference to the last value
-	T& GetLast();
+	constexpr T& GetLast();
 	// Returns a reference to the first value
-	const T& GetFirst() const;
+	constexpr const T& GetFirst() const;
 	// Returns a reference to the last value
-	const T& GetLast() const;
+	constexpr const T& GetLast() const;
 	// Returns a pointer to the first value of the array
-	F_INLINE const T* GetPtr() const { return m_pData; }
+	constexpr const T* GetPtr() const { return m_pData; }
 	// Returns a pointer to the first value of the array
-	F_INLINE T* GetPtr() { return m_pData; }
+	F_INLINE constexpr T* GetPtr() { return m_pData; }
 	// Returns the number of values in the array
-	F_INLINE int GetNum() const { return m_Num; }
+	constexpr int GetNum() const { return m_Num; }
 	// Returns the size in bytes
-	F_INLINE size_t GetByteSize() const { return size_t(m_Num) * sizeof(T); }
+	F_INLINE constexpr size_t GetByteSize() const { return size_t(m_Num) * sizeof(T); }
 	// Returns the number of values this array currently can hold
-	F_INLINE int GetCapacity() const { return m_Capacity; }
+	F_INLINE constexpr int GetCapacity() const { return m_Capacity; }
 	// Returns true if this array is empty
-	F_INLINE bool IsEmpty() const { return m_Num == 0; }
+	F_INLINE constexpr bool IsEmpty() const { return m_Num == 0; }
 	// Returns true if this array is non-empty
-	F_INLINE bool IsNonEmpty() const { return m_Num > 0; }
+	F_INLINE constexpr bool IsNonEmpty() const { return m_Num > 0; }
 	// Returns true if the specified index is a valid index
-	F_INLINE bool IsValidIndex(int iIndex) const { return iIndex >= 0 && iIndex < int(m_Num); }
+	F_INLINE constexpr bool IsValidIndex(int iIndex) const { return iIndex >= 0 && iIndex < int(m_Num); }
 
 	// Copies the content of another array structure
 	void operator = (const FArray<T, TMemAlignment>&) noexcept;
 	// Moves the content from another array structure
 	void operator = (FArray<T, TMemAlignment>&&) noexcept;
 	// Equality comparison
-	bool operator == (const FArray<T, TMemAlignment>&) const;
+	constexpr bool operator == (const FArray<T, TMemAlignment>&) const;
 	// Inequality comparison
-	bool operator != (const FArray<T, TMemAlignment>& Other) const { return !(*this == Other); }
+	constexpr bool operator != (const FArray<T, TMemAlignment>& Other) const { return !(*this == Other); }
 	// Returns a reference to the i'th value
-	T& operator [] (int i);
+	constexpr T& operator [] (int i);
 	// Returns a const reference to the i'th value
-	const T& operator [] (int i) const;
+	constexpr const T& operator [] (int i) const;
 
 	// Standard begin/end iterators
-	F_INLINE T* begin() noexcept { return GetPtr(); }
-	F_INLINE T* end() noexcept { return GetPtr() + GetNum(); }
-	F_INLINE const T* begin() const noexcept { return GetPtr(); }
-	F_INLINE const T* end() const noexcept { return GetPtr() + GetNum(); }
+	F_INLINE constexpr T* begin() noexcept { return GetPtr(); }
+	F_INLINE constexpr T* end() noexcept { return GetPtr() + GetNum(); }
+	F_INLINE constexpr const T* begin() const noexcept { return GetPtr(); }
+	F_INLINE constexpr const T* end() const noexcept { return GetPtr() + GetNum(); }
 
 private:
 	void QuickSort(int i0, int i1, bool (*pfnCompare)(const T&, const T&, void*), void* pContext);
@@ -642,7 +642,7 @@ bool FArray<T, TMemAlignment>::BinarySearch(const T& Value, uint* piIndex) const
 // Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-F_INLINE T& FArray<T, TMemAlignment>::GetFirst()
+F_INLINE constexpr T& FArray<T, TMemAlignment>::GetFirst()
 {
 	F_ASSERT(m_Num > 0);
 	return m_pData[0];
@@ -653,7 +653,7 @@ F_INLINE T& FArray<T, TMemAlignment>::GetFirst()
 // Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-F_INLINE const T& FArray<T, TMemAlignment>::GetFirst() const
+F_INLINE constexpr const T& FArray<T, TMemAlignment>::GetFirst() const
 {
 	F_ASSERT(m_Num > 0);
 	return m_pData[0];
@@ -664,7 +664,7 @@ F_INLINE const T& FArray<T, TMemAlignment>::GetFirst() const
 // Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-F_INLINE T& FArray<T, TMemAlignment>::GetLast()
+F_INLINE constexpr T& FArray<T, TMemAlignment>::GetLast()
 {
 	F_ASSERT(m_Num > 0);
 	return m_pData[m_Num - 1];
@@ -675,7 +675,7 @@ F_INLINE T& FArray<T, TMemAlignment>::GetLast()
 // Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-F_INLINE const T& FArray<T, TMemAlignment>::GetLast() const
+F_INLINE constexpr const T& FArray<T, TMemAlignment>::GetLast() const
 {
 	F_ASSERT(m_Num > 0);
 	return m_pData[m_Num - 1];
@@ -732,7 +732,7 @@ void FArray<T, TMemAlignment>::operator = (FArray<T, TMemAlignment>&& rOther) no
 // Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-bool FArray<T, TMemAlignment>::operator == (const FArray<T, TMemAlignment>& v) const
+constexpr bool FArray<T, TMemAlignment>::operator == (const FArray<T, TMemAlignment>& v) const
 {
 	if (m_Num != v.m_Num)
 		return false;
@@ -751,7 +751,7 @@ bool FArray<T, TMemAlignment>::operator == (const FArray<T, TMemAlignment>& v) c
 // Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-F_INLINE T& FArray<T, TMemAlignment>::operator [] (int i)
+F_INLINE constexpr T& FArray<T, TMemAlignment>::operator [] (int i)
 {
 	F_ASSERT(IsValidIndex(i));
 	return m_pData[i];
@@ -762,7 +762,7 @@ F_INLINE T& FArray<T, TMemAlignment>::operator [] (int i)
 // Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-F_INLINE const T& FArray<T, TMemAlignment>::operator [] (int i) const
+F_INLINE constexpr const T& FArray<T, TMemAlignment>::operator [] (int i) const
 {
 	F_ASSERT(IsValidIndex(i));
 	return m_pData[i];
