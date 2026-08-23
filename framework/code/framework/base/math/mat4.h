@@ -16,24 +16,16 @@
 #endif
 
 // ----------------------------------------------------------------
-// Class:		FMatrix4x4
-// Description:	4x4 column-major matrix
+// Namespace:	FMatrix4x4Internal
+// Description:	N/A
 // ----------------------------------------------------------------
-template <typename T>
-class alignas(16) FMatrix4x4
+namespace FMatrix4x4Internal
 {
-	// Check if type supports SIMD operations
-#ifdef F_WITH_MATH_SIMD
-	static constexpr bool bSupportsSIMD = std::is_same_v<T, float32>;
-#else
-	static constexpr bool bSupportsSIMD = false;
-#endif
-
 	// ----------------------------------------------------------------
 	// Class:		LColumn
 	// Description:	Basic storage
 	// ----------------------------------------------------------------
-	template <bool bSupportsSIMD>
+	template <typename T, bool bSupportsSIMD>
 	struct LColumn
 	{
 		T m[4];
@@ -47,8 +39,8 @@ class alignas(16) FMatrix4x4
 	// Class:		LColumn
 	// Description:	Storage with SIMD support
 	// ----------------------------------------------------------------
-	template <>
-	struct LColumn<true>
+	template <typename T>
+	struct LColumn<T, true>
 	{
 		union
 		{
@@ -59,6 +51,21 @@ class alignas(16) FMatrix4x4
 		F_INLINE T& operator[](int i) { return m[i]; }
 		F_INLINE const T& operator[](int i) const { return m[i]; }
 	};
+#endif
+}
+
+// ----------------------------------------------------------------
+// Class:		FMatrix4x4
+// Description:	4x4 column-major matrix
+// ----------------------------------------------------------------
+template <typename T>
+class alignas(16) FMatrix4x4
+{
+	// Check if type supports SIMD operations
+#ifdef F_WITH_MATH_SIMD
+	static constexpr bool bSupportsSIMD = std::is_same_v<T, float32>;
+#else
+	static constexpr bool bSupportsSIMD = false;
 #endif
 
 public:
@@ -198,7 +205,7 @@ public:
 	static FMatrix4x4<T> Transpose3x3(const FMatrix4x4<T>& M);
 
 private:
-	LColumn<bSupportsSIMD> m_c[4];
+	FMatrix4x4Internal::LColumn<T, bSupportsSIMD> m_c[4];
 };
 
 // ----------------------------------------------------------------
