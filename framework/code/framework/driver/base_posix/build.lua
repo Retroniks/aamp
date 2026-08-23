@@ -8,6 +8,7 @@ function Unit:Patch(settings, target, config)
 		settings.link.libs:Add("atomic")
 		--settings.link.libs:Add("dl")
 	elseif platform == "freebsd" then
+		settings.link.libs:Add("execinfo")
 		settings.link.libs:Add("util")
 	end
 
