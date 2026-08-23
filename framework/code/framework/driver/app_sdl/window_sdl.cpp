@@ -359,12 +359,10 @@ void* FWindow_SDL::GetOSHandle()
 #elif F_PLATFORM_NIX
 	if (SDL_strcmp(SDL_GetCurrentVideoDriver(), "x11") == 0)
 	{
-		Display* xdisplay = (Display*)SDL_GetPointerProperty(SDL_GetWindowProperties(m_pSDLWindow), SDL_PROP_WINDOW_X11_DISPLAY_POINTER, NULL);
-		return (Window)SDL_GetNumberProperty(SDL_GetWindowProperties(m_pSDLWindow), SDL_PROP_WINDOW_X11_WINDOW_NUMBER, 0);
+		return reinterpret_cast<void*>(SDL_GetNumberProperty(SDL_GetWindowProperties(m_pSDLWindow), SDL_PROP_WINDOW_X11_WINDOW_NUMBER, 0));
 	}
 	else if (SDL_strcmp(SDL_GetCurrentVideoDriver(), "wayland") == 0)
 	{
-		struct wl_display* display = (struct wl_display*)SDL_GetPointerProperty(SDL_GetWindowProperties(m_pSDLWindow), SDL_PROP_WINDOW_WAYLAND_DISPLAY_POINTER, NULL);
 		struct wl_surface* surface = (struct wl_surface*)SDL_GetPointerProperty(SDL_GetWindowProperties(m_pSDLWindow), SDL_PROP_WINDOW_WAYLAND_SURFACE_POINTER, NULL);
 		return surface;
 	}
@@ -373,6 +371,8 @@ void* FWindow_SDL::GetOSHandle()
 #else
 #	error "Unsupported platform"
 #endif
+
+	return nullptr;
 }
 
 // ----------------------------------------------------------------
