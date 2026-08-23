@@ -1,10 +1,11 @@
 -- -----------------------------------------------------------------
--- Function:	CustomDriverGCC_Link
+-- Function:	CustomDriverClang_Link
 -- Description: N/A
 -- -----------------------------------------------------------------
-local function CustomDriverGCC_Link(label, output, inputs, settings)
+local function CustomDriverClang_Link(label, output, inputs, settings)
 	local e = settings.link.exe .. " -o " .. output
-	local e = e .. " " .. settings.link.inputflags .. " " .. TableToString(inputs, '', ' ') 
+	local e = e .. " " .. settings.link.inputflags
+	local e = e .. " " .. TableToString(inputs, '', ' ')
 	local e = e .. TableToString(settings.link.extrafiles, '', ' ')
 	local e = e .. TableToString(settings.link.libpath, '-L', ' ')
 	local e = e .. TableToString(settings.link.libs, '-l', ' ')
@@ -21,7 +22,7 @@ end
 -- -----------------------------------------------------------------
 function SetCompilerClang(settings)
 	SetDriversClang(settings)
-	settings.link.Driver = CustomDriverGCC_Link
+	settings.link.Driver = CustomDriverClang_Link
 	settings.cc.defines:Add("F_COMPILER_CLANG=1")
 	settings.compiler = "clang"
 end
