@@ -530,6 +530,7 @@ static int TestPath_Getters()
 
 	// Test GetDrive
 	{
+	#ifdef F_PLATFORM_WINDOWS
 		// Windows absolute path yields drive root
 		FPath Path = FPath::ConstructFilename("C:/dir/file.txt");
 		FPath Drive = Path.GetDrive();
@@ -551,6 +552,11 @@ static int TestPath_Getters()
 		FPath UNC = FPath::ConstructDirectory("//server/share/");
 		if (!UNC.GetDrive().IsEmpty())
 			return __LINE__;
+	#else
+		FPath Path = FPath::ConstructFilename("/dir/file.txt");
+		if (Path.GetDrive() != FPath::ConstructDirectory("/"))
+			return __LINE__;
+	#endif
 	}
 
 	// Test GetFileExtension

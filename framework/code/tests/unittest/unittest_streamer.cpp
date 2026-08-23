@@ -5,6 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <atomic>
+#include <cstring>
 #include <framework/base/platform/filesystem.h>
 #include <framework/base/system/system.h>
 #include <framework/base/types/guid.h>
@@ -163,7 +164,7 @@ static int FUnitTest_FStreamer_BasicRead()
 		return __LINE__;
 	if (Receiver.m_Data.GetNum() != int(ContentLen))
 		return __LINE__;
-	if (memcmp(Receiver.m_Data.GetPtr(), pContent, size_t(ContentLen)) != 0)
+	if (std::memcmp(Receiver.m_Data.GetPtr(), pContent, size_t(ContentLen)) != 0)
 		return __LINE__;
 
 	return 0;
@@ -203,7 +204,7 @@ static int FUnitTest_FStreamer_OwnedReader()
 
 	if (Receiver.m_Status != FStreamStatus::COMPLETED || Receiver.m_Data.GetNum() != int(ContentLen))
 		return __LINE__;
-	if (memcmp(Receiver.m_Data.GetPtr(), pContent, size_t(ContentLen)) != 0)
+	if (std::memcmp(Receiver.m_Data.GetPtr(), pContent, size_t(ContentLen)) != 0)
 		return __LINE__;
 
 	return 0;
@@ -360,7 +361,7 @@ static int FUnitTest_FStreamer_MultipleRequests()
 	for (int i = 0; i < NumFiles; i++)
 	{
 		const char* const pContent = "MultipleRequestsContent";
-		aTempFiles[i].m_Path = CreateTempFile(pContent, fint(strlen(pContent)));
+		aTempFiles[i].m_Path = CreateTempFile(pContent, fint(std::strlen(pContent)));
 	}
 
 	FThreadPool Pool("StreamerTestPool", 4);
@@ -434,7 +435,7 @@ static int FUnitTest_FStreamer_PartialRead()
 		return __LINE__;
 	if (Receiver.m_Data.GetNum() != 3)
 		return __LINE__;
-	if (memcmp(Receiver.m_Data.GetPtr(), "CDE", 3) != 0)
+	if (std::memcmp(Receiver.m_Data.GetPtr(), "CDE", 3) != 0)
 		return __LINE__;
 
 	return 0;
@@ -622,7 +623,7 @@ static int FUnitTest_FStreamer_WorkerDispatch()
 		F_CRITICAL_SECTION_SCOPE(Receiver.m_Mutex);
 		if (Receiver.m_Data.GetNum() != int(ContentLen))
 			return __LINE__;
-		if (memcmp(Receiver.m_Data.GetPtr(), pContent, size_t(ContentLen)) != 0)
+		if (std::memcmp(Receiver.m_Data.GetPtr(), pContent, size_t(ContentLen)) != 0)
 			return __LINE__;
 	}
 

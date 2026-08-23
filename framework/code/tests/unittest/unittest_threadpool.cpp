@@ -404,12 +404,6 @@ static int FUnitTest_FThreadPool()
 
 		FJobGraph Graph;
 
-		//     Job1
-		//    /    \
-		//  Job2  Job3
-		//    \    /
-		//     Job4
-
 		const auto h1 = Graph.AddLambda("Job1", [&]() {
 			FPlatform::ThreadSleep(FDuration::FromMilliseconds(1.0));
 			Mutex.Lock();
@@ -483,12 +477,6 @@ static int FUnitTest_FThreadPool()
 		FJobGraph Graph;
 
 		// Create a diamond graph where each node spawns local parallel jobs
-		//     Job1 (spawns 5 local jobs)
-		//    /    \
-		//  Job2    Job3 (each spawns 5 local jobs)
-		//    \    /
-		//     Job4 (spawns 5 local jobs, waits for all)
-
 		const auto h1 = Graph.AddLambda("Job1", [&]() {
 			GraphJobCounter.fetch_add(1);
 
