@@ -1,5 +1,5 @@
 //
-// Copyright (C) 2013 LunarG, Inc.
+// Copyright 2026 Google LLC
 //
 // All rights reserved.
 //
@@ -32,63 +32,32 @@
 // ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 // POSSIBILITY OF SUCH DAMAGE.
 //
-#ifndef WORKLIST_H_INCLUDED
-#define WORKLIST_H_INCLUDED
 
-#include <list>
-#include <mutex>
-#include <string>
+#ifndef GLSLANG_INCLUDE_DEFER_H
+#define GLSLANG_INCLUDE_DEFER_H
+
+#include <utility>
 
 namespace glslang {
 
-    class TWorkItem {
-    public:
-        TWorkItem() { }
-        explicit TWorkItem(const std::string& s) :
-            name(s) { }
-        std::string name;
-        std::string results;
-        std::string resultsIndex;
-    };
+// An object that, when destroyed, executes a given function.
+// Use this to perform work along all exit paths from a function.
+template <typename F>
+class Defer {
+ public:
+  explicit Defer(F&& f) : f_(std::move(f)) { }
+  Defer(Defer&&) = default;
+  ~Defer() { f_(); } // Run the given function.
+ private:
+  Defer(const Defer&) = delete;
+  Defer& operator=(const Defer&) = delete;
+  F f_;
+};
 
-    class TWorklist {
-    public:
-        TWorklist() { }
-        virtual ~TWorklist() { }
+// Template argument deduction guide for Defer.
+template <typename T>
+Defer(T) -> Defer<T>;
 
-        void add(TWorkItem* item)
-        {
-            std::lock_guard<std::mutex> guard(mutex);
-            worklist.push_back(item);
-        }
+} // namespace glslang
 
-        bool remove(TWorkItem*& item)
-        {
-            std::lock_guard<std::mutex> guard(mutex);
-
-            if (worklist.empty())
-                return false;
-            item = worklist.front();
-            worklist.pop_front();
-
-            return true;
-        }
-
-        int size()
-        {
-            return (int)worklist.size();
-        }
-
-        bool empty()
-        {
-            return worklist.empty();
-        }
-
-    protected:
-        std::mutex mutex;
-        std::list<TWorkItem*> worklist;
-    };
-
-} // end namespace glslang
-
-#endif // WORKLIST_H_INCLUDED
+#endif

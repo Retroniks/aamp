@@ -1,4 +1,4 @@
-local build_glslang = family == "windows"
+local build_glslang = true
 
 function Unit:Patch(settings, target, config)
 	if build_glslang then
@@ -24,11 +24,15 @@ end
 
 function Unit:Build(settings)
 	if build_glslang then
+		local osdependent = "Unix"
+		if family == "windows" then
+			osdependent = "Windows"
+		end
+
 		local src = CollectRecursive(
-			PathJoin(self.path, "src/glslang/CInterface/*.cpp"),
 			PathJoin(self.path, "src/glslang/GenericCodeGen/*.cpp"),
 			PathJoin(self.path, "src/glslang/MachineIndependent/*.cpp"),
-			PathJoin(self.path, "src/glslang/OSDependent/Windows/*.cpp"),
+			PathJoin(self.path, "src/glslang/OSDependent/" .. osdependent .. "/*.cpp"),
 			PathJoin(self.path, "src/glslang/ResourceLimits/*.cpp"),
 			PathJoin(self.path, "src/SPIRV/*.cpp")
 		)
