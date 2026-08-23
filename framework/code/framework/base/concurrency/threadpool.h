@@ -29,6 +29,8 @@ enum class FJobPriority
 using FJobHandle = FHandle<int32, -1>;
 using FJobNodeHandle = FHandle<int32, -1>;
 
+class FThreadPool;
+
 // ----------------------------------------------------------------
 // Class:		FJob
 // Description:	N/A
