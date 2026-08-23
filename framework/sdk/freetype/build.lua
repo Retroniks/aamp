@@ -1,9 +1,8 @@
 local build_freetype = family == "windows"
 
 function Unit:Patch(settings, target, config)
-	self:DefaultPatch(settings, target, config)
-
 	if build_freetype then
+		self:DefaultPatch(settings, target, config)
 		settings.cc.includes:Add(PathJoin(self.path, "include"))
 	elseif platform == "freebsd" then
 		settings.cc.includes:Add("/usr/local/include/freetype2")
