@@ -19,6 +19,8 @@ local function DisableWarnings(settings)
 		settings.cc.flags:Add("-Wno-switch")							-- disable "enumeration value not handled in switch"
 		settings.cc.flags:Add("-Wno-sign-compare")						-- disable "comparison of integer expressions of different signedness"
 		settings.cc.flags:Add("-Wno-parentheses")						-- disable "suggest parentheses around '&&' within '||'"
+		settings.cc.flags:Add("-Wno-array-bounds")						-- disable false positive in constexpr XXH3 dispatch
+		settings.cc.flags:Add("-Wno-maybe-uninitialized")				-- disable false positive in constexpr FHashKey literals
 		settings.link.flags:Add("-Wno-free-nonheap-object")				-- disable "‘free’ called on unallocated object" (looks like a false positive with GCC 15.1.1 and LTO in ArchLinux 2025-07-06)
 	end
 end
