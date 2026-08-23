@@ -21,7 +21,7 @@ Unit:Using("../../../sdk/freetype")
 Unit:Using("../../../sdk/miniaudio")
 Unit:Using("../../../sdk/miniz")
 Unit:Using("../../../sdk/portaudio")
-Unit:Using("../../../sdk/sdl3")
+Unit:Using("../../../sdk/SDL3")
 Unit:Using("../../../sdk/stb_image")
 Unit:Using("../../../sdk/tlsf")
 
