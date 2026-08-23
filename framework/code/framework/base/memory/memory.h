@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <cstddef>
 #include <new>
 #include <framework/base/base.h>
 
