@@ -8,7 +8,7 @@ pushd .workspace || exit /b 1
 set _bam_error=%errorlevel%
 
 popd
-if not "%_bam_error%"=="0" exit /b %_bam_error%
+if "%_bam_error%"=="0" exit /b 0
 
-timeout /t 5 >nul 2>nul
-exit /b 0
+timeout /t 10 >nul 2>nul
+exit /b %_bam_error%
