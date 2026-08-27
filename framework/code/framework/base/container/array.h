@@ -141,7 +141,7 @@ public:
 private:
 	void QuickSort(int i0, int i1, bool (*pfnCompare)(const T&, const T&, void*), void* pContext);
 
-	void InternalExpand(uint n);
+	void InternalExpand(uint n, bool bRoundCapacity);
 	void InternalShrink(uint n);
 	void InternalAllocate(uint Capacity, bool bAllowShrink = false);
 	void InternalDeallocate();
@@ -272,7 +272,7 @@ void FArray<T, TMemAlignment>::SetUserMemory(void* pMem, uint nBytes, bool bAllo
 template <typename T, uint TMemAlignment>
 void FArray<T, TMemAlignment>::InsertAt(int iIndex, const T& Value)
 {
-	InternalExpand(1);
+	InternalExpand(1, true);
 	F_ASSERT(IsValidIndex(iIndex));
 
 	if (m_Num == 1)
@@ -304,7 +304,7 @@ void FArray<T, TMemAlignment>::InsertAt(int iIndex, const T& Value)
 template <typename T, uint TMemAlignment>
 void FArray<T, TMemAlignment>::InsertAt(int iIndex, T&& Value)
 {
-	InternalExpand(1);
+	InternalExpand(1, true);
 	F_ASSERT(IsValidIndex(iIndex));
 
 	if (m_Num == 1)
@@ -336,7 +336,7 @@ void FArray<T, TMemAlignment>::InsertAt(int iIndex, T&& Value)
 template <typename T, uint TMemAlignment>
 F_INLINE void FArray<T, TMemAlignment>::Append(const T* pValues, uint Length)
 {
-	InternalExpand(Length);
+	InternalExpand(Length, true);
 	CopyConstructRange(m_pData, m_Num - Length, m_Num, pValues);
 }
 
@@ -379,7 +379,7 @@ F_INLINE int FArray<T, TMemAlignment>::PushBack(const T& Value)
 template <typename T, uint TMemAlignment>
 F_INLINE int FArray<T, TMemAlignment>::PushBack(T&& Value)
 {
-	InternalExpand(1);
+	InternalExpand(1, true);
 	MoveConstruct(m_pData[m_Num - 1], Value);
 	return m_Num - 1;
 }
@@ -520,9 +520,15 @@ void FArray<T, TMemAlignment>::SetNum(int Num, const T& DefaultValue)
 	F_ASSERT(Num >= 0);
 
 	if (uint(Num) > m_Num)
-		Expand(uint(Num) - m_Num, DefaultValue);
+	{
+		const uint NewNum = uint(Num) - m_Num;
+		InternalExpand(NewNum, false);
+		CopyConstructRange(m_pData, m_Num - NewNum, m_Num, DefaultValue);
+	}
 	else if (uint(Num) < m_Num)
+	{
 		Shrink(m_Num - uint(Num));
+	}
 }
 
 // ----------------------------------------------------------------
@@ -533,7 +539,7 @@ template <typename T, uint TMemAlignment>
 F_INLINE void FArray<T, TMemAlignment>::Expand(int n, const T& DefaultValue)
 {
 	F_ASSERT(n > 0);
-	InternalExpand(n);
+	InternalExpand(n, true);
 	CopyConstructRange(m_pData, m_Num - n, m_Num, DefaultValue);
 }
 
@@ -826,12 +832,12 @@ void FArray<T, TMemAlignment>::QuickSort(int i0, int i1, bool (*pfnLessThan)(con
 // Description:	N/A
 // ----------------------------------------------------------------
 template <typename T, uint TMemAlignment>
-F_INLINE void FArray<T, TMemAlignment>::InternalExpand(uint n)
+F_INLINE void FArray<T, TMemAlignment>::InternalExpand(uint n, bool bRoundCapacity)
 {
 	const uint NewNum = m_Num + n;
 	if (NewNum > m_Capacity)
 	{
-		const uint NewCapacity = FMax(8u, FMath::CeilPowerOfTwo(NewNum));
+		const uint NewCapacity = bRoundCapacity ? FMax(8u, FMath::CeilPowerOfTwo(NewNum)) : NewNum;
 		InternalAllocate(NewCapacity);
 	}
 
