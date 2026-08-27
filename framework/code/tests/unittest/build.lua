@@ -1,6 +1,7 @@
 Unit:Using("../../framework/consoleapp")
 Unit:Using("../../framework/base")
 Unit:Using("../../framework/graphics/raster")
+Unit:Using("../../framework/graphics/spatial")
 Unit:Using("../../framework/driver/net_socket")
 Unit:Using("../../framework/ui")
 Unit:Using("../../../sdk/miniz")
