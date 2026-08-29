@@ -370,6 +370,17 @@ bool FBoundBox::OverlapsSphere(const FSphere& Sphere) const
 }
 
 // ----------------------------------------------------------------
+// Function:	EnclosesBoundBox
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FBoundBox::EnclosesBoundBox(const FBoundBox& BoundBox) const
+{
+	return	m_Min.x <= BoundBox.m_Min.x && m_Max.x >= BoundBox.m_Max.x &&
+			m_Min.y <= BoundBox.m_Min.y && m_Max.y >= BoundBox.m_Max.y &&
+			m_Min.z <= BoundBox.m_Min.z && m_Max.z >= BoundBox.m_Max.z;
+}
+
+// ----------------------------------------------------------------
 // Function:	GetCorners
 // Description:	N/A
 // ----------------------------------------------------------------
