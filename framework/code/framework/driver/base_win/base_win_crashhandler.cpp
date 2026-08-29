@@ -9,6 +9,7 @@
 #include <atomic>
 #include <cstdlib>
 #include <framework/base/log/log.h>
+#include <framework/base/platform/platform.h>
 
 #include "windows_h_pre.h"
 #include <Windows.h>
@@ -147,6 +148,10 @@ static LONG WINAPI UnhandledExceptionCallback(EXCEPTION_POINTERS* pExceptionInfo
 // ----------------------------------------------------------------
 static LONG WINAPI VectoredExceptionCallback(EXCEPTION_POINTERS* pExceptionInfo)
 {
+	// Tested per exception so that attaching to a running process leaves the crash for the debugger
+	if (FPlatform::IsDebuggerPresent())
+		return EXCEPTION_CONTINUE_SEARCH;
+
 	if (pExceptionInfo->ExceptionRecord->ExceptionCode == EXCEPTION_ACCESS_VIOLATION)
 		TryWriteMiniDump(pExceptionInfo);
 

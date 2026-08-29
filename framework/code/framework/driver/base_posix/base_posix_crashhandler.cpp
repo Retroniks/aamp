@@ -10,6 +10,7 @@
 #include <execinfo.h>
 #include <sys/signal.h>
 #include <framework/base/log/log.h>
+#include <framework/base/platform/platform.h>
 
 static constexpr int MAX_FRAMES = 32;
 
@@ -21,6 +22,10 @@ static void CrashSignalHandler(int Signal)
 {
 	// Reset to default handler to avoid recursion if abort() re-raises
 	signal(Signal, SIG_DFL);
+
+	// Returning re-raises against the default handler just restored, leaving the signal to the debugger
+	if (FPlatform::IsDebuggerPresent())
+		return;
 
 	const char* pSignalName = nullptr;
 	switch (Signal)
