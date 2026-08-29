@@ -276,8 +276,7 @@ template <typename TKey, typename TValue>
 const TValue& FFlatMap<TKey, TValue>::operator [] (const TKey& Key) const
 {
 	uint iIndex = 0;
-	F_UNUSED const bool bFound = m_Array.BinarySearch(LKeyValuePair(Key), &iIndex);
-	F_ASSERT(bFound && "Key not found in map");
+	F_VERIFY_MSG(m_Array.BinarySearch(LKeyValuePair(Key), &iIndex), "Key not found in map");
 	return m_Array[iIndex].m_Value;
 }
 
