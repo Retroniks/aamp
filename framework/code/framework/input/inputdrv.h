@@ -318,7 +318,7 @@ public:
 	fp32 GetValue(FInputScanCode ScanCode, int iDevice = 0) const;
 	// Returns the mouse cursor position
 	ivec2 GetMousePosition(int iDevice = 0) const;
-	// Returns the mouse cursor movement
+	// Returns mouse movement accumulated during the current input frame
 	vec2 GetMouseMovement(int iDevice = 0) const;
 
 	// Add an event to the queue
@@ -359,6 +359,7 @@ private:
 	uint32 m_ScanCodeFrame[F_INPUT_MAX_SCANCODES][F_INPUT_MAX_DEVICES];
 	fp32 m_ScanCodeValue[F_INPUT_MAX_SCANCODES][F_INPUT_MAX_DEVICES];
 	uint8 m_ScanCodeState[F_INPUT_MAX_SCANCODES][F_INPUT_MAX_DEVICES];
+	vec2 m_MouseMovement[F_INPUT_MAX_DEVICES];
 };
 
 // ----------------------------------------------------------------

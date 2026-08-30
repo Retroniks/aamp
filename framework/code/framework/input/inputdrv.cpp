@@ -155,6 +155,7 @@ FInputState::FInputState()
 	FMemory::Zero(m_ScanCodeFrame);
 	FMemory::Zero(m_ScanCodeState);
 	FMemory::Zero(m_ScanCodeValue);
+	FMemory::Zero(m_MouseMovement);
 
 	m_Frame = 0;
 }
@@ -173,6 +174,8 @@ FInputState::~FInputState()
 // ----------------------------------------------------------------
 void FInputState::Tick(const FStepInfo& StepInfo)
 {
+	FMemory::Zero(m_MouseMovement);
+
 	m_Frame++;
 
 	RepeatUpdate(StepInfo);
@@ -249,10 +252,7 @@ ivec2 FInputState::GetMousePosition(int iDevice) const
 // ----------------------------------------------------------------
 vec2 FInputState::GetMouseMovement(int iDevice) const
 {
-	const auto x = m_ScanCodeValue[F_INPUT_MOUSE_REL_X_POS][iDevice] - m_ScanCodeValue[F_INPUT_MOUSE_REL_X_NEG][iDevice];
-	const auto y = m_ScanCodeValue[F_INPUT_MOUSE_REL_Y_POS][iDevice] - m_ScanCodeValue[F_INPUT_MOUSE_REL_Y_NEG][iDevice];
-
-	return vec2(x, y);
+	return m_MouseMovement[iDevice];
 }
 
 // ----------------------------------------------------------------
@@ -355,6 +355,8 @@ void FInputState::UpdateAnalogScanCode(int iDevice, int hWindow, FInputScanCode 
 // ----------------------------------------------------------------
 void FInputState::UpdateMouse(int iDevice, int hWindow, const vec2& Position, const vec2& Movement)
 {
+	m_MouseMovement[iDevice] += Movement;
+
 	UpdateAnalogScanCode(iDevice, hWindow, F_INPUT_MOUSE_ABS_X, Position.x);
 	UpdateAnalogScanCode(iDevice, hWindow, F_INPUT_MOUSE_ABS_Y, Position.y);
 
