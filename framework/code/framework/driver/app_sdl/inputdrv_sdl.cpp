@@ -96,6 +96,33 @@ static int TranslateSDLScanCode(SDL_Scancode Scancode)
 }
 
 // ----------------------------------------------------------------
+// Function:	TranslateSDLGamepadButton
+// Description:	N/A
+// ----------------------------------------------------------------
+static int TranslateSDLGamepadButton(uint8 Button)
+{
+	switch (Button)
+	{
+		case SDL_GAMEPAD_BUTTON_SOUTH:			return F_INPUT_GAMEPAD_A;
+		case SDL_GAMEPAD_BUTTON_EAST:			return F_INPUT_GAMEPAD_B;
+		case SDL_GAMEPAD_BUTTON_WEST:			return F_INPUT_GAMEPAD_X;
+		case SDL_GAMEPAD_BUTTON_NORTH:			return F_INPUT_GAMEPAD_Y;
+		case SDL_GAMEPAD_BUTTON_BACK:			return F_INPUT_GAMEPAD_BACK;
+		case SDL_GAMEPAD_BUTTON_GUIDE:			return F_INPUT_GAMEPAD_GUIDE;
+		case SDL_GAMEPAD_BUTTON_START:			return F_INPUT_GAMEPAD_START;
+		case SDL_GAMEPAD_BUTTON_LEFT_STICK:		return F_INPUT_GAMEPAD_LSTICK;
+		case SDL_GAMEPAD_BUTTON_RIGHT_STICK:	return F_INPUT_GAMEPAD_RSTICK;
+		case SDL_GAMEPAD_BUTTON_LEFT_SHOULDER:	return F_INPUT_GAMEPAD_LSHOULDER;
+		case SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER:	return F_INPUT_GAMEPAD_RSHOULDER;
+		case SDL_GAMEPAD_BUTTON_DPAD_UP:		return F_INPUT_GAMEPAD_DPAD_UP;
+		case SDL_GAMEPAD_BUTTON_DPAD_DOWN:		return F_INPUT_GAMEPAD_DPAD_DOWN;
+		case SDL_GAMEPAD_BUTTON_DPAD_LEFT:		return F_INPUT_GAMEPAD_DPAD_LEFT;
+		case SDL_GAMEPAD_BUTTON_DPAD_RIGHT:		return F_INPUT_GAMEPAD_DPAD_RIGHT;
+		default:								return -1;
+	}
+}
+
+// ----------------------------------------------------------------
 // Function:	Install
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -123,6 +150,15 @@ bool FInputDriver_SDL::Install(uint Flags)
 // ----------------------------------------------------------------
 void FInputDriver_SDL::Uninstall()
 {
+	for (int i = 0; i < F_INPUT_MAX_DEVICES; i++)
+	{
+		if (m_aGamepads[i].m_pGamepad != nullptr)
+		{
+			SDL_CloseGamepad(m_aGamepads[i].m_pGamepad);
+			m_aGamepads[i] = LGamepad();
+		}
+	}
+
 	if (m_SDLSubSystems)
 	{
 		SDL_QuitSubSystem(m_SDLSubSystems);
@@ -154,6 +190,16 @@ void FInputDriver_SDL::HideSystemMouseCursor()
 // ----------------------------------------------------------------
 void FInputDriver_SDL::OnSystemUpdate(const FStepInfo& StepInfo)
 {
+	// SDL stops delivering gamepad events in the background, so clear the state or a held stick stays deflected
+	if (SDL_GetKeyboardFocus() == nullptr)
+	{
+		for (int i = 0; i < F_INPUT_MAX_DEVICES; i++)
+		{
+			if (m_aGamepads[i].m_pGamepad != nullptr)
+				ClearGamepadState(i);
+		}
+	}
+
 	m_State->Tick(StepInfo);
 }
 
@@ -221,7 +267,164 @@ bool FInputDriver_SDL::HandleSDLEvent(const SDL_Event& Event)
 
 			return true;
 		}
+		case SDL_EVENT_GAMEPAD_ADDED:
+			AddGamepad(Event.gdevice.which);
+			return true;
+		case SDL_EVENT_GAMEPAD_REMOVED:
+			RemoveGamepad(Event.gdevice.which);
+			return true;
+		case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
+		case SDL_EVENT_GAMEPAD_BUTTON_UP:
+		{
+			const int iDevice = FindGamepadSlot(Event.gbutton.which);
+			const int ScanCode = TranslateSDLGamepadButton(Event.gbutton.button);
+
+			if (iDevice != -1 && ScanCode != -1)
+				m_State->UpdateScanCode(iDevice, 0, FInputScanCode(ScanCode), Event.gbutton.down ? 1.0f : 0.0f);
+
+			return true;
+		}
+		case SDL_EVENT_GAMEPAD_AXIS_MOTION:
+		{
+			const int iDevice = FindGamepadSlot(Event.gaxis.which);
+			if (iDevice == -1)
+				return true;
+
+			// SDL reports the full signed range for sticks and the positive half for triggers
+			const fp32 Value = FMax(fp32(Event.gaxis.value) / 32767.0f, -1.0f);
+
+			switch (Event.gaxis.axis)
+			{
+				case SDL_GAMEPAD_AXIS_LEFTX:
+					UpdateGamepadAxis(iDevice, F_INPUT_GAMEPAD_LEFTX_POS, F_INPUT_GAMEPAD_LEFTX_NEG, Value);
+					break;
+				case SDL_GAMEPAD_AXIS_LEFTY:
+					UpdateGamepadAxis(iDevice, F_INPUT_GAMEPAD_LEFTY_POS, F_INPUT_GAMEPAD_LEFTY_NEG, Value);
+					break;
+				case SDL_GAMEPAD_AXIS_RIGHTX:
+					UpdateGamepadAxis(iDevice, F_INPUT_GAMEPAD_RIGHTX_POS, F_INPUT_GAMEPAD_RIGHTX_NEG, Value);
+					break;
+				case SDL_GAMEPAD_AXIS_RIGHTY:
+					UpdateGamepadAxis(iDevice, F_INPUT_GAMEPAD_RIGHTY_POS, F_INPUT_GAMEPAD_RIGHTY_NEG, Value);
+					break;
+				case SDL_GAMEPAD_AXIS_LEFT_TRIGGER:
+					m_State->UpdateAnalogScanCode(iDevice, 0, F_INPUT_GAMEPAD_LTRIGGER, Value);
+					break;
+				case SDL_GAMEPAD_AXIS_RIGHT_TRIGGER:
+					m_State->UpdateAnalogScanCode(iDevice, 0, F_INPUT_GAMEPAD_RTRIGGER, Value);
+					break;
+			}
+
+			return true;
+		}
 	}
 
 	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	AddGamepad
+// Description:	N/A
+// ----------------------------------------------------------------
+void FInputDriver_SDL::AddGamepad(uint32 InstanceId)
+{
+	if (FindGamepadSlot(InstanceId) != -1)
+		return;
+
+	for (int i = 0; i < F_INPUT_MAX_DEVICES; i++)
+	{
+		if (m_aGamepads[i].m_pGamepad != nullptr)
+			continue;
+
+		// SDL only sends events for a gamepad once it is opened
+		SDL_Gamepad* pGamepad = SDL_OpenGamepad(InstanceId);
+		if (pGamepad == nullptr)
+		{
+			FLog::Warning("[FInputDriver_SDL] SDL_OpenGamepad(%u) failed with error message '%s'", InstanceId, SDL_GetError());
+			return;
+		}
+
+		m_aGamepads[i].m_pGamepad = pGamepad;
+		m_aGamepads[i].m_InstanceId = InstanceId;
+
+		FLog::Info("[FInputDriver_SDL] Gamepad '%s' connected on device %d", SDL_GetGamepadName(pGamepad), i);
+
+		return;
+	}
+
+	FLog::Warning("[FInputDriver_SDL] Ignoring gamepad %u, all %d device slots are in use", InstanceId, F_INPUT_MAX_DEVICES);
+}
+
+// ----------------------------------------------------------------
+// Function:	RemoveGamepad
+// Description:	N/A
+// ----------------------------------------------------------------
+void FInputDriver_SDL::RemoveGamepad(uint32 InstanceId)
+{
+	const int iDevice = FindGamepadSlot(InstanceId);
+	if (iDevice == -1)
+		return;
+
+	SDL_CloseGamepad(m_aGamepads[iDevice].m_pGamepad);
+	m_aGamepads[iDevice] = LGamepad();
+
+	// Clear the state so a pad unplugged while deflected cannot leave an axis or button stuck down
+	ClearGamepadState(iDevice);
+
+	FLog::Info("[FInputDriver_SDL] Gamepad disconnected on device %d", iDevice);
+
+	// A slot just freed, so pick up any pad that was ignored when the slots were full
+	ScanGamepads();
+}
+
+// ----------------------------------------------------------------
+// Function:	ScanGamepads
+// Description:	N/A
+// ----------------------------------------------------------------
+void FInputDriver_SDL::ScanGamepads()
+{
+	int nGamepads = 0;
+	SDL_JoystickID* pInstanceIds = SDL_GetGamepads(&nGamepads);
+	if (pInstanceIds == nullptr)
+		return;
+
+	for (int i = 0; i < nGamepads; i++)
+		AddGamepad(pInstanceIds[i]);
+
+	SDL_free(pInstanceIds);
+}
+
+// ----------------------------------------------------------------
+// Function:	ClearGamepadState
+// Description:	N/A
+// ----------------------------------------------------------------
+void FInputDriver_SDL::ClearGamepadState(int iDevice)
+{
+	for (int ScanCode = F_INPUT_SCANCODE_GAMEPAD_START; ScanCode < F_INPUT_SCANCODE_GAMEPAD_START + F_INPUT_SCANCODE_GAMEPAD_NUM; ScanCode++)
+		m_State->UpdateScanCode(iDevice, 0, FInputScanCode(ScanCode), 0.0f);
+}
+
+// ----------------------------------------------------------------
+// Function:	FindGamepadSlot
+// Description:	N/A
+// ----------------------------------------------------------------
+int FInputDriver_SDL::FindGamepadSlot(uint32 InstanceId) const
+{
+	for (int i = 0; i < F_INPUT_MAX_DEVICES; i++)
+	{
+		if (m_aGamepads[i].m_pGamepad != nullptr && m_aGamepads[i].m_InstanceId == InstanceId)
+			return i;
+	}
+
+	return -1;
+}
+
+// ----------------------------------------------------------------
+// Function:	UpdateGamepadAxis
+// Description:	Split a signed axis into its positive and negative scan codes
+// ----------------------------------------------------------------
+void FInputDriver_SDL::UpdateGamepadAxis(int iDevice, FInputScanCode Positive, FInputScanCode Negative, fp32 Value)
+{
+	m_State->UpdateAnalogScanCode(iDevice, 0, Positive, Value > 0.0f ? Value : 0.0f);
+	m_State->UpdateAnalogScanCode(iDevice, 0, Negative, Value < 0.0f ? -Value : 0.0f);
 }
