@@ -49,7 +49,7 @@ local function GenerateZedTasks(root_path, zed_path, project)
 			file:WriteBeginBlock('{')
 			file:Write('"label": "%s|%s"', config.name, target.name)
 			file:Write('"command": "%s"', bam_pathname)
-			file:Write('"args": ["-r sc", "-s %s", "config=%s", "target=%s", "unit=%s", "option=%s"]', script_pathname, config.name, target.name, unit_name, enabled_options)
+			file:Write('"args": ["-r", "sc", "-s", "%s", "config=%s", "target=%s", "unit=%s", "option=%s"]', script_pathname, config.name, target.name, unit_name, enabled_options)
 			file:Write('"cwd": "$ZED_WORKTREE_ROOT"')
 			file:WriteEndBlock('}')
 		end
@@ -60,12 +60,25 @@ local function GenerateZedTasks(root_path, zed_path, project)
 end
 
 -- -----------------------------------------------------------------
+-- Function:	GetZedWorktreePath
+-- Description:	Convert a path to a Zed worktree-relative path
+-- -----------------------------------------------------------------
+local function GetZedWorktreePath(root_path, path)
+	local relative_path = PathUtil.GetRelative(root_path, path)
+	if relative_path == "" then
+		return "$ZED_WORKTREE_ROOT"
+	end
+
+	return "$ZED_WORKTREE_ROOT/" .. relative_path
+end
+
+-- -----------------------------------------------------------------
 -- Function:	GenerateZedDebug
 -- Description: Writes debug.json
 -- -----------------------------------------------------------------
 local function GenerateZedDebug(root_path, zed_path, project)
 	local file = TextWriter:Open(PathJoin(zed_path, "debug.json"))
-	local working_directory = project.target_unit:GetWorkingDirectory()
+	local working_directory = GetZedWorktreePath(root_path, project.target_unit:GetWorkingDirectory())
 
 	print("- writing file: " .. file.filename)
 
@@ -79,7 +92,7 @@ local function GenerateZedDebug(root_path, zed_path, project)
 		for _,tid in ipairs(BuildSystem.target_names) do
 			local target = BuildSystem.targets[tid]
 			local build_info = build_infos[cid][tid]
-			local executable_pathname = PathUtil.ToAbsolute(PathJoin(root_path, build_info.executables[project.target_unit.path]))
+			local executable_pathname = GetZedWorktreePath(root_path, PathJoin(root_path, build_info.executables[project.target_unit.path]))
 
 			file:WriteBeginBlock('{')
 			file:Write('"label": "%s|%s"', config.name, target.name)
