@@ -30,6 +30,8 @@ public:
 	virtual void Hide() override;
 	// Set window opacity in [0,1], returns false if unsupported by the platform
 	virtual bool SetOpacity(float Opacity) override;
+	// Enable relative mouse mode, which hides the cursor, confines it to the window and restores its position on exit
+	virtual bool SetRelativeMouseMode(bool bEnabled) override;
 	// Reveal a window created concealed, call after the first frame is presented
 	virtual void Reveal() override;
 	// Set caption text
@@ -90,6 +92,7 @@ private:
 
 	ivec2 m_NormalPosition;
 	ivec2 m_NormalSize;
+	ivec2 m_RelativeMouseRestorePosition;
 	bool m_bTrackNormalGeometry;
 	bool m_bMouseFocus;
 	bool m_bKeyboardFocus;

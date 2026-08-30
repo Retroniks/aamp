@@ -222,6 +222,38 @@ bool FWindow_SDL::SetOpacity(float Opacity)
 }
 
 // ----------------------------------------------------------------
+// Function:	SetRelativeMouseMode
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FWindow_SDL::SetRelativeMouseMode(bool bEnabled)
+{
+	if (SDL_GetWindowRelativeMouseMode(m_pSDLWindow) == bEnabled)
+		return true;
+
+	if (bEnabled)
+	{
+		// Remember where the cursor was hidden so leaving the mode can put it back
+		float32 x = 0.0f;
+		float32 y = 0.0f;
+		SDL_GetMouseState(&x, &y);
+
+		m_RelativeMouseRestorePosition = ivec2(int(x), int(y));
+	}
+	else
+	{
+		// Warp while still in relative mode, where SDL emits no motion event for it
+		SDL_WarpMouseInWindow(m_pSDLWindow, float32(m_RelativeMouseRestorePosition.x), float32(m_RelativeMouseRestorePosition.y));
+	}
+
+	if (SDL_SetWindowRelativeMouseMode(m_pSDLWindow, bEnabled))
+		return true;
+
+	FLog::Warning("[SDLApp] SDL_SetWindowRelativeMouseMode(%d) failed with error message '%s'", int(bEnabled), SDL_GetError());
+
+	return false;
+}
+
+// ----------------------------------------------------------------
 // Function:	Reveal
 // Description:	Make a window that was created concealed visible, after the first frame is presented
 // ----------------------------------------------------------------

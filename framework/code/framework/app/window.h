@@ -123,6 +123,8 @@ public:
 	virtual void Hide() pure;
 	// Set window opacity in [0,1], returns false if unsupported by the platform
 	virtual bool SetOpacity(float Opacity) pure;
+	// Enable relative mouse mode, which hides the cursor, confines it to the window and restores its position on exit
+	virtual bool SetRelativeMouseMode(bool bEnabled) pure;
 	// Reveal a window created with m_bConcealUntilFirstPresent, call after the first frame is presented
 	virtual void Reveal() pure;
 	// Set caption text
