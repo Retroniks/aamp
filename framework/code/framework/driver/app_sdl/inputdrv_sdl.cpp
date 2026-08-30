@@ -10,6 +10,9 @@
 
 F_CLASS_REGISTER_EX(FInputDriver_SDL, "InputDrv");
 
+// SDL only reports a real mouse instance id in relative mode and SDL_TOUCH_MOUSEID for touch, so this driver maps all pointer input onto a single device slot
+static constexpr int MOUSE_DEVICE = 0;
+
 // ----------------------------------------------------------------
 // Function:	TranslateSDLScanCode
 // Description:	N/A
@@ -190,18 +193,18 @@ bool FInputDriver_SDL::HandleSDLEvent(const SDL_Event& Event)
 			return true;
 		}
 		case SDL_EVENT_MOUSE_MOTION:
-			m_State->UpdateMouse(Event.motion.which, Event.motion.windowID, vec2(Event.motion.x, Event.motion.y), vec2(Event.motion.xrel, Event.motion.yrel));
+			m_State->UpdateMouse(MOUSE_DEVICE, Event.motion.windowID, vec2(Event.motion.x, Event.motion.y), vec2(Event.motion.xrel, Event.motion.yrel));
 			return true;
 		case SDL_EVENT_MOUSE_WHEEL:
 			if (Event.wheel.y > 0)
 			{
-				m_State->UpdateScanCode(0, Event.wheel.windowID, F_INPUT_MOUSE_WHEEL_POS, Event.wheel.y, F_INPUT_FLAG_PRESS);
-				m_State->UpdateScanCode(0, Event.wheel.windowID, F_INPUT_MOUSE_WHEEL_POS, 0, F_INPUT_FLAG_RELEASE);
+				m_State->UpdateScanCode(MOUSE_DEVICE, Event.wheel.windowID, F_INPUT_MOUSE_WHEEL_POS, Event.wheel.y, F_INPUT_FLAG_PRESS);
+				m_State->UpdateScanCode(MOUSE_DEVICE, Event.wheel.windowID, F_INPUT_MOUSE_WHEEL_POS, 0, F_INPUT_FLAG_RELEASE);
 			}
 			else if (Event.wheel.y < 0)
 			{
-				m_State->UpdateScanCode(0, Event.wheel.windowID, F_INPUT_MOUSE_WHEEL_NEG, -Event.wheel.y, F_INPUT_FLAG_PRESS);
-				m_State->UpdateScanCode(0, Event.wheel.windowID, F_INPUT_MOUSE_WHEEL_NEG, 0, F_INPUT_FLAG_RELEASE);
+				m_State->UpdateScanCode(MOUSE_DEVICE, Event.wheel.windowID, F_INPUT_MOUSE_WHEEL_NEG, -Event.wheel.y, F_INPUT_FLAG_PRESS);
+				m_State->UpdateScanCode(MOUSE_DEVICE, Event.wheel.windowID, F_INPUT_MOUSE_WHEEL_NEG, 0, F_INPUT_FLAG_RELEASE);
 			}
 			return true;
 		case SDL_EVENT_MOUSE_BUTTON_DOWN:
@@ -214,7 +217,7 @@ bool FInputDriver_SDL::HandleSDLEvent(const SDL_Event& Event)
 
 			const fp32 Value = Event.type == SDL_EVENT_MOUSE_BUTTON_DOWN ? 1.0f : 0.0f;
 			const int ExtraEventFlags = (Event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && Event.button.clicks >= 2) ? F_INPUT_FLAG_DOUBLE_CLICK : 0;
-			m_State->UpdateScanCode(Event.button.which, Event.button.windowID, FInputScanCode(F_INPUT_MOUSE_0 + Button - 1), Value, 0, ExtraEventFlags);
+			m_State->UpdateScanCode(MOUSE_DEVICE, Event.button.windowID, FInputScanCode(F_INPUT_MOUSE_0 + Button - 1), Value, 0, ExtraEventFlags);
 
 			return true;
 		}

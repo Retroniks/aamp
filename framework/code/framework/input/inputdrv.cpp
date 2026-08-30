@@ -294,6 +294,8 @@ void FInputState::ClearEvents()
 // ----------------------------------------------------------------
 void FInputState::UpdateScanCode(int iDevice, int hWindow, FInputScanCode ScanCode, fp32 Value, int ForcePressOrRelease, int ExtraEventFlags)
 {
+	F_ASSERT(iDevice >= 0 && iDevice < F_INPUT_MAX_DEVICES);
+
 	const auto ValueOld = m_ScanCodeValue[ScanCode][iDevice];
 
 	if (Value == ValueOld && !ForcePressOrRelease)
@@ -339,6 +341,8 @@ void FInputState::UpdateScanCode(int iDevice, int hWindow, FInputScanCode ScanCo
 // ----------------------------------------------------------------
 void FInputState::UpdateAnalogScanCode(int iDevice, int hWindow, FInputScanCode ScanCode, fp32 Value)
 {
+	F_ASSERT(iDevice >= 0 && iDevice < F_INPUT_MAX_DEVICES);
+
 	if (Value == m_ScanCodeValue[ScanCode][iDevice])
 		return;
 
@@ -355,6 +359,8 @@ void FInputState::UpdateAnalogScanCode(int iDevice, int hWindow, FInputScanCode 
 // ----------------------------------------------------------------
 void FInputState::UpdateMouse(int iDevice, int hWindow, const vec2& Position, const vec2& Movement)
 {
+	F_ASSERT(iDevice >= 0 && iDevice < F_INPUT_MAX_DEVICES);
+
 	m_MouseMovement[iDevice] += Movement;
 
 	UpdateAnalogScanCode(iDevice, hWindow, F_INPUT_MOUSE_ABS_X, Position.x);
