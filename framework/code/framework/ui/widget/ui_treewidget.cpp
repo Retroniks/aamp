@@ -68,7 +68,7 @@ void FTreeWidgetState::SetExpanded(bool bExpanded, bool bAnimate)
 {
 	m_bExpanded = bExpanded;
 	if (bAnimate)
-		m_ChangedTimestamp = FPlatform::GetTime();
+		m_ChangedTimestamp = FPlatform::GetMonotonicTime();
 
 	Rearrange();
 }
@@ -355,7 +355,7 @@ fp32 FTreeWidget::GetAnimTime(const FStyleSheet* pStyleSheet) const
 {
 	const FStyle& Style = GetStyle(pStyleSheet);
 	const FDuration TimeSinceChange = m_State->GetTimeSinceStateChange();
-	return FMath::SinStep(0.0f, float32(Style.m_AnimDuration.ToSeconds()), float32(TimeSinceChange.ToSeconds()));
+	return FMath::SinStep(0.0f, float32(Style.m_AnimDuration.ToSecondsF64()), float32(TimeSinceChange.ToSecondsF64()));
 }
 
 // ----------------------------------------------------------------

@@ -89,11 +89,11 @@ void FButton::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCan
 	if (bDisabled == false)
 	{
 		const float32 HintFlashTime = 0.5f;
-		const FDuration FlashTime = FPlatform::GetTime() - m_FlashStartTime;
+		const FDuration FlashTime = FPlatform::GetMonotonicTime() - m_FlashStartTime;
 
-		if (FlashTime < FDuration::FromSeconds(HintFlashTime))
+		if (FlashTime < FDuration::FromSecondsF64(HintFlashTime))
 		{
-			const float32 NormalizedTime = float32(FlashTime.ToSeconds()) / HintFlashTime;
+			const float32 NormalizedTime = float32(FlashTime.ToSecondsF64()) / HintFlashTime;
 			const float32 HintAlpha = 1.0f - FMath::Sqrt(NormalizedTime);
 			const FColor32 Color(1.0f, 1.0f, 1.0f, HintAlpha);
 
@@ -229,7 +229,7 @@ void FButton::SetStatus(LStatus Status)
 // ----------------------------------------------------------------
 void FButton::BeginHintFlash()
 {
-	m_FlashStartTime = FPlatform::GetTime();
+	m_FlashStartTime = FPlatform::GetMonotonicTime();
 
 	Repaint();
 }

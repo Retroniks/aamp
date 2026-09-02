@@ -239,7 +239,7 @@ bool FUnitTestApplication::RunAll(int ExcludedFlags)
 	FLog::Print("\n======== %i passed, %i failed, %i skipped ========\n\n", nPassed, nFailed, nSkipped);
 
 	if (FPlatform::IsDebuggerPresent())
-		FPlatform::ThreadSleep(FDuration::FromSeconds(2.0));
+		FPlatform::ThreadSleep(FDuration::FromSecondsF64(2.0));
 
 	return nFailed == 0;
 }

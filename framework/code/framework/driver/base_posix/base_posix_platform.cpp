@@ -204,38 +204,6 @@ FProcessInfo FPlatform::GetProcessInfo()
 }
 
 // ----------------------------------------------------------------
-// Function:	GetLocalTime
-// Description:	N/A
-// ----------------------------------------------------------------
-void FPlatform::GetLocalTime(int& rHour, int& rMin, int& rSec)
-{
-	const time_t t = time(nullptr);
-
-	tm tinfo;
-	localtime_r(&t, &tinfo);
-
-	rHour = tinfo.tm_hour;
-	rMin = tinfo.tm_min;
-	rSec = tinfo.tm_sec;
-}
-
-// ----------------------------------------------------------------
-// Function:	GetLocalDate
-// Description:	N/A
-// ----------------------------------------------------------------
-void FPlatform::GetLocalDate(int& rYear, int& rMonth, int& rDay)
-{
-	const time_t t = time(nullptr);
-
-	tm tinfo;
-	localtime_r(&t, &tinfo);
-
-	rYear = tinfo.tm_year + 1900;
-	rMonth = tinfo.tm_mon + 1;
-	rDay = tinfo.tm_mday;
-}
-
-// ----------------------------------------------------------------
 // Function:	IsDebuggerPresent
 // Description:	N/A
 // ----------------------------------------------------------------

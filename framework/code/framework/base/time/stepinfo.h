@@ -68,7 +68,7 @@ inline void FStepInfo::Reset()
 inline void FStepInfo::Step()
 {
 	m_DeltaTime = m_FrameTimer.Restart();
-	m_DeltaTime64 = m_DeltaTime.ToSeconds();
+	m_DeltaTime64 = m_DeltaTime.ToSecondsF64();
 	m_DeltaTimeRcp64 = 1.0 / FMax(m_DeltaTime64, 1e-6);
 	m_Frame++;
 }

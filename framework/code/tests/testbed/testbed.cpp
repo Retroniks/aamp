@@ -562,7 +562,7 @@ public:
 	{
 		LSuperClass::Update(StepInfo);
 
-		m_Time = float32(StepInfo.GetElapsed().ToSeconds());
+		m_Time = float32(StepInfo.GetElapsed().ToSecondsF64());
 
 		// In stress-create mode wait for queued resources to become resident
 		if (m_bStressCreateMode)

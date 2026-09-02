@@ -613,30 +613,30 @@ static int FUnitTest_StringTools_Format()
 	{
 		if (FStringTools::FormatDurationAutomatic(FDuration()) != "0 milliseconds")
 			return __LINE__;
-		if (FStringTools::FormatDurationAutomatic(FDuration::FromMilliseconds(1)) != "1 milliseconds")
+		if (FStringTools::FormatDurationAutomatic(FDuration::FromMillisecondsI64(1)) != "1 milliseconds")
 			return __LINE__;
-		if (FStringTools::FormatDurationAutomatic(FDuration::FromMilliseconds(999)) != "999 milliseconds")
+		if (FStringTools::FormatDurationAutomatic(FDuration::FromMillisecondsI64(999)) != "999 milliseconds")
 			return __LINE__;
 
 		// Sub-millisecond values round to the nearest millisecond
-		if (FStringTools::FormatDurationAutomatic(FDuration::FromMicroseconds(1500)) != "2 milliseconds")
+		if (FStringTools::FormatDurationAutomatic(FDuration::FromMicrosecondsI64(1500)) != "2 milliseconds")
 			return __LINE__;
 
-		if (FStringTools::FormatDurationAutomatic(FDuration::FromSeconds(1.0)) != "1.00 seconds")
+		if (FStringTools::FormatDurationAutomatic(FDuration::FromSecondsF64(1.0)) != "1.00 seconds")
 			return __LINE__;
-		if (FStringTools::FormatDurationAutomatic(FDuration::FromMilliseconds(1500)) != "1.50 seconds")
+		if (FStringTools::FormatDurationAutomatic(FDuration::FromMillisecondsI64(1500)) != "1.50 seconds")
 			return __LINE__;
-		if (FStringTools::FormatDurationAutomatic(FDuration::FromSeconds(59.99)) != "59.99 seconds")
-			return __LINE__;
-
-		if (FStringTools::FormatDurationAutomatic(FDuration::FromSeconds(60.0)) != "1 minutes 0 seconds")
-			return __LINE__;
-		if (FStringTools::FormatDurationAutomatic(FDuration::FromSeconds(3599.0)) != "59 minutes 59 seconds")
+		if (FStringTools::FormatDurationAutomatic(FDuration::FromSecondsF64(59.99)) != "59.99 seconds")
 			return __LINE__;
 
-		if (FStringTools::FormatDurationAutomatic(FDuration::FromSeconds(3600.0)) != "1 hours 0 minutes 0 seconds")
+		if (FStringTools::FormatDurationAutomatic(FDuration::FromSecondsF64(60.0)) != "1 minutes 0 seconds")
 			return __LINE__;
-		if (FStringTools::FormatDurationAutomatic(FDuration::FromSeconds(3661.0)) != "1 hours 1 minutes 1 seconds")
+		if (FStringTools::FormatDurationAutomatic(FDuration::FromSecondsF64(3599.0)) != "59 minutes 59 seconds")
+			return __LINE__;
+
+		if (FStringTools::FormatDurationAutomatic(FDuration::FromSecondsF64(3600.0)) != "1 hours 0 minutes 0 seconds")
+			return __LINE__;
+		if (FStringTools::FormatDurationAutomatic(FDuration::FromSecondsF64(3661.0)) != "1 hours 1 minutes 1 seconds")
 			return __LINE__;
 	}
 

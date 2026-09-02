@@ -13,7 +13,7 @@ inline constexpr int F_SDL_FRAMES_IN_FLIGHT = 1;
 
 // Queued GPU resource scheduling
 inline constexpr FGpuResourceManagerConfig F_SDL_RESOURCE_MANAGER_CONFIG = {
-	.m_MaxAdmissionTime = FDuration::FromMilliseconds(1.0),
+	.m_MaxAdmissionTime = FDuration::FromMillisecondsF64(1.0),
 	.m_MaxInFlightBytes = 64 * 1024 * 1024,
 	.m_MaxAdmissionCount = 64,
 	.m_QueueCompactCount = 64,
@@ -22,7 +22,7 @@ inline constexpr FGpuResourceManagerConfig F_SDL_RESOURCE_MANAGER_CONFIG = {
 
 // Deferred GPU resource deletion
 inline constexpr FGpuResourceDeleteConfig F_SDL_RESOURCE_DELETE_CONFIG = {
-	.m_MaxDeleteTime = FDuration::FromMilliseconds(1.0),
+	.m_MaxDeleteTime = FDuration::FromMillisecondsF64(1.0),
 	.m_MaxDeleteCount = 64
 };
 

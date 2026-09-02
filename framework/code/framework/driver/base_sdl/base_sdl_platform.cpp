@@ -4,8 +4,6 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
-#include <thread>
-#include <chrono>
 #include <SDL3/SDL.h>
 #include <framework/base/system/system.h>
 #include <framework/base/container/path.h>
@@ -59,16 +57,9 @@ void FPlatform::Finalize()
 // ----------------------------------------------------------------
 void FPlatform::ThreadSleep(FDuration Duration)
 {
-	SDL_DelayNS(Uint64(Duration.ToNanoseconds()));
-}
-
-// ----------------------------------------------------------------
-// Function:	ThreadYield
-// Description:	N/A
-// ----------------------------------------------------------------
-void FPlatform::ThreadYield()
-{
-	std::this_thread::yield();
+	// A negative duration must not be cast to unsigned, which would sleep for centuries
+	if (!Duration.IsNegative())
+		SDL_DelayNS(Uint64(Duration.ToNanosecondsI64()));
 }
 
 // ----------------------------------------------------------------
@@ -86,7 +77,7 @@ FThreadId FPlatform::GetCallingThreadId()
 // ----------------------------------------------------------------
 uint64 FPlatform::GetPerformanceCounter()
 {
-	return std::chrono::high_resolution_clock::now().time_since_epoch().count();
+	return uint64(SDL_GetPerformanceCounter());
 }
 
 // ----------------------------------------------------------------
@@ -95,16 +86,32 @@ uint64 FPlatform::GetPerformanceCounter()
 // ----------------------------------------------------------------
 uint64 FPlatform::GetPerformanceFrequency()
 {
-	return 1000000000ULL;
+	return uint64(SDL_GetPerformanceFrequency());
 }
 
 // ----------------------------------------------------------------
-// Function:	GetTime
+// Function:	GetLocalDateAndTime
 // Description:	N/A
 // ----------------------------------------------------------------
-FTime FPlatform::GetTime()
+bool FPlatform::GetLocalDateAndTime(FDate& rDate, FTimeOfDay& rTimeOfDay)
 {
-	return FTime::FromNanoseconds(int64(GetPerformanceCounter()));
+	// A single sample feeds one conversion, so the date and the time of day cannot disagree
+	SDL_Time Ticks;
+	if (!SDL_GetCurrentTime(&Ticks))
+		return false;
+
+	SDL_DateTime DateTime;
+	if (!SDL_TimeToDateTime(Ticks, &DateTime, true))
+		return false;
+
+	// Second is documented as 0-60 and can be 60 during a leap second, which a time of day does not represent
+	const int32 Second = FMin(int32(DateTime.second), 59);
+	const int32 Millisecond = int32(DateTime.nanosecond / 1000000);
+
+	rDate = FDate::FromComponents(int32(DateTime.year), int32(DateTime.month), int32(DateTime.day));
+	rTimeOfDay = FTimeOfDay::FromComponents(int32(DateTime.hour), int32(DateTime.minute), Second, Millisecond);
+
+	return true;
 }
 
 // ----------------------------------------------------------------

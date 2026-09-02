@@ -390,7 +390,7 @@ bool FUserInterface::FireWidgetEvent(FWidgetEvent::LDelegate& Delegate, const FS
 	bool bReturnValue = Delegate(this, Event);
 
 #ifdef F_ENABLE_STRINGHASH_DEBUG
-	const float64 ElapsedMsec = Timer.Stop().ToMilliseconds();
+	const float64 ElapsedMsec = Timer.Stop().ToMillisecondsF64();
 	if (ElapsedMsec > TimeThresholdMsec)
 		FLog::Print("[UI] Event '%s' took %f ms to execute, consider making the event asynchronous\n", Event->GetName().GetDebugString(), ElapsedMsec);
 #endif

@@ -33,10 +33,10 @@ void FLayer::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanv
 
 	if (bAnimateEnabled && Style.m_Animation.IsSet(FStyle::ANIMATION_FADE))
 	{
-		const FDuration TimeSinceOpen = FPlatform::GetTime() - m_AddedTime;
+		const FDuration TimeSinceOpen = FPlatform::GetMonotonicTime() - m_AddedTime;
 		if (TimeSinceOpen < Style.m_AnimDuration && pStyleSheet->GetFlagField().IsSet(F_UI_STYLEFLAG_ANIMATE))
 		{
-			Color.SetAlphaF32(float32(TimeSinceOpen.ToSeconds() / Style.m_AnimDuration.ToSeconds()));
+			Color.SetAlphaF32(float32(TimeSinceOpen.ToSecondsF64() / Style.m_AnimDuration.ToSecondsF64()));
 			Repaint(); // Keep repainting
 		}
 
@@ -113,8 +113,8 @@ bool FLayer::AnimateAndAlignRect(const FStyleSheet* pStyleSheet, FCanvasRect& La
 	const bool bAnimateEnabled = m_LayerFlags.IsSet(FLAG_ANIMATE) && pStyleSheet->GetFlagField().IsSet(F_UI_STYLEFLAG_ANIMATE);
 	if (bAnimateEnabled && Style.m_Animation.IsAnySet(FStyle::ANIMATION_WIDTH | FStyle::ANIMATION_HEIGHT))
 	{
-		const FDuration TimeSinceOpen = FPlatform::GetTime() - m_AddedTime;
-		AnimTime = FMath::SinStep(0.0f, float32(Style.m_AnimDuration.ToSeconds()), float32(TimeSinceOpen.ToSeconds()));
+		const FDuration TimeSinceOpen = FPlatform::GetMonotonicTime() - m_AddedTime;
+		AnimTime = FMath::SinStep(0.0f, float32(Style.m_AnimDuration.ToSecondsF64()), float32(TimeSinceOpen.ToSecondsF64()));
 
 		if (Style.m_Animation.IsSet(FStyle::ANIMATION_WIDTH))
 			LayerRect.SetWidth( FMath::RoundToInt32(LayerRect.GetWidth() * AnimTime) );
@@ -207,7 +207,7 @@ FSharedPtr<FLayer> FLayerLayout::AddLayer(const FSharedPtr<FWidget>& Widget, con
 	Layer->m_LayerSizeRule = SizeRule;
 	Layer->m_LayerFlags = FLayer::LLayerFlags(LayerFlags);
 	Layer->m_AlignRelative = AlignRelative;
-	Layer->m_AddedTime = FPlatform::GetTime();
+	Layer->m_AddedTime = FPlatform::GetMonotonicTime();
 	Layer->m_FocusBeforeOpen = GetUserInterface()->GetFocusedWidget();
 
 	m_Layers.PushBack(Layer);

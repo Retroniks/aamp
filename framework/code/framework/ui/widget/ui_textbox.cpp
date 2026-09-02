@@ -25,7 +25,7 @@ FTextBox::FTextBox()
 	m_bDoSelect = false;
 	m_bMouseSelecting = false;
 	m_bTextClippedLastPaint = false;
-	m_CaretBlinkStart = FPlatform::GetTime();
+	m_CaretBlinkStart = FPlatform::GetMonotonicTime();
 	m_CaretPosition = 0;
 	m_SelectionStart = 0;
 }
@@ -89,7 +89,7 @@ void FTextBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 		// Caret blink
 		if (TextEditParams.m_bPaintCaret)
 		{
-			TextEditParams.m_bPaintCaret &= (FPlatform::GetTime() - m_CaretBlinkStart) % FDuration::FromSeconds(1.0) <= FDuration::FromMilliseconds(500);
+			TextEditParams.m_bPaintCaret &= (FPlatform::GetMonotonicTime() - m_CaretBlinkStart) % FDuration::FromSecondsF64(1.0) <= FDuration::FromMillisecondsI64(500);
 			Repaint();
 		}
 
@@ -147,7 +147,7 @@ bool FTextBox::OnMouseClick(const FInputState& InputState, int Button)
 		pUI->LockFocus(GetThis());
 	}
 
-	m_CaretBlinkStart = FPlatform::GetTime();
+	m_CaretBlinkStart = FPlatform::GetMonotonicTime();
 	Repaint();
 	return true;
 }
@@ -214,7 +214,7 @@ bool FTextBox::OnKeyboardType(const FInputState&, const FInputEvent& Event, cons
 	// Invoke event
 	InvokeEvent(m_TypeEvent, new FWidgetEvent_Input(Event));
 
-	m_CaretBlinkStart = FPlatform::GetTime();
+	m_CaretBlinkStart = FPlatform::GetMonotonicTime();
 
 	return true;
 }
@@ -349,7 +349,7 @@ bool FTextBox::OnKeyboardScanCode(const FInputState& InputState, const FInputEve
 	// Repaint
 	Repaint();
 
-	m_CaretBlinkStart = FPlatform::GetTime();
+	m_CaretBlinkStart = FPlatform::GetMonotonicTime();
 
 	return true;
 }

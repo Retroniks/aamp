@@ -226,7 +226,7 @@ bool FPropertyWidget::CalculateKeyAndValueRects(const FStyleSheet* pStyleSheet, 
 		if (pStyleSheet->GetFlagField().IsSet(F_UI_STYLEFLAG_ANIMATE))
 		{
 			const FStyle& Style = GetStyle(pStyleSheet);
-			AnimTime = FMath::SinStep(0.0f, float32(Style.m_AnimDuration.ToSeconds()), float32(TimeSinceExpand.ToSeconds()));
+			AnimTime = FMath::SinStep(0.0f, float32(Style.m_AnimDuration.ToSecondsF64()), float32(TimeSinceExpand.ToSecondsF64()));
 			KeyWidth = FMath::RoundToInt32(KeyWidth * (1.0f - AnimTime));
 		}
 		else
@@ -471,7 +471,7 @@ bool FPropertyWidgetTextBox::Event_TextBoxType(FUserInterface* pUI, const FShare
 	if (!m_bExpandedView && bExpand)
 	{
 		m_bExpandedView = true;
-		m_ExpandStartTime = FPlatform::GetTime();
+		m_ExpandStartTime = FPlatform::GetMonotonicTime();
 		Rearrange();
 	}
 
@@ -488,7 +488,7 @@ bool FPropertyWidgetTextBox::Event_TextBoxFocus(FUserInterface*, const FSharedPt
 	if (m_TextBox->GetTextClippedLastPaint())
 	{
 		m_bExpandedView = true;
-		m_ExpandStartTime = FPlatform::GetTime();
+		m_ExpandStartTime = FPlatform::GetMonotonicTime();
 		Rearrange();
 	}
 	return true;
@@ -507,7 +507,7 @@ bool FPropertyWidgetTextBox::Event_TextBoxFocusLost(FUserInterface*, const FShar
 	if (m_bExpandedView)
 	{
 		m_bExpandedView = false;
-		m_ExpandStartTime = FPlatform::GetTime();
+		m_ExpandStartTime = FPlatform::GetMonotonicTime();
 		Rearrange();
 	}
 	return true;
@@ -519,7 +519,7 @@ bool FPropertyWidgetTextBox::Event_TextBoxFocusLost(FUserInterface*, const FShar
 // ----------------------------------------------------------------
 bool FPropertyWidgetTextBox::GetExpandedView(FDuration& rTimeSinceExpand) const
 {
-	rTimeSinceExpand = FPlatform::GetTime() - m_ExpandStartTime;
+	rTimeSinceExpand = FPlatform::GetMonotonicTime() - m_ExpandStartTime;
 	return m_bExpandedView;
 }
 

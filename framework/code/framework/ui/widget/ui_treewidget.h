@@ -38,7 +38,7 @@ public:
 	// Returns true if expanded, otherwise false
 	bool IsExpanded() const { return m_bExpanded; }
 	// Returns the time since the state was last changed
-	FDuration GetTimeSinceStateChange() const { return FPlatform::GetTime() - m_ChangedTimestamp; }
+	FDuration GetTimeSinceStateChange() const { return FPlatform::GetMonotonicTime() - m_ChangedTimestamp; }
 
 private:
 	FTreeWidget* m_pTreeWidget;

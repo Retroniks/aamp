@@ -390,7 +390,7 @@ void FMemoryMount::CommitFile(LState& State, const FString& RelativePath, const 
 		FMemory::Copy(File->m_Data.GetPtr(), Writer.GetPtr(), nBytes);
 
 	File->m_Info.m_Size = nBytes;
-	File->m_Info.m_ModifiedTime = uint64(FPlatform::GetLocalTime());
+	File->m_Info.m_ModifiedTime = uint64(FPlatform::GetUnixTime());
 	File->m_Info.m_ChangeId = FHash64(File->m_Data.GetPtr(), nBytes);
 
 	F_CRITICAL_SECTION_SCOPE(State.m_Mutex);

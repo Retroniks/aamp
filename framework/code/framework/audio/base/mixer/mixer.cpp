@@ -131,7 +131,7 @@ uint64 FAudioMixer::GetSampleClock() const
 // ----------------------------------------------------------------
 FDuration FAudioMixer::GetSampleClockSeconds() const
 {
-	return FDuration::FromSeconds(float64(GetSampleClock()) / float64(m_MixInfo.m_SampleRate));
+	return FDuration::FromSecondsF64(float64(GetSampleClock()) / float64(m_MixInfo.m_SampleRate));
 }
 
 // ----------------------------------------------------------------

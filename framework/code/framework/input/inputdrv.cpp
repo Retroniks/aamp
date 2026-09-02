@@ -7,8 +7,8 @@
 #include <framework/base/time/stepinfo.h>
 #include "inputdrv.h"
 
-const FDuration F_INPUT_REPEAT_RATE	= FDuration::FromMilliseconds(25);
-const FDuration F_INPUT_REPEAT_DELAY	= FDuration::FromMilliseconds(300);
+const FDuration F_INPUT_REPEAT_RATE	= FDuration::FromMillisecondsI64(25);
+const FDuration F_INPUT_REPEAT_DELAY	= FDuration::FromMillisecondsI64(300);
 
 // ----------------------------------------------------------------
 // Struct:		FInputScanCodeName

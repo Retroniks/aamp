@@ -575,11 +575,11 @@ FString FStringTools::FormatSizeAutomatic(uint64 Bytes)
 // ----------------------------------------------------------------
 FString FStringTools::FormatDurationAutomatic(const FDuration& ElapsedTime)
 {
-	const float64 Seconds = ElapsedTime.ToSeconds();
+	const float64 Seconds = ElapsedTime.ToSecondsF64();
 	if (Seconds < 1.0)
 	{
 		// Miliseconds
-		return FStringFormat("%i milliseconds", int(ElapsedTime.ToMilliseconds() + 0.5));
+		return FStringFormat("%i milliseconds", int(ElapsedTime.ToMillisecondsF64() + 0.5));
 	}
 	else if (Seconds < 60.0)
 	{

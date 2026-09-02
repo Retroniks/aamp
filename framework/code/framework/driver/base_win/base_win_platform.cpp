@@ -8,7 +8,6 @@
 
 #include <cstdio>
 //#include <cstdlib>
-#include <ctime>
 #include <framework/base/system/system.h>
 #include <framework/base/container/path.h>
 
@@ -110,38 +109,6 @@ FProcessInfo FPlatform::GetProcessInfo()
 		ProcessInfo.m_PrivateMemoryUsageKB = int(ProcessMemoryCounters.PrivateUsage / 1024);
 
 	return ProcessInfo;
-}
-
-// ----------------------------------------------------------------
-// Function:	GetLocalTime
-// Description:	N/A
-// ----------------------------------------------------------------
-void FPlatform::GetLocalTime(int& rHour, int& rMin, int& rSec)
-{
-	const time_t t = time(nullptr);
-
-	tm tinfo;
-	localtime_s(&tinfo, &t);
-
-	rHour = tinfo.tm_hour;
-	rMin = tinfo.tm_min;
-	rSec = tinfo.tm_sec;
-}
-
-// ----------------------------------------------------------------
-// Function:	GetLocalDate
-// Description:	N/A
-// ----------------------------------------------------------------
-void FPlatform::GetLocalDate(int& rYear, int& rMonth, int& rDay)
-{
-	const time_t t = time(nullptr);
-
-	tm tinfo;
-	localtime_s(&tinfo, &t);
-
-	rYear = tinfo.tm_year + 1900;
-	rMonth = tinfo.tm_mon + 1;
-	rDay = tinfo.tm_mday;
 }
 
 // ----------------------------------------------------------------

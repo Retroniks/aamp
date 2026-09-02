@@ -31,7 +31,7 @@ FGuid64::FGuid64(const FString& Str)
 // ----------------------------------------------------------------
 void FGuid64::Generate()
 {
-	const uint32 a = (uint32)FPlatform::GetLocalTime();
+	const uint32 a = uint32(FPlatform::GetUnixTime());
 	const uint32 b = FRandom::ms_Global.RandomUInt32();
 	m_Value64 = ((uint64)a << (uint64)32) | (uint64)b;
 }

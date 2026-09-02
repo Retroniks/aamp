@@ -44,7 +44,7 @@ void FTimer::Start()
 	F_ASSERT(m_bStarted == false);
 
 	const FDuration Elapsed = m_StopTime - m_StartTime;
-	m_StartTime = FPlatform::GetTime() - Elapsed;
+	m_StartTime = FPlatform::GetMonotonicTime() - Elapsed;
 	m_bStarted = true;
 }
 
@@ -70,7 +70,7 @@ FDuration FTimer::Stop()
 {
 	if (m_bStarted)
 	{
-		m_StopTime = FPlatform::GetTime();
+		m_StopTime = FPlatform::GetMonotonicTime();
 		m_bStarted = false;
 	}
 
@@ -84,7 +84,7 @@ FDuration FTimer::Stop()
 FDuration FTimer::GetElapsed() const
 {
 	if (m_bStarted)
-		return FPlatform::GetTime() - m_StartTime;
+		return FPlatform::GetMonotonicTime() - m_StartTime;
 	else
 		return m_StopTime - m_StartTime;
 }

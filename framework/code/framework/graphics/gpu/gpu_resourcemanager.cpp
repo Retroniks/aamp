@@ -405,7 +405,7 @@ void FGpuResourceManager::ResetFrameBudget()
 				break;
 		}
 
-		FLog::DebugInfo("[GpuResourceTiming] admitted=%d cpu=%.3fms inFlight=%zu bytes limit=%s", m_nFrameAdmissionCount, m_FrameAdmissionTime.ToSeconds() * 1000.0, m_InFlightBytes.load(std::memory_order_relaxed), pLimit);
+		FLog::DebugInfo("[GpuResourceTiming] admitted=%d cpu=%.3fms inFlight=%zu bytes limit=%s", m_nFrameAdmissionCount, m_FrameAdmissionTime.ToSecondsF64() * 1000.0, m_InFlightBytes.load(std::memory_order_relaxed), pLimit);
 	}
 
 	m_bFrameBoundarySeen = true;

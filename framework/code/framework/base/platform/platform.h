@@ -8,7 +8,9 @@
 
 #include <framework/base/class.h>
 #include <framework/base/container/path.h>
+#include <framework/base/time/date.h>
 #include <framework/base/time/time.h>
+#include <framework/base/time/timeofday.h>
 
 struct FSystemInfo;
 
@@ -50,18 +52,16 @@ public:
 	// Returns the current thread identifier
 	static FThreadId GetCallingThreadId();
 
-	// Returns the current value of the high resolution counter
+	// Returns the current value of the high resolution counter. Its epoch differs from GetMonotonicTime, so the two must never be mixed
 	static uint64 GetPerformanceCounter();
 	// Returns the count per second of the high resolution counter
 	static uint64 GetPerformanceFrequency();
-	// Returns the elapsed time since program start in seconds
-	static FTime GetTime();
-	// Returns the local time as seconds since the Unix epoch
-	static int64 GetLocalTime();
-	// Returns the local time
-	static void GetLocalTime(int& rHour, int& rMin, int& rSec);
-	// Returns the local date
-	static void GetLocalDate(int& rYear, int& rMonth, int& rDay);
+	// Returns the current time from a monotonic clock with nanosecond precision
+	static FTime GetMonotonicTime();
+	// Returns the current time as seconds since the Unix epoch
+	static int64 GetUnixTime();
+	// Returns the current local date and time of day from a single sample, leaving both untouched on failure
+	static bool GetLocalDateAndTime(FDate& rDate, FTimeOfDay& rTimeOfDay);
 
 	// Set clipboard text
 	static void SetClipboardText(const FString&);

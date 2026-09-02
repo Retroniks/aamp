@@ -6,8 +6,10 @@
 
 #include <thread>
 #include <chrono>
+#include <ctime>
 
 #include <framework/base/system/system.h>
+#include <framework/base/concurrency/mutex.h>
 
 // ----------------------------------------------------------------
 // Function:	Initialize
@@ -41,16 +43,7 @@ void FPlatform::Finalize()
 // ----------------------------------------------------------------
 void FPlatform::ThreadSleep(FDuration Duration)
 {
-	std::this_thread::sleep_for(std::chrono::nanoseconds(Duration.ToNanoseconds()));
-}
-
-// ----------------------------------------------------------------
-// Function:	ThreadYield
-// Description:	N/A
-// ----------------------------------------------------------------
-void FPlatform::ThreadYield()
-{
-	std::this_thread::yield();
+	std::this_thread::sleep_for(std::chrono::nanoseconds(Duration.ToNanosecondsI64()));
 }
 
 // ----------------------------------------------------------------
@@ -69,7 +62,10 @@ FThreadId FPlatform::GetCallingThreadId()
 // ----------------------------------------------------------------
 uint64 FPlatform::GetPerformanceCounter()
 {
-	return std::chrono::high_resolution_clock::now().time_since_epoch().count();
+	// Scaled by the period numerator so the reported frequency is exact for any tick period
+	const std::chrono::steady_clock::duration SinceEpoch = std::chrono::steady_clock::now().time_since_epoch();
+
+	return uint64(SinceEpoch.count()) * uint64(std::chrono::steady_clock::period::num);
 }
 
 // ----------------------------------------------------------------
@@ -78,16 +74,36 @@ uint64 FPlatform::GetPerformanceCounter()
 // ----------------------------------------------------------------
 uint64 FPlatform::GetPerformanceFrequency()
 {
-	return 1000000000ULL;
+	return uint64(std::chrono::steady_clock::period::den);
 }
 
 // ----------------------------------------------------------------
-// Function:	GetTime
+// Function:	GetLocalDateAndTime
 // Description:	N/A
 // ----------------------------------------------------------------
-FTime FPlatform::GetTime()
+bool FPlatform::GetLocalDateAndTime(FDate& rDate, FTimeOfDay& rTimeOfDay)
 {
-	return FTime::FromNanoseconds(int64(GetPerformanceCounter()));
+	// A single sample yields the date, the seconds and the milliseconds, so they cannot disagree
+	const std::chrono::system_clock::duration SinceEpoch = std::chrono::system_clock::now().time_since_epoch();
+	const std::chrono::seconds SecondsSinceEpoch = std::chrono::duration_cast<std::chrono::seconds>(SinceEpoch);
+	const int32 Millisecond = int32(std::chrono::duration_cast<std::chrono::milliseconds>(SinceEpoch - SecondsSinceEpoch).count());
+	const time_t t = time_t(SecondsSinceEpoch.count());
+
+	// std::localtime returns a pointer to a shared static, so the conversion must be serialized
+	static FMutex LocalTimeMutex;
+	F_CRITICAL_SECTION_SCOPE(LocalTimeMutex);
+
+	const tm* pInfo = std::localtime(&t);
+	if (pInfo == nullptr)
+		return false;
+
+	// tm_sec can be 60 during a leap second which a time of day does not represent
+	const int32 Second = FMin(int32(pInfo->tm_sec), 59);
+
+	rDate = FDate::FromComponents(int32(pInfo->tm_year) + 1900, int32(pInfo->tm_mon) + 1, int32(pInfo->tm_mday));
+	rTimeOfDay = FTimeOfDay::FromComponents(int32(pInfo->tm_hour), int32(pInfo->tm_min), Second, Millisecond);
+
+	return true;
 }
 
 // ----------------------------------------------------------------

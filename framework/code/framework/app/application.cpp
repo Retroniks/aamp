@@ -154,7 +154,7 @@ int FApplication::Terminate(int ExitCode)
 void FApplication::SetMaxFPS(int FPS)
 {
 	if (FPS > 0)
-		m_DesiredFrameTime = FDuration::FromSeconds(1.0 / float64(FPS));
+		m_DesiredFrameTime = FDuration::FromSecondsF64(1.0 / float64(FPS));
 	else
 		m_DesiredFrameTime = FDuration();
 }
