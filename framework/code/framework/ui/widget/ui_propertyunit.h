@@ -7,6 +7,7 @@
 #pragma once
 
 #include <framework/base/base.h>
+#include <framework/base/time/timeofday.h>
 
 class FString;
 
@@ -29,6 +30,10 @@ public:
 	static bool GetTypeFromString(const FString& Text, LType& rType);
 	// Parse text into a base-unit value
 	static bool Parse(LType Type, const FString& Text, float32& rValue);
+	// Parse text into a time of day
+	static bool Parse(LType Type, const FString& Text, FTimeOfDay& rValue);
 	// Format a base-unit value as text and suffix
 	static void Format(LType Type, float32 Value, FString& rText, FString& rSuffix);
+	// Format a time of day as text and suffix
+	static void Format(LType Type, FTimeOfDay Value, FString& rText, FString& rSuffix);
 };

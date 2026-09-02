@@ -41,8 +41,6 @@ public:
 	static bool IsUpper(char Char);
 	// Returns true if the parameter is an lowercase alphabetic letter
 	static bool IsLower(char Char);
-	// Returns true if the value is finite
-	static bool IsFinite(float32 Value);
 	// Converts parameter c to its uppercase equivalent
 	static char ToUpper(char Char);
 	// Converts parameter c to its lowercase equivalent

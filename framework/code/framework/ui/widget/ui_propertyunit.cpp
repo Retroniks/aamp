@@ -6,6 +6,7 @@
 
 #include <framework/base/container/string.h>
 #include <framework/base/container/stringtools.h>
+#include <framework/base/math/math.h>
 #include "ui_propertyunit.h"
 
 // ----------------------------------------------------------------
@@ -43,34 +44,64 @@ static bool ParseDistance(const FString& Text, float32& rMetres)
 	else
 		return false;
 
-	return FStringTools::IsFinite(rMetres);
+	return FMath::IsFinite(rMetres);
 }
 
 // ----------------------------------------------------------------
 // Function:	ParseClock
 // Description:	N/A
 // ----------------------------------------------------------------
-static bool ParseClock(const FString& Text, float32& rHours)
+static bool ParseClock(const FString& Text, FTimeOfDay& rTimeOfDay)
 {
 	int32 Hour;
 	const char* pEnd = nullptr;
-	if (FStringTools::ParseInt32Prefix(Text.GetPtr(), Hour, pEnd) && *pEnd == ':')
-	{
-		int32 Minute;
-		const char* pMinuteEnd = nullptr;
-		if (!FStringTools::ParseInt32Prefix(pEnd + 1, Minute, pMinuteEnd) || *FStringTools::SkipWhitespace(pMinuteEnd) != 0 || Hour < 0 || Hour > 24 || Minute < 0 || Minute >= 60 || (Hour == 24 && Minute != 0))
-			return false;
-
-		rHours = float32(Hour) + float32(Minute) / 60.0f;
-		return true;
-	}
-
-	float32 Hours;
-	const char* pSuffix = nullptr;
-	if (!ParseNumberAndSuffix(Text, Hours, pSuffix) || (pSuffix[0] != 0 && FStringTools::Compare(pSuffix, "h") != 0) || Hours < 0.0f || Hours > 24.0f)
+	if (!FStringTools::ParseInt32Prefix(Text.GetPtr(), Hour, pEnd) || *pEnd != ':')
 		return false;
 
-	rHours = Hours;
+	int32 Minute;
+	const char* pMinuteEnd = nullptr;
+	if (!FStringTools::ParseInt32Prefix(pEnd + 1, Minute, pMinuteEnd))
+		return false;
+
+	int32 Second = 0;
+	int32 Millisecond = 0;
+	const char* pCurrent = pMinuteEnd;
+	if (*pCurrent == ':')
+	{
+		const char* pSecondEnd = nullptr;
+		if (!FStringTools::ParseInt32Prefix(pCurrent + 1, Second, pSecondEnd))
+			return false;
+
+		pCurrent = pSecondEnd;
+		if (*pCurrent == '.')
+		{
+			pCurrent++;
+			int nDigits = 0;
+			while (FStringTools::IsNumeric(*pCurrent))
+			{
+				if (nDigits == 3)
+					return false;
+
+				Millisecond = Millisecond * 10 + *pCurrent - '0';
+				nDigits++;
+				pCurrent++;
+			}
+
+			if (nDigits == 0)
+				return false;
+			while (nDigits++ < 3)
+				Millisecond *= 10;
+		}
+	}
+
+	if (*FStringTools::SkipWhitespace(pCurrent) != 0 || Hour < 0 || Hour > 24 || Minute < 0 || Minute >= 60 || Second < 0 || Second >= 60)
+		return false;
+
+	// 24 is an alias for midnight so the end of a day can be typed
+	if (Hour == 24)
+		Hour = 0;
+
+	rTimeOfDay = FTimeOfDay::FromComponents(Hour, Minute, Second, Millisecond);
 	return true;
 }
 
@@ -96,8 +127,10 @@ static bool ParseDuration(const FString& Text, float32& rSeconds)
 	else
 		return false;
 
-	return FStringTools::IsFinite(rSeconds);
+	return FMath::IsFinite(rSeconds);
 }
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
 // Function:	GetTypeFromString
@@ -125,10 +158,20 @@ bool FPropertyUnit::Parse(LType Type, const FString& Text, float32& rValue)
 {
 	if (Type == TYPE_DISTANCE)
 		return ParseDistance(Text, rValue);
-	if (Type == TYPE_CLOCK)
-		return ParseClock(Text, rValue);
 	if (Type == TYPE_DURATION)
 		return ParseDuration(Text, rValue);
+
+	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	Parse
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FPropertyUnit::Parse(LType Type, const FString& Text, FTimeOfDay& rValue)
+{
+	if (Type == TYPE_CLOCK)
+		return ParseClock(Text, rValue);
 
 	return false;
 }
@@ -158,12 +201,6 @@ void FPropertyUnit::Format(LType Type, float32 Value, FString& rText, FString& r
 			rSuffix = " mm";
 		}
 	}
-	else if (Type == TYPE_CLOCK)
-	{
-		const int TotalMinutes = FMath::RoundToInt32(Value * 60.0f);
-		rText = FStringFormat("%02i:%02i", TotalMinutes / 60, TotalMinutes % 60);
-		rSuffix = " h";
-	}
 	else if (Type == TYPE_DURATION)
 	{
 		const float32 AbsSeconds = FMath::Abs(Value);
@@ -190,4 +227,26 @@ void FPropertyUnit::Format(LType Type, float32 Value, FString& rText, FString& r
 	}
 	else
 		F_ASSERT_MSG(false, "Unsupported property unit");
+}
+
+// ----------------------------------------------------------------
+// Function:	Format
+// Description:	N/A
+// ----------------------------------------------------------------
+void FPropertyUnit::Format(LType Type, FTimeOfDay Value, FString& rText, FString& rSuffix)
+{
+	if (Type != TYPE_CLOCK)
+	{
+		F_ASSERT_MSG(false, "Unsupported property unit");
+		return;
+	}
+
+	rText = FStringFormat("%02i:%02i", Value.GetHour(), Value.GetMinute());
+	if (Value.GetSecond() != 0 || Value.GetMillisecond() != 0)
+	{
+		rText += FStringFormat(":%02i", Value.GetSecond());
+		if (Value.GetMillisecond() != 0)
+			rText += FStringFormat(".%03i", Value.GetMillisecond());
+	}
+	rSuffix = " h";
 }

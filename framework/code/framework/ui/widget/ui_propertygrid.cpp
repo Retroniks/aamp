@@ -215,7 +215,7 @@ void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyMapStringKey& T
 					PropertyWidget = New<FPropertyWidgetCheckBox>();
 					break;
 				case FProperty::T_INT32:
-					if (Constraint)
+					if (Constraint && !bHasUnit)
 						PropertyWidget = Constraint->NewCustomPropertyWidget(GetThis());
 					break;
 				case FProperty::T_FLOAT32:
@@ -224,7 +224,6 @@ void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyMapStringKey& T
 					if (!PropertyWidget)
 						PropertyWidget = New<FPropertyWidgetFloat>();
 					break;
-				default:; // clang warning
 				}
 
 				if (!PropertyWidget)

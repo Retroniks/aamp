@@ -69,19 +69,24 @@ static int FUnitTest_PropertyUnit()
 	{
 		FString Text;
 		FString Suffix;
-		FPropertyUnit::Format(FPropertyUnit::TYPE_CLOCK, 10.5f, Text, Suffix);
+		FPropertyUnit::Format(FPropertyUnit::TYPE_CLOCK, FTimeOfDay::FromComponents(10, 30, 0), Text, Suffix);
 		if (Text != "10:30" || Suffix != " h")
 			return __LINE__;
-		FPropertyUnit::Format(FPropertyUnit::TYPE_CLOCK, 24.0f, Text, Suffix);
-		if (Text != "24:00" || Suffix != " h")
+		FPropertyUnit::Format(FPropertyUnit::TYPE_CLOCK, FTimeOfDay::FromComponents(9, 0, 0), Text, Suffix);
+		if (Text != "09:00" || Suffix != " h")
+			return __LINE__;
+		FPropertyUnit::Format(FPropertyUnit::TYPE_CLOCK, FTimeOfDay::FromComponents(10, 30, 15, 250), Text, Suffix);
+		if (Text != "10:30:15.250" || Suffix != " h")
 			return __LINE__;
 
-		float32 Hours = 0.0f;
-		if (!FPropertyUnit::Parse(FPropertyUnit::TYPE_CLOCK, "10:30", Hours) || !NearlyEqual(Hours, 10.5, 1e-6))
+		FTimeOfDay TimeOfDay;
+		if (!FPropertyUnit::Parse(FPropertyUnit::TYPE_CLOCK, "10:30", TimeOfDay) || TimeOfDay != FTimeOfDay::FromComponents(10, 30, 0))
 			return __LINE__;
-		if (!FPropertyUnit::Parse(FPropertyUnit::TYPE_CLOCK, "10.5 h", Hours) || !NearlyEqual(Hours, 10.5, 1e-6))
+		if (!FPropertyUnit::Parse(FPropertyUnit::TYPE_CLOCK, "10:30:15.25", TimeOfDay) || TimeOfDay != FTimeOfDay::FromComponents(10, 30, 15, 250))
 			return __LINE__;
-		if (FPropertyUnit::Parse(FPropertyUnit::TYPE_CLOCK, "10:60", Hours) || FPropertyUnit::Parse(FPropertyUnit::TYPE_CLOCK, "24:01", Hours))
+		if (!FPropertyUnit::Parse(FPropertyUnit::TYPE_CLOCK, "24:01", TimeOfDay) || TimeOfDay != FTimeOfDay::FromComponents(0, 1, 0))
+			return __LINE__;
+		if (FPropertyUnit::Parse(FPropertyUnit::TYPE_CLOCK, "25:00", TimeOfDay) || FPropertyUnit::Parse(FPropertyUnit::TYPE_CLOCK, "10:60", TimeOfDay) || FPropertyUnit::Parse(FPropertyUnit::TYPE_CLOCK, "10:30:60", TimeOfDay) || FPropertyUnit::Parse(FPropertyUnit::TYPE_CLOCK, "10:30:15.1234", TimeOfDay) || FPropertyUnit::Parse(FPropertyUnit::TYPE_CLOCK, "10.5 h", TimeOfDay))
 			return __LINE__;
 	}
 
@@ -107,6 +112,8 @@ static int FUnitTest_PropertyUnit()
 		if (!FPropertyUnit::Parse(FPropertyUnit::TYPE_DURATION, "1h", Seconds) || !NearlyEqual(Seconds, 3600.0, 1e-6))
 			return __LINE__;
 		if (FPropertyUnit::Parse(FPropertyUnit::TYPE_DURATION, "1 day", Seconds))
+			return __LINE__;
+		if (FPropertyUnit::Parse(FPropertyUnit::TYPE_DURATION, "1e38h", Seconds))
 			return __LINE__;
 	}
 

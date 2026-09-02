@@ -8,6 +8,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <framework/base/math/math.h>
 #include <framework/base/time/time.h>
 #include "stringtools.h"
 #include "string.h"
@@ -94,15 +95,6 @@ bool FStringTools::IsLower(char Char)
 }
 
 // ----------------------------------------------------------------
-// Function:	IsFinite
-// Description:	N/A
-// ----------------------------------------------------------------
-bool FStringTools::IsFinite(float32 Value)
-{
-	return Value >= FNumericLimits<float32>::GetMin() && Value <= FNumericLimits<float32>::GetMax();
-}
-
-// ----------------------------------------------------------------
 // Function:	ToUpper
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -175,7 +167,7 @@ bool FStringTools::ParseFloat32Prefix(const char* pStr, float32& rValue, const c
 	const char* const pStart = SkipWhitespace(pStr);
 	char* pEnd = nullptr;
 	const float32 Value = std::strtof(pStart, &pEnd);
-	if (pEnd == pStart || !IsFinite(Value))
+	if (pEnd == pStart || !FMath::IsFinite(Value))
 		return false;
 
 	rValue = Value;
@@ -201,6 +193,7 @@ bool FStringTools::ParseInt32Prefix(const char* pStr, int32& rValue, const char*
 	const int64 Max = FNumericLimits<int32>::GetMax();
 	const int64 MaxMagnitude = -Min;
 	int64 Value = 0;
+
 	while (IsNumeric(*pCurrent))
 	{
 		const int64 Digit = int64(*pCurrent - '0');

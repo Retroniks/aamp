@@ -405,12 +405,21 @@ void FPropertyWidgetTextBox::OnPropertyChanged()
 	}
 	else
 	{
-		float32 Value;
-		GetPropertyValue(Value);
-
 		FString Text;
 		FString Suffix;
-		FPropertyUnit::Format(m_Unit, Value, Text, Suffix);
+		if (m_Unit == FPropertyUnit::TYPE_CLOCK)
+		{
+			F_ASSERT(m_Type == FProperty::T_INT32);
+			int32 Value;
+			GetPropertyValue(Value);
+			FPropertyUnit::Format(m_Unit, FTimeOfDay::FromMilliseconds(Value), Text, Suffix);
+		}
+		else
+		{
+			float32 Value;
+			GetPropertyValue(Value);
+			FPropertyUnit::Format(m_Unit, Value, Text, Suffix);
+		}
 
 		m_TextBox->SetText(Text);
 		m_TextBox->SetSuffix(Suffix);
@@ -436,11 +445,23 @@ void FPropertyWidgetTextBox::SetPropertyValueFromString(const FString& Value)
 		return;
 	}
 
-	float32 ParsedValue;
-	if (FPropertyUnit::Parse(m_Unit, Value, ParsedValue))
-		SetPropertyValue(ParsedValue);
+	if (m_Unit == FPropertyUnit::TYPE_CLOCK)
+	{
+		F_ASSERT(m_Type == FProperty::T_INT32);
+		FTimeOfDay ParsedValue;
+		if (FPropertyUnit::Parse(m_Unit, Value, ParsedValue))
+			SetPropertyValue(ParsedValue.ToMilliseconds());
+		else
+			OnPropertyChanged();
+	}
 	else
-		OnPropertyChanged();
+	{
+		float32 ParsedValue;
+		if (FPropertyUnit::Parse(m_Unit, Value, ParsedValue))
+			SetPropertyValue(ParsedValue);
+		else
+			OnPropertyChanged();
+	}
 }
 
 // ----------------------------------------------------------------
