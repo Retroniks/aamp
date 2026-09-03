@@ -4,6 +4,7 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
+#include <bit>
 #include <framework/base/math/math.h>
 #include "unittest.h"
 
@@ -270,6 +271,29 @@ static int TestFMath_Comparison()
 	if (!FMath::IsAlmostEqual(1.0f, 1.1f, 0.2f))
 		return __LINE__;
 	if (FMath::IsAlmostEqual(1.0f, 1.3f, 0.2f))
+		return __LINE__;
+
+	return 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	TestFMath_FloatingPointClassification
+// Description:	N/A
+// ----------------------------------------------------------------
+template <typename T>
+static int TestFMath_FloatingPointClassification(T Infinity, T NaN)
+{
+	if (!FMath::IsFinite(T(-1)) || !FMath::IsFinite(T(0)) || !FMath::IsFinite(T(1)))
+		return __LINE__;
+	if (FMath::IsNaN(T(0)) || FMath::IsInf(T(0)))
+		return __LINE__;
+
+	if (FMath::IsFinite(Infinity) || !FMath::IsInf(Infinity) || FMath::IsNaN(Infinity))
+		return __LINE__;
+	if (FMath::IsFinite(-Infinity) || !FMath::IsInf(-Infinity) || FMath::IsNaN(-Infinity))
+		return __LINE__;
+
+	if (FMath::IsFinite(NaN) || FMath::IsInf(NaN) || !FMath::IsNaN(NaN))
 		return __LINE__;
 
 	return 0;
@@ -615,6 +639,14 @@ static int FUnitTest_FMath()
 		return Result;
 
 	Result = TestFMath_Comparison();
+	if (Result != 0)
+		return Result;
+
+	Result = TestFMath_FloatingPointClassification(FNumericLimits<float32>::GetInf(), std::bit_cast<float32>(uint32{ 0x7FC00000 }));
+	if (Result != 0)
+		return Result;
+
+	Result = TestFMath_FloatingPointClassification(FNumericLimits<float64>::GetInf(), std::bit_cast<float64>(uint64{ 0x7FF8000000000000 }));
 	if (Result != 0)
 		return Result;
 

@@ -90,6 +90,19 @@ namespace FMath
 	// ----------------------------------------------------------------
 	// Comparison
 
+	// Returns true if the value is finite
+	F_INLINE bool IsFinite(float32 Value) { return std::isfinite(Value); }
+	// Returns true if the value is finite
+	F_INLINE bool IsFinite(float64 Value) { return std::isfinite(Value); }
+	// Returns true if the value is NaN
+	F_INLINE bool IsNaN(float32 Value) { return std::isnan(Value); }
+	// Returns true if the value is NaN
+	F_INLINE bool IsNaN(float64 Value) { return std::isnan(Value); }
+	// Returns true if the value is positive or negative infinity
+	F_INLINE bool IsInf(float32 Value) { return std::isinf(Value); }
+	// Returns true if the value is positive or negative infinity
+	F_INLINE bool IsInf(float64 Value) { return std::isinf(Value); }
+
 	// Returns true if the specific value is almost zero
 	template <typename T> F_INLINE bool IsAlmostZero(T a, T Epsilon = FNumericLimits<T>::GetEpsilonNormal()) { return Abs(a) < Epsilon; }
 	// Returns true the specified values are almost equal
