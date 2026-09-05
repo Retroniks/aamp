@@ -151,6 +151,8 @@ public:
 	bool TryWaitJob(FJobHandle hJob);
 	// Wait for all jobs to complete
 	void WaitAllJobs();
+	// Returns true if all jobs are consumed and false if not
+	bool TryWaitAllJobs();
 
 	// Splits [0, nCount) into chunks and schedules one job per chunk
 	FArray<FJobHandle> ScheduleIndexed(int nCount, const std::function<void(int, int)>& Callback, FJobPriority Priority = FJobPriority::MEDIUM);

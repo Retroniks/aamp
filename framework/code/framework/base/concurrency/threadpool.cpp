@@ -311,6 +311,29 @@ void FThreadPool::WaitAllJobs()
 }
 
 // ----------------------------------------------------------------
+// Function:	TryWaitAllJobs
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FThreadPool::TryWaitAllJobs()
+{
+	if (m_bSingleThread)
+		return true;
+
+	F_CRITICAL_SECTION_SCOPE(m_JobQueueMutex);
+
+	if (m_JobQueue.IsNonEmpty())
+		return false;
+
+	for (int i = m_Threads.GetNum(); i--;)
+	{
+		if (m_Threads[i].m_hRunningJob.IsValid())
+			return false;
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
 // Function:	ScheduleGraph
 // Description:	N/A
 // ----------------------------------------------------------------
