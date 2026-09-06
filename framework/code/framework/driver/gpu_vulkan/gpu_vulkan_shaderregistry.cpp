@@ -111,13 +111,7 @@ bool FGpuShaderRegistry_Vulkan::LoadShaders(const FArray<FGpuShaderBinary>& Shad
 					case FGpuShaderStage::COMPUTE:
 					{
 						ComputeShader.m_ByteCode = ByteCode;
-						ComputeShader.m_Reflection.m_nSamplers = Reflection.m_nSamplers;
-						ComputeShader.m_Reflection.m_nStorageTextures = Reflection.m_nStorageTextures;
-						ComputeShader.m_Reflection.m_nStorageBuffers = Reflection.m_nStorageBuffers;
-						ComputeShader.m_Reflection.m_nUniformBuffers = Reflection.m_nUniformBuffers;
-						ComputeShader.m_Reflection.m_LocalSizeX = Reflection.m_LocalSizeX;
-						ComputeShader.m_Reflection.m_LocalSizeY = Reflection.m_LocalSizeY;
-						ComputeShader.m_Reflection.m_LocalSizeZ = Reflection.m_LocalSizeZ;
+						ComputeShader.m_Reflection = Reflection;
 						bHasCompute = true;
 						break;
 					}

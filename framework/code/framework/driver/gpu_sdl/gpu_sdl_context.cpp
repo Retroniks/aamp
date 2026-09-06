@@ -27,6 +27,15 @@
 F_CLASS_REGISTER_EX(FGpuContext_SDL, "SDLGpuDrv");
 
 // ----------------------------------------------------------------
+// Function:	GetStageBindingSlot
+// Description:	Maps a global binding to the dense stage-local SDL slot
+// ----------------------------------------------------------------
+static uint32 GetStageBindingSlot(uint32 BindingMask, int iBinding)
+{
+	return FCpu::PopCount32(BindingMask & ((1u << iBinding) - 1u));
+}
+
+// ----------------------------------------------------------------
 // Function:	FGpuContext_SDL
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -543,46 +552,31 @@ void FGpuContext_SDL::DispatchCommands(SDL_GPUCommandBuffer* pSDLCommandBuffer, 
 
 				// Bind sampled textures and samplers from attrib
 				{
-					SDL_GPUTextureSamplerBinding aBindings[F_GPU_MAX_TEXTURE_BINDINGS]{};
-					const uint32 nSamplerSlots = pComputeShader->m_Reflection.m_nSamplers;
-
-					for (uint32 iTexture = 0; iTexture < nSamplerSlots;)
+					const uint32 SamplerMask = pComputeShader->m_Reflection.m_SamplerMask;
+					for (int iTexture = 0; iTexture < F_GPU_MAX_TEXTURE_BINDINGS; iTexture++)
 					{
-						while (iTexture < nSamplerSlots)
-						{
-							FGpuTexture_SDL* pTextureSDL = FGpuTexture_SDL::Get(pComputeAttrib->m_pTextures[iTexture]);
-							FGpuSampler_SDL* pSamplerSDL = GetResolvedSampler(pComputeAttrib, iTexture);
-							if (pTextureSDL != nullptr && pSamplerSDL != nullptr)
-								break;
-							iTexture++;
-						}
+						if (!(SamplerMask & (1u << iTexture)))
+							continue;
 
-						const uint32 FirstSlot = iTexture;
-						uint32 nSamplers = 0;
-						while (iTexture < nSamplerSlots)
-						{
-							FGpuTexture_SDL* pTextureSDL = FGpuTexture_SDL::Get(pComputeAttrib->m_pTextures[iTexture]);
-							FGpuSampler_SDL* pSamplerSDL = GetResolvedSampler(pComputeAttrib, iTexture);
-							if (pTextureSDL == nullptr || pSamplerSDL == nullptr)
-								break;
+						FGpuTexture_SDL* pTextureSDL = FGpuTexture_SDL::Get(pComputeAttrib->m_pTextures[iTexture]);
+						FGpuSampler_SDL* pSamplerSDL = GetResolvedSampler(pComputeAttrib, iTexture);
+						if (pTextureSDL == nullptr || pSamplerSDL == nullptr)
+							continue;
 
-							aBindings[nSamplers].texture = pTextureSDL->GetSDLTexture();
-							aBindings[nSamplers].sampler = pSamplerSDL->GetSDLSampler();
-							nSamplers++;
-							iTexture++;
-						}
-
-						if (nSamplers > 0)
-							SDL_BindGPUComputeSamplers(pComputePass, FirstSlot, aBindings, nSamplers);
+						SDL_GPUTextureSamplerBinding Binding{};
+						Binding.texture = pTextureSDL->GetSDLTexture();
+						Binding.sampler = pSamplerSDL->GetSDLSampler();
+						SDL_BindGPUComputeSamplers(pComputePass, GetStageBindingSlot(SamplerMask, iTexture), &Binding, 1);
 					}
 				}
 
 				// Push uniform data
+				const uint32 ComputeMask = pComputeShader->m_Reflection.m_UniformBufferMask;
 				for (int iConstantBuffer = 0; iConstantBuffer < F_GPU_MAX_CONSTANT_BINDINGS; iConstantBuffer++)
 				{
 					const FGpuShaderConstants& Constants = pComputeAttrib->m_ShaderConstants[iConstantBuffer];
-					if (Constants.m_pData)
-						SDL_PushGPUComputeUniformData(pSDLCommandBuffer, iConstantBuffer, Constants.m_pData, Constants.m_Size);
+					if (Constants.m_pData && (ComputeMask & (1u << iConstantBuffer)))
+						SDL_PushGPUComputeUniformData(pSDLCommandBuffer, GetStageBindingSlot(ComputeMask, iConstantBuffer), Constants.m_pData, Constants.m_Size);
 				}
 
 				// Dispatch compute
@@ -852,56 +846,42 @@ void FGpuContext_SDL::RenderGeometry(SDL_GPURenderPass* pRenderPass, SDL_GPUComm
 	}
 
 	// Push shader constants
+	const uint32 VertexMask = pShader->m_aUniformBufferMask[int(FGpuShaderStage::VERTEX)];
+	const uint32 FragmentMask = pShader->m_aUniformBufferMask[int(FGpuShaderStage::FRAGMENT)];
 	for (int i = 0; i < F_GPU_MAX_CONSTANT_BINDINGS; i++)
 	{
 		const FGpuShaderConstants& Constants = pAttrib->m_ShaderConstants[i];
-		if (Constants.m_pData)
-		{
-			SDL_PushGPUVertexUniformData(pCommandBuffer, i, Constants.m_pData, Constants.m_Size);
-			SDL_PushGPUFragmentUniformData(pCommandBuffer, i, Constants.m_pData, Constants.m_Size);
-		}
+		if (!Constants.m_pData)
+			continue;
+
+		if (VertexMask & (1u << i))
+			SDL_PushGPUVertexUniformData(pCommandBuffer, GetStageBindingSlot(VertexMask, i), Constants.m_pData, Constants.m_Size);
+		if (FragmentMask & (1u << i))
+			SDL_PushGPUFragmentUniformData(pCommandBuffer, GetStageBindingSlot(FragmentMask, i), Constants.m_pData, Constants.m_Size);
 	}
 
 	// Bind textures
 	{
-		SDL_GPUTextureSamplerBinding aBindings[F_GPU_MAX_TEXTURE_BINDINGS]{};
-
 		for (int iStage = int(FGpuShaderStage::VERTEX); iStage <= int(FGpuShaderStage::FRAGMENT); iStage++)
 		{
-			const uint32 nSamplerSlots = pShader->m_aSamplerCount[iStage];
-			for (uint32 iTexture = 0; iTexture < nSamplerSlots;)
+			const uint32 SamplerMask = pShader->m_aSamplerMask[iStage];
+			for (int iTexture = 0; iTexture < F_GPU_MAX_TEXTURE_BINDINGS; iTexture++)
 			{
-				while (iTexture < nSamplerSlots)
-				{
-					FGpuTexture_SDL* pTextureSDL = FGpuTexture_SDL::Get(pAttrib->m_pTextures[iTexture]);
-					FGpuSampler_SDL* pSamplerSDL = GetResolvedSampler(pAttrib, iTexture);
-					if (pTextureSDL != nullptr && pSamplerSDL != nullptr)
-						break;
-					iTexture++;
-				}
+				if (!(SamplerMask & (1u << iTexture)))
+					continue;
 
-				const uint32 FirstSlot = iTexture;
-				uint32 nSamplers = 0;
-				while (iTexture < nSamplerSlots)
-				{
-					FGpuTexture_SDL* pTextureSDL = FGpuTexture_SDL::Get(pAttrib->m_pTextures[iTexture]);
-					FGpuSampler_SDL* pSamplerSDL = GetResolvedSampler(pAttrib, iTexture);
-					if (pTextureSDL == nullptr || pSamplerSDL == nullptr)
-						break;
+				FGpuTexture_SDL* pTextureSDL = FGpuTexture_SDL::Get(pAttrib->m_pTextures[iTexture]);
+				FGpuSampler_SDL* pSamplerSDL = GetResolvedSampler(pAttrib, iTexture);
+				if (pTextureSDL == nullptr || pSamplerSDL == nullptr)
+					continue;
 
-					aBindings[nSamplers].texture = pTextureSDL->GetSDLTexture();
-					aBindings[nSamplers].sampler = pSamplerSDL->GetSDLSampler();
-					nSamplers++;
-					iTexture++;
-				}
-
-				if (nSamplers > 0)
-				{
-					if (iStage == int(FGpuShaderStage::VERTEX))
-						SDL_BindGPUVertexSamplers(pRenderPass, FirstSlot, aBindings, nSamplers);
-					else
-						SDL_BindGPUFragmentSamplers(pRenderPass, FirstSlot, aBindings, nSamplers);
-				}
+				SDL_GPUTextureSamplerBinding Binding{};
+				Binding.texture = pTextureSDL->GetSDLTexture();
+				Binding.sampler = pSamplerSDL->GetSDLSampler();
+				if (iStage == int(FGpuShaderStage::VERTEX))
+					SDL_BindGPUVertexSamplers(pRenderPass, GetStageBindingSlot(SamplerMask, iTexture), &Binding, 1);
+				else
+					SDL_BindGPUFragmentSamplers(pRenderPass, GetStageBindingSlot(SamplerMask, iTexture), &Binding, 1);
 			}
 		}
 	}

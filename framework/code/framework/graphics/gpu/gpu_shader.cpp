@@ -17,9 +17,11 @@
 static FReader& operator >> (FReader& rReader, FGpuShaderReflection& rReflection)
 {
 	rReader >> rReflection.m_nUniformBuffers;
+	rReader >> rReflection.m_UniformBufferMask;
 	rReader >> rReflection.m_nStorageBuffers;
 	rReader >> rReflection.m_nStorageTextures;
 	rReader >> rReflection.m_nSamplers;
+	rReader >> rReflection.m_SamplerMask;
 	rReader >> rReflection.m_LocalSizeX;
 	rReader >> rReflection.m_LocalSizeY;
 	rReader >> rReflection.m_LocalSizeZ;
@@ -33,9 +35,11 @@ static FReader& operator >> (FReader& rReader, FGpuShaderReflection& rReflection
 static FWriter& operator << (FWriter& rWriter, const FGpuShaderReflection& Reflection)
 {
 	rWriter << Reflection.m_nUniformBuffers;
+	rWriter << Reflection.m_UniformBufferMask;
 	rWriter << Reflection.m_nStorageBuffers;
 	rWriter << Reflection.m_nStorageTextures;
 	rWriter << Reflection.m_nSamplers;
+	rWriter << Reflection.m_SamplerMask;
 	rWriter << Reflection.m_LocalSizeX;
 	rWriter << Reflection.m_LocalSizeY;
 	rWriter << Reflection.m_LocalSizeZ;

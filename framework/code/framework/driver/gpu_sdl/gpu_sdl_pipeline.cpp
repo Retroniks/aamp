@@ -273,6 +273,7 @@ SDL_GPUComputePipeline* FGpuComputePipelineCache_SDL::GetOrCreate(uint32 NameHas
 	if (pData == nullptr)
 		return nullptr;
 
+	// TODO: Readonly storage buffers are not supported by the SDL compute backend
 	SDL_GPUComputePipelineCreateInfo ComputePipelineInfo{};
 	ComputePipelineInfo.code_size = pData->m_ByteCode.GetNum();
 	ComputePipelineInfo.code = pData->m_ByteCode.GetPtr();
@@ -298,6 +299,7 @@ SDL_GPUComputePipeline* FGpuComputePipelineCache_SDL::GetOrCreate(uint32 NameHas
 		SpirvInfo.entrypoint = "main";
 		SpirvInfo.shader_stage = SDL_SHADERCROSS_SHADERSTAGE_COMPUTE;
 
+		// TODO: Readonly storage buffers are not supported by the SDL compute backend
 		SDL_ShaderCross_ComputePipelineMetadata Metadata{};
 		Metadata.num_samplers = pData->m_Reflection.m_nSamplers;
 		Metadata.num_readonly_storage_textures = 0;

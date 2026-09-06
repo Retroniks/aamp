@@ -29,7 +29,8 @@ struct FGpuShader_SDL
 
 	SDL_GPUShader* m_aStage[F_GPU_MAX_SHADER_STAGES] = {};
 	uint32 m_aStorageBufferCount[F_GPU_MAX_SHADER_STAGES] = {};
-	uint32 m_aSamplerCount[F_GPU_MAX_SHADER_STAGES] = {};
+	uint32 m_aSamplerMask[F_GPU_MAX_SHADER_STAGES] = {};
+	uint32 m_aUniformBufferMask[F_GPU_MAX_SHADER_STAGES] = {};
 };
 
 // ----------------------------------------------------------------

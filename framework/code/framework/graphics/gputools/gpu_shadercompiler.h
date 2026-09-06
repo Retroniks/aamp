@@ -30,7 +30,7 @@ public:
 	// Compile all shaders matching a pattern in a directory
 	bool CompileDirectory(const FString& Path, const FString& Pattern, const FArray<FGpuShaderFormat>& Formats, FArray<FGpuShaderBinary>& rShaderBinaries);
 	// Returns the global shader version, bump to recompile
-	static constexpr uint32 GetVersion() { return 1; }
+	static constexpr uint32 GetVersion() { return 2; }
 
 private:
 	// Resolve #include directives, optionally collecting paths and invoking a callback before each dependency read
@@ -45,8 +45,10 @@ private:
 
 	// Compile GLSL shader source to GLSL to use with OpenGL (not SPIR-V)
 	bool CompileShaderSource_GLSL_OpenGL(const FGpuShaderSource& Source, int Combination, FGpuShaderBinary& rBinary);
-	// Compile GLSL shader source to SPIR-V binary, the SDL target packs storage buffers using the native reflection
-	bool CompileShaderSource_GLSL_Vulkan(const FGpuShaderSource& Source, int Combination, FGpuShaderBinary& rBinary, FGpuShaderFormat Format, const FGpuShaderIR* pNativeIR = nullptr);
+	// Compile GLSL shader source to native SPIR-V binary
+	bool CompileShaderSource_GLSL_Vulkan(const FGpuShaderSource& Source, int Combination, FGpuShaderBinary& rBinary);
+	// Compile GLSL shader source to SDL-compatible SPIR-V using the native reflection
+	bool CompileShaderSource_GLSL_VulkanSDL(const FGpuShaderSource& Source, int Combination, FGpuShaderBinary& rBinary, const FGpuShaderIR& NativeIR);
 
 private:
 	FString m_HeaderOpenGL;

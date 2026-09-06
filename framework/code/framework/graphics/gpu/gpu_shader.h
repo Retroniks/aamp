@@ -60,12 +60,16 @@ struct FGpuShaderReflection
 {
 	// Number of sampler binding slots required
 	uint32 m_nSamplers = 0;
+	// Bit mask of the global sampler binding slots this stage uses
+	uint32 m_SamplerMask = 0;
 	// Number of storage buffers used
 	uint32 m_nStorageBuffers = 0;
 	// Number of storage texture binding slots required
 	uint32 m_nStorageTextures = 0;
-	// Number of uniform buffers used
+	// Number of uniform buffers used by this stage
 	uint32 m_nUniformBuffers = 0;
+	// Bit mask of the global constant binding slots this stage uses
+	uint32 m_UniformBufferMask = 0;
 	// Compute local workgroup size X
 	uint32 m_LocalSizeX = 1;
 	// Compute local workgroup size Y

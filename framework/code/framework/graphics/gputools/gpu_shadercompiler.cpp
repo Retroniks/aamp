@@ -54,6 +54,48 @@ static bool HasGraphicsStorageBuffers(const FGpuShaderBinary& NativeBinary)
 	return false;
 }
 
+// ----------------------------------------------------------------
+// Function:	HasSparseUniformBuffers
+// Description:	Returns true when an SDL stage needs its global UBO bindings repacked
+// ----------------------------------------------------------------
+static bool HasSparseUniformBuffers(const FGpuShaderBinary& NativeBinary)
+{
+	for (int Combination = 0; Combination < NativeBinary.GetNumCombinations(); Combination++)
+	{
+		const FGpuShaderIR& NativeIR = NativeBinary.GetIR(FGpuShaderFormat::SPIR_V, Combination);
+		for (int iStage = 0; iStage < F_GPU_MAX_SHADER_STAGES; iStage++)
+		{
+			const FGpuShaderReflection& Reflection = NativeIR.GetStageReflection(FGpuShaderStage(iStage));
+			const uint32 DenseMask = (1u << Reflection.m_nUniformBuffers) - 1u;
+			if (Reflection.m_UniformBufferMask != DenseMask)
+				return true;
+		}
+	}
+
+	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	HasSparseSamplers
+// Description:	Returns true when an SDL stage needs its global sampler bindings repacked
+// ----------------------------------------------------------------
+static bool HasSparseSamplers(const FGpuShaderBinary& NativeBinary)
+{
+	for (int Combination = 0; Combination < NativeBinary.GetNumCombinations(); Combination++)
+	{
+		const FGpuShaderIR& NativeIR = NativeBinary.GetIR(FGpuShaderFormat::SPIR_V, Combination);
+		for (int iStage = 0; iStage < F_GPU_MAX_SHADER_STAGES; iStage++)
+		{
+			const FGpuShaderReflection& Reflection = NativeIR.GetStageReflection(FGpuShaderStage(iStage));
+			const uint32 DenseMask = (1u << FCpu::PopCount32(Reflection.m_SamplerMask)) - 1u;
+			if (Reflection.m_SamplerMask != DenseMask)
+				return true;
+		}
+	}
+
+	return false;
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
@@ -143,7 +185,7 @@ bool FGpuShaderCompiler::CompileSource(const FGpuShaderSource& Source, const FAr
 	if (!CompileNativeFormats(Source, NativeFormats, NativeBinary))
 		return false;
 
-	if (!bRequestSPIR_V_SDL || !HasGraphicsStorageBuffers(NativeBinary))
+	if (!bRequestSPIR_V_SDL || (!HasGraphicsStorageBuffers(NativeBinary) && !HasSparseUniformBuffers(NativeBinary) && !HasSparseSamplers(NativeBinary)))
 	{
 		rBinary = FMove(NativeBinary);
 		return true;
@@ -279,7 +321,7 @@ bool FGpuShaderCompiler::CompileNativeFormats(const FGpuShaderSource& Source, co
 					}
 					break;
 				case FGpuShaderFormat::SPIR_V:
-					if (!CompileShaderSource_GLSL_Vulkan(Source, Combination, rBinary, Format))
+					if (!CompileShaderSource_GLSL_Vulkan(Source, Combination, rBinary))
 					{
 						FLog::Error("[FGpuShaderCompiler] Failed to compile shader source '%s' to SPIR-V", Source.m_Name.GetPtr());
 						return false;
@@ -310,7 +352,7 @@ bool FGpuShaderCompiler::CompileSDLFormat(const FGpuShaderSource& Source, const 
 	for (int Combination = 0; Combination < nCombinations; Combination++)
 	{
 		const FGpuShaderIR& NativeIR = rBinary.GetIR(FGpuShaderFormat::SPIR_V, Combination);
-		if (!CompileShaderSource_GLSL_Vulkan(Source, Combination, rBinary, FGpuShaderFormat::SPIR_V_SDL, &NativeIR))
+		if (!CompileShaderSource_GLSL_VulkanSDL(Source, Combination, rBinary, NativeIR))
 		{
 			FLog::Error("[FGpuShaderCompiler] Failed to compile shader source '%s' to SDL-compatible SPIR-V", Source.m_Name.GetPtr());
 			return false;
