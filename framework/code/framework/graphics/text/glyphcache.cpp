@@ -16,14 +16,22 @@
 // ----------------------------------------------------------------
 struct FCoverageGammaLUT
 {
-	static constexpr float32 GAMMA = 1.43f;
+	static constexpr float32 GAMMA = 1.0f;
 
 	FCoverageGammaLUT()
 	{
 		m_aTable[0] = 0;
 
-		for (int i = 1; i < 256; i++)
-			m_aTable[i] = uint8(FMath::Round(255.0f * FMath::Pow(i / 255.0f, 1.0f / GAMMA)));
+		if constexpr (GAMMA == 1.0f)
+		{
+			for (int i = 1; i < 256; i++)
+				m_aTable[i] = uint8(i);
+		}
+		else
+		{
+			for (int i = 1; i < 256; i++)
+				m_aTable[i] = uint8(FMath::Round(255.0f * FMath::Pow(i / 255.0f, 1.0f / GAMMA)));
+		}
 	}
 
 	uint8 m_aTable[256];
