@@ -34,7 +34,7 @@ public:
 	// Function:	FSharedPtr
 	// Description:	N/A
 	// ----------------------------------------------------------------
-	F_INLINE explicit FSharedPtr(T* p) : m_pPtr(p), m_pRefCount(new FReferenceCount<T>)
+	F_INLINE explicit FSharedPtr(T* p) : m_pPtr(p), m_pRefCount(new FReferenceCount<T>(p))
 	{
 		F_ASSERT(p != nullptr);
 	}
@@ -44,7 +44,7 @@ public:
 	// Description:	N/A
 	// ----------------------------------------------------------------
 	template <typename TDeleter>
-	F_INLINE explicit FSharedPtr(T* p, const TDeleter&) : m_pPtr(p), m_pRefCount(new FReferenceCount<T, TDeleter>)
+	F_INLINE explicit FSharedPtr(T* p, const TDeleter&) : m_pPtr(p), m_pRefCount(new FReferenceCount<T, TDeleter>(p))
 	{
 		F_ASSERT(p != nullptr);
 	}
@@ -71,6 +71,30 @@ public:
 			m_pRefCount = p.m_pRefCount;
 			m_pRefCount->IncrementHard();
 		}
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	FSharedPtr
+	// Description:	Share ownership while pointing at another object
+	// ----------------------------------------------------------------
+	template <typename T2>
+	FSharedPtr(const FSharedPtr<T2>& Owner, T* pAlias) : m_pPtr(pAlias), m_pRefCount(Owner.m_pRefCount)
+	{
+		F_ASSERT(Owner.m_pPtr != nullptr && Owner.m_pRefCount != nullptr && pAlias != nullptr);
+		m_pRefCount->IncrementHard();
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	FSharedPtr
+	// Description:	Transfer ownership while pointing at another object
+	// ----------------------------------------------------------------
+	template <typename T2>
+	FSharedPtr(FSharedPtr<T2>&& Owner, T* pAlias) noexcept : m_pPtr(pAlias), m_pRefCount(Owner.m_pRefCount)
+	{
+		F_ASSERT(Owner.m_pPtr != nullptr && Owner.m_pRefCount != nullptr && pAlias != nullptr);
+
+		Owner.m_pPtr = nullptr;
+		Owner.m_pRefCount = nullptr;
 	}
 
 	// ----------------------------------------------------------------
@@ -109,7 +133,7 @@ public:
 			// Delete reference count object if this is the last smart pointer object
 			const bool bDeleteRefCount = m_pRefCount->GetWeakCount() == 0;
 
-			m_pRefCount->Delete(m_pPtr);
+			m_pRefCount->Delete();
 
 			if (bDeleteRefCount)
 				delete m_pRefCount;
@@ -128,7 +152,7 @@ public:
 	// ----------------------------------------------------------------
 	FSharedPtr<T>& operator = (const FSharedPtr<T>& sp)
 	{
-		if (m_pRefCount != sp.m_pRefCount)
+		if (m_pPtr != sp.m_pPtr || m_pRefCount != sp.m_pRefCount)
 		{
 			if (sp)
 				sp.m_pRefCount->IncrementHard();
@@ -148,7 +172,7 @@ public:
 	// ----------------------------------------------------------------
 	FSharedPtr<T>& operator = (FSharedPtr<T>&& sp)
 	{
-		if (m_pRefCount != sp.m_pRefCount)
+		if (m_pPtr != sp.m_pPtr || m_pRefCount != sp.m_pRefCount)
 		{
 			Reset();
 
@@ -335,7 +359,7 @@ public:
 	// ----------------------------------------------------------------
 	FWeakPtr<T>& operator = (const FWeakPtr<T>& wp)
 	{
-		if (m_pRefCount != wp.m_pRefCount)
+		if (m_pPtr != wp.m_pPtr || m_pRefCount != wp.m_pRefCount)
 		{
 			Reset();
 

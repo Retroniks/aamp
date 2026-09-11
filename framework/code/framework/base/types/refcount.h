@@ -34,7 +34,7 @@ public:
 	F_INLINE uint32 GetHardCount() { return m_Hard.load(std::memory_order_relaxed); }
 
 	// Delete implementation
-	virtual void Delete(const void* pPtr) pure;
+	virtual void Delete() pure;
 
 private:
 	// Hard reference count
@@ -68,6 +68,12 @@ template <typename T, typename TDeleter = FDefaultDeleter<T>>
 class FReferenceCount : public FReferenceCountBase
 {
 public:
+	// Store the pointer owned by this reference count
+	explicit FReferenceCount(T* pPtr) : m_pPtr(pPtr) { }
+
 	// Default delete implementation
-	virtual void Delete(const void* pPtr) { TDeleter::Delete((T*)pPtr); }
+	virtual void Delete() override { TDeleter::Delete(m_pPtr); }
+
+private:
+	T* m_pPtr;
 };

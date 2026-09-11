@@ -52,6 +52,45 @@ private:
 };
 
 // ----------------------------------------------------------------
+// Struct:		FAliasedSharedPtrTestObject
+// Description:	Owner with distinct objects that can be aliased
+// ----------------------------------------------------------------
+struct FAliasedSharedPtrTestObject
+{
+	explicit FAliasedSharedPtrTestObject(std::atomic<int>* pCounter) : m_pCounter(pCounter) { ++(*m_pCounter); }
+	~FAliasedSharedPtrTestObject() { --(*m_pCounter); }
+
+	std::atomic<int>* m_pCounter;
+	int m_First = 42;
+	int m_Second = 99;
+};
+
+// ----------------------------------------------------------------
+// Struct:		FAliasedSharedPtrTestDeleter
+// Description:	Tracks the pointer passed to a custom deleter
+// ----------------------------------------------------------------
+struct FAliasedSharedPtrTestDeleter
+{
+	static void Delete(const FAliasedSharedPtrTestObject* pPtr);
+
+	static const FAliasedSharedPtrTestObject* ms_pDeleted;
+	static int ms_nDeleteCount;
+};
+
+const FAliasedSharedPtrTestObject* FAliasedSharedPtrTestDeleter::ms_pDeleted = nullptr;
+int FAliasedSharedPtrTestDeleter::ms_nDeleteCount = 0;
+
+// ----------------------------------------------------------------
+// Function:	Delete
+// Description:	N/A
+// ----------------------------------------------------------------
+void FAliasedSharedPtrTestDeleter::Delete(const FAliasedSharedPtrTestObject* pPtr)
+{
+	ms_pDeleted = pPtr;
+	++ms_nDeleteCount;
+}
+
+// ----------------------------------------------------------------
 // Function:	TestBasicConstruction
 // Description:	Tests basic construction and destruction
 // ----------------------------------------------------------------
@@ -385,6 +424,125 @@ static int TestCasting()
 }
 
 // ----------------------------------------------------------------
+// Function:	TestAliasingConstruction
+// Description:	Tests alias construction and assignment
+// ----------------------------------------------------------------
+static int TestAliasingConstruction()
+{
+	std::atomic<int> Counter = 0;
+
+	{
+		FSharedPtr<FAliasedSharedPtrTestObject> Owner(new FAliasedSharedPtrTestObject(&Counter));
+		FSharedPtr<int> First(Owner, &Owner->m_First);
+		FSharedPtr<int> Second(Owner, &Owner->m_Second);
+
+		if (First.GetPtr() != &Owner->m_First || *First != 42)
+			return __LINE__;
+		if (Second.GetPtr() != &Owner->m_Second || *Second != 99)
+			return __LINE__;
+		if (Owner.GetHardReferenceCount() != 3)
+			return __LINE__;
+
+		First = Second;
+		if (First.GetPtr() != &Owner->m_Second || Owner.GetHardReferenceCount() != 3)
+			return __LINE__;
+
+		FSharedPtr<int> Moved(Owner, &Owner->m_First);
+		Moved = FMove(Second);
+		if (Second != nullptr || Moved.GetPtr() != &Owner->m_Second)
+			return __LINE__;
+		if (Owner.GetHardReferenceCount() != 3)
+			return __LINE__;
+	}
+
+	if (Counter != 0)
+		return __LINE__;
+
+	{
+		FSharedPtr<FAliasedSharedPtrTestObject> Owner(new FAliasedSharedPtrTestObject(&Counter));
+		int* pSecond = &Owner->m_Second;
+		FSharedPtr<const int> Alias(FMove(Owner), pSecond);
+
+		if (Owner != nullptr || Alias.GetPtr() != pSecond || *Alias != 99)
+			return __LINE__;
+		if (Alias.GetHardReferenceCount() != 1)
+			return __LINE__;
+	}
+
+	if (Counter != 0)
+		return __LINE__;
+
+	return 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	TestAliasingDeletion
+// Description:	Tests that aliases delete the original owner
+// ----------------------------------------------------------------
+static int TestAliasingDeletion()
+{
+	std::atomic<int> Counter = 0;
+
+	{
+		FAliasedSharedPtrTestObject Object(&Counter);
+		FAliasedSharedPtrTestDeleter::ms_pDeleted = nullptr;
+		FAliasedSharedPtrTestDeleter::ms_nDeleteCount = 0;
+
+		{
+			FSharedPtr<FAliasedSharedPtrTestObject> Owner(&Object, FAliasedSharedPtrTestDeleter());
+			FSharedPtr<int> Alias(Owner, &Object.m_Second);
+			Owner.Reset();
+
+			if (Counter != 1 || *Alias != 99)
+				return __LINE__;
+		}
+
+		if (FAliasedSharedPtrTestDeleter::ms_pDeleted != &Object)
+			return __LINE__;
+		if (FAliasedSharedPtrTestDeleter::ms_nDeleteCount != 1)
+			return __LINE__;
+	}
+
+	if (Counter != 0)
+		return __LINE__;
+
+	return 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	TestAliasingWeakPtr
+// Description:	Tests weak pointers to aliased objects
+// ----------------------------------------------------------------
+static int TestAliasingWeakPtr()
+{
+	std::atomic<int> Counter = 0;
+	FSharedPtr<FAliasedSharedPtrTestObject> Owner(new FAliasedSharedPtrTestObject(&Counter));
+	FSharedPtr<int> First(Owner, &Owner->m_First);
+	FSharedPtr<int> Second(Owner, &Owner->m_Second);
+	FWeakPtr<int> WeakFirst(First);
+	FWeakPtr<int> WeakSecond(Second);
+
+	WeakFirst = WeakSecond;
+	FSharedPtr<int> Locked = WeakFirst.Lock();
+	if (Locked.GetPtr() != &Owner->m_Second || *Locked != 99)
+		return __LINE__;
+
+	Owner.Reset();
+	First.Reset();
+	Second.Reset();
+	if (Counter != 1 || Locked.GetHardReferenceCount() != 1)
+		return __LINE__;
+
+	Locked.Reset();
+	if (Counter != 0)
+		return __LINE__;
+	if (WeakFirst.Lock() != nullptr || WeakSecond.Lock() != nullptr)
+		return __LINE__;
+
+	return 0;
+}
+
+// ----------------------------------------------------------------
 // Struct:		FThreadTestData
 // Description:	Data for threaded tests
 // ----------------------------------------------------------------
@@ -678,6 +836,18 @@ static int FUnitTest_FSharedPtr()
 		return Result;
 
 	Result = TestCasting();
+	if (Result != 0)
+		return Result;
+
+	Result = TestAliasingConstruction();
+	if (Result != 0)
+		return Result;
+
+	Result = TestAliasingDeletion();
+	if (Result != 0)
+		return Result;
+
+	Result = TestAliasingWeakPtr();
 	if (Result != 0)
 		return Result;
 
