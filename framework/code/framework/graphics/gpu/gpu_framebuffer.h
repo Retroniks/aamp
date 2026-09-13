@@ -49,6 +49,8 @@ public:
 	FGpuTexture* GetColorAttachment(int iIndex) const;
 	// Returns the depth texture if available
 	FGpuTexture* GetDepthAttachment() const;
+	// Returns the shared depth texture reference if available
+	const FSharedPtr<FGpuTexture>& GetDepthAttachmentRef() const { return m_DepthAttachment; }
 
 private:
 	// Color attachments
