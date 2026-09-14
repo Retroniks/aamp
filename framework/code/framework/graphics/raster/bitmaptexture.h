@@ -25,8 +25,10 @@ public:
 
 	// Sample bilinear at the given mip level, wrapping instead of clamping to edge if bRepeat
 	F_INLINE vec3 SampleBilinear(fp32 u, fp32 v, int iMip, bool bRepeat) const;
-	// Sample bilinear with cheap linear color decode, wrapping instead of clamping to edge if bRepeat
+	// Sample bilinear with exact linear color decode, wrapping instead of clamping to edge if bRepeat
 	F_INLINE vec3 SampleBilinearLinear(fp32 u, fp32 v, int iMip, bool bRepeat) const;
+	// Sample bilinear with approximate linear color decode, wrapping instead of clamping to edge if bRepeat
+	F_INLINE vec3 SampleBilinearLinearApprox(fp32 u, fp32 v, int iMip, bool bRepeat) const;
 
 	// Returns the number of mip levels, including the base level
 	F_INLINE int GetNumMips() const { return m_Mips.GetNum(); }
@@ -58,11 +60,20 @@ F_INLINE vec3 FBitmapTexture::SampleBilinear(fp32 u, fp32 v, int iMip, bool bRep
 
 // ----------------------------------------------------------------
 // Function:	SampleBilinearLinear
-// Description:	Bilinear sample with cheap linear color decode
+// Description:	Bilinear sample with exact linear color decode
 // ----------------------------------------------------------------
 F_INLINE vec3 FBitmapTexture::SampleBilinearLinear(fp32 u, fp32 v, int iMip, bool bRepeat) const
 {
 	return FBitmapTools::SampleBilinearLinear(m_Mips[iMip], u, v, bRepeat);
+}
+
+// ----------------------------------------------------------------
+// Function:	SampleBilinearLinearApprox
+// Description:	Bilinear sample with approximate linear color decode
+// ----------------------------------------------------------------
+F_INLINE vec3 FBitmapTexture::SampleBilinearLinearApprox(fp32 u, fp32 v, int iMip, bool bRepeat) const
+{
+	return FBitmapTools::SampleBilinearLinearApprox(m_Mips[iMip], u, v, bRepeat);
 }
 
 // ----------------------------------------------------------------

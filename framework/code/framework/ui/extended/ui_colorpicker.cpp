@@ -28,7 +28,7 @@ static FColor32 HSVToRGB(const vec3& HSV)
 	const fp32 B = FClamp01( 2 - FMath::Abs(HSV[0] * 6 - 4) );
 	const vec3 Hue(R, G, B);
 
-	return ((Hue - vec3(1)) * HSV[1] + vec3(1)) * HSV[2];
+	return FColor32(((Hue - vec3(1)) * HSV[1] + vec3(1)) * HSV[2]);
 }
 
 // ----------------------------------------------------------------

@@ -141,6 +141,7 @@ bool FGpuContext_SDL::Create(FWindow* pWindow, const FWindowGpuContextInfo& Info
 	m_Capabilities.m_bSupportsStorageBuffer = true;
 	m_Capabilities.m_bSupportsComputeShader = true;
 	m_Capabilities.m_bSupportsHardwarePCF = true;
+	m_Capabilities.m_bBackbufferSRGB = SDL_WindowSupportsGPUSwapchainComposition(m_pSDLDevice, m_pSDLWindow, SDL_GPU_SWAPCHAINCOMPOSITION_SDR_LINEAR);
 
 	// Fill in transforms
 	m_Transforms.m_NativeClipSpaceTransform = mat4::ConstructIdentity();
@@ -734,8 +735,13 @@ void FGpuContext_SDL::SetSwapInterval(FGpuSwapInterval Interval)
 		PresentMode = SDL_GPU_PRESENTMODE_VSYNC;
 	}
 
-	if (!SDL_SetGPUSwapchainParameters(m_pSDLDevice, m_pSDLWindow, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, PresentMode))
+	const SDL_GPUSwapchainComposition Composition = m_Capabilities.m_bBackbufferSRGB ? SDL_GPU_SWAPCHAINCOMPOSITION_SDR_LINEAR : SDL_GPU_SWAPCHAINCOMPOSITION_SDR;
+	if (!SDL_SetGPUSwapchainParameters(m_pSDLDevice, m_pSDLWindow, Composition, PresentMode))
+	{
 		FLog::Warning("[SDLGpuDrv] SDL_SetGPUSwapchainParameters failed: %s", SDL_GetError());
+		m_Capabilities.m_bBackbufferSRGB = false;
+		SDL_SetGPUSwapchainParameters(m_pSDLDevice, m_pSDLWindow, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, PresentMode);
+	}
 }
 
 // ----------------------------------------------------------------

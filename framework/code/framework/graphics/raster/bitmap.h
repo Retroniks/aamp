@@ -37,13 +37,15 @@ public:
 	enum LFormat : uint8
 	{
 		FMT_UNASSIGNED,
-		FMT_GREY8,				// 8-bit
-		FMT_PALETTE8,			// 8-bit
-		FMT_RGB8,				// 24-bit
-		FMT_RGBA8,				// 32-bit
-		FMT_R32F,				// 32-bit float
-		FMT_RGB32F,				// 96-bit float
-		FMT_RGBA32F,			// 128-bit float
+		FMT_R8_LINEAR,			// 8-bit
+		FMT_PALETTE8_SRGB,		// 8-bit
+		FMT_RGB8_LINEAR,		// 24-bit
+		FMT_RGBA8_LINEAR,		// 32-bit
+		FMT_RGB8_SRGB,			// 24-bit
+		FMT_RGBA8_SRGB,			// 32-bit
+		FMT_R32F_LINEAR,		// 32-bit float
+		FMT_RGB32F_LINEAR,		// 96-bit float
+		FMT_RGBA32F_LINEAR,		// 128-bit float
 		MAX_FORMATS
 	};
 
@@ -55,49 +57,57 @@ public:
 
 	// Create bitmap
 	bool Create(LFormat Format, int Width, int Height, void* pData = nullptr);
-	// Destroy bitmap
-	void Destroy();
-
 	// Read from input stream
 	bool Read(FReader&);
 	// Read from file
 	bool Read(const FString& Filename);
 	// Write to file
 	bool Write(const FString& Filename) const;
+	// Destroy bitmap
+	void Destroy();
 
 	// Clear all pixels to 0
 	void ClearToBlack();
-	// Clear all pixels to the given color
+	// Clear an sRGB bitmap to the given sRGB color
 	void ClearToColor(const FColor32& Color);
+	// Clear a linear bitmap to the given linear 8-bit color
+	void ClearToColor(const FColor32Linear& Color);
+	// Clear a linear bitmap to the given linear float color
+	void ClearToColor(const FColor128Linear& Color);
 	// Blit sub-rectangle to another bitmap
 	void Blit(FBitmap& rDstBitmap, ivec2 SrcPos, ivec2 DstPos, ivec2 Size);
 
-	// Set palette to use with the format FMT_PALETTE8
-	void SetPalette(const FPaletteSP&);
-	// Set pixel color. Coordinate must be inside the bitmap boundaries
+	// Set pixel in an sRGB bitmap. Coordinate must be inside the bitmap boundaries
 	void SetPixel(int x, int y, const FColor32& Color);
-	// Set pixel color. Will handle coordinates outside the bitmap boundaries
+	// Set pixel in a linear bitmap. Coordinate must be inside the bitmap boundaries
+	void SetPixel(int x, int y, const FColor32Linear& Color);
+	// Set pixel in an sRGB bitmap. Will handle coordinates outside the bitmap boundaries
 	void SetPixelSafe(int x, int y, const FColor32& Color);
-	// Set 8-bit pixel value. Coordinate must be inside the bitmap boundaries
+	// Set pixel in a linear bitmap. Will handle coordinates outside the bitmap boundaries
+	void SetPixelSafe(int x, int y, const FColor32Linear& Color);
+	// Set raw 8-bit scalar or palette index. Coordinate must be inside the bitmap boundaries
 	void SetPixel8(int x, int y, uint8 Color);
-	// Set 8-bit pixel value. Will handle coordinates outside the bitmap boundaries
+	// Set raw 8-bit scalar or palette index. Will handle coordinates outside the bitmap boundaries
 	void SetPixel8Safe(int x, int y, uint8 Color);
-	// Set pixel color for float formats. Coordinate must be inside the bitmap boundaries
-	void SetPixelF(int x, int y, const FColor128f& Color);
-	// Set pixel color for float formats. Will handle coordinates outside the bitmap boundaries
-	void SetPixelFSafe(int x, int y, const FColor128f& Color);
-	// Returns the 8-bit value at the given pixel coordinate
+	// Set pixel in a linear bitmap. Coordinate must be inside the bitmap boundaries
+	void SetPixel(int x, int y, const FColor128Linear& Color);
+	// Set pixel in a linear bitmap. Will handle coordinates outside the bitmap boundaries
+	void SetPixelSafe(int x, int y, const FColor128Linear& Color);
+	// Returns a raw 8-bit scalar or palette index at the given pixel coordinate
 	uint8 GetPixel8(int x, int y) const;
-	// Returns the 32-bit color at the given pixel coordinate
+	// Returns the stored sRGB color at the given pixel coordinate
 	FColor32 GetPixel(int x, int y) const;
-	// Returns the 127-bit float color at the given pixel coordinate
-	FColor128f GetPixelF(int x, int y) const;
-
-	// Returns duplicated bitmap data and caller is responsible for freeing it
-	void* DuplicateData() const;
+	// Returns a pixel from a linear bitmap in the requested linear representation
+	template <typename T> T GetPixel(int x, int y) const;
+	// Convert pixels to the selected format without modifying this bitmap
+	bool Convert(LFormat Format, FBitmap& rDestBitmap) const;
+	// Change the color-space interpretation without transforming stored pixels
+	bool ReinterpretColorSpace(FColorSpace ColorSpace);
 
 	// Returns true if the bitmap is valid/created
 	bool IsValid() const;
+	// Set palette to use with the format FMT_PALETTE8_SRGB
+	void SetPalette(const FPaletteSP&);
 	// Returns byte pitch of a horizontal row
 	int GetPitch() const { return m_Pitch; }
 	// Return width
@@ -120,13 +130,23 @@ public:
 	FPaletteSP GetPalette() const { return m_Palette; }
 	// Return format
 	LFormat GetFormat() const { return m_Format; }
-
+	// Returns true if format stores sRGB color data
+	static constexpr bool IsSRGBFormat(LFormat Format) { return Format == FMT_PALETTE8_SRGB || Format == FMT_RGB8_SRGB || Format == FMT_RGBA8_SRGB; }
+	// Returns true if format stores linear data
+	static constexpr bool IsLinearFormat(LFormat Format) { return Format == FMT_R8_LINEAR || Format == FMT_RGB8_LINEAR || Format == FMT_RGBA8_LINEAR || Format == FMT_R32F_LINEAR || Format == FMT_RGB32F_LINEAR || Format == FMT_RGBA32F_LINEAR; }
+	// Returns true if format stores floating-point data
+	static constexpr bool IsFloatFormat(LFormat Format) { return Format == FMT_R32F_LINEAR || Format == FMT_RGB32F_LINEAR || Format == FMT_RGBA32F_LINEAR; }
 	// Copy assign operator
 	void operator = (const FBitmap&);
 	// Move assign operator
 	void operator = (FBitmap&&) noexcept;
+	// Returns duplicated bitmap data and caller is responsible for freeing it
+	void* DuplicateData() const;
 
 private:
+	FColor32 GetPixelSRGB(int x, int y) const;
+	FColor128Linear GetPixelLinear(int x, int y) const;
+
 	FPaletteSP m_Palette;
 	void* m_pData = nullptr;
 	int32 m_Width = 0;
@@ -135,3 +155,19 @@ private:
 	uint8 m_BytesPerPixel = 0;
 	LFormat m_Format = FMT_UNASSIGNED;
 };
+
+// ----------------------------------------------------------------
+// Function:	GetPixel
+// Description:	N/A
+// ----------------------------------------------------------------
+template <typename T>
+T FBitmap::GetPixel(int x, int y) const
+{
+	static_assert(std::is_same_v<T, FColor32Linear> || std::is_same_v<T, FColor128Linear>);
+	F_ASSERT(IsLinearFormat(m_Format));
+
+	if constexpr (std::is_same_v<T, FColor32Linear>)
+		return FColorTransfer::ToLinear8(GetPixelLinear(x, y));
+	else
+		return GetPixelLinear(x, y);
+}

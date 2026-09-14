@@ -707,7 +707,10 @@ void FGpuContext_OpenGL::SetFramebuffer(FGpuFramebuffer* pFramebuffer, int Color
 	}
 	else
 	{
-		glDisable(GL_FRAMEBUFFER_SRGB);
+		if (m_Capabilities.m_bBackbufferSRGB)
+			glEnable(GL_FRAMEBUFFER_SRGB);
+		else
+			glDisable(GL_FRAMEBUFFER_SRGB);
 		glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
 		glDrawBuffer(GL_BACK);

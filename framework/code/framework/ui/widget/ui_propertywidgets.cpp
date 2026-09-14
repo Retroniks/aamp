@@ -932,7 +932,7 @@ void FPropertyWidgetColor::OnPropertyChanged()
 	vec3 Color;
 	GetPropertyValue(Color);
 
-	m_ColorWidget->SetColor(Color);
+	m_ColorWidget->SetColor(FColor32(Color));
 }
 
 // ----------------------------------------------------------------
@@ -944,7 +944,7 @@ bool FPropertyWidgetColor::Event_OnColorChanged(FUserInterface*, const FSharedPt
 	const FSharedPtr<FColorWidget> ColorWidget = Event->GetSource();
 	const FColor32& Color = ColorWidget->GetColor();
 
-	SetPropertyValue(vec3(Color));
+	SetPropertyValue(Color.ToVec3());
 
 	return true;
 }

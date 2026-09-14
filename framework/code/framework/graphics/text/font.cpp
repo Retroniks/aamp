@@ -245,7 +245,7 @@ bool FFont::RasterString(const FString& Str, FBitmap& rDest)
 	}
 
 	// Create image
-	rDest.Create(FBitmap::FMT_GREY8, ImageSize.x, ImageSize.y);
+	rDest.Create(FBitmap::FMT_R8_LINEAR, ImageSize.x, ImageSize.y);
 	rDest.ClearToBlack();
 
 	ivec2 GlyphPos(0, 0);

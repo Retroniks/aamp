@@ -81,7 +81,7 @@ void FGlyphCache::Create(FGpuContext* pContext, int Width, int Height)
 	m_pContext = pContext;
 
 	// Create image
-	m_Bitmap.Create(FBitmap::FMT_GREY8, Width, Height);
+	m_Bitmap.Create(FBitmap::FMT_R8_LINEAR, Width, Height);
 	m_Bitmap.ClearToBlack();
 
 	// Create packer

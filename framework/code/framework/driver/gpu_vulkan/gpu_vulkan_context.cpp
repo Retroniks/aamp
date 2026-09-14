@@ -450,7 +450,7 @@ bool FGpuContext_Vulkan::CreateSwapchain()
 	VkSurfaceFormatKHR ChosenFormat = SurfaceFormats[0];
 	for (int iFormat = 0; iFormat < SurfaceFormats.GetNum(); iFormat++)
 	{
-		if (SurfaceFormats[iFormat].format == VK_FORMAT_B8G8R8A8_UNORM && SurfaceFormats[iFormat].colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR)
+		if (SurfaceFormats[iFormat].format == VK_FORMAT_B8G8R8A8_SRGB && SurfaceFormats[iFormat].colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR)
 		{
 			ChosenFormat = SurfaceFormats[iFormat];
 			break;
@@ -458,6 +458,7 @@ bool FGpuContext_Vulkan::CreateSwapchain()
 	}
 
 	m_SwapchainFormat = ChosenFormat.format;
+	m_Capabilities.m_bBackbufferSRGB = ChosenFormat.format == VK_FORMAT_B8G8R8A8_SRGB || ChosenFormat.format == VK_FORMAT_R8G8B8A8_SRGB;
 
 	// Choose present mode
 	VkPresentModeKHR ChosenPresentMode = VK_PRESENT_MODE_FIFO_KHR;

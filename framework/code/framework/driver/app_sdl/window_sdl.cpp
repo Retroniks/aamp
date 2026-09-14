@@ -478,7 +478,7 @@ bool FWindow_SDL::Create(const FWindowInfo& Info)
 	m_NormalSize = GetSize();
 	m_bTrackNormalGeometry = !Info.m_bMaximized;
 
-	if (Info.m_Icon.IsValid() && Info.m_Icon.GetFormat() == FBitmap::FMT_RGBA8)
+	if (Info.m_Icon.IsValid() && (Info.m_Icon.GetFormat() == FBitmap::FMT_RGBA8_LINEAR || Info.m_Icon.GetFormat() == FBitmap::FMT_RGBA8_SRGB))
 	{
 		SDL_Surface* pSurface = SDL_CreateSurfaceFrom(
 			Info.m_Icon.GetWidth(),

@@ -8,11 +8,41 @@
 #include <framework/base/types/color.h>
 #include "unittest.h"
 
+template <typename T>
+static constexpr bool FColor32HasLerp = requires(T Color)
+{
+	Color.LerpTo(Color, 0.5f);
+};
+
+template <typename T>
+static constexpr bool FColorTransferHasToLinear = requires(T Color)
+{
+	FColorTransfer::ToLinear(Color);
+};
+
+template <typename T>
+static constexpr bool FColorTransferHasToSRGB8 = requires(T Color)
+{
+	FColorTransfer::ToSRGB8(Color);
+};
+
+F_ASSERT_STATIC((!std::is_convertible_v<FColor32, FColor32Linear>));
+F_ASSERT_STATIC((!std::is_convertible_v<FColor32Linear, FColor32>));
+F_ASSERT_STATIC((!std::is_convertible_v<vec4, FColor32>));
+F_ASSERT_STATIC((!std::is_convertible_v<vec4, FColor32Linear>));
+F_ASSERT_STATIC((!std::is_convertible_v<vec4, FColor128Linear>));
+F_ASSERT_STATIC(!FColor32HasLerp<FColor32>);
+F_ASSERT_STATIC(FColor32HasLerp<FColor32Linear>);
+F_ASSERT_STATIC(FColorTransferHasToLinear<FColor32>);
+F_ASSERT_STATIC(!FColorTransferHasToLinear<FColor128Linear>);
+F_ASSERT_STATIC(FColorTransferHasToSRGB8<FColor128Linear>);
+F_ASSERT_STATIC(!FColorTransferHasToSRGB8<FColor32>);
+
 // ----------------------------------------------------------------
-// Function:	FColor128fAlmostEqual
+// Function:	FColor128LinearAlmostEqual
 // Description:	Compare colors with an epsilon
 // ----------------------------------------------------------------
-static bool FColor128fAlmostEqual(const FColor128f& A, const FColor128f& B, fp32 Epsilon = 0.0001f)
+static bool FColor128LinearAlmostEqual(const FColor128Linear& A, const FColor128Linear& B, fp32 Epsilon = 0.0001f)
 {
 	return FMath::Abs(A.GetRedF32() - B.GetRedF32()) <= Epsilon
 		&& FMath::Abs(A.GetGreenF32() - B.GetGreenF32()) <= Epsilon
@@ -83,25 +113,25 @@ static int TestColor32_Constructors()
 
 // ----------------------------------------------------------------
 // Function:	TestColor128f_Constructors
-// Description:	Test FColor128f construction
+// Description:	Test FColor128Linear construction
 // ----------------------------------------------------------------
 static int TestColor128f_Constructors()
 {
 	const fp32 Epsilon = 0.0001f;
 
-	const FColor128f Default;
-	if (Default != FColor128f(0.0f, 0.0f, 0.0f, 0.0f))
+	const FColor128Linear Default;
+	if (Default != FColor128Linear(0.0f, 0.0f, 0.0f, 0.0f))
 		return __LINE__;
 
-	const FColor128f Grey(0.5f);
-	if (Grey != FColor128f(0.5f, 0.5f, 0.5f, 0.5f))
+	const FColor128Linear Grey(0.5f);
+	if (Grey != FColor128Linear(0.5f, 0.5f, 0.5f, 0.5f))
 		return __LINE__;
 
-	const FColor128f Floats(0.1f, 0.2f, 0.3f, 0.4f);
+	const FColor128Linear Floats(0.1f, 0.2f, 0.3f, 0.4f);
 	if (Floats.GetRedF32() != 0.1f || Floats.GetGreenF32() != 0.2f || Floats.GetBlueF32() != 0.3f || Floats.GetAlphaF32() != 0.4f)
 		return __LINE__;
 
-	const FColor128f Bytes(uint8(128), uint8(64), uint8(255), uint8(0));
+	const FColor128Linear Bytes(uint8(128), uint8(64), uint8(255), uint8(0));
 	if (FMath::Abs(Bytes.GetRedF32() - 128.0f / 255.0f) > Epsilon)
 		return __LINE__;
 	if (FMath::Abs(Bytes.GetGreenF32() - 64.0f / 255.0f) > Epsilon)
@@ -109,7 +139,7 @@ static int TestColor128f_Constructors()
 	if (Bytes.GetBlueF32() != 1.0f || Bytes.GetAlphaF32() != 0.0f)
 		return __LINE__;
 
-	const FColor128f Packed(0x8040FF00u);
+	const FColor128Linear Packed(0x8040FF00u);
 	if (FMath::Abs(Packed.GetRedF32() - 128.0f / 255.0f) > Epsilon)
 		return __LINE__;
 	if (FMath::Abs(Packed.GetGreenF32() - 64.0f / 255.0f) > Epsilon)
@@ -117,41 +147,35 @@ static int TestColor128f_Constructors()
 	if (Packed.GetBlueF32() != 1.0f || Packed.GetAlphaF32() != 0.0f)
 		return __LINE__;
 
-	const FColor128f Ints(128, 64, 255, 0);
+	const FColor128Linear Ints(uint8(128), uint8(64), uint8(255), uint8(0));
 	if (FMath::Abs(Ints.GetRedF32() - 128.0f / 255.0f) > Epsilon)
 		return __LINE__;
 
-	const FColor128f From32(FColor32(uint8(10), uint8(20), uint8(30), uint8(40)));
-	if (FMath::Abs(From32.GetRedF32() - 10.0f / 255.0f) > Epsilon)
-		return __LINE__;
-	if (FMath::Abs(From32.GetAlphaF32() - 40.0f / 255.0f) > Epsilon)
+	const FColor128Linear Vec3(vec3(0.1f, 0.2f, 0.3f));
+	if (Vec3 != FColor128Linear(0.1f, 0.2f, 0.3f, 1.0f))
 		return __LINE__;
 
-	const FColor128f Vec3(vec3(0.1f, 0.2f, 0.3f));
-	if (Vec3 != FColor128f(0.1f, 0.2f, 0.3f, 1.0f))
+	const FColor128Linear Vec4(vec4(0.1f, 0.2f, 0.3f, 0.4f));
+	if (Vec4 != FColor128Linear(0.1f, 0.2f, 0.3f, 0.4f))
 		return __LINE__;
 
-	const FColor128f Vec4(vec4(0.1f, 0.2f, 0.3f, 0.4f));
-	if (Vec4 != FColor128f(0.1f, 0.2f, 0.3f, 0.4f))
-		return __LINE__;
-
-	const FColor128f IVec3(ivec3(128, 64, 255));
+	const FColor128Linear IVec3(ivec3(128, 64, 255));
 	if (FMath::Abs(IVec3.GetRedF32() - 128.0f / 255.0f) > Epsilon)
 		return __LINE__;
 	if (IVec3.GetAlphaF32() != 1.0f)
 		return __LINE__;
 
-	const FColor128f IVec4(ivec4(128, 64, 255, 0));
+	const FColor128Linear IVec4(ivec4(128, 64, 255, 0));
 	if (FMath::Abs(IVec4.GetGreenF32() - 64.0f / 255.0f) > Epsilon)
 		return __LINE__;
 	if (IVec4.GetAlphaF32() != 0.0f)
 		return __LINE__;
 
-	const FColor128f NewAlphaFloat(Vec4, 0.9f);
-	if (NewAlphaFloat != FColor128f(0.1f, 0.2f, 0.3f, 0.9f))
+	const FColor128Linear NewAlphaFloat(Vec4, 0.9f);
+	if (NewAlphaFloat != FColor128Linear(0.1f, 0.2f, 0.3f, 0.9f))
 		return __LINE__;
 
-	const FColor128f NewAlphaByte(Vec4, uint32(128));
+	const FColor128Linear NewAlphaByte(Vec4, uint32(128));
 	if (FMath::Abs(NewAlphaByte.GetAlphaF32() - 128.0f / 255.0f) > Epsilon)
 		return __LINE__;
 
@@ -183,26 +207,22 @@ static int TestColor_Conversions()
 	if (Color32 != FColor32(uint8(127), uint8(63), uint8(255), uint8(0)))
 		return __LINE__;
 
-	const FColor128f Saturating128(-0.25f, 0.5f, 1.0f, 1.5f);
-	const FColor32 Saturated(Saturating128);
-	if (Saturated != FColor32(uint8(0), uint8(127), uint8(255), uint8(255)))
+	const FColor128Linear Saturating128(-0.25f, 0.5f, 1.0f, 1.5f);
+	const FColor32 Saturated = FColorTransfer::ToSRGB8(Saturating128);
+	if (Saturated != FColor32(uint8(0), uint8(188), uint8(255), uint8(255)))
 		return __LINE__;
 
-	const FColor32 CastSaturated = Saturating128.operator FColor32();
-	if (CastSaturated != Saturated)
-		return __LINE__;
-
-	const FColor128f Valid128(0.0f, 0.5f, 1.0f, 0.25f);
+	const FColor128Linear Valid128(0.0f, 0.5f, 1.0f, 0.25f);
 	if (Valid128.GetRedI8() != 0 || Valid128.GetGreenI8() != 127 || Valid128.GetBlueI8() != 255 || Valid128.GetAlphaI8() != 63)
 		return __LINE__;
 
-	const vec4 V4 = Color32;
+	const vec4 V4 = Color32.ToVec4();
 	if (FMath::Abs(V4.x - 127.0f / 255.0f) > Epsilon)
 		return __LINE__;
 	if (FMath::Abs(V4.y - 63.0f / 255.0f) > Epsilon || V4.z != 1.0f || V4.w != 0.0f)
 		return __LINE__;
 
-	const vec3 V3 = Valid128;
+	const vec3 V3 = Valid128.ToVec3();
 	if (V3.x != 0.0f || V3.y != 0.5f || V3.z != 1.0f)
 		return __LINE__;
 
@@ -225,7 +245,7 @@ static int TestColor_Packing()
 	if (Color32.GetABGR32() != 0x78563412u)
 		return __LINE__;
 
-	const FColor128f Color128(0x12345678u);
+	const FColor128Linear Color128(0x12345678u);
 	if (Color128.GetRGBA32() != 0x12345678u)
 		return __LINE__;
 	if (Color128.GetBGRA32() != 0x56341278u)
@@ -258,18 +278,18 @@ static int TestColor_SettersAndConstants()
 	if (Color32 != FColor32(uint8(1), uint8(2), uint8(3), uint8(4)))
 		return __LINE__;
 
-	FColor128f Color128;
+	FColor128Linear Color128;
 	Color128.SetWhite();
-	if (Color128 != FColor128f(1.0f, 1.0f, 1.0f, 1.0f))
+	if (Color128 != FColor128Linear(1.0f, 1.0f, 1.0f, 1.0f))
 		return __LINE__;
 	Color128.SetBlack();
-	if (Color128 != FColor128f(0.0f, 0.0f, 0.0f, 0.0f))
+	if (Color128 != FColor128Linear(0.0f, 0.0f, 0.0f, 0.0f))
 		return __LINE__;
 	Color128.SetRedF32(0.1f);
 	Color128.SetGreenF32(0.2f);
 	Color128.SetBlueF32(0.3f);
 	Color128.SetAlphaF32(0.4f);
-	if (Color128 != FColor128f(0.1f, 0.2f, 0.3f, 0.4f))
+	if (Color128 != FColor128Linear(0.1f, 0.2f, 0.3f, 0.4f))
 		return __LINE__;
 
 	if (F_COLOR_BLACK != FColor32(uint8(0), uint8(0), uint8(0), uint8(255)))
@@ -288,56 +308,56 @@ static int TestColor_SettersAndConstants()
 // ----------------------------------------------------------------
 static int TestColor_Operators()
 {
-	const FColor32 A(uint8(250), uint8(100), uint8(50), uint8(255));
-	const FColor32 B(uint8(10), uint8(200), uint8(100), uint8(128));
-	if (A + B != FColor32(uint8(255), uint8(255), uint8(150), uint8(255)))
+	const FColor32Linear A(uint8(250), uint8(100), uint8(50), uint8(255));
+	const FColor32Linear B(uint8(10), uint8(200), uint8(100), uint8(128));
+	if (A + B != FColor32Linear(uint8(255), uint8(255), uint8(150), uint8(255)))
 		return __LINE__;
-	if (A - B != FColor32(uint8(240), uint8(0), uint8(0), uint8(127)))
+	if (A - B != FColor32Linear(uint8(240), uint8(0), uint8(0), uint8(127)))
 		return __LINE__;
-	if (FColor32(uint8(128), uint8(64), uint8(255), uint8(0)) * FColor32(uint8(128), uint8(128), uint8(128), uint8(255)) != FColor32(uint8(64), uint8(32), uint8(128), uint8(0)))
+	if (FColor32Linear(uint8(128), uint8(64), uint8(255), uint8(0)) * FColor32Linear(uint8(128), uint8(128), uint8(128), uint8(255)) != FColor32Linear(uint8(64), uint8(32), uint8(128), uint8(0)))
 		return __LINE__;
 	if (A == B || !(A != B))
 		return __LINE__;
 
-	FColor32 C(uint8(0), uint8(10), uint8(20), uint8(30));
-	C += FColor32(uint8(10), uint8(10), uint8(10), uint8(10));
-	if (C != FColor32(uint8(10), uint8(20), uint8(30), uint8(40)))
+	FColor32Linear C(uint8(0), uint8(10), uint8(20), uint8(30));
+	C += FColor32Linear(uint8(10), uint8(10), uint8(10), uint8(10));
+	if (C != FColor32Linear(uint8(10), uint8(20), uint8(30), uint8(40)))
 		return __LINE__;
-	C -= FColor32(uint8(5), uint8(10), uint8(15), uint8(20));
-	if (C != FColor32(uint8(5), uint8(10), uint8(15), uint8(20)))
+	C -= FColor32Linear(uint8(5), uint8(10), uint8(15), uint8(20));
+	if (C != FColor32Linear(uint8(5), uint8(10), uint8(15), uint8(20)))
 		return __LINE__;
-	C *= FColor32(uint8(255), uint8(128), uint8(0), uint8(255));
-	if (C != FColor32(uint8(5), uint8(5), uint8(0), uint8(20)))
-		return __LINE__;
-
-	const FColor128f D(0.1f, 0.2f, 0.3f, 0.4f);
-	const FColor128f E(0.5f, 0.4f, 0.3f, 0.2f);
-	if (!FColor128fAlmostEqual(D + E, FColor128f(0.6f, 0.6f, 0.6f, 0.6f)))
-		return __LINE__;
-	if (!FColor128fAlmostEqual(E - D, FColor128f(0.4f, 0.2f, 0.0f, -0.2f)))
-		return __LINE__;
-	if (!FColor128fAlmostEqual(D * E, FColor128f(0.05f, 0.08f, 0.09f, 0.08f)))
-		return __LINE__;
-	if (!FColor128fAlmostEqual(D * 2.0f, FColor128f(0.2f, 0.4f, 0.6f, 0.8f)))
-		return __LINE__;
-	if (!FColor128fAlmostEqual(D / 2.0f, FColor128f(0.05f, 0.1f, 0.15f, 0.2f)))
+	C *= FColor32Linear(uint8(255), uint8(128), uint8(0), uint8(255));
+	if (C != FColor32Linear(uint8(5), uint8(5), uint8(0), uint8(20)))
 		return __LINE__;
 
-	FColor128f F(1.0f, 2.0f, 3.0f, 4.0f);
+	const FColor128Linear D(0.1f, 0.2f, 0.3f, 0.4f);
+	const FColor128Linear E(0.5f, 0.4f, 0.3f, 0.2f);
+	if (!FColor128LinearAlmostEqual(D + E, FColor128Linear(0.6f, 0.6f, 0.6f, 0.6f)))
+		return __LINE__;
+	if (!FColor128LinearAlmostEqual(E - D, FColor128Linear(0.4f, 0.2f, 0.0f, -0.2f)))
+		return __LINE__;
+	if (!FColor128LinearAlmostEqual(D * E, FColor128Linear(0.05f, 0.08f, 0.09f, 0.08f)))
+		return __LINE__;
+	if (!FColor128LinearAlmostEqual(D * 2.0f, FColor128Linear(0.2f, 0.4f, 0.6f, 0.8f)))
+		return __LINE__;
+	if (!FColor128LinearAlmostEqual(D / 2.0f, FColor128Linear(0.05f, 0.1f, 0.15f, 0.2f)))
+		return __LINE__;
+
+	FColor128Linear F(1.0f, 2.0f, 3.0f, 4.0f);
 	F *= 2.0f;
-	if (F != FColor128f(2.0f, 4.0f, 6.0f, 8.0f))
+	if (F != FColor128Linear(2.0f, 4.0f, 6.0f, 8.0f))
 		return __LINE__;
 	F /= 2.0f;
-	if (F != FColor128f(1.0f, 2.0f, 3.0f, 4.0f))
+	if (F != FColor128Linear(1.0f, 2.0f, 3.0f, 4.0f))
 		return __LINE__;
-	F *= FColor128f(1.0f, 0.5f, 0.25f, 0.125f);
-	if (!FColor128fAlmostEqual(F, FColor128f(1.0f, 1.0f, 0.75f, 0.5f)))
+	F *= FColor128Linear(1.0f, 0.5f, 0.25f, 0.125f);
+	if (!FColor128LinearAlmostEqual(F, FColor128Linear(1.0f, 1.0f, 0.75f, 0.5f)))
 		return __LINE__;
-	F += FColor128f(1.0f, 1.0f, 1.0f, 1.0f);
-	if (!FColor128fAlmostEqual(F, FColor128f(2.0f, 2.0f, 1.75f, 1.5f)))
+	F += FColor128Linear(1.0f, 1.0f, 1.0f, 1.0f);
+	if (!FColor128LinearAlmostEqual(F, FColor128Linear(2.0f, 2.0f, 1.75f, 1.5f)))
 		return __LINE__;
-	F -= FColor128f(1.0f, 1.0f, 0.75f, 0.5f);
-	if (!FColor128fAlmostEqual(F, FColor128f(1.0f, 1.0f, 1.0f, 1.0f)))
+	F -= FColor128Linear(1.0f, 1.0f, 0.75f, 0.5f);
+	if (!FColor128LinearAlmostEqual(F, FColor128Linear(1.0f, 1.0f, 1.0f, 1.0f)))
 		return __LINE__;
 
 	return 0;
@@ -349,32 +369,21 @@ static int TestColor_Operators()
 // ----------------------------------------------------------------
 static int TestColor_Methods()
 {
-	const fp32 Epsilon = 0.0001f;
-
-	FColor32 Lerp(uint8(0), uint8(10), uint8(20), uint8(30));
-	Lerp.LerpTo(FColor32(uint8(255), uint8(110), uint8(120), uint8(130)), 0.5f);
-	if (Lerp != FColor32(uint8(128), uint8(60), uint8(70), uint8(80)))
+	FColor32Linear Lerp(uint8(0), uint8(10), uint8(20), uint8(30));
+	Lerp.LerpTo(FColor32Linear(uint8(255), uint8(110), uint8(120), uint8(130)), 0.5f);
+	if (Lerp != FColor32Linear(uint8(128), uint8(60), uint8(70), uint8(80)))
 		return __LINE__;
 
-	FColor128f Saturate(-1.0f, 0.25f, 1.5f, 2.0f);
+	FColor128Linear Saturate(-1.0f, 0.25f, 1.5f, 2.0f);
 	Saturate.Saturate();
-	if (Saturate != FColor128f(0.0f, 0.25f, 1.0f, 1.0f))
+	if (Saturate != FColor128Linear(0.0f, 0.25f, 1.0f, 1.0f))
 		return __LINE__;
 
-	const FColor128f Original(-1.0f, 0.25f, 1.5f, 2.0f);
-	const FColor128f Saturated = Original.GetSaturated();
-	if (Saturated != FColor128f(0.0f, 0.25f, 1.0f, 1.0f))
+	const FColor128Linear Original(-1.0f, 0.25f, 1.5f, 2.0f);
+	const FColor128Linear Saturated = Original.GetSaturated();
+	if (Saturated != FColor128Linear(0.0f, 0.25f, 1.0f, 1.0f))
 		return __LINE__;
-	if (Original != FColor128f(-1.0f, 0.25f, 1.5f, 2.0f))
-		return __LINE__;
-
-	FColor128f Gamma(0.25f, 1.0f, 0.0f, 0.81f);
-	Gamma.GammaCorrection(0.5f);
-	if (FMath::Abs(Gamma.GetRedF32() - 0.5f) > Epsilon)
-		return __LINE__;
-	if (Gamma.GetGreenF32() != 1.0f || Gamma.GetBlueF32() != 0.0f)
-		return __LINE__;
-	if (FMath::Abs(Gamma.GetAlphaF32() - 0.9f) > Epsilon)
+	if (Original != FColor128Linear(-1.0f, 0.25f, 1.5f, 2.0f))
 		return __LINE__;
 
 	return 0;
@@ -396,14 +405,80 @@ static int TestColor_Serialization()
 	if (Color32Result != Color32)
 		return __LINE__;
 
-	const FColor128f Color128(0.1f, 0.2f, 0.3f, 0.4f);
+	const FColor128Linear Color128(0.1f, 0.2f, 0.3f, 0.4f);
 	FMemoryWriter Writer128;
 	Writer128 << Color128;
 
 	FMemoryReader Reader128(Writer128, "");
-	FColor128f Color128Result;
+	FColor128Linear Color128Result;
 	Reader128 >> Color128Result;
 	if (Color128Result != Color128)
+		return __LINE__;
+
+	return 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	TestColor_SRGBTransfer
+// Description:	Test exact sRGB transfer endpoints and round trips
+// ----------------------------------------------------------------
+static int TestColor_SRGBTransfer()
+{
+	if (FColorTransfer::SRGBToLinear(0.0f) != 0.0f || FMath::Abs(FColorTransfer::SRGBToLinear(1.0f) - 1.0f) > 0.00001f)
+		return __LINE__;
+	if (FColorTransfer::LinearToSRGB(0.0f) != 0.0f || FMath::Abs(FColorTransfer::LinearToSRGB(1.0f) - 1.0f) > 0.00001f)
+		return __LINE__;
+	if (FMath::Abs(FColorTransfer::SRGBToLinear(0.5f) - 0.214041f) > 0.00001f)
+		return __LINE__;
+	if (FMath::Abs(FColorTransfer::LinearToSRGB(0.5f) - 0.735357f) > 0.00001f)
+		return __LINE__;
+
+	for (int i = 0; i <= 255; i++)
+	{
+		const fp32 Encoded = fp32(i) / 255.0f;
+		if (FMath::Abs(FColorTransfer::LinearToSRGB(FColorTransfer::SRGBToLinear(Encoded)) - Encoded) > 0.00001f)
+			return __LINE__;
+
+		const FColor32 Encoded8(uint8(i), uint8(255 - i), uint8(i), uint8(i));
+		const FColor128Linear TableLinear = FColorTransfer::ToLinear(Encoded8);
+		if (FMath::Abs(TableLinear.m_R - FColorTransfer::SRGBToLinear(Encoded)) > 0.000001f)
+			return __LINE__;
+		if (FMath::Abs(TableLinear.m_G - FColorTransfer::SRGBToLinear(fp32(255 - i) / 255.0f)) > 0.000001f)
+			return __LINE__;
+		if (FMath::Abs(TableLinear.m_A - Encoded) > 0.000001f)
+			return __LINE__;
+	}
+
+	return 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	TestColor_ExplicitSpaces
+// Description:	Test typed color-space conversions
+// ----------------------------------------------------------------
+static int TestColor_ExplicitSpaces()
+{
+	const FColor32 Encoded8(128, 64, 32, 96);
+	const FColor128sRGB Encoded(Encoded8);
+	const FColor128Linear Linear = FColorTransfer::ToLinear(Encoded);
+	const FColor32 RoundTrip = FColorTransfer::ToSRGB8(Linear);
+	if (RoundTrip != Encoded8)
+		return __LINE__;
+
+	const FColor32 Rounded = FColorTransfer::ToSRGB8(FColor128Linear(0.5f, 0.5f, 0.5f, 0.5f));
+	if (Rounded != FColor32(uint8(188), uint8(188), uint8(188), uint8(128)))
+		return __LINE__;
+
+	if (FMath::Abs(FColorTransfer::LinearToSRGB(2.0f) - 1.0f) > 0.0001f)
+		return __LINE__;
+	const FColor128sRGB Clamped = FColorTransfer::ToSRGB(FColor128Linear(1.0f, 0.0f, 0.5f, 1.0f));
+	if (FMath::Abs(Clamped.GetRedF32() - 1.0f) > 0.0001f)
+		return __LINE__;
+	if (FMath::Abs(Clamped.GetGreenF32()) > 0.0001f)
+		return __LINE__;
+	if (FMath::Abs(Clamped.GetBlueF32() - 0.735357f) > 0.0001f)
+		return __LINE__;
+	if (FMath::Abs(Clamped.GetAlphaF32() - 1.0f) > 0.0001f)
 		return __LINE__;
 
 	return 0;
@@ -446,6 +521,14 @@ static int FUnitTest_Color()
 		return Result;
 
 	Result = TestColor_Serialization();
+	if (Result != 0)
+		return Result;
+
+	Result = TestColor_SRGBTransfer();
+	if (Result != 0)
+		return Result;
+
+	Result = TestColor_ExplicitSpaces();
 	if (Result != 0)
 		return Result;
 

@@ -34,7 +34,7 @@ void FRasterizer::Clear()
 // Function:	Line
 // Description:	N/A
 // ----------------------------------------------------------------
-void FRasterizer::Line(fp32 x0, fp32 y0, fp32 x1, fp32 y1, uint32 Color) const
+void FRasterizer::Line(fp32 x0, fp32 y0, fp32 x1, fp32 y1, uint32 ColorSRGB) const
 {
 	// DDA
 	const auto dx = x1 - x0;
@@ -51,7 +51,7 @@ void FRasterizer::Line(fp32 x0, fp32 y0, fp32 x1, fp32 y1, uint32 Color) const
 
 	do
 	{
-		Pixel(FMath::RoundToInt32(x), FMath::RoundToInt32(y), Color);
+		Pixel(FMath::RoundToInt32(x), FMath::RoundToInt32(y), ColorSRGB);
 		x += xIncrement;
 		y += yIncrement;
 	} while (nSteps-- > 0);
@@ -61,9 +61,9 @@ void FRasterizer::Line(fp32 x0, fp32 y0, fp32 x1, fp32 y1, uint32 Color) const
 // Function:	LineBlended
 // Description:	Anti-aliased line using Wu's algorithm
 // ----------------------------------------------------------------
-void FRasterizer::LineBlended(fp32 x0, fp32 y0, fp32 x1, fp32 y1, uint32 Color) const
+void FRasterizer::LineBlended(fp32 x0, fp32 y0, fp32 x1, fp32 y1, uint32 ColorSRGB) const
 {
-	const v128 ColorLinear = ToLinearColor(Color);
+	const v128 ColorLinear = DecodeSRGBApprox(ColorSRGB);
 	const bool bSteep = FMath::Abs(y1 - y0) > FMath::Abs(x1 - x0);
 
 	// If the line is steep, swap x and y coordinates

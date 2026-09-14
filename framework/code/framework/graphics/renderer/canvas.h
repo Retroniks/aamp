@@ -66,7 +66,7 @@ class FCanvas
 		FArray<uint16> m_Indices;
 		LBatchType m_Type;
 		FCanvasRect m_Viewport;
-		FColor32 m_Color;
+		FColor128Linear m_Color;
 		int32 m_Layer;
 
 		union
@@ -141,7 +141,7 @@ private:
 
 	FArray<LVertex> m_Vertices;
 	FArray<LVertexTiled> m_VerticesTiled;
-	FArray<FColor32> m_ColorStack;
+	FArray<FColor128Linear> m_ColorStack;
 	FArray<FCanvasRect> m_ViewportStack;
 	FArray<FTextProcessor::LTextGeometry> m_TextGeometry;
 	FArray<FGpuShaderConstants_ConstantColor*> m_ConstantBufferCache;

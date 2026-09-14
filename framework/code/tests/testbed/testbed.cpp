@@ -813,7 +813,7 @@ public:
 		pRC->PushViewport(Viewport);
 		pRC->PushViewTransform(FVectorMath::ConstructLookAtMatrix(vec3(0.0f, 0.0f, 0.0f), vec3(0.0f, 0.0f, -1.0f), vec3(0.0f, 1.0f, 0.0f)));
 
-		pRC->BeginRender(0, nullptr, 0, F_GPU_CLEAR_COLOR | F_GPU_CLEAR_DEPTH, FColor128f(0x000000FFu));
+		pRC->BeginRender(0, nullptr, 0, F_GPU_CLEAR_COLOR | F_GPU_CLEAR_DEPTH, FColorTransfer::ToLinear(FColor32(0x000000FFu)));
 
 		// Each cube allocates its own geometry from the frame linear allocator, so sample a spread of
 		// indices instead of drawing all of them. Proving the fallback binds does not need volume
@@ -892,7 +892,7 @@ public:
 			DispatchIndirectGen(rInstance, pRC);
 
 		// Render scene to offscreen framebuffer with depth buffer
-		pRC->BeginRender(0, rInstance.m_SceneFramebuffer, 0, F_GPU_CLEAR_COLOR | F_GPU_CLEAR_DEPTH, FColor128f(0x1D344AFFu));
+		pRC->BeginRender(0, rInstance.m_SceneFramebuffer, 0, F_GPU_CLEAR_COLOR | F_GPU_CLEAR_DEPTH, FColorTransfer::ToLinear(FColor32(0x1D344AFFu)));
 		RenderScene(rInstance);
 		if (rInstance.m_IndirectBuffer)
 			DrawIndirectTriangles(rInstance, pRC);
@@ -901,7 +901,7 @@ public:
 		pRC->EndRender(0);
 
 		// Blit framebuffer color to backbuffer, then draw UI canvas on top
-		pRC->BeginRender(0, nullptr, 0, F_GPU_CLEAR_COLOR, FColor128f(0x000000FFu));
+		pRC->BeginRender(0, nullptr, 0, F_GPU_CLEAR_COLOR, FColorTransfer::ToLinear(FColor32(0x000000FFu)));
 		RenderBlit(rInstance);
 		RenderCanvas(rInstance);
 		pRC->EndRender(0);

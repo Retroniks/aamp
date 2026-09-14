@@ -13,7 +13,7 @@
 #include <framework/base/types/color.h>
 #include "bitmap.h"
 
-static int8 g_pFormatToBPP[FBitmap::MAX_FORMATS] = { 0, 1, 1, 3, 4, 4, 12, 16 };
+static int8 g_pFormatToBPP[FBitmap::MAX_FORMATS] = { 0, 1, 1, 3, 4, 3, 4, 4, 12, 16 };
 
 static uint32 g_Hash_BMP = FHash32("bmp");
 static uint32 g_Hash_TGA = FHash32("tga");
@@ -23,7 +23,7 @@ static uint32 g_Hash_JPEG = FHash32("jpeg");
 
 // ----------------------------------------------------------------
 // Function:	LoadFloatBits
-// Description:	Loads native float bits without aliasing through fp32*
+// Description:	Loads native float bits without aliasing through float32*
 // ----------------------------------------------------------------
 static F_INLINE uint32 LoadFloatBits(const uint8* pData)
 {
@@ -38,7 +38,7 @@ static F_INLINE uint32 LoadFloatBits(const uint8* pData)
 
 // ----------------------------------------------------------------
 // Function:	StoreFloatBits
-// Description:	Stores native float bits without aliasing through fp32*
+// Description:	Stores native float bits without aliasing through float32*
 // ----------------------------------------------------------------
 static F_INLINE void StoreFloatBits(uint8* pData, uint32 Bits)
 {
@@ -61,16 +61,16 @@ static F_INLINE void StoreFloatBits(uint8* pData, uint32 Bits)
 // Function:	LoadFloat
 // Description:	Loads an untyped float component
 // ----------------------------------------------------------------
-static F_INLINE fp32 LoadFloat(const uint8* pData)
+static F_INLINE float32 LoadFloat(const uint8* pData)
 {
-	return std::bit_cast<fp32>(LoadFloatBits(pData));
+	return std::bit_cast<float32>(LoadFloatBits(pData));
 }
 
 // ----------------------------------------------------------------
 // Function:	StoreFloat
 // Description:	Stores an untyped float component
 // ----------------------------------------------------------------
-static F_INLINE void StoreFloat(uint8* pData, fp32 Value)
+static F_INLINE void StoreFloat(uint8* pData, float32 Value)
 {
 	StoreFloatBits(pData, std::bit_cast<uint32>(Value));
 }
@@ -79,8 +79,7 @@ static F_INLINE void StoreFloat(uint8* pData, fp32 Value)
 // Function:	FBitmap
 // Description:	N/A
 // ----------------------------------------------------------------
-FBitmap::FBitmap(const FBitmap& Bitmap)
-	: FBitmap()
+FBitmap::FBitmap(const FBitmap& Bitmap) : FBitmap()
 {
 	*this = Bitmap;
 }
@@ -89,8 +88,7 @@ FBitmap::FBitmap(const FBitmap& Bitmap)
 // Function:	FBitmap
 // Description:	N/A
 // ----------------------------------------------------------------
-FBitmap::FBitmap(FBitmap&& Bitmap) noexcept
-	: FBitmap()
+FBitmap::FBitmap(FBitmap&& Bitmap) noexcept : FBitmap()
 {
 	m_Palette = FMove(Bitmap.m_Palette);
 	m_pData = Bitmap.m_pData;
@@ -167,7 +165,7 @@ bool FBitmap::Read(FReader& rStream)
 
 		if (pBitmapData)
 		{
-			Create(FMT_RGBA8, Width, Height);
+			Create(FMT_RGBA8_SRGB, Width, Height);
 
 			FMemory::Copy(m_pData, pBitmapData, m_Width * m_Height * m_BytesPerPixel);
 
@@ -199,10 +197,10 @@ bool FBitmap::Read(const FString& Filename)
 // ----------------------------------------------------------------
 bool FBitmap::Write(const FString& Filename) const
 {
-	if (m_Format == FMT_PALETTE8)
+	if (m_Format == FMT_PALETTE8_SRGB)
 	{
 		FBitmap Final;
-		Final.Create(FMT_RGBA8, m_Width, m_Height);
+		Final.Create(FMT_RGBA8_SRGB, m_Width, m_Height);
 
 		for (int y = 0; y < m_Height; y++)
 		{
@@ -216,9 +214,8 @@ bool FBitmap::Write(const FString& Filename) const
 	int StbiFmt;
 	switch (m_Format)
 	{
-		case FMT_GREY8:	StbiFmt = STBI_grey; break;
-		case FMT_RGB8:	StbiFmt = STBI_rgb; break;
-		case FMT_RGBA8:	StbiFmt = STBI_rgb_alpha; break;
+		case FMT_RGB8_SRGB:	StbiFmt = STBI_rgb; break;
+		case FMT_RGBA8_SRGB:	StbiFmt = STBI_rgb_alpha; break;
 		default: return false;
 	}
 
@@ -262,6 +259,28 @@ void FBitmap::ClearToBlack()
 // Description:	N/A
 // ----------------------------------------------------------------
 void FBitmap::ClearToColor(const FColor32& Color)
+{
+	for (int y = 0; y < m_Height; y++)
+		for (int x = 0; x < m_Width; x++)
+			SetPixel(x, y, Color);
+}
+
+// ----------------------------------------------------------------
+// Function:	ClearToColor
+// Description:	N/A
+// ----------------------------------------------------------------
+void FBitmap::ClearToColor(const FColor32Linear& Color)
+{
+	for (int y = 0; y < m_Height; y++)
+		for (int x = 0; x < m_Width; x++)
+			SetPixel(x, y, Color);
+}
+
+// ----------------------------------------------------------------
+// Function:	ClearToColor
+// Description:	N/A
+// ----------------------------------------------------------------
+void FBitmap::ClearToColor(const FColor128Linear& Color)
 {
 	for (int y = 0; y < m_Height; y++)
 		for (int x = 0; x < m_Width; x++)
@@ -314,32 +333,78 @@ void FBitmap::Blit(FBitmap& rDstBitmap, ivec2 SrcPos, ivec2 DstPos, ivec2 Size)
 void FBitmap::SetPixel(int x, int y, const FColor32& Color)
 {
 	F_ASSERT(m_pData != nullptr && x >= 0 && x < m_Width && y >= 0 && y < m_Height);
-
 	uint8* pDest = reinterpret_cast<uint8*>(m_pData) + m_BytesPerPixel * (y * m_Width + x);
 
-	if (m_Format == FMT_GREY8 || m_Format == FMT_PALETTE8)
+	switch (m_Format)
 	{
-		*pDest = Color.GetRedI8();
+		case FMT_RGB8_SRGB:
+			pDest[0] = Color.GetRedI8();
+			pDest[1] = Color.GetGreenI8();
+			pDest[2] = Color.GetBlueI8();
+			return;
+
+		case FMT_RGBA8_SRGB:
+			pDest[0] = Color.GetRedI8();
+			pDest[1] = Color.GetGreenI8();
+			pDest[2] = Color.GetBlueI8();
+			pDest[3] = Color.GetAlphaI8();
+			return;
+
+		default:
+			F_ASSERT_MSG(false, "FColor32 requires an RGB or RGBA sRGB bitmap");
+			return;
 	}
-	else if (m_Format == FMT_RGB8)
+}
+
+// ----------------------------------------------------------------
+// Function:	SetPixel
+// Description:	N/A
+// ----------------------------------------------------------------
+void FBitmap::SetPixel(int x, int y, const FColor32Linear& Color)
+{
+	F_ASSERT(m_pData != nullptr && x >= 0 && x < m_Width && y >= 0 && y < m_Height);
+	uint8* pDest = reinterpret_cast<uint8*>(m_pData) + m_BytesPerPixel * (y * m_Width + x);
+
+	switch (m_Format)
 	{
-		*pDest++ = Color.GetRedI8();
-		*pDest++ = Color.GetGreenI8();
-		*pDest = Color.GetBlueI8();
+		case FMT_R8_LINEAR:
+			pDest[0] = Color.GetRedI8();
+			return;
+
+		case FMT_RGB8_LINEAR:
+			pDest[0] = Color.GetRedI8();
+			pDest[1] = Color.GetGreenI8();
+			pDest[2] = Color.GetBlueI8();
+			return;
+
+		case FMT_RGBA8_LINEAR:
+			pDest[0] = Color.GetRedI8();
+			pDest[1] = Color.GetGreenI8();
+			pDest[2] = Color.GetBlueI8();
+			pDest[3] = Color.GetAlphaI8();
+			return;
+
+		case FMT_R32F_LINEAR:
+			StoreFloat(pDest, Color.GetRedF32());
+			return;
+
+		case FMT_RGB32F_LINEAR:
+			StoreFloat(pDest, Color.GetRedF32());
+			StoreFloat(pDest + sizeof(float32), Color.GetGreenF32());
+			StoreFloat(pDest + 2 * sizeof(float32), Color.GetBlueF32());
+			return;
+
+		case FMT_RGBA32F_LINEAR:
+			StoreFloat(pDest, Color.GetRedF32());
+			StoreFloat(pDest + sizeof(float32), Color.GetGreenF32());
+			StoreFloat(pDest + 2 * sizeof(float32), Color.GetBlueF32());
+			StoreFloat(pDest + 3 * sizeof(float32), Color.GetAlphaF32());
+			return;
+
+		default:
+			F_ASSERT_MSG(false, "FColor32Linear requires a linear bitmap");
+			return;
 	}
-	else if (m_Format == FMT_RGBA8)
-	{
-		*pDest++ = Color.GetRedI8();
-		*pDest++ = Color.GetGreenI8();
-		*pDest++ = Color.GetBlueI8();
-		*pDest = Color.GetAlphaI8();
-	}
-	else if (m_Format == FMT_R32F || m_Format == FMT_RGB32F || m_Format == FMT_RGBA32F)
-	{
-		SetPixelF(x, y, FColor128f(Color));
-	}
-	else
-		F_BREAKPOINT; // Unsupported format
 }
 
 // ----------------------------------------------------------------
@@ -353,12 +418,22 @@ void FBitmap::SetPixelSafe(int x, int y, const FColor32& Color)
 }
 
 // ----------------------------------------------------------------
+// Function:	SetPixelSafe
+// Description:	N/A
+// ----------------------------------------------------------------
+void FBitmap::SetPixelSafe(int x, int y, const FColor32Linear& Color)
+{
+	if (x >= 0 && x < m_Width && y >= 0 && y < m_Height)
+		SetPixel(x, y, Color);
+}
+
+// ----------------------------------------------------------------
 // Function:	SetPixel8
 // Description:	N/A
 // ----------------------------------------------------------------
 void FBitmap::SetPixel8(int x, int y, uint8 Color)
 {
-	F_ASSERT(m_BytesPerPixel == 1);
+	F_ASSERT(m_Format == FMT_R8_LINEAR || m_Format == FMT_PALETTE8_SRGB);
 	F_ASSERT(m_pData != nullptr && x >= 0 && x < m_Width && y >= 0 && y < m_Height);
 
 	uint8* pDest = reinterpret_cast<uint8*>(m_pData) + y * m_Width + x;
@@ -376,61 +451,64 @@ void FBitmap::SetPixel8Safe(int x, int y, uint8 Color)
 }
 
 // ----------------------------------------------------------------
-// Function:	SetPixelF
+// Function:	SetPixel
 // Description:	N/A
 // ----------------------------------------------------------------
-void FBitmap::SetPixelF(int x, int y, const FColor128f& Color)
+void FBitmap::SetPixel(int x, int y, const FColor128Linear& Color)
 {
 	F_ASSERT(m_pData != nullptr && x >= 0 && x < m_Width && y >= 0 && y < m_Height);
-
 	uint8* pDest = reinterpret_cast<uint8*>(m_pData) + m_BytesPerPixel * (y * m_Width + x);
 
-	if (m_Format == FMT_GREY8)
+	switch (m_Format)
 	{
-		pDest[0] = F_COLOR_F2IC(Color.GetRedF32());
+		case FMT_R8_LINEAR:
+			pDest[0] = F_COLOR_F2IC(Color.GetRedF32());
+			return;
+
+		case FMT_RGB8_LINEAR:
+			pDest[0] = F_COLOR_F2IC(Color.GetRedF32());
+			pDest[1] = F_COLOR_F2IC(Color.GetGreenF32());
+			pDest[2] = F_COLOR_F2IC(Color.GetBlueF32());
+			return;
+
+		case FMT_RGBA8_LINEAR:
+			pDest[0] = F_COLOR_F2IC(Color.GetRedF32());
+			pDest[1] = F_COLOR_F2IC(Color.GetGreenF32());
+			pDest[2] = F_COLOR_F2IC(Color.GetBlueF32());
+			pDest[3] = F_COLOR_F2IC(Color.GetAlphaF32());
+			return;
+
+		case FMT_R32F_LINEAR:
+			StoreFloat(pDest, Color.GetRedF32());
+			return;
+
+		case FMT_RGB32F_LINEAR:
+			StoreFloat(pDest, Color.GetRedF32());
+			StoreFloat(pDest + sizeof(float32), Color.GetGreenF32());
+			StoreFloat(pDest + 2 * sizeof(float32), Color.GetBlueF32());
+			return;
+
+		case FMT_RGBA32F_LINEAR:
+			StoreFloat(pDest, Color.GetRedF32());
+			StoreFloat(pDest + sizeof(float32), Color.GetGreenF32());
+			StoreFloat(pDest + 2 * sizeof(float32), Color.GetBlueF32());
+			StoreFloat(pDest + 3 * sizeof(float32), Color.GetAlphaF32());
+			return;
+
+		default:
+			F_ASSERT_MSG(false, "FColor128Linear requires a linear bitmap");
+			return;
 	}
-	else if (m_Format == FMT_RGB8)
-	{
-		pDest[0] = F_COLOR_F2IC(Color.GetRedF32());
-		pDest[1] = F_COLOR_F2IC(Color.GetGreenF32());
-		pDest[2] = F_COLOR_F2IC(Color.GetBlueF32());
-	}
-	else if (m_Format == FMT_RGBA8)
-	{
-		pDest[0] = F_COLOR_F2IC(Color.GetRedF32());
-		pDest[1] = F_COLOR_F2IC(Color.GetGreenF32());
-		pDest[2] = F_COLOR_F2IC(Color.GetBlueF32());
-		pDest[3] = F_COLOR_F2IC(Color.GetAlphaF32());
-	}
-	else if (m_Format == FMT_R32F)
-	{
-		StoreFloat(pDest, Color.GetRedF32());
-	}
-	else if (m_Format == FMT_RGB32F)
-	{
-		StoreFloat(pDest, Color.GetRedF32());
-		StoreFloat(pDest + sizeof(fp32), Color.GetGreenF32());
-		StoreFloat(pDest + 2 * sizeof(fp32), Color.GetBlueF32());
-	}
-	else if (m_Format == FMT_RGBA32F)
-	{
-		StoreFloat(pDest, Color.GetRedF32());
-		StoreFloat(pDest + sizeof(fp32), Color.GetGreenF32());
-		StoreFloat(pDest + 2 * sizeof(fp32), Color.GetBlueF32());
-		StoreFloat(pDest + 3 * sizeof(fp32), Color.GetAlphaF32());
-	}
-	else
-		F_BREAKPOINT; // Unsupported format
 }
 
 // ----------------------------------------------------------------
-// Function:	SetPixelFSafe
+// Function:	SetPixelSafe
 // Description:	N/A
 // ----------------------------------------------------------------
-void FBitmap::SetPixelFSafe(int x, int y, const FColor128f& Color)
+void FBitmap::SetPixelSafe(int x, int y, const FColor128Linear& Color)
 {
 	if (x >= 0 && x < m_Width && y >= 0 && y < m_Height)
-		SetPixelF(x, y, Color);
+		SetPixel(x, y, Color);
 }
 
 // ----------------------------------------------------------------
@@ -440,7 +518,7 @@ void FBitmap::SetPixelFSafe(int x, int y, const FColor128f& Color)
 uint8 FBitmap::GetPixel8(int x, int y) const
 {
 	F_ASSERT(m_pData != nullptr && x >= 0 && x < m_Width && y >= 0 && y < m_Height);
-	F_ASSERT(m_BytesPerPixel == 1);
+	F_ASSERT(m_Format == FMT_R8_LINEAR || m_Format == FMT_PALETTE8_SRGB);
 
 	const uint8* pSrc = reinterpret_cast<const uint8*>(m_pData) + y * m_Width + x;
 	return *pSrc;
@@ -452,92 +530,85 @@ uint8 FBitmap::GetPixel8(int x, int y) const
 // ----------------------------------------------------------------
 FColor32 FBitmap::GetPixel(int x, int y) const
 {
-	F_ASSERT(m_pData != nullptr && x >= 0 && x < m_Width && y >= 0 && y < m_Height);
+	F_ASSERT(IsSRGBFormat(m_Format));
 
-	FColor32 Color;
-	const uint8* pSrc = reinterpret_cast<const uint8*>(m_pData) + m_BytesPerPixel * (y * m_Width + x);
-
-	if (m_Format == FMT_GREY8)
-	{
-		Color.SetRedI8(*pSrc);
-		Color.SetGreenI8(*pSrc);
-		Color.SetBlueI8(*pSrc);
-		Color.SetAlphaI8(255);
-	}
-	else if (m_Format == FMT_PALETTE8)
-	{
-		Color = m_Palette->m_aData[*pSrc];
-	}
-	else if (m_Format == FMT_RGB8)
-	{
-		Color.SetRedI8(*pSrc++);
-		Color.SetGreenI8(*pSrc++);
-		Color.SetBlueI8(*pSrc);
-		Color.SetAlphaI8(255);
-	}
-	else if (m_Format == FMT_RGBA8)
-	{
-		Color.SetRedI8(*pSrc++);
-		Color.SetGreenI8(*pSrc++);
-		Color.SetBlueI8(*pSrc++);
-		Color.SetAlphaI8(*pSrc);
-	}
-	else if (m_Format == FMT_R32F || m_Format == FMT_RGB32F || m_Format == FMT_RGBA32F)
-	{
-		Color = FColor32(GetPixelF(x, y));
-	}
-	else
-		F_BREAKPOINT; // Unsupported format
-
-	return Color;
+	return GetPixelSRGB(x, y);
 }
 
 // ----------------------------------------------------------------
-// Function:	GetPixelF
+// Function:	Convert
 // Description:	N/A
 // ----------------------------------------------------------------
-FColor128f FBitmap::GetPixelF(int x, int y) const
+bool FBitmap::Convert(LFormat Format, FBitmap& rDestBitmap) const
 {
-	F_ASSERT(m_pData != nullptr && x >= 0 && x < m_Width && y >= 0 && y < m_Height);
+	if (!IsValid() || Format <= FMT_UNASSIGNED || Format >= MAX_FORMATS || Format == FMT_PALETTE8_SRGB)
+		return false;
+	if (m_Format == FMT_PALETTE8_SRGB && m_Palette == nullptr)
+		return false;
 
-	FColor128f Color;
-	const uint8* pSrc = reinterpret_cast<const uint8*>(m_pData) + m_BytesPerPixel * (y * m_Width + x);
+	if (m_Format == Format)
+	{
+		rDestBitmap = *this;
+		return true;
+	}
 
-	if (m_Format == FMT_GREY8)
+	FBitmap Converted;
+	if (!Converted.Create(Format, m_Width, m_Height))
+		return false;
+
+	const bool bSourceSRGB = IsSRGBFormat(m_Format);
+	const bool bDestinationSRGB = IsSRGBFormat(Format);
+
+	for (int y = 0; y < m_Height; y++)
 	{
-		const fp32 Value = F_COLOR_I2F(pSrc[0]);
-		Color = FColor128f(Value, Value, Value, 1.0f);
+		for (int x = 0; x < m_Width; x++)
+		{
+			if (bSourceSRGB && bDestinationSRGB)
+			{
+				Converted.SetPixel(x, y, GetPixel(x, y));
+				continue;
+			}
+
+			const FColor128Linear Color = bSourceSRGB ? FColorTransfer::ToLinear(GetPixel(x, y)) : GetPixel<FColor128Linear>(x, y);
+			if (bDestinationSRGB)
+				Converted.SetPixel(x, y, FColorTransfer::ToSRGB8(Color));
+			else if (!IsFloatFormat(Format))
+				Converted.SetPixel(x, y, FColorTransfer::ToLinear8(Color));
+			else
+				Converted.SetPixel(x, y, Color);
+		}
 	}
-	else if (m_Format == FMT_PALETTE8)
+
+	rDestBitmap = FMove(Converted);
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	ReinterpretColorSpace
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FBitmap::ReinterpretColorSpace(FColorSpace ColorSpace)
+{
+	if (ColorSpace == FColorSpace::SRGB)
 	{
-		F_ASSERT(m_Palette);
-		Color = FColor128f(m_Palette->m_aData[pSrc[0]]);
-	}
-	else if (m_Format == FMT_RGB8)
-	{
-		Color = FColor128f(pSrc[0], pSrc[1], pSrc[2], uint8(255));
-	}
-	else if (m_Format == FMT_RGBA8)
-	{
-		Color = FColor128f(pSrc[0], pSrc[1], pSrc[2], pSrc[3]);
-	}
-	else if (m_Format == FMT_R32F)
-	{
-		const fp32 Red = LoadFloat(pSrc);
-		Color = FColor128f(Red, Red, Red, 1.0f);
-	}
-	else if (m_Format == FMT_RGB32F)
-	{
-		Color = FColor128f(LoadFloat(pSrc), LoadFloat(pSrc + sizeof(fp32)), LoadFloat(pSrc + 2 * sizeof(fp32)), 1.0f);
-	}
-	else if (m_Format == FMT_RGBA32F)
-	{
-		Color = FColor128f(LoadFloat(pSrc), LoadFloat(pSrc + sizeof(fp32)), LoadFloat(pSrc + 2 * sizeof(fp32)), LoadFloat(pSrc + 3 * sizeof(fp32)));
+		if (m_Format == FMT_RGB8_LINEAR)
+			m_Format = FMT_RGB8_SRGB;
+		else if (m_Format == FMT_RGBA8_LINEAR)
+			m_Format = FMT_RGBA8_SRGB;
+		else if (m_Format != FMT_PALETTE8_SRGB && m_Format != FMT_RGB8_SRGB && m_Format != FMT_RGBA8_SRGB)
+			return false;
 	}
 	else
-		F_BREAKPOINT; // Unsupported format
+	{
+		if (m_Format == FMT_RGB8_SRGB)
+			m_Format = FMT_RGB8_LINEAR;
+		else if (m_Format == FMT_RGBA8_SRGB)
+			m_Format = FMT_RGBA8_LINEAR;
+		else if (m_Format != FMT_R8_LINEAR && m_Format != FMT_RGB8_LINEAR && m_Format != FMT_RGBA8_LINEAR && m_Format != FMT_R32F_LINEAR && m_Format != FMT_RGB32F_LINEAR && m_Format != FMT_RGBA32F_LINEAR)
+			return false;
+	}
 
-	return Color;
+	return true;
 }
 
 // ----------------------------------------------------------------
@@ -621,4 +692,85 @@ void* FBitmap::DuplicateData() const
 	}
 
 	return nullptr;
+}
+
+// ----------------------------------------------------------------
+// Function:	GetPixelSRGB
+// Description:	N/A
+// ----------------------------------------------------------------
+FColor32 FBitmap::GetPixelSRGB(int x, int y) const
+{
+	F_ASSERT(m_pData != nullptr && x >= 0 && x < m_Width && y >= 0 && y < m_Height);
+	F_ASSERT(IsSRGBFormat(m_Format));
+
+	FColor32 Color;
+	const uint8* pSrc = reinterpret_cast<const uint8*>(m_pData) + m_BytesPerPixel * (y * m_Width + x);
+
+	if (m_Format == FMT_PALETTE8_SRGB)
+	{
+		F_ASSERT(m_Palette != nullptr);
+		Color = m_Palette->m_aData[*pSrc];
+	}
+	else if (m_Format == FMT_RGB8_SRGB)
+	{
+		Color.SetRedI8(*pSrc++);
+		Color.SetGreenI8(*pSrc++);
+		Color.SetBlueI8(*pSrc);
+		Color.SetAlphaI8(255);
+	}
+	else if (m_Format == FMT_RGBA8_SRGB)
+	{
+		Color.SetRedI8(*pSrc++);
+		Color.SetGreenI8(*pSrc++);
+		Color.SetBlueI8(*pSrc++);
+		Color.SetAlphaI8(*pSrc);
+	}
+	else
+		F_ASSERT_MSG(false, "FColor32 requires an sRGB bitmap");
+
+	return Color;
+}
+
+// ----------------------------------------------------------------
+// Function:	GetPixelLinear
+// Description:	N/A
+// ----------------------------------------------------------------
+FColor128Linear FBitmap::GetPixelLinear(int x, int y) const
+{
+	F_ASSERT(m_pData != nullptr && x >= 0 && x < m_Width && y >= 0 && y < m_Height);
+	F_ASSERT(IsLinearFormat(m_Format));
+
+	FColor128Linear Color;
+	const uint8* pSrc = reinterpret_cast<const uint8*>(m_pData) + m_BytesPerPixel * (y * m_Width + x);
+
+	if (m_Format == FMT_R8_LINEAR)
+	{
+		const float32 Value = F_COLOR_I2F(pSrc[0]);
+		Color = FColor128Linear(Value, Value, Value, 1.0f);
+	}
+	else if (m_Format == FMT_RGB8_LINEAR)
+	{
+		Color = FColor128Linear(pSrc[0], pSrc[1], pSrc[2], uint8(255));
+	}
+	else if (m_Format == FMT_RGBA8_LINEAR)
+	{
+		Color = FColor128Linear(pSrc[0], pSrc[1], pSrc[2], pSrc[3]);
+	}
+	else if (m_Format == FMT_R32F_LINEAR)
+	{
+		const float32 Red = LoadFloat(pSrc);
+		Color = FColor128Linear(Red, Red, Red, 1.0f);
+	}
+	else if (m_Format == FMT_RGB32F_LINEAR)
+	{
+		Color = FColor128Linear(LoadFloat(pSrc), LoadFloat(pSrc + sizeof(float32)), LoadFloat(pSrc + 2 * sizeof(float32)), 1.0f);
+	}
+	else if (m_Format == FMT_RGBA32F_LINEAR)
+	{
+		Color = FColor128Linear(LoadFloat(pSrc), LoadFloat(pSrc + sizeof(float32)), LoadFloat(pSrc + 2 * sizeof(float32)), LoadFloat(pSrc + 3 * sizeof(float32)));
+	}
+	else
+		F_ASSERT_MSG(false, "Linear color requires a linear bitmap");
+
+	return Color;
 }

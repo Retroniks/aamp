@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <framework/base/container/array.h>
 #include <framework/base/cpu/v128.h>
 #include <framework/base/math/math.h>
 #include <framework/base/math/vec3.h>
@@ -27,22 +28,22 @@ namespace FBitmapTools
 		LFilter();
 		~LFilter() { }
 
-		fp32* operator [] (int32 y) { return m_pKernel[y]; }
-		const fp32* operator [] (int32 y) const { return m_pKernel[y]; }
+		float32* operator [] (int32 y) { return m_pKernel[y]; }
+		const float32* operator [] (int32 y) const { return m_pKernel[y]; }
 
-		void SetScale(fp32 Scale) { m_Scale = Scale; }
-		void SetOffset(fp32 Offset) { m_Offset = Offset; }
+		void SetScale(float32 Scale) { m_Scale = Scale; }
+		void SetOffset(float32 Offset) { m_Offset = Offset; }
 		void SetRepeat(bool bRepeat) { m_bRepeat = bRepeat; }
 
-		fp32 GetScale() const { return m_Scale; }
-		fp32 GetOffset() const { return m_Offset; }
+		float32 GetScale() const { return m_Scale; }
+		float32 GetOffset() const { return m_Offset; }
 		bool IsRepeat() const { return m_bRepeat; }
 
 	private:
 		bool m_bRepeat;
-		fp32 m_Scale;			// Sum / Scale
-		fp32 m_Offset;
-		fp32 m_pKernel[3][3];	// YxX
+		float32 m_Scale; // Sum / Scale
+		float32 m_Offset;
+		float32 m_pKernel[3][3]; // YxX
 	};
 
 	// Mipmap generation filter, used by GenerateMipmap
@@ -53,29 +54,26 @@ namespace FBitmapTools
 		KAISER,			// Windowed-sinc filter, sharper with less ringing than a plain sinc
 	};
 
-	// Color space used while filtering bitmap mip levels
-	enum class LMipColorSpace
-	{
-		SRGB,
-		LINEAR,
-	};
-
-	// Generate mipmap using the selected filter and source color space
-	void GenerateMipmap(const FBitmap& Src, FBitmap& rDest, int MipLevel, LMipFilter Filter, LMipColorSpace ColorSpace = LMipColorSpace::SRGB);
+	// Generate mip levels 1 through 1x1 using the source bitmap's color-space format
+	bool GenerateMipmapChain(const FBitmap& Src, FArray<FBitmap>& rMips, LMipFilter Filter);
 	// Generate normal map
-	void GenerateNormalMap(const FBitmap& Src, FBitmap& rDest, fp32 Slope = 255.0f);
-	// Add an outer outline around non-transparent pixels in an RGBA8 bitmap
+	void GenerateNormalMap(const FBitmap& Src, FBitmap& rDest, float32 Slope = 255.0f);
+	// Add an outer outline around non-transparent pixels in an RGBA8 sRGB bitmap
 	void AddAlphaOutline(FBitmap& rBitmap, const FColor32& Color, int Thickness);
+	// Add an outer outline around non-transparent pixels in an RGBA8 linear bitmap
+	void AddAlphaOutline(FBitmap& rBitmap, const FColor32Linear& Color, int Thickness);
 
-	// Apply 3x3 kernel filter
-	void ApplyFilter(FBitmap& rBitmap, const LFilter& Filter);
 	// Apply 3x3 kernel filter and write result to another bitmap
 	void ApplyFilter(const FBitmap& Src, const LFilter& Filter, FBitmap& rDest);
+	// Apply 3x3 kernel filter
+	void ApplyFilter(FBitmap& rBitmap, const LFilter& Filter);
 
 	// Sample bilinear, wrapping instead of clamping to edge if bRepeat
-	F_INLINE vec3 SampleBilinear(const FBitmap& Bitmap, fp32 u, fp32 v, bool bRepeat);
-	// Sample bilinear in cheap linear color space, wrapping instead of clamping to edge if bRepeat
-	F_INLINE vec3 SampleBilinearLinear(const FBitmap& Bitmap, fp32 u, fp32 v, bool bRepeat);
+	F_INLINE vec3 SampleBilinear(const FBitmap& Bitmap, float32 u, float32 v, bool bRepeat);
+	// Sample bilinear in exact linear color space, wrapping instead of clamping to edge if bRepeat
+	F_INLINE vec3 SampleBilinearLinear(const FBitmap& Bitmap, float32 u, float32 v, bool bRepeat);
+	// Sample bilinear using an approximate sRGB decode, wrapping instead of clamping to edge if bRepeat
+	F_INLINE vec3 SampleBilinearLinearApprox(const FBitmap& Bitmap, float32 u, float32 v, bool bRepeat);
 }
 
 namespace FBitmapTools::Impl
@@ -102,22 +100,13 @@ namespace FBitmapTools::Impl
 		int x1;
 		int y0;
 		int y1;
-		fp32 fx;
-		fp32 fy;
+		float32 fx;
+		float32 fy;
 	};
 
 	// ----------------------------------------------------------------
-	// Function:	IsFloatFormat
-	// Description:	N/A
-	// ----------------------------------------------------------------
-	F_INLINE constexpr bool IsFloatFormat(FBitmap::LFormat Format)
-	{
-		return Format == FBitmap::FMT_R32F || Format == FBitmap::FMT_RGB32F || Format == FBitmap::FMT_RGBA32F;
-	}
-
-	// ----------------------------------------------------------------
 	// Function:	LoadFloatBits
-	// Description:	Loads native float bits without aliasing through fp32*
+	// Description:	Loads native float bits without aliasing through float32*
 	// ----------------------------------------------------------------
 	F_INLINE uint32 LoadFloatBits(const uint8* pData)
 	{
@@ -132,11 +121,11 @@ namespace FBitmapTools::Impl
 
 	// ----------------------------------------------------------------
 	// Function:	LoadFloat
-	// Description:	Loads an untyped float component without aliasing through fp32*
+	// Description:	Loads an untyped float component without aliasing through float32*
 	// ----------------------------------------------------------------
-	F_INLINE fp32 LoadFloat(const uint8* pData)
+	F_INLINE float32 LoadFloat(const uint8* pData)
 	{
-		return std::bit_cast<fp32>(LoadFloatBits(pData));
+		return std::bit_cast<float32>(LoadFloatBits(pData));
 	}
 
 	// ----------------------------------------------------------------
@@ -152,16 +141,16 @@ namespace FBitmapTools::Impl
 	// Function:	LerpV128
 	// Description:	Interpolates SIMD lanes
 	// ----------------------------------------------------------------
-	F_INLINE v128 LerpV128(const v128 a, const v128 b, fp32 t)
+	F_INLINE v128 LerpV128(const v128 a, const v128 b, float32 t)
 	{
 		return v128::MulAdd(v128::Sub(b, a), v128::Scalar(t), a);
 	}
 
 	// ----------------------------------------------------------------
-	// Function:	DecodeCheapLinear
-	// Description:	Applies cheap linear color decode to sample lanes
+	// Function:	DecodeLinearApprox
+	// Description:	Applies the fast square approximation to encoded sRGB lanes
 	// ----------------------------------------------------------------
-	F_INLINE v128 DecodeCheapLinear(const v128 Color)
+	F_INLINE v128 DecodeLinearApprox(const v128 Color)
 	{
 		return v128::Mul(Color, Color);
 	}
@@ -193,44 +182,61 @@ namespace FBitmapTools::Impl
 	// Function:	LoadPixel
 	// Description:	Loads a bitmap pixel into normalized SIMD lanes
 	// ----------------------------------------------------------------
-	template <bool bLinear, FBitmap::LFormat Format>
+	template <bool bLinear, bool bApprox, FBitmap::LFormat Format>
 	F_INLINE v128 LoadPixel(const PixelSampleContext& Context, int x, int y)
 	{
 		const uint8* pPixel = GetPixelPtr(Context, x, y);
 		v128 Color;
 
-		if constexpr (Format == FBitmap::FMT_GREY8)
+		if constexpr (Format == FBitmap::FMT_R8_LINEAR)
 		{
-			Color = v128::Scalar(fp32(pPixel[0]) * (1.0f / 255.0f));
+			Color = v128::Scalar(float32(pPixel[0]) * (1.0f / 255.0f));
 		}
-		else if constexpr (Format == FBitmap::FMT_RGB8)
+		else if constexpr (Format == FBitmap::FMT_RGB8_LINEAR)
 		{
-			Color = v128::Mul(v128::Load(fp32(pPixel[0]), fp32(pPixel[1]), fp32(pPixel[2]), 255.0f), v128::Scalar(1.0f / 255.0f));
+			Color = v128::Mul(v128::Load(float32(pPixel[0]), float32(pPixel[1]), float32(pPixel[2]), 255.0f), v128::Scalar(1.0f / 255.0f));
 		}
-		else if constexpr (Format == FBitmap::FMT_RGBA8)
+		else if constexpr (Format == FBitmap::FMT_RGBA8_LINEAR)
 		{
 			Color = v128::Mul(v128::Load_u8_f32(pPixel), v128::Scalar(1.0f / 255.0f));
 		}
-		else if constexpr (Format == FBitmap::FMT_R32F)
+		else if constexpr (Format == FBitmap::FMT_RGB8_SRGB || Format == FBitmap::FMT_RGBA8_SRGB)
+		{
+			if constexpr (bLinear && !bApprox)
+			{
+				const uint8 Alpha = Format == FBitmap::FMT_RGBA8_SRGB ? pPixel[3] : uint8(255);
+				const FColor128Linear Linear = FColorTransfer::ToLinear(FColor32(pPixel[0], pPixel[1], pPixel[2], Alpha));
+				Color = v128::Load(Linear.m_R, Linear.m_G, Linear.m_B, Linear.m_A);
+			}
+			else if constexpr (Format == FBitmap::FMT_RGB8_SRGB)
+			{
+				Color = v128::Mul(v128::Load(float32(pPixel[0]), float32(pPixel[1]), float32(pPixel[2]), 255.0f), v128::Scalar(1.0f / 255.0f));
+			}
+			else
+			{
+				Color = v128::Mul(v128::Load_u8_f32(pPixel), v128::Scalar(1.0f / 255.0f));
+			}
+
+			if constexpr (bLinear && bApprox)
+				Color = DecodeLinearApprox(Color);
+		}
+		else if constexpr (Format == FBitmap::FMT_R32F_LINEAR)
 		{
 			Color = v128::Scalar(LoadFloat(pPixel));
 		}
-		else if constexpr (Format == FBitmap::FMT_RGB32F)
+		else if constexpr (Format == FBitmap::FMT_RGB32F_LINEAR)
 		{
-			Color = v128::Load(LoadFloat(pPixel), LoadFloat(pPixel + sizeof(fp32)), LoadFloat(pPixel + 2 * sizeof(fp32)), 1.0f);
+			Color = v128::Load(LoadFloat(pPixel), LoadFloat(pPixel + sizeof(float32)), LoadFloat(pPixel + 2 * sizeof(float32)), 1.0f);
 		}
-		else if constexpr (Format == FBitmap::FMT_RGBA32F)
+		else if constexpr (Format == FBitmap::FMT_RGBA32F_LINEAR)
 		{
-			Color = v128::Load(LoadFloat(pPixel), LoadFloat(pPixel + sizeof(fp32)), LoadFloat(pPixel + 2 * sizeof(fp32)), LoadFloat(pPixel + 3 * sizeof(fp32)));
+			Color = v128::Load(LoadFloat(pPixel), LoadFloat(pPixel + sizeof(float32)), LoadFloat(pPixel + 2 * sizeof(float32)), LoadFloat(pPixel + 3 * sizeof(float32)));
 		}
 		else
 		{
 			F_ERROR_NOTIMPLEMENTED;
 			Color = v128::Zero();
 		}
-
-		if constexpr (bLinear && !IsFloatFormat(Format))
-			Color = DecodeCheapLinear(Color);
 
 		return Color;
 	}
@@ -239,14 +245,34 @@ namespace FBitmapTools::Impl
 	// Function:	LoadFallbackPixel
 	// Description:	Loads a bitmap pixel through generic FBitmap access
 	// ----------------------------------------------------------------
-	template <bool bLinear>
+	template <bool bLinear, bool bApprox>
 	F_INLINE v128 LoadFallbackPixel(const FBitmap& Bitmap, int x, int y)
 	{
-		const FColor128f Pixel = Bitmap.GetPixelF(x, y);
-		v128 Color = v128::Load(Pixel.GetRedF32(), Pixel.GetGreenF32(), Pixel.GetBlueF32(), Pixel.GetAlphaF32());
-
-		if constexpr (bLinear)
-			Color = DecodeCheapLinear(Color);
+		const bool bSRGB = FBitmap::IsSRGBFormat(Bitmap.GetFormat());
+		v128 Color;
+		if (bSRGB)
+		{
+			const FColor32 Pixel = Bitmap.GetPixel(x, y);
+			if constexpr (bLinear && !bApprox)
+			{
+				const FColor128Linear Linear = FColorTransfer::ToLinear(Pixel);
+				Color = v128::Load(Linear.m_R, Linear.m_G, Linear.m_B, Linear.m_A);
+			}
+			else
+			{
+				Color = v128::Mul(v128::Load(float32(Pixel.GetRedI8()), float32(Pixel.GetGreenI8()), float32(Pixel.GetBlueI8()), float32(Pixel.GetAlphaI8())), v128::Scalar(1.0f / 255.0f));
+			}
+		}
+		else
+		{
+			const FColor128Linear Pixel = Bitmap.GetPixel<FColor128Linear>(x, y);
+			Color = v128::Load(Pixel.GetRedF32(), Pixel.GetGreenF32(), Pixel.GetBlueF32(), Pixel.GetAlphaF32());
+		}
+		if constexpr (bLinear && bApprox)
+		{
+			if (bSRGB)
+				Color = DecodeLinearApprox(Color);
+		}
 
 		return Color;
 	}
@@ -255,7 +281,7 @@ namespace FBitmapTools::Impl
 	// Function:	CalculateSampleBilinearCoords
 	// Description:	Calculates bilinear sample coordinates
 	// ----------------------------------------------------------------
-	F_INLINE bool CalculateSampleBilinearCoords(const FBitmap& Bitmap, fp32 u, fp32 v, bool bRepeat, SampleBilinearCoords& rCoords)
+	F_INLINE bool CalculateSampleBilinearCoords(const FBitmap& Bitmap, float32 u, float32 v, bool bRepeat, SampleBilinearCoords& rCoords)
 	{
 		const int Width = Bitmap.GetWidth();
 		const int Height = Bitmap.GetHeight();
@@ -269,12 +295,12 @@ namespace FBitmapTools::Impl
 			v -= FMath::Floor(v);
 		}
 
-		const fp32 x = u * Width - 0.5f;
-		const fp32 y = v * Height - 0.5f;
+		const float32 x = u * Width - 0.5f;
+		const float32 y = v * Height - 0.5f;
 		const int FloorX = int(FMath::Floor(x));
 		const int FloorY = int(FMath::Floor(y));
-		rCoords.fx = FClamp(x - fp32(FloorX), 0.0f, 1.0f);
-		rCoords.fy = FClamp(y - fp32(FloorY), 0.0f, 1.0f);
+		rCoords.fx = FClamp(x - float32(FloorX), 0.0f, 1.0f);
+		rCoords.fy = FClamp(y - float32(FloorY), 0.0f, 1.0f);
 
 		if (bRepeat)
 		{
@@ -310,13 +336,13 @@ namespace FBitmapTools::Impl
 	// Function:	SampleBilinearFormat
 	// Description:	Samples one selected bitmap format
 	// ----------------------------------------------------------------
-	template <bool bLinear, FBitmap::LFormat Format>
+	template <bool bLinear, bool bApprox, FBitmap::LFormat Format>
 	F_INLINE vec3 SampleBilinearFormat(const PixelSampleContext& Context, const SampleBilinearCoords& Coords)
 	{
-		const v128 c00 = LoadPixel<bLinear, Format>(Context, Coords.x0, Coords.y0);
-		const v128 c10 = LoadPixel<bLinear, Format>(Context, Coords.x1, Coords.y0);
-		const v128 c01 = LoadPixel<bLinear, Format>(Context, Coords.x0, Coords.y1);
-		const v128 c11 = LoadPixel<bLinear, Format>(Context, Coords.x1, Coords.y1);
+		const v128 c00 = LoadPixel<bLinear, bApprox, Format>(Context, Coords.x0, Coords.y0);
+		const v128 c10 = LoadPixel<bLinear, bApprox, Format>(Context, Coords.x1, Coords.y0);
+		const v128 c01 = LoadPixel<bLinear, bApprox, Format>(Context, Coords.x0, Coords.y1);
+		const v128 c11 = LoadPixel<bLinear, bApprox, Format>(Context, Coords.x1, Coords.y1);
 
 		return Interpolate(Coords, c00, c10, c01, c11);
 	}
@@ -325,23 +351,23 @@ namespace FBitmapTools::Impl
 	// Function:	SampleBilinearFallback
 	// Description:	Samples through generic FBitmap access
 	// ----------------------------------------------------------------
-	template <bool bLinear>
+	template <bool bLinear, bool bApprox>
 	F_INLINE vec3 SampleBilinearFallback(const FBitmap& Bitmap, const SampleBilinearCoords& Coords)
 	{
-		const v128 c00 = LoadFallbackPixel<bLinear>(Bitmap, Coords.x0, Coords.y0);
-		const v128 c10 = LoadFallbackPixel<bLinear>(Bitmap, Coords.x1, Coords.y0);
-		const v128 c01 = LoadFallbackPixel<bLinear>(Bitmap, Coords.x0, Coords.y1);
-		const v128 c11 = LoadFallbackPixel<bLinear>(Bitmap, Coords.x1, Coords.y1);
+		const v128 c00 = LoadFallbackPixel<bLinear, bApprox>(Bitmap, Coords.x0, Coords.y0);
+		const v128 c10 = LoadFallbackPixel<bLinear, bApprox>(Bitmap, Coords.x1, Coords.y0);
+		const v128 c01 = LoadFallbackPixel<bLinear, bApprox>(Bitmap, Coords.x0, Coords.y1);
+		const v128 c11 = LoadFallbackPixel<bLinear, bApprox>(Bitmap, Coords.x1, Coords.y1);
 
 		return Interpolate(Coords, c00, c10, c01, c11);
 	}
 
 	// ----------------------------------------------------------------
 	// Function:	SampleBilinearImpl
-	// Description:	Samples raw or cheap linear bitmap color
+	// Description:	Samples raw or exact linear bitmap color
 	// ----------------------------------------------------------------
-	template <bool bLinear>
-	F_INLINE vec3 SampleBilinearImpl(const FBitmap& Bitmap, fp32 u, fp32 v, bool bRepeat)
+	template <bool bLinear, bool bApprox>
+	F_INLINE vec3 SampleBilinearImpl(const FBitmap& Bitmap, float32 u, float32 v, bool bRepeat)
 	{
 		SampleBilinearCoords Coords;
 		if (!CalculateSampleBilinearCoords(Bitmap, u, v, bRepeat, Coords))
@@ -357,26 +383,32 @@ namespace FBitmapTools::Impl
 
 		switch (Context.Format)
 		{
-			case FBitmap::FMT_GREY8:
-				return SampleBilinearFormat<bLinear, FBitmap::FMT_GREY8>(Context, Coords);
+			case FBitmap::FMT_R8_LINEAR:
+				return SampleBilinearFormat<bLinear, bApprox, FBitmap::FMT_R8_LINEAR>(Context, Coords);
 
-			case FBitmap::FMT_RGB8:
-				return SampleBilinearFormat<bLinear, FBitmap::FMT_RGB8>(Context, Coords);
+			case FBitmap::FMT_RGB8_LINEAR:
+				return SampleBilinearFormat<bLinear, bApprox, FBitmap::FMT_RGB8_LINEAR>(Context, Coords);
 
-			case FBitmap::FMT_RGBA8:
-				return SampleBilinearFormat<bLinear, FBitmap::FMT_RGBA8>(Context, Coords);
+			case FBitmap::FMT_RGBA8_LINEAR:
+				return SampleBilinearFormat<bLinear, bApprox, FBitmap::FMT_RGBA8_LINEAR>(Context, Coords);
 
-			case FBitmap::FMT_R32F:
-				return SampleBilinearFormat<bLinear, FBitmap::FMT_R32F>(Context, Coords);
+			case FBitmap::FMT_RGB8_SRGB:
+				return SampleBilinearFormat<bLinear, bApprox, FBitmap::FMT_RGB8_SRGB>(Context, Coords);
 
-			case FBitmap::FMT_RGB32F:
-				return SampleBilinearFormat<bLinear, FBitmap::FMT_RGB32F>(Context, Coords);
+			case FBitmap::FMT_RGBA8_SRGB:
+				return SampleBilinearFormat<bLinear, bApprox, FBitmap::FMT_RGBA8_SRGB>(Context, Coords);
 
-			case FBitmap::FMT_RGBA32F:
-				return SampleBilinearFormat<bLinear, FBitmap::FMT_RGBA32F>(Context, Coords);
+			case FBitmap::FMT_R32F_LINEAR:
+				return SampleBilinearFormat<bLinear, bApprox, FBitmap::FMT_R32F_LINEAR>(Context, Coords);
+
+			case FBitmap::FMT_RGB32F_LINEAR:
+				return SampleBilinearFormat<bLinear, bApprox, FBitmap::FMT_RGB32F_LINEAR>(Context, Coords);
+
+			case FBitmap::FMT_RGBA32F_LINEAR:
+				return SampleBilinearFormat<bLinear, bApprox, FBitmap::FMT_RGBA32F_LINEAR>(Context, Coords);
 
 			default:
-				return SampleBilinearFallback<bLinear>(Bitmap, Coords);
+				return SampleBilinearFallback<bLinear, bApprox>(Bitmap, Coords);
 		}
 	}
 }
@@ -387,17 +419,26 @@ namespace FBitmapTools
 	// Function:	SampleBilinear
 	// Description:	Samples raw bitmap color
 	// ----------------------------------------------------------------
-	F_INLINE vec3 SampleBilinear(const FBitmap& Bitmap, fp32 u, fp32 v, bool bRepeat)
+	F_INLINE vec3 SampleBilinear(const FBitmap& Bitmap, float32 u, float32 v, bool bRepeat)
 	{
-		return Impl::SampleBilinearImpl<false>(Bitmap, u, v, bRepeat);
+		return Impl::SampleBilinearImpl<false, false>(Bitmap, u, v, bRepeat);
 	}
 
 	// ----------------------------------------------------------------
 	// Function:	SampleBilinearLinear
-	// Description:	Samples cheap linear bitmap color
+	// Description:	Samples exact linear bitmap color
 	// ----------------------------------------------------------------
-	F_INLINE vec3 SampleBilinearLinear(const FBitmap& Bitmap, fp32 u, fp32 v, bool bRepeat)
+	F_INLINE vec3 SampleBilinearLinear(const FBitmap& Bitmap, float32 u, float32 v, bool bRepeat)
 	{
-		return Impl::SampleBilinearImpl<true>(Bitmap, u, v, bRepeat);
+		return Impl::SampleBilinearImpl<true, false>(Bitmap, u, v, bRepeat);
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	SampleBilinearLinearApprox
+	// Description:	Samples approximately decoded linear bitmap color
+	// ----------------------------------------------------------------
+	F_INLINE vec3 SampleBilinearLinearApprox(const FBitmap& Bitmap, float32 u, float32 v, bool bRepeat)
+	{
+		return Impl::SampleBilinearImpl<true, true>(Bitmap, u, v, bRepeat);
 	}
 }

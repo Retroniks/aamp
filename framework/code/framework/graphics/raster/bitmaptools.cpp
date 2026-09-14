@@ -27,42 +27,14 @@ FBitmapTools::LFilter::LFilter()
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Struct:		LSRGBDecodeLUT
-// Description:	Exact sRGB decode table
-// ----------------------------------------------------------------
-struct LSRGBDecodeLUT
-{
-	LSRGBDecodeLUT()
-	{
-		for (int i = 0; i < 256; i++)
-		{
-			const fp32 Value = fp32(i) / 255.0f;
-			m_aTable[i] = Value <= 0.04045f ? Value / 12.92f : FMath::Pow((Value + 0.055f) / 1.055f, 2.4f);
-		}
-	}
-
-	fp32 m_aTable[256];
-};
-
-// ----------------------------------------------------------------
 // Struct:		LWeight
 // Description:	Single weighted source sample
 // ----------------------------------------------------------------
 struct LWeight
 {
 	int iSample;
-	fp32 Weight;
+	float32 Weight;
 };
-
-// ----------------------------------------------------------------
-// Function:	GetSRGBDecodeLUT
-// Description:	Returns the shared sRGB decode table
-// ----------------------------------------------------------------
-static const fp32* GetSRGBDecodeLUT()
-{
-	static const LSRGBDecodeLUT LUT;
-	return LUT.m_aTable;
-}
 
 // ----------------------------------------------------------------
 // Function:	IsFilterSupportedFormat
@@ -70,65 +42,67 @@ static const fp32* GetSRGBDecodeLUT()
 // ----------------------------------------------------------------
 static bool IsFilterSupportedFormat(FBitmap::LFormat Format)
 {
-	return Format != FBitmap::FMT_PALETTE8 && Format != FBitmap::FMT_UNASSIGNED;
+	return Format != FBitmap::FMT_PALETTE8_SRGB && Format != FBitmap::FMT_UNASSIGNED;
 }
 
 // ----------------------------------------------------------------
-// Function:	DecodeForFiltering
-// Description:	Converts source pixel to filter space
+// Function:	GetWorkingFormat
+// Description:	Returns the floating-point format used while filtering
 // ----------------------------------------------------------------
-static FColor128f DecodeForFiltering(const FBitmap& Bitmap, int x, int y, FBitmapTools::LMipColorSpace ColorSpace)
+static FBitmap::LFormat GetWorkingFormat(FBitmap::LFormat Format)
 {
-	FColor128f Color = Bitmap.GetPixelF(x, y);
-
-	if (ColorSpace == FBitmapTools::LMipColorSpace::SRGB && !FBitmapTools::Impl::IsFloatFormat(Bitmap.GetFormat()))
+	switch (Format)
 	{
-		const fp32* pSRGBDecodeLUT = GetSRGBDecodeLUT();
-		Color.SetRedF32(pSRGBDecodeLUT[Color.GetRedI8()]);
-		Color.SetGreenF32(pSRGBDecodeLUT[Color.GetGreenI8()]);
-		Color.SetBlueF32(pSRGBDecodeLUT[Color.GetBlueI8()]);
+		case FBitmap::FMT_R8_LINEAR:
+		case FBitmap::FMT_R32F_LINEAR:
+			return FBitmap::FMT_R32F_LINEAR;
+		case FBitmap::FMT_RGB8_LINEAR:
+		case FBitmap::FMT_RGB8_SRGB:
+		case FBitmap::FMT_RGB32F_LINEAR:
+			return FBitmap::FMT_RGB32F_LINEAR;
+		case FBitmap::FMT_RGBA8_LINEAR:
+		case FBitmap::FMT_RGBA8_SRGB:
+		case FBitmap::FMT_RGBA32F_LINEAR:
+			return FBitmap::FMT_RGBA32F_LINEAR;
+		default:
+			return FBitmap::FMT_UNASSIGNED;
 	}
-
-	return Color;
 }
 
 // ----------------------------------------------------------------
-// Function:	EncodeSRGB
-// Description:	Encodes a linear RGB component to sRGB
+// Function:	ReadFilterPixel
+// Description:	Reads a pixel in exact linear color space
 // ----------------------------------------------------------------
-static fp32 EncodeSRGB(fp32 Value)
+static FColor128Linear ReadFilterPixel(const FBitmap& Bitmap, int x, int y)
 {
-	Value = FClamp01(Value);
-	return Value <= 0.0031308f ? Value * 12.92f : 1.055f * FMath::Pow(Value, 1.0f / 2.4f) - 0.055f;
+	if (FBitmap::IsSRGBFormat(Bitmap.GetFormat()))
+		return FColorTransfer::ToLinear(Bitmap.GetPixel(x, y));
+
+	return Bitmap.GetPixel<FColor128Linear>(x, y);
 }
 
 // ----------------------------------------------------------------
-// Function:	EncodeFromFiltering
-// Description:	Converts filter-space color to destination format
+// Function:	WriteFilterPixel
+// Description:	Writes a linear filter result using the destination color space
 // ----------------------------------------------------------------
-static void EncodeFromFiltering(FBitmap& rBitmap, int x, int y, FColor128f Color, FBitmapTools::LMipColorSpace ColorSpace)
+static void WriteFilterPixel(FBitmap& rBitmap, int x, int y, const FColor128Linear& Color)
 {
-	if (ColorSpace == FBitmapTools::LMipColorSpace::SRGB && !FBitmapTools::Impl::IsFloatFormat(rBitmap.GetFormat()))
-	{
-		Color.SetRedF32(EncodeSRGB(Color.GetRedF32()));
-		Color.SetGreenF32(EncodeSRGB(Color.GetGreenF32()));
-		Color.SetBlueF32(EncodeSRGB(Color.GetBlueF32()));
-		Color.SetAlphaF32(FClamp01(Color.GetAlphaF32()));
-	}
-
-	rBitmap.SetPixelF(x, y, Color);
+	if (FBitmap::IsSRGBFormat(rBitmap.GetFormat()))
+		rBitmap.SetPixel(x, y, FColorTransfer::ToSRGB8(Color));
+	else
+		rBitmap.SetPixel(x, y, Color);
 }
 
 // ----------------------------------------------------------------
 // Function:	Sinc
 // Description:	Normalized sinc with Sinc(0) equal to 1
 // ----------------------------------------------------------------
-static fp32 Sinc(fp32 x)
+static float32 Sinc(float32 x)
 {
 	if (FMath::Abs(x) < 1e-6f)
 		return 1.0f;
 
-	const fp32 PiX = FMath::Numbers<fp32>::PI * x;
+	const float32 PiX = FMath::Numbers<float32>::PI * x;
 	return FMath::Sin(PiX) / PiX;
 }
 
@@ -136,19 +110,19 @@ static fp32 Sinc(fp32 x)
 // Function:	BesselI0
 // Description:	Zeroth-order modified Bessel approximation
 // ----------------------------------------------------------------
-static fp32 BesselI0(fp32 x)
+static float32 BesselI0(float32 x)
 {
-	const fp32 Ax = FMath::Abs(x);
+	const float32 Ax = FMath::Abs(x);
 
 	if (Ax < 3.75f)
 	{
-		const fp32 t = Ax / 3.75f;
-		const fp32 t2 = t * t;
+		const float32 t = Ax / 3.75f;
+		const float32 t2 = t * t;
 		return 1.0f + t2*(3.5156229f + t2*(3.0899424f + t2*(1.2067492f + t2*(0.2659732f + t2*(0.0360768f + t2*0.0045813f)))));
 	}
 
-	const fp32 t = 3.75f / Ax;
-	const fp32 Poly = 0.39894228f + t*(0.01328592f + t*(0.00225319f + t*(-0.00157565f + t*(0.00916281f + t*(-0.02057706f + t*(0.02635537f + t*(-0.01647633f + t*0.00392377f)))))));
+	const float32 t = 3.75f / Ax;
+	const float32 Poly = 0.39894228f + t*(0.01328592f + t*(0.00225319f + t*(-0.00157565f + t*(0.00916281f + t*(-0.02057706f + t*(0.02635537f + t*(-0.01647633f + t*0.00392377f)))))));
 	return (FMath::Exp(Ax) / FMath::Sqrt(Ax)) * Poly;
 }
 
@@ -156,9 +130,9 @@ static fp32 BesselI0(fp32 x)
 // Function:	KaiserWindow
 // Description:	Kaiser window
 // ----------------------------------------------------------------
-static fp32 KaiserWindow(fp32 x, fp32 Radius, fp32 Alpha, fp32 InvBesselAlpha)
+static float32 KaiserWindow(float32 x, float32 Radius, float32 Alpha, float32 InvBesselAlpha)
 {
-	const fp32 t = x / Radius;
+	const float32 t = x / Radius;
 
 	if (t <= -1.0f || t >= 1.0f)
 		return 0.0f;
@@ -170,7 +144,7 @@ static fp32 KaiserWindow(fp32 x, fp32 Radius, fp32 Alpha, fp32 InvBesselAlpha)
 // Function:	AddWeight
 // Description:	Adds or merges a source sample weight
 // ----------------------------------------------------------------
-static void AddWeight(FArray<LWeight>& rWeights, int iSample, fp32 Weight)
+static void AddWeight(FArray<LWeight>& rWeights, int iSample, float32 Weight)
 {
 	if (Weight == 0.0f)
 		return;
@@ -194,21 +168,21 @@ static void AddWeight(FArray<LWeight>& rWeights, int iSample, fp32 Weight)
 // Function:	BuildResampleWeights
 // Description:	Builds normalized weights for one destination coordinate
 // ----------------------------------------------------------------
-static void BuildResampleWeights(FArray<LWeight>& rWeights, int SrcSize, int DstSize, int iDst, FBitmapTools::LMipFilter Filter, fp32 KaiserAlpha, fp32 InvBesselAlpha)
+static void BuildResampleWeights(FArray<LWeight>& rWeights, int SrcSize, int DstSize, int iDst, FBitmapTools::LMipFilter Filter, float32 KaiserAlpha, float32 InvBesselAlpha)
 {
 	rWeights.Clear();
 
-	const fp32 Scale = fp32(SrcSize) / fp32(DstSize);
-	const fp32 Center = (fp32(iDst) + 0.5f) * Scale - 0.5f;
-	const fp32 Radius = Filter == FBitmapTools::LMipFilter::TRIANGLE ? FMax(1.0f, Scale) : FMax(1.0f, Scale * 3.0f);
+	const float32 Scale = float32(SrcSize) / float32(DstSize);
+	const float32 Center = (float32(iDst) + 0.5f) * Scale - 0.5f;
+	const float32 Radius = Filter == FBitmapTools::LMipFilter::TRIANGLE ? FMax(1.0f, Scale) : FMax(1.0f, Scale * 3.0f);
 	const int iMin = int(FMath::Floor(Center - Radius));
 	const int iMax = int(FMath::Ceil(Center + Radius));
 
-	fp32 Sum = 0.0f;
+	float32 Sum = 0.0f;
 	for (int i = iMin; i <= iMax; i++)
 	{
-		const fp32 d = fp32(i) - Center;
-		fp32 Weight = 0.0f;
+		const float32 d = float32(i) - Center;
+		float32 Weight = 0.0f;
 
 		if (Filter == FBitmapTools::LMipFilter::TRIANGLE)
 			Weight = FMax(0.0f, 1.0f - FMath::Abs(d) / Radius);
@@ -222,7 +196,7 @@ static void BuildResampleWeights(FArray<LWeight>& rWeights, int SrcSize, int Dst
 
 	if (Sum != 0.0f)
 	{
-		const fp32 InvSum = 1.0f / Sum;
+		const float32 InvSum = 1.0f / Sum;
 		for (int i = 0; i < rWeights.GetNum(); i++)
 			rWeights[i].Weight *= InvSum;
 	}
@@ -232,7 +206,7 @@ static void BuildResampleWeights(FArray<LWeight>& rWeights, int SrcSize, int Dst
 // Function:	GenerateMipmapBox
 // Description:	Generates mipmap using area box filtering
 // ----------------------------------------------------------------
-static void GenerateMipmapBox(const FBitmap& Src, FBitmap& rDest, int DstWidth, int DstHeight, FBitmapTools::LMipColorSpace ColorSpace)
+static void GenerateMipmapBox(const FBitmap& Src, FBitmap& rDest, int DstWidth, int DstHeight)
 {
 	const int SrcWidth = Src.GetWidth();
 	const int SrcHeight = Src.GetHeight();
@@ -246,19 +220,19 @@ static void GenerateMipmapBox(const FBitmap& Src, FBitmap& rDest, int DstWidth, 
 		{
 			const int x0 = x * SrcWidth / DstWidth;
 			const int x1 = FMax(x0 + 1, (x + 1) * SrcWidth / DstWidth);
-			FColor128f Sum(0.0f);
+			FColor128Linear Sum(0.0f);
 			int nSamples = 0;
 
 			for (int sy = y0; sy < y1; sy++)
 			{
 				for (int sx = x0; sx < x1; sx++)
 				{
-					Sum += DecodeForFiltering(Src, sx, sy, ColorSpace);
+					Sum += ReadFilterPixel(Src, sx, sy);
 					nSamples++;
 				}
 			}
 
-			EncodeFromFiltering(rDest, x, y, Sum / fp32(nSamples), ColorSpace);
+			WriteFilterPixel(rDest, x, y, Sum / float32(nSamples));
 		}
 	}
 }
@@ -267,12 +241,12 @@ static void GenerateMipmapBox(const FBitmap& Src, FBitmap& rDest, int DstWidth, 
 // Function:	GenerateMipmapWeighted
 // Description:	Generates mipmap using separable weighted filtering
 // ----------------------------------------------------------------
-static void GenerateMipmapWeighted(const FBitmap& Src, FBitmap& rDest, int DstWidth, int DstHeight, FBitmapTools::LMipFilter Filter, FBitmapTools::LMipColorSpace ColorSpace)
+static void GenerateMipmapWeighted(const FBitmap& Src, FBitmap& rDest, int DstWidth, int DstHeight, FBitmapTools::LMipFilter Filter)
 {
 	const int SrcWidth = Src.GetWidth();
 	const int SrcHeight = Src.GetHeight();
-	const fp32 KaiserAlpha = 4.0f;
-	const fp32 InvBesselAlpha = Filter == FBitmapTools::LMipFilter::KAISER ? 1.0f / BesselI0(KaiserAlpha) : 0.0f;
+	const float32 KaiserAlpha = 4.0f;
+	const float32 InvBesselAlpha = Filter == FBitmapTools::LMipFilter::KAISER ? 1.0f / BesselI0(KaiserAlpha) : 0.0f;
 	FArray<FArray<LWeight>> XWeights;
 	FArray<FArray<LWeight>> YWeights;
 
@@ -291,18 +265,18 @@ static void GenerateMipmapWeighted(const FBitmap& Src, FBitmap& rDest, int DstWi
 		{
 			const FArray<LWeight>& WeightsX = XWeights[x];
 			const FArray<LWeight>& WeightsY = YWeights[y];
-			FColor128f Sum(0.0f);
+			FColor128Linear Sum(0.0f);
 
 			for (int iy = 0; iy < WeightsY.GetNum(); iy++)
 			{
 				for (int ix = 0; ix < WeightsX.GetNum(); ix++)
 				{
-					const fp32 Weight = WeightsX[ix].Weight * WeightsY[iy].Weight;
-					Sum += DecodeForFiltering(Src, WeightsX[ix].iSample, WeightsY[iy].iSample, ColorSpace) * Weight;
+					const float32 Weight = WeightsX[ix].Weight * WeightsY[iy].Weight;
+					Sum += ReadFilterPixel(Src, WeightsX[ix].iSample, WeightsY[iy].iSample) * Weight;
 				}
 			}
 
-			EncodeFromFiltering(rDest, x, y, Sum, ColorSpace);
+			WriteFilterPixel(rDest, x, y, Sum);
 		}
 	}
 }
@@ -311,74 +285,114 @@ static void GenerateMipmapWeighted(const FBitmap& Src, FBitmap& rDest, int DstWi
 // Function:	GetHeightSample
 // Description:	Reads the red channel as a byte-scale height
 // ----------------------------------------------------------------
-static fp32 GetHeightSample(const FBitmap& Bitmap, int x, int y)
+static float32 GetHeightSample(const FBitmap& Bitmap, int x, int y)
 {
-	return Bitmap.GetPixelF(x, y).GetRedF32() * 255.0f;
+	F_ASSERT(FBitmap::IsLinearFormat(Bitmap.GetFormat()));
+
+	return Bitmap.GetPixel<FColor128Linear>(x, y).GetRedF32() * 255.0f;
 }
 
 // ----------------------------------------------------------------
 // Function:	WriteNormal
 // Description:	Writes an encoded normal map pixel
 // ----------------------------------------------------------------
-static void WriteNormal(FBitmap& rDest, int x, int y, fp32 gx, fp32 gy, fp32 Slope)
+static void WriteNormal(FBitmap& rDest, int x, int y, float32 gx, float32 gy, float32 Slope)
 {
 	vec3 Normal(gx, gy, Slope);
 	Normal = vec3::Normalize(Normal);
 	Normal += vec3(1.0f);
 	Normal *= 0.5f;
 
-	rDest.SetPixel(x, y, FColor32(Normal[0], Normal[1], Normal[2], 0.0f));
+	rDest.SetPixel(x, y, FColor32Linear(Normal[0], Normal[1], Normal[2], 0.0f));
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Function:	GenerateMipmap
-// Description:	N/A
+// Function:	GenerateMipmapChain
+// Description:	Generates mip levels 1 through 1x1 using unquantized linear intermediates
 // ----------------------------------------------------------------
-void FBitmapTools::GenerateMipmap(const FBitmap& Src, FBitmap& rDest, int MipLevel, LMipFilter Filter, LMipColorSpace ColorSpace)
+bool FBitmapTools::GenerateMipmapChain(const FBitmap& Src, FArray<FBitmap>& rMips, LMipFilter Filter)
 {
 	F_ASSERT(Src.IsValid());
-	F_ASSERT(MipLevel >= 0);
+	rMips.Clear();
 
-	if (!IsFilterSupportedFormat(Src.GetFormat()))
+	if (!Src.IsValid() || !IsFilterSupportedFormat(Src.GetFormat()) || GetWorkingFormat(Src.GetFormat()) == FBitmap::FMT_UNASSIGNED)
 	{
 		F_ASSERT_MSG(false, "Bitmap format does not support mipmap filtering");
-		rDest.Destroy();
-		return;
+		return false;
 	}
+	if (Filter != LMipFilter::BOX && Filter != LMipFilter::TRIANGLE && Filter != LMipFilter::KAISER)
+		return false;
 
-	const int Width = Src.GetWidth();
-	const int Height = Src.GetHeight();
+	if (Src.GetWidth() <= 1 && Src.GetHeight() <= 1)
+		return true;
 
-	if (Width <= 1 && Height <= 1)
-	{
-		rDest = Src;
-		return;
-	}
-
-	const int MipWidth = FMax(1, Width >> MipLevel);
-	const int MipHeight = FMax(1, Height >> MipLevel);
-	rDest.Create(Src.GetFormat(), MipWidth, MipHeight);
-
+	const FBitmap::LFormat WorkingFormat = GetWorkingFormat(Src.GetFormat());
+	FBitmap Current;
 	if (Filter == LMipFilter::BOX)
-		GenerateMipmapBox(Src, rDest, MipWidth, MipHeight, ColorSpace);
+	{
+		const int Width = FMax(1, Src.GetWidth() >> 1);
+		const int Height = FMax(1, Src.GetHeight() >> 1);
+		if (!Current.Create(WorkingFormat, Width, Height))
+			return false;
+		GenerateMipmapBox(Src, Current, Width, Height);
+	}
 	else
-		GenerateMipmapWeighted(Src, rDest, MipWidth, MipHeight, Filter, ColorSpace);
+	{
+		if (!Src.Convert(WorkingFormat, Current))
+			return false;
+
+		FBitmap FirstMip;
+		const int Width = FMax(1, Current.GetWidth() >> 1);
+		const int Height = FMax(1, Current.GetHeight() >> 1);
+		if (!FirstMip.Create(WorkingFormat, Width, Height))
+			return false;
+		GenerateMipmapWeighted(Current, FirstMip, Width, Height, Filter);
+		Current = FMove(FirstMip);
+	}
+
+	while (true)
+	{
+		FBitmap Encoded;
+		if (!Current.Convert(Src.GetFormat(), Encoded))
+		{
+			rMips.Clear();
+			return false;
+		}
+		rMips.PushBack(FMove(Encoded));
+
+		if (Current.GetWidth() <= 1 && Current.GetHeight() <= 1)
+			return true;
+
+		const int Width = FMax(1, Current.GetWidth() >> 1);
+		const int Height = FMax(1, Current.GetHeight() >> 1);
+		FBitmap Next;
+		if (!Next.Create(WorkingFormat, Width, Height))
+		{
+			rMips.Clear();
+			return false;
+		}
+		if (Filter == LMipFilter::BOX)
+			GenerateMipmapBox(Current, Next, Width, Height);
+		else
+			GenerateMipmapWeighted(Current, Next, Width, Height, Filter);
+		Current = FMove(Next);
+	}
 }
 
 // ----------------------------------------------------------------
 // Function:	GenerateNormalMap
 // Description:	N/A
 // ----------------------------------------------------------------
-void FBitmapTools::GenerateNormalMap(const FBitmap& Src, FBitmap& rDest, fp32 Slope)
+void FBitmapTools::GenerateNormalMap(const FBitmap& Src, FBitmap& rDest, float32 Slope)
 {
 	F_ASSERT(Src.IsValid());
-	F_ASSERT(Src.GetFormat() != FBitmap::FMT_PALETTE8);
+	F_ASSERT(FBitmap::IsLinearFormat(Src.GetFormat()));
 
 	const int Width = Src.GetWidth();
 	const int Height = Src.GetHeight();
-	rDest.Create(FBitmap::FMT_RGBA8, Width, Height);
+	rDest.Create(FBitmap::FMT_RGBA8_LINEAR, Width, Height);
 
 	for (int y = 0; y < Height; y++)
 	{
@@ -389,31 +403,29 @@ void FBitmapTools::GenerateNormalMap(const FBitmap& Src, FBitmap& rDest, fp32 Sl
 			const int y0 = FBitmapTools::Impl::WrapPosition(y - 1, Height);
 			const int y1 = FBitmapTools::Impl::WrapPosition(y + 1, Height);
 
-			const fp32 tl = GetHeightSample(Src, x0, y0);
-			const fp32 tc = GetHeightSample(Src, x, y0);
-			const fp32 tr = GetHeightSample(Src, x1, y0);
-			const fp32 ml = GetHeightSample(Src, x0, y);
-			const fp32 mr = GetHeightSample(Src, x1, y);
-			const fp32 bl = GetHeightSample(Src, x0, y1);
-			const fp32 bc = GetHeightSample(Src, x, y1);
-			const fp32 br = GetHeightSample(Src, x1, y1);
+			const float32 tl = GetHeightSample(Src, x0, y0);
+			const float32 tc = GetHeightSample(Src, x, y0);
+			const float32 tr = GetHeightSample(Src, x1, y0);
+			const float32 ml = GetHeightSample(Src, x0, y);
+			const float32 mr = GetHeightSample(Src, x1, y);
+			const float32 bl = GetHeightSample(Src, x0, y1);
+			const float32 bc = GetHeightSample(Src, x, y1);
+			const float32 br = GetHeightSample(Src, x1, y1);
 
-			const fp32 gx = tr + 2.0f*mr + br - tl - 2.0f*ml - bl;
-			const fp32 gy = bl + 2.0f*bc + br - tl - 2.0f*tc - tr;
+			const float32 gx = tr + 2.0f*mr + br - tl - 2.0f*ml - bl;
+			const float32 gy = bl + 2.0f*bc + br - tl - 2.0f*tc - tr;
 			WriteNormal(rDest, x, y, gx, gy, Slope);
 		}
 	}
 }
 
 // ----------------------------------------------------------------
-// Function:	AddAlphaOutline
+// Function:	AddAlphaOutlineImpl
 // Description:	N/A
 // ----------------------------------------------------------------
-void FBitmapTools::AddAlphaOutline(FBitmap& rBitmap, const FColor32& Color, int Thickness)
+template <typename T>
+static void AddAlphaOutlineImpl(FBitmap& rBitmap, const T& Color, int Thickness)
 {
-	F_ASSERT(rBitmap.IsValid());
-	F_ASSERT(rBitmap.GetFormat() == FBitmap::FMT_RGBA8);
-
 	if (Thickness <= 0)
 		return;
 
@@ -426,7 +438,12 @@ void FBitmapTools::AddAlphaOutline(FBitmap& rBitmap, const FColor32& Color, int 
 	for (int y = 0; y < Height; y++)
 	{
 		for (int x = 0; x < Width; x++)
-			Alpha[y * Width + x] = rBitmap.GetPixel(x, y).GetAlphaI8();
+		{
+			if constexpr (std::is_same_v<T, FColor32>)
+				Alpha[y * Width + x] = rBitmap.GetPixel(x, y).GetAlphaI8();
+			else
+				Alpha[y * Width + x] = rBitmap.GetPixel<FColor32Linear>(x, y).GetAlphaI8();
+		}
 	}
 
 	for (int y = 0; y < Height; y++)
@@ -461,6 +478,30 @@ void FBitmapTools::AddAlphaOutline(FBitmap& rBitmap, const FColor32& Color, int 
 }
 
 // ----------------------------------------------------------------
+// Function:	AddAlphaOutline
+// Description:	N/A
+// ----------------------------------------------------------------
+void FBitmapTools::AddAlphaOutline(FBitmap& rBitmap, const FColor32& Color, int Thickness)
+{
+	F_ASSERT(rBitmap.IsValid());
+	F_ASSERT(rBitmap.GetFormat() == FBitmap::FMT_RGBA8_SRGB);
+
+	AddAlphaOutlineImpl(rBitmap, Color, Thickness);
+}
+
+// ----------------------------------------------------------------
+// Function:	AddAlphaOutline
+// Description:	N/A
+// ----------------------------------------------------------------
+void FBitmapTools::AddAlphaOutline(FBitmap& rBitmap, const FColor32Linear& Color, int Thickness)
+{
+	F_ASSERT(rBitmap.IsValid());
+	F_ASSERT(rBitmap.GetFormat() == FBitmap::FMT_RGBA8_LINEAR);
+
+	AddAlphaOutlineImpl(rBitmap, Color, Thickness);
+}
+
+// ----------------------------------------------------------------
 // Function:	ApplyFilter
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -477,20 +518,20 @@ void FBitmapTools::ApplyFilter(const FBitmap& Src, const LFilter& Filter, FBitma
 
 	const int Width = Src.GetWidth();
 	const int Height = Src.GetHeight();
-	const fp32 InvScale = 1.0f / Filter.GetScale();
+	const float32 InvScale = 1.0f / Filter.GetScale();
 	rDest.Create(Src.GetFormat(), Width, Height);
 
 	for (int y = 0; y < Height; y++)
 	{
 		for (int x = 0; x < Width; x++)
 		{
-			FColor128f Sum(0.0f);
+			FColor128Linear Sum(0.0f);
 
 			for (int j = 0; j < 3; j++)
 			{
 				for (int i = 0; i < 3; i++)
 				{
-					const fp32 Weight = Filter[j][i];
+					const float32 Weight = Filter[j][i];
 					if (Weight == 0.0f)
 						continue;
 
@@ -508,13 +549,13 @@ void FBitmapTools::ApplyFilter(const FBitmap& Src, const LFilter& Filter, FBitma
 						ny = FClamp(ny, 0, Height - 1);
 					}
 
-					Sum += Src.GetPixelF(nx, ny) * Weight;
+					Sum += ReadFilterPixel(Src, nx, ny) * Weight;
 				}
 			}
 
 			Sum *= InvScale;
-			Sum += FColor128f(Filter.GetOffset());
-			rDest.SetPixelF(x, y, Sum);
+			Sum += FColor128Linear(Filter.GetOffset());
+			WriteFilterPixel(rDest, x, y, Sum);
 		}
 	}
 }

@@ -67,7 +67,7 @@ void FCanvas::NewLayer()
 // ----------------------------------------------------------------
 void FCanvas::PushColor(const FColor32& Color)
 {
-	m_ColorStack.PushBack(Color);
+	m_ColorStack.PushBack(FColorTransfer::ToLinear(Color));
 
 	const int nColors = m_ColorStack.GetNum();
 	if (nColors > 1)
@@ -407,7 +407,7 @@ void FCanvas::RenderBatch(FRenderContext* pRC, int iPass, LBatch* pBatch, FGpuBu
 
 	// Alloc buffers
 	FGpuBuffer* pIB = pRC->AllocBuffer(F_GPU_BUFFER_USAGE_INDEX, pBatch->m_Indices.GetByteSize(), pBatch->m_Indices.GetPtr());
-	FGpuShaderConstants_ConstantColor* pCBData = AllocConstantBuffer(pRC, pBatch->m_Color);
+	FGpuShaderConstants_ConstantColor* pCBData = AllocConstantBuffer(pRC, pBatch->m_Color.ToVec4());
 
 	// Allocate geometry object
 	FGpuGeometry* pGeometry = pRC->AllocGeometry();
@@ -470,7 +470,7 @@ void FCanvas::RenderBatch(FRenderContext* pRC, int iPass, LBatch* pBatch, FGpuBu
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_POSITION, 0, 2, F_GPU_DATATYPE_INT16);
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_COLOR, 4, 4, F_GPU_DATATYPE_UINT8, true);
 
-		pAttrib->SetShader("vertexcolor");
+		pAttrib->SetShader("vertexcolor_srgb");
 		pAttrib->SetShaderConstants(0, pCBData, sizeof(FGpuShaderConstants_ConstantColor));
 		pAttrib->SetBlendMode(pBatch->m_BlendMode);
 
@@ -486,7 +486,7 @@ FCanvas::LBatch* FCanvas::AllocBatch(const FGpuAttrib* pCustomAttrib, const FCol
 {
 	const FCanvasRect& Viewport = GetViewport();
 
-	FColor32 FinalColor = Color;
+	FColor128Linear FinalColor = FColorTransfer::ToLinear(Color);
 	if (m_ColorStack.IsNonEmpty())
 		FinalColor *= m_ColorStack.GetLast();
 
@@ -527,7 +527,7 @@ FCanvas::LBatch* FCanvas::AllocBatch(LBatchType Type, FGpuTexture* pTexture, con
 
 	const FCanvasRect& Viewport = GetViewport();
 
-	FColor32 FinalColor = Color;
+	FColor128Linear FinalColor = FColorTransfer::ToLinear(Color);
 	if (m_ColorStack.IsNonEmpty())
 		FinalColor *= m_ColorStack.GetLast();
 

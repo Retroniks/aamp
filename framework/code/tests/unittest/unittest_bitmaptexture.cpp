@@ -16,11 +16,11 @@
 static int TestFBitmapTexture_BuildAndSample()
 {
 	FBitmap Bitmap;
-	Bitmap.Create(FBitmap::FMT_RGBA8, 2, 2);
-	Bitmap.SetPixel(0, 0, FColor32(uint8(0), uint8(0), uint8(0), uint8(255)));
-	Bitmap.SetPixel(1, 0, FColor32(uint8(255), uint8(0), uint8(0), uint8(255)));
-	Bitmap.SetPixel(0, 1, FColor32(uint8(0), uint8(255), uint8(0), uint8(255)));
-	Bitmap.SetPixel(1, 1, FColor32(uint8(255), uint8(255), uint8(255), uint8(255)));
+	Bitmap.Create(FBitmap::FMT_RGBA8_LINEAR, 2, 2);
+	Bitmap.SetPixel(0, 0, FColor32Linear(uint8(0), uint8(0), uint8(0), uint8(255)));
+	Bitmap.SetPixel(1, 0, FColor32Linear(uint8(255), uint8(0), uint8(0), uint8(255)));
+	Bitmap.SetPixel(0, 1, FColor32Linear(uint8(0), uint8(255), uint8(0), uint8(255)));
+	Bitmap.SetPixel(1, 1, FColor32Linear(uint8(255), uint8(255), uint8(255), uint8(255)));
 
 	FBitmapTexture Texture;
 	Texture.Build(Bitmap);
@@ -42,8 +42,8 @@ static int TestFBitmapTexture_BuildAndSample()
 static int TestFBitmapTexture_SampleBilinearLinear()
 {
 	FBitmap Bitmap;
-	Bitmap.Create(FBitmap::FMT_RGBA8, 1, 1);
-	Bitmap.SetPixel(0, 0, FColor32(uint8(128), uint8(64), uint8(255), uint8(255)));
+	Bitmap.Create(FBitmap::FMT_RGBA8_LINEAR, 1, 1);
+	Bitmap.SetPixel(0, 0, FColor32Linear(uint8(128), uint8(64), uint8(255), uint8(255)));
 
 	FBitmapTexture Texture;
 	Texture.Build(Bitmap);
@@ -52,7 +52,7 @@ static int TestFBitmapTexture_SampleBilinearLinear()
 	const fp32 Green = fp32(64) / 255.0f;
 	const vec3 Linear = Texture.SampleBilinearLinear(0.5f, 0.5f, 0, false);
 
-	if (!vec3::IsAlmostEqual(Linear, vec3(Red * Red, Green * Green, 1.0f), 0.0001f))
+	if (!vec3::IsAlmostEqual(Linear, vec3(Red, Green, 1.0f), 0.0001f))
 		return __LINE__;
 
 	return 0;
@@ -65,8 +65,8 @@ static int TestFBitmapTexture_SampleBilinearLinear()
 static int TestFBitmapTexture_MipSelection()
 {
 	FBitmap Bitmap;
-	Bitmap.Create(FBitmap::FMT_RGBA8, 4, 2);
-	Bitmap.ClearToColor(F_COLOR_WHITE);
+	Bitmap.Create(FBitmap::FMT_RGBA8_LINEAR, 4, 2);
+	Bitmap.ClearToColor(F_COLOR_WHITE_LINEAR);
 
 	FBitmapTexture Texture;
 	Texture.Build(Bitmap);
@@ -85,8 +85,8 @@ static int TestFBitmapTexture_MipSelection()
 		return __LINE__;
 
 	FBitmap LargeBitmap;
-	LargeBitmap.Create(FBitmap::FMT_RGBA8, 32, 16);
-	LargeBitmap.ClearToColor(F_COLOR_WHITE);
+	LargeBitmap.Create(FBitmap::FMT_RGBA8_LINEAR, 32, 16);
+	LargeBitmap.ClearToColor(F_COLOR_WHITE_LINEAR);
 
 	FBitmapTexture LargeTexture;
 	LargeTexture.Build(LargeBitmap);
@@ -104,9 +104,9 @@ static int TestFBitmapTexture_MipSelection()
 static int TestFBitmapTexture_StreamOperators()
 {
 	FBitmap Bitmap;
-	Bitmap.Create(FBitmap::FMT_RGBA8, 2, 1);
-	Bitmap.SetPixel(0, 0, FColor32(uint8(0), uint8(128), uint8(255), uint8(255)));
-	Bitmap.SetPixel(1, 0, FColor32(uint8(255), uint8(128), uint8(0), uint8(255)));
+	Bitmap.Create(FBitmap::FMT_RGBA8_LINEAR, 2, 1);
+	Bitmap.SetPixel(0, 0, FColor32Linear(uint8(0), uint8(128), uint8(255), uint8(255)));
+	Bitmap.SetPixel(1, 0, FColor32Linear(uint8(255), uint8(128), uint8(0), uint8(255)));
 
 	FBitmapTexture Texture;
 	Texture.Build(Bitmap);
@@ -126,12 +126,12 @@ static int TestFBitmapTexture_StreamOperators()
 		return __LINE__;
 
 	FMemoryWriter ManualWriter;
-	ManualWriter << FHash32("TRAYTEX") << uint16(2) << uint16(1) << uint16(2);
+	ManualWriter << FHash32("TRAYTEX2") << uint8(FBitmap::FMT_RGBA8_LINEAR) << uint16(2) << uint16(1) << uint16(2);
 	ManualWriter.Write(Bitmap.GetDataPtr(), Bitmap.GetDataSize());
 
 	FBitmap SerializedMip;
-	SerializedMip.Create(FBitmap::FMT_RGBA8, 1, 1);
-	SerializedMip.SetPixel(0, 0, FColor32(uint8(255), uint8(0), uint8(0), uint8(255)));
+	SerializedMip.Create(FBitmap::FMT_RGBA8_LINEAR, 1, 1);
+	SerializedMip.SetPixel(0, 0, FColor32Linear(uint8(255), uint8(0), uint8(0), uint8(255)));
 	ManualWriter.Write(SerializedMip.GetDataPtr(), SerializedMip.GetDataSize());
 
 	FMemoryReader ManualReader(ManualWriter);

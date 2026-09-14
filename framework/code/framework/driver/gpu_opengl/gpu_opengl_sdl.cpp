@@ -60,6 +60,7 @@ bool FGpuContext_OpenGL_SDL::Create(FWindow* pWindow, const FWindowGpuContextInf
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
 	SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, ContextFlags);
 	SDL_GL_SetAttribute(SDL_GL_SHARE_WITH_CURRENT_CONTEXT, Info.m_pShareContext != nullptr);
+	SDL_GL_SetAttribute(SDL_GL_FRAMEBUFFER_SRGB_CAPABLE, 1);
 
 	m_pSDLWindow = FSafeCast<FWindow_SDL>(pWindow)->GetSDLWindow();
 	m_pSDLGLContext = SDL_GL_CreateContext(m_pSDLWindow);
@@ -81,6 +82,9 @@ bool FGpuContext_OpenGL_SDL::Create(FWindow* pWindow, const FWindowGpuContextInf
 	}
 
 	SDL_GL_MakeCurrent(m_pSDLWindow, m_pSDLGLContext);
+	int bSRGBCapable = 0;
+	SDL_GL_GetAttribute(SDL_GL_FRAMEBUFFER_SRGB_CAPABLE, &bSRGBCapable);
+	m_Capabilities.m_bBackbufferSRGB = bSRGBCapable != 0;
 	SetSwapInterval(Info.m_SwapInterval);
 
 	if (!gladLoadGL(SDL_GL_GetProcAddress))

@@ -103,7 +103,7 @@ void FStyleBrush::Load(const FPropertyMapHashKey& Properties, float32 DisplaySca
 	const char* ppBrushTypeTable[] = { "image", "tile", "slice", "frame", "outer_frame", nullptr };
 
 	m_Type = Properties.ParseEnum<FStyleBrush::LType>("TYPE", ppBrushTypeTable, FStyleBrush::TYPE_SLICE);
-	m_Color = Properties.ReturnPropertyValue<vec4>("COLOR", vec4(1.0f));
+	m_Color = FColor32(Properties.ReturnPropertyValue<vec4>("COLOR", vec4(1.0f)));
 	m_Offset = Properties.ReturnPropertyValue<ivec2>("OFFSET", ivec2(0, 0));
 	m_SourceTextureMargin = FPropertyUtil::ParseMargin(Properties, FHashKey("MARGIN"), FCanvasMargin(0));
 	m_VerticalAlignment = Properties.ParseEnum<FRectVerticalAlign>("VERTICALALIGNMENT", g_aVerticalAlignmentEnumStrings, F_RECT_VALIGN_TOP);
@@ -121,6 +121,8 @@ void FStyleBrush::Paint(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor3
 {
 	if (!m_pTexture)
 		return;
+
+	pCanvas->PushColor(m_Color);
 
 	switch (m_Type)
 	{
@@ -142,6 +144,8 @@ void FStyleBrush::Paint(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor3
 	default:
 		F_BREAKPOINT;
 	}
+
+	pCanvas->PopColor();
 }
 
 // ----------------------------------------------------------------
@@ -150,7 +154,7 @@ void FStyleBrush::Paint(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor3
 // ----------------------------------------------------------------
 void FStyleBrush::PaintTile(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
-	pCanvas->PaintTextureTiled(Rect, m_TextureRect.GetTranslated(m_Offset), m_pTexture, m_Color * Color, F_GPU_BLENDMODE_ALPHABLEND, m_DisplayScale);
+	pCanvas->PaintTextureTiled(Rect, m_TextureRect.GetTranslated(m_Offset), m_pTexture, Color, F_GPU_BLENDMODE_ALPHABLEND, m_DisplayScale);
 }
 
 // ----------------------------------------------------------------
@@ -162,7 +166,7 @@ void FStyleBrush::PaintImage(FCanvas* pCanvas, const FCanvasRect& Rect, const FC
 	FCanvasRect AlignedRect = FCanvasRect::SizeConstruct(GetDimensions());
 	AlignedRect.Align(Rect, m_HorizontalAlignment, m_VerticalAlignment);
 
-	pCanvas->PaintTextureStretched(AlignedRect, m_TextureRect.GetTranslated(m_Offset), m_pTexture, m_Color * Color);
+	pCanvas->PaintTextureStretched(AlignedRect, m_TextureRect.GetTranslated(m_Offset), m_pTexture, Color);
 }
 
 // ----------------------------------------------------------------
@@ -221,16 +225,14 @@ void FStyleBrush::PaintSliceInternal(FCanvas* pCanvas, const FCanvasRect& Rect, 
 	const int SrcRightM = m_SourceTextureMargin.GetRight();
 	const int SrcBottomM = m_SourceTextureMargin.GetBottom();
 
-	const FColor32 CombinedColor = m_Color * Color;
-
 	// Corners
 	if (LeftM || TopM || RightM || BottomM)
 	{
-		pCanvas->PaintTextureStretched(FCanvasRect(x, y, x + LeftM, y + TopM), FCanvasRect(u0, v0, u0 + SrcLeftM, v0 + SrcTopM), m_pTexture, CombinedColor, BlendMode);
-		pCanvas->PaintTextureStretched(FCanvasRect(x + w - RightM, y, x + w, y + TopM), FCanvasRect(u1 - SrcRightM, v0, u1, v0 + SrcTopM), m_pTexture, CombinedColor, BlendMode);
+		pCanvas->PaintTextureStretched(FCanvasRect(x, y, x + LeftM, y + TopM), FCanvasRect(u0, v0, u0 + SrcLeftM, v0 + SrcTopM), m_pTexture, Color, BlendMode);
+		pCanvas->PaintTextureStretched(FCanvasRect(x + w - RightM, y, x + w, y + TopM), FCanvasRect(u1 - SrcRightM, v0, u1, v0 + SrcTopM), m_pTexture, Color, BlendMode);
 
-		pCanvas->PaintTextureStretched(FCanvasRect(x, y + h - BottomM, x + LeftM, y + h), FCanvasRect(u0, v1 - SrcBottomM, u0 + SrcLeftM, v1), m_pTexture, CombinedColor, BlendMode);
-		pCanvas->PaintTextureStretched(FCanvasRect(x + w - RightM, y + h - BottomM, x + w, y + h), FCanvasRect(u1 - SrcRightM, v1 - SrcBottomM, u1, v1), m_pTexture, CombinedColor, BlendMode);
+		pCanvas->PaintTextureStretched(FCanvasRect(x, y + h - BottomM, x + LeftM, y + h), FCanvasRect(u0, v1 - SrcBottomM, u0 + SrcLeftM, v1), m_pTexture, Color, BlendMode);
+		pCanvas->PaintTextureStretched(FCanvasRect(x + w - RightM, y + h - BottomM, x + w, y + h), FCanvasRect(u1 - SrcRightM, v1 - SrcBottomM, u1, v1), m_pTexture, Color, BlendMode);
 	}
 
 	// Stretch horizontal sides
@@ -238,8 +240,8 @@ void FStyleBrush::PaintSliceInternal(FCanvas* pCanvas, const FCanvasRect& Rect, 
 		const int Start = x + LeftM;
 		const int Width = w - LeftM - RightM;
 
-		pCanvas->PaintTextureStretched(FCanvasRect(Start, y, Start + Width, y + TopM), FCanvasRect(u0 + SrcLeftM, v0, u1 - SrcRightM, v0 + SrcTopM), m_pTexture, CombinedColor, BlendMode);
-		pCanvas->PaintTextureStretched(FCanvasRect(Start, y + h - BottomM, Start + Width, y + h), FCanvasRect(u0 + SrcLeftM, v1 - SrcBottomM, u1 - SrcRightM, v1), m_pTexture, CombinedColor, BlendMode);
+		pCanvas->PaintTextureStretched(FCanvasRect(Start, y, Start + Width, y + TopM), FCanvasRect(u0 + SrcLeftM, v0, u1 - SrcRightM, v0 + SrcTopM), m_pTexture, Color, BlendMode);
+		pCanvas->PaintTextureStretched(FCanvasRect(Start, y + h - BottomM, Start + Width, y + h), FCanvasRect(u0 + SrcLeftM, v1 - SrcBottomM, u1 - SrcRightM, v1), m_pTexture, Color, BlendMode);
 	}
 
 	// Stretch vertical sides
@@ -247,14 +249,14 @@ void FStyleBrush::PaintSliceInternal(FCanvas* pCanvas, const FCanvasRect& Rect, 
 		const int Start = y + TopM;
 		const int Height = h - TopM - BottomM;
 
-		pCanvas->PaintTextureStretched(FCanvasRect(x, Start, x + LeftM, Start + Height), FCanvasRect(u0, v0 + SrcTopM, u0 + SrcLeftM, v1 - SrcBottomM), m_pTexture, CombinedColor);
-		pCanvas->PaintTextureStretched(FCanvasRect(x + w - RightM, Start, x + w, Start + Height), FCanvasRect(u1 - SrcRightM, v0 + SrcTopM, u1, v1 - SrcBottomM), m_pTexture, CombinedColor);
+		pCanvas->PaintTextureStretched(FCanvasRect(x, Start, x + LeftM, Start + Height), FCanvasRect(u0, v0 + SrcTopM, u0 + SrcLeftM, v1 - SrcBottomM), m_pTexture, Color);
+		pCanvas->PaintTextureStretched(FCanvasRect(x + w - RightM, Start, x + w, Start + Height), FCanvasRect(u1 - SrcRightM, v0 + SrcTopM, u1, v1 - SrcBottomM), m_pTexture, Color);
 	}
 
 	// Middle
 	if (bMiddle)
 	{
-		pCanvas->PaintTextureStretched(FCanvasRect(x + LeftM, y + TopM, x + w - RightM, y + h - BottomM), FCanvasRect(u0 + SrcLeftM, v0 + SrcTopM, u1 - SrcRightM, v1 - SrcBottomM), m_pTexture, CombinedColor);
+		pCanvas->PaintTextureStretched(FCanvasRect(x + LeftM, y + TopM, x + w - RightM, y + h - BottomM), FCanvasRect(u0 + SrcLeftM, v0 + SrcTopM, u1 - SrcRightM, v1 - SrcBottomM), m_pTexture, Color);
 	}
 }
 
@@ -348,7 +350,7 @@ bool FStyleSheet::Load(FGpuContext* pContext, const FString& Filename, LBitmapLo
 			F_ASSERT(It->IsProperty());
 			const auto& Property = It->GetProperty();
 			F_VERIFY(Property.GetValue(Color));
-			m_ColorPalette[It.GetKey()] = Color;
+			m_ColorPalette[It.GetKey()] = FColor32(Color);
 		}
 	}
 
@@ -385,7 +387,7 @@ bool FStyleSheet::Load(FGpuContext* pContext, const FString& Filename, LBitmapLo
 
 		FBitmap BrushBitmap;
 		FBitmap PackedBitmap;
-		PackedBitmap.Create(FBitmap::FMT_RGBA8, 512, 512);
+		PackedBitmap.Create(FBitmap::FMT_RGBA8_SRGB, 512, 512);
 		FAtlasPacker Packer(PackedBitmap.GetDimensions());
 
 		m_Brushes.Reserve(Brushes.GetNumValues());

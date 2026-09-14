@@ -57,6 +57,7 @@ struct FGpuCapabilities
 	bool m_bSupportsStorageBuffer = false;										// Supports shader storage buffers
 	bool m_bSupportsComputeShader = false;										// Supports compute shaders
 	bool m_bSupportsHardwarePCF = false;										// Supports hardware shadow map PCF
+	bool m_bBackbufferSRGB = false;											// Backbuffer encodes linear fragment output as sRGB
 };
 
 // ----------------------------------------------------------------

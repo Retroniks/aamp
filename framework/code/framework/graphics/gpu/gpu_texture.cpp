@@ -12,39 +12,49 @@
 #include "gpu_texture.h"
 
 // ----------------------------------------------------------------
-// Function:	PackBitmapsAtMip
-// Description:	Packs several bitmaps at the given mip level into a single allocation
+// Function:	PackBitmapMipChains
+// Description:	Generates and packs bitmap mip chains one layer at a time
 // ----------------------------------------------------------------
-static void* PackBitmapsAtMip(const FArrayView<const FBitmap>& Bitmaps, int MipLevel)
+static bool PackBitmapMipChains(const FArrayView<const FBitmap>& Bitmaps, int nMipLevels, const void** ppMipData)
 {
 	const int nBitmaps = Bitmaps.GetNum();
-	if (MipLevel == 0)
+	const int BytesPerPixel = Bitmaps[0].GetBytesPerPixel();
+	for (int iMip = 0; iMip < nMipLevels; iMip++)
 	{
-		const int FaceSize = Bitmaps[0].GetDataSize();
-		uint8* pData = new uint8 [FaceSize * nBitmaps];
-
-		for (int i = 0; i < nBitmaps; i++)
-			FMemory::Copy(pData + i * FaceSize, Bitmaps[i].GetDataPtr(), FaceSize);
-
-		return pData;
+		const int Width = FMax(1, Bitmaps[0].GetWidth() >> iMip);
+		const int Height = FMax(1, Bitmaps[0].GetHeight() >> iMip);
+		ppMipData[iMip] = new uint8 [Width * Height * BytesPerPixel * nBitmaps];
 	}
-	else
+
+	for (int iBitmap = 0; iBitmap < nBitmaps; iBitmap++)
 	{
-		FBitmap MipBitmap;
-		FBitmapTools::GenerateMipmap(Bitmaps[0], MipBitmap, MipLevel, FBitmapTools::LMipFilter::BOX);
+		const FBitmap& Bitmap = Bitmaps[iBitmap];
+		const int BaseSize = Bitmap.GetDataSize();
+		FMemory::Copy(static_cast<uint8*>(const_cast<void*>(ppMipData[0])) + iBitmap * BaseSize, Bitmap.GetDataPtr(), BaseSize);
 
-		const int FaceSize = MipBitmap.GetDataSize();
-		uint8* pData = new uint8 [FaceSize * nBitmaps];
-		FMemory::Copy(pData, MipBitmap.GetDataPtr(), FaceSize);
+		if (nMipLevels <= 1)
+			continue;
 
-		for (int i = 1; i < nBitmaps; i++)
+		FArray<FBitmap> Mips;
+		if (!FBitmapTools::GenerateMipmapChain(Bitmap, Mips, FBitmapTools::LMipFilter::BOX) || Mips.GetNum() != nMipLevels - 1)
 		{
-			FBitmapTools::GenerateMipmap(Bitmaps[i], MipBitmap, MipLevel, FBitmapTools::LMipFilter::BOX);
-			FMemory::Copy(pData + i * FaceSize, MipBitmap.GetDataPtr(), FaceSize);
+			for (int iMip = 0; iMip < nMipLevels; iMip++)
+			{
+				delete[] static_cast<const uint8*>(ppMipData[iMip]);
+				ppMipData[iMip] = nullptr;
+			}
+			return false;
 		}
 
-		return pData;
+		for (int iMip = 1; iMip < nMipLevels; iMip++)
+		{
+			const FBitmap& Mip = Mips[iMip - 1];
+			const int MipSize = Mip.GetDataSize();
+			FMemory::Copy(static_cast<uint8*>(const_cast<void*>(ppMipData[iMip])) + iBitmap * MipSize, Mip.GetDataPtr(), MipSize);
+		}
 	}
+
+	return true;
 }
 
 // ----------------------------------------------------------------
@@ -55,18 +65,24 @@ static FGpuTextureFormat TranslateBitmapFormat(const FBitmap& Bitmap)
 {
 	switch (Bitmap.GetFormat())
 	{
-		case FBitmap::FMT_GREY8:
+		case FBitmap::FMT_R8_LINEAR:
 			return F_GPU_TEXTURE_FORMAT_R8;
-		case FBitmap::FMT_RGBA8:
+		case FBitmap::FMT_RGBA8_SRGB:
+			return F_GPU_TEXTURE_FORMAT_SRGB8_A8;
+		case FBitmap::FMT_RGBA8_LINEAR:
 			return F_GPU_TEXTURE_FORMAT_RGBA8;
-		case FBitmap::FMT_R32F:
+		case FBitmap::FMT_R32F_LINEAR:
 			return F_GPU_TEXTURE_FORMAT_R32F;
-		case FBitmap::FMT_RGBA32F:
+		case FBitmap::FMT_RGBA32F_LINEAR:
 			return F_GPU_TEXTURE_FORMAT_RGBA32F;
-		case FBitmap::FMT_RGB8:
-		case FBitmap::FMT_RGB32F:
+		case FBitmap::FMT_RGB8_LINEAR:
+		case FBitmap::FMT_RGB8_SRGB:
+		case FBitmap::FMT_RGB32F_LINEAR:
+		case FBitmap::FMT_UNASSIGNED:
+		case FBitmap::FMT_PALETTE8_SRGB:
+		case FBitmap::MAX_FORMATS:
 		default:
-			F_ASSERT_MSG(false, "3-component formats are not supported on GPU");
+			F_ASSERT_MSG(false, "Bitmap format is not supported on GPU");
 	}
 
 	return F_GPU_TEXTURE_FORMAT_RGBA8;
@@ -105,12 +121,12 @@ bool FGpuTextureDesc::LoadBitmap(const FBitmap& Bitmap, bool bGenerateMips, bool
 	// Generate mipmaps if requested
 	if (bGenerateMips)
 	{
-		const int nMipLevels = FGpuTexture::GetNumMipLevels(m_Width, m_Height, 0);
-		for (int i = 1; i < nMipLevels; i++)
+		FArray<FBitmap> Mips;
+		if (!FBitmapTools::GenerateMipmapChain(Bitmap, Mips, FBitmapTools::LMipFilter::BOX))
+			return false;
+		for (int iMip = 0; iMip < Mips.GetNum(); iMip++)
 		{
-			FBitmap Mipmap;
-			FBitmapTools::GenerateMipmap(Bitmap, Mipmap, i, FBitmapTools::LMipFilter::BOX);
-			m_aData[i] = Mipmap.DuplicateData();
+			m_aData[iMip + 1] = Mips[iMip].DuplicateData();
 		}
 	}
 
@@ -160,8 +176,8 @@ bool FGpuTextureDesc::LoadCubeBitmaps(const FBitmap(&aBitmaps)[6], bool bGenerat
 	m_bFreeData = true;
 
 	const int nMipLevels = bGenerateMips ? FGpuTexture::GetNumMipLevels(m_Width, m_Height, 0) : 1;
-	for (int i = 0; i < nMipLevels; i++)
-		m_aData[i] = PackBitmapsAtMip(aBitmaps, i);
+	if (!PackBitmapMipChains(aBitmaps, nMipLevels, m_aData))
+		return false;
 
 	return true;
 }
@@ -215,8 +231,8 @@ bool FGpuTextureDesc::LoadArrayBitmaps(const FArrayView<const FBitmap>& Bitmaps,
 	m_bFreeData = true;
 
 	const int nMipLevels = bGenerateMips ? FGpuTexture::GetNumMipLevels(m_Width, m_Height, 0) : 1;
-	for (int i = 0; i < nMipLevels; i++)
-		m_aData[i] = PackBitmapsAtMip(Bitmaps, i);
+	if (!PackBitmapMipChains(Bitmaps, nMipLevels, m_aData))
+		return false;
 
 	return true;
 }

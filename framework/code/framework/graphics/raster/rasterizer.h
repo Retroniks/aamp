@@ -28,20 +28,21 @@ public:
 	void Clear();
 
 	// Rasterize opaque pixel
-	void Pixel(int x, int y, uint32 Color) const;
+	void Pixel(int x, int y, uint32 ColorSRGB) const;
 	// Rasterize alpha-blended pixel
-	void PixelBlended(int x, int y, uint32 Color, fp32 Alpha) const;
+	void PixelBlended(int x, int y, uint32 ColorSRGB, fp32 Alpha) const;
 	void PixelBlended(int x, int y, v128 ColorLinear, fp32 Alpha) const;
 	// Rasterize sub-pixel with bilinear weights
-	void PixelBilinear(fp32 x, fp32 y, uint32 Color) const;
+	void PixelBilinear(fp32 x, fp32 y, uint32 ColorSRGB) const;
 
 	// Rasterize opaque line without anti-aliasing
-	void Line(fp32 x0, fp32 y0, fp32 x1, fp32 y1, uint32 Color) const;
+	void Line(fp32 x0, fp32 y0, fp32 x1, fp32 y1, uint32 ColorSRGB) const;
 	// Rasterize blended line with anti-aliasing
-	void LineBlended(fp32 x0, fp32 y0, fp32 x1, fp32 y1, uint32 Color) const;
+	void LineBlended(fp32 x0, fp32 y0, fp32 x1, fp32 y1, uint32 ColorSRGB) const;
 
 protected:
-	v128 ToLinearColor(uint32 Color) const;
+	v128 DecodeSRGBApprox(uint32 ColorSRGB) const;
+	uint32 EncodeLinearApprox(v128 ColorLinear) const;
 
 private:
 	int m_Width = 0;
@@ -53,19 +54,19 @@ private:
 // Function:	Pixel
 // Description:	N/A
 // ----------------------------------------------------------------
-F_INLINE void FRasterizer::Pixel(int x, int y, uint32 Color) const
+F_INLINE void FRasterizer::Pixel(int x, int y, uint32 ColorSRGB) const
 {
 	if (x >= 0 && y >= 0 && x < m_Width && y < m_Height)
-		m_pPixels[y * m_Width + x] = Color;
+		m_pPixels[y * m_Width + x] = ColorSRGB;
 }
 
 // ----------------------------------------------------------------
 // Function:	PixelBlended
 // Description:	N/A
 // ----------------------------------------------------------------
-F_INLINE void FRasterizer::PixelBlended(int x, int y, uint32 Color, fp32 Alpha) const
+F_INLINE void FRasterizer::PixelBlended(int x, int y, uint32 ColorSRGB, fp32 Alpha) const
 {
-	PixelBlended(x, y, ToLinearColor(Color), Alpha);
+	PixelBlended(x, y, DecodeSRGBApprox(ColorSRGB), Alpha);
 }
 
 /*
@@ -76,20 +77,13 @@ FRasterizer::PixelBlended
 F_INLINE void FRasterizer::PixelBlended(int x, int y, v128 ColorLinear, fp32 Alpha) const {
 	if (Alpha > 0.0f && x >= 0 && y >= 0 && x < m_Width && y < m_Height)
 	{
-		const v128 v128_255 = v128::Scalar(255.0f);
-		const v128 v128_255_rcp = v128::Scalar(1.0f / 255.0f);
 		const fp32 AlphaInv = 1.0f - Alpha;
 		const uint32 Src = m_pPixels[y * m_Width + x];
 
-		v128 c = v128::Cast_f32(v128::Load_i32(Src & 0xFF, (Src >> 8) & 0xFF, (Src >> 16) & 0xFF, 0));
-		c = v128::Mul(c, v128_255_rcp);
-		c = v128::Mul(c, c);
+		v128 c = DecodeSRGBApprox(Src);
 		c = v128::Mul(c, v128::Scalar(AlphaInv));
 		c = v128::Add(c, v128::Mul(ColorLinear, v128::Scalar(Alpha)));
-		c = v128::Sqrt(c);
-		c = v128::Mul(c, v128_255);
-
-		m_pPixels[y * m_Width + x] = v128::Pack_uint8(c);
+		m_pPixels[y * m_Width + x] = EncodeLinearApprox(c);
 	}
 }
 
@@ -97,7 +91,7 @@ F_INLINE void FRasterizer::PixelBlended(int x, int y, v128 ColorLinear, fp32 Alp
 // Function:	PixelBilinear
 // Description:	N/A
 // ----------------------------------------------------------------
-F_INLINE void FRasterizer::PixelBilinear(fp32 x, fp32 y, uint32 Color) const
+F_INLINE void FRasterizer::PixelBilinear(fp32 x, fp32 y, uint32 ColorSRGB) const
 {
 	const auto xi = int(FMath::Floor(x));
 	const auto yi = int(FMath::Floor(y));
@@ -105,20 +99,32 @@ F_INLINE void FRasterizer::PixelBilinear(fp32 x, fp32 y, uint32 Color) const
 	const auto yf = FMath::Frac(y);
 	const auto xfinv = 1.0f - xf;
 	const auto yfinv = 1.0f - yf;
+	const v128 ColorLinear = DecodeSRGBApprox(ColorSRGB);
 
-	PixelBlended(xi + 0, yi + 0, Color, xfinv * yfinv);
-	PixelBlended(xi + 1, yi + 0, Color, xf * yfinv);
-	PixelBlended(xi + 0, yi + 1, Color, xfinv * yf);
-	PixelBlended(xi + 1, yi + 1, Color, xf * yf);
+	PixelBlended(xi + 0, yi + 0, ColorLinear, xfinv * yfinv);
+	PixelBlended(xi + 1, yi + 0, ColorLinear, xf * yfinv);
+	PixelBlended(xi + 0, yi + 1, ColorLinear, xfinv * yf);
+	PixelBlended(xi + 1, yi + 1, ColorLinear, xf * yf);
 }
 
 // ----------------------------------------------------------------
-// Function:	ToLinearColor
-// Description:	N/A
+// Function:	DecodeSRGBApprox
+// Description:	Decodes sRGB using the fast square approximation
 // ----------------------------------------------------------------
-F_INLINE v128 FRasterizer::ToLinearColor(uint32 Color) const
+F_INLINE v128 FRasterizer::DecodeSRGBApprox(uint32 ColorSRGB) const
 {
-	v128 c = v128::Cast_f32(v128::Load_i32(Color & 0xFF, (Color >> 8) & 0xFF, (Color >> 16) & 0xFF, 0));
+	v128 c = v128::Cast_f32(v128::Load_i32(ColorSRGB & 0xFF, (ColorSRGB >> 8) & 0xFF, (ColorSRGB >> 16) & 0xFF, 0));
 	c = v128::Mul(c, v128::Scalar(1.0f / 255.0f));
 	return v128::Mul(c, c);
+}
+
+// ----------------------------------------------------------------
+// Function:	EncodeLinearApprox
+// Description:	Encodes linear color using the fast square-root approximation
+// ----------------------------------------------------------------
+F_INLINE uint32 FRasterizer::EncodeLinearApprox(v128 ColorLinear) const
+{
+	ColorLinear = v128::Sqrt(ColorLinear);
+	ColorLinear = v128::Mul(ColorLinear, v128::Scalar(255.0f));
+	return v128::Pack_uint8(ColorLinear);
 }

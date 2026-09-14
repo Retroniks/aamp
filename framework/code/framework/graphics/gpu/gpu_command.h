@@ -110,7 +110,7 @@ public:
 	}
 
 	// Enable color-buffer clear
-	void ClearColor(const FColor128f& ClearTo)
+	void ClearColor(const FColor128Linear& ClearTo)
 	{
 		m_Color = ClearTo;
 		m_ClearFlags |= F_GPU_CLEAR_COLOR;
@@ -133,7 +133,7 @@ public:
 	// Memory barrier flags
 	uint32 m_BarrierFlags = F_GPU_BARRIER_NONE;
 	// Clear color to clear to
-	FColor128f m_Color;
+	FColor128Linear m_Color;
 	// Depth value to clear to
 	fp32 m_Depth = 0.0f;
 	// Stencil value to clear to

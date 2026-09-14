@@ -179,9 +179,9 @@ void FDebugRenderer::RenderWire(const vec3& a, const vec3& b, const FColor32& Co
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
 	if (bZTest)
-		m_WireArrayZ.AddWire(a, b, Color);
+		m_WireArrayZ.AddWire(a, b, FColorTransfer::ToLinear(Color).ToVec4());
 	else
-		m_WireArrayNoZ.AddWire(a, b, Color);
+		m_WireArrayNoZ.AddWire(a, b, FColorTransfer::ToLinear(Color).ToVec4());
 }
 
 // ----------------------------------------------------------------
@@ -287,7 +287,7 @@ void FDebugRenderer::RenderBoundBox(const FBoundBox& BoundBox, const FColor32& C
 void FDebugRenderer::RenderWireGeometry(const mat4& Transform, const FGpuGeometry& Geometry, const FColor32& Color, bool bZTest)
 {
 	if (bZTest)
-		m_GeometryArrayZ.AddGeometry(Transform, Geometry, Color);
+		m_GeometryArrayZ.AddGeometry(Transform, Geometry, FColorTransfer::ToLinear(Color).ToVec4());
 	else
-		m_GeometryArrayNoZ.AddGeometry(Transform, Geometry, Color);
+		m_GeometryArrayNoZ.AddGeometry(Transform, Geometry, FColorTransfer::ToLinear(Color).ToVec4());
 }

@@ -6,13 +6,13 @@
 
 #pragma once
 
+#include <framework/base/types/color.h>
 #include <framework/base/math/vec3.h>
 #include <framework/base/math/mat4.h>
 #include <framework/base/container/array.h>
 #include <framework/base/concurrency/mutex.h>
 #include <framework/graphics/gpu/gpu_geometry.h>
 
-class FColor32;
 class FBoundBox;
 class FRenderContext;
 

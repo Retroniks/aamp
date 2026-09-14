@@ -355,7 +355,9 @@ void FRenderContext::Add(int iPass, FGpuCommand* pCommand)
 		pCommand->SetViewport(uint16(ViewportPos.x), uint16(ViewportPos.y), uint16(ViewportDim.x), uint16(ViewportDim.y));
 	}
 	else
+	{
 		pCommand->ClearViewport();
+	}
 
 	if (m_pCaptureChain[iPass] != nullptr)
 		m_pCaptureChain[iPass]->Add(pCommand);
@@ -367,14 +369,13 @@ void FRenderContext::Add(int iPass, FGpuCommand* pCommand)
 // Function:	BeginRender
 // Description:	N/A
 // ----------------------------------------------------------------
-void FRenderContext::BeginRender(int iPass, const FGpuFramebuffer* pFramebuffer, int iMipLevel, int ClearFlags, const FColor128f& ClearColor, fp32 ClearDepth, uint8 ClearStencil)
+void FRenderContext::BeginRender(int iPass, const FGpuFramebuffer* pFramebuffer, int iMipLevel, int ClearFlags, const FColor128Linear& ClearColor, fp32 ClearDepth, uint8 ClearStencil)
 {
 	F_ASSERT(iPass >= 0 && iPass < F_RENDERCONTEXT_MAX_PASSES);
 
 	FArrayInplace<FBeginRenderState, 4>& rStack = m_BeginStack[iPass];
 
-	// If a block is already active, suspend it by emitting an implicit End so the GPU
-	// command stream remains driver-legal. It will be resumed in EndRender.
+	// If a block is already active, suspend it by emitting an implicit End so the GPU command stream remains driver-legal. It will be resumed in EndRender
 	if (rStack.IsNonEmpty())
 	{
 		FGpuCommand_EndRender* pSuspendCmd = Alloc<FGpuCommand_EndRender>();

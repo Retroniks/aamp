@@ -151,7 +151,7 @@ public:
 	// Adds a command
 	void Add(int iPass, FGpuCommand*);
 	// Begin render to framebuffer
-	void BeginRender(int iPass, const FGpuFramebuffer*, int iMipLevel, int ClearFlags = 0, const FColor128f& ClearColor = FColor128f{}, fp32 ClearDepth = 1.0f, uint8 ClearStencil = 0);
+	void BeginRender(int iPass, const FGpuFramebuffer*, int iMipLevel, int ClearFlags = 0, const FColor128Linear& ClearColor = FColor128Linear{}, fp32 ClearDepth = 1.0f, uint8 ClearStencil = 0);
 	// Helper: Adds a end render command
 	void EndRender(int iPass);
 	// Helper: Adds an end frame command
