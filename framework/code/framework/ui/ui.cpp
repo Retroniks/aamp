@@ -70,10 +70,16 @@ FUserInterface::~FUserInterface()
 // Function:	Initialize
 // Description:	N/A
 // ----------------------------------------------------------------
-void FUserInterface::Initialize(FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor)
+bool FUserInterface::Initialize(FWindow* pWindow, FTextProcessor* pTextProcessor, LStyleSheetLoader StyleSheetLoader)
 {
-	m_pStyleSheet = pStyleSheet;
+	m_pStyleSheet = nullptr;
 	m_pTextProcessor = pTextProcessor;
+	m_StyleSheetLoader = StyleSheetLoader;
+
+	const float32 DisplayScale = pWindow != nullptr ? pWindow->GetDisplayScale() : 1.0f;
+	m_DisplayScale = DisplayScale > 0.0f ? DisplayScale : 1.0f;
+
+	return ReloadStyleSheet();
 }
 
 // ----------------------------------------------------------------
@@ -259,6 +265,24 @@ void FUserInterface::RequestCursor(FSystemCursor Cursor)
 }
 
 // ----------------------------------------------------------------
+// Function:	ReloadStyleSheet
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FUserInterface::ReloadStyleSheet()
+{
+	if (!m_StyleSheetLoader.IsValid())
+		return false;
+
+	FStyleSheet* pStyleSheet = m_StyleSheetLoader(m_DisplayScale);
+	if (pStyleSheet == nullptr)
+		return false;
+
+	m_pStyleSheet = pStyleSheet;
+
+	return true;
+}
+
+// ----------------------------------------------------------------
 // Function:	SetDisplayScale
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -268,6 +292,8 @@ void FUserInterface::SetDisplayScale(float32 Scale)
 	if (NewScale != m_DisplayScale)
 	{
 		m_DisplayScale = NewScale;
+
+		ReloadStyleSheet();
 		RepaintAll();
 
 		if (m_RootWidget)

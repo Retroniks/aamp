@@ -8,6 +8,7 @@
 
 #include <framework/base/concurrency/mutex.h>
 #include <framework/base/concurrency/threadpool.h>
+#include <framework/base/types/delegate.h>
 #include <framework/graphics/renderer/canvas.h>
 #include <framework/app/cursor.h>
 #include "ui_compoundwidget.h"
@@ -56,11 +57,13 @@ class FUserInterface
 	};
 
 public:
+	using LStyleSheetLoader = FDelegate<FStyleSheet*(float32 DisplayScale)>;
+
 	FUserInterface();
 	~FUserInterface();
 
-	// Initialize with stylesheet and text processor
-	void Initialize(FStyleSheet*, FTextProcessor*);
+	// Initialize with window, text processor and stylesheet loader
+	bool Initialize(FWindow*, FTextProcessor*, LStyleSheetLoader StyleSheetLoader);
 	// Removes all widgets
 	void Clear();
 	// Update and paint
@@ -136,6 +139,8 @@ public:
 	float32 GetDisplayScale() const { return m_DisplayScale; }
 
 private:
+	// Reload stylesheet for the current display scale
+	bool ReloadStyleSheet();
 	// Update
 	void Update(FApplication*, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo);
 	// Paint
@@ -218,6 +223,8 @@ private:
 	FMutex m_Mutex;
 	// Stylesheet
 	FStyleSheet* m_pStyleSheet = nullptr;
+	// Stylesheet loader invoked when the OS display scale changes
+	LStyleSheetLoader m_StyleSheetLoader;
 	// Text processor
 	FTextProcessor* m_pTextProcessor = nullptr;
 	// Mouse position
