@@ -19,29 +19,36 @@
 #define F_TO_STRING(x) F_TO_STRING2(x)
 
 static const char* pShaderStageHeader[F_GPU_MAX_SHADER_STAGES] = {
-	"#define STAGE_VERTEX\n",
-	"#define STAGE_FRAGMENT\n",
+	"#define STAGE_VERTEX\n"
+	"#define F_OPENGL_STORAGE_RO_OFFSET 0\n",
+	"#define STAGE_FRAGMENT\n"
+	"#define F_OPENGL_STORAGE_RO_OFFSET 0\n",
 	"#define STAGE_COMPUTE\n"
+	"#define F_OPENGL_STORAGE_RO_OFFSET 8\n"
 };
 
-// Vulkan binding macros. Configured to match the expected layout in SDL GPU:
+// Native Vulkan binding macros:
 //   VS: set 0 = samplers/textures, set 1 = UBOs
 //   FS: set 2 = samplers/textures, set 3 = UBOs
 //   Graphics storage buffers: set 4
-//   Compute: set 1 = storage buffers, set 2 = UBOs
+//   Compute: set 1 = RW storage buffers, set 2 = UBOs, set 3 = RO storage buffers, set 4 = RW storage textures
 static const char* pShaderStageHeaderVulkan[F_GPU_MAX_SHADER_STAGES] = {
 	"#define STAGE_VERTEX\n"
 	"#define F_SAMPLER(index, Type, Name) layout(set=0, binding=index) uniform Type Name\n"
-	"#define F_UNIFORM(index, Name) layout(set=1, binding=index) uniform Name\n",
+	"#define F_UNIFORM(index, Name) layout(set=1, binding=index) uniform Name\n"
+	"#define F_STORAGE_RO(index, Name) layout(std430, set=4, binding=index) readonly buffer Name\n",
 
 	"#define STAGE_FRAGMENT\n"
 	"#define F_SAMPLER(index, Type, Name) layout(set=2, binding=index) uniform Type Name\n"
-	"#define F_UNIFORM(index, Name) layout(set=3, binding=index) uniform Name\n",
+	"#define F_UNIFORM(index, Name) layout(set=3, binding=index) uniform Name\n"
+	"#define F_STORAGE_RO(index, Name) layout(std430, set=4, binding=index) readonly buffer Name\n",
 
 	"#define STAGE_COMPUTE\n"
 	"#define F_SAMPLER(index, Type, Name) layout(set=0, binding=index) uniform Type Name\n"
 	"#define F_UNIFORM(index, Name) layout(set=2, binding=index) uniform Name\n"
 	"#define F_STORAGE_RW(index, Name) layout(std430, set=1, binding=index) buffer Name\n"
+	"#define F_STORAGE_RO(index, Name) layout(std430, set=3, binding=index) readonly buffer Name\n"
+	"#define F_STORAGE_TEXTURE_RW(index, Format, Name) layout(Format, set=4, binding=index) uniform image2D Name\n"
 };
 
 // ----------------------------------------------------------------
@@ -156,7 +163,7 @@ static void ConvertShaderProgramToSPIRV(const glslang::TProgram& ShaderProgram, 
 // Function:	BuildShaderReflection_GLSL_Vulkan
 // Description:	Extracts and validates per-stage shader reflection
 // ----------------------------------------------------------------
-static bool BuildShaderReflection_GLSL_Vulkan(const FGpuShaderSource& Source, int Combination, FGpuShaderStage Stage, const glslang::TProgram& ShaderProgram, bool bValidateStorageBufferBindings, FGpuShaderReflection& rReflection)
+static bool BuildShaderReflection_GLSL_Vulkan(const FGpuShaderSource& Source, int Combination, FGpuShaderStage Stage, const glslang::TProgram& ShaderProgram, bool bValidateStorageBindings, FGpuShaderReflection& rReflection)
 {
 	static const char* pShaderStageNames[F_GPU_MAX_SHADER_STAGES] = {
 		"vertex",
@@ -188,49 +195,69 @@ static bool BuildShaderReflection_GLSL_Vulkan(const FGpuShaderSource& Source, in
 
 	rReflection.m_nUniformBuffers = FCpu::PopCount32(rReflection.m_UniformBufferMask);
 
-	bool aStorageBufferBindings[F_GPU_MAX_STORAGE_BINDINGS] = {};
+	bool aReadOnlyStorageBufferBindings[F_GPU_MAX_STORAGE_BINDINGS] = {};
+	bool aReadWriteStorageBufferBindings[F_GPU_MAX_STORAGE_BINDINGS] = {};
 
-	// A count rather than a binding space, SDL derives the binding from the two counts below it
+	// Counts rather than binding spaces, SDL derives the binding from the resource counts before them
 	for (int i = 0; i < ShaderProgram.getNumBufferBlocks(); ++i)
 	{
 		const auto& Block = ShaderProgram.getBufferBlock(i);
 		if (!(Block.stages & (1 << GlslangStage)))
 			continue;
 
-		rReflection.m_nStorageBuffers++;
+		const glslang::TType* pBlockType = Block.getType();
+		const bool bReadOnly = pBlockType != nullptr && pBlockType->getQualifier().readonly;
+		uint32& rnBuffers = bReadOnly ? rReflection.m_nReadOnlyStorageBuffers : rReflection.m_nReadWriteStorageBuffers;
+		bool* pBindings = bReadOnly ? aReadOnlyStorageBufferBindings : aReadWriteStorageBufferBindings;
+		rnBuffers++;
 
-		if (bValidateStorageBufferBindings)
+		if (bValidateStorageBindings)
 		{
 			const int Binding = Block.getBinding();
 			if (Binding < 0 || Binding >= F_GPU_MAX_STORAGE_BINDINGS)
 			{
-				FLog::Error("[FGpuShaderCompiler] Storage buffer binding out of range: shader='%s' combination=%d stage=%s binding=%d max=%d", Source.m_Name.GetPtr(), Combination, pShaderStageName, Binding, F_GPU_MAX_STORAGE_BINDINGS - 1);
+				FLog::Error("[FGpuShaderCompiler] %s storage buffer binding out of range: shader='%s' combination=%d stage=%s binding=%d max=%d", bReadOnly ? "Read-only" : "Read-write", Source.m_Name.GetPtr(), Combination, pShaderStageName, Binding, F_GPU_MAX_STORAGE_BINDINGS - 1);
 				return false;
 			}
 
-			aStorageBufferBindings[Binding] = true;
+			pBindings[Binding] = true;
 		}
 	}
 
-	// Bounds the attrib slots the drivers walk when binding, and guards the SDL target the check above skips
-	if (rReflection.m_nStorageBuffers > uint32(F_GPU_MAX_STORAGE_BINDINGS))
+	// Bounds the attrib slots the drivers walk when binding and guards the SDL target the checks above skip
+	if (rReflection.m_nReadOnlyStorageBuffers > uint32(F_GPU_MAX_STORAGE_BINDINGS))
 	{
-		FLog::Error("[FGpuShaderCompiler] Too many storage buffers: shader='%s' combination=%d stage=%s count=%u max=%d", Source.m_Name.GetPtr(), Combination, pShaderStageName, rReflection.m_nStorageBuffers, F_GPU_MAX_STORAGE_BINDINGS);
+		FLog::Error("[FGpuShaderCompiler] Too many read-only storage buffers: shader='%s' combination=%d stage=%s count=%u max=%d", Source.m_Name.GetPtr(), Combination, pShaderStageName, rReflection.m_nReadOnlyStorageBuffers, F_GPU_MAX_STORAGE_BINDINGS);
+		return false;
+	}
+	if (rReflection.m_nReadWriteStorageBuffers > uint32(F_GPU_MAX_STORAGE_BINDINGS))
+	{
+		FLog::Error("[FGpuShaderCompiler] Too many read-write storage buffers: shader='%s' combination=%d stage=%s count=%u max=%d", Source.m_Name.GetPtr(), Combination, pShaderStageName, rReflection.m_nReadWriteStorageBuffers, F_GPU_MAX_STORAGE_BINDINGS);
 		return false;
 	}
 
-	// SDL packs storage buffers by count behind the textures, so a hole in the used indices cannot be expressed
-	if (bValidateStorageBufferBindings)
+	// SDL packs each storage buffer class by count, so holes in either index range cannot be expressed
+	if (bValidateStorageBindings)
 	{
-		for (uint32 iBinding = 0; iBinding < rReflection.m_nStorageBuffers; iBinding++)
+		for (uint32 iBinding = 0; iBinding < rReflection.m_nReadOnlyStorageBuffers; iBinding++)
 		{
-			if (!aStorageBufferBindings[iBinding])
+			if (!aReadOnlyStorageBufferBindings[iBinding])
 			{
-				FLog::Error("[FGpuShaderCompiler] Storage buffer bindings must be dense from 0: shader='%s' combination=%d stage=%s missing=%u", Source.m_Name.GetPtr(), Combination, pShaderStageName, iBinding);
+				FLog::Error("[FGpuShaderCompiler] Read-only storage buffer bindings must be dense from 0: shader='%s' combination=%d stage=%s missing=%u", Source.m_Name.GetPtr(), Combination, pShaderStageName, iBinding);
+				return false;
+			}
+		}
+		for (uint32 iBinding = 0; iBinding < rReflection.m_nReadWriteStorageBuffers; iBinding++)
+		{
+			if (!aReadWriteStorageBufferBindings[iBinding])
+			{
+				FLog::Error("[FGpuShaderCompiler] Read-write storage buffer bindings must be dense from 0: shader='%s' combination=%d stage=%s missing=%u", Source.m_Name.GetPtr(), Combination, pShaderStageName, iBinding);
 				return false;
 			}
 		}
 	}
+
+	bool aReadWriteStorageTextureBindings[F_GPU_MAX_TEXTURE_BINDINGS] = {};
 
 	// Binding space, not a count, a permutation that leaves a slot unused must still reserve it
 	for (int i = 0; i < ShaderProgram.getNumUniformVariables(); ++i)
@@ -256,13 +283,33 @@ static bool BuildShaderReflection_GLSL_Vulkan(const FGpuShaderSource& Source, in
 
 			if (Sampler.isImage())
 			{
-				rReflection.m_nStorageTextures = FMax(rReflection.m_nStorageTextures, uint32(Binding + ElementCount));
+				if (Stage != FGpuShaderStage::COMPUTE)
+				{
+					FLog::Error("[FGpuShaderCompiler] Read-write storage textures are compute-only: shader='%s' combination=%d stage=%s", Source.m_Name.GetPtr(), Combination, pShaderStageName);
+					return false;
+				}
+
+				rReflection.m_nReadWriteStorageTextures = FMax(rReflection.m_nReadWriteStorageTextures, uint32(Binding + ElementCount));
+				for (int iElement = 0; iElement < ElementCount; iElement++)
+					aReadWriteStorageTextureBindings[Binding + iElement] = true;
 			}
 			else
 			{
 				rReflection.m_nSamplers = FMax(rReflection.m_nSamplers, uint32(Binding + ElementCount));
 				for (int iElement = 0; iElement < ElementCount; iElement++)
 					rReflection.m_SamplerMask |= 1u << (Binding + iElement);
+			}
+		}
+	}
+
+	if (bValidateStorageBindings)
+	{
+		for (uint32 iBinding = 0; iBinding < rReflection.m_nReadWriteStorageTextures; iBinding++)
+		{
+			if (!aReadWriteStorageTextureBindings[iBinding])
+			{
+				FLog::Error("[FGpuShaderCompiler] Read-write storage texture bindings must be dense from 0: shader='%s' combination=%d stage=%s missing=%u", Source.m_Name.GetPtr(), Combination, pShaderStageName, iBinding);
+				return false;
 			}
 		}
 	}
@@ -303,6 +350,13 @@ static bool FinalizeSDLShaderReflection(const FGpuShaderSource& Source, int Comb
 		FLog::Error("[FGpuShaderCompiler] SDL uniform buffer bindings are not dense: shader='%s' combination=%d stage=%s mask=0x%X expected=0x%X", Source.m_Name.GetPtr(), Combination, pShaderStageName, rReflection.m_UniformBufferMask, DenseMask);
 		return false;
 	}
+	if (rReflection.m_nReadOnlyStorageBuffers != NativeReflection.m_nReadOnlyStorageBuffers ||
+		rReflection.m_nReadWriteStorageBuffers != NativeReflection.m_nReadWriteStorageBuffers ||
+		rReflection.m_nReadWriteStorageTextures != NativeReflection.m_nReadWriteStorageTextures)
+	{
+		FLog::Error("[FGpuShaderCompiler] SDL storage resource reflection mismatch: shader='%s' combination=%d stage=%s", Source.m_Name.GetPtr(), Combination, pShaderStageName);
+		return false;
+	}
 
 	rReflection.m_nUniformBuffers = NativeReflection.m_nUniformBuffers;
 	rReflection.m_UniformBufferMask = NativeReflection.m_UniformBufferMask;
@@ -332,7 +386,7 @@ static void BuildSDLStageHeaders(const FGpuShaderIR& NativeIR, FString* pStageHe
 		"#define F_SAMPLER(index, Type, Name) layout(set=0, binding=F_SDL_SAMPLER_BINDING_##index) uniform Type Name\n"
 		"#define F_UNIFORM(index, Name) layout(set=1, binding=F_SDL_UNIFORM_BINDING_##index) uniform Name\n"
 		"#define F_STORAGE_RO(index, Name) layout(std430, set=0, binding=(%u + index)) readonly buffer Name\n",
-		VertexSamplerBindingDefines.GetPtr(), VertexUniformBindingDefines.GetPtr(), FCpu::PopCount32(VertexReflection.m_SamplerMask) + VertexReflection.m_nStorageTextures);
+		VertexSamplerBindingDefines.GetPtr(), VertexUniformBindingDefines.GetPtr(), FCpu::PopCount32(VertexReflection.m_SamplerMask));
 	pStageHeaders[int(FGpuShaderStage::FRAGMENT)].Format(
 		"#define STAGE_FRAGMENT\n"
 		"%s"
@@ -340,15 +394,19 @@ static void BuildSDLStageHeaders(const FGpuShaderIR& NativeIR, FString* pStageHe
 		"#define F_SAMPLER(index, Type, Name) layout(set=2, binding=F_SDL_SAMPLER_BINDING_##index) uniform Type Name\n"
 		"#define F_UNIFORM(index, Name) layout(set=3, binding=F_SDL_UNIFORM_BINDING_##index) uniform Name\n"
 		"#define F_STORAGE_RO(index, Name) layout(std430, set=2, binding=(%u + index)) readonly buffer Name\n",
-		FragmentSamplerBindingDefines.GetPtr(), FragmentUniformBindingDefines.GetPtr(), FCpu::PopCount32(FragmentReflection.m_SamplerMask) + FragmentReflection.m_nStorageTextures);
+		FragmentSamplerBindingDefines.GetPtr(), FragmentUniformBindingDefines.GetPtr(), FCpu::PopCount32(FragmentReflection.m_SamplerMask));
+	// Read-only storage textures are intentionally represented by sampled textures for now
+	// If added later SDL packs them in set 0 between sampled textures and read-only storage buffers
 	pStageHeaders[int(FGpuShaderStage::COMPUTE)].Format(
 		"#define STAGE_COMPUTE\n"
 		"%s"
 		"%s"
 		"#define F_SAMPLER(index, Type, Name) layout(set=0, binding=F_SDL_SAMPLER_BINDING_##index) uniform Type Name\n"
 		"#define F_UNIFORM(index, Name) layout(set=2, binding=F_SDL_UNIFORM_BINDING_##index) uniform Name\n"
-		"#define F_STORAGE_RW(index, Name) layout(std430, set=1, binding=index) buffer Name\n",
-		ComputeSamplerBindingDefines.GetPtr(), ComputeUniformBindingDefines.GetPtr());
+		"#define F_STORAGE_RW(index, Name) layout(std430, set=1, binding=(%u + index)) buffer Name\n"
+		"#define F_STORAGE_RO(index, Name) layout(std430, set=0, binding=(%u + index)) readonly buffer Name\n"
+		"#define F_STORAGE_TEXTURE_RW(index, Format, Name) layout(Format, set=1, binding=index) uniform image2D Name\n",
+		ComputeSamplerBindingDefines.GetPtr(), ComputeUniformBindingDefines.GetPtr(), ComputeReflection.m_nReadWriteStorageTextures, FCpu::PopCount32(ComputeReflection.m_SamplerMask));
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -388,12 +446,14 @@ FGpuShaderCompiler::FGpuShaderCompiler()
 		"#	define F_SAMPLER(index, Type, Name) layout(binding = index) uniform Type Name\n"
 		"#	define F_UNIFORM(index, Name) layout(binding = index) uniform Name\n"
 		"#	define F_STORAGE_RW(index, Name) layout(std430, binding = index) buffer Name\n"
-		"#	define F_STORAGE_RO(index, Name) layout(std430, binding = index) readonly buffer Name\n"
+		"#	define F_STORAGE_RO(index, Name) layout(std430, binding = (F_OPENGL_STORAGE_RO_OFFSET + index)) readonly buffer Name\n"
+		"#	define F_STORAGE_TEXTURE_RW(index, Format, Name) layout(Format, binding = index) uniform image2D Name\n"
 		"#else\n"
 		"#	define F_SAMPLER(index, Type, Name) uniform Type Name\n"
 		"#	define F_UNIFORM(index, Name) uniform Name\n"
 		"#	define F_STORAGE_RW(index, Name) layout(std430) buffer Name\n"
 		"#	define F_STORAGE_RO(index, Name) layout(std430) readonly buffer Name\n"
+		"#	define F_STORAGE_TEXTURE_RW(index, Format, Name) layout(Format) uniform image2D Name\n"
 		"#endif\n"
 		"#define F_VERTEX_ID gl_VertexID\n"
 		"#define F_INSTANCE_ID gl_InstanceID\n"
@@ -412,9 +472,7 @@ FGpuShaderCompiler::FGpuShaderCompiler()
 		"#define F_SUPPORTS_HARDWARE_PCF\n"
 		+ AttribHeader;
 
-	m_HeaderVulkan = HeaderVulkanCommon
-		+ "#define F_STORAGE_RO(index, Name) layout(std430, set=4, binding=index) readonly buffer Name\n";
-
+	m_HeaderVulkan = HeaderVulkanCommon;
 	m_HeaderVulkanSDL = HeaderVulkanCommon;
 }
 

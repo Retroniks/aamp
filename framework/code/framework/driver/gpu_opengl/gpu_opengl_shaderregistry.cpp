@@ -91,6 +91,33 @@ static void PatchUniformBindings(GLuint hProgram)
 }
 
 // ----------------------------------------------------------------
+// Function:	ValidateStorageBufferBindings
+// Description:	Reject programs that use SSBO binding slots unavailable on the device
+// ----------------------------------------------------------------
+static bool ValidateStorageBufferBindings(GLuint hProgram, int nMaxBindings, const FGpuShaderBinary& Shader, uint32 Combination)
+{
+	if (nMaxBindings == 0)
+		return true;
+
+	GLint nStorageBlocks = 0;
+	glGetProgramInterfaceiv(hProgram, GL_SHADER_STORAGE_BLOCK, GL_ACTIVE_RESOURCES, &nStorageBlocks);
+
+	const GLenum Property = GL_BUFFER_BINDING;
+	for (GLint iBlock = 0; iBlock < nStorageBlocks; iBlock++)
+	{
+		GLint Binding = 0;
+		glGetProgramResourceiv(hProgram, GL_SHADER_STORAGE_BLOCK, GLuint(iBlock), 1, &Property, 1, nullptr, &Binding);
+		if (Binding < nMaxBindings)
+			continue;
+
+		FLog::Error("[OpenGLDrv] Shader storage buffer binding exceeds device limit: shader='%s' combination=%u binding=%d max=%d", Shader.GetName().GetPtr(), Combination, Binding, nMaxBindings - 1);
+		return false;
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
 // Function:	FGpuShaderRegistry_OpenGL
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -100,6 +127,8 @@ FGpuShaderRegistry_OpenGL::FGpuShaderRegistry_OpenGL(FGpuContext* pGpuContext, c
 	m_Shaders.Reserve(512);
 	m_bSupportsHardwarePCF = pGpuContext->GetCapabilities().m_bSupportsHardwarePCF;
 	m_bSupportsComputeShader = pGpuContext->GetCapabilities().m_bSupportsComputeShader;
+	if (pGpuContext->GetCapabilities().m_bSupportsStorageBuffer)
+		glGetIntegerv(GL_MAX_SHADER_STORAGE_BUFFER_BINDINGS, &m_nMaxStorageBufferBindings);
 }
 
 // ----------------------------------------------------------------
@@ -357,6 +386,11 @@ GLuint FGpuShaderRegistry_OpenGL::CompileCombination(const FGpuShaderBinary& Sha
 		hProgram = 0;
 
 		FLog::Error("[OpenGLDrv] Shader link error: shader='%s' combination=%d error='%s'", Shader.GetName().GetPtr(), Combination, LinkLog.GetPtr());
+		return 0;
+	}
+	if (!ValidateStorageBufferBindings(hProgram, m_nMaxStorageBufferBindings, Shader, Combination))
+	{
+		glDeleteProgram(hProgram);
 		return 0;
 	}
 

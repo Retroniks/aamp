@@ -111,8 +111,8 @@ bool FGpuShaderRegistry_SDL::LoadShaders(const FArray<FGpuShaderBinary>& Shaders
 
 							SDL_ShaderCross_GraphicsShaderResourceInfo ResourceInfo{};
 							ResourceInfo.num_samplers = Reflection.m_nSamplers;
-							ResourceInfo.num_storage_textures = Reflection.m_nStorageTextures;
-							ResourceInfo.num_storage_buffers = Reflection.m_nStorageBuffers;
+							ResourceInfo.num_storage_textures = Reflection.m_nReadWriteStorageTextures;
+							ResourceInfo.num_storage_buffers = Reflection.m_nReadOnlyStorageBuffers;
 							ResourceInfo.num_uniform_buffers = Reflection.m_nUniformBuffers;
 
 							pSDLShader = SDL_ShaderCross_CompileGraphicsShaderFromSPIRV(m_pSDLDevice, &SpirvInfo, &ResourceInfo, 0);
@@ -127,8 +127,8 @@ bool FGpuShaderRegistry_SDL::LoadShaders(const FArray<FGpuShaderBinary>& Shaders
 							ShaderInfo.format = SDL_GPU_SHADERFORMAT_SPIRV;
 							ShaderInfo.stage = Stage == FGpuShaderStage::VERTEX ? SDL_GPU_SHADERSTAGE_VERTEX : SDL_GPU_SHADERSTAGE_FRAGMENT;
 							ShaderInfo.num_samplers = Reflection.m_nSamplers;
-							ShaderInfo.num_storage_buffers = Reflection.m_nStorageBuffers;
-							ShaderInfo.num_storage_textures = Reflection.m_nStorageTextures;
+							ShaderInfo.num_storage_buffers = Reflection.m_nReadOnlyStorageBuffers;
+							ShaderInfo.num_storage_textures = Reflection.m_nReadWriteStorageTextures;
 							ShaderInfo.num_uniform_buffers = Reflection.m_nUniformBuffers;
 
 							pSDLShader = SDL_CreateGPUShader(m_pSDLDevice, &ShaderInfo);
@@ -142,7 +142,7 @@ bool FGpuShaderRegistry_SDL::LoadShaders(const FArray<FGpuShaderBinary>& Shaders
 						}
 
 						SDLShader.m_aStage[iStage] = pSDLShader;
-						SDLShader.m_aStorageBufferCount[iStage] = Reflection.m_nStorageBuffers;
+						SDLShader.m_aReadOnlyStorageBufferCount[iStage] = Reflection.m_nReadOnlyStorageBuffers;
 						SDLShader.m_aSamplerMask[iStage] = Reflection.m_SamplerMask;
 						SDLShader.m_aUniformBufferMask[iStage] = Reflection.m_UniformBufferMask;
 						bHasGraphics = true;

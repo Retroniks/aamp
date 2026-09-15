@@ -266,6 +266,8 @@ bool FGpuTextureDesc::Validate() const
 {
 	if (m_Width <= 0 || m_Height <= 0)
 		return false;
+	if ((m_Flags & F_GPU_TEXTURE_FLAG_STORAGE_RW) && (m_Type != F_GPU_TEXTURE_2D || (m_Format & F_GPU_TEXTURE_BIT_ZFMT)))
+		return false;
 
 	// Type-specific validation
 	if (m_Type == F_GPU_TEXTURE_3D)

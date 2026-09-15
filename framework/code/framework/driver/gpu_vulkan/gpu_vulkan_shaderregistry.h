@@ -33,7 +33,7 @@ struct FGpuShader_Vulkan
 
 	VkShaderModule m_aModule[F_GPU_MAX_SHADER_STAGES] = { VK_NULL_HANDLE, VK_NULL_HANDLE, VK_NULL_HANDLE };
 	uint32 m_aSamplerCount[F_GPU_MAX_SHADER_STAGES] = {};
-	uint32 m_aStorageBufferCount[F_GPU_MAX_SHADER_STAGES] = {};
+	uint32 m_aReadOnlyStorageBufferCount[F_GPU_MAX_SHADER_STAGES] = {};
 };
 
 // ----------------------------------------------------------------

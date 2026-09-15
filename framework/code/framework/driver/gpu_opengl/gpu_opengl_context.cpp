@@ -370,7 +370,7 @@ void FGpuContext_OpenGL::Dispatch(FGpuCommandBufferDesc& Buffer)
 			case F_GPU_COMMAND_DISPATCH_COMPUTE:
 			{
 				const FGpuCommand_DispatchCompute* pCommandData = static_cast<const FGpuCommand_DispatchCompute*>(pCommand);
-				const FGpuAttrib* pComputeAttrib = pCommandData->m_pAttrib;
+				const FGpuComputeAttrib* pComputeAttrib = pCommandData->m_pComputeAttrib;
 				F_ASSERT(pComputeAttrib != nullptr);
 
 				const GLuint hProgram = m_ShaderRegistry->GetShader(pComputeAttrib->m_Shader.GetHash(), pComputeAttrib->m_ShaderCombination);
@@ -379,15 +379,26 @@ void FGpuContext_OpenGL::Dispatch(FGpuCommandBufferDesc& Buffer)
 
 				glUseProgram(hProgram);
 
-				// Bind storage buffers (SSBO)
+				// Bind read-write storage buffers (SSBO) to slots 0-7
 				for (int iBuffer = 0; iBuffer < F_GPU_MAX_STORAGE_BINDINGS; iBuffer++)
 				{
-					FGpuBuffer* pBuffer = pCommandData->m_pStorageBuffers[iBuffer];
+					FGpuBuffer* pBuffer = pComputeAttrib->m_pStorageBuffersRW[iBuffer];
 					if (pBuffer == nullptr)
 						continue;
 
 					FGpuBuffer_OpenGL* pBufferGL = FGpuBuffer_OpenGL::Get(pBuffer);
 					glBindBufferBase(GL_SHADER_STORAGE_BUFFER, iBuffer, pBufferGL->GetBufferGL());
+				}
+
+				// Bind read-only storage buffers (SSBO) to slots 8-15
+				for (int iBuffer = 0; iBuffer < F_GPU_MAX_STORAGE_BINDINGS; iBuffer++)
+				{
+					FGpuBuffer* pBuffer = pComputeAttrib->m_pStorageBuffers[iBuffer];
+					if (pBuffer == nullptr)
+						continue;
+
+					FGpuBuffer_OpenGL* pBufferGL = FGpuBuffer_OpenGL::Get(pBuffer);
+					glBindBufferBase(GL_SHADER_STORAGE_BUFFER, F_GPU_MAX_STORAGE_BINDINGS + iBuffer, pBufferGL->GetBufferGL());
 				}
 
 				// Bind uniform buffers
@@ -410,13 +421,12 @@ void FGpuContext_OpenGL::Dispatch(FGpuCommandBufferDesc& Buffer)
 				// Bind storage textures
 				for (int iTexture = 0; iTexture < F_GPU_MAX_TEXTURE_BINDINGS; iTexture++)
 				{
-					FGpuTexture_OpenGL* pTextureGL = FGpuTexture_OpenGL::Get(pCommandData->m_pStorageTextures[iTexture]);
+					FGpuTexture_OpenGL* pTextureGL = FGpuTexture_OpenGL::Get(pComputeAttrib->m_pStorageTexturesRW[iTexture]);
 					if (pTextureGL == nullptr)
 						continue;
 
-					const int StorageLayer = pCommandData->m_aStorageTextureLayers[iTexture];
-					const GLboolean bLayered = pTextureGL->GetType() == F_GPU_TEXTURE_3D ? GL_TRUE : GL_FALSE;
-					glBindImageTexture(iTexture, pTextureGL->GetTextureGL(), 0, bLayered, StorageLayer, GL_READ_WRITE, FGpuTranslation_OpenGL::ToTextureInternalFormat(pTextureGL->GetFormat()));
+					RealizeTexture(pTextureGL);
+					glBindImageTexture(iTexture, pTextureGL->GetTextureGL(), pComputeAttrib->m_aStorageTextureRWMipLevels[iTexture], GL_FALSE, 0, GL_READ_WRITE, FGpuTranslation_OpenGL::ToTextureInternalFormat(pTextureGL->GetFormat()));
 				}
 
 				// Bind textures and samplers
@@ -724,7 +734,7 @@ void FGpuContext_OpenGL::SetFramebuffer(FGpuFramebuffer* pFramebuffer, int Color
 // Function:	ApplyAttrib
 // Description:	N/A
 // ----------------------------------------------------------------
-void FGpuContext_OpenGL::ApplyAttrib(const FGpuGeometry* pGeometry, const FGpuAttrib* pAttrib, bool bForce)
+void FGpuContext_OpenGL::ApplyAttrib(const FGpuGeometry* pGeometry, const FGpuGraphicsAttrib* pAttrib, bool bForce)
 {
 	GLuint hProgram = m_hLastProgram;
 	bool bNewShader = false;
@@ -1011,7 +1021,7 @@ void FGpuContext_OpenGL::RenderGeometry(const FGpuCommand_Geometry* pCommand)
 		return;
 
 	const FGpuGeometry* pGeometry = pCommand->m_pGeometry;
-	const FGpuAttrib* pAttrib = pCommand->m_pAttrib;
+	const FGpuGraphicsAttrib* pAttrib = pCommand->m_pGraphicsAttrib;
 	const GLenum PrimitiveGL = FGpuTranslation_OpenGL::ToPrimitive(pGeometry->GetPrimitive());
 
 	if (pGeometry->GetIndexBuffer())
@@ -1160,12 +1170,12 @@ void FGpuContext_OpenGL::PollCompletedSyncs()
 // Function:	GetResolvedSampler
 // Description:	N/A
 // ----------------------------------------------------------------
-FGpuSampler_OpenGL* FGpuContext_OpenGL::GetResolvedSampler(const FGpuAttrib* pAttrib, int iBinding)
+FGpuSampler_OpenGL* FGpuContext_OpenGL::GetResolvedSampler(const FGpuBaseAttrib* pAttrib, int iBinding)
 {
 	FGpuSampler* pSampler = pAttrib->m_pSamplers[iBinding];
 
-	if (FGpuAttrib::IsBuiltinSamplerEnum(pSampler))
-		pSampler = GetBuiltinSampler(FGpuAttrib::GetBuiltinSamplerEnum(pSampler));
+	if (FGpuBaseAttrib::IsBuiltinSamplerEnum(pSampler))
+		pSampler = GetBuiltinSampler(FGpuBaseAttrib::GetBuiltinSamplerEnum(pSampler));
 
 	return static_cast<FGpuSampler_OpenGL*>(pSampler);
 }

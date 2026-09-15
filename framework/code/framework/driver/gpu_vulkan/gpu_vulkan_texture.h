@@ -51,6 +51,8 @@ public:
 	VkImage GetImage() const { return m_Image; }
 	// Returns the default image view
 	VkImageView GetImageView() const { return m_ImageView; }
+	// Returns the storage image view for a mip level
+	VkImageView GetStorageImageView(int MipLevel) const { F_ASSERT(MipLevel >= 0 && MipLevel < GetNumMipLevels()); return m_aStorageImageViews[MipLevel]; }
 	// Returns the Vulkan format
 	VkFormat GetVulkanFormat() const { return m_VulkanFormat; }
 	// Returns the current image layout
@@ -59,6 +61,8 @@ public:
 	void SetCurrentLayout(VkImageLayout Layout) { m_CurrentLayout = Layout; }
 	// Returns the image aspect flags (color, depth, stencil)
 	VkImageAspectFlags GetAspectFlags() const;
+	// Returns true if all required native resources were created
+	bool IsValid() const;
 
 	// Resolve queued-resource indirection and return the underlying Vulkan resource
 	static FGpuTexture_Vulkan* Get(FGpuTexture* pTexture);
@@ -72,6 +76,7 @@ private:
 	VkDevice m_Device = VK_NULL_HANDLE;
 	VkImage m_Image = VK_NULL_HANDLE;
 	VkImageView m_ImageView = VK_NULL_HANDLE;
+	VkImageView m_aStorageImageViews[F_GPU_MAX_MIP_LEVELS]{};
 	VkFormat m_VulkanFormat = VK_FORMAT_UNDEFINED;
 	VkImageLayout m_CurrentLayout = VK_IMAGE_LAYOUT_UNDEFINED;
 	FGpuAllocation m_Allocation;

@@ -91,6 +91,8 @@ public:
 	bool IsDepthTexture() const { return (m_Format & F_GPU_TEXTURE_BIT_ZFMT) != 0; }
 	// Returns true if texture has mipmap levels allocated
 	bool HasMipmaps() const { return (m_Flags & F_GPU_TEXTURE_FLAG_MIPMAPS) != 0; }
+	// Returns true if texture supports read-write compute storage access
+	bool IsStorageRW() const { return (m_Flags & F_GPU_TEXTURE_FLAG_STORAGE_RW) != 0; }
 
 	// Returns the number of mip levels for a texture of the given dimensions
 	static int GetNumMipLevels(int Width, int Height, int Depth);

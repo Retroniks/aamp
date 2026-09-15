@@ -106,7 +106,7 @@ void FRenderUtil::GaussianBlur(FRenderContext* pRC, int iPass, FGpuFramebuffer* 
 
 	// Blur horizontally
 	{
-		FGpuAttrib* pAttrib = pRC->AllocAttrib();
+		FGpuGraphicsAttrib* pAttrib = pRC->AllocGraphicsAttrib();
 		pAttrib->SetZTest(F_GPU_TEST_ALWAYS);
 		pAttrib->SetZWrite(false);
 		pAttrib->SetTexture(0, pFramebuffer->GetColorAttachment(0), F_GPU_SAMPLER_BILINEAR_CLAMP);
@@ -120,7 +120,7 @@ void FRenderUtil::GaussianBlur(FRenderContext* pRC, int iPass, FGpuFramebuffer* 
 
 	// Blur vertically
 	{
-		FGpuAttrib* pAttrib = pRC->AllocAttrib();
+		FGpuGraphicsAttrib* pAttrib = pRC->AllocGraphicsAttrib();
 		pAttrib->SetZTest(F_GPU_TEST_ALWAYS);
 		pAttrib->SetZWrite(false);
 		pAttrib->SetTexture(0, pTempFramebuffer->GetColorAttachment(0), F_GPU_SAMPLER_BILINEAR_CLAMP);

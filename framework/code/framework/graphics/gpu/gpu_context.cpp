@@ -66,7 +66,12 @@ void FGpuContext::SortCommandBuffer(FGpuCommandBufferDesc& rCommandBuffer)
 	// Check if the command type is a barrier that should prevent sorting across it
 	const auto IsSortBarrier = [](const FGpuCommand* pCommand) -> bool
 	{
-		return pCommand->m_Type == F_GPU_COMMAND_BEGIN_RENDER || pCommand->m_Type == F_GPU_COMMAND_END_RENDER || pCommand->m_Type == F_GPU_COMMAND_CHAIN;
+		if (pCommand->m_Type == F_GPU_COMMAND_BEGIN_RENDER || pCommand->m_Type == F_GPU_COMMAND_END_RENDER || pCommand->m_Type == F_GPU_COMMAND_CHAIN || pCommand->m_Type == F_GPU_COMMAND_DISPATCH_COMPUTE)
+			return true;
+		if (pCommand->m_Type == F_GPU_COMMAND_RENDER_GEOMETRY)
+			return static_cast<const FGpuCommand_Geometry*>(pCommand)->m_BarrierFlags != F_GPU_BARRIER_NONE;
+
+		return false;
 	};
 
 	// Sorts a range of commands using std::sort
@@ -79,31 +84,31 @@ void FGpuContext::SortCommandBuffer(FGpuCommandBufferDesc& rCommandBuffer)
 			if (pA->m_Priority != pB->m_Priority)
 				return pA->m_Priority < pB->m_Priority;
 
-			if (pA->m_pAttrib != nullptr && pB->m_pAttrib != nullptr)
+			if (pA->m_pGraphicsAttrib != nullptr && pB->m_pGraphicsAttrib != nullptr)
 			{
 				// Sort on shader
-				if (pA->m_pAttrib->m_Shader != pB->m_pAttrib->m_Shader)
-					return pA->m_pAttrib->m_Shader < pB->m_pAttrib->m_Shader;
+				if (pA->m_pGraphicsAttrib->m_Shader != pB->m_pGraphicsAttrib->m_Shader)
+					return pA->m_pGraphicsAttrib->m_Shader < pB->m_pGraphicsAttrib->m_Shader;
 
 				// Sort on shader combination
-				if (pA->m_pAttrib->m_ShaderCombination != pB->m_pAttrib->m_ShaderCombination)
-					return pA->m_pAttrib->m_ShaderCombination < pB->m_pAttrib->m_ShaderCombination;
+				if (pA->m_pGraphicsAttrib->m_ShaderCombination != pB->m_pGraphicsAttrib->m_ShaderCombination)
+					return pA->m_pGraphicsAttrib->m_ShaderCombination < pB->m_pGraphicsAttrib->m_ShaderCombination;
 
 				// Sort on render state (blend, ZTest, cull, raster mode, etc.)
-				const auto StateKeyA = FGpuPipelineUtil::GetStateKey(*pA->m_pAttrib);
-				const auto StateKeyB = FGpuPipelineUtil::GetStateKey(*pB->m_pAttrib);
+				const auto StateKeyA = FGpuPipelineUtil::GetStateKey(*pA->m_pGraphicsAttrib);
+				const auto StateKeyB = FGpuPipelineUtil::GetStateKey(*pB->m_pGraphicsAttrib);
 				if (StateKeyA != StateKeyB)
 					return StateKeyA < StateKeyB;
 
 				// Sort on stencil state
-				const auto StencilKeyA = FGpuPipelineUtil::GetStencilKey(*pA->m_pAttrib);
-				const auto StencilKeyB = FGpuPipelineUtil::GetStencilKey(*pB->m_pAttrib);
+				const auto StencilKeyA = FGpuPipelineUtil::GetStencilKey(*pA->m_pGraphicsAttrib);
+				const auto StencilKeyB = FGpuPipelineUtil::GetStencilKey(*pB->m_pGraphicsAttrib);
 				if (StencilKeyA != StencilKeyB)
 					return StencilKeyA < StencilKeyB;
 
 				// Sort on depth offset
-				if (pA->m_pAttrib->m_DepthOffset != pB->m_pAttrib->m_DepthOffset)
-					return pA->m_pAttrib->m_DepthOffset < pB->m_pAttrib->m_DepthOffset;
+				if (pA->m_pGraphicsAttrib->m_DepthOffset != pB->m_pGraphicsAttrib->m_DepthOffset)
+					return pA->m_pGraphicsAttrib->m_DepthOffset < pB->m_pGraphicsAttrib->m_DepthOffset;
 
 				// Sort on vertex layout and primitive topology
 				if (pA->m_Type == F_GPU_COMMAND_RENDER_GEOMETRY && pB->m_Type == F_GPU_COMMAND_RENDER_GEOMETRY)

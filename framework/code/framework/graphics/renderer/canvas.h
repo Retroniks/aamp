@@ -18,7 +18,7 @@
 
 class FFont;
 class FString;
-class FGpuAttrib;
+class FGpuGraphicsAttrib;
 class FGpuBuffer;
 class FGpuContext;
 class FGpuTexture;
@@ -77,7 +77,7 @@ class FCanvas
 				FGpuBlendMode m_BlendMode;
 			};
 
-			const FGpuAttrib* m_pCustomAttrib;
+			const FGpuGraphicsAttrib* m_pCustomAttrib;
 		};
 	};
 
@@ -116,7 +116,7 @@ public:
 	// Paints a stretched texture with custom texture coordinates
 	void PaintTextureStretched(const FCanvasRect& Rect, const FCanvasRect& RectUV, FGpuTexture*, const FColor32& = F_COLOR_WHITE, FGpuBlendMode = F_GPU_BLENDMODE_ALPHABLEND);
 	// Paints a rectangle with custom attributes
-	void PaintCustom(const FCanvasRect& Rect, const FCanvasRect& RectUV, const FGpuAttrib* pAttrib, const FColor32& = F_COLOR_WHITE);
+	void PaintCustom(const FCanvasRect& Rect, const FCanvasRect& RectUV, const FGpuGraphicsAttrib* pAttrib, const FColor32& = F_COLOR_WHITE);
 
 	// Returns text processor instance
 	FTextProcessor& GetTextProcessor() { return m_TextProcessor; }
@@ -127,7 +127,7 @@ private:
 
 	void RenderBatch(FRenderContext*, int iPass, LBatch*, FGpuBuffer* pVB, FGpuBuffer* pVBTiled, int Priority);
 
-	LBatch* AllocBatch(const FGpuAttrib*, const FColor32&);
+	LBatch* AllocBatch(const FGpuGraphicsAttrib*, const FColor32&);
 	LBatch* AllocBatch(LBatchType, FGpuTexture*, const FColor32&, FGpuBlendMode);
 	FGpuShaderConstants_ConstantColor* AllocConstantBuffer(FRenderContext* pRC, const vec4& Color);
 

@@ -104,7 +104,7 @@ bool FGpuShaderRegistry_Vulkan::LoadShaders(const FArray<FGpuShaderBinary>& Shad
 
 						VulkanShader.m_aModule[iStage] = ShaderModule;
 						VulkanShader.m_aSamplerCount[iStage] = Reflection.m_nSamplers;
-						VulkanShader.m_aStorageBufferCount[iStage] = Reflection.m_nStorageBuffers;
+						VulkanShader.m_aReadOnlyStorageBufferCount[iStage] = Reflection.m_nReadOnlyStorageBuffers;
 						bHasGraphics = true;
 						break;
 					}

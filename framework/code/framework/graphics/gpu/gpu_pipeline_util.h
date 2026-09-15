@@ -8,7 +8,7 @@
 
 #include <framework/base/hash/hash.h>
 
-class FGpuAttrib;
+class FGpuGraphicsAttrib;
 class FGpuGeometry;
 struct FGpuPipelineDesc;
 
@@ -19,11 +19,11 @@ struct FGpuPipelineDesc;
 namespace FGpuPipelineUtil
 {
 	// Pack render state into bits 0-29 of a uint32 (blend, ZTest, ZWrite, cull, raster, stencil op)
-	uint32 GetStateKey(const FGpuAttrib& Attrib);
+	uint32 GetStateKey(const FGpuGraphicsAttrib& Attrib);
 	// Pack render state into bits 0-29 of a uint32 (blend, ZTest, ZWrite, cull, raster, stencil op)
 	uint32 GetStateKey(const FGpuPipelineDesc& Desc);
 	// Pack the stencil pipeline state into a uint32
-	uint32 GetStencilKey(const FGpuAttrib& Attrib);
+	uint32 GetStencilKey(const FGpuGraphicsAttrib& Attrib);
 	// Pack the stencil pipeline state into a uint32
 	uint32 GetStencilKey(const FGpuPipelineDesc& Desc);
 	// Hash the geometry vertex layout and primitive

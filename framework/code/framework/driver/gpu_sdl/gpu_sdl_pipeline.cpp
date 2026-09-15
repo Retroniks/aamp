@@ -60,7 +60,7 @@ void FGpuPipelineCache_SDL::ClearPipelines()
 // Function:	GetOrCreate
 // Description:	N/A
 // ----------------------------------------------------------------
-SDL_GPUGraphicsPipeline* FGpuPipelineCache_SDL::GetOrCreate(const FGpuAttrib* pAttrib, const FGpuGeometry* pGeometry, const FGpuShader_SDL* pShader, const SDL_GPUTextureFormat* pColorFormats, int nColorFormats, SDL_GPUTextureFormat DepthFormat)
+SDL_GPUGraphicsPipeline* FGpuPipelineCache_SDL::GetOrCreate(const FGpuGraphicsAttrib* pAttrib, const FGpuGeometry* pGeometry, const FGpuShader_SDL* pShader, const SDL_GPUTextureFormat* pColorFormats, int nColorFormats, SDL_GPUTextureFormat DepthFormat)
 {
 	int aColorFormats[F_GPU_MAX_COLOR_ATTACHMENTS]{};
 	for (int i = 0; i < nColorFormats; i++)
@@ -273,7 +273,6 @@ SDL_GPUComputePipeline* FGpuComputePipelineCache_SDL::GetOrCreate(uint32 NameHas
 	if (pData == nullptr)
 		return nullptr;
 
-	// TODO: Readonly storage buffers are not supported by the SDL compute backend
 	SDL_GPUComputePipelineCreateInfo ComputePipelineInfo{};
 	ComputePipelineInfo.code_size = pData->m_ByteCode.GetNum();
 	ComputePipelineInfo.code = pData->m_ByteCode.GetPtr();
@@ -281,9 +280,9 @@ SDL_GPUComputePipeline* FGpuComputePipelineCache_SDL::GetOrCreate(uint32 NameHas
 	ComputePipelineInfo.format = SDL_GPU_SHADERFORMAT_SPIRV;
 	ComputePipelineInfo.num_samplers = pData->m_Reflection.m_nSamplers;
 	ComputePipelineInfo.num_readonly_storage_textures = 0;
-	ComputePipelineInfo.num_readonly_storage_buffers = 0;
-	ComputePipelineInfo.num_readwrite_storage_textures = pData->m_Reflection.m_nStorageTextures;
-	ComputePipelineInfo.num_readwrite_storage_buffers = pData->m_Reflection.m_nStorageBuffers;
+	ComputePipelineInfo.num_readonly_storage_buffers = pData->m_Reflection.m_nReadOnlyStorageBuffers;
+	ComputePipelineInfo.num_readwrite_storage_textures = pData->m_Reflection.m_nReadWriteStorageTextures;
+	ComputePipelineInfo.num_readwrite_storage_buffers = pData->m_Reflection.m_nReadWriteStorageBuffers;
 	ComputePipelineInfo.num_uniform_buffers = pData->m_Reflection.m_nUniformBuffers;
 	ComputePipelineInfo.threadcount_x = pData->m_Reflection.m_LocalSizeX;
 	ComputePipelineInfo.threadcount_y = pData->m_Reflection.m_LocalSizeY;
@@ -299,13 +298,12 @@ SDL_GPUComputePipeline* FGpuComputePipelineCache_SDL::GetOrCreate(uint32 NameHas
 		SpirvInfo.entrypoint = "main";
 		SpirvInfo.shader_stage = SDL_SHADERCROSS_SHADERSTAGE_COMPUTE;
 
-		// TODO: Readonly storage buffers are not supported by the SDL compute backend
 		SDL_ShaderCross_ComputePipelineMetadata Metadata{};
 		Metadata.num_samplers = pData->m_Reflection.m_nSamplers;
 		Metadata.num_readonly_storage_textures = 0;
-		Metadata.num_readonly_storage_buffers = 0;
-		Metadata.num_readwrite_storage_textures = pData->m_Reflection.m_nStorageTextures;
-		Metadata.num_readwrite_storage_buffers = pData->m_Reflection.m_nStorageBuffers;
+		Metadata.num_readonly_storage_buffers = pData->m_Reflection.m_nReadOnlyStorageBuffers;
+		Metadata.num_readwrite_storage_textures = pData->m_Reflection.m_nReadWriteStorageTextures;
+		Metadata.num_readwrite_storage_buffers = pData->m_Reflection.m_nReadWriteStorageBuffers;
 		Metadata.num_uniform_buffers = pData->m_Reflection.m_nUniformBuffers;
 		Metadata.threadcount_x = pData->m_Reflection.m_LocalSizeX;
 		Metadata.threadcount_y = pData->m_Reflection.m_LocalSizeY;

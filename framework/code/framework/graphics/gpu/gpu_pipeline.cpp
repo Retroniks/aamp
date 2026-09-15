@@ -14,7 +14,7 @@
 // Function:	FGpuPipelineDesc
 // Description:	N/A
 // ----------------------------------------------------------------
-FGpuPipelineDesc::FGpuPipelineDesc(const FGpuAttrib& Attrib, const FGpuGeometry& Geometry, const int* pColorFormats, int nColorFormats, int DepthFormat)
+FGpuPipelineDesc::FGpuPipelineDesc(const FGpuGraphicsAttrib& Attrib, const FGpuGeometry& Geometry, const int* pColorFormats, int nColorFormats, int DepthFormat)
 	: m_Shader(Attrib.m_Shader)
 	, m_StencilOpFront(uint32(Attrib.m_StencilOpFront))
 	, m_StencilOpBack(uint32(Attrib.m_StencilOpBack))

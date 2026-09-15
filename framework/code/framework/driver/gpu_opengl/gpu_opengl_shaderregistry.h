@@ -37,4 +37,5 @@ private:
 	FMutex m_StagedMutex;
 	bool m_bSupportsHardwarePCF = false;
 	bool m_bSupportsComputeShader = false;
+	int m_nMaxStorageBufferBindings = 0;
 };

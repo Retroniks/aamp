@@ -151,6 +151,26 @@ void FGpuPipelineCache_Vulkan::Create(VkDevice Device, VkPhysicalDevice Physical
 		vkCreateDescriptorSetLayout(m_Device, &StorageLayoutInfo, nullptr, &m_StorageSetLayout);
 	}
 
+	// Create storage image set layout (STORAGE_IMAGE bindings 0..F_GPU_MAX_TEXTURE_BINDINGS-1)
+	{
+		VkDescriptorSetLayoutBinding aStorageImageBindings[F_GPU_MAX_TEXTURE_BINDINGS];
+		for (int iBinding = 0; iBinding < F_GPU_MAX_TEXTURE_BINDINGS; iBinding++)
+		{
+			aStorageImageBindings[iBinding].binding = iBinding;
+			aStorageImageBindings[iBinding].descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_IMAGE;
+			aStorageImageBindings[iBinding].descriptorCount = 1;
+			aStorageImageBindings[iBinding].stageFlags = VK_SHADER_STAGE_COMPUTE_BIT;
+			aStorageImageBindings[iBinding].pImmutableSamplers = nullptr;
+		}
+
+		VkDescriptorSetLayoutCreateInfo StorageImageLayoutInfo{};
+		StorageImageLayoutInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
+		StorageImageLayoutInfo.bindingCount = F_GPU_MAX_TEXTURE_BINDINGS;
+		StorageImageLayoutInfo.pBindings = aStorageImageBindings;
+
+		vkCreateDescriptorSetLayout(m_Device, &StorageImageLayoutInfo, nullptr, &m_StorageImageSetLayout);
+	}
+
 	// Create graphics pipeline layout
 	{
 		const VkDescriptorSetLayout aGraphicsSets[] = {
@@ -174,12 +194,14 @@ void FGpuPipelineCache_Vulkan::Create(VkDevice Device, VkPhysicalDevice Physical
 		const VkDescriptorSetLayout aComputeSets[] = {
 			m_SamplerSetLayout,
 			m_StorageSetLayout,
-			m_UBOSetLayout
+			m_UBOSetLayout,
+			m_StorageSetLayout,
+			m_StorageImageSetLayout
 		};
 
 		VkPipelineLayoutCreateInfo ComputeLayoutInfo{};
 		ComputeLayoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
-		ComputeLayoutInfo.setLayoutCount = 3;
+		ComputeLayoutInfo.setLayoutCount = 5;
 		ComputeLayoutInfo.pSetLayouts = aComputeSets;
 
 		vkCreatePipelineLayout(m_Device, &ComputeLayoutInfo, nullptr, &m_ComputePipelineLayout);
@@ -227,6 +249,12 @@ void FGpuPipelineCache_Vulkan::Destroy()
 		m_StorageSetLayout = VK_NULL_HANDLE;
 	}
 
+	if (m_StorageImageSetLayout != VK_NULL_HANDLE)
+	{
+		vkDestroyDescriptorSetLayout(m_Device, m_StorageImageSetLayout, nullptr);
+		m_StorageImageSetLayout = VK_NULL_HANDLE;
+	}
+
 	m_PhysicalDevice = VK_NULL_HANDLE;
 	m_Device = VK_NULL_HANDLE;
 }
@@ -250,7 +278,7 @@ void FGpuPipelineCache_Vulkan::ClearPipelines()
 // Function:	GetOrCreate
 // Description:	Build pipeline key from attrib and geometry, then look up or build
 // ----------------------------------------------------------------
-VkPipeline FGpuPipelineCache_Vulkan::GetOrCreate(const FGpuAttrib* pAttrib, const FGpuGeometry* pGeometry, const FGpuShader_Vulkan* pShader, const VkFormat* pColorFormats, int nColorFormats, VkFormat DepthFormat)
+VkPipeline FGpuPipelineCache_Vulkan::GetOrCreate(const FGpuGraphicsAttrib* pAttrib, const FGpuGeometry* pGeometry, const FGpuShader_Vulkan* pShader, const VkFormat* pColorFormats, int nColorFormats, VkFormat DepthFormat)
 {
 	int aColorFormats[F_GPU_MAX_COLOR_ATTACHMENTS]{};
 	for (int iFormat = 0; iFormat < nColorFormats; iFormat++)

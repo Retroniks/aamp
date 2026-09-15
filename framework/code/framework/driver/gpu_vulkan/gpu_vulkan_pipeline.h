@@ -32,7 +32,7 @@ public:
 	void ClearPipelines();
 
 	// Get or create a graphics pipeline matching the specified render state and target formats
-	VkPipeline GetOrCreate(const FGpuAttrib* pAttrib, const FGpuGeometry* pGeometry, const FGpuShader_Vulkan* pShader, const VkFormat* pColorFormats, int nColorFormats, VkFormat DepthFormat);
+	VkPipeline GetOrCreate(const FGpuGraphicsAttrib* pAttrib, const FGpuGeometry* pGeometry, const FGpuShader_Vulkan* pShader, const VkFormat* pColorFormats, int nColorFormats, VkFormat DepthFormat);
 	// Get or create a graphics pipeline from a descriptor (used for precompilation)
 	VkPipeline GetOrCreate(const FGpuPipelineDesc& Desc, const FGpuShader_Vulkan* pShader);
 
@@ -45,7 +45,7 @@ public:
 	VkPipelineCache GetVulkanPipelineCache() const { return m_VulkanPipelineCache; }
 	// Returns the graphics pipeline layout (5 descriptor sets)
 	VkPipelineLayout GetGraphicsPipelineLayout() const { return m_GraphicsPipelineLayout; }
-	// Returns the compute pipeline layout (3 descriptor sets)
+	// Returns the compute pipeline layout (5 descriptor sets)
 	VkPipelineLayout GetComputePipelineLayout() const { return m_ComputePipelineLayout; }
 	// Returns the sampler descriptor set layout
 	VkDescriptorSetLayout GetSamplerSetLayout() const { return m_SamplerSetLayout; }
@@ -53,6 +53,8 @@ public:
 	VkDescriptorSetLayout GetUBOSetLayout() const { return m_UBOSetLayout; }
 	// Returns the storage buffer descriptor set layout
 	VkDescriptorSetLayout GetStorageSetLayout() const { return m_StorageSetLayout; }
+	// Returns the storage image descriptor set layout
+	VkDescriptorSetLayout GetStorageImageSetLayout() const { return m_StorageImageSetLayout; }
 
 private:
 	VkPipeline BuildPipeline(const FGpuPipelineDesc& Desc, const FGpuShader_Vulkan* pShader);
@@ -65,6 +67,7 @@ private:
 	VkDescriptorSetLayout m_SamplerSetLayout = VK_NULL_HANDLE;
 	VkDescriptorSetLayout m_UBOSetLayout = VK_NULL_HANDLE;
 	VkDescriptorSetLayout m_StorageSetLayout = VK_NULL_HANDLE;
+	VkDescriptorSetLayout m_StorageImageSetLayout = VK_NULL_HANDLE;
 	VkPipelineLayout m_GraphicsPipelineLayout = VK_NULL_HANDLE;
 	VkPipelineLayout m_ComputePipelineLayout = VK_NULL_HANDLE;
 };

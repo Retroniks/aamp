@@ -7,6 +7,7 @@
 #include <framework/base/memory/memory.h>
 #include <framework/graphics/gpu/gpu_thread.h>
 #include <framework/graphics/gpu/gpu_context.h>
+#include <framework/graphics/gpu/gpu_buffer.h>
 #include <framework/graphics/gpu/gpu_command.h>
 #include <framework/graphics/gpu/gpu_geometry.h>
 #include <framework/graphics/gpu/gpu_attribute.h>
@@ -468,19 +469,20 @@ void FRenderContext::EndChain(int iPass)
 // Function:	RenderGeometryInternal
 // Description:	N/A
 // ----------------------------------------------------------------
-static void RenderGeometryInternal(FRenderContext* pRC, int iPass, int Priority, const FGpuAttrib* pAttrib, const FGpuGeometry* pGeometry, uint32 nInstances, uint32 iFirstInstance, int CloneFlags)
+static void RenderGeometryInternal(FRenderContext* pRC, int iPass, int Priority, const FGpuGraphicsAttrib* pAttrib, const FGpuGeometry* pGeometry, uint32 nInstances, uint32 iFirstInstance, int CloneFlags, uint32 BarrierFlags)
 {
 	if (CloneFlags & F_RENDERCONTEXT_CLONE_ATTRIB)
-		pAttrib = pRC->AllocAttrib(pAttrib);
+		pAttrib = pRC->AllocGraphicsAttrib(pAttrib);
 	if (CloneFlags & F_RENDERCONTEXT_CLONE_GEOMETRY)
 		pGeometry = pRC->Alloc<FGpuGeometry>(*pGeometry);
 
 	FGpuCommand_Geometry* pCommand = pRC->Alloc<FGpuCommand_Geometry>();
-	pCommand->SetAttrib(pAttrib);
+	pCommand->SetGraphicsAttrib(pAttrib);
 	pCommand->SetPriority(Priority);
 	pCommand->SetGeometry(pGeometry);
 	pCommand->m_nInstances = nInstances;
 	pCommand->m_iFirstInstance = iFirstInstance;
+	pCommand->m_BarrierFlags = BarrierFlags;
 
 	pRC->Add(iPass, pCommand);
 }
@@ -489,33 +491,38 @@ static void RenderGeometryInternal(FRenderContext* pRC, int iPass, int Priority,
 // Function:	RenderGeometry
 // Description:	N/A
 // ----------------------------------------------------------------
-void FRenderContext::RenderGeometry(int iPass, int Priority, const FGpuAttrib* pAttrib, const FGpuGeometry* pGeometry, int CloneFlags)
+void FRenderContext::RenderGeometry(int iPass, int Priority, const FGpuGraphicsAttrib* pAttrib, const FGpuGeometry* pGeometry, int CloneFlags, uint32 BarrierFlags)
 {
-	RenderGeometryInternal(this, iPass, Priority, pAttrib, pGeometry, 1, 0, CloneFlags);
+	RenderGeometryInternal(this, iPass, Priority, pAttrib, pGeometry, 1, 0, CloneFlags, BarrierFlags);
 }
 
 // ----------------------------------------------------------------
 // Function:	RenderGeometryInstanced
 // Description:	N/A
 // ----------------------------------------------------------------
-void FRenderContext::RenderGeometryInstanced(int iPass, int Priority, const FGpuAttrib* pAttrib, const FGpuGeometry* pGeometry, uint32 nInstances, uint32 iFirstInstance, int CloneFlags)
+void FRenderContext::RenderGeometryInstanced(int iPass, int Priority, const FGpuGraphicsAttrib* pAttrib, const FGpuGeometry* pGeometry, uint32 nInstances, uint32 iFirstInstance, int CloneFlags, uint32 BarrierFlags)
 {
-	RenderGeometryInternal(this, iPass, Priority, pAttrib, pGeometry, nInstances, iFirstInstance, CloneFlags);
+	RenderGeometryInternal(this, iPass, Priority, pAttrib, pGeometry, nInstances, iFirstInstance, CloneFlags, BarrierFlags);
 }
 
 // ----------------------------------------------------------------
 // Function:	RenderGeometryIndirect
 // Description:	Adds an indirect geometry command; draw args come from pIndirectBuffer
 // ----------------------------------------------------------------
-void FRenderContext::RenderGeometryIndirect(int iPass, int Priority, const FGpuAttrib* pAttrib, const FGpuGeometry* pGeometry, FGpuBuffer* pIndirectBuffer, uint32 nDrawCount, uint32 IndirectOffset)
+void FRenderContext::RenderGeometryIndirect(int iPass, int Priority, const FGpuGraphicsAttrib* pAttrib, const FGpuGeometry* pGeometry, FGpuBuffer* pIndirectBuffer, uint32 nDrawCount, uint32 IndirectOffset, uint32 BarrierFlags)
 {
+	F_ASSERT(pIndirectBuffer != nullptr);
+	F_ASSERT(pIndirectBuffer->GetUsage() & F_GPU_BUFFER_USAGE_INDIRECT);
+	F_ASSERT(IndirectOffset <= pIndirectBuffer->GetSize());
+
 	FGpuCommand_Geometry* pCommand = Alloc<FGpuCommand_Geometry>();
-	pCommand->SetAttrib(pAttrib);
+	pCommand->SetGraphicsAttrib(pAttrib);
 	pCommand->SetPriority(Priority);
 	pCommand->SetGeometry(pGeometry);
 	pCommand->m_pIndirectBuffer = pIndirectBuffer;
 	pCommand->m_nDrawCount = nDrawCount;
 	pCommand->m_IndirectOffset = IndirectOffset;
+	pCommand->m_BarrierFlags = BarrierFlags;
 
 	Add(iPass, pCommand);
 }
@@ -524,17 +531,43 @@ void FRenderContext::RenderGeometryIndirect(int iPass, int Priority, const FGpuA
 // Function:	DispatchCompute
 // Description:	Adds a compute dispatch command
 // ----------------------------------------------------------------
-void FRenderContext::DispatchCompute(int iPass, const FGpuAttrib* pAttrib, FGpuBuffer* const* ppStorageBuffers, int nStorageBuffers, uint32 GroupCountX, uint32 GroupCountY, uint32 GroupCountZ)
+void FRenderContext::DispatchCompute(int iPass, const FGpuComputeAttrib* pAttrib, uint32 GroupCountX, uint32 GroupCountY, uint32 GroupCountZ, uint32 BarrierFlags)
 {
+	F_ASSERT(pAttrib != nullptr);
+
 	FGpuCommand_DispatchCompute* pCommand = Alloc<FGpuCommand_DispatchCompute>();
-	pCommand->SetAttrib(pAttrib);
+	pCommand->m_pComputeAttrib = pAttrib;
+	pCommand->m_BarrierFlags = BarrierFlags;
 	pCommand->m_GroupCountX = GroupCountX;
 	pCommand->m_GroupCountY = GroupCountY;
 	pCommand->m_GroupCountZ = GroupCountZ;
 
-	const int nBound = FMin(nStorageBuffers, F_GPU_MAX_STORAGE_BINDINGS);
-	for (int i = 0; i < nBound; i++)
-		pCommand->m_pStorageBuffers[i] = ppStorageBuffers[i];
+	Add(iPass, pCommand);
+}
+
+// ----------------------------------------------------------------
+// Function:	DispatchComputeIndirect
+// Description:	Adds an indirect compute dispatch command
+// ----------------------------------------------------------------
+void FRenderContext::DispatchComputeIndirect(int iPass, const FGpuComputeAttrib* pAttrib, FGpuBuffer* pIndirectBuffer, uint32 IndirectOffset, uint32 BarrierFlags)
+{
+	F_ASSERT(pAttrib != nullptr);
+	F_ASSERT(pIndirectBuffer != nullptr);
+	F_ASSERT(pIndirectBuffer->GetUsage() & F_GPU_BUFFER_USAGE_INDIRECT);
+	F_ASSERT(IndirectOffset <= pIndirectBuffer->GetSize());
+	F_ASSERT(sizeof(FGpuIndirectDispatchArgs) <= pIndirectBuffer->GetSize() - IndirectOffset);
+
+	F_UNUSED size_t ResolvedOffset = IndirectOffset;
+	for (const FGpuBuffer* pBuffer = pIndirectBuffer; pBuffer != nullptr; pBuffer = pBuffer->GetReferenceBuffer())
+		ResolvedOffset += pBuffer->GetOffset();
+	F_ASSERT((ResolvedOffset & 3) == 0);
+	F_ASSERT(ResolvedOffset <= uint32(-1));
+
+	FGpuCommand_DispatchCompute* pCommand = Alloc<FGpuCommand_DispatchCompute>();
+	pCommand->m_pComputeAttrib = pAttrib;
+	pCommand->m_BarrierFlags = BarrierFlags;
+	pCommand->m_pIndirectBuffer = pIndirectBuffer;
+	pCommand->m_IndirectOffset = IndirectOffset;
 
 	Add(iPass, pCommand);
 }
@@ -693,14 +726,14 @@ void* FRenderContext::Alloc(size_t nBytes, const void* pInitialData)
 }
 
 // ----------------------------------------------------------------
-// Function:	AllocAttrib
+// Function:	AllocGraphicsAttrib
 // Description:	N/A
 // ----------------------------------------------------------------
-FGpuAttrib* FRenderContext::AllocAttrib(const FGpuAttrib* pTemplate)
+FGpuGraphicsAttrib* FRenderContext::AllocGraphicsAttrib(const FGpuGraphicsAttrib* pTemplate)
 {
 	if (pTemplate)
 	{
-		FGpuAttrib* pAttrib = Alloc<FGpuAttrib>(*pTemplate);
+		FGpuGraphicsAttrib* pAttrib = Alloc<FGpuGraphicsAttrib>(*pTemplate);
 
 		// Clone shader constant data
 		for (int i = 0; i < F_GPU_MAX_CONSTANT_BINDINGS; i++)
@@ -715,7 +748,34 @@ FGpuAttrib* FRenderContext::AllocAttrib(const FGpuAttrib* pTemplate)
 	}
 	else
 	{
-		return Alloc<FGpuAttrib>();
+		return Alloc<FGpuGraphicsAttrib>();
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	AllocComputeAttrib
+// Description:	N/A
+// ----------------------------------------------------------------
+FGpuComputeAttrib* FRenderContext::AllocComputeAttrib(const FGpuComputeAttrib* pTemplate)
+{
+	if (pTemplate)
+	{
+		FGpuComputeAttrib* pAttrib = Alloc<FGpuComputeAttrib>(*pTemplate);
+
+		// Clone shader constant data
+		for (int i = 0; i < F_GPU_MAX_CONSTANT_BINDINGS; i++)
+		{
+			FGpuShaderConstants& rShaderConstants = pAttrib->m_ShaderConstants[i];
+
+			if (rShaderConstants.m_pData != nullptr)
+				rShaderConstants.m_pData = Alloc(rShaderConstants.m_Size, rShaderConstants.m_pData);
+		}
+
+		return pAttrib;
+	}
+	else
+	{
+		return Alloc<FGpuComputeAttrib>();
 	}
 }
 

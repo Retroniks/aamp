@@ -21,6 +21,7 @@
 
 class FString;
 class FGpuBuffer;
+class FGpuBaseAttrib;
 class FGpuSampler;
 class FGpuTexture;
 class FGpuBuffer_Vulkan;
@@ -102,6 +103,7 @@ public:
 	virtual void OnWindowResize(FWindow*) override final;
 
 	VkDevice GetDevice() const { return m_Device; }
+	VkPhysicalDevice GetPhysicalDevice() const { return m_PhysicalDevice; }
 	FGpuMemoryAllocator_Vulkan& GetMemoryAllocator() { return m_MemoryAllocator; }
 	VkSemaphore& GetTimelineSemaphore() { return m_TimelineSemaphore; }
 	VkQueue GetTransferQueue() const { return m_TransferQueue; }
@@ -129,7 +131,7 @@ private:
 	void FlushDeleteQueue();
 	void TransitionImageLayout(VkCommandBuffer CommandBuffer, FGpuTexture_Vulkan* pTexture, VkImageLayout TargetLayout);
 	void TransitionSwapchainImage(VkCommandBuffer CommandBuffer, VkImage Image, VkImageLayout OldLayout, VkImageLayout NewLayout);
-	FGpuSampler_Vulkan* GetResolvedSampler(const FGpuAttrib* pAttrib, int iBinding);
+	FGpuSampler_Vulkan* GetResolvedSampler(const FGpuBaseAttrib* pAttrib, int iBinding);
 	uint32 AllocateUniformSlot(uint32 Size);
 
 private:

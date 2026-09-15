@@ -14,9 +14,11 @@
 #include <framework/base/math/mat4.h>
 #include <framework/base/math/viewfrustum.h>
 #include <framework/base/memory/allocator_linear.h>
+#include <framework/graphics/gpu/gpu_types.h>
 #include "viewport.h"
 
-class FGpuAttrib;
+class FGpuGraphicsAttrib;
+class FGpuComputeAttrib;
 class FGpuBuffer;
 class FGpuThread;
 class FGpuContext;
@@ -161,13 +163,15 @@ public:
 	// Finalize the active chain for iPass
 	void EndChain(int iPass);
 	// Helper: Adds a geometry command
-	void RenderGeometry(int iPass, int Priority, const FGpuAttrib* pAttrib, const FGpuGeometry* pGeometry, int CloneFlags = 0);
+	void RenderGeometry(int iPass, int Priority, const FGpuGraphicsAttrib* pAttrib, const FGpuGeometry* pGeometry, int CloneFlags = 0, uint32 BarrierFlags = F_GPU_BARRIER_NONE);
 	// Helper: Adds an instanced geometry command
-	void RenderGeometryInstanced(int iPass, int Priority, const FGpuAttrib* pAttrib, const FGpuGeometry* pGeometry, uint32 nInstances, uint32 iFirstInstance, int CloneFlags = 0);
+	void RenderGeometryInstanced(int iPass, int Priority, const FGpuGraphicsAttrib* pAttrib, const FGpuGeometry* pGeometry, uint32 nInstances, uint32 iFirstInstance, int CloneFlags = 0, uint32 BarrierFlags = F_GPU_BARRIER_NONE);
 	// Helper: Adds an indirect geometry command
-	void RenderGeometryIndirect(int iPass, int Priority, const FGpuAttrib* pAttrib, const FGpuGeometry* pGeometry, FGpuBuffer* pIndirectBuffer, uint32 nDrawCount, uint32 IndirectOffset);
+	void RenderGeometryIndirect(int iPass, int Priority, const FGpuGraphicsAttrib* pAttrib, const FGpuGeometry* pGeometry, FGpuBuffer* pIndirectBuffer, uint32 nDrawCount, uint32 IndirectOffset, uint32 BarrierFlags = F_GPU_BARRIER_NONE);
 	// Helper: Adds a compute dispatch command
-	void DispatchCompute(int iPass, const FGpuAttrib* pAttrib, FGpuBuffer* const* ppStorageBuffers, int nStorageBuffers, uint32 GroupCountX, uint32 GroupCountY, uint32 GroupCountZ);
+	void DispatchCompute(int iPass, const FGpuComputeAttrib* pAttrib, uint32 GroupCountX, uint32 GroupCountY, uint32 GroupCountZ, uint32 BarrierFlags = F_GPU_BARRIER_NONE);
+	// Helper: Adds an indirect compute dispatch command
+	void DispatchComputeIndirect(int iPass, const FGpuComputeAttrib* pAttrib, FGpuBuffer* pIndirectBuffer, uint32 IndirectOffset = 0, uint32 BarrierFlags = F_GPU_BARRIER_NONE);
 
 	// Push viewport to stack
 	void PushViewport(const FViewport&);
@@ -204,7 +208,9 @@ public:
 	// Helper: Allocates any type and call it's constructor
 	template <typename T> T* Alloc(int nCount, bool bInitialize);
 	// Helper: Allocates an attrib
-	FGpuAttrib* AllocAttrib(const FGpuAttrib* pTemplate = nullptr);
+	FGpuGraphicsAttrib* AllocGraphicsAttrib(const FGpuGraphicsAttrib* pTemplate = nullptr);
+	// Helper: Allocates compute attributes
+	FGpuComputeAttrib* AllocComputeAttrib(const FGpuComputeAttrib* pTemplate = nullptr);
 	// Helper: Allocates a dynamic buffer
 	FGpuBuffer* AllocBuffer(uint32 Usage, size_t nBytes, const void* pData);
 	// Helper: Allocates a geometry

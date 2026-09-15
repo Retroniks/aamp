@@ -47,6 +47,8 @@ public:
 
 	// Returns true if there are staged uploads waiting to be flushed
 	bool HasPendingUploads() const { return m_nPendingUploads > 0; }
+	// Returns true if the native texture was created
+	bool IsValid() const { return m_pSDLTexture != nullptr; }
 	// Returns the underlying SDL texture handle
 	SDL_GPUTexture* GetSDLTexture() const { return m_pSDLTexture; }
 	// Returns the SDL texture format

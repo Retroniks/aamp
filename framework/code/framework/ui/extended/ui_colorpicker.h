@@ -91,7 +91,7 @@ public:
 
 protected:
 	// Render attrib
-	FGpuAttrib m_Attrib;
+	FGpuGraphicsAttrib m_Attrib;
 	// Render constants containing the HSV value
 	LShaderConstants m_Constants;
 	// Event to trigger when color is changed

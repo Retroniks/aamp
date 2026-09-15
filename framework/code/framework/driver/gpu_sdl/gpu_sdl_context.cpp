@@ -499,7 +499,7 @@ void FGpuContext_SDL::DispatchCommands(SDL_GPUCommandBuffer* pSDLCommandBuffer, 
 				F_ASSERT_MSG(pSDLRenderPass == nullptr, "DISPATCH_COMPUTE issued inside a render pass");
 
 				const FGpuCommand_DispatchCompute* pCommandData = static_cast<const FGpuCommand_DispatchCompute*>(pCommand);
-				const FGpuAttrib* pComputeAttrib = pCommandData->m_pAttrib;
+				const FGpuComputeAttrib* pComputeAttrib = pCommandData->m_pComputeAttrib;
 				F_ASSERT(pComputeAttrib != nullptr);
 
 				const FGpuComputeShader_SDL* pComputeShader = m_ShaderRegistry->GetComputeShader(pComputeAttrib->m_Shader.GetHash(), pComputeAttrib->m_ShaderCombination);
@@ -513,9 +513,9 @@ void FGpuContext_SDL::DispatchCommands(SDL_GPUCommandBuffer* pSDLCommandBuffer, 
 				// Collect read-write storage buffer bindings
 				SDL_GPUStorageBufferReadWriteBinding aBufferBindings[F_GPU_MAX_STORAGE_BINDINGS]{};
 				uint32 nBufferBindings = 0;
-				for (int iBuffer = 0; iBuffer < F_GPU_MAX_STORAGE_BINDINGS; iBuffer++)
+				for (uint32 iBuffer = 0; iBuffer < pComputeShader->m_Reflection.m_nReadWriteStorageBuffers; iBuffer++)
 				{
-					FGpuBuffer* pBuffer = pCommandData->m_pStorageBuffers[iBuffer];
+					FGpuBuffer* pBuffer = pComputeAttrib->m_pStorageBuffersRW[iBuffer];
 					if (pBuffer == nullptr)
 						continue;
 
@@ -528,15 +528,15 @@ void FGpuContext_SDL::DispatchCommands(SDL_GPUCommandBuffer* pSDLCommandBuffer, 
 				// Collect read-write storage texture bindings
 				SDL_GPUStorageTextureReadWriteBinding aTextureBindings[F_GPU_MAX_TEXTURE_BINDINGS]{};
 				uint32 nTextureBindings = 0;
-				for (int iTexture = 0; iTexture < F_GPU_MAX_TEXTURE_BINDINGS; iTexture++)
+				for (uint32 iTexture = 0; iTexture < pComputeShader->m_Reflection.m_nReadWriteStorageTextures; iTexture++)
 				{
-					FGpuTexture_SDL* pTextureSDL = FGpuTexture_SDL::Get(pCommandData->m_pStorageTextures[iTexture]);
+					FGpuTexture_SDL* pTextureSDL = FGpuTexture_SDL::Get(pComputeAttrib->m_pStorageTexturesRW[iTexture]);
 					if (pTextureSDL == nullptr)
 						continue;
 
 					aTextureBindings[nTextureBindings].texture = pTextureSDL->GetSDLTexture();
-					aTextureBindings[nTextureBindings].mip_level = 0;
-					aTextureBindings[nTextureBindings].layer = pCommandData->m_aStorageTextureLayers[iTexture];
+					aTextureBindings[nTextureBindings].mip_level = pComputeAttrib->m_aStorageTextureRWMipLevels[iTexture];
+					aTextureBindings[nTextureBindings].layer = 0;
 					aTextureBindings[nTextureBindings].cycle = false;
 					nTextureBindings++;
 				}
@@ -550,6 +550,29 @@ void FGpuContext_SDL::DispatchCommands(SDL_GPUCommandBuffer* pSDLCommandBuffer, 
 				);
 
 				SDL_BindGPUComputePipeline(pComputePass, pPipeline);
+
+				// Bind read-only storage buffers from attrib
+				{
+					SDL_GPUBuffer* aBuffers[F_GPU_MAX_STORAGE_BINDINGS]{};
+					const uint32 nStorageSlots = pComputeShader->m_Reflection.m_nReadOnlyStorageBuffers;
+					for (uint32 iBuffer = 0; iBuffer < nStorageSlots;)
+					{
+						while (iBuffer < nStorageSlots && pComputeAttrib->m_pStorageBuffers[iBuffer] == nullptr)
+							iBuffer++;
+
+						const uint32 FirstSlot = iBuffer;
+						uint32 nBuffers = 0;
+						while (iBuffer < nStorageSlots && pComputeAttrib->m_pStorageBuffers[iBuffer] != nullptr)
+						{
+							aBuffers[nBuffers] = FGpuBuffer_SDL::Get(pComputeAttrib->m_pStorageBuffers[iBuffer])->GetSDLBuffer();
+							nBuffers++;
+							iBuffer++;
+						}
+
+						if (nBuffers > 0)
+							SDL_BindGPUComputeStorageBuffers(pComputePass, FirstSlot, aBuffers, nBuffers);
+					}
+				}
 
 				// Bind sampled textures and samplers from attrib
 				{
@@ -688,6 +711,12 @@ FGpuTexture* FGpuContext_SDL::CreateTexture(const FGpuTextureDesc& Desc)
 			delete[] static_cast<uint8*>(const_cast<void*>(Desc.m_aData[i]));
 	}
 
+	if (!pTexture->IsValid())
+	{
+		delete pTexture;
+		return nullptr;
+	}
+
 	if (pTexture->HasPendingUploads())
 		static_cast<FGpuTransferManager_SDL&>(*m_TransferManager).RegisterPendingTexture(pTexture);
 
@@ -793,7 +822,7 @@ void FGpuContext_SDL::RenderGeometry(SDL_GPURenderPass* pRenderPass, SDL_GPUComm
 		return;
 
 	const FGpuGeometry* pGeometry = pCommand->m_pGeometry;
-	const FGpuAttrib* pAttrib = pCommand->m_pAttrib;
+	const FGpuGraphicsAttrib* pAttrib = pCommand->m_pGraphicsAttrib;
 
 	// Get shader
 	const FGpuShader_SDL* pShader = m_ShaderRegistry->GetShader(pAttrib->m_Shader.GetHash(), pAttrib->m_ShaderCombination);
@@ -898,7 +927,7 @@ void FGpuContext_SDL::RenderGeometry(SDL_GPURenderPass* pRenderPass, SDL_GPUComm
 
 		for (int iStage = int(FGpuShaderStage::VERTEX); iStage <= int(FGpuShaderStage::FRAGMENT); iStage++)
 		{
-			const uint32 nStorageSlots = pShader->m_aStorageBufferCount[iStage];
+			const uint32 nStorageSlots = pShader->m_aReadOnlyStorageBufferCount[iStage];
 			for (uint32 iBuffer = 0; iBuffer < nStorageSlots;)
 			{
 				while (iBuffer < nStorageSlots && pAttrib->m_pStorageBuffers[iBuffer] == nullptr)
@@ -1027,12 +1056,12 @@ void FGpuContext_SDL::PollCompletedSubmissions()
 // Function:	GetResolvedSampler
 // Description:	N/A
 // ----------------------------------------------------------------
-FGpuSampler_SDL* FGpuContext_SDL::GetResolvedSampler(const FGpuAttrib* pAttrib, int iBinding)
+FGpuSampler_SDL* FGpuContext_SDL::GetResolvedSampler(const FGpuBaseAttrib* pAttrib, int iBinding)
 {
 	FGpuSampler* pSampler = pAttrib->m_pSamplers[iBinding];
 
-	if (FGpuAttrib::IsBuiltinSamplerEnum(pSampler))
-		pSampler = GetBuiltinSampler(FGpuAttrib::GetBuiltinSamplerEnum(pSampler));
+	if (FGpuBaseAttrib::IsBuiltinSamplerEnum(pSampler))
+		pSampler = GetBuiltinSampler(FGpuBaseAttrib::GetBuiltinSamplerEnum(pSampler));
 
 	return static_cast<FGpuSampler_SDL*>(pSampler);
 }

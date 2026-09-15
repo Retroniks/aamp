@@ -15,20 +15,17 @@ class FGpuSampler;
 class FGpuBuffer;
 
 // ----------------------------------------------------------------
-// Class:		FGpuAttrib
-// Description:	Render attribute state
+// Class:		FGpuBaseAttrib
+// Description:	Shader resource attribute state shared by graphics and compute
 // ----------------------------------------------------------------
-class FGpuAttrib
+class FGpuBaseAttrib
 {
 public:
-	FGpuAttrib() { SetDefault(); }
-	~FGpuAttrib() = default;
+	FGpuBaseAttrib() { SetDefault(); }
+	~FGpuBaseAttrib() = default;
 
 	// Clear all texture slots
 	void ClearTextures();
-	// Disables clip rectangle test
-	void ClearScissorRect();
-
 	// Set default values
 	void SetDefault();
 	// Set shader
@@ -39,9 +36,38 @@ public:
 	void SetTexture(int iBinding, const FGpuTexture*, const FGpuSampler*);
 	// Set texture with a builtin sampler at specified binding slot
 	void SetTexture(int iBinding, const FGpuTexture*, FGpuBuiltinSampler Sampler);
-
-	// Set storage buffer at specified binding slot (read-only in vertex/fragment shaders)
+	// Set read-only storage buffer at specified binding slot
 	void SetStorageBuffer(int iBinding, FGpuBuffer* pBuffer);
+
+	// Returns true if the sampler pointer is a builtin sampler index
+	static bool IsBuiltinSamplerEnum(const FGpuSampler* p) { return uintptr(p) & 1; }
+	// Extracts the builtin sampler enum from a sentinel pointer
+	static FGpuBuiltinSampler GetBuiltinSamplerEnum(const FGpuSampler* p) { return FGpuBuiltinSampler(uintptr(p) >> 1); }
+
+public:
+	FGpuShaderConstants m_ShaderConstants[F_GPU_MAX_CONSTANT_BINDINGS];
+	FGpuTexture* m_pTextures[F_GPU_MAX_TEXTURE_BINDINGS];
+	FGpuSampler* m_pSamplers[F_GPU_MAX_TEXTURE_BINDINGS];
+	FGpuBuffer* m_pStorageBuffers[F_GPU_MAX_STORAGE_BINDINGS];
+	FStringHash m_Shader;
+	uint8 m_ShaderCombination;
+};
+
+// ----------------------------------------------------------------
+// Class:		FGpuGraphicsAttrib
+// Description:	Graphics render attribute state
+// ----------------------------------------------------------------
+class FGpuGraphicsAttrib : public FGpuBaseAttrib
+{
+public:
+	FGpuGraphicsAttrib() { SetDefault(); }
+	~FGpuGraphicsAttrib() = default;
+
+	// Disables clip rectangle test
+	void ClearScissorRect();
+	// Set default values
+	void SetDefault();
+
 	// Sets depth-test mode
 	void SetZTest(FGpuTest ZTest) { m_ZTest = ZTest; }
 	// Sets face culling mode
@@ -81,17 +107,7 @@ public:
 	// Disable flag
 	void Disable(FGpuAttributeFlag Flag) { m_Flags &= ~Flag; }
 
-	// Returns true if the sampler pointer is a builtin sampler index
-	static bool IsBuiltinSamplerEnum(const FGpuSampler* p) { return uintptr(p) & 1; }
-	// Extracts the builtin sampler enum from a sentinel pointer
-	static FGpuBuiltinSampler GetBuiltinSamplerEnum(const FGpuSampler* p) { return FGpuBuiltinSampler(uintptr(p) >> 1); }
-
 public:
-	FGpuShaderConstants m_ShaderConstants[F_GPU_MAX_CONSTANT_BINDINGS];
-	FGpuTexture* m_pTextures[F_GPU_MAX_TEXTURE_BINDINGS];
-	FGpuSampler* m_pSamplers[F_GPU_MAX_TEXTURE_BINDINGS];
-	FGpuBuffer* m_pStorageBuffers[F_GPU_MAX_STORAGE_BINDINGS];
-	FStringHash m_Shader;
 	uint64 m_ScissorRect			: 56;			// 14 bits per component
 	uint64 m_StencilTestBack		: 20;			// Test  | (Ref<<4) | (Mask<<12)
 	uint64 m_StencilTestFront		: 20;			// Test  | (Ref<<4) | (Mask<<12)
@@ -100,7 +116,6 @@ public:
 	uint64 m_DepthOffset			: 16;			// Units | (Factor<<8)
 	uint64 m_StencilMask			: 8;
 	uint64 m_VertexAttribUsageMask	: 8;
-	uint64 m_ShaderCombination		: 8;
 	uint64 m_Flags					: 8;
 	uint64 m_BlendMode				: 4;
 	uint64 m_ZTest					: 3;
@@ -109,4 +124,27 @@ public:
 	uint64 m_bWriteZ				: 1;
 	uint64 m_bWriteColor			: 1;
 	uint64 m_bStencil				: 1;
+};
+
+// ----------------------------------------------------------------
+// Class:		FGpuComputeAttrib
+// Description:	Compute shader resource attribute state
+// ----------------------------------------------------------------
+class FGpuComputeAttrib : public FGpuBaseAttrib
+{
+public:
+	FGpuComputeAttrib() { SetDefault(); }
+	~FGpuComputeAttrib() = default;
+
+	// Set default values
+	void SetDefault();
+	// Set read-write storage buffer at specified binding slot
+	void SetStorageBufferRW(int iBinding, FGpuBuffer* pBuffer);
+	// Set read-write 2D storage texture and mip level at specified binding slot
+	void SetStorageTextureRW(int iBinding, FGpuTexture* pTexture, int MipLevel = 0);
+
+public:
+	FGpuBuffer* m_pStorageBuffersRW[F_GPU_MAX_STORAGE_BINDINGS];
+	FGpuTexture* m_pStorageTexturesRW[F_GPU_MAX_TEXTURE_BINDINGS];
+	uint8 m_aStorageTextureRWMipLevels[F_GPU_MAX_TEXTURE_BINDINGS];
 };

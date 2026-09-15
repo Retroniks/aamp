@@ -14,7 +14,7 @@
 // Function:	GetStateKey
 // Description:	Pack render state into bits 0-29 of a uint32
 // ----------------------------------------------------------------
-uint32 FGpuPipelineUtil::GetStateKey(const FGpuAttrib& Attrib)
+uint32 FGpuPipelineUtil::GetStateKey(const FGpuGraphicsAttrib& Attrib)
 {
 	uint32 Key = 0;
 	Key |= uint32(Attrib.m_BlendMode) << 0;					// 4 bits
@@ -52,7 +52,7 @@ uint32 FGpuPipelineUtil::GetStateKey(const FGpuPipelineDesc& Desc)
 // Function:	GetStencilKey
 // Description:	Pack the stencil pipeline state into a uint32
 // ----------------------------------------------------------------
-uint32 FGpuPipelineUtil::GetStencilKey(const FGpuAttrib& Attrib)
+uint32 FGpuPipelineUtil::GetStencilKey(const FGpuGraphicsAttrib& Attrib)
 {
 	if (!Attrib.m_bStencil)
 		return 0;

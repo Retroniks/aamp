@@ -21,6 +21,16 @@ FGpuTexture_Vulkan::FGpuTexture_Vulkan(FGpuContext_Vulkan* pContext, const FGpuT
 {
 	const int Depth = m_Type == F_GPU_TEXTURE_3D ? int(m_Depth) : 1;
 	const int nMipLevels = HasMipmaps() ? GetNumMipLevels(m_Width, m_Height, Depth) : 1;
+	if (IsStorageRW())
+	{
+		VkFormatProperties FormatProperties{};
+		vkGetPhysicalDeviceFormatProperties(pContext->GetPhysicalDevice(), m_VulkanFormat, &FormatProperties);
+		if (!(FormatProperties.optimalTilingFeatures & VK_FORMAT_FEATURE_STORAGE_IMAGE_BIT))
+		{
+			FLog::Error("[VulkanDrv] Texture format does not support storage images");
+			return;
+		}
+	}
 
 	// Determine usage flags
 	VkImageUsageFlags UsageFlags = VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT;
@@ -32,6 +42,8 @@ FGpuTexture_Vulkan::FGpuTexture_Vulkan(FGpuContext_Vulkan* pContext, const FGpuT
 	{
 		UsageFlags |= VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
 		UsageFlags |= VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
+		if (IsStorageRW())
+			UsageFlags |= VK_IMAGE_USAGE_STORAGE_BIT;
 	}
 
 	// Determine layer count
@@ -93,6 +105,22 @@ FGpuTexture_Vulkan::FGpuTexture_Vulkan(FGpuContext_Vulkan* pContext, const FGpuT
 		return;
 	}
 
+	if (IsStorageRW())
+	{
+		ImageViewInfo.viewType = VK_IMAGE_VIEW_TYPE_2D;
+		ImageViewInfo.subresourceRange.levelCount = 1;
+		ImageViewInfo.subresourceRange.layerCount = 1;
+		for (int iMip = 0; iMip < nMipLevels; iMip++)
+		{
+			ImageViewInfo.subresourceRange.baseMipLevel = iMip;
+			if (vkCreateImageView(m_Device, &ImageViewInfo, nullptr, &m_aStorageImageViews[iMip]) != VK_SUCCESS)
+			{
+				FLog::Error("[VulkanDrv] Storage image view creation failed");
+				return;
+			}
+		}
+	}
+
 	// Stage all provided mip levels for upload
 	const int BytesPerPixel = GetFormatBytesPerPixel(m_Format);
 	for (int iMip = 0; iMip < nMipLevels; iMip++)
@@ -143,6 +171,15 @@ FGpuTexture_Vulkan::~FGpuTexture_Vulkan()
 		}
 	}
 
+	for (int iMip = 0; iMip < F_GPU_MAX_MIP_LEVELS; iMip++)
+	{
+		if (m_aStorageImageViews[iMip] != VK_NULL_HANDLE)
+		{
+			vkDestroyImageView(m_Device, m_aStorageImageViews[iMip], nullptr);
+			m_aStorageImageViews[iMip] = VK_NULL_HANDLE;
+		}
+	}
+
 	if (m_ImageView != VK_NULL_HANDLE)
 	{
 		vkDestroyImageView(m_Device, m_ImageView, nullptr);
@@ -165,6 +202,20 @@ FGpuTexture_Vulkan::~FGpuTexture_Vulkan()
 void FGpuTexture_Vulkan::Release()
 {
 	m_pContext->Delete(this);
+}
+
+// ----------------------------------------------------------------
+// Function:	IsValid
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FGpuTexture_Vulkan::IsValid() const
+{
+	if (m_Image == VK_NULL_HANDLE || m_ImageView == VK_NULL_HANDLE)
+		return false;
+	if (IsStorageRW() && m_aStorageImageViews[GetNumMipLevels() - 1] == VK_NULL_HANDLE)
+		return false;
+
+	return true;
 }
 
 // ----------------------------------------------------------------

@@ -15,6 +15,7 @@
 #include "gpu_opengl_shaderregistry.h"
 
 class FGpuBuffer;
+class FGpuBaseAttrib;
 class FGpuSampler;
 class FGpuTexture;
 class FGpuGeometry;
@@ -88,20 +89,20 @@ private:
 	void Clear(int ClearFlags);
 	void SetViewport(const ivec2& Position, const ivec2& Dimensions);
 	void SetFramebuffer(FGpuFramebuffer* pFramebuffer, int ColorAttachmentMipLevel, int ColorAttachmentLayer);
-	void ApplyAttrib(const FGpuGeometry*, const FGpuAttrib*, bool bForce);
+	void ApplyAttrib(const FGpuGeometry*, const FGpuGraphicsAttrib*, bool bForce);
 	void RenderGeometry(const FGpuCommand_Geometry*);
 	void RealizeTexture(FGpuTexture_OpenGL*);
 	void RealizeFramebuffer(FGpuFramebuffer*);
 	void PollCompletedSyncs();
 	void FlushDeleteQueue();
-	FGpuSampler_OpenGL* GetResolvedSampler(const FGpuAttrib* pAttrib, int iBinding);
+	FGpuSampler_OpenGL* GetResolvedSampler(const FGpuBaseAttrib* pAttrib, int iBinding);
 
 protected:
 	FGpuInfo m_Info;
 	FGpuCapabilities m_Capabilities;
 	FGpuTransforms m_Transforms;
 	FGpuContextStats m_Stat;
-	FGpuAttrib m_CachedState;
+	FGpuGraphicsAttrib m_CachedState;
 	FGpuFramebuffer* m_pFramebuffer = nullptr;
 
 	FSharedPtr<FGpuShaderRegistry_OpenGL> m_ShaderRegistry;

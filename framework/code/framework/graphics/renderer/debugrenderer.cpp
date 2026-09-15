@@ -44,7 +44,7 @@ void FDebugRenderer::LWireArray::Submit(FRenderContext* pRC, int iPass, bool bZT
 
 	FGpuBuffer* pIB = pRC->AllocBuffer(F_GPU_BUFFER_USAGE_INDEX, nIBBytes, pIBData);
 	FGpuBuffer* pVB = pRC->AllocBuffer(F_GPU_BUFFER_USAGE_VERTEX, nVBBytes, pVBData);
-	FGpuAttrib* pAttrib = pRC->AllocAttrib();
+	FGpuGraphicsAttrib* pAttrib = pRC->AllocGraphicsAttrib();
 	FGpuGeometry* pGeometry = pRC->AllocGeometry();
 
 	pGeometry->Create(F_GPU_PRIMITIVE_LINE_LIST, pVB, pIB, false, sizeof(LWireVertex), 0, nIndices);
@@ -118,7 +118,7 @@ void FDebugRenderer::LGeometryArray::Submit(FRenderContext* pRC, int iPass, bool
 		pCBData->m_ProjectionTransform = pRC->GetViewProjectionTransform() * Entry.m_Transform;
 		pCBData->m_Color = Entry.m_Color;
 
-		FGpuAttrib* pAttrib = pRC->AllocAttrib();
+		FGpuGraphicsAttrib* pAttrib = pRC->AllocGraphicsAttrib();
 
 		pAttrib->SetFaceCull(F_GPU_CULL_NONE);
 		pAttrib->SetBlendMode(F_GPU_BLENDMODE_ALPHABLEND);

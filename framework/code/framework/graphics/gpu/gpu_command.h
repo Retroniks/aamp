@@ -9,7 +9,8 @@
 #include <framework/base/types/color.h>
 #include "gpu_types.h"
 
-class FGpuAttrib;
+class FGpuGraphicsAttrib;
+class FGpuComputeAttrib;
 class FGpuBuffer;
 class FGpuGeometry;
 class FGpuFramebuffer;
@@ -40,19 +41,19 @@ enum FGpuCommandType : uint8
 class FGpuCommand
 {
 public:
-	FGpuCommand() : m_pAttrib(nullptr), m_Viewport(0), m_Priority(0) { }
+	FGpuCommand() : m_pGraphicsAttrib(nullptr), m_Viewport(0), m_Priority(0) { }
 
 	// Set command priority where lower means earlier execution
 	void SetPriority(int32 Priority) { m_Priority = Priority; }
 	// Set attributes
-	void SetAttrib(const FGpuAttrib* pAttrib) { m_pAttrib = pAttrib; }
+	void SetGraphicsAttrib(const FGpuGraphicsAttrib* pAttrib) { m_pGraphicsAttrib = pAttrib; }
 	// Set the viewport
 	void SetViewport(uint16 X, uint16 Y, uint16 W, uint16 H) { m_ViewportX = X; m_ViewportY = Y; m_ViewportW = W; m_ViewportH = H; }
 	// Clear viewport
 	void ClearViewport() { m_Viewport = 0; }
 
 	// Attributes, can be null
-	const FGpuAttrib* m_pAttrib;
+	const FGpuGraphicsAttrib* m_pGraphicsAttrib;
 	// Packed viewport
 	union
 	{
@@ -249,16 +250,12 @@ class FGpuCommand_DispatchCompute : public FGpuCommand
 public:
 	FGpuCommand_DispatchCompute() { m_Type = F_GPU_COMMAND_DISPATCH_COMPUTE; }
 
-	// Post-dispatch memory barrier flags
-	uint32 m_BarrierFlags = F_GPU_BARRIER_ALL;
-	// Read-write storage buffers
-	FGpuBuffer* m_pStorageBuffers[F_GPU_MAX_STORAGE_BINDINGS] = {};
-	// Read-write storage textures
-	FGpuTexture* m_pStorageTextures[F_GPU_MAX_TEXTURE_BINDINGS] = {};
-	// Layer for each storage texture
-	uint8 m_aStorageTextureLayers[F_GPU_MAX_TEXTURE_BINDINGS] = {};
+	// Compute attributes
+	const FGpuComputeAttrib* m_pComputeAttrib = nullptr;
 	// If non-null, dispatch arguments are read from this buffer instead of m_GroupCount
 	FGpuBuffer* m_pIndirectBuffer = nullptr;
+	// Post-dispatch memory barrier flags
+	uint32 m_BarrierFlags = F_GPU_BARRIER_NONE;
 	// Byte offset into the indirect buffer
 	uint32 m_IndirectOffset = 0;
 	// Number of work groups to dispatch in X dimension

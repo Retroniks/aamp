@@ -39,15 +39,17 @@ static bool GetNativeShaderFormats(const FGpuShaderSource& Source, const FArray<
 }
 
 // ----------------------------------------------------------------
-// Function:	HasGraphicsStorageBuffers
-// Description:	N/A
+// Function:	HasRemappedStorageBuffers
+// Description:	Returns true when SDL needs storage buffer bindings remapped
 // ----------------------------------------------------------------
-static bool HasGraphicsStorageBuffers(const FGpuShaderBinary& NativeBinary)
+static bool HasRemappedStorageBuffers(const FGpuShaderBinary& NativeBinary)
 {
 	for (int Combination = 0; Combination < NativeBinary.GetNumCombinations(); Combination++)
 	{
 		const FGpuShaderIR& NativeIR = NativeBinary.GetIR(FGpuShaderFormat::SPIR_V, Combination);
-		if (NativeIR.GetStageReflection(FGpuShaderStage::VERTEX).m_nStorageBuffers > 0 || NativeIR.GetStageReflection(FGpuShaderStage::FRAGMENT).m_nStorageBuffers > 0)
+		if (NativeIR.GetStageReflection(FGpuShaderStage::VERTEX).m_nReadOnlyStorageBuffers > 0 ||
+			NativeIR.GetStageReflection(FGpuShaderStage::FRAGMENT).m_nReadOnlyStorageBuffers > 0 ||
+			NativeIR.GetStageReflection(FGpuShaderStage::COMPUTE).m_nReadOnlyStorageBuffers > 0)
 			return true;
 	}
 
@@ -185,7 +187,7 @@ bool FGpuShaderCompiler::CompileSource(const FGpuShaderSource& Source, const FAr
 	if (!CompileNativeFormats(Source, NativeFormats, NativeBinary))
 		return false;
 
-	if (!bRequestSPIR_V_SDL || (!HasGraphicsStorageBuffers(NativeBinary) && !HasSparseUniformBuffers(NativeBinary) && !HasSparseSamplers(NativeBinary)))
+	if (!bRequestSPIR_V_SDL || (!HasRemappedStorageBuffers(NativeBinary) && !HasSparseUniformBuffers(NativeBinary) && !HasSparseSamplers(NativeBinary)))
 	{
 		rBinary = FMove(NativeBinary);
 		return true;

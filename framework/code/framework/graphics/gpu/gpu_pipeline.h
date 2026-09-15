@@ -11,7 +11,7 @@
 
 class FReader;
 class FWriter;
-class FGpuAttrib;
+class FGpuGraphicsAttrib;
 
 // ----------------------------------------------------------------
 // Struct:		FGpuPipelineDesc
@@ -20,7 +20,7 @@ class FGpuAttrib;
 struct FGpuPipelineDesc
 {
 	FGpuPipelineDesc() = default;
-	FGpuPipelineDesc(const FGpuAttrib& Attrib, const FGpuGeometry& Geometry, const int* pColorFormats, int nColorFormats, int DepthFormat);
+	FGpuPipelineDesc(const FGpuGraphicsAttrib& Attrib, const FGpuGeometry& Geometry, const int* pColorFormats, int nColorFormats, int DepthFormat);
 
 	// Deserialize
 	friend FReader& operator >> (FReader&, FGpuPipelineDesc&);

@@ -195,7 +195,7 @@ void FCanvas::PaintTextureStretched(const FCanvasRect& Rect, const FCanvasRect& 
 // Function:	PaintCustom
 // Description:	N/A
 // ----------------------------------------------------------------
-void FCanvas::PaintCustom(const FCanvasRect& Rect, const FCanvasRect& RectUV, const FGpuAttrib* pAttrib, const FColor32& Color)
+void FCanvas::PaintCustom(const FCanvasRect& Rect, const FCanvasRect& RectUV, const FGpuGraphicsAttrib* pAttrib, const FColor32& Color)
 {
 	LBatch* pBatch = AllocBatch(pAttrib, Color);
 	if (pBatch)
@@ -397,7 +397,7 @@ void FCanvas::RenderBatch(FRenderContext* pRC, int iPass, LBatch* pBatch, FGpuBu
 		return;
 
 	// Allocate attribute object
-	FGpuAttrib* pAttrib = pRC->AllocAttrib(BatchType == BATCHTYPE_CUSTOM ? pBatch->m_pCustomAttrib : nullptr);
+	FGpuGraphicsAttrib* pAttrib = pRC->AllocGraphicsAttrib(BatchType == BATCHTYPE_CUSTOM ? pBatch->m_pCustomAttrib : nullptr);
 	pAttrib->SetZTest(F_GPU_TEST_ALWAYS);
 	pAttrib->SetZWrite(false);
 	pAttrib->SetFaceCull(F_GPU_CULL_NONE);
@@ -482,7 +482,7 @@ void FCanvas::RenderBatch(FRenderContext* pRC, int iPass, LBatch* pBatch, FGpuBu
 // Function:	AllocBatch
 // Description:	N/A
 // ----------------------------------------------------------------
-FCanvas::LBatch* FCanvas::AllocBatch(const FGpuAttrib* pCustomAttrib, const FColor32& Color)
+FCanvas::LBatch* FCanvas::AllocBatch(const FGpuGraphicsAttrib* pCustomAttrib, const FColor32& Color)
 {
 	const FCanvasRect& Viewport = GetViewport();
 

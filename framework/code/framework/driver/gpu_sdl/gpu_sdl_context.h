@@ -15,6 +15,7 @@
 #include "gpu_sdl_pipeline.h"
 
 class FGpuBuffer;
+class FGpuBaseAttrib;
 class FGpuSampler;
 class FGpuTexture;
 class FGpuSampler_SDL;
@@ -91,7 +92,7 @@ private:
 	void RenderGeometry(SDL_GPURenderPass*, SDL_GPUCommandBuffer*, const FGpuCommand_Geometry*);
 	void PollCompletedSubmissions();
 	void FlushDeleteQueue();
-	FGpuSampler_SDL* GetResolvedSampler(const FGpuAttrib* pAttrib, int iBinding);
+	FGpuSampler_SDL* GetResolvedSampler(const FGpuBaseAttrib* pAttrib, int iBinding);
 
 private:
 	SDL_Window* m_pSDLWindow = nullptr;

@@ -87,6 +87,112 @@ static VKAPI_ATTR VkBool32 VKAPI_CALL DebugMessengerCallback(VkDebugUtilsMessage
 	return VK_FALSE;
 }
 
+// ----------------------------------------------------------------
+// Function:	InsertMemoryBarrier
+// Description:	Translate framework barrier flags to a Vulkan synchronization2 memory barrier
+// ----------------------------------------------------------------
+static void InsertMemoryBarrier(VkCommandBuffer CommandBuffer, uint32 BarrierFlags, VkPipelineStageFlags2 SourceStages, VkAccessFlags2 SourceAccess)
+{
+	if (BarrierFlags == F_GPU_BARRIER_NONE)
+		return;
+
+	VkPipelineStageFlags2 DestinationStages = VK_PIPELINE_STAGE_2_NONE;
+	VkAccessFlags2 DestinationAccess = VK_ACCESS_2_NONE;
+	const VkPipelineStageFlags2 ShaderStages = VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT | VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT | VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT;
+	if (BarrierFlags & F_GPU_BARRIER_STORAGE)
+	{
+		DestinationStages |= ShaderStages;
+		DestinationAccess |= VK_ACCESS_2_SHADER_STORAGE_READ_BIT | VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT;
+	}
+	if (BarrierFlags & F_GPU_BARRIER_SAMPLED_IMAGE)
+	{
+		DestinationStages |= ShaderStages;
+		DestinationAccess |= VK_ACCESS_2_SHADER_SAMPLED_READ_BIT;
+	}
+	if (BarrierFlags & F_GPU_BARRIER_STORAGE_IMAGE)
+	{
+		DestinationStages |= ShaderStages;
+		DestinationAccess |= VK_ACCESS_2_SHADER_STORAGE_READ_BIT | VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT;
+	}
+	if (BarrierFlags & F_GPU_BARRIER_UNIFORM)
+	{
+		DestinationStages |= ShaderStages;
+		DestinationAccess |= VK_ACCESS_2_UNIFORM_READ_BIT;
+	}
+	if (BarrierFlags & F_GPU_BARRIER_INDIRECT)
+	{
+		DestinationStages |= VK_PIPELINE_STAGE_2_DRAW_INDIRECT_BIT;
+		DestinationAccess |= VK_ACCESS_2_INDIRECT_COMMAND_READ_BIT;
+	}
+	if (BarrierFlags & F_GPU_BARRIER_FRAMEBUFFER)
+	{
+		DestinationStages |= VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT | VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT;
+		DestinationAccess |= VK_ACCESS_2_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_READ_BIT | VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
+	}
+
+	if (DestinationStages == VK_PIPELINE_STAGE_2_NONE)
+		return;
+
+	VkMemoryBarrier2 Barrier{};
+	Barrier.sType = VK_STRUCTURE_TYPE_MEMORY_BARRIER_2;
+	Barrier.srcStageMask = SourceStages;
+	Barrier.srcAccessMask = SourceAccess;
+	Barrier.dstStageMask = DestinationStages;
+	Barrier.dstAccessMask = DestinationAccess;
+
+	VkDependencyInfo DependencyInfo{};
+	DependencyInfo.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
+	DependencyInfo.memoryBarrierCount = 1;
+	DependencyInfo.pMemoryBarriers = &Barrier;
+	vkCmdPipelineBarrier2(CommandBuffer, &DependencyInfo);
+}
+
+// ----------------------------------------------------------------
+// Function:	CollectGeometryBarrierFlags
+// Description:	Collect pre-draw barriers from a command range and nested chains
+// ----------------------------------------------------------------
+static uint32 CollectGeometryBarrierFlags(const FGpuCommand* const* ppCommands, int nCommands)
+{
+	uint32 BarrierFlags = F_GPU_BARRIER_NONE;
+	for (int iCommand = 0; iCommand < nCommands; iCommand++)
+	{
+		const FGpuCommand* pCommand = ppCommands[iCommand];
+		if (pCommand->m_Type == F_GPU_COMMAND_RENDER_GEOMETRY)
+			BarrierFlags |= static_cast<const FGpuCommand_Geometry*>(pCommand)->m_BarrierFlags;
+		else if (pCommand->m_Type == F_GPU_COMMAND_CHAIN)
+		{
+			const FGpuCommand_Chain* pChain = static_cast<const FGpuCommand_Chain*>(pCommand);
+			BarrierFlags |= CollectGeometryBarrierFlags(pChain->m_ppCommands, pChain->m_nCommands);
+		}
+	}
+
+	return BarrierFlags;
+}
+
+// ----------------------------------------------------------------
+// Function:	CollectRenderBarrierFlags
+// Description:	Collect pre-draw barriers until the matching end-render command
+// ----------------------------------------------------------------
+static uint32 CollectRenderBarrierFlags(const FGpuCommand* const* ppCommands, int nCommands, int iBeginRender)
+{
+	uint32 BarrierFlags = F_GPU_BARRIER_NONE;
+	for (int iCommand = iBeginRender + 1; iCommand < nCommands; iCommand++)
+	{
+		const FGpuCommand* pCommand = ppCommands[iCommand];
+		if (pCommand->m_Type == F_GPU_COMMAND_END_RENDER || pCommand->m_Type == F_GPU_COMMAND_BEGIN_RENDER)
+			break;
+		if (pCommand->m_Type == F_GPU_COMMAND_RENDER_GEOMETRY)
+			BarrierFlags |= static_cast<const FGpuCommand_Geometry*>(pCommand)->m_BarrierFlags;
+		else if (pCommand->m_Type == F_GPU_COMMAND_CHAIN)
+		{
+			const FGpuCommand_Chain* pChain = static_cast<const FGpuCommand_Chain*>(pCommand);
+			BarrierFlags |= CollectGeometryBarrierFlags(pChain->m_ppCommands, pChain->m_nCommands);
+		}
+	}
+
+	return BarrierFlags;
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
@@ -655,18 +761,20 @@ bool FGpuContext_Vulkan::CreateFrameData()
 		rFrameData.m_pUniformData = static_cast<uint8*>(rFrameData.m_UniformAllocation.m_pMappedData);
 
 		// Descriptor pool
-		VkDescriptorPoolSize aPoolSizes[3]{};
+		VkDescriptorPoolSize aPoolSizes[4]{};
 		aPoolSizes[0].type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
 		aPoolSizes[0].descriptorCount = F_VULKAN_DESCRIPTOR_POOL_MAX_COMBINED_IMAGE_SAMPLERS;
 		aPoolSizes[1].type = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
 		aPoolSizes[1].descriptorCount = F_VULKAN_DESCRIPTOR_POOL_MAX_UNIFORM_BUFFERS;
 		aPoolSizes[2].type = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
 		aPoolSizes[2].descriptorCount = F_VULKAN_DESCRIPTOR_POOL_MAX_STORAGE_BUFFERS;
+		aPoolSizes[3].type = VK_DESCRIPTOR_TYPE_STORAGE_IMAGE;
+		aPoolSizes[3].descriptorCount = F_VULKAN_DESCRIPTOR_POOL_MAX_STORAGE_IMAGES;
 
 		VkDescriptorPoolCreateInfo DescriptorPoolInfo{};
 		DescriptorPoolInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
 		DescriptorPoolInfo.maxSets = F_VULKAN_DESCRIPTOR_POOL_MAX_SETS;
-		DescriptorPoolInfo.poolSizeCount = 3;
+		DescriptorPoolInfo.poolSizeCount = 4;
 		DescriptorPoolInfo.pPoolSizes = aPoolSizes;
 
 		if (vkCreateDescriptorPool(m_Device, &DescriptorPoolInfo, nullptr, &rFrameData.m_DescriptorPool) != VK_SUCCESS)
@@ -1050,10 +1158,23 @@ void FGpuContext_Vulkan::TransitionImageLayout(VkCommandBuffer CommandBuffer, FG
 		Barrier.subresourceRange.levelCount = VK_REMAINING_MIP_LEVELS;
 		Barrier.subresourceRange.baseArrayLayer = 0;
 		Barrier.subresourceRange.layerCount = VK_REMAINING_ARRAY_LAYERS;
-		Barrier.srcStageMask = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
-		Barrier.srcAccessMask = VK_ACCESS_2_MEMORY_READ_BIT | VK_ACCESS_2_MEMORY_WRITE_BIT;
-		Barrier.dstStageMask = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
-		Barrier.dstAccessMask = VK_ACCESS_2_MEMORY_READ_BIT | VK_ACCESS_2_MEMORY_WRITE_BIT;
+		Barrier.srcStageMask = CurrentLayout == VK_IMAGE_LAYOUT_UNDEFINED ? VK_PIPELINE_STAGE_2_NONE : VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
+		Barrier.srcAccessMask = CurrentLayout == VK_IMAGE_LAYOUT_UNDEFINED ? VK_ACCESS_2_NONE : VK_ACCESS_2_MEMORY_READ_BIT | VK_ACCESS_2_MEMORY_WRITE_BIT;
+		if (TargetLayout == VK_IMAGE_LAYOUT_GENERAL)
+		{
+			Barrier.dstStageMask = VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT;
+			Barrier.dstAccessMask = VK_ACCESS_2_SHADER_STORAGE_READ_BIT | VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT;
+		}
+		else if (TargetLayout == VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL)
+		{
+			Barrier.dstStageMask = VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT | VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT | VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT;
+			Barrier.dstAccessMask = VK_ACCESS_2_SHADER_SAMPLED_READ_BIT;
+		}
+		else
+		{
+			Barrier.dstStageMask = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
+			Barrier.dstAccessMask = VK_ACCESS_2_MEMORY_READ_BIT | VK_ACCESS_2_MEMORY_WRITE_BIT;
+		}
 
 		VkDependencyInfo DependencyInfo{};
 		DependencyInfo.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
@@ -1104,6 +1225,8 @@ void FGpuContext_Vulkan::DispatchCommands(VkCommandBuffer CommandBuffer, const F
 				const FGpuCommand_BeginRender* pCommandData = static_cast<const FGpuCommand_BeginRender*>(pCommand);
 				const FGpuFramebuffer* pFramebuffer = pCommandData->m_pFramebuffer;
 				const auto ClearFlags = pCommandData->m_ClearFlags;
+				const uint32 BarrierFlags = pCommandData->m_BarrierFlags | CollectRenderBarrierFlags(ppCommands, nCommands, iCommand);
+				InsertMemoryBarrier(CommandBuffer, BarrierFlags, VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT, VK_ACCESS_2_MEMORY_WRITE_BIT);
 
 				VkRenderingAttachmentInfo aColorAttachmentInfos[F_GPU_MAX_COLOR_ATTACHMENTS]{};
 				VkRenderingAttachmentInfo DepthAttachmentInfo{};
@@ -1382,7 +1505,7 @@ void FGpuContext_Vulkan::DispatchCommands(VkCommandBuffer CommandBuffer, const F
 				F_ASSERT_MSG(m_BeginRenderCount == 0, "DISPATCH_COMPUTE issued inside a render pass");
 
 				const FGpuCommand_DispatchCompute* pCommandData = static_cast<const FGpuCommand_DispatchCompute*>(pCommand);
-				const FGpuAttrib* pComputeAttrib = pCommandData->m_pAttrib;
+				const FGpuComputeAttrib* pComputeAttrib = pCommandData->m_pComputeAttrib;
 				F_ASSERT(pComputeAttrib != nullptr);
 
 				const VkPipeline ComputePipeline = m_ComputePipelineCache.GetOrCreate(pComputeAttrib->m_Shader.GetHash(), pComputeAttrib->m_ShaderCombination, *m_ShaderRegistry);
@@ -1393,21 +1516,23 @@ void FGpuContext_Vulkan::DispatchCommands(VkCommandBuffer CommandBuffer, const F
 
 				const VkPipelineLayout ComputeLayout = m_PipelineCache.GetComputePipelineLayout();
 
-				// Allocate 3 descriptor sets from the frame local pool
-				const VkDescriptorSetLayout aComputeLayouts[3] =
+				// Allocate 5 descriptor sets from the frame local pool
+				const VkDescriptorSetLayout aComputeLayouts[5] =
 				{
 					m_PipelineCache.GetSamplerSetLayout(),
 					m_PipelineCache.GetStorageSetLayout(),
 					m_PipelineCache.GetUBOSetLayout(),
+					m_PipelineCache.GetStorageSetLayout(),
+					m_PipelineCache.GetStorageImageSetLayout(),
 				};
 
 				VkDescriptorSetAllocateInfo ComputeSetAllocInfo{};
 				ComputeSetAllocInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
 				ComputeSetAllocInfo.descriptorPool = rFrameData.m_DescriptorPool;
-				ComputeSetAllocInfo.descriptorSetCount = 3;
+				ComputeSetAllocInfo.descriptorSetCount = 5;
 				ComputeSetAllocInfo.pSetLayouts = aComputeLayouts;
 
-				VkDescriptorSet aComputeSets[3]{};
+				VkDescriptorSet aComputeSets[5]{};
 				if (vkAllocateDescriptorSets(m_Device, &ComputeSetAllocInfo, aComputeSets) != VK_SUCCESS)
 					break;
 
@@ -1441,7 +1566,7 @@ void FGpuContext_Vulkan::DispatchCommands(VkCommandBuffer CommandBuffer, const F
 						vkUpdateDescriptorSets(m_Device, nWrites, aWrites, 0, nullptr);
 				}
 
-				// Set 1: storage buffers
+				// Set 1: read-write storage buffers
 				{
 					VkWriteDescriptorSet aWrites[F_GPU_MAX_STORAGE_BINDINGS]{};
 					VkDescriptorBufferInfo aBufferInfos[F_GPU_MAX_STORAGE_BINDINGS]{};
@@ -1449,15 +1574,16 @@ void FGpuContext_Vulkan::DispatchCommands(VkCommandBuffer CommandBuffer, const F
 
 					for (int iBuffer = 0; iBuffer < F_GPU_MAX_STORAGE_BINDINGS; iBuffer++)
 					{
-						FGpuBuffer* pBuffer = pCommandData->m_pStorageBuffers[iBuffer];
+						FGpuBuffer* pBuffer = pComputeAttrib->m_pStorageBuffersRW[iBuffer];
 						if (pBuffer == nullptr)
 							continue;
 
-						FGpuBuffer_Vulkan* pBufferVulkan = FGpuBuffer_Vulkan::Get(pBuffer);
+						size_t BufferOffset = 0;
+						FGpuBuffer_Vulkan* pBufferVulkan = FGpuBuffer_Vulkan::Get(pBuffer, BufferOffset);
 
 						aBufferInfos[nWrites].buffer = pBufferVulkan->GetBuffer();
-						aBufferInfos[nWrites].offset = 0;
-						aBufferInfos[nWrites].range = VK_WHOLE_SIZE;
+						aBufferInfos[nWrites].offset = BufferOffset;
+						aBufferInfos[nWrites].range = pBuffer->GetSize();
 
 						aWrites[nWrites].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
 						aWrites[nWrites].dstSet = aComputeSets[1];
@@ -1506,8 +1632,69 @@ void FGpuContext_Vulkan::DispatchCommands(VkCommandBuffer CommandBuffer, const F
 						vkUpdateDescriptorSets(m_Device, nWrites, aWrites, 0, nullptr);
 				}
 
-				// Bind all 3 compute descriptor sets
-				vkCmdBindDescriptorSets(CommandBuffer, VK_PIPELINE_BIND_POINT_COMPUTE, ComputeLayout, 0, 3, aComputeSets, 0, nullptr);
+				// Set 3: read-only storage buffers
+				{
+					VkWriteDescriptorSet aWrites[F_GPU_MAX_STORAGE_BINDINGS]{};
+					VkDescriptorBufferInfo aBufferInfos[F_GPU_MAX_STORAGE_BINDINGS]{};
+					int nWrites = 0;
+
+					for (int iBuffer = 0; iBuffer < F_GPU_MAX_STORAGE_BINDINGS; iBuffer++)
+					{
+						FGpuBuffer* pBuffer = pComputeAttrib->m_pStorageBuffers[iBuffer];
+						if (pBuffer == nullptr)
+							continue;
+
+						size_t BufferOffset = 0;
+						FGpuBuffer_Vulkan* pBufferVulkan = FGpuBuffer_Vulkan::Get(pBuffer, BufferOffset);
+
+						aBufferInfos[nWrites].buffer = pBufferVulkan->GetBuffer();
+						aBufferInfos[nWrites].offset = BufferOffset;
+						aBufferInfos[nWrites].range = VK_WHOLE_SIZE;
+
+						aWrites[nWrites].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+						aWrites[nWrites].dstSet = aComputeSets[3];
+						aWrites[nWrites].dstBinding = iBuffer;
+						aWrites[nWrites].descriptorCount = 1;
+						aWrites[nWrites].descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
+						aWrites[nWrites].pBufferInfo = &aBufferInfos[nWrites];
+						nWrites++;
+					}
+
+					if (nWrites > 0)
+						vkUpdateDescriptorSets(m_Device, nWrites, aWrites, 0, nullptr);
+				}
+
+				// Set 4: read-write storage textures
+				{
+					VkWriteDescriptorSet aWrites[F_GPU_MAX_TEXTURE_BINDINGS]{};
+					VkDescriptorImageInfo aImageInfos[F_GPU_MAX_TEXTURE_BINDINGS]{};
+					int nWrites = 0;
+
+					for (int iTexture = 0; iTexture < F_GPU_MAX_TEXTURE_BINDINGS; iTexture++)
+					{
+						FGpuTexture_Vulkan* pTextureVulkan = FGpuTexture_Vulkan::Get(pComputeAttrib->m_pStorageTexturesRW[iTexture]);
+						if (pTextureVulkan == nullptr)
+							continue;
+
+						TransitionImageLayout(CommandBuffer, pTextureVulkan, VK_IMAGE_LAYOUT_GENERAL);
+						aImageInfos[nWrites].imageLayout = VK_IMAGE_LAYOUT_GENERAL;
+						aImageInfos[nWrites].imageView = pTextureVulkan->GetStorageImageView(pComputeAttrib->m_aStorageTextureRWMipLevels[iTexture]);
+
+						aWrites[nWrites].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+						aWrites[nWrites].dstSet = aComputeSets[4];
+						aWrites[nWrites].dstBinding = iTexture;
+						aWrites[nWrites].descriptorCount = 1;
+						aWrites[nWrites].descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_IMAGE;
+						aWrites[nWrites].pImageInfo = &aImageInfos[nWrites];
+						nWrites++;
+					}
+
+					if (nWrites > 0)
+						vkUpdateDescriptorSets(m_Device, nWrites, aWrites, 0, nullptr);
+				}
+
+				// Bind all 5 compute descriptor sets
+				vkCmdBindDescriptorSets(CommandBuffer, VK_PIPELINE_BIND_POINT_COMPUTE, ComputeLayout, 0, 5, aComputeSets, 0, nullptr);
 
 				// Dispatch
 				if (pCommandData->m_pIndirectBuffer)
@@ -1520,6 +1707,17 @@ void FGpuContext_Vulkan::DispatchCommands(VkCommandBuffer CommandBuffer, const F
 				else
 				{
 					vkCmdDispatch(CommandBuffer, pCommandData->m_GroupCountX, pCommandData->m_GroupCountY, pCommandData->m_GroupCountZ);
+				}
+
+				InsertMemoryBarrier(CommandBuffer, pCommandData->m_BarrierFlags, VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT, VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT);
+				if (pCommandData->m_BarrierFlags & F_GPU_BARRIER_SAMPLED_IMAGE)
+				{
+					for (int iTexture = 0; iTexture < F_GPU_MAX_TEXTURE_BINDINGS; iTexture++)
+					{
+						FGpuTexture_Vulkan* pTextureVulkan = FGpuTexture_Vulkan::Get(pComputeAttrib->m_pStorageTexturesRW[iTexture]);
+						if (pTextureVulkan != nullptr)
+							TransitionImageLayout(CommandBuffer, pTextureVulkan, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+					}
 				}
 				break;
 			}
@@ -1550,15 +1748,15 @@ uint32 FGpuContext_Vulkan::AllocateUniformSlot(uint32 Size)
 // Function:	GetResolvedSampler
 // Description:	Resolve builtin sampler enum or return explicit sampler
 // ----------------------------------------------------------------
-FGpuSampler_Vulkan* FGpuContext_Vulkan::GetResolvedSampler(const FGpuAttrib* pAttrib, int iBinding)
+FGpuSampler_Vulkan* FGpuContext_Vulkan::GetResolvedSampler(const FGpuBaseAttrib* pAttrib, int iBinding)
 {
 	const FGpuSampler* pSampler = pAttrib->m_pSamplers[iBinding];
 	if (pSampler == nullptr)
 		return nullptr;
 
-	if (FGpuAttrib::IsBuiltinSamplerEnum(pSampler))
+	if (FGpuBaseAttrib::IsBuiltinSamplerEnum(pSampler))
 	{
-		const FGpuBuiltinSampler BuiltinSampler = FGpuAttrib::GetBuiltinSamplerEnum(pSampler);
+		const FGpuBuiltinSampler BuiltinSampler = FGpuBaseAttrib::GetBuiltinSamplerEnum(pSampler);
 		pSampler = GetBuiltinSampler(BuiltinSampler);
 	}
 
@@ -1576,7 +1774,7 @@ void FGpuContext_Vulkan::RenderGeometry(VkCommandBuffer CommandBuffer, const FGp
 		return;
 
 	const FGpuGeometry* pGeometry = pCommand->m_pGeometry;
-	const FGpuAttrib* pAttrib = pCommand->m_pAttrib;
+	const FGpuGraphicsAttrib* pAttrib = pCommand->m_pGraphicsAttrib;
 	LFrameData& rFrameData = m_aFrameData[m_FrameIndex];
 
 	// Get shader
@@ -1892,6 +2090,12 @@ FGpuTexture* FGpuContext_Vulkan::CreateTexture(const FGpuTextureDesc& Desc)
 	{
 		for (int iMip = 0; iMip < F_GPU_MAX_MIP_LEVELS; iMip++)
 			delete[] static_cast<const uint8*>(Desc.m_aData[iMip]);
+	}
+
+	if (!pTexture->IsValid())
+	{
+		delete pTexture;
+		return nullptr;
 	}
 
 	if (pTexture->HasPendingUploads())

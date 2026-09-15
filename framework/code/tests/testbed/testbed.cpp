@@ -120,6 +120,8 @@ class FTestApplication : public FApplication, public FWindowCallbacks
 		~LWindowInstance()
 		{
 			m_InstanceDataBuffer.Reset();
+			m_ComputeTexture.Reset();
+			m_IndirectDispatchBuffer.Reset();
 			m_IndirectBuffer.Reset();
 			m_DummyVB.Reset();
 			m_SceneFramebuffer.Reset();
@@ -139,6 +141,8 @@ class FTestApplication : public FApplication, public FWindowCallbacks
 		FUniquePtr<FGpuTexture> m_PlasmaTexture;
 		FUniquePtr<FGpuTexture> m_CubemapTexture;
 		FUniquePtr<FGpuFramebuffer> m_SceneFramebuffer;
+		FUniquePtr<FGpuTexture> m_ComputeTexture;
+		FUniquePtr<FGpuBuffer> m_IndirectDispatchBuffer;
 		FUniquePtr<FGpuBuffer> m_IndirectBuffer;
 		FUniquePtr<FGpuBuffer> m_DummyVB;
 		FUniquePtr<FGpuBuffer> m_InstanceDataBuffer;
@@ -175,6 +179,10 @@ public:
 	{
 		if (const int ReturnCode = LSuperClass::Initialize(nArgs, ppArgs, Options))
 			return ReturnCode;
+
+		m_bComputeTestMode = GetCommandLine().GetSwitch("compute-test");
+		if (m_bComputeTestMode)
+			m_ComputeTestLogger.Reset(new FScopeLogger(&m_ComputeTestErrorLogger));
 
 		FVirtualFileSystem::MountCWD(true);
 
@@ -254,6 +262,15 @@ public:
 				constexpr fp32 Dummy = 0.0f;
 				m_WindowInstances[iWindow].m_IndirectBuffer.Reset(pContext->CreateBuffer(
 					{F_GPU_BUFFER_USAGE_STORAGE_WRITE | F_GPU_BUFFER_USAGE_INDIRECT, F_GPU_USAGE_STATIC, nTriangles * sizeof(FGpuIndirectDrawArgs)}));
+				m_WindowInstances[iWindow].m_IndirectDispatchBuffer.Reset(pContext->CreateBuffer(
+					{F_GPU_BUFFER_USAGE_STORAGE_WRITE | F_GPU_BUFFER_USAGE_INDIRECT, F_GPU_USAGE_STATIC, sizeof(FGpuIndirectDispatchArgs)}));
+
+				FGpuTextureDesc ComputeTextureDesc;
+				ComputeTextureDesc.m_Format = F_GPU_TEXTURE_FORMAT_R32F;
+				ComputeTextureDesc.m_Width = 64;
+				ComputeTextureDesc.m_Height = 64;
+				ComputeTextureDesc.m_Flags = F_GPU_TEXTURE_FLAG_MIPMAPS | F_GPU_TEXTURE_FLAG_STORAGE_RW;
+				m_WindowInstances[iWindow].m_ComputeTexture.Reset(pContext->CreateTexture(ComputeTextureDesc));
 				m_WindowInstances[iWindow].m_DummyVB.Reset(pContext->CreateBuffer(
 					{F_GPU_BUFFER_USAGE_VERTEX, F_GPU_USAGE_STATIC, sizeof(Dummy), &Dummy}));
 
@@ -266,7 +283,7 @@ public:
 					aInstanceData[i].x   = -0.70f + fp32(i % 4) * 0.47f;
 					aInstanceData[i].y   = -0.45f - fp32(i / 4) * 0.12f;
 					aInstanceData[i].hue = fp32(i) / fp32(nInstances);
-					aInstanceData[i].pad = 0.0f;
+					aInstanceData[i].pad = fp32(nInstances);
 				}
 				m_WindowInstances[iWindow].m_InstanceDataBuffer.Reset(pContext->CreateBuffer(
 					{F_GPU_BUFFER_USAGE_STORAGE_READ, F_GPU_USAGE_STATIC, sizeof(aInstanceData), aInstanceData}));
@@ -351,6 +368,7 @@ public:
 		static const FCommandLineSwitchDef aSwitchDefs[] =
 		{
 			{ 0, "stress-create", "Run the CreateXxx multi-thread concurrency stress test then exit", 0 },
+			{ 0, "compute-test", "Run compute and indirect rendering validation then exit", 0 },
 		};
 
 		return rCollector.AddSwitches(aSwitchDefs, F_ARRAY_LENGTH(aSwitchDefs));
@@ -555,6 +573,7 @@ public:
 		// The real GPU object destruction runs later in FGpuContext::Destroy during window teardown
 		// which waits for GPU idle first, so release them before the windows while contexts still exist
 		m_StressResources.ClearAndDeallocate();
+		m_ComputeTestLogger.Reset();
 		m_WindowInstances.ClearAndDeallocate();
 	}
 
@@ -650,7 +669,7 @@ public:
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_NORMAL, 12, 3);
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_TEXCOORD0, 24, 2);
 
-		FGpuAttrib* pAttrib = pRC->AllocAttrib();
+		FGpuGraphicsAttrib* pAttrib = pRC->AllocGraphicsAttrib();
 		pAttrib->SetShader("testbed");
 		pAttrib->SetVertexAttribUsageMask(F_GPU_VATTRIB_BIT_POSITION | F_GPU_VATTRIB_BIT_NORMAL | F_GPU_VATTRIB_BIT_TEXCOORD0);
 		pAttrib->SetShaderConstants(0, pConstants, sizeof(LConstants));
@@ -727,12 +746,18 @@ public:
 		pParams->Time = m_Time;
 		pParams->_Pad[0] = pParams->_Pad[1] = pParams->_Pad[2] = 0.0f;
 
-		FGpuAttrib* pAttrib = pRC->AllocAttrib();
-		pAttrib->SetShader("compute_indirect_gen");
-		pAttrib->SetShaderConstants(0, pParams, sizeof(LParams));
+		FGpuComputeAttrib* pDispatchAttrib = pRC->AllocComputeAttrib();
+		pDispatchAttrib->SetShader("compute_dispatch_gen");
+		pDispatchAttrib->SetStorageBufferRW(0, rInstance.m_IndirectDispatchBuffer.GetPtr());
+		pRC->DispatchCompute(0, pDispatchAttrib, 1, 1, 1, F_GPU_BARRIER_INDIRECT);
 
-		FGpuBuffer* pBufs[] = { rInstance.m_IndirectBuffer.GetPtr() };
-		pRC->DispatchCompute(0, pAttrib, pBufs, 1, 1, 1, 1);
+		FGpuComputeAttrib* pGenerateAttrib = pRC->AllocComputeAttrib();
+		pGenerateAttrib->SetShader("compute_indirect_gen");
+		pGenerateAttrib->SetShaderConstants(0, pParams, sizeof(LParams));
+		pGenerateAttrib->SetStorageBuffer(0, rInstance.m_InstanceDataBuffer.GetPtr());
+		pGenerateAttrib->SetStorageBufferRW(0, rInstance.m_IndirectBuffer.GetPtr());
+		pGenerateAttrib->SetStorageTextureRW(0, rInstance.m_ComputeTexture.GetPtr(), 1);
+		pRC->DispatchComputeIndirect(0, pGenerateAttrib, rInstance.m_IndirectDispatchBuffer.GetPtr(), 0, F_GPU_BARRIER_INDIRECT | F_GPU_BARRIER_SAMPLED_IMAGE);
 	}
 
 	void DrawIndirectTriangles(LWindowInstance& rInstance, FRenderContext* pRC)
@@ -740,13 +765,26 @@ public:
 		FGpuGeometry* pGeometry = pRC->AllocGeometry();
 		pGeometry->Create(F_GPU_PRIMITIVE_TRIANGLE_LIST, rInstance.m_DummyVB, false, 4, 0, 48);
 
-		FGpuAttrib* pAttrib = pRC->AllocAttrib();
+		FGpuGraphicsAttrib* pAttrib = pRC->AllocGraphicsAttrib();
 		pAttrib->SetShader("compute_indirect_tri");
 		pAttrib->SetZTest(F_GPU_TEST_ALWAYS);
 		pAttrib->SetZWrite(false);
 		pAttrib->SetFaceCull(F_GPU_CULL_NONE);
 
-		pRC->RenderGeometryIndirect(0, 5, pAttrib, pGeometry, rInstance.m_IndirectBuffer, 1, 0);
+		pRC->RenderGeometryIndirect(0, 5, pAttrib, pGeometry, rInstance.m_IndirectBuffer, 1, 0, F_GPU_BARRIER_INDIRECT);
+	}
+
+	void RenderComputeTexture(LWindowInstance& rInstance, FRenderContext* pRC)
+	{
+		FGpuGraphicsAttrib* pAttrib = pRC->AllocGraphicsAttrib();
+		pAttrib->SetShader("compute_texture");
+		pAttrib->SetVertexAttribUsageMask(F_GPU_VATTRIB_BIT_POSITION);
+		pAttrib->SetTexture(0, rInstance.m_ComputeTexture, F_GPU_SAMPLER_NEAREST_MIPMAP_CLAMP);
+		pAttrib->SetZTest(F_GPU_TEST_ALWAYS);
+		pAttrib->SetZWrite(false);
+		pAttrib->SetFaceCull(F_GPU_CULL_NONE);
+
+		pRC->RenderGeometry(0, 4, pAttrib, rInstance.m_RenderUtil->GetUnitQuadGeometry(), 0, F_GPU_BARRIER_SAMPLED_IMAGE);
 	}
 
 	// Feature A: draw 25 instances of a small triangle using F_INSTANCE_ID for grid layout
@@ -755,7 +793,7 @@ public:
 		FGpuGeometry* pGeometry = pRC->AllocGeometry();
 		pGeometry->Create(F_GPU_PRIMITIVE_TRIANGLE_LIST, rInstance.m_DummyVB, false, 4, 0, 3);
 
-		FGpuAttrib* pAttrib = pRC->AllocAttrib();
+		FGpuGraphicsAttrib* pAttrib = pRC->AllocGraphicsAttrib();
 		pAttrib->SetShader("instanced_tri");
 		pAttrib->SetZTest(F_GPU_TEST_ALWAYS);
 		pAttrib->SetZWrite(false);
@@ -773,7 +811,7 @@ public:
 		FGpuGeometry* pGeometry = pRC->AllocGeometry();
 		pGeometry->Create(F_GPU_PRIMITIVE_TRIANGLE_LIST, rInstance.m_DummyVB, false, 4, 0, 3);
 
-		FGpuAttrib* pAttrib = pRC->AllocAttrib();
+		FGpuGraphicsAttrib* pAttrib = pRC->AllocGraphicsAttrib();
 		pAttrib->SetShader("ssbo_instance");
 		pAttrib->SetZTest(F_GPU_TEST_ALWAYS);
 		pAttrib->SetZWrite(false);
@@ -787,7 +825,7 @@ public:
 	{
 		FRenderContext* pRC = rInstance.m_RenderContext;
 
-		FGpuAttrib* pAttrib = pRC->AllocAttrib();
+		FGpuGraphicsAttrib* pAttrib = pRC->AllocGraphicsAttrib();
 		pAttrib->SetShader("testbed_blit");
 		pAttrib->SetVertexAttribUsageMask(F_GPU_VATTRIB_BIT_POSITION);
 		pAttrib->SetTexture(0, rInstance.m_SceneFramebuffer->GetColorAttachment(0), F_GPU_SAMPLER_NEAREST_CLAMP);
@@ -888,13 +926,15 @@ public:
 		}
 
 		// Dispatch compute to generate indirect draw arguments
-		if (rInstance.m_IndirectBuffer)
+		if (rInstance.m_IndirectBuffer && rInstance.m_IndirectDispatchBuffer && rInstance.m_ComputeTexture)
 			DispatchIndirectGen(rInstance, pRC);
 
 		// Render scene to offscreen framebuffer with depth buffer
 		pRC->BeginRender(0, rInstance.m_SceneFramebuffer, 0, F_GPU_CLEAR_COLOR | F_GPU_CLEAR_DEPTH, FColorTransfer::ToLinear(FColor32(0x1D344AFFu)));
 		RenderScene(rInstance);
-		if (rInstance.m_IndirectBuffer)
+		if (rInstance.m_ComputeTexture)
+			RenderComputeTexture(rInstance, pRC);
+		if (rInstance.m_IndirectBuffer && rInstance.m_IndirectDispatchBuffer && rInstance.m_ComputeTexture)
 			DrawIndirectTriangles(rInstance, pRC);
 		RenderInstancedTriangles(rInstance, pRC);
 		RenderSSBOInstances(rInstance, pRC);
@@ -907,6 +947,22 @@ public:
 		pRC->EndRender(0);
 
 		pRC->SubmitPass(0, m_GpuThread);
+
+		if (m_bComputeTestMode && iWindow == 0)
+		{
+			m_nComputeTestFrames++;
+			if (m_nComputeTestFrames >= 60)
+			{
+				m_GpuThread.Wait();
+				const int nErrors = m_ComputeTestErrorLogger.GetErrorCount();
+				m_ComputeTestLogger.Reset();
+				if (nErrors == 0)
+					FLog::Info("[ComputeTest] Completed without driver or validation errors");
+				else
+					FLog::Error("[ComputeTest] FAILED with %d driver or validation errors", nErrors);
+				Terminate(nErrors == 0 ? 0 : 1);
+			}
+		}
 	}
 
 	virtual void OnWindowClose(FWindow* pWindow) override
@@ -966,7 +1022,7 @@ public:
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_NORMAL, 12, 3);
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_TEXCOORD0, 24, 2);
 
-		FGpuAttrib* pAttrib = pRC->AllocAttrib();
+		FGpuGraphicsAttrib* pAttrib = pRC->AllocGraphicsAttrib();
 		pAttrib->SetShader("testbed_cubemap");
 		pAttrib->SetVertexAttribUsageMask(F_GPU_VATTRIB_BIT_POSITION | F_GPU_VATTRIB_BIT_NORMAL | F_GPU_VATTRIB_BIT_TEXCOORD0);
 		pAttrib->SetShaderConstants(0, pConstants, sizeof(LCubemapConstants));
@@ -1139,11 +1195,15 @@ private:
 	uint32 m_CloseWindowBitmask = 0;
 	float32 m_Time = 0.0f;
 	bool m_bStressCreateMode = false;
+	bool m_bComputeTestMode = false;
 	int m_nStressFramesElapsed = 0;
 	int m_nStressBoundWhilePending = 0;
 	int m_StressExitCode = 0;
 	LErrorCountingLogger m_StressErrorLogger;
 	FUniquePtr<FScopeLogger> m_StressRenderLogger;
+	int m_nComputeTestFrames = 0;
+	LErrorCountingLogger m_ComputeTestErrorLogger;
+	FUniquePtr<FScopeLogger> m_ComputeTestLogger;
 };
 
 int FMain(int nArgs, const char** ppArgs)

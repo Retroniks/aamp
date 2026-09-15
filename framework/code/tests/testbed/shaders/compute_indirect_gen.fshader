@@ -12,6 +12,11 @@
 '',
 
 "ComputeShader": ''
+	F_STORAGE_RO(0, InstanceDataBuffer)
+	{
+		vec4 InstanceData[];
+	};
+
 	struct IndirectArgs
 	{
 		uint nVertices;
@@ -27,22 +32,31 @@
 	{
 		IndirectArgs Draw[];
 	};
+	F_STORAGE_TEXTURE_RW(0, r32f, OutputImage);
 
-	layout(local_size_x = 16) in;
+	layout(local_size_x = 8, local_size_y = 8) in;
 
 	void main()
 	{
-		uint i = gl_GlobalInvocationID.x;
+		ivec2 Pixel = ivec2(gl_GlobalInvocationID.xy);
+		ivec2 Dimensions = imageSize(OutputImage);
+		if (all(lessThan(Pixel, Dimensions)))
+		{
+			float Value = 0.5 + 0.5 * sin(float(Pixel.x + Pixel.y) * 0.35 + Time * 2.0);
+			imageStore(OutputImage, Pixel, vec4(Value, 0.0, 0.0, 1.0));
+		}
 
-		// Animate visibility: oscillate between 0 and 16 active triangles
+		uint nMaxInstances = uint(InstanceData[0].w);
+
+		// Animate visibility: oscillate between 0 and the input buffer limit
 		float t = sin(Time * 1.5) * 0.5 + 0.5;
-		uint nActive = uint(t * 17.0);
-		if (nActive > 16u) nActive = 16u;
+		uint nActive = uint(t * float(nMaxInstances + 1u));
+		if (nActive > nMaxInstances) nActive = nMaxInstances;
 
 		// Thread 0 writes the single indirect draw command.
 		// nInstances drives how many triangles render; the vertex shader uses
 		// F_INSTANCE_ID (gl_InstanceID/SV_InstanceID, always 0-based) as triIdx.
-		if (i == 0u)
+		if (all(equal(gl_GlobalInvocationID, uvec3(0u))))
 		{
 			Draw[0].nVertices    = 3u;
 			Draw[0].nInstances   = nActive;

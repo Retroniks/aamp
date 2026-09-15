@@ -32,6 +32,14 @@ FGpuTexture_SDL::FGpuTexture_SDL(FGpuContext_SDL* pContext, const FGpuTextureDes
 	else
 	{
 		Usage |= SDL_GPU_TEXTUREUSAGE_SAMPLER | SDL_GPU_TEXTUREUSAGE_COLOR_TARGET;
+		if (IsStorageRW())
+			Usage |= SDL_GPU_TEXTUREUSAGE_COMPUTE_STORAGE_SIMULTANEOUS_READ_WRITE;
+	}
+
+	if (!SDL_GPUTextureSupportsFormat(m_pSDLDevice, m_SDLFormat, FGpuTranslation_SDL::ToTextureType(m_Type), Usage))
+	{
+		FLog::Error("[SDLGpuDrv] Texture format does not support the requested usage");
+		return;
 	}
 
 	// Set D3D12 optimized hardcoded clear values - these are hints for the fast clear path

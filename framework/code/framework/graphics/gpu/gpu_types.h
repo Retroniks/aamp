@@ -145,6 +145,7 @@ enum FGpuTextureFlag
 {
 	F_GPU_TEXTURE_FLAG_SHADOWMAP			= F_BIT(0),							// Texture is shadow map
 	F_GPU_TEXTURE_FLAG_MIPMAPS				= F_BIT(1),							// Texture has mipmap levels allocated
+	F_GPU_TEXTURE_FLAG_STORAGE_RW			= F_BIT(2),							// Texture supports read-write compute storage access
 };
 
 // Builtin samplers
@@ -346,6 +347,7 @@ struct FGpuIndirectDispatchArgs
 	uint32 m_GroupCountY = 1;													// Number of workgroups in Y
 	uint32 m_GroupCountZ = 1;													// Number of workgroups in Z
 };
+F_ASSERT_STATIC(sizeof(FGpuIndirectDispatchArgs) == sizeof(uint32) * 3);
 
 // ----------------------------------------------------------------
 // Struct:		FGpuShaderConstants
