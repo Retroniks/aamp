@@ -250,6 +250,11 @@ static int FUnitTest_VFS_OverlayOrder()
 		if (Reader->GetSourceName() != FStaticString("data:/a.txt"))
 			return __LINE__;
 	}
+	{
+		const FUniqueArray<FPath> Files = FVirtualFileSystem::CollectGlob("data:/*.txt");
+		if (Files.GetNum() != 1 || !Files.Exists(FPath::ConstructFilename("data:/a.txt")))
+			return __LINE__;
+	}
 
 	if (FVirtualFileSystem::UnmountAll() != 2)
 		return __LINE__;
