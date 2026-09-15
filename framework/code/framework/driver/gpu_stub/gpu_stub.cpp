@@ -21,8 +21,18 @@
 class FGpuBuffer_Stub : public FGpuBuffer
 {
 public:
-	FGpuBuffer_Stub(const FGpuBufferDesc& Desc) : FGpuBuffer(Desc) { }
+	FGpuBuffer_Stub(const FGpuBufferDesc& Desc);
 };
+
+// ----------------------------------------------------------------
+// Function:	FGpuBuffer_Stub
+// Description:	N/A
+// ----------------------------------------------------------------
+FGpuBuffer_Stub::FGpuBuffer_Stub(const FGpuBufferDesc& Desc) : FGpuBuffer(Desc)
+{
+	if (Desc.m_bFreeData && Desc.m_pData != nullptr)
+		delete[] static_cast<const uint8*>(Desc.m_pData);
+}
 
 // ----------------------------------------------------------------
 // Class:		FGpuTransferBuffer_Stub
@@ -53,8 +63,21 @@ class FGpuSampler_Stub : public FGpuSampler
 class FGpuTexture_Stub : public FGpuTexture
 {
 public:
-	FGpuTexture_Stub(const FGpuTextureDesc& Desc) : FGpuTexture(Desc) {}
+	FGpuTexture_Stub(const FGpuTextureDesc& Desc);
 };
+
+// ----------------------------------------------------------------
+// Function:	FGpuTexture_Stub
+// Description:	N/A
+// ----------------------------------------------------------------
+FGpuTexture_Stub::FGpuTexture_Stub(const FGpuTextureDesc& Desc) : FGpuTexture(Desc)
+{
+	if (Desc.m_bFreeData)
+	{
+		for (const void* pData : Desc.m_aData)
+			delete[] static_cast<const uint8*>(pData);
+	}
+}
 
 // ----------------------------------------------------------------
 // Class:		FGpuTransferManager_Stub
