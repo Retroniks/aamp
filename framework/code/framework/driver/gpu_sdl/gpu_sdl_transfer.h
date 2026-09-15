@@ -8,6 +8,7 @@
 
 #include <SDL3/SDL.h>
 #include <framework/base/container/array.h>
+#include <framework/base/container/queue.h>
 #include <framework/base/container/uniquearray.h>
 #include <framework/base/concurrency/mutex.h>
 #include <framework/graphics/gpu/gpu_transfer.h>
@@ -69,7 +70,7 @@ private:
 
 private:
 	FMutex m_Mutex;
-	FArray<LInitialBatch> m_InitialBatches;
+	FQueue<LInitialBatch> m_InitialBatches;
 	FArray<FGpuNativeResource*> m_InitialResources;
 	FArray<FGpuNativeResource*> m_CompletedInitialResources;
 	FArray<LQueuedBufferUpload> m_QueuedBufferUploads;

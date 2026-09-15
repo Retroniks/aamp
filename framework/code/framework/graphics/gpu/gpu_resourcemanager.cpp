@@ -116,14 +116,8 @@ FGpuResourceManager::LDeleteQueue::~LDeleteQueue()
 // ----------------------------------------------------------------
 void FGpuResourceManager::LDeleteQueue::Enqueue(FGpuResource* pResource, uint64 SubmitId)
 {
-	LEntry Entry;
-	Entry.m_pResource = pResource;
-	Entry.m_SubmitId = SubmitId;
 	FCriticalSectionScope<FMutex> Lock(m_Mutex);
-	int iInsert = m_Queue.GetNum();
-	while (iInsert > m_iFirstPending && m_Queue[iInsert - 1].m_SubmitId > SubmitId)
-		iInsert--;
-	m_Queue.InsertAt(iInsert, FMove(Entry));
+	m_Queue[SubmitId].PushBack(pResource);
 }
 
 // ----------------------------------------------------------------
@@ -142,19 +136,19 @@ void FGpuResourceManager::LDeleteQueue::Flush(uint64 CompletedId, const FGpuReso
 		FCriticalSectionScope<FMutex> Lock(m_Mutex);
 		Ready = FMove(m_Ready);
 
-		while (Ready.GetNum() < Config.m_MaxDeleteCount && m_iFirstPending < m_Queue.GetNum())
+		while (Ready.GetNum() < Config.m_MaxDeleteCount && !m_Queue.IsEmpty())
 		{
 			if (Ready.IsNonEmpty() && Timer.GetElapsed() >= Config.m_MaxDeleteTime)
 				break;
 
-			const LEntry& Entry = m_Queue[m_iFirstPending];
-			if (CompletedId < Entry.m_SubmitId)
+			auto It = m_Queue.GetIterator();
+			if (CompletedId < It.GetKey())
 				break;
 
-			Ready.PushBack(Entry.m_pResource);
-			m_iFirstPending++;
+			Ready.PushBack(It->PopBack());
+			if (It->IsEmpty())
+				m_Queue.Remove(It);
 		}
-		CompactLocked(Config.m_MaxDeleteCount);
 	}
 
 	int iResource = 0;
@@ -187,10 +181,9 @@ void FGpuResourceManager::LDeleteQueue::Drain()
 		{
 			FCriticalSectionScope<FMutex> Lock(m_Mutex);
 			Ready = FMove(m_Ready);
-			for (int iEntry = m_iFirstPending; iEntry < m_Queue.GetNum(); iEntry++)
-				Ready.PushBack(m_Queue[iEntry].m_pResource);
+			for (const FArray<FGpuResource*>& Resources : m_Queue)
+				Ready.Append(Resources);
 			m_Queue.Clear();
-			m_iFirstPending = 0;
 		}
 
 		if (Ready.IsEmpty())
@@ -202,27 +195,6 @@ void FGpuResourceManager::LDeleteQueue::Drain()
 }
 
 // ----------------------------------------------------------------
-// Function:	CompactLocked
-// Description:	Drop consumed entries without retaining a load burst's capacity
-// ----------------------------------------------------------------
-void FGpuResourceManager::LDeleteQueue::CompactLocked(int CompactCount)
-{
-	if (m_iFirstPending < CompactCount)
-		return;
-
-	const int nRemaining = m_Queue.GetNum() - m_iFirstPending;
-	FArray<LEntry> Pending;
-	Pending.Reserve(nRemaining + CompactCount);
-	for (int iEntry = 0; iEntry < nRemaining; iEntry++)
-		Pending.PushBack(FMove(m_Queue[m_iFirstPending + iEntry]));
-
-	m_Queue = FMove(Pending);
-	m_iFirstPending = 0;
-}
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-// ----------------------------------------------------------------
 // Function:	FGpuResourceManager
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -232,7 +204,6 @@ FGpuResourceManager::FGpuResourceManager(FGpuContext* pContext, const FGpuResour
 	F_ASSERT(Config.m_MaxAdmissionCount > 0);
 	F_ASSERT(Config.m_MaxAdmissionTime > FDuration());
 	F_ASSERT(Config.m_MaxInFlightBytes > 0);
-	F_ASSERT(Config.m_QueueCompactCount > 0);
 }
 
 // ----------------------------------------------------------------
@@ -245,10 +216,11 @@ FGpuResourceManager::~FGpuResourceManager()
 	DrainDeleteQueue();
 	DestroyPlaceholderTextures();
 
-	for (int iJob = m_iNextJob; iJob < m_Jobs.GetNum(); iJob++)
+	while (m_Jobs.IsNonEmpty())
 	{
-		FreePayload(m_Jobs[iJob]);
-		FGpuResource::Destroy(m_Jobs[iJob].m_pResource);
+		LJob Job = m_Jobs.Pop();
+		FreePayload(Job);
+		FGpuResource::Destroy(Job.m_pResource);
 	}
 }
 
@@ -480,7 +452,7 @@ void FGpuResourceManager::Enqueue(LJob&& Job)
 
 	m_QueuedResourceCount.fetch_add(1, std::memory_order_relaxed);
 	m_QueuedBytes.fetch_add(Job.m_PayloadBytes, std::memory_order_relaxed);
-	m_Jobs.PushBack(FMove(Job));
+	m_Jobs.Push(FMove(Job));
 }
 
 // ----------------------------------------------------------------
@@ -491,21 +463,21 @@ bool FGpuResourceManager::Dequeue(LJob& rJob, size_t MaxPayloadBytes, bool bAllo
 {
 	FCriticalSectionScope<FMutex> Lock(m_Mutex);
 
-	while (m_iNextJob < m_Jobs.GetNum())
+	while (m_Jobs.IsNonEmpty())
 	{
-		LJob& rQueued = m_Jobs[m_iNextJob];
+		LJob& rQueued = m_Jobs.GetFirst();
 
 		// Drop the ones whose resource was released while queued
 		if (rQueued.m_pState->m_bReleased)
 		{
-			m_iNextJob++;
-			rQueued.m_pState->m_bPending = false;
+			LJob Released = m_Jobs.Pop();
+			Released.m_pState->m_bPending = false;
 			F_UNUSED const int PreviousResourceCount = m_QueuedResourceCount.fetch_sub(1, std::memory_order_relaxed);
-			F_UNUSED const size_t PreviousBytes = m_QueuedBytes.fetch_sub(rQueued.m_PayloadBytes, std::memory_order_relaxed);
+			F_UNUSED const size_t PreviousBytes = m_QueuedBytes.fetch_sub(Released.m_PayloadBytes, std::memory_order_relaxed);
 			F_ASSERT(PreviousResourceCount > 0);
-			F_ASSERT(PreviousBytes >= rQueued.m_PayloadBytes);
-			FreePayload(rQueued);
-			FGpuResource::Destroy(rQueued.m_pResource);
+			F_ASSERT(PreviousBytes >= Released.m_PayloadBytes);
+			FreePayload(Released);
+			FGpuResource::Destroy(Released.m_pResource);
 			continue;
 		}
 
@@ -513,43 +485,16 @@ bool FGpuResourceManager::Dequeue(LJob& rJob, size_t MaxPayloadBytes, bool bAllo
 		if (rQueued.m_PayloadBytes > MaxPayloadBytes && !bAllowOversized)
 			return false;
 
-		m_iNextJob++;
-		rJob = FMove(rQueued);
+		rJob = m_Jobs.Pop();
 		F_UNUSED const int PreviousResourceCount = m_QueuedResourceCount.fetch_sub(1, std::memory_order_relaxed);
 		F_UNUSED const size_t PreviousBytes = m_QueuedBytes.fetch_sub(rJob.m_PayloadBytes, std::memory_order_relaxed);
 		F_ASSERT(PreviousResourceCount > 0);
 		F_ASSERT(PreviousBytes >= rJob.m_PayloadBytes);
-		CompactLocked();
 
 		return true;
 	}
 
-	// Reclaim the queue storage once it is drained
-	m_Jobs.ClearAndDeallocate();
-	m_iNextJob = 0;
-
 	return false;
-}
-
-// ----------------------------------------------------------------
-// Function:	CompactLocked
-// Description:	Drop the consumed prefix so a queue that never drains does not grow without bound
-// ----------------------------------------------------------------
-void FGpuResourceManager::CompactLocked()
-{
-	if (m_iNextJob < m_Config.m_QueueCompactCount)
-		return;
-
-	// Shrinking in place would keep the capacity a load burst reserved, so move the backlog into a smaller array
-	const int nRemaining = m_Jobs.GetNum() - m_iNextJob;
-	FArray<LJob> Backlog;
-	Backlog.Reserve(nRemaining + m_Config.m_QueueCompactCount);
-
-	for (int iJob = 0; iJob < nRemaining; iJob++)
-		Backlog.PushBack(FMove(m_Jobs[m_iNextJob + iJob]));
-
-	m_Jobs = FMove(Backlog);
-	m_iNextJob = 0;
 }
 
 // ----------------------------------------------------------------
@@ -569,12 +514,14 @@ void FGpuResourceManager::Create(LJob& rJob)
 		m_pContext->GetTransferManager()->QueueInitialBuffer(static_cast<FGpuBuffer*>(pNative));
 
 	FCriticalSectionScope<FMutex> Lock(m_Mutex);
-	const int iInFlight = m_InFlight.PushBack(LInFlight{});
-	LInFlight& rInFlight = m_InFlight[iInFlight];
-	rInFlight.m_Job = FMove(rJob);
-	rInFlight.m_pNative = pNative;
+	LInFlight InFlight;
+	InFlight.m_pResource = rJob.m_pResource;
+	InFlight.m_pState = rJob.m_pState;
+	InFlight.m_PayloadBytes = rJob.m_PayloadBytes;
+	InFlight.m_bTexture = rJob.m_bTexture;
+	m_InFlight.Insert(pNative, InFlight);
 	m_InFlightResourceCount.fetch_add(1, std::memory_order_relaxed);
-	m_InFlightBytes.fetch_add(rInFlight.m_Job.m_PayloadBytes, std::memory_order_relaxed);
+	m_InFlightBytes.fetch_add(InFlight.m_PayloadBytes, std::memory_order_relaxed);
 }
 
 // ----------------------------------------------------------------
@@ -601,18 +548,18 @@ FGpuNativeResource* FGpuResourceManager::CreateNative(const LJob& Job)
 // Function:	Publish
 // Description:	Hand the created resource to its proxy, returns false when the proxy was released
 // ----------------------------------------------------------------
-bool FGpuResourceManager::Publish(const LJob& Job, FGpuNativeResource* pNative)
+bool FGpuResourceManager::Publish(const LInFlight& InFlight, FGpuNativeResource* pNative)
 {
 	FCriticalSectionScope<FMutex> Lock(m_Mutex);
 
-	Job.m_pState->m_bPending = false;
-	if (Job.m_pState->m_bReleased)
+	InFlight.m_pState->m_bPending = false;
+	if (InFlight.m_pState->m_bReleased)
 		return false;
 
-	if (Job.m_bTexture)
-		static_cast<LQueuedTexture*>(Job.m_pResource)->m_pNative.store(static_cast<FGpuTexture*>(pNative), std::memory_order_release);
+	if (InFlight.m_bTexture)
+		static_cast<LQueuedTexture*>(InFlight.m_pResource)->m_pNative.store(static_cast<FGpuTexture*>(pNative), std::memory_order_release);
 	else
-		static_cast<LQueuedBuffer*>(Job.m_pResource)->m_pNative.store(static_cast<FGpuBuffer*>(pNative), std::memory_order_release);
+		static_cast<LQueuedBuffer*>(InFlight.m_pResource)->m_pNative.store(static_cast<FGpuBuffer*>(pNative), std::memory_order_release);
 
 	return true;
 }
@@ -627,31 +574,28 @@ void FGpuResourceManager::Complete(FGpuNativeResource* pNative)
 	bool bFound = false;
 	{
 		FCriticalSectionScope<FMutex> Lock(m_Mutex);
-		for (int iResource = 0; iResource < m_InFlight.GetNum(); iResource++)
+		auto It = m_InFlight.Find(pNative);
+		if (It.IsValid())
 		{
-			if (m_InFlight[iResource].m_pNative != pNative)
-				continue;
-
-			InFlight = FMove(m_InFlight[iResource]);
-			m_InFlight.RemoveAtSwap(iResource);
-			F_UNUSED const size_t PreviousBytes = m_InFlightBytes.fetch_sub(InFlight.m_Job.m_PayloadBytes, std::memory_order_relaxed);
+			InFlight = FMove(*It);
+			m_InFlight.Remove(It);
+			F_UNUSED const size_t PreviousBytes = m_InFlightBytes.fetch_sub(InFlight.m_PayloadBytes, std::memory_order_relaxed);
 			F_UNUSED const int PreviousResourceCount = m_InFlightResourceCount.fetch_sub(1, std::memory_order_relaxed);
-			F_ASSERT(PreviousBytes >= InFlight.m_Job.m_PayloadBytes);
+			F_ASSERT(PreviousBytes >= InFlight.m_PayloadBytes);
 			F_ASSERT(PreviousResourceCount > 0);
 			bFound = true;
-			break;
 		}
 	}
 
 	if (!F_VERIFY(bFound))
 		return;
 
-	if (Publish(InFlight.m_Job, pNative))
+	if (Publish(InFlight, pNative))
 		return;
 
 	pNative->Release();
 
-	FGpuResource::Destroy(InFlight.m_Job.m_pResource);
+	FGpuResource::Destroy(InFlight.m_pResource);
 }
 
 // ----------------------------------------------------------------

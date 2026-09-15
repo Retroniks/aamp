@@ -145,7 +145,7 @@ void FGpuTransferManager_OpenGL::SubmitInitialResources()
 	Batch.m_Sync = glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0);
 	F_ASSERT(Batch.m_Sync != nullptr);
 	glFlush();
-	m_InitialBatches.PushBack(FMove(Batch));
+	m_InitialBatches.Push(FMove(Batch));
 }
 
 // ----------------------------------------------------------------
@@ -159,14 +159,14 @@ void FGpuTransferManager_OpenGL::PollCompletedInitialResources(FArray<FGpuNative
 
 	while (m_InitialBatches.IsNonEmpty())
 	{
-		LInitialBatch& rBatch = m_InitialBatches.GetFirst();
+		const LInitialBatch& rBatch = m_InitialBatches.GetFirst();
 		const GLenum Status = glClientWaitSync(rBatch.m_Sync, 0, 0);
 		if (Status != GL_ALREADY_SIGNALED && Status != GL_CONDITION_SATISFIED)
 			break;
 
-		glDeleteSync(rBatch.m_Sync);
-		rCompleted.Append(rBatch.m_Resources);
-		m_InitialBatches.RemoveAt(0);
+		LInitialBatch Batch = m_InitialBatches.Pop();
+		glDeleteSync(Batch.m_Sync);
+		rCompleted.Append(Batch.m_Resources);
 	}
 }
 
@@ -177,12 +177,12 @@ void FGpuTransferManager_OpenGL::PollCompletedInitialResources(FArray<FGpuNative
 void FGpuTransferManager_OpenGL::DrainInitialResources()
 {
 	glFinish();
-	for (LInitialBatch& rBatch : m_InitialBatches)
+	while (m_InitialBatches.IsNonEmpty())
 	{
-		glDeleteSync(rBatch.m_Sync);
-		m_CompletedInitialResources.Append(rBatch.m_Resources);
+		LInitialBatch Batch = m_InitialBatches.Pop();
+		glDeleteSync(Batch.m_Sync);
+		m_CompletedInitialResources.Append(Batch.m_Resources);
 	}
-	m_InitialBatches.Clear();
 	m_CompletedInitialResources.Append(m_InitialResources);
 	m_InitialResources.Clear();
 }

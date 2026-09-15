@@ -322,7 +322,7 @@ void FGpuTransferManager_Vulkan::SubmitInitialResources()
 	if (vkQueueSubmit2(m_pContext->GetTransferQueue(), 1, &SubmitInfo, VK_NULL_HANDLE) != VK_SUCCESS)
 		FLog::FatalError("[VulkanDrv] Initial-resource transfer submission failed");
 
-	m_InitialBatches.PushBack(FMove(m_RecordingBatch));
+	m_InitialBatches.Push(FMove(m_RecordingBatch));
 	m_RecordingBatch = {};
 }
 
@@ -339,8 +339,7 @@ void FGpuTransferManager_Vulkan::PollCompletedInitialResources(FArray<FGpuNative
 	vkGetSemaphoreCounterValue(m_pContext->GetDevice(), m_TransferTimelineSemaphore, &CompletedValue);
 	while (m_InitialBatches.IsNonEmpty() && m_InitialBatches.GetFirst().m_TimelineValue <= CompletedValue)
 	{
-		LInitialBatch Batch = FMove(m_InitialBatches.GetFirst());
-		m_InitialBatches.RemoveAt(0);
+		LInitialBatch Batch = m_InitialBatches.Pop();
 		m_GraphicsWaitValue = FMax(m_GraphicsWaitValue, Batch.m_TimelineValue);
 		for (LInitialBufferAcquire& Acquire : Batch.m_BufferAcquires)
 			m_PendingBufferAcquires.PushBack(FMove(Acquire));
@@ -363,8 +362,7 @@ void FGpuTransferManager_Vulkan::DrainInitialResources()
 
 	while (m_InitialBatches.IsNonEmpty())
 	{
-		LInitialBatch Batch = FMove(m_InitialBatches.GetFirst());
-		m_InitialBatches.RemoveAt(0);
+		LInitialBatch Batch = m_InitialBatches.Pop();
 		ReleaseStaging(Batch.m_StagingReleases);
 		RecycleCommandPool(Batch);
 		m_CompletedInitialResources.Append(Batch.m_Resources);

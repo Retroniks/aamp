@@ -9,6 +9,9 @@
 #include <atomic>
 #include <framework/base/concurrency/mutex.h>
 #include <framework/base/container/array.h>
+#include <framework/base/container/hashmap.h>
+#include <framework/base/container/queue.h>
+#include <framework/base/container/treemap.h>
 #include <framework/base/time/time.h>
 #include "gpu_buffer.h"
 #include "gpu_texture.h"
@@ -25,7 +28,6 @@ struct FGpuResourceManagerConfig
 	FDuration m_MaxAdmissionTime;
 	size_t m_MaxInFlightBytes = 0;
 	int m_MaxAdmissionCount = 1;
-	int m_QueueCompactCount = 64;
 	bool m_bLogTiming = false;
 };
 
@@ -82,19 +84,15 @@ class FGpuResourceManager
 
 	struct LInFlight
 	{
-		LJob m_Job;
-		FGpuNativeResource* m_pNative = nullptr;
+		FGpuResource* m_pResource = nullptr;
+		LProxyState* m_pState = nullptr;
+		size_t m_PayloadBytes = 0;
+		bool m_bTexture = false;
 	};
 
 	// Deferred deletion state, guarded by its own mutex
 	class LDeleteQueue
 	{
-		struct LEntry
-		{
-			FGpuResource* m_pResource;
-			uint64 m_SubmitId;
-		};
-
 	public:
 		~LDeleteQueue();
 		void Enqueue(FGpuResource* pResource, uint64 SubmitId);
@@ -102,13 +100,9 @@ class FGpuResourceManager
 		void Drain();
 
 	private:
-		void CompactLocked(int CompactCount);
-
-	private:
 		FMutex m_Mutex;
-		FArray<LEntry> m_Queue;
+		FTreeMap<uint64, FArray<FGpuResource*>> m_Queue;
 		FArray<FGpuResource*> m_Ready;
-		int m_iFirstPending = 0;
 	};
 
 	// Why admission stopped during the last processed frame, for timing diagnostics
@@ -156,14 +150,12 @@ private:
 	void Enqueue(LJob&& Job);
 	// Take the next fitting job and discard jobs released before creation
 	bool Dequeue(LJob& rJob, size_t MaxPayloadBytes, bool bAllowOversized);
-	// Compact consumed queue entries while holding the queue mutex
-	void CompactLocked();
 	// Create a native resource and stage its initial transfer
 	void Create(LJob& rJob);
 	// Create a native resource without recursively queueing it
 	FGpuNativeResource* CreateNative(const LJob& Job);
 	// Publish a completed native resource to its proxy
-	bool Publish(const LJob& Job, FGpuNativeResource* pNative);
+	bool Publish(const LInFlight& InFlight, FGpuNativeResource* pNative);
 	// Complete a resource whose initial transfer finished
 	void Complete(FGpuNativeResource* pNative);
 	// Poll transfer completion and publish completed resources
@@ -188,8 +180,8 @@ private:
 
 	// Queued resource creation
 	FMutex m_Mutex;
-	FArray<LJob> m_Jobs;
-	FArray<LInFlight> m_InFlight;
+	FQueue<LJob> m_Jobs;
+	FHashMap<FGpuNativeResource*, LInFlight> m_InFlight;
 
 	// Deferred resource deletion
 	LDeleteQueue m_DeleteQueue;
@@ -206,7 +198,6 @@ private:
 	std::atomic<int> m_InFlightResourceCount = 0;
 
 	// Frame state
-	int m_iNextJob = 0;
 	int m_nFrameAdmissionCount = 0;
 	bool m_bFrameBoundarySeen = false;
 };

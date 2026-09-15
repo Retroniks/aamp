@@ -8,6 +8,7 @@
 
 #include <vulkan/vulkan.h>
 #include <framework/base/container/array.h>
+#include <framework/base/container/queue.h>
 #include <framework/base/concurrency/mutex.h>
 #include <framework/graphics/gpu/gpu_transfer.h>
 #include "gpu_vulkan_memory.h"
@@ -121,7 +122,7 @@ private:
 	FMutex m_Mutex;
 	LInitialBatch m_RecordingBatch;
 	FArray<LCommandPool> m_CommandPools;
-	FArray<LInitialBatch> m_InitialBatches;
+	FQueue<LInitialBatch> m_InitialBatches;
 	FArray<LInitialBufferAcquire> m_PendingBufferAcquires;
 	FArray<LInitialTextureAcquire> m_PendingTextureAcquires;
 	FArray<FGpuNativeResource*> m_CompletedInitialResources;

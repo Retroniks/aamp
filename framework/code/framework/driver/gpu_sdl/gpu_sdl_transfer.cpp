@@ -164,7 +164,7 @@ void FGpuTransferManager_SDL::SubmitInitialResources()
 	Batch.m_pFence = SDL_SubmitGPUCommandBufferAndAcquireFence(m_pInitialCommandBuffer);
 	F_ASSERT(Batch.m_pFence != nullptr);
 	m_pInitialCommandBuffer = nullptr;
-	m_InitialBatches.PushBack(FMove(Batch));
+	m_InitialBatches.Push(FMove(Batch));
 }
 
 // ----------------------------------------------------------------
@@ -178,13 +178,13 @@ void FGpuTransferManager_SDL::PollCompletedInitialResources(FArray<FGpuNativeRes
 
 	while (m_InitialBatches.IsNonEmpty())
 	{
-		LInitialBatch& rBatch = m_InitialBatches.GetFirst();
+		const LInitialBatch& rBatch = m_InitialBatches.GetFirst();
 		if (!SDL_QueryGPUFence(m_pSDLDevice, rBatch.m_pFence))
 			break;
 
-		SDL_ReleaseGPUFence(m_pSDLDevice, rBatch.m_pFence);
-		rCompleted.Append(rBatch.m_Resources);
-		m_InitialBatches.RemoveAt(0);
+		LInitialBatch Batch = m_InitialBatches.Pop();
+		SDL_ReleaseGPUFence(m_pSDLDevice, Batch.m_pFence);
+		rCompleted.Append(Batch.m_Resources);
 	}
 }
 
@@ -199,8 +199,7 @@ void FGpuTransferManager_SDL::DrainInitialResources()
 
 	while (m_InitialBatches.IsNonEmpty())
 	{
-		LInitialBatch Batch = FMove(m_InitialBatches.GetFirst());
-		m_InitialBatches.RemoveAt(0);
+		LInitialBatch Batch = m_InitialBatches.Pop();
 		SDL_ReleaseGPUFence(m_pSDLDevice, Batch.m_pFence);
 		m_CompletedInitialResources.Append(Batch.m_Resources);
 	}
