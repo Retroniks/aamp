@@ -236,7 +236,7 @@ bool FUnitTestApplication::RunAll(int ExcludedFlags)
 	else
 		SetCursorColor(FAnsiColor::DWHITE);
 
-	FLog::Print("\n======== %i passed, %i failed, %i skipped ========\n\n", nPassed, nFailed, nSkipped);
+	FLog::Print("\n======== %i passed, %i failed, %i skipped ========\n", nPassed, nFailed, nSkipped);
 
 	if (FPlatform::IsDebuggerPresent())
 		FPlatform::ThreadSleep(FDuration::FromSecondsF64(2.0));
