@@ -3,6 +3,9 @@
 data/**.ui text eol=lf
 data/** binary
 tools/** binary
+**.dll binary
+**.lib binary
+**.exe binary
 **.bat text eol=crlf
 **.txt text eol=crlf
 **.natvis text eol=crlf
