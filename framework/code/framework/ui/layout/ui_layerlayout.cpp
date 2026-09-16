@@ -200,22 +200,28 @@ ivec2 FLayerLayout::CalculateDesiredSize(const FStyleSheet*, FTextProcessor*, co
 FSharedPtr<FLayer> FLayerLayout::AddLayer(const FSharedPtr<FWidget>& Widget, const FSharedPtr<FWidget>& AlignRelative, FLayer::LLayerSizeRule SizeRule, int LayerFlags)
 {
 	F_ASSERT(Widget != nullptr);
-	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+	FUserInterface* pUI = GetUserInterface();
+	pUI->LockMutex();
 
 	FSharedPtr<FLayer> Layer = New<FLayer>();
-	Layer->SetChild(Widget);
-	Layer->m_LayerSizeRule = SizeRule;
-	Layer->m_LayerFlags = FLayer::LLayerFlags(LayerFlags);
-	Layer->m_AlignRelative = AlignRelative;
-	Layer->m_AddedTime = FPlatform::GetMonotonicTime();
-	Layer->m_FocusBeforeOpen = GetUserInterface()->GetFocusedWidget();
+	{
+		F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
-	m_Layers.PushBack(Layer);
+		Layer->SetChild(Widget);
+		Layer->m_LayerSizeRule = SizeRule;
+		Layer->m_LayerFlags = FLayer::LLayerFlags(LayerFlags);
+		Layer->m_AlignRelative = AlignRelative;
+		Layer->m_AddedTime = FPlatform::GetMonotonicTime();
+		Layer->m_FocusBeforeOpen = pUI->GetFocusedWidget();
 
-	// Move focus to the new layer
-	GetUserInterface()->SetFocusedWidget(Widget);
+		m_Layers.PushBack(Layer);
 
-	Rearrange();
+		// Move focus to the new layer
+		pUI->SetFocusedWidget(Widget);
+
+		Rearrange();
+	}
+	pUI->UnlockMutex();
 
 	return Layer;
 }
@@ -226,16 +232,25 @@ FSharedPtr<FLayer> FLayerLayout::AddLayer(const FSharedPtr<FWidget>& Widget, con
 // ----------------------------------------------------------------
 bool FLayerLayout::RemoveLayer(const FSharedPtr<FLayer>& Layer)
 {
-	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+	FUserInterface* pUI = GetUserInterface();
+	pUI->LockMutex();
 
-	// Restore focus to what it was before this layer was opened
-	const FSharedPtr<FWidget> FocusedWidget = GetUserInterface()->GetFocusedWidget();
-	const FSharedPtr<FWidget> FocusBeforeOpen = Layer->m_FocusBeforeOpen.Lock();
-	if (FocusBeforeOpen && (FocusedWidget == nullptr || Layer->GetArranged().FindChild(FocusedWidget.GetPtr())))
-		GetUserInterface()->SetFocusedWidget(FocusBeforeOpen);
+	bool bRemoved;
+	{
+		F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
-	Rearrange();
-	return m_Layers.Remove(Layer);
+		// Restore focus to what it was before this layer was opened
+		const FSharedPtr<FWidget> FocusedWidget = pUI->GetFocusedWidget();
+		const FSharedPtr<FWidget> FocusBeforeOpen = Layer->m_FocusBeforeOpen.Lock();
+		if (FocusBeforeOpen && (FocusedWidget == nullptr || Layer->GetArranged().FindChild(FocusedWidget.GetPtr())))
+			pUI->SetFocusedWidget(FocusBeforeOpen);
+
+		Rearrange();
+		bRemoved = m_Layers.Remove(Layer);
+	}
+	pUI->UnlockMutex();
+
+	return bRemoved;
 }
 
 // ----------------------------------------------------------------

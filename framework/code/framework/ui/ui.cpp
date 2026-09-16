@@ -206,22 +206,28 @@ void FUserInterface::Paint(FCanvas* pCanvas)
 	RepaintAll();
 #endif
 
-	// Update dirty rects
-	if (m_DirtyRects.IsEmpty())
-		return;
-
 	FCanvasRect CombinedDirtyRect;
-	for (int i = m_DirtyRects.GetNum(); i--;)
 	{
-		LDirtyRect& rDirtyRect = m_DirtyRects[i];
-		if (rDirtyRect.m_FrameCounter > 0)
+		F_CRITICAL_SECTION_SCOPE(m_DirtyRectsMutex);
+
+		// Update dirty rects
+		for (int i = m_DirtyRects.GetNum(); i--;)
 		{
-			rDirtyRect.m_FrameCounter--;
-			CombinedDirtyRect.Union(rDirtyRect.m_Rect);
+			LDirtyRect& rDirtyRect = m_DirtyRects[i];
+			if (rDirtyRect.m_FrameCounter > 0)
+			{
+				rDirtyRect.m_FrameCounter--;
+				CombinedDirtyRect.Union(rDirtyRect.m_Rect);
+			}
+			else
+			{
+				m_DirtyRects.RemoveAtSwap(i);
+			}
 		}
-		else
-			m_DirtyRects.RemoveAtSwap(i);
 	}
+
+	if (!CombinedDirtyRect.IsValid())
+		return;
 
 	// Push viewports
 	pCanvas->PushViewport(m_Viewport);
@@ -307,6 +313,8 @@ void FUserInterface::SetDisplayScale(float32 Scale)
 // ----------------------------------------------------------------
 void FUserInterface::RepaintRect(const FCanvasRect& Rect)
 {
+	F_CRITICAL_SECTION_SCOPE(m_DirtyRectsMutex);
+
 	for (LDirtyRect& rDirtyRect : m_DirtyRects)
 	{
 		if (rDirtyRect.m_Rect == Rect)

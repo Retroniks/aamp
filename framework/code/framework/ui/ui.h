@@ -193,6 +193,8 @@ private:
 	FFlatMap<FStringHash, FPropertyMapStringKey> m_Layouts;
 	// Dirty rectangles
 	FArray<LDirtyRect> m_DirtyRects;
+	// Mutex for dirty rectangles requested from other threads
+	FMutex m_DirtyRectsMutex;
 	// Queued events from other threads
 	FArray<LQueuedWidgetEvent> m_QueuedWidgetEvents;
 	// Mutex for widget event queue
