@@ -21,7 +21,7 @@ class FVoiceGroupBase
 {
 public:
 	virtual ~FVoiceGroupBase() { }
-	virtual void Mix(const FAudioMixInfo&, fp32 OuterVolume) pure;
+	virtual void Mix(const FAudioMixInfo&, float32 OuterVolume) pure;
 
 protected:
 	FSubmixVoice* m_pSend = nullptr;
@@ -44,7 +44,7 @@ public:
 	T* FindFreeVoice();
 
 	// Set volume in dB
-	void SetVolumeDB(fp32 dB);
+	void SetVolumeDB(float32 dB);
 
 	// Returns the number of voices in this group
 	int GetNumVoices() const { return m_Voices.GetNum(); }
@@ -56,11 +56,11 @@ public:
 	const T& GetVoice(int i) const { return *m_Voices[i]; }
 
 	// Mix voices
-	virtual void Mix(const FAudioMixInfo&, fp32 OuterVolume) override;
+	virtual void Mix(const FAudioMixInfo&, float32 OuterVolume) override;
 
 protected:
 	FArray<T*> m_Voices;
-	std::atomic<fp32> m_Volume = 1.0f;
+	std::atomic<float32> m_Volume = 1.0f;
 };
 
 // ----------------------------------------------------------------
@@ -117,7 +117,7 @@ T* FVoiceGroup<T>::FindFreeVoice()
 // Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
-void FVoiceGroup<T>::SetVolumeDB(fp32 dB)
+void FVoiceGroup<T>::SetVolumeDB(float32 dB)
 {
 	m_Volume.store(FAudioUtil::ConvertdB2Linear(dB), std::memory_order_relaxed);
 }
@@ -145,9 +145,9 @@ int FVoiceGroup<T>::GetNumPlayingVoices() const
 // Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
-void FVoiceGroup<T>::Mix(const FAudioMixInfo& Context, fp32 OuterVolume)
+void FVoiceGroup<T>::Mix(const FAudioMixInfo& Context, float32 OuterVolume)
 {
-	const fp32 Volume = m_Volume.load(std::memory_order_relaxed) * OuterVolume;
+	const float32 Volume = m_Volume.load(std::memory_order_relaxed) * OuterVolume;
 
 	for (auto pVoice : m_Voices)
 		pVoice->Mix(Context, Volume);

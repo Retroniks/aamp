@@ -183,7 +183,7 @@ class FInputEventScanCode
 {
 public:
 	// Construct event
-	void Construct(FInputScanCode ScanCode, fp32 Value, uint8 Flags);
+	void Construct(FInputScanCode ScanCode, float32 Value, uint8 Flags);
 
 	// Returns true if the scan code was pressed
 	int IsPress() const { return m_Flags & F_INPUT_FLAG_PRESS; }
@@ -208,12 +208,12 @@ public:
 	// Returns the actual scan code
 	FInputScanCode GetScanCode() const { return m_ScanCode; }
 	// Returns the analog value of the scan code
-	fp32 GetValue() const { return m_Value; }
+	float32 GetValue() const { return m_Value; }
 
 private:
 	FInputScanCode m_ScanCode;
 	uint16 m_Flags;
-	fp32 m_Value;
+	float32 m_Value;
 };
 
 // ----------------------------------------------------------------
@@ -243,7 +243,7 @@ class FInputEvent
 {
 public:
 	// Construct scan code event
-	void ConstructScanCodeEvent(int iDevice, int hWindow, FInputScanCode ScanCode, fp32 Value, uint8 Flags);
+	void ConstructScanCodeEvent(int iDevice, int hWindow, FInputScanCode ScanCode, float32 Value, uint8 Flags);
 	// Construct text event
 	void ConstructTextEvent(int iDevice, int hWindow, const char Char);
 	// Construct text event
@@ -308,7 +308,7 @@ public:
 	// Returns true if any of the keyboard modifiers (ctrl, alt, shift) is down
 	bool IsModifierDown(int iDevice = 0) const;
 	// Returns the value of the specified key in [0, 1]
-	fp32 GetValue(FInputScanCode ScanCode, int iDevice = 0) const;
+	float32 GetValue(FInputScanCode ScanCode, int iDevice = 0) const;
 	// Returns the mouse cursor position
 	ivec2 GetMousePosition(int iDevice = 0) const;
 	// Returns mouse movement accumulated during the current input frame
@@ -324,9 +324,9 @@ public:
 	// Update mouse movement
 	void UpdateMouse(int iDevice, int hWindow, const vec2& Position, const vec2& Movement);
 	// Update scan code state
-	void UpdateScanCode(int iDevice, int hWindow, FInputScanCode ScanCode, fp32 Value, int ForcePressOrRelease = 0, int ExtraEventFlags = 0);
+	void UpdateScanCode(int iDevice, int hWindow, FInputScanCode ScanCode, float32 Value, int ForcePressOrRelease = 0, int ExtraEventFlags = 0);
 	// Update analog scan code value (no press/release semantics)
-	void UpdateAnalogScanCode(int iDevice, int hWindow, FInputScanCode ScanCode, fp32 Value);
+	void UpdateAnalogScanCode(int iDevice, int hWindow, FInputScanCode ScanCode, float32 Value);
 
 	// Start emitting char repeat events if enabled
 	void RepeatStart(int iDevice, int hWindow, char Char);
@@ -350,7 +350,7 @@ private:
 	uint32 m_Frame;
 
 	uint32 m_ScanCodeFrame[F_INPUT_MAX_SCANCODES][F_INPUT_MAX_DEVICES];
-	fp32 m_ScanCodeValue[F_INPUT_MAX_SCANCODES][F_INPUT_MAX_DEVICES];
+	float32 m_ScanCodeValue[F_INPUT_MAX_SCANCODES][F_INPUT_MAX_DEVICES];
 	uint8 m_ScanCodeState[F_INPUT_MAX_SCANCODES][F_INPUT_MAX_DEVICES];
 	vec2 m_MouseMovement[F_INPUT_MAX_DEVICES];
 };

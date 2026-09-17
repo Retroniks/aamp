@@ -67,11 +67,11 @@ public:
 	// Submit a vector in world space
 	void RenderVector(const vec3& Positon, const vec3& Direction, const FColor32& Color, bool bZTest = true);
 	// Submit basis vectors
-	void RenderBasis(const mat4&, fp32 Size, bool bZTest = true);
+	void RenderBasis(const mat4&, float32 Size, bool bZTest = true);
 	// Submit a circle around the Z axis
-	void RenderCircle(const mat4&, fp32 Radius, int Sides, const FColor32& Color, bool bZTest = true);
+	void RenderCircle(const mat4&, float32 Radius, int Sides, const FColor32& Color, bool bZTest = true);
 	// Submit a matrix as lines
-	void RenderSphere(const mat4&, fp32 Radius, int Sides, const FColor32& Color, bool bZTest = true);
+	void RenderSphere(const mat4&, float32 Radius, int Sides, const FColor32& Color, bool bZTest = true);
 	// Submit an axis-aligned bound box
 	void RenderBoundBox(const FBoundBox&, const FColor32& Color, bool bZTest = true);
 	// Submit geometry as wires

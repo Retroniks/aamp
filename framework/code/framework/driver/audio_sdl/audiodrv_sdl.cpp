@@ -28,7 +28,7 @@ public:
 	virtual void Start() override;
 	virtual void Stop() override;
 	virtual bool IsStarted() override;
-	virtual fp32 GetLoad() const override { return 0.0f; }
+	virtual float32 GetLoad() const override { return 0.0f; }
 	virtual FArray<FAudioApiInfo> EnumerateAPI() const override { return FArray<FAudioApiInfo>(); }
 
 private:
@@ -46,7 +46,7 @@ static void SDLAudioCallback(void* pUserData, SDL_AudioStream* pStream, int Requ
 	if (RequiredAmount > 0)
 	{
 		const int nFrames = RequiredAmount >> 3;
-		fp32* pMixBuffer = FAllocStackAligned(fp32, RequiredAmount, 32);
+		float32* pMixBuffer = FAllocStackAligned(float32, RequiredAmount, 32);
 
 		FAudioDriver_SDL* pAudioDrv = (FAudioDriver_SDL*)pUserData;
 		pAudioDrv->GetMixer().Mix(pMixBuffer, nFrames, true);

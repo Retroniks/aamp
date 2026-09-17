@@ -115,17 +115,17 @@ void FCamera::Look(const vec2& Delta)
 
 	m_HAngle += Delta.x;
 	m_VAngle -= Delta.y;
-	m_VAngle = FClamp(m_VAngle, -FMath::Numbers<fp32>::PI_HALF + 0.01f, FMath::Numbers<fp32>::PI_HALF - 0.01f);
+	m_VAngle = FClamp(m_VAngle, -FMath::Numbers<float32>::PI_HALF + 0.01f, FMath::Numbers<float32>::PI_HALF - 0.01f);
 
-	if (m_HAngle > FMath::Numbers<fp32>::PI_TWO)
-		m_HAngle -= FMath::Numbers<fp32>::PI_TWO;
+	if (m_HAngle > FMath::Numbers<float32>::PI_TWO)
+		m_HAngle -= FMath::Numbers<float32>::PI_TWO;
 	else if (m_VAngle < 0)
-		m_HAngle += FMath::Numbers<fp32>::PI_TWO;
+		m_HAngle += FMath::Numbers<float32>::PI_TWO;
 
-	const fp32 CosYaw = FMath::Cos(m_HAngle);
-	const fp32 SinYaw = FMath::Sin(m_HAngle);
-	const fp32 SinPitch = FMath::Sin(m_VAngle);
-	const fp32 CosPitch = FMath::Cos(m_VAngle);
+	const float32 CosYaw = FMath::Cos(m_HAngle);
+	const float32 SinYaw = FMath::Sin(m_HAngle);
+	const float32 SinPitch = FMath::Sin(m_VAngle);
+	const float32 CosPitch = FMath::Cos(m_VAngle);
 
 	m_Forward.x = CosYaw * CosPitch;
 	m_Forward.y = SinPitch;

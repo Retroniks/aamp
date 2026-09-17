@@ -81,7 +81,7 @@ bool FSlider::OnMouseClick(const FInputState& InputState, int /*Button*/)
 		F_ASSERT(m_TrackRect.GetWidth() > 0);
 
 		const ivec2 MousePosition = InputState.GetMousePosition();
-		const fp32 Fraction = FClamp01(fp32(MousePosition.x - m_TrackRect.GetLeft()) / fp32(m_TrackRect.GetWidth()));
+		const float32 Fraction = FClamp01(float32(MousePosition.x - m_TrackRect.GetLeft()) / float32(m_TrackRect.GetWidth()));
 
 		SetValue(Fraction, true);
 		return true;
@@ -111,7 +111,7 @@ bool FSlider::OnMouseMove(const FInputState& InputState)
 		F_ASSERT(m_TrackRect.GetWidth() > 0);
 
 		const ivec2 MousePosition = InputState.GetMousePosition();
-		const fp32 Fraction = FClamp01(fp32(MousePosition.x - m_TrackRect.GetLeft()) / fp32(m_TrackRect.GetWidth()));
+		const float32 Fraction = FClamp01(float32(MousePosition.x - m_TrackRect.GetLeft()) / float32(m_TrackRect.GetWidth()));
 
 		SetValue(Fraction, true);
 		return true;
@@ -124,7 +124,7 @@ bool FSlider::OnMouseMove(const FInputState& InputState)
 // Function:	SetValue
 // Description:	N/A
 // ----------------------------------------------------------------
-void FSlider::SetValue(const fp32 Value, bool bInvokeEvent)
+void FSlider::SetValue(const float32 Value, bool bInvokeEvent)
 {
 	F_ASSERT(Value >= 0.0f && Value <= 1.0f);
 

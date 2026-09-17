@@ -76,8 +76,8 @@ bool FTriangle::OverlapsRay(const FLineSegment &Ray) const
 	if ((m_Plane.GetNormal().Dot(Ray.m_Start) + m_Plane.GetDistance()) * (m_Plane.GetNormal().Dot(Ray.m_End) + m_Plane.GetDistance()) >= 0)
 		return false;
 
-	fp32 Numerator = -m_Plane.GetNormal().Dot(Ray.m_Start) - m_Plane.GetDistance();
-	fp32 Denominator =  m_Plane.GetNormal().Dot(Ray.m_Direction);
+	float32 Numerator = -m_Plane.GetNormal().Dot(Ray.m_Start) - m_Plane.GetDistance();
+	float32 Denominator =  m_Plane.GetNormal().Dot(Ray.m_Direction);
 
 	vec3 Point;
 
@@ -98,8 +98,8 @@ bool FTriangle::OverlapsRay(const FLineSegment &Ray, vec3 &rIntersectionPoint) c
 	if ((m_Plane.GetNormal().Dot(Ray.m_Start) + m_Plane.GetDistance()) * (m_Plane.GetNormal().Dot(Ray.m_End) + m_Plane.GetDistance()) >= 0)
 		return false;
 
-	fp32 Numerator = -m_Plane.GetNormal().Dot(Ray.m_Start) - m_Plane.GetDistance();
-	fp32 Denominator =  m_Plane.GetNormal().Dot(Ray.m_Direction);
+	float32 Numerator = -m_Plane.GetNormal().Dot(Ray.m_Start) - m_Plane.GetDistance();
+	float32 Denominator =  m_Plane.GetNormal().Dot(Ray.m_Direction);
 
 	Denominator == 0.0f ? rIntersectionPoint = Ray.m_Start : rIntersectionPoint = Ray.m_Start + Ray.m_Direction * (Numerator / Denominator);
 
@@ -116,7 +116,7 @@ bool FTriangle::OverlapsRay(const FLineSegment &Ray, vec3 &rIntersectionPoint) c
 // ----------------------------------------------------------------
 bool FTriangle::OverlapsSphere(const FSphere& Sphere) const
 {
-	fp32 Distance = Dot(m_Plane.GetNormal(), Sphere.GetPosition()) + m_Plane.GetDistance();
+	float32 Distance = Dot(m_Plane.GetNormal(), Sphere.GetPosition()) + m_Plane.GetDistance();
 
 	if (FMath::Abs(Distance) < Sphere.GetRadius())
 	{
@@ -144,7 +144,7 @@ bool FTriangle::OverlapsSphere(const FSphere& Sphere) const
 bool FTriangle::EdgesOverlapsSphere(const FSphere& Sphere) const
 {
 	vec3 IntersectionNormals[3];
-	fp32 Distances[3];
+	float32 Distances[3];
 
 	IntersectionNormals[0] = Sphere.GetPosition() - FVectorMath::ComputeClosestPointOnLine(Sphere.GetPosition(), m_Vertices[0], m_Vertices[1]);
 	IntersectionNormals[1] = Sphere.GetPosition() - FVectorMath::ComputeClosestPointOnLine(Sphere.GetPosition(), m_Vertices[1], m_Vertices[2]);
@@ -221,7 +221,7 @@ void FTriangle::Split(const FPlane& Plane, FArray<vec3> &rPosConvexPoly, FArray<
 
 			if (FQueryIntersection(LineSegment, Plane, Intersection))
 			{
-				fp32 Weight = Intersection.m_Distance / LineSegment.GetNum();
+				float32 Weight = Intersection.m_Distance / LineSegment.GetNum();
 
 				//// Avoid creating too narrow polygons
 				//if (Weight < 1e-3f)

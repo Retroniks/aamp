@@ -76,7 +76,7 @@ void FModuleAudioPlayer::Stop()
 // Function:	DumbSeek
 // Description:	N/A
 // ----------------------------------------------------------------
-void FModuleAudioPlayer::DumbSeek(fp32 TargetPosition)
+void FModuleAudioPlayer::DumbSeek(float32 TargetPosition)
 {
 	if (m_bPlaying)
 	{
@@ -97,7 +97,7 @@ void FModuleAudioPlayer::DumbSeek(fp32 TargetPosition)
 		{
 			const FModuleState& State = m_Frame.m_State;
 			const FModulePattern& Pattern = pSong->GetPattern(State.GetPattern());
-			const float Position = (fp32(State.GetOrder()) + fp32(State.GetRow()) / fp32(Pattern.GetNumRows())) / fp32(pSong->GetNumOrders());
+			const float Position = (float32(State.GetOrder()) + float32(State.GetRow()) / float32(Pattern.GetNumRows())) / float32(pSong->GetNumOrders());
 
 			if (bFirstIteration)
 			{
@@ -385,7 +385,7 @@ void FModuleAudioPlayer::ProduceVisualizationData(uint64 SampleClock)
 		}
 		else
 		{
-			const fp32 RMS = ChannelInfo.m_pVoice->GetRMS();
+			const float32 RMS = ChannelInfo.m_pVoice->GetRMS();
 			rVisChannel.m_aOutput[0] = RMS * ChannelInfo.m_aVoiceVolume[0];
 			rVisChannel.m_aOutput[1] = RMS * ChannelInfo.m_aVoiceVolume[1];
 		}

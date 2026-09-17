@@ -19,7 +19,7 @@ class FSlider : public FWidget
 	F_CLASS_DECLARE(FSlider, FWidget);
 
 public:
-	using LEventClass = FWidgetEvent_Parameter<fp32>;
+	using LEventClass = FWidgetEvent_Parameter<float32>;
 
 	// Setup
 	virtual bool Setup(const FPropertyMapStringKey&) override;
@@ -37,12 +37,12 @@ public:
 	// Set event to trigger when status is changed
 	void SetEvent(const FStringHash& Event) { m_Event = Event; }
 	// Set value in interval [0,1]
-	void SetValue(const fp32 Value, bool bInvokeEvent);
+	void SetValue(const float32 Value, bool bInvokeEvent);
 
 private:
 	FStringHash m_Event;
 	bool m_bScrub = true;
 
 	mutable FCanvasRect m_TrackRect;
-	mutable fp32 m_Value = 0.0f;
+	mutable float32 m_Value = 0.0f;
 };

@@ -34,7 +34,7 @@ public:
 	// Translates this box
 	void Translate(const vec3&);
 	// Enlarges this box uniformly
-	void Enlarge(fp32 Amount);
+	void Enlarge(float32 Amount);
 
 	// Returns true if this box overlaps the specified point
 	bool OverlapsPoint(const vec3& Point) const;

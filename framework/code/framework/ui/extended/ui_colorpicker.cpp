@@ -23,9 +23,9 @@ F_CLASS_REGISTER(FColorWidget);
 // ----------------------------------------------------------------
 static FColor32 HSVToRGB(const vec3& HSV)
 {
-	const fp32 R = FClamp01( FMath::Abs(HSV[0] * 6 - 3) - 1 );
-	const fp32 G = FClamp01( 2 - FMath::Abs(HSV[0] * 6 - 2) );
-	const fp32 B = FClamp01( 2 - FMath::Abs(HSV[0] * 6 - 4) );
+	const float32 R = FClamp01( FMath::Abs(HSV[0] * 6 - 3) - 1 );
+	const float32 G = FClamp01( 2 - FMath::Abs(HSV[0] * 6 - 2) );
+	const float32 B = FClamp01( 2 - FMath::Abs(HSV[0] * 6 - 4) );
 	const vec3 Hue(R, G, B);
 
 	return FColor32(((Hue - vec3(1)) * HSV[1] + vec3(1)) * HSV[2]);
@@ -37,12 +37,12 @@ static FColor32 HSVToRGB(const vec3& HSV)
 // ----------------------------------------------------------------
 static vec3 RGBToHSV(const FColor32& Color)
 {
-	const fp32 R = Color.GetRedF32();
-	const fp32 G = Color.GetGreenF32();
-	const fp32 B = Color.GetBlueF32();
-	const fp32 Min = FMin3(R, G, B);
-	const fp32 Max = FMax3(R, G, B);
-	const fp32 Chroma = Max - Min;
+	const float32 R = Color.GetRedF32();
+	const float32 G = Color.GetGreenF32();
+	const float32 B = Color.GetBlueF32();
+	const float32 Min = FMin3(R, G, B);
+	const float32 Max = FMax3(R, G, B);
+	const float32 Chroma = Max - Min;
 
 	vec3 HSV;
 
@@ -82,7 +82,7 @@ static vec3 RGBToHSV(const FColor32& Color)
 // Function:	KelvinToRGB
 // Description:	N/A
 // ----------------------------------------------------------------
-static FColor32 KelvinToRGB(fp32 Kelvin)
+static FColor32 KelvinToRGB(float32 Kelvin)
 {
 	float Temp = Kelvin / 100.0f;
 	float Red = 0.0f;
@@ -369,7 +369,7 @@ void FColorPickerHComponent::SetHSV(const vec3& HSV)
 // Function:	GetH
 // Description:	N/A
 // ----------------------------------------------------------------
-fp32 FColorPickerHComponent::GetH() const
+float32 FColorPickerHComponent::GetH() const
 {
 	return 1.0f - m_HSVCoordinate.y;
 }
@@ -512,7 +512,7 @@ bool FColorPicker::Event_OnCancel(FUserInterface*, const FSharedPtr<FWidgetEvent
 // ----------------------------------------------------------------
 bool FColorPicker::Event_OnChangeH(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
-	const fp32 H = m_PickerH->GetH();
+	const float32 H = m_PickerH->GetH();
 	const vec2 SV = m_PickerSV->GetSV();
 	const vec3 HSV(H, SV[0], SV[1]);
 
@@ -527,7 +527,7 @@ bool FColorPicker::Event_OnChangeH(FUserInterface*, const FSharedPtr<FWidgetEven
 // ----------------------------------------------------------------
 bool FColorPicker::Event_OnChangeSV(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
-	const fp32 H = m_PickerH->GetH();
+	const float32 H = m_PickerH->GetH();
 	const vec2 SV = m_PickerSV->GetSV();
 	const vec3 HSV(H, SV[0], SV[1]);
 

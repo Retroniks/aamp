@@ -31,7 +31,7 @@ struct FModuleVisFrame
 		int m_NoteAge;
 		bool m_bMuted;
 		bool m_bPlaying;
-		fp32 m_aOutput[2];
+		float32 m_aOutput[2];
 	} m_aChannels[F_MOD_MAX_CHANNELS];
 };
 
@@ -50,7 +50,7 @@ class FModuleAudioPlayer : protected FMusicCallback
 		int m_NoteAge = 0;
 		int m_aVolume[2] = { };
 		bool m_bMute = false;
-		fp32 m_aVoiceVolume[2] = { };
+		float32 m_aVoiceVolume[2] = { };
 		FModuleVoice* m_pVoice = nullptr;
 	};
 
@@ -63,7 +63,7 @@ public:
 	// Stop module
 	void Stop();
 	// Dump and slow seek
-	void DumbSeek(fp32 TargetPosition);
+	void DumbSeek(float32 TargetPosition);
 	// Read visualization data for the given sample clock or return false if not playing
 	bool UpdateVisualization(uint64 SampleClock, FModuleVisFrame& rData);
 

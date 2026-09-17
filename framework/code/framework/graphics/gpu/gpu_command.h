@@ -118,7 +118,7 @@ public:
 	}
 
 	// Enable depth-buffer clear
-	void ClearDepth(fp32 ClearTo)
+	void ClearDepth(float32 ClearTo)
 	{
 		m_Depth = ClearTo;
 		m_ClearFlags |= F_GPU_CLEAR_DEPTH;
@@ -136,7 +136,7 @@ public:
 	// Clear color to clear to
 	FColor128Linear m_Color;
 	// Depth value to clear to
-	fp32 m_Depth = 0.0f;
+	float32 m_Depth = 0.0f;
 	// Stencil value to clear to
 	uint8 m_Stencil = 0;
 	// What buffers to clear

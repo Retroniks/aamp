@@ -32,17 +32,17 @@ uint8 FPerlinNoise::ms_lPermutations[512] =
 	50,45,127,4,150,254,138,236,205,93,222,114,67,29,24,72,243,141,128,195,78,66,215,61,156,180
 };
 
-fp32 FPerlinNoise::Noise1(fp32 x)
+float32 FPerlinNoise::Noise1(float32 x)
 {
 	return Noise3(x, 0, 0);
 }
 
-fp32 FPerlinNoise::Noise2(fp32 x, fp32 y)
+float32 FPerlinNoise::Noise2(float32 x, float32 y)
 {
 	return Noise3(x, y, 0);
 }
 
-fp32 FPerlinNoise::Noise3(fp32 x, fp32 y, fp32 z)
+float32 FPerlinNoise::Noise3(float32 x, float32 y, float32 z)
 {
 	x = FMath::Abs(x);
 	y = FMath::Abs(y);
@@ -54,9 +54,9 @@ fp32 FPerlinNoise::Noise3(fp32 x, fp32 y, fp32 z)
 	x -= FMath::Floor(x);													/* FIND RELATIVE X,Y,Z */
 	y -= FMath::Floor(y);													/* OF POINT IN CUBE.   */
 	z -= FMath::Floor(z);
-	fp32 u = Fade(x);														/* COMPUTE FADE CURVES */
-	fp32 v = Fade(y);														/* FOR EACH OF X,Y,Z.  */
-	fp32 w = Fade(z);
+	float32 u = Fade(x);														/* COMPUTE FADE CURVES */
+	float32 v = Fade(y);														/* FOR EACH OF X,Y,Z.  */
+	float32 w = Fade(z);
 	int A = ms_lPermutations[X]+Y;
 	int AA = ms_lPermutations[A]+Z;
 	int AB = ms_lPermutations[A+1]+Z;										/* HASH COORDINATES OF */
@@ -74,10 +74,10 @@ fp32 FPerlinNoise::Noise3(fp32 x, fp32 y, fp32 z)
 		Grad(ms_lPermutations[BB+1], x-1, y-1, z-1))));
 }
 
-fp32 FPerlinNoise::Turbulence1(fp32 x, int nOctaves)
+float32 FPerlinNoise::Turbulence1(float32 x, int nOctaves)
 {
-	fp32 Turbulence = 0.0f;
-	fp32 OctaveCoeff = 1.0f;
+	float32 Turbulence = 0.0f;
+	float32 OctaveCoeff = 1.0f;
 
 	for (int Octave = 0; Octave < nOctaves; Octave++)
 	{
@@ -88,10 +88,10 @@ fp32 FPerlinNoise::Turbulence1(fp32 x, int nOctaves)
 	return Turbulence;
 }
 
-fp32 FPerlinNoise::Turbulence2(fp32 x, fp32 y, int nOctaves)
+float32 FPerlinNoise::Turbulence2(float32 x, float32 y, int nOctaves)
 {
-	fp32 Turbulence = 0.0f;
-	fp32 OctaveCoeff = 1.0f;
+	float32 Turbulence = 0.0f;
+	float32 OctaveCoeff = 1.0f;
 
 	for (int Octave = 0; Octave < nOctaves; Octave++)
 	{
@@ -102,10 +102,10 @@ fp32 FPerlinNoise::Turbulence2(fp32 x, fp32 y, int nOctaves)
 	return Turbulence;
 }
 
-fp32 FPerlinNoise::Turbulence3(fp32 x, fp32 y, fp32 z, int nOctaves)
+float32 FPerlinNoise::Turbulence3(float32 x, float32 y, float32 z, int nOctaves)
 {
-	fp32 Turbulence = 0.0f;
-	fp32 OctaveCoeff = 1.0f;
+	float32 Turbulence = 0.0f;
+	float32 OctaveCoeff = 1.0f;
 
 	for (int Octave = 0; Octave < nOctaves; Octave++)
 	{
@@ -116,20 +116,20 @@ fp32 FPerlinNoise::Turbulence3(fp32 x, fp32 y, fp32 z, int nOctaves)
 	return Turbulence;
 }
 
-fp32 FPerlinNoise::Fade(fp32 t)
+float32 FPerlinNoise::Fade(float32 t)
 {
 	return t * t * t * (t * (t * 6 - 15) + 10);
 }
 
-fp32 FPerlinNoise::Lerp(fp32 t, fp32 a, fp32 b)
+float32 FPerlinNoise::Lerp(float32 t, float32 a, float32 b)
 {
 	return a + t * (b - a);
 }
 
-fp32 FPerlinNoise::Grad(int Hash, fp32 x, fp32 y, fp32 z)
+float32 FPerlinNoise::Grad(int Hash, float32 x, float32 y, float32 z)
 {
 	int h = Hash & 15;														/* CONVERT LO 4 BITS OF HASH CODE */
-	fp32 u = h < 8 ? x : y;													/* INTO 12 GRADIENT DIRECTIONS.   */
-	fp32 v = h < 4 ? y : h==12||h==14 ? x : z;
+	float32 u = h < 8 ? x : y;													/* INTO 12 GRADIENT DIRECTIONS.   */
+	float32 v = h < 4 ? y : h==12||h==14 ? x : z;
 	return ((h&1) == 0 ? u : -u) + ((h&2) == 0 ? v : -v);
 }

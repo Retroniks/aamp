@@ -34,7 +34,7 @@ public:
 	void ProduceAsync(ma_decoder* pDecoder);
 
 	// Copy decoded frames into output array, returns number of frames consumed
-	int Consume(FArray<fp32, 16>& rOutData, uint nFrames);
+	int Consume(FArray<float32, 16>& rOutData, uint nFrames);
 
 	// Returns the maximum number of frames in the buffer
 	int GetMaxFrames() const { return m_nMaxFrames; }
@@ -53,7 +53,7 @@ public:
 private:
 	std::atomic<bool> m_bReady = false;
 	FJobHandle m_hProduceJob;
-	fp32* m_pBuffer = nullptr;
+	float32* m_pBuffer = nullptr;
 	uint m_nMaxFrames = 0;
 	uint m_nFramesLeft = 0;
 	uint m_nFramesRead = 0;
@@ -72,7 +72,7 @@ class FAudioDecoder
 public:
 	struct LDecodedAudio
 	{
-		fp32* m_pBuffer = nullptr;
+		float32* m_pBuffer = nullptr;
 		uint m_nSamples = 0;
 		bool m_bEOF = false;
 	};
@@ -91,7 +91,7 @@ public:
 private:
 	FUniquePtr<ma_decoder> m_Decoder;
 	FUniquePtr<FReader> m_Reader;
-	FArray<fp32, 16> m_TempBuffer;
+	FArray<float32, 16> m_TempBuffer;
 
 	FAudioDecodeBuffer m_aDecodeBuffers[2];
 	uint32 m_iConsumeBuffer = 0;

@@ -26,7 +26,7 @@ struct FLineIntersection
 	// Normal of the intersection
 	vec3 m_Normal;
 	// Distance to the intersection
-	fp32 m_Distance;
+	float32 m_Distance;
 };
 
 // ----------------------------------------------------------------
@@ -41,9 +41,9 @@ public:
 	// Look-at matrix
 	static mat4 ConstructLookAtMatrix(const vec3& Position, const vec3& View, const vec3& Up);
 	// Orthographic projection matrix
-	static mat4 ConstructOrthographicProjectionMatrix(fp32 XMin, fp32 XMax, fp32 YMin, fp32 YMax, fp32 ZMin, fp32 ZMax);
+	static mat4 ConstructOrthographicProjectionMatrix(float32 XMin, float32 XMax, float32 YMin, float32 YMax, float32 ZMin, float32 ZMax);
 	// Perspective projection matrix
-	static mat4 ConstructPerspectiveProjectionMatrix(fp32 FieldOfView, fp32 Aspect, fp32 Near, fp32 Far);
+	static mat4 ConstructPerspectiveProjectionMatrix(float32 FieldOfView, float32 Aspect, float32 Near, float32 Far);
 
 	// Converts a quaternion to a 4x4 rotation matrix
 	template <typename T> static FMatrix4x4<T> ConvertQuaternionToMatrix4x4(const FQuaternion<T>& Quat);
@@ -54,7 +54,7 @@ public:
 	template <typename T> static FVector3<T> ComputeCartesianFromSphericalCoordinate(T Radius, T Phi, T Theta);
 
 	// Computes the intersection of a line and a plane, returns true if hit otherwise false
-	static bool IntersectLinePlane(const class FLineSegment&, const FPlane<fp32>&, FLineIntersection&);
+	static bool IntersectLinePlane(const class FLineSegment&, const FPlane<float32>&, FLineIntersection&);
 	// Computes the intersection of a line and a sphere, returns true if hit otherwise false
 	static bool IntersectLineSphere(const class FLineSegment&, const class FSphere&, FLineIntersection&);
 	// Computes the intersection of a line and an axis-alined bounding box, returns true if hit otherwise false
@@ -65,7 +65,7 @@ public:
 	// Returns the world-space forward, right and up vectors from a view matrix
 	static void GetCameraVectors(const mat4& ViewMat, vec3& rFwd, vec3& rRight, vec3& rUp);
 	// Returns the euler angles of an rotation matrix
-	static void GetMatrixEulerAngles(const mat4& Mat, fp32& rAngleX, fp32& rAngleY, fp32& rAngleZ);
+	static void GetMatrixEulerAngles(const mat4& Mat, float32& rAngleX, float32& rAngleY, float32& rAngleZ);
 	// Returns the angle between two 2-dimensional vectors
 	template <typename T> static T GetAngle(const FVector2<T>& u, const FVector2<T>& v);
 	// Returns the angle between two 3-dimensional vectors

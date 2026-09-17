@@ -24,7 +24,7 @@ FLineSegment::FLineSegment(const vec3& Start, const vec3& End)
 // Function:	GetPointAt
 // Description:	N/A
 // ----------------------------------------------------------------
-vec3 FLineSegment::GetPointAt(fp32 t) const
+vec3 FLineSegment::GetPointAt(float32 t) const
 {
 	return m_Start + t * (m_End - m_Start);
 }
@@ -35,7 +35,7 @@ vec3 FLineSegment::GetPointAt(fp32 t) const
 // ----------------------------------------------------------------
 vec3 FLineSegment::GetClosestApproach(const vec3& Point) const
 {
-	const fp32 t = vec3::Dot(m_Direction, Point - m_Start);
+	const float32 t = vec3::Dot(m_Direction, Point - m_Start);
 
 	if (t <= 0)
 		return m_Start;
@@ -54,19 +54,19 @@ void FLineSegment::GetClosestApproach(const FLineSegment& Other, vec3& p0, vec3&
 	const vec3 d0 = m_End - m_Start;
 	const vec3 d1 = Other.m_End - Other.m_Start;
 
-	const fp32 a = vec3::Dot(d0, d0);
-	const fp32 b = vec3::Dot(d0, d1);
-	const fp32 c = vec3::Dot(d1, d1);
+	const float32 a = vec3::Dot(d0, d0);
+	const float32 b = vec3::Dot(d0, d1);
+	const float32 c = vec3::Dot(d1, d1);
 
-	const fp32 Denomenator = a*c - b*b;
+	const float32 Denomenator = a*c - b*b;
 
 	if (FMath::Abs(Denomenator) > 1e-5f)
 	{
-		const fp32 DenomenatorRcp = 1.0f / Denomenator;
-		const fp32 d = vec3::Dot(d0, m_Start - Other.m_Start);
-		const fp32 e = vec3::Dot(d1, m_Start - Other.m_Start);
-		const fp32 s = FClamp01((b*e - c*d) * DenomenatorRcp);
-		const fp32 t = FClamp01((a*e - b*d) * DenomenatorRcp);
+		const float32 DenomenatorRcp = 1.0f / Denomenator;
+		const float32 d = vec3::Dot(d0, m_Start - Other.m_Start);
+		const float32 e = vec3::Dot(d1, m_Start - Other.m_Start);
+		const float32 s = FClamp01((b*e - c*d) * DenomenatorRcp);
+		const float32 t = FClamp01((a*e - b*d) * DenomenatorRcp);
 
 		p0 = GetPointAt(s);
 		p1 = Other.GetPointAt(t);
@@ -82,7 +82,7 @@ void FLineSegment::GetClosestApproach(const FLineSegment& Other, vec3& p0, vec3&
 // Function:	GetTransformed
 // Description:	N/A
 // ----------------------------------------------------------------
-FLineSegment FLineSegment::GetTransformed(const FMatrix4x4<fp32>& Transform) const
+FLineSegment FLineSegment::GetTransformed(const FMatrix4x4<float32>& Transform) const
 {
 	return FLineSegment(Transform * m_Start, Transform * m_End);
 }

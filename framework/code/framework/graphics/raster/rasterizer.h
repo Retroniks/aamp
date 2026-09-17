@@ -30,15 +30,15 @@ public:
 	// Rasterize opaque pixel
 	void Pixel(int x, int y, uint32 ColorSRGB) const;
 	// Rasterize alpha-blended pixel
-	void PixelBlended(int x, int y, uint32 ColorSRGB, fp32 Alpha) const;
-	void PixelBlended(int x, int y, v128 ColorLinear, fp32 Alpha) const;
+	void PixelBlended(int x, int y, uint32 ColorSRGB, float32 Alpha) const;
+	void PixelBlended(int x, int y, v128 ColorLinear, float32 Alpha) const;
 	// Rasterize sub-pixel with bilinear weights
-	void PixelBilinear(fp32 x, fp32 y, uint32 ColorSRGB) const;
+	void PixelBilinear(float32 x, float32 y, uint32 ColorSRGB) const;
 
 	// Rasterize opaque line without anti-aliasing
-	void Line(fp32 x0, fp32 y0, fp32 x1, fp32 y1, uint32 ColorSRGB) const;
+	void Line(float32 x0, float32 y0, float32 x1, float32 y1, uint32 ColorSRGB) const;
 	// Rasterize blended line with anti-aliasing
-	void LineBlended(fp32 x0, fp32 y0, fp32 x1, fp32 y1, uint32 ColorSRGB) const;
+	void LineBlended(float32 x0, float32 y0, float32 x1, float32 y1, uint32 ColorSRGB) const;
 
 protected:
 	v128 DecodeSRGBApprox(uint32 ColorSRGB) const;
@@ -64,7 +64,7 @@ F_INLINE void FRasterizer::Pixel(int x, int y, uint32 ColorSRGB) const
 // Function:	PixelBlended
 // Description:	N/A
 // ----------------------------------------------------------------
-F_INLINE void FRasterizer::PixelBlended(int x, int y, uint32 ColorSRGB, fp32 Alpha) const
+F_INLINE void FRasterizer::PixelBlended(int x, int y, uint32 ColorSRGB, float32 Alpha) const
 {
 	PixelBlended(x, y, DecodeSRGBApprox(ColorSRGB), Alpha);
 }
@@ -74,10 +74,10 @@ F_INLINE void FRasterizer::PixelBlended(int x, int y, uint32 ColorSRGB, fp32 Alp
 FRasterizer::PixelBlended
 ================================================
 */
-F_INLINE void FRasterizer::PixelBlended(int x, int y, v128 ColorLinear, fp32 Alpha) const {
+F_INLINE void FRasterizer::PixelBlended(int x, int y, v128 ColorLinear, float32 Alpha) const {
 	if (Alpha > 0.0f && x >= 0 && y >= 0 && x < m_Width && y < m_Height)
 	{
-		const fp32 AlphaInv = 1.0f - Alpha;
+		const float32 AlphaInv = 1.0f - Alpha;
 		const uint32 Src = m_pPixels[y * m_Width + x];
 
 		v128 c = DecodeSRGBApprox(Src);
@@ -91,7 +91,7 @@ F_INLINE void FRasterizer::PixelBlended(int x, int y, v128 ColorLinear, fp32 Alp
 // Function:	PixelBilinear
 // Description:	N/A
 // ----------------------------------------------------------------
-F_INLINE void FRasterizer::PixelBilinear(fp32 x, fp32 y, uint32 ColorSRGB) const
+F_INLINE void FRasterizer::PixelBilinear(float32 x, float32 y, uint32 ColorSRGB) const
 {
 	const auto xi = int(FMath::Floor(x));
 	const auto yi = int(FMath::Floor(y));

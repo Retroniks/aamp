@@ -58,7 +58,7 @@ private:
 	// Zero every joystick scan code for a device slot
 	void ClearGamepadState(int iDevice);
 	// Split a signed axis into its positive and negative scan codes
-	void UpdateGamepadAxis(int iDevice, FInputScanCode Positive, FInputScanCode Negative, fp32 Value);
+	void UpdateGamepadAxis(int iDevice, FInputScanCode Positive, FInputScanCode Negative, float32 Value);
 
 private:
 	LGamepad m_aGamepads[F_INPUT_MAX_DEVICES];

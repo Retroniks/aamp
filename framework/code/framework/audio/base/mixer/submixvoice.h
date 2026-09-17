@@ -60,9 +60,9 @@ public:
 	template <typename T> FUniquePtr<FVoiceGroup<T>> CreateVoices(int nMaxVoices);
 
 	// Set volume in dB
-	void SetPreVolumeDB(fp32 dB);
+	void SetPreVolumeDB(float32 dB);
 	// Set volume in dB
-	void SetPostVolumeDB(fp32 dB);
+	void SetPostVolumeDB(float32 dB);
 	// Set enable/disable flag
 	void SetEnabled(bool bEnabled);
 	// Set mixer callback, pass nullptr to disable
@@ -91,12 +91,12 @@ private:
 	FSharedPtr<FMixerDSP> m_DSP;
 	FArray<FSubmixVoice*> m_SubmixVoices;
 	FArray<FVoiceGroupBase*> m_VoiceGroups;
-	FArray<fp32, 16> m_SubmixBuffer;
+	FArray<float32, 16> m_SubmixBuffer;
 	FMusicCallback* m_pMusic = nullptr;
 	FSubmixVoice* m_pSend = nullptr;
 	FMutex m_Mutex;
-	std::atomic<fp32> m_VolumePre = 1.0f;
-	std::atomic<fp32> m_VolumePost = 1.0f;
+	std::atomic<float32> m_VolumePre = 1.0f;
+	std::atomic<float32> m_VolumePost = 1.0f;
 	std::atomic<bool> m_bEnabled = false;
 	uint m_nMusicFramesLeft = 0;
 };

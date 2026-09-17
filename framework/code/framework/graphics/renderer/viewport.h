@@ -34,7 +34,7 @@ public:
 	void SetDimensions(const ivec2& Size);
 
 	// Set perspective projection
-	void SetPerspectiveProjection(fp32 FieldOfView, fp32 NearClip, fp32 FarClip);
+	void SetPerspectiveProjection(float32 FieldOfView, float32 NearClip, float32 FarClip);
 	// Set orthographic projection
 	void SetOrthographicProjection();
 	// Set custom projection
@@ -43,11 +43,11 @@ public:
 	// Returns view rectangle
 	FRect<int> GetRect() const { return FRect<int>::SizeConstruct(m_Position, m_Dimensions); }
 	// Returns field of view in radians
-	fp32 GetFieldOfView() const { return m_FieldOfView; }
+	float32 GetFieldOfView() const { return m_FieldOfView; }
 	// Returns distance to far clip plane
-	fp32 GetFarClip() const { return m_FarClip; }
+	float32 GetFarClip() const { return m_FarClip; }
 	// Returns distance to near clip plane
-	fp32 GetNearClip() const { return m_NearClip; }
+	float32 GetNearClip() const { return m_NearClip; }
 	// Returns view rectangle width
 	int GetWidth() const { return m_Dimensions.x; }
 	// Returns view rectangle height
@@ -57,9 +57,9 @@ public:
 	// Returns view rectangle dimensions
 	const ivec2& GetDimensions() const { return m_Dimensions; }
 	// Returns aspect ratio
-	fp32 GetAspectRatio() const { return m_AspectRatio;; }
+	float32 GetAspectRatio() const { return m_AspectRatio;; }
 	// Returns one over aspect ratio
-	fp32 GetAspectRatioRcp() const { return m_AspectRatioRcp; }
+	float32 GetAspectRatioRcp() const { return m_AspectRatioRcp; }
 	// Returns current projection transform
 	const mat4& GetProjectionTransform() const { return m_ProjectionTransform; }
 
@@ -71,10 +71,10 @@ private:
 	mat4 m_ProjectionTransform;
 	ivec2 m_Position;
 	ivec2 m_Dimensions;
-	fp32 m_FieldOfView;
-	fp32 m_FarClip;
-	fp32 m_NearClip;
-	fp32 m_AspectRatio;
-	fp32 m_AspectRatioRcp;
+	float32 m_FieldOfView;
+	float32 m_FarClip;
+	float32 m_NearClip;
+	float32 m_AspectRatio;
+	float32 m_AspectRatioRcp;
 	LProjection m_ProjectionType;
 };

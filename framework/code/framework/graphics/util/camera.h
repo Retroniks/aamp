@@ -58,8 +58,8 @@ protected:
 	vec3 m_Up;
 	vec3 m_Forward;
 	vec3 m_Position;
-	fp32 m_HAngle;
-	fp32 m_VAngle;
+	float32 m_HAngle;
+	float32 m_VAngle;
 
 	bool m_bViewTransformDirty;
 };

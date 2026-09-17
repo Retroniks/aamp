@@ -14,15 +14,15 @@
 // ----------------------------------------------------------------
 void FViewFrustum::Extract(const mat4& ViewProjection, const vec3& ViewOrigin)
 {
-	const fp32* pVP = ViewProjection.GetPtr();
+	const float32* pVP = ViewProjection.GetPtr();
 
 	Clear();
-	AddPlane(FPlane<fp32>(pVP[3] - pVP[0], pVP[7] - pVP[4], pVP[11] - pVP[8], pVP[15] - pVP[12]), PLANETAG_SIDE); // Right
-	AddPlane(FPlane<fp32>(pVP[3] + pVP[0], pVP[7] + pVP[4], pVP[11] + pVP[8], pVP[15] + pVP[12]), PLANETAG_SIDE); // Left
-	AddPlane(FPlane<fp32>(pVP[3] + pVP[1], pVP[7] + pVP[5], pVP[11] + pVP[9], pVP[15] + pVP[13]), PLANETAG_SIDE); // Bottom
-	AddPlane(FPlane<fp32>(pVP[3] - pVP[1], pVP[7] - pVP[5], pVP[11] - pVP[9], pVP[15] - pVP[13]), PLANETAG_SIDE); // Top
-	AddPlane(FPlane<fp32>(pVP[3] - pVP[2], pVP[7] - pVP[6], pVP[11] - pVP[10], pVP[15] - pVP[14]), PLANETAG_FAR); // Far
-	AddPlane(FPlane<fp32>(pVP[3] + pVP[2], pVP[7] + pVP[6], pVP[11] + pVP[10], pVP[15] + pVP[14]), PLANETAG_NEAR); // Near
+	AddPlane(FPlane<float32>(pVP[3] - pVP[0], pVP[7] - pVP[4], pVP[11] - pVP[8], pVP[15] - pVP[12]), PLANETAG_SIDE); // Right
+	AddPlane(FPlane<float32>(pVP[3] + pVP[0], pVP[7] + pVP[4], pVP[11] + pVP[8], pVP[15] + pVP[12]), PLANETAG_SIDE); // Left
+	AddPlane(FPlane<float32>(pVP[3] + pVP[1], pVP[7] + pVP[5], pVP[11] + pVP[9], pVP[15] + pVP[13]), PLANETAG_SIDE); // Bottom
+	AddPlane(FPlane<float32>(pVP[3] - pVP[1], pVP[7] - pVP[5], pVP[11] - pVP[9], pVP[15] - pVP[13]), PLANETAG_SIDE); // Top
+	AddPlane(FPlane<float32>(pVP[3] - pVP[2], pVP[7] - pVP[6], pVP[11] - pVP[10], pVP[15] - pVP[14]), PLANETAG_FAR); // Far
+	AddPlane(FPlane<float32>(pVP[3] + pVP[2], pVP[7] + pVP[6], pVP[11] + pVP[10], pVP[15] + pVP[14]), PLANETAG_NEAR); // Near
 
 	m_NearPlaneViewOrigin = m_Planes.GetLast().ProjectPoint(ViewOrigin);
 }
@@ -72,7 +72,7 @@ bool FViewFrustum::OverlapsPointCloud(const vec3* pPoints, int nPoints) const
 // Function:	OverlapsSphere
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FViewFrustum::OverlapsSphere(const vec3& Center, fp32 Radius) const
+bool FViewFrustum::OverlapsSphere(const vec3& Center, float32 Radius) const
 {
 	for (int i = 0; i < m_Planes.GetNum(); i++)
 	{
@@ -138,7 +138,7 @@ void FViewFrustum::Clear(LPlaneTag Tag)
 // Function:	AddPlane
 // Description:	N/A
 // ----------------------------------------------------------------
-void FViewFrustum::AddPlane(const FPlane<fp32>& Plane, LPlaneTag PlaneType)
+void FViewFrustum::AddPlane(const FPlane<float32>& Plane, LPlaneTag PlaneType)
 {
 	F_ASSERT(m_Planes.GetNum() < MAX_PLANES);
 	m_Planes.PushBack(Plane);

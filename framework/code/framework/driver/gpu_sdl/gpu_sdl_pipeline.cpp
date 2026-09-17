@@ -145,8 +145,8 @@ SDL_GPUGraphicsPipeline* FGpuPipelineCache_SDL::BuildPipeline(const FGpuPipeline
 	if (Desc.m_DepthOffset != 0)
 	{
 		RastState.enable_depth_bias = true;
-		RastState.depth_bias_slope_factor = fp32(Desc.m_DepthOffset >> 8);
-		RastState.depth_bias_constant_factor = fp32(Desc.m_DepthOffset & 0xFF);
+		RastState.depth_bias_slope_factor = float32(Desc.m_DepthOffset >> 8);
+		RastState.depth_bias_constant_factor = float32(Desc.m_DepthOffset & 0xFF);
 		RastState.depth_bias_clamp = 0.0f;
 	}
 

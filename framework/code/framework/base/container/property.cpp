@@ -127,7 +127,7 @@ void FProperty::SetValue(int64 Value)
 // Function:	SetValue
 // Description:	N/A
 // ----------------------------------------------------------------
-void FProperty::SetValue(fp32 Value)
+void FProperty::SetValue(float32 Value)
 {
 	Clear();
 
@@ -139,12 +139,12 @@ void FProperty::SetValue(fp32 Value)
 // Function:	SetValue
 // Description:	N/A
 // ----------------------------------------------------------------
-void FProperty::SetValue(fp64 Value)
+void FProperty::SetValue(float64 Value)
 {
 	Clear();
 
-	m_Value_Float = (fp32)Value;
-	m_Type = T_FLOAT32; // Currently we store fp64 as fp32
+	m_Value_Float = (float32)Value;
+	m_Type = T_FLOAT32; // Currently we store float64 as float32
 }
 
 // ----------------------------------------------------------------
@@ -197,8 +197,8 @@ void FProperty::SetValue(const ivec2& Value)
 {
 	Clear();
 
-	m_Value_Vec2[0] = (fp32)Value.x;
-	m_Value_Vec2[1] = (fp32)Value.y;
+	m_Value_Vec2[0] = (float32)Value.x;
+	m_Value_Vec2[1] = (float32)Value.y;
 	m_Type = T_VEC2;
 }
 
@@ -210,9 +210,9 @@ void FProperty::SetValue(const ivec3& Value)
 {
 	Clear();
 
-	m_Value_Vec3[0] = (fp32)Value.x;
-	m_Value_Vec3[1] = (fp32)Value.y;
-	m_Value_Vec3[2] = (fp32)Value.z;
+	m_Value_Vec3[0] = (float32)Value.x;
+	m_Value_Vec3[1] = (float32)Value.y;
+	m_Value_Vec3[2] = (float32)Value.z;
 	m_Type = T_VEC3;
 }
 
@@ -224,10 +224,10 @@ void FProperty::SetValue(const ivec4& Value)
 {
 	Clear();
 
-	m_Value_Vec4[0] = (fp32)Value.x;
-	m_Value_Vec4[1] = (fp32)Value.y;
-	m_Value_Vec4[2] = (fp32)Value.z;
-	m_Value_Vec4[3] = (fp32)Value.w;
+	m_Value_Vec4[0] = (float32)Value.x;
+	m_Value_Vec4[1] = (float32)Value.y;
+	m_Value_Vec4[2] = (float32)Value.z;
+	m_Value_Vec4[3] = (float32)Value.w;
 	m_Type = T_VEC4;
 }
 
@@ -299,28 +299,28 @@ bool FProperty::SetValue(LType Type, const FString& String)
 			break;
 		case T_VEC2:
 		{
-			fp32 k[2] = { 0.0f };
+			float32 k[2] = { 0.0f };
 			bSuccess = FStringTools::Parse(pStr, "%g,%g", &k[0], &k[1]) == 2;
 			SetValue(vec2(k[0], k[1]));
 			break;
 		}
 		case T_VEC3:
 		{
-			fp32 k[3] = { 0.0f };
+			float32 k[3] = { 0.0f };
 			bSuccess = FStringTools::Parse(pStr, "%g,%g,%g", &k[0], &k[1], &k[2]) == 3;
 			SetValue(vec3(k[0], k[1], k[2]));
 			break;
 		}
 		case T_VEC4:
 		{
-			fp32 k[4] = { 0.0f };
+			float32 k[4] = { 0.0f };
 			bSuccess = FStringTools::Parse(pStr, "%g,%g,%g,%g", &k[0], &k[1], &k[2], &k[3]) == 4;
 			SetValue(vec4(k[0], k[1], k[2], k[3]));
 			break;
 		}
 		case T_MAT4:
 		{
-			fp32 k[16] = { 0.0f };
+			float32 k[16] = { 0.0f };
 			bSuccess = FStringTools::Parse(pStr,
 				"%g,%g,%g,%g, %g,%g,%g,%g, %g,%g,%g,%g, %g,%g,%g,%g",
 				&k[0], &k[1], &k[2], &k[3], &k[4], &k[5], &k[6], &k[7],
@@ -421,7 +421,7 @@ bool FProperty::GetValue(int64& rValue) const
 // Function:	GetValue
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FProperty::GetValue(fp32& rValue) const
+bool FProperty::GetValue(float32& rValue) const
 {
 	if (m_Type == T_FLOAT32)
 	{
@@ -436,7 +436,7 @@ bool FProperty::GetValue(fp32& rValue) const
 // Function:	GetValue
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FProperty::GetValue(fp64& rValue) const
+bool FProperty::GetValue(float64& rValue) const
 {
 	if (m_Type == T_FLOAT32)
 	{

@@ -31,8 +31,8 @@ public:
 	F_INLINE FFixedPoint() { }
 	F_INLINE constexpr FFixedPoint(const FFixedPoint& v) { x = v.x; }
 	F_INLINE constexpr FFixedPoint(const T v) { x = v << TFractionBits; }
-	F_INLINE constexpr FFixedPoint(const fp32 v) { x = T(ONE * v); }
-	F_INLINE constexpr FFixedPoint(const fp64 v) { x = T(ONE * v); }
+	F_INLINE constexpr FFixedPoint(const float32 v) { x = T(ONE * v); }
+	F_INLINE constexpr FFixedPoint(const float64 v) { x = T(ONE * v); }
 
 	template <typename T2, typename TBig2, T2 TFractionBits2>
 	F_INLINE constexpr explicit FFixedPoint(const FFixedPoint<T2, TBig2, TFractionBits2>& From);
@@ -74,8 +74,8 @@ public:
 	F_INLINE friend FFixedPoint operator / (const int i, const FFixedPoint& f) { FFixedPoint a; a.x = T((TBig(i) << (2 * TFractionBits)) / TBig(f.x)); return a; }
 
 	F_INLINE explicit operator T () const;
-	F_INLINE explicit operator fp32 () const { return x * (1.0f / ONE); }
-	F_INLINE explicit operator fp64 () const { return x * (1.0 / ONE); }
+	F_INLINE explicit operator float32 () const { return x * (1.0f / ONE); }
+	F_INLINE explicit operator float64 () const { return x * (1.0 / ONE); }
 
 	T x;
 };

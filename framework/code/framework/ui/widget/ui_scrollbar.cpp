@@ -11,11 +11,11 @@
 #include <framework/ui/ui.h>
 #include "ui_scrollbar.h"
 
-const fp32 SCROLL_SPEED = 50.0f;
-const fp32 SCROLL_DAMPING = 4.0f;
-const fp32 SCROLL_DEADZONE = 0.5f;
-const fp32 SCROLL_ELASTICITY = 1.5f;
-const fp32 SCROLL_STICKINESS = 0.5f;
+const float32 SCROLL_SPEED = 50.0f;
+const float32 SCROLL_DAMPING = 4.0f;
+const float32 SCROLL_DEADZONE = 0.5f;
+const float32 SCROLL_ELASTICITY = 1.5f;
+const float32 SCROLL_STICKINESS = 0.5f;
 
 // ----------------------------------------------------------------
 // Function:	FScrollBar
@@ -60,10 +60,10 @@ void FScrollBar::Update(const FStepInfo& StepInfo)
 {
 	if (m_Speed != 0.0f || m_Error != 0.0f)
 	{
-		const fp32 dt = StepInfo.GetDeltaTime32();
+		const float32 dt = StepInfo.GetDeltaTime32();
 
 		// Compute how much to move the window
-		const fp32 WindowOffset = SCROLL_SPEED * dt * m_Speed;
+		const float32 WindowOffset = SCROLL_SPEED * dt * m_Speed;
 		const int WindowOffsetInt = FMath::RoundToInt32(WindowOffset + m_Error);
 
 		// Update error
@@ -87,7 +87,7 @@ void FScrollBar::Update(const FStepInfo& StepInfo)
 // ----------------------------------------------------------------
 bool FScrollBar::OnMouseWheel(const FInputState&, int Delta)
 {
-	Scroll(fp32(-Delta));
+	Scroll(float32(-Delta));
 	return true;
 }
 
@@ -183,7 +183,7 @@ void FScrollBar::OnMouseLeave(const FInputState&)
 // Function:	Scroll
 // Description:	N/A
 // ----------------------------------------------------------------
-void FScrollBar::Scroll(fp32 Amount)
+void FScrollBar::Scroll(float32 Amount)
 {
 	// Only scroll if there are something to scroll
 	if (Amount == 0 || m_ContentHeight <= m_WindowHeight)
@@ -193,7 +193,7 @@ void FScrollBar::Scroll(fp32 Amount)
 	if (Amount > 0 && m_WindowPosition >= m_ContentHeight - m_WindowHeight)
 		return;
 
-	const fp32 Acceleration = Amount * m_Sensitivity;
+	const float32 Acceleration = Amount * m_Sensitivity;
 
 	if (FMath::Abs(m_Speed) < SCROLL_DEADZONE || FMath::Sign(m_Speed) == FMath::Sign(Acceleration))
 		m_Speed += Acceleration;

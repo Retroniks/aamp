@@ -23,7 +23,7 @@ static constexpr float32 RELATIVE_GATE_OFFSET = -10.0f;
 // ----------------------------------------------------------------
 FMixerDSP_LoudnessMeter::FMixerDSP_LoudnessMeter()
 {
-	const float32 NegInf = FNumericLimits<fp32>::GetNegInf();
+	const float32 NegInf = FNumericLimits<float32>::GetNegInf();
 	m_MomentaryLUFS.store(NegInf, std::memory_order_relaxed);
 	m_ShortTermLUFS.store(NegInf, std::memory_order_relaxed);
 	m_IntegratedLUFS.store(NegInf, std::memory_order_relaxed);
@@ -68,7 +68,7 @@ void FMixerDSP_LoudnessMeter::ResetIntegrated()
 		m_aIntegratedBlocks[i] = 0.0f;
 	m_nIntegratedBlockCount = 0;
 
-	const float32 NegInf = FNumericLimits<fp32>::GetNegInf();
+	const float32 NegInf = FNumericLimits<float32>::GetNegInf();
 	m_MomentaryLUFS.store(NegInf, std::memory_order_relaxed);
 	m_ShortTermLUFS.store(NegInf, std::memory_order_relaxed);
 	m_IntegratedLUFS.store(NegInf, std::memory_order_relaxed);
@@ -83,7 +83,7 @@ void FMixerDSP_LoudnessMeter::Process(const FAudioMixInfo& Context)
 	if (m_nBlockSizeInSamples == 0)
 		return;
 
-	const fp32* pBuffer = Context.m_pBuffer;
+	const float32* pBuffer = Context.m_pBuffer;
 	const int nChannels = int(Context.m_nChannels);
 	const int nFrames = int(Context.m_nFrames);
 
@@ -189,7 +189,7 @@ float32 FMixerDSP_LoudnessMeter::AverageRingPower(int nBlocks, float32 PowerGate
 float32 FMixerDSP_LoudnessMeter::ComputeIntegratedLUFS() const
 {
 	if (m_nIntegratedBlockCount == 0)
-		return FNumericLimits<fp32>::GetNegInf();
+		return FNumericLimits<float32>::GetNegInf();
 
 	// LUFS = LUFS_OFFSET + 10*log10(p)  =>  p = 10^((LUFS - LUFS_OFFSET)/10)
 	const float32 AbsGatePower = FMath::Pow(10.0f, (ABSOLUTE_GATE_LUFS - LUFS_OFFSET) / 10.0f);
@@ -207,7 +207,7 @@ float32 FMixerDSP_LoudnessMeter::ComputeIntegratedLUFS() const
 	}
 
 	if (nCount1 == 0)
-		return FNumericLimits<fp32>::GetNegInf();
+		return FNumericLimits<float32>::GetNegInf();
 
 	// Relative gate: -10 LU below the ungated mean power
 	const float32 UngatedMean = Sum1 / float32(nCount1);
@@ -227,7 +227,7 @@ float32 FMixerDSP_LoudnessMeter::ComputeIntegratedLUFS() const
 	}
 
 	if (nCount2 == 0)
-		return FNumericLimits<fp32>::GetNegInf();
+		return FNumericLimits<float32>::GetNegInf();
 
 	return PowerToLUFS(Sum2 / float32(nCount2));
 }
@@ -239,7 +239,7 @@ float32 FMixerDSP_LoudnessMeter::ComputeIntegratedLUFS() const
 float32 FMixerDSP_LoudnessMeter::PowerToLUFS(float32 Power)
 {
 	if (Power <= 0.0f)
-		return FNumericLimits<fp32>::GetNegInf();
+		return FNumericLimits<float32>::GetNegInf();
 
 	return LUFS_OFFSET + 10.0f * FMath::Log10(Power);
 }

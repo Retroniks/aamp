@@ -31,7 +31,7 @@ public:
 	virtual void Start() override;
 	virtual void Stop() override;
 	virtual bool IsStarted() override;
-	virtual fp32 GetLoad() const override { return 0.0f; }
+	virtual float32 GetLoad() const override { return 0.0f; }
 	virtual FArray<FAudioApiInfo> EnumerateAPI() const override;
 
 	ma_backend GetBackend(const FAudioInitInfo&, bool& bOutExclusive);
@@ -50,7 +50,7 @@ F_CLASS_REGISTER_EX(FAudioDriver_MiniAudio, "MiniAudioDrv");
 static void MiniAudioCallback(ma_device* pDevice, void* pOutput, const void* /*pInput*/, ma_uint32 frameCount)
 {
 	FAudioDriver_MiniAudio* pAudioDrv = (FAudioDriver_MiniAudio*)pDevice->pUserData;
-	pAudioDrv->GetMixer().Mix((fp32*)pOutput, frameCount, false);
+	pAudioDrv->GetMixer().Mix((float32*)pOutput, frameCount, false);
 }
 
 // ----------------------------------------------------------------

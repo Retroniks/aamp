@@ -192,7 +192,7 @@ void FDebugRenderer::RenderVector(const vec3& Positon, const vec3& Direction, co
 {
 	const vec3 EndPosition = Positon + Direction;
 
-	fp32 Length;
+	float32 Length;
 	vec3 Normal0;
 	vec3 Normal1;
 	FVectorMath::GetOrthonormalBasis(vec3::Normalize(Direction, Length), Normal0, Normal1);
@@ -211,7 +211,7 @@ void FDebugRenderer::RenderVector(const vec3& Positon, const vec3& Direction, co
 // Function:	RenderBasis
 // Description:	N/A
 // ----------------------------------------------------------------
-void FDebugRenderer::RenderBasis(const mat4& M, fp32 Size, bool bZTest)
+void FDebugRenderer::RenderBasis(const mat4& M, float32 Size, bool bZTest)
 {
 	const vec3& o = M.GetTranslation();
 	const vec3& x = M.GetXAxis();
@@ -227,13 +227,13 @@ void FDebugRenderer::RenderBasis(const mat4& M, fp32 Size, bool bZTest)
 // Function:	RenderCircle
 // Description:	N/A
 // ----------------------------------------------------------------
-void FDebugRenderer::RenderCircle(const mat4& M, fp32 Radius, int Sides, const FColor32& Color, bool bZTest)
+void FDebugRenderer::RenderCircle(const mat4& M, float32 Radius, int Sides, const FColor32& Color, bool bZTest)
 {
 	FFixedArray<vec3> Points(Sides+1);
 
 	for (int i = 0; i < Sides; i++)
 	{
-		const fp32 a = FMath::Numbers<fp32>::PI_TWO * i / Sides;
+		const float32 a = FMath::Numbers<float32>::PI_TWO * i / Sides;
 		Points[i] = M * vec3(Radius * FMath::Cos(a), Radius * FMath::Sin(a), 0);
 	}
 
@@ -247,9 +247,9 @@ void FDebugRenderer::RenderCircle(const mat4& M, fp32 Radius, int Sides, const F
 // Function:	RenderSphere
 // Description:	N/A
 // ----------------------------------------------------------------
-void FDebugRenderer::RenderSphere(const mat4& M, fp32 Radius, int Sides, const FColor32& Color, bool bZTest)
+void FDebugRenderer::RenderSphere(const mat4& M, float32 Radius, int Sides, const FColor32& Color, bool bZTest)
 {
-	mat4 Rot = mat4::ConstructRotationX(FMath::Numbers<fp32>::PI_HALF);
+	mat4 Rot = mat4::ConstructRotationX(FMath::Numbers<float32>::PI_HALF);
 
 	RenderCircle(M, Radius, Sides, Color, bZTest);
 	RenderCircle(M*Rot, Radius, Sides, Color, bZTest);

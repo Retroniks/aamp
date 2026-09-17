@@ -27,8 +27,8 @@ const int F_AUDIO_MIXER_SAMPLE_RATE_RCP_BITS = 32;
 // ----------------------------------------------------------------
 struct FAudioMixInfo
 {
-	fp32* m_pBuffer = nullptr;
-	fp32 m_SampleRateRcp = 0.0f;
+	float32* m_pBuffer = nullptr;
+	float32 m_SampleRateRcp = 0.0f;
 	uint64 m_SampleRateRcpI64 = 0;
 	uint32 m_SampleRate = 0;
 	uint32 m_nFrames = 0;
@@ -51,7 +51,7 @@ public:
 	// Initialize mixer
 	void Initialize(uint nChannels, uint SampleRate);
 	// Mix audio
-	void Mix(fp32* pBuffer, uint nFrames, bool bSilenceBuffer);
+	void Mix(float32* pBuffer, uint nFrames, bool bSilenceBuffer);
 
 	// Enable or disable clip detection
 	void SetClipDetection(bool bEnabled);
@@ -73,7 +73,7 @@ public:
 	template <typename T, typename... TArgs> FSharedPtr<FMixerDSP> CreateDSP(TArgs&&... Args);
 
 private:
-	void ClipBuffer(fp32* pBuffer, uint nSamples);
+	void ClipBuffer(float32* pBuffer, uint nSamples);
 	void PurgeWeakPointers();
 	void UpdateSampleClock(uint nFrames);
 

@@ -242,6 +242,6 @@ void FRect<T>::Align(const FRect<T>& LayoutRect, FRectHorizontalAlign HAlign, FR
 }
 
 // Type definitions
-typedef FRect<fp32> FRectFP32;
+typedef FRect<float32> FRectfloat32;
 typedef FRect<int16> FRectInt16;
 typedef FRect<int32> FRectInt32;

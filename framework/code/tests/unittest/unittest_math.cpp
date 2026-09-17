@@ -309,7 +309,7 @@ static int TestFMath_FloatingPointClassification(T Infinity, T NaN)
 // ----------------------------------------------------------------
 static int TestFMath_Arithmetic()
 {
-	const fp32 Epsilon = 0.0001f;
+	const float32 Epsilon = 0.0001f;
 
 	// Exp
 	if (FMath::Abs(FMath::Exp(1.0f) - 2.71828f) > 0.001f)
@@ -390,9 +390,9 @@ static int TestFMath_Arithmetic()
 // ----------------------------------------------------------------
 static int TestFMath_Trigonometry()
 {
-	const fp32 Epsilon = 0.0001f;
-	const fp32 PI = FMath::Numbers<fp32>::PI;
-	const fp32 PIHalf = FMath::Numbers<fp32>::PI_HALF;
+	const float32 Epsilon = 0.0001f;
+	const float32 PI = FMath::Numbers<float32>::PI;
+	const float32 PIHalf = FMath::Numbers<float32>::PI_HALF;
 
 	// Sin
 	if (FMath::Abs(FMath::Sin(0.0f) - 0.0f) > Epsilon)
@@ -421,15 +421,15 @@ static int TestFMath_Trigonometry()
 		return __LINE__;
 
 	// SinCos
-	fp32 SinVal, CosVal;
+	float32 SinVal, CosVal;
 	FMath::SinCos(PIHalf, SinVal, CosVal);
 	if (FMath::Abs(SinVal - 1.0f) > Epsilon)
 		return __LINE__;
 	if (FMath::Abs(CosVal) > Epsilon)
 		return __LINE__;
 
-	fp64 SinVal64, CosVal64;
-	FMath::SinCos(FMath::Numbers<fp64>::PI_HALF, SinVal64, CosVal64);
+	float64 SinVal64, CosVal64;
+	FMath::SinCos(FMath::Numbers<float64>::PI_HALF, SinVal64, CosVal64);
 	if (FMath::Abs(SinVal64 - 1.0) > 0.0001)
 		return __LINE__;
 	if (FMath::Abs(CosVal64) > 0.0001)
@@ -468,22 +468,22 @@ static int TestFMath_Trigonometry()
 // ----------------------------------------------------------------
 static int TestFMath_AngleConversion()
 {
-	const fp32 Epsilon = 0.0001f;
+	const float32 Epsilon = 0.0001f;
 
 	// DegToRad
 	if (FMath::Abs(FMath::DegToRad(0.0f) - 0.0f) > Epsilon)
 		return __LINE__;
-	if (FMath::Abs(FMath::DegToRad(180.0f) - FMath::Numbers<fp32>::PI) > Epsilon)
+	if (FMath::Abs(FMath::DegToRad(180.0f) - FMath::Numbers<float32>::PI) > Epsilon)
 		return __LINE__;
-	if (FMath::Abs(FMath::DegToRad(90.0) - FMath::Numbers<fp64>::PI_HALF) > 0.0001)
+	if (FMath::Abs(FMath::DegToRad(90.0) - FMath::Numbers<float64>::PI_HALF) > 0.0001)
 		return __LINE__;
 
 	// RadToDeg
 	if (FMath::Abs(FMath::RadToDeg(0.0f) - 0.0f) > Epsilon)
 		return __LINE__;
-	if (FMath::Abs(FMath::RadToDeg(FMath::Numbers<fp32>::PI) - 180.0f) > Epsilon)
+	if (FMath::Abs(FMath::RadToDeg(FMath::Numbers<float32>::PI) - 180.0f) > Epsilon)
 		return __LINE__;
-	if (FMath::Abs(FMath::RadToDeg(FMath::Numbers<fp64>::PI_HALF) - 90.0) > 0.001)
+	if (FMath::Abs(FMath::RadToDeg(FMath::Numbers<float64>::PI_HALF) - 90.0) > 0.001)
 		return __LINE__;
 
 	return 0;
@@ -495,7 +495,7 @@ static int TestFMath_AngleConversion()
 // ----------------------------------------------------------------
 static int TestFMath_Interpolation()
 {
-	const fp32 Epsilon = 0.0001f;
+	const float32 Epsilon = 0.0001f;
 
 	// Lerp
 	if (FMath::Abs(FMath::Lerp(0.0f, 10.0f, 0.0f) - 0.0f) > Epsilon)
@@ -522,7 +522,7 @@ static int TestFMath_Interpolation()
 		return __LINE__;
 	if (FMath::Abs(FMath::SmoothStep(0.0f, 1.0f, 0.5f) - 0.5f) > Epsilon)
 		return __LINE__;
-	const volatile fp32 SmoothMid = FMath::SmoothStep(0.0f, 1.0f, 0.5f);
+	const volatile float32 SmoothMid = FMath::SmoothStep(0.0f, 1.0f, 0.5f);
 	if (SmoothMid < 0.4f || SmoothMid > 0.6f)
 		return __LINE__;
 
@@ -531,7 +531,7 @@ static int TestFMath_Interpolation()
 		return __LINE__;
 	if (FMath::Abs(FMath::SmootherStep(0.0f, 1.0f, 1.5f) - 1.0f) > Epsilon)
 		return __LINE__;
-	const volatile fp32 SmootherMid = FMath::SmootherStep(0.0f, 1.0f, 0.5f);
+	const volatile float32 SmootherMid = FMath::SmootherStep(0.0f, 1.0f, 0.5f);
 	if (SmootherMid < 0.4f || SmootherMid > 0.6f)
 		return __LINE__;
 
@@ -540,7 +540,7 @@ static int TestFMath_Interpolation()
 		return __LINE__;
 	if (FMath::Abs(FMath::SinStep(0.0f, 1.0f, 1.5f) - 1.0f) > Epsilon)
 		return __LINE__;
-	const volatile fp32 SinMid = FMath::SinStep(0.0f, 1.0f, 0.5f);
+	const volatile float32 SinMid = FMath::SinStep(0.0f, 1.0f, 0.5f);
 	if (SinMid < 0.6f || SinMid > 0.8f)
 		return __LINE__;
 
@@ -549,7 +549,7 @@ static int TestFMath_Interpolation()
 		return __LINE__;
 	if (FMath::Abs(FMath::EaseStep(0.0f, 1.0f, 1.5f, 0.2f, 0.2f) - 1.0f) > Epsilon)
 		return __LINE__;
-	const volatile fp32 EaseMid = FMath::EaseStep(0.0f, 1.0f, 0.5f, 0.2f, 0.2f);
+	const volatile float32 EaseMid = FMath::EaseStep(0.0f, 1.0f, 0.5f, 0.2f, 0.2f);
 	if (EaseMid < 0.3f || EaseMid > 0.7f)
 		return __LINE__;
 
@@ -558,7 +558,7 @@ static int TestFMath_Interpolation()
 		return __LINE__;
 	if (FMath::Abs(FMath::EaserStep(0.0f, 1.0f, 1.5f, 0.2f, 0.2f) - 1.0f) > Epsilon)
 		return __LINE__;
-	const volatile fp32 EaserMid = FMath::EaserStep(0.0f, 1.0f, 0.5f, 0.2f, 0.2f);
+	const volatile float32 EaserMid = FMath::EaserStep(0.0f, 1.0f, 0.5f, 0.2f, 0.2f);
 	if (EaserMid < 0.3f || EaserMid > 0.7f)
 		return __LINE__;
 
@@ -571,32 +571,32 @@ static int TestFMath_Interpolation()
 // ----------------------------------------------------------------
 static int TestFMath_Constants()
 {
-	const fp32 Epsilon = 0.0001f;
+	const float32 Epsilon = 0.0001f;
 
 	// PI
-	if (FMath::Abs(FMath::Numbers<fp32>::PI - 3.14159f) > Epsilon)
+	if (FMath::Abs(FMath::Numbers<float32>::PI - 3.14159f) > Epsilon)
 		return __LINE__;
-	if (FMath::Abs(FMath::Numbers<fp64>::PI - 3.14159265358979) > 0.0001)
+	if (FMath::Abs(FMath::Numbers<float64>::PI - 3.14159265358979) > 0.0001)
 		return __LINE__;
 
 	// PI_TWO
-	if (FMath::Abs(FMath::Numbers<fp32>::PI_TWO - 6.28318f) > Epsilon)
+	if (FMath::Abs(FMath::Numbers<float32>::PI_TWO - 6.28318f) > Epsilon)
 		return __LINE__;
 
 	// PI_HALF
-	if (FMath::Abs(FMath::Numbers<fp32>::PI_HALF - 1.5708f) > Epsilon)
+	if (FMath::Abs(FMath::Numbers<float32>::PI_HALF - 1.5708f) > Epsilon)
 		return __LINE__;
 
 	// PI_RCP
-	if (FMath::Abs(FMath::Numbers<fp32>::PI_RCP - 0.31831f) > Epsilon)
+	if (FMath::Abs(FMath::Numbers<float32>::PI_RCP - 0.31831f) > Epsilon)
 		return __LINE__;
 
 	// Verify relationships
-	if (FMath::Abs(FMath::Numbers<fp32>::PI_TWO - 2.0f * FMath::Numbers<fp32>::PI) > Epsilon)
+	if (FMath::Abs(FMath::Numbers<float32>::PI_TWO - 2.0f * FMath::Numbers<float32>::PI) > Epsilon)
 		return __LINE__;
-	if (FMath::Abs(FMath::Numbers<fp32>::PI_HALF - 0.5f * FMath::Numbers<fp32>::PI) > Epsilon)
+	if (FMath::Abs(FMath::Numbers<float32>::PI_HALF - 0.5f * FMath::Numbers<float32>::PI) > Epsilon)
 		return __LINE__;
-	if (FMath::Abs(FMath::Numbers<fp32>::PI_RCP - 1.0f / FMath::Numbers<fp32>::PI) > Epsilon)
+	if (FMath::Abs(FMath::Numbers<float32>::PI_RCP - 1.0f / FMath::Numbers<float32>::PI) > Epsilon)
 		return __LINE__;
 
 	return 0;

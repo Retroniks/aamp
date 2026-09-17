@@ -13,7 +13,7 @@
 // ----------------------------------------------------------------
 int FModuleUtil::GetNoteFromAmigaPeriod(int Period)
 {
-	return int(96 - 12*FMath::Log2(fp32(Period) / 107.0f) + 0.5f);
+	return int(96 - 12*FMath::Log2(float32(Period) / 107.0f) + 0.5f);
 }
 
 // ----------------------------------------------------------------

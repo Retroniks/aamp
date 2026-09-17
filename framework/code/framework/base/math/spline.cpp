@@ -8,7 +8,7 @@
 #include "spline.h"
 
 // cubic curve defined by 2 positions and 2 velocities
-vec3 GetPositionOnCubic(const vec3& StartPos, const vec3& StartVel, const vec3& EndPos, const vec3& EndVel, fp32 Time)
+vec3 GetPositionOnCubic(const vec3& StartPos, const vec3& StartVel, const vec3& EndPos, const vec3& EndVel, float32 Time)
 {
 	// FIXME: SIMD optimize
 	static mat4 Hermite(
@@ -83,7 +83,7 @@ void FSplineRN::AddEnd()
 // Function:	Evaluate
 // Description:	N/A
 // ----------------------------------------------------------------
-vec3 FSplineRN::Evaluate(fp32 Time)
+vec3 FSplineRN::Evaluate(float32 Time)
 {
 	vec3 Position;
 	Evaluate(Time, &Position, nullptr);
@@ -94,13 +94,13 @@ vec3 FSplineRN::Evaluate(fp32 Time)
 // Function:	Evaluate
 // Description:	N/A
 // ----------------------------------------------------------------
-void FSplineRN::Evaluate(fp32 Time, vec3* pPosition, vec3* pTangent)
+void FSplineRN::Evaluate(float32 Time, vec3* pPosition, vec3* pTangent)
 {
 	F_ASSERT(Time >= 0.0f && Time <= 1.0f);
 	F_ASSERT(m_Nodes.GetNum() >= 2);
 
-	const fp32 Distance = Time * m_MaxDistance;
-	fp32 CurrentDistance = 0.0f;
+	const float32 Distance = Time * m_MaxDistance;
+	float32 CurrentDistance = 0.0f;
 
 	const int nNodes = m_Nodes.GetNum();
 	int iNode = 0;
@@ -113,7 +113,7 @@ void FSplineRN::Evaluate(fp32 Time, vec3* pPosition, vec3* pTangent)
 		iNode++;
 	}
 
-	const fp32 t = (Distance - CurrentDistance) / m_Nodes[iNode].m_DistanceToNext; // t in range 0 - 1
+	const float32 t = (Distance - CurrentDistance) / m_Nodes[iNode].m_DistanceToNext; // t in range 0 - 1
 	const vec3 StartVel = m_Nodes[iNode].m_Velocity * m_Nodes[iNode].m_DistanceToNext;
 	const vec3 EndVel = m_Nodes[iNode + 1].m_Velocity * m_Nodes[iNode].m_DistanceToNext;
 
@@ -121,7 +121,7 @@ void FSplineRN::Evaluate(fp32 Time, vec3* pPosition, vec3* pTangent)
 
 	if (pTangent)
 	{
-		const fp32 Epsilon = 1e-4f;
+		const float32 Epsilon = 1e-4f;
 		const vec3 Position2 = GetPositionOnCubic(m_Nodes[iNode].m_Position, StartVel, m_Nodes[iNode+1].m_Position, EndVel, t+Epsilon);
 		*pTangent = vec3::Normalize(*pPosition - Position2);
 	}

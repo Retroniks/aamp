@@ -29,7 +29,7 @@ public:
 	// Reset audio
 	void Reset(const FAudioMixInfo& MixInfo);
 	// Mix audio
-	void Mix(const FAudioMixInfo& MixInfo, fp32 OuterVolume);
+	void Mix(const FAudioMixInfo& MixInfo, float32 OuterVolume);
 
 private:
 	FMutex m_Mutex; // TODO: So wasteful that each voice has its own mutex

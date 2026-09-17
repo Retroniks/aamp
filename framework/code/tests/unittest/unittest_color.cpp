@@ -42,7 +42,7 @@ F_ASSERT_STATIC(!FColorTransferHasToSRGB8<FColor32>);
 // Function:	FColor128LinearAlmostEqual
 // Description:	Compare colors with an epsilon
 // ----------------------------------------------------------------
-static bool FColor128LinearAlmostEqual(const FColor128Linear& A, const FColor128Linear& B, fp32 Epsilon = 0.0001f)
+static bool FColor128LinearAlmostEqual(const FColor128Linear& A, const FColor128Linear& B, float32 Epsilon = 0.0001f)
 {
 	return FMath::Abs(A.GetRedF32() - B.GetRedF32()) <= Epsilon
 		&& FMath::Abs(A.GetGreenF32() - B.GetGreenF32()) <= Epsilon
@@ -117,7 +117,7 @@ static int TestColor32_Constructors()
 // ----------------------------------------------------------------
 static int TestColor128f_Constructors()
 {
-	const fp32 Epsilon = 0.0001f;
+	const float32 Epsilon = 0.0001f;
 
 	const FColor128Linear Default;
 	if (Default != FColor128Linear(0.0f, 0.0f, 0.0f, 0.0f))
@@ -188,7 +188,7 @@ static int TestColor128f_Constructors()
 // ----------------------------------------------------------------
 static int TestColor_Conversions()
 {
-	const fp32 Epsilon = 0.0001f;
+	const float32 Epsilon = 0.0001f;
 
 	FColor32 Color32(uint8(0), uint8(127), uint8(128), uint8(255));
 	if (Color32.GetRedF32() != 0.0f)
@@ -435,7 +435,7 @@ static int TestColor_SRGBTransfer()
 
 	for (int i = 0; i <= 255; i++)
 	{
-		const fp32 Encoded = fp32(i) / 255.0f;
+		const float32 Encoded = float32(i) / 255.0f;
 		if (FMath::Abs(FColorTransfer::LinearToSRGB(FColorTransfer::SRGBToLinear(Encoded)) - Encoded) > 0.00001f)
 			return __LINE__;
 
@@ -443,7 +443,7 @@ static int TestColor_SRGBTransfer()
 		const FColor128Linear TableLinear = FColorTransfer::ToLinear(Encoded8);
 		if (FMath::Abs(TableLinear.m_R - FColorTransfer::SRGBToLinear(Encoded)) > 0.000001f)
 			return __LINE__;
-		if (FMath::Abs(TableLinear.m_G - FColorTransfer::SRGBToLinear(fp32(255 - i) / 255.0f)) > 0.000001f)
+		if (FMath::Abs(TableLinear.m_G - FColorTransfer::SRGBToLinear(float32(255 - i) / 255.0f)) > 0.000001f)
 			return __LINE__;
 		if (FMath::Abs(TableLinear.m_A - Encoded) > 0.000001f)
 			return __LINE__;

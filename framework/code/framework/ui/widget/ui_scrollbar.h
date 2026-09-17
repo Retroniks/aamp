@@ -36,9 +36,9 @@ public:
 	virtual void OnMouseLeave(const FInputState&) override;
 
 	// Scroll n units
-	void Scroll(fp32 Amount);
+	void Scroll(float32 Amount);
 	// Set scroll sensitivity
-	void SetSensitivity(fp32 Sensitivity) { m_Sensitivity = Sensitivity; }
+	void SetSensitivity(float32 Sensitivity) { m_Sensitivity = Sensitivity; }
 	// Set current window and virtual height
 	void SetContentHeight(int WindowHeight, int ContentHeight, bool bKeepWindowAtEnd);
 	// Set the position of the thumb anywhere within the virtual height
@@ -48,7 +48,7 @@ public:
 	// Returns the visible window top position
 	int GetWindowPosition() const;
 	// Returns the scroll speed
-	fp32 GetScrollSpeed() const { return m_Speed; }
+	float32 GetScrollSpeed() const { return m_Speed; }
 
 protected:
 	// Returns the rectangle of the thumb
@@ -61,11 +61,11 @@ protected:
 
 protected:
 	// Current scroll speed
-	fp32 m_Speed;
+	float32 m_Speed;
 	// Current error in scroll speed when truncating to integer
-	fp32 m_Error;
+	float32 m_Error;
 	// Scroll sensitivity
-	fp32 m_Sensitivity;
+	float32 m_Sensitivity;
 
 	// The height within m_ContentHeight that are visible
 	int m_WindowHeight;

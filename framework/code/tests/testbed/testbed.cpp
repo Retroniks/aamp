@@ -274,7 +274,7 @@ public:
 			if (pContext->GetCapabilities().m_bSupportsComputeShader)
 			{
 				constexpr int nTriangles = 16;
-				constexpr fp32 Dummy = 0.0f;
+				constexpr float32 Dummy = 0.0f;
 				m_WindowInstances[iWindow].m_IndirectBuffer.Reset(pContext->CreateBuffer(
 					{F_GPU_BUFFER_USAGE_STORAGE_WRITE | F_GPU_BUFFER_USAGE_INDIRECT, F_GPU_USAGE_STATIC, nTriangles * sizeof(FGpuIndirectDrawArgs)}));
 				m_WindowInstances[iWindow].m_IndirectDispatchBuffer.Reset(pContext->CreateBuffer(
@@ -290,15 +290,15 @@ public:
 					{F_GPU_BUFFER_USAGE_VERTEX, F_GPU_USAGE_STATIC, sizeof(Dummy), &Dummy}));
 
 				// Feature C: SSBO with 16 per-instance positions (NDC x, y) and hue
-				struct LInstanceEntry { fp32 x, y, hue, pad; };
+				struct LInstanceEntry { float32 x, y, hue, pad; };
 				constexpr int nInstances = 16;
 				LInstanceEntry aInstanceData[nInstances];
 				for (int i = 0; i < nInstances; i++)
 				{
-					aInstanceData[i].x   = -0.70f + fp32(i % 4) * 0.47f;
-					aInstanceData[i].y   = -0.45f - fp32(i / 4) * 0.12f;
-					aInstanceData[i].hue = fp32(i) / fp32(nInstances);
-					aInstanceData[i].pad = fp32(nInstances);
+					aInstanceData[i].x   = -0.70f + float32(i % 4) * 0.47f;
+					aInstanceData[i].y   = -0.45f - float32(i / 4) * 0.12f;
+					aInstanceData[i].hue = float32(i) / float32(nInstances);
+					aInstanceData[i].pad = float32(nInstances);
 				}
 				m_WindowInstances[iWindow].m_InstanceDataBuffer.Reset(pContext->CreateBuffer(
 					{F_GPU_BUFFER_USAGE_STORAGE_READ, F_GPU_USAGE_STATIC, sizeof(aInstanceData), aInstanceData}));
@@ -306,7 +306,7 @@ public:
 			else
 			{
 				// Feature A works on all drivers: still need a dummy VB
-				constexpr fp32 Dummy = 0.0f;
+				constexpr float32 Dummy = 0.0f;
 				m_WindowInstances[iWindow].m_DummyVB.Reset(pContext->CreateBuffer(
 					{F_GPU_BUFFER_USAGE_VERTEX, F_GPU_USAGE_STATIC, sizeof(Dummy), &Dummy}));
 			}
@@ -904,7 +904,7 @@ public:
 		Viewport.SetPerspectiveProjection(FMath::DegToRad(60.0f), 0.001f, 100.0f);
 
 		// Camera orbits around the scene
-		const fp32 OrbitRadius = 4.0f;
+		const float32 OrbitRadius = 4.0f;
 		const vec3 CameraPos(FMath::Sin(m_Time * 0.5f) * OrbitRadius, 1.5f, FMath::Cos(m_Time * 0.5f) * OrbitRadius);
 		const vec3 CameraForward = vec3::Normalize(vec3(0.0f, 0.0f, 0.0f) - CameraPos);
 
@@ -956,7 +956,7 @@ public:
 
 	void DispatchIndirectGen(LWindowInstance& rInstance, FRenderContext* pRC)
 	{
-		struct LParams { fp32 Time; fp32 _Pad[3]; };
+		struct LParams { float32 Time; float32 _Pad[3]; };
 		LParams* pParams = pRC->Alloc<LParams>();
 		pParams->Time = m_Time;
 		pParams->_Pad[0] = pParams->_Pad[1] = pParams->_Pad[2] = 0.0f;
@@ -1268,8 +1268,8 @@ public:
 		pConstants->m_CameraPos = vec4(CameraPos, 0.0f);
 
 		constexpr int NumBrickFrames = 16;
-		constexpr fp32 FramesPerSecond = 16.0f;
-		pConstants->m_TexParams = vec4(fp32(int(m_Time * FramesPerSecond) % NumBrickFrames), 0.0f, 0.0f, 0.0f);
+		constexpr float32 FramesPerSecond = 16.0f;
+		pConstants->m_TexParams = vec4(float32(int(m_Time * FramesPerSecond) % NumBrickFrames), 0.0f, 0.0f, 0.0f);
 
 		FGpuBuffer* pVB = pRC->AllocBuffer(F_GPU_BUFFER_USAGE_VERTEX, sizeof(g_aCubeVertices), g_aCubeVertices);
 		FGpuBuffer* pIB = pRC->AllocBuffer(F_GPU_BUFFER_USAGE_INDEX, sizeof(g_aCubeIndices), g_aCubeIndices);
@@ -1379,7 +1379,7 @@ public:
 		return FUniquePtr<FGpuTexture>(pContext->CreateTexture(Desc));
 	}
 
-	FUniquePtr<FGpuTexture> CreatePlasmaTexture(FGpuContext* pContext, fp32 Time)
+	FUniquePtr<FGpuTexture> CreatePlasmaTexture(FGpuContext* pContext, float32 Time)
 	{
 		constexpr int Size = 64;
 
@@ -1420,26 +1420,26 @@ public:
 		}
 	}
 
-	static void GeneratePlasmaPixels(uint32* pPixels, int Size, fp32 Time)
+	static void GeneratePlasmaPixels(uint32* pPixels, int Size, float32 Time)
 	{
-		const fp32 InvSize = 1.0f / fp32(Size);
+		const float32 InvSize = 1.0f / float32(Size);
 		for (int y = 0; y < Size; y++)
 		{
 			for (int x = 0; x < Size; x++)
 			{
-				const fp32 fx = fp32(x) * InvSize;
-				const fp32 fy = fp32(y) * InvSize;
+				const float32 fx = float32(x) * InvSize;
+				const float32 fy = float32(y) * InvSize;
 
-				fp32 v = 0.0f;
+				float32 v = 0.0f;
 				v += FMath::Sin(fx * 10.0f + Time * 1.0f);
 				v += FMath::Sin(fy * 8.0f + Time * 1.3f);
 				v += FMath::Sin((fx + fy) * 6.0f + Time * 0.7f);
 				v += FMath::Sin(FMath::Sqrt(fx * fx + fy * fy) * 12.0f - Time * 2.0f);
 				v = v * 0.25f + 0.5f;
 
-				const uint8 r = uint8(FClamp(FMath::Sin(v * FMath::Numbers<fp32>::PI) * 255.0f, 0.0f, 255.0f));
-				const uint8 g = uint8(FClamp(FMath::Sin(v * FMath::Numbers<fp32>::PI + 2.094f) * 255.0f, 0.0f, 255.0f));
-				const uint8 b = uint8(FClamp(FMath::Sin(v * FMath::Numbers<fp32>::PI + 4.189f) * 255.0f, 0.0f, 255.0f));
+				const uint8 r = uint8(FClamp(FMath::Sin(v * FMath::Numbers<float32>::PI) * 255.0f, 0.0f, 255.0f));
+				const uint8 g = uint8(FClamp(FMath::Sin(v * FMath::Numbers<float32>::PI + 2.094f) * 255.0f, 0.0f, 255.0f));
+				const uint8 b = uint8(FClamp(FMath::Sin(v * FMath::Numbers<float32>::PI + 4.189f) * 255.0f, 0.0f, 255.0f));
 				pPixels[y * Size + x] = FColor32(r, g, b, uint8(255)).GetABGR32();
 			}
 		}

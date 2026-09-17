@@ -21,25 +21,25 @@ class FPerlinNoise
 
 public:
 	// 1-dimensional perlin noise
-	static fp32 Noise1(fp32 x);
+	static float32 Noise1(float32 x);
 	// 2-dimensional perlin noise
-	static fp32 Noise2(fp32 x, fp32 y);
+	static float32 Noise2(float32 x, float32 y);
 	// 3-dimensional perlin noise
-	static fp32 Noise3(fp32 x, fp32 y, fp32 z);
+	static float32 Noise3(float32 x, float32 y, float32 z);
 
 	// 1-dimensional turbulence (noise sum at difference octaves)
-	static fp32 Turbulence1(fp32 x, int nOctaves = TURBULENCE_DEFUALT_OCTAVES);
+	static float32 Turbulence1(float32 x, int nOctaves = TURBULENCE_DEFUALT_OCTAVES);
 	// 2-dimensional turbulence (noise sum at difference octaves)
-	static fp32 Turbulence2(fp32 x, fp32 y, int nOctaves = TURBULENCE_DEFUALT_OCTAVES);
+	static float32 Turbulence2(float32 x, float32 y, int nOctaves = TURBULENCE_DEFUALT_OCTAVES);
 	// 3-dimensional turbulence (noise sum at difference octaves)
-	static fp32 Turbulence3(fp32 x, fp32 y, fp32 z, int nOctaves = TURBULENCE_DEFUALT_OCTAVES);
+	static float32 Turbulence3(float32 x, float32 y, float32 z, int nOctaves = TURBULENCE_DEFUALT_OCTAVES);
 
 private:
 	static uint8 ms_lPermutations[512];
 
-	static fp32 Fade(fp32 t);
-	static fp32 Lerp(fp32 t, fp32 a, fp32 b);
-	static fp32 Grad(int Hash, fp32 x, fp32 y, fp32 z);
+	static float32 Fade(float32 t);
+	static float32 Lerp(float32 t, float32 a, float32 b);
+	static float32 Grad(int Hash, float32 x, float32 y, float32 z);
 };
 
 // ----------------------------------------------------------------

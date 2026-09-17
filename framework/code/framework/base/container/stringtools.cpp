@@ -547,7 +547,7 @@ FString FStringTools::FormatThousands(int64 Number, char ThousandsSymbol)
 FString FStringTools::FormatSizeAutomatic(uint64 Bytes)
 {
 	const char* ppUnits[] = { "B", "KiB", "MiB", "GiB", nullptr };
-	fp64 Size = fp64(Bytes);
+	float64 Size = float64(Bytes);
 	int iUnit = 0;
 
 	while (Size >= 1024.0 && ppUnits[iUnit + 1] != nullptr)

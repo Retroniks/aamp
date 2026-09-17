@@ -20,7 +20,7 @@ public:
 	virtual void Start() override { }
 	virtual void Stop() override { }
 	virtual bool IsStarted() override { return false; }
-	virtual fp32 GetLoad() const override { return 0.0f; }
+	virtual float32 GetLoad() const override { return 0.0f; }
 	virtual FArray<FAudioApiInfo> EnumerateAPI() const override { return FArray<FAudioApiInfo>(); }
 };
 

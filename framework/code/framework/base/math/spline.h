@@ -19,7 +19,7 @@ class FSplineRN
 	{
 		vec3 m_Position;
 		vec3 m_Velocity;
-		fp32 m_DistanceToNext;
+		float32 m_DistanceToNext;
 	};
 
 public:
@@ -34,19 +34,19 @@ public:
 	void AddEnd();
 
 	// Evaluate spline at the specified time t [0,1]
-	vec3 Evaluate(fp32 Time);
+	vec3 Evaluate(float32 Time);
 	// Evaluate spline at the specified time t [0,1] with tangent vector
-	void Evaluate(fp32 Time, vec3* pPosition, vec3* pTangent);
+	void Evaluate(float32 Time, vec3* pPosition, vec3* pTangent);
 
 	// Returns the number of nodes
 	int GetNumNodes() const { return m_Nodes.GetNum(); }
 	// Returns an approximation of the spline length
-	fp32 GetApproxLength() const { return m_MaxDistance; }
+	float32 GetApproxLength() const { return m_MaxDistance; }
 
 private:
 	vec3 GetStartVelocity(int iNode);
 	vec3 GetEndVelocity(int iNode);
 
 	FArray<LNode> m_Nodes;
-	fp32 m_MaxDistance;
+	float32 m_MaxDistance;
 };

@@ -92,7 +92,7 @@ void FProfiler::PushScope(FScope* pScope)
 // Function:	PopScope
 // Description:	N/A
 // ----------------------------------------------------------------
-void FProfiler::PopScope(fp64 TimeSec)
+void FProfiler::PopScope(float64 TimeSec)
 {
 	F_CRITICAL_SECTION_SCOPE(g_ProfileMutex);
 

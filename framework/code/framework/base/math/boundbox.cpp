@@ -43,15 +43,15 @@ FBoundBox::FBoundBox(const vec3& Min, const vec3& Max) : m_Min(Min), m_Max(Max)
 // ----------------------------------------------------------------
 void FBoundBox::Invalidate()
 {
-	m_Min = vec3( FNumericLimits<fp32>::GetMax() );
-	m_Max = vec3( FNumericLimits<fp32>::GetMin() );
+	m_Min = vec3( FNumericLimits<float32>::GetMax() );
+	m_Max = vec3( FNumericLimits<float32>::GetMin() );
 }
 
 // ----------------------------------------------------------------
 // Function:	Enlarge
 // Description:	N/A
 // ----------------------------------------------------------------
-void FBoundBox::Enlarge(fp32 Amount)
+void FBoundBox::Enlarge(float32 Amount)
 {
 	m_Min -= vec3(Amount);
 	m_Max += vec3(Amount);
@@ -204,7 +204,7 @@ bool FBoundBox::OverlapsTriangle(const FTriangle& Triangle) const
 	vec3 Center = GetCenter();
 	vec3 Extent = GetExtent();
 
-	fp32 Min_, Max_, p0, p1, p2, rad, fex, fey, fez;
+	float32 Min_, Max_, p0, p1, p2, rad, fex, fey, fez;
 
 	v0 = Triangle.GetVertex(0) - Center;
 	v1 = Triangle.GetVertex(1) - Center;
@@ -262,7 +262,7 @@ bool FBoundBox::OverlapsTriangle(const FTriangle& Triangle) const
 
 	// 2. Plane Intersection?
 	vec3 Normal = Triangle.GetPlane().GetNormal();
-	fp32 D = -Dot(Normal, v0);  // Plane eq: normal.x + d = 0
+	float32 D = -Dot(Normal, v0);  // Plane eq: normal.x + d = 0
 
 	vec3 VMin, VMax;
 
@@ -326,7 +326,7 @@ bool FBoundBox::OverlapsBoundBox(const FBoundBox& BoundBox) const
 // ----------------------------------------------------------------
 bool FBoundBox::OverlapsSphere(const FSphere& Sphere) const
 {
-	fp32 d = 0, a;
+	float32 d = 0, a;
 
 	// X
 	if (Sphere.GetPosition().x < m_Min.x)
@@ -364,7 +364,7 @@ bool FBoundBox::OverlapsSphere(const FSphere& Sphere) const
 		d += a * a;
 	}
 
-	fp32 r = Sphere.GetRadius();
+	float32 r = Sphere.GetRadius();
 
 	return d <= r*r;
 }

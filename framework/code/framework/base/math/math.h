@@ -30,55 +30,55 @@ namespace FMath
 	// Absolute value
 	F_INLINE int Abs(int x) { return std::abs(x); }
 	// Absolute value
-	F_INLINE fp32 Abs(fp32 x) { return std::abs(x); }
+	F_INLINE float32 Abs(float32 x) { return std::abs(x); }
 	// Absolute value
-	F_INLINE fp64 Abs(fp64 x) { return std::abs(x); }
+	F_INLINE float64 Abs(float64 x) { return std::abs(x); }
 	// Returns the sign
 	F_INLINE constexpr int Sign(int x) { return x >= 0 ? 1 : -1; }
 	// Returns the sign
-	F_INLINE constexpr fp32 Sign(fp32 x) { return x >= 0.0f ? 1.0f : -1.0f; }
+	F_INLINE constexpr float32 Sign(float32 x) { return x >= 0.0f ? 1.0f : -1.0f; }
 	// Returns the sign
-	F_INLINE constexpr fp64 Sign(fp64 x) { return x >= 0.0 ? 1.0 : -1.0; }
+	F_INLINE constexpr float64 Sign(float64 x) { return x >= 0.0 ? 1.0 : -1.0; }
 	// Returns true if sign bit is set
-	F_INLINE bool SignBit(fp32 x) { return std::signbit(x); }
+	F_INLINE bool SignBit(float32 x) { return std::signbit(x); }
 	// Returns true if sign bit is set
-	F_INLINE bool SignBit(fp64 x) { return std::signbit(x); }
+	F_INLINE bool SignBit(float64 x) { return std::signbit(x); }
 	// Copy sign from the second argument to the first
-	F_INLINE fp32 CopySign(fp32 x, fp32 s) { return std::copysign(x, s); }
+	F_INLINE float32 CopySign(float32 x, float32 s) { return std::copysign(x, s); }
 	// Copy sign from the second argument to the first
-	F_INLINE fp64 CopySign(fp64 x, fp64 s) { return std::copysign(x, s); }
+	F_INLINE float64 CopySign(float64 x, float64 s) { return std::copysign(x, s); }
 	// Truncate
-	F_INLINE fp32 Trunc(fp32 x) { return std::trunc(x); }
+	F_INLINE float32 Trunc(float32 x) { return std::trunc(x); }
 	// Truncate
-	F_INLINE fp64 Trunc(fp64 x) { return std::trunc(x); }
+	F_INLINE float64 Trunc(float64 x) { return std::trunc(x); }
 	// Fraction
-	F_INLINE fp32 Frac(fp32 x) { return x - std::trunc(x); }
+	F_INLINE float32 Frac(float32 x) { return x - std::trunc(x); }
 	// Fraction
-	F_INLINE fp64 Frac(fp64 x) { return x - std::trunc(x); }
+	F_INLINE float64 Frac(float64 x) { return x - std::trunc(x); }
 	// Ceil of a float value
-	F_INLINE fp32 Ceil(fp32 x) { return std::ceil(x); }
+	F_INLINE float32 Ceil(float32 x) { return std::ceil(x); }
 	// Ceil
-	F_INLINE fp64 Ceil(fp64 x) { return std::ceil(x); }
+	F_INLINE float64 Ceil(float64 x) { return std::ceil(x); }
 	// Floor
-	F_INLINE fp32 Floor(fp32 x) { return std::floor(x); }
+	F_INLINE float32 Floor(float32 x) { return std::floor(x); }
 	// Floor
-	F_INLINE fp64 Floor(fp64 x) { return std::floor(x); }
+	F_INLINE float64 Floor(float64 x) { return std::floor(x); }
 	// Round to nearest integral value, rounds halfway cases away from zero
-	F_INLINE fp32 Round(fp32 x) { return std::round(x); }
+	F_INLINE float32 Round(float32 x) { return std::round(x); }
 	// Round to nearest integral value, rounds halfway cases away from zero
-	F_INLINE fp64 Round(fp64 x) { return std::round(x); }
+	F_INLINE float64 Round(float64 x) { return std::round(x); }
 	// Round to nearest integral value, rounds halfway cases to even
-	F_INLINE fp32 RoundToNearestEven(fp32 x) { return std::nearbyint(x); }
+	F_INLINE float32 RoundToNearestEven(float32 x) { return std::nearbyint(x); }
 	// Round to nearest integral value, rounds halfway cases to even
-	F_INLINE fp64 RoundToNearestEven(fp64 x) { return std::nearbyint(x); }
+	F_INLINE float64 RoundToNearestEven(float64 x) { return std::nearbyint(x); }
 	// Round to nearest integer
-	F_INLINE int32 RoundToInt32(fp32 x) { return int32(std::round(x)); } // 2024-07-28 - std::lround() is 50x slower in VS2022 with AVX2
+	F_INLINE int32 RoundToInt32(float32 x) { return int32(std::round(x)); } // 2024-07-28 - std::lround() is 50x slower in VS2022 with AVX2
 	// Round to nearest integer
-	F_INLINE int32 RoundToInt32(fp64 x) { return int32(std::round(x)); } // 2024-07-28 - std::lround() is 50x slower in VS2022 with AVX2
+	F_INLINE int32 RoundToInt32(float64 x) { return int32(std::round(x)); } // 2024-07-28 - std::lround() is 50x slower in VS2022 with AVX2
 	// Round to nearest integer
-	F_INLINE int64 RoundToInt64(fp32 x) { return int64(std::round(x)); } // 2024-07-28 - std::llround() is 50x slower in VS2022 with AVX2
+	F_INLINE int64 RoundToInt64(float32 x) { return int64(std::round(x)); } // 2024-07-28 - std::llround() is 50x slower in VS2022 with AVX2
 	// Round to nearest integer
-	F_INLINE int64 RoundToInt64(fp64 x) { return int64(std::round(x)); } // 2024-07-28 - std::llround() is 50x slower in VS2022 with AVX2
+	F_INLINE int64 RoundToInt64(float64 x) { return int64(std::round(x)); } // 2024-07-28 - std::llround() is 50x slower in VS2022 with AVX2
 
 	// Returns 1 - fractional part
 	template <typename T> F_INLINE T FracReverse(const T x) { return T(1.0) - FMath::Frac(x); }
@@ -112,47 +112,47 @@ namespace FMath
 	// Arithmetic
 
 	// e^x
-	F_INLINE fp32 Exp(fp32 x) { return std::exp(x); }
+	F_INLINE float32 Exp(float32 x) { return std::exp(x); }
 	// e^x
-	F_INLINE fp64 Exp(fp64 x) { return std::exp(x); }
+	F_INLINE float64 Exp(float64 x) { return std::exp(x); }
 	// 2^x
-	F_INLINE fp32 Exp2(fp32 x) { return std::exp2(x); }
+	F_INLINE float32 Exp2(float32 x) { return std::exp2(x); }
 	// 2^x
-	F_INLINE fp64 Exp2(fp64 x) { return std::exp2(x); }
+	F_INLINE float64 Exp2(float64 x) { return std::exp2(x); }
 	// x^y
-	F_INLINE fp32 Pow(fp32 b, fp32 e) { return std::pow(b, e); }
+	F_INLINE float32 Pow(float32 b, float32 e) { return std::pow(b, e); }
 	// x^y
-	F_INLINE fp64 Pow(fp64 b, fp64 e) { return std::pow(b, e); }
+	F_INLINE float64 Pow(float64 b, float64 e) { return std::pow(b, e); }
 	// Square root
-	F_INLINE fp32 Sqrt(fp32 x) { return std::sqrt(x); }
+	F_INLINE float32 Sqrt(float32 x) { return std::sqrt(x); }
 	// Square root
-	F_INLINE fp64 Sqrt(fp64 x) { return std::sqrt(x); }
+	F_INLINE float64 Sqrt(float64 x) { return std::sqrt(x); }
 	// 1 / square root
-	F_INLINE fp32 SqrtRcp(fp32 x) { return 1.0f / std::sqrt(x); }
+	F_INLINE float32 SqrtRcp(float32 x) { return 1.0f / std::sqrt(x); }
 	// 1 / square root
-	F_INLINE fp64 SqrtRcp(fp64 x) { return 1.0 / std::sqrt(x); }
+	F_INLINE float64 SqrtRcp(float64 x) { return 1.0 / std::sqrt(x); }
 	// Natural logarithm
-	F_INLINE fp32 Log(fp32 x) { return std::log(x); }
+	F_INLINE float32 Log(float32 x) { return std::log(x); }
 	// Natural logarithm
-	F_INLINE fp64 Log(fp64 x) { return std::log(x); }
+	F_INLINE float64 Log(float64 x) { return std::log(x); }
 	// Base 2 logarithm
-	F_INLINE fp32 Log2(fp32 x) { return std::log2(x); }
+	F_INLINE float32 Log2(float32 x) { return std::log2(x); }
 	// Base 2 logarithm
-	F_INLINE fp64 Log2(fp64 x) { return std::log2(x); }
+	F_INLINE float64 Log2(float64 x) { return std::log2(x); }
 	// Base 2 logarithm
 	F_INLINE uint32 Log2(uint32 x) { return FCpu::BitScanReverse32(x); }
 	// Base 10 logarithm
-	F_INLINE fp32 Log10(fp32 x) { return std::log10(x); }
+	F_INLINE float32 Log10(float32 x) { return std::log10(x); }
 	// Base 10 logarithm
-	F_INLINE fp64 Log10(fp64 x) { return std::log10(x); }
+	F_INLINE float64 Log10(float64 x) { return std::log10(x); }
 	// Base 10 logarithm
 	uint32 Log10(uint32 x);
 	// Returns true if the specified integer is a power-of-two
 	F_INLINE constexpr bool IsPowerOfTwo(int x) { return x && !(x & (x - 1)); }
 	// Floating-point modulo
-	F_INLINE fp32 Modulo(fp32 x, fp32 y) { return std::fmod(x, y); }
+	F_INLINE float32 Modulo(float32 x, float32 y) { return std::fmod(x, y); }
 	// Floating-point modulo
-	F_INLINE fp64 Modulo(fp64 x, fp64 y) { return std::fmod(x, y); }
+	F_INLINE float64 Modulo(float64 x, float64 y) { return std::fmod(x, y); }
 	// 1/x
 	template <typename T> F_INLINE constexpr T Rcp(T v) { return T(1) / v; }
 	// Square
@@ -162,49 +162,49 @@ namespace FMath
 	// Trigonometry
 
 	// Returns both sine and cosine of x, expressed in radians
-	void SinCos(fp32, fp32& rSin, fp32& rCos);
+	void SinCos(float32, float32& rSin, float32& rCos);
 	// Returns both sine and cosine of x, expressed in radians
-	void SinCos(fp64, fp64& rSin, fp64& rCos);
+	void SinCos(float64, float64& rSin, float64& rCos);
 
 	// Returns the sine of x, expressed in radians
-	F_INLINE fp32 Sin(fp32 x) { return std::sin(x); }
+	F_INLINE float32 Sin(float32 x) { return std::sin(x); }
 	// Returns the sine of x, expressed in radians
-	F_INLINE fp64 Sin(fp64 x) { return std::sin(x); }
+	F_INLINE float64 Sin(float64 x) { return std::sin(x); }
 
 	// Returns the cosine of x, expressed in radians
-	F_INLINE fp32 Cos(fp32 x) { return std::cos(x); }
+	F_INLINE float32 Cos(float32 x) { return std::cos(x); }
 	// Returns the cosine of x, expressed in radians
-	F_INLINE fp64 Cos(fp64 x) { return std::cos(x); }
+	F_INLINE float64 Cos(float64 x) { return std::cos(x); }
 
 	// Returns the tangent of x, expressed in radians
-	F_INLINE fp32 Tan(fp32 x) { return std::tan(x); }
+	F_INLINE float32 Tan(float32 x) { return std::tan(x); }
 	// Returns the tangent of x, expressed in radians
-	F_INLINE fp64 Tan(fp64 x) { return std::tan(x); }
+	F_INLINE float64 Tan(float64 x) { return std::tan(x); }
 
 	// Returns the cotangent of x, expressed in radians
-	F_INLINE fp32 Cot(fp32 x) { return 1.0f / std::tan(x); }
+	F_INLINE float32 Cot(float32 x) { return 1.0f / std::tan(x); }
 	// Returns the cotangent of x, expressed in radians
-	F_INLINE fp64 Cot(fp64 x) { return 1.0f / std::tan(x); }
+	F_INLINE float64 Cot(float64 x) { return 1.0f / std::tan(x); }
 
 	// Returns the principal value of the arc sine of x, expressed in radians
-	F_INLINE fp32 ASin(fp32 x) { return std::asin(x); }
+	F_INLINE float32 ASin(float32 x) { return std::asin(x); }
 	// Returns the principal value of the arc sine of x, expressed in radians
-	F_INLINE fp64 ASin(fp64 x) { return std::asin(x); }
+	F_INLINE float64 ASin(float64 x) { return std::asin(x); }
 
 	// Returns the principal value of the arc cosine of x, expressed in radians
-	F_INLINE fp32 ACos(fp32 x) { return std::acos(x); }
+	F_INLINE float32 ACos(float32 x) { return std::acos(x); }
 	// Returns the principal value of the arc cosine of x, expressed in radians
-	F_INLINE fp64 ACos(fp64 x) { return std::acos(x); }
+	F_INLINE float64 ACos(float64 x) { return std::acos(x); }
 
 	// Returns the principal value of the arc tangent of x, expressed in radians
-	F_INLINE fp32 ATan(fp32 x) { return std::atan(x); }
+	F_INLINE float32 ATan(float32 x) { return std::atan(x); }
 	// Returns the principal value of the arc tangent of x, expressed in radians
-	F_INLINE fp64 ATan(fp64 x) { return std::atan(x); }
+	F_INLINE float64 ATan(float64 x) { return std::atan(x); }
 
 	// Returns the principal value of the arc tangent of y/x, expressed in radians
-	F_INLINE fp32 ATan2(fp32 x, fp32 y) { return std::atan2(y, x); }
+	F_INLINE float32 ATan2(float32 x, float32 y) { return std::atan2(y, x); }
 	// Returns the principal value of the arc tangent of y/x, expressed in radians
-	F_INLINE fp64 ATan2(fp64 x, fp64 y) { return std::atan2(y, x); }
+	F_INLINE float64 ATan2(float64 x, float64 y) { return std::atan2(y, x); }
 
 	// Degrees to radians
 	template <typename T> F_INLINE constexpr T DegToRad(T Deg) { return Deg * T(0.01745329251); }
@@ -237,7 +237,7 @@ namespace FMath
 // Function:	SinCos
 // Description:	N/A
 // ----------------------------------------------------------------
-F_INLINE void FMath::SinCos(fp32 x, fp32& rSin, fp32& rCos)
+F_INLINE void FMath::SinCos(float32 x, float32& rSin, float32& rCos)
 {
 	rSin = std::sin(x);
 	rCos = std::cos(x);
@@ -247,7 +247,7 @@ F_INLINE void FMath::SinCos(fp32 x, fp32& rSin, fp32& rCos)
 // Function:	SinCos
 // Description:	N/A
 // ----------------------------------------------------------------
-F_INLINE void FMath::SinCos(fp64 x, fp64& rSin, fp64& rCos)
+F_INLINE void FMath::SinCos(float64 x, float64& rSin, float64& rCos)
 {
 	rSin = std::sin(x);
 	rCos = std::cos(x);

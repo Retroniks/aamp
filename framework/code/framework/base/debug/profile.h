@@ -22,7 +22,7 @@ struct FScope
 
 	const char*	m_pName;					// Name of scope
 	int32 m_iSuper;							// Index to super-scope
-	fp64 m_Time;							// Execution time in seconds
+	float64 m_Time;							// Execution time in seconds
 };
 
 typedef FArray<struct FScopeLink, false> FScopeGraph;
@@ -36,7 +36,7 @@ class FProfiler
 public:
 	static void Reset();
 	static void PushScope(FScope*);
-	static void PopScope(fp64 TimeSec);
+	static void PopScope(float64 TimeSec);
 	static FScope* AllocScope() { return ms_Heap.New<FScope>(); }
 
 	static void TraceScopes();
@@ -69,7 +69,7 @@ public:
 	~FProfileMeasureScope();
 
 private:
-	fp64 m_StartTime;
+	float64 m_StartTime;
 };
 
 // Profiler macros

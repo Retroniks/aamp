@@ -58,7 +58,7 @@ static int FUnitTest_FPropertyMap()
 
 		FString StrValue;
 		int IntValue;
-		fp32 FloatValue;
+		float32 FloatValue;
 		bool BoolValue;
 
 		if (!Map.GetPropertyValue("String", StrValue) || StrValue != "Hello World")

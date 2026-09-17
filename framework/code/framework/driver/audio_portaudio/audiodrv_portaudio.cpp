@@ -36,7 +36,7 @@ public:
 	virtual void Start() override;
 	virtual void Stop() override;
 	virtual bool IsStarted() override;
-	virtual fp32 GetLoad() const override;
+	virtual float32 GetLoad() const override;
 	virtual FArray<FAudioApiInfo> EnumerateAPI() const override;
 
 	PaHostApiIndex GetHostApiIndex(const FAudioInitInfo& InitInfo, bool& bOutExclusive);
@@ -54,7 +54,7 @@ F_CLASS_REGISTER_EX(FAudioDriver_PortAudio, "PortAudioDrv");
 static int PortAudioCallback(const void* /*pInputBuffer*/, void* pOutputBuffer, unsigned long nFrames, const PaStreamCallbackTimeInfo* /*pTimeInfo*/, PaStreamCallbackFlags /*Status*/, void* pUserData)
 {
 	FAudioDriver_PortAudio* pAudioDrv = (FAudioDriver_PortAudio*)pUserData;
-	pAudioDrv->GetMixer().Mix((fp32*)pOutputBuffer, nFrames, true);
+	pAudioDrv->GetMixer().Mix((float32*)pOutputBuffer, nFrames, true);
 	return 0;
 }
 
@@ -213,10 +213,10 @@ bool FAudioDriver_PortAudio::IsStarted()
 // Function:	GetLoad
 // Description:	N/A
 // ----------------------------------------------------------------
-fp32 FAudioDriver_PortAudio::GetLoad() const
+float32 FAudioDriver_PortAudio::GetLoad() const
 {
 	if (m_pStream)
-		return (fp32)Pa_GetStreamCpuLoad(m_pStream);
+		return (float32)Pa_GetStreamCpuLoad(m_pStream);
 	else
 		return 0.0f;
 }

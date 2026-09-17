@@ -370,7 +370,7 @@ void FRenderContext::Add(int iPass, FGpuCommand* pCommand)
 // Function:	BeginRender
 // Description:	N/A
 // ----------------------------------------------------------------
-void FRenderContext::BeginRender(int iPass, const FGpuFramebuffer* pFramebuffer, int iMipLevel, int ClearFlags, const FColor128Linear& ClearColor, fp32 ClearDepth, uint8 ClearStencil)
+void FRenderContext::BeginRender(int iPass, const FGpuFramebuffer* pFramebuffer, int iMipLevel, int ClearFlags, const FColor128Linear& ClearColor, float32 ClearDepth, uint8 ClearStencil)
 {
 	F_ASSERT(iPass >= 0 && iPass < F_RENDERCONTEXT_MAX_PASSES);
 

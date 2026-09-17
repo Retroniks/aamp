@@ -222,7 +222,7 @@ bool FInputState::IsModifierDown(int iDevice) const
 // Function:	GetValue
 // Description:	N/A
 // ----------------------------------------------------------------
-fp32 FInputState::GetValue(FInputScanCode ScanCode, int iDevice) const
+float32 FInputState::GetValue(FInputScanCode ScanCode, int iDevice) const
 {
 	return m_ScanCodeValue[ScanCode][iDevice];
 }
@@ -285,7 +285,7 @@ void FInputState::ClearEvents()
 // Function:	UpdateScanCode
 // Description:	N/A
 // ----------------------------------------------------------------
-void FInputState::UpdateScanCode(int iDevice, int hWindow, FInputScanCode ScanCode, fp32 Value, int ForcePressOrRelease, int ExtraEventFlags)
+void FInputState::UpdateScanCode(int iDevice, int hWindow, FInputScanCode ScanCode, float32 Value, int ForcePressOrRelease, int ExtraEventFlags)
 {
 	F_ASSERT(iDevice >= 0 && iDevice < F_INPUT_MAX_DEVICES);
 
@@ -332,7 +332,7 @@ void FInputState::UpdateScanCode(int iDevice, int hWindow, FInputScanCode ScanCo
 // Function:	UpdateAnalogScanCode
 // Description:	Updates analog scan code value without press/release semantics
 // ----------------------------------------------------------------
-void FInputState::UpdateAnalogScanCode(int iDevice, int hWindow, FInputScanCode ScanCode, fp32 Value)
+void FInputState::UpdateAnalogScanCode(int iDevice, int hWindow, FInputScanCode ScanCode, float32 Value)
 {
 	F_ASSERT(iDevice >= 0 && iDevice < F_INPUT_MAX_DEVICES);
 
@@ -478,7 +478,7 @@ void FInputState::RepeatUpdate(const FStepInfo& StepInfo)
 // Function:	Construct
 // Description:	N/A
 // ----------------------------------------------------------------
-void FInputEventScanCode::Construct(FInputScanCode ScanCode, fp32 Value, uint8 Flags)
+void FInputEventScanCode::Construct(FInputScanCode ScanCode, float32 Value, uint8 Flags)
 {
 	m_ScanCode = ScanCode;
 	m_Flags = Flags;
@@ -555,7 +555,7 @@ void FInputEventText::Construct(const char* pText)
 // Function:	ConstructScanCodeEvent
 // Description:	N/A
 // ----------------------------------------------------------------
-void FInputEvent::ConstructScanCodeEvent(int iDevice, int hWindow, FInputScanCode ScanCode, fp32 Value, uint8 Flags)
+void FInputEvent::ConstructScanCodeEvent(int iDevice, int hWindow, FInputScanCode ScanCode, float32 Value, uint8 Flags)
 {
 	m_iDevice = iDevice;
 	m_Type = F_INPUT_EVENTTYPE_SCANCODE;

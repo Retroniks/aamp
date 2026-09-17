@@ -56,7 +56,7 @@ void FAudioMixer::Initialize(uint nChannels, uint SampleRate)
 // Function:	Mix
 // Description:	N/A
 // ----------------------------------------------------------------
-void FAudioMixer::Mix(fp32* pBuffer, uint nFrames, bool bSilenceBuffer)
+void FAudioMixer::Mix(float32* pBuffer, uint nFrames, bool bSilenceBuffer)
 {
 	F_ASSERT_MSG(FIsAligned<16>(pBuffer), "Buffer must be 16-byte aligned");
 
@@ -138,11 +138,11 @@ FDuration FAudioMixer::GetSampleClockSeconds() const
 // Function:	ClipBuffer
 // Description:	N/A
 // ----------------------------------------------------------------
-void FAudioMixer::ClipBuffer(fp32* pBuffer, uint nSamples)
+void FAudioMixer::ClipBuffer(float32* pBuffer, uint nSamples)
 {
 	const v128 One = v128::Scalar(1.0f);
 	const v128 NegativeOne = v128::Scalar(-1.0f);
-	const fp32* pBufferEnd = pBuffer + nSamples;
+	const float32* pBufferEnd = pBuffer + nSamples;
 
 	if (m_bClipDetection.load(std::memory_order_relaxed))
 	{
@@ -150,7 +150,7 @@ void FAudioMixer::ClipBuffer(fp32* pBuffer, uint nSamples)
 
 		// Process in blocks of 16 samples
 		{
-			const fp32* pBufferEnd16 = pBuffer + (nSamples & ~15);
+			const float32* pBufferEnd16 = pBuffer + (nSamples & ~15);
 
 			v128 Max = v128::Zero();
 			v128 Samples;
@@ -181,12 +181,12 @@ void FAudioMixer::ClipBuffer(fp32* pBuffer, uint nSamples)
 		// Process remaining samples as scalars
 		if (pBuffer < pBufferEnd)
 		{
-			fp32 Max = 0.0f;
+			float32 Max = 0.0f;
 
 			F_PRAGMA_LOOP_NOVECTOR
 			while (pBuffer < pBufferEnd)
 			{
-				fp32 Sample = *pBuffer;
+				float32 Sample = *pBuffer;
 				Max = FMax(Max, FMath::Abs(Sample));
 				FClampRef(Sample, -1.0f, 1.0f);
 				*pBuffer++ = Sample;
@@ -201,7 +201,7 @@ void FAudioMixer::ClipBuffer(fp32* pBuffer, uint nSamples)
 	{
 		// Process in blocks of 16 samples
 		{
-			const fp32* pBufferEnd16 = pBuffer + (nSamples & ~15);
+			const float32* pBufferEnd16 = pBuffer + (nSamples & ~15);
 
 			while (pBuffer < pBufferEnd16)
 			{
@@ -217,7 +217,7 @@ void FAudioMixer::ClipBuffer(fp32* pBuffer, uint nSamples)
 		F_PRAGMA_LOOP_NOVECTOR
 		while (pBuffer < pBufferEnd)
 		{
-			fp32 Sample = *pBuffer;
+			float32 Sample = *pBuffer;
 			FClampRef(Sample, -1.0f, 1.0f);
 			*pBuffer++ = Sample;
 		}

@@ -132,57 +132,57 @@ public:
 };
 
 // ----------------------------------------------------------------
-// Class:		FNumericLimits<fp32>
+// Class:		FNumericLimits<float32>
 // Description:	N/A
 // ----------------------------------------------------------------
 template <>
-class FNumericLimits<fp32>
+class FNumericLimits<float32>
 {
 public:
-	// Returns the minimum representable value for fp32 (negative max)
-	static constexpr fp32 GetMin() { return -FLT_MAX; }
-	// Returns the maximum representable value for fp32
-	static constexpr fp32 GetMax() { return FLT_MAX; }
-	// Returns the smallest positive normalized value for fp32
-	static constexpr fp32 GetPosMin() { return FLT_MIN; }
-	// Returns the machine epsilon for fp32 (smallest value where 1.0 + epsilon != 1.0)
-	static constexpr fp32 GetEpsilon() { return FLT_EPSILON; }
+	// Returns the minimum representable value for float32 (negative max)
+	static constexpr float32 GetMin() { return -FLT_MAX; }
+	// Returns the maximum representable value for float32
+	static constexpr float32 GetMax() { return FLT_MAX; }
+	// Returns the smallest positive normalized value for float32
+	static constexpr float32 GetPosMin() { return FLT_MIN; }
+	// Returns the machine epsilon for float32 (smallest value where 1.0 + epsilon != 1.0)
+	static constexpr float32 GetEpsilon() { return FLT_EPSILON; }
 	// Returns epsilon * 10 for normal tolerance comparisons
-	static constexpr fp32 GetEpsilonNormal() { return FLT_EPSILON * 10.0f; }
+	static constexpr float32 GetEpsilonNormal() { return FLT_EPSILON * 10.0f; }
 	// Returns epsilon * 100 for relaxed tolerance comparisons
-	static constexpr fp32 GetEpsilonRelaxed() { return FLT_EPSILON * 100.0f; }
+	static constexpr float32 GetEpsilonRelaxed() { return FLT_EPSILON * 100.0f; }
 	// Returns epsilon * 1000 for loose tolerance comparisons
-	static constexpr fp32 GetEpsilonLoose() { return FLT_EPSILON * 1000.0f; }
-	// Returns positive infinity for fp32
-	static constexpr fp32 GetInf() { return std::bit_cast<fp32>(uint32{ 0x7F800000 }); }
-	// Returns negative infinity for fp32
-	static constexpr fp32 GetNegInf() { return std::bit_cast<fp32>(uint32{ 0xFF800000 }); }
+	static constexpr float32 GetEpsilonLoose() { return FLT_EPSILON * 1000.0f; }
+	// Returns positive infinity for float32
+	static constexpr float32 GetInf() { return std::bit_cast<float32>(uint32{ 0x7F800000 }); }
+	// Returns negative infinity for float32
+	static constexpr float32 GetNegInf() { return std::bit_cast<float32>(uint32{ 0xFF800000 }); }
 };
 
 // ----------------------------------------------------------------
-// Class:		FNumericLimits<fp64>
+// Class:		FNumericLimits<float64>
 // Description:	N/A
 // ----------------------------------------------------------------
 template <>
-class FNumericLimits<fp64>
+class FNumericLimits<float64>
 {
 public:
-	// Returns the minimum representable value for fp64 (negative max)
-	static constexpr fp64 GetMin() { return -DBL_MAX; }
-	// Returns the maximum representable value for fp64
-	static constexpr fp64 GetMax() { return DBL_MAX; }
-	// Returns the smallest positive normalized value for fp64
-	static constexpr fp64 GetPosMin() { return DBL_MIN; }
-	// Returns the machine epsilon for fp64 (smallest value where 1.0 + epsilon != 1.0)
-	static constexpr fp64 GetEpsilon() { return DBL_EPSILON; }
+	// Returns the minimum representable value for float64 (negative max)
+	static constexpr float64 GetMin() { return -DBL_MAX; }
+	// Returns the maximum representable value for float64
+	static constexpr float64 GetMax() { return DBL_MAX; }
+	// Returns the smallest positive normalized value for float64
+	static constexpr float64 GetPosMin() { return DBL_MIN; }
+	// Returns the machine epsilon for float64 (smallest value where 1.0 + epsilon != 1.0)
+	static constexpr float64 GetEpsilon() { return DBL_EPSILON; }
 	// Returns epsilon * 10 for normal tolerance comparisons
-	static constexpr fp64 GetEpsilonNormal() { return DBL_EPSILON * 10.0; }
+	static constexpr float64 GetEpsilonNormal() { return DBL_EPSILON * 10.0; }
 	// Returns epsilon * 100 for relaxed tolerance comparisons
-	static constexpr fp64 GetEpsilonRelaxed() { return DBL_EPSILON * 100.0; }
+	static constexpr float64 GetEpsilonRelaxed() { return DBL_EPSILON * 100.0; }
 	// Returns epsilon * 1000 for loose tolerance comparisons
-	static constexpr fp64 GetEpsilonLoose() { return DBL_EPSILON * 1000.0; }
-	// Returns positive infinity for fp64
-	static constexpr fp64 GetInf() { return std::bit_cast<fp64>(uint64{ 0x7FF0000000000000 }); }
-	// Returns negative infinity for fp64
-	static constexpr fp64 GetNegInf() { return std::bit_cast<fp64>(uint64{ 0xFFF0000000000000 }); }
+	static constexpr float64 GetEpsilonLoose() { return DBL_EPSILON * 1000.0; }
+	// Returns positive infinity for float64
+	static constexpr float64 GetInf() { return std::bit_cast<float64>(uint64{ 0x7FF0000000000000 }); }
+	// Returns negative infinity for float64
+	static constexpr float64 GetNegInf() { return std::bit_cast<float64>(uint64{ 0xFFF0000000000000 }); }
 };

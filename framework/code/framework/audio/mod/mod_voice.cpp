@@ -22,7 +22,7 @@ enum FVoiceFlags
 
 // Constants
 const auto F_MIXER_FRACTION_MASK = (1UL << F_AUDIO_MIXER_FRACTION_BITS) - 1;
-const auto F_MIXER_FRACTION_RCP = 1.0f / fp32(1UL << F_AUDIO_MIXER_FRACTION_BITS);
+const auto F_MIXER_FRACTION_RCP = 1.0f / float32(1UL << F_AUDIO_MIXER_FRACTION_BITS);
 const auto F_MIXER_RAMP_SENSITIVITY = 1024;
 const auto F_MIXER_RAMP_DURATION = 170.0f;
 
@@ -30,19 +30,19 @@ const auto F_MIXER_RAMP_DURATION = 170.0f;
 // Function:	SampleMonoWaveform
 // Description:	Sample a mono waveform
 // ----------------------------------------------------------------
-F_INLINE fp32 SampleMonoWaveform(const int16* pData, const int64 Position)
+F_INLINE float32 SampleMonoWaveform(const int16* pData, const int64 Position)
 {
-	return fp32(pData[Position >> F_AUDIO_MIXER_FRACTION_BITS]) * (1.0f / 0x8000);
+	return float32(pData[Position >> F_AUDIO_MIXER_FRACTION_BITS]) * (1.0f / 0x8000);
 }
 
 // ----------------------------------------------------------------
 // Function:	SampleMonoWaveformCubic
 // Description:	Sample a mono waveform with cubic interpolation
 // ----------------------------------------------------------------
-F_INLINE fp32 SampleMonoWaveformCubic(const int16* pData, const int64 Position)
+F_INLINE float32 SampleMonoWaveformCubic(const int16* pData, const int64 Position)
 {
 	const int iSample = int(Position >> F_AUDIO_MIXER_FRACTION_BITS);
-	const fp32 Fraction = fp32(Position & F_MIXER_FRACTION_MASK) * F_MIXER_FRACTION_RCP;
+	const float32 Fraction = float32(Position & F_MIXER_FRACTION_MASK) * F_MIXER_FRACTION_RCP;
 
 	const int s0 = pData[FMax(0, iSample - 1)];
 	const int s1 = pData[iSample];
@@ -50,11 +50,11 @@ F_INLINE fp32 SampleMonoWaveformCubic(const int16* pData, const int64 Position)
 	const int s3 = pData[iSample + 2];
 
 	// Hermite polynomial
-	const fp32 a = (3.0f * (s1 - s2) - s0 + s3) * 0.5f;
-	const fp32 b = 2.0f * s2 + s0 - (5.0f * s1 + s3) * 0.5f;
-	const fp32 c = (s2 - s0) * 0.5f;
+	const float32 a = (3.0f * (s1 - s2) - s0 + s3) * 0.5f;
+	const float32 b = 2.0f * s2 + s0 - (5.0f * s1 + s3) * 0.5f;
+	const float32 c = (s2 - s0) * 0.5f;
 
-	fp32 Interpolated;
+	float32 Interpolated;
 	Interpolated = a * Fraction + b;
 	Interpolated = Interpolated * Fraction + c;
 	Interpolated = Interpolated * Fraction + s1;
@@ -67,7 +67,7 @@ F_INLINE fp32 SampleMonoWaveformCubic(const int16* pData, const int64 Position)
 // Function:	RampVolume
 // Description:	N/A
 // ----------------------------------------------------------------
-F_INLINE void RampVolume(fp32& rCurrent, fp32 Target, fp32 Speed)
+F_INLINE void RampVolume(float32& rCurrent, float32 Target, float32 Speed)
 {
 	if (Target > rCurrent)
 		rCurrent = FMin(Target, rCurrent + Speed);
@@ -267,7 +267,7 @@ void FModuleVoice::Reset(const FAudioMixInfo&)
 // Function:	Mix
 // Description:	N/A
 // ----------------------------------------------------------------
-void FModuleVoice::Mix(const FAudioMixInfo& MixInfo, fp32 OuterVolume)
+void FModuleVoice::Mix(const FAudioMixInfo& MixInfo, float32 OuterVolume)
 {
 	F_ASSERT(MixInfo.m_nChannels == 2);
 
@@ -307,7 +307,7 @@ void FModuleVoice::Mix(const FAudioMixInfo& MixInfo, fp32 OuterVolume)
 	const bool bRamping = CurrentVolumeL != TargetVolumeL || CurrentVolumeR != TargetVolumeR;
 	auto Position = m_Position;
 	auto Flags = m_Flags;
-	fp32 Sample;
+	float32 Sample;
 
 	if (m_bInterpolation.load(std::memory_order_relaxed))
 	{

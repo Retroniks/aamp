@@ -43,7 +43,7 @@ FUniquePtr<FSubmixVoice> FSubmixVoice::CreateSubmixVoice()
 // Function:	SetPreVolumeDB
 // Description:	N/A
 // ----------------------------------------------------------------
-void FSubmixVoice::SetPreVolumeDB(fp32 dB)
+void FSubmixVoice::SetPreVolumeDB(float32 dB)
 {
 	m_VolumePre.store(FAudioUtil::ConvertdB2Linear(dB), std::memory_order_relaxed);
 }
@@ -52,7 +52,7 @@ void FSubmixVoice::SetPreVolumeDB(fp32 dB)
 // Function:	SetPostVolumeDB
 // Description:	N/A
 // ----------------------------------------------------------------
-void FSubmixVoice::SetPostVolumeDB(fp32 dB)
+void FSubmixVoice::SetPostVolumeDB(float32 dB)
 {
 	m_VolumePost.store(FAudioUtil::ConvertdB2Linear(dB), std::memory_order_relaxed);
 }
@@ -111,7 +111,7 @@ void FSubmixVoice::Mix(const FAudioMixInfo& Context, bool bMasterSubmix)
 	if (m_VoiceGroups.IsEmpty() && m_SubmixVoices.IsEmpty())
 		return;
 
-	fp32* pMixBuffer = Context.m_pBuffer;
+	float32* pMixBuffer = Context.m_pBuffer;
 
 	// Get sub-mix buffer if needed
 	const bool bProcessDSP = m_DSP && m_DSP->IsEnabled();
@@ -175,14 +175,14 @@ void FSubmixVoice::Mix(const FAudioMixInfo& Context, bool bMasterSubmix)
 	// Apply volume
 	if (bApplyPostVolume)
 	{
-		fp32* pBuffer = Context.m_pBuffer;
-		const fp32* pBufferEnd = pBuffer + Context.m_nSamples;
-		const fp32 Volume = m_VolumePost.load(std::memory_order_relaxed);
+		float32* pBuffer = Context.m_pBuffer;
+		const float32* pBufferEnd = pBuffer + Context.m_nSamples;
+		const float32 Volume = m_VolumePost.load(std::memory_order_relaxed);
 		const v128 vVolume = v128::Scalar(Volume);
 
 		if (bMasterSubmix)
 		{
-			const fp32* pBufferEnd16 = pBuffer + (Context.m_nSamples & ~15);
+			const float32* pBufferEnd16 = pBuffer + (Context.m_nSamples & ~15);
 
 			while (pBuffer < pBufferEnd16)
 			{
@@ -199,7 +199,7 @@ void FSubmixVoice::Mix(const FAudioMixInfo& Context, bool bMasterSubmix)
 		}
 		else
 		{
-			const fp32* pBufferEnd16 = pBuffer + (Context.m_nSamples & ~15);
+			const float32* pBufferEnd16 = pBuffer + (Context.m_nSamples & ~15);
 
 			while (pBuffer < pBufferEnd16)
 			{

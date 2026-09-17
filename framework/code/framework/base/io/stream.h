@@ -60,8 +60,8 @@ public:
 	// Support for C++ serialize syntax
 	friend F_INLINE FReader& operator >> (FReader& s, bool& v) { F_VERIFY(s.ReadLE(v)); return s; }
 	friend F_INLINE FReader& operator >> (FReader& s, char& v) { F_VERIFY(s.ReadLE(v)); return s; }
-	friend F_INLINE FReader& operator >> (FReader& s, fp32& v) { F_VERIFY(s.ReadLE(v)); return s; }
-	friend F_INLINE FReader& operator >> (FReader& s, fp64& v) { F_VERIFY(s.ReadLE(v)); return s; }
+	friend F_INLINE FReader& operator >> (FReader& s, float32& v) { F_VERIFY(s.ReadLE(v)); return s; }
+	friend F_INLINE FReader& operator >> (FReader& s, float64& v) { F_VERIFY(s.ReadLE(v)); return s; }
 	friend F_INLINE FReader& operator >> (FReader& s, int8& v) { F_VERIFY(s.ReadLE(v)); return s; }
 	friend F_INLINE FReader& operator >> (FReader& s, int16& v) { F_VERIFY(s.ReadLE(v)); return s; }
 	friend F_INLINE FReader& operator >> (FReader& s, int32& v) { F_VERIFY(s.ReadLE(v)); return s; }

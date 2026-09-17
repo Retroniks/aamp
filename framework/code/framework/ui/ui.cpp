@@ -415,7 +415,7 @@ bool FUserInterface::HandleWidgetEvent(FWidgetEventDelegate* pEventDelegate, con
 bool FUserInterface::FireWidgetEvent(FWidgetEvent::LDelegate& Delegate, const FSharedPtr<FWidgetEvent>& Event)
 {
 #ifdef F_ENABLE_STRINGHASH_DEBUG
-	const fp32 TimeThresholdMsec = 10.0f;
+	const float32 TimeThresholdMsec = 10.0f;
 	FTimer Timer;
 	Timer.Start();
 #endif

@@ -18,8 +18,8 @@ struct UShaderConstants_GaussianBlur
 	vec2 m_Samples0;
 	vec2 m_Samples1;
 	vec2 m_Samples2;
-	fp32 m_MipmapVertical;
-	fp32 m_MipmapHorizontal;
+	float32 m_MipmapVertical;
+	float32 m_MipmapHorizontal;
 };
 
 // ----------------------------------------------------------------
@@ -62,37 +62,37 @@ FRenderUtil::~FRenderUtil()
 // ----------------------------------------------------------------
 void FRenderUtil::GaussianBlur(FRenderContext* pRC, int iPass, FGpuFramebuffer* pFramebuffer, FGpuFramebuffer* pTempFramebuffer, int MipLevel, int iTempMipmap)
 {
-	auto Gaussian = [](const fp32 x, const fp32 q)
+	auto Gaussian = [](const float32 x, const float32 q)
 	{
-		return FMath::Exp(-x*x / (2 * q*q)) / FMath::Sqrt(FMath::Numbers<fp32>::PI_TWO * q * q);
+		return FMath::Exp(-x*x / (2 * q*q)) / FMath::Sqrt(FMath::Numbers<float32>::PI_TWO * q * q);
 	};
 
 	F_ASSERT(pFramebuffer->GetMipWidth(MipLevel) == pTempFramebuffer->GetMipWidth(iTempMipmap));
 	F_ASSERT(pFramebuffer->GetMipHeight(MipLevel) == pTempFramebuffer->GetMipHeight(iTempMipmap));
 
-	const fp32 q = 2.5f;
-	const fp32 WeightSum = Gaussian(0, q) + 2 * Gaussian(1, q) + 2 * Gaussian(2, q) + 2 * Gaussian(3, q) + 2 * Gaussian(4, q) + 2 * Gaussian(5, q) + 2 * Gaussian(6, q);
-	fp32 Weights[7];
+	const float32 q = 2.5f;
+	const float32 WeightSum = Gaussian(0, q) + 2 * Gaussian(1, q) + 2 * Gaussian(2, q) + 2 * Gaussian(3, q) + 2 * Gaussian(4, q) + 2 * Gaussian(5, q) + 2 * Gaussian(6, q);
+	float32 Weights[7];
 
 	for (int i = 0; i < 7; i++)
-		Weights[i] = Gaussian((fp32)i, q) / WeightSum;
+		Weights[i] = Gaussian((float32)i, q) / WeightSum;
 
 	const int Width = pFramebuffer->GetMipWidth(MipLevel);
 	const int Height = pFramebuffer->GetMipHeight(MipLevel);
 
-	const fp32 WidthRcp = 1.0f / Width;
-	const fp32 HeightRcp = 1.0f / Height;
+	const float32 WidthRcp = 1.0f / Width;
+	const float32 HeightRcp = 1.0f / Height;
 
-	const fp32 Offset0 = 1.0f + Weights[2] / (Weights[2] + Weights[1]);
-	const fp32 Offset1 = 3.0f + Weights[4] / (Weights[4] + Weights[3]);
-	const fp32 Offset2 = 5.0f + Weights[6] / (Weights[6] + Weights[5]);
+	const float32 Offset0 = 1.0f + Weights[2] / (Weights[2] + Weights[1]);
+	const float32 Offset1 = 3.0f + Weights[4] / (Weights[4] + Weights[3]);
+	const float32 Offset2 = 5.0f + Weights[6] / (Weights[6] + Weights[5]);
 
-	const fp32 OffsetX0 = Offset0 * WidthRcp;
-	const fp32 OffsetX1 = Offset1 * WidthRcp;
-	const fp32 OffsetX2 = Offset2 * WidthRcp;
-	const fp32 OffsetY0 = Offset0 * HeightRcp;
-	const fp32 OffsetY1 = Offset1 * HeightRcp;
-	const fp32 OffsetY2 = Offset2 * HeightRcp;
+	const float32 OffsetX0 = Offset0 * WidthRcp;
+	const float32 OffsetX1 = Offset1 * WidthRcp;
+	const float32 OffsetX2 = Offset2 * WidthRcp;
+	const float32 OffsetY0 = Offset0 * HeightRcp;
+	const float32 OffsetY1 = Offset1 * HeightRcp;
+	const float32 OffsetY2 = Offset2 * HeightRcp;
 
 	vec4 SampleWeights(Weights[0], Weights[1] + Weights[2], Weights[3] + Weights[4], Weights[5] + Weights[6]);
 
@@ -101,8 +101,8 @@ void FRenderUtil::GaussianBlur(FRenderContext* pRC, int iPass, FGpuFramebuffer* 
 	pParams->m_Samples0 = vec2(OffsetX0, OffsetY0);
 	pParams->m_Samples1 = vec2(OffsetX1, OffsetY1);
 	pParams->m_Samples2 = vec2(OffsetX2, OffsetY2);
-	pParams->m_MipmapVertical = (fp32)iTempMipmap;
-	pParams->m_MipmapHorizontal = (fp32)MipLevel;
+	pParams->m_MipmapVertical = (float32)iTempMipmap;
+	pParams->m_MipmapHorizontal = (float32)MipLevel;
 
 	// Blur horizontally
 	{
@@ -137,7 +137,7 @@ void FRenderUtil::GaussianBlur(FRenderContext* pRC, int iPass, FGpuFramebuffer* 
 // Function:	CreateCone
 // Description:	N/A
 // ----------------------------------------------------------------
-void FRenderUtil::CreateCone(FGpuContext* pGpuContext, fp32 Height, fp32 Radius, int nSegments, FGpuGeometry* pGeometry)
+void FRenderUtil::CreateCone(FGpuContext* pGpuContext, float32 Height, float32 Radius, int nSegments, FGpuGeometry* pGeometry)
 {
 	F_ASSERT(nSegments > 2);
 
@@ -148,7 +148,7 @@ void FRenderUtil::CreateCone(FGpuContext* pGpuContext, fp32 Height, fp32 Radius,
 
 	for (int i = 0; i < nSegments; i++)
 	{
-		fp32 a = FMath::Numbers<fp32>::PI_TWO * i / nSegments;
+		float32 a = FMath::Numbers<float32>::PI_TWO * i / nSegments;
 		VertexList[i] = vec3(Radius*FMath::Sin(a), Radius*FMath::Cos(a), -Height);
 
 		IndexList.PushBack(uint16(i));
@@ -175,7 +175,7 @@ void FRenderUtil::CreateCone(FGpuContext* pGpuContext, fp32 Height, fp32 Radius,
 // Function:	CreateSphere
 // Description:	N/A
 // ----------------------------------------------------------------
-void FRenderUtil::CreateSphere(FGpuContext* pGpuContext, fp32 Radius, int nSubdivisions, FGpuGeometry* pGeometry)
+void FRenderUtil::CreateSphere(FGpuContext* pGpuContext, float32 Radius, int nSubdivisions, FGpuGeometry* pGeometry)
 {
 	struct LTriangle
 	{
@@ -274,7 +274,7 @@ void FRenderUtil::CreateSphere(FGpuContext* pGpuContext, fp32 Radius, int nSubdi
 // Function:	CreateRectangle
 // Description:	N/A
 // ----------------------------------------------------------------
-void FRenderUtil::CreateRectangle(FGpuContext* pGpuContext, fp32 SizeX, fp32 SizeZ, FGpuGeometry* pGeometry)
+void FRenderUtil::CreateRectangle(FGpuContext* pGpuContext, float32 SizeX, float32 SizeZ, FGpuGeometry* pGeometry)
 {
 	const vec3 aVertices[4] = {
 		vec3(0, 0, 0),
@@ -302,7 +302,7 @@ void FRenderUtil::CreateRectangle(FGpuContext* pGpuContext, fp32 SizeX, fp32 Siz
 // Function:	CreateDynamicBillboard
 // Description:	N/A
 // ----------------------------------------------------------------
-FGpuGeometry* FRenderUtil::CreateDynamicBillboard(FRenderContext* pRC, const vec3& Position, fp32 Size, int Flags)
+FGpuGeometry* FRenderUtil::CreateDynamicBillboard(FRenderContext* pRC, const vec3& Position, float32 Size, int Flags)
 {
 	const mat4& ViewMat = pRC->GetViewTransform();
 	const vec3 Up = ViewMat.GetRow3(1);

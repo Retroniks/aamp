@@ -81,12 +81,12 @@ static bool MatchesFrustumQuery(const FArray<uint32>& Payloads, FArrayView<const
 static FViewFrustum MakeTestFrustum()
 {
 	FViewFrustum Frustum;
-	Frustum.AddPlane(FPlane<fp32>(1.0f, 0.0f, 0.0f, 10.0f), FViewFrustum::PLANETAG_SIDE);
-	Frustum.AddPlane(FPlane<fp32>(-1.0f, 0.0f, 0.0f, 10.0f), FViewFrustum::PLANETAG_SIDE);
-	Frustum.AddPlane(FPlane<fp32>(0.0f, 1.0f, 0.0f, 10.0f), FViewFrustum::PLANETAG_SIDE);
-	Frustum.AddPlane(FPlane<fp32>(0.0f, -1.0f, 0.0f, 10.0f), FViewFrustum::PLANETAG_SIDE);
-	Frustum.AddPlane(FPlane<fp32>(0.0f, 0.0f, 1.0f, 10.0f), FViewFrustum::PLANETAG_SIDE);
-	Frustum.AddPlane(FPlane<fp32>(0.0f, 0.0f, -1.0f, 10.0f), FViewFrustum::PLANETAG_SIDE);
+	Frustum.AddPlane(FPlane<float32>(1.0f, 0.0f, 0.0f, 10.0f), FViewFrustum::PLANETAG_SIDE);
+	Frustum.AddPlane(FPlane<float32>(-1.0f, 0.0f, 0.0f, 10.0f), FViewFrustum::PLANETAG_SIDE);
+	Frustum.AddPlane(FPlane<float32>(0.0f, 1.0f, 0.0f, 10.0f), FViewFrustum::PLANETAG_SIDE);
+	Frustum.AddPlane(FPlane<float32>(0.0f, -1.0f, 0.0f, 10.0f), FViewFrustum::PLANETAG_SIDE);
+	Frustum.AddPlane(FPlane<float32>(0.0f, 0.0f, 1.0f, 10.0f), FViewFrustum::PLANETAG_SIDE);
+	Frustum.AddPlane(FPlane<float32>(0.0f, 0.0f, -1.0f, 10.0f), FViewFrustum::PLANETAG_SIDE);
 
 	return Frustum;
 }

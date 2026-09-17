@@ -78,8 +78,8 @@ void FViewport::SetDimensions(const ivec2& Dimensions)
 	if (m_Dimensions != Dimensions)
 	{
 		m_Dimensions = Dimensions;
-		m_AspectRatio = fp32(m_Dimensions.x) / fp32(m_Dimensions.y);
-		m_AspectRatioRcp = fp32(m_Dimensions.y) / fp32(m_Dimensions.x);
+		m_AspectRatio = float32(m_Dimensions.x) / float32(m_Dimensions.y);
+		m_AspectRatioRcp = float32(m_Dimensions.y) / float32(m_Dimensions.x);
 
 		// Update projection matrix
 		if (m_ProjectionType == PROJECTION_PERSPECTIVE)
@@ -93,9 +93,9 @@ void FViewport::SetDimensions(const ivec2& Dimensions)
 // Function:	SetPerspectiveProjection
 // Description:	N/A
 // ----------------------------------------------------------------
-void FViewport::SetPerspectiveProjection(fp32 FieldOfView, fp32 NearClip, fp32 FarClip)
+void FViewport::SetPerspectiveProjection(float32 FieldOfView, float32 NearClip, float32 FarClip)
 {
-	F_ASSERT(FieldOfView > 0.0f && FieldOfView < FMath::Numbers<fp32>::PI && FarClip > NearClip);
+	F_ASSERT(FieldOfView > 0.0f && FieldOfView < FMath::Numbers<float32>::PI && FarClip > NearClip);
 
 	m_FarClip = FarClip;
 	m_NearClip = NearClip;
@@ -113,12 +113,12 @@ void FViewport::SetPerspectiveProjection(fp32 FieldOfView, fp32 NearClip, fp32 F
 // ----------------------------------------------------------------
 void FViewport::SetOrthographicProjection()
 {
-	const fp32 XMin = fp32(m_Position.x);
-	const fp32 XMax = fp32(m_Position.x + m_Dimensions.x);
-	const fp32 YMin = fp32(m_Position.y);
-	const fp32 YMax = fp32(m_Position.y + m_Dimensions.y);
-	const fp32 ZMin = -0x10000;
-	const fp32 ZMax =  0x10000;
+	const float32 XMin = float32(m_Position.x);
+	const float32 XMax = float32(m_Position.x + m_Dimensions.x);
+	const float32 YMin = float32(m_Position.y);
+	const float32 YMax = float32(m_Position.y + m_Dimensions.y);
+	const float32 ZMin = -0x10000;
+	const float32 ZMax =  0x10000;
 
 	const mat4 P = FVectorMath::ConstructOrthographicProjectionMatrix(XMin, XMax, YMax, YMin, ZMin, ZMax);
 

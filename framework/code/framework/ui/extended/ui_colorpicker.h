@@ -120,7 +120,7 @@ public:
 	// Set HSV color
 	virtual void SetHSV(const vec3& HSV) override;
 	// Returns Hue color component
-	fp32 GetH() const;
+	float32 GetH() const;
 };
 
 // ----------------------------------------------------------------

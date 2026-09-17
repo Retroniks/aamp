@@ -274,17 +274,17 @@ static int TestFByteSwapUtil()
 			return __LINE__;
 	}
 
-	// ---- Size 4: fp32 (reinterpret bits) ----
+	// ---- Size 4: float32 (reinterpret bits) ----
 	{
 		// 0x3F800000 == 1.0f; swapped: 0x0000803F
-		union { fp32 F; uint32 Bits; } U;
+		union { float32 F; uint32 Bits; } U;
 		U.F = 1.0f;
-		FByteSwapUtil<fp32, 4>::Swap(U.F);
+		FByteSwapUtil<float32, 4>::Swap(U.F);
 		if (U.Bits != 0x0000803F)
 			return __LINE__;
 
 		// double-swap must restore 1.0f
-		FByteSwapUtil<fp32, 4>::Swap(U.F);
+		FByteSwapUtil<float32, 4>::Swap(U.F);
 		if (U.F != 1.0f)
 			return __LINE__;
 	}

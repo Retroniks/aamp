@@ -64,7 +64,7 @@ void FAudioDecoderVoice::Reset(const FAudioMixInfo& MixInfo)
 // Function:	Mix
 // Description:	N/A
 // ----------------------------------------------------------------
-void FAudioDecoderVoice::Mix(const FAudioMixInfo& MixInfo, fp32 OuterVolume)
+void FAudioDecoderVoice::Mix(const FAudioMixInfo& MixInfo, float32 OuterVolume)
 {
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
@@ -80,15 +80,15 @@ void FAudioDecoderVoice::Mix(const FAudioMixInfo& MixInfo, fp32 OuterVolume)
 		return;
 	}
 
-	fp32* pMixBuffer = MixInfo.m_pBuffer;
+	float32* pMixBuffer = MixInfo.m_pBuffer;
 
-	const fp32* pDecodedFrames = DecodedAudio.m_pBuffer;
-	const fp32* const pDecodedFramesEnd = pDecodedFrames + DecodedAudio.m_nSamples;
+	const float32* pDecodedFrames = DecodedAudio.m_pBuffer;
+	const float32* const pDecodedFramesEnd = pDecodedFrames + DecodedAudio.m_nSamples;
 
 	// Process in blocks of 16 samples
 	{
 		const v128 vOuterVolume = v128::Scalar(OuterVolume);
-		const fp32* const pDecodedFramesEnd16 = pDecodedFrames + (DecodedAudio.m_nSamples & ~15);
+		const float32* const pDecodedFramesEnd16 = pDecodedFrames + (DecodedAudio.m_nSamples & ~15);
 
 		while (pDecodedFrames < pDecodedFramesEnd16)
 		{

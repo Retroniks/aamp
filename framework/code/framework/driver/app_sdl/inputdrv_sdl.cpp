@@ -261,7 +261,7 @@ bool FInputDriver_SDL::HandleSDLEvent(const SDL_Event& Event)
 			if (Button == 2 || Button == 3)
 				Button ^= 1;
 
-			const fp32 Value = Event.type == SDL_EVENT_MOUSE_BUTTON_DOWN ? 1.0f : 0.0f;
+			const float32 Value = Event.type == SDL_EVENT_MOUSE_BUTTON_DOWN ? 1.0f : 0.0f;
 			const int ExtraEventFlags = (Event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && Event.button.clicks >= 2) ? F_INPUT_FLAG_DOUBLE_CLICK : 0;
 			m_State->UpdateScanCode(MOUSE_DEVICE, Event.button.windowID, FInputScanCode(F_INPUT_MOUSE_0 + Button - 1), Value, 0, ExtraEventFlags);
 
@@ -291,7 +291,7 @@ bool FInputDriver_SDL::HandleSDLEvent(const SDL_Event& Event)
 				return true;
 
 			// SDL reports the full signed range for sticks and the positive half for triggers
-			const fp32 Value = FMax(fp32(Event.gaxis.value) / 32767.0f, -1.0f);
+			const float32 Value = FMax(float32(Event.gaxis.value) / 32767.0f, -1.0f);
 
 			switch (Event.gaxis.axis)
 			{
@@ -423,7 +423,7 @@ int FInputDriver_SDL::FindGamepadSlot(uint32 InstanceId) const
 // Function:	UpdateGamepadAxis
 // Description:	Split a signed axis into its positive and negative scan codes
 // ----------------------------------------------------------------
-void FInputDriver_SDL::UpdateGamepadAxis(int iDevice, FInputScanCode Positive, FInputScanCode Negative, fp32 Value)
+void FInputDriver_SDL::UpdateGamepadAxis(int iDevice, FInputScanCode Positive, FInputScanCode Negative, float32 Value)
 {
 	m_State->UpdateAnalogScanCode(iDevice, 0, Positive, Value > 0.0f ? Value : 0.0f);
 	m_State->UpdateAnalogScanCode(iDevice, 0, Negative, Value < 0.0f ? -Value : 0.0f);

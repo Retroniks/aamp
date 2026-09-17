@@ -31,9 +31,7 @@ typedef unsigned int		uint;			// Unsigned integer (should be at least 32-bit)
 typedef int					bint;			// Boolean integer (used for boolean values where bool cannot be used)
 typedef int64				fint;			// Filesystem integer
 
-typedef float				fp32;			// 32-bit floating point (DEPRECATED, use float32)
 typedef float				float32;		// 32-bit floating point
-typedef double				fp64;			// 64-bit floating point (DEPRECATED, use float64)
 typedef double				float64;		// 64-bit floating point
 
 typedef uint64				FThreadId;		// Thread ID

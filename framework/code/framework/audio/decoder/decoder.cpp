@@ -68,7 +68,7 @@ void FAudioDecodeBuffer::Alloc(int SampleRate, int nChannels)
 	m_bReady.store(false, std::memory_order_relaxed);
 	m_bEOF = false;
 
-	m_pBuffer = (fp32*)FMemory::AllocAligned(m_nMaxFrames * nChannels * sizeof(*m_pBuffer), 16);
+	m_pBuffer = (float32*)FMemory::AllocAligned(m_nMaxFrames * nChannels * sizeof(*m_pBuffer), 16);
 }
 
 // ----------------------------------------------------------------
@@ -123,7 +123,7 @@ void FAudioDecodeBuffer::ProduceAsync(ma_decoder* pDecoder)
 // Function:	Consume
 // Description:	N/A
 // ----------------------------------------------------------------
-int FAudioDecodeBuffer::Consume(FArray<fp32, 16>& rOutData, uint nFrames)
+int FAudioDecodeBuffer::Consume(FArray<float32, 16>& rOutData, uint nFrames)
 {
 	if (!IsReady())
 	{

@@ -38,14 +38,14 @@ public:
 	// Removes all planes with the specified tag
 	void Clear(LPlaneTag);
 	// Add a plane
-	void AddPlane(const FPlane<fp32>& Plane, LPlaneTag);
+	void AddPlane(const FPlane<float32>& Plane, LPlaneTag);
 
 	// Returns true if the specified point is inside the frustum
 	bool OverlapsPoint(const vec3& Point) const;
 	// Returns true if the specified point cloud is partly inside the frustum
 	bool OverlapsPointCloud(const vec3* pPoints, int nPoints) const;
 	// Returns true if the specified sphere is partly inside the frustum
-	bool OverlapsSphere(const vec3& Center, fp32 Radius) const;
+	bool OverlapsSphere(const vec3& Center, float32 Radius) const;
 	// Returns true if the specified AABB is partly inside the frustum
 	bool OverlapsBoundBox(const class FBoundBox& BoundBox) const;
 
@@ -54,12 +54,12 @@ public:
 	// Returns the view origin projected onto the near plane
 	const vec3& GetNearPlaneViewOrigin() const { return m_NearPlaneViewOrigin; }
 	// Returns the plane with the specified index
-	const FPlane<fp32>& GetPlane(int i) const { return m_Planes[i]; }
+	const FPlane<float32>& GetPlane(int i) const { return m_Planes[i]; }
 	// Returns the plane and plane tag with the specified index
-	const FPlane<fp32>& GetPlane(int i, LPlaneTag& rType) const { rType = m_PlaneTags[i]; return m_Planes[i]; }
+	const FPlane<float32>& GetPlane(int i, LPlaneTag& rType) const { rType = m_PlaneTags[i]; return m_Planes[i]; }
 
 private:
-	FArrayInplace<FPlane<fp32>, MAX_PLANES> m_Planes;
+	FArrayInplace<FPlane<float32>, MAX_PLANES> m_Planes;
 	FArrayInplace<LPlaneTag, MAX_PLANES> m_PlaneTags;
 	vec3 m_NearPlaneViewOrigin;
 };

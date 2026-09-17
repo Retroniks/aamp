@@ -366,7 +366,7 @@ FMargin<T2> FPropertyUtil::ParseMargin(const FPropertyMap<T>& Properties, const 
 		else if (Property.GetType() == FProperty::T_FLOAT32)
 		{
 			// Uniform margin
-			fp32 Value;
+			float32 Value;
 			Property.GetValue(Value);
 			return FMargin<T2>((T2)Value);
 		}

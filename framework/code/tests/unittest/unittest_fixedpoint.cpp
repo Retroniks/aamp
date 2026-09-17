@@ -22,13 +22,13 @@ static int TestFixedPoint_Construction()
 
 	// fix32: Float construction
 	fix32 b(3.5f);
-	fp32 bf = (fp32)b;
+	float32 bf = (float32)b;
 	if (FMath::Abs(bf - 3.5f) > 0.001f)
 		return __LINE__;
 
 	// fix32: Double construction
 	fix32 c(2.25);
-	fp64 cd = (fp64)c;
+	float64 cd = (float64)c;
 	if (FMath::Abs(cd - 2.25) > 0.001)
 		return __LINE__;
 
@@ -91,7 +91,7 @@ static int TestFixedPoint_Arithmetic()
 	fix32 k(2.5f);
 	fix32 l(4.0f);
 	fix32 m = k * l;
-	fp32 mf = (fp32)m;
+	float32 mf = (float32)m;
 	if (FMath::Abs(mf - 10.0f) > 0.01f)
 		return __LINE__;
 
@@ -99,7 +99,7 @@ static int TestFixedPoint_Arithmetic()
 	fix32 n(7.5f);
 	fix32 o(2.5f);
 	fix32 p = n / o;
-	fp32 pf = (fp32)p;
+	float32 pf = (float32)p;
 	if (FMath::Abs(pf - 3.0f) > 0.01f)
 		return __LINE__;
 
@@ -337,13 +337,13 @@ static int TestFixedPoint_FMathFunctions()
 	// Frac
 	fix32 m(5.75f);
 	fix32 n = FMath::Frac(m);
-	fp32 nf = (fp32)n;
+	float32 nf = (float32)n;
 	if (FMath::Abs(nf - 0.75f) > 0.01f)
 		return __LINE__;
 
 	fix32 o(-5.25f);
 	fix32 p = FMath::Frac(o);
-	fp32 pf = (fp32)p;
+	float32 pf = (float32)p;
 	if (FMath::Abs(pf - (-0.25f)) > 0.01f)
 		return __LINE__;
 
@@ -401,36 +401,36 @@ static int TestFixedPoint_Precision()
 {
 	// fix16: 8 fractional bits (1/256 precision)
 	fix16 a(0.5f);
-	fp32 af = (fp32)a;
+	float32 af = (float32)a;
 	if (FMath::Abs(af - 0.5f) > 0.01f)
 		return __LINE__;
 
 	fix16 b(0.25f);
-	fp32 bf = (fp32)b;
+	float32 bf = (float32)b;
 	if (FMath::Abs(bf - 0.25f) > 0.01f)
 		return __LINE__;
 
 	// fix32: 16 fractional bits (1/65536 precision)
 	fix32 c(0.5f);
-	fp32 cf = (fp32)c;
+	float32 cf = (float32)c;
 	if (FMath::Abs(cf - 0.5f) > 0.0001f)
 		return __LINE__;
 
 	fix32 d(0.0001f);
-	fp32 df = (fp32)d;
+	float32 df = (float32)d;
 	if (FMath::Abs(df - 0.0001f) > 0.00005f)
 		return __LINE__;
 
 	// fix64: 32 fractional bits (very high precision)
 	fix64 e(0.5);
-	fp64 ef = (fp64)e;
+	float64 ef = (float64)e;
 	if (FMath::Abs(ef - 0.5) > 0.00001)
 		return __LINE__;
 
 	// Test smallest representable value (1 ULP = 1/65536 for fix32)
 	fix32 f(0.0f);
 	f.x = 1;  // Set raw to 1 ULP
-	fp32 ff = (fp32)f;
+	float32 ff = (float32)f;
 	if (FMath::Abs(ff - (1.0f / 65536.0f)) > 0.00001f)
 		return __LINE__;
 	if (ff == 0.0f)  // Must be non-zero
@@ -472,14 +472,14 @@ static int TestFixedPoint_TypeConversion()
 	// Test fractional conversion (higher to lower precision)
 	fix32 i(3.5f);
 	fix16 j(i);
-	fp32 jf = (fp32)j;
+	float32 jf = (float32)j;
 	if (FMath::Abs(jf - 3.5f) > 0.01f)
 		return __LINE__;
 
 	// Test fractional conversion (lower to higher precision)
 	fix16 k(2.75f);
 	fix32 l(k);
-	fp32 lf = (fp32)l;
+	float32 lf = (float32)l;
 	if (FMath::Abs(lf - 2.75f) > 0.01f)
 		return __LINE__;
 
@@ -603,7 +603,7 @@ static int TestFixedPoint_EdgeCases()
 
 	// Very small fractional values
 	fix32 j(0.001f);
-	fp32 jf = (fp32)j;
+	float32 jf = (float32)j;
 	if (FMath::Abs(jf - 0.001f) > 0.001f)
 		return __LINE__;
 
@@ -612,7 +612,7 @@ static int TestFixedPoint_EdgeCases()
 	fix32 l(3.0f);
 	fix32 m(1.5f);
 	fix32 n = (k + l) * m;
-	fp32 nf = (fp32)n;
+	float32 nf = (float32)n;
 	if (FMath::Abs(nf - 8.25f) > 0.01f)
 		return __LINE__;
 

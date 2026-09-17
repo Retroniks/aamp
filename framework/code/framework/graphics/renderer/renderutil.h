@@ -48,13 +48,13 @@ public:
 	FGpuGeometry* GetUnitQuadGeometry() { return m_UnitQuadGeometry.GetPtr(); }
 
 	// Creates a cone around the Z axis
-	static void CreateCone(FGpuContext*, fp32 Height, fp32 Radius, int nSegments, FGpuGeometry*);
+	static void CreateCone(FGpuContext*, float32 Height, float32 Radius, int nSegments, FGpuGeometry*);
 	// Creates a geodesic sphere
-	static void CreateSphere(FGpuContext*, fp32 Radius, int nSubdivisions, FGpuGeometry*);
+	static void CreateSphere(FGpuContext*, float32 Radius, int nSubdivisions, FGpuGeometry*);
 	// Creates a rectangle on the XZ plane
-	static void CreateRectangle(FGpuContext*, fp32 SizeX, fp32 SizeZ, FGpuGeometry*);
+	static void CreateRectangle(FGpuContext*, float32 SizeX, float32 SizeZ, FGpuGeometry*);
 	// Create billboard geometry
-	static FGpuGeometry* CreateDynamicBillboard(FRenderContext*, const vec3& Position, fp32 Size, int Flags = 0);
+	static FGpuGeometry* CreateDynamicBillboard(FRenderContext*, const vec3& Position, float32 Size, int Flags = 0);
 
 private:
 	mat4 m_TextureBiasTransform;

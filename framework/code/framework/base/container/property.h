@@ -51,9 +51,9 @@ public:
 	// Sets the value as a 64-bit integer
 	void SetValue(int64 Value);
 	// Sets the value as a 32-bit float
-	void SetValue(fp32 Value);
+	void SetValue(float32 Value);
 	// Sets the value as a 64-bit float
-	void SetValue(fp64 Value);
+	void SetValue(float64 Value);
 	// Sets the value as a vector of 2 floats
 	void SetValue(const vec2& Value);
 	// Sets the value as a vector of 3 floats
@@ -85,10 +85,10 @@ public:
 	bool GetValue(int32& rValue) const;
 	// Gets the value as a int64 and returns true on success
 	bool GetValue(int64& rValue) const;
-	// Gets the value as a fp32 and returns true on success
-	bool GetValue(fp32& rValue) const;
-	// Gets the value as a fp32 and returns true on success
-	bool GetValue(fp64& rValue) const;
+	// Gets the value as a float32 and returns true on success
+	bool GetValue(float32& rValue) const;
+	// Gets the value as a float32 and returns true on success
+	bool GetValue(float64& rValue) const;
 	// Gets the value as a vec2 and returns true on success
 	bool GetValue(vec2& rValue) const;
 	// Gets the value as a vec3 and returns true on success
@@ -131,11 +131,11 @@ public:
 		bool	m_Value_Bool;
 		int32	m_Value_Int32;
 		int64	m_Value_Int64;
-		fp32	m_Value_Float;
-		fp32	m_Value_Vec2[2];
-		fp32	m_Value_Vec3[3];
-		fp32	m_Value_Vec4[4];
-		fp32	m_Value_Mat4[16];
+		float32	m_Value_Float;
+		float32	m_Value_Vec2[2];
+		float32	m_Value_Vec3[3];
+		float32	m_Value_Vec4[4];
+		float32	m_Value_Mat4[16];
 		char*	m_Value_pString;
 	};
 

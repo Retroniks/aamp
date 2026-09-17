@@ -76,10 +76,10 @@ F_NOINLINE static int UnitTest_v128()
 	if (!IsEqual(Temp, ivec4(42, 42, 42, 42)))
 		return __LINE__;
 	Temp = v128::Inf();
-	if (v128::Extract<0>(Temp) != FNumericLimits<fp32>::GetInf() || v128::Extract<1>(Temp) != FNumericLimits<fp32>::GetInf() || v128::Extract<2>(Temp) != FNumericLimits<fp32>::GetInf() || v128::Extract<3>(Temp) != FNumericLimits<fp32>::GetInf())
+	if (v128::Extract<0>(Temp) != FNumericLimits<float32>::GetInf() || v128::Extract<1>(Temp) != FNumericLimits<float32>::GetInf() || v128::Extract<2>(Temp) != FNumericLimits<float32>::GetInf() || v128::Extract<3>(Temp) != FNumericLimits<float32>::GetInf())
 		return __LINE__;
 	Temp = v128::NegInf();
-	if (v128::Extract<0>(Temp) != FNumericLimits<fp32>::GetNegInf() || v128::Extract<1>(Temp) != FNumericLimits<fp32>::GetNegInf() || v128::Extract<2>(Temp) != FNumericLimits<fp32>::GetNegInf() || v128::Extract<3>(Temp) != FNumericLimits<fp32>::GetNegInf())
+	if (v128::Extract<0>(Temp) != FNumericLimits<float32>::GetNegInf() || v128::Extract<1>(Temp) != FNumericLimits<float32>::GetNegInf() || v128::Extract<2>(Temp) != FNumericLimits<float32>::GetNegInf() || v128::Extract<3>(Temp) != FNumericLimits<float32>::GetNegInf())
 		return __LINE__;
 
 	// Load (immediate) and Load_i32 (immediate)
@@ -151,13 +151,13 @@ F_NOINLINE static int UnitTest_v128()
 	// Extract
 	Temp = v128::Load(0.0f, 1.0f, 2.0f, 3.0f);
 	Temp2 = v128::Load_i32(0, 1, 2, 3);
-	if (v128::Extract<0>(Temp) != fp32(0))
+	if (v128::Extract<0>(Temp) != float32(0))
 		return __LINE__;
-	if (v128::Extract<1>(Temp) != fp32(1))
+	if (v128::Extract<1>(Temp) != float32(1))
 		return __LINE__;
-	if (v128::Extract<2>(Temp) != fp32(2))
+	if (v128::Extract<2>(Temp) != float32(2))
 		return __LINE__;
-	if (v128::Extract<3>(Temp) != fp32(3))
+	if (v128::Extract<3>(Temp) != float32(3))
 		return __LINE__;
 	if (v128::Extract_i32<0>(Temp2) != 0)
 		return __LINE__;
@@ -595,7 +595,7 @@ F_NOINLINE static int UnitTest_v128()
 
 	// Normalize
 	{
-		const fp32 Len = FMath::Sqrt(1.0f + 4.0f + 4.0f + 4.0f);
+		const float32 Len = FMath::Sqrt(1.0f + 4.0f + 4.0f + 4.0f);
 		Temp = v128Util::Normalize(v128::Load(1.0f, 2.0f, 2.0f, 2.0f));
 		if (!IsEqual(Temp, vec4(1.0f / Len, 2.0f / Len, 2.0f / Len, 2.0f / Len)))
 			return __LINE__;

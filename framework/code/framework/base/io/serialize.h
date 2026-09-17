@@ -10,8 +10,8 @@
 
 F_INLINE FWriter& operator << (FWriter& s, bool v) { s.WriteLE(v); return s; }
 F_INLINE FWriter& operator << (FWriter& s, char v) { s.WriteLE(v); return s; }
-F_INLINE FWriter& operator << (FWriter& s, fp32 v) { s.WriteLE(v); return s; }
-F_INLINE FWriter& operator << (FWriter& s, fp64 v) { s.WriteLE(v); return s; }
+F_INLINE FWriter& operator << (FWriter& s, float32 v) { s.WriteLE(v); return s; }
+F_INLINE FWriter& operator << (FWriter& s, float64 v) { s.WriteLE(v); return s; }
 F_INLINE FWriter& operator << (FWriter& s, int8 v) { s.WriteLE(v); return s; }
 F_INLINE FWriter& operator << (FWriter& s, int16 v) { s.WriteLE(v); return s; }
 F_INLINE FWriter& operator << (FWriter& s, int32 v) { s.WriteLE(v); return s; }

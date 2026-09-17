@@ -516,7 +516,7 @@ static int TestFBitmapTools_GenerateMipmap_FloatFormats()
 			if (Dest.GetWidth() != 2 || Dest.GetHeight() != 2)
 				return __LINE__;
 
-			const fp32 Epsilon = 0.0001f;
+			const float32 Epsilon = 0.0001f;
 			for (int y = 0; y < 2; y++)
 			{
 				for (int x = 0; x < 2; x++)
@@ -624,7 +624,7 @@ static int TestFBitmapTools_SampleBilinear_Formats()
 	Grey.Create(FBitmap::FMT_R8_LINEAR, 1, 1);
 	Grey.SetPixel8(0, 0, 128);
 
-	const fp32 GreyValue = fp32(128) / 255.0f;
+	const float32 GreyValue = float32(128) / 255.0f;
 	if (!vec3::IsAlmostEqual(FBitmapTools::SampleBilinear(Grey, 0.5f, 0.5f, false), vec3(GreyValue), 0.0001f))
 		return __LINE__;
 	if (!vec3::IsAlmostEqual(FBitmapTools::SampleBilinearLinear(Grey, 0.5f, 0.5f, false), vec3(GreyValue), 0.0001f))
@@ -634,7 +634,7 @@ static int TestFBitmapTools_SampleBilinear_Formats()
 	RGB8.Create(FBitmap::FMT_RGB8_LINEAR, 1, 1);
 	RGB8.SetPixel(0, 0, FColor32Linear(uint8(32), uint8(64), uint8(128), uint8(255)));
 
-	const vec3 RGB8Raw(fp32(32) / 255.0f, fp32(64) / 255.0f, fp32(128) / 255.0f);
+	const vec3 RGB8Raw(float32(32) / 255.0f, float32(64) / 255.0f, float32(128) / 255.0f);
 	if (!vec3::IsAlmostEqual(FBitmapTools::SampleBilinear(RGB8, 0.5f, 0.5f, false), RGB8Raw, 0.0001f))
 		return __LINE__;
 	if (!vec3::IsAlmostEqual(FBitmapTools::SampleBilinearLinear(RGB8, 0.5f, 0.5f, false), RGB8Raw, 0.0001f))
@@ -644,7 +644,7 @@ static int TestFBitmapTools_SampleBilinear_Formats()
 	RGBA8.Create(FBitmap::FMT_RGBA8_LINEAR, 1, 1);
 	RGBA8.SetPixel(0, 0, FColor32Linear(uint8(16), uint8(96), uint8(192), uint8(255)));
 
-	const vec3 RGBA8Raw(fp32(16) / 255.0f, fp32(96) / 255.0f, fp32(192) / 255.0f);
+	const vec3 RGBA8Raw(float32(16) / 255.0f, float32(96) / 255.0f, float32(192) / 255.0f);
 	if (!vec3::IsAlmostEqual(FBitmapTools::SampleBilinear(RGBA8, 0.5f, 0.5f, false), RGBA8Raw, 0.0001f))
 		return __LINE__;
 	if (!vec3::IsAlmostEqual(FBitmapTools::SampleBilinearLinear(RGBA8, 0.5f, 0.5f, false), RGBA8Raw, 0.0001f))
@@ -710,8 +710,8 @@ static int TestFBitmapTools_SampleBilinear_LinearApprox()
 	Src.Create(FBitmap::FMT_RGBA8_SRGB, 2, 2);
 	Src.ClearToColor(FColor32(uint8(128), uint8(64), uint8(255), uint8(255)));
 
-	const fp32 Red = fp32(128) / 255.0f;
-	const fp32 Green = fp32(64) / 255.0f;
+	const float32 Red = float32(128) / 255.0f;
+	const float32 Green = float32(64) / 255.0f;
 	const vec3 Raw = FBitmapTools::SampleBilinear(Src, 0.5f, 0.5f, false);
 	const vec3 Linear = FBitmapTools::SampleBilinearLinearApprox(Src, 0.5f, 0.5f, false);
 

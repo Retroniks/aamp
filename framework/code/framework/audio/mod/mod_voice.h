@@ -28,7 +28,7 @@ public:
 	// Set volume
 	void SetMute(bool bMute) { m_bMute = bMute; }
 	// Set volume
-	void SetVolume(fp32 Left, fp32 Right) { m_aVolume[0] = Left; m_aVolume[1] = Right; }
+	void SetVolume(float32 Left, float32 Right) { m_aVolume[0] = Left; m_aVolume[1] = Right; }
 	// Set sample rate
 	void SetSampleRate(uint SampleRate) { m_SampleRate = SampleRate; }
 	// Set waveform and looping parameters
@@ -41,12 +41,12 @@ public:
 	// Returns true if currently playing
 	bool IsPlaying() const;
 	// Returns RMS without any volume applied
-	fp32 GetRMS() const { return FMath::Sqrt(m_MeanSquareEnvelope); }
+	float32 GetRMS() const { return FMath::Sqrt(m_MeanSquareEnvelope); }
 
 	// Reset
 	void Reset(const FAudioMixInfo&);
 	// Mix audio
-	void Mix(const FAudioMixInfo&, fp32 OuterVolume);
+	void Mix(const FAudioMixInfo&, float32 OuterVolume);
 
 private:
 	FModuleWaveform const* m_pWaveform = nullptr;
@@ -57,9 +57,9 @@ private:
 	sint64 m_LoopEnd = 0;
 	uint32 m_SampleRate = 0;
 	sint32 m_Speed = 0;
-	fp32 m_aVolume[2] = { 0.0f, 0.0f };
-	fp32 m_aCurrentVolume[2] = { 0.0f, 0.0f };
-	fp32 m_MeanSquareEnvelope = 0.0f;
+	float32 m_aVolume[2] = { 0.0f, 0.0f };
+	float32 m_aCurrentVolume[2] = { 0.0f, 0.0f };
+	float32 m_MeanSquareEnvelope = 0.0f;
 	uint8 m_Flags = 0;
 	uint8 m_ResumeFlags = 0;
 	bool m_bMute = false;

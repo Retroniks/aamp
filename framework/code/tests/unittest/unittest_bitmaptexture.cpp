@@ -48,8 +48,8 @@ static int TestFBitmapTexture_SampleBilinearLinear()
 	FBitmapTexture Texture;
 	Texture.Build(Bitmap);
 
-	const fp32 Red = fp32(128) / 255.0f;
-	const fp32 Green = fp32(64) / 255.0f;
+	const float32 Red = float32(128) / 255.0f;
+	const float32 Green = float32(64) / 255.0f;
 	const vec3 Linear = Texture.SampleBilinearLinear(0.5f, 0.5f, 0, false);
 
 	if (!vec3::IsAlmostEqual(Linear, vec3(Red, Green, 1.0f), 0.0001f))
@@ -122,7 +122,7 @@ static int TestFBitmapTexture_StreamOperators()
 		return __LINE__;
 
 	const vec3 Sample = Loaded.SampleBilinear(0.5f, 0.5f, 0, false);
-	if (!vec3::IsAlmostEqual(Sample, vec3(0.5f, fp32(128) / 255.0f, 0.5f), 0.0001f))
+	if (!vec3::IsAlmostEqual(Sample, vec3(0.5f, float32(128) / 255.0f, 0.5f), 0.0001f))
 		return __LINE__;
 
 	FMemoryWriter ManualWriter;

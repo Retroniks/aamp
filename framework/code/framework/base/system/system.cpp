@@ -9,8 +9,8 @@
 #include <framework/base/container/path.h>
 #include "system.h"
 
-F_ASSERT_STATIC(sizeof(fp32) == 4);
-F_ASSERT_STATIC(sizeof(fp64) == 8);
+F_ASSERT_STATIC(sizeof(float32) == 4);
+F_ASSERT_STATIC(sizeof(float64) == 8);
 F_ASSERT_STATIC(sizeof(int8) == 1);
 F_ASSERT_STATIC(sizeof(int16) == 2);
 F_ASSERT_STATIC(sizeof(int32) == 4);

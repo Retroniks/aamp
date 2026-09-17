@@ -61,7 +61,7 @@ public:
 	// Returns true if audio is started
 	virtual bool IsStarted() pure;
 	// Returns CPU load [0, 1]
-	virtual fp32 GetLoad() const pure;
+	virtual float32 GetLoad() const pure;
 	// Enumare all platform specific APIs
 	virtual FArray<FAudioApiInfo> EnumerateAPI() const pure;
 

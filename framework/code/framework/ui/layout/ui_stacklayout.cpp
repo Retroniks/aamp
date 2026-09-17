@@ -167,7 +167,7 @@ bool FStackLayout::OnDragOver(const FInputState& InputState)
 		const ivec2 LocalPosition = ArrangedWidget.GetLocalPosition(InputState.GetMousePosition());
 		const int Min = ArrangedWidget.GetRect().GetHeight() * 1 / 8;
 		const int Max = ArrangedWidget.GetRect().GetHeight() * 7 / 8;
-		const fp32 Sensitivity = 0.05f;
+		const float32 Sensitivity = 0.05f;
 
 		if (LocalPosition.y < Min)
 			m_ScrollBar->Scroll( (LocalPosition.y - Min) * Sensitivity );
