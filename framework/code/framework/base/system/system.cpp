@@ -6,6 +6,7 @@
 
 #include <cstdio>
 #include <framework/base/io/filestream.h>
+#include <framework/base/log/filelogger.h>
 #include <framework/base/container/path.h>
 #include "system.h"
 
@@ -166,6 +167,20 @@ void FSpinLock::Unlock() const
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
+// Function:	LogProcessStartupInfo
+// Description:	N/A
+// ----------------------------------------------------------------
+static void LogProcessStartupInfo(int nArgs, const char** ppArgs)
+{
+	const FPath& WorkingDirectory = FFileSystem::GetCurrentDirectory();
+	const FString Arguments = FPlatform::GetProcessArguments(nArgs, ppArgs);
+
+	FLog::Info("Process executable: '%s'", ppArgs[0]);
+	FLog::Info("Process command arguments: %s", Arguments.GetPtr());
+	FLog::Info("Process working directory: '%s'", WorkingDirectory.GetPtr());
+}
+
+// ----------------------------------------------------------------
 // Function:	main
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -244,6 +259,22 @@ int main(int nArgs, const char** ppArgs)
 	rSysInfo.m_DefinesUsed += "F_COMPILER_GCC ";
 #endif
 
+	// Create file logger
+	FFileLogger FileLogger;
+	FPath LogPath = FPath::ConstructFilename(ppArgs[0]);
+	LogPath.SetFileExtension("log");
+	const bool bFileLoggerInstalled = FileLogger.Open(LogPath);
+	if (bFileLoggerInstalled)
+		FLog::AddLogger(&FileLogger);
+
+	// Log startup information
+	LogProcessStartupInfo(nArgs, ppArgs);
+
 	// Call main
-	return FMain(nArgs, ppArgs);
+	const int ExitCode = FMain(nArgs, ppArgs);
+
+	if (bFileLoggerInstalled)
+		FLog::RemoveLogger(&FileLogger);
+
+	return ExitCode;
 }

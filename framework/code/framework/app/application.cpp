@@ -4,7 +4,6 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/container/path.h>
 #include <framework/base/time/stepinfo.h>
 #include <framework/base/system/system.h>
 #include <framework/base/debug/profile.h>
@@ -34,8 +33,6 @@ FApplication::~FApplication()
 	CloseConsole();
 
 	PlatformFinalize();
-
-	FLog::RemoveLogger(&m_FileLogger);
 }
 
 // ----------------------------------------------------------------
@@ -44,8 +41,6 @@ FApplication::~FApplication()
 // ----------------------------------------------------------------
 int FApplication::Main(int nArgs, const char** ppArgs)
 {
-	CreateFileLogger(ppArgs[0]);
-
 	m_CommandLineDefCollector.Clear();
 	if (!CollectCommandLineDefs(m_CommandLineDefCollector))
 		return 1;
@@ -176,17 +171,4 @@ const FInputState& FApplication::GetInputState() const
 bool FApplication::CollectCommandLineDefs(FCommandLineDefCollector&) const
 {
 	return true;
-}
-
-// ----------------------------------------------------------------
-// Function:	CreateFileLogger
-// Description:	N/A
-// ----------------------------------------------------------------
-void FApplication::CreateFileLogger(const char* pExePath)
-{
-	FPath LogPath = FPath::ConstructFilename(pExePath);
-	LogPath.SetFileExtension("log");
-
-	if (m_FileLogger.Open(LogPath))
-		FLog::AddLogger(&m_FileLogger);
 }

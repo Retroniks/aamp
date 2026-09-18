@@ -8,7 +8,6 @@
 
 #include <framework/base/time/stepinfo.h>
 #include <framework/base/types/sharedptr.h>
-#include <framework/base/log/filelogger.h>
 #include <framework/base/system/subsystem.h>
 #include <framework/base/text/commandline.h>
 #include <framework/input/inputdrv.h>
@@ -110,14 +109,10 @@ private:
 	// Finalize platform subsystems
 	void PlatformFinalize();
 
-	// Helper function to create file logger
-	void CreateFileLogger(const char* pExePath);
-
 private:
 	FArray<FWeakPtr<FWindow>> m_Windows;
 	FSharedPtr<FInputDriver> m_InputDrv;
 	FSharedPtr<FInputState> m_InputState;
-	FFileLogger m_FileLogger;
 	FCommandLine m_CommandLine;
 	FCommandLineDefCollector m_CommandLineDefCollector;
 	FStepInfo m_StepInfo;
