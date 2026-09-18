@@ -4,7 +4,7 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
-#if defined F_PLATFORM_NIX
+#if defined F_PLATFORM_POSIX
 
 #include <cstdlib>
 #include <execinfo.h>

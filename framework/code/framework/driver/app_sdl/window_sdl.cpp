@@ -111,7 +111,7 @@ static LStartupConcealment ConfigureStartupConcealment(const FWindowDesc& Info)
 	if (!Concealment.m_bEnabled)
 		return Concealment;
 
-#if F_PLATFORM_NIX
+#if defined F_PLATFORM_LINUX || defined F_PLATFORM_FREEBSD
 	const char* pVideoDriver = SDL_GetCurrentVideoDriver();
 	if (pVideoDriver != nullptr && SDL_strcmp(pVideoDriver, "x11") == 0)
 	{
@@ -378,9 +378,11 @@ void FWindow_SDL::UnlockFramebuffer()
 // ----------------------------------------------------------------
 void* FWindow_SDL::GetOSHandle()
 {
-#if F_PLATFORM_WINDOWS
+#if defined F_PLATFORM_WINDOWS
 	return SDL_GetPointerProperty(SDL_GetWindowProperties(m_pSDLWindow), SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL);
-#elif F_PLATFORM_NIX
+#elif defined F_PLATFORM_OSX
+	return (__bridge NSWindow*)SDL_GetPointerProperty(SDL_GetWindowProperties(m_pSDLWindow), SDL_PROP_WINDOW_COCOA_WINDOW_POINTER, NULL);
+#elif defined F_PLATFORM_LINUX || defined F_PLATFORM_FREEBSD
 	if (SDL_strcmp(SDL_GetCurrentVideoDriver(), "x11") == 0)
 	{
 		return reinterpret_cast<void*>(SDL_GetNumberProperty(SDL_GetWindowProperties(m_pSDLWindow), SDL_PROP_WINDOW_X11_WINDOW_NUMBER, 0));
@@ -390,8 +392,6 @@ void* FWindow_SDL::GetOSHandle()
 		struct wl_surface* surface = (struct wl_surface*)SDL_GetPointerProperty(SDL_GetWindowProperties(m_pSDLWindow), SDL_PROP_WINDOW_WAYLAND_SURFACE_POINTER, NULL);
 		return surface;
 	}
-#elif F_PLATFORM_OSX
-	return (__bridge NSWindow*)SDL_GetPointerProperty(SDL_GetWindowProperties(m_pSDLWindow), SDL_PROP_WINDOW_COCOA_WINDOW_POINTER, NULL);
 #else
 #	error "Unsupported platform"
 #endif
