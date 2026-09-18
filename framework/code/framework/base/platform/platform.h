@@ -20,12 +20,10 @@ struct FSystemInfo;
 // ----------------------------------------------------------------
 struct FProcessInfo
 {
-	FProcessInfo() : m_CPUUsage(-1), m_PrivateMemoryUsageKB(-1) { }
-
 	// Process CPU usage estimate in percent
-	int m_CPUUsage;
+	int m_CPUUsage = - 1;
 	// Private committed memory usage in kibibytes on Windows and private resident memory usage on Linux and FreeBSD
-	int m_PrivateMemoryUsageKB;
+	int m_PrivateMemoryUsageKB = -1;
 };
 
 // ----------------------------------------------------------------
@@ -44,6 +42,8 @@ public:
 
 	// Returns process resource usage
 	static FProcessInfo GetProcessInfo();
+	// Returns the process arguments excluding the executable, formatted for copy and paste into the host command line
+	static FString GetProcessArguments(int nArgs, const char** ppArgs);
 
 	// Suspend execution of the current thread for the specified time
 	static void ThreadSleep(FDuration Duration);

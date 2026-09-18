@@ -112,6 +112,42 @@ FProcessInfo FPlatform::GetProcessInfo()
 }
 
 // ----------------------------------------------------------------
+// Function:	GetProcessArguments
+// Description:	Returns the raw command line, so the arguments are never reconstructed from ppArgs
+// ----------------------------------------------------------------
+FString FPlatform::GetProcessArguments(int /*nArgs*/, const char** /*ppArgs*/)
+{
+	// The raw command line is exact under cmd, which passes quotes through to the process verbatim
+	const char* pChar = ::GetCommandLineA();
+	if (pChar == nullptr)
+		return "";
+
+	// Skip the executable, which uses different quoting rules than the arguments
+	while (*pChar == ' ' || *pChar == '\t')
+		pChar++;
+
+	if (*pChar == '"')
+	{
+		// A quoted image name ends at the next quote, escape sequences are not processed
+		pChar++;
+		while (*pChar != 0 && *pChar != '"')
+			pChar++;
+		if (*pChar == '"')
+			pChar++;
+	}
+	else
+	{
+		while (*pChar != 0 && *pChar != ' ' && *pChar != '\t')
+			pChar++;
+	}
+
+	while (*pChar == ' ' || *pChar == '\t')
+		pChar++;
+
+	return pChar;
+}
+
+// ----------------------------------------------------------------
 // Function:	IsDebuggerPresent
 // Description:	N/A
 // ----------------------------------------------------------------

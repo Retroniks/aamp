@@ -18,6 +18,7 @@
 #endif
 #include <framework/base/system/system.h>
 #include <framework/base/container/path.h>
+#include <framework/base/container/stringtools.h>
 #include <framework/base/concurrency/mutex.h>
 
 extern void InstallCrashHandler();
@@ -201,6 +202,81 @@ FProcessInfo FPlatform::GetProcessInfo()
 	}
 
 	return ProcessInfo;
+}
+
+// ----------------------------------------------------------------
+// Function:	RequiresQuotes
+// Description:	N/A
+// ----------------------------------------------------------------
+static bool RequiresQuotes(char Char)
+{
+	if (FStringTools::IsAlphanumeric(Char))
+		return false;
+
+	switch (Char)
+	{
+		case '_':
+		case '-':
+		case '.':
+		case ',':
+		case ':':
+		case '=':
+		case '+':
+		case '@':
+		case '/':
+		case '%':
+			return false;
+		default:
+			return true;
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	GetProcessArguments
+// Description:	Format arguments for copy and paste into the host command line
+// ----------------------------------------------------------------
+FString FPlatform::GetProcessArguments(int nArgs, const char** ppArgs)
+{
+	FString Arguments;
+	for (int i = 1; i < nArgs; i++)
+	{
+		if (i > 1)
+			Arguments += ' ';
+
+		const char* pArg = ppArgs[i];
+
+		// Quote only when needed, so the logged line resembles what was typed
+		bool bBare = *pArg != 0;
+		for (const char* pChar = pArg; bBare && *pChar != 0; pChar++)
+			bBare = !RequiresQuotes(*pChar);
+
+		if (bBare)
+		{
+			Arguments += pArg;
+			continue;
+		}
+
+		Arguments += '\'';
+
+		for (const char* pChar = pArg; *pChar != 0; pChar++)
+		{
+			if (*pChar == '\'')
+			{
+				Arguments += '\'';
+				Arguments += '\\';
+				Arguments += '\'';
+				Arguments += '\'';
+			}
+			else
+			{
+				Arguments += *pChar;
+			}
+		}
+
+		Arguments += '\'';
+	}
+
+	return Arguments;
 }
 
 // ----------------------------------------------------------------
