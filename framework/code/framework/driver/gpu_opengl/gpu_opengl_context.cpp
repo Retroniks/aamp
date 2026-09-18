@@ -83,7 +83,7 @@ FGpuContext_OpenGL::~FGpuContext_OpenGL()
 // Function:	Create
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FGpuContext_OpenGL::Create(FWindow* pWindow, const FWindowGpuContextInfo& Info)
+bool FGpuContext_OpenGL::Create(FWindow* pWindow, const FGpuContextDesc& Info)
 {
 	F_ASSERT(m_ResourceManager == nullptr);
 	m_ResourceManager.Reset(new FGpuResourceManager(this, F_OPENGL_RESOURCE_MANAGER_CONFIG));

@@ -10,7 +10,6 @@
 #include <framework/base/math/mat4.h>
 #include <framework/base/types/uniqueptr.h>
 #include <framework/base/container/string.h>
-#include <framework/app/window.h>
 #include <framework/driver/devicedriver.h>
 #include "gpu_types.h"
 #include "gpu_resource.h"
@@ -19,6 +18,8 @@
 
 class FReader;
 class FWriter;
+class FWindow;
+class FGpuContext;
 class FGpuBuffer;
 class FGpuCommand;
 class FGpuFence;
@@ -30,6 +31,26 @@ class FGpuPipelineRecord;
 class FGpuResourceManager;
 struct FGpuTextureDesc;
 struct FGpuSamplerDesc;
+
+// ----------------------------------------------------------------
+// Struct:		FGpuContextDesc
+// Description:	N/A
+// ----------------------------------------------------------------
+struct FGpuContextDesc
+{
+	// Name GPU context class
+	FString m_ClassName;
+	// Name of application
+	FString m_ApplicationName;
+	// Shared resources with context
+	FGpuContext* m_pShareContext = nullptr;
+	// Default swap interval
+	FGpuSwapInterval m_SwapInterval = FGpuSwapInterval::VSYNC;
+	// Set to true to create a debug context with driver validation, if supported
+	bool m_bValidation = false;
+	// Prefer a discrete GPU when selecting the rendering device, if available
+	bool m_bFavorDiscreteGPU = true;
+};
 
 // ----------------------------------------------------------------
 // Struct:		FGpuInfo
@@ -122,7 +143,7 @@ public:
 	~FGpuContext();
 
 	// Create context and optionally share resources with the active context
-	virtual bool Create(FWindow*, const FWindowGpuContextInfo&) pure;
+	virtual bool Create(FWindow*, const FGpuContextDesc&) pure;
 	// Destroy context
 	virtual void Destroy() pure;
 	// Makes the context active for the the calling thread

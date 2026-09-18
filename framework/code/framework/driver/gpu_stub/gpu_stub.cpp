@@ -111,7 +111,7 @@ class FGpuContext_Stub : public FGpuContext
 public:
 	FGpuContext_Stub() = default;
 
-	virtual bool Create(FWindow*, const FWindowGpuContextInfo&) override final
+	virtual bool Create(FWindow*, const FGpuContextDesc&) override final
 	{
 		F_ASSERT(m_ResourceManager == nullptr);
 		m_ResourceManager.Reset(new FGpuResourceManager(this, F_STUB_RESOURCE_MANAGER_CONFIG));

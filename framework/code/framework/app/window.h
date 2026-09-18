@@ -8,51 +8,17 @@
 
 #include <framework/base/class.h>
 #include <framework/base/math/vec2.h>
-#include <framework/base/types/delegate.h>
-#include <framework/base/container/staticstring.h>
 #include <framework/graphics/raster/bitmap.h>
-#include <framework/graphics/gpu/gpu_types.h>
 
 class FPath;
 class FWindow;
 class FGpuContext;
 
 // ----------------------------------------------------------------
-// Struct:		FWindowFramebufferType
+// Struct:		FWindowDesc
 // Description:	N/A
 // ----------------------------------------------------------------
-enum class FWindowFramebufferType {
-	// Hardware accelerated
-	GPU,
-	// Software
-	CPU
-};
-
-// ----------------------------------------------------------------
-// Struct:		FWindowGpuContextInfo
-// Description:	N/A
-// ----------------------------------------------------------------
-struct FWindowGpuContextInfo
-{
-	// Name GPU context class
-	FString m_ClassName;
-	// Name of application
-	FString m_ApplicationName;
-	// Shared resources with context
-	FGpuContext* m_pShareContext = nullptr;
-	// Default swap interval
-	FGpuSwapInterval m_SwapInterval = FGpuSwapInterval::VSYNC;
-	// Set to true to create a debug context with driver validation, if supported
-	bool m_bValidation = false;
-	// Prefer a discrete GPU when selecting the rendering device, if available
-	bool m_bFavorDiscreteGPU = true;
-};
-
-// ----------------------------------------------------------------
-// Struct:		FWindowInfo
-// Description:	N/A
-// ----------------------------------------------------------------
-struct FWindowInfo
+struct FWindowDesc
 {
 	// Window caption
 	FString m_Caption = "Window";
@@ -77,10 +43,8 @@ struct FWindowInfo
 
 	// Window icon
 	FBitmap m_Icon;
-	// Framebuffer type
-	FWindowFramebufferType m_FramebufferType = FWindowFramebufferType::GPU;
-	// GPU context info
-	FWindowGpuContextInfo m_GpuContextInfo;
+	// Rendering context the window renders through, created but not yet initialized
+	FGpuContext* m_pGpuContext = nullptr;
 };
 
 // ----------------------------------------------------------------
@@ -115,7 +79,7 @@ class FWindow : public FClass
 	F_CLASS_DECLARE(FWindow, FClass);
 
 public:
-	FWindow() : m_pCallbacks(nullptr) { }
+	FWindow() : m_pCallbacks(nullptr), m_pGpuContext(nullptr) { }
 
 	// Show window
 	virtual void Show() pure;
@@ -147,8 +111,6 @@ public:
 	virtual ivec2 GetDrawableSize() const pure;
 	// Returns the OS display scale for the window
 	virtual float32 GetDisplayScale() const pure;
-	// Returns the GPU rendering context or nullptr if not created
-	virtual FGpuContext* GetGpuContext() pure;
 	// Returns native OS window handle
 	virtual void* GetOSHandle() pure;
 	// Returns true if window have mouse focus
@@ -163,7 +125,10 @@ public:
 
 	// Set window callback handler
 	void SetCallbacks(FWindowCallbacks* pCallbacks) { m_pCallbacks = pCallbacks; }
+	// Returns the GPU rendering context or nullptr if none is set
+	FGpuContext* GetGpuContext() const { return m_pGpuContext; }
 
 protected:
 	FWindowCallbacks* m_pCallbacks;
+	FGpuContext* m_pGpuContext;
 };

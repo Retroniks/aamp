@@ -52,7 +52,7 @@ public:
 	FGpuContext_OpenGL();
 	~FGpuContext_OpenGL();
 
-	virtual bool Create(FWindow*, const FWindowGpuContextInfo&) override;
+	virtual bool Create(FWindow*, const FGpuContextDesc&) override;
 	virtual void Destroy() override;
 	virtual void PageFlip();
 

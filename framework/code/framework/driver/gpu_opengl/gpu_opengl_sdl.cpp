@@ -20,7 +20,7 @@ class FGpuContext_OpenGL_SDL : public FGpuContext_OpenGL
 	F_CLASS_DECLARE(FGpuContext_OpenGL_SDL, FGpuContext_OpenGL);
 
 public:
-	virtual bool Create(FWindow*, const FWindowGpuContextInfo&) override final;
+	virtual bool Create(FWindow*, const FGpuContextDesc&) override final;
 	virtual void Destroy() override final;
 	virtual void Activate() override final;
 	virtual void Deactivate() override final;
@@ -38,7 +38,7 @@ private:
 // Function:	Create
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FGpuContext_OpenGL_SDL::Create(FWindow* pWindow, const FWindowGpuContextInfo& Info)
+bool FGpuContext_OpenGL_SDL::Create(FWindow* pWindow, const FGpuContextDesc& Info)
 {
 	F_ASSERT(m_OpenGLVersion > 0);
 

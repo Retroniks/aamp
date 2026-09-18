@@ -211,7 +211,7 @@ FGpuContext_Vulkan::~FGpuContext_Vulkan() = default;
 // Function:	Create
 // Description:	Create instance, device, swapchain and all driver subsystems
 // ----------------------------------------------------------------
-bool FGpuContext_Vulkan::Create(FWindow* pWindow, const FWindowGpuContextInfo& Info)
+bool FGpuContext_Vulkan::Create(FWindow* pWindow, const FGpuContextDesc& Info)
 {
 	F_ASSERT(m_ResourceManager == nullptr);
 	m_ResourceManager.Reset(new FGpuResourceManager(this, F_VULKAN_RESOURCE_MANAGER_CONFIG));

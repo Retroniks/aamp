@@ -66,7 +66,7 @@ public:
 	FGpuContext_Vulkan();
 	~FGpuContext_Vulkan();
 
-	virtual bool Create(FWindow*, const FWindowGpuContextInfo&) override final;
+	virtual bool Create(FWindow*, const FGpuContextDesc&) override final;
 	virtual void Destroy() override final;
 	virtual void Activate() override final {}
 	virtual void Deactivate() override final {}

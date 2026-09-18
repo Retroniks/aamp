@@ -192,7 +192,7 @@ void FApplication::Update(const FStepInfo&)
 // Function:	CreateWindow
 // Description:	N/A
 // ----------------------------------------------------------------
-FSharedPtr<FWindow> FApplication::CreateWindow(const FWindowInfo& Info)
+FSharedPtr<FWindow> FApplication::CreateWindow(const FWindowDesc& Info)
 {
 	FSharedPtr<FWindow_SDL> Window(new FWindow_SDL);
 	if (Window->Create(Info))

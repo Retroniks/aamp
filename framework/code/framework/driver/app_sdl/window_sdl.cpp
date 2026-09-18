@@ -102,7 +102,7 @@ struct LStartupConcealment
 // Function:	ConfigureStartupConcealment
 // Description:	Configure opacity concealment for window startup
 // ----------------------------------------------------------------
-static LStartupConcealment ConfigureStartupConcealment(const FWindowInfo& Info)
+static LStartupConcealment ConfigureStartupConcealment(const FWindowDesc& Info)
 {
 	LStartupConcealment Concealment;
 	Concealment.m_bEnabled = Info.m_bConcealUntilFirstPresent;
@@ -142,9 +142,9 @@ static LStartupConcealment ConfigureStartupConcealment(const FWindowInfo& Info)
 // Function:	GetGpuWindowFlags
 // Description:	Return the SDL window flags required by the selected GPU driver
 // ----------------------------------------------------------------
-static SDL_WindowFlags GetGpuWindowFlags(const FWindowInfo& Info)
+static SDL_WindowFlags GetGpuWindowFlags(const FGpuContext* pGpuContext)
 {
-	const FString ClassName = Info.m_GpuContextInfo.m_pShareContext ? Info.m_GpuContextInfo.m_pShareContext->GetClassName() : Info.m_GpuContextInfo.m_ClassName;
+	const FString ClassName = pGpuContext->GetClassName();
 
 	if (ClassName.Find("OpenGL") != F_STRING_INVALID_POSITION)
 		return SDL_WINDOW_OPENGL;
@@ -163,7 +163,6 @@ static SDL_WindowFlags GetGpuWindowFlags(const FWindowInfo& Info)
 FWindow_SDL::FWindow_SDL()
 {
 	m_pSDLWindow = nullptr;
-	m_pGpuContext = nullptr;
 	m_NormalPosition = ivec2(0, 0);
 	m_NormalSize = ivec2(0, 0);
 	m_bTrackNormalGeometry = true;
@@ -179,13 +178,6 @@ FWindow_SDL::FWindow_SDL()
 // ----------------------------------------------------------------
 FWindow_SDL::~FWindow_SDL()
 {
-	if (m_pGpuContext)
-	{
-		m_pGpuContext->Destroy();
-		delete m_pGpuContext;
-		m_pGpuContext = nullptr;
-	}
-
 	SDL_StopTextInput(m_pSDLWindow);
 	SDL_DestroyWindow(m_pSDLWindow);
 
@@ -411,7 +403,7 @@ void* FWindow_SDL::GetOSHandle()
 // Function:	Create
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FWindow_SDL::Create(const FWindowInfo& Info)
+bool FWindow_SDL::Create(const FWindowDesc& Info)
 {
 	F_ASSERT_MSG(!(Info.m_bHidden && Info.m_bConcealUntilFirstPresent), "m_bHidden and m_bConcealUntilFirstPresent are mutually exclusive");
 
@@ -424,9 +416,10 @@ bool FWindow_SDL::Create(const FWindowInfo& Info)
 		Flags |= SDL_WINDOW_HIDDEN;
 	if (Info.m_bResizeable)
 		Flags |= SDL_WINDOW_RESIZABLE;
-	if (Info.m_FramebufferType == FWindowFramebufferType::GPU)
-		Flags |= GetGpuWindowFlags(Info);
+	if (Info.m_pGpuContext != nullptr)
+		Flags |= GetGpuWindowFlags(Info.m_pGpuContext);
 
+	m_pGpuContext = Info.m_pGpuContext;
 	m_bResizeContent = Info.m_bResizeContent;
 
 	// Center the window if requested, or clamp saved position to visible display bounds
@@ -495,7 +488,7 @@ bool FWindow_SDL::Create(const FWindowInfo& Info)
 	if (!Info.m_bHidden && (Info.m_bConcealUntilFirstPresent || Info.m_bMaximized))
 		PrepareStartupVisibility(StartupConcealment.m_bEnabled);
 
-	return CreateGpuContext(Info);
+	return true;
 }
 
 // ----------------------------------------------------------------
@@ -548,7 +541,7 @@ void FWindow_SDL::OnEvent(const SDL_WindowEvent& Event)
 			m_NormalSize = ivec2(Event.data1, Event.data2);
 		// Fall through
 	case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
-		if (m_pGpuContext)
+		if (m_pGpuContext != nullptr)
 			m_pGpuContext->OnWindowResize(this);
 		if (m_pCallbacks)
 			m_pCallbacks->OnWindowResize(this, ivec2(Event.data1, Event.data2));
@@ -581,7 +574,7 @@ void FWindow_SDL::OnDropEvent(const SDL_DropEvent& Event)
 
 // ----------------------------------------------------------------
 // Function:	PrepareStartupVisibility
-// Description:	Prepare window visibility before GPU context creation
+// Description:	Prepare window visibility during creation
 // ----------------------------------------------------------------
 void FWindow_SDL::PrepareStartupVisibility(bool bConceal)
 {
@@ -619,43 +612,4 @@ void FWindow_SDL::PrepareStartupVisibility(bool bConceal)
 		if (!SDL_SyncWindow(m_pSDLWindow))
 			FLog::Warning("[SDLApp] Failed to synchronize window geometry during startup");
 	}
-}
-
-// ----------------------------------------------------------------
-// Function:	CreateGpuContext
-// Description:	Create GPU context when required by the framebuffer type
-// ----------------------------------------------------------------
-bool FWindow_SDL::CreateGpuContext(const FWindowInfo& Info)
-{
-	if (Info.m_FramebufferType != FWindowFramebufferType::GPU)
-		return true;
-
-	const FString ClassName = Info.m_GpuContextInfo.m_pShareContext ? Info.m_GpuContextInfo.m_pShareContext->GetClassName() : Info.m_GpuContextInfo.m_ClassName;
-
-	m_pGpuContext = FSafeCast<FGpuContext>(FClassFactory::CreateRaw(ClassName));
-
-	if (m_pGpuContext == nullptr)
-	{
-		const FString ErrorMessage = FStringFormat("Failed to create GPU context class '%s'", ClassName.GetPtr());
-
-		FLog::Error("[SDLApp] %s", ErrorMessage.GetPtr());
-		SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, Info.m_Caption.GetPtr(), ErrorMessage.GetPtr(), 0);
-
-		return false;
-	}
-
-	if (!m_pGpuContext->Create(this, Info.m_GpuContextInfo))
-	{
-		const FString ErrorMessage = FStringFormat("Failed to initialize GPU context class '%s'", ClassName.GetPtr());
-
-		FLog::Error("[SDLApp] %s", ErrorMessage.GetPtr());
-		SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, Info.m_Caption.GetPtr(), ErrorMessage.GetPtr(), 0);
-
-		delete m_pGpuContext;
-		m_pGpuContext = nullptr;
-
-		return false;
-	}
-
-	return true;
 }

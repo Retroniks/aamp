@@ -47,7 +47,7 @@ public:
 	FGpuContext_SDL();
 	~FGpuContext_SDL();
 
-	virtual bool Create(FWindow*, const FWindowGpuContextInfo&) override final;
+	virtual bool Create(FWindow*, const FGpuContextDesc&) override final;
 	virtual void Destroy() override;
 	virtual void Activate() override final {}
 	virtual void Deactivate() override final {}

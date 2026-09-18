@@ -133,6 +133,14 @@ class FTestApplication : public FApplication, public FWindowCallbacks
 			m_RenderUtil.Reset();
 			m_RenderContext.Reset();
 			m_Canvas.Reset();
+
+			// Destroy the context after the resources released through it and before the window it renders to
+			FGpuContext* pGpuContext = m_Window != nullptr ? m_Window->GetGpuContext() : nullptr;
+			if (pGpuContext != nullptr)
+			{
+				pGpuContext->Destroy();
+				delete pGpuContext;
+			}
 		}
 
 		FSharedPtr<FWindow> m_Window;
@@ -227,26 +235,51 @@ public:
 			const bool bShareContext = FStringTools::CompareCaseInsensitive(aGpuContextClassNames[iWindow], "share") == 0;
 			F_ASSERT(bShareContext && iWindow > 0 || !bShareContext);
 
-			FWindowInfo WindowInfo;
-			WindowInfo.m_GpuContextInfo.m_ClassName = aGpuContextClassNames[iWindow];
-			WindowInfo.m_GpuContextInfo.m_bValidation = true;
-			WindowInfo.m_Caption = aGpuContextClassNames[iWindow];
-			WindowInfo.m_bResizeable = true;
-			WindowInfo.m_bCentered = false;
-			WindowInfo.m_Size = WindowSize;
-			WindowInfo.m_Position = ivec2(
+			FGpuContextDesc GpuContextDesc;
+			GpuContextDesc.m_bValidation = true;
+
+			FWindowDesc WindowDesc;
+			WindowDesc.m_Caption = aGpuContextClassNames[iWindow];
+			WindowDesc.m_bResizeable = true;
+			WindowDesc.m_bCentered = false;
+			WindowDesc.m_Size = WindowSize;
+			WindowDesc.m_Position = ivec2(
 				WindowGridOrigin.x + iWindowColumn * (WindowSize.x + WindowMargin),
 				WindowGridOrigin.y + iWindowRow * (WindowSize.y + WindowMargin));
 
+			// A shared context is the same driver class as the context it shares with
 			if (bShareContext)
 			{
-				WindowInfo.m_GpuContextInfo.m_pShareContext = bShareContext ? m_WindowInstances[iWindow - 1].m_Window->GetGpuContext() : nullptr;
-				WindowInfo.m_Caption = aGpuContextClassNames[iWindow - 1];
-				WindowInfo.m_Caption += " (Shared)";
+				GpuContextDesc.m_pShareContext = m_WindowInstances[iWindow - 1].m_Window->GetGpuContext();
+				GpuContextDesc.m_ClassName = GpuContextDesc.m_pShareContext->GetClassName();
+				WindowDesc.m_Caption = aGpuContextClassNames[iWindow - 1];
+				WindowDesc.m_Caption += " (Shared)";
 			}
-			
+			else
+			{
+				GpuContextDesc.m_ClassName = aGpuContextClassNames[iWindow];
+			}
+
+			// The context is constructed before the window, which derives its driver flags from it
+			FGpuContext* pGpuContext = FSafeCast<FGpuContext>(FClassFactory::CreateRaw(GpuContextDesc.m_ClassName));
+			if (pGpuContext == nullptr)
+			{
+				FLog::Error("[Testbed] Failed to create GPU context class '%s'", GpuContextDesc.m_ClassName.GetPtr());
+
+				return 1;
+			}
+
+			WindowDesc.m_pGpuContext = pGpuContext;
+
 			// Create window
-			m_WindowInstances[iWindow].m_Window = CreateWindow(WindowInfo);
+			m_WindowInstances[iWindow].m_Window = CreateWindow(WindowDesc);
+
+			if (!pGpuContext->Create(m_WindowInstances[iWindow].m_Window.GetPtr(), GpuContextDesc))
+			{
+				FLog::Error("[Testbed] Failed to initialize GPU context class '%s'", GpuContextDesc.m_ClassName.GetPtr());
+
+				return 1;
+			}
 
 			// Create canvas
 			m_WindowInstances[iWindow].m_Canvas.Reset(new FCanvas(m_WindowInstances[iWindow].m_Window->GetGpuContext(), 256));

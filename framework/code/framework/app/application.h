@@ -14,7 +14,7 @@
 #include "cursor.h"
 
 class FWindow;
-struct FWindowInfo;
+struct FWindowDesc;
 
 // ----------------------------------------------------------------
 // Class:		FApplication
@@ -62,7 +62,7 @@ public:
 	virtual void OnSystemMessage(const FSystemMessage&) override;
 
 	// Create new window
-	FSharedPtr<FWindow> CreateWindow(const FWindowInfo&);
+	FSharedPtr<FWindow> CreateWindow(const FWindowDesc&);
 	// Returns pointer to window from handle
 	FSharedPtr<FWindow> GetWindowFromHandle(int hWindow) const;
 

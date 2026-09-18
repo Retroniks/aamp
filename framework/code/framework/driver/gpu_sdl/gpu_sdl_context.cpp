@@ -51,7 +51,7 @@ FGpuContext_SDL::~FGpuContext_SDL() = default;
 // Function:	Create
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FGpuContext_SDL::Create(FWindow* pWindow, const FWindowGpuContextInfo& Info)
+bool FGpuContext_SDL::Create(FWindow* pWindow, const FGpuContextDesc& Info)
 {
 	F_ASSERT(m_ResourceManager == nullptr);
 	m_ResourceManager.Reset(new FGpuResourceManager(this, F_SDL_RESOURCE_MANAGER_CONFIG));

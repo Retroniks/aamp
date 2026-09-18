@@ -54,8 +54,6 @@ public:
 	virtual ivec2 GetDrawableSize() const override;
 	// Returns the OS display scale for the window
 	virtual float32 GetDisplayScale() const override;
-	// Returns the GPU rendering context or nullptr if not created
-	virtual FGpuContext* GetGpuContext() override { return m_pGpuContext; }
 	// Returns native OS window handle
 	virtual void* GetOSHandle() override;
 	// Returns true if window have mouse focus
@@ -69,7 +67,7 @@ public:
 	virtual void UnlockFramebuffer() override;
 
 	// Create window
-	bool Create(const FWindowInfo&);
+	bool Create(const FWindowDesc&);
 
 	// Returns the underlying SDL window
 	SDL_Window* GetSDLWindow() const { return m_pSDLWindow; }
@@ -81,14 +79,11 @@ public:
 	void OnDropEvent(const SDL_DropEvent&);
 
 private:
-	// Prepare window visibility before GPU context creation
+	// Prepare window visibility during creation
 	void PrepareStartupVisibility(bool bConceal);
-	// Create GPU context when required by the framebuffer type
-	bool CreateGpuContext(const FWindowInfo& Info);
 
 private:
 	SDL_Window* m_pSDLWindow;
-	FGpuContext* m_pGpuContext;
 
 	ivec2 m_NormalPosition;
 	ivec2 m_NormalSize;
