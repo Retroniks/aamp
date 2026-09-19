@@ -81,6 +81,11 @@ public:
 	// Returns true if the calling thread is the main thread
 	static bool IsMainThread() { return FPlatform::GetCallingThreadId() == GetInstance().m_MainThreadId; }
 
+	// Record that a break signal was received and notify the subsystems
+	static void RequestBreak();
+	// Returns true if ^C or ^Break has been received, safe to call from any thread
+	static bool IsBreakRequested();
+
 private:
 	FUniquePtr<FMutex> m_MessageMutex;
 	FUniquePtr<FSystemInfo> m_SystemInfo;

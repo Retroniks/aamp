@@ -4,6 +4,7 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
+#include <atomic>
 #include <cstdio>
 #include <framework/base/io/filestream.h>
 #include <framework/base/log/filelogger.h>
@@ -34,6 +35,9 @@ F_ASSERT_STATIC(sizeof(float64) == 8);
 #else
 	static FSystem g_System __attribute__ ((init_priority (101)));
 #endif
+
+// Constant initialized so a signal arriving before dynamic initialization still has a valid flag to write
+static constinit std::atomic<bool> g_bBreakRequested = false;
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -131,6 +135,26 @@ void FSystem::Update(const FStepInfo& StepInfo)
 FSystem& FSystem::GetInstance()
 {
 	return g_System;
+}
+
+// ----------------------------------------------------------------
+// Function:	RequestBreak
+// Description:	N/A
+// ----------------------------------------------------------------
+void FSystem::RequestBreak()
+{
+	g_bBreakRequested.store(true, std::memory_order_relaxed);
+
+	GetInstance().BroadcastMessage({ FSystemMessage::BREAK, {} });
+}
+
+// ----------------------------------------------------------------
+// Function:	IsBreakRequested
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FSystem::IsBreakRequested()
+{
+	return g_bBreakRequested.load(std::memory_order_relaxed);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
