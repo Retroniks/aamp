@@ -259,8 +259,26 @@ void FThreadPool::WaitJob(FJobHandle hJob)
 // ----------------------------------------------------------------
 void FThreadPool::WaitJobs(const FArrayView<FJobHandle>& Jobs)
 {
+	if (m_bSingleThread)
+		return;
+
+	// Hold the lock across the whole batch, the condition releases it while blocked so workers still run
+	m_JobQueueMutex.Lock();
+
 	for (int i = 0; i < Jobs.GetNum(); i++)
-		WaitJob(Jobs[i]);
+	{
+		const FJobHandle hJob = Jobs[i];
+		if (hJob.IsInvalid())
+			continue;
+
+		while (!IsConsumed(hJob))
+		{
+			// Wait for a job to be consumed
+			m_JobConsumed.Wait(m_JobQueueMutex);
+		}
+	}
+
+	m_JobQueueMutex.Unlock();
 }
 
 // ----------------------------------------------------------------
