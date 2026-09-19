@@ -194,7 +194,7 @@ FUniquePtr<FReader> FArchiveReader::OpenFile(const FString& CompoundPath)
 	const FString ArchivePath = CompoundPath.GetSubstring(0, Position + 4);
 	const FString InternalPath = CompoundPath.GetSubstring(Position + 5);
 
-	if (Open(ArchivePath))
+	if (!Open(ArchivePath))
 		return nullptr;
 
 	return GetFile(InternalPath);
