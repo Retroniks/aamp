@@ -26,10 +26,10 @@ public:
 
 	// Open a file inside the archive for reading
 	virtual FUniquePtr<FReader> OpenRead(const FPath& RelativePath) override final;
-	// Returns metadata for a relative file or directory path
-	virtual bool GetFileInfo(const FPath& RelativePath, FFileInfo& rInfo) const override final;
 	// Walk files and directories inside the archive
 	virtual bool Walk(const FPath& BasePath, const FString& Pattern, bool bRecursive, FFileSystemWalker& rWalker) const override final;
+	// Returns metadata for a relative file or directory path
+	virtual bool GetFileInfo(const FPath& RelativePath, FFileInfo& rInfo) const override final;
 	// Returns a description of this archive
 	virtual FString GetDescription() const override final;
 

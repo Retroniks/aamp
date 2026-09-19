@@ -27,17 +27,18 @@ public:
 
 	// Open a file relative to this mount for reading. Returns null if absent
 	virtual FUniquePtr<FReader> OpenRead(const FPath& RelativePath) pure;
-	// Returns metadata for a relative file or directory path
-	virtual bool GetFileInfo(const FPath& RelativePath, FFileInfo& rInfo) const pure;
+	// Open a file relative to this mount for writing. Returns null if unsupported
+	virtual FUniquePtr<FWriter> OpenWrite(const FPath& /*RelativePath*/) { return nullptr; }
+
+	// Delete a file relative to this mount. Returns false if unsupported
+	virtual bool DeleteFile(const FPath& /*RelativePath*/) { return false; }
 	// Walk files and directories relative to BasePath
 	virtual bool Walk(const FPath& BasePath, const FString& Pattern, bool bRecursive, FFileSystemWalker& rWalker) const pure;
 
-	// Returns true if this backend supports writing
-	virtual bool IsWritable() const { return false; }
+	// Returns metadata for a relative file or directory path
+	virtual bool GetFileInfo(const FPath& RelativePath, FFileInfo& rInfo) const pure;
 	// Returns a description of this backend
 	virtual FString GetDescription() const pure;
-	// Open a file relative to this mount for writing. Returns null if unsupported
-	virtual FUniquePtr<FWriter> OpenWrite(const FPath& /*RelativePath*/) { return nullptr; }
-	// Delete a file relative to this mount. Returns false if unsupported
-	virtual bool DeleteFile(const FPath& /*RelativePath*/) { return false; }
+	// Returns true if this backend supports writing
+	virtual bool IsWritable() const { return false; }
 };

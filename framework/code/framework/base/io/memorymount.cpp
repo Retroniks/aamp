@@ -272,6 +272,60 @@ FUniquePtr<FReader> FMemoryMount::OpenRead(const FPath& RelativePath)
 }
 
 // ----------------------------------------------------------------
+// Function:	OpenWrite
+// Description:	N/A
+// ----------------------------------------------------------------
+FUniquePtr<FWriter> FMemoryMount::OpenWrite(const FPath& RelativePath)
+{
+	F_ASSERT(RelativePath.IsRelative());
+
+	return FUniquePtr<FWriter>(new LWriter(m_State, RelativePath.GetPosixString()));
+}
+
+// ----------------------------------------------------------------
+// Function:	DeleteFile
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FMemoryMount::DeleteFile(const FPath& RelativePath)
+{
+	F_ASSERT(RelativePath.IsRelative());
+
+	F_CRITICAL_SECTION_SCOPE(m_State->m_Mutex);
+	return m_State->m_Files.Remove(RelativePath.GetPosixString());
+}
+
+// ----------------------------------------------------------------
+// Function:	Walk
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FMemoryMount::Walk(const FPath& BasePath, const FString& Pattern, bool bRecursive, FFileSystemWalker& rWalker) const
+{
+	F_ASSERT(BasePath.IsRelative());
+	F_ASSERT(BasePath.IsDirectoryPath());
+
+	FFileInfo Info;
+	if (!GetFileInfo(BasePath, Info) || !Info.IsDirectory())
+		return false;
+
+	FPath PatternPath = FPath::ConstructAuto(Pattern);
+	const FPath PatternFilename = PatternPath.GetFilename();
+	PatternPath.StripFilename();
+	const FString SearchDirectory = (BasePath + PatternPath).GetPosixString();
+
+	FArray<FString> Filenames;
+	{
+		F_CRITICAL_SECTION_SCOPE(m_State->m_Mutex);
+		Filenames.Reserve(m_State->m_Files.GetNum());
+		for (FHashMap<FString, FSharedPtr<LFile>>::LConstIterator File = m_State->m_Files.GetIterator(); File.IsValid(); ++File)
+			Filenames.PushBack(File.GetKey());
+	}
+
+	LMemoryWalkSnapshot Snapshot(BasePath, SearchDirectory, PatternPath, PatternFilename, Filenames, bRecursive, rWalker);
+
+	return true;
+}
+
+// ----------------------------------------------------------------
 // Function:	GetFileInfo
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -315,66 +369,12 @@ bool FMemoryMount::GetFileInfo(const FPath& RelativePath, FFileInfo& rInfo) cons
 }
 
 // ----------------------------------------------------------------
-// Function:	Walk
-// Description:	N/A
-// ----------------------------------------------------------------
-bool FMemoryMount::Walk(const FPath& BasePath, const FString& Pattern, bool bRecursive, FFileSystemWalker& rWalker) const
-{
-	F_ASSERT(BasePath.IsRelative());
-	F_ASSERT(BasePath.IsDirectoryPath());
-
-	FFileInfo Info;
-	if (!GetFileInfo(BasePath, Info) || !Info.IsDirectory())
-		return false;
-
-	FPath PatternPath = FPath::ConstructAuto(Pattern);
-	const FPath PatternFilename = PatternPath.GetFilename();
-	PatternPath.StripFilename();
-	const FString SearchDirectory = (BasePath + PatternPath).GetPosixString();
-
-	FArray<FString> Filenames;
-	{
-		F_CRITICAL_SECTION_SCOPE(m_State->m_Mutex);
-		Filenames.Reserve(m_State->m_Files.GetNum());
-		for (FHashMap<FString, FSharedPtr<LFile>>::LConstIterator File = m_State->m_Files.GetIterator(); File.IsValid(); ++File)
-			Filenames.PushBack(File.GetKey());
-	}
-
-	LMemoryWalkSnapshot Snapshot(BasePath, SearchDirectory, PatternPath, PatternFilename, Filenames, bRecursive, rWalker);
-
-	return true;
-}
-
-// ----------------------------------------------------------------
 // Function:	GetDescription
 // Description:	N/A
 // ----------------------------------------------------------------
 FString FMemoryMount::GetDescription() const
 {
 	return "RAM drive";
-}
-
-// ----------------------------------------------------------------
-// Function:	OpenWrite
-// Description:	N/A
-// ----------------------------------------------------------------
-FUniquePtr<FWriter> FMemoryMount::OpenWrite(const FPath& RelativePath)
-{
-	F_ASSERT(RelativePath.IsRelative());
-
-	return FUniquePtr<FWriter>(new LWriter(m_State, RelativePath.GetPosixString()));
-}
-
-// ----------------------------------------------------------------
-// Function:	DeleteFile
-// Description:	N/A
-// ----------------------------------------------------------------
-bool FMemoryMount::DeleteFile(const FPath& RelativePath)
-{
-	F_ASSERT(RelativePath.IsRelative());
-
-	F_CRITICAL_SECTION_SCOPE(m_State->m_Mutex);
-	return m_State->m_Files.Remove(RelativePath.GetPosixString());
 }
 
 // ----------------------------------------------------------------

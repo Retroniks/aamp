@@ -21,15 +21,6 @@ FDirectoryMount::FDirectoryMount(const FPath& Directory, bool bWritable)
 }
 
 // ----------------------------------------------------------------
-// Function:	GetDescription
-// Description:	N/A
-// ----------------------------------------------------------------
-FString FDirectoryMount::GetDescription() const
-{
-	return FStringFormat("directory %s", m_Directory.GetPtr());
-}
-
-// ----------------------------------------------------------------
 // Function:	OpenRead
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -45,14 +36,41 @@ FUniquePtr<FReader> FDirectoryMount::OpenRead(const FPath& RelativePath)
 }
 
 // ----------------------------------------------------------------
-// Function:	GetFileInfo
+// Function:	OpenWrite
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FDirectoryMount::GetFileInfo(const FPath& RelativePath, FFileInfo& rInfo) const
+FUniquePtr<FWriter> FDirectoryMount::OpenWrite(const FPath& RelativePath)
 {
 	F_ASSERT(RelativePath.IsRelative());
 
-	return FFileSystem::GetFileInfo(m_Directory + RelativePath, rInfo);
+	if (!m_bWritable)
+		return nullptr;
+
+	const FPath FullPath = m_Directory + RelativePath;
+	if (!FullPath.CreateDirectoriesOnDisk())
+		return nullptr;
+
+	FUniquePtr<FWriter> Writer(new FBlockFileWriter(FullPath));
+	if (Writer->IsReady())
+		return Writer;
+
+	return nullptr;
+}
+
+// ----------------------------------------------------------------
+// Function:	DeleteFile
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FDirectoryMount::DeleteFile(const FPath& RelativePath)
+{
+	F_ASSERT(RelativePath.IsRelative());
+
+	if (!m_bWritable)
+		return false;
+
+	const FPath FullPath = m_Directory + RelativePath;
+	FFileInfo Info;
+	return FFileSystem::GetFileInfo(FullPath, Info) && Info.IsFile() && FFileSystem::DeleteFile(FullPath);
 }
 
 // ----------------------------------------------------------------
@@ -98,39 +116,21 @@ bool FDirectoryMount::Walk(const FPath& BasePath, const FString& Pattern, bool b
 }
 
 // ----------------------------------------------------------------
-// Function:	OpenWrite
+// Function:	GetFileInfo
 // Description:	N/A
 // ----------------------------------------------------------------
-FUniquePtr<FWriter> FDirectoryMount::OpenWrite(const FPath& RelativePath)
+bool FDirectoryMount::GetFileInfo(const FPath& RelativePath, FFileInfo& rInfo) const
 {
 	F_ASSERT(RelativePath.IsRelative());
 
-	if (!m_bWritable)
-		return nullptr;
-
-	const FPath FullPath = m_Directory + RelativePath;
-	if (!FullPath.CreateDirectoriesOnDisk())
-		return nullptr;
-
-	FUniquePtr<FWriter> Writer(new FBlockFileWriter(FullPath));
-	if (Writer->IsReady())
-		return Writer;
-
-	return nullptr;
+	return FFileSystem::GetFileInfo(m_Directory + RelativePath, rInfo);
 }
 
 // ----------------------------------------------------------------
-// Function:	DeleteFile
+// Function:	GetDescription
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FDirectoryMount::DeleteFile(const FPath& RelativePath)
+FString FDirectoryMount::GetDescription() const
 {
-	F_ASSERT(RelativePath.IsRelative());
-
-	if (!m_bWritable)
-		return false;
-
-	const FPath FullPath = m_Directory + RelativePath;
-	FFileInfo Info;
-	return FFileSystem::GetFileInfo(FullPath, Info) && Info.IsFile() && FFileSystem::DeleteFile(FullPath);
+	return FStringFormat("directory %s", m_Directory.GetPtr());
 }

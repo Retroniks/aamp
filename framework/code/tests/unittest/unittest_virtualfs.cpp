@@ -906,6 +906,17 @@ public:
 		return nullptr;
 	}
 
+	virtual bool Walk(const FPath& BasePath, const FString& Pattern, bool, FFileSystemWalker& rWalker) const override final
+	{
+		if (!BasePath.IsEmpty())
+			return false;
+
+		if (FStringTools::MatchWildcards("mem.txt", Pattern.GetPtr()))
+			rWalker.OnWalkFile(BasePath, FPath::ConstructFilename("mem.txt"));
+
+		return true;
+	}
+
 	virtual bool GetFileInfo(const FPath& RelativePath, FFileInfo& rInfo) const override final
 	{
 		if (RelativePath.IsEmpty())
@@ -922,17 +933,6 @@ public:
 		rInfo.m_Size = fint(sizeof(s_TestMountData) - 1);
 		rInfo.m_ModifiedTime = 42;
 		rInfo.m_ChangeId = 0x1234;
-
-		return true;
-	}
-
-	virtual bool Walk(const FPath& BasePath, const FString& Pattern, bool, FFileSystemWalker& rWalker) const override final
-	{
-		if (!BasePath.IsEmpty())
-			return false;
-
-		if (FStringTools::MatchWildcards("mem.txt", Pattern.GetPtr()))
-			rWalker.OnWalkFile(BasePath, FPath::ConstructFilename("mem.txt"));
 
 		return true;
 	}

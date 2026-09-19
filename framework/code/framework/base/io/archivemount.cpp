@@ -35,53 +35,6 @@ FUniquePtr<FReader> FArchiveMount::OpenRead(const FPath& RelativePath)
 }
 
 // ----------------------------------------------------------------
-// Function:	GetFileInfo
-// Description:	N/A
-// ----------------------------------------------------------------
-bool FArchiveMount::GetFileInfo(const FPath& RelativePath, FFileInfo& rInfo) const
-{
-	F_ASSERT(RelativePath.IsRelative());
-
-	if (RelativePath.IsDirectoryPath())
-	{
-		if (RelativePath.IsEmpty())
-		{
-			if (m_Archive.GetNumFiles() == 0)
-				return false;
-		}
-		else
-		{
-			const FString& Directory = RelativePath.GetPosixString();
-			bool bFound = false;
-			const int nFiles = m_Archive.GetNumFiles();
-			for (int i = 0; i < nFiles; i++)
-			{
-				const FPath Filename = m_Archive.GetFilename(i);
-				if (Filename.GetPosixString().BeginsWith(Directory, true))
-				{
-					bFound = true;
-					break;
-				}
-			}
-
-			if (!bFound)
-				return false;
-		}
-
-		rInfo = FFileInfo();
-		rInfo.m_Type = FFileInfo::DIRECTORY;
-		return true;
-	}
-
-	if (!m_Archive.GetFileInfo(RelativePath.GetPosixString(), rInfo))
-		return false;
-
-	rInfo.m_Type = FFileInfo::FILE;
-
-	return true;
-}
-
-// ----------------------------------------------------------------
 // Function:	Walk
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -140,6 +93,53 @@ bool FArchiveMount::Walk(const FPath& BasePath, const FString& Pattern, bool bRe
 				rWalker.OnWalkFile(BasePath, RelativeFile);
 		}
 	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	GetFileInfo
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FArchiveMount::GetFileInfo(const FPath& RelativePath, FFileInfo& rInfo) const
+{
+	F_ASSERT(RelativePath.IsRelative());
+
+	if (RelativePath.IsDirectoryPath())
+	{
+		if (RelativePath.IsEmpty())
+		{
+			if (m_Archive.GetNumFiles() == 0)
+				return false;
+		}
+		else
+		{
+			const FString& Directory = RelativePath.GetPosixString();
+			bool bFound = false;
+			const int nFiles = m_Archive.GetNumFiles();
+			for (int i = 0; i < nFiles; i++)
+			{
+				const FPath Filename = m_Archive.GetFilename(i);
+				if (Filename.GetPosixString().BeginsWith(Directory, true))
+				{
+					bFound = true;
+					break;
+				}
+			}
+
+			if (!bFound)
+				return false;
+		}
+
+		rInfo = FFileInfo();
+		rInfo.m_Type = FFileInfo::DIRECTORY;
+		return true;
+	}
+
+	if (!m_Archive.GetFileInfo(RelativePath.GetPosixString(), rInfo))
+		return false;
+
+	rInfo.m_Type = FFileInfo::FILE;
 
 	return true;
 }
