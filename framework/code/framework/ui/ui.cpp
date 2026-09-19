@@ -36,6 +36,7 @@ public:
 	// Run job
 	virtual void operator () ()	{ m_Delegate(m_pUI, m_Event); }
 
+private:
 	FUserInterface* m_pUI;
 	FSharedPtr<FWidgetEvent> m_Event;
 	FWidgetEvent::LDelegate m_Delegate;
@@ -53,8 +54,6 @@ FUserInterface::FUserInterface() : m_ThreadPool("UI Event", UI_THREAD_POOL_SIZE)
 	m_DisplayScale = 1.0f;
 	m_DirtyRectFrameCounter = 0;
 	m_RequestedCursor = FSystemCursor::DEFAULT;
-
-	RepaintAll();
 }
 
 // ----------------------------------------------------------------
@@ -313,21 +312,24 @@ void FUserInterface::SetDisplayScale(float32 Scale)
 // ----------------------------------------------------------------
 void FUserInterface::RepaintRect(const FCanvasRect& Rect)
 {
-	F_CRITICAL_SECTION_SCOPE(m_DirtyRectsMutex);
-
-	for (LDirtyRect& rDirtyRect : m_DirtyRects)
+	if (Rect.IsValid())
 	{
-		if (rDirtyRect.m_Rect == Rect)
-		{
-			rDirtyRect.m_FrameCounter = UI_REPAINT_FRAMES;
-			return;
-		}
-	}
+		F_CRITICAL_SECTION_SCOPE(m_DirtyRectsMutex);
 
-	LDirtyRect DirtyRect;
-	DirtyRect.m_Rect = Rect;
-	DirtyRect.m_FrameCounter = UI_REPAINT_FRAMES;
-	m_DirtyRects.PushBack(DirtyRect);
+		for (LDirtyRect& rDirtyRect : m_DirtyRects)
+		{
+			if (rDirtyRect.m_Rect == Rect)
+			{
+				rDirtyRect.m_FrameCounter = UI_REPAINT_FRAMES;
+				return;
+			}
+		}
+
+		LDirtyRect DirtyRect;
+		DirtyRect.m_Rect = Rect;
+		DirtyRect.m_FrameCounter = UI_REPAINT_FRAMES;
+		m_DirtyRects.PushBack(DirtyRect);
+	}
 }
 
 // ----------------------------------------------------------------
