@@ -456,7 +456,7 @@ void AMoudlePlayerApp::RenderingThreadMain(FThread*, void* pData)
 	while (!pModulePlayer->IsTerminating())
 	{
 		// Sleep some
-		FPlatform::ThreadSleep(FDuration::FromMilliseconds(66.0));
+		FPlatform::ThreadSleep(FDuration::FromMillisecondsF64(66.0));
 
 		pModulePlayer->PrintPlayback();
 
@@ -694,9 +694,9 @@ void AMoudlePlayerApp::PrintPlaylist()
 // Function:	CalcQuantizedFloat
 // Description:	N/A
 // ----------------------------------------------------------------
-static void CalcQuantizedFloat(fp32 Input, int nSteps, int nFractionSteps, int& rOutInt, int& rOutFraction)
+static void CalcQuantizedFloat(float32 Input, int nSteps, int nFractionSteps, int& rOutInt, int& rOutFraction)
 {
-	const fp32 ScaledInput = Input * (nSteps + 1.0f / nFractionSteps - 1.0f);
+	const float32 ScaledInput = Input * (nSteps + 1.0f / nFractionSteps - 1.0f);
 
 	rOutInt = int(ScaledInput);
 	rOutFraction = int(FMath::Frac(ScaledInput) * nFractionSteps);
@@ -803,8 +803,8 @@ void AMoudlePlayerApp::PrintPlayback()
 		const auto& ChannelVis = m_FrameVis.m_aChannels[iChannel];
 
 		// Voice pan and volume from 0 to 128
-		fp32 VoicePan = 0.0f;
-		fp32 VoiceVolume = 0.0f;
+		float32 VoicePan = 0.0f;
+		float32 VoiceVolume = 0.0f;
 
 		// Voice pan and volume from 0 to 128
 		if (ChannelVis.m_aOutput[0] > 0.0f || ChannelVis.m_aOutput[1] > 0.0f)

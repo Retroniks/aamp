@@ -225,11 +225,12 @@ bool AMainFrame::Setup(const FPropertyMapStringKey& Properties)
 // ----------------------------------------------------------------
 void AMainFrame::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
-	const auto TimeSinceLastClip = float32((FPlatform::GetTime() - m_LastClipTime).ToSeconds()) * 0.25f;
+	const auto TimeSinceLastClip = float32((FPlatform::GetMonotonicTime() - m_LastClipTime).ToSecondsF64()) * 0.25f;
 	if (TimeSinceLastClip < 1.0f)
 	{
-		FColor32 ClipColor = pStyleSheet->GetColor("CLIPWARNING");
-		ClipColor = ClipColor + (F_COLOR_WHITE - ClipColor) * FColor32(TimeSinceLastClip);
+		const FColor128Linear ClipColorLinear = FColorTransfer::ToLinear(pStyleSheet->GetColor("CLIPWARNING"));
+		const FColor128Linear WhiteLinear = FColorTransfer::ToLinear(F_COLOR_WHITE);
+		const FColor32 ClipColor = FColorTransfer::ToSRGB8(FMath::Lerp(ClipColorLinear, WhiteLinear, TimeSinceLastClip));
 		m_VolumeIconWidget->SetColor(ClipColor);
 	}
 	else
@@ -436,7 +437,7 @@ void AMainFrame::OnShutdownAudio()
 // ----------------------------------------------------------------
 void AMainFrame::NotifyAudioClipping(float32 NewVolume)
 {
-	m_LastClipTime = FPlatform::GetTime();
+	m_LastClipTime = FPlatform::GetMonotonicTime();
 
 	m_VolumeWidget->SetValue(NewVolume, false);
 	m_VolumeIconWidget->Repaint();
@@ -1359,7 +1360,7 @@ bool AMainFrame::Event_DropFile(FUserInterface*, const FSharedPtr<FWidgetEvent>&
 // ----------------------------------------------------------------
 bool AMainFrame::Event_ChangeVolume(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
-	const fp32 Volume = FSafeCast<FWidgetEvent_Parameter<fp32>>(Event)->GetParameter();
+	const float32 Volume = FSafeCast<FWidgetEvent_Parameter<float32>>(Event)->GetParameter();
 	m_pApp->SetVolume(Volume);
 
 	return true;
@@ -1373,7 +1374,7 @@ bool AMainFrame::Event_ChangePosition(FUserInterface*, const FSharedPtr<FWidgetE
 {
 	if (m_pPlayer && m_pPlayer->IsPlaying())
 	{
-		const fp32 Position = FSafeCast<FWidgetEvent_Parameter<fp32>>(Event)->GetParameter();
+		const float32 Position = FSafeCast<FWidgetEvent_Parameter<float32>>(Event)->GetParameter();
 		m_pPlayer->DumbSeek(Position);
 	}
 

@@ -76,7 +76,7 @@ private:
 	void ReplayPipelinesAndStartRecord();
 	void StopAndSavePipelineRecord();
 
-	bool LoadStyleSheet();
+	FStyleSheet* LoadStyleSheet(float32 DisplayScale);
 	void LoadLayouts();
 	bool LoadBitmap(const FString& Filename, FBitmap& rBitmap);
 	FSharedPtr<const FTypeFace> LoadTypeFace(const FString& Name);
@@ -86,6 +86,7 @@ private:
 	void SaveUserLayout();
 
 private:
+	FUniquePtr<FGpuContext> m_GpuContext;
 	FSharedPtr<FWindow> m_MainWindow;
 	FSharedPtr<AMainFrame> m_MainFrame;
 	FUniquePtr<FCanvas> m_Canvas;
@@ -109,10 +110,7 @@ private:
 	FPropertyMapStringKey m_DefaultPreferences;
 	FPropertyMapStringKey m_PreferencesTemplate;
 
-	fp32 m_Volume = 1.0f; // Linear
-
-	// Display scale the current style sheet was built with, tracked here because the interface syncs its own from the window every frame
-	float32 m_StyleSheetDisplayScale = 0.0f;
+	float32 m_Volume = 1.0f; // Linear
 
 	int m_iLastAudioAPI = 0;
 	int m_iLastAudioRate = 0;

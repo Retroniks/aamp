@@ -65,7 +65,7 @@ class AChannelView : public FFillLayout
 		LChannelVisInfo() { FMemory::Zero(*this); }
 
 		int m_aSmoothEnvelope[2];
-		fp32 m_aPeak[2];
+		float32 m_aPeak[2];
 		FTime m_aPeakTime[2];
 	};
 
@@ -120,8 +120,8 @@ private:
 	FMixerDSP_SpectrumAnalyzer* m_pSpectrumAnalyzer = nullptr;
 	FModuleAudioPlayer* m_pPlayer = nullptr;
 	FModuleInfo const* m_pInfo = nullptr;
-	FGpuAttrib m_Attrib;
-	FGpuAttrib m_SpectrumAttrib;
+	FGpuGraphicsAttrib m_Attrib;
+	FGpuGraphicsAttrib m_SpectrumAttrib;
 	AVisualization m_Visualization = AVisualization::OFF;
 	APatternVis m_PatternVis;
 	FModuleVisFrame m_FrameVis;

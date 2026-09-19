@@ -152,7 +152,17 @@ int AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Opt
 		GpuDriverName = GpuDriverOverride;
 	}
 
-	FWindowInfo MainWindowInfo;
+	FGpuContextDesc MainGpuContextDesc;
+	MainGpuContextDesc.m_ApplicationName = "aamp";
+	MainGpuContextDesc.m_SwapInterval = FGpuSwapInterval::VSYNC;
+	MainGpuContextDesc.m_bFavorDiscreteGPU = false;
+#ifdef F_DEBUG
+	MainGpuContextDesc.m_bValidation = true;
+#else
+	MainGpuContextDesc.m_bValidation = false;
+#endif
+
+	FWindowDesc MainWindowInfo;
 	MainWindowInfo.m_Size = WindowSize;
 	MainWindowInfo.m_Position = WindowPosition;
 	MainWindowInfo.m_Caption = "aamp " AAMP_VERSION;
@@ -160,30 +170,48 @@ int AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Opt
 	MainWindowInfo.m_bCentered = WindowPosition.x < 0 || WindowPosition.y < 0;
 	MainWindowInfo.m_bResizeable = true;
 	MainWindowInfo.m_bResizeContent = false; // Disabled because resizing the off-screen UI framebuffer causes severe GPU driver stalls, only works when rendering directly to the backbuffer as previous versions did
-	MainWindowInfo.m_GpuContextInfo.m_ClassName = GpuDriverName;
-	MainWindowInfo.m_GpuContextInfo.m_ApplicationName = "aamp";
-	MainWindowInfo.m_GpuContextInfo.m_SwapInterval = FGpuSwapInterval::VSYNC;
-	MainWindowInfo.m_GpuContextInfo.m_bFavorDiscreteGPU = false;
-#ifdef F_DEBUG
-	MainWindowInfo.m_GpuContextInfo.m_bValidation = true;
-#else
-	MainWindowInfo.m_GpuContextInfo.m_bValidation = false;
-#endif
 	MainWindowInfo.m_Icon.Read("app/icon.png");
 
-	m_MainWindow = CreateWindow(MainWindowInfo);
-
-	// Fallback to OpenGL3Drv if the preferred driver failed to initialize, an explicit override is left to fail
-	if (m_MainWindow == nullptr && !bGpuDriverOverridden && iGpuDriver != 0)
+	// Creates the GPU context, the window that renders through it and finally initializes the context, tearing down on any failure
+	const auto TryCreateMainWindow = [&](const FString& ClassName) -> bool
 	{
+		MainGpuContextDesc.m_ClassName = ClassName;
+
+		m_GpuContext.Reset(FSafeCast<FGpuContext>(FClassFactory::CreateRaw(ClassName)));
+		if (m_GpuContext == nullptr)
+			return false;
+
+		MainWindowInfo.m_pGpuContext = m_GpuContext.GetPtr();
+		m_MainWindow = CreateWindow(MainWindowInfo);
+		if (m_MainWindow == nullptr)
+		{
+			m_GpuContext.Reset();
+			return false;
+		}
+
+		if (!m_GpuContext->Create(m_MainWindow.GetPtr(), MainGpuContextDesc))
+		{
+			m_MainWindow.Reset();
+			m_GpuContext.Reset();
+			return false;
+		}
+
+		return true;
+	};
+
+	if (!TryCreateMainWindow(GpuDriverName))
+	{
+		// Fallback to OpenGL3Drv if the preferred driver failed to initialize, an explicit override is left to fail
+		if (bGpuDriverOverridden || iGpuDriver == 0)
+			return 1;
+
 		FLog::Warning("[GPU] Failed to initialize %s, falling back to OpenGL3Drv", GpuDriverName.GetPtr());
 		iGpuDriver = 0;
-		MainWindowInfo.m_GpuContextInfo.m_ClassName = g_aGpuDrivers[iGpuDriver].GetPtr();
 		m_Preferences.SetPropertyValue("GPUDRIVER", iGpuDriver);
-		m_MainWindow = CreateWindow(MainWindowInfo);
+
+		if (!TryCreateMainWindow(g_aGpuDrivers[iGpuDriver].GetPtr()))
+			return 1;
 	}
-	if (m_MainWindow == nullptr)
-		return 1;
 
 	FGpuShaderCompiler ShaderCompiler;
 	FArray<FGpuShaderBinary> Shaders;
@@ -225,7 +253,7 @@ int AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Opt
 		m_Canvas.Reset(new FCanvas(pGpuContext, 256));
 		m_UserInterface.Reset(new FUserInterface);
 
-		if (!LoadStyleSheet())
+		if (!m_UserInterface->Initialize(m_MainWindow.GetPtr(), &m_Canvas->GetTextProcessor(), FDelegateFactory::Create<&LThisClass::LoadStyleSheet>(this)))
 			return 1;
 
 		LoadUserLayout();
@@ -305,6 +333,14 @@ void AModulePlayerGUIApp::Finalize()
 	m_Canvas.Reset();
 	m_StyleSheet.Reset();
 	m_RenderContext.Reset();
+
+	// Destroy the context after the resources released through it and before the window it renders to
+	if (m_GpuContext)
+	{
+		m_GpuContext->Destroy();
+		m_GpuContext.Reset();
+	}
+
 	m_MainWindow.Reset();
 	m_UserInterface.Reset();
 }
@@ -316,10 +352,6 @@ void AModulePlayerGUIApp::Finalize()
 void AModulePlayerGUIApp::Update(const FStepInfo& StepInfo)
 {
 	LSuperClass::Update(StepInfo);
-
-	// The style sheet bakes the display scale into every metric, so moving to a display with another scale reloads it
-	if (m_MainWindow->GetDisplayScale() != m_StyleSheetDisplayScale)
-		LoadStyleSheet();
 
 	const bool bFocus = m_MainWindow->HaveMouseFocus() || m_MainWindow->HaveKeyboardFocus();
 	SetMaxFPS(bFocus ? m_MaxFPSInFocus : m_MaxFPSNotInFocus);
@@ -359,7 +391,7 @@ void AModulePlayerGUIApp::Render(FWindow* pWindow, const FStepInfo& StepInfo)
 	{
 		m_UIFramebuffer.Reset(new FGpuFramebuffer);
 		m_UIFramebuffer->Create(pGpuContext, DrawableSize.x, DrawableSize.y);
-		m_UIFramebuffer->AttachTexture(F_GPU_TEXTURE_FORMAT_RGBA8);
+		m_UIFramebuffer->AttachTexture(F_GPU_TEXTURE_FORMAT_SRGB8_A8);
 		m_UserInterface->RepaintAll();
 	}
 
@@ -375,7 +407,7 @@ void AModulePlayerGUIApp::Render(FWindow* pWindow, const FStepInfo& StepInfo)
 	// Blit framebuffer to backbuffer
 	m_RenderContext->BeginRender(0, nullptr, 0);
 	{
-		FGpuAttrib* pAttrib = m_RenderContext->AllocAttrib();
+		FGpuGraphicsAttrib* pAttrib = m_RenderContext->AllocGraphicsAttrib();
 		pAttrib->SetShader("blit");
 		pAttrib->SetVertexAttribUsageMask(F_GPU_VATTRIB_BIT_POSITION);
 		pAttrib->SetTexture(0, m_UIFramebuffer->GetColorAttachment(0), pGpuContext->GetBuiltinSampler(F_GPU_SAMPLER_NEAREST));
@@ -798,8 +830,6 @@ bool AModulePlayerGUIApp::ApplyAudioDriverChanges()
 	// Initialize mainframe audio
 	m_MainFrame->OnInitializeAudio(m_AudioDriver.GetPtr(), m_Player.GetPtr(), &m_DecoderVoiceGroup->GetVoice(0), AudioApiName);
 
-	ApplyVolume();
-
 	return true;
 }
 
@@ -892,33 +922,23 @@ void AModulePlayerGUIApp::StopAndSavePipelineRecord()
 
 // ----------------------------------------------------------------
 // Function:	LoadStyleSheet
-// Description:	Also used to rebuild the sheet when the display scale changes
+// Description:	Style sheet loader invoked by FUserInterface, initially and whenever the display scale changes
 // ----------------------------------------------------------------
-bool AModulePlayerGUIApp::LoadStyleSheet()
+FStyleSheet* AModulePlayerGUIApp::LoadStyleSheet(float32 DisplayScale)
 {
 	FStyleSheet::LBitmapLoader BitmapLoader = FDelegateFactory::Create<&LThisClass::LoadBitmap>(this);
 	FStyleSheet::LTypeFaceLoader TypeFaceLoader = FDelegateFactory::Create<&LThisClass::LoadTypeFace>(this);
-	const float32 DisplayScale = m_MainWindow->GetDisplayScale();
-
-	// Recorded before the load so a failure is reported once instead of retried every frame
-	m_StyleSheetDisplayScale = DisplayScale;
 
 	// Loaded aside so a failed reload keeps the sheet the interface is already running on
 	FUniquePtr<FStyleSheet> StyleSheet(new FStyleSheet);
 	if (!StyleSheet->Load(m_MainWindow->GetGpuContext(), "default.uistyle", BitmapLoader, TypeFaceLoader, DisplayScale))
 	{
 		FLog::Error("Failed to load style sheet");
-		return false;
+		return nullptr;
 	}
 
 	m_StyleSheet = FMove(StyleSheet);
-
-	// Swapping the sheet invalidates the cached desired sizes on its own, the repaint is what still has to be asked for
-	m_UserInterface->SetDisplayScale(DisplayScale);
-	m_UserInterface->Initialize(m_StyleSheet.GetPtr(), &m_Canvas->GetTextProcessor());
-	m_UserInterface->RepaintAll();
-
-	return true;
+	return m_StyleSheet.GetPtr();
 }
 
 // ----------------------------------------------------------------

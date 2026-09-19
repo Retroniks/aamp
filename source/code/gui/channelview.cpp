@@ -12,6 +12,7 @@
 #include <framework/audio/mod/mod_audioplayer.h>
 #include <framework/audio/dsp/dsp_spectrumanalyzer.h>
 #include <framework/graphics/text/textprocessor.h>
+#include <framework/base/types/color.h>
 #include "channelview.h"
 
 F_CLASS_REGISTER(AChannelView);
@@ -60,7 +61,7 @@ F_INLINE int UnscaleFromDisplay(int Value, float32 DisplayScale)
 // ----------------------------------------------------------------
 F_INLINE float32 PeakFalloff(const FTime& Time, const FTime& m_PeakTime)
 {
-	const auto f = FMax(0.0, (Time - m_PeakTime).ToSeconds() - 0.5);
+	const auto f = FMax(0.0, (Time - m_PeakTime).ToSecondsF64() - 0.5);
 	return float32(f*f*f*f);
 }
 
@@ -284,8 +285,9 @@ void AChannelView::PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect,
 		LChannelVisInfo& rVisInfo = m_ChannelVisInfo[iChannel];
 
 		F_ASSERT(ChannelInfo.m_NoteAge >= 0);
-		FColor32 ColorVisualization = Colors.Vis0;
-		ColorVisualization.LerpTo(Colors.Vis1, ChannelInfo.m_NoteAge / (ChannelInfo.m_NoteAge + 16.0f));
+		const FColor32 ColorVisualization = FColorTransfer::ToSRGB8(FMath::Lerp(
+			FColorTransfer::ToLinear(Colors.Vis0), FColorTransfer::ToLinear(Colors.Vis1),
+			ChannelInfo.m_NoteAge / (ChannelInfo.m_NoteAge + 16.0f)));
 
 		int aEnvelope[2] = { 0, 0 };
 		if (ChannelInfo.m_bPlaying)
@@ -319,19 +321,19 @@ void AChannelView::PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect,
 
 		if (m_Visualization == AVisualization::BARS_WITH_PEAK)
 		{
-			const FTime Time = FPlatform::GetTime();
+			const FTime Time = FPlatform::GetMonotonicTime();
 
 			for (int i = 0; i < 2; i++)
 			{
 				if (rVisInfo.m_aSmoothEnvelope[i] > rVisInfo.m_aPeak[i])
 				{
-					rVisInfo.m_aPeak[i] = (fp32)rVisInfo.m_aSmoothEnvelope[i];
+					rVisInfo.m_aPeak[i] = (float32)rVisInfo.m_aSmoothEnvelope[i];
 					rVisInfo.m_aPeakTime[i] = Time;
 				}
 				else if (rVisInfo.m_aPeak[i] > 0)
 				{
 					rVisInfo.m_aPeak[i] -= PeakFalloff(Time, rVisInfo.m_aPeakTime[i]);
-					rVisInfo.m_aPeak[i] = FMax(rVisInfo.m_aPeak[i], (fp32)rVisInfo.m_aSmoothEnvelope[i]);
+					rVisInfo.m_aPeak[i] = FMax(rVisInfo.m_aPeak[i], (float32)rVisInfo.m_aSmoothEnvelope[i]);
 				}
 
 				if (rVisInfo.m_aPeak[i] > 0)
@@ -403,8 +405,9 @@ void AChannelView::PaintSpectrum(FCanvas* pCanvas, const FCanvasRect& Rect, cons
 		const FCanvasRect TextureRect(0, PatternHeight, PatternWidth, 0);
 		const FCanvasRect ScreenRect(BarLeft, SpectrumRect.GetBottom() - BarHeight, BarRight, SpectrumRect.GetBottom());
 
-		FColor32 BarColor = Colors.Vis1;
-		BarColor.LerpTo(Colors.Vis0, FClamp01(Magnitude * 8.0f));
+		const FColor32 BarColor = FColorTransfer::ToSRGB8(FMath::Lerp(
+			FColorTransfer::ToLinear(Colors.Vis1), FColorTransfer::ToLinear(Colors.Vis0),
+			FClamp01(Magnitude * 8.0f)));
 
 		pCanvas->PaintCustom(ScreenRect, TextureRect, &m_SpectrumAttrib, BarColor);
 	}
