@@ -234,6 +234,7 @@ public:
 	constexpr FColor128Impl operator - (const FColor128Impl& c) const { return FColor128Impl(m_R - c.m_R, m_G - c.m_G, m_B - c.m_B, m_A - c.m_A); }
 	constexpr FColor128Impl operator * (const FColor128Impl& c) const { return FColor128Impl(m_R * c.m_R, m_G * c.m_G, m_B * c.m_B, m_A * c.m_A); }
 	constexpr FColor128Impl operator * (float32 s) const { return FColor128Impl(m_R * s, m_G * s, m_B * s, m_A * s); }
+	friend constexpr FColor128Impl operator * (float32 s, const FColor128Impl& c) { return c * s; }
 	constexpr FColor128Impl operator / (float32 s) const { return FColor128Impl(m_R / s, m_G / s, m_B / s, m_A / s); }
 	constexpr void operator *= (float32 s) { m_R *= s; m_G *= s; m_B *= s; m_A *= s; }
 	constexpr void operator /= (float32 s) { m_R /= s; m_G /= s; m_B /= s; m_A /= s; }
