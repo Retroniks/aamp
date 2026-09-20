@@ -216,6 +216,13 @@ int AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
 		return Terminate(RunLoadTests());
 	}
 
+	// Detect valid console needed for player
+	if (GetScreenColumns() == 0 || GetScreenRows() == 0)
+	{
+		FLog::Error("No proper text console detected");
+		return 1;
+	}
+
 	// Create audio driver
 	m_AudioDriver = FClassFactory::Create("MiniAudioDrv");
 	if (!m_AudioDriver || !m_AudioDriver->Install(FAudioInitInfo()))
