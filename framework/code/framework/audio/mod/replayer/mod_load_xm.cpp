@@ -688,6 +688,9 @@ bool FModuleSong::LoadXM(FReader& rStream, const FModulePreferences&, FModuleInf
 	m_InitialGlobalVolume = 64;
 	m_iRestartPosition = Header.m_RestartPosition;
 
+	if (m_iRestartPosition > m_nOrders || m_iRestartPosition >= 256)
+		m_iRestartPosition = 0;
+
 	// Module info
 	if (pModuleInfo)
 	{
