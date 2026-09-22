@@ -359,18 +359,7 @@ void AMainFrame::UpdateApp()
 				State.GetSpeed(), State.GetTempo()
 			));
 
-			const FModulePattern& Pattern = m_Song.GetPattern(State.GetPattern());
-			const auto nOrders = m_Song.GetNumOrders();
-			const auto nRows = Pattern.GetNumRows();
-
-			if (nRows > 0 && nOrders > 0)
-			{
-				F_ASSERT(State.GetOrder() < nOrders);
-
-				// Replace with FModuleState::GetPosition() when the pending framework implementation is validated
-				const float32 Position = (float32(State.GetOrder()) + float32(State.GetRow()) / float32(nRows)) / float32(nOrders);
-				m_PositionWidget->SetValue(Position, false);
-			}
+			m_PositionWidget->SetValue(State.GetNormalizedPosition(), false);
 		}
 	}
 }
