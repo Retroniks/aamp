@@ -132,12 +132,6 @@ int AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
 	if (const int ReturnCode = LSuperClass::Initialize(nArgs, ppArgs))
 		return ReturnCode;
 
-	if (GetScreenColumns() == 0 || GetScreenRows() == 0)
-	{
-		FLog::Error("No proper text console detected");
-		return 1;
-	}
-
 	const bool bParseSuccessful = m_CommandLine.Parse(nArgs, ppArgs, g_aSwitchDecls);
 	const bool bLoadStarred = m_CommandLine.GetSwitch(SWITCH_LOAD_STARRED);
 	const bool bLoadPlaylist = m_CommandLine.GetSwitch(SWITCH_LOAD_PLAYLIST);
@@ -920,8 +914,6 @@ int AMoudlePlayerApp::RunRegressionTests()
 	FArray<LTestChannel> Channels;
 	FString Log;
 	int nFailed = 0;
-
-	ClearScreen();
 
 	for (int i = 0; i < m_Playlist.GetNum(); i++)
 	{
