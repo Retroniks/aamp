@@ -287,11 +287,7 @@ void FModuleVoice::Mix(const FAudioMixInfo& MixInfo, float32 OuterVolume)
 		return;
 	}
 
-	if (m_SampleRate > 0)
-	{
-		m_Speed = int32(m_SampleRate * MixInfo.m_SampleRateRcpI64 >> F_AUDIO_MIXER_SAMPLE_RATE_RCP_BITS);
-		m_SampleRate = 0;
-	}
+	m_Speed = int32(m_SampleRate * MixInfo.m_SampleRateRcpI64 >> F_AUDIO_MIXER_SAMPLE_RATE_RCP_BITS);
 
 	if (m_bMute)
 		OuterVolume = 0.0f;

@@ -24,6 +24,8 @@ public:
 		FLAG_LINEAR_FREQUENCY_TABLE			= F_BIT(0),	// Linear period scale, if not set Amiga scale is assumed
 		FLAG_NO_PANNING_RESET				= F_BIT(1),	// Used when playing .MOD with Fast Tracker II emulation
 
+		MAX_PERIOD							= 32000,	// MAX_FRQ in FT2
+
 		VOLCOL_VOLUME_SLIDE_DOWN			= 0x6,
 		VOLCOL_VOLUME_SLIDE_UP				= 0x7,
 		VOLCOL_FINE_VOLUME_SLIDE_DOWN		= 0x8,
@@ -815,10 +817,23 @@ public:
 	{
 		const int Period = ComputeFinalPeriod();
 
+		if (Period == 0)
+			return 0;
+
 		if (m_pSong->HasFormatFlag(FLAG_LINEAR_FREQUENCY_TABLE))
-			return FModuleUtil::ms_aXMLinearFreqTable[Period % 768] >> (Period / 768 & 31);
+		{
+			// FT2 computes the frequency from 9216 - Period in 16 bits, so periods above 9216 wrap around
+			const uint16 InvPeriod = uint16(12*192*4 - Period);
+			const int Octave = (14 - InvPeriod / 768) & 31;
+			const int Fraction = InvPeriod % 768;
+			const int Frequency = Fraction ? FModuleUtil::ms_aXMLinearFreqTable[768 - Fraction] << 3 : FModuleUtil::ms_aXMLinearFreqTable[0] << 2;
+
+			return Frequency >> Octave;
+		}
 		else
+		{
 			return 8363*1712 / Period;
+		}
 	}
 
 	// ----------------------------------------------------------------
@@ -830,7 +845,14 @@ public:
 		const bool bGlissando = m_GlissandoControl && IsTonePortamento() && m_TonePortaPeriod != m_TonePortaPeriodTarget;
 		const int Period = bGlissando ? m_GlissandoPeriod : GetPeriod();
 
-		return FMax(1, Period + GetPeriodAdd() + GetPeriodAdd2());
+		const uint16 FinalPeriod = uint16(Period + GetPeriodAdd() + GetPeriodAdd2());
+
+		// FT2 zeroes out-of-range period when auto vibrato is active
+		const FModuleInstrument* pInstrument = GetActiveInstrument();
+		if (pInstrument != nullptr && pInstrument->m_Vibrato.m_Depth > 0 && FinalPeriod >= MAX_PERIOD)
+			return 0;
+
+		return FinalPeriod;
 	}
 
 	// ----------------------------------------------------------------
@@ -934,7 +956,10 @@ public:
 	void RaisePeriod(int Delta)
 	{
 		F_ASSERT(Delta >= 0);
-		SetPeriod(GetPeriod() + Delta);
+
+		// FT2 clamps as int16, so periods of 32768 and above are not clamped
+		const uint16 NewPeriod = uint16(GetPeriod() + Delta);
+		SetPeriod(int16(NewPeriod) > MAX_PERIOD - 1 ? MAX_PERIOD - 1 : NewPeriod);
 	}
 
 	// ----------------------------------------------------------------
@@ -944,7 +969,10 @@ public:
 	void LowerPeriod(int Delta)
 	{
 		F_ASSERT(Delta >= 0);
-		SetPeriod(FMax(1, GetPeriod() - Delta));
+
+		// FT2 clamps as int16, so periods of 32768 and above are clamped to 1
+		const uint16 NewPeriod = uint16(GetPeriod() - Delta);
+		SetPeriod(int16(NewPeriod) < 1 ? 1 : NewPeriod);
 	}
 
 	// ----------------------------------------------------------------
