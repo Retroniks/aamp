@@ -10,6 +10,8 @@
 #include "mod_audioplayer.h"
 #include "mod_voice.h"
 
+F_ASSERT_STATIC(std::is_trivially_destructible_v<FModuleVisFrame>);
+
 // ----------------------------------------------------------------
 // Function:	FModuleAudioPlayer
 // Description:	N/A

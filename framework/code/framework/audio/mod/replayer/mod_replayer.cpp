@@ -11,6 +11,8 @@
 #include "mod_channel_st3.h"
 #include "mod_channel_ft2.h"
 
+F_ASSERT_STATIC(std::is_trivially_destructible_v<FModuleState>);
+
 // ----------------------------------------------------------------
 // Function:	FModuleEvent
 // Description:	N/A
