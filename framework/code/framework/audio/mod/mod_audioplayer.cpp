@@ -96,8 +96,7 @@ void FModuleAudioPlayer::DumbSeek(float32 TargetPosition)
 		while (m_bPlaying)
 		{
 			const FModuleState& State = m_Frame.m_State;
-			const FModulePattern& Pattern = pSong->GetPattern(State.GetPattern());
-			const float Position = (float32(State.GetOrder()) + float32(State.GetRow()) / float32(Pattern.GetNumRows())) / float32(pSong->GetNumOrders());
+			const float32 Position = State.GetNormalizedPosition();
 
 			if (bFirstIteration)
 			{

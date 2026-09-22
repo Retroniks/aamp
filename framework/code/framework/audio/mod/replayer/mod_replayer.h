@@ -80,6 +80,8 @@ public:
 	int GetGlobalVolume() const { return m_GlobalVolume; }
 	int GetFlags() const { return m_Flags; }
 
+	float32 GetNormalizedPosition() const;
+
 	bool IsPatternDelay() const { return m_PatternDelay > 0; }
 	bool CheckResetPattern() { return FExchange(m_bResetPattern, false); }
 

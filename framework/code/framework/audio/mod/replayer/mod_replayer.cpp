@@ -121,6 +121,23 @@ void FModuleState::StepTick()
 }
 
 // ----------------------------------------------------------------
+// Function:	GetNormalizedPosition
+// Description:	N/A
+// ----------------------------------------------------------------
+float32 FModuleState::GetNormalizedPosition() const
+{
+	const FModulePattern& Pattern = m_pSong->GetPattern(m_iPattern);
+	const int nOrders = m_pSong->GetNumOrders();
+	const int nRows = Pattern.GetNumRows();
+	const int Row = FMin(m_Row, nRows);
+
+	if (F_VERIFY(nOrders > 0) && F_VERIFY(nRows > 0))
+		return float32(m_iOrder * nRows + Row) / float32(nRows * nOrders);
+	else
+		return 0.0f;
+}
+
+// ----------------------------------------------------------------
 // Function:	SetOrder
 // Description:	N/A
 // ----------------------------------------------------------------
