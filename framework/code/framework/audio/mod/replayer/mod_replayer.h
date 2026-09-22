@@ -150,6 +150,8 @@ public:
 	int GetTempo() const { return m_State.m_Tempo; }
 	// Returns a pointer to the song
 	const FModuleSong* GetSong() const { return m_pSong; }
+	// Returns the current replay state
+	const FModuleState& GetState() const { return m_State; }
 
 private:
 	// Allocate module channels

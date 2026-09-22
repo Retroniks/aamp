@@ -49,11 +49,14 @@ bool FModuleAudioPlayer::Play(const FModuleSong* pModule)
 	m_VoiceGroup = m_pSubmix->CreateVoices<FModuleVoice>(pModule->GetNumChannels() * 2);
 	m_VoiceGroup->SetVolumeDB(m_VolumeDB);
 
+	// Reset states
+	m_Frame.m_State = m_Replayer.GetState();
+	m_CurrentVisFrame.m_State = m_Frame.m_State;
+	m_bPlaying = true;
+
 	// Enable background callback
 	m_pSubmix->SetMusicCallback(this);
 	m_pSubmix->SetEnabled(true);
-
-	m_bPlaying = true;
 
 	return true;
 }
@@ -66,10 +69,13 @@ void FModuleAudioPlayer::Stop()
 {
 	m_pSubmix->SetMusicCallback(nullptr);
 
-	m_Frame = FModuleFrame();
+	m_bPlaying = false;
 	m_ChannelInfos.Clear();
 	m_VoiceGroup.Reset();
-	m_bPlaying = false;
+	m_Frame = {};
+
+	F_CRITICAL_SECTION_SCOPE(m_MutexVisFrames);
+	FMemory::Zero(m_CurrentVisFrame);
 }
 
 // ----------------------------------------------------------------
@@ -130,15 +136,15 @@ void FModuleAudioPlayer::DumbSeek(float32 TargetPosition)
 // ----------------------------------------------------------------
 bool FModuleAudioPlayer::UpdateVisualization(uint64 SampleClock, FModuleVisFrame& rFrame)
 {
+	F_CRITICAL_SECTION_SCOPE(m_MutexVisFrames);
+
 	FModuleVisFrame* pNextFrame;
 
 	// Consume frames from ring buffer
-	m_MutexVisFrames.Lock();
 	while ((pNextFrame = m_VisFrames.Peek()) && pNextFrame->m_SampleClock <= SampleClock)
 	{
 		m_VisFrames.Pop(m_CurrentVisFrame);
 	}
-	m_MutexVisFrames.Unlock();
 
 	rFrame = m_CurrentVisFrame;
 	return m_CurrentVisFrame.m_bValid;
