@@ -121,8 +121,11 @@ void FModuleAudioPlayer::DumbSeek(float32 TargetPosition)
 			RenderFrame(0, true);
 		}
 
-		for (int i = m_VoiceGroup->GetNumVoices(); i--;)
-			m_VoiceGroup->GetVoice(i).Stop();
+		if (m_VoiceGroup != nullptr)
+		{
+			for (int i = m_VoiceGroup->GetNumVoices(); i--;)
+				m_VoiceGroup->GetVoice(i).Stop();
+		}
 
 		// Restore looping and and start callback
 		m_Replayer.SetLoopMode(LoopMode);
