@@ -92,8 +92,8 @@ private:
 
 	int m_Tick;							// Tick counter from 0 to m_Speed - 1
 	int m_LastTick;						// Tick during last RenderFrame()
-	int m_Row;							// Row counter
-	int m_LastRow;						// Row during last RenderFrame()
+	int m_Row;							// Next row to process, equals number of rows at pattern end
+	int m_LastRow;						// Last processed row in RenderFrame(), i.e. the row currently playing
 	int m_iOrder;						// Current order number
 	int m_iPattern;						// Current pattern number
 
@@ -104,7 +104,7 @@ private:
 	int m_PatternBreakRow;				// TBA
 	int m_PatternBreakOrder;			// TBA
 	int m_PatternRepeatPos;				// TBA
-	int m_FT2_LastPatternRepeatPos;		// FT2 specific
+	int m_LastPatternRepeatPos_FT2;		// FT2 specific
 	bool m_bPatternBreak;				// Used both for break and jump
 
 	bool m_bResetPattern;				// Reset pattern on next row
@@ -166,9 +166,9 @@ private:
 	bool SetNextOrder();
 
 private:
+	FModuleSong const* m_pSong;			// Current module
 	FModuleState m_State;				// Current state
 	FArray<FModuleChannel*> m_Channels;	// All channels
-	const FModuleSong* m_pSong;			// Current module
 	int m_CachedNoteIndex;				// Used by FModulePattern::GetNote
 	bool m_bEndOfSong;					// True if end of song has been reached
 };

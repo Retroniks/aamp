@@ -87,7 +87,7 @@ void FModuleAudioPlayer::DumbSeek(float32 TargetPosition)
 
 		const FModuleLoopMode LoopMode = m_Replayer.GetLoopMode();
 		const FModuleSong* pSong = m_Replayer.GetSong();
-		const float SmallNumber = 0.001f;
+		const float32 SmallNumber = 0.001f;
 		bool bFirstIteration = true;
 
 		// Disable looping
@@ -109,7 +109,9 @@ void FModuleAudioPlayer::DumbSeek(float32 TargetPosition)
 				bFirstIteration = false;
 			}
 			else if (Position >= TargetPosition - SmallNumber)
+			{
 				break;
+			}
 
 			RenderFrame(0, true);
 		}

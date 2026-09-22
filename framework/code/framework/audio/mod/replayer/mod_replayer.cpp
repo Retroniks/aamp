@@ -57,7 +57,7 @@ void FModuleState::ResetSong(const FModuleSong* pSong)
 	m_PatternBreakRow = 0;
 	m_PatternBreakOrder = -1;
 	m_PatternRepeatPos = -1;
-	m_FT2_LastPatternRepeatPos = 0;
+	m_LastPatternRepeatPos_FT2 = 0;
 	m_bPatternBreak = false;
 
 	m_bResetPattern = true;
@@ -90,7 +90,7 @@ void FModuleState::ResetRow()
 	if (m_PatternRepeatPos >= 0)
 	{
 		m_Row = m_PatternRepeatPos;
-		m_FT2_LastPatternRepeatPos = m_PatternRepeatPos;
+		m_LastPatternRepeatPos_FT2 = m_PatternRepeatPos;
 	}
 
 	m_bPatternBreak = false;
@@ -159,8 +159,8 @@ bool FModuleState::SetNextOrder()
 	// FT2: Starting row is affected by the last pattern repeat
 	if (m_pSong->IsTracker(FModuleSong::TRACKER_FT2))
 	{
-		StartingRow = m_FT2_LastPatternRepeatPos;
-		m_FT2_LastPatternRepeatPos = 0;
+		StartingRow = m_LastPatternRepeatPos_FT2;
+		m_LastPatternRepeatPos_FT2 = 0;
 	}
 
 	const bool bLastOrder = m_iOrder == m_pSong->GetNumOrders() - 1;
