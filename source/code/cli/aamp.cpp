@@ -1050,6 +1050,12 @@ int AMoudlePlayerApp::RunRegressionTests()
 
 		SetCursorColor(FAnsiColor::DWHITE);
 		FLog::Print("] %s (%s)\n", Filename.GetFilename().GetPtr(), Info.m_Name.GetPtr());
+
+		if (FSystem::IsBreakRequested())
+		{
+			FLog::Print("Interrupted\n");
+			return 1;
+		}
 	}
 
 	if (nFailed > 0)
@@ -1131,6 +1137,12 @@ int AMoudlePlayerApp::RunLoadTests()
 				printf("\rRunning load test: %i%%", Progress);
 				LastProgress = Progress;
 			}
+		}
+
+		if (FSystem::IsBreakRequested())
+		{
+			FLog::Print("Interrupted\n");
+			return 1;
 		}
 	}
 
