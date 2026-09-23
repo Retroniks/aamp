@@ -99,8 +99,6 @@ public:
 		m_ExtraFinePortaUpSpeed = 0;
 		m_ExtraFinePortaDownSpeed = 0;
 		m_GlissandoControl = 0;
-		m_GlissandoPeriod = 0;
-		m_GlissandoCachedNote = 0;
 		m_VibratoPosition = 32;
 		m_VibratoControl = 0;
 		m_VibratoSpeed = 0;
@@ -234,7 +232,6 @@ public:
 				RetrigVoice();
 
 				m_TrigPeriod = int16(NotePeriod);
-				m_GlissandoCachedNote = uint8(AbsoluteNoteNumber);
 			}
 
 			return NotePeriod;
@@ -921,10 +918,7 @@ public:
 	// ----------------------------------------------------------------
 	int ComputeFinalPeriod() const
 	{
-		const bool bGlissando = m_GlissandoControl && IsTonePortamento() && m_TonePortaDirection != 0 && GetPeriod() != m_TonePortaPeriodTarget;
-		const int Period = bGlissando ? m_GlissandoPeriod : GetPeriod();
-
-		const uint16 FinalPeriod = uint16(Period + GetPeriodAdd() + GetPeriodAdd2());
+		const uint16 FinalPeriod = uint16(GetPeriod() + GetPeriodAdd() + GetPeriodAdd2());
 
 		// FT2 zeroes out-of-range period when auto vibrato is active
 		const FModuleInstrument* pInstrument = GetActiveInstrument();
@@ -1239,8 +1233,6 @@ public:
 
 		if (Speed)
 			m_TonePortaSpeed = int16(Speed) << 2;
-
-		UpdateGlissando();
 	}
 
 	// ----------------------------------------------------------------
@@ -1272,42 +1264,8 @@ public:
 			SetPeriod(NewPeriod >= m_TonePortaPeriodTarget ? m_TonePortaPeriodTarget : NewPeriod);
 		}
 
-		UpdateGlissando();
-	}
-
-	// ----------------------------------------------------------------
-	// Function:	UpdateGlissando
-	// Description:	N/A
-	// ----------------------------------------------------------------
-	void UpdateGlissando()
-	{
-		if (m_GlissandoControl)
-		{
-			const int Period = GetPeriod();
-
-			// This can be a costly operation. Finds the note with the period closest to the current period.
-			// Since glissando is literally never used I don't want to spend time on optimizing this.
-			while (true)
-			{
-				const int NotePeriodHigh = ComputeNotePeriod(m_GlissandoCachedNote, m_LastFineTune);
-				const int NotePeriodLow = ComputeNotePeriod(m_GlissandoCachedNote + 1, m_LastFineTune);
-
-				if (Period >= NotePeriodLow && Period <= NotePeriodHigh)
-				{
-					// Pick the nearest of the two
-					const int GlissandoPeriod = (Period - NotePeriodLow < NotePeriodHigh - Period) ? NotePeriodLow : NotePeriodHigh;
-					if (m_GlissandoPeriod != GlissandoPeriod)
-					{
-						m_GlissandoPeriod = int16(GlissandoPeriod);
-						FlagMixerChange(F_MOD_MIXERCHANGE_PERIOD);
-					}
-					break;
-				}
-
-				// Try the next note
-				m_GlissandoCachedNote += Period < NotePeriodHigh ? 1 : -1;
-			}
-		}
+		// FT2 replaces the output period on every slide tick and glissando snaps it to a note. It stays until another effect replaces it
+		SetPeriodAdd(m_GlissandoControl ? ComputeArpeggioPeriod(GetPeriod(), 0) - GetPeriod() : 0);
 	}
 
 	// ----------------------------------------------------------------
@@ -1803,13 +1761,11 @@ private:
 	int16 m_PortaDownSpeed;
 	int16 m_TonePortaSpeed;
 	int16 m_TonePortaPeriodTarget;
-	int16 m_GlissandoPeriod;
 	uint8 m_FinePortaUpSpeed;
 	uint8 m_FinePortaDownSpeed;
 	uint8 m_ExtraFinePortaUpSpeed;
 	uint8 m_ExtraFinePortaDownSpeed;
 	uint8 m_GlissandoControl;
-	uint8 m_GlissandoCachedNote;
 	uint8 m_VibratoPosition;
 	uint8 m_VibratoControl;
 	uint8 m_VibratoSpeed;
