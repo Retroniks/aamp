@@ -356,8 +356,12 @@ public:
 					break;
 
 				case EFFECT_PATTERN_BREAK:
-					pState->SetPatternBreak(EffectParamX * 10 + EffectParamY);
+				{
+					// FT2 goes to row 0 when the break row is above 63
+					const int Row = EffectParamX * 10 + EffectParamY;
+					pState->SetPatternBreak(Row <= 63 ? Row : 0);
 					break;
+				}
 
 				case EFFECT_E_COMMANDS:
 					switch (EffectParamX)
