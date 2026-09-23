@@ -1579,7 +1579,28 @@ public:
 		if (Rate)
 			m_MultiRetrigRate = Rate;
 
-		UpdateMultiRetrig();
+		// FT2 only counts tick 0 when its tick 0 volume column effect leaves the volume column byte at zero
+		const uint8 VolumeColumn = m_Note.m_VolumeColumn;
+		bool bCountTick = false;
+		switch (VolumeColumn >> 4)
+		{
+			// Empty or set volume
+			case 0x0:
+			case 0x1:
+			case VOLCOL_SET_VIBRATO_SPEED:
+			case VOLCOL_SET_PANNING_POSITION:
+				bCountTick = (VolumeColumn & 0xF) == 0;
+				break;
+
+			// The volume column byte becomes the new volume
+			case VOLCOL_FINE_VOLUME_SLIDE_DOWN:
+			case VOLCOL_FINE_VOLUME_SLIDE_UP:
+				bCountTick = GetVolume() == 0;
+				break;
+		}
+
+		if (bCountTick)
+			UpdateMultiRetrig();
 	}
 
 	// ----------------------------------------------------------------
@@ -1620,7 +1641,7 @@ public:
 						NewVolume -= 16;
 						break;
 					case 6:
-						NewVolume = NewVolume * 2 / 3;
+						NewVolume = (NewVolume >> 1) + (NewVolume >> 3) + (NewVolume >> 4);
 						break;
 					case 7:
 						NewVolume >>= 1;
@@ -1650,6 +1671,13 @@ public:
 
 				SetVolume(NewVolume);
 			}
+
+			// FT2 applies the set volume or set panning of the volume column again
+			const uint8 VolumeColumn = m_Note.m_VolumeColumn;
+			if (VolumeColumn >= 0x10 && VolumeColumn <= 0x50)
+				SetVolume(VolumeColumn - 0x10);
+			else if (VolumeColumn >> 4 == VOLCOL_SET_PANNING_POSITION)
+				SetPanning((VolumeColumn & 0xF) << 4);
 		}
 	}
 
