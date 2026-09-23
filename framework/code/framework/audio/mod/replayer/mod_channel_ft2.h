@@ -321,10 +321,6 @@ public:
 					InitTonePorta(NotePeriod, EffectParam);
 					break;
 
-				case EFFECT_VIBRATO:
-					InitVibrato(pState, EffectParamX, EffectParamY);
-					break;
-
 				case EFFECT_VOLSLIDE_TONE_PORTA:
 					InitTonePorta(NotePeriod, 0);
 					// fall through
@@ -556,6 +552,8 @@ public:
 					break;
 
 				case EFFECT_VIBRATO:
+					// FT2 sets vibrato parameters on every tick after the volume column vibrato
+					InitVibrato(pState, EffectParamX, EffectParamY);
 					UpdateVibrato();
 					break;
 
@@ -1359,21 +1357,28 @@ public:
 	// ----------------------------------------------------------------
 	void UpdateVibrato()
 	{
+		// FT2 scales the magnitude of the wave and applies the sign afterwards
+		const bool bNegative = m_VibratoPosition < 32;
+		int Vibrato;
 		switch (m_VibratoControl & 3)
 		{
 			case 0: // Sine
-				SetPeriodAdd(m_VibratoDepth * -FModuleUtil::ms_aSinVibratoTable[m_VibratoPosition] >> 5);
+				Vibrato = FModuleUtil::ms_aSinVibratoTable[m_VibratoPosition & 31];
 				break;
 
 			case 1: // Ramp down
-				SetPeriodAdd(m_VibratoDepth * (m_VibratoPosition - 32) >> 2);
+				Vibrato = (m_VibratoPosition & 31) << 3;
+				if (bNegative)
+					Vibrato = 255 - Vibrato;
 				break;
 
-			case 2: // Square
-			case 3:
-				SetPeriodAdd(m_VibratoDepth * (m_VibratoPosition < 32 ? -8 : 8));
+			default: // Square
+				Vibrato = 255;
 				break;
 		}
+
+		Vibrato = Vibrato * m_VibratoDepth >> 5;
+		SetPeriodAdd(bNegative ? -Vibrato : Vibrato);
 
 		m_VibratoPosition = (m_VibratoPosition + m_VibratoSpeed) & 63;
 	}
