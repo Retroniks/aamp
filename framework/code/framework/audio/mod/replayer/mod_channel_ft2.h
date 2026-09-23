@@ -619,10 +619,16 @@ public:
 					switch (EffectParamX)
 					{
 						case EFFECT_E_RETRIG:
-							if (m_TrigPeriod != -1 && EffectParamY && Tick % EffectParamY == 0)
+							if (EffectParamY && Tick % EffectParamY == 0)
 							{
-								SetPeriod(m_TrigPeriod);
-								RetrigVoice();
+								if (m_TrigPeriod != -1)
+								{
+									SetPeriod(m_TrigPeriod);
+									RetrigVoice();
+								}
+
+								// FT2 also retriggers envelopes, auto vibrato and effect waveforms
+								RetrigEnvelopeVibrato();
 							}
 							break;
 
