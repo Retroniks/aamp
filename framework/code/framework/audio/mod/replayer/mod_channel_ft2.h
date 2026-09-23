@@ -159,23 +159,23 @@ public:
 
 		int NotePeriod = 0;
 
-		// Note number
-		if (m_Note.m_NoteNumber != -1 && m_Note.m_NoteNumber != F_MOD_NOTE_KEY_OFF)
+		// Note number, FT2 ignores it on a K00 row
+		const bool bKeyOffEffect = IsKeyOffEffect();
+		if (m_Note.m_NoteNumber != -1 && m_Note.m_NoteNumber != F_MOD_NOTE_KEY_OFF && !bKeyOffEffect)
 			NotePeriod = HandleNewNote(m_Note.m_NoteNumber, IsTonePortamento());
 
 		// Handle Key Off
-		if (IsKeyOff())
+		if (IsKeyOffNote() || bKeyOffEffect)
 		{
-			if (GetActiveInstrument() && !GetActiveInstrument()->HasVolumeEnvelope())
-				SetVolume(0);
+			KeyOff();
 
 			if (m_Note.m_iInstrument != -1)
 				RetrigVolume();
-
-			m_bKeyOff = true;
 		}
 		else if (m_Note.m_iInstrument != -1)
+		{
 			ResetInstrument();
+		}
 
 		// Effects
 		InitEffects(pState, NotePeriod);
@@ -639,6 +639,12 @@ public:
 
 				case EFFECT_GLOBAL_VOLUME_SLIDE:
 					UpdateGlobalVolumeSlide(pState);
+					break;
+
+				case EFFECT_KEY_OFF:
+					// FT2 only compares the lower 5 bits and also runs this on tick 0 of rows repeated by pattern delay
+					if (Tick == (EffectParam & 31))
+						KeyOff();
 					break;
 
 				case EFFECT_PANNING_SLIDE:
@@ -1323,6 +1329,19 @@ public:
 	}
 
 	// ----------------------------------------------------------------
+	// Function:	KeyOff
+	// Description:	Release the sustain and cut the volume when there is no volume envelope
+	// ----------------------------------------------------------------
+	void KeyOff()
+	{
+		const FModuleInstrument* pInstrument = GetActiveInstrument();
+		if (pInstrument != nullptr && !pInstrument->HasVolumeEnvelope())
+			SetVolume(0);
+
+		m_bKeyOff = true;
+	}
+
+	// ----------------------------------------------------------------
 	// Function:	DoNoteDelay
 	// Description:	Trigger the delayed note on its tick
 	// ----------------------------------------------------------------
@@ -1332,10 +1351,9 @@ public:
 			return;
 
 		// FT2 triggers the note without effects or tone portamento and uses the last note when there is none
-		if (IsKeyOff())
+		if (IsKeyOffNote())
 		{
-			if (GetActiveInstrument() && !GetActiveInstrument()->HasVolumeEnvelope())
-				SetVolume(0);
+			KeyOff();
 		}
 		else if (m_Note.m_NoteNumber != -1 || m_LastNoteNumber != -1)
 		{
@@ -1686,12 +1704,21 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Function:	IsKeyOff
+	// Function:	IsKeyOffNote
 	// Description:	N/A
 	// ----------------------------------------------------------------
-	bool IsKeyOff() const
+	bool IsKeyOffNote() const
 	{
-		return m_Note.m_NoteNumber == F_MOD_NOTE_KEY_OFF || m_Note.m_Effect == EFFECT_KEY_OFF;
+		return m_Note.m_NoteNumber == F_MOD_NOTE_KEY_OFF;
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	IsKeyOffEffect
+	// Description:	K00 on tick 0, which FT2 ignores with volume column tone portamento
+	// ----------------------------------------------------------------
+	bool IsKeyOffEffect() const
+	{
+		return m_Note.m_Effect == EFFECT_KEY_OFF && m_Note.m_EffectParam == 0 && !IsTonePortamento();
 	}
 
 private:
