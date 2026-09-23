@@ -1492,21 +1492,28 @@ public:
 	// ----------------------------------------------------------------
 	void UpdateTremolo()
 	{
+		// FT2 scales the magnitude of the wave and applies the sign afterwards
+		int Tremolo;
 		switch (m_TremoloControl & 3)
 		{
 			case 0: // Sine
-				SetVolumeAdd(m_TremoloDepth * -FModuleUtil::ms_aSinVibratoTable[m_TremoloPosition] >> 6);
+				Tremolo = FModuleUtil::ms_aSinVibratoTable[m_TremoloPosition & 31];
 				break;
 
 			case 1: // Ramp down
-				SetVolumeAdd(m_TremoloDepth * (m_TremoloPosition - 32) >> 3);
+				// FT2 flips the ramp from the vibrato position instead of the tremolo position
+				Tremolo = (m_TremoloPosition & 31) << 3;
+				if (m_VibratoPosition < 32)
+					Tremolo = 255 - Tremolo;
 				break;
 
-			case 2: // Square
-			case 3:
-				SetVolumeAdd(m_TremoloDepth * (m_TremoloPosition < 32 ? -4 : 4));
+			default: // Square
+				Tremolo = 255;
 				break;
 		}
+
+		Tremolo = Tremolo * m_TremoloDepth >> 6;
+		SetVolumeAdd(m_TremoloPosition < 32 ? -Tremolo : Tremolo);
 
 		m_TremoloPosition = (m_TremoloPosition + m_TremoloSpeed) & 63;
 	}
