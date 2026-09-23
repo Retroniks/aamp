@@ -116,7 +116,8 @@ public:
 		m_TremorOn = 1;
 		m_TremorOff = 1;
 		m_VolumeSlideSpeed = 0;
-		m_FineVolumeSlideSpeed = 0;
+		m_FineVolumeSlideUpSpeed = 0;
+		m_FineVolumeSlideDownSpeed = 0;
 		m_GlobalVolumeSlideSpeed = 0;
 		m_PanSlideSpeed = 0;
 		m_LastFineTune = 0;
@@ -395,12 +396,18 @@ public:
 
 						case EFFECT_E_FINE_VOLSLIDE_UP:
 							SetVolumeAdd(0);
-							DoFineVolumeSlide(EffectParamY);
+							if (EffectParamY)
+								m_FineVolumeSlideUpSpeed = EffectParamY;
+
+							DoFineVolumeSlide(m_FineVolumeSlideUpSpeed);
 							break;
 
 						case EFFECT_E_FINE_VOLSLIDE_DOWN:
 							SetVolumeAdd(0);
-							DoFineVolumeSlide(-EffectParamY);
+							if (EffectParamY)
+								m_FineVolumeSlideDownSpeed = EffectParamY;
+
+							DoFineVolumeSlide(-m_FineVolumeSlideDownSpeed);
 							break;
 
 						case EFFECT_E_NOTE_CUT:
@@ -1407,10 +1414,7 @@ public:
 	// ----------------------------------------------------------------
 	void DoFineVolumeSlide(int8 Speed)
 	{
-		if (Speed)
-			m_FineVolumeSlideSpeed = Speed;
-
-		SetVolume( GetVolume() + m_FineVolumeSlideSpeed );
+		SetVolume(GetVolume() + Speed);
 	}
 
 	// ----------------------------------------------------------------
@@ -1815,7 +1819,8 @@ private:
 	uint8 m_TremorOff;
 	int8 m_TonePortaDirection;			// 1 raises the period, -1 lowers it and 0 stops tone portamento
 	int8 m_VolumeSlideSpeed;
-	int8 m_FineVolumeSlideSpeed;
+	uint8 m_FineVolumeSlideUpSpeed;
+	uint8 m_FineVolumeSlideDownSpeed;
 	int8 m_GlobalVolumeSlideSpeed;
 	int8 m_PanSlideSpeed;
 	int8 m_LastFineTune;
