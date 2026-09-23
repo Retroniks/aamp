@@ -120,6 +120,9 @@ public:
 		m_GlobalVolumeSlideSpeed = 0;
 		m_PanSlideSpeed = 0;
 		m_LastFineTune = 0;
+		m_InstVibPosition = 0;
+		m_InstVibAmp = 0;
+		m_InstVibSweep = 0;
 
 		ResetInstrument();
 	}
@@ -630,10 +633,8 @@ public:
 			return;
 
 		// Vibrato
-		if (pInstrument->m_Vibrato.m_Rate && pInstrument->m_Vibrato.m_Depth)
-		{
+		if (pInstrument->m_Vibrato.m_Depth > 0)
 			ProcessInstrumentVibrato();
-		}
 		else
 			SetPeriodAdd2(0);
 
@@ -665,49 +666,47 @@ public:
 	{
 		const FModuleInstrument* pInstrument = GetActiveInstrument();
 		const int VibDepth = pInstrument->m_Vibrato.m_Depth;
-		const int VibSweep = pInstrument->m_Vibrato.m_Sweep;
-		const int VibRate  = pInstrument->m_Vibrato.m_Rate;
 
-		int Depth = 0;
+		// Sweep the amplitude up to the depth while the key is held
+		// FT2 uses the sweep step alone as amplitude after key off
+		uint16 Amplitude = m_InstVibAmp;
+		if (m_InstVibSweep > 0)
+		{
+			Amplitude = m_InstVibSweep;
+			if (!m_bKeyOff)
+			{
+				Amplitude = uint16(Amplitude + m_InstVibAmp);
+				if ((Amplitude >> 8) > VibDepth)
+				{
+					Amplitude = uint16(VibDepth << 8);
+					m_InstVibSweep = 0;
+				}
 
+				m_InstVibAmp = Amplitude;
+			}
+		}
+
+		// FT2 advances the position before reading the wave
+		m_InstVibPosition = uint8(m_InstVibPosition + pInstrument->m_Vibrato.m_Rate);
+
+		int Vibrato;
 		switch (pInstrument->m_Vibrato.m_Type)
 		{
-				// Sine
-			case 0:
-				Depth = FModuleUtil::ms_aXMInstSinVibratoTable[m_InstVibPosition];
+			case 1: // Square
+				Vibrato = m_InstVibPosition > 127 ? 64 : -64;
 				break;
-
-				// Square
-			case 1:
-				Depth = m_InstVibPosition < 128 ? 64 : -64;
+			case 2: // Ramp up
+				Vibrato = (((m_InstVibPosition >> 1) + 64) & 127) - 64;
 				break;
-
-				//
-			case 2:
-				Depth = (128 - ((m_InstVibPosition + 128) & 0xFF)) >> 1;
+			case 3: // Ramp down
+				Vibrato = ((-(m_InstVibPosition >> 1) + 64) & 127) - 64;
 				break;
-
-				//
-			case 3:
-				Depth = (128 - (((256 - m_InstVibPosition) + 128) & 0xFF)) >> 1;
+			default: // Sine
+				Vibrato = -FModuleUtil::ms_aXMInstSinVibratoTable[m_InstVibPosition];
 				break;
 		}
 
-		Depth *= VibDepth;
-
-		// Sweep
-		if (VibSweep)
-		{
-			Depth = Depth * m_InstVibSweepPosition / VibSweep;
-
-			if (m_InstVibSweepPosition < VibSweep)
-				m_InstVibSweepPosition++;
-		}
-
-		// Position
-		m_InstVibPosition = (m_InstVibPosition + VibRate) & 0xFF;
-
-		SetPeriodAdd2(-Depth >> 6);
+		SetPeriodAdd2(int16(Vibrato << 2) * int16(Amplitude) >> 16);
 	}
 
 	// ----------------------------------------------------------------
@@ -956,12 +955,30 @@ public:
 		// Instrument
 		m_InstVolEnvelopePosition = 0;
 		m_InstPanEnvelopePosition = 0;
-		m_InstVibPosition = 0;
-		m_InstVibSweepPosition = 0;
 		m_FadeOutVolume = 0x8000;
 		m_EnvelopeVolume = 64;
 		m_EnvelopePanning = 32;
 		m_bKeyOff = false;
+
+		// FT2 only retriggers the auto vibrato when the instrument has one
+		const FModuleInstrument* pInstrument = GetActiveInstrument();
+		if (pInstrument != nullptr && pInstrument->m_Vibrato.m_Depth > 0)
+		{
+			const int VibDepth = pInstrument->m_Vibrato.m_Depth;
+			const int VibSweep = pInstrument->m_Vibrato.m_Sweep;
+
+			m_InstVibPosition = 0;
+			if (VibSweep > 0)
+			{
+				m_InstVibAmp = 0;
+				m_InstVibSweep = uint16((VibDepth << 8) / VibSweep);
+			}
+			else
+			{
+				m_InstVibAmp = uint16(VibDepth << 8);
+				m_InstVibSweep = 0;
+			}
+		}
 
 		FlagMixerChange(F_MOD_MIXERCHANGE_VOLUME);
 	}
@@ -1666,9 +1683,10 @@ private:
 	bool m_bKeyOff;
 	uint8 m_EnvelopeVolume;				// 0 - 64
 	uint8 m_EnvelopePanning;			// 0 - 64
+	uint8 m_InstVibPosition;
+	uint16 m_InstVibAmp;				// Amplitude in 8.8 fixed point
+	uint16 m_InstVibSweep;				// Amplitude step per tick while sweeping
 	uint16 m_InstVolEnvelopePosition;	// Table Position
 	uint16 m_InstPanEnvelopePosition;	// Table Position
-	uint16 m_InstVibPosition;
-	uint16 m_InstVibSweepPosition;
 	uint16 m_FadeOutVolume;				// 0x0 - 0x8000
 };
