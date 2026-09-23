@@ -185,7 +185,9 @@ static bool XM_ComputeEnvelopeTable(int nPoints, XM_EnvelopePoint pPoints[12], u
 		F_ASSERT(dx > 0);
 		F_ASSERT(x >= pPoints[iPoint0].x && x < pPoints[iPoint1].x);
 
-		pTable[x] = uint8(y0 + (y1 - y0) * (x - pPoints[iPoint0].x) / dx);
+		// FT2 steps from each point in 8.8 fixed point with the step truncated toward zero and uses the integer part
+		const int Step = (y1 - y0) * 256 / dx;
+		pTable[x] = uint8((y0 * 256 + (x - pPoints[iPoint0].x) * Step) >> 8);
 	}
 
 	return true;
