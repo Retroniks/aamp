@@ -57,7 +57,7 @@ public:
 		LEnvelope();
 		~LEnvelope();
 
-		uint8* m_pTable;
+		uint16* m_pTable;		// Value per tick in 8.8 fixed point
 		uint16 m_TableSize;
 		uint16 m_SustainPoint;
 		uint16 m_LoopStart;

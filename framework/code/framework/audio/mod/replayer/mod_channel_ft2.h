@@ -764,7 +764,7 @@ public:
 		const auto LoopEnd		= pInstrument->m_VolumeEnvelope.m_LoopEnd;
 		const auto SustainPoint	= pInstrument->m_VolumeEnvelope.m_SustainPoint;
 		const auto TableSize	= pInstrument->m_VolumeEnvelope.m_TableSize;
-		const uint8* pTable		= pInstrument->m_VolumeEnvelope.m_pTable;
+		const uint16* pTable	= pInstrument->m_VolumeEnvelope.m_pTable;
 
 		auto& rPosition 		= m_InstVolEnvelopePosition;
 
@@ -774,7 +774,7 @@ public:
 
 		// Update volume
 		F_ASSERT(rPosition < TableSize);
-		const uint8 EnvelopeVolume = pTable[rPosition];
+		const uint8 EnvelopeVolume = uint8(pTable[rPosition] >> 8);
 		if (m_EnvelopeVolume != EnvelopeVolume)
 		{
 			m_EnvelopeVolume = EnvelopeVolume;
@@ -806,7 +806,7 @@ public:
 		const auto LoopEnd		= pInstrument->m_PanningEnvelope.m_LoopEnd;
 		const auto SustainPoint	= pInstrument->m_PanningEnvelope.m_SustainPoint;
 		const auto TableSize	= pInstrument->m_PanningEnvelope.m_TableSize;
-		const uint8* pTable		= pInstrument->m_PanningEnvelope.m_pTable;
+		const uint16* pTable	= pInstrument->m_PanningEnvelope.m_pTable;
 
 		auto& rPosition 		= m_InstPanEnvelopePosition;
 
@@ -816,7 +816,7 @@ public:
 
 		// Update panning
 		F_ASSERT(rPosition < TableSize);
-		const uint8 EnvelopePanning = pTable[rPosition];
+		const uint16 EnvelopePanning = pTable[rPosition];
 		if (m_EnvelopePanning != EnvelopePanning)
 		{
 			m_EnvelopePanning = EnvelopePanning;
@@ -843,7 +843,7 @@ public:
 	virtual void ComputeFinalVolume(int& rVolumeL, int& rVolumeR) const override
 	{
 		const uint64 FinalVolume = m_FadeOutVolume * m_EnvelopeVolume * FClamp(GetVolume() + GetVolumeAdd(), 0, 64) >> 15;
-		const uint FinalPanning = GetPanning() + ((m_EnvelopePanning - 32) * (128 - FMath::Abs(GetPanning() - 128)) >> 5);
+		const uint FinalPanning = GetPanning() + ((m_EnvelopePanning - (32 << 8)) * (128 - FMath::Abs(GetPanning() - 128)) >> 13);
 
 		rVolumeL = int(FinalVolume * uint64(FModuleUtil::ms_aXMPanningTable[256 - FinalPanning]) >> 16);
 		rVolumeR = int(FinalVolume * uint64(FModuleUtil::ms_aXMPanningTable[FinalPanning]) >> 16);
@@ -999,7 +999,7 @@ public:
 		m_InstPanEnvelopePosition = 0;
 		m_FadeOutVolume = 0x8000;
 		m_EnvelopeVolume = 64;
-		m_EnvelopePanning = 32;
+		m_EnvelopePanning = 32 << 8;
 		m_bKeyOff = false;
 
 		// FT2 only retriggers the auto vibrato when the instrument has one
@@ -1762,7 +1762,7 @@ private:
 	// Instrument Envelope & Vibrato
 	bool m_bKeyOff;
 	uint8 m_EnvelopeVolume;				// 0 - 64
-	uint8 m_EnvelopePanning;			// 0 - 64
+	uint16 m_EnvelopePanning;			// 0 - 64 in 8.8 fixed point
 	uint8 m_InstVibPosition;
 	uint16 m_InstVibAmp;				// Amplitude in 8.8 fixed point
 	uint16 m_InstVibSweep;				// Amplitude step per tick while sweeping

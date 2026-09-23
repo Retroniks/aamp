@@ -126,7 +126,7 @@ struct XM_Instrument
 // Function:	XM_ComputeEnvelopeTable
 // Description:	N/A
 // ----------------------------------------------------------------
-static bool XM_ComputeEnvelopeTable(int nPoints, XM_EnvelopePoint pPoints[12], uint16& rTableSize, uint8 *&pTable)
+static bool XM_ComputeEnvelopeTable(int nPoints, XM_EnvelopePoint pPoints[12], uint16& rTableSize, uint16 *&pTable)
 {
 	F_ASSERT(nPoints > 1);
 
@@ -157,7 +157,7 @@ static bool XM_ComputeEnvelopeTable(int nPoints, XM_EnvelopePoint pPoints[12], u
 
 	// Allocate table
 	rTableSize = pPoints[nPoints - 1].x + 1;
-	pTable = new uint8 [rTableSize];
+	pTable = new uint16 [rTableSize];
 
 	// Fill table with linear interpolated data
 	int iPoint0 = 0;
@@ -171,7 +171,7 @@ static bool XM_ComputeEnvelopeTable(int nPoints, XM_EnvelopePoint pPoints[12], u
 			if (++iPoint0 == nPoints - 1)
 			{
 				F_ASSERT(x == rTableSize - 1);
-				pTable[x] = (uint8)pPoints[iPoint0].y;
+				pTable[x] = uint16(pPoints[iPoint0].y << 8);
 				break;
 			}
 
@@ -185,9 +185,9 @@ static bool XM_ComputeEnvelopeTable(int nPoints, XM_EnvelopePoint pPoints[12], u
 		F_ASSERT(dx > 0);
 		F_ASSERT(x >= pPoints[iPoint0].x && x < pPoints[iPoint1].x);
 
-		// FT2 steps from each point in 8.8 fixed point with the step truncated toward zero and uses the integer part
+		// FT2 steps from each point in 8.8 fixed point with the step truncated toward zero
 		const int Step = (y1 - y0) * 256 / dx;
-		pTable[x] = uint8((y0 * 256 + (x - pPoints[iPoint0].x) * Step) >> 8);
+		pTable[x] = uint16(y0 * 256 + (x - pPoints[iPoint0].x) * Step);
 	}
 
 	return true;
