@@ -292,14 +292,6 @@ public:
 					SetPanning(VolumeColumnParam << 4);
 					break;
 
-				case VOLCOL_PANNING_SLIDE_LEFT:
-					InitPanSlide(pState, -VolumeColumnParam);
-					break;
-
-				case VOLCOL_PANNING_SLIDE_RIGHT:
-					InitPanSlide(pState, VolumeColumnParam);
-					break;
-
 				case VOLCOL_TONE_PORTA:
 					InitTonePorta(NotePeriod, VolumeColumnParam << 4);
 					break;
@@ -531,14 +523,6 @@ public:
 			case VOLCOL_VIBRATO:
 				InitVibrato(pState, 0, VolumeColumnParam);
 				break;
-
-			case VOLCOL_PANNING_SLIDE_LEFT:
-				InitPanSlide(pState, -VolumeColumnParam);
-				break;
-
-			case VOLCOL_PANNING_SLIDE_RIGHT:
-				InitPanSlide(pState, VolumeColumnParam);
-				break;
 		}
 
 		// Instrument
@@ -572,9 +556,17 @@ public:
 					UpdateVibrato();
 					break;
 
+				// FT2 has no memory for the volume column panning slides
 				case VOLCOL_PANNING_SLIDE_LEFT:
+				{
+					// FT2 bug: a parameter of 0 sets the panning to 0
+					const int Speed = VolumeColumn & 0xF;
+					SetPanning(Speed != 0 ? GetPanning() - Speed : 0);
+					break;
+				}
+
 				case VOLCOL_PANNING_SLIDE_RIGHT:
-					UpdatePanSlide();
+					SetPanning(GetPanning() + (VolumeColumn & 0xF));
 					break;
 
 				case VOLCOL_TONE_PORTA:
