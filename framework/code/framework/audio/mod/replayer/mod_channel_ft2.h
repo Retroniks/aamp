@@ -158,7 +158,7 @@ public:
 
 		// Note number
 		if (m_Note.m_NoteNumber != -1 && m_Note.m_NoteNumber != F_MOD_NOTE_KEY_OFF)
-			NotePeriod = HandleNewNote();
+			NotePeriod = HandleNewNote(m_Note.m_NoteNumber, IsTonePortamento());
 
 		// Handle Key Off
 		if (IsKeyOff())
@@ -167,7 +167,7 @@ public:
 				SetVolume(0);
 
 			if (m_Note.m_iInstrument != -1)
-				ResetInstrumentOnKeyOff();
+				RetrigVolume();
 
 			// Weird note delay behavior by FT2
 			if (pState->GetTick() > 0)
@@ -189,12 +189,11 @@ public:
 	// Function:	HandleNewNote
 	// Description:	N/A
 	// ----------------------------------------------------------------
-	int HandleNewNote()
+	int HandleNewNote(int NoteNumber, bool bTonePorta)
 	{
-		const bool bTonePorta = IsTonePortamento();
 		if (!bTonePorta)
 		{
-			if (!IsValidNote(m_iLastInstrument, m_Note.m_NoteNumber))
+			if (!IsValidNote(m_iLastInstrument, NoteNumber))
 			{
 				ClearActiveInstrumentSample();
 				StopVoice();
@@ -202,7 +201,7 @@ public:
 			}
 
 			// Update instrument and sample
-			SetActiveInstrumentSampleFromNote(m_iLastInstrument, m_Note.m_NoteNumber);
+			SetActiveInstrumentSampleFromNote(m_iLastInstrument, NoteNumber);
 
 			// Clamp envelope positions
 			// #TODO (2024-12-06): Verify that this is actually correct since it will cast -1 to uint16()
@@ -218,13 +217,13 @@ public:
 
 		if (GetActiveSample())
 		{
-			const int AbsoluteNoteNumber = int(m_Note.m_NoteNumber) + int(GetActiveSample()->m_RelativeNote);
+			const int AbsoluteNoteNumber = NoteNumber + int(GetActiveSample()->m_RelativeNote);
 			if (AbsoluteNoteNumber < 0 || AbsoluteNoteNumber > 118)
 				return 0; // Note out of range
 
 			const int NotePeriod = ComputeNotePeriod(AbsoluteNoteNumber, m_LastFineTune);
 
-			if (!IsValidNote(m_iLastInstrument, m_Note.m_NoteNumber))
+			if (!IsValidNote(m_iLastInstrument, NoteNumber))
 				return NotePeriod;
 
 			if (!bTonePorta)
@@ -241,7 +240,7 @@ public:
 			return NotePeriod;
 		}
 
-		return ComputeNotePeriod(m_Note.m_NoteNumber, m_LastFineTune);
+		return ComputeNotePeriod(NoteNumber, m_LastFineTune);
 	}
 
 	// ----------------------------------------------------------------
@@ -929,17 +928,16 @@ public:
 	// ----------------------------------------------------------------
 	void ResetInstrument()
 	{
-		// Volume and panning
-		SetVolumeAdd(0);
+		RetrigVolume();
+		RetrigEnvelopeVibrato();
+	}
 
-		if (GetActiveSample())
-		{
-			SetVolume(GetActiveSample()->m_Volume);
-
-			if (m_pSong->HasFormatFlag(FLAG_NO_PANNING_RESET) == false)
-				SetPanning(GetActiveSample()->m_Panning);
-		}
-
+	// ----------------------------------------------------------------
+	// Function:	RetrigEnvelopeVibrato
+	// Description:	Retrig effect waveforms, envelopes, fade out and auto vibrato
+	// ----------------------------------------------------------------
+	void RetrigEnvelopeVibrato()
+	{
 		// Retrig vibrato wave form
 		if (!(m_VibratoControl & 4))
 			m_VibratoPosition = 32;
@@ -984,10 +982,10 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Function:	ResetInstrumentOnKeyOff
-	// Description:	N/A
+	// Function:	RetrigVolume
+	// Description:	Reset volume and panning to the sample
 	// ----------------------------------------------------------------
-	void ResetInstrumentOnKeyOff()
+	void RetrigVolume()
 	{
 		// Volume and Pan
 		SetVolumeAdd(0);
