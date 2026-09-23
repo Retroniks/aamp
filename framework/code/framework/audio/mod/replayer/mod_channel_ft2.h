@@ -392,7 +392,8 @@ public:
 							break;
 
 						case EFFECT_E_RETRIG:
-							if (m_TrigPeriod != -1 && EffectParamY == 0)
+							// FT2 only keys off on a key-off note
+							if (m_TrigPeriod != -1 && EffectParamY == 0 && !IsKeyOffNote())
 							{
 								SetPeriod(m_TrigPeriod);
 								RetrigVoice();
