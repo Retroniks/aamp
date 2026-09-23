@@ -257,7 +257,8 @@ public:
 		const uint8 EffectParamY = EffectParam & 0xF;
 		const uint8 VolumeColumn = m_Note.m_VolumeColumn;
 
-		if (VolumeColumn >= 0x10 && VolumeColumn <= 0x50)
+		// FT2 also sets the volume for 0x51-0x5F, which SetVolume clamps to 64
+		if (VolumeColumn >= 0x10 && VolumeColumn <= 0x5F)
 			SetVolume(VolumeColumn - 0x10);
 		else if (VolumeColumn)
 		{
