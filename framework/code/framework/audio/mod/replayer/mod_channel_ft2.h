@@ -92,8 +92,8 @@ public:
 		m_PortaUpSpeed = 0;
 		m_PortaDownSpeed = 0;
 		m_TonePortaSpeed = 0;
-		m_TonePortaPeriod = 0;
 		m_TonePortaPeriodTarget = 0;
+		m_TonePortaDirection = 0;
 		m_FinePortaUpSpeed = 0;
 		m_FinePortaDownSpeed = 0;
 		m_ExtraFinePortaUpSpeed = 0;
@@ -876,7 +876,7 @@ public:
 	// ----------------------------------------------------------------
 	int ComputeFinalPeriod() const
 	{
-		const bool bGlissando = m_GlissandoControl && IsTonePortamento() && m_TonePortaPeriod != m_TonePortaPeriodTarget;
+		const bool bGlissando = m_GlissandoControl && IsTonePortamento() && m_TonePortaDirection != 0 && GetPeriod() != m_TonePortaPeriodTarget;
 		const int Period = bGlissando ? m_GlissandoPeriod : GetPeriod();
 
 		const uint16 FinalPeriod = uint16(Period + GetPeriodAdd() + GetPeriodAdd2());
@@ -1178,25 +1178,17 @@ public:
 	// ----------------------------------------------------------------
 	void InitTonePorta(int NotePeriod, int Speed)
 	{
+		// FT2 keeps the target and direction when the row has no note
 		if (NotePeriod)
 		{
-			if (NotePeriod != GetPeriod())
-			{
-				m_TonePortaPeriod = int16(GetPeriod() != 0 ? GetPeriod() : NotePeriod);
-				m_TonePortaPeriodTarget = int16(NotePeriod);
-			}
+			m_TonePortaPeriodTarget = int16(NotePeriod);
+
+			if (NotePeriod == GetPeriod())
+				m_TonePortaDirection = 0;
+			else if (NotePeriod > GetPeriod())
+				m_TonePortaDirection = 1;
 			else
-			{
-				m_TonePortaPeriod = 0;
-				m_TonePortaPeriodTarget = 0;
-			}
-		}
-		else if (m_TonePortaPeriod != GetPeriod())
-		{
-			if (m_TonePortaPeriod == m_TonePortaPeriodTarget)
-				m_TonePortaPeriod = int16(FMin(int(m_TonePortaPeriodTarget), GetPeriod()));
-			else
-				m_TonePortaPeriod = int16(FMax(int(m_TonePortaPeriodTarget), GetPeriod()));
+				m_TonePortaDirection = -1;
 		}
 
 		if (Speed)
@@ -1211,26 +1203,30 @@ public:
 	// ----------------------------------------------------------------
 	void UpdateTonePorta()
 	{
-		if (m_TonePortaPeriodTarget > 0)
+		if (m_TonePortaDirection == 0)
+			return;
+
+		// FT2 slides from the current period and raises it from then on once the target is reached
+		if (m_TonePortaDirection < 0)
 		{
-			if (m_TonePortaPeriod < m_TonePortaPeriodTarget)
+			const uint16 NewPeriod = uint16(GetPeriod() - m_TonePortaSpeed);
+			if (int16(NewPeriod) <= m_TonePortaPeriodTarget)
 			{
-				m_TonePortaPeriod += m_TonePortaSpeed;
-
-				if (m_TonePortaPeriod > m_TonePortaPeriodTarget)
-					m_TonePortaPeriod = m_TonePortaPeriodTarget;
+				m_TonePortaDirection = 1;
+				SetPeriod(m_TonePortaPeriodTarget);
 			}
-			else if (m_TonePortaPeriod > m_TonePortaPeriodTarget)
+			else
 			{
-				m_TonePortaPeriod -= m_TonePortaSpeed;
-
-				if (m_TonePortaPeriod < m_TonePortaPeriodTarget)
-					m_TonePortaPeriod = m_TonePortaPeriodTarget;
+				SetPeriod(NewPeriod);
 			}
-
-			SetPeriod(m_TonePortaPeriod);
-			UpdateGlissando();
 		}
+		else
+		{
+			const uint16 NewPeriod = uint16(GetPeriod() + m_TonePortaSpeed);
+			SetPeriod(NewPeriod >= m_TonePortaPeriodTarget ? m_TonePortaPeriodTarget : NewPeriod);
+		}
+
+		UpdateGlissando();
 	}
 
 	// ----------------------------------------------------------------
@@ -1706,7 +1702,6 @@ private:
 	int16 m_PortaUpSpeed;
 	int16 m_PortaDownSpeed;
 	int16 m_TonePortaSpeed;
-	int16 m_TonePortaPeriod;
 	int16 m_TonePortaPeriodTarget;
 	int16 m_GlissandoPeriod;
 	uint8 m_FinePortaUpSpeed;
@@ -1729,6 +1724,7 @@ private:
 	uint8 m_TremorTick;
 	uint8 m_TremorOn;
 	uint8 m_TremorOff;
+	int8 m_TonePortaDirection;			// 1 raises the period, -1 lowers it and 0 stops tone portamento
 	int8 m_VolumeSlideSpeed;
 	int8 m_FineVolumeSlideSpeed;
 	int8 m_GlobalVolumeSlideSpeed;
