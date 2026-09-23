@@ -120,6 +120,7 @@ public:
 		m_GlobalVolumeSlideSpeed = 0;
 		m_PanSlideSpeed = 0;
 		m_LastFineTune = 0;
+		m_LastNoteNumber = -1;
 		m_InstVibPosition = 0;
 		m_InstVibAmp = 0;
 		m_InstVibSweep = 0;
@@ -145,16 +146,18 @@ public:
 		m_PrevEffectParam = m_Note.m_EffectParam;
 		m_Note = Note;
 
-		// If note is delayed, nothing to do
-		// Note: Potential bug combined with m_PrevEffect
-		if (IsNoteDelay())
-			return;
-
-		int NotePeriod = 0;
-
 		// Instrument number
 		if (m_Note.m_iInstrument != -1)
 			m_iLastInstrument = m_Note.m_iInstrument;
+
+		// FT2 updates the instrument number but leaves the note to the delay tick
+		if (IsNoteDelay())
+		{
+			InitNoteDelay(pState);
+			return;
+		}
+
+		int NotePeriod = 0;
 
 		// Note number
 		if (m_Note.m_NoteNumber != -1 && m_Note.m_NoteNumber != F_MOD_NOTE_KEY_OFF)
@@ -169,14 +172,7 @@ public:
 			if (m_Note.m_iInstrument != -1)
 				RetrigVolume();
 
-			// Weird note delay behavior by FT2
-			if (pState->GetTick() > 0)
-			{
-				if (GetActiveInstrument() && !GetActiveInstrument()->HasVolumeEnvelope())
-					m_bKeyOff = true;
-			}
-			else
-				m_bKeyOff = true;
+			m_bKeyOff = true;
 		}
 		else if (m_Note.m_iInstrument != -1)
 			ResetInstrument();
@@ -193,6 +189,9 @@ public:
 	{
 		if (!bTonePorta)
 		{
+			// FT2 remembers the note for note delays without a note
+			m_LastNoteNumber = int8(NoteNumber);
+
 			if (!IsValidNote(m_iLastInstrument, NoteNumber))
 			{
 				ClearActiveInstrumentSample();
@@ -489,6 +488,45 @@ public:
 					}
 					break;
 			}
+		}
+
+		// Instrument
+		ProcessInstrument();
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	InitNoteDelay
+	// Description:	Tick 0 of a delayed note
+	// ----------------------------------------------------------------
+	void InitNoteDelay(FModuleState* pState)
+	{
+		ResetPeriodAdd();
+
+		// FT2 skips all tick 0 effects but the volume column effects of the other ticks still run
+		const uint8 VolumeColumn = m_Note.m_VolumeColumn;
+		const int8 VolumeColumnParam = VolumeColumn & 0xF;
+
+		switch (VolumeColumn >> 4)
+		{
+			case VOLCOL_VOLUME_SLIDE_DOWN:
+				InitVolumeSlide(pState, -VolumeColumnParam, false);
+				break;
+
+			case VOLCOL_VOLUME_SLIDE_UP:
+				InitVolumeSlide(pState, VolumeColumnParam, false);
+				break;
+
+			case VOLCOL_VIBRATO:
+				InitVibrato(pState, 0, VolumeColumnParam);
+				break;
+
+			case VOLCOL_PANNING_SLIDE_LEFT:
+				InitPanSlide(pState, -VolumeColumnParam);
+				break;
+
+			case VOLCOL_PANNING_SLIDE_RIGHT:
+				InitPanSlide(pState, VolumeColumnParam);
+				break;
 		}
 
 		// Instrument
@@ -1290,16 +1328,36 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	DoNoteDelay
-	// Description:	N/A
+	// Description:	Trigger the delayed note on its tick
 	// ----------------------------------------------------------------
 	void DoNoteDelay(FModuleState* pState, int Delay)
 	{
-		if (pState->GetTick() == Delay)
+		if (pState->GetTick() != Delay)
+			return;
+
+		// FT2 triggers the note without effects or tone portamento and uses the last note when there is none
+		if (IsKeyOff())
 		{
-			m_Note.m_Effect = 0;
-			m_Note.m_EffectParam = 0;
-			ProcessRow(pState, m_Note);
+			if (GetActiveInstrument() && !GetActiveInstrument()->HasVolumeEnvelope())
+				SetVolume(0);
 		}
+		else if (m_Note.m_NoteNumber != -1 || m_LastNoteNumber != -1)
+		{
+			HandleNewNote(m_Note.m_NoteNumber != -1 ? m_Note.m_NoteNumber : m_LastNoteNumber, false);
+		}
+
+		if (m_Note.m_iInstrument != -1)
+			RetrigVolume();
+
+		// FT2 retriggers envelopes even after key off
+		RetrigEnvelopeVibrato();
+
+		// Only volume and panning are set from the volume column
+		const uint8 VolumeColumn = m_Note.m_VolumeColumn;
+		if (VolumeColumn >= 0x10 && VolumeColumn <= 0x50)
+			SetVolume(VolumeColumn - 0x10);
+		else if (VolumeColumn >> 4 == VOLCOL_SET_PANNING_POSITION)
+			SetPanning((VolumeColumn & 0xF) << 4);
 	}
 
 	// ----------------------------------------------------------------
@@ -1676,6 +1734,7 @@ private:
 	int8 m_GlobalVolumeSlideSpeed;
 	int8 m_PanSlideSpeed;
 	int8 m_LastFineTune;
+	int8 m_LastNoteNumber;				// Last triggered note, used by note delay without a note
 
 	// Instrument Envelope & Vibrato
 	bool m_bKeyOff;
