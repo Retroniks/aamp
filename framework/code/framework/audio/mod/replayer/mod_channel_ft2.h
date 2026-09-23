@@ -866,10 +866,47 @@ public:
 		const uint FT2Tone = (Note << 4) + ((FT2FineTune + 16) & 0xFF);
 		F_ASSERT(FT2Tone < 12*10*16 + 16);
 
+		return ComputeTonePeriod(FT2Tone);
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	ComputeTonePeriod
+	// Description:	Period of an FT2 note table index
+	// ----------------------------------------------------------------
+	int ComputeTonePeriod(int Tone) const
+	{
 		if (m_pSong->HasFormatFlag(FLAG_LINEAR_FREQUENCY_TABLE))
-			return ((12*10*16 + 16) * 4) - (FT2Tone << 2); // Linear periods
+			return ((12*10*16 + 16) * 4) - (Tone << 2); // Linear periods
 		else
-			return FModuleUtil::ms_aXMAmigaPeriodTable[FT2Tone]; // Amiga periods
+			return FModuleUtil::ms_aXMAmigaPeriodTable[Tone]; // Amiga periods
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	ComputeArpeggioPeriod
+	// Description:	Snap period to the note table and raise it by the arpeggio note
+	// ----------------------------------------------------------------
+	int ComputeArpeggioPeriod(int Period, int Note) const
+	{
+		const int FineTune = (m_LastFineTune >> 3) + 16;
+
+		// FT2 only searches the first 8 octaves
+		int LowTone = 0;
+		int HighTone = 8*12*16;
+		for (int i = 0; i < 8; ++i)
+		{
+			const int MidTone = ((LowTone + HighTone) >> 1) & ~15;
+			if (Period >= ComputeTonePeriod(FMax(MidTone + FineTune - 8, 0)))
+				HighTone = MidTone;
+			else
+				LowTone = MidTone;
+		}
+
+		// FT2 clamps to the end of the 8th octave
+		int Tone = LowTone + FineTune + (Note << 4);
+		if (Tone >= 8*12*16 + 15 - 1)
+			Tone = 8*12*16 + 16 - 1;
+
+		return ComputeTonePeriod(Tone);
 	}
 
 	// ----------------------------------------------------------------
@@ -1286,35 +1323,17 @@ public:
 		else
 			Tick %= 3;
 
-		if (m_pSong->HasFormatFlag(FLAG_LINEAR_FREQUENCY_TABLE))
+		switch (Tick)
 		{
-			switch (Tick)
-			{
-				case 0:
-					SetPeriodAdd(0);
-					break;
-				case 1:
-					SetPeriodAdd(-(Note0 << 6));
-					break;
-				case 2:
-					SetPeriodAdd(-(Note1 << 6));
-					break;
-			}
-		}
-		else
-		{
-			switch (Tick)
-			{
-				case 0:
-					SetPeriodAdd(0);
-					break;
-				case 1:
-					SetPeriodAdd(FModuleUtil::RaiseAmigaPeriod(GetPeriod(), Note0) - GetPeriod());
-					break;
-				case 2:
-					SetPeriodAdd(FModuleUtil::RaiseAmigaPeriod(GetPeriod(), Note1) - GetPeriod());
-					break;
-			}
+			case 0:
+				SetPeriodAdd(0);
+				break;
+			case 1:
+				SetPeriodAdd(ComputeArpeggioPeriod(GetPeriod(), Note0) - GetPeriod());
+				break;
+			case 2:
+				SetPeriodAdd(ComputeArpeggioPeriod(GetPeriod(), Note1) - GetPeriod());
+				break;
 		}
 	}
 
