@@ -110,9 +110,10 @@ public:
 		m_MultiRetrigTick = 0;
 		m_MultiRetrigRate = 1;
 		m_MultiRetrigVol = 0;
-		m_TremorTick = 0;
-		m_TremorOn = 1;
-		m_TremorOff = 1;
+		m_bTremorMute = true;
+		m_TremorCount = 0;
+		m_TremorOn = 0;
+		m_TremorOff = 0;
 		m_VolumeSlideSpeed = 0;
 		m_FineVolumeSlideUpSpeed = 0;
 		m_FineVolumeSlideDownSpeed = 0;
@@ -957,7 +958,8 @@ public:
 			m_TremoloPosition = 32;
 
 		// Effects
-		m_TremorTick = 0;
+		m_bTremorMute = true;
+		m_TremorCount = 0;
 		m_MultiRetrigTick = 0;
 
 		// Instrument
@@ -1593,8 +1595,8 @@ public:
 	{
 		if (OnTime || OffTime)
 		{
-			m_TremorOn = OnTime + 1;
-			m_TremorOff = OffTime + 1;
+			m_TremorOn = OnTime;
+			m_TremorOff = OffTime;
 		}
 	}
 
@@ -1604,13 +1606,18 @@ public:
 	// ----------------------------------------------------------------
 	void UpdateTremor()
 	{
-		if (m_TremorTick == 0)
-			SetMuted(false);
-		else if (m_TremorTick == m_TremorOn)
-			SetMuted(true);
+		// FT2 counts each phase down from the time read when the phase starts
+		if (m_TremorCount == 0)
+		{
+			m_bTremorMute = !m_bTremorMute;
+			m_TremorCount = m_bTremorMute ? m_TremorOff : m_TremorOn;
+		}
+		else
+		{
+			m_TremorCount--;
+		}
 
-		if (++m_TremorTick >= m_TremorOn + m_TremorOff)
-			m_TremorTick = 0;
+		SetMuted(m_bTremorMute);
 	}
 
 	// ----------------------------------------------------------------
@@ -1704,7 +1711,8 @@ private:
 	uint8 m_MultiRetrigTick;
 	uint8 m_MultiRetrigRate;
 	uint8 m_MultiRetrigVol;
-	uint8 m_TremorTick;
+	bool m_bTremorMute;					// Starts muted with no ticks left so the first tremor tick unmutes
+	uint8 m_TremorCount;
 	uint8 m_TremorOn;
 	uint8 m_TremorOff;
 	int8 m_TonePortaDirection;			// 1 raises the period, -1 lowers it and 0 stops tone portamento
