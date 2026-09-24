@@ -292,7 +292,9 @@ public:
 					break;
 
 				case VOLCOL_TONE_PORTA:
-					InitTonePorta(NotePeriod, VolumeColumnParam << 4);
+					// FT2 keeps the target and speed on an E90 row
+					if (IsTonePortamento())
+						InitTonePorta(NotePeriod, VolumeColumnParam << 4);
 					break;
 			}
 		}
@@ -1722,7 +1724,9 @@ public:
 		const int c = m_Note.m_Effect;
 		const int v = m_Note.m_VolumeColumn;
 
-		return c == EFFECT_TONE_PORTA || c == EFFECT_VOLSLIDE_TONE_PORTA || (v>>4) == VOLCOL_TONE_PORTA;
+		// FT2 plays the note on an E90 row and only runs the volume column tone portamento on the later ticks
+		const bool bRetrig = c == EFFECT_E_COMMANDS && m_Note.m_EffectParam == 0x90;
+		return c == EFFECT_TONE_PORTA || c == EFFECT_VOLSLIDE_TONE_PORTA || ((v >> 4) == VOLCOL_TONE_PORTA && !bRetrig);
 	}
 
 	// ----------------------------------------------------------------
