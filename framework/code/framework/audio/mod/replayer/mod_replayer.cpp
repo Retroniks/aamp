@@ -338,6 +338,10 @@ bool FModuleReplayer::Load(const FModuleSong* pSong)
 // ----------------------------------------------------------------
 bool FModuleReplayer::RenderFrame(FModuleFrame& rFrame)
 {
+	// Speed 0 ends the song after the tick that set it
+	if (m_State.GetSpeed() == 0)
+		m_bEndOfSong = true;
+
 	if (!m_bEndOfSong)
 	{
 		rFrame.m_Events.Clear();
