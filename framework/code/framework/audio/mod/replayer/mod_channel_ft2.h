@@ -152,7 +152,7 @@ public:
 		// FT2 updates the instrument number but leaves the note to the delay tick
 		if (IsNoteDelay())
 		{
-			InitNoteDelay(pState);
+			InitNoteDelay();
 			return;
 		}
 
@@ -272,11 +272,7 @@ public:
 					break;
 
 				case VOLCOL_SET_VIBRATO_SPEED:
-					InitVibrato(pState, VolumeColumnParam, 0);
-					break;
-
-				case VOLCOL_VIBRATO:
-					InitVibrato(pState, 0, VolumeColumnParam);
+					InitVibrato(VolumeColumnParam, 0);
 					break;
 
 				case VOLCOL_SET_PANNING_POSITION:
@@ -295,14 +291,6 @@ public:
 		{
 			switch (m_Note.m_Effect)
 			{
-				case EFFECT_PORTA_UP:
-					InitPortaUp(pState, EffectParam);
-					break;
-
-				case EFFECT_PORTA_DOWN:
-					InitPortaDown(pState, EffectParam);
-					break;
-
 				case EFFECT_TONE_PORTA:
 					InitTonePorta(NotePeriod, EffectParam);
 					break;
@@ -312,21 +300,7 @@ public:
 					// fall through
 				case EFFECT_VOLSLIDE_VIBRATO:
 				case EFFECT_VOLUME_SLIDE:
-				{
 					SetVolumeAdd(0);
-
-					const int8 UpSpeed = EffectParamX;
-					const int8 DownSpeed = EffectParamY;
-
-					if (UpSpeed)
-						InitVolumeSlide(pState, UpSpeed);
-					else
-						InitVolumeSlide(pState, -DownSpeed);
-					break;
-				}
-
-				case EFFECT_TREMOLO:
-					InitTremolo(pState, EffectParamX, EffectParamY);
 					break;
 
 				case EFFECT_SET_PANNING:
@@ -431,19 +405,6 @@ public:
 					pState->SetGlobalVolume(EffectParam);
 					break;
 
-				case EFFECT_GLOBAL_VOLUME_SLIDE:
-				{
-					const int8 UpSpeed = EffectParamX;
-					const int8 DownSpeed = EffectParamY;
-
-					if (UpSpeed)
-						InitGlobalVolumeSlide(UpSpeed);
-					else
-						InitGlobalVolumeSlide(-DownSpeed);
-
-					break;
-				}
-
 				case EFFECT_SET_ENVELOPE_POSITION:
 				{
 					const FModuleInstrument* pInstrument = GetActiveInstrument();
@@ -461,26 +422,12 @@ public:
 					break;
 				}
 
-				case EFFECT_PANNING_SLIDE:
-				{
-					const int8 RightSpeed = EffectParamX;
-					const int8 LeftSpeed = EffectParamY;
-
-					if (RightSpeed)
-						InitPanSlide(pState, RightSpeed);
-					else
-						InitPanSlide(pState, -LeftSpeed);
-
-					break;
-				}
-
 				case EFFECT_MULTI_RETRIG:
 					InitMultiRetrig(EffectParamX, EffectParamY);
 					break;
 
 				case EFFECT_TREMOR:
 					SetVolumeAdd(0);
-					InitTremor(EffectParamX, EffectParamY);
 					break;
 
 				case EFFECT_EXTRA_FINE_PORTA:
@@ -506,18 +453,11 @@ public:
 	// Function:	InitNoteDelay
 	// Description:	Tick 0 of a delayed note
 	// ----------------------------------------------------------------
-	void InitNoteDelay(FModuleState* pState)
+	void InitNoteDelay()
 	{
 		ResetPeriodAdd();
 
-		// FT2 skips all tick 0 effects but the volume column effects of the other ticks still run
-		const uint8 VolumeColumn = m_Note.m_VolumeColumn;
-		const int8 VolumeColumnParam = VolumeColumn & 0xF;
-
-		if (VolumeColumn >> 4 == VOLCOL_VIBRATO)
-			InitVibrato(pState, 0, VolumeColumnParam);
-
-		// Instrument
+		// FT2 skips all tick 0 effects
 		ProcessInstrument();
 	}
 
@@ -535,6 +475,7 @@ public:
 
 		const int Tick = pState->GetTick();
 
+		// FT2 stores the effect memory here and not on tick 0 so a row at speed 1 leaves it alone
 		if (VolumeColumn)
 		{
 			switch (VolumeColumn >> 4)
@@ -549,6 +490,7 @@ public:
 					break;
 
 				case VOLCOL_VIBRATO:
+					InitVibrato(0, VolumeColumn & 0xF);
 					UpdateVibrato();
 					break;
 
@@ -580,10 +522,12 @@ public:
 					break;
 
 				case EFFECT_PORTA_UP:
+					InitPortaUp(EffectParam);
 					UpdatePortaUp();
 					break;
 
 				case EFFECT_PORTA_DOWN:
+					InitPortaDown(EffectParam);
 					UpdatePortaDown();
 					break;
 
@@ -593,25 +537,29 @@ public:
 
 				case EFFECT_VIBRATO:
 					// FT2 sets vibrato parameters on every tick after the volume column vibrato
-					InitVibrato(pState, EffectParamX, EffectParamY);
+					InitVibrato(EffectParamX, EffectParamY);
 					UpdateVibrato();
 					break;
 
 				case EFFECT_VOLSLIDE_TONE_PORTA:
+					InitVolumeSlide(EffectParamX, EffectParamY);
 					UpdateVolumeSlide();
 					UpdateTonePorta();
 					break;
 
 				case EFFECT_VOLSLIDE_VIBRATO:
+					InitVolumeSlide(EffectParamX, EffectParamY);
 					UpdateVolumeSlide();
 					UpdateVibrato();
 					break;
 
 				case EFFECT_TREMOLO:
+					InitTremolo(EffectParamX, EffectParamY);
 					UpdateTremolo();
 					break;
 
 				case EFFECT_VOLUME_SLIDE:
+					InitVolumeSlide(EffectParamX, EffectParamY);
 					UpdateVolumeSlide();
 					break;
 
@@ -644,6 +592,7 @@ public:
 					break;
 
 				case EFFECT_GLOBAL_VOLUME_SLIDE:
+					InitGlobalVolumeSlide(EffectParamX, EffectParamY);
 					UpdateGlobalVolumeSlide(pState);
 					break;
 
@@ -654,6 +603,7 @@ public:
 					break;
 
 				case EFFECT_PANNING_SLIDE:
+					InitPanSlide(EffectParamX, EffectParamY);
 					UpdatePanSlide();
 					break;
 
@@ -662,6 +612,7 @@ public:
 					break;
 
 				case EFFECT_TREMOR:
+					InitTremor(EffectParamX, EffectParamY);
 					UpdateTremor();
 					break;
 			}
@@ -1089,13 +1040,12 @@ public:
 	// Function:	InitVolumeSlide
 	// Description:	N/A
 	// ----------------------------------------------------------------
-	void InitVolumeSlide(FModuleState* pState, int8 Speed)
+	void InitVolumeSlide(int8 UpSpeed, int8 DownSpeed)
 	{
-		if (pState->GetSpeed() == 1)
-			return;
-
-		if (Speed)
-			m_VolumeSlideSpeed = Speed;
+		if (UpSpeed)
+			m_VolumeSlideSpeed = UpSpeed;
+		else if (DownSpeed)
+			m_VolumeSlideSpeed = -DownSpeed;
 	}
 
 	// ----------------------------------------------------------------
@@ -1111,10 +1061,12 @@ public:
 	// Function:	InitGlobalVolumeSlide
 	// Description:	N/A
 	// ----------------------------------------------------------------
-	void InitGlobalVolumeSlide(int8 Speed)
+	void InitGlobalVolumeSlide(int8 UpSpeed, int8 DownSpeed)
 	{
-		if (Speed)
-			m_GlobalVolumeSlideSpeed = Speed;
+		if (UpSpeed)
+			m_GlobalVolumeSlideSpeed = UpSpeed;
+		else if (DownSpeed)
+			m_GlobalVolumeSlideSpeed = -DownSpeed;
 	}
 
 	// ----------------------------------------------------------------
@@ -1130,13 +1082,12 @@ public:
 	// Function:	InitPanSlide
 	// Description:	N/A
 	// ----------------------------------------------------------------
-	void InitPanSlide(FModuleState* pState, int8 Speed)
+	void InitPanSlide(int8 RightSpeed, int8 LeftSpeed)
 	{
-		if (pState->GetSpeed() == 1)
-			return;
-
-		if (Speed)
-			m_PanSlideSpeed = Speed;
+		if (RightSpeed)
+			m_PanSlideSpeed = RightSpeed;
+		else if (LeftSpeed)
+			m_PanSlideSpeed = -LeftSpeed;
 	}
 
 	// ----------------------------------------------------------------
@@ -1152,11 +1103,8 @@ public:
 	// Function:	InitPortaUp
 	// Description:	N/A
 	// ----------------------------------------------------------------
-	void InitPortaUp(FModuleState* pState, uint8 Speed)
+	void InitPortaUp(uint8 Speed)
 	{
-		if (pState->GetSpeed() == 1)
-			return;
-
 		if (Speed)
 			m_PortaUpSpeed = int16(Speed) << 2;
 	}
@@ -1175,11 +1123,8 @@ public:
 	// Function:	InitPortaDown
 	// Description:	N/A
 	// ----------------------------------------------------------------
-	void InitPortaDown(FModuleState* pState, uint8 Speed)
+	void InitPortaDown(uint8 Speed)
 	{
-		if (pState->GetSpeed() == 1)
-			return;
-
 		if (Speed)
 			m_PortaDownSpeed = int16(Speed) << 2;
 	}
@@ -1407,11 +1352,8 @@ public:
 	// Function:	InitVibrato
 	// Description:	N/A
 	// ----------------------------------------------------------------
-	void InitVibrato(FModuleState* pState, uint8 Speed, uint8 Depth)
+	void InitVibrato(uint8 Speed, uint8 Depth)
 	{
-		if (pState->GetSpeed() == 1)
-			return;
-
 		if (Speed)
 			m_VibratoSpeed = Speed;
 
@@ -1455,11 +1397,8 @@ public:
 	// Function:	InitTremolo
 	// Description:	N/A
 	// ----------------------------------------------------------------
-	void InitTremolo(FModuleState* pState, uint8 Speed, uint8 Depth)
+	void InitTremolo(uint8 Speed, uint8 Depth)
 	{
-		if (pState->GetSpeed() == 1)
-			return;
-
 		if (Speed)
 			m_TremoloSpeed = Speed;
 
