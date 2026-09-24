@@ -128,8 +128,6 @@ struct XM_Instrument
 // ----------------------------------------------------------------
 static bool XM_ComputeEnvelopeTable(int nPoints, XM_EnvelopePoint pPoints[12], uint16& rTableSize, uint16 *&pTable)
 {
-	F_ASSERT(nPoints > 1);
-
 	if (nPoints > 12)
 	{
 		FLog::Warning("XM: Too many envelope points");
@@ -139,7 +137,7 @@ static bool XM_ComputeEnvelopeTable(int nPoints, XM_EnvelopePoint pPoints[12], u
 	// Sometimes the first point is at x = 1. I don't know how that could be how that could happen but we snap it to 0
 	pPoints[0].x = 0;
 
-	// Validate: Some XM files have points with non-sense data but still plays well in FT2. We ignore these instruments
+	// Validate: Some XM files have points with non-sense data but still plays well in FT2. FT2 stops at the point before one whose x doesn't increase until key off, so we drop the points from there on
 	for (int i = 0; i < nPoints - 1; i++)
 	{
 		if (pPoints[i + 1].x <= pPoints[i].x)
@@ -148,11 +146,18 @@ static bool XM_ComputeEnvelopeTable(int nPoints, XM_EnvelopePoint pPoints[12], u
 
 			// 'i' was the last valid point
 			nPoints = i + 1;
-			if (nPoints < 2)
-				return false;
-
 			break;
 		}
+	}
+
+	// FT2 still runs an enabled envelope with fewer than 2 points and holds the level of the first point
+	if (nPoints < 2)
+	{
+		rTableSize = 1;
+		pTable = new uint16 [1];
+		pTable[0] = uint16(pPoints[0].y << 8);
+
+		return true;
 	}
 
 	// Allocate table
@@ -421,13 +426,14 @@ static bool XM_LoadInstrument(FReader& rStream, FModuleInstrument& rInstrument, 
 		}
 
 		// Volume envelope
-		if (rInstrument.HasVolumeEnvelope() && XMInstrument.m_nVolumeEnvelopePoints >= 2)
+		if (rInstrument.HasVolumeEnvelope())
 		{
 			if (!XM_ComputeEnvelopeTable(XMInstrument.m_nVolumeEnvelopePoints, XMInstrument.m_aVolumeEnvelopePoints, rInstrument.m_VolumeEnvelope.m_TableSize, rInstrument.m_VolumeEnvelope.m_pTable))
 				rInstrument.m_bValid = false;
 
 			rInstrument.m_VolumeEnvelope.m_SustainPoint = XMInstrument.m_aVolumeEnvelopePoints[XMInstrument.m_VolumeSustainPoint].x;
-			rInstrument.m_VolumeEnvelope.m_LoopStart = XMInstrument.m_aVolumeEnvelopePoints[XMInstrument.m_VolumeLoopStartPoint].x;
+			// Dropped points can leave the loop start outside the table
+			rInstrument.m_VolumeEnvelope.m_LoopStart = uint16(FMin(int(XMInstrument.m_aVolumeEnvelopePoints[XMInstrument.m_VolumeLoopStartPoint].x), int(rInstrument.m_VolumeEnvelope.m_TableSize) - 1));
 			rInstrument.m_VolumeEnvelope.m_LoopEnd = XMInstrument.m_aVolumeEnvelopePoints[XMInstrument.m_VolumeLoopEndPoint].x;
 		}
 		else
@@ -437,13 +443,14 @@ static bool XM_LoadInstrument(FReader& rStream, FModuleInstrument& rInstrument, 
 		}
 
 		// Panning envelope
-		if (rInstrument.HasPanningEnvelope() && XMInstrument.m_nPanningEnvelopePoints >= 2)
+		if (rInstrument.HasPanningEnvelope())
 		{
 			if (!XM_ComputeEnvelopeTable(XMInstrument.m_nPanningEnvelopePoints, XMInstrument.m_aPanningEnvelopePoints, rInstrument.m_PanningEnvelope.m_TableSize, rInstrument.m_PanningEnvelope.m_pTable))
 				rInstrument.m_bValid = false;
 
 			rInstrument.m_PanningEnvelope.m_SustainPoint = XMInstrument.m_aPanningEnvelopePoints[XMInstrument.m_PanningSustainPoint].x;
-			rInstrument.m_PanningEnvelope.m_LoopStart = XMInstrument.m_aPanningEnvelopePoints[XMInstrument.m_PanningLoopStartPoint].x;
+			// Dropped points can leave the loop start outside the table
+			rInstrument.m_PanningEnvelope.m_LoopStart = uint16(FMin(int(XMInstrument.m_aPanningEnvelopePoints[XMInstrument.m_PanningLoopStartPoint].x), int(rInstrument.m_PanningEnvelope.m_TableSize) - 1));
 			rInstrument.m_PanningEnvelope.m_LoopEnd = XMInstrument.m_aPanningEnvelopePoints[XMInstrument.m_PanningLoopEndPoint].x;
 		}
 		else
