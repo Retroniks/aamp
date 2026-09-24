@@ -437,7 +437,7 @@ void AChannelView::PaintText(FCanvas* pCanvas, const FCanvasRect& Rect, const FM
 		const int nRows = m_PatternVis.GetNumRows();
 
 		FColor32 TextColor;
-		TextRect.Translate(0, -FontSize * State.GetLastTick() / State.GetSpeed());
+		TextRect.Translate(0, -FontSize * State.GetLastTick() / FMax(State.GetSpeed(), 1));
 
 		for (int i = StartRow; i < EndRow; i++)
 		{
