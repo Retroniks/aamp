@@ -1276,6 +1276,7 @@ public:
 			m_FinePortaUpSpeed = uint8(Speed << 2);
 
 		LowerPeriod(m_FinePortaUpSpeed);
+		SetPeriodAdd(0); // FT2 also replaces the output period
 	}
 
 	// ----------------------------------------------------------------
@@ -1288,6 +1289,7 @@ public:
 			m_FinePortaDownSpeed = uint8(Speed << 2);
 
 		RaisePeriod(m_FinePortaDownSpeed);
+		SetPeriodAdd(0); // FT2 also replaces the output period
 	}
 
 	// ----------------------------------------------------------------
@@ -1300,6 +1302,7 @@ public:
 			m_ExtraFinePortaUpSpeed = Speed;
 
 		LowerPeriod(m_ExtraFinePortaUpSpeed);
+		SetPeriodAdd(0); // FT2 also replaces the output period
 	}
 
 	// ----------------------------------------------------------------
@@ -1312,6 +1315,7 @@ public:
 			m_ExtraFinePortaDownSpeed = Speed;
 
 		RaisePeriod(m_ExtraFinePortaDownSpeed);
+		SetPeriodAdd(0); // FT2 also replaces the output period
 	}
 
 	// ----------------------------------------------------------------
