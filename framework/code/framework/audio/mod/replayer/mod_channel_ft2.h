@@ -86,7 +86,6 @@ public:
 	FModuleChannel_FT2()
 	{
 		m_SampleOffset = 0;
-		m_TrigPeriod = -1;
 		m_PatternRepeatStart = 0;
 		m_PatternRepeatCount = -1;
 		m_PortaUpSpeed = 0;
@@ -165,6 +164,10 @@ public:
 		if (m_Note.m_NoteNumber != -1 && m_Note.m_NoteNumber != F_MOD_NOTE_KEY_OFF && !bKeyOffEffect)
 			NotePeriod = HandleNewNote(m_Note.m_NoteNumber, IsTonePortamento());
 
+		// FT2 starts the last note on an E90 row without a note before an instrument number resets the volume
+		if (m_Note.m_NoteNumber == -1 && m_Note.m_Effect == EFFECT_E_COMMANDS && m_Note.m_EffectParam == 0x90)
+			RetrigNote();
+
 		// Handle Key Off
 		if (IsKeyOffNote() || bKeyOffEffect)
 		{
@@ -190,7 +193,7 @@ public:
 	{
 		if (!bTonePorta)
 		{
-			// FT2 remembers the note for note delays without a note
+			// FT2 remembers the note for retriggers and note delays without a note
 			m_LastNoteNumber = int8(NoteNumber);
 
 			if (!IsValidNote(m_iLastInstrument, NoteNumber))
@@ -232,14 +235,23 @@ public:
 				SetPeriod(NotePeriod);
 				SetPeriodAdd(0);
 				RetrigVoice();
-
-				m_TrigPeriod = int16(NotePeriod);
 			}
 
 			return NotePeriod;
 		}
 
 		return ComputeNotePeriod(NoteNumber, m_LastFineTune);
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	RetrigNote
+	// Description:	Start the last note again for E90, E9x and Rxy
+	// ----------------------------------------------------------------
+	void RetrigNote()
+	{
+		// FT2 uses the current instrument and the sample finetune, which drops any portamento, vibrato and E5x
+		if (m_LastNoteNumber != -1)
+			HandleNewNote(m_LastNoteNumber, false);
 	}
 
 	// ----------------------------------------------------------------
@@ -356,15 +368,6 @@ public:
 
 						case EFFECT_E_SET_TREMOLO_CTRL:
 							m_TremoloControl = EffectParamY;
-							break;
-
-						case EFFECT_E_RETRIG:
-							// FT2 only keys off on a key-off note
-							if (m_TrigPeriod != -1 && EffectParamY == 0 && !IsKeyOffNote())
-							{
-								SetPeriod(m_TrigPeriod);
-								RetrigVoice();
-							}
 							break;
 
 						case EFFECT_E_FINE_VOLSLIDE_UP:
@@ -570,11 +573,7 @@ public:
 						case EFFECT_E_RETRIG:
 							if (EffectParamY && Tick % EffectParamY == 0)
 							{
-								if (m_TrigPeriod != -1)
-								{
-									SetPeriod(m_TrigPeriod);
-									RetrigVoice();
-								}
+								RetrigNote();
 
 								// FT2 also retriggers envelopes, auto vibrato and effect waveforms
 								RetrigEnvelopeVibrato();
@@ -1537,11 +1536,7 @@ public:
 		{
 			m_MultiRetrigTick = 0;
 
-			if (m_TrigPeriod != -1)
-			{
-				SetPeriod(m_TrigPeriod);
-				RetrigVoice();
-			}
+			RetrigNote();
 
 			if (m_MultiRetrigVol)
 			{
@@ -1708,7 +1703,6 @@ private:
 	int32 m_SampleOffset;
 	int32 m_PatternRepeatStart;
 	int32 m_PatternRepeatCount;
-	int16 m_TrigPeriod; // Remember the unaltered period (no portamento, etc). Used for retrig
 	int16 m_PortaUpSpeed;
 	int16 m_PortaDownSpeed;
 	int16 m_TonePortaSpeed;
@@ -1741,7 +1735,7 @@ private:
 	uint8 m_GlobalVolume;				// Global volume read when the channel was last processed
 	int8 m_PanSlideSpeed;
 	int8 m_LastFineTune;
-	int8 m_LastNoteNumber;				// Last triggered note, used by note delay without a note
+	int8 m_LastNoteNumber;				// Last triggered note, used by retriggers and note delays without a note
 
 	// Instrument Envelope & Vibrato
 	bool m_bKeyOff;
