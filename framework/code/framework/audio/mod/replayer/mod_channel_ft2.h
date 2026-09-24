@@ -990,14 +990,10 @@ public:
 	// ----------------------------------------------------------------
 	void ResetPeriodAdd()
 	{
-		// Reset if previous effect was vibrato or arpeggio
+		// Reset if previous effect was vibrato or arpeggio. FT2 keeps the period of the previous row on tick 0 of an arpeggio that starts on this row
 		if ((m_PrevEffect == EFFECT_VIBRATO || m_PrevEffect == EFFECT_VOLSLIDE_VIBRATO) && m_Note.m_Effect != EFFECT_VIBRATO && m_Note.m_Effect != EFFECT_VOLSLIDE_VIBRATO)
 			SetPeriodAdd(0);
-		else if (m_Note.m_Effect == EFFECT_ARPEGGIO && m_Note.m_EffectParam != 0x0)
-			SetPeriodAdd(0);
-		else if (m_PrevEffect == EFFECT_ARPEGGIO && m_PrevEffectParam != 0x0 &&
-				(m_Note.m_Effect != EFFECT_ARPEGGIO ||
-				(m_Note.m_Effect == EFFECT_ARPEGGIO && m_Note.m_EffectParam == 0x0)))
+		else if (m_PrevEffect == EFFECT_ARPEGGIO && m_PrevEffectParam != 0x0)
 			SetPeriodAdd(0);
 	}
 
