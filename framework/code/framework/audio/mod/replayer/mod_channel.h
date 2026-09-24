@@ -32,6 +32,8 @@ public:
 	virtual void ComputeFinalVolume(int& rVolumeL, int& rVolumeR) const pure;
 	// Compute frequency from current period
 	virtual int ComputeFinalFrequency() const pure;
+	// Returns the global volume to mix the channel with (0 - 64)
+	virtual int GetGlobalVolume(const FModuleState* pState) const { return pState->GetGlobalVolume(); }
 
 	// Initialize channel
 	void Initialize(const FModuleSong* pModule, int iChannel);

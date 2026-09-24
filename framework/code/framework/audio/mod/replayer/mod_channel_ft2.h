@@ -118,6 +118,7 @@ public:
 		m_FineVolumeSlideUpSpeed = 0;
 		m_FineVolumeSlideDownSpeed = 0;
 		m_GlobalVolumeSlideSpeed = 0;
+		m_GlobalVolume = 64;
 		m_PanSlideSpeed = 0;
 		m_LastFineTune = 0;
 		m_LastNoteNumber = -1;
@@ -153,7 +154,7 @@ public:
 		// FT2 updates the instrument number but leaves the note to the delay tick
 		if (IsNoteDelay())
 		{
-			InitNoteDelay();
+			InitNoteDelay(pState);
 			return;
 		}
 
@@ -447,19 +448,19 @@ public:
 		}
 
 		// Instrument
-		ProcessInstrument();
+		ProcessInstrument(pState);
 	}
 
 	// ----------------------------------------------------------------
 	// Function:	InitNoteDelay
 	// Description:	Tick 0 of a delayed note
 	// ----------------------------------------------------------------
-	void InitNoteDelay()
+	void InitNoteDelay(const FModuleState* pState)
 	{
 		ResetPeriodAdd();
 
 		// FT2 skips all tick 0 effects
-		ProcessInstrument();
+		ProcessInstrument(pState);
 	}
 
 	// ----------------------------------------------------------------
@@ -620,18 +621,27 @@ public:
 		}
 
 		// Instrument
-		ProcessInstrument();
+		ProcessInstrument(pState);
 	}
 
 	// ----------------------------------------------------------------
 	// Function:	ProcessInstrument
 	// Description:	Envelopes, Fade Out, Vibrato
 	// ----------------------------------------------------------------
-	void ProcessInstrument()
+	void ProcessInstrument(const FModuleState* pState)
 	{
+		// FT2 reads the global volume here for each channel in turn, so a change reaches earlier channels on their next volume update
+		const uint8 GlobalVolume = uint8(pState->GetGlobalVolume());
+		const bool bGlobalVolumeChanged = m_GlobalVolume != GlobalVolume;
+		m_GlobalVolume = GlobalVolume;
+
 		const FModuleInstrument* pInstrument = GetActiveInstrument();
 		if (!pInstrument)
 			return;
+
+		// FT2 updates the volume on every tick while the volume envelope is on or the key is off
+		if (bGlobalVolumeChanged && (pInstrument->HasVolumeEnvelope() || m_bKeyOff))
+			FlagMixerChange(F_MOD_MIXERCHANGE_VOLUME);
 
 		// Vibrato
 		if (pInstrument->m_Vibrato.m_Depth > 0)
@@ -848,6 +858,15 @@ public:
 		{
 			return 8363*1712 / Period;
 		}
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	GetGlobalVolume
+	// Description:	N/A
+	// ----------------------------------------------------------------
+	virtual int GetGlobalVolume(const FModuleState*) const override
+	{
+		return m_GlobalVolume;
 	}
 
 	// ----------------------------------------------------------------
@@ -1720,6 +1739,7 @@ private:
 	uint8 m_FineVolumeSlideUpSpeed;
 	uint8 m_FineVolumeSlideDownSpeed;
 	int8 m_GlobalVolumeSlideSpeed;
+	uint8 m_GlobalVolume;				// Global volume read when the channel was last processed
 	int8 m_PanSlideSpeed;
 	int8 m_LastFineTune;
 	int8 m_LastNoteNumber;				// Last triggered note, used by note delay without a note

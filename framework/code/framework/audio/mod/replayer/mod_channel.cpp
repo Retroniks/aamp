@@ -116,7 +116,7 @@ void FModuleChannel::ApplyMixerChanges(const FModuleState* pState, FModuleFrame&
 			int VolumeR;												// 0 - 8192
 			ComputeFinalVolume(VolumeL, VolumeR);
 
-			const int GlobalVolume = pState->GetGlobalVolume();			// 0 - 64
+			const int GlobalVolume = GetGlobalVolume(pState);			// 0 - 64
 			const int FinalVolumeL = GlobalVolume * VolumeL >> 6;		// 0 - 8192
 			const int FinalVolumeR = GlobalVolume * VolumeR >> 6;		// 0 - 8192
 
