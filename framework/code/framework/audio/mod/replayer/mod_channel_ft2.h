@@ -263,14 +263,6 @@ public:
 
 			switch (VolumeColumn >> 4)
 			{
-				case VOLCOL_VOLUME_SLIDE_DOWN:
-					InitVolumeSlide(pState, -VolumeColumnParam, false);
-					break;
-
-				case VOLCOL_VOLUME_SLIDE_UP:
-					InitVolumeSlide(pState, VolumeColumnParam, false);
-					break;
-
 				case VOLCOL_FINE_VOLUME_SLIDE_DOWN:
 					DoFineVolumeSlide(-VolumeColumnParam);
 					break;
@@ -327,9 +319,9 @@ public:
 					const int8 DownSpeed = EffectParamY;
 
 					if (UpSpeed)
-						InitVolumeSlide(pState, UpSpeed, true);
+						InitVolumeSlide(pState, UpSpeed);
 					else
-						InitVolumeSlide(pState, -DownSpeed, true);
+						InitVolumeSlide(pState, -DownSpeed);
 					break;
 				}
 
@@ -522,20 +514,8 @@ public:
 		const uint8 VolumeColumn = m_Note.m_VolumeColumn;
 		const int8 VolumeColumnParam = VolumeColumn & 0xF;
 
-		switch (VolumeColumn >> 4)
-		{
-			case VOLCOL_VOLUME_SLIDE_DOWN:
-				InitVolumeSlide(pState, -VolumeColumnParam, false);
-				break;
-
-			case VOLCOL_VOLUME_SLIDE_UP:
-				InitVolumeSlide(pState, VolumeColumnParam, false);
-				break;
-
-			case VOLCOL_VIBRATO:
-				InitVibrato(pState, 0, VolumeColumnParam);
-				break;
-		}
+		if (VolumeColumn >> 4 == VOLCOL_VIBRATO)
+			InitVibrato(pState, 0, VolumeColumnParam);
 
 		// Instrument
 		ProcessInstrument();
@@ -559,9 +539,13 @@ public:
 		{
 			switch (VolumeColumn >> 4)
 			{
+				// FT2 has no memory for the volume column volume slides
 				case VOLCOL_VOLUME_SLIDE_DOWN:
+					SetVolume(GetVolume() - (VolumeColumn & 0xF));
+					break;
+
 				case VOLCOL_VOLUME_SLIDE_UP:
-					UpdateVolumeSlide();
+					SetVolume(GetVolume() + (VolumeColumn & 0xF));
 					break;
 
 				case VOLCOL_VIBRATO:
@@ -1105,12 +1089,12 @@ public:
 	// Function:	InitVolumeSlide
 	// Description:	N/A
 	// ----------------------------------------------------------------
-	void InitVolumeSlide(FModuleState* pState, int8 Speed, bool bRememberLast)
+	void InitVolumeSlide(FModuleState* pState, int8 Speed)
 	{
 		if (pState->GetSpeed() == 1)
 			return;
 
-		if (bRememberLast && Speed || !bRememberLast)
+		if (Speed)
 			m_VolumeSlideSpeed = Speed;
 	}
 
