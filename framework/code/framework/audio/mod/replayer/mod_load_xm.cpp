@@ -226,6 +226,8 @@ static bool XM_LoadPattern(FReader& rStream, FModulePattern& rPattern, int nChan
 	if (PatternHeaderSize > MIN_HEADER_SIZE)
 		F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::CURRENT, PatternHeaderSize - MIN_HEADER_SIZE));
 
+	FArray<FModuleNote> Notes;
+
 	if (PatternDataSize > 0)
 	{
 		const int nNotes = PatternLength * nChannels;
@@ -233,8 +235,6 @@ static bool XM_LoadPattern(FReader& rStream, FModulePattern& rPattern, int nChan
 			FLog::Error("XM: Too many notes (%i) in pattern", nNotes);
 			return false;
 		}
-
-		FArray<FModuleNote> Notes;
 
 		for (int j = 0; j < nNotes; j++)
 		{
@@ -281,11 +281,13 @@ static bool XM_LoadPattern(FReader& rStream, FModulePattern& rPattern, int nChan
 			if (!Note.IsEmpty())
 				Notes.PushBack(Note);
 		}
-
-		rPattern.Construct(Notes, PatternLength);
 	}
+
+	// FT2 plays a pattern without notes with the default length of 64 rows
+	if (Notes.IsEmpty())
+		rPattern.ConstructEmpty(64);
 	else
-		rPattern.ConstructEmpty(PatternLength);
+		rPattern.Construct(Notes, PatternLength);
 
 	return true;
 }
