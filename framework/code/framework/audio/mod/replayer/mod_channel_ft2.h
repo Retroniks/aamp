@@ -823,11 +823,27 @@ public:
 			FlagMixerChange(F_MOD_MIXERCHANGE_VOLUME);
 		}
 
-		// Sustain
-		if ((Flags & FModuleInstrument::ENVELOPE_FLAG_SUSTAIN) && !m_bKeyOff)
+		// Sustain. FT2 doesn't clamp the counter of an enabled panning envelope at key off, so one that reached its sustain point before key off only goes on when the 16-bit counter wraps back to it
+		if ((Flags & FModuleInstrument::ENVELOPE_FLAG_SUSTAIN) && (!m_bKeyOff || m_bPanEnvelopeSustained))
 		{
 			if (rPosition != SustainPoint)
+			{
 				rPosition++;
+			}
+			else if (!m_bPanEnvelopeSustained)
+			{
+				m_bPanEnvelopeSustained = true;
+				m_PanEnvelopeSustainTicks = 0;
+			}
+			else
+			{
+				m_PanEnvelopeSustainTicks++;
+				if (m_PanEnvelopeSustainTicks == 0 && m_bKeyOff)
+				{
+					m_bPanEnvelopeSustained = false;
+					rPosition++;
+				}
+			}
 		}
 		else
 			rPosition++;
@@ -1001,6 +1017,7 @@ public:
 		m_EnvelopeVolume = 64;
 		m_EnvelopePanning = 32 << 8;
 		m_bKeyOff = false;
+		m_bPanEnvelopeSustained = false;
 
 		// FT2 only retriggers the auto vibrato when the instrument has one
 		const FModuleInstrument* pInstrument = GetActiveInstrument();
@@ -1768,6 +1785,8 @@ private:
 
 	// Instrument Envelope & Vibrato
 	bool m_bKeyOff;
+	bool m_bPanEnvelopeSustained;		// Panning envelope reached its sustain point
+	uint16 m_PanEnvelopeSustainTicks;	// Ticks since the panning envelope reached its sustain point
 	uint8 m_EnvelopeVolume;				// 0 - 64
 	uint16 m_EnvelopePanning;			// 0 - 64 in 8.8 fixed point
 	uint8 m_InstVibPosition;
