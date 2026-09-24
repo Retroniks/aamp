@@ -449,9 +449,21 @@ public:
 				}
 
 				case EFFECT_SET_ENVELOPE_POSITION:
-					if (GetActiveInstrument())
-						m_InstVolEnvelopePosition = uint16(FMin(int(EffectParam), int(GetActiveInstrument()->m_VolumeEnvelope.m_TableSize) - 1));
+				{
+					const FModuleInstrument* pInstrument = GetActiveInstrument();
+					if (pInstrument != nullptr)
+					{
+						m_InstVolEnvelopePosition = uint16(FMin(int(EffectParam), int(pInstrument->m_VolumeEnvelope.m_TableSize) - 1));
+
+						// FT2 bug: the panning envelope position is set when the volume envelope has a sustain point
+						if (pInstrument->m_VolumeEnvelope.m_Flags & FModuleInstrument::ENVELOPE_FLAG_SUSTAIN)
+						{
+							m_InstPanEnvelopePosition = uint16(FMin(int(EffectParam), int(pInstrument->m_PanningEnvelope.m_TableSize) - 1));
+							m_bPanEnvelopeSustained = false;
+						}
+					}
 					break;
+				}
 
 				case EFFECT_PANNING_SLIDE:
 				{

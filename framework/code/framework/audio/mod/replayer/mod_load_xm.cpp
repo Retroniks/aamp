@@ -431,7 +431,10 @@ static bool XM_LoadInstrument(FReader& rStream, FModuleInstrument& rInstrument, 
 			rInstrument.m_VolumeEnvelope.m_LoopEnd = XMInstrument.m_aVolumeEnvelopePoints[XMInstrument.m_VolumeLoopEndPoint].x;
 		}
 		else
-			rInstrument.m_VolumeEnvelope.m_Flags = 0;
+		{
+			// Keep the other flags since FT2's Lxx checks the sustain flag of a disabled volume envelope
+			rInstrument.m_VolumeEnvelope.m_Flags &= ~FModuleInstrument::ENVELOPE_FLAG_ON;
+		}
 
 		// Panning envelope
 		if (rInstrument.HasPanningEnvelope() && XMInstrument.m_nPanningEnvelopePoints >= 2)
