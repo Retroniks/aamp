@@ -734,8 +734,9 @@ public:
 
 		auto& rPosition 		= m_InstVolEnvelopePosition;
 
-		// Loop End
-		if ((Flags & FModuleInstrument::ENVELOPE_FLAG_LOOP) && rPosition == LoopEnd)
+		// Loop End. FT2 skips the loop after key off when the sustain point is on the loop end
+		const bool bLeaveLoop = m_bKeyOff && (Flags & FModuleInstrument::ENVELOPE_FLAG_SUSTAIN) && SustainPoint == LoopEnd;
+		if ((Flags & FModuleInstrument::ENVELOPE_FLAG_LOOP) && rPosition == LoopEnd && !bLeaveLoop)
 			rPosition = LoopStart;
 
 		// Update volume
@@ -776,8 +777,9 @@ public:
 
 		auto& rPosition 		= m_InstPanEnvelopePosition;
 
-		// Loop End
-		if ((Flags & FModuleInstrument::ENVELOPE_FLAG_LOOP) && rPosition == LoopEnd)
+		// Loop End. FT2 skips the loop after key off when the sustain point is on the loop end
+		const bool bLeaveLoop = m_bKeyOff && (Flags & FModuleInstrument::ENVELOPE_FLAG_SUSTAIN) && SustainPoint == LoopEnd;
+		if ((Flags & FModuleInstrument::ENVELOPE_FLAG_LOOP) && rPosition == LoopEnd && !bLeaveLoop)
 			rPosition = LoopStart;
 
 		// Update panning
