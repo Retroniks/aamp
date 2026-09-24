@@ -881,7 +881,7 @@ public:
 	virtual void ComputeFinalVolume(int& rVolumeL, int& rVolumeR) const override
 	{
 		const uint64 FinalVolume = m_FadeOutVolume * m_EnvelopeVolume * FClamp(GetVolume() + GetVolumeAdd(), 0, 64) >> 15;
-		const uint FinalPanning = GetPanning() + ((m_EnvelopePanning - (32 << 8)) * (128 - FMath::Abs(GetPanning() - 128)) >> 13);
+		const uint8 FinalPanning = uint8(GetPanning() + ((m_EnvelopePanning - (32 << 8)) * (128 - FMath::Abs(GetPanning() - 128)) >> 13));
 
 		rVolumeL = int(FinalVolume * uint64(FModuleUtil::ms_aXMPanningTable[256 - FinalPanning]) >> 16);
 		rVolumeR = int(FinalVolume * uint64(FModuleUtil::ms_aXMPanningTable[FinalPanning]) >> 16);
