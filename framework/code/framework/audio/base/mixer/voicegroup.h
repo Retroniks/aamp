@@ -43,7 +43,7 @@ public:
 	// Returns a non-playing voice or nullptr if not found
 	T* FindFreeVoice();
 
-	// Set volume in dB
+	// Set volume in dB (thread-safe)
 	void SetVolumeDB(float32 dB);
 
 	// Returns the number of voices in this group

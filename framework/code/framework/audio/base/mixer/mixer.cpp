@@ -35,6 +35,7 @@ FAudioMixer::~FAudioMixer()
 void FAudioMixer::Initialize(uint nChannels, uint SampleRate)
 {
 	F_ASSERT(nChannels == 2);
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
 	m_SampleClock = 0;
 	m_SampleClockCounterStart = 0;

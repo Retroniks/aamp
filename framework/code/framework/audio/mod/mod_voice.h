@@ -33,7 +33,7 @@ public:
 	void SetSampleRate(uint SampleRate) { m_SampleRate = SampleRate; }
 	// Set waveform and looping parameters
 	void SetWaveform(const FModuleWaveform*);
-	// Set resample interpolation
+	// Set resample interpolation (thread-safe)
 	void SetInterpolation(bool bInterpolation);
 	// Copy RMS from other voice
 	void CopyRMS(const FModuleVoice& Source) { m_MeanSquareEnvelope = Source.m_MeanSquareEnvelope; }

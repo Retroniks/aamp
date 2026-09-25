@@ -59,15 +59,15 @@ public:
 	// Create voices
 	template <typename T> FUniquePtr<FVoiceGroup<T>> CreateVoices(int nMaxVoices);
 
-	// Set volume in dB
+	// Set volume in dB (thread-safe)
 	void SetPreVolumeDB(float32 dB);
-	// Set volume in dB
+	// Set volume in dB (thread-safe)
 	void SetPostVolumeDB(float32 dB);
-	// Set enable/disable flag
+	// Set enable/disable flag (thread-safe)
 	void SetEnabled(bool bEnabled);
-	// Set mixer callback, pass nullptr to disable
+	// Set mixer callback, pass nullptr to disable (thread-safe)
 	void SetMusicCallback(FMusicCallback*);
-	// Set DSP effect
+	// Set DSP effect (thread-safe)
 	void SetDSP(const FSharedPtr<FMixerDSP>& DSP);
 	// Returns the active DSP effect
 	FSharedPtr<FMixerDSP> GetDSP() const;

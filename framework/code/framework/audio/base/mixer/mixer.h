@@ -53,9 +53,9 @@ public:
 	// Mix audio
 	void Mix(float32* pBuffer, uint nFrames, bool bSilenceBuffer);
 
-	// Enable or disable clip detection
+	// Enable or disable clip detection (thread-safe)
 	void SetClipDetection(bool bEnabled);
-	// Returns true if the output signal previously have been clipped and then resets the status
+	// Returns true if the output signal previously have been clipped and then resets the status (thread-safe)
 	bool ReadClipStatus();
 
 	void ResetSampleClock();
@@ -115,6 +115,8 @@ F_INLINE bool FAudioMixer::ReadClipStatus()
 template <typename T, typename... TArgs>
 FSharedPtr<FMixerDSP> FAudioMixer::CreateDSP(TArgs&&... Args)
 {
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+
 	PurgeWeakPointers();
 
 	FSharedPtr<FMixerDSP> DSP(new T(std::forward<TArgs>(Args)...));

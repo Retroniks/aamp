@@ -188,11 +188,14 @@ void FModuleAudioPlayer::SetVisualize(bool bVisualize)
 {
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
+	m_MutexVisFrames.Lock();
+
 	if (bVisualize)
 		m_VisFrames.Alloc(64);
 	else
 		m_VisFrames.Free();
 
+	m_MutexVisFrames.Unlock();
 	m_bVisualize = bVisualize;
 }
 
@@ -215,7 +218,8 @@ void FModuleAudioPlayer::SetChannelMute(int iChannel, bool bMute)
 {
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
-	m_ChannelInfos[iChannel].m_bMute = bMute;
+	if (m_ChannelInfos.IsValidIndex(iChannel))
+		m_ChannelInfos[iChannel].m_bMute = bMute;
 }
 
 // ----------------------------------------------------------------
@@ -225,10 +229,22 @@ void FModuleAudioPlayer::SetChannelMute(int iChannel, bool bMute)
 void FModuleAudioPlayer::SetInterpolation(bool bInterpolation)
 {
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
-	F_ASSERT(m_VoiceGroup != nullptr);
+	if (m_VoiceGroup == nullptr)
+		return;
 
 	for (int i = 0; i < m_VoiceGroup->GetNumVoices(); i++)
 		m_VoiceGroup->GetVoice(i).SetInterpolation(bInterpolation);
+}
+
+// ----------------------------------------------------------------
+// Function:	GetNumChannels
+// Description:	N/A
+// ----------------------------------------------------------------
+int FModuleAudioPlayer::GetNumChannels() const
+{
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+
+	return m_ChannelInfos.GetNum();
 }
 
 // ----------------------------------------------------------------
@@ -359,6 +375,7 @@ void FModuleAudioPlayer::RenderFrame(uint64 SampleClock, bool bSeek)
 void FModuleAudioPlayer::ClearVisualizationData()
 {
 	F_ASSERT(!m_bPlaying);
+	F_CRITICAL_SECTION_SCOPE(m_MutexVisFrames);
 
 	m_VisFrames.Clear();
 	FMemory::Zero(m_CurrentVisFrame);

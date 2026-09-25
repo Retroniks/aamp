@@ -64,26 +64,26 @@ public:
 	void Stop();
 	// Dump and slow seek
 	void DumbSeek(float32 TargetPosition);
-	// Read visualization data for the given sample clock or return false if not playing
+	// Read visualization data for the given sample clock or return false if not playing (thread-safe)
 	bool UpdateVisualization(uint64 SampleClock, FModuleVisFrame& rData);
 
-	// Set volume in dB
+	// Set volume in dB (thread-safe)
 	void SetVolumeDB(float dB);
-	// Set mono enabled/disabled
+	// Set mono enabled/disabled (thread-safe)
 	void SetMono(bool bMono);
-	// Set mono enabled/disabled
+	// Set visualization enabled/disabled (thread-safe)
 	void SetVisualize(bool bVisualize);
-	// Set loop mode
+	// Set loop mode (thread-safe)
 	void SetLoopMode(FModuleLoopMode LoopMode);
-	// Set channel mute on/off
+	// Set channel mute on/off (thread-safe)
 	void SetChannelMute(int iChannel, bool bMute);
-	// Set resample interpolation
+	// Set resample interpolation (thread-safe)
 	void SetInterpolation(bool bInterpolation);
 
 	// Returns true if module is playing
 	bool IsPlaying() const { return m_bPlaying; }
 	// Returns the number of channels in the current module
-	int GetNumChannels() const { return m_ChannelInfos.GetNum(); }
+	int GetNumChannels() const;
 	// Returns a pointer to the song
 	const FModuleSong* GetSong() const { return m_Replayer.GetSong(); }
 
