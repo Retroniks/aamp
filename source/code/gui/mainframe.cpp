@@ -145,7 +145,7 @@ AMainFrame::AMainFrame()
 	m_EventHandler.Register("MainFrame.Playlist:Clear", FDelegateFactory::Create<&LThisClass::Event_Playlist_Clear>(this));
 	m_EventHandler.Register("MainFrame.Playlist:Open", FDelegateFactory::Create<&LThisClass::Event_Playlist_Open>(this), true);
 	m_EventHandler.Register("MainFrame.Playlist:OpenDirectory", FDelegateFactory::Create<&LThisClass::Event_Playlist_OpenDirectory>(this), true);
-	m_EventHandler.Register("MainFrame.Playlist:OpenStarred", FDelegateFactory::Create<&LThisClass::Event_Playlist_OpenStarred>(this));
+	m_EventHandler.Register("MainFrame.Playlist:OpenStarred", FDelegateFactory::Create<&LThisClass::Event_Playlist_OpenStarred>(this), true);
 	m_EventHandler.Register("MainFrame.Playlist:SaveAs", FDelegateFactory::Create<&LThisClass::Event_Playlist_SaveAs>(this), true);
 	m_EventHandler.Register("MainFrame.Playlist:SaveFilteredAs", FDelegateFactory::Create<&LThisClass::Event_Playlist_SaveFilteredAs>(this), true);
 	m_EventHandler.Register("MainFrame.Playlist:WriteZip", FDelegateFactory::Create<&LThisClass::Event_Playlist_WriteZip>(this), true);
