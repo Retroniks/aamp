@@ -221,8 +221,17 @@ public:
 		if (GetActiveSample())
 		{
 			const int AbsoluteNoteNumber = NoteNumber + int(GetActiveSample()->m_RelativeNote);
-			if (AbsoluteNoteNumber < 0 || AbsoluteNoteNumber > 118)
+			if (AbsoluteNoteNumber < -1 || AbsoluteNoteNumber > 118)
 				return 0; // Note out of range
+
+			// FT2 starts the sample on its note 0 but keeps the period and has no tone portamento target for it
+			if (AbsoluteNoteNumber == -1)
+			{
+				if (!bTonePorta)
+					RetrigVoice();
+
+				return 0;
+			}
 
 			const int NotePeriod = ComputeNotePeriod(AbsoluteNoteNumber, m_LastFineTune);
 
