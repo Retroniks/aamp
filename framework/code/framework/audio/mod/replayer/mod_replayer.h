@@ -49,7 +49,7 @@ public:
 	FModuleState();
 
 	void ResetSong(const FModuleSong*);
-	void ResetRow();
+	bool ResetRow();
 	void ResetTick();
 	void StepTick();
 

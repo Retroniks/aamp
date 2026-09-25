@@ -71,8 +71,10 @@ void FModuleState::ResetSong(const FModuleSong* pSong)
 // Function:	ResetRow
 // Description:	N/A
 // ----------------------------------------------------------------
-void FModuleState::ResetRow()
+bool FModuleState::ResetRow()
 {
+	bool bMoved = false;
+
 	// Pattern break
 	{
 		bool bPatternBreak = m_bPatternBreak;
@@ -84,7 +86,7 @@ void FModuleState::ResetRow()
 		if (bPatternBreak)
 		{
 			const int iOrder = (m_PatternBreakOrder >= 0) ? m_PatternBreakOrder : (m_iOrder + 1);
-			SetOrder(iOrder, m_PatternBreakRow);
+			bMoved = SetOrder(iOrder, m_PatternBreakRow);
 		}
 	}
 
@@ -93,12 +95,15 @@ void FModuleState::ResetRow()
 	{
 		m_Row = m_PatternRepeatPos;
 		m_LastPatternRepeatPos_FT2 = m_PatternRepeatPos;
+		bMoved = true;
 	}
 
 	m_bPatternBreak = false;
 	m_PatternBreakRow = 0;
 	m_PatternRepeatPos = -1;
 	m_PatternBreakOrder = -1;
+
+	return bMoved;
 }
 
 // ----------------------------------------------------------------
@@ -354,6 +359,10 @@ bool FModuleReplayer::RenderFrame(FModuleFrame& rFrame)
 		{
 			if (m_State.m_PatternDelay > 0)
 			{
+				// FT2: A break, jump or repeat on a pattern delay row happens after the first pass and the row it goes to is not read
+				if (m_pSong->IsTracker(FModuleSong::TRACKER_FT2) && m_State.ResetRow())
+					m_State.m_LastRow = m_State.m_Row++;
+
 				m_State.m_PatternDelay--;
 				ProcessEffects();
 			}
@@ -361,7 +370,9 @@ bool FModuleReplayer::RenderFrame(FModuleFrame& rFrame)
 				ProcessRow();
 		}
 		else
+		{
 			ProcessEffects();
+		}
 
 		// Update mixer
 		for (FModuleChannel* pChannel : m_Channels)
