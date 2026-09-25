@@ -648,19 +648,26 @@ public:
 			SetPeriodAdd2(0);
 
 		// Volume Fade Out
-		if (m_bKeyOff && m_FadeOutVolume && pInstrument->m_FadeOut)
+		if (m_bKeyOff && m_FadeOutVolume && m_FadeOutSpeed)
 		{
-			if (m_FadeOutVolume > pInstrument->m_FadeOut)
-				m_FadeOutVolume -= pInstrument->m_FadeOut;
+			if (m_FadeOutVolume > m_FadeOutSpeed)
+				m_FadeOutVolume -= m_FadeOutSpeed;
 			else
 				m_FadeOutVolume = 0;
 
 			FlagMixerChange(F_MOD_MIXERCHANGE_VOLUME);
 		}
 
-		// Volume Envelope
+		// Volume Envelope. FT2 uses a full envelope when the instrument has none, which a note switching instrument without retriggering can leave behind
 		if (pInstrument->HasVolumeEnvelope())
+		{
 			ProcessVolumeEnvelope();
+		}
+		else if (m_EnvelopeVolume != 64)
+		{
+			m_EnvelopeVolume = 64;
+			FlagMixerChange(F_MOD_MIXERCHANGE_VOLUME);
+		}
 
 		// Panning Envelope
 		if (pInstrument->HasPanningEnvelope())
@@ -981,17 +988,18 @@ public:
 		m_TremorCount = 0;
 		m_MultiRetrigTick = 0;
 
-		// Instrument
+		// Instrument. FT2 keeps fading out with the speed of the instrument that retriggered
+		const FModuleInstrument* pInstrument = GetActiveInstrument();
 		m_InstVolEnvelopePosition = 0;
 		m_InstPanEnvelopePosition = 0;
 		m_FadeOutVolume = 0x8000;
+		m_FadeOutSpeed = pInstrument != nullptr ? pInstrument->m_FadeOut : 0;
 		m_EnvelopeVolume = 64;
 		m_EnvelopePanning = 32 << 8;
 		m_bKeyOff = false;
 		m_bPanEnvelopeSustained = false;
 
 		// FT2 only retriggers the auto vibrato when the instrument has one
-		const FModuleInstrument* pInstrument = GetActiveInstrument();
 		if (pInstrument != nullptr && pInstrument->m_Vibrato.m_Depth > 0)
 		{
 			const int VibDepth = pInstrument->m_Vibrato.m_Depth;
@@ -1751,4 +1759,5 @@ private:
 	uint16 m_InstVolEnvelopePosition;	// Table Position
 	uint16 m_InstPanEnvelopePosition;	// Table Position
 	uint16 m_FadeOutVolume;				// 0x0 - 0x8000
+	uint16 m_FadeOutSpeed;				// Fade out per tick after key off
 };
