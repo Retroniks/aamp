@@ -124,4 +124,4 @@ private:
 };
 
 // Acquire and release within a scope
-#define F_CRITICAL_SECTION_SCOPE(Object) FCriticalSectionScope<decltype(Object)> CriticalSectionScope##__LINE__(Object)
+#define F_CRITICAL_SECTION_SCOPE(Object) FCriticalSectionScope<decltype(Object)> F_CONCAT(CriticalSectionScope, __LINE__)(Object)

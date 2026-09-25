@@ -16,6 +16,9 @@
 #define F_MEBIBYTES(Bytes)						(uint64{Bytes} << 20ull)
 // Returns the length of a static C array
 #define F_ARRAY_LENGTH(a)						int(sizeof(a) / sizeof(*(a)))
+// Concatenates two tokens after expanding macros in them
+#define F_CONCAT(a, b)							F_CONCAT_IMPL(a, b)
+#define F_CONCAT_IMPL(a, b)						a##b
 // Defines a four character constant
 #define F_FOURCC(a,b,c,d)						uint32{(uint8{a} << 24u) | (uint8{b} << 16u) | (uint8{c} << 8u) | uint8{d}}
 // Make the copy constructor and assignment operator private
