@@ -1473,8 +1473,8 @@ public:
 	// ----------------------------------------------------------------
 	void DoSampleOffset(int SampleOffset)
 	{
-		// FT2 only updates the offset memory when a note starts, so not on a key-off note
-		if (!GetActiveSample() || m_Note.m_NoteNumber == -1 || IsKeyOffNote())
+		// FT2 only updates the offset memory when a note starts, so not on a key-off note or a tone portamento row
+		if (!GetActiveSample() || m_Note.m_NoteNumber == -1 || IsKeyOffNote() || IsTonePortamento())
 			return;
 
 		if (SampleOffset)
