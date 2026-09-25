@@ -197,7 +197,7 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 
 	const FModuleState& State = m_FrameVis.m_State;
 	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
-	const int nChannels = m_pPlayer->GetNumChannels();
+	const int nChannels = m_ChannelVisInfo.GetNum();
 
 	const LMetrics Metrics = {
 		GetColumnWidth(),
@@ -513,7 +513,7 @@ bool AChannelView::OnMouseRelease(const FInputState&, int /*Button*/)
 {
 	if (m_pPlayer && m_bSoloing)
 	{
-		for (int iChannel = m_pPlayer->GetNumChannels(); iChannel--;)
+		for (int iChannel = m_ChannelVisInfo.GetNum(); iChannel--;)
 			m_pPlayer->SetChannelMute(iChannel, false);
 	}
 
@@ -533,16 +533,16 @@ bool AChannelView::OnMouseMove(const FInputState& InputState)
 	{
 		const int iSoloChannel = GetArranged().GetLocalPosition(InputState.GetMousePosition()).x / GetColumnWidth() - 1;
 
-		m_bSoloing = iSoloChannel >= 0 && iSoloChannel < m_pPlayer->GetNumChannels();
+		m_bSoloing = iSoloChannel >= 0 && iSoloChannel < m_ChannelVisInfo.GetNum();
 
 		if (m_bSoloing)
 		{
-			for (int iChannel = m_pPlayer->GetNumChannels(); iChannel--;)
+			for (int iChannel = m_ChannelVisInfo.GetNum(); iChannel--;)
 				m_pPlayer->SetChannelMute(iChannel, iChannel != iSoloChannel);
 		}
 		else
 		{
-			for (int iChannel = m_pPlayer->GetNumChannels(); iChannel--;)
+			for (int iChannel = m_ChannelVisInfo.GetNum(); iChannel--;)
 				m_pPlayer->SetChannelMute(iChannel, false);
 		}
 
