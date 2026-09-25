@@ -23,8 +23,6 @@ FModuleChannel::FModuleChannel()
 	m_iLastInstrument = -1;
 	m_iActiveInstrument = -1;
 	m_iActiveSample = -1;
-	m_PrevEffect = 0;
-	m_PrevEffectParam = 0;
 	m_TrigPosition = 0;
 	m_Period = 0;
 	m_PeriodAdd = 0;

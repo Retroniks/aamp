@@ -103,9 +103,9 @@ private:
 	int m_GlobalMixerChanges;			// Mixer changes affecting all channels
 
 	int m_PatternDelay;					// Current pattern delay
-	int m_PatternBreakRow;				// TBA
-	int m_PatternBreakOrder;			// TBA
-	int m_PatternRepeatPos;				// TBA
+	int m_PatternBreakRow;				// Row the next order starts at after a break or jump on the current row
+	int m_PatternBreakOrder;			// Order a jump on the current row goes to, -1 for the next order
+	int m_PatternRepeatPos;				// Row a pattern loop on the current row jumps back to, -1 for none
 	int m_BreakPos_FT2;					// Row that E6x, Bxx and Dxx share, used and cleared by the next order change
 	bool m_bPatternBreak;				// Used both for break and jump
 

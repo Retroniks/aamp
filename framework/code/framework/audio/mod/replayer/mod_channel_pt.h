@@ -72,6 +72,8 @@ public:
 		m_TremoloControl = 0;
 		m_TremoloSpeed = 0;
 		m_TremoloDepth = 0;
+		m_PrevEffect = 0;
+		m_PrevEffectParam = 0;
 
 		ResetInstrument();
 	}
@@ -769,4 +771,6 @@ private:
 	uint8 m_TremoloControl;
 	uint8 m_TremoloSpeed;
 	uint8 m_TremoloDepth;
+	uint8 m_PrevEffect;					// Effect of the previous row
+	uint8 m_PrevEffectParam;			// Effect parameter of the previous row
 };

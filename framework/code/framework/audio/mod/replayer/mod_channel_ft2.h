@@ -121,6 +121,8 @@ public:
 		m_PanSlideSpeed = 0;
 		m_LastFineTune = 0;
 		m_LastNoteNumber = -1;
+		m_PrevEffect = 0;
+		m_PrevEffectParam = 0;
 		m_InstVibPosition = 0;
 		m_InstVibAmp = 0;
 		m_InstVibSweep = 0;
@@ -1763,6 +1765,8 @@ private:
 	int8 m_PanSlideSpeed;
 	int8 m_LastFineTune;
 	int8 m_LastNoteNumber;				// Last triggered note, used by retriggers and note delays without a note
+	uint8 m_PrevEffect;					// Effect of the previous row
+	uint8 m_PrevEffectParam;			// Effect parameter of the previous row
 
 	// Instrument Envelope & Vibrato
 	bool m_bKeyOff;
