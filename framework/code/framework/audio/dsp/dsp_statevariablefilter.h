@@ -16,6 +16,14 @@
 // ----------------------------------------------------------------
 class FMixerDSP_StateVariableFilter : public FMixerDSP
 {
+	struct LState
+	{
+		float32 m_Low;
+		float32 m_High;
+		float32 m_Band;
+		float32 m_Notch;
+	} m_States[F_AUDIO_MAX_CHANNELS];
+
 public:
 	enum class LFilter
 	{
@@ -25,7 +33,17 @@ public:
 		NOTCH
 	};
 
-	FMixerDSP_StateVariableFilter(LFilter Filter, float32 Frequency, float32 Q = 1.4142f);
+	struct LParameters
+	{
+		// Filter type (lowpass, highpass, bandpass, notch)
+		LFilter m_Filter = LFilter::LOWPASS;
+		// Cutoff frequency in Hz
+		float32 m_Frequency = 1000.0f;
+		// Resonance (Q factor, typically 0.5 to 10.0)
+		float32 m_Q = 1.4142f;
+	};
+
+	FMixerDSP_StateVariableFilter(const LParameters& Parameters);
 	~FMixerDSP_StateVariableFilter() = default;
 
 	// Reset
@@ -33,28 +51,19 @@ public:
 	// Process buffer
 	virtual void Process(const FAudioMixInfo&) override final;
 
-	// Reset filter state for all channels
-	void Reset();
-	// Set filter type (lowpass, highpass, bandpass, notch)
-	void SetFilter(LFilter);
-	// Set cutoff frequency in Hz
-	void SetFrequency(float32);
-	// Set resonance (Q factor, typically 0.5 to 10.0)
-	void SetQ(float32);
+	// Apply parameters (thread-safe)
+	void ApplyParameters(const LParameters& Parameters);
+	// Returns current parameters (thread-safe)
+	LParameters GetParameters() const;
 
 private:
+	void Reset();
 	void Recalculate(const FAudioMixInfo&);
 
-	struct LState
-	{
-		float32 m_Low;
-		float32 m_High;
-		float32 m_Band;
-		float32 m_Notch;
-	} m_States[F_AUDIO_MAX_CHANNELS];
-
-	LFilter m_Filter = LFilter::LOWPASS;
-	float32 m_Frequency = 0.0f;
+private:
+	std::atomic<LFilter> m_Filter;
+	std::atomic<float32> m_Frequency;
+	std::atomic<float32> m_Q;
+	float32 m_CalculatedFrequency = 0.0f;
 	float32 m_kF = 0.0f;
-	float32 m_kQ = 0.0f;
 };

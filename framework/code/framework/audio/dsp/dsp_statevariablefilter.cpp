@@ -13,12 +13,10 @@
 // Function:	FMixerDSP_StateFilter
 // Description:	N/A
 // ----------------------------------------------------------------
-FMixerDSP_StateVariableFilter::FMixerDSP_StateVariableFilter(LFilter Filter, float32 Frequency, float32 Q)
+FMixerDSP_StateVariableFilter::FMixerDSP_StateVariableFilter(const LParameters& Parameters)
 {
 	Reset();
-	SetQ(Q);
-	SetFilter(Filter);
-	SetFrequency(Frequency);
+	ApplyParameters(Parameters);
 }
 
 // ----------------------------------------------------------------
@@ -37,12 +35,12 @@ void FMixerDSP_StateVariableFilter::Reset(const FAudioMixInfo& Context)
 // ----------------------------------------------------------------
 void FMixerDSP_StateVariableFilter::Process(const FAudioMixInfo& Context)
 {
-	if (m_kF < 0)
+	if (m_Frequency.load(std::memory_order_relaxed) != m_CalculatedFrequency)
 		Recalculate(Context);
 
 	const auto kF = m_kF;
-	const auto kQ = m_kQ;
-	const auto iSelectedOutput = uint(m_Filter);
+	const auto kQ = m_Q.load(std::memory_order_relaxed);
+	const auto iSelectedOutput = uint(m_Filter.load(std::memory_order_relaxed));
 
 	for (uint i = 0, c = 0; i < Context.m_nSamples; i++, c++)
 	{
@@ -65,6 +63,31 @@ void FMixerDSP_StateVariableFilter::Process(const FAudioMixInfo& Context)
 }
 
 // ----------------------------------------------------------------
+// Function:	ApplyParameters
+// Description:	N/A
+// ----------------------------------------------------------------
+void FMixerDSP_StateVariableFilter::ApplyParameters(const LParameters& Parameters)
+{
+	m_Filter.store(Parameters.m_Filter, std::memory_order_relaxed);
+	m_Frequency.store(Parameters.m_Frequency, std::memory_order_relaxed);
+	m_Q.store(Parameters.m_Q, std::memory_order_relaxed);
+}
+
+// ----------------------------------------------------------------
+// Function:	GetParameters
+// Description:	N/A
+// ----------------------------------------------------------------
+FMixerDSP_StateVariableFilter::LParameters FMixerDSP_StateVariableFilter::GetParameters() const
+{
+	LParameters Parameters;
+	Parameters.m_Filter = m_Filter.load(std::memory_order_relaxed);
+	Parameters.m_Frequency = m_Frequency.load(std::memory_order_relaxed);
+	Parameters.m_Q = m_Q.load(std::memory_order_relaxed);
+
+	return Parameters;
+}
+
+// ----------------------------------------------------------------
 // Function:	Reset
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -74,39 +97,12 @@ void FMixerDSP_StateVariableFilter::Reset()
 }
 
 // ----------------------------------------------------------------
-// Function:	SetFilter
-// Description:	N/A
-// ----------------------------------------------------------------
-void FMixerDSP_StateVariableFilter::SetFilter(LFilter Filter)
-{
-	m_Filter = Filter;
-}
-
-// ----------------------------------------------------------------
-// Function:	SetFrequency
-// Description:	N/A
-// ----------------------------------------------------------------
-void FMixerDSP_StateVariableFilter::SetFrequency(float32 Frequency)
-{
-	m_Frequency = Frequency;
-	m_kF = -1.0f;
-}
-
-// ----------------------------------------------------------------
-// Function:	SetResonance
-// Description:	N/A
-// ----------------------------------------------------------------
-void FMixerDSP_StateVariableFilter::SetQ(float32 Q)
-{
-	m_kQ = Q;
-}
-
-// ----------------------------------------------------------------
 // Function:	Recalculate
 // Description:	N/A
 // ----------------------------------------------------------------
 void FMixerDSP_StateVariableFilter::Recalculate(const FAudioMixInfo& Context)
 {
 	F_ASSERT(Context.m_SampleRate > 0);
-	m_kF = 2.0f * FMath::Sin(FMath::Numbers<float32>::PI * m_Frequency / (Context.m_SampleRate * STATE_FILTER_OVERSAMPLING));
+	m_CalculatedFrequency = m_Frequency.load(std::memory_order_relaxed);
+	m_kF = 2.0f * FMath::Sin(FMath::Numbers<float32>::PI * m_CalculatedFrequency / (Context.m_SampleRate * STATE_FILTER_OVERSAMPLING));
 }
