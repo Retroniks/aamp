@@ -21,7 +21,7 @@ public:
 	// Construct from two scalars representing x, y
 	F_INLINE constexpr FVector2(T a, T b) : x(a), y(b) { }
 	// Construct a copy of another vector
-	F_INLINE constexpr FVector2(const FVector2<T>& a) : x(a.x), y(a.y) { }
+	constexpr FVector2(const FVector2<T>&) = default;
 	// Construct from a scalar representing all components
 	F_INLINE explicit constexpr FVector2(T a) : x(a), y(a) { }
 	// Construct from a pointer to two scalars
@@ -61,7 +61,7 @@ public:
 	// Compare inequality
 	F_INLINE bool operator != (const FVector2<T>& a) const { return (x != a.x || y != a.y); }
 	// Assign vector
-	F_INLINE const FVector2<T>& operator = (const FVector2<T>& a) { x = a.x; y = a.y; return *this; }
+	constexpr FVector2<T>& operator = (const FVector2<T>&) = default;
 	// Access component by index
 	F_INLINE T& operator [] (int i) { F_ASSERT(i >= 0 && i < 2); return *(&x + i); }
 	// Access component by index (const)
@@ -298,3 +298,7 @@ F_INLINE bool FVector2<T>::IsOrthogonal(const FVector2<T>& a, const FVector2<T>&
 // Type definitions for common vector types using GLSL style names
 using vec2 = FVector2<float32>;
 using ivec2 = FVector2<int32>;
+
+// Keep vectors trivially copyable so they work with std::atomic and memcpy
+F_ASSERT_STATIC(std::is_trivially_copyable_v<vec2>);
+F_ASSERT_STATIC(std::is_trivially_copyable_v<ivec2>);

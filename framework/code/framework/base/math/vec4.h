@@ -37,8 +37,9 @@ namespace FVector4Internal
 	struct LStorage
 	{
 		F_INLINE constexpr LStorage() : x(0), y(0), z(0), w(0) {}
-		F_INLINE constexpr LStorage(const LStorage& o) : x(o.x), y(o.y), z(o.z), w(o.w) {}
+		constexpr LStorage(const LStorage&) = default;
 		F_INLINE constexpr LStorage(T x, T y, T z, T w) : x(x), y(y), z(z), w(w) {}
+		constexpr LStorage& operator = (const LStorage&) = default;
 
 		T x, y, z, w;
 	};
@@ -52,9 +53,10 @@ namespace FVector4Internal
 	struct LStorage<T, true>
 	{
 		F_INLINE constexpr LStorage() : v(v128::Zero()) {}
-		F_INLINE constexpr LStorage(const LStorage& o) : v(o.v) {}
+		constexpr LStorage(const LStorage&) = default;
 		F_INLINE constexpr LStorage(v128 v2) : v(v2) {}
 		F_INLINE constexpr LStorage(T x, T y, T z, T w) : x(x), y(y), z(z), w(w) {}
+		constexpr LStorage& operator = (const LStorage&) = default;
 
 		union
 		{
@@ -90,7 +92,7 @@ public:
 	// Construct from four scalars representing x, y, z, w
 	F_INLINE constexpr FVector4(T a, T b, T c, T d) : LStorageClass(a, b, c, d) {}
 	// Construct a copy of another vector
-	F_INLINE constexpr FVector4(const FVector4<T>& v) : LStorageClass(v) { }
+	constexpr FVector4(const FVector4<T>&) = default;
 	// Construct from a scalar representing all components
 	F_INLINE explicit constexpr FVector4(T a) : LStorageClass(a, a, a, a) {}
 	// Construct from a pointer to four scalars
@@ -130,7 +132,7 @@ public:
 	// Compare inequality
 	F_INLINE bool operator != (const FVector4<T>& a) const { return (x != a.x || y != a.y || z != a.z || w != a.w); }
 	// Assign vector
-	F_INLINE const FVector4<T>& operator = (const FVector4<T>& a) { x = a.x; y = a.y; z = a.z; w = a.w; return *this; }
+	constexpr FVector4<T>& operator = (const FVector4<T>&) = default;
 	// Access component by index
 	F_INLINE T& operator [] (int i) { F_ASSERT(i >= 0 && i < 4); return *(&x + i); }
 	// Access component by index (const)
@@ -705,17 +707,6 @@ F_INLINE bool FVector4<float32>::operator != (const FVector4<float32>& a) const
 }
 
 // ----------------------------------------------------------------
-// Function:	operator =
-// Description:	SIMD-optimized assignment
-// ----------------------------------------------------------------
-template <>
-F_INLINE const FVector4<float32>& FVector4<float32>::operator = (const FVector4<float32>& a)
-{
-	v = a.v;
-	return *this;
-}
-
-// ----------------------------------------------------------------
 // Function:	Dot3
 // Description:	SIMD-optimized xyz dot product
 // ----------------------------------------------------------------
@@ -1096,17 +1087,6 @@ F_INLINE bool FVector4<int32>::operator != (const FVector4<int32>& a) const
 }
 
 // ----------------------------------------------------------------
-// Function:	operator =
-// Description:	SIMD-optimized assignment
-// ----------------------------------------------------------------
-template <>
-F_INLINE const FVector4<int32>& FVector4<int32>::operator = (const FVector4<int32>& a)
-{
-	v = a.v;
-	return *this;
-}
-
-// ----------------------------------------------------------------
 // Function:	Min
 // Description:	SIMD-optimized component-wise minimum
 // ----------------------------------------------------------------
@@ -1151,3 +1131,7 @@ F_INLINE bool FVector4<int32>::IsZero(const FVector4<int32>& v)
 // Type definitions for common vector types using GLSL style names
 using vec4 = FVector4<float32>;
 using ivec4 = FVector4<int32>;
+
+// Keep vectors trivially copyable so they work with std::atomic and memcpy
+F_ASSERT_STATIC(std::is_trivially_copyable_v<vec4>);
+F_ASSERT_STATIC(std::is_trivially_copyable_v<ivec4>);

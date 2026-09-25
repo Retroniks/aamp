@@ -21,7 +21,7 @@ public:
 	// Construct from three scalars representing x, y, z
 	F_INLINE constexpr FVector3(T a, T b, T c) : x(a), y(b), z(c) { }
 	// Construct a copy of another vector
-	F_INLINE constexpr FVector3(const FVector3<T>& a) : x(a.x), y(a.y), z(a.z) { }
+	constexpr FVector3(const FVector3<T>&) = default;
 	// Construct from a scalar representing all components
 	F_INLINE explicit constexpr FVector3(T a) : x(a), y(a), z(a) { }
 	// Construct from a pointer to three scalars
@@ -61,7 +61,7 @@ public:
 	// Compare inequality
 	F_INLINE bool operator != (const FVector3<T>& a) const { return (x != a.x || y != a.y || z != a.z); }
 	// Assign vector
-	F_INLINE const FVector3<T>& operator = (const FVector3<T>& a) { x = a.x; y = a.y; z = a.z; return *this; }
+	constexpr FVector3<T>& operator = (const FVector3<T>&) = default;
 	// Access component by index
 	F_INLINE T& operator [] (int i) { F_ASSERT(i >= 0 && i < 3); return *(&x + i); }
 	// Access component by index (const)
@@ -344,3 +344,7 @@ F_INLINE bool FVector3<T>::IsOrthogonal(const FVector3<T>& a, const FVector3<T>&
 // Type definitions for common vector types using GLSL style names
 using vec3 = FVector3<float32>;
 using ivec3 = FVector3<int32>;
+
+// Keep vectors trivially copyable so they work with std::atomic and memcpy
+F_ASSERT_STATIC(std::is_trivially_copyable_v<vec3>);
+F_ASSERT_STATIC(std::is_trivially_copyable_v<ivec3>);
