@@ -306,7 +306,8 @@ public:
 			switch (m_Note.m_Effect)
 			{
 				case EFFECT_TONE_PORTA:
-					InitTonePorta(NotePeriod, EffectParam);
+					// FT2 only takes the speed from the volume column when it has a tone portamento too
+					InitTonePorta(NotePeriod, VolumeColumn >> 4 == VOLCOL_TONE_PORTA ? 0 : EffectParam);
 					break;
 
 				case EFFECT_VOLSLIDE_TONE_PORTA:
