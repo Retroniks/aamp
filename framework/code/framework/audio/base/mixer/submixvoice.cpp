@@ -41,15 +41,6 @@ FUniquePtr<FSubmixVoice> FSubmixVoice::CreateSubmixVoice()
 }
 
 // ----------------------------------------------------------------
-// Function:	SetPreVolumeDB
-// Description:	N/A
-// ----------------------------------------------------------------
-void FSubmixVoice::SetPreVolumeDB(float32 dB)
-{
-	m_VolumePre.store(FAudioUtil::ConvertdB2Linear(dB), std::memory_order_relaxed);
-}
-
-// ----------------------------------------------------------------
 // Function:	SetPostVolumeDB
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -234,7 +225,7 @@ void FSubmixVoice::MixVoices(const FAudioMixInfo& Context)
 {
 	// Mix voices
 	for (auto& rVoiceGroup : m_VoiceGroups)
-		rVoiceGroup->Mix(Context, m_VolumePre.load(std::memory_order_relaxed));
+		rVoiceGroup->Mix(Context);
 }
 
 // ----------------------------------------------------------------
@@ -248,7 +239,7 @@ void FSubmixVoice::MixVoices(FAudioMixInfo& rContext, uint nFrames)
 
 	// Mix voices
 	for (auto& rVoiceGroup : m_VoiceGroups)
-		rVoiceGroup->Mix(rContext, m_VolumePre.load(std::memory_order_relaxed));
+		rVoiceGroup->Mix(rContext);
 
 	rContext.m_pBuffer += rContext.m_nSamples;
 }

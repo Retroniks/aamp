@@ -59,9 +59,7 @@ public:
 	// Create voices
 	template <typename T> FUniquePtr<FVoiceGroup<T>> CreateVoices(int nMaxVoices);
 
-	// Set volume in dB (thread-safe)
-	void SetPreVolumeDB(float32 dB);
-	// Set volume in dB (thread-safe)
+	// Set volume in dB applied after the DSP (thread-safe)
 	void SetPostVolumeDB(float32 dB);
 	// Set enable/disable flag (thread-safe)
 	void SetEnabled(bool bEnabled);
@@ -95,7 +93,6 @@ private:
 	FMusicCallback* m_pMusic = nullptr;
 	FSubmixVoice* m_pSend = nullptr;
 	FMutex m_Mutex;
-	std::atomic<float32> m_VolumePre = 1.0f;
 	std::atomic<float32> m_VolumePost = 1.0f;
 	std::atomic<bool> m_bEnabled = false;
 	uint m_nMusicFramesLeft = 0;

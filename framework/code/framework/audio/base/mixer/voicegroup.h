@@ -21,7 +21,7 @@ class FVoiceGroupBase
 {
 public:
 	virtual ~FVoiceGroupBase() { }
-	virtual void Mix(const FAudioMixInfo&, float32 OuterVolume) pure;
+	virtual void Mix(const FAudioMixInfo&) pure;
 
 protected:
 	FSubmixVoice* m_pSend = nullptr;
@@ -56,7 +56,7 @@ public:
 	const T& GetVoice(int i) const { return *m_Voices[i]; }
 
 	// Mix voices
-	virtual void Mix(const FAudioMixInfo&, float32 OuterVolume) override;
+	virtual void Mix(const FAudioMixInfo&) override;
 
 protected:
 	FArray<T*> m_Voices;
@@ -145,9 +145,9 @@ int FVoiceGroup<T>::GetNumPlayingVoices() const
 // Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
-void FVoiceGroup<T>::Mix(const FAudioMixInfo& Context, float32 OuterVolume)
+void FVoiceGroup<T>::Mix(const FAudioMixInfo& Context)
 {
-	const float32 Volume = m_Volume.load(std::memory_order_relaxed) * OuterVolume;
+	const float32 Volume = m_Volume.load(std::memory_order_relaxed);
 
 	for (auto pVoice : m_Voices)
 		pVoice->Mix(Context, Volume);
