@@ -35,6 +35,7 @@ FSubmixVoice::~FSubmixVoice()
 FUniquePtr<FSubmixVoice> FSubmixVoice::CreateSubmixVoice()
 {
 	FUniquePtr<FSubmixVoice> SubmixVoice(new FSubmixVoice(m_pMixer));
+	SubmixVoice->m_pSend = this;
 	Add(SubmixVoice);
 	return SubmixVoice;
 }
@@ -136,14 +137,17 @@ void FSubmixVoice::Mix(const FAudioMixInfo& Context, bool bMasterSubmix)
 		pMixBuffer = m_SubmixBuffer.GetPtr();
 	}
 
+	FAudioMixInfo SubmixContext = Context;
+	SubmixContext.m_pBuffer = pMixBuffer;
+
 	// Mix child sub-mix voices
 	for (auto& rSubmixVoice : m_SubmixVoices)
-		rSubmixVoice->Mix(Context, false);
+		rSubmixVoice->Mix(SubmixContext, false);
 
 	// Mix voices and handle music callback
 	if (m_pMusic)
 	{
-		FAudioMixInfo ContextCopy = Context;
+		FAudioMixInfo ContextCopy = SubmixContext;
 		uint nFramesLeft = Context.m_nFrames;
 		uint nMusicFramesLeft = m_nMusicFramesLeft;
 
@@ -172,29 +176,40 @@ void FSubmixVoice::Mix(const FAudioMixInfo& Context, bool bMasterSubmix)
 	}
 	else
 	{
-		MixVoices(Context);
+		MixVoices(SubmixContext);
 	}
 
 	// Process DSP
 	if (bProcessDSP)
-	{
-		FAudioMixInfo SubmixContext = Context;
-		SubmixContext.m_pBuffer = pMixBuffer;
 		m_DSP->Process(SubmixContext);
-	}
 
-	// Apply volume
-	if (bApplyPostVolume)
+	// Add the sub-mix buffer to the output or apply volume in place on the master sub-mix
+	if (bUseSubmixBuffer || bApplyPostVolume)
 	{
 		float32* pBuffer = Context.m_pBuffer;
 		const float32* pBufferEnd = pBuffer + Context.m_nSamples;
+		const float32* pBufferEnd16 = pBuffer + (Context.m_nSamples & ~15);
 		const float32 Volume = m_VolumePost.load(std::memory_order_relaxed);
 		const v128 vVolume = v128::Scalar(Volume);
 
-		if (bMasterSubmix)
+		if (bUseSubmixBuffer)
 		{
-			const float32* pBufferEnd16 = pBuffer + (Context.m_nSamples & ~15);
+			while (pBuffer < pBufferEnd16)
+			{
+				v128::Store(v128::MulAdd(v128::Load(pMixBuffer), vVolume, v128::Load(pBuffer)), pBuffer);
+				v128::Store(v128::MulAdd(v128::Load(pMixBuffer + 4), vVolume, v128::Load(pBuffer + 4)), pBuffer + 4);
+				v128::Store(v128::MulAdd(v128::Load(pMixBuffer + 8), vVolume, v128::Load(pBuffer + 8)), pBuffer + 8);
+				v128::Store(v128::MulAdd(v128::Load(pMixBuffer + 12), vVolume, v128::Load(pBuffer + 12)), pBuffer + 12);
+				pBuffer += 16;
+				pMixBuffer += 16;
+			}
 
+			F_PRAGMA_LOOP_NOVECTOR
+			while (pBuffer < pBufferEnd)
+				*pBuffer++ += *pMixBuffer++ * Volume;
+		}
+		else
+		{
 			while (pBuffer < pBufferEnd16)
 			{
 				v128::Store(v128::Mul(v128::Load(pBuffer), vVolume), pBuffer);
@@ -207,24 +222,6 @@ void FSubmixVoice::Mix(const FAudioMixInfo& Context, bool bMasterSubmix)
 			F_PRAGMA_LOOP_NOVECTOR
 			while (pBuffer < pBufferEnd)
 				*pBuffer++ *= Volume;
-		}
-		else
-		{
-			const float32* pBufferEnd16 = pBuffer + (Context.m_nSamples & ~15);
-
-			while (pBuffer < pBufferEnd16)
-			{
-				v128::Store(v128::Mul(v128::Load(pMixBuffer), vVolume), pBuffer);
-				v128::Store(v128::Mul(v128::Load(pMixBuffer + 4), vVolume), pBuffer + 4);
-				v128::Store(v128::Mul(v128::Load(pMixBuffer + 8), vVolume), pBuffer + 8);
-				v128::Store(v128::Mul(v128::Load(pMixBuffer + 12), vVolume), pBuffer + 12);
-				pBuffer += 16;
-				pMixBuffer += 16;
-			}
-
-			F_PRAGMA_LOOP_NOVECTOR
-			while (pBuffer < pBufferEnd)
-				*pBuffer++ = *pMixBuffer++ * Volume;
 		}
 	}
 }
