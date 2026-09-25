@@ -1337,9 +1337,16 @@ public:
 		// Only volume and panning are set from the volume column
 		const uint8 VolumeColumn = m_Note.m_VolumeColumn;
 		if (VolumeColumn >= 0x10 && VolumeColumn <= 0x50)
+		{
 			SetVolume(VolumeColumn - 0x10);
+		}
 		else if (VolumeColumn >> 4 == VOLCOL_SET_PANNING_POSITION)
-			SetPanning((VolumeColumn & 0xF) << 4);
+		{
+			// FT2 bug: without an instrument number or a panning envelope the mixer doesn't hear the panning of a key-off note until the next note or panning slide, so aamp drops it
+			const FModuleInstrument* pInstrument = GetActiveInstrument();
+			if (!IsKeyOffNote() || m_Note.m_iInstrument != -1 || (pInstrument != nullptr && pInstrument->HasPanningEnvelope()))
+				SetPanning((VolumeColumn & 0xF) << 4);
+		}
 	}
 
 	// ----------------------------------------------------------------
