@@ -63,7 +63,7 @@ public:
 	void SetPatternJump(int iOrder);
 	void SetPatternBreak(int Row);
 	void SetPatternDelay(int Delay) { m_PatternDelay = Delay; }
-	void SetPatternRepeatPos(int Pos) { m_PatternRepeatPos = Pos; }
+	void SetPatternRepeatPos(int Pos);
 
 	void SetLoopMode(FModuleLoopMode LoopMode) { m_LoopMode = LoopMode; }
 	FModuleLoopMode GetLoopMode() const { return m_LoopMode; }
@@ -106,7 +106,7 @@ private:
 	int m_PatternBreakRow;				// TBA
 	int m_PatternBreakOrder;			// TBA
 	int m_PatternRepeatPos;				// TBA
-	int m_LastPatternRepeatPos_FT2;		// FT2 specific
+	int m_BreakPos_FT2;					// Row that E6x, Bxx and Dxx share, used and cleared by the next order change
 	bool m_bPatternBreak;				// Used both for break and jump
 
 	bool m_bResetPattern;				// Reset pattern on next row

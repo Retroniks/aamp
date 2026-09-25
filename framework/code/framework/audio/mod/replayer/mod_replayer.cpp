@@ -59,7 +59,7 @@ void FModuleState::ResetSong(const FModuleSong* pSong)
 	m_PatternBreakRow = 0;
 	m_PatternBreakOrder = -1;
 	m_PatternRepeatPos = -1;
-	m_LastPatternRepeatPos_FT2 = 0;
+	m_BreakPos_FT2 = 0;
 	m_bPatternBreak = false;
 
 	m_bResetPattern = true;
@@ -73,6 +73,7 @@ void FModuleState::ResetSong(const FModuleSong* pSong)
 // ----------------------------------------------------------------
 bool FModuleState::ResetRow()
 {
+	const bool bFT2 = m_pSong->IsTracker(FModuleSong::TRACKER_FT2);
 	bool bMoved = false;
 
 	// Pattern break
@@ -85,16 +86,20 @@ bool FModuleState::ResetRow()
 
 		if (bPatternBreak)
 		{
+			// FT2: The new order starts at the row of the last E6x, Bxx or Dxx on the row
 			const int iOrder = (m_PatternBreakOrder >= 0) ? m_PatternBreakOrder : (m_iOrder + 1);
-			bMoved = SetOrder(iOrder, m_PatternBreakRow);
+			bMoved = SetOrder(iOrder, bFT2 ? m_BreakPos_FT2 : m_PatternBreakRow);
+
+			if (bFT2 && bMoved)
+				m_BreakPos_FT2 = 0;
 		}
 	}
 
-	// Pattern repeat
-	if (m_PatternRepeatPos >= 0)
+	// Pattern repeat. In FT2 a break on the same row wins unless NEVER loop mode dropped it
+	if (m_PatternRepeatPos >= 0 && !(bFT2 && bMoved))
 	{
 		m_Row = m_PatternRepeatPos;
-		m_LastPatternRepeatPos_FT2 = m_PatternRepeatPos;
+		m_BreakPos_FT2 = m_PatternRepeatPos;
 		bMoved = true;
 	}
 
@@ -183,8 +188,8 @@ bool FModuleState::SetNextOrder()
 	// FT2: Starting row is affected by the last pattern repeat
 	if (m_pSong->IsTracker(FModuleSong::TRACKER_FT2))
 	{
-		StartingRow = m_LastPatternRepeatPos_FT2;
-		m_LastPatternRepeatPos_FT2 = 0;
+		StartingRow = m_BreakPos_FT2;
+		m_BreakPos_FT2 = 0;
 	}
 
 	const bool bLastOrder = m_iOrder == m_pSong->GetNumOrders() - 1;
@@ -238,6 +243,8 @@ void FModuleState::SetPatternJump(int iOrder)
 	// ST3: No row reset
 	if (!m_pSong->IsTracker(FModuleSong::TRACKER_ST3))
 		m_PatternBreakRow = 0;
+
+	m_BreakPos_FT2 = 0;
 }
 
 // ----------------------------------------------------------------
@@ -248,6 +255,17 @@ void FModuleState::SetPatternBreak(int Row)
 {
 	m_bPatternBreak = true;
 	m_PatternBreakRow = Row;
+	m_BreakPos_FT2 = Row;
+}
+
+// ----------------------------------------------------------------
+// Function:	SetPatternRepeatPos
+// Description:	N/A
+// ----------------------------------------------------------------
+void FModuleState::SetPatternRepeatPos(int Pos)
+{
+	m_PatternRepeatPos = Pos;
+	m_BreakPos_FT2 = Pos;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
