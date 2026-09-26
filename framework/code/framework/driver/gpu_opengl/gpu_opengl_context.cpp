@@ -825,10 +825,14 @@ void FGpuContext_OpenGL::ApplyAttrib(const FGpuGeometry* pGeometry, const FGpuGr
 		else
 			glColorMask(0, 0, 0, 0);
 	}
-	// Scissor
-	if (m_CachedState.m_ScissorRect != pAttrib->m_ScissorRect || bForce)
+	// Scissor rects are top-left based. The swapchain viewport is flipped by SetViewport so rects are flipped against
+	// the swapchain height. An off-screen viewport is not flipped but NDC.y=+1 still lands at its high GL rows, so its
+	// content is upside down within the viewport and rects are flipped within it to line up with the rendered pixels
+	const int ScissorFlipY = m_pFramebuffer != nullptr ? 2 * m_ViewportPos.y + m_ViewportDim.y : m_FramebufferHeight;
+	if (m_CachedState.m_ScissorRect != pAttrib->m_ScissorRect || m_ScissorFlipY != ScissorFlipY || bForce)
 	{
 		m_CachedState.m_ScissorRect = pAttrib->m_ScissorRect;
+		m_ScissorFlipY = ScissorFlipY;
 		if (m_CachedState.m_ScissorRect)
 		{
 			const int MinX = (m_CachedState.m_ScissorRect) & 0x3FFF;
@@ -837,15 +841,12 @@ void FGpuContext_OpenGL::ApplyAttrib(const FGpuGeometry* pGeometry, const FGpuGr
 			const int MaxY = (m_CachedState.m_ScissorRect >> 42) & 0x3FFF;
 
 			glEnable(GL_SCISSOR_TEST);
-			// Always flip Y against the current target's height, regardless of FBO/backbuffer.
-			// For the backbuffer this matches the SetViewport flip. For FBOs the geometry is
-			// rendered without a viewport flip, but with default GL clip-space (LOWER_LEFT)
-			// NDC.y=+1 still lands at the high-window-Y end of memory, so partial scissors
-			// must also be measured from that end to line up with the rendered pixels.
-			glScissor(MinX, m_FramebufferHeight - MaxY, MaxX - MinX, MaxY - MinY);
+			glScissor(MinX, ScissorFlipY - MaxY, MaxX - MinX, MaxY - MinY);
 		}
 		else
+		{
 			glDisable(GL_SCISSOR_TEST);
+		}
 	}
 	// Stencil
 	if (m_CachedState.m_bStencil != pAttrib->m_bStencil || bForce)

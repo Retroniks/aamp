@@ -118,6 +118,7 @@ protected:
 	ivec2 m_ViewportDim;
 
 	int m_FramebufferHeight = 0;
+	int m_ScissorFlipY = 0; // Row the applied scissor rect was flipped against
 	int m_BeginRenderCount = 0;
 	int m_OpenGLVersion = 0; // 330 = OpenGL 3.3, 460 = OpenGL 4.6
 	int m_DispatchDepth = 0;
