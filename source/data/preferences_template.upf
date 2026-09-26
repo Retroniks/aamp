@@ -98,7 +98,8 @@ sequential:
 			"Bars",
 			"Bars with Peak",
 			"Stripe",
-			"Spectrum"
+			"Spectrum",
+			"Spectrum with Peak"
 		]
 	}
 },

@@ -21,7 +21,8 @@ enum class AVisualization
 	BARS,
 	BARS_WITH_PEAK,
 	STRIPE,
-	SPECTRUM
+	SPECTRUM,
+	SPECTRUM_WITH_PEAK
 };
 
 // ----------------------------------------------------------------
@@ -67,6 +68,12 @@ class AChannelView : public FFillLayout
 		int m_aSmoothEnvelope[2];
 		float32 m_aPeak[2];
 		FTime m_aPeakTime[2];
+	};
+
+	struct LSpectrumPeak
+	{
+		float32 m_Peak = 0.0f;
+		FTime m_PeakTime;
 	};
 
 	struct LColors
@@ -130,4 +137,5 @@ private:
 	bool m_bSoloing = false;
 
 	mutable FArray<LChannelVisInfo> m_ChannelVisInfo;
+	mutable FArray<LSpectrumPeak> m_SpectrumPeaks;
 };

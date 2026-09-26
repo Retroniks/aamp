@@ -136,6 +136,7 @@ void AChannelView::Initialize(FAudioDriver* pAudioDriver, FModuleAudioPlayer* pP
 	if (!pAudioDriver)
 		m_pSpectrumAnalyzer = nullptr;
 	m_PatternVis.Clear();
+	m_SpectrumPeaks.Clear();
 
 	if (pPlayer)
 		m_ChannelVisInfo.SetNum(pPlayer->GetNumChannels());
@@ -152,7 +153,7 @@ void AChannelView::SetVisualization(AVisualization Visualization)
 	m_Visualization = Visualization;
 
 	if (m_pSpectrumAnalyzer)
-		m_pSpectrumAnalyzer->SetEnabled(Visualization == AVisualization::SPECTRUM);
+		m_pSpectrumAnalyzer->SetEnabled(Visualization == AVisualization::SPECTRUM || Visualization == AVisualization::SPECTRUM_WITH_PEAK);
 }
 
 // ----------------------------------------------------------------
@@ -175,7 +176,7 @@ void AChannelView::UpdatePlayerState()
 		{
 			m_PatternVis.Update(m_pPlayer->GetSong(), m_FrameVis.m_State);
 
-			if (m_pSpectrumAnalyzer && m_Visualization == AVisualization::SPECTRUM)
+			if (m_pSpectrumAnalyzer && (m_Visualization == AVisualization::SPECTRUM || m_Visualization == AVisualization::SPECTRUM_WITH_PEAK))
 				m_pSpectrumAnalyzer->Compute();
 		}
 
@@ -266,7 +267,7 @@ void AChannelView::PaintBackground(FCanvas* pCanvas, const FCanvasRect& Rect, in
 // ----------------------------------------------------------------
 void AChannelView::PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const LMetrics& Metrics, const LColors& Colors) const
 {
-	if (m_Visualization == AVisualization::OFF || m_Visualization == AVisualization::SPECTRUM)
+	if (m_Visualization == AVisualization::OFF || m_Visualization == AVisualization::SPECTRUM || m_Visualization == AVisualization::SPECTRUM_WITH_PEAK)
 		return;
 
 	const int ColumnWidthHalf = Metrics.m_ColumnWidth / 2;
@@ -378,7 +379,8 @@ void AChannelView::PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect,
 // ----------------------------------------------------------------
 void AChannelView::PaintSpectrum(FCanvas* pCanvas, const FCanvasRect& Rect, const LMetrics& Metrics, const LColors& Colors) const
 {
-	if (m_Visualization != AVisualization::SPECTRUM || m_pSpectrumAnalyzer == nullptr)
+	const bool bPeak = m_Visualization == AVisualization::SPECTRUM_WITH_PEAK;
+	if ((m_Visualization != AVisualization::SPECTRUM && !bPeak) || m_pSpectrumAnalyzer == nullptr)
 		return;
 
 	FCanvasRect SpectrumRect = Rect;
@@ -387,29 +389,61 @@ void AChannelView::PaintSpectrum(FCanvas* pCanvas, const FCanvasRect& Rect, cons
 	const int nBars = m_pSpectrumAnalyzer->GetNumBars();
 	const int TotalWidth = SpectrumRect.GetWidth();
 	const int AreaHeight = SpectrumRect.GetHeight();
+	const int Inset = ScaleToDisplay(1, Metrics.m_DisplayScale);
+	const FTime Time = FPlatform::GetMonotonicTime();
+
+	if (m_SpectrumPeaks.GetNum() != nBars)
+	{
+		m_SpectrumPeaks.Clear();
+		m_SpectrumPeaks.SetNum(nBars);
+	}
 
 	for (int iBar = 0; iBar < nBars; iBar++)
 	{
 		const float32 Magnitude = m_pSpectrumAnalyzer->GetBar(iBar);
 		const int BarHeight = FMath::RoundToInt32(Magnitude * float32(AreaHeight));
-		if (BarHeight <= 0)
-			continue;
-
 		const int BarLeft = SpectrumRect.GetLeft() + iBar * TotalWidth / nBars;
 		const int BarRight = SpectrumRect.GetLeft() + (iBar + 1) * TotalWidth / nBars - 1;
 
-		// Texture coordinates stay unscaled so the shader dot pattern keeps its apparent size
-		const int PatternHeight = UnscaleFromDisplay(BarHeight, Metrics.m_DisplayScale);
-		const int PatternWidth = UnscaleFromDisplay(BarRight - BarLeft, Metrics.m_DisplayScale);
+		if (BarHeight > 0)
+		{
+			// Texture coordinates stay unscaled so the shader dot pattern keeps its apparent size
+			const int PatternHeight = UnscaleFromDisplay(BarHeight, Metrics.m_DisplayScale);
+			const int PatternWidth = UnscaleFromDisplay(BarRight - BarLeft, Metrics.m_DisplayScale);
 
-		const FCanvasRect TextureRect(0, PatternHeight, PatternWidth, 0);
-		const FCanvasRect ScreenRect(BarLeft, SpectrumRect.GetBottom() - BarHeight, BarRight, SpectrumRect.GetBottom());
+			const FCanvasRect TextureRect(0, PatternHeight, PatternWidth, 0);
+			const FCanvasRect ScreenRect(BarLeft, SpectrumRect.GetBottom() - BarHeight, BarRight, SpectrumRect.GetBottom());
 
-		const FColor32 BarColor = FColorTransfer::ToSRGB8(FMath::Lerp(
-			FColorTransfer::ToLinear(Colors.Vis1), FColorTransfer::ToLinear(Colors.Vis0),
-			FClamp01(Magnitude * 8.0f)));
+			const FColor32 BarColor = FColorTransfer::ToSRGB8(FMath::Lerp(
+				FColorTransfer::ToLinear(Colors.Vis1), FColorTransfer::ToLinear(Colors.Vis0),
+				FClamp01(Magnitude * 8.0f)));
 
-		pCanvas->PaintCustom(ScreenRect, TextureRect, &m_SpectrumAttrib, BarColor);
+			pCanvas->PaintCustom(ScreenRect, TextureRect, &m_SpectrumAttrib, BarColor);
+		}
+
+		if (bPeak)
+		{
+			LSpectrumPeak& rPeak = m_SpectrumPeaks[iBar];
+
+			if (Magnitude > rPeak.m_Peak)
+			{
+				rPeak.m_Peak = Magnitude;
+				rPeak.m_PeakTime = Time;
+			}
+			else if (rPeak.m_Peak > 0.0f)
+			{
+				// The falloff is in the 0 to 255 units of the bars peak, so it falls at the same rate relative to the full height
+				rPeak.m_Peak -= PeakFalloff(Time, rPeak.m_PeakTime) / 255.0f;
+				rPeak.m_Peak = FMax(rPeak.m_Peak, Magnitude);
+			}
+
+			const int PeakHeight = FMath::RoundToInt32(rPeak.m_Peak * float32(AreaHeight));
+			if (PeakHeight > 0)
+			{
+				const int y = SpectrumRect.GetBottom() - PeakHeight - Inset;
+				pCanvas->PaintLine(ivec2(BarLeft, y), ivec2(BarRight, y), Colors.Vis0);
+			}
+		}
 	}
 }
 

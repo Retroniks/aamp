@@ -715,6 +715,7 @@ void AModulePlayerGUIApp::ApplyPreferences()
 		case 2: ChannelView->SetVisualization(AVisualization::BARS_WITH_PEAK); break;
 		case 3: ChannelView->SetVisualization(AVisualization::STRIPE); break;
 		case 4: ChannelView->SetVisualization(AVisualization::SPECTRUM); break;
+		case 5: ChannelView->SetVisualization(AVisualization::SPECTRUM_WITH_PEAK); break;
 	}
 }
 
