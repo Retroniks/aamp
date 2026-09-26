@@ -37,6 +37,7 @@ public:
 	virtual void Finalize() override;
 	virtual void Update(const FStepInfo&) override;
 	virtual void Render(FWindow*, const FStepInfo&) override;
+	virtual void WaitForPresent() override;
 	virtual void OnInputEvent(const FInputState&, const FInputEvent&) override;
 
 	virtual void OnWindowClose(FWindow*) override { }

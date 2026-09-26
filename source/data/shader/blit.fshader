@@ -1,3 +1,10 @@
+"Header": ''
+	F_UNIFORM(0, ub0)
+	{
+		vec4 UVScale;
+	};
+'',
+
 "VertexShader": ''
 	F_LOCATION(F_VATTRIB_POSITION) in vec3 VPosition;
 
@@ -18,6 +25,6 @@
 
 	void main()
 	{
-		OutColor = texture(Sampler, F_FRAMEBUFFER_UV(TexCoord));
+		OutColor = texture(Sampler, F_FRAMEBUFFER_UV(TexCoord) * UVScale.xy);
 	}
 ''

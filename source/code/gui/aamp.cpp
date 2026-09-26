@@ -169,7 +169,7 @@ int AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Opt
 	MainWindowInfo.m_bHidden = true;
 	MainWindowInfo.m_bCentered = WindowPosition.x < 0 || WindowPosition.y < 0;
 	MainWindowInfo.m_bResizeable = true;
-	MainWindowInfo.m_bResizeContent = false; // Disabled because resizing the off-screen UI framebuffer causes severe GPU driver stalls, only works when rendering directly to the backbuffer as previous versions did
+	MainWindowInfo.m_bResizeContent = true;
 	MainWindowInfo.m_Icon.Read("app/icon.png");
 
 	// Creates the GPU context, the window that renders through it and finally initializes the context, tearing down on any failure
@@ -369,31 +369,31 @@ void AModulePlayerGUIApp::Update(const FStepInfo& StepInfo)
 void AModulePlayerGUIApp::Render(FWindow* pWindow, const FStepInfo& StepInfo)
 {
 	FGpuContext* pGpuContext = pWindow->GetGpuContext();
+	const ivec2 DrawableSize = pWindow->GetDrawableSize();
+	if (DrawableSize.x == 0 || DrawableSize.y == 0)
+		return;
 
 	// Viewport
-	FViewport Viewport(pGpuContext->GetBackbufferSize());
+	FViewport Viewport(DrawableSize);
 	Viewport.SetOrthographicProjection();
 
 	// Update UI
 	m_UserInterface->UpdateAndPaint(this, pWindow, m_Canvas.GetPtr(), Viewport.GetRect(), GetInputState(), StepInfo);
 
+	// Grow the off-screen UI framebuffer in coarse steps and never shrink it, recreating it on every resize crashes GPU drivers during a live resize
+	const ivec2 OldFramebufferSize = m_UIFramebuffer != nullptr ? m_UIFramebuffer->GetDimensions() : ivec2(0, 0);
+	if (DrawableSize.x > OldFramebufferSize.x || DrawableSize.y > OldFramebufferSize.y)
+	{
+		const ivec2 NewFramebufferSize(FMax(OldFramebufferSize.x, FAlignUp(DrawableSize.x, 256)), FMax(OldFramebufferSize.y, FAlignUp(DrawableSize.y, 256)));
+		m_UIFramebuffer.Reset(new FGpuFramebuffer);
+		m_UIFramebuffer->Create(pGpuContext, NewFramebufferSize.x, NewFramebufferSize.y);
+		m_UIFramebuffer->AttachTexture(F_GPU_TEXTURE_FORMAT_SRGB8_A8);
+	}
+
 	// Sync with previous frame
 #if defined AAMP_USE_GPU_THREAD
 	m_GpuThread.Wait();
 #endif
-
-	// Lazily create or recreate off-screen UI framebuffer when window size changes
-	const ivec2 DrawableSize = pWindow->GetDrawableSize();
-	if (DrawableSize.x == 0 || DrawableSize.y == 0)
-		return;
-
-	if (!m_UIFramebuffer || m_UIFramebuffer->GetDimensions() != DrawableSize)
-	{
-		m_UIFramebuffer.Reset(new FGpuFramebuffer);
-		m_UIFramebuffer->Create(pGpuContext, DrawableSize.x, DrawableSize.y);
-		m_UIFramebuffer->AttachTexture(F_GPU_TEXTURE_FORMAT_SRGB8_A8);
-		m_UserInterface->RepaintAll();
-	}
 
 	m_RenderContext->Clear();
 
@@ -404,11 +404,17 @@ void AModulePlayerGUIApp::Render(FWindow* pWindow, const FStepInfo& StepInfo)
 	m_RenderContext->PopViewport();
 	m_RenderContext->EndRender(0);
 
-	// Blit framebuffer to backbuffer
-	m_RenderContext->BeginRender(0, nullptr, 0);
+	// Blit framebuffer to swapchain
+	const FGpuSwapchainDesc SwapchainDesc{ DrawableSize, FGpuSwapInterval::VSYNC };
+	m_RenderContext->BeginRenderSwapchain(0, &SwapchainDesc);
 	{
+		// The framebuffer can be larger than the drawable, so only the part the canvas rendered to is sampled
+		const ivec2 FramebufferSize = m_UIFramebuffer->GetDimensions();
+		const vec4* pUVScale = m_RenderContext->Alloc<vec4>(float32(DrawableSize.x) / float32(FramebufferSize.x), float32(DrawableSize.y) / float32(FramebufferSize.y), 0.0f, 0.0f);
+
 		FGpuGraphicsAttrib* pAttrib = m_RenderContext->AllocGraphicsAttrib();
 		pAttrib->SetShader("blit");
+		pAttrib->SetShaderConstants(0, pUVScale, sizeof(vec4));
 		pAttrib->SetVertexAttribUsageMask(F_GPU_VATTRIB_BIT_POSITION);
 		pAttrib->SetTexture(0, m_UIFramebuffer->GetColorAttachment(0), pGpuContext->GetBuiltinSampler(F_GPU_SAMPLER_NEAREST));
 		pAttrib->SetZTest(F_GPU_TEST_ALWAYS);
@@ -427,6 +433,17 @@ void AModulePlayerGUIApp::Render(FWindow* pWindow, const FStepInfo& StepInfo)
 }
 
 // ----------------------------------------------------------------
+// Function:	WaitForPresent
+// Description:	N/A
+// ----------------------------------------------------------------
+void AModulePlayerGUIApp::WaitForPresent()
+{
+#if defined AAMP_USE_GPU_THREAD
+	m_GpuThread.Wait();
+#endif
+}
+
+// ----------------------------------------------------------------
 // Function:	OnInputEvent
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -439,19 +456,8 @@ void AModulePlayerGUIApp::OnInputEvent(const FInputState& InputState, const FInp
 // Function:	OnWindowExposed
 // Description:	N/A
 // ----------------------------------------------------------------
-void AModulePlayerGUIApp::OnWindowExposed(FWindow* pWindow)
+void AModulePlayerGUIApp::OnWindowExposed(FWindow*)
 {
-	// Intel driver workaround
-#ifdef AAMP_USE_GPU_THREAD
-	(void)pWindow;
-	m_GpuThread.Submit(nullptr, nullptr);
-#else
-	pWindow->GetGpuContext()->Deactivate();
-	pWindow->GetGpuContext()->Activate();
-#endif
-
-	// Repaint user interface
-	m_UserInterface->RepaintAll();
 }
 
 // ----------------------------------------------------------------
