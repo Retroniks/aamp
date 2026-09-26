@@ -57,6 +57,8 @@ public:
 	void SetDefaultOpenPath(const FString& Path ) { m_DefaultOpenPath = FPath::ConstructDirectory(Path); }
 	const FString& GetDefaultOpenPath() const { return m_DefaultOpenPath; }
 
+	AChannelView* GetChannelView() const { return m_ChannelView.GetPtr(); }
+
 private:
 	void ClearFilter();
 	void RefreshDeviceInfo();

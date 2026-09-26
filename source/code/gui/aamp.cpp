@@ -706,16 +706,16 @@ void AModulePlayerGUIApp::ApplyPreferences()
 	m_ModulePreferences.m_StereoSeparation = ModStereoSeparation;
 
 	// Visualization
-	FSharedPtr<AChannelView> ChannelView = m_MainFrame->FindChild("MainFrame.ChannelView");
-	ChannelView->SetSpectrumAnalyzer(m_SpectrumAnalyzerDSP.GetPtr());
+	AChannelView* pChannelView = m_MainFrame->GetChannelView();
+	pChannelView->SetSpectrumAnalyzer(m_SpectrumAnalyzerDSP.GetPtr());
 	switch (Visualization)
 	{
-		case 0: ChannelView->SetVisualization(AVisualization::OFF); break;
-		case 1: ChannelView->SetVisualization(AVisualization::BARS); break;
-		case 2: ChannelView->SetVisualization(AVisualization::BARS_WITH_PEAK); break;
-		case 3: ChannelView->SetVisualization(AVisualization::STRIPE); break;
-		case 4: ChannelView->SetVisualization(AVisualization::SPECTRUM); break;
-		case 5: ChannelView->SetVisualization(AVisualization::SPECTRUM_WITH_PEAK); break;
+		case 0: pChannelView->SetVisualization(AVisualization::OFF); break;
+		case 1: pChannelView->SetVisualization(AVisualization::BARS); break;
+		case 2: pChannelView->SetVisualization(AVisualization::BARS_WITH_PEAK); break;
+		case 3: pChannelView->SetVisualization(AVisualization::STRIPE); break;
+		case 4: pChannelView->SetVisualization(AVisualization::SPECTRUM); break;
+		case 5: pChannelView->SetVisualization(AVisualization::SPECTRUM_WITH_PEAK); break;
 	}
 }
 
