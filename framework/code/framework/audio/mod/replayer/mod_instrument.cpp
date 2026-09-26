@@ -72,21 +72,12 @@ void FModuleSample::Prepare()
 // ----------------------------------------------------------------
 FModuleInstrument::LEnvelope::LEnvelope()
 {
-	m_pTable = nullptr;
-	m_TableSize = 0;
-	m_SustainPoint = 0;
-	m_LoopStart = 0;
-	m_LoopEnd = 0;
+	FMemory::Zero(m_aPoints, sizeof(m_aPoints));
+	m_nPoints = 0;
+	m_iSustainPoint = 0;
+	m_iLoopStart = 0;
+	m_iLoopEnd = 0;
 	m_Flags = 0;
-}
-
-// ----------------------------------------------------------------
-// Function:	~LEnvelope
-// Description:	N/A
-// ----------------------------------------------------------------
-FModuleInstrument::LEnvelope::~LEnvelope()
-{
-	delete [] m_pTable;
 }
 
 // ----------------------------------------------------------------

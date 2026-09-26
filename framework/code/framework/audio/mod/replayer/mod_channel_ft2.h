@@ -19,6 +19,27 @@
 // ----------------------------------------------------------------
 class FModuleChannel_FT2 : public FModuleChannel
 {
+	struct LEnvelopeState
+	{
+		// Restart from the first point
+		void Retrig();
+		// Stop the counter before the point it runs toward
+		void KeyOff(const FModuleInstrument::LEnvelope& Envelope);
+		// Jump to a tick
+		void SetPosition(const FModuleInstrument::LEnvelope& Envelope, int Tick);
+		// Advance one tick and return the value in 8.8 fixed point
+		int16 Tick(const FModuleInstrument::LEnvelope& Envelope, bool bSustainActive);
+
+		// Ticks, compared with the x of the point it runs toward
+		uint16 m_Counter = 0;
+		// Point the counter runs toward
+		uint8 m_iPoint = 0;
+		// Value in 8.8 fixed point
+		int16 m_Amplitude = 0;
+		// Amplitude step per tick
+		int16 m_Slope = 0;
+	};
+
 public:
 	enum
 	{
@@ -125,6 +146,8 @@ public:
 		m_LastNoteNumber = -1;
 		m_PrevEffect = 0;
 		m_PrevEffectParam = 0;
+		m_EnvelopeVolume = 64;
+		m_EnvelopePanning = 32 << 8;
 		m_InstVibPosition = 0;
 		m_InstVibAmp = 0;
 		m_InstVibSweep = 0;
@@ -209,11 +232,6 @@ public:
 
 			// Update instrument and sample
 			SetActiveInstrumentSampleFromNote(m_iLastInstrument, NoteNumber);
-
-			// Clamp envelope positions
-			// #TODO (2024-12-06): Verify that this is actually correct since it will cast -1 to uint16()
-			m_InstVolEnvelopePosition = uint16(FMin(int(m_InstVolEnvelopePosition), int(GetActiveInstrument()->m_VolumeEnvelope.m_TableSize) - 1));
-			m_InstPanEnvelopePosition = uint16(FMin(int(m_InstPanEnvelopePosition), int(GetActiveInstrument()->m_PanningEnvelope.m_TableSize) - 1));
 
 			// Update fine-tune
 			if (m_Note.m_Effect == EFFECT_E_COMMANDS && m_Note.GetEffectParamX() == EFFECT_E_SET_FINETUNE)
@@ -428,14 +446,12 @@ public:
 					const FModuleInstrument* pInstrument = GetActiveInstrument();
 					if (pInstrument != nullptr)
 					{
-						m_InstVolEnvelopePosition = uint16(FMin(int(EffectParam), int(pInstrument->m_VolumeEnvelope.m_TableSize) - 1));
+						if (pInstrument->HasVolumeEnvelope())
+							m_VolumeEnvelope.SetPosition(pInstrument->m_VolumeEnvelope, EffectParam);
 
 						// FT2 bug: the panning envelope position is set when the volume envelope has a sustain point
 						if (pInstrument->m_VolumeEnvelope.m_Flags & FModuleInstrument::ENVELOPE_FLAG_SUSTAIN)
-						{
-							m_InstPanEnvelopePosition = uint16(FMin(int(EffectParam), int(pInstrument->m_PanningEnvelope.m_TableSize) - 1));
-							m_bPanEnvelopeSustained = false;
-						}
+							m_PanningEnvelope.SetPosition(pInstrument->m_PanningEnvelope, EffectParam);
 					}
 					break;
 				}
@@ -672,20 +688,21 @@ public:
 			FlagMixerChange(F_MOD_MIXERCHANGE_VOLUME);
 		}
 
-		// Volume Envelope. FT2 uses a full envelope when the instrument has none, which a note switching instrument without retriggering can leave behind
-		if (pInstrument->HasVolumeEnvelope())
+		// Envelopes. FT2 steps through the points of the active instrument, which a note switching instrument without retriggering can change
+		// FT2 uses a full volume and centered panning for an instrument without the envelope
+		const uint8 EnvelopeVolume = pInstrument->HasVolumeEnvelope() ? uint8(m_VolumeEnvelope.Tick(pInstrument->m_VolumeEnvelope, !m_bKeyOff) >> 8) : 64;
+		if (m_EnvelopeVolume != EnvelopeVolume)
 		{
-			ProcessVolumeEnvelope();
-		}
-		else if (m_EnvelopeVolume != 64)
-		{
-			m_EnvelopeVolume = 64;
+			m_EnvelopeVolume = EnvelopeVolume;
 			FlagMixerChange(F_MOD_MIXERCHANGE_VOLUME);
 		}
 
-		// Panning Envelope
-		if (pInstrument->HasPanningEnvelope())
-			ProcessPanningEnvelope();
+		const int16 EnvelopePanning = pInstrument->HasPanningEnvelope() ? m_PanningEnvelope.Tick(pInstrument->m_PanningEnvelope, !m_bKeyOff) : int16(32 << 8);
+		if (m_EnvelopePanning != EnvelopePanning)
+		{
+			m_EnvelopePanning = EnvelopePanning;
+			FlagMixerChange(F_MOD_MIXERCHANGE_VOLUME);
+		}
 	}
 
 	// ----------------------------------------------------------------
@@ -740,115 +757,13 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Function:	ProcessVolumeEnvelope
-	// Description:	N/A
-	// ----------------------------------------------------------------
-	void ProcessVolumeEnvelope()
-	{
-		const FModuleInstrument* pInstrument = GetActiveInstrument();
-		const auto Flags		= pInstrument->m_VolumeEnvelope.m_Flags;
-		const auto LoopStart	= pInstrument->m_VolumeEnvelope.m_LoopStart;
-		const auto LoopEnd		= pInstrument->m_VolumeEnvelope.m_LoopEnd;
-		const auto SustainPoint	= pInstrument->m_VolumeEnvelope.m_SustainPoint;
-		const auto TableSize	= pInstrument->m_VolumeEnvelope.m_TableSize;
-		const uint16* pTable	= pInstrument->m_VolumeEnvelope.m_pTable;
-
-		auto& rPosition 		= m_InstVolEnvelopePosition;
-
-		// Loop End. FT2 skips the loop after key off when the sustain point is on the loop end
-		const bool bLeaveLoop = m_bKeyOff && (Flags & FModuleInstrument::ENVELOPE_FLAG_SUSTAIN) && SustainPoint == LoopEnd;
-		if ((Flags & FModuleInstrument::ENVELOPE_FLAG_LOOP) && rPosition == LoopEnd && !bLeaveLoop)
-			rPosition = LoopStart;
-
-		// Update volume
-		F_ASSERT(rPosition < TableSize);
-		const uint8 EnvelopeVolume = uint8(pTable[rPosition] >> 8);
-		if (m_EnvelopeVolume != EnvelopeVolume)
-		{
-			m_EnvelopeVolume = EnvelopeVolume;
-			FlagMixerChange(F_MOD_MIXERCHANGE_VOLUME);
-		}
-
-		// Sustain
-		if ((Flags & FModuleInstrument::ENVELOPE_FLAG_SUSTAIN) && !m_bKeyOff)
-		{
-			if (rPosition != SustainPoint)
-				rPosition++;
-		}
-		else
-			rPosition++;
-
-		if (rPosition >= TableSize)
-			rPosition = TableSize - 1;
-	}
-
-	// ----------------------------------------------------------------
-	// Function:	ProcessPanningEnvelope
-	// Description:	N/A
-	// ----------------------------------------------------------------
-	void ProcessPanningEnvelope()
-	{
-		const FModuleInstrument* pInstrument = GetActiveInstrument();
-		const auto Flags		= pInstrument->m_PanningEnvelope.m_Flags;
-		const auto LoopStart	= pInstrument->m_PanningEnvelope.m_LoopStart;
-		const auto LoopEnd		= pInstrument->m_PanningEnvelope.m_LoopEnd;
-		const auto SustainPoint	= pInstrument->m_PanningEnvelope.m_SustainPoint;
-		const auto TableSize	= pInstrument->m_PanningEnvelope.m_TableSize;
-		const uint16* pTable	= pInstrument->m_PanningEnvelope.m_pTable;
-
-		auto& rPosition 		= m_InstPanEnvelopePosition;
-
-		// Loop End. FT2 skips the loop after key off when the sustain point is on the loop end
-		const bool bLeaveLoop = m_bKeyOff && (Flags & FModuleInstrument::ENVELOPE_FLAG_SUSTAIN) && SustainPoint == LoopEnd;
-		if ((Flags & FModuleInstrument::ENVELOPE_FLAG_LOOP) && rPosition == LoopEnd && !bLeaveLoop)
-			rPosition = LoopStart;
-
-		// Update panning
-		F_ASSERT(rPosition < TableSize);
-		const uint16 EnvelopePanning = pTable[rPosition];
-		if (m_EnvelopePanning != EnvelopePanning)
-		{
-			m_EnvelopePanning = EnvelopePanning;
-			FlagMixerChange(F_MOD_MIXERCHANGE_VOLUME);
-		}
-
-		// Sustain. FT2 doesn't clamp the counter of an enabled panning envelope at key off, so one that reached its sustain point before key off only goes on when the 16-bit counter wraps back to it
-		if ((Flags & FModuleInstrument::ENVELOPE_FLAG_SUSTAIN) && (!m_bKeyOff || m_bPanEnvelopeSustained))
-		{
-			if (rPosition != SustainPoint)
-			{
-				rPosition++;
-			}
-			else if (!m_bPanEnvelopeSustained)
-			{
-				m_bPanEnvelopeSustained = true;
-				m_PanEnvelopeSustainTicks = 0;
-			}
-			else
-			{
-				m_PanEnvelopeSustainTicks++;
-				if (m_PanEnvelopeSustainTicks == 0 && m_bKeyOff)
-				{
-					m_bPanEnvelopeSustained = false;
-					rPosition++;
-				}
-			}
-		}
-		else
-			rPosition++;
-
-		if (rPosition >= TableSize)
-			rPosition = TableSize - 1;
-	}
-
-	// ----------------------------------------------------------------
 	// Function:	ComputeFinalVolume
 	// Description:	N/A
 	// ----------------------------------------------------------------
 	virtual void ComputeFinalVolume(int& rVolumeL, int& rVolumeR) const override
 	{
 		const uint64 FinalVolume = m_FadeOutVolume * m_EnvelopeVolume * FClamp(GetVolume() + GetVolumeAdd(), 0, 64) >> 15;
-		const uint8 FinalPanning = uint8(GetPanning() + ((m_EnvelopePanning - (32 << 8)) * (128 - FMath::Abs(GetPanning() - 128)) >> 13));
+		const uint8 FinalPanning = uint8(GetPanning() + (int16(m_EnvelopePanning - (32 << 8)) * (128 - FMath::Abs(GetPanning() - 128)) >> 13));
 
 		rVolumeL = int(FinalVolume * uint64(FModuleUtil::ms_aXMPanningTable[256 - FinalPanning]) >> 16);
 		rVolumeR = int(FinalVolume * uint64(FModuleUtil::ms_aXMPanningTable[FinalPanning]) >> 16);
@@ -1004,14 +919,15 @@ public:
 
 		// Instrument. FT2 keeps fading out with the speed of the instrument that retriggered
 		const FModuleInstrument* pInstrument = GetActiveInstrument();
-		m_InstVolEnvelopePosition = 0;
-		m_InstPanEnvelopePosition = 0;
 		m_FadeOutVolume = 0x8000;
 		m_FadeOutSpeed = pInstrument != nullptr ? pInstrument->m_FadeOut : 0;
-		m_EnvelopeVolume = 64;
-		m_EnvelopePanning = 32 << 8;
 		m_bKeyOff = false;
-		m_bPanEnvelopeSustained = false;
+
+		// FT2 only restarts the enabled envelopes and keeps their amplitude and slope
+		if (pInstrument != nullptr && pInstrument->HasVolumeEnvelope())
+			m_VolumeEnvelope.Retrig();
+		if (pInstrument != nullptr && pInstrument->HasPanningEnvelope())
+			m_PanningEnvelope.Retrig();
 
 		// FT2 only retriggers the auto vibrato when the instrument has one
 		if (pInstrument != nullptr && pInstrument->m_Vibrato.m_Depth > 0)
@@ -1307,8 +1223,17 @@ public:
 	void KeyOff()
 	{
 		const FModuleInstrument* pInstrument = GetActiveInstrument();
-		if (pInstrument != nullptr && !pInstrument->HasVolumeEnvelope())
-			SetVolume(0);
+		if (pInstrument != nullptr)
+		{
+			// FT2 bug: the panning envelope counter is stopped when the panning envelope is off
+			if (!pInstrument->HasPanningEnvelope())
+				m_PanningEnvelope.KeyOff(pInstrument->m_PanningEnvelope);
+
+			if (pInstrument->HasVolumeEnvelope())
+				m_VolumeEnvelope.KeyOff(pInstrument->m_VolumeEnvelope);
+			else
+				SetVolume(0);
+		}
 
 		m_bKeyOff = true;
 	}
@@ -1773,15 +1698,130 @@ private:
 
 	// Instrument Envelope & Vibrato
 	bool m_bKeyOff;
-	bool m_bPanEnvelopeSustained;		// Panning envelope reached its sustain point
-	uint16 m_PanEnvelopeSustainTicks;	// Ticks since the panning envelope reached its sustain point
-	uint8 m_EnvelopeVolume;				// 0 - 64
-	uint16 m_EnvelopePanning;			// 0 - 64 in 8.8 fixed point
+	LEnvelopeState m_VolumeEnvelope;
+	LEnvelopeState m_PanningEnvelope;
+	uint8 m_EnvelopeVolume;				// 0 - 64, FT2 keeps up to 255 from a point above 64
+	int16 m_EnvelopePanning;			// 0 - 64 in 8.8 fixed point, FT2 keeps any value from a point above 64
 	uint8 m_InstVibPosition;
 	uint16 m_InstVibAmp;				// Amplitude in 8.8 fixed point
 	uint16 m_InstVibSweep;				// Amplitude step per tick while sweeping
-	uint16 m_InstVolEnvelopePosition;	// Table Position
-	uint16 m_InstPanEnvelopePosition;	// Table Position
 	uint16 m_FadeOutVolume;				// 0x0 - 0x8000
 	uint16 m_FadeOutSpeed;				// Fade out per tick after key off
 };
+
+// ----------------------------------------------------------------
+// Function:	Retrig
+// Description:	N/A
+// ----------------------------------------------------------------
+inline void FModuleChannel_FT2::LEnvelopeState::Retrig()
+{
+	m_Counter = 0xFFFF;
+	m_iPoint = 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	KeyOff
+// Description:	N/A
+// ----------------------------------------------------------------
+inline void FModuleChannel_FT2::LEnvelopeState::KeyOff(const FModuleInstrument::LEnvelope& Envelope)
+{
+	const uint16 X = Envelope.m_aPoints[m_iPoint].x;
+	if (m_Counter >= X)
+		m_Counter = uint16(X - 1);
+}
+
+// ----------------------------------------------------------------
+// Function:	SetPosition
+// Description:	N/A
+// ----------------------------------------------------------------
+inline void FModuleChannel_FT2::LEnvelopeState::SetPosition(const FModuleInstrument::LEnvelope& Envelope, const int Tick)
+{
+	const FModuleInstrument::LEnvelopePoint* aPoints = Envelope.m_aPoints;
+	m_Counter = uint16(Tick - 1);
+
+	// Find the point before the first point past the tick. FT2 compares the ticks signed and never compares with the first point
+	int iPoint = 0;
+	bool bStopAtPoint = true;
+	for (int i = 1; i < Envelope.m_nPoints; i++)
+	{
+		if (Tick < int16(aPoints[i].x))
+		{
+			iPoint = i - 1;
+
+			// FT2 keeps the amplitude and slope when the tick is on the point and stops at the point when the ticks don't increase
+			const int16 PointTick = int16(Tick - int16(aPoints[iPoint].x));
+			if (PointTick == 0)
+			{
+				bStopAtPoint = false;
+			}
+			else if (int16(aPoints[i].x) > int16(aPoints[iPoint].x))
+			{
+				m_Slope = int16((int8(aPoints[i].y - aPoints[iPoint].y) << 8) / int16(aPoints[i].x - aPoints[iPoint].x));
+				m_Amplitude = int16(m_Slope * int16(PointTick - 1) + (int8(aPoints[iPoint].y) << 8));
+				iPoint = i;
+				bStopAtPoint = false;
+			}
+
+			break;
+		}
+
+		iPoint = i;
+	}
+
+	if (bStopAtPoint)
+	{
+		m_Slope = 0;
+		m_Amplitude = int16(int8(aPoints[iPoint].y) << 8);
+	}
+
+	m_iPoint = uint8(iPoint);
+}
+
+// ----------------------------------------------------------------
+// Function:	Tick
+// Description:	N/A
+// ----------------------------------------------------------------
+inline int16 FModuleChannel_FT2::LEnvelopeState::Tick(const FModuleInstrument::LEnvelope& Envelope, const bool bSustainActive)
+{
+	const FModuleInstrument::LEnvelopePoint* aPoints = Envelope.m_aPoints;
+	const bool bSustain = Envelope.m_Flags & FModuleInstrument::ENVELOPE_FLAG_SUSTAIN;
+
+	if (++m_Counter == aPoints[m_iPoint].x)
+	{
+		int iPoint = m_iPoint;
+		m_Amplitude = int16(int8(aPoints[iPoint].y) << 8);
+
+		// Loop. FT2 leaves the loop after key off when the sustain point is on the loop end
+		if ((Envelope.m_Flags & FModuleInstrument::ENVELOPE_FLAG_LOOP) && iPoint == Envelope.m_iLoopEnd && (!bSustain || iPoint != Envelope.m_iSustainPoint || bSustainActive))
+		{
+			iPoint = Envelope.m_iLoopStart;
+			m_Counter = aPoints[iPoint].x;
+			m_Amplitude = int16(int8(aPoints[iPoint].y) << 8);
+		}
+
+		// Run toward the next point unless there is none or the sustain point holds
+		m_Slope = 0;
+		if (iPoint + 1 < Envelope.m_nPoints && !(bSustain && bSustainActive && iPoint == Envelope.m_iSustainPoint))
+		{
+			m_iPoint = uint8(iPoint + 1);
+			if (int16(aPoints[iPoint + 1].x) > int16(aPoints[iPoint].x))
+			{
+				m_Slope = int16((int8(aPoints[iPoint + 1].y - aPoints[iPoint].y) << 8) / int16(aPoints[iPoint + 1].x - aPoints[iPoint].x));
+
+				// FT2 doesn't range check the value of the point it runs from
+				return m_Amplitude;
+			}
+		}
+	}
+
+	m_Amplitude = int16(m_Amplitude + m_Slope);
+
+	// FT2 tests the high byte unsigned and holds a value above 64 at 64 or at 0 when it went below 0
+	const uint8 HighByte = uint8(uint16(m_Amplitude) >> 8);
+	if (HighByte <= 64)
+		return m_Amplitude;
+
+	m_Slope = 0;
+
+	return int16(HighByte <= 160 ? 64 << 8 : 0);
+}

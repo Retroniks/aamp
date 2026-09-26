@@ -16,6 +16,7 @@ enum
 	F_MOD_MAX_ORDERS			= 256,
 	F_MOD_MAX_PATTERNS			= 256,
 	F_MOD_MAX_NOTES				= 96,		// 8 octaves
+	F_MOD_MAX_ENVELOPE_POINTS	= 12,
 
 	// Special notes
 	F_MOD_NOTE_KEY_OFF			= 0x7F,

@@ -51,17 +51,23 @@ public:
 		ENVELOPE_FLAG_LOOP		= F_BIT(2),
 	};
 
-	// Envelope parameters
+	// Envelope point
+	struct LEnvelopePoint
+	{
+		uint16 x;							// Tick
+		int16 y;							// Value as loaded
+	};
+
+	// Envelope parameters, sampled by the channel of each tracker
 	struct LEnvelope
 	{
 		LEnvelope();
-		~LEnvelope();
 
-		uint16* m_pTable;		// Value per tick in 8.8 fixed point
-		uint16 m_TableSize;
-		uint16 m_SustainPoint;
-		uint16 m_LoopStart;
-		uint16 m_LoopEnd;
+		LEnvelopePoint m_aPoints[F_MOD_MAX_ENVELOPE_POINTS];
+		uint8 m_nPoints;
+		uint8 m_iSustainPoint;
+		uint8 m_iLoopStart;
+		uint8 m_iLoopEnd;
 		uint8 m_Flags;
 	};
 

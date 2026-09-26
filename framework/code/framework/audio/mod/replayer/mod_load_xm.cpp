@@ -123,79 +123,35 @@ struct XM_Instrument
 };
 
 // ----------------------------------------------------------------
-// Function:	XM_ComputeEnvelopeTable
-// Description:	N/A
+// Function:	XM_LoadEnvelope
+// Description:	Copies an envelope as FT2 loads it, points past the point count included
 // ----------------------------------------------------------------
-static bool XM_ComputeEnvelopeTable(int nPoints, XM_EnvelopePoint pPoints[12], uint16& rTableSize, uint16 *&pTable)
+static void XM_LoadEnvelope(FModuleInstrument::LEnvelope& rEnvelope, const XM_EnvelopePoint aPoints[12], int nPoints, int iSustainPoint, int iLoopStart, int iLoopEnd, uint8 Flags)
 {
-	if (nPoints > 12)
+	for (int i = 0; i < F_MOD_MAX_ENVELOPE_POINTS; i++)
 	{
-		FLog::Warning("XM: Too many envelope points");
-		return false;
+		rEnvelope.m_aPoints[i].x = aPoints[i].x;
+		rEnvelope.m_aPoints[i].y = int16(aPoints[i].y);
 	}
 
-	// Sometimes the first point is at x = 1. I don't know how that could be how that could happen but we snap it to 0
-	pPoints[0].x = 0;
-
-	// Validate: Some XM files have points with non-sense data but still plays well in FT2. FT2 stops at the point before one whose x doesn't increase until key off, so we drop the points from there on
-	for (int i = 0; i < nPoints - 1; i++)
+	// FT2 doesn't validate the envelope. Clamp what it indexes the points with, the sustain point and loop end are only compared
+	if (nPoints > F_MOD_MAX_ENVELOPE_POINTS)
 	{
-		if (pPoints[i + 1].x <= pPoints[i].x)
-		{
-			FLog::Warning("XM: Invalid envelope point, skipping");
-
-			// 'i' was the last valid point
-			nPoints = i + 1;
-			break;
-		}
+		FLog::Warning("XM: Too many envelope points, clamping");
+		nPoints = F_MOD_MAX_ENVELOPE_POINTS;
 	}
 
-	// FT2 still runs an enabled envelope with fewer than 2 points and holds the level of the first point
-	if (nPoints < 2)
+	if (iLoopStart >= F_MOD_MAX_ENVELOPE_POINTS)
 	{
-		rTableSize = 1;
-		pTable = new uint16 [1];
-		pTable[0] = uint16(pPoints[0].y << 8);
-
-		return true;
+		FLog::Warning("XM: Invalid envelope loop start, clamping");
+		iLoopStart = F_MOD_MAX_ENVELOPE_POINTS - 1;
 	}
 
-	// Allocate table
-	rTableSize = pPoints[nPoints - 1].x + 1;
-	pTable = new uint16 [rTableSize];
-
-	// Fill table with linear interpolated data
-	int iPoint0 = 0;
-	int iPoint1 = 1;
-
-	for (int x = 0; x < rTableSize; x++)
-	{
-		if (x >= pPoints[iPoint1].x)
-		{
-			// Advance to next point
-			if (++iPoint0 == nPoints - 1)
-			{
-				F_ASSERT(x == rTableSize - 1);
-				pTable[x] = uint16(pPoints[iPoint0].y << 8);
-				break;
-			}
-
-			iPoint1 = FMin(iPoint0 + 1, nPoints - 1);
-		}
-
-		const int dx = pPoints[iPoint1].x - pPoints[iPoint0].x;
-		const int y0 = pPoints[iPoint0].y;
-		const int y1 = pPoints[iPoint1].y;
-
-		F_ASSERT(dx > 0);
-		F_ASSERT(x >= pPoints[iPoint0].x && x < pPoints[iPoint1].x);
-
-		// FT2 steps from each point in 8.8 fixed point with the step truncated toward zero
-		const int Step = (y1 - y0) * 256 / dx;
-		pTable[x] = uint16(y0 * 256 + (x - pPoints[iPoint0].x) * Step);
-	}
-
-	return true;
+	rEnvelope.m_nPoints = uint8(nPoints);
+	rEnvelope.m_iSustainPoint = uint8(iSustainPoint);
+	rEnvelope.m_iLoopStart = uint8(iLoopStart);
+	rEnvelope.m_iLoopEnd = uint8(iLoopEnd);
+	rEnvelope.m_Flags = Flags;
 }
 
 // ----------------------------------------------------------------
@@ -413,8 +369,6 @@ static bool XM_LoadInstrument(FReader& rStream, XM_Instrument& rXMInstrument, FM
 	{
 		// Copy some data from XM instrument to internal instrument
 		FMemory::Copy(rInstrument.m_aNoteToSample, rXMInstrument.m_aNoteToSample, 96);
-		rInstrument.m_VolumeEnvelope.m_Flags = rXMInstrument.m_VolumeEnvelopeType;
-		rInstrument.m_PanningEnvelope.m_Flags = rXMInstrument.m_PanningEnvelopeType;
 		rInstrument.m_Vibrato.m_Type = rXMInstrument.m_VibratoType;
 		rInstrument.m_Vibrato.m_Sweep = rXMInstrument.m_VibratoSweep;
 		rInstrument.m_Vibrato.m_Depth = rXMInstrument.m_VibratoDepth;
@@ -439,36 +393,9 @@ static bool XM_LoadInstrument(FReader& rStream, XM_Instrument& rXMInstrument, FM
 			rInstrument.m_Vibrato.m_Type = 0;
 		}
 
-		// Volume envelope
-		if (rInstrument.HasVolumeEnvelope())
-		{
-			if (!XM_ComputeEnvelopeTable(rXMInstrument.m_nVolumeEnvelopePoints, rXMInstrument.m_aVolumeEnvelopePoints, rInstrument.m_VolumeEnvelope.m_TableSize, rInstrument.m_VolumeEnvelope.m_pTable))
-				rInstrument.m_bValid = false;
-
-			rInstrument.m_VolumeEnvelope.m_SustainPoint = rXMInstrument.m_aVolumeEnvelopePoints[rXMInstrument.m_VolumeSustainPoint].x;
-			// Dropped points can leave the loop start outside the table
-			rInstrument.m_VolumeEnvelope.m_LoopStart = uint16(FMin(int(rXMInstrument.m_aVolumeEnvelopePoints[rXMInstrument.m_VolumeLoopStartPoint].x), int(rInstrument.m_VolumeEnvelope.m_TableSize) - 1));
-			rInstrument.m_VolumeEnvelope.m_LoopEnd = rXMInstrument.m_aVolumeEnvelopePoints[rXMInstrument.m_VolumeLoopEndPoint].x;
-		}
-		else
-		{
-			// Keep the other flags since FT2's Lxx checks the sustain flag of a disabled volume envelope
-			rInstrument.m_VolumeEnvelope.m_Flags &= ~FModuleInstrument::ENVELOPE_FLAG_ON;
-		}
-
-		// Panning envelope
-		if (rInstrument.HasPanningEnvelope())
-		{
-			if (!XM_ComputeEnvelopeTable(rXMInstrument.m_nPanningEnvelopePoints, rXMInstrument.m_aPanningEnvelopePoints, rInstrument.m_PanningEnvelope.m_TableSize, rInstrument.m_PanningEnvelope.m_pTable))
-				rInstrument.m_bValid = false;
-
-			rInstrument.m_PanningEnvelope.m_SustainPoint = rXMInstrument.m_aPanningEnvelopePoints[rXMInstrument.m_PanningSustainPoint].x;
-			// Dropped points can leave the loop start outside the table
-			rInstrument.m_PanningEnvelope.m_LoopStart = uint16(FMin(int(rXMInstrument.m_aPanningEnvelopePoints[rXMInstrument.m_PanningLoopStartPoint].x), int(rInstrument.m_PanningEnvelope.m_TableSize) - 1));
-			rInstrument.m_PanningEnvelope.m_LoopEnd = rXMInstrument.m_aPanningEnvelopePoints[rXMInstrument.m_PanningLoopEndPoint].x;
-		}
-		else
-			rInstrument.m_PanningEnvelope.m_Flags = 0;
+		// Envelopes. FT2 keeps the points and flags of a disabled envelope and reads them in Lxx and key off
+		XM_LoadEnvelope(rInstrument.m_VolumeEnvelope, rXMInstrument.m_aVolumeEnvelopePoints, rXMInstrument.m_nVolumeEnvelopePoints, rXMInstrument.m_VolumeSustainPoint, rXMInstrument.m_VolumeLoopStartPoint, rXMInstrument.m_VolumeLoopEndPoint, rXMInstrument.m_VolumeEnvelopeType);
+		XM_LoadEnvelope(rInstrument.m_PanningEnvelope, rXMInstrument.m_aPanningEnvelopePoints, rXMInstrument.m_nPanningEnvelopePoints, rXMInstrument.m_PanningSustainPoint, rXMInstrument.m_PanningLoopStartPoint, rXMInstrument.m_PanningLoopEndPoint, rXMInstrument.m_PanningEnvelopeType);
 
 		// Allocate samples
 		rInstrument.AllocateSamples(rXMInstrument.m_nSamples);
