@@ -108,51 +108,6 @@ public:
 	explicit FModuleChannel_FT2(FModuleSequencer_FT2* pSequencer)
 	{
 		m_pSequencer = pSequencer;
-		m_SampleOffset = 0;
-		m_PatternRepeatStart = 0;
-		m_PatternRepeatCount = -1;
-		m_PortaUpSpeed = 0;
-		m_PortaDownSpeed = 0;
-		m_TonePortaSpeed = 0;
-		m_TonePortaPeriodTarget = 0;
-		m_TonePortaDirection = 0;
-		m_FinePortaUpSpeed = 0;
-		m_FinePortaDownSpeed = 0;
-		m_ExtraFinePortaUpSpeed = 0;
-		m_ExtraFinePortaDownSpeed = 0;
-		m_GlissandoControl = 0;
-		m_VibratoPosition = 32;
-		m_VibratoControl = 0;
-		m_VibratoSpeed = 0;
-		m_VibratoDepth = 0;
-		m_TremoloPosition = 32;
-		m_TremoloControl = 0;
-		m_TremoloSpeed = 0;
-		m_TremoloDepth = 0;
-		m_MultiRetrigTick = 0;
-		m_MultiRetrigRate = 1;
-		m_MultiRetrigVol = 0;
-		m_bTremorMute = true;
-		m_TremorCount = 0;
-		m_TremorOn = 0;
-		m_TremorOff = 0;
-		m_VolumeSlideSpeed = 0;
-		m_FineVolumeSlideUpSpeed = 0;
-		m_FineVolumeSlideDownSpeed = 0;
-		m_GlobalVolumeSlideSpeed = 0;
-		m_GlobalVolume = 64;
-		m_PanSlideSpeed = 0;
-		m_LastFineTune = 0;
-		m_LastNoteNumber = -1;
-		m_PrevEffect = 0;
-		m_PrevEffectParam = 0;
-		m_EnvelopeVolume = 64;
-		m_EnvelopePanning = 32 << 8;
-		m_InstVibPosition = 0;
-		m_InstVibAmp = 0;
-		m_InstVibSweep = 0;
-
-		ResetInstrument();
 	}
 
 	// ----------------------------------------------------------------
@@ -1657,56 +1612,56 @@ public:
 
 private:
 	FModuleSequencer_FT2* m_pSequencer;	// Song flow shared by all channels
-	int32 m_SampleOffset;
-	int32 m_PatternRepeatStart;
-	int32 m_PatternRepeatCount;
-	int16 m_PortaUpSpeed;
-	int16 m_PortaDownSpeed;
-	int16 m_TonePortaSpeed;
-	int16 m_TonePortaPeriodTarget;
-	uint8 m_FinePortaUpSpeed;
-	uint8 m_FinePortaDownSpeed;
-	uint8 m_ExtraFinePortaUpSpeed;
-	uint8 m_ExtraFinePortaDownSpeed;
-	uint8 m_GlissandoControl;
-	uint8 m_VibratoPosition;
-	uint8 m_VibratoControl;
-	uint8 m_VibratoSpeed;
-	uint8 m_VibratoDepth;
-	uint8 m_TremoloPosition;
-	uint8 m_TremoloControl;
-	uint8 m_TremoloSpeed;
-	uint8 m_TremoloDepth;
-	uint8 m_MultiRetrigTick;
-	uint8 m_MultiRetrigRate;
-	uint8 m_MultiRetrigVol;
-	bool m_bTremorMute;					// Starts muted with no ticks left so the first tremor tick unmutes
-	uint8 m_TremorCount;
-	uint8 m_TremorOn;
-	uint8 m_TremorOff;
-	int8 m_TonePortaDirection;			// 1 raises the period, -1 lowers it and 0 stops tone portamento
-	int8 m_VolumeSlideSpeed;
-	uint8 m_FineVolumeSlideUpSpeed;
-	uint8 m_FineVolumeSlideDownSpeed;
-	int8 m_GlobalVolumeSlideSpeed;
-	uint8 m_GlobalVolume;				// Global volume read when the channel was last processed
-	int8 m_PanSlideSpeed;
-	int8 m_LastFineTune;
-	int8 m_LastNoteNumber;				// Last triggered note, used by retriggers and note delays without a note
-	uint8 m_PrevEffect;					// Effect of the previous row
-	uint8 m_PrevEffectParam;			// Effect parameter of the previous row
+	int32 m_SampleOffset = 0;
+	int32 m_PatternRepeatStart = 0;
+	int32 m_PatternRepeatCount = -1;
+	int16 m_PortaUpSpeed = 0;
+	int16 m_PortaDownSpeed = 0;
+	int16 m_TonePortaSpeed = 0;
+	int16 m_TonePortaPeriodTarget = 0;
+	uint8 m_FinePortaUpSpeed = 0;
+	uint8 m_FinePortaDownSpeed = 0;
+	uint8 m_ExtraFinePortaUpSpeed = 0;
+	uint8 m_ExtraFinePortaDownSpeed = 0;
+	uint8 m_GlissandoControl = 0;
+	uint8 m_VibratoPosition = 32;
+	uint8 m_VibratoControl = 0;
+	uint8 m_VibratoSpeed = 0;
+	uint8 m_VibratoDepth = 0;
+	uint8 m_TremoloPosition = 32;
+	uint8 m_TremoloControl = 0;
+	uint8 m_TremoloSpeed = 0;
+	uint8 m_TremoloDepth = 0;
+	uint8 m_MultiRetrigTick = 0;
+	uint8 m_MultiRetrigRate = 1;
+	uint8 m_MultiRetrigVol = 0;
+	bool m_bTremorMute = true;			// Starts muted with no ticks left so the first tremor tick unmutes
+	uint8 m_TremorCount = 0;
+	uint8 m_TremorOn = 0;
+	uint8 m_TremorOff = 0;
+	int8 m_TonePortaDirection = 0;		// 1 raises the period, -1 lowers it and 0 stops tone portamento
+	int8 m_VolumeSlideSpeed = 0;
+	uint8 m_FineVolumeSlideUpSpeed = 0;
+	uint8 m_FineVolumeSlideDownSpeed = 0;
+	int8 m_GlobalVolumeSlideSpeed = 0;
+	uint8 m_GlobalVolume = 64;			// Global volume read when the channel was last processed
+	int8 m_PanSlideSpeed = 0;
+	int8 m_LastFineTune = 0;
+	int8 m_LastNoteNumber = -1;			// Last triggered note, used by retriggers and note delays without a note
+	uint8 m_PrevEffect = 0;				// Effect of the previous row
+	uint8 m_PrevEffectParam = 0;		// Effect parameter of the previous row
 
 	// Instrument Envelope & Vibrato
-	bool m_bKeyOff;
+	bool m_bKeyOff = true;				// FT2 zeroes its channels once when it starts, so a channel is keyed off and faded out until an instrument triggers
 	LEnvelopeState m_VolumeEnvelope;
 	LEnvelopeState m_PanningEnvelope;
-	uint8 m_EnvelopeVolume;				// 0 - 64, FT2 keeps up to 255 from a point above 64
-	int16 m_EnvelopePanning;			// 0 - 64 in 8.8 fixed point, FT2 keeps any value from a point above 64
-	uint8 m_InstVibPosition;
-	uint16 m_InstVibAmp;				// Amplitude in 8.8 fixed point
-	uint16 m_InstVibSweep;				// Amplitude step per tick while sweeping
-	uint16 m_FadeOutVolume;				// 0x0 - 0x8000
-	uint16 m_FadeOutSpeed;				// Fade out per tick after key off
+	uint8 m_EnvelopeVolume = 64;		// 0 - 64, FT2 keeps up to 255 from a point above 64
+	int16 m_EnvelopePanning = 32 << 8;	// 0 - 64 in 8.8 fixed point, FT2 keeps any value from a point above 64
+	uint8 m_InstVibPosition = 0;
+	uint16 m_InstVibAmp = 0;			// Amplitude in 8.8 fixed point
+	uint16 m_InstVibSweep = 0;			// Amplitude step per tick while sweeping
+	uint16 m_FadeOutVolume = 0;			// 0x0 - 0x8000
+	uint16 m_FadeOutSpeed = 0;			// Fade out per tick after key off
 };
 
 // ----------------------------------------------------------------
