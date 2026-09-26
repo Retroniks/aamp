@@ -533,12 +533,30 @@ bool FGpuContext_Vulkan::CreateSurface(SDL_Window* pSDLWindow)
 
 // ----------------------------------------------------------------
 // Function:	CreateSwapchain
-// Description:	Create VkSwapchainKHR and image views
+// Description:	Create VkSwapchainKHR and image views, replacing any existing swapchain
 // ----------------------------------------------------------------
 bool FGpuContext_Vulkan::CreateSwapchain()
 {
 	VkSurfaceCapabilitiesKHR SurfaceCapabilities{};
 	vkGetPhysicalDeviceSurfaceCapabilitiesKHR(m_PhysicalDevice, m_Surface, &SurfaceCapabilities);
+
+	// Choose extent, the surface either dictates it or leaves it to the app
+	if (SurfaceCapabilities.currentExtent.width == UINT32_MAX)
+	{
+		m_SwapchainExtent.width = FClamp(uint32(m_SwapchainDesc.m_Size.x), SurfaceCapabilities.minImageExtent.width, SurfaceCapabilities.maxImageExtent.width);
+		m_SwapchainExtent.height = FClamp(uint32(m_SwapchainDesc.m_Size.y), SurfaceCapabilities.minImageExtent.height, SurfaceCapabilities.maxImageExtent.height);
+	}
+	else
+	{
+		m_SwapchainExtent = SurfaceCapabilities.currentExtent;
+	}
+
+	// A minimized window has a zero extent and no swapchain until it is restored, checked before the other surface queries since this runs every frame while minimized
+	if (m_SwapchainExtent.width == 0 || m_SwapchainExtent.height == 0)
+	{
+		DestroySwapchain();
+		return false;
+	}
 
 	// Choose image count
 	uint32 ImageCount = SurfaceCapabilities.minImageCount + 1;
@@ -599,18 +617,6 @@ bool FGpuContext_Vulkan::CreateSwapchain()
 		}
 	}
 
-	// Choose extent, the surface either dictates it or leaves it to the app
-	m_bSwapchainAppSized = SurfaceCapabilities.currentExtent.width == UINT32_MAX;
-	if (m_bSwapchainAppSized)
-	{
-		m_SwapchainExtent.width = FClamp(uint32(m_SwapchainDesc.m_Size.x), SurfaceCapabilities.minImageExtent.width, SurfaceCapabilities.maxImageExtent.width);
-		m_SwapchainExtent.height = FClamp(uint32(m_SwapchainDesc.m_Size.y), SurfaceCapabilities.minImageExtent.height, SurfaceCapabilities.maxImageExtent.height);
-	}
-	else
-	{
-		m_SwapchainExtent = SurfaceCapabilities.currentExtent;
-	}
-
 	VkSwapchainCreateInfoKHR SwapchainInfo{};
 	SwapchainInfo.sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR;
 	SwapchainInfo.surface = m_Surface;
@@ -625,12 +631,19 @@ bool FGpuContext_Vulkan::CreateSwapchain()
 	SwapchainInfo.compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
 	SwapchainInfo.presentMode = ChosenPresentMode;
 	SwapchainInfo.clipped = VK_TRUE;
+	SwapchainInfo.oldSwapchain = m_Swapchain; // Handing over the old swapchain lets the driver reuse its presentation resources, creation retires it even on failure
 
-	if (vkCreateSwapchainKHR(m_Device, &SwapchainInfo, nullptr, &m_Swapchain) != VK_SUCCESS)
+	VkSwapchainKHR NewSwapchain = VK_NULL_HANDLE;
+	const VkResult CreateResult = vkCreateSwapchainKHR(m_Device, &SwapchainInfo, nullptr, &NewSwapchain);
+	DestroySwapchain();
+
+	if (CreateResult != VK_SUCCESS)
 	{
 		FLog::Error("[VulkanDrv] vkCreateSwapchainKHR failed");
 		return false;
 	}
+
+	m_Swapchain = NewSwapchain;
 
 	// Get swapchain images
 	uint32 nImages = 0;
@@ -656,6 +669,8 @@ bool FGpuContext_Vulkan::CreateSwapchain()
 		if (vkCreateImageView(m_Device, &ImageViewInfo, nullptr, &m_SwapchainImageViews[iImage]) != VK_SUCCESS)
 		{
 			FLog::Error("[VulkanDrv] Failed to create swapchain image view");
+			m_SwapchainImageViews[iImage] = VK_NULL_HANDLE;
+			DestroySwapchain();
 			return false;
 		}
 	}
@@ -668,6 +683,8 @@ bool FGpuContext_Vulkan::CreateSwapchain()
 		if (vkCreateSemaphore(m_Device, &SemInfo, nullptr, &m_aRenderComplete[iImage]) != VK_SUCCESS)
 		{
 			FLog::Error("[VulkanDrv] Failed to create render complete semaphore");
+			m_aRenderComplete[iImage] = VK_NULL_HANDLE;
+			DestroySwapchain();
 			return false;
 		}
 	}
@@ -701,6 +718,47 @@ void FGpuContext_Vulkan::DestroySwapchain()
 
 	m_SwapchainImageViews.Clear();
 	m_SwapchainImages.Clear();
+}
+
+// ----------------------------------------------------------------
+// Function:	AcquireSwapchainImage
+// Description:	Acquire the next swapchain image and recreate the swapchain first when needed
+// ----------------------------------------------------------------
+bool FGpuContext_Vulkan::AcquireSwapchainImage()
+{
+	const VkSemaphore ImageAvailable = m_aFrameData[m_FrameIndex].m_ImageAvailable;
+
+	// An out of date swapchain is recreated and acquired once more before the frame goes without it
+	for (int iAttempt = 0; iAttempt < 2; iAttempt++)
+	{
+		// Once this frame recorded a swapchain image the recreate waits for the next frame
+		if (m_bRecreateSwapchain && !m_bSwapchainUsedThisFrame)
+		{
+			vkDeviceWaitIdle(m_Device);
+			m_bRecreateSwapchain = !CreateSwapchain();
+		}
+
+		// A failed recreate or a minimized window leaves no swapchain until a later frame recreates it
+		if (m_Swapchain == VK_NULL_HANDLE)
+			return false;
+
+		// Suboptimal still acquires the image and signals the semaphore, so the frame renders and the next one recreates
+		const VkResult AcquireResult = vkAcquireNextImageKHR(m_Device, m_Swapchain, UINT64_MAX, ImageAvailable, VK_NULL_HANDLE, &m_CurrentSwapchainImageIndex);
+		if (AcquireResult == VK_SUCCESS || AcquireResult == VK_SUBOPTIMAL_KHR)
+		{
+			m_bRecreateSwapchain |= AcquireResult == VK_SUBOPTIMAL_KHR;
+			return true;
+		}
+
+		m_bRecreateSwapchain = true;
+		if (AcquireResult != VK_ERROR_OUT_OF_DATE_KHR)
+		{
+			FLog::Error("[VulkanDrv] vkAcquireNextImageKHR failed (%d)", int(AcquireResult));
+			return false;
+		}
+	}
+
+	return false;
 }
 
 // ----------------------------------------------------------------
@@ -1307,28 +1365,20 @@ void FGpuContext_Vulkan::DispatchCommands(VkCommandBuffer CommandBuffer, const F
 				else
 				{
 					// Store new settings, a change after this frame acquired waits for the next frame
+					// A size change recreates even when the surface dictates the extent, some drivers only report the old size at present and lose that frame
 					if (pCommandData->m_pSwapchainDesc != nullptr && *pCommandData->m_pSwapchainDesc != m_SwapchainDesc)
 					{
 						const FGpuSwapchainDesc& rDesc = *pCommandData->m_pSwapchainDesc;
 						m_bRecreateSwapchain |= rDesc.m_SwapInterval != m_SwapchainDesc.m_SwapInterval;
-						m_bRecreateSwapchain |= m_bSwapchainAppSized && rDesc.m_Size != m_SwapchainDesc.m_Size;
+						m_bRecreateSwapchain |= rDesc.m_Size != m_SwapchainDesc.m_Size;
 						m_SwapchainDesc = rDesc;
 					}
-					if (m_bRecreateSwapchain && !m_bSwapchainUsedThisFrame)
-					{
-						vkDeviceWaitIdle(m_Device);
-						DestroySwapchain();
-						CreateSwapchain();
-						m_bRecreateSwapchain = false;
-					}
 
-					// Acquire swapchain image
-					const VkResult AcquireResult = vkAcquireNextImageKHR(m_Device, m_Swapchain, UINT64_MAX, rFrameData.m_ImageAvailable, VK_NULL_HANDLE, &m_CurrentSwapchainImageIndex);
-					if (AcquireResult == VK_ERROR_OUT_OF_DATE_KHR || AcquireResult == VK_SUBOPTIMAL_KHR)
+					// Without a swapchain image the pass still counts but records nothing until its end
+					if (!AcquireSwapchainImage())
 					{
-						vkDeviceWaitIdle(m_Device);
-						DestroySwapchain();
-						CreateSwapchain();
+						m_bSkipRenderPass = true;
+						m_BeginRenderCount++;
 						break;
 					}
 
@@ -1398,6 +1448,9 @@ void FGpuContext_Vulkan::DispatchCommands(VkCommandBuffer CommandBuffer, const F
 				if (m_BeginRenderCount <= 0)
 					LogBeginEndRenderMismatch(ppCommands, nCommands, iCommand);
 
+				if (m_bSkipRenderPass)
+					break;
+
 				const FGpuCommand_Geometry* pCommandData = static_cast<const FGpuCommand_Geometry*>(pCommand);
 				RenderGeometry(CommandBuffer, pCommandData);
 				break;
@@ -1407,7 +1460,7 @@ void FGpuContext_Vulkan::DispatchCommands(VkCommandBuffer CommandBuffer, const F
 				if (m_BeginRenderCount <= 0)
 					LogBeginEndRenderMismatch(ppCommands, nCommands, iCommand);
 
-				if (m_BeginRenderCount > 0)
+				if (m_BeginRenderCount > 0 && !m_bSkipRenderPass)
 				{
 					vkCmdEndRendering(CommandBuffer);
 
@@ -1426,6 +1479,8 @@ void FGpuContext_Vulkan::DispatchCommands(VkCommandBuffer CommandBuffer, const F
 					if (m_pActiveDepthTexture != nullptr)
 						TransitionImageLayout(CommandBuffer, m_pActiveDepthTexture, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
 				}
+
+				m_bSkipRenderPass = false;
 				m_BeginRenderCount--;
 				break;
 			}

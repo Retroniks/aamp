@@ -114,6 +114,7 @@ private:
 	bool CreateSurface(SDL_Window* pSDLWindow);
 	bool CreateSwapchain();
 	void DestroySwapchain();
+	bool AcquireSwapchainImage();
 	bool CreateFrameData();
 	void DestroyFrameData();
 	void LoadPipelineCache();
@@ -150,7 +151,6 @@ private:
 	uint32 m_CurrentSwapchainImageIndex = 0;
 	FGpuSwapchainDesc m_SwapchainDesc;
 	bool m_bSwapchainUsedThisFrame = false;
-	bool m_bSwapchainAppSized = false;
 	bool m_bRecreateSwapchain = false;
 
 	// Frame data
@@ -183,6 +183,7 @@ private:
 	FGpuTexture_Vulkan* m_pActiveDepthTexture = nullptr;
 	int m_nActiveColorAttachments = 0;
 	int m_BeginRenderCount = 0;
+	bool m_bSkipRenderPass = false;
 
 	// Viewport tracking
 	uint64 m_ActiveViewport = 0;
