@@ -27,7 +27,7 @@ static SDL_Cursor* g_aCursorCache[int(FSystemCursor::COUNT)] = {};
 // ----------------------------------------------------------------
 static bool SDLEventFilter(void* pUserdata, SDL_Event* pEvent)
 {
-	if (pEvent->type == SDL_EVENT_WINDOW_RESIZED || pEvent->type == SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED)
+	if (pEvent->type == SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED)
 	{
 		SDL_Window* pSDLWindow = SDL_GetWindowFromID(pEvent->window.windowID);
 		FWindow_SDL* pWindow = (FWindow_SDL*)SDL_GetPointerProperty(SDL_GetWindowProperties(pSDLWindow), "FWindow", nullptr);
@@ -36,8 +36,10 @@ static bool SDLEventFilter(void* pUserdata, SDL_Event* pEvent)
 		{
 			// Handle window resize event immediately
 			pWindow->OnEvent(pEvent->window);
-			// Render window
-			static_cast<FApplication*>(pUserdata)->Render(pWindow, FStepInfo());
+			// Render window and present it before the resize loop shows the window at its new size
+			FApplication* pApp = static_cast<FApplication*>(pUserdata);
+			pApp->Render(pWindow, FStepInfo());
+			pApp->WaitForPresent();
 			// Skip event from further processing
 			return 0;
 		}

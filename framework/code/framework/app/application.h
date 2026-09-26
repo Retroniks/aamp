@@ -55,6 +55,8 @@ public:
 	virtual void BeginRender() { }
 	// Render window
 	virtual void Render(FWindow*, const FStepInfo&) pure;
+	// Wait until rendered frames are presented
+	virtual void WaitForPresent() { }
 
 	// Called when a input event is received
 	virtual void OnInputEvent(const FInputState&, const FInputEvent&) { }
