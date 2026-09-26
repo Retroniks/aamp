@@ -832,7 +832,7 @@ void FGpuContext_SDL::RenderGeometry(SDL_GPURenderPass* pRenderPass, SDL_GPUComm
 	const FGpuShader_SDL* pShader = m_ShaderRegistry->GetShader(pAttrib->m_Shader.GetHash(), pAttrib->m_ShaderCombination);
 	if (pShader == nullptr)
 	{
-		FLog::Warning("[SDLGpuDrv] Shader not found (hash=0x%08X, combination=%u)", pAttrib->m_Shader.GetHash(), pAttrib->m_ShaderCombination);
+		FLog::Warning("[SDLGpuDrv] Shader not found (name='%s', combination=%u)", pAttrib->m_Shader.GetDebugString(), pAttrib->m_ShaderCombination);
 		return;
 	}
 

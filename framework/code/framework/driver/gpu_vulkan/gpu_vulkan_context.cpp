@@ -1794,7 +1794,7 @@ void FGpuContext_Vulkan::RenderGeometry(VkCommandBuffer CommandBuffer, const FGp
 	const FGpuShader_Vulkan* pShader = m_ShaderRegistry->GetShader(pAttrib->m_Shader.GetHash(), pAttrib->m_ShaderCombination);
 	if (pShader == nullptr)
 	{
-		FLog::Warning("[VulkanDrv] Shader not found (hash=0x%08X, combination=%u)", pAttrib->m_Shader.GetHash(), pAttrib->m_ShaderCombination);
+		FLog::Warning("[VulkanDrv] Shader not found (name='%s', combination=%u)", pAttrib->m_Shader.GetDebugString(), pAttrib->m_ShaderCombination);
 		return;
 	}
 

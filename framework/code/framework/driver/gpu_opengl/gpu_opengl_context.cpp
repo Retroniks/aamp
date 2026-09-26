@@ -748,13 +748,11 @@ void FGpuContext_OpenGL::ApplyAttrib(const FGpuGeometry* pGeometry, const FGpuGr
 		m_hLastProgram = hProgram;
 		bNewShader = true;
 
-#ifdef F_DEBUG
 		if (!bForce && hProgram == 0)
 		{
-			FLog::Error("[OpenGLDrv] Shader '%s' not found", pAttrib->m_Shader.GetDebugString());
+			FLog::Warning("[OpenGLDrv] Shader not found (name='%s', combination=%u)", pAttrib->m_Shader.GetDebugString(), pAttrib->m_ShaderCombination);
 			return;
 		}
-#endif
 	}
 
 	// Attrib flags
