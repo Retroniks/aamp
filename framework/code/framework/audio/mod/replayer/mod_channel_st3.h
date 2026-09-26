@@ -8,6 +8,7 @@
 
 #include <framework/base/random/random.h>
 #include "mod_channel.h"
+#include "mod_sequencer_st3.h"
 #include "mod_util.h"
 
 // ----------------------------------------------------------------
@@ -64,8 +65,9 @@ public:
 	// Function:	FModuleChannel_ST3
 	// Description:	N/A
 	// ----------------------------------------------------------------
-	FModuleChannel_ST3()
+	explicit FModuleChannel_ST3(FModuleSequencer_ST3* pSequencer)
 	{
+		m_pSequencer = pSequencer;
 		m_WaveformRandom = 0;
 		m_LastC4Frequency = 8363;
 		m_SampleOffset = 0;
@@ -99,9 +101,6 @@ public:
 	virtual void ResetPattern(FModuleState*) override
 	{
 		m_WaveformRandom = 0;
-		ms_PatternLoopStart = 0;
-		ms_PatternLoopCount = -1;
-		ms_DeferredPatternBreak = -1;
 	}
 
 	// ----------------------------------------------------------------
@@ -292,19 +291,15 @@ public:
 				break;
 
 			case EFFECT_B_JUMP_TO_ORDER:
-				pState->SetPatternJump(EffectParam);
+				m_pSequencer->SetPatternJump(EffectParam);
 				break;
 
 			case EFFECT_C_PATTERN_BREAK:
-				ms_DeferredPatternBreak = -1;
+				// A row above 99 is ignored but still cancels a deferred break
 				if (EffectParam < 0x64)
-				{
-					const int Position = EffectParamX * 10 + EffectParamY;
-					if (ms_PatternLoopCount == -1)
-						pState->SetPatternBreak(Position);
-					else
-						ms_DeferredPatternBreak = Position;
-				}
+					m_pSequencer->SetPatternBreak(EffectParamX * 10 + EffectParamY);
+				else
+					m_pSequencer->CancelDeferredPatternBreak();
 				break;
 
 			case EFFECT_K_VOLSLIDE_VIBRATO:
@@ -368,12 +363,11 @@ public:
 						break;
 
 					case EFFECT_S_PATTERN_LOOP:
-						DoPatternRepeat(pState, EffectParamY);
+						m_pSequencer->DoPatternRepeat(EffectParamY);
 						break;
 
 					case EFFECT_S_PATTERN_DELAY:
-						if (!pState->IsPatternDelay())
-							pState->SetPatternDelay(EffectParamY);
+						m_pSequencer->SetPatternDelay(EffectParamY);
 						break;
 				}
 
@@ -499,7 +493,7 @@ public:
 
 			case EFFECT_V_SET_GLOBAL_VOLUME:
 				if (Tick == 1 && EffectParam <= 64)
-					pState->SetGlobalVolume(EffectParam);
+					m_pSequencer->SetGlobalVolume(EffectParam);
 				break;
 		}
 	}
@@ -525,6 +519,17 @@ public:
 	virtual int ComputeFinalFrequency() const override
 	{
 		return 14317056 / ComputeFinalPeriod();
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	RetrigVoice
+	// Description:	N/A
+	// ----------------------------------------------------------------
+	virtual void RetrigVoice() override
+	{
+		// Global volume is deferred in ST3. This will include any changes to global volume
+		FlagMixerChange(F_MOD_MIXERCHANGE_VOLUME);
+		FModuleChannel::RetrigVoice();
 	}
 
 	// ----------------------------------------------------------------
@@ -1135,41 +1140,6 @@ public:
 	}
 
 	// ----------------------------------------------------------------
-	// Function:	DoPatternRepeat
-	// Description:	N/A
-	// ----------------------------------------------------------------
-	void DoPatternRepeat(FModuleState* pState, int Count)
-	{
-		if (Count == 0)
-		{
-			// Set start position
-			ms_PatternLoopStart = pState->GetRow();
-		}
-		else
-		{
-			// Set repeat count
-			if (ms_PatternLoopCount == -1)
-				ms_PatternLoopCount = Count;
-
-			// Jump back
-			if (ms_PatternLoopCount > 0)
-				pState->SetPatternRepeatPos(ms_PatternLoopStart);
-
-			// End of repeat
-			if (--ms_PatternLoopCount == -1)
-			{
-				ms_PatternLoopStart = pState->GetRow() + 1;
-
-				if (ms_DeferredPatternBreak != -1)
-				{
-					pState->SetPatternBreak(ms_DeferredPatternBreak);
-					ms_DeferredPatternBreak = -1;
-				}
-			}
-		}
-	}
-
-	// ----------------------------------------------------------------
 	// Function:	IsTonePortamento
 	// Description:	N/A
 	// ----------------------------------------------------------------
@@ -1189,6 +1159,7 @@ public:
 	}
 
 private:
+	FModuleSequencer_ST3* m_pSequencer;	// Song flow shared by all channels
 	int32 m_SampleOffset;
 	int32 m_SampleOffset00;
 	uint16 m_WaveformRandom;
@@ -1210,9 +1181,4 @@ private:
 	uint8 m_0VolOptimization; // Counter
 	bool m_bKeyOff;
 	bool m_bNoteCut;
-
-	// Pattern loop is global in ST3
-	static int32 ms_PatternLoopStart;
-	static int32 ms_PatternLoopCount;
-	static int32 ms_DeferredPatternBreak;
 };

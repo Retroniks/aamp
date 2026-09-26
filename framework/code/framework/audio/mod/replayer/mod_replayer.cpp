@@ -7,9 +7,8 @@
 #include <framework/audio/base/audiodrv.h>
 #include <framework/audio/base/mixer/mixer.h>
 #include "mod_replayer.h"
-#include "mod_channel_pt.h"
-#include "mod_channel_st3.h"
-#include "mod_channel_ft2.h"
+#include "mod_channel.h"
+#include "mod_sequencer.h"
 
 F_ASSERT_STATIC(std::is_trivially_destructible_v<FModuleState>);
 
@@ -55,60 +54,9 @@ void FModuleState::ResetSong(const FModuleSong* pSong)
 	m_GlobalVolume = 64;
 	m_GlobalMixerChanges = 0;
 
-	m_PatternDelay = 0;
-	m_PatternBreakRow = 0;
-	m_PatternBreakOrder = -1;
-	m_PatternRepeatPos = -1;
-	m_BreakPos_FT2 = 0;
-	m_bPatternBreak = false;
-
 	m_bResetPattern = true;
 
 	m_PlayedOrders.ClearBits();
-}
-
-// ----------------------------------------------------------------
-// Function:	ResetRow
-// Description:	N/A
-// ----------------------------------------------------------------
-bool FModuleState::ResetRow()
-{
-	const bool bFT2 = m_pSong->IsTracker(FModuleSong::TRACKER_FT2);
-	bool bMoved = false;
-
-	// Pattern break
-	{
-		bool bPatternBreak = m_bPatternBreak;
-
-		// ST3: Only do pattern break if repeat pos is not set
-		if (m_pSong->IsTracker(FModuleSong::TRACKER_ST3))
-			bPatternBreak &= m_PatternRepeatPos < 0;
-
-		if (bPatternBreak)
-		{
-			// FT2: The new order starts at the row of the last E6x, Bxx or Dxx on the row
-			const int iOrder = (m_PatternBreakOrder >= 0) ? m_PatternBreakOrder : (m_iOrder + 1);
-			bMoved = SetOrder(iOrder, bFT2 ? m_BreakPos_FT2 : m_PatternBreakRow);
-
-			if (bFT2 && bMoved)
-				m_BreakPos_FT2 = 0;
-		}
-	}
-
-	// Pattern repeat. In FT2 a break on the same row wins unless NEVER loop mode dropped it
-	if (m_PatternRepeatPos >= 0 && !(bFT2 && bMoved))
-	{
-		m_Row = m_PatternRepeatPos;
-		m_BreakPos_FT2 = m_PatternRepeatPos;
-		bMoved = true;
-	}
-
-	m_bPatternBreak = false;
-	m_PatternBreakRow = 0;
-	m_PatternRepeatPos = -1;
-	m_PatternBreakOrder = -1;
-
-	return bMoved;
 }
 
 // ----------------------------------------------------------------
@@ -158,7 +106,7 @@ bool FModuleState::SetOrder(int iOrder, int Row)
 	if (iOrder >= m_pSong->GetNumOrders())
 		iOrder = m_pSong->GetRestartPosition();
 
-	if (m_LoopMode == FModuleLoopMode::NEVER && m_PlayedOrders.GetBit(iOrder))
+	if (!CanPlayOrder(iOrder))
 		return false;
 
 	m_PlayedOrders.SetBit(iOrder, true);
@@ -181,17 +129,8 @@ bool FModuleState::SetOrder(int iOrder, int Row)
 // Function:	SetNextOrder
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FModuleState::SetNextOrder()
+bool FModuleState::SetNextOrder(int Row)
 {
-	int StartingRow = 0;
-
-	// FT2: Starting row is affected by the last pattern repeat
-	if (m_pSong->IsTracker(FModuleSong::TRACKER_FT2))
-	{
-		StartingRow = m_BreakPos_FT2;
-		m_BreakPos_FT2 = 0;
-	}
-
 	const bool bLastOrder = m_iOrder == m_pSong->GetNumOrders() - 1;
 	if (bLastOrder)
 	{
@@ -205,67 +144,23 @@ bool FModuleState::SetNextOrder()
 			return false;
 	}
 
-	return SetOrder(m_iOrder + 1, StartingRow);
+	return SetOrder(m_iOrder + 1, Row);
 }
 
 // ----------------------------------------------------------------
 // Function:	SetGlobalVolume
-// Description:	N/A
+// Description:	Returns true if the global volume changed
 // ----------------------------------------------------------------
-void FModuleState::SetGlobalVolume(int GlobalVolume)
+bool FModuleState::SetGlobalVolume(int GlobalVolume)
 {
 	GlobalVolume = FClamp(GlobalVolume, 0, 64);
 	if (GlobalVolume != m_GlobalVolume)
 	{
 		m_GlobalVolume = GlobalVolume;
-
-		// Global volume is deferred in ST3
-		if (!m_pSong->IsTracker(FModuleSong::TRACKER_ST3))
-			m_GlobalMixerChanges |= F_MOD_MIXERCHANGE_VOLUME;
+		return true;
 	}
-}
 
-// ----------------------------------------------------------------
-// Function:	SetPatternJump
-// Description:	N/A
-// ----------------------------------------------------------------
-void FModuleState::SetPatternJump(int iOrder)
-{
-	if (iOrder >= m_pSong->GetNumOrders())
-		iOrder = 0; // TODO: Verify this
-
-	if (m_LoopMode == FModuleLoopMode::NEVER && m_PlayedOrders.GetBit(iOrder))
-		return;
-
-	m_bPatternBreak = true;
-	m_PatternBreakOrder = iOrder;
-
-	// ST3: No row reset
-	if (!m_pSong->IsTracker(FModuleSong::TRACKER_ST3))
-		m_PatternBreakRow = 0;
-
-	m_BreakPos_FT2 = 0;
-}
-
-// ----------------------------------------------------------------
-// Function:	SetPatternBreak
-// Description:	N/A
-// ----------------------------------------------------------------
-void FModuleState::SetPatternBreak(int Row)
-{
-	m_bPatternBreak = true;
-	m_PatternBreakRow = Row;
-	m_BreakPos_FT2 = Row;
-}
-
-// ----------------------------------------------------------------
-// Function:	SetPatternRepeatPos
-// Description:	N/A
-// ----------------------------------------------------------------
-void FModuleState::SetPatternRepeatPos(int Pos)
-{
-	m_PatternRepeatPos = Pos;
-	m_BreakPos_FT2 = Pos;
+	return false;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -303,15 +198,7 @@ void FModuleReplayer::AllocateChannels()
 		FModuleChannel*& rChannel = m_Channels[i];
 		F_ASSERT(rChannel == nullptr);
 
-		if (m_pSong->IsTracker(FModuleSong::TRACKER_PT))
-			rChannel = new FModuleChannel_PT;
-		else if (m_pSong->IsTracker(FModuleSong::TRACKER_ST3))
-			rChannel = new FModuleChannel_ST3;
-		else if (m_pSong->IsTracker(FModuleSong::TRACKER_FT2))
-			rChannel = new FModuleChannel_FT2;
-
-		F_ASSERT(rChannel != nullptr);
-
+		rChannel = m_pSequencer->CreateChannel();
 		rChannel->Initialize(m_pSong, i);
 		rChannel->SetPanning(m_pSong->GetInitialPanning(i));
 	}
@@ -337,9 +224,12 @@ bool FModuleReplayer::Load(const FModuleSong* pSong)
 {
 	FreeChannels();
 
+	m_pSequencer.Reset();
+
 	if (pSong->IsLoaded())
 	{
 		m_State.ResetSong(pSong);
+		m_pSequencer = FModuleSequencer::Create(pSong, &m_State);
 		m_pSong = pSong;
 		m_bEndOfSong = false;
 
@@ -375,15 +265,8 @@ bool FModuleReplayer::RenderFrame(FModuleFrame& rFrame)
 		// Process
 		if (m_State.GetTick() == 0)
 		{
-			if (m_State.m_PatternDelay > 0)
-			{
-				// FT2: A break, jump or repeat on a pattern delay row happens after the first pass and the row it goes to is not read
-				if (m_pSong->IsTracker(FModuleSong::TRACKER_FT2) && m_State.ResetRow())
-					m_State.m_LastRow = m_State.m_Row++;
-
-				m_State.m_PatternDelay--;
+			if (m_pSequencer->StepPatternDelay())
 				ProcessEffects();
-			}
 			else
 				ProcessRow();
 		}
@@ -424,7 +307,7 @@ void FModuleReplayer::SetLoopMode(FModuleLoopMode LoopMode)
 // ----------------------------------------------------------------
 void FModuleReplayer::ProcessRow()
 {
-	m_State.ResetRow();
+	m_pSequencer->ResetRow();
 
 	// End of pattern?
 	if (m_State.m_Row >= m_pSong->GetPattern(m_State.m_iPattern).GetNumRows())
@@ -436,6 +319,8 @@ void FModuleReplayer::ProcessRow()
 	// Reset on new pattern
 	if (m_State.CheckResetPattern())
 	{
+		m_pSequencer->ResetPattern();
+
 		for (FModuleChannel* pChannel : m_Channels)
 			pChannel->ResetPattern(&m_State);
 	}
@@ -453,7 +338,7 @@ void FModuleReplayer::ProcessRow()
 	}
 
 	// Step row
-	m_State.m_LastRow = m_State.m_Row++;
+	m_State.StepRow();
 }
 
 // ----------------------------------------------------------------
@@ -490,7 +375,7 @@ bool FModuleReplayer::SetOrder(int iOrder, int Row)
 // ----------------------------------------------------------------
 bool FModuleReplayer::SetNextOrder()
 {
-	if (!m_State.SetNextOrder())
+	if (!m_pSequencer->SetNextOrder())
 	{
 		m_bEndOfSong = true;
 		return false;

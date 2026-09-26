@@ -1,0 +1,111 @@
+// ----------------------------------------------------------------
+// File: mod_sequencer_ft2.cpp
+//
+// Copyright (C) Marcus Buretorp
+// ----------------------------------------------------------------
+
+#include "mod_sequencer_ft2.h"
+#include "mod_channel_ft2.h"
+
+// ----------------------------------------------------------------
+// Function:	FModuleSequencer_FT2
+// Description:	N/A
+// ----------------------------------------------------------------
+FModuleSequencer_FT2::FModuleSequencer_FT2(const FModuleSong* pSong, FModuleState* pState)
+	: FModuleSequencer(pSong, pState)
+{
+	m_BreakPos = 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	CreateChannel
+// Description:	N/A
+// ----------------------------------------------------------------
+FModuleChannel* FModuleSequencer_FT2::CreateChannel()
+{
+	return new FModuleChannel_FT2(this);
+}
+
+// ----------------------------------------------------------------
+// Function:	ResetRow
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FModuleSequencer_FT2::ResetRow()
+{
+	bool bMoved = false;
+
+	// The new order starts at the row of the last E6x, Bxx or Dxx on the row
+	if (m_bPatternBreak)
+	{
+		bMoved = ApplyPatternBreak(m_BreakPos);
+
+		if (bMoved)
+			m_BreakPos = 0;
+	}
+
+	// A break on the same row wins over a repeat unless NEVER loop mode dropped it
+	if (m_PatternRepeatPos >= 0 && !bMoved)
+	{
+		m_pState->SetRow(m_PatternRepeatPos);
+		m_BreakPos = m_PatternRepeatPos;
+		bMoved = true;
+	}
+
+	ClearPatternJumps();
+
+	return bMoved;
+}
+
+// ----------------------------------------------------------------
+// Function:	SetNextOrder
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FModuleSequencer_FT2::SetNextOrder()
+{
+	// Starting row is affected by the last pattern repeat
+	const int Row = m_BreakPos;
+	m_BreakPos = 0;
+
+	return m_pState->SetNextOrder(Row);
+}
+
+// ----------------------------------------------------------------
+// Function:	SetPatternJump
+// Description:	N/A
+// ----------------------------------------------------------------
+void FModuleSequencer_FT2::SetPatternJump(int iOrder)
+{
+	if (SetPatternJumpOrder(iOrder))
+		m_BreakPos = 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	SetPatternBreak
+// Description:	N/A
+// ----------------------------------------------------------------
+void FModuleSequencer_FT2::SetPatternBreak(int Row)
+{
+	m_bPatternBreak = true;
+	m_BreakPos = Row;
+}
+
+// ----------------------------------------------------------------
+// Function:	SetPatternRepeatPos
+// Description:	N/A
+// ----------------------------------------------------------------
+void FModuleSequencer_FT2::SetPatternRepeatPos(int Row)
+{
+	m_PatternRepeatPos = Row;
+	m_BreakPos = Row;
+}
+
+// ----------------------------------------------------------------
+// Function:	ResetPatternDelayRow
+// Description:	N/A
+// ----------------------------------------------------------------
+void FModuleSequencer_FT2::ResetPatternDelayRow()
+{
+	// A break, jump or repeat on a pattern delay row happens after the first pass and the row it goes to is not read
+	if (ResetRow())
+		m_pState->StepRow();
+}

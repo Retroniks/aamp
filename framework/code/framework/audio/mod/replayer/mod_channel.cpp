@@ -53,10 +53,6 @@ void FModuleChannel::Initialize(const FModuleSong* pSong, int iChannel)
 // ----------------------------------------------------------------
 void FModuleChannel::RetrigVoice()
 {
-	// Global volume is deferred in ST3. This will include any changes to global volume.
-	if (m_pSong->IsTracker(FModuleSong::TRACKER_ST3))
-		m_MixerChanges |= F_MOD_MIXERCHANGE_VOLUME;
-
 	m_MixerChanges |= F_MOD_MIXERCHANGE_RETRIG;
 	m_MixerChanges &= ~(F_MOD_MIXERCHANGE_STOP | F_MOD_MIXERCHANGE_RESUME);
 	m_bPlaying = true;

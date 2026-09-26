@@ -39,7 +39,7 @@ public:
 	void Initialize(const FModuleSong* pModule, int iChannel);
 
 	// Restart voice at m_TrigPosition
-	void RetrigVoice();
+	virtual void RetrigVoice();
 	// Stop voice
 	void StopVoice();
 	// Resume a stopped voice

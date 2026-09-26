@@ -10,6 +10,7 @@
 
 #include <framework/base/math/math.h>
 #include "mod_channel.h"
+#include "mod_sequencer_ft2.h"
 #include "mod_util.h"
 
 // ----------------------------------------------------------------
@@ -83,8 +84,9 @@ public:
 	// Function:	FModuleChannel_FT2
 	// Description:	N/A
 	// ----------------------------------------------------------------
-	FModuleChannel_FT2()
+	explicit FModuleChannel_FT2(FModuleSequencer_FT2* pSequencer)
 	{
+		m_pSequencer = pSequencer;
 		m_SampleOffset = 0;
 		m_PatternRepeatStart = 0;
 		m_PatternRepeatCount = -1;
@@ -338,7 +340,7 @@ public:
 					break;
 
 				case EFFECT_PATTERN_JUMP:
-					pState->SetPatternJump(EffectParam);
+					m_pSequencer->SetPatternJump(EffectParam);
 					break;
 
 				case EFFECT_SET_VOLUME:
@@ -350,7 +352,7 @@ public:
 				{
 					// FT2 goes to row 0 when the break row is above 63
 					const int Row = EffectParamX * 10 + EffectParamY;
-					pState->SetPatternBreak(Row <= 63 ? Row : 0);
+					m_pSequencer->SetPatternBreak(Row <= 63 ? Row : 0);
 					break;
 				}
 
@@ -404,7 +406,7 @@ public:
 							break;
 
 						case EFFECT_E_PATTERN_DELAY:
-							pState->SetPatternDelay(EffectParamY);
+							m_pSequencer->SetPatternDelay(EffectParamY);
 							break;
 					}
 					break;
@@ -418,7 +420,7 @@ public:
 					break;
 
 				case EFFECT_SET_GLOBAL_VOLUME:
-					pState->SetGlobalVolume(EffectParam);
+					m_pSequencer->SetGlobalVolume(EffectParam);
 					break;
 
 				case EFFECT_SET_ENVELOPE_POSITION:
@@ -1116,7 +1118,7 @@ public:
 	// ----------------------------------------------------------------
 	void UpdateGlobalVolumeSlide(FModuleState* pState)
 	{
-		pState->SetGlobalVolume(pState->GetGlobalVolume() + m_GlobalVolumeSlideSpeed);
+		m_pSequencer->SetGlobalVolume(pState->GetGlobalVolume() + m_GlobalVolumeSlideSpeed);
 	}
 
 	// ----------------------------------------------------------------
@@ -1681,7 +1683,7 @@ public:
 
 			// Jump back
 			if (m_PatternRepeatCount > 0)
-				pState->SetPatternRepeatPos(m_PatternRepeatStart);
+				m_pSequencer->SetPatternRepeatPos(m_PatternRepeatStart);
 
 			--m_PatternRepeatCount;
 		}
@@ -1729,6 +1731,7 @@ public:
 	}
 
 private:
+	FModuleSequencer_FT2* m_pSequencer;	// Song flow shared by all channels
 	int32 m_SampleOffset;
 	int32 m_PatternRepeatStart;
 	int32 m_PatternRepeatCount;

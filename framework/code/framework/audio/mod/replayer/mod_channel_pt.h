@@ -7,6 +7,7 @@
 #pragma once
 
 #include "mod_channel.h"
+#include "mod_sequencer_pt.h"
 #include "mod_util.h"
 
 // ----------------------------------------------------------------
@@ -56,8 +57,9 @@ public:
 	// Function:	FModuleChannel_PT
 	// Description:	N/A
 	// ----------------------------------------------------------------
-	FModuleChannel_PT()
+	explicit FModuleChannel_PT(FModuleSequencer_PT* pSequencer)
 	{
+		m_pSequencer = pSequencer;
 		m_SampleOffset = 0;
 		m_PatternRepeatStart = 0;
 		m_PatternRepeatCount = -1;
@@ -208,7 +210,7 @@ public:
 				break;
 
 			case EFFECT_PATTERN_JUMP:
-				pState->SetPatternJump(EffectParam);
+				m_pSequencer->SetPatternJump(EffectParam);
 				break;
 
 			case EFFECT_SET_VOLUME:
@@ -217,7 +219,7 @@ public:
 				break;
 
 			case EFFECT_PATTERN_BREAK:
-				pState->SetPatternBreak(EffectParamX * 10 + EffectParamY);
+				m_pSequencer->SetPatternBreak(EffectParamX * 10 + EffectParamY);
 				break;
 
 			case EFFECT_E_COMMANDS:
@@ -268,7 +270,7 @@ public:
 						break;
 
 					case EFFECT_E_PATTERN_DELAY:
-						pState->SetPatternDelay(EffectParamY);
+						m_pSequencer->SetPatternDelay(EffectParamY);
 						break;
 				}
 				break;
@@ -713,7 +715,7 @@ public:
 
 			// Jump back
 			if (m_PatternRepeatCount > 0)
-				pState->SetPatternRepeatPos(m_PatternRepeatStart);
+				m_pSequencer->SetPatternRepeatPos(m_PatternRepeatStart);
 
 			// End of repeat
 			if (--m_PatternRepeatCount == -1)
@@ -757,6 +759,7 @@ public:
 	}
 
 private:
+	FModuleSequencer_PT* m_pSequencer;	// Song flow shared by all channels
 	int32 m_SampleOffset;
 	int32 m_PatternRepeatStart;
 	int32 m_PatternRepeatCount;

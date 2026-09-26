@@ -7,9 +7,11 @@
 #pragma once
 
 #include <framework/base/container/bitarray.h>
+#include <framework/base/types/uniqueptr.h>
 #include "mod.h"
 
 class FModuleChannel;
+class FModuleSequencer;
 
 // ----------------------------------------------------------------
 // Struct:		FModuleEvent
@@ -49,21 +51,19 @@ public:
 	FModuleState();
 
 	void ResetSong(const FModuleSong*);
-	bool ResetRow();
 	void ResetTick();
 	void StepTick();
+	void StepRow() { m_LastRow = m_Row++; }
 
 	bool SetOrder(int iOrder, int Row);
-	bool SetNextOrder();
+	bool SetNextOrder(int Row);
+	void SetRow(int Row) { m_Row = Row; }
+	bool CanPlayOrder(int iOrder) const { return m_LoopMode != FModuleLoopMode::NEVER || !m_PlayedOrders.GetBit(iOrder); }
 
 	void SetTempo(int Tempo) { m_Tempo = Tempo; }
 	void SetSpeed(int Speed) { m_Speed = Speed; }
-	void SetGlobalVolume(int GlobalVolume);
-
-	void SetPatternJump(int iOrder);
-	void SetPatternBreak(int Row);
-	void SetPatternDelay(int Delay) { m_PatternDelay = Delay; }
-	void SetPatternRepeatPos(int Pos);
+	bool SetGlobalVolume(int GlobalVolume);
+	void FlagGlobalMixerChange(int Flags) { m_GlobalMixerChanges |= Flags; }
 
 	void SetLoopMode(FModuleLoopMode LoopMode) { m_LoopMode = LoopMode; }
 	FModuleLoopMode GetLoopMode() const { return m_LoopMode; }
@@ -82,7 +82,6 @@ public:
 
 	float32 GetNormalizedPosition() const;
 
-	bool IsPatternDelay() const { return m_PatternDelay > 0; }
 	bool CheckResetPattern() { return FExchange(m_bResetPattern, false); }
 
 private:
@@ -101,13 +100,6 @@ private:
 
 	int m_GlobalVolume;					// 0 - 64
 	int m_GlobalMixerChanges;			// Mixer changes affecting all channels
-
-	int m_PatternDelay;					// Current pattern delay
-	int m_PatternBreakRow;				// Row the next order starts at after a break or jump on the current row
-	int m_PatternBreakOrder;			// Order a jump on the current row goes to, -1 for the next order
-	int m_PatternRepeatPos;				// Row a pattern loop on the current row jumps back to, -1 for none
-	int m_BreakPos_FT2;					// Row that E6x, Bxx and Dxx share, used and cleared by the next order change
-	bool m_bPatternBreak;				// Used both for break and jump
 
 	bool m_bResetPattern;				// Reset pattern on next row
 
@@ -172,6 +164,7 @@ private:
 private:
 	FModuleSong const* m_pSong;			// Current module
 	FModuleState m_State;				// Current state
+	FUniquePtr<FModuleSequencer> m_pSequencer;	// Song flow of the emulated tracker
 	FArray<FModuleChannel*> m_Channels;	// All channels
 	int m_CachedNoteIndex;				// Used by FModulePattern::GetNote
 	bool m_bEndOfSong;					// True if end of song has been reached
