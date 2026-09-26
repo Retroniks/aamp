@@ -70,10 +70,6 @@ public:
 
 	virtual void Delete(FGpuResource* pResource) override;
 
-	virtual void SetSwapInterval(FGpuSwapInterval Interval) override;
-	virtual FGpuSwapInterval GetSwapInterval() const override final { return m_SwapInterval; }
-
-	virtual ivec2 GetBackbufferSize() const override final { return m_BackbufferSize; }
 	virtual const FGpuInfo& GetInfo() const override final { return m_Info; }
 	virtual const FGpuCapabilities& GetCapabilities() const override final { return m_Capabilities; }
 	virtual const FGpuTransforms& GetTransforms() const override final { return m_Transforms; }
@@ -81,12 +77,11 @@ public:
 	virtual uint64 GetLastSubmittedId() const override final { return m_LastSubmittedId.load(std::memory_order_acquire); }
 	virtual uint64 GetLastCompletedId() const override final { return m_LastCompletedId; }
 
-	virtual void OnWindowResize(FWindow*) override final;
-
 	SDL_Window* GetSDLWindow() const { return m_pSDLWindow; }
 	SDL_GPUDevice* GetSDLDevice() const { return m_pSDLDevice; }
 
 private:
+	void ApplySwapchainDesc(bool bCreate);
 	void DetectVendor();
 	void DispatchCommands(SDL_GPUCommandBuffer*, SDL_GPURenderPass*&, uint64&, const FGpuCommand* const*, int);
 	void RenderGeometry(SDL_GPURenderPass*, SDL_GPUCommandBuffer*, const FGpuCommand_Geometry*);
@@ -97,11 +92,11 @@ private:
 private:
 	SDL_Window* m_pSDLWindow = nullptr;
 	SDL_GPUDevice* m_pSDLDevice = nullptr;
-	FGpuSwapInterval m_SwapInterval = FGpuSwapInterval::VSYNC;
 
 	FGpuInfo m_Info;
 	FGpuCapabilities m_Capabilities;
 	FGpuTransforms m_Transforms;
+	FGpuSwapchainDesc m_SwapchainDesc;
 	FUniquePtr<FGpuShaderRegistry_SDL> m_ShaderRegistry;
 	FGpuPipelineCache_SDL m_PipelineCache;
 	FGpuComputePipelineCache_SDL m_ComputePipelineCache;
@@ -113,7 +108,8 @@ private:
 	int m_nActiveColorAttachments = 0;
 	int m_BeginRenderCount = 0;
 
-	ivec2 m_BackbufferSize = { 0, 0 };
+	bool m_bApplySwapchainDesc = false;
+	bool m_bSwapchainAcquired = false;
 
 	std::atomic<uint64> m_LastSubmittedId = 0;
 	uint64 m_LastCompletedId = 0;

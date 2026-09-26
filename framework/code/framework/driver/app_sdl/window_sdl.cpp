@@ -541,8 +541,6 @@ void FWindow_SDL::OnEvent(const SDL_WindowEvent& Event)
 			m_NormalSize = ivec2(Event.data1, Event.data2);
 		// Fall through
 	case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
-		if (m_pGpuContext != nullptr)
-			m_pGpuContext->OnWindowResize(this);
 		if (m_pCallbacks)
 			m_pCallbacks->OnWindowResize(this, ivec2(Event.data1, Event.data2));
 		break;

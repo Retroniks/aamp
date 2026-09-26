@@ -129,6 +129,13 @@ struct FRenderContextSharedData
 // ----------------------------------------------------------------
 class FRenderContext
 {
+	// State saved when BeginRender suspends an outer block for a nested inner block
+	struct FBeginRenderState
+	{
+		const FGpuFramebuffer* m_pFramebuffer;
+		int m_MipLevel;
+	};
+
 public:
 	FRenderContext();
 	FRenderContext(const FRenderContext&);
@@ -154,6 +161,8 @@ public:
 	void Add(int iPass, FGpuCommand*);
 	// Begin render to framebuffer
 	void BeginRender(int iPass, const FGpuFramebuffer*, int iMipLevel, int ClearFlags = 0, const FColor128Linear& ClearColor = FColor128Linear{}, float32 ClearDepth = 1.0f, uint8 ClearStencil = 0);
+	// Begin render to the swapchain
+	void BeginRenderSwapchain(int iPass, const FGpuSwapchainDesc* pDesc, int ClearFlags = 0, const FColor128Linear& ClearColor = FColor128Linear{}, float32 ClearDepth = 1.0f, uint8 ClearStencil = 0);
 	// Helper: Adds a end render command
 	void EndRender(int iPass);
 	// Helper: Adds an end frame command
@@ -225,15 +234,14 @@ public:
 	size_t GetHeapLastUsage() const { return m_pSharedData->m_Allocator.GetBytesAllocated(); }
 	// Returns the heap capacity in bytes
 	size_t GetHeapCapacity() const { return m_pSharedData->m_Allocator.GetSize(); }
+	// Returns userdata pointer
+	void* GetUserData() { return m_pSharedData->m_pUserData; }
 
-protected:
-	// State saved when BeginRender suspends an outer block for a nested inner block
-	struct FBeginRenderState
-	{
-		const FGpuFramebuffer* m_pFramebuffer;
-		int m_MipLevel;
-	};
+private:
+	// Push a render block and add its begin command, suspending the active outer block
+	void AddBeginRender(int iPass, const FGpuFramebuffer*, int iMipLevel, const FGpuSwapchainDesc*, int ClearFlags, const FColor128Linear& ClearColor, float32 ClearDepth, uint8 ClearStencil);
 
+private:
 	// Must be 16-byte aligned
 	FArrayInplace<mat4, F_RENDERCONTEXT_MAX_MATRICES> m_ViewTransformStack;
 	FArrayInplace<FViewport, F_RENDERCONTEXT_MAX_VIEWPORTS> m_ViewportStack;

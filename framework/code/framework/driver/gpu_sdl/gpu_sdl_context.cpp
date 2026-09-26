@@ -63,8 +63,9 @@ bool FGpuContext_SDL::Create(FWindow* pWindow, const FGpuContextDesc& Info)
 	const FString DeviceName = "vulkan";
 #endif
 
-	m_BackbufferSize = pWindow->GetDrawableSize();
-	m_pSDLWindow = FSafeCast<FWindow_SDL>(pWindow)->GetSDLWindow();
+	m_SwapchainDesc.m_Size = pWindow->GetDrawableSize();
+	m_SwapchainDesc.m_SwapInterval = Info.m_SwapInterval;
+	m_pSDLWindow =FSafeCast<FWindow_SDL>(pWindow)->GetSDLWindow();
 
 #ifdef F_WITH_SDL_SHADERCROSS
 	// Initialize SDL_shadercross if compiled in, required by non-Vulkan devices
@@ -141,7 +142,7 @@ bool FGpuContext_SDL::Create(FWindow* pWindow, const FGpuContextDesc& Info)
 	m_Capabilities.m_bSupportsStorageBuffer = true;
 	m_Capabilities.m_bSupportsComputeShader = true;
 	m_Capabilities.m_bSupportsHardwarePCF = true;
-	m_Capabilities.m_bBackbufferSRGB = SDL_WindowSupportsGPUSwapchainComposition(m_pSDLDevice, m_pSDLWindow, SDL_GPU_SWAPCHAINCOMPOSITION_SDR_LINEAR);
+	m_Capabilities.m_bSwapchainSRGB = SDL_WindowSupportsGPUSwapchainComposition(m_pSDLDevice, m_pSDLWindow, SDL_GPU_SWAPCHAINCOMPOSITION_SDR_LINEAR);
 
 	// Fill in transforms
 	m_Transforms.m_NativeClipSpaceTransform = mat4::ConstructIdentity();
@@ -155,7 +156,7 @@ bool FGpuContext_SDL::Create(FWindow* pWindow, const FGpuContextDesc& Info)
 	m_ComputePipelineCache.Create(m_pSDLDevice);
 	m_TransferManager.Reset(new FGpuTransferManager_SDL(m_pSDLDevice));
 
-	SetSwapInterval(Info.m_SwapInterval);
+	ApplySwapchainDesc(true);
 
 	return true;
 }
@@ -237,6 +238,7 @@ void FGpuContext_SDL::Dispatch(FGpuCommandBufferDesc& Buffer)
 	// Build render passes
 	SDL_GPURenderPass* pSDLRenderPass = nullptr;
 	uint64 Viewport = 0;
+	m_bSwapchainAcquired = false;
 
 	DispatchCommands(pSDLCommandBuffer, pSDLRenderPass, Viewport, Buffer.m_ppCommands, Buffer.m_nCommands);
 
@@ -290,6 +292,8 @@ void FGpuContext_SDL::DispatchCommands(SDL_GPUCommandBuffer* pSDLCommandBuffer, 
 
 				int nColorAttachments = 1;
 				bool bHasDepthStencilAttachment = false;
+				uint32 SwapchainWidth = 0;
+				uint32 SwapchainHeight = 0;
 				SDL_GPUColorTargetInfo aColorTargetInfo[F_GPU_MAX_COLOR_ATTACHMENTS]{};
 				SDL_GPUDepthStencilTargetInfo DepthStencilTargetInfo{};
 
@@ -354,9 +358,22 @@ void FGpuContext_SDL::DispatchCommands(SDL_GPUCommandBuffer* pSDLCommandBuffer, 
 				}
 				else
 				{
-					if (!SDL_WaitAndAcquireGPUSwapchainTexture(pSDLCommandBuffer, m_pSDLWindow, &aColorTargetInfo[0].texture, nullptr, nullptr))
+					// Store new settings and apply them before the acquire, a change after this command buffer acquired waits for the next one
+					if (pCommandData->m_pSwapchainDesc != nullptr && *pCommandData->m_pSwapchainDesc != m_SwapchainDesc)
+					{
+						m_bApplySwapchainDesc |= pCommandData->m_pSwapchainDesc->m_SwapInterval != m_SwapchainDesc.m_SwapInterval;
+						m_SwapchainDesc = *pCommandData->m_pSwapchainDesc;
+					}
+					if (m_bApplySwapchainDesc && !m_bSwapchainAcquired)
+					{
+						ApplySwapchainDesc(false);
+						m_bApplySwapchainDesc = false;
+					}
+
+					if (!SDL_WaitAndAcquireGPUSwapchainTexture(pSDLCommandBuffer, m_pSDLWindow, &aColorTargetInfo[0].texture, &SwapchainWidth, &SwapchainHeight))
 						FLog::Error("[SDLGpuDrv] SDL_WaitAndAcquireGPUSwapchainTexture failed: %s", SDL_GetError());
 
+					m_bSwapchainAcquired = true;
 					m_aActiveColorFormats[0] = SDL_GetGPUSwapchainTextureFormat(m_pSDLDevice, m_pSDLWindow);
 					m_nActiveColorAttachments = 1;
 					m_ActiveDepthFormat = SDL_GPU_TEXTUREFORMAT_INVALID;
@@ -401,8 +418,8 @@ void FGpuContext_SDL::DispatchCommands(SDL_GPUCommandBuffer* pSDLCommandBuffer, 
 				SDL_GPUViewport InitViewport{};
 				InitViewport.x = 0.0f;
 				InitViewport.y = 0.0f;
-				InitViewport.w = float32(pFramebuffer ? pFramebuffer->GetWidth() : m_BackbufferSize.x);
-				InitViewport.h = float32(pFramebuffer ? pFramebuffer->GetHeight() : m_BackbufferSize.y);
+				InitViewport.w = float32(pFramebuffer ? pFramebuffer->GetWidth() : SwapchainWidth);
+				InitViewport.h = float32(pFramebuffer ? pFramebuffer->GetHeight() : SwapchainHeight);
 				InitViewport.min_depth = 0.0f;
 				InitViewport.max_depth = 1.0f;
 				SDL_SetGPUViewport(pSDLRenderPass, &InitViewport);
@@ -733,15 +750,13 @@ FGpuSampler* FGpuContext_SDL::CreateSampler(const FGpuSamplerDesc& Desc)
 }
 
 // ----------------------------------------------------------------
-// Function:	SetSwapInterval
-// Description:	N/A
+// Function:	ApplySwapchainDesc
+// Description:	Apply the stored swapchain settings, only Create may give up the sRGB composition
 // ----------------------------------------------------------------
-void FGpuContext_SDL::SetSwapInterval(FGpuSwapInterval Interval)
+void FGpuContext_SDL::ApplySwapchainDesc(bool bCreate)
 {
-	m_SwapInterval = Interval;
-
 	SDL_GPUPresentMode PresentMode = SDL_GPU_PRESENTMODE_VSYNC;
-	switch (Interval)
+	switch (m_SwapchainDesc.m_SwapInterval)
 	{
 		case FGpuSwapInterval::VSYNC:
 			PresentMode = SDL_GPU_PRESENTMODE_VSYNC;
@@ -764,12 +779,17 @@ void FGpuContext_SDL::SetSwapInterval(FGpuSwapInterval Interval)
 		PresentMode = SDL_GPU_PRESENTMODE_VSYNC;
 	}
 
-	const SDL_GPUSwapchainComposition Composition = m_Capabilities.m_bBackbufferSRGB ? SDL_GPU_SWAPCHAINCOMPOSITION_SDR_LINEAR : SDL_GPU_SWAPCHAINCOMPOSITION_SDR;
+	const SDL_GPUSwapchainComposition Composition = m_Capabilities.m_bSwapchainSRGB ? SDL_GPU_SWAPCHAINCOMPOSITION_SDR_LINEAR : SDL_GPU_SWAPCHAINCOMPOSITION_SDR;
 	if (!SDL_SetGPUSwapchainParameters(m_pSDLDevice, m_pSDLWindow, Composition, PresentMode))
 	{
 		FLog::Warning("[SDLGpuDrv] SDL_SetGPUSwapchainParameters failed: %s", SDL_GetError());
-		m_Capabilities.m_bBackbufferSRGB = false;
-		SDL_SetGPUSwapchainParameters(m_pSDLDevice, m_pSDLWindow, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, PresentMode);
+
+		// Capabilities are read by the app, so they only change before the context is in use
+		if (bCreate && m_Capabilities.m_bSwapchainSRGB)
+		{
+			m_Capabilities.m_bSwapchainSRGB = false;
+			SDL_SetGPUSwapchainParameters(m_pSDLDevice, m_pSDLWindow, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, PresentMode);
+		}
 	}
 }
 
@@ -793,22 +813,6 @@ void FGpuContext_SDL::FlushDeleteQueue()
 {
 	PollCompletedSubmissions();
 	m_ResourceManager->FlushDeleteQueue(GetLastCompletedId(), F_SDL_RESOURCE_DELETE_CONFIG);
-}
-
-// ----------------------------------------------------------------
-// Function:	OnWindowResize
-// Description:	N/A
-// ----------------------------------------------------------------
-void FGpuContext_SDL::OnWindowResize(FWindow* pWindow)
-{
-	const ivec2 DrawableSize = pWindow->GetDrawableSize();
-
-	if (DrawableSize.x > 0 && DrawableSize.y > 0 && DrawableSize != m_BackbufferSize)
-	{
-		m_BackbufferSize = DrawableSize;
-
-		GetSystem().BroadcastMessage({ FSystemMessage::DISPLAY_MODE_CHANGE, { DrawableSize.x, DrawableSize.y } });
-	}
 }
 
 // ----------------------------------------------------------------

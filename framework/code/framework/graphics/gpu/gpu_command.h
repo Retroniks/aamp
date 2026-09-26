@@ -22,7 +22,7 @@ enum FGpuCommandType : uint8
 {
 	F_GPU_COMMAND_CHAIN,					// Unsorted command chain
 
-	F_GPU_COMMAND_BEGIN_RENDER,				// Begin render to a framebuffer or backbuffer
+	F_GPU_COMMAND_BEGIN_RENDER,				// Begin render to a framebuffer or the swapchain
 	F_GPU_COMMAND_RENDER_GEOMETRY,			// Render geometry
 	F_GPU_COMMAND_END_RENDER,				// End render
 
@@ -142,8 +142,10 @@ public:
 	// What buffers to clear
 	uint8 m_ClearFlags = 0;
 
-	// Framebuffer to switch to
+	// Framebuffer to switch to, nullptr renders to the swapchain
 	FGpuFramebuffer* m_pFramebuffer = nullptr;
+	// Swapchain settings to apply before acquire if rendering to swapchain, nullptr keeps the current
+	const FGpuSwapchainDesc* m_pSwapchainDesc = nullptr;
 	// What mipmap level to render to (default 0)
 	uint8 m_ColorAttachmentMipLevel = 0;
 	// What layer to render to, cubemap face or 3D depth slice

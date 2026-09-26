@@ -74,7 +74,6 @@ public:
 
 	virtual void Delete(FGpuResource* pResource) override;
 
-	virtual ivec2 GetBackbufferSize() const override final { return m_BackbufferSize; }
 	virtual const FGpuInfo& GetInfo() const override final { return m_Info; }
 	virtual const FGpuCapabilities& GetCapabilities() const override final { return m_Capabilities; }
 	virtual const FGpuTransforms& GetTransforms() const override final { return m_Transforms; }
@@ -82,9 +81,11 @@ public:
 	virtual uint64 GetLastSubmittedId() const override final { return m_LastSubmittedId.load(std::memory_order_acquire); }
 	virtual uint64 GetLastCompletedId() const override final { return m_LastCompletedId; }
 
-	virtual void OnWindowResize(FWindow*) override final;
+protected:
+	virtual void ApplySwapInterval(FGpuSwapInterval) pure;
 
 private:
+	void ApplySwapchainDesc(const FGpuSwapchainDesc&);
 	void DetectVendor();
 	void Clear(int ClearFlags);
 	void SetViewport(const ivec2& Position, const ivec2& Dimensions);
@@ -104,6 +105,7 @@ protected:
 	FGpuContextStats m_Stat;
 	FGpuGraphicsAttrib m_CachedState;
 	FGpuFramebuffer* m_pFramebuffer = nullptr;
+	FGpuSwapchainDesc m_SwapchainDesc;
 
 	FSharedPtr<FGpuShaderRegistry_OpenGL> m_ShaderRegistry;
 	FArray<LPendingSync> m_PendingSyncs;
@@ -114,7 +116,6 @@ protected:
 
 	ivec2 m_ViewportPos;
 	ivec2 m_ViewportDim;
-	ivec2 m_BackbufferSize;
 
 	int m_FramebufferHeight = 0;
 	int m_BeginRenderCount = 0;

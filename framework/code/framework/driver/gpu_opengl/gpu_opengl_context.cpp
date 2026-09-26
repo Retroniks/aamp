@@ -87,7 +87,8 @@ bool FGpuContext_OpenGL::Create(FWindow* pWindow, const FGpuContextDesc& Info)
 {
 	F_ASSERT(m_ResourceManager == nullptr);
 	m_ResourceManager.Reset(new FGpuResourceManager(this, F_OPENGL_RESOURCE_MANAGER_CONFIG));
-	m_BackbufferSize = pWindow->GetDrawableSize();
+	m_SwapchainDesc.m_Size = pWindow->GetDrawableSize();
+	m_SwapchainDesc.m_SwapInterval = Info.m_SwapInterval;
 	m_pFramebuffer = nullptr;
 
 	// Detect driver vendor
@@ -150,7 +151,7 @@ bool FGpuContext_OpenGL::Create(FWindow* pWindow, const FGpuContextDesc& Info)
 
 	// Set default states
 	ApplyAttrib(nullptr, &m_CachedState, true);
-	SetViewport(ivec2(0, 0), m_BackbufferSize);
+	SetViewport(ivec2(0, 0), m_SwapchainDesc.m_Size);
 
 	return true;
 }
@@ -261,6 +262,8 @@ void FGpuContext_OpenGL::Dispatch(FGpuCommandBufferDesc& Buffer)
 				const auto ClearFlags = pCommandData->m_ClearFlags;
 
 				InsertMemoryBarrier(pCommandData->m_BarrierFlags);
+				if (pCommandData->m_pFramebuffer == nullptr && pCommandData->m_pSwapchainDesc != nullptr)
+					ApplySwapchainDesc(*pCommandData->m_pSwapchainDesc);
 				SetFramebuffer(pCommandData->m_pFramebuffer, pCommandData->m_ColorAttachmentMipLevel, pCommandData->m_ColorAttachmentLayer);
 				ViewportCache = 0; // Reset viewport cache
 
@@ -572,19 +575,15 @@ FGpuTransferBuffer* FGpuContext_OpenGL::CreateTransferBuffer(const FGpuTransferB
 }
 
 // ----------------------------------------------------------------
-// Function:	OnWindowResize
-// Description:	N/A
+// Function:	ApplySwapchainDesc
+// Description:	Apply swapchain settings recorded by the app, OpenGL has no acquire so they apply at once
 // ----------------------------------------------------------------
-void FGpuContext_OpenGL::OnWindowResize(FWindow* pWindow)
+void FGpuContext_OpenGL::ApplySwapchainDesc(const FGpuSwapchainDesc& Desc)
 {
-	const ivec2 DrawableSize = pWindow->GetDrawableSize();
+	if (Desc.m_SwapInterval != m_SwapchainDesc.m_SwapInterval)
+		ApplySwapInterval(Desc.m_SwapInterval);
 
-	if (DrawableSize.x > 0 && DrawableSize.y > 0 && DrawableSize != m_BackbufferSize)
-	{
-		m_BackbufferSize = DrawableSize;
-
-		GetSystem().BroadcastMessage({ FSystemMessage::DISPLAY_MODE_CHANGE, { m_BackbufferSize.x, m_BackbufferSize.y } });
-	}
+	m_SwapchainDesc = Desc;
 }
 
 // ----------------------------------------------------------------
@@ -717,7 +716,7 @@ void FGpuContext_OpenGL::SetFramebuffer(FGpuFramebuffer* pFramebuffer, int Color
 	}
 	else
 	{
-		if (m_Capabilities.m_bBackbufferSRGB)
+		if (m_Capabilities.m_bSwapchainSRGB)
 			glEnable(GL_FRAMEBUFFER_SRGB);
 		else
 			glDisable(GL_FRAMEBUFFER_SRGB);
@@ -726,7 +725,7 @@ void FGpuContext_OpenGL::SetFramebuffer(FGpuFramebuffer* pFramebuffer, int Color
 		glDrawBuffer(GL_BACK);
 		glReadBuffer(GL_BACK);
 
-		m_FramebufferHeight = m_BackbufferSize.y;
+		m_FramebufferHeight = m_SwapchainDesc.m_Size.y;
 	}
 }
 

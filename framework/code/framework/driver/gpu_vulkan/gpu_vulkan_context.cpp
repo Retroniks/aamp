@@ -215,15 +215,14 @@ bool FGpuContext_Vulkan::Create(FWindow* pWindow, const FGpuContextDesc& Info)
 {
 	F_ASSERT(m_ResourceManager == nullptr);
 	m_ResourceManager.Reset(new FGpuResourceManager(this, F_VULKAN_RESOURCE_MANAGER_CONFIG));
-	m_BackbufferSize = pWindow->GetDrawableSize();
 
-	// CreateSwapchain below picks its present mode from this, SetSwapInterval only handles later changes
-	m_SwapInterval = Info.m_SwapInterval;
-	SDL_Window* pSDLWindow = FSafeCast<FWindow_SDL>(pWindow)->GetSDLWindow();
+	m_SwapchainDesc.m_Size = pWindow->GetDrawableSize();
+	m_SwapchainDesc.m_SwapInterval = Info.m_SwapInterval;
 
 	if (!CreateInstance(Info.m_ApplicationName, Info.m_bValidation))
 		return false;
 
+	SDL_Window* pSDLWindow = FSafeCast<FWindow_SDL>(pWindow)->GetSDLWindow();
 	if (!CreateSurface(pSDLWindow))
 		return false;
 
@@ -576,11 +575,12 @@ bool FGpuContext_Vulkan::CreateSwapchain()
 	}
 
 	m_SwapchainFormat = ChosenFormat.format;
-	m_Capabilities.m_bBackbufferSRGB = ChosenFormat.format == VK_FORMAT_B8G8R8A8_SRGB || ChosenFormat.format == VK_FORMAT_R8G8B8A8_SRGB;
+	m_Capabilities.m_bSwapchainSRGB = ChosenFormat.format == VK_FORMAT_B8G8R8A8_SRGB || ChosenFormat.format == VK_FORMAT_R8G8B8A8_SRGB;
 
 	// Choose present mode
 	VkPresentModeKHR ChosenPresentMode = VK_PRESENT_MODE_FIFO_KHR;
-	if (m_SwapInterval == FGpuSwapInterval::IMMEDIATE || m_SwapInterval == FGpuSwapInterval::MAILBOX)
+	const FGpuSwapInterval SwapInterval = m_SwapchainDesc.m_SwapInterval;
+	if (SwapInterval == FGpuSwapInterval::IMMEDIATE || SwapInterval == FGpuSwapInterval::MAILBOX)
 	{
 		uint32 nPresentModes = 0;
 		vkGetPhysicalDeviceSurfacePresentModesKHR(m_PhysicalDevice, m_Surface, &nPresentModes, nullptr);
@@ -588,7 +588,7 @@ bool FGpuContext_Vulkan::CreateSwapchain()
 		PresentModes.SetNum(nPresentModes);
 		vkGetPhysicalDeviceSurfacePresentModesKHR(m_PhysicalDevice, m_Surface, &nPresentModes, PresentModes.GetPtr());
 
-		const VkPresentModeKHR Desired = m_SwapInterval == FGpuSwapInterval::MAILBOX ? VK_PRESENT_MODE_MAILBOX_KHR : VK_PRESENT_MODE_IMMEDIATE_KHR;
+		const VkPresentModeKHR Desired = SwapInterval == FGpuSwapInterval::MAILBOX ? VK_PRESENT_MODE_MAILBOX_KHR : VK_PRESENT_MODE_IMMEDIATE_KHR;
 		for (int iMode = 0; iMode < PresentModes.GetNum(); iMode++)
 		{
 			if (PresentModes[iMode] == Desired)
@@ -599,15 +599,16 @@ bool FGpuContext_Vulkan::CreateSwapchain()
 		}
 	}
 
-	// Choose extent
-	if (SurfaceCapabilities.currentExtent.width != UINT32_MAX)
+	// Choose extent, the surface either dictates it or leaves it to the app
+	m_bSwapchainAppSized = SurfaceCapabilities.currentExtent.width == UINT32_MAX;
+	if (m_bSwapchainAppSized)
 	{
-		m_SwapchainExtent = SurfaceCapabilities.currentExtent;
+		m_SwapchainExtent.width = FClamp(uint32(m_SwapchainDesc.m_Size.x), SurfaceCapabilities.minImageExtent.width, SurfaceCapabilities.maxImageExtent.width);
+		m_SwapchainExtent.height = FClamp(uint32(m_SwapchainDesc.m_Size.y), SurfaceCapabilities.minImageExtent.height, SurfaceCapabilities.maxImageExtent.height);
 	}
 	else
 	{
-		m_SwapchainExtent.width = FClamp(uint32(m_BackbufferSize.x), SurfaceCapabilities.minImageExtent.width, SurfaceCapabilities.maxImageExtent.width);
-		m_SwapchainExtent.height = FClamp(uint32(m_BackbufferSize.y), SurfaceCapabilities.minImageExtent.height, SurfaceCapabilities.maxImageExtent.height);
+		m_SwapchainExtent = SurfaceCapabilities.currentExtent;
 	}
 
 	VkSwapchainCreateInfoKHR SwapchainInfo{};
@@ -1059,11 +1060,7 @@ void FGpuContext_Vulkan::Dispatch(FGpuCommandBufferDesc& Buffer)
 
 		const VkResult PresentResult = vkQueuePresentKHR(m_GraphicsQueue, &PresentInfo);
 		if (PresentResult == VK_ERROR_OUT_OF_DATE_KHR || PresentResult == VK_SUBOPTIMAL_KHR)
-		{
-			vkDeviceWaitIdle(m_Device);
-			DestroySwapchain();
-			CreateSwapchain();
-		}
+			m_bRecreateSwapchain = true;
 	}
 
 	if (Buffer.m_Flags & F_GPU_CMDBUFFERFLAG_SYNC_GPU)
@@ -1309,7 +1306,23 @@ void FGpuContext_Vulkan::DispatchCommands(VkCommandBuffer CommandBuffer, const F
 				}
 				else
 				{
-					// Backbuffer render — acquire swapchain image
+					// Store new settings, a change after this frame acquired waits for the next frame
+					if (pCommandData->m_pSwapchainDesc != nullptr && *pCommandData->m_pSwapchainDesc != m_SwapchainDesc)
+					{
+						const FGpuSwapchainDesc& rDesc = *pCommandData->m_pSwapchainDesc;
+						m_bRecreateSwapchain |= rDesc.m_SwapInterval != m_SwapchainDesc.m_SwapInterval;
+						m_bRecreateSwapchain |= m_bSwapchainAppSized && rDesc.m_Size != m_SwapchainDesc.m_Size;
+						m_SwapchainDesc = rDesc;
+					}
+					if (m_bRecreateSwapchain && !m_bSwapchainUsedThisFrame)
+					{
+						vkDeviceWaitIdle(m_Device);
+						DestroySwapchain();
+						CreateSwapchain();
+						m_bRecreateSwapchain = false;
+					}
+
+					// Acquire swapchain image
 					const VkResult AcquireResult = vkAcquireNextImageKHR(m_Device, m_Swapchain, UINT64_MAX, rFrameData.m_ImageAvailable, VK_NULL_HANDLE, &m_CurrentSwapchainImageIndex);
 					if (AcquireResult == VK_ERROR_OUT_OF_DATE_KHR || AcquireResult == VK_SUBOPTIMAL_KHR)
 					{
@@ -2145,41 +2158,6 @@ void FGpuContext_Vulkan::EnqueueStagingRelease(VkBuffer Buffer, const FGpuAlloca
 	Release.m_Buffer = Buffer;
 	Release.m_Allocation = Allocation;
 	rFrameData.m_StagingReleases.PushBack(Release);
-}
-
-// ----------------------------------------------------------------
-// Function:	SetSwapInterval
-// Description:	Recreate swapchain with the requested present mode
-// ----------------------------------------------------------------
-void FGpuContext_Vulkan::SetSwapInterval(FGpuSwapInterval Interval)
-{
-	if (m_SwapInterval != Interval)
-	{
-		m_SwapInterval = Interval;
-
-		if (m_Swapchain != VK_NULL_HANDLE)
-		{
-			vkDeviceWaitIdle(m_Device);
-			DestroySwapchain();
-			CreateSwapchain();
-		}
-	}
-}
-
-// ----------------------------------------------------------------
-// Function:	OnWindowResize
-// Description:	Recreate the swapchain for the new window size
-// ----------------------------------------------------------------
-void FGpuContext_Vulkan::OnWindowResize(FWindow* pWindow)
-{
-	const ivec2 DrawableSize = pWindow->GetDrawableSize();
-
-	if (DrawableSize.x > 0 && DrawableSize.y > 0 && DrawableSize != m_BackbufferSize)
-	{
-		m_BackbufferSize = DrawableSize;
-
-		GetSystem().BroadcastMessage({ FSystemMessage::DISPLAY_MODE_CHANGE, { DrawableSize.x, DrawableSize.y } });
-	}
 }
 
 // ----------------------------------------------------------------

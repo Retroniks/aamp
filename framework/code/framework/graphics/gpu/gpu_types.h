@@ -7,6 +7,7 @@
 #pragma once
 
 #include <framework/base/base.h>
+#include <framework/base/math/vec2.h>
 
 inline constexpr int F_GPU_MAX_TEXTURE_BINDINGS		= 8;						// Maximum number of textures in a attrib struct
 inline constexpr int F_GPU_MAX_ARRAY_LAYERS			= 16;						// Maximum number of layers in a 2D texture array
@@ -357,4 +358,16 @@ struct FGpuShaderConstants
 {
 	const void* m_pData = nullptr;
 	uint32 m_Size = 0;
+};
+
+// ----------------------------------------------------------------
+// Struct:		FGpuSwapchainDesc
+// Description:	Swapchain settings recorded by the app and applied by the driver before the next acquire
+// ----------------------------------------------------------------
+struct FGpuSwapchainDesc
+{
+	bool operator == (const FGpuSwapchainDesc&) const = default;
+
+	ivec2 m_Size = { 0, 0 };													// Size requested by the app, used where the surface leaves the size to the app
+	FGpuSwapInterval m_SwapInterval = FGpuSwapInterval::VSYNC;					// Swap interval and present mode
 };

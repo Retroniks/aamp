@@ -1126,12 +1126,15 @@ public:
 		const LStressResourceSet& ResourceSet = m_StressResources[iWindow];
 
 		// RenderCube reads the view-projection transform, so a viewport and view have to be pushed first
-		FViewport Viewport(ivec2(0, 0), rInstance.m_Window->GetDrawableSize());
+		const ivec2 DrawableSize = rInstance.m_Window->GetDrawableSize();
+		FViewport Viewport(ivec2(0, 0), DrawableSize);
 		Viewport.SetPerspectiveProjection(FMath::DegToRad(60.0f), 0.001f, 100.0f);
 		pRC->PushViewport(Viewport);
 		pRC->PushViewTransform(FVectorMath::ConstructLookAtMatrix(vec3(0.0f, 0.0f, 0.0f), vec3(0.0f, 0.0f, -1.0f), vec3(0.0f, 1.0f, 0.0f)));
 
-		pRC->BeginRender(0, nullptr, 0, F_GPU_CLEAR_COLOR | F_GPU_CLEAR_DEPTH, FColorTransfer::ToLinear(FColor32(0x000000FFu)));
+		FGpuSwapchainDesc Swapchain;
+		Swapchain.m_Size = DrawableSize;
+		pRC->BeginRenderSwapchain(0, &Swapchain, F_GPU_CLEAR_COLOR | F_GPU_CLEAR_DEPTH, FColorTransfer::ToLinear(FColor32(0x000000FFu)));
 
 		// Each cube allocates its own geometry from the frame linear allocator, so sample a spread of
 		// indices instead of drawing all of them. Proving the fallback binds does not need volume
@@ -1231,8 +1234,10 @@ public:
 		RenderSSBOInstances(rInstance, pRC);
 		pRC->EndRender(0);
 
-		// Blit framebuffer color to backbuffer, then draw UI canvas on top
-		pRC->BeginRender(0, nullptr, 0, F_GPU_CLEAR_COLOR, FColorTransfer::ToLinear(FColor32(0x000000FFu)));
+		// Blit framebuffer color to swapchain, then draw UI canvas on top
+		FGpuSwapchainDesc Swapchain;
+		Swapchain.m_Size = DrawableSize;
+		pRC->BeginRenderSwapchain(0, &Swapchain, F_GPU_CLEAR_COLOR, FColorTransfer::ToLinear(FColor32(0x000000FFu)));
 		RenderBlit(rInstance);
 		RenderCanvas(rInstance);
 		pRC->EndRender(0);

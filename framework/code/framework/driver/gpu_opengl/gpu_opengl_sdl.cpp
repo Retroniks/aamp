@@ -25,13 +25,13 @@ public:
 	virtual void Activate() override final;
 	virtual void Deactivate() override final;
 	virtual void PageFlip() override final;
-	virtual void SetSwapInterval(FGpuSwapInterval Interval) override final;
-	virtual FGpuSwapInterval GetSwapInterval() const override final { return m_SwapInterval; }
+
+protected:
+	virtual void ApplySwapInterval(FGpuSwapInterval Interval) override final;
 
 private:
 	SDL_Window* m_pSDLWindow = nullptr;
 	SDL_GLContext m_pSDLGLContext = nullptr;
-	FGpuSwapInterval m_SwapInterval = FGpuSwapInterval::VSYNC;
 };
 
 // ----------------------------------------------------------------
@@ -84,8 +84,8 @@ bool FGpuContext_OpenGL_SDL::Create(FWindow* pWindow, const FGpuContextDesc& Inf
 	SDL_GL_MakeCurrent(m_pSDLWindow, m_pSDLGLContext);
 	int bSRGBCapable = 0;
 	SDL_GL_GetAttribute(SDL_GL_FRAMEBUFFER_SRGB_CAPABLE, &bSRGBCapable);
-	m_Capabilities.m_bBackbufferSRGB = bSRGBCapable != 0;
-	SetSwapInterval(Info.m_SwapInterval);
+	m_Capabilities.m_bSwapchainSRGB = bSRGBCapable != 0;
+	ApplySwapInterval(Info.m_SwapInterval);
 
 	if (!gladLoadGL(SDL_GL_GetProcAddress))
 	{
@@ -149,13 +149,11 @@ void FGpuContext_OpenGL_SDL::PageFlip()
 }
 
 // ----------------------------------------------------------------
-// Function:	SetSwapInterval
+// Function:	ApplySwapInterval
 // Description:	N/A
 // ----------------------------------------------------------------
-void FGpuContext_OpenGL_SDL::SetSwapInterval(FGpuSwapInterval Interval)
+void FGpuContext_OpenGL_SDL::ApplySwapInterval(FGpuSwapInterval Interval)
 {
-	m_SwapInterval = Interval;
-
 	int SDLInterval = 1;
 	switch (Interval)
 	{

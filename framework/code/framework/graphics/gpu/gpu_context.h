@@ -78,7 +78,7 @@ struct FGpuCapabilities
 	bool m_bSupportsStorageBuffer = false;										// Supports shader storage buffers
 	bool m_bSupportsComputeShader = false;										// Supports compute shaders
 	bool m_bSupportsHardwarePCF = false;										// Supports hardware shadow map PCF
-	bool m_bBackbufferSRGB = false;											// Backbuffer encodes linear fragment output as sRGB
+	bool m_bSwapchainSRGB = false;												// Swapchain encodes linear fragment output as sRGB
 };
 
 // ----------------------------------------------------------------
@@ -182,13 +182,6 @@ public:
 	// Delete a resource after it is no longer in use
 	virtual void Delete(FGpuResource*) pure;
 
-	// Set the swap interval at runtime
-	virtual void SetSwapInterval(FGpuSwapInterval Interval) pure;
-	// Returns the current swap interval
-	virtual FGpuSwapInterval GetSwapInterval() const pure;
-
-	// Returns the dimensions of the backbuffer
-	virtual ivec2 GetBackbufferSize() const pure;
 	// Returns context information
 	virtual const FGpuInfo& GetInfo() const pure;
 	// Returns context capabilites
@@ -201,9 +194,6 @@ public:
 	virtual uint64 GetLastSubmittedId() const pure;
 	// Returns the ID of the last submission confirmed complete by the GPU
 	virtual uint64 GetLastCompletedId() const pure;
-
-	// Called when the window that owns this context is resized
-	virtual void OnWindowResize(FWindow*) pure;
 
 	// Returns a cached builtin sampler, creating it on first use
 	FGpuSampler* GetBuiltinSampler(FGpuBuiltinSampler Sampler);

@@ -89,18 +89,12 @@ public:
 
 	virtual void Delete(FGpuResource* pResource) override final;
 
-	virtual void SetSwapInterval(FGpuSwapInterval Interval) override final;
-	virtual FGpuSwapInterval GetSwapInterval() const override final { return m_SwapInterval; }
-
-	virtual ivec2 GetBackbufferSize() const override final { return m_BackbufferSize; }
 	virtual const FGpuInfo& GetInfo() const override final { return m_Info; }
 	virtual const FGpuCapabilities& GetCapabilities() const override final { return m_Capabilities; }
 	virtual const FGpuTransforms& GetTransforms() const override final { return m_Transforms; }
 	virtual const FGpuContextStats& GetStatistics() const override final { static FGpuContextStats Stat{}; return Stat; }
 	virtual uint64 GetLastSubmittedId() const override final { return m_LastSubmittedId.load(std::memory_order_acquire); }
 	virtual uint64 GetLastCompletedId() const override final;
-
-	virtual void OnWindowResize(FWindow*) override final;
 
 	VkDevice GetDevice() const { return m_Device; }
 	VkPhysicalDevice GetPhysicalDevice() const { return m_PhysicalDevice; }
@@ -140,7 +134,6 @@ private:
 	VkDevice m_Device = VK_NULL_HANDLE;
 	VkSurfaceKHR m_Surface = VK_NULL_HANDLE;
 	VkDebugUtilsMessengerEXT m_DebugMessenger = VK_NULL_HANDLE;
-	FGpuSwapInterval m_SwapInterval = FGpuSwapInterval::VSYNC;
 	VkQueue m_GraphicsQueue = VK_NULL_HANDLE;
 	VkQueue m_TransferQueue = VK_NULL_HANDLE;
 	uint32 m_GraphicsQueueFamily = 0;
@@ -155,7 +148,10 @@ private:
 	VkFormat m_SwapchainFormat = VK_FORMAT_UNDEFINED;
 	VkExtent2D m_SwapchainExtent{};
 	uint32 m_CurrentSwapchainImageIndex = 0;
+	FGpuSwapchainDesc m_SwapchainDesc;
 	bool m_bSwapchainUsedThisFrame = false;
+	bool m_bSwapchainAppSized = false;
+	bool m_bRecreateSwapchain = false;
 
 	// Frame data
 	LFrameData m_aFrameData[F_VULKAN_FRAMES_IN_FLIGHT];
@@ -190,5 +186,4 @@ private:
 
 	// Viewport tracking
 	uint64 m_ActiveViewport = 0;
-	ivec2 m_BackbufferSize{ 0, 0 };
 };

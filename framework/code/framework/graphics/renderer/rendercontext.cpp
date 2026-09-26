@@ -372,28 +372,20 @@ void FRenderContext::Add(int iPass, FGpuCommand* pCommand)
 // ----------------------------------------------------------------
 void FRenderContext::BeginRender(int iPass, const FGpuFramebuffer* pFramebuffer, int iMipLevel, int ClearFlags, const FColor128Linear& ClearColor, float32 ClearDepth, uint8 ClearStencil)
 {
-	F_ASSERT(iPass >= 0 && iPass < F_RENDERCONTEXT_MAX_PASSES);
+	F_ASSERT(pFramebuffer != nullptr);
 
-	FArrayInplace<FBeginRenderState, 4>& rStack = m_BeginStack[iPass];
+	AddBeginRender(iPass, pFramebuffer, iMipLevel, nullptr, ClearFlags, ClearColor, ClearDepth, ClearStencil);
+}
 
-	// If a block is already active, suspend it by emitting an implicit End so the GPU command stream remains driver-legal. It will be resumed in EndRender
-	if (rStack.IsNonEmpty())
-	{
-		FGpuCommand_EndRender* pSuspendCmd = Alloc<FGpuCommand_EndRender>();
-		Add(iPass, pSuspendCmd);
-	}
+// ----------------------------------------------------------------
+// Function:	BeginRenderSwapchain
+// Description:	N/A
+// ----------------------------------------------------------------
+void FRenderContext::BeginRenderSwapchain(int iPass, const FGpuSwapchainDesc* pDesc, int ClearFlags, const FColor128Linear& ClearColor, float32 ClearDepth, uint8 ClearStencil)
+{
+	const FGpuSwapchainDesc* pFrameDesc = pDesc != nullptr ? Alloc<FGpuSwapchainDesc>(*pDesc) : nullptr;
 
-	rStack.PushBack({ pFramebuffer, iMipLevel });
-
-	FGpuCommand_BeginRender* pCommand = Alloc<FGpuCommand_BeginRender>();
-	pCommand->SetFramebuffer(pFramebuffer);
-	pCommand->m_ColorAttachmentMipLevel = uint8(iMipLevel);
-	pCommand->m_ClearFlags = uint8(ClearFlags);
-	pCommand->m_Color = ClearColor;
-	pCommand->m_Depth = ClearDepth;
-	pCommand->m_Stencil = ClearStencil;
-
-	Add(iPass, pCommand);
+	AddBeginRender(iPass, nullptr, 0, pFrameDesc, ClearFlags, ClearColor, ClearDepth, ClearStencil);
 }
 
 // ----------------------------------------------------------------
@@ -412,8 +404,7 @@ void FRenderContext::EndRender(int iPass)
 
 	rStack.PopBack();
 
-	// Resume the outer block that was suspended by the matching BeginRender, loading all
-	// attachments so nothing written by the suspended pass is discarded.
+	// Resume the outer block that was suspended by the matching BeginRender
 	if (rStack.IsNonEmpty())
 	{
 		const FBeginRenderState& rOuter = rStack.GetLast();
@@ -817,4 +808,35 @@ FGpuCommand_Chain* FRenderContext::AllocChain(uint16 nMaxCommands)
 int FRenderContext::GetNextSequentialPriority(int nIncrements)
 {
 	return m_IncrementalPriority.fetch_add(nIncrements, std::memory_order_relaxed);
+}
+
+// ----------------------------------------------------------------
+// Function:	AddBeginRender
+// Description:	N/A
+// ----------------------------------------------------------------
+void FRenderContext::AddBeginRender(int iPass, const FGpuFramebuffer* pFramebuffer, int iMipLevel, const FGpuSwapchainDesc* pSwapchainDesc, int ClearFlags, const FColor128Linear& ClearColor, float32 ClearDepth, uint8 ClearStencil)
+{
+	F_ASSERT(iPass >= 0 && iPass < F_RENDERCONTEXT_MAX_PASSES);
+
+	FArrayInplace<FBeginRenderState, 4>& rStack = m_BeginStack[iPass];
+
+	// If a block is already active, suspend it by emitting an implicit End. It will be resumed in EndRender
+	if (rStack.IsNonEmpty())
+	{
+		FGpuCommand_EndRender* pSuspendCmd = Alloc<FGpuCommand_EndRender>();
+		Add(iPass, pSuspendCmd);
+	}
+
+	rStack.PushBack({ pFramebuffer, iMipLevel });
+
+	FGpuCommand_BeginRender* pCommand = Alloc<FGpuCommand_BeginRender>();
+	pCommand->SetFramebuffer(pFramebuffer);
+	pCommand->m_pSwapchainDesc = pSwapchainDesc;
+	pCommand->m_ColorAttachmentMipLevel = uint8(iMipLevel);
+	pCommand->m_ClearFlags = uint8(ClearFlags);
+	pCommand->m_Color = ClearColor;
+	pCommand->m_Depth = ClearDepth;
+	pCommand->m_Stencil = ClearStencil;
+
+	Add(iPass, pCommand);
 }
