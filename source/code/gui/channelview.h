@@ -63,10 +63,8 @@ class AChannelView : public FFillLayout
 
 	struct LChannelVisInfo
 	{
-		LChannelVisInfo() { FMemory::Zero(*this); }
-
-		int m_aSmoothEnvelope[2];
-		float32 m_aPeak[2];
+		int m_aSmoothEnvelope[2] = {};
+		float32 m_aPeak[2] = {};
 		FTime m_aPeakTime[2];
 	};
 
@@ -92,18 +90,18 @@ class AChannelView : public FFillLayout
 
 	struct LMetrics
 	{
-		// Width of one channel column, already scaled by the style sheet
 		int m_ColumnWidth;
-		// Font size, already scaled by the style sheet
 		int m_FontSize;
-		// Scale to apply to the remaining unscaled pixel values
 		float32 m_DisplayScale;
 	};
 
 public:
 	AChannelView();
+	~AChannelView() = default;
 
 	void Initialize(FAudioDriver* pAudioDriver, FModuleAudioPlayer*, const FModuleInfo*);
+	void Finalize();
+
 	void UpdatePlayerState();
 	void SetVisualization(AVisualization Visualization);
 	void SetSpectrumAnalyzer(FMixerDSP_SpectrumAnalyzer* pAnalyzer) { m_pSpectrumAnalyzer = pAnalyzer; }

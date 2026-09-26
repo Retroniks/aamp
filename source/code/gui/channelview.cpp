@@ -133,8 +133,6 @@ void AChannelView::Initialize(FAudioDriver* pAudioDriver, FModuleAudioPlayer* pP
 	m_pPlayer = pPlayer;
 	m_bPlaying = false;
 	m_pInfo = pInfo;
-	if (!pAudioDriver)
-		m_pSpectrumAnalyzer = nullptr;
 	m_PatternVis.Clear();
 	m_SpectrumPeaks.Clear();
 
@@ -142,6 +140,21 @@ void AChannelView::Initialize(FAudioDriver* pAudioDriver, FModuleAudioPlayer* pP
 		m_ChannelVisInfo.SetNum(pPlayer->GetNumChannels());
 	else
 		m_ChannelVisInfo.Clear();
+}
+
+// ----------------------------------------------------------------
+// Function:	Finalize
+// Description:	N/A
+// ----------------------------------------------------------------
+void AChannelView::Finalize()
+{
+	m_pAudioDriver = nullptr;
+	m_pSpectrumAnalyzer = nullptr;
+	m_pPlayer = nullptr;
+	m_bPlaying = false;
+	m_PatternVis.Clear();
+	m_SpectrumPeaks.Clear();
+	m_ChannelVisInfo.Clear();
 }
 
 // ----------------------------------------------------------------
