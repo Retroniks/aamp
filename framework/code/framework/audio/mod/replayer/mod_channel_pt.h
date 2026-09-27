@@ -99,8 +99,10 @@ public:
 	{
 		m_Note = Note;
 
-		// PT sets the period and volume back on every row, so vibrato, arpeggio and tremolo never last into tick 0
-		SetPeriodAdd(0);
+		// PT sets the period and volume back on every row, so vibrato, arpeggio and tremolo never last into tick 0. The period stays on a row that keeps it
+		if (!IsPeriodKept())
+			SetPeriodAdd(0);
+
 		SetVolumeAdd(0);
 
 		// If note is delayed, nothing to do
@@ -376,6 +378,11 @@ public:
 						break;
 				}
 				break;
+
+			default:
+				// PT sets the period back on the ticks after tick 0 for effects without their own period
+				SetPeriodAdd(0);
+				break;
 		}
 	}
 
@@ -500,6 +507,9 @@ public:
 	// ----------------------------------------------------------------
 	void DoPortaUp(int Speed)
 	{
+		// PT sets the period on every slide, which ends a period kept by E1x
+		SetPeriodAdd(0);
+
 		if (GetPeriod() == 0)
 			return;
 
@@ -516,6 +526,9 @@ public:
 	// ----------------------------------------------------------------
 	void DoPortaDown(int Speed)
 	{
+		// PT sets the period on every slide, which ends a period kept by E2x
+		SetPeriodAdd(0);
+
 		if (GetPeriod() == 0)
 			return;
 
@@ -576,7 +589,11 @@ public:
 	{
 		// PT retriggers on every multiple of the interval except tick 0 of a row with a note, which already triggered
 		if (Interval > 0 && Tick % Interval == 0 && (Tick > 0 || m_Note.m_NoteNumber == -1))
+		{
+			// PT sets the period on a retrigger, which ends a period kept by E9x
+			SetPeriodAdd(0);
 			RetrigVoice();
+		}
 	}
 
 	// ----------------------------------------------------------------
@@ -799,6 +816,31 @@ public:
 	bool IsNoteDelay() const
 	{
 		return m_Note.m_Effect == EFFECT_E_COMMANDS && m_Note.GetEffectParamX() == EFFECT_E_NOTE_DELAY && m_Note.GetEffectParamY() > 0;
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	IsPeriodKept
+	// Description:	PT only sets the period on tick 0 for a note or an effect other than 9, B, C, D, E and F
+	// ----------------------------------------------------------------
+	bool IsPeriodKept() const
+	{
+		if (IsNoteDelay())
+			return true;
+		if (m_Note.m_NoteNumber != -1)
+			return false;
+
+		switch (m_Note.m_Effect)
+		{
+			case EFFECT_SAMPLE_OFFSET:
+			case EFFECT_PATTERN_JUMP:
+			case EFFECT_SET_VOLUME:
+			case EFFECT_PATTERN_BREAK:
+			case EFFECT_E_COMMANDS:
+			case EFFECT_SET_SPEED:
+				return true;
+		}
+
+		return false;
 	}
 
 	// ----------------------------------------------------------------
