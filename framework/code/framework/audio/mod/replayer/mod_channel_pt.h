@@ -577,21 +577,28 @@ public:
 	// ----------------------------------------------------------------
 	void UpdateVibrato()
 	{
+		// PT scales the magnitude of the wave and applies the sign afterwards
+		const bool bNegative = m_VibratoPosition < 32;
+		int Vibrato;
 		switch (m_VibratoControl & 3)
 		{
 			case 0: // Sine
-				SetPeriodAdd(m_VibratoDepth * -FModuleUtil::ms_aSinVibratoTable[m_VibratoPosition] >> 7);
+				Vibrato = FModuleUtil::ms_aSinVibratoTable[m_VibratoPosition & 31];
 				break;
 
 			case 1: // Ramp down
-				SetPeriodAdd(m_VibratoDepth * (m_VibratoPosition - 32) >> 4);
+				Vibrato = (m_VibratoPosition & 31) << 3;
+				if (bNegative)
+					Vibrato = 255 - Vibrato;
 				break;
 
-			case 2: // Square
-			case 3:
-				SetPeriodAdd(m_VibratoDepth * (m_VibratoPosition < 32 ? -2 : 2));
+			default: // Square
+				Vibrato = 255;
 				break;
 		}
+
+		Vibrato = Vibrato * m_VibratoDepth >> 7;
+		SetPeriodAdd(bNegative ? -Vibrato : Vibrato);
 
 		m_VibratoPosition = (m_VibratoPosition + m_VibratoSpeed) & 63;
 	}
@@ -615,21 +622,29 @@ public:
 	// ----------------------------------------------------------------
 	void UpdateTremolo()
 	{
+		// PT scales the magnitude of the wave and applies the sign afterwards
+		const bool bNegative = m_TremoloPosition < 32;
+		int Tremolo;
 		switch (m_TremoloControl & 3)
 		{
 			case 0: // Sine
-				SetVolumeAdd(m_TremoloDepth * -FModuleUtil::ms_aSinVibratoTable[m_TremoloPosition] >> 6);
+				Tremolo = FModuleUtil::ms_aSinVibratoTable[m_TremoloPosition & 31];
 				break;
 
 			case 1: // Ramp down
-				SetVolumeAdd(m_TremoloDepth * (m_TremoloPosition - 32) >> 3);
+				// PT flips the ramp from the vibrato position, which is a bug that is not emulated
+				Tremolo = (m_TremoloPosition & 31) << 3;
+				if (bNegative)
+					Tremolo = 255 - Tremolo;
 				break;
 
-			case 2: // Square
-			case 3:
-				SetVolumeAdd(m_TremoloDepth * (m_TremoloPosition < 32 ? -4 : 4));
+			default: // Square
+				Tremolo = 255;
 				break;
 		}
+
+		Tremolo = Tremolo * m_TremoloDepth >> 6;
+		SetVolumeAdd(bNegative ? -Tremolo : Tremolo);
 
 		m_TremoloPosition = (m_TremoloPosition + m_TremoloSpeed) & 63;
 	}
