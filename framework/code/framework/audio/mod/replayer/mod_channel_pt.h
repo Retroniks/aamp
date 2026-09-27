@@ -270,10 +270,11 @@ public:
 				break;
 
 			case EFFECT_SET_SPEED:
-				/*if (EffectParam == 0)
-					m_pPlayer->StopPlayback();
-				else*/ if (EffectParam <= 0x1F)
-					pState->SetSpeed(FMax(EffectParam, uint8(1)));
+				// PT ignores F00
+				if (EffectParam == 0)
+					break;
+				if (EffectParam <= 0x1F)
+					pState->SetSpeed(EffectParam);
 				else
 					pState->SetTempo(EffectParam);
 				break;
