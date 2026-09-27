@@ -282,7 +282,7 @@ public:
 
 	// ----------------------------------------------------------------
 	// Function:	ProcessEffects
-	// Description:	Only on tick > 0
+	// Description:	On tick > 0 and on tick 0 of a pattern delay repeat
 	// ----------------------------------------------------------------
 	virtual void ProcessEffects(FModuleState* pState) override
 	{
@@ -339,6 +339,27 @@ public:
 			case EFFECT_E_COMMANDS:
 				switch (EffectParamX)
 				{
+					// Tick 0 is a pattern delay repeat, where PT applies the fine slides again
+					case EFFECT_E_FINE_PORTA_UP:
+						if (Tick == 0)
+							DoPortaUp(EffectParamY);
+						break;
+
+					case EFFECT_E_FINE_PORTA_DOWN:
+						if (Tick == 0)
+							DoPortaDown(EffectParamY);
+						break;
+
+					case EFFECT_E_FINE_VOLSLIDE_UP:
+						if (Tick == 0)
+							DoVolumeSlide(EffectParamY, 0);
+						break;
+
+					case EFFECT_E_FINE_VOLSLIDE_DOWN:
+						if (Tick == 0)
+							DoVolumeSlide(0, EffectParamY);
+						break;
+
 					case EFFECT_E_RETRIG:
 						DoRetrig(EffectParamY, Tick);
 						break;
