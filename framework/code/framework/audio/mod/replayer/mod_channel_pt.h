@@ -66,23 +66,6 @@ public:
 	explicit FModuleChannel_PT(FModuleSequencer_PT* pSequencer)
 	{
 		m_pSequencer = pSequencer;
-		m_SampleOffset = 0;
-		m_SampleStart = 0;
-		m_PatternRepeatStart = 0;
-		m_PatternRepeatCount = -1;
-		m_TonePortaPeriod = 0;
-		m_TonePortaSpeed = 0;
-		m_GlissandoControl = 0;
-		m_VibratoPosition = 32;
-		m_VibratoControl = 0;
-		m_VibratoSpeed = 0;
-		m_VibratoDepth = 0;
-		m_TremoloPosition = 32;
-		m_TremoloControl = 0;
-		m_TremoloSpeed = 0;
-		m_TremoloDepth = 0;
-
-		ResetInstrument();
 	}
 
 	// ----------------------------------------------------------------
@@ -924,19 +907,19 @@ public:
 
 private:
 	FModuleSequencer_PT* m_pSequencer;	// Song flow shared by all channels
-	int32 m_SampleOffset;
-	int32 m_SampleStart;				// Sample start moved by 9xx with FLAG_PROTRACKER_SAMPLE_OFFSET
-	int32 m_PatternRepeatStart;
-	int32 m_PatternRepeatCount;
-	int32 m_TonePortaPeriod;
-	uint8 m_TonePortaSpeed;
-	uint8 m_GlissandoControl;
-	uint8 m_VibratoPosition;
-	uint8 m_VibratoControl;
-	uint8 m_VibratoSpeed;
-	uint8 m_VibratoDepth;
-	uint8 m_TremoloPosition;
-	uint8 m_TremoloControl;
-	uint8 m_TremoloSpeed;
-	uint8 m_TremoloDepth;
+	int32 m_SampleOffset = 0;
+	int32 m_SampleStart = 0;			// Sample start moved by 9xx with FLAG_PROTRACKER_SAMPLE_OFFSET
+	int32 m_PatternRepeatStart = 0;
+	int32 m_PatternRepeatCount = -1;
+	int32 m_TonePortaPeriod = 0;
+	uint8 m_TonePortaSpeed = 0;
+	uint8 m_GlissandoControl = 0;
+	uint8 m_VibratoPosition = 32;
+	uint8 m_VibratoControl = 0;
+	uint8 m_VibratoSpeed = 0;
+	uint8 m_VibratoDepth = 0;
+	uint8 m_TremoloPosition = 32;
+	uint8 m_TremoloControl = 0;
+	uint8 m_TremoloSpeed = 0;
+	uint8 m_TremoloDepth = 0;
 };
