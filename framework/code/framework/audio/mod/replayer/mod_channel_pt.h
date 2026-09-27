@@ -508,23 +508,27 @@ public:
 	// ----------------------------------------------------------------
 	void UpdateTonePorta()
 	{
-		if (m_TonePortaPeriod > 0)
+		if (m_TonePortaPeriod == 0)
+			return;
+
+		if (GetPeriod() < m_TonePortaPeriod)
 		{
+			RaisePeriod(m_TonePortaSpeed);
+
 			if (GetPeriod() < m_TonePortaPeriod)
-			{
-				RaisePeriod(m_TonePortaSpeed);
-
-				if (GetPeriod() > m_TonePortaPeriod)
-					SetPeriod(m_TonePortaPeriod);
-			}
-			else if (GetPeriod() > m_TonePortaPeriod)
-			{
-				LowerPeriod(m_TonePortaSpeed);
-
-				if (GetPeriod() < m_TonePortaPeriod)
-					SetPeriod(m_TonePortaPeriod);
-			}
+				return;
 		}
+		else
+		{
+			LowerPeriod(m_TonePortaSpeed);
+
+			if (GetPeriod() > m_TonePortaPeriod)
+				return;
+		}
+
+		// PT forgets the target once it is reached, so a later 3xx without a note does nothing
+		SetPeriod(m_TonePortaPeriod);
+		m_TonePortaPeriod = 0;
 	}
 
 	// ----------------------------------------------------------------
