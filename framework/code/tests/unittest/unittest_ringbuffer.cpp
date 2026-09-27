@@ -492,7 +492,7 @@ static int FUnitTest_FSPSCCircularBuffer()
 {
 	// Basic write and ReadLast
 	{
-		int aBuffer[8];
+		std::atomic<int> aBuffer[8];
 		FSPSCCircularBuffer<int> Buf;
 		Buf.SetMemory(aBuffer, 8);
 
@@ -534,7 +534,7 @@ static int FUnitTest_FSPSCCircularBuffer()
 
 	// Write count is monotonically increasing
 	{
-		int aBuffer[4];
+		std::atomic<int> aBuffer[4];
 		FSPSCCircularBuffer<int> Buf;
 		Buf.SetMemory(aBuffer, 4);
 
@@ -552,7 +552,7 @@ static int FUnitTest_FSPSCCircularBuffer()
 
 	// Write wraps around: overwrite old data, ReadLast sees newest elements
 	{
-		int aBuffer[4];
+		std::atomic<int> aBuffer[4];
 		FSPSCCircularBuffer<int> Buf;
 		Buf.SetMemory(aBuffer, 4);
 
@@ -572,7 +572,7 @@ static int FUnitTest_FSPSCCircularBuffer()
 
 	// Multiple sequential writes compose correctly
 	{
-		int aBuffer[8];
+		std::atomic<int> aBuffer[8];
 		FSPSCCircularBuffer<int> Buf;
 		Buf.SetMemory(aBuffer, 8);
 
@@ -595,7 +595,7 @@ static int FUnitTest_FSPSCCircularBuffer()
 
 	// ReleaseMemory resets write count
 	{
-		int aBuffer[4];
+		std::atomic<int> aBuffer[4];
 		FSPSCCircularBuffer<int> Buf;
 		Buf.SetMemory(aBuffer, 4);
 

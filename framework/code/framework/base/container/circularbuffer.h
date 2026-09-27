@@ -17,13 +17,16 @@
 template <typename TValue>
 class FSPSCCircularBuffer
 {
+	// Elements are accessed atomically since the producer may overwrite elements while the consumer reads them
+	F_ASSERT_STATIC(std::atomic<TValue>::is_always_lock_free);
+
 public:
 	FSPSCCircularBuffer() = default;
 	FSPSCCircularBuffer(const FSPSCCircularBuffer&) = delete;
 	~FSPSCCircularBuffer() = default;
 
 	// Init buffer
-	void SetMemory(TValue* pBuffer, uint nCapacity);
+	void SetMemory(std::atomic<TValue>* pBuffer, uint nCapacity);
 	// Destroy buffer
 	void ReleaseMemory();
 
@@ -40,7 +43,7 @@ public:
 private:
 	std::atomic<uint> m_iWriteHead = 0;
 	uint m_nCapacity = 0;
-	TValue* m_pBuffer = nullptr;
+	std::atomic<TValue>* m_pBuffer = nullptr;
 };
 
 // ----------------------------------------------------------------
@@ -48,7 +51,7 @@ private:
 // Description:	N/A
 // ----------------------------------------------------------------
 template <typename TValue>
-void FSPSCCircularBuffer<TValue>::SetMemory(TValue* pBuffer, uint nCapacity)
+void FSPSCCircularBuffer<TValue>::SetMemory(std::atomic<TValue>* pBuffer, uint nCapacity)
 {
 	F_ASSERT_MSG(nCapacity > 1 && !(nCapacity & (nCapacity - 1)), "nCapacity must be a power-of-two");
 
@@ -81,7 +84,7 @@ void FSPSCCircularBuffer<TValue>::Write(const TValue* pSrc, uint nCount)
 	const uint Head = m_iWriteHead.load(std::memory_order_relaxed);
 
 	for (uint i = 0; i < nCount; i++)
-		m_pBuffer[(Head + i) & (m_nCapacity - 1)] = pSrc[i];
+		m_pBuffer[(Head + i) & (m_nCapacity - 1)].store(pSrc[i], std::memory_order_relaxed);
 
 	m_iWriteHead.store(Head + nCount, std::memory_order_release);
 }
@@ -91,6 +94,8 @@ void FSPSCCircularBuffer<TValue>::Write(const TValue* pSrc, uint nCount)
 // Description:	Acquires the current write position, then copies the
 //				most recent nCount elements to pDest. Returns false if
 //				the producer has not yet written nCount elements
+//				A consumer stalled for more than nCapacity - nCount
+//				writes may get a mix of old and new elements
 // ----------------------------------------------------------------
 template <typename TValue>
 bool FSPSCCircularBuffer<TValue>::ReadLast(TValue* pDest, uint nCount) const
@@ -103,7 +108,7 @@ bool FSPSCCircularBuffer<TValue>::ReadLast(TValue* pDest, uint nCount) const
 	const uint Start = Head - nCount;
 
 	for (uint i = 0; i < nCount; i++)
-		pDest[i] = m_pBuffer[(Start + i) & (m_nCapacity - 1)];
+		pDest[i] = m_pBuffer[(Start + i) & (m_nCapacity - 1)].load(std::memory_order_relaxed);
 
 	return true;
 }
@@ -122,7 +127,7 @@ public:
 	void Free();
 
 private:
-	TValue* m_pHeapBuffer = nullptr;
+	std::atomic<TValue>* m_pHeapBuffer = nullptr;
 };
 
 // ----------------------------------------------------------------
@@ -134,7 +139,7 @@ void FSPSCCircularBufferHeap<TValue>::Alloc(int nCapacity)
 {
 	F_ASSERT(m_pHeapBuffer == nullptr);
 
-	m_pHeapBuffer = new TValue [nCapacity];
+	m_pHeapBuffer = new std::atomic<TValue> [nCapacity];
 
 	FSPSCCircularBuffer<TValue>::SetMemory(m_pHeapBuffer, uint(nCapacity));
 }
