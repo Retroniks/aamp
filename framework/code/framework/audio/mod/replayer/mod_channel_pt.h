@@ -182,6 +182,10 @@ public:
 				InitTonePorta(NotePeriod, EffectParam);
 				break;
 
+			case EFFECT_VOLSLIDE_TONE_PORTA:
+				InitTonePorta(NotePeriod, 0);
+				break;
+
 			case EFFECT_VIBRATO:
 				InitVibrato(EffectParamX, EffectParamY);
 				break;
