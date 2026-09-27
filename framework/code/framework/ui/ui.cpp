@@ -1095,3 +1095,33 @@ void FUserInterface::SetFocusedWidget(const FSharedPtr<FWidget>& Widget)
 		}
 	}
 }
+
+// ----------------------------------------------------------------
+// Function:	GetFocusedWidget
+// Description:	N/A
+// ----------------------------------------------------------------
+FSharedPtr<FWidget> FUserInterface::GetFocusedWidget() const
+{
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+	return m_FocusedWidget.Lock();
+}
+
+// ----------------------------------------------------------------
+// Function:	GetPreviousFocusedWidget
+// Description:	N/A
+// ----------------------------------------------------------------
+FSharedPtr<FWidget> FUserInterface::GetPreviousFocusedWidget() const
+{
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+	return m_PreviousFocusedWidget.Lock();
+}
+
+// ----------------------------------------------------------------
+// Function:	GetHoveredWidget
+// Description:	N/A
+// ----------------------------------------------------------------
+FSharedPtr<FWidget> FUserInterface::GetHoveredWidget() const
+{
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+	return m_HoveredWidget.Lock();
+}

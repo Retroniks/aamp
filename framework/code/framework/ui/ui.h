@@ -120,13 +120,13 @@ public:
 
 	// Returns the root widget
 	FSharedPtr<FCompoundWidget> GetRootWidget() const { return m_RootWidget; }
-	// Returns the currently focused widget
-	FSharedPtr<FWidget> GetFocusedWidget() const { return m_FocusedWidget.Lock(); }
-	// Returns the previous focused widget
-	FSharedPtr<FWidget> GetPreviousFocusedWidget() const { return m_PreviousFocusedWidget.Lock(); }
+	// Returns the currently focused widget (thread-safe)
+	FSharedPtr<FWidget> GetFocusedWidget() const;
+	// Returns the previous focused widget (thread-safe)
+	FSharedPtr<FWidget> GetPreviousFocusedWidget() const;
 
-	// Returns the currently hovered widget
-	FSharedPtr<FWidget> GetHoveredWidget() { return m_HoveredWidget.Lock(); }
+	// Returns the currently hovered widget (thread-safe)
+	FSharedPtr<FWidget> GetHoveredWidget() const;
 	// Returns the thread pool
 	FThreadPool* GetThreadPool() { return &m_ThreadPool; }
 	// Returns the UI thread identifier
