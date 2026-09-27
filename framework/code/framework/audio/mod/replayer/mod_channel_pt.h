@@ -140,19 +140,19 @@ public:
 	// ----------------------------------------------------------------
 	int HandleNewNote()
 	{
-		// Retrig vibrato wave form
-		if (!(m_VibratoControl & 4))
-			m_VibratoPosition = 32;
-
-		// Retrig tremolo wave form
-		if (!(m_TremoloControl & 4))
-			m_TremoloPosition = 32;
-
 		// Period & Sample
 		const int NotePeriod = ComputeNotePeriod(m_Note.m_NoteNumber, GetFineTune());
 
 		if (!IsTonePortamento())
 		{
+			// Retrig vibrato wave form
+			if (!(m_VibratoControl & 4))
+				m_VibratoPosition = 32;
+
+			// Retrig tremolo wave form
+			if (!(m_TremoloControl & 4))
+				m_TremoloPosition = 32;
+
 			SetPeriod(NotePeriod);
 
 			if (IsValidInstrument(m_iLastInstrument))
