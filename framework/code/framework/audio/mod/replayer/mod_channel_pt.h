@@ -74,8 +74,6 @@ public:
 		m_TremoloControl = 0;
 		m_TremoloSpeed = 0;
 		m_TremoloDepth = 0;
-		m_PrevEffect = 0;
-		m_PrevEffectParam = 0;
 
 		ResetInstrument();
 	}
@@ -94,12 +92,13 @@ public:
 	// ----------------------------------------------------------------
 	virtual void ProcessRow(FModuleState* pState, const FModuleNote& Note) override
 	{
-		m_PrevEffect = m_Note.m_Effect;
-		m_PrevEffectParam = m_Note.m_EffectParam;
 		m_Note = Note;
 
+		// PT sets the period and volume back on every row, so vibrato, arpeggio and tremolo never last into tick 0
+		SetPeriodAdd(0);
+		SetVolumeAdd(0);
+
 		// If note is delayed, nothing to do
-		// Note: Potential bug combined with m_PrevEffect
 		if (IsNoteDelay())
 			return;
 
@@ -155,7 +154,6 @@ public:
 		if (!IsTonePortamento())
 		{
 			SetPeriod(NotePeriod);
-			SetPeriodAdd(0);
 
 			if (IsValidInstrument(m_iLastInstrument))
 				RetrigVoice();
@@ -170,8 +168,6 @@ public:
 	// ----------------------------------------------------------------
 	void InitEffects(FModuleState* pState, int NotePeriod)
 	{
-		ResetPeriodAdd();
-
 		const uint8 Effect = m_Note.m_Effect;
 		const uint8 EffectParam = m_Note.m_EffectParam;
 		const uint8 EffectParamX = EffectParam >> 4;
@@ -188,12 +184,6 @@ public:
 
 			case EFFECT_VIBRATO:
 				InitVibrato(EffectParamX, EffectParamY);
-				break;
-
-			case EFFECT_VOLSLIDE_TONE_PORTA:
-			case EFFECT_VOLSLIDE_VIBRATO:
-			case EFFECT_VOLUME_SLIDE:
-				SetVolumeAdd(0);
 				break;
 
 			case EFFECT_TREMOLO:
@@ -215,7 +205,6 @@ public:
 
 			case EFFECT_SET_VOLUME:
 				SetVolume(EffectParam);
-				SetVolumeAdd(0);
 				break;
 
 			case EFFECT_PATTERN_BREAK:
@@ -255,12 +244,10 @@ public:
 						break;
 
 					case EFFECT_E_FINE_VOLSLIDE_UP:
-						SetVolumeAdd(0);
 						DoVolumeSlide(EffectParamY, 0);
 						break;
 
 					case EFFECT_E_FINE_VOLSLIDE_DOWN:
-						SetVolumeAdd(0);
 						DoVolumeSlide(0, EffectParamY);
 						break;
 
@@ -407,23 +394,6 @@ public:
 	int ComputeNotePeriod(int Note, int FineTune) const
 	{
 		return FModuleUtil::ms_aaMODPeriodTable[FineTune][Note];
-	}
-
-	// ----------------------------------------------------------------
-	// Function:	ResetPeriodAdd
-	// Description:	N/A
-	// ----------------------------------------------------------------
-	void ResetPeriodAdd()
-	{
-		// Reset if previous effect was vibrato or arpeggio
-		if ((m_PrevEffect == EFFECT_VIBRATO || m_PrevEffect == EFFECT_VOLSLIDE_VIBRATO) && m_Note.m_Effect != EFFECT_VIBRATO && m_Note.m_Effect != EFFECT_VOLSLIDE_VIBRATO)
-			SetPeriodAdd(0);
-		else if (m_Note.m_Effect == EFFECT_ARPEGGIO && m_Note.m_EffectParam != 0x0)
-			SetPeriodAdd(0);
-		else if (m_PrevEffect == EFFECT_ARPEGGIO && m_PrevEffectParam != 0x0 &&
-				(m_Note.m_Effect != EFFECT_ARPEGGIO ||
-				(m_Note.m_Effect == EFFECT_ARPEGGIO && m_Note.m_EffectParam == 0x0)))
-			SetPeriodAdd(0);
 	}
 
 	// ----------------------------------------------------------------
@@ -774,6 +744,4 @@ private:
 	uint8 m_TremoloControl;
 	uint8 m_TremoloSpeed;
 	uint8 m_TremoloDepth;
-	uint8 m_PrevEffect;					// Effect of the previous row
-	uint8 m_PrevEffectParam;			// Effect parameter of the previous row
 };
