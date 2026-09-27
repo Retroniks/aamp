@@ -368,6 +368,7 @@ bool FModuleSong::LoadMOD(FReader& rStream, const FModulePreferences& Preference
 	else
 	{
 		m_FormatFlags |= FModuleChannel_PT::FLAG_AMIGA_LIMITS;
+		m_FormatFlags |= FModuleChannel_PT::FLAG_PROTRACKER_SAMPLE_OFFSET;
 
 		if (Preferences.m_bNTSC)
 			m_FormatFlags |= FModuleChannel_PT::FLAG_NTSC_FREQUENCY;

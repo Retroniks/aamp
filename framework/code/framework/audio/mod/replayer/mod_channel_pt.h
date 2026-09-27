@@ -21,6 +21,7 @@ public:
 	{
 		FLAG_NTSC_FREQUENCY					= F_BIT(0),
 		FLAG_AMIGA_LIMITS					= F_BIT(1),	// Portamento stops at the PT note range and Paula plays no higher than B-3
+		FLAG_PROTRACKER_SAMPLE_OFFSET		= F_BIT(2),	// 9xx adds to the sample start that every trigger uses and only an instrument number resets
 
 		PERIOD_PORTA_MIN					= 113,	// B-3
 		PERIOD_PORTA_MAX					= 856,	// C-1
@@ -66,6 +67,7 @@ public:
 	{
 		m_pSequencer = pSequencer;
 		m_SampleOffset = 0;
+		m_SampleStart = 0;
 		m_PatternRepeatStart = 0;
 		m_PatternRepeatCount = -1;
 		m_TonePortaPeriod = 0;
@@ -89,6 +91,19 @@ public:
 	// ----------------------------------------------------------------
 	virtual void ResetPattern(FModuleState*) override
 	{
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	RetrigVoice
+	// Description:	N/A
+	// ----------------------------------------------------------------
+	virtual void RetrigVoice() override
+	{
+		// PT starts a note, E9x and EDx at the sample start moved by 9xx
+		if (m_pSong->HasFormatFlag(FLAG_PROTRACKER_SAMPLE_OFFSET))
+			SetTrigPosition(m_SampleStart);
+
+		FModuleChannel::RetrigVoice();
 	}
 
 	// ----------------------------------------------------------------
@@ -134,6 +149,7 @@ public:
 	void HandleNewInstrument()
 	{
 		m_iLastInstrument = m_Note.m_iInstrument;
+		m_SampleStart = 0;
 
 		if (IsValidInstrumentSample(m_iLastInstrument, 0))
 			SetActiveInstrumentSample(m_iLastInstrument, 0);
@@ -207,7 +223,10 @@ public:
 				break;
 
 			case EFFECT_SAMPLE_OFFSET:
-				DoSampleOffset(int32(EffectParam) << 8);
+				if (m_pSong->HasFormatFlag(FLAG_PROTRACKER_SAMPLE_OFFSET))
+					DoProTrackerSampleOffset(int32(EffectParam) << 8);
+				else
+					DoSampleOffset(int32(EffectParam) << 8);
 				break;
 
 			case EFFECT_PATTERN_JUMP:
@@ -772,6 +791,51 @@ public:
 	}
 
 	// ----------------------------------------------------------------
+	// Function:	DoProTrackerSampleOffset
+	// Description:	PT adds the offset to the sample start on every 9xx row
+	// ----------------------------------------------------------------
+	void DoProTrackerSampleOffset(int SampleOffset)
+	{
+		if (!GetActiveSample())
+			return;
+
+		if (SampleOffset)
+			m_SampleOffset = SampleOffset;
+
+		if (m_Note.m_NoteNumber == -1)
+		{
+			AddSampleOffset();
+			return;
+		}
+
+		if (!AddSampleOffset())
+		{
+			StopVoice();
+			return;
+		}
+
+		// PT adds the offset again after the note triggers, so the next trigger starts twice as far in
+		SetTrigPosition(m_SampleStart);
+		AddSampleOffset();
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	AddSampleOffset
+	// Description:	Move the sample start by the offset if it stays before loop end or data length
+	// ----------------------------------------------------------------
+	bool AddSampleOffset()
+	{
+		const FModuleSample* pSample = GetActiveSample();
+		const int32 End = pSample->m_LoopMode != FModuleWaveform::LOOP_NONE ? pSample->m_LoopEnd : pSample->m_nSamples;
+		if (m_SampleStart + m_SampleOffset >= End)
+			return false;
+
+		m_SampleStart += m_SampleOffset;
+
+		return true;
+	}
+
+	// ----------------------------------------------------------------
 	// Function:	DoPatternRepeat
 	// Description:	N/A
 	// ----------------------------------------------------------------
@@ -861,6 +925,7 @@ public:
 private:
 	FModuleSequencer_PT* m_pSequencer;	// Song flow shared by all channels
 	int32 m_SampleOffset;
+	int32 m_SampleStart;				// Sample start moved by 9xx with FLAG_PROTRACKER_SAMPLE_OFFSET
 	int32 m_PatternRepeatStart;
 	int32 m_PatternRepeatCount;
 	int32 m_TonePortaPeriod;
