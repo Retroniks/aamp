@@ -401,6 +401,23 @@ public:
 	}
 
 	// ----------------------------------------------------------------
+	// Function:	ComputeArpeggioPeriod
+	// Description:	Period of the note a number of notes above the current period
+	// ----------------------------------------------------------------
+	int ComputeArpeggioPeriod(int nNotes) const
+	{
+		// PT finds the first note at or below the period in the period table and steps up from it
+		const int16* aPeriods = FModuleUtil::ms_aaMODPeriodTable[GetFineTune()];
+		const int nPeriods = F_ARRAY_LENGTH(FModuleUtil::ms_aaMODPeriodTable[0]);
+
+		int iNote = 0;
+		while (iNote < nPeriods - 1 && GetPeriod() < aPeriods[iNote])
+			iNote++;
+
+		return aPeriods[FMin(iNote + nNotes, nPeriods - 1)];
+	}
+
+	// ----------------------------------------------------------------
 	// Function:	ResetInstrument
 	// Description:	N/A
 	// ----------------------------------------------------------------
@@ -553,11 +570,11 @@ public:
 				break;
 
 			case 1:
-				SetPeriodAdd(FModuleUtil::RaiseAmigaPeriod(GetPeriod(), Note0) - GetPeriod());
+				SetPeriodAdd(ComputeArpeggioPeriod(Note0) - GetPeriod());
 				break;
 
 			case 2:
-				SetPeriodAdd(FModuleUtil::RaiseAmigaPeriod(GetPeriod(), Note1) - GetPeriod());
+				SetPeriodAdd(ComputeArpeggioPeriod(Note1) - GetPeriod());
 				break;
 		}
 	}
