@@ -247,8 +247,7 @@ public:
 						break;
 
 					case EFFECT_E_RETRIG:
-						if (EffectParamY == 0)
-							RetrigVoice();
+						DoRetrig(EffectParamY, 0);
 						break;
 
 					case EFFECT_E_FINE_VOLSLIDE_UP:
@@ -341,8 +340,7 @@ public:
 				switch (EffectParamX)
 				{
 					case EFFECT_E_RETRIG:
-						if (EffectParamY && Tick % EffectParamY == 0)
-							RetrigVoice();
+						DoRetrig(EffectParamY, Tick);
 						break;
 
 					case EFFECT_E_NOTE_CUT:
@@ -541,6 +539,17 @@ public:
 		// PT forgets the target once it is reached, so a later 3xx without a note does nothing
 		SetPeriod(m_TonePortaPeriod);
 		m_TonePortaPeriod = 0;
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	DoRetrig
+	// Description:	N/A
+	// ----------------------------------------------------------------
+	void DoRetrig(int Interval, int Tick)
+	{
+		// PT retriggers on every multiple of the interval except tick 0 of a row with a note, which already triggered
+		if (Interval > 0 && Tick % Interval == 0 && (Tick > 0 || m_Note.m_NoteNumber == -1))
+			RetrigVoice();
 	}
 
 	// ----------------------------------------------------------------
