@@ -927,6 +927,70 @@ function BuildSystem:GenerateWorkspace()
 end
 
 -- -----------------------------------------------------------------
+-- Function:	PrintDependencyTree
+-- Description: Prints the dependency tree of a unit as it is built for a target and config
+-- -----------------------------------------------------------------
+function BuildSystem:PrintDependencyTree(unit, target, config)
+	unit:Init()
+
+	local dep_array = self:BuildDependencyArray(unit, target, config)
+
+	-- Drivers that lose their mutually-exclusive group are built but not linked into the image
+	local not_linked = {}
+	if unit.executable or unit.shared_library then
+		local linked = {}
+		for _,dep_path in ipairs(self:ResolveDriverGroups(dep_array, target, unit)) do
+			linked[dep_path] = true
+		end
+		for _,dep_path in ipairs(dep_array) do
+			if linked[dep_path] == nil then
+				not_linked[dep_path] = true
+			end
+		end
+	end
+
+	local expanded = {}
+
+	-- Mirrors the traversal in BuildDependencyArray
+	local function PrintUnit(current, indent, include_target_drivers, tag)
+		if IsTargetDriverPath(target, current.path) then
+			include_target_drivers = false
+		end
+
+		local child_paths = {}
+		for _,dep_path in ipairs(GetDependencyPaths(current, target, include_target_drivers)) do
+			local dep_unit = self.units[dep_path]
+			if dep_unit:IncludeInTarget(target) and (config == nil or dep_unit:IncludeInConfig(config)) then
+				table.insert(child_paths, dep_path)
+			end
+		end
+
+		-- Only the first occurrence of a unit lists its dependencies
+		if #child_paths > 0 and expanded[current.path] then
+			print(indent .. current.path .. tag .. " (see above)")
+			return
+		end
+		expanded[current.path] = true
+		print(indent .. current.path .. tag)
+
+		for _,dep_path in ipairs(child_paths) do
+			local dep_tags = {}
+			if not table.contains(current.dependencies, dep_path) then
+				table.insert(dep_tags, "target driver")
+			end
+			if not_linked[dep_path] then
+				table.insert(dep_tags, "not linked, driver group '" .. target.driver_groups[dep_path].group .. "'")
+			end
+			local dep_tag = #dep_tags > 0 and " [" .. table.concat(dep_tags, ", ") .. "]" or ""
+			PrintUnit(self.units[dep_path], indent .. "| ", include_target_drivers, dep_tag)
+		end
+	end
+
+	local tag = unit.automatic and "" or " [leaf]"
+	PrintUnit(unit, "", true, tag .. " (" .. #dep_array .. " deps)")
+end
+
+-- -----------------------------------------------------------------
 -- Function:	HandleInfoCommands
 -- Description: N/A
 -- -----------------------------------------------------------------
@@ -1001,24 +1065,36 @@ function BuildSystem:HandleInfoCommands()
 	end
 
 	if GetScriptArgBool("info.deps", false) then
-		print("buildsystem: listing unit dependency tree")
+		local unit_array = self:GetUnitsToBuild()
+		if #unit_array == 0 then
+			return true
+		end
 
-		local function ListUnitDeps(unit, indent)
-			if unit.automatic == true then
-				print(indent .. unit.path)
-			else
-				print(indent .. unit.path .. " [leaf]")
-			end
-			for _,dep_path in ipairs(unit.dependencies) do
-				local dep_unit = self.units[dep_path]
-				ListUnitDeps(dep_unit, indent .. "| ")
+		local target_array = self:GetTargetsToBuild()
+		if #target_array == 0 then
+			return true
+		end
+
+		-- Without config= the tree is not filtered on configuration
+		local config_array = {}
+		for _,c in ipairs(self:GetConfigsToBuild()) do
+			table.insert(config_array, self.configs[c])
+		end
+
+		local function PrintTrees(target, config)
+			print(string.format("buildsystem: listing unit dependency tree using target='%s', config='%s'", target.name, config and config.name or "*"))
+			for _,path in ipairs(unit_array) do
+				self:PrintDependencyTree(self.units[path], target, config)
 			end
 		end
 
-		local leaf_units = GetLeafUnitArray(self.units)
-		for _,path in ipairs(leaf_units) do
-			local unit = self.units[path]
-			ListUnitDeps(unit, "")
+		for _,t in ipairs(target_array) do
+			if #config_array == 0 then
+				PrintTrees(self.targets[t], nil)
+			end
+			for _,config in ipairs(config_array) do
+				PrintTrees(self.targets[t], config)
+			end
 		end
 
 		return true
@@ -1071,7 +1147,7 @@ function BuildSystem:Run()
 		print("- workspace.ask_project=<boolean>    // if only one project is supported by the editor, ask which project to build and launch (default 0)")
 		print("")
 		print("- info=<boolean>                     // print information about the current script file")
-		print("- info.deps=<boolean>                // print unit dependency tree")
+		print("- info.deps=<boolean>                // print unit dependency tree (filtered by unit, target and config)")
 		print("- info.unit=<boolean>                // list all units")
 		print("- info.leaf=<boolean>                // list all leaf units")
 		print("- info.project=<boolean>             // list all projects")
