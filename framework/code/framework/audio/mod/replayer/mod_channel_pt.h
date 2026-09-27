@@ -20,6 +20,10 @@ public:
 	enum
 	{
 		FLAG_NTSC_FREQUENCY					= F_BIT(0),
+		FLAG_AMIGA_LIMITS					= F_BIT(1),	// Portamento stops at the PT note range
+
+		PERIOD_PORTA_MIN					= 113,	// B-3
+		PERIOD_PORTA_MAX					= 856,	// C-1
 
 		EFFECT_ARPEGGIO						= 0x0,
 		EFFECT_PORTA_UP						= 0x1,
@@ -474,7 +478,11 @@ public:
 		if (GetPeriod() == 0)
 			return;
 
-		LowerPeriod(Speed);
+		// PT stops at B-3 but a note above it from another tracker slides on
+		if (m_pSong->HasFormatFlag(FLAG_AMIGA_LIMITS) && GetPeriod() >= PERIOD_PORTA_MIN)
+			SetPeriod(FMax(GetPeriod() - Speed, int(PERIOD_PORTA_MIN)));
+		else
+			LowerPeriod(Speed);
 	}
 
 	// ----------------------------------------------------------------
@@ -486,7 +494,11 @@ public:
 		if (GetPeriod() == 0)
 			return;
 
-		RaisePeriod(Speed);
+		// PT stops at C-1 but a note below it from another tracker slides on
+		if (m_pSong->HasFormatFlag(FLAG_AMIGA_LIMITS) && GetPeriod() <= PERIOD_PORTA_MAX)
+			SetPeriod(FMin(GetPeriod() + Speed, int(PERIOD_PORTA_MAX)));
+		else
+			RaisePeriod(Speed);
 	}
 
 	// ----------------------------------------------------------------
