@@ -20,10 +20,11 @@ public:
 	enum
 	{
 		FLAG_NTSC_FREQUENCY					= F_BIT(0),
-		FLAG_AMIGA_LIMITS					= F_BIT(1),	// Portamento stops at the PT note range
+		FLAG_AMIGA_LIMITS					= F_BIT(1),	// Portamento stops at the PT note range and Paula plays no higher than B-3
 
 		PERIOD_PORTA_MIN					= 113,	// B-3
 		PERIOD_PORTA_MAX					= 856,	// C-1
+		NOTE_PT_MAX							= 47,	// B-3 in FModuleUtil::ms_aaMODPeriodTable
 
 		EFFECT_ARPEGGIO						= 0x0,
 		EFFECT_PORTA_UP						= 0x1,
@@ -412,6 +413,10 @@ public:
 	// ----------------------------------------------------------------
 	int ComputeFinalPeriod() const
 	{
+		// Paula plays periods below 113 at 113, which cuts off vibrato and arpeggio above B-3 and a B-3 with positive finetune. A note above B-3 from another tracker plays on
+		if (m_pSong->HasFormatFlag(FLAG_AMIGA_LIMITS) && GetPeriod() >= FModuleUtil::ms_aaMODPeriodTable[GetFineTune()][NOTE_PT_MAX])
+			return FMax(GetPeriod() + GetPeriodAdd(), int(PERIOD_PORTA_MIN));
+
 		return FMax(1, GetPeriod() + GetPeriodAdd());
 	}
 
