@@ -197,7 +197,7 @@ private:
 	FMutex m_DirtyRectsMutex;
 	// Queued events from other threads
 	FArray<LQueuedWidgetEvent> m_QueuedWidgetEvents;
-	// Mutex for widget event queue
+	// Mutex for widget event queue and pending focused widget
 	FMutex m_QueuedWidgetEventsMutex;
 	// Focused widget
 	FWeakPtr<FWidget> m_FocusedWidget;

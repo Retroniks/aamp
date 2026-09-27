@@ -125,12 +125,15 @@ void FUserInterface::Update(FApplication* pApp, const FCanvasRect& Viewport, con
 
 	// Set focused widget from pending
 	{
-		const FSharedPtr<FWidget> PendingFocusedWidget = m_PendingFocusedWidget.Lock();
-		if (PendingFocusedWidget)
+		FSharedPtr<FWidget> PendingFocusedWidget;
 		{
-			SetFocusedWidget(PendingFocusedWidget);
+			F_CRITICAL_SECTION_SCOPE(m_QueuedWidgetEventsMutex);
+			PendingFocusedWidget = m_PendingFocusedWidget.Lock();
 			m_PendingFocusedWidget.Reset();
 		}
+
+		if (PendingFocusedWidget)
+			SetFocusedWidget(PendingFocusedWidget);
 	}
 
 	// Fire queued events
@@ -1048,6 +1051,7 @@ void FUserInterface::SetFocusedWidget(const FSharedPtr<FWidget>& Widget)
 	// If called from some other thread then queue for next Update
 	if (FPlatform::GetCallingThreadId() != m_ThreadId)
 	{
+		F_CRITICAL_SECTION_SCOPE(m_QueuedWidgetEventsMutex);
 		m_PendingFocusedWidget = Widget;
 		return;
 	}
