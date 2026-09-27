@@ -7,8 +7,6 @@ Target:AddDriver("../../framework/app", "../../framework/driver/base_sdl", { gro
 Target:AddDriver("../../framework/app", "../../framework/driver/app_sdl")
 Target:AddDriver("../../framework/app", "../../framework/driver/app_win")
 
-Target:AddDriver("../../framework/graphics/gpu", "../../framework/driver/gpu_sdl")
-Target:AddDriver("../../framework/graphics/gpu", "../../framework/driver/gpu_opengl")
 Target:AddDriver("../../framework/graphics/gpu", "../../framework/driver/gpu_vulkan")
 
 -- -----------------------------------------------------------------
