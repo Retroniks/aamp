@@ -69,8 +69,8 @@ public:
 	void SetDSP(const FSharedPtr<FMixerDSP>& DSP);
 	// Returns the active DSP effect
 	FSharedPtr<FMixerDSP> GetDSP() const;
-	// Returns true if enabled
-	bool IsEnabled() const { return m_bEnabled.load(std::memory_order_relaxed); }
+	// Returns true if enabled (thread-safe)
+	bool IsEnabled() const;
 
 	// Mix audio
 	void Mix(const FAudioMixInfo&, bool bMasterSubmix);
@@ -94,7 +94,7 @@ private:
 	FSubmixVoice* m_pSend = nullptr;
 	FMutex m_Mutex;
 	std::atomic<float32> m_VolumePost = 1.0f;
-	std::atomic<bool> m_bEnabled = false;
+	bool m_bEnabled = false;
 	uint m_nMusicFramesLeft = 0;
 };
 

@@ -91,7 +91,7 @@ void FModuleAudioPlayer::DumbSeek(float32 TargetPosition)
 		// Disable submix to not block audio thread
 		m_pSubmix->SetEnabled(false);
 
-		F_CRITICAL_SECTION_SCOPE(m_Mutex);
+		m_Mutex.Lock();
 
 		const FModuleLoopMode LoopMode = m_Replayer.GetLoopMode();
 		const FModuleSong* pSong = m_Replayer.GetSong();
@@ -129,8 +129,11 @@ void FModuleAudioPlayer::DumbSeek(float32 TargetPosition)
 				m_VoiceGroup->GetVoice(i).Stop();
 		}
 
-		// Restore looping and and start callback
+		// Restore looping
 		m_Replayer.SetLoopMode(LoopMode);
+
+		// Enable submix
+		m_Mutex.Unlock();
 		m_pSubmix->SetEnabled(true);
 	}
 }

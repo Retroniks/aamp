@@ -55,14 +55,8 @@ void FSubmixVoice::SetPostVolumeDB(float32 dB)
 // ----------------------------------------------------------------
 void FSubmixVoice::SetEnabled(bool bEnabled)
 {
-	m_bEnabled.store(bEnabled, std::memory_order_relaxed);
-
-	if (!bEnabled)
-	{
-		// Locking after disabling waits for an in-progress mix and makes later mixes see the flag
-		m_Mutex.Lock();
-		m_Mutex.Unlock();
-	}
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+	m_bEnabled = bEnabled;
 }
 
 // ----------------------------------------------------------------
@@ -97,18 +91,24 @@ FSharedPtr<FMixerDSP> FSubmixVoice::GetDSP() const
 }
 
 // ----------------------------------------------------------------
+// Function:	IsEnabled
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FSubmixVoice::IsEnabled() const
+{
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+	return m_bEnabled;
+}
+
+// ----------------------------------------------------------------
 // Function:	Mix
 // Description:	N/A
 // ----------------------------------------------------------------
 void FSubmixVoice::Mix(const FAudioMixInfo& Context, bool bMasterSubmix)
 {
-	if (!m_bEnabled.load(std::memory_order_relaxed))
-		return;
-
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
-	// Check again under the lock for SetEnabled
-	if (!m_bEnabled.load(std::memory_order_relaxed))
+	if (!m_bEnabled)
 		return;
 
 	if (m_VoiceGroups.IsEmpty() && m_SubmixVoices.IsEmpty())
