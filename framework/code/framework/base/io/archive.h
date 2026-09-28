@@ -8,9 +8,9 @@
 
 #include <framework/base/base.h>
 #include <framework/base/types/uniqueptr.h>
+#include <framework/base/container/string.h>
 
 class FPath;
-class FString;
 class FReader;
 struct FFileInfo;
 
@@ -46,6 +46,7 @@ public:
 
 private:
 	void* m_pArchive = nullptr;
+	FString m_Filename;
 };
 
 // ----------------------------------------------------------------

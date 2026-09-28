@@ -65,6 +65,8 @@ bool FArchiveReader::Open(const FString& Filename)
 		return false;
 	}
 
+	m_Filename = Filename;
+
 	return true;
 }
 
@@ -80,6 +82,8 @@ void FArchiveReader::Close()
 		delete (mz_zip_archive*)m_pArchive;
 		m_pArchive = nullptr;
 	}
+
+	m_Filename.Clear();
 }
 
 // ----------------------------------------------------------------
@@ -194,8 +198,12 @@ FUniquePtr<FReader> FArchiveReader::OpenFile(const FString& CompoundPath)
 	const FString ArchivePath = CompoundPath.GetSubstring(0, Position + 4);
 	const FString InternalPath = CompoundPath.GetSubstring(Position + 5);
 
-	if (!Open(ArchivePath))
-		return nullptr;
+	// Reopening parses the whole central directory, which is slow for large archives
+	if (m_pArchive == nullptr || ArchivePath != m_Filename)
+	{
+		if (!Open(ArchivePath))
+			return nullptr;
+	}
 
 	return GetFile(InternalPath);
 }
