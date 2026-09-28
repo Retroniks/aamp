@@ -6,23 +6,14 @@
 
 #include <cstdio>
 #include <framework/base/log/threadlogger.h>
-#include <framework/base/time/timer.h>
 #include <framework/base/system/system.h>
-#include <framework/base/io/filestream.h>
-#include <framework/base/io/streamutil.h>
-#include <framework/base/container/path.h>
-#include <framework/base/container/uniquearray.h>
-#include <framework/base/concurrency/thread.h>
-#include <framework/base/text/commandline.h>
-#include <framework/consoleapp/consoleapplication.h>
 #include <framework/audio/base/audiodrv.h>
 #include <framework/audio/base/mixer/mixer.h>
 #include <framework/audio/dsp/dsp_limiter.h>
-#include <framework/audio/mod/mod_audioplayer.h>
 #include <framework/input/inputdrv.h>
 #include "../common/common.h"
-#include "../common/playlist.h"
 #include "../common/songreaderutil.h"
+#include "aamp.h"
 
 F_CLASS_LINK(FAudioDriver_MiniAudio);
 
@@ -75,59 +66,10 @@ static void TruncateFilename(FString& rFilename, int MaxLength)
 }
 
 // ----------------------------------------------------------------
-// Class:		AMoudlePlayerApp
-// Description:	N/A
-// ----------------------------------------------------------------
-class AMoudlePlayerApp : public FConsoleApplication
-{
-	F_CLASS_DECLARE(AMoudlePlayerApp, FConsoleApplication);
-
-public:
-	virtual int Initialize(int nArgs, const char** ppArgs) override;
-	virtual void Finalize() override;
-	virtual void OnInputEvent(const FInputState&, const FInputEvent&) override;
-	virtual void OnSystemMessage(const FSystemMessage&) override;
-
-	bool PlaySong();
-	bool PlayFirstSong();
-	bool PlayNextSong();
-
-	void PrintHeading(bool bEndScreen, bool bClearScreen);
-	void PrintPlaylist();
-	void PrintPlayback();
-
-	int RunRegressionTests();
-	int RunLoadTests();
-
-private:
-	static void RenderingThreadMain(FThread*, void*);
-
-	FCommandLine m_CommandLine;
-	FPath m_WorkingDirectory;
-	APlaylist m_Playlist;
-
-	FSharedPtr<FAudioDriver> m_AudioDriver;
-	FUniquePtr<FModuleAudioPlayer> m_Player;
-	FModuleVisFrame m_FrameVis;
-	FModuleSong m_Song;
-	FModuleInfo m_Info;
-	FString m_FindFilter;
-
-	FThread m_RenderingThread;
-	FMutex m_RenderingMutex;
-
-	int m_aLastPrintedPan[32] = {};
-	int m_aLastPrintedVolume[32] = {};
-
-	bool m_bRenderPlaybackFrame = false;
-	bool m_bFinding = false;
-};
-
-// ----------------------------------------------------------------
 // Function:	Initialize
 // Description:	N/A
 // ----------------------------------------------------------------
-int AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
+int AMoudlePlayerConsoleApp::Initialize(int nArgs, const char** ppArgs)
 {
 	if (const int ReturnCode = LSuperClass::Initialize(nArgs, ppArgs))
 		return ReturnCode;
@@ -251,7 +193,7 @@ int AMoudlePlayerApp::Initialize(int nArgs, const char** ppArgs)
 // Function:	Finalize
 // Description:	N/A
 // ----------------------------------------------------------------
-void AMoudlePlayerApp::Finalize()
+void AMoudlePlayerConsoleApp::Finalize()
 {
 	// Wait for rendering thread to exit
 	m_RenderingThread.Wait();
@@ -274,7 +216,7 @@ void AMoudlePlayerApp::Finalize()
 // Function:	HandleInputEvent
 // Description:	N/A
 // ----------------------------------------------------------------
-void AMoudlePlayerApp::OnInputEvent(const FInputState&, const FInputEvent& Event)
+void AMoudlePlayerConsoleApp::OnInputEvent(const FInputState&, const FInputEvent& Event)
 {
 	F_CRITICAL_SECTION_SCOPE(m_RenderingMutex);
 
@@ -425,7 +367,7 @@ void AMoudlePlayerApp::OnInputEvent(const FInputState&, const FInputEvent& Event
 // Function:	OnSystemMessage
 // Description:	N/A
 // ----------------------------------------------------------------
-void AMoudlePlayerApp::OnSystemMessage(const FSystemMessage& Msg)
+void AMoudlePlayerConsoleApp::OnSystemMessage(const FSystemMessage& Msg)
 {
 	LSuperClass::OnSystemMessage(Msg);
 
@@ -450,9 +392,9 @@ void AMoudlePlayerApp::OnSystemMessage(const FSystemMessage& Msg)
 // Function:	RenderingThreadMain
 // Description:	N/A
 // ----------------------------------------------------------------
-void AMoudlePlayerApp::RenderingThreadMain(FThread*, void* pData)
+void AMoudlePlayerConsoleApp::RenderingThreadMain(FThread*, void* pData)
 {
-	AMoudlePlayerApp* pModulePlayer = (AMoudlePlayerApp*)pData;
+	AMoudlePlayerConsoleApp* pModulePlayer = (AMoudlePlayerConsoleApp*)pData;
 
 	while (!pModulePlayer->IsTerminating())
 	{
@@ -479,7 +421,7 @@ void AMoudlePlayerApp::RenderingThreadMain(FThread*, void* pData)
 // Function:	PlaySong
 // Description:	N/A
 // ----------------------------------------------------------------
-bool AMoudlePlayerApp::PlaySong()
+bool AMoudlePlayerConsoleApp::PlaySong()
 {
 	FThreadLogger ThreadLogger(LogSuppressFlags);
 	FScopeLogger ScopeThreadLogger(&ThreadLogger);
@@ -535,7 +477,7 @@ bool AMoudlePlayerApp::PlaySong()
 // Function:	PlayFirstSong
 // Description:	N/A
 // ----------------------------------------------------------------
-bool AMoudlePlayerApp::PlayFirstSong()
+bool AMoudlePlayerConsoleApp::PlayFirstSong()
 {
 	F_CRITICAL_SECTION_SCOPE(m_RenderingMutex);
 
@@ -556,7 +498,7 @@ bool AMoudlePlayerApp::PlayFirstSong()
 // Function:	PlayNextSong
 // Description:	N/A
 // ----------------------------------------------------------------
-bool AMoudlePlayerApp::PlayNextSong()
+bool AMoudlePlayerConsoleApp::PlayNextSong()
 {
 	F_CRITICAL_SECTION_SCOPE(m_RenderingMutex);
 
@@ -573,7 +515,7 @@ bool AMoudlePlayerApp::PlayNextSong()
 // Function:	PrintHeading
 // Description:	N/A
 // ----------------------------------------------------------------
-void AMoudlePlayerApp::PrintHeading(bool bEndScreen, bool bClearScreen)
+void AMoudlePlayerConsoleApp::PrintHeading(bool bEndScreen, bool bClearScreen)
 {
 	F_CRITICAL_SECTION_SCOPE(m_RenderingMutex);
 
@@ -602,7 +544,7 @@ void AMoudlePlayerApp::PrintHeading(bool bEndScreen, bool bClearScreen)
 // Function:	PrintPlaylist
 // Description:	N/A
 // ----------------------------------------------------------------
-void AMoudlePlayerApp::PrintPlaylist()
+void AMoudlePlayerConsoleApp::PrintPlaylist()
 {
 	F_CRITICAL_SECTION_SCOPE(m_RenderingMutex);
 
@@ -707,7 +649,7 @@ static void CalcQuantizedFloat(float32 Input, int nSteps, int nFractionSteps, in
 // Function:	PrintPlayback
 // Description:	N/A
 // ----------------------------------------------------------------
-void AMoudlePlayerApp::PrintPlayback()
+void AMoudlePlayerConsoleApp::PrintPlayback()
 {
 	F_CRITICAL_SECTION_SCOPE(m_RenderingMutex);
 
@@ -888,270 +830,6 @@ void AMoudlePlayerApp::PrintPlayback()
 }
 
 // ----------------------------------------------------------------
-// Function:	RunRegressionTests
-// Description:	N/A
-// ----------------------------------------------------------------
-int AMoudlePlayerApp::RunRegressionTests()
-{
-	struct LTestChannel
-	{
-		LTestChannel() : m_bPlaying(false), m_bCanResume(false), m_Rate(-1), m_VolumeL(-1), m_VolumeR(-1), m_iInstrument(-1), m_iSample(-1), m_Tick(-1) { }
-
-		bool m_bPlaying;
-		bool m_bCanResume;
-		int m_Rate;
-		int m_VolumeL;
-		int m_VolumeR;
-		int m_iInstrument;
-		int m_iSample;
-		int m_Tick;
-	};
-
-	FModuleInfo Info;
-	FModuleFrame Frame;
-	FModuleReplayer Replayer;
-	FModulePreferences Preferences;
-	FArray<LTestChannel> Channels;
-	FString Log;
-	int nFailed = 0;
-
-	for (int i = 0; i < m_Playlist.GetNum(); i++)
-	{
-		const FPath& Filename = m_Playlist.GetSong(i);
-		FString LogFilename = Filename;
-		LogFilename += ".log";
-
-		SetCursorColor(FAnsiColor::DWHITE);
-		FLog::Print("[");
-
-		bool bSongLoaded;
-		FModuleSong Song;
-		FThreadLogger LoadLog(FThreadLogger::SUPRESS_INFO | FThreadLogger::SUPRESS_WARNING | FThreadLogger::SUPRESS_ERROR);
-		{
-			FScopeLogger ScopeLogger(&LoadLog);
-			FBlockFileReader File(Filename);
-			bSongLoaded = Song.Load(File, Preferences, &Info);
-		}
-
-		if (bSongLoaded)
-		{
-			Channels.Clear();
-			Channels.SetNum(Song.GetNumChannels());
-
-			Log.Clear();
-			Replayer.SetLoopMode(FModuleLoopMode::NEVER);
-			Replayer.Load(&Song);
-
-			const FModuleState& State = Frame.m_State;
-
-			while (Replayer.RenderFrame(Frame))
-			{
-				for (const FModuleEvent& Event : Frame.m_Events)
-				{
-					switch (Event.m_Type)
-					{
-					case FModuleEvent::SAMPLE:
-						Channels[Event.m_iChannel].m_iInstrument = Event.m_Parameter0;
-						Channels[Event.m_iChannel].m_iSample = Event.m_Parameter1;
-						break;
-					case FModuleEvent::START:
-						Channels[Event.m_iChannel].m_bPlaying = true;
-						Channels[Event.m_iChannel].m_bCanResume = false;
-						Channels[Event.m_iChannel].m_Tick = Event.m_Parameter0;
-						break;
-					case FModuleEvent::STOP:
-						Channels[Event.m_iChannel].m_bPlaying = false;
-						Channels[Event.m_iChannel].m_bCanResume = true;
-						break;
-					case FModuleEvent::RESUME:
-						if (Channels[Event.m_iChannel].m_bCanResume)
-						{
-							Channels[Event.m_iChannel].m_bPlaying = true;
-							Channels[Event.m_iChannel].m_bCanResume = false;
-						}
-						break;
-					case FModuleEvent::RATE:
-						Channels[Event.m_iChannel].m_Rate = Event.m_Parameter0;
-						break;
-					case FModuleEvent::VOLUME:
-						Channels[Event.m_iChannel].m_VolumeL = Event.m_Parameter0 >> 5;
-						Channels[Event.m_iChannel].m_VolumeR = Event.m_Parameter1 >> 5;
-						break;
-					default:
-						F_BREAKPOINT;
-					}
-				}
-
-				Log += FStringFormat("ROW:%.2X ORD:%.2X PAT:%.2X SPD:%.2i BPM:%.3i", State.GetLastRow(), State.GetOrder(), State.GetPattern(), State.GetSpeed(), State.GetTempo());
-
-				for (int iChannel = 0; iChannel < Channels.GetNum(); iChannel++)
-				{
-					LTestChannel& rChannel = Channels[iChannel];
-
-					if (rChannel.m_bPlaying)
-					{
-						Log += FStringFormat(" | CH:%.2i I:%i S:%i VL:%.2X VR:%.2X R:%i T:%i",
-							iChannel,
-							rChannel.m_iInstrument,
-							rChannel.m_iSample,
-							rChannel.m_VolumeL,
-							rChannel.m_VolumeR,
-							rChannel.m_Rate,
-							rChannel.m_Tick
-						);
-
-						++rChannel.m_Tick;
-					}
-				}
-
-				Log += '\n';
-			}
-		}
-		else
-			Log = LoadLog.GetLog();
-
-		if (!FFileSystem::FileExists(LogFilename) || FFileSystem::GetFileTime(Filename, FFileSystem::LTime::MODIFIED) > FFileSystem::GetFileTime(LogFilename, FFileSystem::LTime::MODIFIED))
-		{
-			// Generate new log file
-			FBlockFileWriter LogFile(LogFilename);
-			LogFile.Write(Log.GetPtr(), Log.GetLength());
-
-			SetCursorColor(FAnsiColor::YELLOW);
-			FLog::Print("NEW ");
-		}
-		else
-		{
-			// Compare against old log file
-			FString OldLog;
-			{
-				FFileReader LogFile(LogFilename);
-				FStreamUtil::ReadStream(LogFile, OldLog);
-			}
-
-			const FString FailLogFilename = LogFilename + ".fail";
-
-			if (Log == OldLog)
-			{
-				FFileSystem::DeleteFile(FailLogFilename);
-
-				SetCursorColor(FAnsiColor::GREEN);
-				FLog::Print("PASS");
-			}
-			else
-			{
-				FBlockFileWriter LogFile(FailLogFilename);
-				LogFile.Write(Log.GetPtr(), Log.GetLength());
-
-				SetCursorColor(FAnsiColor::RED);
-				FLog::Print("FAIL");
-				nFailed++;
-			}
-		}
-
-		SetCursorColor(FAnsiColor::DWHITE);
-		FLog::Print("] %s (%s)\n", Filename.GetFilename().GetPtr(), Info.m_Name.GetPtr());
-
-		if (FSystem::IsBreakRequested())
-		{
-			FLog::Print("Interrupted\n");
-			return 1;
-		}
-	}
-
-	if (nFailed > 0)
-	{
-		FLog::Print("\n%i tests failed!\n", nFailed);
-
-		if (FPlatform::IsDebuggerPresent())
-			F_BREAKPOINT;
-	}
-
-	return nFailed == 0 ? 0 : 1;
-}
-
-// ----------------------------------------------------------------
-// Function:	RunLoadTests
-// Description:	N/A
-// ----------------------------------------------------------------
-int AMoudlePlayerApp::RunLoadTests()
-{
-	FBlockFileWriter LogFile("load_test.log");
-	FScopeLogTimer Timer(nullptr, "Finished in %s\n");
-
-	FModuleInfo Info;
-	FModuleSong Song;
-	FModulePreferences Preferences;
-
-	int nFailed = 0;
-	int LastProgress = -1;
-
-	for (int iSong = 0; iSong < m_Playlist.GetNum(); iSong++)
-	{
-		const FPath& Filename = m_Playlist.GetSong(iSong);
-
-		bool bSongLoaded;
-		FThreadLogger LoadLog(FThreadLogger::SUPRESS_INFO | FThreadLogger::SUPRESS_WARNING | FThreadLogger::SUPRESS_ERROR);
-		{
-			FScopeLogger ScopeLogger(&LoadLog);
-			FBlockFileReader File(Filename);
-			bSongLoaded = Song.Load(File, Preferences, &Info);
-		}
-
-		if (bSongLoaded)
-		{
-			// Dig out used effects
-			FUniqueArray<uint8> UsedEffects;
-			const int nPatterns = Song.GetNumPatterns();
-			for (int iPattern = 0; iPattern < nPatterns; iPattern++)
-			{
-				const FModulePattern& Pattern = Song.GetPattern(iPattern);
-				for (const FModuleNote& Note : Pattern.GetNotes())
-				{
-					if (Note.m_Effect)
-						UsedEffects.Insert(Note.m_Effect);
-				}
-			}
-
-			// Convert used effects to string
-			FString UsedEffectsString;
-			for (const uint8& Effect : UsedEffects)
-				UsedEffectsString += FStringFormat("%X ", Effect);
-
-			FStreamUtil::WriteLine(LogFile, FStringFormat("[LOAD OK] %s (Tracker: %s) (Effects: %s)", Filename.GetPtr(), Info.m_TrackerName.GetPtr(), UsedEffectsString.GetPtr()));
-		}
-		else
-		{
-			nFailed++;
-			FStreamUtil::WriteLine(LogFile, FStringFormat("[LOAD FAILED] %s", Filename.GetPtr()));
-		}
-
-		// Print load warnings
-		FStreamUtil::WriteLine(LogFile, LoadLog.GetLog());
-
-		// Print progress
-		if (m_Playlist.GetNum() > 1)
-		{
-			const int Progress = 100 * iSong / (m_Playlist.GetNum() - 1);
-			if (Progress != LastProgress)
-			{
-				printf("\rRunning load test: %i%%", Progress);
-				LastProgress = Progress;
-			}
-		}
-
-		if (FSystem::IsBreakRequested())
-		{
-			FLog::Print("Interrupted\n");
-			return 1;
-		}
-	}
-
-	printf("\n%d modules failed to load\n", nFailed);
-
-	return nFailed == 0 ? 0 : 1;
-}
-
-// ----------------------------------------------------------------
 // Function:	FMain
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -1160,6 +838,6 @@ int FMain(int nArgs, const char** ppArgs)
 	if (!AMountSave())
 		return 1;
 
-	static AMoudlePlayerApp ModulePlayer;
+	static AMoudlePlayerConsoleApp ModulePlayer;
 	return ModulePlayer.Main(nArgs, ppArgs);
 }
