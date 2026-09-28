@@ -469,7 +469,7 @@ bool AMoudlePlayerConsoleApp::PlaySong()
 
 	// Try load
 	FModulePreferences Preferences;
-	if (m_Song.Load(Reader, Preferences, &m_Info))
+	if (Reader != nullptr && m_Song.Load(*Reader, Preferences, &m_Info))
 	{
 		m_Playlist.SetSelected(iPlayingOrder);
 
