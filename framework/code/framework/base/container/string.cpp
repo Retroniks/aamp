@@ -510,21 +510,27 @@ bool FString::Replace(const FString& Replace, const FString& With)
 {
 	F_ASSERT(Replace.IsNonEmpty());
 
-	bool bReplaced = false;
-	int Position = 0;
+	int Position = Find(Replace);
+	if (Position == F_STRING_INVALID_POSITION)
+		return false;
 
-	while ((Position = Find(Replace, Position)) != F_STRING_INVALID_POSITION)
+	LArray Result;
+	Result.Reserve(m_Array.GetNum());
+	int iCopy = 0;
+
+	do
 	{
-		for (int i = 0; i < Replace.GetLength(); i++)
-			m_Array.RemoveAt(Position);
-
-		for (int i = 0; i < With.GetLength(); i++)
-			m_Array.InsertAt(Position++, With[i]);
-
-		bReplaced = true;
+		Result.Append(GetPtr() + iCopy, uint(Position - iCopy));
+		Result.Append(With.GetPtr(), uint(With.GetLength()));
+		iCopy = Position + Replace.GetLength();
 	}
+	while ((Position = Find(Replace, iCopy)) != F_STRING_INVALID_POSITION);
 
-	return bReplaced;
+	// Copy the remainder including the null terminator
+	Result.Append(GetPtr() + iCopy, uint(m_Array.GetNum() - iCopy));
+	m_Array = FMove(Result);
+
+	return true;
 }
 
 // ----------------------------------------------------------------

@@ -430,6 +430,32 @@ static int FUnitTest_FString()
 		Str.Replace(FString("Hello"), FString("Goodbye"));
 		if (Str != "Goodbye World Goodbye")
 			return __LINE__;
+
+		Str = "Hello";
+		if (Str.Replace(FString("World"), FString("Goodbye")))
+			return __LINE__;
+		if (Str != "Hello")
+			return __LINE__;
+
+		Str = "aaXaa";
+		if (!Str.Replace(FString("a"), FString("")))
+			return __LINE__;
+		if (Str != "X" || Str.GetLength() != 1)
+			return __LINE__;
+
+		// Replacement containing the searched string is not replaced again
+		Str = "\n\nA\n";
+		Str.Replace(FString("\n"), FString("\n  "));
+		if (Str != "\n  \n  A\n  ")
+			return __LINE__;
+
+		// Grow past the inplace capacity
+		Str.Clear();
+		for (int i = 0; i < 1000; i++)
+			Str += "ab";
+		Str.Replace(FString("b"), FString("xyz"));
+		if (Str.GetLength() != 4000 || !Str.BeginsWith(FString("axyzaxyz"), true) || !Str.EndsWith(FString("axyz"), true))
+			return __LINE__;
 	}
 
 	// Test substring operations
