@@ -33,16 +33,22 @@ static bool MOD_Identify(const char aSignature[4], int& rnSamples, int& rnChanne
 	/*
 	"M.K."  Protracker v1.x 4 channel
 	"M!K!"  Protracker v2.x (if >64 patterns) 4 channel
-	"FLT4"  Startracker 4 channel
-	"FLT8"  Startracker 8 channel
-	"4CHN"  Fasttracker 4 channel
-	"6CHN"  Fasttracker 6 channel
-	"8CHN"  Fasttracker 8 channel
-	"CD81"  Atari Oktalyzer 8 channel
+	"PATT"  Protracker v3.6 4 channel
+	"N.T."	NoiseTracker 1.0 4 channel
+	"M&K!"  His Master's NoiseTracker 4 channel
+	"FEST"  His Master's NoiseTracker 4 channel
+	"FLT4"  Startrekker 4 channel
+	"EXO4"  Startrekker 4 channel
+	"FLT8"  Startrekker 8 channel (not supported)
+	"EXO8"  Startrekker 8 channel (not supported)
+	"xCHN"  Fasttracker 1-9 channel
+	"xxCH"  Fasttracker 10-32 channel
+	"xxCN"  Taketracker 10-32 channel
+	"TDZx"  Taketracker 1-3 channel
+	"CD61"  Atari Octalyser 6 channel
+	"CD81"  Atari Octalyser 8 channel
 	"OKTA"  Atari Oktalyzer 8 channel
-	"16CN"  Taketracker 16 channel
-	"32CN"  Taketracker 32 channel
-	"N.T."	NoiseTracker 1.0
+	"OCTA"  Atari Octalyser 8 channel
 	"    "  The Ultimate SoundTracker 15 instrument 4 channel
 	*/
 
@@ -50,54 +56,60 @@ static bool MOD_Identify(const char aSignature[4], int& rnSamples, int& rnChanne
 
 	if (!FStringTools::Compare(aSignature, "M.K.", 4) ||
 		!FStringTools::Compare(aSignature, "M!K!", 4) ||
+		!FStringTools::Compare(aSignature, "PATT", 4) ||
 		!FStringTools::Compare(aSignature, "N.T.", 4) ||
-		!FStringTools::Compare(aSignature, "FLT4", 4))
+		!FStringTools::Compare(aSignature, "M&K!", 4) ||
+		!FStringTools::Compare(aSignature, "FEST", 4) ||
+		!FStringTools::Compare(aSignature, "FLT4", 4) ||
+		!FStringTools::Compare(aSignature, "EXO4", 4))
 	{
 		// 4 channels, 31 instruments
 		rnSamples = 31;
 		rnChannels = 4;
 	}
-	else if (!FStringTools::Compare(aSignature, "2CHN", 4))
+	else if (aSignature[0] >= '1' && aSignature[0] <= '9' && !FStringTools::Compare(aSignature + 1, "CHN", 3))
 	{
-		// 2 channels, 31 instruments
+		// 1CHN - 9CHN, 31 instruments
 		rnSamples = 31;
-		rnChannels = 2;
+		rnChannels = aSignature[0] - '0';
 		rTrackerEmulation = FModuleSong::TRACKER_FT2;
 	}
-	else if(!FStringTools::Compare(aSignature, "4CHN", 4))
+	else if (!FStringTools::Compare(aSignature, "TDZ", 3) && aSignature[3] >= '1' && aSignature[3] <= '3')
 	{
-		// 4 channels, 31 instruments
+		// TDZ1 - TDZ3, 31 instruments
 		rnSamples = 31;
-		rnChannels = 4;
+		rnChannels = aSignature[3] - '0';
 		rTrackerEmulation = FModuleSong::TRACKER_FT2;
 	}
-	else if(!FStringTools::Compare(aSignature, "6CHN", 4))
+	else if (!FStringTools::Compare(aSignature, "CD61", 4))
 	{
-		// 4 channels, 31 instruments
+		// 6 channels, 31 instruments
 		rnSamples = 31;
 		rnChannels = 6;
-		rTrackerEmulation = FModuleSong::TRACKER_FT2;
 	}
-	else if(!FStringTools::Compare(aSignature, "8CHN", 4))
-	{
-		// 8 channels, 31 instruments
-		rnSamples = 31;
-		rnChannels = 8;
-		rTrackerEmulation = FModuleSong::TRACKER_FT2;
-	}
-	else if(!FStringTools::Compare(aSignature, "CD81", 4))
+	else if (!FStringTools::Compare(aSignature, "CD81", 4) ||
+		!FStringTools::Compare(aSignature, "OKTA", 4) ||
+		!FStringTools::Compare(aSignature, "OCTA", 4))
 	{
 		// 8 channels, 31 instruments
 		rnSamples = 31;
 		rnChannels = 8;
 	}
-	else if(!FStringTools::Compare(aSignature + 2, "CH", 2))
+	else if (!FStringTools::Compare(aSignature, "FLT8", 4) || !FStringTools::Compare(aSignature, "EXO8", 4))
 	{
-		// 10CH - 32CH, 31 instruments
+		FLog::Error("MOD: Startrekker 8 channel modules are not supported");
+		return false;
+	}
+	else if (!FStringTools::Compare(aSignature + 2, "CH", 2) || !FStringTools::Compare(aSignature + 2, "CN", 2))
+	{
+		// 10CH - 32CH and 10CN - 32CN, 31 instruments
 		const int nSignChannels = FString(aSignature, 2).ParseInt32();
 
 		if (nSignChannels < 10 || nSignChannels > 32)
+		{
+			FLog::Error("MOD: Could not identify module");
 			return false;
+		}
 
 		rnSamples = 31;
 		rnChannels = nSignChannels;
@@ -251,10 +263,7 @@ bool FModuleSong::LoadMOD(FReader& rStream, const FModulePreferences& Preference
 	F_MOD_HANDLE_IO(rStream.ReadNE(aSignature));
 
 	if (!MOD_Identify(aSignature, nSamples, nChannels, TrackerEmulation))
-	{
-		FLog::Error("MOD: Could not identify module");
 		return false;
-	}
 
 	// Read song name
 	char aSongName[20];
