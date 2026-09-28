@@ -331,7 +331,7 @@ bool AMainFrame::OnKeyboardScanCode(const FInputState& State, const FInputEvent&
 // Function:	Initialize
 // Description:	N/A
 // ----------------------------------------------------------------
-void AMainFrame::Initialize(AModulePlayerGUIApp* pApp)
+void AMainFrame::Initialize(AModulePlayerGuiApp* pApp)
 {
 	m_pApp = pApp;
 }

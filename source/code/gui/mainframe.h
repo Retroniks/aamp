@@ -25,7 +25,7 @@ class FModuleAudioPlayer;
 class FGpuContext;
 class AChannelView;
 class APlaylistSongWidget;
-class AModulePlayerGUIApp;
+class AModulePlayerGuiApp;
 
 // ----------------------------------------------------------------
 // Class:		AMainFrame
@@ -45,7 +45,7 @@ public:
 	virtual bool OnKeyboardScanCode(const FInputState&, const FInputEvent&, const FInputEventScanCode&) override;
 	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
 
-	void Initialize(AModulePlayerGUIApp* pApp);
+	void Initialize(AModulePlayerGuiApp* pApp);
 	void UpdateApp();
 
 	void OnInitializeAudio(FAudioDriver* pAudioDriver, FModuleAudioPlayer* pPlayer, FAudioDecoderVoice* pDecoderVoice, const FString& ApiName);
@@ -109,7 +109,7 @@ private:
 	bool Event_ChangePosition(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 
 private:
-	AModulePlayerGUIApp* m_pApp = nullptr;
+	AModulePlayerGuiApp* m_pApp = nullptr;
 	FWidgetEventHandler m_EventHandler;
 	FSharedPtr<AChannelView> m_ChannelView;
 	FSharedPtr<FSelectableWidgetGroup> m_PlaylistSelectionGroup;

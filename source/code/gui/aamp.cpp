@@ -98,7 +98,7 @@ static FString GetPipelineRecordFile(const FGpuContext* pGpuContext)
 // Function:	CollectCommandLineDefs
 // Description:	N/A
 // ----------------------------------------------------------------
-bool AModulePlayerGUIApp::CollectCommandLineDefs(FCommandLineDefCollector& rDefCollector) const
+bool AModulePlayerGuiApp::CollectCommandLineDefs(FCommandLineDefCollector& rDefCollector) const
 {
 	return LSuperClass::CollectCommandLineDefs(rDefCollector) &&
 		rDefCollector.AddSwitches(g_aSwitchDecls, F_ARRAY_LENGTH(g_aSwitchDecls));
@@ -108,7 +108,7 @@ bool AModulePlayerGUIApp::CollectCommandLineDefs(FCommandLineDefCollector& rDefC
 // Function:	Initialize
 // Description:	N/A
 // ----------------------------------------------------------------
-int AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Options)
+int AModulePlayerGuiApp::Initialize(int nArgs, const char** ppArgs, LOptions Options)
 {
 	// Allow mouse click events when focus clicking window
 	Options.m_InputInstallFlags |= F_INPUT_INSTALL_FLAG_FOCUS_CLICKTHROUGH;
@@ -295,7 +295,7 @@ int AModulePlayerGUIApp::Initialize(int nArgs, const char** ppArgs, LOptions Opt
 // Function:	Finalize
 // Description:	N/A
 // ----------------------------------------------------------------
-void AModulePlayerGUIApp::Finalize()
+void AModulePlayerGuiApp::Finalize()
 {
 	LSuperClass::Finalize();
 
@@ -349,7 +349,7 @@ void AModulePlayerGUIApp::Finalize()
 // Function:	Update
 // Description:	N/A
 // ----------------------------------------------------------------
-void AModulePlayerGUIApp::Update(const FStepInfo& StepInfo)
+void AModulePlayerGuiApp::Update(const FStepInfo& StepInfo)
 {
 	LSuperClass::Update(StepInfo);
 
@@ -366,7 +366,7 @@ void AModulePlayerGUIApp::Update(const FStepInfo& StepInfo)
 // Function:	Render
 // Description:	N/A
 // ----------------------------------------------------------------
-void AModulePlayerGUIApp::Render(FWindow* pWindow, const FStepInfo& StepInfo)
+void AModulePlayerGuiApp::Render(FWindow* pWindow, const FStepInfo& StepInfo)
 {
 	FGpuContext* pGpuContext = pWindow->GetGpuContext();
 	const ivec2 DrawableSize = pWindow->GetDrawableSize();
@@ -436,7 +436,7 @@ void AModulePlayerGUIApp::Render(FWindow* pWindow, const FStepInfo& StepInfo)
 // Function:	WaitForPresent
 // Description:	N/A
 // ----------------------------------------------------------------
-void AModulePlayerGUIApp::WaitForPresent()
+void AModulePlayerGuiApp::WaitForPresent()
 {
 #if defined AAMP_USE_GPU_THREAD
 	m_GpuThread.Wait();
@@ -447,7 +447,7 @@ void AModulePlayerGUIApp::WaitForPresent()
 // Function:	OnInputEvent
 // Description:	N/A
 // ----------------------------------------------------------------
-void AModulePlayerGUIApp::OnInputEvent(const FInputState& InputState, const FInputEvent& InputEvent)
+void AModulePlayerGuiApp::OnInputEvent(const FInputState& InputState, const FInputEvent& InputEvent)
 {
 	m_UserInterface->HandleInputEvent(InputState, InputEvent);
 }
@@ -456,7 +456,7 @@ void AModulePlayerGUIApp::OnInputEvent(const FInputState& InputState, const FInp
 // Function:	OnWindowExposed
 // Description:	N/A
 // ----------------------------------------------------------------
-void AModulePlayerGUIApp::OnWindowExposed(FWindow*)
+void AModulePlayerGuiApp::OnWindowExposed(FWindow*)
 {
 }
 
@@ -464,7 +464,7 @@ void AModulePlayerGUIApp::OnWindowExposed(FWindow*)
 // Function:	OnWindowFocusChanged
 // Description:	N/A
 // ----------------------------------------------------------------
-void AModulePlayerGUIApp::OnWindowFocusChanged(FWindow* /*pWindow*/, bool /*bFocus*/)
+void AModulePlayerGuiApp::OnWindowFocusChanged(FWindow* /*pWindow*/, bool /*bFocus*/)
 {
 	FSharedPtr<FWidget> FocusedWidget = m_UserInterface->GetFocusedWidget();
 	if (FocusedWidget)
@@ -479,7 +479,7 @@ void AModulePlayerGUIApp::OnWindowFocusChanged(FWindow* /*pWindow*/, bool /*bFoc
 // Function:	OnDropFile
 // Description:	N/A
 // ----------------------------------------------------------------
-void AModulePlayerGUIApp::OnDropFile(FWindow*, const FPath& File)
+void AModulePlayerGuiApp::OnDropFile(FWindow*, const FPath& File)
 {
 	m_UserInterface->HandleSystemDropFile(File);
 }
@@ -488,7 +488,7 @@ void AModulePlayerGUIApp::OnDropFile(FWindow*, const FPath& File)
 // Function:	OnDropText
 // Description:	N/A
 // ----------------------------------------------------------------
-void AModulePlayerGUIApp::OnDropText(FWindow*, const FString& Text)
+void AModulePlayerGuiApp::OnDropText(FWindow*, const FString& Text)
 {
 	m_UserInterface->HandleSystemDropText(Text);
 }
@@ -497,7 +497,7 @@ void AModulePlayerGUIApp::OnDropText(FWindow*, const FString& Text)
 // Function:	SetVolume
 // Description:	N/A
 // ----------------------------------------------------------------
-void AModulePlayerGUIApp::SetVolume(float32 Volume)
+void AModulePlayerGuiApp::SetVolume(float32 Volume)
 {
 	m_Volume = FClamp01(Volume);
 
@@ -508,7 +508,7 @@ void AModulePlayerGUIApp::SetVolume(float32 Volume)
 // Function:	ApplyVolume
 // Description:	N/A
 // ----------------------------------------------------------------
-void AModulePlayerGUIApp::ApplyVolume()
+void AModulePlayerGuiApp::ApplyVolume()
 {
 	if (m_AudioDriver && m_Player && m_DecoderVoiceGroup)
 	{
@@ -522,7 +522,7 @@ void AModulePlayerGUIApp::ApplyVolume()
 // Function:	ApplyInterpolation
 // Description:	N/A
 // ----------------------------------------------------------------
-void AModulePlayerGUIApp::ApplyInterpolation()
+void AModulePlayerGuiApp::ApplyInterpolation()
 {
 	// Currently interpolation can only be set after playback is started
 	if (m_Player && m_Player->IsPlaying())
@@ -549,7 +549,7 @@ void AModulePlayerGUIApp::ApplyInterpolation()
 // Function:	ApplyFrameRateLimiter
 // Description:	N/A
 // ----------------------------------------------------------------
-void AModulePlayerGUIApp::ApplyFrameRateLimiter()
+void AModulePlayerGuiApp::ApplyFrameRateLimiter()
 {
 	float32 DisplayRefreshRate = 60.0f;
 	for (int i = 0; i < GetDisplayCount(); i++)
@@ -566,7 +566,7 @@ void AModulePlayerGUIApp::ApplyFrameRateLimiter()
 // Function:	SetPreferences
 // Description:	N/A
 // ----------------------------------------------------------------
-void AModulePlayerGUIApp::SetPreferences(const FPropertyMapStringKey& Preferences)
+void AModulePlayerGuiApp::SetPreferences(const FPropertyMapStringKey& Preferences)
 {
 	m_Preferences = Preferences;
 
@@ -578,7 +578,7 @@ void AModulePlayerGUIApp::SetPreferences(const FPropertyMapStringKey& Preference
 // Function:	ReadPreferencesFile
 // Description:	N/A
 // ----------------------------------------------------------------
-bool AModulePlayerGUIApp::ReadPreferencesFile()
+bool AModulePlayerGuiApp::ReadPreferencesFile()
 {
 	// Read template
 	if (!LoadPropertyMap("preferences_template.upf", m_PreferencesTemplate))
@@ -595,7 +595,7 @@ bool AModulePlayerGUIApp::ReadPreferencesFile()
 // Function:	LoadPreferences
 // Description:	N/A
 // ----------------------------------------------------------------
-bool AModulePlayerGUIApp::LoadPreferences()
+bool AModulePlayerGuiApp::LoadPreferences()
 {
 	// Generate default preferences
 	FSharedPtr<FPropertyGrid> PreferencesWidget = FWidget::New<FPropertyGrid>(m_UserInterface.GetPtr());
@@ -626,7 +626,7 @@ bool AModulePlayerGUIApp::LoadPreferences()
 // Function:	VerifyPreferences
 // Description:	N/A
 // ----------------------------------------------------------------
-bool AModulePlayerGUIApp::VerifyPreferences()
+bool AModulePlayerGuiApp::VerifyPreferences()
 {
 	// Check version
 	if (m_DefaultPreferences.ReturnPropertyValue<int>("VERSION") != m_Preferences.ReturnPropertyValue<int>("VERSION"))
@@ -655,7 +655,7 @@ bool AModulePlayerGUIApp::VerifyPreferences()
 // Function:	SavePreferences
 // Description:	N/A
 // ----------------------------------------------------------------
-void AModulePlayerGUIApp::SavePreferences()
+void AModulePlayerGuiApp::SavePreferences()
 {
 	if (!FVirtualFileSystem::FileExists(AAMP_PREFERENCES_FILE))
 		m_MainFrame->InvokeEvent("MainFrame:OnPreferencesCreated");
@@ -667,7 +667,7 @@ void AModulePlayerGUIApp::SavePreferences()
 // Function:	ApplyPreferences
 // Description:	N/A
 // ----------------------------------------------------------------
-void AModulePlayerGUIApp::ApplyPreferences()
+void AModulePlayerGuiApp::ApplyPreferences()
 {
 	// Audio changes
 	if (!ApplyAudioDriverChanges())
@@ -723,7 +723,7 @@ void AModulePlayerGUIApp::ApplyPreferences()
 // Function:	RestorePreferences
 // Description:	N/A
 // ----------------------------------------------------------------
-void AModulePlayerGUIApp::RestorePreferences()
+void AModulePlayerGuiApp::RestorePreferences()
 {
 	m_Preferences = m_DefaultPreferences;
 }
@@ -732,7 +732,7 @@ void AModulePlayerGUIApp::RestorePreferences()
 // Function:	PopulateAudioAPIList
 // Description:	N/A
 // ----------------------------------------------------------------
-void AModulePlayerGUIApp::PopulateAudioAPIList(FArray<FString>& APIList) const
+void AModulePlayerGuiApp::PopulateAudioAPIList(FArray<FString>& APIList) const
 {
 	if (m_AudioDriver)
 	{
@@ -753,7 +753,7 @@ void AModulePlayerGUIApp::PopulateAudioAPIList(FArray<FString>& APIList) const
 // Function:	ApplyAudioDriverChanges
 // Description:	N/A
 // ----------------------------------------------------------------
-bool AModulePlayerGUIApp::ApplyAudioDriverChanges()
+bool AModulePlayerGuiApp::ApplyAudioDriverChanges()
 {
 	const int aSampleRates[] = { F_AUDIO_DEFAULT_RATE, 44100, 48000, 96000, 192000 };
 
@@ -844,7 +844,7 @@ bool AModulePlayerGUIApp::ApplyAudioDriverChanges()
 // Function:	UpdateAutoVolume
 // Description:	N/A
 // ----------------------------------------------------------------
-void AModulePlayerGUIApp::UpdateAutoVolume(const FStepInfo& StepInfo)
+void AModulePlayerGuiApp::UpdateAutoVolume(const FStepInfo& StepInfo)
 {
 	static const float32 Threshold = FAudioUtil::ConvertdB2Linear(-0.01f);
 	const float32 LimiterGainReduction = m_LimiterDSP->GetGainReduction();
@@ -875,7 +875,7 @@ void AModulePlayerGUIApp::UpdateAutoVolume(const FStepInfo& StepInfo)
 // Function:	ReplayPipelinesAndStartRecord
 // Description:	N/A
 // ----------------------------------------------------------------
-void AModulePlayerGUIApp::ReplayPipelinesAndStartRecord()
+void AModulePlayerGuiApp::ReplayPipelinesAndStartRecord()
 {
 	FGpuContext* pGpuContext = m_MainWindow->GetGpuContext();
 	const FString Filename = GetPipelineRecordFile(pGpuContext);
@@ -900,7 +900,7 @@ void AModulePlayerGUIApp::ReplayPipelinesAndStartRecord()
 // Function:	StopAndSavePipelineRecord
 // Description:	N/A
 // ----------------------------------------------------------------
-void AModulePlayerGUIApp::StopAndSavePipelineRecord()
+void AModulePlayerGuiApp::StopAndSavePipelineRecord()
 {
 	if (!m_bRecordPipelines)
 		return;
@@ -931,7 +931,7 @@ void AModulePlayerGUIApp::StopAndSavePipelineRecord()
 // Function:	LoadStyleSheet
 // Description:	Style sheet loader invoked by FUserInterface, initially and whenever the display scale changes
 // ----------------------------------------------------------------
-FStyleSheet* AModulePlayerGUIApp::LoadStyleSheet(float32 DisplayScale)
+FStyleSheet* AModulePlayerGuiApp::LoadStyleSheet(float32 DisplayScale)
 {
 	FStyleSheet::LBitmapLoader BitmapLoader = FDelegateFactory::Create<&LThisClass::LoadBitmap>(this);
 	FStyleSheet::LTypeFaceLoader TypeFaceLoader = FDelegateFactory::Create<&LThisClass::LoadTypeFace>(this);
@@ -952,7 +952,7 @@ FStyleSheet* AModulePlayerGUIApp::LoadStyleSheet(float32 DisplayScale)
 // Function:	LoadLayouts
 // Description:	N/A
 // ----------------------------------------------------------------
-void AModulePlayerGUIApp::LoadLayouts()
+void AModulePlayerGuiApp::LoadLayouts()
 {
 	const auto Files = FVirtualFileSystem::CollectFiles("layout/persistent/*.ui");
 	for (const auto& File : Files)
@@ -963,7 +963,7 @@ void AModulePlayerGUIApp::LoadLayouts()
 // Function:	LoadBitmap
 // Description:	N/A
 // ----------------------------------------------------------------
-bool AModulePlayerGUIApp::LoadBitmap(const FString& Filename, FBitmap& rBitmap)
+bool AModulePlayerGuiApp::LoadBitmap(const FString& Filename, FBitmap& rBitmap)
 {
 	FUniquePtr<FReader> Reader = FVirtualFileSystem::OpenRead(Filename);
 	if (Reader)
@@ -976,7 +976,7 @@ bool AModulePlayerGUIApp::LoadBitmap(const FString& Filename, FBitmap& rBitmap)
 // Function:	LoadTypeFace
 // Description:	N/A
 // ----------------------------------------------------------------
-FSharedPtr<const FTypeFace> AModulePlayerGUIApp::LoadTypeFace(const FString& Name)
+FSharedPtr<const FTypeFace> AModulePlayerGuiApp::LoadTypeFace(const FString& Name)
 {
 	FSharedPtr<FTypeFace> TypeFace = FClassFactory::Create<FTypeFace>();
 	FUniquePtr<FReader> Reader = FVirtualFileSystem::OpenRead(Name);
@@ -990,7 +990,7 @@ FSharedPtr<const FTypeFace> AModulePlayerGUIApp::LoadTypeFace(const FString& Nam
 // Function:	LoadPropertyMap
 // Description:	N/A
 // ----------------------------------------------------------------
-bool AModulePlayerGUIApp::LoadPropertyMap(const FString& Filename, FPropertyMapStringKey& rPropertyMap)
+bool AModulePlayerGuiApp::LoadPropertyMap(const FString& Filename, FPropertyMapStringKey& rPropertyMap)
 {
 	return FPropertyUtil::ParseText(Filename, rPropertyMap);
 }
@@ -999,7 +999,7 @@ bool AModulePlayerGUIApp::LoadPropertyMap(const FString& Filename, FPropertyMapS
 // Function:	LoadUserLayout
 // Description:	N/A
 // ----------------------------------------------------------------
-void AModulePlayerGUIApp::LoadUserLayout()
+void AModulePlayerGuiApp::LoadUserLayout()
 {
 	FPropertyMapStringKey UISettings;
 	FPropertyUtil::ParseText(AAMP_UI_SETTINGS_FILE, UISettings);
@@ -1010,7 +1010,7 @@ void AModulePlayerGUIApp::LoadUserLayout()
 // Function:	SaveUserLayout
 // Description:	N/A
 // ----------------------------------------------------------------
-void AModulePlayerGUIApp::SaveUserLayout()
+void AModulePlayerGuiApp::SaveUserLayout()
 {
 	FPropertyMapStringKey UISettings;
 	m_UserInterface->CollectUserSettings(UISettings);
@@ -1021,9 +1021,9 @@ void AModulePlayerGUIApp::SaveUserLayout()
 // Function:	GetInstance
 // Description:	N/A
 // ----------------------------------------------------------------
-AModulePlayerGUIApp& AModulePlayerGUIApp::GetInstance()
+AModulePlayerGuiApp& AModulePlayerGuiApp::GetInstance()
 {
-	static AModulePlayerGUIApp App;
+	static AModulePlayerGuiApp App;
 	return App;
 }
 
@@ -1036,5 +1036,5 @@ int FMain(int nArgs, const char** ppArgs)
 	if (!AMountSave())
 		return 1;
 
-	return AModulePlayerGUIApp::GetInstance().Main(nArgs, ppArgs);
+	return AModulePlayerGuiApp::GetInstance().Main(nArgs, ppArgs);
 }

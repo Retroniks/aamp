@@ -25,12 +25,12 @@
 #include "mainframe.h"
 
 // ----------------------------------------------------------------
-// Class:		AModulePlayerGUIApp
+// Class:		AModulePlayerGuiApp
 // Description:	N/A
 // ----------------------------------------------------------------
-class AModulePlayerGUIApp : public FApplication, public FWindowCallbacks
+class AModulePlayerGuiApp : public FApplication, public FWindowCallbacks
 {
-	F_CLASS_DECLARE(AModulePlayerGUIApp, FApplication);
+	F_CLASS_DECLARE(AModulePlayerGuiApp, FApplication);
 
 public:
 	virtual int Initialize(int nArgs, const char** ppArgs, LOptions) override;
@@ -66,7 +66,7 @@ public:
 	const FPropertyMapStringKey& GetPreferencesTemplate() const { return m_PreferencesTemplate; }
 	const FModulePreferences& GetModulePreferences() const { return m_ModulePreferences; }
 
-	static AModulePlayerGUIApp& GetInstance();
+	static AModulePlayerGuiApp& GetInstance();
 
 protected:
 	virtual bool CollectCommandLineDefs(FCommandLineDefCollector&) const override;
