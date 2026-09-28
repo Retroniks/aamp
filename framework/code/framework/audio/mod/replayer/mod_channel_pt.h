@@ -20,8 +20,9 @@ public:
 	enum
 	{
 		FLAG_NTSC_FREQUENCY					= F_BIT(0),
-		FLAG_AMIGA_LIMITS					= F_BIT(1),	// Portamento stops at the PT note range and Paula plays no higher than B-3
-		FLAG_PROTRACKER_SAMPLE_OFFSET		= F_BIT(2),	// 9xx adds to the sample start that every trigger uses and only an instrument number resets
+		FLAG_PORTA_LIMITS					= F_BIT(1),	// Portamento stops at the PT note range
+		FLAG_PAULA_LIMITS					= F_BIT(2),	// Paula plays no higher than B-3
+		FLAG_PROTRACKER_SAMPLE_OFFSET		= F_BIT(3),	// 9xx adds to the sample start that every trigger uses and only an instrument number resets
 
 		PERIOD_PORTA_MIN					= 113,	// B-3
 		PERIOD_PORTA_MAX					= 856,	// C-1
@@ -423,7 +424,7 @@ public:
 	int ComputeFinalPeriod() const
 	{
 		// Paula plays periods below 113 at 113, which cuts off vibrato and arpeggio above B-3 and a B-3 with positive finetune. A note above B-3 from another tracker plays on
-		if (m_pSong->HasFormatFlag(FLAG_AMIGA_LIMITS) && GetPeriod() >= FModuleUtil::ms_aaMODPeriodTable[GetFineTune()][NOTE_PT_MAX])
+		if (m_pSong->HasFormatFlag(FLAG_PAULA_LIMITS) && GetPeriod() >= FModuleUtil::ms_aaMODPeriodTable[GetFineTune()][NOTE_PT_MAX])
 			return FMax(GetPeriod() + GetPeriodAdd(), int(PERIOD_PORTA_MIN));
 
 		return FMax(1, GetPeriod() + GetPeriodAdd());
@@ -516,7 +517,7 @@ public:
 			return;
 
 		// PT stops at B-3 but a note above it from another tracker slides on
-		if (m_pSong->HasFormatFlag(FLAG_AMIGA_LIMITS) && GetPeriod() >= PERIOD_PORTA_MIN)
+		if (m_pSong->HasFormatFlag(FLAG_PORTA_LIMITS) && GetPeriod() >= PERIOD_PORTA_MIN)
 			SetPeriod(FMax(GetPeriod() - Speed, int(PERIOD_PORTA_MIN)));
 		else
 			LowerPeriod(Speed);
@@ -535,7 +536,7 @@ public:
 			return;
 
 		// PT stops at C-1 but a note below it from another tracker slides on
-		if (m_pSong->HasFormatFlag(FLAG_AMIGA_LIMITS) && GetPeriod() <= PERIOD_PORTA_MAX)
+		if (m_pSong->HasFormatFlag(FLAG_PORTA_LIMITS) && GetPeriod() <= PERIOD_PORTA_MAX)
 			SetPeriod(FMin(GetPeriod() + Speed, int(PERIOD_PORTA_MAX)));
 		else
 			RaisePeriod(Speed);
