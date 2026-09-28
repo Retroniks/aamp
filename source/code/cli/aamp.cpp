@@ -6,6 +6,7 @@
 
 #include <cstdio>
 #include <framework/base/log/threadlogger.h>
+#include <framework/base/log/filelogger.h>
 #include <framework/base/system/system.h>
 #include <framework/audio/base/audiodrv.h>
 #include <framework/audio/base/mixer/mixer.h>
@@ -34,6 +35,7 @@ enum
 	SWITCH_REGRESSION_TEST,
 	SWITCH_LOAD_TEST,
 	SWITCH_NO_COLORS,
+	SWITCH_LOG,
 };
 
 const FCommandLineSwitchDef g_aSwitchDecls[] =
@@ -47,6 +49,7 @@ const FCommandLineSwitchDef g_aSwitchDecls[] =
 	{ 0,	"regression-test",	"", FCommandLineSwitchDef::HIDDEN },
 	{ 0,	"load-test",		"", FCommandLineSwitchDef::HIDDEN },
 	{ 0,	"no-colors",		"Disable colored output", 0 },
+	{ 0,	"log",				"Write log output to file", FCommandLineSwitchDef::REQUIRE_VALUE },
 };
 
 inline void print(const char Char) { fputc(Char, stdout); }
@@ -63,6 +66,17 @@ static void TruncateFilename(FString& rFilename, int MaxLength)
 		rFilename = rFilename.GetSubstring(0, MaxLength - 2);
 		rFilename += "..";
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	~AMoudlePlayerConsoleApp
+// Description:	N/A
+// ----------------------------------------------------------------
+AMoudlePlayerConsoleApp::~AMoudlePlayerConsoleApp()
+{
+	// Finalize is not called when Initialize fails, which is how the tests exit
+	if (m_FileLogger != nullptr)
+		FLog::RemoveLogger(m_FileLogger.GetPtr());
 }
 
 // ----------------------------------------------------------------
@@ -103,6 +117,21 @@ int AMoudlePlayerConsoleApp::Initialize(int nArgs, const char** ppArgs)
 		m_CommandLine.PrintHelp();
 
 		return Terminate(0);
+	}
+
+	// Log to file, added before the suppressing logger so it gets the same output as the console
+	FString LogFilename;
+	if (m_CommandLine.GetSwitch(SWITCH_LOG, &LogFilename))
+	{
+		FUniquePtr<FFileLogger> FileLogger(new FFileLogger);
+		if (!FileLogger->Open(LogFilename))
+		{
+			FLog::Error("Failed to open log file '%s'", LogFilename.GetPtr());
+			return 1;
+		}
+
+		m_FileLogger = FMove(FileLogger);
+		FLog::AddLogger(m_FileLogger.GetPtr());
 	}
 
 	FThreadLogger LogSupress(LogSuppressFlags);

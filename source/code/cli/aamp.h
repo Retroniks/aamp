@@ -15,6 +15,7 @@
 #include "../common/playlist.h"
 
 class FAudioDriver;
+class FFileLogger;
 
 // ----------------------------------------------------------------
 // Class:		AMoudlePlayerConsoleApp
@@ -25,6 +26,9 @@ class AMoudlePlayerConsoleApp : public FConsoleApplication
 	F_CLASS_DECLARE(AMoudlePlayerConsoleApp, FConsoleApplication);
 
 public:
+	AMoudlePlayerConsoleApp() = default;
+	~AMoudlePlayerConsoleApp();
+
 	virtual int Initialize(int nArgs, const char** ppArgs) override;
 	virtual void Finalize() override;
 	virtual void OnInputEvent(const FInputState&, const FInputEvent&) override;
@@ -45,6 +49,7 @@ private:
 	static void RenderingThreadMain(FThread*, void*);
 
 	FCommandLine m_CommandLine;
+	FUniquePtr<FFileLogger> m_FileLogger;
 	FPath m_WorkingDirectory;
 	APlaylist m_Playlist;
 
