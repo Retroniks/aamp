@@ -4,6 +4,7 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/container/flatmap.h>
 #include <framework/base/io/stream.h>
 #include "mod_channel_ft2.h"
 #include "mod_channel_pt.h"
@@ -169,7 +170,7 @@ static bool MOD_LoadSample(FReader& rStream, FModuleInstrument& rInstrument, FMo
 // Function:	MOD_LoadPattern
 // Description:	N/A
 // ----------------------------------------------------------------
-static bool MOD_LoadPattern(FReader& rStream, FModulePattern& rPattern, int NumChannels, int PlaybackMode)
+static bool MOD_LoadPattern(FReader& rStream, FModulePattern& rPattern, int NumChannels, int PlaybackMode, FFlatMap<int, int>& rUnmatchedPeriods)
 {
 	const int PatternLength = 64;
 	const uint16 nNotes = uint16(PatternLength * NumChannels);
@@ -208,7 +209,7 @@ static bool MOD_LoadPattern(FReader& rStream, FModulePattern& rPattern, int NumC
 				}
 
 				if (NoteNumber == -1)
-					FLog::Warning("MOD: No matching note found for period '%d'", Period);
+					++rUnmatchedPeriods[Period];
 
 				Note.m_NoteNumber = NoteNumber;
 			}
@@ -306,10 +307,16 @@ bool FModuleSong::LoadMOD(FReader& rStream, const FModulePreferences& Preference
 		F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::CURRENT, 4));
 
 	// Load patterns
-	for (int i = 0; i < nPatterns; i++)
 	{
-		if (!MOD_LoadPattern(rStream, m_Patterns[i], nChannels, TrackerEmulation))
-			return false;
+		FFlatMap<int, int> UnmatchedPeriods;
+		for (int i = 0; i < nPatterns; i++)
+		{
+			if (!MOD_LoadPattern(rStream, m_Patterns[i], nChannels, TrackerEmulation, UnmatchedPeriods))
+				return false;
+		}
+
+		for (auto It = UnmatchedPeriods.GetIterator(); It.IsValid(); ++It)
+			FLog::Warning("MOD: No matching note found for period '%d' (%i times)", It.GetKey(), *It);
 	}
 
 	// Load sample data

@@ -5,6 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/cpu/numericlimits.h>
+#include <framework/base/container/flatmap.h>
 #include <framework/base/io/stream.h>
 #include <framework/base/io/memorystream.h>
 #include "mod_channel_ft2.h"
@@ -158,7 +159,7 @@ static void XM_LoadEnvelope(FModuleInstrument::LEnvelope& rEnvelope, const XM_En
 // Function:	XM_LoadPattern
 // Description:	N/A
 // ----------------------------------------------------------------
-static bool XM_LoadPattern(FReader& rStream, FModulePattern& rPattern, int nChannels, uint16 Version)
+static bool XM_LoadPattern(FReader& rStream, FModulePattern& rPattern, int nChannels, uint16 Version, FFlatMap<int, int>& rInvalidNotes)
 {
 	// Version 0x0102 stores the pattern length in one byte
 	const uint32 MinHeaderSize = Version == 0x0102 ? 8 : 9;
@@ -238,7 +239,7 @@ static bool XM_LoadPattern(FReader& rStream, FModulePattern& rPattern, int nChan
 			// Kill invalid note numbers
 			if (Note.m_NoteNumber < -1 || Note.m_NoteNumber > 96)
 			{
-				FLog::Warning("XM: Invalid note number %i", (uint8)Note.m_NoteNumber);
+				++rInvalidNotes[uint8(Note.m_NoteNumber)];
 				Note.m_NoteNumber = -1;
 			}
 
@@ -613,11 +614,15 @@ bool FModuleSong::LoadXM(FReader& rStream, const FModulePreferences&, FModuleInf
 	{
 		AllocatePatterns(FMax((int)Header.m_nPatterns, nUsedPatterns));
 
+		FFlatMap<int, int> InvalidNotes;
 		for (int i = 0; i < Header.m_nPatterns; i++)
 		{
-			if (!XM_LoadPattern(rStream, m_Patterns[i], Header.m_nChannels, Header.m_Version))
+			if (!XM_LoadPattern(rStream, m_Patterns[i], Header.m_nChannels, Header.m_Version, InvalidNotes))
 				return false;
 		}
+
+		for (auto It = InvalidNotes.GetIterator(); It.IsValid(); ++It)
+			FLog::Warning("XM: Invalid note number %i (%i times)", It.GetKey(), *It);
 
 		for (int i = Header.m_nPatterns; i < nUsedPatterns; i++)
 			m_Patterns[i].ConstructEmpty(64); // Empty pattern with default length

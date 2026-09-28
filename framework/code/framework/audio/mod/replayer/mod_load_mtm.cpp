@@ -6,6 +6,7 @@
 
 #include <framework/base/memory/memory.h>
 #include <framework/base/container/array.h>
+#include <framework/base/container/flatmap.h>
 #include <framework/base/io/stream.h>
 #include "mod.h"
 
@@ -122,7 +123,7 @@ static bool MTM_LoadSample(FReader& rStream, FModuleInstrument& rInstrument, boo
 // Function:	MTM_LoadPattern
 // Description:	N/A
 // ----------------------------------------------------------------
-static bool MTM_LoadPattern(FReader& rStream, FModulePattern& rPattern, const FFixedArray<MTM_Track>& Tracks, int nChannels)
+static bool MTM_LoadPattern(FReader& rStream, FModulePattern& rPattern, const FFixedArray<MTM_Track>& Tracks, int nChannels, FFlatMap<int, int>& rInvalidTracks)
 {
 	uint16 aTrackSeqData[32];
 	F_MOD_HANDLE_IO(rStream.ReadArrayLE(aTrackSeqData, 32));
@@ -137,7 +138,7 @@ static bool MTM_LoadPattern(FReader& rStream, FModulePattern& rPattern, const FF
 			const uint16 iTrack = aTrackSeqData[iChannel];
 			if (!Tracks.IsValidIndex(iTrack))
 			{
-				FLog::Warning("MTM: Track index out-of-range");
+				++rInvalidTracks[iTrack];
 				continue;
 			}
 
@@ -235,11 +236,15 @@ bool FModuleSong::LoadMTM(FReader& rStream, const FModulePreferences&, FModuleIn
 	{
 		AllocatePatterns(nPatterns);
 
+		FFlatMap<int, int> InvalidTracks;
 		for (int i = 0; i < nPatterns; i++)
 		{
-			if (!MTM_LoadPattern(rStream, m_Patterns[i], Tracks, Header.m_nChannels))
+			if (!MTM_LoadPattern(rStream, m_Patterns[i], Tracks, Header.m_nChannels, InvalidTracks))
 				return false;
 		}
+
+		for (auto It = InvalidTracks.GetIterator(); It.IsValid(); ++It)
+			FLog::Warning("MTM: Track index %i out-of-range (%i times)", It.GetKey(), *It);
 	}
 
 	// Read comment
