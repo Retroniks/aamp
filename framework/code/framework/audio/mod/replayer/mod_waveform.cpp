@@ -16,7 +16,10 @@ FModuleWaveform::FModuleWaveform()
 	, m_nSamples(0)
 	, m_LoopStart(0)
 	, m_LoopEnd(0)
+	, m_SustainLoopStart(0)
+	, m_SustainLoopEnd(0)
 	, m_LoopMode(LOOP_NONE)
+	, m_SustainLoopMode(LOOP_NONE)
 {
 }
 
@@ -68,31 +71,25 @@ void FModuleWaveform::Allocate(const int16* pPCM, uint nSamples)
 // Function:	Create
 // Description:	N/A
 // ----------------------------------------------------------------
-void FModuleWaveform::Create(LLoopMode LoopMode, uint LoopStart, uint LoopEnd)
+void FModuleWaveform::Create(LLoopMode LoopMode, uint LoopStart, uint LoopEnd, LLoopMode SustainLoopMode, uint SustainLoopStart, uint SustainLoopEnd)
 {
 	F_ASSERT(m_pPCM != nullptr);
 
 	if (LoopMode != LOOP_NONE)
-		F_ASSERT(LoopStart < LoopEnd);
+		F_ASSERT(LoopStart < LoopEnd && LoopEnd <= m_nSamples);
+	if (SustainLoopMode != LOOP_NONE)
+		F_ASSERT(SustainLoopStart < SustainLoopEnd && SustainLoopEnd <= m_nSamples);
 
 	m_LoopStart = LoopStart;
 	m_LoopEnd = LoopEnd;
 	m_LoopMode = LoopMode;
+	m_SustainLoopStart = SustainLoopStart;
+	m_SustainLoopEnd = SustainLoopEnd;
+	m_SustainLoopMode = SustainLoopMode;
 
-	// Padding needed by interpolation
+	// Padding needed by interpolation at the waveform end as the mixer reads the taps past a loop from inside the loop so both loops play from the PCM as loaded
 	m_pPCM[m_nSamples] = m_pPCM[m_nSamples - 1];
 	m_pPCM[m_nSamples + 1] = m_pPCM[m_nSamples - 1];
-
-	if (LoopMode == LOOP_FORWARD)
-	{
-		F_ASSERT(LoopStart < LoopEnd && LoopStart < m_nSamples && LoopEnd < m_nSamples + 1);
-		m_pPCM[LoopEnd] = m_pPCM[LoopStart];
-	}
-	else if (LoopMode == LOOP_BIDIRECTIONAL)
-	{
-		F_ASSERT(LoopStart < LoopEnd && LoopStart < m_nSamples && LoopEnd < m_nSamples + 1);
-		m_pPCM[LoopEnd] = m_pPCM[LoopEnd - 1];
-	}
 }
 
 // ----------------------------------------------------------------

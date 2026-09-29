@@ -16,9 +16,10 @@ F_ASSERT_STATIC(std::is_trivially_destructible_v<FModuleState>);
 // Function:	FModuleEvent
 // Description:	N/A
 // ----------------------------------------------------------------
-FModuleEvent::FModuleEvent(LType Type, uint8 iChannel, int32 Parameter0, int32 Parameter1)
+FModuleEvent::FModuleEvent(LType Type, uint8 iChannel, uint16 iVirtualChannel, int32 Parameter0, int32 Parameter1)
 	: m_Type(Type)
 	, m_iChannel(iChannel)
+	, m_iVirtualChannel(iVirtualChannel)
 	, m_Parameter0(Parameter0)
 	, m_Parameter1(Parameter1)
 {
@@ -44,6 +45,7 @@ void FModuleState::ResetSong(const FModuleSong* pSong)
 	m_pSong = pSong;
 	m_Tempo = pSong->GetInitialTempo();
 	m_Speed = pSong->GetInitialSpeed();
+	m_ExtraTicks = 0;
 
 	m_Tick = 0;
 	m_Row = 0;
@@ -76,8 +78,11 @@ void FModuleState::StepTick()
 {
 	m_LastTick = m_Tick;
 
-	if (++m_Tick >= m_Speed)
+	if (++m_Tick >= m_Speed + m_ExtraTicks)
+	{
 		m_Tick = 0;
+		m_ExtraTicks = 0;
+	}
 }
 
 // ----------------------------------------------------------------
@@ -202,6 +207,12 @@ void FModuleReplayer::AllocateChannels()
 		rChannel->Initialize(m_pSong, i);
 		rChannel->SetPanning(m_pSong->GetInitialPanning(i));
 	}
+
+	m_pSequencer->CollectVirtualChannels(m_Channels, m_VirtualChannels);
+	F_ASSERT(m_VirtualChannels.GetNum() <= F_MOD_MAX_VIRTUAL_CHANNELS);
+
+	for (int i = 0; i < m_VirtualChannels.GetNum(); i++)
+		F_ASSERT(m_VirtualChannels[i]->GetVirtualChannel() == i);
 }
 
 // ----------------------------------------------------------------
@@ -210,6 +221,8 @@ void FModuleReplayer::AllocateChannels()
 // ----------------------------------------------------------------
 void FModuleReplayer::FreeChannels()
 {
+	m_VirtualChannels.Clear();
+
 	for (int i = 0; i < m_Channels.GetNum(); i++)
 		delete m_Channels[i];
 
@@ -233,7 +246,9 @@ bool FModuleReplayer::Load(const FModuleSong* pSong)
 		m_pSong = pSong;
 		m_bEndOfSong = false;
 
-		SetOrder(0, 0);
+		if (!m_pSequencer->SetFirstOrder())
+			m_bEndOfSong = true;
+
 		AllocateChannels();
 
 		return true;
@@ -275,11 +290,14 @@ bool FModuleReplayer::RenderFrame(FModuleFrame& rFrame)
 			ProcessEffects();
 		}
 
+		// Process virtual channels
+		m_pSequencer->ProcessVirtualChannels();
+
 		// Update mixer
-		for (FModuleChannel* pChannel : m_Channels)
+		for (FModuleVirtualChannel* pVirtualChannel : m_VirtualChannels)
 		{
-			pChannel->FlagMixerChange(m_State.m_GlobalMixerChanges);
-			pChannel->ApplyMixerChanges(&m_State, rFrame);
+			pVirtualChannel->FlagMixerChange(m_State.m_GlobalMixerChanges);
+			pVirtualChannel->ApplyMixerChanges(&m_State, rFrame);
 		}
 
 		// Step next tick
@@ -349,24 +367,6 @@ void FModuleReplayer::ProcessEffects()
 {
 	for (FModuleChannel* pChannel : m_Channels)
 		pChannel->ProcessEffects(&m_State);
-}
-
-// ----------------------------------------------------------------
-// Function:	SetOrder
-// Description:	N/A
-// ----------------------------------------------------------------
-bool FModuleReplayer::SetOrder(int iOrder, int Row)
-{
-	if (!m_State.SetOrder(iOrder, Row))
-	{
-		m_bEndOfSong = true;
-		return false;
-	}
-
-	//for (FModuleChannel* pChannel : m_Channels)
-	//	pChannel->ResetPattern(&m_State);
-
-	return true;
 }
 
 // ----------------------------------------------------------------

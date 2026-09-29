@@ -17,17 +17,22 @@
 class FModuleChannel_PT : public FModuleChannel
 {
 public:
+	static constexpr int PORTA_PERIOD_MIN	= 113;		// B-3
+	static constexpr int PORTA_PERIOD_MAX	= 856;		// C-1
+	static constexpr int NOTE_PT_MAX		= 47;		// B-3 in FModuleUtil::ms_aaMODPeriodTable
+
+	// Song format flags
 	enum
 	{
 		FLAG_NTSC_FREQUENCY					= F_BIT(0),
 		FLAG_PORTA_LIMITS					= F_BIT(1),	// Portamento stops at the PT note range
 		FLAG_PAULA_LIMITS					= F_BIT(2),	// Paula plays no higher than B-3
-		FLAG_PT_SAMPLE_OFFSET				= F_BIT(3),	// ProTracker 9xx adds to the sample start that every trigger uses and only an instrument number resets
+		FLAG_PT_SAMPLE_OFFSET				= F_BIT(3)	// ProTracker 9xx adds to the sample start that every trigger uses and only an instrument number resets
+	};
 
-		PERIOD_PORTA_MIN					= 113,		// B-3
-		PERIOD_PORTA_MAX					= 856,		// C-1
-		NOTE_PT_MAX							= 47,		// B-3 in FModuleUtil::ms_aaMODPeriodTable
-
+	// Effects
+	enum
+	{
 		EFFECT_ARPEGGIO						= 0x0,
 		EFFECT_PORTA_UP						= 0x1,
 		EFFECT_PORTA_DOWN					= 0x2,
@@ -43,8 +48,12 @@ public:
 		EFFECT_SET_VOLUME					= 0xC,
 		EFFECT_PATTERN_BREAK				= 0xD,
 		EFFECT_E_COMMANDS					= 0xE,
-		EFFECT_SET_SPEED					= 0xF,
+		EFFECT_SET_SPEED					= 0xF
+	};
 
+	// Extended effects (Exy)
+	enum
+	{
 		EFFECT_E_FINE_PORTA_UP				= 0x1,
 		EFFECT_E_FINE_PORTA_DOWN			= 0x2,
 		EFFECT_E_SET_GLISSANDO_CTRL			= 0x3,
@@ -425,7 +434,7 @@ public:
 	{
 		// Paula plays periods below 113 at 113, which cuts off vibrato and arpeggio above B-3 and a B-3 with positive finetune. A note above B-3 from another tracker plays on
 		if (m_pSong->HasFormatFlag(FLAG_PAULA_LIMITS) && GetPeriod() >= FModuleUtil::ms_aaMODPeriodTable[GetFineTune()][NOTE_PT_MAX])
-			return FMax(GetPeriod() + GetPeriodAdd(), int(PERIOD_PORTA_MIN));
+			return FMax(GetPeriod() + GetPeriodAdd(), PORTA_PERIOD_MIN);
 
 		return FMax(1, GetPeriod() + GetPeriodAdd());
 	}
@@ -517,8 +526,8 @@ public:
 			return;
 
 		// PT stops at B-3 but a note above it from another tracker slides on
-		if (m_pSong->HasFormatFlag(FLAG_PORTA_LIMITS) && GetPeriod() >= PERIOD_PORTA_MIN)
-			SetPeriod(FMax(GetPeriod() - Speed, int(PERIOD_PORTA_MIN)));
+		if (m_pSong->HasFormatFlag(FLAG_PORTA_LIMITS) && GetPeriod() >= PORTA_PERIOD_MIN)
+			SetPeriod(FMax(GetPeriod() - Speed, PORTA_PERIOD_MIN));
 		else
 			LowerPeriod(Speed);
 	}
@@ -536,8 +545,8 @@ public:
 			return;
 
 		// PT stops at C-1 but a note below it from another tracker slides on
-		if (m_pSong->HasFormatFlag(FLAG_PORTA_LIMITS) && GetPeriod() <= PERIOD_PORTA_MAX)
-			SetPeriod(FMin(GetPeriod() + Speed, int(PERIOD_PORTA_MAX)));
+		if (m_pSong->HasFormatFlag(FLAG_PORTA_LIMITS) && GetPeriod() <= PORTA_PERIOD_MAX)
+			SetPeriod(FMin(GetPeriod() + Speed, PORTA_PERIOD_MAX));
 		else
 			RaisePeriod(Speed);
 	}

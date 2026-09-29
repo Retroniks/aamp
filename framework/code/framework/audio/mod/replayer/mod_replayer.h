@@ -11,6 +11,7 @@
 #include "mod.h"
 
 class FModuleChannel;
+class FModuleVirtualChannel;
 class FModuleSequencer;
 
 // ----------------------------------------------------------------
@@ -25,14 +26,17 @@ struct FModuleEvent
 		START,		// Start voice. Parameter0 = Sample offset
 		STOP,		// Stop voice. No parameters
 		RESUME,		// Resume voice. No parameters
+		RELEASE_SUSTAIN_LOOP,	// Leave the sustain loop of the voice. No parameters
 		RATE,		// Sample rate change. Parameter0 = Rate in Hz
-		VOLUME		// Volume change. Parameter0 = Volume Left, Parameter0 = Volume Right
+		VOLUME,		// Volume change. Parameter0 = Volume Left, Parameter1 = Volume Right
+		RESONANT_FILTER	// Resonant filter change. Parameter0 = Cutoff (0 - 32385) or -1 for off, Parameter1 = Resonance (0 - 127)
 	};
 
-	FModuleEvent(LType Type, uint8 iChannel, int32 Parameter0, int32 Parameter1);
+	FModuleEvent(LType Type, uint8 iChannel, uint16 iVirtualChannel, int32 Parameter0, int32 Parameter1);
 
 	LType m_Type;
-	uint8 m_iChannel;
+	uint8 m_iChannel;					// Pattern channel that owns the virtual channel
+	uint16 m_iVirtualChannel;			// Virtual channel the event applies to
 	int32 m_Parameter0;
 	int32 m_Parameter1;
 };
@@ -62,6 +66,7 @@ public:
 
 	void SetTempo(int Tempo) { m_Tempo = Tempo; }
 	void SetSpeed(int Speed) { m_Speed = Speed; }
+	void AddExtraTicks(int nTicks) { m_ExtraTicks += nTicks; }
 	bool SetGlobalVolume(int GlobalVolume);
 	void FlagGlobalMixerChange(int Flags) { m_GlobalMixerChanges |= Flags; }
 
@@ -77,6 +82,7 @@ public:
 
 	int GetTempo() const { return m_Tempo; }
 	int GetSpeed() const { return m_Speed; }
+	int GetExtraTicks() const { return m_ExtraTicks; }
 	int GetGlobalVolume() const { return m_GlobalVolume; }
 	int GetFlags() const { return m_Flags; }
 
@@ -89,9 +95,10 @@ private:
 
 	int m_Tempo;						// BPM
 	int m_Speed;						// Ticks per row
+	int m_ExtraTicks;					// Ticks added to the current row (S6x in IT)
 	int m_Flags;						// State flags
 
-	int m_Tick;							// Tick counter from 0 to m_Speed - 1
+	int m_Tick;							// Tick counter from 0 to m_Speed + m_ExtraTicks - 1
 	int m_LastTick;						// Tick during last RenderFrame()
 	int m_Row;							// Next row to process, equals number of rows at pattern end
 	int m_LastRow;						// Last processed row in RenderFrame(), i.e. the row currently playing
@@ -144,6 +151,8 @@ public:
 	const FModuleSong* GetSong() const { return m_pSong; }
 	// Returns the current replay state
 	const FModuleState& GetState() const { return m_State; }
+	// Returns the number of virtual channels that events are emitted for
+	int GetNumVirtualChannels() const { return m_VirtualChannels.GetNum(); }
 
 private:
 	// Allocate module channels
@@ -156,8 +165,6 @@ private:
 	// Process effects (on tick > 0)
 	void ProcessEffects();
 
-	// Jump to a specific order
-	bool SetOrder(int iOrder, int Row);
 	// Jump to the next order
 	bool SetNextOrder();
 
@@ -166,6 +173,7 @@ private:
 	FModuleState m_State;				// Current state
 	FUniquePtr<FModuleSequencer> m_pSequencer;	// Song flow of the emulated tracker
 	FArray<FModuleChannel*> m_Channels;	// All channels
+	FArray<FModuleVirtualChannel*> m_VirtualChannels;	// Mixed channels, owned by the channels or the sequencer
 	int m_CachedNoteIndex;				// Used by FModulePattern::GetNote
 	bool m_bEndOfSong;					// True if end of song has been reached
 };

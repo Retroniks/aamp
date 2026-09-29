@@ -41,17 +41,24 @@ struct FModuleVisFrame
 // ----------------------------------------------------------------
 class FModuleAudioPlayer : protected FMusicCallback
 {
-	struct LChannelInfo
+	struct LVirtualChannelInfo
 	{
+		int m_iChannel = 0;
 		int m_iVoice = 0;
 		int m_iSample = -1;
 		int m_iInstrument = -1;
 		int m_SampleRate = 0;
 		int m_NoteAge = 0;
+		int m_FilterCutoff = -1;
+		int m_FilterResonance = 0;
 		int m_aVolume[2] = { };
-		bool m_bMute = false;
 		float32 m_aVoiceVolume[2] = { };
 		FModuleVoice* m_pVoice = nullptr;
+	};
+
+	struct LChannelInfo
+	{
+		bool m_bMute = false;
 	};
 
 public:
@@ -99,6 +106,7 @@ private:
 
 private:
 	FArray<LChannelInfo> m_ChannelInfos;
+	FArray<LVirtualChannelInfo> m_VirtualChannelInfos;
 	FRingBufferHeap<FModuleVisFrame> m_VisFrames;
 	FModuleVisFrame m_CurrentVisFrame;
 	FModuleReplayer m_Replayer;
@@ -109,6 +117,7 @@ private:
 	FMutex m_MutexVisFrames;
 	std::atomic<bool> m_bPlaying = false;
 	float m_VolumeDB = 0.0f;
+	float m_SongVolumeDB = 0.0f;			// Output gain of the mix volume of the song, 0 dB for all but IT
 	bool m_bVisualize = false;
 	bool m_bMono = false;
 };

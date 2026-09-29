@@ -4,6 +4,7 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/container/bitarray.h>
 #include <framework/base/hash/hash.h>
 #include <framework/base/io/stream.h>
 #include "mod.h"
@@ -54,6 +55,8 @@ bool FModuleSong::Load(FReader& rStream, const FModulePreferences& Preferences, 
 		bSuccess = LoadMTM(rStream, Preferences, pModuleInfo);
 	if (rStream.GetFormatHash() == FHash32("s3m"))
 		bSuccess = LoadS3M(rStream, Preferences, pModuleInfo);
+	if (rStream.GetFormatHash() == FHash32("it"))
+		bSuccess = LoadIT(rStream, Preferences, pModuleInfo);
 	if (rStream.GetFormatHash() == FHash32("xm"))
 		bSuccess = LoadXM(rStream, Preferences, pModuleInfo);
 
@@ -71,6 +74,8 @@ void FModuleSong::Clear()
 {
 	m_Patterns.ClearAndDeallocate();
 	m_Instruments.ClearAndDeallocate();
+	m_Samples.ClearAndDeallocate();
+	m_MIDIConfiguration.ClearAndDeallocate();
 
 	m_Tracker = TRACKER_PT;
 	m_nOrders = 0;
@@ -80,9 +85,12 @@ void FModuleSong::Clear()
 	m_InitialSpeed = 0;
 	m_InitialTempo = 0;
 	m_InitialGlobalVolume = 0;
+	m_MixVolume = 128;
+	m_PanningSeparation = 128;
 	m_bLoaded = false;
 
 	FMemory::Zero(m_aInitialPanning);
+	FMemory::Fill(m_aInitialChannelVolume, sizeof(m_aInitialChannelVolume), 64);
 	FMemory::Zero(m_aOrders);
 }
 
@@ -92,8 +100,29 @@ void FModuleSong::Clear()
 // ----------------------------------------------------------------
 void FModuleSong::Prepare()
 {
-	for (int i = 0; i < m_Instruments.GetNum(); i++)
-		m_Instruments[i].Prepare();
+	// Keep the loaded state of each sample and clear it to mark the samples a valid instrument uses
+	FBitArray LoadedSamples(uint(m_Samples.GetNum()));
+	for (int i = 0; i < m_Samples.GetNum(); i++)
+	{
+		LoadedSamples.SetBit(uint(i), m_Samples[i]->m_bValid);
+		m_Samples[i]->m_bValid = false;
+	}
+
+	for (FModuleInstrument& rInstrument : m_Instruments)
+	{
+		rInstrument.Prepare();
+
+		for (int i = 0; i < rInstrument.GetNumSamples(); i++)
+			rInstrument.GetSample(i).m_bValid = true;
+	}
+
+	// Prepare the used samples once in list order and free the rest
+	for (int i = 0; i < m_Samples.GetNum(); i++)
+	{
+		FModuleSample& rSample = *m_Samples[i];
+		rSample.m_bValid = rSample.m_bValid && LoadedSamples.GetBit(uint(i));
+		rSample.Prepare();
+	}
 
 	if (m_nOrders <= 0 || m_Patterns.GetNum() <= 0)
 		m_bLoaded = false;

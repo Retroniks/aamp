@@ -280,7 +280,7 @@ static bool MOD_IsDxxVolumeSlide(FReader& rStream)
 // Function:	MOD_LoadSample
 // Description:	N/A
 // ----------------------------------------------------------------
-static bool MOD_LoadSample(FReader& rStream, FModuleInstrument& rInstrument, const MOD_Tracker Tracker, FModuleInfo* pInfo)
+static bool MOD_LoadSample(FReader& rStream, FModuleInstrument& rInstrument, FArray<FUniquePtr<FModuleSample>>& rSamples, const MOD_Tracker Tracker, FModuleInfo* pInfo)
 {
 	// Soundtracker has no finetune and stores the loop start in bytes
 	const bool bSoundTracker = Tracker == MOD_Tracker::ULTIMATE_SOUNDTRACKER || Tracker == MOD_Tracker::SOUNDTRACKER;
@@ -305,7 +305,7 @@ static bool MOD_LoadSample(FReader& rStream, FModuleInstrument& rInstrument, con
 	}
 
 	// Allocate sample
-	rInstrument.AllocateSamples(1);
+	rInstrument.AllocateSamples(rSamples, 1);
 
 	// Initialize sample
 	FModuleSample& rSample	= rInstrument.GetSample(0);
@@ -573,7 +573,7 @@ bool FModuleSong::LoadMOD(FReader& rStream, const FModulePreferences& Preference
 
 		for (int i = 0; i < m_Instruments.GetNum(); i++)
 		{
-			if (!MOD_LoadSample(rStream, m_Instruments[i], Tracker, pModuleInfo))
+			if (!MOD_LoadSample(rStream, m_Instruments[i], m_Samples, Tracker, pModuleInfo))
 				return false;
 
 			m_Instruments[i].m_bValid = m_Instruments[i].GetSample(0).m_bValid;

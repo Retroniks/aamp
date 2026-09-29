@@ -8,7 +8,8 @@
 #include <framework/base/container/array.h>
 #include <framework/base/container/flatmap.h>
 #include <framework/base/io/stream.h>
-#include "mod.h"
+#include <framework/audio/mod/replayer/mod.h>
+#include <framework/audio/mod/replayer/mod_util.h>
 
 // MTM constants
 enum
@@ -64,7 +65,7 @@ struct MTM_Track
 // Function:	MTM_LoadSample
 // Description:	N/A
 // ----------------------------------------------------------------
-static bool MTM_LoadSample(FReader& rStream, FModuleInstrument& rInstrument, bool& rb16Bit, FModuleInfo* pInfo)
+static bool MTM_LoadSample(FReader& rStream, FModuleInstrument& rInstrument, FArray<FUniquePtr<FModuleSample>>& rSamples, bool& rb16Bit, FModuleInfo* pInfo)
 {
 	// Read sample
 	MTM_Sample MTMSample;
@@ -98,7 +99,7 @@ static bool MTM_LoadSample(FReader& rStream, FModuleInstrument& rInstrument, boo
 		rb16Bit = false;
 
 	// Allocate sample
-	rInstrument.AllocateSamples(1);
+	rInstrument.AllocateSamples(rSamples, 1);
 
 	// Initialize sample
 	FModuleSample& rSample = rInstrument.GetSample(0);
@@ -216,7 +217,7 @@ bool FModuleSong::LoadMTM(FReader& rStream, const FModulePreferences&, FModuleIn
 
 	for (int i = 0; i < m_Instruments.GetNum(); i++)
 	{
-		if (!MTM_LoadSample(rStream, m_Instruments[i], bSample16Bit[i], pModuleInfo))
+		if (!MTM_LoadSample(rStream, m_Instruments[i], m_Samples, bSample16Bit[i], pModuleInfo))
 			return false;
 
 		m_Instruments[i].m_bValid = m_Instruments[i].GetSample(0).m_bValid;

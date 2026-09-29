@@ -6,7 +6,8 @@
 
 #include <framework/base/container/array.h>
 #include <framework/base/io/stream.h>
-#include "mod.h"
+#include <framework/audio/mod/replayer/mod.h>
+#include <framework/audio/mod/replayer/mod_util.h>
 
 // S3M constants
 enum
@@ -93,7 +94,7 @@ struct S3M_Sample
 // Function:	S3M_LoadInstrument
 // Description:	N/A
 // ----------------------------------------------------------------
-static bool S3M_LoadInstrument(FReader& rStream, FModuleInstrument& rInstrument, FModuleInfo* pInfo)
+static bool S3M_LoadInstrument(FReader& rStream, FModuleInstrument& rInstrument, FArray<FUniquePtr<FModuleSample>>& rSamples, FModuleInfo* pInfo)
 {
 	// Read sample type
 	uint8 Type;
@@ -144,7 +145,7 @@ static bool S3M_LoadInstrument(FReader& rStream, FModuleInstrument& rInstrument,
 
 		// Allocate sample
 		rInstrument.m_bValid = true;
-		rInstrument.AllocateSamples(1);
+		rInstrument.AllocateSamples(rSamples, 1);
 		FModuleSample& rSample = rInstrument.GetSample(0);
 
 		// Initialize sample
@@ -469,7 +470,7 @@ bool FModuleSong::LoadS3M(FReader& rStream, const FModulePreferences&, FModuleIn
 		{
 			F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::BEGIN, InstrumentPointers[i] * 16));
 
-			if (!S3M_LoadInstrument(rStream, m_Instruments[i], pModuleInfo))
+			if (!S3M_LoadInstrument(rStream, m_Instruments[i], m_Samples, pModuleInfo))
 				return false;
 		}
 	}

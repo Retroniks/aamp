@@ -14,8 +14,18 @@
 // ----------------------------------------------------------------
 struct FModuleNote
 {
-	FModuleNote() : m_Index(0), m_Effect(0), m_EffectParam(0), m_VolumeColumn(0), m_NoteNumber(-1), m_iInstrument(-1) { }
+	// IT only: Mask of the fields present in the cell, with the fields that reuse the last value included
+	enum
+	{
+		MASK_PRESENT		= F_BIT(0),
+		MASK_NOTE			= F_BIT(1),
+		MASK_INSTRUMENT		= F_BIT(2),
+		MASK_VOLUME_COLUMN	= F_BIT(3),
+		MASK_EFFECT			= F_BIT(4),
+	};
 
+	// Returns true if a field is present in the cell
+	bool HasMask(const uint8 Mask) const { return (m_Mask & Mask) != 0; }
 	// Returns true if this note is empty and does nothing
 	bool IsEmpty() const;
 	// Returns the left-most effect param
@@ -23,12 +33,13 @@ struct FModuleNote
 	// Returns the right-most effect param
 	uint8 GetEffectParamY() const { return m_EffectParam & 0xF; }
 
-	uint16 m_Index;			// Note index in the pattern
-	uint8 m_Effect;			// Effect
-	uint8 m_EffectParam;	// Effect param
-	uint8 m_VolumeColumn;	// Volume column
-	sint8 m_NoteNumber;		// Note number
-	sint8 m_iInstrument;	// Instrument number
+	uint16 m_Index = 0;			// Note index in the pattern
+	uint8 m_Effect = 0;			// Effect
+	uint8 m_EffectParam = 0;	// Effect param
+	uint8 m_VolumeColumn = 0;	// Volume column
+	sint8 m_NoteNumber = -1;	// Note number
+	int16 m_iInstrument = -1;	// Instrument number
+	uint8 m_Mask = 0;			// IT only: Fields present in the cell
 };
 
 // ----------------------------------------------------------------

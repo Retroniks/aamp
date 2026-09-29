@@ -1,0 +1,1496 @@
+// ----------------------------------------------------------------
+// File: mod_load_it.cpp
+//
+// Copyright (C) Marcus Buretorp
+// ----------------------------------------------------------------
+
+#include <framework/base/container/array.h>
+#include <framework/base/cpu/numericlimits.h>
+#include <framework/base/io/stream.h>
+#include <framework/audio/mod/replayer/mod.h>
+#include <framework/audio/mod/replayer/mod_util.h>
+
+// IT constants
+enum
+{
+	IT_ID_IMPM								= 0x4D504D49,
+
+	IT_MAX_INSTRUMENTS						= 255,						// IT2 has 99 instruments and samples and more is a ModPlug Tracker extension
+	IT_MAX_SAMPLES							= 255,
+	IT_MAX_PATTERNS							= 200,						// Orders from 200 and up end the song
+	IT_MAX_ROWS								= 1024,						// Note indices are 16 bit, 1023 * 64 + 63 = 65535
+	IT_MAX_MESSAGE_LENGTH					= 8000,
+	IT_MAX_SAMPLE_LENGTH					= 0x10000000,
+	IT_MIN_TEMPO							= 31,
+	IT_SAMPLE_CHUNK_SIZE					= 32768,
+
+	IT_FLAG_INSTRUMENT_MODE					= F_BIT(2),
+
+	IT_SPECIAL_MESSAGE						= F_BIT(0),
+	IT_SPECIAL_EDIT_HISTORY					= F_BIT(1),
+	IT_SPECIAL_MIDI_CONFIGURATION			= F_BIT(3),
+	IT_MIDI_CONFIGURATION_SIZE				= (9 + 16 + 128) * 32,
+
+	IT_SAMPLE_FLAG_ASSOCIATED				= F_BIT(0),
+	IT_SAMPLE_FLAG_16BIT					= F_BIT(1),
+	IT_SAMPLE_FLAG_STEREO					= F_BIT(2),
+	IT_SAMPLE_FLAG_COMPRESSED				= F_BIT(3),
+	IT_SAMPLE_FLAG_LOOP						= F_BIT(4),
+	IT_SAMPLE_FLAG_SUSTAIN_LOOP				= F_BIT(5),
+	IT_SAMPLE_FLAG_PINGPONG_LOOP			= F_BIT(6),
+	IT_SAMPLE_FLAG_PINGPONG_SUSTAIN_LOOP	= F_BIT(7),
+
+	IT_SAMPLE_PANNING_ON					= F_BIT(7),
+
+	IT_CONVERT_SIGNED						= F_BIT(0),
+	IT_CONVERT_BIG_ENDIAN					= F_BIT(1),
+	IT_CONVERT_DELTA						= F_BIT(2),
+	IT_CONVERT_BYTE_DELTA					= F_BIT(3),
+	IT_CONVERT_12BIT						= F_BIT(4),
+	IT_CONVERT_STEREO						= F_BIT(5),
+	IT_CONVERT_RIGHT_CHANNEL				= F_BIT(6),
+	IT_CONVERT_MODPLUG_ADPCM				= 0xFF,
+
+	IT_INSTRUMENT_PANNING_OFF				= F_BIT(7),
+
+	IT_ENVELOPE_FLAG_ON						= F_BIT(0),
+	IT_ENVELOPE_FLAG_LOOP					= F_BIT(1),
+	IT_ENVELOPE_FLAG_SUSTAIN_LOOP			= F_BIT(2),
+	IT_ENVELOPE_FLAG_CARRY					= F_BIT(3),
+	IT_ENVELOPE_FLAG_FILTER					= F_BIT(7),
+
+	IT_PATTERN_CHANNEL_MASK					= 0x7F,
+	IT_PATTERN_NEW_MASK						= F_BIT(7),
+	IT_PATTERN_NOTE							= F_BIT(0),
+	IT_PATTERN_INSTRUMENT					= F_BIT(1),
+	IT_PATTERN_VOLUME_COLUMN				= F_BIT(2),
+	IT_PATTERN_EFFECT						= F_BIT(3),
+	IT_PATTERN_LAST_NOTE					= F_BIT(4),
+	IT_PATTERN_LAST_INSTRUMENT				= F_BIT(5),
+	IT_PATTERN_LAST_VOLUME_COLUMN			= F_BIT(6),
+	IT_PATTERN_LAST_EFFECT					= F_BIT(7),
+
+	IT_NOTE_OFF								= 255,
+	IT_NOTE_CUT								= 254,
+};
+
+// ----------------------------------------------------------------
+// Struct:		IT_Header
+// Description:	N/A
+// ----------------------------------------------------------------
+struct IT_Header
+{
+	uint32 m_Identifier;
+	char m_aSongName[26];
+	uint16 m_PatternHighlight;
+	uint16 m_nOrders;
+	uint16 m_nInstruments;
+	uint16 m_nSamples;
+	uint16 m_nPatterns;
+	uint16 m_CreatedWith;
+	uint16 m_CompatibleWith;
+	uint16 m_Flags;
+	uint16 m_Special;
+	uint8 m_GlobalVolume;
+	uint8 m_MixVolume;
+	uint8 m_InitialSpeed;
+	uint8 m_InitialTempo;
+	uint8 m_PanningSeparation;
+	uint8 m_PitchWheelDepth;
+	uint16 m_MessageLength;
+	uint32 m_MessageOffset;
+	uint32 m_Reserved;
+	uint8 m_aChannelPanning[F_MOD_MAX_CHANNELS];
+	uint8 m_aChannelVolume[F_MOD_MAX_CHANNELS];
+};
+
+// ----------------------------------------------------------------
+// Struct:		IT_Sample
+// Description:	N/A
+// ----------------------------------------------------------------
+struct IT_Sample
+{
+	uint32 m_Identifier;
+	char m_aFilename[12];
+	uint8 m_Zero;
+	uint8 m_GlobalVolume;
+	uint8 m_Flags;
+	uint8 m_Volume;
+	char m_aName[26];
+	uint8 m_Convert;
+	uint8 m_Panning;
+	uint32 m_Length;
+	uint32 m_LoopStart;
+	uint32 m_LoopEnd;
+	uint32 m_C5Speed;
+	uint32 m_SustainLoopStart;
+	uint32 m_SustainLoopEnd;
+	uint32 m_SamplePointer;
+	uint8 m_VibratoSpeed;
+	uint8 m_VibratoDepth;
+	uint8 m_VibratoRate;
+	uint8 m_VibratoType;
+};
+
+// ----------------------------------------------------------------
+// Struct:		IT_EnvelopePoint
+// Description:	N/A
+// ----------------------------------------------------------------
+struct IT_EnvelopePoint
+{
+	uint8 m_Value = 0;
+	uint16 m_Tick = 0;
+};
+
+// ----------------------------------------------------------------
+// Struct:		IT_Envelope
+// Description:	N/A
+// ----------------------------------------------------------------
+struct IT_Envelope
+{
+	uint8 m_Flags = 0;
+	uint8 m_nPoints = 0;
+	uint8 m_LoopStart = 0;
+	uint8 m_LoopEnd = 0;
+	uint8 m_SustainLoopStart = 0;
+	uint8 m_SustainLoopEnd = 0;
+	IT_EnvelopePoint m_aPoints[F_MOD_MAX_ENVELOPE_POINTS];
+	uint8 m_Reserved = 0;
+};
+
+// ----------------------------------------------------------------
+// Struct:		IT_Instrument
+// Description:	Instrument in the format of IT 2.00 and later, old instruments are converted to it
+// ----------------------------------------------------------------
+struct IT_Instrument
+{
+	uint32 m_Identifier = 0;
+	char m_aFilename[12] = { };
+	uint8 m_Zero = 0;
+	uint8 m_NewNoteAction = 0;
+	uint8 m_DuplicateCheckType = 0;
+	uint8 m_DuplicateCheckAction = 0;
+	uint16 m_FadeOut = 0;
+	sint8 m_PitchPanSeparation = 0;
+	uint8 m_PitchPanCenter = 0;
+	uint8 m_GlobalVolume = 0;
+	uint8 m_Panning = 0;
+	uint8 m_RandomVolume = 0;
+	uint8 m_RandomPanning = 0;
+	uint16 m_TrackerVersion = 0;
+	uint8 m_nSamples = 0;
+	uint8 m_Reserved = 0;
+	char m_aName[26] = { };
+	uint8 m_FilterCutoff = 0;
+	uint8 m_FilterResonance = 0;
+	uint8 m_MIDIChannel = 0;
+	uint8 m_MIDIProgram = 0;
+	uint16 m_MIDIBank = 0;
+	uint8 m_aKeyboard[F_MOD_MAX_NOTES * 2] = { };
+	IT_Envelope m_aEnvelopes[3];
+};
+
+// ----------------------------------------------------------------
+// Struct:		IT_PatternChannel
+// Description:	Last mask and values of a channel that a pattern cell can reuse
+// ----------------------------------------------------------------
+struct IT_PatternChannel
+{
+	uint8 m_Mask = 0;
+	uint8 m_Note = 0;
+	uint8 m_Instrument = 0;
+	uint8 m_VolumeColumn = 0;
+	uint8 m_Effect = 0;
+	uint8 m_EffectParam = 0;
+	bool m_bMask = false;
+	bool m_bNote = false;
+	bool m_bInstrument = false;
+	bool m_bVolumeColumn = false;
+	bool m_bEffect = false;
+};
+
+// ----------------------------------------------------------------
+// Struct:		IT_PatternWarnings
+// Description:	Number of times each pattern problem is found in a module
+// ----------------------------------------------------------------
+struct IT_PatternWarnings
+{
+	int m_nInvalidChannels = 0;
+	int m_nDuplicateChannels = 0;
+	int m_nUnsetValues = 0;
+	int m_nTruncatedPatterns = 0;
+};
+
+// ----------------------------------------------------------------
+// Function:	IT_GetString
+// Description:	Returns a zero terminated string of at most nMax chars without trailing spaces
+// ----------------------------------------------------------------
+static FString IT_GetString(const char* pString, const int nMax)
+{
+	int Length = 0;
+	while (Length < nMax && pString[Length] != '\0')
+		Length++;
+
+	FString String(pString, Length);
+	String.TrimTrailing();
+
+	return String;
+}
+
+// ----------------------------------------------------------------
+// Function:	IT_ReadWord
+// Description:	Returns a little endian word
+// ----------------------------------------------------------------
+static uint16 IT_ReadWord(const uint8* pData)
+{
+	return uint16(pData[0] | pData[1] << 8);
+}
+
+// ----------------------------------------------------------------
+// Function:	IT_WriteWord
+// Description:	Writes a little endian word
+// ----------------------------------------------------------------
+static void IT_WriteWord(uint8* pData, const uint16 Value)
+{
+	pData[0] = uint8(Value);
+	pData[1] = uint8(Value >> 8);
+}
+
+// ----------------------------------------------------------------
+// Function:	IT_Fetch
+// Description:	Returns nBytes little endian bytes of a compressed block with zeros past its end
+// ----------------------------------------------------------------
+static uint32 IT_Fetch(const uint8* pSrc, const uint32 nSrc, const uint32 iSrc, const uint32 nBytes)
+{
+	uint32 Value = 0;
+
+	for (uint32 i = 0; i < nBytes; i++)
+	{
+		if (iSrc + i < nSrc)
+			Value |= uint32(pSrc[iSrc + i]) << (i * 8);
+	}
+
+	return Value;
+}
+
+// ----------------------------------------------------------------
+// Function:	IT_Decompress8
+// Description:	Decompresses a block of IT214 8-bit data and returns the number of samples that are not truncated
+// ----------------------------------------------------------------
+static uint32 IT_Decompress8(uint8* pDst, const uint32 nDst, const uint8* pSrc, const uint32 nSrc)
+{
+	uint8 LastValue = 0;
+	uint8 Byte8;
+	uint8 BitDepth = 9;
+	uint8 BitDepthInv = 0;
+	uint8 BitsRead = 0;
+	uint16 Bytes16;
+	uint32 iSrc = 0;
+	uint32 iDst = 0;
+
+	while (iDst < nDst)
+	{
+		Bytes16 = uint16(IT_Fetch(pSrc, nSrc, iSrc, 2) >> BitsRead);
+
+		BitsRead += BitDepth;
+		iSrc += BitsRead >> 3;
+		BitsRead &= 7;
+
+		// The value is truncated when it ends past the block
+		if (iSrc * 8 + BitsRead > nSrc * 8)
+			break;
+
+		Byte8 = uint8(Bytes16);
+
+		if (BitDepth <= 6)
+		{
+			Bytes16 <<= BitDepthInv & 0x1F;
+			Byte8 = uint8(Bytes16);
+
+			if (Byte8 != 0x80)
+			{
+				LastValue += int8(Byte8) >> (BitDepthInv & 0x1F);
+				pDst[iDst++] = LastValue;
+				continue;
+			}
+
+			Byte8 = uint8((Bytes16 >> 8) & 7);
+			BitsRead += 3;
+			iSrc += BitsRead >> 3;
+			BitsRead &= 7;
+		}
+		else
+		{
+			if (BitDepth == 8)
+			{
+				if (Byte8 < 0x7C || Byte8 > 0x83)
+				{
+					LastValue += Byte8;
+					pDst[iDst++] = LastValue;
+					continue;
+				}
+
+				Byte8 -= 0x7C;
+			}
+			else if (BitDepth < 8)
+			{
+				Byte8 <<= 1;
+
+				if (Byte8 < 0x78 || Byte8 > 0x86)
+				{
+					LastValue += int8(Byte8) >> (BitDepthInv & 0x1F);
+					pDst[iDst++] = LastValue;
+					continue;
+				}
+
+				Byte8 = uint8((Byte8 >> 1) - 0x3C);
+			}
+			else
+			{
+				Bytes16 &= 0x1FF;
+
+				if ((Bytes16 & 0x100) == 0)
+				{
+					LastValue += Byte8;
+					pDst[iDst++] = LastValue;
+					continue;
+				}
+			}
+		}
+
+		Byte8++;
+		if (Byte8 >= BitDepth)
+			Byte8++;
+		BitDepth = Byte8;
+
+		BitDepthInv = 8;
+		if (BitDepthInv < BitDepth)
+			BitDepthInv++;
+		BitDepthInv -= BitDepth;
+	}
+
+	return iDst;
+}
+
+// ----------------------------------------------------------------
+// Function:	IT_Decompress16
+// Description:	Decompresses a block of IT214 16-bit data and returns the number of samples that are not truncated
+// ----------------------------------------------------------------
+static uint32 IT_Decompress16(uint8* pDst, const uint32 nDst, const uint8* pSrc, const uint32 nSrc)
+{
+	uint16 LastValue = 0;
+	uint8 Byte8;
+	uint8 BitDepth = 17;
+	uint8 BitDepthInv = 0;
+	uint8 BitsRead = 0;
+	uint16 Bytes16;
+	uint32 Bytes32;
+	uint32 iSrc = 0;
+	uint32 iDst = 0;
+
+	while (iDst < nDst)
+	{
+		Bytes32 = IT_Fetch(pSrc, nSrc, iSrc, 4) >> BitsRead;
+
+		BitsRead += BitDepth;
+		iSrc += BitsRead >> 3;
+		BitsRead &= 7;
+
+		// The value is truncated when it ends past the block
+		if (iSrc * 8 + BitsRead > nSrc * 8)
+			break;
+
+		if (BitDepth <= 6)
+		{
+			Bytes32 <<= BitDepthInv & 0x1F;
+			Bytes16 = uint16(Bytes32);
+
+			if (Bytes16 != 0x8000)
+			{
+				LastValue += int16(Bytes16) >> (BitDepthInv & 0x1F);
+				IT_WriteWord(pDst + iDst * 2, LastValue);
+				iDst++;
+				continue;
+			}
+
+			Byte8 = uint8(((Bytes32 >> 16) & 0xF) + 1);
+			if (Byte8 >= BitDepth)
+				Byte8++;
+			BitDepth = Byte8;
+
+			BitDepthInv = 16;
+			if (BitDepthInv < BitDepth)
+				BitDepthInv++;
+			BitDepthInv -= BitDepth;
+
+			BitsRead += 4;
+			continue;
+		}
+
+		Bytes16 = uint16(Bytes32);
+
+		if (BitDepth <= 16)
+		{
+			uint16 DX = uint16(0xFFFF >> (BitDepthInv & 0x1F));
+			Bytes16 &= DX;
+			DX = uint16((DX >> 1) - 8);
+
+			if (Bytes16 > DX + 16 || Bytes16 <= DX)
+			{
+				Bytes16 <<= BitDepthInv & 0x1F;
+				Bytes16 = uint16(int16(Bytes16) >> (BitDepthInv & 0x1F));
+				LastValue += Bytes16;
+				IT_WriteWord(pDst + iDst * 2, LastValue);
+				iDst++;
+				continue;
+			}
+
+			Byte8 = uint8(Bytes16 - DX);
+			if (Byte8 >= BitDepth)
+				Byte8++;
+			BitDepth = Byte8;
+
+			BitDepthInv = 16;
+			if (BitDepthInv < BitDepth)
+				BitDepthInv++;
+			BitDepthInv -= BitDepth;
+			continue;
+		}
+
+		if (Bytes32 & 0x10000)
+		{
+			BitDepth = uint8(Bytes16 + 1);
+			BitDepthInv = uint8(16 - BitDepth);
+		}
+		else
+		{
+			LastValue += Bytes16;
+			IT_WriteWord(pDst + iDst * 2, LastValue);
+			iDst++;
+		}
+	}
+
+	return iDst;
+}
+
+// ----------------------------------------------------------------
+// Function:	IT_LoadSampleData
+// Description:	Loads and converts sample data in chunks the way IT2 does
+// ----------------------------------------------------------------
+static void IT_LoadSampleData(FReader& rStream, const IT_Sample& ITSample, FModuleSample& rSample)
+{
+	const uint8 Convert = ITSample.m_Convert;
+	const bool b16Bit = (ITSample.m_Flags & IT_SAMPLE_FLAG_16BIT) != 0;
+	const bool bCompressed = (ITSample.m_Flags & IT_SAMPLE_FLAG_COMPRESSED) != 0;
+	const bool b12Bit = (Convert & IT_CONVERT_12BIT) != 0;
+	const bool bStereo = (Convert & IT_CONVERT_STEREO) != 0;
+	const uint32 nSampleBytes = b16Bit ? 2 : 1;
+
+	// ModPlug sets every conversion flag for its own compression that IT2 does not have
+	if (Convert == IT_CONVERT_MODPLUG_ADPCM)
+	{
+		FLog::Warning("IT: ModPlug ADPCM sample data is not supported, skipping sample");
+		return;
+	}
+
+	// IT2 expands 12-bit data to 16-bit samples and has no decompressor for it
+	if (b12Bit && (!b16Bit || bCompressed))
+	{
+		FLog::Warning("IT: 12-bit sample data that is not 16-bit or is compressed is not supported, skipping sample");
+		return;
+	}
+
+	FArray<uint8> SampleData;
+	SampleData.SetNum(rSample.m_nSamples * int(nSampleBytes));
+	SampleData.SetMemoryZero();
+
+	// The chunk has room for the 16-bit samples that 12-bit data expands to past the chunk size
+	FArray<uint8> Chunk;
+	Chunk.SetNum(IT_SAMPLE_CHUNK_SIZE + 8);
+	FArray<uint8> Block;
+
+	// Interleaved stereo data is twice as long and IT2 keeps one channel of it
+	uint32 nRemaining = uint32(SampleData.GetNum()) << (bStereo ? 1 : 0);
+	uint32 iOutput = 0;
+	uint16 Delta16 = 0;
+	uint8 Delta8 = 0;
+	bool bTruncated = false;
+
+	while (nRemaining > 0 && !bTruncated)
+	{
+		const uint32 nChunk = FMin(nRemaining, uint32(IT_SAMPLE_CHUNK_SIZE));
+		nRemaining -= nChunk;
+
+		uint8* pChunk = Chunk.GetPtr();
+		FMemory::Zero(pChunk, Chunk.GetNum());
+
+		// Number of samples in the chunk
+		uint32 nCount;
+
+		if (bCompressed)
+		{
+			// Each chunk is a block that restarts the decompression and the delta conversion
+			uint16 nBlock = 0;
+			if (!rStream.ReadLE(nBlock))
+				bTruncated = true;
+
+			Block.SetNum(nBlock);
+			const uint32 nRead = uint32(rStream.Read(Block.GetPtr(), nBlock));
+			if (nRead < nBlock)
+				bTruncated = true;
+
+			const uint32 nChunkSamples = nChunk / nSampleBytes;
+			if (b16Bit)
+				nCount = IT_Decompress16(pChunk, nChunkSamples, Block.GetPtr(), nRead);
+			else
+				nCount = IT_Decompress8(pChunk, nChunkSamples, Block.GetPtr(), nRead);
+
+			if (nCount < nChunkSamples)
+				bTruncated = true;
+
+			Delta16 = 0;
+			Delta8 = 0;
+		}
+		else if (b12Bit)
+		{
+			// Two 12-bit samples are packed in three bytes
+			const uint32 nBytes = (nChunk * 3 + 3) >> 2;
+			const uint32 nRead = uint32(rStream.Read(pChunk, nBytes));
+			if (nRead < nBytes)
+				bTruncated = true;
+
+			// Expand backwards in place to two left aligned 16-bit samples per three bytes
+			const uint32 nGroups = (nRead + 2) / 3;
+			for (uint32 i = nGroups; i-- > 0;)
+			{
+				const uint8 Byte0 = pChunk[i * 3];
+				const uint8 Byte1 = pChunk[i * 3 + 1];
+				const uint8 Byte2 = pChunk[i * 3 + 2];
+
+				pChunk[i * 4] = uint8(Byte1 & 0xF0);
+				pChunk[i * 4 + 1] = Byte0;
+				pChunk[i * 4 + 2] = uint8(Byte1 << 4);
+				pChunk[i * 4 + 3] = Byte2;
+			}
+
+			nCount = nGroups * 2;
+		}
+		else
+		{
+			const uint32 nRead = uint32(rStream.Read(pChunk, nChunk));
+			if (nRead < nChunk)
+				bTruncated = true;
+
+			nCount = nRead / nSampleBytes;
+		}
+
+		// Motorola byte order
+		if (b16Bit && (Convert & IT_CONVERT_BIG_ENDIAN))
+		{
+			for (uint32 i = 0; i < nCount; i++)
+				FSwap(pChunk[i * 2], pChunk[i * 2 + 1]);
+		}
+
+		// Delta values, which IT2 also converts in uncompressed data
+		if (Convert & (IT_CONVERT_DELTA | IT_CONVERT_BYTE_DELTA))
+		{
+			if (b16Bit && !(Convert & IT_CONVERT_BYTE_DELTA))
+			{
+				for (uint32 i = 0; i < nCount; i++)
+				{
+					Delta16 += IT_ReadWord(pChunk + i * 2);
+					IT_WriteWord(pChunk + i * 2, Delta16);
+				}
+			}
+			else
+			{
+				for (uint32 i = 0; i < nCount * nSampleBytes; i++)
+				{
+					Delta8 += pChunk[i];
+					pChunk[i] = Delta8;
+				}
+			}
+		}
+
+		// Unsigned samples
+		if (!(Convert & IT_CONVERT_SIGNED))
+		{
+			for (uint32 i = 0; i < nCount; i++)
+				pChunk[i * nSampleBytes + nSampleBytes - 1] ^= 0x80;
+		}
+
+		// Keep the left channel of interleaved stereo data or the right one when its bit is set
+		if (bStereo)
+		{
+			nCount >>= 1;
+			if (nCount == 0)
+				break;
+
+			const uint32 iChannel = (Convert & IT_CONVERT_RIGHT_CHANNEL) ? 1 : 0;
+			for (uint32 i = 0; i < nCount; i++)
+			{
+				for (uint32 j = 0; j < nSampleBytes; j++)
+					pChunk[i * nSampleBytes + j] = pChunk[(i * 2 + iChannel) * nSampleBytes + j];
+			}
+		}
+
+		const uint32 nCopy = FMin(nCount * nSampleBytes, uint32(SampleData.GetNum()) - iOutput);
+		FMemory::Copy(SampleData.GetPtr() + iOutput, pChunk, nCopy);
+		iOutput += nCopy;
+	}
+
+	// IT2 keeps the length of a truncated sample
+	if (bTruncated)
+		FLog::Warning("IT: Sample data is truncated");
+
+	if (b16Bit)
+	{
+		int16* pSampleData16 = (int16*)SampleData.GetPtr();
+		for (int i = 0; i < rSample.m_nSamples; i++)
+			FCpu::ByteSwapLEtoCPU(pSampleData16[i]);
+
+		rSample.m_Waveform.Allocate(pSampleData16, uint(rSample.m_nSamples));
+	}
+	else
+	{
+		rSample.m_Waveform.Allocate((const int8*)SampleData.GetPtr(), uint(rSample.m_nSamples));
+	}
+
+	rSample.m_bValid = true;
+}
+
+// ----------------------------------------------------------------
+// Function:	IT_LoadSample
+// Description:	N/A
+// ----------------------------------------------------------------
+static bool IT_LoadSample(FReader& rStream, FModuleSample& rSample, FString& rName)
+{
+	// Read sample
+	IT_Sample ITSample;
+	F_MOD_HANDLE_IO(
+		rStream.ReadLE(ITSample.m_Identifier) &&
+		rStream.ReadNE(ITSample.m_aFilename) &&
+		rStream.ReadLE(ITSample.m_Zero) &&
+		rStream.ReadLE(ITSample.m_GlobalVolume) &&
+		rStream.ReadLE(ITSample.m_Flags) &&
+		rStream.ReadLE(ITSample.m_Volume) &&
+		rStream.ReadNE(ITSample.m_aName) &&
+		rStream.ReadLE(ITSample.m_Convert) &&
+		rStream.ReadLE(ITSample.m_Panning) &&
+		rStream.ReadLE(ITSample.m_Length) &&
+		rStream.ReadLE(ITSample.m_LoopStart) &&
+		rStream.ReadLE(ITSample.m_LoopEnd) &&
+		rStream.ReadLE(ITSample.m_C5Speed) &&
+		rStream.ReadLE(ITSample.m_SustainLoopStart) &&
+		rStream.ReadLE(ITSample.m_SustainLoopEnd) &&
+		rStream.ReadLE(ITSample.m_SamplePointer) &&
+		rStream.ReadLE(ITSample.m_VibratoSpeed) &&
+		rStream.ReadLE(ITSample.m_VibratoDepth) &&
+		rStream.ReadLE(ITSample.m_VibratoRate) &&
+		rStream.ReadLE(ITSample.m_VibratoType)
+	);
+
+	rName = IT_GetString(ITSample.m_aName, sizeof(ITSample.m_aName));
+
+	// Initialize sample
+	rSample.m_FineTune = int32(FMin(ITSample.m_C5Speed, uint32(FNumericLimits<int32>::GetMax())));
+	rSample.m_Volume = ITSample.m_Volume;
+	rSample.m_GlobalVolume = ITSample.m_GlobalVolume;
+	rSample.m_Panning = ITSample.m_Panning & ~IT_SAMPLE_PANNING_ON;
+	rSample.m_bPanning = (ITSample.m_Panning & IT_SAMPLE_PANNING_ON) != 0;
+	rSample.m_RelativeNote = 0;
+	rSample.m_LoopStart = int32(FMin(ITSample.m_LoopStart, uint32(IT_MAX_SAMPLE_LENGTH)));
+	rSample.m_LoopEnd = int32(FMin(ITSample.m_LoopEnd, uint32(IT_MAX_SAMPLE_LENGTH)));
+	rSample.m_SustainLoopStart = int32(FMin(ITSample.m_SustainLoopStart, uint32(IT_MAX_SAMPLE_LENGTH)));
+	rSample.m_SustainLoopEnd = int32(FMin(ITSample.m_SustainLoopEnd, uint32(IT_MAX_SAMPLE_LENGTH)));
+
+	if (ITSample.m_Flags & IT_SAMPLE_FLAG_LOOP)
+		rSample.m_LoopMode = ITSample.m_Flags & IT_SAMPLE_FLAG_PINGPONG_LOOP ? FModuleWaveform::LOOP_BIDIRECTIONAL : FModuleWaveform::LOOP_FORWARD;
+	else
+		rSample.m_LoopMode = FModuleWaveform::LOOP_NONE;
+
+	if (ITSample.m_Flags & IT_SAMPLE_FLAG_SUSTAIN_LOOP)
+		rSample.m_SustainLoopMode = ITSample.m_Flags & IT_SAMPLE_FLAG_PINGPONG_SUSTAIN_LOOP ? FModuleWaveform::LOOP_BIDIRECTIONAL : FModuleWaveform::LOOP_FORWARD;
+	else
+		rSample.m_SustainLoopMode = FModuleWaveform::LOOP_NONE;
+
+	// The vibrato speed of IT is the waveform rate and its rate is the depth sweep
+	rSample.m_Vibrato.m_Rate = ITSample.m_VibratoSpeed;
+	rSample.m_Vibrato.m_Depth = ITSample.m_VibratoDepth;
+	rSample.m_Vibrato.m_Sweep = ITSample.m_VibratoRate;
+	rSample.m_Vibrato.m_Type = ITSample.m_VibratoType;
+
+	// The waveform is often not set when the vibrato has no depth
+	if (ITSample.m_VibratoType > 3)
+	{
+		if (ITSample.m_VibratoDepth != 0)
+			FLog::Warning("IT: Invalid auto vibrato waveform %i, using sine", ITSample.m_VibratoType);
+		rSample.m_Vibrato.m_Type = 0;
+	}
+
+	// IT2 only loads the data of a sample that is associated with the header
+	if (!(ITSample.m_Flags & IT_SAMPLE_FLAG_ASSOCIATED) || ITSample.m_Length == 0)
+		return true;
+
+	if (ITSample.m_Length > uint32(IT_MAX_SAMPLE_LENGTH))
+	{
+		FLog::Warning("IT: Sample is too long (%u samples), skipping", ITSample.m_Length);
+		return true;
+	}
+
+	// IT2 loads the data of pointer 0 from the file header, which is skipped here
+	if (ITSample.m_SamplePointer == 0)
+		return true;
+
+	if (fint(ITSample.m_SamplePointer) >= rStream.GetSize())
+	{
+		FLog::Warning("IT: Sample data is past the end of the file, skipping");
+		return true;
+	}
+
+	// Read sample data
+	F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::BEGIN, ITSample.m_SamplePointer));
+
+	rSample.m_nSamples = int32(ITSample.m_Length);
+	IT_LoadSampleData(rStream, ITSample, rSample);
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	IT_ReadEnvelope
+// Description:	N/A
+// ----------------------------------------------------------------
+static bool IT_ReadEnvelope(FReader& rStream, IT_Envelope& rEnvelope)
+{
+	F_MOD_HANDLE_IO(
+		rStream.ReadLE(rEnvelope.m_Flags) &&
+		rStream.ReadLE(rEnvelope.m_nPoints) &&
+		rStream.ReadLE(rEnvelope.m_LoopStart) &&
+		rStream.ReadLE(rEnvelope.m_LoopEnd) &&
+		rStream.ReadLE(rEnvelope.m_SustainLoopStart) &&
+		rStream.ReadLE(rEnvelope.m_SustainLoopEnd)
+	);
+
+	for (IT_EnvelopePoint& rPoint : rEnvelope.m_aPoints)
+		F_MOD_HANDLE_IO(rStream.ReadLE(rPoint.m_Value) && rStream.ReadLE(rPoint.m_Tick));
+
+	F_MOD_HANDLE_IO(rStream.ReadLE(rEnvelope.m_Reserved));
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	IT_ReadInstrument
+// Description:	Reads an instrument of IT 2.00 and later
+// ----------------------------------------------------------------
+static bool IT_ReadInstrument(FReader& rStream, IT_Instrument& rInstrument)
+{
+	F_MOD_HANDLE_IO(
+		rStream.ReadLE(rInstrument.m_Identifier) &&
+		rStream.ReadNE(rInstrument.m_aFilename) &&
+		rStream.ReadLE(rInstrument.m_Zero) &&
+		rStream.ReadLE(rInstrument.m_NewNoteAction) &&
+		rStream.ReadLE(rInstrument.m_DuplicateCheckType) &&
+		rStream.ReadLE(rInstrument.m_DuplicateCheckAction) &&
+		rStream.ReadLE(rInstrument.m_FadeOut) &&
+		rStream.ReadLE(rInstrument.m_PitchPanSeparation) &&
+		rStream.ReadLE(rInstrument.m_PitchPanCenter) &&
+		rStream.ReadLE(rInstrument.m_GlobalVolume) &&
+		rStream.ReadLE(rInstrument.m_Panning) &&
+		rStream.ReadLE(rInstrument.m_RandomVolume) &&
+		rStream.ReadLE(rInstrument.m_RandomPanning) &&
+		rStream.ReadLE(rInstrument.m_TrackerVersion) &&
+		rStream.ReadLE(rInstrument.m_nSamples) &&
+		rStream.ReadLE(rInstrument.m_Reserved) &&
+		rStream.ReadNE(rInstrument.m_aName) &&
+		rStream.ReadLE(rInstrument.m_FilterCutoff) &&
+		rStream.ReadLE(rInstrument.m_FilterResonance) &&
+		rStream.ReadLE(rInstrument.m_MIDIChannel) &&
+		rStream.ReadLE(rInstrument.m_MIDIProgram) &&
+		rStream.ReadLE(rInstrument.m_MIDIBank) &&
+		rStream.ReadNE(rInstrument.m_aKeyboard)
+	);
+
+	for (IT_Envelope& rEnvelope : rInstrument.m_aEnvelopes)
+	{
+		if (!IT_ReadEnvelope(rStream, rEnvelope))
+			return false;
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	IT_ReadOldInstrument
+// Description:	Reads an instrument of IT 1.xx and converts it the way IT2 does
+// ----------------------------------------------------------------
+static bool IT_ReadOldInstrument(FReader& rStream, IT_Instrument& rInstrument)
+{
+	IT_Envelope& rVolumeEnvelope = rInstrument.m_aEnvelopes[0];
+
+	// The duplicate note check of an old instrument is read as the type
+	F_MOD_HANDLE_IO(
+		rStream.ReadLE(rInstrument.m_Identifier) &&
+		rStream.ReadNE(rInstrument.m_aFilename) &&
+		rStream.ReadLE(rInstrument.m_Zero) &&
+		rStream.ReadLE(rVolumeEnvelope.m_Flags) &&
+		rStream.ReadLE(rVolumeEnvelope.m_LoopStart) &&
+		rStream.ReadLE(rVolumeEnvelope.m_LoopEnd) &&
+		rStream.ReadLE(rVolumeEnvelope.m_SustainLoopStart) &&
+		rStream.ReadLE(rVolumeEnvelope.m_SustainLoopEnd) &&
+		rStream.Seek(FSeekOrigin::CURRENT, 2) &&
+		rStream.ReadLE(rInstrument.m_FadeOut) &&
+		rStream.ReadLE(rInstrument.m_NewNoteAction) &&
+		rStream.ReadLE(rInstrument.m_DuplicateCheckType) &&
+		rStream.ReadLE(rInstrument.m_TrackerVersion) &&
+		rStream.ReadLE(rInstrument.m_nSamples) &&
+		rStream.ReadLE(rInstrument.m_Reserved) &&
+		rStream.ReadNE(rInstrument.m_aName) &&
+		rStream.Seek(FSeekOrigin::CURRENT, 6) &&
+		rStream.ReadNE(rInstrument.m_aKeyboard) &&
+		rStream.Seek(FSeekOrigin::CURRENT, 200)
+	);
+
+	// The volume envelope points end at 0xFFFF and store the value in the high byte
+	int nPoints = 0;
+	while (nPoints < F_MOD_MAX_ENVELOPE_POINTS)
+	{
+		uint16 Point;
+		F_MOD_HANDLE_IO(rStream.ReadLE(Point));
+
+		if (Point == 0xFFFF)
+			break;
+
+		rVolumeEnvelope.m_aPoints[nPoints].m_Tick = Point & 0xFF;
+		rVolumeEnvelope.m_aPoints[nPoints].m_Value = uint8(Point >> 8);
+		nPoints++;
+	}
+
+	rVolumeEnvelope.m_nPoints = uint8(nPoints);
+
+	// Defaults of the fields that an old instrument does not have
+	rInstrument.m_FadeOut *= 2;
+	rInstrument.m_PitchPanCenter = 60;
+	rInstrument.m_GlobalVolume = 128;
+	rInstrument.m_Panning = 32 | IT_INSTRUMENT_PANNING_OFF;
+
+	for (int i = 1; i < 3; i++)
+	{
+		rInstrument.m_aEnvelopes[i].m_nPoints = 2;
+		rInstrument.m_aEnvelopes[i].m_aPoints[1].m_Tick = 99;
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	IT_GetNoteNumber
+// Description:	N/A
+// ----------------------------------------------------------------
+static sint8 IT_GetNoteNumber(const uint8 Note)
+{
+	if (Note < F_MOD_MAX_NOTES)
+		return sint8(Note);
+	if (Note == IT_NOTE_OFF)
+		return F_MOD_NOTE_KEY_OFF;
+	if (Note == IT_NOTE_CUT)
+		return F_MOD_NOTE_CUT;
+
+	// Every other note fades out
+	return F_MOD_NOTE_FADE;
+}
+
+// ----------------------------------------------------------------
+// Function:	IT_GetEnvelope
+// Description:	Converts an envelope, the pitch envelope can control the filter
+// ----------------------------------------------------------------
+static void IT_GetEnvelope(const IT_Envelope& ITEnvelope, FModuleInstrument::LEnvelope& rEnvelope, const bool bSigned, const bool bPitch)
+{
+	if (ITEnvelope.m_nPoints > F_MOD_MAX_ENVELOPE_POINTS)
+		FLog::Warning("IT: Too many envelope points, clamping");
+	if (ITEnvelope.m_LoopStart >= F_MOD_MAX_ENVELOPE_POINTS)
+		FLog::Warning("IT: Invalid envelope loop start, clamping");
+	if (ITEnvelope.m_SustainLoopStart >= F_MOD_MAX_ENVELOPE_POINTS)
+		FLog::Warning("IT: Invalid envelope sustain loop start, clamping");
+
+	// Only the loop starts index a point, IT2 compares the loop ends with the next point
+	rEnvelope.m_nPoints = FMin(ITEnvelope.m_nPoints, uint8(F_MOD_MAX_ENVELOPE_POINTS));
+	rEnvelope.m_iLoopStart = FMin(ITEnvelope.m_LoopStart, uint8(F_MOD_MAX_ENVELOPE_POINTS - 1));
+	rEnvelope.m_iLoopEnd = ITEnvelope.m_LoopEnd;
+	rEnvelope.m_iSustainStart = FMin(ITEnvelope.m_SustainLoopStart, uint8(F_MOD_MAX_ENVELOPE_POINTS - 1));
+	rEnvelope.m_iSustainEnd = ITEnvelope.m_SustainLoopEnd;
+
+	rEnvelope.m_Flags = 0;
+	if (ITEnvelope.m_Flags & IT_ENVELOPE_FLAG_ON)
+		rEnvelope.m_Flags |= FModuleInstrument::ENVELOPE_FLAG_ON;
+	if (ITEnvelope.m_Flags & IT_ENVELOPE_FLAG_LOOP)
+		rEnvelope.m_Flags |= FModuleInstrument::ENVELOPE_FLAG_LOOP;
+	if (ITEnvelope.m_Flags & IT_ENVELOPE_FLAG_SUSTAIN_LOOP)
+		rEnvelope.m_Flags |= FModuleInstrument::ENVELOPE_FLAG_SUSTAIN;
+	if (ITEnvelope.m_Flags & IT_ENVELOPE_FLAG_CARRY)
+		rEnvelope.m_Flags |= FModuleInstrument::ENVELOPE_FLAG_CARRY;
+	if (bPitch && (ITEnvelope.m_Flags & IT_ENVELOPE_FLAG_FILTER))
+		rEnvelope.m_Flags |= FModuleInstrument::ENVELOPE_FLAG_FILTER;
+
+	for (int i = 0; i < F_MOD_MAX_ENVELOPE_POINTS; i++)
+	{
+		const IT_EnvelopePoint& Point = ITEnvelope.m_aPoints[i];
+		rEnvelope.m_aPoints[i].x = Point.m_Tick;
+		rEnvelope.m_aPoints[i].y = bSigned ? int16(int8(Point.m_Value)) : int16(Point.m_Value);
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	IT_GetInstrument
+// Description:	N/A
+// ----------------------------------------------------------------
+static void IT_GetInstrument(const IT_Instrument& ITInstrument, FModuleInstrument& rInstrument)
+{
+	if (ITInstrument.m_NewNoteAction > FModuleInstrument::NNA_NOTE_FADE)
+		FLog::Warning("IT: Invalid new note action %i, clamping", ITInstrument.m_NewNoteAction);
+	if (ITInstrument.m_DuplicateCheckType > FModuleInstrument::DCT_INSTRUMENT)
+		FLog::Warning("IT: Invalid duplicate check type %i, checking the sample", ITInstrument.m_DuplicateCheckType);
+	if (ITInstrument.m_DuplicateCheckAction > FModuleInstrument::DCA_NOTE_FADE && ITInstrument.m_DuplicateCheckType != FModuleInstrument::DCT_OFF)
+		FLog::Warning("IT: Invalid duplicate check action %i, clamping", ITInstrument.m_DuplicateCheckAction);
+
+	rInstrument.m_bValid = true;
+	rInstrument.m_NewNoteAction = FModuleInstrument::LNewNoteAction(FMin(ITInstrument.m_NewNoteAction, uint8(FModuleInstrument::NNA_NOTE_FADE)));
+	// IT2 compares the sample for a duplicate check type above 3
+	rInstrument.m_DuplicateCheckType = ITInstrument.m_DuplicateCheckType > FModuleInstrument::DCT_INSTRUMENT ? FModuleInstrument::DCT_SAMPLE : FModuleInstrument::LDuplicateCheckType(ITInstrument.m_DuplicateCheckType);
+	rInstrument.m_DuplicateCheckAction = FModuleInstrument::LDuplicateCheckAction(FMin(ITInstrument.m_DuplicateCheckAction, uint8(FModuleInstrument::DCA_NOTE_FADE)));
+	rInstrument.m_FadeOut = ITInstrument.m_FadeOut;
+	rInstrument.m_PitchPanSeparation = ITInstrument.m_PitchPanSeparation;
+	rInstrument.m_PitchPanCenter = ITInstrument.m_PitchPanCenter;
+	rInstrument.m_GlobalVolume = ITInstrument.m_GlobalVolume;
+	rInstrument.m_Panning = ITInstrument.m_Panning & ~IT_INSTRUMENT_PANNING_OFF;
+	rInstrument.m_bPanning = (ITInstrument.m_Panning & IT_INSTRUMENT_PANNING_OFF) == 0;
+	rInstrument.m_RandomVolume = ITInstrument.m_RandomVolume;
+	rInstrument.m_RandomPanning = ITInstrument.m_RandomPanning;
+	rInstrument.m_FilterCutoff = ITInstrument.m_FilterCutoff;
+	rInstrument.m_FilterResonance = ITInstrument.m_FilterResonance;
+	rInstrument.m_MIDIChannel = ITInstrument.m_MIDIChannel;
+	rInstrument.m_MIDIProgram = ITInstrument.m_MIDIProgram;
+
+	IT_GetEnvelope(ITInstrument.m_aEnvelopes[0], rInstrument.m_VolumeEnvelope, false, false);
+	IT_GetEnvelope(ITInstrument.m_aEnvelopes[1], rInstrument.m_PanningEnvelope, true, false);
+	IT_GetEnvelope(ITInstrument.m_aEnvelopes[2], rInstrument.m_PitchEnvelope, true, true);
+
+	// The keyboard stores the note and the sample number of each note where sample number 0 plays no sample and IT2 plays a note out of range as a note off, cut or fade as in a pattern
+	for (int i = 0; i < F_MOD_MAX_NOTES; i++)
+	{
+		const uint8 Sample = ITInstrument.m_aKeyboard[i * 2 + 1];
+		rInstrument.m_aKeyboard[i].m_Note = uint8(IT_GetNoteNumber(ITInstrument.m_aKeyboard[i * 2]));
+		rInstrument.m_aKeyboard[i].m_iSample = Sample == 0 ? uint8(FModuleInstrument::KEYBOARD_NO_SAMPLE) : uint8(Sample - 1);
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	IT_AddRow
+// Description:	Adds the present cells of a row in channel order and clears them
+// ----------------------------------------------------------------
+static void IT_AddRow(FArray<FModuleNote>& rNotes, FModuleNote aRow[F_MOD_MAX_CHANNELS], const int Row, int& rnChannels)
+{
+	for (int i = 0; i < F_MOD_MAX_CHANNELS; i++)
+	{
+		if (aRow[i].m_Mask == 0)
+			continue;
+
+		// The index has 64 channels per row until the number of channels is known
+		aRow[i].m_Index = uint16(Row * F_MOD_MAX_CHANNELS + i);
+		rNotes.PushBack(aRow[i]);
+		aRow[i] = FModuleNote();
+		rnChannels = FMax(rnChannels, i + 1);
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	IT_LoadPattern
+// Description:	Decodes a pattern and expands the cells that reuse the last values of a channel
+// ----------------------------------------------------------------
+static bool IT_LoadPattern(FReader& rStream, FArray<FModuleNote>& rNotes, int& rnRows, int& rnChannels, IT_PatternWarnings& rWarnings)
+{
+	uint16 nDataBytes;
+	uint16 nRows;
+	uint32 Reserved;
+	F_MOD_HANDLE_IO(rStream.ReadLE(nDataBytes) && rStream.ReadLE(nRows) && rStream.ReadLE(Reserved));
+
+	if (nRows > IT_MAX_ROWS)
+	{
+		FLog::Error("IT: %i rows in a pattern, max is %i", nRows, IT_MAX_ROWS);
+		return false;
+	}
+
+	// IT2 plays a pattern without data as 64 empty rows
+	if (nDataBytes == 0 || nRows == 0)
+		return true;
+
+	FArray<uint8> Data;
+	Data.SetNum(nDataBytes);
+	const int nRead = int(rStream.Read(Data.GetPtr(), nDataBytes));
+	bool bTruncated = nRead < nDataBytes;
+
+	// Last values of every channel byte, where 0 is the invalid channel -1
+	IT_PatternChannel aChannels[IT_PATTERN_CHANNEL_MASK + 1];
+	FModuleNote aRow[F_MOD_MAX_CHANNELS];
+	int iData = 0;
+	int Row = 0;
+
+	// Some trackers end the data before the last row, which leaves the rest of the rows empty
+	while (Row < nRows && iData < nRead)
+	{
+		const uint8 ChannelVariable = Data[iData++];
+
+		// End of row
+		if (ChannelVariable == 0)
+		{
+			IT_AddRow(rNotes, aRow, Row, rnChannels);
+			Row++;
+			continue;
+		}
+
+		IT_PatternChannel& rChannel = aChannels[ChannelVariable & IT_PATTERN_CHANNEL_MASK];
+		const bool bMaskSet = rChannel.m_bMask || (ChannelVariable & IT_PATTERN_NEW_MASK) != 0;
+
+		if (ChannelVariable & IT_PATTERN_NEW_MASK)
+		{
+			if (iData >= nRead)
+			{
+				bTruncated = true;
+				break;
+			}
+
+			rChannel.m_Mask = Data[iData++];
+			rChannel.m_bMask = true;
+		}
+
+		const uint8 Mask = rChannel.m_Mask;
+		const int nFieldBytes = (Mask & IT_PATTERN_NOTE ? 1 : 0) + (Mask & IT_PATTERN_INSTRUMENT ? 1 : 0) + (Mask & IT_PATTERN_VOLUME_COLUMN ? 1 : 0) + (Mask & IT_PATTERN_EFFECT ? 2 : 0);
+
+		if (iData + nFieldBytes > nRead)
+		{
+			bTruncated = true;
+			break;
+		}
+
+		if (Mask & IT_PATTERN_NOTE)
+		{
+			rChannel.m_Note = Data[iData++];
+			rChannel.m_bNote = true;
+		}
+
+		if (Mask & IT_PATTERN_INSTRUMENT)
+		{
+			rChannel.m_Instrument = Data[iData++];
+			rChannel.m_bInstrument = true;
+		}
+
+		if (Mask & IT_PATTERN_VOLUME_COLUMN)
+		{
+			rChannel.m_VolumeColumn = Data[iData++];
+			rChannel.m_bVolumeColumn = true;
+		}
+
+		if (Mask & IT_PATTERN_EFFECT)
+		{
+			rChannel.m_Effect = Data[iData++];
+			rChannel.m_EffectParam = Data[iData++];
+			rChannel.m_bEffect = true;
+		}
+
+		// IT2 writes outside of its 64 channels for these
+		const int iChannel = (ChannelVariable & IT_PATTERN_CHANNEL_MASK) - 1;
+		if (iChannel < 0 || iChannel >= F_MOD_MAX_CHANNELS)
+		{
+			rWarnings.m_nInvalidChannels++;
+			continue;
+		}
+
+		// The last cell of a channel in a row is used
+		FModuleNote& rNote = aRow[iChannel];
+		if (rNote.m_Mask != 0)
+		{
+			rWarnings.m_nDuplicateChannels++;
+			rNote = FModuleNote();
+		}
+
+		rNote.m_Mask = FModuleNote::MASK_PRESENT;
+
+		if (!bMaskSet)
+			rWarnings.m_nUnsetValues++;
+
+		if (Mask & (IT_PATTERN_NOTE | IT_PATTERN_LAST_NOTE))
+		{
+			if (rChannel.m_bNote)
+			{
+				rNote.m_NoteNumber = IT_GetNoteNumber(rChannel.m_Note);
+				rNote.m_Mask |= FModuleNote::MASK_NOTE;
+			}
+			else
+			{
+				rWarnings.m_nUnsetValues++;
+			}
+		}
+
+		if (Mask & (IT_PATTERN_INSTRUMENT | IT_PATTERN_LAST_INSTRUMENT))
+		{
+			if (rChannel.m_bInstrument)
+			{
+				rNote.m_iInstrument = int16(rChannel.m_Instrument - 1);
+				rNote.m_Mask |= FModuleNote::MASK_INSTRUMENT;
+			}
+			else
+			{
+				rWarnings.m_nUnsetValues++;
+			}
+		}
+
+		if (Mask & (IT_PATTERN_VOLUME_COLUMN | IT_PATTERN_LAST_VOLUME_COLUMN))
+		{
+			if (rChannel.m_bVolumeColumn)
+			{
+				rNote.m_VolumeColumn = rChannel.m_VolumeColumn;
+				rNote.m_Mask |= FModuleNote::MASK_VOLUME_COLUMN;
+			}
+			else
+			{
+				rWarnings.m_nUnsetValues++;
+			}
+		}
+
+		if (Mask & (IT_PATTERN_EFFECT | IT_PATTERN_LAST_EFFECT))
+		{
+			if (rChannel.m_bEffect)
+			{
+				rNote.m_Effect = rChannel.m_Effect;
+				rNote.m_EffectParam = rChannel.m_EffectParam;
+				rNote.m_Mask |= FModuleNote::MASK_EFFECT;
+			}
+			else
+			{
+				rWarnings.m_nUnsetValues++;
+			}
+		}
+	}
+
+	// Add the cells of the row that the data ends in
+	if (Row < nRows)
+		IT_AddRow(rNotes, aRow, Row, rnChannels);
+
+	if (bTruncated)
+		rWarnings.m_nTruncatedPatterns++;
+
+	rnRows = nRows;
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	LoadIT
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FModuleSong::LoadIT(FReader& rStream, const FModulePreferences&, FModuleInfo* pModuleInfo)
+{
+	// Read header
+	IT_Header Header;
+	F_MOD_HANDLE_IO(
+		rStream.ReadLE(Header.m_Identifier) &&
+		rStream.ReadNE(Header.m_aSongName) &&
+		rStream.ReadLE(Header.m_PatternHighlight) &&
+		rStream.ReadLE(Header.m_nOrders) &&
+		rStream.ReadLE(Header.m_nInstruments) &&
+		rStream.ReadLE(Header.m_nSamples) &&
+		rStream.ReadLE(Header.m_nPatterns) &&
+		rStream.ReadLE(Header.m_CreatedWith) &&
+		rStream.ReadLE(Header.m_CompatibleWith) &&
+		rStream.ReadLE(Header.m_Flags) &&
+		rStream.ReadLE(Header.m_Special) &&
+		rStream.ReadLE(Header.m_GlobalVolume) &&
+		rStream.ReadLE(Header.m_MixVolume) &&
+		rStream.ReadLE(Header.m_InitialSpeed) &&
+		rStream.ReadLE(Header.m_InitialTempo) &&
+		rStream.ReadLE(Header.m_PanningSeparation) &&
+		rStream.ReadLE(Header.m_PitchWheelDepth) &&
+		rStream.ReadLE(Header.m_MessageLength) &&
+		rStream.ReadLE(Header.m_MessageOffset) &&
+		rStream.ReadLE(Header.m_Reserved) &&
+		rStream.ReadNE(Header.m_aChannelPanning) &&
+		rStream.ReadNE(Header.m_aChannelVolume)
+	);
+
+	// Check identifier
+	if (Header.m_Identifier != IT_ID_IMPM)
+	{
+		FLog::Error("IT: Unknown identifier 0x%.4X", Header.m_Identifier);
+		return false;
+	}
+
+	// Check limits, the order list ends with an extra order that IT2 does not load
+	if (Header.m_nOrders > F_MOD_MAX_ORDERS + 1)
+	{
+		FLog::Error("IT: %i orders, max is %i", Header.m_nOrders, F_MOD_MAX_ORDERS + 1);
+		return false;
+	}
+	if (Header.m_nInstruments > IT_MAX_INSTRUMENTS)
+	{
+		FLog::Error("IT: %i instruments, max is %i", Header.m_nInstruments, IT_MAX_INSTRUMENTS);
+		return false;
+	}
+	if (Header.m_nSamples > IT_MAX_SAMPLES)
+	{
+		FLog::Error("IT: %i samples, max is %i", Header.m_nSamples, IT_MAX_SAMPLES);
+		return false;
+	}
+	if (Header.m_nPatterns > F_MOD_MAX_PATTERNS)
+	{
+		FLog::Error("IT: %i patterns, max is %i", Header.m_nPatterns, F_MOD_MAX_PATTERNS);
+		return false;
+	}
+	if (Header.m_nPatterns > IT_MAX_PATTERNS)
+		FLog::Warning("IT: %i patterns, only the first %i can play", Header.m_nPatterns, IT_MAX_PATTERNS);
+
+	// Read pattern orders, 254 is skipped and 255 ends the song
+	const int nOrders = FMax(int(Header.m_nOrders) - 1, 0);
+	F_MOD_HANDLE_IO(rStream.Read(m_aOrders, nOrders) == nOrders);
+	FMemory::Fill(m_aOrders + nOrders, size_t(F_MOD_MAX_ORDERS - nOrders), 0xFF);
+	m_nOrders = uint16(nOrders);
+
+	// Read pointers
+	FArray<uint32> InstrumentPointers;
+	FArray<uint32> SamplePointers;
+	FArray<uint32> PatternPointers;
+	InstrumentPointers.SetNum(Header.m_nInstruments);
+	SamplePointers.SetNum(Header.m_nSamples);
+	PatternPointers.SetNum(Header.m_nPatterns);
+
+	F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::BEGIN, 192 + Header.m_nOrders));
+
+	for (int i = 0; i < Header.m_nInstruments; i++)
+		F_MOD_HANDLE_IO(rStream.ReadLE(InstrumentPointers[i]));
+
+	for (int i = 0; i < Header.m_nSamples; i++)
+		F_MOD_HANDLE_IO(rStream.ReadLE(SamplePointers[i]));
+
+	for (int i = 0; i < Header.m_nPatterns; i++)
+		F_MOD_HANDLE_IO(rStream.ReadLE(PatternPointers[i]));
+
+	// Skip the edit history, of which IT2 skips 65534 entries at most and the size in 16 bits
+	if (Header.m_Special & IT_SPECIAL_EDIT_HISTORY)
+	{
+		uint16 nEntries;
+		F_MOD_HANDLE_IO(rStream.ReadLE(nEntries));
+
+		if (nEntries == 0xFFFF)
+			nEntries--;
+
+		F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::CURRENT, (nEntries * 8) & 0xFFFF));
+	}
+
+	// Read the MIDI configuration that the Zxx and SFx macros use
+	if (Header.m_Special & IT_SPECIAL_MIDI_CONFIGURATION)
+	{
+		m_MIDIConfiguration.SetNum(IT_MIDI_CONFIGURATION_SIZE);
+		FMemory::Zero(m_MIDIConfiguration.GetPtr(), size_t(IT_MIDI_CONFIGURATION_SIZE));
+
+		if (rStream.Read(m_MIDIConfiguration.GetPtr(), IT_MIDI_CONFIGURATION_SIZE) != IT_MIDI_CONFIGURATION_SIZE)
+			FLog::Warning("IT: MIDI configuration is past the end of the file");
+	}
+
+	// Read message with carriage returns as line breaks
+	if (pModuleInfo != nullptr && (Header.m_Special & IT_SPECIAL_MESSAGE) && Header.m_MessageLength > 0 && Header.m_MessageOffset > 0)
+	{
+		FArray<char> Message;
+		Message.SetNum(FMin(int(Header.m_MessageLength), int(IT_MAX_MESSAGE_LENGTH)));
+
+		if (rStream.Seek(FSeekOrigin::BEGIN, Header.m_MessageOffset))
+		{
+			const int nRead = int(rStream.Read(Message.GetPtr(), Message.GetNum()));
+			pModuleInfo->m_Comment = IT_GetString(Message.GetPtr(), nRead);
+			pModuleInfo->m_Comment.Replace('\r', '\n');
+		}
+	}
+
+	const bool bInstrumentMode = (Header.m_Flags & IT_FLAG_INSTRUMENT_MODE) != 0;
+
+	// Load instruments
+	if (bInstrumentMode)
+	{
+		AllocateInstruments(Header.m_nInstruments);
+
+		for (int i = 0; i < Header.m_nInstruments; i++)
+		{
+			FString Name;
+			const uint32 Pointer = InstrumentPointers[i];
+
+			if (Pointer != 0 && fint(Pointer) >= rStream.GetSize())
+			{
+				FLog::Warning("IT: Instrument %i is past the end of the file, skipping", i + 1);
+			}
+			else if (Pointer != 0)
+			{
+				F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::BEGIN, Pointer));
+
+				IT_Instrument ITInstrument;
+				if (Header.m_CompatibleWith >= 0x200)
+				{
+					if (!IT_ReadInstrument(rStream, ITInstrument))
+						return false;
+				}
+				else
+				{
+					if (!IT_ReadOldInstrument(rStream, ITInstrument))
+						return false;
+				}
+
+				IT_GetInstrument(ITInstrument, m_Instruments[i]);
+				Name = IT_GetString(ITInstrument.m_aName, sizeof(ITInstrument.m_aName));
+			}
+
+			if (pModuleInfo != nullptr)
+				pModuleInfo->m_InstrumentNames.PushBack(Name);
+		}
+
+		for (int i = 0; i < Header.m_nSamples; i++)
+			m_Samples.PushBack(FUniquePtr<FModuleSample>(new FModuleSample));
+	}
+	else
+	{
+		// Every sample is an instrument in sample mode
+		AllocateInstruments(Header.m_nSamples);
+
+		for (int i = 0; i < Header.m_nSamples; i++)
+		{
+			m_Instruments[i].AllocateSamples(m_Samples, 1);
+			m_Instruments[i].m_bValid = SamplePointers[i] != 0;
+		}
+	}
+
+	// Load samples in file order
+	for (int i = 0; i < Header.m_nSamples; i++)
+	{
+		FString Name;
+		const uint32 Pointer = SamplePointers[i];
+
+		// IT2 clears every sample to a blank header with volume 64 before loading
+		m_Samples[i]->m_Volume = 64;
+
+		if (Pointer != 0 && fint(Pointer) >= rStream.GetSize())
+		{
+			FLog::Warning("IT: Sample %i is past the end of the file, skipping", i + 1);
+		}
+		else if (Pointer != 0)
+		{
+			F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::BEGIN, Pointer));
+
+			if (!IT_LoadSample(rStream, *m_Samples[i], Name))
+				return false;
+		}
+
+		if (pModuleInfo != nullptr && !bInstrumentMode)
+			pModuleInfo->m_InstrumentNames.PushBack(Name);
+	}
+
+	// The keyboard of an instrument uses the sample numbers of the song
+	if (bInstrumentMode)
+	{
+		for (FModuleInstrument& rInstrument : m_Instruments)
+		{
+			if (rInstrument.m_bValid)
+				rInstrument.AssignSongSamples(m_Samples);
+		}
+	}
+
+	// Load patterns
+	{
+		// A pattern that is not in the file plays as 64 empty rows
+		const int nLoadedPatterns = FMin(int(Header.m_nPatterns), int(IT_MAX_PATTERNS));
+		int nPatterns = nLoadedPatterns;
+		for (int i = 0; i < m_nOrders; i++)
+		{
+			if (m_aOrders[i] < IT_MAX_PATTERNS)
+				nPatterns = FMax(nPatterns, m_aOrders[i] + 1);
+		}
+
+		FArray<FArray<FModuleNote>> PatternNotes;
+		PatternNotes.SetNum(nPatterns);
+		FArray<int> PatternRows;
+		PatternRows.SetNum(nPatterns, 64);
+
+		IT_PatternWarnings Warnings;
+		int nChannels = 1;
+
+		for (int i = 0; i < nLoadedPatterns; i++)
+		{
+			const uint32 Pointer = PatternPointers[i];
+			if (Pointer == 0)
+				continue;
+
+			if (fint(Pointer) >= rStream.GetSize())
+			{
+				FLog::Warning("IT: Pattern %i is past the end of the file, skipping", i);
+				continue;
+			}
+
+			F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::BEGIN, Pointer));
+
+			if (!IT_LoadPattern(rStream, PatternNotes[i], PatternRows[i], nChannels, Warnings))
+				return false;
+		}
+
+		if (Warnings.m_nInvalidChannels > 0)
+			FLog::Warning("IT: Invalid pattern channel, skipping (%i times)", Warnings.m_nInvalidChannels);
+		if (Warnings.m_nDuplicateChannels > 0)
+			FLog::Warning("IT: Pattern channel used twice in a row, using the last (%i times)", Warnings.m_nDuplicateChannels);
+		if (Warnings.m_nUnsetValues > 0)
+			FLog::Warning("IT: Pattern reuses a value that is not set, skipping (%i times)", Warnings.m_nUnsetValues);
+		if (Warnings.m_nTruncatedPatterns > 0)
+			FLog::Warning("IT: Pattern data is truncated (%i patterns)", Warnings.m_nTruncatedPatterns);
+
+		// Index the notes by the number of channels
+		AllocatePatterns(nPatterns);
+
+		for (int i = 0; i < nPatterns; i++)
+		{
+			for (FModuleNote& rNote : PatternNotes[i])
+				rNote.m_Index = uint16(rNote.m_Index / F_MOD_MAX_CHANNELS * nChannels + rNote.m_Index % F_MOD_MAX_CHANNELS);
+
+			m_Patterns[i].Construct(PatternNotes[i], PatternRows[i]);
+		}
+
+		m_nChannels = uint8(nChannels);
+	}
+
+	// Initialize
+	m_bLoaded = true;
+	m_Tracker = FModuleSong::TRACKER_IT;
+	m_FormatFlags = Header.m_Flags;
+	m_InitialTempo = FMax(Header.m_InitialTempo, uint8(IT_MIN_TEMPO));
+	m_InitialSpeed = FMax(Header.m_InitialSpeed, uint8(1));
+	m_InitialGlobalVolume = Header.m_GlobalVolume;
+	m_MixVolume = Header.m_MixVolume;
+	m_PanningSeparation = Header.m_PanningSeparation;
+	m_iRestartPosition = 0;
+
+	FMemory::Copy(m_aInitialPanning, Header.m_aChannelPanning, sizeof(m_aInitialPanning));
+	FMemory::Copy(m_aInitialChannelVolume, Header.m_aChannelVolume, sizeof(m_aInitialChannelVolume));
+
+	// Module info
+	if (pModuleInfo != nullptr)
+	{
+		pModuleInfo->m_Name = IT_GetString(Header.m_aSongName, sizeof(Header.m_aSongName));
+		pModuleInfo->m_Name.Trim();
+		pModuleInfo->m_Format = "IT (Impulse Tracker)";
+
+		switch (Header.m_CreatedWith >> 12)
+		{
+			case 0: pModuleInfo->m_TrackerName = Header.m_CreatedWith == 0x0888 ? "ModPlug Tracker" : "Impulse Tracker"; break;
+			case 1: pModuleInfo->m_TrackerName = "Schism Tracker"; break;
+			case 5: pModuleInfo->m_TrackerName = "OpenMPT"; break;
+			default: pModuleInfo->m_TrackerName = "Unknown"; break;
+		}
+
+		pModuleInfo->m_TrackerName += FStringFormat(" %x.%.2x", (Header.m_CreatedWith & 0xFFF) >> 8, Header.m_CreatedWith & 0xFF);
+	}
+
+	return true;
+}

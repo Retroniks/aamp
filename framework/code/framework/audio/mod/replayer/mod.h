@@ -8,7 +8,6 @@
 
 #include <framework/base/class.h>
 #include <framework/base/container/string.h>
-#include <framework/base/container/staticstring.h>
 #include "mod_instrument.h"
 #include "mod_constants.h"
 #include "mod_pattern.h"
@@ -53,7 +52,8 @@ public:
 	{
 		TRACKER_PT,		// ProTracker
 		TRACKER_ST3,	// ScreamTracker 3
-		TRACKER_FT2		// FastTracker 2
+		TRACKER_FT2,	// FastTracker 2
+		TRACKER_IT		// Impulse Tracker
 	};
 
 	FModuleSong();
@@ -71,8 +71,18 @@ public:
 	int GetInitialTempo() const { return m_InitialTempo; }
 	// Returns the initial speed
 	int GetInitialSpeed() const { return m_InitialSpeed; }
+	// Returns the initial global volume
+	int GetInitialGlobalVolume() const { return m_InitialGlobalVolume; }
 	// Returns the initial panning for a channel
 	int GetInitialPanning(int i) const { return m_aInitialPanning[i]; }
+	// Returns the initial volume for a channel
+	int GetInitialChannelVolume(int i) const { return m_aInitialChannelVolume[i]; }
+	// Returns the mix volume
+	int GetMixVolume() const { return m_MixVolume; }
+	// Returns the panning separation
+	int GetPanningSeparation() const { return m_PanningSeparation; }
+	// Returns the MIDI configuration of an IT song, empty if the song has none
+	const FArray<char>& GetMIDIConfiguration() const { return m_MIDIConfiguration; }
 	// Returns the restart position if playback is looping
 	int GetRestartPosition() const { return m_iRestartPosition; }
 	// Returns the number of channels
@@ -83,12 +93,16 @@ public:
 	int GetNumOrders() const { return m_nOrders; }
 	// Returns the number of instruments
 	int GetNumInstruments() const { return m_Instruments.GetNum(); }
+	// Returns the number of samples
+	int GetNumSamples() const { return m_Samples.GetNum(); }
 	// Returns a pattern order by index
 	int GetOrder(int i) const { return m_aOrders[i]; }
 	// Returns a pattern by index
 	const FModulePattern& GetPattern(int i) const { return m_Patterns[i]; }
 	// Returns a instrument by index
 	const FModuleInstrument& GetInstrument(int i) const { return m_Instruments[i]; }
+	// Returns a sample by index
+	const FModuleSample& GetSample(int i) const { return *m_Samples[i]; }
 
 	// Returns true if the specified note is valid for the specified instrument
 	bool IsValidNote(int iInstrument, int Note) const;
@@ -118,22 +132,45 @@ private:
 	bool LoadS3M(FReader&, const FModulePreferences&, FModuleInfo * = nullptr);
 	// Load .xm module
 	bool LoadXM(FReader&, const FModulePreferences&, FModuleInfo * = nullptr);
+	// Load .it module
+	bool LoadIT(FReader&, const FModulePreferences&, FModuleInfo * = nullptr);
 
 private:
-	FArray<FModulePattern> m_Patterns;				// Pattern list
-	FArray<FModuleInstrument> m_Instruments;		// Instrument list
+	// Pattern list
+	FArray<FModulePattern> m_Patterns;
+	// Instrument list
+	FArray<FModuleInstrument> m_Instruments;
+	// Sample list that the instruments point into
+	FArray<FUniquePtr<FModuleSample>> m_Samples;
+	// IT only: The 9 MIDI commands, 16 SFx macros and 128 Zxx macros of 32 characters
+	FArray<char> m_MIDIConfiguration;
 
-	LTracker m_Tracker;								// Tracker emulation
-	uint16 m_nOrders;								// Number of pattern orders (song length)
-	uint16 m_FormatFlags;							// Format specific flags
-	uint16 m_iRestartPosition;						// Restart position when looping
-	uint16 m_InitialTempo;							// Initial tempo (BPM)
-	uint8 m_InitialSpeed;							// Initial speed
-	uint8 m_InitialGlobalVolume;					// 0 - 64
-	uint8 m_aInitialPanning[F_MOD_MAX_CHANNELS];	// Panning for all channels
-	uint8 m_aOrders[F_MOD_MAX_ORDERS];				// Pattern orders
-	uint8 m_nChannels;								// Number of channels
-	bool m_bLoaded;									// If loaded
+	// Tracker emulation
+	LTracker m_Tracker;
+	// Number of pattern orders (song length)
+	uint16 m_nOrders;
+	// Format specific flags
+	uint16 m_FormatFlags;
+	// Restart position when looping
+	uint16 m_iRestartPosition;
+	// Initial tempo (BPM)
+	uint16 m_InitialTempo;
+	// Initial speed
+	uint8 m_InitialSpeed;
+	// 0 - 64 (0 - 128 in IT)
+	uint8 m_InitialGlobalVolume;
+	// IT only: 0 - 128
+	uint8 m_MixVolume;
+	// IT only: 0 - 128
+	uint8 m_PanningSeparation;
+	// Panning for all channels, 0 - 255 (0 - 64, 100 for surround and bit 7 set when muted in IT)
+	uint8 m_aInitialPanning[F_MOD_MAX_CHANNELS];
+	// IT only: Volume for all channels, 0 - 64
+	uint8 m_aInitialChannelVolume[F_MOD_MAX_CHANNELS];
+	// Pattern orders
+	uint8 m_aOrders[F_MOD_MAX_ORDERS];
+	// Number of channels
+	uint8 m_nChannels;
+	// If loaded
+	bool m_bLoaded;
 };
-
-#define F_MOD_HANDLE_IO(p)							{ if (!(p)) { FLog::Error("Read error"); return false; } }

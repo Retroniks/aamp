@@ -6,7 +6,6 @@
 
 #pragma once
 
-#include <framework/base/random/random.h>
 #include "mod_channel.h"
 #include "mod_sequencer_st3.h"
 #include "mod_util.h"
@@ -18,6 +17,10 @@
 class FModuleChannel_ST3 : public FModuleChannel
 {
 public:
+	static constexpr int AMIGA_LIMIT_MIN	= 453;		// ComputeNotePeriod(12*6 - 1, 8363)
+	static constexpr int AMIGA_LIMIT_MAX	= 3424;		// ComputeNotePeriod(12*3, 8363)
+
+	// Song format flags matching the S3M header flags
 	enum
 	{
 		FLAG_0VOL_OPTIMIZATION				= F_BIT(3),
@@ -25,28 +28,33 @@ public:
 		FLAG_ST300_VOLUMESLIDES				= F_BIT(6),
 	};
 
+	// Effects
 	enum
 	{
-		EFFECT_A_SET_SPEED					= 0x01, // Param memory = Immediate
-		EFFECT_B_JUMP_TO_ORDER				= 0x02, // Param memory = Immediate
-		EFFECT_C_PATTERN_BREAK				= 0x03, // Param memory = Immediate
-		EFFECT_D_VOLUME_SLIDE				= 0x04, // Param memory = Last set
-		EFFECT_E_PORTA_DOWN					= 0x05, // Param memory = Last set
-		EFFECT_F_PORTA_UP					= 0x06, // Param memory = Last set
-		EFFECT_G_TONE_PORTA					= 0x07, // Param memory = Tone portamento
-		EFFECT_H_VIBRATO					= 0x08, // Param memory = Vibrato
-		EFFECT_I_TREMOR						= 0x09, // Param memory = Last set
-		EFFECT_J_ARPEGGIO					= 0x0A, // Param memory = Last set
-		EFFECT_K_VOLSLIDE_VIBRATO			= 0x0B, // Param memory = Last set
-		EFFECT_L_VOLSLIDE_TONE_PORTA		= 0x0C, // Param memory = Last set
-		EFFECT_O_SAMPLE_OFFSET				= 0x0F, // Param memory = Sample offset
-		EFFECT_Q_RETRIG						= 0x11, // Param memory = Last set
-		EFFECT_R_TREMOLO					= 0x12,	// Param memory = Last set
-		EFFECT_S_COMMANDS					= 0x13, // Param memory = Immediate
-		EFFECT_T_SET_TEMPO					= 0x14, // Param memory = Immediate
-		EFFECT_U_FINE_VIBRATO				= 0x15, // Param memory = Vibrato
-		EFFECT_V_SET_GLOBAL_VOLUME			= 0x16, // Param memory = Immediate
+		EFFECT_A_SET_SPEED					= 0x01,		// Param memory = Immediate
+		EFFECT_B_JUMP_TO_ORDER				= 0x02,		// Param memory = Immediate
+		EFFECT_C_PATTERN_BREAK				= 0x03,		// Param memory = Immediate
+		EFFECT_D_VOLUME_SLIDE				= 0x04,		// Param memory = Last set
+		EFFECT_E_PORTA_DOWN					= 0x05,		// Param memory = Last set
+		EFFECT_F_PORTA_UP					= 0x06,		// Param memory = Last set
+		EFFECT_G_TONE_PORTA					= 0x07,		// Param memory = Tone portamento
+		EFFECT_H_VIBRATO					= 0x08,		// Param memory = Vibrato
+		EFFECT_I_TREMOR						= 0x09,		// Param memory = Last set
+		EFFECT_J_ARPEGGIO					= 0x0A,		// Param memory = Last set
+		EFFECT_K_VOLSLIDE_VIBRATO			= 0x0B,		// Param memory = Last set
+		EFFECT_L_VOLSLIDE_TONE_PORTA		= 0x0C,		// Param memory = Last set
+		EFFECT_O_SAMPLE_OFFSET				= 0x0F,		// Param memory = Sample offset
+		EFFECT_Q_RETRIG						= 0x11,		// Param memory = Last set
+		EFFECT_R_TREMOLO					= 0x12,		// Param memory = Last set
+		EFFECT_S_COMMANDS					= 0x13,		// Param memory = Immediate
+		EFFECT_T_SET_TEMPO					= 0x14,		// Param memory = Immediate
+		EFFECT_U_FINE_VIBRATO				= 0x15,		// Param memory = Vibrato
+		EFFECT_V_SET_GLOBAL_VOLUME			= 0x16,		// Param memory = Immediate
+	};
 
+	// Special effects (Sxy)
+	enum
+	{
 		EFFECT_S_SET_GLISSANDO				= 0x01,
 		EFFECT_S_SET_FINETUNE				= 0x02,
 		EFFECT_S_SET_VIBRATO_WAVEFORM		= 0x03,
@@ -57,9 +65,6 @@ public:
 		EFFECT_S_NOTE_DELAY					= 0x0D,
 		EFFECT_S_PATTERN_DELAY				= 0x0E,
 	};
-
-	static constexpr int AMIGA_LIMIT_MIN	= 453;	// ComputeNotePeriod(12*6 - 1, 8363)
-	static constexpr int AMIGA_LIMIT_MAX	= 3424;	// ComputeNotePeriod(12*3, 8363)
 
 	// ----------------------------------------------------------------
 	// Function:	FModuleChannel_ST3

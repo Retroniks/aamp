@@ -10,6 +10,7 @@
 #include "mod.h"
 
 class FModuleChannel;
+class FModuleVirtualChannel;
 class FModuleState;
 
 // ----------------------------------------------------------------
@@ -29,7 +30,11 @@ public:
 
 	// Creates a channel of the emulated tracker
 	virtual FModuleChannel* CreateChannel() pure;
+	// Collects the virtual channels to mix in index order. Each channel is its own virtual channel by default
+	virtual void CollectVirtualChannels(const FArray<FModuleChannel*>& Channels, FArray<FModuleVirtualChannel*>& rVirtualChannels);
 
+	// Moves to the first order when the song starts. Returns false if the song is empty
+	virtual bool SetFirstOrder();
 	// Called every time a new pattern is played
 	virtual void ResetPattern() { }
 	// Applies the break, jump or repeat of the previous row on tick 0. Returns true if the position moved
@@ -38,6 +43,8 @@ public:
 	bool StepPatternDelay();
 	// Moves to the next order at the end of a pattern. Returns false if the song has ended
 	virtual bool SetNextOrder();
+	// Called every tick after the channels are processed and before the mixer changes of the virtual channels are applied
+	virtual void ProcessVirtualChannels() { }
 
 	// Set global volume (0 - 64)
 	virtual void SetGlobalVolume(int GlobalVolume);

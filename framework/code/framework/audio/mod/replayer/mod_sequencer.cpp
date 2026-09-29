@@ -5,10 +5,12 @@
 // ----------------------------------------------------------------
 
 #include "mod_replayer.h"
+#include "mod_channel.h"
 #include "mod_sequencer.h"
 #include "mod_sequencer_pt.h"
 #include "mod_sequencer_st3.h"
 #include "mod_sequencer_ft2.h"
+#include "mod_sequencer_it.h"
 
 // ----------------------------------------------------------------
 // Function:	FModuleSequencer
@@ -35,9 +37,30 @@ FUniquePtr<FModuleSequencer> FModuleSequencer::Create(const FModuleSong* pSong, 
 		return FUniquePtr<FModuleSequencer>(new FModuleSequencer_ST3(pSong, pState));
 	else if (pSong->IsTracker(FModuleSong::TRACKER_FT2))
 		return FUniquePtr<FModuleSequencer>(new FModuleSequencer_FT2(pSong, pState));
+	else if (pSong->IsTracker(FModuleSong::TRACKER_IT))
+		return FUniquePtr<FModuleSequencer>(new FModuleSequencer_IT(pSong, pState));
 
 	F_ASSERT(pSong->IsTracker(FModuleSong::TRACKER_PT));
 	return FUniquePtr<FModuleSequencer>(new FModuleSequencer_PT(pSong, pState));
+}
+
+// ----------------------------------------------------------------
+// Function:	CollectVirtualChannels
+// Description:	N/A
+// ----------------------------------------------------------------
+void FModuleSequencer::CollectVirtualChannels(const FArray<FModuleChannel*>& Channels, FArray<FModuleVirtualChannel*>& rVirtualChannels)
+{
+	for (FModuleChannel* pChannel : Channels)
+		rVirtualChannels.PushBack(pChannel);
+}
+
+// ----------------------------------------------------------------
+// Function:	SetFirstOrder
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FModuleSequencer::SetFirstOrder()
+{
+	return m_pState->SetOrder(0, 0);
 }
 
 // ----------------------------------------------------------------

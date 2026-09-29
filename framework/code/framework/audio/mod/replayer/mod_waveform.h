@@ -30,7 +30,7 @@ public:
 	// Allocate from signed 16 bit PCM
 	void Allocate(const int16* pPCM, uint nSamples);
 	// Create must be called after Allocate
-	void Create(LLoopMode, uint LoopStart, uint LoopEnd);
+	void Create(LLoopMode, uint LoopStart, uint LoopEnd, LLoopMode SustainLoopMode = LOOP_NONE, uint SustainLoopStart = 0, uint SustainLoopEnd = 0);
 	// Free memory
 	void Destroy();
 
@@ -44,11 +44,20 @@ public:
 	uint GetLoopStart() const { return m_LoopStart; }
 	// Returns the loop end sample position
 	uint GetLoopEnd() const { return m_LoopEnd; }
+	// Returns the sustain loop mode, which a voice plays until it is released
+	LLoopMode GetSustainLoopMode() const { return m_SustainLoopMode; }
+	// Returns the sustain loop start sample position
+	uint GetSustainLoopStart() const { return m_SustainLoopStart; }
+	// Returns the sustain loop end sample position
+	uint GetSustainLoopEnd() const { return m_SustainLoopEnd; }
 
 private:
 	int16* m_pPCM;
 	uint32 m_nSamples;
 	uint32 m_LoopStart;
 	uint32 m_LoopEnd;
+	uint32 m_SustainLoopStart;
+	uint32 m_SustainLoopEnd;
 	LLoopMode m_LoopMode;
+	LLoopMode m_SustainLoopMode;
 };

@@ -12,7 +12,8 @@
 // ----------------------------------------------------------------
 bool FModuleNote::IsEmpty() const
 {
-	return m_NoteNumber == -1 && m_iInstrument == -1 && m_Effect == 0 && m_EffectParam == 0 && m_VolumeColumn == 0;
+	// IT runs a present cell even when every field in it is empty
+	return m_Mask == 0 && m_NoteNumber == -1 && m_iInstrument == -1 && m_Effect == 0 && m_EffectParam == 0 && m_VolumeColumn == 0;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

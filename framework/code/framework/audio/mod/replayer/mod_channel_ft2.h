@@ -41,13 +41,18 @@ class FModuleChannel_FT2 : public FModuleChannel
 	};
 
 public:
+	static constexpr int MAX_PERIOD			= 32000;	// MAX_FRQ in FT2
+
+	// Song format flags
 	enum
 	{
 		FLAG_LINEAR_FREQUENCY_TABLE			= F_BIT(0),	// Linear period scale, if not set Amiga scale is assumed
-		FLAG_NO_PANNING_RESET				= F_BIT(1),	// Used when playing .MOD with Fast Tracker II emulation
+		FLAG_NO_PANNING_RESET				= F_BIT(1)	// Used when playing .MOD with Fast Tracker II emulation
+	};
 
-		MAX_PERIOD							= 32000,	// MAX_FRQ in FT2
-
+	// Volume column effects
+	enum
+	{
 		VOLCOL_VOLUME_SLIDE_DOWN			= 0x6,
 		VOLCOL_VOLUME_SLIDE_UP				= 0x7,
 		VOLCOL_FINE_VOLUME_SLIDE_DOWN		= 0x8,
@@ -57,8 +62,12 @@ public:
 		VOLCOL_SET_PANNING_POSITION			= 0xC,
 		VOLCOL_PANNING_SLIDE_LEFT			= 0xD,
 		VOLCOL_PANNING_SLIDE_RIGHT			= 0xE,
-		VOLCOL_TONE_PORTA					= 0xF,
+		VOLCOL_TONE_PORTA					= 0xF
+	};
 
+	// Effects
+	enum
+	{
 		EFFECT_ARPEGGIO						= 0x0,
 		EFFECT_PORTA_UP						= 0x1,
 		EFFECT_PORTA_DOWN					= 0x2,
@@ -82,10 +91,19 @@ public:
 		EFFECT_PANNING_SLIDE				= 0x19,
 		EFFECT_MULTI_RETRIG					= 0x1B,
 		EFFECT_TREMOR						= 0x1D,
-		EFFECT_EXTRA_FINE_PORTA				= 0x21,
-		EFFECT_EXTRA_FINE_PORTA_UP			= 0x1,
-		EFFECT_EXTRA_FINE_PORTA_DOWN		= 0x2,
+		EFFECT_EXTRA_FINE_PORTA				= 0x21
+	};
 
+	// Extra fine portamento effects (X1y and X2y)
+	enum
+	{
+		EFFECT_EXTRA_FINE_PORTA_UP			= 0x1,
+		EFFECT_EXTRA_FINE_PORTA_DOWN		= 0x2
+	};
+
+	// Extended effects (Exy)
+	enum
+	{
 		EFFECT_E_FINE_PORTA_UP				= 0x1,
 		EFFECT_E_FINE_PORTA_DOWN			= 0x2,
 		EFFECT_E_SET_GLISSANDO_CTRL			= 0x3,
@@ -1747,7 +1765,7 @@ inline int16 FModuleChannel_FT2::LEnvelopeState::Tick(const FModuleInstrument::L
 		m_Amplitude = int16(int8(aPoints[iPoint].y) << 8);
 
 		// Loop. FT2 leaves the loop after key off when the sustain point is on the loop end
-		if ((Envelope.m_Flags & FModuleInstrument::ENVELOPE_FLAG_LOOP) && iPoint == Envelope.m_iLoopEnd && (!bSustain || iPoint != Envelope.m_iSustainPoint || bSustainActive))
+		if ((Envelope.m_Flags & FModuleInstrument::ENVELOPE_FLAG_LOOP) && iPoint == Envelope.m_iLoopEnd && (!bSustain || iPoint != Envelope.m_iSustainStart || bSustainActive))
 		{
 			iPoint = Envelope.m_iLoopStart;
 			m_Counter = aPoints[iPoint].x;
@@ -1756,7 +1774,7 @@ inline int16 FModuleChannel_FT2::LEnvelopeState::Tick(const FModuleInstrument::L
 
 		// Run toward the next point unless there is none or the sustain point holds
 		m_Slope = 0;
-		if (iPoint + 1 < Envelope.m_nPoints && !(bSustain && bSustainActive && iPoint == Envelope.m_iSustainPoint))
+		if (iPoint + 1 < Envelope.m_nPoints && !(bSustain && bSustainActive && iPoint == Envelope.m_iSustainStart))
 		{
 			m_iPoint = uint8(iPoint + 1);
 			if (int16(aPoints[iPoint + 1].x) > int16(aPoints[iPoint].x))

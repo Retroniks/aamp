@@ -32,4 +32,14 @@ public:
 
 	// XM Panning Table
 	static uint32 ms_aXMPanningTable[257];
+
+	// IT Tables
+	static uint32 ms_aITPitchTable[120];					// Note -> 16.16 frequency multiplier
+	static int8 ms_aITFineSineData[3*256];					// Waveform + Position -> Value
+	static uint32 ms_aITFineLinearSlideUpTable[16];
+	static uint32 ms_aITLinearSlideUpTable[257];
+	static uint16 ms_aITFineLinearSlideDownTable[16];
+	static uint16 ms_aITLinearSlideDownTable[257];
 };
+
+#define F_MOD_HANDLE_IO(p) do { if (!(p)) { FLog::Error("Read error at line %d", __LINE__); return false; } } while (0)

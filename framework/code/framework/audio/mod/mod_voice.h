@@ -7,8 +7,8 @@
 #pragma once
 
 #include <atomic>
+#include "replayer/mod_waveform.h"
 
-class FModuleWaveform;
 struct FAudioMixInfo;
 
 // ----------------------------------------------------------------
@@ -18,12 +18,14 @@ struct FAudioMixInfo;
 class FModuleVoice
 {
 public:
-	// Start voice at the specified offset
+	// Start voice at the specified offset on the sustain loop if the waveform has one
 	bool Start(uint SampleOffset);
 	// Stop voice with a short fade out
 	bool Stop();
 	// Resume a stopped voice
 	bool Resume();
+	// Leave the sustain loop for the normal loop or no loop
+	void ReleaseSustainLoop();
 
 	// Set volume
 	void SetMute(bool bMute) { m_bMute = bMute; }
@@ -31,6 +33,8 @@ public:
 	void SetVolume(float32 Left, float32 Right) { m_aVolume[0] = Left; m_aVolume[1] = Right; }
 	// Set sample rate
 	void SetSampleRate(uint SampleRate) { m_SampleRate = SampleRate; }
+	// Set resonant filter cutoff (0 - 32385 or -1 for off) and resonance (0 - 127)
+	void SetResonantFilter(int Cutoff, int Resonance) { m_FilterCutoff = Cutoff; m_FilterResonance = Resonance; }
 	// Set waveform and looping parameters
 	void SetWaveform(const FModuleWaveform*);
 	// Set resample interpolation (thread-safe)
@@ -49,16 +53,26 @@ public:
 	void Mix(const FAudioMixInfo&, float32 OuterVolume);
 
 private:
+	// Set the loop a new note starts on
+	void SetStartLoop();
+	// Set the loop to play
+	void SetLoop(FModuleWaveform::LLoopMode, uint LoopStart, uint LoopEnd);
+
+private:
 	FModuleWaveform const* m_pWaveform = nullptr;
 	sint64 m_Position = 0;
 	sint64 m_ResumePosition = 0;
 	sint64 m_WaveformEnd = 0;
 	sint64 m_LoopStart = 0;
 	sint64 m_LoopEnd = 0;
+	FModuleWaveform::LLoopMode m_LoopMode = FModuleWaveform::LOOP_NONE;
 	uint32 m_SampleRate = 0;
 	sint32 m_Speed = 0;
+	sint32 m_FilterCutoff = -1;
+	sint32 m_FilterResonance = 0;
 	float32 m_aVolume[2] = { 0.0f, 0.0f };
 	float32 m_aCurrentVolume[2] = { 0.0f, 0.0f };
+	float32 m_aFilterHistory[2] = { 0.0f, 0.0f };
 	float32 m_MeanSquareEnvelope = 0.0f;
 	uint8 m_Flags = 0;
 	uint8 m_ResumeFlags = 0;

@@ -14,6 +14,9 @@
 // XM constants
 enum
 {
+	XM_MAX_NOTES						= 96,
+	XM_MAX_ENVELOPE_POINTS				= 12,
+
 	XM_NOTE_KEY_OFF						= 96,
 
 	XM_FLAG_LINEAR_FREQUENCY_TABLE		= F_BIT(0),
@@ -96,9 +99,9 @@ struct XM_Instrument
 	uint8 m_Type;
 	uint16 m_nSamples;
 	int32 m_SampleHeaderSize;
-	uint8 m_aNoteToSample[96];
-	XM_EnvelopePoint m_aVolumeEnvelopePoints[12];
-	XM_EnvelopePoint m_aPanningEnvelopePoints[12];
+	uint8 m_aNoteToSample[XM_MAX_NOTES];
+	XM_EnvelopePoint m_aVolumeEnvelopePoints[XM_MAX_ENVELOPE_POINTS];
+	XM_EnvelopePoint m_aPanningEnvelopePoints[XM_MAX_ENVELOPE_POINTS];
 	uint8 m_nVolumeEnvelopePoints;
 	uint8 m_nPanningEnvelopePoints;
 	uint8 m_VolumeSustainPoint;
@@ -127,32 +130,33 @@ struct XM_Instrument
 // Function:	XM_LoadEnvelope
 // Description:	Copies an envelope as FT2 loads it, points past the point count included
 // ----------------------------------------------------------------
-static void XM_LoadEnvelope(FModuleInstrument::LEnvelope& rEnvelope, const XM_EnvelopePoint aPoints[12], int nPoints, int iSustainPoint, int iLoopStart, int iLoopEnd, uint8 Flags)
+static void XM_LoadEnvelope(FModuleInstrument::LEnvelope& rEnvelope, const XM_EnvelopePoint aPoints[XM_MAX_ENVELOPE_POINTS], int nPoints, int iSustainPoint, int iLoopStart, int iLoopEnd, uint8 Flags)
 {
-	for (int i = 0; i < F_MOD_MAX_ENVELOPE_POINTS; i++)
+	for (int i = 0; i < XM_MAX_ENVELOPE_POINTS; i++)
 	{
 		rEnvelope.m_aPoints[i].x = aPoints[i].x;
 		rEnvelope.m_aPoints[i].y = int16(aPoints[i].y);
 	}
 
 	// FT2 doesn't validate the envelope. Clamp what it indexes the points with, the sustain point and loop end are only compared
-	if (nPoints > F_MOD_MAX_ENVELOPE_POINTS)
+	if (nPoints > XM_MAX_ENVELOPE_POINTS)
 	{
 		FLog::Warning("XM: Too many envelope points, clamping");
-		nPoints = F_MOD_MAX_ENVELOPE_POINTS;
+		nPoints = XM_MAX_ENVELOPE_POINTS;
 	}
 
-	if (iLoopStart >= F_MOD_MAX_ENVELOPE_POINTS)
+	if (iLoopStart >= XM_MAX_ENVELOPE_POINTS)
 	{
 		FLog::Warning("XM: Invalid envelope loop start, clamping");
-		iLoopStart = F_MOD_MAX_ENVELOPE_POINTS - 1;
+		iLoopStart = XM_MAX_ENVELOPE_POINTS - 1;
 	}
 
 	rEnvelope.m_nPoints = uint8(nPoints);
-	rEnvelope.m_iSustainPoint = uint8(iSustainPoint);
+	rEnvelope.m_iSustainStart = uint8(iSustainPoint);
+	rEnvelope.m_iSustainEnd = uint8(iSustainPoint);
 	rEnvelope.m_iLoopStart = uint8(iLoopStart);
 	rEnvelope.m_iLoopEnd = uint8(iLoopEnd);
-	rEnvelope.m_Flags = Flags;
+	rEnvelope.m_Flags = Flags & (XM_ENVELOPE_ON | XM_ENVELOPE_SUSTAIN | XM_ENVELOPE_LOOP);
 }
 
 // ----------------------------------------------------------------
@@ -226,8 +230,9 @@ static bool XM_LoadPattern(FReader& rStream, FModulePattern& rPattern, int nChan
 			}
 			if (Mask & XM_PATTERN_ENTRY_INSTRUMENT)
 			{
-				F_MOD_HANDLE_IO(rStream.ReadLE(Note.m_iInstrument));
-				Note.m_iInstrument--;
+				uint8 Instrument;
+				F_MOD_HANDLE_IO(rStream.ReadLE(Instrument));
+				Note.m_iInstrument = int16(Instrument - 1);
 			}
 			if (Mask & XM_PATTERN_ENTRY_VOLUME_COLUMN)
 				F_MOD_HANDLE_IO(rStream.ReadLE(Note.m_VolumeColumn));
@@ -266,7 +271,7 @@ static bool XM_LoadPattern(FReader& rStream, FModulePattern& rPattern, int nChan
 // Function:	XM_LoadInstrument
 // Description:	Loads the instrument and sample headers
 // ----------------------------------------------------------------
-static bool XM_LoadInstrument(FReader& rStream, XM_Instrument& rXMInstrument, FModuleInstrument& rInstrument, FModuleInfo* pInfo)
+static bool XM_LoadInstrument(FReader& rStream, XM_Instrument& rXMInstrument, FModuleInstrument& rInstrument, FArray<FUniquePtr<FModuleSample>>& rSamples, FModuleInfo* pInfo)
 {
 	FMemory::Zero(rXMInstrument);
 
@@ -301,13 +306,13 @@ static bool XM_LoadInstrument(FReader& rStream, XM_Instrument& rXMInstrument, FM
 	HeaderReader.ReadLE(rXMInstrument.m_SampleHeaderSize);
 	HeaderReader.ReadLE(rXMInstrument.m_aNoteToSample);
 
-	for (int i = 0; i < 12; i++)
+	for (int i = 0; i < XM_MAX_ENVELOPE_POINTS; i++)
 	{
 		HeaderReader.ReadLE(rXMInstrument.m_aVolumeEnvelopePoints[i].x);
 		HeaderReader.ReadLE(rXMInstrument.m_aVolumeEnvelopePoints[i].y);
 	}
 
-	for (int i = 0; i < 12; i++)
+	for (int i = 0; i < XM_MAX_ENVELOPE_POINTS; i++)
 	{
 		HeaderReader.ReadLE(rXMInstrument.m_aPanningEnvelopePoints[i].x);
 		HeaderReader.ReadLE(rXMInstrument.m_aPanningEnvelopePoints[i].y);
@@ -369,7 +374,8 @@ static bool XM_LoadInstrument(FReader& rStream, XM_Instrument& rXMInstrument, FM
 	if (rXMInstrument.m_nSamples > 0)
 	{
 		// Copy some data from XM instrument to internal instrument
-		FMemory::Copy(rInstrument.m_aNoteToSample, rXMInstrument.m_aNoteToSample, 96);
+		for (int i = 0; i < XM_MAX_NOTES; i++)
+			rInstrument.m_aKeyboard[i].m_iSample = rXMInstrument.m_aNoteToSample[i];
 		rInstrument.m_Vibrato.m_Type = rXMInstrument.m_VibratoType;
 		rInstrument.m_Vibrato.m_Sweep = rXMInstrument.m_VibratoSweep;
 		rInstrument.m_Vibrato.m_Depth = rXMInstrument.m_VibratoDepth;
@@ -378,9 +384,9 @@ static bool XM_LoadInstrument(FReader& rStream, XM_Instrument& rXMInstrument, FM
 		rInstrument.m_bValid = true;
 
 		// Check for invalid sample indices
-		for (int i = 0; i < 96; i++)
+		for (int i = 0; i < XM_MAX_NOTES; i++)
 		{
-			if (rInstrument.m_aNoteToSample[i] >= rXMInstrument.m_nSamples)
+			if (rInstrument.m_aKeyboard[i].m_iSample >= rXMInstrument.m_nSamples)
 			{
 				rInstrument.m_bValid = false;
 				break;
@@ -399,7 +405,7 @@ static bool XM_LoadInstrument(FReader& rStream, XM_Instrument& rXMInstrument, FM
 		XM_LoadEnvelope(rInstrument.m_PanningEnvelope, rXMInstrument.m_aPanningEnvelopePoints, rXMInstrument.m_nPanningEnvelopePoints, rXMInstrument.m_PanningSustainPoint, rXMInstrument.m_PanningLoopStartPoint, rXMInstrument.m_PanningLoopEndPoint, rXMInstrument.m_PanningEnvelopeType);
 
 		// Allocate samples
-		rInstrument.AllocateSamples(rXMInstrument.m_nSamples);
+		rInstrument.AllocateSamples(rSamples, rXMInstrument.m_nSamples);
 
 		for (int j = 0; j < rXMInstrument.m_nSamples; j++)
 		{
@@ -605,7 +611,7 @@ bool FModuleSong::LoadXM(FReader& rStream, const FModulePreferences&, FModuleInf
 	{
 		for (int i = 0; i < Header.m_nInstruments; i++)
 		{
-			if (!XM_LoadInstrument(rStream, XMInstruments[i], m_Instruments[i], pModuleInfo))
+			if (!XM_LoadInstrument(rStream, XMInstruments[i], m_Instruments[i], m_Samples, pModuleInfo))
 				return false;
 		}
 	}
@@ -631,7 +637,7 @@ bool FModuleSong::LoadXM(FReader& rStream, const FModulePreferences&, FModuleInf
 	// Load instruments
 	for (int i = 0; i < Header.m_nInstruments; i++)
 	{
-		if (!bOldLayout && !XM_LoadInstrument(rStream, XMInstruments[i], m_Instruments[i], pModuleInfo))
+		if (!bOldLayout && !XM_LoadInstrument(rStream, XMInstruments[i], m_Instruments[i], m_Samples, pModuleInfo))
 			return false;
 
 		if (!XM_LoadSampleData(rStream, XMInstruments[i], m_Instruments[i]))
