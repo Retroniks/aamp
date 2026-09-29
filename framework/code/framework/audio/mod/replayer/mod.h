@@ -24,8 +24,8 @@ struct FModuleInfo
 	FString m_Name;
 	FString m_Comment;
 	FString m_TrackerName;
+	FString m_Format;
 	FArray<FString> m_InstrumentNames;
-	FStaticString m_Format;
 };
 
 // ----------------------------------------------------------------

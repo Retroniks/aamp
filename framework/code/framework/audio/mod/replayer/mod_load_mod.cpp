@@ -10,25 +10,54 @@
 #include "mod_channel_pt.h"
 #include "mod.h"
 
+// Tracker that made the module
+enum class MOD_Tracker
+{
+	ULTIMATE_SOUNDTRACKER,
+	SOUNDTRACKER,
+	NOISETRACKER,
+	HIS_MASTERS_NOISETRACKER,
+	STARTREKKER,
+	PROTRACKER,
+	OCTALYSER,
+	FASTTRACKER,
+	TAKETRACKER,
+	COUNT
+};
+
 // ----------------------------------------------------------------
 // Struct:		MOD_Sample
 // Description:	N/A
 // ----------------------------------------------------------------
 struct MOD_Sample
 {
-	char	m_aName[22];
-	uint16	m_Length;
-	uint8	m_FineTune;
-	uint8	m_Volume;
-	uint16	m_LoopStart;
-	uint16	m_LoopLength;
+	char m_aName[22];
+	uint16 m_Length;
+	uint8 m_FineTune;
+	uint8 m_Volume;
+	uint16 m_LoopStart;
+	uint16 m_LoopLength;
 };
+
+static const char* g_aTrackerNames[] = {
+	"Ultimate SoundTracker",
+	"SoundTracker",
+	"NoiseTracker",
+	"His Master's NoiseTracker",
+	"Startrekker",
+	"ProTracker",
+	"Octalyser",
+	"FastTracker",
+	"TakeTracker"
+};
+
+F_ASSERT_STATIC(F_ARRAY_LENGTH(g_aTrackerNames) == int(MOD_Tracker::COUNT));
 
 // ----------------------------------------------------------------
 // Function:	MOD_Identify
 // Description:	N/A
 // ----------------------------------------------------------------
-static bool MOD_Identify(const char aSignature[4], int& rnSamples, int& rnChannels, FModuleSong::LTracker& rTrackerEmulation)
+static bool MOD_Identify(const char aSignature[4], int& rnSamples, int& rnChannels, MOD_Tracker& rTracker)
 {
 	/*
 	"M.K."  Protracker v1.x 4 channel
@@ -52,48 +81,50 @@ static bool MOD_Identify(const char aSignature[4], int& rnSamples, int& rnChanne
 	"    "  The Ultimate SoundTracker 15 instrument 4 channel
 	*/
 
-	rTrackerEmulation = FModuleSong::TRACKER_PT;
+	rnSamples = 31;
+	rnChannels = 4;
 
 	if (!FStringTools::Compare(aSignature, "M.K.", 4) ||
 		!FStringTools::Compare(aSignature, "M!K!", 4) ||
-		!FStringTools::Compare(aSignature, "PATT", 4) ||
-		!FStringTools::Compare(aSignature, "N.T.", 4) ||
-		!FStringTools::Compare(aSignature, "M&K!", 4) ||
-		!FStringTools::Compare(aSignature, "FEST", 4) ||
-		!FStringTools::Compare(aSignature, "FLT4", 4) ||
-		!FStringTools::Compare(aSignature, "EXO4", 4))
+		!FStringTools::Compare(aSignature, "PATT", 4))
 	{
-		// 4 channels, 31 instruments
-		rnSamples = 31;
-		rnChannels = 4;
+		rTracker = MOD_Tracker::PROTRACKER;
+	}
+	else if (!FStringTools::Compare(aSignature, "N.T.", 4))
+	{
+		rTracker = MOD_Tracker::NOISETRACKER;
+	}
+	else if (!FStringTools::Compare(aSignature, "M&K!", 4) || !FStringTools::Compare(aSignature, "FEST", 4))
+	{
+		rTracker = MOD_Tracker::HIS_MASTERS_NOISETRACKER;
+	}
+	else if (!FStringTools::Compare(aSignature, "FLT4", 4) || !FStringTools::Compare(aSignature, "EXO4", 4))
+	{
+		rTracker = MOD_Tracker::STARTREKKER;
 	}
 	else if (aSignature[0] >= '1' && aSignature[0] <= '9' && !FStringTools::Compare(aSignature + 1, "CHN", 3))
 	{
-		// 1CHN - 9CHN, 31 instruments
-		rnSamples = 31;
+		// 1CHN - 9CHN
 		rnChannels = aSignature[0] - '0';
-		rTrackerEmulation = FModuleSong::TRACKER_FT2;
+		rTracker = MOD_Tracker::FASTTRACKER;
 	}
 	else if (!FStringTools::Compare(aSignature, "TDZ", 3) && aSignature[3] >= '1' && aSignature[3] <= '3')
 	{
-		// TDZ1 - TDZ3, 31 instruments
-		rnSamples = 31;
+		// TDZ1 - TDZ3
 		rnChannels = aSignature[3] - '0';
-		rTrackerEmulation = FModuleSong::TRACKER_FT2;
+		rTracker = MOD_Tracker::TAKETRACKER;
 	}
 	else if (!FStringTools::Compare(aSignature, "CD61", 4))
 	{
-		// 6 channels, 31 instruments
-		rnSamples = 31;
 		rnChannels = 6;
+		rTracker = MOD_Tracker::OCTALYSER;
 	}
 	else if (!FStringTools::Compare(aSignature, "CD81", 4) ||
 		!FStringTools::Compare(aSignature, "OKTA", 4) ||
 		!FStringTools::Compare(aSignature, "OCTA", 4))
 	{
-		// 8 channels, 31 instruments
-		rnSamples = 31;
 		rnChannels = 8;
+		rTracker = MOD_Tracker::OCTALYSER;
 	}
 	else if (!FStringTools::Compare(aSignature, "FLT8", 4) || !FStringTools::Compare(aSignature, "EXO8", 4))
 	{
@@ -102,7 +133,7 @@ static bool MOD_Identify(const char aSignature[4], int& rnSamples, int& rnChanne
 	}
 	else if (!FStringTools::Compare(aSignature + 2, "CH", 2) || !FStringTools::Compare(aSignature + 2, "CN", 2))
 	{
-		// 10CH - 32CH and 10CN - 32CN, 31 instruments
+		// 10CH - 32CH and 10CN - 32CN
 		const int nSignChannels = FString(aSignature, 2).ParseInt32();
 
 		if (nSignChannels < 10 || nSignChannels > 32)
@@ -111,15 +142,69 @@ static bool MOD_Identify(const char aSignature[4], int& rnSamples, int& rnChanne
 			return false;
 		}
 
-		rnSamples = 31;
 		rnChannels = nSignChannels;
-		rTrackerEmulation = FModuleSong::TRACKER_FT2;
+		rTracker = aSignature[3] == 'H' ? MOD_Tracker::FASTTRACKER : MOD_Tracker::TAKETRACKER;
 	}
 	else
 	{
-		// 4 channels, 15 instruments
+		// 15 instruments
 		rnSamples = 15;
-		rnChannels = 4;
+		rTracker = MOD_Tracker::SOUNDTRACKER;
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	MOD_IsUltimateSoundTracker
+// Description:	Tells Ultimate SoundTracker from later Soundtrackers by the sample sizes and effects it allows
+// ----------------------------------------------------------------
+static bool MOD_IsUltimateSoundTracker(FReader& rStream)
+{
+	// Samples are at most 9999 bytes
+	for (int i = 0; i < 15; i++)
+	{
+		uint16 Length;
+		uint16 LoopStart;
+		uint16 LoopLength;
+		if (!rStream.Seek(FSeekOrigin::BEGIN, 20 + 30 * i + 22) ||
+			!rStream.ReadBE(Length) ||
+			!rStream.Seek(FSeekOrigin::CURRENT, 2) ||
+			!rStream.ReadBE(LoopStart) ||
+			!rStream.ReadBE(LoopLength))
+		{
+			return false;
+		}
+
+		if (Length > 0x1387 || LoopStart > 9999 || LoopLength > 0x1387)
+			return false;
+	}
+
+	uint8 aOrders[128];
+	if (!rStream.Seek(FSeekOrigin::BEGIN, 472) || !rStream.ReadNE(aOrders))
+		return false;
+
+	int nPatterns = 0;
+	for (int i = 0; i < 128; i++)
+		nPatterns = FMax(nPatterns, aOrders[i] + 1);
+
+	// Only arpeggio (1xy) and pitchbend (2x0 or 20y) exist
+	for (int i = 0; i < nPatterns * 64 * 4; i++)
+	{
+		uint8 aData[4];
+		if (!rStream.ReadNE(aData))
+			return false;
+
+		const int Effect = aData[2] & 0xF;
+		const int EffectParam = aData[3];
+		if (Effect == 0 && EffectParam != 0)
+			return false;
+		if (Effect == 1 && EffectParam == 0)
+			return false;
+		if (Effect == 2 && (EffectParam & 0xF0) != 0 && (EffectParam & 0x0F) != 0)
+			return false;
+		if (Effect > 2)
+			return false;
 	}
 
 	return true;
@@ -255,15 +340,20 @@ bool FModuleSong::LoadMOD(FReader& rStream, const FModulePreferences& Preference
 {
 	int nSamples;
 	int nChannels;
-	FModuleSong::LTracker TrackerEmulation;
+	MOD_Tracker Tracker;
 
 	// Read signature
 	char aSignature[4];
 	F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::BEGIN, 1080));
 	F_MOD_HANDLE_IO(rStream.ReadNE(aSignature));
 
-	if (!MOD_Identify(aSignature, nSamples, nChannels, TrackerEmulation))
+	if (!MOD_Identify(aSignature, nSamples, nChannels, Tracker))
 		return false;
+
+	if (Tracker == MOD_Tracker::SOUNDTRACKER && MOD_IsUltimateSoundTracker(rStream))
+		Tracker = MOD_Tracker::ULTIMATE_SOUNDTRACKER;
+
+	const FModuleSong::LTracker TrackerEmulation = Tracker == MOD_Tracker::FASTTRACKER || Tracker == MOD_Tracker::TAKETRACKER ? TRACKER_FT2 : TRACKER_PT;
 
 	// Read song name
 	char aSongName[20];
@@ -395,9 +485,9 @@ bool FModuleSong::LoadMOD(FReader& rStream, const FModulePreferences& Preference
 	if (pModuleInfo)
 	{
 		pModuleInfo->m_Name = FString(aSongName, sizeof(aSongName));
-		pModuleInfo->m_Format = nSamples == 15 ? "MOD (15 samples)" : "MOD (31 samples)";
+		pModuleInfo->m_Format = FStringFormat("MOD (%s)", g_aTrackerNames[int(Tracker)]);
 		pModuleInfo->m_Comment = "";
-		pModuleInfo->m_TrackerName = nSamples == 15 ? "The Ultimate SoundTracker" : FString(aSignature, 4);
+		pModuleInfo->m_TrackerName = nSamples == 15 ? g_aTrackerNames[int(Tracker)] : FString(aSignature, 4);
 		pModuleInfo->m_Name.Replace('\0', ' ');
 		pModuleInfo->m_Name.Trim();
 	}
