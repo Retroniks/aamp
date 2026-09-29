@@ -48,23 +48,23 @@ enum
 // ----------------------------------------------------------------
 struct S3M_Header
 {
-	char	m_aSongName[28];
-	uint8	m_1A;
-	uint8	m_Type;
-	uint8	m_aUnused[2];
-	uint16	m_nOrders;
-	uint16	m_nInstruments;
-	uint16	m_nPatterns;
-	uint16	m_Flags;
-	uint16	m_CreatedWith;
-	uint16	m_FileFormatInfo;
-	uint32	m_Identifier;
-	uint8	m_GlobalVolume;
-	uint8	m_InitialSpeed;
-	uint8	m_InitialTempo;
-	uint8	m_MasterVolume;
-	uint8	m_UltraClickRemoval;
-	uint8	m_DefaultPanSetting;
+	char m_aSongName[28];
+	uint8 m_1A;
+	uint8 m_Type;
+	uint8 m_aUnused[2];
+	uint16 m_nOrders;
+	uint16 m_nInstruments;
+	uint16 m_nPatterns;
+	uint16 m_Flags;
+	uint16 m_CreatedWith;
+	uint16 m_FileFormatInfo;
+	uint32 m_Identifier;
+	uint8 m_GlobalVolume;
+	uint8 m_InitialSpeed;
+	uint8 m_InitialTempo;
+	uint8 m_MasterVolume;
+	uint8 m_UltraClickRemoval;
+	uint8 m_DefaultPanSetting;
 };
 
 // ----------------------------------------------------------------
@@ -73,20 +73,20 @@ struct S3M_Header
 // ----------------------------------------------------------------
 struct S3M_Sample
 {
-	char	m_aFilename[12];
-	uint8	m_MemSegHigh;
-	uint16	m_MemSegLow;
-	uint32	m_Length;
-	uint32	m_LoopStart;
-	uint32	m_LoopEnd;
-	uint8	m_Volume;
-	uint8	m_Unused;
-	uint8	m_Pack;
-	uint8	m_Flags;
-	uint32	m_C4Freq;
-	uint8	m_aUnused[12];
-	char	m_aName[28];
-	uint32	m_Identifier;
+	char m_aFilename[12];
+	uint8 m_MemSegHigh;
+	uint16 m_MemSegLow;
+	uint32 m_Length;
+	uint32 m_LoopStart;
+	uint32 m_LoopEnd;
+	uint8 m_Volume;
+	uint8 m_Unused;
+	uint8 m_Pack;
+	uint8 m_Flags;
+	uint32 m_C4Freq;
+	uint8 m_aUnused[12];
+	char m_aName[28];
+	uint32 m_Identifier;
 };
 
 // ----------------------------------------------------------------

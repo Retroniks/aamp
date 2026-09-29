@@ -22,18 +22,18 @@ enum
 // ----------------------------------------------------------------
 struct MTM_Header
 {
-	uint8	m_aId[3];				// MTM file marker
-	uint8	m_Version;				// upper major, lower nibble minor version number
-	char	m_aSongName[20];		// ASCIIZ songname (20 bytes, 1 extra byte for termination)
-	uint16	m_nTracks;				// number of tracks saved
-	uint8	m_LastPattern;			// last pattern number saved
-	uint8	m_LastOrder;			// last order number to play (songlength-1)
-	uint16	m_CommentSize;			// length of comment field
-	uint8	m_nSamples;				// number of samples saved
-	uint8	m_Attribute;			// attribute byte (unused)
-	uint8	m_BeatsPerTrack;
-	uint8	m_nChannels;			// number of channels used
-	uint8	m_aPanPositions[32];	// voice pan positions
+	uint8 m_aId[3];					// MTM file marker
+	uint8 m_Version;				// upper major, lower nibble minor version number
+	char m_aSongName[20];			// ASCIIZ songname (20 bytes, 1 extra byte for termination)
+	uint16 m_nTracks;				// number of tracks saved
+	uint8 m_LastPattern;			// last pattern number saved
+	uint8 m_LastOrder;				// last order number to play (songlength-1)
+	uint16 m_CommentSize;			// length of comment field
+	uint8 m_nSamples;				// number of samples saved
+	uint8 m_Attribute;				// attribute byte (unused)
+	uint8 m_BeatsPerTrack;
+	uint8 m_nChannels;				// number of channels used
+	uint8 m_aPanPositions[32];		// voice pan positions
 };
 
 // ----------------------------------------------------------------
@@ -42,13 +42,13 @@ struct MTM_Header
 // ----------------------------------------------------------------
 struct MTM_Sample
 {
-	char	m_aName[22];
-	uint32	m_Length;
-	uint32	m_LoopStart;
-	uint32	m_LoopEnd;
-	uint8	m_FineTune;
-	uint8	m_Volume;
-	uint8	m_Attribute;
+	char m_aName[22];
+	uint32 m_Length;
+	uint32 m_LoopStart;
+	uint32 m_LoopEnd;
+	uint8 m_FineTune;
+	uint8 m_Volume;
+	uint8 m_Attribute;
 };
 
 // ----------------------------------------------------------------
@@ -57,7 +57,7 @@ struct MTM_Sample
 // ----------------------------------------------------------------
 struct MTM_Track
 {
-	uint8	m_aaData[64][3];
+	uint8 m_aaData[64][3];
 };
 
 // ----------------------------------------------------------------

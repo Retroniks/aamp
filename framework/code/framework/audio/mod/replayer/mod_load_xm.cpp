@@ -41,20 +41,20 @@ enum
 // ----------------------------------------------------------------
 struct XM_Header
 {
-	char	m_aIdentifier[17];
-	char	m_aSongName[20];
-	uint8	m_Dummy1A;
-	char	m_aTrackerName[20];
-	uint16	m_Version;
-	uint32	m_HeaderSize;
-	uint16	m_nOrders;
-	uint16	m_RestartPosition;
-	uint16	m_nChannels;
-	uint16	m_nPatterns;
-	uint16	m_nInstruments;
-	uint16	m_Flags;
-	uint16	m_Speed;
-	uint16	m_Tempo;
+	char m_aIdentifier[17];
+	char m_aSongName[20];
+	uint8 m_Dummy1A;
+	char m_aTrackerName[20];
+	uint16 m_Version;
+	uint32 m_HeaderSize;
+	uint16 m_nOrders;
+	uint16 m_RestartPosition;
+	uint16 m_nChannels;
+	uint16 m_nPatterns;
+	uint16 m_nInstruments;
+	uint16 m_Flags;
+	uint16 m_Speed;
+	uint16 m_Tempo;
 };
 
 // ----------------------------------------------------------------
@@ -63,16 +63,16 @@ struct XM_Header
 // ----------------------------------------------------------------
 struct XM_Sample
 {
-	uint32	m_DataLength;
-	int32	m_LoopStart;
-	int32	m_LoopLength;
-	uint8	m_Volume;
-	sint8	m_FineTune;
-	uint8	m_Flags;
-	uint8	m_Panning;
-	uint8	m_RelativeNote;
-	uint8	m_Reserved;
-	char	m_aName[22];
+	uint32 m_DataLength;
+	int32 m_LoopStart;
+	int32 m_LoopLength;
+	uint8 m_Volume;
+	sint8 m_FineTune;
+	uint8 m_Flags;
+	uint8 m_Panning;
+	uint8 m_RelativeNote;
+	uint8 m_Reserved;
+	char m_aName[22];
 };
 
 // ----------------------------------------------------------------
@@ -81,8 +81,8 @@ struct XM_Sample
 // ----------------------------------------------------------------
 struct XM_EnvelopePoint
 {
-	uint16	x;
-	uint16	y;
+	uint16 x;
+	uint16 y;
 };
 
 // ----------------------------------------------------------------
