@@ -1005,7 +1005,7 @@ function BuildSystem:HandleInfoCommands()
 		end
 
 		print("- configs: " .. table.concat(table.keys(self.configs), ", "))
-		print("- targets: " .. table.concat(table.keys(self.targets), ", "))
+		print("- targets: " .. table.concat(self.target_names, ", "))
 		print("- options: " .. table.concat(table.keys(self.options), ", "))
 		print("- units (leafs): " .. table.concat(leaf_units, ", "))
 		print("- units (dependencies): " .. table.size(self.units) - #leaf_units)
@@ -1100,6 +1100,17 @@ function BuildSystem:HandleInfoCommands()
 		return true
 	end
 
+	if GetScriptArgBool("info.targets", false) then
+		print("buildsystem: listing targets")
+
+		local default_target = self:GetDefaultTarget()
+		for _,name in ipairs(self.target_names) do
+			print("- " .. name .. (name == default_target and " (default)" or ""))
+		end
+
+		return true
+	end
+
 	if GetScriptArgBool("info.project", false) then
 		print("buildsystem: listing all projects")
 
@@ -1150,6 +1161,7 @@ function BuildSystem:Run()
 		print("- info.deps=<boolean>                // print unit dependency tree (filtered by unit, target and config)")
 		print("- info.unit=<boolean>                // list all units")
 		print("- info.leaf=<boolean>                // list all leaf units")
+		print("- info.targets=<boolean>             // list all targets (the default is marked)")
 		print("- info.project=<boolean>             // list all projects")
 		print("- info.workspace=<boolean>           // list all workspaces")
 		return
