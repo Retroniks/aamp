@@ -262,7 +262,7 @@ bool FInputDriver_SDL::HandleSDLEvent(const SDL_Event& Event)
 				Button ^= 1;
 
 			const float32 Value = Event.type == SDL_EVENT_MOUSE_BUTTON_DOWN ? 1.0f : 0.0f;
-			const int ExtraEventFlags = (Event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && Event.button.clicks >= 2) ? F_INPUT_FLAG_DOUBLE_CLICK : 0;
+			const int ExtraEventFlags = Event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && Event.button.clicks % 2 == 0 ? F_INPUT_FLAG_DOUBLE_CLICK : 0;
 			m_State->UpdateScanCode(MOUSE_DEVICE, Event.button.windowID, FInputScanCode(F_INPUT_MOUSE_0 + Button - 1), Value, 0, ExtraEventFlags);
 
 			return true;
