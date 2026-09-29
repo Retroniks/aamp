@@ -469,6 +469,76 @@ static bool MOD_LoadPattern(FReader& rStream, FModulePattern& rPattern, int NumC
 }
 
 // ----------------------------------------------------------------
+// Function:	MOD_LoadPatterns
+// Description:	N/A
+// ----------------------------------------------------------------
+static bool MOD_LoadPatterns(FReader& rStream, FArray<FModulePattern>& rPatterns, int nChannels, int PlaybackMode, const MOD_Tracker Tracker, const bool bDxxVolumeSlide)
+{
+	FFlatMap<int, int> UnmatchedPeriods;
+	for (int i = 0; i < rPatterns.GetNum(); i++)
+	{
+		if (!MOD_LoadPattern(rStream, rPatterns[i], nChannels, PlaybackMode, Tracker, bDxxVolumeSlide, UnmatchedPeriods))
+			return false;
+	}
+
+	for (auto It = UnmatchedPeriods.GetIterator(); It.IsValid(); ++It)
+		FLog::Warning("MOD: No matching note found for period '%d' (%i times)", It.GetKey(), *It);
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	MOD_LoadSampleData
+// Description:	N/A
+// ----------------------------------------------------------------
+static bool MOD_LoadSampleData(FReader& rStream, FArray<FModuleInstrument>& rInstruments, int PlaybackMode, const MOD_Tracker Tracker)
+{
+	// Soundtracker plays only the loop of a looped sample
+	const bool bSoundTracker = Tracker == MOD_Tracker::ULTIMATE_SOUNDTRACKER || Tracker == MOD_Tracker::SOUNDTRACKER;
+
+	FArray<int8> SampleData;
+
+	for (int i = 0; i < rInstruments.GetNum(); i++)
+	{
+		FModuleSample& rSample = rInstruments[i].GetSample(0);
+
+		if (!rSample.m_bValid)
+			continue;
+
+		// Convert fine tune if in FastTracker mode
+		if (PlaybackMode == FModuleSong::TRACKER_FT2)
+		{
+			if (rSample.m_FineTune > 7)
+				rSample.m_FineTune = (rSample.m_FineTune - 16) * 256 / 16; // Negative
+			else
+				rSample.m_FineTune = rSample.m_FineTune * 256 / 16; // Positive
+		}
+
+		SampleData.SetNum(rSample.m_nSamples);
+		SampleData.SetMemoryZero();
+
+		// Read data
+		F_MOD_HANDLE_IO(rStream.ReadArrayNE(SampleData.GetPtr(), rSample.m_nSamples));
+
+		// Allocate waveform
+		if (bSoundTracker && rSample.m_LoopMode != FModuleWaveform::LOOP_NONE && rSample.m_LoopStart < rSample.m_LoopEnd)
+		{
+			// Soundtracker starts a looped sample at the loop start and plays only the loop
+			rSample.m_nSamples = rSample.m_LoopEnd - rSample.m_LoopStart;
+			rSample.m_Waveform.Allocate(SampleData.GetPtr() + rSample.m_LoopStart, rSample.m_nSamples);
+			rSample.m_LoopStart = 0;
+			rSample.m_LoopEnd = rSample.m_nSamples;
+		}
+		else
+		{
+			rSample.m_Waveform.Allocate(SampleData.GetPtr(), rSample.m_nSamples);
+		}
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
 // Function:	LoadMOD
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -548,59 +618,12 @@ bool FModuleSong::LoadMOD(FReader& rStream, const FModulePreferences& Preference
 		F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::CURRENT, 4));
 
 	// Load patterns
-	{
-		FFlatMap<int, int> UnmatchedPeriods;
-		for (int i = 0; i < nPatterns; i++)
-		{
-			if (!MOD_LoadPattern(rStream, m_Patterns[i], nChannels, TrackerEmulation, Tracker, bDxxVolumeSlide, UnmatchedPeriods))
-				return false;
-		}
-
-		for (auto It = UnmatchedPeriods.GetIterator(); It.IsValid(); ++It)
-			FLog::Warning("MOD: No matching note found for period '%d' (%i times)", It.GetKey(), *It);
-	}
+	if (!MOD_LoadPatterns(rStream, m_Patterns, nChannels, TrackerEmulation, Tracker, bDxxVolumeSlide))
+		return false;
 
 	// Load sample data
-	{
-		FArray<int8> SampleData;
-
-		for (int i = 0; i < m_Instruments.GetNum(); i++)
-		{
-			FModuleSample& rSample = m_Instruments[i].GetSample(0);
-
-			if (!rSample.m_bValid)
-				continue;
-
-			// Convert fine tune if in FastTracker mode
-			if (TrackerEmulation == FModuleSong::TRACKER_FT2)
-			{
-				if (rSample.m_FineTune > 7)
-					rSample.m_FineTune = (rSample.m_FineTune - 16) * 256 / 16; // Negative
-				else
-					rSample.m_FineTune = rSample.m_FineTune * 256 / 16; // Positive
-			}
-
-			SampleData.SetNum(rSample.m_nSamples);
-			SampleData.SetMemoryZero();
-
-			// Read data
-			F_MOD_HANDLE_IO(rStream.ReadArrayNE(SampleData.GetPtr(), rSample.m_nSamples));
-
-			// Allocate waveform
-			if (nSamples == 15 && rSample.m_LoopMode != FModuleWaveform::LOOP_NONE && rSample.m_LoopStart < rSample.m_LoopEnd)
-			{
-				// Soundtracker starts a looped sample at the loop start and plays only the loop
-				rSample.m_nSamples = rSample.m_LoopEnd - rSample.m_LoopStart;
-				rSample.m_Waveform.Allocate(SampleData.GetPtr() + rSample.m_LoopStart, rSample.m_nSamples);
-				rSample.m_LoopStart = 0;
-				rSample.m_LoopEnd = rSample.m_nSamples;
-			}
-			else
-			{
-				rSample.m_Waveform.Allocate(SampleData.GetPtr(), rSample.m_nSamples);
-			}
-		}
-	}
+	if (!MOD_LoadSampleData(rStream, m_Instruments, TrackerEmulation, Tracker))
+		return false;
 
 	// Set initial panning
 	for (int i = 0; i < nChannels; i++)
