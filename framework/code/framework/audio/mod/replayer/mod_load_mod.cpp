@@ -288,6 +288,15 @@ static void MOD_ConvertEffect(FModuleNote& rNote, const MOD_Tracker Tracker)
 				rNote.m_Effect = 1;
 		}
 	}
+	else if (Tracker == MOD_Tracker::SOUNDTRACKER)
+	{
+		// Exx sets an auto volume slide or the filter, never a ProTracker extended effect
+		if (rNote.m_Effect == 0xE)
+		{
+			rNote.m_Effect = 0;
+			rNote.m_EffectParam = 0;
+		}
+	}
 }
 
 // ----------------------------------------------------------------
