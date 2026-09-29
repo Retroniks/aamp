@@ -306,7 +306,14 @@ static void MOD_ConvertEffect(FModuleNote& rNote, const MOD_Tracker Tracker)
 	{
 		// Dxx breaks to the first row of the next pattern
 		if (rNote.m_Effect == 0xD)
+		{
 			rNote.m_EffectParam = 0;
+		}
+		// Fxx sets the speed and never the tempo
+		else if (rNote.m_Effect == 0xF && rNote.m_EffectParam > 0x1F)
+		{
+			rNote.m_EffectParam = 0x1F;
+		}
 	}
 }
 
