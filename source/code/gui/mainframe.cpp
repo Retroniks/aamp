@@ -354,7 +354,8 @@ void AMainFrame::UpdateApp()
 			const FModuleState& State = m_ChannelView->GetState();
 
 			m_PlaybackInfoWidget->SetText(FStringFormat(
-				"Pat:%.2i/%.2i Spd:%.02X BPM:%i",
+				"Order:%.2i/%.2i Pattern:%.2i/%.2i Speed:%.02X BPM:%i",
+				State.GetOrder(), m_Song.GetNumOrders() - 1,
 				State.GetPattern(), m_Song.GetNumPatterns() - 1,
 				State.GetSpeed(), State.GetTempo()
 			));
