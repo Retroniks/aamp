@@ -662,7 +662,7 @@ bool FModuleSong::LoadMOD(FReader& rStream, const FModulePreferences& Preference
 			m_FormatFlags |= FModuleChannel_PT::FLAG_PORTA_LIMITS;
 
 		m_FormatFlags |= FModuleChannel_PT::FLAG_PAULA_LIMITS;
-		m_FormatFlags |= FModuleChannel_PT::FLAG_PROTRACKER_SAMPLE_OFFSET;
+		m_FormatFlags |= FModuleChannel_PT::FLAG_PT_SAMPLE_OFFSET;
 
 		if (Preferences.m_bNTSC)
 			m_FormatFlags |= FModuleChannel_PT::FLAG_NTSC_FREQUENCY;

@@ -22,11 +22,11 @@ public:
 		FLAG_NTSC_FREQUENCY					= F_BIT(0),
 		FLAG_PORTA_LIMITS					= F_BIT(1),	// Portamento stops at the PT note range
 		FLAG_PAULA_LIMITS					= F_BIT(2),	// Paula plays no higher than B-3
-		FLAG_PROTRACKER_SAMPLE_OFFSET		= F_BIT(3),	// 9xx adds to the sample start that every trigger uses and only an instrument number resets
+		FLAG_PT_SAMPLE_OFFSET				= F_BIT(3),	// ProTracker 9xx adds to the sample start that every trigger uses and only an instrument number resets
 
-		PERIOD_PORTA_MIN					= 113,	// B-3
-		PERIOD_PORTA_MAX					= 856,	// C-1
-		NOTE_PT_MAX							= 47,	// B-3 in FModuleUtil::ms_aaMODPeriodTable
+		PERIOD_PORTA_MIN					= 113,		// B-3
+		PERIOD_PORTA_MAX					= 856,		// C-1
+		NOTE_PT_MAX							= 47,		// B-3 in FModuleUtil::ms_aaMODPeriodTable
 
 		EFFECT_ARPEGGIO						= 0x0,
 		EFFECT_PORTA_UP						= 0x1,
@@ -84,7 +84,7 @@ public:
 	virtual void RetrigVoice() override
 	{
 		// PT starts a note, E9x and EDx at the sample start moved by 9xx
-		if (m_pSong->HasFormatFlag(FLAG_PROTRACKER_SAMPLE_OFFSET))
+		if (m_pSong->HasFormatFlag(FLAG_PT_SAMPLE_OFFSET))
 			SetTrigPosition(m_SampleStart);
 
 		FModuleChannel::RetrigVoice();
@@ -207,7 +207,7 @@ public:
 				break;
 
 			case EFFECT_SAMPLE_OFFSET:
-				if (m_pSong->HasFormatFlag(FLAG_PROTRACKER_SAMPLE_OFFSET))
+				if (m_pSong->HasFormatFlag(FLAG_PT_SAMPLE_OFFSET))
 					DoProTrackerSampleOffset(int32(EffectParam) << 8);
 				else
 					DoSampleOffset(int32(EffectParam) << 8);
@@ -909,7 +909,7 @@ public:
 private:
 	FModuleSequencer_PT* m_pSequencer;	// Song flow shared by all channels
 	int32 m_SampleOffset = 0;
-	int32 m_SampleStart = 0;			// Sample start moved by 9xx with FLAG_PROTRACKER_SAMPLE_OFFSET
+	int32 m_SampleStart = 0;			// Sample start moved by 9xx with FLAG_PT_SAMPLE_OFFSET
 	int32 m_PatternRepeatStart = 0;
 	int32 m_PatternRepeatCount = -1;
 	int32 m_TonePortaPeriod = 0;
