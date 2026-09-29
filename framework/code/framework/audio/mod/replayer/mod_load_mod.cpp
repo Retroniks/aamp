@@ -13,15 +13,15 @@
 // Tracker that made the module
 enum class MOD_Tracker
 {
-	ULTIMATE_SOUNDTRACKER,
-	SOUNDTRACKER,
-	NOISETRACKER,
-	HIS_MASTERS_NOISETRACKER,
-	STARTREKKER,
-	PROTRACKER,
-	OCTALYSER,
-	FASTTRACKER,
-	TAKETRACKER,
+	ULTIMATE_SOUNDTRACKER,		// Karsten Obarski's Ultimate SoundTracker for the Amiga from 1987, the first tracker
+	SOUNDTRACKER,				// Cracked and extended Ultimate SoundTrackers from 1988 and 1989 such as The Exterminator's Soundtracker II and D.O.C SoundTracker
+	NOISETRACKER,				// NoiseTracker by Mahoney and Kaktus from 1989, most of its modules are signed M.K. and play as ProTracker
+	HIS_MASTERS_NOISETRACKER,	// NoiseTracker with synth sounds from the His Master's Noise musicdisk
+	STARTREKKER,				// Startrekker by Exolon of Fairlight, which is where the FLT and EXO signatures come from
+	PROTRACKER,					// ProTracker by Amiga Freelancers from 1990, the tracker every M.K. module is played as
+	OCTALYSER,					// Octalyser for the Atari STe and Falcon with up to 8 channels
+	FASTTRACKER,				// FastTracker by Triton for the PC from 1993, FastTracker 2 writes the same signatures
+	TAKETRACKER,				// TakeTracker for DOS, which signs its modules TDZ1-TDZ3 and 10CN-32CN
 	COUNT
 };
 
