@@ -214,8 +214,11 @@ static bool MOD_IsUltimateSoundTracker(FReader& rStream)
 // Function:	MOD_LoadSample
 // Description:	N/A
 // ----------------------------------------------------------------
-static bool MOD_LoadSample(FReader& rStream, FModuleInstrument& rInstrument, FModuleInfo* pInfo)
+static bool MOD_LoadSample(FReader& rStream, FModuleInstrument& rInstrument, const MOD_Tracker Tracker, FModuleInfo* pInfo)
 {
+	// Soundtracker has no finetune and stores the loop start in bytes
+	const bool bSoundTracker = Tracker == MOD_Tracker::ULTIMATE_SOUNDTRACKER || Tracker == MOD_Tracker::SOUNDTRACKER;
+
 	// Read sample
 	MOD_Sample MODSample;
 	F_MOD_HANDLE_IO(
@@ -241,10 +244,10 @@ static bool MOD_LoadSample(FReader& rStream, FModuleInstrument& rInstrument, FMo
 	// Initialize sample
 	FModuleSample& rSample	= rInstrument.GetSample(0);
 	rSample.m_bValid		= true;
-	rSample.m_FineTune		= MODSample.m_FineTune & 0xF;
+	rSample.m_FineTune		= bSoundTracker ? 0 : MODSample.m_FineTune & 0xF;
 	rSample.m_Volume		= MODSample.m_Volume;
 	rSample.m_Panning		= 128;
-	rSample.m_LoopStart		= MODSample.m_LoopStart * 2;
+	rSample.m_LoopStart		= bSoundTracker ? MODSample.m_LoopStart : MODSample.m_LoopStart * 2;
 	rSample.m_LoopEnd		= rSample.m_LoopStart + MODSample.m_LoopLength * 2;
 	rSample.m_nSamples		= MODSample.m_Length * 2;
 	rSample.m_RelativeNote	= 0;
@@ -366,17 +369,18 @@ bool FModuleSong::LoadMOD(FReader& rStream, const FModulePreferences& Preference
 
 		for (int i = 0; i < m_Instruments.GetNum(); i++)
 		{
-			if (!MOD_LoadSample(rStream, m_Instruments[i], pModuleInfo))
+			if (!MOD_LoadSample(rStream, m_Instruments[i], Tracker, pModuleInfo))
 				return false;
 
 			m_Instruments[i].m_bValid = m_Instruments[i].GetSample(0).m_bValid;
 		}
 	}
 
+	// The byte after the song length is the restart position in NoiseTracker and the tempo in Ultimate SoundTracker
 	uint8 nOrders;
-	uint8 Dummy;
+	uint8 RestartOrTempo;
 	F_MOD_HANDLE_IO(rStream.ReadBE<uint8>(nOrders));
-	F_MOD_HANDLE_IO(rStream.ReadBE<uint8>(Dummy));
+	F_MOD_HANDLE_IO(rStream.ReadBE<uint8>(RestartOrTempo));
 
 	m_nOrders = nOrders;
 	m_iRestartPosition = 0;
@@ -445,7 +449,18 @@ bool FModuleSong::LoadMOD(FReader& rStream, const FModulePreferences& Preference
 			F_MOD_HANDLE_IO(rStream.ReadArrayNE(SampleData.GetPtr(), rSample.m_nSamples));
 
 			// Allocate waveform
-			rSample.m_Waveform.Allocate(SampleData.GetPtr(), rSample.m_nSamples);
+			if (nSamples == 15 && rSample.m_LoopMode != FModuleWaveform::LOOP_NONE && rSample.m_LoopStart < rSample.m_LoopEnd)
+			{
+				// Soundtracker starts a looped sample at the loop start and plays only the loop
+				rSample.m_nSamples = rSample.m_LoopEnd - rSample.m_LoopStart;
+				rSample.m_Waveform.Allocate(SampleData.GetPtr() + rSample.m_LoopStart, rSample.m_nSamples);
+				rSample.m_LoopStart = 0;
+				rSample.m_LoopEnd = rSample.m_nSamples;
+			}
+			else
+			{
+				rSample.m_Waveform.Allocate(SampleData.GetPtr(), rSample.m_nSamples);
+			}
 		}
 	}
 
@@ -466,6 +481,14 @@ bool FModuleSong::LoadMOD(FReader& rStream, const FModulePreferences& Preference
 	m_InitialTempo = 125;
 	m_InitialSpeed = 6;
 	m_InitialGlobalVolume = 64;
+
+	// Ultimate SoundTracker V27 sets the CIA timer to (240 - tempo) * 122 while 0 and 0x78 keep the VBlank rate of earlier versions
+	if (Tracker == MOD_Tracker::ULTIMATE_SOUNDTRACKER && RestartOrTempo != 0 && RestartOrTempo != 0x78)
+	{
+		const int Timer = uint8(240 - RestartOrTempo) * 122;
+		if (Timer != 0)
+			m_InitialTempo = uint16(709379 * 125 / 50 / Timer);
+	}
 
 	if (TrackerEmulation == TRACKER_FT2)
 	{

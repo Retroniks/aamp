@@ -127,12 +127,12 @@ private:
 	uint16 m_nOrders;								// Number of pattern orders (song length)
 	uint16 m_FormatFlags;							// Format specific flags
 	uint16 m_iRestartPosition;						// Restart position when looping
-	uint8 m_nChannels;								// Number of channels
+	uint16 m_InitialTempo;							// Initial tempo (BPM)
 	uint8 m_InitialSpeed;							// Initial speed
-	uint8 m_InitialTempo;							// Initial tempo (BPM)
 	uint8 m_InitialGlobalVolume;					// 0 - 64
 	uint8 m_aInitialPanning[F_MOD_MAX_CHANNELS];	// Panning for all channels
 	uint8 m_aOrders[F_MOD_MAX_ORDERS];				// Pattern orders
+	uint8 m_nChannels;								// Number of channels
 	bool m_bLoaded;									// If loaded
 };
 
