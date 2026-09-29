@@ -252,6 +252,10 @@ static bool MOD_LoadSample(FReader& rStream, FModuleInstrument& rInstrument, con
 	rSample.m_nSamples		= MODSample.m_Length * 2;
 	rSample.m_RelativeNote	= 0;
 
+	// His Master's NoiseTracker adds a signed finetune / 256 of the period, so one ProTracker finetune step is about -2
+	if (Tracker == MOD_Tracker::HIS_MASTERS_NOISETRACKER)
+		rSample.m_FineTune = (-MODSample.m_FineTune & 0x1F) / 2;
+
 	if (rSample.m_nSamples == 0)
 		rSample.m_bValid = false;
 
@@ -437,6 +441,10 @@ bool FModuleSong::LoadMOD(FReader& rStream, const FModulePreferences& Preference
 
 	m_nOrders = nOrders;
 	m_iRestartPosition = 0;
+
+	// NoiseTracker continues from the restart position when the song ends
+	if ((Tracker == MOD_Tracker::NOISETRACKER || Tracker == MOD_Tracker::HIS_MASTERS_NOISETRACKER) && RestartOrTempo < nOrders)
+		m_iRestartPosition = RestartOrTempo;
 
 	if (m_nOrders > F_MOD_MAX_ORDERS)
 	{
