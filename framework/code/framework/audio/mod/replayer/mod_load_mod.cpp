@@ -211,6 +211,72 @@ static bool MOD_IsUltimateSoundTracker(FReader& rStream)
 }
 
 // ----------------------------------------------------------------
+// Function:	MOD_IsDxxVolumeSlide
+// Description:	Tells Soundtrackers that slide the volume with Dxx from those that break by what the breaks would skip
+// ----------------------------------------------------------------
+static bool MOD_IsDxxVolumeSlide(FReader& rStream)
+{
+	uint8 nOrders;
+	uint8 aOrders[128];
+
+	if (!rStream.Seek(FSeekOrigin::BEGIN, 470) || !rStream.ReadNE(nOrders) || !rStream.Seek(FSeekOrigin::CURRENT, 1) || !rStream.ReadNE(aOrders))
+		return false;
+
+	bool aPlayed[256] = {};
+	int nPatterns = 0;
+	for (int i = 0; i < 128; i++)
+	{
+		nPatterns = FMax(nPatterns, aOrders[i] + 1);
+		if (i < nOrders)
+			aPlayed[aOrders[i]] = true;
+	}
+
+	// Count the notes and Dxx that come after the first Dxx row of a played pattern, where a break never reaches
+	int nNotes = 0;
+	int nSkippedNotes = 0;
+	int nBreaks = 0;
+	int nSkippedBreaks = 0;
+	for (int i = 0; i < nPatterns; i++)
+	{
+		bool bSkipped = false;
+		for (int iRow = 0; iRow < 64; iRow++)
+		{
+			bool bBreak = false;
+			for (int iChannel = 0; iChannel < 4; iChannel++)
+			{
+				uint8 aData[4];
+				if (!rStream.ReadNE(aData))
+					return false;
+
+				if (!aPlayed[i])
+					continue;
+
+				if ((aData[0] & 0xF) != 0 || aData[1] != 0)
+				{
+					nNotes++;
+					nSkippedNotes += bSkipped;
+				}
+
+				if ((aData[2] & 0xF) == 0xD)
+				{
+					nBreaks++;
+					nSkippedBreaks += bSkipped;
+					bBreak = true;
+				}
+			}
+
+			bSkipped = bSkipped || bBreak;
+		}
+	}
+
+	if (nBreaks == 0)
+		return false;
+
+	// Soundtracker II and III slide the volume with Dxx while D.O.C SoundTracker breaks, so breaks that skip a fifth of the notes or most Dxx are volume slides
+	return nSkippedNotes * 5 >= nNotes || nSkippedBreaks * 10 >= nBreaks * 7;
+}
+
+// ----------------------------------------------------------------
 // Function:	MOD_LoadSample
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -274,7 +340,7 @@ static bool MOD_LoadSample(FReader& rStream, FModuleInstrument& rInstrument, con
 // Function:	MOD_ConvertEffect
 // Description:	Converts an effect to the ProTracker effect that plays as it does in the tracker that made the module
 // ----------------------------------------------------------------
-static void MOD_ConvertEffect(FModuleNote& rNote, const MOD_Tracker Tracker)
+static void MOD_ConvertEffect(FModuleNote& rNote, const MOD_Tracker Tracker, const bool bDxxVolumeSlide)
 {
 	if (Tracker == MOD_Tracker::ULTIMATE_SOUNDTRACKER)
 	{
@@ -305,6 +371,11 @@ static void MOD_ConvertEffect(FModuleNote& rNote, const MOD_Tracker Tracker)
 		{
 			rNote.m_EffectParam &= 0x0F;
 		}
+		// Dxx slides the volume as Axy does in Soundtracker II and III
+		else if (rNote.m_Effect == 0xD && bDxxVolumeSlide)
+		{
+			rNote.m_Effect = 0xA;
+		}
 	}
 	else if (Tracker == MOD_Tracker::NOISETRACKER || Tracker == MOD_Tracker::HIS_MASTERS_NOISETRACKER)
 	{
@@ -325,7 +396,7 @@ static void MOD_ConvertEffect(FModuleNote& rNote, const MOD_Tracker Tracker)
 // Function:	MOD_LoadPattern
 // Description:	N/A
 // ----------------------------------------------------------------
-static bool MOD_LoadPattern(FReader& rStream, FModulePattern& rPattern, int NumChannels, int PlaybackMode, const MOD_Tracker Tracker, FFlatMap<int, int>& rUnmatchedPeriods)
+static bool MOD_LoadPattern(FReader& rStream, FModulePattern& rPattern, int NumChannels, int PlaybackMode, const MOD_Tracker Tracker, const bool bDxxVolumeSlide, FFlatMap<int, int>& rUnmatchedPeriods)
 {
 	const int PatternLength = 64;
 	const uint16 nNotes = uint16(PatternLength * NumChannels);
@@ -345,7 +416,7 @@ static bool MOD_LoadPattern(FReader& rStream, FModulePattern& rPattern, int NumC
 		Note.m_VolumeColumn		= 0; // Volume column not used in mod
 		Note.m_Index			= i;
 
-		MOD_ConvertEffect(Note, Tracker);
+		MOD_ConvertEffect(Note, Tracker, bDxxVolumeSlide);
 
 		// Convert Amiga periods to notes
 		if (PlaybackMode == FModuleSong::TRACKER_PT)
@@ -413,6 +484,7 @@ bool FModuleSong::LoadMOD(FReader& rStream, const FModulePreferences& Preference
 	if (Tracker == MOD_Tracker::SOUNDTRACKER && MOD_IsUltimateSoundTracker(rStream))
 		Tracker = MOD_Tracker::ULTIMATE_SOUNDTRACKER;
 
+	const bool bDxxVolumeSlide = Tracker == MOD_Tracker::SOUNDTRACKER && MOD_IsDxxVolumeSlide(rStream);
 	const FModuleSong::LTracker TrackerEmulation = Tracker == MOD_Tracker::FASTTRACKER || Tracker == MOD_Tracker::TAKETRACKER ? TRACKER_FT2 : TRACKER_PT;
 
 	// Read song name
@@ -475,7 +547,7 @@ bool FModuleSong::LoadMOD(FReader& rStream, const FModulePreferences& Preference
 		FFlatMap<int, int> UnmatchedPeriods;
 		for (int i = 0; i < nPatterns; i++)
 		{
-			if (!MOD_LoadPattern(rStream, m_Patterns[i], nChannels, TrackerEmulation, Tracker, UnmatchedPeriods))
+			if (!MOD_LoadPattern(rStream, m_Patterns[i], nChannels, TrackerEmulation, Tracker, bDxxVolumeSlide, UnmatchedPeriods))
 				return false;
 		}
 
