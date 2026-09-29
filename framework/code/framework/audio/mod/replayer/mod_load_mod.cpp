@@ -267,10 +267,24 @@ static bool MOD_LoadSample(FReader& rStream, FModuleInstrument& rInstrument, con
 }
 
 // ----------------------------------------------------------------
+// Function:	MOD_ConvertEffect
+// Description:	Converts an effect to the ProTracker effect that plays as it does in the tracker that made the module
+// ----------------------------------------------------------------
+static void MOD_ConvertEffect(FModuleNote& rNote, const MOD_Tracker Tracker)
+{
+	if (Tracker == MOD_Tracker::ULTIMATE_SOUNDTRACKER)
+	{
+		// 1xy is arpeggio
+		if (rNote.m_Effect == 1)
+			rNote.m_Effect = 0;
+	}
+}
+
+// ----------------------------------------------------------------
 // Function:	MOD_LoadPattern
 // Description:	N/A
 // ----------------------------------------------------------------
-static bool MOD_LoadPattern(FReader& rStream, FModulePattern& rPattern, int NumChannels, int PlaybackMode, FFlatMap<int, int>& rUnmatchedPeriods)
+static bool MOD_LoadPattern(FReader& rStream, FModulePattern& rPattern, int NumChannels, int PlaybackMode, const MOD_Tracker Tracker, FFlatMap<int, int>& rUnmatchedPeriods)
 {
 	const int PatternLength = 64;
 	const uint16 nNotes = uint16(PatternLength * NumChannels);
@@ -289,6 +303,8 @@ static bool MOD_LoadPattern(FReader& rStream, FModulePattern& rPattern, int NumC
 		Note.m_EffectParam		= aData[3];
 		Note.m_VolumeColumn		= 0; // Volume column not used in mod
 		Note.m_Index			= i;
+
+		MOD_ConvertEffect(Note, Tracker);
 
 		// Convert Amiga periods to notes
 		if (PlaybackMode == FModuleSong::TRACKER_PT)
@@ -414,7 +430,7 @@ bool FModuleSong::LoadMOD(FReader& rStream, const FModulePreferences& Preference
 		FFlatMap<int, int> UnmatchedPeriods;
 		for (int i = 0; i < nPatterns; i++)
 		{
-			if (!MOD_LoadPattern(rStream, m_Patterns[i], nChannels, TrackerEmulation, UnmatchedPeriods))
+			if (!MOD_LoadPattern(rStream, m_Patterns[i], nChannels, TrackerEmulation, Tracker, UnmatchedPeriods))
 				return false;
 		}
 
