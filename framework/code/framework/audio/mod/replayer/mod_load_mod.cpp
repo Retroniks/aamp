@@ -276,7 +276,17 @@ static void MOD_ConvertEffect(FModuleNote& rNote, const MOD_Tracker Tracker)
 	{
 		// 1xy is arpeggio
 		if (rNote.m_Effect == 1)
+		{
 			rNote.m_Effect = 0;
+		}
+		// 2xy slides the pitch down by x or up by y when x is 0
+		else if (rNote.m_Effect == 2)
+		{
+			if (rNote.GetEffectParamX() != 0)
+				rNote.m_EffectParam = rNote.GetEffectParamX();
+			else
+				rNote.m_Effect = 1;
+		}
 	}
 }
 
@@ -512,7 +522,10 @@ bool FModuleSong::LoadMOD(FReader& rStream, const FModulePreferences& Preference
 	}
 	else
 	{
-		m_FormatFlags |= FModuleChannel_PT::FLAG_PORTA_LIMITS;
+		// Ultimate SoundTracker slides the period without limits
+		if (Tracker != MOD_Tracker::ULTIMATE_SOUNDTRACKER)
+			m_FormatFlags |= FModuleChannel_PT::FLAG_PORTA_LIMITS;
+
 		m_FormatFlags |= FModuleChannel_PT::FLAG_PAULA_LIMITS;
 		m_FormatFlags |= FModuleChannel_PT::FLAG_PROTRACKER_SAMPLE_OFFSET;
 
