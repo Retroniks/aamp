@@ -376,6 +376,11 @@ static void MOD_ConvertEffect(FModuleNote& rNote, const MOD_Tracker Tracker, con
 		{
 			rNote.m_Effect = 0xA;
 		}
+		// Dxx breaks to the first row of the next pattern in D.O.C SoundTracker
+		else if (rNote.m_Effect == 0xD)
+		{
+			rNote.m_EffectParam = 0;
+		}
 	}
 	else if (Tracker == MOD_Tracker::NOISETRACKER || Tracker == MOD_Tracker::HIS_MASTERS_NOISETRACKER)
 	{
