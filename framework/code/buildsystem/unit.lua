@@ -110,6 +110,12 @@ local function DefaultPostBuild(self, output)
 			self:PostCopy(output, dest)
 		end
 	end
+
+	-- postcopy=<path> copies every built executable to that directory
+	local postcopy_path = ScriptArgs["postcopy"]
+	if output and self.executable and postcopy_path ~= nil then
+		self:PostCopy(output, PathJoin(PathUtil.ToAbsolute(postcopy_path), PathFilename(output)))
+	end
 end
 
 -- -----------------------------------------------------------------
