@@ -302,6 +302,12 @@ static void MOD_ConvertEffect(FModuleNote& rNote, const MOD_Tracker Tracker)
 			rNote.m_EffectParam &= 0x0F;
 		}
 	}
+	else if (Tracker == MOD_Tracker::NOISETRACKER || Tracker == MOD_Tracker::HIS_MASTERS_NOISETRACKER)
+	{
+		// Dxx breaks to the first row of the next pattern
+		if (rNote.m_Effect == 0xD)
+			rNote.m_EffectParam = 0;
+	}
 }
 
 // ----------------------------------------------------------------
