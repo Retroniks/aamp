@@ -68,30 +68,6 @@ public:
 	explicit FModuleChannel_ST3(FModuleSequencer_ST3* pSequencer)
 	{
 		m_pSequencer = pSequencer;
-		m_WaveformRandom = 0;
-		m_LastC4Frequency = 8363;
-		m_SampleOffset = 0;
-		m_SampleOffset00 = 0;
-		m_TrigPeriod = -1;
-		m_TonePortaPeriod = 0;
-		m_TonePortaSpeed = 0;
-		m_LastParam = 0;
-		m_GlissandoPeriod = 0;
-		m_GlissandoControl = 0;
-		m_GlissandoCachedNote = 0;
-		m_VibratoPosition = 0;
-		m_VibratoControl = 0;
-		m_VibratoParam = 0;
-		m_TremoloControl = 0;
-		m_RetrigTick = 0;
-		m_TremorTick = 0;
-		m_TremorOn = 0;
-		m_0VolOptimization = 0;
-		m_bKeyOff = false;
-		m_bNoteCut = false;
-
-		ResetPattern(nullptr);
-		ResetInstrument();
 	}
 
 	// ----------------------------------------------------------------
@@ -1160,25 +1136,25 @@ public:
 
 private:
 	FModuleSequencer_ST3* m_pSequencer;	// Song flow shared by all channels
-	int32 m_SampleOffset;
-	int32 m_SampleOffset00;
-	uint16 m_WaveformRandom;
-	uint16 m_LastC4Frequency;
-	int16 m_TrigPeriod;
-	int16 m_TonePortaPeriod;
-	int16 m_TonePortaSpeed;
-	int16 m_GlissandoPeriod;
-	uint8 m_LastParam;
-	uint8 m_GlissandoControl;
-	uint8 m_GlissandoCachedNote;
-	uint8 m_VibratoPosition;
-	uint8 m_VibratoControl;
-	uint8 m_VibratoParam;
-	uint8 m_TremoloControl;
-	uint8 m_RetrigTick;
-	uint8 m_TremorTick;
-	uint8 m_TremorOn;
-	uint8 m_0VolOptimization; // Counter
-	bool m_bKeyOff;
-	bool m_bNoteCut;
+	int32 m_SampleOffset = 0;
+	int32 m_SampleOffset00 = 0;
+	uint16 m_WaveformRandom = 0;
+	uint16 m_LastC4Frequency = 8363;
+	int16 m_TrigPeriod = -1;
+	int16 m_TonePortaPeriod = 0;
+	int16 m_TonePortaSpeed = 0;
+	int16 m_GlissandoPeriod = 0;
+	uint8 m_LastParam = 0;
+	uint8 m_GlissandoControl = 0;
+	uint8 m_GlissandoCachedNote = 0;
+	uint8 m_VibratoPosition = 0;
+	uint8 m_VibratoControl = 0;
+	uint8 m_VibratoParam = 0;
+	uint8 m_TremoloControl = 0;
+	uint8 m_RetrigTick = 0;
+	uint8 m_TremorTick = 0;
+	uint8 m_TremorOn = 0;
+	uint8 m_0VolOptimization = 0; // Counter
+	bool m_bKeyOff = false;
+	bool m_bNoteCut = false;
 };
