@@ -233,6 +233,8 @@ private:
 	ivec2 m_MousePosition;
 	// Drag and drop state
 	LDragState m_Drag;
+	// Widget a following double click must land on to count as one
+	FWeakPtr<FWidget> m_DoubleClickWidget;
 	// Dirty rect clear counter
 	int m_DirtyRectFrameCounter;
 	// Cursor requested for this frame

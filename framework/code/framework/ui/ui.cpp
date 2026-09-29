@@ -468,7 +468,8 @@ void FUserInterface::HandleInputEvent(const FInputState& InputState, const FInpu
 			{
 				if (ScanCodeEvent.IsPress())
 				{
-					if (ScanCodeEvent.IsDoubleClick())
+					const FSharedPtr<FWidget> HoveredWidget = m_HoveredWidget.Lock();
+					if (ScanCodeEvent.IsDoubleClick() && HoveredWidget != nullptr && HoveredWidget == m_DoubleClickWidget.Lock())
 						HandleMouseDbClick(InputState, ScanCode);
 					else
 						HandleMouseClick(InputState, ScanCode);
@@ -849,6 +850,7 @@ void FUserInterface::HandleMouseClick(const FInputState& InputState, int Button)
 	m_Drag.m_bCanBegin = true;
 	m_Drag.m_StartPosition = InputState.GetMousePosition();
 	m_Drag.m_StartWidget = m_HoveredWidget;
+	m_DoubleClickWidget = m_HoveredWidget;
 }
 
 // ----------------------------------------------------------------
@@ -869,6 +871,9 @@ void FUserInterface::HandleMouseDbClick(const FInputState& InputState, int Butto
 				break;
 		}
 	}
+
+	// The next click starts a new double click
+	m_DoubleClickWidget.Reset();
 }
 
 // ----------------------------------------------------------------
