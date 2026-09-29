@@ -296,6 +296,11 @@ static void MOD_ConvertEffect(FModuleNote& rNote, const MOD_Tracker Tracker)
 			rNote.m_Effect = 0;
 			rNote.m_EffectParam = 0;
 		}
+		// Fxx sets the speed to the low nibble
+		else if (rNote.m_Effect == 0xF)
+		{
+			rNote.m_EffectParam &= 0x0F;
+		}
 	}
 }
 
