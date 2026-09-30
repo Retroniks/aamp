@@ -27,6 +27,31 @@ static int FUnitTest_FBitArray()
 			return __LINE__;
 	}
 
+	// Test empty arrays
+	{
+		FBitArray Array1(0);
+		if (Array1.GetNum() != 0)
+			return __LINE__;
+
+		FBitArray Array2(10);
+		Array2.SetBit(5, true);
+		Array2.SetNum(0);
+		if (Array2.GetNum() != 0)
+			return __LINE__;
+		Array2.ClearBits();
+
+		FBitArray Array3(10);
+		Array3 = Array1;
+		if (Array3.GetNum() != 0)
+			return __LINE__;
+		if (Array1 != Array2 || Array1 != Array3)
+			return __LINE__;
+
+		FBitArray Array4 = FBitArray();
+		if (Array4 != Array1)
+			return __LINE__;
+	}
+
 	// Test SetBit and GetBit
 	{
 		FBitArray Array(100);

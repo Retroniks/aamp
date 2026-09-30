@@ -21,14 +21,9 @@ FBitArray::FBitArray()
 // Function:	FBitArray
 // Description:	N/A
 // ----------------------------------------------------------------
-FBitArray::FBitArray(uint nBits)
+FBitArray::FBitArray(uint nBits) : FBitArray()
 {
-	F_ASSERT(nBits > 0);
-
-	m_pBuffer = new uint64 [GetNumInt64FromBits(nBits)];
-	m_nBits = nBits;
-
-	ClearBits();
+	SetNum(nBits);
 }
 
 // ----------------------------------------------------------------
@@ -60,16 +55,14 @@ FBitArray::~FBitArray()
 }
 
 // ----------------------------------------------------------------
-// Function:	SetLength
+// Function:	SetNum
 // Description:	N/A
 // ----------------------------------------------------------------
 void FBitArray::SetNum(uint nBits)
 {
-	F_ASSERT(nBits > 0);
-
 	delete [] m_pBuffer;
 
-	m_pBuffer = new uint64[GetNumInt64FromBits(nBits)];
+	m_pBuffer = nBits > 0 ? new uint64[GetNumInt64FromBits(nBits)] : nullptr;
 	m_nBits = nBits;
 
 	ClearBits();
@@ -120,7 +113,8 @@ void FBitArray::operator = (const FBitArray& Other)
 	if (this != &Other)
 	{
 		SetNum(Other.GetNum());
-		FMemory::Copy(m_pBuffer, Other.m_pBuffer, GetNumBytesFromBits(m_nBits));
+		if (m_nBits > 0)
+			FMemory::Copy(m_pBuffer, Other.m_pBuffer, GetNumBytesFromBits(m_nBits));
 	}
 }
 
@@ -148,6 +142,8 @@ bool FBitArray::operator == (const FBitArray& Other) const
 	// Lengths must be equal
 	if (GetNum() != Other.GetNum())
 		return false;
+	if (m_nBits == 0)
+		return true;
 
 	return FMemory::IsEqual(m_pBuffer, Other.m_pBuffer, GetNumBytesFromBits(m_nBits));
 }
