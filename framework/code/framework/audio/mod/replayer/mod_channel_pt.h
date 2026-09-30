@@ -12,7 +12,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FModuleChannel_PT
-// Description:	Pro Tracker emulation
+// Description:	ProTracker emulation that also plays older trackers once the MOD loader converts their effects
 // ----------------------------------------------------------------
 class FModuleChannel_PT : public FModuleChannel
 {
