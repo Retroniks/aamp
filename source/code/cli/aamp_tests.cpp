@@ -43,6 +43,10 @@ int AMoudlePlayerConsoleApp::RunRegressionTests()
 	FString Log;
 	int nFailed = 0;
 
+	// Start timer
+	FTimer Timer;
+	Timer.Start();
+
 	for (int i = 0; i < m_Playlist.GetNum(); i++)
 	{
 		const FPath& Filename = m_Playlist.GetSong(i);
@@ -200,13 +204,17 @@ int AMoudlePlayerConsoleApp::RunRegressionTests()
 		}
 	}
 
-	if (nFailed > 0)
-	{
-		FLog::Print("\n%i tests failed!\n", nFailed);
+	// Stop timer
+	Timer.Stop();
 
-		if (FPlatform::IsDebuggerPresent())
-			F_BREAKPOINT;
-	}
+	// Print summary
+	FLog::Print("\n");
+	FLog::Print("Regression test finished in %s:\n", FStringTools::FormatDurationAutomatic(Timer.GetElapsed()).GetPtr());
+	FLog::Print("  %d passed\n", m_Playlist.GetNum() - nFailed);
+	FLog::Print("  %d failed\n", nFailed);
+
+	if (nFailed > 0 && FPlatform::IsDebuggerPresent())
+		F_BREAKPOINT;
 
 	return nFailed == 0 ? 0 : 1;
 }
@@ -223,14 +231,14 @@ int AMoudlePlayerConsoleApp::RunLoadTests()
 
 	ASongReaderUtil SongReaderUtil;
 	FHashMap<FString, int> FormatToCount;
-	FTimer Timer;
 
 	int nFailed = 0;
 	int nLoadedWithErrors = 0;
 	int nWarnings = 0;
 	int nErrors = 0;
 
-	// Start load timer
+	// Start timer
+	FTimer Timer;
 	Timer.Start();
 
 	for (int i = 0; i < m_Playlist.GetNum(); i++)
@@ -309,7 +317,7 @@ int AMoudlePlayerConsoleApp::RunLoadTests()
 		}
 	}
 
-	// Stop load timer
+	// Stop timer
 	Timer.Stop();
 
 	// Print summary
