@@ -30,6 +30,7 @@ enum
 	SWITCH_RECURSIVE,
 	SWITCH_NO_LOOP,
 	SWITCH_MONO,
+	SWITCH_RATE,
 	SWITCH_LOAD_STARRED,
 	SWITCH_LOAD_PLAYLIST,
 	SWITCH_REGRESSION_TEST,
@@ -44,6 +45,7 @@ const FCommandLineSwitchDef g_aSwitchDecls[] =
 	{ 'r',	"recursive",		"Collect files recursively", 0 },
 	{ 'n',	"no-loop",			"Never loop looping modules", 0 },
 	{ 0,	"mono",				"Force mono mixing", 0 },
+	{ 0,	"rate",				"Set mixing sample rate", FCommandLineSwitchDef::REQUIRE_VALUE },
 	{ 0,	"load-starred",		"Load starred songs", 0 },
 	{ 0,	"load-playlist",	"Load songs from text file", 0 },
 	{ 0,	"regression-test",	"", FCommandLineSwitchDef::HIDDEN },
@@ -95,16 +97,21 @@ int AMoudlePlayerConsoleApp::Initialize(int nArgs, const char** ppArgs)
 
 	SetColoredText(bColoredOutput);
 
+	// Mixing sample rate, the device rate unless set
+	int32 SampleRate = F_AUDIO_DEFAULT_RATE;
+	const bool bSampleRateValid = m_CommandLine.GetSwitchInt32(SWITCH_RATE, SampleRate, 8000, 192000, F_AUDIO_DEFAULT_RATE);
+
 	FArray<FStaticString> Arguments;
 	m_CommandLine.GetExecutableArguments(Arguments);
 
 	if (!bParseSuccessful ||
+		!bSampleRateValid ||
 		(bLoadStarred && bLoadPlaylist) ||
 		(Arguments.GetNum() < 1 && !bLoadStarred) ||
 		(Arguments.GetNum() != 0 && bLoadStarred) ||
 		(Arguments.GetNum() != 1 && bLoadPlaylist))
 	{
-		if (bParseSuccessful)
+		if (bParseSuccessful && SampleRate != -1)
 			PrintHeading(true, false);
 
 		print("\nUsage: aamp [<SWITCHES>] <FILE PATTERN> [FILE PATTERN ...]\n\n");
@@ -190,8 +197,11 @@ int AMoudlePlayerConsoleApp::Initialize(int nArgs, const char** ppArgs)
 	}
 
 	// Create audio driver
+	FAudioInitInfo InitInfo;
+	InitInfo.m_SampleRate = SampleRate;
+
 	m_AudioDriver = FClassFactory::Create("MiniAudioDrv");
-	if (!m_AudioDriver || !m_AudioDriver->Install(FAudioInitInfo()))
+	if (!m_AudioDriver || !m_AudioDriver->Install(InitInfo))
 	{
 		print("Failed to initialize audio device, exiting\n");
 		return 1;
