@@ -97,12 +97,19 @@ void APatternVis::Update(const FModuleSong* pSong, const FModuleState& State)
 	m_Notes.SetNum(m_nRows * m_nChannels);
 	m_Notes.SetMemoryZero();
 
+	// IT songs show note off, cut and fade like Impulse Tracker
+	const bool bIT = pSong->IsTracker(FModuleSong::TRACKER_IT);
+
 	for (const FModuleNote& Note : Pattern.GetNotes())
 	{
 		if (Note.m_NoteNumber >= 0)
 		{
 			if (Note.m_NoteNumber == F_MOD_NOTE_KEY_OFF)
+				FStringTools::Copy(m_Notes[Note.m_Index].m_aText, bIT ? "===" : "^^^", 4);
+			else if (bIT && Note.m_NoteNumber == F_MOD_NOTE_CUT)
 				FStringTools::Copy(m_Notes[Note.m_Index].m_aText, "^^^", 4);
+			else if (bIT && Note.m_NoteNumber == F_MOD_NOTE_FADE)
+				FStringTools::Copy(m_Notes[Note.m_Index].m_aText, "~~~", 4);
 			else
 				FStringTools::Copy(m_Notes[Note.m_Index].m_aText, FStringFormat(aNotes[Note.m_NoteNumber % 12], Note.m_NoteNumber / 12).GetPtr(), 4);
 		}

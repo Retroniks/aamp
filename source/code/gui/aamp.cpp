@@ -533,9 +533,12 @@ void AModulePlayerGuiApp::ApplyInterpolation()
 			const bool bMODInterpolation = m_Preferences.ReturnPropertyValue<bool>("MOD_INTERPOLATION");
 			const bool bS3MInterpolation = m_Preferences.ReturnPropertyValue<bool>("S3M_INTERPOLATION");
 			const bool bXMInterpolation = m_Preferences.ReturnPropertyValue<bool>("XM_INTERPOLATION");
+			const bool bITInterpolation = m_Preferences.ReturnPropertyValue<bool>("IT_INTERPOLATION");
 
 			bool bInterpolation = bMODInterpolation;
-			if (pSong->IsTracker(FModuleSong::TRACKER_FT2))
+			if (pSong->IsTracker(FModuleSong::TRACKER_IT))
+				bInterpolation = bITInterpolation;
+			else if (pSong->IsTracker(FModuleSong::TRACKER_FT2))
 				bInterpolation = bXMInterpolation;
 			else if (pSong->IsTracker(FModuleSong::TRACKER_ST3))
 				bInterpolation = bS3MInterpolation;

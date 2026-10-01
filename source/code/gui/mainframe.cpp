@@ -904,6 +904,7 @@ bool AMainFrame::Event_Playlist_Open(FUserInterface* pUI, const FSharedPtr<FWidg
 	Parameters.m_ListFileTypes.PushBack("mod");
 	Parameters.m_ListFileTypes.PushBack("mtm");
 	Parameters.m_ListFileTypes.PushBack("s3m");
+	Parameters.m_ListFileTypes.PushBack("it");
 	Parameters.m_ListFileTypes.PushBack("xm");
 	Parameters.m_ListFileTypes.PushBack("zip");
 	Parameters.m_ListFileTypes.PushBack("wav");

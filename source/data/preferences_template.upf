@@ -147,6 +147,17 @@ sequential:
 	"Key": "Mono",
 	"Value": bool "false"
 },
+// IT
+sequential:
+{
+	"Key": "IT (Impulse Tracker)"
+},
+sequential:
+{
+	"Key": "IT_Interpolation",
+	"DisplayName": "Interpolation",
+	"Value": bool "true"
+},
 // XM
 sequential:
 {

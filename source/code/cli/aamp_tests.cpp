@@ -21,13 +21,15 @@ int AMoudlePlayerConsoleApp::RunRegressionTests()
 {
 	struct LTestChannel
 	{
-		LTestChannel() : m_bPlaying(false), m_bCanResume(false), m_Rate(-1), m_VolumeL(-1), m_VolumeR(-1), m_iInstrument(-1), m_iSample(-1), m_Tick(-1) { }
+		LTestChannel() : m_bPlaying(false), m_bCanResume(false), m_Rate(-1), m_VolumeL(-1), m_VolumeR(-1), m_FilterCutoff(-1), m_FilterResonance(0), m_iInstrument(-1), m_iSample(-1), m_Tick(-1) { }
 
 		bool m_bPlaying;
 		bool m_bCanResume;
 		int m_Rate;
 		int m_VolumeL;
 		int m_VolumeR;
+		int m_FilterCutoff;
+		int m_FilterResonance;
 		int m_iInstrument;
 		int m_iSample;
 		int m_Tick;
@@ -61,12 +63,12 @@ int AMoudlePlayerConsoleApp::RunRegressionTests()
 
 		if (bSongLoaded)
 		{
-			Channels.Clear();
-			Channels.SetNum(Song.GetNumChannels());
-
 			Log.Clear();
 			Replayer.SetLoopMode(FModuleLoopMode::NEVER);
 			Replayer.Load(&Song);
+
+			Channels.Clear();
+			Channels.SetNum(Replayer.GetNumVirtualChannels());
 
 			const FModuleState& State = Frame.m_State;
 
@@ -74,34 +76,43 @@ int AMoudlePlayerConsoleApp::RunRegressionTests()
 			{
 				for (const FModuleEvent& Event : Frame.m_Events)
 				{
+					LTestChannel& rChannel = Channels[Event.m_iVirtualChannel];
+
 					switch (Event.m_Type)
 					{
 					case FModuleEvent::SAMPLE:
-						Channels[Event.m_iChannel].m_iInstrument = Event.m_Parameter0;
-						Channels[Event.m_iChannel].m_iSample = Event.m_Parameter1;
+						rChannel.m_iInstrument = Event.m_Parameter0;
+						rChannel.m_iSample = Event.m_Parameter1;
 						break;
 					case FModuleEvent::START:
-						Channels[Event.m_iChannel].m_bPlaying = true;
-						Channels[Event.m_iChannel].m_bCanResume = false;
-						Channels[Event.m_iChannel].m_Tick = Event.m_Parameter0;
+						rChannel.m_bPlaying = true;
+						rChannel.m_bCanResume = false;
+						rChannel.m_Tick = Event.m_Parameter0;
 						break;
 					case FModuleEvent::STOP:
-						Channels[Event.m_iChannel].m_bPlaying = false;
-						Channels[Event.m_iChannel].m_bCanResume = true;
+						rChannel.m_bPlaying = false;
+						rChannel.m_bCanResume = true;
 						break;
 					case FModuleEvent::RESUME:
-						if (Channels[Event.m_iChannel].m_bCanResume)
+						if (rChannel.m_bCanResume)
 						{
-							Channels[Event.m_iChannel].m_bPlaying = true;
-							Channels[Event.m_iChannel].m_bCanResume = false;
+							rChannel.m_bPlaying = true;
+							rChannel.m_bCanResume = false;
 						}
 						break;
+					case FModuleEvent::RELEASE_SUSTAIN_LOOP:
+						// The loop state of a voice is not logged
+						break;
 					case FModuleEvent::RATE:
-						Channels[Event.m_iChannel].m_Rate = Event.m_Parameter0;
+						rChannel.m_Rate = Event.m_Parameter0;
 						break;
 					case FModuleEvent::VOLUME:
-						Channels[Event.m_iChannel].m_VolumeL = Event.m_Parameter0 >> 5;
-						Channels[Event.m_iChannel].m_VolumeR = Event.m_Parameter1 >> 5;
+						rChannel.m_VolumeL = Event.m_Parameter0 >> 5;
+						rChannel.m_VolumeR = Event.m_Parameter1 >> 5;
+						break;
+					case FModuleEvent::RESONANT_FILTER:
+						rChannel.m_FilterCutoff = Event.m_Parameter0;
+						rChannel.m_FilterResonance = Event.m_Parameter1;
 						break;
 					default:
 						F_BREAKPOINT;
@@ -110,14 +121,14 @@ int AMoudlePlayerConsoleApp::RunRegressionTests()
 
 				Log += FStringFormat("ROW:%.2X ORD:%.2X PAT:%.2X SPD:%.2i BPM:%.3i", State.GetLastRow(), State.GetOrder(), State.GetPattern(), State.GetSpeed(), State.GetTempo());
 
-				for (int iChannel = 0; iChannel < Channels.GetNum(); iChannel++)
+				for (int iVirtualChannel = 0; iVirtualChannel < Channels.GetNum(); iVirtualChannel++)
 				{
-					LTestChannel& rChannel = Channels[iChannel];
+					LTestChannel& rChannel = Channels[iVirtualChannel];
 
 					if (rChannel.m_bPlaying)
 					{
 						Log += FStringFormat(" | CH:%.2i I:%i S:%i VL:%.2X VR:%.2X R:%i T:%i",
-							iChannel,
+							iVirtualChannel,
 							rChannel.m_iInstrument,
 							rChannel.m_iSample,
 							rChannel.m_VolumeL,
@@ -125,6 +136,10 @@ int AMoudlePlayerConsoleApp::RunRegressionTests()
 							rChannel.m_Rate,
 							rChannel.m_Tick
 						);
+
+						// Only log an active filter to keep logs of trackers without one unchanged
+						if (rChannel.m_FilterCutoff >= 0)
+							Log += FStringFormat(" F:%i Q:%i", rChannel.m_FilterCutoff, rChannel.m_FilterResonance);
 
 						++rChannel.m_Tick;
 					}

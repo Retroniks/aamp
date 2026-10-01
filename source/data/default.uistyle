@@ -589,6 +589,12 @@
 		"Type": "image",
 		"VerticalAlignment": "center"
 	},
+	"Icon.IT":
+	{
+		"Bitmap": "texture/icon_it.png",
+		"Type": "image",
+		"VerticalAlignment": "center"
+	},
 	"Icon.XM":
 	{
 		"Bitmap": "texture/icon_xm.png",

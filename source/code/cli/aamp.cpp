@@ -109,10 +109,11 @@ int AMoudlePlayerConsoleApp::Initialize(int nArgs, const char** ppArgs)
 
 		print("\nUsage: aamp [<SWITCHES>] <FILE PATTERN> [FILE PATTERN ...]\n\n");
 		print("Supported file formats:\n");
-		printf("  %-30sFastTracker 2\n",				".XM");
+		printf("  %-30sProTracker\n\n",					".MOD");
 		printf("  %-30sScream Tracker 3\n",				".S3M");
+		printf("  %-30sImpulse Tracker\n",				".IT");
+		printf("  %-30sFastTracker 2\n",				".XM");
 		printf("  %-30sMulti Track\n",					".MTM");
-		printf("  %-30sSoundtracker / ProTracker\n\n",	".MOD");
 
 		m_CommandLine.PrintHelp();
 

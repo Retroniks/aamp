@@ -23,6 +23,7 @@ const FPath AAMP_PLAYLIST_STARRED = FPath::ConstructFilename("save:/starred.m3u"
 static bool IsSupportedFormat(const FPath& Path, bool bIncludeArchive)
 {
 	const uint32 aSupported[] = {
+		FHash32("it"),
 		FHash32("xm"),
 		FHash32("s3m"),
 		FHash32("mtm"),
