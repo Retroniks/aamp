@@ -5,6 +5,7 @@
 Unit:Using("../../framework/app")
 Unit:Using("../../framework/audio/base")
 Unit:Using("../../framework/audio/decoder")
+Unit:Using("../../framework/audio/encoder")
 Unit:Using("../../framework/audio/dsp")
 Unit:Using("../../framework/audio/mod")
 Unit:Using("../../framework/base")
