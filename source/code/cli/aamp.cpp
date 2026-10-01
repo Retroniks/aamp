@@ -8,12 +8,14 @@
 #include <framework/base/log/threadlogger.h>
 #include <framework/base/log/filelogger.h>
 #include <framework/base/system/system.h>
+#include <framework/base/time/timer.h>
 #include <framework/audio/base/audiodrv.h>
 #include <framework/audio/base/mixer/mixer.h>
 #include <framework/audio/dsp/dsp_limiter.h>
 #include <framework/input/inputdrv.h>
 #include "../common/common.h"
 #include "../common/songreaderutil.h"
+#include "../common/songfilerenderer.h"
 #include "aamp.h"
 
 F_CLASS_LINK(FAudioDriver_MiniAudio);
@@ -33,6 +35,9 @@ enum
 	SWITCH_RATE,
 	SWITCH_LOAD_STARRED,
 	SWITCH_LOAD_PLAYLIST,
+	SWITCH_RENDER_WAV,
+	SWITCH_RENDER_OVERWRITE,
+	SWITCH_RENDER_NORMALIZE,
 	SWITCH_REGRESSION_TEST,
 	SWITCH_LOAD_TEST,
 	SWITCH_NO_COLORS,
@@ -48,6 +53,9 @@ const FCommandLineSwitchDef g_aSwitchDecls[] =
 	{ 0,	"rate",				"Set mixing sample rate", FCommandLineSwitchDef::REQUIRE_VALUE },
 	{ 0,	"load-starred",		"Load starred songs", 0 },
 	{ 0,	"load-playlist",	"Load songs from text file", 0 },
+	{ 0,	"render-wav",		"Render songs to WAV files, --render-wav=<dir> sets the output directory", 0 },
+	{ 0,	"render-overwrite",	"Overwrite existing rendered files instead of skipping them", 0 },
+	{ 0,	"render-normalize",	"Normalize rendered songs to a loudness in LUFS, --render-normalize=<LUFS> sets the target", FCommandLineSwitchDef::REQUIRE_VALUE },
 	{ 0,	"regression-test",	"", FCommandLineSwitchDef::HIDDEN },
 	{ 0,	"load-test",		"", FCommandLineSwitchDef::HIDDEN },
 	{ 0,	"no-colors",		"Disable colored output", 0 },
@@ -101,17 +109,23 @@ int AMoudlePlayerConsoleApp::Initialize(int nArgs, const char** ppArgs)
 	int32 SampleRate = F_AUDIO_DEFAULT_RATE;
 	const bool bSampleRateValid = m_CommandLine.GetSwitchInt32(SWITCH_RATE, SampleRate, 8000, 192000, F_AUDIO_DEFAULT_RATE);
 
+	// Loudness the rendered songs are normalized to in LUFS
+	float32 NormalizeLUFS = 0.0f;
+	const bool bNormalizeValid = m_CommandLine.GetSwitchFloat32(SWITCH_RENDER_NORMALIZE, NormalizeLUFS, -70.0f, 0.0f, 0.0f);
+	const bool bNormalize = m_CommandLine.GetSwitch(SWITCH_RENDER_NORMALIZE);
+
 	FArray<FStaticString> Arguments;
 	m_CommandLine.GetExecutableArguments(Arguments);
 
 	if (!bParseSuccessful ||
 		!bSampleRateValid ||
+		!bNormalizeValid ||
 		(bLoadStarred && bLoadPlaylist) ||
 		(Arguments.GetNum() < 1 && !bLoadStarred) ||
 		(Arguments.GetNum() != 0 && bLoadStarred) ||
 		(Arguments.GetNum() != 1 && bLoadPlaylist))
 	{
-		if (bParseSuccessful && SampleRate != -1)
+		if (bParseSuccessful && bSampleRateValid && bNormalizeValid)
 			PrintHeading(true, false);
 
 		print("\nUsage: aamp [<SWITCHES>] <FILE PATTERN> [FILE PATTERN ...]\n\n");
@@ -187,6 +201,13 @@ int AMoudlePlayerConsoleApp::Initialize(int nArgs, const char** ppArgs)
 	if (m_CommandLine.GetSwitch(SWITCH_LOAD_TEST))
 	{
 		return Terminate(RunLoadTests());
+	}
+
+	// Render songs to files, which needs no console or audio device
+	if (FString Directory; m_CommandLine.GetSwitch(SWITCH_RENDER_WAV, &Directory))
+	{
+		ASongFileRenderer Renderer(SampleRate, m_CommandLine.GetSwitch(SWITCH_MONO), bNormalize, NormalizeLUFS);
+		return Terminate(RenderFiles(Directory, Renderer, m_CommandLine.GetSwitch(SWITCH_RENDER_OVERWRITE)));
 	}
 
 	// Detect valid console needed for player
@@ -867,6 +888,101 @@ void AMoudlePlayerConsoleApp::PrintPlayback()
 			m_aLastPrintedPan[iChannel] = PrintedVoicePan;
 		}
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	RenderFiles
+// Description:	N/A
+// ----------------------------------------------------------------
+int AMoudlePlayerConsoleApp::RenderFiles(const FString& Directory, ASongFileRenderer& rRenderer, const bool bOverwrite)
+{
+	const FPath OutputDirectory = FPath::ConstructDirectory(Directory);
+	if (!OutputDirectory.CreateDirectoriesOnDisk())
+	{
+		FLog::Error("Failed to create directory '%s'", OutputDirectory.GetPtr());
+		return 1;
+	}
+
+	FModuleSong Song;
+	FModulePreferences Preferences;
+	ASongReaderUtil SongReaderUtil;
+	int nFailed = 0;
+	int nSkipped = 0;
+
+	// Start timer
+	FTimer Timer;
+	Timer.Start();
+
+	for (int i = 0; i < m_Playlist.GetNum(); i++)
+	{
+		const FPath Filename = m_Playlist.GetSong(i).GetFilename();
+		const FPath OutputFilename = OutputDirectory + FPath::ConstructFilename(FStringFormat("%s.wav", Filename.GetPtr()));
+
+		SetCursorColor(FAnsiColor::DWHITE);
+		FLog::Print("> [");
+
+		// Skip existing files before loading
+		if (!bOverwrite && FFileSystem::FileExists(OutputFilename))
+		{
+			SetCursorColor(FAnsiColor::GRAY);
+			FLog::Print("SKIP");
+			SetCursorColor(FAnsiColor::DWHITE);
+			FLog::Print("] %s\n", Filename.GetPtr());
+			nSkipped++;
+			continue;
+		}
+
+		// Load
+		bool bLoaded = false;
+		{
+			FThreadLogger LoadLog(FThreadLogger::SUPRESS_INFO | FThreadLogger::SUPRESS_WARNING | FThreadLogger::SUPRESS_ERROR);
+			FScopeLogger ScopeLogger(&LoadLog);
+			FUniquePtr<FReader> Reader = SongReaderUtil.Open(m_Playlist.GetSong(i));
+			bLoaded = Reader != nullptr && Song.Load(*Reader, Preferences);
+		}
+
+		const bool bRendered = bLoaded && rRenderer.Render(Song, OutputFilename);
+
+		if (bRendered)
+		{
+			const uint64 nSeconds = rRenderer.GetNumFrames() / rRenderer.GetSampleRate();
+
+			SetCursorColor(FAnsiColor::GREEN);
+			FLog::Print(" OK ");
+			SetCursorColor(FAnsiColor::DWHITE);
+			FLog::Print("] %s (%d:%02d), Integrated %.1f LUFS, Peak %.1f dBFS\n",
+				Filename.GetPtr(), int(nSeconds / 60), int(nSeconds % 60),
+				rRenderer.GetIntegratedLUFS(), rRenderer.GetPeakDB()
+			);
+		}
+		else
+		{
+			SetCursorColor(FAnsiColor::RED);
+			FLog::Print("FAIL");
+			SetCursorColor(FAnsiColor::DWHITE);
+			FLog::Print("] %s\n", Filename.GetPtr());
+			nFailed++;
+		}
+
+		// Abort if user requested break
+		if (FSystem::IsBreakRequested())
+		{
+			FLog::Print("Interrupted\n");
+			return 1;
+		}
+	}
+
+	// Stop timer
+	Timer.Stop();
+
+	// Print summary
+	FLog::Print("\n");
+	FLog::Print("Render finished in %s:\n", FStringTools::FormatDurationAutomatic(Timer.GetElapsed()).GetPtr());
+	FLog::Print("  %d rendered\n", m_Playlist.GetNum() - nSkipped - nFailed);
+	FLog::Print("  %d skipped\n", nSkipped);
+	FLog::Print("  %d failed\n", nFailed);
+
+	return nFailed == 0 ? 0 : 1;
 }
 
 // ----------------------------------------------------------------

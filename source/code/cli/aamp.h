@@ -16,6 +16,7 @@
 
 class FAudioDriver;
 class FFileLogger;
+class ASongFileRenderer;
 
 // ----------------------------------------------------------------
 // Class:		AMoudlePlayerConsoleApp
@@ -44,6 +45,8 @@ public:
 
 	int RunRegressionTests();
 	int RunLoadTests();
+	// Render every module in the playlist to a wav file in the directory
+	int RenderFiles(const FString& Directory, ASongFileRenderer& rRenderer, bool bOverwrite);
 
 private:
 	static void RenderingThreadMain(FThread*, void*);
