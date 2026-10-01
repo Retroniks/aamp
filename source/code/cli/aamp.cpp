@@ -200,12 +200,12 @@ int AMoudlePlayerConsoleApp::Initialize(int nArgs, const char** ppArgs)
 	// Initialize mixer
 	{
 		FAudioMixer& rMixer = m_AudioDriver->GetMixer();
-		rMixer.GetMasterSubmixVoice().SetPostVolumeDB(AAMP_HEADROOM_MODULE_DB);
 		rMixer.GetMasterSubmixVoice().SetDSP(rMixer.CreateDSP<FMixerDSP_Limiter>(AAMP_LIMITER_THRESHOLD, AAMP_LIMITER_RELEASE_TIME));
 	}
 
 	// Create player
 	m_Player.Reset(new FModuleAudioPlayer(m_AudioDriver->GetMixer().GetMasterSubmixVoice()));
+	m_Player->SetVolumeDB(AAMP_HEADROOM_MODULE_DB);
 	m_Player->SetMono(m_CommandLine.GetSwitch(SWITCH_MONO));
 	m_Player->SetLoopMode(m_CommandLine.GetSwitch(SWITCH_NO_LOOP) ? FModuleLoopMode::NEVER : FModuleLoopMode::AUTO);
 	m_Player->SetVisualize(true);
