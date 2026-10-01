@@ -25,6 +25,8 @@ public:
 	const uint8* GetPtr() const { return m_Bytes.GetPtr(); }
 	// Size of the written data in bytes
 	fint GetSize() const { return m_Bytes.GetNum(); }
+	// Write the whole buffer to another writer, returns false on a short write
+	bool WriteTo(FWriter& rWriter) const { return rWriter.Write(GetPtr(), GetSize()) == GetSize(); }
 
 	// Seek
 	virtual void Seek(FSeekOrigin, fint Offset) override;

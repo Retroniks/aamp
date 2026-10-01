@@ -159,6 +159,67 @@ static int FUnitTest_StreamPipe()
 F_UNITTEST_REGISTER("FReader::Pipe", nullptr, FUnitTest_StreamPipe);
 
 // ----------------------------------------------------------------
+// Function:	FUnitTest_MemoryWriterWriteTo
+// Description:	Test FMemoryWriter::WriteTo
+// ----------------------------------------------------------------
+static int FUnitTest_MemoryWriterWriteTo()
+{
+	// Writer that accepts a limited number of bytes
+	class LLimitedWriter : public FWriter
+	{
+	public:
+		explicit LLimitedWriter(fint Capacity) : m_Capacity(Capacity) {}
+
+		virtual fint Write(const void*, fint nBytes) override
+		{
+			const fint nWritten = FMin(nBytes, m_Capacity - m_Position);
+			m_Position += nWritten;
+
+			return nWritten;
+		}
+		virtual void Flush() override { }
+		virtual bool IsReady() const override { return true; }
+		virtual fint GetPosition() const override { return m_Position; }
+
+	private:
+		fint m_Capacity;
+		fint m_Position = 0;
+	};
+
+	FMemoryWriter Source;
+	Source.WriteLE(uint32(0xDEADBEEF));
+	Source.WriteLE(uint16(0x1234));
+
+	// Appends the whole buffer after existing data
+	{
+		FMemoryWriter Dest;
+		Dest.WriteLE(uint8(0xFF));
+		if (!Source.WriteTo(Dest)) return __LINE__;
+		if (Dest.GetSize() != 7) return __LINE__;
+		if (Dest.GetPtr()[0] != 0xFF) return __LINE__;
+		if (FMemory::Compare(Dest.GetPtr() + 1, Source.GetPtr(), 6) != 0) return __LINE__;
+	}
+
+	// An empty buffer writes nothing and succeeds
+	{
+		const FMemoryWriter Empty;
+		FMemoryWriter Dest;
+		if (!Empty.WriteTo(Dest)) return __LINE__;
+		if (Dest.GetSize() != 0) return __LINE__;
+	}
+
+	// A short write fails
+	{
+		LLimitedWriter Dest(5);
+		if (Source.WriteTo(Dest)) return __LINE__;
+		if (Dest.GetPosition() != 5) return __LINE__;
+	}
+
+	return 0;
+}
+F_UNITTEST_REGISTER("FMemoryWriter::WriteTo", nullptr, FUnitTest_MemoryWriterWriteTo);
+
+// ----------------------------------------------------------------
 // Function:	FUnitTest_BlockStream
 // Description:	Test FBlockReader and FBlockWriter
 // ----------------------------------------------------------------
