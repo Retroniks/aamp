@@ -13,7 +13,7 @@
 #define AAMP_DATE __DATE__ " " __TIME__
 
 // Constants
-inline constexpr auto AAMP_HEADROOM_MODULE_DB = -10.0f;
+inline constexpr auto AAMP_HEADROOM_MODULE_DB = -8.0f;
 inline constexpr auto AAMP_HEADROOM_DECODER_DB = 0.0f;
 inline constexpr auto AAMP_LIMITER_THRESHOLD = -0.3f;
 inline constexpr auto AAMP_LIMITER_RELEASE_TIME = 0.5f;
