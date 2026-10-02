@@ -16,6 +16,10 @@ static constexpr float32 LUFS_OFFSET = -0.691f;
 static constexpr float32 ABSOLUTE_GATE_LUFS = -70.0f;
 // Relative gate offset in LU below ungated mean (EBU R128)
 static constexpr float32 RELATIVE_GATE_OFFSET = -10.0f;
+// Number of 100 ms blocks in a 400 ms momentary window and gating block
+static constexpr int MOMENTARY_BLOCKS = 4;
+// Number of 100 ms blocks in a 3 s short-term window
+static constexpr int SHORT_TERM_BLOCKS = 30;
 
 // ----------------------------------------------------------------
 // Function:	FMixerDSP_LoudnessMeter
@@ -27,6 +31,8 @@ FMixerDSP_LoudnessMeter::FMixerDSP_LoudnessMeter()
 	m_MomentaryLUFS.store(NegInf, std::memory_order_relaxed);
 	m_ShortTermLUFS.store(NegInf, std::memory_order_relaxed);
 	m_IntegratedLUFS.store(NegInf, std::memory_order_relaxed);
+	m_MaxMomentaryLUFS.store(NegInf, std::memory_order_relaxed);
+	m_MaxShortTermLUFS.store(NegInf, std::memory_order_relaxed);
 }
 
 // ----------------------------------------------------------------
@@ -64,14 +70,18 @@ void FMixerDSP_LoudnessMeter::ResetIntegrated()
 	m_iRingHead = 0;
 	m_nRingCount = 0;
 
-	for (int i = 0; i < MAX_INTEGRATED_BLOCKS; i++)
-		m_aIntegratedBlocks[i] = 0.0f;
-	m_nIntegratedBlockCount = 0;
+	for (int i = 0; i < HISTOGRAM_BINS; i++)
+	{
+		m_aHistogramCount[i] = 0;
+		m_aHistogramPower[i] = 0.0;
+	}
 
 	const float32 NegInf = FNumericLimits<float32>::GetNegInf();
 	m_MomentaryLUFS.store(NegInf, std::memory_order_relaxed);
 	m_ShortTermLUFS.store(NegInf, std::memory_order_relaxed);
 	m_IntegratedLUFS.store(NegInf, std::memory_order_relaxed);
+	m_MaxMomentaryLUFS.store(NegInf, std::memory_order_relaxed);
+	m_MaxShortTermLUFS.store(NegInf, std::memory_order_relaxed);
 }
 
 // ----------------------------------------------------------------
@@ -138,48 +148,60 @@ void FMixerDSP_LoudnessMeter::OnBlockComplete(uint32 nChannels)
 	if (m_nRingCount < RING_SIZE)
 		m_nRingCount++;
 
-	// Push to integrated history
-	if (m_nIntegratedBlockCount < MAX_INTEGRATED_BLOCKS)
-		m_aIntegratedBlocks[m_nIntegratedBlockCount++] = Z;
-
 	// Momentary: last 4 blocks (400 ms), no gate
-	const float32 MomentaryPower = AverageRingPower(4, 0.0f);
-	m_MomentaryLUFS.store(PowerToLUFS(MomentaryPower), std::memory_order_relaxed);
+	const float32 MomentaryPower = AverageRingPower(MOMENTARY_BLOCKS);
+	const float32 MomentaryLUFS = PowerToLUFS(MomentaryPower);
+	m_MomentaryLUFS.store(MomentaryLUFS, std::memory_order_relaxed);
+	if (MomentaryLUFS > m_MaxMomentaryLUFS.load(std::memory_order_relaxed))
+		m_MaxMomentaryLUFS.store(MomentaryLUFS, std::memory_order_relaxed);
 
 	// Short-term: last 30 blocks (3 s), no gate
-	const float32 ShortTermPower = AverageRingPower(30, 0.0f);
-	m_ShortTermLUFS.store(PowerToLUFS(ShortTermPower), std::memory_order_relaxed);
+	const float32 ShortTermLUFS = PowerToLUFS(AverageRingPower(SHORT_TERM_BLOCKS));
+	m_ShortTermLUFS.store(ShortTermLUFS, std::memory_order_relaxed);
+	if (ShortTermLUFS > m_MaxShortTermLUFS.load(std::memory_order_relaxed))
+		m_MaxShortTermLUFS.store(ShortTermLUFS, std::memory_order_relaxed);
 
-	// Integrated: full gated pass over history
+	// Integrated: the momentary window is the 400 ms gating block with 75% overlap, the first full one ends at 400 ms
+	if (m_nRingCount >= MOMENTARY_BLOCKS)
+		AddGatingBlock(MomentaryPower);
 	m_IntegratedLUFS.store(ComputeIntegratedLUFS(), std::memory_order_relaxed);
+}
+
+// ----------------------------------------------------------------
+// Function:	AddGatingBlock
+// Description:	N/A
+// ----------------------------------------------------------------
+void FMixerDSP_LoudnessMeter::AddGatingBlock(float32 Power)
+{
+	// Blocks at or below the absolute gate never count so they are not stored
+	const float32 LUFS = PowerToLUFS(Power);
+	if (!(LUFS > ABSOLUTE_GATE_LUFS))
+		return;
+
+	const float32 BinLU = (HISTOGRAM_MAX_LUFS - ABSOLUTE_GATE_LUFS) / float32(HISTOGRAM_BINS);
+	const int iBin = FMin(int((LUFS - ABSOLUTE_GATE_LUFS) / BinLU), HISTOGRAM_BINS - 1);
+	m_aHistogramCount[iBin]++;
+	m_aHistogramPower[iBin] += float64(Power);
 }
 
 // ----------------------------------------------------------------
 // Function:	AverageRingPower
 // Description:	N/A
 // ----------------------------------------------------------------
-float32 FMixerDSP_LoudnessMeter::AverageRingPower(int nBlocks, float32 PowerGate) const
+float32 FMixerDSP_LoudnessMeter::AverageRingPower(int nBlocks) const
 {
-	const int nCount = FMin(nBlocks, m_nRingCount);
-	if (nCount == 0)
-		return 0.0f;
+	F_ASSERT(nBlocks > 0 && nBlocks <= RING_SIZE);
 
+	// Silent blocks count in the average and the ring buffer is zero before the start
 	float32 Sum = 0.0f;
-	int nValid = 0;
-
-	for (int i = 0; i < nCount; i++)
+	for (int i = 0; i < nBlocks; i++)
 	{
 		// Walk backwards from the most recently written entry
 		const int Idx = (m_iRingHead - 1 - i + RING_SIZE) % RING_SIZE;
-		const float32 P = m_aRingBuffer[Idx];
-		if (P > PowerGate)
-		{
-			Sum += P;
-			nValid++;
-		}
+		Sum += m_aRingBuffer[Idx];
 	}
 
-	return nValid > 0 ? Sum / float32(nValid) : 0.0f;
+	return Sum / float32(nBlocks);
 }
 
 // ----------------------------------------------------------------
@@ -188,48 +210,35 @@ float32 FMixerDSP_LoudnessMeter::AverageRingPower(int nBlocks, float32 PowerGate
 // ----------------------------------------------------------------
 float32 FMixerDSP_LoudnessMeter::ComputeIntegratedLUFS() const
 {
-	if (m_nIntegratedBlockCount == 0)
-		return FNumericLimits<float32>::GetNegInf();
-
-	// LUFS = LUFS_OFFSET + 10*log10(p)  =>  p = 10^((LUFS - LUFS_OFFSET)/10)
-	const float32 AbsGatePower = FMath::Pow(10.0f, (ABSOLUTE_GATE_LUFS - LUFS_OFFSET) / 10.0f);
-
-	// Pass 1: sum blocks above absolute gate
-	float32 Sum1 = 0.0f;
-	int nCount1 = 0;
-	for (int i = 0; i < m_nIntegratedBlockCount; i++)
+	// Pass 1: mean of all blocks above the absolute gate, which are the only ones stored
+	float64 Sum1 = 0.0;
+	uint64 nCount1 = 0;
+	for (int i = 0; i < HISTOGRAM_BINS; i++)
 	{
-		if (m_aIntegratedBlocks[i] > AbsGatePower)
-		{
-			Sum1 += m_aIntegratedBlocks[i];
-			nCount1++;
-		}
+		Sum1 += m_aHistogramPower[i];
+		nCount1 += m_aHistogramCount[i];
 	}
 
 	if (nCount1 == 0)
 		return FNumericLimits<float32>::GetNegInf();
 
-	// Relative gate: -10 LU below the ungated mean power
-	const float32 UngatedMean = Sum1 / float32(nCount1);
-	const float32 RelGatePower = FMath::Pow(10.0f, (PowerToLUFS(UngatedMean) + RELATIVE_GATE_OFFSET - LUFS_OFFSET) / 10.0f);
-	const float32 CombinedGatePower = FMax(AbsGatePower, RelGatePower);
+	// Pass 2: mean of the bins at or above the relative gate 10 LU below the ungated mean, which resolves the gate to a bin
+	const float32 RelativeGateLUFS = PowerToLUFS(float32(Sum1 / float64(nCount1))) + RELATIVE_GATE_OFFSET;
+	const float32 BinLU = (HISTOGRAM_MAX_LUFS - ABSOLUTE_GATE_LUFS) / float32(HISTOGRAM_BINS);
+	const int iFirstBin = FMax(0, int(FMath::Ceil((RelativeGateLUFS - ABSOLUTE_GATE_LUFS) / BinLU)));
 
-	// Pass 2: sum blocks above combined gate
-	float32 Sum2 = 0.0f;
-	int nCount2 = 0;
-	for (int i = 0; i < m_nIntegratedBlockCount; i++)
+	float64 Sum2 = 0.0;
+	uint64 nCount2 = 0;
+	for (int i = iFirstBin; i < HISTOGRAM_BINS; i++)
 	{
-		if (m_aIntegratedBlocks[i] > CombinedGatePower)
-		{
-			Sum2 += m_aIntegratedBlocks[i];
-			nCount2++;
-		}
+		Sum2 += m_aHistogramPower[i];
+		nCount2 += m_aHistogramCount[i];
 	}
 
 	if (nCount2 == 0)
 		return FNumericLimits<float32>::GetNegInf();
 
-	return PowerToLUFS(Sum2 / float32(nCount2));
+	return PowerToLUFS(float32(Sum2 / float64(nCount2)));
 }
 
 // ----------------------------------------------------------------

@@ -44,6 +44,10 @@ public:
 	float32 GetShortTerm() const { return m_ShortTermLUFS.load(std::memory_order_relaxed); }
 	// Returns integrated loudness (LUFS, gated, since last reset). Thread-safe.
 	float32 GetIntegrated() const { return m_IntegratedLUFS.load(std::memory_order_relaxed); }
+	// Returns the max momentary loudness since the last reset in LUFS, thread safe
+	float32 GetMaxMomentary() const { return m_MaxMomentaryLUFS.load(std::memory_order_relaxed); }
+	// Returns the max short-term loudness since the last reset in LUFS, thread safe
+	float32 GetMaxShortTerm() const { return m_MaxShortTermLUFS.load(std::memory_order_relaxed); }
 
 private:
 	// Biquad filter state (direct-form II): x = input history, y = output history
@@ -66,9 +70,11 @@ private:
 	float32 RunBiquad(LBiquadState& rState, const LBiquadCoeffs& Coeffs, float32 X);
 	// Called once per completed 100 ms block
 	void OnBlockComplete(uint32 nChannels);
-	// Average power from up to nBlocks of the ring buffer (most recent first)
-	float32 AverageRingPower(int nBlocks, float32 PowerGate = 0.0f) const;
-	// Two-pass gated integrated loudness over m_aIntegratedBlocks
+	// Add the power of a 400 ms gating block to the integrated histogram
+	void AddGatingBlock(float32 Power);
+	// Average power of the last nBlocks of the ring buffer, blocks before the start count as silence
+	float32 AverageRingPower(int nBlocks) const;
+	// Two-pass gated integrated loudness over the integrated histogram
 	float32 ComputeIntegratedLUFS() const;
 	// Convert weighted mean-square power to LUFS
 	static float32 PowerToLUFS(float32 Power);
@@ -76,8 +82,10 @@ private:
 private:
 	// Ring buffer size (must be >= 30 for 3 s short-term window)
 	static constexpr int RING_SIZE = 32;
-	// Maximum integrated block history (10 min at 100 ms/block)
-	static constexpr int MAX_INTEGRATED_BLOCKS = 6000;
+	// Integrated histogram bins of 0.1 LU from the -70 LUFS absolute gate up to HISTOGRAM_MAX_LUFS
+	static constexpr int HISTOGRAM_BINS = 800;
+	// Upper end of the integrated histogram, louder gating blocks go in the last bin
+	static constexpr float32 HISTOGRAM_MAX_LUFS = 10.0f;
 	// K-weighting stage 1 state per channel (high-shelf pre-filter, ~1682 Hz +4 dB)
 	LBiquadState m_aStage1[F_AUDIO_MAX_CHANNELS];
 	// K-weighting stage 2 state per channel (Butterworth high-pass, ~38 Hz)
@@ -96,16 +104,20 @@ private:
 	int m_iRingHead = 0;
 	// Number of valid entries in the ring buffer
 	int m_nRingCount = 0;
-	// Number of blocks stored in m_aIntegratedBlocks
-	int m_nIntegratedBlockCount = 0;
 	// Circular ring buffer of weighted block powers (last RING_SIZE blocks)
 	float32 m_aRingBuffer[RING_SIZE] = {};
-	// Full block power history for integrated measurement
-	float32 m_aIntegratedBlocks[MAX_INTEGRATED_BLOCKS] = {};
+	// Number of gating blocks in each integrated histogram bin
+	uint32 m_aHistogramCount[HISTOGRAM_BINS] = {};
+	// Summed power of the gating blocks in each integrated histogram bin, which keeps the mean exact within a bin
+	float64 m_aHistogramPower[HISTOGRAM_BINS] = {};
 	// Last calculated momentary loudness (audio thread writes, UI thread reads)
 	std::atomic<float32> m_MomentaryLUFS;
 	// Last calculated short-term loudness (audio thread writes, UI thread reads)
 	std::atomic<float32> m_ShortTermLUFS;
 	// Last calculated integrated loudness (audio thread writes, UI thread reads)
 	std::atomic<float32> m_IntegratedLUFS;
+	// Max momentary loudness since the last reset (audio thread writes, UI thread reads)
+	std::atomic<float32> m_MaxMomentaryLUFS;
+	// Max short-term loudness since the last reset (audio thread writes, UI thread reads)
+	std::atomic<float32> m_MaxShortTermLUFS;
 };
