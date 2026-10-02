@@ -4,6 +4,9 @@ Unit:Using("../../framework/graphics/gpu")
 Unit:Using("../../framework/graphics/gputools")
 Unit:Using("../../framework/graphics/renderer")
 Unit:Using("../../framework/driver/gpu_stub")
+Unit:Using("../../framework/driver/gpu_sdl")
+Unit:Using("../../framework/driver/gpu_opengl")
+Unit:Using("../../framework/driver/gpu_vulkan")
 
 function Unit:Init()
 	self.executable = true

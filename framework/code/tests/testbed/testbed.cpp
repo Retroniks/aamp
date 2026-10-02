@@ -32,19 +32,18 @@
 #include <framework/graphics/gpu/gpu_framebuffer.h>
 #include <framework/graphics/renderer/renderutil.h>
 
+F_CLASS_LINK(FGpuContext_Stub);
+
 #ifdef F_WITH_GPUDRV_SDL
 	F_CLASS_LINK(FGpuContext_SDL);
 #endif
-#ifdef F_WITH_GPUDRV_BGFX
-	F_CLASS_LINK(FGpuContext_BGFX);
-#endif
 #ifdef F_WITH_GPUDRV_OPENGL
 	F_CLASS_LINK(FGpuContext_OpenGL3_SDL);
+	F_CLASS_LINK(FGpuContext_OpenGL4_SDL);
 #endif
 #ifdef F_WITH_GPUDRV_VULKAN
 	F_CLASS_LINK(FGpuContext_Vulkan);
 #endif
-F_CLASS_LINK(FGpuContext_Stub);
 
 // ----------------------------------------------------------------
 // Cube mesh data
