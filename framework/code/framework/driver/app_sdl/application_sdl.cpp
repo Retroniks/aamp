@@ -123,6 +123,9 @@ void FApplication::SetCursor(FSystemCursor Cursor)
 // ----------------------------------------------------------------
 int FApplication::Initialize(int /*nArgs*/, const char** /*ppArgs*/, LOptions Options)
 {
+	if (Options.m_bAllowScreenSaver)
+		SDL_EnableScreenSaver();
+
 	// Create input driver
 	FSharedPtr<FInputDriver> InputDrv = FClassFactory::Create("InputDrv");
 	if (InputDrv == nullptr || InputDrv->Install(Options.m_InputInstallFlags) == false)

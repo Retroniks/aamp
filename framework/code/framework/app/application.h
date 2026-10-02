@@ -29,6 +29,8 @@ public:
 	{
 		// FInputInstallFlags
 		int m_InputInstallFlags = 0;
+		// Allow the OS screensaver and display sleep while the application runs
+		bool m_bAllowScreenSaver = false;
 	};
 
 	struct LDisplayProperties
