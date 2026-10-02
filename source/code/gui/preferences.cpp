@@ -138,14 +138,13 @@ void APreferences::PopulateGpuDriverList()
 	FArray<FString> DriverList;
 
 #if F_WITH_GPUDRV_OPENGL
-	DriverList.PushBack("OpenGL 3");
-	DriverList.PushBack("OpenGL 4");
+	DriverList.PushBack("OpenGL 3.3");
+#endif
+#if F_WITH_GPUDRV_VULKAN
+	DriverList.PushBack("Vulkan 1.3");
 #endif
 #if F_WITH_GPUDRV_SDL
 	DriverList.PushBack("SDL GPU");
-#endif
-#if F_WITH_GPUDRV_VULKAN
-	DriverList.PushBack("Vulkan");
 #endif
 
 	ComboBox->SetValues(DriverList);

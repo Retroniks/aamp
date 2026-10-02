@@ -35,7 +35,6 @@
 #endif
 #if F_WITH_GPUDRV_OPENGL
 	F_CLASS_LINK(FGpuContext_OpenGL3_SDL);
-	F_CLASS_LINK(FGpuContext_OpenGL4_SDL);
 #endif
 #if F_WITH_GPUDRV_VULKAN
 	F_CLASS_LINK(FGpuContext_Vulkan);
@@ -74,14 +73,13 @@ const FStaticString g_aAudioDrivers[] = {
 // GPU drivers
 const FStaticString g_aGpuDrivers[] = {
 #if F_WITH_GPUDRV_OPENGL
-	"OpenGL3Drv",
-	"OpenGLDrv",
-#endif
-#if F_WITH_GPUDRV_SDL
-	"SDLGpuDrv",
+	"OpenGL3Drv", // Use OpenGL 3 for maximum compatibility
 #endif
 #if F_WITH_GPUDRV_VULKAN
 	"VulkanDrv",
+#endif
+#if F_WITH_GPUDRV_SDL
+	"SDLGpuDrv",
 #endif
 };
 
