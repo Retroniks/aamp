@@ -111,6 +111,9 @@ int AModulePlayerGuiApp::Initialize(int nArgs, const char** ppArgs, LOptions Opt
 	// Allow mouse click events when focus clicking window
 	Options.m_InputInstallFlags |= F_INPUT_INSTALL_FLAG_FOCUS_CLICKTHROUGH;
 
+	// Let the screensaver and display sleep work while playing
+	Options.m_bAllowScreenSaver = true;
+
 	if (const int ReturnCode = LSuperClass::Initialize(nArgs, ppArgs, Options))
 		return ReturnCode;
 
