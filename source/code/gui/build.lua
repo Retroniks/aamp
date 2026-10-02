@@ -1,7 +1,6 @@
 Unit:Using("../common")
 Unit:Using("../../../framework/code/framework/ui")
 Unit:Using("../../../framework/code/framework/graphics/renderer")
-Unit:Using("../../../framework/code/framework/graphics/gputools")
 Unit:Using("../../../framework/code/framework/driver/base_sdl")
 Unit:Using("../../../framework/code/framework/driver/app_sdl")
 Unit:Using("../../../framework/code/framework/driver/gpu_opengl")

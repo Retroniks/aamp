@@ -5,6 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/container/propertyutil.h>
+#include <framework/base/io/stream.h>
 #include <framework/base/io/virtualfilesystem.h>
 #include <framework/base/text/commandline.h>
 #include <framework/ui/classlink.h>
@@ -16,7 +17,7 @@
 #include <framework/audio/dsp/dsp_chain.h>
 #include <framework/graphics/gpu/gpu_context.h>
 #include <framework/graphics/gpu/gpu_pipelinerecord.h>
-#include <framework/graphics/gputools/gpu_shadercompiler.h>
+#include <framework/graphics/gpu/gpu_shader.h>
 #include "../common/common.h"
 #include "channelview.h"
 #include "aamp.h"
@@ -214,9 +215,27 @@ int AModulePlayerGuiApp::Initialize(int nArgs, const char** ppArgs, LOptions Opt
 			return 1;
 	}
 
-	FGpuShaderCompiler ShaderCompiler;
+	// Precompiled by compile_shaders.bat
 	FArray<FGpuShaderBinary> Shaders;
-	if (!ShaderCompiler.CompileDirectory("shader/", "*.fshader", { FGpuShaderFormat::OPENGL, FGpuShaderFormat::SPIR_V, FGpuShaderFormat::SPIR_V_SDL }, Shaders))
+	for (const FPath& ShaderFile : FVirtualFileSystem::CollectFiles("shader/*.fshaderbin"))
+	{
+		FUniquePtr<FReader> Reader = FVirtualFileSystem::OpenRead(ShaderFile);
+		FGpuShaderBinary Shader;
+		if (Reader != nullptr)
+			*Reader >> Shader;
+
+		if (Reader == nullptr || !Reader->IsReady())
+		{
+			FLog::Error("Failed to load precompiled shader '%s', run compile_shaders.bat", ShaderFile.GetPtr());
+			return 1;
+		}
+
+		Shaders.PushBack(FMove(Shader));
+	}
+
+	if (Shaders.GetNum() == 0)
+	{
+		FLog::Error("No precompiled shaders found, run compile_shaders.bat");
 		return 1;
 
 	m_MainWindow->SetCallbacks(this);
