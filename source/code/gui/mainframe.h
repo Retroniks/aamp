@@ -11,6 +11,7 @@
 #include <framework/audio/base/audiodrv.h>
 #include <framework/base/time/time.h>
 #include "../common/playlist.h"
+#include "../common/starred.h"
 
 class FLabel;
 class FSlider;
@@ -128,6 +129,7 @@ private:
 	FSharedPtr<FWidget_Brush> m_VolumeIconWidget;
 	FSharedPtr<FLabel> m_CommentWidget;
 	APlaylist m_Playlist;
+	AStarredSongs m_Starred;
 
 	FAudioDriver* m_pAudioDriver = nullptr;
 	FAudioDecoderVoice* m_pDecoderVoice = nullptr;

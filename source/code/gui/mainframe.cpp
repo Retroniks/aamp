@@ -568,7 +568,7 @@ void AMainFrame::RefreshPlaylistWidget()
 		Item->m_iSong = m_Playlist.GetSongIndex(i);
 		Item->m_aIcons[0] = "ICON." + Extension;
 
-		SetItemStarred(Item, m_Playlist.IsStarredSong(i));
+		SetItemStarred(Item, m_Starred.IsStarred(Path));
 		SetItemPlaying(Item, i == iPlaying);
 
 		// Add item
@@ -762,7 +762,7 @@ void AMainFrame::Play(bool bScrollTo)
 		m_pAudioDriver->Start();
 		m_bPlaying = true;
 		m_bPaused = false;
-		m_bStarred = m_Playlist.IsStarredSong(iPlaying);
+		m_bStarred = m_Starred.IsStarred(m_LastSongPath);
 
 		const auto Item = GetPlayingListItem();
 		if (Item)
@@ -956,7 +956,7 @@ bool AMainFrame::Event_Playlist_OpenStarred(FUserInterface*, const FSharedPtr<FW
 	ClearFilter();
 
 	m_Playlist.Clear();
-	m_Playlist.LoadStarred();
+	m_Playlist.Load(m_Starred.GetSongs());
 
 	RefreshPlaylistWidget();
 
@@ -1294,7 +1294,8 @@ bool AMainFrame::Event_Star(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
 	if (m_bPlaying)
 	{
-		m_bStarred = m_Playlist.StarPlaying();
+		const int iPlaying = m_Playlist.GetPlaying();
+		m_bStarred = iPlaying != -1 && m_Starred.Toggle(m_Playlist.GetSong(iPlaying));
 
 		FSharedPtr<APlaylistSongWidget> Item = GetPlayingListItem();
 		if (Item)

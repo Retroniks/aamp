@@ -5,6 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <cstdio>
+#include <framework/base/io/virtualfilesystem.h>
 #include <framework/base/log/threadlogger.h>
 #include <framework/base/log/filelogger.h>
 #include <framework/base/system/system.h>
@@ -98,100 +99,25 @@ int AMoudlePlayerConsoleApp::Initialize(int nArgs, const char** ppArgs)
 	if (const int ReturnCode = LSuperClass::Initialize(nArgs, ppArgs))
 		return ReturnCode;
 
-	const bool bParseSuccessful = m_CommandLine.Parse(nArgs, ppArgs, g_aSwitchDecls);
-	const bool bLoadStarred = m_CommandLine.GetSwitch(SWITCH_LOAD_STARRED);
-	const bool bLoadPlaylist = m_CommandLine.GetSwitch(SWITCH_LOAD_PLAYLIST);
-	const bool bColoredOutput = m_CommandLine.GetSwitch(SWITCH_NO_COLORS) == false;
+	FVirtualFileSystem::MountSave("", "aamp");
 
-	SetColoredText(bColoredOutput);
-
-	// Mixing sample rate, the device rate unless set
-	int32 SampleRate = F_AUDIO_DEFAULT_RATE;
-	const bool bSampleRateValid = m_CommandLine.GetSwitchInt32(SWITCH_RATE, SampleRate, 8000, 192000, F_AUDIO_DEFAULT_RATE);
-
-	// Loudness the rendered songs are normalized to in LUFS
-	float32 NormalizeLUFS = 0.0f;
-	const bool bNormalizeValid = m_CommandLine.GetSwitchFloat32(SWITCH_RENDER_NORMALIZE, NormalizeLUFS, -70.0f, 0.0f, 0.0f);
-	const bool bNormalize = m_CommandLine.GetSwitch(SWITCH_RENDER_NORMALIZE);
-
-	FArray<FStaticString> Arguments;
-	m_CommandLine.GetExecutableArguments(Arguments);
-
-	if (!bParseSuccessful ||
-		!bSampleRateValid ||
-		!bNormalizeValid ||
-		(bLoadStarred && bLoadPlaylist) ||
-		(Arguments.GetNum() < 1 && !bLoadStarred) ||
-		(Arguments.GetNum() != 0 && bLoadStarred) ||
-		(Arguments.GetNum() != 1 && bLoadPlaylist))
-	{
-		if (bParseSuccessful && bSampleRateValid && bNormalizeValid)
-			PrintHeading(true, false);
-
-		print("\nUsage: aamp [<SWITCHES>] <FILE PATTERN> [FILE PATTERN ...]\n\n");
-		print("Supported file formats:\n");
-		printf("  %-30sProTracker\n\n",					".MOD");
-		printf("  %-30sScream Tracker 3\n",				".S3M");
-		printf("  %-30sImpulse Tracker\n",				".IT");
-		printf("  %-30sFastTracker 2\n",				".XM");
-		printf("  %-30sMulti Track\n",					".MTM");
-
-		m_CommandLine.PrintHelp();
-
+	LOptions Options;
+	if (!ParseCommandLine(nArgs, ppArgs, Options))
 		return Terminate(0);
-	}
 
-	// Log to file, added before the suppressing logger so it gets the same output as the console
-	FString LogFilename;
-	if (m_CommandLine.GetSwitch(SWITCH_LOG, &LogFilename))
-	{
-		FUniquePtr<FFileLogger> FileLogger(new FFileLogger);
-		if (!FileLogger->Open(LogFilename))
-		{
-			FLog::Error("Failed to open log file '%s'", LogFilename.GetPtr());
-			return 1;
-		}
+	// Added before the suppressing logger so it gets the same output as the console
+	if (!OpenLogFile())
+		return 1;
 
-		m_FileLogger = FMove(FileLogger);
-		FLog::AddLogger(m_FileLogger.GetPtr());
-	}
-
+	// Suppresses the output of everything that runs after it, so it has to stay in this scope
 	FThreadLogger LogSupress(LogSuppressFlags);
 	FScopeLogger LogSupressScope(&LogSupress);
 
 	PrintHeading(true, false);
 	print("\nLoading...\n");
 
-	// Initialize
-	m_bFinding = false;
-
-	if (bLoadStarred)
-	{
-		// Load playlist with starred songs
-		m_Playlist.LoadStarred();
-	}
-	else if (bLoadPlaylist)
-	{
-		// Load playlist from text file
-		m_Playlist.LoadM3U(Arguments[0]);
-	}
-	else
-	{
-		// Load playlist using all file filters
-		for (int i = 0; i < Arguments.GetNum(); i++)
-			m_Playlist.LoadPattern(Arguments[i].GetPtr(), m_CommandLine.GetSwitch(SWITCH_RECURSIVE));
-	}
-
-	// Exit if there are not files to play
-	if (m_Playlist.IsEmpty())
-	{
-		print("No files in playlist, exiting\n");
+	if (!LoadPlaylist(Options))
 		return Terminate(0);
-	}
-
-	// Shuffle
-	if (m_CommandLine.GetSwitch(SWITCH_SHUFFLE))
-		m_Playlist.Shuffle();
 
 	// Check if we should run some tests
 	if (m_CommandLine.GetSwitch(SWITCH_REGRESSION_TEST))
@@ -206,7 +132,7 @@ int AMoudlePlayerConsoleApp::Initialize(int nArgs, const char** ppArgs)
 	// Render songs to files, which needs no console or audio device
 	if (FString Directory; m_CommandLine.GetSwitch(SWITCH_RENDER_WAV, &Directory))
 	{
-		ASongFileRenderer Renderer(SampleRate, m_CommandLine.GetSwitch(SWITCH_MONO), bNormalize, NormalizeLUFS);
+		ASongFileRenderer Renderer(Options.m_SampleRate, m_CommandLine.GetSwitch(SWITCH_MONO), Options.m_bNormalize, Options.m_NormalizeLUFS);
 		return Terminate(RenderFiles(Directory, Renderer, m_CommandLine.GetSwitch(SWITCH_RENDER_OVERWRITE)));
 	}
 
@@ -217,31 +143,10 @@ int AMoudlePlayerConsoleApp::Initialize(int nArgs, const char** ppArgs)
 		return 1;
 	}
 
-	// Create audio driver
-	FAudioInitInfo InitInfo;
-	InitInfo.m_SampleRate = SampleRate;
-
-	m_AudioDriver = FClassFactory::Create("MiniAudioDrv");
-	if (!m_AudioDriver || !m_AudioDriver->Install(InitInfo))
-	{
-		print("Failed to initialize audio device, exiting\n");
+	if (!CreateAudioDriver(Options.m_SampleRate))
 		return 1;
-	}
 
-	// Initialize mixer
-	{
-		FAudioMixer& rMixer = m_AudioDriver->GetMixer();
-		rMixer.GetMasterSubmixVoice().SetDSP(rMixer.CreateDSP<FMixerDSP_Limiter>(AAMP_LIMITER_THRESHOLD, AAMP_LIMITER_RELEASE_TIME));
-	}
-
-	// Create player
-	m_Player.Reset(new FModuleAudioPlayer(m_AudioDriver->GetMixer().GetMasterSubmixVoice()));
-	m_Player->SetVolumeDB(AAMP_HEADROOM_MODULE_DB);
-	m_Player->SetMono(m_CommandLine.GetSwitch(SWITCH_MONO));
-	m_Player->SetLoopMode(m_CommandLine.GetSwitch(SWITCH_NO_LOOP) ? FModuleLoopMode::NEVER : FModuleLoopMode::AUTO);
-	m_Player->SetVisualize(true);
-
-	// Play first song
+	CreatePlayer();
 	PlayFirstSong();
 
 	// Create rendering thread
@@ -379,7 +284,10 @@ void AMoudlePlayerConsoleApp::OnInputEvent(const FInputState&, const FInputEvent
 		}
 		else if (Char == '*')
 		{
-			m_Playlist.StarPlaying();
+			const int iPlaying = m_Playlist.GetPlaying();
+			if (iPlaying != -1)
+				m_Starred.Toggle(m_Playlist.GetSong(iPlaying));
+
 			PrintPlaylist();
 		}
 		else if (Char == 'q')
@@ -476,6 +384,156 @@ void AMoudlePlayerConsoleApp::RenderingThreadMain(FThread*, void* pData)
 			}
 		}
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	ParseCommandLine
+// Description:	Prints the usage and returns false if the switches or the arguments are not valid
+// ----------------------------------------------------------------
+bool AMoudlePlayerConsoleApp::ParseCommandLine(int nArgs, const char** ppArgs, LOptions& rOptions)
+{
+	const bool bParseSuccessful = m_CommandLine.Parse(nArgs, ppArgs, g_aSwitchDecls);
+
+	m_CommandLine.GetExecutableArguments(rOptions.m_Arguments);
+
+	rOptions.m_bLoadStarred = m_CommandLine.GetSwitch(SWITCH_LOAD_STARRED);
+	rOptions.m_bLoadPlaylist = m_CommandLine.GetSwitch(SWITCH_LOAD_PLAYLIST);
+	rOptions.m_bNormalize = m_CommandLine.GetSwitch(SWITCH_RENDER_NORMALIZE);
+
+	// Enable or disable colored text
+	SetColoredText(m_CommandLine.GetSwitch(SWITCH_NO_COLORS) == false);
+
+	// Validate
+	const bool bSampleRateValid = m_CommandLine.GetSwitchInt32(SWITCH_RATE, rOptions.m_SampleRate, 8000, 192000, F_AUDIO_DEFAULT_RATE);
+	const bool bNormalizeValid = m_CommandLine.GetSwitchFloat32(SWITCH_RENDER_NORMALIZE, rOptions.m_NormalizeLUFS, -70.0f, 0.0f, 0.0f);
+	const bool bSwitchesValid = bParseSuccessful && bSampleRateValid && bNormalizeValid;
+	const int nArguments = rOptions.m_Arguments.GetNum();
+	const bool bBothLoadSwitches = rOptions.m_bLoadStarred && rOptions.m_bLoadPlaylist;
+	const bool bNoFilePattern = nArguments < 1 && !rOptions.m_bLoadStarred;
+	const bool bPatternWithStarred = nArguments != 0 && rOptions.m_bLoadStarred;
+	const bool bNotOnePlaylistFile = nArguments != 1 && rOptions.m_bLoadPlaylist;
+
+	if (bSwitchesValid && !bBothLoadSwitches && !bNoFilePattern && !bPatternWithStarred && !bNotOnePlaylistFile)
+		return true;
+
+	// The parser has already logged an invalid switch
+	PrintUsage(bSwitchesValid);
+
+	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	PrintUsage
+// Description:	N/A
+// ----------------------------------------------------------------
+void AMoudlePlayerConsoleApp::PrintUsage(bool bPrintHeading)
+{
+	if (bPrintHeading)
+		PrintHeading(true, false);
+
+	print("\nUsage: aamp [<SWITCHES>] <FILE PATTERN> [FILE PATTERN ...]\n\n");
+	print("Supported file formats:\n");
+	printf("  %-30sProTracker\n\n",					".MOD");
+	printf("  %-30sScream Tracker 3\n",				".S3M");
+	printf("  %-30sImpulse Tracker\n",				".IT");
+	printf("  %-30sFastTracker 2\n",				".XM");
+	printf("  %-30sMulti Track\n",					".MTM");
+
+	m_CommandLine.PrintHelp();
+}
+
+// ----------------------------------------------------------------
+// Function:	OpenLogFile
+// Description:	N/A
+// ----------------------------------------------------------------
+bool AMoudlePlayerConsoleApp::OpenLogFile()
+{
+	FString LogFilename;
+	if (!m_CommandLine.GetSwitch(SWITCH_LOG, &LogFilename))
+		return true;
+
+	FUniquePtr<FFileLogger> FileLogger(new FFileLogger);
+	if (!FileLogger->Open(LogFilename))
+	{
+		FLog::Error("Failed to open log file '%s'", LogFilename.GetPtr());
+		return false;
+	}
+
+	m_FileLogger = FMove(FileLogger);
+	FLog::AddLogger(m_FileLogger.GetPtr());
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	LoadPlaylist
+// Description:	N/A
+// ----------------------------------------------------------------
+bool AMoudlePlayerConsoleApp::LoadPlaylist(const LOptions& Options)
+{
+	if (Options.m_bLoadStarred)
+	{
+		// Load playlist with starred songs
+		m_Playlist.Load(m_Starred.GetSongs());
+	}
+	else if (Options.m_bLoadPlaylist)
+	{
+		// Load playlist from text file
+		m_Playlist.LoadM3U(Options.m_Arguments[0]);
+	}
+	else
+	{
+		// Load playlist using all file filters
+		for (int i = 0; i < Options.m_Arguments.GetNum(); i++)
+			m_Playlist.LoadPattern(Options.m_Arguments[i].GetPtr(), m_CommandLine.GetSwitch(SWITCH_RECURSIVE));
+	}
+
+	// Exit if there are not files to play
+	if (m_Playlist.IsEmpty())
+	{
+		print("No files in playlist, exiting\n");
+		return false;
+	}
+
+	if (m_CommandLine.GetSwitch(SWITCH_SHUFFLE))
+		m_Playlist.Shuffle();
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	CreateAudioDriver
+// Description:	N/A
+// ----------------------------------------------------------------
+bool AMoudlePlayerConsoleApp::CreateAudioDriver(int SampleRate)
+{
+	FAudioInitInfo InitInfo;
+	InitInfo.m_SampleRate = SampleRate;
+
+	m_AudioDriver = FClassFactory::Create("MiniAudioDrv");
+	if (!m_AudioDriver || !m_AudioDriver->Install(InitInfo))
+	{
+		print("Failed to initialize audio device, exiting\n");
+		return false;
+	}
+
+	FAudioMixer& rMixer = m_AudioDriver->GetMixer();
+	rMixer.GetMasterSubmixVoice().SetDSP(rMixer.CreateDSP<FMixerDSP_Limiter>(AAMP_LIMITER_THRESHOLD, AAMP_LIMITER_RELEASE_TIME));
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	CreatePlayer
+// Description:	N/A
+// ----------------------------------------------------------------
+void AMoudlePlayerConsoleApp::CreatePlayer()
+{
+	m_Player.Reset(new FModuleAudioPlayer(m_AudioDriver->GetMixer().GetMasterSubmixVoice()));
+	m_Player->SetVolumeDB(AAMP_HEADROOM_MODULE_DB);
+	m_Player->SetMono(m_CommandLine.GetSwitch(SWITCH_MONO));
+	m_Player->SetLoopMode(m_CommandLine.GetSwitch(SWITCH_NO_LOOP) ? FModuleLoopMode::NEVER : FModuleLoopMode::AUTO);
+	m_Player->SetVisualize(true);
 }
 
 // ----------------------------------------------------------------
@@ -656,7 +714,7 @@ void AMoudlePlayerConsoleApp::PrintPlaylist()
 
 		// Starred
 		SetCursorColor(FAnsiColor::YELLOW);
-		print(m_Playlist.IsStarredSong(iOrder) ? "*" : " ");
+		print(m_Starred.IsStarred(m_Playlist.GetSong(iOrder)) ? "*" : " ");
 
 		// Print song name
 		if (iOrder == iPlayingOrder)
@@ -991,9 +1049,6 @@ int AMoudlePlayerConsoleApp::RenderFiles(const FString& Directory, ASongFileRend
 // ----------------------------------------------------------------
 int FMain(int nArgs, const char** ppArgs)
 {
-	if (!AMountSave())
-		return 1;
-
 	static AMoudlePlayerConsoleApp ModulePlayer;
 	return ModulePlayer.Main(nArgs, ppArgs);
 }
