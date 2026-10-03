@@ -7,6 +7,9 @@ import zipfile
 
 RootPath = os.path.dirname(os.path.abspath(__file__))
 DataPath = os.path.join(RootPath, "source", "data")
+ShaderSourcePath = os.path.join(RootPath, "source", "code", "shaders")
+ShaderBinaryPath = os.path.join(DataPath, "shader")
+ShaderFormats = "opengl,spirv"
 DefaultOutPath = os.path.join(RootPath, ".workspace", "package", "aamp")
 IsWindows = platform.system() == "Windows"
 ExeSuffix = ".exe" if IsWindows else ""
@@ -81,6 +84,14 @@ def ResolveTarget(Arguments):
 			return Answer
 		print("invalid choice, try again:")
 
+def BuildShaders(Target):
+	# The shader compiler is a separate bam unit so it is not copied to the package
+	Run(GetBamCommand() + ["config=release", "target=" + Target, "unit=shadercompiler"] + GetBamFlags())
+	Compiler = os.path.join(RootPath, ".bam", "release", Target, "exe", "shadercompiler" + ExeSuffix)
+	if not os.path.isfile(Compiler):
+		sys.exit("error: bam did not produce '%s'" % Compiler)
+	Run([Compiler, "-q", "-f=" + ShaderFormats, "-o=" + os.path.relpath(ShaderBinaryPath, RootPath), os.path.relpath(ShaderSourcePath, RootPath)])
+
 def CollectDataFiles():
 	Files = []
 	for Directory, _, Names in os.walk(DataPath):
@@ -142,6 +153,8 @@ def Main():
 	for Executable in Executables:
 		if not os.path.isfile(os.path.join(OutPath, Executable)):
 			sys.exit("error: bam did not produce '%s' in '%s'" % (Executable, OutPath))
+
+	BuildShaders(Target)
 
 	DatPathname = os.path.join(OutPath, DatName)
 	OldCrcs = ReadDatCrcs(DatPathname)
