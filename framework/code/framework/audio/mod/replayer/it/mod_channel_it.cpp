@@ -5,10 +5,10 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/math/math.h>
+#include <framework/audio/mod/replayer/mod_util.h>
 #include "mod_channel_it.h"
 #include "mod_virtualchannel_it.h"
 #include "mod_sequencer_it.h"
-#include "mod_util.h"
 
 // ----------------------------------------------------------------
 // Function:	FModuleChannel_IT

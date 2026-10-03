@@ -6,9 +6,9 @@
 
 #pragma once
 
-#include "mod_channel.h"
+#include <framework/audio/mod/replayer/mod_channel.h>
+#include <framework/audio/mod/replayer/mod_util.h>
 #include "mod_sequencer_pt.h"
-#include "mod_util.h"
 
 // ----------------------------------------------------------------
 // Class:		FModuleChannel_PT

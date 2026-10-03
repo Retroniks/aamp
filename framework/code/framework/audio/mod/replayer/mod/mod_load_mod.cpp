@@ -6,9 +6,9 @@
 
 #include <framework/base/container/flatmap.h>
 #include <framework/base/io/stream.h>
-#include "mod_channel_ft2.h"
-#include "mod_channel_pt.h"
-#include "mod.h"
+#include <framework/audio/mod/replayer/xm/mod_channel_ft2.h>
+#include <framework/audio/mod/replayer/mod/mod_channel_pt.h>
+#include <framework/audio/mod/replayer/mod.h>
 
 // Tracker that made the module
 enum class MOD_Tracker

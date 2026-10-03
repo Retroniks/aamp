@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include "mod_channel.h"
+#include <framework/audio/mod/replayer/mod_channel.h>
 
 class FModuleSequencer_IT;
 class FModuleVirtualChannel_IT;

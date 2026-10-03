@@ -7,10 +7,10 @@
 #include "mod_replayer.h"
 #include "mod_channel.h"
 #include "mod_sequencer.h"
-#include "mod_sequencer_pt.h"
-#include "mod_sequencer_st3.h"
-#include "mod_sequencer_ft2.h"
-#include "mod_sequencer_it.h"
+#include "mod/mod_sequencer_pt.h"
+#include "s3m/mod_sequencer_st3.h"
+#include "xm/mod_sequencer_ft2.h"
+#include "it/mod_sequencer_it.h"
 
 // ----------------------------------------------------------------
 // Function:	FModuleSequencer

@@ -6,7 +6,7 @@
 
 #pragma once
 
-#include "mod_sequencer.h"
+#include <framework/audio/mod/replayer/mod_sequencer.h>
 
 // ----------------------------------------------------------------
 // Class:		FModuleSequencer_ST3
