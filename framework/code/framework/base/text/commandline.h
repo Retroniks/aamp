@@ -102,6 +102,10 @@ public:
 	bool GetSwitch(int iSwitchDef, FString* pValue = nullptr) const;
 	// Returns true if the specific long switch was passed
 	bool GetSwitch(const char* pLongName, FString* pValue = nullptr) const;
+	// Sets rValue to the integer value of the switch or to Default if it was not passed, an invalid value logs an error and returns false
+	bool GetSwitchInt32(int iSwitchDef, int32& rValue, int32 Min, int32 Max, int32 Default) const;
+	// Sets rValue to the finite float value of the switch or to Default if it was not passed, an invalid value logs an error and returns false
+	bool GetSwitchFloat32(int iSwitchDef, float32& rValue, float32 Min, float32 Max, float32 Default) const;
 	// Returns the arguments that not belong to any command
 	void GetExecutableArguments(FArray<FStaticString>& rArguments) { rArguments = m_ExeArguments; }
 	// Returns the executable path

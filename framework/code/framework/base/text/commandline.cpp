@@ -76,6 +76,18 @@ static const FCommandLineSwitchDef* FindSwitchDef(char ShortName, const FCommand
 }
 
 // ----------------------------------------------------------------
+// Function:	FormatSwitchWithValue
+// Description:	Returns the switch as it is passed on the command line, with the long name when it has one
+// ----------------------------------------------------------------
+static FString FormatSwitchWithValue(const FCommandLineSwitchDef& Switch, const char* pValue)
+{
+	if (Switch.m_pLongName != nullptr)
+		return FStringFormat("--%s=%s", Switch.m_pLongName, pValue);
+
+	return FStringFormat("-%c=%s", Switch.m_ShortName, pValue);
+}
+
+// ----------------------------------------------------------------
 // Function:	Parse
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -246,6 +258,62 @@ bool FCommandLine::GetSwitch(const char* pLongName, FString* pValue) const
 	}
 
 	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	GetSwitchInt32
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FCommandLine::GetSwitchInt32(int iSwitchDef, int32& rValue, int32 Min, int32 Max, int32 Default) const
+{
+	FString Value;
+	if (GetSwitch(iSwitchDef, &Value))
+	{
+		int32 Parsed = 0;
+		const char* pEnd = nullptr;
+		if (FStringTools::ParseInt32Prefix(Value.GetPtr(), Parsed, pEnd) && *pEnd == '\0' && Parsed >= Min && Parsed <= Max)
+		{
+			rValue = Parsed;
+			return true;
+		}
+		else
+		{
+			FLog::Error("'%s' is not a valid value, expected a number from %d to %d", FormatSwitchWithValue(m_SwitchDefs[iSwitchDef], Value.GetPtr()).GetPtr(), Min, Max);
+			return false;
+		}
+	}
+
+	rValue = Default;
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	GetSwitchFloat32
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FCommandLine::GetSwitchFloat32(int iSwitchDef, float32& rValue, float32 Min, float32 Max, float32 Default) const
+{
+	FString Value;
+	if (GetSwitch(iSwitchDef, &Value))
+	{
+		float32 Parsed = 0.0f;
+		const char* pEnd = nullptr;
+		if (FStringTools::ParseFloat32Prefix(Value.GetPtr(), Parsed, pEnd) && *pEnd == '\0' && Parsed >= Min && Parsed <= Max)
+		{
+			rValue = Parsed;
+			return true;
+		}
+		else
+		{
+			FLog::Error("'%s' is not a valid value, expected a number from %g to %g", FormatSwitchWithValue(m_SwitchDefs[iSwitchDef], Value.GetPtr()).GetPtr(), float64(Min), float64(Max));
+			return false;
+		}
+	}
+
+	rValue = Default;
+
+	return true;
 }
 
 // ----------------------------------------------------------------

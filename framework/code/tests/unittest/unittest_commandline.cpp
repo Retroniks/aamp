@@ -12,7 +12,9 @@
 enum
 {
 	F_COMMANDLINE_SWITCH_VERBOSE,
-	F_COMMANDLINE_SWITCH_OUTPUT
+	F_COMMANDLINE_SWITCH_OUTPUT,
+	F_COMMANDLINE_SWITCH_COUNT,
+	F_COMMANDLINE_SWITCH_GAIN
 };
 
 static const FCommandLineCommandDef g_CommandDefs[] =
@@ -24,6 +26,8 @@ static const FCommandLineSwitchDef g_SwitchDefs[] =
 {
 	{ 'v', "verbose", "Enable verbose output", 0 },
 	{ 0, "output", "Set the output", FCommandLineSwitchDef::REQUIRE_VALUE },
+	{ 0, "count", "Set the count", FCommandLineSwitchDef::REQUIRE_VALUE },
+	{ 0, "gain", "Set the gain", FCommandLineSwitchDef::REQUIRE_VALUE },
 };
 
 // ----------------------------------------------------------------
@@ -170,6 +174,130 @@ static int FUnitTest_FCommandLine_Errors()
 	return 0;
 }
 F_UNITTEST_REGISTER("FCommandLine", "Errors", FUnitTest_FCommandLine_Errors);
+
+// ----------------------------------------------------------------
+// Function:	GetSwitchFails
+// Description:	Parse a single argument and verify that getting the switch as a number fails with the expected error and keeps the value
+// ----------------------------------------------------------------
+template <typename T>
+static bool GetSwitchFails(const char* pArg, int iSwitchDef, T Min, T Max, const char* pExpectedError)
+{
+	const char* aArgs[] = { "tool", pArg };
+	FCommandLine CommandLine;
+	if (!CommandLine.Parse(F_ARRAY_LENGTH(aArgs), aArgs, g_CommandDefs, g_SwitchDefs))
+		return false;
+
+	FThreadLogger Logger(FThreadLogger::SUPRESS_ERROR);
+	FScopeLogger ScopeLogger(&Logger);
+
+	T Value = T(7);
+	bool bResult = true;
+	if constexpr (std::is_same_v<T, int32>)
+		bResult = CommandLine.GetSwitchInt32(iSwitchDef, Value, Min, Max, T(3));
+	else
+		bResult = CommandLine.GetSwitchFloat32(iSwitchDef, Value, Min, Max, T(3));
+
+	if (bResult || Value != T(7))
+		return false;
+	if (Logger.GetNumErrors() != 1)
+		return false;
+
+	return Logger.GetErrors()[0] == pExpectedError;
+}
+
+// ----------------------------------------------------------------
+// Function:	FUnitTest_FCommandLine_GetSwitchInt32
+// Description:	N/A
+// ----------------------------------------------------------------
+static int FUnitTest_FCommandLine_GetSwitchInt32()
+{
+	FCommandLine CommandLine;
+	const char* aArgs[] = { "tool", "--count=42" };
+	if (!CommandLine.Parse(F_ARRAY_LENGTH(aArgs), aArgs, g_CommandDefs, g_SwitchDefs))
+		return __LINE__;
+
+	int32 Value = 7;
+	if (!CommandLine.GetSwitchInt32(F_COMMANDLINE_SWITCH_COUNT, Value, 1, 100, 5) || Value != 42)
+		return __LINE__;
+
+	// A switch that was not passed returns true with the default, which is not range checked, and logs nothing
+	{
+		FThreadLogger Logger(FThreadLogger::SUPRESS_ERROR);
+		FScopeLogger ScopeLogger(&Logger);
+
+		Value = 7;
+		if (!CommandLine.GetSwitchInt32(F_COMMANDLINE_SWITCH_VERBOSE, Value, 1, 100, 0) || Value != 0)
+			return __LINE__;
+		if (Logger.GetNumErrors() != 0)
+			return __LINE__;
+	}
+
+	if (!GetSwitchFails<int32>("--count=abc", F_COMMANDLINE_SWITCH_COUNT, 1, 100, "[ERROR] '--count=abc' is not a valid value, expected a number from 1 to 100\n"))
+		return __LINE__;
+	if (!GetSwitchFails<int32>("--count=12abc", F_COMMANDLINE_SWITCH_COUNT, 1, 100, "[ERROR] '--count=12abc' is not a valid value, expected a number from 1 to 100\n"))
+		return __LINE__;
+	if (!GetSwitchFails<int32>("--count=", F_COMMANDLINE_SWITCH_COUNT, 1, 100, "[ERROR] '--count=' is not a valid value, expected a number from 1 to 100\n"))
+		return __LINE__;
+	if (!GetSwitchFails<int32>("--count=0", F_COMMANDLINE_SWITCH_COUNT, 1, 100, "[ERROR] '--count=0' is not a valid value, expected a number from 1 to 100\n"))
+		return __LINE__;
+	if (!GetSwitchFails<int32>("--count=101", F_COMMANDLINE_SWITCH_COUNT, 1, 100, "[ERROR] '--count=101' is not a valid value, expected a number from 1 to 100\n"))
+		return __LINE__;
+
+	return 0;
+}
+F_UNITTEST_REGISTER("FCommandLine", "GetSwitchInt32", FUnitTest_FCommandLine_GetSwitchInt32);
+
+// ----------------------------------------------------------------
+// Function:	FUnitTest_FCommandLine_GetSwitchFloat32
+// Description:	N/A
+// ----------------------------------------------------------------
+static int FUnitTest_FCommandLine_GetSwitchFloat32()
+{
+	FCommandLine CommandLine;
+	const char* aArgs[] = { "tool", "--gain=-14.5" };
+	if (!CommandLine.Parse(F_ARRAY_LENGTH(aArgs), aArgs, g_CommandDefs, g_SwitchDefs))
+		return __LINE__;
+
+	float32 Value = 7.0f;
+	if (!CommandLine.GetSwitchFloat32(F_COMMANDLINE_SWITCH_GAIN, Value, -70.0f, 0.0f, -5.0f) || Value != -14.5f)
+		return __LINE__;
+
+	// A switch that was not passed returns true with the default, which is not range checked, and logs nothing
+	{
+		FThreadLogger Logger(FThreadLogger::SUPRESS_ERROR);
+		FScopeLogger ScopeLogger(&Logger);
+
+		Value = 7.0f;
+		if (!CommandLine.GetSwitchFloat32(F_COMMANDLINE_SWITCH_VERBOSE, Value, -70.0f, 0.0f, 12.0f) || Value != 12.0f)
+			return __LINE__;
+		if (Logger.GetNumErrors() != 0)
+			return __LINE__;
+	}
+
+	const char* aIntegerArgs[] = { "tool", "--gain=-14" };
+	if (!CommandLine.Parse(F_ARRAY_LENGTH(aIntegerArgs), aIntegerArgs, g_CommandDefs, g_SwitchDefs))
+		return __LINE__;
+	if (!CommandLine.GetSwitchFloat32(F_COMMANDLINE_SWITCH_GAIN, Value, -70.0f, 0.0f, -5.0f) || Value != -14.0f)
+		return __LINE__;
+
+	if (!GetSwitchFails<float32>("--gain=abc", F_COMMANDLINE_SWITCH_GAIN, -70.0f, 0.0f, "[ERROR] '--gain=abc' is not a valid value, expected a number from -70 to 0\n"))
+		return __LINE__;
+	if (!GetSwitchFails<float32>("--gain=-14db", F_COMMANDLINE_SWITCH_GAIN, -70.0f, 0.0f, "[ERROR] '--gain=-14db' is not a valid value, expected a number from -70 to 0\n"))
+		return __LINE__;
+	if (!GetSwitchFails<float32>("--gain=", F_COMMANDLINE_SWITCH_GAIN, -70.0f, 0.0f, "[ERROR] '--gain=' is not a valid value, expected a number from -70 to 0\n"))
+		return __LINE__;
+	if (!GetSwitchFails<float32>("--gain=nan", F_COMMANDLINE_SWITCH_GAIN, -70.0f, 0.0f, "[ERROR] '--gain=nan' is not a valid value, expected a number from -70 to 0\n"))
+		return __LINE__;
+	if (!GetSwitchFails<float32>("--gain=inf", F_COMMANDLINE_SWITCH_GAIN, -70.0f, 0.0f, "[ERROR] '--gain=inf' is not a valid value, expected a number from -70 to 0\n"))
+		return __LINE__;
+	if (!GetSwitchFails<float32>("--gain=5", F_COMMANDLINE_SWITCH_GAIN, -70.0f, 0.0f, "[ERROR] '--gain=5' is not a valid value, expected a number from -70 to 0\n"))
+		return __LINE__;
+	if (!GetSwitchFails<float32>("--gain=-80", F_COMMANDLINE_SWITCH_GAIN, -70.0f, 0.0f, "[ERROR] '--gain=-80' is not a valid value, expected a number from -70 to 0\n"))
+		return __LINE__;
+
+	return 0;
+}
+F_UNITTEST_REGISTER("FCommandLine", "GetSwitchFloat32", FUnitTest_FCommandLine_GetSwitchFloat32);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FCommandLineDefCollector_Compose
