@@ -8,7 +8,7 @@
 
 #include <framework/base/container/path.h>
 
-#define AAMP_VERSION "v2.2.0"
+#define AAMP_VERSION "v3.0.0"
 #define AAMP_AUTHOR "Marcus Buretorp (marcus.buretorp@gmail.com)"
 #define AAMP_DATE __DATE__ " " __TIME__
 
