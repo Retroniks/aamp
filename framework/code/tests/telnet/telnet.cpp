@@ -100,10 +100,11 @@ int FTelnetApplication::Initialize(int nArgs, const char** ppArgs)
 		return 1;
 	}
 
-	uint16 nPort = 23;
-	FString PortValue;
-	if (CmdLine.GetSwitch(TELNET_SWITCH_PORT, &PortValue))
-		nPort = static_cast<uint16>(PortValue.ParseInt32());
+	int32 Port;
+	if (!CmdLine.GetSwitchInt32(TELNET_SWITCH_PORT, Port, 1, 65535, 23))
+		return 1;
+
+	const uint16 nPort = uint16(Port);
 
 	const int ParentResult = FConsoleApplication::Initialize(nArgs, ppArgs);
 	if (ParentResult != 0)
