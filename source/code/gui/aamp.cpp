@@ -22,14 +22,14 @@
 #include "channelview.h"
 #include "aamp.h"
 
+#if F_WITH_AUDIODRV_SDL
+	F_CLASS_LINK(FAudioDriver_SDL);
+#endif
 #if F_WITH_AUDIODRV_MINIAUDIO
 	F_CLASS_LINK(FAudioDriver_MiniAudio);
 #endif
 #if F_WITH_AUDIODRV_PORTAUDIO
 	F_CLASS_LINK(FAudioDriver_PortAudio);
-#endif
-#if F_WITH_AUDIODRV_SDL
-	F_CLASS_LINK(FAudioDriver_SDL);
 #endif
 #if F_WITH_GPUDRV_SDL
 	F_CLASS_LINK(FGpuContext_SDL);
@@ -60,14 +60,14 @@ const FCommandLineSwitchDef g_aSwitchDecls[] =
 
 // Audio drivers
 const FStaticString g_aAudioDrivers[] = {
+#if F_WITH_AUDIODRV_SDL
+	"FAudioDriver_SDL",
+#endif
 #if F_WITH_AUDIODRV_MINIAUDIO
 	"FAudioDriver_MiniAudio",
 #endif
 #if F_WITH_AUDIODRV_PORTAUDIO
 	"FAudioDriver_PortAudio",
-#endif
-#if F_WITH_AUDIODRV_SDL
-	"FAudioDriver_SDL",
 #endif
 };
 
