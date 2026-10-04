@@ -413,7 +413,7 @@ void AModulePlayerGuiApp::ApplyPreferences()
 	m_Player->SetLoopMode(FModuleLoopMode(iLoopSong));
 
 	m_ModulePreferences.m_bNTSC = ModFrequency == 1;
-	m_ModulePreferences.m_StereoSeparation = ModStereoSeparation;
+	m_ModulePreferences.m_StereoSeparation = ModStereoSeparation * 10; // 0-10 in the preferences is 0-100 in the player
 
 	// GUI preferences
 	m_MainFrame->SetDisplayDirectoryLevels(nDirectoryLevels);

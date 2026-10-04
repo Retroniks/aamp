@@ -185,13 +185,13 @@ sequential:
 {
 	"Key": "MOD_StereoSeparation",
 	"DisplayName": "Stereo Separation",
-	"Value": int "50",
+	"Value": int "5",
 
 	"Constraint":
 	{
 		"Type": "Clamp",
 		"Min": int "0",
-		"Max": int "100"
+		"Max": int "10"
 	}
 },
 sequential:
