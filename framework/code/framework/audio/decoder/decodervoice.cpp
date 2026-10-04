@@ -51,6 +51,35 @@ bool FAudioDecoderVoice::Resume()
 }
 
 // ----------------------------------------------------------------
+// Function:	Seek
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FAudioDecoderVoice::Seek(float32 NormalizedPosition)
+{
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+
+	const uint64 nLengthFrames = m_Decoder.GetLengthFrames();
+	if (!m_bPlaying || nLengthFrames == 0)
+		return false;
+
+	const float32 Position = FClamp(NormalizedPosition, 0.0f, 1.0f);
+	return m_Decoder.Seek(uint64(float64(Position) * float64(nLengthFrames)));
+}
+
+// ----------------------------------------------------------------
+// Function:	GetNormalizedPosition
+// Description:	N/A
+// ----------------------------------------------------------------
+float32 FAudioDecoderVoice::GetNormalizedPosition() const
+{
+	const uint64 nLengthFrames = m_Decoder.GetLengthFrames();
+	if (nLengthFrames == 0)
+		return 0.0f;
+
+	return FMin(float32(float64(m_Decoder.GetPositionFrames()) / float64(nLengthFrames)), 1.0f);
+}
+
+// ----------------------------------------------------------------
 // Function:	Reset
 // Description:	N/A
 // ----------------------------------------------------------------

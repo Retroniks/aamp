@@ -27,6 +27,8 @@ public:
 	void Alloc(int SampleRate, int nChannels);
 	// Free the decode buffer
 	void Free();
+	// Wait for a pending produce job and discard all buffered frames
+	void Reset();
 
 	// Synchronously decode audio into the buffer
 	void Produce(ma_decoder* pDecoder);
@@ -85,8 +87,15 @@ public:
 	// Close the decoder and release resources
 	void Close();
 
+	// Seek to the given frame and restart decoding, returns true on success. The frame is clamped to the length
+	bool Seek(uint64 Frame);
 	// Decode the requested number of frames, returns decoded audio info
 	LDecodedAudio DecodeFrames(int nFrames);
+
+	// Returns the length in frames or 0 if unknown
+	uint64 GetLengthFrames() const { return m_nLengthFrames; }
+	// Returns the number of frames handed out by DecodeFrames since the start or the last seek (thread-safe)
+	uint64 GetPositionFrames() const { return m_nPlayedFrames.load(std::memory_order_relaxed); }
 
 private:
 	FUniquePtr<ma_decoder> m_Decoder;
@@ -94,6 +103,9 @@ private:
 	FArray<float32, 16> m_TempBuffer;
 
 	FAudioDecodeBuffer m_aDecodeBuffers[2];
+	std::atomic<uint64> m_nPlayedFrames = 0;
+	uint64 m_nLengthFrames = 0;
 	uint32 m_iConsumeBuffer = 0;
+	uint32 m_nChannels = 0;
 	bool m_bWaitingOnInitialDecode = false;
 };

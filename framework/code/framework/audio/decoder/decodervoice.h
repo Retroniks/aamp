@@ -22,7 +22,11 @@ public:
 	bool Stop();
 	// Resume a stopped voice
 	bool Resume();
+	// Seek to a normalized position (0 - 1), returns true on success
+	bool Seek(float32 NormalizedPosition);
 
+	// Returns the normalized playback position (0 - 1) or 0 if the length is unknown
+	float32 GetNormalizedPosition() const;
 	// Returns true if currently playing
 	bool IsPlaying() const { return m_bPlaying; }
 

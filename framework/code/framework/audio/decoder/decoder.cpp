@@ -11,7 +11,10 @@
 
 FThreadPool AudioThreadPool("AudioDecoder", 1);
 
-int FAudioDecodeBuffer::ms_DecodeBufferSizeMS = 1000;
+int FAudioDecodeBuffer::ms_DecodeBufferSizeMS = 2000;
+
+// Number of seek points to generate when opening a file. Only used by the mp3 backend which otherwise seeks by decoding from the start
+inline constexpr ma_uint32 F_DECODER_SEEK_POINT_COUNT = 512;
 
 // ----------------------------------------------------------------
 // Function:	ma_decoder_read
@@ -85,6 +88,21 @@ void FAudioDecodeBuffer::Free()
 		FMemory::FreeAligned(m_pBuffer);
 		m_pBuffer = nullptr;
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	Reset
+// Description:	N/A
+// ----------------------------------------------------------------
+void FAudioDecodeBuffer::Reset()
+{
+	AudioThreadPool.WaitJob(m_hProduceJob);
+	m_hProduceJob.Invalidate();
+
+	m_nFramesLeft = 0;
+	m_nFramesRead = 0;
+	m_bEOF = false;
+	m_bReady.store(false, std::memory_order_relaxed);
 }
 
 // ----------------------------------------------------------------
@@ -184,16 +202,24 @@ bool FAudioDecoder::Open(FUniquePtr<FReader> Reader, int SampleRate, int nChanne
 
 	m_Reader = Reader;
 	m_iConsumeBuffer = 0;
+	m_nChannels = nChannels;
+	m_nPlayedFrames.store(0, std::memory_order_relaxed);
+	m_nLengthFrames = 0;
 	m_bWaitingOnInitialDecode = true;
 	m_Decoder.Reset(new ma_decoder);
 
 	ma_decoder_config Config = ma_decoder_config_init(ma_format_f32, nChannels, SampleRate);
+	Config.seekPointCount = F_DECODER_SEEK_POINT_COUNT;
 	if (ma_decoder_init(ma_decoder_read, ma_decoder_seek, m_Reader.GetPtr(), &Config, m_Decoder) != MA_SUCCESS)
 	{
 		m_Decoder.Reset();
 		m_Reader.Reset();
 		return false;
 	}
+
+	ma_uint64 nLengthFrames = 0;
+	if (ma_decoder_get_length_in_pcm_frames(m_Decoder, &nLengthFrames) == MA_SUCCESS)
+		m_nLengthFrames = nLengthFrames;
 
 	// Init decode buffers
 	m_aDecodeBuffers[0].Alloc(SampleRate, nChannels);
@@ -219,6 +245,37 @@ void FAudioDecoder::Close()
 	}
 
 	m_Reader.Reset();
+}
+
+// ----------------------------------------------------------------
+// Function:	Seek
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FAudioDecoder::Seek(uint64 Frame)
+{
+	if (!m_Decoder.IsValid())
+		return false;
+
+	if (m_nLengthFrames > 0)
+		Frame = FMin(Frame, m_nLengthFrames);
+
+	// Wait for pending decoding before touching the decoder
+	m_aDecodeBuffers[0].Reset();
+	m_aDecodeBuffers[1].Reset();
+
+	const bool bSuccess = ma_decoder_seek_to_pcm_frame(m_Decoder, Frame) == MA_SUCCESS;
+	if (!bSuccess)
+		FLog::Warning("[FAudioDecoder] Failed to seek to frame %llu", (unsigned long long)Frame);
+
+	// Restart decoding even on failure to keep playing from wherever the decoder ended up
+	ma_uint64 nCursorFrames = 0;
+	ma_decoder_get_cursor_in_pcm_frames(m_Decoder, &nCursorFrames);
+	m_nPlayedFrames.store(nCursorFrames, std::memory_order_relaxed);
+	m_iConsumeBuffer = 0;
+	m_bWaitingOnInitialDecode = true;
+	m_aDecodeBuffers[0].ProduceAsync(m_Decoder);
+
+	return bSuccess;
 }
 
 // ----------------------------------------------------------------
@@ -281,5 +338,8 @@ FAudioDecoder::LDecodedAudio FAudioDecoder::DecodeFrames(int nFrames)
 	DecodedAudio.m_pBuffer = m_TempBuffer.GetPtr();
 	DecodedAudio.m_nSamples = m_TempBuffer.GetNum();
 
+	m_nPlayedFrames.fetch_add(DecodedAudio.m_nSamples / m_nChannels, std::memory_order_relaxed);
+
 	return DecodedAudio;
 }
+
