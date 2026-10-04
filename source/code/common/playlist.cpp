@@ -20,34 +20,22 @@
 // ----------------------------------------------------------------
 static bool IsSupportedFormat(const FPath& Path, bool bIncludeArchive)
 {
-	const uint32 aSupported[] = {
-		FHash32("it"),
-		FHash32("xm"),
-		FHash32("s3m"),
-		FHash32("mtm"),
-		FHash32("mod"),
-		FHash32("wav"),
-		FHash32("mp3"),
-		FHash32("ogg"),
-		FHash32("flac")
+	constexpr const char* aSupportedArchiveFileTypes[] = {
+		"zip"
 	};
 
-	const uint32 aSupportedArchives[] = {
-		FHash32("zip")
-	};
-
-	const uint32 FileExtHash = FHash32(Path.GetFileExtension().GetLowerCase());
-
-	for (int i = F_ARRAY_LENGTH(aSupported); i--;)
+	const FString FileExtension = Path.GetFileExtension().GetLowerCase();
+	for (int i = F_ARRAY_LENGTH(AAMP_SUPPORTED_FILE_TYPES); i--;)
 	{
-		if (FileExtHash == aSupported[i])
+		if (FileExtension == AAMP_SUPPORTED_FILE_TYPES[i])
 			return true;
 	}
+
 	if (bIncludeArchive)
 	{
-		for (int i = F_ARRAY_LENGTH(aSupportedArchives); i--;)
+		for (int i = F_ARRAY_LENGTH(aSupportedArchiveFileTypes); i--;)
 		{
-			if (FileExtHash == aSupportedArchives[i])
+			if (FileExtension == aSupportedArchiveFileTypes[i])
 				return true;
 		}
 	}

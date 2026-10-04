@@ -901,16 +901,10 @@ bool AMainFrame::Event_Playlist_Open(FUserInterface* pUI, const FSharedPtr<FWidg
 	Parameters.m_LayerLayout = FindChild("MainFrame.LayerLayout");
 	Parameters.m_InitialPath = m_DefaultOpenPath;
 	Parameters.m_ListFileTypes.PushBack("m3u");
-	Parameters.m_ListFileTypes.PushBack("mod");
-	Parameters.m_ListFileTypes.PushBack("mtm");
-	Parameters.m_ListFileTypes.PushBack("s3m");
-	Parameters.m_ListFileTypes.PushBack("it");
-	Parameters.m_ListFileTypes.PushBack("xm");
 	Parameters.m_ListFileTypes.PushBack("zip");
-	Parameters.m_ListFileTypes.PushBack("wav");
-	Parameters.m_ListFileTypes.PushBack("mp3");
-	Parameters.m_ListFileTypes.PushBack("ogg");
-	Parameters.m_ListFileTypes.PushBack("flac");
+
+	for (int i = 0; i < F_ARRAY_LENGTH(AAMP_SUPPORTED_FILE_TYPES); i++)
+		Parameters.m_ListFileTypes.PushBack(AAMP_SUPPORTED_FILE_TYPES[i]);
 
 	// Open dialog
 	if (FDiskBrowser::Open(pUI, Parameters, Result) == FDiskBrowser::RETURNCODE_OK && Result.m_Path.IsFilePath())
