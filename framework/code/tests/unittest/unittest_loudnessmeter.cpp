@@ -74,6 +74,8 @@ void FLoudnessTestSignal::Feed(float32 LevelDB, float32 Seconds)
 		m_Meter.Process(m_Context);
 		nFrames -= nBufferFrames;
 	}
+
+	m_Context.m_pBuffer = nullptr;
 }
 
 // ----------------------------------------------------------------
