@@ -587,7 +587,7 @@ bool AModulePlayerGuiApp::LoadShaders()
 
 		if (Reader == nullptr || !Reader->IsReady())
 		{
-			FLog::Error("Failed to load precompiled shader '%s', run compile_shaders.bat", ShaderFile.GetPtr());
+			FLog::Error("Failed to load precompiled shader '%s'", ShaderFile.GetPtr());
 			return false;
 		}
 
@@ -596,7 +596,7 @@ bool AModulePlayerGuiApp::LoadShaders()
 
 	if (Shaders.GetNum() == 0)
 	{
-		FLog::Error("No precompiled shaders found, run compile_shaders.bat");
+		FLog::Error("No precompiled shaders found");
 		return false;
 	}
 
