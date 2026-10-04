@@ -362,6 +362,10 @@ void AMainFrame::UpdateApp()
 
 			m_PositionWidget->SetValue(State.GetNormalizedPosition(), false);
 		}
+		else if (m_pDecoderVoice->IsPlaying())
+		{
+			m_PositionWidget->SetValue(m_pDecoderVoice->GetNormalizedPosition(), false);
+		}
 	}
 }
 
@@ -787,6 +791,7 @@ void AMainFrame::Play(bool bScrollTo)
 		else
 		{
 			m_pDecoderVoice->Start(Reader);
+			m_PositionWidget->SetValue(0.0f, false);
 		}
 
 		RefreshSongWidgets();
@@ -1404,6 +1409,11 @@ bool AMainFrame::Event_ChangePosition(FUserInterface*, const FSharedPtr<FWidgetE
 	{
 		const float32 Position = FSafeCast<FWidgetEvent_Parameter<float32>>(Event)->GetParameter();
 		m_pPlayer->DumbSeek(Position);
+	}
+	else if (m_pDecoderVoice != nullptr && m_pDecoderVoice->IsPlaying())
+	{
+		const float32 Position = FSafeCast<FWidgetEvent_Parameter<float32>>(Event)->GetParameter();
+		m_pDecoderVoice->Seek(Position);
 	}
 
 	return true;
