@@ -167,7 +167,6 @@ AMainFrame::AMainFrame()
 	m_EventHandler.Register("MainFrame:ChangeVolume", FDelegateFactory::Create<&LThisClass::Event_ChangeVolume>(this));
 	m_EventHandler.Register("MainFrame:ChangePosition", FDelegateFactory::Create<&LThisClass::Event_ChangePosition>(this));
 
-	m_Playlist.SetNumFilterLevels(nDirectoresInPlaylist);
 	m_Playlist.LoadM3U(AAMP_PLAYLIST_LAST);
 }
 
@@ -438,6 +437,19 @@ void AMainFrame::NotifyAudioClipping(float32 NewVolume)
 }
 
 // ----------------------------------------------------------------
+// Function:	SetDisplayDirectoryLevels
+// Description:	N/A
+// ----------------------------------------------------------------
+void AMainFrame::SetDisplayDirectoryLevels(int nLevels)
+{
+	if (nLevels != m_Playlist.GetDisplayDirectoryLevels())
+	{
+		m_Playlist.SetDisplayDirectoryLevels(nLevels);
+		RefreshPlaylistWidget();
+	}
+}
+
+// ----------------------------------------------------------------
 // Function:	ClearFilter
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -554,12 +566,13 @@ void AMainFrame::RefreshPlaylistWidget()
 	// Add songs
 	const int nSongs = m_Playlist.GetNum();
 	const int iPlaying = m_Playlist.GetPlaying();
+	const int nLevels = m_Playlist.GetDisplayDirectoryLevels();
 
 	for (int i = 0; i < nSongs; i++)
 	{
 		const FPath& Path = m_Playlist.GetSong(i);
 
-		FPath Filename = Path.GetTail(nDirectoresInPlaylist);
+		FPath Filename = Path.GetTail(nLevels);
 		Filename.MakeLowerCase();
 
 		FString Extension = Filename.GetFileExtension();

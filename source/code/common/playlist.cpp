@@ -333,6 +333,15 @@ void APlaylist::SetSelected(int iOrder)
 }
 
 // ----------------------------------------------------------------
+// Function:	SetDisplayDirectoryLevels
+// Description:	N/A
+// ----------------------------------------------------------------
+void APlaylist::SetDisplayDirectoryLevels(int nDirectoryLevels)
+{
+	m_nDisplayDirectoryLevels = FMax(0, nDirectoryLevels);
+}
+
+// ----------------------------------------------------------------
 // Function:	GetPlaying
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -389,7 +398,7 @@ bool APlaylist::MovePlaying(int Delta)
 int APlaylist::GetDisplayNameStart(const FString& Path) const
 {
 	int iStart = Path.GetLength();
-	int nLevels = m_nFilterLevels;
+	int nLevels = m_nDisplayDirectoryLevels;
 	while (iStart > 0 && nLevels-- >= 0)
 		iStart = Path.FindReverse('/', iStart - 1);
 

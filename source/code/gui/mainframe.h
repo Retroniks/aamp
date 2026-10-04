@@ -55,6 +55,7 @@ public:
 
 	void NotifyAudioClipping(float32 NewVolume);
 
+	void SetDisplayDirectoryLevels(int nLevels);
 	void SetDefaultOpenPath(const FString& Path ) { m_DefaultOpenPath = FPath::ConstructDirectory(Path); }
 	const FString& GetDefaultOpenPath() const { return m_DefaultOpenPath; }
 
@@ -150,6 +151,4 @@ private:
 	bool m_bPlaying = false;
 	bool m_bPaused = false;
 	bool m_bStarred = false;
-
-	const int nDirectoresInPlaylist = 1;
 };

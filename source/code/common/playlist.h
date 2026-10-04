@@ -76,7 +76,7 @@ public:
 	// Select the song at the filtered order, clamped to the list
 	void SetSelected(int iOrder);
 	// Set the number of parent directories included in the display name of a song
-	void SetNumFilterLevels(int n) { m_nFilterLevels = n; }
+	void SetDisplayDirectoryLevels(int nDirectoryLevels);
 
 	// Get the filtered order of the playing song or -1 if it is not in the filtered view
 	int GetPlaying() const;
@@ -86,6 +86,8 @@ public:
 	int GetNum() const { return m_FilteredOrder.GetNum(); }
 	// Get the song index of the song at the filtered order
 	int GetSongIndex(int iOrder) const { return m_FilteredOrder[iOrder]; }
+	// Get the number of parent directories included in the display name of a song
+	int GetDisplayDirectoryLevels() const { return m_nDisplayDirectoryLevels; }
 	// Get the load status of the song at the filtered order
 	LStatus GetStatus(int iOrder) const { return m_Songs[m_FilteredOrder[iOrder]].m_Status; }
 	// Get the path of the song at the filtered order
@@ -126,5 +128,5 @@ private:
 	// Filtered order of the selected song or -1
 	int m_iSelectedOrder = -1;
 	// Number of parent directories included in the display name of a song
-	int m_nFilterLevels = 0;
+	int m_nDisplayDirectoryLevels = 0;
 };

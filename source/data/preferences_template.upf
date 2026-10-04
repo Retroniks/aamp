@@ -4,6 +4,63 @@ sequential:
 	"Value": int "1",
 	"bHidden": bool "true"
 },
+// Apperence
+sequential:
+{
+	"Key": "Appearance"
+},
+sequential:
+{
+	"Key": "Theme",
+	"Value": int "0",
+	"bHidden": bool "true",
+
+	"Widget":
+	{
+		"Type": "ComboBox",
+		"Values": [
+			"Default"
+		]
+	}
+},
+sequential:
+{
+	"Key": "Visualization",
+	"Value": int "1",
+
+	"Widget":
+	{
+		"Type": "ComboBox",
+		"Values": [
+			"Off",
+			"Bars",
+			"Bars with Peak",
+			"Stripe",
+			"Spectrum",
+			"Spectrum with Peak"
+		]
+	}
+},
+sequential:
+{
+	"Key": "ReducedFPS",
+	"DisplayName": "Reduced FPS",
+	"Value": bool "false"
+},
+sequential:
+{
+	"Key": "DirectoryLevels",
+	"DisplayName": "Directory Levels",
+	"Value": int "1",
+
+	"Constraint":
+	{
+		"Type": "Clamp",
+		"Min": int "0",
+		"Max": int "2",
+		"bSlider": bool "false"
+	}
+},
 // Video Device
 sequential:
 {
@@ -65,49 +122,6 @@ sequential:
 		"Type": "ComboBox",
 		"Values": [ "Auto", "44100", "48000", "96000", "192000" ]
 	}
-},
-// Apperence
-sequential:
-{
-	"Key": "Appearance"
-},
-sequential:
-{
-	"Key": "Theme",
-	"Value": int "0",
-	"bHidden": bool "true",
-
-	"Widget":
-	{
-		"Type": "ComboBox",
-		"Values": [
-			"Default"
-		]
-	}
-},
-sequential:
-{
-	"Key": "Visualization",
-	"Value": int "1",
-
-	"Widget":
-	{
-		"Type": "ComboBox",
-		"Values": [
-			"Off",
-			"Bars",
-			"Bars with Peak",
-			"Stripe",
-			"Spectrum",
-			"Spectrum with Peak"
-		]
-	}
-},
-sequential:
-{
-	"Key": "ReducedFPS",
-	"DisplayName": "Reduced FPS",
-	"Value": bool "false"
 },
 // Playback
 sequential:
