@@ -139,6 +139,12 @@ void FModuleAudioPlayer::DumbSeek(float32 TargetPosition)
 		// Restore looping
 		m_Replayer.SetLoopMode(LoopMode);
 
+		// Discard visualization frames from before the seek
+		m_MutexVisFrames.Lock();
+		m_VisFrames.Clear();
+		m_CurrentVisFrame.m_State = m_Frame.m_State;
+		m_MutexVisFrames.Unlock();
+
 		// Enable submix
 		m_Mutex.Unlock();
 		m_pSubmix->SetEnabled(true);
