@@ -22,6 +22,7 @@ bool FSlider::Setup(const FPropertyMapStringKey& Properties)
 
 	Properties.GetPropertyValue("VALUE", m_Value);
 	Properties.GetPropertyValue("SCRUB", m_bScrub);
+
 	m_Event = Properties.ReturnPropertyValue<FString>("EVENT", "");
 
 	return true;
@@ -72,18 +73,14 @@ ivec2 FSlider::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcess
 // Function:	OnMouseClick
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FSlider::OnMouseClick(const FInputState& InputState, int /*Button*/)
+bool FSlider::OnMouseClick(const FInputState& InputState, int Button)
 {
-	GetUserInterface()->LockFocus(GetThis());
-
-	if (InputState.IsDown(F_INPUT_MOUSE_0))
+	if (Button == F_INPUT_MOUSE_0 && GetUserInterface()->LockFocus(GetThis()))
 	{
-		F_ASSERT(m_TrackRect.GetWidth() > 0);
+		UpdateFromMousePosition(InputState, false);
 
-		const ivec2 MousePosition = InputState.GetMousePosition();
-		const float32 Fraction = FClamp01(float32(MousePosition.x - m_TrackRect.GetLeft()) / float32(m_TrackRect.GetWidth()));
+		m_bDragging = true;
 
-		SetValue(Fraction, true);
 		return true;
 	}
 
@@ -94,9 +91,16 @@ bool FSlider::OnMouseClick(const FInputState& InputState, int /*Button*/)
 // Function:	OnMouseRelease
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FSlider::OnMouseRelease(const FInputState&, int /*Button*/)
+bool FSlider::OnMouseRelease(const FInputState& InputState, int Button)
 {
-	GetUserInterface()->UnlockFocus(GetThis());
+	if (Button == F_INPUT_MOUSE_0 && m_bDragging)
+	{
+		m_bDragging = false;
+
+		UpdateFromMousePosition(InputState, true);
+		GetUserInterface()->UnlockFocus(GetThis());
+	}
+
 	return true;
 }
 
@@ -106,18 +110,10 @@ bool FSlider::OnMouseRelease(const FInputState&, int /*Button*/)
 // ----------------------------------------------------------------
 bool FSlider::OnMouseMove(const FInputState& InputState)
 {
-	if (m_bScrub && InputState.IsDown(F_INPUT_MOUSE_0))
-	{
-		F_ASSERT(m_TrackRect.GetWidth() > 0);
+	if (m_bDragging)
+		UpdateFromMousePosition(InputState, false);
 
-		const ivec2 MousePosition = InputState.GetMousePosition();
-		const float32 Fraction = FClamp01(float32(MousePosition.x - m_TrackRect.GetLeft()) / float32(m_TrackRect.GetWidth()));
-
-		SetValue(Fraction, true);
-		return true;
-	}
-
-	return false;
+	return m_bDragging;
 }
 
 // ----------------------------------------------------------------
@@ -126,14 +122,43 @@ bool FSlider::OnMouseMove(const FInputState& InputState)
 // ----------------------------------------------------------------
 void FSlider::SetValue(const float32 Value, bool bInvokeEvent)
 {
-	F_ASSERT(Value >= 0.0f && Value <= 1.0f);
+	// Discard external value changes when scrubbing
+	if (m_bDragging == false)
+	{
+		F_ASSERT(Value >= 0.0f && Value <= 1.0f);
+
+		if (Value != m_Value)
+		{
+			m_Value = Value;
+			Repaint();
+
+			if (bInvokeEvent)
+				InvokeEvent(m_Event, new LEventClass(m_Value));
+		}
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	UpdateFromMousePosition
+// Description:	N/A
+// ----------------------------------------------------------------
+void FSlider::UpdateFromMousePosition(const FInputState& InputState, bool bRelease)
+{
+	F_ASSERT(m_TrackRect.GetWidth() > 0);
+
+	const ivec2 MousePosition = InputState.GetMousePosition();
+	const float32 Value = FClamp01(float32(MousePosition.x - m_TrackRect.GetLeft()) / float32(m_TrackRect.GetWidth()));
 
 	if (Value != m_Value)
 	{
 		m_Value = Value;
 		Repaint();
 
-		if (bInvokeEvent)
+		if (bRelease || m_bScrub)
 			InvokeEvent(m_Event, new LEventClass(m_Value));
+	}
+	else if (bRelease)
+	{
+		InvokeEvent(m_Event, new LEventClass(m_Value));
 	}
 }

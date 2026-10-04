@@ -40,9 +40,19 @@ public:
 	void SetValue(const float32 Value, bool bInvokeEvent);
 
 private:
-	FStringHash m_Event;
-	bool m_bScrub = true;
+	// Update slider value based on mouse position
+	void UpdateFromMousePosition(const FInputState&, bool bMouseRelease);
 
+private:
+	// Event to trigger when value is changed
+	FStringHash m_Event;
+	// Current value in interval [0,1]
+	float32 m_Value = 0.0f;
+	// If the slider should emit events when dragging
+	bool m_bScrub = true;
+	// If the slider is currently being dragged
+	bool m_bDragging = false;
+
+	// Last updated track rect
 	mutable FCanvasRect m_TrackRect;
-	mutable float32 m_Value = 0.0f;
 };

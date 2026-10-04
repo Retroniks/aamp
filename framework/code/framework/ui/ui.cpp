@@ -610,10 +610,15 @@ FSharedPtr<FWidget> FUserInterface::InstanceLayoutFile(const FString& Filename)
 // Function:	LockFocus
 // Description:	N/A
 // ----------------------------------------------------------------
-void FUserInterface::LockFocus(const FSharedPtr<FWidget>& Widget)
+bool FUserInterface::LockFocus(const FSharedPtr<FWidget>& Widget)
 {
-	if (!m_LockedFocusWidget)
+	if (m_LockedFocusWidget == nullptr)
+	{
 		m_LockedFocusWidget = Widget;
+		return true;
+	}
+
+	return false;
 }
 
 // ----------------------------------------------------------------

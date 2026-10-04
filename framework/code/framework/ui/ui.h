@@ -99,7 +99,7 @@ public:
 	FSharedPtr<FWidget> InstanceLayoutFile(const FString& Filename);
 
 	// Lock focus to the specified widget
-	void LockFocus(const FSharedPtr<FWidget>& Widget);
+	bool LockFocus(const FSharedPtr<FWidget>& Widget);
 	// Unlock locked focus
 	void UnlockFocus(const FSharedPtr<FWidget>& Widget);
 
