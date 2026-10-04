@@ -7,7 +7,7 @@ Unit:Using("../../../framework/code/framework/driver/gpu_opengl")
 Unit:Using("../../../framework/code/framework/driver/gpu_vulkan")
 Unit:Using("../../../framework/code/framework/driver/audio_sdl")
 Unit:Using("../../../framework/code/framework/driver/audio_miniaudio")
-Unit:Using("../../../framework/code/framework/driver/audio_portaudio")
+--Unit:Using("../../../framework/code/framework/driver/audio_portaudio")
 
 function Unit:Init()
 	self.executable = true
