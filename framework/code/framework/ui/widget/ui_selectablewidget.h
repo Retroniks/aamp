@@ -140,6 +140,8 @@ public:
 	// Returns the event handler
 	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
 
+	// Enable or disable multi-select
+	void SetMultiSelect(bool bEnable);
 	// Clear selection
 	void SelectNone(bool bInvokeEvent);
 	// Set selected widget

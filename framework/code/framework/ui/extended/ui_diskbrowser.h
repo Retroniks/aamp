@@ -17,6 +17,7 @@ class FJob;
 class FTextBox;
 class FComboBox;
 class FListView;
+class FSelectableWidgetGroup;
 class FThreadPool;
 
 // ----------------------------------------------------------------
@@ -37,8 +38,6 @@ public:
 
 	struct LParams
 	{
-		LParams() : m_Mode(LMode::OPEN_FILE), m_bUseVirtualFileSystem(false) { }
-
 		// Parent widget
 		FSharedPtr<FLayerLayout> m_LayerLayout;
 		// Align relative to
@@ -50,15 +49,17 @@ public:
 		// Only show these file types unless empty
 		FArray<FString> m_ListFileTypes;
 		// Mode
-		LMode m_Mode;
+		LMode m_Mode = LMode::OPEN_FILE;
 		// Use FVirtualFileSystem instead of FFileSystem
-		bool m_bUseVirtualFileSystem;
+		bool m_bUseVirtualFileSystem = false;
+		// Allow selecting multiple files
+		bool m_bMultiSelect = false;
 	};
 
 	struct LResult
 	{
-		// File or directory that was selected
-		FPath m_Path;
+		// Selected files or directory in list order. Empty unless the user accepted. One entry unless multi-select is enabled
+		FArray<FPath> m_Paths;
 	};
 
 	FDiskBrowser();
@@ -91,6 +92,10 @@ private:
 
 	// Helper function
 	bool SetDriveFromPath();
+	// Returns true if multiple files can be selected
+	bool IsMultiSelect() const;
+	// Store the selected files in m_SelectedPaths
+	void CollectSelection();
 
 	// Pressing OK
 	bool Event_OnOK(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
@@ -112,6 +117,8 @@ private:
 	FPath m_RootPath;
 	// Current path
 	FPath m_CurrentPath;
+	// Selected files when multi-select is enabled
+	FArray<FPath> m_SelectedPaths;
 	// Enumerated drives
 	FArray<FPath> m_Drives;
 	// Only show these file types unless empty
@@ -123,6 +130,8 @@ private:
 	FComboBox* m_pDriveWidget = nullptr;
 	// File list widget
 	FListView* m_pFileListWidget = nullptr;
+	// Selection group around the file list
+	FSelectableWidgetGroup* m_pSelectionGroup = nullptr;
 	// User-interface thread pool
 	FThreadPool* m_pThreadPool = nullptr;
 	// Owning User interace

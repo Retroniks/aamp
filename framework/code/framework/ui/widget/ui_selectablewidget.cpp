@@ -226,6 +226,15 @@ FArray<FSharedPtr<FWidget>> FSelectableWidgetGroup::OnDrag()
 }
 
 // ----------------------------------------------------------------
+// Function:	SetMultiSelect
+// Description:	N/A
+// ----------------------------------------------------------------
+void FSelectableWidgetGroup::SetMultiSelect(bool bEnable)
+{
+	m_SelectFlags.Set(SELECTFLAG_MULTISELECT, bEnable);
+}
+
+// ----------------------------------------------------------------
 // Function:	SelectNone
 // Description:	N/A
 // ----------------------------------------------------------------

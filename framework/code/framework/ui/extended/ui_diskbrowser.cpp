@@ -14,6 +14,7 @@
 #include <framework/ui/widget/ui_combobox.h>
 #include <framework/ui/widget/ui_listview.h>
 #include <framework/ui/widget/ui_listwidgets.h>
+#include <framework/ui/widget/ui_selectablewidget.h>
 #include <framework/ui/ui_commonevents.h>
 #include <framework/ui/ui.h>
 #include "ui_diskbrowser.h"
@@ -153,6 +154,7 @@ bool FDiskBrowser::Setup(const FPropertyMapStringKey& Properties)
 	m_pPathWidget = FSafeCast<FTextBox>(FindChildChecked("FDiskBrowser.Path"));
 	m_pDriveWidget = FSafeCast<FComboBox>(FindChildChecked("FDiskBrowser.Drive"));
 	m_pFileListWidget = FSafeCast<FListView>(FindChildChecked("FDiskBrowser.FileList"));
+	m_pSelectionGroup = FSafeCast<FSelectableWidgetGroup>(FindChildChecked("FDiskBrowser.SelectionGroup"));
 
 	// Register events
 	m_EventHandler.Register("FDiskBrowser:OnOK", FDelegateFactory::Create<&LThisClass::Event_OnOK>(this));
@@ -245,16 +247,23 @@ FDiskBrowser::LReturnCode FDiskBrowser::OpenHelper(FUserInterface* pUI, const LP
 			m_pDriveWidget->SetValues(FArray<FString>(m_Drives));
 	}
 
+	m_pSelectionGroup->SetMultiSelect(IsMultiSelect());
+
 	// Schedule initial listing
 	ScheduleListingJob();
 
 	// Open window and wait until closed
 	OpenWindow(ParamsIn.m_LayerLayout, ParamsIn.m_AlignRelative, FLayer::LAYERSIZERULE_FILL, FLayer::FLAG_ANIMATE | FLayer::FLAG_DIM_BACKGROUND, true);
 
-	// Return selected path
-	rParamsOut.m_Path = m_CurrentPath;
+	const LReturnCode ReturnCode = GetReturnCode();
 
-	return GetReturnCode();
+	// Return selected paths. In multi-select mode they were collected before closing
+	if (ReturnCode == RETURNCODE_OK && !IsMultiSelect())
+		m_SelectedPaths = { m_CurrentPath };
+
+	rParamsOut.m_Paths = m_SelectedPaths;
+
+	return ReturnCode;
 }
 
 // ----------------------------------------------------------------
@@ -333,6 +342,7 @@ void FDiskBrowser::ScheduleListingJob()
 
 	// Update widgets
 	m_pUserInterface->LockMutex();
+	m_pSelectionGroup->SelectNone(false);
 	m_pFileListWidget->ClearList();
 
 	// Add ".."
@@ -427,12 +437,50 @@ bool FDiskBrowser::SetDriveFromPath()
 }
 
 // ----------------------------------------------------------------
+// Function:	IsMultiSelect
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FDiskBrowser::IsMultiSelect() const
+{
+	return m_ParamsIn.m_bMultiSelect && m_ParamsIn.m_Mode == LMode::OPEN_FILE;
+}
+
+// ----------------------------------------------------------------
+// Function:	CollectSelection
+// Description:	Must be called before closing the window
+// ----------------------------------------------------------------
+void FDiskBrowser::CollectSelection()
+{
+	m_SelectedPaths.Clear();
+
+	// Walk the list to get the files in list order
+	for (int i = 0; i < m_pFileListWidget->GetNumListItems(); i++)
+	{
+		const FSharedPtr<FFileListWidget> Item = m_pFileListWidget->GetListItem(i);
+		if (!Item->IsSelected() || Item->GetIcon() != FileIcon)
+			continue;
+
+		FPath Path = m_CurrentPath;
+		Path.StripFilename();
+		Path += FPath::ConstructFilename(Item->GetText());
+		m_SelectedPaths.PushBack(Path);
+	}
+
+	// Nothing selected in the list, so use the typed filename
+	if (m_SelectedPaths.IsEmpty() && m_CurrentPath.IsFilePath())
+		m_SelectedPaths.PushBack(m_CurrentPath);
+}
+
+// ----------------------------------------------------------------
 // Function:	Event_OnOK
 // Description:	N/A
 // ----------------------------------------------------------------
 bool FDiskBrowser::Event_OnOK(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
 //	m_CurrentPath = m_pPathWidget->GetText();
+
+	if (IsMultiSelect())
+		CollectSelection();
 
 	if (m_ParamsIn.m_Mode == LMode::OPEN_DIRECTORY && m_CurrentPath.IsFilePath())
 	{
@@ -509,6 +557,9 @@ bool FDiskBrowser::Event_OnDoubleClick(FUserInterface*, const FSharedPtr<FWidget
 		}
 		else if (m_ParamsIn.m_Mode == LMode::OPEN_FILE)
 		{
+			if (IsMultiSelect())
+				CollectSelection();
+
 			CloseWindow(RETURNCODE_OK);
 		}
 	}
