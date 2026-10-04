@@ -85,7 +85,7 @@ void APlaylist::Clear()
 
 // ----------------------------------------------------------------
 // Function:	Load
-// Description:	Make the paths absolute and expand zip archives, then reapply the filter
+// Description:	Make the paths absolute and expand zip archives, skip unsupported formats, then reapply the filter
 // ----------------------------------------------------------------
 void APlaylist::Load(const FArray<FPath>& Songs)
 {
@@ -106,7 +106,7 @@ void APlaylist::Load(const FArray<FPath>& Songs)
 			Path.Normalize();
 		}
 
-		if (Path.GetFileExtension() == "zip")
+		if (Path.GetFileExtension().CompareCaseInsensitive("zip") == 0)
 		{
 			FArchiveReader ArchiveReader;
 			if (ArchiveReader.Open(Path))
@@ -114,7 +114,7 @@ void APlaylist::Load(const FArray<FPath>& Songs)
 				const int nFiles = ArchiveReader.GetNumFiles();
 				for (int i = 0; i < nFiles; i++)
 				{
-					FPath Filename = ArchiveReader.GetFilename(i);
+					const FPath Filename = ArchiveReader.GetFilename(i);
 
 					if (IsSupportedFormat(Filename, false))
 					{
@@ -124,7 +124,7 @@ void APlaylist::Load(const FArray<FPath>& Songs)
 				}
 			}
 		}
-		else
+		else if (IsSupportedFormat(Path, false))
 		{
 			m_Order.PushBack(m_Order.GetNum());
 			m_Songs.PushBack(Path);

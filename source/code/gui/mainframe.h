@@ -73,7 +73,8 @@ private:
 	void SetItemStarred(const FSharedPtr<APlaylistSongWidget>&, bool bStarred);
 	FSharedPtr<APlaylistSongWidget> GetPlayingListItem();
 
-	void OpenPath(const FPath& Path);
+	void OpenDirectory(const FPath& Path);
+	void OpenFiles(const FArray<FPath>& Paths);
 	void Play(bool bScrollTo);
 	void Stop();
 	void Pause();

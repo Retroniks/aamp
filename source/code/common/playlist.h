@@ -45,7 +45,7 @@ public:
 
 	// Remove all songs
 	void Clear();
-	// Add the songs, expanding zip archives to the supported files inside them
+	// Add the supported songs, expanding zip archives to the supported files inside them
 	void Load(const FArray<FPath>& Songs);
 	// Add the songs of a m3u playlist
 	void LoadM3U(const FString& Filename);

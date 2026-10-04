@@ -687,36 +687,68 @@ FSharedPtr<APlaylistSongWidget> AMainFrame::GetPlayingListItem()
 }
 
 // ----------------------------------------------------------------
-// Function:	OpenPath
+// Function:	OpenDirectory
 // Description:	N/A
 // ----------------------------------------------------------------
-void AMainFrame::OpenPath(const FPath& Path)
+void AMainFrame::OpenDirectory(const FPath& Path)
 {
 	F_CRITICAL_SECTION_SCOPE(m_OpenMutex);
 
-	if (Path.IsDirectoryPath())
-	{
-		OpenPopup(FStringFormat("Scanning %s", Path.GetPtr()));
-		ClearFilter();
+	OpenPopup(FStringFormat("Scanning %s", Path.GetPtr()));
+	ClearFilter();
 
-		m_DefaultOpenPath = Path;
+	m_DefaultOpenPath = Path;
 
-		FPath Pattern = Path;
-		Pattern.SetFilename("*.*");
-		m_Playlist.LoadPattern(Pattern, true);
-	}
+	FPath Pattern = Path;
+	Pattern.SetFilename("*.*");
+	m_Playlist.LoadPattern(Pattern, true);
+
+	RefreshPlaylistWidget();
+	ClosePopup();
+}
+
+// ----------------------------------------------------------------
+// Function:	OpenFiles
+// Description:	N/A
+// ----------------------------------------------------------------
+void AMainFrame::OpenFiles(const FArray<FPath>& Paths)
+{
+	if (Paths.IsEmpty())
+		return;
+
+	F_CRITICAL_SECTION_SCOPE(m_OpenMutex);
+
+	if (Paths.GetNum() == 1)
+		OpenPopup(FStringFormat("Opening %s", Paths[0].GetPtr()));
 	else
+		OpenPopup(FStringFormat("Opening %d files", Paths.GetNum()));
+
+	ClearFilter();
+
+	m_DefaultOpenPath = Paths[0].GetDirectories();
+
+	// Load files in one batch but flush before each m3u to keep the order
+	FArray<FPath> Songs;
+	for (int i = 0; i < Paths.GetNum(); i++)
 	{
-		OpenPopup(FStringFormat("Opening %s", Path.GetPtr()));
-		ClearFilter();
+		if (Paths[i].GetFileExtension().CompareCaseInsensitive("m3u") == 0)
+		{
+			if (Songs.IsNonEmpty())
+			{
+				m_Playlist.Load(Songs);
+				Songs.Clear();
+			}
 
-		m_DefaultOpenPath = Path.GetDirectories();
-
-		if (Path.GetFileExtension().CompareCaseInsensitive("m3u") == 0)
-			m_Playlist.LoadM3U(Path);
+			m_Playlist.LoadM3U(Paths[i]);
+		}
 		else
-			m_Playlist.LoadPattern(Path, false);
+		{
+			Songs.PushBack(Paths[i]);
+		}
 	}
+
+	if (Songs.IsNonEmpty())
+		m_Playlist.Load(Songs);
 
 	RefreshPlaylistWidget();
 	ClosePopup();
@@ -898,8 +930,9 @@ bool AMainFrame::Event_Playlist_Open(FUserInterface* pUI, const FSharedPtr<FWidg
 	FDiskBrowser::LResult Result;
 
 	Parameters.m_Mode = FDiskBrowser::LMode::OPEN_FILE;
-	Parameters.m_LayerLayout = FindChild("MainFrame.LayerLayout");
+	Parameters.m_bMultiSelect = true;
 	Parameters.m_InitialPath = m_DefaultOpenPath;
+	Parameters.m_LayerLayout = FindChild("MainFrame.LayerLayout");
 	Parameters.m_ListFileTypes.PushBack("m3u");
 	Parameters.m_ListFileTypes.PushBack("zip");
 
@@ -907,9 +940,9 @@ bool AMainFrame::Event_Playlist_Open(FUserInterface* pUI, const FSharedPtr<FWidg
 		Parameters.m_ListFileTypes.PushBack(AAMP_SUPPORTED_FILE_TYPES[i]);
 
 	// Open dialog
-	if (FDiskBrowser::Open(pUI, Parameters, Result) == FDiskBrowser::RETURNCODE_OK && Result.m_Path.IsFilePath())
+	if (FDiskBrowser::Open(pUI, Parameters, Result) == FDiskBrowser::RETURNCODE_OK && Result.m_Paths.IsNonEmpty())
 	{
-		OpenPath(Result.m_Path);
+		OpenFiles(Result.m_Paths);
 		return true;
 	}
 
@@ -930,9 +963,9 @@ bool AMainFrame::Event_Playlist_OpenDirectory(FUserInterface* pUI, const FShared
 	Parameters.m_InitialPath = m_DefaultOpenPath;
 
 	// Open dialog
-	if (FDiskBrowser::Open(pUI, Parameters, Result) == FDiskBrowser::RETURNCODE_OK && Result.m_Path.IsDirectoryPath())
+	if (FDiskBrowser::Open(pUI, Parameters, Result) == FDiskBrowser::RETURNCODE_OK && Result.m_Paths[0].IsDirectoryPath())
 	{
-		OpenPath(Result.m_Path);
+		OpenDirectory(Result.m_Paths[0]);
 		return true;
 	}
 
@@ -982,16 +1015,17 @@ bool AMainFrame::Event_Playlist_SaveAs(FUserInterface* pUI, const FSharedPtr<FWi
 	// Open dialog
 	if (FDiskBrowser::Open(pUI, Parameters, Result) == FDiskBrowser::RETURNCODE_OK)
 	{
-		if (!Result.m_Path.IsFilePath())
+		FPath Path = Result.m_Paths[0];
+		if (!Path.IsFilePath())
 		{
-			ShowMessage(pCaption, FStringFormat("%s is not a valid filename", Result.m_Path.GetPtr()));
+			ShowMessage(pCaption, FStringFormat("%s is not a valid filename", Path.GetPtr()));
 			return true;
 		}
 
-		Result.m_Path.SetFileExtension("m3u");
-		if (!m_Playlist.SaveM3U(Result.m_Path, false))
+		Path.SetFileExtension("m3u");
+		if (!m_Playlist.SaveM3U(Path, false))
 		{
-			ShowMessage(pCaption, FStringFormat("Failed writing playlist to %s", Result.m_Path.GetPtr()));
+			ShowMessage(pCaption, FStringFormat("Failed writing playlist to %s", Path.GetPtr()));
 			return true;
 		}
 	}
@@ -1024,16 +1058,17 @@ bool AMainFrame::Event_Playlist_SaveFilteredAs(FUserInterface* pUI, const FShare
 	// Open dialog
 	if (FDiskBrowser::Open(pUI, Parameters, Result) == FDiskBrowser::RETURNCODE_OK)
 	{
-		if (!Result.m_Path.IsFilePath())
+		FPath Path = Result.m_Paths[0];
+		if (!Path.IsFilePath())
 		{
-			ShowMessage(pCaption, FStringFormat("%s is not a valid filename", Result.m_Path.GetPtr()));
+			ShowMessage(pCaption, FStringFormat("%s is not a valid filename", Path.GetPtr()));
 			return true;
 		}
 
-		Result.m_Path.SetFileExtension("m3u");
-		if (!m_Playlist.SaveM3U(Result.m_Path, true))
+		Path.SetFileExtension("m3u");
+		if (!m_Playlist.SaveM3U(Path, true))
 		{
-			ShowMessage(pCaption, FStringFormat("Failed writing playlist to %s", Result.m_Path.GetPtr()));
+			ShowMessage(pCaption, FStringFormat("Failed writing playlist to %s", Path.GetPtr()));
 			return true;
 		}
 	}
@@ -1066,22 +1101,23 @@ bool AMainFrame::Event_Playlist_WriteZip(FUserInterface* pUI, const FSharedPtr<F
 	// Open dialog
 	if (FDiskBrowser::Open(pUI, Parameters, Result) == FDiskBrowser::RETURNCODE_OK)
 	{
-		if (!Result.m_Path.IsFilePath())
+		FPath Path = Result.m_Paths[0];
+		if (!Path.IsFilePath())
 		{
-			ShowMessage(pCaption, FStringFormat("%s is not a valid filename", Result.m_Path.GetPtr()));
+			ShowMessage(pCaption, FStringFormat("%s is not a valid filename", Path.GetPtr()));
 			return true;
 		}
 
-		Result.m_Path.SetFileExtension("zip");
+		Path.SetFileExtension("zip");
 
 		FArchiveWriter ArchiveWriter;
-		if (!ArchiveWriter.Open(Result.m_Path))
+		if (!ArchiveWriter.Open(Path))
 		{
-			ShowMessage(pCaption, FStringFormat("Failed writing zip to %s", Result.m_Path.GetPtr()));
+			ShowMessage(pCaption, FStringFormat("Failed writing zip to %s", Path.GetPtr()));
 			return true;
 		}
 
-		OpenPopup(FStringFormat("Writing %s", Result.m_Path.GetPtr()));
+		OpenPopup(FStringFormat("Writing %s", Path.GetPtr()));
 
 		FMemoryWriter MemoryWriter;
 		ASongReaderUtil SongReaderUtil;
@@ -1106,7 +1142,7 @@ bool AMainFrame::Event_Playlist_WriteZip(FUserInterface* pUI, const FSharedPtr<F
 		ArchiveWriter.Close();
 
 		ClosePopup();
-		ShowMessage(pCaption, FStringFormat("%s\n%i files added\n%i files failed", Result.m_Path.GetPtr(), nAdded, nFailed));
+		ShowMessage(pCaption, FStringFormat("%s\n%i files added\n%i files failed", Path.GetPtr(), nAdded, nFailed));
 	}
 
 	return true;
@@ -1336,7 +1372,13 @@ bool AMainFrame::Event_OnGpuDriverChanged(FUserInterface*, const FSharedPtr<FWid
 // ----------------------------------------------------------------
 bool AMainFrame::Event_DropFile(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
-	OpenPath(FSafeCast<FWidgetEvent_Parameter<FPath>>(Event)->GetParameter());
+	const FPath& Path = FSafeCast<FWidgetEvent_Parameter<FPath>>(Event)->GetParameter();
+
+	if (Path.IsDirectoryPath())
+		OpenDirectory(Path);
+	else
+		OpenFiles({ Path });
+
 	return true;
 }
 
