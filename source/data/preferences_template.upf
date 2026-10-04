@@ -147,39 +147,6 @@ sequential:
 	"Key": "Mono",
 	"Value": bool "false"
 },
-// IT
-sequential:
-{
-	"Key": "IT (Impulse Tracker)"
-},
-sequential:
-{
-	"Key": "IT_Interpolation",
-	"DisplayName": "Interpolation",
-	"Value": bool "true"
-},
-// XM
-sequential:
-{
-	"Key": "XM (FastTracker II)"
-},
-sequential:
-{
-	"Key": "XM_Interpolation",
-	"DisplayName": "Interpolation",
-        "Value": bool "true"
-},
-// S3M
-sequential:
-{
-	"Key": "S3M (ScreamTracker 3)"
-},
-sequential:
-{
-	"Key": "S3M_Interpolation",
-	"DisplayName": "Interpolation",
-        "Value": bool "true"
-},
 // MOD
 sequential:
 {
@@ -218,6 +185,39 @@ sequential:
 	"Key": "MOD_Interpolation",
 	"DisplayName": "Interpolation",
 	"Value": bool "true"
+},
+// S3M
+sequential:
+{
+	"Key": "S3M (ScreamTracker 3)"
+},
+sequential:
+{
+	"Key": "S3M_Interpolation",
+	"DisplayName": "Interpolation",
+        "Value": bool "true"
+},
+// IT
+sequential:
+{
+	"Key": "IT (Impulse Tracker)"
+},
+sequential:
+{
+	"Key": "IT_Interpolation",
+	"DisplayName": "Interpolation",
+	"Value": bool "true"
+},
+// XM
+sequential:
+{
+	"Key": "XM (FastTracker II)"
+},
+sequential:
+{
+	"Key": "XM_Interpolation",
+	"DisplayName": "Interpolation",
+        "Value": bool "true"
 },
 // Decoding
 sequential:
