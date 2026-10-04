@@ -5,7 +5,7 @@ import subprocess
 import sys
 import zipfile
 
-RootPath = os.path.dirname(os.path.abspath(__file__))
+RootPath = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DataPath = os.path.join(RootPath, "source", "data")
 ShaderSourcePath = os.path.join(RootPath, "source", "code", "shaders")
 ShaderBinaryPath = os.path.join(DataPath, "shader")
@@ -18,7 +18,7 @@ DatName = "aamp.dat"
 
 def GetBamCommand():
 	if IsWindows:
-		return [os.path.join("framework", "tools", "bam.exe")]
+		return [os.path.join(RootPath, "framework", "tools", "bam.exe")]
 	return ["bam"]
 
 def GetBamFlags():
@@ -86,8 +86,8 @@ def ResolveTarget(Arguments):
 
 def BuildShaders(Target):
 	# The shader compiler is a separate bam unit so it is not copied to the package
-	Run(GetBamCommand() + ["config=release", "target=" + Target, "unit=shadercompiler"] + GetBamFlags())
-	Compiler = os.path.join(RootPath, ".bam", "release", Target, "exe", "shadercompiler" + ExeSuffix)
+	Run(GetBamCommand() + ["config=optimized", "target=" + Target, "unit=shadercompiler"] + GetBamFlags())
+	Compiler = os.path.join(RootPath, ".bam", "optimized", Target, "exe", "shadercompiler" + ExeSuffix)
 	if not os.path.isfile(Compiler):
 		sys.exit("error: bam did not produce '%s'" % Compiler)
 	Run([Compiler, "-q", "-f=" + ShaderFormats, "-o=" + os.path.relpath(ShaderBinaryPath, RootPath), os.path.relpath(ShaderSourcePath, RootPath)])
