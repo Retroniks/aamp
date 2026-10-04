@@ -250,13 +250,11 @@ bool FDockLayout::OnMouseClick(const FInputState& InputState, int /*Button*/)
 			if (m_Children[i].m_Dock == DOCK_FILL)
 				continue;
 
-			if (m_Children[i].m_DragHandleRect.Overlaps(MousePosition))
+			if (m_Children[i].m_DragHandleRect.Overlaps(MousePosition) && GetUserInterface()->LockFocus(GetThis()))
 			{
 				m_bDockDragArmed = true;
 				m_iDockDragSource = i;
 				m_DockDragStartPos = MousePosition;
-
-				GetUserInterface()->LockFocus(GetThis());
 
 				return true;
 			}

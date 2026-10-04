@@ -142,9 +142,7 @@ bool FTextBox::OnMouseClick(const FInputState& InputState, int Button)
 			m_SelectionStart = NewCaretPosition;
 
 		m_CaretPosition = NewCaretPosition;
-		m_bMouseSelecting = true;
-
-		pUI->LockFocus(GetThis());
+		m_bMouseSelecting = pUI->LockFocus(GetThis());
 	}
 
 	m_CaretBlinkStart = FPlatform::GetMonotonicTime();

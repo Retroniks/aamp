@@ -263,17 +263,21 @@ void FColorPickerHSVComponent::Paint(const FStyleSheet*, FCanvas* pCanvas, const
 // ----------------------------------------------------------------
 bool FColorPickerHSVComponent::OnMouseClick(const FInputState& InputState, int /*Button*/)
 {
-	const FArrangedWidget& ArrangedWidget = GetArranged();
-	const FCanvasRect& Rect = ArrangedWidget.GetRect();
-	const ivec2 MousePosition = InputState.GetMousePosition();
+	if (GetUserInterface()->LockFocus(GetThis()))
+	{
+		const FArrangedWidget& ArrangedWidget = GetArranged();
+		const FCanvasRect& Rect = ArrangedWidget.GetRect();
+		const ivec2 MousePosition = InputState.GetMousePosition();
 
-	m_bPicking = true;
-	m_HSVCoordinate = vec2(ArrangedWidget.GetLocalPosition(MousePosition)) / vec2(Rect.GetDimensions());
+		m_bPicking = true;
+		m_HSVCoordinate = vec2(ArrangedWidget.GetLocalPosition(MousePosition)) / vec2(Rect.GetDimensions());
 
-	GetUserInterface()->LockFocus(GetThis());
-	InvokeEvent(m_Event, new FWidgetEvent);
+		InvokeEvent(m_Event, new FWidgetEvent);
 
-	return true;
+		return true;
+	}
+
+	return false;
 }
 
 // ----------------------------------------------------------------
@@ -282,9 +286,11 @@ bool FColorPickerHSVComponent::OnMouseClick(const FInputState& InputState, int /
 // ----------------------------------------------------------------
 bool FColorPickerHSVComponent::OnMouseRelease(const FInputState&, int /*Button*/)
 {
-	m_bPicking = false;
-
-	GetUserInterface()->UnlockFocus(GetThis());
+	if (m_bPicking)
+	{
+		m_bPicking = false;
+		GetUserInterface()->UnlockFocus(GetThis());
+	}
 
 	return true;
 }

@@ -627,7 +627,7 @@ bool FUserInterface::LockFocus(const FSharedPtr<FWidget>& Widget)
 // ----------------------------------------------------------------
 void FUserInterface::UnlockFocus(const FSharedPtr<FWidget>& Widget)
 {
-	if (Widget == m_LockedFocusWidget)
+	if (F_VERIFY(Widget == m_LockedFocusWidget))
 		m_LockedFocusWidget.Reset();
 }
 

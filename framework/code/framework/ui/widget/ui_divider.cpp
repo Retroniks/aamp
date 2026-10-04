@@ -84,13 +84,17 @@ bool FDivider::OnMouseClick(const FInputState& InputState, int Button)
 	if (Button != F_INPUT_MOUSE_0 || !m_bInteractive)
 		return false;
 
-	m_bDragging = true;
-	m_DragCoordinate = GetAxisCoordinate(InputState.GetMousePosition());
+	if (GetUserInterface()->LockFocus(GetThis()))
+	{
+		m_bDragging = true;
+		m_DragCoordinate = GetAxisCoordinate(InputState.GetMousePosition());
 
-	Repaint();
-	GetUserInterface()->LockFocus(GetThis());
+		Repaint();
 
-	return true;
+		return true;
+	}
+
+	return false;
 }
 
 // ----------------------------------------------------------------

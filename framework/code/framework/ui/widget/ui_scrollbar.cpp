@@ -133,12 +133,13 @@ bool FScrollBar::OnMouseClick(const FInputState& InputState, int Button)
 		if (ThumbRect.Overlaps(MousePosition))
 		{
 			// Clicking inside thumb
-			m_bDraggingThumb = true;
-			m_ThumbClickOffset = MousePosition[ScrollDirection] - ThumbRect.GetTopLeftPosition()[ScrollDirection];
+			if (GetUserInterface()->LockFocus(GetThis()))
+			{
+				m_bDraggingThumb = true;
+				m_ThumbClickOffset = MousePosition[ScrollDirection] - ThumbRect.GetTopLeftPosition()[ScrollDirection];
 
-			StopScrolling();
-
-			GetUserInterface()->LockFocus(GetThis());
+				StopScrolling();
+			}
 		}
 		else if (MousePosition[ScrollDirection] < ThumbRect.GetTopLeftPosition()[ScrollDirection])
 		{
@@ -161,7 +162,7 @@ bool FScrollBar::OnMouseClick(const FInputState& InputState, int Button)
 // ----------------------------------------------------------------
 bool FScrollBar::OnMouseRelease(const FInputState&, int Button)
 {
-	if (Button == F_INPUT_MOUSE_0)
+	if (Button == F_INPUT_MOUSE_0 && m_bDraggingThumb)
 	{
 		m_bDraggingThumb = false;
 		GetUserInterface()->UnlockFocus(GetThis());
