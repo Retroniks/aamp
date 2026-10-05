@@ -8,6 +8,7 @@
 #include <framework/base/base.h>
 #include <framework/graphics/gpu/gpu_buffer.h>
 #include <framework/graphics/gpu/gpu_texture.h>
+#include "gpu_sdl_config.h"
 #include "gpu_sdl_transfer.h"
 #include "gpu_sdl_buffer.h"
 #include "gpu_sdl_texture.h"
@@ -24,7 +25,13 @@ FGpuTransferManager_SDL::~FGpuTransferManager_SDL()
 	F_ASSERT(m_pInitialCommandBuffer == nullptr && m_pInitialCopyPass == nullptr);
 
 	for (const LQueuedBufferUpload& Upload : m_QueuedBufferUploads)
-		SDL_ReleaseGPUTransferBuffer(m_pSDLDevice, Upload.m_pTransferBuffer);
+	{
+		if (Upload.m_bOwnsTransferBuffer)
+			SDL_ReleaseGPUTransferBuffer(m_pSDLDevice, Upload.m_pTransferBuffer);
+	}
+
+	if (m_pStagingBuffer != nullptr)
+		SDL_ReleaseGPUTransferBuffer(m_pSDLDevice, m_pStagingBuffer);
 
 	m_QueuedBufferUploads.Clear();
 	m_PendingTextureUploads.Clear();
@@ -41,6 +48,33 @@ void FGpuTransferManager_SDL::UploadBufferData(FGpuBuffer* pDest, const void* pD
 	size_t ResolvedOffset = Offset;
 	FGpuBuffer_SDL* pBufferSDL = FGpuBuffer_SDL::Get(pDest, ResolvedOffset);
 
+	LQueuedBufferUpload Upload{};
+	Upload.m_pDest = pBufferSDL->GetSDLBuffer();
+	Upload.m_Offset = uint32(ResolvedOffset);
+	Upload.m_Size = uint32(Size);
+	Upload.m_bCycle = bCycleGpuBuffer;
+
+	if (Size <= F_SDL_STAGING_BUFFER_MAX_SIZE)
+	{
+		F_CRITICAL_SECTION_SCOPE(m_Mutex);
+		const uint32 AlignedSize = FAlignUp(uint32(Size), 16);
+		m_StagingRequired += AlignedSize;
+		if (m_StagingUsed + AlignedSize <= m_StagingCapacity)
+		{
+			// The first write after a flush cycles away from the backing that earlier copies read, later writes append to it
+			uint8* pMapped = static_cast<uint8*>(SDL_MapGPUTransferBuffer(m_pSDLDevice, m_pStagingBuffer, m_StagingUsed == 0));
+			FMemory::Copy(pMapped + m_StagingUsed, pData, Size);
+			SDL_UnmapGPUTransferBuffer(m_pSDLDevice, m_pStagingBuffer);
+
+			Upload.m_pTransferBuffer = m_pStagingBuffer;
+			Upload.m_SourceOffset = m_StagingUsed;
+			m_StagingUsed += AlignedSize;
+			m_QueuedBufferUploads.PushBack(Upload);
+			return;
+		}
+	}
+
+	// Stage in a dedicated transfer buffer when the upload is too large or the shared one is full
 	SDL_GPUTransferBufferCreateInfo TransferBufferInfo{};
 	TransferBufferInfo.size = uint32(Size);
 	TransferBufferInfo.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
@@ -51,8 +85,11 @@ void FGpuTransferManager_SDL::UploadBufferData(FGpuBuffer* pDest, const void* pD
 	FMemory::Copy(pMapped, pData, Size);
 	SDL_UnmapGPUTransferBuffer(m_pSDLDevice, pTransfer);
 
+	Upload.m_pTransferBuffer = pTransfer;
+	Upload.m_bOwnsTransferBuffer = true;
+
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
-	m_QueuedBufferUploads.PushBack({ pTransfer, pBufferSDL->GetSDLBuffer(), uint32(ResolvedOffset), uint32(Size), bCycleGpuBuffer });
+	m_QueuedBufferUploads.PushBack(Upload);
 }
 
 // ----------------------------------------------------------------
@@ -119,10 +156,11 @@ void FGpuTransferManager_SDL::QueueInitialBuffer(FGpuBuffer* pBuffer)
 	SDL_GPUCopyPass* pCopyPass = GetInitialCopyPass();
 	for (const LQueuedBufferUpload& Upload : Uploads)
 	{
-		SDL_GPUTransferBufferLocation Src{ Upload.m_pTransferBuffer, 0 };
+		SDL_GPUTransferBufferLocation Src{ Upload.m_pTransferBuffer, Upload.m_SourceOffset };
 		SDL_GPUBufferRegion Dst{ Upload.m_pDest, Upload.m_Offset, Upload.m_Size };
 		SDL_UploadToGPUBuffer(pCopyPass, &Src, &Dst, Upload.m_bCycle);
-		SDL_ReleaseGPUTransferBuffer(m_pSDLDevice, Upload.m_pTransferBuffer);
+		if (Upload.m_bOwnsTransferBuffer)
+			SDL_ReleaseGPUTransferBuffer(m_pSDLDevice, Upload.m_pTransferBuffer);
 	}
 
 	m_InitialResources.PushBack(pBufferSDL);
@@ -230,15 +268,36 @@ void FGpuTransferManager_SDL::FlushQueuedUploads(SDL_GPUCommandBuffer* pSDLComma
 
 		for (const LQueuedBufferUpload& Upload : m_QueuedBufferUploads)
 		{
-			SDL_GPUTransferBufferLocation Src{ Upload.m_pTransferBuffer, 0 };
+			SDL_GPUTransferBufferLocation Src{ Upload.m_pTransferBuffer, Upload.m_SourceOffset };
 			SDL_GPUBufferRegion Dst{ Upload.m_pDest, Upload.m_Offset, Upload.m_Size };
 			SDL_UploadToGPUBuffer(pCopyPass, &Src, &Dst, Upload.m_bCycle);
-			SDL_ReleaseGPUTransferBuffer(m_pSDLDevice, Upload.m_pTransferBuffer);
+			if (Upload.m_bOwnsTransferBuffer)
+				SDL_ReleaseGPUTransferBuffer(m_pSDLDevice, Upload.m_pTransferBuffer);
 		}
 
 		SDL_EndGPUCopyPass(pCopyPass);
 		m_QueuedBufferUploads.Clear();
 	}
+
+	// Grow the shared transfer buffer when this frame's uploads did not fit, SDL destroys the old one once its copies finish
+	if (m_StagingRequired > m_StagingCapacity && m_StagingCapacity < F_SDL_STAGING_BUFFER_MAX_SIZE)
+	{
+		if (m_pStagingBuffer != nullptr)
+			SDL_ReleaseGPUTransferBuffer(m_pSDLDevice, m_pStagingBuffer);
+
+		const uint32 Capacity = FMin(FMath::CeilPowerOfTwo(FMax(m_StagingRequired, F_SDL_STAGING_BUFFER_MIN_SIZE)), F_SDL_STAGING_BUFFER_MAX_SIZE);
+
+		SDL_GPUTransferBufferCreateInfo TransferBufferInfo{};
+		TransferBufferInfo.size = Capacity;
+		TransferBufferInfo.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD;
+
+		m_pStagingBuffer = SDL_CreateGPUTransferBuffer(m_pSDLDevice, &TransferBufferInfo);
+		m_StagingCapacity = m_pStagingBuffer != nullptr ? Capacity : 0;
+	}
+
+	// The next write cycles the shared transfer buffer away from the copies recorded above
+	m_StagingUsed = 0;
+	m_StagingRequired = 0;
 
 	if (m_PendingTextureUploads.IsNonEmpty())
 	{

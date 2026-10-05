@@ -31,10 +31,12 @@ class FGpuTransferManager_SDL : public FGpuTransferManager
 	struct LQueuedBufferUpload
 	{
 		SDL_GPUTransferBuffer* m_pTransferBuffer;
+		uint32 m_SourceOffset;
 		SDL_GPUBuffer* m_pDest;
 		uint32 m_Offset;
 		uint32 m_Size;
 		bool m_bCycle;
+		bool m_bOwnsTransferBuffer; // False when staged in the shared transfer buffer
 	};
 
 public:
@@ -78,4 +80,8 @@ private:
 	SDL_GPUDevice* m_pSDLDevice;
 	SDL_GPUCommandBuffer* m_pInitialCommandBuffer = nullptr;
 	SDL_GPUCopyPass* m_pInitialCopyPass = nullptr;
+	SDL_GPUTransferBuffer* m_pStagingBuffer = nullptr;
+	uint32 m_StagingCapacity = 0;
+	uint32 m_StagingUsed = 0;
+	uint32 m_StagingRequired = 0; // Aligned bytes shared staging was asked for since the last flush
 };
