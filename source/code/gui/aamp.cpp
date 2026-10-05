@@ -31,6 +31,9 @@
 #if F_WITH_AUDIODRV_PORTAUDIO
 	F_CLASS_LINK(FAudioDriver_PortAudio);
 #endif
+#if F_WITH_GPUDRV_STUB
+	F_CLASS_LINK(FGpuContext_Stub);
+#endif
 #if F_WITH_GPUDRV_SDL
 	F_CLASS_LINK(FGpuContext_SDL);
 #endif
@@ -492,24 +495,36 @@ void AModulePlayerGuiApp::MountFileSystem()
 bool AModulePlayerGuiApp::CreateMainWindow()
 {
 	const FCommandLine& CommandLine = GetCommandLine();
-
 	const ivec2 WindowSize = m_Preferences.ReturnPropertyValue<ivec2>("WINDOWSIZE", ivec2(900, 400));
 	const ivec2 WindowPosition = m_Preferences.ReturnPropertyValue<ivec2>("WINDOWPOSITION", ivec2(-1, -1));
-	int iGpuDriver = FClamp(m_Preferences.ReturnPropertyValue<int>("GPUDRIVER", 0), 0, int(F_ARRAY_LENGTH(g_aGpuDrivers) - 1));
-	FString GpuDriverName = g_aGpuDrivers[iGpuDriver].GetPtr();
 
-	// An override selects the driver for this run only, leaving the stored preference alone
+	int iGpuDriver = m_Preferences.ReturnPropertyValue<int>("GPUDRIVER", 0);
+	FString GpuDriverName;
 	FString GpuDriverOverride;
-	const bool bGpuDriverOverridden = CommandLine.GetSwitch(AAMP_SWITCH_GPU_DRIVER, &GpuDriverOverride) && GpuDriverOverride.IsNonEmpty();
+
+	const bool bGpuDriverOverridden = CommandLine.GetSwitch(AAMP_SWITCH_GPU_DRIVER, &GpuDriverOverride);
 	if (bGpuDriverOverridden)
 	{
-		FLog::Info("[GPU] Driver overridden to '%s'", GpuDriverOverride.GetPtr());
+		FLog::Info("Driver overridden to '%s'", GpuDriverOverride.GetPtr());
 		GpuDriverName = GpuDriverOverride;
+	}
+	else
+	{
+		// Fallback to OpenGL3Drv if invalid index is stored in the preferences, an explicit override is left to fail
+		if (iGpuDriver < 0 || iGpuDriver >= F_ARRAY_LENGTH(g_aGpuDrivers))
+		{
+			iGpuDriver = 0;
+			m_Preferences.SetPropertyValue("GPUDRIVER", iGpuDriver);
+			FLog::Warning("Invalid GPU driver selected, reverting to default");
+		}
+
+		GpuDriverName = g_aGpuDrivers[iGpuDriver];
 	}
 
 	FGpuContextDesc GpuContextDesc;
 	GpuContextDesc.m_ApplicationName = "aamp";
 	GpuContextDesc.m_SwapInterval = FGpuSwapInterval::VSYNC;
+	GpuContextDesc.m_nExpectedDrawsPerFrame = 256;
 	GpuContextDesc.m_bFavorDiscreteGPU = false;
 #ifdef F_DEBUG
 	GpuContextDesc.m_bValidation = true;
@@ -530,13 +545,13 @@ bool AModulePlayerGuiApp::CreateMainWindow()
 	if (TryCreateMainWindow(GpuDriverName, WindowDesc, GpuContextDesc))
 		return true;
 
-	// Fallback to OpenGL3Drv if the preferred driver failed to initialize, an explicit override is left to fail
+	// Fallback to OpenGL3Drv if the preferred driver failed to initialize
 	if (bGpuDriverOverridden || iGpuDriver == 0)
 		return false;
 
-	FLog::Warning("[GPU] Failed to initialize %s, falling back to OpenGL3Drv", GpuDriverName.GetPtr());
 	iGpuDriver = 0;
 	m_Preferences.SetPropertyValue("GPUDRIVER", iGpuDriver);
+	FLog::Warning("Failed to initialize %s, falling back to OpenGL3Drv", GpuDriverName.GetPtr());
 
 	return TryCreateMainWindow(g_aGpuDrivers[iGpuDriver].GetPtr(), WindowDesc, GpuContextDesc);
 }
