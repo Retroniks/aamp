@@ -13,6 +13,7 @@
 #include <framework/base/container/queue.h>
 #include <framework/base/container/treemap.h>
 #include <framework/base/time/time.h>
+#include <framework/base/types/uniqueptr.h>
 #include "gpu_buffer.h"
 #include "gpu_texture.h"
 
