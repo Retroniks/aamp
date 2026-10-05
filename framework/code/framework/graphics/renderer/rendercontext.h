@@ -15,6 +15,7 @@
 #include <framework/base/math/viewfrustum.h>
 #include <framework/base/memory/allocator_linear.h>
 #include <framework/graphics/gpu/gpu_types.h>
+#include "bufferallocator.h"
 #include "viewport.h"
 
 class FGpuGraphicsAttrib;
@@ -36,36 +37,6 @@ enum
 {
 	F_RENDERCONTEXT_CLONE_ATTRIB	= F_BIT(0),		// Clone attrib into frame memory
 	F_RENDERCONTEXT_CLONE_GEOMETRY	= F_BIT(1),		// Clone geometry into frame memory
-};
-
-// ----------------------------------------------------------------
-// Class:		FGpuBufferAllocator
-// Description:	Incremental GPU memory allocator
-// ----------------------------------------------------------------
-class FGpuBufferAllocator
-{
-	F_DELETE_COPY_MOVE_ASSIGN(FGpuBufferAllocator);
-
-public:
-	FGpuBufferAllocator(FGpuContext*, size_t VBSize, size_t IBSize);
-	~FGpuBufferAllocator();
-
-	// Clear memory
-	void Clear();
-	// Allocates a dynamic buffer view and copies data into CPU staging. Only valid for one frame
-	FGpuBuffer* Alloc(class FRenderContext* pRC, uint32 Usage, size_t Size, const void* pData);
-	// Flush CPU staging data to GPU via UploadBufferData
-	void FlushUploads(FGpuContext*);
-
-private:
-	FGpuBuffer* m_pVB = nullptr;
-	FGpuBuffer* m_pIB = nullptr;
-
-	uint8* m_pVBStaging = nullptr;
-	uint8* m_pIBStaging = nullptr;
-
-	FMemoryAllocatorLinear m_VBAllocator;
-	FMemoryAllocatorLinear m_IBAllocator;
 };
 
 // ----------------------------------------------------------------
@@ -141,8 +112,8 @@ public:
 	FRenderContext(const FRenderContext&);
 	virtual ~FRenderContext();
 
-	// Create render context
-	void Create(FGpuContext* pGpuContext, int SysMem, int VertexBufferMem, int IndexBufferMem, void* pUserData);
+	// Create render context with per frame system memory and dynamic vertex and index buffers, sizes are in bytes
+	void Create(FGpuContext* pGpuContext, size_t nSystemMemoryBytes, size_t nVertexBufferBytes, size_t nIndexBufferBytes, void* pUserData);
 	// Declare a pass
 	void DeclarePass(int iPass, const char* pName, int nMaxCommands, bool bSort);
 

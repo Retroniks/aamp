@@ -14,89 +14,6 @@
 #include "rendercontext.h"
 
 // ----------------------------------------------------------------
-// Function:	URenderBufferAllocator
-// Description:	N/A
-// ----------------------------------------------------------------
-FGpuBufferAllocator::FGpuBufferAllocator(FGpuContext* pGpuContext, size_t VBSize, size_t IBSize)
-{
-	const FGpuCapabilities& Capabilities = pGpuContext->GetCapabilities();
-
-	m_IBAllocator.Create(IBSize, nullptr, Capabilities.m_AlignmentIndexBuffer);
-	m_VBAllocator.Create(VBSize, nullptr, Capabilities.m_AlignmentVertexBuffer);
-
-	m_pIB = pGpuContext->CreateBuffer({F_GPU_BUFFER_USAGE_INDEX, F_GPU_USAGE_DYNAMIC, IBSize});
-	m_pVB = pGpuContext->CreateBuffer({F_GPU_BUFFER_USAGE_VERTEX, F_GPU_USAGE_DYNAMIC, VBSize});
-
-	m_pVBStaging = new uint8 [VBSize];
-	m_pIBStaging = new uint8 [IBSize];
-
-	Clear();
-}
-
-// ----------------------------------------------------------------
-// Function:	~FGpuBufferAllocator
-// Description:	N/A
-// ----------------------------------------------------------------
-FGpuBufferAllocator::~FGpuBufferAllocator()
-{
-	delete m_pVB;
-	delete m_pIB;
-	delete[] m_pVBStaging;
-	delete[] m_pIBStaging;
-}
-
-// ----------------------------------------------------------------
-// Function:	Clear
-// Description:	N/A
-// ----------------------------------------------------------------
-void FGpuBufferAllocator::Clear()
-{
-	m_VBAllocator.Rewind();
-	m_IBAllocator.Rewind();
-}
-
-// ----------------------------------------------------------------
-// Function:	Alloc
-// Description:	N/A
-// ----------------------------------------------------------------
-FGpuBuffer* FGpuBufferAllocator::Alloc(FRenderContext* pRC, uint32 Usage, size_t Size, const void* pData)
-{
-	if (Usage & F_GPU_BUFFER_USAGE_INDEX)
-	{
-		size_t Offset = size_t(m_IBAllocator.Alloc(Size));
-		if (pData)
-			FMemory::Copy(m_pIBStaging + Offset, pData, Size);
-		return pRC->Alloc<FGpuBufferView>(m_pIB, Offset, size_t(Size));
-	}
-	if (Usage & F_GPU_BUFFER_USAGE_VERTEX)
-	{
-		size_t Offset = size_t(m_VBAllocator.Alloc(Size));
-		if (pData)
-			FMemory::Copy(m_pVBStaging + Offset, pData, Size);
-		return pRC->Alloc<FGpuBufferView>(m_pVB, Offset, size_t(Size));
-	}
-	F_ASSERT(false);
-	return nullptr;
-}
-
-// ----------------------------------------------------------------
-// Function:	FlushUploads
-// Description:	Upload accumulated staging data to GPU
-// ----------------------------------------------------------------
-void FGpuBufferAllocator::FlushUploads(FGpuContext* pGpuContext)
-{
-	const size_t VBUsed = m_VBAllocator.GetBytesAllocated();
-	const size_t IBUsed = m_IBAllocator.GetBytesAllocated();
-
-	if (VBUsed > 0)
-		pGpuContext->GetTransferManager()->UploadBufferData(m_pVB, m_pVBStaging, VBUsed, 0, true);
-	if (IBUsed > 0)
-		pGpuContext->GetTransferManager()->UploadBufferData(m_pIB, m_pIBStaging, IBUsed, 0, true);
-}
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-// ----------------------------------------------------------------
 // Function:	Clear
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -237,15 +154,15 @@ FRenderContext::~FRenderContext()
 // Function:	Create
 // Description:	N/A
 // ----------------------------------------------------------------
-void FRenderContext::Create(FGpuContext* pGpuContext, int SysMem, int VertexBufferMem, int IndexBufferMem, void* pUserData)
+void FRenderContext::Create(FGpuContext* pGpuContext, size_t nSystemMemoryBytes, size_t nVertexBufferBytes, size_t nIndexBufferBytes, void* pUserData)
 {
 	F_ASSERT(m_pSharedData == nullptr);
 
 	m_pGpuContext = pGpuContext;
 	m_pSharedData = new FRenderContextSharedData;
 	m_pSharedData->m_pUserData = pUserData;
-	m_pSharedData->m_BufferAllocator.Reset(new FGpuBufferAllocator(pGpuContext, VertexBufferMem, IndexBufferMem));
-	m_pSharedData->m_Allocator.Create(SysMem, 16);
+	m_pSharedData->m_BufferAllocator.Reset(new FGpuBufferAllocator(pGpuContext, nVertexBufferBytes, nIndexBufferBytes));
+	m_pSharedData->m_Allocator.Create(nSystemMemoryBytes, 16);
 	m_NativeClipSpaceTransform = pGpuContext->GetTransforms().m_NativeClipSpaceTransform;
 }
 
