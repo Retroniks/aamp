@@ -46,6 +46,8 @@ struct FGpuContextDesc
 	FGpuContext* m_pShareContext = nullptr;
 	// Default swap interval
 	FGpuSwapInterval m_SwapInterval = FGpuSwapInterval::VSYNC;
+	// Draws and compute dispatches expected per frame, backends that preallocate per frame resources size them from it
+	int m_nExpectedDrawsPerFrame = 1024;
 	// Set to true to create a debug context with driver validation, if supported
 	bool m_bValidation = false;
 	// Prefer a discrete GPU when selecting the rendering device, if available

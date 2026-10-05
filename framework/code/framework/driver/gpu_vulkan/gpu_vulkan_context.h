@@ -42,14 +42,15 @@ class FGpuContext_Vulkan : public FGpuContext
 	struct LFrameData
 	{
 		FArray<FGpuStagingRelease_Vulkan> m_StagingReleases;
+		FArray<VkDescriptorPool> m_DescriptorPools;
 		VkCommandPool m_CommandPool = VK_NULL_HANDLE;
 		VkCommandBuffer m_CommandBuffer = VK_NULL_HANDLE;
-		VkDescriptorPool m_DescriptorPool = VK_NULL_HANDLE;
 		VkSemaphore m_ImageAvailable = VK_NULL_HANDLE;
 		VkBuffer m_UniformBuffer = VK_NULL_HANDLE;
 		FGpuAllocation m_UniformAllocation;
 		uint8* m_pUniformData = nullptr;
 		uint32 m_UniformOffset = 0;
+		uint32 m_iDescriptorPool = 0; // Pool currently allocated from, earlier pools are full
 		uint64 m_SubmitId = 0;
 	};
 
@@ -117,6 +118,10 @@ private:
 	bool AcquireSwapchainImage();
 	bool CreateFrameData();
 	void DestroyFrameData();
+
+	VkDescriptorPool CreateDescriptorPool();
+	bool AllocateDescriptorSets(LFrameData& rFrameData, const VkDescriptorSetLayout* pLayouts, VkDescriptorSet* pSets);
+
 	void LoadPipelineCache();
 	void SavePipelineCache();
 	FString GetPipelineCacheFilename() const;
@@ -156,6 +161,7 @@ private:
 	// Frame data
 	LFrameData m_aFrameData[F_VULKAN_FRAMES_IN_FLIGHT];
 	int m_FrameIndex = 0;
+	uint32 m_nDescriptorPoolDraws = 0; // Draws and dispatches each frame local descriptor pool holds
 
 	// Timeline semaphore
 	VkSemaphore m_TimelineSemaphore = VK_NULL_HANDLE;

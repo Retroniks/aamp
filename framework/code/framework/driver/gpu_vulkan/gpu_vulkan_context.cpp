@@ -237,6 +237,7 @@ bool FGpuContext_Vulkan::Create(FWindow* pWindow, const FGpuContextDesc& Info)
 	if (!CreateSwapchain())
 		return false;
 
+	m_nDescriptorPoolDraws = uint32(FMax(Info.m_nExpectedDrawsPerFrame, 1));
 	if (!CreateFrameData())
 		return false;
 
@@ -819,28 +820,12 @@ bool FGpuContext_Vulkan::CreateFrameData()
 		vkBindBufferMemory(m_Device, rFrameData.m_UniformBuffer, rFrameData.m_UniformAllocation.m_Memory, 0);
 		rFrameData.m_pUniformData = static_cast<uint8*>(rFrameData.m_UniformAllocation.m_pMappedData);
 
-		// Descriptor pool
-		VkDescriptorPoolSize aPoolSizes[4]{};
-		aPoolSizes[0].type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-		aPoolSizes[0].descriptorCount = F_VULKAN_DESCRIPTOR_POOL_MAX_COMBINED_IMAGE_SAMPLERS;
-		aPoolSizes[1].type = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
-		aPoolSizes[1].descriptorCount = F_VULKAN_DESCRIPTOR_POOL_MAX_UNIFORM_BUFFERS;
-		aPoolSizes[2].type = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
-		aPoolSizes[2].descriptorCount = F_VULKAN_DESCRIPTOR_POOL_MAX_STORAGE_BUFFERS;
-		aPoolSizes[3].type = VK_DESCRIPTOR_TYPE_STORAGE_IMAGE;
-		aPoolSizes[3].descriptorCount = F_VULKAN_DESCRIPTOR_POOL_MAX_STORAGE_IMAGES;
-
-		VkDescriptorPoolCreateInfo DescriptorPoolInfo{};
-		DescriptorPoolInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
-		DescriptorPoolInfo.maxSets = F_VULKAN_DESCRIPTOR_POOL_MAX_SETS;
-		DescriptorPoolInfo.poolSizeCount = 4;
-		DescriptorPoolInfo.pPoolSizes = aPoolSizes;
-
-		if (vkCreateDescriptorPool(m_Device, &DescriptorPoolInfo, nullptr, &rFrameData.m_DescriptorPool) != VK_SUCCESS)
-		{
-			FLog::Error("[VulkanDrv] Failed to create frame local descriptor pool");
+		// Descriptor pool, more are chained by AllocateDescriptorSets when a frame needs them
+		const VkDescriptorPool DescriptorPool = CreateDescriptorPool();
+		if (DescriptorPool == VK_NULL_HANDLE)
 			return false;
-		}
+
+		rFrameData.m_DescriptorPools.PushBack(DescriptorPool);
 
 		// Binary semaphore for image availability
 		VkSemaphoreCreateInfo BinarySemaphoreInfo{};
@@ -873,11 +858,11 @@ void FGpuContext_Vulkan::DestroyFrameData()
 		}
 		rFrameData.m_StagingReleases.Clear();
 
-		if (rFrameData.m_DescriptorPool != VK_NULL_HANDLE)
-		{
-			vkDestroyDescriptorPool(m_Device, rFrameData.m_DescriptorPool, nullptr);
-			rFrameData.m_DescriptorPool = VK_NULL_HANDLE;
-		}
+		for (int iPool = 0; iPool < rFrameData.m_DescriptorPools.GetNum(); iPool++)
+			vkDestroyDescriptorPool(m_Device, rFrameData.m_DescriptorPools[iPool], nullptr);
+		rFrameData.m_DescriptorPools.Clear();
+		rFrameData.m_iDescriptorPool = 0;
+
 		if (rFrameData.m_ImageAvailable != VK_NULL_HANDLE)
 		{
 			vkDestroySemaphore(m_Device, rFrameData.m_ImageAvailable, nullptr);
@@ -896,6 +881,82 @@ void FGpuContext_Vulkan::DestroyFrameData()
 			rFrameData.m_CommandPool = VK_NULL_HANDLE;
 		}
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	CreateDescriptorPool
+// Description:	Size a pool for the app's expected draws per frame, more are chained only for frames above it
+// ----------------------------------------------------------------
+VkDescriptorPool FGpuContext_Vulkan::CreateDescriptorPool()
+{
+	// Per allocation costs mirror the graphics and compute set layouts in FGpuPipelineCache_Vulkan
+	// Every descriptor type is sized for the costlier of a draw and a compute dispatch so all run out together
+	const uint32 nSamplers = 2 * F_GPU_MAX_TEXTURE_BINDINGS;
+	const uint32 nUniformBuffers = 2 * F_GPU_MAX_CONSTANT_BINDINGS;
+	const uint32 nStorageBuffers = 2 * F_GPU_MAX_STORAGE_BINDINGS;
+	const uint32 nStorageImages = F_GPU_MAX_TEXTURE_BINDINGS;
+	const uint32 nAllocations = m_nDescriptorPoolDraws;
+
+	VkDescriptorPoolSize aPoolSizes[4]{};
+	aPoolSizes[0].type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+	aPoolSizes[0].descriptorCount = nAllocations * nSamplers;
+	aPoolSizes[1].type = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
+	aPoolSizes[1].descriptorCount = nAllocations * nUniformBuffers;
+	aPoolSizes[2].type = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
+	aPoolSizes[2].descriptorCount = nAllocations * nStorageBuffers;
+	aPoolSizes[3].type = VK_DESCRIPTOR_TYPE_STORAGE_IMAGE;
+	aPoolSizes[3].descriptorCount = nAllocations * nStorageImages;
+
+	VkDescriptorPoolCreateInfo DescriptorPoolInfo{};
+	DescriptorPoolInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
+	DescriptorPoolInfo.maxSets = nAllocations * 5;
+	DescriptorPoolInfo.poolSizeCount = 4;
+	DescriptorPoolInfo.pPoolSizes = aPoolSizes;
+
+	VkDescriptorPool DescriptorPool = VK_NULL_HANDLE;
+	if (vkCreateDescriptorPool(m_Device, &DescriptorPoolInfo, nullptr, &DescriptorPool) != VK_SUCCESS)
+	{
+		FLog::Error("[VulkanDrv] Failed to create frame local descriptor pool");
+		return VK_NULL_HANDLE;
+	}
+
+	return DescriptorPool;
+}
+
+// ----------------------------------------------------------------
+// Function:	AllocateDescriptorSets
+// Description:	Pools stay chained to the frame slot after it is reset, so a frame only creates pools beyond its previous peak
+// ----------------------------------------------------------------
+bool FGpuContext_Vulkan::AllocateDescriptorSets(LFrameData& rFrameData, const VkDescriptorSetLayout* pLayouts, VkDescriptorSet* pSets)
+{
+	VkDescriptorSetAllocateInfo SetAllocInfo{};
+	SetAllocInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
+	SetAllocInfo.descriptorPool = rFrameData.m_DescriptorPools[rFrameData.m_iDescriptorPool];
+	SetAllocInfo.descriptorSetCount = 5;
+	SetAllocInfo.pSetLayouts = pLayouts;
+
+	const VkResult Result = vkAllocateDescriptorSets(m_Device, &SetAllocInfo, pSets);
+	if (Result == VK_SUCCESS)
+		return true;
+	if (Result != VK_ERROR_OUT_OF_POOL_MEMORY && Result != VK_ERROR_FRAGMENTED_POOL)
+		return false;
+
+	// Move to the next pool, creating it when this frame has gone past its previous peak
+	rFrameData.m_iDescriptorPool++;
+	if (rFrameData.m_iDescriptorPool == uint32(rFrameData.m_DescriptorPools.GetNum()))
+	{
+		const VkDescriptorPool DescriptorPool = CreateDescriptorPool();
+		if (DescriptorPool == VK_NULL_HANDLE)
+		{
+			rFrameData.m_iDescriptorPool--;
+			return false;
+		}
+
+		rFrameData.m_DescriptorPools.PushBack(DescriptorPool);
+	}
+
+	SetAllocInfo.descriptorPool = rFrameData.m_DescriptorPools[rFrameData.m_iDescriptorPool];
+	return vkAllocateDescriptorSets(m_Device, &SetAllocInfo, pSets) == VK_SUCCESS;
 }
 
 // ----------------------------------------------------------------
@@ -1028,7 +1089,9 @@ void FGpuContext_Vulkan::Dispatch(FGpuCommandBufferDesc& Buffer)
 
 	// Reset command pool and begin recording
 	vkResetCommandPool(m_Device, rFrameData.m_CommandPool, 0);
-	vkResetDescriptorPool(m_Device, rFrameData.m_DescriptorPool, 0);
+	for (uint32 iPool = 0; iPool <= rFrameData.m_iDescriptorPool; iPool++)
+		vkResetDescriptorPool(m_Device, rFrameData.m_DescriptorPools[iPool], 0);
+	rFrameData.m_iDescriptorPool = 0;
 	rFrameData.m_UniformOffset = 0;
 	m_bSwapchainUsedThisFrame = false;
 
@@ -1597,15 +1660,12 @@ void FGpuContext_Vulkan::DispatchCommands(VkCommandBuffer CommandBuffer, const F
 					m_PipelineCache.GetStorageImageSetLayout(),
 				};
 
-				VkDescriptorSetAllocateInfo ComputeSetAllocInfo{};
-				ComputeSetAllocInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
-				ComputeSetAllocInfo.descriptorPool = rFrameData.m_DescriptorPool;
-				ComputeSetAllocInfo.descriptorSetCount = 5;
-				ComputeSetAllocInfo.pSetLayouts = aComputeLayouts;
-
 				VkDescriptorSet aComputeSets[5]{};
-				if (vkAllocateDescriptorSets(m_Device, &ComputeSetAllocInfo, aComputeSets) != VK_SUCCESS)
+				if (!AllocateDescriptorSets(rFrameData, aComputeLayouts, aComputeSets))
+				{
+					FLog::Warning("[VulkanDrv] Failed to allocate descriptor sets for compute dispatch");
 					break;
+				}
 
 				// Set 0: sampled textures
 				{
@@ -1900,14 +1960,8 @@ void FGpuContext_Vulkan::RenderGeometry(VkCommandBuffer CommandBuffer, const FGp
 	const VkDescriptorSetLayout aStorageLayout = m_PipelineCache.GetStorageSetLayout();
 	const VkDescriptorSetLayout aSetLayouts[5] = { aSamplerLayout, aUBOLayout, aSamplerLayout, aUBOLayout, aStorageLayout };
 
-	VkDescriptorSetAllocateInfo SetAllocInfo{};
-	SetAllocInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
-	SetAllocInfo.descriptorPool = rFrameData.m_DescriptorPool;
-	SetAllocInfo.descriptorSetCount = 5;
-	SetAllocInfo.pSetLayouts = aSetLayouts;
-
 	VkDescriptorSet aDescriptorSets[5]{};
-	if (vkAllocateDescriptorSets(m_Device, &SetAllocInfo, aDescriptorSets) != VK_SUCCESS)
+	if (!AllocateDescriptorSets(rFrameData, aSetLayouts, aDescriptorSets))
 	{
 		FLog::Warning("[VulkanDrv] Failed to allocate descriptor sets for draw call");
 		return;
