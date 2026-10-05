@@ -193,23 +193,21 @@ void FGpuTransferManager_OpenGL::DrainInitialResources()
 // ----------------------------------------------------------------
 void FGpuTransferManager_OpenGL::FlushQueuedUploads()
 {
-	FArray<LQueuedBufferUpload> LocalBuffers;
-	FArray<LQueuedTextureUpload> LocalTextures;
-	{
-		F_CRITICAL_SECTION_SCOPE(m_Mutex);
-		FSwap(LocalBuffers, m_QueuedBufferUploads);
-		FSwap(LocalTextures, m_QueuedTextureUploads);
-	}
+	m_Mutex.Lock();
+	FSwap(m_FlushBufferUploads, m_QueuedBufferUploads);
+	FSwap(m_FlushTextureUploads, m_QueuedTextureUploads);
+	m_Mutex.Unlock();
 
-	for (const LQueuedBufferUpload& Upload : LocalBuffers)
+	for (const LQueuedBufferUpload& Upload : m_FlushBufferUploads)
 	{
 		if (Upload.m_bCycle)
 			Upload.m_pDest->Orphan();
 
 		Upload.m_pDest->Update(Upload.m_pData, Upload.m_Offset, Upload.m_Size);
 	}
+	m_FlushBufferUploads.Clear();
 
-	for (const LQueuedTextureUpload& Upload : LocalTextures)
+	for (const LQueuedTextureUpload& Upload : m_FlushTextureUploads)
 	{
 		Upload.m_pDest->Realize();
 
@@ -220,4 +218,5 @@ void FGpuTransferManager_OpenGL::FlushQueuedUploads()
 
 		delete[] static_cast<uint8*>(Upload.m_pData);
 	}
+	m_FlushTextureUploads.Clear();
 }

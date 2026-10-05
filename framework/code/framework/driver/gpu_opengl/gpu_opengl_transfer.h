@@ -78,4 +78,6 @@ private:
 	FArray<FGpuNativeResource*> m_CompletedInitialResources;
 	FArray<LQueuedBufferUpload> m_QueuedBufferUploads;
 	FArray<LQueuedTextureUpload> m_QueuedTextureUploads;
+	FArray<LQueuedBufferUpload> m_FlushBufferUploads;
+	FArray<LQueuedTextureUpload> m_FlushTextureUploads;
 };
