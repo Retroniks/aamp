@@ -3,26 +3,26 @@
 // Color palette
 "Palette":
 {
-	"TextDefault":			vec4 "240, 240, 240, 255",
-	"TextInfoKey":			vec4 "128, 128, 128, 255",
-	"Button.DisabledText":	vec4 "120, 120, 120, 255",
+	"TextDefault":				vec4 "240, 240, 240, 255",
+	"TextInfoKey":				vec4 "128, 128, 128, 255",
+	"Button.DisabledText":		vec4 "120, 120, 120, 255",
 	"ComboBox.DisabledText":	vec4 "120, 120, 120, 255",
 
-	"Selection":			vec4 "64, 128, 255, 96",
-	"SelectionInactive":	vec4 "255, 255, 255, 64",
+	"Selection":				vec4 "64, 128, 255, 96",
+	"SelectionInactive":		vec4 "255, 255, 255, 64",
 
-	"Note":					vec4 "128, 128, 128, 255",
-	"NoteLight":			vec4 "224, 224, 224, 255",
-	"NoteCurrent":			vec4 "225, 170, 93, 255",
-	"Visualization0":		vec4 "240, 128, 96, 255",
-	"Visualization1":		vec4 "64, 64, 64, 255",
-	"ChannelOn":			vec4 "255, 255, 255, 255",
-	"ChannelOff":			vec4 "128, 128, 128, 255",
-	"ChannelMuted":			vec4 "128, 32, 16, 255",
-	"ChannelBackground0":	vec4 "32, 32, 32, 255",
-	"ChannelBackground1":	vec4 "32, 32, 32, 128",
+	"Note":						vec4 "128, 128, 128, 255",
+	"NoteLight":				vec4 "224, 224, 224, 255",
+	"NoteCurrent":				vec4 "225, 170, 93, 255",
+	"Visualization0":			vec4 "240, 128, 96, 255",
+	"Visualization1":			vec4 "64, 64, 64, 255",
+	"ChannelOn":				vec4 "255, 255, 255, 255",
+	"ChannelOff":				vec4 "128, 128, 128, 255",
+	"ChannelMuted":				vec4 "128, 32, 16, 255",
+	"ChannelBackground0":		vec4 "32, 32, 32, 255",
+	"ChannelBackground1":		vec4 "32, 32, 32, 128",
 
-	"ClipWarning":			vec4 "255, 64, 8, 255"
+	"ClipWarning":				vec4 "255, 64, 8, 255"
 },
 
 // Font data
@@ -514,7 +514,7 @@
 	{
 		"Bitmap": "texture/selection.png",
 		"Type": "slice",
-		"Color": vec4 "1, 1, 1, 0.15",
+		"Color": vec4 "0.941, 0.5, 0.376, 0.35",
 		"Margin": int "4"
 	},
 	"Icon.Playing":
