@@ -7,6 +7,7 @@
 #include <cstring>
 #include <cstdlib>
 #include "memory.h"
+#include "memoryoperators.inl"
 
 // ----------------------------------------------------------------
 // Function:	Alloc
