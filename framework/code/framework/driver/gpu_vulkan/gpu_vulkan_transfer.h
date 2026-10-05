@@ -109,6 +109,8 @@ public:
 	void FlushQueuedUploads(VkCommandBuffer CommandBuffer);
 
 private:
+	// Create a host visible staging buffer bound to its own mapped allocation
+	bool CreateStagingBuffer(VkDeviceSize Size, VkBuffer& rBuffer, FGpuAllocation& rAllocation);
 	// Lazily allocate and begin this dispatch's transfer command buffer
 	void BeginInitialBatch();
 	// Destroy staging buffers and free their allocations

@@ -70,35 +70,11 @@ void FGpuTransferManager_Vulkan::UploadBufferData(FGpuBuffer* pDest, const void*
 {
 	FGpuBuffer_Vulkan* pDestBuffer = FGpuBuffer_Vulkan::Get(pDest);
 
-	// Create staging buffer
-	VkDevice Device = m_pContext->GetDevice();
-
-	VkBufferCreateInfo StagingBufferInfo{};
-	StagingBufferInfo.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
-	StagingBufferInfo.size = Size;
-	StagingBufferInfo.usage = VK_BUFFER_USAGE_TRANSFER_SRC_BIT;
-	StagingBufferInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
-
 	VkBuffer StagingBuffer = VK_NULL_HANDLE;
-	if (vkCreateBuffer(Device, &StagingBufferInfo, nullptr, &StagingBuffer) != VK_SUCCESS)
-	{
-		FLog::Error("[VulkanDrv] UploadBufferData: staging buffer creation failed");
-		return;
-	}
-
-	VkMemoryRequirements MemoryRequirements{};
-	vkGetBufferMemoryRequirements(Device, StagingBuffer, &MemoryRequirements);
-
 	FGpuAllocation StagingAllocation;
-	const VkMemoryPropertyFlags HostMemoryFlags = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
-	if (!m_pContext->GetMemoryAllocator().Allocate(MemoryRequirements, HostMemoryFlags, StagingAllocation))
-	{
-		FLog::Error("[VulkanDrv] UploadBufferData: staging buffer memory allocation failed");
-		vkDestroyBuffer(Device, StagingBuffer, nullptr);
+	if (!CreateStagingBuffer(Size, StagingBuffer, StagingAllocation))
 		return;
-	}
 
-	vkBindBufferMemory(Device, StagingBuffer, StagingAllocation.m_Memory, 0);
 	FMemory::Copy(StagingAllocation.m_pMappedData, pData, Size);
 
 	FCriticalSectionScope<FMutex> Lock(m_Mutex);
@@ -134,37 +110,14 @@ void FGpuTransferManager_Vulkan::UploadTextureData(FGpuTexture* pDest, const voi
 void FGpuTransferManager_Vulkan::UploadTextureSubData(FGpuTexture* pDest, const void* pData, int SrcRowPitch, int x, int y, int Width, int Height, int MipLevel, int Layer)
 {
 	FGpuTexture_Vulkan* pTextureVulkan = static_cast<FGpuTexture_Vulkan*>(pDest);
+
 	const int BytesPerPixel = FGpuTexture::GetFormatBytesPerPixel(pDest->GetFormat());
 	const VkDeviceSize StagingSize = VkDeviceSize(Width) * Height * BytesPerPixel;
 
-	VkDevice Device = m_pContext->GetDevice();
-
-	VkBufferCreateInfo StagingBufferInfo{};
-	StagingBufferInfo.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
-	StagingBufferInfo.size = StagingSize;
-	StagingBufferInfo.usage = VK_BUFFER_USAGE_TRANSFER_SRC_BIT;
-	StagingBufferInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
-
 	VkBuffer StagingBuffer = VK_NULL_HANDLE;
-	if (vkCreateBuffer(Device, &StagingBufferInfo, nullptr, &StagingBuffer) != VK_SUCCESS)
-	{
-		FLog::Error("[VulkanDrv] UploadTextureSubData: staging buffer creation failed");
-		return;
-	}
-
-	VkMemoryRequirements MemoryRequirements{};
-	vkGetBufferMemoryRequirements(Device, StagingBuffer, &MemoryRequirements);
-
 	FGpuAllocation StagingAllocation;
-	const VkMemoryPropertyFlags HostMemoryFlags = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
-	if (!m_pContext->GetMemoryAllocator().Allocate(MemoryRequirements, HostMemoryFlags, StagingAllocation))
-	{
-		FLog::Error("[VulkanDrv] UploadTextureSubData: memory allocation failed");
-		vkDestroyBuffer(Device, StagingBuffer, nullptr);
+	if (!CreateStagingBuffer(StagingSize, StagingBuffer, StagingAllocation))
 		return;
-	}
-
-	vkBindBufferMemory(Device, StagingBuffer, StagingAllocation.m_Memory, 0);
 
 	// Copy row by row if the source pitch differs from the tightly-packed width
 	const int DestRowPitch = Width * BytesPerPixel;
@@ -587,6 +540,44 @@ void FGpuTransferManager_Vulkan::FlushQueuedUploads(VkCommandBuffer CommandBuffe
 	for (int iTexture = 0; iTexture < m_PendingTextureUploads.GetNum(); iTexture++)
 		m_PendingTextureUploads[iTexture]->FlushUploads(CommandBuffer);
 	m_PendingTextureUploads.Clear();
+}
+
+// ----------------------------------------------------------------
+// Function:	CreateStagingBuffer
+// Description:	Create a host visible staging buffer bound to its own mapped allocation
+// ----------------------------------------------------------------
+bool FGpuTransferManager_Vulkan::CreateStagingBuffer(VkDeviceSize Size, VkBuffer& rBuffer, FGpuAllocation& rAllocation)
+{
+	const VkDevice Device = m_pContext->GetDevice();
+
+	VkBufferCreateInfo StagingBufferInfo{};
+	StagingBufferInfo.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
+	StagingBufferInfo.size = Size;
+	StagingBufferInfo.usage = VK_BUFFER_USAGE_TRANSFER_SRC_BIT;
+	StagingBufferInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
+
+	if (vkCreateBuffer(Device, &StagingBufferInfo, nullptr, &rBuffer) != VK_SUCCESS)
+	{
+		FLog::Error("[VulkanDrv] CreateStagingBuffer: staging buffer creation failed");
+		rBuffer = VK_NULL_HANDLE;
+		return false;
+	}
+
+	VkMemoryRequirements MemoryRequirements{};
+	vkGetBufferMemoryRequirements(Device, rBuffer, &MemoryRequirements);
+
+	const VkMemoryPropertyFlags HostMemoryFlags = VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
+	if (!m_pContext->GetMemoryAllocator().Allocate(MemoryRequirements, HostMemoryFlags, rAllocation))
+	{
+		FLog::Error("[VulkanDrv] CreateStagingBuffer: staging buffer memory allocation failed");
+		vkDestroyBuffer(Device, rBuffer, nullptr);
+		rBuffer = VK_NULL_HANDLE;
+		return false;
+	}
+
+	vkBindBufferMemory(Device, rBuffer, rAllocation.m_Memory, 0);
+
+	return true;
 }
 
 // ----------------------------------------------------------------
