@@ -45,6 +45,10 @@ F_CLASS_LINK(FGpuContext_Stub);
 	F_CLASS_LINK(FGpuContext_Vulkan);
 #endif
 
+// Command-line switches
+static constexpr FCommandLineSwitchDef TESTBED_SWITCH_STRESS_CREATE = { 0, "stress-create", "Run the CreateXxx multi-thread concurrency stress test then exit", 0 };
+static constexpr FCommandLineSwitchDef TESTBED_SWITCH_COMPUTE_TEST = { 0, "compute-test", "Run compute and indirect rendering validation then exit", 0 };
+
 // ----------------------------------------------------------------
 // Cube mesh data
 // ----------------------------------------------------------------
@@ -201,8 +205,8 @@ public:
 		if (const int ReturnCode = LSuperClass::Initialize(nArgs, ppArgs, Options))
 			return ReturnCode;
 
-		m_bComputeTestMode = GetCommandLine().GetSwitch("compute-test");
-		m_bStressCreateMode = GetCommandLine().GetSwitch("stress-create");
+		m_bComputeTestMode = GetCommandLine().HasSwitch(TESTBED_SWITCH_COMPUTE_TEST);
+		m_bStressCreateMode = GetCommandLine().HasSwitch(TESTBED_SWITCH_STRESS_CREATE);
 		if (m_bComputeTestMode)
 			m_ComputeTestLogger.Reset(new FScopeLogger(&m_ComputeTestErrorLogger));
 
@@ -399,16 +403,9 @@ public:
 	// ----------------------------------------------------------------
 	virtual bool CollectCommandLineDefs(FCommandLineDefCollector& rCollector) const override
 	{
-		if (!LSuperClass::CollectCommandLineDefs(rCollector))
-			return false;
-
-		static const FCommandLineSwitchDef aSwitchDefs[] =
-		{
-			{ 0, "stress-create", "Run the CreateXxx multi-thread concurrency stress test then exit", 0 },
-			{ 0, "compute-test", "Run compute and indirect rendering validation then exit", 0 },
-		};
-
-		return rCollector.AddSwitches(aSwitchDefs, F_ARRAY_LENGTH(aSwitchDefs));
+		return LSuperClass::CollectCommandLineDefs(rCollector) &&
+			rCollector.AddSwitch(TESTBED_SWITCH_STRESS_CREATE) &&
+			rCollector.AddSwitch(TESTBED_SWITCH_COMPUTE_TEST);
 	}
 
 	// ----------------------------------------------------------------

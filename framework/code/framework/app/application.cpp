@@ -45,7 +45,13 @@ int FApplication::Main(int nArgs, const char** ppArgs)
 	if (!CollectCommandLineDefs(m_CommandLineDefCollector))
 		return 1;
 
-	if (!m_CommandLine.Parse(nArgs, ppArgs, m_CommandLineDefCollector.GetCommandDefs(), m_CommandLineDefCollector.GetSwitchDefs()))
+	for (const FCommandLineSwitchDef* pSwitchDef : m_CommandLineDefCollector.GetSwitchDefs())
+	{
+		if (!m_CommandLine.RegisterSwitch(*pSwitchDef))
+			return 1;
+	}
+
+	if (!m_CommandLine.Parse(nArgs, ppArgs, m_CommandLineDefCollector.GetCommandDefs()))
 		return 1;
 
 	const int InitExitCode = Initialize(nArgs, ppArgs, LOptions());

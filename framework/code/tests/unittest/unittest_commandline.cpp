@@ -9,26 +9,27 @@
 #include <framework/base/text/commandline.h>
 #include "unittest.h"
 
-enum
-{
-	F_COMMANDLINE_SWITCH_VERBOSE,
-	F_COMMANDLINE_SWITCH_OUTPUT,
-	F_COMMANDLINE_SWITCH_COUNT,
-	F_COMMANDLINE_SWITCH_GAIN
-};
+static constexpr FCommandLineSwitchDef SWITCH_VERBOSE = { 'v', "verbose", "Enable verbose output", 0 };
+static constexpr FCommandLineSwitchDef SWITCH_OUTPUT = { 0, "output", "Set the output", FCommandLineSwitchDef::REQUIRE_VALUE };
+static constexpr FCommandLineSwitchDef SWITCH_COUNT = { 0, "count", "Set the count", FCommandLineSwitchDef::REQUIRE_VALUE };
+static constexpr FCommandLineSwitchDef SWITCH_GAIN = { 0, "gain", "Set the gain", FCommandLineSwitchDef::REQUIRE_VALUE };
 
 static const FCommandLineCommandDef g_CommandDefs[] =
 {
 	{ "build", "Build a target" },
 };
 
-static const FCommandLineSwitchDef g_SwitchDefs[] =
+// ----------------------------------------------------------------
+// Function:	RegisterSwitches
+// Description:	Register the switches shared by the tests
+// ----------------------------------------------------------------
+static void RegisterSwitches(FCommandLine& rCommandLine)
 {
-	{ 'v', "verbose", "Enable verbose output", 0 },
-	{ 0, "output", "Set the output", FCommandLineSwitchDef::REQUIRE_VALUE },
-	{ 0, "count", "Set the count", FCommandLineSwitchDef::REQUIRE_VALUE },
-	{ 0, "gain", "Set the gain", FCommandLineSwitchDef::REQUIRE_VALUE },
-};
+	rCommandLine.RegisterSwitch(SWITCH_VERBOSE);
+	rCommandLine.RegisterSwitch(SWITCH_OUTPUT);
+	rCommandLine.RegisterSwitch(SWITCH_COUNT);
+	rCommandLine.RegisterSwitch(SWITCH_GAIN);
+}
 
 // ----------------------------------------------------------------
 // Class:		LPrintLogger
@@ -58,7 +59,7 @@ static bool ParseFailsWithError(FCommandLine& rCommandLine, int nArgs, const cha
 	FThreadLogger Logger(FThreadLogger::SUPRESS_ERROR);
 	FScopeLogger ScopeLogger(&Logger);
 
-	if (rCommandLine.Parse(nArgs, ppArgs, g_CommandDefs, g_SwitchDefs))
+	if (rCommandLine.Parse(nArgs, ppArgs, g_CommandDefs))
 		return false;
 	if (Logger.GetNumErrors() != 1)
 		return false;
@@ -72,6 +73,7 @@ static bool ParseFailsWithError(FCommandLine& rCommandLine, int nArgs, const cha
 static int FUnitTest_FCommandLine_Parse()
 {
 	FCommandLine CommandLine;
+	RegisterSwitches(CommandLine);
 	const char* aArgs[] =
 	{
 		"tool",
@@ -81,14 +83,14 @@ static int FUnitTest_FCommandLine_Parse()
 		"command-argument",
 		"--output=result"
 	};
-	if (!CommandLine.Parse(F_ARRAY_LENGTH(aArgs), aArgs, g_CommandDefs, g_SwitchDefs))
+	if (!CommandLine.Parse(F_ARRAY_LENGTH(aArgs), aArgs, g_CommandDefs))
+		return __LINE__;
+
+	const FArray<FStaticString>& ExeArguments = CommandLine.GetExecutableArguments();
+	if (ExeArguments.GetNum() != 1 || ExeArguments[0] != "executable-argument")
 		return __LINE__;
 
 	FArray<FStaticString> Arguments;
-	CommandLine.GetExecutableArguments(Arguments);
-	if (Arguments.GetNum() != 1 || Arguments[0] != "executable-argument")
-		return __LINE__;
-
 	if (CommandLine.GetNumCommands() != 1)
 		return __LINE__;
 	if (CommandLine.GetCommand(0, Arguments) != 0)
@@ -96,10 +98,10 @@ static int FUnitTest_FCommandLine_Parse()
 	if (Arguments.GetNum() != 1 || Arguments[0] != "command-argument")
 		return __LINE__;
 
-	if (!CommandLine.GetSwitch(F_COMMANDLINE_SWITCH_VERBOSE))
+	if (!CommandLine.HasSwitch(SWITCH_VERBOSE))
 		return __LINE__;
 	FString Value;
-	if (!CommandLine.GetSwitch(F_COMMANDLINE_SWITCH_OUTPUT, &Value) || Value != "result")
+	if (!CommandLine.GetSwitchValue(SWITCH_OUTPUT, Value) || Value != "result")
 		return __LINE__;
 
 	return 0;
@@ -113,6 +115,7 @@ F_UNITTEST_REGISTER("FCommandLine", "Parse", FUnitTest_FCommandLine_Parse);
 static int FUnitTest_FCommandLine_Reset()
 {
 	FCommandLine CommandLine;
+	RegisterSwitches(CommandLine);
 	const char* aArgs[] =
 	{
 		"tool",
@@ -121,7 +124,7 @@ static int FUnitTest_FCommandLine_Reset()
 		"command-argument",
 		"--output=result"
 	};
-	if (!CommandLine.Parse(F_ARRAY_LENGTH(aArgs), aArgs, g_CommandDefs, g_SwitchDefs))
+	if (!CommandLine.Parse(F_ARRAY_LENGTH(aArgs), aArgs, g_CommandDefs))
 		return __LINE__;
 
 	const char* aSecondArgs[] =
@@ -129,18 +132,16 @@ static int FUnitTest_FCommandLine_Reset()
 		"tool",
 		"-v"
 	};
-	if (!CommandLine.Parse(F_ARRAY_LENGTH(aSecondArgs), aSecondArgs, g_CommandDefs, g_SwitchDefs))
+	if (!CommandLine.Parse(F_ARRAY_LENGTH(aSecondArgs), aSecondArgs, g_CommandDefs))
 		return __LINE__;
 
-	FArray<FStaticString> Arguments;
-	CommandLine.GetExecutableArguments(Arguments);
-	if (Arguments.GetNum() != 0)
+	if (CommandLine.GetExecutableArguments().GetNum() != 0)
 		return __LINE__;
 	if (CommandLine.GetNumCommands() != 0)
 		return __LINE__;
-	if (!CommandLine.GetSwitch(F_COMMANDLINE_SWITCH_VERBOSE))
+	if (!CommandLine.HasSwitch(SWITCH_VERBOSE))
 		return __LINE__;
-	if (CommandLine.GetSwitch(F_COMMANDLINE_SWITCH_OUTPUT))
+	if (CommandLine.HasSwitch(SWITCH_OUTPUT))
 		return __LINE__;
 
 	return 0;
@@ -154,6 +155,7 @@ F_UNITTEST_REGISTER("FCommandLine", "Reset", FUnitTest_FCommandLine_Reset);
 static int FUnitTest_FCommandLine_Errors()
 {
 	FCommandLine CommandLine;
+	RegisterSwitches(CommandLine);
 
 	const char* aInvalidSyntaxArgs[] = { "tool", "-verbose" };
 	if (!ParseFailsWithError(CommandLine, F_ARRAY_LENGTH(aInvalidSyntaxArgs), aInvalidSyntaxArgs, "[ERROR] '-verbose' is not a valid switch syntax\n"))
@@ -180,11 +182,12 @@ F_UNITTEST_REGISTER("FCommandLine", "Errors", FUnitTest_FCommandLine_Errors);
 // Description:	Parse a single argument and verify that getting the switch as a number fails with the expected error and keeps the value
 // ----------------------------------------------------------------
 template <typename T>
-static bool GetSwitchFails(const char* pArg, int iSwitchDef, T Min, T Max, const char* pExpectedError)
+static bool GetSwitchFails(const char* pArg, const FCommandLineSwitchDef& Switch, T Min, T Max, const char* pExpectedError)
 {
 	const char* aArgs[] = { "tool", pArg };
 	FCommandLine CommandLine;
-	if (!CommandLine.Parse(F_ARRAY_LENGTH(aArgs), aArgs, g_CommandDefs, g_SwitchDefs))
+	RegisterSwitches(CommandLine);
+	if (!CommandLine.Parse(F_ARRAY_LENGTH(aArgs), aArgs, g_CommandDefs))
 		return false;
 
 	FThreadLogger Logger(FThreadLogger::SUPRESS_ERROR);
@@ -193,9 +196,9 @@ static bool GetSwitchFails(const char* pArg, int iSwitchDef, T Min, T Max, const
 	T Value = T(7);
 	bool bResult = true;
 	if constexpr (std::is_same_v<T, int32>)
-		bResult = CommandLine.GetSwitchInt32(iSwitchDef, Value, Min, Max, T(3));
+		bResult = CommandLine.GetSwitchValue(Switch, Value, Min, Max);
 	else
-		bResult = CommandLine.GetSwitchFloat32(iSwitchDef, Value, Min, Max, T(3));
+		bResult = CommandLine.GetSwitchValue(Switch, Value, Min, Max);
 
 	if (bResult || Value != T(7))
 		return false;
@@ -212,40 +215,41 @@ static bool GetSwitchFails(const char* pArg, int iSwitchDef, T Min, T Max, const
 static int FUnitTest_FCommandLine_GetSwitchInt32()
 {
 	FCommandLine CommandLine;
+	RegisterSwitches(CommandLine);
 	const char* aArgs[] = { "tool", "--count=42" };
-	if (!CommandLine.Parse(F_ARRAY_LENGTH(aArgs), aArgs, g_CommandDefs, g_SwitchDefs))
+	if (!CommandLine.Parse(F_ARRAY_LENGTH(aArgs), aArgs, g_CommandDefs))
 		return __LINE__;
 
 	int32 Value = 7;
-	if (!CommandLine.GetSwitchInt32(F_COMMANDLINE_SWITCH_COUNT, Value, 1, 100, 5) || Value != 42)
+	if (!CommandLine.GetSwitchValue(SWITCH_COUNT, Value, 1, 100) || Value != 42)
 		return __LINE__;
 
-	// A switch that was not passed returns true with the default, which is not range checked, and logs nothing
+	// A switch that was not passed returns true and leaves the value untouched and logs nothing
 	{
 		FThreadLogger Logger(FThreadLogger::SUPRESS_ERROR);
 		FScopeLogger ScopeLogger(&Logger);
 
 		Value = 7;
-		if (!CommandLine.GetSwitchInt32(F_COMMANDLINE_SWITCH_VERBOSE, Value, 1, 100, 0) || Value != 0)
+		if (!CommandLine.GetSwitchValue(SWITCH_OUTPUT, Value, 1, 100) || Value != 7)
 			return __LINE__;
 		if (Logger.GetNumErrors() != 0)
 			return __LINE__;
 	}
 
-	if (!GetSwitchFails<int32>("--count=abc", F_COMMANDLINE_SWITCH_COUNT, 1, 100, "[ERROR] '--count=abc' is not a valid value, expected a number from 1 to 100\n"))
+	if (!GetSwitchFails<int32>("--count=abc", SWITCH_COUNT, 1, 100, "[ERROR] '--count=abc' is not a valid value, expected a number from 1 to 100\n"))
 		return __LINE__;
-	if (!GetSwitchFails<int32>("--count=12abc", F_COMMANDLINE_SWITCH_COUNT, 1, 100, "[ERROR] '--count=12abc' is not a valid value, expected a number from 1 to 100\n"))
+	if (!GetSwitchFails<int32>("--count=12abc", SWITCH_COUNT, 1, 100, "[ERROR] '--count=12abc' is not a valid value, expected a number from 1 to 100\n"))
 		return __LINE__;
-	if (!GetSwitchFails<int32>("--count=", F_COMMANDLINE_SWITCH_COUNT, 1, 100, "[ERROR] '--count=' is not a valid value, expected a number from 1 to 100\n"))
+	if (!GetSwitchFails<int32>("--count=", SWITCH_COUNT, 1, 100, "[ERROR] '--count=' is not a valid value, expected a number from 1 to 100\n"))
 		return __LINE__;
-	if (!GetSwitchFails<int32>("--count=0", F_COMMANDLINE_SWITCH_COUNT, 1, 100, "[ERROR] '--count=0' is not a valid value, expected a number from 1 to 100\n"))
+	if (!GetSwitchFails<int32>("--count=0", SWITCH_COUNT, 1, 100, "[ERROR] '--count=0' is not a valid value, expected a number from 1 to 100\n"))
 		return __LINE__;
-	if (!GetSwitchFails<int32>("--count=101", F_COMMANDLINE_SWITCH_COUNT, 1, 100, "[ERROR] '--count=101' is not a valid value, expected a number from 1 to 100\n"))
+	if (!GetSwitchFails<int32>("--count=101", SWITCH_COUNT, 1, 100, "[ERROR] '--count=101' is not a valid value, expected a number from 1 to 100\n"))
 		return __LINE__;
 
 	return 0;
 }
-F_UNITTEST_REGISTER("FCommandLine", "GetSwitchInt32", FUnitTest_FCommandLine_GetSwitchInt32);
+F_UNITTEST_REGISTER("FCommandLine", "GetSwitchValue", FUnitTest_FCommandLine_GetSwitchInt32);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FCommandLine_GetSwitchFloat32
@@ -254,50 +258,51 @@ F_UNITTEST_REGISTER("FCommandLine", "GetSwitchInt32", FUnitTest_FCommandLine_Get
 static int FUnitTest_FCommandLine_GetSwitchFloat32()
 {
 	FCommandLine CommandLine;
+	RegisterSwitches(CommandLine);
 	const char* aArgs[] = { "tool", "--gain=-14.5" };
-	if (!CommandLine.Parse(F_ARRAY_LENGTH(aArgs), aArgs, g_CommandDefs, g_SwitchDefs))
+	if (!CommandLine.Parse(F_ARRAY_LENGTH(aArgs), aArgs, g_CommandDefs))
 		return __LINE__;
 
 	float32 Value = 7.0f;
-	if (!CommandLine.GetSwitchFloat32(F_COMMANDLINE_SWITCH_GAIN, Value, -70.0f, 0.0f, -5.0f) || Value != -14.5f)
+	if (!CommandLine.GetSwitchValue(SWITCH_GAIN, Value, -70.0f, 0.0f) || Value != -14.5f)
 		return __LINE__;
 
-	// A switch that was not passed returns true with the default, which is not range checked, and logs nothing
+	// A switch that was not passed returns true and leaves the value untouched and logs nothing
 	{
 		FThreadLogger Logger(FThreadLogger::SUPRESS_ERROR);
 		FScopeLogger ScopeLogger(&Logger);
 
 		Value = 7.0f;
-		if (!CommandLine.GetSwitchFloat32(F_COMMANDLINE_SWITCH_VERBOSE, Value, -70.0f, 0.0f, 12.0f) || Value != 12.0f)
+		if (!CommandLine.GetSwitchValue(SWITCH_COUNT, Value, -70.0f, 0.0f) || Value != 7.0f)
 			return __LINE__;
 		if (Logger.GetNumErrors() != 0)
 			return __LINE__;
 	}
 
 	const char* aIntegerArgs[] = { "tool", "--gain=-14" };
-	if (!CommandLine.Parse(F_ARRAY_LENGTH(aIntegerArgs), aIntegerArgs, g_CommandDefs, g_SwitchDefs))
+	if (!CommandLine.Parse(F_ARRAY_LENGTH(aIntegerArgs), aIntegerArgs, g_CommandDefs))
 		return __LINE__;
-	if (!CommandLine.GetSwitchFloat32(F_COMMANDLINE_SWITCH_GAIN, Value, -70.0f, 0.0f, -5.0f) || Value != -14.0f)
+	if (!CommandLine.GetSwitchValue(SWITCH_GAIN, Value, -70.0f, 0.0f) || Value != -14.0f)
 		return __LINE__;
 
-	if (!GetSwitchFails<float32>("--gain=abc", F_COMMANDLINE_SWITCH_GAIN, -70.0f, 0.0f, "[ERROR] '--gain=abc' is not a valid value, expected a number from -70 to 0\n"))
+	if (!GetSwitchFails<float32>("--gain=abc", SWITCH_GAIN, -70.0f, 0.0f, "[ERROR] '--gain=abc' is not a valid value, expected a number from -70 to 0\n"))
 		return __LINE__;
-	if (!GetSwitchFails<float32>("--gain=-14db", F_COMMANDLINE_SWITCH_GAIN, -70.0f, 0.0f, "[ERROR] '--gain=-14db' is not a valid value, expected a number from -70 to 0\n"))
+	if (!GetSwitchFails<float32>("--gain=-14db", SWITCH_GAIN, -70.0f, 0.0f, "[ERROR] '--gain=-14db' is not a valid value, expected a number from -70 to 0\n"))
 		return __LINE__;
-	if (!GetSwitchFails<float32>("--gain=", F_COMMANDLINE_SWITCH_GAIN, -70.0f, 0.0f, "[ERROR] '--gain=' is not a valid value, expected a number from -70 to 0\n"))
+	if (!GetSwitchFails<float32>("--gain=", SWITCH_GAIN, -70.0f, 0.0f, "[ERROR] '--gain=' is not a valid value, expected a number from -70 to 0\n"))
 		return __LINE__;
-	if (!GetSwitchFails<float32>("--gain=nan", F_COMMANDLINE_SWITCH_GAIN, -70.0f, 0.0f, "[ERROR] '--gain=nan' is not a valid value, expected a number from -70 to 0\n"))
+	if (!GetSwitchFails<float32>("--gain=nan", SWITCH_GAIN, -70.0f, 0.0f, "[ERROR] '--gain=nan' is not a valid value, expected a number from -70 to 0\n"))
 		return __LINE__;
-	if (!GetSwitchFails<float32>("--gain=inf", F_COMMANDLINE_SWITCH_GAIN, -70.0f, 0.0f, "[ERROR] '--gain=inf' is not a valid value, expected a number from -70 to 0\n"))
+	if (!GetSwitchFails<float32>("--gain=inf", SWITCH_GAIN, -70.0f, 0.0f, "[ERROR] '--gain=inf' is not a valid value, expected a number from -70 to 0\n"))
 		return __LINE__;
-	if (!GetSwitchFails<float32>("--gain=5", F_COMMANDLINE_SWITCH_GAIN, -70.0f, 0.0f, "[ERROR] '--gain=5' is not a valid value, expected a number from -70 to 0\n"))
+	if (!GetSwitchFails<float32>("--gain=5", SWITCH_GAIN, -70.0f, 0.0f, "[ERROR] '--gain=5' is not a valid value, expected a number from -70 to 0\n"))
 		return __LINE__;
-	if (!GetSwitchFails<float32>("--gain=-80", F_COMMANDLINE_SWITCH_GAIN, -70.0f, 0.0f, "[ERROR] '--gain=-80' is not a valid value, expected a number from -70 to 0\n"))
+	if (!GetSwitchFails<float32>("--gain=-80", SWITCH_GAIN, -70.0f, 0.0f, "[ERROR] '--gain=-80' is not a valid value, expected a number from -70 to 0\n"))
 		return __LINE__;
 
 	return 0;
 }
-F_UNITTEST_REGISTER("FCommandLine", "GetSwitchFloat32", FUnitTest_FCommandLine_GetSwitchFloat32);
+F_UNITTEST_REGISTER("FCommandLine", "GetSwitchValue", FUnitTest_FCommandLine_GetSwitchFloat32);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FCommandLineDefCollector_Compose
@@ -310,22 +315,15 @@ static int FUnitTest_FCommandLineDefCollector_Compose()
 		{ "run", "Run target" },
 	};
 
-	static const FCommandLineSwitchDef aEngineSwitchDefs[] =
-	{
-		{ 0, "smoke-test", "Run smoke test", 0 },
-	};
-
-	static const FCommandLineSwitchDef aGameSwitchDefs[] =
-	{
-		{ 0, "level", "Set level", FCommandLineSwitchDef::REQUIRE_VALUE },
-	};
+	static constexpr FCommandLineSwitchDef EngineSwitchSmokeTest = { 0, "smoke-test", "Run smoke test", 0 };
+	static constexpr FCommandLineSwitchDef GameSwitchLevel = { 0, "level", "Set level", FCommandLineSwitchDef::REQUIRE_VALUE };
 
 	FCommandLineDefCollector DefCollector;
-	if (!DefCollector.AddSwitches(aEngineSwitchDefs, F_ARRAY_LENGTH(aEngineSwitchDefs)))
+	if (!DefCollector.AddSwitch(EngineSwitchSmokeTest))
 		return __LINE__;
 	if (!DefCollector.AddCommands(aCommandDefs, F_ARRAY_LENGTH(aCommandDefs)))
 		return __LINE__;
-	if (!DefCollector.AddSwitches(aGameSwitchDefs, F_ARRAY_LENGTH(aGameSwitchDefs)))
+	if (!DefCollector.AddSwitch(GameSwitchLevel))
 		return __LINE__;
 
 	const char* aArgs[] =
@@ -337,14 +335,20 @@ static int FUnitTest_FCommandLineDefCollector_Compose()
 	};
 
 	FCommandLine CommandLine;
-	if (!CommandLine.Parse(F_ARRAY_LENGTH(aArgs), aArgs, DefCollector.GetCommandDefs(), DefCollector.GetSwitchDefs()))
+	for (const FCommandLineSwitchDef* pSwitchDef : DefCollector.GetSwitchDefs())
+	{
+		if (!CommandLine.RegisterSwitch(*pSwitchDef))
+			return __LINE__;
+	}
+
+	if (!CommandLine.Parse(F_ARRAY_LENGTH(aArgs), aArgs, DefCollector.GetCommandDefs()))
 		return __LINE__;
 
-	if (!CommandLine.GetSwitch("smoke-test"))
+	if (!CommandLine.HasSwitch(EngineSwitchSmokeTest))
 		return __LINE__;
 
 	FString Value;
-	if (!CommandLine.GetSwitch("level", &Value) || Value != "test")
+	if (!CommandLine.GetSwitchValue(GameSwitchLevel, Value) || Value != "test")
 		return __LINE__;
 
 	FArray<FStaticString> Arguments;
@@ -375,7 +379,8 @@ static int FUnitTest_FCommandLine_PrintHelpGroups()
 	};
 
 	FCommandLine CommandLine;
-	if (!CommandLine.Parse(F_ARRAY_LENGTH(aArgs), aArgs, aCommandDefs, g_SwitchDefs))
+	RegisterSwitches(CommandLine);
+	if (!CommandLine.Parse(F_ARRAY_LENGTH(aArgs), aArgs, aCommandDefs))
 		return __LINE__;
 
 	LPrintLogger Logger;
@@ -406,22 +411,64 @@ F_UNITTEST_REGISTER("FCommandLine", "PrintHelpGroups", FUnitTest_FCommandLine_Pr
 // ----------------------------------------------------------------
 static int FUnitTest_FCommandLineDefCollector_DuplicateSwitch()
 {
-	static const FCommandLineSwitchDef aSwitchDefs[] =
-	{
-		{ 's', "smoke-test", "Run smoke test", 0 },
-	};
+	static constexpr FCommandLineSwitchDef SmokeTest = { 's', "smoke-test", "Run smoke test", 0 };
+	static constexpr FCommandLineSwitchDef SmokeTestSameLongName = { 0, "smoke-test", "Run smoke test again", 0 };
+	static constexpr FCommandLineSwitchDef OtherSameShortName = { 's', "other", "Other switch", 0 };
 
 	FThreadLogger Logger(FThreadLogger::SUPRESS_ERROR);
 	FScopeLogger ScopeLogger(&Logger);
 
 	FCommandLineDefCollector DefCollector;
-	if (!DefCollector.AddSwitches(aSwitchDefs, F_ARRAY_LENGTH(aSwitchDefs)))
+	if (!DefCollector.AddSwitch(SmokeTest))
 		return __LINE__;
-	if (DefCollector.AddSwitches(aSwitchDefs, F_ARRAY_LENGTH(aSwitchDefs)))
+
+	// The same definition twice
+	if (DefCollector.AddSwitch(SmokeTest))
 		return __LINE__;
 	if (Logger.GetNumErrors() != 1)
+		return __LINE__;
+
+	// A different definition with the same long name
+	if (DefCollector.AddSwitch(SmokeTestSameLongName))
+		return __LINE__;
+	if (Logger.GetNumErrors() != 2)
+		return __LINE__;
+
+	// A different definition with the same short name
+	if (DefCollector.AddSwitch(OtherSameShortName))
+		return __LINE__;
+	if (Logger.GetNumErrors() != 3)
 		return __LINE__;
 
 	return 0;
 }
 F_UNITTEST_REGISTER("FCommandLineDefCollector", "DuplicateSwitch", FUnitTest_FCommandLineDefCollector_DuplicateSwitch);
+
+// ----------------------------------------------------------------
+// Function:	FUnitTest_FCommandLine_RegisterSwitch
+// Description:	N/A
+// ----------------------------------------------------------------
+static int FUnitTest_FCommandLine_RegisterSwitch()
+{
+	static constexpr FCommandLineSwitchDef SmokeTest = { 's', "smoke-test", "Run smoke test", 0 };
+	static constexpr FCommandLineSwitchDef SmokeTestSameLongName = { 0, "smoke-test", "Run smoke test again", 0 };
+	static constexpr FCommandLineSwitchDef OtherSameShortName = { 's', "other", "Other switch", 0 };
+
+	FThreadLogger Logger(FThreadLogger::SUPRESS_ERROR);
+	FScopeLogger ScopeLogger(&Logger);
+
+	FCommandLine CommandLine;
+	if (!CommandLine.RegisterSwitch(SmokeTest))
+		return __LINE__;
+	if (CommandLine.RegisterSwitch(SmokeTest))
+		return __LINE__;
+	if (CommandLine.RegisterSwitch(SmokeTestSameLongName))
+		return __LINE__;
+	if (CommandLine.RegisterSwitch(OtherSameShortName))
+		return __LINE__;
+	if (Logger.GetNumErrors() != 3)
+		return __LINE__;
+
+	return 0;
+}
+F_UNITTEST_REGISTER("FCommandLine", "RegisterSwitch", FUnitTest_FCommandLine_RegisterSwitch);

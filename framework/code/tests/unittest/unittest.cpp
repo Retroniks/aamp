@@ -8,18 +8,8 @@
 #include <framework/base/system/system.h>
 #include "unittest.h"
 
-enum
-{
-	F_UNITTEST_SWITCH_NOCOLORS,
-	F_UNITTEST_SWITCH_EXCLUDE_NON_HERMETIC
-};
-
-// Switch definitions
-const FCommandLineSwitchDef g_SwitchDefs[] =
-{
-	{ 0, "no-colors", "Disable colored output", 0 },
-	{ 0, "exclude-non-hermetic", "Exclude tests that access state outside the working directory", 0 },
-};
+constexpr FCommandLineSwitchDef F_UNITTEST_SWITCH_NOCOLORS = { 0, "no-colors", "Disable colored output", 0 };
+constexpr FCommandLineSwitchDef F_UNITTEST_SWITCH_EXCLUDE_NON_HERMETIC = { 0, "exclude-non-hermetic", "Exclude tests that access state outside the working directory", 0 };
 
 // Static member initialization
 int FUnitTestApplication::ms_nUnitTests = 0;
@@ -251,13 +241,16 @@ bool FUnitTestApplication::RunAll(int ExcludedFlags)
 int FUnitTestApplication::Main(int nArgs, const char** ppArgs)
 {
 	FCommandLine CommandLine;
-	if (CommandLine.Parse(nArgs, ppArgs, g_SwitchDefs) == false)
+	CommandLine.RegisterSwitch(F_UNITTEST_SWITCH_NOCOLORS);
+	CommandLine.RegisterSwitch(F_UNITTEST_SWITCH_EXCLUDE_NON_HERMETIC);
+
+	if (CommandLine.Parse(nArgs, ppArgs) == false)
 		return 1;
 
-	SetColoredText(CommandLine.GetSwitch(F_UNITTEST_SWITCH_NOCOLORS) == false);
+	SetColoredText(CommandLine.HasSwitch(F_UNITTEST_SWITCH_NOCOLORS) == false);
 
 	int ExcludedFlags = F_UNITTEST_FLAG_NONE;
-	if (CommandLine.GetSwitch(F_UNITTEST_SWITCH_EXCLUDE_NON_HERMETIC))
+	if (CommandLine.HasSwitch(F_UNITTEST_SWITCH_EXCLUDE_NON_HERMETIC))
 		ExcludedFlags |= F_UNITTEST_FLAG_NON_HERMETIC;
 
 	return RunAll(ExcludedFlags) ? 0 : 1;

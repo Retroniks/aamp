@@ -23,7 +23,7 @@ struct FCommandLineCommandDef
 
 // ----------------------------------------------------------------
 // Struct:		FCommandLineSwitchDef
-// Description:	Switch definition
+// Description:	Switch definition, a definition is identified by its address so it must exist once (in a .cpp or as inline constexpr in a header)
 // ----------------------------------------------------------------
 struct FCommandLineSwitchDef
 {
@@ -50,16 +50,16 @@ public:
 	void Clear();
 	// Add command definitions
 	bool AddCommands(const FCommandLineCommandDef* pDefs, int nDefs);
-	// Add switch definitions
-	bool AddSwitches(const FCommandLineSwitchDef* pDefs, int nDefs);
+	// Add a switch definition, it must outlive the collector
+	bool AddSwitch(const FCommandLineSwitchDef& Def);
 	// Returns command definitions
 	FArrayView<const FCommandLineCommandDef> GetCommandDefs() const;
 	// Returns switch definitions
-	FArrayView<const FCommandLineSwitchDef> GetSwitchDefs() const;
+	FArrayView<const FCommandLineSwitchDef* const> GetSwitchDefs() const;
 
 private:
 	FArray<FCommandLineCommandDef> m_CommandDefs;
-	FArray<FCommandLineSwitchDef> m_SwitchDefs;
+	FArray<const FCommandLineSwitchDef*> m_SwitchDefs;
 };
 
 // ----------------------------------------------------------------
@@ -89,25 +89,25 @@ class FCommandLine
 	};
 
 public:
-	// Parse command line
-	bool Parse(int nArgs, const char** ppArgs, FArrayView<const FCommandLineCommandDef> CommandDefs, FArrayView<const FCommandLineSwitchDef> SwitchDefs);
-	// Parse command line with switches only
-	bool Parse(int nArgs, const char** ppArgs, FArrayView<const FCommandLineSwitchDef> SwitchDefs);
+	// Register a switch definition before parsing, it must outlive the command line
+	bool RegisterSwitch(const FCommandLineSwitchDef& Switch);
+	// Parse command line using the registered switches
+	bool Parse(int nArgs, const char** ppArgs, FArrayView<const FCommandLineCommandDef> CommandDefs = FArrayView<const FCommandLineCommandDef>());
 
 	// Returns the number of parsed commands
 	int GetNumCommands() const { return m_Commands.GetNum(); }
 	// Returns an index to a command def and it's arguments as and out parameter
 	int GetCommand(int iCommand, FArray<FStaticString>& rArguments) const;
-	// Returns true if the specific switch was passed
-	bool GetSwitch(int iSwitchDef, FString* pValue = nullptr) const;
-	// Returns true if the specific long switch was passed
-	bool GetSwitch(const char* pLongName, FString* pValue = nullptr) const;
-	// Sets rValue to the integer value of the switch or to Default if it was not passed, an invalid value logs an error and returns false
-	bool GetSwitchInt32(int iSwitchDef, int32& rValue, int32 Min, int32 Max, int32 Default) const;
-	// Sets rValue to the finite float value of the switch or to Default if it was not passed, an invalid value logs an error and returns false
-	bool GetSwitchFloat32(int iSwitchDef, float32& rValue, float32 Min, float32 Max, float32 Default) const;
+	// Returns true if the switch was passed
+	bool HasSwitch(const FCommandLineSwitchDef& Switch) const;
+	// Sets rValue to the value of the switch and returns true if it was passed, otherwise leaves it untouched and returns false
+	bool GetSwitchValue(const FCommandLineSwitchDef& Switch, FString& rValue) const;
+	// Sets rValue to the integer value of the switch and leaves it untouched if it was not passed, an invalid value logs an error and returns false
+	bool GetSwitchValue(const FCommandLineSwitchDef& Switch, int32& rValue, int32 Min, int32 Max) const;
+	// Sets rValue to the finite float value of the switch and leaves it untouched if it was not passed, an invalid value logs an error and returns false
+	bool GetSwitchValue(const FCommandLineSwitchDef& Switch, float32& rValue, float32 Min, float32 Max) const;
 	// Returns the arguments that not belong to any command
-	void GetExecutableArguments(FArray<FStaticString>& rArguments) { rArguments = m_ExeArguments; }
+	const FArray<FStaticString>& GetExecutableArguments() const { return m_ExeArguments; }
 	// Returns the executable path
 	FPath GetExeDirectoryPath() const { return m_ExeDirectoryPath; }
 
@@ -115,8 +115,12 @@ public:
 	void PrintHelp();
 
 private:
+	// Returns the index in m_Switches of the switch, or -1 if it was not passed, asserts if the switch is not registered or bRequireValue is set and the switch has no REQUIRE_VALUE
+	int FindPassedSwitch(const FCommandLineSwitchDef& Switch, bool bRequireValue) const;
+
+private:
 	FArrayView<const FCommandLineCommandDef> m_CommandDefs;
-	FArrayView<const FCommandLineSwitchDef> m_SwitchDefs;
+	FArray<const FCommandLineSwitchDef*> m_SwitchDefs;
 	FArrayInplace<const FCommandLineSwitchDef*, 16, true> m_Switches;
 	FArrayInplace<LParsedCommand, 4, true> m_Commands;
 	FArray<FStaticString> m_ExeArguments;

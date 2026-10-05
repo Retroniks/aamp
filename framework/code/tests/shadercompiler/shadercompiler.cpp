@@ -20,21 +20,10 @@
 // ----------------------------------------------------------------
 // Command line definitions
 // ----------------------------------------------------------------
-enum
-{
-	SHADERCOMPILER_SWITCH_OUTPUT,
-	SHADERCOMPILER_SWITCH_FORMATS,
-	SHADERCOMPILER_SWITCH_QUIET,
-	SHADERCOMPILER_SWITCH_HELP,
-};
-
-static const FCommandLineSwitchDef g_SwitchDefs[] =
-{
-	{ 'o', "output",	"Output directory (default: next to each source)",	FCommandLineSwitchDef::REQUIRE_VALUE },
-	{ 'f', "formats",	"Comma separated formats: opengl, spirv, spirv_sdl (default: all)",	FCommandLineSwitchDef::REQUIRE_VALUE },
-	{ 'q', "quiet",		"Only print errors and the summary",				0 },
-	{ 'h', "help",		"Show this help message",							0 },
-};
+static constexpr FCommandLineSwitchDef SHADERCOMPILER_SWITCH_OUTPUT = { 'o', "output", "Output directory (default: next to each source)", FCommandLineSwitchDef::REQUIRE_VALUE };
+static constexpr FCommandLineSwitchDef SHADERCOMPILER_SWITCH_FORMATS = { 'f', "formats", "Comma separated formats: opengl, spirv, spirv_sdl (default: all)", FCommandLineSwitchDef::REQUIRE_VALUE };
+static constexpr FCommandLineSwitchDef SHADERCOMPILER_SWITCH_QUIET = { 'q', "quiet", "Only print errors and the summary", 0 };
+static constexpr FCommandLineSwitchDef SHADERCOMPILER_SWITCH_HELP = { 'h', "help", "Show this help message", 0 };
 
 // ----------------------------------------------------------------
 // Function:	PrintUsage
@@ -174,23 +163,25 @@ static bool CompileSource(FGpuShaderCompiler& rCompiler, const FPath& SourcePath
 int FMain(int nArgs, const char** ppArgs)
 {
 	FCommandLine CmdLine;
-	const bool bParsed = CmdLine.Parse(nArgs, ppArgs, g_SwitchDefs);
+	CmdLine.RegisterSwitch(SHADERCOMPILER_SWITCH_OUTPUT);
+	CmdLine.RegisterSwitch(SHADERCOMPILER_SWITCH_FORMATS);
+	CmdLine.RegisterSwitch(SHADERCOMPILER_SWITCH_QUIET);
+	CmdLine.RegisterSwitch(SHADERCOMPILER_SWITCH_HELP);
 
-	FArray<FStaticString> Arguments;
-	CmdLine.GetExecutableArguments(Arguments);
+	const bool bParsed = CmdLine.Parse(nArgs, ppArgs);
+	const bool bHelp = CmdLine.HasSwitch(SHADERCOMPILER_SWITCH_HELP);
+	const bool bQuiet = CmdLine.HasSwitch(SHADERCOMPILER_SWITCH_QUIET);
+	const FArray<FStaticString>& Arguments = CmdLine.GetExecutableArguments();
 
-	const bool bHelp = CmdLine.GetSwitch(SHADERCOMPILER_SWITCH_HELP);
 	if (!bParsed || bHelp || Arguments.GetNum() == 0)
 	{
 		PrintUsage(CmdLine);
 		return bParsed && bHelp ? 0 : 1;
 	}
 
-	const bool bQuiet = CmdLine.GetSwitch(SHADERCOMPILER_SWITCH_QUIET);
-
 	FArray<FGpuShaderFormat> Formats;
 	FString FormatsValue;
-	if (CmdLine.GetSwitch(SHADERCOMPILER_SWITCH_FORMATS, &FormatsValue))
+	if (CmdLine.GetSwitchValue(SHADERCOMPILER_SWITCH_FORMATS, FormatsValue))
 	{
 		if (!ParseFormats(FormatsValue, Formats))
 		{
@@ -205,7 +196,7 @@ int FMain(int nArgs, const char** ppArgs)
 
 	FPath OutputDirectory;
 	FString OutputValue;
-	if (CmdLine.GetSwitch(SHADERCOMPILER_SWITCH_OUTPUT, &OutputValue))
+	if (CmdLine.GetSwitchValue(SHADERCOMPILER_SWITCH_OUTPUT, OutputValue))
 	{
 		OutputDirectory = FPath::ConstructDirectory(OutputValue);
 		if (!OutputDirectory.CreateDirectoriesOnDisk())
