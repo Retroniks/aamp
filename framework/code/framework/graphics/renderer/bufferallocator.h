@@ -29,7 +29,7 @@ public:
 	void Clear();
 	// Allocates a dynamic buffer view and copies data into CPU staging. Only valid for one frame
 	FGpuBuffer* Alloc(FRenderContext* pRC, uint32 Usage, size_t Size, const void* pData);
-	// Flush CPU staging data to GPU via UploadBufferData
+	// Upload CPU staging data appended since the last flush, cycling the GPU buffers only on the first flush of a frame
 	void FlushUploads(FGpuContext*);
 
 private:
@@ -38,6 +38,9 @@ private:
 
 	uint8* m_pVBStaging = nullptr;
 	uint8* m_pIBStaging = nullptr;
+
+	size_t m_nFlushedVBBytes = 0;
+	size_t m_nFlushedIBBytes = 0;
 
 	FMemoryAllocatorLinear m_VBAllocator;
 	FMemoryAllocatorLinear m_IBAllocator;

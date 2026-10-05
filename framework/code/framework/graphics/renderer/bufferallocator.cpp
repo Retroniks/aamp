@@ -50,6 +50,9 @@ FGpuBufferAllocator::~FGpuBufferAllocator()
 // ----------------------------------------------------------------
 void FGpuBufferAllocator::Clear()
 {
+	m_nFlushedIBBytes = 0;
+	m_nFlushedVBBytes = 0;
+
 	m_IBAllocator.Rewind();
 	m_VBAllocator.Rewind();
 }
@@ -82,15 +85,22 @@ FGpuBuffer* FGpuBufferAllocator::Alloc(FRenderContext* pRC, uint32 Usage, size_t
 
 // ----------------------------------------------------------------
 // Function:	FlushUploads
-// Description:	Upload accumulated staging data to GPU
+// Description:	Upload staging data appended since the last flush to GPU
 // ----------------------------------------------------------------
 void FGpuBufferAllocator::FlushUploads(FGpuContext* pGpuContext)
 {
+	// Only the first flush of a frame may cycle, cycling would discard ranges that submitted passes still reference
 	const size_t VBUsed = m_VBAllocator.GetBytesAllocated();
-	const size_t IBUsed = m_IBAllocator.GetBytesAllocated();
+	if (VBUsed > m_nFlushedVBBytes)
+	{
+		pGpuContext->GetTransferManager()->UploadBufferData(m_pVB, m_pVBStaging + m_nFlushedVBBytes, VBUsed - m_nFlushedVBBytes, m_nFlushedVBBytes, m_nFlushedVBBytes == 0);
+		m_nFlushedVBBytes = VBUsed;
+	}
 
-	if (VBUsed > 0)
-		pGpuContext->GetTransferManager()->UploadBufferData(m_pVB, m_pVBStaging, VBUsed, 0, true);
-	if (IBUsed > 0)
-		pGpuContext->GetTransferManager()->UploadBufferData(m_pIB, m_pIBStaging, IBUsed, 0, true);
+	const size_t IBUsed = m_IBAllocator.GetBytesAllocated();
+	if (IBUsed > m_nFlushedIBBytes)
+	{
+		pGpuContext->GetTransferManager()->UploadBufferData(m_pIB, m_pIBStaging + m_nFlushedIBBytes, IBUsed - m_nFlushedIBBytes, m_nFlushedIBBytes, m_nFlushedIBBytes == 0);
+		m_nFlushedIBBytes = IBUsed;
+	}
 }
