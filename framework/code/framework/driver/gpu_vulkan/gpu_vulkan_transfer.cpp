@@ -54,8 +54,15 @@ FGpuTransferManager_Vulkan::~FGpuTransferManager_Vulkan()
 		m_pContext->GetMemoryAllocator().Free(rUpload.m_StagingAllocation);
 	}
 
+	for (LPooledStaging& rStaging : m_StagingPool)
+	{
+		vkDestroyBuffer(Device, rStaging.m_Buffer, nullptr);
+		m_pContext->GetMemoryAllocator().Free(rStaging.m_Allocation);
+	}
+
 	m_QueuedBufferUploads.Clear();
 	m_QueuedSubRegionUploads.Clear();
+	m_StagingPool.Clear();
 	m_PendingTextureUploads.Clear();
 
 	if (m_TransferTimelineSemaphore != VK_NULL_HANDLE)
@@ -64,26 +71,58 @@ FGpuTransferManager_Vulkan::~FGpuTransferManager_Vulkan()
 
 // ----------------------------------------------------------------
 // Function:	UploadBufferData
-// Description:	Create a staging buffer, copy data in, queue a device-local copy
+// Description:	Copy data into a pooled or new staging buffer and queue a device-local copy
 // ----------------------------------------------------------------
 void FGpuTransferManager_Vulkan::UploadBufferData(FGpuBuffer* pDest, const void* pData, size_t Size, size_t Offset, bool /*bCycleGpuBuffer*/)
 {
 	FGpuBuffer_Vulkan* pDestBuffer = FGpuBuffer_Vulkan::Get(pDest);
 
-	VkBuffer StagingBuffer = VK_NULL_HANDLE;
-	FGpuAllocation StagingAllocation;
-	if (!CreateStagingBuffer(Size, StagingBuffer, StagingAllocation))
-		return;
-
-	FMemory::Copy(StagingAllocation.m_pMappedData, pData, Size);
-
-	FCriticalSectionScope<FMutex> Lock(m_Mutex);
 	LQueuedBufferUpload Upload{};
-	Upload.m_StagingBuffer = StagingBuffer;
-	Upload.m_StagingAllocation = StagingAllocation;
 	Upload.m_DestinationBuffer = pDestBuffer->GetBuffer();
 	Upload.m_DestinationOffset = Offset;
 	Upload.m_Size = Size;
+
+	const bool bPooled = Size <= F_VULKAN_STAGING_POOL_MAX_SIZE;
+	if (bPooled)
+	{
+		FCriticalSectionScope<FMutex> Lock(m_Mutex);
+		if (m_StagingPool.IsNonEmpty())
+		{
+			// Reuse the smallest staging buffer that fits and that no submission still reads
+			const uint64 CompletedId = m_pContext->GetLastCompletedId();
+			int iBest = -1;
+			for (int iStaging = 0; iStaging < m_StagingPool.GetNum(); iStaging++)
+			{
+				const LPooledStaging& rStaging = m_StagingPool[iStaging];
+				if (rStaging.m_Capacity < Size || rStaging.m_SubmitId > CompletedId)
+					continue;
+				if (iBest == -1 || rStaging.m_Capacity < m_StagingPool[iBest].m_Capacity)
+					iBest = iStaging;
+			}
+
+			if (iBest != -1)
+			{
+				Upload.m_StagingBuffer = m_StagingPool[iBest].m_Buffer;
+				Upload.m_StagingAllocation = m_StagingPool[iBest].m_Allocation;
+				Upload.m_StagingCapacity = m_StagingPool[iBest].m_Capacity;
+				m_StagingPool.RemoveAtSwap(iBest);
+			}
+		}
+	}
+
+	if (Upload.m_StagingBuffer == VK_NULL_HANDLE)
+	{
+		// Round pooled buffers up so they still fit when the upload size changes from frame to frame
+		const VkDeviceSize Capacity = bPooled ? FMath::CeilPowerOfTwo(FMax(VkDeviceSize(Size), F_VULKAN_STAGING_POOL_MIN_SIZE)) : VkDeviceSize(Size);
+		if (!CreateStagingBuffer(Capacity, Upload.m_StagingBuffer, Upload.m_StagingAllocation))
+			return;
+
+		Upload.m_StagingCapacity = bPooled ? Capacity : 0;
+	}
+
+	FMemory::Copy(Upload.m_StagingAllocation.m_pMappedData, pData, Size);
+
+	FCriticalSectionScope<FMutex> Lock(m_Mutex);
 	m_QueuedBufferUploads.PushBack(Upload);
 }
 
@@ -422,7 +461,7 @@ void FGpuTransferManager_Vulkan::RegisterPendingTexture(FGpuTexture_Vulkan* pTex
 // Function:	FlushQueuedUploads
 // Description:	Execute all pending buffer and texture copies into CommandBuffer
 // ----------------------------------------------------------------
-void FGpuTransferManager_Vulkan::FlushQueuedUploads(VkCommandBuffer CommandBuffer)
+void FGpuTransferManager_Vulkan::FlushQueuedUploads(VkCommandBuffer CommandBuffer, uint64 SubmitId)
 {
 	FCriticalSectionScope<FMutex> Lock(m_Mutex);
 
@@ -455,13 +494,31 @@ void FGpuTransferManager_Vulkan::FlushQueuedUploads(VkCommandBuffer CommandBuffe
 		vkCmdCopyBuffer(CommandBuffer, rUpload.m_StagingBuffer, rUpload.m_DestinationBuffer, 1, &CopyRegion);
 	}
 
-	// Release buffer staging resources after recording copies
+	// Return pooled staging buffers for reuse once SubmitId completes and release the rest after recording copies
 	for (int iUpload = 0; iUpload < m_QueuedBufferUploads.GetNum(); iUpload++)
 	{
 		LQueuedBufferUpload& rUpload = m_QueuedBufferUploads[iUpload];
-		m_pContext->EnqueueStagingRelease(rUpload.m_StagingBuffer, rUpload.m_StagingAllocation);
+		if (rUpload.m_StagingCapacity > 0)
+			m_StagingPool.PushBack({ rUpload.m_StagingBuffer, rUpload.m_StagingAllocation, rUpload.m_StagingCapacity, SubmitId });
+		else
+			m_pContext->EnqueueStagingRelease(rUpload.m_StagingBuffer, rUpload.m_StagingAllocation);
 	}
 	m_QueuedBufferUploads.Clear();
+
+	// Destroy pooled staging buffers unused for a while, Dispatch already waited for the submissions that read them
+	for (int iStaging = 0; iStaging < m_StagingPool.GetNum();)
+	{
+		LPooledStaging& rStaging = m_StagingPool[iStaging];
+		if (rStaging.m_SubmitId + F_VULKAN_STAGING_POOL_MAX_AGE >= SubmitId)
+		{
+			iStaging++;
+			continue;
+		}
+
+		vkDestroyBuffer(m_pContext->GetDevice(), rStaging.m_Buffer, nullptr);
+		m_pContext->GetMemoryAllocator().Free(rStaging.m_Allocation);
+		m_StagingPool.RemoveAtSwap(iStaging);
+	}
 
 	// Flush sub-region texture uploads
 	for (int iUpload = 0; iUpload < m_QueuedSubRegionUploads.GetNum(); iUpload++)

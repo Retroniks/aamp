@@ -57,9 +57,18 @@ class FGpuTransferManager_Vulkan : public FGpuTransferManager
 	{
 		VkBuffer m_StagingBuffer;
 		FGpuAllocation m_StagingAllocation;
+		VkDeviceSize m_StagingCapacity; // 0 when the staging buffer is not pooled
 		VkBuffer m_DestinationBuffer;
 		VkDeviceSize m_DestinationOffset;
 		VkDeviceSize m_Size;
+	};
+
+	struct LPooledStaging
+	{
+		VkBuffer m_Buffer;
+		FGpuAllocation m_Allocation;
+		VkDeviceSize m_Capacity;
+		uint64 m_SubmitId; // Graphics submission that last read the buffer
 	};
 
 	struct LSubRegionUpload
@@ -105,8 +114,8 @@ public:
 
 	// Register a texture that already has pending staged uploads
 	void RegisterPendingTexture(FGpuTexture_Vulkan* pTexture);
-	// Execute all queued uploads into the provided command buffer and release staging resources
-	void FlushQueuedUploads(VkCommandBuffer CommandBuffer);
+	// Execute all queued uploads into the command buffer submitted as SubmitId and recycle or release staging resources
+	void FlushQueuedUploads(VkCommandBuffer CommandBuffer, uint64 SubmitId);
 
 private:
 	// Create a host visible staging buffer bound to its own mapped allocation
@@ -131,6 +140,7 @@ private:
 	FArray<FGpuTexture_Vulkan*> m_PendingTextureUploads;
 	FArray<LQueuedBufferUpload> m_QueuedBufferUploads;
 	FArray<LSubRegionUpload> m_QueuedSubRegionUploads;
+	FArray<LPooledStaging> m_StagingPool;
 	FGpuContext_Vulkan* m_pContext = nullptr;
 	VkSemaphore m_TransferTimelineSemaphore = VK_NULL_HANDLE;
 	uint64 m_TransferTimelineValue = 0;

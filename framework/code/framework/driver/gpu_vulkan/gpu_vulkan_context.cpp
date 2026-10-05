@@ -1040,9 +1040,12 @@ void FGpuContext_Vulkan::Dispatch(FGpuCommandBufferDesc& Buffer)
 	BeginInfo.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
 	vkBeginCommandBuffer(rFrameData.m_CommandBuffer, &BeginInfo);
 
+	// Dispatch is the only writer of m_LastSubmittedId so the id this submission signals is known before recording
+	const uint64 SignalValue = m_LastSubmittedId.load(std::memory_order_relaxed) + 1;
+
 	// Acquire completed initial transfers, then flush dynamic uploads through the graphics command buffer
 	pTransferManager->FlushInitialResourceAcquires(rFrameData.m_CommandBuffer);
-	pTransferManager->FlushQueuedUploads(rFrameData.m_CommandBuffer);
+	pTransferManager->FlushQueuedUploads(rFrameData.m_CommandBuffer, SignalValue);
 
 	// Dispatch all commands
 	DispatchCommands(rFrameData.m_CommandBuffer, Buffer.m_ppCommands, Buffer.m_nCommands);
@@ -1050,7 +1053,7 @@ void FGpuContext_Vulkan::Dispatch(FGpuCommandBufferDesc& Buffer)
 	vkEndCommandBuffer(rFrameData.m_CommandBuffer);
 
 	// Build submit info
-	const uint64 SignalValue = m_LastSubmittedId.fetch_add(1, std::memory_order_release) + 1;
+	m_LastSubmittedId.store(SignalValue, std::memory_order_release);
 	rFrameData.m_SubmitId = SignalValue;
 
 	// +1 for completed initial-resource transfers and +1 for swapchain image available
