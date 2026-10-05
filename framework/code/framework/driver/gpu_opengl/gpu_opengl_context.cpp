@@ -65,10 +65,7 @@ static void InsertMemoryBarrier(uint32 BarrierFlags)
 // Function:	FGpuContext_OpenGL
 // Description:	N/A
 // ----------------------------------------------------------------
-FGpuContext_OpenGL::FGpuContext_OpenGL()
-{
-	m_Stat.Reset();
-}
+FGpuContext_OpenGL::FGpuContext_OpenGL() = default;
 
 // ----------------------------------------------------------------
 // Function:	~FGpuContext_OpenGL
@@ -467,6 +464,7 @@ void FGpuContext_OpenGL::Dispatch(FGpuCommandBufferDesc& Buffer)
 					// Dispatch with directs args
 					glDispatchCompute(pCommandData->m_GroupCountX, pCommandData->m_GroupCountY, pCommandData->m_GroupCountZ);
 				}
+				m_Stat.AddComputeDispatch();
 
 				// Memory barrier
 				InsertMemoryBarrier(pCommandData->m_BarrierFlags);
@@ -490,6 +488,10 @@ void FGpuContext_OpenGL::Dispatch(FGpuCommandBufferDesc& Buffer)
 
 	if (Buffer.m_Flags & F_GPU_CMDBUFFERFLAG_SYNC_GPU)
 		WaitForGpuIdle();
+
+	// A nested dispatch counts towards the outermost command buffer
+	if (m_DispatchDepth == 1)
+		m_Stat.EndDispatch();
 
 	m_DispatchDepth--;
 }
@@ -528,7 +530,6 @@ void FGpuContext_OpenGL::WaitForGpuIdle()
 // ----------------------------------------------------------------
 void FGpuContext_OpenGL::PageFlip()
 {
-	m_Stat.Reset();
 }
 
 // ----------------------------------------------------------------
@@ -1084,14 +1085,7 @@ void FGpuContext_OpenGL::RenderGeometry(const FGpuCommand_Geometry* pCommand)
 		}
 	}
 
-	// Update stats
-	{
-		m_Stat.m_nGeometryCommands++;
-		if (pGeometry->GetPrimitive() == F_GPU_PRIMITIVE_TRIANGLE_LIST)
-			m_Stat.m_nTriangles += pGeometry->GetCount() / 3;
-		else if (pGeometry->GetPrimitive() == F_GPU_PRIMITIVE_TRIANGLE_STRIP)
-			m_Stat.m_nTriangles += pGeometry->GetCount() - 2;
-	}
+	m_Stat.AddGeometryCommand();
 }
 
 // ----------------------------------------------------------------

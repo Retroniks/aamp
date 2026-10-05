@@ -93,7 +93,7 @@ public:
 	virtual const FGpuInfo& GetInfo() const override final { return m_Info; }
 	virtual const FGpuCapabilities& GetCapabilities() const override final { return m_Capabilities; }
 	virtual const FGpuTransforms& GetTransforms() const override final { return m_Transforms; }
-	virtual const FGpuContextStats& GetStatistics() const override final { static FGpuContextStats Stat{}; return Stat; }
+	virtual const FGpuContextStats& GetStatistics() const override final { return m_Stat; }
 	virtual uint64 GetLastSubmittedId() const override final { return m_LastSubmittedId.load(std::memory_order_acquire); }
 	virtual uint64 GetLastCompletedId() const override final;
 
@@ -178,6 +178,7 @@ private:
 	FGpuInfo m_Info;
 	FGpuCapabilities m_Capabilities;
 	FGpuTransforms m_Transforms;
+	FGpuContextStats m_Stat;
 
 	// Pipeline recording
 	LPipelineRecording m_PipelineRecording;

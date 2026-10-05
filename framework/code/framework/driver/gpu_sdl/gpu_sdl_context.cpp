@@ -241,6 +241,7 @@ void FGpuContext_SDL::Dispatch(FGpuCommandBufferDesc& Buffer)
 	m_bSwapchainAcquired = false;
 
 	DispatchCommands(pSDLCommandBuffer, pSDLRenderPass, Viewport, Buffer.m_ppCommands, Buffer.m_nCommands);
+	m_Stat.EndDispatch();
 
 	// Submit, acquire fence and flush the delete queue for completed submissions
 	SDL_GPUFence* pFence = SDL_SubmitGPUCommandBufferAndAcquireFence(pSDLCommandBuffer);
@@ -634,6 +635,7 @@ void FGpuContext_SDL::DispatchCommands(SDL_GPUCommandBuffer* pSDLCommandBuffer, 
 					// Dispatch with directs args
 					SDL_DispatchGPUCompute(pComputePass, pCommandData->m_GroupCountX, pCommandData->m_GroupCountY, pCommandData->m_GroupCountZ);
 				}
+				m_Stat.AddComputeDispatch();
 
 				// End compute pass
 				SDL_EndGPUComputePass(pComputePass);
@@ -981,6 +983,8 @@ void FGpuContext_SDL::RenderGeometry(SDL_GPURenderPass* pRenderPass, SDL_GPUComm
 		// Non-indexed
 		SDL_DrawGPUPrimitives(pRenderPass, pGeometry->GetCount(), pCommand->m_nInstances, pGeometry->GetFirst(), pCommand->m_iFirstInstance);
 	}
+
+	m_Stat.AddGeometryCommand();
 }
 
 // ----------------------------------------------------------------

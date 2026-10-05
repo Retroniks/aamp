@@ -4,6 +4,7 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/graphics/gpu/gpu_command.h>
 #include <framework/graphics/gpu/gpu_context.h>
 #include <framework/graphics/gpu/gpu_buffer.h>
 #include <framework/graphics/gpu/gpu_pipelinerecord.h>
@@ -132,7 +133,21 @@ public:
 	virtual void ReplayPipelines(const FGpuPipelineRecord&) override final { }
 
 	// The stub has no frame boundary to observe, so the budget is refreshed on every dispatch
-	virtual void Dispatch(FGpuCommandBufferDesc&) override final { m_ResourceManager->Process(); m_ResourceManager->ResetFrameBudget(); }
+	virtual void Dispatch(FGpuCommandBufferDesc& Buffer) override final
+	{
+		m_ResourceManager->Process();
+		m_ResourceManager->ResetFrameBudget();
+
+		for (int iCommand = 0; iCommand < Buffer.m_nCommands; iCommand++)
+		{
+			const FGpuCommandType Type = Buffer.m_ppCommands[iCommand]->m_Type;
+			if (Type == F_GPU_COMMAND_RENDER_GEOMETRY)
+				m_Stat.AddGeometryCommand();
+			else if (Type == F_GPU_COMMAND_DISPATCH_COMPUTE)
+				m_Stat.AddComputeDispatch();
+		}
+		m_Stat.EndDispatch();
+	}
 	virtual void WaitForGpuIdle() override final { }
 	virtual FGpuFence* DispatchAndFence(FGpuCommandBufferDesc& Buffer) override final { Dispatch(Buffer); return nullptr; }
 
@@ -163,9 +178,12 @@ public:
 	virtual const FGpuInfo& GetInfo() const override final { static const FGpuInfo Info{ "Stub", "Stub", "Stub" }; return Info; }
 	virtual const FGpuCapabilities& GetCapabilities() const override final { static FGpuCapabilities Caps{}; return Caps; }
 	virtual const FGpuTransforms& GetTransforms() const override final { static FGpuTransforms Transforms{}; return Transforms; }
-	virtual const FGpuContextStats& GetStatistics() const override final { static FGpuContextStats Stat{}; return Stat; }
+	virtual const FGpuContextStats& GetStatistics() const override final { return m_Stat; }
 	virtual uint64 GetLastSubmittedId() const override final { return 0; }
 	virtual uint64 GetLastCompletedId() const override final { return 0; }
+
+private:
+	FGpuContextStats m_Stat;
 };
 
 F_CLASS_REGISTER_EX(FGpuContext_Stub, "StubGpuDrv");

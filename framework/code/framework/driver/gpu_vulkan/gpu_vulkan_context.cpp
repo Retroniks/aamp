@@ -1132,6 +1132,7 @@ void FGpuContext_Vulkan::Dispatch(FGpuCommandBufferDesc& Buffer)
 
 	// Dispatch all commands
 	DispatchCommands(rFrameData.m_CommandBuffer, Buffer.m_ppCommands, Buffer.m_nCommands);
+	m_Stat.EndDispatch();
 
 	vkEndCommandBuffer(rFrameData.m_CommandBuffer);
 
@@ -1859,6 +1860,7 @@ void FGpuContext_Vulkan::DispatchCommands(VkCommandBuffer CommandBuffer, const F
 				{
 					vkCmdDispatch(CommandBuffer, pCommandData->m_GroupCountX, pCommandData->m_GroupCountY, pCommandData->m_GroupCountZ);
 				}
+				m_Stat.AddComputeDispatch();
 
 				InsertMemoryBarrier(CommandBuffer, pCommandData->m_BarrierFlags, VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT, VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT);
 				if (pCommandData->m_BarrierFlags & F_GPU_BARRIER_SAMPLED_IMAGE)
@@ -2188,6 +2190,8 @@ void FGpuContext_Vulkan::RenderGeometry(VkCommandBuffer CommandBuffer, const FGp
 	{
 		vkCmdDraw(CommandBuffer, pGeometry->GetCount(), pCommand->m_nInstances, pGeometry->GetFirst(), pCommand->m_iFirstInstance);
 	}
+
+	m_Stat.AddGeometryCommand();
 }
 
 // ----------------------------------------------------------------

@@ -115,21 +115,31 @@ public:
 
 // ----------------------------------------------------------------
 // Class:		FGpuContextStats
-// Description:	N/A
+// Description:	Counters of the last dispatched command buffer and the peak since creation
 // ----------------------------------------------------------------
 class FGpuContextStats
 {
 public:
-	void Reset()
-	{
-		m_nGeometryCommands = 0;
-		m_nTriangles = 0;
-	}
+	// Count a draw call in the command buffer being dispatched
+	void AddGeometryCommand() { m_nDispatchGeometryCommands++; }
+	// Count a compute dispatch in the command buffer being dispatched
+	void AddComputeDispatch() { m_nDispatchComputeDispatches++; }
+	// Publish the counters of the dispatched command buffer and update the peak
+	void EndDispatch();
 
 	// Number of draw calls
-	int32 m_nGeometryCommands;
-	// Number of triangles
-	int32 m_nTriangles;
+	int32 GetGeometryCommands() const { return m_nGeometryCommands; }
+	// Number of compute dispatches
+	int32 GetComputeDispatches() const { return m_nComputeDispatches; }
+	// Most draw calls and compute dispatches in one command buffer, compare with FGpuContextDesc::m_nExpectedDrawsPerFrame
+	int32 GetPeakDrawsPerFrame() const { return m_nPeakDrawsPerFrame; }
+
+private:
+	int32 m_nGeometryCommands = 0;
+	int32 m_nComputeDispatches = 0;
+	int32 m_nPeakDrawsPerFrame = 0;
+	int32 m_nDispatchGeometryCommands = 0;
+	int32 m_nDispatchComputeDispatches = 0;
 };
 
 // ----------------------------------------------------------------
