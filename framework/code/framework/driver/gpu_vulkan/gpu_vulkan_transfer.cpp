@@ -494,6 +494,23 @@ void FGpuTransferManager_Vulkan::FlushQueuedUploads(VkCommandBuffer CommandBuffe
 		vkCmdCopyBuffer(CommandBuffer, rUpload.m_StagingBuffer, rUpload.m_DestinationBuffer, 1, &CopyRegion);
 	}
 
+	// Make the copies visible to every later reader, uploads also fill constant, storage and indirect buffers
+	if (m_QueuedBufferUploads.GetNum() > 0)
+	{
+		VkMemoryBarrier2 MemoryBarrier{};
+		MemoryBarrier.sType = VK_STRUCTURE_TYPE_MEMORY_BARRIER_2;
+		MemoryBarrier.srcStageMask = VK_PIPELINE_STAGE_2_COPY_BIT;
+		MemoryBarrier.srcAccessMask = VK_ACCESS_2_TRANSFER_WRITE_BIT;
+		MemoryBarrier.dstStageMask = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
+		MemoryBarrier.dstAccessMask = VK_ACCESS_2_MEMORY_READ_BIT | VK_ACCESS_2_MEMORY_WRITE_BIT;
+
+		VkDependencyInfo DependencyInfo{};
+		DependencyInfo.sType = VK_STRUCTURE_TYPE_DEPENDENCY_INFO;
+		DependencyInfo.memoryBarrierCount = 1;
+		DependencyInfo.pMemoryBarriers = &MemoryBarrier;
+		vkCmdPipelineBarrier2(CommandBuffer, &DependencyInfo);
+	}
+
 	// Return pooled staging buffers for reuse once SubmitId completes and release the rest after recording copies
 	for (int iUpload = 0; iUpload < m_QueuedBufferUploads.GetNum(); iUpload++)
 	{
