@@ -245,11 +245,12 @@ void FModuleAudioPlayer::SetChannelMute(int iChannel, bool bMute)
 void FModuleAudioPlayer::SetInterpolation(bool bInterpolation)
 {
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
-	if (m_VoiceGroup == nullptr)
-		return;
 
-	for (int i = 0; i < m_VoiceGroup->GetNumVoices(); i++)
-		m_VoiceGroup->GetVoice(i).SetInterpolation(bInterpolation);
+	if (m_VoiceGroup)
+	{
+		for (int i = 0; i < m_VoiceGroup->GetNumVoices(); i++)
+			m_VoiceGroup->GetVoice(i).SetInterpolation(bInterpolation);
+	}
 }
 
 // ----------------------------------------------------------------
