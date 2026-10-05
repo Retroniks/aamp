@@ -32,10 +32,11 @@ inline constexpr float32 AAMP_NORMALIZE_MAX_GAIN_DB = 24.0f;
 // Function:	ASongFileRenderer
 // Description:	N/A
 // ----------------------------------------------------------------
-ASongFileRenderer::ASongFileRenderer(const int SampleRate, const bool bMono, const bool bNormalize, const float32 TargetLUFS)
+ASongFileRenderer::ASongFileRenderer(const int SampleRate, const bool bMono, const bool bInterpolation, const bool bNormalize, const float32 TargetLUFS)
 	: m_TargetLUFS(TargetLUFS)
 	, m_SampleRate(SampleRate == F_AUDIO_DEFAULT_RATE ? 48000 : uint(SampleRate))
 	, m_bMono(bMono)
+	, m_bInterpolation(bInterpolation)
 	, m_bNormalize(bNormalize)
 {
 }
@@ -128,6 +129,9 @@ bool ASongFileRenderer::RenderPass(const FModuleSong& Song, const float32 GainDB
 
 	if (!Player.Play(&Song))
 		return false;
+
+	// Play creates the voices, so interpolation can only be set after it
+	Player.SetInterpolation(m_bInterpolation);
 
 	// Render to a temporary file that replaces the file only when the render succeeds
 	FPath TempFilename;

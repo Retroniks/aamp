@@ -29,38 +29,40 @@ F_CLASS_LINK(FAudioDriver_MiniAudio);
 
 enum
 {
-	SWITCH_SHUFFLE,
 	SWITCH_RECURSIVE,
-	SWITCH_NO_LOOP,
-	SWITCH_MONO,
-	SWITCH_RATE,
+	SWITCH_SHUFFLE,
 	SWITCH_LOAD_STARRED,
 	SWITCH_LOAD_PLAYLIST,
+	SWITCH_NO_LOOP,
+	SWITCH_NO_INTERPOLATION,
+	SWITCH_NO_COLORS,
+	SWITCH_MONO,
+	SWITCH_RATE,
 	SWITCH_RENDER_WAV,
-	SWITCH_RENDER_OVERWRITE,
 	SWITCH_RENDER_NORMALIZE,
+	SWITCH_RENDER_OVERWRITE,
 	SWITCH_REGRESSION_TEST,
 	SWITCH_LOAD_TEST,
-	SWITCH_NO_COLORS,
 	SWITCH_LOG,
 };
 
 const FCommandLineSwitchDef g_aSwitchDecls[] =
 {
-	{ 's',	"shuffle",			"Shuffle playlist", 0 },
 	{ 'r',	"recursive",		"Collect files recursively", 0 },
-	{ 'n',	"no-loop",			"Never loop looping modules", 0 },
+	{ 's',	"shuffle",			"Shuffle playlist after loading", 0 },
+	{ 0,	"load-starred",		"Load starred songs", 0 },
+	{ 0,	"load-playlist",	"Load songs from .m3u file", 0 },
+	{ 0,	"no-loop",			"End songs with infinite loops", 0 },
+	{ 0,	"no-interpolation",	"Disable sample interpolation", 0 },
+	{ 0,	"no-colors",		"Disable colored output", 0 },
 	{ 0,	"mono",				"Force mono mixing", 0 },
 	{ 0,	"rate",				"Set mixing sample rate", FCommandLineSwitchDef::REQUIRE_VALUE },
-	{ 0,	"load-starred",		"Load starred songs", 0 },
-	{ 0,	"load-playlist",	"Load songs from text file", 0 },
-	{ 0,	"render-wav",		"Render songs to WAV files, --render-wav=<dir> sets the output directory", 0 },
+	{ 0,	"render-wav",		"Render songs to WAV files in the specified directory", FCommandLineSwitchDef::REQUIRE_VALUE },
+	{ 0,	"render-normalize",	"Normalize rendered songs to a target loudness in LUFS", FCommandLineSwitchDef::REQUIRE_VALUE },
 	{ 0,	"render-overwrite",	"Overwrite existing rendered files instead of skipping them", 0 },
-	{ 0,	"render-normalize",	"Normalize rendered songs to a loudness in LUFS, --render-normalize=<LUFS> sets the target", FCommandLineSwitchDef::REQUIRE_VALUE },
-	{ 0,	"regression-test",	"", FCommandLineSwitchDef::HIDDEN },
-	{ 0,	"load-test",		"", FCommandLineSwitchDef::HIDDEN },
-	{ 0,	"no-colors",		"Disable colored output", 0 },
-	{ 0,	"log",				"Write log output to file", FCommandLineSwitchDef::REQUIRE_VALUE },
+	{ 0,	"regression-test",	"Run regression test", FCommandLineSwitchDef::HIDDEN },
+	{ 0,	"load-test",		"Run load test", FCommandLineSwitchDef::HIDDEN },
+	{ 0,	"log",				"Write log output to file", FCommandLineSwitchDef::REQUIRE_VALUE | FCommandLineSwitchDef::HIDDEN },
 };
 
 inline void print(const char Char) { fputc(Char, stdout); }
@@ -132,7 +134,7 @@ int AMoudlePlayerConsoleApp::Initialize(int nArgs, const char** ppArgs)
 	// Render songs to files, which needs no console or audio device
 	if (FString Directory; m_CommandLine.GetSwitch(SWITCH_RENDER_WAV, &Directory))
 	{
-		ASongFileRenderer Renderer(Options.m_SampleRate, m_CommandLine.GetSwitch(SWITCH_MONO), Options.m_bNormalize, Options.m_NormalizeLUFS);
+		ASongFileRenderer Renderer(Options.m_SampleRate, m_CommandLine.GetSwitch(SWITCH_MONO), m_CommandLine.GetSwitch(SWITCH_NO_INTERPOLATION) == false, Options.m_bNormalize, Options.m_NormalizeLUFS);
 		return Terminate(RenderFiles(Directory, Renderer, m_CommandLine.GetSwitch(SWITCH_RENDER_OVERWRITE)));
 	}
 
@@ -433,11 +435,12 @@ void AMoudlePlayerConsoleApp::PrintUsage(bool bPrintHeading)
 
 	print("\nUsage: aamp [<SWITCHES>] <FILE PATTERN> [FILE PATTERN ...]\n\n");
 	print("Supported file formats:\n");
-	printf("  %-30sProTracker\n\n",					".MOD");
+	printf("  %-30sProTracker\n",					".MOD");
 	printf("  %-30sScream Tracker 3\n",				".S3M");
 	printf("  %-30sImpulse Tracker\n",				".IT");
 	printf("  %-30sFastTracker 2\n",				".XM");
 	printf("  %-30sMulti Track\n",					".MTM");
+	print("\n");
 
 	m_CommandLine.PrintHelp();
 }
@@ -580,6 +583,7 @@ bool AMoudlePlayerConsoleApp::PlaySong()
 
 		// And play
 		m_Player->Play(&m_Song);
+		m_Player->SetInterpolation(m_CommandLine.GetSwitch(SWITCH_NO_INTERPOLATION) == false);
 		m_AudioDriver->Start();
 
 		return true;

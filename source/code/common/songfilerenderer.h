@@ -34,7 +34,7 @@ class ASongFileRenderer
 public:
 	// F_AUDIO_DEFAULT_RATE renders at 48000 Hz since there is no device rate
 	// A normalizing renderer renders each song at the target integrated loudness in LUFS
-	ASongFileRenderer(int SampleRate, bool bMono, bool bNormalize, float32 TargetLUFS);
+	ASongFileRenderer(int SampleRate, bool bMono, bool bInterpolation, bool bNormalize, float32 TargetLUFS);
 
 	// Render the song to a file until the song ends and replace any existing file, a failed render leaves the file untouched
 	bool Render(const FModuleSong& Song, const FPath& Filename);
@@ -65,5 +65,6 @@ private:
 	float32 m_TargetLUFS;
 	uint m_SampleRate;
 	bool m_bMono;
+	bool m_bInterpolation;
 	bool m_bNormalize;
 };
