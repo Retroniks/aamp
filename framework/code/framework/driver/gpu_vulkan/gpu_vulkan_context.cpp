@@ -1223,7 +1223,7 @@ void FGpuContext_Vulkan::TransitionSwapchainImage(VkCommandBuffer CommandBuffer,
 
 	if (OldLayout == VK_IMAGE_LAYOUT_UNDEFINED && NewLayout == VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL)
 	{
-		Barrier.srcStageMask = VK_PIPELINE_STAGE_2_NONE;
+		Barrier.srcStageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT; // Same stage as the image available semaphore wait, so the transition waits for the presentation engine
 		Barrier.srcAccessMask = VK_ACCESS_2_NONE;
 		Barrier.dstStageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT;
 		Barrier.dstAccessMask = VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT;
@@ -1232,7 +1232,7 @@ void FGpuContext_Vulkan::TransitionSwapchainImage(VkCommandBuffer CommandBuffer,
 	{
 		Barrier.srcStageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT;
 		Barrier.srcAccessMask = VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT;
-		Barrier.dstStageMask = VK_PIPELINE_STAGE_2_NONE;
+		Barrier.dstStageMask = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT; // Same stage as the render complete semaphore signal, so present waits for the transition
 		Barrier.dstAccessMask = VK_ACCESS_2_NONE;
 	}
 	else
