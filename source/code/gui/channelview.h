@@ -18,11 +18,11 @@ class FMixerDSP_SpectrumAnalyzer;
 enum class AVisualization
 {
 	OFF,
-	BARS,
-	BARS_WITH_PEAK,
-	STRIPE,
+	LEVELS,
+	LEVELS_WITH_PEAK,
 	SPECTRUM,
-	SPECTRUM_WITH_PEAK
+	SPECTRUM_WITH_PEAK,
+	STRIPE
 };
 
 // ----------------------------------------------------------------
@@ -35,22 +35,30 @@ public:
 	struct ANote
 	{
 		char m_aText[4];
+		char m_aEffect[4];
 	};
 
-	APatternVis() { Clear(); }
-
+	// Forgets the cached pattern
 	void Clear();
+	// Rebuilds the note and effect text when the playing pattern changes
 	void Update(const FModuleSong*, const FModuleState&);
 
-	int GetNumRows() const { return m_nRows; }
-	int GetNumChannels() const { return m_nChannels; }
-	const char* GetNoteText(int iNote) const { return m_Notes[iNote].m_aText; }
+	// Returns the number of rows in the cached pattern
+	F_INLINE int GetNumRows() const { return m_nRows; }
+	// Returns the number of channels in the cached pattern
+	F_INLINE int GetNumChannels() const { return m_nChannels; }
+	// Returns the note text of the cell
+	F_INLINE const char* GetNoteText(int iNote) const { return m_Notes[iNote].m_aText; }
+	// Returns the effect text of the cell or 00 when it has no effect
+	F_INLINE const char* GetEffectText(int iNote) const { return HasEffect(iNote) ? m_Notes[iNote].m_aEffect : "00"; }
+	// Returns true if the cell has an effect
+	F_INLINE bool HasEffect(int iNote) const { return m_Notes[iNote].m_aEffect[0] != 0; }
 
 private:
 	FArray<ANote> m_Notes;
-	int m_iPattern;
-	int m_nChannels;
-	int m_nRows;
+	int m_iPattern = -1;
+	int m_nChannels = 0;
+	int m_nRows = 0;
 };
 
 // ----------------------------------------------------------------
@@ -90,35 +98,59 @@ class AChannelView : public FFillLayout
 
 	struct LMetrics
 	{
+		int m_GutterWidth;
+		int m_NoteWidth;
 		int m_ColumnWidth;
+		int m_CharWidth;
 		int m_FontSize;
 		float32 m_DisplayScale;
+		bool m_bShowEffect;
 	};
 
 public:
 	AChannelView();
 	~AChannelView() = default;
 
+	// Attaches the view to a player and resets the per channel state
 	void Initialize(FAudioDriver* pAudioDriver, FModuleAudioPlayer*, const FModuleInfo*);
+	// Detaches the view from the player and the spectrum analyzer
 	void Finalize();
 
+	// Fetches the latest visualization frame from the player and updates the pattern text and spectrum
 	void UpdatePlayerState();
+	// Selects what is drawn behind the pattern text
 	void SetVisualization(AVisualization Visualization);
+	// Sets the analyzer that feeds the spectrum modes
 	void SetSpectrumAnalyzer(FMixerDSP_SpectrumAnalyzer* pAnalyzer) { m_pSpectrumAnalyzer = pAnalyzer; }
 
+	// Paints the visualization and the pattern text of the current row
 	virtual void Paint(const FStyleSheet*, FCanvas*, const FCanvasRect&, int PaintFlags) const override;
+	// Starts soloing the channel under the mouse
 	virtual bool OnMouseClick(const FInputState&, int Button) override;
+	// Unmutes all channels after soloing
 	virtual bool OnMouseRelease(const FInputState&, int Button) override;
+	// Solos the channel under the mouse while the button is down
 	virtual bool OnMouseMove(const FInputState&) override;
 
+	// Returns the player state of the last frame
 	const FModuleState& GetState() const { return m_FrameVis.m_State; }
 
 private:
+	// Returns the width of the note column from the style sheet
 	int GetColumnWidth() const;
+	// Paints the channel backgrounds
 	void PaintBackground(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const LMetrics& Metrics, const LColors& Colors) const;
+	// Paints the level and stripe visualizations
 	void PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const LMetrics& Metrics, const LColors& Colors) const;
+	// Paints the spectrum visualizations across all channels
 	void PaintSpectrum(FCanvas* pCanvas, const FCanvasRect& Rect, const LMetrics& Metrics, const LColors& Colors) const;
+	// Paints the row numbers and the note and effect text of the visible rows and the channel numbers
 	void PaintText(FCanvas* pCanvas, const FCanvasRect& Rect, const FModuleState& State, int nChannels, const FFont* pFont, const LMetrics& Metrics, const LColors& Colors) const;
+
+	// Returns the rectangle of the row number gutter to the left of the channels
+	static FCanvasRect GetGutterRect(const FCanvasRect& Rect, const LMetrics& Metrics);
+	// Returns the rectangle of a channel column
+	static FCanvasRect GetChannelRect(const FCanvasRect& Rect, const LMetrics& Metrics, int iChannel);
 
 private:
 	FAudioDriver* m_pAudioDriver = nullptr;
@@ -134,6 +166,9 @@ private:
 	bool m_bPlaying = false;
 	bool m_bSoloing = false;
 
+	// Column widths of the last paint, for mapping mouse positions to channels
+	mutable int m_GutterWidth = 0;
+	mutable int m_ColumnWidth = 0;
 	mutable FArray<LChannelVisInfo> m_ChannelVisInfo;
 	mutable FArray<LSpectrumPeak> m_SpectrumPeaks;
 };

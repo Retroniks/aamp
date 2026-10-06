@@ -193,7 +193,7 @@
 	},
 	"AChannelView.Column":
 	{
-		"FixedWidth": int "25"
+		"FixedWidth": int "27"
 	},
 	"AChannelWidget":
 	{

@@ -637,7 +637,7 @@ void AModulePlayerGuiApp::CreateRenderResources()
 {
 	// Create render context
 	m_RenderContext.Reset(new FRenderContext);
-	m_RenderContext->Create(m_MainWindow->GetGpuContext(), F_KIBIBYTES(512), F_KIBIBYTES(256), F_KIBIBYTES(128), nullptr);
+	m_RenderContext->Create(m_MainWindow->GetGpuContext(), F_KIBIBYTES(512), F_KIBIBYTES(512), F_KIBIBYTES(256), nullptr);
 	m_RenderContext->DeclarePass(0, "UI", 512, false);
 
 	// Create render utilities (before GPU thread deactivates context)
@@ -877,11 +877,11 @@ void AModulePlayerGuiApp::ApplyVisualization(int Visualization)
 	switch (Visualization)
 	{
 		case 0: pChannelView->SetVisualization(AVisualization::OFF); break;
-		case 1: pChannelView->SetVisualization(AVisualization::BARS); break;
-		case 2: pChannelView->SetVisualization(AVisualization::BARS_WITH_PEAK); break;
-		case 3: pChannelView->SetVisualization(AVisualization::STRIPE); break;
-		case 4: pChannelView->SetVisualization(AVisualization::SPECTRUM); break;
-		case 5: pChannelView->SetVisualization(AVisualization::SPECTRUM_WITH_PEAK); break;
+		case 1: pChannelView->SetVisualization(AVisualization::LEVELS); break;
+		case 2: pChannelView->SetVisualization(AVisualization::LEVELS_WITH_PEAK); break;
+		case 3: pChannelView->SetVisualization(AVisualization::SPECTRUM); break;
+		case 4: pChannelView->SetVisualization(AVisualization::SPECTRUM_WITH_PEAK); break;
+		case 5: pChannelView->SetVisualization(AVisualization::STRIPE); break;
 	}
 }
 

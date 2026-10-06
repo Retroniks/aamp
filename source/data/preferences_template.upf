@@ -33,11 +33,11 @@ sequential:
 		"Type": "ComboBox",
 		"Values": [
 			"Off",
-			"Bars",
-			"Bars with Peak",
-			"Stripe",
+			"Levels",
+			"Levels with Peak",
 			"Spectrum",
-			"Spectrum with Peak"
+			"Spectrum with Peak",
+			"Stripe"
 		]
 	}
 },

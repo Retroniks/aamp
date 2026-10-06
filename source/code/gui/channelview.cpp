@@ -17,7 +17,7 @@
 
 F_CLASS_REGISTER(AChannelView);
 
-const char* g_aRowStrings[257] = {
+static const char* g_aRowStrings[257] = {
 	"00", "01", "02", "03", "04", "05", "06", "07", "08", "09", "0A", "0B", "0C", "0D", "0E", "0F",
 	"10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "1A", "1B", "1C", "1D", "1E", "1F",
 	"20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "2A", "2B", "2C", "2D", "2E", "2F",
@@ -66,6 +66,33 @@ F_INLINE float32 PeakFalloff(const FTime& Time, const FTime& m_PeakTime)
 }
 
 // ----------------------------------------------------------------
+// Function:	HasLetterEffects
+// Description:	ST3 and IT number their effects from A at 1 and the others use 0-9 followed by A-Z like FT2
+// ----------------------------------------------------------------
+F_INLINE static bool HasLetterEffects(const FModuleSong* pSong)
+{
+	return pSong->IsTracker(FModuleSong::TRACKER_ST3) || pSong->IsTracker(FModuleSong::TRACKER_IT);
+}
+
+// ----------------------------------------------------------------
+// Function:	GetEffectChar
+// Description:	Returns the effect character the tracker of the song shows
+// ----------------------------------------------------------------
+F_INLINE static char GetEffectChar(int Effect, bool bLetters)
+{
+	const int Value = bLetters ? Effect + 9 : Effect;
+
+	if (Value < 10)
+		return char('0' + Value);
+	if (Value < 36)
+		return char('A' + Value - 10);
+
+	return '?';
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ----------------------------------------------------------------
 // Function:	Clear
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -100,8 +127,14 @@ void APatternVis::Update(const FModuleSong* pSong, const FModuleState& State)
 	// IT songs show note off, cut and fade like Impulse Tracker
 	const bool bIT = pSong->IsTracker(FModuleSong::TRACKER_IT);
 
+	// An effect 0 with a param is an arpeggio in PT and FT2 but means no effect in ST3 and IT
+	const bool bLetters = HasLetterEffects(pSong);
+
 	for (const FModuleNote& Note : Pattern.GetNotes())
 	{
+		if (bLetters ? Note.m_Effect != 0 : (Note.m_Effect != 0 || Note.m_EffectParam != 0))
+			FStringTools::Copy(m_Notes[Note.m_Index].m_aEffect, FStringFormat("%c%.2X", GetEffectChar(Note.m_Effect, bLetters), Note.m_EffectParam).GetPtr(), 4);
+
 		if (Note.m_NoteNumber >= 0)
 		{
 			if (Note.m_NoteNumber == F_MOD_NOTE_KEY_OFF)
@@ -165,18 +198,6 @@ void AChannelView::Finalize()
 }
 
 // ----------------------------------------------------------------
-// Function:	SetVisualization
-// Description:	N/A
-// ----------------------------------------------------------------
-void AChannelView::SetVisualization(AVisualization Visualization)
-{
-	m_Visualization = Visualization;
-
-	if (m_pSpectrumAnalyzer)
-		m_pSpectrumAnalyzer->SetEnabled(Visualization == AVisualization::SPECTRUM || Visualization == AVisualization::SPECTRUM_WITH_PEAK);
-}
-
-// ----------------------------------------------------------------
 // Function:	UpdatePlayerState
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -206,6 +227,18 @@ void AChannelView::UpdatePlayerState()
 }
 
 // ----------------------------------------------------------------
+// Function:	SetVisualization
+// Description:	N/A
+// ----------------------------------------------------------------
+void AChannelView::SetVisualization(AVisualization Visualization)
+{
+	m_Visualization = Visualization;
+
+	if (m_pSpectrumAnalyzer)
+		m_pSpectrumAnalyzer->SetEnabled(Visualization == AVisualization::SPECTRUM || Visualization == AVisualization::SPECTRUM_WITH_PEAK);
+}
+
+// ----------------------------------------------------------------
 // Function:	Paint
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -220,11 +253,23 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
 	const int nChannels = m_ChannelVisInfo.GetNum();
 
+	// The effect is as wide as the note and shown when every channel fits with it, otherwise the columns only hold the note
+	const int NoteWidth = GetColumnWidth();
+	const int EffectWidth = NoteWidth;
+	const bool bShowEffect = NoteWidth + nChannels * (NoteWidth + EffectWidth) <= Rect.GetWidth();
+
 	const LMetrics Metrics = {
-		GetColumnWidth(),
+		NoteWidth,
+		NoteWidth,
+		bShowEffect ? NoteWidth + EffectWidth : NoteWidth,
+		FMax(1, pCanvas->GetTextProcessor().Measure("0", pFont, 0).x),
 		pFont->GetSize(),
 		GetUserInterface()->GetDisplayScale(),
+		bShowEffect,
 	};
+
+	m_GutterWidth = Metrics.m_GutterWidth;
+	m_ColumnWidth = Metrics.m_ColumnWidth;
 
 	const LColors Colors = {
 		pStyleSheet->GetColor("NOTE"),
@@ -248,6 +293,65 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 }
 
 // ----------------------------------------------------------------
+// Function:	OnMouseClick
+// Description:	N/A
+// ----------------------------------------------------------------
+bool AChannelView::OnMouseClick(const FInputState& InputState, int /*Button*/)
+{
+	return OnMouseMove(InputState);
+}
+
+// ----------------------------------------------------------------
+// Function:	OnMouseRelease
+// Description:	N/A
+// ----------------------------------------------------------------
+bool AChannelView::OnMouseRelease(const FInputState&, int /*Button*/)
+{
+	if (m_pPlayer && m_bSoloing)
+	{
+		for (int iChannel = m_ChannelVisInfo.GetNum(); iChannel--;)
+			m_pPlayer->SetChannelMute(iChannel, false);
+	}
+
+	m_bSoloing = false;
+
+	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	OnMouseMove
+// Description:	N/A
+// ----------------------------------------------------------------
+bool AChannelView::OnMouseMove(const FInputState& InputState)
+{
+	if (InputState.IsDown(F_INPUT_MOUSE_1))
+	{
+		// Before the first paint the widths are unknown so the note-only layout is assumed
+		const int GutterWidth = m_GutterWidth > 0 ? m_GutterWidth : GetColumnWidth();
+		const int ColumnWidth = m_ColumnWidth > 0 ? m_ColumnWidth : GetColumnWidth();
+		const int x = GetArranged().GetLocalPosition(InputState.GetMousePosition()).x - GutterWidth;
+		const int iSoloChannel = x >= 0 ? x / ColumnWidth : -1;
+
+		m_bSoloing = iSoloChannel >= 0 && iSoloChannel < m_ChannelVisInfo.GetNum();
+
+		if (m_bSoloing)
+		{
+			for (int iChannel = m_ChannelVisInfo.GetNum(); iChannel--;)
+				m_pPlayer->SetChannelMute(iChannel, iChannel != iSoloChannel);
+		}
+		else
+		{
+			for (int iChannel = m_ChannelVisInfo.GetNum(); iChannel--;)
+				m_pPlayer->SetChannelMute(iChannel, false);
+		}
+
+		return true;
+	}
+
+	return false;
+}
+
+// ----------------------------------------------------------------
 // Function:	GetColumnWidth
 // Description:	Carried by a style so the display scale is applied when the sheet loads
 // ----------------------------------------------------------------
@@ -264,20 +368,16 @@ int AChannelView::GetColumnWidth() const
 // ----------------------------------------------------------------
 void AChannelView::PaintBackground(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const LMetrics& Metrics, const LColors& Colors) const
 {
-	FCanvasRect ChannelRect = FCanvasRect::SizeConstruct(Metrics.m_ColumnWidth, Rect.GetHeight());
-	ChannelRect.Align(Rect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_TOP);
-	ChannelRect.Translate(ChannelRect.GetWidth(), 0);
-
 	for (int iChannel = 0; iChannel < nChannels; iChannel++)
 	{
+		const FCanvasRect ChannelRect = GetChannelRect(Rect, Metrics, iChannel);
+		if (!ChannelRect.Overlaps(Rect))
+			break;
+
 		if (m_Visualization == AVisualization::STRIPE)
 			pCanvas->PaintRect(ChannelRect, Colors.Bg0);
 		else
 			pCanvas->PaintRect(ChannelRect, (iChannel & 1) ? Colors.Bg1 : Colors.Bg0);
-
-		ChannelRect.Translate(ChannelRect.GetWidth(), 0);
-		if (!ChannelRect.Overlaps(Rect))
-			break;
 	}
 }
 
@@ -290,18 +390,21 @@ void AChannelView::PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect,
 	if (m_Visualization == AVisualization::OFF || m_Visualization == AVisualization::SPECTRUM || m_Visualization == AVisualization::SPECTRUM_WITH_PEAK)
 		return;
 
-	const int ColumnWidthHalf = Metrics.m_ColumnWidth / 2;
 	const int Inset = ScaleToDisplay(1, Metrics.m_DisplayScale);
-	const int BarWidth = ColumnWidthHalf - Inset;
 	// Texture coordinates stay unscaled so the shader dot pattern keeps its apparent size
-	const int BarPatternWidth = UnscaleFromDisplay(BarWidth, Metrics.m_DisplayScale);
-
-	FCanvasRect ChannelRect = FCanvasRect::SizeConstruct(Metrics.m_ColumnWidth, Rect.GetHeight());
-	ChannelRect.Align(Rect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_TOP);
-	ChannelRect.Translate(ChannelRect.GetWidth(), 0);
+	// The width is whole 3 pixel pattern periods so a bar starts filled and ends empty and two bars never touch with filled pixels
+	const int BarPatternWidth = FMax(3, UnscaleFromDisplay((Metrics.m_ColumnWidth - 3 * Inset) / 2, Metrics.m_DisplayScale) / 3 * 3);
+	const int BarWidth = ScaleToDisplay(BarPatternWidth, Metrics.m_DisplayScale);
+	// The bar pair is centered with one inset between the bars and the rest of the width goes to the outer edges
+	const int LeftBarX = (Metrics.m_ColumnWidth - 2 * BarWidth - Inset) / 2;
+	const int RightBarX = LeftBarX + BarWidth + Inset;
 
 	for (int iChannel = 0; iChannel < nChannels; iChannel++)
 	{
+		const FCanvasRect ChannelRect = GetChannelRect(Rect, Metrics, iChannel);
+		if (!ChannelRect.Overlaps(Rect))
+			break;
+
 		const auto& ChannelInfo = m_FrameVis.m_aChannels[iChannel];
 		LChannelVisInfo& rVisInfo = m_ChannelVisInfo[iChannel];
 
@@ -320,27 +423,27 @@ void AChannelView::PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect,
 		rVisInfo.m_aSmoothEnvelope[0] = (rVisInfo.m_aSmoothEnvelope[0] + aEnvelope[0]) >> 1;
 		rVisInfo.m_aSmoothEnvelope[1] = (rVisInfo.m_aSmoothEnvelope[1] + aEnvelope[1]) >> 1;
 
-		if (m_Visualization == AVisualization::BARS || m_Visualization == AVisualization::BARS_WITH_PEAK)
+		if (m_Visualization == AVisualization::LEVELS || m_Visualization == AVisualization::LEVELS_WITH_PEAK)
 		{
 			if (rVisInfo.m_aSmoothEnvelope[0] > 0)
 			{
 				FCanvasRect TextureRect(0, rVisInfo.m_aSmoothEnvelope[0], BarPatternWidth, 0);
 				FCanvasRect ScreenRect(0, 0, BarWidth, ScaleToDisplay(rVisInfo.m_aSmoothEnvelope[0], Metrics.m_DisplayScale));
 				ScreenRect.Align(ChannelRect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_BOTTOM);
-				ScreenRect.Translate(Inset, 0);
+				ScreenRect.Translate(LeftBarX, 0);
 				pCanvas->PaintCustom(ScreenRect, TextureRect, &m_Attrib, ColorVisualization);
 			}
 			if (rVisInfo.m_aSmoothEnvelope[1] > 0)
 			{
 				FCanvasRect TextureRect(0, rVisInfo.m_aSmoothEnvelope[1], BarPatternWidth, 0);
 				FCanvasRect ScreenRect(0, 0, BarWidth, ScaleToDisplay(rVisInfo.m_aSmoothEnvelope[1], Metrics.m_DisplayScale));
-				ScreenRect.Align(ChannelRect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_BOTTOM);
-				ScreenRect.Translate(-Inset, 0);
+				ScreenRect.Align(ChannelRect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_BOTTOM);
+				ScreenRect.Translate(RightBarX, 0);
 				pCanvas->PaintCustom(ScreenRect, TextureRect, &m_Attrib, ColorVisualization);
 			}
 		}
 
-		if (m_Visualization == AVisualization::BARS_WITH_PEAK)
+		if (m_Visualization == AVisualization::LEVELS_WITH_PEAK)
 		{
 			const FTime Time = FPlatform::GetMonotonicTime();
 
@@ -348,13 +451,13 @@ void AChannelView::PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect,
 			{
 				if (rVisInfo.m_aSmoothEnvelope[i] > rVisInfo.m_aPeak[i])
 				{
-					rVisInfo.m_aPeak[i] = (float32)rVisInfo.m_aSmoothEnvelope[i];
+					rVisInfo.m_aPeak[i] = float32(rVisInfo.m_aSmoothEnvelope[i]);
 					rVisInfo.m_aPeakTime[i] = Time;
 				}
 				else if (rVisInfo.m_aPeak[i] > 0)
 				{
 					rVisInfo.m_aPeak[i] -= PeakFalloff(Time, rVisInfo.m_aPeakTime[i]);
-					rVisInfo.m_aPeak[i] = FMax(rVisInfo.m_aPeak[i], (float32)rVisInfo.m_aSmoothEnvelope[i]);
+					rVisInfo.m_aPeak[i] = FMax(rVisInfo.m_aPeak[i], float32(rVisInfo.m_aSmoothEnvelope[i]));
 				}
 
 				if (rVisInfo.m_aPeak[i] > 0)
@@ -362,9 +465,9 @@ void AChannelView::PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect,
 					const int PeakHeight = ScaleToDisplay(FMath::RoundToInt32(rVisInfo.m_aPeak[i]), Metrics.m_DisplayScale);
 					const int y = ChannelRect.GetBottom() - PeakHeight - Inset;
 					if (i == 0)
-						pCanvas->PaintLine(ivec2(ChannelRect.GetLeft() + Inset, y), ivec2(ChannelRect.GetLeft() + ColumnWidthHalf, y), Colors.Vis0);
+						pCanvas->PaintLine(ivec2(ChannelRect.GetLeft() + LeftBarX, y), ivec2(ChannelRect.GetLeft() + LeftBarX + BarWidth, y), Colors.Vis0);
 					else
-						pCanvas->PaintLine(ivec2(ChannelRect.GetRight() - ColumnWidthHalf, y), ivec2(ChannelRect.GetRight() - Inset, y), Colors.Vis0);
+						pCanvas->PaintLine(ivec2(ChannelRect.GetLeft() + RightBarX, y), ivec2(ChannelRect.GetLeft() + RightBarX + BarWidth, y), Colors.Vis0);
 				}
 			}
 		}
@@ -377,19 +480,15 @@ void AChannelView::PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect,
 			{
 				FCanvasRect RectL = ChannelRect;
 				RectL.TranslateRight(-HalfWidth - Inset);
-				pCanvas->PaintRect(RectL, FColor32(ColorVisualization, (uint8)rVisInfo.m_aSmoothEnvelope[0]));
+				pCanvas->PaintRect(RectL, FColor32(ColorVisualization, uint8(rVisInfo.m_aSmoothEnvelope[0])));
 			}
 			if (rVisInfo.m_aSmoothEnvelope[1] > 0)
 			{
 				FCanvasRect RectR = ChannelRect;
 				RectR.TranslateLeft(HalfWidth + Inset);
-				pCanvas->PaintRect(RectR, FColor32(ColorVisualization, (uint8)rVisInfo.m_aSmoothEnvelope[1]));
+				pCanvas->PaintRect(RectR, FColor32(ColorVisualization, uint8(rVisInfo.m_aSmoothEnvelope[1])));
 			}
 		}
-
-		ChannelRect.Translate(ChannelRect.GetWidth(), 0);
-		if (!ChannelRect.Overlaps(Rect))
-			break;
 	}
 }
 
@@ -404,7 +503,7 @@ void AChannelView::PaintSpectrum(FCanvas* pCanvas, const FCanvasRect& Rect, cons
 		return;
 
 	FCanvasRect SpectrumRect = Rect;
-	SpectrumRect.TranslateLeft(Metrics.m_ColumnWidth);
+	SpectrumRect.TranslateLeft(Metrics.m_GutterWidth);
 
 	const int nBars = m_pSpectrumAnalyzer->GetNumBars();
 	const int TotalWidth = SpectrumRect.GetWidth();
@@ -476,11 +575,13 @@ void AChannelView::PaintText(FCanvas* pCanvas, const FCanvasRect& Rect, const FM
 	const int FontSize = Metrics.m_FontSize;
 	const int Inset = ScaleToDisplay(1, Metrics.m_DisplayScale);
 
-	FCanvasRect ChannelRect = FCanvasRect::SizeConstruct(Metrics.m_ColumnWidth, Rect.GetHeight());
-	ChannelRect.Align(Rect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_TOP);
-
 	for (int iChannel = -1; iChannel < nChannels; iChannel++)
 	{
+		// The gutter holding the row numbers comes before the first channel
+		const FCanvasRect ChannelRect = iChannel < 0 ? GetGutterRect(Rect, Metrics) : GetChannelRect(Rect, Metrics, iChannel);
+		if (!ChannelRect.Overlaps(Rect))
+			break;
+
 		FCanvasRect TextRect = ChannelRect;
 		TextRect.TranslateTop(FontSize * 2 - Inset);
 
@@ -512,8 +613,25 @@ void AChannelView::PaintText(FCanvas* pCanvas, const FCanvasRect& Rect, const FM
 				{
 					const auto& ChannelInfo = m_FrameVis.m_aChannels[iChannel];
 					const int iNote = i * nChannels + iChannel;
-					pCanvas->PaintText(TextRect, m_PatternVis.GetNoteText(iNote), pFont,
-					                   ChannelInfo.m_bMuted ? Colors.ChannelMuted : TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);
+					const FColor32& CellColor = ChannelInfo.m_bMuted ? Colors.ChannelMuted : TextColor;
+
+					// The note stays centered in its own width and the effect gets the remainder
+					FCanvasRect NoteRect = TextRect;
+					NoteRect.TranslateRight(Metrics.m_NoteWidth - Metrics.m_ColumnWidth);
+					pCanvas->PaintText(NoteRect, m_PatternVis.GetNoteText(iNote), pFont, CellColor, F_TEXTSTYLE_ALIGN_H_CENTER);
+
+					if (Metrics.m_bShowEffect)
+					{
+						// The effect is dimmer than the note and an empty effect is dimmer still
+						const bool bHasEffect = m_PatternVis.HasEffect(iNote);
+						FColor32 EffectColor = CellColor;
+						EffectColor.SetAlphaI8(uint8(EffectColor.GetAlphaI8() >> (bHasEffect ? 1 : 3)));
+
+						// The empty effect is drawn without its blank letter at the same place as the blank would put it
+						FCanvasRect EffectRect = TextRect;
+						EffectRect.TranslateLeft(Metrics.m_NoteWidth + (bHasEffect ? 0 : Metrics.m_CharWidth));
+						pCanvas->PaintText(EffectRect, m_PatternVis.GetEffectText(iNote), pFont, EffectColor, F_TEXTSTYLE_ALIGN_H_CENTER);
+					}
 				}
 				else if (i <= 256)
 				{
@@ -543,65 +661,32 @@ void AChannelView::PaintText(FCanvas* pCanvas, const FCanvasRect& Rect, const FM
 				pCanvas->PaintText(ChannelRect, "XX", pFont, Colors.ChannelMuted, F_TEXTSTYLE_ALIGN_H_CENTER);
 			}
 		}
-
-		ChannelRect.Translate(ChannelRect.GetWidth(), 0);
-		if (!ChannelRect.Overlaps(Rect))
-			break;
 	}
 }
 
 // ----------------------------------------------------------------
-// Function:	OnMouseClick
+// Function:	GetGutterRect
 // Description:	N/A
 // ----------------------------------------------------------------
-bool AChannelView::OnMouseClick(const FInputState& InputState, int /*Button*/)
+FCanvasRect AChannelView::GetGutterRect(const FCanvasRect& Rect, const LMetrics& Metrics)
 {
-	return OnMouseMove(InputState);
+	FCanvasRect GutterRect = FCanvasRect::SizeConstruct(Metrics.m_GutterWidth, Rect.GetHeight());
+	GutterRect.Align(Rect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_TOP);
+
+	return GutterRect;
 }
 
 // ----------------------------------------------------------------
-// Function:	OnMouseRelease
+// Function:	GetChannelRect
 // Description:	N/A
 // ----------------------------------------------------------------
-bool AChannelView::OnMouseRelease(const FInputState&, int /*Button*/)
+FCanvasRect AChannelView::GetChannelRect(const FCanvasRect& Rect, const LMetrics& Metrics, int iChannel)
 {
-	if (m_pPlayer && m_bSoloing)
-	{
-		for (int iChannel = m_ChannelVisInfo.GetNum(); iChannel--;)
-			m_pPlayer->SetChannelMute(iChannel, false);
-	}
+	F_ASSERT(iChannel >= 0);
 
-	m_bSoloing = false;
+	FCanvasRect ChannelRect = FCanvasRect::SizeConstruct(Metrics.m_ColumnWidth, Rect.GetHeight());
+	ChannelRect.Align(Rect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_TOP);
+	ChannelRect.Translate(Metrics.m_GutterWidth + iChannel * Metrics.m_ColumnWidth, 0);
 
-	return false;
-}
-
-
-// ----------------------------------------------------------------
-// Function:	OnMouseMove
-// Description:	N/A
-// ----------------------------------------------------------------
-bool AChannelView::OnMouseMove(const FInputState& InputState)
-{
-	if (InputState.IsDown(F_INPUT_MOUSE_1))
-	{
-		const int iSoloChannel = GetArranged().GetLocalPosition(InputState.GetMousePosition()).x / GetColumnWidth() - 1;
-
-		m_bSoloing = iSoloChannel >= 0 && iSoloChannel < m_ChannelVisInfo.GetNum();
-
-		if (m_bSoloing)
-		{
-			for (int iChannel = m_ChannelVisInfo.GetNum(); iChannel--;)
-				m_pPlayer->SetChannelMute(iChannel, iChannel != iSoloChannel);
-		}
-		else
-		{
-			for (int iChannel = m_ChannelVisInfo.GetNum(); iChannel--;)
-				m_pPlayer->SetChannelMute(iChannel, false);
-		}
-
-		return true;
-	}
-
-	return false;
+	return ChannelRect;
 }
