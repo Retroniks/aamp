@@ -672,9 +672,9 @@ bool FModuleSong::LoadMOD(FReader& rStream, const FModulePreferences& Preference
 	if (pModuleInfo)
 	{
 		pModuleInfo->m_Name = FString(aSongName, sizeof(aSongName));
-		pModuleInfo->m_Format = FStringFormat("MOD (%s)", g_aTrackerNames[int(Tracker)]);
+		pModuleInfo->m_Format = FStringFormat("MOD (%s)", nSamples == 15 ? "15 samples" : FString(aSignature, 4).GetPtr());
 		pModuleInfo->m_Comment = "";
-		pModuleInfo->m_TrackerName = nSamples == 15 ? g_aTrackerNames[int(Tracker)] : FString(aSignature, 4);
+		pModuleInfo->m_TrackerName = g_aTrackerNames[int(Tracker)];
 		pModuleInfo->m_Name.Replace('\0', ' ');
 		pModuleInfo->m_Name.Trim();
 	}
