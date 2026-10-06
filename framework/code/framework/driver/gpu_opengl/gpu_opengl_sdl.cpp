@@ -46,7 +46,7 @@ bool FGpuContext_OpenGL_SDL::Create(FWindow* pWindow, const FGpuContextDesc& Inf
 	const int MinorVersion = (m_OpenGLVersion / 10) % 10;
 
 	int ContextFlags = SDL_GL_CONTEXT_FORWARD_COMPATIBLE_FLAG;
-	if (Info.m_bValidation)
+	if (Info.m_ValidationLevel > 0)
 		ContextFlags |= SDL_GL_CONTEXT_DEBUG_FLAG;
 
 	if (Info.m_pShareContext)

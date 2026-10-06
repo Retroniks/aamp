@@ -101,7 +101,7 @@ bool FGpuContext_SDL::Create(FWindow* pWindow, const FGpuContextDesc& Info)
 
 	// Device properties
 	const SDL_PropertiesID DeviceProperties = SDL_CreateProperties();
-	SDL_SetBooleanProperty(DeviceProperties, SDL_PROP_GPU_DEVICE_CREATE_DEBUGMODE_BOOLEAN, Info.m_bValidation);
+	SDL_SetBooleanProperty(DeviceProperties, SDL_PROP_GPU_DEVICE_CREATE_DEBUGMODE_BOOLEAN, Info.m_ValidationLevel > 0);
 	SDL_SetBooleanProperty(DeviceProperties, SDL_PROP_GPU_DEVICE_CREATE_PREFERLOWPOWER_BOOLEAN, !Info.m_bFavorDiscreteGPU);
 	SDL_SetBooleanProperty(DeviceProperties, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_PRIVATE_BOOLEAN, (ShaderFormats & SDL_GPU_SHADERFORMAT_PRIVATE) != 0);
 	SDL_SetBooleanProperty(DeviceProperties, SDL_PROP_GPU_DEVICE_CREATE_SHADERS_SPIRV_BOOLEAN, (ShaderFormats & SDL_GPU_SHADERFORMAT_SPIRV) != 0);

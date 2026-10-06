@@ -50,18 +50,18 @@ static bool IsInstanceLayerAvailable(const char* pLayerName)
 
 // ----------------------------------------------------------------
 // Function:	IsInstanceExtensionAvailable
-// Description:	Returns true when the named instance extension is available
+// Description:	Returns true when the named instance extension is available, from the named layer if given
 // ----------------------------------------------------------------
-static bool IsInstanceExtensionAvailable(const char* pExtensionName)
+static bool IsInstanceExtensionAvailable(const char* pExtensionName, const char* pLayerName = nullptr)
 {
 	uint32 nExtensions = 0;
-	const VkResult CountResult = vkEnumerateInstanceExtensionProperties(nullptr, &nExtensions, nullptr);
+	const VkResult CountResult = vkEnumerateInstanceExtensionProperties(pLayerName, &nExtensions, nullptr);
 	if ((CountResult != VK_SUCCESS && CountResult != VK_INCOMPLETE) || nExtensions == 0)
 		return false;
 
 	FArray<VkExtensionProperties> Extensions;
 	Extensions.SetNum(nExtensions);
-	if (vkEnumerateInstanceExtensionProperties(nullptr, &nExtensions, Extensions.GetPtr()) != VK_SUCCESS)
+	if (vkEnumerateInstanceExtensionProperties(pLayerName, &nExtensions, Extensions.GetPtr()) != VK_SUCCESS)
 		return false;
 
 	for (const VkExtensionProperties& Extension : Extensions)
@@ -219,7 +219,7 @@ bool FGpuContext_Vulkan::Create(FWindow* pWindow, const FGpuContextDesc& Info)
 	m_SwapchainDesc.m_Size = pWindow->GetDrawableSize();
 	m_SwapchainDesc.m_SwapInterval = Info.m_SwapInterval;
 
-	if (!CreateInstance(Info.m_ApplicationName, Info.m_bValidation))
+	if (!CreateInstance(Info.m_ApplicationName, Info.m_ValidationLevel))
 		return false;
 
 	SDL_Window* pSDLWindow = FSafeCast<FWindow_SDL>(pWindow)->GetSDLWindow();
@@ -288,9 +288,9 @@ bool FGpuContext_Vulkan::Create(FWindow* pWindow, const FGpuContextDesc& Info)
 
 // ----------------------------------------------------------------
 // Function:	CreateInstance
-// Description:	Create VkInstance with SDL extensions and optional validation
+// Description:	Create VkInstance with SDL extensions and optional validation and synchronization validation
 // ----------------------------------------------------------------
-bool FGpuContext_Vulkan::CreateInstance(const FString& ApplicationName, bool bValidation)
+bool FGpuContext_Vulkan::CreateInstance(const FString& ApplicationName, int ValidationLevel)
 {
 	// SDL Vulkan instance extensions
 	uint32 nSDLExtensions = 0;
@@ -303,20 +303,25 @@ bool FGpuContext_Vulkan::CreateInstance(const FString& ApplicationName, bool bVa
 
 	// Checked rather than assumed, a missing layer would otherwise fail vkCreateInstance and the whole context
 	const char* pValidationLayers[] = { "VK_LAYER_KHRONOS_validation" };
-	const bool bValidationLayer = bValidation && IsInstanceLayerAvailable(pValidationLayers[0]);
-	const bool bDebugUtils = bValidation && IsInstanceExtensionAvailable(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
+	const bool bValidationLayer = ValidationLevel > 0 && IsInstanceLayerAvailable(pValidationLayers[0]);
+	const bool bDebugUtils = ValidationLevel > 0 && IsInstanceExtensionAvailable(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
+	const bool bLayerSettings = bValidationLayer && ValidationLevel > 1 && IsInstanceExtensionAvailable(VK_EXT_LAYER_SETTINGS_EXTENSION_NAME, pValidationLayers[0]);
 	const uint32 nValidationLayers = bValidationLayer ? 1 : 0;
 
-	if (bValidation && !bValidationLayer)
+	if (ValidationLevel > 0 && !bValidationLayer)
 		FLog::Warning("[VulkanDrv] %s is not present, continuing without GPU validation", pValidationLayers[0]);
-	if (bValidation && !bDebugUtils)
+	if (ValidationLevel > 0 && !bDebugUtils)
 		FLog::Warning("[VulkanDrv] %s is not present, validation messages will not reach the log", VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
+	if (bValidationLayer && ValidationLevel > 1 && !bLayerSettings)
+		FLog::Warning("[VulkanDrv] %s is not present, continuing without synchronization validation", VK_EXT_LAYER_SETTINGS_EXTENSION_NAME);
 
 	FArray<const char*> InstanceExtensions;
 	for (uint32 i = 0; i < nSDLExtensions; i++)
 		InstanceExtensions.PushBack(ppSDLExtensions[i]);
 	if (bDebugUtils)
 		InstanceExtensions.PushBack(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
+	if (bLayerSettings)
+		InstanceExtensions.PushBack(VK_EXT_LAYER_SETTINGS_EXTENSION_NAME);
 
 	// Declared out here so it can be chained into instance creation and then reused for the messenger itself
 	VkDebugUtilsMessengerCreateInfoEXT DebugInfo{};
@@ -327,6 +332,21 @@ bool FGpuContext_Vulkan::CreateInstance(const FString& ApplicationName, bool bVa
 		DebugInfo.messageType = VK_DEBUG_UTILS_MESSAGE_TYPE_GENERAL_BIT_EXT | VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT;
 		DebugInfo.pfnUserCallback = DebugMessengerCallback;
 	}
+
+	// Synchronization validation is off by default in the validation layer
+	const VkBool32 SyncValidation = VK_TRUE;
+	VkLayerSettingEXT SyncValidationSetting{};
+	SyncValidationSetting.pLayerName = pValidationLayers[0];
+	SyncValidationSetting.pSettingName = "validate_sync";
+	SyncValidationSetting.type = VK_LAYER_SETTING_TYPE_BOOL32_EXT;
+	SyncValidationSetting.valueCount = 1;
+	SyncValidationSetting.pValues = &SyncValidation;
+
+	VkLayerSettingsCreateInfoEXT LayerSettingsInfo{};
+	LayerSettingsInfo.sType = VK_STRUCTURE_TYPE_LAYER_SETTINGS_CREATE_INFO_EXT;
+	LayerSettingsInfo.pNext = bDebugUtils ? &DebugInfo : nullptr;
+	LayerSettingsInfo.settingCount = 1;
+	LayerSettingsInfo.pSettings = &SyncValidationSetting;
 
 	VkApplicationInfo AppInfo{};
 	AppInfo.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
@@ -341,7 +361,7 @@ bool FGpuContext_Vulkan::CreateInstance(const FString& ApplicationName, bool bVa
 	InstanceInfo.ppEnabledExtensionNames = InstanceExtensions.GetPtr();
 	InstanceInfo.enabledLayerCount = nValidationLayers;
 	InstanceInfo.ppEnabledLayerNames = nValidationLayers > 0 ? pValidationLayers : nullptr;
-	InstanceInfo.pNext = bDebugUtils ? &DebugInfo : nullptr;
+	InstanceInfo.pNext = bLayerSettings ? &LayerSettingsInfo : LayerSettingsInfo.pNext;
 
 	const VkResult CreateResult = vkCreateInstance(&InstanceInfo, nullptr, &m_Instance);
 	if (CreateResult != VK_SUCCESS)

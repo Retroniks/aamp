@@ -420,6 +420,7 @@ void FGpuTexture_Vulkan::FlushUploads(VkCommandBuffer CommandBuffer, FArray<FGpu
 			pStagingReleases->PushBack({ rUpload.m_StagingBuffer, rUpload.m_StagingAllocation });
 		else
 			m_pContext->EnqueueStagingRelease(rUpload.m_StagingBuffer, rUpload.m_StagingAllocation);
+
 		rUpload.m_StagingBuffer = VK_NULL_HANDLE;
 	}
 

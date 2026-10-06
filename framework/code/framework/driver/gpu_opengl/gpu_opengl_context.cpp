@@ -113,7 +113,7 @@ bool FGpuContext_OpenGL::Create(FWindow* pWindow, const FGpuContextDesc& Info)
 	m_Transforms.m_ShadowBiasTransform.Scale(vec3(0.5f, 0.5f, 0.5f));
 
 	// Enable debug output in OpenGL version 4.3 or higher
-	if (Info.m_bValidation && m_OpenGLVersion >= 430)
+	if (Info.m_ValidationLevel > 0 && m_OpenGLVersion >= 430)
 	{
 		glEnable(GL_DEBUG_OUTPUT);
 		glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);

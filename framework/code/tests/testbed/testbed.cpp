@@ -239,7 +239,7 @@ public:
 			F_ASSERT(bShareContext && iWindow > 0 || !bShareContext);
 
 			FGpuContextDesc GpuContextDesc;
-			GpuContextDesc.m_bValidation = true;
+			GpuContextDesc.m_ValidationLevel = 2;
 
 			FWindowDesc WindowDesc;
 			WindowDesc.m_Caption = aGpuContextClassNames[iWindow];
