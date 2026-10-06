@@ -96,15 +96,20 @@ class AChannelView : public FFillLayout
 		const FColor32& Bg1;
 	};
 
-	struct LMetrics
+	struct LLayout
 	{
 		int m_GutterWidth;
 		int m_NoteWidth;
 		int m_ColumnWidth;
+		bool m_bShowEffect;
+	};
+
+	struct LMetrics
+	{
+		LLayout m_Layout;
 		int m_CharWidth;
 		int m_FontSize;
 		float32 m_DisplayScale;
-		bool m_bShowEffect;
 	};
 
 public:
@@ -136,8 +141,14 @@ public:
 	const FModuleState& GetState() const { return m_FrameVis.m_State; }
 
 private:
+	// Smooths the channel envelopes and holds their peaks
+	void UpdateLevels();
+	// Holds and lets fall the peaks of the spectrum bars
+	void UpdateSpectrumPeaks();
 	// Returns the width of the note column from the style sheet
 	int GetColumnWidth() const;
+	// Returns the column layout for the arranged width, shared by painting and mouse hit testing
+	LLayout CalcLayout(int Width) const;
 	// Paints the channel backgrounds
 	void PaintBackground(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const LMetrics& Metrics, const LColors& Colors) const;
 	// Paints the level and stripe visualizations
@@ -153,22 +164,19 @@ private:
 	static FCanvasRect GetChannelRect(const FCanvasRect& Rect, const LMetrics& Metrics, int iChannel);
 
 private:
+	FArray<LChannelVisInfo> m_ChannelVisInfo;
+	FArray<LSpectrumPeak> m_SpectrumPeaks;
+	FModuleVisFrame m_FrameVis;
+	FGpuGraphicsAttrib m_Attrib;
+	FGpuGraphicsAttrib m_SpectrumAttrib;
 	FAudioDriver* m_pAudioDriver = nullptr;
 	FMixerDSP_SpectrumAnalyzer* m_pSpectrumAnalyzer = nullptr;
 	FModuleAudioPlayer* m_pPlayer = nullptr;
 	FModuleInfo const* m_pInfo = nullptr;
-	FGpuGraphicsAttrib m_Attrib;
-	FGpuGraphicsAttrib m_SpectrumAttrib;
-	AVisualization m_Visualization = AVisualization::OFF;
+
 	APatternVis m_PatternVis;
-	FModuleVisFrame m_FrameVis;
+	AVisualization m_Visualization = AVisualization::OFF;
 
 	bool m_bPlaying = false;
 	bool m_bSoloing = false;
-
-	// Column widths of the last paint, for mapping mouse positions to channels
-	mutable int m_GutterWidth = 0;
-	mutable int m_ColumnWidth = 0;
-	mutable FArray<LChannelVisInfo> m_ChannelVisInfo;
-	mutable FArray<LSpectrumPeak> m_SpectrumPeaks;
 };

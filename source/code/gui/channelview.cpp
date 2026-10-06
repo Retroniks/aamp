@@ -217,8 +217,14 @@ void AChannelView::UpdatePlayerState()
 		{
 			m_PatternVis.Update(m_pPlayer->GetSong(), m_FrameVis.m_State);
 
+			if (m_Visualization == AVisualization::LEVELS || m_Visualization == AVisualization::LEVELS_WITH_PEAK || m_Visualization == AVisualization::STRIPE)
+				UpdateLevels();
+
 			if (m_pSpectrumAnalyzer && (m_Visualization == AVisualization::SPECTRUM || m_Visualization == AVisualization::SPECTRUM_WITH_PEAK))
+			{
 				m_pSpectrumAnalyzer->Compute();
+				UpdateSpectrumPeaks();
+			}
 		}
 
 		if (m_bPlaying != bWasPlaying)
@@ -253,23 +259,12 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
 	const int nChannels = m_ChannelVisInfo.GetNum();
 
-	// The effect is as wide as the note and shown when every channel fits with it, otherwise the columns only hold the note
-	const int NoteWidth = GetColumnWidth();
-	const int EffectWidth = NoteWidth;
-	const bool bShowEffect = NoteWidth + nChannels * (NoteWidth + EffectWidth) <= Rect.GetWidth();
-
 	const LMetrics Metrics = {
-		NoteWidth,
-		NoteWidth,
-		bShowEffect ? NoteWidth + EffectWidth : NoteWidth,
+		CalcLayout(Rect.GetWidth()),
 		FMax(1, pCanvas->GetTextProcessor().Measure("0", pFont, 0).x),
 		pFont->GetSize(),
 		GetUserInterface()->GetDisplayScale(),
-		bShowEffect,
 	};
-
-	m_GutterWidth = Metrics.m_GutterWidth;
-	m_ColumnWidth = Metrics.m_ColumnWidth;
 
 	const LColors Colors = {
 		pStyleSheet->GetColor("NOTE"),
@@ -326,11 +321,9 @@ bool AChannelView::OnMouseMove(const FInputState& InputState)
 {
 	if (InputState.IsDown(F_INPUT_MOUSE_1))
 	{
-		// Before the first paint the widths are unknown so the note-only layout is assumed
-		const int GutterWidth = m_GutterWidth > 0 ? m_GutterWidth : GetColumnWidth();
-		const int ColumnWidth = m_ColumnWidth > 0 ? m_ColumnWidth : GetColumnWidth();
-		const int x = GetArranged().GetLocalPosition(InputState.GetMousePosition()).x - GutterWidth;
-		const int iSoloChannel = x >= 0 ? x / ColumnWidth : -1;
+		const LLayout Layout = CalcLayout(GetArranged().GetRect().GetWidth());
+		const int x = GetArranged().GetLocalPosition(InputState.GetMousePosition()).x - Layout.m_GutterWidth;
+		const int iSoloChannel = x >= 0 ? x / Layout.m_ColumnWidth : -1;
 
 		m_bSoloing = iSoloChannel >= 0 && iSoloChannel < m_ChannelVisInfo.GetNum();
 
@@ -352,6 +345,87 @@ bool AChannelView::OnMouseMove(const FInputState& InputState)
 }
 
 // ----------------------------------------------------------------
+// Function:	UpdateLevels
+// Description:	N/A
+// ----------------------------------------------------------------
+void AChannelView::UpdateLevels()
+{
+	const bool bPeak = m_Visualization == AVisualization::LEVELS_WITH_PEAK;
+	const FTime Time = FPlatform::GetMonotonicTime();
+	const int nChannels = m_ChannelVisInfo.GetNum();
+
+	for (int iChannel = 0; iChannel < nChannels; iChannel++)
+	{
+		const auto& ChannelInfo = m_FrameVis.m_aChannels[iChannel];
+		LChannelVisInfo& rVisInfo = m_ChannelVisInfo[iChannel];
+
+		int aEnvelope[2] = { 0, 0 };
+		if (ChannelInfo.m_bPlaying)
+		{
+			aEnvelope[0] = FMath::RoundToInt32(ChannelInfo.m_aOutput[0] * 255.0f);
+			aEnvelope[1] = FMath::RoundToInt32(ChannelInfo.m_aOutput[1] * 255.0f);
+		}
+
+		rVisInfo.m_aSmoothEnvelope[0] = (rVisInfo.m_aSmoothEnvelope[0] + aEnvelope[0]) >> 1;
+		rVisInfo.m_aSmoothEnvelope[1] = (rVisInfo.m_aSmoothEnvelope[1] + aEnvelope[1]) >> 1;
+
+		if (bPeak)
+		{
+			for (int i = 0; i < 2; i++)
+			{
+				if (rVisInfo.m_aSmoothEnvelope[i] > rVisInfo.m_aPeak[i])
+				{
+					rVisInfo.m_aPeak[i] = float32(rVisInfo.m_aSmoothEnvelope[i]);
+					rVisInfo.m_aPeakTime[i] = Time;
+				}
+				else if (rVisInfo.m_aPeak[i] > 0)
+				{
+					rVisInfo.m_aPeak[i] -= PeakFalloff(Time, rVisInfo.m_aPeakTime[i]);
+					rVisInfo.m_aPeak[i] = FMax(rVisInfo.m_aPeak[i], float32(rVisInfo.m_aSmoothEnvelope[i]));
+				}
+			}
+		}
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	UpdateSpectrumPeaks
+// Description:	N/A
+// ----------------------------------------------------------------
+void AChannelView::UpdateSpectrumPeaks()
+{
+	if (m_Visualization != AVisualization::SPECTRUM_WITH_PEAK || m_pSpectrumAnalyzer == nullptr)
+		return;
+
+	const int nBars = m_pSpectrumAnalyzer->GetNumBars();
+	const FTime Time = FPlatform::GetMonotonicTime();
+
+	if (m_SpectrumPeaks.GetNum() != nBars)
+	{
+		m_SpectrumPeaks.Clear();
+		m_SpectrumPeaks.SetNum(nBars);
+	}
+
+	for (int iBar = 0; iBar < nBars; iBar++)
+	{
+		const float32 Magnitude = m_pSpectrumAnalyzer->GetBar(iBar);
+		LSpectrumPeak& rPeak = m_SpectrumPeaks[iBar];
+
+		if (Magnitude > rPeak.m_Peak)
+		{
+			rPeak.m_Peak = Magnitude;
+			rPeak.m_PeakTime = Time;
+		}
+		else if (rPeak.m_Peak > 0.0f)
+		{
+			// The falloff is in the 0 to 255 units of the bars peak, so it falls at the same rate relative to the full height
+			rPeak.m_Peak -= PeakFalloff(Time, rPeak.m_PeakTime) / 255.0f;
+			rPeak.m_Peak = FMax(rPeak.m_Peak, Magnitude);
+		}
+	}
+}
+
+// ----------------------------------------------------------------
 // Function:	GetColumnWidth
 // Description:	Carried by a style so the display scale is applied when the sheet loads
 // ----------------------------------------------------------------
@@ -360,6 +434,19 @@ int AChannelView::GetColumnWidth() const
 	const FStyleSheet* pStyleSheet = GetUserInterface()->GetStyleSheet();
 
 	return FMax(1, pStyleSheet->FindStyle("AChannelView.Column").m_FixedWidth);
+}
+
+// ----------------------------------------------------------------
+// Function:	CalcLayout
+// Description:	The effect is as wide as the note and shown when every channel fits with it, otherwise the columns only hold the note
+// ----------------------------------------------------------------
+AChannelView::LLayout AChannelView::CalcLayout(int Width) const
+{
+	const int NoteWidth = GetColumnWidth();
+	const int EffectWidth = NoteWidth;
+	const bool bShowEffect = NoteWidth + m_ChannelVisInfo.GetNum() * (NoteWidth + EffectWidth) <= Width;
+
+	return { NoteWidth, NoteWidth, bShowEffect ? NoteWidth + EffectWidth : NoteWidth, bShowEffect };
 }
 
 // ----------------------------------------------------------------
@@ -393,10 +480,10 @@ void AChannelView::PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect,
 	const int Inset = ScaleToDisplay(1, Metrics.m_DisplayScale);
 	// Texture coordinates stay unscaled so the shader dot pattern keeps its apparent size
 	// The width is whole 3 pixel pattern periods so a bar starts filled and ends empty and two bars never touch with filled pixels
-	const int BarPatternWidth = FMax(3, UnscaleFromDisplay((Metrics.m_ColumnWidth - 3 * Inset) / 2, Metrics.m_DisplayScale) / 3 * 3);
+	const int BarPatternWidth = FMax(3, UnscaleFromDisplay((Metrics.m_Layout.m_ColumnWidth - 3 * Inset) / 2, Metrics.m_DisplayScale) / 3 * 3);
 	const int BarWidth = ScaleToDisplay(BarPatternWidth, Metrics.m_DisplayScale);
 	// The bar pair is centered with one inset between the bars and the rest of the width goes to the outer edges
-	const int LeftBarX = (Metrics.m_ColumnWidth - 2 * BarWidth - Inset) / 2;
+	const int LeftBarX = (Metrics.m_Layout.m_ColumnWidth - 2 * BarWidth - Inset) / 2;
 	const int RightBarX = LeftBarX + BarWidth + Inset;
 
 	for (int iChannel = 0; iChannel < nChannels; iChannel++)
@@ -406,22 +493,12 @@ void AChannelView::PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect,
 			break;
 
 		const auto& ChannelInfo = m_FrameVis.m_aChannels[iChannel];
-		LChannelVisInfo& rVisInfo = m_ChannelVisInfo[iChannel];
+		const LChannelVisInfo& rVisInfo = m_ChannelVisInfo[iChannel];
 
 		F_ASSERT(ChannelInfo.m_NoteAge >= 0);
 		const FColor32 ColorVisualization = FColorTransfer::ToSRGB8(FMath::Lerp(
 			FColorTransfer::ToLinear(Colors.Vis0), FColorTransfer::ToLinear(Colors.Vis1),
 			ChannelInfo.m_NoteAge / (ChannelInfo.m_NoteAge + 16.0f)));
-
-		int aEnvelope[2] = { 0, 0 };
-		if (ChannelInfo.m_bPlaying)
-		{
-			aEnvelope[0] = FMath::RoundToInt32(ChannelInfo.m_aOutput[0] * 255.0f);
-			aEnvelope[1] = FMath::RoundToInt32(ChannelInfo.m_aOutput[1] * 255.0f);
-		}
-
-		rVisInfo.m_aSmoothEnvelope[0] = (rVisInfo.m_aSmoothEnvelope[0] + aEnvelope[0]) >> 1;
-		rVisInfo.m_aSmoothEnvelope[1] = (rVisInfo.m_aSmoothEnvelope[1] + aEnvelope[1]) >> 1;
 
 		if (m_Visualization == AVisualization::LEVELS || m_Visualization == AVisualization::LEVELS_WITH_PEAK)
 		{
@@ -445,21 +522,8 @@ void AChannelView::PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect,
 
 		if (m_Visualization == AVisualization::LEVELS_WITH_PEAK)
 		{
-			const FTime Time = FPlatform::GetMonotonicTime();
-
 			for (int i = 0; i < 2; i++)
 			{
-				if (rVisInfo.m_aSmoothEnvelope[i] > rVisInfo.m_aPeak[i])
-				{
-					rVisInfo.m_aPeak[i] = float32(rVisInfo.m_aSmoothEnvelope[i]);
-					rVisInfo.m_aPeakTime[i] = Time;
-				}
-				else if (rVisInfo.m_aPeak[i] > 0)
-				{
-					rVisInfo.m_aPeak[i] -= PeakFalloff(Time, rVisInfo.m_aPeakTime[i]);
-					rVisInfo.m_aPeak[i] = FMax(rVisInfo.m_aPeak[i], float32(rVisInfo.m_aSmoothEnvelope[i]));
-				}
-
 				if (rVisInfo.m_aPeak[i] > 0)
 				{
 					const int PeakHeight = ScaleToDisplay(FMath::RoundToInt32(rVisInfo.m_aPeak[i]), Metrics.m_DisplayScale);
@@ -503,19 +567,14 @@ void AChannelView::PaintSpectrum(FCanvas* pCanvas, const FCanvasRect& Rect, cons
 		return;
 
 	FCanvasRect SpectrumRect = Rect;
-	SpectrumRect.TranslateLeft(Metrics.m_GutterWidth);
+	SpectrumRect.TranslateLeft(Metrics.m_Layout.m_GutterWidth);
 
 	const int nBars = m_pSpectrumAnalyzer->GetNumBars();
 	const int TotalWidth = SpectrumRect.GetWidth();
 	const int AreaHeight = SpectrumRect.GetHeight();
 	const int Inset = ScaleToDisplay(1, Metrics.m_DisplayScale);
-	const FTime Time = FPlatform::GetMonotonicTime();
-
-	if (m_SpectrumPeaks.GetNum() != nBars)
-	{
-		m_SpectrumPeaks.Clear();
-		m_SpectrumPeaks.SetNum(nBars);
-	}
+	// The peaks follow the analyzer on the player update, so they may be missing for a frame after a mode change
+	const bool bDrawPeak = bPeak && m_SpectrumPeaks.GetNum() == nBars;
 
 	for (int iBar = 0; iBar < nBars; iBar++)
 	{
@@ -540,23 +599,9 @@ void AChannelView::PaintSpectrum(FCanvas* pCanvas, const FCanvasRect& Rect, cons
 			pCanvas->PaintCustom(ScreenRect, TextureRect, &m_SpectrumAttrib, BarColor);
 		}
 
-		if (bPeak)
+		if (bDrawPeak)
 		{
-			LSpectrumPeak& rPeak = m_SpectrumPeaks[iBar];
-
-			if (Magnitude > rPeak.m_Peak)
-			{
-				rPeak.m_Peak = Magnitude;
-				rPeak.m_PeakTime = Time;
-			}
-			else if (rPeak.m_Peak > 0.0f)
-			{
-				// The falloff is in the 0 to 255 units of the bars peak, so it falls at the same rate relative to the full height
-				rPeak.m_Peak -= PeakFalloff(Time, rPeak.m_PeakTime) / 255.0f;
-				rPeak.m_Peak = FMax(rPeak.m_Peak, Magnitude);
-			}
-
-			const int PeakHeight = FMath::RoundToInt32(rPeak.m_Peak * float32(AreaHeight));
+			const int PeakHeight = FMath::RoundToInt32(m_SpectrumPeaks[iBar].m_Peak * float32(AreaHeight));
 			if (PeakHeight > 0)
 			{
 				const int y = SpectrumRect.GetBottom() - PeakHeight - Inset;
@@ -617,10 +662,10 @@ void AChannelView::PaintText(FCanvas* pCanvas, const FCanvasRect& Rect, const FM
 
 					// The note stays centered in its own width and the effect gets the remainder
 					FCanvasRect NoteRect = TextRect;
-					NoteRect.TranslateRight(Metrics.m_NoteWidth - Metrics.m_ColumnWidth);
+					NoteRect.TranslateRight(Metrics.m_Layout.m_NoteWidth - Metrics.m_Layout.m_ColumnWidth);
 					pCanvas->PaintText(NoteRect, m_PatternVis.GetNoteText(iNote), pFont, CellColor, F_TEXTSTYLE_ALIGN_H_CENTER);
 
-					if (Metrics.m_bShowEffect)
+					if (Metrics.m_Layout.m_bShowEffect)
 					{
 						// The effect is dimmer than the note and an empty effect is dimmer still
 						const bool bHasEffect = m_PatternVis.HasEffect(iNote);
@@ -629,7 +674,7 @@ void AChannelView::PaintText(FCanvas* pCanvas, const FCanvasRect& Rect, const FM
 
 						// The empty effect is drawn without its blank letter at the same place as the blank would put it
 						FCanvasRect EffectRect = TextRect;
-						EffectRect.TranslateLeft(Metrics.m_NoteWidth + (bHasEffect ? 0 : Metrics.m_CharWidth));
+						EffectRect.TranslateLeft(Metrics.m_Layout.m_NoteWidth + (bHasEffect ? 0 : Metrics.m_CharWidth));
 						pCanvas->PaintText(EffectRect, m_PatternVis.GetEffectText(iNote), pFont, EffectColor, F_TEXTSTYLE_ALIGN_H_CENTER);
 					}
 				}
@@ -670,7 +715,7 @@ void AChannelView::PaintText(FCanvas* pCanvas, const FCanvasRect& Rect, const FM
 // ----------------------------------------------------------------
 FCanvasRect AChannelView::GetGutterRect(const FCanvasRect& Rect, const LMetrics& Metrics)
 {
-	FCanvasRect GutterRect = FCanvasRect::SizeConstruct(Metrics.m_GutterWidth, Rect.GetHeight());
+	FCanvasRect GutterRect = FCanvasRect::SizeConstruct(Metrics.m_Layout.m_GutterWidth, Rect.GetHeight());
 	GutterRect.Align(Rect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_TOP);
 
 	return GutterRect;
@@ -684,9 +729,9 @@ FCanvasRect AChannelView::GetChannelRect(const FCanvasRect& Rect, const LMetrics
 {
 	F_ASSERT(iChannel >= 0);
 
-	FCanvasRect ChannelRect = FCanvasRect::SizeConstruct(Metrics.m_ColumnWidth, Rect.GetHeight());
+	FCanvasRect ChannelRect = FCanvasRect::SizeConstruct(Metrics.m_Layout.m_ColumnWidth, Rect.GetHeight());
 	ChannelRect.Align(Rect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_TOP);
-	ChannelRect.Translate(Metrics.m_GutterWidth + iChannel * Metrics.m_ColumnWidth, 0);
+	ChannelRect.Translate(Metrics.m_Layout.m_GutterWidth + iChannel * Metrics.m_Layout.m_ColumnWidth, 0);
 
 	return ChannelRect;
 }
