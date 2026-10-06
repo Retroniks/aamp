@@ -145,6 +145,8 @@ AMainFrame::AMainFrame()
 	m_EventHandler.Register("MainFrame.Playlist:Open", FDelegateFactory::Create<&LThisClass::Event_Playlist_Open>(this), true);
 	m_EventHandler.Register("MainFrame.Playlist:OpenDirectory", FDelegateFactory::Create<&LThisClass::Event_Playlist_OpenDirectory>(this), true);
 	m_EventHandler.Register("MainFrame.Playlist:OpenStarred", FDelegateFactory::Create<&LThisClass::Event_Playlist_OpenStarred>(this), true);
+	m_EventHandler.Register("MainFrame.Playlist:Add", FDelegateFactory::Create<&LThisClass::Event_Playlist_Add>(this), true);
+	m_EventHandler.Register("MainFrame.Playlist:AddDirectory", FDelegateFactory::Create<&LThisClass::Event_Playlist_AddDirectory>(this), true);
 	m_EventHandler.Register("MainFrame.Playlist:SaveAs", FDelegateFactory::Create<&LThisClass::Event_Playlist_SaveAs>(this), true);
 	m_EventHandler.Register("MainFrame.Playlist:SaveFilteredAs", FDelegateFactory::Create<&LThisClass::Event_Playlist_SaveFilteredAs>(this), true);
 	m_EventHandler.Register("MainFrame.Playlist:WriteZip", FDelegateFactory::Create<&LThisClass::Event_Playlist_WriteZip>(this), true);
@@ -692,12 +694,15 @@ FSharedPtr<APlaylistSongWidget> AMainFrame::GetPlayingListItem()
 // Function:	OpenDirectory
 // Description:	N/A
 // ----------------------------------------------------------------
-void AMainFrame::OpenDirectory(const FPath& Path)
+void AMainFrame::OpenDirectory(const FPath& Path, bool bAppend)
 {
 	F_CRITICAL_SECTION_SCOPE(m_OpenMutex);
 
 	OpenPopup(FStringFormat("Scanning %s", Path.GetPtr()));
 	ClearFilter();
+
+	if (!bAppend)
+		m_Playlist.Clear();
 
 	m_DefaultOpenPath = Path;
 
@@ -713,7 +718,7 @@ void AMainFrame::OpenDirectory(const FPath& Path)
 // Function:	OpenFiles
 // Description:	N/A
 // ----------------------------------------------------------------
-void AMainFrame::OpenFiles(const FArray<FPath>& Paths)
+void AMainFrame::OpenFiles(const FArray<FPath>& Paths, bool bAppend)
 {
 	if (Paths.IsEmpty())
 		return;
@@ -726,6 +731,9 @@ void AMainFrame::OpenFiles(const FArray<FPath>& Paths)
 		OpenPopup(FStringFormat("Opening %d files", Paths.GetNum()));
 
 	ClearFilter();
+
+	if (!bAppend)
+		m_Playlist.Clear();
 
 	m_DefaultOpenPath = Paths[0].GetDirectories();
 
@@ -754,6 +762,58 @@ void AMainFrame::OpenFiles(const FArray<FPath>& Paths)
 
 	RefreshPlaylistWidget();
 	ClosePopup();
+}
+
+// ----------------------------------------------------------------
+// Function:	BrowseDirectory
+// Description:	Let the user pick a directory and open it
+// ----------------------------------------------------------------
+bool AMainFrame::BrowseDirectory(FUserInterface* pUI, bool bAppend)
+{
+	FDiskBrowser::LParams Parameters;
+	FDiskBrowser::LResult Result;
+
+	Parameters.m_Mode = FDiskBrowser::LMode::OPEN_DIRECTORY;
+	Parameters.m_LayerLayout = FindChild("MainFrame.LayerLayout");
+	Parameters.m_InitialPath = m_DefaultOpenPath;
+
+	// Open dialog
+	if (FDiskBrowser::Open(pUI, Parameters, Result) == FDiskBrowser::RETURNCODE_OK && Result.m_Paths[0].IsDirectoryPath())
+	{
+		OpenDirectory(Result.m_Paths[0], bAppend);
+		return true;
+	}
+
+	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	BrowseFiles
+// Description:	Let the user pick files and open them
+// ----------------------------------------------------------------
+bool AMainFrame::BrowseFiles(FUserInterface* pUI, bool bAppend)
+{
+	FDiskBrowser::LParams Parameters;
+	FDiskBrowser::LResult Result;
+
+	Parameters.m_Mode = FDiskBrowser::LMode::OPEN_FILE;
+	Parameters.m_bMultiSelect = true;
+	Parameters.m_InitialPath = m_DefaultOpenPath;
+	Parameters.m_LayerLayout = FindChild("MainFrame.LayerLayout");
+	Parameters.m_ListFileTypes.PushBack("m3u");
+	Parameters.m_ListFileTypes.PushBack("zip");
+
+	for (int i = 0; i < F_ARRAY_LENGTH(AAMP_SUPPORTED_FILE_TYPES); i++)
+		Parameters.m_ListFileTypes.PushBack(AAMP_SUPPORTED_FILE_TYPES[i]);
+
+	// Open dialog
+	if (FDiskBrowser::Open(pUI, Parameters, Result) == FDiskBrowser::RETURNCODE_OK && Result.m_Paths.IsNonEmpty())
+	{
+		OpenFiles(Result.m_Paths, bAppend);
+		return true;
+	}
+
+	return false;
 }
 
 // ----------------------------------------------------------------
@@ -940,27 +1000,7 @@ void AMainFrame::Previous()
 // ----------------------------------------------------------------
 bool AMainFrame::Event_Playlist_Open(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
 {
-	FDiskBrowser::LParams Parameters;
-	FDiskBrowser::LResult Result;
-
-	Parameters.m_Mode = FDiskBrowser::LMode::OPEN_FILE;
-	Parameters.m_bMultiSelect = true;
-	Parameters.m_InitialPath = m_DefaultOpenPath;
-	Parameters.m_LayerLayout = FindChild("MainFrame.LayerLayout");
-	Parameters.m_ListFileTypes.PushBack("m3u");
-	Parameters.m_ListFileTypes.PushBack("zip");
-
-	for (int i = 0; i < F_ARRAY_LENGTH(AAMP_SUPPORTED_FILE_TYPES); i++)
-		Parameters.m_ListFileTypes.PushBack(AAMP_SUPPORTED_FILE_TYPES[i]);
-
-	// Open dialog
-	if (FDiskBrowser::Open(pUI, Parameters, Result) == FDiskBrowser::RETURNCODE_OK && Result.m_Paths.IsNonEmpty())
-	{
-		OpenFiles(Result.m_Paths);
-		return true;
-	}
-
-	return false;
+	return BrowseFiles(pUI, false);
 }
 
 // ----------------------------------------------------------------
@@ -969,21 +1009,7 @@ bool AMainFrame::Event_Playlist_Open(FUserInterface* pUI, const FSharedPtr<FWidg
 // ----------------------------------------------------------------
 bool AMainFrame::Event_Playlist_OpenDirectory(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
 {
-	FDiskBrowser::LParams Parameters;
-	FDiskBrowser::LResult Result;
-
-	Parameters.m_Mode = FDiskBrowser::LMode::OPEN_DIRECTORY;
-	Parameters.m_LayerLayout = FindChild("MainFrame.LayerLayout");
-	Parameters.m_InitialPath = m_DefaultOpenPath;
-
-	// Open dialog
-	if (FDiskBrowser::Open(pUI, Parameters, Result) == FDiskBrowser::RETURNCODE_OK && Result.m_Paths[0].IsDirectoryPath())
-	{
-		OpenDirectory(Result.m_Paths[0]);
-		return true;
-	}
-
-	return false;
+	return BrowseDirectory(pUI, false);
 }
 
 // ----------------------------------------------------------------
@@ -1002,6 +1028,24 @@ bool AMainFrame::Event_Playlist_OpenStarred(FUserInterface*, const FSharedPtr<FW
 	RefreshPlaylistWidget();
 
 	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_Playlist_Add
+// Description:	N/A
+// ----------------------------------------------------------------
+bool AMainFrame::Event_Playlist_Add(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
+{
+	return BrowseFiles(pUI, true);
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_Playlist_AddDirectory
+// Description:	N/A
+// ----------------------------------------------------------------
+bool AMainFrame::Event_Playlist_AddDirectory(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
+{
+	return BrowseDirectory(pUI, true);
 }
 
 // ----------------------------------------------------------------
@@ -1413,9 +1457,9 @@ bool AMainFrame::Event_DropFile(FUserInterface*, const FSharedPtr<FWidgetEvent>&
 	const FPath& Path = FSafeCast<FWidgetEvent_Parameter<FPath>>(Event)->GetParameter();
 
 	if (Path.IsDirectoryPath())
-		OpenDirectory(Path);
+		OpenDirectory(Path, true);
 	else
-		OpenFiles({ Path });
+		OpenFiles({ Path }, true);
 
 	return true;
 }

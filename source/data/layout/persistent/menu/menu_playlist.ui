@@ -4,19 +4,35 @@ sequential:
 {
 	"Class": "FMenuItemButton",
 	"Event": "MainFrame.Playlist:Open",
-	"Text": "Add Files"
+	"Text": "Open"
 },
 sequential:
 {
 	"Class": "FMenuItemButton",
 	"Event": "MainFrame.Playlist:OpenDirectory",
-	"Text": "Add Directory"
+	"Text": "Open Directory"
 },
 sequential:
 {
 	"Class": "FMenuItemButton",
 	"Event": "MainFrame.Playlist:OpenStarred",
 	"Text": "Open Starred"
+},
+sequential:
+{
+	"Class": "FMenuItemSeparator"
+},
+sequential:
+{
+	"Class": "FMenuItemButton",
+	"Event": "MainFrame.Playlist:Add",
+	"Text": "Add"
+},
+sequential:
+{
+	"Class": "FMenuItemButton",
+	"Event": "MainFrame.Playlist:AddDirectory",
+	"Text": "Add Directory"
 },
 sequential:
 {

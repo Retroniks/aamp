@@ -75,8 +75,10 @@ private:
 	void SetItemStarred(const FSharedPtr<APlaylistSongWidget>&, bool bStarred);
 	FSharedPtr<APlaylistSongWidget> GetPlayingListItem();
 
-	void OpenDirectory(const FPath& Path);
-	void OpenFiles(const FArray<FPath>& Paths);
+	void OpenDirectory(const FPath& Path, bool bAppend);
+	void OpenFiles(const FArray<FPath>& Paths, bool bAppend);
+	bool BrowseDirectory(FUserInterface* pUI, bool bAppend);
+	bool BrowseFiles(FUserInterface* pUI, bool bAppend);
 	void RemoveSelected();
 
 	void Play(bool bScrollTo);
@@ -92,6 +94,8 @@ private:
 	bool Event_Playlist_Open(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_OpenDirectory(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_OpenStarred(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	bool Event_Playlist_Add(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	bool Event_Playlist_AddDirectory(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_SaveAs(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_SaveFilteredAs(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_WriteZip(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
