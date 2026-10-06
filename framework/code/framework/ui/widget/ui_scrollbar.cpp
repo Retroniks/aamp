@@ -106,7 +106,9 @@ bool FScrollBar::OnMouseMove(const FInputState& InputState)
 
 		if (ArrangedRect.GetHeight() > 0)
 		{
-			const int WindowPosition = m_ContentHeight * (LocalMousePosition[1] - m_ThumbClickOffset) / ArrangedRect.GetHeight();
+			const int64 ContentHeight = m_ContentHeight;
+			const int64 ThumbTop = LocalMousePosition[1] - m_ThumbClickOffset;
+			const int WindowPosition = int(ContentHeight * ThumbTop / ArrangedRect.GetHeight());
 			SetWindowPosition(WindowPosition);
 		}
 	}
@@ -303,8 +305,11 @@ FCanvasRect FScrollBarVertical::GetThumbRect(const FCanvasRect &Rect) const
 
 	if (m_ContentHeight > m_WindowHeight)
 	{
-		ThumbHeight = FMax(Rect.GetHeight() * m_WindowHeight / m_ContentHeight, 24);
-		ThumbPosition = (Rect.GetHeight() - ThumbHeight) * m_WindowPosition / (m_ContentHeight - m_WindowHeight);
+		const int64 TrackHeight = Rect.GetHeight();
+		ThumbHeight = FMax(int(TrackHeight * m_WindowHeight / m_ContentHeight), 24);
+
+		const int64 ThumbTravel = Rect.GetHeight() - ThumbHeight;
+		ThumbPosition = int(ThumbTravel * m_WindowPosition / (m_ContentHeight - m_WindowHeight));
 	}
 
 	FCanvasRect ThumbRect = FCanvasRect::SizeConstruct(ivec2(Rect.GetWidth(), ThumbHeight));
