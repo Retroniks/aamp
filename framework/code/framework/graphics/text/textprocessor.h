@@ -9,9 +9,9 @@
 #include <framework/base/math/rect.h>
 #include <framework/base/types/color.h>
 #include <framework/base/container/array.h>
+#include <framework/base/container/stringview.h>
 
 class FFont;
-class FString;
 class FGlyphCache;
 struct FFontMetrics;
 
@@ -101,19 +101,19 @@ public:
 	void Initialize(FGlyphCache* pGlyphCache) { m_pGlyphCache = pGlyphCache; }
 
 	// Returns the dimensions of the specified text string with the specified font and flags
-	ivec2 Measure(const FString& Text, const FFont*, int TextStyle, const ivec2* pLayoutSize = nullptr);
+	ivec2 Measure(const FStringView& Text, const FFont*, int TextStyle, const ivec2* pLayoutSize = nullptr);
 	// Build glyph geometry of the specified text string with the specified font and flags
-	ivec2 BuildGeometry(const FRect<int>& LayoutRect, const FString& Text, const FFont*, int TextStyle, FArray<LTextGeometry>& rTextGeometry, const FTextEditParams* = nullptr);
+	ivec2 BuildGeometry(const FRect<int>& LayoutRect, const FStringView& Text, const FFont*, int TextStyle, FArray<LTextGeometry>& rTextGeometry, const FTextEditParams* = nullptr);
 	// Returns the caret index nearest to the specified screen position
-	int HitTest(const FRect<int>& LayoutRect, const FString& Text, const FFont*, int TextStyle, int CaretPosition, ivec2 PixelPos);
+	int HitTest(const FRect<int>& LayoutRect, const FStringView& Text, const FFont*, int TextStyle, int CaretPosition, ivec2 PixelPos);
 
 private:
 	// Used by Measure and BuildGeometry
-	ivec2 InternalProcess(const FString& Text, const FFont*, int TextStyle, const FRect<int>* pLayoutRect, FArray<LTextGeometry>* pTextGeometry, const FTextEditParams*, LHitTestRequest* = nullptr);
+	ivec2 InternalProcess(const FStringView& Text, const FFont*, int TextStyle, const FRect<int>* pLayoutRect, FArray<LTextGeometry>* pTextGeometry, const FTextEditParams*, LHitTestRequest* = nullptr);
 	// Build geometry for text editing graphics
 	void BuildTextEditGeometry(LTextEditState&, const FFontMetrics&, int LeftPenX, int RightPenX, int PenY, int PenPosition, bool bLineBreak, FArray<LTextGeometry>& rTextGeometry);
 	// Returns true if a line break is necessary for word-wrapping
-	bool CheckWordWrap(const FFont*, const char* pRemainingGlyphCodes, float32 RemainingLayoutWidth, float32 PenX);
+	bool CheckWordWrap(const FFont*, const char* pRemainingGlyphCodes, const char* pEnd, float32 RemainingLayoutWidth, float32 PenX);
 	// Returns the pen position of the first tab stop after the specified pen position
 	float32 GetNextTabStop(const FFont*, float32 PenX) const;
 	// Returns true if the glyph can be followed by a line break

@@ -115,7 +115,7 @@ void FCanvas::PopViewport()
 // Function:	PaintText
 // Description:	N/A
 // ----------------------------------------------------------------
-ivec2 FCanvas::PaintText(const FCanvasRect& LayoutRect, const FString& Text, const FFont* pFont, const FColor32& Color, int TextStyle, FTextEditParams* pTextEditParams, FGpuBlendMode BlendMode)
+ivec2 FCanvas::PaintText(const FCanvasRect& LayoutRect, const FStringView& Text, const FFont* pFont, const FColor32& Color, int TextStyle, FTextEditParams* pTextEditParams, FGpuBlendMode BlendMode)
 {
 	const ivec2 Measure = m_TextProcessor.BuildGeometry(LayoutRect, Text, pFont, TextStyle, m_TextGeometry, pTextEditParams);
 

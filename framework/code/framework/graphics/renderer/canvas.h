@@ -102,7 +102,7 @@ public:
 	void PopViewport();
 
 	// Paints text in the input rectangle with the specified text style
-	ivec2 PaintText(const FCanvasRect& LayoutRect, const FString& Text, const FFont*, const FColor32& Color, int TextStyle = 0, FTextEditParams* = nullptr, FGpuBlendMode = F_GPU_BLENDMODE_ALPHABLEND);
+	ivec2 PaintText(const FCanvasRect& LayoutRect, const FStringView& Text, const FFont*, const FColor32& Color, int TextStyle = 0, FTextEditParams* = nullptr, FGpuBlendMode = F_GPU_BLENDMODE_ALPHABLEND);
 	// Paints a line between to points
 	void PaintLine(const ivec2& p0, const ivec2& p1, const FColor32& Color, FGpuBlendMode = F_GPU_BLENDMODE_ALPHABLEND);
 	// Paints a filled rectangle

@@ -13,7 +13,7 @@
 // Function:	Measure
 // Description:	N/A
 // ----------------------------------------------------------------
-ivec2 FTextProcessor::Measure(const FString& Text, const FFont* pFont, int TextStyle, const ivec2* pLayoutSize)
+ivec2 FTextProcessor::Measure(const FStringView& Text, const FFont* pFont, int TextStyle, const ivec2* pLayoutSize)
 {
 	F_ASSERT(pFont != nullptr);
 
@@ -32,7 +32,7 @@ ivec2 FTextProcessor::Measure(const FString& Text, const FFont* pFont, int TextS
 // Function:	BuildGeometry
 // Description:	N/A
 // ----------------------------------------------------------------
-ivec2 FTextProcessor::BuildGeometry(const FRect<int>& LayoutRect, const FString& Text, const FFont* pFont, const int TextStyle, FArray<LTextGeometry>& rTextGeometry, const FTextEditParams* pTextEditParams)
+ivec2 FTextProcessor::BuildGeometry(const FRect<int>& LayoutRect, const FStringView& Text, const FFont* pFont, const int TextStyle, FArray<LTextGeometry>& rTextGeometry, const FTextEditParams* pTextEditParams)
 {
 	F_ASSERT(pFont != nullptr);
 	return InternalProcess(Text, pFont, TextStyle, &LayoutRect, &rTextGeometry, pTextEditParams);
@@ -42,7 +42,7 @@ ivec2 FTextProcessor::BuildGeometry(const FRect<int>& LayoutRect, const FString&
 // Function:	InternalProcess
 // Description:	N/A
 // ----------------------------------------------------------------
-ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, const int TextStyle, const FRect<int>* pLayoutRect, FArray<LTextGeometry>* pTextGeometry, const FTextEditParams* pTextEditParams, LHitTestRequest* pHitTest)
+ivec2 FTextProcessor::InternalProcess(const FStringView& Text, const FFont* pFont, const int TextStyle, const FRect<int>* pLayoutRect, FArray<LTextGeometry>* pTextGeometry, const FTextEditParams* pTextEditParams, LHitTestRequest* pHitTest)
 {
 	F_ASSERT(pFont != nullptr);
 	F_ASSERT_MSG(m_pGlyphCache, "Not initialized properly");
@@ -163,7 +163,7 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, c
 					if (bWordWrap)
 					{
 						const float32 RemainingLayoutWidth = float32(pLayoutRect->GetWidth() - TextOffsetH) - PenX;
-						if (CheckWordWrap(pFont, pGlyphCodes + PenPosition + 1, RemainingLayoutWidth, PenX))
+						if (CheckWordWrap(pFont, pGlyphCodes + PenPosition + 1, pGlyphCodes + nGlyphCodes, RemainingLayoutWidth, PenX))
 						{
 							// Line break
 							bLineBreak = true;
@@ -340,7 +340,7 @@ ivec2 FTextProcessor::InternalProcess(const FString& Text, const FFont* pFont, c
 // Function:	HitTest
 // Description:	N/A
 // ----------------------------------------------------------------
-int FTextProcessor::HitTest(const FRect<int>& LayoutRect, const FString& Text, const FFont* pFont, int TextStyle, int CaretPosition, ivec2 PixelPos)
+int FTextProcessor::HitTest(const FRect<int>& LayoutRect, const FStringView& Text, const FFont* pFont, int TextStyle, int CaretPosition, ivec2 PixelPos)
 {
 	F_ASSERT(pFont != nullptr);
 
@@ -455,8 +455,12 @@ void FTextProcessor::BuildTextEditGeometry(LTextEditState& rState, const FFontMe
 // Function:	CheckWordWrap
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FTextProcessor::CheckWordWrap(const FFont* pFont, const char* pRemainingGlyphCodes, float32 RemainingLayoutWidth, float32 PenX)
+bool FTextProcessor::CheckWordWrap(const FFont* pFont, const char* pRemainingGlyphCodes, const char* pEnd, float32 RemainingLayoutWidth, float32 PenX)
 {
+	// The text is not necessarily null terminated
+	if (pRemainingGlyphCodes >= pEnd)
+		return false;
+
 	uint32 FirstGlyph;
 	FStringTools::DecodeUtf8Codepoint(pRemainingGlyphCodes, FirstGlyph);
 
@@ -470,7 +474,7 @@ bool FTextProcessor::CheckWordWrap(const FFont* pFont, const char* pRemainingGly
 		return AdvanceX >= RemainingLayoutWidth;
 	}
 
-	while (*pRemainingGlyphCodes)
+	while (pRemainingGlyphCodes < pEnd && *pRemainingGlyphCodes)
 	{
 		uint32 GlyphCode;
 		const int ByteCount = FStringTools::DecodeUtf8Codepoint(pRemainingGlyphCodes, GlyphCode);
