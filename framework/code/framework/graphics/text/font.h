@@ -96,8 +96,8 @@ public:
 	int GetSize() const { return m_Size; }
 	// Returns the font hinting mode
 	FFontHinting GetHinting() const { return m_Hinting; }
-	// Returns kerning value given two glyphs
-	int GetKerning(uint32 iGlyphLeft, uint32 iGlyph) const;
+	// Returns kerning value given two character codes
+	int GetKerning(uint32 CharLeft, uint32 Char) const;
 	// Returns the sub-pixel phase for a given horizontal position
 	int GetSubpixelPhase(float PositionX) const;
 	// Returns the font metrics
@@ -115,6 +115,7 @@ private:
 	FFontHinting m_Hinting = FFontHinting::NORMAL;
 	int m_Size = 0;
 	int m_SubpixelPhases = 0;
+	bool m_bHasKerning = false;
 };
 
 // ----------------------------------------------------------------

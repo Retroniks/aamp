@@ -130,6 +130,7 @@ FFont::FFont(const FSharedPtr<FTypeFace>& TypeFace, int Size, FFontHinting Hinti
 	FT_VERIFY( FT_Set_Pixel_Sizes(FTFace, 0, m_Size) );
 
 	m_SubpixelPhases = TypeFace->GetRecommendedSubpixelPhases(Size);
+	m_bHasKerning = FT_HAS_KERNING(FTFace);
 
 	m_Metrics.m_Height = int16(FTFace->size->metrics.height >> 6);
 	m_Metrics.m_Ascender = int16(FTFace->size->metrics.ascender >> 6);
@@ -266,11 +267,23 @@ bool FFont::RasterString(const FString& Str, FBitmap& rDest)
 // Function:	GetKerning
 // Description:	N/A
 // ----------------------------------------------------------------
-int FFont::GetKerning(uint32 iGlyphLeft, uint32 iGlyph) const
+int FFont::GetKerning(uint32 CharLeft, uint32 Char) const
 {
-	FT_Vector Delta;
-	FT_Get_Kerning(m_TypeFace->m_pPrivateData->m_FTFace, iGlyphLeft, iGlyph, FT_KERNING_DEFAULT, &Delta);
-	return Delta.x >> 6;
+	if (m_bHasKerning)
+	{
+		// FreeType wants glyph indices and not character codes
+		const FT_Face FTFace = m_TypeFace->m_pPrivateData->m_FTFace;
+		const FT_UInt iGlyphLeft = FT_Get_Char_Index(FTFace, CharLeft);
+		const FT_UInt iGlyph = FT_Get_Char_Index(FTFace, Char);
+
+		FT_Vector Delta;
+		if (FT_Get_Kerning(FTFace, iGlyphLeft, iGlyph, FT_KERNING_DEFAULT, &Delta) != 0)
+			return 0;
+
+		return Delta.x >> 6;
+	}
+
+	return 0;
 }
 
 // ----------------------------------------------------------------
