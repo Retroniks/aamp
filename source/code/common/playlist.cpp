@@ -81,6 +81,7 @@ void APlaylist::Clear()
 	m_Songs.Clear();
 	m_Order.Clear();
 	m_FilteredOrder.Clear();
+	m_iPlayingSong = -1;
 }
 
 // ----------------------------------------------------------------
