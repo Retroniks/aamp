@@ -136,7 +136,10 @@ ivec2 FTextProcessor::InternalProcess(const FStringView& Text, const FFont* pFon
 					const ivec2 QuadMin = ivec2(int(PenX) + Kerning + GlyphData.m_Offset.x, PenY + GlyphData.m_Offset.y);
 					const ivec2 QuadMax = QuadMin + ivec2(GlyphData.m_MaxUV - GlyphData.m_MinUV);
 
-					if (pTextGeometry)
+					// Glyphs without a bitmap such as space only advance the pen
+					const bool bHasBitmap = GlyphData.m_MaxUV.x != GlyphData.m_MinUV.x && GlyphData.m_MaxUV.y != GlyphData.m_MinUV.y;
+
+					if (pTextGeometry && bHasBitmap)
 					{
 						pTextGeometry->Expand(1);
 						LTextGeometry& rTextGeometry = pTextGeometry->GetLast();
