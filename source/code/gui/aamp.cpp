@@ -49,17 +49,11 @@
 const FPath AAMP_PREFERENCES_FILE = FPath::ConstructFilename("save:/preferences.upf");
 const FPath AAMP_UI_SETTINGS_FILE = FPath::ConstructFilename("save:/layout.upf");
 
-// Switches, looked up by name because the collector owns the definitions and their indices
-constexpr const char* AAMP_SWITCH_BASEPATH = "basepath";
-constexpr const char* AAMP_SWITCH_GPU_DRIVER = "gpu-driver";
-constexpr const char* AAMP_SWITCH_GPU_RECORD_PIPELINES = "gpu-record-pipelines";
-
-const FCommandLineSwitchDef g_aSwitchDecls[] =
-{
-	{ 0, AAMP_SWITCH_BASEPATH, "Set base path", FCommandLineSwitchDef::REQUIRE_VALUE },
-	{ 0, AAMP_SWITCH_GPU_DRIVER, "Override the GPU driver class name", FCommandLineSwitchDef::REQUIRE_VALUE },
-	{ 0, AAMP_SWITCH_GPU_RECORD_PIPELINES, "Write the pipelines used back to the data directory", 0 }
-};
+// Command-line switches
+constexpr FCommandLineSwitchDef AAMP_SWITCH_BASEPATH = { 0, "basepath", "Set base path", FCommandLineSwitchDef::REQUIRE_VALUE };
+constexpr FCommandLineSwitchDef AAMP_SWITCH_GPU_DRIVER = { 0, "gpu-driver", "Override the GPU driver class name", FCommandLineSwitchDef::REQUIRE_VALUE };
+constexpr FCommandLineSwitchDef AAMP_SWITCH_GPU_VALIDATION = { 0, "gpu-validation", "GPU validation level, 0 = off, 1 = validation, 2 = extended validation", FCommandLineSwitchDef::REQUIRE_VALUE };
+constexpr FCommandLineSwitchDef AAMP_SWITCH_GPU_RECORD_PIPELINES = { 0, "gpu-record-pipelines", "Write the pipelines used back to the data directory", 0 };
 
 // Audio drivers
 const FStaticString g_aAudioDrivers[] = {
@@ -468,7 +462,10 @@ AModulePlayerGuiApp& AModulePlayerGuiApp::GetInstance()
 bool AModulePlayerGuiApp::CollectCommandLineDefs(FCommandLineDefCollector& rDefCollector) const
 {
 	return LSuperClass::CollectCommandLineDefs(rDefCollector) &&
-		rDefCollector.AddSwitches(g_aSwitchDecls, F_ARRAY_LENGTH(g_aSwitchDecls));
+		rDefCollector.AddSwitch(AAMP_SWITCH_BASEPATH) &&
+		rDefCollector.AddSwitch(AAMP_SWITCH_GPU_DRIVER) &&
+		rDefCollector.AddSwitch(AAMP_SWITCH_GPU_VALIDATION) &&
+		rDefCollector.AddSwitch(AAMP_SWITCH_GPU_RECORD_PIPELINES);
 }
 
 // ----------------------------------------------------------------
@@ -482,10 +479,10 @@ void AModulePlayerGuiApp::MountFileSystem()
 
 	FPath BasePath;
 	FString BasePathString;
-	if (CommandLine.GetSwitch(AAMP_SWITCH_BASEPATH, &BasePathString))
+	if (CommandLine.GetSwitchValue(AAMP_SWITCH_BASEPATH, BasePathString))
 		BasePath = FPath::ConstructDirectory(BasePathString);
 
-	m_bRecordPipelines = CommandLine.GetSwitch(AAMP_SWITCH_GPU_RECORD_PIPELINES);
+	m_bRecordPipelines = CommandLine.HasSwitch(AAMP_SWITCH_GPU_RECORD_PIPELINES);
 
 	FVirtualFileSystem::Mount("", BasePath, m_bRecordPipelines);
 	FVirtualFileSystem::MountSave("", "aamp");
@@ -506,7 +503,15 @@ bool AModulePlayerGuiApp::CreateMainWindow()
 	FString GpuDriverName;
 	FString GpuDriverOverride;
 
-	const bool bGpuDriverOverridden = CommandLine.GetSwitch(AAMP_SWITCH_GPU_DRIVER, &GpuDriverOverride);
+	int32 ValidationLevel = 0;
+#ifdef F_DEBUG
+	ValidationLevel = 1;
+#endif
+	if (!CommandLine.GetSwitchValue(AAMP_SWITCH_GPU_VALIDATION, ValidationLevel, 0, 2))
+		return false;
+
+	const bool bGpuDriverOverridden = CommandLine.GetSwitchValue(AAMP_SWITCH_GPU_DRIVER, GpuDriverOverride);
+
 	if (bGpuDriverOverridden)
 	{
 		FLog::Info("Driver overridden to '%s'", GpuDriverOverride.GetPtr());
@@ -528,13 +533,9 @@ bool AModulePlayerGuiApp::CreateMainWindow()
 	FGpuContextDesc GpuContextDesc;
 	GpuContextDesc.m_ApplicationName = "aamp";
 	GpuContextDesc.m_SwapInterval = FGpuSwapInterval::VSYNC;
+	GpuContextDesc.m_ValidationLevel = ValidationLevel;
 	GpuContextDesc.m_nExpectedDrawsPerFrame = 256;
 	GpuContextDesc.m_bFavorDiscreteGPU = false;
-#ifdef F_DEBUG
-	GpuContextDesc.m_bValidation = true;
-#else
-	GpuContextDesc.m_bValidation = false;
-#endif
 
 	FWindowDesc WindowDesc;
 	WindowDesc.m_Size = WindowSize;

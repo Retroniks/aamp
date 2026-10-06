@@ -27,44 +27,24 @@ F_CLASS_LINK(FAudioDriver_MiniAudio);
 	const int LogSuppressFlags = FThreadLogger::SUPRESS_INFO | FThreadLogger::SUPRESS_WARNING;
 #endif
 
-enum
-{
-	SWITCH_RECURSIVE,
-	SWITCH_SHUFFLE,
-	SWITCH_LOAD_STARRED,
-	SWITCH_LOAD_PLAYLIST,
-	SWITCH_NO_LOOP,
-	SWITCH_NO_INTERPOLATION,
-	SWITCH_NO_COLORS,
-	SWITCH_MONO,
-	SWITCH_RATE,
-	SWITCH_RENDER_WAV,
-	SWITCH_RENDER_NORMALIZE,
-	SWITCH_RENDER_OVERWRITE,
-	SWITCH_REGRESSION_TEST,
-	SWITCH_LOAD_TEST,
-	SWITCH_LOG,
-};
+// Command-line switches
+constexpr FCommandLineSwitchDef SWITCH_RECURSIVE = { 'r', "recursive", "Collect files recursively", 0 };
+constexpr FCommandLineSwitchDef SWITCH_SHUFFLE = { 's', "shuffle", "Shuffle playlist after loading", 0 };
+constexpr FCommandLineSwitchDef SWITCH_LOAD_STARRED = { 0, "load-starred", "Load starred songs", 0 };
+constexpr FCommandLineSwitchDef SWITCH_LOAD_PLAYLIST = { 0, "load-playlist", "Load songs from .m3u file", 0 };
+constexpr FCommandLineSwitchDef SWITCH_NO_LOOP = { 0, "no-loop", "End songs with infinite loops", 0 };
+constexpr FCommandLineSwitchDef SWITCH_NO_INTERPOLATION = { 0, "no-interpolation", "Disable sample interpolation", 0 };
+constexpr FCommandLineSwitchDef SWITCH_NO_COLORS = { 0, "no-colors", "Disable colored output", 0 };
+constexpr FCommandLineSwitchDef SWITCH_MONO = { 0, "mono", "Force mono mixing", 0 };
+constexpr FCommandLineSwitchDef SWITCH_RATE = { 0, "rate", "Set mixing sample rate", FCommandLineSwitchDef::REQUIRE_VALUE };
+constexpr FCommandLineSwitchDef SWITCH_RENDER_WAV = { 0, "render-wav", "Render songs to WAV files in the specified directory", FCommandLineSwitchDef::REQUIRE_VALUE };
+constexpr FCommandLineSwitchDef SWITCH_RENDER_NORMALIZE = { 0, "render-normalize", "Normalize rendered songs to a target loudness in LUFS", FCommandLineSwitchDef::REQUIRE_VALUE };
+constexpr FCommandLineSwitchDef SWITCH_RENDER_OVERWRITE = { 0, "render-overwrite", "Overwrite existing rendered files instead of skipping them", 0 };
+constexpr FCommandLineSwitchDef SWITCH_REGRESSION_TEST = { 0, "regression-test", "Run regression test", FCommandLineSwitchDef::HIDDEN };
+constexpr FCommandLineSwitchDef SWITCH_LOAD_TEST = { 0, "load-test", "Run load test", FCommandLineSwitchDef::HIDDEN };
+constexpr FCommandLineSwitchDef SWITCH_LOG = { 0, "log", "Write log output to file", FCommandLineSwitchDef::REQUIRE_VALUE | FCommandLineSwitchDef::HIDDEN };
 
-const FCommandLineSwitchDef g_aSwitchDecls[] =
-{
-	{ 'r',	"recursive",		"Collect files recursively", 0 },
-	{ 's',	"shuffle",			"Shuffle playlist after loading", 0 },
-	{ 0,	"load-starred",		"Load starred songs", 0 },
-	{ 0,	"load-playlist",	"Load songs from .m3u file", 0 },
-	{ 0,	"no-loop",			"End songs with infinite loops", 0 },
-	{ 0,	"no-interpolation",	"Disable sample interpolation", 0 },
-	{ 0,	"no-colors",		"Disable colored output", 0 },
-	{ 0,	"mono",				"Force mono mixing", 0 },
-	{ 0,	"rate",				"Set mixing sample rate", FCommandLineSwitchDef::REQUIRE_VALUE },
-	{ 0,	"render-wav",		"Render songs to WAV files in the specified directory", FCommandLineSwitchDef::REQUIRE_VALUE },
-	{ 0,	"render-normalize",	"Normalize rendered songs to a target loudness in LUFS", FCommandLineSwitchDef::REQUIRE_VALUE },
-	{ 0,	"render-overwrite",	"Overwrite existing rendered files instead of skipping them", 0 },
-	{ 0,	"regression-test",	"Run regression test", FCommandLineSwitchDef::HIDDEN },
-	{ 0,	"load-test",		"Run load test", FCommandLineSwitchDef::HIDDEN },
-	{ 0,	"log",				"Write log output to file", FCommandLineSwitchDef::REQUIRE_VALUE | FCommandLineSwitchDef::HIDDEN },
-};
-
+// Helper functions to print to stdout without using FLog, which is suppressed in Initialize
 inline void print(const char Char) { fputc(Char, stdout); }
 inline void print(const char* pString) { fputs(pString, stdout); }
 
@@ -122,20 +102,20 @@ int AMoudlePlayerConsoleApp::Initialize(int nArgs, const char** ppArgs)
 		return Terminate(0);
 
 	// Check if we should run some tests
-	if (m_CommandLine.GetSwitch(SWITCH_REGRESSION_TEST))
+	if (m_CommandLine.HasSwitch(SWITCH_REGRESSION_TEST))
 	{
 		return Terminate(RunRegressionTests());
 	}
-	if (m_CommandLine.GetSwitch(SWITCH_LOAD_TEST))
+	if (m_CommandLine.HasSwitch(SWITCH_LOAD_TEST))
 	{
 		return Terminate(RunLoadTests());
 	}
 
 	// Render songs to files, which needs no console or audio device
-	if (FString Directory; m_CommandLine.GetSwitch(SWITCH_RENDER_WAV, &Directory))
+	if (FString Directory; m_CommandLine.GetSwitchValue(SWITCH_RENDER_WAV, Directory))
 	{
-		ASongFileRenderer Renderer(Options.m_SampleRate, m_CommandLine.GetSwitch(SWITCH_MONO), m_CommandLine.GetSwitch(SWITCH_NO_INTERPOLATION) == false, Options.m_bNormalize, Options.m_NormalizeLUFS);
-		return Terminate(RenderFiles(Directory, Renderer, m_CommandLine.GetSwitch(SWITCH_RENDER_OVERWRITE)));
+		ASongFileRenderer Renderer(Options.m_SampleRate, m_CommandLine.HasSwitch(SWITCH_MONO), m_CommandLine.HasSwitch(SWITCH_NO_INTERPOLATION) == false, Options.m_bNormalize, Options.m_NormalizeLUFS);
+		return Terminate(RenderFiles(Directory, Renderer, m_CommandLine.HasSwitch(SWITCH_RENDER_OVERWRITE)));
 	}
 
 	// Detect valid console needed for player
@@ -394,22 +374,39 @@ void AMoudlePlayerConsoleApp::RenderingThreadMain(FThread*, void* pData)
 // ----------------------------------------------------------------
 bool AMoudlePlayerConsoleApp::ParseCommandLine(int nArgs, const char** ppArgs, LOptions& rOptions)
 {
-	const bool bParseSuccessful = m_CommandLine.Parse(nArgs, ppArgs, g_aSwitchDecls);
+	m_CommandLine.RegisterSwitch(SWITCH_RECURSIVE);
+	m_CommandLine.RegisterSwitch(SWITCH_SHUFFLE);
+	m_CommandLine.RegisterSwitch(SWITCH_LOAD_STARRED);
+	m_CommandLine.RegisterSwitch(SWITCH_LOAD_PLAYLIST);
+	m_CommandLine.RegisterSwitch(SWITCH_NO_LOOP);
+	m_CommandLine.RegisterSwitch(SWITCH_NO_INTERPOLATION);
+	m_CommandLine.RegisterSwitch(SWITCH_NO_COLORS);
+	m_CommandLine.RegisterSwitch(SWITCH_MONO);
+	m_CommandLine.RegisterSwitch(SWITCH_RATE);
+	m_CommandLine.RegisterSwitch(SWITCH_RENDER_WAV);
+	m_CommandLine.RegisterSwitch(SWITCH_RENDER_NORMALIZE);
+	m_CommandLine.RegisterSwitch(SWITCH_RENDER_OVERWRITE);
+	m_CommandLine.RegisterSwitch(SWITCH_REGRESSION_TEST);
+	m_CommandLine.RegisterSwitch(SWITCH_LOAD_TEST);
+	m_CommandLine.RegisterSwitch(SWITCH_LOG);
 
-	m_CommandLine.GetExecutableArguments(rOptions.m_Arguments);
+	const bool bParseSuccessful = m_CommandLine.Parse(nArgs, ppArgs);
 
-	rOptions.m_bLoadStarred = m_CommandLine.GetSwitch(SWITCH_LOAD_STARRED);
-	rOptions.m_bLoadPlaylist = m_CommandLine.GetSwitch(SWITCH_LOAD_PLAYLIST);
-	rOptions.m_bNormalize = m_CommandLine.GetSwitch(SWITCH_RENDER_NORMALIZE);
+	rOptions.m_Arguments = m_CommandLine.GetExecutableArguments();
+
+	rOptions.m_bLoadStarred = m_CommandLine.HasSwitch(SWITCH_LOAD_STARRED);
+	rOptions.m_bLoadPlaylist = m_CommandLine.HasSwitch(SWITCH_LOAD_PLAYLIST);
+	rOptions.m_bNormalize = m_CommandLine.HasSwitch(SWITCH_RENDER_NORMALIZE);
+	rOptions.m_SampleRate = F_AUDIO_DEFAULT_RATE;
 
 	// Enable or disable colored text
-	SetColoredText(m_CommandLine.GetSwitch(SWITCH_NO_COLORS) == false);
+	SetColoredText(m_CommandLine.HasSwitch(SWITCH_NO_COLORS) == false);
 
 	// Validate
-	const bool bSampleRateValid = m_CommandLine.GetSwitchInt32(SWITCH_RATE, rOptions.m_SampleRate, 8000, 192000, F_AUDIO_DEFAULT_RATE);
-	const bool bNormalizeValid = m_CommandLine.GetSwitchFloat32(SWITCH_RENDER_NORMALIZE, rOptions.m_NormalizeLUFS, -70.0f, 0.0f, 0.0f);
-	const bool bSwitchesValid = bParseSuccessful && bSampleRateValid && bNormalizeValid;
 	const int nArguments = rOptions.m_Arguments.GetNum();
+	const bool bSampleRateValid = m_CommandLine.GetSwitchValue(SWITCH_RATE, rOptions.m_SampleRate, 8000, 192000);
+	const bool bNormalizeValid = m_CommandLine.GetSwitchValue(SWITCH_RENDER_NORMALIZE, rOptions.m_NormalizeLUFS, -70.0f, 0.0f);
+	const bool bSwitchesValid = bParseSuccessful && bSampleRateValid && bNormalizeValid;
 	const bool bBothLoadSwitches = rOptions.m_bLoadStarred && rOptions.m_bLoadPlaylist;
 	const bool bNoFilePattern = nArguments < 1 && !rOptions.m_bLoadStarred;
 	const bool bPatternWithStarred = nArguments != 0 && rOptions.m_bLoadStarred;
@@ -452,7 +449,7 @@ void AMoudlePlayerConsoleApp::PrintUsage(bool bPrintHeading)
 bool AMoudlePlayerConsoleApp::OpenLogFile()
 {
 	FString LogFilename;
-	if (!m_CommandLine.GetSwitch(SWITCH_LOG, &LogFilename))
+	if (!m_CommandLine.GetSwitchValue(SWITCH_LOG, LogFilename))
 		return true;
 
 	FUniquePtr<FFileLogger> FileLogger(new FFileLogger);
@@ -488,7 +485,7 @@ bool AMoudlePlayerConsoleApp::LoadPlaylist(const LOptions& Options)
 	{
 		// Load playlist using all file filters
 		for (int i = 0; i < Options.m_Arguments.GetNum(); i++)
-			m_Playlist.LoadPattern(Options.m_Arguments[i].GetPtr(), m_CommandLine.GetSwitch(SWITCH_RECURSIVE));
+			m_Playlist.LoadPattern(Options.m_Arguments[i].GetPtr(), m_CommandLine.HasSwitch(SWITCH_RECURSIVE));
 	}
 
 	// Exit if there are not files to play
@@ -498,7 +495,7 @@ bool AMoudlePlayerConsoleApp::LoadPlaylist(const LOptions& Options)
 		return false;
 	}
 
-	if (m_CommandLine.GetSwitch(SWITCH_SHUFFLE))
+	if (m_CommandLine.HasSwitch(SWITCH_SHUFFLE))
 		m_Playlist.Shuffle();
 
 	return true;
@@ -534,8 +531,8 @@ void AMoudlePlayerConsoleApp::CreatePlayer()
 {
 	m_Player.Reset(new FModuleAudioPlayer(m_AudioDriver->GetMixer().GetMasterSubmixVoice()));
 	m_Player->SetVolumeDB(AAMP_HEADROOM_MODULE_DB);
-	m_Player->SetMono(m_CommandLine.GetSwitch(SWITCH_MONO));
-	m_Player->SetLoopMode(m_CommandLine.GetSwitch(SWITCH_NO_LOOP) ? FModuleLoopMode::NEVER : FModuleLoopMode::AUTO);
+	m_Player->SetMono(m_CommandLine.HasSwitch(SWITCH_MONO));
+	m_Player->SetLoopMode(m_CommandLine.HasSwitch(SWITCH_NO_LOOP) ? FModuleLoopMode::NEVER : FModuleLoopMode::AUTO);
 	m_Player->SetVisualize(true);
 }
 
@@ -583,7 +580,7 @@ bool AMoudlePlayerConsoleApp::PlaySong()
 
 		// And play
 		m_Player->Play(&m_Song);
-		m_Player->SetInterpolation(m_CommandLine.GetSwitch(SWITCH_NO_INTERPOLATION) == false);
+		m_Player->SetInterpolation(m_CommandLine.HasSwitch(SWITCH_NO_INTERPOLATION) == false);
 		m_AudioDriver->Start();
 
 		return true;
