@@ -130,8 +130,7 @@ ivec2 FTextProcessor::InternalProcess(const FStringView& Text, const FFont* pFon
 					const int SubpixelPhase = pFont->GetSubpixelPhase(PenX);
 					const FCachedGlyph& GlyphData = m_pGlyphCache->CacheGlyph(pFont, GlyphCode, SubpixelPhase);
 
-					// Construct glyph quad. Floor PenX so the fractional part baked into the
-					// phase-shifted bitmap is expressed correctly relative to the pixel grid
+					// Construct glyph quad. Floor PenX so the fractional part baked into the phase-shifted bitmap is expressed correctly relative to the pixel grid
 					const int Kerning = PreviousGlyphCode ? pFont->GetKerning(PreviousGlyphCode, GlyphCode) : 0;
 					const ivec2 QuadMin = ivec2(int(PenX) + Kerning + GlyphData.m_Offset.x, PenY + GlyphData.m_Offset.y);
 					const ivec2 QuadMax = QuadMin + ivec2(GlyphData.m_MaxUV - GlyphData.m_MinUV);

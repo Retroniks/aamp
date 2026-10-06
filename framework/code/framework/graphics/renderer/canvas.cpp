@@ -118,8 +118,8 @@ void FCanvas::PopViewport()
 ivec2 FCanvas::PaintText(const FCanvasRect& LayoutRect, const FStringView& Text, const FFont* pFont, const FColor32& Color, int TextStyle, FTextEditParams* pTextEditParams, FGpuBlendMode BlendMode)
 {
 	const ivec2 Measure = m_TextProcessor.BuildGeometry(LayoutRect, Text, pFont, TextStyle, m_TextGeometry, pTextEditParams);
-
 	const int nTextGeometry = m_TextGeometry.GetNum();
+
 	if (nTextGeometry > 0)
 	{
 		LBatch* pBatch = AllocBatch(BATCHTYPE_GLYPH, nullptr, Color, BlendMode);
