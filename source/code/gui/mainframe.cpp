@@ -142,13 +142,14 @@ private:
 // ----------------------------------------------------------------
 AMainFrame::AMainFrame()
 {
-	m_EventHandler.Register("MainFrame.Playlist:Clear", FDelegateFactory::Create<&LThisClass::Event_Playlist_Clear>(this));
 	m_EventHandler.Register("MainFrame.Playlist:Open", FDelegateFactory::Create<&LThisClass::Event_Playlist_Open>(this), true);
 	m_EventHandler.Register("MainFrame.Playlist:OpenDirectory", FDelegateFactory::Create<&LThisClass::Event_Playlist_OpenDirectory>(this), true);
 	m_EventHandler.Register("MainFrame.Playlist:OpenStarred", FDelegateFactory::Create<&LThisClass::Event_Playlist_OpenStarred>(this), true);
 	m_EventHandler.Register("MainFrame.Playlist:SaveAs", FDelegateFactory::Create<&LThisClass::Event_Playlist_SaveAs>(this), true);
 	m_EventHandler.Register("MainFrame.Playlist:SaveFilteredAs", FDelegateFactory::Create<&LThisClass::Event_Playlist_SaveFilteredAs>(this), true);
 	m_EventHandler.Register("MainFrame.Playlist:WriteZip", FDelegateFactory::Create<&LThisClass::Event_Playlist_WriteZip>(this), true);
+	m_EventHandler.Register("MainFrame.Playlist:Clear", FDelegateFactory::Create<&LThisClass::Event_Playlist_Clear>(this));
+	m_EventHandler.Register("MainFrame.Playlist:RemoveSelected", FDelegateFactory::Create<&LThisClass::Event_Playlist_RemoveSelected>(this));
 	m_EventHandler.Register("MainFrame.Playlist:Shuffle", FDelegateFactory::Create<&LThisClass::Event_Playlist_Shuffle>(this));
 	m_EventHandler.Register("MainFrame.Playlist:SortByName", FDelegateFactory::Create<&LThisClass::Event_Playlist_SortByName>(this));
 	m_EventHandler.Register("MainFrame.Playlist:SortByFormat", FDelegateFactory::Create<&LThisClass::Event_Playlist_SortByFormat>(this));
@@ -300,24 +301,8 @@ bool AMainFrame::OnKeyboardScanCode(const FInputState& State, const FInputEvent&
 			m_TabLayout->SetActiveTab(int(Event.GetScanCodeEvent().GetScanCode()) - int(F_INPUT_KEY_F1));
 			break;
 		case F_INPUT_KEY_DELETE:
-		{
-			FArray<FSharedPtr<FSelectableWidget>> AllSelected = m_PlaylistSelectionGroup->GetAllSelected();
-
-			// Have to sort and remove highest song index first so indices remain vallid
-			AllSelected.Sort([](const FSharedPtr<FSelectableWidget>& A, const FSharedPtr<FSelectableWidget>& B, void* /*pContext*/) -> bool
-			{
-				return FSafeCast<APlaylistSongWidget>(A)->m_iSong > FSafeCast<APlaylistSongWidget>(B)->m_iSong;
-			});
-
-			for (auto Selected : AllSelected)
-			{
-				FSharedPtr<APlaylistSongWidget> SongWidget = Selected;
-				m_Playlist.Remove(SongWidget->m_iSong);
-			}
-
-			RefreshPlaylistWidget();
+			RemoveSelected();
 			break;
-		}
 		default:
 			break;
 		}
@@ -772,6 +757,31 @@ void AMainFrame::OpenFiles(const FArray<FPath>& Paths)
 }
 
 // ----------------------------------------------------------------
+// Function:	RemoveSelected
+// Description:	N/A
+// ----------------------------------------------------------------
+void AMainFrame::RemoveSelected()
+{
+	FArray<FSharedPtr<FSelectableWidget>> AllSelected = m_PlaylistSelectionGroup->GetAllSelected();
+	if (AllSelected.IsEmpty())
+		return;
+
+	// Sort to remove highest song index first so indices remain valid
+	AllSelected.Sort([](const FSharedPtr<FSelectableWidget>& A, const FSharedPtr<FSelectableWidget>& B, void*) -> bool
+	{
+		return FSafeCast<APlaylistSongWidget>(A)->m_iSong > FSafeCast<APlaylistSongWidget>(B)->m_iSong;
+	});
+
+	for (auto Selected : AllSelected)
+	{
+		FSharedPtr<APlaylistSongWidget> SongWidget = Selected;
+		m_Playlist.Remove(SongWidget->m_iSong);
+	}
+
+	RefreshPlaylistWidget();
+}
+
+// ----------------------------------------------------------------
 // Function:	Play
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -922,20 +932,6 @@ void AMainFrame::Previous()
 		if (m_Playlist.SetPreviousPlaying())
 			Play(true);
 	}
-}
-
-// ----------------------------------------------------------------
-// Function:	Event_Playlist_Clear
-// Description:	N/A
-// ----------------------------------------------------------------
-bool AMainFrame::Event_Playlist_Clear(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
-{
-	m_Playlist.Clear();
-
-	ClearFilter();
-	RefreshPlaylistWidget();
-
-	return true;
 }
 
 // ----------------------------------------------------------------
@@ -1163,6 +1159,30 @@ bool AMainFrame::Event_Playlist_WriteZip(FUserInterface* pUI, const FSharedPtr<F
 		ShowMessage(pCaption, FStringFormat("%s\n%i files added\n%i files failed", Path.GetPtr(), nAdded, nFailed));
 	}
 
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_Playlist_Clear
+// Description:	N/A
+// ----------------------------------------------------------------
+bool AMainFrame::Event_Playlist_Clear(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
+{
+	m_Playlist.Clear();
+
+	ClearFilter();
+	RefreshPlaylistWidget();
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_Playlist_RemoveSelected
+// Description:	N/A
+// ----------------------------------------------------------------
+bool AMainFrame::Event_Playlist_RemoveSelected(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
+{
+	RemoveSelected();
 	return true;
 }
 

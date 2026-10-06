@@ -3,12 +3,6 @@
 sequential:
 {
 	"Class": "FMenuItemButton",
-	"Event": "MainFrame.Playlist:Clear",
-	"Text": "Clear"
-},
-sequential:
-{
-	"Class": "FMenuItemButton",
 	"Event": "MainFrame.Playlist:Open",
 	"Text": "Add Files"
 },
@@ -45,6 +39,22 @@ sequential:
 	"Class": "FMenuItemButton",
 	"Event": "MainFrame.Playlist:WriteZip",
 	"Text": "Write Zip"
+},
+sequential:
+{
+	"Class": "FMenuItemSeparator"
+},
+sequential:
+{
+	"Class": "FMenuItemButton",
+	"Event": "MainFrame.Playlist:Clear",
+	"Text": "Clear"
+},
+sequential:
+{
+	"Class": "FMenuItemButton",
+	"Event": "MainFrame.Playlist:RemoveSelected",
+	"Text": "Remove Selected"
 },
 sequential:
 {

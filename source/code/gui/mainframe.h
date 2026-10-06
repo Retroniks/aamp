@@ -77,6 +77,8 @@ private:
 
 	void OpenDirectory(const FPath& Path);
 	void OpenFiles(const FArray<FPath>& Paths);
+	void RemoveSelected();
+
 	void Play(bool bScrollTo);
 	void Stop();
 	void Pause();
@@ -87,13 +89,14 @@ private:
 	bool IsPaused() { return m_bPaused; }
 	bool IsStarred() { return m_bStarred; }
 
-	bool Event_Playlist_Clear(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_Open(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_OpenDirectory(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_OpenStarred(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_SaveAs(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_SaveFilteredAs(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_WriteZip(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	bool Event_Playlist_Clear(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	bool Event_Playlist_RemoveSelected(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_Shuffle(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_SortByName(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_SortByFormat(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
