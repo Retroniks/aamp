@@ -176,7 +176,7 @@ void AModulePlayerGuiApp::Update(const FStepInfo& StepInfo)
 	if (m_AudioDriver)
 		UpdateAutoVolume(StepInfo);
 
-	m_MainFrame->UpdateApp();
+	m_MainFrame->UpdateApp(StepInfo);
 }
 
 // ----------------------------------------------------------------

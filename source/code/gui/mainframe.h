@@ -24,6 +24,7 @@ class FSelectableWidgetGroup;
 class FAudioDecoderVoice;
 class FModuleAudioPlayer;
 class FGpuContext;
+class FStepInfo;
 class AChannelView;
 class APlaylistSongWidget;
 class AModulePlayerGuiApp;
@@ -47,7 +48,7 @@ public:
 	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
 
 	void Initialize(AModulePlayerGuiApp* pApp);
-	void UpdateApp();
+	void UpdateApp(const FStepInfo&);
 
 	void OnInitializeAudio(FAudioDriver* pAudioDriver, FModuleAudioPlayer* pPlayer, FAudioDecoderVoice* pDecoderVoice, const FString& ApiName);
 	void OnInitializeGPU(FGpuContext* pGpuContext);

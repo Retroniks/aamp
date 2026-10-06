@@ -11,6 +11,7 @@
 #include <framework/audio/mod/mod_audioplayer.h>
 #include <framework/graphics/gpu/gpu_attribute.h>
 
+class FStepInfo;
 class FAudioDriver;
 class FMixerDSP_SpectrumAnalyzer;
 
@@ -71,7 +72,7 @@ class AChannelView : public FFillLayout
 
 	struct LChannelVisInfo
 	{
-		int m_aSmoothEnvelope[2] = {};
+		float32 m_aSmoothEnvelope[2] = {};
 		float32 m_aPeak[2] = {};
 		FTime m_aPeakTime[2];
 	};
@@ -121,8 +122,8 @@ public:
 	// Detaches the view from the player and the spectrum analyzer
 	void Finalize();
 
-	// Fetches the latest visualization frame from the player and updates the pattern text and spectrum
-	void UpdatePlayerState();
+	// Fetches the latest visualization frame from the player and updates the pattern text and spectrum and the levels over the frame time
+	void UpdatePlayerState(const FStepInfo&);
 	// Selects what is drawn behind the pattern text
 	void SetVisualization(AVisualization Visualization);
 	// Sets the analyzer that feeds the spectrum modes
@@ -141,10 +142,10 @@ public:
 	const FModuleState& GetState() const { return m_FrameVis.m_State; }
 
 private:
-	// Smooths the channel envelopes and holds their peaks
-	void UpdateLevels();
-	// Holds and lets fall the peaks of the spectrum bars
-	void UpdateSpectrumPeaks();
+	// Smooths the channel envelopes and holds their peaks over the frame time
+	void UpdateLevels(float32 DeltaTime);
+	// Holds and lets fall the peaks of the spectrum bars over the frame time
+	void UpdateSpectrumPeaks(float32 DeltaTime);
 	// Returns the width of the note column from the style sheet
 	int GetColumnWidth() const;
 	// Returns the column layout for the arranged width, shared by painting and mouse hit testing

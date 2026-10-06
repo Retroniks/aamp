@@ -339,14 +339,14 @@ void AMainFrame::Initialize(AModulePlayerGuiApp* pApp)
 // Function:	UpdateApp
 // Description:	N/A
 // ----------------------------------------------------------------
-void AMainFrame::UpdateApp()
+void AMainFrame::UpdateApp(const FStepInfo& StepInfo)
 {
 	if (m_pAudioDriver)
 	{
 		if (m_bPlaying && !m_pPlayer->IsPlaying() && !m_pDecoderVoice->IsPlaying())
 			Next();
 
-		m_ChannelView->UpdatePlayerState();
+		m_ChannelView->UpdatePlayerState(StepInfo);
 
 		if (m_pPlayer->IsPlaying())
 		{

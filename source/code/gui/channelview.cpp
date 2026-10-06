@@ -5,6 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/system/system.h>
+#include <framework/base/time/stepinfo.h>
 #include <framework/ui/ui_stylesheet.h>
 #include <framework/ui/ui.h>
 #include <framework/input/inputdrv.h>
@@ -59,10 +60,10 @@ F_INLINE int UnscaleFromDisplay(int Value, float32 DisplayScale)
 // Function:	PeakFalloff
 // Description:	N/A
 // ----------------------------------------------------------------
-F_INLINE float32 PeakFalloff(const FTime& Time, const FTime& m_PeakTime)
+F_INLINE float32 PeakFalloff(const FTime& Time, const FTime& PeakTime)
 {
-	const auto f = FMax(0.0, (Time - m_PeakTime).ToSecondsF64() - 0.5);
-	return float32(f*f*f*f);
+	const float64 f = FMax(0.0, (Time - PeakTime).ToSecondsF64() - 0.5);
+	return float32(60.0 * f*f*f*f);
 }
 
 // ----------------------------------------------------------------
@@ -201,9 +202,10 @@ void AChannelView::Finalize()
 // Function:	UpdatePlayerState
 // Description:	N/A
 // ----------------------------------------------------------------
-void AChannelView::UpdatePlayerState()
+void AChannelView::UpdatePlayerState(const FStepInfo& StepInfo)
 {
 	const bool bWasPlaying = m_bPlaying;
+	const float32 DeltaTime = StepInfo.GetDeltaTime32();
 
 	m_bPlaying = false;
 
@@ -218,12 +220,12 @@ void AChannelView::UpdatePlayerState()
 			m_PatternVis.Update(m_pPlayer->GetSong(), m_FrameVis.m_State);
 
 			if (m_Visualization == AVisualization::LEVELS || m_Visualization == AVisualization::LEVELS_WITH_PEAK || m_Visualization == AVisualization::STRIPE)
-				UpdateLevels();
+				UpdateLevels(DeltaTime);
 
 			if (m_pSpectrumAnalyzer && (m_Visualization == AVisualization::SPECTRUM || m_Visualization == AVisualization::SPECTRUM_WITH_PEAK))
 			{
 				m_pSpectrumAnalyzer->Compute();
-				UpdateSpectrumPeaks();
+				UpdateSpectrumPeaks(DeltaTime);
 			}
 		}
 
@@ -319,7 +321,7 @@ bool AChannelView::OnMouseRelease(const FInputState&, int /*Button*/)
 // ----------------------------------------------------------------
 bool AChannelView::OnMouseMove(const FInputState& InputState)
 {
-	if (InputState.IsDown(F_INPUT_MOUSE_1))
+	if (m_pPlayer != nullptr && InputState.IsDown(F_INPUT_MOUSE_1))
 	{
 		const LLayout Layout = CalcLayout(GetArranged().GetRect().GetWidth());
 		const int x = GetArranged().GetLocalPosition(InputState.GetMousePosition()).x - Layout.m_GutterWidth;
@@ -348,26 +350,27 @@ bool AChannelView::OnMouseMove(const FInputState& InputState)
 // Function:	UpdateLevels
 // Description:	N/A
 // ----------------------------------------------------------------
-void AChannelView::UpdateLevels()
+void AChannelView::UpdateLevels(float32 DeltaTime)
 {
 	const bool bPeak = m_Visualization == AVisualization::LEVELS_WITH_PEAK;
 	const FTime Time = FPlatform::GetMonotonicTime();
 	const int nChannels = m_ChannelVisInfo.GetNum();
+	const float32 Blend = 1.0f - FMath::Exp2(-DeltaTime * 60.0f);
 
 	for (int iChannel = 0; iChannel < nChannels; iChannel++)
 	{
 		const auto& ChannelInfo = m_FrameVis.m_aChannels[iChannel];
 		LChannelVisInfo& rVisInfo = m_ChannelVisInfo[iChannel];
 
-		int aEnvelope[2] = { 0, 0 };
+		float32 aEnvelope[2] = {};
 		if (ChannelInfo.m_bPlaying)
 		{
-			aEnvelope[0] = FMath::RoundToInt32(ChannelInfo.m_aOutput[0] * 255.0f);
-			aEnvelope[1] = FMath::RoundToInt32(ChannelInfo.m_aOutput[1] * 255.0f);
+			aEnvelope[0] = ChannelInfo.m_aOutput[0] * 255.0f;
+			aEnvelope[1] = ChannelInfo.m_aOutput[1] * 255.0f;
 		}
 
-		rVisInfo.m_aSmoothEnvelope[0] = (rVisInfo.m_aSmoothEnvelope[0] + aEnvelope[0]) >> 1;
-		rVisInfo.m_aSmoothEnvelope[1] = (rVisInfo.m_aSmoothEnvelope[1] + aEnvelope[1]) >> 1;
+		rVisInfo.m_aSmoothEnvelope[0] += (aEnvelope[0] - rVisInfo.m_aSmoothEnvelope[0]) * Blend;
+		rVisInfo.m_aSmoothEnvelope[1] += (aEnvelope[1] - rVisInfo.m_aSmoothEnvelope[1]) * Blend;
 
 		if (bPeak)
 		{
@@ -375,13 +378,13 @@ void AChannelView::UpdateLevels()
 			{
 				if (rVisInfo.m_aSmoothEnvelope[i] > rVisInfo.m_aPeak[i])
 				{
-					rVisInfo.m_aPeak[i] = float32(rVisInfo.m_aSmoothEnvelope[i]);
+					rVisInfo.m_aPeak[i] = rVisInfo.m_aSmoothEnvelope[i];
 					rVisInfo.m_aPeakTime[i] = Time;
 				}
-				else if (rVisInfo.m_aPeak[i] > 0)
+				else if (rVisInfo.m_aPeak[i] > 0.0f)
 				{
-					rVisInfo.m_aPeak[i] -= PeakFalloff(Time, rVisInfo.m_aPeakTime[i]);
-					rVisInfo.m_aPeak[i] = FMax(rVisInfo.m_aPeak[i], float32(rVisInfo.m_aSmoothEnvelope[i]));
+					rVisInfo.m_aPeak[i] -= PeakFalloff(Time, rVisInfo.m_aPeakTime[i]) * DeltaTime;
+					rVisInfo.m_aPeak[i] = FMax(rVisInfo.m_aPeak[i], rVisInfo.m_aSmoothEnvelope[i]);
 				}
 			}
 		}
@@ -392,7 +395,7 @@ void AChannelView::UpdateLevels()
 // Function:	UpdateSpectrumPeaks
 // Description:	N/A
 // ----------------------------------------------------------------
-void AChannelView::UpdateSpectrumPeaks()
+void AChannelView::UpdateSpectrumPeaks(float32 DeltaTime)
 {
 	if (m_Visualization != AVisualization::SPECTRUM_WITH_PEAK || m_pSpectrumAnalyzer == nullptr)
 		return;
@@ -419,7 +422,7 @@ void AChannelView::UpdateSpectrumPeaks()
 		else if (rPeak.m_Peak > 0.0f)
 		{
 			// The falloff is in the 0 to 255 units of the bars peak, so it falls at the same rate relative to the full height
-			rPeak.m_Peak -= PeakFalloff(Time, rPeak.m_PeakTime) / 255.0f;
+			rPeak.m_Peak -= PeakFalloff(Time, rPeak.m_PeakTime) / 255.0f * DeltaTime;
 			rPeak.m_Peak = FMax(rPeak.m_Peak, Magnitude);
 		}
 	}
@@ -494,6 +497,7 @@ void AChannelView::PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect,
 
 		const auto& ChannelInfo = m_FrameVis.m_aChannels[iChannel];
 		const LChannelVisInfo& rVisInfo = m_ChannelVisInfo[iChannel];
+		const int aEnvelope[2] = { FMath::RoundToInt32(rVisInfo.m_aSmoothEnvelope[0]), FMath::RoundToInt32(rVisInfo.m_aSmoothEnvelope[1]) };
 
 		F_ASSERT(ChannelInfo.m_NoteAge >= 0);
 		const FColor32 ColorVisualization = FColorTransfer::ToSRGB8(FMath::Lerp(
@@ -502,18 +506,18 @@ void AChannelView::PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect,
 
 		if (m_Visualization == AVisualization::LEVELS || m_Visualization == AVisualization::LEVELS_WITH_PEAK)
 		{
-			if (rVisInfo.m_aSmoothEnvelope[0] > 0)
+			if (aEnvelope[0] > 0)
 			{
-				FCanvasRect TextureRect(0, rVisInfo.m_aSmoothEnvelope[0], BarPatternWidth, 0);
-				FCanvasRect ScreenRect(0, 0, BarWidth, ScaleToDisplay(rVisInfo.m_aSmoothEnvelope[0], Metrics.m_DisplayScale));
+				FCanvasRect TextureRect(0, aEnvelope[0], BarPatternWidth, 0);
+				FCanvasRect ScreenRect(0, 0, BarWidth, ScaleToDisplay(aEnvelope[0], Metrics.m_DisplayScale));
 				ScreenRect.Align(ChannelRect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_BOTTOM);
 				ScreenRect.Translate(LeftBarX, 0);
 				pCanvas->PaintCustom(ScreenRect, TextureRect, &m_Attrib, ColorVisualization);
 			}
-			if (rVisInfo.m_aSmoothEnvelope[1] > 0)
+			if (aEnvelope[1] > 0)
 			{
-				FCanvasRect TextureRect(0, rVisInfo.m_aSmoothEnvelope[1], BarPatternWidth, 0);
-				FCanvasRect ScreenRect(0, 0, BarWidth, ScaleToDisplay(rVisInfo.m_aSmoothEnvelope[1], Metrics.m_DisplayScale));
+				FCanvasRect TextureRect(0, aEnvelope[1], BarPatternWidth, 0);
+				FCanvasRect ScreenRect(0, 0, BarWidth, ScaleToDisplay(aEnvelope[1], Metrics.m_DisplayScale));
 				ScreenRect.Align(ChannelRect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_BOTTOM);
 				ScreenRect.Translate(RightBarX, 0);
 				pCanvas->PaintCustom(ScreenRect, TextureRect, &m_Attrib, ColorVisualization);
@@ -524,9 +528,10 @@ void AChannelView::PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect,
 		{
 			for (int i = 0; i < 2; i++)
 			{
-				if (rVisInfo.m_aPeak[i] > 0)
+				const int Peak = FMath::RoundToInt32(rVisInfo.m_aPeak[i]);
+				if (Peak > 0)
 				{
-					const int PeakHeight = ScaleToDisplay(FMath::RoundToInt32(rVisInfo.m_aPeak[i]), Metrics.m_DisplayScale);
+					const int PeakHeight = ScaleToDisplay(Peak, Metrics.m_DisplayScale);
 					const int y = ChannelRect.GetBottom() - PeakHeight - Inset;
 					if (i == 0)
 						pCanvas->PaintLine(ivec2(ChannelRect.GetLeft() + LeftBarX, y), ivec2(ChannelRect.GetLeft() + LeftBarX + BarWidth, y), Colors.Vis0);
@@ -540,17 +545,17 @@ void AChannelView::PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect,
 		{
 			const int HalfWidth = ChannelRect.GetWidth() >> 1;
 
-			if (rVisInfo.m_aSmoothEnvelope[0] > 0)
+			if (aEnvelope[0] > 0)
 			{
 				FCanvasRect RectL = ChannelRect;
 				RectL.TranslateRight(-HalfWidth - Inset);
-				pCanvas->PaintRect(RectL, FColor32(ColorVisualization, uint8(rVisInfo.m_aSmoothEnvelope[0])));
+				pCanvas->PaintRect(RectL, FColor32(ColorVisualization, uint8(aEnvelope[0])));
 			}
-			if (rVisInfo.m_aSmoothEnvelope[1] > 0)
+			if (aEnvelope[1] > 0)
 			{
 				FCanvasRect RectR = ChannelRect;
 				RectR.TranslateLeft(HalfWidth + Inset);
-				pCanvas->PaintRect(RectR, FColor32(ColorVisualization, uint8(rVisInfo.m_aSmoothEnvelope[1])));
+				pCanvas->PaintRect(RectR, FColor32(ColorVisualization, uint8(aEnvelope[1])));
 			}
 		}
 	}
