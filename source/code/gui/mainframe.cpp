@@ -150,7 +150,7 @@ AMainFrame::AMainFrame()
 	m_EventHandler.Register("MainFrame.Playlist:AddDirectory", FDelegateFactory::Create<&LThisClass::Event_Playlist_AddDirectory>(this), true);
 	m_EventHandler.Register("MainFrame.Playlist:SaveAs", FDelegateFactory::Create<&LThisClass::Event_Playlist_SaveAs>(this), true);
 	m_EventHandler.Register("MainFrame.Playlist:SaveFilteredAs", FDelegateFactory::Create<&LThisClass::Event_Playlist_SaveFilteredAs>(this), true);
-	m_EventHandler.Register("MainFrame.Playlist:WriteZip", FDelegateFactory::Create<&LThisClass::Event_Playlist_WriteZip>(this), true);
+	m_EventHandler.Register("MainFrame.Playlist:ExportZip", FDelegateFactory::Create<&LThisClass::Event_Playlist_ExportZip>(this), true);
 	m_EventHandler.Register("MainFrame.Playlist:Clear", FDelegateFactory::Create<&LThisClass::Event_Playlist_Clear>(this));
 	m_EventHandler.Register("MainFrame.Playlist:RemoveSelected", FDelegateFactory::Create<&LThisClass::Event_Playlist_RemoveSelected>(this));
 	m_EventHandler.Register("MainFrame.Playlist:Shuffle", FDelegateFactory::Create<&LThisClass::Event_Playlist_Shuffle>(this));
@@ -1136,12 +1136,12 @@ bool AMainFrame::Event_Playlist_SaveFilteredAs(FUserInterface* pUI, const FShare
 }
 
 // ----------------------------------------------------------------
-// Function:	Event_Playlist_WriteZip
+// Function:	Event_Playlist_ExportZip
 // Description:	N/A
 // ----------------------------------------------------------------
-bool AMainFrame::Event_Playlist_WriteZip(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
+bool AMainFrame::Event_Playlist_ExportZip(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
 {
-	const char* pCaption = "Write Zip";
+	const char* pCaption = "Export ZIP";
 
 	if (m_Playlist.IsEmpty())
 	{

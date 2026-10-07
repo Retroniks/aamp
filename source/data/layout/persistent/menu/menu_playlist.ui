@@ -53,8 +53,8 @@ sequential:
 sequential:
 {
 	"Class": "FMenuItemButton",
-	"Event": "MainFrame.Playlist:WriteZip",
-	"Text": "Write Zip"
+	"Event": "MainFrame.Playlist:ExportZip",
+	"Text": "Export ZIP"
 },
 sequential:
 {

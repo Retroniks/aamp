@@ -98,7 +98,7 @@ private:
 	bool Event_Playlist_AddDirectory(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_SaveAs(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_SaveFilteredAs(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
-	bool Event_Playlist_WriteZip(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	bool Event_Playlist_ExportZip(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_Clear(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_RemoveSelected(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_Shuffle(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
