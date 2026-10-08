@@ -497,6 +497,7 @@ static bool MOD_LoadSampleData(FReader& rStream, FArray<FModuleInstrument>& rIns
 	const bool bSoundTracker = Tracker == MOD_Tracker::ULTIMATE_SOUNDTRACKER || Tracker == MOD_Tracker::SOUNDTRACKER;
 
 	FArray<int8> SampleData;
+	bool bTruncated = false;
 
 	for (int i = 0; i < rInstruments.GetNum(); i++)
 	{
@@ -517,8 +518,9 @@ static bool MOD_LoadSampleData(FReader& rStream, FArray<FModuleInstrument>& rIns
 		SampleData.SetNum(rSample.m_nSamples);
 		SampleData.SetMemoryZero();
 
-		// Read data
-		F_MOD_HANDLE_IO(rStream.ReadArrayNE(SampleData.GetPtr(), rSample.m_nSamples));
+		// Read data. Data missing at the end of the file is silent
+		if (rStream.Read(SampleData.GetPtr(), rSample.m_nSamples) != rSample.m_nSamples)
+			bTruncated = true;
 
 		// Allocate waveform
 		if (bSoundTracker && rSample.m_LoopMode != FModuleWaveform::LOOP_NONE && rSample.m_LoopStart < rSample.m_LoopEnd)
@@ -534,6 +536,9 @@ static bool MOD_LoadSampleData(FReader& rStream, FArray<FModuleInstrument>& rIns
 			rSample.m_Waveform.Allocate(SampleData.GetPtr(), rSample.m_nSamples);
 		}
 	}
+
+	if (bTruncated)
+		FLog::Warning("MOD: Sample data is truncated");
 
 	return true;
 }
