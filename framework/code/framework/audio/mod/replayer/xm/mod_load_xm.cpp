@@ -470,7 +470,7 @@ static bool XM_LoadInstrument(FReader& rStream, XM_Instrument& rXMInstrument, FM
 // Function:	XM_LoadSampleData
 // Description:	Loads the sample data of an instrument
 // ----------------------------------------------------------------
-static bool XM_LoadSampleData(FReader& rStream, const XM_Instrument& XMInstrument, FModuleInstrument& rInstrument)
+static bool XM_LoadSampleData(FReader& rStream, const XM_Instrument& XMInstrument, FModuleInstrument& rInstrument, bool& rbTruncated)
 {
 	FArray<int8> SampleData;
 
@@ -501,7 +501,9 @@ static bool XM_LoadSampleData(FReader& rStream, const XM_Instrument& XMInstrumen
 			SampleData.SetNum(XMSample.m_DataLength);
 			SampleData.SetMemoryZero();
 
-			F_MOD_HANDLE_IO(rStream.Read(SampleData.GetPtr(), XMSample.m_DataLength) == XMSample.m_DataLength);
+			// FT2 doesn't check the sample data read. Missing data is undefined in FT2 and silent here
+			if (rStream.Read(SampleData.GetPtr(), XMSample.m_DataLength) != XMSample.m_DataLength)
+				rbTruncated = true;
 
 			if (b16Bit)
 			{
@@ -670,15 +672,19 @@ bool FModuleSong::LoadXM(FReader& rStream, const FModulePreferences&, FModuleInf
 			m_Patterns[i].ConstructEmpty(64); // Empty pattern with default length
 	}
 
-	// Load instruments
+	// Load instruments. Truncated sample data loads like in FT2 when no instrument header follows it, the next header fails to read otherwise
+	bool bSampleDataTruncated = false;
 	for (int i = 0; i < Header.m_nInstruments; i++)
 	{
 		if (!bOldLayout && !XM_LoadInstrument(rStream, XMInstruments[i], m_Instruments[i], m_Samples, pModuleInfo))
 			return false;
 
-		if (!XM_LoadSampleData(rStream, XMInstruments[i], m_Instruments[i]))
+		if (!XM_LoadSampleData(rStream, XMInstruments[i], m_Instruments[i], bSampleDataTruncated))
 			return false;
 	}
+
+	if (bSampleDataTruncated)
+		FLog::Warning("XM: Sample data is truncated");
 
 	// Non-standard XM: Read comment if available
 	bool bHaveComment = false;
