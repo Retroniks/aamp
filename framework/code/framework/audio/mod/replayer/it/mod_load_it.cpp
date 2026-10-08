@@ -1,6 +1,19 @@
 // ----------------------------------------------------------------
 // File: mod_load_it.cpp
 //
+// Supported extensions:
+// - Up to 255 instruments and samples (IT2 has 99)
+// - Patterns of 1 - 1024 rows (IT2 edits 32 - 200)
+//
+// Non-supported extensions:
+// - Stereo samples (sample flag bit 2) play the left channel as in IT2 whether compressed or not
+// - ModPlug ADPCM samples (convert 0xFF) are skipped
+// - Pattern channels above 64 are skipped
+// - Sample numbers above 255 in the instrument keyboard (MPTX / XTPM) are ignored
+// - ModPlug chunks (PNAM, CNAM, CHFX, FXnn) and OpenMPT instrument and song extensions are ignored
+// - The extended filter range (song flag bit 12) is ignored
+// - ModPlug S9x additions (S90, S9E, S9F and others), smooth MIDI macros (\xx), parameter extension (#xx) and volume column offset are not supported
+//
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 

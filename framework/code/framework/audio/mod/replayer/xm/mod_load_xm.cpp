@@ -1,6 +1,19 @@
 // ----------------------------------------------------------------
 // File: mod_load_xm.cpp
 //
+// Supported extensions:
+// - Up to 64 channels and odd channel counts (FT2 has 2 - 32 in steps of 2)
+// - Up to 32 samples per instrument (FT2 has 16)
+// - Patterns of more than 256 rows as long as a pattern has at most 65535 cells
+// - Song message in a ModPlug text chunk directly after the sample data
+//
+// Non-supported extensions:
+// - Stereo samples (sample flag bit 5) and ModPlug ADPCM samples (reserved byte 0xAD) fail to load
+// - Ogg Vorbis sample data is not detected and plays as noise
+// - More than 64 channels fails to load
+// - Other ModPlug and OpenMPT chunks (MIDI, PNAM, CNAM, CHFX, FXnn) and instrument and song extensions are ignored
+// - OpenMPT effects (X5x - XAx, Yxx, Zxx, \xx, #xx) are ignored and volume column slides have no memory as in FT2
+//
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
