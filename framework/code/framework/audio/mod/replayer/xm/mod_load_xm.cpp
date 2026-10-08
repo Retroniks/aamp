@@ -177,7 +177,7 @@ static void XM_LoadEnvelope(FModuleInstrument::LEnvelope& rEnvelope, const XM_En
 // Function:	XM_LoadPattern
 // Description:	N/A
 // ----------------------------------------------------------------
-static bool XM_LoadPattern(FReader& rStream, FModulePattern& rPattern, int nChannels, uint16 Version, FFlatMap<int, int>& rInvalidNotes)
+static bool XM_LoadPattern(FReader& rStream, FModulePattern& rPattern, int nChannels, uint16 Version, FFlatMap<int, int>& rInvalidNotes, int& rnTruncatedPatterns)
 {
 	// Version 0x0102 stores the pattern length in one byte
 	const uint32 MinHeaderSize = Version == 0x0102 ? 8 : 9;
@@ -224,13 +224,28 @@ static bool XM_LoadPattern(FReader& rStream, FModulePattern& rPattern, int nChan
 			return false;
 		}
 
+		// FT2 reads the stored data size and ignores what the cells don't use. Cells past the end of the data read undefined memory in FT2 and are empty here
+		FArray<uint8> PatternData;
+		PatternData.SetNum(PatternDataSize);
+		F_MOD_HANDLE_IO(rStream.Read(PatternData.GetPtr(), PatternDataSize) == PatternDataSize);
+
+		int iData = 0;
+		bool bTruncated = false;
+		auto ReadByte = [&]() -> uint8
+		{
+			if (iData < PatternData.GetNum())
+				return PatternData[iData++];
+
+			bTruncated = true;
+			return 0;
+		};
+
 		for (int j = 0; j < nNotes; j++)
 		{
 			FModuleNote Note;
 			Note.m_Index = uint16(j);
 
-			uint8 Mask;
-			F_MOD_HANDLE_IO(rStream.ReadLE(Mask));
+			uint8 Mask = ReadByte();
 
 			if (!(Mask & XM_PATTERN_ENTRY_PACKED))
 			{
@@ -238,22 +253,15 @@ static bool XM_LoadPattern(FReader& rStream, FModulePattern& rPattern, int nChan
 				Mask = 0xFE;
 			}
 			if (Mask & XM_PATTERN_ENTRY_NOTE)
-			{
-				F_MOD_HANDLE_IO(rStream.ReadLE(Note.m_NoteNumber));
-				Note.m_NoteNumber--;
-			}
+				Note.m_NoteNumber = sint8(ReadByte() - 1);
 			if (Mask & XM_PATTERN_ENTRY_INSTRUMENT)
-			{
-				uint8 Instrument;
-				F_MOD_HANDLE_IO(rStream.ReadLE(Instrument));
-				Note.m_iInstrument = int16(Instrument - 1);
-			}
+				Note.m_iInstrument = int16(ReadByte() - 1);
 			if (Mask & XM_PATTERN_ENTRY_VOLUME_COLUMN)
-				F_MOD_HANDLE_IO(rStream.ReadLE(Note.m_VolumeColumn));
+				Note.m_VolumeColumn = ReadByte();
 			if (Mask & XM_PATTERN_ENTRY_EFFECT)
-				F_MOD_HANDLE_IO(rStream.ReadLE(Note.m_Effect));
+				Note.m_Effect = ReadByte();
 			if (Mask & XM_PATTERN_ENTRY_EFFECT_PARAM)
-				F_MOD_HANDLE_IO(rStream.ReadLE(Note.m_EffectParam));
+				Note.m_EffectParam = ReadByte();
 
 			// Kill invalid note numbers
 			if (Note.m_NoteNumber < -1 || Note.m_NoteNumber > 96)
@@ -270,6 +278,9 @@ static bool XM_LoadPattern(FReader& rStream, FModulePattern& rPattern, int nChan
 			if (!Note.IsEmpty())
 				Notes.PushBack(Note);
 		}
+
+		if (bTruncated)
+			rnTruncatedPatterns++;
 	}
 
 	// FT2 plays a pattern without notes with the default length of 64 rows
@@ -642,11 +653,15 @@ bool FModuleSong::LoadXM(FReader& rStream, const FModulePreferences&, FModuleInf
 		AllocatePatterns(FMax((int)Header.m_nPatterns, nUsedPatterns));
 
 		FFlatMap<int, int> InvalidNotes;
+		int nTruncatedPatterns = 0;
 		for (int i = 0; i < Header.m_nPatterns; i++)
 		{
-			if (!XM_LoadPattern(rStream, m_Patterns[i], Header.m_nChannels, Header.m_Version, InvalidNotes))
+			if (!XM_LoadPattern(rStream, m_Patterns[i], Header.m_nChannels, Header.m_Version, InvalidNotes, nTruncatedPatterns))
 				return false;
 		}
+
+		if (nTruncatedPatterns > 0)
+			FLog::Warning("XM: Pattern data is truncated (%i patterns)", nTruncatedPatterns);
 
 		for (auto It = InvalidNotes.GetIterator(); It.IsValid(); ++It)
 			FLog::Warning("XM: Invalid note number %i (%i times)", It.GetKey(), *It);
