@@ -201,6 +201,19 @@ static bool MOD_IdentifyTracks(FReader& rStream, char aSignature[4], MOD_Tracker
 }
 
 // ----------------------------------------------------------------
+// Function:	MOD_IsPollyTracker
+// Description:	Identifies unsupported Polly Tracker modules
+// ----------------------------------------------------------------
+static bool MOD_IsPollyTracker(FReader& rStream)
+{
+	uint8 First;
+	uint8 aLast[2];
+
+	return rStream.Seek(FSeekOrigin::BEGIN, 0) && rStream.ReadNE(First) && First == 0xAE &&
+		rStream.Seek(FSeekOrigin::BEGIN, rStream.GetSize() - 2) && rStream.ReadNE(aLast) && aLast[0] == 0xAE && aLast[1] == 0x00;
+}
+
+// ----------------------------------------------------------------
 // Function:	MOD_IsPattern
 // Description:	Tells pattern data from sample data by the instrument of every cell being 31 or less
 // ----------------------------------------------------------------
@@ -845,6 +858,13 @@ bool FModuleSong::LoadMOD(FReader& rStream, const FModulePreferences& Preference
 
 		if (!MOD_Identify(aSignature, nSamples, nChannels, Tracker))
 			return false;
+
+		// Polly Tracker modules have no signature and are otherwise identified as 15 sample modules
+		if (Tracker == MOD_Tracker::SOUNDTRACKER && MOD_IsPollyTracker(rStream))
+		{
+			FLog::Error("MOD: Polly Tracker modules are not supported");
+			return false;
+		}
 	}
 
 	// A module of tracks has a pattern for each order
