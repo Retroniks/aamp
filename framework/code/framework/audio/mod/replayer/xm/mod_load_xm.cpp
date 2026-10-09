@@ -3,6 +3,7 @@
 //
 // Supported extensions:
 // - Up to 64 channels and odd channel counts (FT2 has 2 - 32 in steps of 2)
+// - Up to 255 instruments like MilkyTracker and OpenMPT (FT2 has 128)
 // - Up to 32 samples per instrument (FT2 has 16)
 // - Patterns of more than 256 rows as long as a pattern has at most 65535 cells
 // - Song message in a ModPlug text chunk directly after the sample data
@@ -30,6 +31,7 @@ enum
 {
 	XM_MAX_NOTES						= 96,
 	XM_MAX_ENVELOPE_POINTS				= 12,
+	XM_MAX_INSTRUMENTS					= 255,
 
 	XM_NOTE_KEY_OFF						= 96,
 
@@ -626,6 +628,11 @@ bool FModuleSong::LoadXM(FReader& rStream, const FModulePreferences&, FModuleInf
 	if (Header.m_nPatterns > F_MOD_MAX_PATTERNS)
 	{
 		FLog::Error("XM: %i patterns, max is %i", Header.m_nPatterns, F_MOD_MAX_PATTERNS);
+		return false;
+	}
+	if (Header.m_nInstruments > XM_MAX_INSTRUMENTS)
+	{
+		FLog::Error("XM: %i instruments, max is %i", Header.m_nInstruments, XM_MAX_INSTRUMENTS);
 		return false;
 	}
 
