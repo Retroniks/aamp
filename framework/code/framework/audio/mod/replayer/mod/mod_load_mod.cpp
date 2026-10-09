@@ -68,8 +68,8 @@ static bool MOD_Identify(const char aSignature[4], int& rnSamples, int& rnChanne
 	"FEST"  His Master's NoiseTracker 4 channel
 	"FLT4"  Startrekker 4 channel
 	"EXO4"  Startrekker 4 channel
-	"FLT8"  Startrekker 8 channel (not supported)
-	"EXO8"  Startrekker 8 channel (not supported)
+	"FLT8"  Startrekker 8 channel
+	"EXO8"  Startrekker 8 channel
 	"xCHN"  Fasttracker 1-9 channel
 	"xxCH"  Fasttracker 10-32 channel
 	"xxCN"  Taketracker 10-32 channel
@@ -128,8 +128,8 @@ static bool MOD_Identify(const char aSignature[4], int& rnSamples, int& rnChanne
 	}
 	else if (!FStringTools::Compare(aSignature, "FLT8", 4) || !FStringTools::Compare(aSignature, "EXO8", 4))
 	{
-		FLog::Error("MOD: Startrekker 8 channel modules are not supported");
-		return false;
+		rnChannels = 8;
+		rTracker = MOD_Tracker::STARTREKKER;
 	}
 	else if (!FStringTools::Compare(aSignature + 2, "CH", 2) || !FStringTools::Compare(aSignature + 2, "CN", 2))
 	{
@@ -398,6 +398,61 @@ static void MOD_ConvertEffect(FModuleNote& rNote, const MOD_Tracker Tracker, con
 }
 
 // ----------------------------------------------------------------
+// Function:	MOD_ConvertNote
+// Description:	Converts a 4 byte pattern cell to a note
+// ----------------------------------------------------------------
+static FModuleNote MOD_ConvertNote(const uint8 aData[4], uint16 Index, int PlaybackMode, MOD_Tracker Tracker, bool bDxxVolumeSlide, FFlatMap<int, int>& rUnmatchedPeriods)
+{
+	FModuleNote Note;
+
+	const int Period		= ((aData[0] & 0xF) << 8) + aData[1];
+	Note.m_iInstrument		= (aData[0] & 0xF0) + (aData[2] >> 4) - 1;
+	Note.m_Effect			= aData[2] & 0xF;
+	Note.m_EffectParam		= aData[3];
+	Note.m_VolumeColumn		= 0; // Volume column not used in mod
+	Note.m_Index			= Index;
+
+	MOD_ConvertEffect(Note, Tracker, bDxxVolumeSlide);
+
+	// Convert Amiga periods to notes
+	if (PlaybackMode == FModuleSong::TRACKER_PT)
+	{
+		// ProTracker
+		if (Period > 0)
+		{
+			int8 NoteNumber = -1;
+
+			// Reverse-search in the lookup table
+			for (int8 k = 0; k < 60; k++)
+			{
+				if (Period >= FModuleUtil::ms_aaMODPeriodTable[3][k] && Period < FModuleUtil::ms_aaMODPeriodTable[15 - 4][k])
+				{
+					NoteNumber = k;
+					break;
+				}
+			}
+
+			if (NoteNumber == -1)
+				++rUnmatchedPeriods[Period];
+
+			Note.m_NoteNumber = NoteNumber;
+		}
+		else
+			Note.m_NoteNumber = -1;
+	}
+	else
+	{
+		// FastTracker
+		if (Period > 0)
+			Note.m_NoteNumber = int8(FModuleUtil::GetNoteFromAmigaPeriod(Period) - 2*12);
+		else
+			Note.m_NoteNumber = -1;
+	}
+
+	return Note;
+}
+
+// ----------------------------------------------------------------
 // Function:	MOD_LoadPattern
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -407,56 +462,42 @@ static bool MOD_LoadPattern(FReader& rStream, FModulePattern& rPattern, int NumC
 	const uint16 nNotes = uint16(PatternLength * NumChannels);
 
 	uint8 aData[4];
-	FModuleNote Note;
 	FArray<FModuleNote> Notes;
 
 	for (uint16 i = 0; i < nNotes; i++)
 	{
 		F_MOD_HANDLE_IO(rStream.ReadNE(aData));
 
-		const int Period		= ((aData[0] & 0xF) << 8) + aData[1];
-		Note.m_iInstrument		= (aData[0] & 0xF0) + (aData[2] >> 4) - 1;
-		Note.m_Effect			= aData[2] & 0xF;
-		Note.m_EffectParam		= aData[3];
-		Note.m_VolumeColumn		= 0; // Volume column not used in mod
-		Note.m_Index			= i;
+		const FModuleNote Note = MOD_ConvertNote(aData, i, PlaybackMode, Tracker, bDxxVolumeSlide, rUnmatchedPeriods);
 
-		MOD_ConvertEffect(Note, Tracker, bDxxVolumeSlide);
+		// Only add non-empty nodes
+		if (!Note.IsEmpty())
+			Notes.PushBack(Note);
+	}
 
-		// Convert Amiga periods to notes
-		if (PlaybackMode == FModuleSong::TRACKER_PT)
-		{
-			// ProTracker
-			if (Period > 0)
-			{
-				int8 NoteNumber = -1;
+	rPattern.Construct(Notes, PatternLength);
 
-				// Reverse-search in the lookup table
-				for (int8 k = 0; k < 60; k++)
-				{
-					if (Period >= FModuleUtil::ms_aaMODPeriodTable[3][k] && Period < FModuleUtil::ms_aaMODPeriodTable[15 - 4][k])
-					{
-						NoteNumber = k;
-						break;
-					}
-				}
+	return true;
+}
 
-				if (NoteNumber == -1)
-					++rUnmatchedPeriods[Period];
+// ----------------------------------------------------------------
+// Function:	MOD_LoadStartrekkerPattern
+// Description:	Loads an 8 channel Startrekker pattern, which is stored as a 4 channel pattern of channels 1 - 4 followed by one of channels 5 - 8
+// ----------------------------------------------------------------
+static bool MOD_LoadStartrekkerPattern(FReader& rStream, FModulePattern& rPattern, int PlaybackMode, MOD_Tracker Tracker, bool bDxxVolumeSlide, FFlatMap<int, int>& rUnmatchedPeriods)
+{
+	const int PatternLength = 64;
 
-				Note.m_NoteNumber = NoteNumber;
-			}
-			else
-				Note.m_NoteNumber = -1;
-		}
-		else
-		{
-			// FastTracker
-			if (Period > 0)
-				Note.m_NoteNumber = int8(FModuleUtil::GetNoteFromAmigaPeriod(Period) - 2*12);
-			else
-				Note.m_NoteNumber = -1;
-		}
+	uint8 aaaData[2][PatternLength * 4][4];
+	F_MOD_HANDLE_IO(rStream.ReadNE(aaaData));
+
+	FArray<FModuleNote> Notes;
+
+	for (uint16 i = 0; i < PatternLength * 8; i++)
+	{
+		const int iRow = i / 8;
+		const int iChannel = i % 8;
+		const FModuleNote Note = MOD_ConvertNote(aaaData[iChannel / 4][iRow * 4 + iChannel % 4], i, PlaybackMode, Tracker, bDxxVolumeSlide, rUnmatchedPeriods);
 
 		// Only add non-empty nodes
 		if (!Note.IsEmpty())
@@ -474,11 +515,20 @@ static bool MOD_LoadPattern(FReader& rStream, FModulePattern& rPattern, int NumC
 // ----------------------------------------------------------------
 static bool MOD_LoadPatterns(FReader& rStream, FArray<FModulePattern>& rPatterns, int nChannels, int PlaybackMode, const MOD_Tracker Tracker, const bool bDxxVolumeSlide)
 {
+	const bool bStartrekker8 = Tracker == MOD_Tracker::STARTREKKER && nChannels == 8;
+
 	FFlatMap<int, int> UnmatchedPeriods;
 	for (int i = 0; i < rPatterns.GetNum(); i++)
 	{
-		if (!MOD_LoadPattern(rStream, rPatterns[i], nChannels, PlaybackMode, Tracker, bDxxVolumeSlide, UnmatchedPeriods))
+		if (bStartrekker8)
+		{
+			if (!MOD_LoadStartrekkerPattern(rStream, rPatterns[i], PlaybackMode, Tracker, bDxxVolumeSlide, UnmatchedPeriods))
+				return false;
+		}
+		else if (!MOD_LoadPattern(rStream, rPatterns[i], nChannels, PlaybackMode, Tracker, bDxxVolumeSlide, UnmatchedPeriods))
+		{
 			return false;
+		}
 	}
 
 	for (auto It = UnmatchedPeriods.GetIterator(); It.IsValid(); ++It)
@@ -606,6 +656,13 @@ bool FModuleSong::LoadMOD(FReader& rStream, const FModulePreferences& Preference
 
 	// Read pattern orders
 	F_MOD_HANDLE_IO(rStream.ReadArrayNE(m_aOrders, 128));
+
+	// An 8 channel Startrekker order counts 4 channel patterns and an 8 channel pattern is two of them
+	if (Tracker == MOD_Tracker::STARTREKKER && nChannels == 8)
+	{
+		for (int i = 0; i < 128; i++)
+			m_aOrders[i] /= 2;
+	}
 
 	// Count used patterns
 	int nPatterns = 0;
