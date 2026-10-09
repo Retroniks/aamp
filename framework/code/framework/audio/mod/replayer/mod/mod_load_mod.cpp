@@ -609,11 +609,22 @@ static FModuleNote MOD_ConvertNote(const uint8 aData[4], uint16 Index, int Playb
 	}
 	else
 	{
-		// FastTracker
+		// FT2 takes the first note at or above the pitch of the period and drops a period with a pitch above its highest note
+		Note.m_NoteNumber = -1;
 		if (Period > 0)
-			Note.m_NoteNumber = int8(FModuleUtil::GetNoteFromAmigaPeriod(Period) - 2*12);
-		else
-			Note.m_NoteNumber = -1;
+		{
+			for (int8 k = 0; k < 96; k++)
+			{
+				if (Period >= FModuleUtil::ms_aXMMODPeriodTable[k])
+				{
+					Note.m_NoteNumber = k;
+					break;
+				}
+			}
+
+			if (Note.m_NoteNumber == -1)
+				++rUnmatchedPeriods[Period];
+		}
 	}
 
 	return Note;
