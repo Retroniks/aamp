@@ -999,6 +999,14 @@ bool FModuleSong::LoadMOD(FReader& rStream, const FModulePreferences& Preference
 		if (Tracker == MOD_Tracker::DIGITAL_TRACKER)
 			F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::CURRENT, 4));
 
+		// The file must hold every pattern the orders use
+		const fint nFilePatterns = (rStream.GetSize() - rStream.GetPosition()) / (64 * 4 * nChannels);
+		if (nFilePatterns < nPatterns)
+		{
+			FLog::Error("MOD: File holds %i of %i patterns", int(nFilePatterns), nPatterns);
+			return false;
+		}
+
 		// Load patterns
 		if (!MOD_LoadPatterns(rStream, m_Patterns, nChannels, TrackerEmulation, Tracker, bDxxVolumeSlide))
 			return false;
