@@ -20,6 +20,7 @@ enum class MOD_Tracker
 	STARTREKKER,				// Startrekker by Exolon of Fairlight, which is where the FLT and EXO signatures come from
 	PROTRACKER,					// ProTracker by Amiga Freelancers from 1990, the tracker every M.K. module is played as
 	OCTALYSER,					// Octalyser for the Atari STe and Falcon with up to 8 channels
+	DIGITAL_TRACKER,			// Digital Tracker for the Atari Falcon, which signs its modules FA04-FA08
 	FASTTRACKER,				// FastTracker by Triton for the PC from 1993, FastTracker 2 writes the same signatures
 	TAKETRACKER,				// TakeTracker for DOS, which signs its modules TDZ1-TDZ3 and 10CN-32CN
 	COUNT
@@ -47,6 +48,7 @@ static const char* g_aTrackerNames[] = {
 	"Startrekker",
 	"ProTracker",
 	"Octalyser",
+	"Digital Tracker",
 	"FastTracker",
 	"TakeTracker"
 };
@@ -78,6 +80,7 @@ static bool MOD_Identify(const char aSignature[4], int& rnSamples, int& rnChanne
 	"CD81"  Atari Octalyser 8 channel
 	"OKTA"  Atari Oktalyzer 8 channel
 	"OCTA"  Atari Octalyser 8 channel
+	"FA0x"  Atari Digital Tracker 4-8 channel
 	"    "  The Ultimate SoundTracker 15 instrument 4 channel
 	*/
 
@@ -125,6 +128,12 @@ static bool MOD_Identify(const char aSignature[4], int& rnSamples, int& rnChanne
 	{
 		rnChannels = 8;
 		rTracker = MOD_Tracker::OCTALYSER;
+	}
+	else if (!FStringTools::Compare(aSignature, "FA0", 3) && aSignature[3] >= '4' && aSignature[3] <= '8')
+	{
+		// FA04 - FA08
+		rnChannels = aSignature[3] - '0';
+		rTracker = MOD_Tracker::DIGITAL_TRACKER;
 	}
 	else if (!FStringTools::Compare(aSignature, "FLT8", 4) || !FStringTools::Compare(aSignature, "EXO8", 4))
 	{
@@ -677,6 +686,10 @@ bool FModuleSong::LoadMOD(FReader& rStream, const FModulePreferences& Preference
 
 	// Old mod format doesn't have signature bytes
 	if (nSamples != 15)
+		F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::CURRENT, 4));
+
+	// Digital Tracker writes 4 more bytes after the signature
+	if (Tracker == MOD_Tracker::DIGITAL_TRACKER)
 		F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::CURRENT, 4));
 
 	// Load patterns
