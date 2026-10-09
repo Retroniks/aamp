@@ -431,6 +431,13 @@ static bool MOD_LoadSample(FReader& rStream, FModuleInstrument& rInstrument, FAr
 		return false;
 	}
 
+	// His Master's NoiseTracker marks a synth sound with a name that starts with Mupp and stores its waveforms in a pattern
+	if (Tracker == MOD_Tracker::HIS_MASTERS_NOISETRACKER && !FStringTools::Compare(MODSample.m_aName, "Mupp", 4))
+	{
+		FLog::Error("MOD: His Master's NoiseTracker synth sounds are not supported");
+		return false;
+	}
+
 	// Add instrument info
 	if (pInfo)
 	{
