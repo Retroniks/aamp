@@ -165,10 +165,87 @@ static bool MOD_Identify(const char aSignature[4], int& rnSamples, int& rnChanne
 }
 
 // ----------------------------------------------------------------
+// Function:	MOD_IsPattern
+// Description:	Tells pattern data from sample data by the instrument of every cell being 31 or less
+// ----------------------------------------------------------------
+static bool MOD_IsPattern(FReader& rStream, fint Offset, int nChannels)
+{
+	if (!rStream.Seek(FSeekOrigin::BEGIN, Offset))
+		return false;
+
+	for (int i = 0; i < 64 * nChannels; i++)
+	{
+		uint8 aData[4];
+		if (!rStream.ReadNE(aData))
+			return false;
+
+		if ((aData[0] & 0xE0) != 0)
+			return false;
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	MOD_CountPatterns
+// Description:	Counts the stored patterns from the orders and the file size
+// ----------------------------------------------------------------
+static bool MOD_CountPatterns(FReader& rStream, int nSamples, int nChannels, MOD_Tracker Tracker, int& rnPatterns)
+{
+	// An 8 channel Startrekker order counts 4 channel patterns and an 8 channel pattern is two of them
+	const int OrderDivisor = Tracker == MOD_Tracker::STARTREKKER && nChannels == 8 ? 2 : 1;
+
+	int SampleSize = 0;
+	for (int i = 0; i < nSamples; i++)
+	{
+		uint16 Length;
+		if (!rStream.Seek(FSeekOrigin::BEGIN, 20 + 30 * i + 22) || !rStream.ReadBE(Length))
+			return false;
+
+		SampleSize += Length * 2;
+	}
+
+	uint8 nOrders;
+	uint8 aOrders[128];
+	if (!rStream.Seek(FSeekOrigin::BEGIN, 20 + 30 * nSamples) || !rStream.ReadNE(nOrders) || !rStream.Seek(FSeekOrigin::CURRENT, 1) || !rStream.ReadNE(aOrders))
+		return false;
+
+	int nPatterns = 0;
+	int nSongPatterns = 0;
+	for (int i = 0; i < 128; i++)
+	{
+		const int iPattern = aOrders[i] / OrderDivisor;
+		nPatterns = FMax(nPatterns, iPattern + 1);
+		if (i < nOrders)
+			nSongPatterns = FMax(nSongPatterns, iPattern + 1);
+	}
+
+	// Some trackers leave garbage in the orders after the song length. When the file holds fewer patterns than the orders ask for, but exactly enough for the song, use that many unless the data after them is a pattern too. Then the patterns are all there and the samples are cut short
+	int PatternStart = 20 + 30 * nSamples + 130;
+	if (nSamples != 15)
+		PatternStart += 4;
+	if (Tracker == MOD_Tracker::DIGITAL_TRACKER)
+		PatternStart += 4;
+
+	const int PatternSize = 64 * 4 * nChannels;
+	const fint PatternDataSize = rStream.GetSize() - PatternStart - SampleSize;
+	if (PatternDataSize > 0 && PatternDataSize % PatternSize == 0)
+	{
+		const fint nFilePatterns = PatternDataSize / PatternSize;
+		if (nFilePatterns < nPatterns && nFilePatterns >= nSongPatterns && !MOD_IsPattern(rStream, PatternStart + nFilePatterns * PatternSize, nChannels))
+			nPatterns = int(nFilePatterns);
+	}
+
+	rnPatterns = nPatterns;
+
+	return true;
+}
+
+// ----------------------------------------------------------------
 // Function:	MOD_IsUltimateSoundTracker
 // Description:	Tells Ultimate SoundTracker from later Soundtrackers by the sample sizes and effects it allows
 // ----------------------------------------------------------------
-static bool MOD_IsUltimateSoundTracker(FReader& rStream)
+static bool MOD_IsUltimateSoundTracker(FReader& rStream, int nPatterns)
 {
 	// Samples are at most 9999 bytes
 	for (int i = 0; i < 15; i++)
@@ -189,13 +266,8 @@ static bool MOD_IsUltimateSoundTracker(FReader& rStream)
 			return false;
 	}
 
-	uint8 aOrders[128];
-	if (!rStream.Seek(FSeekOrigin::BEGIN, 472) || !rStream.ReadNE(aOrders))
+	if (!rStream.Seek(FSeekOrigin::BEGIN, 600))
 		return false;
-
-	int nPatterns = 0;
-	for (int i = 0; i < 128; i++)
-		nPatterns = FMax(nPatterns, aOrders[i] + 1);
 
 	// Only arpeggio (1xy) and pitchbend (2x0 or 20y) exist
 	for (int i = 0; i < nPatterns * 64 * 4; i++)
@@ -223,7 +295,7 @@ static bool MOD_IsUltimateSoundTracker(FReader& rStream)
 // Function:	MOD_IsDxxVolumeSlide
 // Description:	Tells Soundtrackers that slide the volume with Dxx from those that break by what the breaks would skip
 // ----------------------------------------------------------------
-static bool MOD_IsDxxVolumeSlide(FReader& rStream)
+static bool MOD_IsDxxVolumeSlide(FReader& rStream, int nPatterns)
 {
 	uint8 nOrders;
 	uint8 aOrders[128];
@@ -232,13 +304,8 @@ static bool MOD_IsDxxVolumeSlide(FReader& rStream)
 		return false;
 
 	bool aPlayed[256] = {};
-	int nPatterns = 0;
-	for (int i = 0; i < 128; i++)
-	{
-		nPatterns = FMax(nPatterns, aOrders[i] + 1);
-		if (i < nOrders)
-			aPlayed[aOrders[i]] = true;
-	}
+	for (int i = 0; i < nOrders && i < 128; i++)
+		aPlayed[aOrders[i]] = true;
 
 	// Count the notes and Dxx that come after the first Dxx row of a played pattern, where a break never reaches
 	int nNotes = 0;
@@ -620,10 +687,13 @@ bool FModuleSong::LoadMOD(FReader& rStream, const FModulePreferences& Preference
 	if (!MOD_Identify(aSignature, nSamples, nChannels, Tracker))
 		return false;
 
-	if (Tracker == MOD_Tracker::SOUNDTRACKER && MOD_IsUltimateSoundTracker(rStream))
+	int nPatterns;
+	F_MOD_HANDLE_IO(MOD_CountPatterns(rStream, nSamples, nChannels, Tracker, nPatterns));
+
+	if (Tracker == MOD_Tracker::SOUNDTRACKER && MOD_IsUltimateSoundTracker(rStream, nPatterns))
 		Tracker = MOD_Tracker::ULTIMATE_SOUNDTRACKER;
 
-	const bool bDxxVolumeSlide = Tracker == MOD_Tracker::SOUNDTRACKER && MOD_IsDxxVolumeSlide(rStream);
+	const bool bDxxVolumeSlide = Tracker == MOD_Tracker::SOUNDTRACKER && MOD_IsDxxVolumeSlide(rStream, nPatterns);
 	const FModuleSong::LTracker TrackerEmulation = Tracker == MOD_Tracker::FASTTRACKER || Tracker == MOD_Tracker::TAKETRACKER ? TRACKER_FT2 : TRACKER_PT;
 
 	// Read song name
@@ -673,16 +743,7 @@ bool FModuleSong::LoadMOD(FReader& rStream, const FModulePreferences& Preference
 			m_aOrders[i] /= 2;
 	}
 
-	// Count used patterns
-	int nPatterns = 0;
-	for (int i = 0; i < 128; i++)
-	{
-		if (nPatterns < m_aOrders[i])
-			nPatterns = m_aOrders[i];
-	}
-
-	// Increase pattern count by one and allocate
-	AllocatePatterns(++nPatterns);
+	AllocatePatterns(nPatterns);
 
 	// Old mod format doesn't have signature bytes
 	if (nSamples != 15)
