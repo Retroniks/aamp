@@ -572,12 +572,14 @@ static FModuleNote MOD_ConvertNote(const uint8 aData[4], uint16 Index, int Playb
 {
 	FModuleNote Note;
 
-	const int Period		= ((aData[0] & 0xF) << 8) + aData[1];
-	Note.m_iInstrument		= (aData[0] & 0xF0) + (aData[2] >> 4) - 1;
-	Note.m_Effect			= aData[2] & 0xF;
-	Note.m_EffectParam		= aData[3];
-	Note.m_VolumeColumn		= 0; // Volume column not used in mod
-	Note.m_Index			= Index;
+	// FT2 ignores the top 3 bits of the instrument
+	const int InstrumentMask = PlaybackMode == FModuleSong::TRACKER_FT2 ? 0x10 : 0xF0;
+	const int Period = ((aData[0] & 0xF) << 8) + aData[1];
+	Note.m_iInstrument = (aData[0] & InstrumentMask) + (aData[2] >> 4) - 1;
+	Note.m_Effect = aData[2] & 0xF;
+	Note.m_EffectParam = aData[3];
+	Note.m_VolumeColumn = 0; // Volume column not used in mod
+	Note.m_Index = Index;
 
 	MOD_ConvertEffect(Note, Tracker, bDxxVolumeSlide);
 
