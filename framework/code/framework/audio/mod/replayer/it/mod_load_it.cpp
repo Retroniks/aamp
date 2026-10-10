@@ -5,9 +5,10 @@
 // - Up to 255 instruments and samples (IT2 has 99)
 // - Patterns of 1 - 1024 rows (IT2 edits 32 - 200)
 // - Stereo samples (sample flag bit 2), which IT2 plays the left channel of
+// - ModPlug ADPCM samples (convert 0xFF) of 8-bit mono samples
 //
 // Non-supported extensions:
-// - ModPlug ADPCM samples (convert 0xFF) are skipped
+// - ModPlug ADPCM samples (convert 0xFF) that are 16-bit or stereo are skipped
 // - Pattern channels above 64 are skipped
 // - Sample numbers above 255 in the instrument keyboard (MPTX / XTPM) are ignored
 // - ModPlug chunks (PNAM, CNAM, CHFX, FXnn) and OpenMPT instrument and song extensions are ignored
@@ -661,7 +662,27 @@ static void IT_LoadSampleData(FReader& rStream, const IT_Sample& ITSample, const
 	// ModPlug sets every conversion flag for its own compression that IT2 does not have
 	if (Convert == IT_CONVERT_MODPLUG_ADPCM)
 	{
-		FLog::Warning("IT: ModPlug ADPCM sample data is not supported, skipping sample");
+		// ModPlug writes it for 8-bit mono samples only
+		if (b16Bit || bStereo)
+		{
+			FLog::Warning("IT: ModPlug ADPCM sample data that is 16-bit or stereo is not supported, skipping sample");
+			return;
+		}
+
+		FArray<uint8> Data;
+		Data.SetNum(FModuleUtil::GetAdpcmSize(rSample.m_nSamples));
+		const int nRead = int(rStream.Read(Data.GetPtr(), Data.GetNum()));
+		if (nRead < Data.GetNum())
+			FLog::Warning("IT: Sample data is truncated");
+
+		FArray<int8> SampleData;
+		SampleData.SetNum(rSample.m_nSamples);
+		SampleData.SetMemoryZero();
+		FModuleUtil::DecodeAdpcm(Data.GetPtr(), nRead, SampleData.GetPtr(), rSample.m_nSamples);
+
+		rSample.m_Waveform.Allocate(SampleData.GetPtr(), uint(rSample.m_nSamples));
+		rSample.m_bValid = true;
+
 		return;
 	}
 
