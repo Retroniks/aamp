@@ -9,13 +9,15 @@ aamp stands for An Accurate Module Player and aims to be just that.
 - Plays MOD, S3M, IT and XM modules
 - Plays WAV, MP3 and FLAC audio files
 - Supports playing directly from ZIP archives
-- Built-in brickwall limiter at -0.3 dBFS preventing clipping
-- Optional auto volume system where volume is reduced when limiter is pushed hard
-- GUI with playlist, search, starred songs and a pattern view
-- Different visualization modes using channel RMS or a spectrum analyzer with optional peak indicators
+- Export playlist to ZIP
+- Render playlist to WAV with optional loudness normalization (ITU-R BS.1770-4 / EBU R128)
+- Render each channel of a song to its own WAV file (stems)
+- Built-in brickwall limiter preventing clipping
+- Optional auto volume system where volume is reduced when limiter is pushed
+- GUI with playlist, search, starred songs and a live pattern view
+- OpenGL and Vulkan renderer
+- Different visualization modes from channel RMS or a spectrum analyzer
 - Command-line version for playback and rendering
-- Render songs to WAV files with optional loudness normalization
-- OpenGL 3 and Vulkan 1.3 renderer
 
 ## History
 
