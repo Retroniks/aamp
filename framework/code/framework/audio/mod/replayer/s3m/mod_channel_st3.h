@@ -887,7 +887,7 @@ public:
 			switch (m_VibratoControl & 3)
 			{
 				case 0: // Sine
-					SetPeriodAdd(Depth * FModuleUtil::ms_aSinVibratoTable[m_VibratoPosition] >> 5);
+					SetPeriodAdd(Depth * FModuleUtil::ms_aVibratoSineTable[m_VibratoPosition] >> 5);
 					break;
 
 				case 1: // Ramp down
@@ -899,7 +899,7 @@ public:
 					break;
 
 				case 3: // Random
-					SetPeriodAdd(Depth * FModuleUtil::ms_aSinVibratoTable[m_VibratoPosition] >> 5);
+					SetPeriodAdd(Depth * FModuleUtil::ms_aVibratoSineTable[m_VibratoPosition] >> 5);
 					m_VibratoPosition += m_WaveformRandom & 0xF;
 					break;
 			}
@@ -927,7 +927,7 @@ public:
 			switch (m_VibratoControl & 3)
 			{
 				case 0: // Sine
-					SetPeriodAdd(Depth * FModuleUtil::ms_aSinVibratoTable[m_VibratoPosition] >> 7);
+					SetPeriodAdd(Depth * FModuleUtil::ms_aVibratoSineTable[m_VibratoPosition] >> 7);
 					break;
 
 				case 1: // Ramp down
@@ -939,7 +939,7 @@ public:
 					break;
 
 				case 3: // Random
-					SetPeriodAdd(Depth * FModuleUtil::ms_aSinVibratoTable[m_VibratoPosition] >> 7);
+					SetPeriodAdd(Depth * FModuleUtil::ms_aVibratoSineTable[m_VibratoPosition] >> 7);
 					m_VibratoPosition += m_WaveformRandom & 0xF;
 					break;
 			}
@@ -967,7 +967,7 @@ public:
 			switch (m_TremoloControl & 3)
 			{
 				case 0: // Sine
-					SetVolumeAdd(TremoloDepth * FModuleUtil::ms_aSinVibratoTable[m_VibratoPosition] >> 7);
+					SetVolumeAdd(TremoloDepth * FModuleUtil::ms_aVibratoSineTable[m_VibratoPosition] >> 7);
 					break;
 
 				case 1: // Ramp down
@@ -981,7 +981,7 @@ public:
 					break;
 
 				case 3: // Random
-					SetVolumeAdd(TremoloDepth * FModuleUtil::ms_aSinVibratoTable[m_VibratoPosition] >> 7);
+					SetVolumeAdd(TremoloDepth * FModuleUtil::ms_aVibratoSineTable[m_VibratoPosition] >> 7);
 					m_VibratoPosition += m_WaveformRandom & 0xF;
 					break;
 			}

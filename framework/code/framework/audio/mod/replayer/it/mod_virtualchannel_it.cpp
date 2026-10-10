@@ -605,7 +605,7 @@ void FModuleVirtualChannel_IT::UpdateAutoVibrato()
 	else
 	{
 		m_AutoVibratoPos = uint8(m_AutoVibratoPos + Vibrato.m_Rate);
-		VibratoData = FModuleUtil::ms_aITFineSineData[(FMin<int>(Vibrato.m_Type, 2) << 8) + m_AutoVibratoPos];
+		VibratoData = FModuleUtil::ms_aITFineWaveformTable[(FMin<int>(Vibrato.m_Type, 2) << 8) + m_AutoVibratoPos];
 	}
 
 	// IT2 multiplies by the depth as a signed byte and keeps 16 bits of the result times 4

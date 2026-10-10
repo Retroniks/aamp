@@ -1866,7 +1866,7 @@ void FModuleChannel_IT::CommandH()
 	if (m_VibratoWaveform == 3)
 		VibratoData = int8((m_pSequencer->GenerateRandom() & 127) - 64);
 	else
-		VibratoData = FModuleUtil::ms_aITFineSineData[(m_VibratoWaveform << 8) + m_VibratoPos];
+		VibratoData = FModuleUtil::ms_aITFineWaveformTable[(m_VibratoWaveform << 8) + m_VibratoPos];
 
 	m_LastVibratoData = VibratoData;
 	CommandH5(VibratoData);
@@ -2554,7 +2554,7 @@ void FModuleChannel_IT::CommandR()
 	if (m_TremoloWaveform == 3)
 		TremoloData = int8((m_pSequencer->GenerateRandom() & 127) - 64);
 	else
-		TremoloData = FModuleUtil::ms_aITFineSineData[(m_TremoloWaveform << 8) + m_TremoloPos];
+		TremoloData = FModuleUtil::ms_aITFineWaveformTable[(m_TremoloWaveform << 8) + m_TremoloPos];
 
 	m_LastTremoloData = TremoloData;
 	CommandR2(TremoloData);
@@ -2609,7 +2609,7 @@ void FModuleChannel_IT::CommandY()
 	else
 	{
 		m_PanbrelloPos = uint8(m_PanbrelloPos + m_PanbrelloSpeed);
-		PanData = FModuleUtil::ms_aITFineSineData[(m_PanbrelloWaveform << 8) + m_PanbrelloPos];
+		PanData = FModuleUtil::ms_aITFineWaveformTable[(m_PanbrelloWaveform << 8) + m_PanbrelloPos];
 	}
 
 	if (pSlave->m_PanSet != FModuleVirtualChannel_IT::PAN_SURROUND)

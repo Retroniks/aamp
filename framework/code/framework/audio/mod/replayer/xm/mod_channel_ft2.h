@@ -722,7 +722,7 @@ public:
 				Vibrato = ((-(m_InstVibPosition >> 1) + 64) & 127) - 64;
 				break;
 			default: // Sine
-				Vibrato = -FModuleUtil::ms_aXMInstSinVibratoTable[m_InstVibPosition];
+				Vibrato = -FModuleUtil::ms_aXMAutoVibratoSineTable[m_InstVibPosition];
 				break;
 		}
 
@@ -1321,7 +1321,7 @@ public:
 		switch (m_VibratoControl & 3)
 		{
 			case 0: // Sine
-				Vibrato = FModuleUtil::ms_aSinVibratoTable[m_VibratoPosition & 31];
+				Vibrato = FModuleUtil::ms_aVibratoSineTable[m_VibratoPosition & 31];
 				break;
 
 			case 1: // Ramp down
@@ -1365,7 +1365,7 @@ public:
 		switch (m_TremoloControl & 3)
 		{
 			case 0: // Sine
-				Tremolo = FModuleUtil::ms_aSinVibratoTable[m_TremoloPosition & 31];
+				Tremolo = FModuleUtil::ms_aVibratoSineTable[m_TremoloPosition & 31];
 				break;
 
 			case 1: // Ramp down
