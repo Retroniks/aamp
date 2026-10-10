@@ -25,6 +25,28 @@ int FModuleUtil::RaiseAmigaPeriod(int Period, int HalfNotes)
 	return Period * ms_aAmigaPeriodRaiseTable[HalfNotes] >> 16;
 }
 
+// ----------------------------------------------------------------
+// Function:	DecodeAdpcm
+// Description:	The data is a table of 16 signed deltas followed by two 4-bit table indices per byte, low nibble first
+// ----------------------------------------------------------------
+void FModuleUtil::DecodeAdpcm(const uint8* pData, int nDataBytes, int8* pDest, int nSamples)
+{
+	if (nDataBytes < 16)
+		return;
+
+	const int8* pTable = (const int8*)pData;
+	const int nDecoded = FMin(nSamples, (nDataBytes - 16) * 2);
+
+	int8 Value = 0;
+	for (int i = 0; i < nDecoded; i++)
+	{
+		const uint8 Indices = pData[16 + i / 2];
+		const int iDelta = (i & 1) ? Indices >> 4 : Indices & 0xF;
+		Value = int8(Value + pTable[iDelta]);
+		pDest[i] = Value;
+	}
+}
+
 // From s3m.txt
 int16 FModuleUtil::ms_aS3MPeriodTable[16] = {
 	1712, 1616, 1524, 1440, 1356, 1280, 1208, 1140, 1076, 1016, 960, 907

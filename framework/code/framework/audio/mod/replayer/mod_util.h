@@ -17,6 +17,10 @@ public:
 	static int GetNoteFromAmigaPeriod(int Period);
 	// Raise a Amiga period value by n half-notes
 	static int RaiseAmigaPeriod(int Period, int HalfNotes);
+	// Get the number of bytes ModPlug ADPCM data of n samples occupies
+	static int GetAdpcmSize(int nSamples) { return 16 + (nSamples + 1) / 2; }
+	// Decode ModPlug ADPCM data to 8-bit samples, samples past the end of the data are left as they are
+	static void DecodeAdpcm(const uint8* pData, int nDataBytes, int8* pDest, int nSamples);
 
 	// Period Tables
 	static int16 ms_aS3MPeriodTable[16];					// Note -> Period
