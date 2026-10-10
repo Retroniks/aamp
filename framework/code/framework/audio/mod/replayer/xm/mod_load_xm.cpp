@@ -7,9 +7,9 @@
 // - Patterns of more than 256 rows as long as a pattern has at most 65535 cells
 // - Song message in a ModPlug text chunk directly after the sample data
 // - Stereo samples (sample flag bit 5), which FT2 ignores and plays as one mono sample of twice the length
+// - ModPlug ADPCM samples (reserved byte 0xAD) of 8-bit mono samples
 //
 // Non-supported extensions:
-// - ModPlug ADPCM samples (reserved byte 0xAD) fail to load
 // - Ogg Vorbis sample data is not detected and plays as noise
 // - More than 64 channels fails to load
 // - Other ModPlug and OpenMPT chunks (MIDI, PNAM, CNAM, CHFX, FXnn) and instrument and song extensions are ignored
@@ -470,7 +470,7 @@ static bool XM_LoadInstrument(FReader& rStream, XM_Instrument& rXMInstrument, FM
 // Function:	XM_LoadSampleData
 // Description:	Loads the sample data of an instrument
 // ----------------------------------------------------------------
-static bool XM_LoadSampleData(FReader& rStream, const XM_Instrument& XMInstrument, FModuleInstrument& rInstrument, bool& rbTruncated)
+static void XM_LoadSampleData(FReader& rStream, const XM_Instrument& XMInstrument, FModuleInstrument& rInstrument, bool& rbTruncated)
 {
 	FArray<int8> SampleData;
 
@@ -482,11 +482,23 @@ static bool XM_LoadSampleData(FReader& rStream, const XM_Instrument& XMInstrumen
 		{
 			FModuleSample& rSample = rInstrument.GetSample(j);
 
-			// Non-standard XM: Check for ADPCM	sample
+			// Non-standard XM: ModPlug ADPCM data of an 8-bit mono sample
 			if (XMSample.m_Reserved == 0xAD && !(XMSample.m_Flags & (XM_SAMPLE_FLAG_FLAG_16BIT | XM_SAMPLE_FLAG_FLAG_STEREO)))
 			{
-				FLog::Error("XM: Non-standard ADPCM samples not supported");
-				return false;
+				rSample.m_nSamples = XMSample.m_DataLength;
+
+				FArray<uint8> Data;
+				Data.SetNum(FModuleUtil::GetAdpcmSize(rSample.m_nSamples));
+				const int nRead = int(rStream.Read(Data.GetPtr(), Data.GetNum()));
+				if (nRead < Data.GetNum())
+					rbTruncated = true;
+
+				SampleData.SetNum(rSample.m_nSamples);
+				SampleData.SetMemoryZero();
+				FModuleUtil::DecodeAdpcm(Data.GetPtr(), nRead, SampleData.GetPtr(), rSample.m_nSamples);
+
+				rSample.m_Waveform.Allocate(SampleData.GetPtr(), uint(rSample.m_nSamples));
+				continue;
 			}
 
 			// Non-standard XM: A stereo sample stores the left channel and then the right one and its length and loop count both
@@ -552,8 +564,6 @@ static bool XM_LoadSampleData(FReader& rStream, const XM_Instrument& XMInstrumen
 			}
 		}
 	}
-
-	return true;
 }
 
 // ----------------------------------------------------------------
@@ -679,8 +689,7 @@ bool FModuleSong::LoadXM(FReader& rStream, const FModulePreferences&, FModuleInf
 		if (!bOldLayout && !XM_LoadInstrument(rStream, XMInstruments[i], m_Instruments[i], m_Samples, pModuleInfo))
 			return false;
 
-		if (!XM_LoadSampleData(rStream, XMInstruments[i], m_Instruments[i], bSampleDataTruncated))
-			return false;
+		XM_LoadSampleData(rStream, XMInstruments[i], m_Instruments[i], bSampleDataTruncated);
 	}
 
 	if (bSampleDataTruncated)
