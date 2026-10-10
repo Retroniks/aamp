@@ -32,7 +32,7 @@ static int FindFirstGlobWildcard(const FString& Pattern)
 // Function:	MatchGlobSegments
 // Description:	Match path segments. ** is the only segment that crosses directories
 // ----------------------------------------------------------------
-static bool MatchGlobSegments(const FArray<FString>& PatternSegments, int iPattern, const FArray<FString>& PathSegments, int iPath)
+static bool MatchGlobSegments(const FArray<FString>& PatternSegments, int iPattern, const FArray<FString>& PathSegments, int iPath, bool bCaseSensitive)
 {
 	if (iPattern == PatternSegments.GetNum())
 	{
@@ -42,15 +42,19 @@ static bool MatchGlobSegments(const FArray<FString>& PatternSegments, int iPatte
 	const FString& Segment = PatternSegments[iPattern];
 	if (Segment == "**")
 	{
-		if (MatchGlobSegments(PatternSegments, iPattern + 1, PathSegments, iPath))
+		if (MatchGlobSegments(PatternSegments, iPattern + 1, PathSegments, iPath, bCaseSensitive))
 			return true;
 
-		return iPath < PathSegments.GetNum() && MatchGlobSegments(PatternSegments, iPattern, PathSegments, iPath + 1);
+		return iPath < PathSegments.GetNum() && MatchGlobSegments(PatternSegments, iPattern, PathSegments, iPath + 1, bCaseSensitive);
 	}
 
-	return iPath < PathSegments.GetNum() &&
-		FStringTools::MatchWildcards(PathSegments[iPath].GetPtr(), Segment.GetPtr()) &&
-		MatchGlobSegments(PatternSegments, iPattern + 1, PathSegments, iPath + 1);
+	if (iPath == PathSegments.GetNum())
+		return false;
+
+	const char* pPathSegment = PathSegments[iPath].GetPtr();
+	const bool bMatch = bCaseSensitive ? FStringTools::MatchWildcards(pPathSegment, Segment.GetPtr()) : FStringTools::MatchWildcardsCaseInsensitive(pPathSegment, Segment.GetPtr());
+
+	return bMatch && MatchGlobSegments(PatternSegments, iPattern + 1, PathSegments, iPath + 1, bCaseSensitive);
 }
 
 // ----------------------------------------------------------------
@@ -59,36 +63,16 @@ static bool MatchGlobSegments(const FArray<FString>& PatternSegments, int iPatte
 // ----------------------------------------------------------------
 bool FGlobPattern::Compile(const FString& Pattern)
 {
-	m_Segments.Clear();
-	m_bRecursive = false;
+	return CompilePattern(Pattern, true);
+}
 
-	FArray<FString> RawSegments;
-	Pattern.Split(RawSegments, '/');
-
-	for (const FString& Segment : RawSegments)
-	{
-		if (Segment.GetLength() > 2 && Segment[0] == '*' && Segment[1] == '*')
-		{
-			m_Segments.PushBack("**");
-			m_Segments.PushBack(FString("*") + Segment.GetSubstring(2));
-			m_bRecursive = true;
-		}
-		else
-		{
-			m_Segments.PushBack(Segment);
-			if (Segment == "**")
-			{
-				m_bRecursive = true;
-			}
-		}
-	}
-
-	if (Pattern.Find('/') != F_STRING_INVALID_POSITION)
-	{
-		m_bRecursive = true;
-	}
-
-	return true;
+// ----------------------------------------------------------------
+// Function:	CompileCaseInsensitive
+// Description:	Compile a path glob pattern that ignores case
+// ----------------------------------------------------------------
+bool FGlobPattern::CompileCaseInsensitive(const FString& Pattern)
+{
+	return CompilePattern(Pattern, false);
 }
 
 // ----------------------------------------------------------------
@@ -100,7 +84,7 @@ bool FGlobPattern::MatchPath(const FPath& Path) const
 	FArray<FString> PathSegments;
 	Path.GetPosixString().Split(PathSegments, '/');
 
-	return MatchGlobSegments(m_Segments, 0, PathSegments, 0);
+	return MatchGlobSegments(m_Segments, 0, PathSegments, 0, m_bCaseSensitive);
 }
 
 // ----------------------------------------------------------------
@@ -142,4 +126,43 @@ bool FGlobPattern::SplitBase(const FString& Pattern, FPath& rBasePath, FString& 
 	}
 
 	return rBasePath.IsDirectoryPath();
+}
+
+// ----------------------------------------------------------------
+// Function:	CompilePattern
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FGlobPattern::CompilePattern(const FString& Pattern, bool bCaseSensitive)
+{
+	m_Segments.Clear();
+	m_bRecursive = false;
+	m_bCaseSensitive = bCaseSensitive;
+
+	FArray<FString> RawSegments;
+	Pattern.Split(RawSegments, '/');
+
+	for (const FString& Segment : RawSegments)
+	{
+		if (Segment.GetLength() > 2 && Segment[0] == '*' && Segment[1] == '*')
+		{
+			m_Segments.PushBack("**");
+			m_Segments.PushBack(FString("*") + Segment.GetSubstring(2));
+			m_bRecursive = true;
+		}
+		else
+		{
+			m_Segments.PushBack(Segment);
+			if (Segment == "**")
+			{
+				m_bRecursive = true;
+			}
+		}
+	}
+
+	if (Pattern.Find('/') != F_STRING_INVALID_POSITION)
+	{
+		m_bRecursive = true;
+	}
+
+	return true;
 }

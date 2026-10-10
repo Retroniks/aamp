@@ -736,6 +736,16 @@ static int FUnitTest_StringTools_Text()
 			return __LINE__;
 		if (!FStringTools::MatchWildcards("aaab", "*ab"))
 			return __LINE__;
+
+		// Case insensitive matching
+		if (FStringTools::MatchWildcards("File.MOD", "file.mod"))
+			return __LINE__;
+		if (!FStringTools::MatchWildcardsCaseInsensitive("File.MOD", "file.mod"))
+			return __LINE__;
+		if (!FStringTools::MatchWildcardsCaseInsensitive("File.MOD", "f*.m?d"))
+			return __LINE__;
+		if (FStringTools::MatchWildcardsCaseInsensitive("File.MOD", "*.xm"))
+			return __LINE__;
 	}
 
 	// Test DecodeUtf8Codepoint

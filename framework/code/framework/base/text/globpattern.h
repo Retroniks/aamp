@@ -18,6 +18,8 @@ class FGlobPattern
 public:
 	// Compile a path glob pattern
 	bool Compile(const FString& Pattern);
+	// Compile a path glob pattern that ignores case
+	bool CompileCaseInsensitive(const FString& Pattern);
 	// Match a base-relative path against the compiled glob pattern
 	bool MatchPath(const FPath& Path) const;
 	// Returns true if matching can reference nested paths
@@ -29,6 +31,10 @@ public:
 	static bool SplitBase(const FString& Pattern, FPath& rBasePath, FString& rRelativePattern);
 
 private:
+	bool CompilePattern(const FString& Pattern, bool bCaseSensitive);
+
+private:
 	FArray<FString> m_Segments;
 	bool m_bRecursive = false;
+	bool m_bCaseSensitive = true;
 };

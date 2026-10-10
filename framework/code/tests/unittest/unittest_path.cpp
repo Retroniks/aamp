@@ -8,6 +8,7 @@
 #include <framework/base/container/path.h>
 #include <framework/base/io/memorystream.h>
 #include <framework/base/platform/filesystem.h>
+#include <framework/base/text/globpattern.h>
 #include <framework/base/types/guid.h>
 #include "unittest.h"
 
@@ -997,6 +998,51 @@ static int TestPath_Operators()
 }
 
 // ----------------------------------------------------------------
+// Function:	TestPath_GlobPattern
+// Description:	N/A
+// ----------------------------------------------------------------
+static int TestPath_GlobPattern()
+{
+	const FPath NestedPath = FPath::ConstructFilename("a/B/x.MOD");
+
+	// Test case sensitive matching
+	{
+		FGlobPattern Pattern;
+		Pattern.Compile("**.mod");
+		if (!Pattern.RequiresRecursiveWalk())
+			return __LINE__;
+		if (Pattern.MatchPath(NestedPath))
+			return __LINE__;
+		if (!Pattern.MatchPath(FPath::ConstructFilename("a/B/x.mod")))
+			return __LINE__;
+	}
+
+	// Test case insensitive matching
+	{
+		FGlobPattern Pattern;
+		Pattern.CompileCaseInsensitive("A/b/*.mod");
+		if (!Pattern.MatchPath(NestedPath))
+			return __LINE__;
+		if (Pattern.MatchPath(FPath::ConstructFilename("a/x.mod")))
+			return __LINE__;
+	}
+
+	// Test that a single star does not cross directories
+	{
+		FGlobPattern Pattern;
+		Pattern.CompileCaseInsensitive("*.mod");
+		if (Pattern.RequiresRecursiveWalk())
+			return __LINE__;
+		if (Pattern.MatchPath(NestedPath))
+			return __LINE__;
+		if (!Pattern.MatchPath(FPath::ConstructFilename("x.MOD")))
+			return __LINE__;
+	}
+
+	return 0;
+}
+
+// ----------------------------------------------------------------
 // Function:	FUnitTest_FPath
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -1015,6 +1061,7 @@ static int FUnitTest_FPath()
 	if ((Result = TestPath_Getters()) != 0) return Result;
 	if ((Result = TestPath_Predicates()) != 0) return Result;
 	if ((Result = TestPath_Operators()) != 0) return Result;
+	if ((Result = TestPath_GlobPattern()) != 0) return Result;
 	return 0;
 }
 F_UNITTEST_REGISTER("FPath", nullptr, FUnitTest_FPath);

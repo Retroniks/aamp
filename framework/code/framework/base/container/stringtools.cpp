@@ -655,10 +655,10 @@ FString FStringTools::ExpandEnvironmentVariables(const FString& In)
 }
 
 // ----------------------------------------------------------------
-// Function:	MatchWildcards
+// Function:	MatchWildcardsImpl
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FStringTools::MatchWildcards(const char* pString, const char* pPattern)
+static bool MatchWildcardsImpl(const char* pString, const char* pPattern, bool bCaseSensitive)
 {
 	// http://www.codeproject.com/Articles/188256/A-Simple-Wildcard-Matching-Function
 
@@ -674,13 +674,15 @@ bool FStringTools::MatchWildcards(const char* pString, const char* pPattern)
 			mp = pPattern;
 			cp = pString + 1;
 		}
-		else if (*pPattern == '?' || *pPattern == *pString)
+		else if (*pPattern == '?' || *pPattern == *pString || (!bCaseSensitive && FStringTools::ToLower(*pPattern) == FStringTools::ToLower(*pString)))
 		{
 			pPattern++;
 			pString++;
 		}
 		else if (!cp)
+		{
 			return false;
+		}
 		else
 		{
 			pPattern = mp;
@@ -692,6 +694,24 @@ bool FStringTools::MatchWildcards(const char* pString, const char* pPattern)
 		pPattern++;
 
 	return !*pPattern;
+}
+
+// ----------------------------------------------------------------
+// Function:	MatchWildcards
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FStringTools::MatchWildcards(const char* pString, const char* pPattern)
+{
+	return MatchWildcardsImpl(pString, pPattern, true);
+}
+
+// ----------------------------------------------------------------
+// Function:	MatchWildcardsCaseInsensitive
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FStringTools::MatchWildcardsCaseInsensitive(const char* pString, const char* pPattern)
+{
+	return MatchWildcardsImpl(pString, pPattern, false);
 }
 
 // ----------------------------------------------------------------
