@@ -6,10 +6,12 @@
 
 #pragma once
 
-#include <framework/base/io/filestream.h>
+#include <framework/base/io/stream.h>
 #include <framework/base/io/archive.h>
 #include <framework/base/types/uniqueptr.h>
 #include <framework/base/container/path.h>
+
+class FFileSystemWalker;
 
 // ----------------------------------------------------------------
 // Class:		ASongReaderUtil
@@ -18,15 +20,11 @@
 class ASongReaderUtil
 {
 public:
-	FUniquePtr<FReader> Open(const FPath& SongPath)
-	{
-		FUniquePtr<FReader> Reader(new FBlockFileReader(SongPath));
+	// Open a song from disk file system or ZIP archives
+	FUniquePtr<FReader> Open(const FPath& SongPath);
 
-		if (!Reader->IsReady())
-			Reader = m_ArchiveReader.OpenFile(SongPath.GetPosixString());
-
-		return Reader;
-	}
+	// Walk the files that match a case insensitive path glob. Zip archives are walked like directories by recursive globs
+	static bool WalkGlob(const FString& Pattern, FFileSystemWalker& rWalker);
 
 private:
 	FArchiveReader m_ArchiveReader;

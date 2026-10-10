@@ -7,6 +7,7 @@
 #include <framework/base/system/system.h>
 #include <framework/base/io/archive.h>
 #include <framework/base/io/memorystream.h>
+#include <framework/base/platform/filesystem.h>
 #include <framework/input/inputdrv.h>
 #include <framework/audio/base/mixer/mixer.h>
 #include <framework/audio/mod/mod_audioplayer.h>
@@ -707,8 +708,8 @@ void AMainFrame::OpenDirectory(const FPath& Path, bool bAppend)
 	m_DefaultOpenPath = Path;
 
 	FPath Pattern = Path;
-	Pattern.SetFilename("*.*");
-	m_Playlist.LoadPattern(Pattern, true);
+	Pattern.SetFilename("**");
+	m_Playlist.LoadPattern(Pattern);
 
 	RefreshPlaylistWidget();
 	ClosePopup();

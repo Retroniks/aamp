@@ -12,6 +12,7 @@
 #include <framework/base/io/virtualfilesystem.h>
 #include <framework/base/platform/filesystem.h>
 #include "playlist.h"
+#include "songreaderutil.h"
 #include "common.h"
 
 // ----------------------------------------------------------------
@@ -63,6 +64,8 @@ public:
 private:
 	FArray<FPath> m_Files;
 };
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
 // Function:	APlaylist
@@ -179,12 +182,10 @@ void APlaylist::LoadM3U(const FString& Filename)
 // Function:	LoadPattern
 // Description:	N/A
 // ----------------------------------------------------------------
-void APlaylist::LoadPattern(const FString& Pattern, bool bRecursive)
+void APlaylist::LoadPattern(const FString& Pattern)
 {
-	const FPath Path = FPath::ConstructFilename(Pattern);
-
 	AModuleCollector ModuleCollector;
-	FFileSystem::Walk(Path.GetDirectories(), Path.GetFilename(), bRecursive, ModuleCollector);
+	ASongReaderUtil::WalkGlob(Pattern, ModuleCollector);
 
 	Load(ModuleCollector.GetFiles());
 }

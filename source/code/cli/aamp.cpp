@@ -28,7 +28,6 @@ F_CLASS_LINK(FAudioDriver_MiniAudio);
 #endif
 
 // Command-line switches
-constexpr FCommandLineSwitchDef SWITCH_RECURSIVE = { 'r', "recursive", "Collect files recursively", 0 };
 constexpr FCommandLineSwitchDef SWITCH_SHUFFLE = { 's', "shuffle", "Shuffle playlist after loading", 0 };
 constexpr FCommandLineSwitchDef SWITCH_LOAD_STARRED = { 0, "load-starred", "Load starred songs", 0 };
 constexpr FCommandLineSwitchDef SWITCH_LOAD_PLAYLIST = { 0, "load-playlist", "Load songs from .m3u file", 0 };
@@ -374,7 +373,6 @@ void AMoudlePlayerConsoleApp::RenderingThreadMain(FThread*, void* pData)
 // ----------------------------------------------------------------
 bool AMoudlePlayerConsoleApp::ParseCommandLine(int nArgs, const char** ppArgs, LOptions& rOptions)
 {
-	m_CommandLine.RegisterSwitch(SWITCH_RECURSIVE);
 	m_CommandLine.RegisterSwitch(SWITCH_SHUFFLE);
 	m_CommandLine.RegisterSwitch(SWITCH_LOAD_STARRED);
 	m_CommandLine.RegisterSwitch(SWITCH_LOAD_PLAYLIST);
@@ -431,6 +429,11 @@ void AMoudlePlayerConsoleApp::PrintUsage(bool bPrintHeading)
 		PrintHeading(true, false);
 
 	print("\nUsage: aamp [<SWITCHES>] <FILE PATTERN> [FILE PATTERN ...]\n\n");
+	print("File patterns use glob syntax and are case insensitive:\n");
+	printf("  %-30sMatches one character in a file or directory name\n",	"?");
+	printf("  %-30sMatches any characters in a file or directory name\n",	"*");
+	printf("  %-30sMatches any number of directories including inside ZIP archives\n",	"**");
+	print("\n");
 	print("Supported file formats:\n");
 	printf("  %-30sProTracker\n",					".MOD");
 	printf("  %-30sScream Tracker 3\n",				".S3M");
@@ -485,7 +488,7 @@ bool AMoudlePlayerConsoleApp::LoadPlaylist(const LOptions& Options)
 	{
 		// Load playlist using all file filters
 		for (int i = 0; i < Options.m_Arguments.GetNum(); i++)
-			m_Playlist.LoadPattern(Options.m_Arguments[i].GetPtr(), m_CommandLine.HasSwitch(SWITCH_RECURSIVE));
+			m_Playlist.LoadPattern(Options.m_Arguments[i].GetPtr());
 	}
 
 	// Exit if there are not files to play

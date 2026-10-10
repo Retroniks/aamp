@@ -49,8 +49,8 @@ public:
 	void Load(const FArray<FPath>& Songs);
 	// Add the songs of a m3u playlist
 	void LoadM3U(const FString& Filename);
-	// Add the supported files that match the pattern
-	void LoadPattern(const FString& Pattern, bool bRecursive);
+	// Add the supported files that match a path glob, where ** also matches inside zip archives
+	void LoadPattern(const FString& Pattern);
 	// Write the songs to a m3u playlist, in the filtered view or all of them
 	bool SaveM3U(const FString& Filename, bool bFiltered);
 
