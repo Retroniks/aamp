@@ -90,7 +90,7 @@ void FPopupWindow::OnRemoved()
 // ----------------------------------------------------------------
 bool FPopupWindow::OnKeyboardScanCode(const FInputState&, const FInputEvent&, const FInputEventScanCode& ScanCodeEvent)
 {
-	if (ScanCodeEvent.GetScanCode() == F_INPUT_KEY_ESC)
+	if (ScanCodeEvent.IsPress() && ScanCodeEvent.GetScanCode() == F_INPUT_KEY_ESC)
 		CloseWindow(RETURNCODE_DISMISS);
 
 	return true;
