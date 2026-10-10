@@ -184,7 +184,7 @@ static int FUnitTest_FThreadPool()
 			Handles.PushBack(h);
 		}
 
-		const FArrayView<FJobHandle> View(Handles);
+		const FArrayView<const FJobHandle> View(Handles);
 		Pool.WaitJobs(View);
 
 		if (Counter.load() != 5)

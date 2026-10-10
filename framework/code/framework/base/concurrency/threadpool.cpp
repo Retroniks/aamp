@@ -283,7 +283,7 @@ void FThreadPool::WaitJob(FJobHandle hJob)
 // Function:	WaitJobs
 // Description:	N/A
 // ----------------------------------------------------------------
-void FThreadPool::WaitJobs(const FArrayView<FJobHandle>& Jobs)
+void FThreadPool::WaitJobs(const FArrayView<const FJobHandle>& Jobs)
 {
 	if (m_bSingleThread)
 		return;

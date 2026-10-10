@@ -184,7 +184,7 @@ public:
 	// Wait for job to complete
 	void WaitJob(FJobHandle hJob);
 	// Wait for array of job to complete
-	void WaitJobs(const FArrayView<FJobHandle>& Jobs);
+	void WaitJobs(const FArrayView<const FJobHandle>& Jobs);
 	// Returns true if job is consumed and false if not
 	bool TryWaitJob(FJobHandle hJob);
 	// Wait for all jobs to complete
