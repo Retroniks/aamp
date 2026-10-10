@@ -5,8 +5,7 @@
 {
 	"TextDefault":				vec4 "240, 240, 240, 255",
 	"TextInfoKey":				vec4 "128, 128, 128, 255",
-	"Button.DisabledText":		vec4 "120, 120, 120, 255",
-	"ComboBox.DisabledText":	vec4 "120, 120, 120, 255",
+	"DisabledText":				vec4 "120, 120, 120, 255",
 
 	"Selection":				vec4 "64, 128, 255, 96",
 	"SelectionInactive":		vec4 "255, 255, 255, 64",
@@ -235,6 +234,86 @@
 	},
 	"Popup.Message":
 	{
+	},
+
+	//
+	// Render WAV
+	//
+	"ARenderWavDialog":
+	{
+		"SizeRule": "auto",
+		"Brush": "Window",
+		"ShadowBrush": "Shadow",
+		"Animation": "+fade",
+		"VerticalAlignment": "center",
+		"HorizontalAlignment": "center",
+		"Padding": "8"
+	},
+	"RenderWavDialog.Caption":
+	{
+		join: "FLabel",
+		"Margin": "8",
+		"Font": "Caption"
+	},
+	"RenderWavDialog.OptionsGrid":
+	{
+		"Margin": "0, 8, 0, 24"
+	},
+	"RenderWavDialog.CheckBox":
+	{
+		join: "FLabel",
+		"Margin": "8, 2"
+	},
+	"RenderWavDialog.Label":
+	{
+		join: "FLabel",
+		"Margin": "8, 2"
+	},
+	"RenderWavDialog.Target":
+	{
+		join: "FTextBox",
+		"Margin": "8, 2"
+	},
+	"RenderWavDialog.Ceiling":
+	{
+		join: "FTextBox",
+		"Margin": "8, 2"
+	},
+	"RenderWavDialog.SampleRate":
+	{
+		join: "FComboBox",
+		"Margin": "8, 2"
+	},
+	"RenderWavDialog.BitDepth":
+	{
+		join: "FComboBox",
+		"Margin": "8, 2"
+	},
+	"RenderWavDialog.Button":
+	{
+		join: "FButton",
+		"HorizontalAlignment": "right"
+	},
+	"RenderWavProgress":
+	{
+		"SizeRule": "auto",
+		"Brush": "Window",
+		"ShadowBrush": "Shadow",
+		"Animation": "+fade",
+		"VerticalAlignment": "center",
+		"HorizontalAlignment": "center",
+		"Padding": "4"
+	},
+	"RenderWavProgress.Message":
+	{
+		join: "FLabel",
+		"Margin": "8, 8, 8, 16",
+		"FixedWidth": int "400"
+	},
+	"RenderWavProgress.Button":
+	{
+		join: "FButton",
+		"HorizontalAlignment": "right"
 	}
 },
 
@@ -450,6 +529,16 @@
 	{
 		"Bitmap": "texture/checkbox_unchecked.png",
 		"Type": "image"
+	},
+	"CheckBox.Checked.Disabled":
+	{
+		join: "CheckBox.Checked",
+		"Color": vec4 "128, 128, 128, 255"
+	},
+	"CheckBox.Unchecked.Disabled":
+	{
+		join: "CheckBox.Unchecked",
+		"Color": vec4 "128, 128, 128, 255"
 	},
 
 	// Combobox

@@ -98,12 +98,13 @@ private:
 	bool Event_Playlist_AddDirectory(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_SaveAs(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_SaveFilteredAs(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
-	bool Event_Playlist_ExportZip(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_Clear(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_RemoveSelected(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_Shuffle(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_SortByName(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_SortByFormat(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	bool Event_Playlist_ExportZip(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	bool Event_Playlist_RenderWav(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_FilterClear(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_FilterType(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Play(FUserInterface*, const FSharedPtr<FWidgetEvent>&);

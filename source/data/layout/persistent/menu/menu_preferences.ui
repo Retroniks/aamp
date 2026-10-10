@@ -21,6 +21,6 @@ sequential:
 		"Class": "FButton",
 		"Name": "Menu.Preferences.Restore",
 		"Event": "Preferences:Restore",
-		"Text": "Restore defaults"
+		"Text": "Restore Defaults"
 	}
 }

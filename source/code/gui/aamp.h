@@ -68,6 +68,8 @@ public:
 	void SetVolume(float32 Volume);
 	// Set the playing song's interpolation from the preference of its tracker type
 	void ApplyInterpolation();
+	// Get the interpolation preference of the song's tracker type
+	bool GetInterpolation(const FModuleSong&) const;
 
 	// Replace the preferences then apply and save them
 	void SetPreferences(const FPropertyMapStringKey&);

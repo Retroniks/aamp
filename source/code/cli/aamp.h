@@ -17,7 +17,6 @@
 
 class FAudioDriver;
 class FFileLogger;
-class ASongFileRenderer;
 
 // ----------------------------------------------------------------
 // Class:		AMoudlePlayerConsoleApp
@@ -31,6 +30,7 @@ class AMoudlePlayerConsoleApp : public FConsoleApplication
 	{
 		FArray<FStaticString> m_Arguments;
 		float32 m_NormalizeLUFS = 0.0f;
+		float32 m_LimiterCeilingDB = 0.0f;
 		int32 m_SampleRate = 0;
 		bool m_bNormalize = false;
 		bool m_bLoadStarred = false;
@@ -82,8 +82,8 @@ private:
 	int RunRegressionTests();
 	// Load every module in the playlist without playing it and report the result
 	int RunLoadTests();
-	// Render every module in the playlist to a wav file in the directory
-	int RenderFiles(const FString& Directory, ASongFileRenderer& rRenderer, bool bOverwrite);
+	// Render every module in the playlist to a wav file in the directory, several at a time
+	int RenderFiles(const FString& Directory, const LOptions& Options);
 
 	// Print the playback at a fixed rate and start the next song when the current one ends
 	static void RenderingThreadMain(FThread*, void*);

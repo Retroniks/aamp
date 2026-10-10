@@ -52,12 +52,6 @@ sequential:
 },
 sequential:
 {
-	"Class": "FMenuItemButton",
-	"Event": "MainFrame.Playlist:ExportZip",
-	"Text": "Export ZIP"
-},
-sequential:
-{
 	"Class": "FMenuItemSeparator"
 },
 sequential:
@@ -93,4 +87,20 @@ sequential:
 	"Class": "FMenuItemButton",
 	"Text": "Sort by Format",
 	"Event": "MainFrame.Playlist:SortByFormat"
+},
+sequential:
+{
+	"Class": "FMenuItemSeparator"
+},
+sequential:
+{
+	"Class": "FMenuItemButton",
+	"Event": "MainFrame.Playlist:ExportZip",
+	"Text": "Export to ZIP"
+},
+sequential:
+{
+	"Class": "FMenuItemButton",
+	"Event": "MainFrame.Playlist:RenderWav",
+	"Text": "Render to WAV"
 }

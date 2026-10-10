@@ -6,38 +6,42 @@
 
 #pragma once
 
+#include <atomic>
 #include <framework/base/base.h>
+#include <framework/base/container/array.h>
+#include <framework/base/container/path.h>
+#include <framework/audio/encoder/wavwriter.h>
 
-class FAudioMixer;
-class FModuleAudioPlayer;
 class FModuleSong;
-class FPath;
-class FWriter;
+
+// Range of mixing sample rates in Hz that a renderer accepts
+inline constexpr int AAMP_RENDER_SAMPLE_RATE_MIN = 8000;
+inline constexpr int AAMP_RENDER_SAMPLE_RATE_MAX = 192000;
+inline constexpr int AAMP_RENDER_SAMPLE_RATE_DEFAULT = 48000;
+inline constexpr float32 AAMP_RENDER_CEILING_DB_MIN = -6.0f;
+inline constexpr float32 AAMP_RENDER_CEILING_DB_MAX = 0.0f;
 
 // ----------------------------------------------------------------
 // Class:		ASongFileRenderer
-// Description:	Renders songs to files in the format of the file extension
+// Description:	Renders songs to WAV files
 // ----------------------------------------------------------------
 class ASongFileRenderer
 {
 	F_DELETE_COPY_MOVE_ASSIGN(ASongFileRenderer);
 
-	// ----------------------------------------------------------------
-	// Struct:		LNullEncoder
-	// Description:	Encoder that discards the blocks, used to measure a song without writing it
-	// ----------------------------------------------------------------
-	struct LNullEncoder
-	{
-		bool Write(const float32*, uint) { return true; }
-	};
-
 public:
-	// F_AUDIO_DEFAULT_RATE renders at 48000 Hz since there is no device rate
-	// A normalizing renderer renders each song at the target integrated loudness in LUFS
-	ASongFileRenderer(int SampleRate, bool bMono, bool bInterpolation, bool bNormalize, float32 TargetLUFS);
+	ASongFileRenderer(int SampleRate, FWavSampleFormat SampleFormat, bool bMono, bool bInterpolation, bool bNormalize, float32 TargetLUFS, float32 LimiterCeilingDB);
+	~ASongFileRenderer() = default;
 
 	// Render the song to a file until the song ends and replace any existing file, a failed render leaves the file untouched
 	bool Render(const FModuleSong& Song, const FPath& Filename);
+	// Render each channel of the song to its own file named after the filename with the channel number added
+	bool RenderStems(const FModuleSong& Song, const FPath& Filename);
+
+	// Make the renders fail at the next block once the flag is set, the flag can be set from any thread and must outlive the renderer
+	void SetCancelFlag(const std::atomic<bool>* pCancel) { m_pCancel = pCancel; }
+	// Returns true if the cancel flag is set
+	bool IsCancelled() const { return m_pCancel != nullptr && m_pCancel->load(std::memory_order_relaxed); }
 
 	// Returns the mixing sample rate
 	uint GetSampleRate() const { return m_SampleRate; }
@@ -45,17 +49,17 @@ public:
 	uint64 GetNumFrames() const { return m_nFrames; }
 	// Returns the integrated loudness of the last render in LUFS
 	float32 GetIntegratedLUFS() const { return m_IntegratedLUFS; }
-	// Returns the sample peak of the last render in dBFS, -inf for silence
+	// Returns the sample peak of the last render in dBFS, FAudioUtil::ms_Silence_dB for silence
 	float32 GetPeakDB() const { return m_PeakDB; }
 
+	// Returns the WAV file of each song in the directory named after the filename of the song, with a number added when songs share a name so no two files collide
+	static FArray<FPath> MakeOutputFilenames(const FPath& OutputDirectory, const FArray<FPath>& Songs, bool bStems);
+
 private:
-	// Render the song with a gain in dB before the limiter and set the results, only measures the song if the filename is null
-	bool RenderPass(const FModuleSong& Song, float32 GainDB, const FPath* pFilename);
-	// Mix blocks into the encoder until the song ends, fails if the encoder fails
-	template <typename TEncoder>
-	bool MixToEncoder(FAudioMixer& rMixer, const FModuleAudioPlayer& Player, TEncoder& rEncoder);
-	// Mix the song into a WAV file
-	bool EncodeWav(FAudioMixer& rMixer, const FModuleAudioPlayer& Player, FWriter& rWriter);
+	// Render the song to a temporary file that replaces the file only when the render succeeds
+	bool RenderFile(const FModuleSong& Song, float32 GainDB, int iSoloChannel, const FPath& Filename);
+	// Render the song with a gain in dB into the WAV writer and set the results, only measures the song if the writer is null and only plays the solo channel unless it is -1
+	bool RenderPass(const FModuleSong& Song, float32 GainDB, int iSoloChannel, FWavWriter* pWavWriter);
 
 private:
 	uint64 m_nFrames = 0;
@@ -63,8 +67,11 @@ private:
 	float32 m_IntegratedLUFS = 0.0f;
 	float32 m_PeakDB = 0.0f;
 	float32 m_TargetLUFS;
+	float32 m_LimiterCeilingDB;
 	uint m_SampleRate;
+	FWavSampleFormat m_SampleFormat;
 	bool m_bMono;
 	bool m_bInterpolation;
 	bool m_bNormalize;
+	const std::atomic<bool>* m_pCancel = nullptr;
 };

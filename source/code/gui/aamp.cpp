@@ -332,23 +332,24 @@ void AModulePlayerGuiApp::ApplyInterpolation()
 	{
 		const FModuleSong* pSong = m_Player->GetSong();
 		if (pSong)
-		{
-			const bool bMODInterpolation = m_Preferences.ReturnPropertyValue<bool>("MOD_INTERPOLATION");
-			const bool bS3MInterpolation = m_Preferences.ReturnPropertyValue<bool>("S3M_INTERPOLATION");
-			const bool bXMInterpolation = m_Preferences.ReturnPropertyValue<bool>("XM_INTERPOLATION");
-			const bool bITInterpolation = m_Preferences.ReturnPropertyValue<bool>("IT_INTERPOLATION");
-
-			bool bInterpolation = bMODInterpolation;
-			if (pSong->IsTracker(FModuleSong::TRACKER_IT))
-				bInterpolation = bITInterpolation;
-			else if (pSong->IsTracker(FModuleSong::TRACKER_FT2))
-				bInterpolation = bXMInterpolation;
-			else if (pSong->IsTracker(FModuleSong::TRACKER_ST3))
-				bInterpolation = bS3MInterpolation;
-
-			m_Player->SetInterpolation(bInterpolation);
-		}
+			m_Player->SetInterpolation(GetInterpolation(*pSong));
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	GetInterpolation
+// Description:	N/A
+// ----------------------------------------------------------------
+bool AModulePlayerGuiApp::GetInterpolation(const FModuleSong& Song) const
+{
+	if (Song.IsTracker(FModuleSong::TRACKER_IT))
+		return m_Preferences.ReturnPropertyValue<bool>("IT_INTERPOLATION");
+	if (Song.IsTracker(FModuleSong::TRACKER_FT2))
+		return m_Preferences.ReturnPropertyValue<bool>("XM_INTERPOLATION");
+	if (Song.IsTracker(FModuleSong::TRACKER_ST3))
+		return m_Preferences.ReturnPropertyValue<bool>("S3M_INTERPOLATION");
+
+	return m_Preferences.ReturnPropertyValue<bool>("MOD_INTERPOLATION");
 }
 
 // ----------------------------------------------------------------

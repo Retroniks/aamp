@@ -1,0 +1,126 @@
+"Class": "ARenderWavDialog",
+
+sequential:
+{
+	"Class": "FStackLayout",
+
+	sequential:
+	{
+		"Class": "FLabel",
+		"Style": "RenderWavDialog.Caption",
+		"Text": "Render to WAV"
+	},
+	sequential:
+	{
+		"Class": "FCheckBox",
+		"Style": "RenderWavDialog.CheckBox",
+		"Name": "RenderWavDialog.RenderStems",
+		"Text": "Render Stems",
+		"Event": "RenderWavDialog:OnToggleOption"
+	},
+	sequential:
+	{
+		"Class": "FCheckBox",
+		"Style": "RenderWavDialog.CheckBox",
+		"Name": "RenderWavDialog.Overwrite",
+		"Text": "Overwrite Existing",
+		"Event": "RenderWavDialog:OnToggleOption"
+	},
+	sequential:
+	{
+		"Class": "FCheckBox",
+		"Style": "RenderWavDialog.CheckBox",
+		"Name": "RenderWavDialog.Normalize",
+		"Text": "Loudness Normalization (ITU-R BS.1770-4 / EBU R128)",
+		"Event": "RenderWavDialog:OnToggleOption"
+	},
+	sequential:
+	{
+		"Class": "FGridLayout",
+		"LayoutRows": int "4",
+		"LayoutColumns": int "2",
+		"Style": "RenderWavDialog.OptionsGrid",
+
+		sequential:
+		{
+			"LayoutSlot": int "0",
+			"Class": "FLabel",
+			"Style": "RenderWavDialog.Label",
+			"Text": "Target"
+		},
+		sequential:
+		{
+			"LayoutSlot": int "1",
+			"Class": "FTextBox",
+			"Style": "RenderWavDialog.Target",
+			"Name": "RenderWavDialog.Target",
+			"Suffix": " LUFS",
+			"TypeEvent": "RenderWavDialog:OnType"
+		},
+		sequential:
+		{
+			"LayoutSlot": int "2",
+			"Class": "FLabel",
+			"Style": "RenderWavDialog.Label",
+			"Text": "Limiter Ceiling"
+		},
+		sequential:
+		{
+			"LayoutSlot": int "3",
+			"Class": "FTextBox",
+			"Style": "RenderWavDialog.Ceiling",
+			"Name": "RenderWavDialog.Ceiling",
+			"Suffix": " dBFS",
+			"TypeEvent": "RenderWavDialog:OnType"
+		},
+		sequential:
+		{
+			"LayoutSlot": int "4",
+			"Class": "FLabel",
+			"Style": "RenderWavDialog.Label",
+			"Text": "Sample Rate"
+		},
+		sequential:
+		{
+			"LayoutSlot": int "5",
+			"Class": "FComboBox",
+			"Style": "RenderWavDialog.SampleRate",
+			"Name": "RenderWavDialog.SampleRate",
+			"Values": [ "44100", "48000", "96000", "192000" ]
+		},
+		sequential:
+		{
+			"LayoutSlot": int "6",
+			"Class": "FLabel",
+			"Style": "RenderWavDialog.Label",
+			"Text": "Bit Depth"
+		},
+		sequential:
+		{
+			"LayoutSlot": int "7",
+			"Class": "FComboBox",
+			"Style": "RenderWavDialog.BitDepth",
+			"Name": "RenderWavDialog.BitDepth",
+			"Values": [ "16-bit", "24-bit", "32-bit float" ]
+		}
+	},
+	sequential:
+	{
+		"Class": "FFlowLayoutHorizontal",
+
+		sequential:
+		{
+			"Class": "FButton",
+			"Event": "RenderWavDialog:OnNext",
+			"Style": "RenderWavDialog.Button",
+			"Text": "Next"
+		},
+		sequential:
+		{
+			"Class": "FButton",
+			"Event": "RenderWavDialog:OnCancel",
+			"Style": "RenderWavDialog.Button",
+			"Text": "Cancel"
+		}
+	}
+}

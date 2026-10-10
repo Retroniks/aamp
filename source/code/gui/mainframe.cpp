@@ -4,10 +4,13 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/concurrency/threadpool.h>
+#include <framework/base/platform/platform.h>
+#include <framework/base/platform/filesystem.h>
 #include <framework/base/system/system.h>
 #include <framework/base/io/archive.h>
 #include <framework/base/io/memorystream.h>
-#include <framework/base/platform/filesystem.h>
+#include <framework/base/log/threadlogger.h>
 #include <framework/input/inputdrv.h>
 #include <framework/audio/base/mixer/mixer.h>
 #include <framework/audio/mod/mod_audioplayer.h>
@@ -29,8 +32,11 @@
 #include <framework/graphics/gpu/gpu_context.h>
 #include "../common/common.h"
 #include "../common/songreaderutil.h"
+#include "../common/songfilerenderer.h"
 #include "channelview.h"
 #include "mainframe.h"
+#include "renderwavdialog.h"
+#include "renderwavprogress.h"
 #include "aamp.h"
 
 F_CLASS_REGISTER(AMainFrame);
@@ -150,12 +156,13 @@ AMainFrame::AMainFrame()
 	m_EventHandler.Register("MainFrame.Playlist:AddDirectory", FDelegateFactory::Create<&LThisClass::Event_Playlist_AddDirectory>(this), true);
 	m_EventHandler.Register("MainFrame.Playlist:SaveAs", FDelegateFactory::Create<&LThisClass::Event_Playlist_SaveAs>(this), true);
 	m_EventHandler.Register("MainFrame.Playlist:SaveFilteredAs", FDelegateFactory::Create<&LThisClass::Event_Playlist_SaveFilteredAs>(this), true);
-	m_EventHandler.Register("MainFrame.Playlist:ExportZip", FDelegateFactory::Create<&LThisClass::Event_Playlist_ExportZip>(this), true);
 	m_EventHandler.Register("MainFrame.Playlist:Clear", FDelegateFactory::Create<&LThisClass::Event_Playlist_Clear>(this));
 	m_EventHandler.Register("MainFrame.Playlist:RemoveSelected", FDelegateFactory::Create<&LThisClass::Event_Playlist_RemoveSelected>(this));
 	m_EventHandler.Register("MainFrame.Playlist:Shuffle", FDelegateFactory::Create<&LThisClass::Event_Playlist_Shuffle>(this));
 	m_EventHandler.Register("MainFrame.Playlist:SortByName", FDelegateFactory::Create<&LThisClass::Event_Playlist_SortByName>(this));
 	m_EventHandler.Register("MainFrame.Playlist:SortByFormat", FDelegateFactory::Create<&LThisClass::Event_Playlist_SortByFormat>(this));
+	m_EventHandler.Register("MainFrame.Playlist:ExportZip", FDelegateFactory::Create<&LThisClass::Event_Playlist_ExportZip>(this), true);
+	m_EventHandler.Register("MainFrame.Playlist:RenderWav", FDelegateFactory::Create<&LThisClass::Event_Playlist_RenderWav>(this), true);
 	m_EventHandler.Register("MainFrame.PlaylistFilter:Clear", FDelegateFactory::Create<&LThisClass::Event_FilterClear>(this));
 	m_EventHandler.Register("MainFrame.PlaylistFilter:Type", FDelegateFactory::Create<&LThisClass::Event_FilterType>(this));
 	m_EventHandler.Register("MainFrame:Play", FDelegateFactory::Create<&LThisClass::Event_Play>(this));
@@ -1136,78 +1143,6 @@ bool AMainFrame::Event_Playlist_SaveFilteredAs(FUserInterface* pUI, const FShare
 }
 
 // ----------------------------------------------------------------
-// Function:	Event_Playlist_ExportZip
-// Description:	N/A
-// ----------------------------------------------------------------
-bool AMainFrame::Event_Playlist_ExportZip(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
-{
-	const char* pCaption = "Export ZIP";
-
-	if (m_Playlist.IsEmpty())
-	{
-		ShowMessage(pCaption, "Playlist is empty");
-		return true;
-	}
-
-	FDiskBrowser::LParams Parameters;
-	FDiskBrowser::LResult Result;
-
-	Parameters.m_Mode = FDiskBrowser::LMode::SAVE_FILE;
-	Parameters.m_LayerLayout = FindChild("MainFrame.LayerLayout");
-	Parameters.m_InitialPath = m_DefaultOpenPath;
-	Parameters.m_ListFileTypes.PushBack("zip");
-
-	// Open dialog
-	if (FDiskBrowser::Open(pUI, Parameters, Result) == FDiskBrowser::RETURNCODE_OK)
-	{
-		FPath Path = Result.m_Paths[0];
-		if (!Path.IsFilePath())
-		{
-			ShowMessage(pCaption, FStringFormat("%s is not a valid filename", Path.GetPtr()));
-			return true;
-		}
-
-		Path.SetFileExtension("zip");
-
-		FArchiveWriter ArchiveWriter;
-		if (!ArchiveWriter.Open(Path))
-		{
-			ShowMessage(pCaption, FStringFormat("Failed writing zip to %s", Path.GetPtr()));
-			return true;
-		}
-
-		OpenPopup(FStringFormat("Writing %s", Path.GetPtr()));
-
-		FMemoryWriter MemoryWriter;
-		ASongReaderUtil SongReaderUtil;
-
-		int nAdded = 0;
-		int nFailed = 0;
-
-		for (int i = 0; i < m_Playlist.GetNum(); i++)
-		{
-			const FPath& Song = m_Playlist.GetSong(i);
-			const auto& SongReader = SongReaderUtil.Open(Song);
-
-			MemoryWriter.Clear();
-			MemoryWriter << SongReader.GetPtr();
-
-			if (SongReader && ArchiveWriter.AddFile(Song.GetFilename(), MemoryWriter.GetPtr(), MemoryWriter.GetSize()))
-				nAdded++;
-			else
-				nFailed++;
-		}
-
-		ArchiveWriter.Close();
-
-		ClosePopup();
-		ShowMessage(pCaption, FStringFormat("%s\n%i files added\n%i files failed", Path.GetPtr(), nAdded, nFailed));
-	}
-
-	return true;
-}
-
-// ----------------------------------------------------------------
 // Function:	Event_Playlist_Clear
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -1261,6 +1196,232 @@ bool AMainFrame::Event_Playlist_SortByFormat(FUserInterface*, const FSharedPtr<F
 {
 	m_Playlist.SortByFormat();
 	RefreshPlaylistWidget();
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_Playlist_ExportZip
+// Description:	N/A
+// ----------------------------------------------------------------
+bool AMainFrame::Event_Playlist_ExportZip(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
+{
+	const char* pCaption = "Export to ZIP";
+
+	if (m_Playlist.IsEmpty())
+	{
+		ShowMessage(pCaption, "Playlist is empty");
+		return true;
+	}
+
+	FDiskBrowser::LParams Parameters;
+	FDiskBrowser::LResult Result;
+
+	Parameters.m_Mode = FDiskBrowser::LMode::SAVE_FILE;
+	Parameters.m_LayerLayout = FindChild("MainFrame.LayerLayout");
+	Parameters.m_InitialPath = m_DefaultOpenPath;
+	Parameters.m_ListFileTypes.PushBack("zip");
+
+	// Open dialog
+	if (FDiskBrowser::Open(pUI, Parameters, Result) == FDiskBrowser::RETURNCODE_OK)
+	{
+		FPath Path = Result.m_Paths[0];
+		if (!Path.IsFilePath())
+		{
+			ShowMessage(pCaption, FStringFormat("%s is not a valid filename", Path.GetPtr()));
+			return true;
+		}
+
+		Path.SetFileExtension("zip");
+
+		FArchiveWriter ArchiveWriter;
+		if (!ArchiveWriter.Open(Path))
+		{
+			ShowMessage(pCaption, FStringFormat("Failed writing zip to %s", Path.GetPtr()));
+			return true;
+		}
+
+		OpenPopup(FStringFormat("Writing %s", Path.GetPtr()));
+
+		FMemoryWriter MemoryWriter;
+		ASongReaderUtil SongReaderUtil;
+
+		int nAdded = 0;
+		int nFailed = 0;
+
+		for (int i = 0; i < m_Playlist.GetNum(); i++)
+		{
+			const FPath& Song = m_Playlist.GetSong(i);
+			FUniquePtr<FReader> SongReader = SongReaderUtil.Open(Song);
+
+			MemoryWriter.Clear();
+			if (SongReader != nullptr)
+				MemoryWriter << *SongReader;
+
+			if (SongReader != nullptr && ArchiveWriter.AddFile(Song.GetFilename(), MemoryWriter.GetPtr(), MemoryWriter.GetSize()))
+				nAdded++;
+			else
+				nFailed++;
+		}
+
+		ArchiveWriter.Close();
+
+		ClosePopup();
+		ShowMessage(pCaption, FStringFormat("%s\n%i files added\n%i files failed", Path.GetPtr(), nAdded, nFailed));
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_Playlist_RenderWav
+// Description:	N/A
+// ----------------------------------------------------------------
+bool AMainFrame::Event_Playlist_RenderWav(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
+{
+	const char* pCaption = "Render to WAV";
+
+	if (m_Playlist.IsEmpty())
+	{
+		ShowMessage(pCaption, "Playlist is empty");
+		return true;
+	}
+
+	// Ask for the settings
+	ARenderWavParams Settings;
+	Settings.m_LayerLayout = FindChild("MainFrame.LayerLayout");
+	if (!ARenderWavDialog::Open(pUI, Settings))
+		return true;
+
+	FDiskBrowser::LParams Parameters;
+	FDiskBrowser::LResult Result;
+
+	Parameters.m_Mode = FDiskBrowser::LMode::OPEN_DIRECTORY;
+	Parameters.m_LayerLayout = FindChild("MainFrame.LayerLayout");
+	Parameters.m_InitialPath = m_DefaultOpenPath;
+
+	// Ask for the output directory
+	if (FDiskBrowser::Open(pUI, Parameters, Result) != FDiskBrowser::RETURNCODE_OK || !Result.m_Paths[0].IsDirectoryPath())
+		return true;
+
+	const FPath OutputDirectory = Result.m_Paths[0];
+	if (!OutputDirectory.CreateDirectoriesOnDisk())
+	{
+		ShowMessage(pCaption, FStringFormat("Failed creating directory %s", OutputDirectory.GetPtr()));
+		return true;
+	}
+
+	// Copy the filtered playlist since it can change while rendering and skip existing files up front
+	FArray<FPath> PlaylistSongs;
+	for (int i = 0; i < m_Playlist.GetNum(); i++)
+		PlaylistSongs.PushBack(m_Playlist.GetSong(i));
+
+	const FArray<FPath> PlaylistFilenames = ASongFileRenderer::MakeOutputFilenames(OutputDirectory, PlaylistSongs, Settings.m_bStems);
+
+	FArray<FPath> Songs;
+	FArray<FPath> OutputFilenames;
+	int nSkipped = 0;
+	for (int i = 0; i < PlaylistSongs.GetNum(); i++)
+	{
+		// The stems of a song are in a directory of their own, which exists once the song has been rendered
+		const bool bExists = Settings.m_bStems ? FFileSystem::DirectoryExists(PlaylistFilenames[i].GetDirectories()) : FFileSystem::FileExists(PlaylistFilenames[i]);
+		if (!Settings.m_bOverwrite && bExists)
+		{
+			nSkipped++;
+			continue;
+		}
+
+		Songs.PushBack(PlaylistSongs[i]);
+		OutputFilenames.PushBack(PlaylistFilenames[i]);
+	}
+
+	const int nSongs = Songs.GetNum();
+	if (nSongs == 0)
+	{
+		ShowMessage(pCaption, FStringFormat("%s\n0 rendered\n%i skipped\n0 failed", OutputDirectory.GetPtr(), nSkipped));
+		return true;
+	}
+
+	const auto ModulePreferences = m_pApp->GetModulePreferences();
+
+	// Open the progress popup, which cancels the renders through its flag
+	const FSharedPtr<ARenderWavProgress> Progress = ARenderWavProgress::Open(pUI, FindChild("MainFrame.LayerLayout"));
+	const std::atomic<bool>& Cancel = Progress->GetCancelFlag();
+
+	std::atomic<int> nFinishedWorkers = 0;
+	std::atomic<int> nRendered = 0;
+	std::atomic<int> nFailed = 0;
+
+	{
+		// Not the thread pool of the user interface, which has two workers and this handler is running on one of them
+		FThreadPool ThreadPool("Render");
+
+		// Each worker takes the next song until the queue is empty or the render is cancelled
+		const auto Worker = [&](FJobIndexer& Indexer)
+		{
+			ASongReaderUtil SongReaderUtil;
+			FModuleSong Song;
+
+			while (!Cancel.load(std::memory_order_relaxed) && Indexer.Next())
+			{
+				const int iSong = Indexer.GetIndex();
+				{
+					FThreadLogger LoadLog(FThreadLogger::SUPRESS_INFO | FThreadLogger::SUPRESS_WARNING | FThreadLogger::SUPRESS_ERROR);
+					FScopeLogger ScopeLogger(&LoadLog);
+					FUniquePtr<FReader> Reader = SongReaderUtil.Open(Songs[iSong]);
+
+					// Load song
+					if (Reader == nullptr || !Song.Load(*Reader, ModulePreferences))
+					{
+						nFailed++;
+						continue;
+					}
+				}
+
+				// Interpolate the way the player does for the type of the song
+				ASongFileRenderer Renderer(Settings.m_SampleRate, Settings.m_SampleFormat, false, m_pApp->GetInterpolation(Song), Settings.m_bNormalize, Settings.m_TargetLUFS, Settings.m_LimiterCeilingDB);
+				Renderer.SetCancelFlag(&Cancel);
+
+				// Render song
+				bool bRendered;
+				if (Settings.m_bStems)
+					bRendered = Renderer.RenderStems(Song, OutputFilenames[iSong]);
+				else
+					bRendered = Renderer.Render(Song, OutputFilenames[iSong]);
+
+				if (bRendered)
+					nRendered++;
+				else if (!Renderer.IsCancelled())
+					nFailed++;
+			}
+
+			nFinishedWorkers++;
+		};
+
+		const FArray<FJobHandle> Handles = ThreadPool.ScheduleIndexed(nSongs, Worker);
+
+		// Show the progress from here, since setting the message can wait for the user interface
+		int nShown = -1;
+		while (nFinishedWorkers.load() < Handles.GetNum())
+		{
+			const int nDone = nRendered.load() + nFailed.load();
+			if (nDone != nShown)
+			{
+				Progress->SetMessage(FStringFormat("Rendered %i / %i", nDone, nSongs));
+				nShown = nDone;
+			}
+
+			FPlatform::ThreadSleep(FDuration::FromMillisecondsI64(50));
+		}
+
+		ThreadPool.WaitJobs(Handles);
+	}
+
+	const bool bCancelled = Cancel.load();
+
+	Progress->Close();
+
+	ShowMessage(pCaption, FStringFormat("%s\n%s%i rendered\n%i skipped\n%i failed", OutputDirectory.GetPtr(), bCancelled ? "Cancelled\n" : "", nRendered.load(), nSkipped, nFailed.load()));
+
 	return true;
 }
 
