@@ -18,7 +18,7 @@ enum class MOD_Tracker
 	NOISETRACKER,				// NoiseTracker by Mahoney and Kaktus from 1989, most of its modules are signed M.K. and play as ProTracker
 	HIS_MASTERS_NOISETRACKER,	// NoiseTracker with synth sounds from the His Master's Noise musicdisk
 	STARTREKKER,				// Startrekker by Exolon of Fairlight, which is where the FLT and EXO signatures come from
-	PROTRACKER,					// ProTracker by Amiga Freelancers from 1990, the tracker every M.K. module is played as
+	PROTRACKER,					// ProTracker by Amiga Freelancers from 1990, the tracker an M.K. module is played as unless it has notes PT can't enter
 	SOUNDTRACKER_26,			// Soundtracker 2.6 by MnemoTroN of Spreadpoint from 1990, which signs its modules MTN and builds the song from tracks
 	ICE_TRACKER,				// Ice Tracker, which writes the Soundtracker 2.6 format and signs its modules IT10
 	CHIPTRACKER,				// ChipTracker by Kris of Anarchy, used by 4-Mat, Nuke and Allister Brimble for game music around 1991 - 1992 and signed KRIS
@@ -399,6 +399,34 @@ static bool MOD_IsDxxVolumeSlide(FReader& rStream, int nPatterns)
 
 	// Soundtracker II and III slide the volume with Dxx while D.O.C SoundTracker breaks, so breaks that skip a fifth of the notes or most Dxx are volume slides
 	return nSkippedNotes * 5 >= nNotes || nSkippedBreaks * 10 >= nBreaks * 7;
+}
+
+// ----------------------------------------------------------------
+// Function:	MOD_HasNonPTPeriods
+// Description:	Tells modules from other trackers by a period that ProTracker and NoiseTracker can't enter
+// ----------------------------------------------------------------
+static bool MOD_HasNonPTPeriods(FReader& rStream, int nPatterns)
+{
+	// PT and NT only enter C-1 - B-3, which is 108 - 907 over all finetunes
+	const int MinPeriod = FModuleUtil::ms_aaMODPeriodTable[7][FModuleChannel_PT::NOTE_PT_MAX];
+	const int MaxPeriod = FModuleUtil::ms_aaMODPeriodTable[8][FModuleChannel_PT::NOTE_PT_MAX - 35];
+
+	if (!rStream.Seek(FSeekOrigin::BEGIN, 1084))
+		return false;
+
+	for (int i = 0; i < nPatterns * 64 * 4; i++)
+	{
+		uint8 aData[4];
+		if (!rStream.ReadNE(aData))
+			return false;
+
+		// Period 0xFFF is skipped like OpenMPT does
+		const int Period = ((aData[0] & 0xF) << 8) + aData[1];
+		if (Period != 0 && Period != 0xFFF && (Period < MinPeriod || Period > MaxPeriod))
+			return true;
+	}
+
+	return false;
 }
 
 // ----------------------------------------------------------------
@@ -894,6 +922,10 @@ bool FModuleSong::LoadMOD(FReader& rStream, const FModulePreferences& Preference
 
 	if (Tracker == MOD_Tracker::SOUNDTRACKER && MOD_IsUltimateSoundTracker(rStream, nPatterns))
 		Tracker = MOD_Tracker::ULTIMATE_SOUNDTRACKER;
+
+	// A module with a note PT and NT can't enter comes from a PC tracker
+	if ((Tracker == MOD_Tracker::PROTRACKER || Tracker == MOD_Tracker::NOISETRACKER) && MOD_HasNonPTPeriods(rStream, nPatterns))
+		Tracker = MOD_Tracker::FASTTRACKER;
 
 	const bool bDxxVolumeSlide = Tracker == MOD_Tracker::SOUNDTRACKER && MOD_IsDxxVolumeSlide(rStream, nPatterns);
 	const FModuleSong::LTracker TrackerEmulation = Tracker == MOD_Tracker::FASTTRACKER || Tracker == MOD_Tracker::TAKETRACKER ? TRACKER_FT2 : TRACKER_PT;
