@@ -6,9 +6,10 @@
 // - Up to 32 samples per instrument (FT2 has 16)
 // - Patterns of more than 256 rows as long as a pattern has at most 65535 cells
 // - Song message in a ModPlug text chunk directly after the sample data
+// - Stereo samples (sample flag bit 5), which FT2 ignores and plays as one mono sample of twice the length
 //
 // Non-supported extensions:
-// - Stereo samples (sample flag bit 5) and ModPlug ADPCM samples (reserved byte 0xAD) fail to load
+// - ModPlug ADPCM samples (reserved byte 0xAD) fail to load
 // - Ogg Vorbis sample data is not detected and plays as noise
 // - More than 64 channels fails to load
 // - Other ModPlug and OpenMPT chunks (MIDI, PNAM, CNAM, CHFX, FXnn) and instrument and song extensions are ignored
@@ -41,7 +42,7 @@ enum
 	XM_SAMPLE_FLAG_LOOP					= F_BIT(0),
 	XM_SAMPLE_FLAG_LOOP_PINGPONG		= F_BIT(1),
 	XM_SAMPLE_FLAG_FLAG_16BIT			= F_BIT(4),
-	XM_SAMPLE_FLAG_FLAG_STEREO			= F_BIT(5), // Non-standard and not supported
+	XM_SAMPLE_FLAG_FLAG_STEREO			= F_BIT(5), // Non-standard
 
 	XM_PATTERN_ENTRY_PACKED				= F_BIT(7),
 	XM_PATTERN_ENTRY_NOTE				= F_BIT(0),
@@ -477,57 +478,64 @@ static bool XM_LoadSampleData(FReader& rStream, const XM_Instrument& XMInstrumen
 				return false;
 			}
 
-			// Non-standard XM: Check for stereo sample
-			if (XMSample.m_Flags & XM_SAMPLE_FLAG_FLAG_STEREO)
+			// Non-standard XM: A stereo sample stores the left channel and then the right one and its length and loop count both
+			const bool b16Bit = (XMSample.m_Flags & XM_SAMPLE_FLAG_FLAG_16BIT) != 0;
+			const bool bStereo = (XMSample.m_Flags & XM_SAMPLE_FLAG_FLAG_STEREO) != 0;
+			const int nChannels = bStereo ? 2 : 1;
+			const int Shift = (b16Bit ? 1 : 0) + (bStereo ? 1 : 0);
+			rSample.m_nSamples = XMSample.m_DataLength >> Shift;
+			rSample.m_LoopStart >>= Shift;
+			rSample.m_LoopEnd >>= Shift;
+
+			SampleData.SetNum(XMSample.m_DataLength);
+			SampleData.SetMemoryZero();
+
+			F_MOD_HANDLE_IO(rStream.Read(SampleData.GetPtr(), XMSample.m_DataLength) == XMSample.m_DataLength);
+
+			if (b16Bit)
 			{
-				FLog::Error("XM: Non-standard stereo samples not supported");
-				return false;
-			}
-
-			if (XMSample.m_Flags & XM_SAMPLE_FLAG_FLAG_16BIT)
-			{
-				rSample.m_nSamples = XMSample.m_DataLength >> 1;
-				rSample.m_LoopStart >>= 1;
-				rSample.m_LoopEnd >>= 1;
-
-				SampleData.SetNum(XMSample.m_DataLength);
-				SampleData.SetMemoryZero();
-
 				int16* pSampleData16 = (int16*)SampleData.GetPtr();
-				F_MOD_HANDLE_IO(rStream.Read(pSampleData16, XMSample.m_DataLength) == XMSample.m_DataLength);
 
-				// Byte swap and convert from delta to absolute
-				int16 PCM = 0;
-				for (int s = 0; s < rSample.m_nSamples; s++)
+				// Byte swap and convert from delta to absolute, which restarts for the right channel as in OpenMPT
+				for (int c = 0; c < nChannels; c++)
 				{
-					int16& rData = pSampleData16[s];
-					FCpu::ByteSwapLEtoCPU(rData);
-					PCM += rData;
-					rData = PCM;
+					int16 PCM = 0;
+					for (int s = 0; s < rSample.m_nSamples; s++)
+					{
+						int16& rData = pSampleData16[c * rSample.m_nSamples + s];
+						FCpu::ByteSwapLEtoCPU(rData);
+						PCM += rData;
+						rData = PCM;
+					}
 				}
 
 				// Allocate waveform
-				rSample.m_Waveform.Allocate(pSampleData16, rSample.m_nSamples);
+				if (bStereo)
+					rSample.m_Waveform.AllocateStereo(pSampleData16, pSampleData16 + rSample.m_nSamples, rSample.m_nSamples);
+				else
+					rSample.m_Waveform.Allocate(pSampleData16, rSample.m_nSamples);
 			}
 			else
 			{
-				rSample.m_nSamples = XMSample.m_DataLength;
+				int8* pSampleData8 = SampleData.GetPtr();
 
-				SampleData.SetNum(XMSample.m_DataLength);
-				SampleData.SetMemoryZero();
-
-				F_MOD_HANDLE_IO(rStream.Read(SampleData.GetPtr(),  XMSample.m_DataLength) == XMSample.m_DataLength);
-
-				// Convert from delta to absolute
-				int8 PCM = 0;
-				for (int8& rData : SampleData)
+				// Convert from delta to absolute, which restarts for the right channel as in OpenMPT
+				for (int c = 0; c < nChannels; c++)
 				{
-					PCM += rData;
-					rData = PCM;
+					int8 PCM = 0;
+					for (int s = 0; s < rSample.m_nSamples; s++)
+					{
+						int8& rData = pSampleData8[c * rSample.m_nSamples + s];
+						PCM += rData;
+						rData = PCM;
+					}
 				}
 
 				// Allocate waveform
-				rSample.m_Waveform.Allocate(SampleData.GetPtr(), rSample.m_nSamples);
+				if (bStereo)
+					rSample.m_Waveform.AllocateStereo(pSampleData8, pSampleData8 + rSample.m_nSamples, rSample.m_nSamples);
+				else
+					rSample.m_Waveform.Allocate(pSampleData8, rSample.m_nSamples);
 			}
 		}
 	}
