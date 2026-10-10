@@ -4,9 +4,9 @@
 // Supported extensions:
 // - Up to 255 instruments and samples (IT2 has 99)
 // - Patterns of 1 - 1024 rows (IT2 edits 32 - 200)
+// - Stereo samples (sample flag bit 2), which IT2 plays the left channel of
 //
 // Non-supported extensions:
-// - Stereo samples (sample flag bit 2) play the left channel as in IT2 whether compressed or not
 // - ModPlug ADPCM samples (convert 0xFF) are skipped
 // - Pattern channels above 64 are skipped
 // - Sample numbers above 255 in the instrument keyboard (MPTX / XTPM) are ignored
@@ -487,10 +487,10 @@ static uint32 IT_Decompress16(uint8* pDst, const uint32 nDst, const uint8* pSrc,
 }
 
 // ----------------------------------------------------------------
-// Function:	IT_LoadSampleData
-// Description:	Loads and converts sample data in chunks the way IT2 does
+// Function:	IT_ReadSampleData
+// Description:	Reads and converts one channel of sample data in chunks the way IT2 does and returns false if it is truncated
 // ----------------------------------------------------------------
-static void IT_LoadSampleData(FReader& rStream, const IT_Sample& ITSample, FModuleSample& rSample)
+static bool IT_ReadSampleData(FReader& rStream, const IT_Sample& ITSample, const int nSamples, FArray<uint8>& rSampleData)
 {
 	const uint8 Convert = ITSample.m_Convert;
 	const bool b16Bit = (ITSample.m_Flags & IT_SAMPLE_FLAG_16BIT) != 0;
@@ -499,23 +499,8 @@ static void IT_LoadSampleData(FReader& rStream, const IT_Sample& ITSample, FModu
 	const bool bStereo = (Convert & IT_CONVERT_STEREO) != 0;
 	const uint32 nSampleBytes = b16Bit ? 2 : 1;
 
-	// ModPlug sets every conversion flag for its own compression that IT2 does not have
-	if (Convert == IT_CONVERT_MODPLUG_ADPCM)
-	{
-		FLog::Warning("IT: ModPlug ADPCM sample data is not supported, skipping sample");
-		return;
-	}
-
-	// IT2 expands 12-bit data to 16-bit samples and has no decompressor for it
-	if (b12Bit && (!b16Bit || bCompressed))
-	{
-		FLog::Warning("IT: 12-bit sample data that is not 16-bit or is compressed is not supported, skipping sample");
-		return;
-	}
-
-	FArray<uint8> SampleData;
-	SampleData.SetNum(rSample.m_nSamples * int(nSampleBytes));
-	SampleData.SetMemoryZero();
+	rSampleData.SetNum(nSamples * int(nSampleBytes));
+	rSampleData.SetMemoryZero();
 
 	// The chunk has room for the 16-bit samples that 12-bit data expands to past the chunk size
 	FArray<uint8> Chunk;
@@ -523,7 +508,7 @@ static void IT_LoadSampleData(FReader& rStream, const IT_Sample& ITSample, FModu
 	FArray<uint8> Block;
 
 	// Interleaved stereo data is twice as long and IT2 keeps one channel of it
-	uint32 nRemaining = uint32(SampleData.GetNum()) << (bStereo ? 1 : 0);
+	uint32 nRemaining = uint32(rSampleData.GetNum()) << (bStereo ? 1 : 0);
 	uint32 iOutput = 0;
 	uint16 Delta16 = 0;
 	uint8 Delta8 = 0;
@@ -647,26 +632,69 @@ static void IT_LoadSampleData(FReader& rStream, const IT_Sample& ITSample, FModu
 			}
 		}
 
-		const uint32 nCopy = FMin(nCount * nSampleBytes, uint32(SampleData.GetNum()) - iOutput);
-		FMemory::Copy(SampleData.GetPtr() + iOutput, pChunk, nCopy);
+		const uint32 nCopy = FMin(nCount * nSampleBytes, uint32(rSampleData.GetNum()) - iOutput);
+		FMemory::Copy(rSampleData.GetPtr() + iOutput, pChunk, nCopy);
 		iOutput += nCopy;
 	}
 
+	if (b16Bit)
+	{
+		int16* pSampleData16 = (int16*)rSampleData.GetPtr();
+		for (int i = 0; i < nSamples; i++)
+			FCpu::ByteSwapLEtoCPU(pSampleData16[i]);
+	}
+
+	return !bTruncated;
+}
+
+// ----------------------------------------------------------------
+// Function:	IT_LoadSampleData
+// Description:	Loads the data of a mono or stereo sample
+// ----------------------------------------------------------------
+static void IT_LoadSampleData(FReader& rStream, const IT_Sample& ITSample, const bool bStereo, FModuleSample& rSample)
+{
+	const uint8 Convert = ITSample.m_Convert;
+	const bool b16Bit = (ITSample.m_Flags & IT_SAMPLE_FLAG_16BIT) != 0;
+	const bool bCompressed = (ITSample.m_Flags & IT_SAMPLE_FLAG_COMPRESSED) != 0;
+	const bool b12Bit = (Convert & IT_CONVERT_12BIT) != 0;
+
+	// ModPlug sets every conversion flag for its own compression that IT2 does not have
+	if (Convert == IT_CONVERT_MODPLUG_ADPCM)
+	{
+		FLog::Warning("IT: ModPlug ADPCM sample data is not supported, skipping sample");
+		return;
+	}
+
+	// IT2 expands 12-bit data to 16-bit samples and has no decompressor for it
+	if (b12Bit && (!b16Bit || bCompressed))
+	{
+		FLog::Warning("IT: 12-bit sample data that is not 16-bit or is compressed is not supported, skipping sample");
+		return;
+	}
+
+	// A stereo sample stores the left channel and then the right one, which restarts the decompression and the delta conversion
+	FArray<uint8> LeftData;
+	FArray<uint8> RightData;
+	const bool bLeftComplete = IT_ReadSampleData(rStream, ITSample, rSample.m_nSamples, LeftData);
+	const bool bRightComplete = !bStereo || IT_ReadSampleData(rStream, ITSample, rSample.m_nSamples, RightData);
+
 	// IT2 keeps the length of a truncated sample
-	if (bTruncated)
+	if (!bLeftComplete || !bRightComplete)
 		FLog::Warning("IT: Sample data is truncated");
 
 	if (b16Bit)
 	{
-		int16* pSampleData16 = (int16*)SampleData.GetPtr();
-		for (int i = 0; i < rSample.m_nSamples; i++)
-			FCpu::ByteSwapLEtoCPU(pSampleData16[i]);
-
-		rSample.m_Waveform.Allocate(pSampleData16, uint(rSample.m_nSamples));
+		if (bStereo)
+			rSample.m_Waveform.AllocateStereo((const int16*)LeftData.GetPtr(), (const int16*)RightData.GetPtr(), uint(rSample.m_nSamples));
+		else
+			rSample.m_Waveform.Allocate((const int16*)LeftData.GetPtr(), uint(rSample.m_nSamples));
 	}
 	else
 	{
-		rSample.m_Waveform.Allocate((const int8*)SampleData.GetPtr(), uint(rSample.m_nSamples));
+		if (bStereo)
+			rSample.m_Waveform.AllocateStereo((const int8*)LeftData.GetPtr(), (const int8*)RightData.GetPtr(), uint(rSample.m_nSamples));
+		else
+			rSample.m_Waveform.Allocate((const int8*)LeftData.GetPtr(), uint(rSample.m_nSamples));
 	}
 
 	rSample.m_bValid = true;
@@ -676,7 +704,7 @@ static void IT_LoadSampleData(FReader& rStream, const IT_Sample& ITSample, FModu
 // Function:	IT_LoadSample
 // Description:	N/A
 // ----------------------------------------------------------------
-static bool IT_LoadSample(FReader& rStream, FModuleSample& rSample, FString& rName)
+static bool IT_LoadSample(FReader& rStream, FModuleSample& rSample, FString& rName, const bool bLeftOnlyStereo, int& rnLeftOnlyStereo)
 {
 	// Read sample
 	IT_Sample ITSample;
@@ -745,6 +773,14 @@ static bool IT_LoadSample(FReader& rStream, FModuleSample& rSample, FString& rNa
 	if (!(ITSample.m_Flags & IT_SAMPLE_FLAG_ASSOCIATED) || ITSample.m_Length == 0)
 		return true;
 
+	// Interleaved stereo data that is converted keeps one channel and loads as mono
+	bool bStereo = (ITSample.m_Flags & IT_SAMPLE_FLAG_STEREO) != 0 && (ITSample.m_Convert & IT_CONVERT_STEREO) == 0;
+	if (bStereo && bLeftOnlyStereo)
+	{
+		bStereo = false;
+		rnLeftOnlyStereo++;
+	}
+
 	if (ITSample.m_Length > uint32(IT_MAX_SAMPLE_LENGTH))
 	{
 		FLog::Warning("IT: Sample is too long (%u samples), skipping", ITSample.m_Length);
@@ -765,7 +801,7 @@ static bool IT_LoadSample(FReader& rStream, FModuleSample& rSample, FString& rNa
 	F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::BEGIN, ITSample.m_SamplePointer));
 
 	rSample.m_nSamples = int32(ITSample.m_Length);
-	IT_LoadSampleData(rStream, ITSample, rSample);
+	IT_LoadSampleData(rStream, ITSample, bStereo, rSample);
 
 	return true;
 }
@@ -1378,6 +1414,10 @@ bool FModuleSong::LoadIT(FReader& rStream, const FModulePreferences&, FModuleInf
 		}
 	}
 
+	// IT2 before 2.14 can set the stereo flag on samples that only store the left channel, which it plays
+	const bool bLeftOnlyStereo = Header.m_CreatedWith >= 0x0001 && Header.m_CreatedWith <= 0x0213;
+	int nLeftOnlyStereo = 0;
+
 	// Load samples in file order
 	for (int i = 0; i < Header.m_nSamples; i++)
 	{
@@ -1395,13 +1435,16 @@ bool FModuleSong::LoadIT(FReader& rStream, const FModulePreferences&, FModuleInf
 		{
 			F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::BEGIN, Pointer));
 
-			if (!IT_LoadSample(rStream, *m_Samples[i], Name))
+			if (!IT_LoadSample(rStream, *m_Samples[i], Name, bLeftOnlyStereo, nLeftOnlyStereo))
 				return false;
 		}
 
 		if (pModuleInfo != nullptr && !bInstrumentMode)
 			pModuleInfo->m_InstrumentNames.PushBack(Name);
 	}
+
+	if (nLeftOnlyStereo > 0)
+		FLog::Warning("IT: Stereo flag of an IT 2.1x sample ignored, playing the left channel (%i samples)", nLeftOnlyStereo);
 
 	// The keyboard of an instrument uses the sample numbers of the song
 	if (bInstrumentMode)
