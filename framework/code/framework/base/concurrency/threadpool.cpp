@@ -66,6 +66,32 @@ private:
 };
 
 // ----------------------------------------------------------------
+// Class:		FIndexerJob
+// Description:	Executes a lambda function with an indexer shared by all jobs of the indexed job
+// ----------------------------------------------------------------
+class FIndexerJob : public FJob
+{
+public:
+	FIndexerJob(const std::function<void(FJobIndexer&)>& Function, const FSharedPtr<std::atomic<int>>& Next, int nCount)
+		: m_Function(Function)
+		, m_Next(Next)
+		, m_nCount(nCount)
+	{
+	}
+
+	void operator() ()
+	{
+		FJobIndexer Indexer(m_Next.GetPtr(), m_nCount);
+		m_Function(Indexer);
+	}
+
+private:
+	std::function<void(FJobIndexer&)> m_Function;
+	FSharedPtr<std::atomic<int>> m_Next;
+	int m_nCount;
+};
+
+// ----------------------------------------------------------------
 // Function:	WorkerThread
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -447,6 +473,44 @@ FArray<FJobHandle> FThreadPool::ScheduleIndexed(int nCount, int ChunkSize, const
 }
 
 // ----------------------------------------------------------------
+// Function:	ScheduleIndexed
+// Description:	Schedules up to nMaxWorkers jobs that share the indices [0, nCount) through an indexer
+// ----------------------------------------------------------------
+FArray<FJobHandle> FThreadPool::ScheduleIndexed(int nCount, const std::function<void(FJobIndexer&)>& Callback, int nMaxWorkers, FJobPriority Priority)
+{
+	FArray<FJobHandle> Handles;
+
+	if (nCount <= 0)
+		return Handles;
+
+	// Zero uses all worker threads and a negative count leaves that many unused
+	const int nThreads = m_bSingleThread ? 1 : m_Threads.GetNum();
+	int nWorkers = nThreads;
+	if (nMaxWorkers > 0)
+		nWorkers = FMin(nThreads, nMaxWorkers);
+	else if (nMaxWorkers < 0)
+		nWorkers = FMax(1, nThreads + nMaxWorkers);
+
+	// No more workers than indices
+	nWorkers = FMin(nWorkers, nCount);
+	Handles.Reserve(nWorkers);
+
+	const FSharedPtr<std::atomic<int>> Next(new std::atomic<int>(0));
+
+	for (int i = 0; i < nWorkers; i++)
+	{
+		FJob* pJob = new FIndexerJob(Callback, Next, nCount);
+		pJob->SetPriority(Priority);
+
+		const FJobHandle hJob = Schedule(pJob);
+		if (hJob.IsValid())
+			Handles.PushBack(hJob);
+	}
+
+	return Handles;
+}
+
+// ----------------------------------------------------------------
 // Function:	ParallelFor
 // Description:	Schedules indexed jobs and waits for all to complete
 // ----------------------------------------------------------------
@@ -463,6 +527,16 @@ void FThreadPool::ParallelFor(int nCount, const std::function<void(int, int)>& C
 void FThreadPool::ParallelFor(int nCount, int ChunkSize, const std::function<void(int, int)>& Callback, FJobPriority Priority)
 {
 	FArray<FJobHandle> Handles = ScheduleIndexed(nCount, ChunkSize, Callback, Priority);
+	WaitJobs(Handles);
+}
+
+// ----------------------------------------------------------------
+// Function:	ParallelFor
+// Description:	Schedules indexer jobs and waits for all to complete
+// ----------------------------------------------------------------
+void FThreadPool::ParallelFor(int nCount, const std::function<void(FJobIndexer&)>& Callback, int nMaxWorkers, FJobPriority Priority)
+{
+	FArray<FJobHandle> Handles = ScheduleIndexed(nCount, Callback, nMaxWorkers, Priority);
 	WaitJobs(Handles);
 }
 

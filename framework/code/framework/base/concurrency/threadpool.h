@@ -56,6 +56,44 @@ private:
 };
 
 // ----------------------------------------------------------------
+// Class:		FJobIndexer
+// Description:	Hands out the indices of an indexed job to workers
+// ----------------------------------------------------------------
+class FJobIndexer
+{
+public:
+	FJobIndexer(std::atomic<int>* pNext, int nCount) : m_pNext(pNext), m_nCount(nCount), m_iIndex(-1) { }
+
+	// Takes the next index and returns false when no index is left
+	F_INLINE bool Next();
+	// Returns the index taken by the last successful Next
+	F_INLINE int GetIndex() const { return m_iIndex; }
+	// Stops every worker from taking more indices, the ones already taken still run
+	F_INLINE void Abort() { m_pNext->store(m_nCount, std::memory_order_relaxed); }
+
+private:
+	std::atomic<int>* m_pNext;
+	int m_nCount;
+	int m_iIndex;
+};
+
+// ----------------------------------------------------------------
+// Function:	Next
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FJobIndexer::Next()
+{
+	// Each worker takes at most one index past the end, so the counter cannot overflow
+	const int iIndex = m_pNext->fetch_add(1, std::memory_order_relaxed);
+	if (iIndex >= m_nCount)
+		return false;
+
+	m_iIndex = iIndex;
+
+	return true;
+}
+
+// ----------------------------------------------------------------
 // Class:		FJobGraph
 // Description:	Manages a graph of jobs with dependencies. Jobs are
 //				scheduled when all their dependencies complete.
@@ -158,10 +196,14 @@ public:
 	FArray<FJobHandle> ScheduleIndexed(int nCount, const std::function<void(int, int)>& Callback, FJobPriority Priority = FJobPriority::MEDIUM);
 	// Splits [0, nCount) into chunks of ChunkSize and schedules one job per chunk
 	FArray<FJobHandle> ScheduleIndexed(int nCount, int ChunkSize, const std::function<void(int, int)>& Callback, FJobPriority Priority = FJobPriority::MEDIUM);
+	// Schedules up to nMaxWorkers jobs (0 all workers, negative all but that many) that share the indices [0, nCount) through an indexer
+	FArray<FJobHandle> ScheduleIndexed(int nCount, const std::function<void(FJobIndexer&)>& Callback, int nMaxWorkers = 0, FJobPriority Priority = FJobPriority::MEDIUM);
 	// Schedules indexed jobs and waits for all to complete
 	void ParallelFor(int nCount, const std::function<void(int, int)>& Callback, FJobPriority Priority = FJobPriority::MEDIUM);
 	// Schedules indexed jobs with explicit chunk size and waits for all to complete
 	void ParallelFor(int nCount, int ChunkSize, const std::function<void(int, int)>& Callback, FJobPriority Priority = FJobPriority::MEDIUM);
+	// Schedules indexer jobs and waits for all to complete
+	void ParallelFor(int nCount, const std::function<void(FJobIndexer&)>& Callback, int nMaxWorkers = 0, FJobPriority Priority = FJobPriority::MEDIUM);
 
 	// Schedule a job graph for execution
 	void ScheduleGraph(FJobGraph& rGraph);

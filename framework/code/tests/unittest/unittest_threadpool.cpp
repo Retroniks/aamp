@@ -650,6 +650,151 @@ static int FUnitTest_FThreadPool()
 			return __LINE__;
 	}
 
+	// Test 25: ScheduleIndexed - indexer visits every index once
+	{
+		FThreadPool Pool("TestPool", 4);
+		std::atomic<int> aVisits[100] = {};
+		std::atomic<int> Sum(0);
+
+		FArray<FJobHandle> Handles = Pool.ScheduleIndexed(100, [&aVisits, &Sum](FJobIndexer& Indexer) {
+			while (Indexer.Next())
+			{
+				aVisits[Indexer.GetIndex()].fetch_add(1);
+				Sum.fetch_add(Indexer.GetIndex());
+			}
+			});
+
+		Pool.WaitJobs(Handles);
+
+		if (Handles.GetNum() != 4)
+			return __LINE__;
+
+		for (int i = 0; i < 100; i++)
+		{
+			if (aVisits[i].load() != 1)
+				return __LINE__;
+		}
+
+		// Sum of 0..99 = 4950
+		if (Sum.load() != 4950)
+			return __LINE__;
+	}
+
+	// Test 26: ScheduleIndexed - indexer workers are limited by the count
+	{
+		FThreadPool Pool("TestPool", 4);
+
+		FArray<FJobHandle> Handles = Pool.ScheduleIndexed(2, [](FJobIndexer& Indexer) {
+			while (Indexer.Next())
+			{
+			}
+			});
+
+		Pool.WaitJobs(Handles);
+
+		if (Handles.GetNum() != 2)
+			return __LINE__;
+	}
+
+	// Test 27: ScheduleIndexed - indexer workers are limited by the maximum number of workers
+	{
+		FThreadPool Pool("TestPool", 4);
+
+		const auto Drain = [](FJobIndexer& Indexer) {
+			while (Indexer.Next())
+			{
+			}
+			};
+
+		FArray<FJobHandle> Handles = Pool.ScheduleIndexed(100, Drain, 3);
+		Pool.WaitJobs(Handles);
+		if (Handles.GetNum() != 3)
+			return __LINE__;
+
+		Handles = Pool.ScheduleIndexed(100, Drain, -1);
+		Pool.WaitJobs(Handles);
+		if (Handles.GetNum() != 3)
+			return __LINE__;
+
+		Handles = Pool.ScheduleIndexed(100, Drain, -10);
+		Pool.WaitJobs(Handles);
+		if (Handles.GetNum() != 1)
+			return __LINE__;
+	}
+
+	// Test 28: ScheduleIndexed - indexer with empty range
+	{
+		FThreadPool Pool("TestPool", 4);
+		std::atomic<int> Counter(0);
+
+		FArray<FJobHandle> Handles = Pool.ScheduleIndexed(0, [&Counter](F_UNUSED FJobIndexer& Indexer) {
+			Counter.fetch_add(1);
+			});
+
+		if (Handles.GetNum() != 0)
+			return __LINE__;
+
+		if (Counter.load() != 0)
+			return __LINE__;
+	}
+
+	// Test 29: ScheduleIndexed - indexer abort stops taking indices
+	{
+		FThreadPool Pool("TestPool", 4);
+		std::atomic<int> Counter(0);
+
+		FArray<FJobHandle> Handles = Pool.ScheduleIndexed(100, [&Counter](FJobIndexer& Indexer) {
+			while (Indexer.Next())
+			{
+				Counter.fetch_add(1);
+				if (Indexer.GetIndex() == 9)
+					Indexer.Abort();
+			}
+			}, 1);
+
+		Pool.WaitJobs(Handles);
+
+		if (Counter.load() != 10)
+			return __LINE__;
+	}
+
+	// Test 30: ScheduleIndexed - indexer runs inline in a single thread pool
+	{
+		FThreadPool Pool("TestPool", 0);
+		std::atomic<int> Calls(0);
+		std::atomic<int> Counter(0);
+
+		FArray<FJobHandle> Handles = Pool.ScheduleIndexed(10, [&Calls, &Counter](FJobIndexer& Indexer) {
+			Calls.fetch_add(1);
+			while (Indexer.Next())
+				Counter.fetch_add(1);
+			});
+
+		if (Handles.GetNum() != 0)
+			return __LINE__;
+
+		if (Calls.load() != 1)
+			return __LINE__;
+
+		if (Counter.load() != 10)
+			return __LINE__;
+	}
+
+	// Test 31: ParallelFor - indexer
+	{
+		FThreadPool Pool("TestPool", 4);
+		std::atomic<int> Sum(0);
+
+		Pool.ParallelFor(50, [&Sum](FJobIndexer& Indexer) {
+			while (Indexer.Next())
+				Sum.fetch_add(Indexer.GetIndex());
+			});
+
+		// Sum of 0..49 = 1225
+		if (Sum.load() != 1225)
+			return __LINE__;
+	}
+
 	return 0;
 }
 
