@@ -33,6 +33,8 @@ public:
 	void SetVolume(float32 Left, float32 Right) { m_aVolume[0] = Left; m_aVolume[1] = Right; }
 	// Set sample rate
 	void SetSampleRate(uint SampleRate) { m_SampleRate = SampleRate; }
+	// Set whether a stereo waveform plays the average of its channels on both sides
+	void SetDownmix(bool bDownmix) { m_bDownmix = bDownmix; }
 	// Set resonant filter cutoff (0 - 32385 or -1 for off) and resonance (0 - 127)
 	void SetResonantFilter(int Cutoff, int Resonance) { m_FilterCutoff = Cutoff; m_FilterResonance = Resonance; }
 	// Set waveform and looping parameters
@@ -72,11 +74,12 @@ private:
 	sint32 m_FilterResonance = 0;
 	float32 m_aVolume[2] = { 0.0f, 0.0f };
 	float32 m_aCurrentVolume[2] = { 0.0f, 0.0f };
-	float32 m_aFilterHistory[2] = { 0.0f, 0.0f };
+	float32 m_aFilterHistory[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
 	float32 m_MeanSquareEnvelope = 0.0f;
 	uint8 m_Flags = 0;
 	uint8 m_ResumeFlags = 0;
 	bool m_bMute = false;
+	bool m_bDownmix = false;
 
 	std::atomic<bool> m_bInterpolation = true;
 };

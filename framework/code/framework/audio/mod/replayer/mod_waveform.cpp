@@ -12,7 +12,7 @@
 // Description:	N/A
 // ----------------------------------------------------------------
 FModuleWaveform::FModuleWaveform()
-	: m_pPCM(nullptr)
+	: m_pPCM()
 	, m_nSamples(0)
 	, m_LoopStart(0)
 	, m_LoopEnd(0)
@@ -42,11 +42,8 @@ void FModuleWaveform::Allocate(const int8* pPCM, uint nSamples)
 
 	if (nSamples > 0)
 	{
-		m_pPCM = new int16 [nSamples + 2];
+		m_pPCM[0] = AllocateChannel(pPCM, nSamples);
 		m_nSamples = nSamples;
-
-		for (uint i = 0; i < nSamples; i++)
-			m_pPCM[i] = pPCM[i] << 8;
 	}
 }
 
@@ -60,10 +57,40 @@ void FModuleWaveform::Allocate(const int16* pPCM, uint nSamples)
 
 	if (nSamples > 0)
 	{
-		m_pPCM = new int16 [nSamples + 2];
+		m_pPCM[0] = AllocateChannel(pPCM, nSamples);
 		m_nSamples = nSamples;
+	}
+}
 
-		FMemory::Copy(m_pPCM, pPCM, nSamples * 2);
+// ----------------------------------------------------------------
+// Function:	AllocateStereo
+// Description:	N/A
+// ----------------------------------------------------------------
+void FModuleWaveform::AllocateStereo(const int8* pPCMLeft, const int8* pPCMRight, uint nSamples)
+{
+	Destroy();
+
+	if (nSamples > 0)
+	{
+		m_pPCM[0] = AllocateChannel(pPCMLeft, nSamples);
+		m_pPCM[1] = AllocateChannel(pPCMRight, nSamples);
+		m_nSamples = nSamples;
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	AllocateStereo
+// Description:	N/A
+// ----------------------------------------------------------------
+void FModuleWaveform::AllocateStereo(const int16* pPCMLeft, const int16* pPCMRight, uint nSamples)
+{
+	Destroy();
+
+	if (nSamples > 0)
+	{
+		m_pPCM[0] = AllocateChannel(pPCMLeft, nSamples);
+		m_pPCM[1] = AllocateChannel(pPCMRight, nSamples);
+		m_nSamples = nSamples;
 	}
 }
 
@@ -73,7 +100,7 @@ void FModuleWaveform::Allocate(const int16* pPCM, uint nSamples)
 // ----------------------------------------------------------------
 void FModuleWaveform::Create(LLoopMode LoopMode, uint LoopStart, uint LoopEnd, LLoopMode SustainLoopMode, uint SustainLoopStart, uint SustainLoopEnd)
 {
-	F_ASSERT(m_pPCM != nullptr);
+	F_ASSERT(m_pPCM[0] != nullptr);
 
 	if (LoopMode != LOOP_NONE)
 		F_ASSERT(LoopStart < LoopEnd && LoopEnd <= m_nSamples);
@@ -87,9 +114,15 @@ void FModuleWaveform::Create(LLoopMode LoopMode, uint LoopStart, uint LoopEnd, L
 	m_SustainLoopEnd = SustainLoopEnd;
 	m_SustainLoopMode = SustainLoopMode;
 
-	// Padding needed by interpolation at the waveform end as the mixer reads the taps past a loop from inside the loop so both loops play from the PCM as loaded
-	m_pPCM[m_nSamples] = m_pPCM[m_nSamples - 1];
-	m_pPCM[m_nSamples + 1] = m_pPCM[m_nSamples - 1];
+	// Padding needed by interpolation
+	for (int16* pPCM : m_pPCM)
+	{
+		if (pPCM != nullptr)
+		{
+			pPCM[m_nSamples] = pPCM[m_nSamples - 1];
+			pPCM[m_nSamples + 1] = pPCM[m_nSamples - 1];
+		}
+	}
 }
 
 // ----------------------------------------------------------------
@@ -98,7 +131,35 @@ void FModuleWaveform::Create(LLoopMode LoopMode, uint LoopStart, uint LoopEnd, L
 // ----------------------------------------------------------------
 void FModuleWaveform::Destroy()
 {
-	delete [] m_pPCM;
-	m_pPCM = nullptr;
+	delete [] m_pPCM[0];
+	delete [] m_pPCM[1];
+	m_pPCM[0] = nullptr;
+	m_pPCM[1] = nullptr;
 	m_nSamples = 0;
+}
+
+// ----------------------------------------------------------------
+// Function:	AllocateChannel
+// Description:	N/A
+// ----------------------------------------------------------------
+int16* FModuleWaveform::AllocateChannel(const int8* pPCM, uint nSamples)
+{
+	int16* pChannel = new int16 [nSamples + 2];
+
+	for (uint i = 0; i < nSamples; i++)
+		pChannel[i] = pPCM[i] << 8;
+
+	return pChannel;
+}
+
+// ----------------------------------------------------------------
+// Function:	AllocateChannel
+// Description:	N/A
+// ----------------------------------------------------------------
+int16* FModuleWaveform::AllocateChannel(const int16* pPCM, uint nSamples)
+{
+	int16* pChannel = new int16 [nSamples + 2];
+	FMemory::Copy(pChannel, pPCM, nSamples * 2);
+
+	return pChannel;
 }

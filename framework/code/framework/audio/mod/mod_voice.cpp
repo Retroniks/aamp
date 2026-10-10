@@ -261,39 +261,60 @@ F_INLINE float32 CompressFilterOutput(const float32 Sample)
 #define F_MIX_SAMPLE_MONO_CUBIC_LOOP_NONE				Sample = SampleMonoWaveformCubic(pWaveformData, Position);
 #define F_MIX_SAMPLE_MONO_CUBIC_LOOP_FORWARD			Sample = SampleMonoWaveformCubicLoop(pWaveformData, Position, Flags, iLoopStart, iLoopEnd, false);
 #define F_MIX_SAMPLE_MONO_CUBIC_LOOP_BIDIRECTIONAL		Sample = SampleMonoWaveformCubicLoop(pWaveformData, Position, Flags, iLoopStart, iLoopEnd, true);
-#define F_MIX_FILTER_ON									Sample = Sample * FilterGain + FilterHistory0 * FilterFeedback0 + FilterHistory1 * FilterFeedback1; \
+#define F_MIX_SAMPLE_STEREO_LOOP_NONE					F_MIX_SAMPLE_MONO_LOOP_NONE \
+														SampleR = SampleMonoWaveform(pWaveformDataR, Position);
+#define F_MIX_SAMPLE_STEREO_LOOP_FORWARD				F_MIX_SAMPLE_STEREO_LOOP_NONE
+#define F_MIX_SAMPLE_STEREO_LOOP_BIDIRECTIONAL			F_MIX_SAMPLE_STEREO_LOOP_NONE
+#define F_MIX_SAMPLE_STEREO_CUBIC_LOOP_NONE				F_MIX_SAMPLE_MONO_CUBIC_LOOP_NONE \
+														SampleR = SampleMonoWaveformCubic(pWaveformDataR, Position);
+#define F_MIX_SAMPLE_STEREO_CUBIC_LOOP_FORWARD			F_MIX_SAMPLE_MONO_CUBIC_LOOP_FORWARD \
+														SampleR = SampleMonoWaveformCubicLoop(pWaveformDataR, Position, Flags, iLoopStart, iLoopEnd, false);
+#define F_MIX_SAMPLE_STEREO_CUBIC_LOOP_BIDIRECTIONAL	F_MIX_SAMPLE_MONO_CUBIC_LOOP_BIDIRECTIONAL \
+														SampleR = SampleMonoWaveformCubicLoop(pWaveformDataR, Position, Flags, iLoopStart, iLoopEnd, true);
+#define F_MIX_FILTER_ON_MONO							Sample = Sample * FilterGain + FilterHistory0 * FilterFeedback0 + FilterHistory1 * FilterFeedback1; \
 														FilterHistory1 = FilterHistory0; \
 														FilterHistory0 = Sample; \
 														Sample = CompressFilterOutput(Sample);
-#define F_MIX_FILTER_OFF
-#define F_MIX_RUN_ENVELOPE								MixInfo.m_MeanSquareFollower.Run(Sample*Sample, MeanSquareEnvelope);
+#define F_MIX_FILTER_ON_STEREO							F_MIX_FILTER_ON_MONO \
+														SampleR = SampleR * FilterGain + FilterHistory2 * FilterFeedback0 + FilterHistory3 * FilterFeedback1; \
+														FilterHistory3 = FilterHistory2; \
+														FilterHistory2 = SampleR; \
+														SampleR = CompressFilterOutput(SampleR);
+#define F_MIX_FILTER_OFF_MONO
+#define F_MIX_FILTER_OFF_STEREO
+#define F_MIX_RUN_ENVELOPE_MONO							MixInfo.m_MeanSquareFollower.Run(Sample*Sample, MeanSquareEnvelope);
+#define F_MIX_RUN_ENVELOPE_STEREO						MixInfo.m_MeanSquareFollower.Run((Sample*Sample + SampleR*SampleR) * 0.5f, MeanSquareEnvelope);
 #define F_MIX_RAMP_ON									RampVolume(CurrentVolumeL, TargetVolumeL, RampSpeed); \
 														RampVolume(CurrentVolumeR, TargetVolumeR, RampSpeed);
 #define F_MIX_RAMP_OFF
-#define F_MIX_OUTPUT									*pBuffer++ += Sample * CurrentVolumeL * OuterVolume; \
+#define F_MIX_OUTPUT_MONO								*pBuffer++ += Sample * CurrentVolumeL * OuterVolume; \
 														*pBuffer++ += Sample * CurrentVolumeR * OuterVolume;
+#define F_MIX_OUTPUT_STEREO								*pBuffer++ += (Sample * StereoDirect + SampleR * StereoCross) * CurrentVolumeL * OuterVolume; \
+														*pBuffer++ += (SampleR * StereoDirect + Sample * StereoCross) * CurrentVolumeR * OuterVolume;
 #define F_MIX_STEP_LOOP_NONE							StepLoopNone(Position, Flags, Speed, WaveformEnd);
 #define F_MIX_STEP_LOOP_FORWARD							StepLoopForward(Position, Flags, Speed, LoopStart, LoopEnd);
 #define F_MIX_STEP_LOOP_BIDIRECTIONAL					StepLoopBidirectional(Position, Flags, Speed, LoopStart, LoopEnd);
 #define F_MIX_END									}
 
-#define F_MIX(FUNCTION, LOOP, RAMP, FILTER)			F_MIX_BEGIN \
-													F_MIX_SAMPLE_##FUNCTION##_##LOOP \
-													F_MIX_##FILTER \
-													F_MIX_RUN_ENVELOPE \
-													F_MIX_##RAMP \
-													F_MIX_OUTPUT \
-													F_MIX_STEP_##LOOP \
-													F_MIX_END
+#define F_MIX(CHANNELS, FUNCTION, LOOP, RAMP, FILTER)	F_MIX_BEGIN \
+														F_MIX_SAMPLE_##FUNCTION##_##LOOP \
+														F_MIX_##FILTER##_##CHANNELS \
+														F_MIX_RUN_ENVELOPE_##CHANNELS \
+														F_MIX_##RAMP \
+														F_MIX_OUTPUT_##CHANNELS \
+														F_MIX_STEP_##LOOP \
+														F_MIX_END
 
-#define F_MIX_SELECT_RAMP(FUNCTION, LOOP, FILTER)	if (bRamping) { F_MIX(FUNCTION, LOOP, RAMP_ON, FILTER); } else { F_MIX(FUNCTION, LOOP, RAMP_OFF, FILTER); }
+#define F_MIX_SELECT_RAMP(CHANNELS, FUNCTION, LOOP, FILTER)	if (bRamping) { F_MIX(CHANNELS, FUNCTION, LOOP, RAMP_ON, FILTER); } else { F_MIX(CHANNELS, FUNCTION, LOOP, RAMP_OFF, FILTER); }
 
-#define F_MIX_SELECT_LOOP(FUNCTION, FILTER)			switch (m_LoopMode) \
-													{ \
-														case FModuleWaveform::LOOP_NONE:			F_MIX_SELECT_RAMP(FUNCTION, LOOP_NONE, FILTER) break; \
-														case FModuleWaveform::LOOP_FORWARD:			F_MIX_SELECT_RAMP(FUNCTION, LOOP_FORWARD, FILTER) break; \
-														case FModuleWaveform::LOOP_BIDIRECTIONAL:	F_MIX_SELECT_RAMP(FUNCTION, LOOP_BIDIRECTIONAL, FILTER) break; \
-													}
+#define F_MIX_SELECT_LOOP(CHANNELS, FUNCTION, FILTER)	switch (m_LoopMode) \
+														{ \
+															case FModuleWaveform::LOOP_NONE:			F_MIX_SELECT_RAMP(CHANNELS, FUNCTION, LOOP_NONE, FILTER) break; \
+															case FModuleWaveform::LOOP_FORWARD:			F_MIX_SELECT_RAMP(CHANNELS, FUNCTION, LOOP_FORWARD, FILTER) break; \
+															case FModuleWaveform::LOOP_BIDIRECTIONAL:	F_MIX_SELECT_RAMP(CHANNELS, FUNCTION, LOOP_BIDIRECTIONAL, FILTER) break; \
+														}
+
+#define F_MIX_SELECT_FILTER(CHANNELS, FUNCTION)			if (bFilter) { F_MIX_SELECT_LOOP(CHANNELS, FUNCTION, FILTER_ON) } else { F_MIX_SELECT_LOOP(CHANNELS, FUNCTION, FILTER_OFF) }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -311,7 +332,9 @@ bool FModuleVoice::Start(uint SampleOffset)
 	FMemory::Zero(m_aFilterHistory);
 	SetStartLoop();
 
-	const bool bVolumeRamp = SampleOffset > 0 || FMath::Abs(m_pWaveform->GetPCM()[SampleOffset]) > F_MIXER_RAMP_SENSITIVITY;
+	bool bVolumeRamp = SampleOffset > 0 || FMath::Abs(m_pWaveform->GetPCM(0)[SampleOffset]) > F_MIXER_RAMP_SENSITIVITY;
+	if (m_pWaveform->IsStereo())
+		bVolumeRamp = bVolumeRamp || FMath::Abs(m_pWaveform->GetPCM(1)[SampleOffset]) > F_MIXER_RAMP_SENSITIVITY;
 
 	if (bVolumeRamp)
 	{
@@ -453,7 +476,8 @@ void FModuleVoice::Mix(const FAudioMixInfo& MixInfo, float32 OuterVolume)
 	if (m_bMute)
 		OuterVolume = 0.0f;
 
-	const auto* pWaveformData = m_pWaveform->GetPCM();
+	const auto* pWaveformData = m_pWaveform->GetPCM(0);
+	const auto* pWaveformDataR = m_pWaveform->GetPCM(1);
 	const auto TargetVolumeL = bStopping ? 0.0f : m_aVolume[0];
 	const auto TargetVolumeR = bStopping ? 0.0f : m_aVolume[1];
 	const auto WaveformEnd = m_WaveformEnd;
@@ -469,34 +493,43 @@ void FModuleVoice::Mix(const FAudioMixInfo& MixInfo, float32 OuterVolume)
 	auto Flags = m_Flags;
 	auto FilterHistory0 = m_aFilterHistory[0];
 	auto FilterHistory1 = m_aFilterHistory[1];
+	auto FilterHistory2 = m_aFilterHistory[2];
+	auto FilterHistory3 = m_aFilterHistory[3];
 	float32 FilterGain = 1.0f;
 	float32 FilterFeedback0 = 0.0f;
 	float32 FilterFeedback1 = 0.0f;
 	float32 Sample;
+	float32 SampleR;
+
+	// A downmixed stereo waveform plays the average of its channels on both sides
+	const float32 StereoDirect = m_bDownmix ? 0.5f : 1.0f;
+	const float32 StereoCross = m_bDownmix ? 0.5f : 0.0f;
 
 	if (bFilter)
 		ComputeResonantFilter(m_FilterCutoff, m_FilterResonance, MixInfo.m_SampleRate, FilterGain, FilterFeedback0, FilterFeedback1);
 
-	if (m_bInterpolation.load(std::memory_order_relaxed))
+	const bool bInterpolation = m_bInterpolation.load(std::memory_order_relaxed);
+
+	if (pWaveformDataR != nullptr)
 	{
-		if (bFilter)
+		if (bInterpolation)
 		{
-			F_MIX_SELECT_LOOP(MONO_CUBIC, FILTER_ON);
+			F_MIX_SELECT_FILTER(STEREO, STEREO_CUBIC);
 		}
 		else
 		{
-			F_MIX_SELECT_LOOP(MONO_CUBIC, FILTER_OFF);
+			F_MIX_SELECT_FILTER(STEREO, STEREO);
 		}
 	}
 	else
 	{
-		if (bFilter)
+		if (bInterpolation)
 		{
-			F_MIX_SELECT_LOOP(MONO, FILTER_ON);
+			F_MIX_SELECT_FILTER(MONO, MONO_CUBIC);
 		}
 		else
 		{
-			F_MIX_SELECT_LOOP(MONO, FILTER_OFF);
+			F_MIX_SELECT_FILTER(MONO, MONO);
 		}
 	}
 
@@ -505,6 +538,8 @@ void FModuleVoice::Mix(const FAudioMixInfo& MixInfo, float32 OuterVolume)
 	m_aCurrentVolume[1] = CurrentVolumeR;
 	m_aFilterHistory[0] = FilterHistory0;
 	m_aFilterHistory[1] = FilterHistory1;
+	m_aFilterHistory[2] = FilterHistory2;
+	m_aFilterHistory[3] = FilterHistory3;
 	m_Position = Position;
 	m_Flags = Flags;
 }

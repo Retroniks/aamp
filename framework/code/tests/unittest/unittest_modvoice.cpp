@@ -283,6 +283,61 @@ static bool FModVoiceTestSustainLoopStart(const FModVoiceTestLoopPoints& Sustain
 }
 
 // ----------------------------------------------------------------
+// Function:	FModVoiceTestStereo
+// Description:	Returns true if a stereo voice with an inverted right channel mixes a mono voice on the left and its inverse on the right or silence when downmixed
+// ----------------------------------------------------------------
+static bool FModVoiceTestStereo(FModuleWaveform::LLoopMode LoopMode, uint LoopStart, uint LoopEnd, uint SampleRate, bool bInterpolation, bool bDownmix)
+{
+	// Keep the samples above -32768 so every sample can be inverted
+	int16 aPCM[F_MODVOICE_TEST_SAMPLES];
+	int16 aInvertedPCM[F_MODVOICE_TEST_SAMPLES];
+	FModVoiceTestCreatePCM(aPCM);
+	for (uint i = 0; i < F_MODVOICE_TEST_SAMPLES; i++)
+	{
+		aPCM[i] = FMax(aPCM[i], int16(-32767));
+		aInvertedPCM[i] = int16(-aPCM[i]);
+	}
+
+	FModuleWaveform Mono;
+	Mono.Allocate(aPCM, F_MODVOICE_TEST_SAMPLES);
+	Mono.Create(LoopMode, LoopStart, LoopEnd);
+
+	FModuleWaveform Stereo;
+	Stereo.AllocateStereo(aPCM, aInvertedPCM, F_MODVOICE_TEST_SAMPLES);
+	Stereo.Create(LoopMode, LoopStart, LoopEnd);
+
+	if (Mono.IsStereo() || !Stereo.IsStereo())
+		return false;
+
+	FAudioMixer MonoMixer;
+	FAudioMixer StereoMixer;
+	FUniquePtr<FVoiceGroup<FModuleVoice>> MonoVoices = FModVoiceTestStart(MonoMixer, Mono, SampleRate, bInterpolation);
+	FUniquePtr<FVoiceGroup<FModuleVoice>> StereoVoices = FModVoiceTestStart(StereoMixer, Stereo, SampleRate, bInterpolation);
+	StereoVoices->GetVoice(0).SetDownmix(bDownmix);
+
+	bool bAudible = false;
+	for (uint iBuffer = 0; iBuffer < F_MODVOICE_TEST_BUFFERS; iBuffer++)
+	{
+		alignas(16) float32 aMonoBuffer[F_MODVOICE_TEST_FRAMES * 2];
+		alignas(16) float32 aStereoBuffer[F_MODVOICE_TEST_FRAMES * 2];
+		MonoMixer.Mix(aMonoBuffer, F_MODVOICE_TEST_FRAMES, true);
+		StereoMixer.Mix(aStereoBuffer, F_MODVOICE_TEST_FRAMES, true);
+
+		for (uint i = 0; i < F_MODVOICE_TEST_FRAMES; i++)
+		{
+			const float32 Left = bDownmix ? 0.0f : aMonoBuffer[i * 2];
+			const float32 Right = bDownmix ? 0.0f : -aMonoBuffer[i * 2 + 1];
+			if (aStereoBuffer[i * 2] != Left || aStereoBuffer[i * 2 + 1] != Right)
+				return false;
+
+			bAudible = bAudible || aMonoBuffer[i * 2] != 0.0f;
+		}
+	}
+
+	return bAudible;
+}
+
+// ----------------------------------------------------------------
 // Function:	FUnitTest_ModVoiceLoop
 // Description:	Test that looped voices read the interpolation taps past the loop points from inside the loop
 // ----------------------------------------------------------------
@@ -367,3 +422,26 @@ static int FUnitTest_ModVoiceSustainLoop()
 	return 0;
 }
 F_UNITTEST_REGISTER("ModVoice", "SustainLoop", FUnitTest_ModVoiceSustainLoop);
+
+// ----------------------------------------------------------------
+// Function:	FUnitTest_ModVoiceStereo
+// Description:	Test that stereo voices play the left and right channels on their own sides and the average of both when downmixed
+// ----------------------------------------------------------------
+static int FUnitTest_ModVoiceStereo()
+{
+	for (const bool bInterpolation : { true, false })
+	{
+		for (const bool bDownmix : { false, true })
+		{
+			if (!FModVoiceTestStereo(FModuleWaveform::LOOP_NONE, 0, 0, 12345, bInterpolation, bDownmix))
+				return __LINE__;
+			if (!FModVoiceTestStereo(FModuleWaveform::LOOP_FORWARD, 20, 50, 30011, bInterpolation, bDownmix))
+				return __LINE__;
+			if (!FModVoiceTestStereo(FModuleWaveform::LOOP_BIDIRECTIONAL, 20, 50, 70001, bInterpolation, bDownmix))
+				return __LINE__;
+		}
+	}
+
+	return 0;
+}
+F_UNITTEST_REGISTER("ModVoice", "Stereo", FUnitTest_ModVoiceStereo);

@@ -312,6 +312,7 @@ void FModuleAudioPlayer::RenderFrame(uint64 SampleClock, bool bSeek)
 
 			// Set parameters and start voice
 			pNewVoice->SetVolume(rVirtualChannelInfo.m_aVoiceVolume[0], rVirtualChannelInfo.m_aVoiceVolume[1]);
+			pNewVoice->SetDownmix(m_bMono);
 			pNewVoice->SetWaveform(&Sample.m_Waveform);
 			pNewVoice->SetSampleRate(rVirtualChannelInfo.m_SampleRate);
 			pNewVoice->SetResonantFilter(rVirtualChannelInfo.m_FilterCutoff, rVirtualChannelInfo.m_FilterResonance);
@@ -361,8 +362,11 @@ void FModuleAudioPlayer::RenderFrame(uint64 SampleClock, bool bSeek)
 				rVirtualChannelInfo.m_aVoiceVolume[1] = rVirtualChannelInfo.m_aVolume[1] * (1.0f / 8192.0f);
 			}
 
-			if (rVirtualChannelInfo.m_pVoice)
+			if (rVirtualChannelInfo.m_pVoice != nullptr)
+			{
 				rVirtualChannelInfo.m_pVoice->SetVolume(rVirtualChannelInfo.m_aVoiceVolume[0], rVirtualChannelInfo.m_aVoiceVolume[1]);
+				rVirtualChannelInfo.m_pVoice->SetDownmix(m_bMono);
+			}
 			break;
 		}
 		case FModuleEvent::RESONANT_FILTER:

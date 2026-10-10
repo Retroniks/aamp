@@ -25,17 +25,23 @@ public:
 	FModuleWaveform();
 	~FModuleWaveform();
 
-	// Allocate from signed 8 bit PCM
+	// Allocate mono from signed 8 bit PCM
 	void Allocate(const int8* pPCM, uint nSamples);
-	// Allocate from signed 16 bit PCM
+	// Allocate mono from signed 16 bit PCM
 	void Allocate(const int16* pPCM, uint nSamples);
-	// Create must be called after Allocate
+	// Allocate stereo from two channels of signed 8 bit PCM
+	void AllocateStereo(const int8* pPCMLeft, const int8* pPCMRight, uint nSamples);
+	// Allocate stereo from two channels of signed 16 bit PCM
+	void AllocateStereo(const int16* pPCMLeft, const int16* pPCMRight, uint nSamples);
+	// Create must be called after Allocate or AllocateStereo
 	void Create(LLoopMode, uint LoopStart, uint LoopEnd, LLoopMode SustainLoopMode = LOOP_NONE, uint SustainLoopStart = 0, uint SustainLoopEnd = 0);
 	// Free memory
 	void Destroy();
 
-	// Returns pointer to PCM data
-	const int16* GetPCM() const { return m_pPCM; }
+	// Returns pointer to the PCM data of a channel, which is nullptr for the right channel of a mono waveform
+	const int16* GetPCM(int iChannel) const { return m_pPCM[iChannel]; }
+	// Returns true if the waveform has a right channel
+	bool IsStereo() const { return m_pPCM[1] != nullptr; }
 	// Returns the loop mode
 	LLoopMode GetLoopMode() const { return m_LoopMode; }
 	// Returns the number of samples
@@ -52,7 +58,13 @@ public:
 	uint GetSustainLoopEnd() const { return m_SustainLoopEnd; }
 
 private:
-	int16* m_pPCM;
+	// Allocate one channel from signed 8 bit PCM with room for the interpolation padding
+	static int16* AllocateChannel(const int8* pPCM, uint nSamples);
+	// Allocate one channel from signed 16 bit PCM with room for the interpolation padding
+	static int16* AllocateChannel(const int16* pPCM, uint nSamples);
+
+private:
+	int16* m_pPCM[2];
 	uint32 m_nSamples;
 	uint32 m_LoopStart;
 	uint32 m_LoopEnd;
