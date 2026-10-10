@@ -8,9 +8,10 @@ aamp stands for An Accurate Module Player and aims to be just that.
 
 - Plays MOD, S3M, IT and XM modules
 - Plays WAV, MP3 and FLAC audio files
+- Supports playing directly from ZIP archives
 - Built-in brickwall limiter at -0.3 dBFS preventing clipping
-- Supports an optional auto volume system where volume is reduced when limiter is pushed
-- GUI with playlist, search, starred songs and a live pattern view
+- Optional auto volume system where volume is reduced when limiter is pushed hard
+- GUI with playlist, search, starred songs and a pattern view
 - Different visualization modes using channel RMS or a spectrum analyzer with optional peak indicators
 - Command-line version for playback and rendering
 - Render songs to WAV files with optional loudness normalization
@@ -40,7 +41,7 @@ Output goes to `.bam/<config>/<target>/exe/`
 
 ```
 # Play all modules in a directory and its subdirectories
-aamp-cli -r <directory>/*
+aamp-cli "<directory>/**"
 
 # Render to WAV files normalized to -16 LUFS
 aamp-cli --render-wav=<dir> --render-normalize=-16 <files>
