@@ -1,19 +1,35 @@
 // ----------------------------------------------------------------
 // File: mod_load_s3m.cpp
 //
+// ST3 Sound Blaster and Gravis Ultrasound driver behavior and how this replayer works:
+// - Pan positions as GUS (SB Pro plays each channel hard left or right with the sides swapped)
+// - SAx stereo control as SB (GUS driver ignores it)
+// - AdLib supported as SB (GUS is missing the OPL2 chip)
+// - An Oxx offset at or past the loop end of a looped sample wraps into the loop as GUS (SB does not play the note)
+// - An instrument without a note keeps the playing sample as GUS (SB swaps to the new sample at the playing position)
+// - A Qxy retrigger restarts the sample as GUS (SB keeps the distance to the sample end so a sample that ran out stays silent)
+// - An instrument without a note after the zero volume optimization stays silent as SB (GUS plays the sample from its loop)
+// - Stereo samples (sample flag bit 1), which ST3 doesn't support, play in stereo as in XM and IT
+//
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
 #include <framework/base/container/array.h>
+#include <framework/base/container/arrayview.h>
 #include <framework/base/io/stream.h>
+#include <framework/base/io/memorystream.h>
 #include <framework/audio/mod/replayer/mod.h>
 #include <framework/audio/mod/replayer/mod_util.h>
+#include <framework/audio/mod/replayer/it/mod_channel_it.h>
 
 // S3M constants
 enum
 {
 	S3M_ID_SCRM							= 0x4D524353,
 	S3M_ID_SCRS							= 0x53524353,
+
+	S3M_MAX_INSTRUMENTS					= 255,		// ST3 has 99 instruments and a pattern stores the instrument in a byte
+	S3M_MAX_PATTERNS					= 256,		// ST3 has 100 patterns and an order stores the pattern in a byte
 
 	S3M_FLAG_ST2_VIBRATO				= F_BIT(0),
 	S3M_FLAG_ST2_TEMPO					= F_BIT(1),
@@ -41,7 +57,39 @@ enum
 	S3M_SAMPLE_FLAG_16BIT				= 4,
 
 	S3M_MASTERVOLUME_STEREO				= F_BIT(7),
+
+	S3M_CREATEDWITH_ST300				= 0x1300,
+	S3M_CREATEDWITH_ST320				= 0x1320,
 };
+
+// Trackers that can save S3M files
+enum class S3M_Tracker
+{
+	UNKNOWN,
+	SCREAM_TRACKER,		// 1xxxh
+	IMAGO_ORPHEUS,		// 2xxxh
+	IMPULSE_TRACKER,	// 3xxxh
+	SCHISM_TRACKER,		// 4xxxh except 4100h
+	OPENMPT,			// 5xxxh
+	BEROTRACKER,		// 4100h and 6xxxh
+	CREAMTRACKER,		// 7xxxh
+	MODPLUG_TRACKER,	// 1320h with fingerprint
+	COUNT
+};
+
+static const char* g_aTrackerNames[] = {
+	"Unknown",
+	"Scream Tracker",
+	"Imago Orpheus",
+	"Impulse Tracker",
+	"Schism Tracker",
+	"OpenMPT",
+	"BeRoTracker",
+	"CreamTracker",
+	"ModPlug Tracker"
+};
+
+F_ASSERT_STATIC(F_ARRAY_LENGTH(g_aTrackerNames) == int(S3M_Tracker::COUNT));
 
 // ----------------------------------------------------------------
 // Struct:		S3M_Header
@@ -66,6 +114,8 @@ struct S3M_Header
 	uint8 m_MasterVolume;
 	uint8 m_UltraClickRemoval;
 	uint8 m_DefaultPanSetting;
+	uint8 m_aUnused2[8];
+	uint16 m_Special;
 };
 
 // ----------------------------------------------------------------
@@ -91,10 +141,82 @@ struct S3M_Sample
 };
 
 // ----------------------------------------------------------------
+// Struct:		S3M_AdlibInstrument
+// Description:	N/A
+// ----------------------------------------------------------------
+struct S3M_AdlibInstrument
+{
+	char m_aFilename[12];
+	uint8 m_aUnused[3];
+	uint8 m_aRegisters[12];
+	uint8 m_Volume;
+	uint8 m_Disk;
+	uint8 m_aUnused2[2];
+	uint32 m_C4Freq;
+	uint8 m_aUnused3[12];
+	char m_aName[28];
+};
+
+// ----------------------------------------------------------------
+// Struct:		S3M_ConvertITParams
+// Description:	N/A
+// ----------------------------------------------------------------
+struct S3M_ConvertITParams
+{
+	uint8 m_GlobalVolume;
+	uint8 m_InitialTempo;
+	uint8 m_MasterVolume;
+	uint8 m_aChannelSettings[32];
+	uint8 m_aPanSettings[32];
+};
+
+// ----------------------------------------------------------------
+// Function:	S3M_IsModPlugTracker
+// Description:	Checks fingerprint of a module that ModPlug Tracker saved as ST3.20
+// ----------------------------------------------------------------
+static bool S3M_IsModPlugTracker(const S3M_Header& Header, const FArrayView<uint16>& InstrumentPointers, const FArrayView<uint16>& PatternPointers)
+{
+	if (Header.m_CreatedWith != S3M_CREATEDWITH_ST320 || Header.m_Special != 0 || Header.m_UltraClickRemoval != 0 || Header.m_DefaultPanSetting != 252)
+		return false;
+
+	// Only the Amiga limits and ST3.00 volume slides flags and an order count that is a multiple of 16
+	if ((Header.m_Flags & ~(S3M_FLAG_AMIGA_LIMITS | S3M_FLAG_ST300_VOLUMESLIDES)) != 0 || (Header.m_nOrders & 15) != 0)
+		return false;
+
+	// Patterns are stored after samples
+	return InstrumentPointers.GetNum() > 0 && PatternPointers.GetNum() > 0 && PatternPointers[0] > InstrumentPointers[0];
+}
+
+// ----------------------------------------------------------------
+// Function:	S3M_IdentifyTracker
+// Description:	N/A
+// ----------------------------------------------------------------
+static S3M_Tracker S3M_IdentifyTracker(const S3M_Header& Header, const FArrayView<uint16>& InstrumentPointers, const FArrayView<uint16>& PatternPointers)
+{
+	if (S3M_IsModPlugTracker(Header, InstrumentPointers, PatternPointers))
+		return S3M_Tracker::MODPLUG_TRACKER;
+
+	if (Header.m_CreatedWith == 0x4100)
+		return S3M_Tracker::BEROTRACKER;
+
+	switch (Header.m_CreatedWith >> 12)
+	{
+		case 1: return S3M_Tracker::SCREAM_TRACKER;
+		case 2: return S3M_Tracker::IMAGO_ORPHEUS;
+		case 3: return S3M_Tracker::IMPULSE_TRACKER;
+		case 4: return S3M_Tracker::SCHISM_TRACKER;
+		case 5: return S3M_Tracker::OPENMPT;
+		case 6: return S3M_Tracker::BEROTRACKER;
+		case 7: return S3M_Tracker::CREAMTRACKER;
+		default: return S3M_Tracker::UNKNOWN;
+	}
+}
+
+// ----------------------------------------------------------------
 // Function:	S3M_LoadInstrument
 // Description:	N/A
 // ----------------------------------------------------------------
-static bool S3M_LoadInstrument(FReader& rStream, FModuleInstrument& rInstrument, FArray<FUniquePtr<FModuleSample>>& rSamples, FModuleInfo* pInfo)
+static bool S3M_LoadInstrument(FReader& rStream, FModuleInstrument& rInstrument, FArray<FUniquePtr<FModuleSample>>& rSamples, FModuleInfo* pInfo, const bool bImpulseTracker)
 {
 	// Read sample type
 	uint8 Type;
@@ -149,58 +271,107 @@ static bool S3M_LoadInstrument(FReader& rStream, FModuleInstrument& rInstrument,
 		FModuleSample& rSample = rInstrument.GetSample(0);
 
 		// Initialize sample
-		rSample.m_bValid		= true;
-		rSample.m_FineTune		= S3MSample.m_C4Freq & 0xFFFF;
-		rSample.m_Volume		= S3MSample.m_Volume;
-		rSample.m_Panning		= 128;
-		rSample.m_LoopStart		= S3MSample.m_LoopStart;
-		rSample.m_LoopEnd		= S3MSample.m_LoopEnd;
-		rSample.m_nSamples		= S3MSample.m_Length;
-		rSample.m_RelativeNote	= 0;
+		rSample.m_bValid = true;
+		rSample.m_FineTune = FMin(int32(S3MSample.m_C4Freq), 65535) & 0xFFFF;
+		rSample.m_Volume = uint8(FClamp(int8(S3MSample.m_Volume), int8(0), int8(64)));
+		rSample.m_Panning = 128;
+		rSample.m_LoopStart = int32(FMin(S3MSample.m_LoopStart, S3MSample.m_Length));
+		rSample.m_LoopEnd = int32(FMin(FMax(S3MSample.m_LoopEnd, S3MSample.m_LoopStart + 1), S3MSample.m_Length));
+		rSample.m_nSamples = S3MSample.m_Length;
+		rSample.m_RelativeNote = 0;
 
-		if (S3MSample.m_Flags & S3M_SAMPLE_FLAG_LOOP)
+		// ST3 turns off a loop that ends at its start
+		if ((S3MSample.m_Flags & S3M_SAMPLE_FLAG_LOOP) && S3MSample.m_LoopEnd != S3MSample.m_LoopStart)
 			rSample.m_LoopMode = FModuleWaveform::LOOP_FORWARD;
 		else
 			rSample.m_LoopMode = FModuleWaveform::LOOP_NONE;
 
+		// Non-standard S3M: a stereo sample stores the left channel and then the right one. IT2 only loads the left one
+		const bool bStereo = (S3MSample.m_Flags & S3M_SAMPLE_FLAG_STEREO) != 0 && !bImpulseTracker;
+		const bool b16Bit = (S3MSample.m_Flags & S3M_SAMPLE_FLAG_16BIT) != 0;
+		const int nValues = rSample.m_nSamples * (bStereo ? 2 : 1);
+
+		// ST3 keeps the length of a sample that the end of the file cuts off. The missing data is silent
+		const fint Offset = (fint(S3MSample.m_MemSegHigh) << 16 | fint(S3MSample.m_MemSegLow)) << 4;
+		const int nRead = int(FClamp((rStream.GetSize() - Offset) / (b16Bit ? 2 : 1), fint(0), fint(nValues)));
+		if (nRead < nValues)
+			FLog::Warning("S3M: Sample data is truncated");
+
 		// Read sample data
-		F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::BEGIN, (fint(S3MSample.m_MemSegHigh) << 16 | fint(S3MSample.m_MemSegLow)) << 4));
+		if (nRead > 0)
+			F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::BEGIN, Offset));
 
-		if (S3MSample.m_Flags & S3M_SAMPLE_FLAG_STEREO)
-		{
-			FLog::Error("S3M: Stereo samples not implemented");
-			return false;
-		}
-
-		if (S3MSample.m_Flags & S3M_SAMPLE_FLAG_16BIT)
+		if (b16Bit)
 		{
 			FArray<int16> SampleData;
-			SampleData.SetNum(rSample.m_nSamples);
+			SampleData.SetNum(nValues);
+			SampleData.SetMemoryZero();
 
-			F_MOD_HANDLE_IO(rStream.ReadArrayLE(SampleData.GetPtr(), rSample.m_nSamples));
+			F_MOD_HANDLE_IO(rStream.ReadArrayLE(SampleData.GetPtr(), nRead));
 
-			for (auto& rData : SampleData)
-				rData = (uint16)rData - 0x8000;
+			for (int i = 0; i < nRead; i++)
+				SampleData[i] = (uint16)SampleData[i] - 0x8000;
 
 			// Allocate waveform
-			rSample.m_Waveform.Allocate(SampleData.GetPtr(), rSample.m_nSamples);
+			if (bStereo)
+				rSample.m_Waveform.AllocateStereo(SampleData.GetPtr(), SampleData.GetPtr() + rSample.m_nSamples, rSample.m_nSamples);
+			else
+				rSample.m_Waveform.Allocate(SampleData.GetPtr(), rSample.m_nSamples);
 		}
 		else
 		{
 			FArray<int8> SampleData;
-			SampleData.SetNum(rSample.m_nSamples);
+			SampleData.SetNum(nValues);
+			SampleData.SetMemoryZero();
 
-			F_MOD_HANDLE_IO(rStream.ReadArrayNE(SampleData.GetPtr(), rSample.m_nSamples));
+			F_MOD_HANDLE_IO(rStream.ReadArrayNE(SampleData.GetPtr(), nRead));
 
-			for (auto& rData : SampleData)
-				rData = (uint8)rData - 0x80;
+			for (int i = 0; i < nRead; i++)
+				SampleData[i] = (uint8)SampleData[i] - 0x80;
 
 			// Allocate waveform
-			rSample.m_Waveform.Allocate(SampleData.GetPtr(), rSample.m_nSamples);
+			if (bStereo)
+				rSample.m_Waveform.AllocateStereo(SampleData.GetPtr(), SampleData.GetPtr() + rSample.m_nSamples, rSample.m_nSamples);
+			else
+				rSample.m_Waveform.Allocate(SampleData.GetPtr(), rSample.m_nSamples);
 		}
 	}
-	else
+	else if (Type >= S3M_SAMPLE_TYPE_ADLIB_MELODY)
+	{
+		// Read AdLib instrument
+		S3M_AdlibInstrument S3MAdlib;
+		F_MOD_HANDLE_IO(
+			rStream.ReadNE(S3MAdlib.m_aFilename) &&
+			rStream.ReadNE(S3MAdlib.m_aUnused) &&
+			rStream.ReadNE(S3MAdlib.m_aRegisters) &&
+			rStream.ReadLE(S3MAdlib.m_Volume) &&
+			rStream.ReadLE(S3MAdlib.m_Disk) &&
+			rStream.ReadNE(S3MAdlib.m_aUnused2) &&
+			rStream.ReadLE(S3MAdlib.m_C4Freq) &&
+			rStream.ReadNE(S3MAdlib.m_aUnused3) &&
+			rStream.ReadNE(S3MAdlib.m_aName)
+		);
+
+		// Add instrument info
+		if (pInfo)
+		{
+			FString Name(S3MAdlib.m_aName, sizeof(S3MAdlib.m_aName));
+			Name.TrimTrailing();
+			pInfo->m_InstrumentNames.PushBack(Name);
+		}
+
+		// An AdLib instrument has no samples and is only played by AdLib channels
 		rInstrument.m_bValid = false;
+		rInstrument.m_bAdlib = true;
+		rInstrument.m_Adlib.m_Volume = S3MAdlib.m_Volume;
+		rInstrument.m_Adlib.m_C4Frequency = uint16(S3MAdlib.m_C4Freq);
+		rInstrument.m_Adlib.m_bMelody = Type == S3M_SAMPLE_TYPE_ADLIB_MELODY;
+		FMemory::Copy(rInstrument.m_Adlib.m_aRegisters, S3MAdlib.m_aRegisters, sizeof(rInstrument.m_Adlib.m_aRegisters));
+	}
+	else
+	{
+		rInstrument.m_bValid = false;
+	}
 
 	return true;
 }
@@ -209,14 +380,22 @@ static bool S3M_LoadInstrument(FReader& rStream, FModuleInstrument& rInstrument,
 // Function:	S3M_LoadPattern
 // Description:	N/A
 // ----------------------------------------------------------------
-static bool S3M_LoadPattern(FReader& rStream, FModulePattern& rPattern, int aChannelMap[32], int nChannels)
+static bool S3M_LoadPattern(FReader& rStream, FModulePattern& rPattern, int aChannelMap[32], int nChannels, const bool bImpulseTracker)
 {
-	uint8 PackedData;
+	// The length includes itself. ST3 reads the bytes past it as mostly zero while IT2 reads the full length
+	uint16 ByteLength;
+	F_MOD_HANDLE_IO(rStream.ReadLE(ByteLength));
+
+	FMemoryWriter PatternWriter;
+	rStream.ReadTo(PatternWriter, bImpulseTracker ? ByteLength : FMax(ByteLength - 2, 0));
+
+	FMemoryReader PatternReader(PatternWriter);
 	FArray<FModuleNote> Notes;
 
 	for (int Row = 0; Row < 64;)
 	{
-		F_MOD_HANDLE_IO(rStream.ReadNE(PackedData));
+		uint8 PackedData = 0;
+		PatternReader.ReadNE(PackedData);
 
 		if (PackedData)
 		{
@@ -231,13 +410,17 @@ static bool S3M_LoadPattern(FReader& rStream, FModulePattern& rPattern, int aCha
 				// Has note
 				if (PackedData & S3M_PACKED_PATTERN_NOTE)
 				{
-					uint8 Byte;
-					F_MOD_HANDLE_IO(rStream.ReadLE(Byte));
+					uint8 Byte = 0;
+					PatternReader.ReadLE(Byte);
 
 					if (Byte == 255)
+					{
 						Note.m_NoteNumber = -1;
+					}
 					else if (Byte == 254)
+					{
 						Note.m_NoteNumber = F_MOD_NOTE_KEY_OFF;
+					}
 					else
 					{
 						// Compute note number
@@ -249,24 +432,27 @@ static bool S3M_LoadPattern(FReader& rStream, FModulePattern& rPattern, int aCha
 							Note.m_NoteNumber = int8(NoteNumber);
 					}
 
-					uint8 iInstrument;
-					F_MOD_HANDLE_IO(rStream.ReadLE(iInstrument));
+					uint8 iInstrument = 0;
+					PatternReader.ReadLE(iInstrument);
 					Note.m_iInstrument = iInstrument - 1;
 				}
 
 				// Has volume
 				if (PackedData & S3M_PACKED_PATTERN_VOLUME)
 				{
-					uint8 Volume;
-					F_MOD_HANDLE_IO(rStream.ReadLE(Volume));
-					Note.m_VolumeColumn = FMin(Volume, uint8(64)) + 1; // 0 = no volume change, that's why +1 is needed
+					uint8 Volume = 0;
+					PatternReader.ReadLE(Volume);
+
+					// ST3 reads a volume of 255 as no volume
+					if (Volume != 255)
+						Note.m_VolumeColumn = FMin(Volume, uint8(64)) + 1; // 0 = no volume change, that's why +1 is needed
 				}
 
 				// Has command
 				if (PackedData & S3M_PACKED_PATTERN_COMMAND)
 				{
-					F_MOD_HANDLE_IO(rStream.ReadLE(Note.m_Effect));
-					F_MOD_HANDLE_IO(rStream.ReadLE(Note.m_EffectParam));
+					PatternReader.ReadLE(Note.m_Effect);
+					PatternReader.ReadLE(Note.m_EffectParam);
 				}
 
 				// Only add non-empty nodes
@@ -277,15 +463,17 @@ static bool S3M_LoadPattern(FReader& rStream, FModulePattern& rPattern, int aCha
 			{
 				// Huh
 				if (PackedData & S3M_PACKED_PATTERN_NOTE)
-					F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::CURRENT, 2));
+					PatternReader.Seek(FSeekOrigin::CURRENT, 2);
 				if (PackedData & S3M_PACKED_PATTERN_VOLUME)
-					F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::CURRENT, 1));
+					PatternReader.Seek(FSeekOrigin::CURRENT, 1);
 				if (PackedData & S3M_PACKED_PATTERN_COMMAND)
-					F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::CURRENT, 2));
+					PatternReader.Seek(FSeekOrigin::CURRENT, 2);
 			}
 		}
 		else
+		{
 			Row++;
+		}
 	}
 
 	rPattern.Construct(Notes, 64);
@@ -294,10 +482,95 @@ static bool S3M_LoadPattern(FReader& rStream, FModulePattern& rPattern, int aCha
 }
 
 // ----------------------------------------------------------------
+// Function:	S3M_BuildChannelMap
+// Description:	Maps S3M channel index to internal channel index and returns the number of channels
+// ----------------------------------------------------------------
+static int S3M_BuildChannelMap(const uint8 aChannelSettings[32], const bool bConvertToIT, int aChannelMap[32], sint8 aAdlibChannel[F_MOD_MAX_CHANNELS])
+{
+	// AdLib drum channels (25 - 31) are dropped as no known module has a drum instrument
+	int nChannels = 0;
+
+	for (int i = 0; i < 32; i++)
+	{
+		const uint8 Setting = aChannelSettings[i];
+		aChannelMap[i] = -1;
+
+		if (bConvertToIT)
+		{
+			// IT2 plays every channel as a sample channel and mutes the disabled ones
+			aChannelMap[i] = nChannels++;
+		}
+		else if (Setting < 16)
+		{
+			aChannelMap[i] = nChannels++;
+		}
+		else if (Setting < 25)
+		{
+			// AdLib melody channels 1 - 9
+			aAdlibChannel[nChannels] = sint8(Setting - 16);
+			aChannelMap[i] = nChannels++;
+		}
+	}
+
+	return nChannels;
+}
+
+// ----------------------------------------------------------------
+// Function:	S3M_SetInitialPanning
+// Description:	N/A
+// ----------------------------------------------------------------
+static void S3M_SetInitialPanning(const uint8 aChannelSettings[32], const uint8 aPanSettings[32], const int aChannelMap[32], uint8 aInitialPanning[F_MOD_MAX_CHANNELS])
+{
+	for (int i = 0; i < 32; i++)
+	{
+		const int iChannel = aChannelMap[i];
+		if (iChannel != -1)
+		{
+			if (aPanSettings[i] & F_BIT(5))
+			{
+				// Use provided panning
+				aInitialPanning[iChannel] = uint8((aPanSettings[i] & 0xF) * 256 / 16 + 8);
+			}
+			else
+			{
+				// Set default stereo panning
+				const int DefaultPanning = aChannelSettings[i] < 8 ? 0x3 : 0xC;
+				aInitialPanning[iChannel] = uint8(DefaultPanning * 256 / 16 + 8);
+			}
+		}
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	S3M_GetAdlibGain
+// Description:	Returns the gain of the AdLib channels for the header master volume
+// ----------------------------------------------------------------
+static float32 S3M_GetAdlibGain(const uint8 HeaderMasterVolume)
+{
+	// ST3 scales the samples by the master volume but not the AdLib channels, while aamp plays the samples at the same level
+	// The gain keeps the balance of DOS ST3 on the SB, where a sample on one side of a stereo song plays at twice the level of a centred one in aamp
+	const bool bStereo = (HeaderMasterVolume & S3M_MASTERVOLUME_STEREO) != 0;
+	int MasterVolume = HeaderMasterVolume & 127;
+
+	if (bStereo)
+	{
+		MasterVolume = MasterVolume * 11 / 8 - 2;
+		if (MasterVolume < 0)
+			MasterVolume = 127;
+	}
+	else if (MasterVolume == 0)
+	{
+		MasterVolume = 0x30;
+	}
+
+	return (bStereo ? 188.0f : 94.0f) / float32(FClamp(MasterVolume, 16, 127));
+}
+
+// ----------------------------------------------------------------
 // Function:	LoadS3M
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FModuleSong::LoadS3M(FReader& rStream, const FModulePreferences&, FModuleInfo* pModuleInfo)
+bool FModuleSong::LoadS3M(FReader& rStream, const FModulePreferences& Preferences, FModuleInfo* pModuleInfo)
 {
 	// Read header
 	S3M_Header Header;
@@ -318,7 +591,9 @@ bool FModuleSong::LoadS3M(FReader& rStream, const FModulePreferences&, FModuleIn
 		rStream.ReadLE(Header.m_InitialTempo) &&
 		rStream.ReadLE(Header.m_MasterVolume) &&
 		rStream.ReadLE(Header.m_UltraClickRemoval) &&
-		rStream.ReadLE(Header.m_DefaultPanSetting)
+		rStream.ReadLE(Header.m_DefaultPanSetting) &&
+		rStream.ReadNE(Header.m_aUnused2) &&
+		rStream.ReadLE(Header.m_Special)
 	);
 
 	// Check 0x1A, but don't fail on it
@@ -340,29 +615,23 @@ bool FModuleSong::LoadS3M(FReader& rStream, const FModulePreferences&, FModuleIn
 	}
 
 	// Check limits
-	if (Header.m_nOrders > F_MOD_MAX_ORDERS)
+	if (Header.m_nInstruments > S3M_MAX_INSTRUMENTS)
 	{
-		FLog::Error("S3M: %i orders, max is %i", Header.m_nOrders, F_MOD_MAX_ORDERS);
+		FLog::Error("S3M: %i instruments, max is %i", Header.m_nInstruments, S3M_MAX_INSTRUMENTS);
 		return false;
 	}
-	if (Header.m_nPatterns > F_MOD_MAX_PATTERNS)
+	if (Header.m_nPatterns > S3M_MAX_PATTERNS)
 	{
-		FLog::Error("S3M: %i patterns, max is %i", Header.m_nPatterns, F_MOD_MAX_PATTERNS);
+		FLog::Error("S3M: %i patterns, max is %i", Header.m_nPatterns, S3M_MAX_PATTERNS);
 		return false;
 	}
 
 	// Check flags
 	m_FormatFlags = Header.m_Flags;
 
-	if (Header.m_CreatedWith == 0x1300)
+	if (Header.m_CreatedWith == S3M_CREATEDWITH_ST300)
 		m_FormatFlags |= S3M_FLAG_ST300_VOLUMESLIDES;
 
-	if (Header.m_Flags & S3M_FLAG_ST2_VIBRATO)
-		FLog::Warning("S3M: \"st2vibrato\" not implemented");
-	if (Header.m_Flags & S3M_FLAG_ST2_TEMPO)
-		FLog::Warning("S3M: \"st2tempo\" not implemented");
-	if (Header.m_Flags & S3M_FLAG_AMIGA_SLIDES)
-		FLog::Warning("S3M: \"amigaslides\" not implemented");
 	if (Header.m_Flags & S3M_FLAG_SB_FILTER)
 		FLog::Warning("S3M: \"enable filter/sfx with sb\" not implemented");
 
@@ -371,96 +640,58 @@ bool FModuleSong::LoadS3M(FReader& rStream, const FModulePreferences&, FModuleIn
 	F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::BEGIN, 0x40));
 	F_MOD_HANDLE_IO(rStream.ReadNE(aChannelSettings));
 
-	// Map S3M channel index to internal channel index
-	int nChannels = 0;
-	int aChannelMap[32];
-	bool bLogAdlibWarning = true;
+	// Read pattern orders. ST3 and IT2 play a module with more than 256 orders, where IT2 drops the rest
+	const uint16 nOrders = FMin(Header.m_nOrders, uint16(F_MOD_MAX_ORDERS));
+	F_MOD_HANDLE_IO(rStream.Read(m_aOrders, nOrders));
+	FMemory::Fill(m_aOrders + nOrders, size_t(F_MOD_MAX_ORDERS - nOrders), 0xFF);
+	m_nOrders = nOrders;
 
-	for (int i = 0; i < 32; i++)
+	for (int i = nOrders; i < Header.m_nOrders; i++)
 	{
-		if (bLogAdlibWarning && aChannelSettings[i] >= 16 && aChannelSettings[i] <= 31)
-		{
-			FLog::Warning("S3M: Adlib instruments not implemented");
-			bLogAdlibWarning = false;
-		}
-
-		if (aChannelSettings[i] < 16)
-			aChannelMap[i] = nChannels++;
-		else
-			aChannelMap[i] = -1;
+		uint8 Order;
+		F_MOD_HANDLE_IO(rStream.ReadLE(Order));
+		if (Order < 254)
+			FLog::Warning("S3M: Order %i is past the order limit", i);
 	}
 
+	// Read parapointers
+	FArrayInplace<uint16, S3M_MAX_INSTRUMENTS> InstrumentPointers;
+	FArrayInplace<uint16, S3M_MAX_PATTERNS> PatternPointers;
+
+	InstrumentPointers.SetNum(Header.m_nInstruments);
+	for (int i = 0; i < Header.m_nInstruments; i++)
+		F_MOD_HANDLE_IO(rStream.ReadLE(InstrumentPointers[i]));
+
+	PatternPointers.SetNum(Header.m_nPatterns);
+	for (int i = 0; i < Header.m_nPatterns; i++)
+		F_MOD_HANDLE_IO(rStream.ReadLE(PatternPointers[i]));
+
+	// Identify tracker that saved the module
+	const S3M_Tracker Tracker = S3M_IdentifyTracker(Header, InstrumentPointers, PatternPointers);
+	const bool bConvertToIT = Preferences.m_bConvertS3MToIT && Tracker == S3M_Tracker::IMPULSE_TRACKER;
+
+	// Map S3M channel index to internal channel index
+	int aChannelMap[32];
+	const int nChannels = S3M_BuildChannelMap(aChannelSettings, bConvertToIT, aChannelMap, m_aAdlibChannel);
 	if (nChannels == 0 || nChannels > F_MOD_MAX_CHANNELS)
 	{
 		FLog::Error("S3M: %i channels, max is %i", nChannels, F_MOD_MAX_CHANNELS);
 		return false;
 	}
 
-	// Read pattern orders
+	// Read default pan positions only if header pan setting is 252
+	uint8 aPanSettings[32] = { };
+	if (Header.m_DefaultPanSetting == 252)
 	{
-		uint8 aOrders[F_MOD_MAX_ORDERS];
-		F_MOD_HANDLE_IO(rStream.Read(aOrders, Header.m_nOrders));
-
-		m_nOrders = 0;
-
-		for (int i = 0; i < Header.m_nOrders; i++)
-		{
-			if (aOrders[i] < 254 && aOrders[i] < Header.m_nPatterns)
-				m_nOrders++;
-		}
-
-		for (int i = 0, j = 0; i < Header.m_nOrders; i++)
-		{
-			if (aOrders[i] < 254 && aOrders[i] < Header.m_nPatterns)
-				m_aOrders[j++] = aOrders[i];
-		}
+		F_MOD_HANDLE_IO(rStream.ReadNE(aPanSettings));
 	}
-
-	// Read parapointers
-	FFixedArray<uint16> InstrumentPointers(Header.m_nInstruments);
-	FFixedArray<uint16> PatternPointers(Header.m_nPatterns);
-
-	for (int i = 0; i < Header.m_nInstruments; i++)
-		F_MOD_HANDLE_IO(rStream.ReadLE(InstrumentPointers[i]));
-
-	for (int i = 0; i < Header.m_nPatterns; i++)
-		F_MOD_HANDLE_IO(rStream.ReadLE(PatternPointers[i]));
 
 	// Set initial panning
-	{
-		// Read default pan positions only if header pan setting is 252
-		uint8 aPanSettings[32] = { };
-		if (Header.m_DefaultPanSetting == 252)
-		{
-			F_MOD_HANDLE_IO(rStream.ReadNE(aPanSettings));
-		}
+	S3M_SetInitialPanning(aChannelSettings, aPanSettings, aChannelMap, m_aInitialPanning);
 
-		for (int i = 0; i < 32; i++)
-		{
-			const int iChannel = aChannelMap[i];
-			if (iChannel != -1)
-			{
-				// Default to center
-				m_aInitialPanning[iChannel] = 128;
-
-				// Only set panning if stereo is enabled
-				if (Header.m_MasterVolume & S3M_MASTERVOLUME_STEREO)
-				{
-					if (aPanSettings[i] & F_BIT(5))
-					{
-						// Use provided panning
-						m_aInitialPanning[iChannel] = uint8((aPanSettings[i] & 0xF) * 256 / 16 + 8);
-					}
-					else
-					{
-						// Set default stereo panning
-						const int DefaultPanning = aChannelSettings[i] < 8 ? 0x3 : 0xC;
-						m_aInitialPanning[iChannel] = uint8(DefaultPanning * 256 / 16 + 8);
-					}
-				}
-			}
-		}
-	}
+	// A mono song plays every channel at the centre, including the pans of S8x
+	if (!(Header.m_MasterVolume & S3M_MASTERVOLUME_STEREO))
+		m_PanningSeparation = 0;
 
 	// Load instruments
 	{
@@ -470,32 +701,65 @@ bool FModuleSong::LoadS3M(FReader& rStream, const FModulePreferences&, FModuleIn
 		{
 			F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::BEGIN, InstrumentPointers[i] * 16));
 
-			if (!S3M_LoadInstrument(rStream, m_Instruments[i], m_Samples, pModuleInfo))
+			if (!S3M_LoadInstrument(rStream, m_Instruments[i], m_Samples, pModuleInfo, bConvertToIT))
 				return false;
 		}
 	}
 
 	// Load patterns
 	{
-		AllocatePatterns(Header.m_nPatterns);
-
-		for (int i = 0; i < Header.m_nPatterns; i++)
+		// A pattern that is not in the file plays as 64 empty rows
+		int nPatterns = Header.m_nPatterns;
+		for (int i = 0; i < m_nOrders; i++)
 		{
-			F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::BEGIN, PatternPointers[i] * 16 + 2));
+			if (m_aOrders[i] < 254)
+				nPatterns = FMax(nPatterns, m_aOrders[i] + 1);
+		}
 
-			if (!S3M_LoadPattern(rStream, m_Patterns[i], aChannelMap, nChannels))
-				return false;
+		AllocatePatterns(nPatterns);
+
+		for (int i = 0; i < nPatterns; i++)
+		{
+			// ST3 loads a module with a pattern past the end of the file
+			const bool bPastEnd = i < Header.m_nPatterns && PatternPointers[i] * 16 >= rStream.GetSize();
+			if (bPastEnd)
+				FLog::Warning("S3M: Pattern %i is past the end of the file", i);
+
+			if (i < Header.m_nPatterns && PatternPointers[i] != 0 && !bPastEnd)
+			{
+				F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::BEGIN, PatternPointers[i] * 16));
+
+				if (!S3M_LoadPattern(rStream, m_Patterns[i], aChannelMap, nChannels, bConvertToIT))
+					return false;
+			}
+			else
+			{
+				m_Patterns[i].ConstructEmpty(64);
+			}
 		}
 	}
 
 	// Initialize
 	m_bLoaded = true;
 	m_Tracker = FModuleSong::TRACKER_ST3;
+	m_AdlibGain = S3M_GetAdlibGain(Header.m_MasterVolume);
 	m_nChannels = uint8(nChannels);
 	m_InitialTempo = Header.m_InitialTempo > 0x20 ? Header.m_InitialTempo : 0x7D;
 	m_InitialSpeed = FMax(Header.m_InitialSpeed, uint8(1));
 	m_InitialGlobalVolume = Header.m_GlobalVolume;
 	m_iRestartPosition = 0;
+
+	// Convert S3M to IT if applicable
+	if (bConvertToIT)
+	{
+		S3M_ConvertITParams Params;
+		Params.m_GlobalVolume = Header.m_GlobalVolume;
+		Params.m_InitialTempo = Header.m_InitialTempo;
+		Params.m_MasterVolume = Header.m_MasterVolume;
+		FMemory::Copy(Params.m_aChannelSettings, aChannelSettings);
+		FMemory::Copy(Params.m_aPanSettings, aPanSettings);
+		ConvertS3MToIT(Params);
+	}
 
 	// Module info
 	if (pModuleInfo)
@@ -506,20 +770,148 @@ bool FModuleSong::LoadS3M(FReader& rStream, const FModulePreferences&, FModuleIn
 		pModuleInfo->m_Name.Replace('\0', ' ');
 		pModuleInfo->m_Name.Trim();
 
-		switch (Header.m_CreatedWith >> 12)
-		{
-		case 1: pModuleInfo->m_TrackerName = "Scream Tracker"; break;
-		case 2: pModuleInfo->m_TrackerName = "Imago Orpheus"; break;
-		case 3: pModuleInfo->m_TrackerName = "Impulse Tracker"; break;
-		case 4: pModuleInfo->m_TrackerName = Header.m_CreatedWith == 0x4100 ? "BeRoTracker" : "Schism Tracker"; break;
-		case 5: pModuleInfo->m_TrackerName = "OpenMPT"; break;
-		case 6: pModuleInfo->m_TrackerName = "BeRoTracker"; break;
-		case 7: pModuleInfo->m_TrackerName = "CreamTracker"; break;
-		default: pModuleInfo->m_TrackerName = "Unknown"; break;
-		}
-
-		pModuleInfo->m_TrackerName += FStringFormat(" %x.%.2x", (Header.m_CreatedWith & 0xFFF) >> 8, Header.m_CreatedWith & 0xFF);
+		pModuleInfo->m_TrackerName = g_aTrackerNames[int(Tracker)];
+		if (Tracker != S3M_Tracker::MODPLUG_TRACKER)
+			pModuleInfo->m_TrackerName += FStringFormat(" %x.%.2x", (Header.m_CreatedWith & 0xFFF) >> 8, Header.m_CreatedWith & 0xFF);
 	}
 
 	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	ConvertS3MToIT
+// Description:	N/A
+// ----------------------------------------------------------------
+void FModuleSong::ConvertS3MToIT(const S3M_ConvertITParams& Params)
+{
+	m_Tracker = FModuleSong::TRACKER_IT;
+	m_InitialTempo = FMax(Params.m_InitialTempo, uint8(31));
+	m_InitialGlobalVolume = uint8(Params.m_GlobalVolume * 2);
+	m_PanningSeparation = 128;
+
+	m_FormatFlags = FModuleChannel_IT::SONG_FLAG_OLD_EFFECTS;
+	if (Params.m_MasterVolume & S3M_MASTERVOLUME_STEREO)
+		m_FormatFlags |= FModuleChannel_IT::SONG_FLAG_STEREO;
+
+	// IT2 pans a left channel to 0 and a right channel to 64 and centres the rest
+	for (int i = 0; i < 32; i++)
+	{
+		const uint8 Setting = Params.m_aChannelSettings[i];
+		uint8 Panning;
+		if (Setting >= 128)
+			Panning = 32 | 128;
+		else if (Setting < 8)
+			Panning = 0;
+		else if (Setting < 16)
+			Panning = 64;
+		else
+			Panning = 32;
+
+		if (Params.m_aPanSettings[i] & F_BIT(5))
+			Panning = uint8((((Params.m_aPanSettings[i] & 0xF) << 2) + 2) | (Panning & 128));
+
+		m_aInitialPanning[i] = Panning;
+	}
+
+	// IT2 plays the sample with the number of the instrument, which has no data for an AdLib or empty instrument
+	for (int i = 0; i < m_Instruments.GetNum(); i++)
+	{
+		const FModuleInstrument& Instrument = m_Instruments[i];
+		if (Instrument.GetNumSamples() == 0)
+		{
+			FModuleSample* pSample = new FModuleSample;
+			if (Instrument.m_bAdlib)
+			{
+				pSample->m_Volume = FMin(Instrument.m_Adlib.m_Volume, uint8(64));
+				pSample->m_FineTune = Instrument.m_Adlib.m_C4Frequency;
+			}
+
+			m_Samples.InsertAt(i, FUniquePtr<FModuleSample>(pSample));
+		}
+
+		m_Samples[i]->m_Panning = 32;
+	}
+
+	// IT2 keeps the channels up to the last one with data
+	const int nLoadedChannels = m_nChannels;
+	int nChannels = 1;
+	for (const FModulePattern& Pattern : m_Patterns)
+	{
+		for (const FModuleNote& Note : Pattern.GetNotes())
+			nChannels = FMax(nChannels, Note.m_Index % nLoadedChannels + 1);
+	}
+
+	for (FModulePattern& rPattern : m_Patterns)
+	{
+		FArray<FModuleNote> Notes;
+
+		for (FModuleNote Note : rPattern.GetNotes())
+		{
+			Note.m_Index = uint16(Note.m_Index / nLoadedChannels * nChannels + Note.m_Index % nLoadedChannels);
+			Note.m_Mask = FModuleNote::MASK_PRESENT;
+
+			// IT2 plays the notes an octave up and the key off as a note cut
+			if (Note.m_NoteNumber == F_MOD_NOTE_KEY_OFF)
+			{
+				Note.m_NoteNumber = F_MOD_NOTE_CUT;
+				Note.m_Mask |= FModuleNote::MASK_NOTE;
+			}
+			else if (Note.m_NoteNumber != -1)
+			{
+				Note.m_NoteNumber = sint8(Note.m_NoteNumber + 12);
+				Note.m_Mask |= FModuleNote::MASK_NOTE;
+			}
+
+			// IT2 has up to 99 instruments
+			if (Note.m_iInstrument >= 0 && Note.m_iInstrument < 99)
+				Note.m_Mask |= FModuleNote::MASK_INSTRUMENT;
+			else
+				Note.m_iInstrument = -1;
+
+			if (Note.m_VolumeColumn != 0)
+			{
+				Note.m_VolumeColumn--;
+				Note.m_Mask |= FModuleNote::MASK_VOLUME_COLUMN;
+			}
+
+			if (Note.m_Effect != 0 || Note.m_EffectParam != 0)
+			{
+				uint8& rParam = Note.m_EffectParam;
+
+				// IT2 keeps D as it is because its conversion of D tests the command in place of the parameter and never runs
+				switch (Note.m_Effect)
+				{
+					case FModuleChannel_IT::CMD_BREAK_TO_ROW:
+						// IT2 reads the row as decimal and gets the tens wrong
+						rParam = uint8((rParam & 0x0F) + ((rParam & 0xF0) >> 1) + ((rParam & 0xF0) >> 3));
+						break;
+					case FModuleChannel_IT::CMD_SET_PANNING:
+						// IT2 reads XA4 as surround and doubles the other pans
+						if (rParam == 0xA4)
+						{
+							Note.m_Effect = FModuleChannel_IT::CMD_SPECIAL;
+							rParam = 0x91;
+						}
+						else
+						{
+							rParam = rParam < 128 ? uint8(rParam << 1) : 255;
+						}
+						break;
+					case FModuleChannel_IT::CMD_SET_GLOBAL_VOLUME:
+						rParam = rParam < 128 ? uint8(rParam << 1) : 255;
+						break;
+				}
+
+				Note.m_Mask |= FModuleNote::MASK_EFFECT;
+			}
+
+			// IT2 skips a cell without a field
+			if (Note.m_Mask != FModuleNote::MASK_PRESENT)
+				Notes.PushBack(Note);
+		}
+
+		rPattern.Construct(Notes, rPattern.GetNumRows());
+	}
+
+	m_nChannels = uint8(nChannels);
 }

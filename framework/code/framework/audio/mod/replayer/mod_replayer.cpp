@@ -53,7 +53,7 @@ void FModuleState::ResetSong(const FModuleSong* pSong)
 	m_iOrder = 0;
 	m_iPattern = 0;
 
-	m_GlobalVolume = 64;
+	m_GlobalVolume = FMin(pSong->GetInitialGlobalVolume(), 64);
 	m_GlobalMixerChanges = 0;
 
 	m_bResetPattern = true;
@@ -297,7 +297,7 @@ bool FModuleReplayer::RenderFrame(FModuleFrame& rFrame)
 		for (FModuleVirtualChannel* pVirtualChannel : m_VirtualChannels)
 		{
 			pVirtualChannel->FlagMixerChange(m_State.m_GlobalMixerChanges);
-			pVirtualChannel->ApplyMixerChanges(&m_State, rFrame);
+			pVirtualChannel->ApplyMixerChanges(rFrame);
 		}
 
 		// Step next tick

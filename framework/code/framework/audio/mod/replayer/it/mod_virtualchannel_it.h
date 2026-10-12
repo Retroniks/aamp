@@ -69,8 +69,6 @@ public:
 	virtual void ComputeFinalVolume(int& rVolumeL, int& rVolumeR) const override;
 	// Returns the frequency in Hz
 	virtual int ComputeFinalFrequency() const override { return GetPeriod(); }
-	// The global volume is in the final volume
-	virtual int GetGlobalVolume(const FModuleState*) const override { return 64; }
 
 	// Computes the final volume and pan and applies the auto vibrato, UpdateSamples in IT
 	void UpdateSample();

@@ -33,10 +33,12 @@ struct FModuleInfo
 // ----------------------------------------------------------------
 struct FModulePreferences
 {
-	FModulePreferences() : m_bNTSC(false), m_StereoSeparation(50) { }
-
-	bool m_bNTSC;			// MOD only: Use NTSC clock rate as opposed to PAL
-	int m_StereoSeparation; // MOD only: 0 - 100
+	// MOD only: Use NTSC clock rate as opposed to PAL
+	bool m_bNTSC = false;
+	// MOD only: 0 - 100
+	int m_StereoSeparation = 50;
+	// S3M only: Play a module saved by Impulse Tracker with the IT replayer
+	bool m_bConvertS3MToIT = false;
 };
 
 // ----------------------------------------------------------------
@@ -77,6 +79,10 @@ public:
 	int GetInitialPanning(int i) const { return m_aInitialPanning[i]; }
 	// Returns the initial volume for a channel
 	int GetInitialChannelVolume(int i) const { return m_aInitialChannelVolume[i]; }
+	// Returns the OPL2 channel (0 - 8) of an S3M AdLib channel or -1 for a sample channel
+	int GetAdlibChannel(int i) const { return m_aAdlibChannel[i]; }
+	// Returns the gain of the AdLib channels of an S3M song against the sample channels
+	float32 GetAdlibGain() const { return m_AdlibGain; }
 	// Returns the mix volume
 	int GetMixVolume() const { return m_MixVolume; }
 	// Returns the panning separation
@@ -135,6 +141,9 @@ private:
 	// Load .it module
 	bool LoadIT(FReader&, const FModulePreferences&, FModuleInfo * = nullptr);
 
+	// Convert a loaded .s3m module to how Impulse Tracker loads it
+	void ConvertS3MToIT(const struct S3M_ConvertITParams&);
+
 private:
 	// Pattern list
 	FArray<FModulePattern> m_Patterns;
@@ -147,6 +156,8 @@ private:
 
 	// Tracker emulation
 	LTracker m_Tracker;
+	// S3M only: gain of the AdLib channels against the sample channels
+	float32 m_AdlibGain;
 	// Number of pattern orders (song length)
 	uint16 m_nOrders;
 	// Format specific flags
@@ -161,12 +172,14 @@ private:
 	uint8 m_InitialGlobalVolume;
 	// IT only: 0 - 128
 	uint8 m_MixVolume;
-	// IT only: 0 - 128
+	// 0 - 128
 	uint8 m_PanningSeparation;
 	// Panning for all channels, 0 - 255 (0 - 64, 100 for surround and bit 7 set when muted in IT)
 	uint8 m_aInitialPanning[F_MOD_MAX_CHANNELS];
 	// IT only: Volume for all channels, 0 - 64
 	uint8 m_aInitialChannelVolume[F_MOD_MAX_CHANNELS];
+	// S3M only: OPL2 channel for all channels, -1 for a sample channel
+	sint8 m_aAdlibChannel[F_MOD_MAX_CHANNELS];
 	// Pattern orders
 	uint8 m_aOrders[F_MOD_MAX_ORDERS];
 	// Number of channels

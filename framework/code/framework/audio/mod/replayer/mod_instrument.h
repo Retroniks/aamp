@@ -23,6 +23,18 @@ struct FModuleVibrato
 };
 
 // ----------------------------------------------------------------
+// Struct:		FModuleAdlibInstrument
+// Description:	OPL2 registers and parameters of an S3M AdLib instrument
+// ----------------------------------------------------------------
+struct FModuleAdlibInstrument
+{
+	uint8 m_aRegisters[11] = { };			// Modulator and carrier pairs of registers 20h, 40h, 60h, 80h and E0h followed by C0h
+	uint8 m_Volume = 0;						// Volume as stored in the file
+	uint16 m_C4Frequency = 0;				// C4 frequency as stored in the file
+	bool m_bMelody = false;					// Melody instrument, the only type that plays
+};
+
+// ----------------------------------------------------------------
 // Class:		FModuleSample
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -171,6 +183,7 @@ public:
 	LEnvelope m_PanningEnvelope;			// Panning envelope parameters
 	LEnvelope m_PitchEnvelope;				// IT only: Pitch or filter envelope parameters
 	FModuleVibrato m_Vibrato;				// FT2 only: Auto vibrato
+	FModuleAdlibInstrument m_Adlib;			// S3M only: AdLib instrument parameters
 
 	LKeyboardEntry m_aKeyboard[F_MOD_MAX_NOTES];	// Note number to note and sample index mapping table
 	uint16 m_FadeOut;						// Fade-out volume, value depends on mod type
@@ -188,6 +201,7 @@ public:
 	uint8 m_MIDIChannel;					// IT only: 0 for none, 1 - 16, 17 for the host channel and above 128 for no MIDI
 	uint8 m_MIDIProgram;					// IT only: MIDI program
 	bool m_bPanning;						// IT only: The instrument sets the channel panning
+	bool m_bAdlib;							// S3M only: AdLib instrument
 	bool m_bValid;							// If everything was correct this will be true
 
 private:

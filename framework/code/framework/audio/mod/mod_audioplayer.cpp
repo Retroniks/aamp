@@ -57,6 +57,18 @@ bool FModuleAudioPlayer::Play(const FModuleSong* pModule)
 	m_VoiceGroup = m_pSubmix->CreateVoices<FModuleVoice>(nVirtualChannels * 2);
 	m_VoiceGroup->SetVolumeDB(m_VolumeDB + m_SongVolumeDB);
 
+	// Create one voice for all AdLib channels
+	for (int i = 0; i < pModule->GetNumChannels(); i++)
+	{
+		if (pModule->GetAdlibChannel(i) != -1)
+		{
+			m_AdlibVolumeDB = FAudioUtil::ConvertLinear2dB(pModule->GetAdlibGain());
+			m_AdlibVoiceGroup = m_pSubmix->CreateVoices<FModuleAdlibVoice>(1);
+			m_AdlibVoiceGroup->SetVolumeDB(m_VolumeDB + m_AdlibVolumeDB);
+			break;
+		}
+	}
+
 	// Reset states
 	m_Frame.m_State = m_Replayer.GetState();
 	m_CurrentVisFrame.m_State = m_Frame.m_State;
@@ -81,6 +93,7 @@ void FModuleAudioPlayer::Stop()
 	m_ChannelInfos.Clear();
 	m_VirtualChannelInfos.Clear();
 	m_VoiceGroup.Reset();
+	m_AdlibVoiceGroup.Reset();
 	m_Frame = {};
 
 	F_CRITICAL_SECTION_SCOPE(m_MutexVisFrames);
@@ -107,6 +120,9 @@ void FModuleAudioPlayer::DumbSeek(float32 TargetPosition)
 
 		// Disable looping
 		m_Replayer.SetLoopMode(FModuleLoopMode::NEVER);
+
+		if (m_AdlibVoiceGroup != nullptr)
+			m_AdlibVoiceGroup->GetVoice(0).SetSeek(true);
 
 		while (m_bPlaying)
 		{
@@ -135,6 +151,9 @@ void FModuleAudioPlayer::DumbSeek(float32 TargetPosition)
 			for (int i = m_VoiceGroup->GetNumVoices(); i--;)
 				m_VoiceGroup->GetVoice(i).Stop();
 		}
+
+		if (m_AdlibVoiceGroup != nullptr)
+			m_AdlibVoiceGroup->GetVoice(0).SetSeek(false);
 
 		// Restore looping
 		m_Replayer.SetLoopMode(LoopMode);
@@ -183,6 +202,9 @@ void FModuleAudioPlayer::SetVolumeDB(float dB)
 
 	if (m_VoiceGroup)
 		m_VoiceGroup->SetVolumeDB(dB + m_SongVolumeDB);
+
+	if (m_AdlibVoiceGroup != nullptr)
+		m_AdlibVoiceGroup->SetVolumeDB(dB + m_AdlibVolumeDB);
 }
 
 // ----------------------------------------------------------------
@@ -276,8 +298,16 @@ void FModuleAudioPlayer::RenderFrame(uint64 SampleClock, bool bSeek)
 	const bool bEndOfSong = !m_Replayer.RenderFrame(m_Frame);
 
 	// Update voices
+	const FModuleSong* pSong = m_Replayer.GetSong();
 	for (const FModuleEvent& Event : m_Frame.m_Events)
 	{
+		const int iAdlibChannel = pSong->GetAdlibChannel(Event.m_iChannel);
+		if (iAdlibChannel != -1)
+		{
+			RenderAdlibEvent(iAdlibChannel, Event);
+			continue;
+		}
+
 		LVirtualChannelInfo& rVirtualChannelInfo = m_VirtualChannelInfos[Event.m_iVirtualChannel];
 		rVirtualChannelInfo.m_iChannel = Event.m_iChannel;
 
@@ -291,8 +321,7 @@ void FModuleAudioPlayer::RenderFrame(uint64 SampleClock, bool bSeek)
 		}
 		case FModuleEvent::START:
 		{
-			const FModuleSong* pModule = m_Replayer.GetSong();
-			const FModuleSample& Sample = pModule->GetInstrument(rVirtualChannelInfo.m_iInstrument).GetSample(rVirtualChannelInfo.m_iSample);
+			const FModuleSample& Sample = pSong->GetInstrument(rVirtualChannelInfo.m_iInstrument).GetSample(rVirtualChannelInfo.m_iSample);
 
 			// Reset age
 			rVirtualChannelInfo.m_NoteAge = -1;
@@ -394,6 +423,16 @@ void FModuleAudioPlayer::RenderFrame(uint64 SampleClock, bool bSeek)
 				rVirtualChannelInfo.m_pVoice->SetMute(m_ChannelInfos[rVirtualChannelInfo.m_iChannel].m_bMute);
 		}
 
+		if (m_AdlibVoiceGroup != nullptr)
+		{
+			for (int i = 0; i < m_ChannelInfos.GetNum(); i++)
+			{
+				const int iAdlibChannel = pSong->GetAdlibChannel(i);
+				if (iAdlibChannel != -1)
+					m_AdlibVoiceGroup->GetVoice(0).SetMute(iAdlibChannel, m_ChannelInfos[i].m_bMute);
+			}
+		}
+
 		// Visualize
 		if (m_bVisualize)
 			ProduceVisualizationData(SampleClock);
@@ -404,6 +443,39 @@ void FModuleAudioPlayer::RenderFrame(uint64 SampleClock, bool bSeek)
 		Stop();
 	else
 		FMusicCallback::SetTempo(m_Frame.m_State.GetTempo());
+}
+
+// ----------------------------------------------------------------
+// Function:	RenderAdlibEvent
+// Description:	N/A
+// ----------------------------------------------------------------
+void FModuleAudioPlayer::RenderAdlibEvent(int iAdlibChannel, const FModuleEvent& Event)
+{
+	FModuleAdlibVoice& rVoice = m_AdlibVoiceGroup->GetVoice(0);
+
+	switch (Event.m_Type)
+	{
+	case FModuleEvent::SAMPLE:
+		rVoice.SetInstrument(iAdlibChannel, &m_Replayer.GetSong()->GetInstrument(Event.m_Parameter0).m_Adlib);
+		break;
+	case FModuleEvent::START:
+		rVoice.KeyOn(iAdlibChannel, true);
+		break;
+	case FModuleEvent::STOP:
+		rVoice.KeyOff(iAdlibChannel);
+		break;
+	case FModuleEvent::RESUME:
+		rVoice.KeyOn(iAdlibChannel, false);
+		break;
+	case FModuleEvent::RATE:
+		rVoice.SetFrequency(iAdlibChannel, Event.m_Parameter0);
+		break;
+	case FModuleEvent::VOLUME:
+		rVoice.SetVolume(iAdlibChannel, Event.m_Parameter0 >> 7);
+		break;
+	default:
+		break;
+	}
 }
 
 // ----------------------------------------------------------------

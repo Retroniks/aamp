@@ -13,6 +13,7 @@
 #include <framework/audio/base/mixer/submixvoice.h>
 #include "replayer/mod_replayer.h"
 #include "mod_voice.h"
+#include "mod_adlibvoice.h"
 
 class FModuleSong;
 
@@ -99,6 +100,8 @@ private:
 	virtual void RenderBeat(uint64 SampleClock) override { RenderFrame(SampleClock, false); }
 	// Render module frame
 	void RenderFrame(uint64 SampleClock, bool bSeek);
+	// Play an event of an AdLib channel (0 - 8) on the OPL2
+	void RenderAdlibEvent(int iAdlibChannel, const FModuleEvent&);
 	// Clear visualization data
 	void ClearVisualizationData();
 	// Produce visualization data for this frame
@@ -113,11 +116,13 @@ private:
 	FModuleFrame m_Frame;
 	FSubmixVoice* m_pSubmix;
 	FUniquePtr<FVoiceGroup<FModuleVoice>> m_VoiceGroup;
+	FUniquePtr<FVoiceGroup<FModuleAdlibVoice>> m_AdlibVoiceGroup;	// One voice for the AdLib channels of an S3M song
 	FMutex m_Mutex;
 	FMutex m_MutexVisFrames;
 	std::atomic<bool> m_bPlaying = false;
 	float m_VolumeDB = 0.0f;
 	float m_SongVolumeDB = 0.0f;			// Output gain of the mix volume of the song, 0 dB for all but IT
+	float m_AdlibVolumeDB = 0.0f;			// Output gain of the AdLib channels of an S3M song
 	bool m_bVisualize = false;
 	bool m_bMono = false;
 };

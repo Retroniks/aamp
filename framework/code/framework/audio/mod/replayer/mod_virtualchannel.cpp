@@ -27,6 +27,7 @@ FModuleVirtualChannel::FModuleVirtualChannel()
 	m_Panning = 128;
 	m_Volume = 0;
 	m_VolumeAdd = 0;
+	m_VolumeMax = 64;
 	m_FilterCutoff = -1;
 	m_FilterResonance = 0;
 	m_bMuted = false;
@@ -95,6 +96,7 @@ void FModuleVirtualChannel::ResumeVoice()
 	{
 		m_MixerChanges |= F_MOD_MIXERCHANGE_RESUME;
 		m_MixerChanges &= ~(F_MOD_MIXERCHANGE_STOP | F_MOD_MIXERCHANGE_RETRIG);
+		m_bPlaying = true;
 	}
 }
 
@@ -102,15 +104,15 @@ void FModuleVirtualChannel::ResumeVoice()
 // Function:	ApplyMixerChanges
 // Description:	N/A
 // ----------------------------------------------------------------
-void FModuleVirtualChannel::ApplyMixerChanges(const FModuleState* pState, FModuleFrame& rFrame)
+void FModuleVirtualChannel::ApplyMixerChanges(FModuleFrame& rFrame)
 {
 #ifdef F_DEBUG
-	// Good way to detect mixer state bugs, but it breaks global volume in ST3 which is broken by design
-//	m_MixerChanges |= F_MOD_MIXERCHANGE_PERIOD | F_MOD_MIXERCHANGE_VOLUME | F_MOD_MIXERCHANGE_PANNING;
+	// Good way to detect mixer state bugs, but breaks trackers that apply global volume only when channel volume is changed
+//	m_MixerChanges |= F_MOD_MIXERCHANGE_PERIOD | F_MOD_MIXERCHANGE_VOLUME;
 #endif
 
 	// Period
-	if (m_MixerChanges & F_MOD_MIXERCHANGE_PERIOD && m_Period > 0)
+	if (m_MixerChanges & F_MOD_MIXERCHANGE_PERIOD && HasFinalPeriod())
 		rFrame.m_Events.PushBack(FModuleEvent(FModuleEvent::RATE, m_iChannel, m_iVirtualChannel, ComputeFinalFrequency(), 0));
 
 	// Volume
@@ -122,11 +124,7 @@ void FModuleVirtualChannel::ApplyMixerChanges(const FModuleState* pState, FModul
 			int VolumeR;												// 0 - 8192
 			ComputeFinalVolume(VolumeL, VolumeR);
 
-			const int GlobalVolume = GetGlobalVolume(pState);			// 0 - 64
-			const int FinalVolumeL = GlobalVolume * VolumeL >> 6;		// 0 - 8192
-			const int FinalVolumeR = GlobalVolume * VolumeR >> 6;		// 0 - 8192
-
-			rFrame.m_Events.PushBack(FModuleEvent(FModuleEvent::VOLUME, m_iChannel, m_iVirtualChannel, FinalVolumeL, FinalVolumeR));
+			rFrame.m_Events.PushBack(FModuleEvent(FModuleEvent::VOLUME, m_iChannel, m_iVirtualChannel, VolumeL, VolumeR));
 		}
 		else
 			rFrame.m_Events.PushBack(FModuleEvent(FModuleEvent::VOLUME, m_iChannel, m_iVirtualChannel, 0, 0));
@@ -137,7 +135,7 @@ void FModuleVirtualChannel::ApplyMixerChanges(const FModuleState* pState, FModul
 		rFrame.m_Events.PushBack(FModuleEvent(FModuleEvent::RESONANT_FILTER, m_iChannel, m_iVirtualChannel, m_FilterCutoff, m_FilterResonance));
 
 	// Retrig
-	if (m_MixerChanges & F_MOD_MIXERCHANGE_RETRIG && m_pSample)
+	if (m_MixerChanges & F_MOD_MIXERCHANGE_RETRIG && m_pInstrument != nullptr)
 	{
 		F_ASSERT(!(m_MixerChanges & F_MOD_MIXERCHANGE_STOP));
 
@@ -148,7 +146,7 @@ void FModuleVirtualChannel::ApplyMixerChanges(const FModuleState* pState, FModul
 	}
 
 	// Instrument or sample change of a playing voice
-	else if (m_MixerChanges & F_MOD_MIXERCHANGE_SAMPLE && m_pSample)
+	else if (m_MixerChanges & F_MOD_MIXERCHANGE_SAMPLE && m_pInstrument != nullptr)
 	{
 		rFrame.m_Events.PushBack(FModuleEvent(FModuleEvent::SAMPLE, m_iChannel, m_iVirtualChannel, m_iActiveInstrument, m_iActiveSample));
 	}
@@ -193,7 +191,7 @@ void FModuleVirtualChannel::SetMuted(bool bMuted)
 // ----------------------------------------------------------------
 void FModuleVirtualChannel::SetVolume(int Volume)
 {
-	Volume = FClamp(Volume, 0, 64);
+	Volume = FClamp(Volume, 0, int(m_VolumeMax));
 
 	if (m_Volume != Volume || m_bMuted)
 	{
@@ -331,6 +329,23 @@ void FModuleVirtualChannel::SwapActiveInstrumentSample(int iInstrument, int iSam
 }
 
 // ----------------------------------------------------------------
+// Function:	SwapActiveInstrument
+// Description:	N/A
+// ----------------------------------------------------------------
+void FModuleVirtualChannel::SwapActiveInstrument(int iInstrument)
+{
+	F_ASSERT(iInstrument >= 0 && iInstrument < m_pSong->GetNumInstruments());
+
+	m_iActiveInstrument = iInstrument;
+	m_pInstrument = &m_pSong->GetInstrument(iInstrument);
+
+	m_iActiveSample = -1;
+	m_pSample = nullptr;
+
+	m_MixerChanges |= F_MOD_MIXERCHANGE_SAMPLE;
+}
+
+// ----------------------------------------------------------------
 // Function:	ClearActiveInstrumentSample
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -341,4 +356,14 @@ void FModuleVirtualChannel::ClearActiveInstrumentSample()
 
 	m_pInstrument = nullptr;
 	m_pSample = nullptr;
+}
+
+// ----------------------------------------------------------------
+// Function:	SetVolumeMax
+// Description:	N/A
+// ----------------------------------------------------------------
+void FModuleVirtualChannel::SetVolumeMax(int VolumeMax)
+{
+	F_ASSERT(VolumeMax >= 0 && VolumeMax <= 64);
+	m_VolumeMax = uint8(VolumeMax);
 }

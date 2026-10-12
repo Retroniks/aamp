@@ -19,12 +19,12 @@ public:
 	FModuleVirtualChannel();
 	virtual ~FModuleVirtualChannel() { }
 
-	// Compute final volume (0 - 4096)
+	// Compute final volume including the global volume (0 - 8192)
 	virtual void ComputeFinalVolume(int& rVolumeL, int& rVolumeR) const pure;
 	// Compute frequency from current period
 	virtual int ComputeFinalFrequency() const pure;
-	// Returns the global volume to mix the channel with (0 - 64)
-	virtual int GetGlobalVolume(const FModuleState* pState) const { return pState->GetGlobalVolume(); }
+	// Returns true if the final period is above 0
+	virtual bool HasFinalPeriod() const { return m_Period > 0; }
 
 	// Initialize virtual channel with its index and the pattern channel that owns it
 	void Initialize(const FModuleSong* pModule, int iVirtualChannel, int iChannel);
@@ -42,7 +42,7 @@ public:
 	// Flag that a specific mixer state has changed
 	void FlagMixerChange(int Flags) { m_MixerChanges |= Flags; }
 	// Apply mixer changes to frame
-	void ApplyMixerChanges(const FModuleState* pState, FModuleFrame& rFrame);
+	void ApplyMixerChanges(FModuleFrame& rFrame);
 
 	// Set muted on/off
 	void SetMuted(bool);
@@ -68,6 +68,8 @@ public:
 	void SetActiveInstrumentSampleFromNote(int iInstrument, int Note);
 	// Set active instrument and sample of a playing voice without restarting it
 	void SwapActiveInstrumentSample(int iInstrument, int iSample);
+	// Set active instrument without a sample, for an instrument that plays no samples
+	void SwapActiveInstrument(int iInstrument);
 	// Invalidate active instrument and sample
 	void ClearActiveInstrumentSample();
 
@@ -79,6 +81,8 @@ public:
 	F_INLINE int GetVolume() const { return m_Volume; }
 	// Returns the volume add
 	F_INLINE int GetVolumeAdd() const { return m_VolumeAdd; }
+	// Returns the highest volume SetVolume allows
+	F_INLINE int GetVolumeMax() const { return m_VolumeMax; }
 	// Returns the panning
 	F_INLINE int GetPanning() const { return m_Panning; }
 	// Returns the period
@@ -102,6 +106,9 @@ public:
 	F_INLINE bool IsPlaying() const { return m_bPlaying; }
 
 protected:
+	// Set the highest volume SetVolume allows (0 - 64)
+	void SetVolumeMax(int VolumeMax);
+
 	const FModuleSong* m_pSong;				// Pointer to song
 
 private:
@@ -121,6 +128,7 @@ private:
 	uint8 m_iChannel;						// Pattern channel that owns the virtual channel
 	uint8 m_MixerChanges;					// Mixer changes made in a tick (period, volume, pan)
 	uint8 m_Panning;						// Current channel pan (0 - 255)
+	uint8 m_VolumeMax;						// Highest channel volume (0 - 64)
 	uint8 m_FilterResonance;				// Resonant filter resonance (0 - 127)
 	bool m_bMuted;							// Channel is muted
 	bool m_bPlaying;						// Channel is playing

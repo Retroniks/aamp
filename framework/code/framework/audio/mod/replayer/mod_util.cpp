@@ -139,12 +139,12 @@ int16 FModuleUtil::ms_aS3MPeriodTable[12] = {
 	1712, 1616, 1524, 1440, 1356, 1280, 1208, 1140, 1076, 1016, 960, 907
 };
 
-// Finetune -> C4 frequency from ST3 documentation
+// Finetune -> C4 frequency in the order ST3 plays it, which starts at 8363 unlike its documentation
 int16 FModuleUtil::ms_aS3MFinetuneFreqTable[16] = {
-	7895, 7941, 7985, 8046,
-	8107, 8169, 8232, 8280,
 	8363, 8413, 8463, 8529,
-	8581, 8651, 8723, 8757
+	8581, 8651, 8723, 8757,
+	7895, 7941, 7985, 8046,
+	8107, 8169, 8232, 8280
 };
 
 // Half-note -> 16.16 period multiplier used by the arpeggio effect

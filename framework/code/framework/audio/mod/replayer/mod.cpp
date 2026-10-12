@@ -78,6 +78,7 @@ void FModuleSong::Clear()
 	m_MIDIConfiguration.ClearAndDeallocate();
 
 	m_Tracker = TRACKER_PT;
+	m_AdlibGain = 1.0f;
 	m_nOrders = 0;
 	m_FormatFlags = 0;
 	m_iRestartPosition = 0;
@@ -91,6 +92,7 @@ void FModuleSong::Clear()
 
 	FMemory::Zero(m_aInitialPanning);
 	FMemory::Fill(m_aInitialChannelVolume, sizeof(m_aInitialChannelVolume), 64);
+	FMemory::Fill(m_aAdlibChannel, sizeof(m_aAdlibChannel), 0xFF);
 	FMemory::Zero(m_aOrders);
 }
 

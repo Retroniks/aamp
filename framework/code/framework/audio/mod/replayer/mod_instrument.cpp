@@ -108,7 +108,6 @@ FModuleInstrument::LEnvelope::LEnvelope()
 // ----------------------------------------------------------------
 FModuleInstrument::FModuleInstrument()
 {
-	m_bValid = false;
 	m_FadeOut = 0;
 	m_NewNoteAction = NNA_CUT;
 	m_DuplicateCheckType = DCT_OFF;
@@ -124,6 +123,8 @@ FModuleInstrument::FModuleInstrument()
 	m_MIDIChannel = 0;
 	m_MIDIProgram = 0;
 	m_bPanning = false;
+	m_bAdlib = false;
+	m_bValid = false;
 
 	// Every note plays itself on the first sample
 	for (int i = 0; i < F_MOD_MAX_NOTES; i++)

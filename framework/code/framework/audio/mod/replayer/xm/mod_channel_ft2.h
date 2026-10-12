@@ -737,9 +737,11 @@ public:
 	{
 		const uint64 FinalVolume = m_FadeOutVolume * m_EnvelopeVolume * FClamp(GetVolume() + GetVolumeAdd(), 0, 64) >> 15;
 		const uint8 FinalPanning = uint8(GetPanning() + (int16(m_EnvelopePanning - (32 << 8)) * (128 - FMath::Abs(GetPanning() - 128)) >> 13));
+		const int VolumeL = int(FinalVolume * uint64(FModuleUtil::ms_aXMPanningTable[256 - FinalPanning]) >> 16);
+		const int VolumeR = int(FinalVolume * uint64(FModuleUtil::ms_aXMPanningTable[FinalPanning]) >> 16);
 
-		rVolumeL = int(FinalVolume * uint64(FModuleUtil::ms_aXMPanningTable[256 - FinalPanning]) >> 16);
-		rVolumeR = int(FinalVolume * uint64(FModuleUtil::ms_aXMPanningTable[FinalPanning]) >> 16);
+		rVolumeL = VolumeL * m_GlobalVolume >> 6;
+		rVolumeR = VolumeR * m_GlobalVolume >> 6;
 	}
 
 	// ----------------------------------------------------------------
@@ -767,15 +769,6 @@ public:
 		{
 			return 8363*1712 / Period;
 		}
-	}
-
-	// ----------------------------------------------------------------
-	// Function:	GetGlobalVolume
-	// Description:	N/A
-	// ----------------------------------------------------------------
-	virtual int GetGlobalVolume(const FModuleState*) const override
-	{
-		return m_GlobalVolume;
 	}
 
 	// ----------------------------------------------------------------
