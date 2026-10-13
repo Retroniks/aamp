@@ -37,6 +37,7 @@ constexpr FCommandLineSwitchDef SWITCH_NO_INTERPOLATION = { 0, "no-interpolation
 constexpr FCommandLineSwitchDef SWITCH_NO_COLORS = { 0, "no-colors", "Disable colored output", 0 };
 constexpr FCommandLineSwitchDef SWITCH_MONO = { 0, "mono", "Force mono mixing", 0 };
 constexpr FCommandLineSwitchDef SWITCH_RATE = { 0, "rate", "Set mixing sample rate", FCommandLineSwitchDef::REQUIRE_VALUE };
+constexpr FCommandLineSwitchDef SWITCH_CONVERT_S3M_TO_IT = { 0, "convert-s3m-to-it", "Play S3M modules saved by Impulse Tracker with the IT replayer", 0 };
 constexpr FCommandLineSwitchDef SWITCH_RENDER_WAV = { 0, "render-wav", "Render songs to WAV files in the specified directory", FCommandLineSwitchDef::REQUIRE_VALUE };
 constexpr FCommandLineSwitchDef SWITCH_RENDER_NORMALIZE = { 0, "render-normalize", "Normalize rendered songs to a target loudness in LUFS", FCommandLineSwitchDef::REQUIRE_VALUE };
 constexpr FCommandLineSwitchDef SWITCH_RENDER_CEILING = { 0, "render-ceiling", "Set the limiter ceiling of rendered songs in dBFS", FCommandLineSwitchDef::REQUIRE_VALUE };
@@ -382,6 +383,7 @@ bool AMoudlePlayerConsoleApp::ParseCommandLine(int nArgs, const char** ppArgs, L
 	m_CommandLine.RegisterSwitch(SWITCH_NO_COLORS);
 	m_CommandLine.RegisterSwitch(SWITCH_MONO);
 	m_CommandLine.RegisterSwitch(SWITCH_RATE);
+	m_CommandLine.RegisterSwitch(SWITCH_CONVERT_S3M_TO_IT);
 	m_CommandLine.RegisterSwitch(SWITCH_RENDER_WAV);
 	m_CommandLine.RegisterSwitch(SWITCH_RENDER_NORMALIZE);
 	m_CommandLine.RegisterSwitch(SWITCH_RENDER_CEILING);
@@ -399,6 +401,7 @@ bool AMoudlePlayerConsoleApp::ParseCommandLine(int nArgs, const char** ppArgs, L
 	rOptions.m_bNormalize = m_CommandLine.HasSwitch(SWITCH_RENDER_NORMALIZE);
 	rOptions.m_SampleRate = F_AUDIO_DEFAULT_RATE;
 	rOptions.m_LimiterCeilingDB = AAMP_LIMITER_THRESHOLD;
+	m_ModulePreferences.m_bConvertS3MToIT = m_CommandLine.HasSwitch(SWITCH_CONVERT_S3M_TO_IT);
 
 	// Enable or disable colored text
 	SetColoredText(m_CommandLine.HasSwitch(SWITCH_NO_COLORS) == false);
@@ -565,8 +568,7 @@ bool AMoudlePlayerConsoleApp::PlaySong()
 	FUniquePtr<FReader> Reader = SongReaderUtil.Open(m_Playlist.GetSong(iPlayingOrder));
 
 	// Try load
-	FModulePreferences Preferences;
-	if (Reader != nullptr && m_Song.Load(*Reader, Preferences, &m_Info))
+	if (Reader != nullptr && m_Song.Load(*Reader, m_ModulePreferences, &m_Info))
 	{
 		m_Playlist.SetSelected(iPlayingOrder);
 
@@ -1010,7 +1012,6 @@ int AMoudlePlayerConsoleApp::RenderFiles(const FString& Directory, const LOption
 		}
 	}
 
-	const FModulePreferences Preferences;
 	std::atomic<int> nRendered = 0;
 	std::atomic<int> nFailed = 0;
 
@@ -1037,7 +1038,7 @@ int AMoudlePlayerConsoleApp::RenderFiles(const FString& Directory, const LOption
 					FThreadLogger LoadLog(FThreadLogger::SUPRESS_INFO | FThreadLogger::SUPRESS_WARNING | FThreadLogger::SUPRESS_ERROR);
 					FScopeLogger ScopeLogger(&LoadLog);
 					FUniquePtr<FReader> Reader = SongReaderUtil.Open(Songs[iSong]);
-					bLoaded = Reader != nullptr && Song.Load(*Reader, Preferences);
+					bLoaded = Reader != nullptr && Song.Load(*Reader, m_ModulePreferences);
 				}
 
 				ASongFileRenderer Renderer(SampleRate, FWavSampleFormat::INT_16, bMono, bInterpolation, Options.m_bNormalize, Options.m_NormalizeLUFS, Options.m_LimiterCeilingDB);

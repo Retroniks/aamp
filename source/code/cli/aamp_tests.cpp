@@ -38,7 +38,6 @@ int AMoudlePlayerConsoleApp::RunRegressionTests()
 	FModuleInfo Info;
 	FModuleFrame Frame;
 	FModuleReplayer Replayer;
-	FModulePreferences Preferences;
 	FArray<LTestChannel> Channels;
 	FString Log;
 	int nFailed = 0;
@@ -62,7 +61,7 @@ int AMoudlePlayerConsoleApp::RunRegressionTests()
 		{
 			FScopeLogger ScopeLogger(&LoadLog);
 			FBlockFileReader File(Filename);
-			bSongLoaded = Song.Load(File, Preferences, &Info);
+			bSongLoaded = Song.Load(File, m_ModulePreferences, &Info);
 		}
 
 		if (bSongLoaded)
@@ -227,7 +226,6 @@ int AMoudlePlayerConsoleApp::RunLoadTests()
 {
 	FModuleInfo Info;
 	FModuleSong Song;
-	FModulePreferences Preferences;
 
 	ASongReaderUtil SongReaderUtil;
 	FHashMap<FString, int> FormatToCount;
@@ -256,7 +254,7 @@ int AMoudlePlayerConsoleApp::RunLoadTests()
 			FScopeLogger ScopeLogger(&LoadLog);
 			FUniquePtr<FReader> Reader = SongReaderUtil.Open(Filename);
 			if (Reader != nullptr)
-				bLoaded = Song.Load(*Reader, Preferences, &Info);
+				bLoaded = Song.Load(*Reader, m_ModulePreferences, &Info);
 			else
 				FLog::Error("Failed to open file");
 		}

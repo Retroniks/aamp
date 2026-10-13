@@ -100,6 +100,7 @@ private:
 	FModuleVisFrame m_FrameVis;
 	FModuleSong m_Song;
 	FModuleInfo m_Info;
+	FModulePreferences m_ModulePreferences;
 	FString m_FindFilter;
 
 	FThread m_RenderingThread;
