@@ -133,10 +133,10 @@ static int FUnitTest_MemoryStream()
 F_UNITTEST_REGISTER("FMemoryStream", nullptr, FUnitTest_MemoryStream);
 
 // ----------------------------------------------------------------
-// Function:	FUnitTest_StreamPipe
-// Description:	Test FReader::Pipe
+// Function:	FUnitTest_StreamReadTo
+// Description:	Test FReader::ReadTo
 // ----------------------------------------------------------------
-static int FUnitTest_StreamPipe()
+static int FUnitTest_StreamReadTo()
 {
 	const int DataSize = 1024;
 	uint8 aData[DataSize];
@@ -149,14 +149,14 @@ static int FUnitTest_StreamPipe()
 	FMemoryReader Reader(Source);
 	FMemoryWriter Dest;
 
-	const fint nPiped = Reader.Pipe(Dest, DataSize);
-	if (nPiped != DataSize) return __LINE__;
+	const fint nRead = Reader.ReadTo(Dest, DataSize);
+	if (nRead != DataSize) return __LINE__;
 	if (Dest.GetSize() != DataSize) return __LINE__;
 	if (FMemory::Compare(Dest.GetPtr(), aData, DataSize) != 0) return __LINE__;
 
 	return 0;
 }
-F_UNITTEST_REGISTER("FReader::Pipe", nullptr, FUnitTest_StreamPipe);
+F_UNITTEST_REGISTER("FReader::ReadTo", nullptr, FUnitTest_StreamReadTo);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_MemoryWriterWriteTo

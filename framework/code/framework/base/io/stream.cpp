@@ -22,10 +22,10 @@ bool FReader::IsEOF() const
 }
 
 // ----------------------------------------------------------------
-// Function:	Pipe
+// Function:	ReadTo
 // Description:	N/A
 // ----------------------------------------------------------------
-fint FReader::Pipe(FWriter& rWriter, fint nBytes)
+fint FReader::ReadTo(FWriter& rWriter, fint nBytes)
 {
 	if (!IsReady() || !rWriter.IsReady())
 		return 0;

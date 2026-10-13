@@ -20,7 +20,7 @@ F_INLINE FWriter& operator << (FWriter& s, uint8 v) { s.WriteLE(v); return s; }
 F_INLINE FWriter& operator << (FWriter& s, uint16 v) { s.WriteLE(v); return s; }
 F_INLINE FWriter& operator << (FWriter& s, uint32 v) { s.WriteLE(v); return s; }
 F_INLINE FWriter& operator << (FWriter& s, uint64 v) { s.WriteLE(v); return s; }
-F_INLINE FWriter& operator << (FWriter& s, FReader& s2) { s2.Pipe(s, s2.GetSize() - s2.GetPosition()); return s; }
+F_INLINE FWriter& operator << (FWriter& s, FReader& s2) { s2.ReadTo(s, s2.GetSize() - s2.GetPosition()); return s; }
 FWriter& operator << (FWriter& s, const char* v);
 
 // ----------------------------------------------------------------

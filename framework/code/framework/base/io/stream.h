@@ -40,7 +40,7 @@ public:
 	virtual FStaticString GetSourceName() const { return ""; }
 
 	// Read to writer
-	fint Pipe(class FWriter& rWriter, fint nBytes);
+	fint ReadTo(class FWriter& rWriter, fint nBytes);
 
 	// Templated read (native endian, no swap)
 	template <typename T> F_INLINE bool ReadNE(T& v) { return Read(&v, sizeof(T)) == sizeof(T); }

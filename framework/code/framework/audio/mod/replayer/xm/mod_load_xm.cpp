@@ -324,7 +324,7 @@ static bool XM_LoadInstrument(FReader& rStream, XM_Instrument& rXMInstrument, FM
 	FMemoryWriter HeaderWriter;
 	const int HeaderReadSize = rXMInstrument.m_HeaderSize - 4;
 	if (HeaderReadSize > 0)
-		F_MOD_HANDLE_IO(rStream.Pipe(HeaderWriter, HeaderReadSize) == HeaderReadSize);
+		F_MOD_HANDLE_IO(rStream.ReadTo(HeaderWriter, HeaderReadSize) == HeaderReadSize);
 
 	FMemoryReader HeaderReader(HeaderWriter);
 	HeaderReader.ReadNE(rXMInstrument.m_aName);
