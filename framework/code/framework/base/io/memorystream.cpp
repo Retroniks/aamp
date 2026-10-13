@@ -49,7 +49,7 @@ FMemoryReader::~FMemoryReader()
 // ----------------------------------------------------------------
 fint FMemoryReader::Read(void* pDest, fint nBytes)
 {
-	const fint nBytesLeft = m_Size - m_Position;
+	const fint nBytesLeft = FMax(m_Size - m_Position, fint(0));
 	if (nBytes > nBytesLeft)
 		nBytes = nBytesLeft;
 
