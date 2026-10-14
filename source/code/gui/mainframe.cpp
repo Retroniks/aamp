@@ -347,11 +347,31 @@ void AMainFrame::UpdateApp(const FStepInfo& StepInfo)
 		{
 			const FModuleState& State = m_ChannelView->GetState();
 
+			const char* pReplayerString = "";
+			switch (m_pPlayer->GetSong()->GetTracker())
+			{
+				case FModuleSong::TRACKER_PT:
+					pReplayerString = "ProTracker";
+					break;
+				case FModuleSong::TRACKER_ST3:
+					pReplayerString = "ScreamTracker 3";
+					break;
+				case FModuleSong::TRACKER_FT2:
+					pReplayerString = "FastTracker 2";
+					break;
+				case FModuleSong::TRACKER_IT:
+					pReplayerString = "Impulse Tracker";
+					break;
+				default:
+					F_ASSERT(false);
+			}
+
 			m_PlaybackInfoWidget->SetText(FStringFormat(
-				"Order:%.2i/%.2i Pattern:%.2i/%.2i Speed:%.02X BPM:%i",
+				"Order:%.2i/%.2i Pattern:%.2i/%.2i Speed:%.02X BPM:%i Replayer: %s",
 				State.GetOrder(), m_Song.GetNumOrders() - 1,
 				State.GetPattern(), m_Song.GetNumPatterns() - 1,
-				State.GetSpeed(), State.GetTempo()
+				State.GetSpeed(), State.GetTempo(),
+				pReplayerString
 			));
 
 			m_PositionWidget->SetValue(State.GetNormalizedPosition(), false);
@@ -463,7 +483,7 @@ void AMainFrame::ClearFilter()
 // ----------------------------------------------------------------
 void AMainFrame::RefreshDeviceInfo()
 {
-	if (!m_DeviceInfoWidget)
+	if (m_DeviceInfoWidget == nullptr)
 		return;
 
 	if (!m_AudioInfoString.IsEmpty() && !m_GpuInfoString.IsEmpty())
