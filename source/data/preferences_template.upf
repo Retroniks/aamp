@@ -164,7 +164,7 @@ sequential:
 // MOD
 sequential:
 {
-	"Key": "MOD"
+	"Key": "ProTracker / SoundTracker"
 },
 sequential:
 {
@@ -203,18 +203,17 @@ sequential:
 // S3M
 sequential:
 {
-	"Key": "S3M (ScreamTracker 3)"
+	"Key": "ScreamTracker 3"
 },
 sequential:
 {
 	"Key": "S3M_Interpolation",
-	"DisplayName": "Interpolation",
-        "Value": bool "true"
+	"DisplayName": "Interpolation", "Value": bool "true"
 },
 // IT
 sequential:
 {
-	"Key": "IT (Impulse Tracker)"
+	"Key": "Impulse Tracker"
 },
 sequential:
 {
@@ -222,10 +221,16 @@ sequential:
 	"DisplayName": "Interpolation",
 	"Value": bool "true"
 },
+sequential:
+{
+	"Key": "S3M_ConvertToIT",
+	"DisplayName": "Play S3M saved in IT",
+	"Value": bool "false"
+},
 // XM
 sequential:
 {
-	"Key": "XM (FastTracker II)"
+	"Key": "FastTracker II"
 },
 sequential:
 {

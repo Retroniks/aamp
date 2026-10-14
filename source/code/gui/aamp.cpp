@@ -394,6 +394,7 @@ void AModulePlayerGuiApp::ApplyPreferences()
 	const auto Visualization = m_Preferences.ReturnPropertyValue<int>("VISUALIZATION");
 	const auto ModFrequency = m_Preferences.ReturnPropertyValue<int>("MOD_FREQUENCY");
 	const auto ModStereoSeparation = m_Preferences.ReturnPropertyValue<int>("MOD_STEREOSEPARATION");
+	const auto bConvertS3MToIT = m_Preferences.ReturnPropertyValue<bool>("S3M_CONVERTTOIT");
 	const auto nDirectoryLevels = m_Preferences.ReturnPropertyValue<int>("DIRECTORYLEVELS", 1);
 
 	CreateEffectChain();
@@ -409,6 +410,7 @@ void AModulePlayerGuiApp::ApplyPreferences()
 
 	m_ModulePreferences.m_bNTSC = ModFrequency == 1;
 	m_ModulePreferences.m_StereoSeparation = ModStereoSeparation * 10; // 0-10 in the preferences is 0-100 in the player
+	m_ModulePreferences.m_bConvertS3MToIT = bConvertS3MToIT;
 
 	// GUI preferences
 	m_MainFrame->SetDisplayDirectoryLevels(nDirectoryLevels);
