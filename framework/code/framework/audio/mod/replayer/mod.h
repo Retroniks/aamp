@@ -69,6 +69,8 @@ public:
 	bool IsTracker(LTracker Tracker) const { return m_Tracker == Tracker; }
 	// Returns true if this song have the specified format specific flag
 	bool HasFormatFlag(int f) const { return (m_FormatFlags & f) != 0; }
+	// Returns the tracker emulation of this song
+	LTracker GetTracker() const { return m_Tracker; }
 	// Returns the initial tempo (BPM)
 	int GetInitialTempo() const { return m_InitialTempo; }
 	// Returns the initial speed
