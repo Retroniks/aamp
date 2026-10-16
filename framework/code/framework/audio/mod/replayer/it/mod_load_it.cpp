@@ -1311,11 +1311,6 @@ bool FModuleSong::LoadIT(FReader& rStream, const FModulePreferences&, FModuleInf
 		FLog::Error("IT: %i samples, max is %i", Header.m_nSamples, IT_MAX_SAMPLES);
 		return false;
 	}
-	if (Header.m_nPatterns > F_MOD_MAX_PATTERNS)
-	{
-		FLog::Error("IT: %i patterns, max is %i", Header.m_nPatterns, F_MOD_MAX_PATTERNS);
-		return false;
-	}
 	if (Header.m_nPatterns > IT_MAX_PATTERNS)
 		FLog::Warning("IT: %i patterns, only the first %i can play", Header.m_nPatterns, IT_MAX_PATTERNS);
 

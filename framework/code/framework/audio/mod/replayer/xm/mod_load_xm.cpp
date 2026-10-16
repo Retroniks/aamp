@@ -32,6 +32,7 @@ enum
 	XM_MAX_NOTES						= 96,
 	XM_MAX_ENVELOPE_POINTS				= 12,
 	XM_MAX_INSTRUMENTS					= 255,
+	XM_MAX_PATTERNS						= 256,
 
 	XM_NOTE_KEY_OFF						= 96,
 
@@ -625,9 +626,9 @@ bool FModuleSong::LoadXM(FReader& rStream, const FModulePreferences&, FModuleInf
 		FLog::Error("XM: %i orders, max is %i", Header.m_nOrders, F_MOD_MAX_ORDERS);
 		return false;
 	}
-	if (Header.m_nPatterns > F_MOD_MAX_PATTERNS)
+	if (Header.m_nPatterns > XM_MAX_PATTERNS)
 	{
-		FLog::Error("XM: %i patterns, max is %i", Header.m_nPatterns, F_MOD_MAX_PATTERNS);
+		FLog::Error("XM: %i patterns, max is %i", Header.m_nPatterns, XM_MAX_PATTERNS);
 		return false;
 	}
 	if (Header.m_nInstruments > XM_MAX_INSTRUMENTS)

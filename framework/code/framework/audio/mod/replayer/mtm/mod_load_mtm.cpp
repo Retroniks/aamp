@@ -196,17 +196,12 @@ bool FModuleSong::LoadMTM(FReader& rStream, const FModulePreferences&, FModuleIn
 	// Check limits
 	if (Header.m_nChannels == 0 || Header.m_nChannels > 32)
 	{
-		FLog::Error("XM: %i channels, max is 32", Header.m_nChannels);
+		FLog::Error("MTM: %i channels, max is 32", Header.m_nChannels);
 		return false;
 	}
 	if (nOrders > F_MOD_MAX_ORDERS)
 	{
-		FLog::Error("XM: %i orders, max is %i", nOrders, F_MOD_MAX_ORDERS);
-		return false;
-	}
-	if (nPatterns > F_MOD_MAX_PATTERNS)
-	{
-		FLog::Error("XM: %i patterns, max is %i", nPatterns, F_MOD_MAX_PATTERNS);
+		FLog::Error("MTM: %i orders, max is %i", nOrders, F_MOD_MAX_ORDERS);
 		return false;
 	}
 
