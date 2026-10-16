@@ -121,10 +121,54 @@ static bool MTM_LoadSample(FReader& rStream, FModuleInstrument& rInstrument, FAr
 }
 
 // ----------------------------------------------------------------
+// Function:	MTM_LoadSampleData
+// Description:	Loads the data of a sample and sets bTruncated if the end of the file cuts it off
+// ----------------------------------------------------------------
+static bool MTM_LoadSampleData(FReader& rStream, FModuleSample& rSample, const bool b16Bit, bool& bTruncated)
+{
+	if (rSample.m_nSamples == 0)
+		return true;
+
+	// Data missing at the end of the file is silent
+	const int nRead = int(FClamp((rStream.GetSize() - rStream.GetPosition()) / (b16Bit ? 2 : 1), fint(0), fint(rSample.m_nSamples)));
+	if (nRead < rSample.m_nSamples)
+		bTruncated = true;
+
+	if (b16Bit)
+	{
+		FArray<int16> SampleData;
+		SampleData.SetNum(rSample.m_nSamples);
+		SampleData.SetMemoryZero();
+		F_MOD_HANDLE_IO(rStream.ReadArrayLE(SampleData.GetPtr(), nRead));
+
+		// Convert from unsigned
+		for (int i = 0; i < nRead; i++)
+			SampleData[i] = (uint16)SampleData[i] - 0x8000;
+
+		rSample.m_Waveform.Allocate(SampleData.GetPtr(), rSample.m_nSamples);
+	}
+	else
+	{
+		FArray<int8> SampleData;
+		SampleData.SetNum(rSample.m_nSamples);
+		SampleData.SetMemoryZero();
+		F_MOD_HANDLE_IO(rStream.ReadArrayNE(SampleData.GetPtr(), nRead));
+
+		// Convert from unsigned
+		for (int i = 0; i < nRead; i++)
+			SampleData[i] = (uint8)SampleData[i] - 0x80;
+
+		rSample.m_Waveform.Allocate(SampleData.GetPtr(), rSample.m_nSamples);
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
 // Function:	MTM_LoadPattern
 // Description:	N/A
 // ----------------------------------------------------------------
-static bool MTM_LoadPattern(FReader& rStream, FModulePattern& rPattern, const FFixedArray<MTM_Track>& Tracks, int nChannels, FFlatMap<int, int>& rInvalidTracks)
+static bool MTM_LoadPattern(FReader& rStream, FModulePattern& rPattern, const FFixedArray<MTM_Track>& Tracks, int nChannels, bool bPlayed, FFlatMap<int, int>& rInvalidTracks)
 {
 	uint16 aTrackSeqData[32];
 	F_MOD_HANDLE_IO(rStream.ReadArrayLE(aTrackSeqData, 32));
@@ -139,7 +183,8 @@ static bool MTM_LoadPattern(FReader& rStream, FModulePattern& rPattern, const FF
 			const uint16 iTrack = aTrackSeqData[iChannel];
 			if (!Tracks.IsValidIndex(iTrack))
 			{
-				++rInvalidTracks[iTrack];
+				if (bPlayed)
+					++rInvalidTracks[iTrack];
 				continue;
 			}
 
@@ -206,7 +251,7 @@ bool FModuleSong::LoadMTM(FReader& rStream, const FModulePreferences&, FModuleIn
 	}
 
 	// Load samples
-	bool bSample16Bit[256] = { false };
+	bool bSample16Bit[256] = { };
 
 	AllocateInstruments(Header.m_nSamples);
 
@@ -232,10 +277,14 @@ bool FModuleSong::LoadMTM(FReader& rStream, const FModulePreferences&, FModuleIn
 	{
 		AllocatePatterns(nPatterns);
 
+		bool bOrderPlayed[256] = { };
+		for (int i = 0; i < nOrders; i++)
+			bOrderPlayed[m_aOrders[i]] = true;
+
 		FFlatMap<int, int> InvalidTracks;
 		for (int i = 0; i < nPatterns; i++)
 		{
-			if (!MTM_LoadPattern(rStream, m_Patterns[i], Tracks, Header.m_nChannels, InvalidTracks))
+			if (!MTM_LoadPattern(rStream, m_Patterns[i], Tracks, Header.m_nChannels, bOrderPlayed[i], InvalidTracks))
 				return false;
 		}
 
@@ -254,41 +303,16 @@ bool FModuleSong::LoadMTM(FReader& rStream, const FModulePreferences&, FModuleIn
 
 	// Load sample data
 	{
-		FArray<int8> SampleData8;
-		FArray<int16> SampleData16;
+		bool bTruncated = false;
 
 		for (int i = 0; i < m_Instruments.GetNum(); i++)
 		{
-			FModuleSample& rSample = m_Instruments[i].GetSample(0);
-
-			if (rSample.m_nSamples == 0)
-				continue;
-
-			if (bSample16Bit[i])
-			{
-				// 16-bit sample
-				SampleData16.SetNum(rSample.m_nSamples);
-				F_MOD_HANDLE_IO(rStream.ReadArrayLE(SampleData16.GetPtr(), rSample.m_nSamples));
-
-				for (auto& rData : SampleData16)
-					rData = (uint16)rData - 0x8000;
-
-				// Allocate waveform
-				rSample.m_Waveform.Allocate(SampleData16.GetPtr(), rSample.m_nSamples);
-			}
-			else
-			{
-				// 8-bit sample
-				SampleData8.SetNum(rSample.m_nSamples);
-				F_MOD_HANDLE_IO(rStream.ReadArrayNE(SampleData8.GetPtr(), rSample.m_nSamples));
-
-				for (auto& rData : SampleData8)
-					rData = (uint8)rData - 0x80;
-
-				// Allocate waveform
-				rSample.m_Waveform.Allocate(SampleData8.GetPtr(), rSample.m_nSamples);
-			}
+			if (!MTM_LoadSampleData(rStream, m_Instruments[i].GetSample(0), bSample16Bit[i], bTruncated))
+				return false;
 		}
+
+		if (bTruncated)
+			FLog::Warning("MTM: Sample data is truncated");
 	}
 
 	// Set initial panning
@@ -314,15 +338,11 @@ bool FModuleSong::LoadMTM(FReader& rStream, const FModulePreferences&, FModuleIn
 		pModuleInfo->m_Name.Replace('\0', ' ');
 		pModuleInfo->m_Name.Trim();
 
-		// Comment is in rows of 40 characters including a null termination
-		// Replace null termination with a line break
-		for (int i = 39; i < pModuleInfo->m_Comment.GetLength(); i += 40)
-		{
-			F_ASSERT(pModuleInfo->m_Comment[i] == 0);
-			pModuleInfo->m_Comment[i] = '\n';
-		}
+		// Comment is in rows of 40 characters padded with nulls. A row can use all 40 characters
+		for (int i = (pModuleInfo->m_Comment.GetLength() - 1) / 40 * 40; i > 0; i -= 40)
+			pModuleInfo->m_Comment.InsertAt(i, '\n');
 
-		// Replace remaining null terminators with spaces
+		// Replace the padding with spaces
 		pModuleInfo->m_Comment.Replace('\0', ' ');
 		pModuleInfo->m_Comment.TrimTrailing();
 	}
