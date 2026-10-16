@@ -59,10 +59,11 @@ void FTextBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 {
 	LSuperClass::Paint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
-	const bint bFocused = PaintFlags & PAINTFLAG_FOCUSED;
+	const bool bDisabled = GetFlags().IsSet(FLAG_DISABLED);
+	const bool bFocused = (PaintFlags & PAINTFLAG_FOCUSED) != 0 && !bDisabled;
 	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
 	const FStyleBrush& BorderBrush = pStyleSheet->FindBrush("TEXTBOX");
-	const FColor32 TextColor = GetTextColor(pStyleSheet);
+	const FColor32 TextColor = bDisabled ? pStyleSheet->GetColor(F_UI_COLOR_DISABLEDTEXT) : GetTextColor(pStyleSheet);
 	const FColor32 TextColorDim(TextColor, uint8(TextColor.GetAlphaI8() * 32 / 256));
 	const auto TextStyle = GetTextStyle(pStyleSheet);
 
@@ -77,10 +78,10 @@ void FTextBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 		pStyleSheet->PaintBrush(pCanvas, "HIGHLIGHT", Rect);
 
 	// Paint text
-	if (m_Text.IsNonEmpty() || ((PaintFlags & PAINTFLAG_FOCUSED) && !m_TextBoxFlags.IsSet(TEXTBOXFLAG_READONLY)))
+	if (m_Text.IsNonEmpty() || (bFocused && !m_TextBoxFlags.IsSet(TEXTBOXFLAG_READONLY)))
 	{
 		FTextEditParams TextEditParams;
-		TextEditParams.m_bPaintCaret = !m_TextBoxFlags.IsSet(TEXTBOXFLAG_READONLY) && (PaintFlags & PAINTFLAG_FOCUSED);
+		TextEditParams.m_bPaintCaret = !m_TextBoxFlags.IsSet(TEXTBOXFLAG_READONLY) && bFocused;
 		TextEditParams.m_bPaintSelection = m_SelectionStart != m_CaretPosition;
 		TextEditParams.m_CaretPosition = m_CaretPosition;
 		TextEditParams.m_SelectionColor = pStyleSheet->GetColor(bFocused ? F_UI_COLOR_SELECTION : F_UI_COLOR_SELECTION_INACTIVE);

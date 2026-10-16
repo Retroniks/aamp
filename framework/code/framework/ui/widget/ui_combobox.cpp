@@ -107,7 +107,7 @@ void FComboBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FC
 	}
 
 	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
-	const FColor32& TextColor = bDisabled ? pStyleSheet->GetColor("COMBOBOX.DISABLEDTEXT") : GetTextColor(pStyleSheet);
+	const FColor32& TextColor = bDisabled ? pStyleSheet->GetColor(F_UI_COLOR_DISABLEDTEXT) : GetTextColor(pStyleSheet);
 
 	if (m_Values.IsValidIndex(m_iSelected))
 	{

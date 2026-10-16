@@ -24,6 +24,7 @@ extern constexpr FHashKey F_UI_COLOR_SELECTION = "SELECTION";
 extern constexpr FHashKey F_UI_COLOR_SELECTION_INACTIVE = "SELECTIONINACTIVE";
 extern constexpr FHashKey F_UI_COLOR_DROPTARGET_VALID = "DROPTARGETVALID";
 extern constexpr FHashKey F_UI_COLOR_DROPTARGET_INVALID = "DROPTARGETINVALID";
+extern constexpr FHashKey F_UI_COLOR_DISABLEDTEXT = "DISABLEDTEXT";
 
 // ----------------------------------------------------------------
 // Function:	ScaleDisplay

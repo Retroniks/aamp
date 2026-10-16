@@ -106,7 +106,7 @@ void FButton::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCan
 	if (m_Text.IsNonEmpty())
 	{
 		const FFont* pFont = pStyleSheet->GetFont(Style);
-		const FColor32& TextColor = bDisabled ? pStyleSheet->GetColor("BUTTON.DISABLEDTEXT") : GetTextColor(pStyleSheet);
+		const FColor32& TextColor = bDisabled ? pStyleSheet->GetColor(F_UI_COLOR_DISABLEDTEXT) : GetTextColor(pStyleSheet);
 
 		pCanvas->PaintText(Rect.GetTranslated(ContentOffset), m_Text, pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
 	}
