@@ -44,6 +44,7 @@ constexpr FCommandLineSwitchDef SWITCH_RENDER_CEILING = { 0, "render-ceiling", "
 constexpr FCommandLineSwitchDef SWITCH_RENDER_OVERWRITE = { 0, "render-overwrite", "Overwrite existing rendered files instead of skipping them", 0 };
 constexpr FCommandLineSwitchDef SWITCH_REGRESSION_TEST = { 0, "regression-test", "Run regression test", FCommandLineSwitchDef::HIDDEN };
 constexpr FCommandLineSwitchDef SWITCH_LOAD_TEST = { 0, "load-test", "Run load test", FCommandLineSwitchDef::HIDDEN };
+constexpr FCommandLineSwitchDef SWITCH_SECTIONS = { 0, "sections", "Print the song sections in the load test", FCommandLineSwitchDef::HIDDEN };
 constexpr FCommandLineSwitchDef SWITCH_LOG = { 0, "log", "Write log output to file", FCommandLineSwitchDef::REQUIRE_VALUE | FCommandLineSwitchDef::HIDDEN };
 
 // Helper functions to print to stdout without using FLog, which is suppressed in Initialize
@@ -110,7 +111,7 @@ int AMoudlePlayerConsoleApp::Initialize(int nArgs, const char** ppArgs)
 	}
 	if (m_CommandLine.HasSwitch(SWITCH_LOAD_TEST))
 	{
-		return Terminate(RunLoadTests());
+		return Terminate(RunLoadTests(m_CommandLine.HasSwitch(SWITCH_SECTIONS)));
 	}
 
 	// Render songs to files, which needs no console or audio device
@@ -390,6 +391,7 @@ bool AMoudlePlayerConsoleApp::ParseCommandLine(int nArgs, const char** ppArgs, L
 	m_CommandLine.RegisterSwitch(SWITCH_RENDER_OVERWRITE);
 	m_CommandLine.RegisterSwitch(SWITCH_REGRESSION_TEST);
 	m_CommandLine.RegisterSwitch(SWITCH_LOAD_TEST);
+	m_CommandLine.RegisterSwitch(SWITCH_SECTIONS);
 	m_CommandLine.RegisterSwitch(SWITCH_LOG);
 
 	const bool bParseSuccessful = m_CommandLine.Parse(nArgs, ppArgs);

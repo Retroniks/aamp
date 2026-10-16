@@ -74,9 +74,17 @@ int AMoudlePlayerConsoleApp::RunRegressionTests()
 			Channels.SetNum(Replayer.GetNumVirtualChannels());
 
 			const FModuleState& State = Frame.m_State;
+			int iSection = 0;
 
 			while (Replayer.RenderFrame(Frame))
 			{
+				// A section after the first starts with a line of its start order
+				if (State.GetSection() != iSection)
+				{
+					iSection = State.GetSection();
+					Log += FStringFormat("SECTION:%.2X\n", State.GetOrder());
+				}
+
 				for (const FModuleEvent& Event : Frame.m_Events)
 				{
 					LTestChannel& rChannel = Channels[Event.m_iVirtualChannel];
@@ -222,10 +230,11 @@ int AMoudlePlayerConsoleApp::RunRegressionTests()
 // Function:	RunLoadTests
 // Description:	N/A
 // ----------------------------------------------------------------
-int AMoudlePlayerConsoleApp::RunLoadTests()
+int AMoudlePlayerConsoleApp::RunLoadTests(bool bPrintSections)
 {
 	FModuleInfo Info;
 	FModuleSong Song;
+	FModuleSections Sections;
 
 	ASongReaderUtil SongReaderUtil;
 	FHashMap<FString, int> FormatToCount;
@@ -234,6 +243,7 @@ int AMoudlePlayerConsoleApp::RunLoadTests()
 	int nLoadedWithErrors = 0;
 	int nWarnings = 0;
 	int nErrors = 0;
+	int nWithSections = 0;
 
 	// Start timer
 	FTimer Timer;
@@ -307,6 +317,28 @@ int AMoudlePlayerConsoleApp::RunLoadTests()
 				FLog::Print("%s\n", Line.GetPtr());
 		}
 
+		// Print the start order, the number of orders, the length and the orders in play order of each section of a song with more than one
+		if (bLoaded && bPrintSections)
+			Sections.Build(&Song);
+
+		if (bLoaded && bPrintSections && Sections.GetNum() > 1)
+		{
+			nWithSections++;
+
+			for (int iSection = 0; iSection < Sections.GetNum(); iSection++)
+			{
+				const int nOrders = Sections.GetNumOrders(iSection);
+				const int Seconds = int(Sections.GetLength(iSection).ToSecondsI64());
+
+				FLog::Print("  Section %d: order %.2X, %d orders, %d:%.2d (", iSection, Sections.GetStartOrder(iSection), nOrders, Seconds / 60, Seconds % 60);
+
+				for (int j = 0; j < nOrders; j++)
+					FLog::Print(j > 0 ? " %.2X" : "%.2X", Sections.GetOrder(iSection, j));
+
+				FLog::Print(")\n");
+			}
+		}
+
 		// Abort if user requested break
 		if (FSystem::IsBreakRequested())
 		{
@@ -329,6 +361,8 @@ int AMoudlePlayerConsoleApp::RunLoadTests()
 	FLog::Print("  %d loaded with errors\n", nLoadedWithErrors);
 	FLog::Print("  %d warnings logged\n", nWarnings);
 	FLog::Print("  %d errors logged\n", nErrors);
+	if (bPrintSections)
+		FLog::Print("  %d with song sections\n", nWithSections);
 
 	if (nLoadedWithErrors > 0)
 		return 2;
