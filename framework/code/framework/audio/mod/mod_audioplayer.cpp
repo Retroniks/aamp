@@ -52,10 +52,14 @@ bool FModuleAudioPlayer::Play(const FModuleSong* pModule)
 	for (int i = 0; i < nVirtualChannels; i++)
 		m_VirtualChannelInfos[i].m_iVoice = 2 * i;
 
-	// Create voice group with two voices per virtual channel and the mix volume of the song (0 - 128) as an output gain
-	m_SongVolumeDB = FAudioUtil::ConvertLinear2dB(float32(pModule->GetMixVolume()) * (1.0f / 128.0f));
+	// Set mix volume which is stored as 0 - 128 in the module
+	m_SongVolumeDB = FAudioUtil::ConvertLinear2dB(float32(pModule->GetMixVolume()) / 128.0f);
+
+	// Create voice group
 	m_VoiceGroup = m_pSubmix->CreateVoices<FModuleVoice>(nVirtualChannels * 2);
 	m_VoiceGroup->SetVolumeDB(m_VolumeDB + m_SongVolumeDB);
+	for (int i = 0; i < m_VoiceGroup->GetNumVoices(); i++)
+		m_VoiceGroup->GetVoice(i).SetInterpolation(m_bInterpolation);
 
 	// Create one voice for all AdLib channels
 	for (int i = 0; i < pModule->GetNumChannels(); i++)
@@ -200,7 +204,7 @@ void FModuleAudioPlayer::SetVolumeDB(float dB)
 
 	m_VolumeDB = dB;
 
-	if (m_VoiceGroup)
+	if (m_VoiceGroup != nullptr)
 		m_VoiceGroup->SetVolumeDB(dB + m_SongVolumeDB);
 
 	if (m_AdlibVoiceGroup != nullptr)
@@ -268,7 +272,9 @@ void FModuleAudioPlayer::SetInterpolation(bool bInterpolation)
 {
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
-	if (m_VoiceGroup)
+	m_bInterpolation = bInterpolation;
+
+	if (m_VoiceGroup != nullptr)
 	{
 		for (int i = 0; i < m_VoiceGroup->GetNumVoices(); i++)
 			m_VoiceGroup->GetVoice(i).SetInterpolation(bInterpolation);

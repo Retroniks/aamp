@@ -125,4 +125,5 @@ private:
 	float m_AdlibVolumeDB = 0.0f;			// Output gain of the AdLib channels of an S3M song
 	bool m_bVisualize = false;
 	bool m_bMono = false;
+	bool m_bInterpolation = true;
 };
