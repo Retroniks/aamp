@@ -100,6 +100,8 @@ public:
 	float64 ParseFloat64() const;
 	// Translate a named enum to an integral value representing that enum starting at Base and increasing
 	template <typename TENUM> TENUM ParseEnum(const char** ppTbl, int Base = 0);
+	// Translate a named enum like ParseEnum, returns false and leaves the value as it is if the table has no such name
+	template <typename TENUM> bool TryParseEnum(TENUM& rValue, const char** ppTbl, int Base = 0) const;
 	// Translate a string of format "+flag0+flag1-flag2" into an integral value using the supplied table for mapping a flag name to a bit value
 	template <FConcept::Unsigned TVALUE> bool ParseFlags(TVALUE& rValue, const char** ppTbl, int BaseBit = 0);
 
@@ -196,20 +198,35 @@ F_ASSERT_STATIC(sizeof(FString) == 128);
 template <typename TENUM>
 TENUM FString::ParseEnum(const char** ppTbl, int Base)
 {
+	TENUM Value = TENUM();
+	F_VERIFY_MSG(TryParseEnum(Value, ppTbl, Base), "Invalid enum value");
+
+	return Value;
+}
+
+// ----------------------------------------------------------------
+// Function:	TryParseEnum
+// Description:	N/A
+// ----------------------------------------------------------------
+template <typename TENUM>
+bool FString::TryParseEnum(TENUM& rValue, const char** ppTbl, int Base) const
+{
 	int Value = Base;
 	const FString StrLower = GetLowerCase();
 
 	while (*ppTbl)
 	{
 		if (StrLower == *ppTbl)
-			return TENUM(Value);
+		{
+			rValue = TENUM(Value);
+			return true;
+		}
 
 		++ppTbl;
 		++Value;
 	}
 
-	F_ASSERT_MSG(false, "Invalid enum value");
-	return TENUM();
+	return false;
 }
 
 // ----------------------------------------------------------------
