@@ -114,14 +114,17 @@ void FArrangedWidget::Repaint() const
 // ----------------------------------------------------------------
 void FArrangedWidget::Rearrange()
 {
-	if (!m_bRearrange)
-	{
-		m_bRearrange = true;
+	m_bRearrange = true;
 
-		auto Parent = m_pWidget->GetParent();
-		if (Parent)
-			Parent->Rearrange(false);
-	}
+	// A hidden parent takes no space, so nothing above it depends on its children
+	const FSharedPtr<FWidget> Parent = m_pWidget->GetParent();
+	if (Parent == nullptr || Parent->IsHidden())
+		return;
+
+	if (Parent->m_Arranged.m_bRearrange)
+		Parent->m_Arranged.Rearrange();
+	else
+		Parent->Rearrange(false);
 }
 
 // ----------------------------------------------------------------
