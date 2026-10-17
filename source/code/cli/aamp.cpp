@@ -32,7 +32,7 @@ F_CLASS_LINK(FAudioDriver_MiniAudio);
 constexpr FCommandLineSwitchDef SWITCH_SHUFFLE = { 's', "shuffle", "Shuffle playlist after loading", 0 };
 constexpr FCommandLineSwitchDef SWITCH_LOAD_STARRED = { 0, "load-starred", "Load starred songs", 0 };
 constexpr FCommandLineSwitchDef SWITCH_LOAD_PLAYLIST = { 0, "load-playlist", "Load songs from .m3u file", 0 };
-constexpr FCommandLineSwitchDef SWITCH_NO_LOOP = { 0, "no-loop", "End songs with infinite loops", 0 };
+constexpr FCommandLineSwitchDef SWITCH_LOOP = { 0, "loop", "Set the loop mode of songs to auto, never or always (default never)", FCommandLineSwitchDef::REQUIRE_VALUE };
 constexpr FCommandLineSwitchDef SWITCH_NO_INTERPOLATION = { 0, "no-interpolation", "Disable sample interpolation", 0 };
 constexpr FCommandLineSwitchDef SWITCH_NO_COLORS = { 0, "no-colors", "Disable colored output", 0 };
 constexpr FCommandLineSwitchDef SWITCH_MONO = { 0, "mono", "Force mono mixing", 0 };
@@ -64,6 +64,26 @@ static void TruncateFilename(FString& rFilename, int MaxLength)
 		rFilename = rFilename.GetSubstring(0, MaxLength - 2);
 		rFilename += "..";
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	ParseLoopMode
+// Description:	Logs an error and returns false if the loop switch names no loop mode
+// ----------------------------------------------------------------
+static bool ParseLoopMode(const FCommandLine& CommandLine, FModuleLoopMode& rLoopMode)
+{
+	FString Value;
+	if (!CommandLine.GetSwitchValue(SWITCH_LOOP, Value))
+		return true;
+
+	// The names are in the order of the loop modes
+	const char* ppNames[] = { "auto", "never", "always", nullptr };
+	if (Value.TryParseEnum(rLoopMode, ppNames))
+		return true;
+
+	FLog::Error("'--%s=%s' is not a valid value, expected auto, never or always", SWITCH_LOOP.m_pLongName, Value.GetPtr());
+
+	return false;
 }
 
 // ----------------------------------------------------------------
@@ -132,7 +152,7 @@ int AMoudlePlayerConsoleApp::Initialize(int nArgs, const char** ppArgs)
 	if (!CreateAudioDriver(Options.m_SampleRate))
 		return 1;
 
-	CreatePlayer();
+	CreatePlayer(Options.m_LoopMode);
 	PlayFirstSong();
 
 	// Create rendering thread
@@ -381,7 +401,7 @@ bool AMoudlePlayerConsoleApp::ParseCommandLine(int nArgs, const char** ppArgs, L
 	m_CommandLine.RegisterSwitch(SWITCH_SHUFFLE);
 	m_CommandLine.RegisterSwitch(SWITCH_LOAD_STARRED);
 	m_CommandLine.RegisterSwitch(SWITCH_LOAD_PLAYLIST);
-	m_CommandLine.RegisterSwitch(SWITCH_NO_LOOP);
+	m_CommandLine.RegisterSwitch(SWITCH_LOOP);
 	m_CommandLine.RegisterSwitch(SWITCH_NO_INTERPOLATION);
 	m_CommandLine.RegisterSwitch(SWITCH_NO_COLORS);
 	m_CommandLine.RegisterSwitch(SWITCH_MONO);
@@ -417,7 +437,8 @@ bool AMoudlePlayerConsoleApp::ParseCommandLine(int nArgs, const char** ppArgs, L
 	const bool bSampleRateValid = m_CommandLine.ParseSwitchValue(SWITCH_RATE, rOptions.m_SampleRate, AAMP_RENDER_SAMPLE_RATE_MIN, AAMP_RENDER_SAMPLE_RATE_MAX);
 	const bool bNormalizeValid = m_CommandLine.ParseSwitchValue(SWITCH_RENDER_NORMALIZE, rOptions.m_NormalizeLUFS, -70.0f, 0.0f);
 	const bool bCeilingValid = m_CommandLine.ParseSwitchValue(SWITCH_RENDER_CEILING, rOptions.m_LimiterCeilingDB, AAMP_RENDER_CEILING_DB_MIN, AAMP_RENDER_CEILING_DB_MAX);
-	const bool bSwitchesValid = bParseSuccessful && bSampleRateValid && bNormalizeValid && bCeilingValid;
+	const bool bLoopModeValid = ParseLoopMode(m_CommandLine, rOptions.m_LoopMode);
+	const bool bSwitchesValid = bParseSuccessful && bSampleRateValid && bNormalizeValid && bCeilingValid && bLoopModeValid;
 	const bool bBothLoadSwitches = rOptions.m_bLoadStarred && rOptions.m_bLoadPlaylist;
 	const bool bNoFilePattern = nArguments < 1 && !rOptions.m_bLoadStarred;
 	const bool bPatternWithStarred = nArguments != 0 && rOptions.m_bLoadStarred;
@@ -543,12 +564,12 @@ bool AMoudlePlayerConsoleApp::CreateAudioDriver(int SampleRate)
 // Function:	CreatePlayer
 // Description:	N/A
 // ----------------------------------------------------------------
-void AMoudlePlayerConsoleApp::CreatePlayer()
+void AMoudlePlayerConsoleApp::CreatePlayer(FModuleLoopMode LoopMode)
 {
 	m_Player.Reset(new FModuleAudioPlayer(m_AudioDriver->GetMixer().GetMasterSubmixVoice()));
 	m_Player->SetVolumeDB(AAMP_HEADROOM_MODULE_DB);
 	m_Player->SetMono(m_CommandLine.HasSwitch(SWITCH_MONO));
-	m_Player->SetLoopMode(m_CommandLine.HasSwitch(SWITCH_NO_LOOP) ? FModuleLoopMode::NEVER : FModuleLoopMode::AUTO);
+	m_Player->SetLoopMode(LoopMode);
 	m_Player->SetVisualize(true);
 }
 

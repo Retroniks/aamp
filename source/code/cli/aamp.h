@@ -32,6 +32,7 @@ class AMoudlePlayerConsoleApp : public FConsoleApplication
 		float32 m_NormalizeLUFS = 0.0f;
 		float32 m_LimiterCeilingDB = 0.0f;
 		int32 m_SampleRate = 0;
+		FModuleLoopMode m_LoopMode = FModuleLoopMode::NEVER;
 		bool m_bNormalize = false;
 		bool m_bLoadStarred = false;
 		bool m_bLoadPlaylist = false;
@@ -62,7 +63,7 @@ private:
 	// Create the audio driver and the limiter of the master submix
 	bool CreateAudioDriver(int SampleRate);
 	// Create the audio player from the switches
-	void CreatePlayer();
+	void CreatePlayer(FModuleLoopMode LoopMode);
 
 	// Load and play the playing song of the playlist
 	bool PlaySong();
