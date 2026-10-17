@@ -132,7 +132,7 @@ sequential:
 {
 	"Key": "LoopSong",
 	"DisplayName": "Loop Song",
-	"Value": int "0",
+	"Value": int "1",
 
 	"Widget":
 	{
