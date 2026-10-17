@@ -408,9 +408,9 @@ bool AMoudlePlayerConsoleApp::ParseCommandLine(int nArgs, const char** ppArgs, L
 
 	// Validate
 	const int nArguments = rOptions.m_Arguments.GetNum();
-	const bool bSampleRateValid = m_CommandLine.GetSwitchValue(SWITCH_RATE, rOptions.m_SampleRate, AAMP_RENDER_SAMPLE_RATE_MIN, AAMP_RENDER_SAMPLE_RATE_MAX);
-	const bool bNormalizeValid = m_CommandLine.GetSwitchValue(SWITCH_RENDER_NORMALIZE, rOptions.m_NormalizeLUFS, -70.0f, 0.0f);
-	const bool bCeilingValid = m_CommandLine.GetSwitchValue(SWITCH_RENDER_CEILING, rOptions.m_LimiterCeilingDB, AAMP_RENDER_CEILING_DB_MIN, AAMP_RENDER_CEILING_DB_MAX);
+	const bool bSampleRateValid = m_CommandLine.ParseSwitchValue(SWITCH_RATE, rOptions.m_SampleRate, AAMP_RENDER_SAMPLE_RATE_MIN, AAMP_RENDER_SAMPLE_RATE_MAX);
+	const bool bNormalizeValid = m_CommandLine.ParseSwitchValue(SWITCH_RENDER_NORMALIZE, rOptions.m_NormalizeLUFS, -70.0f, 0.0f);
+	const bool bCeilingValid = m_CommandLine.ParseSwitchValue(SWITCH_RENDER_CEILING, rOptions.m_LimiterCeilingDB, AAMP_RENDER_CEILING_DB_MIN, AAMP_RENDER_CEILING_DB_MAX);
 	const bool bSwitchesValid = bParseSuccessful && bSampleRateValid && bNormalizeValid && bCeilingValid;
 	const bool bBothLoadSwitches = rOptions.m_bLoadStarred && rOptions.m_bLoadPlaylist;
 	const bool bNoFilePattern = nArguments < 1 && !rOptions.m_bLoadStarred;

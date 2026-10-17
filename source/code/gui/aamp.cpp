@@ -510,7 +510,7 @@ bool AModulePlayerGuiApp::CreateMainWindow()
 #ifdef F_DEBUG
 	ValidationLevel = 1;
 #endif
-	if (!CommandLine.GetSwitchValue(AAMP_SWITCH_GPU_VALIDATION, ValidationLevel, 0, 2))
+	if (!CommandLine.ParseSwitchValue(AAMP_SWITCH_GPU_VALIDATION, ValidationLevel, 0, 2))
 		return false;
 
 	const bool bGpuDriverOverridden = CommandLine.GetSwitchValue(AAMP_SWITCH_GPU_DRIVER, GpuDriverOverride);
