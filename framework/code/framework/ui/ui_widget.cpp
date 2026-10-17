@@ -354,6 +354,19 @@ void FWidget::SetHidden(bool bHidden)
 }
 
 // ----------------------------------------------------------------
+// Function:	SetDisabled
+// Description:	N/A
+// ----------------------------------------------------------------
+void FWidget::SetDisabled(bool bDisabled)
+{
+	if (IsDisabled() != bDisabled)
+	{
+		m_Flags.Set(FLAG_DISABLED, bDisabled);
+		Repaint();
+	}
+}
+
+// ----------------------------------------------------------------
 // Function:	SetParent
 // Description:	N/A
 // ----------------------------------------------------------------

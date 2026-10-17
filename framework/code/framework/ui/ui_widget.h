@@ -193,6 +193,8 @@ public:
 	void SetStyle(const FHashKey& Style);
 	// Set hidden state
 	void SetHidden(bool bHidden);
+	// Set disabled state and repaint, a disabled widget receives no input
+	void SetDisabled(bool bDisabled);
 	// Set name
 	void SetName(const FStringHash& Name) { m_Name = Name; }
 	// Set focus event
@@ -218,6 +220,8 @@ public:
 	FFlagField<LFlags>& GetFlagsRef() { return m_Flags; }
 	// Returns true if the widget is hidden
 	bool IsHidden() const { return m_Flags.IsSet(FLAG_HIDDEN); }
+	// Returns true if the widget is disabled
+	bool IsDisabled() const { return m_Flags.IsSet(FLAG_DISABLED); }
 	// Returns the arranged widget
 	FArrangedWidget& GetArranged();
 	// Returns the arranged widget
