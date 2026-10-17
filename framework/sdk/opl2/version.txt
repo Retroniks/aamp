@@ -1,0 +1,8 @@
+URL: https://github.com/8bitbubsy/st3play
+Version: 216b165183a657123e42aa1a5657086cbdb2cc59
+
+Local changes:
+- opl2.c: defines PI and CLAMP() itself instead of including st3play's dig.h
+- opl2.c: the sinc table offsets are shifted as size_t, which fixes warning C6297
+- opl2.c, opl2.h: the emulator state is in an OPL2_t instance instead of globals so several chips can play at once
+- opl2.c, opl2.h: OPL2_RenderSamples renders to one mono buffer instead of the same samples to a left and a right buffer
