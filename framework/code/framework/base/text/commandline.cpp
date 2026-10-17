@@ -291,10 +291,10 @@ bool FCommandLine::GetSwitchValue(const FCommandLineSwitchDef& Switch, FString& 
 }
 
 // ----------------------------------------------------------------
-// Function:	GetSwitchValue
+// Function:	ParseSwitchValue
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FCommandLine::GetSwitchValue(const FCommandLineSwitchDef& Switch, int32& rValue, int32 Min, int32 Max) const
+bool FCommandLine::ParseSwitchValue(const FCommandLineSwitchDef& Switch, int32& rValue, int32 Min, int32 Max) const
 {
 	const int iSwitch = FindPassedSwitch(Switch, true);
 	if (iSwitch < 0)
@@ -316,10 +316,10 @@ bool FCommandLine::GetSwitchValue(const FCommandLineSwitchDef& Switch, int32& rV
 }
 
 // ----------------------------------------------------------------
-// Function:	GetSwitchValue
+// Function:	ParseSwitchValue
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FCommandLine::GetSwitchValue(const FCommandLineSwitchDef& Switch, float32& rValue, float32 Min, float32 Max) const
+bool FCommandLine::ParseSwitchValue(const FCommandLineSwitchDef& Switch, float32& rValue, float32 Min, float32 Max) const
 {
 	const int iSwitch = FindPassedSwitch(Switch, true);
 	if (iSwitch < 0)

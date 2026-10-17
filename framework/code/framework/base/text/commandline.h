@@ -102,10 +102,10 @@ public:
 	bool HasSwitch(const FCommandLineSwitchDef& Switch) const;
 	// Sets rValue to the value of the switch and returns true if it was passed, otherwise leaves it untouched and returns false
 	bool GetSwitchValue(const FCommandLineSwitchDef& Switch, FString& rValue) const;
-	// Sets rValue to the integer value of the switch and leaves it untouched if it was not passed, an invalid value logs an error and returns false
-	bool GetSwitchValue(const FCommandLineSwitchDef& Switch, int32& rValue, int32 Min, int32 Max) const;
-	// Sets rValue to the finite float value of the switch and leaves it untouched if it was not passed, an invalid value logs an error and returns false
-	bool GetSwitchValue(const FCommandLineSwitchDef& Switch, float32& rValue, float32 Min, float32 Max) const;
+	// Parses the switch as an integer into rValue and leaves it untouched if it was not passed, returns false only for an invalid value which is logged
+	bool ParseSwitchValue(const FCommandLineSwitchDef& Switch, int32& rValue, int32 Min, int32 Max) const;
+	// Parses the switch as a finite float into rValue and leaves it untouched if it was not passed, returns false only for an invalid value which is logged
+	bool ParseSwitchValue(const FCommandLineSwitchDef& Switch, float32& rValue, float32 Min, float32 Max) const;
 	// Returns the arguments that not belong to any command
 	const FArray<FStaticString>& GetExecutableArguments() const { return m_ExeArguments; }
 	// Returns the executable path

@@ -95,7 +95,7 @@ int FTelnetApplication::Initialize(int nArgs, const char** ppArgs)
 	}
 
 	int32 Port = 23;
-	if (!CmdLine.GetSwitchValue(TELNET_SWITCH_PORT, Port, 1, 65535))
+	if (!CmdLine.ParseSwitchValue(TELNET_SWITCH_PORT, Port, 1, 65535))
 		return 1;
 
 	const uint16 nPort = uint16(Port);
