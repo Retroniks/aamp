@@ -21,7 +21,7 @@ F_CLASS_REGISTER(FButton);
 // ----------------------------------------------------------------
 bool FButton::Setup(const FPropertyMapStringKey& Properties)
 {
-	const char* pTypeNames[] = { "standard", "toggle" };
+	const char* pTypeNames[] = { "standard", "toggle", nullptr };
 
 	if (!LSuperClass::Setup(Properties))
 		return false;
