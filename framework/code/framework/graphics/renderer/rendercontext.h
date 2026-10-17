@@ -207,6 +207,8 @@ public:
 	size_t GetHeapCapacity() const { return m_pSharedData->m_Allocator.GetSize(); }
 	// Returns userdata pointer
 	void* GetUserData() { return m_pSharedData->m_pUserData; }
+	// Returns userdata pointer
+	const void* GetUserData() const { return m_pSharedData->m_pUserData; }
 
 private:
 	// Push a render block and add its begin command, suspending the active outer block
