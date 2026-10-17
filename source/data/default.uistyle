@@ -91,9 +91,19 @@
 	{
 		"FixedHeight": int "18"
 	},
+	"MainFrame.Sections":
+	{
+		"Margin": "6, 6, 6, 0"
+	},
+	"MainFrame.SectionButton":
+	{
+		"Margin": "1, 1",
+		"FixedWidth": int "75",
+		"FixedHeight": int "20"
+	},
 	"MainFrame.PositionSlider":
 	{
-		"Margin": "0, 2, 0, 0",
+		"Margin": "0, 0, 0, 0",
 		"FixedHeight": int "18"
 	},
 	"MainFrame.InstrumentName":
@@ -107,7 +117,6 @@
 	"MainFrame.DeviceInfo":
 	{
 		"Font": "FixedSys",
-		"Margin": "4, 0, 0, 0",
 		"HorizontalAlignment": "right"
 	},
 	"MainFrame.PlaybackInfo":
@@ -606,6 +615,20 @@
 		"Color": vec4 "0.941, 0.5, 0.376, 0.35",
 		"Margin": int "4"
 	},
+	"SectionButton.Active":
+	{
+		"Bitmap": "texture/selection.png",
+		"Type": "slice",
+		"Color": vec4 "0.941, 0.5, 0.376, 0.35",
+		"Margin": int "4"
+	},	
+	"SectionButton.Inactive":
+	{
+		"Bitmap": "texture/selection.png",
+		"Type": "slice",
+		"Color": vec4 "0.0, 0.0, 0.0, 0.35",
+		"Margin": int "4"
+	},	
 	"Icon.Playing":
 	{
 		"Bitmap": "texture/icon_playing.png",

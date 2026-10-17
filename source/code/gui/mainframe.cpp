@@ -34,6 +34,7 @@
 #include "../common/songreaderutil.h"
 #include "../common/songfilerenderer.h"
 #include "channelview.h"
+#include "sectionwidget.h"
 #include "mainframe.h"
 #include "renderwavdialog.h"
 #include "renderwavprogress.h"
@@ -177,6 +178,7 @@ AMainFrame::AMainFrame()
 	m_EventHandler.Register("MainFrame:DropFile", FDelegateFactory::Create<&LThisClass::Event_DropFile>(this), true);
 	m_EventHandler.Register("MainFrame:ChangeVolume", FDelegateFactory::Create<&LThisClass::Event_ChangeVolume>(this));
 	m_EventHandler.Register("MainFrame:ChangePosition", FDelegateFactory::Create<&LThisClass::Event_ChangePosition>(this));
+	m_EventHandler.Register("SectionWidget:OnChangeSection", FDelegateFactory::Create<&LThisClass::Event_ChangeSection>(this));
 
 	m_Playlist.LoadM3U(AAMP_PLAYLIST_LAST);
 }
@@ -212,8 +214,11 @@ bool AMainFrame::Setup(const FPropertyMapStringKey& Properties)
 	m_CommentWidget = FindChild("MainFrame.Comment");
 	m_VolumeWidget = FindChild("MainFrame.VolumeSlider");
 	m_PositionWidget = FindChild("MainFrame.PositionSlider");
+	m_SectionWidget = FindChild("MainFrame.Sections");
 	m_ChannelView = FindChild("MainFrame.ChannelView");
 	m_TabLayout = FindChild("MainFrame.TabLayout");
+
+	m_SectionWidget->SetHidden(true);
 
 	FSharedPtr<FButton> PlayButton = FindChild("MainFrame.Play");
 	PlayButton->m_IsTogglePressed = FDelegateFactory::Create<&LThisClass::IsPlaying>( GetThis() );
@@ -367,18 +372,24 @@ void AMainFrame::UpdateApp(const FStepInfo& StepInfo)
 			}
 
 			m_PlaybackInfoWidget->SetText(FStringFormat(
-				"Order:%.2i/%.2i Pattern:%.2i/%.2i Speed:%.02X BPM:%i Replayer: %s",
+				"Order:%.2i/%.2i Pattern:%.2i/%.2i Speed:%.02X BPM:%i Replayer:%s",
 				State.GetOrder(), m_Song.GetNumOrders() - 1,
 				State.GetPattern(), m_Song.GetNumPatterns() - 1,
 				State.GetSpeed(), State.GetTempo(),
 				pReplayerString
 			));
 
-			m_PositionWidget->SetValue(State.GetNormalizedPosition(), false);
+			RefreshSectionWidgets(State);
 		}
-		else if (m_pDecoderVoice->IsPlaying())
+		else
 		{
-			m_PositionWidget->SetValue(m_pDecoderVoice->GetNormalizedPosition(), false);
+			ClearSectionWidget();
+
+			if (m_pDecoderVoice->IsPlaying())
+			{
+				m_PositionWidget->SetDisabled(false);
+				m_PositionWidget->SetValue(m_pDecoderVoice->GetNormalizedPosition(), false);
+			}
 		}
 	}
 }
@@ -622,6 +633,57 @@ void AMainFrame::RefreshPlaylistWidget()
 	m_PlaylistFilterWidget->Repaint();
 
 	GetUserInterface()->UnlockMutex();
+}
+
+// ----------------------------------------------------------------
+// Function:	RefreshSectionWidgets
+// Description:	N/A
+// ----------------------------------------------------------------
+void AMainFrame::RefreshSectionWidgets(const FModuleState& State)
+{
+	const bool bSectionsChanged = m_hSectionJob.IsValid() && GetUserInterface()->GetThreadPool()->TryWaitJob(m_hSectionJob);
+	if (bSectionsChanged)
+	{
+		m_Sections = FMove(m_SectionJob.GetSections());
+		m_hSectionJob.Invalidate();
+	}
+
+	FDuration SectionLength;
+	FDuration SectionTime;
+
+	const int iSection = m_Sections.FindPlaying(State, SectionTime);
+	if (iSection >= 0)
+		SectionLength = m_Sections.GetLength(iSection);
+
+	// The time passes the length when an order loops in AUTO loop mode
+	const bool bValidLength = SectionLength.IsPositive();
+	m_PositionWidget->SetValue(bValidLength ? float32((SectionTime % SectionLength).ToNanosecondsF64() / SectionLength.ToNanosecondsF64()) : 0.0f, false);
+	m_PositionWidget->SetDisabled(!bValidLength);
+
+	if (bSectionsChanged || iSection != m_SectionWidget->GetPlayingSection())
+	{
+		GetUserInterface()->LockMutex();
+
+		if (bSectionsChanged)
+			m_SectionWidget->SetSections(m_Sections);
+		m_SectionWidget->SetPlayingSection(iSection);
+
+		GetUserInterface()->UnlockMutex();
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	ClearSectionWidget
+// Description:	N/A
+// ----------------------------------------------------------------
+void AMainFrame::ClearSectionWidget()
+{
+	if (!m_SectionWidget->IsHidden())
+	{
+		GetUserInterface()->LockMutex();
+		m_SectionWidget->SetSections(FModuleSections());
+		GetUserInterface()->UnlockMutex();
+	}
 }
 
 // ----------------------------------------------------------------
@@ -896,14 +958,21 @@ void AMainFrame::Play(bool bScrollTo)
 
 		if (m_Song.Load(*Reader, ModulePreferences, &m_Info))
 		{
+			// The section widget keeps the buttons of the last song until the job is done, which would otherwise hide and show it
+			m_Sections.Clear();
+
 			m_pPlayer->Play(&m_Song);
 			m_pApp->ApplyInterpolation();
+
+			m_SectionJob.SetSong(&m_Song);
+			m_hSectionJob = GetUserInterface()->GetThreadPool()->Schedule(&m_SectionJob);
 		}
 		else
 		{
 			m_pDecoderVoice->Start(Reader);
-			m_PositionWidget->SetValue(0.0f, false);
 		}
+
+		m_PositionWidget->SetValue(0.0f, false);
 
 		RefreshSongWidgets();
 
@@ -944,6 +1013,10 @@ void AMainFrame::Stop()
 	if (m_pAudioDriver)
 		m_pAudioDriver->Stop();
 
+	// The next song reuses the section job and replaces the song it reads
+	GetUserInterface()->GetThreadPool()->WaitJob(m_hSectionJob);
+	m_hSectionJob.Invalidate();
+
 	// Clear song widgets
 	m_CommentWidget->SetText("");
 	m_ModuleNameWidget->SetText("");
@@ -951,6 +1024,8 @@ void AMainFrame::Stop()
 	m_PlaybackInfoWidget->SetText("");
 	m_DetailsWidget->ClearList();
 	m_InstrumentsWidget->ClearList();
+	m_PositionWidget->SetValue(0.0f, false);
+	m_PositionWidget->SetDisabled(true);
 
 	// Update status
 	m_bPlaying = false;
@@ -1666,13 +1741,36 @@ bool AMainFrame::Event_ChangePosition(FUserInterface*, const FSharedPtr<FWidgetE
 {
 	if (m_pPlayer && m_pPlayer->IsPlaying())
 	{
-		const float32 Position = FSafeCast<FWidgetEvent_Parameter<float32>>(Event)->GetParameter();
-		m_pPlayer->DumbSeek(Position);
+		// The position covers the section of the playing order
+		FDuration SectionTime;
+		const int iSection = m_Sections.FindPlaying(m_ChannelView->GetState(), SectionTime);
+		if (iSection >= 0)
+		{
+			const float32 Position = FSafeCast<FWidgetEvent_Parameter<float32>>(Event)->GetParameter();
+			const FDuration Time = FDuration::FromNanosecondsI64(int64(Position * m_Sections.GetLength(iSection).ToNanosecondsF64()));
+			m_pPlayer->Seek(m_Sections, iSection, Time);
+		}
 	}
 	else if (m_pDecoderVoice != nullptr && m_pDecoderVoice->IsPlaying())
 	{
 		const float32 Position = FSafeCast<FWidgetEvent_Parameter<float32>>(Event)->GetParameter();
 		m_pDecoderVoice->Seek(Position);
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_ChangeSection
+// Description:	N/A
+// ----------------------------------------------------------------
+bool AMainFrame::Event_ChangeSection(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
+{
+	if (m_pPlayer && m_pPlayer->IsPlaying())
+	{
+		const int iSection = FSafeCast<FWidgetEvent_Parameter<int>>(Event)->GetParameter();
+		if (m_Sections.IsValidIndex(iSection))
+			m_pPlayer->Seek(m_Sections, iSection, FDuration());
 	}
 
 	return true;

@@ -261,6 +261,12 @@ sequential:
 					},
 					sequential:
 					{
+						"Class": "ASectionWidget",
+						"Style": "MainFrame.Sections",
+						"Name": "MainFrame.Sections"
+					},
+					sequential:
+					{
 						"Class": "FSlider",
 						"Style": "MainFrame.PositionSlider",
 						"Name": "MainFrame.PositionSlider",

@@ -10,8 +10,11 @@
 #include <framework/ui/layout/ui_filllayout.h>
 #include <framework/audio/base/audiodrv.h>
 #include <framework/base/time/time.h>
+#include <framework/base/concurrency/mutex.h>
+#include <framework/audio/mod/replayer/mod_replayer.h>
 #include "../common/playlist.h"
 #include "../common/starred.h"
+#include "sectionjob.h"
 
 class FLabel;
 class FSlider;
@@ -26,6 +29,7 @@ class FModuleAudioPlayer;
 class FGpuContext;
 class FStepInfo;
 class AChannelView;
+class ASectionWidget;
 class APlaylistSongWidget;
 class AModulePlayerGuiApp;
 
@@ -67,6 +71,8 @@ private:
 	void RefreshDeviceInfo();
 	void RefreshSongWidgets();
 	void RefreshPlaylistWidget();
+	void RefreshSectionWidgets(const FModuleState& State);
+	void ClearSectionWidget();
 	void OpenPopup(const FString&);
 	void ClosePopup();
 	void ShowMessage(const FString& Caption, const FString& Message);
@@ -119,6 +125,7 @@ private:
 	bool Event_DropFile(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_ChangeVolume(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_ChangePosition(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	bool Event_ChangeSection(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 
 private:
 	AModulePlayerGuiApp* m_pApp = nullptr;
@@ -137,6 +144,7 @@ private:
 	FSharedPtr<FListView> m_InstrumentsWidget;
 	FSharedPtr<FSlider> m_VolumeWidget;
 	FSharedPtr<FSlider> m_PositionWidget;
+	FSharedPtr<ASectionWidget> m_SectionWidget;
 	FSharedPtr<FWidget_Brush> m_VolumeIconWidget;
 	FSharedPtr<FLabel> m_CommentWidget;
 	APlaylist m_Playlist;
@@ -160,4 +168,8 @@ private:
 	bool m_bPlaying = false;
 	bool m_bPaused = false;
 	bool m_bStarred = false;
+
+	ASectionJob m_SectionJob;
+	FJobHandle m_hSectionJob;
+	FModuleSections m_Sections;
 };
