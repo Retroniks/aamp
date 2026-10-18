@@ -302,15 +302,10 @@ bool AChannelView::OnMouseClick(const FInputState& InputState, int /*Button*/)
 // Function:	OnMouseRelease
 // Description:	N/A
 // ----------------------------------------------------------------
-bool AChannelView::OnMouseRelease(const FInputState&, int /*Button*/)
+bool AChannelView::OnMouseRelease(const FInputState&, int Button)
 {
-	if (m_pPlayer && m_bSoloing)
-	{
-		for (int iChannel = m_ChannelVisInfo.GetNum(); iChannel--;)
-			m_pPlayer->SetChannelMute(iChannel, false);
-	}
-
-	m_bSoloing = false;
+	if (Button == F_INPUT_MOUSE_1 && m_bSoloing)
+		StopSoloing();
 
 	return false;
 }
@@ -327,23 +322,32 @@ bool AChannelView::OnMouseMove(const FInputState& InputState)
 		const int x = GetArranged().GetLocalPosition(InputState.GetMousePosition()).x - Layout.m_GutterWidth;
 		const int iSoloChannel = x >= 0 ? x / Layout.m_ColumnWidth : -1;
 
-		m_bSoloing = iSoloChannel >= 0 && iSoloChannel < m_ChannelVisInfo.GetNum();
-
-		if (m_bSoloing)
+		if (iSoloChannel >= 0 && iSoloChannel < m_ChannelVisInfo.GetNum())
 		{
 			for (int iChannel = m_ChannelVisInfo.GetNum(); iChannel--;)
 				m_pPlayer->SetChannelMute(iChannel, iChannel != iSoloChannel);
+
+			m_bSoloing = true;
 		}
 		else
 		{
-			for (int iChannel = m_ChannelVisInfo.GetNum(); iChannel--;)
-				m_pPlayer->SetChannelMute(iChannel, false);
+			StopSoloing();
 		}
 
 		return true;
 	}
 
 	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	OnMouseLeave
+// Description:	N/A
+// ----------------------------------------------------------------
+void AChannelView::OnMouseLeave(const FInputState&)
+{
+	if (m_bSoloing)
+		StopSoloing();
 }
 
 // ----------------------------------------------------------------
@@ -426,6 +430,21 @@ void AChannelView::UpdateSpectrumPeaks(float32 DeltaTime)
 			rPeak.m_Peak = FMax(rPeak.m_Peak, Magnitude);
 		}
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	StopSoloing
+// Description:	N/A
+// ----------------------------------------------------------------
+void AChannelView::StopSoloing()
+{
+	if (m_pPlayer != nullptr)
+	{
+		for (int iChannel = m_ChannelVisInfo.GetNum(); iChannel--;)
+			m_pPlayer->SetChannelMute(iChannel, false);
+	}
+
+	m_bSoloing = false;
 }
 
 // ----------------------------------------------------------------

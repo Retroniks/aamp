@@ -137,6 +137,8 @@ public:
 	virtual bool OnMouseRelease(const FInputState&, int Button) override;
 	// Solos the channel under the mouse while the button is down
 	virtual bool OnMouseMove(const FInputState&) override;
+	// Unmutes all channels when the mouse leaves while soloing, since the release goes to another widget
+	virtual void OnMouseLeave(const FInputState&) override;
 
 	// Returns the player state of the last frame
 	const FModuleState& GetState() const { return m_FrameVis.m_State; }
@@ -146,6 +148,8 @@ private:
 	void UpdateLevels(float32 DeltaTime);
 	// Holds and lets fall the peaks of the spectrum bars over the frame time
 	void UpdateSpectrumPeaks(float32 DeltaTime);
+	// Unmutes all channels and ends soloing
+	void StopSoloing();
 	// Returns the width of the note column from the style sheet
 	int GetColumnWidth() const;
 	// Returns the column layout for the arranged width, shared by painting and mouse hit testing
