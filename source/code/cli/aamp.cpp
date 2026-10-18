@@ -42,6 +42,8 @@ constexpr FCommandLineSwitchDef SWITCH_RENDER_WAV = { 0, "render-wav", "Render s
 constexpr FCommandLineSwitchDef SWITCH_RENDER_NORMALIZE = { 0, "render-normalize", "Normalize rendered songs to a target loudness in LUFS (ITU-R BS.1770-4 / EBU R128)", FCommandLineSwitchDef::REQUIRE_VALUE };
 constexpr FCommandLineSwitchDef SWITCH_RENDER_CEILING = { 0, "render-ceiling", "Set the limiter ceiling of rendered songs in dBFS", FCommandLineSwitchDef::REQUIRE_VALUE };
 constexpr FCommandLineSwitchDef SWITCH_RENDER_OVERWRITE = { 0, "render-overwrite", "Overwrite existing rendered files instead of skipping them", 0 };
+constexpr FCommandLineSwitchDef SWITCH_RENDER_STEMS = { 0, "render-stems", "Render each channel of a song to its own file in a directory named after the song (stems)", 0 };
+constexpr FCommandLineSwitchDef SWITCH_RENDER_SECTIONS = { 0, "render-sections", "Render each section of a song with more than one to its own file", 0 };
 constexpr FCommandLineSwitchDef SWITCH_REGRESSION_TEST = { 0, "regression-test", "Run regression test", FCommandLineSwitchDef::HIDDEN };
 constexpr FCommandLineSwitchDef SWITCH_LOAD_TEST = { 0, "load-test", "Run load test", FCommandLineSwitchDef::HIDDEN };
 constexpr FCommandLineSwitchDef SWITCH_SECTIONS = { 0, "sections", "Print the song sections in the load test", FCommandLineSwitchDef::HIDDEN };
@@ -389,6 +391,8 @@ bool AMoudlePlayerConsoleApp::ParseCommandLine(int nArgs, const char** ppArgs, L
 	m_CommandLine.RegisterSwitch(SWITCH_RENDER_NORMALIZE);
 	m_CommandLine.RegisterSwitch(SWITCH_RENDER_CEILING);
 	m_CommandLine.RegisterSwitch(SWITCH_RENDER_OVERWRITE);
+	m_CommandLine.RegisterSwitch(SWITCH_RENDER_STEMS);
+	m_CommandLine.RegisterSwitch(SWITCH_RENDER_SECTIONS);
 	m_CommandLine.RegisterSwitch(SWITCH_REGRESSION_TEST);
 	m_CommandLine.RegisterSwitch(SWITCH_LOAD_TEST);
 	m_CommandLine.RegisterSwitch(SWITCH_SECTIONS);
@@ -977,13 +981,15 @@ int AMoudlePlayerConsoleApp::RenderFiles(const FString& Directory, const LOption
 	const bool bMono = m_CommandLine.HasSwitch(SWITCH_MONO);
 	const bool bInterpolation = m_CommandLine.HasSwitch(SWITCH_NO_INTERPOLATION) == false;
 	const bool bOverwrite = m_CommandLine.HasSwitch(SWITCH_RENDER_OVERWRITE);
+	const bool bStems = m_CommandLine.HasSwitch(SWITCH_RENDER_STEMS);
+	const bool bSections = m_CommandLine.HasSwitch(SWITCH_RENDER_SECTIONS);
 
 	// Copy the songs and decide the files before any job runs, so the names are unique and the skipped files print in playlist order
 	FArray<FPath> Songs;
 	for (int i = 0; i < m_Playlist.GetNum(); i++)
 		Songs.PushBack(m_Playlist.GetSong(i));
 
-	const FArray<FPath> OutputFilenames = ASongFileRenderer::MakeOutputFilenames(OutputDirectory, Songs, false);
+	const FArray<FPath> OutputFilenames = ASongFileRenderer::MakeOutputFilenames(OutputDirectory, Songs, bStems);
 
 	// The result lines are printed whole under the mutex, since the console color is global
 	FMutex PrintMutex;
@@ -1003,7 +1009,7 @@ int AMoudlePlayerConsoleApp::RenderFiles(const FString& Directory, const LOption
 	int nSkipped = 0;
 	for (int i = 0; i < Songs.GetNum(); i++)
 	{
-		if (!bOverwrite && FFileSystem::FileExists(OutputFilenames[i]))
+		if (!bOverwrite && ASongFileRenderer::IsRendered(OutputFilenames[i], bStems, bSections))
 		{
 			PrintResult(FAnsiColor::GRAY, "SKIP", Songs[i].GetFilename(), "");
 			nSkipped++;
@@ -1045,7 +1051,30 @@ int AMoudlePlayerConsoleApp::RenderFiles(const FString& Directory, const LOption
 
 				ASongFileRenderer Renderer(SampleRate, FWavSampleFormat::INT_16, bMono, bInterpolation, Options.m_bNormalize, Options.m_NormalizeLUFS, Options.m_LimiterCeilingDB);
 
-				if (bLoaded && Renderer.Render(Song, OutputFilenames[iSong]))
+				bool bRendered = false;
+				if (bLoaded)
+				{
+					if (bSections)
+						bRendered = Renderer.RenderSections(Song, bStems, OutputFilenames[iSong]);
+					else if (bStems)
+						bRendered = Renderer.RenderStems(Song, OutputFilenames[iSong]);
+					else
+						bRendered = Renderer.Render(Song, OutputFilenames[iSong]);
+				}
+
+				const bool bSplit = Renderer.GetNumSections() > 1;
+				if (bRendered && (bSplit || bStems))
+				{
+					// The results of the last render are only those of the last section or channel
+					FString Details = bSplit ? FStringFormat(" (%d sections", Renderer.GetNumSections()) : FString(" (");
+					if (bStems)
+						Details += FStringFormat(bSplit ? ", %d channel%s" : "%d channel%s", Song.GetNumChannels(), Song.GetNumChannels() == 1 ? "" : "s");
+					Details += ")";
+
+					PrintResult(FAnsiColor::GREEN, " OK ", Filename, Details);
+					nRendered++;
+				}
+				else if (bRendered)
 				{
 					const uint64 nSeconds = Renderer.GetNumFrames() / Renderer.GetSampleRate();
 
