@@ -4,7 +4,7 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/container/hashmap.h>
+#include <framework/base/container/hashset.h>
 #include <framework/base/io/filestream.h>
 #include <framework/audio/base/audiodrv.h>
 #include <framework/audio/base/audioutil.h>
@@ -53,12 +53,100 @@ ASongFileRenderer::ASongFileRenderer(const int SampleRate, const FWavSampleForma
 // ----------------------------------------------------------------
 bool ASongFileRenderer::Render(const FModuleSong& Song, const FPath& Filename)
 {
+	return RenderSection(Song, {}, -1, Filename);
+}
+
+// ----------------------------------------------------------------
+// Function:	RenderStems
+// Description:	N/A
+// ----------------------------------------------------------------
+bool ASongFileRenderer::RenderStems(const FModuleSong& Song, const FPath& Filename)
+{
+	return RenderSectionStems(Song, {}, -1, Filename);
+}
+
+// ----------------------------------------------------------------
+// Function:	RenderSections
+// Description:	A song with one section keeps the filename of a song that is not split
+// ----------------------------------------------------------------
+bool ASongFileRenderer::RenderSections(const FModuleSong& Song, const bool bStems, const FPath& Filename)
+{
+	FModuleSections Sections;
+	Sections.Build(&Song);
+
+	m_nSections = FMax(Sections.GetNum(), 1);
+
+	if (Sections.GetNum() <= 1)
+		return bStems ? RenderStems(Song, Filename) : Render(Song, Filename);
+
+	// The filename of stems is already in a directory of its own
+	const FString Name = Filename.GetFilenameWithoutExtension();
+	const FPath Directory = bStems ? Filename.GetDirectories() : Filename.GetDirectories() + FPath::ConstructDirectory(Name);
+	if (!Directory.CreateDirectoriesOnDisk())
+		return false;
+
+	for (int iSection = 0; iSection < Sections.GetNum(); iSection++)
+	{
+		const FPath SectionFilename = Directory + FPath::ConstructFilename(FStringFormat("%s - Section %02i.wav", Name.GetPtr(), iSection + 1));
+		const bool bRendered = bStems ? RenderSectionStems(Song, Sections, iSection, SectionFilename) : RenderSection(Song, Sections, iSection, SectionFilename);
+		if (!bRendered)
+			return false;
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	MakeOutputFilenames
+// Description:	N/A
+// ----------------------------------------------------------------
+FArray<FPath> ASongFileRenderer::MakeOutputFilenames(const FPath& OutputDirectory, const FArray<FPath>& Songs, const bool bStems)
+{
+	FArray<FPath> Filenames;
+	FHashSet<FString> UsedNames;
+
+	for (const FPath& Song : Songs)
+	{
+		const FPath SongName = Song.GetFilename();
+
+		// File systems on Windows ignore the case, so names that differ by case collide too
+		FString Name = SongName;
+		for (int iNumber = 2; !UsedNames.Insert(Name.GetLowerCase()); iNumber++)
+			Name = FStringFormat("%s (%i)", SongName.GetPtr(), iNumber);
+
+		const FPath Directory = bStems ? OutputDirectory + FPath::ConstructDirectory(Name) : OutputDirectory;
+		Filenames.PushBack(Directory + FPath::ConstructFilename(FStringFormat("%s.wav", Name.GetPtr())));
+	}
+
+	return Filenames;
+}
+
+// ----------------------------------------------------------------
+// Function:	IsRendered
+// Description:	Stems and the sections of a song with more than one are in a directory of their own, which exists once the song has been rendered
+// ----------------------------------------------------------------
+bool ASongFileRenderer::IsRendered(const FPath& Filename, const bool bStems, const bool bSections)
+{
+	if (bStems)
+		return FFileSystem::DirectoryExists(Filename.GetDirectories());
+	if (FFileSystem::FileExists(Filename))
+		return true;
+
+	return bSections && FFileSystem::DirectoryExists(Filename.GetDirectories() + FPath::ConstructDirectory(Filename.GetFilenameWithoutExtension()));
+}
+
+// ----------------------------------------------------------------
+// Function:	RenderSection
+// Description:	N/A
+// ----------------------------------------------------------------
+bool ASongFileRenderer::RenderSection(const FModuleSong& Song, const FModuleSections& Sections, const int iSection, const FPath& Filename)
+{
 	float32 GainDB = 0.0f;
 
 	if (m_bNormalize)
 	{
 		// The limiter makes the loudness non-linear in the gain, so the gain is found by measuring until the target is reached
-		if (!RenderPass(Song, GainDB, -1, nullptr))
+		if (!RenderPass(Song, Sections, iSection, GainDB, -1, nullptr))
 			return false;
 
 		float32 LUFS = m_IntegratedLUFS;
@@ -76,7 +164,7 @@ bool ASongFileRenderer::Render(const FModuleSong& Song, const FPath& Filename)
 				if (NewGainDB == GainDB)
 					break;
 
-				if (!RenderPass(Song, NewGainDB, -1, nullptr))
+				if (!RenderPass(Song, Sections, iSection, NewGainDB, -1, nullptr))
 					return false;
 
 				// Keep the gain that is closest to the target
@@ -93,14 +181,14 @@ bool ASongFileRenderer::Render(const FModuleSong& Song, const FPath& Filename)
 		}
 	}
 
-	return RenderFile(Song, GainDB, -1, Filename);
+	return RenderFile(Song, Sections, iSection, GainDB, -1, Filename);
 }
 
 // ----------------------------------------------------------------
-// Function:	RenderStems
+// Function:	RenderSectionStems
 // Description:	N/A
 // ----------------------------------------------------------------
-bool ASongFileRenderer::RenderStems(const FModuleSong& Song, const FPath& Filename)
+bool ASongFileRenderer::RenderSectionStems(const FModuleSong& Song, const FModuleSections& Sections, const int iSection, const FPath& Filename)
 {
 	const FPath Directory = Filename.GetDirectories();
 	if (!Directory.CreateDirectoriesOnDisk())
@@ -111,7 +199,7 @@ bool ASongFileRenderer::RenderStems(const FModuleSong& Song, const FPath& Filena
 	for (int iChannel = 0; iChannel < Song.GetNumChannels(); iChannel++)
 	{
 		const FPath StemFilename = Directory + FPath::ConstructFilename(FStringFormat("%s - %02i.wav", Name.GetPtr(), iChannel + 1));
-		if (!RenderFile(Song, 0.0f, iChannel, StemFilename))
+		if (!RenderFile(Song, Sections, iSection, 0.0f, iChannel, StemFilename))
 			return false;
 
 		// Delete silent stems
@@ -123,37 +211,10 @@ bool ASongFileRenderer::RenderStems(const FModuleSong& Song, const FPath& Filena
 }
 
 // ----------------------------------------------------------------
-// Function:	MakeOutputFilenames
-// Description:	N/A
-// ----------------------------------------------------------------
-FArray<FPath> ASongFileRenderer::MakeOutputFilenames(const FPath& OutputDirectory, const FArray<FPath>& Songs, const bool bStems)
-{
-	FArray<FPath> Filenames;
-	FHashMap<FString, bool> UsedNames;
-
-	for (const FPath& Song : Songs)
-	{
-		const FPath SongName = Song.GetFilename();
-
-		// File systems on Windows ignore the case, so names that differ by case collide too
-		FString Name = SongName;
-		for (int iNumber = 2; UsedNames.IsKeyUsed(Name.GetLowerCase()); iNumber++)
-			Name = FStringFormat("%s (%i)", SongName.GetPtr(), iNumber);
-
-		UsedNames.Insert(Name.GetLowerCase(), true);
-
-		const FPath Directory = bStems ? OutputDirectory + FPath::ConstructDirectory(Name) : OutputDirectory;
-		Filenames.PushBack(Directory + FPath::ConstructFilename(FStringFormat("%s.wav", Name.GetPtr())));
-	}
-
-	return Filenames;
-}
-
-// ----------------------------------------------------------------
 // Function:	RenderFile
 // Description:	N/A
 // ----------------------------------------------------------------
-bool ASongFileRenderer::RenderFile(const FModuleSong& Song, const float32 GainDB, const int iSoloChannel, const FPath& Filename)
+bool ASongFileRenderer::RenderFile(const FModuleSong& Song, const FModuleSections& Sections, const int iSection, const float32 GainDB, const int iSoloChannel, const FPath& Filename)
 {
 	const FPath TempFilename = FPath::ConstructFilename(FStringFormat("%s.tmp", Filename.GetPtr()));
 
@@ -166,7 +227,7 @@ bool ASongFileRenderer::RenderFile(const FModuleSong& Song, const float32 GainDB
 	FWavWriter WavWriter;
 	if (WavWriter.Open(File, AAMP_RENDER_CHANNELS, m_SampleRate, m_SampleFormat))
 	{
-		const bool bRenderPassSucceeded = RenderPass(Song, GainDB, iSoloChannel, &WavWriter);
+		const bool bRenderPassSucceeded = RenderPass(Song, Sections, iSection, GainDB, iSoloChannel, &WavWriter);
 		bSucceeded = WavWriter.Close() && bRenderPassSucceeded;
 	}
 
@@ -184,11 +245,11 @@ bool ASongFileRenderer::RenderFile(const FModuleSong& Song, const float32 GainDB
 // Function:	RenderPass
 // Description:	N/A
 // ----------------------------------------------------------------
-bool ASongFileRenderer::RenderPass(const FModuleSong& Song, const float32 GainDB, const int iSoloChannel, FWavWriter* pWavWriter)
+bool ASongFileRenderer::RenderPass(const FModuleSong& Song, const FModuleSections& Sections, const int iSection, const float32 GainDB, const int iSoloChannel, FWavWriter* pWavWriter)
 {
 	m_nFrames = 0;
 	m_Peak = 0.0f;
-	m_PeakDB = FAudioUtil::ms_Silence_dB;
+	m_PeakDB = FAudioUtil::SILENCE_DB;
 	m_IntegratedLUFS = FNumericLimits<float32>::GetNegInf();
 
 	// Create mixer
@@ -210,7 +271,8 @@ bool ASongFileRenderer::RenderPass(const FModuleSong& Song, const float32 GainDB
 	Player.SetMono(m_bMono);
 	Player.SetInterpolation(m_bInterpolation);
 
-	if (!Player.Play(&Song))
+	const bool bPlaying = iSection == -1 ? Player.Play(&Song) : Player.PlaySection(&Song, Sections, iSection);
+	if (!bPlaying)
 		return false;
 
 	// Mute channels if soloing
