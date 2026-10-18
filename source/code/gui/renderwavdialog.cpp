@@ -56,6 +56,7 @@ bool ARenderWavDialog::Setup(const FPropertyMapStringKey& Properties)
 	m_pSampleRateWidget = FSafeCast<FComboBox>(FindChildChecked("RenderWavDialog.SampleRate"));
 	m_pBitDepthWidget = FSafeCast<FComboBox>(FindChildChecked("RenderWavDialog.BitDepth"));
 	m_pStemsWidget = FSafeCast<FCheckBox>(FindChildChecked("RenderWavDialog.RenderStems"));
+	m_pSectionsWidget = FSafeCast<FCheckBox>(FindChildChecked("RenderWavDialog.SplitSections"));
 	m_pNormalizeWidget = FSafeCast<FCheckBox>(FindChildChecked("RenderWavDialog.Normalize"));
 	m_pTargetWidget = FSafeCast<FTextBox>(FindChildChecked("RenderWavDialog.Target"));
 	m_pCeilingWidget = FSafeCast<FTextBox>(FindChildChecked("RenderWavDialog.Ceiling"));
@@ -97,6 +98,7 @@ bool ARenderWavDialog::Open(FUserInterface* pUI, ARenderWavParams& rParams)
 	rParams.m_LimiterCeilingDB = Dialog->m_Params.m_LimiterCeilingDB;
 	rParams.m_bOverwrite = Dialog->m_Params.m_bOverwrite;
 	rParams.m_bStems = Dialog->m_Params.m_bStems;
+	rParams.m_bSections = Dialog->m_Params.m_bSections;
 
 	return true;
 }
@@ -127,6 +129,7 @@ void ARenderWavDialog::ApplyParams(const ARenderWavParams& Params)
 	m_pCeilingWidget->SetText(FStringFormat("%.1f", float64(Params.m_LimiterCeilingDB)));
 	m_pOverwriteWidget->SetStatus(Params.m_bOverwrite ? FCheckBox::STATUS_CHECKED : FCheckBox::STATUS_UNCHECKED);
 	m_pStemsWidget->SetStatus(Params.m_bStems ? FCheckBox::STATUS_CHECKED : FCheckBox::STATUS_UNCHECKED);
+	m_pSectionsWidget->SetStatus(Params.m_bSections ? FCheckBox::STATUS_CHECKED : FCheckBox::STATUS_UNCHECKED);
 
 	UpdateEnabled();
 }
@@ -146,6 +149,7 @@ void ARenderWavDialog::CollectParams(ARenderWavParams& rParams)
 		rParams.m_SampleFormat = AAMP_RENDER_BIT_DEPTH_FORMATS[iBitDepth];
 
 	rParams.m_bStems = m_pStemsWidget->GetStatus() == FCheckBox::STATUS_CHECKED;
+	rParams.m_bSections = m_pSectionsWidget->GetStatus() == FCheckBox::STATUS_CHECKED;
 	rParams.m_bNormalize = !rParams.m_bStems && m_pNormalizeWidget->GetStatus() == FCheckBox::STATUS_CHECKED;
 	rParams.m_bOverwrite = m_pOverwriteWidget->GetStatus() == FCheckBox::STATUS_CHECKED;
 
@@ -166,13 +170,9 @@ void ARenderWavDialog::UpdateEnabled()
 	const bool bRenderStems = m_pStemsWidget->GetStatus() == FCheckBox::STATUS_CHECKED;
 	const bool bLoudnessNormalization = m_pNormalizeWidget->GetStatus() == FCheckBox::STATUS_CHECKED;
 
-	m_pNormalizeWidget->GetFlagsRef().Set(FWidget::FLAG_DISABLED, bRenderStems);
-	m_pTargetWidget->GetFlagsRef().Set(FWidget::FLAG_DISABLED, bRenderStems || !bLoudnessNormalization);
-	m_pCeilingWidget->GetFlagsRef().Set(FWidget::FLAG_DISABLED, bRenderStems);
-
-	m_pNormalizeWidget->Repaint();
-	m_pTargetWidget->Repaint();
-	m_pCeilingWidget->Repaint();
+	m_pNormalizeWidget->SetDisabled(bRenderStems);
+	m_pTargetWidget->SetDisabled(bRenderStems || !bLoudnessNormalization);
+	m_pCeilingWidget->SetDisabled(bRenderStems);
 }
 
 // ----------------------------------------------------------------

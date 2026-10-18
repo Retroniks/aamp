@@ -1417,9 +1417,7 @@ bool AMainFrame::Event_Playlist_RenderWav(FUserInterface* pUI, const FSharedPtr<
 	int nSkipped = 0;
 	for (int i = 0; i < PlaylistSongs.GetNum(); i++)
 	{
-		// The stems of a song are in a directory of their own, which exists once the song has been rendered
-		const bool bExists = Settings.m_bStems ? FFileSystem::DirectoryExists(PlaylistFilenames[i].GetDirectories()) : FFileSystem::FileExists(PlaylistFilenames[i]);
-		if (!Settings.m_bOverwrite && bExists)
+		if (!Settings.m_bOverwrite && ASongFileRenderer::IsRendered(PlaylistFilenames[i], Settings.m_bStems, Settings.m_bSections))
 		{
 			nSkipped++;
 			continue;
@@ -1478,7 +1476,9 @@ bool AMainFrame::Event_Playlist_RenderWav(FUserInterface* pUI, const FSharedPtr<
 
 				// Render song
 				bool bRendered;
-				if (Settings.m_bStems)
+				if (Settings.m_bSections)
+					bRendered = Renderer.RenderSections(Song, Settings.m_bStems, OutputFilenames[iSong]);
+				else if (Settings.m_bStems)
 					bRendered = Renderer.RenderStems(Song, OutputFilenames[iSong]);
 				else
 					bRendered = Renderer.Render(Song, OutputFilenames[iSong]);

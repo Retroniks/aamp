@@ -14,16 +14,24 @@ sequential:
 	{
 		"Class": "FCheckBox",
 		"Style": "RenderWavDialog.CheckBox",
-		"Name": "RenderWavDialog.RenderStems",
-		"Text": "Render Stems",
+		"Name": "RenderWavDialog.Overwrite",
+		"Text": "Overwrite",
 		"Event": "RenderWavDialog:OnToggleOption"
 	},
 	sequential:
 	{
 		"Class": "FCheckBox",
 		"Style": "RenderWavDialog.CheckBox",
-		"Name": "RenderWavDialog.Overwrite",
-		"Text": "Overwrite Existing",
+		"Name": "RenderWavDialog.SplitSections",
+		"Text": "Split Sections",
+		"Event": "RenderWavDialog:OnToggleOption"
+	},
+	sequential:
+	{
+		"Class": "FCheckBox",
+		"Style": "RenderWavDialog.CheckBox",
+		"Name": "RenderWavDialog.RenderStems",
+		"Text": "Split Channels (stems)",
 		"Event": "RenderWavDialog:OnToggleOption"
 	},
 	sequential:

@@ -38,6 +38,8 @@ struct ARenderWavParams
 	bool m_bOverwrite = false;
 	// Render one file per channel instead of the mix, without normalization or the limiter
 	bool m_bStems = false;
+	// Render each section of a song with more than one to its own file
+	bool m_bSections = false;
 };
 
 // ----------------------------------------------------------------
@@ -86,6 +88,8 @@ private:
 	FComboBox* m_pBitDepthWidget = nullptr;
 	// Stems widget
 	FCheckBox* m_pStemsWidget = nullptr;
+	// Sections widget
+	FCheckBox* m_pSectionsWidget = nullptr;
 	// Normalize widget
 	FCheckBox* m_pNormalizeWidget = nullptr;
 	// Target loudness widget
