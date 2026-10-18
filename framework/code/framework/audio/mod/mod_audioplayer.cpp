@@ -510,8 +510,12 @@ void FModuleAudioPlayer::ProduceVisualizationData(uint64 SampleClock)
 
 	bool abHasVoice[F_MOD_MAX_CHANNELS] = { };
 
+	// A channel without a voice still shows its mute
 	for (int i = 0; i < m_ChannelInfos.GetNum(); i++)
+	{
 		FMemory::Zero(Vis.m_aChannels[i]);
+		Vis.m_aChannels[i].m_bMuted = m_ChannelInfos[i].m_bMute;
+	}
 
 	// A channel shows all virtual channels it owns, which is only one unless the tracker allocates voices dynamically
 	for (const LVirtualChannelInfo& VirtualChannelInfo : m_VirtualChannelInfos)
@@ -528,7 +532,6 @@ void FModuleAudioPlayer::ProduceVisualizationData(uint64 SampleClock)
 			rVisChannel.m_NoteAge = VirtualChannelInfo.m_NoteAge;
 
 		abHasVoice[iChannel] = true;
-		rVisChannel.m_bMuted = bMute;
 		rVisChannel.m_bPlaying = rVisChannel.m_bPlaying || VirtualChannelInfo.m_pVoice->IsPlaying();
 
 		// The voices of a channel are uncorrelated, so their levels add as powers
