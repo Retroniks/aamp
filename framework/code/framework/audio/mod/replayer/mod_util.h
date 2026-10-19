@@ -6,6 +6,8 @@
 
 #pragma once
 
+#include <framework/base/container/string.h>
+
 // ----------------------------------------------------------------
 // Class:		FModuleUtil
 // Description:	N/A
@@ -19,6 +21,12 @@ public:
 	static int GetAdpcmSize(int nSamples) { return 16 + (nSamples + 1) / 2; }
 	// Decode ModPlug ADPCM data to 8-bit samples, samples past the end of the data are left as they are
 	static void DecodeAdpcm(const uint8* pData, int nDataBytes, int8* pDest, int nSamples);
+	// Get the Impulse Tracker name and version from the 12-bit version field of an IT or S3M header
+	static FString GetImpulseTrackerName(uint16 Version);
+	// Get the Schism Tracker name and version from the 12-bit version and reserved fields of an IT or S3M header
+	static FString GetSchismTrackerName(uint16 Version, uint32 Reserved);
+	// Get the OpenMPT name and version from a version with one byte per part
+	static FString GetOpenMPTName(uint32 Version);
 
 	// Shared tables
 	static int16 ms_aVibratoSineTable[64];					// Position -> Value

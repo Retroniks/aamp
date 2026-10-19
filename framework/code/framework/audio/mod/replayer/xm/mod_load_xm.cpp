@@ -37,6 +37,7 @@ enum
 	XM_NOTE_KEY_OFF						= 96,
 
 	XM_FLAG_LINEAR_FREQUENCY_TABLE		= F_BIT(0),
+	XM_FLAG_EXTENDED_FILTER_RANGE		= F_BIT(12),	// ModPlug Tracker extension
 
 	XM_ENVELOPE_ON						= F_BIT(0),
 	XM_ENVELOPE_SUSTAIN					= F_BIT(1),
@@ -45,7 +46,7 @@ enum
 	XM_SAMPLE_FLAG_LOOP					= F_BIT(0),
 	XM_SAMPLE_FLAG_LOOP_PINGPONG		= F_BIT(1),
 	XM_SAMPLE_FLAG_FLAG_16BIT			= F_BIT(4),
-	XM_SAMPLE_FLAG_FLAG_STEREO			= F_BIT(5), // Non-standard
+	XM_SAMPLE_FLAG_FLAG_STEREO			= F_BIT(5),		// Non-standard
 
 	XM_PATTERN_ENTRY_PACKED				= F_BIT(7),
 	XM_PATTERN_ENTRY_NOTE				= F_BIT(0),
@@ -53,6 +54,17 @@ enum
 	XM_PATTERN_ENTRY_VOLUME_COLUMN		= F_BIT(2),
 	XM_PATTERN_ENTRY_EFFECT				= F_BIT(3),
 	XM_PATTERN_ENTRY_EFFECT_PARAM		= F_BIT(4),
+};
+
+// Trackers that may have saved a module with the tracker name of FT2
+enum
+{
+	XM_TRACKER_FT2						= F_BIT(0),		// FT2 or a tracker that saves like it
+	XM_TRACKER_NOT_FT2					= F_BIT(1),
+	XM_TRACKER_MODPLUG					= F_BIT(2),
+	XM_TRACKER_MODPLUG_LOOP_FLAGS		= F_BIT(3),		// Up to 1.11, which sets both loop flags of a ping-pong loop
+	XM_TRACKER_PLAYERPRO				= F_BIT(4),
+	XM_TRACKER_CONFIRMED				= F_BIT(5),
 };
 
 // ----------------------------------------------------------------
@@ -141,6 +153,17 @@ struct XM_Instrument
 	int8 m_Mute;
 	uint8 m_aReserved[15];
 	XM_Sample m_aSamples[32];
+};
+
+// ----------------------------------------------------------------
+// Struct:		XM_TrackerHints
+// Description:	N/A
+// ----------------------------------------------------------------
+struct XM_TrackerHints
+{
+	uint32 m_OpenMPTVersion = 0;
+	bool m_bOpenMPTExtensions = false;
+	bool m_bModPlugChunks = false;
 };
 
 // ----------------------------------------------------------------
@@ -570,6 +593,307 @@ static void XM_LoadSampleData(FReader& rStream, const XM_Instrument& XMInstrumen
 }
 
 // ----------------------------------------------------------------
+// Function:	XM_ReadChunks
+// Description:	Reads the song message and the hints of the ModPlug and OpenMPT chunks after the sample data
+// ----------------------------------------------------------------
+static void XM_ReadChunks(FReader& rStream, const int nInstruments, FString& rComment, XM_TrackerHints& rHints)
+{
+	const auto IsText = [](const uint32 Id)
+	{
+		for (int i = 0; i < 4; i++)
+		{
+			if (!FStringTools::IsPrint(char(Id >> (i * 8))))
+				return false;
+		}
+
+		return true;
+	};
+
+	uint32 Id;
+	uint32 Size;
+	if (!rStream.ReadBE(Id))
+		return;
+
+	// ModPlug Tracker writes the song message directly after the sample data
+	if (Id == F_FOURCC('t','e','x','t'))
+	{
+		if (!rStream.ReadLE(Size))
+			return;
+
+		const int nLength = int(FMin(fint(Size), rStream.GetSize() - rStream.GetPosition()));
+		rComment.SetLength(nLength);
+		rStream.Read(rComment.GetPtr(), nLength);
+		rHints.m_bModPlugChunks = true;
+
+		if (!rStream.ReadBE(Id))
+			return;
+	}
+
+	// Then the MIDI configuration, pattern names, channel names and plugins, which are FX00 - FX99 and F100 - F255
+	while (IsText(Id) && Id != F_FOURCC('X','T','P','M') && Id != F_FOURCC('S','T','P','M'))
+	{
+		if (!rStream.ReadLE(Size) || rStream.GetPosition() + fint(Size) > rStream.GetSize())
+			return;
+
+		const char a = char(Id >> 24);
+		const char b = char(Id >> 16);
+		const bool bPlugin = a == 'F' && (b == 'X' || FStringTools::IsNumeric(b)) && FStringTools::IsNumeric(char(Id >> 8)) && FStringTools::IsNumeric(char(Id));
+		if (Id == F_FOURCC('M','I','D','I') || Id == F_FOURCC('P','N','A','M') || Id == F_FOURCC('C','N','A','M') || Id == F_FOURCC('C','H','F','X') || bPlugin)
+			rHints.m_bModPlugChunks = true;
+
+		if (!rStream.Seek(FSeekOrigin::CURRENT, Size) || !rStream.ReadBE(Id))
+			return;
+	}
+
+	// OpenMPT writes instrument extensions, where each field has a code, its size per instrument and the field of every instrument
+	uint16 FieldSize;
+	if (Id == F_FOURCC('X','T','P','M'))
+	{
+		rHints.m_bOpenMPTExtensions = true;
+		while (rStream.ReadBE(Id) && IsText(Id) && Id != F_FOURCC('S','T','P','M'))
+		{
+			if (!rStream.ReadLE(FieldSize) || !rStream.Seek(FSeekOrigin::CURRENT, fint(FieldSize) * nInstruments))
+				return;
+		}
+	}
+
+	// And song extensions, where VWSL is the version that saved the module last, which OpenMPT names LSWV and writes as a little-endian code
+	if (Id == F_FOURCC('S','T','P','M'))
+	{
+		rHints.m_bOpenMPTExtensions = true;
+		while (rStream.ReadBE(Id) && IsText(Id) && rStream.ReadLE(FieldSize))
+		{
+			if (Id == F_FOURCC('V','W','S','L') && FieldSize <= 4)
+			{
+				uint8 aVersion[4] = { };
+				if (rStream.Read(aVersion, FieldSize) == FieldSize)
+					rHints.m_OpenMPTVersion = aVersion[0] | aVersion[1] << 8 | aVersion[2] << 16 | uint32(aVersion[3]) << 24;
+
+				return;
+			}
+
+			if (!rStream.Seek(FSeekOrigin::CURRENT, FieldSize))
+				return;
+		}
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	XM_GetTrackerName
+// Description:	Identifies the tracker that saved the module
+// ----------------------------------------------------------------
+static FString XM_GetTrackerName(const XM_Header& Header, const FArray<XM_Instrument>& Instruments, const XM_TrackerHints& Hints)
+{
+	// OpenMPT writes extensions from 1.17 and up to 1.17.02.45 it can leave out the version
+	if (Hints.m_bOpenMPTExtensions)
+		return FModuleUtil::GetOpenMPTName(FMax(Hints.m_OpenMPTVersion, 0x01170000u));
+
+	const char* pTrackerName = Header.m_aTrackerName;
+	const int nTrackerName = int(sizeof(Header.m_aTrackerName));
+	const bool bFT2 = FMemory::Compare(pTrackerName, "FastTracker v2.00   ", nTrackerName) == 0 && Header.m_HeaderSize == 276;
+	const bool bModPlug_1_0 = FMemory::Compare(pTrackerName, "FastTracker v 2.00  ", nTrackerName) == 0;
+
+	// ModPlug Tracker 1.0 writes 245 byte instrument headers up to alpha 5 and 263 byte headers from beta 3
+	if (bModPlug_1_0)
+	{
+		const int HeaderSize = Instruments.GetNum() > 0 ? int(Instruments[0].m_HeaderSize) : 0;
+		if (HeaderSize == 245)
+			return "ModPlug Tracker 1.0 alpha";
+		if (HeaderSize == 263)
+			return "ModPlug Tracker 1.0 beta";
+
+		return "Unknown";
+	}
+
+	if (!bFT2)
+	{
+		if (FMemory::Compare(pTrackerName, "MadTracker 2.0\0", 15) == 0)
+		{
+			// The registered version writes the registration after the name
+			if (pTrackerName[15] != '\0' || pTrackerName[16] != '\0' || pTrackerName[17] != '\0' || pTrackerName[18] != '\0')
+				return "MadTracker 2 (registered)";
+
+			return "MadTracker 2";
+		}
+
+		// Digitrakker writes the format it converted from
+		if (FMemory::Compare(pTrackerName, "*Converted ", 11) == 0 && FMemory::Compare(pTrackerName + 14, "-File*", 6) == 0)
+			return "Digitrakker";
+
+		int nLength = 0;
+		while (nLength < nTrackerName && pTrackerName[nLength] != '\0')
+			nLength++;
+
+		FString Name(pTrackerName, nLength);
+		Name.Trim();
+		if (Name.IsEmpty())
+			return "Unknown";
+
+		return Name;
+	}
+
+	// FT2 pads the song name with spaces, ModPlug Tracker with zeros and PlayerPRO with spaces after a zero
+	const char* pSongName = Header.m_aSongName;
+	const int nSongName = int(sizeof(Header.m_aSongName));
+	int iZero = 0;
+	while (iZero < nSongName && pSongName[iZero] != '\0')
+		iZero++;
+
+	bool bSpacesAfterZero = true;
+	for (int i = iZero + 1; i < nSongName; i++)
+	{
+		if (pSongName[i] != ' ')
+			bSpacesAfterZero = false;
+	}
+
+	// PlayerPRO writes no restart position
+	uint32 Trackers;
+	if (Header.m_Version < 0x0104)
+		Trackers = XM_TRACKER_FT2 | XM_TRACKER_CONFIRMED;
+	else if (iZero == nSongName)
+		Trackers = XM_TRACKER_FT2 | XM_TRACKER_MODPLUG | (Header.m_RestartPosition == 0 ? XM_TRACKER_PLAYERPRO : 0);
+	else if (Header.m_RestartPosition != 0 || !bSpacesAfterZero)
+		Trackers = XM_TRACKER_NOT_FT2 | XM_TRACKER_MODPLUG;
+	else if (iZero == nSongName - 1)
+		Trackers = XM_TRACKER_NOT_FT2 | XM_TRACKER_MODPLUG | XM_TRACKER_PLAYERPRO;
+	else
+		Trackers = XM_TRACKER_PLAYERPRO | XM_TRACKER_CONFIRMED;
+
+	if ((Header.m_Flags & XM_FLAG_EXTENDED_FILTER_RANGE) && (Trackers & XM_TRACKER_MODPLUG))
+		Trackers = XM_TRACKER_NOT_FT2 | XM_TRACKER_MODPLUG | XM_TRACKER_CONFIRMED;
+
+	int FirstType = -1;
+	int FirstSampleReserved = -1;
+	int64 LastSampleHeaderSize = -1;
+	uint8 SampleReserved = 0;
+	bool bSamples = false;
+	bool bFT2SampleNames = true;
+
+	for (const XM_Instrument& Instrument : Instruments)
+	{
+		// An empty instrument has a 263 byte header with sample header size 0 in ModPlug Tracker and a 33 byte header in FT2 and PlayerPRO
+		// FT2 can also write an unused instrument slot as a 29 byte header
+		if (Instrument.m_nSamples == 0)
+		{
+			if (Instrument.m_HeaderSize == 263 && Instrument.m_SampleHeaderSize == 0 && (Trackers & XM_TRACKER_MODPLUG))
+				Trackers |= XM_TRACKER_CONFIRMED;
+			else if ((Trackers & (XM_TRACKER_FT2 | XM_TRACKER_NOT_FT2)) && Instrument.m_HeaderSize != 33 && Instrument.m_HeaderSize != 29)
+				Trackers = 0;
+			else if (Instrument.m_HeaderSize == 29)
+				Trackers &= ~XM_TRACKER_MODPLUG;
+
+			// FT2 writes the same undefined sample header size in each empty instrument before the first instrument with samples and PlayerPRO a different one
+			const uint32 SampleHeaderSize = uint32(Instrument.m_SampleHeaderSize);
+			if (Instrument.m_HeaderSize != 33)
+			{
+				Trackers &= ~XM_TRACKER_PLAYERPRO;
+			}
+			else if (SampleHeaderSize > sizeof(XM_Sample) && (Trackers & XM_TRACKER_PLAYERPRO))
+			{
+				if (bSamples || (LastSampleHeaderSize != -1 && SampleHeaderSize != LastSampleHeaderSize))
+					Trackers = XM_TRACKER_PLAYERPRO | XM_TRACKER_CONFIRMED;
+
+				LastSampleHeaderSize = SampleHeaderSize;
+			}
+		}
+
+		// FT2 writes the same undefined instrument type in every instrument slot that was used and 0 in the others
+		if (Instrument.m_Type != 0)
+		{
+			if (FirstType == -1)
+				FirstType = Instrument.m_Type;
+			else if (Instrument.m_Type != FirstType && (Trackers & XM_TRACKER_FT2))
+				Trackers = (Trackers & ~XM_TRACKER_FT2) | XM_TRACKER_NOT_FT2;
+		}
+
+		if (Instrument.m_nSamples == 0)
+			continue;
+
+		bSamples = true;
+
+		// FT2 writes 263 byte headers for instruments with samples from version 0x0104
+		if (Instrument.m_HeaderSize != 263 && Header.m_Version >= 0x0104 && (Trackers & XM_TRACKER_FT2))
+			Trackers = (Trackers & ~XM_TRACKER_FT2) | XM_TRACKER_NOT_FT2;
+
+		// ModPlug Tracker and PlayerPRO write no MIDI settings and PlayerPRO writes 263 byte headers of type 0
+		if (Instrument.m_MIDIOn != 0 || Instrument.m_MIDIChannel != 0 || Instrument.m_MIDIProgram != 0 || Instrument.m_Mute != 0)
+			Trackers &= ~(XM_TRACKER_MODPLUG | XM_TRACKER_PLAYERPRO);
+		if (Instrument.m_HeaderSize != 263 || Instrument.m_Type != 0)
+			Trackers &= ~XM_TRACKER_PLAYERPRO;
+
+		// PlayerPRO writes 255 as the loop points of an envelope without a loop
+		if ((Trackers & (XM_TRACKER_PLAYERPRO | XM_TRACKER_CONFIRMED)) == XM_TRACKER_PLAYERPRO)
+		{
+			const bool bVolume = !(Instrument.m_VolumeEnvelopeType & XM_ENVELOPE_LOOP) && Instrument.m_VolumeLoopStartPoint == 255 && Instrument.m_VolumeLoopEndPoint == 255;
+			const bool bPanning = !(Instrument.m_PanningEnvelopeType & XM_ENVELOPE_LOOP) && Instrument.m_PanningLoopStartPoint == 255 && Instrument.m_PanningLoopEndPoint == 255;
+			if (bVolume || bPanning)
+				Trackers = (Trackers & ~XM_TRACKER_MODPLUG) | XM_TRACKER_CONFIRMED;
+		}
+
+		for (int i = 0; i < Instrument.m_nSamples; i++)
+		{
+			const XM_Sample& Sample = Instrument.m_aSamples[i];
+			SampleReserved |= Sample.m_Reserved;
+
+			// ModPlug Tracker writes 0 in the reserved byte or 0xAD for ADPCM data
+			if (Sample.m_Reserved != 0 && Sample.m_Reserved != 0xAD)
+				Trackers &= ~XM_TRACKER_MODPLUG;
+
+			// PlayerPRO writes the same reserved byte in every sample, the centre pan and finetunes in steps of 16 or 127
+			if (FirstSampleReserved == -1)
+				FirstSampleReserved = Sample.m_Reserved;
+			else if (Sample.m_Reserved != FirstSampleReserved)
+				Trackers &= ~XM_TRACKER_PLAYERPRO;
+
+			if (Sample.m_Panning != 128 || ((uint8(Sample.m_FineTune) & 0x0F) != 0 && Sample.m_FineTune != 127))
+				Trackers &= ~XM_TRACKER_PLAYERPRO;
+
+			// FT2 writes the length of the sample name in the reserved byte and pads the name with spaces
+			if (Sample.m_Reserved > int(sizeof(Sample.m_aName)))
+				bFT2SampleNames = false;
+
+			for (int j = Sample.m_Reserved; j < int(sizeof(Sample.m_aName)) && bFT2SampleNames; j++)
+			{
+				if (Sample.m_aName[j] != ' ')
+					bFT2SampleNames = false;
+			}
+
+			if ((Sample.m_Flags & (XM_SAMPLE_FLAG_LOOP | XM_SAMPLE_FLAG_LOOP_PINGPONG)) == (XM_SAMPLE_FLAG_LOOP | XM_SAMPLE_FLAG_LOOP_PINGPONG) && (Trackers & XM_TRACKER_MODPLUG))
+				Trackers |= XM_TRACKER_MODPLUG_LOOP_FLAGS;
+		}
+	}
+
+	// Sample names that FT2 didn't write only rule out FT2 while ModPlug Tracker or PlayerPRO is still possible
+	if (!bFT2SampleNames && (Trackers & (XM_TRACKER_FT2 | XM_TRACKER_NOT_FT2)) && (Trackers & (XM_TRACKER_MODPLUG | XM_TRACKER_PLAYERPRO)) && !(Trackers & XM_TRACKER_CONFIRMED))
+		Trackers = (Trackers & ~XM_TRACKER_FT2) | XM_TRACKER_NOT_FT2 | XM_TRACKER_CONFIRMED;
+
+	if (SampleReserved == 0 && iZero < nSongName && (Trackers & XM_TRACKER_MODPLUG))
+		Trackers |= XM_TRACKER_CONFIRMED;
+
+	// Only ModPlug Tracker writes chunks after the sample data
+	if (Hints.m_bModPlugChunks)
+		Trackers = (Trackers & ~XM_TRACKER_PLAYERPRO) | XM_TRACKER_CONFIRMED;
+
+	if (Trackers & XM_TRACKER_CONFIRMED)
+	{
+		if (Trackers & XM_TRACKER_MODPLUG_LOOP_FLAGS)
+			return "ModPlug Tracker 1.0 - 1.11";
+		if ((Trackers & XM_TRACKER_MODPLUG) && (Trackers & XM_TRACKER_PLAYERPRO))
+			return "ModPlug Tracker 1.0 - 1.16 / PlayerPRO";
+		if (Trackers & XM_TRACKER_MODPLUG)
+			return "ModPlug Tracker 1.0 - 1.16";
+		if (Trackers & XM_TRACKER_PLAYERPRO)
+			return "PlayerPRO";
+	}
+
+	// FT2 did not update the version number after 2.00
+	if (Trackers & XM_TRACKER_FT2)
+		return "FastTracker v2.0X";
+
+	return "Unknown";
+}
+
+// ----------------------------------------------------------------
 // Function:	LoadXM
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -703,23 +1027,10 @@ bool FModuleSong::LoadXM(FReader& rStream, const FModulePreferences&, FModuleInf
 	if (bSampleDataTruncated)
 		FLog::Warning("XM: Sample data is truncated");
 
-	// Non-standard XM: Read comment if available
-	bool bHaveComment = false;
-	if (pModuleInfo && !rStream.IsEOF())
-	{
-		uint32 ExtSignature;
-		if (rStream.ReadBE(ExtSignature) && ExtSignature == F_FOURCC('t','e','x','t'))
-		{
-			uint32 TextLength;
-			if (rStream.ReadLE(TextLength))
-			{
-				pModuleInfo->m_Comment.SetLength(TextLength);
-				rStream.Read(pModuleInfo->m_Comment.GetPtr(), TextLength);
-			}
-
-			bHaveComment = true;
-		}
-	}
+	// Non-standard XM: Read the comment and the chunks that tell the tracker
+	XM_TrackerHints Hints;
+	if (pModuleInfo != nullptr)
+		XM_ReadChunks(rStream, Header.m_nInstruments, pModuleInfo->m_Comment, Hints);
 
 	// Set initial panning
 	for (int i = 0; i < F_MOD_MAX_CHANNELS; i++)
@@ -744,21 +1055,7 @@ bool FModuleSong::LoadXM(FReader& rStream, const FModulePreferences&, FModuleInf
 	{
 		pModuleInfo->m_Name = FString(Header.m_aSongName, sizeof(Header.m_aSongName));
 		pModuleInfo->m_Format = "XM (FastTracker 2)";
-		pModuleInfo->m_TrackerName = FString(Header.m_aTrackerName, sizeof(Header.m_aTrackerName));
-
-		if (pModuleInfo->m_TrackerName == "FastTracker v2.00   ")
-		{
-			// FT2 did not update the version number after v2.00, so it means nothing really
-			pModuleInfo->m_TrackerName = "FastTracker v2.0X";
-
-			// Try to detect ModPlug Tracker which saves zero-padded strings instead of space-padded
-			if (pModuleInfo->m_Name.GetLength() < int(sizeof(Header.m_aSongName)) || m_nChannels > 32 || bHaveComment)
-				pModuleInfo->m_TrackerName = "ModPlug Tracker";
-		}
-		else if (pModuleInfo->m_TrackerName == "FastTracker v 2.00  ")
-			pModuleInfo->m_TrackerName = "ModPlug Tracker 1.0";
-		else if (pModuleInfo->m_TrackerName == "*Converted  XM-File*")
-			pModuleInfo->m_TrackerName = "DigiTrakker";
+		pModuleInfo->m_TrackerName = XM_GetTrackerName(Header, XMInstruments, Hints);
 
 		pModuleInfo->m_Name.Replace('\0', ' ');
 		pModuleInfo->m_Name.Trim();

@@ -58,38 +58,26 @@ enum
 
 	S3M_MASTERVOLUME_STEREO				= F_BIT(7),
 
+	// The top 4 bits of the created with version are the tracker
+	S3M_TRACKER_SCREAM_TRACKER			= 1,
+	S3M_TRACKER_IMAGO_ORPHEUS			= 2,
+	S3M_TRACKER_IMPULSE_TRACKER			= 3,
+	S3M_TRACKER_SCHISM_TRACKER			= 4,
+	S3M_TRACKER_OPENMPT					= 5,
+	S3M_TRACKER_BEROTRACKER				= 6,
+	S3M_TRACKER_CREAMTRACKER			= 7,
+
+	S3M_CREATEDWITH_AKORD				= 0x0208,
 	S3M_CREATEDWITH_ST300				= 0x1300,
+	S3M_CREATEDWITH_ST301				= 0x1301,
 	S3M_CREATEDWITH_ST320				= 0x1320,
+	S3M_CREATEDWITH_PLAYERPRO			= 0x2013,
+	S3M_CREATEDWITH_IT103				= 0x3320,
+	S3M_CREATEDWITH_BEROTRACKER_OLD		= 0x4100,
+	S3M_CREATEDWITH_GRAOUMF_TRACKER		= 0x5447,
+	S3M_CREATEDWITH_NESMUSA				= 0x5700,
+	S3M_CREATEDWITH_CAMOTO				= 0xCA00,
 };
-
-// Trackers that can save S3M files
-enum class S3M_Tracker
-{
-	UNKNOWN,
-	SCREAM_TRACKER,		// 1xxxh
-	IMAGO_ORPHEUS,		// 2xxxh
-	IMPULSE_TRACKER,	// 3xxxh
-	SCHISM_TRACKER,		// 4xxxh except 4100h
-	OPENMPT,			// 5xxxh
-	BEROTRACKER,		// 4100h and 6xxxh
-	CREAMTRACKER,		// 7xxxh
-	MODPLUG_TRACKER,	// 1320h with fingerprint
-	COUNT
-};
-
-static const char* g_aTrackerNames[] = {
-	"Unknown",
-	"Scream Tracker",
-	"Imago Orpheus",
-	"Impulse Tracker",
-	"Schism Tracker",
-	"OpenMPT",
-	"BeRoTracker",
-	"CreamTracker",
-	"ModPlug Tracker"
-};
-
-F_ASSERT_STATIC(F_ARRAY_LENGTH(g_aTrackerNames) == int(S3M_Tracker::COUNT));
 
 // ----------------------------------------------------------------
 // Struct:		S3M_Header
@@ -114,7 +102,7 @@ struct S3M_Header
 	uint8 m_MasterVolume;
 	uint8 m_UltraClickRemoval;
 	uint8 m_DefaultPanSetting;
-	uint8 m_aUnused2[8];
+	uint8 m_aReserved[8];
 	uint16 m_Special;
 };
 
@@ -171,46 +159,15 @@ struct S3M_ConvertITParams
 };
 
 // ----------------------------------------------------------------
-// Function:	S3M_IsModPlugTracker
-// Description:	Checks fingerprint of a module that ModPlug Tracker saved as ST3.20
+// Struct:		S3M_TrackerHints
+// Description:	What the samples tell about which tracker saved the module
 // ----------------------------------------------------------------
-static bool S3M_IsModPlugTracker(const S3M_Header& Header, const FArrayView<uint16>& InstrumentPointers, const FArrayView<uint16>& PatternPointers)
+struct S3M_TrackerHints
 {
-	if (Header.m_CreatedWith != S3M_CREATEDWITH_ST320 || Header.m_Special != 0 || Header.m_UltraClickRemoval != 0 || Header.m_DefaultPanSetting != 252)
-		return false;
-
-	// Only the Amiga limits and ST3.00 volume slides flags and an order count that is a multiple of 16
-	if ((Header.m_Flags & ~(S3M_FLAG_AMIGA_LIMITS | S3M_FLAG_ST300_VOLUMESLIDES)) != 0 || (Header.m_nOrders & 15) != 0)
-		return false;
-
-	// Patterns are stored after samples
-	return InstrumentPointers.GetNum() > 0 && PatternPointers.GetNum() > 0 && PatternPointers[0] > InstrumentPointers[0];
-}
-
-// ----------------------------------------------------------------
-// Function:	S3M_IdentifyTracker
-// Description:	N/A
-// ----------------------------------------------------------------
-static S3M_Tracker S3M_IdentifyTracker(const S3M_Header& Header, const FArrayView<uint16>& InstrumentPointers, const FArrayView<uint16>& PatternPointers)
-{
-	if (S3M_IsModPlugTracker(Header, InstrumentPointers, PatternPointers))
-		return S3M_Tracker::MODPLUG_TRACKER;
-
-	if (Header.m_CreatedWith == 0x4100)
-		return S3M_Tracker::BEROTRACKER;
-
-	switch (Header.m_CreatedWith >> 12)
-	{
-		case 1: return S3M_Tracker::SCREAM_TRACKER;
-		case 2: return S3M_Tracker::IMAGO_ORPHEUS;
-		case 3: return S3M_Tracker::IMPULSE_TRACKER;
-		case 4: return S3M_Tracker::SCHISM_TRACKER;
-		case 5: return S3M_Tracker::OPENMPT;
-		case 6: return S3M_Tracker::BEROTRACKER;
-		case 7: return S3M_Tracker::CREAMTRACKER;
-		default: return S3M_Tracker::UNKNOWN;
-	}
-}
+	uint16 m_GusAddresses = 0;
+	bool m_bHasSampleData = false;
+	bool m_bPSM2S3M = false;
+};
 
 // ----------------------------------------------------------------
 // Function:	S3M_LoadInstrument
@@ -567,6 +524,186 @@ static float32 S3M_GetAdlibGain(const uint8 HeaderMasterVolume)
 }
 
 // ----------------------------------------------------------------
+// Function:	S3M_GetTrackerHints
+// Description:	Reads the sample fields that trackers write differently
+// ----------------------------------------------------------------
+static void S3M_GetTrackerHints(FReader& rStream, const FArrayView<uint16>& InstrumentPointers, S3M_TrackerHints& rHints)
+{
+	for (const uint16 Pointer : InstrumentPointers)
+	{
+		// Bartcore PSM2S3M writes "Converted from PSM to S3M with PSM2S3M <version>" over the first sample names
+		const fint Offset = fint(Pointer) * 16;
+		char aName[28];
+		if (rStream.Seek(FSeekOrigin::BEGIN, Offset + 0x30) && rStream.ReadNE(aName) && FStringView(aName, sizeof(aName)).Find("PSM2S3M") != F_STRING_INVALID_POSITION)
+			rHints.m_bPSM2S3M = true;
+
+		// The length and GUS address of an empty or PCM sample
+		uint8 Type;
+		uint32 Length;
+		uint16 GusAddress;
+
+		if (!rStream.Seek(FSeekOrigin::BEGIN, Offset) || !rStream.ReadLE(Type) || Type >= S3M_SAMPLE_TYPE_ADLIB_MELODY)
+			continue;
+		if (!rStream.Seek(FSeekOrigin::BEGIN, Offset + 0x10) || !rStream.ReadLE(Length) || !rStream.Seek(FSeekOrigin::BEGIN, Offset + 0x28) || !rStream.ReadLE(GusAddress))
+			continue;
+
+		if (Length != 0)
+			rHints.m_bHasSampleData = true;
+
+		rHints.m_GusAddresses |= GusAddress;
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	S3M_GetConverterName
+// Description:	Identifies the converters that save as ST3 without GUS addresses
+// ----------------------------------------------------------------
+static const char* S3M_GetConverterName(const S3M_Header& Header)
+{
+	const bool bPanSettings = Header.m_DefaultPanSetting == 252;
+
+	// The S3M rips of Epic MegaGames PSM music save as ST3.20 with an ultra click removal of 16 and only the ST3.00 volume slides flag
+	if (Header.m_CreatedWith == S3M_CREATEDWITH_ST320 && Header.m_UltraClickRemoval == 16 && Header.m_Flags == S3M_FLAG_ST300_VOLUMESLIDES && bPanSettings)
+		return "PSM to S3M";
+
+	if (Header.m_CreatedWith != S3M_CREATEDWITH_ST301 || Header.m_UltraClickRemoval != 0)
+		return "Unknown";
+
+	if ((Header.m_Flags & ~(S3M_FLAG_AMIGA_LIMITS | S3M_FLAG_ST300_VOLUMESLIDES)) == 0 && (Header.m_MasterVolume & S3M_MASTERVOLUME_STEREO) && bPanSettings)
+		return "UNMO3";
+	if (Header.m_Flags != 0 || bPanSettings)
+		return "Unknown";
+
+	// deMODifier converts from SoundSmith and Kosmic To-S3M from MTM
+	if (Header.m_GlobalVolume == 48 && Header.m_MasterVolume == 176 && Header.m_InitialTempo == 150)
+		return "deMODifier";
+	if (Header.m_GlobalVolume == 64 && (Header.m_MasterVolume & 127) == 48 && Header.m_InitialSpeed == 6 && Header.m_InitialTempo == 125)
+		return "Kosmic To-S3M";
+
+	return "Unknown";
+}
+
+// ----------------------------------------------------------------
+// Function:	S3M_GetTrackerName
+// Description:	Identifies the tracker from the version fields, the header values that it writes and the hints
+// ----------------------------------------------------------------
+static FString S3M_GetTrackerName(const S3M_Header& Header, const uint8 aChannelSettings[32], const uint8 aPanSettings[32], const FArrayView<uint16>& InstrumentPointers, const FArrayView<uint16>& PatternPointers, const S3M_TrackerHints& Hints)
+{
+	const uint16 CreatedWith = Header.m_CreatedWith;
+	const uint16 Version = CreatedWith & 0xFFF;
+	const FString VersionName = FStringFormat(" %x.%.2x", Version >> 8, Version & 0xFF);
+
+	// Schism Tracker and OpenMPT write the rest of their version in the first reserved field
+	const uint16 Reserved = uint16(Header.m_aReserved[0] | Header.m_aReserved[1] << 8);
+
+	switch (CreatedWith >> 12)
+	{
+		case 0:
+			if (CreatedWith == S3M_CREATEDWITH_AKORD)
+				return "Akord";
+
+			return "Unknown";
+		case S3M_TRACKER_SCREAM_TRACKER:
+			break;
+		case S3M_TRACKER_IMAGO_ORPHEUS:
+			if (CreatedWith == S3M_CREATEDWITH_PLAYERPRO)
+				return "PlayerPRO";
+
+			return "Imago Orpheus" + VersionName;
+		case S3M_TRACKER_IMPULSE_TRACKER:
+			if (CreatedWith == S3M_CREATEDWITH_IT103)
+				return "Impulse Tracker 1.03";
+
+			return FModuleUtil::GetImpulseTrackerName(Version);
+		case S3M_TRACKER_SCHISM_TRACKER:
+			// BeRoTracker writes 4100h from 2004 to 2012
+			if (CreatedWith == S3M_CREATEDWITH_BEROTRACKER_OLD)
+				return "BeRoTracker";
+
+			return FModuleUtil::GetSchismTrackerName(Version, Reserved);
+		case S3M_TRACKER_OPENMPT:
+			if ((CreatedWith & 0xFF00) == S3M_CREATEDWITH_NESMUSA)
+				return "NESMusa" + VersionName;
+
+			// Liquid Tracker identifies as OpenMPT with an ultra click removal of 16, which OpenMPT only writes with its full version from 1.29
+			if (Reserved == 0 && Header.m_UltraClickRemoval == 16 && aChannelSettings[1] != 1)
+				return "Liquid Tracker" + VersionName;
+			if (CreatedWith == S3M_CREATEDWITH_GRAOUMF_TRACKER)
+				return "Graoumf Tracker";
+
+			return FModuleUtil::GetOpenMPTName(uint32(Version) << 16 | (Version >= 0x129 ? uint32(Reserved) : 0u));
+		case S3M_TRACKER_BEROTRACKER:
+			return "BeRoTracker";
+		case S3M_TRACKER_CREAMTRACKER:
+			return "CreamTracker";
+		default:
+			if (CreatedWith == S3M_CREATEDWITH_CAMOTO)
+				return "Camoto";
+
+			return "Unknown";
+	}
+
+	if (FMemory::IsEqual(Header.m_aReserved, "SCLUB2.0", sizeof(Header.m_aReserved)))
+		return "Sound Club 2";
+
+	// PSM2S3M saves as ST3.00 without GUS addresses, which some early 3.00 versions also do
+	if (Hints.m_bPSM2S3M)
+		return "PSM2S3M";
+
+	const bool bStereo = (Header.m_MasterVolume & S3M_MASTERVOLUME_STEREO) != 0;
+	const bool bPanSettings = Header.m_DefaultPanSetting == 252;
+	const bool bST320 = CreatedWith == S3M_CREATEDWITH_ST320 && Header.m_Special == 0 && Header.m_UltraClickRemoval == 0;
+	const bool bPatternsLast = InstrumentPointers.GetNum() > 0 && PatternPointers.GetNum() > 0 && PatternPointers[0] > InstrumentPointers[0];
+
+	// ModPlug Tracker and Schism Tracker save as ST3.20 with only the Amiga limits and ST3.00 volume slides flags, an even order count, pan settings and the patterns after the samples
+	if (bST320 && (Header.m_nOrders & 1) == 0 && (Header.m_Flags & ~(S3M_FLAG_AMIGA_LIMITS | S3M_FLAG_ST300_VOLUMESLIDES)) == 0 && bPanSettings && bPatternsLast)
+	{
+		// ModPlug Tracker writes an order count that is a multiple of 16
+		if ((Header.m_nOrders & 15) != 0)
+			return bStereo ? "Schism Tracker" : "Unknown";
+
+		// ModPlug Tracker 1.0 alpha 5 saves mono songs
+		if (!bStereo)
+			return "ModPlug Tracker 1.0 alpha";
+
+		int nChannels = 4;
+		for (int i = 0; i < 32; i++)
+		{
+			if (aChannelSettings[i] != 255)
+				nChannels = i + 1;
+		}
+		if (nChannels == 32)
+			return "ModPlug Tracker / OpenMPT 1.17";
+
+		// ModPlug Tracker sets the pan of every channel up to 1.16.203
+		for (int i = 0; i < nChannels; i++)
+		{
+			if (aPanSettings[i] < 16)
+				return "ModPlug Tracker 1.16 / OpenMPT 1.17";
+		}
+
+		return "ModPlug Tracker";
+	}
+
+	// PlayerPRO and Velvet Studio, which always saves stereo songs, save as ST3.20 without flags and pan settings
+	if (bST320 && Header.m_Flags == 0 && !bPanSettings)
+		return Header.m_GlobalVolume == 64 && Header.m_MasterVolume == 48 ? "PlayerPRO" : "Velvet Studio";
+	if (bST320 && Header.m_Flags == S3M_FLAG_0VOL_OPTIMIZATION && !bPanSettings)
+		return "Impulse Tracker < 1.03";
+
+	// ST3 writes a GUS address for every sample in use, except for some early 3.00 versions
+	if (Hints.m_bHasSampleData && Hints.m_GusAddresses == 0 && CreatedWith != S3M_CREATEDWITH_ST300)
+		return S3M_GetConverterName(Header);
+
+	// The GUS driver writes the GUS memory address of each sample, where the SB driver writes 1. 3.21 writes 3.20 as its version
+	const char* pDriver = Hints.m_GusAddresses > 1 ? " (GUS)" : " (SB)";
+	if (CreatedWith == S3M_CREATEDWITH_ST320)
+		return FString("Scream Tracker 3.20 - 3.21") + pDriver;
+
+	return "Scream Tracker" + VersionName + pDriver;
+}
+
+// ----------------------------------------------------------------
 // Function:	LoadS3M
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -592,7 +729,7 @@ bool FModuleSong::LoadS3M(FReader& rStream, const FModulePreferences& Preference
 		rStream.ReadLE(Header.m_MasterVolume) &&
 		rStream.ReadLE(Header.m_UltraClickRemoval) &&
 		rStream.ReadLE(Header.m_DefaultPanSetting) &&
-		rStream.ReadNE(Header.m_aUnused2) &&
+		rStream.ReadNE(Header.m_aReserved) &&
 		rStream.ReadLE(Header.m_Special)
 	);
 
@@ -666,9 +803,8 @@ bool FModuleSong::LoadS3M(FReader& rStream, const FModulePreferences& Preference
 	for (int i = 0; i < Header.m_nPatterns; i++)
 		F_MOD_HANDLE_IO(rStream.ReadLE(PatternPointers[i]));
 
-	// Identify tracker that saved the module
-	const S3M_Tracker Tracker = S3M_IdentifyTracker(Header, InstrumentPointers, PatternPointers);
-	const bool bConvertToIT = Preferences.m_bConvertS3MToIT && Tracker == S3M_Tracker::IMPULSE_TRACKER;
+	// Play a module that Impulse Tracker saved as IT2 loads it
+	const bool bConvertToIT = Preferences.m_bConvertS3MToIT && Header.m_CreatedWith >> 12 == S3M_TRACKER_IMPULSE_TRACKER;
 
 	// Map S3M channel index to internal channel index
 	int aChannelMap[32];
@@ -770,9 +906,9 @@ bool FModuleSong::LoadS3M(FReader& rStream, const FModulePreferences& Preference
 		pModuleInfo->m_Name.Replace('\0', ' ');
 		pModuleInfo->m_Name.Trim();
 
-		pModuleInfo->m_TrackerName = g_aTrackerNames[int(Tracker)];
-		if (Tracker != S3M_Tracker::MODPLUG_TRACKER)
-			pModuleInfo->m_TrackerName += FStringFormat(" %x.%.2x", (Header.m_CreatedWith & 0xFFF) >> 8, Header.m_CreatedWith & 0xFF);
+		S3M_TrackerHints Hints;
+		S3M_GetTrackerHints(rStream, InstrumentPointers, Hints);
+		pModuleInfo->m_TrackerName = S3M_GetTrackerName(Header, aChannelSettings, aPanSettings, InstrumentPointers, PatternPointers, Hints);
 	}
 
 	return true;

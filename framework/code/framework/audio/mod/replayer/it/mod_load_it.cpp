@@ -28,6 +28,16 @@
 enum
 {
 	IT_ID_IMPM								= 0x4D504D49,
+	IT_ID_IMPI								= 0x49504D49,
+	IT_ID_IMPS								= 0x53504D49,
+	IT_ID_OMPT								= 0x54504D4F,
+	IT_ID_CHBI								= 0x49424843,
+	IT_ID_PNAM								= 0x4D414E50,
+	IT_ID_CNAM								= 0x4D414E43,
+	IT_ID_CHFX								= 0x58464843,
+	IT_ID_MODU								= 0x55444F4D,
+	IT_ID_XTPM								= 0x4D505458,
+	IT_ID_STPM								= 0x4D505453,
 
 	IT_MAX_INSTRUMENTS						= 255,						// IT2 has 99 instruments and samples and more is a ModPlug Tracker extension
 	IT_MAX_SAMPLES							= 255,
@@ -38,10 +48,18 @@ enum
 	IT_MIN_TEMPO							= 31,
 	IT_SAMPLE_CHUNK_SIZE					= 32768,
 
+	IT_FLAG_STEREO							= F_BIT(0),
+	IT_FLAG_VOLUME_0_OPTIMIZATION			= F_BIT(1),
 	IT_FLAG_INSTRUMENT_MODE					= F_BIT(2),
+	IT_FLAG_LINEAR_SLIDES					= F_BIT(3),
+	IT_FLAG_OLD_EFFECTS						= F_BIT(4),
+	IT_FLAG_MIDI_PITCH_CONTROLLER			= F_BIT(6),
+	IT_FLAG_EMBEDDED_MIDI_CONFIGURATION		= F_BIT(7),
+	IT_FLAG_EXTENDED_FILTER_RANGE			= F_BIT(12),
 
 	IT_SPECIAL_MESSAGE						= F_BIT(0),
 	IT_SPECIAL_EDIT_HISTORY					= F_BIT(1),
+	IT_SPECIAL_PATTERN_HIGHLIGHT			= F_BIT(2),
 	IT_SPECIAL_MIDI_CONFIGURATION			= F_BIT(3),
 	IT_MIDI_CONFIGURATION_SIZE				= (9 + 16 + 128) * 32,
 
@@ -233,6 +251,23 @@ struct IT_PatternWarnings
 	int m_nDuplicateChannels = 0;
 	int m_nUnsetValues = 0;
 	int m_nTruncatedPatterns = 0;
+};
+
+// ----------------------------------------------------------------
+// Struct:		IT_TrackerHints
+// Description:	What the file holds outside the header that tells which tracker saved it
+// ----------------------------------------------------------------
+struct IT_TrackerHints
+{
+	bool m_bLastOrderEnd = false;				// The extra order at the end of the order list is 255
+	bool m_bEditHistory = false;				// An edit history with entries that ends before the first data
+	bool m_bUNMO3 = false;						// Zero instrument pointers in sample mode or an empty edit history from UNMO3
+	bool m_bModPlugChunks = false;				// PNAM, CNAM, CHFX or plugin chunks before the first data
+	bool m_bBeRoTracker = false;				// MODU chunk before the first data
+	bool m_bPatternsFirst = false;				// The first pattern is stored before the first sample
+	bool m_bUnsignedSamples = false;			// A sample with data is unsigned
+	bool m_bCheeseTrackerFilename = false;		// The filename of the first sample is XXXXXXXX.YYY
+	uint32 m_FirstInstrumentSize = 0;			// Distance between the first two instruments
 };
 
 // ----------------------------------------------------------------
@@ -1256,6 +1291,308 @@ static bool IT_LoadPattern(FReader& rStream, FArray<FModuleNote>& rNotes, int& r
 }
 
 // ----------------------------------------------------------------
+// Function:	IT_GetTrackerHints
+// Description:	Reads the parts of the file outside the header that trackers write differently
+// ----------------------------------------------------------------
+static void IT_GetTrackerHints(FReader& rStream, const IT_Header& Header, const FArray<uint32>& InstrumentPointers, const FArray<uint32>& SamplePointers, const FArray<uint32>& PatternPointers, IT_TrackerHints& rHints)
+{
+	const fint FileSize = rStream.GetSize();
+
+	// The order list ends with an extra order that is not loaded
+	uint8 LastOrder;
+	if (Header.m_nOrders > 0 && rStream.Seek(FSeekOrigin::BEGIN, 192 + Header.m_nOrders - 1) && rStream.ReadLE(LastOrder))
+		rHints.m_bLastOrderEnd = LastOrder == 255;
+
+	// The first instrument, sample, pattern or message ends the data after the pointers
+	fint FirstData = FileSize;
+	const auto FindFirstData = [&FirstData](const FArray<uint32>& Pointers)
+	{
+		for (const uint32 Pointer : Pointers)
+		{
+			if (Pointer != 0)
+				FirstData = FMin(FirstData, fint(Pointer));
+		}
+	};
+	FindFirstData(InstrumentPointers);
+	FindFirstData(SamplePointers);
+	FindFirstData(PatternPointers);
+	if ((Header.m_Special & IT_SPECIAL_MESSAGE) && Header.m_MessageOffset != 0)
+		FirstData = FMin(FirstData, fint(Header.m_MessageOffset));
+
+	if (PatternPointers.GetNum() > 0 && SamplePointers.GetNum() > 0)
+		rHints.m_bPatternsFirst = PatternPointers[0] != 0 && PatternPointers[0] < SamplePointers[0];
+	if (InstrumentPointers.GetNum() >= 2)
+		rHints.m_FirstInstrumentSize = InstrumentPointers[1] - InstrumentPointers[0];
+
+	fint Position = 192 + Header.m_nOrders + (Header.m_nInstruments + Header.m_nSamples + Header.m_nPatterns) * 4;
+
+	// UNMO3 writes no row highlights, pitch wheel depth, reserved field or MIDI flags
+	const bool bPossiblyUNMO3 =
+		Header.m_CompatibleWith == 0x0214 && (Header.m_CreatedWith == 0x0214 || Header.m_CreatedWith == 0) &&
+		Header.m_PatternHighlight == 0 && Header.m_PitchWheelDepth == 0 && Header.m_Reserved == 0 &&
+		(Header.m_Flags & (IT_FLAG_MIDI_PITCH_CONTROLLER | IT_FLAG_EMBEDDED_MIDI_CONFIGURATION)) == 0;
+
+	if (bPossiblyUNMO3 && Header.m_CreatedWith == 0)
+		rHints.m_bUNMO3 = true;
+
+	// UNMO3 before 2.4.0.1 writes zero instrument pointers in sample mode
+	const fint nSamplePointerBytes = fint(Header.m_nSamples) * 4;
+	if (bPossiblyUNMO3 && Header.m_nInstruments == 0 && Header.m_nSamples > 0 && Position + nSamplePointerBytes + 2 <= FirstData && rStream.Seek(FSeekOrigin::BEGIN, Position))
+	{
+		bool bZero = true;
+		for (int i = 0; i < Header.m_nSamples && bZero; i++)
+		{
+			uint32 Pointer;
+			bZero = rStream.ReadLE(Pointer) && Pointer == 0;
+		}
+
+		if (bZero)
+		{
+			rHints.m_bUNMO3 = true;
+			Position += nSamplePointerBytes;
+		}
+	}
+
+	// Some trackers set the edit history flag without writing it, so it only counts when it ends before the first data
+	uint16 nEntries = 0;
+	const bool bEntries = rStream.Seek(FSeekOrigin::BEGIN, Position) && rStream.ReadLE(nEntries);
+	if (Header.m_Special & IT_SPECIAL_EDIT_HISTORY)
+	{
+		if (bEntries && Position + 2 + fint(nEntries) * 8 <= FirstData)
+		{
+			Position += 2 + fint(nEntries) * 8;
+			rHints.m_bEditHistory = nEntries > 0;
+			if (bPossiblyUNMO3 && nEntries == 0)
+				rHints.m_bUNMO3 = true;
+		}
+	}
+	else if (bPossiblyUNMO3 && Header.m_Special <= 1 && bEntries && nEntries == 0)
+	{
+		// UNMO3 before 2.4.0.1 writes an empty edit history without its flag
+		rHints.m_bUNMO3 = true;
+		Position += 2;
+	}
+
+	if ((Header.m_Flags & IT_FLAG_EMBEDDED_MIDI_CONFIGURATION) || (Header.m_Special & IT_SPECIAL_MIDI_CONFIGURATION))
+		Position += IT_MIDI_CONFIGURATION_SIZE;
+
+	// ModPlug Tracker and OpenMPT write pattern names, channel names and plugins as chunks before the first data and BeRoTracker writes a MODU chunk
+	const fint ChunkEnd = Position <= FirstData ? FirstData : FileSize;
+	const auto IsDigit = [](const char c) { return c >= '0' && c <= '9'; };
+	uint32 Id;
+	uint32 Size;
+	while (Position + 8 <= ChunkEnd && rStream.Seek(FSeekOrigin::BEGIN, Position) && rStream.ReadLE(Id) && rStream.ReadLE(Size))
+	{
+		Position += 8 + fint(Size);
+		if (Id == IT_ID_IMPI || Id == IT_ID_IMPS || Id == IT_ID_XTPM || Id == IT_ID_STPM || Position > ChunkEnd)
+			break;
+
+		// Plugins are FX00 - FX99 and F100 - F255
+		const char aId[4] = { char(Id), char(Id >> 8), char(Id >> 16), char(Id >> 24) };
+		const bool bPlugin = aId[0] == 'F' && (aId[1] == 'X' || IsDigit(aId[1])) && IsDigit(aId[2]) && IsDigit(aId[3]);
+
+		if (Id == IT_ID_PNAM || Id == IT_ID_CNAM || Id == IT_ID_CHFX || bPlugin)
+			rHints.m_bModPlugChunks = true;
+		else if (Id == IT_ID_MODU)
+			rHints.m_bBeRoTracker = true;
+	}
+
+	// A converter from XM writes unsigned samples and CheeseTracker names the first sample XXXXXXXX.YYY
+	for (int i = 0; i < Header.m_nSamples; i++)
+	{
+		if (SamplePointers[i] == 0 || !rStream.Seek(FSeekOrigin::BEGIN, SamplePointers[i]))
+			continue;
+
+		IT_Sample Sample;
+		const bool bRead =
+			rStream.ReadLE(Sample.m_Identifier) &&
+			rStream.ReadNE(Sample.m_aFilename) &&
+			rStream.ReadLE(Sample.m_Zero) &&
+			rStream.ReadLE(Sample.m_GlobalVolume) &&
+			rStream.ReadLE(Sample.m_Flags) &&
+			rStream.ReadLE(Sample.m_Volume) &&
+			rStream.ReadNE(Sample.m_aName) &&
+			rStream.ReadLE(Sample.m_Convert) &&
+			rStream.ReadLE(Sample.m_Panning) &&
+			rStream.ReadLE(Sample.m_Length);
+
+		if (!bRead)
+			continue;
+
+		if (i == 0)
+			rHints.m_bCheeseTrackerFilename = FMemory::Compare(Sample.m_aFilename, "XXXXXXXX.YYY", sizeof(Sample.m_aFilename)) == 0;
+
+		const bool bData = (Sample.m_Flags & IT_SAMPLE_FLAG_ASSOCIATED) && !(Sample.m_Flags & IT_SAMPLE_FLAG_COMPRESSED) && Sample.m_Length > 0;
+		if (bData && Sample.m_Convert != IT_CONVERT_MODPLUG_ADPCM && !(Sample.m_Convert & IT_CONVERT_SIGNED))
+			rHints.m_bUnsignedSamples = true;
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	IT_GetTrackerName
+// Description:	Identifies the tracker from the version fields, the header values that it writes and the hints
+// ----------------------------------------------------------------
+static FString IT_GetTrackerName(const IT_Header& Header, const IT_TrackerHints& Hints)
+{
+	const uint16 CreatedWith = Header.m_CreatedWith;
+	const uint16 CompatibleWith = Header.m_CompatibleWith;
+	const uint16 Version = CreatedWith & 0xFFF;
+
+	switch (CreatedWith >> 12)
+	{
+		case 0:
+			break;
+		case 1:
+			return FModuleUtil::GetSchismTrackerName(Version, Header.m_Reserved);
+		case 4:
+			return FStringFormat("pyIT %x.%.2x", Version >> 8, Version & 0xFF);
+		case 5:
+		{
+			// OpenMPT writes OMPT in the reserved field unless it saves for IT, when the field holds the rest of the version from 1.29
+			if (Header.m_Reserved == IT_ID_OMPT)
+				return FModuleUtil::GetOpenMPTName(uint32(Version) << 16);
+
+			const uint32 Build = Version >= 0x129 ? Header.m_Reserved & 0xFFFF : 0;
+
+			return FModuleUtil::GetOpenMPTName(uint32(Version) << 16 | Build) + " (compatibility export)";
+		}
+		case 6:
+			return "BeRoTracker";
+		case 7:
+			if (CreatedWith == 0x7FFF && CompatibleWith == 0x0215)
+				return "munch.py";
+
+			return FStringFormat("ITMCK %x.%x.%x", (Version >> 8) & 0xF, (Version >> 4) & 0xF, Version & 0xF);
+		case 0xD:
+			if (CreatedWith == 0xDAEB)
+				return "spc2it";
+			if (CreatedWith == 0xD1CE)
+				return "itwriter";
+
+			return "Unknown";
+		case 0xE:
+			if (CreatedWith == 0xEFFF)
+				return "rosetracker";
+
+			return "Unknown";
+		default:
+			return "Unknown";
+	}
+
+	const bool bReserved = Header.m_Reserved != 0;
+	const bool bHighlight = Header.m_PatternHighlight != 0;
+
+	if (Hints.m_bBeRoTracker)
+		return "BeRoTracker";
+
+	// OpenMPT 1.17.02.26 - 1.18 writes 888h in either version field and its MPTM modules have higher versions
+	if (CreatedWith == 0x0888 || CompatibleWith == 0x0888)
+		return "OpenMPT 1.17 - 1.18";
+	if (CreatedWith > 0x0888)
+		return "OpenMPT";
+
+	if (CreatedWith == 0x0214 && CompatibleWith == 0x0202 && !bReserved)
+		return "ModPlug Tracker b3.2 - 1.09";
+
+	if (CreatedWith == 0x0300 && CompatibleWith == 0x0300 && !bReserved && Header.m_nOrders == 256 && Header.m_PanningSeparation == 128 && Header.m_PitchWheelDepth == 0)
+		return "OpenMPT 1.17.02.20 - 1.17.02.25";
+
+	// OpenMPT 1.17 saves for IT like ModPlug Tracker 1.09 - 1.16 but without ModPlug chunks, an end order at the end of the order list or channel pans of 255
+	if (CreatedWith == 0x0217 && CompatibleWith == 0x0200 && !bReserved)
+	{
+		bool bUnusedChannelPan = false;
+		for (const uint8 Pan : Header.m_aChannelPanning)
+		{
+			if (Pan == 255)
+				bUnusedChannelPan = true;
+		}
+
+		if (Hints.m_bModPlugChunks || Hints.m_bLastOrderEnd || bUnusedChannelPan)
+			return "ModPlug Tracker 1.09 - 1.16";
+
+		return "OpenMPT 1.17 (compatibility export)";
+	}
+
+	const bool bOpenSPC =
+		CreatedWith == 0x0214 && CompatibleWith == 0x0200 && Header.m_Flags == (IT_FLAG_STEREO | IT_FLAG_LINEAR_SLIDES) && Header.m_Special == 0 && !bHighlight && !bReserved &&
+		Header.m_nInstruments == 0 && Header.m_nPatterns + 1 == Header.m_nOrders && Header.m_GlobalVolume == 128 && Header.m_MixVolume == 100 && Header.m_InitialSpeed == 1 &&
+		Header.m_PanningSeparation == 128 && Header.m_PitchWheelDepth == 0 && Header.m_MessageLength == 0 && Header.m_MessageOffset == 0;
+
+	if (bOpenSPC)
+		return "OpenSPC conversion";
+
+	// ModPlug Tracker 1.0 saves without row highlights as compatible with IT 2.00
+	if (CompatibleWith == 0x0200 && !bHighlight && !bReserved)
+	{
+		// Up to alpha 4 the patterns are stored before the samples
+		if (CreatedWith == 0x0202 && Hints.m_bPatternsFirst)
+			return "ModPlug Tracker 1.0 pre-alpha / alpha";
+
+		// Alpha 5 sets neither the pattern highlight nor the edit history flag and beta 2 stores the instruments 557 bytes apart
+		if (CreatedWith == 0x0214)
+		{
+			if ((Header.m_Special & (IT_SPECIAL_PATTERN_HIGHLIGHT | IT_SPECIAL_EDIT_HISTORY)) == 0)
+				return "ModPlug Tracker 1.0a5";
+			if (Hints.m_FirstInstrumentSize == 557)
+				return "ModPlug Tracker 1.0b2";
+
+			return "ModPlug Tracker 1.0 alpha / beta";
+		}
+	}
+
+	if (CreatedWith == 0x0214 && CompatibleWith == 0x0214)
+	{
+		if (Header.m_Reserved == IT_ID_CHBI)
+			return "ChibiTracker";
+
+		const uint16 CheeseTrackerFlags = IT_FLAG_VOLUME_0_OPTIMIZATION | IT_FLAG_INSTRUMENT_MODE | IT_FLAG_MIDI_PITCH_CONTROLLER | IT_FLAG_EMBEDDED_MIDI_CONFIGURATION | IT_FLAG_EXTENDED_FILTER_RANGE;
+		const bool bCheeseTracker =
+			Header.m_Special <= 1 && Header.m_PitchWheelDepth == 0 && !bReserved && (Header.m_Flags & CheeseTrackerFlags) == IT_FLAG_INSTRUMENT_MODE &&
+			Header.m_nSamples > 1 && Hints.m_bCheeseTrackerFilename;
+
+		if (bCheeseTracker)
+			return "CheeseTracker";
+	}
+
+	if (Hints.m_bUNMO3)
+		return "UNMO3";
+
+	// An unknown converter from XM saves as IT 2.04 with unsigned samples and the default pans and volumes of XM
+	const bool bXMConversion =
+		CreatedWith == 0x0204 && CompatibleWith == 0x0200 && Header.m_Special == 0 && !bReserved && Hints.m_bUnsignedSamples &&
+		(Header.m_Flags & ~IT_FLAG_LINEAR_SLIDES) == (IT_FLAG_STEREO | IT_FLAG_INSTRUMENT_MODE | IT_FLAG_OLD_EFFECTS) &&
+		Header.m_GlobalVolume == 128 && Header.m_MixVolume == 48 && Header.m_PanningSeparation == 128 && Header.m_PitchWheelDepth == 0 && Header.m_MessageLength == 0;
+
+	if (bXMConversion)
+	{
+		bool bDefaults = true;
+		for (int i = 0; i < F_MOD_MAX_CHANNELS; i++)
+		{
+			if ((Header.m_aChannelPanning[i] != 0x20 && Header.m_aChannelPanning[i] != 0xA0) || Header.m_aChannelVolume[i] != 64)
+				bDefaults = false;
+		}
+		for (int i = 20; i < int(sizeof(Header.m_aSongName)); i++)
+		{
+			if (Header.m_aSongName[i] != '\0')
+				bDefaults = false;
+		}
+
+		if (bDefaults)
+			return "XM conversion";
+	}
+
+	// IT writes an edit history from 2.07
+	if (CreatedWith == 0 || CompatibleWith >= 0x0300 || (CreatedWith >= 0x0208 && CreatedWith <= 0x0214 && !bReserved && !Hints.m_bEditHistory))
+		return "Unknown";
+
+	// IT 2.15 is compatible with 2.15 and the patches of 2.14 count the created with version up
+	if (CompatibleWith > 0x0214)
+		return "Impulse Tracker 2.15";
+
+	return FModuleUtil::GetImpulseTrackerName(Version);
+}
+
+// ----------------------------------------------------------------
 // Function:	LoadIT
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -1553,15 +1890,9 @@ bool FModuleSong::LoadIT(FReader& rStream, const FModulePreferences&, FModuleInf
 		pModuleInfo->m_Name.Trim();
 		pModuleInfo->m_Format = "IT (Impulse Tracker)";
 
-		switch (Header.m_CreatedWith >> 12)
-		{
-			case 0: pModuleInfo->m_TrackerName = Header.m_CreatedWith == 0x0888 ? "ModPlug Tracker" : "Impulse Tracker"; break;
-			case 1: pModuleInfo->m_TrackerName = "Schism Tracker"; break;
-			case 5: pModuleInfo->m_TrackerName = "OpenMPT"; break;
-			default: pModuleInfo->m_TrackerName = "Unknown"; break;
-		}
-
-		pModuleInfo->m_TrackerName += FStringFormat(" %x.%.2x", (Header.m_CreatedWith & 0xFFF) >> 8, Header.m_CreatedWith & 0xFF);
+		IT_TrackerHints Hints;
+		IT_GetTrackerHints(rStream, Header, InstrumentPointers, SamplePointers, PatternPointers, Hints);
+		pModuleInfo->m_TrackerName = IT_GetTrackerName(Header, Hints);
 	}
 
 	return true;

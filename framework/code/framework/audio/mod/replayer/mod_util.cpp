@@ -4,7 +4,7 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/math/math.h>
+#include <framework/base/time/date.h>
 #include "mod_util.h"
 
 // ----------------------------------------------------------------
@@ -36,6 +36,65 @@ void FModuleUtil::DecodeAdpcm(const uint8* pData, int nDataBytes, int8* pDest, i
 		Value = int8(Value + pTable[iDelta]);
 		pDest[i] = Value;
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	GetImpulseTrackerName
+// Description:	The patches of 2.14 count the version up
+// ----------------------------------------------------------------
+FString FModuleUtil::GetImpulseTrackerName(const uint16 Version)
+{
+	if (Version == 0x0215)
+		return "Impulse Tracker 2.14p1-2";
+	if (Version == 0x0216)
+		return "Impulse Tracker 2.14p3";
+	if (Version == 0x0217)
+		return "Impulse Tracker 2.14p4-5";
+
+	return FStringFormat("Impulse Tracker %x.%.2x", (Version >> 8) & 0xF, Version & 0xFF);
+}
+
+// ----------------------------------------------------------------
+// Function:	GetSchismTrackerName
+// Description:	Versions after 0.50 are the days since 2009-10-31 and version FFFh stores the days in the reserved field
+// ----------------------------------------------------------------
+FString FModuleUtil::GetSchismTrackerName(const uint16 Version, const uint32 Reserved)
+{
+	if (Version <= 0x050)
+		return FStringFormat("Schism Tracker 0.%.2x", Version);
+
+	// A date past the year 2100 is not a version
+	const uint32 nDays = Version == 0xFFF ? Reserved : uint32(Version - 0x050);
+	if (nDays > 33000)
+		return "Schism Tracker";
+
+	int32 Year = 2009;
+	int32 Month = 10;
+	int32 Day = 31 + int32(nDays);
+
+	while (Day > FDate::GetDaysInMonth(Year, Month))
+	{
+		Day -= FDate::GetDaysInMonth(Year, Month);
+		if (++Month > 12)
+		{
+			Month = 1;
+			Year++;
+		}
+	}
+
+	return "Schism Tracker " + FDate::FromComponents(Year, Month, Day).ToString();
+}
+
+// ----------------------------------------------------------------
+// Function:	GetOpenMPTName
+// Description:	The last two parts are left out when both are zero
+// ----------------------------------------------------------------
+FString FModuleUtil::GetOpenMPTName(const uint32 Version)
+{
+	if ((Version & 0xFFFF) == 0)
+		return FStringFormat("OpenMPT %x.%.2x", Version >> 24, (Version >> 16) & 0xFF);
+
+	return FStringFormat("OpenMPT %x.%.2x.%.2x.%.2x", Version >> 24, (Version >> 16) & 0xFF, (Version >> 8) & 0xFF, Version & 0xFF);
 }
 
 // Sine vibrato table from Protracker
