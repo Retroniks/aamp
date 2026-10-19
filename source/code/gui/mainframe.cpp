@@ -300,14 +300,10 @@ bool AMainFrame::OnKeyboardScanCode(const FInputState& State, const FInputEvent&
 			break;
 		case F_INPUT_KEY_UP:
 		case F_INPUT_KEY_DOWN:
-			if (!m_PlaylistSelectionGroup->GetFirstSelected() && m_PlaylistWidget->GetNumListItems() > 0)
-			{
-				// Select first
-				FSharedPtr<FSelectableWidget> ListItem = m_PlaylistWidget->GetListItem(0);
-				ListItem->Select(F_WIDGET_SELECT_MODE_SET);
-			}
-			else if (m_PlaylistSelectionGroup->GetFirstSelected())
-				GetUserInterface()->SetFocusedWidget(m_PlaylistSelectionGroup->GetFirstSelected());
+			if (CanSeekRow())
+				SeekRow(Event.GetScanCodeEvent().GetScanCode() == F_INPUT_KEY_UP ? -1 : 1);
+			else
+				FocusPlaylist();
 			return true;
 		case F_INPUT_KEY_F1:
 		case F_INPUT_KEY_F2:
@@ -932,6 +928,24 @@ void AMainFrame::RemoveSelected()
 }
 
 // ----------------------------------------------------------------
+// Function:	FocusPlaylist
+// Description:	N/A
+// ----------------------------------------------------------------
+void AMainFrame::FocusPlaylist()
+{
+	const FSharedPtr<FSelectableWidget> Selected = m_PlaylistSelectionGroup->GetFirstSelected();
+	if (Selected != nullptr)
+	{
+		GetUserInterface()->SetFocusedWidget(Selected);
+	}
+	else if (m_PlaylistWidget->GetNumListItems() > 0)
+	{
+		const FSharedPtr<FSelectableWidget> ListItem = m_PlaylistWidget->GetListItem(0);
+		ListItem->Select(F_WIDGET_SELECT_MODE_SET);
+	}
+}
+
+// ----------------------------------------------------------------
 // Function:	Play
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -1095,6 +1109,28 @@ void AMainFrame::Previous()
 		if (m_Playlist.SetPreviousPlaying())
 			Play(true);
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	CanSeekRow
+// Description:	N/A
+// ----------------------------------------------------------------
+bool AMainFrame::CanSeekRow() const
+{
+	// Pattern view is the first tab
+	return m_bPaused && m_TabLayout->GetActiveTab() == 0 && m_pPlayer != nullptr && m_pPlayer->IsPlaying();
+}
+
+// ----------------------------------------------------------------
+// Function:	SeekRow
+// Description:	N/A
+// ----------------------------------------------------------------
+void AMainFrame::SeekRow(int nRows)
+{
+	FDuration SectionTime;
+	const int iSection = m_Sections.FindPlaying(m_ChannelView->GetState(), SectionTime);
+	if (iSection >= 0)
+		m_pPlayer->SeekRow(m_Sections, iSection, SectionTime, nRows);
 }
 
 // ----------------------------------------------------------------

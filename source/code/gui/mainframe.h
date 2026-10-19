@@ -86,12 +86,15 @@ private:
 	bool BrowseDirectory(FUserInterface* pUI, bool bAppend);
 	bool BrowseFiles(FUserInterface* pUI, bool bAppend);
 	void RemoveSelected();
+	void FocusPlaylist();
 
 	void Play(bool bScrollTo);
 	void Stop();
 	void Pause();
 	void Next();
 	void Previous();
+	bool CanSeekRow() const;
+	void SeekRow(int nRows);
 
 	bool IsPlaying() { return m_bPlaying; }
 	bool IsPaused() { return m_bPaused; }
