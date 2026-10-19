@@ -57,7 +57,7 @@ bool FFileSystem::Walk(const FPath& BasePath, const FString& Pattern, bool bRecu
 
 	// Find directories
 	{
-		FullPathAndPattern.SetFilename("*.");
+		FullPathAndPattern.SetFilename("*");
 
 		const HANDLE hHandle = FindFirstFileA(FullPathAndPattern.GetPtr(), &File);
 

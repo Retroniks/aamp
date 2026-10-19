@@ -149,8 +149,8 @@ static int FUnitTest_FFileSystem()
 	if (!DirectoryInfo.IsDirectory())
 		return __LINE__;
 
-	// Recursive directory create
-	const FPath NestedDirectory = FPath::ConstructDirectory(TempName0 + "/a/b");
+	// Recursive directory create with a dot in the directory names
+	const FPath NestedDirectory = FPath::ConstructDirectory(TempName0 + "/a.x/b");
 	if (!FFileSystem::CreateDirectories(NestedDirectory))
 		return __LINE__;
 	if (!FFileSystem::DirectoryExists(NestedDirectory))
@@ -191,7 +191,7 @@ static int FUnitTest_FFileSystem()
 		return __LINE__;
 	if (!FFileSystem::DeleteDirectory(NestedDirectory))
 		return __LINE__;
-	if (!FFileSystem::DeleteDirectory(TempName0 + "/a"))
+	if (!FFileSystem::DeleteDirectory(TempName0 + "/a.x"))
 		return __LINE__;
 	if (!FFileSystem::DeleteDirectory(TempName0))
 		return __LINE__;
