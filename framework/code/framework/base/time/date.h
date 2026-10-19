@@ -31,6 +31,9 @@ public:
 	// Construct a date from its components, which must form a valid calendar date
 	static constexpr FDate FromComponents(int32 Year, int32 Month, int32 Day);
 
+	// Returns the date as a formatted string "yyyy-mm-dd"
+	FString ToString() const;
+
 	// Returns the year component
 	constexpr int32 GetYear() const { return m_Date / YEAR_MULTIPLIER; }
 	// Returns the month component where one is January
@@ -40,14 +43,6 @@ public:
 
 	// Returns true if this date represents a valid calendar date
 	constexpr bool IsValid() const { return m_Date != 0; }
-
-	// Returns the date as a formatted string "yyyy-mm-dd"
-	FString ToString() const;
-
-	// Returns true if the specified year is a leap year
-	static constexpr bool IsLeapYear(int32 Year) { return Year % 4 == 0 && (Year % 100 != 0 || Year % 400 == 0); }
-	// Returns the number of days in the specified month
-	static constexpr int32 GetDaysInMonth(int32 Year, int32 Month);
 
 	// Comparison operators
 	constexpr bool operator == (const FDate& Other) const { return m_Date == Other.m_Date; }
@@ -61,6 +56,11 @@ public:
 	friend FReader& operator >> (FReader&, FDate&);
 	// Serialize
 	friend FWriter& operator << (FWriter&, const FDate&);
+
+	// Returns true if the specified year is a leap year
+	static constexpr bool IsLeapYear(int32 Year) { return Year % 4 == 0 && (Year % 100 != 0 || Year % 400 == 0); }
+	// Returns the number of days in the specified month
+	static constexpr int32 GetDaysInMonth(int32 Year, int32 Month);
 
 private:
 	int32 m_Date;

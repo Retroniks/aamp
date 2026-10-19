@@ -40,6 +40,8 @@ public:
 	constexpr float64 ToSecondsF64() const { return float64(m_Milliseconds) / float64(MILLISECONDS_PER_SECOND); }
 	// Returns the time of day in milliseconds
 	constexpr int32 ToMilliseconds() const { return m_Milliseconds; }
+	// Returns the time as a formatted string "hh:mm:ss.mmm"
+	FString ToString() const;
 
 	// Returns the hour component
 	constexpr int32 GetHour() const { return m_Milliseconds / MILLISECONDS_PER_HOUR; }
@@ -49,9 +51,6 @@ public:
 	constexpr int32 GetSecond() const { return m_Milliseconds / MILLISECONDS_PER_SECOND % 60; }
 	// Returns the millisecond component
 	constexpr int32 GetMillisecond() const { return m_Milliseconds % MILLISECONDS_PER_SECOND; }
-
-	// Returns the time as a formatted string "hh:mm:ss.mmm"
-	FString ToString() const;
 
 	// Comparison operators
 	constexpr bool operator == (const FTimeOfDay& Other) const { return m_Milliseconds == Other.m_Milliseconds; }
