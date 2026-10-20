@@ -142,10 +142,7 @@ FCanvasRect FArrangedWidget::GetLayoutRect(const FStyleSheet* pStyleSheet) const
 // ----------------------------------------------------------------
 bool FArrangedWidget::operator != (const FArrangedWidget& Other) const
 {
-	return
-		m_pWidget != Other.m_pWidget ||
-		m_Rect != Other.m_Rect ||
-		m_Children != Other.m_Children;
+	return m_pWidget != Other.m_pWidget || m_Rect != Other.m_Rect || m_Children != Other.m_Children;
 }
 
 // ----------------------------------------------------------------

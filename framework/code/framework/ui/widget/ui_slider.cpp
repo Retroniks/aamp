@@ -21,7 +21,7 @@ bool FSlider::Setup(const FPropertyMapStringKey& Properties)
 		return false;
 
 	Properties.GetPropertyValue("VALUE", m_Value);
-	Properties.GetPropertyValue("SCRUB", m_bScrub);
+	Properties.GetPropertyValue("BSCRUB", m_bScrub);
 
 	m_Event = Properties.ReturnPropertyValue<FString>("EVENT", "");
 
