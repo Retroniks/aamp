@@ -266,7 +266,7 @@ sequential:
 						"Name": "MainFrame.PositionSlider",
 						"Event": "MainFrame:ChangePosition",
 						"Value": float "0.0",
-						"Scrub": bool "false"
+						"bScrub": bool "false"
 					}
 				}
 			}
