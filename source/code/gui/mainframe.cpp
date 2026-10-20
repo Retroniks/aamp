@@ -352,16 +352,16 @@ void AMainFrame::UpdateApp(const FStepInfo& StepInfo)
 			switch (m_pPlayer->GetSong()->GetTracker())
 			{
 				case FModuleSong::TRACKER_PT:
-					pReplayerString = "ProTracker";
+					pReplayerString = "PT";
 					break;
 				case FModuleSong::TRACKER_ST3:
-					pReplayerString = "ScreamTracker 3";
+					pReplayerString = "ST3";
 					break;
 				case FModuleSong::TRACKER_FT2:
-					pReplayerString = "FastTracker 2";
+					pReplayerString = "FT2";
 					break;
 				case FModuleSong::TRACKER_IT:
-					pReplayerString = "Impulse Tracker";
+					pReplayerString = "IT";
 					break;
 				default:
 					F_ASSERT(false);
@@ -422,7 +422,7 @@ void AMainFrame::OnInitializeAudio(FAudioDriver* pAudioDriver, FModuleAudioPlaye
 // ----------------------------------------------------------------
 void AMainFrame::OnInitializeGPU(FGpuContext* pGpuContext)
 {
-	m_GpuInfoString = "Graphics: " + pGpuContext->GetInfo().m_DisplayName;
+	m_GpuInfoString = "Video: " + pGpuContext->GetInfo().m_DisplayName;
 
 	RefreshDeviceInfo();
 }
