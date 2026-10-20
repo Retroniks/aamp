@@ -31,8 +31,10 @@ bool FButton::Setup(const FPropertyMapStringKey& Properties)
 	m_Event = Properties.ReturnPropertyValue<FString>("EVENT", "");
 	m_CachedDesiredSize.MarkDirty();
 
-	if (m_Type == TYPE_TOGGLE)
+	if (m_Type == LType::TOGGLE)
 		m_Flags.Add(FWidget::FLAG_UPDATE);
+
+	UpdateBrushes();
 
 	return true;
 }
@@ -43,7 +45,7 @@ bool FButton::Setup(const FPropertyMapStringKey& Properties)
 // ----------------------------------------------------------------
 void FButton::Update(const FStepInfo&)
 {
-	if (m_Type != TYPE_TOGGLE)
+	if (m_Type != LType::TOGGLE)
 	{
 		m_Flags.Remove(FWidget::FLAG_UPDATE);
 		return;
@@ -51,7 +53,7 @@ void FButton::Update(const FStepInfo&)
 
 	// Update status
 	if (m_IsTogglePressed.IsValid())
-		SetStatus(m_IsTogglePressed() ? STATUS_DOWN : STATUS_UP);
+		SetStatus(m_IsTogglePressed() ? LStatus::DOWN : LStatus::UP);
 }
 
 // ----------------------------------------------------------------
@@ -65,35 +67,35 @@ void FButton::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCan
 
 	ivec2 ContentOffset(0, 0);
 
-	if (m_Type == TYPE_STANDARD || m_Type == TYPE_TOGGLE)
+	if (m_Type == LType::STANDARD || m_Type == LType::TOGGLE)
 	{
 		if (bDisabled)
-			pStyleSheet->PaintBrush(pCanvas, "BUTTON.DISABLED", Rect);
-		else if (m_Status == STATUS_DOWN)
-			pStyleSheet->PaintBrush(pCanvas, "BUTTON.DOWN", Rect);
+			pStyleSheet->PaintBrush(pCanvas, m_BrushDisabled, Rect);
+		else if (m_Status == LStatus::DOWN)
+			pStyleSheet->PaintBrush(pCanvas, m_BrushDown, Rect);
 		else
-			pStyleSheet->PaintBrush(pCanvas, "BUTTON.UP", Rect);
+			pStyleSheet->PaintBrush(pCanvas, m_BrushUp, Rect);
 
-		if (m_Status == STATUS_DOWN)
+		if (m_Status == LStatus::DOWN)
 			ContentOffset = ivec2(1, 1);
 	}
-	else if (m_Type == TYPE_TAB)
+	else if (m_Type == LType::TAB)
 	{
-		if (bDisabled && m_Status == STATUS_DOWN)
-			pStyleSheet->PaintBrush(pCanvas, "BUTTON.DISABLED", Rect);
-		else if (m_Status == STATUS_DOWN)
-			pStyleSheet->PaintBrush(pCanvas, "TAB.BUTTON", Rect);
+		if (m_Status == LStatus::DOWN)
+			pStyleSheet->PaintBrush(pCanvas, m_BrushDown, Rect);
+		else
+			pStyleSheet->PaintBrush(pCanvas, m_BrushUp, Rect);
 	}
 
 	// Hint flash
 	if (bDisabled == false)
 	{
-		const float32 HintFlashTime = 0.5f;
+		const FDuration HintFlashTime = FDuration::FromSecondsF64(0.5f);
 		const FDuration FlashTime = FPlatform::GetMonotonicTime() - m_FlashStartTime;
 
-		if (FlashTime < FDuration::FromSecondsF64(HintFlashTime))
+		if (FlashTime < HintFlashTime)
 		{
-			const float32 NormalizedTime = float32(FlashTime.ToSecondsF64()) / HintFlashTime;
+			const float32 NormalizedTime = float32(FlashTime.ToSecondsF64() / HintFlashTime.ToSecondsF64());
 			const float32 HintAlpha = 1.0f - FMath::Sqrt(NormalizedTime);
 			const FColor32 Color(1.0f, 1.0f, 1.0f, HintAlpha);
 
@@ -126,16 +128,16 @@ bool FButton::OnMouseClick(const FInputState&, int Button)
 
 	switch (m_Type)
 	{
-		case TYPE_STANDARD:
+		case LType::STANDARD:
 			if (Button == F_INPUT_MOUSE_0)
-				SetStatus(STATUS_DOWN);
+				SetStatus(LStatus::DOWN);
 			break;
-		case TYPE_TOGGLE:
+		case LType::TOGGLE:
 			InvokeEvent(m_Event, new FWidgetEvent_Click(true, Button));
 			break;
-		case TYPE_TAB:
+		case LType::TAB:
 			if (Button == F_INPUT_MOUSE_0)
-				SetStatus(STATUS_DOWN);
+				SetStatus(LStatus::DOWN);
 			InvokeEvent(m_Event, new FWidgetEvent_Click(true, Button));
 			break;
 	}
@@ -154,17 +156,17 @@ bool FButton::OnMouseRelease(const FInputState&, int Button)
 
 	switch (m_Type)
 	{
-	case TYPE_STANDARD:
-		if (m_Status == STATUS_DOWN)
-		{
-			InvokeEvent(m_Event, new FWidgetEvent_Click(false, Button));
-			SetStatus(STATUS_UP);
-		}
-		break;
-	case TYPE_TOGGLE:
-		break;
-	case TYPE_TAB:
-		break;
+		case LType::STANDARD:
+			if (m_Status == LStatus::DOWN)
+			{
+				InvokeEvent(m_Event, new FWidgetEvent_Click(false, Button));
+				SetStatus(LStatus::UP);
+			}
+			break;
+		case LType::TOGGLE:
+			break;
+		case LType::TAB:
+			break;
 	}
 
 	return true;
@@ -176,8 +178,67 @@ bool FButton::OnMouseRelease(const FInputState&, int Button)
 // ----------------------------------------------------------------
 void FButton::OnMouseLeave(const FInputState&)
 {
-	if (m_Type == TYPE_STANDARD)
-		SetStatus(STATUS_UP);
+	if (m_Type == LType::STANDARD)
+		SetStatus(LStatus::UP);
+}
+
+// ----------------------------------------------------------------
+// Function:	Flash
+// Description:	Start hint flash animation
+// ----------------------------------------------------------------
+void FButton::Flash()
+{
+	m_FlashStartTime = FPlatform::GetMonotonicTime();
+
+	Repaint();
+}
+
+// ----------------------------------------------------------------
+// Function:	SetText
+// Description:	N/A
+// ----------------------------------------------------------------
+void FButton::SetText(const FString& Text)
+{
+	m_Text = Text;
+	m_CachedDesiredSize.MarkDirty();
+
+	Repaint();
+}
+
+// ----------------------------------------------------------------
+// Function:	SetType
+// Description:	N/A
+// ----------------------------------------------------------------
+void FButton::SetType(LType Type)
+{
+	m_Type = Type;
+
+	UpdateBrushes();
+}
+
+// ----------------------------------------------------------------
+// Function:	SetStatus
+// Description:	N/A
+// ----------------------------------------------------------------
+void FButton::SetStatus(LStatus Status)
+{
+	if (Status != m_Status)
+	{
+		m_Status = Status;
+
+		Repaint();
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	SetStatus
+// Description:	N/A
+// ----------------------------------------------------------------
+void FButton::SetBrushes(const FHashKey& BrushUp, const FHashKey& BrushDown, const FHashKey& BrushDisabled)
+{
+	m_BrushUp = BrushUp;
+	m_BrushDown = BrushDown;
+	m_BrushDisabled = BrushDisabled;
 }
 
 // ----------------------------------------------------------------
@@ -198,38 +259,21 @@ ivec2 FButton::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcess
 }
 
 // ----------------------------------------------------------------
-// Function:	SetText
+// Function:	UpdateBrushes
 // Description:	N/A
 // ----------------------------------------------------------------
-void FButton::SetText(const FString& Text)
+void FButton::UpdateBrushes()
 {
-	m_Text = Text;
-	m_CachedDesiredSize.MarkDirty();
-
-	Repaint();
-}
-
-// ----------------------------------------------------------------
-// Function:	SetStatus
-// Description:	N/A
-// ----------------------------------------------------------------
-void FButton::SetStatus(LStatus Status)
-{
-	if (Status != m_Status)
+	if (m_Type == LType::STANDARD || m_Type == LType::TOGGLE)
 	{
-		m_Status = Status;
-
-		Repaint();
+		m_BrushUp = "Button.Up";
+		m_BrushDown = "Button.Down";
+		m_BrushDisabled = "Button.Disabled";
 	}
-}
-
-// ----------------------------------------------------------------
-// Function:	BeginHintFlash
-// Description:	N/A
-// ----------------------------------------------------------------
-void FButton::BeginHintFlash()
-{
-	m_FlashStartTime = FPlatform::GetMonotonicTime();
-
-	Repaint();
+	else if (m_Type == LType::TAB)
+	{
+		m_BrushUp = "";
+		m_BrushDown = "Tab.Button";
+		m_BrushDisabled = "";
+	}
 }

@@ -458,7 +458,8 @@ bool FStyleSheet::Load(FGpuContext* pContext, const FString& Filename, LBitmapLo
 // ----------------------------------------------------------------
 void FStyleSheet::PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const FCanvasRect& Rect, const FColor32& Color) const
 {
-	FindBrush(NameHash).Paint(pCanvas, Rect, Color);
+	if (NameHash.IsValidKey())
+		FindBrush(NameHash).Paint(pCanvas, Rect, Color);
 }
 
 // ----------------------------------------------------------------

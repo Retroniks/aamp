@@ -103,12 +103,12 @@ int FTabLayout::AddTab(const FString& Name, const FSharedPtr<FWidget>& Widget, b
 	Tab.m_Widget = Widget;
 	Tab.m_Button = New<FButton>();
 	Tab.m_Button->SetText(Name);
-	Tab.m_Button->SetType(FButton::TYPE_TAB);
+	Tab.m_Button->SetType(FButton::LType::TAB);
 	Tab.m_Button->SetEvent("OnClickTab");
 	Tab.m_Button->SetStyle("FTABLAYOUT.TAB");
 
 	if (bHintFlash)
-		Tab.m_Button->BeginHintFlash();
+		Tab.m_Button->Flash();
 
 	m_Tabs.PushBack(Tab);
 
@@ -205,7 +205,7 @@ void FTabLayout::UpdateButtonStatus()
 
 	for (int iTab = 0; iTab < nTabs; iTab++)
 	{
-		const FButton::LStatus Status = m_iActiveTab == iTab ? FButton::STATUS_DOWN : FButton::STATUS_UP;
+		const FButton::LStatus Status = m_iActiveTab == iTab ? FButton::LStatus::DOWN : FButton::LStatus::UP;
 		m_Tabs[iTab].m_Button->SetStatus(Status);
 	}
 }
