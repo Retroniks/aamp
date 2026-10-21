@@ -416,6 +416,7 @@ void FModuleVoice::ReleaseSustainLoop()
 // ----------------------------------------------------------------
 void FModuleVoice::SetWaveform(const FModuleWaveform* pWaveform)
 {
+	m_Flags = 0;
 	m_pWaveform = pWaveform;
 	m_WaveformEnd = int64(pWaveform->GetNumSamples()) << F_AUDIO_MIXER_FRACTION_BITS;
 	SetStartLoop();
