@@ -16,8 +16,11 @@
 #include <framework/base/concurrency/thread.h>
 #include <framework/base/concurrency/mutex.h>
 
+using FJobHandle = FHandle<int32, -1>;
+using FJobNodeHandle = FHandle<int32, -1>;
+
 // Job priority levels
-enum class FJobPriority
+enum class FJobPriority : uint8
 {
 	LOWEST,
 	LOW,
@@ -26,10 +29,14 @@ enum class FJobPriority
 	HIGHEST
 };
 
-using FJobHandle = FHandle<int32, -1>;
-using FJobNodeHandle = FHandle<int32, -1>;
-
-class FThreadPool;
+// Job ownership
+enum class FJobOwner : uint8
+{
+	// Deleted by the thread pool when finished or discarded
+	THREAD_POOL,
+	// Called is responsible for deleting the job
+	CALLER
+};
 
 // ----------------------------------------------------------------
 // Class:		FJob
@@ -41,18 +48,24 @@ class FJob
 
 public:
 	// Job destructor
-	virtual ~FJob() { }
+	virtual ~FJob() = default;
 	// Job execution function
 	virtual void operator() () pure;
 
 	// Set job priority, must be set before scheduling
-	F_INLINE void SetPriority(FJobPriority Priority) { m_Priority = Priority; }
+	void SetPriority(FJobPriority Priority) { m_Priority = Priority; }
 	// Get job priority
-	F_INLINE FJobPriority GetPriority() const { return FJobPriority(m_Priority); }
+	FJobPriority GetPriority() const { return m_Priority; }
+	// Get who owns and deletes the job
+	FJobOwner GetOwner() const { return m_Owner; }
+
+protected:
+	explicit FJob(FJobOwner Owner = FJobOwner::THREAD_POOL) : m_Owner(Owner) { }
 
 private:
 	FJobHandle m_hJob;
 	FJobPriority m_Priority = FJobPriority::MEDIUM;
+	const FJobOwner m_Owner;
 };
 
 // ----------------------------------------------------------------

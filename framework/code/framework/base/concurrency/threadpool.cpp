@@ -125,6 +125,9 @@ void FThreadPool::WorkerThread(FThread*, void* pData)
 			pThreadContext->m_hRunningJob = pJob->m_hJob;
 			pThreadPool->m_JobQueueMutex.Unlock();
 
+			// A job owned by the caller can be freed by it once consumed, so read the owner first
+			const bool bDelete = pJob->GetOwner() == FJobOwner::THREAD_POOL;
+
 			// Run job
 			(*pJob)();
 
@@ -134,7 +137,8 @@ void FThreadPool::WorkerThread(FThread*, void* pData)
 			pThreadPool->m_JobQueueMutex.Unlock();
 
 			// Delete
-			delete pJob;
+			if (bDelete)
+				delete pJob;
 		}
 	}
 }
@@ -192,7 +196,10 @@ FThreadPool::~FThreadPool()
 
 	// Delete any remaining jobs
 	for (int i = m_JobQueue.GetNum(); i--;)
-		delete m_JobQueue[i];
+	{
+		if (m_JobQueue[i]->GetOwner() == FJobOwner::THREAD_POOL)
+			delete m_JobQueue[i];
+	}
 
 	m_JobQueue.Clear();
 	m_JobQueueMutex.Unlock();
@@ -221,7 +228,9 @@ FJobHandle FThreadPool::Schedule(FJob* pJob)
 	{
 		// Execute intermediately
 		(*pJob)();
-		delete pJob;
+		if (pJob->GetOwner() == FJobOwner::THREAD_POOL)
+			delete pJob;
+
 		return FJobHandle();
 	}
 
@@ -591,12 +600,14 @@ public:
 		: m_pGraph(pGraph)
 		, m_pInnerJob(pInnerJob)
 		, m_iNode(iNode)
+		, m_bDeleteInnerJob(pInnerJob->GetOwner() == FJobOwner::THREAD_POOL)
 	{
 	}
 
 	~LGraphJobWrapper()
 	{
-		delete m_pInnerJob;
+		if (m_bDeleteInnerJob)
+			delete m_pInnerJob;
 	}
 
 	void operator() ()
@@ -609,6 +620,7 @@ private:
 	FJobGraph* m_pGraph;
 	FJob* m_pInnerJob;
 	int m_iNode;
+	bool m_bDeleteInnerJob;
 };
 
 // ----------------------------------------------------------------
@@ -695,7 +707,7 @@ void FJobGraph::Reset()
 	// Delete any unscheduled jobs
 	for (int i = 0; i < m_Nodes.GetNum(); i++)
 	{
-		if (m_Nodes[i].m_pJob && !m_Nodes[i].m_hScheduledJob.IsValid())
+		if (m_Nodes[i].m_pJob && !m_Nodes[i].m_hScheduledJob.IsValid() && m_Nodes[i].m_pJob->GetOwner() == FJobOwner::THREAD_POOL)
 		{
 			delete m_Nodes[i].m_pJob;
 		}

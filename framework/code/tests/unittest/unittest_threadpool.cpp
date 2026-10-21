@@ -55,6 +55,33 @@ private:
 };
 
 // ----------------------------------------------------------------
+// Class:		FKeptJob
+// Description:	Test job that the thread pool does not delete, counting its runs and destructions
+// ----------------------------------------------------------------
+class FKeptJob : public FJob
+{
+public:
+	FKeptJob(std::atomic<int>& Counter, std::atomic<int>& Destroyed)
+		: FJob(FJobOwner::CALLER), m_Counter(Counter), m_Destroyed(Destroyed)
+	{
+	}
+
+	~FKeptJob()
+	{
+		m_Destroyed.fetch_add(1);
+	}
+
+	void operator()() override
+	{
+		m_Counter.fetch_add(1);
+	}
+
+private:
+	std::atomic<int>& m_Counter;
+	std::atomic<int>& m_Destroyed;
+};
+
+// ----------------------------------------------------------------
 // Function:	FUnitTest_FThreadPool
 // Description:	Tests in order of FThreadPool API declaration
 // ----------------------------------------------------------------
@@ -793,6 +820,93 @@ static int FUnitTest_FThreadPool()
 		// Sum of 0..49 = 1225
 		if (Sum.load() != 1225)
 			return __LINE__;
+	}
+
+	// Test 32: Kept job - not deleted when it has run and can be scheduled again
+	{
+		FThreadPool Pool("TestPool", 4);
+		std::atomic<int> Counter(0);
+		std::atomic<int> Destroyed(0);
+
+		FKeptJob* const pJob = new FKeptJob(Counter, Destroyed);
+
+		Pool.WaitJob(Pool.Schedule(pJob));
+		Pool.WaitJob(Pool.Schedule(pJob));
+
+		if (Counter.load() != 2)
+			return __LINE__;
+		if (Destroyed.load() != 0)
+			return __LINE__;
+
+		delete pJob;
+
+		if (Destroyed.load() != 1)
+			return __LINE__;
+	}
+
+	// Test 33: Kept job - not deleted when it runs inline in a single thread pool
+	{
+		FThreadPool Pool("TestPool", 0);
+		std::atomic<int> Counter(0);
+		std::atomic<int> Destroyed(0);
+
+		FKeptJob* const pJob = new FKeptJob(Counter, Destroyed);
+		Pool.Schedule(pJob);
+
+		if (Counter.load() != 1)
+			return __LINE__;
+		if (Destroyed.load() != 0)
+			return __LINE__;
+
+		delete pJob;
+	}
+
+	// Test 34: Kept job - not deleted by the thread pool destructor while queued
+	{
+		std::atomic<int> Counter(0);
+		std::atomic<int> Destroyed(0);
+
+		FKeptJob* const pJob = new FKeptJob(Counter, Destroyed);
+
+		{
+			FThreadPool Pool("TestPool", 1);
+
+			// The slow job keeps the kept job queued until the pool is destroyed
+			Pool.Schedule(new FSlowJob(Counter, FDuration::FromMillisecondsF64(50.0)));
+			Pool.Schedule(pJob);
+		}
+
+		if (Destroyed.load() != 0)
+			return __LINE__;
+
+		delete pJob;
+	}
+
+	// Test 35: Kept job - not deleted by a job graph when it has run or when it is reset unscheduled
+	{
+		FThreadPool Pool("TestPool", 4);
+		std::atomic<int> Counter(0);
+		std::atomic<int> Destroyed(0);
+
+		FKeptJob* const pJob = new FKeptJob(Counter, Destroyed);
+
+		FJobGraph Graph;
+		Graph.AddJob("KeptJob", pJob);
+
+		Pool.ScheduleGraph(Graph);
+		Pool.WaitGraph(Graph);
+
+		if (Counter.load() != 1)
+			return __LINE__;
+
+		Graph.Reset();
+		Graph.AddJob("KeptJob", pJob);
+		Graph.Reset();
+
+		if (Destroyed.load() != 0)
+			return __LINE__;
+
+		delete pJob;
 	}
 
 	return 0;
