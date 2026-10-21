@@ -11,35 +11,36 @@
 #include "mod_voice.h"
 
 // Voice flags
-enum FVoiceFlags
+enum FModuleVoiceFlags
 {
-	F_VOICEFLAG_PLAYING		= F_BIT(0), // Currently playing
-	F_VOICEFLAG_STOPPING	= F_BIT(1),	// Pending stop (fading out)
-	F_VOICEFLAG_REVERSE		= F_BIT(2), // Is playing in reverse
-	F_VOICEFLAG_CAN_RESUME	= F_BIT(3), // Was stopped and can be resumed
-	F_VOICEFLAG_LOOPED		= F_BIT(4), // Has passed the loop end at least once
+	F_MOD_VOICE_FLAG_PLAYING	= F_BIT(0), // Currently playing
+	F_MOD_VOICE_FLAG_STOPPING	= F_BIT(1), // Pending stop (fading out)
+	F_MOD_VOICE_FLAG_REVERSE	= F_BIT(2), // Is playing in reverse
+	F_MOD_VOICE_FLAG_CAN_RESUME = F_BIT(3), // Was stopped and can be resumed
+	F_MOD_VOICE_FLAG_LOOPED		= F_BIT(4), // Has passed the loop end at least once
+};
+
+// Mix flags
+enum FModuleVoiceMixFlags
+{
+	F_MOD_VOICE_MIX_STEREO		= F_BIT(0), // Waveform has a right channel
+	F_MOD_VOICE_MIX_CUBIC		= F_BIT(1), // Cubic interpolation
+	F_MOD_VOICE_MIX_FILTER		= F_BIT(2), // Resonant filter
+	F_MOD_VOICE_MIX_RAMP		= F_BIT(3), // Volume ramp
+	F_MOD_VOICE_MIX_END			= F_BIT(4), // End of the flags
 };
 
 // Constants
-const auto F_MIXER_FRACTION_MASK = (1UL << F_AUDIO_MIXER_FRACTION_BITS) - 1;
-const auto F_MIXER_FRACTION_RCP = 1.0f / float32(1UL << F_AUDIO_MIXER_FRACTION_BITS);
-const auto F_MIXER_RAMP_SENSITIVITY = 1024;
-const auto F_MIXER_RAMP_DURATION = 170.0f;
-
-// ----------------------------------------------------------------
-// Function:	SampleMonoWaveform
-// Description:	Sample a mono waveform
-// ----------------------------------------------------------------
-F_INLINE float32 SampleMonoWaveform(const int16* pData, const int64 Position)
-{
-	return float32(pData[Position >> F_AUDIO_MIXER_FRACTION_BITS]) * (1.0f / 0x8000);
-}
+static constexpr int64 F_MOD_VOICE_FRACTION_MASK = (int64(1) << F_AUDIO_MIXER_FRACTION_BITS) - 1;
+static constexpr float32 F_MOD_VOICE_FRACTION_RCP = 1.0f / float32(1 << F_AUDIO_MIXER_FRACTION_BITS);
+static constexpr int F_MOD_VOICE_RAMP_SENSITIVITY = 1024;
+static constexpr float32 F_MOD_VOICE_RAMP_SPEED = 170.0f;
 
 // ----------------------------------------------------------------
 // Function:	InterpolateCubic
 // Description:	Interpolate between s1 and s2 with a Hermite polynomial
 // ----------------------------------------------------------------
-F_INLINE float32 InterpolateCubic(const int s0, const int s1, const int s2, const int s3, const float32 Fraction)
+F_INLINE static float32 InterpolateCubic(const int s0, const int s1, const int s2, const int s3, const float32 Fraction)
 {
 	const float32 a = (3.0f * (s1 - s2) - s0 + s3) * 0.5f;
 	const float32 b = 2.0f * s2 + s0 - (5.0f * s1 + s3) * 0.5f;
@@ -55,77 +56,101 @@ F_INLINE float32 InterpolateCubic(const int s0, const int s1, const int s2, cons
 }
 
 // ----------------------------------------------------------------
-// Function:	SampleMonoWaveformCubic
-// Description:	Sample a mono waveform with cubic interpolation
+// Function:	GetLoopSampleIndex
+// Description:	Returns the sample index from offset and loop parameters
 // ----------------------------------------------------------------
-F_INLINE float32 SampleMonoWaveformCubic(const int16* pData, const int64 Position)
+F_INLINE static int GetLoopSampleIndex(const int SampleOffset, const uint8 Flags, const int LoopStart, const int LoopEnd, const bool bBidirectional)
 {
-	const int iSample = int(Position >> F_AUDIO_MIXER_FRACTION_BITS);
-	const float32 Fraction = float32(Position & F_MIXER_FRACTION_MASK) * F_MIXER_FRACTION_RCP;
+	if (SampleOffset < LoopEnd && (SampleOffset >= LoopStart || (Flags & F_MOD_VOICE_FLAG_LOOPED) == 0))
+		return FMax(0, SampleOffset);
 
-	return InterpolateCubic(pData[FMax(0, iSample - 1)], pData[iSample], pData[iSample + 1], pData[iSample + 2], Fraction);
+	const int LoopLength = LoopEnd - LoopStart;
+	const int Period = bBidirectional ? LoopLength * 2 : LoopLength;
+	const int LoopOffset = (SampleOffset - LoopStart + Period) % Period;
+
+	return LoopOffset < LoopLength ? LoopStart + LoopOffset : LoopStart + Period - 1 - LoopOffset;
 }
 
 // ----------------------------------------------------------------
-// Function:	GetLoopTap
-// Description:	Returns the waveform index of an interpolation tap, reading the taps past the loop from inside it
+// Function:	SampleMonoWaveform
+// Description:	Sample a mono waveform
 // ----------------------------------------------------------------
-F_INLINE int GetLoopTap(const int iTap, const uint8 Flags, const int LoopStart, const int LoopEnd, const bool bBidirectional)
+F_INLINE static float32 SampleMonoWaveform(const int16* pData, const int64 Position)
 {
-	// Taps before the loop start are only inside the loop once the voice has looped
-	if (iTap < LoopEnd && (iTap >= LoopStart || (Flags & F_VOICEFLAG_LOOPED) == 0))
-		return FMax(0, iTap);
+	return float32(pData[Position >> F_AUDIO_MIXER_FRACTION_BITS]) * (1.0f / 0x8000);
+}
 
-	// A ping-pong loop plays every other pass mirrored, which repeats the sample at each turn
-	const int LoopLength = LoopEnd - LoopStart;
-	const int Period = bBidirectional ? LoopLength * 2 : LoopLength;
-	const int Offset = (iTap - LoopStart + Period) % Period;
+// ----------------------------------------------------------------
+// Function:	SampleMonoWaveformCubic
+// Description:	Sample a mono waveform with cubic interpolation
+// ----------------------------------------------------------------
+F_INLINE static float32 SampleMonoWaveformCubic(const int16* pData, const int64 Position)
+{
+	const int iSample = int(Position >> F_AUDIO_MIXER_FRACTION_BITS);
+	const float32 Fraction = float32(Position & F_MOD_VOICE_FRACTION_MASK) * F_MOD_VOICE_FRACTION_RCP;
 
-	return Offset < LoopLength ? LoopStart + Offset : LoopStart + Period - 1 - Offset;
+	return InterpolateCubic(pData[FMax(0, iSample - 1)], pData[iSample], pData[iSample + 1], pData[iSample + 2], Fraction);
 }
 
 // ----------------------------------------------------------------
 // Function:	SampleMonoWaveformCubicLoop
 // Description:	Sample a looped mono waveform with cubic interpolation
 // ----------------------------------------------------------------
-F_INLINE float32 SampleMonoWaveformCubicLoop(const int16* pData, const int64 Position, const uint8 Flags, const int LoopStart, const int LoopEnd, const bool bBidirectional)
+F_INLINE static float32 SampleMonoWaveformCubicLoop(const int16* pData, const int64 Position, const uint8 Flags, const int LoopStart, const int LoopEnd, const bool bBidirectional)
 {
 	const int iSample = int(Position >> F_AUDIO_MIXER_FRACTION_BITS);
 
-	if (bBidirectional && (Flags & F_VOICEFLAG_REVERSE))
+	if (bBidirectional && (Flags & F_MOD_VOICE_FLAG_REVERSE))
 	{
-		// A reverse position plays the mirrored pass at 2 * LoopEnd - 1 - Position in fraction units, which mirrors the taps and the fraction
-		const float32 Fraction = float32(~Position & F_MIXER_FRACTION_MASK) * F_MIXER_FRACTION_RCP;
+		// Mirror the samples and the fraction to interpolate in the playing direction
+		const float32 Fraction = float32(~Position & F_MOD_VOICE_FRACTION_MASK) * F_MOD_VOICE_FRACTION_RCP;
 
-		if (iSample - 2 >= LoopStart && iSample + 1 < LoopEnd)
+		if (iSample - 2 >= LoopStart && iSample + 1 < LoopEnd) [[likely]]
 			return InterpolateCubic(pData[iSample + 1], pData[iSample], pData[iSample - 1], pData[iSample - 2], Fraction);
 
-		const int s0 = pData[GetLoopTap(iSample + 1, Flags, LoopStart, LoopEnd, true)];
-		const int s1 = pData[GetLoopTap(iSample, Flags, LoopStart, LoopEnd, true)];
-		const int s2 = pData[GetLoopTap(iSample - 1, Flags, LoopStart, LoopEnd, true)];
-		const int s3 = pData[GetLoopTap(iSample - 2, Flags, LoopStart, LoopEnd, true)];
+		const int s0 = pData[GetLoopSampleIndex(iSample + 1, Flags, LoopStart, LoopEnd, true)];
+		const int s1 = pData[GetLoopSampleIndex(iSample, Flags, LoopStart, LoopEnd, true)];
+		const int s2 = pData[GetLoopSampleIndex(iSample - 1, Flags, LoopStart, LoopEnd, true)];
+		const int s3 = pData[GetLoopSampleIndex(iSample - 2, Flags, LoopStart, LoopEnd, true)];
 
 		return InterpolateCubic(s0, s1, s2, s3, Fraction);
 	}
+	else
+	{
+		const float32 Fraction = float32(Position & F_MOD_VOICE_FRACTION_MASK) * F_MOD_VOICE_FRACTION_RCP;
 
-	const float32 Fraction = float32(Position & F_MIXER_FRACTION_MASK) * F_MIXER_FRACTION_RCP;
+		if (iSample > LoopStart && iSample + 2 < LoopEnd) [[likely]]
+			return InterpolateCubic(pData[iSample - 1], pData[iSample], pData[iSample + 1], pData[iSample + 2], Fraction);
 
-	if (iSample > LoopStart && iSample + 2 < LoopEnd)
-		return InterpolateCubic(pData[iSample - 1], pData[iSample], pData[iSample + 1], pData[iSample + 2], Fraction);
+		const int s0 = pData[GetLoopSampleIndex(iSample - 1, Flags, LoopStart, LoopEnd, bBidirectional)];
+		const int s1 = pData[GetLoopSampleIndex(iSample, Flags, LoopStart, LoopEnd, bBidirectional)];
+		const int s2 = pData[GetLoopSampleIndex(iSample + 1, Flags, LoopStart, LoopEnd, bBidirectional)];
+		const int s3 = pData[GetLoopSampleIndex(iSample + 2, Flags, LoopStart, LoopEnd, bBidirectional)];
 
-	const int s0 = pData[GetLoopTap(iSample - 1, Flags, LoopStart, LoopEnd, bBidirectional)];
-	const int s1 = pData[GetLoopTap(iSample, Flags, LoopStart, LoopEnd, bBidirectional)];
-	const int s2 = pData[GetLoopTap(iSample + 1, Flags, LoopStart, LoopEnd, bBidirectional)];
-	const int s3 = pData[GetLoopTap(iSample + 2, Flags, LoopStart, LoopEnd, bBidirectional)];
+		return InterpolateCubic(s0, s1, s2, s3, Fraction);
+	}
+}
 
-	return InterpolateCubic(s0, s1, s2, s3, Fraction);
+// ----------------------------------------------------------------
+// Function:	SampleWaveform
+// Description:	Sample a mono waveform with the interpolation and loop mode
+// ----------------------------------------------------------------
+template <bool bCubic, FModuleWaveform::LLoopMode TLoopMode>
+F_INLINE static float32 SampleWaveform(const int16* pData, const int64 Position, const uint8 Flags, const int LoopStart, const int LoopEnd)
+{
+	if constexpr (!bCubic)
+		return SampleMonoWaveform(pData, Position);
+	else if constexpr (TLoopMode == FModuleWaveform::LLoopMode::NONE)
+		return SampleMonoWaveformCubic(pData, Position);
+	else
+		return SampleMonoWaveformCubicLoop(pData, Position, Flags, LoopStart, LoopEnd, TLoopMode == FModuleWaveform::LLoopMode::BIDIRECTIONAL);
 }
 
 // ----------------------------------------------------------------
 // Function:	RampVolume
 // Description:	N/A
 // ----------------------------------------------------------------
-F_INLINE void RampVolume(float32& rCurrent, float32 Target, float32 Speed)
+F_INLINE static void RampVolume(float32& rCurrent, float32 Target, float32 Speed)
 {
 	if (Target > rCurrent)
 		rCurrent = FMin(Target, rCurrent + Speed);
@@ -137,26 +162,29 @@ F_INLINE void RampVolume(float32& rCurrent, float32 Target, float32 Speed)
 // Function:	StepLoopNone
 // Description:	N/A
 // ----------------------------------------------------------------
-F_INLINE void StepLoopNone(int64& rPosition, uint8& rFlags, const int64 Speed, const int64 WaveformEnd)
+F_INLINE static void StepLoopNone(int64& rPosition, uint8& rFlags, const int64 Speed, const int64 WaveformEnd)
 {
 	rPosition += Speed;
 
-	if (rPosition >= WaveformEnd)
-		rFlags &= ~F_VOICEFLAG_PLAYING;
+	if (rPosition >= WaveformEnd) [[unlikely]]
+		rFlags &= ~F_MOD_VOICE_FLAG_PLAYING;
 }
 
 // ----------------------------------------------------------------
 // Function:	StepLoopForward
 // Description:	N/A
 // ----------------------------------------------------------------
-F_INLINE void StepLoopForward(int64& rPosition, uint8& rFlags, const int64 Speed, const int64& LoopStart, const int64& LoopEnd)
+F_INLINE static void StepLoopForward(int64& rPosition, uint8& rFlags, const int64 Speed, const int64& LoopStart, const int64& LoopEnd)
 {
 	rPosition += Speed;
 
-	if (rPosition >= LoopEnd)
+	if (rPosition >= LoopEnd) [[unlikely]]
 	{
-		rPosition = LoopStart + (rPosition - LoopStart) % (LoopEnd - LoopStart);
-		rFlags |= F_VOICEFLAG_LOOPED;
+		rPosition -= LoopEnd - LoopStart;
+		// A speed above the loop length wraps more than once
+		if (rPosition >= LoopEnd) [[unlikely]]
+			rPosition = LoopStart + (rPosition - LoopStart) % (LoopEnd - LoopStart);
+		rFlags |= F_MOD_VOICE_FLAG_LOOPED;
 	}
 }
 
@@ -164,55 +192,73 @@ F_INLINE void StepLoopForward(int64& rPosition, uint8& rFlags, const int64 Speed
 // Function:	StepLoopBidirectional
 // Description:	N/A
 // ----------------------------------------------------------------
-F_INLINE void StepLoopBidirectional(int64& rPosition, uint8& rFlags, const int64 Speed, const int64& LoopStart, const int64& LoopEnd)
+F_INLINE static void StepLoopBidirectional(int64& rPosition, uint8& rFlags, const int64 Speed, const int64& LoopStart, const int64& LoopEnd)
 {
-	// The loop plays unrolled with every other pass mirrored, where a reverse position is 2 * LoopEnd - 1 - Position in fraction units
-	int64 Unrolled;
-	if (rFlags & F_VOICEFLAG_REVERSE)
+	int64 UnrolledPosition;
+	if (rFlags & F_MOD_VOICE_FLAG_REVERSE)
 	{
 		rPosition -= Speed;
-		if (rPosition >= LoopStart)
+		if (rPosition >= LoopStart) [[likely]]
 			return;
 
-		Unrolled = 2 * LoopEnd - 1 - rPosition;
+		UnrolledPosition = 2 * LoopEnd - 1 - rPosition;
 	}
 	else
 	{
 		rPosition += Speed;
-		if (rPosition < LoopEnd)
+		if (rPosition < LoopEnd) [[likely]]
 			return;
 
-		Unrolled = rPosition;
+		UnrolledPosition = rPosition;
 	}
 
 	const int64 LoopLength = LoopEnd - LoopStart;
-	const int64 Offset = (Unrolled - LoopStart) % (2 * LoopLength);
-	rFlags |= F_VOICEFLAG_LOOPED;
+	int64 Offset = UnrolledPosition - LoopStart;
+	if (Offset >= 2 * LoopLength) [[unlikely]]
+		Offset %= 2 * LoopLength;
+
+	rFlags |= F_MOD_VOICE_FLAG_LOOPED;
 
 	if (Offset < LoopLength)
 	{
 		rPosition = LoopStart + Offset;
-		rFlags &= ~F_VOICEFLAG_REVERSE;
+		rFlags &= ~F_MOD_VOICE_FLAG_REVERSE;
 	}
 	else
 	{
 		rPosition = 2 * LoopEnd - 1 - (LoopStart + Offset);
-		rFlags |= F_VOICEFLAG_REVERSE;
+		rFlags |= F_MOD_VOICE_FLAG_REVERSE;
 	}
 }
 
 // ----------------------------------------------------------------
-// Function:	GetReleasedLoopFlags
-// Description:	Returns the flags of a voice at a position that has left the sustain loop for the specified loop
+// Function:	StepWaveform
+// Description:	Step the position with the loop mode
 // ----------------------------------------------------------------
-F_INLINE uint8 GetReleasedLoopFlags(uint8 Flags, const int64 Position, const FModuleWaveform::LLoopMode LoopMode, const int64 LoopStart)
+template <FModuleWaveform::LLoopMode TLoopMode>
+F_INLINE static void StepWaveform(int64& rPosition, uint8& rFlags, const int64 Speed, const int64 WaveformEnd, const int64 LoopStart, const int64 LoopEnd)
+{
+	if constexpr (TLoopMode == FModuleWaveform::LLoopMode::NONE)
+		StepLoopNone(rPosition, rFlags, Speed, WaveformEnd);
+	else if constexpr (TLoopMode == FModuleWaveform::LLoopMode::FORWARD)
+		StepLoopForward(rPosition, rFlags, Speed, LoopStart, LoopEnd);
+	else
+		StepLoopBidirectional(rPosition, rFlags, Speed, LoopStart, LoopEnd);
+}
+
+// ----------------------------------------------------------------
+// Function:	GetReleasedLoopFlags
+// Description:	Returns the voice flags after leaving the sustain loop for the specified loop
+// ----------------------------------------------------------------
+F_INLINE static uint8 GetReleasedLoopFlags(uint8 Flags, const int64 Position, const FModuleWaveform::LLoopMode LoopMode, const int64 LoopStart)
 {
 	// The voice keeps its direction as in IT, where only a ping-pong loop plays in reverse
-	if (LoopMode != FModuleWaveform::LOOP_BIDIRECTIONAL)
-		Flags &= ~F_VOICEFLAG_REVERSE;
+	if (LoopMode != FModuleWaveform::LLoopMode::BIDIRECTIONAL)
+		Flags &= ~F_MOD_VOICE_FLAG_REVERSE;
+
 	// A voice before the loop start has not looped the new loop yet
 	if (Position < LoopStart)
-		Flags &= ~F_VOICEFLAG_LOOPED;
+		Flags &= ~F_MOD_VOICE_FLAG_LOOPED;
 
 	return Flags;
 }
@@ -221,10 +267,9 @@ F_INLINE uint8 GetReleasedLoopFlags(uint8 Flags, const int64 Position, const FMo
 // Function:	ComputeResonantFilter
 // Description:	Compute the coefficients of the IT resonant filter
 // ----------------------------------------------------------------
-F_INLINE void ComputeResonantFilter(const int Cutoff, const int Resonance, const uint32 SampleRate, float32& rGain, float32& rFeedback0, float32& rFeedback1)
+F_INLINE static void ComputeResonantFilter(const int Cutoff, const int Resonance, const uint32 SampleRate, float32& rGain, float32& rFeedback0, float32& rFeedback1)
 {
-	// Cutoff is the IT cutoff (0 - 127) scaled by the filter envelope (0 - 255)
-	// Clamp to SampleRate / PI to keep r >= 0.5 so the filter stays stable at any resonance, which only differs from a Nyquist clamp at mix rates below 16 kHz
+	// Cutoff is the IT cutoff (0 - 127) scaled by the filter envelope (0 - 255). Clamp to SampleRate / PI to keep r >= 0.5 so the filter stays stable at any resonance
 	const float32 Frequency = FMin(110.0f * FMath::Exp2(0.25f + float32(Cutoff) * (1.0f / (24.0f * 256.0f))), float32(SampleRate) / FMath::Numbers<float32>::PI);
 	const float32 Damping = FMath::Pow(10.0f, float32(Resonance) * (-24.0f / (128.0f * 20.0f)));
 	const float32 r = float32(SampleRate) / (2.0f * FMath::Numbers<float32>::PI * Frequency);
@@ -241,80 +286,29 @@ F_INLINE void ComputeResonantFilter(const int Cutoff, const int Resonance, const
 // Function:	CompressFilterOutput
 // Description:	Compress a filter output past full scale logarithmically like IT
 // ----------------------------------------------------------------
-F_INLINE float32 CompressFilterOutput(const float32 Sample)
+F_INLINE static float32 CompressFilterOutput(const float32 Sample)
 {
 	// IT2 outputs 32768 + 22713 * log2(|x| / 32768), which is 1 + ln(|x|) at full scale 1
-	if (Sample > 1.0f)
+	if (Sample > 1.0f) [[unlikely]]
 		return 1.0f + FMath::Log(Sample);
-	if (Sample < -1.0f)
+	if (Sample < -1.0f) [[unlikely]]
 		return -1.0f - FMath::Log(-Sample);
 
 	return Sample;
 }
 
-// Mix macros
-#define F_MIX_BEGIN									while ((Flags & F_VOICEFLAG_PLAYING) && nFrames--) \
-													{
-#define F_MIX_SAMPLE_MONO_LOOP_NONE						Sample = SampleMonoWaveform(pWaveformData, Position);
-#define F_MIX_SAMPLE_MONO_LOOP_FORWARD					F_MIX_SAMPLE_MONO_LOOP_NONE
-#define F_MIX_SAMPLE_MONO_LOOP_BIDIRECTIONAL			F_MIX_SAMPLE_MONO_LOOP_NONE
-#define F_MIX_SAMPLE_MONO_CUBIC_LOOP_NONE				Sample = SampleMonoWaveformCubic(pWaveformData, Position);
-#define F_MIX_SAMPLE_MONO_CUBIC_LOOP_FORWARD			Sample = SampleMonoWaveformCubicLoop(pWaveformData, Position, Flags, iLoopStart, iLoopEnd, false);
-#define F_MIX_SAMPLE_MONO_CUBIC_LOOP_BIDIRECTIONAL		Sample = SampleMonoWaveformCubicLoop(pWaveformData, Position, Flags, iLoopStart, iLoopEnd, true);
-#define F_MIX_SAMPLE_STEREO_LOOP_NONE					F_MIX_SAMPLE_MONO_LOOP_NONE \
-														SampleR = SampleMonoWaveform(pWaveformDataR, Position);
-#define F_MIX_SAMPLE_STEREO_LOOP_FORWARD				F_MIX_SAMPLE_STEREO_LOOP_NONE
-#define F_MIX_SAMPLE_STEREO_LOOP_BIDIRECTIONAL			F_MIX_SAMPLE_STEREO_LOOP_NONE
-#define F_MIX_SAMPLE_STEREO_CUBIC_LOOP_NONE				F_MIX_SAMPLE_MONO_CUBIC_LOOP_NONE \
-														SampleR = SampleMonoWaveformCubic(pWaveformDataR, Position);
-#define F_MIX_SAMPLE_STEREO_CUBIC_LOOP_FORWARD			F_MIX_SAMPLE_MONO_CUBIC_LOOP_FORWARD \
-														SampleR = SampleMonoWaveformCubicLoop(pWaveformDataR, Position, Flags, iLoopStart, iLoopEnd, false);
-#define F_MIX_SAMPLE_STEREO_CUBIC_LOOP_BIDIRECTIONAL	F_MIX_SAMPLE_MONO_CUBIC_LOOP_BIDIRECTIONAL \
-														SampleR = SampleMonoWaveformCubicLoop(pWaveformDataR, Position, Flags, iLoopStart, iLoopEnd, true);
-#define F_MIX_FILTER_ON_MONO							Sample = Sample * FilterGain + FilterHistory0 * FilterFeedback0 + FilterHistory1 * FilterFeedback1; \
-														FilterHistory1 = FilterHistory0; \
-														FilterHistory0 = Sample; \
-														Sample = CompressFilterOutput(Sample);
-#define F_MIX_FILTER_ON_STEREO							F_MIX_FILTER_ON_MONO \
-														SampleR = SampleR * FilterGain + FilterHistory2 * FilterFeedback0 + FilterHistory3 * FilterFeedback1; \
-														FilterHistory3 = FilterHistory2; \
-														FilterHistory2 = SampleR; \
-														SampleR = CompressFilterOutput(SampleR);
-#define F_MIX_FILTER_OFF_MONO
-#define F_MIX_FILTER_OFF_STEREO
-#define F_MIX_RUN_ENVELOPE_MONO							MixInfo.m_MeanSquareFollower.Run(Sample*Sample, MeanSquareEnvelope);
-#define F_MIX_RUN_ENVELOPE_STEREO						MixInfo.m_MeanSquareFollower.Run((Sample*Sample + SampleR*SampleR) * 0.5f, MeanSquareEnvelope);
-#define F_MIX_RAMP_ON									RampVolume(CurrentVolumeL, TargetVolumeL, RampSpeed); \
-														RampVolume(CurrentVolumeR, TargetVolumeR, RampSpeed);
-#define F_MIX_RAMP_OFF
-#define F_MIX_OUTPUT_MONO								*pBuffer++ += Sample * CurrentVolumeL * OuterVolume; \
-														*pBuffer++ += Sample * CurrentVolumeR * OuterVolume;
-#define F_MIX_OUTPUT_STEREO								*pBuffer++ += (Sample * StereoDirect + SampleR * StereoCross) * CurrentVolumeL * OuterVolume; \
-														*pBuffer++ += (SampleR * StereoDirect + Sample * StereoCross) * CurrentVolumeR * OuterVolume;
-#define F_MIX_STEP_LOOP_NONE							StepLoopNone(Position, Flags, Speed, WaveformEnd);
-#define F_MIX_STEP_LOOP_FORWARD							StepLoopForward(Position, Flags, Speed, LoopStart, LoopEnd);
-#define F_MIX_STEP_LOOP_BIDIRECTIONAL					StepLoopBidirectional(Position, Flags, Speed, LoopStart, LoopEnd);
-#define F_MIX_END									}
+// ----------------------------------------------------------------
+// Function:	RunResonantFilter
+// Description:	Run a sample through the resonant filter and compress its output
+// ----------------------------------------------------------------
+F_INLINE static float32 RunResonantFilter(float32 Sample, const float32 Gain, const float32 Feedback0, const float32 Feedback1, float32& rHistory0, float32& rHistory1)
+{
+	Sample = Sample * Gain + rHistory0 * Feedback0 + rHistory1 * Feedback1;
+	rHistory1 = rHistory0;
+	rHistory0 = Sample;
 
-#define F_MIX(CHANNELS, FUNCTION, LOOP, RAMP, FILTER)	F_MIX_BEGIN \
-														F_MIX_SAMPLE_##FUNCTION##_##LOOP \
-														F_MIX_##FILTER##_##CHANNELS \
-														F_MIX_RUN_ENVELOPE_##CHANNELS \
-														F_MIX_##RAMP \
-														F_MIX_OUTPUT_##CHANNELS \
-														F_MIX_STEP_##LOOP \
-														F_MIX_END
-
-#define F_MIX_SELECT_RAMP(CHANNELS, FUNCTION, LOOP, FILTER)	if (bRamping) { F_MIX(CHANNELS, FUNCTION, LOOP, RAMP_ON, FILTER); } else { F_MIX(CHANNELS, FUNCTION, LOOP, RAMP_OFF, FILTER); }
-
-#define F_MIX_SELECT_LOOP(CHANNELS, FUNCTION, FILTER)	switch (m_LoopMode) \
-														{ \
-															case FModuleWaveform::LOOP_NONE:			F_MIX_SELECT_RAMP(CHANNELS, FUNCTION, LOOP_NONE, FILTER) break; \
-															case FModuleWaveform::LOOP_FORWARD:			F_MIX_SELECT_RAMP(CHANNELS, FUNCTION, LOOP_FORWARD, FILTER) break; \
-															case FModuleWaveform::LOOP_BIDIRECTIONAL:	F_MIX_SELECT_RAMP(CHANNELS, FUNCTION, LOOP_BIDIRECTIONAL, FILTER) break; \
-														}
-
-#define F_MIX_SELECT_FILTER(CHANNELS, FUNCTION)			if (bFilter) { F_MIX_SELECT_LOOP(CHANNELS, FUNCTION, FILTER_ON) } else { F_MIX_SELECT_LOOP(CHANNELS, FUNCTION, FILTER_OFF) }
+	return CompressFilterOutput(Sample);
+}
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -324,17 +318,19 @@ F_INLINE float32 CompressFilterOutput(const float32 Sample)
 // ----------------------------------------------------------------
 bool FModuleVoice::Start(uint SampleOffset)
 {
-	if (!m_pWaveform || SampleOffset >= m_pWaveform->GetNumSamples())
+	if (m_pWaveform == nullptr || SampleOffset >= m_pWaveform->GetNumSamples())
 		return false;
 
 	m_Position = int64(SampleOffset) << F_AUDIO_MIXER_FRACTION_BITS;
-	m_Flags = F_VOICEFLAG_PLAYING;
+	m_Flags = F_MOD_VOICE_FLAG_PLAYING;
+
 	FMemory::Zero(m_aFilterHistory);
+
 	SetStartLoop();
 
-	bool bVolumeRamp = SampleOffset > 0 || FMath::Abs(m_pWaveform->GetPCM(0)[SampleOffset]) > F_MIXER_RAMP_SENSITIVITY;
-	if (m_pWaveform->IsStereo())
-		bVolumeRamp = bVolumeRamp || FMath::Abs(m_pWaveform->GetPCM(1)[SampleOffset]) > F_MIXER_RAMP_SENSITIVITY;
+	bool bVolumeRamp = SampleOffset > 0 || FMath::Abs(m_pWaveform->GetPCM(0)[SampleOffset]) > F_MOD_VOICE_RAMP_SENSITIVITY;
+	if (m_pWaveform->IsStereo() && !bVolumeRamp)
+		bVolumeRamp = FMath::Abs(m_pWaveform->GetPCM(1)[SampleOffset]) > F_MOD_VOICE_RAMP_SENSITIVITY;
 
 	if (bVolumeRamp)
 	{
@@ -356,18 +352,18 @@ bool FModuleVoice::Start(uint SampleOffset)
 // ----------------------------------------------------------------
 bool FModuleVoice::Stop()
 {
-	if (m_Flags & F_VOICEFLAG_PLAYING)
+	if (m_Flags & F_MOD_VOICE_FLAG_PLAYING)
 	{
 		m_ResumeFlags = m_Flags;
 		m_ResumePosition = m_Position;
 		m_MeanSquareEnvelope = 0.0f;
 
-		if (m_aCurrentVolume[0] < FAudioUtil::ms_Silence_Linear && m_aCurrentVolume[1] < FAudioUtil::ms_Silence_Linear)
-			m_Flags &= ~(F_VOICEFLAG_PLAYING | F_VOICEFLAG_STOPPING);
+		if (m_aCurrentVolume[0] < FAudioUtil::SILENCE_LINEAR && m_aCurrentVolume[1] < FAudioUtil::SILENCE_LINEAR)
+			m_Flags &= ~(F_MOD_VOICE_FLAG_PLAYING | F_MOD_VOICE_FLAG_STOPPING);
 		else
-			m_Flags |= F_VOICEFLAG_STOPPING;
+			m_Flags |= F_MOD_VOICE_FLAG_STOPPING;
 
-		m_Flags |= F_VOICEFLAG_CAN_RESUME;
+		m_Flags |= F_MOD_VOICE_FLAG_CAN_RESUME;
 
 		return true;
 	}
@@ -381,11 +377,11 @@ bool FModuleVoice::Stop()
 // ----------------------------------------------------------------
 bool FModuleVoice::Resume()
 {
-	if (m_Flags & F_VOICEFLAG_CAN_RESUME)
+	if (m_Flags & F_MOD_VOICE_FLAG_CAN_RESUME)
 	{
 		F_ASSERT(m_ResumePosition != -1);
 
-		m_Flags = m_ResumeFlags & ~F_VOICEFLAG_CAN_RESUME;
+		m_Flags = m_ResumeFlags & ~F_MOD_VOICE_FLAG_CAN_RESUME;
 		m_Position = m_ResumePosition;
 		m_ResumePosition = -1;
 
@@ -401,11 +397,12 @@ bool FModuleVoice::Resume()
 // ----------------------------------------------------------------
 void FModuleVoice::ReleaseSustainLoop()
 {
-	if (m_pWaveform == nullptr || m_pWaveform->GetSustainLoopMode() == FModuleWaveform::LOOP_NONE)
+	if (m_pWaveform == nullptr || m_pWaveform->GetSustainLoopMode() == FModuleWaveform::LLoopMode::NONE)
 		return;
 
 	// The voice keeps its position as in IT and a stopped voice resumes on the new loop
 	SetLoop(m_pWaveform->GetLoopMode(), m_pWaveform->GetLoopStart(), m_pWaveform->GetLoopEnd());
+
 	m_Flags = GetReleasedLoopFlags(m_Flags, m_Position, m_LoopMode, m_LoopStart);
 	m_ResumeFlags = GetReleasedLoopFlags(m_ResumeFlags, m_ResumePosition, m_LoopMode, m_LoopStart);
 }
@@ -419,6 +416,7 @@ void FModuleVoice::SetWaveform(const FModuleWaveform* pWaveform)
 	m_Flags = 0;
 	m_pWaveform = pWaveform;
 	m_WaveformEnd = int64(pWaveform->GetNumSamples()) << F_AUDIO_MIXER_FRACTION_BITS;
+
 	SetStartLoop();
 }
 
@@ -437,7 +435,7 @@ void FModuleVoice::SetInterpolation(bool bInterpolation)
 // ----------------------------------------------------------------
 bool FModuleVoice::IsPlaying() const
 {
-	return (m_Flags & F_VOICEFLAG_PLAYING) != 0;
+	return (m_Flags & F_MOD_VOICE_FLAG_PLAYING) != 0;
 }
 
 // ----------------------------------------------------------------
@@ -456,19 +454,14 @@ void FModuleVoice::Mix(const FAudioMixInfo& MixInfo, float32 OuterVolume)
 {
 	F_ASSERT(MixInfo.m_nChannels == 2);
 
-	if ((m_Flags & F_VOICEFLAG_PLAYING) == 0)
+	if ((m_Flags & F_MOD_VOICE_FLAG_PLAYING) == 0)
 		return;
 
-	const bool bStopping = (m_Flags & F_VOICEFLAG_STOPPING) != 0;
-	auto nFrames = MixInfo.m_nFrames;
-	auto pBuffer = MixInfo.m_pBuffer;
-	auto CurrentVolumeL = m_aCurrentVolume[0];
-	auto CurrentVolumeR = m_aCurrentVolume[1];
-	auto MeanSquareEnvelope = m_MeanSquareEnvelope;
+	const bool bStopping = (m_Flags & F_MOD_VOICE_FLAG_STOPPING) != 0;
 
-	if (bStopping && CurrentVolumeL < FAudioUtil::ms_Silence_Linear && CurrentVolumeR < FAudioUtil::ms_Silence_Linear)
+	if (bStopping && m_aCurrentVolume[0] < FAudioUtil::SILENCE_LINEAR && m_aCurrentVolume[1] < FAudioUtil::SILENCE_LINEAR)
 	{
-		m_Flags &= ~(F_VOICEFLAG_PLAYING | F_VOICEFLAG_STOPPING);
+		m_Flags &= ~(F_MOD_VOICE_FLAG_PLAYING | F_MOD_VOICE_FLAG_STOPPING);
 		return;
 	}
 
@@ -477,72 +470,20 @@ void FModuleVoice::Mix(const FAudioMixInfo& MixInfo, float32 OuterVolume)
 	if (m_bMute)
 		OuterVolume = 0.0f;
 
-	const auto* pWaveformData = m_pWaveform->GetPCM(0);
-	const auto* pWaveformDataR = m_pWaveform->GetPCM(1);
-	const auto TargetVolumeL = bStopping ? 0.0f : m_aVolume[0];
-	const auto TargetVolumeR = bStopping ? 0.0f : m_aVolume[1];
-	const auto WaveformEnd = m_WaveformEnd;
-	const auto LoopStart = m_LoopStart;
-	const auto LoopEnd = m_LoopEnd;
-	const int iLoopStart = int(m_LoopStart >> F_AUDIO_MIXER_FRACTION_BITS);
-	const int iLoopEnd = int(m_LoopEnd >> F_AUDIO_MIXER_FRACTION_BITS);
-	const auto Speed = m_Speed;
-	const auto RampSpeed = F_MIXER_RAMP_DURATION * MixInfo.m_SampleRateRcp;
-	const bool bRamping = CurrentVolumeL != TargetVolumeL || CurrentVolumeR != TargetVolumeR;
-	const bool bFilter = m_FilterCutoff >= 0;
-	auto Position = m_Position;
-	auto Flags = m_Flags;
-	auto FilterHistory0 = m_aFilterHistory[0];
-	auto FilterHistory1 = m_aFilterHistory[1];
-	auto FilterHistory2 = m_aFilterHistory[2];
-	auto FilterHistory3 = m_aFilterHistory[3];
-	float32 FilterGain = 1.0f;
-	float32 FilterFeedback0 = 0.0f;
-	float32 FilterFeedback1 = 0.0f;
-	float32 Sample;
-	float32 SampleR;
+	const float32 TargetVolumeL = bStopping ? 0.0f : m_aVolume[0];
+	const float32 TargetVolumeR = bStopping ? 0.0f : m_aVolume[1];
 
-	// A downmixed stereo waveform plays the average of its channels on both sides
-	const float32 StereoDirect = m_bDownmix ? 0.5f : 1.0f;
-	const float32 StereoCross = m_bDownmix ? 0.5f : 0.0f;
+	uint32 MixFlags = 0;
+	if (m_pWaveform->IsStereo())
+		MixFlags |= F_MOD_VOICE_MIX_STEREO;
+	if (m_bInterpolation.load(std::memory_order_relaxed))
+		MixFlags |= F_MOD_VOICE_MIX_CUBIC;
+	if (m_FilterCutoff >= 0)
+		MixFlags |= F_MOD_VOICE_MIX_FILTER;
+	if (m_aCurrentVolume[0] != TargetVolumeL || m_aCurrentVolume[1] != TargetVolumeR)
+		MixFlags |= F_MOD_VOICE_MIX_RAMP;
 
-	if (bFilter)
-		ComputeResonantFilter(m_FilterCutoff, m_FilterResonance, MixInfo.m_SampleRate, FilterGain, FilterFeedback0, FilterFeedback1);
-
-	const bool bInterpolation = m_bInterpolation.load(std::memory_order_relaxed);
-
-	if (pWaveformDataR != nullptr)
-	{
-		if (bInterpolation)
-		{
-			F_MIX_SELECT_FILTER(STEREO, STEREO_CUBIC);
-		}
-		else
-		{
-			F_MIX_SELECT_FILTER(STEREO, STEREO);
-		}
-	}
-	else
-	{
-		if (bInterpolation)
-		{
-			F_MIX_SELECT_FILTER(MONO, MONO_CUBIC);
-		}
-		else
-		{
-			F_MIX_SELECT_FILTER(MONO, MONO);
-		}
-	}
-
-	m_MeanSquareEnvelope = MeanSquareEnvelope;
-	m_aCurrentVolume[0] = CurrentVolumeL;
-	m_aCurrentVolume[1] = CurrentVolumeR;
-	m_aFilterHistory[0] = FilterHistory0;
-	m_aFilterHistory[1] = FilterHistory1;
-	m_aFilterHistory[2] = FilterHistory2;
-	m_aFilterHistory[3] = FilterHistory3;
-	m_Position = Position;
-	m_Flags = Flags;
+	MixSelect<0, F_MOD_VOICE_MIX_STEREO>(MixFlags, MixInfo, OuterVolume, TargetVolumeL, TargetVolumeR);
 }
 
 // ----------------------------------------------------------------
@@ -551,7 +492,7 @@ void FModuleVoice::Mix(const FAudioMixInfo& MixInfo, float32 OuterVolume)
 // ----------------------------------------------------------------
 void FModuleVoice::SetStartLoop()
 {
-	if (m_pWaveform->GetSustainLoopMode() != FModuleWaveform::LOOP_NONE)
+	if (m_pWaveform->GetSustainLoopMode() != FModuleWaveform::LLoopMode::NONE)
 		SetLoop(m_pWaveform->GetSustainLoopMode(), m_pWaveform->GetSustainLoopStart(), m_pWaveform->GetSustainLoopEnd());
 	else
 		SetLoop(m_pWaveform->GetLoopMode(), m_pWaveform->GetLoopStart(), m_pWaveform->GetLoopEnd());
@@ -566,4 +507,130 @@ void FModuleVoice::SetLoop(FModuleWaveform::LLoopMode LoopMode, uint LoopStart, 
 	m_LoopStart = int64(LoopStart) << F_AUDIO_MIXER_FRACTION_BITS;
 	m_LoopEnd = int64(LoopEnd) << F_AUDIO_MIXER_FRACTION_BITS;
 	m_LoopMode = LoopMode;
+}
+
+// ----------------------------------------------------------------
+// Function:	MixSelect
+// Description:	Turns each runtime mix flag into a template argument and the loop mode last
+// ----------------------------------------------------------------
+template <uint32 TMixFlags, uint32 TFlag>
+F_INLINE void FModuleVoice::MixSelect(const uint32 MixFlags, const FAudioMixInfo& MixInfo, const float32 OuterVolume, const float32 TargetVolumeL, const float32 TargetVolumeR)
+{
+	if constexpr (TFlag == F_MOD_VOICE_MIX_END)
+	{
+		switch (m_LoopMode)
+		{
+			case FModuleWaveform::LLoopMode::NONE:
+				MixFrames<TMixFlags, FModuleWaveform::LLoopMode::NONE>(MixInfo, OuterVolume, TargetVolumeL, TargetVolumeR);
+				break;
+			case FModuleWaveform::LLoopMode::FORWARD:
+				MixFrames<TMixFlags, FModuleWaveform::LLoopMode::FORWARD>(MixInfo, OuterVolume, TargetVolumeL, TargetVolumeR);
+				break;
+			case FModuleWaveform::LLoopMode::BIDIRECTIONAL:
+				MixFrames<TMixFlags, FModuleWaveform::LLoopMode::BIDIRECTIONAL>(MixInfo, OuterVolume, TargetVolumeL, TargetVolumeR);
+				break;
+		}
+	}
+	else if (MixFlags & TFlag)
+	{
+		MixSelect<TMixFlags | TFlag, TFlag << 1>(MixFlags, MixInfo, OuterVolume, TargetVolumeL, TargetVolumeR);
+	}
+	else
+	{
+		MixSelect<TMixFlags, TFlag << 1>(MixFlags, MixInfo, OuterVolume, TargetVolumeL, TargetVolumeR);
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	MixFrames
+// Description:	N/A
+// ----------------------------------------------------------------
+template <uint32 TMixFlags, FModuleWaveform::LLoopMode TLoopMode>
+void FModuleVoice::MixFrames(const FAudioMixInfo& MixInfo, const float32 OuterVolume, const float32 TargetVolumeL, const float32 TargetVolumeR)
+{
+	constexpr bool bStereo = (TMixFlags & F_MOD_VOICE_MIX_STEREO) != 0;
+	constexpr bool bCubic = (TMixFlags & F_MOD_VOICE_MIX_CUBIC) != 0;
+	constexpr bool bFilter = (TMixFlags & F_MOD_VOICE_MIX_FILTER) != 0;
+	constexpr bool bRamp = (TMixFlags & F_MOD_VOICE_MIX_RAMP) != 0;
+
+	const int16* pWaveformData = m_pWaveform->GetPCM(0);
+	const int16* pWaveformDataR = m_pWaveform->GetPCM(1);
+	const int64 WaveformEnd = m_WaveformEnd;
+	const int64 LoopStart = m_LoopStart;
+	const int64 LoopEnd = m_LoopEnd;
+	const int iLoopStart = int(m_LoopStart >> F_AUDIO_MIXER_FRACTION_BITS);
+	const int iLoopEnd = int(m_LoopEnd >> F_AUDIO_MIXER_FRACTION_BITS);
+	const int64 Speed = m_Speed;
+	const float32 RampSpeed = F_MOD_VOICE_RAMP_SPEED * MixInfo.m_SampleRateRcp;
+
+	// A downmixed stereo waveform plays the average of its channels on both sides
+	const float32 StereoDirect = m_bDownmix ? 0.5f : 1.0f;
+	const float32 StereoCross = m_bDownmix ? 0.5f : 0.0f;
+
+	float32 FilterGain = 1.0f;
+	float32 FilterFeedback0 = 0.0f;
+	float32 FilterFeedback1 = 0.0f;
+	if constexpr (bFilter)
+		ComputeResonantFilter(m_FilterCutoff, m_FilterResonance, MixInfo.m_SampleRate, FilterGain, FilterFeedback0, FilterFeedback1);
+
+	auto nFrames = MixInfo.m_nFrames;
+	auto pBuffer = MixInfo.m_pBuffer;
+	float32 CurrentVolumeL = m_aCurrentVolume[0];
+	float32 CurrentVolumeR = m_aCurrentVolume[1];
+	float32 MeanSquareEnvelope = m_MeanSquareEnvelope;
+	float32 FilterHistory0 = m_aFilterHistory[0];
+	float32 FilterHistory1 = m_aFilterHistory[1];
+	float32 FilterHistory2 = m_aFilterHistory[2];
+	float32 FilterHistory3 = m_aFilterHistory[3];
+	int64 Position = m_Position;
+	uint8 Flags = m_Flags;
+
+	while ((Flags & F_MOD_VOICE_FLAG_PLAYING) && nFrames--)
+	{
+		float32 Sample = SampleWaveform<bCubic, TLoopMode>(pWaveformData, Position, Flags, iLoopStart, iLoopEnd);
+		float32 SampleR = 0.0f;
+		if constexpr (bStereo)
+			SampleR = SampleWaveform<bCubic, TLoopMode>(pWaveformDataR, Position, Flags, iLoopStart, iLoopEnd);
+
+		if constexpr (bFilter)
+		{
+			Sample = RunResonantFilter(Sample, FilterGain, FilterFeedback0, FilterFeedback1, FilterHistory0, FilterHistory1);
+			if constexpr (bStereo)
+				SampleR = RunResonantFilter(SampleR, FilterGain, FilterFeedback0, FilterFeedback1, FilterHistory2, FilterHistory3);
+		}
+
+		if constexpr (bStereo)
+			MixInfo.m_MeanSquareFollower.Run((Sample*Sample + SampleR*SampleR) * 0.5f, MeanSquareEnvelope);
+		else
+			MixInfo.m_MeanSquareFollower.Run(Sample*Sample, MeanSquareEnvelope);
+
+		if constexpr (bRamp)
+		{
+			RampVolume(CurrentVolumeL, TargetVolumeL, RampSpeed);
+			RampVolume(CurrentVolumeR, TargetVolumeR, RampSpeed);
+		}
+
+		if constexpr (bStereo)
+		{
+			*pBuffer++ += (Sample * StereoDirect + SampleR * StereoCross) * CurrentVolumeL * OuterVolume;
+			*pBuffer++ += (SampleR * StereoDirect + Sample * StereoCross) * CurrentVolumeR * OuterVolume;
+		}
+		else
+		{
+			*pBuffer++ += Sample * CurrentVolumeL * OuterVolume;
+			*pBuffer++ += Sample * CurrentVolumeR * OuterVolume;
+		}
+
+		StepWaveform<TLoopMode>(Position, Flags, Speed, WaveformEnd, LoopStart, LoopEnd);
+	}
+
+	m_MeanSquareEnvelope = MeanSquareEnvelope;
+	m_aCurrentVolume[0] = CurrentVolumeL;
+	m_aCurrentVolume[1] = CurrentVolumeR;
+	m_aFilterHistory[0] = FilterHistory0;
+	m_aFilterHistory[1] = FilterHistory1;
+	m_aFilterHistory[2] = FilterHistory2;
+	m_aFilterHistory[3] = FilterHistory3;
+	m_Position = Position;
+	m_Flags = Flags;
 }

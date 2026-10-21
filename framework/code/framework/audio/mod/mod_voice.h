@@ -27,7 +27,7 @@ public:
 	// Leave the sustain loop for the normal loop or no loop
 	void ReleaseSustainLoop();
 
-	// Set volume
+	// Set mute
 	void SetMute(bool bMute) { m_bMute = bMute; }
 	// Set volume
 	void SetVolume(float32 Left, float32 Right) { m_aVolume[0] = Left; m_aVolume[1] = Right; }
@@ -59,15 +59,21 @@ private:
 	void SetStartLoop();
 	// Set the loop to play
 	void SetLoop(FModuleWaveform::LLoopMode, uint LoopStart, uint LoopEnd);
+	// Select the mix loop for the runtime mix flags from TFlag up, with the flags below it fixed in TMixFlags
+	template <uint32 TMixFlags, uint32 TFlag>
+	void MixSelect(uint32 MixFlags, const FAudioMixInfo&, float32 OuterVolume, float32 TargetVolumeL, float32 TargetVolumeR);
+	// Mix with the loop specialized for the mix flags and loop mode
+	template <uint32 TMixFlags, FModuleWaveform::LLoopMode TLoopMode>
+	void MixFrames(const FAudioMixInfo&, float32 OuterVolume, float32 TargetVolumeL, float32 TargetVolumeR);
 
 private:
 	FModuleWaveform const* m_pWaveform = nullptr;
 	sint64 m_Position = 0;
-	sint64 m_ResumePosition = 0;
+	sint64 m_ResumePosition = -1;
 	sint64 m_WaveformEnd = 0;
 	sint64 m_LoopStart = 0;
 	sint64 m_LoopEnd = 0;
-	FModuleWaveform::LLoopMode m_LoopMode = FModuleWaveform::LOOP_NONE;
+	FModuleWaveform::LLoopMode m_LoopMode = FModuleWaveform::LLoopMode::NONE;
 	uint32 m_SampleRate = 0;
 	sint32 m_Speed = 0;
 	sint32 m_FilterCutoff = -1;

@@ -14,10 +14,9 @@ extern "C"
 }
 
 // First operator register of each channel
-static constexpr uint8 s_aOperatorOffset[9] = { 0x00, 0x01, 0x02, 0x08, 0x09, 0x0A, 0x10, 0x11, 0x12 };
-
+static constexpr uint8 OPL_OPERATOR_OFFSET[9] = { 0x00, 0x01, 0x02, 0x08, 0x09, 0x0A, 0x10, 0x11, 0x12 };
 // Frames rendered by the chip at a time
-static constexpr uint32 s_nBufferFrames = 256;
+static constexpr uint32 OPL_BUFFER_FRAMES = 256;
 
 // ----------------------------------------------------------------
 // Function:	FModuleAdlibVoice
@@ -30,8 +29,8 @@ FModuleAdlibVoice::FModuleAdlibVoice()
 
 	for (int i = 0; i < 9; i++)
 	{
-		m_aRegisters[0x40 + s_aOperatorOffset[i]] = 63;
-		m_aRegisters[0x43 + s_aOperatorOffset[i]] = 63;
+		m_aRegisters[0x40 + OPL_OPERATOR_OFFSET[i]] = 63;
+		m_aRegisters[0x43 + OPL_OPERATOR_OFFSET[i]] = 63;
 	}
 }
 
@@ -57,7 +56,7 @@ void FModuleAdlibVoice::SetInstrument(int iChannel, const FModuleAdlibInstrument
 
 	// The modulator and carrier registers followed by the feedback and connection
 	const uint8* pRegisters = pInstrument->m_aRegisters;
-	const int Offset = s_aOperatorOffset[iChannel];
+	const int Offset = OPL_OPERATOR_OFFSET[iChannel];
 	for (int Register = 0x20; Register <= 0x80; Register += 0x20)
 	{
 		Write(Register + Offset, *pRegisters++);
@@ -100,7 +99,7 @@ void FModuleAdlibVoice::SetMute(int iChannel, bool bMute)
 
 // ----------------------------------------------------------------
 // Function:	SetFrequency
-// Description:	Sets the block and frequency number with ST3's arithmetic and keeps the key on or off
+// Description:	Sets the block and frequency number with ST3 arithmetic
 // ----------------------------------------------------------------
 void FModuleAdlibVoice::SetFrequency(int iChannel, int Frequency)
 {
@@ -213,12 +212,12 @@ void FModuleAdlibVoice::Mix(const FAudioMixInfo& MixInfo, float32 OuterVolume)
 	m_MixWrites.Clear();
 
 	// The chip is mono and plays on both channels
-	float32 aOutput[s_nBufferFrames];
+	float32 aOutput[OPL_BUFFER_FRAMES];
 	float32* pBuffer = MixInfo.m_pBuffer;
 
 	for (uint32 nFramesLeft = MixInfo.m_nFrames; nFramesLeft > 0;)
 	{
-		const uint32 nFrames = FMin(nFramesLeft, s_nBufferFrames);
+		const uint32 nFrames = FMin(nFramesLeft, OPL_BUFFER_FRAMES);
 
 		FMemory::Zero(aOutput);
 		OPL2_RenderSamples(m_pChip, aOutput, int32_t(nFrames));
@@ -271,7 +270,7 @@ void FModuleAdlibVoice::WriteVolume(int iChannel)
 	};
 
 	const uint8* pRegisters = rChannel.m_pInstrument->m_aRegisters;
-	const int Offset = s_aOperatorOffset[iChannel];
+	const int Offset = OPL_OPERATOR_OFFSET[iChannel];
 
 	if (pRegisters[10] & 1)
 		Write(0x40 + Offset, ScaleLevel(pRegisters[2]));
