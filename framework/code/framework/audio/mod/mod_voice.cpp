@@ -234,7 +234,7 @@ F_INLINE void ComputeResonantFilter(const int Cutoff, const int Resonance, const
 
 	rGain = Rcp;
 	rFeedback0 = (d + e + e) * Rcp;
-	rFeedback1 = -e * Rcp;
+	rFeedback1 = 1.0f - Rcp - rFeedback0;
 }
 
 // ----------------------------------------------------------------
