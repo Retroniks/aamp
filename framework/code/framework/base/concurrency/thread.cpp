@@ -12,8 +12,6 @@
 // ----------------------------------------------------------------
 static void VirtualThreadEntry(FThread* pThread, void* /*pUserData*/)
 {
-	FCpu::Thread::DefaultInit();
-
 	pThread->VirtualEntry();
 }
 

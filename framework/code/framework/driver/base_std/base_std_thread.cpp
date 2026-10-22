@@ -18,6 +18,19 @@ struct FThreadImpl
 };
 
 // ----------------------------------------------------------------
+// Function:	StdThreadEntry
+// Description:	N/A
+// ----------------------------------------------------------------
+static void StdThreadEntry(FThread::LThreadFunc pfnFunc, FThread* pThread, void* pUserData)
+{
+	// Initialize thread
+	FCpu::Thread::DefaultInit();
+
+	// Call entry function
+	pfnFunc(pThread, pUserData);
+}
+
+// ----------------------------------------------------------------
 // Function:	FThread
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -43,7 +56,7 @@ FThread::~FThread()
 // ----------------------------------------------------------------
 void FThread::Create(const char* /*pName*/, LThreadFunc pfnFunc, void* pUserData, LPriority /*Priority*/)
 {
-	GetImpl()->m_StdThread = std::thread(pfnFunc, this, pUserData);
+	GetImpl()->m_StdThread = std::thread(StdThreadEntry, pfnFunc, this, pUserData);
 }
 
 // ----------------------------------------------------------------

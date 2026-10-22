@@ -28,6 +28,9 @@ static int SDLThreadMain(void* pData)
 {
 	FThreadImpl* pThreadData = (FThreadImpl*)pData;
 
+	// Initialize thread
+	FCpu::Thread::DefaultInit();
+
 	// Set priority
 	switch (pThreadData->m_Priority)
 	{
