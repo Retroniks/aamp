@@ -232,7 +232,6 @@ int AMoudlePlayerConsoleApp::RunRegressionTests()
 // ----------------------------------------------------------------
 int AMoudlePlayerConsoleApp::RunLoadTests(bool bPrintSections)
 {
-	FModuleInfo Info;
 	FModuleSong Song;
 	FModuleSections Sections;
 
@@ -258,6 +257,7 @@ int AMoudlePlayerConsoleApp::RunLoadTests(bool bPrintSections)
 		FLog::Print("> %3d%% [", Progress);
 
 		// Load
+		FModuleInfo Info;
 		bool bLoaded = false;
 		FThreadLogger LoadLog(FThreadLogger::SUPRESS_INFO | FThreadLogger::SUPRESS_WARNING | FThreadLogger::SUPRESS_ERROR);
 		{
@@ -304,7 +304,10 @@ int AMoudlePlayerConsoleApp::RunLoadTests(bool bPrintSections)
 		}
 
 		SetCursorColor(FAnsiColor::DWHITE);
-		FLog::Print("] %s\n", Filename.GetPtr());
+		if (Info.m_TrackerName.IsEmpty())
+			FLog::Print("] %s\n (<missing>)", Filename.GetPtr());
+		else
+			FLog::Print("] %s (%s)\n", Filename.GetPtr(), Info.m_TrackerName.GetPtr());
 
 		// Print load log if any errors or warnings, line by line since a print is truncated at 4096 chars
 		if (bAnyErrors || bAnyWarnings)
