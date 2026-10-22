@@ -72,8 +72,10 @@ public:
 	bool PlaySection(const FModuleSong*, const FModuleSections& Sections, int iSection);
 	// Stop module
 	void Stop();
-	// Seek to a time in a section of the song
+	// Seek to a specified time in a section of the song
 	void Seek(const FModuleSections& Sections, int iSection, FDuration Time);
+	// Seek to a row relative to the row at the specified time
+	void SeekRow(const FModuleSections& Sections, int iSection, FDuration Time, int RowOffset);
 	// Read visualization data for the given sample clock or return false if not playing (thread-safe)
 	bool UpdateVisualization(uint64 SampleClock, FModuleVisFrame& rData);
 
@@ -107,6 +109,8 @@ private:
 	void ResetVirtualChannels();
 	// Initialize voices and voice group
 	void ResetVoices();
+	// Returns the section frame of the row RowOffset rows from the row playing at Time or 0 if there is none
+	int FindRowFrames(const FModuleSections& Sections, int iSection, FDuration Time, int RowOffset) const;
 	// Render module frame
 	void RenderFrame(uint64 SampleClock, bool bSeek);
 	// Play an event of an AdLib channel (0 - 8) on the OPL2

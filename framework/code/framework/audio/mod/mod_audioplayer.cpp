@@ -86,7 +86,7 @@ void FModuleAudioPlayer::Stop()
 
 // ----------------------------------------------------------------
 // Function:	Seek
-// Description:	Plays the section from its start without mixing unless the time is ahead in the playing section
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleAudioPlayer::Seek(const FModuleSections& Sections, int iSection, FDuration Time)
 {
@@ -130,6 +130,60 @@ void FModuleAudioPlayer::Seek(const FModuleSections& Sections, int iSection, FDu
 		m_VisFrames.Clear();
 		m_CurrentVisFrame.m_State = m_Frame.m_State;
 		m_MutexVisFrames.Unlock();
+
+		// Enable submix
+		m_Mutex.Unlock();
+		m_pSubmix->SetEnabled(true);
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	SeekRow
+// Description:	N/A
+// ----------------------------------------------------------------
+void FModuleAudioPlayer::SeekRow(const FModuleSections& Sections, int iSection, FDuration Time, int RowOffset)
+{
+	if (m_bPlaying)
+	{
+		// Disable submix to not block audio thread
+		m_pSubmix->SetEnabled(false);
+
+		m_Mutex.Lock();
+
+		const int nFrames = FindRowFrames(Sections, iSection, Time, RowOffset);
+		if (nFrames > 0)
+		{
+			if (m_Replayer.StartSection(Sections, iSection, m_Replayer.GetState().IsPlayingSingleSection()))
+			{
+				ResetVirtualChannels();
+				m_Frame.m_State = m_Replayer.GetState();
+
+				if (m_AdlibVoiceGroup != nullptr)
+					m_AdlibVoiceGroup->GetVoice(0).SetSeek(true);
+
+				for (int i = 1; i < nFrames; i++)
+					RenderFrame(0, true);
+
+				// Recreate voices before the first tick of the row, so the notes that start on it play
+				ResetVoices();
+				if (m_AdlibVoiceGroup != nullptr)
+					m_AdlibVoiceGroup->GetVoice(0).SetSeek(false);
+
+				m_MutexVisFrames.Lock();
+				m_VisFrames.Clear();
+				m_MutexVisFrames.Unlock();
+
+				RenderFrame(0, false);
+
+				m_MutexVisFrames.Lock();
+				m_CurrentVisFrame.m_State = m_Frame.m_State;
+				m_MutexVisFrames.Unlock();
+			}
+			else
+			{
+				Stop();
+			}
+		}
 
 		// Enable submix
 		m_Mutex.Unlock();
@@ -321,6 +375,55 @@ void FModuleAudioPlayer::ResetVoices()
 
 	for (int i = 0; i < m_VoiceGroup->GetNumVoices(); i++)
 		m_VoiceGroup->GetVoice(i).SetInterpolation(m_bInterpolation);
+}
+
+// ----------------------------------------------------------------
+// Function:	FindRowFrames
+// Description:	Plays the section on a replayer of its own, since the playing one would end the song at the end of the section
+// ----------------------------------------------------------------
+int FModuleAudioPlayer::FindRowFrames(const FModuleSections& Sections, int iSection, FDuration Time, int RowOffset) const
+{
+	FModuleReplayer Replayer;
+	FModuleFrame Frame;
+
+	Replayer.SetLoopMode(m_Replayer.GetLoopMode());
+	if (!Replayer.Load(m_Replayer.GetSong()) || !Replayer.StartSection(Sections, iSection, m_Replayer.GetState().IsPlayingSingleSection()))
+		return 0;
+
+	// Number of frames to the first tick of each row in play order
+	FArray<int> RowFrames;
+	int iPlayingRow = -1;
+	int nFrames = 0;
+	int iOrder = -1;
+	int iRow = -1;
+	FDuration SectionTime;
+
+	while (Replayer.RenderFrame(Frame) && Sections.FindPlaying(Frame.m_State, SectionTime) == iSection)
+	{
+		nFrames++;
+
+		// A pattern delay repeats the row without entering it again
+		if (Frame.m_State.GetOrder() != iOrder || Frame.m_State.GetLastRow() != iRow)
+		{
+			iOrder = Frame.m_State.GetOrder();
+			iRow = Frame.m_State.GetLastRow();
+			RowFrames.PushBack(nFrames);
+		}
+
+		if (iPlayingRow == -1 && SectionTime >= Time)
+			iPlayingRow = RowFrames.GetNum() - 1;
+
+		if (iPlayingRow != -1 && iPlayingRow + RowOffset < RowFrames.GetNum())
+			break;
+	}
+
+	if (iPlayingRow == -1)
+		return 0;
+
+	// Up from the first row goes to the start of the section
+	const int iTargetRow = FMax(iPlayingRow + RowOffset, 0);
+
+	return RowFrames.IsValidIndex(iTargetRow) ? RowFrames[iTargetRow] : 0;
 }
 
 // ----------------------------------------------------------------
