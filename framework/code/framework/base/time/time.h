@@ -69,6 +69,8 @@ public:
 	constexpr FDuration operator - () const { return FromNanosecondsI64(-m_Nanoseconds); }
 	constexpr FDuration operator + (const FDuration& Other) const { return FromNanosecondsI64(m_Nanoseconds + Other.m_Nanoseconds); }
 	constexpr FDuration operator - (const FDuration& Other) const { return FromNanosecondsI64(m_Nanoseconds - Other.m_Nanoseconds); }
+	constexpr FDuration operator * (const int64 Factor) const { return FromNanosecondsI64(m_Nanoseconds * Factor); }
+	constexpr FDuration operator / (const int64 Divisor) const { return FromNanosecondsI64(m_Nanoseconds / Divisor); }
 	constexpr FDuration operator % (const FDuration& Other) const { return FromNanosecondsI64(m_Nanoseconds % Other.m_Nanoseconds); }
 	constexpr FDuration& operator += (const FDuration& Other) { m_Nanoseconds += Other.m_Nanoseconds; return *this; }
 	constexpr FDuration& operator -= (const FDuration& Other) { m_Nanoseconds -= Other.m_Nanoseconds; return *this; }
