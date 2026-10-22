@@ -7,8 +7,10 @@
 #pragma once
 
 #include <framework/base/container/bitarray.h>
+#include <framework/base/time/time.h>
 #include <framework/base/types/uniqueptr.h>
 #include "mod.h"
+#include "mod_sections.h"
 
 class FModuleChannel;
 class FModuleVirtualChannel;
@@ -22,17 +24,18 @@ struct FModuleEvent
 {
 	enum LType
 	{
-		SAMPLE,		// Set sample. Parameter0 = Instrument, Parameter1 = Sample
-		START,		// Start voice. Parameter0 = Sample offset
-		STOP,		// Stop voice. No parameters
-		RESUME,		// Resume voice. No parameters
-		RELEASE_SUSTAIN_LOOP,	// Leave the sustain loop of the voice. No parameters
-		RATE,		// Sample rate change. Parameter0 = Rate in Hz
-		VOLUME,		// Volume change. Parameter0 = Volume Left, Parameter1 = Volume Right
-		RESONANT_FILTER	// Resonant filter change. Parameter0 = Cutoff (0 - 32385) or -1 for off, Parameter1 = Resonance (0 - 127)
+		SAMPLE,							// Set sample. Parameter0 = Instrument, Parameter1 = Sample
+		START,							// Start voice. Parameter0 = Sample offset
+		STOP,							// Stop voice. No parameters
+		RESUME,							// Resume voice. No parameters
+		RELEASE_SUSTAIN_LOOP,			// Leave the sustain loop of the voice. No parameters
+		RATE,							// Sample rate change. Parameter0 = Rate in Hz
+		VOLUME,							// Volume change. Parameter0 = Volume Left, Parameter1 = Volume Right
+		RESONANT_FILTER					// Resonant filter change. Parameter0 = Cutoff (0 - 32385) or -1 for off, Parameter1 = Resonance (0 - 127)
 	};
 
 	FModuleEvent(LType Type, uint8 iChannel, uint16 iVirtualChannel, int32 Parameter0, int32 Parameter1);
+	~FModuleEvent() = default;
 
 	LType m_Type;
 	uint8 m_iChannel;					// Pattern channel that owns the virtual channel
@@ -49,46 +52,85 @@ class FModuleState
 {
 	friend class FModuleReplayer;
 
-	typedef FBitArrayStatic<F_MOD_MAX_ORDERS> LOrderBitArray;
+	using LOrderBitArray = FBitArrayStatic<F_MOD_MAX_ORDERS>;
 
 public:
 	FModuleState();
+	~FModuleState() = default;
 
+	// Reset to the start of the song
 	void ResetSong(const FModuleSong*);
+	// Forget the played orders
+	void ResetPlayedOrders();
+	// Clear the global mixer changes
 	void ResetTick();
+	// Step to the next tick
 	void StepTick();
+	// Step to the next row
 	void StepRow() { m_LastRow = m_Row++; }
 
+	// Enter an order at a row. Returns false if it can't play
 	bool SetOrder(int iOrder, int Row);
+	// Enter the next order at a row. Returns false if the song ended
 	bool SetNextOrder(int Row);
+	// Set the next row to process
 	void SetRow(int Row) { m_Row = Row; }
-	bool CanPlayOrder(int iOrder) const { return m_LoopMode != FModuleLoopMode::NEVER || !m_PlayedOrders.GetBit(iOrder); }
+	// Returns true if the loop mode allows the order to play
+	bool CanPlayOrder(int iOrder) const;
+	// Returns and clears the reset pattern flag
+	bool CheckResetPattern() { return FExchange(m_bResetPattern, false); }
 
+	// Set the tempo in BPM
 	void SetTempo(int Tempo) { m_Tempo = Tempo; }
+	// Set the speed in ticks per row
 	void SetSpeed(int Speed) { m_Speed = Speed; }
+	// Add ticks to the playing row
 	void AddExtraTicks(int nTicks) { m_ExtraTicks += nTicks; }
+	// Set the global volume (0 - 64). Returns true if it changed
 	bool SetGlobalVolume(int GlobalVolume);
+	// Flag mixer changes for all channels
 	void FlagGlobalMixerChange(int Flags) { m_GlobalMixerChanges |= Flags; }
 
+	// Set loop mode
 	void SetLoopMode(FModuleLoopMode LoopMode) { m_LoopMode = LoopMode; }
+	// Get loop mode
 	FModuleLoopMode GetLoopMode() const { return m_LoopMode; }
+	// Returns true if the song ends at the end of the section
+	bool IsPlayingSingleSection() const { return m_bSingleSection; }
+	// Returns true if looping is disabled which means one order is only played once
+	bool IsLoopingDisabled() const { return m_LoopMode == FModuleLoopMode::NEVER || m_bSingleSection; }
 
+	// Returns the next tick to process
 	int GetTick() const { return m_Tick; }
+	// Returns the tick of the last frame
 	int GetLastTick() const { return m_LastTick; }
+	// Returns the next row to process
 	int GetRow() const { return m_Row; }
+	// Returns the playing row
 	int GetLastRow() const { return m_LastRow; }
+	// Returns the playing order
 	int GetOrder() const { return m_iOrder; }
+	// Returns the playing pattern
 	int GetPattern() const { return m_iPattern; }
-
+	// Returns the number of orders entered
+	int GetNumOrderEntries() const { return m_nOrderEntries; }
+	// Returns the playing section
+	int GetSection() const { return m_iSection; }
+	// Returns the tempo in BPM
 	int GetTempo() const { return m_Tempo; }
+	// Returns the speed in ticks per row
 	int GetSpeed() const { return m_Speed; }
+	// Returns the ticks added to the playing row
 	int GetExtraTicks() const { return m_ExtraTicks; }
+	// Returns the global volume (0 - 64)
 	int GetGlobalVolume() const { return m_GlobalVolume; }
+	// Returns the state flags
 	int GetFlags() const { return m_Flags; }
 
-	float32 GetNormalizedPosition() const;
-
-	bool CheckResetPattern() { return FExchange(m_bResetPattern, false); }
+	// Returns the time played in the order
+	FDuration GetOrderLength() const { return m_OrderLength; }
+	// Returns the length of a tick, 2.5 / BPM seconds
+	FDuration GetTickLength() const { return FDuration::FromMillisecondsI64(2500) / FMax(m_Tempo, 1); }
 
 private:
 	const FModuleSong* m_pSong;
@@ -104,11 +146,17 @@ private:
 	int m_LastRow;						// Last processed row in RenderFrame(), i.e. the row currently playing
 	int m_iOrder;						// Current order number
 	int m_iPattern;						// Current pattern number
+	int m_nOrderEntries;				// Number of times an order has been entered since the played orders were reset
+	int m_iSection;						// Index of the section in the sections of the song
+	FDuration m_SectionLength;			// Time played since the section started
+	FDuration m_OrderLength;			// Time played since the order was entered
 
 	int m_GlobalVolume;					// 0 - 64
 	int m_GlobalMixerChanges;			// Mixer changes affecting all channels
 
 	bool m_bResetPattern;				// Reset pattern on next row
+	bool m_bSectionEnded;				// Section has ended
+	bool m_bSingleSection;				// Play only a single section
 
 	FModuleLoopMode m_LoopMode;			// Loop mode
 	LOrderBitArray m_PlayedOrders;		// Used for detecting loops
@@ -141,6 +189,11 @@ public:
 	// Render module frame. Returns false if song has ended
 	bool RenderFrame(FModuleFrame&);
 
+	// Start at a section. A single section ends the song at its end
+	bool StartSection(const FModuleSections& Sections, int iSection, bool bSingleSection);
+	// Ends a section after it has played for this time when looping is disabled. Zero is no limit
+	void SetSectionTimeLimit(FDuration TimeLimit) { m_SectionTimeLimit = TimeLimit; }
+
 	// Set loop mode
 	void SetLoopMode(FModuleLoopMode LoopMode);
 	// Get loop mode
@@ -160,20 +213,23 @@ private:
 	// Free module channels
 	void FreeChannels();
 
+	// Reset the song state, sequencer and channels and start at an order
+	void Start(int iStartOrder);
+	// Start the next section or returns false and ends the song if there is none
+	bool StartNextSection(FModuleFrame& rFrame);
+
 	// Process row (on tick == 0)
-	void ProcessRow();
+	bool ProcessRow();
 	// Process effects (on tick > 0)
 	void ProcessEffects();
 
-	// Jump to the next order
-	bool SetNextOrder();
-
 private:
-	FModuleSong const* m_pSong;			// Current module
-	FModuleState m_State;				// Current state
-	FUniquePtr<FModuleSequencer> m_pSequencer;	// Song flow of the emulated tracker
-	FArray<FModuleChannel*> m_Channels;	// All channels
+	FModuleSong const* m_pSong;							// Current module
+	FModuleState m_State;								// Current state
+	FUniquePtr<FModuleSequencer> m_pSequencer;			// Song flow of the emulated tracker
+	FArray<FModuleChannel*> m_Channels;					// All channels
 	FArray<FModuleVirtualChannel*> m_VirtualChannels;	// Mixed channels, owned by the channels or the sequencer
-	int m_CachedNoteIndex;				// Used by FModulePattern::GetNote
-	bool m_bEndOfSong;					// True if end of song has been reached
+	int m_CachedNoteIndex;								// Used by FModulePattern::GetNote
+	FDuration m_SectionTimeLimit;						// Section time limit, zero for none
+	bool m_bEndOfSong;									// True if end of song has been reached
 };

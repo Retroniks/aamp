@@ -66,12 +66,14 @@ public:
 	FModuleAudioPlayer(FSubmixVoice& rSubmix);
 	~FModuleAudioPlayer();
 
-	// Play module
+	// Play entire module
 	bool Play(const FModuleSong*);
+	// Play only one section of a module
+	bool PlaySection(const FModuleSong*, const FModuleSections& Sections, int iSection);
 	// Stop module
 	void Stop();
-	// Dump and slow seek
-	void DumbSeek(float32 TargetPosition);
+	// Seek to a time in a section of the song
+	void Seek(const FModuleSections& Sections, int iSection, FDuration Time);
 	// Read visualization data for the given sample clock or return false if not playing (thread-safe)
 	bool UpdateVisualization(uint64 SampleClock, FModuleVisFrame& rData);
 
@@ -98,6 +100,13 @@ public:
 private:
 	// Override from FMusicCallback
 	virtual void RenderBeat(uint64 SampleClock) override { RenderFrame(SampleClock, false); }
+
+	// Start module
+	void Start(const FModuleSong*);
+	// Initialize virtual channels
+	void ResetVirtualChannels();
+	// Initialize voices and voice group
+	void ResetVoices();
 	// Render module frame
 	void RenderFrame(uint64 SampleClock, bool bSeek);
 	// Play an event of an AdLib channel (0 - 8) on the OPL2
@@ -119,11 +128,11 @@ private:
 	FUniquePtr<FVoiceGroup<FModuleAdlibVoice>> m_AdlibVoiceGroup;	// One voice for the AdLib channels of an S3M song
 	FMutex m_Mutex;
 	FMutex m_MutexVisFrames;
-	std::atomic<bool> m_bPlaying = false;
 	float m_VolumeDB = 0.0f;
 	float m_SongVolumeDB = 0.0f;			// Output gain of the mix volume of the song, 0 dB for all but IT
 	float m_AdlibVolumeDB = 0.0f;			// Output gain of the AdLib channels of an S3M song
 	bool m_bVisualize = false;
 	bool m_bMono = false;
 	bool m_bInterpolation = true;
+	std::atomic<bool> m_bPlaying = false;
 };

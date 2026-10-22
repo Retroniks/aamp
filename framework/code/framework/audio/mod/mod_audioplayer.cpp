@@ -43,44 +43,24 @@ bool FModuleAudioPlayer::Play(const FModuleSong* pModule)
 	if (!m_Replayer.Load(pModule))
 		return false;
 
-	// Initialize channel info
-	m_ChannelInfos.SetNum(pModule->GetNumChannels());
+	Start(pModule);
 
-	// Initialize virtual channel info
-	const int nVirtualChannels = m_Replayer.GetNumVirtualChannels();
-	m_VirtualChannelInfos.SetNum(nVirtualChannels);
-	for (int i = 0; i < nVirtualChannels; i++)
-		m_VirtualChannelInfos[i].m_iVoice = 2 * i;
+	return true;
+}
 
-	// Set mix volume which is stored as 0 - 128 in the module
-	m_SongVolumeDB = FAudioUtil::ConvertLinear2dB(float32(pModule->GetMixVolume()) / 128.0f);
+// ----------------------------------------------------------------
+// Function:	PlaySection
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FModuleAudioPlayer::PlaySection(const FModuleSong* pModule, const FModuleSections& Sections, int iSection)
+{
+	Stop();
+	ClearVisualizationData();
 
-	// Create voice group
-	m_VoiceGroup = m_pSubmix->CreateVoices<FModuleVoice>(nVirtualChannels * 2);
-	m_VoiceGroup->SetVolumeDB(m_VolumeDB + m_SongVolumeDB);
-	for (int i = 0; i < m_VoiceGroup->GetNumVoices(); i++)
-		m_VoiceGroup->GetVoice(i).SetInterpolation(m_bInterpolation);
+	if (!m_Replayer.Load(pModule) || !m_Replayer.StartSection(Sections, iSection, true))
+		return false;
 
-	// Create one voice for all AdLib channels
-	for (int i = 0; i < pModule->GetNumChannels(); i++)
-	{
-		if (pModule->GetAdlibChannel(i) != -1)
-		{
-			m_AdlibVolumeDB = FAudioUtil::ConvertLinear2dB(pModule->GetAdlibGain());
-			m_AdlibVoiceGroup = m_pSubmix->CreateVoices<FModuleAdlibVoice>(1);
-			m_AdlibVoiceGroup->SetVolumeDB(m_VolumeDB + m_AdlibVolumeDB);
-			break;
-		}
-	}
-
-	// Reset states
-	m_Frame.m_State = m_Replayer.GetState();
-	m_CurrentVisFrame.m_State = m_Frame.m_State;
-	m_bPlaying = true;
-
-	// Enable background callback
-	m_pSubmix->SetMusicCallback(this);
-	m_pSubmix->SetEnabled(true);
+	Start(pModule);
 
 	return true;
 }
@@ -105,10 +85,10 @@ void FModuleAudioPlayer::Stop()
 }
 
 // ----------------------------------------------------------------
-// Function:	DumbSeek
-// Description:	N/A
+// Function:	Seek
+// Description:	Plays the section from its start without mixing unless the time is ahead in the playing section
 // ----------------------------------------------------------------
-void FModuleAudioPlayer::DumbSeek(float32 TargetPosition)
+void FModuleAudioPlayer::Seek(const FModuleSections& Sections, int iSection, FDuration Time)
 {
 	if (m_bPlaying)
 	{
@@ -117,50 +97,33 @@ void FModuleAudioPlayer::DumbSeek(float32 TargetPosition)
 
 		m_Mutex.Lock();
 
-		const FModuleLoopMode LoopMode = m_Replayer.GetLoopMode();
-		const FModuleSong* pSong = m_Replayer.GetSong();
-		const float32 SmallNumber = 0.001f;
-		bool bFirstIteration = true;
-
-		// Disable looping
-		m_Replayer.SetLoopMode(FModuleLoopMode::NEVER);
-
 		if (m_AdlibVoiceGroup != nullptr)
 			m_AdlibVoiceGroup->GetVoice(0).SetSeek(true);
 
-		while (m_bPlaying)
+		// The song can leave its section in AUTO or ALWAYS loop mode, so the playing order tells which section plays
+		FDuration SectionTime;
+		if (Sections.FindPlaying(m_Frame.m_State, SectionTime) != iSection || SectionTime > Time)
 		{
-			const FModuleState& State = m_Frame.m_State;
-			const float32 Position = State.GetNormalizedPosition();
-
-			if (bFirstIteration)
+			if (m_Replayer.StartSection(Sections, iSection, m_Replayer.GetState().IsPlayingSingleSection()))
 			{
-				if (FMath::IsAlmostEqual(Position, TargetPosition, SmallNumber))
-					break;
-				else if (Position > TargetPosition)
-					m_Replayer.Load(pSong);
-
-				bFirstIteration = false;
+				ResetVirtualChannels();
+				m_Frame.m_State = m_Replayer.GetState();
 			}
-			else if (Position >= TargetPosition - SmallNumber)
+			else
 			{
-				break;
+				Stop();
 			}
+		}
 
+		while (m_bPlaying && Sections.FindPlaying(m_Frame.m_State, SectionTime) == iSection && SectionTime < Time)
 			RenderFrame(0, true);
-		}
 
-		if (m_VoiceGroup != nullptr)
-		{
-			for (int i = m_VoiceGroup->GetNumVoices(); i--;)
-				m_VoiceGroup->GetVoice(i).Stop();
-		}
+		// Recreate voices
+		if (m_bPlaying)
+			ResetVoices();
 
 		if (m_AdlibVoiceGroup != nullptr)
 			m_AdlibVoiceGroup->GetVoice(0).SetSeek(false);
-
-		// Restore looping
-		m_Replayer.SetLoopMode(LoopMode);
 
 		// Discard visualization frames from before the seek
 		m_MutexVisFrames.Lock();
@@ -290,6 +253,74 @@ int FModuleAudioPlayer::GetNumChannels() const
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
 	return m_ChannelInfos.GetNum();
+}
+
+// ----------------------------------------------------------------
+// Function:	Start
+// Description:	N/A
+// ----------------------------------------------------------------
+void FModuleAudioPlayer::Start(const FModuleSong* pModule)
+{
+	// Initialize channel info
+	m_ChannelInfos.SetNum(pModule->GetNumChannels());
+
+	// Set mix volume which is stored as 0 - 128 in the module
+	m_SongVolumeDB = FAudioUtil::ConvertLinear2dB(float32(pModule->GetMixVolume()) / 128.0f);
+
+	ResetVirtualChannels();
+	ResetVoices();
+
+	// Create one voice for all AdLib channels
+	for (int i = 0; i < pModule->GetNumChannels(); i++)
+	{
+		if (pModule->GetAdlibChannel(i) != -1)
+		{
+			m_AdlibVolumeDB = FAudioUtil::ConvertLinear2dB(pModule->GetAdlibGain());
+			m_AdlibVoiceGroup = m_pSubmix->CreateVoices<FModuleAdlibVoice>(1);
+			m_AdlibVoiceGroup->SetVolumeDB(m_VolumeDB + m_AdlibVolumeDB);
+			break;
+		}
+	}
+
+	// Reset states
+	m_Frame.m_State = m_Replayer.GetState();
+	m_CurrentVisFrame.m_State = m_Frame.m_State;
+	m_bPlaying = true;
+
+	// Enable background callback
+	m_pSubmix->SetMusicCallback(this);
+	m_pSubmix->SetEnabled(true);
+}
+
+// ----------------------------------------------------------------
+// Function:	ResetVirtualChannels
+// Description:	N/A
+// ----------------------------------------------------------------
+void FModuleAudioPlayer::ResetVirtualChannels()
+{
+	const int nVirtualChannels = m_Replayer.GetNumVirtualChannels();
+
+	m_VirtualChannelInfos.Clear();
+	m_VirtualChannelInfos.SetNum(nVirtualChannels);
+
+	for (int i = 0; i < nVirtualChannels; i++)
+		m_VirtualChannelInfos[i].m_iVoice = 2 * i;
+}
+
+// ----------------------------------------------------------------
+// Function:	ResetVoices
+// Description:	N/A
+// ----------------------------------------------------------------
+void FModuleAudioPlayer::ResetVoices()
+{
+	for (LVirtualChannelInfo& rVirtualChannelInfo : m_VirtualChannelInfos)
+		rVirtualChannelInfo.m_pVoice = nullptr;
+
+	m_VoiceGroup = m_pSubmix->CreateVoices<FModuleVoice>(m_VirtualChannelInfos.GetNum() * 2);
+	m_VoiceGroup->SetVolumeDB(m_VolumeDB + m_SongVolumeDB);
+
+	for (int i = 0; i < m_VoiceGroup->GetNumVoices(); i++)
+		m_VoiceGroup->GetVoice(i).SetInterpolation(m_bInterpolation);
 }
 
 // ----------------------------------------------------------------

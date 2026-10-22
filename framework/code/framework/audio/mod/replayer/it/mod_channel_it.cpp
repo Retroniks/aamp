@@ -1254,8 +1254,7 @@ void FModuleChannel_IT::InitCommandA()
 // ----------------------------------------------------------------
 void FModuleChannel_IT::InitCommandB()
 {
-	if (!m_bDropJump)
-		m_pSequencer->SetPatternJump(m_CmdValue);
+	m_pSequencer->SetPatternJump(m_CmdValue);
 
 	InitNoCommand();
 }
@@ -1266,8 +1265,7 @@ void FModuleChannel_IT::InitCommandB()
 // ----------------------------------------------------------------
 void FModuleChannel_IT::InitCommandC()
 {
-	if (!m_bDropJump)
-		m_pSequencer->SetPatternBreak(m_CmdValue);
+	m_pSequencer->SetPatternBreak(m_CmdValue);
 
 	InitNoCommand();
 }

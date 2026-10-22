@@ -135,8 +135,6 @@ public:
 	virtual void ProcessEffects(FModuleState* pState) override;
 	// Keeps the note memory of a cell of a row skipped by a jump, UpdateGOTONote in IT
 	void SkipNote(const FModuleNote& Note);
-	// Drops the Bxx or Cxx of the row, which NEVER loop mode sets
-	void SetDropJump(bool bDropJump) { m_bDropJump = bDropJump; }
 
 	// Not used, the slave channel is mixed
 	virtual void ComputeFinalVolume(int& rVolumeL, int& rVolumeR) const override { rVolumeL = rVolumeR = 0; }
@@ -422,8 +420,6 @@ private:
 	// Channel volume (0 - 64)
 	uint8 m_ChannelVolume;
 
-	// NEVER loop mode drops the Bxx or Cxx of the row
-	bool m_bDropJump = false;
 	// The channel is muted in the song
 	bool m_bMuted;
 };

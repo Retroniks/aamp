@@ -70,14 +70,19 @@ void FModuleSequencer_IT::CollectVirtualChannels(const FArray<FModuleChannel*>&,
 }
 
 // ----------------------------------------------------------------
-// Function:	SetFirstOrder
-// Description:	ResetRow moves to the first order on the first row
+// Function:	SetStartOrder
+// Description:	ResetRow moves to the order on the first row
 // ----------------------------------------------------------------
-bool FModuleSequencer_IT::SetFirstOrder()
+bool FModuleSequencer_IT::SetStartOrder(int iOrder)
 {
-	const int iOrder = FindOrder(0);
+	iOrder = FindOrder(iOrder);
+	if (iOrder < 0 || !m_pSong->IsValidPattern(m_pSong->GetOrder(iOrder)))
+		return false;
 
-	return iOrder >= 0 && m_pSong->IsValidPattern(m_pSong->GetOrder(iOrder));
+	// The order search starts after the order
+	m_ProcessOrder = uint16(iOrder - 1);
+
+	return true;
 }
 
 // ----------------------------------------------------------------
@@ -91,7 +96,7 @@ bool FModuleSequencer_IT::ResetRow()
 	{
 		const int iOrder = FindOrder(uint16(m_ProcessOrder + 1));
 
-		// The end of the song, or an order that played in NEVER loop mode, lets SetNextOrder end the song
+		// The end of the song, or an order that played in NEVER loop mode, lets SetNextOrder end the song or the section
 		if (iOrder < 0 || !m_pState->SetOrder(iOrder, 0))
 		{
 			m_bEndOfSong = true;
@@ -114,8 +119,6 @@ bool FModuleSequencer_IT::ResetRow()
 
 	m_CurrentRow = m_ProcessRow;
 	m_pState->SetRow(m_ProcessRow);
-
-	DropJumps();
 
 	return true;
 }
@@ -446,57 +449,6 @@ void FModuleSequencer_IT::SkipToRow()
 			const FModuleNote& Note = Pattern.GetNote(Row * nChannels + i, CachedNoteIndex);
 			if (Note.HasMask(FModuleNote::MASK_PRESENT))
 				m_Hosts[i]->SkipNote(Note);
-		}
-	}
-}
-
-// ----------------------------------------------------------------
-// Function:	DropJumps
-// Description:	N/A
-// ----------------------------------------------------------------
-void FModuleSequencer_IT::DropJumps()
-{
-	const FModulePattern& Pattern = m_pSong->GetPattern(m_pState->GetPattern());
-	const int nChannels = m_Hosts.GetNum();
-	int CachedNoteIndex = 0;
-	bool bJump = false;
-	bool bBreak = false;
-
-	for (int i = 0; i < nChannels; i++)
-	{
-		const FModuleNote& Note = Pattern.GetNote(m_CurrentRow * nChannels + i, CachedNoteIndex);
-		bool bDrop = false;
-
-		if (Note.HasMask(FModuleNote::MASK_PRESENT) && Note.HasMask(FModuleNote::MASK_EFFECT))
-		{
-			if (Note.m_Effect == FModuleChannel_IT::CMD_JUMP_TO_ORDER)
-			{
-				const int iOrder = FindOrder(Note.m_EffectParam, false);
-				if (iOrder >= 0 && !m_pState->CanPlayOrder(iOrder))
-					bDrop = true;
-				else
-					bJump = true;
-			}
-			else if (Note.m_Effect == FModuleChannel_IT::CMD_BREAK_TO_ROW)
-				bBreak = true;
-		}
-
-		m_Hosts[i]->SetDropJump(bDrop);
-	}
-
-	// A Cxx without a Bxx goes to the next order. A jump past the end of the song is not dropped and ends the song
-	if (bBreak && !bJump)
-	{
-		const int iNextOrder = FindOrder(uint16(m_ProcessOrder + 1), false);
-		if (iNextOrder >= 0 && !m_pState->CanPlayOrder(iNextOrder))
-		{
-			CachedNoteIndex = 0;
-			for (int i = 0; i < nChannels; i++)
-			{
-				const FModuleNote& Note = Pattern.GetNote(m_CurrentRow * nChannels + i, CachedNoteIndex);
-				if (Note.HasMask(FModuleNote::MASK_PRESENT) && Note.HasMask(FModuleNote::MASK_EFFECT) && Note.m_Effect == FModuleChannel_IT::CMD_BREAK_TO_ROW)
-					m_Hosts[i]->SetDropJump(true);
-			}
 		}
 	}
 }

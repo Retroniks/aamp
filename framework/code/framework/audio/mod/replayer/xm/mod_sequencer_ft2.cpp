@@ -43,7 +43,7 @@ bool FModuleSequencer_FT2::ResetRow()
 			m_BreakPos = 0;
 	}
 
-	// A break on the same row wins over a repeat unless NEVER loop mode dropped it
+	// A break on the same row wins over a repeat unless the order could not be entered
 	if (m_PatternRepeatPos >= 0 && !bMoved)
 	{
 		m_pState->SetRow(m_PatternRepeatPos);
@@ -75,8 +75,8 @@ bool FModuleSequencer_FT2::SetNextOrder()
 // ----------------------------------------------------------------
 void FModuleSequencer_FT2::SetPatternJump(int iOrder)
 {
-	if (SetPatternJumpOrder(iOrder))
-		m_BreakPos = 0;
+	SetPatternJumpOrder(iOrder);
+	m_BreakPos = 0;
 }
 
 // ----------------------------------------------------------------

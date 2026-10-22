@@ -24,8 +24,8 @@ public:
 	// Creates a Scream Tracker 3 channel
 	virtual FModuleChannel* CreateChannel() override;
 
-	// Moves to the first order that plays a pattern
-	virtual bool SetFirstOrder() override;
+	// Moves to the first order from iOrder that plays a pattern
+	virtual bool SetStartOrder(int iOrder) override;
 	// Resets the pattern loop
 	virtual void ResetPattern() override;
 	// Drops a break on a row that repeats

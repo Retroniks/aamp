@@ -55,12 +55,12 @@ void FModuleSequencer::CollectVirtualChannels(const FArray<FModuleChannel*>& Cha
 }
 
 // ----------------------------------------------------------------
-// Function:	SetFirstOrder
+// Function:	SetStartOrder
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FModuleSequencer::SetFirstOrder()
+bool FModuleSequencer::SetStartOrder(int iOrder)
 {
-	return m_pState->SetOrder(0, 0);
+	return m_pState->SetOrder(iOrder, 0);
 }
 
 // ----------------------------------------------------------------
@@ -125,8 +125,8 @@ void FModuleSequencer::SetGlobalVolume(int GlobalVolume)
 // ----------------------------------------------------------------
 void FModuleSequencer::SetPatternJump(int iOrder)
 {
-	if (SetPatternJumpOrder(iOrder))
-		m_PatternBreakRow = 0;
+	SetPatternJumpOrder(iOrder);
+	m_PatternBreakRow = 0;
 }
 
 // ----------------------------------------------------------------
@@ -161,18 +161,13 @@ void FModuleSequencer::SetPatternDelay(int Delay)
 // Function:	SetPatternJumpOrder
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FModuleSequencer::SetPatternJumpOrder(int iOrder)
+void FModuleSequencer::SetPatternJumpOrder(int iOrder)
 {
 	if (iOrder >= m_pSong->GetNumOrders())
 		iOrder = 0; // TODO: Verify this
 
-	if (!m_pState->CanPlayOrder(iOrder))
-		return false;
-
 	m_bPatternBreak = true;
 	m_PatternBreakOrder = iOrder;
-
-	return true;
 }
 
 // ----------------------------------------------------------------

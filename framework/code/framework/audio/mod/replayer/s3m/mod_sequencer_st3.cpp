@@ -30,12 +30,12 @@ FModuleChannel* FModuleSequencer_ST3::CreateChannel()
 }
 
 // ----------------------------------------------------------------
-// Function:	SetFirstOrder
+// Function:	SetStartOrder
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FModuleSequencer_ST3::SetFirstOrder()
+bool FModuleSequencer_ST3::SetStartOrder(int iOrder)
 {
-	const int iOrder = FindOrder(0, false);
+	iOrder = FindOrder(iOrder, false);
 	return iOrder >= 0 && m_pState->SetOrder(iOrder, 0);
 }
 
@@ -88,13 +88,14 @@ bool FModuleSequencer_ST3::SetNextOrder()
 	if (iOrder >= 0)
 		return m_pState->SetOrder(iOrder, 0);
 
-	if (m_pState->GetLoopMode() != FModuleLoopMode::ALWAYS)
+	if (m_pState->GetLoopMode() != FModuleLoopMode::ALWAYS || m_pState->IsPlayingSingleSection())
 		return false;
 
 	// Restart
 	m_pState->ResetSong(m_pSong);
+	m_pState->ResetPlayedOrders();
 
-	return SetFirstOrder();
+	return SetStartOrder(0);
 }
 
 // ----------------------------------------------------------------

@@ -57,8 +57,20 @@ void FModuleState::ResetSong(const FModuleSong* pSong)
 	m_GlobalMixerChanges = 0;
 
 	m_bResetPattern = true;
+	m_bSectionEnded = false;
+	m_SectionLength = FDuration();
+	m_OrderLength = FDuration();
+}
 
+// ----------------------------------------------------------------
+// Function:	ResetPlayedOrders
+// Description:	N/A
+// ----------------------------------------------------------------
+void FModuleState::ResetPlayedOrders()
+{
 	m_PlayedOrders.ClearBits();
+	m_nOrderEntries = 0;
+	m_iSection = 0;
 }
 
 // ----------------------------------------------------------------
@@ -86,23 +98,6 @@ void FModuleState::StepTick()
 }
 
 // ----------------------------------------------------------------
-// Function:	GetNormalizedPosition
-// Description:	N/A
-// ----------------------------------------------------------------
-float32 FModuleState::GetNormalizedPosition() const
-{
-	const FModulePattern& Pattern = m_pSong->GetPattern(m_iPattern);
-	const int nOrders = m_pSong->GetNumOrders();
-	const int nRows = Pattern.GetNumRows();
-	const int Row = FMin(m_Row, nRows);
-
-	if (F_VERIFY(nOrders > 0) && F_VERIFY(nRows > 0))
-		return float32(m_iOrder * nRows + Row) / float32(nRows * nOrders);
-	else
-		return 0.0f;
-}
-
-// ----------------------------------------------------------------
 // Function:	SetOrder
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -112,9 +107,14 @@ bool FModuleState::SetOrder(int iOrder, int Row)
 		iOrder = m_pSong->GetRestartPosition();
 
 	if (!CanPlayOrder(iOrder))
+	{
+		m_bSectionEnded = true;
 		return false;
+	}
 
 	m_PlayedOrders.SetBit(iOrder, true);
+	m_nOrderEntries++;
+	m_OrderLength = FDuration();
 
 	const int iPattern = m_pSong->GetOrder(iOrder);
 	if (m_pSong->IsValidPattern(iPattern))
@@ -139,17 +139,29 @@ bool FModuleState::SetNextOrder(int Row)
 	const bool bLastOrder = m_iOrder == m_pSong->GetNumOrders() - 1;
 	if (bLastOrder)
 	{
-		if (m_LoopMode == FModuleLoopMode::ALWAYS)
+		if (m_LoopMode == FModuleLoopMode::ALWAYS && !m_bSingleSection)
 		{
 			// Restart
 			ResetSong(m_pSong);
+			ResetPlayedOrders();
 			return SetOrder(m_pSong->GetRestartPosition(), 0);
 		}
 		else
+		{
 			return false;
+		}
 	}
 
 	return SetOrder(m_iOrder + 1, Row);
+}
+
+// ----------------------------------------------------------------
+// Function:	CanPlayOrder
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FModuleState::CanPlayOrder(int iOrder) const
+{
+	return !IsLoopingDisabled() || !m_PlayedOrders.GetBit(iOrder);
 }
 
 // ----------------------------------------------------------------
@@ -230,6 +242,54 @@ void FModuleReplayer::FreeChannels()
 }
 
 // ----------------------------------------------------------------
+// Function:	Start
+// Description:	N/A
+// ----------------------------------------------------------------
+void FModuleReplayer::Start(int iStartOrder)
+{
+	FreeChannels();
+
+	m_State.ResetSong(m_pSong);
+	m_pSequencer = FModuleSequencer::Create(m_pSong, &m_State);
+	m_bEndOfSong = !m_pSequencer->SetStartOrder(iStartOrder);
+
+	AllocateChannels();
+}
+
+// ----------------------------------------------------------------
+// Function:	StartNextSection
+// Description:	Only the played orders are kept, so the section plays like a song of its own
+// ----------------------------------------------------------------
+bool FModuleReplayer::StartNextSection(FModuleFrame& rFrame)
+{
+	m_bEndOfSong = true;
+
+	if (m_State.GetLoopMode() != FModuleLoopMode::NEVER || m_State.IsPlayingSingleSection())
+		return false;
+
+	int iStartOrder = 0;
+	while (iStartOrder < m_pSong->GetNumOrders() && (m_State.m_PlayedOrders.GetBit(iStartOrder) || !m_pSong->IsValidPattern(m_pSong->GetOrder(iStartOrder))))
+		iStartOrder++;
+
+	if (iStartOrder >= m_pSong->GetNumOrders())
+		return false;
+
+	// New channels start stopped with the filter off, so cut the voices of the section
+	for (const FModuleVirtualChannel* pVirtualChannel : m_VirtualChannels)
+	{
+		if (pVirtualChannel->IsPlaying())
+			rFrame.m_Events.PushBack(FModuleEvent(FModuleEvent::STOP, uint8(pVirtualChannel->GetChannel()), uint16(pVirtualChannel->GetVirtualChannel()), 0, 0));
+		if (pVirtualChannel->GetFilterCutoff() >= 0)
+			rFrame.m_Events.PushBack(FModuleEvent(FModuleEvent::RESONANT_FILTER, uint8(pVirtualChannel->GetChannel()), uint16(pVirtualChannel->GetVirtualChannel()), -1, 0));
+	}
+
+	Start(iStartOrder);
+	m_State.m_iSection++;
+
+	return !m_bEndOfSong;
+}
+
+// ----------------------------------------------------------------
 // Function:	Load
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -238,18 +298,13 @@ bool FModuleReplayer::Load(const FModuleSong* pSong)
 	FreeChannels();
 
 	m_pSequencer.Reset();
+	m_State.m_bSingleSection = false;
 
 	if (pSong->IsLoaded())
 	{
-		m_State.ResetSong(pSong);
-		m_pSequencer = FModuleSequencer::Create(pSong, &m_State);
 		m_pSong = pSong;
-		m_bEndOfSong = false;
-
-		if (!m_pSequencer->SetFirstOrder())
-			m_bEndOfSong = true;
-
-		AllocateChannels();
+		m_State.ResetPlayedOrders();
+		Start(0);
 
 		return true;
 	}
@@ -266,13 +321,14 @@ bool FModuleReplayer::Load(const FModuleSong* pSong)
 // ----------------------------------------------------------------
 bool FModuleReplayer::RenderFrame(FModuleFrame& rFrame)
 {
-	// Speed 0 ends the song after the tick that set it
-	if (m_State.GetSpeed() == 0)
-		m_bEndOfSong = true;
-
 	if (!m_bEndOfSong)
 	{
 		rFrame.m_Events.Clear();
+
+		// Speed 0 ends the song or the section after the tick that set it
+		const bool bSectionTooLong = !m_SectionTimeLimit.IsZero() && m_State.IsLoopingDisabled() && m_State.m_SectionLength >= m_SectionTimeLimit;
+		if ((m_State.GetSpeed() == 0 || bSectionTooLong) && !StartNextSection(rFrame))
+			return false;
 
 		// Reset for every tick
 		m_State.ResetTick();
@@ -280,10 +336,15 @@ bool FModuleReplayer::RenderFrame(FModuleFrame& rFrame)
 		// Process
 		if (m_State.GetTick() == 0)
 		{
-			if (m_pSequencer->StepPatternDelay())
-				ProcessEffects();
-			else
+			// A jump on a repeated pattern delay row can end the section too
+			const bool bPatternDelay = m_pSequencer->StepPatternDelay();
+			const bool bPlaying = bPatternDelay ? !m_State.m_bSectionEnded : ProcessRow();
+
+			// The next section plays its first row in this frame
+			if (!bPlaying && StartNextSection(rFrame))
 				ProcessRow();
+			else if (bPatternDelay)
+				ProcessEffects();
 		}
 		else
 		{
@@ -302,10 +363,38 @@ bool FModuleReplayer::RenderFrame(FModuleFrame& rFrame)
 
 		// Step next tick
 		m_State.StepTick();
+		const FDuration TickLength = m_State.GetTickLength();
+		m_State.m_SectionLength += TickLength;
+		m_State.m_OrderLength += TickLength;
 
 		// Copy state
 		rFrame.m_State = m_State;
 	}
+
+	return !m_bEndOfSong;
+}
+
+// ----------------------------------------------------------------
+// Function:	StartSection
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FModuleReplayer::StartSection(const FModuleSections& Sections, int iSection, bool bSingleSection)
+{
+	if (m_pSong == nullptr || !F_VERIFY(Sections.IsValidIndex(iSection)))
+		return false;
+
+	m_State.ResetPlayedOrders();
+
+	for (int iPrevSection = 0; iPrevSection < iSection; iPrevSection++)
+	{
+		for (int i = 0; i < Sections.GetNumOrders(iPrevSection); i++)
+			m_State.m_PlayedOrders.SetBit(Sections.GetOrder(iPrevSection, i), true);
+	}
+
+	m_State.m_iSection = iSection;
+	m_State.m_bSingleSection = bSingleSection;
+
+	Start(Sections.GetStartOrder(iSection));
 
 	return !m_bEndOfSong;
 }
@@ -323,15 +412,18 @@ void FModuleReplayer::SetLoopMode(FModuleLoopMode LoopMode)
 // Function:	ProcessRow
 // Description:	N/A
 // ----------------------------------------------------------------
-void FModuleReplayer::ProcessRow()
+bool FModuleReplayer::ProcessRow()
 {
 	m_pSequencer->ResetRow();
+
+	if (m_State.m_bSectionEnded)
+		return false;
 
 	// End of pattern?
 	if (m_State.m_Row >= m_pSong->GetPattern(m_State.m_iPattern).GetNumRows())
 	{
-		if (!SetNextOrder())
-			return;
+		if (!m_pSequencer->SetNextOrder())
+			return false;
 	}
 
 	// Reset on new pattern
@@ -357,6 +449,8 @@ void FModuleReplayer::ProcessRow()
 
 	// Step row
 	m_State.StepRow();
+
+	return true;
 }
 
 // ----------------------------------------------------------------
@@ -367,22 +461,4 @@ void FModuleReplayer::ProcessEffects()
 {
 	for (FModuleChannel* pChannel : m_Channels)
 		pChannel->ProcessEffects(&m_State);
-}
-
-// ----------------------------------------------------------------
-// Function:	SetNextOrder
-// Description:	N/A
-// ----------------------------------------------------------------
-bool FModuleReplayer::SetNextOrder()
-{
-	if (!m_pSequencer->SetNextOrder())
-	{
-		m_bEndOfSong = true;
-		return false;
-	}
-
-	//for (FModuleChannel* pChannel : m_Channels)
-	//	pChannel->ResetPattern(&m_State);
-
-	return true;
 }

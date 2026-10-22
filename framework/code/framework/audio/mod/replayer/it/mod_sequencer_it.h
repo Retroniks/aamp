@@ -45,8 +45,8 @@ public:
 	// Collects the slave channels, one per host channel in sample mode and 256 in instrument mode
 	virtual void CollectVirtualChannels(const FArray<FModuleChannel*>& Channels, FArray<FModuleVirtualChannel*>& rVirtualChannels) override;
 
-	// Returns false if no order plays a pattern
-	virtual bool SetFirstOrder() override;
+	// Returns false if no order from iOrder plays a pattern
+	virtual bool SetStartOrder(int iOrder) override;
 	// Moves to the next row or order like the row tick of IT's UpdateData and reads the note memory of rows skipped by a jump
 	virtual bool ResetRow() override;
 	// Ends the song, which ResetRow found
@@ -106,8 +106,6 @@ private:
 	int FindOrder(int iOrder, bool bWrap = true) const;
 	// Reads the note memory from the rows before the current row of a new pattern or a row that a jump moved to
 	void SkipToRow();
-	// Flags the Bxx to an order that played and the Cxx to a next order that played, which NEVER loop mode drops
-	void DropJumps();
 	// Sends a byte to the driver, which only interprets the filter commands F0 F0 xx yy and FA, FC or FF to reset the filters, SendUARTOut in IT
 	void SendMIDIByte(const FModuleChannel_IT* pHost, FModuleVirtualChannel_IT* pSlave, uint8 Data);
 	// Turns the filters of all host channels off
