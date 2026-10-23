@@ -849,9 +849,8 @@ public:
 			if (m_PatternRepeatCount > 0)
 				m_pSequencer->SetPatternRepeatPos(m_PatternRepeatStart);
 
-			// End of repeat
-			if (--m_PatternRepeatCount == -1)
-				m_PatternRepeatStart = 0;
+			// The start stays set after the loop ends as in PT
+			--m_PatternRepeatCount;
 		}
 	}
 
