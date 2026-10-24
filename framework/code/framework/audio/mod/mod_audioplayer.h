@@ -23,16 +23,16 @@ class FModuleSong;
 // ----------------------------------------------------------------
 struct FModuleVisFrame
 {
-	bool m_bValid;
-	uint64 m_SampleClock;
+	bool m_bValid = false;
+	uint64 m_SampleClock = 0;
 	FModuleState m_State;
 
 	struct
 	{
-		int m_NoteAge;
-		bool m_bMuted;
-		bool m_bPlaying;
-		float32 m_aOutput[2];
+		int m_NoteAge = 0;
+		bool m_bMuted = false;
+		bool m_bPlaying = false;
+		float32 m_aOutput[2] = {};
 	} m_aChannels[F_MOD_MAX_CHANNELS];
 };
 
@@ -133,7 +133,7 @@ private:
 	FMutex m_Mutex;
 	FMutex m_MutexVisFrames;
 	float m_VolumeDB = 0.0f;
-	float m_SongVolumeDB = 0.0f;			// Output gain of the mix volume of the song, 0 dB for all but IT
+	float m_SongVolumeDB = 0.0f;			// Output gain of the mix volume of the song
 	float m_AdlibVolumeDB = 0.0f;			// Output gain of the AdLib channels of an S3M song
 	bool m_bVisualize = false;
 	bool m_bMono = false;

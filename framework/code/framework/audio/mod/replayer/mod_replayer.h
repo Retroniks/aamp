@@ -35,9 +35,6 @@ struct FModuleEvent
 		RESONANT_FILTER					// Resonant filter change. Parameter0 = Cutoff (0 - 32385) or -1 for off, Parameter1 = Resonance (0 - 127)
 	};
 
-	FModuleEvent(LType Type, uint8 iChannel, uint16 iVirtualChannel, int32 Parameter0, int32 Parameter1);
-	~FModuleEvent() = default;
-
 	LType m_Type;
 	uint8 m_iChannel;					// Pattern channel that owns the virtual channel
 	uint16 m_iVirtualChannel;			// Virtual channel the event applies to
@@ -56,9 +53,6 @@ class FModuleState
 	using LOrderBitArray = FBitArrayStatic<F_MOD_MAX_ORDERS>;
 
 public:
-	FModuleState();
-	~FModuleState() = default;
-
 	// Reset to the start of the song
 	void ResetSong(const FModuleSong*);
 	// Forget the played orders
@@ -134,33 +128,33 @@ public:
 	FDuration GetTickLength() const { return FDuration::FromMillisecondsI64(2500) / FMax(m_Tempo, 1); }
 
 private:
-	const FModuleSong* m_pSong;
+	const FModuleSong* m_pSong = nullptr;
 
-	int m_Tempo;						// BPM
-	int m_Speed;						// Ticks per row
-	int m_ExtraTicks;					// Ticks added to the current row (S6x in IT)
-	int m_Flags;						// State flags
+	int m_Tempo = 0;									// BPM
+	int m_Speed = 0;									// Ticks per row
+	int m_ExtraTicks = 0;								// Ticks added to the current row (S6x in IT)
+	int m_Flags = 0;									// State flags
 
-	int m_Tick;							// Tick counter from 0 to m_Speed + m_ExtraTicks - 1
-	int m_LastTick;						// Tick during last RenderFrame()
-	int m_Row;							// Next row to process, equals number of rows at pattern end
-	int m_LastRow;						// Last processed row in RenderFrame(), i.e. the row currently playing
-	int m_iOrder;						// Current order number
-	int m_iPattern;						// Current pattern number
-	int m_nOrderEntries;				// Number of times an order has been entered since the played orders were reset
-	int m_iSection;						// Index of the section in the sections of the song
-	FDuration m_SectionLength;			// Time played since the section started
-	FDuration m_OrderLength;			// Time played since the order was entered
+	int m_Tick = 0;										// Tick counter from 0 to m_Speed + m_ExtraTicks - 1
+	int m_LastTick = 0;									// Tick during last RenderFrame()
+	int m_Row = 0;										// Next row to process, equals number of rows at pattern end
+	int m_LastRow = 0;									// Last processed row in RenderFrame(), i.e. the row currently playing
+	int m_iOrder = 0;									// Current order number
+	int m_iPattern = 0;									// Current pattern number
+	int m_nOrderEntries = 0;							// Number of times an order has been entered since the played orders were reset
+	int m_iSection = 0;									// Index of the section in the sections of the song
+	FDuration m_SectionLength;							// Time played since the section started
+	FDuration m_OrderLength;							// Time played since the order was entered
 
-	int m_GlobalVolume;					// 0 - 64
-	int m_GlobalMixerChanges;			// Mixer changes affecting all channels
+	int m_GlobalVolume = 0;								// 0 - 64
+	int m_GlobalMixerChanges = 0;						// Mixer changes affecting all channels
 
-	bool m_bResetPattern;				// Reset pattern on next row
-	bool m_bSectionEnded;				// Section has ended
-	bool m_bSingleSection;				// Play only a single section
+	bool m_bResetPattern = false;						// Reset pattern on next row
+	bool m_bSectionEnded = false;						// Section has ended
+	bool m_bSingleSection = false;						// Play only a single section
 
-	FModuleLoopMode m_LoopMode;			// Loop mode
-	LOrderBitArray m_PlayedOrders;		// Used for detecting loops
+	FModuleLoopMode m_LoopMode = FModuleLoopMode::AUTO;	// Loop mode
+	LOrderBitArray m_PlayedOrders;						// Used for detecting loops
 };
 
 // ----------------------------------------------------------------
@@ -169,8 +163,8 @@ private:
 // ----------------------------------------------------------------
 struct FModuleFrame
 {
-	FArray<FModuleEvent> m_Events;		// Events emitted during frame
-	FModuleState m_State;				// State
+	FArray<FModuleEvent> m_Events;						// Events emitted during frame
+	FModuleState m_State;								// State
 };
 
 // ----------------------------------------------------------------
@@ -179,16 +173,14 @@ struct FModuleFrame
 // ----------------------------------------------------------------
 class FModuleReplayer
 {
-	friend class FModuleChannel;
-
 	// Pattern loop states of the order for finding a loop that repeats forever
 	struct LPlayedLoopStates
 	{
 		static constexpr int MAX_STATES = 65536;
 
-		FHashSet<uint64> m_States;		// Hashes of the pattern loop states the order has jumped back to
-		int m_nOrderEntries = -1;		// Order entry the states belong to
-		int m_Row = 0;					// Last row processed in the order
+		FHashSet<uint64> m_States;						// Hashes of the pattern loop states the order has jumped back to
+		int m_nOrderEntries = -1;						// Order entry the states belong to
+		int m_Row = 0;									// Last row processed in the order
 	};
 
 public:
@@ -237,13 +229,13 @@ private:
 	void ProcessEffects();
 
 private:
-	FModuleSong const* m_pSong;							// Current module
+	FModuleSong const* m_pSong = nullptr;				// Current module
 	FModuleState m_State;								// Current state
 	FUniquePtr<FModuleSequencer> m_pSequencer;			// Song flow of the emulated tracker
 	FArray<FModuleChannel*> m_Channels;					// All channels
 	FArray<FModuleVirtualChannel*> m_VirtualChannels;	// Mixed channels, owned by the channels or the sequencer
 	FDuration m_SectionTimeLimit;						// Section time limit, zero for none
 	LPlayedLoopStates m_PlayedLoopStates;				// Finds a pattern loop that repeats forever
-	int m_CachedNoteIndex;								// Used by FModulePattern::GetNote
-	bool m_bEndOfSong;									// True if end of song has been reached
+	int m_CachedNoteIndex = 0;							// Used by FModulePattern::GetNote
+	bool m_bEndOfSong = false;							// True if end of song has been reached
 };

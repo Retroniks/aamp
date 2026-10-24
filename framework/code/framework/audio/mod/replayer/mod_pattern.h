@@ -49,9 +49,6 @@ struct FModuleNote
 class FModulePattern
 {
 public:
-	FModulePattern();
-	~FModulePattern();
-
 	// Construct pattern from a number of notes
 	void Construct(const FArray<FModuleNote>& Notes, int nRows);
 	// Construct a pattern with no notes
@@ -65,5 +62,5 @@ public:
 
 private:
 	FArray<FModuleNote> m_Notes;
-	uint16 m_nRows;
+	uint16 m_nRows = 0;
 };

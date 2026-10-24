@@ -14,7 +14,7 @@
 FModuleSequencer_FT2::FModuleSequencer_FT2(const FModuleSong* pSong, FModuleState* pState)
 	: FModuleSequencer(pSong, pState)
 {
-	m_BreakPos = 0;
+	F_ASSERT(pSong->IsTracker(FModuleSong::TRACKER_FT2));
 }
 
 // ----------------------------------------------------------------

@@ -21,8 +21,9 @@
 #include <framework/base/container/array.h>
 #include <framework/base/cpu/numericlimits.h>
 #include <framework/base/io/stream.h>
-#include <framework/audio/mod/replayer/mod.h>
+#include <framework/audio/mod/replayer/mod_load.h>
 #include <framework/audio/mod/replayer/mod_util.h>
+#include "mod_song_it.h"
 
 // IT constants
 enum
@@ -802,14 +803,14 @@ static bool IT_LoadSample(FReader& rStream, FModuleSample& rSample, FString& rNa
 	rSample.m_SustainLoopEnd = int32(FMin(ITSample.m_SustainLoopEnd, uint32(IT_MAX_SAMPLE_LENGTH)));
 
 	if (ITSample.m_Flags & IT_SAMPLE_FLAG_LOOP)
-		rSample.m_LoopMode = ITSample.m_Flags & IT_SAMPLE_FLAG_PINGPONG_LOOP ? FModuleWaveform::LOOP_BIDIRECTIONAL : FModuleWaveform::LOOP_FORWARD;
+		rSample.m_LoopMode = ITSample.m_Flags & IT_SAMPLE_FLAG_PINGPONG_LOOP ? FModuleWaveform::LLoopMode::BIDIRECTIONAL : FModuleWaveform::LLoopMode::FORWARD;
 	else
-		rSample.m_LoopMode = FModuleWaveform::LOOP_NONE;
+		rSample.m_LoopMode = FModuleWaveform::LLoopMode::NONE;
 
 	if (ITSample.m_Flags & IT_SAMPLE_FLAG_SUSTAIN_LOOP)
-		rSample.m_SustainLoopMode = ITSample.m_Flags & IT_SAMPLE_FLAG_PINGPONG_SUSTAIN_LOOP ? FModuleWaveform::LOOP_BIDIRECTIONAL : FModuleWaveform::LOOP_FORWARD;
+		rSample.m_SustainLoopMode = ITSample.m_Flags & IT_SAMPLE_FLAG_PINGPONG_SUSTAIN_LOOP ? FModuleWaveform::LLoopMode::BIDIRECTIONAL : FModuleWaveform::LLoopMode::FORWARD;
 	else
-		rSample.m_SustainLoopMode = FModuleWaveform::LOOP_NONE;
+		rSample.m_SustainLoopMode = FModuleWaveform::LLoopMode::NONE;
 
 	// The vibrato speed of IT is the waveform rate and its rate is the depth sweep
 	rSample.m_Vibrato.m_Rate = ITSample.m_VibratoSpeed;
@@ -1050,20 +1051,20 @@ static void IT_GetEnvelope(const IT_Envelope& ITEnvelope, FModuleInstrument::LEn
 // Function:	IT_GetInstrument
 // Description:	N/A
 // ----------------------------------------------------------------
-static void IT_GetInstrument(const IT_Instrument& ITInstrument, FModuleInstrument& rInstrument)
+static void IT_GetInstrument(const IT_Instrument& ITInstrument, FModuleInstrument_IT& rInstrument)
 {
-	if (ITInstrument.m_NewNoteAction > FModuleInstrument::NNA_NOTE_FADE)
+	if (ITInstrument.m_NewNoteAction > FModuleInstrument_IT::NNA_NOTE_FADE)
 		FLog::Warning("IT: Invalid new note action %i, clamping", ITInstrument.m_NewNoteAction);
-	if (ITInstrument.m_DuplicateCheckType > FModuleInstrument::DCT_INSTRUMENT)
+	if (ITInstrument.m_DuplicateCheckType > FModuleInstrument_IT::DCT_INSTRUMENT)
 		FLog::Warning("IT: Invalid duplicate check type %i, checking the sample", ITInstrument.m_DuplicateCheckType);
-	if (ITInstrument.m_DuplicateCheckAction > FModuleInstrument::DCA_NOTE_FADE && ITInstrument.m_DuplicateCheckType != FModuleInstrument::DCT_OFF)
+	if (ITInstrument.m_DuplicateCheckAction > FModuleInstrument_IT::DCA_NOTE_FADE && ITInstrument.m_DuplicateCheckType != FModuleInstrument_IT::DCT_OFF)
 		FLog::Warning("IT: Invalid duplicate check action %i, clamping", ITInstrument.m_DuplicateCheckAction);
 
 	rInstrument.m_bValid = true;
-	rInstrument.m_NewNoteAction = FModuleInstrument::LNewNoteAction(FMin(ITInstrument.m_NewNoteAction, uint8(FModuleInstrument::NNA_NOTE_FADE)));
+	rInstrument.m_NewNoteAction = FModuleInstrument_IT::LNewNoteAction(FMin(ITInstrument.m_NewNoteAction, uint8(FModuleInstrument_IT::NNA_NOTE_FADE)));
 	// IT2 compares the sample for a duplicate check type above 3
-	rInstrument.m_DuplicateCheckType = ITInstrument.m_DuplicateCheckType > FModuleInstrument::DCT_INSTRUMENT ? FModuleInstrument::DCT_SAMPLE : FModuleInstrument::LDuplicateCheckType(ITInstrument.m_DuplicateCheckType);
-	rInstrument.m_DuplicateCheckAction = FModuleInstrument::LDuplicateCheckAction(FMin(ITInstrument.m_DuplicateCheckAction, uint8(FModuleInstrument::DCA_NOTE_FADE)));
+	rInstrument.m_DuplicateCheckType = ITInstrument.m_DuplicateCheckType > FModuleInstrument_IT::DCT_INSTRUMENT ? FModuleInstrument_IT::DCT_SAMPLE : FModuleInstrument_IT::LDuplicateCheckType(ITInstrument.m_DuplicateCheckType);
+	rInstrument.m_DuplicateCheckAction = FModuleInstrument_IT::LDuplicateCheckAction(FMin(ITInstrument.m_DuplicateCheckAction, uint8(FModuleInstrument_IT::DCA_NOTE_FADE)));
 	rInstrument.m_FadeOut = ITInstrument.m_FadeOut;
 	rInstrument.m_PitchPanSeparation = ITInstrument.m_PitchPanSeparation;
 	rInstrument.m_PitchPanCenter = ITInstrument.m_PitchPanCenter;
@@ -1596,7 +1597,7 @@ static FString IT_GetTrackerName(const IT_Header& Header, const IT_TrackerHints&
 // Function:	LoadIT
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FModuleSong::LoadIT(FReader& rStream, const FModulePreferences&, FModuleInfo* pModuleInfo)
+bool FModuleSongLoader::LoadIT(FUniquePtr<FModuleSong>& rResult, FReader& rStream, const FModulePreferences&, FModuleInfo* pModuleInfo)
 {
 	// Read header
 	IT_Header Header;
@@ -1651,11 +1652,13 @@ bool FModuleSong::LoadIT(FReader& rStream, const FModulePreferences&, FModuleInf
 	if (Header.m_nPatterns > IT_MAX_PATTERNS)
 		FLog::Warning("IT: %i patterns, only the first %i can play", Header.m_nPatterns, IT_MAX_PATTERNS);
 
+	FModuleSong_IT& rSong = Create<FModuleSong_IT>(rResult);
+
 	// Read pattern orders, 254 is skipped and 255 ends the song
 	const int nOrders = FMax(int(Header.m_nOrders) - 1, 0);
-	F_MOD_HANDLE_IO(rStream.Read(m_aOrders, nOrders) == nOrders);
-	FMemory::Fill(m_aOrders + nOrders, size_t(F_MOD_MAX_ORDERS - nOrders), 0xFF);
-	m_nOrders = uint16(nOrders);
+	F_MOD_HANDLE_IO(rStream.Read(rSong.m_aOrders, nOrders) == nOrders);
+	FMemory::Fill(rSong.m_aOrders + nOrders, size_t(F_MOD_MAX_ORDERS - nOrders), 0xFF);
+	rSong.m_nOrders = uint16(nOrders);
 
 	// Read pointers
 	FArray<uint32> InstrumentPointers;
@@ -1691,10 +1694,10 @@ bool FModuleSong::LoadIT(FReader& rStream, const FModulePreferences&, FModuleInf
 	// Read the MIDI configuration that the Zxx and SFx macros use
 	if (Header.m_Special & IT_SPECIAL_MIDI_CONFIGURATION)
 	{
-		m_MIDIConfiguration.SetNum(IT_MIDI_CONFIGURATION_SIZE);
-		FMemory::Zero(m_MIDIConfiguration.GetPtr(), size_t(IT_MIDI_CONFIGURATION_SIZE));
+		rSong.m_MIDIConfiguration.SetNum(IT_MIDI_CONFIGURATION_SIZE);
+		FMemory::Zero(rSong.m_MIDIConfiguration.GetPtr(), size_t(IT_MIDI_CONFIGURATION_SIZE));
 
-		if (rStream.Read(m_MIDIConfiguration.GetPtr(), IT_MIDI_CONFIGURATION_SIZE) != IT_MIDI_CONFIGURATION_SIZE)
+		if (rStream.Read(rSong.m_MIDIConfiguration.GetPtr(), IT_MIDI_CONFIGURATION_SIZE) != IT_MIDI_CONFIGURATION_SIZE)
 			FLog::Warning("IT: MIDI configuration is past the end of the file");
 	}
 
@@ -1717,7 +1720,7 @@ bool FModuleSong::LoadIT(FReader& rStream, const FModulePreferences&, FModuleInf
 	// Load instruments
 	if (bInstrumentMode)
 	{
-		AllocateInstruments(Header.m_nInstruments);
+		rSong.AllocateInstruments<FModuleInstrument_IT>(Header.m_nInstruments);
 
 		for (int i = 0; i < Header.m_nInstruments; i++)
 		{
@@ -1744,7 +1747,7 @@ bool FModuleSong::LoadIT(FReader& rStream, const FModulePreferences&, FModuleInf
 						return false;
 				}
 
-				IT_GetInstrument(ITInstrument, m_Instruments[i]);
+				IT_GetInstrument(ITInstrument, GetInstrument<FModuleInstrument_IT>(rSong, i));
 				Name = IT_GetString(ITInstrument.m_aName, sizeof(ITInstrument.m_aName));
 			}
 
@@ -1753,17 +1756,17 @@ bool FModuleSong::LoadIT(FReader& rStream, const FModulePreferences&, FModuleInf
 		}
 
 		for (int i = 0; i < Header.m_nSamples; i++)
-			m_Samples.PushBack(FUniquePtr<FModuleSample>(new FModuleSample));
+			rSong.m_Samples.PushBack(FUniquePtr<FModuleSample>(new FModuleSample));
 	}
 	else
 	{
 		// Every sample is an instrument in sample mode
-		AllocateInstruments(Header.m_nSamples);
+		rSong.AllocateInstruments<FModuleInstrument_IT>(Header.m_nSamples);
 
 		for (int i = 0; i < Header.m_nSamples; i++)
 		{
-			m_Instruments[i].AllocateSamples(m_Samples, 1);
-			m_Instruments[i].m_bValid = SamplePointers[i] != 0;
+			rSong.m_Instruments[i]->AllocateSamples(rSong.m_Samples, 1);
+			rSong.m_Instruments[i]->m_bValid = SamplePointers[i] != 0;
 		}
 	}
 
@@ -1778,7 +1781,7 @@ bool FModuleSong::LoadIT(FReader& rStream, const FModulePreferences&, FModuleInf
 		const uint32 Pointer = SamplePointers[i];
 
 		// IT2 clears every sample to a blank header with volume 64 before loading
-		m_Samples[i]->m_Volume = 64;
+		rSong.m_Samples[i]->m_Volume = 64;
 
 		if (Pointer != 0 && fint(Pointer) >= rStream.GetSize())
 		{
@@ -1788,7 +1791,7 @@ bool FModuleSong::LoadIT(FReader& rStream, const FModulePreferences&, FModuleInf
 		{
 			F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::BEGIN, Pointer));
 
-			if (!IT_LoadSample(rStream, *m_Samples[i], Name, bLeftOnlyStereo, nLeftOnlyStereo))
+			if (!IT_LoadSample(rStream, *rSong.m_Samples[i], Name, bLeftOnlyStereo, nLeftOnlyStereo))
 				return false;
 		}
 
@@ -1802,10 +1805,10 @@ bool FModuleSong::LoadIT(FReader& rStream, const FModulePreferences&, FModuleInf
 	// The keyboard of an instrument uses the sample numbers of the song
 	if (bInstrumentMode)
 	{
-		for (FModuleInstrument& rInstrument : m_Instruments)
+		for (FUniquePtr<FModuleInstrument>& rInstrument : rSong.m_Instruments)
 		{
-			if (rInstrument.m_bValid)
-				rInstrument.AssignSongSamples(m_Samples);
+			if (rInstrument->m_bValid)
+				rInstrument->AssignSongSamples(rSong.m_Samples);
 		}
 	}
 
@@ -1814,10 +1817,10 @@ bool FModuleSong::LoadIT(FReader& rStream, const FModulePreferences&, FModuleInf
 		// A pattern that is not in the file plays as 64 empty rows
 		const int nLoadedPatterns = FMin(int(Header.m_nPatterns), int(IT_MAX_PATTERNS));
 		int nPatterns = nLoadedPatterns;
-		for (int i = 0; i < m_nOrders; i++)
+		for (int i = 0; i < rSong.m_nOrders; i++)
 		{
-			if (m_aOrders[i] < IT_MAX_PATTERNS)
-				nPatterns = FMax(nPatterns, m_aOrders[i] + 1);
+			if (rSong.m_aOrders[i] < IT_MAX_PATTERNS)
+				nPatterns = FMax(nPatterns, rSong.m_aOrders[i] + 1);
 		}
 
 		FArray<FArray<FModuleNote>> PatternNotes;
@@ -1856,32 +1859,31 @@ bool FModuleSong::LoadIT(FReader& rStream, const FModulePreferences&, FModuleInf
 			FLog::Warning("IT: Pattern data is truncated (%i patterns)", Warnings.m_nTruncatedPatterns);
 
 		// Index the notes by the number of channels
-		AllocatePatterns(nPatterns);
+		rSong.AllocatePatterns(nPatterns);
 
 		for (int i = 0; i < nPatterns; i++)
 		{
 			for (FModuleNote& rNote : PatternNotes[i])
 				rNote.m_Index = uint16(rNote.m_Index / F_MOD_MAX_CHANNELS * nChannels + rNote.m_Index % F_MOD_MAX_CHANNELS);
 
-			m_Patterns[i].Construct(PatternNotes[i], PatternRows[i]);
+			rSong.m_Patterns[i].Construct(PatternNotes[i], PatternRows[i]);
 		}
 
-		m_nChannels = uint8(nChannels);
+		rSong.m_nChannels = uint8(nChannels);
 	}
 
 	// Initialize
-	m_bLoaded = true;
-	m_Tracker = FModuleSong::TRACKER_IT;
-	m_FormatFlags = Header.m_Flags;
-	m_InitialTempo = FMax(Header.m_InitialTempo, uint8(IT_MIN_TEMPO));
-	m_InitialSpeed = FMax(Header.m_InitialSpeed, uint8(1));
-	m_InitialGlobalVolume = Header.m_GlobalVolume;
-	m_MixVolume = Header.m_MixVolume;
-	m_PanningSeparation = Header.m_PanningSeparation;
-	m_iRestartPosition = 0;
+	rSong.m_bLoaded = true;
+	rSong.m_Flags = Header.m_Flags;
+	rSong.m_InitialTempo = FMax(Header.m_InitialTempo, uint8(IT_MIN_TEMPO));
+	rSong.m_InitialSpeed = FMax(Header.m_InitialSpeed, uint8(1));
+	rSong.m_InitialGlobalVolume = Header.m_GlobalVolume;
+	rSong.m_MixVolume = Header.m_MixVolume;
+	rSong.m_PanningSeparation = Header.m_PanningSeparation;
+	rSong.m_iRestartPosition = 0;
 
-	FMemory::Copy(m_aInitialPanning, Header.m_aChannelPanning, sizeof(m_aInitialPanning));
-	FMemory::Copy(m_aInitialChannelVolume, Header.m_aChannelVolume, sizeof(m_aInitialChannelVolume));
+	FMemory::Copy(rSong.m_aInitialPanning, Header.m_aChannelPanning, sizeof(rSong.m_aInitialPanning));
+	FMemory::Copy(rSong.m_aInitialChannelVolume, Header.m_aChannelVolume, sizeof(rSong.m_aInitialChannelVolume));
 
 	// Module info
 	if (pModuleInfo != nullptr)

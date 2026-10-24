@@ -7,8 +7,10 @@
 #include <framework/base/container/flatmap.h>
 #include <framework/base/io/stream.h>
 #include <framework/audio/mod/replayer/xm/mod_channel_ft2.h>
+#include <framework/audio/mod/replayer/xm/mod_song_ft2.h>
 #include <framework/audio/mod/replayer/mod/mod_channel_pt.h>
-#include <framework/audio/mod/replayer/mod.h>
+#include <framework/audio/mod/replayer/mod/mod_song_pt.h>
+#include <framework/audio/mod/replayer/mod_load.h>
 
 // Tracker that made the module
 enum class MOD_Tracker
@@ -501,9 +503,9 @@ static bool MOD_LoadSample(FReader& rStream, FModuleInstrument& rInstrument, FAr
 		rSample.m_LoopEnd = rSample.m_nSamples;
 
 	if (MODSample.m_LoopLength > 2)
-		rSample.m_LoopMode = FModuleWaveform::LOOP_FORWARD;
+		rSample.m_LoopMode = FModuleWaveform::LLoopMode::FORWARD;
 	else
-		rSample.m_LoopMode = FModuleWaveform::LOOP_NONE;
+		rSample.m_LoopMode = FModuleWaveform::LLoopMode::NONE;
 
 	return true;
 }
@@ -829,7 +831,7 @@ static bool MOD_LoadTrackPatterns(FReader& rStream, FArray<FModulePattern>& rPat
 // Function:	MOD_LoadSampleData
 // Description:	N/A
 // ----------------------------------------------------------------
-static bool MOD_LoadSampleData(FReader& rStream, FArray<FModuleInstrument>& rInstruments, int PlaybackMode, const MOD_Tracker Tracker)
+static bool MOD_LoadSampleData(FReader& rStream, FArray<FUniquePtr<FModuleInstrument>>& rInstruments, int PlaybackMode, const MOD_Tracker Tracker)
 {
 	// Soundtracker plays only the loop of a looped sample
 	const bool bSoundTracker = Tracker == MOD_Tracker::ULTIMATE_SOUNDTRACKER || Tracker == MOD_Tracker::SOUNDTRACKER;
@@ -839,7 +841,7 @@ static bool MOD_LoadSampleData(FReader& rStream, FArray<FModuleInstrument>& rIns
 
 	for (int i = 0; i < rInstruments.GetNum(); i++)
 	{
-		FModuleSample& rSample = rInstruments[i].GetSample(0);
+		FModuleSample& rSample = rInstruments[i]->GetSample(0);
 
 		if (!rSample.m_bValid)
 			continue;
@@ -861,7 +863,7 @@ static bool MOD_LoadSampleData(FReader& rStream, FArray<FModuleInstrument>& rIns
 			bTruncated = true;
 
 		// Allocate waveform
-		if (bSoundTracker && rSample.m_LoopMode != FModuleWaveform::LOOP_NONE && rSample.m_LoopStart < rSample.m_LoopEnd)
+		if (bSoundTracker && rSample.m_LoopMode != FModuleWaveform::LLoopMode::NONE && rSample.m_LoopStart < rSample.m_LoopEnd)
 		{
 			// Soundtracker starts a looped sample at the loop start and plays only the loop
 			rSample.m_nSamples = rSample.m_LoopEnd - rSample.m_LoopStart;
@@ -885,7 +887,7 @@ static bool MOD_LoadSampleData(FReader& rStream, FArray<FModuleInstrument>& rIns
 // Function:	LoadMOD
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FModuleSong::LoadMOD(FReader& rStream, const FModulePreferences& Preferences, FModuleInfo* pModuleInfo)
+bool FModuleSongLoader::LoadMOD(FUniquePtr<FModuleSong>& rResult, FReader& rStream, const FModulePreferences& Preferences, FModuleInfo* pModuleInfo)
 {
 	int nSamples;
 	int nChannels;
@@ -928,7 +930,30 @@ bool FModuleSong::LoadMOD(FReader& rStream, const FModulePreferences& Preference
 		Tracker = MOD_Tracker::FASTTRACKER;
 
 	const bool bDxxVolumeSlide = Tracker == MOD_Tracker::SOUNDTRACKER && MOD_IsDxxVolumeSlide(rStream, nPatterns);
-	const FModuleSong::LTracker TrackerEmulation = Tracker == MOD_Tracker::FASTTRACKER || Tracker == MOD_Tracker::TAKETRACKER ? TRACKER_FT2 : TRACKER_PT;
+	const FModuleSong::LTracker TrackerEmulation = Tracker == MOD_Tracker::FASTTRACKER || Tracker == MOD_Tracker::TAKETRACKER ? FModuleSong::TRACKER_FT2 : FModuleSong::TRACKER_PT;
+
+	// Create the song of the replayer that plays the module
+	if (TrackerEmulation == FModuleSong::TRACKER_FT2)
+	{
+		FModuleSong_FT2& rSongFT2 = Create<FModuleSong_FT2>(rResult);
+		rSongFT2.m_Flags = FModuleChannel_FT2::FLAG_NO_PANNING_RESET;
+	}
+	else
+	{
+		FModuleSong_PT& rSongPT = Create<FModuleSong_PT>(rResult);
+
+		// Ultimate SoundTracker slides the period without limits
+		if (Tracker != MOD_Tracker::ULTIMATE_SOUNDTRACKER)
+			rSongPT.m_Flags |= FModuleChannel_PT::FLAG_PORTA_LIMITS;
+
+		rSongPT.m_Flags |= FModuleChannel_PT::FLAG_PAULA_LIMITS;
+		rSongPT.m_Flags |= FModuleChannel_PT::FLAG_PT_SAMPLE_OFFSET;
+
+		if (Preferences.m_bNTSC)
+			rSongPT.m_Flags |= FModuleChannel_PT::FLAG_NTSC_FREQUENCY;
+	}
+
+	FModuleSong& rSong = *rResult;
 
 	// Read song name, which is 22 characters in ChipTracker
 	char aSongName[22];
@@ -938,14 +963,18 @@ bool FModuleSong::LoadMOD(FReader& rStream, const FModulePreferences& Preference
 
 	// Load samples
 	{
-		AllocateInstruments(nSamples);
+		// The FT2 replayer plays FT2 instruments, whose auto vibrato MOD has none of
+		if (TrackerEmulation == FModuleSong::TRACKER_FT2)
+			rSong.AllocateInstruments<FModuleInstrument_FT2>(nSamples);
+		else
+			rSong.AllocateInstruments<FModuleInstrument>(nSamples);
 
-		for (int i = 0; i < m_Instruments.GetNum(); i++)
+		for (int i = 0; i < rSong.m_Instruments.GetNum(); i++)
 		{
-			if (!MOD_LoadSample(rStream, m_Instruments[i], m_Samples, Tracker, pModuleInfo))
+			if (!MOD_LoadSample(rStream, *rSong.m_Instruments[i], rSong.m_Samples, Tracker, pModuleInfo))
 				return false;
 
-			m_Instruments[i].m_bValid = m_Instruments[i].GetSample(0).m_bValid;
+			rSong.m_Instruments[i]->m_bValid = rSong.m_Instruments[i]->GetSample(0).m_bValid;
 		}
 	}
 
@@ -959,16 +988,16 @@ bool FModuleSong::LoadMOD(FReader& rStream, const FModulePreferences& Preference
 	F_MOD_HANDLE_IO(rStream.ReadBE<uint8>(nOrders));
 	F_MOD_HANDLE_IO(rStream.ReadBE<uint8>(RestartOrTempo));
 
-	m_nOrders = nOrders;
-	m_iRestartPosition = 0;
+	rSong.m_nOrders = nOrders;
+	rSong.m_iRestartPosition = 0;
 
 	// NoiseTracker continues from the restart position when the song ends
 	if ((Tracker == MOD_Tracker::NOISETRACKER || Tracker == MOD_Tracker::HIS_MASTERS_NOISETRACKER || Tracker == MOD_Tracker::CHIPTRACKER) && RestartOrTempo < nOrders)
-		m_iRestartPosition = RestartOrTempo;
+		rSong.m_iRestartPosition = RestartOrTempo;
 
-	if (m_nOrders > F_MOD_MAX_ORDERS)
+	if (rSong.m_nOrders > F_MOD_MAX_ORDERS)
 	{
-		FLog::Error("MOD: %i orders, max is %i", m_nOrders, F_MOD_MAX_ORDERS);
+		FLog::Error("MOD: %i orders, max is %i", rSong.m_nOrders, F_MOD_MAX_ORDERS);
 		return false;
 	}
 
@@ -1001,7 +1030,7 @@ bool FModuleSong::LoadMOD(FReader& rStream, const FModulePreferences& Preference
 		int nTracks = Tracker == MOD_Tracker::CHIPTRACKER ? 0 : RestartOrTempo;
 		for (int i = 0; i < nOrders; i++)
 		{
-			m_aOrders[i] = uint8(i);
+			rSong.m_aOrders[i] = uint8(i);
 
 			for (int iChannel = 0; iChannel < 4; iChannel++)
 			{
@@ -1021,9 +1050,9 @@ bool FModuleSong::LoadMOD(FReader& rStream, const FModulePreferences& Preference
 		// The tracks follow the track lists and the signature
 		const int TrackStart = Tracker == MOD_Tracker::CHIPTRACKER ? 1984 : 1468;
 
-		AllocatePatterns(nOrders);
+		rSong.AllocatePatterns(nOrders);
 
-		if (!MOD_LoadTrackPatterns(rStream, m_Patterns, aaaTracks, TrackStart, Tracker))
+		if (!MOD_LoadTrackPatterns(rStream, rSong.m_Patterns, aaaTracks, TrackStart, Tracker))
 			return false;
 
 		// The sample data follows the tracks
@@ -1032,16 +1061,16 @@ bool FModuleSong::LoadMOD(FReader& rStream, const FModulePreferences& Preference
 	else
 	{
 		// Read pattern orders
-		F_MOD_HANDLE_IO(rStream.ReadArrayNE(m_aOrders, 128));
+		F_MOD_HANDLE_IO(rStream.ReadArrayNE(rSong.m_aOrders, 128));
 
 		// An 8 channel Startrekker order counts 4 channel patterns and an 8 channel pattern is two of them
 		if (Tracker == MOD_Tracker::STARTREKKER && nChannels == 8)
 		{
 			for (int i = 0; i < 128; i++)
-				m_aOrders[i] /= 2;
+				rSong.m_aOrders[i] /= 2;
 		}
 
-		AllocatePatterns(nPatterns);
+		rSong.AllocatePatterns(nPatterns);
 
 		// Old mod format doesn't have signature bytes
 		if (nSamples != 15)
@@ -1060,12 +1089,12 @@ bool FModuleSong::LoadMOD(FReader& rStream, const FModulePreferences& Preference
 		}
 
 		// Load patterns
-		if (!MOD_LoadPatterns(rStream, m_Patterns, nChannels, TrackerEmulation, Tracker, bDxxVolumeSlide))
+		if (!MOD_LoadPatterns(rStream, rSong.m_Patterns, nChannels, TrackerEmulation, Tracker, bDxxVolumeSlide))
 			return false;
 	}
 
 	// Load sample data
-	if (!MOD_LoadSampleData(rStream, m_Instruments, TrackerEmulation, Tracker))
+	if (!MOD_LoadSampleData(rStream, rSong.m_Instruments, TrackerEmulation, Tracker))
 		return false;
 
 	// Set initial panning
@@ -1074,41 +1103,22 @@ bool FModuleSong::LoadMOD(FReader& rStream, const FModulePreferences& Preference
 		int Panning = 128 - Preferences.m_StereoSeparation * 128 / 100;
 		if ((i & 3) == 1 || (i & 3) == 2)
 			Panning = 256 - Panning;
-		m_aInitialPanning[i] = uint8(FClamp(Panning, 0, 255));
+		rSong.m_aInitialPanning[i] = uint8(FClamp(Panning, 0, 255));
 	}
 
 	// Initialize
-	m_bLoaded = true;
-	m_Tracker = TrackerEmulation;
-	m_nChannels = uint8(nChannels);
-	m_FormatFlags = 0;
-	m_InitialTempo = 125;
-	m_InitialSpeed = 6;
-	m_InitialGlobalVolume = 64;
+	rSong.m_bLoaded = true;
+	rSong.m_nChannels = uint8(nChannels);
+	rSong.m_InitialTempo = 125;
+	rSong.m_InitialSpeed = 6;
+	rSong.m_InitialGlobalVolume = 64;
 
 	// Ultimate SoundTracker V27 sets the CIA timer to (240 - tempo) * 122 while 0 and 0x78 keep the VBlank rate of earlier versions
 	if (Tracker == MOD_Tracker::ULTIMATE_SOUNDTRACKER && RestartOrTempo != 0 && RestartOrTempo != 0x78)
 	{
 		const int Timer = uint8(240 - RestartOrTempo) * 122;
 		if (Timer != 0)
-			m_InitialTempo = uint16(709379 * 125 / 50 / Timer);
-	}
-
-	if (TrackerEmulation == TRACKER_FT2)
-	{
-		m_FormatFlags |= FModuleChannel_FT2::FLAG_NO_PANNING_RESET;
-	}
-	else
-	{
-		// Ultimate SoundTracker slides the period without limits
-		if (Tracker != MOD_Tracker::ULTIMATE_SOUNDTRACKER)
-			m_FormatFlags |= FModuleChannel_PT::FLAG_PORTA_LIMITS;
-
-		m_FormatFlags |= FModuleChannel_PT::FLAG_PAULA_LIMITS;
-		m_FormatFlags |= FModuleChannel_PT::FLAG_PT_SAMPLE_OFFSET;
-
-		if (Preferences.m_bNTSC)
-			m_FormatFlags |= FModuleChannel_PT::FLAG_NTSC_FREQUENCY;
+			rSong.m_InitialTempo = uint16(709379 * 125 / 50 / Timer);
 	}
 
 	// Module info

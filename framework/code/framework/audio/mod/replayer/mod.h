@@ -33,42 +33,38 @@ struct FModuleInfo
 // ----------------------------------------------------------------
 struct FModulePreferences
 {
-	// MOD only: Use NTSC clock rate as opposed to PAL
-	bool m_bNTSC = false;
-	// MOD only: 0 - 100
-	int m_StereoSeparation = 50;
-	// S3M only: Play a module saved by Impulse Tracker with the IT replayer
-	bool m_bConvertS3MToIT = false;
+	bool m_bNTSC = false;				// MOD only: Use NTSC clock rate as opposed to PAL
+	int m_StereoSeparation = 50;		// MOD only: 0 - 100
+	bool m_bConvertS3MToIT = false;		// S3M only: Play a module saved by Impulse Tracker with the IT replayer
 };
 
 // ----------------------------------------------------------------
 // Class:		FModuleSong
-// Description:	Mod container object
+// Description:	Mod container object, the base of the song of each tracker that its replayer casts to
 // ----------------------------------------------------------------
 class FModuleSong : public FClass
 {
 	F_CLASS_DECLARE(FModuleSong, FClass);
 
+	friend class FModuleSongLoader;
+
 public:
 	enum LTracker
 	{
-		TRACKER_PT,		// ProTracker
-		TRACKER_ST3,	// ScreamTracker 3
-		TRACKER_FT2,	// FastTracker 2
-		TRACKER_IT		// Impulse Tracker
+		TRACKER_PT,						// ProTracker
+		TRACKER_ST3,					// ScreamTracker 3
+		TRACKER_FT2,					// FastTracker 2
+		TRACKER_IT						// Impulse Tracker
 	};
 
-	FModuleSong();
-	~FModuleSong();
+	virtual ~FModuleSong() = default;
 
-	// Loads any supported module
-	bool Load(FReader&, const FModulePreferences&, FModuleInfo * = nullptr);
+	// Loads any supported module into the song of the tracker it plays with, nullptr on failure
+	static FUniquePtr<FModuleSong> Load(FReader&, const FModulePreferences&, FModuleInfo * = nullptr);
 	// Returns true if loaded
 	bool IsLoaded() const { return m_bLoaded; }
 	// Returns true if this song is emulating the specified tracker
 	bool IsTracker(LTracker Tracker) const { return m_Tracker == Tracker; }
-	// Returns true if this song have the specified format specific flag
-	bool HasFormatFlag(int f) const { return (m_FormatFlags & f) != 0; }
 	// Returns the tracker emulation of this song
 	LTracker GetTracker() const { return m_Tracker; }
 	// Returns the initial tempo (BPM)
@@ -79,18 +75,16 @@ public:
 	int GetInitialGlobalVolume() const { return m_InitialGlobalVolume; }
 	// Returns the initial panning for a channel
 	int GetInitialPanning(int i) const { return m_aInitialPanning[i]; }
-	// Returns the initial volume for a channel
-	int GetInitialChannelVolume(int i) const { return m_aInitialChannelVolume[i]; }
-	// Returns the OPL2 channel (0 - 8) of an S3M AdLib channel or -1 for a sample channel
+	// Returns the OPL2 channel (0 - 8) that a channel plays on or -1 for a sample channel
 	int GetAdlibChannel(int i) const { return m_aAdlibChannel[i]; }
-	// Returns the gain of the AdLib channels of an S3M song against the sample channels
+	// Returns the gain of the OPL2 channels against the sample channels
 	float32 GetAdlibGain() const { return m_AdlibGain; }
-	// Returns the mix volume
+	// Returns the OPL2 parameters of an instrument or nullptr for a sample instrument
+	const FModuleAdlibInstrument* GetAdlibInstrument(int i) const { return m_Instruments[i]->m_bAdlib ? &m_Instruments[i]->m_Adlib : nullptr; }
+	// Returns the output gain of the song (0 - 128)
 	int GetMixVolume() const { return m_MixVolume; }
 	// Returns the panning separation
 	int GetPanningSeparation() const { return m_PanningSeparation; }
-	// Returns the MIDI configuration of an IT song, empty if the song has none
-	const FArray<char>& GetMIDIConfiguration() const { return m_MIDIConfiguration; }
 	// Returns the restart position if playback is looping
 	int GetRestartPosition() const { return m_iRestartPosition; }
 	// Returns the number of channels
@@ -108,7 +102,7 @@ public:
 	// Returns a pattern by index
 	const FModulePattern& GetPattern(int i) const { return m_Patterns[i]; }
 	// Returns a instrument by index
-	const FModuleInstrument& GetInstrument(int i) const { return m_Instruments[i]; }
+	const FModuleInstrument& GetInstrument(int i) const { return *m_Instruments[i]; }
 	// Returns a sample by index
 	const FModuleSample& GetSample(int i) const { return *m_Samples[i]; }
 
@@ -121,71 +115,48 @@ public:
 	// Returns true if the specified instrument and sample index is valid
 	bool IsValidInstrumentSample(int iInstrument, int iSample) const;
 
+protected:
+	explicit FModuleSong(LTracker Tracker);
+
 private:
-	// Clear memory
-	void Clear();
 	// Prepare song after properly loaded
 	void Prepare();
 
 	// Allocate n patterns
 	void AllocatePatterns(int n);
-	// Allocate n instruments
-	void AllocateInstruments(int n);
-
-	// Load .mod module
-	bool LoadMOD(FReader&, const FModulePreferences&, FModuleInfo * = nullptr);
-	// Load .mtm module
-	bool LoadMTM(FReader&, const FModulePreferences&, FModuleInfo * = nullptr);
-	// Load .s3m module
-	bool LoadS3M(FReader&, const FModulePreferences&, FModuleInfo * = nullptr);
-	// Load .xm module
-	bool LoadXM(FReader&, const FModulePreferences&, FModuleInfo * = nullptr);
-	// Load .it module
-	bool LoadIT(FReader&, const FModulePreferences&, FModuleInfo * = nullptr);
-
-	// Convert a loaded .s3m module to how Impulse Tracker loads it
-	void ConvertS3MToIT(const struct S3M_ConvertITParams&);
+	// Allocate n instruments, T is the instrument class of the tracker
+	template <typename T> void AllocateInstruments(int n);
 
 private:
-	// Pattern list
-	FArray<FModulePattern> m_Patterns;
-	// Instrument list
-	FArray<FModuleInstrument> m_Instruments;
-	// Sample list that the instruments point into
-	FArray<FUniquePtr<FModuleSample>> m_Samples;
-	// IT only: The 9 MIDI commands, 16 SFx macros and 128 Zxx macros of 32 characters
-	FArray<char> m_MIDIConfiguration;
+	FArray<FModulePattern> m_Patterns;						// Pattern list
+	FArray<FUniquePtr<FModuleInstrument>> m_Instruments;	// Instrument list
+	FArray<FUniquePtr<FModuleSample>> m_Samples;			// Sample list that the instruments point into
 
-	// Tracker emulation
-	LTracker m_Tracker;
-	// S3M only: gain of the AdLib channels against the sample channels
-	float32 m_AdlibGain;
-	// Number of pattern orders (song length)
-	uint16 m_nOrders;
-	// Format specific flags
-	uint16 m_FormatFlags;
-	// Restart position when looping
-	uint16 m_iRestartPosition;
-	// Initial tempo (BPM)
-	uint16 m_InitialTempo;
-	// Initial speed
-	uint8 m_InitialSpeed;
-	// 0 - 64 (0 - 128 in IT)
-	uint8 m_InitialGlobalVolume;
-	// IT only: 0 - 128
-	uint8 m_MixVolume;
-	// 0 - 128
-	uint8 m_PanningSeparation;
-	// Panning for all channels, 0 - 255 (0 - 64, 100 for surround and bit 7 set when muted in IT)
-	uint8 m_aInitialPanning[F_MOD_MAX_CHANNELS];
-	// IT only: Volume for all channels, 0 - 64
-	uint8 m_aInitialChannelVolume[F_MOD_MAX_CHANNELS];
-	// S3M only: OPL2 channel for all channels, -1 for a sample channel
-	sint8 m_aAdlibChannel[F_MOD_MAX_CHANNELS];
-	// Pattern orders
-	uint8 m_aOrders[F_MOD_MAX_ORDERS];
-	// Number of channels
-	uint8 m_nChannels;
-	// If loaded
-	bool m_bLoaded;
+	LTracker m_Tracker;										// Tracker emulation
+	float32 m_AdlibGain = 1.0f;								// Gain of the OPL2 channels against the sample channels
+	uint16 m_nOrders = 0;									// Number of pattern orders (song length)
+	uint16 m_iRestartPosition = 0;							// Restart position when looping
+	uint16 m_InitialTempo = 0;								// Initial tempo (BPM)
+	uint8 m_InitialSpeed = 0;								// Initial speed
+	uint8 m_InitialGlobalVolume = 0;						// 0 - 64 (0 - 128 in IT)
+	uint8 m_PanningSeparation = 128;						// 0 - 128
+	uint8 m_MixVolume = 128;								// Output gain of the song, 0 - 128
+	uint8 m_aInitialPanning[F_MOD_MAX_CHANNELS] = {};		// Panning for all channels, 0 - 255 (0 - 64, 100 for surround and bit 7 set when muted in IT)
+	sint8 m_aAdlibChannel[F_MOD_MAX_CHANNELS];				// OPL2 channel for all channels, -1 for a sample channel
+	uint8 m_aOrders[F_MOD_MAX_ORDERS] = {};					// Pattern orders
+	uint8 m_nChannels = 0;									// Number of channels
+	bool m_bLoaded = false;									// If loaded
 };
+
+// ----------------------------------------------------------------
+// Function:	AllocateInstruments
+// Description:	N/A
+// ----------------------------------------------------------------
+template <typename T>
+void FModuleSong::AllocateInstruments(int n)
+{
+	m_Instruments.SetNum(n);
+
+	for (FUniquePtr<FModuleInstrument>& rInstrument : m_Instruments)
+		rInstrument.Reset(new T);
+}

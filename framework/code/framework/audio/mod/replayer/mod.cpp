@@ -8,32 +8,87 @@
 #include <framework/base/hash/hash.h>
 #include <framework/base/io/stream.h>
 #include "mod.h"
+#include "mod_load.h"
+
+// Loader of each file format
+struct LModuleFormat
+{
+	uint32 m_FormatHash;
+	bool (*m_pfnLoad)(FUniquePtr<FModuleSong>&, FReader&, const FModulePreferences&, FModuleInfo*);
+};
+
+static constexpr LModuleFormat MODULE_FORMATS[] =
+{
+	{ FHash32("mod"), FModuleSongLoader::LoadMOD },
+	{ FHash32("mtm"), FModuleSongLoader::LoadMTM },
+	{ FHash32("s3m"), FModuleSongLoader::LoadS3M },
+	{ FHash32("it"), FModuleSongLoader::LoadIT },
+	{ FHash32("xm"), FModuleSongLoader::LoadXM },
+};
+
+// ----------------------------------------------------------------
+// Function:	PrepareSample
+// Description:	N/A
+// ----------------------------------------------------------------
+static void PrepareSample(FModuleSample& rSample)
+{
+	if (!rSample.m_bValid || rSample.m_nSamples == 0)
+	{
+		rSample.m_Waveform.Destroy();
+		rSample.m_bValid = false;
+		return;
+	}
+
+	// Sanity checks
+	if (rSample.m_LoopMode != FModuleWaveform::LLoopMode::NONE)
+	{
+		if (rSample.m_LoopEnd > rSample.m_nSamples)
+		{
+			FLog::Warning("Loop end out of range, clamping");
+			rSample.m_LoopEnd = rSample.m_nSamples;
+		}
+
+		if (rSample.m_LoopEnd <= rSample.m_LoopStart)
+		{
+			FLog::Warning("Invalid loop points, disable looping");
+			rSample.m_LoopMode = FModuleWaveform::LLoopMode::NONE;
+		}
+	}
+
+	if (rSample.m_SustainLoopMode != FModuleWaveform::LLoopMode::NONE)
+	{
+		if (rSample.m_SustainLoopEnd > rSample.m_nSamples)
+		{
+			FLog::Warning("Sustain loop end out of range, clamping");
+			rSample.m_SustainLoopEnd = rSample.m_nSamples;
+		}
+
+		if (rSample.m_SustainLoopEnd <= rSample.m_SustainLoopStart)
+		{
+			FLog::Warning("Invalid sustain loop points, disable sustain looping");
+			rSample.m_SustainLoopMode = FModuleWaveform::LLoopMode::NONE;
+		}
+	}
+
+	rSample.m_Waveform.Create(rSample.m_LoopMode, rSample.m_LoopStart, rSample.m_LoopEnd, rSample.m_SustainLoopMode, rSample.m_SustainLoopStart, rSample.m_SustainLoopEnd);
+}
 
 // ----------------------------------------------------------------
 // Function:	FModuleSong
 // Description:	N/A
 // ----------------------------------------------------------------
-FModuleSong::FModuleSong()
+FModuleSong::FModuleSong(const LTracker Tracker)
 {
-	Clear();
-}
-
-// ----------------------------------------------------------------
-// Function:	~FModuleSong
-// Description:	N/A
-// ----------------------------------------------------------------
-FModuleSong::~FModuleSong()
-{
+	m_Tracker = Tracker;
+	FMemory::Fill(m_aAdlibChannel, sizeof(m_aAdlibChannel), 0xFF);
 }
 
 // ----------------------------------------------------------------
 // Function:	Load
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FModuleSong::Load(FReader& rStream, const FModulePreferences& Preferences, FModuleInfo* pModuleInfo)
+FUniquePtr<FModuleSong> FModuleSong::Load(FReader& rStream, const FModulePreferences& Preferences, FModuleInfo* pModuleInfo)
 {
-	Clear();
-
 	// Clear info
 	if (pModuleInfo)
 	{
@@ -44,56 +99,24 @@ bool FModuleSong::Load(FReader& rStream, const FModulePreferences& Preferences, 
 		pModuleInfo->m_Format = "";
 	}
 
+	FUniquePtr<FModuleSong> Song;
 	if (!rStream.IsReady())
-		return false;
+		return Song;
 
-	bool bSuccess = false;
+	for (const LModuleFormat& Format : MODULE_FORMATS)
+	{
+		if (rStream.GetFormatHash() == Format.m_FormatHash)
+		{
+			// The loader creates the song once it knows the tracker and may fail after that
+			if (Format.m_pfnLoad(Song, rStream, Preferences, pModuleInfo))
+				Song->Prepare();
+			else
+				Song.Reset();
+			break;
+		}
+	}
 
-	if (rStream.GetFormatHash() == FHash32("mod"))
-		bSuccess = LoadMOD(rStream, Preferences, pModuleInfo);
-	if (rStream.GetFormatHash() == FHash32("mtm"))
-		bSuccess = LoadMTM(rStream, Preferences, pModuleInfo);
-	if (rStream.GetFormatHash() == FHash32("s3m"))
-		bSuccess = LoadS3M(rStream, Preferences, pModuleInfo);
-	if (rStream.GetFormatHash() == FHash32("it"))
-		bSuccess = LoadIT(rStream, Preferences, pModuleInfo);
-	if (rStream.GetFormatHash() == FHash32("xm"))
-		bSuccess = LoadXM(rStream, Preferences, pModuleInfo);
-
-	if (bSuccess)
-		Prepare();
-
-	return bSuccess;
-}
-
-// ----------------------------------------------------------------
-// Function:	Clear
-// Description:	N/A
-// ----------------------------------------------------------------
-void FModuleSong::Clear()
-{
-	m_Patterns.ClearAndDeallocate();
-	m_Instruments.ClearAndDeallocate();
-	m_Samples.ClearAndDeallocate();
-	m_MIDIConfiguration.ClearAndDeallocate();
-
-	m_Tracker = TRACKER_PT;
-	m_AdlibGain = 1.0f;
-	m_nOrders = 0;
-	m_FormatFlags = 0;
-	m_iRestartPosition = 0;
-	m_nChannels = 0;
-	m_InitialSpeed = 0;
-	m_InitialTempo = 0;
-	m_InitialGlobalVolume = 0;
-	m_MixVolume = 128;
-	m_PanningSeparation = 128;
-	m_bLoaded = false;
-
-	FMemory::Zero(m_aInitialPanning);
-	FMemory::Fill(m_aInitialChannelVolume, sizeof(m_aInitialChannelVolume), 64);
-	FMemory::Fill(m_aAdlibChannel, sizeof(m_aAdlibChannel), 0xFF);
-	FMemory::Zero(m_aOrders);
+	return Song;
 }
 
 // ----------------------------------------------------------------
@@ -110,12 +133,12 @@ void FModuleSong::Prepare()
 		m_Samples[i]->m_bValid = false;
 	}
 
-	for (FModuleInstrument& rInstrument : m_Instruments)
+	for (FUniquePtr<FModuleInstrument>& rInstrument : m_Instruments)
 	{
-		rInstrument.Prepare();
+		rInstrument->Prepare();
 
-		for (int i = 0; i < rInstrument.GetNumSamples(); i++)
-			rInstrument.GetSample(i).m_bValid = true;
+		for (int i = 0; i < rInstrument->GetNumSamples(); i++)
+			rInstrument->GetSample(i).m_bValid = true;
 	}
 
 	// Prepare the used samples once in list order and free the rest
@@ -123,7 +146,7 @@ void FModuleSong::Prepare()
 	{
 		FModuleSample& rSample = *m_Samples[i];
 		rSample.m_bValid = rSample.m_bValid && LoadedSamples.GetBit(uint(i));
-		rSample.Prepare();
+		PrepareSample(rSample);
 	}
 
 	if (m_nOrders <= 0 || m_Patterns.GetNum() <= 0)
@@ -139,7 +162,7 @@ bool FModuleSong::IsValidNote(int iInstrument, int Note) const
 	if (!IsValidInstrument(iInstrument))
 		return false;
 
-	const FModuleInstrument& Instrument = m_Instruments[iInstrument];
+	const FModuleInstrument& Instrument = *m_Instruments[iInstrument];
 	const int iSample = Instrument.GetSampleIndexForNote(Note);
 	return Instrument.IsValidSample(iSample);
 }
@@ -150,7 +173,7 @@ bool FModuleSong::IsValidNote(int iInstrument, int Note) const
 // ----------------------------------------------------------------
 bool FModuleSong::IsValidInstrument(int iInstrument) const
 {
-	return m_Instruments.IsValidIndex(iInstrument) && m_Instruments[iInstrument].m_bValid && m_Instruments[iInstrument].GetNumSamples() > 0;
+	return m_Instruments.IsValidIndex(iInstrument) && m_Instruments[iInstrument]->m_bValid && m_Instruments[iInstrument]->GetNumSamples() > 0;
 }
 
 // ----------------------------------------------------------------
@@ -171,13 +194,4 @@ bool FModuleSong::IsValidInstrumentSample(int iInstrument, int iSample) const
 void FModuleSong::AllocatePatterns(int n)
 {
 	m_Patterns.SetNum(n);
-}
-
-// ----------------------------------------------------------------
-// Function:	AllocateInstrument
-// Description:	N/A
-// ----------------------------------------------------------------
-void FModuleSong::AllocateInstruments(int n)
-{
-	m_Instruments.SetNum(n);
 }

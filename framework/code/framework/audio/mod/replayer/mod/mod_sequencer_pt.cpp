@@ -14,6 +14,7 @@
 FModuleSequencer_PT::FModuleSequencer_PT(const FModuleSong* pSong, FModuleState* pState)
 	: FModuleSequencer(pSong, pState)
 {
+	F_ASSERT(pSong->IsTracker(FModuleSong::TRACKER_PT));
 }
 
 // ----------------------------------------------------------------

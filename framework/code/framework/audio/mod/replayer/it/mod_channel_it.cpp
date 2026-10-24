@@ -16,7 +16,7 @@
 // ----------------------------------------------------------------
 FModuleChannel_IT::FModuleChannel_IT(FModuleSequencer_IT* pSequencer, int iChannel)
 {
-	const FModuleSong* pSong = pSequencer->GetSong();
+	const FModuleSong_IT* pSong = pSequencer->GetSong();
 	const int Panning = pSong->GetInitialPanning(iChannel);
 
 	m_pSequencer = pSequencer;
@@ -121,7 +121,7 @@ void FModuleChannel_IT::PreInitCommand()
 		else
 		{
 			// An instrument that is not in the song plays no sample
-			const FModuleInstrument* pInstrument = GetInstrument(m_Instrument);
+			const FModuleInstrument_IT* pInstrument = GetInstrument(m_Instrument);
 			m_TranslatedNote = pInstrument != nullptr ? ToITNote(pInstrument->GetKeyboardNote(m_RawNote)) : 0;
 			m_Sample = 0;
 
@@ -411,7 +411,7 @@ void FModuleChannel_IT::NoOldEffect(uint8 Flags)
 			SetPan(Volume - 128);
 		}
 
-		const FModuleSong* pSong = m_pSequencer->GetSong();
+		const FModuleSong_IT* pSong = GetSong();
 		if (!(m_NotePackMask & MASK_INSTRUMENT) || m_Sample == 0)
 		{
 			InitNoCommand3(Flags);
@@ -465,9 +465,9 @@ void FModuleChannel_IT::InitNoCommand11(FModuleVirtualChannel_IT* pSlave, uint8 
 	}
 
 	// Old effects restart the instrument of a note off with an instrument
-	if (m_pSequencer->IsInstrumentMode() && m_pSong->HasFormatFlag(SONG_FLAG_OLD_EFFECTS) && (m_NotePackMask & MASK_INSTRUMENT) && m_Instrument != 255)
+	if (m_pSequencer->IsInstrumentMode() && HasSongFlag(SONG_FLAG_OLD_EFFECTS) && (m_NotePackMask & MASK_INSTRUMENT) && m_Instrument != 255)
 	{
-		const FModuleInstrument* pInstrument = GetInstrument(m_Instrument);
+		const FModuleInstrument_IT* pInstrument = GetInstrument(m_Instrument);
 		if (pInstrument != nullptr)
 		{
 			pSlave->m_FadeOut = 1024;
@@ -529,7 +529,7 @@ FModuleVirtualChannel_IT* FModuleChannel_IT::AllocateChannel(uint8& rFlags)
 	if (!m_pSequencer->IsInstrumentMode() || m_Instrument == 255)
 		return AllocateChannelSample(rFlags);
 
-	const FModuleInstrument* pInstrument = GetInstrument(m_Instrument);
+	const FModuleInstrument_IT* pInstrument = GetInstrument(m_Instrument);
 	if (pInstrument == nullptr)
 		return nullptr;
 
@@ -545,7 +545,7 @@ FModuleVirtualChannel_IT* FModuleChannel_IT::AllocateChannel(uint8& rFlags)
 			m_pSequencer->SetLastSlave(pSlave);
 
 		NNA = pSlave->m_NNA;
-		if (NNA != FModuleInstrument::NNA_CUT)
+		if (NNA != FModuleInstrument_IT::NNA_CUT)
 			pSlave->m_HostChannelNum |= FModuleVirtualChannel_IT::HOST_DISOWNED;
 	}
 
@@ -554,14 +554,14 @@ FModuleVirtualChannel_IT* FModuleChannel_IT::AllocateChannel(uint8& rFlags)
 	{
 		if (pSlave != nullptr)
 		{
-			if (NNA != FModuleInstrument::NNA_CUT && pSlave->m_VolumeSet > 0 && pSlave->m_ChannelVolume > 0 && pSlave->m_SampleVolume > 0)
+			if (NNA != FModuleInstrument_IT::NNA_CUT && pSlave->m_VolumeSet > 0 && pSlave->m_ChannelVolume > 0 && pSlave->m_SampleVolume > 0)
 			{
-				if (NNA == FModuleInstrument::NNA_NOTE_OFF)
+				if (NNA == FModuleInstrument_IT::NNA_NOTE_OFF)
 				{
 					pSlave->m_Flags |= FModuleVirtualChannel_IT::FLAG_NOTE_OFF;
 					pSlave->GetLoopInformation();
 				}
-				else if (NNA >= FModuleInstrument::NNA_NOTE_FADE)
+				else if (NNA >= FModuleInstrument_IT::NNA_NOTE_FADE)
 				{
 					pSlave->m_Flags |= FModuleVirtualChannel_IT::FLAG_FADEOUT;
 				}
@@ -575,17 +575,17 @@ FModuleVirtualChannel_IT* FModuleChannel_IT::AllocateChannel(uint8& rFlags)
 			}
 		}
 
-		const FModuleInstrument::LDuplicateCheckType DCT = pInstrument->m_DuplicateCheckType;
-		if (DCT == FModuleInstrument::DCT_OFF)
+		const FModuleInstrument_IT::LDuplicateCheckType DCT = pInstrument->m_DuplicateCheckType;
+		if (DCT == FModuleInstrument_IT::DCT_OFF)
 			break;
 
 		// The note compare uses the pattern note, not the note of the keyboard
 		uint8 DCValue;
-		if (DCT == FModuleInstrument::DCT_NOTE)
+		if (DCT == FModuleInstrument_IT::DCT_NOTE)
 		{
 			DCValue = m_RawNote;
 		}
-		else if (DCT == FModuleInstrument::DCT_INSTRUMENT)
+		else if (DCT == FModuleInstrument_IT::DCT_INSTRUMENT)
 		{
 			DCValue = m_Instrument;
 		}
@@ -601,14 +601,14 @@ FModuleVirtualChannel_IT* FModuleChannel_IT::AllocateChannel(uint8& rFlags)
 			break;
 
 		// A duplicate note gets the action of the duplicate check and is not checked again
-		if (pInstrument->m_DuplicateCheckAction == FModuleInstrument::DCA_CUT)
+		if (pInstrument->m_DuplicateCheckAction == FModuleInstrument_IT::DCA_CUT)
 		{
-			NNA = FModuleInstrument::NNA_CUT;
+			NNA = FModuleInstrument_IT::NNA_CUT;
 		}
 		else
 		{
-			pSlave->m_DCT = FModuleInstrument::DCT_OFF;
-			pSlave->m_DCA = FModuleInstrument::DCA_CUT;
+			pSlave->m_DCT = FModuleInstrument_IT::DCT_OFF;
+			pSlave->m_DCA = FModuleInstrument_IT::DCA_CUT;
 			NNA = uint8(pInstrument->m_DuplicateCheckAction + 1);
 		}
 	}
@@ -806,7 +806,7 @@ FModuleVirtualChannel_IT* FModuleChannel_IT::AllocateChannelSample(uint8& rFlags
 // Function:	AllocateChannelInstrument
 // Description:	N/A
 // ----------------------------------------------------------------
-FModuleVirtualChannel_IT* FModuleChannel_IT::AllocateChannelInstrument(FModuleVirtualChannel_IT* pSlave, const FModuleInstrument* pInstrument, uint8& rFlags)
+FModuleVirtualChannel_IT* FModuleChannel_IT::AllocateChannelInstrument(FModuleVirtualChannel_IT* pSlave, const FModuleInstrument_IT* pInstrument, uint8& rFlags)
 {
 	m_pSlave = pSlave;
 	pSlave->m_HostChannelNum = uint8(GetChannel());
@@ -851,11 +851,11 @@ FModuleVirtualChannel_IT* FModuleChannel_IT::AllocateChannelInstrument(FModuleVi
 // Function:	DuplicateCheck
 // Description:	N/A
 // ----------------------------------------------------------------
-FModuleVirtualChannel_IT* FModuleChannel_IT::DuplicateCheck(const FModuleInstrument* pInstrument, uint8 DCValue) const
+FModuleVirtualChannel_IT* FModuleChannel_IT::DuplicateCheck(const FModuleInstrument_IT* pInstrument, uint8 DCValue) const
 {
 	// Only the slaves of the channel that it has let go are checked
 	const uint8 HostChannelNum = uint8(GetChannel() | FModuleVirtualChannel_IT::HOST_DISOWNED);
-	const FModuleInstrument::LDuplicateCheckType DCT = pInstrument->m_DuplicateCheckType;
+	const FModuleInstrument_IT::LDuplicateCheckType DCT = pInstrument->m_DuplicateCheckType;
 
 	for (int i = 0; i < m_pSequencer->GetNumSlaves(); i++)
 	{
@@ -864,11 +864,11 @@ FModuleVirtualChannel_IT* FModuleChannel_IT::DuplicateCheck(const FModuleInstrum
 		if (!(pSlave->m_Flags & FModuleVirtualChannel_IT::FLAG_CHAN_ON) || pSlave->m_HostChannelNum != HostChannelNum || pSlave->m_Instrument != m_Instrument)
 			continue;
 
-		if (DCT == FModuleInstrument::DCT_NOTE && pSlave->m_Note != DCValue)
+		if (DCT == FModuleInstrument_IT::DCT_NOTE && pSlave->m_Note != DCValue)
 			continue;
-		if (DCT == FModuleInstrument::DCT_SAMPLE && pSlave->m_iSample != DCValue)
+		if (DCT == FModuleInstrument_IT::DCT_SAMPLE && pSlave->m_iSample != DCValue)
 			continue;
-		if (DCT == FModuleInstrument::DCT_INSTRUMENT && pSlave->m_Instrument != DCValue)
+		if (DCT == FModuleInstrument_IT::DCT_INSTRUMENT && pSlave->m_Instrument != DCValue)
 			continue;
 
 		if (pSlave->m_DCA == pInstrument->m_DuplicateCheckAction)
@@ -882,7 +882,7 @@ FModuleVirtualChannel_IT* FModuleChannel_IT::DuplicateCheck(const FModuleInstrum
 // Function:	InitPlayInstrument
 // Description:	N/A
 // ----------------------------------------------------------------
-void FModuleChannel_IT::InitPlayInstrument(FModuleVirtualChannel_IT* pSlave, const FModuleInstrument* pInstrument)
+void FModuleChannel_IT::InitPlayInstrument(FModuleVirtualChannel_IT* pSlave, const FModuleInstrument_IT* pInstrument)
 {
 	pSlave->m_pInstrument = pInstrument;
 	pSlave->m_NNA = pInstrument->m_NewNoteAction;
@@ -892,9 +892,9 @@ void FModuleChannel_IT::InitPlayInstrument(FModuleVirtualChannel_IT* pSlave, con
 
 	// The pan of the sample wins over the pan of the instrument and the pitch pan separation moves it by the distance to the center note
 	int Pan = pInstrument->m_bPanning ? pInstrument->m_Panning : m_ChannelPan;
-	if (m_Sample != 0 && m_Sample <= m_pSong->GetNumSamples())
+	if (m_Sample != 0 && m_Sample <= GetSong()->GetNumSamples())
 	{
-		const FModuleSample& Sample = m_pSong->GetSample(m_Sample - 1);
+		const FModuleSample& Sample = GetSong()->GetSample(m_Sample - 1);
 		if (Sample.m_bPanning)
 			Pan = Sample.m_Panning;
 	}
@@ -963,7 +963,7 @@ void FModuleChannel_IT::ApplyRandomValues()
 	m_Flags &= ~FLAG_APPLY_RANDOM_VOLUME;
 
 	FModuleVirtualChannel_IT* pSlave = m_pSlave;
-	const FModuleInstrument* pInstrument = pSlave->m_pInstrument;
+	const FModuleInstrument_IT* pInstrument = pSlave->m_pInstrument;
 	if (pInstrument == nullptr)
 		return;
 
@@ -990,7 +990,7 @@ void FModuleChannel_IT::ApplyRandomValues()
 // ----------------------------------------------------------------
 const FModuleSample* FModuleChannel_IT::GetPlayableSample(int SampleNumber) const
 {
-	const FModuleSong* pSong = m_pSequencer->GetSong();
+	const FModuleSong_IT* pSong = GetSong();
 	const int iSample = SampleNumber - 1;
 
 	if (iSample < 0 || iSample >= pSong->GetNumSamples())
@@ -1007,32 +1007,13 @@ const FModuleSample* FModuleChannel_IT::GetPlayableSample(int SampleNumber) cons
 // Function:	GetInstrument
 // Description:	N/A
 // ----------------------------------------------------------------
-const FModuleInstrument* FModuleChannel_IT::GetInstrument(int InstrumentNumber) const
+const FModuleInstrument_IT* FModuleChannel_IT::GetInstrument(int InstrumentNumber) const
 {
 	const int iInstrument = InstrumentNumber - 1;
-	if (iInstrument < 0 || iInstrument >= m_pSong->GetNumInstruments() || !m_pSong->GetInstrument(iInstrument).m_bValid)
+	if (iInstrument < 0 || iInstrument >= GetSong()->GetNumInstruments() || !GetSong()->GetInstrument(iInstrument).m_bValid)
 		return nullptr;
 
-	return &m_pSong->GetInstrument(iInstrument);
-}
-
-// ----------------------------------------------------------------
-// Function:	ToITNote
-// Description:	N/A
-// ----------------------------------------------------------------
-uint8 FModuleChannel_IT::ToITNote(int Note)
-{
-	switch (Note)
-	{
-		case F_MOD_NOTE_KEY_OFF:
-			return NOTE_OFF;
-		case F_MOD_NOTE_CUT:
-			return NOTE_CUT;
-		case F_MOD_NOTE_FADE:
-			return NOTE_FADE;
-		default:
-			return uint8(Note);
-	}
+	return &GetSong()->GetInstrument(iInstrument);
 }
 
 // ----------------------------------------------------------------
@@ -1066,7 +1047,7 @@ void FModuleChannel_IT::InitVolumeEffect()
 			m_VolumeCmdValue = Value;
 		else if (Cmd <= VOLCMD_PORTA_UP)
 			m_EffectMem_EFG = uint8(Value << 2);
-		else if (Cmd == VOLCMD_TONE_PORTA && m_pSong->HasFormatFlag(SONG_FLAG_COMPATIBLE_GXX))
+		else if (Cmd == VOLCMD_TONE_PORTA && HasSongFlag(SONG_FLAG_COMPATIBLE_GXX))
 			m_EffectMem_G_Compat = s_aSlideTable[Value - 1];
 		else if (Cmd == VOLCMD_TONE_PORTA)
 			m_EffectMem_EFG = s_aSlideTable[Value - 1];
@@ -1185,7 +1166,7 @@ void FModuleChannel_IT::VolumeCommandG()
 	if (!(m_Flags & FLAG_PITCH_SLIDE_ONGOING))
 		return;
 
-	const int SlideValue = (m_pSong->HasFormatFlag(SONG_FLAG_COMPATIBLE_GXX) ? m_EffectMem_G_Compat : m_EffectMem_EFG) << 2;
+	const int SlideValue = (HasSongFlag(SONG_FLAG_COMPATIBLE_GXX) ? m_EffectMem_G_Compat : m_EffectMem_EFG) << 2;
 	if (SlideValue == 0)
 		return;
 
@@ -1226,7 +1207,7 @@ void FModuleChannel_IT::VolumeCommandG()
 void FModuleChannel_IT::InitVibrato()
 {
 	// Old effects repeat the last vibrato value on the first tick
-	if (m_pSong->HasFormatFlag(SONG_FLAG_OLD_EFFECTS))
+	if (HasSongFlag(SONG_FLAG_OLD_EFFECTS))
 	{
 		m_pSlave->m_Flags |= FModuleVirtualChannel_IT::FLAG_FREQ_CHANGE;
 		CommandH5(m_LastVibratoData);
@@ -1421,7 +1402,7 @@ void FModuleChannel_IT::InitCommandG()
 {
 	if (m_CmdValue != 0)
 	{
-		if (m_pSong->HasFormatFlag(SONG_FLAG_COMPATIBLE_GXX))
+		if (HasSongFlag(SONG_FLAG_COMPATIBLE_GXX))
 			m_EffectMem_G_Compat = m_CmdValue;
 		else
 			m_EffectMem_EFG = m_CmdValue;
@@ -1444,7 +1425,7 @@ void FModuleChannel_IT::InitCommandG11()
 
 	if ((m_NotePackMask & MASK_INSTRUMENT) && m_Sample > 0)
 	{
-		if (m_pSong->HasFormatFlag(SONG_FLAG_COMPATIBLE_GXX))
+		if (HasSongFlag(SONG_FLAG_COMPATIBLE_GXX))
 		{
 			// Compatible Gxx keeps the sample that plays
 			m_Sample = uint8(pSlave->m_iSample + 1);
@@ -1469,7 +1450,7 @@ void FModuleChannel_IT::InitCommandG11()
 		}
 
 		// A new instrument restarts its envelopes but keeps a slave that plays
-		const FModuleInstrument* pInstrument = GetInstrument(m_Instrument);
+		const FModuleInstrument_IT* pInstrument = GetInstrument(m_Instrument);
 		if (m_pSequencer->IsInstrumentMode() && bChangeInstrument && pInstrument != nullptr)
 		{
 			pSlave->m_FadeOut = 1024;
@@ -1537,7 +1518,7 @@ void FModuleChannel_IT::InitCommandG11()
 
 	if (m_Flags & FLAG_PITCH_SLIDE_ONGOING)
 	{
-		const int SlideSpeed = (m_pSong->HasFormatFlag(SONG_FLAG_COMPATIBLE_GXX) ? m_EffectMem_G_Compat : m_EffectMem_EFG) << 2;
+		const int SlideSpeed = (HasSongFlag(SONG_FLAG_COMPATIBLE_GXX) ? m_EffectMem_G_Compat : m_EffectMem_EFG) << 2;
 		if (SlideSpeed > 0)
 		{
 			SetSlideValue(SlideSpeed);
@@ -1577,7 +1558,7 @@ bool FModuleChannel_IT::ChangeSample(FModuleVirtualChannel_IT* pSlave, int iSamp
 	const FModuleSample* pSample = GetPlayableSample(iSample + 1);
 	if (pSample == nullptr)
 	{
-		pSlave->m_SampleVolume = iSample < m_pSong->GetNumSamples() ? uint8(m_pSong->GetSample(iSample).m_GlobalVolume * 2) : 0;
+		pSlave->m_SampleVolume = iSample < GetSong()->GetNumSamples() ? uint8(GetSong()->GetSample(iSample).m_GlobalVolume * 2) : 0;
 		pSlave->m_Flags = FModuleVirtualChannel_IT::FLAG_NOTE_STOP;
 		m_Flags &= ~FLAG_CHANNEL_ON;
 		return false;
@@ -1610,7 +1591,7 @@ void FModuleChannel_IT::InitCommandH()
 
 	if (Depth > 0)
 	{
-		if (m_pSong->HasFormatFlag(SONG_FLAG_OLD_EFFECTS))
+		if (HasSongFlag(SONG_FLAG_OLD_EFFECTS))
 			Depth <<= 1;
 
 		m_VibratoDepth = Depth;
@@ -1738,7 +1719,7 @@ void FModuleChannel_IT::InitCommandO()
 		int32 Offset = ((m_HighSampleOffset << 8) | m_EffectMem_O) << 8;
 		if (Offset >= pSlave->m_LoopEnd)
 		{
-			if (!m_pSong->HasFormatFlag(SONG_FLAG_OLD_EFFECTS))
+			if (!HasSongFlag(SONG_FLAG_OLD_EFFECTS))
 				return;
 
 			Offset = pSlave->m_LoopEnd - 1;
@@ -1877,7 +1858,7 @@ void FModuleChannel_IT::CommandH()
 void FModuleChannel_IT::CommandH5(int VibratoData)
 {
 	VibratoData = int8((((VibratoData * int8(m_VibratoDepth)) << 2) + 128) >> 8);
-	if (m_pSong->HasFormatFlag(SONG_FLAG_OLD_EFFECTS))
+	if (HasSongFlag(SONG_FLAG_OLD_EFFECTS))
 		VibratoData = -VibratoData;
 
 	if (VibratoData < 0)
@@ -2180,7 +2161,7 @@ void FModuleChannel_IT::InitCommandU()
 
 	if (Depth > 0)
 	{
-		if (m_pSong->HasFormatFlag(SONG_FLAG_OLD_EFFECTS))
+		if (HasSongFlag(SONG_FLAG_OLD_EFFECTS))
 			Depth <<= 1;
 
 		m_VibratoDepth = Depth;
@@ -2226,7 +2207,7 @@ void FModuleChannel_IT::InitCommandI()
 		uint8 OnTime = m_EffectMem_I >> 4;
 
 		// Old effects count from 1
-		if (m_pSong->HasFormatFlag(SONG_FLAG_OLD_EFFECTS))
+		if (HasSongFlag(SONG_FLAG_OLD_EFFECTS))
 		{
 			OffTime++;
 			OnTime++;
@@ -2393,7 +2374,7 @@ void FModuleChannel_IT::InitCommandY()
 void FModuleChannel_IT::InitTremolo()
 {
 	// Old effects repeat the last tremolo value on the first tick
-	if (m_pSong->HasFormatFlag(SONG_FLAG_OLD_EFFECTS))
+	if (HasSongFlag(SONG_FLAG_OLD_EFFECTS))
 	{
 		m_pSlave->m_Flags |= FModuleVirtualChannel_IT::FLAG_UPDATE_MIXER_VOLUME;
 		CommandR2(m_LastTremoloData);
@@ -2632,4 +2613,41 @@ void FModuleChannel_IT::InitCommandZ()
 		m_pSequencer->SendMIDIMacro(this, m_pSlave, FModuleSequencer_IT::MIDI_MACRO_ZXX + ((m_CmdValue & 0x7F) << 5));
 	else
 		m_pSequencer->SendMIDIMacro(this, m_pSlave, FModuleSequencer_IT::MIDI_MACRO_SFX + ((m_EffectMem_SFx & 0xF) << 5));
+}
+
+// ----------------------------------------------------------------
+// Function:	GetSong
+// Description:	N/A
+// ----------------------------------------------------------------
+const FModuleSong_IT* FModuleChannel_IT::GetSong() const
+{
+	return m_pSequencer->GetSong();
+}
+
+// ----------------------------------------------------------------
+// Function:	HasSongFlag
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FModuleChannel_IT::HasSongFlag(int Flag) const
+{
+	return GetSong()->HasFlag(Flag);
+}
+
+// ----------------------------------------------------------------
+// Function:	ToITNote
+// Description:	N/A
+// ----------------------------------------------------------------
+uint8 FModuleChannel_IT::ToITNote(int Note)
+{
+	switch (Note)
+	{
+		case F_MOD_NOTE_KEY_OFF:
+			return NOTE_OFF;
+		case F_MOD_NOTE_CUT:
+			return NOTE_CUT;
+		case F_MOD_NOTE_FADE:
+			return NOTE_FADE;
+		default:
+			return uint8(Note);
+	}
 }

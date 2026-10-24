@@ -7,6 +7,7 @@
 #pragma once
 
 #include <framework/audio/mod/replayer/mod_sequencer.h>
+#include "mod_song_st3.h"
 
 // ----------------------------------------------------------------
 // Class:		FModuleSequencer_ST3
@@ -23,6 +24,8 @@ public:
 
 	// Creates a Scream Tracker 3 channel
 	virtual FModuleChannel* CreateChannel() override;
+	// Returns the song
+	const FModuleSong_ST3* GetSong() const { return static_cast<const FModuleSong_ST3*>(FModuleSequencer::GetSong()); }
 
 	// Moves to the first order from iOrder that plays a pattern
 	virtual bool SetStartOrder(int iOrder) override;
@@ -30,8 +33,6 @@ public:
 	virtual void ResetPattern() override;
 	// Drops a break on a row that repeats
 	virtual bool ResetRow() override;
-	// Marks the row as a pattern delay repeat
-	virtual void ResetPatternDelayRow() override;
 	// Moves to the next order that plays a pattern
 	virtual bool SetNextOrder() override;
 	// Returns the global pattern loop and the break it defers in one value
@@ -52,13 +53,16 @@ public:
 	void DoPatternRepeat(int Count);
 
 private:
+	// Marks the row as a pattern delay repeat
+	virtual void ResetPatternDelayRow() override;
+
 	// Returns the first order from iOrder that plays a pattern
 	int FindOrder(int iOrder, bool bWrap) const;
 
 private:
 	// Pattern loop is global in ST3
-	int32 m_PatternLoopStart;
-	int32 m_PatternLoopCount;
-	int32 m_DeferredPatternBreak;
-	bool m_bPatternDelayRow;
+	int32 m_PatternLoopStart = 0;
+	int32 m_PatternLoopCount = -1;
+	int32 m_DeferredPatternBreak = -1;
+	bool m_bPatternDelayRow = false;
 };

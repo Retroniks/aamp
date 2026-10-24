@@ -8,22 +8,6 @@
 #include "mod_waveform.h"
 
 // ----------------------------------------------------------------
-// Function:	FModuleWaveform
-// Description:	N/A
-// ----------------------------------------------------------------
-FModuleWaveform::FModuleWaveform()
-	: m_pPCM()
-	, m_nSamples(0)
-	, m_LoopStart(0)
-	, m_LoopEnd(0)
-	, m_SustainLoopStart(0)
-	, m_SustainLoopEnd(0)
-	, m_LoopMode(LOOP_NONE)
-	, m_SustainLoopMode(LOOP_NONE)
-{
-}
-
-// ----------------------------------------------------------------
 // Function:	~FModuleWaveform
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -102,9 +86,9 @@ void FModuleWaveform::Create(LLoopMode LoopMode, uint LoopStart, uint LoopEnd, L
 {
 	F_ASSERT(m_pPCM[0] != nullptr);
 
-	if (LoopMode != LOOP_NONE)
+	if (LoopMode != LLoopMode::NONE)
 		F_ASSERT(LoopStart < LoopEnd && LoopEnd <= m_nSamples);
-	if (SustainLoopMode != LOOP_NONE)
+	if (SustainLoopMode != LLoopMode::NONE)
 		F_ASSERT(SustainLoopStart < SustainLoopEnd && SustainLoopEnd <= m_nSamples);
 
 	m_LoopStart = LoopStart;

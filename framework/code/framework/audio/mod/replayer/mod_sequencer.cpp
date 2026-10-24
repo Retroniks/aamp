@@ -20,11 +20,6 @@ FModuleSequencer::FModuleSequencer(const FModuleSong* pSong, FModuleState* pStat
 {
 	m_pSong = pSong;
 	m_pState = pState;
-	m_PatternBreakRow = 0;
-	m_PatternBreakOrder = -1;
-	m_PatternRepeatPos = -1;
-	m_PatternDelay = 0;
-	m_bPatternBreak = false;
 }
 
 // ----------------------------------------------------------------

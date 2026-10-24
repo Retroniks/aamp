@@ -16,8 +16,7 @@
 class FModuleVirtualChannel
 {
 public:
-	FModuleVirtualChannel();
-	virtual ~FModuleVirtualChannel() { }
+	virtual ~FModuleVirtualChannel() = default;
 
 	// Compute final volume including the global volume (0 - 8192)
 	virtual void ComputeFinalVolume(int& rVolumeL, int& rVolumeR) const pure;
@@ -108,28 +107,29 @@ public:
 protected:
 	// Set the highest volume SetVolume allows (0 - 64)
 	void SetVolumeMax(int VolumeMax);
-
-	const FModuleSong* m_pSong;				// Pointer to song
+	// Returns the song
+	const FModuleSong* GetSong() const { return m_pSong; }
 
 private:
-	const FModuleSample* m_pSample;			// Pointer to active sample
-	const FModuleInstrument* m_pInstrument;	// Pointer to active instrument
+	const FModuleSong* m_pSong = nullptr;				// Pointer to song
+	const FModuleSample* m_pSample = nullptr;			// Pointer to active sample
+	const FModuleInstrument* m_pInstrument = nullptr;	// Pointer to active instrument
 
-	int32 m_TrigPosition;
-	int32 m_Period;							// Current channel period
-	int32 m_PeriodAdd;						// Used by effects (vibrato & arpeggio)
-	int32 m_PeriodAdd2;						// Used by instrument auto-vibrato
-	int32 m_Volume;							// Current channel volume (0 - 64)
-	int32 m_VolumeAdd;						// Used by effects (tremolo)
-	int32 m_FilterCutoff;					// Resonant filter cutoff (0 - 32385) or -1 for off
-	int32 m_iActiveInstrument;				// Active instrument number
-	int32 m_iActiveSample;					// Active sample number
-	uint16 m_iVirtualChannel;				// Virtual channel index
-	uint8 m_iChannel;						// Pattern channel that owns the virtual channel
-	uint8 m_MixerChanges;					// Mixer changes made in a tick (period, volume, pan)
-	uint8 m_Panning;						// Current channel pan (0 - 255)
-	uint8 m_VolumeMax;						// Highest channel volume (0 - 64)
-	uint8 m_FilterResonance;				// Resonant filter resonance (0 - 127)
-	bool m_bMuted;							// Channel is muted
-	bool m_bPlaying;						// Channel is playing
+	int32 m_TrigPosition = 0;
+	int32 m_Period = 0;									// Current channel period
+	int32 m_PeriodAdd = 0;								// Used by effects (vibrato & arpeggio)
+	int32 m_PeriodAdd2 = 0;								// Used by instrument auto-vibrato
+	int32 m_Volume = 0;									// Current channel volume (0 - 64)
+	int32 m_VolumeAdd = 0;								// Used by effects (tremolo)
+	int32 m_FilterCutoff = -1;							// Resonant filter cutoff (0 - 32385) or -1 for off
+	int32 m_iActiveInstrument = -1;						// Active instrument number
+	int32 m_iActiveSample = -1;							// Active sample number
+	uint16 m_iVirtualChannel = 0;						// Virtual channel index
+	uint8 m_iChannel = 0;								// Pattern channel that owns the virtual channel
+	uint8 m_MixerChanges = F_MOD_MIXERCHANGE_VOLUME;	// Mixer changes made in a tick (period, volume, pan)
+	uint8 m_Panning = 128;								// Current channel pan (0 - 255)
+	uint8 m_VolumeMax = 64;								// Highest channel volume (0 - 64)
+	uint8 m_FilterResonance = 0;						// Resonant filter resonance (0 - 127)
+	bool m_bMuted = false;								// Channel is muted
+	bool m_bPlaying = false;							// Channel is playing
 };

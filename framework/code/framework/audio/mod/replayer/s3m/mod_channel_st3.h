@@ -139,7 +139,7 @@ public:
 				SetActiveInstrumentSample(m_iLastInstrument, 0);
 				ResetInstrument();
 			}
-			else if (m_iLastInstrument < m_pSong->GetNumInstruments() && m_pSong->GetInstrument(m_iLastInstrument).m_bAdlib)
+			else if (m_iLastInstrument < GetSong()->GetNumInstruments() && GetSong()->GetInstrument(m_iLastInstrument).m_bAdlib)
 			{
 				m_iLastInstrument = -1;
 			}
@@ -181,10 +181,10 @@ public:
 		if (iInstrument != -1 && iInstrument < 101)
 		{
 			// ST3 skips the note and volume of a row with an instrument that isn't a melody instrument
-			if (iInstrument >= m_pSong->GetNumInstruments() || !m_pSong->GetInstrument(iInstrument).m_Adlib.m_bMelody)
+			if (iInstrument >= GetSong()->GetNumInstruments() || !GetSong()->GetInstrument(iInstrument).m_Adlib.m_bMelody)
 				return;
 
-			const FModuleAdlibInstrument& rAdlib = m_pSong->GetInstrument(iInstrument).m_Adlib;
+			const FModuleAdlibInstrument& rAdlib = GetSong()->GetInstrument(iInstrument).m_Adlib;
 			SwapActiveInstrument(iInstrument);
 
 			// ST3 doesn't limit the volume of an AdLib instrument to 63, so a slide down from 64 starts at 63
@@ -273,7 +273,7 @@ public:
 					const FModuleSample* pSample = GetActiveSample();
 					if (SampleOffset > 0 && pSample)
 					{
-						if (pSample->m_LoopMode != FModuleWaveform::LOOP_NONE && SampleOffset >= pSample->m_LoopEnd)
+						if (pSample->m_LoopMode != FModuleWaveform::LLoopMode::NONE && SampleOffset >= pSample->m_LoopEnd)
 						{
 							SampleOffset = pSample->m_LoopStart + (SampleOffset - pSample->m_LoopEnd) % (pSample->m_LoopEnd - pSample->m_LoopStart);
 						}
@@ -305,7 +305,7 @@ public:
 	void InitEffects(FModuleState* pState)
 	{
 		// Zero volume optimization stops the voice on the third row in a row without data at volume 0 and skips the row
-		if (m_pSong->HasFormatFlag(FLAG_0VOL_OPTIMIZATION))
+		if (HasSongFlag(FLAG_0VOL_OPTIMIZATION))
 		{
 			if (m_Note.m_Effect || m_Note.m_NoteNumber != -1 || m_Note.m_iInstrument != -1 || m_Note.m_VolumeColumn || GetVolume() > 0)
 			{
@@ -604,7 +604,7 @@ public:
 		else if (m_StereoControl & 1)
 			FinalPanning = 256 - FinalPanning;
 
-		const int FinalPanning64 = (FinalPanning * 128 / 255 - 64) * m_pSong->GetPanningSeparation() / 128; // Convert 0 - 255 to -64 - 64 and apply the pan separation
+		const int FinalPanning64 = (FinalPanning * 128 / 255 - 64) * GetSong()->GetPanningSeparation() / 128; // Convert 0 - 255 to -64 - 64 and apply the pan separation
 
 		rVolumeL = FinalVolume * (64 - FinalPanning64) >> 6;
 		rVolumeR = FinalVolume * (64 + FinalPanning64) >> 6;
@@ -646,7 +646,7 @@ public:
 	{
 		const int Period = GetCurrentPeriod();
 
-		if (m_pSong->HasFormatFlag(FLAG_AMIGA_LIMITS))
+		if (HasSongFlag(FLAG_AMIGA_LIMITS))
 			return FClamp(Period, AMIGA_LIMIT_MIN, AMIGA_LIMIT_MAX);
 		else
 			return FClamp(Period, PERIOD_LIMIT_MIN, PERIOD_LIMIT_MAX);
@@ -714,7 +714,7 @@ public:
 		if (Period > 0)
 		{
 			// Without the Amiga limits a period above the limit is kept and plays at the limit
-			if (m_pSong->HasFormatFlag(FLAG_AMIGA_LIMITS))
+			if (HasSongFlag(FLAG_AMIGA_LIMITS))
 				SetPeriod(FClamp(Period, AMIGA_LIMIT_MIN, AMIGA_LIMIT_MAX));
 			else
 				SetPeriod(Period);
@@ -724,7 +724,7 @@ public:
 		else
 		{
 			// With the Amiga limits the period stays at the lowest limit, so the next row plays the voice on there
-			if (m_pSong->HasFormatFlag(FLAG_AMIGA_LIMITS))
+			if (HasSongFlag(FLAG_AMIGA_LIMITS))
 			{
 				SetPeriod(AMIGA_LIMIT_MIN);
 				SetPeriodAdd(-AMIGA_LIMIT_MIN);
@@ -826,7 +826,7 @@ public:
 
 		const bool bFineVolSlideUp = a != 0x0 && b == 0xF;
 		const bool bFineVolSlideDown = a == 0xF && b != 0x0;
-		const bool bST300VolumeSlides = m_pSong->HasFormatFlag(FLAG_ST300_VOLUMESLIDES);
+		const bool bST300VolumeSlides = HasSongFlag(FLAG_ST300_VOLUMESLIDES);
 
 		if (bFineVolSlideUp || bFineVolSlideDown)
 		{
@@ -1059,7 +1059,7 @@ public:
 			const uint8 Depth = m_VibratoParam & 0xF;
 
 			// The ST2 vibrato flag doubles the depth
-			const int Shift = (bFine ? 7 : 5) - (m_pSong->HasFormatFlag(FLAG_ST2_VIBRATO) ? 1 : 0);
+			const int Shift = (bFine ? 7 : 5) - (HasSongFlag(FLAG_ST2_VIBRATO) ? 1 : 0);
 
 			if (m_VibratoControl & 4)
 				m_VibratoPosition &= 0x3F;
@@ -1331,7 +1331,26 @@ public:
 	// ----------------------------------------------------------------
 	bool IsAdlibChannel() const
 	{
-		return m_pSong->GetAdlibChannel(GetChannel()) != -1;
+		return GetSong()->GetAdlibChannel(GetChannel()) != -1;
+	}
+
+private:
+	// ----------------------------------------------------------------
+	// Function:	GetSong
+	// Description:	Returns the song, which is an ST3 song in the ST3 replayer
+	// ----------------------------------------------------------------
+	const FModuleSong_ST3* GetSong() const
+	{
+		return m_pSequencer->GetSong();
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	HasSongFlag
+	// Description:	N/A
+	// ----------------------------------------------------------------
+	bool HasSongFlag(int Flag) const
+	{
+		return GetSong()->HasFlag(Flag);
 	}
 
 private:

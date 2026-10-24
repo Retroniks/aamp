@@ -15,10 +15,11 @@
 FModuleSequencer_IT::FModuleSequencer_IT(const FModuleSong* pSong, FModuleState* pState)
 	: FModuleSequencer(pSong, pState)
 {
+	F_ASSERT(pSong->IsTracker(FModuleSong::TRACKER_IT));
 	m_GlobalVolume = uint8(pSong->GetInitialGlobalVolume());
 
 	// The MIDI configuration of the song or the default of IT2
-	const FArray<char>& MIDIConfiguration = pSong->GetMIDIConfiguration();
+	const FArray<char>& MIDIConfiguration = GetSong()->GetMIDIConfiguration();
 	if (MIDIConfiguration.GetNum() == MIDI_CONFIGURATION_SIZE)
 		FMemory::Copy(m_aMIDIConfiguration, MIDIConfiguration.GetPtr(), sizeof(m_aMIDIConfiguration));
 	else
@@ -76,7 +77,7 @@ void FModuleSequencer_IT::CollectVirtualChannels(const FArray<FModuleChannel*>&,
 bool FModuleSequencer_IT::SetStartOrder(int iOrder)
 {
 	iOrder = FindOrder(iOrder);
-	if (iOrder < 0 || !m_pSong->IsValidPattern(m_pSong->GetOrder(iOrder)))
+	if (iOrder < 0 || !GetSong()->IsValidPattern(GetSong()->GetOrder(iOrder)))
 		return false;
 
 	// The order search starts after the order
@@ -100,7 +101,7 @@ bool FModuleSequencer_IT::ResetRow()
 		if (iOrder < 0 || !m_pState->SetOrder(iOrder, 0))
 		{
 			m_bEndOfSong = true;
-			m_pState->SetRow(m_pSong->GetPattern(m_pState->GetPattern()).GetNumRows());
+			m_pState->SetRow(GetSong()->GetPattern(m_pState->GetPattern()).GetNumRows());
 
 			return true;
 		}
@@ -390,7 +391,7 @@ void FModuleSequencer_IT::SetFilter(const FModuleChannel_IT* pHost, FModuleVirtu
 // ----------------------------------------------------------------
 bool FModuleSequencer_IT::IsInstrumentMode() const
 {
-	return m_pSong->HasFormatFlag(FModuleChannel_IT::SONG_FLAG_INSTRUMENT_MODE);
+	return GetSong()->HasFlag(FModuleChannel_IT::SONG_FLAG_INSTRUMENT_MODE);
 }
 
 // ----------------------------------------------------------------
@@ -404,7 +405,7 @@ int FModuleSequencer_IT::FindOrder(int iOrder, bool bWrap) const
 
 	for (;;)
 	{
-		const int iPattern = iOrder < F_MOD_MAX_ORDERS ? m_pSong->GetOrder(iOrder) : 0xFF;
+		const int iPattern = iOrder < F_MOD_MAX_ORDERS ? GetSong()->GetOrder(iOrder) : 0xFF;
 		if (iPattern < MAX_PATTERNS)
 			return iOrder;
 
@@ -430,7 +431,7 @@ int FModuleSequencer_IT::FindOrder(int iOrder, bool bWrap) const
 void FModuleSequencer_IT::SkipToRow()
 {
 	const int iPattern = m_pState->GetPattern();
-	const FModulePattern& Pattern = m_pSong->GetPattern(iPattern);
+	const FModulePattern& Pattern = GetSong()->GetPattern(iPattern);
 
 	m_NumberOfRows = uint16(Pattern.GetNumRows());
 	if (m_ProcessRow >= m_NumberOfRows)

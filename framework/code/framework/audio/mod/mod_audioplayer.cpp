@@ -19,7 +19,6 @@ F_ASSERT_STATIC(std::is_trivially_destructible_v<FModuleVisFrame>);
 // ----------------------------------------------------------------
 FModuleAudioPlayer::FModuleAudioPlayer(FSubmixVoice& rSubmix) : m_pSubmix(&rSubmix)
 {
-	FMemory::Zero(m_CurrentVisFrame);
 }
 
 // ----------------------------------------------------------------
@@ -81,7 +80,7 @@ void FModuleAudioPlayer::Stop()
 	m_Frame = {};
 
 	F_CRITICAL_SECTION_SCOPE(m_MutexVisFrames);
-	FMemory::Zero(m_CurrentVisFrame);
+	m_CurrentVisFrame = {};
 }
 
 // ----------------------------------------------------------------
@@ -596,8 +595,12 @@ void FModuleAudioPlayer::RenderAdlibEvent(int iAdlibChannel, const FModuleEvent&
 	switch (Event.m_Type)
 	{
 	case FModuleEvent::SAMPLE:
-		rVoice.SetInstrument(iAdlibChannel, &m_Replayer.GetSong()->GetInstrument(Event.m_Parameter0).m_Adlib);
+	{
+		const FModuleAdlibInstrument* pAdlib = m_Replayer.GetSong()->GetAdlibInstrument(Event.m_Parameter0);
+		F_ASSERT(pAdlib != nullptr);
+		rVoice.SetInstrument(iAdlibChannel, pAdlib);
 		break;
+	}
 	case FModuleEvent::START:
 		rVoice.KeyOn(iAdlibChannel, true);
 		break;
@@ -628,7 +631,7 @@ void FModuleAudioPlayer::ClearVisualizationData()
 	F_CRITICAL_SECTION_SCOPE(m_MutexVisFrames);
 
 	m_VisFrames.Clear();
-	FMemory::Zero(m_CurrentVisFrame);
+	m_CurrentVisFrame = {};
 }
 
 // ----------------------------------------------------------------
@@ -646,10 +649,7 @@ void FModuleAudioPlayer::ProduceVisualizationData(uint64 SampleClock)
 
 	// A channel without a voice still shows its mute
 	for (int i = 0; i < m_ChannelInfos.GetNum(); i++)
-	{
-		FMemory::Zero(Vis.m_aChannels[i]);
 		Vis.m_aChannels[i].m_bMuted = m_ChannelInfos[i].m_bMute;
-	}
 
 	// A channel shows all virtual channels it owns, which is only one unless the tracker allocates voices dynamically
 	for (const LVirtualChannelInfo& VirtualChannelInfo : m_VirtualChannelInfos)

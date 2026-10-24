@@ -18,9 +18,11 @@
 #include <framework/base/container/arrayview.h>
 #include <framework/base/io/stream.h>
 #include <framework/base/io/memorystream.h>
-#include <framework/audio/mod/replayer/mod.h>
+#include <framework/audio/mod/replayer/mod_load.h>
 #include <framework/audio/mod/replayer/mod_util.h>
 #include <framework/audio/mod/replayer/it/mod_channel_it.h>
+#include <framework/audio/mod/replayer/it/mod_song_it.h>
+#include "mod_song_st3.h"
 
 // S3M constants
 enum
@@ -239,9 +241,9 @@ static bool S3M_LoadInstrument(FReader& rStream, FModuleInstrument& rInstrument,
 
 		// ST3 turns off a loop that ends at its start
 		if ((S3MSample.m_Flags & S3M_SAMPLE_FLAG_LOOP) && S3MSample.m_LoopEnd != S3MSample.m_LoopStart)
-			rSample.m_LoopMode = FModuleWaveform::LOOP_FORWARD;
+			rSample.m_LoopMode = FModuleWaveform::LLoopMode::FORWARD;
 		else
-			rSample.m_LoopMode = FModuleWaveform::LOOP_NONE;
+			rSample.m_LoopMode = FModuleWaveform::LLoopMode::NONE;
 
 		// Non-standard S3M: a stereo sample stores the left channel and then the right one. IT2 only loads the left one
 		const bool bStereo = (S3MSample.m_Flags & S3M_SAMPLE_FLAG_STEREO) != 0 && !bImpulseTracker;
@@ -707,7 +709,7 @@ static FString S3M_GetTrackerName(const S3M_Header& Header, const uint8 aChannel
 // Function:	LoadS3M
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FModuleSong::LoadS3M(FReader& rStream, const FModulePreferences& Preferences, FModuleInfo* pModuleInfo)
+bool FModuleSongLoader::LoadS3M(FUniquePtr<FModuleSong>& rResult, FReader& rStream, const FModulePreferences& Preferences, FModuleInfo* pModuleInfo)
 {
 	// Read header
 	S3M_Header Header;
@@ -763,11 +765,19 @@ bool FModuleSong::LoadS3M(FReader& rStream, const FModulePreferences& Preference
 		return false;
 	}
 
-	// Check flags
-	m_FormatFlags = Header.m_Flags;
+	// Play a module that Impulse Tracker saved as IT2 loads it
+	const bool bConvertToIT = Preferences.m_bConvertS3MToIT && Header.m_CreatedWith >> 12 == S3M_TRACKER_IMPULSE_TRACKER;
+	if (bConvertToIT)
+		Create<FModuleSong_IT>(rResult);
+	else
+		Create<FModuleSong_ST3>(rResult);
 
+	FModuleSong& rSong = *rResult;
+
+	// Check flags
+	uint16 Flags = Header.m_Flags;
 	if (Header.m_CreatedWith == S3M_CREATEDWITH_ST300)
-		m_FormatFlags |= S3M_FLAG_ST300_VOLUMESLIDES;
+		Flags |= S3M_FLAG_ST300_VOLUMESLIDES;
 
 	if (Header.m_Flags & S3M_FLAG_SB_FILTER)
 		FLog::Warning("S3M: \"enable filter/sfx with sb\" not implemented");
@@ -779,9 +789,9 @@ bool FModuleSong::LoadS3M(FReader& rStream, const FModulePreferences& Preference
 
 	// Read pattern orders. ST3 and IT2 play a module with more than 256 orders, where IT2 drops the rest
 	const uint16 nOrders = FMin(Header.m_nOrders, uint16(F_MOD_MAX_ORDERS));
-	F_MOD_HANDLE_IO(rStream.Read(m_aOrders, nOrders));
-	FMemory::Fill(m_aOrders + nOrders, size_t(F_MOD_MAX_ORDERS - nOrders), 0xFF);
-	m_nOrders = nOrders;
+	F_MOD_HANDLE_IO(rStream.Read(rSong.m_aOrders, nOrders));
+	FMemory::Fill(rSong.m_aOrders + nOrders, size_t(F_MOD_MAX_ORDERS - nOrders), 0xFF);
+	rSong.m_nOrders = nOrders;
 
 	for (int i = nOrders; i < Header.m_nOrders; i++)
 	{
@@ -803,12 +813,11 @@ bool FModuleSong::LoadS3M(FReader& rStream, const FModulePreferences& Preference
 	for (int i = 0; i < Header.m_nPatterns; i++)
 		F_MOD_HANDLE_IO(rStream.ReadLE(PatternPointers[i]));
 
-	// Play a module that Impulse Tracker saved as IT2 loads it
-	const bool bConvertToIT = Preferences.m_bConvertS3MToIT && Header.m_CreatedWith >> 12 == S3M_TRACKER_IMPULSE_TRACKER;
-
 	// Map S3M channel index to internal channel index
 	int aChannelMap[32];
-	const int nChannels = S3M_BuildChannelMap(aChannelSettings, bConvertToIT, aChannelMap, m_aAdlibChannel);
+	sint8 aAdlibChannel[F_MOD_MAX_CHANNELS];
+	FMemory::Fill(aAdlibChannel, sizeof(aAdlibChannel), 0xFF);
+	const int nChannels = S3M_BuildChannelMap(aChannelSettings, bConvertToIT, aChannelMap, aAdlibChannel);
 	if (nChannels == 0 || nChannels > F_MOD_MAX_CHANNELS)
 	{
 		FLog::Error("S3M: %i channels, max is %i", nChannels, F_MOD_MAX_CHANNELS);
@@ -823,21 +832,21 @@ bool FModuleSong::LoadS3M(FReader& rStream, const FModulePreferences& Preference
 	}
 
 	// Set initial panning
-	S3M_SetInitialPanning(aChannelSettings, aPanSettings, aChannelMap, m_aInitialPanning);
+	S3M_SetInitialPanning(aChannelSettings, aPanSettings, aChannelMap, rSong.m_aInitialPanning);
 
 	// A mono song plays every channel at the centre, including the pans of S8x
 	if (!(Header.m_MasterVolume & S3M_MASTERVOLUME_STEREO))
-		m_PanningSeparation = 0;
+		rSong.m_PanningSeparation = 0;
 
-	// Load instruments
+	// Load instruments, which the conversion to IT replaces with IT instruments
 	{
-		AllocateInstruments(Header.m_nInstruments);
+		rSong.AllocateInstruments<FModuleInstrument>(Header.m_nInstruments);
 
 		for (int i = 0; i < Header.m_nInstruments; i++)
 		{
 			F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::BEGIN, InstrumentPointers[i] * 16));
 
-			if (!S3M_LoadInstrument(rStream, m_Instruments[i], m_Samples, pModuleInfo, bConvertToIT))
+			if (!S3M_LoadInstrument(rStream, *rSong.m_Instruments[i], rSong.m_Samples, pModuleInfo, bConvertToIT))
 				return false;
 		}
 	}
@@ -846,13 +855,13 @@ bool FModuleSong::LoadS3M(FReader& rStream, const FModulePreferences& Preference
 	{
 		// A pattern that is not in the file plays as 64 empty rows
 		int nPatterns = Header.m_nPatterns;
-		for (int i = 0; i < m_nOrders; i++)
+		for (int i = 0; i < rSong.m_nOrders; i++)
 		{
-			if (m_aOrders[i] < 254)
-				nPatterns = FMax(nPatterns, m_aOrders[i] + 1);
+			if (rSong.m_aOrders[i] < 254)
+				nPatterns = FMax(nPatterns, rSong.m_aOrders[i] + 1);
 		}
 
-		AllocatePatterns(nPatterns);
+		rSong.AllocatePatterns(nPatterns);
 
 		for (int i = 0; i < nPatterns; i++)
 		{
@@ -865,25 +874,23 @@ bool FModuleSong::LoadS3M(FReader& rStream, const FModulePreferences& Preference
 			{
 				F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::BEGIN, PatternPointers[i] * 16));
 
-				if (!S3M_LoadPattern(rStream, m_Patterns[i], aChannelMap, nChannels, bConvertToIT))
+				if (!S3M_LoadPattern(rStream, rSong.m_Patterns[i], aChannelMap, nChannels, bConvertToIT))
 					return false;
 			}
 			else
 			{
-				m_Patterns[i].ConstructEmpty(64);
+				rSong.m_Patterns[i].ConstructEmpty(64);
 			}
 		}
 	}
 
 	// Initialize
-	m_bLoaded = true;
-	m_Tracker = FModuleSong::TRACKER_ST3;
-	m_AdlibGain = S3M_GetAdlibGain(Header.m_MasterVolume);
-	m_nChannels = uint8(nChannels);
-	m_InitialTempo = Header.m_InitialTempo > 0x20 ? Header.m_InitialTempo : 0x7D;
-	m_InitialSpeed = FMax(Header.m_InitialSpeed, uint8(1));
-	m_InitialGlobalVolume = Header.m_GlobalVolume;
-	m_iRestartPosition = 0;
+	rSong.m_bLoaded = true;
+	rSong.m_nChannels = uint8(nChannels);
+	rSong.m_InitialTempo = Header.m_InitialTempo > 0x20 ? Header.m_InitialTempo : 0x7D;
+	rSong.m_InitialSpeed = FMax(Header.m_InitialSpeed, uint8(1));
+	rSong.m_InitialGlobalVolume = Header.m_GlobalVolume;
+	rSong.m_iRestartPosition = 0;
 
 	// Convert S3M to IT if applicable
 	if (bConvertToIT)
@@ -894,7 +901,13 @@ bool FModuleSong::LoadS3M(FReader& rStream, const FModulePreferences& Preference
 		Params.m_MasterVolume = Header.m_MasterVolume;
 		FMemory::Copy(Params.m_aChannelSettings, aChannelSettings);
 		FMemory::Copy(Params.m_aPanSettings, aPanSettings);
-		ConvertS3MToIT(Params);
+		ConvertS3MToIT(static_cast<FModuleSong_IT&>(rSong), Params);
+	}
+	else
+	{
+		FMemory::Copy(rSong.m_aAdlibChannel, aAdlibChannel);
+		rSong.m_AdlibGain = S3M_GetAdlibGain(Header.m_MasterVolume);
+		static_cast<FModuleSong_ST3&>(rSong).m_Flags = Flags;
 	}
 
 	// Module info
@@ -918,16 +931,16 @@ bool FModuleSong::LoadS3M(FReader& rStream, const FModulePreferences& Preference
 // Function:	ConvertS3MToIT
 // Description:	N/A
 // ----------------------------------------------------------------
-void FModuleSong::ConvertS3MToIT(const S3M_ConvertITParams& Params)
+void FModuleSongLoader::ConvertS3MToIT(FModuleSong_IT& rSong, const S3M_ConvertITParams& Params)
 {
-	m_Tracker = FModuleSong::TRACKER_IT;
-	m_InitialTempo = FMax(Params.m_InitialTempo, uint8(31));
-	m_InitialGlobalVolume = uint8(Params.m_GlobalVolume * 2);
-	m_PanningSeparation = 128;
+	// The AdLib channels, gain and flags of ST3 are dropped, as IT2 plays every channel as a sample channel
+	rSong.m_InitialTempo = FMax(Params.m_InitialTempo, uint8(31));
+	rSong.m_InitialGlobalVolume = uint8(Params.m_GlobalVolume * 2);
+	rSong.m_PanningSeparation = 128;
 
-	m_FormatFlags = FModuleChannel_IT::SONG_FLAG_OLD_EFFECTS;
+	rSong.m_Flags = FModuleChannel_IT::SONG_FLAG_OLD_EFFECTS;
 	if (Params.m_MasterVolume & S3M_MASTERVOLUME_STEREO)
-		m_FormatFlags |= FModuleChannel_IT::SONG_FLAG_STEREO;
+		rSong.m_Flags |= FModuleChannel_IT::SONG_FLAG_STEREO;
 
 	// IT2 pans a left channel to 0 and a right channel to 64 and centres the rest
 	for (int i = 0; i < 32; i++)
@@ -946,13 +959,13 @@ void FModuleSong::ConvertS3MToIT(const S3M_ConvertITParams& Params)
 		if (Params.m_aPanSettings[i] & F_BIT(5))
 			Panning = uint8((((Params.m_aPanSettings[i] & 0xF) << 2) + 2) | (Panning & 128));
 
-		m_aInitialPanning[i] = Panning;
+		rSong.m_aInitialPanning[i] = Panning;
 	}
 
 	// IT2 plays the sample with the number of the instrument, which has no data for an AdLib or empty instrument
-	for (int i = 0; i < m_Instruments.GetNum(); i++)
+	for (int i = 0; i < rSong.m_Instruments.GetNum(); i++)
 	{
-		const FModuleInstrument& Instrument = m_Instruments[i];
+		const FModuleInstrument& Instrument = *rSong.m_Instruments[i];
 		if (Instrument.GetNumSamples() == 0)
 		{
 			FModuleSample* pSample = new FModuleSample;
@@ -962,22 +975,25 @@ void FModuleSong::ConvertS3MToIT(const S3M_ConvertITParams& Params)
 				pSample->m_FineTune = Instrument.m_Adlib.m_C4Frequency;
 			}
 
-			m_Samples.InsertAt(i, FUniquePtr<FModuleSample>(pSample));
+			rSong.m_Samples.InsertAt(i, FUniquePtr<FModuleSample>(pSample));
 		}
 
-		m_Samples[i]->m_Panning = 32;
+		rSong.m_Samples[i]->m_Panning = 32;
+
+		// IT2 plays the instrument with the defaults of an IT instrument
+		rSong.m_Instruments[i].Reset(new FModuleInstrument_IT(Instrument));
 	}
 
 	// IT2 keeps the channels up to the last one with data
-	const int nLoadedChannels = m_nChannels;
+	const int nLoadedChannels = rSong.m_nChannels;
 	int nChannels = 1;
-	for (const FModulePattern& Pattern : m_Patterns)
+	for (const FModulePattern& Pattern : rSong.m_Patterns)
 	{
 		for (const FModuleNote& Note : Pattern.GetNotes())
 			nChannels = FMax(nChannels, Note.m_Index % nLoadedChannels + 1);
 	}
 
-	for (FModulePattern& rPattern : m_Patterns)
+	for (FModulePattern& rPattern : rSong.m_Patterns)
 	{
 		FArray<FModuleNote> Notes;
 
@@ -1049,5 +1065,5 @@ void FModuleSong::ConvertS3MToIT(const S3M_ConvertITParams& Params)
 		rPattern.Construct(Notes, rPattern.GetNumRows());
 	}
 
-	m_nChannels = uint8(nChannels);
+	rSong.m_nChannels = uint8(nChannels);
 }

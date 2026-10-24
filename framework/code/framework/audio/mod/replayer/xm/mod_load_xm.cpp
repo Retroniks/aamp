@@ -23,8 +23,9 @@
 #include <framework/base/container/flatmap.h>
 #include <framework/base/io/stream.h>
 #include <framework/base/io/memorystream.h>
-#include <framework/audio/mod/replayer/mod.h>
+#include <framework/audio/mod/replayer/mod_load.h>
 #include "mod_channel_ft2.h"
+#include "mod_song_ft2.h"
 
 // XM constants
 enum
@@ -322,7 +323,7 @@ static bool XM_LoadPattern(FReader& rStream, FModulePattern& rPattern, int nChan
 // Function:	XM_LoadInstrument
 // Description:	Loads the instrument and sample headers
 // ----------------------------------------------------------------
-static bool XM_LoadInstrument(FReader& rStream, XM_Instrument& rXMInstrument, FModuleInstrument& rInstrument, FArray<FUniquePtr<FModuleSample>>& rSamples, FModuleInfo* pInfo)
+static bool XM_LoadInstrument(FReader& rStream, XM_Instrument& rXMInstrument, FModuleInstrument_FT2& rInstrument, FArray<FUniquePtr<FModuleSample>>& rSamples, FModuleInfo* pInfo)
 {
 	FMemory::Zero(rXMInstrument);
 
@@ -427,6 +428,7 @@ static bool XM_LoadInstrument(FReader& rStream, XM_Instrument& rXMInstrument, FM
 		// Copy some data from XM instrument to internal instrument
 		for (int i = 0; i < XM_MAX_NOTES; i++)
 			rInstrument.m_aKeyboard[i].m_iSample = rXMInstrument.m_aNoteToSample[i];
+
 		rInstrument.m_Vibrato.m_Type = rXMInstrument.m_VibratoType;
 		rInstrument.m_Vibrato.m_Sweep = rXMInstrument.m_VibratoSweep;
 		rInstrument.m_Vibrato.m_Depth = rXMInstrument.m_VibratoDepth;
@@ -478,11 +480,11 @@ static bool XM_LoadInstrument(FReader& rStream, XM_Instrument& rXMInstrument, FM
 				rSample.m_RelativeNote = rXMSample.m_RelativeNote;
 
 				if (rXMSample.m_Flags & XM_SAMPLE_FLAG_LOOP_PINGPONG)
-					rSample.m_LoopMode = FModuleWaveform::LOOP_BIDIRECTIONAL;
+					rSample.m_LoopMode = FModuleWaveform::LLoopMode::BIDIRECTIONAL;
 				else if (rXMSample.m_Flags & XM_SAMPLE_FLAG_LOOP)
-					rSample.m_LoopMode = FModuleWaveform::LOOP_FORWARD;
+					rSample.m_LoopMode = FModuleWaveform::LLoopMode::FORWARD;
 				else
-					rSample.m_LoopMode = FModuleWaveform::LOOP_NONE;
+					rSample.m_LoopMode = FModuleWaveform::LLoopMode::NONE;
 			}
 			else
 				rSample.m_bValid = false;
@@ -897,7 +899,7 @@ static FString XM_GetTrackerName(const XM_Header& Header, const FArray<XM_Instru
 // Function:	LoadXM
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FModuleSong::LoadXM(FReader& rStream, const FModulePreferences&, FModuleInfo* pModuleInfo)
+bool FModuleSongLoader::LoadXM(FUniquePtr<FModuleSong>& rResult, FReader& rStream, const FModulePreferences&, FModuleInfo* pModuleInfo)
 {
 	// Read header
 	XM_Header Header;
@@ -961,15 +963,17 @@ bool FModuleSong::LoadXM(FReader& rStream, const FModulePreferences&, FModuleInf
 		return false;
 	}
 
+	FModuleSong_FT2& rSong = Create<FModuleSong_FT2>(rResult);
+
 	// Read pattern orders
-	F_MOD_HANDLE_IO(rStream.ReadArrayNE(m_aOrders, 256));
+	F_MOD_HANDLE_IO(rStream.ReadArrayNE(rSong.m_aOrders, 256));
 
 	// Count used patterns
 	int nUsedPatterns = 0;
 	for (int i = 0; i < Header.m_nOrders; i++)
 	{
-		if (m_aOrders[i] + 1 > nUsedPatterns)
-			nUsedPatterns = m_aOrders[i] + 1;
+		if (rSong.m_aOrders[i] + 1 > nUsedPatterns)
+			nUsedPatterns = rSong.m_aOrders[i] + 1;
 	}
 
 	F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::BEGIN, 60 + Header.m_HeaderSize));
@@ -977,7 +981,7 @@ bool FModuleSong::LoadXM(FReader& rStream, const FModulePreferences&, FModuleInf
 	// Allocate instruments
 	FArray<XM_Instrument> XMInstruments;
 	XMInstruments.SetNum(Header.m_nInstruments);
-	AllocateInstruments(Header.m_nInstruments);
+	rSong.AllocateInstruments<FModuleInstrument_FT2>(Header.m_nInstruments);
 
 	// Versions before 0x0104 store all instrument and sample headers before the patterns and all sample data after them
 	const bool bOldLayout = Header.m_Version < 0x0104;
@@ -987,20 +991,20 @@ bool FModuleSong::LoadXM(FReader& rStream, const FModulePreferences&, FModuleInf
 	{
 		for (int i = 0; i < Header.m_nInstruments; i++)
 		{
-			if (!XM_LoadInstrument(rStream, XMInstruments[i], m_Instruments[i], m_Samples, pModuleInfo))
+			if (!XM_LoadInstrument(rStream, XMInstruments[i], GetInstrument<FModuleInstrument_FT2>(rSong, i), rSong.m_Samples, pModuleInfo))
 				return false;
 		}
 	}
 
 	// Load patterns
 	{
-		AllocatePatterns(FMax((int)Header.m_nPatterns, nUsedPatterns));
+		rSong.AllocatePatterns(FMax((int)Header.m_nPatterns, nUsedPatterns));
 
 		FFlatMap<int, int> InvalidNotes;
 		int nTruncatedPatterns = 0;
 		for (int i = 0; i < Header.m_nPatterns; i++)
 		{
-			if (!XM_LoadPattern(rStream, m_Patterns[i], Header.m_nChannels, Header.m_Version, InvalidNotes, nTruncatedPatterns))
+			if (!XM_LoadPattern(rStream, rSong.m_Patterns[i], Header.m_nChannels, Header.m_Version, InvalidNotes, nTruncatedPatterns))
 				return false;
 		}
 
@@ -1011,17 +1015,17 @@ bool FModuleSong::LoadXM(FReader& rStream, const FModulePreferences&, FModuleInf
 			FLog::Warning("XM: Invalid note number %i (%i times)", It.GetKey(), *It);
 
 		for (int i = Header.m_nPatterns; i < nUsedPatterns; i++)
-			m_Patterns[i].ConstructEmpty(64); // Empty pattern with default length
+			rSong.m_Patterns[i].ConstructEmpty(64); // Empty pattern with default length
 	}
 
 	// Load instruments. Truncated sample data loads like in FT2 when no instrument header follows it, the next header fails to read otherwise
 	bool bSampleDataTruncated = false;
 	for (int i = 0; i < Header.m_nInstruments; i++)
 	{
-		if (!bOldLayout && !XM_LoadInstrument(rStream, XMInstruments[i], m_Instruments[i], m_Samples, pModuleInfo))
+		if (!bOldLayout && !XM_LoadInstrument(rStream, XMInstruments[i], GetInstrument<FModuleInstrument_FT2>(rSong, i), rSong.m_Samples, pModuleInfo))
 			return false;
 
-		XM_LoadSampleData(rStream, XMInstruments[i], m_Instruments[i], bSampleDataTruncated);
+		XM_LoadSampleData(rStream, XMInstruments[i], *rSong.m_Instruments[i], bSampleDataTruncated);
 	}
 
 	if (bSampleDataTruncated)
@@ -1034,21 +1038,20 @@ bool FModuleSong::LoadXM(FReader& rStream, const FModulePreferences&, FModuleInf
 
 	// Set initial panning
 	for (int i = 0; i < F_MOD_MAX_CHANNELS; i++)
-		m_aInitialPanning[i] = 128;
+		rSong.m_aInitialPanning[i] = 128;
 
 	// Initialize
-	m_bLoaded = true;
-	m_Tracker = FModuleSong::TRACKER_FT2;
-	m_nOrders = Header.m_nOrders;
-	m_nChannels = (uint8)Header.m_nChannels;
-	m_FormatFlags = (Header.m_Flags & XM_FLAG_LINEAR_FREQUENCY_TABLE) ? FModuleChannel_FT2::FLAG_LINEAR_FREQUENCY_TABLE : 0;
-	m_InitialTempo = (uint8)Header.m_Tempo;
-	m_InitialSpeed = (uint8)FMax(int(Header.m_Speed), 1);
-	m_InitialGlobalVolume = 64;
-	m_iRestartPosition = Header.m_RestartPosition;
+	rSong.m_Flags = (Header.m_Flags & XM_FLAG_LINEAR_FREQUENCY_TABLE) ? FModuleChannel_FT2::FLAG_LINEAR_FREQUENCY_TABLE : 0;
+	rSong.m_bLoaded = true;
+	rSong.m_nOrders = Header.m_nOrders;
+	rSong.m_nChannels = (uint8)Header.m_nChannels;
+	rSong.m_InitialTempo = (uint8)Header.m_Tempo;
+	rSong.m_InitialSpeed = (uint8)FMax(int(Header.m_Speed), 1);
+	rSong.m_InitialGlobalVolume = 64;
+	rSong.m_iRestartPosition = Header.m_RestartPosition;
 
-	if (m_iRestartPosition > m_nOrders || m_iRestartPosition >= 256)
-		m_iRestartPosition = 0;
+	if (rSong.m_iRestartPosition > rSong.m_nOrders || rSong.m_iRestartPosition >= 256)
+		rSong.m_iRestartPosition = 0;
 
 	// Module info
 	if (pModuleInfo)

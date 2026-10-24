@@ -13,30 +13,6 @@
 F_ASSERT_STATIC(std::is_trivially_destructible_v<FModuleState>);
 
 // ----------------------------------------------------------------
-// Function:	FModuleEvent
-// Description:	N/A
-// ----------------------------------------------------------------
-FModuleEvent::FModuleEvent(LType Type, uint8 iChannel, uint16 iVirtualChannel, int32 Parameter0, int32 Parameter1)
-	: m_Type(Type)
-	, m_iChannel(iChannel)
-	, m_iVirtualChannel(iVirtualChannel)
-	, m_Parameter0(Parameter0)
-	, m_Parameter1(Parameter1)
-{
-}
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-// ----------------------------------------------------------------
-// Function:	FModuleState
-// Description:	N/A
-// ----------------------------------------------------------------
-FModuleState::FModuleState()
-{
-	FMemory::Zero(*this);
-}
-
-// ----------------------------------------------------------------
 // Function:	ResetSong
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -184,13 +160,10 @@ bool FModuleState::SetGlobalVolume(int GlobalVolume)
 
 // ----------------------------------------------------------------
 // Function:	FModuleReplayer
-// Description:	N/A
+// Description:	Defined here where m_pSequencer can be destroyed, as FModuleSequencer is incomplete in the header
 // ----------------------------------------------------------------
 FModuleReplayer::FModuleReplayer()
 {
-	m_pSong = nullptr;
-	m_bEndOfSong = false;
-	m_CachedNoteIndex = 0;
 }
 
 // ----------------------------------------------------------------

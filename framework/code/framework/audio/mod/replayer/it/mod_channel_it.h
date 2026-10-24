@@ -7,6 +7,7 @@
 #pragma once
 
 #include <framework/audio/mod/replayer/mod_channel.h>
+#include "mod_song_it.h"
 
 class FModuleSequencer_IT;
 class FModuleVirtualChannel_IT;
@@ -171,20 +172,18 @@ private:
 	// Starts the slave of the channel for a new note in sample mode. Returns nullptr if the sample does not play
 	FModuleVirtualChannel_IT* AllocateChannelSample(uint8& rFlags);
 	// Starts a slave for a new note of an instrument. Returns nullptr if the sample does not play
-	FModuleVirtualChannel_IT* AllocateChannelInstrument(FModuleVirtualChannel_IT* pSlave, const FModuleInstrument* pInstrument, uint8& rFlags);
+	FModuleVirtualChannel_IT* AllocateChannelInstrument(FModuleVirtualChannel_IT* pSlave, const FModuleInstrument_IT* pInstrument, uint8& rFlags);
 	// Returns the slave of the channel that the duplicate check of an instrument matches or nullptr
-	FModuleVirtualChannel_IT* DuplicateCheck(const FModuleInstrument* pInstrument, uint8 DCValue) const;
+	FModuleVirtualChannel_IT* DuplicateCheck(const FModuleInstrument_IT* pInstrument, uint8 DCValue) const;
 	// Sets up a slave for the instrument of a new note
-	void InitPlayInstrument(FModuleVirtualChannel_IT* pSlave, const FModuleInstrument* pInstrument);
+	void InitPlayInstrument(FModuleVirtualChannel_IT* pSlave, const FModuleInstrument_IT* pInstrument);
 	// Applies the random volume and pan of the instrument to the slave
 	void ApplyRandomValues();
 
 	// Returns the sample of a 1 based sample number or nullptr if it does not play
 	const FModuleSample* GetPlayableSample(int SampleNumber) const;
 	// Returns the instrument of a 1 based instrument number or nullptr if it is not in the song
-	const FModuleInstrument* GetInstrument(int InstrumentNumber) const;
-	// Converts a note of the song to IT's note byte, 253 - 255 for fade, cut and off
-	static uint8 ToITNote(int Note);
+	const FModuleInstrument_IT* GetInstrument(int InstrumentNumber) const;
 
 	// Runs the volume column command of the cell on the first tick of a row
 	void InitVolumeEffect();
@@ -309,119 +308,69 @@ private:
 	void CommandY();
 	// Zxx
 	void InitCommandZ();
+	// Returns the song, which is an IT song in the IT replayer
+	const FModuleSong_IT* GetSong() const;
+	// Returns true if the song has a SONG_FLAG_* flag
+	bool HasSongFlag(int Flag) const;
+
+	// Converts a note of the song to the note byte of IT, 253 - 255 for fade, cut and off
+	static uint8 ToITNote(int Note);
 
 private:
-	// Song flow shared by all channels
-	FModuleSequencer_IT* m_pSequencer;
-	// Slave channel the notes play on, kept after the slave has been let go
-	FModuleVirtualChannel_IT* m_pSlave = nullptr;
+	FModuleSequencer_IT* m_pSequencer;				// Song flow shared by all channels
+	FModuleVirtualChannel_IT* m_pSlave = nullptr;	// Slave channel the notes play on, kept after the slave has been let go
 
-	// State of the command that plays
-	uint8 m_aMiscEffectData[16] = {};
+	uint8 m_aMiscEffectData[16] = {};				// State of the command that plays
+	uint32 m_PortaFreq = 0;							// Frequency the tone portamento slides to
+	uint16 m_Flags = 0;								// FLAG_* of the channel
+	uint8 m_NotePackMask = 0;						// Fields of the current cell
+	uint8 m_RawNote = 0;							// Note of the cell, 253 - 255 for fade, cut and off
+	uint8 m_Instrument = 0;							// 1 based instrument of the cell
+	uint8 m_RawVolumeColumn = 0;					// Volume column of the cell
+	uint8 m_Cmd = 0;								// Command of the cell, 1 for A
+	uint8 m_CmdValue = 0;							// Command value of the cell
+	uint8 m_TranslatedNote = 0;						// Note that plays
+	uint8 m_Sample = 0;								// 1 based sample that plays
+	uint8 m_VolumeSet = 0;							// Volume of new notes (0 - 64)
+	uint8 m_VolumeCmd = 0;							// Volume column command of the cell
+	uint8 m_VolumeCmdValue = 0;						// Last value of the volume column volume slides
+	int8 m_VolumeSlideDelta = 0;					// Volume step per tick of Dxy
+	uint8 m_EffectMem_DKL = 0;						// Last value of Dxy, Kxy and Lxy
+	uint8 m_EffectMem_N = 0;						// Last value of Nxy
+	uint8 m_EffectMem_O = 0;						// Last value of Oxx
+	uint8 m_EffectMem_P = 0;						// Last value of Pxy
+	uint8 m_HighSampleOffset = 0;					// High byte of Oxx set by SAx
+	uint8 m_EffectMem_EFG = 0;						// Last value of Exx, Fxx and Gxx
+	uint8 m_EffectMem_G_Compat = 0;					// Last value of Gxx with compatible Gxx
+	uint8 m_VibratoWaveform = 0;					// Waveform of the vibrato (0 - 3), 3 is random
+	uint8 m_VibratoPos = 0;							// Waveform position of the vibrato
+	uint8 m_VibratoDepth = 0;						// Depth of the vibrato
+	uint8 m_VibratoSpeed = 0;						// Speed of the vibrato
+	int8 m_LastVibratoData = 0;						// Waveform value of the last vibrato tick
+	uint8 m_TremoloWaveform = 0;					// Waveform of the tremolo (0 - 3), 3 is random
+	uint8 m_TremoloPos = 0;							// Waveform position of the tremolo
+	uint8 m_TremoloDepth = 0;						// Depth of the tremolo
+	uint8 m_TremoloSpeed = 0;						// Speed of the tremolo
+	int8 m_LastTremoloData = 0;						// Waveform value of the last tremolo tick
+	uint8 m_PanbrelloWaveform = 0;					// Waveform of the panbrello (0 - 3), 3 is random
+	uint8 m_PanbrelloPos = 0;						// Waveform position or ticks to the next random value
+	uint8 m_PanbrelloDepth = 0;						// Depth of the panbrello
+	uint8 m_PanbrelloSpeed = 0;						// Speed of the panbrello
+	int8 m_LastPanbrelloData = 0;					// Last random value of the panbrello
+	uint8 m_EffectMem_I = 0;						// Last value of Ixy
+	uint8 m_EffectMem_J = 0;						// Last value of Jxy
+	uint8 m_EffectMem_Q = 0;						// Last value of Qxy
+	uint8 m_EffectMem_W = 0;						// Last value of Wxy
+	uint8 m_TremorCount = 0;						// Ticks left of the tremor state
+	uint8 m_TremorOnOff = 0;						// 1 while the tremor plays the note
+	uint8 m_RetrigCount = 0;						// Ticks left to the next retrig
+	uint8 m_EffectMem_S = 0;						// Last value of Sxy
+	uint8 m_EffectMem_T = 0;						// Last value of Txx
+	uint8 m_EffectMem_SFx = 0;						// Macro of Zxx below 80, set by SFx
+	uint8 m_PattLoopStartRow = 0;					// Row SBx jumps back to
+	uint8 m_PattLoopCount = 0;						// Jumps back of SBx left
+	uint8 m_ChannelPan;								// Pan of new notes (0 - 64 or PAN_SURROUND)
+	uint8 m_ChannelVolume;							// Channel volume (0 - 64)
 
-	// Frequency the tone portamento slides to
-	uint32 m_PortaFreq = 0;
-
-	// FLAG_* of the channel
-	uint16 m_Flags = 0;
-
-	// Fields of the current cell
-	uint8 m_NotePackMask = 0;
-	// Note of the cell, 253 - 255 for fade, cut and off
-	uint8 m_RawNote = 0;
-	// 1 based instrument of the cell
-	uint8 m_Instrument = 0;
-	// Volume column of the cell
-	uint8 m_RawVolumeColumn = 0;
-	// Command of the cell, 1 for A
-	uint8 m_Cmd = 0;
-	// Command value of the cell
-	uint8 m_CmdValue = 0;
-	// Note that plays
-	uint8 m_TranslatedNote = 0;
-	// 1 based sample that plays
-	uint8 m_Sample = 0;
-	// Volume of new notes (0 - 64)
-	uint8 m_VolumeSet = 0;
-	// Volume column command of the cell
-	uint8 m_VolumeCmd = 0;
-	// Last value of the volume column volume slides
-	uint8 m_VolumeCmdValue = 0;
-	// Volume step per tick of Dxy
-	int8 m_VolumeSlideDelta = 0;
-	// Last value of Dxy, Kxy and Lxy
-	uint8 m_EffectMem_DKL = 0;
-	// Last value of Nxy
-	uint8 m_EffectMem_N = 0;
-	// Last value of Oxx
-	uint8 m_EffectMem_O = 0;
-	// Last value of Pxy
-	uint8 m_EffectMem_P = 0;
-	// High byte of Oxx set by SAx
-	uint8 m_HighSampleOffset = 0;
-	// Last value of Exx, Fxx and Gxx
-	uint8 m_EffectMem_EFG = 0;
-	// Last value of Gxx with compatible Gxx
-	uint8 m_EffectMem_G_Compat = 0;
-	// Waveform of the vibrato (0 - 3), 3 is random
-	uint8 m_VibratoWaveform = 0;
-	// Waveform position of the vibrato
-	uint8 m_VibratoPos = 0;
-	// Depth of the vibrato
-	uint8 m_VibratoDepth = 0;
-	// Speed of the vibrato
-	uint8 m_VibratoSpeed = 0;
-	// Waveform value of the last vibrato tick
-	int8 m_LastVibratoData = 0;
-	// Waveform of the tremolo (0 - 3), 3 is random
-	uint8 m_TremoloWaveform = 0;
-	// Waveform position of the tremolo
-	uint8 m_TremoloPos = 0;
-	// Depth of the tremolo
-	uint8 m_TremoloDepth = 0;
-	// Speed of the tremolo
-	uint8 m_TremoloSpeed = 0;
-	// Waveform value of the last tremolo tick
-	int8 m_LastTremoloData = 0;
-	// Waveform of the panbrello (0 - 3), 3 is random
-	uint8 m_PanbrelloWaveform = 0;
-	// Waveform position or ticks to the next random value
-	uint8 m_PanbrelloPos = 0;
-	// Depth of the panbrello
-	uint8 m_PanbrelloDepth = 0;
-	// Speed of the panbrello
-	uint8 m_PanbrelloSpeed = 0;
-	// Last random value of the panbrello
-	int8 m_LastPanbrelloData = 0;
-	// Last value of Ixy
-	uint8 m_EffectMem_I = 0;
-	// Last value of Jxy
-	uint8 m_EffectMem_J = 0;
-	// Last value of Qxy
-	uint8 m_EffectMem_Q = 0;
-	// Last value of Wxy
-	uint8 m_EffectMem_W = 0;
-	// Ticks left of the tremor state
-	uint8 m_TremorCount = 0;
-	// 1 while the tremor plays the note
-	uint8 m_TremorOnOff = 0;
-	// Ticks left to the next retrig
-	uint8 m_RetrigCount = 0;
-	// Last value of Sxy
-	uint8 m_EffectMem_S = 0;
-	// Last value of Txx
-	uint8 m_EffectMem_T = 0;
-	// Macro of Zxx below 80, set by SFx
-	uint8 m_EffectMem_SFx = 0;
-	// Row SBx jumps back to
-	uint8 m_PattLoopStartRow = 0;
-	// Jumps back of SBx left
-	uint8 m_PattLoopCount = 0;
-	// Pan of new notes (0 - 64 or PAN_SURROUND)
-	uint8 m_ChannelPan;
-	// Channel volume (0 - 64)
-	uint8 m_ChannelVolume;
-
-	// The channel is muted in the song
-	bool m_bMuted;
+	bool m_bMuted;									// The channel is muted in the song
 };

@@ -102,7 +102,7 @@ public:
 	virtual void RetrigVoice() override
 	{
 		// PT starts a note, E9x and EDx at the sample start moved by 9xx
-		if (m_pSong->HasFormatFlag(FLAG_PT_SAMPLE_OFFSET))
+		if (HasSongFlag(FLAG_PT_SAMPLE_OFFSET))
 			SetTrigPosition(m_SampleStart);
 
 		FModuleChannel::RetrigVoice();
@@ -225,7 +225,7 @@ public:
 				break;
 
 			case EFFECT_SAMPLE_OFFSET:
-				if (m_pSong->HasFormatFlag(FLAG_PT_SAMPLE_OFFSET))
+				if (HasSongFlag(FLAG_PT_SAMPLE_OFFSET))
 					DoProTrackerSampleOffset(int32(EffectParam) << 8);
 				else
 					DoSampleOffset(int32(EffectParam) << 8);
@@ -429,7 +429,7 @@ public:
 	{
 		const int Period = ComputeFinalPeriod();
 
-		if (m_pSong->HasFormatFlag(FLAG_NTSC_FREQUENCY))
+		if (HasSongFlag(FLAG_NTSC_FREQUENCY))
 			return 3579545 / Period;
 		else
 			return 3546895 / Period;
@@ -442,7 +442,7 @@ public:
 	int ComputeFinalPeriod() const
 	{
 		// Paula plays periods below 113 at 113, which cuts off vibrato and arpeggio above B-3 and a B-3 with positive finetune. A note above B-3 from another tracker plays on
-		if (m_pSong->HasFormatFlag(FLAG_PAULA_LIMITS) && GetPeriod() >= FModuleUtil::ms_aaMODPeriodTable[GetFineTune()][NOTE_PT_MAX])
+		if (HasSongFlag(FLAG_PAULA_LIMITS) && GetPeriod() >= FModuleUtil::ms_aaMODPeriodTable[GetFineTune()][NOTE_PT_MAX])
 			return FMax(GetPeriod() + GetPeriodAdd(), PORTA_PERIOD_MIN);
 
 		return FMax(1, GetPeriod() + GetPeriodAdd());
@@ -535,7 +535,7 @@ public:
 			return;
 
 		// PT stops at B-3 but a note above it from another tracker slides on
-		if (m_pSong->HasFormatFlag(FLAG_PORTA_LIMITS) && GetPeriod() >= PORTA_PERIOD_MIN)
+		if (HasSongFlag(FLAG_PORTA_LIMITS) && GetPeriod() >= PORTA_PERIOD_MIN)
 			SetPeriod(FMax(GetPeriod() - Speed, PORTA_PERIOD_MIN));
 		else
 			LowerPeriod(Speed);
@@ -554,7 +554,7 @@ public:
 			return;
 
 		// PT stops at C-1 but a note below it from another tracker slides on
-		if (m_pSong->HasFormatFlag(FLAG_PORTA_LIMITS) && GetPeriod() <= PORTA_PERIOD_MAX)
+		if (HasSongFlag(FLAG_PORTA_LIMITS) && GetPeriod() <= PORTA_PERIOD_MAX)
 			SetPeriod(FMin(GetPeriod() + Speed, PORTA_PERIOD_MAX));
 		else
 			RaisePeriod(Speed);
@@ -773,7 +773,7 @@ public:
 			m_SampleOffset = SampleOffset;
 
 		// Stop if >= Loop End
-		if (GetActiveSample()->m_LoopMode != FModuleWaveform::LOOP_NONE)
+		if (GetActiveSample()->m_LoopMode != FModuleWaveform::LLoopMode::NONE)
 		{
 			if (m_SampleOffset >= GetActiveSample()->m_LoopEnd)
 			{
@@ -828,7 +828,7 @@ public:
 	bool AddSampleOffset()
 	{
 		const FModuleSample* pSample = GetActiveSample();
-		const int32 End = pSample->m_LoopMode != FModuleWaveform::LOOP_NONE ? pSample->m_LoopEnd : pSample->m_nSamples;
+		const int32 End = pSample->m_LoopMode != FModuleWaveform::LLoopMode::NONE ? pSample->m_LoopEnd : pSample->m_nSamples;
 		if (m_SampleStart + m_SampleOffset >= End)
 			return false;
 
@@ -921,6 +921,25 @@ public:
 			return GetActiveSample()->m_FineTune;
 
 		return 0; // ?
+	}
+
+private:
+	// ----------------------------------------------------------------
+	// Function:	GetSong
+	// Description:	Returns the song, which is a PT song in the PT replayer
+	// ----------------------------------------------------------------
+	const FModuleSong_PT* GetSong() const
+	{
+		return m_pSequencer->GetSong();
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	HasSongFlag
+	// Description:	N/A
+	// ----------------------------------------------------------------
+	bool HasSongFlag(int Flag) const
+	{
+		return GetSong()->HasFlag(Flag);
 	}
 
 private:

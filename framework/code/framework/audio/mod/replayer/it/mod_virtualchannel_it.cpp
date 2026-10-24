@@ -16,7 +16,7 @@
 // ----------------------------------------------------------------
 void FModuleVirtualChannel_IT::ComputeFinalVolume(int& rVolumeL, int& rVolumeR) const
 {
-	if (!m_pSong->HasFormatFlag(FModuleChannel_IT::SONG_FLAG_STEREO) || m_FinalPan == PAN_SURROUND)
+	if (!GetSong()->HasFlag(FModuleChannel_IT::SONG_FLAG_STEREO) || m_FinalPan == PAN_SURROUND)
 	{
 		rVolumeL = rVolumeR = m_FinalVolume32768 >> 3;
 	}
@@ -54,7 +54,7 @@ void FModuleVirtualChannel_IT::UpdateSample()
 		if (m_Pan == PAN_SURROUND)
 			m_FinalPan = m_Pan;
 		else
-			m_FinalPan = uint8(((int8(m_Pan) - 32) * int8(m_pSong->GetPanningSeparation() >> 1) >> 6) + 32);
+			m_FinalPan = uint8(((int8(m_Pan) - 32) * int8(GetSong()->GetPanningSeparation() >> 1) >> 6) + 32);
 	}
 
 	UpdateAutoVibrato();
@@ -71,7 +71,7 @@ void FModuleVirtualChannel_IT::UpdateInstrument()
 
 	if (m_Instrument != 0xFF)
 	{
-		const FModuleInstrument& Instrument = *m_pInstrument;
+		const FModuleInstrument_IT& Instrument = *m_pInstrument;
 		const bool bSustainReleased = (m_Flags & FLAG_NOTE_OFF) != 0;
 
 		if (m_Flags & FLAG_PITCHENV_ON)
@@ -219,7 +219,7 @@ void FModuleVirtualChannel_IT::UpdateInstrument()
 			m_ShowPan = uint8(PanValue);
 			PanValue = int8(PanValue - 32);
 
-			m_FinalPan = uint8(int8(((PanValue * int8(m_pSong->GetPanningSeparation() >> 1)) >> 6) + 32));
+			m_FinalPan = uint8(int8(((PanValue * int8(GetSong()->GetPanningSeparation() >> 1)) >> 6) + 32));
 		}
 	}
 
@@ -240,9 +240,9 @@ void FModuleVirtualChannel_IT::UpdateMixer(int nMixSamples)
 		const int iInstrument = bInstrumentMode ? m_Instrument - 1 : m_iSample;
 		const int iSample = bInstrumentMode ? m_iSample : 0;
 
-		if (m_pSong->IsValidInstrumentSample(iInstrument, iSample))
+		if (GetSong()->IsValidInstrumentSample(iInstrument, iSample))
 		{
-			const FModuleInstrument* pInstrument = &m_pSong->GetInstrument(iInstrument);
+			const FModuleInstrument* pInstrument = &GetSong()->GetInstrument(iInstrument);
 
 			if ((m_Flags & FLAG_NEW_NOTE) || m_SamplingPosition != m_MixedPosition)
 			{
@@ -331,13 +331,13 @@ void FModuleVirtualChannel_IT::UpdateMixer(int nMixSamples)
 				m_FilterQ = FilterQ;
 			}
 
-			const int MixVolume = m_pSong->GetMixVolume();
+			const int MixVolume = GetSong()->GetMixVolume();
 
 			if (m_Flags & FLAG_CHANNEL_MUTED)
 			{
 				m_LeftVolume = m_RightVolume = 0;
 			}
-			else if (!m_pSong->HasFormatFlag(FModuleChannel_IT::SONG_FLAG_STEREO))
+			else if (!GetSong()->HasFlag(FModuleChannel_IT::SONG_FLAG_STEREO))
 			{
 				m_LeftVolume = m_RightVolume = m_FinalVolume32768 * MixVolume >> 8;
 			}
@@ -497,7 +497,7 @@ int FModuleVirtualChannel_IT::GetMacroValue(int Letter, int GlobalVolume) const
 // ----------------------------------------------------------------
 void FModuleVirtualChannel_IT::PitchSlideUp(int SlideValue)
 {
-	if (m_pSong->HasFormatFlag(FModuleChannel_IT::SONG_FLAG_LINEAR_SLIDES))
+	if (GetSong()->HasFlag(FModuleChannel_IT::SONG_FLAG_LINEAR_SLIDES))
 		PitchSlideUpLinear(SlideValue);
 	else
 		PitchSlideUpAmiga(SlideValue);
@@ -621,8 +621,8 @@ void FModuleVirtualChannel_IT::UpdateAutoVibrato()
 void FModuleVirtualChannel_IT::GetLoopInformation()
 {
 	const FModuleSample& Sample = *m_pSample;
-	const bool bLoop = Sample.m_LoopMode != FModuleWaveform::LOOP_NONE;
-	const bool bSustainLoop = Sample.m_SustainLoopMode != FModuleWaveform::LOOP_NONE;
+	const bool bLoop = Sample.m_LoopMode != FModuleWaveform::LLoopMode::NONE;
+	const bool bSustainLoop = Sample.m_SustainLoopMode != FModuleWaveform::LLoopMode::NONE;
 	const bool bNoteOff = (m_Flags & FLAG_NOTE_OFF) != 0;
 
 	FModuleWaveform::LLoopMode LoopMode;
@@ -642,7 +642,7 @@ void FModuleVirtualChannel_IT::GetLoopInformation()
 	}
 	else
 	{
-		LoopMode = FModuleWaveform::LOOP_NONE;
+		LoopMode = FModuleWaveform::LLoopMode::NONE;
 		LoopBegin = 0;
 		LoopEnd = Sample.m_nSamples;
 	}
@@ -703,7 +703,7 @@ void FModuleVirtualChannel_IT::StepZeroVolume(uint32 nSamples)
 	const uint32 IntSamples = uint32(Delta >> 16);
 	const uint16 FracSamples = uint16(Delta & 0xFFFF);
 
-	if (m_LoopMode == FModuleWaveform::LOOP_BIDIRECTIONAL)
+	if (m_LoopMode == FModuleWaveform::LLoopMode::BIDIRECTIONAL)
 	{
 		if (m_bLoopBackwards)
 		{
@@ -751,7 +751,7 @@ void FModuleVirtualChannel_IT::StepZeroVolume(uint32 nSamples)
 			}
 		}
 	}
-	else if (m_LoopMode == FModuleWaveform::LOOP_FORWARD)
+	else if (m_LoopMode == FModuleWaveform::LLoopMode::FORWARD)
 	{
 		m_Frac32 += FracSamples;
 		m_SamplingPosition += m_Frac32 >> 16;
@@ -788,7 +788,7 @@ uint32 FModuleVirtualChannel_IT::StepMixed(uint32 nSamples)
 
 	uint32 nBlock = nSamples;
 
-	if (m_LoopMode == FModuleWaveform::LOOP_BIDIRECTIONAL)
+	if (m_LoopMode == FModuleWaveform::LLoopMode::BIDIRECTIONAL)
 	{
 		while (nBlock > 0)
 		{
@@ -863,7 +863,7 @@ uint32 FModuleVirtualChannel_IT::StepMixed(uint32 nSamples)
 			}
 		}
 	}
-	else if (m_LoopMode == FModuleWaveform::LOOP_FORWARD)
+	else if (m_LoopMode == FModuleWaveform::LLoopMode::FORWARD)
 	{
 		while (nBlock > 0)
 		{
@@ -900,6 +900,15 @@ uint32 FModuleVirtualChannel_IT::StepMixed(uint32 nSamples)
 	}
 
 	return nSamples - nBlock;
+}
+
+// ----------------------------------------------------------------
+// Function:	GetSong
+// Description:	N/A
+// ----------------------------------------------------------------
+const FModuleSong_IT* FModuleVirtualChannel_IT::GetSong() const
+{
+	return m_pSequencer->GetSong();
 }
 
 // ----------------------------------------------------------------

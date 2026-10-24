@@ -8,6 +8,7 @@
 
 #include <framework/audio/mod/replayer/mod_replayer.h>
 #include <framework/audio/mod/replayer/mod_sequencer.h>
+#include "mod_song_it.h"
 
 class FModuleChannel_IT;
 class FModuleVirtualChannel_IT;
@@ -19,22 +20,14 @@ class FModuleVirtualChannel_IT;
 class FModuleSequencer_IT : public FModuleSequencer
 {
 public:
-	// Number of patterns, orders from 200 and up are the separator and the song end 0xFF
-	static constexpr int MAX_PATTERNS = 200;
-	// Order that separates the sections of the song (+++), which the song flow skips
-	static constexpr int ORDER_SEPARATOR = 0xFE;
-	// Size of the MIDI configuration, 9 commands, 16 SFx macros and 128 Zxx macros of 32 characters each
-	static constexpr int MIDI_CONFIGURATION_SIZE = (9 + 16 + 128) * 32;
-	// Offset of the start command in the MIDI configuration, sent when the song starts
-	static constexpr int MIDI_COMMAND_START = 0x000;
-	// Offset of the tick command in the MIDI configuration, sent at the start of every tick
-	static constexpr int MIDI_COMMAND_TICK = 0x040;
-	// Mix rate that the mix position follows
-	static constexpr int MIX_FREQUENCY = 48000;
-	// Offset of the 16 SFx macros in the MIDI configuration
-	static constexpr int MIDI_MACRO_SFX = 0x120;
-	// Offset of the 128 Zxx macros in the MIDI configuration
-	static constexpr int MIDI_MACRO_ZXX = 0x320;
+	static constexpr int MAX_PATTERNS = 200;							// Number of patterns, orders from 200 and up are the separator and the song end 0xFF
+	static constexpr int ORDER_SEPARATOR = 0xFE;						// Order that separates the sections of the song (+++), which the song flow skips
+	static constexpr int MIDI_CONFIGURATION_SIZE = (9 + 16 + 128) * 32; // Size of the MIDI configuration, 9 commands, 16 SFx macros and 128 Zxx macros of 32 characters each
+	static constexpr int MIDI_COMMAND_START = 0x000;					// Offset of the start command in the MIDI configuration, sent when the song starts
+	static constexpr int MIDI_COMMAND_TICK = 0x040;						// Offset of the tick command in the MIDI configuration, sent at the start of every tick
+	static constexpr int MIX_FREQUENCY = 48000;							// Mix rate that the mix position follows
+	static constexpr int MIDI_MACRO_SFX = 0x120;						// Offset of the 16 SFx macros in the MIDI configuration
+	static constexpr int MIDI_MACRO_ZXX = 0x320;						// Offset of the 128 Zxx macros in the MIDI configuration
 
 public:
 	FModuleSequencer_IT(const FModuleSong* pSong, FModuleState* pState);
@@ -82,7 +75,7 @@ public:
 	void SetTempo(int Tempo) { m_pState->SetTempo(Tempo); }
 
 	// Returns the song
-	const FModuleSong* GetSong() const { return m_pSong; }
+	const FModuleSong_IT* GetSong() const { return static_cast<const FModuleSong_IT*>(FModuleSequencer::GetSong()); }
 	// Returns a slave channel
 	FModuleVirtualChannel_IT* GetSlave(int iSlave) const { return m_Slaves[iSlave].GetPtr(); }
 	// Returns the slave of the last new note that the envelopes with carry continue from
@@ -114,47 +107,26 @@ private:
 	void SetDefaultMIDIConfiguration();
 
 private:
-	// Host channels in index order, owned by the replayer
-	FArray<FModuleChannel_IT*> m_Hosts;
-	// Slave channels
-	FArray<FUniquePtr<FModuleVirtualChannel_IT>> m_Slaves;
-	// Slave of the last new note of the same instrument
-	const FModuleVirtualChannel_IT* m_pLastSlave = nullptr;
+	FArray<FModuleChannel_IT*> m_Hosts;									// Host channels in index order, owned by the replayer
+	FArray<FUniquePtr<FModuleVirtualChannel_IT>> m_Slaves;				// Slave channels
+	const FModuleVirtualChannel_IT* m_pLastSlave = nullptr;				// Slave of the last new note of the same instrument
 
-	// Order of the current row
-	uint16 m_ProcessOrder = 0xFFFF;
-	// Current row, 0xFFFE moves to the next order
-	uint16 m_ProcessRow = 0xFFFE;
-	// Row that plays
-	uint16 m_CurrentRow = 0;
-	// Row the next order starts at
-	uint16 m_BreakRow = 0;
-	// Rows of the pattern read by the last SkipToRow
-	uint16 m_NumberOfRows = 0;
-	// Pattern of the last row read
-	uint16 m_DecodeExpectedPattern = 0xFFFE;
-	// Last row read
-	uint16 m_DecodeExpectedRow = 0xFFFE;
-	// First seed of IT's random generator
-	uint16 m_RandomSeed1 = 0x1234;
-	// Second seed of IT's random generator
-	uint16 m_RandomSeed2 = 0x5678;
-	// Global volume (0 - 128)
-	uint8 m_GlobalVolume;
-	// Cutoff and resonance of the host channels
-	uint8 m_aFilterParameters[2 * F_MOD_MAX_CHANNELS];
-	// Last status byte, which is not sent again
-	uint8 m_LastMIDIByte = 0xFF;
-	// Bytes of a filter command received
-	uint8 m_MIDIInterpretState = 0;
-	// Type of the filter command, 0 for cutoff and 1 for resonance
-	uint8 m_MIDIInterpretType = 0;
-	// Commands and macros of the MIDI configuration as text
-	char m_aMIDIConfiguration[MIDI_CONFIGURATION_SIZE];
-	// A pattern loop on the row jumps back
-	bool m_bPatternLooping = false;
-	// A pattern delay on the row set the repeats
-	bool m_bRowDelayOn = false;
-	// Set by ResetRow for SetNextOrder
-	bool m_bEndOfSong = false;
+	uint16 m_ProcessOrder = 0xFFFF;										// Order of the current row
+	uint16 m_ProcessRow = 0xFFFE;										// Current row, 0xFFFE moves to the next order
+	uint16 m_CurrentRow = 0;											// Row that plays
+	uint16 m_BreakRow = 0;												// Row the next order starts at
+	uint16 m_NumberOfRows = 0;											// Rows of the pattern read by the last SkipToRow
+	uint16 m_DecodeExpectedPattern = 0xFFFE;							// Pattern of the last row read
+	uint16 m_DecodeExpectedRow = 0xFFFE;								// Last row read
+	uint16 m_RandomSeed1 = 0x1234;										// First seed of the random generator of IT
+	uint16 m_RandomSeed2 = 0x5678;										// Second seed of the random generator of IT
+	uint8 m_GlobalVolume;												// Global volume (0 - 128)
+	uint8 m_aFilterParameters[2 * F_MOD_MAX_CHANNELS];					// Cutoff and resonance of the host channels
+	uint8 m_LastMIDIByte = 0xFF;										// Last status byte, which is not sent again
+	uint8 m_MIDIInterpretState = 0;										// Bytes of a filter command received
+	uint8 m_MIDIInterpretType = 0;										// Type of the filter command, 0 for cutoff and 1 for resonance
+	char m_aMIDIConfiguration[MIDI_CONFIGURATION_SIZE];					// Commands and macros of the MIDI configuration as text
+	bool m_bPatternLooping = false;										// A pattern loop on the row jumps back
+	bool m_bRowDelayOn = false;											// A pattern delay on the row set the repeats
+	bool m_bEndOfSong = false;											// Set by ResetRow for SetNextOrder
 };

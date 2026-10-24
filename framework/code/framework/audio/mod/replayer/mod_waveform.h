@@ -15,14 +15,14 @@
 class FModuleWaveform
 {
 public:
-	enum LLoopMode
+	enum class LLoopMode
 	{
-		LOOP_NONE,
-		LOOP_FORWARD,
-		LOOP_BIDIRECTIONAL
+		NONE,
+		FORWARD,
+		BIDIRECTIONAL
 	};
 
-	FModuleWaveform();
+	FModuleWaveform() = default;
 	~FModuleWaveform();
 
 	// Allocate mono from signed 8 bit PCM
@@ -34,7 +34,7 @@ public:
 	// Allocate stereo from two channels of signed 16 bit PCM
 	void AllocateStereo(const int16* pPCMLeft, const int16* pPCMRight, uint nSamples);
 	// Create must be called after Allocate or AllocateStereo
-	void Create(LLoopMode, uint LoopStart, uint LoopEnd, LLoopMode SustainLoopMode = LOOP_NONE, uint SustainLoopStart = 0, uint SustainLoopEnd = 0);
+	void Create(LLoopMode, uint LoopStart, uint LoopEnd, LLoopMode SustainLoopMode = LLoopMode::NONE, uint SustainLoopStart = 0, uint SustainLoopEnd = 0);
 	// Free memory
 	void Destroy();
 
@@ -64,12 +64,12 @@ private:
 	static int16* AllocateChannel(const int16* pPCM, uint nSamples);
 
 private:
-	int16* m_pPCM[2];
-	uint32 m_nSamples;
-	uint32 m_LoopStart;
-	uint32 m_LoopEnd;
-	uint32 m_SustainLoopStart;
-	uint32 m_SustainLoopEnd;
-	LLoopMode m_LoopMode;
-	LLoopMode m_SustainLoopMode;
+	int16* m_pPCM[2] = {};
+	uint32 m_nSamples = 0;
+	uint32 m_LoopStart = 0;
+	uint32 m_LoopEnd = 0;
+	uint32 m_SustainLoopStart = 0;
+	uint32 m_SustainLoopEnd = 0;
+	LLoopMode m_LoopMode = LLoopMode::NONE;
+	LLoopMode m_SustainLoopMode = LLoopMode::NONE;
 };

@@ -14,10 +14,7 @@
 FModuleSequencer_ST3::FModuleSequencer_ST3(const FModuleSong* pSong, FModuleState* pState)
 	: FModuleSequencer(pSong, pState)
 {
-	m_PatternLoopStart = 0;
-	m_PatternLoopCount = -1;
-	m_DeferredPatternBreak = -1;
-	m_bPatternDelayRow = false;
+	F_ASSERT(pSong->IsTracker(FModuleSong::TRACKER_ST3));
 }
 
 // ----------------------------------------------------------------
@@ -70,15 +67,6 @@ bool FModuleSequencer_ST3::ResetRow()
 }
 
 // ----------------------------------------------------------------
-// Function:	ResetPatternDelayRow
-// Description:	N/A
-// ----------------------------------------------------------------
-void FModuleSequencer_ST3::ResetPatternDelayRow()
-{
-	m_bPatternDelayRow = true;
-}
-
-// ----------------------------------------------------------------
 // Function:	SetNextOrder
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -92,7 +80,7 @@ bool FModuleSequencer_ST3::SetNextOrder()
 		return false;
 
 	// Restart
-	m_pState->ResetSong(m_pSong);
+	m_pState->ResetSong(GetSong());
 	m_pState->ResetPlayedOrders();
 
 	return SetStartOrder(0);
@@ -201,6 +189,15 @@ void FModuleSequencer_ST3::DoPatternRepeat(int Count)
 }
 
 // ----------------------------------------------------------------
+// Function:	ResetPatternDelayRow
+// Description:	N/A
+// ----------------------------------------------------------------
+void FModuleSequencer_ST3::ResetPatternDelayRow()
+{
+	m_bPatternDelayRow = true;
+}
+
+// ----------------------------------------------------------------
 // Function:	FindOrder
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -211,7 +208,7 @@ int FModuleSequencer_ST3::FindOrder(int iOrder, bool bWrap) const
 
 	for (;;)
 	{
-		const int iPattern = iOrder < F_MOD_MAX_ORDERS ? m_pSong->GetOrder(iOrder) : ORDER_END;
+		const int iPattern = iOrder < F_MOD_MAX_ORDERS ? GetSong()->GetOrder(iOrder) : ORDER_END;
 		if (iPattern == ORDER_END)
 		{
 			if (bWrapped)

@@ -30,14 +30,10 @@ class FModuleChannel_FT2 : public FModuleChannel
 		// Advance one tick and return the value in 8.8 fixed point
 		int16 Tick(const FModuleInstrument::LEnvelope& Envelope, bool bSustainActive);
 
-		// Ticks, compared with the x of the point it runs toward
-		uint16 m_Counter = 0;
-		// Point the counter runs toward
-		uint8 m_iPoint = 0;
-		// Value in 8.8 fixed point
-		int16 m_Amplitude = 0;
-		// Amplitude step per tick
-		int16 m_Slope = 0;
+		uint16 m_Counter = 0;							// Ticks, compared with the x of the point it runs toward
+		uint8 m_iPoint = 0;								// Point the counter runs toward
+		int16 m_Amplitude = 0;							// Value in 8.8 fixed point
+		int16 m_Slope = 0;								// Amplitude step per tick
 	};
 
 public:
@@ -425,7 +421,7 @@ public:
 
 				case EFFECT_SET_ENVELOPE_POSITION:
 				{
-					const FModuleInstrument* pInstrument = GetActiveInstrument();
+					const FModuleInstrument_FT2* pInstrument = GetActiveInstrument();
 					if (pInstrument != nullptr)
 					{
 						if (pInstrument->HasVolumeEnvelope())
@@ -645,7 +641,7 @@ public:
 		const bool bGlobalVolumeChanged = m_GlobalVolume != GlobalVolume;
 		m_GlobalVolume = GlobalVolume;
 
-		const FModuleInstrument* pInstrument = GetActiveInstrument();
+		const FModuleInstrument_FT2* pInstrument = GetActiveInstrument();
 		if (!pInstrument)
 			return;
 
@@ -693,7 +689,7 @@ public:
 	// ----------------------------------------------------------------
 	void ProcessInstrumentVibrato()
 	{
-		const FModuleInstrument* pInstrument = GetActiveInstrument();
+		const FModuleInstrument_FT2* pInstrument = GetActiveInstrument();
 		const int VibDepth = pInstrument->m_Vibrato.m_Depth;
 
 		// Sweep the amplitude up to the depth while the key is held
@@ -764,7 +760,7 @@ public:
 		if (Period == 0)
 			return 0;
 
-		if (m_pSong->HasFormatFlag(FLAG_LINEAR_FREQUENCY_TABLE))
+		if (HasSongFlag(FLAG_LINEAR_FREQUENCY_TABLE))
 		{
 			// FT2 computes the frequency from 9216 - Period in 16 bits, so periods above 9216 wrap around
 			const uint16 InvPeriod = uint16(12*192*4 - Period);
@@ -789,7 +785,7 @@ public:
 		const uint16 FinalPeriod = uint16(GetPeriod() + GetPeriodAdd() + GetPeriodAdd2());
 
 		// FT2 zeroes out-of-range period when auto vibrato is active
-		const FModuleInstrument* pInstrument = GetActiveInstrument();
+		const FModuleInstrument_FT2* pInstrument = GetActiveInstrument();
 		if (pInstrument != nullptr && pInstrument->m_Vibrato.m_Depth > 0 && FinalPeriod >= MAX_PERIOD)
 			return 0;
 
@@ -816,7 +812,7 @@ public:
 	// ----------------------------------------------------------------
 	int ComputeTonePeriod(int Tone) const
 	{
-		if (m_pSong->HasFormatFlag(FLAG_LINEAR_FREQUENCY_TABLE))
+		if (HasSongFlag(FLAG_LINEAR_FREQUENCY_TABLE))
 			return ((12*10*16 + 16) * 4) - (Tone << 2); // Linear periods
 		else
 			return FModuleUtil::ms_aXMAmigaPeriodTable[Tone]; // Amiga periods
@@ -893,7 +889,7 @@ public:
 		m_MultiRetrigTick = 0;
 
 		// Instrument. FT2 keeps fading out with the speed of the instrument that retriggered
-		const FModuleInstrument* pInstrument = GetActiveInstrument();
+		const FModuleInstrument_FT2* pInstrument = GetActiveInstrument();
 		m_FadeOutVolume = 0x8000;
 		m_FadeOutSpeed = pInstrument != nullptr ? pInstrument->m_FadeOut : 0;
 		m_bKeyOff = false;
@@ -939,7 +935,7 @@ public:
 		{
 			SetVolume(GetActiveSample()->m_Volume);
 
-			if (m_pSong->HasFormatFlag(FLAG_NO_PANNING_RESET) == false)
+			if (HasSongFlag(FLAG_NO_PANNING_RESET) == false)
 				SetPanning(GetActiveSample()->m_Panning);
 		}
 	}
@@ -1197,7 +1193,7 @@ public:
 	// ----------------------------------------------------------------
 	void KeyOff()
 	{
-		const FModuleInstrument* pInstrument = GetActiveInstrument();
+		const FModuleInstrument_FT2* pInstrument = GetActiveInstrument();
 		if (pInstrument != nullptr)
 		{
 			// FT2 bug: the panning envelope counter is stopped when the panning envelope is off
@@ -1247,7 +1243,7 @@ public:
 		else if (VolumeColumn >> 4 == VOLCOL_SET_PANNING_POSITION)
 		{
 			// FT2 bug: without an instrument number or a panning envelope the mixer doesn't hear the panning of a key-off note until the next note or panning slide, so aamp drops it
-			const FModuleInstrument* pInstrument = GetActiveInstrument();
+			const FModuleInstrument_FT2* pInstrument = GetActiveInstrument();
 			if (!IsKeyOffNote() || m_Note.m_iInstrument != -1 || (pInstrument != nullptr && pInstrument->HasPanningEnvelope()))
 				SetPanning((VolumeColumn & 0xF) << 4);
 		}
@@ -1402,7 +1398,7 @@ public:
 			m_SampleOffset = SampleOffset;
 
 		// Stop if >= Loop End
-		if (GetActiveSample()->m_LoopMode != FModuleWaveform::LOOP_NONE)
+		if (GetActiveSample()->m_LoopMode != FModuleWaveform::LLoopMode::NONE)
 		{
 			if (m_SampleOffset >= GetActiveSample()->m_LoopEnd)
 			{
@@ -1628,6 +1624,34 @@ public:
 	bool IsKeyOffEffect() const
 	{
 		return m_Note.m_Effect == EFFECT_KEY_OFF && m_Note.m_EffectParam == 0 && !IsTonePortamento();
+	}
+
+private:
+	// ----------------------------------------------------------------
+	// Function:	GetActiveInstrument
+	// Description:	Returns the active instrument, which is an FT2 instrument in an FT2 song
+	// ----------------------------------------------------------------
+	const FModuleInstrument_FT2* GetActiveInstrument() const
+	{
+		return static_cast<const FModuleInstrument_FT2*>(FModuleChannel::GetActiveInstrument());
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	GetSong
+	// Description:	Returns the song, which is an FT2 song in the FT2 replayer
+	// ----------------------------------------------------------------
+	const FModuleSong_FT2* GetSong() const
+	{
+		return m_pSequencer->GetSong();
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	HasSongFlag
+	// Description:	N/A
+	// ----------------------------------------------------------------
+	bool HasSongFlag(int Flag) const
+	{
+		return GetSong()->HasFlag(Flag);
 	}
 
 private:

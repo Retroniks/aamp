@@ -8,7 +8,8 @@
 #include <framework/base/container/array.h>
 #include <framework/base/container/flatmap.h>
 #include <framework/base/io/stream.h>
-#include <framework/audio/mod/replayer/mod.h>
+#include <framework/audio/mod/replayer/mod/mod_song_pt.h>
+#include <framework/audio/mod/replayer/mod_load.h>
 #include <framework/audio/mod/replayer/mod_util.h>
 
 // MTM constants
@@ -113,9 +114,9 @@ static bool MTM_LoadSample(FReader& rStream, FModuleInstrument& rInstrument, FAr
 	rSample.m_RelativeNote	= 0;
 
 	if (MTMSample.m_LoopEnd - MTMSample.m_LoopStart > 2)
-		rSample.m_LoopMode = FModuleWaveform::LOOP_FORWARD;
+		rSample.m_LoopMode = FModuleWaveform::LLoopMode::FORWARD;
 	else
-		rSample.m_LoopMode = FModuleWaveform::LOOP_NONE;
+		rSample.m_LoopMode = FModuleWaveform::LLoopMode::NONE;
 
 	return true;
 }
@@ -215,7 +216,7 @@ static bool MTM_LoadPattern(FReader& rStream, FModulePattern& rPattern, const FF
 // Function:	LoadMTM
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FModuleSong::LoadMTM(FReader& rStream, const FModulePreferences&, FModuleInfo* pModuleInfo)
+bool FModuleSongLoader::LoadMTM(FUniquePtr<FModuleSong>& rResult, FReader& rStream, const FModulePreferences&, FModuleInfo* pModuleInfo)
 {
 	// Read header
 	MTM_Header Header;
@@ -250,21 +251,23 @@ bool FModuleSong::LoadMTM(FReader& rStream, const FModulePreferences&, FModuleIn
 		return false;
 	}
 
+	FModuleSong_PT& rSong = Create<FModuleSong_PT>(rResult);
+
 	// Load samples
 	bool bSample16Bit[256] = { };
 
-	AllocateInstruments(Header.m_nSamples);
+	rSong.AllocateInstruments<FModuleInstrument>(Header.m_nSamples);
 
-	for (int i = 0; i < m_Instruments.GetNum(); i++)
+	for (int i = 0; i < rSong.m_Instruments.GetNum(); i++)
 	{
-		if (!MTM_LoadSample(rStream, m_Instruments[i], m_Samples, bSample16Bit[i], pModuleInfo))
+		if (!MTM_LoadSample(rStream, *rSong.m_Instruments[i], rSong.m_Samples, bSample16Bit[i], pModuleInfo))
 			return false;
 
-		m_Instruments[i].m_bValid = m_Instruments[i].GetSample(0).m_bValid;
+		rSong.m_Instruments[i]->m_bValid = rSong.m_Instruments[i]->GetSample(0).m_bValid;
 	}
 
 	// Read pattern orders
-	F_MOD_HANDLE_IO(rStream.ReadArrayNE(m_aOrders, 128));
+	F_MOD_HANDLE_IO(rStream.ReadArrayNE(rSong.m_aOrders, 128));
 
 	// Read tracks
 	FFixedArray<MTM_Track> Tracks(Header.m_nTracks + 1);
@@ -275,16 +278,16 @@ bool FModuleSong::LoadMTM(FReader& rStream, const FModulePreferences&, FModuleIn
 
 	// Load patterns
 	{
-		AllocatePatterns(nPatterns);
+		rSong.AllocatePatterns(nPatterns);
 
 		bool bOrderPlayed[256] = { };
 		for (int i = 0; i < nOrders; i++)
-			bOrderPlayed[m_aOrders[i]] = true;
+			bOrderPlayed[rSong.m_aOrders[i]] = true;
 
 		FFlatMap<int, int> InvalidTracks;
 		for (int i = 0; i < nPatterns; i++)
 		{
-			if (!MTM_LoadPattern(rStream, m_Patterns[i], Tracks, Header.m_nChannels, bOrderPlayed[i], InvalidTracks))
+			if (!MTM_LoadPattern(rStream, rSong.m_Patterns[i], Tracks, Header.m_nChannels, bOrderPlayed[i], InvalidTracks))
 				return false;
 		}
 
@@ -305,9 +308,9 @@ bool FModuleSong::LoadMTM(FReader& rStream, const FModulePreferences&, FModuleIn
 	{
 		bool bTruncated = false;
 
-		for (int i = 0; i < m_Instruments.GetNum(); i++)
+		for (int i = 0; i < rSong.m_Instruments.GetNum(); i++)
 		{
-			if (!MTM_LoadSampleData(rStream, m_Instruments[i].GetSample(0), bSample16Bit[i], bTruncated))
+			if (!MTM_LoadSampleData(rStream, rSong.m_Instruments[i]->GetSample(0), bSample16Bit[i], bTruncated))
 				return false;
 		}
 
@@ -317,17 +320,16 @@ bool FModuleSong::LoadMTM(FReader& rStream, const FModulePreferences&, FModuleIn
 
 	// Set initial panning
 	for (int i = 0; i < Header.m_nChannels; i++)
-		m_aInitialPanning[i] = uint8(Header.m_aPanPositions[i] * 256 / 16 + 8);
+		rSong.m_aInitialPanning[i] = uint8(Header.m_aPanPositions[i] * 256 / 16 + 8);
 
 	// Initialize
-	m_bLoaded = true;
-	m_Tracker = FModuleSong::TRACKER_PT;
-	m_nOrders = uint16(nOrders);
-	m_nChannels = Header.m_nChannels;
-	m_InitialTempo = 125;
-	m_InitialSpeed = 6;
-	m_InitialGlobalVolume = 64;
-	m_iRestartPosition = 0;
+	rSong.m_bLoaded = true;
+	rSong.m_nOrders = uint16(nOrders);
+	rSong.m_nChannels = Header.m_nChannels;
+	rSong.m_InitialTempo = 125;
+	rSong.m_InitialSpeed = 6;
+	rSong.m_InitialGlobalVolume = 64;
+	rSong.m_iRestartPosition = 0;
 
 	// Module info
 	if (pModuleInfo)

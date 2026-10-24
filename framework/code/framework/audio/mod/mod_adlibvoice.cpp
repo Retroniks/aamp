@@ -25,8 +25,6 @@ static constexpr uint32 s_nBufferFrames = 256;
 // ----------------------------------------------------------------
 FModuleAdlibVoice::FModuleAdlibVoice()
 {
-	FMemory::Zero(m_aRegisters);
-
 	m_pChip = OPL2_Create();
 	m_aRegisters[0x01] = 0x20;
 

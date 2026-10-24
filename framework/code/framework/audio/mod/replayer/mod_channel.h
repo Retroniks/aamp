@@ -15,8 +15,6 @@
 class FModuleChannel : public FModuleVirtualChannel
 {
 public:
-	FModuleChannel();
-
 	// Initialize channel as its own virtual channel
 	void Initialize(const FModuleSong* pModule, int iChannel);
 
@@ -30,13 +28,13 @@ public:
 	virtual uint32 GetPatternLoopState() const { return 0; }
 
 	// Returns true if the specified note is valid for the specified instrument
-	F_INLINE bool IsValidNote(int iInstrument, int Note) const { return m_pSong && m_pSong->IsValidNote(iInstrument, Note); }
+	F_INLINE bool IsValidNote(int iInstrument, int Note) const { return GetSong() != nullptr && GetSong()->IsValidNote(iInstrument, Note); }
 	// Returns true if the specified index is a valid instrument
-	F_INLINE bool IsValidInstrument(int iInstrument) const { return m_pSong && m_pSong->IsValidInstrument(iInstrument); }
+	F_INLINE bool IsValidInstrument(int iInstrument) const { return GetSong() != nullptr && GetSong()->IsValidInstrument(iInstrument); }
 	// Returns true if the specified instrument and sample index is valid
-	F_INLINE bool IsValidInstrumentSample(int iInstrument, int iSample) const { return m_pSong && m_pSong->IsValidInstrumentSample(iInstrument, iSample); }
+	F_INLINE bool IsValidInstrumentSample(int iInstrument, int iSample) const { return GetSong() != nullptr && GetSong()->IsValidInstrumentSample(iInstrument, iSample); }
 
 protected:
 	FModuleNote m_Note;						// Current note
-	int16 m_iLastInstrument;				// Last instrument number
+	int16 m_iLastInstrument = -1;			// Last instrument number
 };

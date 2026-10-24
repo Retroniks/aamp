@@ -62,20 +62,25 @@ public:
 protected:
 	// Called in place of ResetRow on tick 0 of a repeated pattern delay row
 	virtual void ResetPatternDelayRow() { }
+
 	// Sets the order a jump goes to
 	void SetPatternJumpOrder(int iOrder);
 	// Moves to the order of the break or jump at a row. Returns true if the position moved
 	bool ApplyPatternBreak(int Row);
 	// Clears the break, jump and repeat of the current row
 	void ClearPatternJumps();
+	// Returns the song
+	const FModuleSong* GetSong() const { return m_pSong; }
 
 protected:
-	const FModuleSong* m_pSong;
 	FModuleState* m_pState;
 
-	int m_PatternBreakRow;				// Row the next order starts at after a break or jump on the current row
-	int m_PatternBreakOrder;			// Order a jump on the current row goes to, -1 for the next order
-	int m_PatternRepeatPos;				// Row a pattern loop on the current row jumps back to, -1 for none
-	int m_PatternDelay;					// Repeats of the current row left
-	bool m_bPatternBreak;				// Used both for break and jump
+	int m_PatternBreakRow = 0;			// Row the next order starts at after a break or jump on the current row
+	int m_PatternBreakOrder = -1;		// Order a jump on the current row goes to, -1 for the next order
+	int m_PatternRepeatPos = -1;		// Row a pattern loop on the current row jumps back to, -1 for none
+	int m_PatternDelay = 0;				// Repeats of the current row left
+	bool m_bPatternBreak = false;		// Used both for break and jump
+
+private:
+	const FModuleSong* m_pSong;
 };

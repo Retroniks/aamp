@@ -7,34 +7,6 @@
 #include "mod_virtualchannel.h"
 
 // ----------------------------------------------------------------
-// Function:	FModuleVirtualChannel
-// Description:	N/A
-// ----------------------------------------------------------------
-FModuleVirtualChannel::FModuleVirtualChannel()
-{
-	m_pSong = nullptr;
-	m_pSample = nullptr;
-	m_pInstrument = nullptr;
-	m_iVirtualChannel = 0;
-	m_iChannel = 0;
-	m_iActiveInstrument = -1;
-	m_iActiveSample = -1;
-	m_TrigPosition = 0;
-	m_Period = 0;
-	m_PeriodAdd = 0;
-	m_PeriodAdd2 = 0;
-	m_MixerChanges = F_MOD_MIXERCHANGE_VOLUME;
-	m_Panning = 128;
-	m_Volume = 0;
-	m_VolumeAdd = 0;
-	m_VolumeMax = 64;
-	m_FilterCutoff = -1;
-	m_FilterResonance = 0;
-	m_bMuted = false;
-	m_bPlaying = false;
-}
-
-// ----------------------------------------------------------------
 // Function:	Initialize
 // Description:	N/A
 // ----------------------------------------------------------------

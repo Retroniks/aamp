@@ -7,6 +7,7 @@
 #pragma once
 
 #include <framework/audio/mod/replayer/mod_virtualchannel.h>
+#include "mod_song_it.h"
 
 class FModuleChannel_IT;
 class FModuleSequencer_IT;
@@ -23,43 +24,36 @@ class FModuleVirtualChannel_IT : public FModuleVirtualChannel
 	// Position of an envelope
 	struct LEnvelopeState
 	{
-		// Value in 16.16 fixed point
-		int32 m_Value = 0;
-		// Value step per tick
-		int32 m_Delta = 0;
-		// Tick of the envelope
-		uint16 m_Tick = 0;
-		// Point the envelope runs from in the low byte
-		uint16 m_CurNode = 0;
-		// Tick of the point the envelope runs toward
-		uint16 m_NextTick = 0;
+		int32 m_Value = 0;									// Value in 16.16 fixed point
+		int32 m_Delta = 0;									// Value step per tick
+		uint16 m_Tick = 0;									// Tick of the envelope
+		uint16 m_CurNode = 0;								// Point the envelope runs from in the low byte
+		uint16 m_NextTick = 0;								// Tick of the point the envelope runs toward
 	};
 
 public:
+	static constexpr int PAN_SURROUND	= 100;				// Pan of a surround slave or channel
+	static constexpr int HOST_DISOWNED	= 0x80;				// Set in the host channel number of a slave that its host has let go
+
 	// Slave flags
 	enum
 	{
-		FLAG_CHAN_ON				= F_BIT(0),
-		FLAG_RECALC_PAN				= F_BIT(1),
-		FLAG_NOTE_OFF				= F_BIT(2),
-		FLAG_FADEOUT				= F_BIT(3),
-		FLAG_RECALC_VOLUME			= F_BIT(4),
-		FLAG_FREQ_CHANGE			= F_BIT(5),
-		FLAG_UPDATE_MIXER_VOLUME	= F_BIT(6),
-		FLAG_NEW_NOTE				= F_BIT(8),
-		FLAG_NOTE_STOP				= F_BIT(9),
-		FLAG_LOOP_CHANGED			= F_BIT(10),
-		FLAG_CHANNEL_MUTED			= F_BIT(11),
-		FLAG_VOLUME_ENV_ON			= F_BIT(12),
-		FLAG_PANENV_ON				= F_BIT(13),
-		FLAG_PITCHENV_ON			= F_BIT(14),
-		FLAG_PAN_CHANGED			= F_BIT(15)
+		FLAG_CHAN_ON					= F_BIT(0),
+		FLAG_RECALC_PAN					= F_BIT(1),
+		FLAG_NOTE_OFF					= F_BIT(2),
+		FLAG_FADEOUT					= F_BIT(3),
+		FLAG_RECALC_VOLUME				= F_BIT(4),
+		FLAG_FREQ_CHANGE				= F_BIT(5),
+		FLAG_UPDATE_MIXER_VOLUME		= F_BIT(6),
+		FLAG_NEW_NOTE					= F_BIT(8),
+		FLAG_NOTE_STOP					= F_BIT(9),
+		FLAG_LOOP_CHANGED				= F_BIT(10),
+		FLAG_CHANNEL_MUTED				= F_BIT(11),
+		FLAG_VOLUME_ENV_ON				= F_BIT(12),
+		FLAG_PANENV_ON					= F_BIT(13),
+		FLAG_PITCHENV_ON				= F_BIT(14),
+		FLAG_PAN_CHANGED				= F_BIT(15)
 	};
-
-	// Pan of a surround slave or channel
-	static constexpr int PAN_SURROUND = 100;
-	// Set in the host channel number of a slave that its host has let go
-	static constexpr int HOST_DISOWNED = 0x80;
 
 public:
 	explicit FModuleVirtualChannel_IT(FModuleSequencer_IT* pSequencer) { m_pSequencer = pSequencer; }
@@ -111,6 +105,8 @@ private:
 	void StepZeroVolume(uint32 nSamples);
 	// Steps the position of a mixed slave and returns the number of samples mixed
 	uint32 StepMixed(uint32 nSamples);
+	// Returns the song, which is an IT song in the IT replayer
+	const FModuleSong_IT* GetSong() const;
 
 	// Ramps a mixer volume towards a destination over a number of samples like the mix functions
 	static void RampVolume(int32& rVolume, int32 Destination, uint32 nSamples);
@@ -118,105 +114,59 @@ private:
 	static bool UpdateEnvelope(const FModuleInstrument::LEnvelope& Envelope, LEnvelopeState& rState, bool bSustainReleased);
 
 private:
-	// Song flow shared by all channels
-	FModuleSequencer_IT* m_pSequencer;
-	// Host channel that plays on the slave
-	FModuleChannel_IT* m_pHost = nullptr;
-	// Sample that plays
-	const FModuleSample* m_pSample = nullptr;
-	// Instrument that plays in instrument mode
-	const FModuleInstrument* m_pInstrument = nullptr;
+	using LLoopMode = FModuleWaveform::LLoopMode;
 
-	// Position of the volume envelope
-	LEnvelopeState m_VolumeEnv;
-	// Position of the pan envelope
-	LEnvelopeState m_PanEnv;
-	// Position of the pitch or filter envelope
-	LEnvelopeState m_PitchEnv;
+	FModuleSequencer_IT* m_pSequencer;						// Song flow shared by all channels
+	FModuleChannel_IT* m_pHost = nullptr;					// Host channel that plays on the slave
+	const FModuleSample* m_pSample = nullptr;				// Sample that plays
+	const FModuleInstrument_IT* m_pInstrument = nullptr;	// Instrument that plays in instrument mode
 
-	// Frequency in Hz of the tick
-	uint32 m_Frequency = 0;
-	// Frequency in Hz without the effects of the tick
-	uint32 m_FrequencySet = 0;
-	// Mix position step per sample in 16.16 fixed point
-	uint32 m_Delta32 = 0;
-	// Fraction of the mix position
-	uint32 m_Frac32 = 0;
-	// Mix position
-	int32 m_SamplingPosition = 0;
-	// Mix position after the last mix, the log restarts the voice when the replayer moves it
-	int32 m_MixedPosition = 0;
-	// Start of the loop that plays
-	int32 m_LoopBegin = 0;
-	// End of the loop that plays
-	int32 m_LoopEnd = 0;
-	// Left mixer volume (0 - 16384)
-	int32 m_LeftVolume = 0;
-	// Right mixer volume (0 - 16384)
-	int32 m_RightVolume = 0;
-	// Left mixer volume the volume ramp starts from
-	int32 m_OldLeftVolume = 0;
-	// Right mixer volume the volume ramp starts from
-	int32 m_OldRightVolume = 0;
-	// Left final volume of the last VOLUME change
-	int m_LastVolumeL = 0;
-	// Right final volume of the last VOLUME change
-	int m_LastVolumeR = 0;
-	// Mode of the loop that plays
-	FModuleWaveform::LLoopMode m_LoopMode = FModuleWaveform::LOOP_NONE;
+	LEnvelopeState m_VolumeEnv;								// Position of the volume envelope
+	LEnvelopeState m_PanEnv;								// Position of the pan envelope
+	LEnvelopeState m_PitchEnv;								// Position of the pitch or filter envelope
 
-	// FLAG_* of the slave
-	uint16 m_Flags = FLAG_NOTE_STOP;
-	// Final volume (0 - 32768)
-	uint16 m_FinalVolume32768 = 0;
-	// Fadeout volume (0 - 1024)
-	uint16 m_FadeOut = 0;
-	// Depth of the auto vibrato in 8.8 fixed point
-	uint16 m_AutoVibratoDepth = 0;
-	// Filter cutoff of the filter envelope in the low byte and resonance in the high byte
-	uint16 m_MIDIBank = 0;
-	// Song sample index
-	int16 m_iSample = 0;
-	// Cutoff (0 - 32385) or -1 while the filter is off
-	int16 m_FilterCutoff = -1;
+	uint32 m_Frequency = 0;									// Frequency in Hz of the tick
+	uint32 m_FrequencySet = 0;								// Frequency in Hz without the effects of the tick
+	uint32 m_Delta32 = 0;									// Mix position step per sample in 16.16 fixed point
+	uint32 m_Frac32 = 0;									// Fraction of the mix position
+	int32 m_SamplingPosition = 0;							// Mix position
+	int32 m_MixedPosition = 0;								// Mix position after the last mix, the log restarts the voice when the replayer moves it
+	int32 m_LoopBegin = 0;									// Start of the loop that plays
+	int32 m_LoopEnd = 0;									// End of the loop that plays
+	int32 m_LeftVolume = 0;									// Left mixer volume (0 - 16384)
+	int32 m_RightVolume = 0;								// Right mixer volume (0 - 16384)
+	int32 m_OldLeftVolume = 0;								// Left mixer volume the volume ramp starts from
+	int32 m_OldRightVolume = 0;								// Right mixer volume the volume ramp starts from
+	int m_LastVolumeL = 0;									// Left final volume of the last VOLUME change
+	int m_LastVolumeR = 0;									// Right final volume of the last VOLUME change
+	LLoopMode m_LoopMode = LLoopMode::NONE;					// Mode of the loop that plays
 
-	// Waveform position of the auto vibrato
-	uint8 m_AutoVibratoPos = 0;
-	// Volume of the tick (0 - 64)
-	uint8 m_Volume = 0;
-	// Volume without the effects of the tick (0 - 64)
-	uint8 m_VolumeSet = 0;
-	// Channel volume (0 - 64)
-	uint8 m_ChannelVolume = 0;
-	// Sample global volume (0 - 128)
-	uint8 m_SampleVolume = 0;
-	// Pan of the tick (0 - 64 or PAN_SURROUND)
-	uint8 m_Pan = 0;
-	// Pan without the effects of the tick
-	uint8 m_PanSet = 0;
-	// Pan with the separation of the song (0 - 64 or PAN_SURROUND)
-	uint8 m_FinalPan = 0;
-	// Pan with the envelope and without the separation, which the y letter of a macro sends
-	uint8 m_ShowPan = 0;
-	// Resonance (0 - 127)
-	uint8 m_FilterQ = 0;
-	// Final volume (0 - 128) that voice stealing compares
-	uint8 m_FinalVolume128 = 0;
-	// Pattern note that started the slave
-	uint8 m_Note = 0;
-	// Pattern instrument that started the slave
-	uint8 m_Instrument = 0;
-	// Host channel with HOST_DISOWNED
-	uint8 m_HostChannelNum = 0;
-	// New note action of the instrument
-	uint8 m_NNA = 0;
-	// Duplicate check type of the instrument
-	uint8 m_DCT = 0;
-	// Duplicate check action of the instrument
-	uint8 m_DCA = 0;
+	uint16 m_Flags = FLAG_NOTE_STOP;						// FLAG_* of the slave
+	uint16 m_FinalVolume32768 = 0;							// Final volume (0 - 32768)
+	uint16 m_FadeOut = 0;									// Fadeout volume (0 - 1024)
+	uint16 m_AutoVibratoDepth = 0;							// Depth of the auto vibrato in 8.8 fixed point
+	uint16 m_MIDIBank = 0;									// Filter cutoff of the filter envelope in the low byte and resonance in the high byte
+	int16 m_iSample = 0;									// Song sample index
+	int16 m_FilterCutoff = -1;								// Cutoff (0 - 32385) or -1 while the filter is off
 
-	// Ping-pong loop direction
-	bool m_bLoopBackwards = false;
-	// The mix routine steps the position without mixing
-	bool m_bZeroVolumeMix = false;
+	uint8 m_AutoVibratoPos = 0;								// Waveform position of the auto vibrato
+	uint8 m_Volume = 0;										// Volume of the tick (0 - 64)
+	uint8 m_VolumeSet = 0;									// Volume without the effects of the tick (0 - 64)
+	uint8 m_ChannelVolume = 0;								// Channel volume (0 - 64)
+	uint8 m_SampleVolume = 0;								// Sample global volume (0 - 128)
+	uint8 m_Pan = 0;										// Pan of the tick (0 - 64 or PAN_SURROUND)
+	uint8 m_PanSet = 0;										// Pan without the effects of the tick
+	uint8 m_FinalPan = 0;									// Pan with the separation of the song (0 - 64 or PAN_SURROUND)
+	uint8 m_ShowPan = 0;									// Pan with the envelope and without the separation, which the y letter of a macro sends
+	uint8 m_FilterQ = 0;									// Resonance (0 - 127)
+	uint8 m_FinalVolume128 = 0;								// Final volume (0 - 128) that voice stealing compares
+	uint8 m_Note = 0;										// Pattern note that started the slave
+	uint8 m_Instrument = 0;									// Pattern instrument that started the slave
+	uint8 m_HostChannelNum = 0;								// Host channel with HOST_DISOWNED
+	uint8 m_NNA = 0;										// New note action of the instrument
+	uint8 m_DCT = 0;										// Duplicate check type of the instrument
+	uint8 m_DCA = 0;										// Duplicate check action of the instrument
+
+	bool m_bLoopBackwards = false;							// Ping-pong loop direction
+	bool m_bZeroVolumeMix = false;							// The mix routine steps the position without mixing
 };
