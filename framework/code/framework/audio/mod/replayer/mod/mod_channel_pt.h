@@ -87,6 +87,15 @@ public:
 	}
 
 	// ----------------------------------------------------------------
+	// Function:	GetPatternLoopState
+	// Description:	N/A
+	// ----------------------------------------------------------------
+	virtual uint32 GetPatternLoopState() const override
+	{
+		return uint32(m_PatternRepeatStart) << 16 | uint16(m_PatternRepeatCount);
+	}
+
+	// ----------------------------------------------------------------
 	// Function:	RetrigVoice
 	// Description:	N/A
 	// ----------------------------------------------------------------

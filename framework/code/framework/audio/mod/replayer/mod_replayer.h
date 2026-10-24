@@ -7,6 +7,7 @@
 #pragma once
 
 #include <framework/base/container/bitarray.h>
+#include <framework/base/container/hashset.h>
 #include <framework/base/time/time.h>
 #include <framework/base/types/uniqueptr.h>
 #include "mod.h"
@@ -180,6 +181,16 @@ class FModuleReplayer
 {
 	friend class FModuleChannel;
 
+	// Pattern loop states of the order for finding a loop that repeats forever
+	struct LPlayedLoopStates
+	{
+		static constexpr int MAX_STATES = 65536;
+
+		FHashSet<uint64> m_States;		// Hashes of the pattern loop states the order has jumped back to
+		int m_nOrderEntries = -1;		// Order entry the states belong to
+		int m_Row = 0;					// Last row processed in the order
+	};
+
 public:
 	FModuleReplayer();
 	~FModuleReplayer();
@@ -218,6 +229,8 @@ private:
 	// Start the next section or returns false and ends the song if there is none
 	bool StartNextSection(FModuleFrame& rFrame);
 
+	// Returns true if a pattern loop jumped back to a state it had in the order, which repeats forever
+	bool IsInfinitePatternLoop();
 	// Process row (on tick == 0)
 	bool ProcessRow();
 	// Process effects (on tick > 0)
@@ -229,7 +242,8 @@ private:
 	FUniquePtr<FModuleSequencer> m_pSequencer;			// Song flow of the emulated tracker
 	FArray<FModuleChannel*> m_Channels;					// All channels
 	FArray<FModuleVirtualChannel*> m_VirtualChannels;	// Mixed channels, owned by the channels or the sequencer
-	int m_CachedNoteIndex;								// Used by FModulePattern::GetNote
 	FDuration m_SectionTimeLimit;						// Section time limit, zero for none
+	LPlayedLoopStates m_PlayedLoopStates;				// Finds a pattern loop that repeats forever
+	int m_CachedNoteIndex;								// Used by FModulePattern::GetNote
 	bool m_bEndOfSong;									// True if end of song has been reached
 };

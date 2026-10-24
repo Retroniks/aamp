@@ -99,6 +99,15 @@ bool FModuleSequencer_ST3::SetNextOrder()
 }
 
 // ----------------------------------------------------------------
+// Function:	GetPatternLoopState
+// Description:	N/A
+// ----------------------------------------------------------------
+uint32 FModuleSequencer_ST3::GetPatternLoopState() const
+{
+	return uint32(m_PatternLoopStart) << 16 | uint32(uint8(m_PatternLoopCount)) << 8 | uint8(m_DeferredPatternBreak);
+}
+
+// ----------------------------------------------------------------
 // Function:	SetGlobalVolume
 // Description:	N/A
 // ----------------------------------------------------------------

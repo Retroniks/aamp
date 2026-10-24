@@ -34,6 +34,8 @@ public:
 	virtual void ResetPatternDelayRow() override;
 	// Moves to the next order that plays a pattern
 	virtual bool SetNextOrder() override;
+	// Returns the global pattern loop and the break it defers in one value
+	virtual uint32 GetPatternLoopState() const override;
 
 	// Set global volume without applying it to playing voices
 	virtual void SetGlobalVolume(int GlobalVolume) override;

@@ -26,6 +26,8 @@ public:
 	virtual void ProcessRow(FModuleState*, const FModuleNote&) pure;
 	// Called every time tick is > 0
 	virtual void ProcessEffects(FModuleState*) pure;
+	// Returns the pattern loop start and count of the channel in one value
+	virtual uint32 GetPatternLoopState() const { return 0; }
 
 	// Returns true if the specified note is valid for the specified instrument
 	F_INLINE bool IsValidNote(int iInstrument, int Note) const { return m_pSong && m_pSong->IsValidNote(iInstrument, Note); }

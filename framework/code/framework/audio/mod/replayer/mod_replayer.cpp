@@ -252,6 +252,7 @@ void FModuleReplayer::Start(int iStartOrder)
 	m_State.ResetSong(m_pSong);
 	m_pSequencer = FModuleSequencer::Create(m_pSong, &m_State);
 	m_bEndOfSong = !m_pSequencer->SetStartOrder(iStartOrder);
+	m_PlayedLoopStates.m_nOrderEntries = -1;
 
 	AllocateChannels();
 }
@@ -409,6 +410,41 @@ void FModuleReplayer::SetLoopMode(FModuleLoopMode LoopMode)
 }
 
 // ----------------------------------------------------------------
+// Function:	IsInfinitePatternLoop
+// Description:	Only a pattern loop goes back to a row of the order, so a row and loop state seen again repeat forever
+// ----------------------------------------------------------------
+bool FModuleReplayer::IsInfinitePatternLoop()
+{
+	if (m_State.m_nOrderEntries != m_PlayedLoopStates.m_nOrderEntries)
+	{
+		m_PlayedLoopStates.m_nOrderEntries = m_State.m_nOrderEntries;
+		m_PlayedLoopStates.m_States.Clear();
+	}
+	else if (m_State.m_Row <= m_PlayedLoopStates.m_Row && m_State.IsLoopingDisabled())
+	{
+		uint32 aState[F_MOD_MAX_CHANNELS + 2];
+		int nState = 0;
+
+		aState[nState++] = uint32(m_State.m_Row);
+		aState[nState++] = m_pSequencer->GetPatternLoopState();
+
+		for (const FModuleChannel* pChannel : m_Channels)
+			aState[nState++] = pChannel->GetPatternLoopState();
+
+		const uint64 Hash = FHash64(aState, nState * sizeof(uint32));
+		if (m_PlayedLoopStates.m_States.GetNum() >= LPlayedLoopStates::MAX_STATES)
+			m_PlayedLoopStates.m_States.Clear();
+
+		if (!m_PlayedLoopStates.m_States.Insert(Hash))
+			return true;
+	}
+
+	m_PlayedLoopStates.m_Row = m_State.m_Row;
+
+	return false;
+}
+
+// ----------------------------------------------------------------
 // Function:	ProcessRow
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -425,6 +461,10 @@ bool FModuleReplayer::ProcessRow()
 		if (!m_pSequencer->SetNextOrder())
 			return false;
 	}
+
+	// A pattern loop that repeats forever ends the section when looping is disabled
+	if (IsInfinitePatternLoop())
+		return false;
 
 	// Reset on new pattern
 	if (m_State.CheckResetPattern())

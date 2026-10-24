@@ -133,6 +133,8 @@ public:
 	virtual void ProcessRow(FModuleState* pState, const FModuleNote& Note) override;
 	// Runs the command on the other ticks of a row and again on the first tick of a repeated row
 	virtual void ProcessEffects(FModuleState* pState) override;
+	// Returns the start row and count of SBx in one value
+	virtual uint32 GetPatternLoopState() const override { return uint32(m_PattLoopStartRow) << 8 | m_PattLoopCount; }
 	// Keeps the note memory of a cell of a row skipped by a jump, UpdateGOTONote in IT
 	void SkipNote(const FModuleNote& Note);
 
