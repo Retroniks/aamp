@@ -610,6 +610,23 @@ static int FUnitTest_FTreeMap()
 F_UNITTEST_REGISTER("FTreeMap", nullptr, FUnitTest_FTreeMap);
 
 // ----------------------------------------------------------------
+// Struct:		LLiveCounted
+// Description:	Value that counts its live instances
+// ----------------------------------------------------------------
+struct LLiveCounted
+{
+	LLiveCounted() { ms_nLive++; }
+	LLiveCounted(const LLiveCounted&) { ms_nLive++; }
+	LLiveCounted(LLiveCounted&&) noexcept { ms_nLive++; }
+	~LLiveCounted() { ms_nLive--; }
+
+	LLiveCounted& operator = (const LLiveCounted&) = default;
+	LLiveCounted& operator = (LLiveCounted&&) noexcept = default;
+
+	static inline int ms_nLive = 0;
+};
+
+// ----------------------------------------------------------------
 // Function:	FUnitTest_FHashMap
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -619,6 +636,36 @@ static int FUnitTest_FHashMap()
 	const int Result = TestMap<FHashMap>();
 	if (Result != 0)
 		return Result;
+
+	// Test Clear resets the tombstones so they do not fill the buckets
+	{
+		FHashMap<int, int> Map;
+		for (int iRound = 0; iRound < 100; iRound++)
+		{
+			for (int i = 0; i < 8; i++)
+				Map.Insert(iRound * 100 + i, i);
+			for (int i = 0; i < 8; i++)
+				Map.Remove(iRound * 100 + i);
+
+			Map.Clear();
+		}
+
+		Map.Insert(1, 1);
+		if (Map.GetNum() != 1 || !Map.IsKeyUsed(1))
+			return __LINE__;
+	}
+
+	// Test growing destroys every value once
+	{
+		{
+			FHashMap<int, LLiveCounted> Map;
+			for (int i = 0; i < 1000; i++)
+				Map.Insert(i, LLiveCounted());
+		}
+
+		if (LLiveCounted::ms_nLive != 0)
+			return __LINE__;
+	}
 
 	return 0;
 }

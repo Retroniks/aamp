@@ -21,14 +21,14 @@ struct FHashBucket
 {
 	enum class LState : uint32
 	{
-		Empty,
-		Occupied,
-		Tombstone
+		EMPTY,
+		OCCUPIED,
+		TOMBSTONE
 	};
 
-	F_INLINE FHashBucket() : m_Hash(0), m_State(LState::Empty) { }
+	F_INLINE FHashBucket() : m_Hash(0), m_State(LState::EMPTY) { }
 	F_INLINE FHashBucket(uint32 Hash, const TKey& Key, const TValue& Value)
-		: m_Hash(Hash), m_State(LState::Occupied), m_Key(Key), m_Value(Value) { }
+		: m_Hash(Hash), m_State(LState::OCCUPIED), m_Key(Key), m_Value(Value) { }
 	F_INLINE FHashBucket(const FHashBucket& Other)
 		: m_Hash(Other.m_Hash)
 		, m_State(Other.m_State)
@@ -60,9 +60,9 @@ struct FHashBucket
 	}
 
 	// Helper methods to check bucket state
-	F_INLINE bool IsEmpty() const { return m_State == LState::Empty; }
-	F_INLINE bool IsOccupied() const { return m_State == LState::Occupied; }
-	F_INLINE bool IsTombstone() const { return m_State == LState::Tombstone; }
+	F_INLINE bool IsEmpty() const { return m_State == LState::EMPTY; }
+	F_INLINE bool IsOccupied() const { return m_State == LState::OCCUPIED; }
+	F_INLINE bool IsTombstone() const { return m_State == LState::TOMBSTONE; }
 
 	uint32 m_Hash;
 	LState m_State;
@@ -267,7 +267,7 @@ private:
 
 // ----------------------------------------------------------------
 // Function:	Clear
-// Description:	N/A
+// Description:	Resets tombstones too so they do not fill the buckets
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue, typename THashTraits>
 void FHashMap<TKey, TValue, THashTraits>::Clear()
@@ -276,7 +276,7 @@ void FHashMap<TKey, TValue, THashTraits>::Clear()
 	{
 		for (int i = 0; i < m_nCapacity; i++)
 		{
-			if (m_pBuckets[i].IsOccupied())
+			if (!m_pBuckets[i].IsEmpty())
 			{
 				FDestruct(m_pBuckets[i]);
 				FCopyConstruct(m_pBuckets[i], LBucket());
@@ -357,7 +357,7 @@ bool FHashMap<TKey, TValue, THashTraits>::Remove(const TKey& Key)
 	{
 		FDestruct(m_pBuckets[iIndex]);
 		FCopyConstruct(m_pBuckets[iIndex], LBucket());
-		m_pBuckets[iIndex].m_State = LBucket::LState::Tombstone;
+		m_pBuckets[iIndex].m_State = LBucket::LState::TOMBSTONE;
 		m_pBuckets[iIndex].m_Hash = Hash;
 		--m_nSize;
 		++m_nTombstones;
@@ -382,7 +382,7 @@ FHashMap<TKey, TValue, THashTraits>::LIterator FHashMap<TKey, TValue, THashTrait
 		const uint32 Hash = m_pBuckets[iCurrent].m_Hash;
 		FDestruct(m_pBuckets[iCurrent]);
 		FCopyConstruct(m_pBuckets[iCurrent], LBucket());
-		m_pBuckets[iCurrent].m_State = LBucket::LState::Tombstone;
+		m_pBuckets[iCurrent].m_State = LBucket::LState::TOMBSTONE;
 		m_pBuckets[iCurrent].m_Hash = Hash;
 		--m_nSize;
 		++m_nTombstones;
@@ -661,7 +661,6 @@ void FHashMap<TKey, TValue, THashTraits>::InternalRehash(int NewCapacity)
 			{
 				const int iNewIndex = InternalFindOrInsertBucket(pOldBuckets[i].m_Key, pOldBuckets[i].m_Hash);
 				m_pBuckets[iNewIndex] = FMove(pOldBuckets[i]);
-				FDestruct(pOldBuckets[i]);
 			}
 		}
 
