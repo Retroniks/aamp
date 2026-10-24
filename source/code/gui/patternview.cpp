@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: channelview.cpp
+// File: patternview.cpp
 //
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
@@ -14,9 +14,9 @@
 #include <framework/audio/dsp/dsp_spectrumanalyzer.h>
 #include <framework/graphics/text/textprocessor.h>
 #include <framework/base/types/color.h>
-#include "channelview.h"
+#include "patternview.h"
 
-F_CLASS_REGISTER(AChannelView);
+F_CLASS_REGISTER(APatternView);
 
 static const char* g_aRowStrings[257] = {
 	"00", "01", "02", "03", "04", "05", "06", "07", "08", "09", "0A", "0B", "0C", "0D", "0E", "0F",
@@ -153,10 +153,10 @@ void APatternVis::Update(const FModuleSong* pSong, const FModuleState& State)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Function:	AChannelView
+// Function:	APatternView
 // Description:	N/A
 // ----------------------------------------------------------------
-AChannelView::AChannelView()
+APatternView::APatternView()
 {
 	m_Attrib.SetShader("vu");
 	m_Attrib.SetBlendMode(F_GPU_BLENDMODE_ALPHABLEND);
@@ -168,7 +168,7 @@ AChannelView::AChannelView()
 // Function:	Initialize
 // Description:	N/A
 // ----------------------------------------------------------------
-void AChannelView::Initialize(FAudioDriver* pAudioDriver, FModuleAudioPlayer* pPlayer, const FModuleInfo* pInfo)
+void APatternView::Initialize(FAudioDriver* pAudioDriver, FModuleAudioPlayer* pPlayer, const FModuleInfo* pInfo)
 {
 	m_pAudioDriver = pAudioDriver;
 	m_pPlayer = pPlayer;
@@ -187,7 +187,7 @@ void AChannelView::Initialize(FAudioDriver* pAudioDriver, FModuleAudioPlayer* pP
 // Function:	Finalize
 // Description:	N/A
 // ----------------------------------------------------------------
-void AChannelView::Finalize()
+void APatternView::Finalize()
 {
 	m_pAudioDriver = nullptr;
 	m_pSpectrumAnalyzer = nullptr;
@@ -202,7 +202,7 @@ void AChannelView::Finalize()
 // Function:	UpdatePlayerState
 // Description:	N/A
 // ----------------------------------------------------------------
-void AChannelView::UpdatePlayerState(const FStepInfo& StepInfo)
+void APatternView::UpdatePlayerState(const FStepInfo& StepInfo)
 {
 	const bool bWasPlaying = m_bPlaying;
 	const float32 DeltaTime = StepInfo.GetDeltaTime32();
@@ -238,7 +238,7 @@ void AChannelView::UpdatePlayerState(const FStepInfo& StepInfo)
 // Function:	SetVisualization
 // Description:	N/A
 // ----------------------------------------------------------------
-void AChannelView::SetVisualization(AVisualization Visualization)
+void APatternView::SetVisualization(AVisualization Visualization)
 {
 	m_Visualization = Visualization;
 
@@ -250,7 +250,7 @@ void AChannelView::SetVisualization(AVisualization Visualization)
 // Function:	Paint
 // Description:	N/A
 // ----------------------------------------------------------------
-void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int /*PaintFlags*/) const
+void APatternView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int /*PaintFlags*/) const
 {
 	if (!m_bPlaying)
 		return;
@@ -293,7 +293,7 @@ void AChannelView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 // Function:	OnMouseClick
 // Description:	N/A
 // ----------------------------------------------------------------
-bool AChannelView::OnMouseClick(const FInputState& InputState, int /*Button*/)
+bool APatternView::OnMouseClick(const FInputState& InputState, int /*Button*/)
 {
 	return OnMouseMove(InputState);
 }
@@ -302,7 +302,7 @@ bool AChannelView::OnMouseClick(const FInputState& InputState, int /*Button*/)
 // Function:	OnMouseRelease
 // Description:	N/A
 // ----------------------------------------------------------------
-bool AChannelView::OnMouseRelease(const FInputState&, int Button)
+bool APatternView::OnMouseRelease(const FInputState&, int Button)
 {
 	if (Button == F_INPUT_MOUSE_1 && m_bSoloing)
 		StopSoloing();
@@ -314,7 +314,7 @@ bool AChannelView::OnMouseRelease(const FInputState&, int Button)
 // Function:	OnMouseMove
 // Description:	N/A
 // ----------------------------------------------------------------
-bool AChannelView::OnMouseMove(const FInputState& InputState)
+bool APatternView::OnMouseMove(const FInputState& InputState)
 {
 	if (m_pPlayer != nullptr && InputState.IsDown(F_INPUT_MOUSE_1))
 	{
@@ -344,7 +344,7 @@ bool AChannelView::OnMouseMove(const FInputState& InputState)
 // Function:	OnMouseLeave
 // Description:	N/A
 // ----------------------------------------------------------------
-void AChannelView::OnMouseLeave(const FInputState&)
+void APatternView::OnMouseLeave(const FInputState&)
 {
 	if (m_bSoloing)
 		StopSoloing();
@@ -354,7 +354,7 @@ void AChannelView::OnMouseLeave(const FInputState&)
 // Function:	UpdateLevels
 // Description:	N/A
 // ----------------------------------------------------------------
-void AChannelView::UpdateLevels(float32 DeltaTime)
+void APatternView::UpdateLevels(float32 DeltaTime)
 {
 	const bool bPeak = m_Visualization == AVisualization::LEVELS_WITH_PEAK;
 	const FTime Time = FPlatform::GetMonotonicTime();
@@ -399,7 +399,7 @@ void AChannelView::UpdateLevels(float32 DeltaTime)
 // Function:	UpdateSpectrumPeaks
 // Description:	N/A
 // ----------------------------------------------------------------
-void AChannelView::UpdateSpectrumPeaks(float32 DeltaTime)
+void APatternView::UpdateSpectrumPeaks(float32 DeltaTime)
 {
 	if (m_Visualization != AVisualization::SPECTRUM_WITH_PEAK || m_pSpectrumAnalyzer == nullptr)
 		return;
@@ -436,7 +436,7 @@ void AChannelView::UpdateSpectrumPeaks(float32 DeltaTime)
 // Function:	StopSoloing
 // Description:	N/A
 // ----------------------------------------------------------------
-void AChannelView::StopSoloing()
+void APatternView::StopSoloing()
 {
 	if (m_pPlayer != nullptr)
 	{
@@ -451,18 +451,18 @@ void AChannelView::StopSoloing()
 // Function:	GetColumnWidth
 // Description:	Carried by a style so the display scale is applied when the sheet loads
 // ----------------------------------------------------------------
-int AChannelView::GetColumnWidth() const
+int APatternView::GetColumnWidth() const
 {
 	const FStyleSheet* pStyleSheet = GetUserInterface()->GetStyleSheet();
 
-	return FMax(1, pStyleSheet->FindStyle("AChannelView.Column").m_FixedWidth);
+	return FMax(1, pStyleSheet->FindStyle("APatternView.Column").m_FixedWidth);
 }
 
 // ----------------------------------------------------------------
 // Function:	CalcLayout
 // Description:	The effect is as wide as the note and shown when every channel fits with it, otherwise the columns only hold the note
 // ----------------------------------------------------------------
-AChannelView::LLayout AChannelView::CalcLayout(int Width) const
+APatternView::LLayout APatternView::CalcLayout(int Width) const
 {
 	const int NoteWidth = GetColumnWidth();
 	const int EffectWidth = NoteWidth;
@@ -475,7 +475,7 @@ AChannelView::LLayout AChannelView::CalcLayout(int Width) const
 // Function:	PaintBackground
 // Description:	N/A
 // ----------------------------------------------------------------
-void AChannelView::PaintBackground(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const LMetrics& Metrics, const LColors& Colors) const
+void APatternView::PaintBackground(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const LMetrics& Metrics, const LColors& Colors) const
 {
 	for (int iChannel = 0; iChannel < nChannels; iChannel++)
 	{
@@ -494,7 +494,7 @@ void AChannelView::PaintBackground(FCanvas* pCanvas, const FCanvasRect& Rect, in
 // Function:	PaintVisualization
 // Description:	N/A
 // ----------------------------------------------------------------
-void AChannelView::PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const LMetrics& Metrics, const LColors& Colors) const
+void APatternView::PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const LMetrics& Metrics, const LColors& Colors) const
 {
 	if (m_Visualization == AVisualization::OFF || m_Visualization == AVisualization::SPECTRUM || m_Visualization == AVisualization::SPECTRUM_WITH_PEAK)
 		return;
@@ -584,7 +584,7 @@ void AChannelView::PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect,
 // Function:	PaintSpectrum
 // Description:	N/A
 // ----------------------------------------------------------------
-void AChannelView::PaintSpectrum(FCanvas* pCanvas, const FCanvasRect& Rect, const LMetrics& Metrics, const LColors& Colors) const
+void APatternView::PaintSpectrum(FCanvas* pCanvas, const FCanvasRect& Rect, const LMetrics& Metrics, const LColors& Colors) const
 {
 	const bool bPeak = m_Visualization == AVisualization::SPECTRUM_WITH_PEAK;
 	if ((m_Visualization != AVisualization::SPECTRUM && !bPeak) || m_pSpectrumAnalyzer == nullptr)
@@ -639,7 +639,7 @@ void AChannelView::PaintSpectrum(FCanvas* pCanvas, const FCanvasRect& Rect, cons
 // Function:	PaintText
 // Description:	N/A
 // ----------------------------------------------------------------
-void AChannelView::PaintText(FCanvas* pCanvas, const FCanvasRect& Rect, const FModuleState& State, int nChannels, const FFont* pFont, const LMetrics& Metrics, const LColors& Colors) const
+void APatternView::PaintText(FCanvas* pCanvas, const FCanvasRect& Rect, const FModuleState& State, int nChannels, const FFont* pFont, const LMetrics& Metrics, const LColors& Colors) const
 {
 	const int FontSize = Metrics.m_FontSize;
 	const int Inset = ScaleToDisplay(1, Metrics.m_DisplayScale);
@@ -737,7 +737,7 @@ void AChannelView::PaintText(FCanvas* pCanvas, const FCanvasRect& Rect, const FM
 // Function:	GetGutterRect
 // Description:	N/A
 // ----------------------------------------------------------------
-FCanvasRect AChannelView::GetGutterRect(const FCanvasRect& Rect, const LMetrics& Metrics)
+FCanvasRect APatternView::GetGutterRect(const FCanvasRect& Rect, const LMetrics& Metrics)
 {
 	FCanvasRect GutterRect = FCanvasRect::SizeConstruct(Metrics.m_Layout.m_GutterWidth, Rect.GetHeight());
 	GutterRect.Align(Rect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_TOP);
@@ -749,7 +749,7 @@ FCanvasRect AChannelView::GetGutterRect(const FCanvasRect& Rect, const LMetrics&
 // Function:	GetChannelRect
 // Description:	N/A
 // ----------------------------------------------------------------
-FCanvasRect AChannelView::GetChannelRect(const FCanvasRect& Rect, const LMetrics& Metrics, int iChannel)
+FCanvasRect APatternView::GetChannelRect(const FCanvasRect& Rect, const LMetrics& Metrics, int iChannel)
 {
 	F_ASSERT(iChannel >= 0);
 

@@ -192,14 +192,14 @@
 	},
 
 	//
-	// Channel View
+	// Pattern View
 	//
-	"AChannelView":
+	"APatternView":
 	{
 		"Margin": "4, 4, 1, 4",
 		"Font": "FixedSys"
 	},
-	"AChannelView.Column":
+	"APatternView.Column":
 	{
 		"FixedWidth": int "27"
 	},

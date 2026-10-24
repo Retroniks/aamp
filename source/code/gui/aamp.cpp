@@ -19,7 +19,7 @@
 #include <framework/graphics/gpu/gpu_pipelinerecord.h>
 #include <framework/graphics/gpu/gpu_shader.h>
 #include "../common/common.h"
-#include "channelview.h"
+#include "patternview.h"
 #include "aamp.h"
 
 #if F_WITH_AUDIODRV_SDL
@@ -875,16 +875,16 @@ void AModulePlayerGuiApp::ApplyFrameRateLimiter()
 // ----------------------------------------------------------------
 void AModulePlayerGuiApp::ApplyVisualization(int Visualization)
 {
-	AChannelView* pChannelView = m_MainFrame->GetChannelView();
-	pChannelView->SetSpectrumAnalyzer(m_SpectrumAnalyzerDSP.GetPtr());
+	APatternView* pPatternView = m_MainFrame->GetPatternView();
+	pPatternView->SetSpectrumAnalyzer(m_SpectrumAnalyzerDSP.GetPtr());
 	switch (Visualization)
 	{
-		case 0: pChannelView->SetVisualization(AVisualization::OFF); break;
-		case 1: pChannelView->SetVisualization(AVisualization::LEVELS); break;
-		case 2: pChannelView->SetVisualization(AVisualization::LEVELS_WITH_PEAK); break;
-		case 3: pChannelView->SetVisualization(AVisualization::SPECTRUM); break;
-		case 4: pChannelView->SetVisualization(AVisualization::SPECTRUM_WITH_PEAK); break;
-		case 5: pChannelView->SetVisualization(AVisualization::STRIPE); break;
+		case 0: pPatternView->SetVisualization(AVisualization::OFF); break;
+		case 1: pPatternView->SetVisualization(AVisualization::LEVELS); break;
+		case 2: pPatternView->SetVisualization(AVisualization::LEVELS_WITH_PEAK); break;
+		case 3: pPatternView->SetVisualization(AVisualization::SPECTRUM); break;
+		case 4: pPatternView->SetVisualization(AVisualization::SPECTRUM_WITH_PEAK); break;
+		case 5: pPatternView->SetVisualization(AVisualization::STRIPE); break;
 	}
 }
 

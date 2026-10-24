@@ -185,8 +185,8 @@ sequential:
 					sequential:
 					{
 						"LayoutTabName": "Channels",
-						"Class": "AChannelView",
-						"Name": "MainFrame.ChannelView",
+						"Class": "APatternView",
+						"Name": "MainFrame.PatternView",
 						"bLineBreak": bool "false"
 					},
 					sequential:

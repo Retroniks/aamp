@@ -128,7 +128,7 @@ private:
 	void ApplyVolume();
 	// Derive the frame rate limits from the display refresh rates and the reduced FPS preference
 	void ApplyFrameRateLimiter();
-	// Set the visualization of the channel view
+	// Set the visualization of the pattern view
 	void ApplyVisualization(int Visualization);
 
 	// Recreate the audio driver, player and decoder voice if the audio preferences changed

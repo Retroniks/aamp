@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: channelview.h
+// File: patternview.h
 //
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
@@ -63,12 +63,12 @@ private:
 };
 
 // ----------------------------------------------------------------
-// Class:		AChannelView
+// Class:		APatternView
 // Description:	N/A
 // ----------------------------------------------------------------
-class AChannelView : public FFillLayout
+class APatternView : public FFillLayout
 {
-	F_CLASS_DECLARE(AChannelView, FFillLayout);
+	F_CLASS_DECLARE(APatternView, FFillLayout);
 
 	struct LChannelVisInfo
 	{
@@ -114,8 +114,8 @@ class AChannelView : public FFillLayout
 	};
 
 public:
-	AChannelView();
-	~AChannelView() = default;
+	APatternView();
+	~APatternView() = default;
 
 	// Attaches the view to a player and resets the per channel state
 	void Initialize(FAudioDriver* pAudioDriver, FModuleAudioPlayer*, const FModuleInfo*);

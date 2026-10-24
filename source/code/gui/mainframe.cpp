@@ -33,7 +33,7 @@
 #include "../common/common.h"
 #include "../common/songreaderutil.h"
 #include "../common/songfilerenderer.h"
-#include "channelview.h"
+#include "patternview.h"
 #include "sectionwidget.h"
 #include "mainframe.h"
 #include "renderwavdialog.h"
@@ -215,7 +215,7 @@ bool AMainFrame::Setup(const FPropertyMapStringKey& Properties)
 	m_VolumeWidget = FindChild("MainFrame.VolumeSlider");
 	m_PositionWidget = FindChild("MainFrame.PositionSlider");
 	m_SectionWidget = FindChild("MainFrame.Sections");
-	m_ChannelView = FindChild("MainFrame.ChannelView");
+	m_PatternView = FindChild("MainFrame.PatternView");
 	m_TabLayout = FindChild("MainFrame.TabLayout");
 
 	m_SectionWidget->SetHidden(true);
@@ -342,11 +342,11 @@ void AMainFrame::UpdateApp(const FStepInfo& StepInfo)
 		if (m_bPlaying && !m_pPlayer->IsPlaying() && !m_pDecoderVoice->IsPlaying())
 			Next();
 
-		m_ChannelView->UpdatePlayerState(StepInfo);
+		m_PatternView->UpdatePlayerState(StepInfo);
 
 		if (m_pPlayer->IsPlaying())
 		{
-			const FModuleState& State = m_ChannelView->GetState();
+			const FModuleState& State = m_PatternView->GetState();
 
 			const char* pReplayerString = "";
 			switch (m_pPlayer->GetSong()->GetTracker())
@@ -400,7 +400,7 @@ void AMainFrame::OnInitializeAudio(FAudioDriver* pAudioDriver, FModuleAudioPlaye
 	m_pPlayer = pPlayer;
 	m_pDecoderVoice = pDecoderVoice;
 
-	m_ChannelView->Initialize(m_pAudioDriver, m_pPlayer, &m_Info);
+	m_PatternView->Initialize(m_pAudioDriver, m_pPlayer, &m_Info);
 
 	// Strip "FAudioDriver_" prefix to get friendly driver name
 	const FString ClassName = m_pAudioDriver->GetClassName();
@@ -439,7 +439,7 @@ void AMainFrame::OnShutdownAudio()
 	m_pPlayer = nullptr;
 	m_pDecoderVoice = nullptr;
 
-	m_ChannelView->Finalize();
+	m_PatternView->Finalize();
 
 	m_AudioInfoString = "";
 
@@ -527,7 +527,7 @@ void AMainFrame::RefreshSongWidgets()
 
 	GetUserInterface()->LockMutex();
 
-	m_ChannelView->Initialize(m_pAudioDriver, m_pPlayer, &m_Info);
+	m_PatternView->Initialize(m_pAudioDriver, m_pPlayer, &m_Info);
 	m_CommentWidget->SetText(m_Info.m_Comment);
 	m_ModuleNameWidget->SetText(m_Info.m_Name);
 	m_TrackerNameWidget->SetText(m_Info.m_TrackerName);
@@ -1128,7 +1128,7 @@ bool AMainFrame::CanSeekRow() const
 void AMainFrame::SeekRow(int nRows)
 {
 	FDuration SectionTime;
-	const int iSection = m_Sections.FindPlaying(m_ChannelView->GetState(), SectionTime);
+	const int iSection = m_Sections.FindPlaying(m_PatternView->GetState(), SectionTime);
 	if (iSection >= 0)
 		m_pPlayer->SeekRow(m_Sections, iSection, SectionTime, nRows);
 }
@@ -1779,7 +1779,7 @@ bool AMainFrame::Event_ChangePosition(FUserInterface*, const FSharedPtr<FWidgetE
 	{
 		// The position covers the section of the playing order
 		FDuration SectionTime;
-		const int iSection = m_Sections.FindPlaying(m_ChannelView->GetState(), SectionTime);
+		const int iSection = m_Sections.FindPlaying(m_PatternView->GetState(), SectionTime);
 		if (iSection >= 0)
 		{
 			const float32 Position = FSafeCast<FWidgetEvent_Parameter<float32>>(Event)->GetParameter();

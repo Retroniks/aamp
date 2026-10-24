@@ -28,7 +28,7 @@ class FAudioDecoderVoice;
 class FModuleAudioPlayer;
 class FGpuContext;
 class FStepInfo;
-class AChannelView;
+class APatternView;
 class ASectionWidget;
 class APlaylistSongWidget;
 class AModulePlayerGuiApp;
@@ -64,7 +64,7 @@ public:
 	void SetDefaultOpenPath(const FString& Path ) { m_DefaultOpenPath = FPath::ConstructDirectory(Path); }
 	const FString& GetDefaultOpenPath() const { return m_DefaultOpenPath; }
 
-	AChannelView* GetChannelView() const { return m_ChannelView.GetPtr(); }
+	APatternView* GetPatternView() const { return m_PatternView.GetPtr(); }
 
 private:
 	void ClearFilter();
@@ -133,7 +133,7 @@ private:
 private:
 	AModulePlayerGuiApp* m_pApp = nullptr;
 	FWidgetEventHandler m_EventHandler;
-	FSharedPtr<AChannelView> m_ChannelView;
+	FSharedPtr<APatternView> m_PatternView;
 	FSharedPtr<FSelectableWidgetGroup> m_PlaylistSelectionGroup;
 	FSharedPtr<FPopupWindow> m_Popup;
 	FSharedPtr<FTabLayout> m_TabLayout;
