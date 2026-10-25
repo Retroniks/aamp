@@ -4,6 +4,7 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/container/string.h>
 #include <framework/base/text/textencoding.h>
 #include "unittest.h"
 
@@ -70,6 +71,46 @@ static int FUnitTest_TextEncoding()
 		if (FTextEncoding::GetUtf8PrevCodepointSize(pString, 3) != 2)
 			return __LINE__;
 		if (FTextEncoding::GetUtf8PrevCodepointSize(pString, 1) != 1)
+			return __LINE__;
+	}
+
+	// Test ConvertCp437ToUtf8
+	{
+		// The lower half is ASCII, control characters included
+		if (FTextEncoding::ConvertCp437ToUtf8("A\n\x01") != "A\n\x01")
+			return __LINE__;
+		if (FTextEncoding::ConvertCp437ToUtf8("") != "")
+			return __LINE__;
+
+		// Two byte characters
+		if (FTextEncoding::ConvertCp437ToUtf8("test" "\x86\x84\x94" "test") != "test" "\xC3\xA5\xC3\xA4\xC3\xB6" "test")
+			return __LINE__;
+		if (FTextEncoding::ConvertCp437ToUtf8("\x80\xFF") != "\xC3\x87\xC2\xA0")
+			return __LINE__;
+
+		// Three byte characters
+		if (FTextEncoding::ConvertCp437ToUtf8("\xC4\xFE") != "\xE2\x94\x80\xE2\x96\xA0")
+			return __LINE__;
+
+		// Every upper half character decodes back to its own code point
+		for (int Byte = 0x80; Byte < 0x100; Byte++)
+		{
+			const char aChar[2] = { char(Byte), 0 };
+			const FString Utf8 = FTextEncoding::ConvertCp437ToUtf8(aChar);
+
+			uint32 Codepoint = 0;
+			if (FTextEncoding::DecodeUtf8Codepoint(Utf8.GetPtr(), Codepoint) != Utf8.GetLength() || Codepoint < 0x80 || Codepoint == 0xFFFD)
+				return __LINE__;
+		}
+	}
+
+	// Test ConvertLatin1ToUtf8
+	{
+		if (FTextEncoding::ConvertLatin1ToUtf8("A\n\x01") != "A\n\x01")
+			return __LINE__;
+		if (FTextEncoding::ConvertLatin1ToUtf8("test" "\xE5\xE4\xF6" "test") != "test" "\xC3\xA5\xC3\xA4\xC3\xB6" "test")
+			return __LINE__;
+		if (FTextEncoding::ConvertLatin1ToUtf8("\x80\xFF") != "\xC2\x80\xC3\xBF")
 			return __LINE__;
 	}
 
