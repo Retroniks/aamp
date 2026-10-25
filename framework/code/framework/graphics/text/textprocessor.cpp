@@ -6,7 +6,7 @@
 
 #include <framework/graphics/text/font.h>
 #include <framework/graphics/text/glyphcache.h>
-#include <framework/base/container/stringtools.h>
+#include <framework/base/text/textencoding.h>
 #include "textprocessor.h"
 
 // ----------------------------------------------------------------
@@ -84,7 +84,9 @@ ivec2 FTextProcessor::InternalProcess(const FStringView& Text, const FFont* pFon
 		uint32 GlyphCode;
 		int ByteCount;
 		if (PenPosition < nGlyphCodes)
-			ByteCount = FStringTools::DecodeUtf8Codepoint(pGlyphCodes + PenPosition, GlyphCode);
+		{
+			ByteCount = FTextEncoding::DecodeUtf8Codepoint(pGlyphCodes + PenPosition, GlyphCode);
+		}
 		else
 		{
 			GlyphCode = 0;
@@ -464,7 +466,7 @@ bool FTextProcessor::CheckWordWrap(const FFont* pFont, const char* pRemainingGly
 		return false;
 
 	uint32 FirstGlyph;
-	FStringTools::DecodeUtf8Codepoint(pRemainingGlyphCodes, FirstGlyph);
+	FTextEncoding::DecodeUtf8Codepoint(pRemainingGlyphCodes, FirstGlyph);
 
 	if (IsWordWrapGlyph(FirstGlyph))
 	{
@@ -479,7 +481,7 @@ bool FTextProcessor::CheckWordWrap(const FFont* pFont, const char* pRemainingGly
 	while (pRemainingGlyphCodes < pEnd && *pRemainingGlyphCodes)
 	{
 		uint32 GlyphCode;
-		const int ByteCount = FStringTools::DecodeUtf8Codepoint(pRemainingGlyphCodes, GlyphCode);
+		const int ByteCount = FTextEncoding::DecodeUtf8Codepoint(pRemainingGlyphCodes, GlyphCode);
 		pRemainingGlyphCodes += ByteCount;
 
 		switch (GlyphCode)

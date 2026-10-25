@@ -7,6 +7,7 @@
 #include <framework/base/system/system.h>
 #include <framework/app/cursor.h>
 #include <framework/base/container/stringtools.h>
+#include <framework/base/text/textencoding.h>
 #include <framework/input/inputdrv.h>
 #include <framework/graphics/text/textprocessor.h>
 #include <framework/ui/ui.h>
@@ -255,7 +256,7 @@ bool FTextBox::OnKeyboardScanCode(const FInputState& InputState, const FInputEve
 							if (InputState.IsDown(F_INPUT_KEY_LCTRL) || InputState.IsDown(F_INPUT_KEY_RCTRL))
 								i1 = FindWordBoundaryRight(i1);
 							else
-								i1 += FStringTools::DecodeUtf8Codepoint(m_Text.GetPtr() + i1, Codepoint);
+								i1 += FTextEncoding::DecodeUtf8Codepoint(m_Text.GetPtr() + i1, Codepoint);
 						}
 					}
 					else
@@ -265,7 +266,7 @@ bool FTextBox::OnKeyboardScanCode(const FInputState& InputState, const FInputEve
 							if (InputState.IsDown(F_INPUT_KEY_LCTRL) || InputState.IsDown(F_INPUT_KEY_RCTRL))
 								i0 = FindWordBoundaryLeft(i0);
 							else
-								i0 -= FStringTools::GetUtf8PrevCodepointSize(m_Text.GetPtr(), i0);
+								i0 -= FTextEncoding::GetUtf8PrevCodepointSize(m_Text.GetPtr(), i0);
 						}
 					}
 				}
@@ -289,14 +290,14 @@ bool FTextBox::OnKeyboardScanCode(const FInputState& InputState, const FInputEve
 				if (InputState.IsDown(F_INPUT_KEY_LCTRL) || InputState.IsDown(F_INPUT_KEY_RCTRL))
 					SetCaretPosition(FindWordBoundaryLeft(m_CaretPosition));
 				else if (m_CaretPosition > 0)
-					SetCaretPosition(m_CaretPosition - FStringTools::GetUtf8PrevCodepointSize(m_Text.GetPtr(), m_CaretPosition));
+					SetCaretPosition(m_CaretPosition - FTextEncoding::GetUtf8PrevCodepointSize(m_Text.GetPtr(), m_CaretPosition));
 				break;
 			case F_INPUT_KEY_RIGHT:
 				F_UNUSED uint32 Codepoint;
 				if (InputState.IsDown(F_INPUT_KEY_LCTRL) || InputState.IsDown(F_INPUT_KEY_RCTRL))
 					SetCaretPosition(FindWordBoundaryRight(m_CaretPosition));
 				else if (m_CaretPosition < m_Text.GetLength())
-					SetCaretPosition(m_CaretPosition + FStringTools::DecodeUtf8Codepoint(m_Text.GetPtr() + m_CaretPosition, Codepoint));
+					SetCaretPosition(m_CaretPosition + FTextEncoding::DecodeUtf8Codepoint(m_Text.GetPtr() + m_CaretPosition, Codepoint));
 				break;
 			case F_INPUT_KEY_HOME:
 				SetCaretPosition(0);
@@ -555,9 +556,9 @@ int FTextBox::FindWordBoundaryLeft(int iPosition) const
 	// Skip back over whitespace
 	while (iPosition > 0)
 	{
-		const int PrevSize = FStringTools::GetUtf8PrevCodepointSize(pStr, iPosition);
+		const int PrevSize = FTextEncoding::GetUtf8PrevCodepointSize(pStr, iPosition);
 		uint32 Codepoint;
-		FStringTools::DecodeUtf8Codepoint(pStr + iPosition - PrevSize, Codepoint);
+		FTextEncoding::DecodeUtf8Codepoint(pStr + iPosition - PrevSize, Codepoint);
 		if (Codepoint <= 127 && FStringTools::IsSpace(char(Codepoint)))
 			iPosition -= PrevSize;
 		else
@@ -569,17 +570,17 @@ int FTextBox::FindWordBoundaryLeft(int iPosition) const
 
 	// Determine the category of the character just before iPosition
 	{
-		const int PrevSize = FStringTools::GetUtf8PrevCodepointSize(pStr, iPosition);
+		const int PrevSize = FTextEncoding::GetUtf8PrevCodepointSize(pStr, iPosition);
 		uint32 Codepoint;
-		FStringTools::DecodeUtf8Codepoint(pStr + iPosition - PrevSize, Codepoint);
+		FTextEncoding::DecodeUtf8Codepoint(pStr + iPosition - PrevSize, Codepoint);
 		const bool bWord = IsWordChar(Codepoint);
 
 		// Skip back over characters of the same category
 		while (iPosition > 0)
 		{
-			const int Size = FStringTools::GetUtf8PrevCodepointSize(pStr, iPosition);
+			const int Size = FTextEncoding::GetUtf8PrevCodepointSize(pStr, iPosition);
 			uint32 PrevCodepoint;
-			FStringTools::DecodeUtf8Codepoint(pStr + iPosition - Size, PrevCodepoint);
+			FTextEncoding::DecodeUtf8Codepoint(pStr + iPosition - Size, PrevCodepoint);
 			if (IsWordChar(PrevCodepoint) == bWord && !(PrevCodepoint <= 127 && FStringTools::IsSpace(char(PrevCodepoint))))
 				iPosition -= Size;
 			else
@@ -614,7 +615,7 @@ int FTextBox::FindWordBoundaryRight(int iPosition) const
 	// Determine the category of the character at iPosition
 	{
 		uint32 Codepoint;
-		FStringTools::DecodeUtf8Codepoint(pStr + iPosition, Codepoint);
+		FTextEncoding::DecodeUtf8Codepoint(pStr + iPosition, Codepoint);
 		const bool bWord = IsWordChar(Codepoint);
 		const bool bSpace = Codepoint <= 127 && FStringTools::IsSpace(char(Codepoint));
 
@@ -624,7 +625,7 @@ int FTextBox::FindWordBoundaryRight(int iPosition) const
 			while (iPosition < TextLen)
 			{
 				uint32 NextCodepoint;
-				const int Size = FStringTools::DecodeUtf8Codepoint(pStr + iPosition, NextCodepoint);
+				const int Size = FTextEncoding::DecodeUtf8Codepoint(pStr + iPosition, NextCodepoint);
 				const bool bNextSpace = NextCodepoint <= 127 && FStringTools::IsSpace(char(NextCodepoint));
 				if (!bNextSpace && IsWordChar(NextCodepoint) == bWord)
 					iPosition += Size;
@@ -638,7 +639,7 @@ int FTextBox::FindWordBoundaryRight(int iPosition) const
 	while (iPosition < TextLen)
 	{
 		uint32 Codepoint;
-		const int Size = FStringTools::DecodeUtf8Codepoint(pStr + iPosition, Codepoint);
+		const int Size = FTextEncoding::DecodeUtf8Codepoint(pStr + iPosition, Codepoint);
 		if (Codepoint <= 127 && FStringTools::IsSpace(char(Codepoint)))
 			iPosition += Size;
 		else
