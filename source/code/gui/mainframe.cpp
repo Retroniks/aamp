@@ -367,6 +367,9 @@ void AMainFrame::UpdateApp(const FStepInfo& StepInfo)
 				case FModuleSong::TRACKER_PSM16:
 					pReplayerString = "MASI";
 					break;
+				case FModuleSong::TRACKER_ST2:
+					pReplayerString = "ST2";
+					break;
 				default:
 					F_ASSERT(false);
 			}

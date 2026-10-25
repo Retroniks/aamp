@@ -719,6 +719,12 @@
 		"Type": "image",
 		"VerticalAlignment": "center"
 	},
+	"Icon.STM":
+	{
+		"Bitmap": "texture/icon_stm.png",
+		"Type": "image",
+		"VerticalAlignment": "center"
+	},
 	"Icon.WAV":
 	{
 		"Bitmap": "texture/icon_wav.png",

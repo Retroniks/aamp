@@ -475,6 +475,7 @@ void AMoudlePlayerConsoleApp::PrintUsage(bool bPrintHeading)
 	printf("  %-30sFastTracker 2\n",				".XM");
 	printf("  %-30sMulti Track\n",					".MTM");
 	printf("  %-30sEpic MegaGames MASI\n",			".PSM");
+	printf("  %-30sScream Tracker 2\n",				".STM");
 	print("\n");
 
 	m_CommandLine.PrintHelp();
