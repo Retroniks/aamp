@@ -713,6 +713,12 @@
 		"Type": "image",
 		"VerticalAlignment": "center"
 	},
+	"Icon.PSM":
+	{
+		"Bitmap": "texture/icon_psm.png",
+		"Type": "image",
+		"VerticalAlignment": "center"
+	},
 	"Icon.WAV":
 	{
 		"Bitmap": "texture/icon_wav.png",

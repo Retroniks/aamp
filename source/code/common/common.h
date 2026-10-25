@@ -23,6 +23,7 @@ inline constexpr const char* AAMP_SUPPORTED_FILE_TYPES[] = {
 	"s3m",
 	"it",
 	"xm",
+	"psm",
 	"wav",
 	"mp3",
 	"flac"
