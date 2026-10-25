@@ -9,6 +9,7 @@ function Unit:Init()
 	self.target_name = "aamp-cli"
 	self.subsystem = "console"
 	self.working_directory = "../../../"
+	self.rc_files = { "aamp-cli.rc" }
 	--self.post_copy = { "exe/" }
 end
 

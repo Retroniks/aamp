@@ -818,11 +818,8 @@ void AMoudlePlayerConsoleApp::PrintPlayback()
 
 	const FAnsiColor aFractionToColor[nFracSteps] = { FAnsiColor::WHITE, FAnsiColor::DWHITE, FAnsiColor::GRAY };
 
-#ifdef F_PLATFORM_WINDOWS
-	const uint8 aFractionToChar[nFracSteps] = { 0xB1, 0xB1, 0xB1 }; // Extended ASCII
-#else
-	const uint8 aFractionToChar[nFracSteps] = { '#', '#', '#' }; // Normal ASCII
-#endif
+	// The medium shade of code page 437 (B1h) in UTF-8
+	const char* const aFractionToChar[nFracSteps] = { "\xE2\x96\x92", "\xE2\x96\x92", "\xE2\x96\x92" };
 
 	// Render max 32 channels
 	const int nChannels = FMin(32, m_Song.GetNumChannels());
