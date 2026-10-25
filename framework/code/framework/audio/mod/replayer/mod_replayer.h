@@ -75,8 +75,8 @@ public:
 	// Returns and clears the reset pattern flag
 	bool CheckResetPattern() { return FExchange(m_bResetPattern, false); }
 
-	// Set the tempo in BPM
-	void SetTempo(int Tempo) { m_Tempo = Tempo; }
+	// Set the tempo in BPM with a fraction in 1/256 BPM
+	void SetTempo(int Tempo, int Fraction = 0) { m_Tempo = Tempo << 8 | Fraction; }
 	// Set the speed in ticks per row
 	void SetSpeed(int Speed) { m_Speed = Speed; }
 	// Add ticks to the playing row
@@ -111,8 +111,10 @@ public:
 	int GetNumOrderEntries() const { return m_nOrderEntries; }
 	// Returns the playing section
 	int GetSection() const { return m_iSection; }
-	// Returns the tempo in BPM
-	int GetTempo() const { return m_Tempo; }
+	// Returns the tempo in whole BPM
+	int GetTempo() const { return m_Tempo >> 8; }
+	// Returns the fraction of the tempo in 1/256 BPM
+	int GetTempoFraction() const { return m_Tempo & 0xFF; }
 	// Returns the speed in ticks per row
 	int GetSpeed() const { return m_Speed; }
 	// Returns the ticks added to the playing row
@@ -125,12 +127,12 @@ public:
 	// Returns the time played in the order
 	FDuration GetOrderLength() const { return m_OrderLength; }
 	// Returns the length of a tick, 2.5 / BPM seconds
-	FDuration GetTickLength() const { return FDuration::FromMillisecondsI64(2500) / FMax(m_Tempo, 1); }
+	FDuration GetTickLength() const { return FDuration::FromMillisecondsI64(2500 << 8) / FMax(m_Tempo, 1); }
 
 private:
 	const FModuleSong* m_pSong = nullptr;
 
-	int m_Tempo = 0;									// BPM
+	int m_Tempo = 0;									// BPM with 8 fraction bits
 	int m_Speed = 0;									// Ticks per row
 	int m_ExtraTicks = 0;								// Ticks added to the current row (S6x in IT)
 	int m_Flags = 0;									// State flags
@@ -202,7 +204,7 @@ public:
 	// Get loop mode
 	FModuleLoopMode GetLoopMode() const { return m_State.GetLoopMode(); }
 	// Returns the tempo (BPM)
-	int GetTempo() const { return m_State.m_Tempo; }
+	int GetTempo() const { return m_State.GetTempo(); }
 	// Returns a pointer to the song
 	const FModuleSong* GetSong() const { return m_pSong; }
 	// Returns the current replay state

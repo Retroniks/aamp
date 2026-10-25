@@ -19,7 +19,7 @@ F_ASSERT_STATIC(std::is_trivially_destructible_v<FModuleState>);
 void FModuleState::ResetSong(const FModuleSong* pSong)
 {
 	m_pSong = pSong;
-	m_Tempo = pSong->GetInitialTempo();
+	SetTempo(pSong->GetInitialTempo());
 	m_Speed = pSong->GetInitialSpeed();
 	m_ExtraTicks = 0;
 

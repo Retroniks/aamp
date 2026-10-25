@@ -581,7 +581,7 @@ void FModuleAudioPlayer::RenderFrame(uint64 SampleClock, bool bSeek)
 	if (bEndOfSong)
 		Stop();
 	else
-		FMusicCallback::SetTempo(m_Frame.m_State.GetTempo());
+		FMusicCallback::SetTempo(m_Frame.m_State.GetTempo(), m_Frame.m_State.GetTempoFraction());
 }
 
 // ----------------------------------------------------------------

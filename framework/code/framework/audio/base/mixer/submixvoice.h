@@ -31,13 +31,13 @@ public:
 
 	// Render music beat
 	virtual void RenderBeat(uint64 SampleClock) pure;
-	// Set tempo in beats per minute
-	void SetTempo(int Tempo) { F_ASSERT(Tempo > 0); m_Tempo = Tempo; }
+	// Set tempo in beats per minute with a fraction in 1/256 beats per minute
+	void SetTempo(int Tempo, int Fraction = 0) { F_ASSERT(Tempo > 0); m_Tempo = Tempo << 8 | Fraction; }
 	// Returns the number of audio frames per beat
-	uint GetFramesPerBeat(int SampleRate) const { return (SampleRate * 5 + m_Tempo) / (m_Tempo * 2); }
+	uint GetFramesPerBeat(int SampleRate) const { return uint((uint64(SampleRate) * 5 * 256 + m_Tempo) / (m_Tempo * 2)); }
 
 private:
-	uint m_Tempo = 120;
+	uint m_Tempo = 120 << 8;			// Beats per minute with 8 fraction bits
 };
 
 // ----------------------------------------------------------------
