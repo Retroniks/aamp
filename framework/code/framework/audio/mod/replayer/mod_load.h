@@ -27,6 +27,8 @@ public:
 	static bool LoadXM(FUniquePtr<FModuleSong>& rResult, FReader& rStream, const FModulePreferences& Preferences, FModuleInfo* pModuleInfo);
 	// Load .it module
 	static bool LoadIT(FUniquePtr<FModuleSong>& rResult, FReader& rStream, const FModulePreferences& Preferences, FModuleInfo* pModuleInfo);
+	// Load .psm module
+	static bool LoadPSM(FUniquePtr<FModuleSong>& rResult, FReader& rStream, const FModulePreferences& Preferences, FModuleInfo* pModuleInfo);
 
 private:
 	// Creates the song of a tracker into the result, T is the song class of the tracker
@@ -35,6 +37,8 @@ private:
 	template <typename T> static T& GetInstrument(FModuleSong& rSong, int i);
 	// Convert a loaded .s3m module to how Impulse Tracker loads it
 	static void ConvertS3MToIT(FModuleSong_IT& rSong, const struct S3M_ConvertITParams& Params);
+	// Load the PSM16 module of a loaded .psm file
+	static bool LoadPSM16(FUniquePtr<FModuleSong>& rResult, const FArray<uint8>& File, FModuleInfo* pModuleInfo);
 };
 
 // ----------------------------------------------------------------

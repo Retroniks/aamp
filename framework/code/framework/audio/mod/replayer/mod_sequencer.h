@@ -40,7 +40,7 @@ public:
 	// Applies the break, jump or repeat of the previous row on tick 0. Returns true if the position moved
 	virtual bool ResetRow();
 	// Counts down a pattern delay on tick 0. Returns true if the current row repeats instead of a new row being read
-	bool StepPatternDelay();
+	virtual bool StepPatternDelay();
 	// Moves to the next order at the end of a pattern. Returns false if the song has ended
 	virtual bool SetNextOrder();
 	// Called every tick after the channels are processed and before the mixer changes of the virtual channels are applied

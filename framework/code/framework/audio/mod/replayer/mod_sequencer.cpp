@@ -11,6 +11,8 @@
 #include "s3m/mod_sequencer_st3.h"
 #include "xm/mod_sequencer_ft2.h"
 #include "it/mod_sequencer_it.h"
+#include "psm/mod_sequencer_psm.h"
+#include "psm/mod_sequencer_psm16.h"
 
 // ----------------------------------------------------------------
 // Function:	FModuleSequencer
@@ -34,6 +36,10 @@ FUniquePtr<FModuleSequencer> FModuleSequencer::Create(const FModuleSong* pSong, 
 		return FUniquePtr<FModuleSequencer>(new FModuleSequencer_FT2(pSong, pState));
 	else if (pSong->IsTracker(FModuleSong::TRACKER_IT))
 		return FUniquePtr<FModuleSequencer>(new FModuleSequencer_IT(pSong, pState));
+	else if (pSong->IsTracker(FModuleSong::TRACKER_PSM))
+		return FUniquePtr<FModuleSequencer>(new FModuleSequencer_PSM(pSong, pState));
+	else if (pSong->IsTracker(FModuleSong::TRACKER_PSM16))
+		return FUniquePtr<FModuleSequencer>(new FModuleSequencer_PSM16(pSong, pState));
 
 	F_ASSERT(pSong->IsTracker(FModuleSong::TRACKER_PT));
 	return FUniquePtr<FModuleSequencer>(new FModuleSequencer_PT(pSong, pState));
