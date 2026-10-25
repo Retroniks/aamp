@@ -29,6 +29,8 @@ public:
 	static bool LoadIT(FUniquePtr<FModuleSong>& rResult, FReader& rStream, const FModulePreferences& Preferences, FModuleInfo* pModuleInfo);
 	// Load .psm module
 	static bool LoadPSM(FUniquePtr<FModuleSong>& rResult, FReader& rStream, const FModulePreferences& Preferences, FModuleInfo* pModuleInfo);
+	// Load .stm module
+	static bool LoadSTM(FUniquePtr<FModuleSong>& rResult, FReader& rStream, const FModulePreferences& Preferences, FModuleInfo* pModuleInfo);
 
 private:
 	// Creates the song of a tracker into the result, T is the song class of the tracker

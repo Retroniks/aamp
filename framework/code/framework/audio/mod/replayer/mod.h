@@ -56,7 +56,8 @@ public:
 		TRACKER_FT2,					// FastTracker 2
 		TRACKER_IT,						// Impulse Tracker
 		TRACKER_PSM,					// Epic MegaGames MASI
-		TRACKER_PSM16					// Epic MegaGames MASI (older format)
+		TRACKER_PSM16,					// Epic MegaGames MASI (older format)
+		TRACKER_ST2						// Scream Tracker 2
 	};
 
 	virtual ~FModuleSong() = default;
