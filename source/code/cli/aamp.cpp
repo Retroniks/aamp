@@ -595,7 +595,8 @@ bool AMoudlePlayerConsoleApp::PlaySong()
 	FUniquePtr<FReader> Reader = SongReaderUtil.Open(m_Playlist.GetSong(iPlayingOrder));
 
 	// Try load
-	if (Reader != nullptr && m_Song.Load(*Reader, m_ModulePreferences, &m_Info))
+	m_Song = Reader != nullptr ? FModuleSong::Load(*Reader, m_ModulePreferences, &m_Info) : FUniquePtr<FModuleSong>();
+	if (m_Song != nullptr)
 	{
 		m_Playlist.SetSelected(iPlayingOrder);
 
@@ -615,7 +616,7 @@ bool AMoudlePlayerConsoleApp::PlaySong()
 			m_Playlist.SetStatus(iPlayingOrder, APlaylist::STATUS_LOAD_WITH_WARNINGS);
 
 		// And play
-		m_Player->Play(&m_Song);
+		m_Player->Play(m_Song.GetPtr());
 		m_Player->SetInterpolation(m_CommandLine.HasSwitch(SWITCH_NO_INTERPOLATION) == false);
 		m_AudioDriver->Start();
 
@@ -822,7 +823,7 @@ void AMoudlePlayerConsoleApp::PrintPlayback()
 	const char* const aFractionToChar[nFracSteps] = { "\xE2\x96\x92", "\xE2\x96\x92", "\xE2\x96\x92" };
 
 	// Render max 32 channels
-	const int nChannels = FMin(32, m_Song.GetNumChannels());
+	const int nChannels = FMin(32, m_Song->GetNumChannels());
 
 	if (m_bRenderPlaybackFrame)
 	{
@@ -880,7 +881,7 @@ void AMoudlePlayerConsoleApp::PrintPlayback()
 		printf("%.3X", Row);
 
 		SetCursorPosition(12, 5);
-		printf("%.2X/%.2X", Pos, m_Song.GetNumOrders() - 1);
+		printf("%.2X/%.2X", Pos, m_Song->GetNumOrders() - 1);
 
 		SetCursorPosition(26, 5);
 		printf("%.2X", Pattern);
@@ -1052,32 +1053,32 @@ int AMoudlePlayerConsoleApp::RenderFiles(const FString& Directory, const LOption
 		const auto Worker = [&](FJobIndexer& Indexer)
 		{
 			ASongReaderUtil SongReaderUtil;
-			FModuleSong Song;
 
 			while (!FSystem::IsBreakRequested() && Indexer.Next())
 			{
 				const int iSong = Queue[Indexer.GetIndex()];
 				const FPath Filename = Songs[iSong].GetFilename();
 
-				bool bLoaded = false;
+				FUniquePtr<FModuleSong> Song;
 				{
 					FThreadLogger LoadLog(FThreadLogger::SUPRESS_INFO | FThreadLogger::SUPRESS_WARNING | FThreadLogger::SUPRESS_ERROR);
 					FScopeLogger ScopeLogger(&LoadLog);
 					FUniquePtr<FReader> Reader = SongReaderUtil.Open(Songs[iSong]);
-					bLoaded = Reader != nullptr && Song.Load(*Reader, m_ModulePreferences);
+					if (Reader != nullptr)
+						Song = FModuleSong::Load(*Reader, m_ModulePreferences);
 				}
 
 				ASongFileRenderer Renderer(SampleRate, FWavSampleFormat::INT_16, bMono, bInterpolation, Options.m_bNormalize, Options.m_NormalizeLUFS, Options.m_LimiterCeilingDB);
 
 				bool bRendered = false;
-				if (bLoaded)
+				if (Song != nullptr)
 				{
 					if (bSections)
-						bRendered = Renderer.RenderSections(Song, bStems, OutputFilenames[iSong]);
+						bRendered = Renderer.RenderSections(*Song, bStems, OutputFilenames[iSong]);
 					else if (bStems)
-						bRendered = Renderer.RenderStems(Song, OutputFilenames[iSong]);
+						bRendered = Renderer.RenderStems(*Song, OutputFilenames[iSong]);
 					else
-						bRendered = Renderer.Render(Song, OutputFilenames[iSong]);
+						bRendered = Renderer.Render(*Song, OutputFilenames[iSong]);
 				}
 
 				const bool bSplit = Renderer.GetNumSections() > 1;
@@ -1086,7 +1087,7 @@ int AMoudlePlayerConsoleApp::RenderFiles(const FString& Directory, const LOption
 					// The results of the last render are only those of the last section or channel
 					FString Details = bSplit ? FStringFormat(" (%d sections", Renderer.GetNumSections()) : FString(" (");
 					if (bStems)
-						Details += FStringFormat(bSplit ? ", %d channel%s" : "%d channel%s", Song.GetNumChannels(), Song.GetNumChannels() == 1 ? "" : "s");
+						Details += FStringFormat(bSplit ? ", %d channel%s" : "%d channel%s", Song->GetNumChannels(), Song->GetNumChannels() == 1 ? "" : "s");
 					Details += ")";
 
 					PrintResult(FAnsiColor::GREEN, " OK ", Filename, Details);

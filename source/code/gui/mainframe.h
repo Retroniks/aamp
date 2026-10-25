@@ -156,7 +156,7 @@ private:
 	FAudioDriver* m_pAudioDriver = nullptr;
 	FAudioDecoderVoice* m_pDecoderVoice = nullptr;
 	FModuleAudioPlayer* m_pPlayer = nullptr;
-	FModuleSong m_Song;
+	FUniquePtr<FModuleSong> m_Song;
 	FModuleInfo m_Info;
 	FTime m_LastClipTime;
 

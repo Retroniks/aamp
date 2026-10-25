@@ -55,20 +55,19 @@ int AMoudlePlayerConsoleApp::RunRegressionTests()
 		SetCursorColor(FAnsiColor::DWHITE);
 		FLog::Print("> [");
 
-		bool bSongLoaded;
-		FModuleSong Song;
+		FUniquePtr<FModuleSong> Song;
 		FThreadLogger LoadLog(FThreadLogger::SUPRESS_INFO | FThreadLogger::SUPRESS_WARNING | FThreadLogger::SUPRESS_ERROR);
 		{
 			FScopeLogger ScopeLogger(&LoadLog);
 			FBlockFileReader File(Filename);
-			bSongLoaded = Song.Load(File, m_ModulePreferences, &Info);
+			Song = FModuleSong::Load(File, m_ModulePreferences, &Info);
 		}
 
-		if (bSongLoaded)
+		if (Song != nullptr)
 		{
 			Log.Clear();
 			Replayer.SetLoopMode(FModuleLoopMode::NEVER);
-			Replayer.Load(&Song);
+			Replayer.Load(Song.GetPtr());
 
 			Channels.Clear();
 			Channels.SetNum(Replayer.GetNumVirtualChannels());
@@ -232,7 +231,6 @@ int AMoudlePlayerConsoleApp::RunRegressionTests()
 // ----------------------------------------------------------------
 int AMoudlePlayerConsoleApp::RunLoadTests(bool bPrintSections)
 {
-	FModuleSong Song;
 	FModuleSections Sections;
 
 	ASongReaderUtil SongReaderUtil;
@@ -258,16 +256,18 @@ int AMoudlePlayerConsoleApp::RunLoadTests(bool bPrintSections)
 
 		// Load
 		FModuleInfo Info;
-		bool bLoaded = false;
+		FUniquePtr<FModuleSong> Song;
 		FThreadLogger LoadLog(FThreadLogger::SUPRESS_INFO | FThreadLogger::SUPRESS_WARNING | FThreadLogger::SUPRESS_ERROR);
 		{
 			FScopeLogger ScopeLogger(&LoadLog);
 			FUniquePtr<FReader> Reader = SongReaderUtil.Open(Filename);
 			if (Reader != nullptr)
-				bLoaded = Song.Load(*Reader, m_ModulePreferences, &Info);
+				Song = FModuleSong::Load(*Reader, m_ModulePreferences, &Info);
 			else
 				FLog::Error("Failed to open file");
 		}
+
+		const bool bLoaded = Song != nullptr;
 
 		const bool bAnyErrors = LoadLog.GetNumErrors() > 0;
 		const bool bAnyWarnings = LoadLog.GetNumWarnings() > 0;
@@ -322,7 +322,7 @@ int AMoudlePlayerConsoleApp::RunLoadTests(bool bPrintSections)
 
 		// Print the start order, the number of orders, the length and the orders in play order of each section of a song with more than one
 		if (bLoaded && bPrintSections)
-			Sections.Build(&Song);
+			Sections.Build(Song.GetPtr());
 
 		if (bLoaded && bPrintSections && Sections.GetNum() > 1)
 		{

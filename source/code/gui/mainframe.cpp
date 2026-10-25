@@ -369,8 +369,8 @@ void AMainFrame::UpdateApp(const FStepInfo& StepInfo)
 
 			m_PlaybackInfoWidget->SetText(FStringFormat(
 				"Order:%.2i/%.2i Pattern:%.2i/%.2i Speed:%.02X BPM:%i Replayer:%s",
-				State.GetOrder(), m_Song.GetNumOrders() - 1,
-				State.GetPattern(), m_Song.GetNumPatterns() - 1,
+				State.GetOrder(), m_Song->GetNumOrders() - 1,
+				State.GetPattern(), m_Song->GetNumPatterns() - 1,
 				State.GetSpeed(), State.GetTempo(),
 				pReplayerString
 			));
@@ -970,15 +970,16 @@ void AMainFrame::Play(bool bScrollTo)
 	{
 		m_LastSongSize = Reader->GetSize();
 
-		if (m_Song.Load(*Reader, ModulePreferences, &m_Info))
+		m_Song = FModuleSong::Load(*Reader, ModulePreferences, &m_Info);
+		if (m_Song != nullptr)
 		{
 			// The section widget keeps the buttons of the last song until the job is done, which would otherwise hide and show it
 			m_Sections.Clear();
 
-			m_pPlayer->Play(&m_Song);
+			m_pPlayer->Play(m_Song.GetPtr());
 			m_pApp->ApplyInterpolation();
 
-			m_SectionJob.SetSong(&m_Song);
+			m_SectionJob.SetSong(m_Song.GetPtr());
 			m_hSectionJob = GetUserInterface()->GetThreadPool()->Schedule(&m_SectionJob);
 		}
 		else
@@ -1488,18 +1489,20 @@ bool AMainFrame::Event_Playlist_RenderWav(FUserInterface* pUI, const FSharedPtr<
 		const auto Worker = [&](FJobIndexer& Indexer)
 		{
 			ASongReaderUtil SongReaderUtil;
-			FModuleSong Song;
 
 			while (!Cancel.load(std::memory_order_relaxed) && Indexer.Next())
 			{
 				const int iSong = Indexer.GetIndex();
+				FUniquePtr<FModuleSong> Song;
 				{
 					FThreadLogger LoadLog(FThreadLogger::SUPRESS_INFO | FThreadLogger::SUPRESS_WARNING | FThreadLogger::SUPRESS_ERROR);
 					FScopeLogger ScopeLogger(&LoadLog);
 					FUniquePtr<FReader> Reader = SongReaderUtil.Open(Songs[iSong]);
 
 					// Load song
-					if (Reader == nullptr || !Song.Load(*Reader, ModulePreferences))
+					if (Reader != nullptr)
+						Song = FModuleSong::Load(*Reader, ModulePreferences);
+					if (Song == nullptr)
 					{
 						nFailed++;
 						continue;
@@ -1507,17 +1510,17 @@ bool AMainFrame::Event_Playlist_RenderWav(FUserInterface* pUI, const FSharedPtr<
 				}
 
 				// Interpolate the way the player does for the type of the song
-				ASongFileRenderer Renderer(Settings.m_SampleRate, Settings.m_SampleFormat, false, m_pApp->GetInterpolation(Song), Settings.m_bNormalize, Settings.m_TargetLUFS, Settings.m_LimiterCeilingDB);
+				ASongFileRenderer Renderer(Settings.m_SampleRate, Settings.m_SampleFormat, false, m_pApp->GetInterpolation(*Song), Settings.m_bNormalize, Settings.m_TargetLUFS, Settings.m_LimiterCeilingDB);
 				Renderer.SetCancelFlag(&Cancel);
 
 				// Render song
 				bool bRendered;
 				if (Settings.m_bSections)
-					bRendered = Renderer.RenderSections(Song, Settings.m_bStems, OutputFilenames[iSong]);
+					bRendered = Renderer.RenderSections(*Song, Settings.m_bStems, OutputFilenames[iSong]);
 				else if (Settings.m_bStems)
-					bRendered = Renderer.RenderStems(Song, OutputFilenames[iSong]);
+					bRendered = Renderer.RenderStems(*Song, OutputFilenames[iSong]);
 				else
-					bRendered = Renderer.Render(Song, OutputFilenames[iSong]);
+					bRendered = Renderer.Render(*Song, OutputFilenames[iSong]);
 
 				if (bRendered)
 					nRendered++;

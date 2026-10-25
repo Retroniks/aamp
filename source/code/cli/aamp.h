@@ -99,7 +99,7 @@ private:
 	FSharedPtr<FAudioDriver> m_AudioDriver;
 	FUniquePtr<FModuleAudioPlayer> m_Player;
 	FModuleVisFrame m_FrameVis;
-	FModuleSong m_Song;
+	FUniquePtr<FModuleSong> m_Song;
 	FModuleInfo m_Info;
 	FModulePreferences m_ModulePreferences;
 	FString m_FindFilter;
