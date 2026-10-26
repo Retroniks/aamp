@@ -12,7 +12,7 @@
 #include <framework/ui/widget/ui_divider.h>
 #include <framework/ui/ui.h>
 
-const char* DockEnumStr[] = { "top", "left", "right", "bottom", "fill", nullptr };
+static constexpr const char* DOCK_ENUM_STRINGS[] = { "top", "left", "right", "bottom", "fill", nullptr };
 
 F_CLASS_REGISTER(FDockLayout);
 
@@ -343,7 +343,7 @@ void FDockLayout::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, cons
 	if (ChildName.IsEmpty())
 		return;
 
-	const LDock Dock = m_DockMap.ParseEnum<LDock>(ChildName, DockEnumStr, DOCK_UNASSIGNED);
+	const LDock Dock = m_DockMap.ParseEnum<LDock>(ChildName, DOCK_ENUM_STRINGS, DOCK_UNASSIGNED);
 	AddChild(Widget, Dock);
 
 	if (Dock != DOCK_UNASSIGNED)
@@ -385,7 +385,7 @@ void FDockLayout::SaveUserSettings(FPropertyMapStringKey& rSettings) const
 		if (Child.m_Name.IsEmpty())
 			continue;
 
-		const char* pDockString = Child.m_Dock < DOCK_UNASSIGNED ? DockEnumStr[Child.m_Dock] : "";
+		const char* pDockString = Child.m_Dock < DOCK_UNASSIGNED ? DOCK_ENUM_STRINGS[Child.m_Dock] : "";
 
 		FProperty* pDockProperty = new FProperty;
 		pDockProperty->SetValue(FString(pDockString));

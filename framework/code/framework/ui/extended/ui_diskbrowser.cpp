@@ -21,8 +21,8 @@
 
 F_CLASS_REGISTER(FDiskBrowser);
 
-const FHashKey FileIcon			= "FDISKBROWSER.ICON.FILE";
-const FHashKey DirectoryIcon	= "FDISKBROWSER.ICON.DIRECTORY";
+static constexpr FHashKey FILE_ICON = "FDISKBROWSER.ICON.FILE";
+static constexpr FHashKey DIRECTORY_ICON = "FDISKBROWSER.ICON.DIRECTORY";
 
 // ----------------------------------------------------------------
 // Function:	FFileListingJob
@@ -350,7 +350,7 @@ void FDiskBrowser::ScheduleListingJob()
 	{
 		FSharedPtr<FFileListWidget> Item = New<FFileListWidget>();
 		Item->SetText("..");
-		Item->SetIcon(DirectoryIcon);
+		Item->SetIcon(DIRECTORY_ICON);
 
 		m_pFileListWidget->AddListItem(Item);
 	}
@@ -388,7 +388,7 @@ void FDiskBrowser::OnListingFinished(FJob* pJob)
 	{
 		FSharedPtr<FFileListWidget> Item = New<FFileListWidget>();
 		Item->SetText(pListingJob->m_Subdirectories[i]);
-		Item->SetIcon(DirectoryIcon);
+		Item->SetIcon(DIRECTORY_ICON);
 
 		m_pFileListWidget->AddListItem(Item);
 	}
@@ -400,7 +400,7 @@ void FDiskBrowser::OnListingFinished(FJob* pJob)
 		{
 			FSharedPtr<FFileListWidget> Item = New<FFileListWidget>();
 			Item->SetText(pListingJob->m_Files[i]);
-			Item->SetIcon(FileIcon);
+			Item->SetIcon(FILE_ICON);
 
 			m_pFileListWidget->AddListItem(Item);
 		}
@@ -457,7 +457,7 @@ void FDiskBrowser::CollectSelection()
 	for (int i = 0; i < m_pFileListWidget->GetNumListItems(); i++)
 	{
 		const FSharedPtr<FFileListWidget> Item = m_pFileListWidget->GetListItem(i);
-		if (!Item->IsSelected() || Item->GetIcon() != FileIcon)
+		if (!Item->IsSelected() || Item->GetIcon() != FILE_ICON)
 			continue;
 
 		FPath Path = m_CurrentPath;
@@ -515,7 +515,7 @@ bool FDiskBrowser::Event_OnSelect(FUserInterface*, const FSharedPtr<FWidgetEvent
 	if (m_pThreadPool->TryWaitJob(m_hListingJob))
 	{
 		const FSharedPtr<FFileListWidget> Item = Event->GetSource();
-		const bool bDirectory = Item->GetIcon() == DirectoryIcon;
+		const bool bDirectory = Item->GetIcon() == DIRECTORY_ICON;
 
 		if ((bDirectory && m_ParamsIn.m_Mode == LMode::OPEN_DIRECTORY) || (!bDirectory && m_ParamsIn.m_Mode != LMode::OPEN_DIRECTORY))
 		{
@@ -546,7 +546,7 @@ bool FDiskBrowser::Event_OnDoubleClick(FUserInterface*, const FSharedPtr<FWidget
 	if (m_pThreadPool->TryWaitJob(m_hListingJob))
 	{
 		const FSharedPtr<FFileListWidget> Item = Event->GetSource();
-		const bool bDirectory = Item->GetIcon() == DirectoryIcon;
+		const bool bDirectory = Item->GetIcon() == DIRECTORY_ICON;
 
 		if (bDirectory)
 		{

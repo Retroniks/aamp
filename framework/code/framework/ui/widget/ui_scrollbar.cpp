@@ -11,11 +11,11 @@
 #include <framework/ui/ui.h>
 #include "ui_scrollbar.h"
 
-const float32 SCROLL_SPEED = 50.0f;
-const float32 SCROLL_DAMPING = 4.0f;
-const float32 SCROLL_DEADZONE = 0.5f;
-const float32 SCROLL_ELASTICITY = 1.5f;
-const float32 SCROLL_STICKINESS = 0.5f;
+static constexpr float32 SCROLL_SPEED = 50.0f;
+static constexpr float32 SCROLL_DAMPING = 4.0f;
+static constexpr float32 SCROLL_DEADZONE = 0.5f;
+static constexpr float32 SCROLL_ELASTICITY = 1.5f;
+static constexpr float32 SCROLL_STICKINESS = 0.5f;
 
 // ----------------------------------------------------------------
 // Function:	FScrollBar

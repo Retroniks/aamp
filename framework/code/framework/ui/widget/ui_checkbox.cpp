@@ -10,7 +10,7 @@
 
 F_CLASS_REGISTER(FCheckBox);
 
-const int CHECKBOX_TEXTSPACING = 4;
+static constexpr int CHECKBOX_TEXTSPACING = 4;
 
 // ----------------------------------------------------------------
 // Function:	Setup

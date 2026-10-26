@@ -12,8 +12,8 @@
 #include <framework/input/inputdrv.h>
 #include "ui_menu.h"
 
-const FStringHash MenuBarItemClickEvent = "FMenuBarItem:OnClick";
-const FStringHash MenuBarItemHoverEvent = "FMenuBarItem:OnHover";
+static constexpr FStringHash MENU_BAR_ITEM_CLICK_EVENT = "FMenuBarItem:OnClick";
+static constexpr FStringHash MENU_BAR_ITEM_HOVER_EVENT = "FMenuBarItem:OnHover";
 
 F_CLASS_REGISTER(FMenu);
 F_CLASS_REGISTER(FMenuBar);
@@ -375,7 +375,7 @@ bool FMenuBarItem::Setup(const FPropertyMapStringKey& Properties)
 void FMenuBarItem::OnMouseEnter(const FInputState&)
 {
 	FWidgetEvent* pEvent = new FWidgetEvent_Parameter<FStringHash>(m_MenuLayout);
-	InvokeEvent(MenuBarItemHoverEvent, pEvent);
+	InvokeEvent(MENU_BAR_ITEM_HOVER_EVENT, pEvent);
 	Repaint();
 
 	m_bHovered = true;
@@ -401,7 +401,7 @@ bool FMenuBarItem::OnMouseClick(const FInputState&, int Button)
 	if (Button == F_INPUT_MOUSE_0)
 	{
 		FWidgetEvent* pEvent = new FWidgetEvent_Parameter<FStringHash>(m_MenuLayout);
-		InvokeEvent(MenuBarItemClickEvent, pEvent);
+		InvokeEvent(MENU_BAR_ITEM_CLICK_EVENT, pEvent);
 	}
 
 	return true;
@@ -473,8 +473,8 @@ bool FMenuBarItem::IsMenuOpen() const
 // ----------------------------------------------------------------
 FMenuBar::FMenuBar()
 {
-	m_EventHandler.Register(MenuBarItemClickEvent, FDelegateFactory::Create<&LThisClass::Event_OnClickMenu>(this));
-	m_EventHandler.Register(MenuBarItemHoverEvent, FDelegateFactory::Create<&LThisClass::Event_OnHoverMenu>(this));
+	m_EventHandler.Register(MENU_BAR_ITEM_CLICK_EVENT, FDelegateFactory::Create<&LThisClass::Event_OnClickMenu>(this));
+	m_EventHandler.Register(MENU_BAR_ITEM_HOVER_EVENT, FDelegateFactory::Create<&LThisClass::Event_OnHoverMenu>(this));
 }
 
 // ----------------------------------------------------------------

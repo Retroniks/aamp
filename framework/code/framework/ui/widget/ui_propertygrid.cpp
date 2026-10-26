@@ -8,19 +8,19 @@
 #include "ui_propertygrid.h"
 #include "ui_propertywidgets.h"
 
-const FStringKeyUpper F_TEMPLATE_KEY_KEY = "Key";
-const FStringKeyUpper F_TEMPLATE_KEY_VALUE = "Value";
-const FStringKeyUpper F_TEMPLATE_KEY_NAME = "Name";
-const FStringKeyUpper F_TEMPLATE_KEY_EVENT = "Event";
-const FStringKeyUpper F_TEMPLATE_KEY_WIDGET = "Widget";
-const FStringKeyUpper F_TEMPLATE_KEY_WIDGET_TYPE = "Type";
-const FStringKeyUpper F_TEMPLATE_KEY_HIDDEN = "bHidden";
-const FStringKeyUpper F_TEMPLATE_KEY_UNKNOWN = "bUnknown";
-const FStringKeyUpper F_TEMPLATE_KEY_READONLY = "bReadOnly";
-const FStringKeyUpper F_TEMPLATE_KEY_DISPLAYNAME = "DisplayName";
-const FStringKeyUpper F_TEMPLATE_KEY_UNIT = "Unit";
-const FStringKeyUpper F_TEMPLATE_KEY_CONSTRAINT = "Constraint";
-const FStringKeyUpper F_TEMPLATE_KEY_CONSTRAINT_TYPE = "Type";
+static const FStringKeyUpper TemplateKeyKey = "Key";
+static const FStringKeyUpper TemplateKeyValue = "Value";
+static const FStringKeyUpper TemplateKeyName = "Name";
+static const FStringKeyUpper TemplateKeyEvent = "Event";
+static const FStringKeyUpper TemplateKeyWidget = "Widget";
+static const FStringKeyUpper TemplateKeyWidgetType = "Type";
+static const FStringKeyUpper TemplateKeyHidden = "bHidden";
+static const FStringKeyUpper TemplateKeyUnknown = "bUnknown";
+static const FStringKeyUpper TemplateKeyReadOnly = "bReadOnly";
+static const FStringKeyUpper TemplateKeyDisplayName = "DisplayName";
+static const FStringKeyUpper TemplateKeyUnit = "Unit";
+static const FStringKeyUpper TemplateKeyConstraint = "Constraint";
+static const FStringKeyUpper TemplateKeyConstraintType = "Type";
 
 F_CLASS_REGISTER(FPropertyGrid);
 
@@ -127,32 +127,32 @@ void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyMapStringKey& T
 	FString DisplayName;
 	FSharedPtr<FWidget> Widget;
 
-	const bool bValid = Template.GetPropertyValue(F_TEMPLATE_KEY_KEY, Key);
+	const bool bValid = Template.GetPropertyValue(TemplateKeyKey, Key);
 	if (!bValid)
 		return;
 
 	// Store per-property event if defined
 	FString PropertyEvent;
-	if (Template.GetPropertyValue(F_TEMPLATE_KEY_EVENT, PropertyEvent))
+	if (Template.GetPropertyValue(TemplateKeyEvent, PropertyEvent))
 		m_PropertyEvents[Key] = FStringHash(PropertyEvent);
 
-	if (Template.IsProperty(F_TEMPLATE_KEY_VALUE))
+	if (Template.IsProperty(TemplateKeyValue))
 	{
 		// Property
 		F_ASSERT(!m_DefaultProperties.IsKeyUsed(Key));
 
 		// The display name (name shown in the UI) is either the set or we use the key name
-		if (!Template.GetPropertyValue(F_TEMPLATE_KEY_DISPLAYNAME, DisplayName))
+		if (!Template.GetPropertyValue(TemplateKeyDisplayName, DisplayName))
 			DisplayName = GetDisplayNameFromKey(Key);
 
 		// Get value property
-		const FProperty& ValueProperty = Template.GetProperty(F_TEMPLATE_KEY_VALUE);
+		const FProperty& ValueProperty = Template.GetProperty(TemplateKeyValue);
 
 		// Read flags
-		const bool bHidden = Template.ReturnPropertyValue(F_TEMPLATE_KEY_HIDDEN, false);
-		const bool bUnknown = Template.ReturnPropertyValue(F_TEMPLATE_KEY_UNKNOWN, false);
-		const bool bReadOnly = Template.ReturnPropertyValue(F_TEMPLATE_KEY_READONLY, false);
-		const bool bHasUnit = Template.IsProperty(F_TEMPLATE_KEY_UNIT);
+		const bool bHidden = Template.ReturnPropertyValue(TemplateKeyHidden, false);
+		const bool bUnknown = Template.ReturnPropertyValue(TemplateKeyUnknown, false);
+		const bool bReadOnly = Template.ReturnPropertyValue(TemplateKeyReadOnly, false);
+		const bool bHasUnit = Template.IsProperty(TemplateKeyUnit);
 
 		// Add to default
 		m_DefaultProperties.SetProperty(Key, ValueProperty);
@@ -171,12 +171,12 @@ void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyMapStringKey& T
 		{
 			// Create constraint if any
 			FSharedPtr<FPropertyWidgetConstraint> Constraint;
-			if (Template.IsMap(F_TEMPLATE_KEY_CONSTRAINT))
+			if (Template.IsMap(TemplateKeyConstraint))
 			{
-				const auto& ConstraintProperties = Template.GetMap(F_TEMPLATE_KEY_CONSTRAINT);
+				const auto& ConstraintProperties = Template.GetMap(TemplateKeyConstraint);
 
 				FString ConstraintType;
-				F_VERIFY(ConstraintProperties.GetPropertyValue(F_TEMPLATE_KEY_CONSTRAINT_TYPE, ConstraintType));
+				F_VERIFY(ConstraintProperties.GetPropertyValue(TemplateKeyConstraintType, ConstraintType));
 
 				const FString ClassName = "FPropertyWidgetConstraint_" + ConstraintType;
 				Constraint = FClassFactory::Create(ClassName);
@@ -188,12 +188,12 @@ void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyMapStringKey& T
 			// Create property widget
 			FSharedPtr<FPropertyWidget> PropertyWidget;
 
-			if (Template.IsMap(F_TEMPLATE_KEY_WIDGET))
+			if (Template.IsMap(TemplateKeyWidget))
 			{
-				const auto& WidgetProperties = Template.GetMap(F_TEMPLATE_KEY_WIDGET);
+				const auto& WidgetProperties = Template.GetMap(TemplateKeyWidget);
 
 				FString WidgetType;
-				F_VERIFY(WidgetProperties.GetPropertyValue(F_TEMPLATE_KEY_WIDGET_TYPE, WidgetType));
+				F_VERIFY(WidgetProperties.GetPropertyValue(TemplateKeyWidgetType, WidgetType));
 
 				// Create custom widget class
 				PropertyWidget = New("FPropertyWidget" + WidgetType);
@@ -203,8 +203,8 @@ void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyMapStringKey& T
 				PropertyWidget->SetWidgetProperties(WidgetProperties);
 
 				// Set name if set
-				if (WidgetProperties.IsKeyUsed(F_TEMPLATE_KEY_NAME))
-					PropertyWidget->SetName(WidgetProperties.ReturnPropertyValue<FString>(F_TEMPLATE_KEY_NAME));
+				if (WidgetProperties.IsKeyUsed(TemplateKeyName))
+					PropertyWidget->SetName(WidgetProperties.ReturnPropertyValue<FString>(TemplateKeyName));
 			}
 			else
 			{
