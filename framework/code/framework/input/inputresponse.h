@@ -33,9 +33,9 @@ public:
 	};
 
 	// Presets
-	static const LConfig ms_PresetLinear;
-	static const LConfig ms_PresetMouseLook;
-	static const LConfig ms_PresetStick;
+	static const LConfig PRESET_LINEAR;
+	static const LConfig PRESET_MOUSE_LOOK;
+	static const LConfig PRESET_STICK;
 
 	// Default constructor
 	FInputResponse() = default;

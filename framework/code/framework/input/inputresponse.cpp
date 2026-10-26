@@ -9,9 +9,9 @@
 #include "inputresponse.h"
 
 // Presets																Ref       Dead   Expo   Scale  MinGain MaxGain
-const FInputResponse::LConfig FInputResponse::ms_PresetLinear		= {	1.0f,     0.0f,  1.0f,  1.0f,  0.0f,   1.0f };
-const FInputResponse::LConfig FInputResponse::ms_PresetMouseLook	= {	2000.0f,  0.0f,  1.32f, 1.0f,  1.0f,   4.5f };
-const FInputResponse::LConfig FInputResponse::ms_PresetStick		= {	1.0f,     0.15f, 2.5f,  1.0f,  0.0f,   1.0f };
+const FInputResponse::LConfig FInputResponse::PRESET_LINEAR			= {	1.0f,     0.0f,  1.0f,  1.0f,  0.0f,   1.0f };
+const FInputResponse::LConfig FInputResponse::PRESET_MOUSE_LOOK		= {	2000.0f,  0.0f,  1.32f, 1.0f,  1.0f,   4.5f };
+const FInputResponse::LConfig FInputResponse::PRESET_STICK			= {	1.0f,     0.15f, 2.5f,  1.0f,  0.0f,   1.0f };
 
 // ----------------------------------------------------------------
 // Function:	ApplyMotion

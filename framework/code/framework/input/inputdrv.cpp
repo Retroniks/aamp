@@ -7,8 +7,8 @@
 #include <framework/base/time/stepinfo.h>
 #include "inputdrv.h"
 
-const FDuration F_INPUT_REPEAT_RATE	= FDuration::FromMillisecondsI64(25);
-const FDuration F_INPUT_REPEAT_DELAY	= FDuration::FromMillisecondsI64(300);
+static constexpr FDuration INPUT_REPEAT_RATE	= FDuration::FromMillisecondsI64(25);
+static constexpr FDuration INPUT_REPEAT_DELAY	= FDuration::FromMillisecondsI64(300);
 
 // ----------------------------------------------------------------
 // Struct:		FInputScanCodeName
@@ -393,7 +393,7 @@ void FInputState::RepeatStart(int iDevice, int hWindow, char Char)
 	m_RepeatChar.m_Key = (int32)Char;
 	m_RepeatChar.m_iDevice = iDevice;
 	m_RepeatChar.m_hWindow = hWindow;
-	m_RepeatChar.m_TimeLeft = F_INPUT_REPEAT_DELAY;
+	m_RepeatChar.m_TimeLeft = INPUT_REPEAT_DELAY;
 }
 
 // ----------------------------------------------------------------
@@ -417,7 +417,7 @@ void FInputState::RepeatStart(int iDevice, int hWindow, FInputScanCode ScanCode)
 	m_RepeatScanCode.m_Key = (int32)ScanCode;
 	m_RepeatScanCode.m_iDevice = iDevice;
 	m_RepeatScanCode.m_hWindow = hWindow;
-	m_RepeatScanCode.m_TimeLeft = F_INPUT_REPEAT_DELAY;
+	m_RepeatScanCode.m_TimeLeft = INPUT_REPEAT_DELAY;
 }
 
 // ----------------------------------------------------------------
@@ -448,7 +448,7 @@ void FInputState::RepeatUpdate(const FStepInfo& StepInfo)
 
 			AddEvent(Event);
 
-			m_RepeatChar.m_TimeLeft = F_INPUT_REPEAT_RATE;
+			m_RepeatChar.m_TimeLeft = INPUT_REPEAT_RATE;
 		}
 	}
 
@@ -467,7 +467,7 @@ void FInputState::RepeatUpdate(const FStepInfo& StepInfo)
 
 			AddEvent(Event);
 
-			m_RepeatScanCode.m_TimeLeft = F_INPUT_REPEAT_RATE;
+			m_RepeatScanCode.m_TimeLeft = INPUT_REPEAT_RATE;
 		}
 	}
 }
