@@ -16,13 +16,13 @@
 class FAudioUtil
 {
 public:
+	static constexpr float32 SILENCE_DB = -200.0f;		// dBFS
+	static constexpr float32 SILENCE_LINEAR = 1e-10f;	// Linear gain
+
 	static float32 ConvertdB2Linear(float32 dB);
 	static float32 ConvertLinear2dB(float32 Linear);
 	static v128 ConvertdB2Linear(v128 dB);
 	static v128 ConvertLinear2dB(v128 Linear);
-
-	static const float32 ms_Silence_dB;
-	static const float32 ms_Silence_Linear;
 };
 
 // ----------------------------------------------------------------
@@ -41,8 +41,8 @@ F_INLINE float32 FAudioUtil::ConvertdB2Linear(float32 dB)
 // ----------------------------------------------------------------
 F_INLINE float32 FAudioUtil::ConvertLinear2dB(float32 Linear)
 {
-	if (Linear <= ms_Silence_Linear)
-		return ms_Silence_dB;
+	if (Linear <= SILENCE_LINEAR)
+		return SILENCE_DB;
 
 	const float32 k = 8.68588963806503655302f; // 20 / log(10)
 	return FMath::Log(Linear) * k;

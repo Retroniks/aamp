@@ -16,11 +16,11 @@ static constexpr float32 F_FREEVERB_ALLPASS_FEEDBACK	= 0.5f;
 static constexpr float32 F_FREEVERB_REFERENCE_RATE		= 44100.0f;
 
 // Presets																			Room   Damp   Wet    Dry    Width
-const FMixerDSP_Freeverb::LParameters FMixerDSP_Freeverb::ms_PresetSmallRoom	= { 0.2f,  0.8f,  0.25f, 1.0f,  0.7f };
-const FMixerDSP_Freeverb::LParameters FMixerDSP_Freeverb::ms_PresetMediumRoom	= { 0.5f,  0.5f,  0.3f,  1.0f,  0.8f };
-const FMixerDSP_Freeverb::LParameters FMixerDSP_Freeverb::ms_PresetLargeHall	= { 0.8f,  0.3f,  0.35f, 1.0f,  1.0f };
-const FMixerDSP_Freeverb::LParameters FMixerDSP_Freeverb::ms_PresetCathedral	= { 0.95f, 0.15f, 0.4f,  0.8f,  1.0f };
-const FMixerDSP_Freeverb::LParameters FMixerDSP_Freeverb::ms_PresetPlate		= { 0.6f,  0.7f,  0.35f, 1.0f,  0.5f };
+const FMixerDSP_Freeverb::LParameters FMixerDSP_Freeverb::PRESET_SMALL_ROOM		= { 0.2f,  0.8f,  0.25f, 1.0f,  0.7f };
+const FMixerDSP_Freeverb::LParameters FMixerDSP_Freeverb::PRESET_MEDIUM_ROOM	= { 0.5f,  0.5f,  0.3f,  1.0f,  0.8f };
+const FMixerDSP_Freeverb::LParameters FMixerDSP_Freeverb::PRESET_LARGE_HALL		= { 0.8f,  0.3f,  0.35f, 1.0f,  1.0f };
+const FMixerDSP_Freeverb::LParameters FMixerDSP_Freeverb::PRESET_CATHEDRAL		= { 0.95f, 0.15f, 0.4f,  0.8f,  1.0f };
+const FMixerDSP_Freeverb::LParameters FMixerDSP_Freeverb::PRESET_PLATE			= { 0.6f,  0.7f,  0.35f, 1.0f,  0.5f };
 
 // ----------------------------------------------------------------
 // Function:	FMixerDSP_Freeverb
@@ -95,7 +95,7 @@ void FMixerDSP_Freeverb::AllocateBuffers()
 	// Allocate comb filter buffers for both channels
 	for (int iChannel = 0; iChannel < 2; iChannel++)
 	{
-		const int Spread = iChannel * ms_StereoSpread;
+		const int Spread = iChannel * STEREO_SPREAD;
 
 		for (int iGroup = 0; iGroup < 2; iGroup++)
 		{
@@ -104,7 +104,7 @@ void FMixerDSP_Freeverb::AllocateBuffers()
 			for (int i = 0; i < 4; i++)
 			{
 				const int iComb = iGroup * 4 + i;
-				const int Length = int((ms_aCombDelays[iComb] + Spread) * RateScale);
+				const int Length = int((COMB_DELAYS[iComb] + Spread) * RateScale);
 
 				rGroup.m_aLengths[i] = Length;
 				rGroup.m_aIndices[i] = 0;
@@ -116,11 +116,11 @@ void FMixerDSP_Freeverb::AllocateBuffers()
 	// Allocate allpass filter buffers for both channels
 	for (int iChannel = 0; iChannel < 2; iChannel++)
 	{
-		const int Spread = iChannel * ms_StereoSpread;
+		const int Spread = iChannel * STEREO_SPREAD;
 
-		for (int i = 0; i < ms_nAllpassFilters; i++)
+		for (int i = 0; i < NUM_ALLPASS_FILTERS; i++)
 		{
-			const int Length = (int)((ms_aAllpassDelays[i] + Spread) * RateScale);
+			const int Length = (int)((ALLPASS_DELAYS[i] + Spread) * RateScale);
 
 			m_aAllpasses[iChannel][i].m_Length = Length;
 			m_aAllpasses[iChannel][i].m_Index = 0;
@@ -150,7 +150,7 @@ void FMixerDSP_Freeverb::FreeBuffers()
 			}
 		}
 
-		for (int i = 0; i < ms_nAllpassFilters; i++)
+		for (int i = 0; i < NUM_ALLPASS_FILTERS; i++)
 		{
 			if (m_aAllpasses[iChannel][i].m_pBuffer)
 			{
@@ -179,7 +179,7 @@ void FMixerDSP_Freeverb::ClearBuffers()
 			}
 		}
 
-		for (int i = 0; i < ms_nAllpassFilters; i++)
+		for (int i = 0; i < NUM_ALLPASS_FILTERS; i++)
 			FMemory::Zero(m_aAllpasses[iChannel][i].m_pBuffer, m_aAllpasses[iChannel][i].m_Length * sizeof(float32));
 	}
 }
@@ -244,7 +244,7 @@ float32 FMixerDSP_Freeverb::ProcessAllpassChain(float32 Input, int iChannel)
 {
 	float32 Output = Input;
 
-	for (int i = 0; i < ms_nAllpassFilters; i++)
+	for (int i = 0; i < NUM_ALLPASS_FILTERS; i++)
 	{
 		LAllpass& rAP = m_aAllpasses[iChannel][i];
 		const float32 Buffered = rAP.m_pBuffer[rAP.m_Index];

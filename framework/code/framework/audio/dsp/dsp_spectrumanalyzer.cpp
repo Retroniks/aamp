@@ -9,9 +9,9 @@
 #include "dsp_spectrumanalyzer.h"
 
 // Presets																						Bars  FFT    Attack   Release  MinHz   MaxHz
-const FMixerDSP_SpectrumAnalyzer::LParameters FMixerDSP_SpectrumAnalyzer::ms_PresetDefault  = { 32,   2048,  0.005f,  0.25f,   60.0f,  15000.0f };
-const FMixerDSP_SpectrumAnalyzer::LParameters FMixerDSP_SpectrumAnalyzer::ms_PresetDetailed = { 64,   4096,  0.005f,  0.25f,   60.0f,  15000.0f };
-const FMixerDSP_SpectrumAnalyzer::LParameters FMixerDSP_SpectrumAnalyzer::ms_PresetNotes	= { 88,   4096,  0.005f,  0.25f,   55.0f,  4186.0f  };
+const FMixerDSP_SpectrumAnalyzer::LParameters FMixerDSP_SpectrumAnalyzer::PRESET_DEFAULT	= { 32,   2048,  0.005f,  0.25f,   60.0f,  15000.0f };
+const FMixerDSP_SpectrumAnalyzer::LParameters FMixerDSP_SpectrumAnalyzer::PRESET_DETAILED	= { 64,   4096,  0.005f,  0.25f,   60.0f,  15000.0f };
+const FMixerDSP_SpectrumAnalyzer::LParameters FMixerDSP_SpectrumAnalyzer::PRESET_NOTES		= { 88,   4096,  0.005f,  0.25f,   55.0f,  4186.0f  };
 
 // ----------------------------------------------------------------
 // Function:	FMixerDSP_SpectrumAnalyzer

@@ -13,11 +13,11 @@ static constexpr float32 F_FDN_REFERENCE_RATE = 48000.0f;
 static constexpr float32 F_FDN_MAX_PREDELAY_MS = 100.0f;
 
 // Presets																			Decay  Room   Damp   PreDly Early  Late   Dry    Width
-const FMixerDSP_FDNReverb::LParameters FMixerDSP_FDNReverb::ms_PresetSmallRoom	= { 0.4f,  0.2f,  0.7f,  5.0f,  0.6f,  0.3f,  1.0f,  0.6f };
-const FMixerDSP_FDNReverb::LParameters FMixerDSP_FDNReverb::ms_PresetMediumRoom	= { 1.2f,  0.5f,  0.5f,  10.0f, 0.5f,  0.5f,  1.0f,  0.8f };
-const FMixerDSP_FDNReverb::LParameters FMixerDSP_FDNReverb::ms_PresetLargeHall	= { 2.5f,  0.8f,  0.3f,  20.0f, 0.4f,  0.6f,  1.0f,  1.0f };
-const FMixerDSP_FDNReverb::LParameters FMixerDSP_FDNReverb::ms_PresetCathedral	= { 5.0f,  0.95f, 0.15f, 30.0f, 0.3f,  0.7f,  0.8f,  1.0f };
-const FMixerDSP_FDNReverb::LParameters FMixerDSP_FDNReverb::ms_PresetPlate		= { 1.5f,  0.4f,  0.6f,  0.0f,  0.2f,  0.7f,  1.0f,  0.5f };
+const FMixerDSP_FDNReverb::LParameters FMixerDSP_FDNReverb::PRESET_SMALL_ROOM	= { 0.4f,  0.2f,  0.7f,  5.0f,  0.6f,  0.3f,  1.0f,  0.6f };
+const FMixerDSP_FDNReverb::LParameters FMixerDSP_FDNReverb::PRESET_MEDIUM_ROOM	= { 1.2f,  0.5f,  0.5f,  10.0f, 0.5f,  0.5f,  1.0f,  0.8f };
+const FMixerDSP_FDNReverb::LParameters FMixerDSP_FDNReverb::PRESET_LARGE_HALL	= { 2.5f,  0.8f,  0.3f,  20.0f, 0.4f,  0.6f,  1.0f,  1.0f };
+const FMixerDSP_FDNReverb::LParameters FMixerDSP_FDNReverb::PRESET_CATHEDRAL	= { 5.0f,  0.95f, 0.15f, 30.0f, 0.3f,  0.7f,  0.8f,  1.0f };
+const FMixerDSP_FDNReverb::LParameters FMixerDSP_FDNReverb::PRESET_PLATE		= { 1.5f,  0.4f,  0.6f,  0.0f,  0.2f,  0.7f,  1.0f,  0.5f };
 
 // ----------------------------------------------------------------
 // Function:	FMixerDSP_FDNReverb
@@ -69,7 +69,7 @@ void FMixerDSP_FDNReverb::RecalculateCoefficients()
 	// Feedback gain per delay line: g = 10^(-3 * delay / (decayTime * sampleRate))
 	// This gives -60dB decay in decayTime seconds
 	alignas(16) float32 aFeedback[4];
-	for (int i = 0; i < ms_nDelayLines; i++)
+	for (int i = 0; i < NUM_DELAY_LINES; i++)
 	{
 		const float32 DelaySamples = float32(m_aDelayLines[i].m_Length);
 		const float32 Exponent = -3.0f * DelaySamples / (m_Parameters.m_DecayTime * m_SampleRate);
@@ -116,9 +116,9 @@ void FMixerDSP_FDNReverb::AllocateBuffers()
 	const float32 RoomScale = 0.3f + m_Parameters.m_RoomSize * 0.7f;
 
 	// Allocate FDN delay lines
-	for (int i = 0; i < ms_nDelayLines; i++)
+	for (int i = 0; i < NUM_DELAY_LINES; i++)
 	{
-		const int Length = FMax(1, (int)(ms_aBaseDelays[i] * RateScale * RoomScale));
+		const int Length = FMax(1, (int)(BASE_DELAYS[i] * RateScale * RoomScale));
 		m_aDelayLines[i].m_Length = Length;
 		m_aDelayLines[i].m_iWrite = 0;
 		m_aDelayLines[i].m_pBuffer = (float32*)FMemory::AllocAligned(Length * sizeof(float32), 16);
@@ -131,14 +131,14 @@ void FMixerDSP_FDNReverb::AllocateBuffers()
 	m_nPreDelaySamples = FMin((int)(m_Parameters.m_PreDelayMs * 0.001f * m_SampleRate), m_nPreDelayLength - 1);
 
 	// Allocate early reflections buffer
-	const int MaxEarlyDelay = (int)(ms_aEarlyTapDelays[ms_nEarlyTaps - 1] * RateScale) + 1;
+	const int MaxEarlyDelay = (int)(EARLY_TAP_DELAYS[NUM_EARLY_TAPS - 1] * RateScale) + 1;
 	m_nEarlyLength = FMax(1, MaxEarlyDelay + 1);
 	m_pEarlyBuffer = (float32*)FMemory::AllocAligned(m_nEarlyLength * sizeof(float32), 16);
 	m_iEarlyWrite = 0;
 
 	// Calculate early tap offsets scaled to sample rate
-	for (int i = 0; i < ms_nEarlyTaps; i++)
-		m_aEarlyTapOffsets[i] = FMax(1, (int)(ms_aEarlyTapDelays[i] * RateScale));
+	for (int i = 0; i < NUM_EARLY_TAPS; i++)
+		m_aEarlyTapOffsets[i] = FMax(1, (int)(EARLY_TAP_DELAYS[i] * RateScale));
 }
 
 // ----------------------------------------------------------------
@@ -147,7 +147,7 @@ void FMixerDSP_FDNReverb::AllocateBuffers()
 // ----------------------------------------------------------------
 void FMixerDSP_FDNReverb::FreeBuffers()
 {
-	for (int i = 0; i < ms_nDelayLines; i++)
+	for (int i = 0; i < NUM_DELAY_LINES; i++)
 	{
 		if (m_aDelayLines[i].m_pBuffer)
 		{
@@ -175,7 +175,7 @@ void FMixerDSP_FDNReverb::FreeBuffers()
 // ----------------------------------------------------------------
 void FMixerDSP_FDNReverb::ClearBuffers()
 {
-	for (int i = 0; i < ms_nDelayLines; i++)
+	for (int i = 0; i < NUM_DELAY_LINES; i++)
 		FMemory::Zero(m_aDelayLines[i].m_pBuffer, m_aDelayLines[i].m_Length * sizeof(float32));
 
 	FMemory::Zero(m_pPreDelayBuffer, m_nPreDelayLength * sizeof(float32));
@@ -273,12 +273,12 @@ void FMixerDSP_FDNReverb::Process(const FAudioMixInfo& Context)
 		// --- Early reflections (tapped delay line) ---
 		float32 EarlyOut = 0.0f;
 		m_pEarlyBuffer[m_iEarlyWrite] = PreDelayed;
-		for (int t = 0; t < ms_nEarlyTaps; t++)
+		for (int t = 0; t < NUM_EARLY_TAPS; t++)
 		{
 			int iTap = m_iEarlyWrite - m_aEarlyTapOffsets[t];
 			if (iTap < 0)
 				iTap += m_nEarlyLength;
-			EarlyOut += m_pEarlyBuffer[iTap] * ms_aEarlyTapGains[t];
+			EarlyOut += m_pEarlyBuffer[iTap] * EARLY_TAP_GAINS[t];
 		}
 		m_iEarlyWrite++;
 		if (m_iEarlyWrite >= m_nEarlyLength)
@@ -289,7 +289,7 @@ void FMixerDSP_FDNReverb::Process(const FAudioMixInfo& Context)
 		// Read oldest sample from each delay line (gather)
 		// In a circular buffer the write position holds the oldest sample
 		alignas(16) float32 aDelayOut[4];
-		for (int i = 0; i < ms_nDelayLines; i++)
+		for (int i = 0; i < NUM_DELAY_LINES; i++)
 			aDelayOut[i] = m_aDelayLines[i].m_pBuffer[m_aDelayLines[i].m_iWrite];
 		const v128 vDelayOut = v128::Load(aDelayOut);
 
@@ -309,7 +309,7 @@ void FMixerDSP_FDNReverb::Process(const FAudioMixInfo& Context)
 		// Write back to delay lines (scatter) and advance indices
 		alignas(16) float32 aWriteValues[4];
 		v128::Store(vWrite, aWriteValues);
-		for (int i = 0; i < ms_nDelayLines; i++)
+		for (int i = 0; i < NUM_DELAY_LINES; i++)
 		{
 			LDelayLine& rDL = m_aDelayLines[i];
 			rDL.m_pBuffer[rDL.m_iWrite] = aWriteValues[i];

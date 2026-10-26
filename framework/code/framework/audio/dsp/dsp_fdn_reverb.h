@@ -36,11 +36,11 @@ public:
 	};
 
 	// Presets
-	static const LParameters ms_PresetSmallRoom;
-	static const LParameters ms_PresetMediumRoom;
-	static const LParameters ms_PresetLargeHall;
-	static const LParameters ms_PresetCathedral;
-	static const LParameters ms_PresetPlate;
+	static const LParameters PRESET_SMALL_ROOM;
+	static const LParameters PRESET_MEDIUM_ROOM;
+	static const LParameters PRESET_LARGE_HALL;
+	static const LParameters PRESET_CATHEDRAL;
+	static const LParameters PRESET_PLATE;
 
 	FMixerDSP_FDNReverb();
 	~FMixerDSP_FDNReverb();
@@ -63,17 +63,17 @@ private:
 
 private:
 	// Base delay lengths in samples at 48000 Hz (prime numbers for maximal density)
-	static constexpr int ms_nDelayLines = 4;
-	static constexpr int ms_aBaseDelays[ms_nDelayLines] = {
+	static constexpr int NUM_DELAY_LINES = 4;
+	static constexpr int BASE_DELAYS[NUM_DELAY_LINES] = {
 		1697, 1759, 1621, 1549
 	};
 
 	// Early reflection tap offsets in samples at 48000 Hz
-	static constexpr int ms_nEarlyTaps = 7;
-	static constexpr int ms_aEarlyTapDelays[ms_nEarlyTaps] = {
+	static constexpr int NUM_EARLY_TAPS = 7;
+	static constexpr int EARLY_TAP_DELAYS[NUM_EARLY_TAPS] = {
 		155, 304, 413, 579, 759, 961, 1122
 	};
-	static constexpr float32 ms_aEarlyTapGains[ms_nEarlyTaps] = {
+	static constexpr float32 EARLY_TAP_GAINS[NUM_EARLY_TAPS] = {
 		0.85f, 0.72f, 0.60f, 0.50f, 0.42f, 0.35f, 0.30f
 	};
 
@@ -100,7 +100,7 @@ private:
 	v128 m_InputGains;
 
 	// 4 delay lines for the FDN
-	LDelayLine m_aDelayLines[ms_nDelayLines];
+	LDelayLine m_aDelayLines[NUM_DELAY_LINES];
 
 	// Pre-delay circular buffer
 	float32* m_pPreDelayBuffer;
@@ -118,7 +118,7 @@ private:
 	// Early reflections write position
 	int m_iEarlyWrite;
 	// Scaled tap offsets for current sample rate
-	int m_aEarlyTapOffsets[ms_nEarlyTaps];
+	int m_aEarlyTapOffsets[NUM_EARLY_TAPS];
 
 	// Derived wet gain (main)
 	float32 m_Wet1;

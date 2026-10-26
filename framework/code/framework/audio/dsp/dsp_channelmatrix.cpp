@@ -10,7 +10,7 @@
 #include "dsp_channelmatrix.h"
 
 // Pass all channels through unchanged
-const float32 FMixerDSP_ChannelMatrix::ms_PresetIdentity[F_AUDIO_MAX_CHANNELS][F_AUDIO_MAX_CHANNELS] =
+const float32 FMixerDSP_ChannelMatrix::PRESET_IDENTITY[F_AUDIO_MAX_CHANNELS][F_AUDIO_MAX_CHANNELS] =
 {
 	{ 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
 	{ 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
@@ -23,7 +23,7 @@ const float32 FMixerDSP_ChannelMatrix::ms_PresetIdentity[F_AUDIO_MAX_CHANNELS][F
 };
 
 // Swap channels 0 (L) and 1 (R), pass rest through
-const float32 FMixerDSP_ChannelMatrix::ms_PresetStereoSwap[F_AUDIO_MAX_CHANNELS][F_AUDIO_MAX_CHANNELS] =
+const float32 FMixerDSP_ChannelMatrix::PRESET_STEREO_SWAP[F_AUDIO_MAX_CHANNELS][F_AUDIO_MAX_CHANNELS] =
 {
 	{ 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
 	{ 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
@@ -36,7 +36,7 @@ const float32 FMixerDSP_ChannelMatrix::ms_PresetStereoSwap[F_AUDIO_MAX_CHANNELS]
 };
 
 // Mix L and R equally to both output channels
-const float32 FMixerDSP_ChannelMatrix::ms_PresetStereoToMono[F_AUDIO_MAX_CHANNELS][F_AUDIO_MAX_CHANNELS] =
+const float32 FMixerDSP_ChannelMatrix::PRESET_STEREO_TO_MONO[F_AUDIO_MAX_CHANNELS][F_AUDIO_MAX_CHANNELS] =
 {
 	{ 0.5f, 0.5f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
 	{ 0.5f, 0.5f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
@@ -52,7 +52,7 @@ const float32 FMixerDSP_ChannelMatrix::ms_PresetStereoToMono[F_AUDIO_MAX_CHANNEL
 // L_out = L + (1/sqrt2)*C + (1/sqrt2)*RL
 // R_out = R + (1/sqrt2)*C + (1/sqrt2)*RR
 // LFE and remaining channels are discarded
-const float32 FMixerDSP_ChannelMatrix::ms_Preset51ToStereo[F_AUDIO_MAX_CHANNELS][F_AUDIO_MAX_CHANNELS] =
+const float32 FMixerDSP_ChannelMatrix::PRESET_51_TO_STEREO[F_AUDIO_MAX_CHANNELS][F_AUDIO_MAX_CHANNELS] =
 {	// L       R        C        LFE      RL       RR       SL       SR
 	{ 1.0000f, 0.0000f, 0.7071f, 0.0000f, 0.7071f, 0.0000f, 0.0000f, 0.0000f },	// L_out
 	{ 0.0000f, 1.0000f, 0.7071f, 0.0000f, 0.0000f, 0.7071f, 0.0000f, 0.0000f },	// R_out
@@ -68,7 +68,7 @@ const float32 FMixerDSP_ChannelMatrix::ms_Preset51ToStereo[F_AUDIO_MAX_CHANNELS]
 // L_out = L + (1/sqrt2)*C + (1/sqrt2)*RL + (1/sqrt2)*SL
 // R_out = R + (1/sqrt2)*C + (1/sqrt2)*RR + (1/sqrt2)*SR
 // LFE is discarded
-const float32 FMixerDSP_ChannelMatrix::ms_Preset71ToStereo[F_AUDIO_MAX_CHANNELS][F_AUDIO_MAX_CHANNELS] =
+const float32 FMixerDSP_ChannelMatrix::PRESET_71_TO_STEREO[F_AUDIO_MAX_CHANNELS][F_AUDIO_MAX_CHANNELS] =
 {	// L       R        C        LFE      RL       RR       SL       SR
 	{ 1.0000f, 0.0000f, 0.7071f, 0.0000f, 0.7071f, 0.0000f, 0.7071f, 0.0000f },	// L_out
 	{ 0.0000f, 1.0000f, 0.7071f, 0.0000f, 0.0000f, 0.7071f, 0.0000f, 0.7071f },	// R_out
@@ -83,7 +83,7 @@ const float32 FMixerDSP_ChannelMatrix::ms_Preset71ToStereo[F_AUDIO_MAX_CHANNELS]
 // 7.1 to 5.1: fold side channels (SL, SR) into rear (RL, RR), discard sides
 // RL_out = RL + (1/sqrt2)*SL
 // RR_out = RR + (1/sqrt2)*SR
-const float32 FMixerDSP_ChannelMatrix::ms_Preset71To51[F_AUDIO_MAX_CHANNELS][F_AUDIO_MAX_CHANNELS] =
+const float32 FMixerDSP_ChannelMatrix::PRESET_71_TO_51[F_AUDIO_MAX_CHANNELS][F_AUDIO_MAX_CHANNELS] =
 {	// L       R        C        LFE      RL       RR       SL       SR
 	{ 1.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f },	// L_out
 	{ 0.0000f, 1.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f, 0.0000f },	// R_out

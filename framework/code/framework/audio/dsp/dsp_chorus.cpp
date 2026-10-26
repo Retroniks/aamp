@@ -29,8 +29,8 @@ FMixerDSP_Chorus::FMixerDSP_Chorus()
 	m_aLFOPhase[1] = F_CHORUS_STEREO_PHASE;	// 90 degree phase offset for stereo width
 
 	// Build sine table normalized to [-1, 1]
-	for (int i = 0; i < ms_SinTableSize; i++)
-		m_aSinTable[i] = FMath::Sin(FMath::Numbers<float32>::PI_TWO * float32(i) / float32(ms_SinTableSize));
+	for (int i = 0; i < SIN_TABLE_SIZE; i++)
+		m_aSinTable[i] = FMath::Sin(FMath::Numbers<float32>::PI_TWO * float32(i) / float32(SIN_TABLE_SIZE));
 }
 
 // ----------------------------------------------------------------
@@ -99,10 +99,10 @@ void FMixerDSP_Chorus::Process(const FAudioMixInfo& Context)
 			const float32 Input = pBuffer[iSample + iChannel];
 
 			// Read LFO value from sine table with linear interpolation
-			const float32 PhaseFloat = m_aLFOPhase[iChannel] * float32(ms_SinTableSize);
+			const float32 PhaseFloat = m_aLFOPhase[iChannel] * float32(SIN_TABLE_SIZE);
 			const int PhaseInt = int(PhaseFloat);
-			const int Index0 = PhaseInt & (ms_SinTableSize - 1); 
-			const int Index1 = (Index0 + 1) & (ms_SinTableSize - 1);
+			const int Index0 = PhaseInt & (SIN_TABLE_SIZE - 1); 
+			const int Index1 = (Index0 + 1) & (SIN_TABLE_SIZE - 1);
 
 			// Calculate LFO and modulated delay time
 			const float32 LFO = FMath::Lerp(m_aSinTable[Index0], m_aSinTable[Index1], PhaseFloat - float32(PhaseInt));

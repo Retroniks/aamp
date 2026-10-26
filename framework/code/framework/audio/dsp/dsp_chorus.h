@@ -52,11 +52,11 @@ private:
 	void RecalculateLFO();
 
 private:
-	static constexpr int ms_SinTableSize = 1024;
-	F_ASSERT_STATIC(FMath::IsPowerOfTwo(ms_SinTableSize));
+	static constexpr int SIN_TABLE_SIZE = 1024;
+	F_ASSERT_STATIC(FMath::IsPowerOfTwo(SIN_TABLE_SIZE));
 
 	// LFO sine table (normalized -1 to +1)
-	float32 m_aSinTable[ms_SinTableSize];
+	float32 m_aSinTable[SIN_TABLE_SIZE];
 
 	// LFO state
 	float32 m_aLFOPhase[2];			// Phase for left/right channels [0, 1]

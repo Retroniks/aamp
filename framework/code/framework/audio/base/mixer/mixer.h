@@ -18,8 +18,8 @@
 class FSubmixVoice;
 
 // Constants
-const int F_AUDIO_MIXER_FRACTION_BITS = 24;
-const int F_AUDIO_MIXER_SAMPLE_RATE_RCP_BITS = 32;
+inline constexpr int F_AUDIO_MIXER_FRACTION_BITS = 24;
+inline constexpr int F_AUDIO_MIXER_SAMPLE_RATE_RCP_BITS = 32;
 
 // ----------------------------------------------------------------
 // Class:		FAudioMixInfo

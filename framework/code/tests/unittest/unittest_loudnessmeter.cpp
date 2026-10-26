@@ -23,7 +23,7 @@ class FLoudnessTestSignal
 public:
 	FLoudnessTestSignal(uint32 SampleRate);
 
-	// Feed a sine with the peak level in dBFS for a duration in seconds, FAudioUtil::ms_Silence_dB feeds digital silence
+	// Feed a sine with the peak level in dBFS for a duration in seconds, FAudioUtil::SILENCE_DB feeds digital silence
 	void Feed(float32 LevelDB, float32 Seconds);
 	// Returns the meter
 	const FMixerDSP_LoudnessMeter& GetMeter() const { return m_Meter; }
@@ -51,7 +51,7 @@ FLoudnessTestSignal::FLoudnessTestSignal(uint32 SampleRate)
 // ----------------------------------------------------------------
 void FLoudnessTestSignal::Feed(float32 LevelDB, float32 Seconds)
 {
-	const float64 Amplitude = LevelDB > FAudioUtil::ms_Silence_dB ? FMath::Pow(10.0, float64(LevelDB) / 20.0) : 0.0;
+	const float64 Amplitude = LevelDB > FAudioUtil::SILENCE_DB ? FMath::Pow(10.0, float64(LevelDB) / 20.0) : 0.0;
 	const float64 PhaseStep = 2.0 * FMath::Numbers<float64>::PI * 1000.0 / float64(m_Context.m_SampleRate);
 
 	alignas(16) float32 aBuffer[F_LOUDNESS_TEST_FRAMES * 2];
@@ -121,7 +121,7 @@ static int FUnitTest_LoudnessMeterSilence()
 	FLoudnessTestSignal Signal(48000);
 	const FMixerDSP_LoudnessMeter& Meter = Signal.GetMeter();
 
-	Signal.Feed(FAudioUtil::ms_Silence_dB, 1.0f);
+	Signal.Feed(FAudioUtil::SILENCE_DB, 1.0f);
 	if (Meter.GetShortTerm() != FNumericLimits<float32>::GetNegInf())
 		return __LINE__;
 	if (Meter.GetIntegrated() != FNumericLimits<float32>::GetNegInf())

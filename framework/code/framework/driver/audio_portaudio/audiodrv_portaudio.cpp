@@ -17,7 +17,7 @@
 #	include <pa_linux_alsa.h>
 #endif
 
-const int F_PORTAUDIO_EXLUSIVE_BIT = F_BIT(16);
+static constexpr int PORTAUDIO_EXCLUSIVE_BIT = F_BIT(16);
 
 // ----------------------------------------------------------------
 // Class:		FAudioDriver_PortAudio
@@ -251,7 +251,7 @@ FArray<FAudioApiInfo> FAudioDriver_PortAudio::EnumerateAPI() const
 			if (pHostAPI->type == paWASAPI)
 			{
 				ApiInfo.m_Name += " Exclusive";
-				ApiInfo.m_PlatformAPI |= F_PORTAUDIO_EXLUSIVE_BIT;
+				ApiInfo.m_PlatformAPI |= PORTAUDIO_EXCLUSIVE_BIT;
 				ApiList.PushBack(ApiInfo);
 			}
 #endif
@@ -270,11 +270,11 @@ PaHostApiIndex FAudioDriver_PortAudio::GetHostApiIndex(const FAudioInitInfo& Ini
 	if (InitInfo.m_PlatformAPI != F_AUDIO_DEFAULT_API)
 	{
 		const auto nHostApi = Pa_GetHostApiCount();
-		const auto iHostApi = InitInfo.m_PlatformAPI & (F_PORTAUDIO_EXLUSIVE_BIT - 1);
+		const auto iHostApi = InitInfo.m_PlatformAPI & (PORTAUDIO_EXCLUSIVE_BIT - 1);
 
 		if (iHostApi >= 0 && iHostApi < nHostApi)
 		{
-			bOutExclusive = (InitInfo.m_PlatformAPI & F_PORTAUDIO_EXLUSIVE_BIT) != 0;
+			bOutExclusive = (InitInfo.m_PlatformAPI & PORTAUDIO_EXCLUSIVE_BIT) != 0;
 			return PaHostApiIndex(iHostApi);
 		}
 	}

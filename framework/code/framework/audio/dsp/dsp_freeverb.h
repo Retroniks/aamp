@@ -30,11 +30,11 @@ public:
 	};
 
 	// Presets
-	static const LParameters ms_PresetSmallRoom;
-	static const LParameters ms_PresetMediumRoom;
-	static const LParameters ms_PresetLargeHall;
-	static const LParameters ms_PresetCathedral;
-	static const LParameters ms_PresetPlate;
+	static const LParameters PRESET_SMALL_ROOM;
+	static const LParameters PRESET_MEDIUM_ROOM;
+	static const LParameters PRESET_LARGE_HALL;
+	static const LParameters PRESET_CATHEDRAL;
+	static const LParameters PRESET_PLATE;
 
 	FMixerDSP_Freeverb();
 	~FMixerDSP_Freeverb();
@@ -62,17 +62,17 @@ private:
 
 private:
 	// Comb filter tuning (Freeverb standard delay lengths at 44100 Hz)
-	static constexpr int ms_nCombFilters = 8;
-	static constexpr int ms_nAllpassFilters = 4;
-	static constexpr int ms_StereoSpread = 23;
+	static constexpr int NUM_COMB_FILTERS = 8;
+	static constexpr int NUM_ALLPASS_FILTERS = 4;
+	static constexpr int STEREO_SPREAD = 23;
 
 	// Base comb delay lengths (at 44100 Hz reference rate)
-	static constexpr int ms_aCombDelays[ms_nCombFilters] = {
+	static constexpr int COMB_DELAYS[NUM_COMB_FILTERS] = {
 		1116, 1188, 1277, 1356, 1422, 1491, 1557, 1617
 	};
 
 	// Base allpass delay lengths (at 44100 Hz reference rate)
-	static constexpr int ms_aAllpassDelays[ms_nAllpassFilters] = {
+	static constexpr int ALLPASS_DELAYS[NUM_ALLPASS_FILTERS] = {
 		556, 441, 341, 225
 	};
 
@@ -110,7 +110,7 @@ private:
 	// 2 groups of 4 comb filters, 2 channels (L/R)
 	LCombGroup m_aCombGroups[2][2];
 	// 4 allpass filters, 2 channels (L/R)
-	LAllpass m_aAllpasses[2][ms_nAllpassFilters];
+	LAllpass m_aAllpasses[2][NUM_ALLPASS_FILTERS];
 
 	// Derived wet gain (main)
 	float32 m_Wet1;

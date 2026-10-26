@@ -21,12 +21,12 @@ class FMixerDSP_ChannelMatrix : public FMixerDSP
 
 public:
 	// Presets
-	static const LMatrix ms_PresetIdentity;
-	static const LMatrix ms_PresetStereoSwap;
-	static const LMatrix ms_PresetStereoToMono;
-	static const LMatrix ms_Preset51ToStereo;
-	static const LMatrix ms_Preset71ToStereo;
-	static const LMatrix ms_Preset71To51;
+	static const LMatrix PRESET_IDENTITY;
+	static const LMatrix PRESET_STEREO_SWAP;
+	static const LMatrix PRESET_STEREO_TO_MONO;
+	static const LMatrix PRESET_51_TO_STEREO;
+	static const LMatrix PRESET_71_TO_STEREO;
+	static const LMatrix PRESET_71_TO_51;
 
 	FMixerDSP_ChannelMatrix(const LMatrix& Matrix);
 	~FMixerDSP_ChannelMatrix() = default;

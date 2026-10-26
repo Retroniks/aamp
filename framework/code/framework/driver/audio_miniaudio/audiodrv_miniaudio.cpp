@@ -12,7 +12,7 @@
 #include <framework/audio/base/audiodrv.h>
 #include <framework/audio/base/mixer/mixer.h>
 
-const int F_MINIAUDIO_EXLUSIVE_BIT = F_BIT(16);
+static constexpr int MINIAUDIO_EXCLUSIVE_BIT = F_BIT(16);
 
 // ----------------------------------------------------------------
 // Class:		FAudioDriver_MiniAudio
@@ -188,7 +188,7 @@ FArray<FAudioApiInfo> FAudioDriver_MiniAudio::EnumerateAPI() const
 		if (ApiInfo.m_PlatformAPI == ma_backend_wasapi)
 		{
 			ApiInfo.m_Name += " Exclusive";
-			ApiInfo.m_PlatformAPI |= F_MINIAUDIO_EXLUSIVE_BIT;
+			ApiInfo.m_PlatformAPI |= MINIAUDIO_EXCLUSIVE_BIT;
 			ApiList.PushBack(ApiInfo);
 		}
 #endif
@@ -205,11 +205,11 @@ ma_backend FAudioDriver_MiniAudio::GetBackend(const FAudioInitInfo& InitInfo, bo
 {
 	if (InitInfo.m_PlatformAPI != F_AUDIO_DEFAULT_API)
 	{
-		const int iBackend = InitInfo.m_PlatformAPI & (F_MINIAUDIO_EXLUSIVE_BIT - 1);
+		const int iBackend = InitInfo.m_PlatformAPI & (MINIAUDIO_EXCLUSIVE_BIT - 1);
 
 		if (iBackend >= 0 && iBackend < ma_backend_null)
 		{
-			bOutExclusive = (InitInfo.m_PlatformAPI & F_MINIAUDIO_EXLUSIVE_BIT) != 0;
+			bOutExclusive = (InitInfo.m_PlatformAPI & MINIAUDIO_EXCLUSIVE_BIT) != 0;
 			return ma_backend(iBackend);
 		}
 	}

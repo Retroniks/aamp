@@ -34,9 +34,9 @@ public:
 	};
 
 	// Presets
-	static const LParameters ms_PresetDefault;		// 32 bars, full audible range
-	static const LParameters ms_PresetDetailed;		// 64 bars, full range, higher FFT resolution
-	static const LParameters ms_PresetNotes;		// 88 bars, A1–C8, one per note (A0 octave skipped for resolution)
+	static const LParameters PRESET_DEFAULT;		// 32 bars, full audible range
+	static const LParameters PRESET_DETAILED;		// 64 bars, full range, higher FFT resolution
+	static const LParameters PRESET_NOTES;		// 88 bars, A1–C8, one per note (A0 octave skipped for resolution)
 
 	FMixerDSP_SpectrumAnalyzer(const LParameters& Params);
 	~FMixerDSP_SpectrumAnalyzer() = default;
