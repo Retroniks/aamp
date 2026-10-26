@@ -10,7 +10,7 @@
 #include <framework/graphics/raster/bitmaptools.h>
 #include "bitmaptexture.h"
 
-const uint32 F_BITMAP_TEXTURE_FORMAT_IDENTIFIER = FHash32("TRAYTEX2");
+static constexpr uint32 BITMAP_TEXTURE_FORMAT_IDENTIFIER = FHash32("TRAYTEX2");
 
 // ----------------------------------------------------------------
 // Struct:		FBitmapTextureHeader
@@ -18,7 +18,7 @@ const uint32 F_BITMAP_TEXTURE_FORMAT_IDENTIFIER = FHash32("TRAYTEX2");
 // ----------------------------------------------------------------
 struct FBitmapTextureHeader
 {
-	FBitmapTextureHeader() : m_Identifier(F_BITMAP_TEXTURE_FORMAT_IDENTIFIER) { }
+	FBitmapTextureHeader() : m_Identifier(BITMAP_TEXTURE_FORMAT_IDENTIFIER) { }
 
 	friend FReader& operator >> (FReader& s, FBitmapTextureHeader& h)
 	{
@@ -56,7 +56,7 @@ FReader& operator >> (FReader& rStream, FBitmapTexture& rTexture)
 	FBitmapTextureHeader Header;
 	rStream >> Header;
 
-	F_ASSERT(Header.m_Identifier == F_BITMAP_TEXTURE_FORMAT_IDENTIFIER);
+	F_ASSERT(Header.m_Identifier == BITMAP_TEXTURE_FORMAT_IDENTIFIER);
 	F_ASSERT(Header.m_nMips > 0);
 	F_ASSERT(Header.m_Format == FBitmap::FMT_RGBA8_LINEAR || Header.m_Format == FBitmap::FMT_RGBA8_SRGB);
 

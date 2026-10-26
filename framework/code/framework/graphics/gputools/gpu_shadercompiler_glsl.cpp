@@ -18,7 +18,7 @@
 #define F_TO_STRING2(x) #x
 #define F_TO_STRING(x) F_TO_STRING2(x)
 
-static const char* pShaderStageHeader[F_GPU_MAX_SHADER_STAGES] = {
+static constexpr const char* SHADER_STAGE_HEADERS[F_GPU_MAX_SHADER_STAGES] = {
 	"#define STAGE_VERTEX\n"
 	"#define F_OPENGL_STORAGE_RO_OFFSET 0\n",
 	"#define STAGE_FRAGMENT\n"
@@ -32,7 +32,7 @@ static const char* pShaderStageHeader[F_GPU_MAX_SHADER_STAGES] = {
 //   FS: set 2 = samplers/textures, set 3 = UBOs
 //   Graphics storage buffers: set 4
 //   Compute: set 1 = RW storage buffers, set 2 = UBOs, set 3 = RO storage buffers, set 4 = RW storage textures
-static const char* pShaderStageHeaderVulkan[F_GPU_MAX_SHADER_STAGES] = {
+static constexpr const char* SHADER_STAGE_HEADERS_VULKAN[F_GPU_MAX_SHADER_STAGES] = {
 	"#define STAGE_VERTEX\n"
 	"#define F_SAMPLER(index, Type, Name) layout(set=0, binding=index) uniform Type Name\n"
 	"#define F_UNIFORM(index, Name) layout(set=1, binding=index) uniform Name\n"
@@ -165,14 +165,14 @@ static void ConvertShaderProgramToSPIRV(const glslang::TProgram& ShaderProgram, 
 // ----------------------------------------------------------------
 static bool BuildShaderReflection_GLSL_Vulkan(const FGpuShaderSource& Source, int Combination, FGpuShaderStage Stage, const glslang::TProgram& ShaderProgram, bool bValidateStorageBindings, FGpuShaderReflection& rReflection)
 {
-	static const char* pShaderStageNames[F_GPU_MAX_SHADER_STAGES] = {
+	static constexpr const char* SHADER_STAGE_NAMES[F_GPU_MAX_SHADER_STAGES] = {
 		"vertex",
 		"fragment",
 		"compute"
 	};
 
 	const int iStage = int(Stage);
-	const char* pShaderStageName = pShaderStageNames[iStage];
+	const char* pShaderStageName = SHADER_STAGE_NAMES[iStage];
 	const EShLanguage GlslangStage = GetGlslangStage(Stage);
 	rReflection = {};
 
@@ -330,13 +330,13 @@ static bool BuildShaderReflection_GLSL_Vulkan(const FGpuShaderSource& Source, in
 // ----------------------------------------------------------------
 static bool FinalizeSDLShaderReflection(const FGpuShaderSource& Source, int Combination, FGpuShaderStage Stage, const FGpuShaderReflection& NativeReflection, FGpuShaderReflection& rReflection)
 {
-	static const char* pShaderStageNames[F_GPU_MAX_SHADER_STAGES] = {
+	static constexpr const char* SHADER_STAGE_NAMES[F_GPU_MAX_SHADER_STAGES] = {
 		"vertex",
 		"fragment",
 		"compute"
 	};
 
-	const char* pShaderStageName = pShaderStageNames[int(Stage)];
+	const char* pShaderStageName = SHADER_STAGE_NAMES[int(Stage)];
 	const uint32 DenseSamplerMask = (1u << rReflection.m_nSamplers) - 1u;
 	if (rReflection.m_SamplerMask != DenseSamplerMask)
 	{
@@ -498,7 +498,7 @@ bool FGpuShaderCompiler::CompileShaderSource_GLSL_OpenGL(const FGpuShaderSource&
 		if (SourceCode.IsNonEmpty())
 		{
 			FinalSourceCode = m_HeaderOpenGL;
-			FinalSourceCode += pShaderStageHeader[iStage];
+			FinalSourceCode += SHADER_STAGE_HEADERS[iStage];
 			FinalSourceCode += FlagDefineString;
 			FinalSourceCode += SourceCode;
 
@@ -532,7 +532,7 @@ bool FGpuShaderCompiler::CompileShaderSource_GLSL_Vulkan(const FGpuShaderSource&
 		if (Source.m_aSource[iStage].IsEmpty())
 			continue;
 
-		FUniquePtr<glslang::TShader> Shader = CompileShaderStage_GLSL_Vulkan(Source, Stage, m_HeaderVulkan, pShaderStageHeaderVulkan[iStage], FlagDefineString, Messages);
+		FUniquePtr<glslang::TShader> Shader = CompileShaderStage_GLSL_Vulkan(Source, Stage, m_HeaderVulkan, SHADER_STAGE_HEADERS_VULKAN[iStage], FlagDefineString, Messages);
 		if (Shader == nullptr)
 			return false;
 

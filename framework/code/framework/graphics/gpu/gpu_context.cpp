@@ -13,7 +13,7 @@
 #include "gpu_pipeline_util.h"
 
 // Mapping from FGpuBuiltinSampler to FGpuSamplerDesc
-static const FGpuSamplerDesc g_aBuiltinSamplerDescs[F_GPU_SAMPLER_COUNT] =
+static constexpr FGpuSamplerDesc BUILTIN_SAMPLER_DESCS[F_GPU_SAMPLER_COUNT] =
 {
 	{ F_GPU_TEXTURE_FILTER_NEAREST,			F_GPU_TEXTURE_WRAP_REPEAT },	// F_GPU_SAMPLER_NEAREST
 	{ F_GPU_TEXTURE_FILTER_NEAREST,			F_GPU_TEXTURE_WRAP_CLAMP  },	// F_GPU_SAMPLER_NEAREST_CLAMP
@@ -64,7 +64,7 @@ FGpuSampler* FGpuContext::GetBuiltinSampler(FGpuBuiltinSampler Sampler)
 	F_ASSERT(Sampler >= 0 && Sampler < F_GPU_SAMPLER_COUNT);
 
 	if (!m_aBuiltinSamplers[Sampler])
-		m_aBuiltinSamplers[Sampler].Reset(CreateSampler(g_aBuiltinSamplerDescs[Sampler]));
+		m_aBuiltinSamplers[Sampler].Reset(CreateSampler(BUILTIN_SAMPLER_DESCS[Sampler]));
 
 	return m_aBuiltinSamplers[Sampler].GetPtr();
 }

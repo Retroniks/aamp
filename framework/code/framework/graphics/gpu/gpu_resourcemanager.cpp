@@ -634,7 +634,7 @@ void FGpuResourceManager::CreatePlaceholderTextures()
 		return;
 
 	// A cubemap placeholder needs all 6 faces, the other types read the first texel only
-	static const uint32 aTransparentBlack[F_GPU_CUBE_FACE_COUNT] = {};
+	static constexpr uint32 TRANSPARENT_BLACK[F_GPU_CUBE_FACE_COUNT] = {};
 
 	for (int iType = F_GPU_TEXTURE_2D; iType <= F_GPU_TEXTURE_CUBE; iType++)
 	{
@@ -646,7 +646,7 @@ void FGpuResourceManager::CreatePlaceholderTextures()
 		Desc.m_Width = 1;
 		Desc.m_Height = 1;
 		Desc.m_Depth = Type == F_GPU_TEXTURE_2D_ARRAY || Type == F_GPU_TEXTURE_3D ? 1 : 0;
-		Desc.m_aData[0] = aTransparentBlack;
+		Desc.m_aData[0] = TRANSPARENT_BLACK;
 
 		m_aPlaceholderTextures[Type].Reset(m_pContext->CreateTexture(Desc));
 	}
