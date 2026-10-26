@@ -18,7 +18,7 @@
 #include <framework/base/io/streamingbuffer.h>
 #include "unittest.h"
 
-static constexpr size_t TestPoolSize = 1024 * 1024; // 1 MB
+static constexpr size_t TEST_POOL_SIZE = 1024 * 1024; // 1 MB
 
 // Helper: write a temp file and return its name
 static FString CreateTempFile(const void* pData, fint nBytes)
@@ -137,7 +137,7 @@ static int FUnitTest_FStreamer_BasicRead()
 
 	FThreadPool Pool("StreamerTestPool", 2);
 	FStreamingBuffer StreamPool;
-	if (!StreamPool.Create(TestPoolSize))
+	if (!StreamPool.Create(TEST_POOL_SIZE))
 		return __LINE__;
 
 	FStreamer Streamer;
@@ -182,7 +182,7 @@ static int FUnitTest_FStreamer_OwnedReader()
 
 	FThreadPool Pool("StreamerTestPool", 2);
 	FStreamingBuffer StreamPool;
-	if (!StreamPool.Create(TestPoolSize))
+	if (!StreamPool.Create(TEST_POOL_SIZE))
 		return __LINE__;
 
 	FStreamer Streamer;
@@ -218,7 +218,7 @@ static int FUnitTest_FStreamer_InvalidPath()
 {
 	FThreadPool Pool("StreamerTestPool", 2);
 	FStreamingBuffer StreamPool;
-	StreamPool.Create(TestPoolSize);
+	StreamPool.Create(TEST_POOL_SIZE);
 
 	FStreamer Streamer;
 	Streamer.Create(Pool, StreamPool);
@@ -246,7 +246,7 @@ static int FUnitTest_FStreamer_InvalidPath()
 static int FUnitTest_FStreamer_CancelPending()
 {
 	// Two files each just over half the pool — only one fits at a time
-	const size_t HalfPool = TestPoolSize / 2 + 1;
+	const size_t HalfPool = TEST_POOL_SIZE / 2 + 1;
 	FArray<uint8> BigData;
 	BigData.SetNum(int(HalfPool));
 	FMemory::Fill(BigData.GetPtr(), HalfPool, 0xAB);
@@ -255,7 +255,7 @@ static int FUnitTest_FStreamer_CancelPending()
 
 	FThreadPool Pool("StreamerTestPool", 1);
 	FStreamingBuffer StreamPool;
-	StreamPool.Create(TestPoolSize);
+	StreamPool.Create(TEST_POOL_SIZE);
 
 	FStreamer Streamer;
 	Streamer.Create(Pool, StreamPool);
@@ -297,14 +297,14 @@ static int FUnitTest_FStreamer_CancelPending()
 // ----------------------------------------------------------------
 static int FUnitTest_FStreamer_ReleasePending()
 {
-	const size_t HalfPool = TestPoolSize / 2 + 1;
+	const size_t HalfPool = TEST_POOL_SIZE / 2 + 1;
 	FArray<uint8> BigData;
 	BigData.SetNum(int(HalfPool));
 	FMemory::Fill(BigData.GetPtr(), HalfPool, 0xAB);
 
 	FThreadPool Pool("StreamerTestPool", 1);
 	FStreamingBuffer StreamPool;
-	StreamPool.Create(TestPoolSize);
+	StreamPool.Create(TEST_POOL_SIZE);
 
 	LCallbackReceiver ReceiverA;
 	LCallbackReceiver ReceiverB;
@@ -355,10 +355,10 @@ static int FUnitTest_FStreamer_ReleasePending()
 // ----------------------------------------------------------------
 static int FUnitTest_FStreamer_MultipleRequests()
 {
-	static constexpr int NumFiles = 10;
+	static constexpr int NUM_FILES = 10;
 
-	LTempFile aTempFiles[NumFiles];
-	for (int i = 0; i < NumFiles; i++)
+	LTempFile aTempFiles[NUM_FILES];
+	for (int i = 0; i < NUM_FILES; i++)
 	{
 		const char* const pContent = "MultipleRequestsContent";
 		aTempFiles[i].m_Path = CreateTempFile(pContent, fint(std::strlen(pContent)));
@@ -366,27 +366,27 @@ static int FUnitTest_FStreamer_MultipleRequests()
 
 	FThreadPool Pool("StreamerTestPool", 4);
 	FStreamingBuffer StreamPool;
-	StreamPool.Create(TestPoolSize);
+	StreamPool.Create(TEST_POOL_SIZE);
 
 	FStreamer Streamer;
 	Streamer.Create(Pool, StreamPool);
 
-	FStreamHandle aHandles[NumFiles];
-	LCallbackReceiver aReceivers[NumFiles];
-	FFileReader aFiles[NumFiles];
-	for (int i = 0; i < NumFiles; i++)
+	FStreamHandle aHandles[NUM_FILES];
+	LCallbackReceiver aReceivers[NUM_FILES];
+	FFileReader aFiles[NUM_FILES];
+	for (int i = 0; i < NUM_FILES; i++)
 	{
 		aFiles[i].Open(aTempFiles[i].GetPath());
 		aHandles[i] = Streamer.Request(aFiles[i], aFiles[i].GetSize(), FStreamPriority::NORMAL, aReceivers[i].MakeCallback(), FStreamDispatch::MAIN_THREAD);
 	}
 
-	for (int i = 0; i < NumFiles; i++)
+	for (int i = 0; i < NUM_FILES; i++)
 		Streamer.Wait(aHandles[i]);
 	Streamer.DispatchCallbacks();
-	for (int i = 0; i < NumFiles; i++)
+	for (int i = 0; i < NUM_FILES; i++)
 		Streamer.Release(aHandles[i]);
 
-	for (int i = 0; i < NumFiles; i++)
+	for (int i = 0; i < NUM_FILES; i++)
 	{
 		if (aReceivers[i].m_Status != FStreamStatus::COMPLETED)
 			return __LINE__;
@@ -408,7 +408,7 @@ static int FUnitTest_FStreamer_PartialRead()
 
 	FThreadPool Pool("StreamerTestPool", 2);
 	FStreamingBuffer StreamPool;
-	StreamPool.Create(TestPoolSize);
+	StreamPool.Create(TEST_POOL_SIZE);
 
 	FStreamer Streamer;
 	Streamer.Create(Pool, StreamPool);
@@ -449,7 +449,7 @@ static int FUnitTest_FStreamer_PartialRead()
 static int FUnitTest_FStreamer_PoolWaiting()
 {
 	// Two files — each just over half the pool so only one fits at a time
-	const size_t HalfPool = TestPoolSize / 2 + 1;
+	const size_t HalfPool = TEST_POOL_SIZE / 2 + 1;
 	FArray<uint8> BigData;
 	BigData.SetNum(int(HalfPool));
 	FMemory::Fill(BigData.GetPtr(), HalfPool, 0xAB);
@@ -459,7 +459,7 @@ static int FUnitTest_FStreamer_PoolWaiting()
 
 	FThreadPool Pool("StreamerTestPool", 1);
 	FStreamingBuffer StreamPool;
-	StreamPool.Create(TestPoolSize);
+	StreamPool.Create(TEST_POOL_SIZE);
 
 	FStreamer Streamer;
 	Streamer.Create(Pool, StreamPool);
@@ -509,7 +509,7 @@ static int FUnitTest_FStreamer_PoolWaiting()
 static int FUnitTest_FStreamer_PoolTooLarge()
 {
 	// Create a file that is larger than the pool
-	const size_t FileSize = TestPoolSize + 1;
+	const size_t FileSize = TEST_POOL_SIZE + 1;
 	FArray<uint8> Data;
 	Data.SetNum(int(FileSize));
 	FMemory::Fill(Data.GetPtr(), FileSize, 0xCD);
@@ -518,7 +518,7 @@ static int FUnitTest_FStreamer_PoolTooLarge()
 
 	FThreadPool Pool("StreamerTestPool", 1);
 	FStreamingBuffer StreamPool;
-	StreamPool.Create(TestPoolSize);
+	StreamPool.Create(TEST_POOL_SIZE);
 
 	FStreamer Streamer;
 	Streamer.Create(Pool, StreamPool);
@@ -587,7 +587,7 @@ static int FUnitTest_FStreamer_WorkerDispatch()
 
 	FThreadPool Pool("StreamerTestPool", 2);
 	FStreamingBuffer StreamPool;
-	StreamPool.Create(TestPoolSize);
+	StreamPool.Create(TEST_POOL_SIZE);
 
 	FStreamer Streamer;
 	Streamer.Create(Pool, StreamPool);
@@ -637,7 +637,7 @@ static int FUnitTest_FStreamer_WorkerDispatch()
 static int FUnitTest_FStreamer_RequestCount()
 {
 	// Fill the pool so requests queue up and are countable before completion
-	const size_t HalfPool = TestPoolSize / 2 + 1;
+	const size_t HalfPool = TEST_POOL_SIZE / 2 + 1;
 	FArray<uint8> BigData;
 	BigData.SetNum(int(HalfPool));
 
@@ -646,7 +646,7 @@ static int FUnitTest_FStreamer_RequestCount()
 
 	FThreadPool Pool("StreamerTestPool", 1);
 	FStreamingBuffer StreamPool;
-	StreamPool.Create(TestPoolSize);
+	StreamPool.Create(TEST_POOL_SIZE);
 
 	FStreamer Streamer;
 	Streamer.Create(Pool, StreamPool);

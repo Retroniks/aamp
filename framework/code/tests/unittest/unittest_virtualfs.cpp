@@ -690,7 +690,7 @@ static int FUnitTest_VFS_MemoryMount()
 	LWalkSequenceCollector Sequence;
 	if (!FVirtualFileSystem::Walk(FPath::ConstructDirectory("ram:/"), "*.txt", true, Sequence))
 		return __LINE__;
-	static const char* ppExpectedEvents[] =
+	static constexpr const char* EXPECTED_EVENTS[] =
 	{
 		"file empty.txt",
 		"file root.txt",
@@ -701,28 +701,28 @@ static int FUnitTest_VFS_MemoryMount()
 		"leave folder/nested/",
 		"leave folder/"
 	};
-	if (Sequence.m_Events.GetNum() != F_ARRAY_LENGTH(ppExpectedEvents))
+	if (Sequence.m_Events.GetNum() != F_ARRAY_LENGTH(EXPECTED_EVENTS))
 		return __LINE__;
 	for (int iEvent = 0; iEvent < Sequence.m_Events.GetNum(); iEvent++)
 	{
-		if (Sequence.m_Events[iEvent] != ppExpectedEvents[iEvent])
+		if (Sequence.m_Events[iEvent] != EXPECTED_EVENTS[iEvent])
 			return __LINE__;
 	}
 
 	LWalkSequenceCollector FolderSequence;
 	if (!FVirtualFileSystem::Walk(FPath::ConstructDirectory("ram:/folder/"), "*.txt", false, FolderSequence))
 		return __LINE__;
-	static const char* ppExpectedFolderEvents[] =
+	static constexpr const char* EXPECTED_FOLDER_EVENTS[] =
 	{
 		"file file.txt",
 		"enter nested/",
 		"leave nested/"
 	};
-	if (FolderSequence.m_Events.GetNum() != F_ARRAY_LENGTH(ppExpectedFolderEvents))
+	if (FolderSequence.m_Events.GetNum() != F_ARRAY_LENGTH(EXPECTED_FOLDER_EVENTS))
 		return __LINE__;
 	for (int iEvent = 0; iEvent < FolderSequence.m_Events.GetNum(); iEvent++)
 	{
-		if (FolderSequence.m_Events[iEvent] != ppExpectedFolderEvents[iEvent])
+		if (FolderSequence.m_Events[iEvent] != EXPECTED_FOLDER_EVENTS[iEvent])
 			return __LINE__;
 	}
 
@@ -889,7 +889,7 @@ F_UNITTEST_REGISTER("FVirtualFileSystem", "AbsolutePassthrough", FUnitTest_VFS_A
 // ----------------------------------------------------------------
 // In-memory backend data for the custom-mount test
 // ----------------------------------------------------------------
-static const char s_TestMountData[] = "in-memory-container";
+static constexpr char TEST_MOUNT_DATA[] = "in-memory-container";
 
 // ----------------------------------------------------------------
 // Class:		LTestMount
@@ -901,7 +901,7 @@ public:
 	virtual FUniquePtr<FReader> OpenRead(const FPath& RelativePath) override final
 	{
 		if (RelativePath.GetPosixString() == "mem.txt")
-			return FUniquePtr<FReader>(new FMemoryReader(s_TestMountData, fint(sizeof(s_TestMountData) - 1), "mem.txt"));
+			return FUniquePtr<FReader>(new FMemoryReader(TEST_MOUNT_DATA, fint(sizeof(TEST_MOUNT_DATA) - 1), "mem.txt"));
 
 		return nullptr;
 	}
@@ -930,7 +930,7 @@ public:
 			return false;
 
 		rInfo.m_Type = FFileInfo::FILE;
-		rInfo.m_Size = fint(sizeof(s_TestMountData) - 1);
+		rInfo.m_Size = fint(sizeof(TEST_MOUNT_DATA) - 1);
 		rInfo.m_ModifiedTime = 42;
 		rInfo.m_ChangeId = 0x1234;
 
@@ -949,7 +949,7 @@ static int FUnitTest_VFS_CustomMount()
 {
 	FVirtualFileSystem::UnmountAll();
 
-	const FString Expected(s_TestMountData, int(sizeof(s_TestMountData) - 1));
+	const FString Expected(TEST_MOUNT_DATA, int(sizeof(TEST_MOUNT_DATA) - 1));
 
 	if (!FVirtualFileSystem::Mount("data", FUniquePtr<FMount>(new LTestMount)))
 		return __LINE__;
@@ -1055,7 +1055,7 @@ static int FUnitTest_VFS_FileInfoOverlay()
 	FFileInfo ContainerInfo;
 	if (!FVirtualFileSystem::GetFileInfo("data:/mem.txt", ContainerInfo))
 		return __LINE__;
-	if (!ContainerInfo.IsFile() || ContainerInfo.m_Size != fint(sizeof(s_TestMountData) - 1))
+	if (!ContainerInfo.IsFile() || ContainerInfo.m_Size != fint(sizeof(TEST_MOUNT_DATA) - 1))
 		return __LINE__;
 	if (ContainerInfo.m_ModifiedTime != 42 || ContainerInfo.m_ChangeId != 0x1234)
 		return __LINE__;

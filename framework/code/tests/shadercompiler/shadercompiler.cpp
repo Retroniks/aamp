@@ -52,7 +52,7 @@ static bool ParseFormats(const FString& Value, FArray<FGpuShaderFormat>& rFormat
 		const char* m_pName;
 		FGpuShaderFormat m_Format;
 	};
-	static const LFormatName aFormatNames[] =
+	static constexpr LFormatName FORMAT_NAMES[] =
 	{
 		{ "opengl", FGpuShaderFormat::OPENGL },
 		{ "spirv", FGpuShaderFormat::SPIR_V },
@@ -64,7 +64,7 @@ static bool ParseFormats(const FString& Value, FArray<FGpuShaderFormat>& rFormat
 	for (const FString& Name : Names)
 	{
 		bool bFound = false;
-		for (const LFormatName& FormatName : aFormatNames)
+		for (const LFormatName& FormatName : FORMAT_NAMES)
 		{
 			if (Name.CompareCaseInsensitive(FString(FormatName.m_pName)) != 0)
 				continue;

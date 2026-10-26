@@ -27,7 +27,7 @@ struct LCharClass
 	bool m_bLower;
 };
 
-static const LCharClass g_aCharClasses[] =
+static constexpr LCharClass CHAR_CLASSES[] =
 {
 	//	Char			Print	Graph	Space	Alpha	Numeric	Upper	Lower
 	{	'A',			true,	true,	false,	true,	false,	true,	false	},
@@ -96,7 +96,7 @@ static int FUnitTest_StringTools_Chars()
 {
 	// Test classification
 	{
-		for (const LCharClass& Class : g_aCharClasses)
+		for (const LCharClass& Class : CHAR_CLASSES)
 		{
 			if (FStringTools::IsPrint(Class.m_Char) != Class.m_bPrint)
 				return __LINE__;

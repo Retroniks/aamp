@@ -11,7 +11,7 @@
 
 #include <sdk/glew/glew.h>
 
-const int MAX_PRECACHE = 8;
+static constexpr int MAX_PRECACHE = 8;
 
 class ABitmapPrecacheJob : public FJob
 {

@@ -29,7 +29,7 @@ enum
 static constexpr FCommandLineSwitchDef TELNET_SWITCH_PORT = { 'p', "port", "Port number (default: 23)", FCommandLineSwitchDef::REQUIRE_VALUE };
 static constexpr FCommandLineSwitchDef TELNET_SWITCH_HELP = { 'h', "help", "Show this help message", 0 };
 
-static const FCommandLineCommandDef g_CommandDefs[] =
+static constexpr FCommandLineCommandDef COMMAND_DEFS[] =
 {
 	{ "connect",	"Connect to a remote host" },
 	{ "listen",		"Listen for incoming connections" },
@@ -81,7 +81,7 @@ int FTelnetApplication::Initialize(int nArgs, const char** ppArgs)
 	CmdLine.RegisterSwitch(TELNET_SWITCH_PORT);
 	CmdLine.RegisterSwitch(TELNET_SWITCH_HELP);
 
-	if (!CmdLine.Parse(nArgs, ppArgs, g_CommandDefs))
+	if (!CmdLine.Parse(nArgs, ppArgs, COMMAND_DEFS))
 		return 1;
 
 	if (CmdLine.HasSwitch(TELNET_SWITCH_HELP) || CmdLine.GetNumCommands() == 0)

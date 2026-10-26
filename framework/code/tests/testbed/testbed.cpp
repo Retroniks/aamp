@@ -60,7 +60,7 @@ struct LCubeVertex
 	vec2 TexCoord;
 };
 
-static const LCubeVertex g_aCubeVertices[24] =
+static constexpr LCubeVertex CUBE_VERTICES[24] =
 {
 	// Front face (+Z)
 	{ vec3(-0.5f, -0.5f,  0.5f), vec3( 0,  0,  1), vec2(0, 0) },
@@ -94,7 +94,7 @@ static const LCubeVertex g_aCubeVertices[24] =
 	{ vec3(-0.5f, -0.5f,  0.5f), vec3( 0, -1,  0), vec2(0, 1) },
 };
 
-static const uint16 g_aCubeIndices[36] =
+static constexpr uint16 CUBE_INDICES[36] =
 {
 	 0,  1,  2,  0,  2,  3,
 	 4,  5,  6,  4,  6,  7,
@@ -904,8 +904,8 @@ public:
 		pConstants->m_ModelTransform = ModelTransform;
 		pConstants->m_LightDir = vec4(LightDir, 0.0f);
 
-		FGpuBuffer* pVB = pRC->AllocBuffer(F_GPU_BUFFER_USAGE_VERTEX, sizeof(g_aCubeVertices), g_aCubeVertices);
-		FGpuBuffer* pIB = pRC->AllocBuffer(F_GPU_BUFFER_USAGE_INDEX, sizeof(g_aCubeIndices), g_aCubeIndices);
+		FGpuBuffer* pVB = pRC->AllocBuffer(F_GPU_BUFFER_USAGE_VERTEX, sizeof(CUBE_VERTICES), CUBE_VERTICES);
+		FGpuBuffer* pIB = pRC->AllocBuffer(F_GPU_BUFFER_USAGE_INDEX, sizeof(CUBE_INDICES), CUBE_INDICES);
 
 		FGpuGeometry* pGeometry = pRC->AllocGeometry();
 		pGeometry->Create(F_GPU_PRIMITIVE_TRIANGLE_LIST, pVB, pIB, false, sizeof(LCubeVertex), 0, 36);
@@ -1091,8 +1091,8 @@ public:
 		pConstants->m_ModelTransform = mat4::ConstructTranslation(vec3(0.0f, -2.5f, -20.0f));
 		pConstants->m_LightDir = vec4(0.0f);
 
-		FGpuBuffer* pVB = pRC->AllocBuffer(F_GPU_BUFFER_USAGE_VERTEX, sizeof(g_aCubeVertices), g_aCubeVertices);
-		FGpuBuffer* pIB = pRC->AllocBuffer(F_GPU_BUFFER_USAGE_INDEX, sizeof(g_aCubeIndices), g_aCubeIndices);
+		FGpuBuffer* pVB = pRC->AllocBuffer(F_GPU_BUFFER_USAGE_VERTEX, sizeof(CUBE_VERTICES), CUBE_VERTICES);
+		FGpuBuffer* pIB = pRC->AllocBuffer(F_GPU_BUFFER_USAGE_INDEX, sizeof(CUBE_INDICES), CUBE_INDICES);
 
 		FGpuGeometry* pGeometry = pRC->AllocGeometry();
 		pGeometry->Create(F_GPU_PRIMITIVE_TRIANGLE_LIST, pVB, pIB, false, sizeof(LCubeVertex), 0, 36);
@@ -1305,8 +1305,8 @@ public:
 		constexpr float32 FramesPerSecond = 16.0f;
 		pConstants->m_TexParams = vec4(float32(int(m_Time * FramesPerSecond) % NumBrickFrames), 0.0f, 0.0f, 0.0f);
 
-		FGpuBuffer* pVB = pRC->AllocBuffer(F_GPU_BUFFER_USAGE_VERTEX, sizeof(g_aCubeVertices), g_aCubeVertices);
-		FGpuBuffer* pIB = pRC->AllocBuffer(F_GPU_BUFFER_USAGE_INDEX, sizeof(g_aCubeIndices), g_aCubeIndices);
+		FGpuBuffer* pVB = pRC->AllocBuffer(F_GPU_BUFFER_USAGE_VERTEX, sizeof(CUBE_VERTICES), CUBE_VERTICES);
+		FGpuBuffer* pIB = pRC->AllocBuffer(F_GPU_BUFFER_USAGE_INDEX, sizeof(CUBE_INDICES), CUBE_INDICES);
 
 		FGpuGeometry* pGeometry = pRC->AllocGeometry();
 		pGeometry->Create(F_GPU_PRIMITIVE_TRIANGLE_LIST, pVB, pIB, false, sizeof(LCubeVertex), 0, 36);
