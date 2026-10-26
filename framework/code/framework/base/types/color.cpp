@@ -47,7 +47,7 @@ FColor128Linear FColor128Impl<FColorSpace::LINEAR>::GetSaturated() const
 // ----------------------------------------------------------------
 FColor128Linear FColorTransfer::ToLinear(const FColor32& Color)
 {
-	static constexpr float32 aSRGB8ToLinear[256] =
+	static constexpr float32 SRGB8_TO_LINEAR[256] =
 	{
 		0.00000000000f, 0.00030352700f, 0.00060705400f, 0.00091058100f, 0.00121410800f, 0.00151763500f, 0.00182116200f, 0.00212468882f,
 		0.00242821600f, 0.00273174280f, 0.00303527000f, 0.00334653584f, 0.00367650739f, 0.00402471700f, 0.00439144200f, 0.00477695325f,
@@ -83,5 +83,5 @@ FColor128Linear FColorTransfer::ToLinear(const FColor32& Color)
 		0.93868570000f, 0.94730650000f, 0.95597330000f, 0.96468630000f, 0.97344530000f, 0.98225060000f, 0.99110210000f, 1.00000000000f
 	};
 
-	return FColor128Linear(aSRGB8ToLinear[Color.GetRedI8()], aSRGB8ToLinear[Color.GetGreenI8()], aSRGB8ToLinear[Color.GetBlueI8()], Color.GetAlphaF32());
+	return FColor128Linear(SRGB8_TO_LINEAR[Color.GetRedI8()], SRGB8_TO_LINEAR[Color.GetGreenI8()], SRGB8_TO_LINEAR[Color.GetBlueI8()], Color.GetAlphaF32());
 }

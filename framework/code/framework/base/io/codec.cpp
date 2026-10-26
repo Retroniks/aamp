@@ -14,7 +14,7 @@
 //
 F_CLASS_REGISTER(FCodec_RLE);
 
-const uint8 RLE_LEAD = 3;
+static constexpr uint8 RLE_LEAD = 3;
 
 // ----------------------------------------------------------------
 // Function:	EncodeWriteRun

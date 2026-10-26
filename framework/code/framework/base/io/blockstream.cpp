@@ -7,8 +7,8 @@
 #include <framework/base/memory/memory.h>
 #include "blockstream.h"
 
-const int STREAM_BUFFER_SIZE_READ	= F_KIBIBYTES(64);
-const int STREAM_BUFFER_SIZE_WRITE	= F_KIBIBYTES(64);
+static constexpr int STREAM_BUFFER_SIZE_READ	= F_KIBIBYTES(64);
+static constexpr int STREAM_BUFFER_SIZE_WRITE	= F_KIBIBYTES(64);
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // FBlockReader

@@ -9,8 +9,8 @@
 #include <framework/base/container/string.h>
 #include "property.h"
 
-// Names of all types in EValueType. Must match!
-static const char* g_pTypeNames[FProperty::T_MAX_TYPES] = {
+// Enum to string mapping for FProperty::LType
+static constexpr const char* PROPERTY_TYPE_NAMES[] = {
 	"unassigned",
 	"bool",
 	"int",
@@ -22,6 +22,7 @@ static const char* g_pTypeNames[FProperty::T_MAX_TYPES] = {
 	"mat4",
 	"string"
 };
+F_ASSERT_STATIC_MSG(F_ARRAY_LENGTH(PROPERTY_TYPE_NAMES) == FProperty::T_MAX_TYPES, "PROPERTY_TYPE_NAMES must match FProperty::LType");
 
 // ----------------------------------------------------------------
 // Function:	FProperty
@@ -648,7 +649,7 @@ bool FProperty::GetValueAsString(FString& rValue) const
 // ----------------------------------------------------------------
 const char* FProperty::GetTypeAsString() const
 {
-	return g_pTypeNames[m_Type];
+	return PROPERTY_TYPE_NAMES[m_Type];
 }
 
 // ----------------------------------------------------------------
@@ -658,8 +659,10 @@ const char* FProperty::GetTypeAsString() const
 FProperty::LType FProperty::GetTypeFromString(const FString& TypeName)
 {
 	for (int i = 0; i < T_MAX_TYPES; i++)
-		if (TypeName == g_pTypeNames[i])
+	{
+		if (TypeName == PROPERTY_TYPE_NAMES[i])
 			return (LType)i;
+	}
 
 	return T_UNASSIGNED;
 }

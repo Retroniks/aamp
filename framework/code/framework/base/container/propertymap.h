@@ -256,13 +256,13 @@ public:
 	// This assumes that all array values are of the same type
 	template <typename TValue> bool GetArrayValues(LKeyCRef Key, FArray<TValue>& rArrayValues) const;
 	// Translate a string of format "+flag0+flag1-flag2" into an integral value using the supplied table for mapping a flag name to a bit value
-	template <typename TValue> bool ParseFlags(LKeyCRef Key, const char** ppTbl, TValue& rValue, int BaseBit = 0) const;
+	template <typename TValue> bool ParseFlags(LKeyCRef Key, const char* const* ppTbl, TValue& rValue, int BaseBit = 0) const;
 	// Translate a string of format "+flag0+flag1-flag2" into an integral value using the supplied table for mapping a flag name to a bit value
-	template <typename TEnum> bool ParseFlags(LKeyCRef Key, const char** ppTbl, FFlagField<TEnum>& rFlagField, int BaseBit = 0) const;
+	template <typename TEnum> bool ParseFlags(LKeyCRef Key, const char* const* ppTbl, FFlagField<TEnum>& rFlagField, int BaseBit = 0) const;
 	//// Translate a string of format "+flag0+flag1-flag2" into an integral value using the supplied table for mapping a flag name to a bit value
-	//template <typename TValue> TValue ParseFlags(LKeyCRef Key, const char** ppTbl, TValue DefaultFlags, int BaseBit = 0) const;
+	//template <typename TValue> TValue ParseFlags(LKeyCRef Key, const char* const* ppTbl, TValue DefaultFlags, int BaseBit = 0) const;
 	// Translate a named enum to an integral value representing that enum starting at Base and increasing
-	template <typename TEnum> TEnum ParseEnum(LKeyCRef Key, const char** ppTbl, TEnum Default, int Base = 0) const;
+	template <typename TEnum> TEnum ParseEnum(LKeyCRef Key, const char* const* ppTbl, TEnum Default, int Base = 0) const;
 
 	// Copies the content of another property tree
 	void operator = (const FPropertyMap<TKey>&);
@@ -807,7 +807,7 @@ bool FPropertyMap<TKey>::GetArrayValues(LKeyCRef Key, FArray<TValue>& rArrayValu
 // ----------------------------------------------------------------
 template <typename TKey>
 template <typename TValue>
-bool FPropertyMap<TKey>::ParseFlags(LKeyCRef Key, const char** ppTbl, TValue& rValue, int BaseBit) const
+bool FPropertyMap<TKey>::ParseFlags(LKeyCRef Key, const char* const* ppTbl, TValue& rValue, int BaseBit) const
 {
 	FString Str;
 	FString FlagStr;
@@ -824,7 +824,7 @@ bool FPropertyMap<TKey>::ParseFlags(LKeyCRef Key, const char** ppTbl, TValue& rV
 // ----------------------------------------------------------------
 template <typename TKey>
 template <typename TEnum>
-bool FPropertyMap<TKey>::ParseFlags(LKeyCRef Key, const char** ppTbl, FFlagField<TEnum>& rFlagField, int BaseBit) const
+bool FPropertyMap<TKey>::ParseFlags(LKeyCRef Key, const char* const* ppTbl, FFlagField<TEnum>& rFlagField, int BaseBit) const
 {
 	uint64 Flags = rFlagField.GetValue();
 	bool bResult = ParseFlags(Key, ppTbl, Flags, BaseBit);
@@ -838,7 +838,7 @@ bool FPropertyMap<TKey>::ParseFlags(LKeyCRef Key, const char** ppTbl, FFlagField
 //// ----------------------------------------------------------------
 //template <typename TKey>
 //template <typename TValue>
-//TValue FPropertyMap<TKey>::ParseFlags(LKeyCRef Key, const char** ppTbl, TValue DefaultFlags, int BaseBit) const
+//TValue FPropertyMap<TKey>::ParseFlags(LKeyCRef Key, const char* const* ppTbl, TValue DefaultFlags, int BaseBit) const
 //{
 //	TValue Value = DefaultFlags;
 //	ParseFlags(Key, Value, ppTbl, BaseBit);
@@ -851,7 +851,7 @@ bool FPropertyMap<TKey>::ParseFlags(LKeyCRef Key, const char** ppTbl, FFlagField
 // ----------------------------------------------------------------
 template <typename TKey>
 template <typename TEnum>
-TEnum FPropertyMap<TKey>::ParseEnum(LKeyCRef Key, const char** ppTbl, TEnum Default, int Base) const
+TEnum FPropertyMap<TKey>::ParseEnum(LKeyCRef Key, const char* const* ppTbl, TEnum Default, int Base) const
 {
 	FString Str;
 
