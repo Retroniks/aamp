@@ -238,6 +238,5 @@ private:
 	FArray<FModuleVirtualChannel*> m_VirtualChannels;	// Mixed channels, owned by the channels or the sequencer
 	FDuration m_SectionTimeLimit;						// Section time limit, zero for none
 	LPlayedLoopStates m_PlayedLoopStates;				// Finds a pattern loop that repeats forever
-	int m_CachedNoteIndex = 0;							// Used by FModulePattern::GetNote
 	bool m_bEndOfSong = false;							// True if end of song has been reached
 };

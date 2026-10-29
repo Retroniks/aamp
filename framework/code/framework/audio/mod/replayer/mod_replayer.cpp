@@ -455,7 +455,7 @@ bool FModuleReplayer::ProcessRow()
 
 		for (FModuleChannel* pChannel : m_Channels)
 		{
-			const FModuleNote& Note = Pattern.GetNote(NodeIndex++, m_CachedNoteIndex);
+			const FModuleNote& Note = Pattern.GetNote(NodeIndex++);
 			pChannel->ProcessRow(&m_State, Note);
 		}
 	}

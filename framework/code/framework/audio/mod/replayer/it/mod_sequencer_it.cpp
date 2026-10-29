@@ -441,13 +441,12 @@ void FModuleSequencer_IT::SkipToRow()
 	m_DecodeExpectedRow = m_ProcessRow;
 
 	const int nChannels = m_Hosts.GetNum();
-	int CachedNoteIndex = 0;
 
 	for (int Row = 0; Row < m_ProcessRow; Row++)
 	{
 		for (int i = 0; i < nChannels; i++)
 		{
-			const FModuleNote& Note = Pattern.GetNote(Row * nChannels + i, CachedNoteIndex);
+			const FModuleNote& Note = Pattern.GetNote(Row * nChannels + i);
 			if (Note.HasMask(FModuleNote::MASK_PRESENT))
 				m_Hosts[i]->SkipNote(Note);
 		}

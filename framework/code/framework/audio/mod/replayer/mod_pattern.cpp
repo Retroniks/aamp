@@ -42,30 +42,13 @@ void FModulePattern::ConstructEmpty(int nRows)
 // Function:	GetNote
 // Description:	N/A
 // ----------------------------------------------------------------
-const FModuleNote& FModulePattern::GetNote(int Index, int& rCachedIndex) const
+const FModuleNote& FModulePattern::GetNote(int Index) const
 {
-	static FModuleNote EmptyNote;
+	static constinit FModuleNote EmptyNote;
 
-	// If the caches index is wrong, begin search from 0
-	if (rCachedIndex < 0 || rCachedIndex >= m_Notes.GetNum() || m_Notes[rCachedIndex].m_Index > Index)
-		rCachedIndex = 0;
-
-	// Search for this note
-	for (int i = rCachedIndex; i < m_Notes.GetNum(); i++)
-	{
-		if (m_Notes[i].m_Index == Index)
-		{
-			// Found note
-			rCachedIndex = i;
-			return m_Notes[i];
-		}
-		else if (m_Notes[i].m_Index > Index)
-		{
-			// Empty note found
-			rCachedIndex = i;
-			return EmptyNote;
-		}
-	}
+	const FValidatedIndex iNote = m_Notes.LowerBound([Index](const FModuleNote& Note) { return Note.m_Index < Index; });
+	if (iNote.IsValid() && m_Notes[*iNote].m_Index == Index)
+		return m_Notes[*iNote];
 
 	return EmptyNote;
 }

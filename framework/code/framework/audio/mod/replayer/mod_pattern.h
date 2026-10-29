@@ -55,8 +55,8 @@ public:
 	void ConstructEmpty(int nRows);
 	// Returns the number of rows
 	int GetNumRows() const { return m_nRows; }
-	// Returns the note by index
-	const FModuleNote& GetNote(int Index, int& rCachedIndex) const;
+	// Returns the note by index, which is the empty note for an index without one
+	const FModuleNote& GetNote(int Index) const;
 	// Returns all non-empty notes
 	const FArray<FModuleNote>& GetNotes() const { return m_Notes; }
 
