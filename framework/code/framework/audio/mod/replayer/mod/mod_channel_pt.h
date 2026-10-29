@@ -19,7 +19,7 @@ class FModuleChannel_PT : public FModuleChannel
 public:
 	static constexpr int PORTA_PERIOD_MIN	= 113;		// B-3
 	static constexpr int PORTA_PERIOD_MAX	= 856;		// C-1
-	static constexpr int NOTE_PT_MAX		= 47;		// B-3 in FModuleUtil::ms_aaMODPeriodTable
+	static constexpr int NOTE_PT_MAX		= 47;		// B-3 in the MOD period table
 
 	// Song format flags
 	enum
@@ -442,7 +442,7 @@ public:
 	int ComputeFinalPeriod() const
 	{
 		// Paula plays periods below 113 at 113, which cuts off vibrato and arpeggio above B-3 and a B-3 with positive finetune. A note above B-3 from another tracker plays on
-		if (HasSongFlag(FLAG_PAULA_LIMITS) && GetPeriod() >= FModuleUtil::ms_aaMODPeriodTable[GetFineTune()][NOTE_PT_MAX])
+		if (HasSongFlag(FLAG_PAULA_LIMITS) && GetPeriod() >= FModuleUtil::MOD_PERIOD_TABLE[GetFineTune()][NOTE_PT_MAX])
 			return FMax(GetPeriod() + GetPeriodAdd(), PORTA_PERIOD_MIN);
 
 		return FMax(1, GetPeriod() + GetPeriodAdd());
@@ -454,7 +454,7 @@ public:
 	// ----------------------------------------------------------------
 	int ComputeNotePeriod(int Note, int FineTune) const
 	{
-		return FModuleUtil::ms_aaMODPeriodTable[FineTune][Note];
+		return FModuleUtil::MOD_PERIOD_TABLE[FineTune][Note];
 	}
 
 	// ----------------------------------------------------------------
@@ -464,8 +464,8 @@ public:
 	int ComputeArpeggioPeriod(int nNotes) const
 	{
 		// PT finds the first note at or below the period in the period table and steps up from it
-		const int16* aPeriods = FModuleUtil::ms_aaMODPeriodTable[GetFineTune()];
-		const int nPeriods = F_ARRAY_LENGTH(FModuleUtil::ms_aaMODPeriodTable[0]);
+		const int16* aPeriods = FModuleUtil::MOD_PERIOD_TABLE[GetFineTune()];
+		const int nPeriods = FModuleUtil::MOD_PERIOD_NOTES;
 
 		int iNote = 0;
 		while (iNote < nPeriods - 1 && GetPeriod() < aPeriods[iNote])
@@ -694,7 +694,7 @@ public:
 		switch (m_VibratoControl & 3)
 		{
 			case 0: // Sine
-				Vibrato = FModuleUtil::ms_aVibratoSineTable[m_VibratoPosition & 31];
+				Vibrato = FModuleUtil::MOD_VIBRATO_SINE_TABLE[m_VibratoPosition & 31];
 				break;
 
 			case 1: // Ramp down
@@ -739,7 +739,7 @@ public:
 		switch (m_TremoloControl & 3)
 		{
 			case 0: // Sine
-				Tremolo = FModuleUtil::ms_aVibratoSineTable[m_TremoloPosition & 31];
+				Tremolo = FModuleUtil::MOD_VIBRATO_SINE_TABLE[m_TremoloPosition & 31];
 				break;
 
 			case 1: // Ramp down

@@ -45,7 +45,7 @@ struct MOD_Sample
 	uint16 m_LoopLength;
 };
 
-static const char* g_aTrackerNames[] = {
+static constexpr const char* TRACKER_NAMES[] = {
 	"Ultimate SoundTracker",
 	"SoundTracker",
 	"NoiseTracker",
@@ -61,7 +61,19 @@ static const char* g_aTrackerNames[] = {
 	"TakeTracker"
 };
 
-F_ASSERT_STATIC(F_ARRAY_LENGTH(g_aTrackerNames) == int(MOD_Tracker::COUNT));
+F_ASSERT_STATIC(F_ARRAY_LENGTH(TRACKER_NAMES) == int(MOD_Tracker::COUNT));
+
+// Note -> Period used by MOD loaded as XM. 8 octaves of finetune 0 periods that FT2 converts a period to a note by
+static constexpr int16 FT2_PERIOD_TABLE[96] = {
+	6848, 6464, 6096, 5760, 5424, 5120, 4832, 4560, 4304, 4064, 3840, 3624,
+	3424, 3232, 3048, 2880, 2712, 2560, 2416, 2280, 2152, 2032, 1920, 1812,
+	1712, 1616, 1524, 1440, 1356, 1280, 1208, 1140, 1076, 1016,  960,  906,
+	 856,  808,  762,  720,  678,  640,  604,  570,  538,  508,  480,  453,
+	 428,  404,  381,  360,  339,  320,  302,  285,  269,  254,  240,  226,
+	 214,  202,  190,  180,  170,  160,  151,  143,  135,  127,  120,  113,
+	 107,  101,   95,   90,   85,   80,   75,   71,   67,   63,   60,   56,
+	  53,   50,   47,   45,   42,   40,   37,   35,   33,   31,   30,   28
+};
 
 // ----------------------------------------------------------------
 // Function:	MOD_Identify
@@ -410,8 +422,8 @@ static bool MOD_IsDxxVolumeSlide(FReader& rStream, int nPatterns)
 static bool MOD_HasNonPTPeriods(FReader& rStream, int nPatterns)
 {
 	// PT and NT only enter C-1 - B-3, which is 108 - 907 over all finetunes
-	const int MinPeriod = FModuleUtil::ms_aaMODPeriodTable[7][FModuleChannel_PT::NOTE_PT_MAX];
-	const int MaxPeriod = FModuleUtil::ms_aaMODPeriodTable[8][FModuleChannel_PT::NOTE_PT_MAX - 35];
+	const int MinPeriod = FModuleUtil::MOD_PERIOD_TABLE[7][FModuleChannel_PT::NOTE_PT_MAX];
+	const int MaxPeriod = FModuleUtil::MOD_PERIOD_TABLE[8][FModuleChannel_PT::NOTE_PT_MAX - 35];
 
 	if (!rStream.Seek(FSeekOrigin::BEGIN, 1084))
 		return false;
@@ -622,9 +634,9 @@ static FModuleNote MOD_ConvertNote(const uint8 aData[4], uint16 Index, int Playb
 			int8 NoteNumber = -1;
 
 			// Reverse-search in the lookup table
-			for (int8 k = 0; k < 60; k++)
+			for (int8 k = 0; k < FModuleUtil::MOD_PERIOD_NOTES; k++)
 			{
-				if (Period >= FModuleUtil::ms_aaMODPeriodTable[3][k] && Period < FModuleUtil::ms_aaMODPeriodTable[15 - 4][k])
+				if (Period >= FModuleUtil::MOD_PERIOD_TABLE[3][k] && Period < FModuleUtil::MOD_PERIOD_TABLE[15 - 4][k])
 				{
 					NoteNumber = k;
 					break;
@@ -647,7 +659,7 @@ static FModuleNote MOD_ConvertNote(const uint8 aData[4], uint16 Index, int Playb
 		{
 			for (int8 k = 0; k < 96; k++)
 			{
-				if (Period >= FModuleUtil::ms_aXMMODPeriodTable[k])
+				if (Period >= FT2_PERIOD_TABLE[k])
 				{
 					Note.m_NoteNumber = k;
 					break;
@@ -1127,7 +1139,7 @@ bool FModuleSongLoader::LoadMOD(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 		pModuleInfo->m_Name = FString(aSongName, SongNameLength);
 		pModuleInfo->m_Format = FStringFormat("MOD (%s)", nSamples == 15 ? "15 samples" : FString(aSignature, aSignature[3] == 0 ? 3 : 4).GetPtr());
 		pModuleInfo->m_Comment = "";
-		pModuleInfo->m_TrackerName = g_aTrackerNames[int(Tracker)];
+		pModuleInfo->m_TrackerName = TRACKER_NAMES[int(Tracker)];
 		pModuleInfo->m_Name.Replace('\0', ' ');
 		pModuleInfo->m_Name.Trim();
 	}
