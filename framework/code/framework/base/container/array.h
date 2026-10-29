@@ -109,7 +109,7 @@ public:
 	// Returns a pointer to the first value of the array
 	F_INLINE constexpr T* GetPtr() { return m_pData; }
 	// Returns the number of values in the array
-	constexpr int GetNum() const { return m_Num; }
+	F_INLINE constexpr int GetNum() const { return m_Num; }
 	// Returns the size in bytes
 	F_INLINE constexpr size_t GetByteSize() const { return size_t(m_Num) * sizeof(T); }
 	// Returns the number of values this array currently can hold
