@@ -356,6 +356,56 @@ static int FUnitTest_FArrayInplace()
 F_UNITTEST_REGISTER("FArrayInplace", nullptr, FUnitTest_FArrayInplace);
 
 // ----------------------------------------------------------------
+// Function:	FUnitTest_FArraySearch
+// Description:	Tests BinarySearch and LowerBound
+// ----------------------------------------------------------------
+static int FUnitTest_FArraySearch()
+{
+	FArray<int> Array;
+	uint iIndex = 99;
+
+	// Empty array
+	if (Array.LowerBound([](int Value) { return Value < 5; }).IsValid())
+		return __LINE__;
+	if (Array.BinarySearch(5, &iIndex) || iIndex != 0)
+		return __LINE__;
+
+	// Sorted with a duplicate
+	Array.PushBack(2);
+	Array.PushBack(4);
+	Array.PushBack(4);
+	Array.PushBack(8);
+	Array.PushBack(10);
+
+	// A bound before, on and between values, on the first of a duplicate and past the end
+	const int aBounds[] = { 1, 2, 3, 4, 5, 8, 10, 11 };
+	const int aExpected[] = { 0, 0, 1, 1, 3, 3, 4, -1 };
+	for (int i = 0; i < 8; i++)
+	{
+		const int Bound = aBounds[i];
+		if (Array.LowerBound([Bound](int Value) { return Value < Bound; }).GetValueOr(-1) != aExpected[i])
+			return __LINE__;
+	}
+
+	// Found values give their index and missing values the index they would be inserted at
+	if (!Array.BinarySearch(2, &iIndex) || iIndex != 0)
+		return __LINE__;
+	if (!Array.BinarySearch(4, &iIndex) || iIndex != 1)
+		return __LINE__;
+	if (!Array.BinarySearch(10, &iIndex) || iIndex != 4)
+		return __LINE__;
+	if (Array.BinarySearch(5, &iIndex) || iIndex != 3)
+		return __LINE__;
+	if (Array.BinarySearch(11, &iIndex) || iIndex != 5)
+		return __LINE__;
+	if (Array.BinarySearch(1, nullptr))
+		return __LINE__;
+
+	return 0;
+}
+F_UNITTEST_REGISTER("FArraySearch", nullptr, FUnitTest_FArraySearch);
+
+// ----------------------------------------------------------------
 // Function:	FUnitTest_FArrayView
 // Description:	N/A
 // ----------------------------------------------------------------

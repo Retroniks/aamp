@@ -91,8 +91,10 @@ public:
 	void Sort();
 	// Sort array
 	void Sort(bool (*pfnCompare)(const T&, const T&, void*), void* pContext = nullptr);
-	// Binary search requires that all values are sorted!
+	// Binary search (requires a sorted array)
 	bool BinarySearch(const T& Value, uint* piIndex) const;
+	// Returns the first index where LessThan is false. Returns empty optional if there is none (requires a sorted array)
+	template <typename TPredicate> FValidatedIndex LowerBound(TPredicate LessThan) const;
 
 	// Returns a reference to the first value
 	constexpr T& GetFirst();
@@ -622,25 +624,39 @@ void FArray<T, TMemAlignment>::Sort(bool (*pfnLessThan)(const T&, const T&, void
 template <typename T, uint TMemAlignment>
 bool FArray<T, TMemAlignment>::BinarySearch(const T& Value, uint* piIndex) const
 {
-	const uint Num = GetNum();
-	uint iHigh = Num;
-	uint iLow = 0;
-	uint iMid;
+	const int iLow = LowerBound([&Value](const T& Element) { return Element < Value; }).GetValueOr(GetNum());
+
+	if (piIndex)
+		*piIndex = iLow;
+
+	return iLow < GetNum() && m_pData[iLow] == Value;
+}
+
+// ----------------------------------------------------------------
+// Function:	LowerBound
+// Description:	N/A
+// ----------------------------------------------------------------
+template <typename T, uint TMemAlignment>
+template <typename TPredicate>
+FValidatedIndex FArray<T, TMemAlignment>::LowerBound(TPredicate LessThan) const
+{
+	int iHigh = GetNum();
+	int iLow = 0;
 
 	while (iLow < iHigh)
 	{
-		iMid = (iLow + iHigh) / 2;
+		const int iMid = (iLow + iHigh) / 2;
 
-		if (m_pData[iMid] < Value)
+		if (LessThan(m_pData[iMid]))
 			iLow = iMid + 1;
 		else
 			iHigh = iMid;
 	}
 
-	if (piIndex)
-		*piIndex = iLow;
+	if (iLow < GetNum())
+		return iLow;
 
-	return iLow < Num && m_pData[iLow] == Value;
+	return FValidatedIndex();
 }
 
 // ----------------------------------------------------------------
