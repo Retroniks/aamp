@@ -90,6 +90,9 @@ public:
 	// Slides the frequency up by Amiga periods, or down for a negative value, with IT2.14's integer division
 	void PitchSlideUpAmiga(int SlideValue);
 
+	// Returns the value of the IT2 sine (0), ramp down (1) or square (2) waveform at a position
+	static int8 GetFineWaveform(int Waveform, uint8 Position);
+
 private:
 	// Applies the auto vibrato of the sample
 	void UpdateAutoVibrato();

@@ -5,10 +5,26 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/math/math.h>
-#include <framework/audio/mod/replayer/mod_util.h>
 #include "mod_channel_it.h"
 #include "mod_virtualchannel_it.h"
 #include "mod_sequencer_it.h"
+
+// Note -> 16.16 frequency multiplier from the IT2 pitch table
+// Formula: round(2^((i - 60) / 12) * 65536)
+static constexpr uint32 IT_PITCH_TABLE[120] = {
+	   2048,    2170,    2299,    2435,    2580,    2734,    2896,    3069,    3251,    3444,    3649,    3866,
+	   4096,    4340,    4598,    4871,    5161,    5468,    5793,    6137,    6502,    6889,    7298,    7732,
+	   8192,    8679,    9195,    9742,   10321,   10935,   11585,   12274,   13004,   13777,   14596,   15464,
+	  16384,   17358,   18390,   19484,   20643,   21870,   23170,   24548,   26008,   27554,   29193,   30929,
+	  32768,   34716,   36781,   38968,   41285,   43740,   46341,   49097,   52016,   55109,   58386,   61858,
+	  65536,   69433,   73562,   77936,   82570,   87480,   92682,   98193,  104032,  110218,  116772,  123715,
+	 131072,  138866,  147123,  155872,  165140,  174960,  185364,  196386,  208064,  220436,  233544,  247431,
+	 262144,  277732,  294247,  311744,  330281,  349920,  370728,  392772,  416128,  440872,  467088,  494862,
+	 524288,  555464,  588493,  623487,  660561,  699841,  741455,  785544,  832255,  881744,  934175,  989724,
+	1048576, 1110928, 1176987, 1246974, 1321123, 1399681, 1482910, 1571089, 1664511, 1763488, 1868350, 1979448
+};
+
+static constexpr uint8 SLIDE_TABLE[9] = { 1, 4, 8, 16, 32, 64, 96, 128, 255 };
 
 // ----------------------------------------------------------------
 // Function:	FModuleChannel_IT
@@ -386,7 +402,7 @@ void FModuleChannel_IT::InitNoCommand()
 
 	pSlave->m_SamplingPosition = 0;
 	pSlave->m_Frac32 = 0;
-	pSlave->m_Frequency = pSlave->m_FrequencySet = uint32(uint64(uint32(Sample.m_FineTune)) * FModuleUtil::ms_aITPitchTable[m_TranslatedNote] >> 16);
+	pSlave->m_Frequency = pSlave->m_FrequencySet = uint32(uint64(uint32(Sample.m_FineTune)) * IT_PITCH_TABLE[m_TranslatedNote] >> 16);
 
 	Flags |= FLAG_CHANNEL_ON;
 	Flags &= ~FLAG_PITCH_SLIDE_ONGOING;
@@ -1041,16 +1057,14 @@ void FModuleChannel_IT::InitVolumeEffect()
 	// The volume slides share their memory and the pitch slides share the memory of Exx, Fxx and Gxx
 	if (Value > 0)
 	{
-		static constexpr uint8 s_aSlideTable[9] = { 1, 4, 8, 16, 32, 64, 96, 128, 255 };
-
 		if (Cmd <= VOLCMD_VOLUME_SLIDE_DOWN)
 			m_VolumeCmdValue = Value;
 		else if (Cmd <= VOLCMD_PORTA_UP)
 			m_EffectMem_EFG = uint8(Value << 2);
 		else if (Cmd == VOLCMD_TONE_PORTA && HasSongFlag(SONG_FLAG_COMPATIBLE_GXX))
-			m_EffectMem_G_Compat = s_aSlideTable[Value - 1];
+			m_EffectMem_G_Compat = SLIDE_TABLE[Value - 1];
 		else if (Cmd == VOLCMD_TONE_PORTA)
-			m_EffectMem_EFG = s_aSlideTable[Value - 1];
+			m_EffectMem_EFG = SLIDE_TABLE[Value - 1];
 	}
 
 	if (Cmd == VOLCMD_VIBRATO && Value != 0)
@@ -1470,7 +1484,7 @@ void FModuleChannel_IT::InitCommandG11()
 		if (m_TranslatedNote < F_MOD_MAX_NOTES)
 		{
 			pSlave->m_Note = m_TranslatedNote;
-			m_PortaFreq = uint32(uint64(uint32(pSlave->m_pSample->m_FineTune)) * FModuleUtil::ms_aITPitchTable[m_TranslatedNote] >> 16);
+			m_PortaFreq = uint32(uint64(uint32(pSlave->m_pSample->m_FineTune)) * IT_PITCH_TABLE[m_TranslatedNote] >> 16);
 			m_Flags |= FLAG_PITCH_SLIDE_ONGOING;
 		}
 		else if (m_Flags & FLAG_CHANNEL_ON)
@@ -1845,7 +1859,7 @@ void FModuleChannel_IT::CommandH()
 	if (m_VibratoWaveform == 3)
 		VibratoData = int8((m_pSequencer->GenerateRandom() & 127) - 64);
 	else
-		VibratoData = FModuleUtil::ms_aITFineWaveformTable[(m_VibratoWaveform << 8) + m_VibratoPos];
+		VibratoData = FModuleVirtualChannel_IT::GetFineWaveform(m_VibratoWaveform, m_VibratoPos);
 
 	m_LastVibratoData = VibratoData;
 	CommandH5(VibratoData);
@@ -1985,26 +1999,26 @@ void FModuleChannel_IT::InitCommandS()
 			{
 				// S70 - S72 cut, release or fade the slaves the channel has let go
 				const uint8 HostChannelNum = uint8(GetChannel() | FModuleVirtualChannel_IT::HOST_DISOWNED);
-				static constexpr uint16 s_aFlags[3] = { FModuleVirtualChannel_IT::FLAG_NOTE_STOP, FModuleVirtualChannel_IT::FLAG_NOTE_OFF, FModuleVirtualChannel_IT::FLAG_FADEOUT };
+				static constexpr uint16 FLAGS[3] = { FModuleVirtualChannel_IT::FLAG_NOTE_STOP, FModuleVirtualChannel_IT::FLAG_NOTE_OFF, FModuleVirtualChannel_IT::FLAG_FADEOUT };
 
 				for (int i = 0; i < m_pSequencer->GetNumSlaves(); i++)
 				{
 					FModuleVirtualChannel_IT* pSlave = m_pSequencer->GetSlave(i);
 					if (pSlave->m_HostChannelNum == HostChannelNum)
-						pSlave->m_Flags |= s_aFlags[Value];
+						pSlave->m_Flags |= FLAGS[Value];
 				}
 			}
 			else if (Value <= 0xC && (m_Flags & FLAG_CHANNEL_ON))
 			{
 				// S73 - S76 set the new note action and S77 - S7C turn the envelopes off and on
-				static constexpr uint16 s_aEnvelopeFlags[3] = { FModuleVirtualChannel_IT::FLAG_VOLUME_ENV_ON, FModuleVirtualChannel_IT::FLAG_PANENV_ON, FModuleVirtualChannel_IT::FLAG_PITCHENV_ON };
+				static constexpr uint16 ENVELOPE_FLAGS[3] = { FModuleVirtualChannel_IT::FLAG_VOLUME_ENV_ON, FModuleVirtualChannel_IT::FLAG_PANENV_ON, FModuleVirtualChannel_IT::FLAG_PITCHENV_ON };
 
 				if (Value <= 6)
 					m_pSlave->m_NNA = uint8(Value - 3);
 				else if (Value & 1)
-					m_pSlave->m_Flags &= ~s_aEnvelopeFlags[(Value - 7) >> 1];
+					m_pSlave->m_Flags &= ~ENVELOPE_FLAGS[(Value - 7) >> 1];
 				else
-					m_pSlave->m_Flags |= s_aEnvelopeFlags[(Value - 7) >> 1];
+					m_pSlave->m_Flags |= ENVELOPE_FLAGS[(Value - 7) >> 1];
 			}
 			break;
 		case SPECIAL_SET_PANNING:
@@ -2423,7 +2437,7 @@ void FModuleChannel_IT::CommandJ()
 	SetSlideValue(Tick);
 
 	const int Note = m_aMiscEffectData[Tick] | (m_aMiscEffectData[Tick + 1] << 8);
-	const uint64 Frequency = uint64(pSlave->m_Frequency) * FModuleUtil::ms_aITPitchTable[Note];
+	const uint64 Frequency = uint64(pSlave->m_Frequency) * IT_PITCH_TABLE[Note];
 	if (Frequency & 0xFFFF000000000000)
 		pSlave->m_Frequency = 0;
 	else
@@ -2533,7 +2547,7 @@ void FModuleChannel_IT::CommandR()
 	if (m_TremoloWaveform == 3)
 		TremoloData = int8((m_pSequencer->GenerateRandom() & 127) - 64);
 	else
-		TremoloData = FModuleUtil::ms_aITFineWaveformTable[(m_TremoloWaveform << 8) + m_TremoloPos];
+		TremoloData = FModuleVirtualChannel_IT::GetFineWaveform(m_TremoloWaveform, m_TremoloPos);
 
 	m_LastTremoloData = TremoloData;
 	CommandR2(TremoloData);
@@ -2588,7 +2602,7 @@ void FModuleChannel_IT::CommandY()
 	else
 	{
 		m_PanbrelloPos = uint8(m_PanbrelloPos + m_PanbrelloSpeed);
-		PanData = FModuleUtil::ms_aITFineWaveformTable[(m_PanbrelloWaveform << 8) + m_PanbrelloPos];
+		PanData = FModuleVirtualChannel_IT::GetFineWaveform(m_PanbrelloWaveform, m_PanbrelloPos);
 	}
 
 	if (pSlave->m_PanSet != FModuleVirtualChannel_IT::PAN_SURROUND)

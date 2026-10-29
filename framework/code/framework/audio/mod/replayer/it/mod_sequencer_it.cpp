@@ -533,22 +533,22 @@ void FModuleSequencer_IT::SetDefaultMIDIConfiguration()
 	FMemory::Zero(m_aMIDIConfiguration);
 
 	// Start, stop, tick, note on, note off, volume, pan, bank and program
-	static constexpr const char* s_aCommands[9] = { "FF", "FC", "", "9c n v", "9c n 0", "", "", "Bc 0 a 20 b", "Cc p" };
+	static constexpr const char* COMMANDS[9] = { "FF", "FC", "", "9c n v", "9c n 0", "", "", "Bc 0 a 20 b", "Cc p" };
 	for (int i = 0; i < 9; i++)
 	{
-		for (int j = 0; s_aCommands[i][j] != 0; j++)
-			m_aMIDIConfiguration[i * 32 + j] = s_aCommands[i][j];
+		for (int j = 0; COMMANDS[i][j] != 0; j++)
+			m_aMIDIConfiguration[i * 32 + j] = COMMANDS[i][j];
 	}
 
 	// SF0 sets the cutoff to z and Z80 - Z8F the resonance to 0 - 78
 	FMemory::Copy(m_aMIDIConfiguration + MIDI_MACRO_SFX, "F0F000z", 7);
 
-	static constexpr char s_aHexDigits[] = "0123456789ABCDEF";
+	static constexpr char HEX_DIGITS[] = "0123456789ABCDEF";
 	for (int i = 0; i < 16; i++)
 	{
 		char* pMacro = m_aMIDIConfiguration + MIDI_MACRO_ZXX + i * 32;
 		FMemory::Copy(pMacro, "F0F001", 6);
-		pMacro[6] = s_aHexDigits[(i * 8) >> 4];
-		pMacro[7] = s_aHexDigits[(i * 8) & 15];
+		pMacro[6] = HEX_DIGITS[(i * 8) >> 4];
+		pMacro[7] = HEX_DIGITS[(i * 8) & 15];
 	}
 }
