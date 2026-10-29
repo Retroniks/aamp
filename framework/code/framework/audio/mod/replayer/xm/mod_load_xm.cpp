@@ -24,6 +24,7 @@
 #include <framework/base/io/stream.h>
 #include <framework/base/io/memorystream.h>
 #include <framework/audio/mod/replayer/mod_load.h>
+#include <framework/audio/mod/replayer/mod_util.h>
 #include "mod_channel_ft2.h"
 #include "mod_song_ft2.h"
 
