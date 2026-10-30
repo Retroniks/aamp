@@ -11,6 +11,7 @@
 #include <framework/audio/mod/replayer/mod/mod_channel_pt.h>
 #include <framework/audio/mod/replayer/mod/mod_song_pt.h>
 #include <framework/audio/mod/replayer/mod_load.h>
+#include <framework/audio/mod/replayer/mod_util.h>
 
 // Tracker that made the module
 enum class MOD_Tracker
