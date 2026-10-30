@@ -16,6 +16,8 @@
 #include <framework/base/concurrency/thread.h>
 #include <framework/base/concurrency/mutex.h>
 
+class FThreadPool;
+
 using FJobHandle = FHandle<int32, -1>;
 using FJobNodeHandle = FHandle<int32, -1>;
 
