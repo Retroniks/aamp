@@ -7,7 +7,11 @@
 #include <cstring>
 #include <cstdlib>
 #include "memory.h"
+
+// ThreadSanitizer provides its own global allocation operators
+#ifndef F_SANITIZE_THREAD
 #include "memoryoperators.inl"
+#endif
 
 // ----------------------------------------------------------------
 // Function:	Alloc
