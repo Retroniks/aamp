@@ -830,7 +830,7 @@ void AModulePlayerGuiApp::CreateEffectChain()
 {
 	FAudioMixer& rMixer = m_AudioDriver->GetMixer();
 
-	m_SpectrumAnalyzerDSP = rMixer.CreateDSP<FMixerDSP_SpectrumAnalyzer>(FMixerDSP_SpectrumAnalyzer::ms_PresetDetailed);
+	m_SpectrumAnalyzerDSP = rMixer.CreateDSP<FMixerDSP_SpectrumAnalyzer>(FMixerDSP_SpectrumAnalyzer::PRESET_DETAILED);
 	m_SpectrumAnalyzerDSP->SetEnabled(false);
 	m_VolumeDSP = rMixer.CreateDSP<FMixerDSP_ChannelGain>();
 	m_LimiterDSP = rMixer.CreateDSP<FMixerDSP_Limiter>(AAMP_LIMITER_THRESHOLD, AAMP_LIMITER_RELEASE_TIME);
