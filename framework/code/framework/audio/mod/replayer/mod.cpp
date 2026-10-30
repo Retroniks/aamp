@@ -7,6 +7,7 @@
 #include <framework/base/container/bitarray.h>
 #include <framework/base/hash/hash.h>
 #include <framework/base/io/stream.h>
+#include <framework/base/text/textencoding.h>
 #include "mod.h"
 #include "mod_load.h"
 
@@ -27,6 +28,23 @@ static constexpr LModuleFormat MODULE_FORMATS[] =
 	{ FHash32("psm"), FModuleSongLoader::LoadPSM },
 	{ FHash32("stm"), FModuleSongLoader::LoadSTM },
 };
+
+// ----------------------------------------------------------------
+// Function:	ConvertInfoText
+// Description:	Converts the text of the module to UTF-8
+// ----------------------------------------------------------------
+static void ConvertInfoText(FModuleInfo& rInfo, const FModuleSong::LTracker Tracker)
+{
+	// Amiga = Latin-1, DOS = CP437
+	FString (*const pfnConvertText)(const FString&) = Tracker == FModuleSong::TRACKER_PT ? FTextEncoding::ConvertLatin1ToUtf8 : FTextEncoding::ConvertCp437ToUtf8;
+
+	rInfo.m_Name = pfnConvertText(rInfo.m_Name);
+	rInfo.m_Comment = pfnConvertText(rInfo.m_Comment);
+	rInfo.m_TrackerName = pfnConvertText(rInfo.m_TrackerName);
+
+	for (FString& rName : rInfo.m_InstrumentNames)
+		rName = pfnConvertText(rName);
+}
 
 // ----------------------------------------------------------------
 // Function:	PrepareSample
@@ -111,9 +129,16 @@ FUniquePtr<FModuleSong> FModuleSong::Load(FReader& rStream, const FModulePrefere
 		{
 			// The loader creates the song once it knows the tracker and may fail after that
 			if (Format.m_pfnLoad(Song, rStream, Preferences, pModuleInfo))
+			{
 				Song->Prepare();
+
+				if (pModuleInfo != nullptr)
+					ConvertInfoText(*pModuleInfo, Song->GetTracker());
+			}
 			else
+			{
 				Song.Reset();
+			}
 			break;
 		}
 	}
