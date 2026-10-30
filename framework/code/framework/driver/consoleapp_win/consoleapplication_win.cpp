@@ -16,6 +16,9 @@
 	F_CLASS_LINK(FInputDriver_WinConsole);
 #endif
 
+// Output code page of the console when the application started, restored at exit
+static UINT PreviousConsoleOutputCP = 0;
+
 // ----------------------------------------------------------------
 // Function:	PlatformInitialize
 // Description:	N/A
@@ -33,6 +36,11 @@ void FConsoleApplication::PlatformInitialize()
 	// Initialize console size
 	m_nColumns = Info.srWindow.Right - Info.srWindow.Left + 1;
 	m_nRows = Info.srWindow.Bottom - Info.srWindow.Top + 1;
+
+	// Default to UTF-8 everywhere
+	PreviousConsoleOutputCP = GetConsoleOutputCP();
+	if (PreviousConsoleOutputCP != 0)
+		SetConsoleOutputCP(CP_UTF8);
 }
 
 // ----------------------------------------------------------------
@@ -41,6 +49,8 @@ void FConsoleApplication::PlatformInitialize()
 // ----------------------------------------------------------------
 void FConsoleApplication::PlatformFinalize()
 {
+	if (PreviousConsoleOutputCP != 0)
+		SetConsoleOutputCP(PreviousConsoleOutputCP);
 }
 
 // ----------------------------------------------------------------
