@@ -809,9 +809,9 @@ bool AModulePlayerGuiApp::VerifyPreferences()
 	if (iLoopSong > 2)
 		return false;
 
-	// Verify stereo separation percentage
+	// Verify stereo separation in the 0-10 preference scale
 	const uint ModStereoSeparation = m_Preferences.ReturnPropertyValue<int>("MOD_STEREOSEPARATION");
-	if (ModStereoSeparation > 100)
+	if (ModStereoSeparation > 10)
 		return false;
 
 	// Verify decode buffer size
