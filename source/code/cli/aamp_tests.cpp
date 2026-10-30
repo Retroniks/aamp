@@ -161,7 +161,7 @@ int AMoudlePlayerConsoleApp::RunRegressionTests()
 		else
 			Log = LoadLog.GetLog();
 
-		if (!FFileSystem::FileExists(LogFilename) || FFileSystem::GetFileTime(Filename, FFileSystem::LTime::MODIFIED) > FFileSystem::GetFileTime(LogFilename, FFileSystem::LTime::MODIFIED))
+		if (!FFileSystem::FileExists(LogFilename))
 		{
 			// Generate new log file
 			FBlockFileWriter LogFile(LogFilename);
