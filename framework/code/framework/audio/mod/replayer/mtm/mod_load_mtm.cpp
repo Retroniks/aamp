@@ -8,9 +8,9 @@
 #include <framework/base/container/array.h>
 #include <framework/base/container/flatmap.h>
 #include <framework/base/io/stream.h>
-#include <framework/audio/mod/replayer/mod/mod_song_pt.h>
 #include <framework/audio/mod/replayer/mod_load.h>
 #include <framework/audio/mod/replayer/mod_util.h>
+#include "mod_song_mt.h"
 
 // MTM sample attribute
 enum
@@ -66,7 +66,7 @@ struct MTM_Track
 // Function:	MTM_LoadSample
 // Description:	N/A
 // ----------------------------------------------------------------
-static bool MTM_LoadSample(FReader& rStream, FModuleInstrument& rInstrument, FArray<FUniquePtr<FModuleSample>>& rSamples, bool& rb16Bit, FModuleInfo* pInfo)
+static bool MTM_LoadSample(FReader& rStream, FModuleInstrument& rInstrument, FArray<FUniquePtr<FModuleSample>>& rSamples, FModuleSong_MT::LSampleHeader& rHeader, bool& rb16Bit, FModuleInfo* pInfo)
 {
 	// Read sample
 	MTM_Sample MTMSample;
@@ -88,6 +88,19 @@ static bool MTM_LoadSample(FReader& rStream, FModuleInstrument& rInstrument, FAr
 		pInfo->m_InstrumentNames.PushBack(Name);
 	}
 
+	// MultiTracker drops a loop start past the length or the loop end and cuts the loop end at the length
+	if (MTMSample.m_LoopStart > MTMSample.m_Length || MTMSample.m_LoopStart > MTMSample.m_LoopEnd)
+		MTMSample.m_LoopStart = 0;
+	if (MTMSample.m_LoopEnd > MTMSample.m_Length)
+		MTMSample.m_LoopEnd = MTMSample.m_Length;
+
+	// MultiTracker plays the finetune as a signed byte and its sample offsets in bytes
+	rHeader.m_Length = MTMSample.m_Length;
+	rHeader.m_LoopStart = MTMSample.m_LoopStart;
+	rHeader.m_LoopEnd = MTMSample.m_LoopEnd;
+	rHeader.m_FineTune = sint8(MTMSample.m_FineTune);
+	rHeader.m_Volume = uint8(FMin(MTMSample.m_Volume, uint8(64)));
+
 	if (MTMSample.m_Attribute & MTM_SAMPLE_ATTRIBUTE_16BIT)
 	{
 		// Convert byte to samples
@@ -107,15 +120,14 @@ static bool MTM_LoadSample(FReader& rStream, FModuleInstrument& rInstrument, FAr
 	// Initialize sample
 	FModuleSample& rSample = rInstrument.GetSample(0);
 	rSample.m_bValid = true;
-	rSample.m_Volume = MTMSample.m_Volume;
+	rSample.m_Volume = rHeader.m_Volume;
 	rSample.m_Panning = 128;
 	rSample.m_nSamples = MTMSample.m_Length;
 	rSample.m_LoopStart = MTMSample.m_LoopStart;
 	rSample.m_LoopEnd = MTMSample.m_LoopEnd;
-	rSample.m_FineTune = MTMSample.m_FineTune & 0xF;
 	rSample.m_RelativeNote	= 0;
 
-	if (MTMSample.m_LoopEnd - MTMSample.m_LoopStart > 2)
+	if (rHeader.IsLooped())
 		rSample.m_LoopMode = FModuleWaveform::LLoopMode::FORWARD;
 	else
 		rSample.m_LoopMode = FModuleWaveform::LLoopMode::NONE;
@@ -252,8 +264,13 @@ bool FModuleSongLoader::LoadMTM(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 		FLog::Error("MTM: %i orders, max is %i", nOrders, F_MOD_MAX_ORDERS);
 		return false;
 	}
+	if (Header.m_nSamples > FModuleSong_MT::MAX_SAMPLES)
+	{
+		FLog::Error("MTM: %i samples, max is %i", Header.m_nSamples, FModuleSong_MT::MAX_SAMPLES);
+		return false;
+	}
 
-	FModuleSong_PT& rSong = Create<FModuleSong_PT>(rResult);
+	FModuleSong_MT& rSong = Create<FModuleSong_MT>(rResult);
 
 	// Load samples
 	bool bSample16Bit[256] = { };
@@ -262,7 +279,7 @@ bool FModuleSongLoader::LoadMTM(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 
 	for (int i = 0; i < rSong.m_Instruments.GetNum(); i++)
 	{
-		if (!MTM_LoadSample(rStream, *rSong.m_Instruments[i], rSong.m_Samples, bSample16Bit[i], pModuleInfo))
+		if (!MTM_LoadSample(rStream, *rSong.m_Instruments[i], rSong.m_Samples, rSong.m_aSampleHeaders[i], bSample16Bit[i], pModuleInfo))
 			return false;
 
 		rSong.m_Instruments[i]->m_bValid = rSong.m_Instruments[i]->GetSample(0).m_bValid;
@@ -322,13 +339,13 @@ bool FModuleSongLoader::LoadMTM(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 
 	// Set initial panning
 	for (int i = 0; i < Header.m_nChannels; i++)
-		rSong.m_aInitialPanning[i] = uint8(Header.m_aPanPositions[i] * 256 / 16 + 8);
+		rSong.m_aInitialPanning[i] = uint8((Header.m_aPanPositions[i] & 0xF) * 17);
 
 	// Initialize
 	rSong.m_bLoaded = true;
 	rSong.m_nOrders = uint16(nOrders);
 	rSong.m_nChannels = Header.m_nChannels;
-	rSong.m_InitialTempo = 125;
+	rSong.m_InitialTempo = 122;
 	rSong.m_InitialSpeed = 6;
 	rSong.m_InitialGlobalVolume = 64;
 	rSong.m_iRestartPosition = 0;
