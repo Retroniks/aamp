@@ -60,7 +60,8 @@ public:
 		TRACKER_PSM16,					// Epic MegaGames MASI (older format)
 		TRACKER_ST2,					// Scream Tracker 2
 		TRACKER_MT,						// MultiTracker
-		TRACKER_669						// Composer 669
+		TRACKER_669,					// Composer 669
+		TRACKER_POLY					// PolyTracker
 	};
 
 	virtual ~FModuleSong() = default;

@@ -16,6 +16,7 @@
 #include "stm/mod_sequencer_st2.h"
 #include "mtm/mod_sequencer_mt.h"
 #include "669/mod_sequencer_669.h"
+#include "ptm/mod_sequencer_poly.h"
 
 // ----------------------------------------------------------------
 // Function:	FModuleSequencer
@@ -48,6 +49,8 @@ FUniquePtr<FModuleSequencer> FModuleSequencer::Create(const FModuleSong* pSong, 
 		return FUniquePtr<FModuleSequencer>(new FModuleSequencer_MT(pSong, pState));
 	else if (pSong->IsTracker(FModuleSong::TRACKER_669))
 		return FUniquePtr<FModuleSequencer>(new FModuleSequencer_669(pSong, pState));
+	else if (pSong->IsTracker(FModuleSong::TRACKER_POLY))
+		return FUniquePtr<FModuleSequencer>(new FModuleSequencer_Poly(pSong, pState));
 
 	F_ASSERT(pSong->IsTracker(FModuleSong::TRACKER_PT));
 	return FUniquePtr<FModuleSequencer>(new FModuleSequencer_PT(pSong, pState));
