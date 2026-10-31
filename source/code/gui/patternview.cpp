@@ -68,11 +68,11 @@ F_INLINE float32 PeakFalloff(const FTime& Time, const FTime& PeakTime)
 
 // ----------------------------------------------------------------
 // Function:	HasLetterEffects
-// Description:	ST3 and IT number their effects from A at 1 and the others use 0-9 followed by A-Z like FT2
+// Description:	ST3, IT and 669 number their effects from A at 1 and the others use 0-9 followed by A-Z like FT2
 // ----------------------------------------------------------------
 F_INLINE static bool HasLetterEffects(const FModuleSong* pSong)
 {
-	return pSong->IsTracker(FModuleSong::TRACKER_ST3) || pSong->IsTracker(FModuleSong::TRACKER_IT);
+	return pSong->IsTracker(FModuleSong::TRACKER_ST3) || pSong->IsTracker(FModuleSong::TRACKER_IT) || pSong->IsTracker(FModuleSong::TRACKER_669);
 }
 
 // ----------------------------------------------------------------

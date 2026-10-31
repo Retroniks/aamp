@@ -393,6 +393,18 @@ void AMainFrame::UpdateApp(const FStepInfo& StepInfo)
 				case FModuleSong::TRACKER_ST2:
 					pReplayerString = "ST2";
 					break;
+				case FModuleSong::TRACKER_MT:
+					pReplayerString = "MT";
+					break;
+				case FModuleSong::TRACKER_669:
+					pReplayerString = "669";
+					break;
+				case FModuleSong::TRACKER_POLY:
+					pReplayerString = "PTM";
+					break;
+				case FModuleSong::TRACKER_DT:
+					pReplayerString = "DT";
+					break;
 				default:
 					F_ASSERT(false);
 			}
