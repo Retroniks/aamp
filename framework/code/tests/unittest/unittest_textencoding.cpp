@@ -76,11 +76,27 @@ static int FUnitTest_TextEncoding()
 
 	// Test ConvertCp437ToUtf8
 	{
-		// The lower half is ASCII, control characters included
-		if (FTextEncoding::ConvertCp437ToUtf8("A\n\x01") != "A\n\x01")
+		// The lower half is ASCII with the glyphs of the text mode for the control characters, except the line break
+		if (FTextEncoding::ConvertCp437ToUtf8("A\n\x01") != "A\n" "\xE2\x98\xBA")
+			return __LINE__;
+		if (FTextEncoding::ConvertCp437ToUtf8("\x0E" "x\x7F") != "\xE2\x99\xAB" "x" "\xE2\x8C\x82")
 			return __LINE__;
 		if (FTextEncoding::ConvertCp437ToUtf8("") != "")
 			return __LINE__;
+
+		// Every control character but the line break decodes to a glyph
+		for (int Byte = 0x01; Byte < 0x80; Byte++)
+		{
+			if (Byte == '\n' || (Byte >= 0x20 && Byte < 0x7F))
+				continue;
+
+			const char aChar[2] = { char(Byte), 0 };
+			const FString Utf8 = FTextEncoding::ConvertCp437ToUtf8(aChar);
+
+			uint32 Codepoint = 0;
+			if (FTextEncoding::DecodeUtf8Codepoint(Utf8.GetPtr(), Codepoint) != Utf8.GetLength() || Codepoint < 0x80 || Codepoint == 0xFFFD)
+				return __LINE__;
+		}
 
 		// Two byte characters
 		if (FTextEncoding::ConvertCp437ToUtf8("test" "\x86\x84\x94" "test") != "test" "\xC3\xA5\xC3\xA4\xC3\xB6" "test")

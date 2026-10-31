@@ -7,6 +7,15 @@
 #include <framework/base/container/string.h>
 #include "textencoding.h"
 
+// Map 00h - 1Fh of the DOS code page 437 to the Unicode code points of the glyphs the text mode shows for them
+static constexpr uint16 CP437_CONTROL_GLYPHS[32] =
+{
+	0x0000, 0x263A, 0x263B, 0x2665, 0x2666, 0x2663, 0x2660, 0x2022, 0x25D8, 0x25CB, 0x25D9, 0x2642, 0x2640, 0x266A, 0x266B, 0x263C,
+	0x25BA, 0x25C4, 0x2195, 0x203C, 0x00B6, 0x00A7, 0x25AC, 0x21A8, 0x2191, 0x2193, 0x2192, 0x2190, 0x221F, 0x2194, 0x25B2, 0x25BC,
+};
+// The glyph of 7Fh
+static constexpr uint16 CP437_HOUSE = 0x2302;
+
 // Map 80h - FFh of the DOS code page 437 to Unicode code points
 static constexpr uint16 CP437_UPPER_HALF[128] =
 {
@@ -124,7 +133,7 @@ int FTextEncoding::GetUtf8PrevCodepointSize(const char* pStr, int BytePos)
 
 // ----------------------------------------------------------------
 // Function:	ConvertCp437ToUtf8
-// Description:	The lower half is kept as ASCII, so control characters keep their meaning
+// Description:	Every byte is the glyph the DOS text mode shows, except 0 and the line break the loaders made of the line ends
 // ----------------------------------------------------------------
 FString FTextEncoding::ConvertCp437ToUtf8(const FString& Text)
 {
@@ -134,7 +143,13 @@ FString FTextEncoding::ConvertCp437ToUtf8(const FString& Text)
 	for (const char Char : Text)
 	{
 		const uint8 Byte = uint8(Char);
-		if (Byte < 0x80)
+		if (Byte == 0 || Char == '\n')
+			Result += Char;
+		else if (Byte < 0x20)
+			AppendUtf8(Result, CP437_CONTROL_GLYPHS[Byte]);
+		else if (Byte == 0x7F)
+			AppendUtf8(Result, CP437_HOUSE);
+		else if (Byte < 0x80)
 			Result += Char;
 		else
 			AppendUtf8(Result, CP437_UPPER_HALF[Byte - 0x80]);
