@@ -27,6 +27,7 @@ constexpr LModuleFormat MODULE_FORMATS[] =
 	{ FHash32("xm"), FModuleSongLoader::LoadXM },
 	{ FHash32("psm"), FModuleSongLoader::LoadPSM },
 	{ FHash32("stm"), FModuleSongLoader::LoadSTM },
+	{ FHash32("669"), FModuleSongLoader::Load669 },
 };
 
 // ----------------------------------------------------------------
