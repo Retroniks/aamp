@@ -61,7 +61,8 @@ public:
 		TRACKER_ST2,					// Scream Tracker 2
 		TRACKER_MT,						// MultiTracker
 		TRACKER_669,					// Composer 669
-		TRACKER_POLY					// PolyTracker
+		TRACKER_POLY,					// PolyTracker
+		TRACKER_DT						// Digitrakker
 	};
 
 	virtual ~FModuleSong() = default;

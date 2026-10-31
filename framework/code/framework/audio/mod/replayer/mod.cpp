@@ -29,6 +29,7 @@ constexpr LModuleFormat MODULE_FORMATS[] =
 	{ FHash32("stm"), FModuleSongLoader::LoadSTM },
 	{ FHash32("669"), FModuleSongLoader::Load669 },
 	{ FHash32("ptm"), FModuleSongLoader::LoadPTM },
+	{ FHash32("mdl"), FModuleSongLoader::LoadMDL },
 };
 
 // ----------------------------------------------------------------

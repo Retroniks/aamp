@@ -35,6 +35,8 @@ public:
 	static bool Load669(FUniquePtr<FModuleSong>& rResult, FReader& rStream, const FModulePreferences& Preferences, FModuleInfo* pModuleInfo);
 	// Load .ptm module
 	static bool LoadPTM(FUniquePtr<FModuleSong>& rResult, FReader& rStream, const FModulePreferences& Preferences, FModuleInfo* pModuleInfo);
+	// Load .mdl module
+	static bool LoadMDL(FUniquePtr<FModuleSong>& rResult, FReader& rStream, const FModulePreferences& Preferences, FModuleInfo* pModuleInfo);
 
 private:
 	// Creates the song of a tracker into the result, T is the song class of the tracker
