@@ -28,8 +28,10 @@ private:
 	// Returns true if this is a leaf node
 	bool IsLeaf() const { return m_pChilds[0] == nullptr && m_pChilds[1] == nullptr; }
 
-	bool m_bOccupied;
+private:
+	FAtlasPacker* m_pChilds[2];
 	ivec2 m_RectPos;
 	ivec2 m_RectSize;
-	FAtlasPacker* m_pChilds[2];
+	ivec2 m_MaxFreeSize;
+	bool m_bOccupied;
 };

@@ -14,11 +14,12 @@ FAtlasPacker::FAtlasPacker(const ivec2& RectSize)
 {
 	F_ASSERT(RectSize.x >= 0 && RectSize.y >= 0);
 
-	m_bOccupied = false;
-	m_RectPos = ivec2(0, 0);
-	m_RectSize = RectSize;
 	m_pChilds[0] = nullptr;
 	m_pChilds[1] = nullptr;
+	m_RectPos = ivec2(0, 0);
+	m_RectSize = RectSize;
+	m_MaxFreeSize = RectSize;
+	m_bOccupied = false;
 }
 
 // ----------------------------------------------------------------
@@ -29,11 +30,12 @@ FAtlasPacker::FAtlasPacker(const ivec2& RectPos, const ivec2& RectSize)
 {
 	F_ASSERT(RectPos.x >= 0 && RectPos.y >= 0 && RectSize.x >= 0 && RectSize.y >= 0);
 
-	m_bOccupied = false;
-	m_RectPos = RectPos;
-	m_RectSize = RectSize;
 	m_pChilds[0] = nullptr;
 	m_pChilds[1] = nullptr;
+	m_RectPos = RectPos;
+	m_RectSize = RectSize;
+	m_MaxFreeSize = RectSize;
+	m_bOccupied = false;
 }
 
 // ----------------------------------------------------------------
@@ -53,6 +55,8 @@ FAtlasPacker::~FAtlasPacker()
 bool FAtlasPacker::Pack(const ivec2& RectSize, ivec2& rRectPos)
 {
 	F_ASSERT(RectSize.x > 0 && RectSize.y > 0);
+	if (RectSize.x > m_MaxFreeSize.x || RectSize.y > m_MaxFreeSize.y)
+		return false;
 
 	if (IsLeaf())
 	{
@@ -62,6 +66,7 @@ bool FAtlasPacker::Pack(const ivec2& RectSize, ivec2& rRectPos)
 		if (m_RectSize.x == RectSize.x && m_RectSize.y == RectSize.y)
 		{
 			m_bOccupied = true;
+			m_MaxFreeSize = ivec2(0, 0);
 			rRectPos = m_RectPos;
 			return true;
 		}
@@ -82,16 +87,15 @@ bool FAtlasPacker::Pack(const ivec2& RectSize, ivec2& rRectPos)
 			m_pChilds[0] = new FAtlasPacker(ivec2(m_RectPos.x, m_RectPos.y),				ivec2(RectSize.x, m_RectSize.y)					);
 			m_pChilds[1] = new FAtlasPacker(ivec2(m_RectPos.x + RectSize.x, m_RectPos.y),	ivec2(m_RectSize.x - RectSize.x, m_RectSize.y)	);
 		}
-
-		return m_pChilds[0]->Pack(RectSize, rRectPos);
 	}
-	else
+
+	F_ANALYSIS_ASSUME(m_pChilds[0] != nullptr && m_pChilds[1] != nullptr);
+	const bool bPacked = m_pChilds[0]->Pack(RectSize, rRectPos) || m_pChilds[1]->Pack(RectSize, rRectPos);
+	if (bPacked)
 	{
-		F_ANALYSIS_ASSUME(m_pChilds[0] != nullptr && m_pChilds[1] != nullptr);
-
-		if (m_pChilds[0]->Pack(RectSize, rRectPos))
-			return true;
-
-		return m_pChilds[1]->Pack(RectSize, rRectPos);
+		m_MaxFreeSize.x = FMax(m_pChilds[0]->m_MaxFreeSize.x, m_pChilds[1]->m_MaxFreeSize.x);
+		m_MaxFreeSize.y = FMax(m_pChilds[0]->m_MaxFreeSize.y, m_pChilds[1]->m_MaxFreeSize.y);
 	}
+
+	return bPacked;
 }
