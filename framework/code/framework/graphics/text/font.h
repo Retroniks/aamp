@@ -104,6 +104,8 @@ public:
 	const FFontMetrics& GetMetrics() const { return m_Metrics; }
 	// Returns a key describing a character glyph at a given sub-pixel phase in this font
 	uint64 GetGlyphKey(uint32 Char, int SubpixelPhase) const;
+	// Returns the typeface, size and hinting identity without looking up a glyph
+	uint32 GetCacheKey() const;
 	// Returns the number of sub-pixel phases used by this font (1 for bitmap/strike fonts, 4 for outline fonts)
 	int GetSubpixelPhases() const { return m_SubpixelPhases; }
 	// Returns the typeface

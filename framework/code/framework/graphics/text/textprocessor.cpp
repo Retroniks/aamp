@@ -9,6 +9,9 @@
 #include <framework/base/text/textencoding.h>
 #include "textprocessor.h"
 
+// Styles that BuildGeometry can draw from a cached string image
+static constexpr int CACHED_STYLES = F_TEXTSTYLE_CACHE | F_TEXTSTYLE_ALIGN_H_RIGHT | F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_BOTTOM | F_TEXTSTYLE_ALIGN_V_CENTER;
+
 // ----------------------------------------------------------------
 // Function:	Measure
 // Description:	N/A
@@ -35,6 +38,48 @@ ivec2 FTextProcessor::Measure(const FStringView& Text, const FFont* pFont, int T
 ivec2 FTextProcessor::BuildGeometry(const FRect<int>& LayoutRect, const FStringView& Text, const FFont* pFont, const int TextStyle, FArray<LTextGeometry>& rTextGeometry, const FTextEditParams* pTextEditParams)
 {
 	F_ASSERT(pFont != nullptr);
+
+	if ((TextStyle & F_TEXTSTYLE_CACHE) && !(TextStyle & ~CACHED_STYLES) && pTextEditParams == nullptr)
+	{
+		// Left aligned text wider than the layout is drawn as glyphs, which ignores the glyphs past the right edge
+		const FCachedGlyph* pGlyph = m_pGlyphCache->CacheText(pFont, Text);
+		const bool bAlignedH = (TextStyle & (F_TEXTSTYLE_ALIGN_H_RIGHT | F_TEXTSTYLE_ALIGN_H_CENTER)) != 0;
+		if (pGlyph != nullptr && (bAlignedH || int(pGlyph->m_AdvanceX) <= LayoutRect.GetWidth()))
+		{
+			// The advance of a cached string is its measured width and it has one line
+			const FFontMetrics& Metrics = pFont->GetMetrics();
+			const ivec2 Measure(int(pGlyph->m_AdvanceX), Metrics.m_Height);
+			const ivec2 Dimensions = pGlyph->GetDimensions();
+
+			rTextGeometry.Clear();
+
+			if (Dimensions.x > 0 && Dimensions.y > 0)
+			{
+				const int Height = Metrics.m_Ascender + Metrics.m_Descender;
+
+				ivec2 Position = LayoutRect.GetTopLeftPosition() + ivec2(pGlyph->m_Offset);
+				if (TextStyle & F_TEXTSTYLE_ALIGN_H_CENTER)
+					Position.x += (LayoutRect.GetWidth() - Measure.x) / 2;
+				else if (TextStyle & F_TEXTSTYLE_ALIGN_H_RIGHT)
+					Position.x += LayoutRect.GetWidth() - Measure.x;
+				if (TextStyle & F_TEXTSTYLE_ALIGN_V_CENTER)
+					Position.y += (LayoutRect.GetHeight() - Height) / 2;
+				else if (TextStyle & F_TEXTSTYLE_ALIGN_V_BOTTOM)
+					Position.y += LayoutRect.GetHeight() - Height;
+
+				rTextGeometry.SetNum(1);
+				LTextGeometry& rGeometry = rTextGeometry[0];
+				rGeometry.m_Type = GEOMETRY_GLYPH;
+				rGeometry.m_Min = FVector2<int16>(Position);
+				rGeometry.m_Max = FVector2<int16>(Position + Dimensions);
+				rGeometry.m_MinUV = pGlyph->m_MinUV;
+				rGeometry.m_MaxUV = pGlyph->m_MaxUV;
+			}
+
+			return Measure;
+		}
+	}
+
 	return InternalProcess(Text, pFont, TextStyle, &LayoutRect, &rTextGeometry, pTextEditParams);
 }
 

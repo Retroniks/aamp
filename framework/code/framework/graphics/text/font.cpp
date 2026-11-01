@@ -309,3 +309,12 @@ uint64 FFont::GetGlyphKey(uint32 Char, int SubpixelPhase) const
 	// Bits 12-13: hinting mode (0-3), bits 0-11: size*phases+phase
 	return (iGlyph << 32) | (TypeFaceId << 16) | (uint64(m_Hinting) << 12) | (Size * m_SubpixelPhases + SubpixelPhase);
 }
+
+// ----------------------------------------------------------------
+// Function:	GetCacheKey
+// Description:	N/A
+// ----------------------------------------------------------------
+uint32 FFont::GetCacheKey() const
+{
+	return uint32(m_TypeFace->m_UniqueId) << 16 | uint32(m_Hinting) << 12 | uint32(m_Size * m_SubpixelPhases);
+}
