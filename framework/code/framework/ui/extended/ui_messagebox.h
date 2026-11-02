@@ -33,9 +33,6 @@ class FMessageBox : public FPopupWindow
 	F_CLASS_DECLARE(FMessageBox, FPopupWindow);
 
 public:
-	FMessageBox() : m_iSelectedOption(-1) { }
-	~FMessageBox() { }
-
 	// Open message box and returns the index of the button pressed or -1 if dismissed
 	static int Open(FUserInterface*, const FMessageBoxParams&);
 	// Returns the event handler
@@ -53,5 +50,5 @@ private:
 	// Option buttons
 	FArray<FSharedPtr<FWidget>> m_Buttons;
 	// Option selected by the user
-	int m_iSelectedOption;
+	int m_iSelectedOption = -1;
 };

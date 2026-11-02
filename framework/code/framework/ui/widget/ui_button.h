@@ -33,6 +33,9 @@ public:
 		DOWN,
 	};
 
+	FButton();
+	~FButton() = default;
+
 	// Setup button
 	virtual bool Setup(const FPropertyMapStringKey&) override;
 	// Update toggle button status
