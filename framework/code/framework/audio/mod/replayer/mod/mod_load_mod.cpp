@@ -1141,6 +1141,7 @@ bool FModuleSongLoader::LoadMOD(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 		pModuleInfo->m_Format = FStringFormat("MOD (%s)", nSamples == 15 ? "15 samples" : FString(aSignature, aSignature[3] == 0 ? 3 : 4).GetPtr());
 		pModuleInfo->m_Comment = "";
 		pModuleInfo->m_TrackerName = TRACKER_NAMES[int(Tracker)];
+		pModuleInfo->m_bVolumeColumn = false;
 		pModuleInfo->m_Name.Replace('\0', ' ');
 		pModuleInfo->m_Name.Trim();
 	}

@@ -111,13 +111,7 @@ FUniquePtr<FModuleSong> FModuleSong::Load(FReader& rStream, const FModulePrefere
 {
 	// Clear info
 	if (pModuleInfo)
-	{
-		pModuleInfo->m_Name.Clear();
-		pModuleInfo->m_Comment.Clear();
-		pModuleInfo->m_TrackerName.Clear();
-		pModuleInfo->m_InstrumentNames.Clear();
-		pModuleInfo->m_Format = "";
-	}
+		*pModuleInfo = {};
 
 	FUniquePtr<FModuleSong> Song;
 	if (!rStream.IsReady())

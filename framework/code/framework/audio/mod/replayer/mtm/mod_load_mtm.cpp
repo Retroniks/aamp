@@ -337,6 +337,7 @@ bool FModuleSongLoader::LoadMTM(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 		pModuleInfo->m_Name = FString(Header.m_aSongName, sizeof(Header.m_aSongName));
 		pModuleInfo->m_Format = "MTM (MultiTracker Module)";
 		pModuleInfo->m_TrackerName = "MultiTracker Module Editor";
+		pModuleInfo->m_bVolumeColumn = false;
 		pModuleInfo->m_Name.Replace('\0', ' ');
 		pModuleInfo->m_Name.Trim();
 

@@ -25,6 +25,7 @@ struct FModuleInfo
 	FString m_TrackerName;
 	FString m_Format;
 	FArray<FString> m_InstrumentNames;
+	bool m_bVolumeColumn = true;		// If the file format uses volume column
 };
 
 // ----------------------------------------------------------------
