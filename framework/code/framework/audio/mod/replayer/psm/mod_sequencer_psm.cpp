@@ -13,7 +13,8 @@
 // Description:	N/A
 // ----------------------------------------------------------------
 FModuleSequencer_PSM::FModuleSequencer_PSM(const FModuleSong* pSong, FModuleState* pState)
-	: FModuleSequencer(pSong, pState)
+	: FModuleSequencer(pState)
+	, m_pSong(static_cast<const FModuleSong_PSM*>(pSong))
 {
 	F_ASSERT(pSong->IsTracker(FModuleSong::TRACKER_PSM));
 }

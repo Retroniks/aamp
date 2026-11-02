@@ -48,15 +48,15 @@ public:
 	virtual void ProcessVirtualChannels() override;
 
 	// Set global volume (0 - 128) and recalculate the volume and pan of all slave channels, Vxx and Wxy in IT
-	virtual void SetGlobalVolume(int GlobalVolume) override;
+	void SetGlobalVolume(int GlobalVolume);
 	// Moves to an order after the current row, Bxx in IT
-	virtual void SetPatternJump(int iOrder) override;
+	void SetPatternJump(int iOrder);
 	// Breaks to a row of the next order after the current row unless a pattern loop jumps back, Cxx in IT
-	virtual void SetPatternBreak(int Row) override;
+	void SetPatternBreak(int Row);
 	// Jumps back to a row of the pattern after the current row, SBx in IT
-	virtual void SetPatternRepeatPos(int Row) override;
+	void SetPatternRepeatPos(int Row);
 	// Repeats the current row unless an earlier SEx on the row set the repeats
-	virtual void SetPatternDelay(int Delay) override;
+	void SetPatternDelay(int Delay);
 
 	// Add ticks to the current row
 	void AddExtraTicks(int nTicks) { m_pState->AddExtraTicks(nTicks); }
@@ -74,25 +74,24 @@ public:
 	// Set tempo (BPM)
 	void SetTempo(int Tempo) { m_pState->SetTempo(Tempo); }
 
-	// Returns the song
-	const FModuleSong_IT* GetSong() const { return static_cast<const FModuleSong_IT*>(FModuleSequencer::GetSong()); }
-	// Returns a slave channel
-	FModuleVirtualChannel_IT* GetSlave(int iSlave) const { return m_Slaves[iSlave].GetPtr(); }
-	// Returns the slave of the last new note that the envelopes with carry continue from
-	const FModuleVirtualChannel_IT* GetLastSlave() const { return m_pLastSlave; }
+	// Returns true if the notes play instruments
+	bool IsInstrumentMode() const;
 	// Returns the number of slave channels
 	int GetNumSlaves() const { return m_Slaves.GetNum(); }
 	// Returns the row that plays, also during the repeats of a pattern delay
-	int GetCurrentRow() const { return m_CurrentRow; }
+	uint16 GetCurrentRow() const { return m_CurrentRow; }
 	// Returns the global volume (0 - 128)
-	int GetGlobalVolume() const { return m_GlobalVolume; }
+	uint8 GetGlobalVolume() const { return m_GlobalVolume; }
 	// Returns the tempo (BPM)
 	int GetTempo() const { return m_pState->GetTempo(); }
 	// Returns a filter parameter of the driver, the cutoff (0 - 127) of a host channel and 64 after it the resonance (0 - 127)
 	uint8 GetFilterParameter(int iParameter) const { return m_aFilterParameters[iParameter]; }
-
-	// Returns true if the notes play instruments
-	bool IsInstrumentMode() const;
+	// Returns the song
+	const FModuleSong_IT* GetSong() const { return m_pSong; }
+	// Returns a slave channel
+	FModuleVirtualChannel_IT* GetSlave(int iSlave) const { return m_Slaves[iSlave].GetPtr(); }
+	// Returns the slave of the last new note that the envelopes with carry continue from
+	const FModuleVirtualChannel_IT* GetLastSlave() const { return m_pLastSlave; }
 
 private:
 	// Returns the first order from iOrder that plays a pattern or -1 at the end of the song. The search can wrap to order 0 once like IT2 does at the end of the song
@@ -107,6 +106,7 @@ private:
 	void SetDefaultMIDIConfiguration();
 
 private:
+	const FModuleSong_IT* m_pSong;
 	FArray<FModuleChannel_IT*> m_Hosts;									// Host channels in index order, owned by the replayer
 	FArray<FUniquePtr<FModuleVirtualChannel_IT>> m_Slaves;				// Slave channels
 	const FModuleVirtualChannel_IT* m_pLastSlave = nullptr;				// Slave of the last new note of the same instrument

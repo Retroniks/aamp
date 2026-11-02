@@ -15,7 +15,8 @@ static constexpr uint8 ST2_TEMPO_TABLE[16] = { 140, 50, 25, 15, 10, 7, 6, 4, 3, 
 // Description:	N/A
 // ----------------------------------------------------------------
 FModuleSequencer_ST2::FModuleSequencer_ST2(const FModuleSong* pSong, FModuleState* pState)
-	: FModuleSequencer(pSong, pState)
+	: FModuleSequencer(pState)
+	, m_pSong(static_cast<const FModuleSong_ST2*>(pSong))
 {
 	F_ASSERT(pSong->IsTracker(FModuleSong::TRACKER_ST2));
 }

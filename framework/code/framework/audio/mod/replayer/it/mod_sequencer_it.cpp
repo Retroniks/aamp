@@ -13,7 +13,8 @@
 // Description:	N/A
 // ----------------------------------------------------------------
 FModuleSequencer_IT::FModuleSequencer_IT(const FModuleSong* pSong, FModuleState* pState)
-	: FModuleSequencer(pSong, pState)
+	: FModuleSequencer(pState)
+	, m_pSong(static_cast<const FModuleSong_IT*>(pSong))
 {
 	F_ASSERT(pSong->IsTracker(FModuleSong::TRACKER_IT));
 	m_GlobalVolume = uint8(pSong->GetInitialGlobalVolume());

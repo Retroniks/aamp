@@ -12,7 +12,8 @@
 // Description:	N/A
 // ----------------------------------------------------------------
 FModuleSequencer_FT2::FModuleSequencer_FT2(const FModuleSong* pSong, FModuleState* pState)
-	: FModuleSequencer(pSong, pState)
+	: FModuleSequencer(pState)
+	, m_pSong(static_cast<const FModuleSong_FT2*>(pSong))
 {
 	F_ASSERT(pSong->IsTracker(FModuleSong::TRACKER_FT2));
 }
@@ -37,7 +38,8 @@ bool FModuleSequencer_FT2::ResetRow()
 	// The new order starts at the row of the last E6x, Bxx or Dxx on the row
 	if (m_bPatternBreak)
 	{
-		bMoved = ApplyPatternBreak(m_BreakPos);
+		const int iOrder = m_PatternBreakOrder >= 0 ? m_PatternBreakOrder : m_pState->GetOrder() + 1;
+		bMoved = m_pState->SetOrder(iOrder, m_BreakPos);
 
 		if (bMoved)
 			m_BreakPos = 0;
@@ -51,7 +53,9 @@ bool FModuleSequencer_FT2::ResetRow()
 		bMoved = true;
 	}
 
-	ClearPatternJumps();
+	m_bPatternBreak = false;
+	m_PatternRepeatPos = -1;
+	m_PatternBreakOrder = -1;
 
 	return bMoved;
 }
@@ -70,12 +74,23 @@ bool FModuleSequencer_FT2::SetNextOrder()
 }
 
 // ----------------------------------------------------------------
+// Function:	SetGlobalVolume
+// Description:	N/A
+// ----------------------------------------------------------------
+void FModuleSequencer_FT2::SetGlobalVolume(int GlobalVolume)
+{
+	if (m_pState->SetGlobalVolume(GlobalVolume))
+		m_pState->FlagGlobalMixerChange(F_MOD_MIXERCHANGE_VOLUME);
+}
+
+// ----------------------------------------------------------------
 // Function:	SetPatternJump
 // Description:	N/A
 // ----------------------------------------------------------------
 void FModuleSequencer_FT2::SetPatternJump(int iOrder)
 {
-	SetPatternJumpOrder(iOrder);
+	m_bPatternBreak = true;
+	m_PatternBreakOrder = iOrder;
 	m_BreakPos = 0;
 }
 

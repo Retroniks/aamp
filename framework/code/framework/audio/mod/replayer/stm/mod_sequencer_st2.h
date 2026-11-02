@@ -38,15 +38,14 @@ public:
 	// Effect: Ends the pattern after the row
 	void DoPatternBreak();
 
-	// Returns the C2 rate a note without a sample number uses, the last one loaded on the row
-	uint16 GetRowC2Frequency() const { return m_RowC2Frequency; }
 	// Sets the C2 rate of a sample loaded on the row
 	void SetRowC2Frequency(uint16 C2Frequency) { m_RowC2Frequency = C2Frequency; }
+	// Returns the C2 rate of the last sample loaded on the row
+	uint16 GetRowC2Frequency() const { return m_RowC2Frequency; }
 	// Returns the ticks per second of the last tick
-	int GetPlayedTickRate() const { return m_PlayedTickRate; }
-
+	uint8 GetPlayedTickRate() const { return m_PlayedTickRate; }
 	// Returns the song
-	const FModuleSong_ST2* GetSong() const { return static_cast<const FModuleSong_ST2*>(FModuleSequencer::GetSong()); }
+	const FModuleSong_ST2* GetSong() const { return m_pSong; }
 
 	// Returns the ticks per second of a tempo byte, at least 1
 	static int GetTickRate(uint8 Tempo);
@@ -56,12 +55,13 @@ private:
 	bool EnterNextOrder();
 
 private:
-	uint16 m_iNextOrder = 0;						// Order index that plays after the pattern
-	uint16 m_iFirstOrder = 0;						// Order index a 99 goes back to
-	uint16 m_RowC2Frequency = FModuleSong_ST2::C2_FREQUENCY;
-	uint8 m_TickRate = 0;							// Ticks per second of the tick
-	uint8 m_NextTickRate = 0;						// Ticks per second of the next tick
-	uint8 m_PlayedTickRate = 0;						// Ticks per second of the last tick
-	bool m_bChangePattern = false;					// The next row enters the next order
-	bool m_bEnded = false;							// The song ends
+	const FModuleSong_ST2* m_pSong;
+	uint16 m_iNextOrder = 0;									// Order index that plays after the pattern
+	uint16 m_iFirstOrder = 0;									// Order index a 99 goes back to
+	uint16 m_RowC2Frequency = FModuleSong_ST2::C2_FREQUENCY;	// C2 rate of the last sample loaded on the row
+	uint8 m_TickRate = 0;										// Ticks per second of the tick
+	uint8 m_NextTickRate = 0;									// Ticks per second of the next tick
+	uint8 m_PlayedTickRate = 0;									// Ticks per second of the last tick
+	bool m_bChangePattern = false;								// The next row enters the next order
+	bool m_bEnded = false;										// The song ends
 };

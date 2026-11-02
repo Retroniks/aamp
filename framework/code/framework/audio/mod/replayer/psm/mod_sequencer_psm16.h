@@ -58,13 +58,14 @@ public:
 	void DoPatternDelay(int Delay);
 
 	// Returns the song
-	const FModuleSong_PSM16* GetSong() const { return static_cast<const FModuleSong_PSM16*>(FModuleSequencer::GetSong()); }
+	const FModuleSong_PSM16* GetSong() const { return m_pSong; }
 
 private:
 	// Loads the pattern of the order index at the break row. Returns false if the section ends
 	bool EnterOrder();
 
 private:
+	const FModuleSong_PSM16* m_pSong;
 	uint16 m_iOrder = 0;				// Order index
 	uint16 m_CurLine = 0;				// Row
 	uint16 m_NumLines = 0;				// Rows of the pattern

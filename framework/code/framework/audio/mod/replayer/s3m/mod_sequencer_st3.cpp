@@ -12,7 +12,8 @@
 // Description:	N/A
 // ----------------------------------------------------------------
 FModuleSequencer_ST3::FModuleSequencer_ST3(const FModuleSong* pSong, FModuleState* pState)
-	: FModuleSequencer(pSong, pState)
+	: FModuleSequencer(pState)
+	, m_pSong(static_cast<const FModuleSong_ST3*>(pSong))
 {
 	F_ASSERT(pSong->IsTracker(FModuleSong::TRACKER_ST3));
 }
@@ -63,7 +64,26 @@ bool FModuleSequencer_ST3::ResetRow()
 	if (m_bPatternBreak && m_PatternBreakOrder < 0)
 		m_PatternBreakOrder = FindOrder(m_pState->GetOrder() + 1, true);
 
-	return FModuleSequencer::ResetRow();
+	bool bMoved = false;
+
+	if (m_bPatternBreak)
+	{
+		const int iOrder = m_PatternBreakOrder >= 0 ? m_PatternBreakOrder : m_pState->GetOrder() + 1;
+		bMoved = m_pState->SetOrder(iOrder, m_PatternBreakRow);
+	}
+
+	if (m_PatternRepeatPos >= 0)
+	{
+		m_pState->SetRow(m_PatternRepeatPos);
+		bMoved = true;
+	}
+
+	m_bPatternBreak = false;
+	m_PatternBreakRow = 0;
+	m_PatternRepeatPos = -1;
+	m_PatternBreakOrder = -1;
+
+	return bMoved;
 }
 
 // ----------------------------------------------------------------
@@ -113,8 +133,11 @@ void FModuleSequencer_ST3::SetPatternJump(int iOrder)
 {
 	// No row reset
 	iOrder = FindOrder(iOrder, true);
-	if (iOrder >= 0)
-		SetPatternJumpOrder(iOrder);
+	if (iOrder < 0)
+		return;
+
+	m_bPatternBreak = true;
+	m_PatternBreakOrder = iOrder < GetSong()->GetNumOrders() ? iOrder : 0;
 }
 
 // ----------------------------------------------------------------
@@ -126,7 +149,8 @@ void FModuleSequencer_ST3::SetPatternBreak(int Row)
 	// A break inside a pattern loop waits for the loop to end
 	if (m_PatternLoopCount == -1)
 	{
-		FModuleSequencer::SetPatternBreak(Row);
+		m_bPatternBreak = true;
+		m_PatternBreakRow = Row;
 		m_DeferredPatternBreak = -1;
 	}
 	else
@@ -141,16 +165,7 @@ void FModuleSequencer_ST3::SetPatternDelay(int Delay)
 {
 	// A repeat sets up SE again but its delay is still counting
 	if (m_PatternDelay <= 0 && !m_bPatternDelayRow)
-		FModuleSequencer::SetPatternDelay(Delay);
-}
-
-// ----------------------------------------------------------------
-// Function:	GetGlobalVolume
-// Description:	N/A
-// ----------------------------------------------------------------
-int FModuleSequencer_ST3::GetGlobalVolume() const
-{
-	return m_pState->GetGlobalVolume();
+		m_PatternDelay = Delay;
 }
 
 // ----------------------------------------------------------------
@@ -172,7 +187,7 @@ void FModuleSequencer_ST3::DoPatternRepeat(int Count)
 
 		// Jump back
 		if (m_PatternLoopCount > 0)
-			SetPatternRepeatPos(m_PatternLoopStart);
+			m_PatternRepeatPos = m_PatternLoopStart;
 
 		// End of repeat
 		if (--m_PatternLoopCount == -1)
@@ -181,11 +196,21 @@ void FModuleSequencer_ST3::DoPatternRepeat(int Count)
 
 			if (m_DeferredPatternBreak != -1)
 			{
-				FModuleSequencer::SetPatternBreak(m_DeferredPatternBreak);
+				m_bPatternBreak = true;
+				m_PatternBreakRow = m_DeferredPatternBreak;
 				m_DeferredPatternBreak = -1;
 			}
 		}
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	GetGlobalVolume
+// Description:	N/A
+// ----------------------------------------------------------------
+int FModuleSequencer_ST3::GetGlobalVolume() const
+{
+	return m_pState->GetGlobalVolume();
 }
 
 // ----------------------------------------------------------------

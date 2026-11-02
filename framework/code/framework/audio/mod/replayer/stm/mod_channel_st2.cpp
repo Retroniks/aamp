@@ -105,7 +105,7 @@ void FModuleChannel_ST2::StepPosition()
 
 	if (Position < End)
 	{
-		Position += (uint64(m_Rate) << 16) / uint32(FMax(m_pSequencer->GetPlayedTickRate(), 1));
+		Position += (uint64(m_Rate) << 16) / uint32(FMax(int(m_pSequencer->GetPlayedTickRate()), 1));
 
 		if (Position >= End)
 		{

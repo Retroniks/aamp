@@ -21,25 +21,34 @@ public:
 
 	// Creates a Fast Tracker II channel
 	virtual FModuleChannel* CreateChannel() override;
-	// Returns the song
-	const FModuleSong_FT2* GetSong() const { return static_cast<const FModuleSong_FT2*>(FModuleSequencer::GetSong()); }
 
 	// Starts a new order at the shared break row and drops a repeat on a row that breaks
 	virtual bool ResetRow() override;
 	// Starts the next order at the shared break row
 	virtual bool SetNextOrder() override;
 
+	// Set global volume (0 - 64)
+	void SetGlobalVolume(int GlobalVolume);
 	// Jump to an order after the current row
-	virtual void SetPatternJump(int iOrder) override;
+	void SetPatternJump(int iOrder);
 	// Break to a row of the next order after the current row
-	virtual void SetPatternBreak(int Row) override;
+	void SetPatternBreak(int Row);
 	// Jump back to a row of the pattern after the current row
-	virtual void SetPatternRepeatPos(int Row) override;
+	void SetPatternRepeatPos(int Row);
+	// Repeat the current row a number of times after it has played
+	void SetPatternDelay(int Delay) { m_PatternDelay = Delay; }
+
+	// Returns the song
+	const FModuleSong_FT2* GetSong() const { return m_pSong; }
 
 private:
 	// Applies the break, jump or repeat of a pattern delay row after its first pass
 	virtual void ResetPatternDelayRow() override;
 
 private:
-	int m_BreakPos = 0;	// Row that E6x, Bxx and Dxx share in place of m_PatternBreakRow, used and cleared by the next order change
+	const FModuleSong_FT2* m_pSong;
+	int m_BreakPos = 0;				// Row that E6x, Bxx and Dxx share, used and cleared by the next order change
+	int m_PatternBreakOrder = -1;	// Order a jump on the current row goes to, -1 for the next order
+	int m_PatternRepeatPos = -1;	// Row a pattern loop on the current row jumps back to, -1 for none
+	bool m_bPatternBreak = false;	// Used both for break and jump
 };

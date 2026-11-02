@@ -24,8 +24,6 @@ public:
 
 	// Creates a Scream Tracker 3 channel
 	virtual FModuleChannel* CreateChannel() override;
-	// Returns the song
-	const FModuleSong_ST3* GetSong() const { return static_cast<const FModuleSong_ST3*>(FModuleSequencer::GetSong()); }
 
 	// Moves to the first order from iOrder that plays a pattern
 	virtual bool SetStartOrder(int iOrder) override;
@@ -39,18 +37,21 @@ public:
 	virtual uint32 GetPatternLoopState() const override;
 
 	// Set global volume without applying it to playing voices
-	virtual void SetGlobalVolume(int GlobalVolume) override;
+	void SetGlobalVolume(int GlobalVolume);
 	// Jump to an order after the current row, keeping the row of a break
-	virtual void SetPatternJump(int iOrder) override;
+	void SetPatternJump(int iOrder);
 	// Break to a row of the next order, deferred to the end of a pattern loop
-	virtual void SetPatternBreak(int Row) override;
+	void SetPatternBreak(int Row);
 	// Pattern delay, only the first on a row is used
-	virtual void SetPatternDelay(int Delay) override;
+	void SetPatternDelay(int Delay);
+
+	// Pattern loop (SBx) on the current row
+	void DoPatternRepeat(int Count);
 
 	// Returns the global volume (0 - 64)
 	int GetGlobalVolume() const;
-	// Pattern loop (SBx) on the current row
-	void DoPatternRepeat(int Count);
+	// Returns the song
+	const FModuleSong_ST3* GetSong() const { return m_pSong; }
 
 private:
 	// Marks the row as a pattern delay repeat
@@ -60,6 +61,12 @@ private:
 	int FindOrder(int iOrder, bool bWrap) const;
 
 private:
+	const FModuleSong_ST3* m_pSong;
+	int32 m_PatternBreakRow = 0;		// Row the next order starts at after a break on the current row
+	int32 m_PatternBreakOrder = -1;		// Order a jump on the current row goes to, -1 for the next order
+	int32 m_PatternRepeatPos = -1;		// Row a pattern loop on the current row jumps back to, -1 for none
+	bool m_bPatternBreak = false;		// Used both for break and jump
+
 	// Pattern loop is global in ST3
 	int32 m_PatternLoopStart = 0;
 	int32 m_PatternLoopCount = -1;

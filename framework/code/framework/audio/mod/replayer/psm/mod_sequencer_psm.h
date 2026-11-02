@@ -127,13 +127,13 @@ public:
 	// Returns the sample number an instrument maps to
 	int GetMappedSample(int iInstrument) const { return m_aSampleMap[iInstrument] & 0xFF; }
 	// Returns the number of channels the playing sub song has
-	int GetNumSongChannels() const { return m_nSongChannels; }
-	// Returns the setup of a channel
-	LChannelSetup& GetChannelSetup(int iChannel) { return m_aChannelSetup[iChannel]; }
+	int32 GetNumSongChannels() const { return m_nSongChannels; }
 	// Returns a voice
 	const LVoice& GetVoice(int iVoice) const { return m_aVoices[iVoice]; }
+	// Returns the setup of a channel
+	LChannelSetup& GetChannelSetup(int iChannel) { return m_aChannelSetup[iChannel]; }
 	// Returns the song
-	const FModuleSong_PSM* GetSong() const { return static_cast<const FModuleSong_PSM*>(FModuleSequencer::GetSong()); }
+	const FModuleSong_PSM* GetSong() const { return m_pSong; }
 
 	// Returns the left and right level (0 - 127) of a voice
 	static void GetVoiceLevels(const LVoice& Voice, int& rLevelL, int& rLevelR);
@@ -147,6 +147,7 @@ private:
 	LScriptResult RunPlayOp(const FModuleSong_PSM::LLine& Line);
 
 private:
+	const FModuleSong_PSM* m_pSong;
 	FModuleChannel_PSM* m_apChannels[MAX_CHANNELS] = {};
 	LChannelSetup m_aChannelSetup[MAX_CHANNELS];
 	LVoice m_aVoices[MAX_VOICES];

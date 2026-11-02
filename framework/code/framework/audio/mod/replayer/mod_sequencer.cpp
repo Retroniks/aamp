@@ -19,9 +19,8 @@
 // Function:	FModuleSequencer
 // Description:	N/A
 // ----------------------------------------------------------------
-FModuleSequencer::FModuleSequencer(const FModuleSong* pSong, FModuleState* pState)
+FModuleSequencer::FModuleSequencer(FModuleState* pState)
 {
-	m_pSong = pSong;
 	m_pState = pState;
 }
 
@@ -68,28 +67,6 @@ bool FModuleSequencer::SetStartOrder(int iOrder)
 }
 
 // ----------------------------------------------------------------
-// Function:	ResetRow
-// Description:	N/A
-// ----------------------------------------------------------------
-bool FModuleSequencer::ResetRow()
-{
-	bool bMoved = false;
-
-	if (m_bPatternBreak)
-		bMoved = ApplyPatternBreak(m_PatternBreakRow);
-
-	if (m_PatternRepeatPos >= 0)
-	{
-		m_pState->SetRow(m_PatternRepeatPos);
-		bMoved = true;
-	}
-
-	ClearPatternJumps();
-
-	return bMoved;
-}
-
-// ----------------------------------------------------------------
 // Function:	StepPatternDelay
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -111,88 +88,4 @@ bool FModuleSequencer::StepPatternDelay()
 bool FModuleSequencer::SetNextOrder()
 {
 	return m_pState->SetNextOrder(0);
-}
-
-// ----------------------------------------------------------------
-// Function:	SetGlobalVolume
-// Description:	N/A
-// ----------------------------------------------------------------
-void FModuleSequencer::SetGlobalVolume(int GlobalVolume)
-{
-	if (m_pState->SetGlobalVolume(GlobalVolume))
-		m_pState->FlagGlobalMixerChange(F_MOD_MIXERCHANGE_VOLUME);
-}
-
-// ----------------------------------------------------------------
-// Function:	SetPatternJump
-// Description:	N/A
-// ----------------------------------------------------------------
-void FModuleSequencer::SetPatternJump(int iOrder)
-{
-	SetPatternJumpOrder(iOrder);
-	m_PatternBreakRow = 0;
-}
-
-// ----------------------------------------------------------------
-// Function:	SetPatternBreak
-// Description:	N/A
-// ----------------------------------------------------------------
-void FModuleSequencer::SetPatternBreak(int Row)
-{
-	m_bPatternBreak = true;
-	m_PatternBreakRow = Row;
-}
-
-// ----------------------------------------------------------------
-// Function:	SetPatternRepeatPos
-// Description:	N/A
-// ----------------------------------------------------------------
-void FModuleSequencer::SetPatternRepeatPos(int Row)
-{
-	m_PatternRepeatPos = Row;
-}
-
-// ----------------------------------------------------------------
-// Function:	SetPatternDelay
-// Description:	N/A
-// ----------------------------------------------------------------
-void FModuleSequencer::SetPatternDelay(int Delay)
-{
-	m_PatternDelay = Delay;
-}
-
-// ----------------------------------------------------------------
-// Function:	SetPatternJumpOrder
-// Description:	N/A
-// ----------------------------------------------------------------
-void FModuleSequencer::SetPatternJumpOrder(int iOrder)
-{
-	if (iOrder >= m_pSong->GetNumOrders())
-		iOrder = 0; // TODO: Verify this
-
-	m_bPatternBreak = true;
-	m_PatternBreakOrder = iOrder;
-}
-
-// ----------------------------------------------------------------
-// Function:	ApplyPatternBreak
-// Description:	N/A
-// ----------------------------------------------------------------
-bool FModuleSequencer::ApplyPatternBreak(int Row)
-{
-	const int iOrder = m_PatternBreakOrder >= 0 ? m_PatternBreakOrder : m_pState->GetOrder() + 1;
-
-	return m_pState->SetOrder(iOrder, Row);
-}
-
-// ----------------------------------------------------------------
-// Function:	ClearPatternJumps
-// Description:	N/A
-// ----------------------------------------------------------------
-void FModuleSequencer::ClearPatternJumps()
-{
-	m_bPatternBreak = false;
-	m_PatternBreakRow = 0;
-	m_PatternRepeatPos = -1;
-	m_PatternBreakOrder = -1;
 }
