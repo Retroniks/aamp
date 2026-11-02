@@ -95,17 +95,28 @@ public:
 
 		FCanvasRect TextRect = ContentRect;
 
-		for (int i = 0; i < F_ARRAY_LENGTH(m_aIcons); i++)
+		for (int i = 0; i < F_ARRAY_LENGTH(m_aPrefixIcons); i++)
 		{
-			if (m_aIcons[i].IsValidKey())
+			if (m_aPrefixIcons[i].IsValidKey())
 			{
-				const FStyleBrush& Brush = pStyleSheet->FindBrush(m_aIcons[i]);
+				const FStyleBrush& Brush = pStyleSheet->FindBrush(m_aPrefixIcons[i]);
 				Brush.Paint(pCanvas, TextRect);
 				TextRect.TranslateLeft(Brush.GetWidth() + 2);
 			}
 		}
 
-		pCanvas->PaintText(TextRect, m_Text, pFont, GetTextColor(pStyleSheet), F_TEXTSTYLE_ALIGN_V_CENTER);
+		const ivec2 MeasuredSize = pCanvas->PaintText(TextRect, m_Text, pFont, GetTextColor(pStyleSheet), F_TEXTSTYLE_ALIGN_V_CENTER);
+		TextRect.TranslateLeft(MeasuredSize.x + 2);
+
+		for (int i = 0; i < F_ARRAY_LENGTH(m_aPostfixIcons); i++)
+		{
+			if (m_aPostfixIcons[i].IsValidKey())
+			{
+				const FStyleBrush& Brush = pStyleSheet->FindBrush(m_aPostfixIcons[i]);
+				Brush.Paint(pCanvas, TextRect);
+				TextRect.TranslateLeft(Brush.GetWidth() + 2);
+			}
+		}
 
 		PaintSelection(pStyleSheet, pCanvas, ContentRect, PaintFlags);
 	}
@@ -116,12 +127,23 @@ public:
 		{
 			const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
 			ivec2 DesiredSize = pTextProcessor->Measure(m_Text, pFont, 0);
+			DesiredSize.x += 2;
 
-			for (int i = 0; i < F_ARRAY_LENGTH(m_aIcons); i++)
+			for (int i = 0; i < F_ARRAY_LENGTH(m_aPrefixIcons); i++)
 			{
-				if (m_aIcons[i].IsValidKey())
+				if (m_aPrefixIcons[i].IsValidKey())
 				{
-					const FStyleBrush& Brush = pStyleSheet->FindBrush(m_aIcons[i]);
+					const FStyleBrush& Brush = pStyleSheet->FindBrush(m_aPrefixIcons[i]);
+					DesiredSize.x += Brush.GetWidth() + 2;
+					DesiredSize.y = FMax(DesiredSize.y, Brush.GetHeight());
+				}
+			}
+
+			for (int i = 0; i < F_ARRAY_LENGTH(m_aPostfixIcons); i++)
+			{
+				if (m_aPostfixIcons[i].IsValidKey())
+				{
+					const FStyleBrush& Brush = pStyleSheet->FindBrush(m_aPostfixIcons[i]);
 					DesiredSize.x += Brush.GetWidth() + 2;
 					DesiredSize.y = FMax(DesiredSize.y, Brush.GetHeight());
 				}
@@ -135,7 +157,8 @@ public:
 
 public:
 	FString m_Text;
-	FHashKey m_aIcons[3];
+	FHashKey m_aPrefixIcons[2];
+	FHashKey m_aPostfixIcons[2];
 
 	int m_iOrder;
 	int m_iSong;
@@ -612,7 +635,7 @@ void AMainFrame::RefreshPlaylistWidget()
 		Item->m_Text = Filename;
 		Item->m_iOrder = i;
 		Item->m_iSong = m_Playlist.GetSongIndex(i);
-		Item->m_aIcons[0] = "ICON." + Extension;
+		Item->m_aPrefixIcons[0] = "ICON." + Extension;
 
 		SetItemStarred(Item, m_Starred.IsStarred(Path));
 		SetItemPlaying(Item, i == iPlaying);
@@ -746,12 +769,12 @@ void AMainFrame::SetItemPlaying(const FSharedPtr<APlaylistSongWidget>& Item, boo
 		if (bPlaying)
 		{
 			Item->SetStyle("PLAYLIST.ITEM.PLAYING");
-			Item->m_aIcons[2] = "ICON.PLAYING";
+			Item->m_aPostfixIcons[0] = "ICON.PLAYING";
 		}
 		else
 		{
 			Item->SetStyle("PLAYLIST.ITEM");
-			Item->m_aIcons[2] = "";
+			Item->m_aPostfixIcons[0] = "";
 		}
 	}
 }
@@ -763,9 +786,9 @@ void AMainFrame::SetItemPlaying(const FSharedPtr<APlaylistSongWidget>& Item, boo
 void AMainFrame::SetItemStarred(const FSharedPtr<APlaylistSongWidget>& Item, bool bStarred)
 {
 	if (bStarred)
-		Item->m_aIcons[1] = "ICON.STARRED";
+		Item->m_aPrefixIcons[1] = "ICON.STARRED";
 	else
-		Item->m_aIcons[1] = "";
+		Item->m_aPrefixIcons[1] = "";
 
 	Item->Repaint();
 }
