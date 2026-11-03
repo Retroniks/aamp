@@ -58,11 +58,11 @@ class APatternView : public FFillLayout
 		const FColor32& ChannelMuted;
 		const FColor32& Border;
 		const FColor32& Fill;
-		const FColor32& Vis0;
-		const FColor32& Vis1;
+		const FColor32& VisualizationLo;
+		const FColor32& VisualizationHi;
 
-		const FColor128Linear Vis0Linear;
-		const FColor128Linear Vis1Linear;
+		const FColor128Linear VisualizationLoLinear;
+		const FColor128Linear VisualizationHiLinear;
 	};
 
 	struct LColorsLinear

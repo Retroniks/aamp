@@ -182,11 +182,11 @@ void APatternView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 		pStyleSheet->GetColor("CHANNELMUTED"),
 		pStyleSheet->GetColor("PATTERNBORDER"),
 		pStyleSheet->GetColor("PATTERNFILL"),
-		pStyleSheet->GetColor("VISUALIZATION0"),
-		pStyleSheet->GetColor("VISUALIZATION1"),
+		pStyleSheet->GetColor("VISUALIZATIONLO"),
+		pStyleSheet->GetColor("VISUALIZATIONHI"),
 
-		FColorTransfer::ToLinear(pStyleSheet->GetColor("VISUALIZATION0")),
-		FColorTransfer::ToLinear(pStyleSheet->GetColor("VISUALIZATION1")),
+		FColorTransfer::ToLinear(pStyleSheet->GetColor("VISUALIZATIONLO")),
+		FColorTransfer::ToLinear(pStyleSheet->GetColor("VISUALIZATIONHI")),
 	};
 
 	PaintBorders(pCanvas, Rect, nChannels, Metrics, Colors);
@@ -468,7 +468,7 @@ void APatternView::PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect,
 
 		F_ASSERT(ChannelInfo.m_NoteAge >= 0);
 		const float32 ColorBlend = ChannelInfo.m_NoteAge / (ChannelInfo.m_NoteAge + 16.0f);
-		const FColor32 ColorVisualization = FColorTransfer::ToSRGB8(FMath::Lerp(Colors.Vis0Linear, Colors.Vis1Linear, ColorBlend));
+		const FColor32 ColorVisualization = FColorTransfer::ToSRGB8(FMath::Lerp(Colors.VisualizationHiLinear, Colors.VisualizationLoLinear, ColorBlend));
 
 		if (m_Visualization == AVisualization::LEVELS || m_Visualization == AVisualization::LEVELS_WITH_PEAK)
 		{
@@ -500,9 +500,9 @@ void APatternView::PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect,
 					const int PeakHeight = ScaleToDisplay(Peak, Metrics.m_DisplayScale);
 					const int y = ChannelRect.GetBottom() - PeakHeight - Inset;
 					if (i == 0)
-						pCanvas->PaintLine(ivec2(ChannelRect.GetLeft() + LeftBarX, y), ivec2(ChannelRect.GetLeft() + LeftBarX + BarWidth, y), Colors.Vis0);
+						pCanvas->PaintLine(ivec2(ChannelRect.GetLeft() + LeftBarX, y), ivec2(ChannelRect.GetLeft() + LeftBarX + BarWidth, y), Colors.VisualizationHi);
 					else
-						pCanvas->PaintLine(ivec2(ChannelRect.GetLeft() + RightBarX, y), ivec2(ChannelRect.GetLeft() + RightBarX + BarWidth, y), Colors.Vis0);
+						pCanvas->PaintLine(ivec2(ChannelRect.GetLeft() + RightBarX, y), ivec2(ChannelRect.GetLeft() + RightBarX + BarWidth, y), Colors.VisualizationHi);
 				}
 			}
 		}
@@ -563,7 +563,7 @@ void APatternView::PaintSpectrum(FCanvas* pCanvas, const FCanvasRect& Rect, cons
 			const FCanvasRect ScreenRect(BarLeft, SpectrumRect.GetBottom() - BarHeight, BarRight, SpectrumRect.GetBottom());
 
 			const float32 ColorBlend = FClamp01(Magnitude * 8.0f);
-			const FColor32 BarColor = FColorTransfer::ToSRGB8(FMath::Lerp(Colors.Vis1Linear, Colors.Vis0Linear, ColorBlend));
+			const FColor32 BarColor = FColorTransfer::ToSRGB8(FMath::Lerp(Colors.VisualizationLoLinear, Colors.VisualizationHiLinear, ColorBlend));
 
 			pCanvas->PaintCustom(ScreenRect, TextureRect, &m_SpectrumAttrib, BarColor);
 		}
@@ -574,7 +574,7 @@ void APatternView::PaintSpectrum(FCanvas* pCanvas, const FCanvasRect& Rect, cons
 			if (PeakHeight > 0)
 			{
 				const int y = SpectrumRect.GetBottom() - PeakHeight - Inset;
-				pCanvas->PaintLine(ivec2(BarLeft, y), ivec2(BarRight, y), Colors.Vis0);
+				pCanvas->PaintLine(ivec2(BarLeft, y), ivec2(BarRight, y), Colors.VisualizationHi);
 			}
 		}
 	}

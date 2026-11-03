@@ -19,8 +19,8 @@
 	"PatternBorder":			vec4 "48, 48, 48, 255",
 	"PatternFill":				vec4 "32, 32, 32, 255",
 
-	"Visualization0":			vec4 "240, 128, 96, 192",
-	"Visualization1":			vec4 "240, 128, 96, 32",
+	"VisualizationLo":			vec4 "220, 128, 96, 32",
+	"VisualizationHi":			vec4 "220, 128, 96, 192",
 
 	"ClipWarning":				vec4 "255, 64, 8, 255"
 },
@@ -189,7 +189,7 @@
 	},
 	"Playlist.Item.Playing":
 	{
-		"Brush": "Playlist.Playing"
+		"Brush": "Highlight"
 	},
 
 	//
@@ -605,27 +605,18 @@
 		"Color": vec4 "0, 0, 0, 0.5",
 		"Margin": int "4"
 	},
-	"Playlist.Playing":
-	{
-		"Bitmap": "textures/selection.png",
-		"Type": "slice",
-		"Color": vec4 "0.941, 0.5, 0.376, 0.35",
-		"Margin": int "4"
-	},
 	"SectionButton.Active":
 	{
-		"Bitmap": "textures/selection.png",
-		"Type": "slice",
-		"Color": vec4 "0.941, 0.5, 0.376, 0.35",
-		"Margin": int "4"
-	},	
+		"Type": "compound",
+		"Brushes": [ "SectionButton.Inactive", "Highlight" ]
+	},
 	"SectionButton.Inactive":
 	{
 		"Bitmap": "textures/selection.png",
 		"Type": "slice",
 		"Color": vec4 "0.0, 0.0, 0.0, 0.35",
 		"Margin": int "4"
-	},	
+	},
 	"Icon.Playing":
 	{
 		"Bitmap": "textures/icon_playing.png",
