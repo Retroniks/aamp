@@ -4,7 +4,10 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/io/codec.h>
+#include <framework/base/io/codec_huffman.h>
+#include <framework/base/io/codec_miniz.h>
+#include <framework/base/io/codec_rle.h>
+#include <framework/base/io/codec_xor.h>
 #include <framework/base/io/memorystream.h>
 #include <framework/base/memory/memory.h>
 #include <framework/base/random/random.h>
@@ -129,3 +132,53 @@ static int FUnitTest_CodecMiniZ()
 	return RunCodecTest<FCodec_MiniZ>();
 }
 F_UNITTEST_REGISTER("FCodec", "MiniZ", FUnitTest_CodecMiniZ);
+
+// ----------------------------------------------------------------
+// Function:	FUnitTest_CodecXor
+// Description:	N/A
+// ----------------------------------------------------------------
+static int FUnitTest_CodecXor()
+{
+	return RunCodecTest<FCodec_Xor>();
+}
+F_UNITTEST_REGISTER("FCodec", "Xor", FUnitTest_CodecXor);
+
+// ----------------------------------------------------------------
+// Function:	FUnitTest_CodecXorKey
+// Description:	N/A
+// ----------------------------------------------------------------
+static int FUnitTest_CodecXorKey()
+{
+	const uint8 Data[] = { 'h', 'e', 'l', 'l', 'o', 0, 255, 'h', 'e', 'l', 'l', 'o' };
+
+	FCodec_Xor Codec(0x5A);
+	FMemoryReader Reader(Data, sizeof(Data));
+	FMemoryWriter Writer;
+	if (!Codec.Encode(Reader, Writer))
+		return __LINE__;
+
+	// Every byte is XORed with the key so repeated data stays repeated
+	if (Writer.GetSize() != sizeof(Data))
+		return __LINE__;
+
+	const uint8* pEncoded = static_cast<const uint8*>(Writer.GetPtr());
+	for (int i = 0; i < int(sizeof(Data)); i++)
+	{
+		if (pEncoded[i] != (Data[i] ^ 0x5A))
+			return __LINE__;
+	}
+	if (FMemory::Compare(pEncoded, pEncoded + 7, 5) != 0)
+		return __LINE__;
+
+	// The default key gives different data than another key
+	FCodec_Xor DefaultCodec;
+	FMemoryReader DefaultReader(Data, sizeof(Data));
+	FMemoryWriter DefaultWriter;
+	if (!DefaultCodec.Encode(DefaultReader, DefaultWriter))
+		return __LINE__;
+	if (FMemory::Compare(DefaultWriter.GetPtr(), pEncoded, sizeof(Data)) == 0)
+		return __LINE__;
+
+	return 0;
+}
+F_UNITTEST_REGISTER("FCodec", "XorKey", FUnitTest_CodecXorKey);
