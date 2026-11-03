@@ -47,12 +47,15 @@ public:
 		TYPE_SLICE,			// 9-slice scaling: corners are fixed, sides and middle stretch based on the margin
 		TYPE_FRAME,			// 9-slice scaling: corners and sides only, middle is not painted
 		TYPE_OUTER_FRAME,	// 9-slice frame outside the input rectangle where the sides tile and the middle is empty. Used for drop shadows
+		TYPE_COMPOUND,		// Paints other brushes in order. Has no image of its own and its children can not be compound
 	};
 
 	// Load
 	void Load(const FPropertyMapHashKey&, float32 DisplayScale);
 	// Paint brush
 	void Paint(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color = F_COLOR_WHITE) const;
+	// Paint brush centered around the specified position
+	void PaintCentered(FCanvas* pCanvas, const ivec2& Position, const FColor32& Color = F_COLOR_WHITE) const;
 
 	// Returns the texture width
 	int GetWidth() const { return m_TextureRect.GetWidth() * m_DisplayScale; }
@@ -98,6 +101,8 @@ public:
 	bool m_bDisplayScale = true;
 	// Integer display scale for brush dimensions
 	int m_DisplayScale = 1;
+	// Brushes to paint in order for TYPE_COMPOUND
+	FArray<const FStyleBrush*> m_Children;
 };
 
 // ----------------------------------------------------------------

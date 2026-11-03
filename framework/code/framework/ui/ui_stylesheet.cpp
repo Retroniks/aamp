@@ -120,6 +120,14 @@ void FStyleBrush::Load(const FPropertyMapHashKey& Properties, float32 DisplaySca
 // ----------------------------------------------------------------
 void FStyleBrush::Paint(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color) const
 {
+	if (m_Type == TYPE_COMPOUND)
+	{
+		for (const FStyleBrush* pChild : m_Children)
+			pChild->Paint(pCanvas, Rect, Color);
+
+		return;
+	}
+
 	if (!m_pTexture)
 		return;
 
@@ -147,6 +155,28 @@ void FStyleBrush::Paint(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor3
 	}
 
 	pCanvas->PopColor();
+}
+
+// ----------------------------------------------------------------
+// Function:	PaintCentered
+// Description:	N/A
+// ----------------------------------------------------------------
+void FStyleBrush::PaintCentered(FCanvas* pCanvas, const ivec2& Position, const FColor32& Color) const
+{
+	if (m_Type == TYPE_COMPOUND)
+	{
+		for (const FStyleBrush* pChild : m_Children)
+			pChild->PaintCentered(pCanvas, Position, Color);
+
+		return;
+	}
+
+	// Create a rectangle centered around the position
+	const int BrushWidth = GetWidth();
+	const int BrushHeight = GetHeight();
+	const FCanvasRect Rect = FCanvasRect::SizeConstruct(Position.x - (BrushWidth & ~1) / 2, Position.y - (BrushHeight & ~1) / 2, BrushWidth, BrushHeight);
+
+	Paint(pCanvas, Rect, Color);
 }
 
 // ----------------------------------------------------------------
@@ -393,11 +423,45 @@ bool FStyleSheet::Load(FGpuContext* pContext, const FString& Filename, LBitmapLo
 
 		m_Brushes.Reserve(Brushes.GetNumValues());
 
+		// Children of compound brushes by name, resolved to pointers when all brushes are loaded
+		struct LCompoundChildren
+		{
+			FHashKey m_Name;
+			FArray<FHashKey> m_ChildNames;
+		};
+		FArray<LCompoundChildren> CompoundChildren;
+
 		for (auto It = Brushes.GetIterator(); It.IsValid(); ++It)
 		{
 			F_ASSERT(It->IsMap());
 
 			const FPropertyMapHashKey& BrushProperties = It->GetMap();
+
+			// A compound brush paints other brushes in order and has no image of its own
+			FString TypeName;
+			if (BrushProperties.GetPropertyValue("TYPE", TypeName) && TypeName.GetLowerCase() == "compound")
+			{
+				FArray<FString> ChildNames;
+				if (!BrushProperties.GetArrayValues("BRUSHES", ChildNames) || ChildNames.IsEmpty())
+				{
+					FLog::Warning("FStyleSheet: Compound brush has no \"Brushes\" array");
+					continue;
+				}
+
+				LCompoundChildren Compound;
+				Compound.m_Name = It.GetKey();
+
+				for (const FString& rChildName : ChildNames)
+					Compound.m_ChildNames.PushBack(FHashKey(rChildName));
+
+				CompoundChildren.PushBack(FMove(Compound));
+
+				FStyleBrush CompoundBrush;
+				CompoundBrush.m_Type = FStyleBrush::TYPE_COMPOUND;
+				m_Brushes[It.GetKey()] = CompoundBrush;
+
+				continue;
+			}
 
 			FStyleBrush Brush;
 			FString BitmapFile;
@@ -433,6 +497,24 @@ bool FStyleSheet::Load(FGpuContext* pContext, const FString& Filename, LBitmapLo
 		// Set texture pointer on all brushes
 		for (auto It = m_Brushes.GetIterator(); It.IsValid(); ++It)
 			It->m_pTexture = m_Texture.GetPtr();
+
+		// Resolve the children of compound brushes now that no more brushes are added to the map
+		for (const LCompoundChildren& rCompound : CompoundChildren)
+		{
+			FStyleBrush& rCompoundBrush = *m_Brushes.Find(rCompound.m_Name);
+
+			for (const FHashKey& rChildName : rCompound.m_ChildNames)
+			{
+				auto ChildIt = m_Brushes.Find(rChildName);
+
+				if (!ChildIt.IsValid())
+					FLog::Warning("FStyleSheet: Compound brush \"%s\" uses missing brush \"%s\"", rCompound.m_Name.GetDebugString(), rChildName.GetDebugString());
+				else if (ChildIt->m_Type == FStyleBrush::TYPE_COMPOUND)
+					FLog::Warning("FStyleSheet: Compound brush \"%s\" uses compound brush \"%s\"", rCompound.m_Name.GetDebugString(), rChildName.GetDebugString());
+				else
+					rCompoundBrush.m_Children.PushBack(&*ChildIt);
+			}
+		}
 	}
 
 	// Load styles
@@ -468,15 +550,7 @@ void FStyleSheet::PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const F
 // ----------------------------------------------------------------
 void FStyleSheet::PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const ivec2& Position, const FColor32& Color) const
 {
-	const FStyleBrush& Brush = FindBrush(NameHash);
-
-	// Create a rectangle centered around the position
-	const int BrushWidth = Brush.GetWidth();
-	const int BrushHeight = Brush.GetHeight();
-	FCanvasRect Rect = FCanvasRect::SizeConstruct(Position.x - (BrushWidth & ~1) / 2, Position.y - (BrushHeight & ~1) / 2, BrushWidth, BrushHeight);
-
-	// Paint brush
-	Brush.Paint(pCanvas, Rect, Color);
+	FindBrush(NameHash).PaintCentered(pCanvas, Position, Color);
 }
 
 // ----------------------------------------------------------------
