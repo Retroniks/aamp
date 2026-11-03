@@ -42,19 +42,19 @@ public:
 	// Construct from a single value ranging from 0 to 1
 	explicit constexpr FColor32Impl(float32 X) : m_R(F_COLOR_F2I(X)), m_G(F_COLOR_F2I(X)), m_B(F_COLOR_F2I(X)), m_A(F_COLOR_F2I(X)) { }
 	// Construct from four RGBA values ranging from 0 to 1
-	constexpr FColor32Impl(float32 R, float32 G, float32 B, float32 A = 1.0f) : m_R(F_COLOR_F2I(R)), m_G(F_COLOR_F2I(G)), m_B(F_COLOR_F2I(B)), m_A(F_COLOR_F2I(A)) { }
+	explicit constexpr FColor32Impl(float32 R, float32 G, float32 B, float32 A = 1.0f) : m_R(F_COLOR_F2I(R)), m_G(F_COLOR_F2I(G)), m_B(F_COLOR_F2I(B)), m_A(F_COLOR_F2I(A)) { }
 	// Construct from a single value ranging from 0 to 255
 	explicit constexpr FColor32Impl(uint8 c) : m_R(c), m_G(c), m_B(c), m_A(c) { }
 	// Construct from a single 32-bit value with 8-bits components in order RGBA
 	explicit constexpr FColor32Impl(uint32 c) : m_R(c >> 24), m_G((c >> 16) & 0xFF), m_B((c >> 8) & 0xFF), m_A(c & 0xFF) { }
 	// Construct from four RGBA values ranging from 0 to 255
-	constexpr FColor32Impl(uint8 R, uint8 G, uint8 B, uint8 A = 255) : m_R(R), m_G(G), m_B(B), m_A(A) { }
+	explicit constexpr FColor32Impl(uint8 R, uint8 G, uint8 B, uint8 A = 255) : m_R(R), m_G(G), m_B(B), m_A(A) { }
 	// Construct from four RGBA values ranging from 0 to 255
-	constexpr FColor32Impl(int R, int G, int B, int A = 255) : m_R((uint8)R), m_G((uint8)G), m_B((uint8)B), m_A((uint8)A) { }
+	explicit constexpr FColor32Impl(int R, int G, int B, int A = 255) : m_R((uint8)R), m_G((uint8)G), m_B((uint8)B), m_A((uint8)A) { }
 	// Construct from another color but with a new alpha ranging from 0 to 1
-	constexpr FColor32Impl(const FColor32Impl& RGB, float32 A) : m_R(RGB.m_R), m_G(RGB.m_G), m_B(RGB.m_B), m_A(F_COLOR_F2I(A)) { }
+	explicit constexpr FColor32Impl(const FColor32Impl& RGB, float32 A) : m_R(RGB.m_R), m_G(RGB.m_G), m_B(RGB.m_B), m_A(F_COLOR_F2I(A)) { }
 	// Construct from another color but with a new alpha ranging from 0 to 255
-	constexpr FColor32Impl(const FColor32Impl& RGB, uint8 A) : m_R(RGB.m_R), m_G(RGB.m_G), m_B(RGB.m_B), m_A(A) { }
+	explicit constexpr FColor32Impl(const FColor32Impl& RGB, uint8 A) : m_R(RGB.m_R), m_G(RGB.m_G), m_B(RGB.m_B), m_A(A) { }
 	// Construct from a vec3 ranging from 0 to 1
 	explicit constexpr FColor32Impl(const vec3& v) : m_R(F_COLOR_F2IC(v.x)), m_G(F_COLOR_F2IC(v.y)), m_B(F_COLOR_F2IC(v.z)), m_A(255) { }
 	// Construct from a vec4 ranging from 0 to 1
@@ -159,19 +159,19 @@ public:
 	// Construct a black color
 	constexpr FColor128Impl() : m_R(0), m_G(0), m_B(0), m_A(0) { }
 	// Construct from a single value ranging from 0 to 1
-	constexpr FColor128Impl(float32 c) : m_R(c), m_G(c), m_B(c), m_A(c) { }
+	explicit constexpr FColor128Impl(float32 c) : m_R(c), m_G(c), m_B(c), m_A(c) { }
 	// Construct from four RGBA values ranging from 0 to 1
-	constexpr FColor128Impl(float32 R, float32 G, float32 B, float32 A = 1.0f) : m_R(R), m_G(G), m_B(B), m_A(A) { }
+	explicit constexpr FColor128Impl(float32 R, float32 G, float32 B, float32 A = 1.0f) : m_R(R), m_G(G), m_B(B), m_A(A) { }
 	// Construct from a single value ranging from 0 to 255
-	constexpr FColor128Impl(uint8 c) : m_R(F_COLOR_I2F(c)), m_G(F_COLOR_I2F(c)), m_B(F_COLOR_I2F(c)), m_A(F_COLOR_I2F(c)) { }
+	explicit constexpr FColor128Impl(uint8 c) : m_R(F_COLOR_I2F(c)), m_G(F_COLOR_I2F(c)), m_B(F_COLOR_I2F(c)), m_A(F_COLOR_I2F(c)) { }
 	// Construct from a single value ranging from 0 to 255
-	constexpr FColor128Impl(uint32 c) : m_R(F_COLOR_I2F(c >> 24)), m_G(F_COLOR_I2F((c >> 16) & 0xFF)), m_B(F_COLOR_I2F((c >> 8) & 0xFF)), m_A(F_COLOR_I2F(c & 0xFF)) { }
+	explicit constexpr FColor128Impl(uint32 c) : m_R(F_COLOR_I2F(c >> 24)), m_G(F_COLOR_I2F((c >> 16) & 0xFF)), m_B(F_COLOR_I2F((c >> 8) & 0xFF)), m_A(F_COLOR_I2F(c & 0xFF)) { }
 	// Construct from four RGBA values ranging from 0 to 255
-	constexpr FColor128Impl(uint8 R, uint8 G, uint8 B, uint8 A = 255) : m_R(F_COLOR_I2F(R)), m_G(F_COLOR_I2F(G)), m_B(F_COLOR_I2F(B)), m_A(F_COLOR_I2F(A)) { }
+	explicit constexpr FColor128Impl(uint8 R, uint8 G, uint8 B, uint8 A = 255) : m_R(F_COLOR_I2F(R)), m_G(F_COLOR_I2F(G)), m_B(F_COLOR_I2F(B)), m_A(F_COLOR_I2F(A)) { }
 	// Construct from another color but with a new alpha ranging from 0 to 1
-	constexpr FColor128Impl(const FColor128Impl& RGB, float32 A) : m_R(RGB.m_R), m_G(RGB.m_G), m_B(RGB.m_B), m_A(A) { }
+	explicit constexpr FColor128Impl(const FColor128Impl& RGB, float32 A) : m_R(RGB.m_R), m_G(RGB.m_G), m_B(RGB.m_B), m_A(A) { }
 	// Construct from another color but with a new alpha ranging from 0 to 255
-	constexpr FColor128Impl(const FColor128Impl& RGB, uint32 A) : m_R(RGB.m_R), m_G(RGB.m_G), m_B(RGB.m_B), m_A(F_COLOR_I2F(A)) { }
+	explicit constexpr FColor128Impl(const FColor128Impl& RGB, uint32 A) : m_R(RGB.m_R), m_G(RGB.m_G), m_B(RGB.m_B), m_A(F_COLOR_I2F(A)) { }
 	// Construct from a vec3 ranging from 0 to 1
 	explicit constexpr FColor128Impl(const vec3& v) : m_R(v.x), m_G(v.y), m_B(v.z), m_A(1.0f) { }
 	// Construct from a vec4 ranging from 0 to 1
@@ -269,11 +269,11 @@ public:
 	// Construct a black color
 	constexpr FColor128Impl() : m_R(0), m_G(0), m_B(0), m_A(0) { }
 	// Construct from four encoded sRGB values ranging from 0 to 1
-	constexpr FColor128Impl(float32 R, float32 G, float32 B, float32 A = 1.0f) : m_R(R), m_G(G), m_B(B), m_A(A) { }
+	explicit constexpr FColor128Impl(float32 R, float32 G, float32 B, float32 A = 1.0f) : m_R(R), m_G(G), m_B(B), m_A(A) { }
 	// Construct from an 8-bit sRGB color
-	constexpr FColor128Impl(const FColor32& Color) : m_R(Color.GetRedF32()), m_G(Color.GetGreenF32()), m_B(Color.GetBlueF32()), m_A(Color.GetAlphaF32()) { }
+	explicit constexpr FColor128Impl(const FColor32& Color) : m_R(Color.GetRedF32()), m_G(Color.GetGreenF32()), m_B(Color.GetBlueF32()), m_A(Color.GetAlphaF32()) { }
 	// Construct from an encoded sRGB color with a new alpha value
-	constexpr FColor128Impl(const FColor128Impl& RGB, float32 A) : m_R(RGB.m_R), m_G(RGB.m_G), m_B(RGB.m_B), m_A(A) { }
+	explicit constexpr FColor128Impl(const FColor128Impl& RGB, float32 A) : m_R(RGB.m_R), m_G(RGB.m_G), m_B(RGB.m_B), m_A(A) { }
 
 	// Returns the encoded red component
 	constexpr float32 GetRedF32() const { return m_R; }
