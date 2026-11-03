@@ -384,13 +384,30 @@ bool APlaylist::MovePlaying(int Delta)
 	if (!m_Songs.IsValidIndex(m_iPlayingSong))
 		return false;
 
-	const int iPlayingOrder = m_FilteredOrder.Find(m_iPlayingSong).GetValue() + Delta;
-	if (!m_FilteredOrder.IsValidIndex(iPlayingOrder))
+	const FValidatedIndex PlayingOrder = m_FilteredOrder.Find(m_iPlayingSong);
+
+	int iNextPlayingOrder;
+	if (PlayingOrder.IsValid())
+	{
+		iNextPlayingOrder = PlayingOrder.GetValue() + Delta;
+	}
+	else
+	{
+		iNextPlayingOrder = Delta > 0 ? 0 : m_FilteredOrder.GetNum() - 1;
+	}
+
+	if (m_FilteredOrder.IsValidIndex(iNextPlayingOrder))
+	{
+		m_iPlayingSong = m_FilteredOrder[iNextPlayingOrder];
+
+		return true;
+	}
+	else
+	{
+		m_iPlayingSong = -1;
+
 		return false;
-
-	m_iPlayingSong = m_FilteredOrder[iPlayingOrder];
-
-	return true;
+	}
 }
 
 // ----------------------------------------------------------------
