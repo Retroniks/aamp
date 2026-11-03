@@ -315,10 +315,11 @@ bool FGpuShaderCompiler::CompileNativeFormats(const FGpuShaderSource& Source, co
 		{
 			switch (Format)
 			{
-				case FGpuShaderFormat::OPENGL:
-					if (!CompileShaderSource_GLSL_OpenGL(Source, Combination, rBinary))
+				case FGpuShaderFormat::OPENGL3:
+				case FGpuShaderFormat::OPENGL4:
+					if (!CompileShaderSource_GLSL_OpenGL(Source, Combination, Format, rBinary))
 					{
-						FLog::Error("[FGpuShaderCompiler] Failed to compile shader source '%s' to OpenGL", Source.m_Name.GetPtr());
+						FLog::Error("[FGpuShaderCompiler] Failed to compile shader source '%s' to OpenGL %d", Source.m_Name.GetPtr(), Format == FGpuShaderFormat::OPENGL3 ? 3 : 4);
 						return false;
 					}
 					break;

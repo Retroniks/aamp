@@ -32,6 +32,7 @@ private:
 
 private:
 	FString m_Version;
+	FGpuShaderFormat m_Format = FGpuShaderFormat::OPENGL3;
 	FFlatMap<uint64, GLuint> m_Shaders;
 	FArray<FGpuShaderBinary> m_StagedBinaries;
 	FMutex m_StagedMutex;

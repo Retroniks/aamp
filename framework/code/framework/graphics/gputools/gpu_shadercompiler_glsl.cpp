@@ -478,37 +478,76 @@ FGpuShaderCompiler::FGpuShaderCompiler()
 
 // ----------------------------------------------------------------
 // Function:	CompileShaderSource_GLSL_OpenGL
-// Description:	N/A
+// Description:	The source gets the version of its target, which must match the context version of the OpenGL driver using it
 // ----------------------------------------------------------------
-bool FGpuShaderCompiler::CompileShaderSource_GLSL_OpenGL(const FGpuShaderSource& Source, int Combination, FGpuShaderBinary& rBinary)
+bool FGpuShaderCompiler::CompileShaderSource_GLSL_OpenGL(const FGpuShaderSource& Source, int Combination, FGpuShaderFormat Format, FGpuShaderBinary& rBinary)
 {
-	FGpuShaderIR& rIR = rBinary.GetIR(FGpuShaderFormat::OPENGL, Combination);
+	F_ASSERT(Format == FGpuShaderFormat::OPENGL3 || Format == FGpuShaderFormat::OPENGL4);
 
+	FGpuShaderIR& rIR = rBinary.GetIR(Format, Combination);
+
+	const int Version = Format == FGpuShaderFormat::OPENGL3 ? 330 : 460;
+	const FString Header = FStringFormat("#version %d core\n", Version) + m_HeaderOpenGL;
 	const FString FlagDefineString = GetFlagDefinesString(Source, Combination);
+
+	FUniquePtr<glslang::TShader> aShaders[F_GPU_MAX_SHADER_STAGES];
+	glslang::TProgram Program;
 
 	FString FinalSourceCode;
 	FinalSourceCode.Reserve(4095);
 
 	bool bSuccess = false;
 
-	// For GLSL to OpenGL compilation, we can directly copy the source code into the bytecode array
 	for (int iStage = 0; iStage < F_GPU_MAX_SHADER_STAGES; ++iStage)
 	{
 		const FString& SourceCode = Source.m_aSource[iStage];
-		if (SourceCode.IsNonEmpty())
-		{
-			FinalSourceCode = m_HeaderOpenGL;
-			FinalSourceCode += SHADER_STAGE_HEADERS[iStage];
-			FinalSourceCode += FlagDefineString;
-			FinalSourceCode += SourceCode;
+		if (SourceCode.IsEmpty())
+			continue;
 
-			rIR.m_aByteCode[iStage].SetNum(FinalSourceCode.GetLength());
-			FMemory::Copy(rIR.m_aByteCode[iStage].GetPtr(), FinalSourceCode.GetPtr(), FinalSourceCode.GetLength());
-			bSuccess = true;
+		// The driver compiles the source as it is stored, so this is also what glslang parses
+		FinalSourceCode = Header;
+		FinalSourceCode += SHADER_STAGE_HEADERS[iStage];
+		FinalSourceCode += FlagDefineString;
+		FinalSourceCode += SourceCode;
+
+		rIR.m_aByteCode[iStage].SetNum(FinalSourceCode.GetLength());
+		FMemory::Copy(rIR.m_aByteCode[iStage].GetPtr(), FinalSourceCode.GetPtr(), FinalSourceCode.GetLength());
+
+		// Pass the parts as separate strings so glslang reports line numbers within the shader source
+		const char* aSourceCodes[] = {
+			Header.GetPtr(),
+			SHADER_STAGE_HEADERS[iStage],
+			FlagDefineString.GetPtr(),
+			SourceCode.GetPtr()
+		};
+
+		// No client or target environment is set, which parses desktop GLSL as an OpenGL driver does
+		FUniquePtr<glslang::TShader> Shader(new glslang::TShader(GetGlslangStage(FGpuShaderStage(iStage))));
+		Shader->setStrings(aSourceCodes, F_ARRAY_LENGTH(aSourceCodes));
+
+		if (!Shader->parse(GetDefaultResources(), Version, false, EShMsgDefault))
+		{
+			FLog::Error("[FGpuShaderCompiler] glslang failed to parse shader source as GLSL %d", Version);
+			FLog::Print("%s:\n%s", Source.m_Name.GetPtr(), Shader->getInfoLog());
+			return false;
 		}
+
+		Program.addShader(Shader.GetPtr());
+		aShaders[iStage] = FMove(Shader);
+		bSuccess = true;
 	}
 
-	return bSuccess;
+	if (!bSuccess)
+		return false;
+
+	if (!Program.link(EShMsgDefault))
+	{
+		FLog::Error("[FGpuShaderCompiler] glslang failed to link program as GLSL %d", Version);
+		FLog::Print("%s:\n%s", Source.m_Name.GetPtr(), Program.getInfoLog());
+		return false;
+	}
+
+	return true;
 }
 
 // ----------------------------------------------------------------

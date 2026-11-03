@@ -11,7 +11,7 @@
 #include "gpu_types.h"
 
 constexpr inline int F_GPU_MAX_SHADER_LANGUAGES		= 1;	// Must match FGpuShaderLanguage
-constexpr inline int F_GPU_MAX_SHADER_FORMATS		= 3;	// Must match FGpuShaderFormat
+constexpr inline int F_GPU_MAX_SHADER_FORMATS		= 4;	// Must match FGpuShaderFormat
 constexpr inline int F_GPU_MAX_SHADER_STAGES		= 3;	// Must match FGpuShaderStage
 
 // Shader languages
@@ -23,7 +23,8 @@ enum class FGpuShaderLanguage : uint8
 // Shader IR formats
 enum class FGpuShaderFormat : uint8
 {
-	OPENGL,
+	OPENGL3,
+	OPENGL4,
 	SPIR_V,
 	SPIR_V_SDL
 };

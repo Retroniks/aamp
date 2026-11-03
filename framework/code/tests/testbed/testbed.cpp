@@ -215,7 +215,8 @@ public:
 		// Compile shader
 		FGpuShaderCompiler ShaderCompiler;
 		FArray<FGpuShaderBinary> ShaderBinaries;
-		F_VERIFY(ShaderCompiler.CompileDirectory("shaders/", "*.fshader", { FGpuShaderFormat::OPENGL, FGpuShaderFormat::SPIR_V, FGpuShaderFormat::SPIR_V_SDL }, ShaderBinaries));
+		F_VERIFY(ShaderCompiler.CompileDirectory("shaders/", "*.fshader", { FGpuShaderFormat::OPENGL3, FGpuShaderFormat::OPENGL4, FGpuShaderFormat::SPIR_V, FGpuShaderFormat::SPIR_V_SDL }, ShaderBinaries));
+		F_VERIFY(ShaderCompiler.CompileDirectory("shaders_gl4/", "*.fshader", { FGpuShaderFormat::OPENGL4, FGpuShaderFormat::SPIR_V, FGpuShaderFormat::SPIR_V_SDL }, ShaderBinaries));
 
 		// Create multiple windows with different GPU contexts
 		const char* aGpuContextClassNames[] = { "OpenGL3Drv", "OpenGLDrv", "Share", "SDLGpuDrv", "VulkanDrv", "StubGpuDrv" };

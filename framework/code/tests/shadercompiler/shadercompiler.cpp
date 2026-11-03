@@ -21,7 +21,7 @@
 // Command line definitions
 // ----------------------------------------------------------------
 static constexpr FCommandLineSwitchDef SHADERCOMPILER_SWITCH_OUTPUT = { 'o', "output", "Output directory (default: next to each source)", FCommandLineSwitchDef::REQUIRE_VALUE };
-static constexpr FCommandLineSwitchDef SHADERCOMPILER_SWITCH_FORMATS = { 'f', "formats", "Comma separated formats: opengl, spirv, spirv_sdl (default: all)", FCommandLineSwitchDef::REQUIRE_VALUE };
+static constexpr FCommandLineSwitchDef SHADERCOMPILER_SWITCH_FORMATS = { 'f', "formats", "Comma separated formats: opengl3, opengl4, spirv, spirv_sdl (default: all)", FCommandLineSwitchDef::REQUIRE_VALUE };
 static constexpr FCommandLineSwitchDef SHADERCOMPILER_SWITCH_QUIET = { 'q', "quiet", "Only print errors and the summary", 0 };
 static constexpr FCommandLineSwitchDef SHADERCOMPILER_SWITCH_HELP = { 'h', "help", "Show this help message", 0 };
 
@@ -35,10 +35,6 @@ static void PrintUsage(FCommandLine& rCmdLine)
 	FLog::Print("Usage: shadercompiler [<SWITCHES>] <" SHADER_SOURCE_PATTERN " file or directory> [...]\n\n");
 	rCmdLine.PrintHelp();
 	FLog::Print("\nPaths are relative to the working directory\n");
-	FLog::Print("\nExamples:\n");
-	FLog::Print("  shadercompiler source\\data\\shader\n");
-	FLog::Print("  shadercompiler -o=out gui.fshader blit.fshader\n");
-	FLog::Print("  shadercompiler -f=opengl,spirv source\\data\\shader\n");
 }
 
 // ----------------------------------------------------------------
@@ -54,7 +50,8 @@ static bool ParseFormats(const FString& Value, FArray<FGpuShaderFormat>& rFormat
 	};
 	static constexpr LFormatName FORMAT_NAMES[] =
 	{
-		{ "opengl", FGpuShaderFormat::OPENGL },
+		{ "opengl3", FGpuShaderFormat::OPENGL3 },
+		{ "opengl4", FGpuShaderFormat::OPENGL4 },
 		{ "spirv", FGpuShaderFormat::SPIR_V },
 		{ "spirv_sdl", FGpuShaderFormat::SPIR_V_SDL },
 	};
@@ -191,7 +188,7 @@ int FMain(int nArgs, const char** ppArgs)
 	}
 	else
 	{
-		Formats = { FGpuShaderFormat::OPENGL, FGpuShaderFormat::SPIR_V, FGpuShaderFormat::SPIR_V_SDL };
+		Formats = { FGpuShaderFormat::OPENGL3, FGpuShaderFormat::OPENGL4, FGpuShaderFormat::SPIR_V, FGpuShaderFormat::SPIR_V_SDL };
 	}
 
 	FPath OutputDirectory;

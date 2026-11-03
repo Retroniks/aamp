@@ -124,6 +124,7 @@ static bool ValidateStorageBufferBindings(GLuint hProgram, int nMaxBindings, con
 FGpuShaderRegistry_OpenGL::FGpuShaderRegistry_OpenGL(FGpuContext* pGpuContext, const FString& Version)
 {
 	m_Version = Version;
+	m_Format = m_Version.ParseInt32() >= 400 ? FGpuShaderFormat::OPENGL4 : FGpuShaderFormat::OPENGL3;
 	m_Shaders.Reserve(512);
 	m_bSupportsHardwarePCF = pGpuContext->GetCapabilities().m_bSupportsHardwarePCF;
 	m_bSupportsComputeShader = pGpuContext->GetCapabilities().m_bSupportsComputeShader;
@@ -176,16 +177,19 @@ bool FGpuShaderRegistry_OpenGL::LoadShaders(const FArray<FGpuShaderBinary>& Shad
 
 	for (const FGpuShaderBinary& Shader : Shaders)
 	{
-		if (!Shader.ContainsFormat(FGpuShaderFormat::OPENGL))
+		if (!Shader.ContainsFormat(m_Format))
 		{
-			FLog::Error("[OpenGLDrv] Shader '%s' was not compiled for OpenGL", Shader.GetName().GetPtr());
+			if (m_Format == FGpuShaderFormat::OPENGL3 && Shader.ContainsFormat(FGpuShaderFormat::OPENGL4))
+				FLog::Warning("[OpenGLDrv] Skipping shader '%s' (needs OpenGL 4)", Shader.GetName().GetPtr());
+			else
+				FLog::Error("[OpenGLDrv] Shader '%s' was not compiled for OpenGL %d", Shader.GetName().GetPtr(), m_Format == FGpuShaderFormat::OPENGL3 ? 3 : 4);
 			continue;
 		}
 
 		const int nCombinations = Shader.GetNumCombinations();
 		for (int Combination = 0; Combination < nCombinations; Combination++)
 		{
-			const FGpuShaderIR& IR = Shader.GetIR(FGpuShaderFormat::OPENGL, Combination);
+			const FGpuShaderIR& IR = Shader.GetIR(m_Format, Combination);
 
 			// Skip compute-only shaders if compute is not supported on this context
 			if (!m_bSupportsComputeShader && IR.ContainsStage(FGpuShaderStage::COMPUTE) && !IR.ContainsStage(FGpuShaderStage::VERTEX))
@@ -299,8 +303,7 @@ static GLuint CompileStageSource(const FGpuShaderBinary& Shader, int Combination
 // ----------------------------------------------------------------
 GLuint FGpuShaderRegistry_OpenGL::CompileCombination(const FGpuShaderBinary& Shader, uint32 Combination)
 {
-	const FGpuShaderIR& ShaderIR = Shader.GetIR(FGpuShaderFormat::OPENGL, Combination);
-	const FString VersionString = FStringFormat("#version %s core\n", m_Version.GetPtr());
+	const FGpuShaderIR& ShaderIR = Shader.GetIR(m_Format, Combination);
 
 	FString Source;
 	FArrayInplace<GLuint, F_GPU_MAX_SHADER_STAGES> StageShaders;
@@ -322,13 +325,12 @@ GLuint FGpuShaderRegistry_OpenGL::CompileCombination(const FGpuShaderBinary& Sha
 
 		const auto& ByteCode = ShaderIR.GetByteCode(Stage);
 
-		// Load source
-		Source = VersionString;
+		// Load source, which starts with its version line
+		Source = FString((const char*)ByteCode.GetPtr(), ByteCode.GetNum());
 
+		// The version line has to stay first
 		if (Stage == FGpuShaderStage::FRAGMENT && m_bSupportsHardwarePCF)
-			Source += "#define F_SUPPORTS_HARDWARE_PCF\n";
-
-		Source += FString((const char*)ByteCode.GetPtr(), ByteCode.GetNum());
+			Source.InsertAt(Source.Find('\n') + 1, FString("#define F_SUPPORTS_HARDWARE_PCF\n"));
 
 		// Compile source
 		const GLuint hStageShader = CompileStageSource(Shader, Combination, Stage, Source);
