@@ -78,6 +78,8 @@ public:
 	void RemoveChild(int iChild);
 	// Remove all children
 	void RemoveAllChildren();
+	// Replace all children with the widgets in the array, which receives the previous children
+	void SwapChildren(FArray<FSharedPtr<FWidget>>& rChildren);
 	// Return the number of children
 	int GetNumChildren() const { return m_Children.GetNum(); }
 	// Return child with the specified index

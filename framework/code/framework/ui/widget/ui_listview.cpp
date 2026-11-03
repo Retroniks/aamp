@@ -78,6 +78,18 @@ void FListView::ClearList()
 }
 
 // ----------------------------------------------------------------
+// Function:	SwapListItems
+// Description:	N/A
+// ----------------------------------------------------------------
+void FListView::SwapListItems(FArray<FSharedPtr<FWidget>>& rItems)
+{
+	Rearrange();
+
+	m_StackLayout->SwapChildren(rItems);
+	m_VerticalScrollBar->SetWindowPosition(0);
+}
+
+// ----------------------------------------------------------------
 // Function:	AddListItem
 // Description:	N/A
 // ----------------------------------------------------------------

@@ -237,6 +237,23 @@ void FCompoundWidgetLinear::RemoveAllChildren()
 	m_Children.Clear();
 }
 
+// ----------------------------------------------------------------
+// Function:	SwapChildren
+// Description:	N/A
+// ----------------------------------------------------------------
+void FCompoundWidgetLinear::SwapChildren(FArray< FSharedPtr<FWidget> >& rChildren)
+{
+	Rearrange();
+
+	// If the focused widget is a descendant, redirect focus to this widget
+	RedirectFocusIfDescendant(GetUserInterface(), GetThis(), GetThis());
+
+	for (const FSharedPtr<FWidget>& Child : rChildren)
+		Child->SetParent(this);
+
+	FSwap(m_Children, rChildren);
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
