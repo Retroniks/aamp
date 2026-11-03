@@ -85,6 +85,7 @@ void APlaylist::Clear()
 	m_Order.Clear();
 	m_FilteredOrder.Clear();
 	m_iPlayingSong = -1;
+	m_SongsRevision++;
 }
 
 // ----------------------------------------------------------------
@@ -134,6 +135,8 @@ void APlaylist::Load(const FArray<FPath>& Songs)
 			m_Songs.PushBack(Path);
 		}
 	}
+
+	m_SongsRevision++;
 
 	Filter(m_LastFilter);
 }
@@ -276,6 +279,7 @@ void APlaylist::Remove(int iSong)
 		m_iPlayingSong--;
 
 	m_Songs.RemoveAt(iSong);
+	m_SongsRevision++;
 	F_VERIFY(m_Order.Remove(iSong));
 	F_VERIFY(m_FilteredOrder.Remove(iSong));
 
@@ -340,7 +344,12 @@ void APlaylist::SetSelected(int iOrder)
 // ----------------------------------------------------------------
 void APlaylist::SetDisplayDirectoryLevels(int nDirectoryLevels)
 {
-	m_nDisplayDirectoryLevels = FMax(0, nDirectoryLevels);
+	const int nLevels = FMax(0, nDirectoryLevels);
+	if (nLevels != m_nDisplayDirectoryLevels)
+	{
+		m_nDisplayDirectoryLevels = nLevels;
+		m_SongsRevision++;
+	}
 }
 
 // ----------------------------------------------------------------

@@ -15,6 +15,7 @@
 #include "../common/playlist.h"
 #include "../common/starred.h"
 #include "sectionjob.h"
+#include "songwidgetcache.h"
 
 class FLabel;
 class FSlider;
@@ -151,6 +152,7 @@ private:
 	FSharedPtr<FWidget_Brush> m_VolumeIconWidget;
 	FSharedPtr<FLabel> m_CommentWidget;
 	APlaylist m_Playlist;
+	ASongWidgetCache m_SongWidgetCache;
 	AStarredSongs m_Starred;
 
 	FAudioDriver* m_pAudioDriver = nullptr;

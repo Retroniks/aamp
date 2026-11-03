@@ -35,6 +35,7 @@
 #include "../common/songfilerenderer.h"
 #include "patternview.h"
 #include "sectionwidget.h"
+#include "playlistsongwidget.h"
 #include "mainframe.h"
 #include "renderwavdialog.h"
 #include "renderwavprogress.h"
@@ -43,129 +44,6 @@
 F_CLASS_REGISTER(AMainFrame);
 
 const FPath AAMP_PLAYLIST_LAST = FPath::ConstructFilename("save:/last.m3u");
-
-// ----------------------------------------------------------------
-// Class:		FIconStringListWidget
-// Description:	N/A
-// ----------------------------------------------------------------
-class APlaylistSongWidget : public FSelectableWidget
-{
-	F_CLASS_DECLARE(APlaylistSongWidget, FSelectableWidget);
-
-public:
-	APlaylistSongWidget()
-	{
-		// Optimize for rendering speed
-		GetFlagsRef().Add(FLAG_NO_CLIP);
-		GetFlagsRef().Add(FLAG_NO_NEW_LAYER);
-	}
-
-	virtual bool OnMouseDoubleClick(const FInputState& /*InputState*/, int Button) override
-	{
-		if (Button == F_INPUT_MOUSE_0)
-			InvokeEvent("MainFrame:Play", new FWidgetEvent);
-		return true;
-	}
-
-	virtual bool OnKeyboardScanCode(const FInputState& State, const FInputEvent& Event, const FInputEventScanCode& ScanCode) override
-	{
-		if (ScanCode.IsPress())
-		{
-			if (ScanCode.GetScanCode() == F_INPUT_KEY_RETURN)
-			{
-				InvokeEvent("MainFrame:Play", new FWidgetEvent);
-				return true;
-			}
-			else if (ScanCode.GetScanCode() == F_INPUT_KEY_ESC)
-			{
-				InvokeEvent("MainFrame.PlaylistFilter:Clear", new FWidgetEvent);
-				return true;
-			}
-		}
-
-		return LSuperClass::OnKeyboardScanCode(State, Event, ScanCode);
-	}
-
-	void Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override
-	{
-		LSuperClass::Paint(pStyleSheet, pCanvas, Rect, PaintFlags);
-
-		const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
-		const FCanvasRect ContentRect = Rect - GetPadding(pStyleSheet);
-
-		FCanvasRect TextRect = ContentRect;
-
-		for (int i = 0; i < F_ARRAY_LENGTH(m_aPrefixIcons); i++)
-		{
-			if (m_aPrefixIcons[i].IsValidKey())
-			{
-				const FStyleBrush& Brush = pStyleSheet->FindBrush(m_aPrefixIcons[i]);
-				Brush.Paint(pCanvas, TextRect);
-				TextRect.TranslateLeft(Brush.GetWidth() + 2);
-			}
-		}
-
-		const ivec2 MeasuredSize = pCanvas->PaintText(TextRect, m_Text, pFont, GetTextColor(pStyleSheet), F_TEXTSTYLE_ALIGN_V_CENTER);
-		TextRect.TranslateLeft(MeasuredSize.x + 2);
-
-		for (int i = 0; i < F_ARRAY_LENGTH(m_aPostfixIcons); i++)
-		{
-			if (m_aPostfixIcons[i].IsValidKey())
-			{
-				const FStyleBrush& Brush = pStyleSheet->FindBrush(m_aPostfixIcons[i]);
-				Brush.Paint(pCanvas, TextRect);
-				TextRect.TranslateLeft(Brush.GetWidth() + 2);
-			}
-		}
-
-		PaintSelection(pStyleSheet, pCanvas, ContentRect, PaintFlags);
-	}
-
-	ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& /*LayoutSize*/) const override
-	{
-		if (m_CachedDesiredSize.IsDirty(pStyleSheet))
-		{
-			const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
-			ivec2 DesiredSize = pTextProcessor->Measure(m_Text, pFont, 0);
-			DesiredSize.x += 2;
-
-			for (int i = 0; i < F_ARRAY_LENGTH(m_aPrefixIcons); i++)
-			{
-				if (m_aPrefixIcons[i].IsValidKey())
-				{
-					const FStyleBrush& Brush = pStyleSheet->FindBrush(m_aPrefixIcons[i]);
-					DesiredSize.x += Brush.GetWidth() + 2;
-					DesiredSize.y = FMax(DesiredSize.y, Brush.GetHeight());
-				}
-			}
-
-			for (int i = 0; i < F_ARRAY_LENGTH(m_aPostfixIcons); i++)
-			{
-				if (m_aPostfixIcons[i].IsValidKey())
-				{
-					const FStyleBrush& Brush = pStyleSheet->FindBrush(m_aPostfixIcons[i]);
-					DesiredSize.x += Brush.GetWidth() + 2;
-					DesiredSize.y = FMax(DesiredSize.y, Brush.GetHeight());
-				}
-			}
-
-			m_CachedDesiredSize.Refresh(pStyleSheet, DesiredSize);
-		}
-
-		return m_CachedDesiredSize;
-	}
-
-public:
-	FString m_Text;
-	FHashKey m_aPrefixIcons[2];
-	FHashKey m_aPostfixIcons[2];
-
-	int m_iOrder;
-	int m_iSong;
-
-private:
-	mutable FCachedDesiredSize m_CachedDesiredSize;
-};
 
 // ----------------------------------------------------------------
 // Function:	AMainFrame
@@ -607,13 +485,15 @@ void AMainFrame::RefreshSongWidgets()
 
 	GetUserInterface()->UnlockMutex();
 }
-
+#include <framework/base/time/timer.h>
 // ----------------------------------------------------------------
 // Function:	RefreshPlaylistWidget
 // Description:	N/A
 // ----------------------------------------------------------------
 void AMainFrame::RefreshPlaylistWidget()
 {
+	const FTime StartTime = FPlatform::GetMonotonicTime();
+
 	GetUserInterface()->LockMutex();
 
 	// Save selection
@@ -621,47 +501,49 @@ void AMainFrame::RefreshPlaylistWidget()
 	{
 		const FSharedPtr<APlaylistSongWidget>& Selected = m_PlaylistSelectionGroup->GetFirstSelected();
 		if (Selected)
-			iSelectedSong = Selected->m_iSong;
+			iSelectedSong = Selected->GetSongIndex();
 	}
 
-	// Clear listview
-	m_PlaylistWidget->ClearList();
-
-	// Add songs
 	const int nSongs = m_Playlist.GetNum();
 	const int iPlaying = m_Playlist.GetPlaying();
-	const int nLevels = m_Playlist.GetDisplayDirectoryLevels();
+
+	m_SongWidgetCache.Sync(m_Playlist);
+
+	FArray<FSharedPtr<FWidget>> Items;
+	Items.Reserve(nSongs);
+
+	FSharedPtr<APlaylistSongWidget> SelectedItem;
 
 	for (int i = 0; i < nSongs; i++)
 	{
-		const FPath& Path = m_Playlist.GetSong(i);
+		FSharedPtr<APlaylistSongWidget> Item = m_SongWidgetCache.Get(GetUserInterface(), m_Playlist, i);
 
-		FPath Filename = Path.GetTail(nLevels);
-		Filename.MakeLowerCase();
+		Item->SetOrder(i);
 
-		FString Extension = Filename.GetFileExtension();
-		Filename.StripFileExtension();
+		// Only touch the state that changed since a kept item is in the widget tree and every change rearranges it
+		const bool bStarred = m_Starred.IsStarred(m_Playlist.GetSong(i));
+		if (bStarred != Item->GetPrefixIcon(1).IsValidKey())
+			SetItemStarred(Item, bStarred);
 
-		// Create item
-		FSharedPtr<APlaylistSongWidget> Item = New<APlaylistSongWidget>();
-		Item->m_Text = Filename;
-		Item->m_iOrder = i;
-		Item->m_iSong = m_Playlist.GetSongIndex(i);
-		Item->m_aPrefixIcons[0] = "ICON." + Extension;
+		const bool bPlaying = i == iPlaying;
+		if (bPlaying != Item->GetPostfixIcon(0).IsValidKey())
+			SetItemPlaying(Item, bPlaying);
 
-		SetItemStarred(Item, m_Starred.IsStarred(Path));
-		SetItemPlaying(Item, i == iPlaying);
-
-		// Add item
-		m_PlaylistWidget->AddListItem(Item);
-
-		// Restore selection
-		if (iSelectedSong != -1 && iSelectedSong == Item->m_iSong)
+		if (iSelectedSong != -1 && iSelectedSong == Item->GetSongIndex())
 		{
-			m_PlaylistSelectionGroup->Select(Item, F_WIDGET_SELECT_MODE_SET, false, false);
+			SelectedItem = Item;
 			iSelectedSong = -1;
 		}
+
+		Items.PushBack(FMove(Item));
 	}
+
+	// Replace the items in one go and keep the previous items to release them after unlocking
+	m_PlaylistWidget->SwapListItems(Items);
+
+	// Restore selection
+	if (SelectedItem != nullptr)
+		m_PlaylistSelectionGroup->Select(SelectedItem, F_WIDGET_SELECT_MODE_SET, false, false);
 
 	if (nSongs > 0)
 		m_PlaylistFilterWidget->SetUsageText(FStringFormat("Type to search among %s songs", FStringTools::FormatThousands(nSongs).GetPtr()));
@@ -671,6 +553,12 @@ void AMainFrame::RefreshPlaylistWidget()
 	m_PlaylistFilterWidget->Repaint();
 
 	GetUserInterface()->UnlockMutex();
+
+	// Release the previous items
+	Items.Clear();
+
+	const FTime EndTime = FPlatform::GetMonotonicTime();
+	FLog::Print("RefreshPlaylistWidget took %s for %d songs\n", FStringTools::FormatDurationAutomatic(EndTime - StartTime).GetPtr(), nSongs);
 }
 
 // ----------------------------------------------------------------
@@ -781,12 +669,12 @@ void AMainFrame::SetItemPlaying(const FSharedPtr<APlaylistSongWidget>& Item, boo
 		if (bPlaying)
 		{
 			Item->SetStyle("PLAYLIST.ITEM.PLAYING");
-			Item->m_aPostfixIcons[0] = "ICON.PLAYING";
+			Item->SetPostfixIcon(0, "ICON.PLAYING");
 		}
 		else
 		{
 			Item->SetStyle("PLAYLIST.ITEM");
-			Item->m_aPostfixIcons[0] = "";
+			Item->SetPostfixIcon(0, FHashKey());
 		}
 	}
 }
@@ -798,9 +686,9 @@ void AMainFrame::SetItemPlaying(const FSharedPtr<APlaylistSongWidget>& Item, boo
 void AMainFrame::SetItemStarred(const FSharedPtr<APlaylistSongWidget>& Item, bool bStarred)
 {
 	if (bStarred)
-		Item->m_aPrefixIcons[1] = "ICON.STARRED";
+		Item->SetPrefixIcon(1, "ICON.STARRED");
 	else
-		Item->m_aPrefixIcons[1] = "";
+		Item->SetPrefixIcon(1, FHashKey());
 
 	Item->Repaint();
 }
@@ -957,13 +845,13 @@ void AMainFrame::RemoveSelected()
 	// Sort to remove highest song index first so indices remain valid
 	AllSelected.Sort([](const FSharedPtr<FSelectableWidget>& A, const FSharedPtr<FSelectableWidget>& B, void*) -> bool
 	{
-		return FSafeCast<APlaylistSongWidget>(A)->m_iSong > FSafeCast<APlaylistSongWidget>(B)->m_iSong;
+		return FSafeCast<APlaylistSongWidget>(A)->GetSongIndex() > FSafeCast<APlaylistSongWidget>(B)->GetSongIndex();
 	});
 
 	for (auto Selected : AllSelected)
 	{
 		FSharedPtr<APlaylistSongWidget> SongWidget = Selected;
-		m_Playlist.Remove(SongWidget->m_iSong);
+		m_Playlist.Remove(SongWidget->GetSongIndex());
 	}
 
 	RefreshPlaylistWidget();
@@ -1686,7 +1574,7 @@ bool AMainFrame::Event_Play(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 	{
 		Stop();
 
-		m_Playlist.SetPlaying(Selected->m_iOrder);
+		m_Playlist.SetPlaying(Selected->GetOrder());
 
 		Play(false);
 	}

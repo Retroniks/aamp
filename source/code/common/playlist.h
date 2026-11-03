@@ -84,6 +84,10 @@ public:
 	int GetSelected() const { return m_iSelectedOrder; }
 	// Get the number of songs in the filtered view
 	int GetNum() const { return m_FilteredOrder.GetNum(); }
+	// Get the number of songs, whatever the filter
+	int GetNumSongs() const { return m_Songs.GetNum(); }
+	// Get a number that changes whenever the song indices or the display names change
+	uint32 GetSongsRevision() const { return m_SongsRevision; }
 	// Get the song index of the song at the filtered order
 	int GetSongIndex(int iOrder) const { return m_FilteredOrder[iOrder]; }
 	// Get the number of parent directories included in the display name of a song
@@ -129,4 +133,6 @@ private:
 	int m_iSelectedOrder = -1;
 	// Number of parent directories included in the display name of a song
 	int m_nDisplayDirectoryLevels = 0;
+	// Changed whenever songs are added or removed or the display names change
+	uint32 m_SongsRevision = 0;
 };
