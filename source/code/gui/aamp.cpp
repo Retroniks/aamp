@@ -342,14 +342,15 @@ void AModulePlayerGuiApp::ApplyInterpolation()
 // ----------------------------------------------------------------
 bool AModulePlayerGuiApp::GetInterpolation(const FModuleSong& Song) const
 {
-	if (Song.IsTracker(FModuleSong::TRACKER_IT))
-		return m_Preferences.ReturnPropertyValue<bool>("IT_INTERPOLATION");
-	if (Song.IsTracker(FModuleSong::TRACKER_FT2))
-		return m_Preferences.ReturnPropertyValue<bool>("XM_INTERPOLATION");
-	if (Song.IsTracker(FModuleSong::TRACKER_ST3))
-		return m_Preferences.ReturnPropertyValue<bool>("S3M_INTERPOLATION");
+	// Global interpolation setting
+	if (m_Preferences.ReturnPropertyValue<bool>("DISABLEINTERPOLATION"))
+		return false;
 
-	return m_Preferences.ReturnPropertyValue<bool>("MOD_INTERPOLATION");
+	// ProTracker specific interpolation setting for authentic Amiga sound
+	if (Song.IsTracker(FModuleSong::TRACKER_PT) && m_Preferences.ReturnPropertyValue<bool>("MOD_DISABLEINTERPOLATION"))
+		return false;
+
+	return true;
 }
 
 // ----------------------------------------------------------------

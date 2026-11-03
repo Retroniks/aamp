@@ -1,15 +1,12 @@
-sequential:
 {
 	"Key": "Version",
 	"Value": int "1",
 	"bHidden": bool "true"
 },
 // Apperence
-sequential:
 {
 	"Key": "Appearance"
 },
-sequential:
 {
 	"Key": "Theme",
 	"Value": int "0",
@@ -23,10 +20,9 @@ sequential:
 		]
 	}
 },
-sequential:
 {
 	"Key": "Visualization",
-	"Value": int "1",
+	"Value": int "3",
 
 	"Widget":
 	{
@@ -41,13 +37,11 @@ sequential:
 		]
 	}
 },
-sequential:
 {
 	"Key": "ReducedFPS",
 	"DisplayName": "Reduced FPS",
 	"Value": bool "false"
 },
-sequential:
 {
 	"Key": "DirectoryLevels",
 	"DisplayName": "Directory Levels",
@@ -62,11 +56,9 @@ sequential:
 	}
 },
 // Video Device
-sequential:
 {
 	"Key": "Video Device"
 },
-sequential:
 {
 	"Key": "GpuDriver",
 	"DisplayName": "Driver",
@@ -81,11 +73,9 @@ sequential:
 	}
 },
 // Audio Device
-sequential:
 {
 	"Key": "Audio Device"
 },
-sequential:
 {
 	"Key": "AudioDriver",
 	"DisplayName": "Driver",
@@ -98,7 +88,6 @@ sequential:
 		"Values": [ "Dummy" ]
 	}
 },
-sequential:
 {
 	"Key": "API",
 	"Value": int "0",
@@ -110,7 +99,6 @@ sequential:
 		"Values": [ "Dummy" ]
 	}
 },
-sequential:
 {
 	"Key": "SampleRate",
 	"DisplayName": "Preferred Rate",
@@ -124,11 +112,9 @@ sequential:
 	}
 },
 // Playback
-sequential:
 {
 	"Key": "Playback"
 },
-sequential:
 {
 	"Key": "LoopSong",
 	"DisplayName": "Loop Song",
@@ -144,29 +130,29 @@ sequential:
 		]
 	}
 },
-sequential:
 {
 	"Key": "LoopPlaylist",
 	"DisplayName": "Loop Playlist",
 	"Value": bool "false"
 },
-sequential:
 {
 	"Key": "AutoVolume",
 	"DisplayName": "Auto Volume",
 	"Value": bool "false"
 },
-sequential:
+{
+	"Key": "DisableInterpolation",
+	"DisplayName": "Disable Interpolation",
+	"Value": bool "false"
+},
 {
 	"Key": "Mono",
 	"Value": bool "false"
 },
 // MOD
-sequential:
 {
-	"Key": "ProTracker / SoundTracker"
+	"Key": "ProTracker"
 },
-sequential:
 {
 	"Key": "MOD_Frequency",
 	"DisplayName": "Region",
@@ -181,7 +167,6 @@ sequential:
 		]
 	}
 },
-sequential:
 {
 	"Key": "MOD_StereoSeparation",
 	"DisplayName": "Stereo Separation",
@@ -194,56 +179,24 @@ sequential:
 		"Max": int "10"
 	}
 },
-sequential:
 {
-	"Key": "MOD_Interpolation",
-	"DisplayName": "Interpolation",
-	"Value": bool "true"
-},
-// S3M
-sequential:
-{
-	"Key": "ScreamTracker 3"
-},
-sequential:
-{
-	"Key": "S3M_Interpolation",
-	"DisplayName": "Interpolation", "Value": bool "true"
+	"Key": "MOD_DisableInterpolation",
+	"DisplayName": "Disable Interpolation",
+	"Value": bool "false"
 },
 // IT
-sequential:
 {
 	"Key": "Impulse Tracker"
 },
-sequential:
-{
-	"Key": "IT_Interpolation",
-	"DisplayName": "Interpolation",
-	"Value": bool "true"
-},
-sequential:
 {
 	"Key": "S3M_ConvertToIT",
 	"DisplayName": "Play S3M saved in IT",
 	"Value": bool "false"
 },
-// XM
-sequential:
+// Decoder
 {
-	"Key": "FastTracker II"
+	"Key": "Decoder"
 },
-sequential:
-{
-	"Key": "XM_Interpolation",
-	"DisplayName": "Interpolation",
-        "Value": bool "true"
-},
-// Decoding
-sequential:
-{
-	"Key": "Decoding"
-},
-sequential:
 {
 	"Key": "DecodeBufferSize",
 	"DisplayName": "Buffer Size",
