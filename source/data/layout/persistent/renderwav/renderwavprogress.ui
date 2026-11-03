@@ -1,21 +1,17 @@
 "Class": "ARenderWavProgress",
 "Style": "RenderWavProgress",
 
-sequential:
 {
 	"Class": "FStackLayout",
 
-	sequential:
 	{
 		"Class": "FLabel",
 		"Style": "RenderWavProgress.Message",
 		"Name": "RenderWavProgress.Message"
 	},
-	sequential:
 	{
 		"Class": "FFlowLayoutHorizontal",
 
-		sequential:
 		{
 			"Class": "FButton",
 			"Event": "RenderWavProgress:OnCancel",

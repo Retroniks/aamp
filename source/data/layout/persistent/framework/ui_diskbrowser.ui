@@ -1,18 +1,15 @@
 "Class": "FDiskBrowser",
 
-sequential:
 {
 	"Class": "FSplitLayoutVertical",
 	"SplitPosition": "second",
 	"Style": "FDiskBrowser.Content",
 
-	sequential:
 	{
 		"Class": "FSelectableWidgetGroup",
 		"Name": "FDiskBrowser.SelectionGroup",
 		//"SelectFlags": "+multiselect",
 
-		sequential:
 		{
 			"Class": "FListView",
 			"Style": "FDiskBrowser.FileList",
@@ -20,17 +17,14 @@ sequential:
 		}
 	},
 
-	sequential:
 	{
 		"Class": "FSplitLayoutHorizontal",
 		"SplitPosition": "second",
 
-		sequential:
 		{
 			"Class": "FSplitLayoutHorizontal",
 			"SplitPosition": "first",
 
-			sequential:
 			{
 				"Class": "FComboBox",
 				"Style": "FDiskBrowser.Drive",
@@ -38,7 +32,6 @@ sequential:
 				"Event": "FDiskBrowser:OnSetDrive",
 				"DropDownStyle": "FDiskBrowser.DriveList"
 			},
-			sequential:
 			{
 				"Class": "FTextBox",
 				"TypeEvent": "FDiskBrowser:OnTypePath",
@@ -46,18 +39,15 @@ sequential:
 				"Name": "FDiskBrowser.Path"
 			}
 		},
-		sequential:
 		{
 			"Class": "FFlowLayoutHorizontal",
 
-			sequential:
 			{
 				"Class": "FButton",
 				"Event": "FDiskBrowser:OnOK",
 				"Style": "FDiskBrowser.OK",
 				"Text": "OK"
 			},
-			sequential:
 			{
 				"Class": "FButton",
 				"Event": "FDiskBrowser:OnCancel",

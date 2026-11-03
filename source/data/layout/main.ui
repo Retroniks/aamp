@@ -1,45 +1,38 @@
 "Class": "AMainFrame",
 "Style": "MainFrame",
 
-sequential:
 {
 	"Class": "FLayerLayout",
 	"Name": "MainFrame.LayerLayout",
 
-	sequential:
 	{
 		"Class": "FSplitLayoutVertical",
 		"SplitPosition": "first",
 		"Style": "MainFrame.VerticalSplit",
 		"Name": "MainFrame.VerticalSplit",
 
-		sequential:
 		{
 			"Class": "FMenuBar",
 			"Style": "MainFrame.MenuBar",
 			"bLineBreak": bool "false",
 
-			sequential:
 			{
 				"Class": "FMenuBarItem",
 				"Text": "Playlist",
 				"Menu": "menu_playlist"
 			},
-			sequential:
 			{
 				"Class": "FMenuBarItem",
 				"Text": "Preferences",
 				"Menu": "menu_preferences"
 			},
 			/*
-			sequential:
 			{
 				"Class": "FMenuBarItem",
 				"Text": "About",
 				"Menu": "menu_about"
 			},
 			*/
-			sequential:
 			{
 				"Class": "FTextBox",
 				"Style": "MainFrame.DeviceInfo",
@@ -49,7 +42,6 @@ sequential:
 				"TextBoxFlags": "+readonly"
 			}
 		},
-		sequential:
 		{
 			"Class": "FSplitLayoutHorizontal",
 			"Name": "MainFrame.Split",
@@ -59,18 +51,15 @@ sequential:
 			"MinSplitSize": int "200",
 			"MaxSplitPercent": int "50",
 
-			sequential:
 			{
 				"Class": "FSplitLayoutVertical",
 				"SplitPosition": "second",
 
-				sequential:
 				{
 					"Class": "FSelectableWidgetGroup",
 					"Name": "MainFrame.PlaylistSelectionGroup",
 					"SelectFlags": "+multiselect",
 
-					sequential:
 					{
 						"Class": "FListView",
 						"Event": "MainFrame.Stop",
@@ -83,30 +72,25 @@ sequential:
 						}
 					}
 				},
-				sequential:
 				{
 					"Class": "FStackLayout",
 
-					sequential:
 					{
 						"Class": "FTextBox",
 						"Style": "MainFrame.PlaylistFilter",
 						"Name": "MainFrame.PlaylistFilter",
 						"TypeEvent": "MainFrame.PlaylistFilter:Type"
 					},
-					sequential:
 					{
 						"Class": "FSplitLayoutHorizontal",
 						"SplitPosition": "first",
 						"Style": "MainFrame.VolumeGroup",
 
-						sequential:
 						{
 							"Class": "FWidget_Brush",
 							"Style": "MainFrame.VolumeIcon",
 							"Name": "MainFrame.VolumeIcon"
 						},
-						sequential:
 						{
 							"Class": "FSlider",
 							"Style": "MainFrame.VolumeSlider",
@@ -115,13 +99,11 @@ sequential:
 							"Value": float "1.0"
 						}
 					},
-					sequential:
 					{
 						"Class": "FGridLayout",
 						"LayoutRows": int "1",
 						"LayoutColumns": int "6",
 	
-						sequential:
 						{
 							"LayoutSlot": int "0",
 							"Class": "FButton",
@@ -130,7 +112,6 @@ sequential:
 							"Name": "MainFrame.Play",
 							"Type": "Toggle"
 						},
-						sequential:
 						{
 							"LayoutSlot": int "1",
 							"Class": "FButton",
@@ -139,28 +120,24 @@ sequential:
 							"Name": "MainFrame.Pause",
 							"Type": "Toggle"
 						},
-						sequential:
 						{
 							"LayoutSlot": int "2",
 							"Class": "FButton",
 							"Event": "MainFrame:Stop",
 							"Style": "MainFrame.Stop"
 						},
-						sequential:
 						{
 							"LayoutSlot": int "3",
 							"Class": "FButton",
 							"Event": "MainFrame:Previous",
 							"Style": "MainFrame.Previous"
 						},
-						sequential:
 						{
 							"LayoutSlot": int "4",
 							"Class": "FButton",
 							"Event": "MainFrame:Next",
 							"Style": "MainFrame.Next"
 						},
-						sequential:
 						{
 							"LayoutSlot": int "5",
 							"Class": "FButton",
@@ -172,24 +149,20 @@ sequential:
 					}
 				}
 			},
-			sequential:
 			{
 				"Class": "FSplitLayoutVertical",
 				"SplitPosition": "second",
 
-				sequential:
 				{
 					"Class": "FTabLayout",
 					"Name": "MainFrame.TabLayout",
 
-					sequential:
 					{
 						"LayoutTabName": "Channels",
 						"Class": "APatternView",
 						"Name": "MainFrame.PatternView",
 						"bLineBreak": bool "false"
 					},
-					sequential:
 					{
 						"LayoutTabName": "Instruments",
 						"Class": "FListView",
@@ -200,13 +173,11 @@ sequential:
 							"bSameHeightOptimization": bool "true"
 						}
 					},
-					sequential:
 					{
 						"LayoutTabName": "Comment",
 						"Class": "FListView",
 						"Name": "MainFrame.TextView",
 
-						sequential:
 						{
 							"Class": "FLabel",
 							"Style": "MainFrame.Comment",
@@ -215,7 +186,6 @@ sequential:
                         	"UsageText": "Empty or not available"
 						}
 					},
-					sequential:
 					{
 						"LayoutTabName": "Details",
 						"Class": "FListView",
@@ -223,15 +193,12 @@ sequential:
 						"Name": "MainFrame.Details"
 					}
 				},
-				sequential:
 				{
 					"Class": "FStackLayout",
 
-					sequential:
 					{
 						"Class": "FFlowLayoutHorizontal",
 
-						sequential:
 						{
 							"Class": "FTextBox",
 							"Style": "MainFrame.PlaybackInfo",
@@ -240,7 +207,6 @@ sequential:
 							"UsageText": "Playback Info",
 							"TextBoxFlags": "+readonly"
 						},
-						sequential:
 						{
 							"Class": "FTextBox",
 							"Style": "MainFrame.ModuleName",
@@ -249,7 +215,6 @@ sequential:
 							"UsageText": "Module Name",
 							"TextBoxFlags": "+readonly"
 						},
-						sequential:
 						{
 							"Class": "FTextBox",
 							"Style": "MainFrame.TrackerName",
@@ -259,13 +224,11 @@ sequential:
 							"TextBoxFlags": "+readonly"
 						}
 					},
-					sequential:
 					{
 						"Class": "ASectionWidget",
 						"Style": "MainFrame.Sections",
 						"Name": "MainFrame.Sections"
 					},
-					sequential:
 					{
 						"Class": "FSlider",
 						"Style": "MainFrame.PositionSlider",

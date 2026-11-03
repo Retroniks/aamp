@@ -1,104 +1,85 @@
 "Class": "FStackLayout",
 
-sequential:
 {
 	"Class": "FMenuItemButton",
 	"Event": "MainFrame.Playlist:Open",
 	"Text": "Open"
 },
-sequential:
 {
 	"Class": "FMenuItemButton",
 	"Event": "MainFrame.Playlist:OpenDirectory",
 	"Text": "Open Directory"
 },
-sequential:
 {
 	"Class": "FMenuItemButton",
 	"Event": "MainFrame.Playlist:OpenStarred",
 	"Text": "Open Starred"
 },
-sequential:
 {
 	"Class": "FMenuItemSeparator"
 },
-sequential:
 {
 	"Class": "FMenuItemButton",
 	"Event": "MainFrame.Playlist:Add",
 	"Text": "Add"
 },
-sequential:
 {
 	"Class": "FMenuItemButton",
 	"Event": "MainFrame.Playlist:AddDirectory",
 	"Text": "Add Directory"
 },
-sequential:
 {
 	"Class": "FMenuItemSeparator"
 },
-sequential:
 {
 	"Class": "FMenuItemButton",
 	"Event": "MainFrame.Playlist:SaveAs",
 	"Text": "Save As"
 },
-sequential:
 {
 	"Class": "FMenuItemButton",
 	"Event": "MainFrame.Playlist:SaveFilteredAs",
 	"Text": "Save Filtered As"
 },
-sequential:
 {
 	"Class": "FMenuItemSeparator"
 },
-sequential:
 {
 	"Class": "FMenuItemButton",
 	"Event": "MainFrame.Playlist:Clear",
 	"Text": "Clear"
 },
-sequential:
 {
 	"Class": "FMenuItemButton",
 	"Event": "MainFrame.Playlist:RemoveSelected",
 	"Text": "Remove Selected"
 },
-sequential:
 {
 	"Class": "FMenuItemSeparator"
 },
-sequential:
 {
 	"Class": "FMenuItemButton",
 	"Text": "Shuffle",
 	"Event": "MainFrame.Playlist:Shuffle"
 },
-sequential:
 {
 	"Class": "FMenuItemButton",
 	"Text": "Sort by Name",
 	"Event": "MainFrame.Playlist:SortByName"
 },
-sequential:
 {
 	"Class": "FMenuItemButton",
 	"Text": "Sort by Format",
 	"Event": "MainFrame.Playlist:SortByFormat"
 },
-sequential:
 {
 	"Class": "FMenuItemSeparator"
 },
-sequential:
 {
 	"Class": "FMenuItemButton",
 	"Event": "MainFrame.Playlist:ExportZip",
 	"Text": "Export to ZIP"
 },
-sequential:
 {
 	"Class": "FMenuItemButton",
 	"Event": "MainFrame.Playlist:RenderWav",

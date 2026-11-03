@@ -1,7 +1,6 @@
 "Class": "FPopupWindow",
 "Style": "Popup",
 
-sequential:
 {
 	"Class": "FLabel",
 	"Style": "Popup.Message",
