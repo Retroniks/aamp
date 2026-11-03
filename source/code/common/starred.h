@@ -6,8 +6,9 @@
 
 #pragma once
 
+#include <framework/base/container/array.h>
+#include <framework/base/container/hashset.h>
 #include <framework/base/container/path.h>
-#include <framework/base/container/uniquearray.h>
 
 // ----------------------------------------------------------------
 // Class:		AStarredSongs
@@ -18,12 +19,10 @@ class AStarredSongs
 public:
 	// Star the song or unstar it if it is starred and write the file, returns true if it is starred now
 	bool Toggle(const FPath& Song);
-
-	// Get all starred songs
-	const FArray<FPath>& GetSongs();
-
 	// Check if the song is starred
 	bool IsStarred(const FPath& Song);
+	// Get all starred songs in the order they were starred
+	const FArray<FPath>& GetSongs();
 
 private:
 	// Read the file on first use since the save directory is not mounted when the application is constructed
@@ -34,8 +33,10 @@ private:
 	void Write();
 
 private:
-	// The starred songs
-	FUniqueArray<FPath> m_Songs;
+	// The starred songs in the order they were starred
+	FArray<FPath> m_Songs;
+	// The paths of the starred songs for a fast lookup
+	FHashSet<FString> m_SongLookup;
 
 	// Set when the file has been read
 	bool m_bRead = false;

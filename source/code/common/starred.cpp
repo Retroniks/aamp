@@ -19,27 +19,19 @@ bool AStarredSongs::Toggle(const FPath& Song)
 {
 	EnsureRead();
 
-	const bool bStarred = m_Songs.Exists(Song);
+	const bool bStarred = m_SongLookup.Remove(Song.GetPosixString());
 
 	if (bStarred)
 		m_Songs.Remove(Song);
 	else
-		m_Songs.Insert(Song);
+	{
+		m_Songs.PushBack(Song);
+		m_SongLookup.Insert(Song.GetPosixString());
+	}
 
 	Write();
 
 	return !bStarred;
-}
-
-// ----------------------------------------------------------------
-// Function:	GetSongs
-// Description:	N/A
-// ----------------------------------------------------------------
-const FArray<FPath>& AStarredSongs::GetSongs()
-{
-	EnsureRead();
-
-	return m_Songs.GetArray();
 }
 
 // ----------------------------------------------------------------
@@ -50,7 +42,18 @@ bool AStarredSongs::IsStarred(const FPath& Song)
 {
 	EnsureRead();
 
-	return m_Songs.Exists(Song);
+	return m_SongLookup.Exists(Song.GetPosixString());
+}
+
+// ----------------------------------------------------------------
+// Function:	GetSongs
+// Description:	N/A
+// ----------------------------------------------------------------
+const FArray<FPath>& AStarredSongs::GetSongs()
+{
+	EnsureRead();
+
+	return m_Songs;
 }
 
 // ----------------------------------------------------------------
@@ -91,7 +94,11 @@ void AStarredSongs::Read()
 		FStreamUtil::ReadLine(*File, Line);
 
 		if (Line.IsNonEmpty())
-			m_Songs.Insert(FPath::ConstructFilename(Line));
+		{
+			const FPath Song = FPath::ConstructFilename(Line);
+			if (m_SongLookup.Insert(Song.GetPosixString()))
+				m_Songs.PushBack(Song);
+		}
 	}
 }
 
