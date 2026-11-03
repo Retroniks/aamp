@@ -1,23 +1,19 @@
 "Class": "FColorPicker",
 
-sequential:
 {
 	"Class": "FFlowLayoutHorizontal",
 	"Style": "FColorPicker.Content",
 
-	sequential:
 	{
 		"Class": "FFlowLayoutHorizontal",
 		"Style": "FColorPicker.HSVPanel",
 
-		sequential:
 		{
 			"Class": "FColorPickerHComponent",
 			"ChangeEvent": "FColorPicker:OnChangeH",
 			"Style": "FColorPicker.H.Color",
 			"Name": "FColorPicker.H"
 		},
-		sequential:
 		{
 			"Class": "FColorPickerSVComponent",
 			"ChangeEvent": "FColorPicker:OnChangeSV",
@@ -26,11 +22,9 @@ sequential:
 		}
 	},
 
-	sequential:
 	{
 		"Class": "FFlowLayoutVertical",
 
-		sequential:
 		{
 			"Class": "FColorWidget",
 			"Style": "FColorPicker.Color",
@@ -38,17 +32,14 @@ sequential:
 			"Pickable": bool "false"
 		},
 
-		sequential:
 		{
 			"Class": "FFlowLayoutHorizontal",
 
-			sequential:
 			{
 				"Class": "FLabel",
 				"Style": "FColorPicker.R.Label",
 				"Text": "Red:"
 			},
-			sequential:
 			{
 				"Class": "FTextBox",
 				"TypeEvent": "FColorPicker:OnChangeR",
@@ -56,17 +47,14 @@ sequential:
 				"Name": "FColorPicker.R.TextBox"
 			}
 		},
-		sequential:
 		{
 			"Class": "FFlowLayoutHorizontal",
 
-			sequential:
 			{
 				"Class": "FLabel",
 				"Style": "FColorPicker.G.Label",
 				"Text": "Green:"
 			},
-			sequential:
 			{
 				"Class": "FTextBox",
 				"TypeEvent": "FColorPicker:OnChangeG",
@@ -74,17 +62,14 @@ sequential:
 				"Name": "FColorPicker.G.TextBox"
 			}
 		},
-		sequential:
 		{
 			"Class": "FFlowLayoutHorizontal",
 
-			sequential:
 			{
 				"Class": "FLabel",
 				"Style": "FColorPicker.B.Label",
 				"Text": "Blue:"
 			},
-			sequential:
 			{
 				"Class": "FTextBox",
 				"TypeEvent": "FColorPicker:OnChangeB",
@@ -92,17 +77,14 @@ sequential:
 				"Name": "FColorPicker.B.TextBox"
 			}
 		},
-		sequential:
 		{
 			"Class": "FFlowLayoutHorizontal",
 
-			sequential:
 			{
 				"Class": "FLabel",
 				"Style": "FColorPicker.Hex.Label",
 				"Text": "Hex:"
 			},
-			sequential:
 			{
 				"Class": "FTextBox",
 				"TypeEvent": "FColorPicker:OnChangeHex",
@@ -110,17 +92,14 @@ sequential:
 				"Name": "FColorPicker.Hex.TextBox"
 			}
 		},
-		sequential:
 		{
 			"Class": "FFlowLayoutHorizontal",
 
-			sequential:
 			{
 				"Class": "FLabel",
 				"Style": "FColorPicker.Kelvin.Label",
 				"Text": "Kelvin:"
 			},
-			sequential:
 			{
 				"Class": "FTextBox",
 				"TypeEvent": "FColorPicker:OnChangeKelvin",
@@ -128,19 +107,16 @@ sequential:
 				"Name": "FColorPicker.Kelvin.TextBox"
 			}
 		},
-		sequential:
 		{
 			"Class": "FFlowLayoutHorizontal",
 			"Style": "FColorPicker.ButtonPanel",
 
-			sequential:
 			{
 				"Class": "FButton",
 				"Event": "FColorPicker:OnOK",
 				"Style": "FColorPicker.OK",
 				"Text": "OK"
 			},
-			sequential:
 			{
 				"Class": "FButton",
 				"Event": "FColorPicker:OnCancel",
