@@ -8,8 +8,8 @@ import zipfile
 RootPath = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DataPath = os.path.join(RootPath, "source", "data")
 ShaderSourcePath = os.path.join(RootPath, "source", "code", "shaders")
-ShaderBinaryPath = os.path.join(DataPath, "shader")
-ShaderFormats = "opengl,spirv"
+ShaderBinaryPath = os.path.join(DataPath, "shaders")
+ShaderFormats = "opengl3,spirv"
 DefaultOutPath = os.path.join(RootPath, ".workspace", "package", "aamp")
 IsWindows = platform.system() == "Windows"
 ExeSuffix = ".exe" if IsWindows else ""
