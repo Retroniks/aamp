@@ -6,22 +6,24 @@ aamp stands for An Accurate Module Player and aims to be just that.
 
 ## Features
 
-- Plays MOD, S3M, IT and XM modules
+- Plays MOD, MTM, STM, 669, PTM, MDL, S3M, IT, XM and PSM (Epic MegaGames MASI) modules
 - Plays WAV, MP3 and FLAC audio files
 - Supports playing directly from ZIP archives
+- Supports song sections typical in video game modules
 - Export playlist to ZIP
 - Render playlist to WAV with optional loudness normalization (ITU-R BS.1770-4 / EBU R128)
 - Render each channel of a song to its own WAV file (stems)
 - Built-in brickwall limiter preventing clipping
 - Optional auto volume system where volume is reduced when limiter is pushed
-- GUI with playlist, search, starred songs and a live pattern view
+- Responsive GUI with playlist, search and starred songs
+- Live pattern view showing notes, instrument number, volume column and effects
+- Various visualization modes from simple channel RMS, spectrum analyzer and retro pixel effects
 - OpenGL and Vulkan renderer
-- Different visualization modes from channel RMS or a spectrum analyzer
 - Command-line version for playback and rendering
 
 ## History
 
-I started the project around 2001 as a MOD player and added XM support a few years later. I spend way too many hours creating test modules in trackers and trying to understand the replayer logic. Version 1 was purely text based and version 2 introduced a custom graphical user interface. Version 3 is the first public release. It stays close to version 2 but adds a Vulkan renderer, accurate IT playback and a number of bug fixes and improvements.
+I started the project around 2001 as a MOD player and added XM support a few years later. I spend way too many hours creating test modules in trackers and trying to understand the replayer logic. Version 1 was purely text based and version 2 introduced a custom graphical user interface. Version 3 is the first public release. It stays close to version 2 but adds a Vulkan renderer, accurate IT playback, less common DOS formats and a number of bug fixes and improvements.
 
 ## Platforms
 
