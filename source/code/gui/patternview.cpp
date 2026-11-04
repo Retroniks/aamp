@@ -111,6 +111,10 @@ void APatternView::UpdatePlayerState(const FStepInfo& StepInfo)
 	const bool bWasPlaying = m_bPlaying;
 	const float32 DeltaTime = StepInfo.GetDeltaTime32();
 
+	// The pixel effect is freed here rather than when the mode changes, since a paint earlier in the frame may still refer to it
+	if (!UsesPixelEffect() && m_PixelEffect.IsAllocated())
+		m_PixelEffect.Release();
+
 	m_bPlaying = false;
 
 	if (m_pPlayer && m_pPlayer->IsPlaying())
@@ -124,14 +128,17 @@ void APatternView::UpdatePlayerState(const FStepInfo& StepInfo)
 			m_PatternVis.Update(m_pPlayer->GetSong(), m_FrameVis.m_State);
 			UpdateHighlight(StepInfo.GetDeltaTime());
 
-			if (m_Visualization == AVisualization::LEVELS || m_Visualization == AVisualization::LEVELS_WITH_PEAK || m_Visualization == AVisualization::STRIPE)
+			if (m_Visualization == AVisualization::LEVELS || m_Visualization == AVisualization::LEVELS_WITH_PEAK || m_Visualization == AVisualization::STRIPE || UsesPixelLevels())
 				UpdateLevels(DeltaTime);
 
-			if (m_pSpectrumAnalyzer && (m_Visualization == AVisualization::SPECTRUM || m_Visualization == AVisualization::SPECTRUM_WITH_PEAK))
+			if (m_pSpectrumAnalyzer && UsesSpectrum())
 			{
 				m_pSpectrumAnalyzer->Compute();
 				UpdateSpectrumPeaks(DeltaTime);
 			}
+
+			if (UsesPixelEffect())
+				UpdatePixelEffect(StepInfo);
 		}
 
 		if (m_bPlaying != bWasPlaying)
@@ -148,7 +155,26 @@ void APatternView::SetVisualization(AVisualization Visualization)
 	m_Visualization = Visualization;
 
 	if (m_pSpectrumAnalyzer)
-		m_pSpectrumAnalyzer->SetEnabled(Visualization == AVisualization::SPECTRUM || Visualization == AVisualization::SPECTRUM_WITH_PEAK);
+		m_pSpectrumAnalyzer->SetEnabled(UsesSpectrum());
+}
+
+// ----------------------------------------------------------------
+// Function:	ReleaseGpuResources
+// Description:	N/A
+// ----------------------------------------------------------------
+void APatternView::ReleaseGpuResources()
+{
+	m_PixelEffect.Release();
+}
+
+// ----------------------------------------------------------------
+// Function:	RenderOffscreen
+// Description:	N/A
+// ----------------------------------------------------------------
+void APatternView::RenderOffscreen(FRenderContext* pRC, int iPass, const FGpuGeometry* pUnitQuad)
+{
+	if (UsesPixelEffect())
+		m_PixelEffect.Render(pRC, iPass, pUnitQuad);
 }
 
 // ----------------------------------------------------------------
@@ -190,6 +216,9 @@ void APatternView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 	};
 
 	PaintBorders(pCanvas, Rect, nChannels, Metrics, Colors);
+
+	pCanvas->NewLayer();
+	PaintPixelEffect(pCanvas, Rect, Metrics);
 
 	pCanvas->NewLayer();
 	PaintHighlight(pStyleSheet, pCanvas, Rect, State, nChannels, Metrics);
@@ -261,6 +290,85 @@ void APatternView::OnMouseLeave(const FInputState&)
 {
 	if (m_bSoloing)
 		StopSoloing();
+}
+
+// ----------------------------------------------------------------
+// Function:	UsesSpectrum
+// Description:	N/A
+// ----------------------------------------------------------------
+bool APatternView::UsesSpectrum() const
+{
+	return m_Visualization == AVisualization::SPECTRUM || m_Visualization == AVisualization::SPECTRUM_WITH_PEAK || m_Visualization == AVisualization::FIRE_SPECTRUM || m_Visualization == AVisualization::WATERFALL_SPECTRUM;
+}
+
+// ----------------------------------------------------------------
+// Function:	UsesPixelEffect
+// Description:	N/A
+// ----------------------------------------------------------------
+bool APatternView::UsesPixelEffect() const
+{
+	return m_Visualization == AVisualization::FIRE_LEVELS || m_Visualization == AVisualization::FIRE_SPECTRUM || m_Visualization == AVisualization::WATERFALL_LEVELS || m_Visualization == AVisualization::WATERFALL_SPECTRUM;
+}
+
+// ----------------------------------------------------------------
+// Function:	UsesPixelLevels
+// Description:	N/A
+// ----------------------------------------------------------------
+bool APatternView::UsesPixelLevels() const
+{
+	return m_Visualization == AVisualization::FIRE_LEVELS || m_Visualization == AVisualization::WATERFALL_LEVELS;
+}
+
+// ----------------------------------------------------------------
+// Function:	GetPixelMode
+// Description:	N/A
+// ----------------------------------------------------------------
+APixelMode APatternView::GetPixelMode() const
+{
+	return m_Visualization == AVisualization::WATERFALL_LEVELS || m_Visualization == AVisualization::WATERFALL_SPECTRUM ? APixelMode::WATERFALL : APixelMode::FIRE;
+}
+
+// ----------------------------------------------------------------
+// Function:	UpdatePixelEffect
+// Description:	N/A
+// ----------------------------------------------------------------
+void APatternView::UpdatePixelEffect(const FStepInfo& StepInfo)
+{
+	// The pixel effect covers the area of the pattern borders, right of the row number gutter and below the channel headers
+	const FCanvasRect Rect = GetArranged().GetRect();
+	const APatternLayout Layout = CalcLayout(Rect.GetWidth());
+	const ivec2 AreaSize(FMax(0, Rect.GetWidth() - Layout.GetChannelX(0)), FMax(0, Rect.GetHeight() - Layout.m_HeaderHeight));
+	const float32 DisplayScale = GetUserInterface()->GetDisplayScale();
+
+	// A paused player keeps its last bars and levels, so the pixel effect is only fed while the audio runs
+	if (!m_pAudioDriver->IsStarted())
+	{
+		m_PixelEffect.StopFeed();
+	}
+	else if (UsesPixelLevels())
+	{
+		// The smooth envelope is what the levels visualization shows, scaled to 0 - 255
+		float32 aLevels[F_MOD_MAX_CHANNELS * 2];
+		const int nChannels = FMin(m_ChannelVisInfo.GetNum(), F_MOD_MAX_CHANNELS);
+		for (int iChannel = 0; iChannel < nChannels; iChannel++)
+		{
+			aLevels[iChannel * 2] = FClamp01(m_ChannelVisInfo[iChannel].m_aSmoothEnvelope[0] / 255.0f);
+			aLevels[iChannel * 2 + 1] = FClamp01(m_ChannelVisInfo[iChannel].m_aSmoothEnvelope[1] / 255.0f);
+		}
+
+		const LBarLayout BarLayout = CalcBarLayout(Layout, DisplayScale);
+		m_PixelEffect.FeedLevels(aLevels, nChannels, Layout.m_ColumnWidth + Layout.m_ChannelGap, BarLayout.m_LeftX, BarLayout.m_RightX, BarLayout.m_Width);
+	}
+	else if (m_pSpectrumAnalyzer != nullptr)
+	{
+		m_PixelEffect.FeedSpectrum(*m_pSpectrumAnalyzer);
+	}
+	else
+	{
+		m_PixelEffect.StopFeed();
+	}
+
+	m_PixelEffect.Update(StepInfo, AreaSize, DisplayScale, GetPixelMode());
 }
 
 // ----------------------------------------------------------------
@@ -447,14 +555,15 @@ void APatternView::PaintBorders(FCanvas* pCanvas, const FCanvasRect& Rect, int n
 // ----------------------------------------------------------------
 void APatternView::PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const LMetrics& Metrics, const LColors& Colors) const
 {
-	if (m_Visualization == AVisualization::OFF || m_Visualization == AVisualization::SPECTRUM || m_Visualization == AVisualization::SPECTRUM_WITH_PEAK)
+	if (m_Visualization == AVisualization::OFF || UsesSpectrum() || UsesPixelEffect())
 		return;
 
-	const int Inset = ScaleToDisplay(1, Metrics.m_DisplayScale);
-	const int BarPatternWidth = FMax(3, UnscaleFromDisplay((Metrics.m_Layout.m_ColumnWidth - 3 * Inset) / 2, Metrics.m_DisplayScale) / 3 * 3);
-	const int BarWidth = ScaleToDisplay(BarPatternWidth, Metrics.m_DisplayScale);
-	const int LeftBarX = (Metrics.m_Layout.m_ColumnWidth - 2 * BarWidth - Inset) / 2;
-	const int RightBarX = LeftBarX + BarWidth + Inset;
+	const LBarLayout BarLayout = CalcBarLayout(Metrics.m_Layout, Metrics.m_DisplayScale);
+	const int Inset = BarLayout.m_Inset;
+	const int BarPatternWidth = BarLayout.m_PatternWidth;
+	const int BarWidth = BarLayout.m_Width;
+	const int LeftBarX = BarLayout.m_LeftX;
+	const int RightBarX = BarLayout.m_RightX;
 
 	for (int iChannel = 0; iChannel < nChannels; iChannel++)
 	{
@@ -581,6 +690,21 @@ void APatternView::PaintSpectrum(FCanvas* pCanvas, const FCanvasRect& Rect, cons
 }
 
 // ----------------------------------------------------------------
+// Function:	PaintPixelEffect
+// Description:	N/A
+// ----------------------------------------------------------------
+void APatternView::PaintPixelEffect(FCanvas* pCanvas, const FCanvasRect& Rect, const LMetrics& Metrics) const
+{
+	if (!UsesPixelEffect())
+		return;
+
+	FCanvasRect EffectRect = Rect;
+	EffectRect.TranslateLeft(Metrics.m_Layout.GetChannelX(0));
+	EffectRect.TranslateTop(Metrics.m_Layout.m_HeaderHeight);
+	m_PixelEffect.Paint(pCanvas, EffectRect);
+}
+
+// ----------------------------------------------------------------
 // Function:	PaintHighlight
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -686,6 +810,22 @@ void APatternView::PaintHeaders(FCanvas* pCanvas, const FCanvasRect& Rect, int n
 
 		pCanvas->PaintText(HeaderRect, pSong->GetAdlibChannel(iChannel) >= 0 ? aAdlibChannelText : aChannelText, pFont, Color, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER | F_TEXTSTYLE_CACHE);
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	CalcBarLayout
+// Description:	N/A
+// ----------------------------------------------------------------
+APatternView::LBarLayout APatternView::CalcBarLayout(const APatternLayout& Layout, float32 DisplayScale)
+{
+	LBarLayout BarLayout;
+	BarLayout.m_Inset = ScaleToDisplay(1, DisplayScale);
+	BarLayout.m_PatternWidth = FMax(3, UnscaleFromDisplay((Layout.m_ColumnWidth - 3 * BarLayout.m_Inset) / 2, DisplayScale) / 3 * 3);
+	BarLayout.m_Width = ScaleToDisplay(BarLayout.m_PatternWidth, DisplayScale);
+	BarLayout.m_LeftX = (Layout.m_ColumnWidth - 2 * BarLayout.m_Width - BarLayout.m_Inset) / 2;
+	BarLayout.m_RightX = BarLayout.m_LeftX + BarLayout.m_Width + BarLayout.m_Inset;
+
+	return BarLayout;
 }
 
 // ----------------------------------------------------------------

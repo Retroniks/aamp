@@ -152,7 +152,6 @@ void AModulePlayerGuiApp::Finalize()
 	LSuperClass::Finalize();
 
 	SaveState();
-	m_MainFrame.Reset();
 
 	if (m_Player)
 		m_Player->Stop();
@@ -213,6 +212,9 @@ void AModulePlayerGuiApp::Render(FWindow* pWindow, const FStepInfo& StepInfo)
 #endif
 
 	m_RenderContext->Clear();
+
+	// Off-screen passes the canvas samples from, such as the pixel effect of the visualization
+	m_MainFrame->RenderOffscreen(m_RenderContext.GetPtr(), 0, m_RenderUtil->GetUnitQuadGeometry());
 
 	// Render canvas into framebuffer
 	m_RenderContext->BeginRender(0, m_UIFramebuffer.GetPtr(), 0, F_GPU_LOAD_COLOR);
@@ -726,6 +728,13 @@ void AModulePlayerGuiApp::DestroyGraphics()
 		StopAndSavePipelineRecord();
 	}
 
+	// The user interface outlives the context, so the widgets free their GPU resources here
+	if (m_MainFrame != nullptr)
+	{
+		m_MainFrame->OnShutdownGPU();
+		m_MainFrame.Reset();
+	}
+
 	m_UIFramebuffer.Reset();
 	m_RenderUtil.Reset();
 	m_Canvas.Reset();
@@ -886,6 +895,10 @@ void AModulePlayerGuiApp::ApplyVisualization(int Visualization)
 		case 3: pPatternView->SetVisualization(AVisualization::SPECTRUM); break;
 		case 4: pPatternView->SetVisualization(AVisualization::SPECTRUM_WITH_PEAK); break;
 		case 5: pPatternView->SetVisualization(AVisualization::STRIPE); break;
+		case 6: pPatternView->SetVisualization(AVisualization::FIRE_LEVELS); break;
+		case 7: pPatternView->SetVisualization(AVisualization::FIRE_SPECTRUM); break;
+		case 8: pPatternView->SetVisualization(AVisualization::WATERFALL_LEVELS); break;
+		case 9: pPatternView->SetVisualization(AVisualization::WATERFALL_SPECTRUM); break;
 	}
 }
 

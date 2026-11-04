@@ -33,7 +33,11 @@
 			"Levels with Peak",
 			"Spectrum",
 			"Spectrum with Peak",
-			"Stripe"
+			"Stripe",
+			"Fire Levels",
+			"Fire Spectrum",
+			"Waterfall Levels",
+			"Waterfall Spectrum"
 		]
 	}
 },

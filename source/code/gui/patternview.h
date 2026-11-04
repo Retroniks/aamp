@@ -11,9 +11,12 @@
 #include <framework/audio/mod/mod_audioplayer.h>
 #include <framework/graphics/gpu/gpu_attribute.h>
 #include "patterndata.h"
+#include "pixeleffect.h"
 
 class FStepInfo;
 class FAudioDriver;
+class FGpuGeometry;
+class FRenderContext;
 class FMixerDSP_SpectrumAnalyzer;
 
 // Visualization modes
@@ -24,7 +27,11 @@ enum class AVisualization
 	LEVELS_WITH_PEAK,
 	SPECTRUM,
 	SPECTRUM_WITH_PEAK,
-	STRIPE
+	STRIPE,
+	FIRE_LEVELS,
+	FIRE_SPECTRUM,
+	WATERFALL_LEVELS,
+	WATERFALL_SPECTRUM
 };
 
 // ----------------------------------------------------------------
@@ -78,6 +85,15 @@ class APatternView : public FFillLayout
 		float32 m_DisplayScale;
 	};
 
+	struct LBarLayout
+	{
+		int m_Inset;
+		int m_PatternWidth;
+		int m_Width;
+		int m_LeftX;
+		int m_RightX;
+	};
+
 	struct LBorderConstants
 	{
 		ivec4 m_Grid;
@@ -101,8 +117,12 @@ public:
 	void UpdatePlayerState(const FStepInfo&);
 	// Selects what is drawn behind the pattern text
 	void SetVisualization(AVisualization Visualization);
-	// Sets the analyzer that feeds the spectrum modes
+	// Sets the analyzer that feeds the spectrum modes and the pixel effects fed by the spectrum
 	void SetSpectrumAnalyzer(FMixerDSP_SpectrumAnalyzer* pAnalyzer) { m_pSpectrumAnalyzer = pAnalyzer; }
+	// Frees the pixel effect targets before the context is destroyed
+	void ReleaseGpuResources();
+	// Records the off-screen passes of the visualization before the UI pass
+	void RenderOffscreen(FRenderContext* pRC, int iPass, const FGpuGeometry* pUnitQuad);
 
 	// Paints borders, visualizations and the visible pattern fields
 	virtual void Paint(const FStyleSheet*, FCanvas*, const FCanvasRect&, int PaintFlags) const override;
@@ -119,6 +139,16 @@ public:
 	const FModuleState& GetState() const { return m_FrameVis.m_State; }
 
 private:
+	// Returns true when the visualization reads the spectrum analyzer
+	bool UsesSpectrum() const;
+	// Returns true when the visualization is drawn by the pixel effect, the fire or the waterfall
+	bool UsesPixelEffect() const;
+	// Returns true when the pixel effect is fed by the channel levels instead of the spectrum
+	bool UsesPixelLevels() const;
+	// Returns the mode of the pixel effect that the visualization selects
+	APixelMode GetPixelMode() const;
+	// Takes the feed of the pixel effect from the spectrum or the channel levels while the audio runs and updates it
+	void UpdatePixelEffect(const FStepInfo& StepInfo);
 	// Smooths the channel envelopes and holds their peaks over the frame time
 	void UpdateLevels(float32 DeltaTime);
 	// Holds and lets fall the peaks of the spectrum bars over the frame time
@@ -137,6 +167,8 @@ private:
 	void PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const LMetrics& Metrics, const LColors& Colors) const;
 	// Paints the spectrum visualizations across all channels
 	void PaintSpectrum(FCanvas* pCanvas, const FCanvasRect& Rect, const LMetrics& Metrics, const LColors& Colors) const;
+	// Paints the pixel effect across all channels behind the pattern text
+	void PaintPixelEffect(FCanvas* pCanvas, const FCanvasRect& Rect, const LMetrics& Metrics) const;
 	// Paints the highlight brush over the playing row
 	void PaintHighlight(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, const FModuleState& State, int nChannels, const LMetrics& Metrics) const;
 	// Paints the cached fields and row numbers of the visible rows
@@ -144,6 +176,8 @@ private:
 	// Paints live channel activity and mute indicators above the scrolling rows
 	void PaintHeaders(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const FFont* pFont, const LMetrics& Metrics, const LColors& Colors) const;
 
+	// Returns the positions of the level bars within a channel
+	static LBarLayout CalcBarLayout(const APatternLayout& Layout, float32 DisplayScale);
 	// Returns the rectangle of the row number gutter to the left of the channels
 	static FCanvasRect GetGutterRect(const FCanvasRect& Rect, const LMetrics& Metrics);
 	// Returns the rectangle of a channel column
@@ -157,6 +191,7 @@ private:
 	FGpuGraphicsAttrib m_SpectrumAttrib;
 	FGpuGraphicsAttrib m_BorderAttrib;
 	mutable LBorderConstants m_BorderConstants;
+	APixelEffect m_PixelEffect;
 	FAudioDriver* m_pAudioDriver = nullptr;
 	FMixerDSP_SpectrumAnalyzer* m_pSpectrumAnalyzer = nullptr;
 	FModuleAudioPlayer* m_pPlayer = nullptr;

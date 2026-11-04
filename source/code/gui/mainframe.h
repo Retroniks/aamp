@@ -28,6 +28,8 @@ class FSelectableWidgetGroup;
 class FAudioDecoderVoice;
 class FModuleAudioPlayer;
 class FGpuContext;
+class FGpuGeometry;
+class FRenderContext;
 class FStepInfo;
 class APatternView;
 class ASectionWidget;
@@ -57,7 +59,11 @@ public:
 
 	void OnInitializeAudio(FAudioDriver* pAudioDriver, FModuleAudioPlayer* pPlayer, FAudioDecoderVoice* pDecoderVoice, const FString& ApiName);
 	void OnInitializeGPU(FGpuContext* pGpuContext);
+	// Frees the GPU resources of the widgets before the context is destroyed
+	void OnShutdownGPU();
 	void OnShutdownAudio();
+	// Records the off-screen passes of the widgets before the UI pass
+	void RenderOffscreen(FRenderContext* pRC, int iPass, const FGpuGeometry* pUnitQuad);
 
 	void NotifyAudioClipping(float32 NewVolume);
 

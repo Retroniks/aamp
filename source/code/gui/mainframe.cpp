@@ -348,6 +348,15 @@ void AMainFrame::OnInitializeGPU(FGpuContext* pGpuContext)
 }
 
 // ----------------------------------------------------------------
+// Function:	OnShutdownGPU
+// Description:	N/A
+// ----------------------------------------------------------------
+void AMainFrame::OnShutdownGPU()
+{
+	m_PatternView->ReleaseGpuResources();
+}
+
+// ----------------------------------------------------------------
 // Function:	OnShutdownAudio
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -364,6 +373,15 @@ void AMainFrame::OnShutdownAudio()
 	m_AudioInfoString = "";
 
 	RefreshDeviceInfo();
+}
+
+// ----------------------------------------------------------------
+// Function:	RenderOffscreen
+// Description:	N/A
+// ----------------------------------------------------------------
+void AMainFrame::RenderOffscreen(FRenderContext* pRC, int iPass, const FGpuGeometry* pUnitQuad)
+{
+	m_PatternView->RenderOffscreen(pRC, iPass, pUnitQuad);
 }
 
 // ----------------------------------------------------------------
