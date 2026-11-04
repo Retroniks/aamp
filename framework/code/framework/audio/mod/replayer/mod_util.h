@@ -32,6 +32,8 @@ public:
 	static FString GetSchismTrackerName(uint16 Version, uint32 Reserved);
 	// Get the OpenMPT name and version from a version with one byte per part
 	static FString GetOpenMPTName(uint32 Version);
+	// Get the output rate in Hz of GUS for a number of active voices
+	static uint32 GetGusRate(int nVoices);
 };
 
 #define F_MOD_HANDLE_IO(p) do { if (!(p)) { FLog::Error("Read error at line %d", __LINE__); return false; } } while (0)

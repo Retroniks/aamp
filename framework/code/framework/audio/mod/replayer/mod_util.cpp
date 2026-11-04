@@ -103,6 +103,10 @@ const int16 FModuleUtil::MOD_VIBRATO_SINE_TABLE[64] = {
 	-180, -161, -141, -120,  -97,  -74,  -49,  -24
 };
 
+// GUS mixes at a rate that drops with the active voices, of which it counts at least 14
+constexpr int GUS_MIN_VOICES = 14;
+constexpr uint32 GUS_RATES[19] = { 44100, 41160, 38587, 36317, 34300, 32494, 30870, 29400, 28063, 26843, 25725, 24696, 23746, 22866, 22050, 21289, 20580, 19916, 19293 };
+
 // ----------------------------------------------------------------
 // Function:	DecodeAdpcm
 // Description:	The data is a table of 16 signed deltas followed by two 4-bit table indices per byte, low nibble first
@@ -182,4 +186,13 @@ FString FModuleUtil::GetOpenMPTName(const uint32 Version)
 		return FStringFormat("OpenMPT %x.%.2x", Version >> 24, (Version >> 16) & 0xFF);
 
 	return FStringFormat("OpenMPT %x.%.2x.%.2x.%.2x", Version >> 24, (Version >> 16) & 0xFF, (Version >> 8) & 0xFF, Version & 0xFF);
+}
+
+// ----------------------------------------------------------------
+// Function:	GetGusRate
+// Description:	N/A
+// ----------------------------------------------------------------
+uint32 FModuleUtil::GetGusRate(const int nVoices)
+{
+	return GUS_RATES[FClamp(nVoices - GUS_MIN_VOICES, 0, F_ARRAY_LENGTH(GUS_RATES) - 1)];
 }
