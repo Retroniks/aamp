@@ -209,6 +209,8 @@ public:
 	void* GetUserData() { return m_pSharedData->m_pUserData; }
 	// Returns userdata pointer
 	const void* GetUserData() const { return m_pSharedData->m_pUserData; }
+	// Returns the GPU context the render context was created with
+	FGpuContext* GetGpuContext() const { return m_pGpuContext; }
 
 private:
 	// Push a render block and add its begin command, suspending the active outer block
