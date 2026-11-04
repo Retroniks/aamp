@@ -13,40 +13,19 @@
 #include <framework/audio/mod/replayer/mod_load.h>
 #include <framework/audio/mod/replayer/mod_util.h>
 
-// Tracker that made the module
-enum class MOD_Tracker
-{
-	ULTIMATE_SOUNDTRACKER,		// Karsten Obarski's Ultimate SoundTracker for the Amiga from 1987, the first tracker
-	SOUNDTRACKER,				// Cracked and extended Ultimate SoundTrackers from 1988 and 1989 such as The Exterminator's Soundtracker II and D.O.C SoundTracker
-	NOISETRACKER,				// NoiseTracker by Mahoney and Kaktus from 1989, most of its modules are signed M.K. and play as ProTracker
-	HIS_MASTERS_NOISETRACKER,	// NoiseTracker with synth sounds from the His Master's Noise musicdisk
-	STARTREKKER,				// Startrekker by Exolon of Fairlight, which is where the FLT and EXO signatures come from
-	PROTRACKER,					// ProTracker by Amiga Freelancers from 1990, the tracker an M.K. module is played as unless it has notes PT can't enter
-	SOUNDTRACKER_26,			// Soundtracker 2.6 by MnemoTroN of Spreadpoint from 1990, which signs its modules MTN and builds the song from tracks
-	ICE_TRACKER,				// Ice Tracker, which writes the Soundtracker 2.6 format and signs its modules IT10
-	CHIPTRACKER,				// ChipTracker by Kris of Anarchy, used by 4-Mat, Nuke and Allister Brimble for game music around 1991 - 1992 and signed KRIS
-	OCTALYSER,					// Octalyser for the Atari STe and Falcon with up to 8 channels
-	DIGITAL_TRACKER,			// Digital Tracker for the Atari Falcon, which signs its modules FA04-FA08
-	FASTTRACKER,				// FastTracker by Triton for the PC from 1993, FastTracker 2 writes the same signatures
-	TAKETRACKER,				// TakeTracker for DOS, which signs its modules TDZ1-TDZ3 and 10CN-32CN
-	COUNT
+// Note -> Period used by MOD loaded as XM. 8 octaves of finetune 0 periods that FT2 converts a period to a note by
+constexpr int16 FT2_PERIOD_TABLE[96] = {
+	6848, 6464, 6096, 5760, 5424, 5120, 4832, 4560, 4304, 4064, 3840, 3624,
+	3424, 3232, 3048, 2880, 2712, 2560, 2416, 2280, 2152, 2032, 1920, 1812,
+	1712, 1616, 1524, 1440, 1356, 1280, 1208, 1140, 1076, 1016,  960,  906,
+	 856,  808,  762,  720,  678,  640,  604,  570,  538,  508,  480,  453,
+	 428,  404,  381,  360,  339,  320,  302,  285,  269,  254,  240,  226,
+	 214,  202,  190,  180,  170,  160,  151,  143,  135,  127,  120,  113,
+	 107,  101,   95,   90,   85,   80,   75,   71,   67,   63,   60,   56,
+	  53,   50,   47,   45,   42,   40,   37,   35,   33,   31,   30,   28
 };
 
-// ----------------------------------------------------------------
-// Struct:		MOD_Sample
-// Description:	N/A
-// ----------------------------------------------------------------
-struct MOD_Sample
-{
-	char m_aName[22];
-	uint16 m_Length;
-	uint8 m_FineTune;
-	uint8 m_Volume;
-	uint16 m_LoopStart;
-	uint16 m_LoopLength;
-};
-
-static constexpr const char* TRACKER_NAMES[] = {
+constexpr const char* TRACKER_NAMES[] = {
 	"Ultimate SoundTracker",
 	"SoundTracker",
 	"NoiseTracker",
@@ -62,18 +41,38 @@ static constexpr const char* TRACKER_NAMES[] = {
 	"TakeTracker"
 };
 
+// Tracker that saved the module
+enum class MOD_Tracker
+{
+	ULTIMATE_SOUNDTRACKER,				// Karsten Obarski's Ultimate SoundTracker for the Amiga from 1987, the first tracker
+	SOUNDTRACKER,						// Cracked and extended Ultimate SoundTrackers from 1988 and 1989 such as The Exterminator's Soundtracker II and D.O.C SoundTracker
+	NOISETRACKER,						// NoiseTracker by Mahoney and Kaktus from 1989, most of its modules are signed M.K. and play as ProTracker
+	HIS_MASTERS_NOISETRACKER,			// NoiseTracker with synth sounds from the His Master's Noise musicdisk
+	STARTREKKER,						// Startrekker by Exolon of Fairlight, which is where the FLT and EXO signatures come from
+	PROTRACKER,							// ProTracker by Amiga Freelancers from 1990, the tracker an M.K. module is played as unless it has notes PT can't enter
+	SOUNDTRACKER_26,					// Soundtracker 2.6 by MnemoTroN of Spreadpoint from 1990, which signs its modules MTN and builds the song from tracks
+	ICE_TRACKER,						// Ice Tracker, which writes the Soundtracker 2.6 format and signs its modules IT10
+	CHIPTRACKER,						// ChipTracker by Kris of Anarchy, used by 4-Mat, Nuke and Allister Brimble for game music around 1991 - 1992 and signed KRIS
+	OCTALYSER,							// Octalyser for the Atari STe and Falcon with up to 8 channels
+	DIGITAL_TRACKER,					// Digital Tracker for the Atari Falcon, which signs its modules FA04-FA08
+	FASTTRACKER,						// FastTracker by Triton for the PC from 1993, FastTracker 2 writes the same signatures
+	TAKETRACKER,						// TakeTracker for DOS, which signs its modules TDZ1-TDZ3 and 10CN-32CN
+	COUNT
+};
 F_ASSERT_STATIC(F_ARRAY_LENGTH(TRACKER_NAMES) == int(MOD_Tracker::COUNT));
 
-// Note -> Period used by MOD loaded as XM. 8 octaves of finetune 0 periods that FT2 converts a period to a note by
-static constexpr int16 FT2_PERIOD_TABLE[96] = {
-	6848, 6464, 6096, 5760, 5424, 5120, 4832, 4560, 4304, 4064, 3840, 3624,
-	3424, 3232, 3048, 2880, 2712, 2560, 2416, 2280, 2152, 2032, 1920, 1812,
-	1712, 1616, 1524, 1440, 1356, 1280, 1208, 1140, 1076, 1016,  960,  906,
-	 856,  808,  762,  720,  678,  640,  604,  570,  538,  508,  480,  453,
-	 428,  404,  381,  360,  339,  320,  302,  285,  269,  254,  240,  226,
-	 214,  202,  190,  180,  170,  160,  151,  143,  135,  127,  120,  113,
-	 107,  101,   95,   90,   85,   80,   75,   71,   67,   63,   60,   56,
-	  53,   50,   47,   45,   42,   40,   37,   35,   33,   31,   30,   28
+// ----------------------------------------------------------------
+// Struct:		MOD_Sample
+// Description:	N/A
+// ----------------------------------------------------------------
+struct MOD_Sample
+{
+	char m_aName[22];
+	uint16 m_Length;
+	uint8 m_FineTune;
+	uint8 m_Volume;
+	uint16 m_LoopStart;
+	uint16 m_LoopLength;
 };
 
 // ----------------------------------------------------------------

@@ -40,7 +40,7 @@ public:
 	const LSampleHeader& GetSampleHeader(int i) const { return m_aSampleHeaders[i]; }
 	// Returns the tempo byte the song starts with, the speed in the high and the tempo in the low nibble
 	uint8 GetTempoByte() const { return m_TempoByte; }
-	// Returns true if the order list ends at a 98, which stops the song, else at a 99 that plays the first order again
+	// Returns true if the order list ends with 98 (stop) instead of 99 (loop)
 	bool IsEndStop() const { return m_bEndStop; }
 
 private:

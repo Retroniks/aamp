@@ -70,7 +70,9 @@ public:
 		EFFECT_S_PATTERN_DELAY				= 0x0E,
 	};
 
+public:
 	explicit FModuleChannel_ST3(FModuleSequencer_ST3* pSequencer);
+	~FModuleChannel_ST3() = default;
 
 	// Called every time a new pattern is played
 	virtual void ResetPattern(FModuleState*) override { m_WaveformRandom = 0; }
@@ -157,11 +159,10 @@ private:
 	bool IsKeyOffNote() const { return m_Note.m_NoteNumber == F_MOD_NOTE_KEY_OFF; }
 	// Returns true if the channel is an AdLib channel
 	bool IsAdlibChannel() const { return GetSong()->GetAdlibChannel(GetChannel()) != -1; }
-
-	// Returns the ST3 song
-	const FModuleSong_ST3* GetSong() const { return m_pSequencer->GetSong(); }
 	// Returns true if the song has a FLAG_* flag
 	bool HasSongFlag(int Flag) const { return GetSong()->HasFlag(Flag); }
+	// Returns the ST3 song
+	const FModuleSong_ST3* GetSong() const { return m_pSequencer->GetSong(); }
 
 private:
 	FModuleSequencer_ST3* m_pSequencer;		// Song flow shared by all channels

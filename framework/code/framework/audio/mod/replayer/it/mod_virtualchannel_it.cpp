@@ -11,7 +11,7 @@
 
 // Slide -> 16.16 frequency multiplier from the IT2.14 linear slide up table
 // Formula: round(2^(i / 192) * 65536) with the errors at 21, 35, 108, 152, 201 and 243 that IT2 has
-static constexpr uint32 IT_LINEAR_SLIDE_UP_TABLE[257] = {
+constexpr uint32 IT_LINEAR_SLIDE_UP_TABLE[257] = {
 	 65536,  65773,  66011,  66250,  66489,  66730,  66971,  67213,
 	 67456,  67700,  67945,  68191,  68438,  68685,  68933,  69183,
 	 69433,  69684,  69936,  70189,  70443,  70693,  70953,  71210,
@@ -49,7 +49,7 @@ static constexpr uint32 IT_LINEAR_SLIDE_UP_TABLE[257] = {
 
 // Slide -> 16.16 frequency multiplier from the IT2.14 linear slide down table
 // Formula: min(round(2^(i / -192) * 65536), 65535) with the errors at 85, 132, 133, 135 and 214 that IT2 has
-static constexpr uint16 IT_LINEAR_SLIDE_DOWN_TABLE[257] = {
+constexpr uint16 IT_LINEAR_SLIDE_DOWN_TABLE[257] = {
 	65535, 65300, 65065, 64830, 64596, 64364, 64132, 63901,
 	63670, 63441, 63212, 62984, 62757, 62531, 62306, 62081,
 	61858, 61635, 61413, 61191, 60971, 60751, 60532, 60314,
@@ -87,21 +87,21 @@ static constexpr uint16 IT_LINEAR_SLIDE_DOWN_TABLE[257] = {
 
 // Slide -> 16.16 frequency multiplier from the IT2.14 fine linear slide up table
 // Formula: round(2^(i / 768) * 65536)
-static constexpr uint32 IT_FINE_LINEAR_SLIDE_UP_TABLE[16] = {
+constexpr uint32 IT_FINE_LINEAR_SLIDE_UP_TABLE[16] = {
 	65536, 65595, 65654, 65714, 65773, 65832, 65892, 65951,
 	66011, 66071, 66130, 66190, 66250, 66309, 66369, 66429
 };
 
 // Slide -> 16.16 frequency multiplier from the IT2.14 fine linear slide down table
 // Formula: min(round(2^(i / -768) * 65536), 65535) with the errors at 7, 11 and 15 that IT2 has
-static constexpr uint16 IT_FINE_LINEAR_SLIDE_DOWN_TABLE[16] = {
+constexpr uint16 IT_FINE_LINEAR_SLIDE_DOWN_TABLE[16] = {
 	65535, 65477, 65418, 65359, 65300, 65241, 65182, 65359,
 	65065, 65006, 64947, 64888, 64830, 64772, 64713, 64645
 };
 
 // Waveform + Position -> Value of the IT2 sine, ramp and square waveforms
 // Formula: round(sin(i * 2 * PI / 256) * 64), (128 - i) >> 1 and ((i ^ 255) & 128) >> 1
-static constexpr int8 IT_FINE_WAVEFORM_TABLE[3*256] = {
+constexpr int8 IT_FINE_WAVEFORM_TABLE[3*256] = {
 	  0,  2,  3,  5,  6,  8,  9, 11, 12, 14, 16, 17, 19, 20, 22, 23,
 	 24, 26, 27, 29, 30, 32, 33, 34, 36, 37, 38, 39, 41, 42, 43, 44,
 	 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 56, 57, 58, 59,

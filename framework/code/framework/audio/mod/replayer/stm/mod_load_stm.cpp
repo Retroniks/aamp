@@ -12,15 +12,16 @@
 #include "mod_song_st2.h"
 #include "mod_channel_st2.h"
 
-static constexpr uint32 STM_HEADER_SIZE = 48;
-static constexpr uint32 STM_SAMPLE_HEADER_SIZE = 32;
-static constexpr uint8 STM_ORDER_STOP = 98;
-static constexpr uint8 STM_ORDER_LOOP = 99;
+// STM constants
+constexpr uint32 STM_HEADER_SIZE			= 48;
+constexpr uint32 STM_SAMPLE_HEADER_SIZE		= 32;
+constexpr uint8 STM_ORDER_STOP				= 98;
+constexpr uint8 STM_ORDER_LOOP				= 99;
 
 // Packed cells
-static constexpr uint8 STM_CELL_ZERO = 0xFB;		// All bytes 0
-static constexpr uint8 STM_CELL_EMPTY = 0xFC;
-static constexpr uint8 STM_CELL_NOTE_OFF = 0xFD;
+constexpr uint8 STM_CELL_ZERO				= 0xFB;		// All bytes 0
+constexpr uint8 STM_CELL_EMPTY				= 0xFC;
+constexpr uint8 STM_CELL_NOTE_OFF			= 0xFD;
 
 // ----------------------------------------------------------------
 // Struct:		STM_PatternWarnings
@@ -28,8 +29,8 @@ static constexpr uint8 STM_CELL_NOTE_OFF = 0xFD;
 // ----------------------------------------------------------------
 struct STM_PatternWarnings
 {
-	int m_nInvalidNotes = 0;				// Notes outside the 16 positions of an octave and the 10 octaves
-	int m_nHighNotes = 0;					// Notes above octave 4, which read past the ST2 period table
+	int m_nInvalidNotes = 0;				// Notes without a period
+	int m_nHighNotes = 0;					// Notes above octave 4
 	bool m_bTruncated = false;
 };
 
@@ -127,7 +128,7 @@ static void STM_LoadPattern(const uint8* pFile, const uint32 FileSize, uint32& r
 		}
 		else if (Note != FModuleChannel_ST2::NOTE_NONE)
 		{
-			// A note that ST2 has no period for plays the highest note, which has none either
+			// A note without a period becomes the highest note, which has none either
 			const int Octave = Note >> 4;
 			if ((Note & 0xF) >= 12 || Octave * 12 >= F_MOD_MAX_NOTES)
 			{
@@ -186,7 +187,7 @@ bool FModuleSongLoader::LoadSTM(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 	const uint8* pFile = File.GetPtr();
 	const uint32 FileSize = uint32(File.GetNum());
 
-	// The byte after the tracker name is 1Ah, which ST2 doesn't check and some modules have otherwise
+	// The 1Ah after the tracker name is not checked, as ST2 doesn't
 	if (FileSize < STM_HEADER_SIZE + FModuleSong_ST2::MAX_SAMPLES * STM_SAMPLE_HEADER_SIZE)
 	{
 		FLog::Error("STM: Header is truncated");
@@ -223,7 +224,7 @@ bool FModuleSongLoader::LoadSTM(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 
 	FModuleSong_ST2& rSong = Create<FModuleSong_ST2>(rResult);
 
-	// Read orders. The list ends at a 98 or 99 and the pattern number wraps at 64, the patterns ST2 keeps
+	// Read orders up to 98 or 99. ST2 wraps the pattern number at 64
 	int nOrders = 0;
 	int nPlayedPatterns = nPatterns;
 	{
@@ -288,7 +289,7 @@ bool FModuleSongLoader::LoadSTM(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 			if (pModuleInfo)
 				pModuleInfo->m_InstrumentNames[i] = STM_ReadName(pHeader, 12);
 
-			// A loop end of 0 or FFFFh has no loop. A loop past the data reads the memory after it in ST2, which aamp ends at the data
+			// A loop end of 0 or FFFFh is no loop and a loop end past the data is clamped
 			FModuleSong_ST2::LSampleHeader& rHeader = rSong.m_aSampleHeaders[i];
 			rHeader.m_C2Frequency = STM_Read16(pHeader + 24);
 			rHeader.m_Volume = Volume;
@@ -316,7 +317,7 @@ bool FModuleSongLoader::LoadSTM(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 			if (Length == 0 || Volume == 0)
 				continue;
 
-			// A loop that starts at its end holds the position there in ST2, which plays nothing
+			// ST2 plays nothing after a loop of no length
 			rSample.m_nSamples = rHeader.m_LoopEnd;
 			if (rHeader.m_LoopStart < rHeader.m_LoopEnd)
 			{

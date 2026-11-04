@@ -79,6 +79,7 @@ public:
 		uint8 m_Volume = 0xFF;
 	};
 
+public:
 	FModuleSequencer_PSM(const FModuleSong* pSong, FModuleState* pState);
 	~FModuleSequencer_PSM() = default;
 

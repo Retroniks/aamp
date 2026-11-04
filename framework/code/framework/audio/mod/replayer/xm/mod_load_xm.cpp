@@ -29,27 +29,39 @@
 #include "mod_song_ft2.h"
 
 // XM constants
+constexpr int XM_MAX_NOTES				= 96;
+constexpr int XM_MAX_ENVELOPE_POINTS	= 12;
+constexpr int XM_MAX_INSTRUMENTS		= 255;
+constexpr int XM_MAX_PATTERNS			= 256;
+constexpr uint8 XM_NOTE_KEY_OFF			= 96;
+
+// XM header flags
 enum
 {
-	XM_MAX_NOTES						= 96,
-	XM_MAX_ENVELOPE_POINTS				= 12,
-	XM_MAX_INSTRUMENTS					= 255,
-	XM_MAX_PATTERNS						= 256,
-
-	XM_NOTE_KEY_OFF						= 96,
-
 	XM_FLAG_LINEAR_FREQUENCY_TABLE		= F_BIT(0),
 	XM_FLAG_EXTENDED_FILTER_RANGE		= F_BIT(12),	// ModPlug Tracker extension
+};
 
+// XM envelope flags
+enum
+{
 	XM_ENVELOPE_ON						= F_BIT(0),
 	XM_ENVELOPE_SUSTAIN					= F_BIT(1),
 	XM_ENVELOPE_LOOP					= F_BIT(2),
+};
 
+// XM sample flags
+enum
+{
 	XM_SAMPLE_FLAG_LOOP					= F_BIT(0),
 	XM_SAMPLE_FLAG_LOOP_PINGPONG		= F_BIT(1),
-	XM_SAMPLE_FLAG_FLAG_16BIT			= F_BIT(4),
-	XM_SAMPLE_FLAG_FLAG_STEREO			= F_BIT(5),		// Non-standard
+	XM_SAMPLE_FLAG_16BIT				= F_BIT(4),
+	XM_SAMPLE_FLAG_STEREO				= F_BIT(5),		// Non-standard
+};
 
+// XM pattern entry mask
+enum
+{
 	XM_PATTERN_ENTRY_PACKED				= F_BIT(7),
 	XM_PATTERN_ENTRY_NOTE				= F_BIT(0),
 	XM_PATTERN_ENTRY_INSTRUMENT			= F_BIT(1),
@@ -512,7 +524,7 @@ static void XM_LoadSampleData(FReader& rStream, const XM_Instrument& XMInstrumen
 			FModuleSample& rSample = rInstrument.GetSample(j);
 
 			// Non-standard XM: ModPlug ADPCM data of an 8-bit mono sample
-			if (XMSample.m_Reserved == 0xAD && !(XMSample.m_Flags & (XM_SAMPLE_FLAG_FLAG_16BIT | XM_SAMPLE_FLAG_FLAG_STEREO)))
+			if (XMSample.m_Reserved == 0xAD && !(XMSample.m_Flags & (XM_SAMPLE_FLAG_16BIT | XM_SAMPLE_FLAG_STEREO)))
 			{
 				rSample.m_nSamples = XMSample.m_DataLength;
 
@@ -531,8 +543,8 @@ static void XM_LoadSampleData(FReader& rStream, const XM_Instrument& XMInstrumen
 			}
 
 			// Non-standard XM: A stereo sample stores the left channel and then the right one and its length and loop count both
-			const bool b16Bit = (XMSample.m_Flags & XM_SAMPLE_FLAG_FLAG_16BIT) != 0;
-			const bool bStereo = (XMSample.m_Flags & XM_SAMPLE_FLAG_FLAG_STEREO) != 0;
+			const bool b16Bit = (XMSample.m_Flags & XM_SAMPLE_FLAG_16BIT) != 0;
+			const bool bStereo = (XMSample.m_Flags & XM_SAMPLE_FLAG_STEREO) != 0;
 			const int nChannels = bStereo ? 2 : 1;
 			const int Shift = (b16Bit ? 1 : 0) + (bStereo ? 1 : 0);
 			rSample.m_nSamples = XMSample.m_DataLength >> Shift;

@@ -16,9 +16,6 @@
 class FModuleSequencer_ST3 : public FModuleSequencer
 {
 public:
-	static constexpr int ORDER_SEPARATOR	= 0xFE;		// +++
-	static constexpr int ORDER_END			= 0xFF;		// ---
-
 	FModuleSequencer_ST3(const FModuleSong* pSong, FModuleState* pState);
 	~FModuleSequencer_ST3() = default;
 

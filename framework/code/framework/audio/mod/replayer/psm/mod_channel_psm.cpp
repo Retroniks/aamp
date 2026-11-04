@@ -7,17 +7,17 @@
 #include "mod_channel_psm.h"
 
 // The period of each semitone at C4 rate 8448 Hz. Semitones 12 - 15 read the C4 rates of the finetune table that follows
-static constexpr uint16 PSM_PERIOD_TABLE[12 + 16] =
+constexpr uint16 PSM_PERIOD_TABLE[12 + 16] =
 {
 	1712, 1616, 1524, 1440, 1356, 1280, 1208, 1140, 1076, 1016, 960, 906,
 	8448, 8509, 8571, 8633, 8696, 8759, 8822, 8886, 7974, 8032, 8090, 8148, 8208, 8267, 8327, 8387
 };
 
 // The C4 rate of each finetune
-static constexpr const uint16* PSM_FINETUNE_TABLE = PSM_PERIOD_TABLE + 12;
+constexpr const uint16* PSM_FINETUNE_TABLE = PSM_PERIOD_TABLE + 12;
 
 // The param bytes of each effect. Effects without a param keep the last one
-static constexpr uint8 PSM_EFFECT_PARAM_COUNT[FModuleChannel_PSM::EFFECT_COUNT] =
+constexpr uint8 PSM_EFFECT_PARAM_COUNT[FModuleChannel_PSM::EFFECT_COUNT] =
 {
 	0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1,
 	1, 1, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1,

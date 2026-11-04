@@ -67,6 +67,9 @@ struct FModuleSample
 class FModuleInstrument
 {
 public:
+	// Keyboard sample index that plays no sample
+	static constexpr uint8 KEYBOARD_NO_SAMPLE = 0xFF;
+
 	// Envelope flags
 	enum
 	{
@@ -75,12 +78,6 @@ public:
 		ENVELOPE_FLAG_LOOP		= F_BIT(2),
 		ENVELOPE_FLAG_CARRY		= F_BIT(3),			// IT only: A new note continues the envelope of the previous note
 		ENVELOPE_FLAG_FILTER	= F_BIT(4),			// IT only: The pitch envelope controls the filter cutoff
-	};
-
-	// Keyboard sample index that plays no sample
-	enum
-	{
-		KEYBOARD_NO_SAMPLE		= 0xFF,
 	};
 
 	// Envelope point

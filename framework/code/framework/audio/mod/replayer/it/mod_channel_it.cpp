@@ -11,7 +11,7 @@
 
 // Note -> 16.16 frequency multiplier from the IT2 pitch table
 // Formula: round(2^((i - 60) / 12) * 65536)
-static constexpr uint32 IT_PITCH_TABLE[120] = {
+constexpr uint32 IT_PITCH_TABLE[120] = {
 	   2048,    2170,    2299,    2435,    2580,    2734,    2896,    3069,    3251,    3444,    3649,    3866,
 	   4096,    4340,    4598,    4871,    5161,    5468,    5793,    6137,    6502,    6889,    7298,    7732,
 	   8192,    8679,    9195,    9742,   10321,   10935,   11585,   12274,   13004,   13777,   14596,   15464,
@@ -24,7 +24,8 @@ static constexpr uint32 IT_PITCH_TABLE[120] = {
 	1048576, 1110928, 1176987, 1246974, 1321123, 1399681, 1482910, 1571089, 1664511, 1763488, 1868350, 1979448
 };
 
-static constexpr uint8 SLIDE_TABLE[9] = { 1, 4, 8, 16, 32, 64, 96, 128, 255 };
+// Tone portamento speed of the volume column Gx (x = 1 - 9)
+constexpr uint8 IT_SLIDE_TABLE[9] = { 1, 4, 8, 16, 32, 64, 96, 128, 255 };
 
 // ----------------------------------------------------------------
 // Function:	FModuleChannel_IT
@@ -1062,9 +1063,9 @@ void FModuleChannel_IT::InitVolumeEffect()
 		else if (Cmd <= VOLCMD_PORTA_UP)
 			m_EffectMem_EFG = uint8(Value << 2);
 		else if (Cmd == VOLCMD_TONE_PORTA && HasSongFlag(SONG_FLAG_COMPATIBLE_GXX))
-			m_EffectMem_G_Compat = SLIDE_TABLE[Value - 1];
+			m_EffectMem_G_Compat = IT_SLIDE_TABLE[Value - 1];
 		else if (Cmd == VOLCMD_TONE_PORTA)
-			m_EffectMem_EFG = SLIDE_TABLE[Value - 1];
+			m_EffectMem_EFG = IT_SLIDE_TABLE[Value - 1];
 	}
 
 	if (Cmd == VOLCMD_VIBRATO && Value != 0)

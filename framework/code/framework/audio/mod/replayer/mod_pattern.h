@@ -24,21 +24,21 @@ struct FModuleNote
 		MASK_EFFECT			= F_BIT(4),
 	};
 
-	// Returns true if a field is present in the cell
-	bool HasMask(const uint8 Mask) const { return (m_Mask & Mask) != 0; }
 	// Returns true if this note is empty and does nothing
 	bool IsEmpty() const;
+	// Returns true if a field is present in the cell
+	bool HasMask(const uint8 Mask) const { return (m_Mask & Mask) != 0; }
 	// Returns the left-most effect param
 	uint8 GetEffectParamX() const { return m_EffectParam >> 4; }
 	// Returns the right-most effect param
 	uint8 GetEffectParamY() const { return m_EffectParam & 0xF; }
 
 	uint16 m_Index = 0;			// Note index in the pattern
+	int16 m_iInstrument = -1;	// Instrument number
 	uint8 m_Effect = 0;			// Effect
 	uint8 m_EffectParam = 0;	// Effect param
 	uint8 m_VolumeColumn = 0;	// Volume column
 	sint8 m_NoteNumber = -1;	// Note number
-	int16 m_iInstrument = -1;	// Instrument number
 	uint8 m_Mask = 0;			// IT only: Fields present in the cell
 };
 

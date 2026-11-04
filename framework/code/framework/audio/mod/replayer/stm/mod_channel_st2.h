@@ -38,6 +38,7 @@ public:
 		EFFECT_TREMOR							= 0x09,
 	};
 
+public:
 	explicit FModuleChannel_ST2(FModuleSequencer_ST2* pSequencer);
 	~FModuleChannel_ST2() = default;
 
@@ -55,20 +56,20 @@ public:
 	// Returns true if the voice has a rate
 	virtual bool HasFinalPeriod() const override { return m_Rate > 0; }
 
-	// Returns the period of a position in the ST2 period table, which runs on into its vibrato table and is 0 past it
+	// Returns the period at a position in the period table
 	static uint16 GetTablePeriod(int Position);
 
 private:
-	// Returns the position in the period table of the note, which has 16 positions in an octave. A note off reads past the table
+	// Returns the period table position of the note, 16 per octave. A note off reads past the table
 	int GetNotePosition() const { return m_Note == NOTE_OFF ? NOTE_OFF : m_Note / 12 * 16 + m_Note % 12; }
 
-	// Moves the sample position on by the last tick the way the ST2 mixer does
+	// Advances the sample position by the last tick
 	void StepPosition();
 	// Reads the note, sample and volume of the row
 	void TriggerNote();
 	// Loads the sample header of the sample number
 	void LoadSample();
-	// Plays the voice on in the loaded sample from the sample position
+	// Continues the voice in the loaded sample
 	void SwapSample();
 	// Starts the loaded sample at the sample position
 	void StartVoice();
@@ -107,7 +108,7 @@ private:
 	uint8 m_Effect = 0;						// Effect of the row
 	uint8 m_Param = 0;						// Effect param of the row
 	uint8 m_iLoadedSample = 0;				// Sample number of the sample data, 0 for none
-	uint8 m_iVoiceSample = 0;				// Sample number the voice plays in sync, 0 for none
+	uint8 m_iVoiceSample = 0;				// Sample number the voice plays, 0 for none
 	uint8 m_Volume = 0;						// 0 - 64, silent above
 	uint8 m_NoteVolume = 0;					// Volume tremor returns to
 	uint8 m_VibratoPosition = 0;			// Vibrato position, 0 - 7Eh in steps of 2

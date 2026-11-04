@@ -111,7 +111,9 @@ public:
 		EFFECT_E_PATTERN_DELAY				= 0xE
 	};
 
+public:
 	explicit FModuleChannel_FT2(FModuleSequencer_FT2* pSequencer);
+	~FModuleChannel_FT2() = default;
 
 	// Called every time a new pattern is played
 	virtual void ResetPattern(FModuleState*) override { }
@@ -235,13 +237,13 @@ private:
 	bool IsKeyOffNote() const { return m_Note.m_NoteNumber == F_MOD_NOTE_KEY_OFF; }
 	// Returns true if the row has a K00 without a tone portamento
 	bool IsKeyOffEffect() const { return m_Note.m_Effect == EFFECT_KEY_OFF && m_Note.m_EffectParam == 0 && !IsTonePortamento(); }
+	// Returns true if the song has a FLAG_* flag
+	bool HasSongFlag(int Flag) const { return GetSong()->HasFlag(Flag); }
 
 	// Returns the active instrument as an FT2 instrument
 	const FModuleInstrument_FT2* GetActiveInstrument() const { return static_cast<const FModuleInstrument_FT2*>(FModuleChannel::GetActiveInstrument()); }
 	// Returns the FT2 song
 	const FModuleSong_FT2* GetSong() const { return m_pSequencer->GetSong(); }
-	// Returns true if the song has a FLAG_* flag
-	bool HasSongFlag(int Flag) const { return GetSong()->HasFlag(Flag); }
 
 private:
 	FModuleSequencer_FT2* m_pSequencer;					// Song flow shared by all channels

@@ -9,10 +9,10 @@
 #include "mod_channel_st3.h"
 
 // Note -> Period from s3m.txt
-static constexpr int16 PERIOD_TABLE[12] = { 1712, 1616, 1524, 1440, 1356, 1280, 1208, 1140, 1076, 1016, 960, 907 };
+constexpr int16 PERIOD_TABLE[12] = { 1712, 1616, 1524, 1440, 1356, 1280, 1208, 1140, 1076, 1016, 960, 907 };
 
 // Finetune -> C4 frequency in the order ST3 plays it, which starts at 8363 unlike its documentation
-static constexpr int16 FINETUNE_FREQ_TABLE[16] = {
+constexpr int16 FINETUNE_FREQ_TABLE[16] = {
 	8363, 8413, 8463, 8529,
 	8581, 8651, 8723, 8757,
 	7895, 7941, 7985, 8046,

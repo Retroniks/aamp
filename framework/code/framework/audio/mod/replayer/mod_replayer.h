@@ -201,16 +201,17 @@ public:
 
 	// Set loop mode
 	void SetLoopMode(FModuleLoopMode LoopMode);
-	// Get loop mode
-	FModuleLoopMode GetLoopMode() const { return m_State.GetLoopMode(); }
+
 	// Returns the tempo (BPM)
 	int GetTempo() const { return m_State.GetTempo(); }
+	// Returns the number of virtual channels that events are emitted for
+	int GetNumVirtualChannels() const { return m_VirtualChannels.GetNum(); }
 	// Returns a pointer to the song
 	const FModuleSong* GetSong() const { return m_pSong; }
 	// Returns the current replay state
 	const FModuleState& GetState() const { return m_State; }
-	// Returns the number of virtual channels that events are emitted for
-	int GetNumVirtualChannels() const { return m_VirtualChannels.GetNum(); }
+	// Get loop mode
+	FModuleLoopMode GetLoopMode() const { return m_State.GetLoopMode(); }
 
 private:
 	// Allocate module channels

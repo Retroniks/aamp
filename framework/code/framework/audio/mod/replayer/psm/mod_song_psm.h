@@ -60,7 +60,7 @@ public:
 		uint16 m_iLine = 0;
 	};
 
-	// The fields of a sample header that the replayer reads, by sample number
+	// Sampler header used by replayer
 	struct LSampleHeader
 	{
 		uint32 m_C4Frequency = C4_FREQUENCY;
@@ -69,6 +69,7 @@ public:
 		bool m_bPlayable = false;						// Has data
 	};
 
+public:
 	FModuleSong_PSM() : FModuleSong(TRACKER_PSM) { }
 	~FModuleSong_PSM() = default;
 

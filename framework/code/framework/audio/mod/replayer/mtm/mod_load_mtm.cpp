@@ -12,10 +12,10 @@
 #include <framework/audio/mod/replayer/mod_load.h>
 #include <framework/audio/mod/replayer/mod_util.h>
 
-// MTM constants
+// MTM sample attribute
 enum
 {
-	MTM_SAMPLE_ATTRIBUTE_16BIT	= F_BIT(0),
+	MTM_SAMPLE_ATTRIBUTE_16BIT		= F_BIT(0),
 };
 
 // ----------------------------------------------------------------
@@ -97,7 +97,9 @@ static bool MTM_LoadSample(FReader& rStream, FModuleInstrument& rInstrument, FAr
 		rb16Bit = true;
 	}
 	else
+	{
 		rb16Bit = false;
+	}
 
 	// Allocate sample
 	rInstrument.AllocateSamples(rSamples, 1);

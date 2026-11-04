@@ -16,11 +16,11 @@
 class FModuleChannel_PSM16 : public FModuleChannel
 {
 public:
+	static constexpr uint32 RATE_SCALE			= 0x6B;
 	static constexpr uint16 PERIOD_LIMIT_MIN	= 0x71;
 	static constexpr uint16 PERIOD_LIMIT_MAX	= 0x358;
 	static constexpr uint8 MAX_VOLUME			= 0x40;
 	static constexpr uint8 PERIOD_TABLE_NOTES	= FModuleUtil::MOD_PERIOD_NOTES + 1;
-	static constexpr uint32 RATE_SCALE			= 0x6B;
 
 	// Effects
 	enum
@@ -58,6 +58,7 @@ public:
 		EFFECT_SET_PANNING						= 0x48,
 	};
 
+public:
 	explicit FModuleChannel_PSM16(FModuleSequencer_PSM16* pSequencer);
 	~FModuleChannel_PSM16() = default;
 

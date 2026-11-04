@@ -24,8 +24,23 @@
 #include <framework/audio/mod/replayer/mod_load.h>
 #include <framework/audio/mod/replayer/mod_util.h>
 #include "mod_song_it.h"
+#include "mod_channel_it.h"
+#include "mod_sequencer_it.h"
 
 // IT constants
+constexpr int IT_MAX_INSTRUMENTS			= 255;			// IT2 has 99 instruments and samples and more is a ModPlug Tracker extension
+constexpr int IT_MAX_SAMPLES				= 255;
+constexpr int IT_MAX_ROWS					= 1024;			// Note indices are 16 bit, 1023 * 64 + 63 = 65535
+constexpr int IT_MAX_MESSAGE_LENGTH			= 8000;
+constexpr int IT_MAX_SAMPLE_LENGTH			= 0x10000000;
+constexpr int IT_MIN_TEMPO					= 31;
+constexpr int IT_SAMPLE_CHUNK_SIZE			= 32768;
+constexpr int IT_PATTERN_CHANNEL_MASK		= 0x7F;
+constexpr int IT_PATTERN_NEW_MASK			= F_BIT(7);
+constexpr int IT_SAMPLE_PANNING_ON			= F_BIT(7);
+constexpr int IT_INSTRUMENT_PANNING_OFF		= F_BIT(7);
+
+// IT tracker IDs
 enum
 {
 	IT_ID_IMPM								= 0x4D504D49,
@@ -39,16 +54,11 @@ enum
 	IT_ID_MODU								= 0x55444F4D,
 	IT_ID_XTPM								= 0x4D505458,
 	IT_ID_STPM								= 0x4D505453,
+};
 
-	IT_MAX_INSTRUMENTS						= 255,						// IT2 has 99 instruments and samples and more is a ModPlug Tracker extension
-	IT_MAX_SAMPLES							= 255,
-	IT_MAX_PATTERNS							= 200,						// Orders from 200 and up end the song
-	IT_MAX_ROWS								= 1024,						// Note indices are 16 bit, 1023 * 64 + 63 = 65535
-	IT_MAX_MESSAGE_LENGTH					= 8000,
-	IT_MAX_SAMPLE_LENGTH					= 0x10000000,
-	IT_MIN_TEMPO							= 31,
-	IT_SAMPLE_CHUNK_SIZE					= 32768,
-
+// IT header flags
+enum
+{
 	IT_FLAG_STEREO							= F_BIT(0),
 	IT_FLAG_VOLUME_0_OPTIMIZATION			= F_BIT(1),
 	IT_FLAG_INSTRUMENT_MODE					= F_BIT(2),
@@ -57,13 +67,20 @@ enum
 	IT_FLAG_MIDI_PITCH_CONTROLLER			= F_BIT(6),
 	IT_FLAG_EMBEDDED_MIDI_CONFIGURATION		= F_BIT(7),
 	IT_FLAG_EXTENDED_FILTER_RANGE			= F_BIT(12),
+};
 
+// IT header special flags
+enum
+{
 	IT_SPECIAL_MESSAGE						= F_BIT(0),
 	IT_SPECIAL_EDIT_HISTORY					= F_BIT(1),
 	IT_SPECIAL_PATTERN_HIGHLIGHT			= F_BIT(2),
 	IT_SPECIAL_MIDI_CONFIGURATION			= F_BIT(3),
-	IT_MIDI_CONFIGURATION_SIZE				= (9 + 16 + 128) * 32,
+};
 
+// IT sample flags
+enum
+{
 	IT_SAMPLE_FLAG_ASSOCIATED				= F_BIT(0),
 	IT_SAMPLE_FLAG_16BIT					= F_BIT(1),
 	IT_SAMPLE_FLAG_STEREO					= F_BIT(2),
@@ -72,9 +89,11 @@ enum
 	IT_SAMPLE_FLAG_SUSTAIN_LOOP				= F_BIT(5),
 	IT_SAMPLE_FLAG_PINGPONG_LOOP			= F_BIT(6),
 	IT_SAMPLE_FLAG_PINGPONG_SUSTAIN_LOOP	= F_BIT(7),
+};
 
-	IT_SAMPLE_PANNING_ON					= F_BIT(7),
-
+// IT sample convert, where all bits set is ModPlug ADPCM
+enum
+{
 	IT_CONVERT_SIGNED						= F_BIT(0),
 	IT_CONVERT_BIG_ENDIAN					= F_BIT(1),
 	IT_CONVERT_DELTA						= F_BIT(2),
@@ -83,17 +102,21 @@ enum
 	IT_CONVERT_STEREO						= F_BIT(5),
 	IT_CONVERT_RIGHT_CHANNEL				= F_BIT(6),
 	IT_CONVERT_MODPLUG_ADPCM				= 0xFF,
+};
 
-	IT_INSTRUMENT_PANNING_OFF				= F_BIT(7),
-
+// IT envelope flags
+enum
+{
 	IT_ENVELOPE_FLAG_ON						= F_BIT(0),
 	IT_ENVELOPE_FLAG_LOOP					= F_BIT(1),
 	IT_ENVELOPE_FLAG_SUSTAIN_LOOP			= F_BIT(2),
 	IT_ENVELOPE_FLAG_CARRY					= F_BIT(3),
 	IT_ENVELOPE_FLAG_FILTER					= F_BIT(7),
+};
 
-	IT_PATTERN_CHANNEL_MASK					= 0x7F,
-	IT_PATTERN_NEW_MASK						= F_BIT(7),
+// IT pattern mask
+enum
+{
 	IT_PATTERN_NOTE							= F_BIT(0),
 	IT_PATTERN_INSTRUMENT					= F_BIT(1),
 	IT_PATTERN_VOLUME_COLUMN				= F_BIT(2),
@@ -102,9 +125,6 @@ enum
 	IT_PATTERN_LAST_INSTRUMENT				= F_BIT(5),
 	IT_PATTERN_LAST_VOLUME_COLUMN			= F_BIT(6),
 	IT_PATTERN_LAST_EFFECT					= F_BIT(7),
-
-	IT_NOTE_OFF								= 255,
-	IT_NOTE_CUT								= 254,
 };
 
 // ----------------------------------------------------------------
@@ -260,15 +280,15 @@ struct IT_PatternWarnings
 // ----------------------------------------------------------------
 struct IT_TrackerHints
 {
-	bool m_bLastOrderEnd = false;				// The extra order at the end of the order list is 255
-	bool m_bEditHistory = false;				// An edit history with entries that ends before the first data
-	bool m_bUNMO3 = false;						// Zero instrument pointers in sample mode or an empty edit history from UNMO3
-	bool m_bModPlugChunks = false;				// PNAM, CNAM, CHFX or plugin chunks before the first data
-	bool m_bBeRoTracker = false;				// MODU chunk before the first data
-	bool m_bPatternsFirst = false;				// The first pattern is stored before the first sample
-	bool m_bUnsignedSamples = false;			// A sample with data is unsigned
-	bool m_bCheeseTrackerFilename = false;		// The filename of the first sample is XXXXXXXX.YYY
-	uint32 m_FirstInstrumentSize = 0;			// Distance between the first two instruments
+	bool m_bLastOrderEnd = false;			// The extra order at the end of the order list is 255
+	bool m_bEditHistory = false;			// An edit history with entries that ends before the first data
+	bool m_bUNMO3 = false;					// Zero instrument pointers in sample mode or an empty edit history from UNMO3
+	bool m_bModPlugChunks = false;			// PNAM, CNAM, CHFX or plugin chunks before the first data
+	bool m_bBeRoTracker = false;			// MODU chunk before the first data
+	bool m_bPatternsFirst = false;			// The first pattern is stored before the first sample
+	bool m_bUnsignedSamples = false;		// A sample with data is unsigned
+	bool m_bCheeseTrackerFilename = false;	// The filename of the first sample is XXXXXXXX.YYY
+	uint32 m_FirstInstrumentSize = 0;		// Distance between the first two instruments
 };
 
 // ----------------------------------------------------------------
@@ -998,9 +1018,9 @@ static sint8 IT_GetNoteNumber(const uint8 Note)
 {
 	if (Note < F_MOD_MAX_NOTES)
 		return sint8(Note);
-	if (Note == IT_NOTE_OFF)
+	if (Note == FModuleChannel_IT::NOTE_OFF)
 		return F_MOD_NOTE_KEY_OFF;
-	if (Note == IT_NOTE_CUT)
+	if (Note == FModuleChannel_IT::NOTE_CUT)
 		return F_MOD_NOTE_CUT;
 
 	// Every other note fades out
@@ -1375,7 +1395,7 @@ static void IT_GetTrackerHints(FReader& rStream, const IT_Header& Header, const 
 	}
 
 	if ((Header.m_Flags & IT_FLAG_EMBEDDED_MIDI_CONFIGURATION) || (Header.m_Special & IT_SPECIAL_MIDI_CONFIGURATION))
-		Position += IT_MIDI_CONFIGURATION_SIZE;
+		Position += FModuleSequencer_IT::MIDI_CONFIGURATION_SIZE;
 
 	// ModPlug Tracker and OpenMPT write pattern names, channel names and plugins as chunks before the first data and BeRoTracker writes a MODU chunk
 	const fint ChunkEnd = Position <= FirstData ? FirstData : FileSize;
@@ -1649,8 +1669,8 @@ bool FModuleSongLoader::LoadIT(FUniquePtr<FModuleSong>& rResult, FReader& rStrea
 		FLog::Error("IT: %i samples, max is %i", Header.m_nSamples, IT_MAX_SAMPLES);
 		return false;
 	}
-	if (Header.m_nPatterns > IT_MAX_PATTERNS)
-		FLog::Warning("IT: %i patterns, only the first %i can play", Header.m_nPatterns, IT_MAX_PATTERNS);
+	if (Header.m_nPatterns > FModuleSequencer_IT::MAX_PATTERNS)
+		FLog::Warning("IT: %i patterns, only the first %i can play", Header.m_nPatterns, FModuleSequencer_IT::MAX_PATTERNS);
 
 	FModuleSong_IT& rSong = Create<FModuleSong_IT>(rResult);
 
@@ -1694,10 +1714,10 @@ bool FModuleSongLoader::LoadIT(FUniquePtr<FModuleSong>& rResult, FReader& rStrea
 	// Read the MIDI configuration that the Zxx and SFx macros use
 	if (Header.m_Special & IT_SPECIAL_MIDI_CONFIGURATION)
 	{
-		rSong.m_MIDIConfiguration.SetNum(IT_MIDI_CONFIGURATION_SIZE);
-		FMemory::Zero(rSong.m_MIDIConfiguration.GetPtr(), size_t(IT_MIDI_CONFIGURATION_SIZE));
+		rSong.m_MIDIConfiguration.SetNum(FModuleSequencer_IT::MIDI_CONFIGURATION_SIZE);
+		FMemory::Zero(rSong.m_MIDIConfiguration.GetPtr(), size_t(FModuleSequencer_IT::MIDI_CONFIGURATION_SIZE));
 
-		if (rStream.Read(rSong.m_MIDIConfiguration.GetPtr(), IT_MIDI_CONFIGURATION_SIZE) != IT_MIDI_CONFIGURATION_SIZE)
+		if (rStream.Read(rSong.m_MIDIConfiguration.GetPtr(), FModuleSequencer_IT::MIDI_CONFIGURATION_SIZE) != FModuleSequencer_IT::MIDI_CONFIGURATION_SIZE)
 			FLog::Warning("IT: MIDI configuration is past the end of the file");
 	}
 
@@ -1815,11 +1835,11 @@ bool FModuleSongLoader::LoadIT(FUniquePtr<FModuleSong>& rResult, FReader& rStrea
 	// Load patterns
 	{
 		// A pattern that is not in the file plays as 64 empty rows
-		const int nLoadedPatterns = FMin(int(Header.m_nPatterns), int(IT_MAX_PATTERNS));
+		const int nLoadedPatterns = FMin(int(Header.m_nPatterns), int(FModuleSequencer_IT::MAX_PATTERNS));
 		int nPatterns = nLoadedPatterns;
 		for (int i = 0; i < rSong.m_nOrders; i++)
 		{
-			if (rSong.m_aOrders[i] < IT_MAX_PATTERNS)
+			if (rSong.m_aOrders[i] < FModuleSequencer_IT::MAX_PATTERNS)
 				nPatterns = FMax(nPatterns, rSong.m_aOrders[i] + 1);
 		}
 

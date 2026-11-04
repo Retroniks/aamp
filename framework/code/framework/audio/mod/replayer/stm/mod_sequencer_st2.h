@@ -28,7 +28,7 @@ public:
 	virtual bool ResetRow() override;
 	// Enters the next order at the end of the pattern. Returns false if the song has ended
 	virtual bool SetNextOrder() override;
-	// Sets the length of the tick, which a tempo change reaches a tick late
+	// Sets the length of the tick
 	virtual void ProcessVirtualChannels() override;
 
 	// Effect: Sets the speed and tempo from a tempo byte

@@ -10,7 +10,7 @@
 
 // Period fraction -> Frequency used by XM files with linear periods
 // Generated with: lutgen.py "int(8363*2**((4608.0-i)/768.0)+0.5)" 0 767 8
-static constexpr int32 FT2_LINEAR_FREQ_TABLE[768] = {
+constexpr int32 FT2_LINEAR_FREQ_TABLE[768] = {
 	535232,534749,534267,533785,533303,532822,532341,531861,
 	531381,530902,530423,529945,529466,528989,528512,528035,
 	527558,527083,526607,526132,525657,525183,524709,524236,
@@ -110,7 +110,7 @@ static constexpr int32 FT2_LINEAR_FREQ_TABLE[768] = {
 };
 
 // Note + Finetune -> Amiga period
-static constexpr int16 FT2_AMIGA_PERIOD_TABLE[12*10*16 + 16] = {
+constexpr int16 FT2_AMIGA_PERIOD_TABLE[12*10*16 + 16] = {
 	29024,28912,28800,28704,28608,28496,28384,28288,28192,28096,28000,27888,27776,27680,27584,27488,
 	27392,27296,27200,27104,27008,26912,26816,26720,26624,26528,26432,26336,26240,26144,26048,25952,
 	25856,25760,25664,25568,25472,25392,25312,25216,25120,25024,24928,24848,24768,24672,24576,24480,
@@ -236,7 +236,7 @@ static constexpr int16 FT2_AMIGA_PERIOD_TABLE[12*10*16 + 16] = {
 
 // Panning -> 16.16 gain
 // Generated with: lutgen.py "round(65536 * sqrt(i / 256))" 0 256 8 --cols
-static constexpr uint32 FT2_PANNING_TABLE[257] = {
+constexpr uint32 FT2_PANNING_TABLE[257] = {
 		0, 4096, 5793, 7094, 8192, 9159,10033,10837,
 	11585,12288,12953,13585,14189,14768,15326,15864,
 	16384,16888,17378,17854,18318,18770,19212,19644,
@@ -274,7 +274,7 @@ static constexpr uint32 FT2_PANNING_TABLE[257] = {
 
 // Position -> Value of the instrument auto vibrato sine
 // Formula: 64 * sin(i * 2 * PI / 256.0f)
-static constexpr int8 FT2_AUTO_VIBRATO_SINE_TABLE[256] = {
+constexpr int8 FT2_AUTO_VIBRATO_SINE_TABLE[256] = {
 	0,  2,  3,  5,  6,  8,  9,  11, 12, 14, 16, 17, 19, 20, 22, 23,
 	24, 26, 27, 29, 30, 32, 33, 34, 36, 37, 38, 39, 41, 42, 43, 44,
 	45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 56, 57, 58, 59,

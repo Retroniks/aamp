@@ -7,6 +7,9 @@
 #include "mod_sequencer_st3.h"
 #include "mod_channel_st3.h"
 
+constexpr int ST3_ORDER_SEPARATOR	= 0xFE;	// +++
+constexpr int ST3_ORDER_END			= 0xFF;	// ---
+
 // ----------------------------------------------------------------
 // Function:	FModuleSequencer_ST3
 // Description:	N/A
@@ -233,8 +236,8 @@ int FModuleSequencer_ST3::FindOrder(int iOrder, bool bWrap) const
 
 	for (;;)
 	{
-		const int iPattern = iOrder < F_MOD_MAX_ORDERS ? GetSong()->GetOrder(iOrder) : ORDER_END;
-		if (iPattern == ORDER_END)
+		const int iPattern = iOrder < F_MOD_MAX_ORDERS ? GetSong()->GetOrder(iOrder) : ST3_ORDER_END;
+		if (iPattern == ST3_ORDER_END)
 		{
 			if (bWrapped)
 				return -1;
@@ -242,7 +245,7 @@ int FModuleSequencer_ST3::FindOrder(int iOrder, bool bWrap) const
 			bWrapped = true;
 			iOrder = 0;
 		}
-		else if (iPattern == ORDER_SEPARATOR)
+		else if (iPattern == ST3_ORDER_SEPARATOR)
 		{
 			iOrder++;
 		}

@@ -8,7 +8,8 @@
 #include "mod_sequencer_st2.h"
 #include "mod_channel_st2.h"
 
-static constexpr uint8 ST2_TEMPO_TABLE[16] = { 140, 50, 25, 15, 10, 7, 6, 4, 3, 3, 2, 2, 2, 2, 1, 1 }; // Tick rate decrease per tempo step of each speed
+// Tick rate decrease per tempo step of each speed
+constexpr uint8 ST2_TEMPO_TABLE[16] = { 140, 50, 25, 15, 10, 7, 6, 4, 3, 3, 2, 2, 2, 2, 1, 1 };
 
 // ----------------------------------------------------------------
 // Function:	FModuleSequencer_ST2
@@ -49,7 +50,7 @@ bool FModuleSequencer_ST2::SetStartOrder(int iOrder)
 
 // ----------------------------------------------------------------
 // Function:	ResetRow
-// Description:	ST2 starts a row with the C2 rate of the code it interrupts, which is unknown, so it is the default
+// Description:	The C2 rate before the first sample of a row is unknown in ST2, so it is the default
 // ----------------------------------------------------------------
 bool FModuleSequencer_ST2::ResetRow()
 {
@@ -75,7 +76,7 @@ bool FModuleSequencer_ST2::SetNextOrder()
 
 // ----------------------------------------------------------------
 // Function:	ProcessVirtualChannels
-// Description:	ST2 starts a tick at the length the tempo had before the tick
+// Description:	A tempo change applies one tick late
 // ----------------------------------------------------------------
 void FModuleSequencer_ST2::ProcessVirtualChannels()
 {
@@ -114,8 +115,7 @@ void FModuleSequencer_ST2::DoPatternBreak()
 
 // ----------------------------------------------------------------
 // Function:	GetTickRate
-// Description:	ST2 divides its mixing rate by the tick rate in 16 bits, so a rate below 1 makes a tick of 65536 samples,
-//				which aamp plays at 1 tick per second
+// Description:	A rate below 1 plays at 1 tick per second
 // ----------------------------------------------------------------
 int FModuleSequencer_ST2::GetTickRate(const uint8 Tempo)
 {
@@ -124,7 +124,7 @@ int FModuleSequencer_ST2::GetTickRate(const uint8 Tempo)
 
 // ----------------------------------------------------------------
 // Function:	EnterNextOrder
-// Description:	An order index past the list reads its end, which is filled with 99 in the songs that jump there
+// Description:	An order index past the list plays as the end of the list
 // ----------------------------------------------------------------
 bool FModuleSequencer_ST2::EnterNextOrder()
 {

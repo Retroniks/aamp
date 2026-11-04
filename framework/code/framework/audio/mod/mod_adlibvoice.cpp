@@ -14,9 +14,9 @@ extern "C"
 }
 
 // First operator register of each channel
-static constexpr uint8 OPL_OPERATOR_OFFSET[9] = { 0x00, 0x01, 0x02, 0x08, 0x09, 0x0A, 0x10, 0x11, 0x12 };
+constexpr uint8 OPL_OPERATOR_OFFSET[9] = { 0x00, 0x01, 0x02, 0x08, 0x09, 0x0A, 0x10, 0x11, 0x12 };
 // Frames rendered by the chip at a time
-static constexpr uint32 OPL_BUFFER_FRAMES = 256;
+constexpr uint32 OPL_BUFFER_FRAMES = 256;
 
 // ----------------------------------------------------------------
 // Function:	FModuleAdlibVoice

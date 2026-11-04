@@ -11,7 +11,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FModuleChannel_PT
-// Description:	ProTracker emulation that also plays older trackers once the MOD loader converts their effects
+// Description:	.mod emulation mostly following ProTracker
 // ----------------------------------------------------------------
 class FModuleChannel_PT : public FModuleChannel
 {
@@ -68,7 +68,9 @@ public:
 		EFFECT_E_PATTERN_DELAY				= 0xE
 	};
 
+public:
 	explicit FModuleChannel_PT(FModuleSequencer_PT* pSequencer);
+	~FModuleChannel_PT() = default;
 
 	// Called every time a new pattern is played
 	virtual void ResetPattern(FModuleState*) override {}
@@ -149,18 +151,17 @@ private:
 	bool IsNoteDelay() const;
 	// PT only sets the period on tick 0 for a note or an effect other than 9, B, C, D, E and F
 	bool IsPeriodKept() const;
-	// Returns the finetune of the row or sample
-	int32 GetFineTune() const;
-
-	// Returns the PT song
-	const FModuleSong_PT* GetSong() const { return m_pSequencer->GetSong(); }
 	// Returns true if the song has a FLAG_* flag
 	bool HasSongFlag(int Flag) const { return GetSong()->HasFlag(Flag); }
+	// Returns the finetune of the row or sample
+	int32 GetFineTune() const;
+	// Returns the PT song
+	const FModuleSong_PT* GetSong() const { return m_pSequencer->GetSong(); }
 
 private:
-	FModuleSequencer_PT* m_pSequencer;	// Song flow shared by all channels
+	FModuleSequencer_PT* m_pSequencer;					// Song flow shared by all channels
 	int32 m_SampleOffset = 0;
-	int32 m_SampleStart = 0;			// Sample start moved by 9xx with FLAG_PT_SAMPLE_OFFSET
+	int32 m_SampleStart = 0;							// Sample start moved by 9xx with FLAG_PT_SAMPLE_OFFSET
 	int32 m_PatternRepeatStart = 0;
 	int32 m_PatternRepeatCount = -1;
 	int32 m_TonePortaPeriod = 0;

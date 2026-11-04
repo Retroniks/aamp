@@ -14,20 +14,37 @@
 #include "mod_channel_psm16.h"
 
 // PSM constants
+constexpr uint32 PSM_SAMPLE_HEADER_SIZE		= 0x60;
+constexpr uint8 PSM_OP_LENGTHS[]			= { 1, 5, 7, 4, 3, 3, 2, 2, 2, 2, 0, 4, 7, 4, 3 };
+
+// PSM16 constants
+constexpr uint32 PSM16_HEADER_SIZE			= 146;
+constexpr uint32 PSM16_SAMPLE_HEADER_SIZE	= 64;
+
+// PSM sample type bits
 enum
 {
-	PSM_SAMPLE_TYPE_RAW			= F_BIT(4),		// The data is not delta coded
-	PSM_SAMPLE_TYPE_LOOP		= F_BIT(7),
-
-	PSM_EVENT_EFFECT			= F_BIT(4),
-	PSM_EVENT_VOLUME			= F_BIT(5),
-	PSM_EVENT_INSTRUMENT		= F_BIT(6),
-	PSM_EVENT_NOTE				= F_BIT(7),
+	PSM_SAMPLE_TYPE_RAW						= F_BIT(4),		// Data is not delta coded
+	PSM_SAMPLE_TYPE_LOOP					= F_BIT(7),
 };
 
-static constexpr uint32 PSM_SAMPLE_HEADER_SIZE = 0x60;
-static constexpr uint8 PSM_NOTE_OFF = 0xFF;
-static constexpr uint8 PSM_OP_LENGTHS[] = { 1, 5, 7, 4, 3, 3, 2, 2, 2, 2, 0, 4, 7, 4, 3 }; // Bytes of each script op
+// PSM event flag bits
+enum
+{
+	PSM_EVENT_EFFECT						= F_BIT(4),
+	PSM_EVENT_VOLUME						= F_BIT(5),
+	PSM_EVENT_INSTRUMENT					= F_BIT(6),
+	PSM_EVENT_NOTE							= F_BIT(7),
+};
+
+// PSM16 event flag bits
+enum
+{
+	PSM16_EVENT_CHANNEL						= 0x1F,
+	PSM16_EVENT_EFFECT						= F_BIT(5),
+	PSM16_EVENT_VOLUME						= F_BIT(6),
+	PSM16_EVENT_NOTE						= F_BIT(7),		// Note and instrument
+};
 
 // ----------------------------------------------------------------
 // Struct:		PSM_Chunk
@@ -266,7 +283,7 @@ static bool PSM_LoadPattern(const PSM_Chunk& Chunk, int iPattern, bool bPlayed, 
 			{
 				const uint8 Note = pData[Pos++];
 
-				if (Note == PSM_NOTE_OFF)
+				if (Note == FModuleChannel_PSM::NOTE_OFF)
 				{
 					Event.m_NoteNumber = F_MOD_NOTE_CUT;
 					Event.m_Mask |= FModuleNote::MASK_NOTE;
@@ -664,18 +681,6 @@ bool FModuleSongLoader::LoadPSM(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 
 	return true;
 }
-
-// PSM16 constants
-enum
-{
-	PSM16_EVENT_CHANNEL			= 0x1F,
-	PSM16_EVENT_EFFECT			= F_BIT(5),
-	PSM16_EVENT_VOLUME			= F_BIT(6),
-	PSM16_EVENT_NOTE			= F_BIT(7),		// Note and instrument
-};
-
-static constexpr uint32 PSM16_HEADER_SIZE = 146;
-static constexpr uint32 PSM16_SAMPLE_HEADER_SIZE = 64;
 
 // ----------------------------------------------------------------
 // Function:	PSM16_ReadName

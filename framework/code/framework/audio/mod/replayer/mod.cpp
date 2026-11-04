@@ -18,7 +18,7 @@ struct LModuleFormat
 	bool (*m_pfnLoad)(FUniquePtr<FModuleSong>&, FReader&, const FModulePreferences&, FModuleInfo*);
 };
 
-static constexpr LModuleFormat MODULE_FORMATS[] =
+constexpr LModuleFormat MODULE_FORMATS[] =
 {
 	{ FHash32("mod"), FModuleSongLoader::LoadMOD },
 	{ FHash32("mtm"), FModuleSongLoader::LoadMTM },

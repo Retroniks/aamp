@@ -10,31 +10,31 @@
 #include <framework/audio/base/mixer/submixvoice.h>
 #include "mod_voice.h"
 
+// Constants
+constexpr int64 MOD_VOICE_FRACTION_MASK	= (int64(1) << F_AUDIO_MIXER_FRACTION_BITS) - 1;
+constexpr float32 MOD_VOICE_FRACTION_RCP	= 1.0f / float32(1 << F_AUDIO_MIXER_FRACTION_BITS);
+constexpr float32 MOD_VOICE_RAMP_SPEED	= 170.0f;
+constexpr int MOD_VOICE_RAMP_SENSITIVITY	= 1024;
+
 // Voice flags
 enum FModuleVoiceFlags
 {
-	F_MOD_VOICE_FLAG_PLAYING	= F_BIT(0), // Currently playing
-	F_MOD_VOICE_FLAG_STOPPING	= F_BIT(1), // Pending stop (fading out)
-	F_MOD_VOICE_FLAG_REVERSE	= F_BIT(2), // Is playing in reverse
-	F_MOD_VOICE_FLAG_CAN_RESUME = F_BIT(3), // Was stopped and can be resumed
-	F_MOD_VOICE_FLAG_LOOPED		= F_BIT(4), // Has passed the loop end at least once
+	F_MOD_VOICE_FLAG_PLAYING				= F_BIT(0), // Currently playing
+	F_MOD_VOICE_FLAG_STOPPING				= F_BIT(1), // Pending stop (fading out)
+	F_MOD_VOICE_FLAG_REVERSE				= F_BIT(2), // Is playing in reverse
+	F_MOD_VOICE_FLAG_CAN_RESUME				= F_BIT(3), // Was stopped and can be resumed
+	F_MOD_VOICE_FLAG_LOOPED					= F_BIT(4), // Has passed the loop end at least once
 };
 
 // Mix flags
 enum FModuleVoiceMixFlags
 {
-	F_MOD_VOICE_MIX_STEREO		= F_BIT(0), // Waveform has a right channel
-	F_MOD_VOICE_MIX_CUBIC		= F_BIT(1), // Cubic interpolation
-	F_MOD_VOICE_MIX_FILTER		= F_BIT(2), // Resonant filter
-	F_MOD_VOICE_MIX_RAMP		= F_BIT(3), // Volume ramp
-	F_MOD_VOICE_MIX_END			= F_BIT(4), // End of the flags
+	F_MOD_VOICE_MIX_STEREO					= F_BIT(0), // Waveform has a right channel
+	F_MOD_VOICE_MIX_CUBIC					= F_BIT(1), // Cubic interpolation
+	F_MOD_VOICE_MIX_FILTER					= F_BIT(2), // Resonant filter
+	F_MOD_VOICE_MIX_RAMP					= F_BIT(3), // Volume ramp
+	F_MOD_VOICE_MIX_END						= F_BIT(4), // End of the flags
 };
-
-// Constants
-static constexpr int64 F_MOD_VOICE_FRACTION_MASK = (int64(1) << F_AUDIO_MIXER_FRACTION_BITS) - 1;
-static constexpr float32 F_MOD_VOICE_FRACTION_RCP = 1.0f / float32(1 << F_AUDIO_MIXER_FRACTION_BITS);
-static constexpr int F_MOD_VOICE_RAMP_SENSITIVITY = 1024;
-static constexpr float32 F_MOD_VOICE_RAMP_SPEED = 170.0f;
 
 // ----------------------------------------------------------------
 // Function:	InterpolateCubic
@@ -87,7 +87,7 @@ F_INLINE static float32 SampleMonoWaveform(const int16* pData, const int64 Posit
 F_INLINE static float32 SampleMonoWaveformCubic(const int16* pData, const int64 Position)
 {
 	const int iSample = int(Position >> F_AUDIO_MIXER_FRACTION_BITS);
-	const float32 Fraction = float32(Position & F_MOD_VOICE_FRACTION_MASK) * F_MOD_VOICE_FRACTION_RCP;
+	const float32 Fraction = float32(Position & MOD_VOICE_FRACTION_MASK) * MOD_VOICE_FRACTION_RCP;
 
 	return InterpolateCubic(pData[FMax(0, iSample - 1)], pData[iSample], pData[iSample + 1], pData[iSample + 2], Fraction);
 }
@@ -103,7 +103,7 @@ F_INLINE static float32 SampleMonoWaveformCubicLoop(const int16* pData, const in
 	if (bBidirectional && (Flags & F_MOD_VOICE_FLAG_REVERSE))
 	{
 		// Mirror the samples and the fraction to interpolate in the playing direction
-		const float32 Fraction = float32(~Position & F_MOD_VOICE_FRACTION_MASK) * F_MOD_VOICE_FRACTION_RCP;
+		const float32 Fraction = float32(~Position & MOD_VOICE_FRACTION_MASK) * MOD_VOICE_FRACTION_RCP;
 
 		if (iSample - 2 >= LoopStart && iSample + 1 < LoopEnd) [[likely]]
 			return InterpolateCubic(pData[iSample + 1], pData[iSample], pData[iSample - 1], pData[iSample - 2], Fraction);
@@ -117,7 +117,7 @@ F_INLINE static float32 SampleMonoWaveformCubicLoop(const int16* pData, const in
 	}
 	else
 	{
-		const float32 Fraction = float32(Position & F_MOD_VOICE_FRACTION_MASK) * F_MOD_VOICE_FRACTION_RCP;
+		const float32 Fraction = float32(Position & MOD_VOICE_FRACTION_MASK) * MOD_VOICE_FRACTION_RCP;
 
 		if (iSample > LoopStart && iSample + 2 < LoopEnd) [[likely]]
 			return InterpolateCubic(pData[iSample - 1], pData[iSample], pData[iSample + 1], pData[iSample + 2], Fraction);
@@ -328,9 +328,9 @@ bool FModuleVoice::Start(uint SampleOffset)
 
 	SetStartLoop();
 
-	bool bVolumeRamp = SampleOffset > 0 || FMath::Abs(m_pWaveform->GetPCM(0)[SampleOffset]) > F_MOD_VOICE_RAMP_SENSITIVITY;
+	bool bVolumeRamp = SampleOffset > 0 || FMath::Abs(m_pWaveform->GetPCM(0)[SampleOffset]) > MOD_VOICE_RAMP_SENSITIVITY;
 	if (m_pWaveform->IsStereo() && !bVolumeRamp)
-		bVolumeRamp = FMath::Abs(m_pWaveform->GetPCM(1)[SampleOffset]) > F_MOD_VOICE_RAMP_SENSITIVITY;
+		bVolumeRamp = FMath::Abs(m_pWaveform->GetPCM(1)[SampleOffset]) > MOD_VOICE_RAMP_SENSITIVITY;
 
 	if (bVolumeRamp)
 	{
@@ -561,7 +561,7 @@ void FModuleVoice::MixFrames(const FAudioMixInfo& MixInfo, const float32 OuterVo
 	const int iLoopStart = int(m_LoopStart >> F_AUDIO_MIXER_FRACTION_BITS);
 	const int iLoopEnd = int(m_LoopEnd >> F_AUDIO_MIXER_FRACTION_BITS);
 	const int64 Speed = m_Speed;
-	const float32 RampSpeed = F_MOD_VOICE_RAMP_SPEED * MixInfo.m_SampleRateRcp;
+	const float32 RampSpeed = MOD_VOICE_RAMP_SPEED * MixInfo.m_SampleRateRcp;
 
 	// A downmixed stereo waveform plays the average of its channels on both sides
 	const float32 StereoDirect = m_bDownmix ? 0.5f : 1.0f;

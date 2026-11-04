@@ -61,6 +61,7 @@ public:
 		EFFECT_COUNT							= 0x50,
 	};
 
+public:
 	explicit FModuleChannel_PSM(FModuleSequencer_PSM* pSequencer);
 	~FModuleChannel_PSM() = default;
 

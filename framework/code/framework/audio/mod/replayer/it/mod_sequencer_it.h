@@ -20,14 +20,14 @@ class FModuleVirtualChannel_IT;
 class FModuleSequencer_IT : public FModuleSequencer
 {
 public:
-	static constexpr int MAX_PATTERNS = 200;							// Number of patterns, orders from 200 and up are the separator and the song end 0xFF
-	static constexpr int ORDER_SEPARATOR = 0xFE;						// Order that separates the sections of the song (+++), which the song flow skips
-	static constexpr int MIDI_CONFIGURATION_SIZE = (9 + 16 + 128) * 32; // Size of the MIDI configuration, 9 commands, 16 SFx macros and 128 Zxx macros of 32 characters each
-	static constexpr int MIDI_COMMAND_START = 0x000;					// Offset of the start command in the MIDI configuration, sent when the song starts
-	static constexpr int MIDI_COMMAND_TICK = 0x040;						// Offset of the tick command in the MIDI configuration, sent at the start of every tick
-	static constexpr int MIX_FREQUENCY = 48000;							// Mix rate that the mix position follows
-	static constexpr int MIDI_MACRO_SFX = 0x120;						// Offset of the 16 SFx macros in the MIDI configuration
-	static constexpr int MIDI_MACRO_ZXX = 0x320;						// Offset of the 128 Zxx macros in the MIDI configuration
+	static constexpr int MAX_PATTERNS				= 200;				// Number of patterns, orders from 200 and up are the separator and the song end 0xFF
+	static constexpr int ORDER_SEPARATOR			= 0xFE;				// Order that separates the sections of the song (+++), which the song flow skips
+	static constexpr int MIDI_CONFIGURATION_SIZE	= (9+16+128) * 32;	// Size of the MIDI configuration, 9 commands, 16 SFx macros and 128 Zxx macros of 32 characters each
+	static constexpr int MIDI_COMMAND_START			= 0x000;			// Offset of the start command in the MIDI configuration, sent when the song starts
+	static constexpr int MIDI_COMMAND_TICK			= 0x040;			// Offset of the tick command in the MIDI configuration, sent at the start of every tick
+	static constexpr int MIDI_MACRO_SFX				= 0x120;			// Offset of the 16 SFx macros in the MIDI configuration
+	static constexpr int MIDI_MACRO_ZXX				= 0x320;			// Offset of the 128 Zxx macros in the MIDI configuration
+	static constexpr int MIX_FREQUENCY				= 48000;			// Mix rate that the mix position follows
 
 public:
 	FModuleSequencer_IT(const FModuleSong* pSong, FModuleState* pState);

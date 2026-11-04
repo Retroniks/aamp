@@ -25,27 +25,20 @@
 #include "mod_song_st3.h"
 
 // S3M constants
+constexpr int S3M_MAX_INSTRUMENTS		= 255;			// ST3 has 99 instruments and a pattern stores the instrument in a byte
+constexpr int S3M_MAX_PATTERNS			= 256;			// ST3 has 100 patterns and an order stores the pattern in a byte
+constexpr int S3M_MASTERVOLUME_STEREO	= F_BIT(7);
+
+// S3M IDs
 enum
 {
 	S3M_ID_SCRM							= 0x4D524353,
 	S3M_ID_SCRS							= 0x53524353,
+};
 
-	S3M_MAX_INSTRUMENTS					= 255,		// ST3 has 99 instruments and a pattern stores the instrument in a byte
-	S3M_MAX_PATTERNS					= 256,		// ST3 has 100 patterns and an order stores the pattern in a byte
-
-	S3M_FLAG_ST2_VIBRATO				= F_BIT(0),
-	S3M_FLAG_ST2_TEMPO					= F_BIT(1),
-	S3M_FLAG_AMIGA_SLIDES				= F_BIT(2),
-	S3M_FLAG_0VOL_OPTIMIZATION			= F_BIT(3),
-	S3M_FLAG_AMIGA_LIMITS				= F_BIT(4),
-	S3M_FLAG_SB_FILTER					= F_BIT(5),
-	S3M_FLAG_ST300_VOLUMESLIDES			= F_BIT(6),
-
-	S3M_PACKED_PATTERN_CHANNEL_MASK		= 31,
-	S3M_PACKED_PATTERN_NOTE				= F_BIT(5),
-	S3M_PACKED_PATTERN_VOLUME			= F_BIT(6),
-	S3M_PACKED_PATTERN_COMMAND			= F_BIT(7),
-
+// S3M sample type
+enum
+{
 	S3M_SAMPLE_TYPE_SAMPLE				= 1,
 	S3M_SAMPLE_TYPE_ADLIB_MELODY		= 2,
 	S3M_SAMPLE_TYPE_ADLIB_DRUM			= 3,
@@ -53,14 +46,11 @@ enum
 	S3M_SAMPLE_TYPE_ADLIB_TOM			= 5,
 	S3M_SAMPLE_TYPE_ADLIB_CYMBAL		= 6,
 	S3M_SAMPLE_TYPE_ADLIB_HIHAT			= 7,
+};
 
-	S3M_SAMPLE_FLAG_LOOP				= 1,
-	S3M_SAMPLE_FLAG_STEREO				= 2,
-	S3M_SAMPLE_FLAG_16BIT				= 4,
-
-	S3M_MASTERVOLUME_STEREO				= F_BIT(7),
-
-	// The top 4 bits of the created with version are the tracker
+// S3M tracker, the top 4 bits of the created with version
+enum
+{
 	S3M_TRACKER_SCREAM_TRACKER			= 1,
 	S3M_TRACKER_IMAGO_ORPHEUS			= 2,
 	S3M_TRACKER_IMPULSE_TRACKER			= 3,
@@ -68,7 +58,11 @@ enum
 	S3M_TRACKER_OPENMPT					= 5,
 	S3M_TRACKER_BEROTRACKER				= 6,
 	S3M_TRACKER_CREAMTRACKER			= 7,
+};
 
+// S3M created with
+enum
+{
 	S3M_CREATEDWITH_AKORD				= 0x0208,
 	S3M_CREATEDWITH_ST300				= 0x1300,
 	S3M_CREATEDWITH_ST301				= 0x1301,
@@ -79,6 +73,35 @@ enum
 	S3M_CREATEDWITH_GRAOUMF_TRACKER		= 0x5447,
 	S3M_CREATEDWITH_NESMUSA				= 0x5700,
 	S3M_CREATEDWITH_CAMOTO				= 0xCA00,
+};
+
+// S3M header flags
+enum
+{
+	S3M_FLAG_ST2_VIBRATO				= F_BIT(0),
+	S3M_FLAG_ST2_TEMPO					= F_BIT(1),
+	S3M_FLAG_AMIGA_SLIDES				= F_BIT(2),
+	S3M_FLAG_0VOL_OPTIMIZATION			= F_BIT(3),
+	S3M_FLAG_AMIGA_LIMITS				= F_BIT(4),
+	S3M_FLAG_SB_FILTER					= F_BIT(5),
+	S3M_FLAG_ST300_VOLUMESLIDES			= F_BIT(6),
+};
+
+// S3M packed pattern
+enum
+{
+	S3M_PACKED_PATTERN_CHANNEL_MASK		= 31,
+	S3M_PACKED_PATTERN_NOTE				= F_BIT(5),
+	S3M_PACKED_PATTERN_VOLUME			= F_BIT(6),
+	S3M_PACKED_PATTERN_COMMAND			= F_BIT(7),
+};
+
+// S3M sample flags
+enum
+{
+	S3M_SAMPLE_FLAG_LOOP				= 1,
+	S3M_SAMPLE_FLAG_STEREO				= 2,
+	S3M_SAMPLE_FLAG_16BIT				= 4,
 };
 
 // ----------------------------------------------------------------

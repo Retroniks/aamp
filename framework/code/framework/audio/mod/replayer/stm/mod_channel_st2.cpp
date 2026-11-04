@@ -8,10 +8,11 @@
 #include "mod_channel_st2.h"
 
 // Periods of octave 0, the higher octaves halve them. The last 4 are not notes
-static constexpr uint16 ST2_PERIOD_TABLE[16] = { 17080, 16012, 15184, 14236, 13664, 12808, 12008, 11388, 10676, 10248, 9608, 9108, 0, 0, 0, 0 };
-static constexpr int ST2_PERIOD_TABLE_SIZE = 80;
+constexpr uint16 ST2_PERIOD_TABLE[16] = { 17080, 16012, 15184, 14236, 13664, 12808, 12008, 11388, 10676, 10248, 9608, 9108, 0, 0, 0, 0 };
+// Octaves 0 - 4 of 16 positions, which ST2 builds from the periods of octave 0
+constexpr int ST2_PERIOD_TABLE_SIZE = 80;
 // ST2 is using the ProTracker vibrato table
-static constexpr int ST2_VIBRATO_TABLE_SIZE = F_ARRAY_LENGTH(FModuleUtil::MOD_VIBRATO_SINE_TABLE);
+constexpr int ST2_VIBRATO_TABLE_SIZE = F_ARRAY_LENGTH(FModuleUtil::MOD_VIBRATO_SINE_TABLE);
 
 // ----------------------------------------------------------------
 // Function:	FModuleChannel_ST2
@@ -67,7 +68,7 @@ void FModuleChannel_ST2::ProcessEffects(FModuleState*)
 
 // ----------------------------------------------------------------
 // Function:	ComputeFinalVolume
-// Description:	A volume above the 65 rows of the ST2 volume table and a voice at rate 0 play nothing
+// Description:	A volume above 64 or a rate of 0 plays nothing
 // ----------------------------------------------------------------
 void FModuleChannel_ST2::ComputeFinalVolume(int& rVolumeL, int& rVolumeR) const
 {
@@ -85,7 +86,7 @@ uint16 FModuleChannel_ST2::GetTablePeriod(const int Position)
 {
 	uint16 Period = 0;
 
-	// A note above octave 4 reads past the ST2 period table into the vibrato table
+	// Above octave 4 ST2 reads the vibrato table that follows
 	if (Position >= 0 && Position < ST2_PERIOD_TABLE_SIZE)
 		Period = ST2_PERIOD_TABLE[Position & 15] >> (Position >> 4);
 	else if (Position >= ST2_PERIOD_TABLE_SIZE && Position < ST2_PERIOD_TABLE_SIZE + ST2_VIBRATO_TABLE_SIZE)
@@ -96,7 +97,7 @@ uint16 FModuleChannel_ST2::GetTablePeriod(const int Position)
 
 // ----------------------------------------------------------------
 // Function:	StepPosition
-// Description:	A loop goes back by its length and the end of a sample without a loop holds the position there
+// Description:	Without a loop the position stops at the end
 // ----------------------------------------------------------------
 void FModuleChannel_ST2::StepPosition()
 {
@@ -152,7 +153,7 @@ void FModuleChannel_ST2::TriggerNote()
 		}
 		else if (m_Note != NOTE_NONE)
 		{
-			// ST2 stops at a C2 rate of 0 or a period above FFFFh
+			// ST2 faults on a C2 rate of 0 or a period above FFFFh, so the period is clamped
 			const uint32 Period = uint32(GetTablePeriod(GetNotePosition())) * FModuleSong_ST2::C2_FREQUENCY / FMax(m_pSequencer->GetRowC2Frequency(), uint16(1));
 			m_Period = uint16(FMin(Period, 0xFFFFu));
 			m_PortaTarget = m_Period;
@@ -192,7 +193,7 @@ void FModuleChannel_ST2::LoadSample()
 
 // ----------------------------------------------------------------
 // Function:	SwapSample
-// Description:	A looped sample that the position is past plays from its loop start
+// Description:	A position past the end of a loop goes back to the loop start
 // ----------------------------------------------------------------
 void FModuleChannel_ST2::SwapSample()
 {
@@ -280,7 +281,7 @@ void FModuleChannel_ST2::ProcessRowEffect()
 
 // ----------------------------------------------------------------
 // Function:	ProcessTickEffect
-// Description:	The effects other than the slides and tremor reset the tremor. All but tone portamento and vibrato also reset the vibrato position
+// Description:	N/A
 // ----------------------------------------------------------------
 void FModuleChannel_ST2::ProcessTickEffect()
 {
@@ -301,6 +302,7 @@ void FModuleChannel_ST2::ProcessTickEffect()
 			DoTremor();
 			break;
 		default:
+			// Other effects reset the tremor and all but G and H the vibrato position
 			m_TremorCounter = 0;
 			m_bTremorOn = true;
 
