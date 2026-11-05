@@ -13,6 +13,7 @@ static constexpr FCommandLineSwitchDef SWITCH_VERBOSE = { 'v', "verbose", "Enabl
 static constexpr FCommandLineSwitchDef SWITCH_OUTPUT = { 0, "output", "Set the output", FCommandLineSwitchDef::REQUIRE_VALUE };
 static constexpr FCommandLineSwitchDef SWITCH_COUNT = { 0, "count", "Set the count", FCommandLineSwitchDef::REQUIRE_VALUE };
 static constexpr FCommandLineSwitchDef SWITCH_GAIN = { 0, "gain", "Set the gain", FCommandLineSwitchDef::REQUIRE_VALUE };
+static constexpr FCommandLineSwitchDef SWITCH_DELAY = { 0, "delay", "Set the delay", FCommandLineSwitchDef::OPTIONAL_VALUE };
 
 static constexpr FCommandLineCommandDef COMMAND_DEFS[] =
 {
@@ -29,6 +30,7 @@ static void RegisterSwitches(FCommandLine& rCommandLine)
 	rCommandLine.RegisterSwitch(SWITCH_OUTPUT);
 	rCommandLine.RegisterSwitch(SWITCH_COUNT);
 	rCommandLine.RegisterSwitch(SWITCH_GAIN);
+	rCommandLine.RegisterSwitch(SWITCH_DELAY);
 }
 
 // ----------------------------------------------------------------
@@ -303,6 +305,99 @@ static int FUnitTest_FCommandLine_ParseSwitchFloat32()
 	return 0;
 }
 F_UNITTEST_REGISTER("FCommandLine", "ParseSwitchValue", FUnitTest_FCommandLine_ParseSwitchFloat32);
+
+// ----------------------------------------------------------------
+// Function:	FUnitTest_FCommandLine_OptionalValue
+// Description:	N/A
+// ----------------------------------------------------------------
+static int FUnitTest_FCommandLine_OptionalValue()
+{
+	// Passed without a value, the switch is present and the number is left untouched without an error
+	{
+		const char* aArgs[] = { "tool", "--delay" };
+		FCommandLine CommandLine;
+		RegisterSwitches(CommandLine);
+		if (!CommandLine.Parse(F_ARRAY_LENGTH(aArgs), aArgs, COMMAND_DEFS))
+			return __LINE__;
+		if (!CommandLine.HasSwitch(SWITCH_DELAY))
+			return __LINE__;
+
+		FThreadLogger Logger(FThreadLogger::SUPRESS_ERROR);
+		FScopeLogger ScopeLogger(&Logger);
+
+		int32 IntValue = 7;
+		if (!CommandLine.ParseSwitchValue(SWITCH_DELAY, IntValue, 1, 100) || IntValue != 7)
+			return __LINE__;
+		float32 FloatValue = 7.0f;
+		if (!CommandLine.ParseSwitchValue(SWITCH_DELAY, FloatValue, 1.0f, 100.0f) || FloatValue != 7.0f)
+			return __LINE__;
+		if (Logger.GetNumErrors() != 0)
+			return __LINE__;
+	}
+
+	// An empty value is the same as no value
+	{
+		const char* aArgs[] = { "tool", "--delay=" };
+		FCommandLine CommandLine;
+		RegisterSwitches(CommandLine);
+		if (!CommandLine.Parse(F_ARRAY_LENGTH(aArgs), aArgs, COMMAND_DEFS))
+			return __LINE__;
+
+		int32 Value = 7;
+		if (!CommandLine.ParseSwitchValue(SWITCH_DELAY, Value, 1, 100) || Value != 7)
+			return __LINE__;
+	}
+
+	// Passed with a value
+	{
+		const char* aArgs[] = { "tool", "--delay=42" };
+		FCommandLine CommandLine;
+		RegisterSwitches(CommandLine);
+		if (!CommandLine.Parse(F_ARRAY_LENGTH(aArgs), aArgs, COMMAND_DEFS))
+			return __LINE__;
+
+		int32 IntValue = 7;
+		if (!CommandLine.ParseSwitchValue(SWITCH_DELAY, IntValue, 1, 100) || IntValue != 42)
+			return __LINE__;
+		float32 FloatValue = 7.0f;
+		if (!CommandLine.ParseSwitchValue(SWITCH_DELAY, FloatValue, 1.0f, 100.0f) || FloatValue != 42.0f)
+			return __LINE__;
+	}
+
+	// An invalid value is still an error
+	if (!ParseSwitchFails<int32>("--delay=abc", SWITCH_DELAY, 1, 100, "[ERROR] '--delay=abc' is not a valid value, expected a number from 1 to 100\n"))
+		return __LINE__;
+	if (!ParseSwitchFails<int32>("--delay=101", SWITCH_DELAY, 1, 100, "[ERROR] '--delay=101' is not a valid value, expected a number from 1 to 100\n"))
+		return __LINE__;
+
+	// A switch with REQUIRE_VALUE still needs its value
+	{
+		const char* aArgs[] = { "tool", "--count" };
+		FCommandLine CommandLine;
+		RegisterSwitches(CommandLine);
+		if (!ParseFailsWithError(CommandLine, F_ARRAY_LENGTH(aArgs), aArgs, "[ERROR] switch '--count' requires a value\n"))
+			return __LINE__;
+	}
+
+	// The help shows the value as optional
+	{
+		const char* aArgs[] = { "tool" };
+		FCommandLine CommandLine;
+		RegisterSwitches(CommandLine);
+		if (!CommandLine.Parse(F_ARRAY_LENGTH(aArgs), aArgs, COMMAND_DEFS))
+			return __LINE__;
+
+		LPrintLogger Logger;
+		FScopeLogger ScopeLogger(&Logger);
+		CommandLine.PrintHelp();
+
+		if (Logger.GetLog().Find("--delay[=<val>]") == F_STRING_INVALID_POSITION)
+			return __LINE__;
+	}
+
+	return 0;
+}
+F_UNITTEST_REGISTER("FCommandLine", "OptionalValue", FUnitTest_FCommandLine_OptionalValue);
 
 // ----------------------------------------------------------------
 // Function:	FUnitTest_FCommandLineDefCollector_Compose

@@ -29,8 +29,9 @@ struct FCommandLineSwitchDef
 {
 	enum LFlag
 	{
-		HIDDEN = F_BIT(0),
-		REQUIRE_VALUE = F_BIT(1),
+		HIDDEN 			= F_BIT(0),
+		REQUIRE_VALUE	= F_BIT(1),
+		OPTIONAL_VALUE	= F_BIT(2),
 	};
 
 	char m_ShortName; // 0 means no short name is available
@@ -102,9 +103,9 @@ public:
 	bool HasSwitch(const FCommandLineSwitchDef& Switch) const;
 	// Sets rValue to the value of the switch and returns true if it was passed, otherwise leaves it untouched and returns false
 	bool GetSwitchValue(const FCommandLineSwitchDef& Switch, FString& rValue) const;
-	// Parses the switch as an integer into rValue and leaves it untouched if it was not passed, returns false only for an invalid value which is logged
+	// Parses the switch as an integer into rValue and leaves it untouched if it was not passed or has no value (OPTIONAL_VALUE), returns false only for an invalid value which is logged
 	bool ParseSwitchValue(const FCommandLineSwitchDef& Switch, int32& rValue, int32 Min, int32 Max) const;
-	// Parses the switch as a finite float into rValue and leaves it untouched if it was not passed, returns false only for an invalid value which is logged
+	// Parses the switch as a finite float into rValue and leaves it untouched if it was not passed or has no value (OPTIONAL_VALUE), returns false only for an invalid value which is logged
 	bool ParseSwitchValue(const FCommandLineSwitchDef& Switch, float32& rValue, float32 Min, float32 Max) const;
 	// Returns the arguments that not belong to any command
 	const FArray<FStaticString>& GetExecutableArguments() const { return m_ExeArguments; }
@@ -115,7 +116,7 @@ public:
 	void PrintHelp();
 
 private:
-	// Returns the index in m_Switches of the switch, or -1 if it was not passed, asserts if the switch is not registered or bRequireValue is set and the switch has no REQUIRE_VALUE
+	// Returns the index in m_Switches of the switch, or -1 if it was not passed, asserts if the switch is not registered or bRequireValue is set and the switch has neither REQUIRE_VALUE nor OPTIONAL_VALUE
 	int FindPassedSwitch(const FCommandLineSwitchDef& Switch, bool bRequireValue) const;
 
 private:

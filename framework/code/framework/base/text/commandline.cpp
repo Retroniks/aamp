@@ -108,6 +108,8 @@ static FString FormatSwitchWithValue(const FCommandLineSwitchDef& Switch, const 
 // ----------------------------------------------------------------
 static bool AddSwitchDef(FArray<const FCommandLineSwitchDef*>& rDefs, const FCommandLineSwitchDef& Def)
 {
+	F_ASSERT_MSG((Def.m_Flags & FCommandLineSwitchDef::REQUIRE_VALUE) == 0 || (Def.m_Flags & FCommandLineSwitchDef::OPTIONAL_VALUE) == 0, "Switch cannot be both REQUIRE_VALUE and OPTIONAL_VALUE");
+
 	for (int iExisting = 0; iExisting < rDefs.GetNum(); iExisting++)
 	{
 		const FCommandLineSwitchDef& Existing = *rDefs[iExisting];
@@ -301,6 +303,9 @@ bool FCommandLine::ParseSwitchValue(const FCommandLineSwitchDef& Switch, int32& 
 		return true;
 
 	const FString& Value = m_SwitchValues[iSwitch];
+	if (Value.IsEmpty() && (Switch.m_Flags & FCommandLineSwitchDef::OPTIONAL_VALUE))
+		return true;
+
 	const char* pEnd = nullptr;
 	int32 Parsed = 0;
 
@@ -326,6 +331,9 @@ bool FCommandLine::ParseSwitchValue(const FCommandLineSwitchDef& Switch, float32
 		return true;
 
 	const FString& Value = m_SwitchValues[iSwitch];
+	if (Value.IsEmpty() && (Switch.m_Flags & FCommandLineSwitchDef::OPTIONAL_VALUE))
+		return true;
+
 	const char* pEnd = nullptr;
 	float32 Parsed = 0.0f;
 
@@ -404,6 +412,8 @@ void FCommandLine::PrintHelp()
 			{
 				if (Switch.m_Flags & FCommandLineSwitchDef::REQUIRE_VALUE)
 					DescriptionString += FStringFormat("--%s=<val>", Switch.m_pLongName);
+				else if (Switch.m_Flags & FCommandLineSwitchDef::OPTIONAL_VALUE)
+					DescriptionString += FStringFormat("--%s[=<val>]", Switch.m_pLongName);
 				else
 					DescriptionString += FStringFormat("--%s", Switch.m_pLongName);
 			}
@@ -415,6 +425,8 @@ void FCommandLine::PrintHelp()
 
 				if ((Switch.m_Flags & FCommandLineSwitchDef::REQUIRE_VALUE) && !Switch.m_pLongName)
 					DescriptionString += FStringFormat("-%c=<val>", Switch.m_ShortName);
+				else if ((Switch.m_Flags & FCommandLineSwitchDef::OPTIONAL_VALUE) && !Switch.m_pLongName)
+					DescriptionString += FStringFormat("-%c[=<val>]", Switch.m_ShortName);
 				else
 					DescriptionString += FStringFormat("-%c", Switch.m_ShortName);
 			}
@@ -431,7 +443,7 @@ void FCommandLine::PrintHelp()
 int FCommandLine::FindPassedSwitch(const FCommandLineSwitchDef& Switch, F_UNUSED bool bRequireValue) const
 {
 	F_ASSERT_MSG(IsSwitchRegistered(Switch, m_SwitchDefs), "Switch is not registered");
-	F_ASSERT_MSG(!bRequireValue || (Switch.m_Flags & FCommandLineSwitchDef::REQUIRE_VALUE), "Switch read as a number must be declared with REQUIRE_VALUE");
+	F_ASSERT_MSG(!bRequireValue || (Switch.m_Flags & (FCommandLineSwitchDef::REQUIRE_VALUE | FCommandLineSwitchDef::OPTIONAL_VALUE)), "Switch read as a number must be declared with REQUIRE_VALUE or OPTIONAL_VALUE");
 
 	const auto iSwitch = m_Switches.Find(&Switch);
 
