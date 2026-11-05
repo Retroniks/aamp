@@ -254,6 +254,32 @@ void FGpuTexture_OpenGL::UpdateSubData(const void* pData, int x, int y, int Widt
 }
 
 // ----------------------------------------------------------------
+// Function:	ReadData
+// Description:	Reads with glGetTexImage for OpenGL before 4.5, which cannot read one layer of an array or 3D texture
+// ----------------------------------------------------------------
+bool FGpuTexture_OpenGL::ReadData(void* pData, int MipLevel, int Layer) const
+{
+	F_ASSERT(m_hTextureGL != 0);
+	F_ASSERT(m_Type == F_GPU_TEXTURE_CUBE ? Layer >= 0 && Layer < F_GPU_CUBE_FACE_COUNT : Layer == 0);
+
+	if (m_Type == F_GPU_TEXTURE_2D_ARRAY || m_Type == F_GPU_TEXTURE_3D)
+		return false;
+
+	const GLenum PixelTypeGL = GLenum(FGpuTranslation_OpenGL::ToTextureType(m_Format));
+	const GLenum FormatGL = GLenum(FGpuTranslation_OpenGL::ToTextureBaseFormat(m_Format));
+
+	const GLuint hPreviousTexture = GetBoundTexture(m_TargetGL);
+	glBindTexture(m_TargetGL, m_hTextureGL);
+
+	const GLenum ImageTargetGL = m_Type == F_GPU_TEXTURE_CUBE ? GLenum(GL_TEXTURE_CUBE_MAP_POSITIVE_X + Layer) : GLenum(GL_TEXTURE_2D);
+	glGetTexImage(ImageTargetGL, MipLevel, FormatGL, PixelTypeGL, pData);
+
+	glBindTexture(m_TargetGL, hPreviousTexture);
+
+	return true;
+}
+
+// ----------------------------------------------------------------
 // Function:	Get
 // Description:	N/A
 // ----------------------------------------------------------------

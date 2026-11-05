@@ -30,6 +30,8 @@ public:
 	void UpdateData(const void* pData, int MipLevel, int Layer);
 	// Update a sub-region of a texture at the given mip level and layer
 	void UpdateSubData(const void* pData, int x, int y, int Width, int Height, int MipLevel, int Layer);
+	// Read a mip level of a 2D texture or cubemap face in OpenGL row order, false for array and 3D textures (must be on GL thread)
+	bool ReadData(void* pData, int MipLevel, int Layer) const;
 
 	// Returns the GL texture handle
 	GLuint GetTextureGL() const { return m_hTextureGL; }

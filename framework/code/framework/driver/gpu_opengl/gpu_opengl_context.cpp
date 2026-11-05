@@ -101,6 +101,7 @@ bool FGpuContext_OpenGL::Create(FWindow* pWindow, const FGpuContextDesc& Info)
 	m_Capabilities.m_bSupportsStorageBuffer = m_OpenGLVersion >= 430;
 	m_Capabilities.m_bSupportsComputeShader = m_OpenGLVersion >= 430;
 	m_Capabilities.m_bSupportsHardwarePCF = m_Info.m_Vendor == F_GPU_VENDOR_NVIDIA || m_Info.m_Vendor == F_GPU_VENDOR_INTEL;
+	m_Capabilities.m_bFramebufferOriginBottomLeft = true;
 
 	glGetIntegerv(GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT, &m_Capabilities.m_AlignmentConstantBuffer);
 	glGetIntegerv(GL_SHADER_STORAGE_BUFFER_OFFSET_ALIGNMENT, &m_Capabilities.m_AlignmentStorageBuffer);
@@ -345,16 +346,31 @@ void FGpuContext_OpenGL::Dispatch(FGpuCommandBufferDesc& Buffer)
 				const int RowPitch = Width * BytesPerPixel;
 				const GLsizei BufferSize = RowPitch * Height;
 
-				glGetTextureSubImage(
-					pTextureGL->GetTextureGL(),
-					pCommandData->m_MipLevel,
-					0, 0, pCommandData->m_Layer,
-					Width, Height, 1,
-					FGpuTranslation_OpenGL::ToTextureBaseFormat(Format),
-					FGpuTranslation_OpenGL::ToTextureType(Format),
-					BufferSize,
-					pTransfer->GetData()
-				);
+				// glGetTexImage has no size argument and writes the whole mip level
+				if (pTransfer->GetSize() < size_t(BufferSize))
+				{
+					F_ASSERT_MSG(false, "COPY_TEXTURE_TO_BUFFER transfer buffer is smaller than the mip level");
+					break;
+				}
+
+				if (m_OpenGLVersion >= 450)
+				{
+					glGetTextureSubImage(
+						pTextureGL->GetTextureGL(),
+						pCommandData->m_MipLevel,
+						0, 0, pCommandData->m_Layer,
+						Width, Height, 1,
+						FGpuTranslation_OpenGL::ToTextureBaseFormat(Format),
+						FGpuTranslation_OpenGL::ToTextureType(Format),
+						BufferSize,
+						pTransfer->GetData()
+					);
+				}
+				else if (!pTextureGL->ReadData(pTransfer->GetData(), pCommandData->m_MipLevel, pCommandData->m_Layer))
+				{
+					F_ASSERT_MSG(false, "COPY_TEXTURE_TO_BUFFER cannot read an array or 3D texture before OpenGL 4.5");
+					break;
+				}
 
 				// OpenGL origin is bottom-left so flip rows to match top-left convention
 				uint8* pData = pTransfer->GetData();

@@ -81,6 +81,7 @@ struct FGpuCapabilities
 	bool m_bSupportsComputeShader = false;										// Supports compute shaders
 	bool m_bSupportsHardwarePCF = false;										// Supports hardware shadow map PCF
 	bool m_bSwapchainSRGB = false;												// Swapchain encodes linear fragment output as sRGB
+	bool m_bFramebufferOriginBottomLeft = false;								// Rendered texture rows start at the bottom of the image, as F_FRAMEBUFFER_UV flips
 };
 
 // ----------------------------------------------------------------
