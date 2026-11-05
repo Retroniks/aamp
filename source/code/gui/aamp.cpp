@@ -49,11 +49,20 @@
 const FPath AAMP_PREFERENCES_FILE = FPath::ConstructFilename("save:/preferences.upf");
 const FPath AAMP_UI_SETTINGS_FILE = FPath::ConstructFilename("save:/layout.upf");
 
+constexpr int32 AAMP_MAX_WINDOW_SIZE = 16384;
+constexpr uint32 AAMP_SMOKE_TEST_MIN_FRAMES = 2;
+constexpr float32 AAMP_SMOKE_TEST_DEFAULT_SECONDS = 3.0f;
+constexpr float32 AAMP_SMOKE_TEST_MAX_SECONDS = 3600.0f;
+
 // Command-line switches
 constexpr FCommandLineSwitchDef AAMP_SWITCH_BASEPATH = { 0, "basepath", "Set base path", FCommandLineSwitchDef::REQUIRE_VALUE };
 constexpr FCommandLineSwitchDef AAMP_SWITCH_GPU_DRIVER = { 0, "gpu-driver", "Override the GPU driver class name", FCommandLineSwitchDef::REQUIRE_VALUE };
 constexpr FCommandLineSwitchDef AAMP_SWITCH_GPU_VALIDATION = { 0, "gpu-validation", "GPU validation level, 0 = off, 1 = validation, 2 = extended validation", FCommandLineSwitchDef::REQUIRE_VALUE };
 constexpr FCommandLineSwitchDef AAMP_SWITCH_GPU_RECORD_PIPELINES = { 0, "gpu-record-pipelines", "Write the pipelines used back to the data directory", 0 };
+constexpr FCommandLineSwitchDef AAMP_SWITCH_WIDTH = { 0, "width", "Override the window width", FCommandLineSwitchDef::REQUIRE_VALUE };
+constexpr FCommandLineSwitchDef AAMP_SWITCH_HEIGHT = { 0, "height", "Override the window height", FCommandLineSwitchDef::REQUIRE_VALUE };
+constexpr FCommandLineSwitchDef AAMP_SWITCH_SMOKE_TEST = { 0, "smoke-test", "Run for N seconds (default 3) and exit without saving any state", FCommandLineSwitchDef::OPTIONAL_VALUE };
+constexpr FCommandLineSwitchDef AAMP_SWITCH_SMOKE_TEST_SCREENSHOT = { 0, "smoke-test-screenshot", "Write a screenshot to this path before the smoke test exits, implies --smoke-test", FCommandLineSwitchDef::REQUIRE_VALUE };
 
 // Audio drivers
 const FStaticString g_aAudioDrivers[] = {
@@ -104,6 +113,9 @@ int AModulePlayerGuiApp::Initialize(int nArgs, const char** ppArgs, LOptions Opt
 
 	if (const int ReturnCode = LSuperClass::Initialize(nArgs, ppArgs, Options))
 		return ReturnCode;
+
+	if (!ParseTestSwitches())
+		return 1;
 
 	MountFileSystem();
 
@@ -176,6 +188,9 @@ void AModulePlayerGuiApp::Update(const FStepInfo& StepInfo)
 		UpdateAutoVolume(StepInfo);
 
 	m_MainFrame->UpdateApp(StepInfo);
+
+	if (m_bSmokeTest)
+		UpdateSmokeTest(StepInfo);
 }
 
 // ----------------------------------------------------------------
@@ -373,10 +388,13 @@ void AModulePlayerGuiApp::SetPreferences(const FPropertyMapStringKey& Preference
 // ----------------------------------------------------------------
 void AModulePlayerGuiApp::SavePreferences()
 {
-	if (!FVirtualFileSystem::FileExists(AAMP_PREFERENCES_FILE))
-		m_MainFrame->InvokeEvent("MainFrame:OnPreferencesCreated");
+	if (!m_bSmokeTest)
+	{
+		if (!FVirtualFileSystem::FileExists(AAMP_PREFERENCES_FILE))
+			m_MainFrame->InvokeEvent("MainFrame:OnPreferencesCreated");
 
-	FPropertyUtil::WriteText(AAMP_PREFERENCES_FILE, m_Preferences);
+		FPropertyUtil::WriteText(AAMP_PREFERENCES_FILE, m_Preferences);
+	}
 }
 
 // ----------------------------------------------------------------
@@ -471,7 +489,11 @@ bool AModulePlayerGuiApp::CollectCommandLineDefs(FCommandLineDefCollector& rDefC
 		rDefCollector.AddSwitch(AAMP_SWITCH_BASEPATH) &&
 		rDefCollector.AddSwitch(AAMP_SWITCH_GPU_DRIVER) &&
 		rDefCollector.AddSwitch(AAMP_SWITCH_GPU_VALIDATION) &&
-		rDefCollector.AddSwitch(AAMP_SWITCH_GPU_RECORD_PIPELINES);
+		rDefCollector.AddSwitch(AAMP_SWITCH_GPU_RECORD_PIPELINES) &&
+		rDefCollector.AddSwitch(AAMP_SWITCH_WIDTH) &&
+		rDefCollector.AddSwitch(AAMP_SWITCH_HEIGHT) &&
+		rDefCollector.AddSwitch(AAMP_SWITCH_SMOKE_TEST) &&
+		rDefCollector.AddSwitch(AAMP_SWITCH_SMOKE_TEST_SCREENSHOT);
 }
 
 // ----------------------------------------------------------------
@@ -502,7 +524,12 @@ void AModulePlayerGuiApp::MountFileSystem()
 bool AModulePlayerGuiApp::CreateMainWindow()
 {
 	const FCommandLine& CommandLine = GetCommandLine();
-	const ivec2 WindowSize = m_Preferences.ReturnPropertyValue<ivec2>("WINDOWSIZE", ivec2(900, 400));
+	ivec2 WindowSize = m_Preferences.ReturnPropertyValue<ivec2>("WINDOWSIZE", ivec2(900, 400));
+	if (m_WindowSizeOverride.x > 0)
+		WindowSize.x = m_WindowSizeOverride.x;
+	if (m_WindowSizeOverride.y > 0)
+		WindowSize.y = m_WindowSizeOverride.y;
+
 	const ivec2 WindowPosition = m_Preferences.ReturnPropertyValue<ivec2>("WINDOWPOSITION", ivec2(-1, -1));
 
 	int iGpuDriver = m_Preferences.ReturnPropertyValue<int>("GPUDRIVER", 0);
@@ -702,8 +729,13 @@ void AModulePlayerGuiApp::SaveState()
 	if (m_MainWindow == nullptr)
 		return;
 
-	m_Preferences.SetPropertyValue("WINDOWSIZE", m_MainWindow->GetSize());
-	m_Preferences.SetPropertyValue("WINDOWPOSITION", m_MainWindow->GetPosition());
+	// A window size from the command line is not what the user chose, so the window geometry is left as it was saved
+	if (m_WindowSizeOverride.x == 0 && m_WindowSizeOverride.y == 0)
+	{
+		m_Preferences.SetPropertyValue("WINDOWSIZE", m_MainWindow->GetSize());
+		m_Preferences.SetPropertyValue("WINDOWPOSITION", m_MainWindow->GetPosition());
+	}
+
 	m_Preferences.SetPropertyValue("DEFAULTPATH", m_MainFrame->GetDefaultOpenPath());
 
 	SavePreferences();
@@ -750,6 +782,110 @@ void AModulePlayerGuiApp::DestroyGraphics()
 
 	m_MainWindow.Reset();
 	m_UserInterface.Reset();
+}
+
+// ----------------------------------------------------------------
+// Function:	ParseTestSwitches
+// Description:	N/A
+// ----------------------------------------------------------------
+bool AModulePlayerGuiApp::ParseTestSwitches()
+{
+	const FCommandLine& CommandLine = GetCommandLine();
+
+	int32 Width = 0;
+	int32 Height = 0;
+	if (!CommandLine.ParseSwitchValue(AAMP_SWITCH_WIDTH, Width, 1, AAMP_MAX_WINDOW_SIZE) || !CommandLine.ParseSwitchValue(AAMP_SWITCH_HEIGHT, Height, 1, AAMP_MAX_WINDOW_SIZE))
+		return false;
+
+	m_WindowSizeOverride = ivec2(Width, Height);
+
+	m_SmokeTestSeconds = AAMP_SMOKE_TEST_DEFAULT_SECONDS;
+	if (!CommandLine.ParseSwitchValue(AAMP_SWITCH_SMOKE_TEST, m_SmokeTestSeconds, 0.0f, AAMP_SMOKE_TEST_MAX_SECONDS))
+		return false;
+
+	const bool bScreenshot = CommandLine.GetSwitchValue(AAMP_SWITCH_SMOKE_TEST_SCREENSHOT, m_SmokeTestScreenshot);
+	if (bScreenshot && m_SmokeTestScreenshot.IsEmpty())
+	{
+		FLog::Error("--%s needs a path", AAMP_SWITCH_SMOKE_TEST_SCREENSHOT.m_pLongName);
+		return false;
+	}
+
+	m_bSmokeTest = bScreenshot || CommandLine.HasSwitch(AAMP_SWITCH_SMOKE_TEST);
+	if (m_bSmokeTest)
+	{
+		m_SmokeTestLogScope.Reset(new FScopeLogger(&m_SmokeTestLog));
+		FLog::Print("[SmokeTest] Enabled, exits after %g seconds\n", float64(m_SmokeTestSeconds));
+	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	UpdateSmokeTest
+// Description:	Runs before the frame is rendered, so the previous frame has been submitted and the screenshot is read between frames
+// ----------------------------------------------------------------
+void AModulePlayerGuiApp::UpdateSmokeTest(const FStepInfo& StepInfo)
+{
+	if (StepInfo.GetElapsed() < FDuration::FromSecondsF64(m_SmokeTestSeconds) || StepInfo.GetFrame() < AAMP_SMOKE_TEST_MIN_FRAMES)
+		return;
+
+	// The screenshot is written even when errors were logged, since it shows what went wrong
+	if (!m_SmokeTestScreenshot.IsEmpty())
+	{
+		if (TakeScreenshot(m_SmokeTestScreenshot))
+			FLog::Print("[SmokeTest] Screenshot saved to '%s'\n", m_SmokeTestScreenshot.GetPtr());
+		else
+			FLog::Error("[SmokeTest] Failed to write screenshot '%s'", m_SmokeTestScreenshot.GetPtr());
+	}
+
+	const int nErrors = m_SmokeTestLog.GetNumErrors();
+	if (nErrors == 0)
+	{
+		FLog::Print("SmokeTest completed, terminating\n");
+		Terminate(0);
+	}
+	else
+	{
+		FLog::Print("[SmokeTest] Failed, %d errors were logged\n", nErrors);
+		Terminate(1);
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	TakeScreenshot
+// Description:	N/A
+// ----------------------------------------------------------------
+bool AModulePlayerGuiApp::TakeScreenshot(const FString& Filename)
+{
+	if (m_UIFramebuffer == nullptr)
+		return false;
+
+#if defined AAMP_USE_GPU_THREAD
+	FGpuThread* pGpuThread = &m_GpuThread;
+#else
+	FGpuThread* pGpuThread = nullptr;
+#endif
+
+	// The framebuffer is larger than the window in coarse steps, only the part the canvas rendered to is the window
+	const ivec2 DrawableSize = m_MainWindow->GetDrawableSize();
+	// A minimized window has no drawable area, and a KeepSize of 0 would read the whole framebuffer
+	if (DrawableSize.x <= 0 || DrawableSize.y <= 0)
+		return false;
+
+	FBitmap Screenshot;
+	if (!FRenderUtil::ReadbackTextureBlocking(m_MainWindow->GetGpuContext(), pGpuThread, m_UIFramebuffer->GetColorAttachment(0), Screenshot, DrawableSize))
+		return false;
+
+	// The alpha the interface leaves in the framebuffer is not part of what the window shows
+	uint8* pData = static_cast<uint8*>(Screenshot.GetDataPtr());
+	for (int y = 0; y < Screenshot.GetHeight(); y++)
+	{
+		uint8* pPixel = pData + y * Screenshot.GetPitch();
+		for (int x = 0; x < Screenshot.GetWidth(); x++, pPixel += 4)
+			pPixel[3] = 255;
+	}
+
+	return Screenshot.Write(Filename);
 }
 
 // ----------------------------------------------------------------
@@ -1165,9 +1301,13 @@ void AModulePlayerGuiApp::LoadUserLayout()
 // ----------------------------------------------------------------
 void AModulePlayerGuiApp::SaveUserLayout()
 {
-	FPropertyMapStringKey UISettings;
-	m_UserInterface->CollectUserSettings(UISettings);
-	FPropertyUtil::WriteText(AAMP_UI_SETTINGS_FILE, UISettings);
+	// A smoke test must not change what the user has saved
+	if (!m_bSmokeTest)
+	{
+		FPropertyMapStringKey UISettings;
+		m_UserInterface->CollectUserSettings(UISettings);
+		FPropertyUtil::WriteText(AAMP_UI_SETTINGS_FILE, UISettings);
+	}
 }
 
 // ----------------------------------------------------------------

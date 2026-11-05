@@ -90,7 +90,9 @@ AMainFrame::AMainFrame()
 // ----------------------------------------------------------------
 AMainFrame::~AMainFrame()
 {
-	m_Playlist.SaveM3U(AAMP_PLAYLIST_LAST, false);
+	// A smoke test must not change what the user has saved
+	if (m_pApp == nullptr || !m_pApp->IsSmokeTest())
+		m_Playlist.SaveM3U(AAMP_PLAYLIST_LAST, false);
 }
 
 // ----------------------------------------------------------------

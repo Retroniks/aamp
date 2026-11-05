@@ -7,6 +7,7 @@
 #pragma once
 
 #include <framework/base/container/path.h>
+#include <framework/base/log/countinglogger.h>
 #include <framework/app/application.h>
 #include <framework/app/window.h>
 #include <framework/graphics/gpu/gpu_thread.h>
@@ -82,6 +83,8 @@ public:
 	// Fill the list with the platform APIs of the audio driver
 	void PopulateAudioAPIList(FArray<FString>& APIList) const;
 
+	// Returns true for a smoke test, which saves nothing to the user directory
+	bool IsSmokeTest() const { return m_bSmokeTest; }
 	// Get the current preferences
 	const FPropertyMapStringKey& GetPreferences() const { return m_Preferences; }
 	// Get the template the preferences are built from
@@ -114,6 +117,13 @@ private:
 	void SaveState();
 	// Stop the GPU thread and release the GPU resources then the context and the window
 	void DestroyGraphics();
+
+	// Read the window size and smoke test switches
+	bool ParseTestSwitches();
+	// Take the screenshot and terminate when the smoke test time is up
+	void UpdateSmokeTest(const FStepInfo&);
+	// Read the user interface back from the GPU and write it as an image, the format follows the extension
+	bool TakeScreenshot(const FString& Filename);
 
 	// Read the preferences template and the preferences file
 	bool ReadPreferencesFile();
@@ -184,6 +194,12 @@ private:
 
 	float32 m_Volume = 1.0f; // Linear
 
+	ivec2 m_WindowSizeOverride = ivec2(0, 0); // A component of 0 keeps the preference
+	FString m_SmokeTestScreenshot;
+	float32 m_SmokeTestSeconds = 0.0f;
+	FCountingLogger m_SmokeTestLog;
+	FUniquePtr<FScopeLogger> m_SmokeTestLogScope; // After m_SmokeTestLog so the logger is removed before it is destroyed
+
 	int m_iLastAudioDriver = 0;
 	int m_iLastAudioAPI = 0;
 	int m_iLastAudioRate = 0;
@@ -192,4 +208,5 @@ private:
 	int m_MaxFPSNotInFocus = 0;
 
 	bool m_bRecordPipelines = false;
+	bool m_bSmokeTest = false;
 };
