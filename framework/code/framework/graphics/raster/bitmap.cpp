@@ -7,6 +7,7 @@
 #include <sdk/stb_image/stb_image.h>
 #include <sdk/stb_image/stb_image_write.h>
 #include <framework/base/hash/hash.h>
+#include <framework/base/io/stream.h>
 #include <framework/base/io/virtualfilesystem.h>
 #include <framework/base/memory/memory.h>
 #include <framework/base/container/string.h>
@@ -20,6 +21,27 @@ static uint32 g_Hash_TGA = FHash32("tga");
 static uint32 g_Hash_PNG = FHash32("png");
 static uint32 g_Hash_JPG = FHash32("jpg");
 static uint32 g_Hash_JPEG = FHash32("jpeg");
+
+// ----------------------------------------------------------------
+// Struct:		FStbWriteContext
+// Description:	Output of an stb image encoder
+// ----------------------------------------------------------------
+struct FStbWriteContext
+{
+	static void Callback(void* pContext, void* pData, int Size)
+	{
+		FStbWriteContext& rContext = *static_cast<FStbWriteContext*>(pContext);
+		if (rContext.m_bFailed)
+			return;
+
+		if (rContext.m_pWriter->Write(pData, fint(Size)) != fint(Size))
+			rContext.m_bFailed = true;
+	}
+
+	FWriter* m_pWriter = nullptr;
+	bool m_bFailed = false;
+};
+
 
 // ----------------------------------------------------------------
 // Function:	LoadFloatBits
@@ -185,7 +207,7 @@ bool FBitmap::Read(FReader& rStream)
 bool FBitmap::Read(const FString& Filename)
 {
 	auto Reader = FVirtualFileSystem::OpenRead(Filename);
-	if (!Reader)
+	if (Reader == nullptr)
 		return false;
 
 	return Read(Reader);
@@ -193,7 +215,7 @@ bool FBitmap::Read(const FString& Filename)
 
 // ----------------------------------------------------------------
 // Function:	Write
-// Description:	N/A
+// Description:	Writes through the virtual file system, the format follows the extension
 // ----------------------------------------------------------------
 bool FBitmap::Write(const FString& Filename) const
 {
@@ -219,14 +241,30 @@ bool FBitmap::Write(const FString& Filename) const
 		default: return false;
 	}
 
-	if (Filename.EndsWith(".tga", false))
-		return stbi_write_tga(Filename.GetPtr(), m_Width, m_Height, StbiFmt, m_pData) != 0;
-	if (Filename.EndsWith(".bmp", false))
-		return stbi_write_bmp(Filename.GetPtr(), m_Width, m_Height, StbiFmt, m_pData) != 0;
-	if (Filename.EndsWith(".png", false))
-		return stbi_write_png(Filename.GetPtr(), m_Width, m_Height, StbiFmt, m_pData, m_Pitch) != 0;
+	const bool bTga = Filename.EndsWith(".tga", false);
+	const bool bBmp = Filename.EndsWith(".bmp", false);
+	const bool bPng = Filename.EndsWith(".png", false);
+	if (!bTga && !bBmp && !bPng)
+		return false;
 
-	return false;
+	FUniquePtr<FWriter> Writer = FVirtualFileSystem::OpenWrite(Filename);
+	if (Writer == nullptr)
+		return false;
+
+	FStbWriteContext Context;
+	Context.m_pWriter = Writer.GetPtr();
+
+	int Result;
+	if (bTga)
+		Result = stbi_write_tga_to_func(FStbWriteContext::Callback, &Context, m_Width, m_Height, StbiFmt, m_pData);
+	else if (bBmp)
+		Result = stbi_write_bmp_to_func(FStbWriteContext::Callback, &Context, m_Width, m_Height, StbiFmt, m_pData);
+	else
+		Result = stbi_write_png_to_func(FStbWriteContext::Callback, &Context, m_Width, m_Height, StbiFmt, m_pData, m_Pitch);
+
+	Writer->Flush();
+
+	return Result != 0 && !Context.m_bFailed;
 }
 
 // ----------------------------------------------------------------
