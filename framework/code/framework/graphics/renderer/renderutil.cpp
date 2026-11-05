@@ -5,10 +5,15 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/math/vectormath.h>
+#include <framework/base/memory/memory.h>
 #include <framework/graphics/gpu/gpu_context.h>
 #include <framework/graphics/gpu/gpu_texture.h>
 #include <framework/graphics/gpu/gpu_attribute.h>
+#include <framework/graphics/gpu/gpu_buffer.h>
+#include <framework/graphics/gpu/gpu_command.h>
 #include <framework/graphics/gpu/gpu_framebuffer.h>
+#include <framework/graphics/gpu/gpu_thread.h>
+#include <framework/graphics/raster/bitmap.h>
 #include "rendercontext.h"
 #include "renderutil.h"
 
@@ -346,4 +351,77 @@ FGpuGeometry* FRenderUtil::CreateDynamicBillboard(FRenderContext* pRC, const vec
 	pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_POSITION, 8, 3);
 
 	return pGeometry;
+}
+
+// ----------------------------------------------------------------
+// Function:	ReadbackTextureBlocking
+// Description:	Stalls until the GPU is idle so it is for screenshots and tests and not for every frame
+// ----------------------------------------------------------------
+bool FRenderUtil::ReadbackTextureBlocking(FGpuContext* pGpuContext, FGpuThread* pGpuThread, FGpuTexture* pTexture, FBitmap& rBitmap, const ivec2& KeepSize)
+{
+	if (pTexture == nullptr || pTexture->GetFormat() != F_GPU_TEXTURE_FORMAT_SRGB8_A8)
+		return false;
+
+	const int Width = pTexture->GetWidth();
+	const int Height = pTexture->GetHeight();
+
+	const bool bKeepAll = KeepSize.x == 0 && KeepSize.y == 0;
+	if (!bKeepAll && (KeepSize.x <= 0 || KeepSize.y <= 0 || KeepSize.x > Width || KeepSize.y > Height))
+		return false;
+
+	FGpuTransferBufferDesc TransferDesc;
+	TransferDesc.m_Usage = FGpuTransferBufferUsage::DOWNLOAD;
+	TransferDesc.m_Size = size_t(Width) * size_t(Height) * size_t(FGpuTexture::GetFormatBytesPerPixel(pTexture->GetFormat()));
+
+	FGpuTransferBuffer* pTransferBuffer = pGpuContext->CreateTransferBuffer(TransferDesc);
+	if (pTransferBuffer == nullptr)
+		return false;
+
+	FGpuCommand_CopyTextureToBuffer Command;
+	Command.m_pTexture = pTexture;
+	Command.m_pTransferBuffer = pTransferBuffer;
+
+	const FGpuCommand* ppCommands[] = { &Command };
+	FGpuCommandBufferDesc CommandBuffer(ppCommands, 1, F_GPU_CMDBUFFERFLAG_SYNC_GPU);
+
+	if (pGpuThread != nullptr)
+	{
+		// Everything rendered to the texture has to be submitted before the copy and the copy has to be done before the buffer is mapped
+		pGpuThread->Wait();
+		pGpuThread->Submit(pGpuContext, &CommandBuffer);
+		pGpuThread->Wait();
+	}
+	else
+	{
+		pGpuContext->Dispatch(CommandBuffer);
+	}
+
+	bool bResult = false;
+	if (const void* pData = pTransferBuffer->Map(false))
+	{
+		if (bKeepAll)
+		{
+			bResult = rBitmap.Create(FBitmap::FMT_RGBA8_SRGB, Width, Height, const_cast<void*>(pData));
+		}
+		else if (rBitmap.Create(FBitmap::FMT_RGBA8_SRGB, KeepSize.x, KeepSize.y))
+		{
+			// The rows come top-down, so the v = 0 corner is the last rows where the framebuffer origin is at the bottom
+			const int FirstRow = pGpuContext->GetCapabilities().m_bFramebufferOriginBottomLeft ? Height - KeepSize.y : 0;
+			const int SourcePitch = Width * rBitmap.GetBytesPerPixel();
+			const int RowBytes = KeepSize.x * rBitmap.GetBytesPerPixel();
+
+			const uint8* pSource = static_cast<const uint8*>(pData) + size_t(FirstRow) * size_t(SourcePitch);
+			uint8* pDest = static_cast<uint8*>(rBitmap.GetDataPtr());
+			for (int y = 0; y < KeepSize.y; y++)
+				FMemory::Copy(pDest + y * rBitmap.GetPitch(), pSource + y * SourcePitch, size_t(RowBytes));
+
+			bResult = true;
+		}
+
+		pTransferBuffer->Unmap();
+	}
+
+	pTransferBuffer->Release();
+
+	return bResult;
 }

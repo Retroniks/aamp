@@ -10,8 +10,11 @@
 #include <framework/base/types/uniqueptr.h>
 #include <framework/graphics/gpu/gpu_geometry.h>
 
+class FBitmap;
 class FGpuContext;
 class FGpuFramebuffer;
+class FGpuTexture;
+class FGpuThread;
 class FRenderContext;
 
 // ----------------------------------------------------------------
@@ -55,6 +58,8 @@ public:
 	static void CreateRectangle(FGpuContext*, float32 SizeX, float32 SizeZ, FGpuGeometry*);
 	// Create billboard geometry
 	static FGpuGeometry* CreateDynamicBillboard(FRenderContext*, const vec3& Position, float32 Size, int Flags = 0);
+	// Read an SRGB8_A8 texture into a bitmap, stalls the GPU, KeepSize crops from the uv origin (0 keeps all) and pGpuThread is null without a GPU thread
+	static bool ReadbackTextureBlocking(FGpuContext*, FGpuThread* pGpuThread, FGpuTexture*, FBitmap&, const ivec2& KeepSize = ivec2(0, 0));
 
 private:
 	mat4 m_TextureBiasTransform;
