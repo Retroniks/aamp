@@ -12,6 +12,8 @@
 #include <framework/audio/mod/replayer/mod_util.h>
 #include "mod_song_mt.h"
 
+constexpr int MTM_MAX_ORDERS = 256;
+
 // MTM sample attribute
 enum
 {
@@ -259,9 +261,9 @@ bool FModuleSongLoader::LoadMTM(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 		FLog::Error("MTM: %i channels, max is 32", Header.m_nChannels);
 		return false;
 	}
-	if (nOrders > F_MOD_MAX_ORDERS)
+	if (nOrders > MTM_MAX_ORDERS)
 	{
-		FLog::Error("MTM: %i orders, max is %i", nOrders, F_MOD_MAX_ORDERS);
+		FLog::Error("MTM: %i orders, max is %i", nOrders, MTM_MAX_ORDERS);
 		return false;
 	}
 	if (Header.m_nSamples > FModuleSong_MT::MAX_SAMPLES)
@@ -286,7 +288,10 @@ bool FModuleSongLoader::LoadMTM(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 	}
 
 	// Read pattern orders
-	F_MOD_HANDLE_IO(rStream.ReadArrayNE(rSong.m_aOrders, 128));
+	uint8 aOrders[128];
+	F_MOD_HANDLE_IO(rStream.ReadArrayNE(aOrders, 128));
+	for (int i = 0; i < 128; i++)
+		rSong.m_aOrders[i] = aOrders[i];
 
 	// Read tracks
 	FFixedArray<MTM_Track> Tracks(Header.m_nTracks + 1);

@@ -152,7 +152,7 @@ private:
 	uint8 m_MixVolume = 128;								// Output gain of the song, 0 - 128
 	uint8 m_aInitialPanning[F_MOD_MAX_CHANNELS] = {};		// Panning for all channels, 0 - 255 (0 - 64, 100 for surround and bit 7 set when muted in IT)
 	sint8 m_aAdlibChannel[F_MOD_MAX_CHANNELS];				// OPL2 channel for all channels, -1 for a sample channel
-	uint8 m_aOrders[F_MOD_MAX_ORDERS] = {};					// Pattern orders
+	uint16 m_aOrders[F_MOD_MAX_ORDERS] = {};				// Pattern orders
 	uint8 m_nChannels = 0;									// Number of channels
 	bool m_bLoaded = false;									// If loaded
 };

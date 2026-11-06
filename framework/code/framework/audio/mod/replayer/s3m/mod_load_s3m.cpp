@@ -27,6 +27,7 @@
 // S3M constants
 constexpr int S3M_MAX_INSTRUMENTS		= 255;			// ST3 has 99 instruments and a pattern stores the instrument in a byte
 constexpr int S3M_MAX_PATTERNS			= 256;			// ST3 has 100 patterns and an order stores the pattern in a byte
+constexpr int S3M_MAX_ORDERS			= 256;
 constexpr int S3M_MASTERVOLUME_STEREO	= F_BIT(7);
 
 // S3M IDs
@@ -811,9 +812,11 @@ bool FModuleSongLoader::LoadS3M(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 	F_MOD_HANDLE_IO(rStream.ReadNE(aChannelSettings));
 
 	// Read pattern orders. ST3 and IT2 play a module with more than 256 orders, where IT2 drops the rest
-	const uint16 nOrders = FMin(Header.m_nOrders, uint16(F_MOD_MAX_ORDERS));
-	F_MOD_HANDLE_IO(rStream.Read(rSong.m_aOrders, nOrders));
-	FMemory::Fill(rSong.m_aOrders + nOrders, size_t(F_MOD_MAX_ORDERS - nOrders), 0xFF);
+	const uint16 nOrders = FMin(Header.m_nOrders, uint16(S3M_MAX_ORDERS));
+	uint8 aOrders[S3M_MAX_ORDERS];
+	F_MOD_HANDLE_IO(rStream.Read(aOrders, nOrders));
+	for (int i = 0; i < F_MOD_MAX_ORDERS; i++)
+		rSong.m_aOrders[i] = i < nOrders ? aOrders[i] : 0xFF;
 	rSong.m_nOrders = nOrders;
 
 	for (int i = nOrders; i < Header.m_nOrders; i++)

@@ -14,10 +14,12 @@
 #include "mod_channel_psm16.h"
 
 // PSM constants
+constexpr int PSM_MAX_ORDERS				= 256;
 constexpr uint32 PSM_SAMPLE_HEADER_SIZE		= 0x60;
 constexpr uint8 PSM_OP_LENGTHS[]			= { 1, 5, 7, 4, 3, 3, 2, 2, 2, 2, 0, 4, 7, 4, 3 };
 
 // PSM16 constants
+constexpr int PSM16_MAX_ORDERS				= 256;
 constexpr uint32 PSM16_HEADER_SIZE			= 146;
 constexpr uint32 PSM16_SAMPLE_HEADER_SIZE	= 64;
 
@@ -116,7 +118,7 @@ static bool PSM_ReadChunks(const uint8* pData, uint32 Size, FArray<PSM_Chunk>& r
 // Function:	PSM_LoadSong
 // Description:	Reads the script of a SONG chunk into a sub song, a play op becomes the next order
 // ----------------------------------------------------------------
-static bool PSM_LoadSong(const PSM_Chunk& Chunk, const FArray<PSM_Chunk>& Patterns, int iSong, FArray<FModuleSong_PSM::LSubSong>& rSubSongs, FArray<FModuleSong_PSM::LOrderLine>& rOrderLines, uint8* aOrders)
+static bool PSM_LoadSong(const PSM_Chunk& Chunk, const FArray<PSM_Chunk>& Patterns, int iSong, FArray<FModuleSong_PSM::LSubSong>& rSubSongs, FArray<FModuleSong_PSM::LOrderLine>& rOrderLines, uint16* aOrders)
 {
 	if (Chunk.m_Size < 11)
 	{
@@ -175,9 +177,9 @@ static bool PSM_LoadSong(const PSM_Chunk& Chunk, const FArray<PSM_Chunk>& Patter
 
 		if (Op == FModuleSong_PSM::OP_PLAY || Op == FModuleSong_PSM::OP_PLAY_RANGE)
 		{
-			if (rOrderLines.GetNum() >= F_MOD_MAX_ORDERS)
+			if (rOrderLines.GetNum() >= PSM_MAX_ORDERS)
 			{
-				FLog::Error("PSM: More than %i patterns played, max is %i", F_MOD_MAX_ORDERS, F_MOD_MAX_ORDERS);
+				FLog::Error("PSM: More than %i patterns played, max is %i", PSM_MAX_ORDERS, PSM_MAX_ORDERS);
 				return false;
 			}
 
@@ -854,9 +856,9 @@ bool FModuleSongLoader::LoadPSM16(FUniquePtr<FModuleSong>& rResult, const FArray
 		FLog::Error("PSM: %i play and %i channels, max is %i", nPlayChannels, nChannels, FModuleSong_PSM16::MAX_CHANNELS);
 		return false;
 	}
-	if (nOrders == 0 || nOrders > F_MOD_MAX_ORDERS)
+	if (nOrders == 0 || nOrders > PSM16_MAX_ORDERS)
 	{
-		FLog::Error("PSM: %i orders, max is %i", nOrders, F_MOD_MAX_ORDERS);
+		FLog::Error("PSM: %i orders, max is %i", nOrders, PSM16_MAX_ORDERS);
 		return false;
 	}
 	if (nPatterns == 0 || nPatterns > 256)

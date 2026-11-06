@@ -13,7 +13,7 @@
 // Limits
 inline constexpr int F_MOD_MAX_CHANNELS			= 64;
 inline constexpr int F_MOD_MAX_VIRTUAL_CHANNELS	= 256;
-inline constexpr int F_MOD_MAX_ORDERS			= 256;
+inline constexpr int F_MOD_MAX_ORDERS			= 1024;
 inline constexpr int F_MOD_MAX_NOTES			= 120;			// 10 octaves
 inline constexpr int F_MOD_MAX_ENVELOPE_POINTS	= 25;
 

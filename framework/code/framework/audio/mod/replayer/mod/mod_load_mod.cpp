@@ -13,6 +13,8 @@
 #include <framework/audio/mod/replayer/mod_load.h>
 #include <framework/audio/mod/replayer/mod_util.h>
 
+constexpr int MOD_MAX_ORDERS = 256;
+
 // Note -> Period used by MOD loaded as XM. 8 octaves of finetune 0 periods that FT2 converts a period to a note by
 constexpr int16 FT2_PERIOD_TABLE[96] = {
 	6848, 6464, 6096, 5760, 5424, 5120, 4832, 4560, 4304, 4064, 3840, 3624,
@@ -25,7 +27,7 @@ constexpr int16 FT2_PERIOD_TABLE[96] = {
 	  53,   50,   47,   45,   42,   40,   37,   35,   33,   31,   30,   28
 };
 
-constexpr const char* TRACKER_NAMES[] = {
+constexpr const char* MOD_TRACKER_NAMES[] = {
 	"Ultimate SoundTracker",
 	"SoundTracker",
 	"NoiseTracker",
@@ -59,7 +61,7 @@ enum class MOD_Tracker
 	TAKETRACKER,						// TakeTracker for DOS, which signs its modules TDZ1-TDZ3 and 10CN-32CN
 	COUNT
 };
-F_ASSERT_STATIC(F_ARRAY_LENGTH(TRACKER_NAMES) == int(MOD_Tracker::COUNT));
+F_ASSERT_STATIC(F_ARRAY_LENGTH(MOD_TRACKER_NAMES) == int(MOD_Tracker::COUNT));
 
 // ----------------------------------------------------------------
 // Struct:		MOD_Sample
@@ -1007,9 +1009,9 @@ bool FModuleSongLoader::LoadMOD(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 	if ((Tracker == MOD_Tracker::NOISETRACKER || Tracker == MOD_Tracker::HIS_MASTERS_NOISETRACKER || Tracker == MOD_Tracker::CHIPTRACKER) && RestartOrTempo < nOrders)
 		rSong.m_iRestartPosition = RestartOrTempo;
 
-	if (rSong.m_nOrders > F_MOD_MAX_ORDERS)
+	if (rSong.m_nOrders > MOD_MAX_ORDERS)
 	{
-		FLog::Error("MOD: %i orders, max is %i", rSong.m_nOrders, F_MOD_MAX_ORDERS);
+		FLog::Error("MOD: %i orders, max is %i", rSong.m_nOrders, MOD_MAX_ORDERS);
 		return false;
 	}
 
@@ -1073,7 +1075,10 @@ bool FModuleSongLoader::LoadMOD(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 	else
 	{
 		// Read pattern orders
-		F_MOD_HANDLE_IO(rStream.ReadArrayNE(rSong.m_aOrders, 128));
+		uint8 aOrders[128];
+		F_MOD_HANDLE_IO(rStream.ReadArrayNE(aOrders, 128));
+		for (int i = 0; i < 128; i++)
+			rSong.m_aOrders[i] = aOrders[i];
 
 		// An 8 channel Startrekker order counts 4 channel patterns and an 8 channel pattern is two of them
 		if (Tracker == MOD_Tracker::STARTREKKER && nChannels == 8)
@@ -1139,7 +1144,7 @@ bool FModuleSongLoader::LoadMOD(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 		pModuleInfo->m_Name = FString(aSongName, SongNameLength);
 		pModuleInfo->m_Format = FStringFormat("MOD (%s)", nSamples == 15 ? "15 samples" : FString(aSignature, aSignature[3] == 0 ? 3 : 4).GetPtr());
 		pModuleInfo->m_Comment = "";
-		pModuleInfo->m_TrackerName = TRACKER_NAMES[int(Tracker)];
+		pModuleInfo->m_TrackerName = MOD_TRACKER_NAMES[int(Tracker)];
 		pModuleInfo->m_bVolumeColumn = false;
 		pModuleInfo->m_Name.Replace('\0', ' ');
 		pModuleInfo->m_Name.Trim();

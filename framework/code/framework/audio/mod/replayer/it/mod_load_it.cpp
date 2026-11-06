@@ -30,6 +30,7 @@
 // IT constants
 constexpr int IT_MAX_INSTRUMENTS			= 255;			// IT2 has 99 instruments and samples and more is a ModPlug Tracker extension
 constexpr int IT_MAX_SAMPLES				= 255;
+constexpr int IT_MAX_ORDERS				= 256;
 constexpr int IT_MAX_ROWS					= 1024;			// Note indices are 16 bit, 1023 * 64 + 63 = 65535
 constexpr int IT_MAX_MESSAGE_LENGTH			= 8000;
 constexpr int IT_MAX_SAMPLE_LENGTH			= 0x10000000;
@@ -1654,9 +1655,9 @@ bool FModuleSongLoader::LoadIT(FUniquePtr<FModuleSong>& rResult, FReader& rStrea
 	}
 
 	// Check limits, the order list ends with an extra order that IT2 does not load
-	if (Header.m_nOrders > F_MOD_MAX_ORDERS + 1)
+	if (Header.m_nOrders > IT_MAX_ORDERS + 1)
 	{
-		FLog::Error("IT: %i orders, max is %i", Header.m_nOrders, F_MOD_MAX_ORDERS + 1);
+		FLog::Error("IT: %i orders, max is %i", Header.m_nOrders, IT_MAX_ORDERS + 1);
 		return false;
 	}
 	if (Header.m_nInstruments > IT_MAX_INSTRUMENTS)
@@ -1676,8 +1677,10 @@ bool FModuleSongLoader::LoadIT(FUniquePtr<FModuleSong>& rResult, FReader& rStrea
 
 	// Read pattern orders, 254 is skipped and 255 ends the song
 	const int nOrders = FMax(int(Header.m_nOrders) - 1, 0);
-	F_MOD_HANDLE_IO(rStream.Read(rSong.m_aOrders, nOrders) == nOrders);
-	FMemory::Fill(rSong.m_aOrders + nOrders, size_t(F_MOD_MAX_ORDERS - nOrders), 0xFF);
+	uint8 aOrders[IT_MAX_ORDERS];
+	F_MOD_HANDLE_IO(rStream.Read(aOrders, nOrders) == nOrders);
+	for (int i = 0; i < F_MOD_MAX_ORDERS; i++)
+		rSong.m_aOrders[i] = i < nOrders ? aOrders[i] : 0xFF;
 	rSong.m_nOrders = uint16(nOrders);
 
 	// Read pointers

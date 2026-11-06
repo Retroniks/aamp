@@ -33,6 +33,7 @@ constexpr int XM_MAX_NOTES				= 96;
 constexpr int XM_MAX_ENVELOPE_POINTS	= 12;
 constexpr int XM_MAX_INSTRUMENTS		= 255;
 constexpr int XM_MAX_PATTERNS			= 256;
+constexpr int XM_MAX_ORDERS				= 256;
 constexpr uint8 XM_NOTE_KEY_OFF			= 96;
 
 // XM header flags
@@ -960,9 +961,9 @@ bool FModuleSongLoader::LoadXM(FUniquePtr<FModuleSong>& rResult, FReader& rStrea
 		FLog::Error("XM: %i channels, max is %i", Header.m_nChannels, F_MOD_MAX_CHANNELS);
 		return false;
 	}
-	if (Header.m_nOrders > F_MOD_MAX_ORDERS)
+	if (Header.m_nOrders > XM_MAX_ORDERS)
 	{
-		FLog::Error("XM: %i orders, max is %i", Header.m_nOrders, F_MOD_MAX_ORDERS);
+		FLog::Error("XM: %i orders, max is %i", Header.m_nOrders, XM_MAX_ORDERS);
 		return false;
 	}
 	if (Header.m_nPatterns > XM_MAX_PATTERNS)
@@ -979,7 +980,10 @@ bool FModuleSongLoader::LoadXM(FUniquePtr<FModuleSong>& rResult, FReader& rStrea
 	FModuleSong_FT2& rSong = Create<FModuleSong_FT2>(rResult);
 
 	// Read pattern orders
-	F_MOD_HANDLE_IO(rStream.ReadArrayNE(rSong.m_aOrders, 256));
+	uint8 aOrders[XM_MAX_ORDERS];
+	F_MOD_HANDLE_IO(rStream.ReadArrayNE(aOrders, XM_MAX_ORDERS));
+	for (int i = 0; i < XM_MAX_ORDERS; i++)
+		rSong.m_aOrders[i] = aOrders[i];
 
 	// Count used patterns
 	int nUsedPatterns = 0;
