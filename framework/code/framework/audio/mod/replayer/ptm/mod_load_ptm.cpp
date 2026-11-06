@@ -17,6 +17,7 @@ constexpr int PTM_HEADER_SIZE				= 0x260;
 constexpr int PTM_INSTRUMENT_SIZE			= 0x50;
 constexpr int PTM_SONG_NAME_LENGTH			= 28;
 constexpr int PTM_SAMPLE_NAME_LENGTH		= 28;
+constexpr int PTM_MAX_ORDERS				= 256;
 constexpr uint8 PTM_MAX_NOTE				= 120;
 constexpr uint8 PTM_NO_VOLUME				= 0x80;
 constexpr uint16 PTM_VERSION_RAW_SAMPLES	= 0x0202;
@@ -291,9 +292,9 @@ bool FModuleSongLoader::LoadPTM(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 		FLog::Error("PTM: %i channels, max is %i", nChannels, FModuleSong_Poly::MAX_CHANNELS);
 		return false;
 	}
-	if (nOrders == 0 || nOrders > F_MOD_MAX_ORDERS)
+	if (nOrders == 0 || nOrders > PTM_MAX_ORDERS)
 	{
-		FLog::Error("PTM: %i orders, max is %i", nOrders, F_MOD_MAX_ORDERS);
+		FLog::Error("PTM: %i orders, max is %i", nOrders, PTM_MAX_ORDERS);
 		return false;
 	}
 	if (nInstruments > FModuleSong_Poly::MAX_INSTRUMENTS)
