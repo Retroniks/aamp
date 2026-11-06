@@ -63,7 +63,8 @@ public:
 		TRACKER_669,					// Composer 669
 		TRACKER_POLY,					// PolyTracker
 		TRACKER_DT,						// Digitrakker
-		TRACKER_UT						// Ultra Tracker
+		TRACKER_UT,						// Ultra Tracker
+		TRACKER_XT						// X-Tracker
 	};
 
 	virtual ~FModuleSong() = default;

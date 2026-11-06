@@ -39,6 +39,8 @@ public:
 	static bool LoadMDL(FUniquePtr<FModuleSong>& rResult, FReader& rStream, const FModulePreferences& Preferences, FModuleInfo* pModuleInfo);
 	// Load .ult module
 	static bool LoadULT(FUniquePtr<FModuleSong>& rResult, FReader& rStream, const FModulePreferences& Preferences, FModuleInfo* pModuleInfo);
+	// Load .dmf module
+	static bool LoadDMF(FUniquePtr<FModuleSong>& rResult, FReader& rStream, const FModulePreferences& Preferences, FModuleInfo* pModuleInfo);
 
 private:
 	// Creates the song of a tracker into the result, T is the song class of the tracker
