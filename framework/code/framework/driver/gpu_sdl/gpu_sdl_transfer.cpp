@@ -39,7 +39,7 @@ FGpuTransferManager_SDL::~FGpuTransferManager_SDL()
 
 // ----------------------------------------------------------------
 // Function:	UploadBufferData
-// Description:	Queue a CPU→GPU buffer copy for the next flush
+// Description:	Queue a CPU->GPU buffer copy for the next flush
 // ----------------------------------------------------------------
 void FGpuTransferManager_SDL::UploadBufferData(FGpuBuffer* pDest, const void* pData, size_t Size, size_t Offset, bool bCycleGpuBuffer)
 {
@@ -94,7 +94,7 @@ void FGpuTransferManager_SDL::UploadBufferData(FGpuBuffer* pDest, const void* pD
 
 // ----------------------------------------------------------------
 // Function:	UploadTextureData
-// Description:	Stage a CPU→GPU texture upload for the specified mip level
+// Description:	Stage a CPU->GPU texture upload for the specified mip level
 // ----------------------------------------------------------------
 void FGpuTransferManager_SDL::UploadTextureData(FGpuTexture* pDest, const void* pData, int MipLevel, int Layer)
 {

@@ -189,7 +189,7 @@ static int TestFCpu_Thread_Flags()
 	if (FCpu::Thread::GetFlags() != 0)
 		return __LINE__;
 
-	// FLT_MIN * 0.5 produces a subnormal — volatile forces runtime evaluation
+	// FLT_MIN * 0.5 produces a subnormal - volatile forces runtime evaluation
 	volatile float32 A = FLT_MIN;
 	volatile float32 Half = 0.5f;
 

@@ -61,7 +61,7 @@ bool FUnitTestApplication::RunAll(int ExcludedFlags)
 
 		if (rFirst.m_pName == nullptr)
 		{
-			// Standalone test — same output as before
+			// Standalone test - same output as before
 			SetCursorColor(FAnsiColor::DWHITE);
 			FLog::Print("Running Unit Test: ");
 			SetCursorColor(FAnsiColor::WHITE);

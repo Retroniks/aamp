@@ -330,7 +330,7 @@ static int TestPath_DiskOps()
 // ----------------------------------------------------------------
 static int TestPath_GetAbsolute()
 {
-	// Relative path — root + path
+	// Relative path - root + path
 	{
 		FPath Root = FPath::ConstructDirectory("root/");
 		FPath Path = FPath::ConstructFilename("sub/file.txt");
@@ -339,7 +339,7 @@ static int TestPath_GetAbsolute()
 			return __LINE__;
 	}
 
-	// Already absolute — returns self unchanged
+	// Already absolute - returns self unchanged
 	{
 #ifdef F_PLATFORM_WINDOWS
 		FPath Root = FPath::ConstructDirectory("C:/root/");
@@ -356,7 +356,7 @@ static int TestPath_GetAbsolute()
 #endif
 	}
 
-	// Relative directory path — root + directory
+	// Relative directory path - root + directory
 	{
 		FPath Root = FPath::ConstructDirectory("root/");
 		FPath Path = FPath::ConstructDirectory("sub/");
@@ -374,7 +374,7 @@ static int TestPath_GetAbsolute()
 // ----------------------------------------------------------------
 static int TestPath_GetRelative()
 {
-	// Same directory — result is just the filename
+	// Same directory - result is just the filename
 	{
 		FPath Base = FPath::ConstructDirectory("root/dir/");
 		FPath Target = FPath::ConstructFilename("root/dir/file.txt");
@@ -383,7 +383,7 @@ static int TestPath_GetRelative()
 			return __LINE__;
 	}
 
-	// Target is deeper than base — path downward only
+	// Target is deeper than base - path downward only
 	{
 		FPath Base = FPath::ConstructDirectory("root/");
 		FPath Target = FPath::ConstructFilename("root/sub/file.txt");
@@ -392,7 +392,7 @@ static int TestPath_GetRelative()
 			return __LINE__;
 	}
 
-	// Target is in a sibling branch — one ../ then the other branch
+	// Target is in a sibling branch - one ../ then the other branch
 	{
 		FPath Base = FPath::ConstructDirectory("root/a/");
 		FPath Target = FPath::ConstructFilename("root/b/file.txt");
@@ -401,7 +401,7 @@ static int TestPath_GetRelative()
 			return __LINE__;
 	}
 
-	// Base is deeper than target — multiple ../
+	// Base is deeper than target - multiple ../
 	{
 		FPath Base = FPath::ConstructDirectory("root/a/b/");
 		FPath Target = FPath::ConstructFilename("root/file.txt");
@@ -410,7 +410,7 @@ static int TestPath_GetRelative()
 			return __LINE__;
 	}
 
-	// Target is the base directory itself — empty result
+	// Target is the base directory itself - empty result
 	{
 		FPath Base = FPath::ConstructDirectory("root/dir/");
 		FPath Target = FPath::ConstructDirectory("root/dir/");
@@ -429,7 +429,7 @@ static int TestPath_GetRelative()
 			return __LINE__;
 	}
 
-	// Different Windows drives — cannot relativize, returns original path
+	// Different Windows drives - cannot relativize, returns original path
 	{
 		FPath Base = FPath::ConstructDirectory("C:/foo/bar/");
 		FPath Target = FPath::ConstructFilename("D:/other/file.txt");
@@ -438,7 +438,7 @@ static int TestPath_GetRelative()
 			return __LINE__;
 	}
 
-	// Same Windows drive — relativizes normally
+	// Same Windows drive - relativizes normally
 	{
 		FPath Base = FPath::ConstructDirectory("C:/foo/");
 		FPath Target = FPath::ConstructFilename("C:/bar/file.txt");
@@ -447,7 +447,7 @@ static int TestPath_GetRelative()
 			return __LINE__;
 	}
 #else
-	// Case-sensitive — different case means no common prefix
+	// Case-sensitive - different case means no common prefix
 	{
 		FPath Base = FPath::ConstructDirectory("Root/Dir/");
 		FPath Target = FPath::ConstructFilename("root/dir/file.txt");
@@ -457,7 +457,7 @@ static int TestPath_GetRelative()
 	}
 #endif
 
-	// Different UNC roots — cannot relativize, returns original path
+	// Different UNC roots - cannot relativize, returns original path
 	{
 		FPath Base = FPath::ConstructDirectory("//server1/share/dir/");
 		FPath Target = FPath::ConstructFilename("//server2/share/dir/file.txt");
@@ -466,7 +466,7 @@ static int TestPath_GetRelative()
 			return __LINE__;
 	}
 
-	// Same UNC root — relativizes normally
+	// Same UNC root - relativizes normally
 	{
 		FPath Base = FPath::ConstructDirectory("//server/share/a/");
 		FPath Target = FPath::ConstructFilename("//server/share/b/file.txt");
@@ -475,7 +475,7 @@ static int TestPath_GetRelative()
 			return __LINE__;
 	}
 
-	// Base is a file path — the filename portion is ignored, relative to its directory
+	// Base is a file path - the filename portion is ignored, relative to its directory
 	{
 		FPath Base = FPath::ConstructFilename("root/dir/other.txt");
 		FPath Target = FPath::ConstructFilename("root/dir/file.txt");
@@ -567,7 +567,7 @@ static int TestPath_Getters()
 		if (Ext != "txt")
 			return __LINE__;
 
-		// Dot in directory component only — no extension in filename
+		// Dot in directory component only - no extension in filename
 		FPath PathNoExt = FPath::ConstructFilename("dir.v2/file");
 		Ext = PathNoExt.GetFileExtension();
 		if (Ext != "")
@@ -601,13 +601,13 @@ static int TestPath_Getters()
 		if (WinStr != "dir\\sub\\file.txt")
 			return __LINE__;
 
-		// Network path — both leading slashes become backslashes
+		// Network path - both leading slashes become backslashes
 		FPath NetworkPath = FPath::ConstructDirectory("//server/share/dir/");
 		WinStr = NetworkPath.GetWindowsString();
 		if (WinStr != "\\\\server\\share\\dir\\")
 			return __LINE__;
 
-		// Empty path — stays empty
+		// Empty path - stays empty
 		FPath EmptyPath;
 		if (EmptyPath.GetWindowsString() != "")
 			return __LINE__;
@@ -620,7 +620,7 @@ static int TestPath_Getters()
 		if (FStringTools::Compare(ExtPtr, "txt") != 0)
 			return __LINE__;
 
-		// Dot in directory component only — no extension in filename
+		// Dot in directory component only - no extension in filename
 		FPath PathNoExt = FPath::ConstructFilename("dir.v2/file");
 		ExtPtr = PathNoExt.GetFileExtensionPtr();
 		if (FStringTools::Compare(ExtPtr, "") != 0)
@@ -654,7 +654,7 @@ static int TestPath_Getters()
 		if (Path.GetNumDirectories() != 3)
 			return __LINE__;
 
-		// Directory path — trailing slash counts
+		// Directory path - trailing slash counts
 		FPath DirPath = FPath::ConstructDirectory("dir1/dir2/dir3/");
 		if (DirPath.GetNumDirectories() != 3)
 			return __LINE__;
@@ -670,7 +670,7 @@ static int TestPath_Getters()
 			return __LINE__;
 
 #ifdef F_PLATFORM_WINDOWS
-		// Windows absolute path — C:/ slash must not be counted
+		// Windows absolute path - C:/ slash must not be counted
 		FPath WinPath = FPath::ConstructFilename("C:/dir1/dir2/file.txt");
 		if (WinPath.GetNumDirectories() != 2)
 			return __LINE__;
@@ -821,40 +821,40 @@ static int TestPath_Predicates()
 
 	// Test IsEscaping
 	{
-		// Normal relative path — stays within cwd
+		// Normal relative path - stays within cwd
 		if (FPath::ConstructFilename("foo/bar").IsEscaping())
 			return __LINE__;
 
-		// Empty path — does not escape
+		// Empty path - does not escape
 		if (FPath::ConstructAuto("").IsEscaping())
 			return __LINE__;
 
-		// Starts with .. — escapes
+		// Starts with .. - escapes
 		if (!FPath::ConstructFilename("../foo").IsEscaping())
 			return __LINE__;
 
-		// Enough ../ after normalization to escape — "foo/../../../bar" -> "../../bar"
+		// Enough ../ after normalization to escape - "foo/../../../bar" -> "../../bar"
 		if (!FPath::ConstructFilename("foo/../../../bar").IsEscaping())
 			return __LINE__;
 
-		// Two levels up, one level down — still escapes
+		// Two levels up, one level down - still escapes
 		if (!FPath::ConstructFilename("foo/../../bar").IsEscaping())
 			return __LINE__;
 
-		// One level up then back down — stays within cwd
+		// One level up then back down - stays within cwd
 		if (FPath::ConstructFilename("foo/../bar").IsEscaping())
 			return __LINE__;
 
-		// Starts with / — absolute, escapes
+		// Starts with / - absolute, escapes
 		if (!FPath::ConstructFilename("/foo").IsEscaping())
 			return __LINE__;
 
-		// UNC / network path — absolute, escapes
+		// UNC / network path - absolute, escapes
 		if (!FPath::ConstructDirectory("//server/share/").IsEscaping())
 			return __LINE__;
 
 #ifdef F_PLATFORM_WINDOWS
-		// Windows absolute drive path — escapes
+		// Windows absolute drive path - escapes
 		if (!FPath::ConstructFilename("C:/foo/bar").IsEscaping())
 			return __LINE__;
 #endif
@@ -862,39 +862,39 @@ static int TestPath_Predicates()
 
 	// Test IsNormalized
 	{
-		// Clean path — normalized
+		// Clean path - normalized
 		if (!FPath::ConstructFilename("dir/file.txt").IsNormalized())
 			return __LINE__;
 
-		// Empty path — normalized
+		// Empty path - normalized
 		if (!FPath::ConstructAuto("").IsNormalized())
 			return __LINE__;
 
-		// Leading ../ cannot be resolved further — normalized
+		// Leading ../ cannot be resolved further - normalized
 		if (!FPath::ConstructFilename("../dir/file.txt").IsNormalized())
 			return __LINE__;
 
-		// Multiple leading ../ — normalized
+		// Multiple leading ../ - normalized
 		if (!FPath::ConstructDirectory("../../dir/").IsNormalized())
 			return __LINE__;
 
-		// Network path — normalized
+		// Network path - normalized
 		if (!FPath::ConstructDirectory("//server/share/").IsNormalized())
 			return __LINE__;
 
-		// Starts with ./ — not normalized
+		// Starts with ./ - not normalized
 		if (FPath::ConstructAuto("./dir/file.txt").IsNormalized())
 			return __LINE__;
 
-		// Contains /../ that can be resolved — not normalized
+		// Contains /../ that can be resolved - not normalized
 		if (FPath::ConstructFilename("dir/../file.txt").IsNormalized())
 			return __LINE__;
 
-		// Contains /./ — not normalized
+		// Contains /./ - not normalized
 		if (FPath::ConstructFilename("dir/./file.txt").IsNormalized())
 			return __LINE__;
 
-		// Ends with /.. that can be resolved — not normalized
+		// Ends with /.. that can be resolved - not normalized
 		if (FPath::ConstructAuto("dir/subdir/..").IsNormalized())
 			return __LINE__;
 	}

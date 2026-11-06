@@ -21,7 +21,7 @@ struct FStreamer::LRequest
 	FStreamCallback m_Callback;
 	// Dispatch mode
 	FStreamDispatch m_Dispatch = FStreamDispatch::MAIN_THREAD;
-	// Source reader — non-owning unless m_bOwnsReader is true
+	// Source reader - non-owning unless m_bOwnsReader is true
 	FReader* m_pReader = nullptr;
 	// True when this request opened the reader and is responsible for deleting it
 	bool m_bOwnsReader = false;

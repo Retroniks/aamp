@@ -549,7 +549,7 @@ static int TestFMatrix4x4()
 		FMath::Abs(PointOnAxisResult.z - PointOnAxis.z) > Epsilon)
 		return __LINE__;
 
-	// Point offset from axis should rotate 180° around origin
+	// Point offset from axis should rotate 180 degrees around origin
 	FVector3<T> PointOffAxis(T(2), T(2), T(3));
 	FVector3<T> PointOffAxisResult = m8sOff * PointOffAxis;
 	if (FMath::Abs(PointOffAxisResult.x - T(0)) > Epsilon ||
@@ -618,7 +618,7 @@ static int TestFMatrix4x4()
 	if (FMath::Abs(DetTest - T(30)) > Epsilon)
 		return __LINE__;
 
-	// Test Determinant - Rotation matrix should be ±1
+	// Test Determinant - Rotation matrix should be +/-1
 	FMatrix4x4<T> MRot = FMatrix4x4<T>::ConstructRotationZ(FMath::DegToRad(T(45)));
 	T DetRot = FMatrix4x4<T>::Determinant(MRot);
 	if (FMath::Abs(FMath::Abs(DetRot) - T(1)) > Epsilon)

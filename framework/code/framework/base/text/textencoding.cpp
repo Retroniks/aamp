@@ -109,7 +109,7 @@ int FTextEncoding::DecodeUtf8Codepoint(const char* pStr, uint32& rCodepoint)
 		}
 	}
 
-	// Invalid sequence — emit replacement character and skip one byte
+	// Invalid sequence - emit replacement character and skip one byte
 	rCodepoint = 0xFFFD;
 	return 1;
 }

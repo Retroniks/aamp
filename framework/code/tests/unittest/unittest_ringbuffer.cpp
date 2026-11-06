@@ -525,7 +525,7 @@ static int FUnitTest_FSPSCCircularBuffer()
 		if (aDest[0] != 30 || aDest[1] != 40)
 			return __LINE__;
 
-		// ReadLast(5) should fail — only 4 written so far
+		// ReadLast(5) should fail - only 4 written so far
 		if (Buf.ReadLast(aDest, 5))
 			return __LINE__;
 

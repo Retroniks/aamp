@@ -224,7 +224,7 @@ void FCanvas::Render(FRenderContext* pRC, int iPass, int BasePriority)
 		pVB = pRC->AllocBuffer(F_GPU_BUFFER_USAGE_VERTEX, m_Vertices.GetByteSize(), pVBData);
 	}
 
-	// Allocate vertex buffer (tiled — separate struct, separate VB)
+	// Allocate vertex buffer (tiled - separate struct, separate VB)
 	FGpuBuffer* pVBTiled = nullptr;
 	if (!m_VerticesTiled.IsEmpty())
 	{

@@ -4,18 +4,18 @@ A modular C++ framework for building cross-platform (Windows, FreeBSD and Linux)
 
 ## Project Structure
 
-- **`app/`** — Application and windowing abstraction
-- **`audio/`** — Audio mixing, DSP effects and module playback
-- **`base/`** — Containers, math library, concurrency, IO, logging and more
-- **`buildsystem/`** — Custom Lua buildsystem built on bam
-- **`driver/`** — Platform implementations of other units
-- **`graphics/`** — GPU abstraction, rasterization and text rendering
-- **`input/`** — Input abstraction for keyboard, mouse and game controllers
-- **`network/`** — Network socket abstraction and networking utilities
-- **`sdk/`** — Third-party SDK dependencies
-- **`tests/`** — Contains test applications, unittests and benchmarks
-- **`tools/`** — Tools and utilities
-- **`ui/`** — Custom graphical user interface
+- **`app/`** - Application and windowing abstraction
+- **`audio/`** - Audio mixing, DSP effects and module playback
+- **`base/`** - Containers, math library, concurrency, IO, logging and more
+- **`buildsystem/`** - Custom Lua buildsystem built on bam
+- **`driver/`** - Platform implementations of other units
+- **`graphics/`** - GPU abstraction, rasterization and text rendering
+- **`input/`** - Input abstraction for keyboard, mouse and game controllers
+- **`network/`** - Network socket abstraction and networking utilities
+- **`sdk/`** - Third-party SDK dependencies
+- **`tests/`** - Contains test applications, unittests and benchmarks
+- **`tools/`** - Tools and utilities
+- **`ui/`** - Custom graphical user interface
 
 ## Building
 

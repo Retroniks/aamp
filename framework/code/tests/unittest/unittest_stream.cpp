@@ -116,7 +116,7 @@ static int FUnitTest_MemoryStream()
 		if (!r.IsEOF()) return __LINE__;
 	}
 
-	// Format hash: same extension → same hash, different extension → different hash
+	// Format hash: same extension -> same hash, different extension -> different hash
 	{
 		const uint8 Dummy = 0;
 		FMemoryReader rPng1(&Dummy, 1, "test.png");
@@ -318,7 +318,7 @@ static int FUnitTest_BitStream()
 		FMemoryWriter MemWriter;
 		BitWriter.Flush(MemWriter, true);
 
-		// 10 bits = 1 full byte + 2 bits into second byte → 6 trail bits
+		// 10 bits = 1 full byte + 2 bits into second byte -> 6 trail bits
 		FMemoryReader MemReader(MemWriter);
 		uint8 nTrailBits = 0;
 		if (!MemReader.ReadNE(nTrailBits)) return __LINE__;
@@ -384,7 +384,7 @@ static int FUnitTest_BitStream()
 		FBitWriter BitWriter;
 		BitWriter.WriteBit(1);
 		BitWriter.WriteBit(0);
-		BitWriter.WriteBit(1); // 3 bits → 5 trail bits
+		BitWriter.WriteBit(1); // 3 bits -> 5 trail bits
 
 		FMemoryWriter MemWriter;
 		BitWriter.Flush(MemWriter, true);

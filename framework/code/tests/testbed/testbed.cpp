@@ -1369,14 +1369,14 @@ public:
 		constexpr int NumFrames = 16;
 		constexpr int BytesPerPixel = 4;
 		constexpr int FramePixels = Size * Size;
-		constexpr int ShiftPerFrame = 2;	// 2 px per frame; 16×2=32 = 2×BrickHeight = full visual period → seamless loop
+		constexpr int ShiftPerFrame = 2;	// 2 px per frame; 16x2=32 = 2xBrickHeight = full visual period -> seamless loop
 
 		const int BrickHeight = 16;
 		const int BrickWidth = 32;
 		const FColor32 BrickColor(0xA6342DFFu);
 		const FColor32 MortarColor(220, 220, 220, 255);
 
-		// Base brick tile (unrepeated, Size×Size)
+		// Base brick tile (unrepeated, SizexSize)
 		FArray<uint32> BaseTile;
 		BaseTile.SetNum(Size * Size);
 		for (int y = 0; y < Size; y++)

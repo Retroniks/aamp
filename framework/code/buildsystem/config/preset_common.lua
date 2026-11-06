@@ -21,7 +21,7 @@ local function DisableWarnings(settings)
 		settings.cc.flags:Add("-Wno-parentheses")						-- disable "suggest parentheses around '&&' within '||'"
 		settings.cc.flags:Add("-Wno-array-bounds")						-- disable false positive in constexpr XXH3 dispatch
 		settings.cc.flags:Add("-Wno-maybe-uninitialized")				-- disable false positive in constexpr FHashKey literals
-		settings.link.flags:Add("-Wno-free-nonheap-object")				-- disable "‘free’ called on unallocated object" (looks like a false positive with GCC 15.1.1 and LTO in ArchLinux 2025-07-06)
+		settings.link.flags:Add("-Wno-free-nonheap-object")				-- disable "'free' called on unallocated object" (looks like a false positive with GCC 15.1.1 and LTO in ArchLinux 2025-07-06)
 	end
 end
 

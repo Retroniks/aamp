@@ -58,7 +58,7 @@ class FCanvas
 	{
 		int16 m_aPosition[2];	// 4 bytes
 		uint16 m_aUV[2];		// 4 bytes
-		uint16 m_aTexRect[4];	// 8 bytes — (minU, minV, maxU, maxV)
+		uint16 m_aTexRect[4];	// 8 bytes - (minU, minV, maxU, maxV)
 	};
 
 	struct LBatch

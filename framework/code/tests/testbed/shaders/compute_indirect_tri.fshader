@@ -23,7 +23,7 @@
 		float cx = -1.0 + (float(col) + 0.5) * 0.5;
 		float cy = -1.0 + (float(row) + 0.5) * 0.5;
 
-		// Small equilateral triangle — vertices 120 degrees apart, starting at top
+		// Small equilateral triangle - vertices 120 degrees apart, starting at top
 		float angle = float(vtxIdx) * 2.09439510 - 1.57079633;
 		float r = 0.10;
 		gl_Position = vec4(cx + cos(angle) * r, cy + sin(angle) * r, 0.0, 1.0);

@@ -245,7 +245,7 @@ static int FUnitTest_FStreamer_InvalidPath()
 // ----------------------------------------------------------------
 static int FUnitTest_FStreamer_CancelPending()
 {
-	// Two files each just over half the pool — only one fits at a time
+	// Two files each just over half the pool - only one fits at a time
 	const size_t HalfPool = TEST_POOL_SIZE / 2 + 1;
 	FArray<uint8> BigData;
 	BigData.SetNum(int(HalfPool));
@@ -271,7 +271,7 @@ static int FUnitTest_FStreamer_CancelPending()
 	const FStreamHandle hA = Streamer.Request(FileA, FileA.GetSize(), FStreamPriority::NORMAL, ReceiverA.MakeCallback(), FStreamDispatch::MAIN_THREAD);
 	const FStreamHandle hB = Streamer.Request(FileB, FileB.GetSize(), FStreamPriority::NORMAL, ReceiverB.MakeCallback(), FStreamDispatch::MAIN_THREAD);
 
-	// B must be waiting for pool memory — cancel it immediately, no callback
+	// B must be waiting for pool memory - cancel it immediately, no callback
 	const bool bCancelled = Streamer.Cancel(hB);
 	if (!bCancelled)
 		return __LINE__;
@@ -413,7 +413,7 @@ static int FUnitTest_FStreamer_PartialRead()
 	FStreamer Streamer;
 	Streamer.Create(Pool, StreamPool);
 
-	// Read 3 bytes starting at offset 2 — expected "CDE"
+	// Read 3 bytes starting at offset 2 - expected "CDE"
 	FFileReader File(TempFile.GetPath());
 	if (!File.IsReady())
 		return __LINE__;
@@ -448,7 +448,7 @@ static int FUnitTest_FStreamer_PartialRead()
 // ----------------------------------------------------------------
 static int FUnitTest_FStreamer_PoolWaiting()
 {
-	// Two files — each just over half the pool so only one fits at a time
+	// Two files - each just over half the pool so only one fits at a time
 	const size_t HalfPool = TEST_POOL_SIZE / 2 + 1;
 	FArray<uint8> BigData;
 	BigData.SetNum(int(HalfPool));
@@ -481,14 +481,14 @@ static int FUnitTest_FStreamer_PoolWaiting()
 	// hB should be PENDING waiting for pool memory
 	Streamer.Wait(hA);
 	Streamer.DispatchCallbacks(); // fires A's callback; B still waiting (A's memory not freed yet)
-	Streamer.Release(hA); // frees A's pool memory → schedules B
+	Streamer.Release(hA); // frees A's pool memory -> schedules B
 
 	if (ReceiverA.m_Status != FStreamStatus::COMPLETED)
 		return __LINE__;
 	if (ReceiverA.m_nCallbacks.load() != 1)
 		return __LINE__;
 
-	// B should now be scheduled — wait and dispatch
+	// B should now be scheduled - wait and dispatch
 	Streamer.Wait(hB);
 	Streamer.DispatchCallbacks();
 	Streamer.Release(hB);
@@ -546,7 +546,7 @@ static int FUnitTest_FStreamer_PoolTooLarge()
 
 // ----------------------------------------------------------------
 // Struct:		LWorkerReceiver
-// Description:	Callback receiver for WORKER_THREAD dispatch test — stores result
+// Description:	Callback receiver for WORKER_THREAD dispatch test - stores result
 //				from a worker thread without capturing local variables
 // ----------------------------------------------------------------
 struct LWorkerReceiver
@@ -609,7 +609,7 @@ static int FUnitTest_FStreamer_WorkerDispatch()
 	if (Handle.IsInvalid())
 		return __LINE__;
 
-	// Callback fires on the worker — no DispatchCallbacks() needed
+	// Callback fires on the worker - no DispatchCallbacks() needed
 	Streamer.Wait(Handle);
 	while (Receiver.m_nCallbacks.load() == 0)
 		FPlatform::ThreadYield();
