@@ -36,14 +36,14 @@ public:
 	// Presets
 	static const LParameters PRESET_DEFAULT;		// 32 bars, full audible range
 	static const LParameters PRESET_DETAILED;		// 64 bars, full range, higher FFT resolution
-	static const LParameters PRESET_NOTES;		// 88 bars, A1–C8, one per note (A0 octave skipped for resolution)
+	static const LParameters PRESET_NOTES;		// 88 bars, A1 - C8, one per note (A0 octave skipped for resolution)
 
 	FMixerDSP_SpectrumAnalyzer(const LParameters& Params);
 	~FMixerDSP_SpectrumAnalyzer() = default;
 
-	// Reset — reallocates and recalculates all internal state. Not thread-safe with Compute()
+	// Reallocate and recalculate all internal state, not thread-safe with Compute()
 	virtual void Reset(const FAudioMixInfo&) override final;
-	// Process buffer (audio thread only) — downmixes to mono and accumulates samples
+	// Downmix the buffer to mono and accumulate the samples (audio thread only)
 	virtual void Process(const FAudioMixInfo&) override final;
 
 	// Compute FFT and update bar magnitudes (calling thread only, not re-entrant)

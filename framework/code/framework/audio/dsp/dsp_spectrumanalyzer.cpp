@@ -40,8 +40,7 @@ void FMixerDSP_SpectrumAnalyzer::Reset(const FAudioMixInfo& Context)
 
 	m_SampleRate = Context.m_SampleRate;
 
-	// Per-sample exponential decay: reaches 6% of the initial delta in the specified time
-	// (matches FEnvelope's Initialize formula — Pow(0.06, 1/(T*SampleRate)))
+	// Per-sample exponential decay to 6% of the delta in the given time, as FEnvelope::Initialize
 	m_AttackDecay  = FMath::Pow(0.06f, 1.0f / (m_Parameters.m_AttackTime  * float32(Context.m_SampleRate)));
 	m_ReleaseDecay = FMath::Pow(0.06f, 1.0f / (m_Parameters.m_ReleaseTime * float32(Context.m_SampleRate)));
 	m_nLastComputeWriteCount = 0;
@@ -159,8 +158,7 @@ void FMixerDSP_SpectrumAnalyzer::Compute()
 	if (!m_SampleBuffer.ReadLast(m_FFTBuffer.GetPtr(), uint(FFTSize)))
 		return;
 
-	// Compute per-call N-step decay: Pow(perSampleDecay, nElapsed) collapses N
-	// sequential envelope steps into one multiply, giving correct timing at any call rate
+	// Collapse the envelope steps of the elapsed samples into one multiply for correct timing at any call rate
 	const uint WriteCount = m_SampleBuffer.GetWriteCount();
 	const uint nElapsed = WriteCount - m_nLastComputeWriteCount;
 	m_nLastComputeWriteCount = WriteCount;
@@ -168,8 +166,7 @@ void FMixerDSP_SpectrumAnalyzer::Compute()
 	const float32 AttackDecayN = FMath::Pow(m_AttackDecay, float32(nElapsed));
 	const float32 ReleaseDecayN = FMath::Pow(m_ReleaseDecay, float32(nElapsed));
 
-	// Apply Hann window and expand to complex interleaved format (imaginary = 0)
-	// Processed right-to-left so the in-place expansion never overwrites unread input
+	// Apply the Hann window and expand to complex interleaved in place, right to left to keep unread input
 	for (int i = FFTSize - 1; i >= 0; i--)
 	{
 		const float32 Sample = m_FFTBuffer[i];
@@ -204,9 +201,7 @@ void FMixerDSP_SpectrumAnalyzer::Compute()
 
 // ----------------------------------------------------------------
 // Function:	RunFFT
-// Description:	In-place radix-2 DIT Cooley-Tukey FFT. Input and
-//				output are N complex samples in interleaved format
-//				(re0, im0, re1, im1, ...)
+// Description:	In-place radix-2 DIT FFT on N complex interleaved samples
 // ----------------------------------------------------------------
 void FMixerDSP_SpectrumAnalyzer::RunFFT(float32* pData) const
 {
