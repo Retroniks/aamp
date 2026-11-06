@@ -278,7 +278,8 @@ bool FModuleSongLoader::Load669(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 	for (int i = 0; i < FModuleSong_669::NUM_CHANNELS; i++)
 		rSong.m_aInitialPanning[i] = i & 1 ? C669_PAN_RIGHT : C669_PAN_LEFT;
 
-	FMemory::Copy(rSong.m_aOrders, Header.m_aOrders, nOrders);
+	for (int i = 0; i < nOrders; i++)
+		rSong.m_aOrders[i] = Header.m_aOrders[i];
 	FMemory::Copy(rSong.m_aPatternTempos, Header.m_aTempos, sizeof(rSong.m_aPatternTempos));
 
 	// A loop order past the order list plays garbage in Composer 669, so loop to order 0
