@@ -448,6 +448,8 @@ bool FModuleReplayer::ProcessRow()
 			pChannel->ResetPattern(&m_State);
 	}
 
+	m_pSequencer->ProcessRow();
+
 	// Process each channel
 	{
 		const FModulePattern& Pattern = m_pSong->GetPattern(m_State.m_iPattern);

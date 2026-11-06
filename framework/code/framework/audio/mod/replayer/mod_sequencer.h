@@ -37,6 +37,8 @@ public:
 	virtual bool SetStartOrder(int iOrder);
 	// Called every time a new pattern is played
 	virtual void ResetPattern() { }
+	// Called on tick 0 of a row before the channels read it
+	virtual void ProcessRow() { }
 	// Applies the jumps of the previous row on tick 0. Returns true if the position moved. A tracker without jumps never moves
 	virtual bool ResetRow() { return false; }
 	// Counts down a pattern delay on tick 0. Returns true if the current row repeats instead of a new row being read
