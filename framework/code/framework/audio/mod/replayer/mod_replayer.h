@@ -32,7 +32,9 @@ struct FModuleEvent
 		RELEASE_SUSTAIN_LOOP,			// Leave the sustain loop of the voice. No parameters
 		RATE,							// Sample rate change. Parameter0 = Rate in Hz
 		VOLUME,							// Volume change. Parameter0 = Volume Left, Parameter1 = Volume Right
-		RESONANT_FILTER					// Resonant filter change. Parameter0 = Cutoff (0 - 32385) or -1 for off, Parameter1 = Resonance (0 - 127)
+		RESONANT_FILTER,				// Resonant filter change. Parameter0 = Cutoff (0 - 32385) or -1 for off, Parameter1 = Resonance (0 - 127)
+		DIRECTION,						// Play direction change of the voice at its position. Parameter0 = 1 for backwards, 0 for forwards
+		POSITION						// Position change of a playing voice. Parameter0 = Sample offset
 	};
 
 	LType m_Type;

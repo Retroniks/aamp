@@ -24,6 +24,7 @@ enum FModuleVoiceFlags
 	F_MOD_VOICE_FLAG_REVERSE				= F_BIT(2), // Is playing in reverse
 	F_MOD_VOICE_FLAG_CAN_RESUME				= F_BIT(3), // Was stopped and can be resumed
 	F_MOD_VOICE_FLAG_LOOPED					= F_BIT(4), // Has passed the loop end at least once
+	F_MOD_VOICE_FLAG_BACKWARDS				= F_BIT(5), // Plays backwards without a ping-pong loop
 };
 
 // Mix flags
@@ -164,6 +165,15 @@ F_INLINE static void RampVolume(float32& rCurrent, float32 Target, float32 Speed
 // ----------------------------------------------------------------
 F_INLINE static void StepLoopNone(int64& rPosition, uint8& rFlags, const int64 Speed, const int64 WaveformEnd)
 {
+	if (rFlags & F_MOD_VOICE_FLAG_BACKWARDS) [[unlikely]]
+	{
+		rPosition -= Speed;
+		if (rPosition < 0)
+			rFlags &= ~F_MOD_VOICE_FLAG_PLAYING;
+
+		return;
+	}
+
 	rPosition += Speed;
 
 	if (rPosition >= WaveformEnd) [[unlikely]]
@@ -176,6 +186,21 @@ F_INLINE static void StepLoopNone(int64& rPosition, uint8& rFlags, const int64 S
 // ----------------------------------------------------------------
 F_INLINE static void StepLoopForward(int64& rPosition, uint8& rFlags, const int64 Speed, const int64& LoopStart, const int64& LoopEnd)
 {
+	// Backwards the voice wraps from the loop start to the loop end, also from before the loop
+	if (rFlags & F_MOD_VOICE_FLAG_BACKWARDS) [[unlikely]]
+	{
+		rPosition -= Speed;
+		if (rPosition < LoopStart)
+		{
+			rPosition += LoopEnd - LoopStart;
+			if (rPosition < LoopStart) [[unlikely]]
+				rPosition = LoopEnd - 1 - (LoopEnd - 1 - rPosition) % (LoopEnd - LoopStart);
+
+			rFlags |= F_MOD_VOICE_FLAG_LOOPED;
+		}
+		return;
+	}
+
 	rPosition += Speed;
 
 	if (rPosition >= LoopEnd) [[unlikely]]
@@ -184,6 +209,7 @@ F_INLINE static void StepLoopForward(int64& rPosition, uint8& rFlags, const int6
 		// A speed above the loop length wraps more than once
 		if (rPosition >= LoopEnd) [[unlikely]]
 			rPosition = LoopStart + (rPosition - LoopStart) % (LoopEnd - LoopStart);
+
 		rFlags |= F_MOD_VOICE_FLAG_LOOPED;
 	}
 }
@@ -405,6 +431,32 @@ void FModuleVoice::ReleaseSustainLoop()
 
 	m_Flags = GetReleasedLoopFlags(m_Flags, m_Position, m_LoopMode, m_LoopStart);
 	m_ResumeFlags = GetReleasedLoopFlags(m_ResumeFlags, m_ResumePosition, m_LoopMode, m_LoopStart);
+}
+
+// ----------------------------------------------------------------
+// Function:	SetBackwards
+// Description:	A ping-pong loop keeps its own direction
+// ----------------------------------------------------------------
+void FModuleVoice::SetBackwards(const bool bBackwards)
+{
+	if (bBackwards)
+		m_Flags |= F_MOD_VOICE_FLAG_BACKWARDS;
+	else
+		m_Flags &= ~F_MOD_VOICE_FLAG_BACKWARDS;
+}
+
+// ----------------------------------------------------------------
+// Function:	SetPosition
+// Description:	A voice past the end of a sample without a loop stops
+// ----------------------------------------------------------------
+void FModuleVoice::SetPosition(const uint SampleOffset)
+{
+	if ((m_Flags & F_MOD_VOICE_FLAG_PLAYING) == 0 || (m_Flags & F_MOD_VOICE_FLAG_STOPPING) != 0)
+		return;
+
+	m_Position = int64(SampleOffset) << F_AUDIO_MIXER_FRACTION_BITS;
+	if (m_LoopMode == FModuleWaveform::LLoopMode::NONE && m_Position >= m_WaveformEnd)
+		m_Flags &= ~F_MOD_VOICE_FLAG_PLAYING;
 }
 
 // ----------------------------------------------------------------

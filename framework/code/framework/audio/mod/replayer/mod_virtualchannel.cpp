@@ -39,8 +39,9 @@ void FModuleVirtualChannel::RetrigVoice()
 {
 	// A new note starts on the sustain loop again
 	m_MixerChanges |= F_MOD_MIXERCHANGE_RETRIG;
-	m_MixerChanges &= ~(F_MOD_MIXERCHANGE_STOP | F_MOD_MIXERCHANGE_RESUME | F_MOD_MIXERCHANGE_RELEASE_SUSTAIN_LOOP);
+	m_MixerChanges &= ~(F_MOD_MIXERCHANGE_STOP | F_MOD_MIXERCHANGE_RESUME | F_MOD_MIXERCHANGE_RELEASE_SUSTAIN_LOOP | F_MOD_MIXERCHANGE_DIRECTION | F_MOD_MIXERCHANGE_POSITION);
 	m_bPlaying = true;
+	m_bBackwards = false;
 }
 
 // ----------------------------------------------------------------
@@ -70,6 +71,31 @@ void FModuleVirtualChannel::ResumeVoice()
 		m_MixerChanges &= ~(F_MOD_MIXERCHANGE_STOP | F_MOD_MIXERCHANGE_RETRIG);
 		m_bPlaying = true;
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	SetBackwards
+// Description:	N/A
+// ----------------------------------------------------------------
+void FModuleVirtualChannel::SetBackwards(bool bBackwards)
+{
+	if (m_bBackwards != bBackwards)
+	{
+		m_bBackwards = bBackwards;
+		m_MixerChanges |= F_MOD_MIXERCHANGE_DIRECTION;
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	SetPosition
+// Description:	N/A
+// ----------------------------------------------------------------
+void FModuleVirtualChannel::SetPosition(int Position)
+{
+	F_ASSERT(Position >= 0);
+
+	m_Position = Position;
+	m_MixerChanges |= F_MOD_MIXERCHANGE_POSITION;
 }
 
 // ----------------------------------------------------------------
@@ -122,6 +148,12 @@ void FModuleVirtualChannel::ApplyMixerChanges(FModuleFrame& rFrame)
 	{
 		rFrame.m_Events.PushBack(FModuleEvent(FModuleEvent::SAMPLE, m_iChannel, m_iVirtualChannel, m_iActiveInstrument, m_iActiveSample));
 	}
+
+	// Position and direction, after a retrig so that they apply to the new note
+	if (m_MixerChanges & F_MOD_MIXERCHANGE_POSITION)
+		rFrame.m_Events.PushBack(FModuleEvent(FModuleEvent::POSITION, m_iChannel, m_iVirtualChannel, m_Position, 0));
+	if (m_MixerChanges & F_MOD_MIXERCHANGE_DIRECTION)
+		rFrame.m_Events.PushBack(FModuleEvent(FModuleEvent::DIRECTION, m_iChannel, m_iVirtualChannel, m_bBackwards ? 1 : 0, 0));
 
 	// Release sustain loop, after a retrig so that it applies to the new note
 	if (m_MixerChanges & F_MOD_MIXERCHANGE_RELEASE_SUSTAIN_LOOP)

@@ -26,6 +26,10 @@ public:
 	bool Resume();
 	// Leave the sustain loop for the normal loop or no loop
 	void ReleaseSustainLoop();
+	// Play backwards or forwards from the current position, outside of a ping-pong loop
+	void SetBackwards(bool bBackwards);
+	// Move a playing voice to a sample offset
+	void SetPosition(uint SampleOffset);
 
 	// Set mute
 	void SetMute(bool bMute) { m_bMute = bMute; }

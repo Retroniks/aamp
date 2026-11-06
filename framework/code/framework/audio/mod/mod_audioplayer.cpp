@@ -546,6 +546,18 @@ void FModuleAudioPlayer::RenderFrame(uint64 SampleClock, bool bSeek)
 				rVirtualChannelInfo.m_pVoice->SetResonantFilter(rVirtualChannelInfo.m_FilterCutoff, rVirtualChannelInfo.m_FilterResonance);
 			break;
 		}
+		case FModuleEvent::DIRECTION:
+		{
+			if (rVirtualChannelInfo.m_pVoice)
+				rVirtualChannelInfo.m_pVoice->SetBackwards(Event.m_Parameter0 != 0);
+			break;
+		}
+		case FModuleEvent::POSITION:
+		{
+			if (rVirtualChannelInfo.m_pVoice)
+				rVirtualChannelInfo.m_pVoice->SetPosition(uint(Event.m_Parameter0));
+			break;
+		}
 		default:
 			F_BREAKPOINT;
 		}

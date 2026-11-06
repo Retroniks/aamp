@@ -38,6 +38,10 @@ public:
 	void ResumeVoice();
 	// Leave the sustain loop of the voice
 	void ReleaseSustainLoop() { m_MixerChanges |= F_MOD_MIXERCHANGE_RELEASE_SUSTAIN_LOOP; }
+	// Turn the voice around at its position
+	void SetBackwards(bool);
+	// Move a playing voice to a sample position
+	void SetPosition(int Position);
 	// Flag that a specific mixer state has changed
 	void FlagMixerChange(int Flags) { m_MixerChanges |= Flags; }
 	// Apply mixer changes to frame
@@ -103,6 +107,8 @@ public:
 	F_INLINE bool IsMuted() const { return m_bMuted; }
 	// Returns true if playing
 	F_INLINE bool IsPlaying() const { return m_bPlaying; }
+	// Returns true if the voice plays backwards
+	F_INLINE bool IsBackwards() const { return m_bBackwards; }
 
 protected:
 	// Set the highest volume SetVolume allows (0 - 64)
@@ -116,6 +122,7 @@ private:
 	const FModuleInstrument* m_pInstrument = nullptr;	// Pointer to active instrument
 
 	int32 m_TrigPosition = 0;
+	int32 m_Position = 0;								// Position a playing voice moves to
 	int32 m_Period = 0;									// Current channel period
 	int32 m_PeriodAdd = 0;								// Used by effects (vibrato & arpeggio)
 	int32 m_PeriodAdd2 = 0;								// Used by instrument auto-vibrato
@@ -126,10 +133,11 @@ private:
 	int32 m_iActiveSample = -1;							// Active sample number
 	uint16 m_iVirtualChannel = 0;						// Virtual channel index
 	uint8 m_iChannel = 0;								// Pattern channel that owns the virtual channel
-	uint8 m_MixerChanges = F_MOD_MIXERCHANGE_VOLUME;	// Mixer changes made in a tick (period, volume, pan)
+	uint16 m_MixerChanges = F_MOD_MIXERCHANGE_VOLUME;	// Mixer changes made in a tick (period, volume, pan)
 	uint8 m_Panning = 128;								// Current channel pan (0 - 255)
 	uint8 m_VolumeMax = 64;								// Highest channel volume (0 - 64)
 	uint8 m_FilterResonance = 0;						// Resonant filter resonance (0 - 127)
 	bool m_bMuted = false;								// Channel is muted
 	bool m_bPlaying = false;							// Channel is playing
+	bool m_bBackwards = false;							// The voice plays backwards
 };
