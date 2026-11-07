@@ -479,6 +479,7 @@ void AMoudlePlayerConsoleApp::PrintUsage(bool bPrintHeading)
 	printf("  %-30sComposer 669\n",					".669");
 	printf("  %-30sPoly Tracker\n",					".PTM");
 	printf("  %-30sDigitrakker\n",					".MDL");
+	printf("  %-30sUltra Tracker\n",				".ULT");
 	print("\n");
 
 	m_CommandLine.PrintHelp();
