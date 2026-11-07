@@ -27,10 +27,10 @@ FBitmapTools::LFilter::LFilter()
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Struct:		LWeight
+// Struct:		FResampleWeight
 // Description:	Single weighted source sample
 // ----------------------------------------------------------------
-struct LWeight
+struct FResampleWeight
 {
 	int iSample;
 	float32 Weight;
@@ -144,7 +144,7 @@ static float32 KaiserWindow(float32 x, float32 Radius, float32 Alpha, float32 In
 // Function:	AddWeight
 // Description:	Adds or merges a source sample weight
 // ----------------------------------------------------------------
-static void AddWeight(FArray<LWeight>& rWeights, int iSample, float32 Weight)
+static void AddWeight(FArray<FResampleWeight>& rWeights, int iSample, float32 Weight)
 {
 	if (Weight == 0.0f)
 		return;
@@ -158,7 +158,7 @@ static void AddWeight(FArray<LWeight>& rWeights, int iSample, float32 Weight)
 		}
 	}
 
-	LWeight NewWeight;
+	FResampleWeight NewWeight;
 	NewWeight.iSample = iSample;
 	NewWeight.Weight = Weight;
 	rWeights.PushBack(NewWeight);
@@ -168,7 +168,7 @@ static void AddWeight(FArray<LWeight>& rWeights, int iSample, float32 Weight)
 // Function:	BuildResampleWeights
 // Description:	Builds normalized weights for one destination coordinate
 // ----------------------------------------------------------------
-static void BuildResampleWeights(FArray<LWeight>& rWeights, int SrcSize, int DstSize, int iDst, FBitmapTools::LMipFilter Filter, float32 KaiserAlpha, float32 InvBesselAlpha)
+static void BuildResampleWeights(FArray<FResampleWeight>& rWeights, int SrcSize, int DstSize, int iDst, FBitmapTools::LMipFilter Filter, float32 KaiserAlpha, float32 InvBesselAlpha)
 {
 	rWeights.Clear();
 
@@ -247,8 +247,8 @@ static void GenerateMipmapWeighted(const FBitmap& Src, FBitmap& rDest, int DstWi
 	const int SrcHeight = Src.GetHeight();
 	const float32 KaiserAlpha = 4.0f;
 	const float32 InvBesselAlpha = Filter == FBitmapTools::LMipFilter::KAISER ? 1.0f / BesselI0(KaiserAlpha) : 0.0f;
-	FArray<FArray<LWeight>> XWeights;
-	FArray<FArray<LWeight>> YWeights;
+	FArray<FArray<FResampleWeight>> XWeights;
+	FArray<FArray<FResampleWeight>> YWeights;
 
 	XWeights.SetNum(DstWidth);
 	YWeights.SetNum(DstHeight);
@@ -263,8 +263,8 @@ static void GenerateMipmapWeighted(const FBitmap& Src, FBitmap& rDest, int DstWi
 	{
 		for (int x = 0; x < DstWidth; x++)
 		{
-			const FArray<LWeight>& WeightsX = XWeights[x];
-			const FArray<LWeight>& WeightsY = YWeights[y];
+			const FArray<FResampleWeight>& WeightsX = XWeights[x];
+			const FArray<FResampleWeight>& WeightsY = YWeights[y];
 			FColor128Linear Sum(0.0f);
 
 			for (int iy = 0; iy < WeightsY.GetNum(); iy++)

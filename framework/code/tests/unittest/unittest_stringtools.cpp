@@ -12,10 +12,10 @@
 #include "unittest.h"
 
 // ----------------------------------------------------------------
-// Class:		LCharClass
+// Class:		FExpectedCharClass
 // Description:	Expected classification of a single character
 // ----------------------------------------------------------------
-struct LCharClass
+struct FExpectedCharClass
 {
 	char m_Char;
 	bool m_bPrint;
@@ -27,7 +27,7 @@ struct LCharClass
 	bool m_bLower;
 };
 
-static constexpr LCharClass CHAR_CLASSES[] =
+static constexpr FExpectedCharClass CHAR_CLASSES[] =
 {
 	//	Char			Print	Graph	Space	Alpha	Numeric	Upper	Lower
 	{	'A',			true,	true,	false,	true,	false,	true,	false	},
@@ -96,7 +96,7 @@ static int FUnitTest_StringTools_Chars()
 {
 	// Test classification
 	{
-		for (const LCharClass& Class : CHAR_CLASSES)
+		for (const FExpectedCharClass& Class : CHAR_CLASSES)
 		{
 			if (FStringTools::IsPrint(Class.m_Char) != Class.m_bPrint)
 				return __LINE__;

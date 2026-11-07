@@ -12,13 +12,13 @@
 #include "mod_load.h"
 
 // Loader of each file format
-struct LModuleFormat
+struct FModuleFormat
 {
 	uint32 m_FormatHash;
 	bool (*m_pfnLoad)(FUniquePtr<FModuleSong>&, FReader&, const FModulePreferences&, FModuleInfo*);
 };
 
-constexpr LModuleFormat MODULE_FORMATS[] =
+constexpr FModuleFormat MODULE_FORMATS[] =
 {
 	{ FHash32("mod"), FModuleSongLoader::LoadMOD },
 	{ FHash32("mtm"), FModuleSongLoader::LoadMTM },
@@ -122,7 +122,7 @@ FUniquePtr<FModuleSong> FModuleSong::Load(FReader& rStream, const FModulePrefere
 	if (!rStream.IsReady())
 		return Song;
 
-	for (const LModuleFormat& Format : MODULE_FORMATS)
+	for (const FModuleFormat& Format : MODULE_FORMATS)
 	{
 		if (rStream.GetFormatHash() == Format.m_FormatHash)
 		{

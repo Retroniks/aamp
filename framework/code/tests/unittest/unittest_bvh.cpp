@@ -338,10 +338,10 @@ static int FUnitTest_FBvhRandomMutation()
 F_UNITTEST_REGISTER("FBvh", "RandomMutation", FUnitTest_FBvhRandomMutation);
 
 // ----------------------------------------------------------------
-// Struct:		LConcurrentQueryContext
+// Struct:		FConcurrentQueryContext
 // Description:	Shared immutable query test state
 // ----------------------------------------------------------------
-struct LConcurrentQueryContext
+struct FConcurrentQueryContext
 {
 	const FBvh* m_pBvh;
 	const FBoundBox* m_pQueryBounds;
@@ -356,7 +356,7 @@ struct LConcurrentQueryContext
 static void RunConcurrentQueries(FThread* pThread, void* pUserData)
 {
 	(void)pThread;
-	LConcurrentQueryContext* const pContext = static_cast<LConcurrentQueryContext*>(pUserData);
+	FConcurrentQueryContext* const pContext = static_cast<FConcurrentQueryContext*>(pUserData);
 
 	for (int i = 0; i < 256; i++)
 	{
@@ -395,7 +395,7 @@ static int FUnitTest_FBvhConcurrentQueries()
 
 	const FBoundBox QueryBounds = MakeBoundBox(-1.0f, -1.0f, -1.0f, 200.0f, 2.0f, 2.0f);
 	std::atomic<int> Failures(0);
-	LConcurrentQueryContext Context = { &Bvh, &QueryBounds, 64, &Failures };
+	FConcurrentQueryContext Context = { &Bvh, &QueryBounds, 64, &Failures };
 	FThread Threads[4];
 
 	for (int i = 0; i < 4; i++)

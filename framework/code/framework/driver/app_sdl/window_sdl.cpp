@@ -89,10 +89,10 @@ static SDL_Rect ClampWindowRect(const SDL_Rect& Rect, const SDL_Rect& Bounds)
 }
 
 // ----------------------------------------------------------------
-// Struct:		LStartupConcealment
+// Struct:		FStartupConcealment
 // Description:	Configures opacity concealment for window startup
 // ----------------------------------------------------------------
-struct LStartupConcealment
+struct FStartupConcealment
 {
 	bool m_bEnabled;
 	bool m_bResetX11CompositorBypassHint;
@@ -102,9 +102,9 @@ struct LStartupConcealment
 // Function:	ConfigureStartupConcealment
 // Description:	Configure opacity concealment for window startup
 // ----------------------------------------------------------------
-static LStartupConcealment ConfigureStartupConcealment(const FWindowDesc& Info)
+static FStartupConcealment ConfigureStartupConcealment(const FWindowDesc& Info)
 {
-	LStartupConcealment Concealment;
+	FStartupConcealment Concealment;
 	Concealment.m_bEnabled = Info.m_bConcealUntilFirstPresent;
 	Concealment.m_bResetX11CompositorBypassHint = false;
 
@@ -407,7 +407,7 @@ bool FWindow_SDL::Create(const FWindowDesc& Info)
 {
 	F_ASSERT_MSG(!(Info.m_bHidden && Info.m_bConcealUntilFirstPresent), "m_bHidden and m_bConcealUntilFirstPresent are mutually exclusive");
 
-	const LStartupConcealment StartupConcealment = ConfigureStartupConcealment(Info);
+	const FStartupConcealment StartupConcealment = ConfigureStartupConcealment(Info);
 
 	SDL_WindowFlags Flags = 0;
 

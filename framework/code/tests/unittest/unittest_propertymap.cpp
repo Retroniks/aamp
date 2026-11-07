@@ -26,10 +26,10 @@ static bool WritePropertyMapTextFile(const FString& Path, const FString& Content
 }
 
 // ----------------------------------------------------------------
-// Class:		LPropertyDependencyCollector
+// Class:		FPropertyDependencyCollector
 // Description:	Collects property file dependency callbacks
 // ----------------------------------------------------------------
-class LPropertyDependencyCollector
+class FPropertyDependencyCollector
 {
 public:
 	// Add a dependency path
@@ -521,8 +521,8 @@ static int FUnitTest_FPropertyMap()
 			ErrorLine = __LINE__;
 		else
 		{
-			LPropertyDependencyCollector Collector;
-			const FDelegate<bool(const FString&)> DependencyCallback = FDelegateFactory::Create<&LPropertyDependencyCollector::Add>(&Collector);
+			FPropertyDependencyCollector Collector;
+			const FDelegate<bool(const FString&)> DependencyCallback = FDelegateFactory::Create<&FPropertyDependencyCollector::Add>(&Collector);
 			FPropertyMapStringKey Map;
 			if (!FPropertyUtil::ParseText(RootPath, Map, &DependencyCallback))
 				ErrorLine = __LINE__;

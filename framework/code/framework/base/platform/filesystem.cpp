@@ -11,13 +11,13 @@
 #include "filesystem.h"
 
 // ----------------------------------------------------------------
-// Class:		LFileCollector
+// Class:		FFileCollector
 // Description:	Collects walked files into absolute or base-prefixed paths
 // ----------------------------------------------------------------
-class LFileCollector final : public FFileSystemWalker
+class FFileCollector final : public FFileSystemWalker
 {
 public:
-	LFileCollector(FUniqueArray<FPath>& rFiles)
+	FFileCollector(FUniqueArray<FPath>& rFiles)
 		: m_rFiles(rFiles)
 	{
 	}
@@ -32,13 +32,13 @@ private:
 };
 
 // ----------------------------------------------------------------
-// Class:		LGlobCollector
+// Class:		FGlobCollector
 // Description:	Collect files that match a base-relative glob
 // ----------------------------------------------------------------
-class LGlobCollector final : public FFileSystemWalker
+class FGlobCollector final : public FFileSystemWalker
 {
 public:
-	LGlobCollector(const FGlobPattern& Pattern, FUniqueArray<FPath>& rFiles)
+	FGlobCollector(const FGlobPattern& Pattern, FUniqueArray<FPath>& rFiles)
 		: m_Pattern(Pattern)
 		, m_rFiles(rFiles)
 	{
@@ -69,7 +69,7 @@ FUniqueArray<FPath> FFileSystem::CollectFiles(const FString& Pattern)
 	FPath BasePath = PatternPath.GetDirectories();
 	const FPath PatternFilename = PatternPath.GetFilename();
 
-	LFileCollector Collector(Files);
+	FFileCollector Collector(Files);
 	FFileSystem::Walk(BasePath, PatternFilename, true, Collector);
 	return Files;
 }
@@ -92,7 +92,7 @@ FUniqueArray<FPath> FFileSystem::CollectGlob(const FString& Pattern)
 	FGlobPattern GlobPattern;
 	GlobPattern.Compile(RelativePattern);
 
-	LGlobCollector Collector(GlobPattern, Files);
+	FGlobCollector Collector(GlobPattern, Files);
 	FFileSystem::Walk(BasePath, "*", GlobPattern.RequiresRecursiveWalk(), Collector);
 	return Files;
 }

@@ -34,10 +34,10 @@ static void RegisterSwitches(FCommandLine& rCommandLine)
 }
 
 // ----------------------------------------------------------------
-// Class:		LPrintLogger
+// Class:		FPrintLogger
 // Description:	Captures plain print output
 // ----------------------------------------------------------------
-class LPrintLogger final : public FLogger
+class FPrintLogger final : public FLogger
 {
 public:
 	virtual bool OnPrint(const char* pMessage) override final
@@ -387,7 +387,7 @@ static int FUnitTest_FCommandLine_OptionalValue()
 		if (!CommandLine.Parse(F_ARRAY_LENGTH(aArgs), aArgs, COMMAND_DEFS))
 			return __LINE__;
 
-		LPrintLogger Logger;
+		FPrintLogger Logger;
 		FScopeLogger ScopeLogger(&Logger);
 		CommandLine.PrintHelp();
 
@@ -478,7 +478,7 @@ static int FUnitTest_FCommandLine_PrintHelpGroups()
 	if (!CommandLine.Parse(F_ARRAY_LENGTH(aArgs), aArgs, HELP_COMMAND_DEFS))
 		return __LINE__;
 
-	LPrintLogger Logger;
+	FPrintLogger Logger;
 	FScopeLogger ScopeLogger(&Logger);
 	CommandLine.PrintHelp();
 

@@ -294,7 +294,7 @@ enum FGpuUsage
 };
 
 // Command buffer flags
-enum LGpuCommandBufferFlags
+enum FGpuCommandBufferFlags
 {
 	F_GPU_CMDBUFFERFLAG_SORT				= F_BIT(0),							// Sort commands on priority and attributes
 	F_GPU_CMDBUFFERFLAG_SYNC_GPU			= F_BIT(1),							// Wait for all GPU work to finish before Dispatch returns

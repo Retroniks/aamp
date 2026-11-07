@@ -17,14 +17,14 @@
 #include "stream.h"
 
 // ----------------------------------------------------------------
-// Class:		LVirtualReader
+// Class:		FVirtualReader
 // Description:	Preserves the logical source name of a mounted reader
 // ----------------------------------------------------------------
-class LVirtualReader final : public FChainReader
+class FVirtualReader final : public FChainReader
 {
 public:
 	// Construct from an owned backend reader
-	LVirtualReader(FUniquePtr<FReader> Reader, const FString& SourceName);
+	FVirtualReader(FUniquePtr<FReader> Reader, const FString& SourceName);
 
 	// Hash of the extension of the virtual source filename
 	virtual uint32 GetFormatHash() const override { return m_FormatHash; }
@@ -38,10 +38,10 @@ private:
 };
 
 // ----------------------------------------------------------------
-// Function:	LVirtualReader
+// Function:	FVirtualReader
 // Description:	N/A
 // ----------------------------------------------------------------
-LVirtualReader::LVirtualReader(FUniquePtr<FReader> Reader, const FString& SourceName)
+FVirtualReader::FVirtualReader(FUniquePtr<FReader> Reader, const FString& SourceName)
 	: FChainReader(Reader.GetPtr())
 	, m_Reader(FMove(Reader))
 	, m_SourceName(SourceName)
@@ -50,10 +50,10 @@ LVirtualReader::LVirtualReader(FUniquePtr<FReader> Reader, const FString& Source
 }
 
 // ----------------------------------------------------------------
-// Struct:		LMountEntry
+// Struct:		FMountEntry
 // Description:	A backend mounted under a virtual drive
 // ----------------------------------------------------------------
-struct LMountEntry
+struct FMountEntry
 {
 	FString m_Drive;
 	FUniquePtr<FMount> m_Mount;
@@ -63,9 +63,9 @@ struct LMountEntry
 // Function:	GetMounts
 // Description:	Returns the static mount table
 // ----------------------------------------------------------------
-static FArray<LMountEntry>& GetMounts()
+static FArray<FMountEntry>& GetMounts()
 {
-	static FArray<LMountEntry> s_Mounts;
+	static FArray<FMountEntry> s_Mounts;
 	return s_Mounts;
 }
 
@@ -123,13 +123,13 @@ static bool PrepareMountPath(FPath& rPath)
 }
 
 // ----------------------------------------------------------------
-// Class:		LVirtualFileCollector
+// Class:		FVirtualFileCollector
 // Description:	Collects walked files into virtual paths
 // ----------------------------------------------------------------
-class LVirtualFileCollector final : public FFileSystemWalker
+class FVirtualFileCollector final : public FFileSystemWalker
 {
 public:
-	LVirtualFileCollector(FUniqueArray<FPath>& rFiles)
+	FVirtualFileCollector(FUniqueArray<FPath>& rFiles)
 		: m_rFiles(rFiles)
 	{
 	}
@@ -144,13 +144,13 @@ private:
 };
 
 // ----------------------------------------------------------------
-// Class:		LVirtualGlobCollector
+// Class:		FVirtualGlobCollector
 // Description:	Collect files that match a base-relative glob
 // ----------------------------------------------------------------
-class LVirtualGlobCollector final : public FFileSystemWalker
+class FVirtualGlobCollector final : public FFileSystemWalker
 {
 public:
-	LVirtualGlobCollector(const FGlobPattern& Pattern, FUniqueArray<FPath>& rFiles)
+	FVirtualGlobCollector(const FGlobPattern& Pattern, FUniqueArray<FPath>& rFiles)
 		: m_Pattern(Pattern)
 		, m_rFiles(rFiles)
 	{
@@ -170,13 +170,13 @@ private:
 };
 
 // ----------------------------------------------------------------
-// Class:		LUniqueVirtualWalkForwarder
+// Class:		FUniqueVirtualWalkForwarder
 // Description:	Forwards unique mount-relative walk callbacks as virtual callbacks
 // ----------------------------------------------------------------
-class LUniqueVirtualWalkForwarder final : public FFileSystemWalker
+class FUniqueVirtualWalkForwarder final : public FFileSystemWalker
 {
 public:
-	LUniqueVirtualWalkForwarder(const FPath& VirtualBasePath, FFileSystemWalker& rWalker)
+	FUniqueVirtualWalkForwarder(const FPath& VirtualBasePath, FFileSystemWalker& rWalker)
 		: m_VirtualBasePath(VirtualBasePath)
 		, m_rWalker(rWalker)
 	{
@@ -227,8 +227,8 @@ bool FVirtualFileSystem::Mount(const FString& Drive, FUniquePtr<FMount> Mount)
 
 	if (Mount->IsWritable())
 	{
-		const FArray<LMountEntry>& Mounts = GetMounts();
-		for (const LMountEntry& Entry : Mounts)
+		const FArray<FMountEntry>& Mounts = GetMounts();
+		for (const FMountEntry& Entry : Mounts)
 		{
 			if (Entry.m_Drive == NormalizedDrive && Entry.m_Mount->IsWritable())
 			{
@@ -238,7 +238,7 @@ bool FVirtualFileSystem::Mount(const FString& Drive, FUniquePtr<FMount> Mount)
 		}
 	}
 
-	LMountEntry NewEntry;
+	FMountEntry NewEntry;
 	NewEntry.m_Drive = NormalizedDrive;
 	NewEntry.m_Mount = FMove(Mount);
 
@@ -337,7 +337,7 @@ bool FVirtualFileSystem::Unmount(const FString& Drive)
 {
 	const FString DriveName = NormalizeDrive(Drive);
 
-	FArray<LMountEntry>& rMounts = GetMounts();
+	FArray<FMountEntry>& rMounts = GetMounts();
 	bool bRemoved = false;
 
 	for (int i = rMounts.GetNum() - 1; i >= 0; i--)
@@ -371,9 +371,9 @@ void FVirtualFileSystem::EnumerateMounts(FArray<LMountInfo>& rMountInfos)
 {
 	rMountInfos.Clear();
 
-	const FArray<LMountEntry>& Mounts = GetMounts();
+	const FArray<FMountEntry>& Mounts = GetMounts();
 	rMountInfos.Reserve(Mounts.GetNum());
-	for (const LMountEntry& Entry : Mounts)
+	for (const FMountEntry& Entry : Mounts)
 	{
 		LMountInfo Info;
 		Info.m_Drive = Entry.m_Drive;
@@ -411,15 +411,15 @@ FUniquePtr<FReader> FVirtualFileSystem::OpenRead(const FString& VirtualPath)
 		return nullptr;
 
 	// Walk mounts newest-first so the last-mounted source wins
-	FArray<LMountEntry>& rMounts = GetMounts();
+	FArray<FMountEntry>& rMounts = GetMounts();
 	for (int i = rMounts.GetNum(); i--;)
 	{
-		LMountEntry& rEntry = rMounts[i];
+		FMountEntry& rEntry = rMounts[i];
 		if (rEntry.m_Drive == Drive)
 		{
 			FUniquePtr<FReader> Reader = rEntry.m_Mount->OpenRead(Rest);
 			if (Reader.IsValid())
-				return FUniquePtr<FReader>(new LVirtualReader(FMove(Reader), VirtualPath));
+				return FUniquePtr<FReader>(new FVirtualReader(FMove(Reader), VirtualPath));
 		}
 	}
 
@@ -463,10 +463,10 @@ FUniquePtr<FWriter> FVirtualFileSystem::OpenWrite(const FString& VirtualPath)
 	if (!PrepareMountPath(Rest))
 		return nullptr;
 
-	FArray<LMountEntry>& rMounts = GetMounts();
+	FArray<FMountEntry>& rMounts = GetMounts();
 	for (int i = rMounts.GetNum() - 1; i >= 0; i--)
 	{
-		LMountEntry& rEntry = rMounts[i];
+		FMountEntry& rEntry = rMounts[i];
 		if (rEntry.m_Drive != Drive || !rEntry.m_Mount->IsWritable())
 			continue;
 
@@ -531,10 +531,10 @@ bool FVirtualFileSystem::DeleteFile(const FString& VirtualPath)
 	if (!PrepareMountPath(Rest))
 		return false;
 
-	FArray<LMountEntry>& rMounts = GetMounts();
+	FArray<FMountEntry>& rMounts = GetMounts();
 	for (int i = rMounts.GetNum() - 1; i >= 0; i--)
 	{
-		LMountEntry& rEntry = rMounts[i];
+		FMountEntry& rEntry = rMounts[i];
 		if (rEntry.m_Drive == Drive && rEntry.m_Mount->IsWritable())
 			return rEntry.m_Mount->DeleteFile(Rest);
 	}
@@ -570,12 +570,12 @@ bool FVirtualFileSystem::Walk(const FPath& BasePath, const FString& Pattern, boo
 		return false;
 
 	bool bWalkedMount = false;
-	LUniqueVirtualWalkForwarder Walker(BasePath, rWalker);
+	FUniqueVirtualWalkForwarder Walker(BasePath, rWalker);
 
-	FArray<LMountEntry>& rMounts = GetMounts();
+	FArray<FMountEntry>& rMounts = GetMounts();
 	for (int i = 0; i < rMounts.GetNum(); i++)
 	{
-		const LMountEntry& rEntry = rMounts[i];
+		const FMountEntry& rEntry = rMounts[i];
 		if (rEntry.m_Drive != Drive)
 			continue;
 
@@ -610,10 +610,10 @@ bool FVirtualFileSystem::GetFileInfo(const FString& VirtualPath, FFileInfo& rInf
 	if (!PrepareMountPath(Rest))
 		return false;
 
-	FArray<LMountEntry>& rMounts = GetMounts();
+	FArray<FMountEntry>& rMounts = GetMounts();
 	for (int i = rMounts.GetNum(); i--;)
 	{
-		LMountEntry& rEntry = rMounts[i];
+		FMountEntry& rEntry = rMounts[i];
 		if (rEntry.m_Drive == Drive && rEntry.m_Mount->GetFileInfo(Rest, rInfo))
 			return true;
 	}
@@ -640,7 +640,7 @@ FUniqueArray<FPath> FVirtualFileSystem::CollectFiles(const FString& Pattern)
 
 	FPath BasePath = PatternPath.GetDirectories();
 	const FPath PatternFilename = PatternPath.GetFilename();
-	LVirtualFileCollector Collector(Files);
+	FVirtualFileCollector Collector(Files);
 	FVirtualFileSystem::Walk(BasePath, PatternFilename, true, Collector);
 	return Files;
 }
@@ -669,7 +669,7 @@ FUniqueArray<FPath> FVirtualFileSystem::CollectGlob(const FString& Pattern)
 	FGlobPattern GlobPattern;
 	GlobPattern.Compile(RelativePattern);
 
-	LVirtualGlobCollector Collector(GlobPattern, Files);
+	FVirtualGlobCollector Collector(GlobPattern, Files);
 	FVirtualFileSystem::Walk(BasePath, "*", GlobPattern.RequiresRecursiveWalk(), Collector);
 	return Files;
 }

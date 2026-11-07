@@ -610,18 +610,18 @@ static int FUnitTest_FTreeMap()
 F_UNITTEST_REGISTER("FTreeMap", nullptr, FUnitTest_FTreeMap);
 
 // ----------------------------------------------------------------
-// Struct:		LLiveCounted
+// Struct:		FLiveCounted
 // Description:	Value that counts its live instances
 // ----------------------------------------------------------------
-struct LLiveCounted
+struct FLiveCounted
 {
-	LLiveCounted() { ms_nLive++; }
-	LLiveCounted(const LLiveCounted&) { ms_nLive++; }
-	LLiveCounted(LLiveCounted&&) noexcept { ms_nLive++; }
-	~LLiveCounted() { ms_nLive--; }
+	FLiveCounted() { ms_nLive++; }
+	FLiveCounted(const FLiveCounted&) { ms_nLive++; }
+	FLiveCounted(FLiveCounted&&) noexcept { ms_nLive++; }
+	~FLiveCounted() { ms_nLive--; }
 
-	LLiveCounted& operator = (const LLiveCounted&) = default;
-	LLiveCounted& operator = (LLiveCounted&&) noexcept = default;
+	FLiveCounted& operator = (const FLiveCounted&) = default;
+	FLiveCounted& operator = (FLiveCounted&&) noexcept = default;
 
 	static inline int ms_nLive = 0;
 };
@@ -658,12 +658,12 @@ static int FUnitTest_FHashMap()
 	// Test growing destroys every value once
 	{
 		{
-			FHashMap<int, LLiveCounted> Map;
+			FHashMap<int, FLiveCounted> Map;
 			for (int i = 0; i < 1000; i++)
-				Map.Insert(i, LLiveCounted());
+				Map.Insert(i, FLiveCounted());
 		}
 
-		if (LLiveCounted::ms_nLive != 0)
+		if (FLiveCounted::ms_nLive != 0)
 			return __LINE__;
 	}
 

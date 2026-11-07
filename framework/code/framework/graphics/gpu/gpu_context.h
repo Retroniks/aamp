@@ -110,7 +110,7 @@ public:
 	FGpuCommand const** m_ppCommands;
 	// Number of commands
 	int m_nCommands;
-	// Flags (LGpuCommandBufferFlags)
+	// Flags (FGpuCommandBufferFlags)
 	int m_Flags;
 };
 

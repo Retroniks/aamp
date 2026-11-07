@@ -38,13 +38,13 @@ public:
 };
 
 // ----------------------------------------------------------------
-// Class:		LMemoryWalkSnapshot
+// Class:		FMemoryWalkSnapshot
 // Description:	Walks an immutable list of memory mount filenames
 // ----------------------------------------------------------------
-class LMemoryWalkSnapshot
+class FMemoryWalkSnapshot
 {
 public:
-	LMemoryWalkSnapshot(const FPath& BasePath, const FString& SearchDirectory, const FPath& PatternPath, const FPath& PatternFilename, const FArray<FString>& Filenames, bool bRecursive, FFileSystemWalker& rWalker)
+	FMemoryWalkSnapshot(const FPath& BasePath, const FString& SearchDirectory, const FPath& PatternPath, const FPath& PatternFilename, const FArray<FString>& Filenames, bool bRecursive, FFileSystemWalker& rWalker)
 		: m_BasePath(BasePath)
 		, m_PatternFilename(PatternFilename)
 		, m_Filenames(Filenames)
@@ -320,7 +320,7 @@ bool FMemoryMount::Walk(const FPath& BasePath, const FString& Pattern, bool bRec
 			Filenames.PushBack(File.GetKey());
 	}
 
-	LMemoryWalkSnapshot Snapshot(BasePath, SearchDirectory, PatternPath, PatternFilename, Filenames, bRecursive, rWalker);
+	FMemoryWalkSnapshot Snapshot(BasePath, SearchDirectory, PatternPath, PatternFilename, Filenames, bRecursive, rWalker);
 
 	return true;
 }

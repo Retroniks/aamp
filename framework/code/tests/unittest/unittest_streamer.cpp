@@ -35,28 +35,28 @@ static FString CreateTempFile(const void* pData, fint nBytes)
 }
 
 // RAII wrapper: creates a temp file on construction, deletes it on destruction
-struct LTempFile
+struct FStreamerTempFile
 {
 	FString m_Path;
 
-	LTempFile() = default;
-	LTempFile(const void* pData, fint nBytes) { m_Path = CreateTempFile(pData, nBytes); }
-	~LTempFile() { if (!m_Path.IsEmpty()) FFileSystem::DeleteFile(m_Path); }
+	FStreamerTempFile() = default;
+	FStreamerTempFile(const void* pData, fint nBytes) { m_Path = CreateTempFile(pData, nBytes); }
+	~FStreamerTempFile() { if (!m_Path.IsEmpty()) FFileSystem::DeleteFile(m_Path); }
 
 	const FString& GetPath() const { return m_Path; }
 	bool IsValid() const { return !m_Path.IsEmpty(); }
 
-	F_DELETE_COPY_MOVE_ASSIGN(LTempFile);
+	F_DELETE_COPY_MOVE_ASSIGN(FStreamerTempFile);
 };
 
 // Helper: callback receiver that copies data inside the callback and stores the result for Release()
-struct LCallbackReceiver
+struct FCallbackReceiver
 {
 	FStreamStatus m_Status = FStreamStatus::PENDING;
 	FArray<uint8> m_Data;
 	std::atomic<int> m_nCallbacks;
 
-	LCallbackReceiver() : m_nCallbacks(0) {}
+	FCallbackReceiver() : m_nCallbacks(0) {}
 
 	void OnReceive(FStreamResult& r)
 	{
@@ -72,14 +72,14 @@ struct LCallbackReceiver
 
 	FStreamCallback MakeCallback()
 	{
-		return FDelegateFactory::Create<&LCallbackReceiver::OnReceive>(this);
+		return FDelegateFactory::Create<&FCallbackReceiver::OnReceive>(this);
 	}
 };
 
 // Reader that waits until the test allows its first read to continue
-struct LBlockingMemoryReader : public FMemoryReader
+struct FBlockingMemoryReader : public FMemoryReader
 {
-	LBlockingMemoryReader(const void* pData, fint Size) : FMemoryReader(pData, Size) { }
+	FBlockingMemoryReader(const void* pData, fint Size) : FMemoryReader(pData, Size) { }
 
 	virtual fint Read(void* pDest, fint nBytes) override
 	{
@@ -117,11 +117,11 @@ struct LBlockingMemoryReader : public FMemoryReader
 };
 
 // Releases a blocked reader when the test exits early
-struct LContinueOnExit
+struct FContinueOnExit
 {
-	~LContinueOnExit() { m_rReader.Continue(); }
+	~FContinueOnExit() { m_rReader.Continue(); }
 
-	LBlockingMemoryReader& m_rReader;
+	FBlockingMemoryReader& m_rReader;
 };
 
 // ----------------------------------------------------------------
@@ -133,7 +133,7 @@ static int FUnitTest_FStreamer_BasicRead()
 	const char pContent[] = "Hello, FStreamer!";
 	const fint ContentLen = fint(sizeof(pContent) - 1);
 
-	LTempFile TempFile(pContent, ContentLen);
+	FStreamerTempFile TempFile(pContent, ContentLen);
 
 	FThreadPool Pool("StreamerTestPool", 2);
 	FStreamingBuffer StreamPool;
@@ -148,7 +148,7 @@ static int FUnitTest_FStreamer_BasicRead()
 	if (!File.IsReady())
 		return __LINE__;
 
-	LCallbackReceiver Receiver;
+	FCallbackReceiver Receiver;
 	const FStreamHandle Handle = Streamer.Request(File, File.GetSize(), FStreamPriority::NORMAL, Receiver.MakeCallback(), FStreamDispatch::MAIN_THREAD);
 
 	if (Handle.IsInvalid())
@@ -178,7 +178,7 @@ static int FUnitTest_FStreamer_OwnedReader()
 {
 	const char pContent[] = "Owned reader";
 	const fint ContentLen = fint(sizeof(pContent) - 1);
-	LTempFile TempFile(pContent, ContentLen);
+	FStreamerTempFile TempFile(pContent, ContentLen);
 
 	FThreadPool Pool("StreamerTestPool", 2);
 	FStreamingBuffer StreamPool;
@@ -193,7 +193,7 @@ static int FUnitTest_FStreamer_OwnedReader()
 	if (!Reader->IsReady())
 		return __LINE__;
 
-	LCallbackReceiver Receiver;
+	FCallbackReceiver Receiver;
 	const FStreamHandle Handle = Streamer.Request(FMove(Reader), ContentLen, FStreamPriority::NORMAL, Receiver.MakeCallback(), FStreamDispatch::MAIN_THREAD);
 	if (Handle.IsInvalid() || Reader.IsValid())
 		return __LINE__;
@@ -223,7 +223,7 @@ static int FUnitTest_FStreamer_InvalidPath()
 	FStreamer Streamer;
 	Streamer.Create(Pool, StreamPool);
 
-	LCallbackReceiver Receiver;
+	FCallbackReceiver Receiver;
 	const FStreamHandle Handle = Streamer.Request(
 		"__nonexistent_file_12345__.bin",
 		FStreamPriority::NORMAL,
@@ -250,8 +250,8 @@ static int FUnitTest_FStreamer_CancelPending()
 	FArray<uint8> BigData;
 	BigData.SetNum(int(HalfPool));
 	FMemory::Fill(BigData.GetPtr(), HalfPool, 0xAB);
-	LTempFile TempFileA(BigData.GetPtr(), fint(HalfPool));
-	LTempFile TempFileB(BigData.GetPtr(), fint(HalfPool));
+	FStreamerTempFile TempFileA(BigData.GetPtr(), fint(HalfPool));
+	FStreamerTempFile TempFileB(BigData.GetPtr(), fint(HalfPool));
 
 	FThreadPool Pool("StreamerTestPool", 1);
 	FStreamingBuffer StreamPool;
@@ -260,8 +260,8 @@ static int FUnitTest_FStreamer_CancelPending()
 	FStreamer Streamer;
 	Streamer.Create(Pool, StreamPool);
 
-	LCallbackReceiver ReceiverA;
-	LCallbackReceiver ReceiverB;
+	FCallbackReceiver ReceiverA;
+	FCallbackReceiver ReceiverB;
 
 	FFileReader FileA(TempFileA.GetPath());
 	FFileReader FileB(TempFileB.GetPath());
@@ -306,10 +306,10 @@ static int FUnitTest_FStreamer_ReleasePending()
 	FStreamingBuffer StreamPool;
 	StreamPool.Create(TEST_POOL_SIZE);
 
-	LCallbackReceiver ReceiverA;
-	LCallbackReceiver ReceiverB;
+	FCallbackReceiver ReceiverA;
+	FCallbackReceiver ReceiverB;
 
-	LBlockingMemoryReader ReaderA(BigData.GetPtr(), fint(HalfPool));
+	FBlockingMemoryReader ReaderA(BigData.GetPtr(), fint(HalfPool));
 	FMemoryReader ReaderB(BigData.GetPtr(), fint(HalfPool));
 
 	// The streamer must join its worker before either reader or callback receiver is destroyed
@@ -320,7 +320,7 @@ static int FUnitTest_FStreamer_ReleasePending()
 	if (hA.IsInvalid())
 		return __LINE__;
 
-	LContinueOnExit ContinueOnExit{ ReaderA };
+	FContinueOnExit ContinueOnExit{ ReaderA };
 	ReaderA.WaitUntilStarted();
 	const FStreamHandle hB = Streamer.Request(ReaderB, ReaderB.GetSize(), FStreamPriority::NORMAL, ReceiverB.MakeCallback(), FStreamDispatch::MAIN_THREAD);
 	if (hB.IsInvalid())
@@ -357,7 +357,7 @@ static int FUnitTest_FStreamer_MultipleRequests()
 {
 	static constexpr int NUM_FILES = 10;
 
-	LTempFile aTempFiles[NUM_FILES];
+	FStreamerTempFile aTempFiles[NUM_FILES];
 	for (int i = 0; i < NUM_FILES; i++)
 	{
 		const char* const pContent = "MultipleRequestsContent";
@@ -372,7 +372,7 @@ static int FUnitTest_FStreamer_MultipleRequests()
 	Streamer.Create(Pool, StreamPool);
 
 	FStreamHandle aHandles[NUM_FILES];
-	LCallbackReceiver aReceivers[NUM_FILES];
+	FCallbackReceiver aReceivers[NUM_FILES];
 	FFileReader aFiles[NUM_FILES];
 	for (int i = 0; i < NUM_FILES; i++)
 	{
@@ -404,7 +404,7 @@ static int FUnitTest_FStreamer_MultipleRequests()
 static int FUnitTest_FStreamer_PartialRead()
 {
 	const char pContent[] = "ABCDEFGHIJ";
-	LTempFile TempFile(pContent, fint(sizeof(pContent) - 1));
+	FStreamerTempFile TempFile(pContent, fint(sizeof(pContent) - 1));
 
 	FThreadPool Pool("StreamerTestPool", 2);
 	FStreamingBuffer StreamPool;
@@ -418,7 +418,7 @@ static int FUnitTest_FStreamer_PartialRead()
 	if (!File.IsReady())
 		return __LINE__;
 
-	LCallbackReceiver Receiver;
+	FCallbackReceiver Receiver;
 	const FStreamHandle Handle = Streamer.Request(
 		File,
 		2, // Offset
@@ -454,8 +454,8 @@ static int FUnitTest_FStreamer_PoolWaiting()
 	BigData.SetNum(int(HalfPool));
 	FMemory::Fill(BigData.GetPtr(), HalfPool, 0xAB);
 
-	LTempFile TempFileA(BigData.GetPtr(), fint(HalfPool));
-	LTempFile TempFileB(BigData.GetPtr(), fint(HalfPool));
+	FStreamerTempFile TempFileA(BigData.GetPtr(), fint(HalfPool));
+	FStreamerTempFile TempFileB(BigData.GetPtr(), fint(HalfPool));
 
 	FThreadPool Pool("StreamerTestPool", 1);
 	FStreamingBuffer StreamPool;
@@ -464,8 +464,8 @@ static int FUnitTest_FStreamer_PoolWaiting()
 	FStreamer Streamer;
 	Streamer.Create(Pool, StreamPool);
 
-	LCallbackReceiver ReceiverA;
-	LCallbackReceiver ReceiverB;
+	FCallbackReceiver ReceiverA;
+	FCallbackReceiver ReceiverB;
 
 	FFileReader FileA(TempFileA.GetPath());
 	FFileReader FileB(TempFileB.GetPath());
@@ -514,7 +514,7 @@ static int FUnitTest_FStreamer_PoolTooLarge()
 	Data.SetNum(int(FileSize));
 	FMemory::Fill(Data.GetPtr(), FileSize, 0xCD);
 
-	LTempFile TempFile(Data.GetPtr(), fint(FileSize));
+	FStreamerTempFile TempFile(Data.GetPtr(), fint(FileSize));
 
 	FThreadPool Pool("StreamerTestPool", 1);
 	FStreamingBuffer StreamPool;
@@ -531,7 +531,7 @@ static int FUnitTest_FStreamer_PoolTooLarge()
 	if (!File.IsReady())
 		return __LINE__;
 
-	LCallbackReceiver Receiver;
+	FCallbackReceiver Receiver;
 	const FStreamHandle Handle = Streamer.Request(File, File.GetSize(), FStreamPriority::NORMAL, Receiver.MakeCallback(), FStreamDispatch::MAIN_THREAD);
 
 	if (!Handle.IsInvalid())
@@ -545,11 +545,11 @@ static int FUnitTest_FStreamer_PoolTooLarge()
 }
 
 // ----------------------------------------------------------------
-// Struct:		LWorkerReceiver
+// Struct:		FWorkerReceiver
 // Description:	Callback receiver for WORKER_THREAD dispatch test - stores result
 //				from a worker thread without capturing local variables
 // ----------------------------------------------------------------
-struct LWorkerReceiver
+struct FWorkerReceiver
 {
 	std::atomic<int> m_nCallbacks;
 	FStreamStatus m_Status = FStreamStatus::PENDING;
@@ -557,7 +557,7 @@ struct LWorkerReceiver
 	FMutex m_Mutex;
 	FStreamer* m_pStreamer = nullptr;
 
-	LWorkerReceiver() : m_nCallbacks(0) {}
+	FWorkerReceiver() : m_nCallbacks(0) {}
 
 	void OnReceive(FStreamResult& r)
 	{
@@ -583,7 +583,7 @@ static int FUnitTest_FStreamer_WorkerDispatch()
 {
 	const char pContent[] = "WorkerDispatchData";
 	const fint ContentLen = fint(sizeof(pContent) - 1);
-	LTempFile TempFile(pContent, ContentLen);
+	FStreamerTempFile TempFile(pContent, ContentLen);
 
 	FThreadPool Pool("StreamerTestPool", 2);
 	FStreamingBuffer StreamPool;
@@ -592,7 +592,7 @@ static int FUnitTest_FStreamer_WorkerDispatch()
 	FStreamer Streamer;
 	Streamer.Create(Pool, StreamPool);
 
-	LWorkerReceiver Receiver;
+	FWorkerReceiver Receiver;
 	Receiver.m_pStreamer = &Streamer;
 
 	FFileReader File(TempFile.GetPath());
@@ -603,7 +603,7 @@ static int FUnitTest_FStreamer_WorkerDispatch()
 		File,
 		File.GetSize(),
 		FStreamPriority::NORMAL,
-		FDelegateFactory::Create<&LWorkerReceiver::OnReceive>(&Receiver),
+		FDelegateFactory::Create<&FWorkerReceiver::OnReceive>(&Receiver),
 		FStreamDispatch::WORKER_THREAD);
 
 	if (Handle.IsInvalid())
@@ -641,8 +641,8 @@ static int FUnitTest_FStreamer_RequestCount()
 	FArray<uint8> BigData;
 	BigData.SetNum(int(HalfPool));
 
-	LTempFile TempFileA(BigData.GetPtr(), fint(HalfPool));
-	LTempFile TempFileB(BigData.GetPtr(), fint(HalfPool));
+	FStreamerTempFile TempFileA(BigData.GetPtr(), fint(HalfPool));
+	FStreamerTempFile TempFileB(BigData.GetPtr(), fint(HalfPool));
 
 	FThreadPool Pool("StreamerTestPool", 1);
 	FStreamingBuffer StreamPool;
@@ -654,8 +654,8 @@ static int FUnitTest_FStreamer_RequestCount()
 	if (Streamer.GetRequestCount() != 0)
 		return __LINE__;
 
-	LCallbackReceiver ReceiverA;
-	LCallbackReceiver ReceiverB;
+	FCallbackReceiver ReceiverA;
+	FCallbackReceiver ReceiverB;
 
 	FFileReader FileA(TempFileA.GetPath());
 	FFileReader FileB(TempFileB.GetPath());

@@ -57,10 +57,10 @@ static bool ReaderEquals(FReader* pReader, const FString& Expected)
 }
 
 // ----------------------------------------------------------------
-// Class:		LWalkCollector
+// Class:		FWalkCollector
 // Description:	Collects VFS walk callbacks for unit tests
 // ----------------------------------------------------------------
-class LWalkCollector final : public FFileSystemWalker
+class FWalkCollector final : public FFileSystemWalker
 {
 public:
 	virtual void OnWalkFile(const FPath&, const FPath& FilePath) override
@@ -78,10 +78,10 @@ public:
 };
 
 // ----------------------------------------------------------------
-// Class:		LWalkSequenceCollector
+// Class:		FWalkSequenceCollector
 // Description:	Collects VFS walk callback order for unit tests
 // ----------------------------------------------------------------
-class LWalkSequenceCollector final : public FFileSystemWalker
+class FWalkSequenceCollector final : public FFileSystemWalker
 {
 public:
 	virtual void OnWalkFile(const FPath&, const FPath& FilePath) override
@@ -410,7 +410,7 @@ static int FUnitTest_VFS_WalkDirectoryMount()
 	if (!SubInfo.IsDirectory())
 		return __LINE__;
 
-	LWalkCollector NonRecursive;
+	FWalkCollector NonRecursive;
 	if (!FVirtualFileSystem::Walk(FPath::ConstructDirectory("data:/"), "*.dat", false, NonRecursive))
 		return __LINE__;
 	if (!NonRecursive.m_Files.Exists(FPath::ConstructFilename("root.dat")))
@@ -422,7 +422,7 @@ static int FUnitTest_VFS_WalkDirectoryMount()
 	if (!NonRecursive.m_Directories.Exists(FPath::ConstructDirectory("sub/")))
 		return __LINE__;
 
-	LWalkCollector Recursive;
+	FWalkCollector Recursive;
 	if (!FVirtualFileSystem::Walk(FPath::ConstructDirectory("data:/"), "*.dat", true, Recursive))
 		return __LINE__;
 	if (!Recursive.m_Files.Exists(FPath::ConstructFilename("root.dat")))
@@ -505,7 +505,7 @@ static int FUnitTest_VFS_WalkArchiveMount()
 	if (!TexInfo.IsDirectory())
 		return __LINE__;
 
-	LWalkCollector NonRecursive;
+	FWalkCollector NonRecursive;
 	if (!FVirtualFileSystem::Walk(FPath::ConstructDirectory("data:/"), "*.dat", false, NonRecursive))
 		return __LINE__;
 	if (!NonRecursive.m_Files.Exists(FPath::ConstructFilename("root.dat")))
@@ -515,7 +515,7 @@ static int FUnitTest_VFS_WalkArchiveMount()
 	if (!NonRecursive.m_Directories.Exists(FPath::ConstructDirectory("tex/")))
 		return __LINE__;
 
-	LWalkCollector Recursive;
+	FWalkCollector Recursive;
 	if (!FVirtualFileSystem::Walk(FPath::ConstructDirectory("data:/"), "*.dat", true, Recursive))
 		return __LINE__;
 	if (!Recursive.m_Files.Exists(FPath::ConstructFilename("root.dat")))
@@ -673,13 +673,13 @@ static int FUnitTest_VFS_MemoryMount()
 	if (!ReaderEquals(FVirtualFileSystem::OpenRead("ram:/folder/file.txt").GetPtr(), "second"))
 		return __LINE__;
 
-	LWalkCollector NonRecursive;
+	FWalkCollector NonRecursive;
 	if (!FVirtualFileSystem::Walk(FPath::ConstructDirectory("ram:/"), "*.txt", false, NonRecursive))
 		return __LINE__;
 	if (!NonRecursive.m_Files.Exists(FPath::ConstructFilename("root.txt")) || NonRecursive.m_Files.Exists(FPath::ConstructFilename("folder/file.txt")) || !NonRecursive.m_Directories.Exists(FPath::ConstructDirectory("folder/")))
 		return __LINE__;
 
-	LWalkCollector Recursive;
+	FWalkCollector Recursive;
 	if (!FVirtualFileSystem::Walk(FPath::ConstructDirectory("ram:/"), "*.txt", true, Recursive))
 		return __LINE__;
 	if (!Recursive.m_Files.Exists(FPath::ConstructFilename("root.txt")) || !Recursive.m_Files.Exists(FPath::ConstructFilename("folder/file.txt")))
@@ -687,7 +687,7 @@ static int FUnitTest_VFS_MemoryMount()
 	if (FVirtualFileSystem::Walk(FPath::ConstructDirectory("ram:/missing/"), "*.txt", true, Recursive))
 		return __LINE__;
 
-	LWalkSequenceCollector Sequence;
+	FWalkSequenceCollector Sequence;
 	if (!FVirtualFileSystem::Walk(FPath::ConstructDirectory("ram:/"), "*.txt", true, Sequence))
 		return __LINE__;
 	static constexpr const char* EXPECTED_EVENTS[] =
@@ -709,7 +709,7 @@ static int FUnitTest_VFS_MemoryMount()
 			return __LINE__;
 	}
 
-	LWalkSequenceCollector FolderSequence;
+	FWalkSequenceCollector FolderSequence;
 	if (!FVirtualFileSystem::Walk(FPath::ConstructDirectory("ram:/folder/"), "*.txt", false, FolderSequence))
 		return __LINE__;
 	static constexpr const char* EXPECTED_FOLDER_EVENTS[] =
@@ -892,10 +892,10 @@ F_UNITTEST_REGISTER("FVirtualFileSystem", "AbsolutePassthrough", FUnitTest_VFS_A
 static constexpr char TEST_MOUNT_DATA[] = "in-memory-container";
 
 // ----------------------------------------------------------------
-// Class:		LTestMount
+// Class:		FTestMount
 // Description:	A custom FMount backed by a single in-memory file
 // ----------------------------------------------------------------
-class LTestMount final : public FMount
+class FTestMount final : public FMount
 {
 public:
 	virtual FUniquePtr<FReader> OpenRead(const FPath& RelativePath) override final
@@ -951,7 +951,7 @@ static int FUnitTest_VFS_CustomMount()
 
 	const FString Expected(TEST_MOUNT_DATA, int(sizeof(TEST_MOUNT_DATA) - 1));
 
-	if (!FVirtualFileSystem::Mount("data", FUniquePtr<FMount>(new LTestMount)))
+	if (!FVirtualFileSystem::Mount("data", FUniquePtr<FMount>(new FTestMount)))
 		return __LINE__;
 
 	if (!ReaderEquals(FVirtualFileSystem::OpenRead("data:/mem.txt").GetPtr(), Expected))
@@ -976,7 +976,7 @@ static int FUnitTest_VFS_CustomMount()
 	if (FVirtualFileSystem::UnmountAll() != 1)
 		return __LINE__;
 	FVirtualFileSystem::Mount("data", FPath::ConstructDirectory(DirName), false);
-	FVirtualFileSystem::Mount("data", FUniquePtr<FMount>(new LTestMount));
+	FVirtualFileSystem::Mount("data", FUniquePtr<FMount>(new FTestMount));
 
 	if (!ReaderEquals(FVirtualFileSystem::OpenRead("data:/mem.txt").GetPtr(), Expected))
 		return __LINE__;
@@ -1005,7 +1005,7 @@ static int FUnitTest_VFS_EnumerateMounts()
 
 	if (!FVirtualFileSystem::Mount("data", Directory, true))
 		return __LINE__;
-	if (!FVirtualFileSystem::Mount("data", FUniquePtr<FMount>(new LTestMount)))
+	if (!FVirtualFileSystem::Mount("data", FUniquePtr<FMount>(new FTestMount)))
 		return __LINE__;
 
 	FArray<FVirtualFileSystem::LMountInfo> MountInfos;
@@ -1050,7 +1050,7 @@ static int FUnitTest_VFS_FileInfoOverlay()
 	if (!DiskInfo.IsFile() || DiskInfo.m_Size != 4 || DiskInfo.m_ChangeId == 0)
 		return __LINE__;
 
-	FVirtualFileSystem::Mount("data", FUniquePtr<FMount>(new LTestMount));
+	FVirtualFileSystem::Mount("data", FUniquePtr<FMount>(new FTestMount));
 
 	FFileInfo ContainerInfo;
 	if (!FVirtualFileSystem::GetFileInfo("data:/mem.txt", ContainerInfo))

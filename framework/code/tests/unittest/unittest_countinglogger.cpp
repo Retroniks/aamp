@@ -9,10 +9,10 @@
 #include "unittest.h"
 
 // ----------------------------------------------------------------
-// Struct:		LSilentLogger
+// Struct:		FSilentLogger
 // Description:	Filters out every message so the test prints nothing and counts the warnings and errors that reach it
 // ----------------------------------------------------------------
-struct LSilentLogger : public FLogger
+struct FSilentLogger : public FLogger
 {
 	virtual bool OnPrint(const char*) override { return false; }
 	virtual bool OnInfo(const char*) override { return false; }
@@ -38,7 +38,7 @@ static void LogFromThread(FThread*, void*)
 // ----------------------------------------------------------------
 static int FUnitTest_FCountingLogger_Count()
 {
-	LSilentLogger Silent;
+	FSilentLogger Silent;
 	FCountingLogger Counter;
 	{
 		// The logger added last sees a message first, so the counter sees every message before the silent logger filters it

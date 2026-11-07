@@ -53,14 +53,14 @@ static constexpr FCommandLineSwitchDef TESTBED_SWITCH_COMPUTE_TEST = { 0, "compu
 // Cube mesh data
 // ----------------------------------------------------------------
 
-struct LCubeVertex
+struct FCubeVertex
 {
 	vec3 Position;
 	vec3 Normal;
 	vec2 TexCoord;
 };
 
-static constexpr LCubeVertex CUBE_VERTICES[24] =
+static constexpr FCubeVertex CUBE_VERTICES[24] =
 {
 	// Front face (+Z)
 	{ vec3(-0.5f, -0.5f,  0.5f), vec3( 0,  0,  1), vec2(0, 0) },
@@ -909,7 +909,7 @@ public:
 		FGpuBuffer* pIB = pRC->AllocBuffer(F_GPU_BUFFER_USAGE_INDEX, sizeof(CUBE_INDICES), CUBE_INDICES);
 
 		FGpuGeometry* pGeometry = pRC->AllocGeometry();
-		pGeometry->Create(F_GPU_PRIMITIVE_TRIANGLE_LIST, pVB, pIB, false, sizeof(LCubeVertex), 0, 36);
+		pGeometry->Create(F_GPU_PRIMITIVE_TRIANGLE_LIST, pVB, pIB, false, sizeof(FCubeVertex), 0, 36);
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_POSITION, 0, 3);
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_NORMAL, 12, 3);
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_TEXCOORD0, 24, 2);
@@ -1096,7 +1096,7 @@ public:
 		FGpuBuffer* pIB = pRC->AllocBuffer(F_GPU_BUFFER_USAGE_INDEX, sizeof(CUBE_INDICES), CUBE_INDICES);
 
 		FGpuGeometry* pGeometry = pRC->AllocGeometry();
-		pGeometry->Create(F_GPU_PRIMITIVE_TRIANGLE_LIST, pVB, pIB, false, sizeof(LCubeVertex), 0, 36);
+		pGeometry->Create(F_GPU_PRIMITIVE_TRIANGLE_LIST, pVB, pIB, false, sizeof(FCubeVertex), 0, 36);
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_POSITION, 0, 3);
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_NORMAL, 12, 3);
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_TEXCOORD0, 24, 2);
@@ -1310,7 +1310,7 @@ public:
 		FGpuBuffer* pIB = pRC->AllocBuffer(F_GPU_BUFFER_USAGE_INDEX, sizeof(CUBE_INDICES), CUBE_INDICES);
 
 		FGpuGeometry* pGeometry = pRC->AllocGeometry();
-		pGeometry->Create(F_GPU_PRIMITIVE_TRIANGLE_LIST, pVB, pIB, false, sizeof(LCubeVertex), 0, 36);
+		pGeometry->Create(F_GPU_PRIMITIVE_TRIANGLE_LIST, pVB, pIB, false, sizeof(FCubeVertex), 0, 36);
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_POSITION, 0, 3);
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_NORMAL, 12, 3);
 		pGeometry->DeclareVertexAttrib(F_GPU_VATTRIB_TEXCOORD0, 24, 2);
