@@ -480,6 +480,7 @@ void AMoudlePlayerConsoleApp::PrintUsage(bool bPrintHeading)
 	printf("  %-30sPoly Tracker\n",					".PTM");
 	printf("  %-30sDigitrakker\n",					".MDL");
 	printf("  %-30sUltra Tracker\n",				".ULT");
+	printf("  %-30sX-Tracker\n",					".DMF");
 	print("\n");
 
 	m_CommandLine.PrintHelp();

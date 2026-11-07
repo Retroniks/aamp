@@ -21,18 +21,17 @@ int AMoudlePlayerConsoleApp::RunRegressionTests()
 {
 	struct LTestChannel
 	{
-		LTestChannel() : m_bPlaying(false), m_bCanResume(false), m_Rate(-1), m_VolumeL(-1), m_VolumeR(-1), m_FilterCutoff(-1), m_FilterResonance(0), m_iInstrument(-1), m_iSample(-1), m_Tick(-1) { }
-
-		bool m_bPlaying;
-		bool m_bCanResume;
-		int m_Rate;
-		int m_VolumeL;
-		int m_VolumeR;
-		int m_FilterCutoff;
-		int m_FilterResonance;
-		int m_iInstrument;
-		int m_iSample;
-		int m_Tick;
+		bool m_bPlaying = false;
+		bool m_bCanResume = false;
+		bool m_bBackwards = false;
+		int m_Rate = -1;
+		int m_VolumeL = -1;
+		int m_VolumeR = -1;
+		int m_FilterCutoff = -1;
+		int m_FilterResonance = 0;
+		int m_iInstrument = -1;
+		int m_iSample = -1;
+		int m_Tick = -1;
 	};
 
 	FModuleInfo Info;
@@ -97,6 +96,7 @@ int AMoudlePlayerConsoleApp::RunRegressionTests()
 					case FModuleEvent::START:
 						rChannel.m_bPlaying = true;
 						rChannel.m_bCanResume = false;
+						rChannel.m_bBackwards = false;
 						rChannel.m_Tick = Event.m_Parameter0;
 						break;
 					case FModuleEvent::STOP:
@@ -124,6 +124,12 @@ int AMoudlePlayerConsoleApp::RunRegressionTests()
 						rChannel.m_FilterCutoff = Event.m_Parameter0;
 						rChannel.m_FilterResonance = Event.m_Parameter1;
 						break;
+					case FModuleEvent::DIRECTION:
+						rChannel.m_bBackwards = Event.m_Parameter0 != 0;
+						break;
+					case FModuleEvent::POSITION:
+						rChannel.m_Tick = Event.m_Parameter0;
+						break;
 					default:
 						F_BREAKPOINT;
 					}
@@ -150,6 +156,9 @@ int AMoudlePlayerConsoleApp::RunRegressionTests()
 						// Only log an active filter to keep logs of trackers without one unchanged
 						if (rChannel.m_FilterCutoff >= 0)
 							Log += FStringFormat(" F:%i Q:%i", rChannel.m_FilterCutoff, rChannel.m_FilterResonance);
+						// Only log a voice that plays backwards for the same reason
+						if (rChannel.m_bBackwards)
+							Log += " D:1";
 
 						++rChannel.m_Tick;
 					}

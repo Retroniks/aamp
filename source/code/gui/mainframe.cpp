@@ -288,6 +288,9 @@ void AMainFrame::UpdateApp(const FStepInfo& StepInfo)
 				case FModuleSong::TRACKER_UT:
 					pReplayerString = "UT";
 					break;
+				case FModuleSong::TRACKER_XT:
+					pReplayerString = "XT";
+					break;
 				default:
 					F_ASSERT(false);
 			}
