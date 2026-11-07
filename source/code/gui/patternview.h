@@ -10,6 +10,7 @@
 #include <framework/ui/layout/ui_filllayout.h>
 #include <framework/audio/mod/mod_audioplayer.h>
 #include <framework/graphics/gpu/gpu_attribute.h>
+#include "patterndata.h"
 
 class FStepInfo;
 class FAudioDriver;
@@ -24,42 +25,6 @@ enum class AVisualization
 	SPECTRUM,
 	SPECTRUM_WITH_PEAK,
 	STRIPE
-};
-
-// ----------------------------------------------------------------
-// Class:		APatternVis
-// Description:	N/A
-// ----------------------------------------------------------------
-class APatternVis
-{
-public:
-	struct ANote
-	{
-		char m_aText[4];
-		char m_aEffect[4];
-	};
-
-	// Forgets the cached pattern
-	void Clear();
-	// Rebuilds the note and effect text when the playing pattern changes
-	void Update(const FModuleSong*, const FModuleState&);
-
-	// Returns the number of rows in the cached pattern
-	F_INLINE int GetNumRows() const { return m_nRows; }
-	// Returns the number of channels in the cached pattern
-	F_INLINE int GetNumChannels() const { return m_nChannels; }
-	// Returns the note text of the cell
-	F_INLINE const char* GetNoteText(int iNote) const { return m_Notes[iNote].m_aText; }
-	// Returns the effect text of the cell or 00 when it has no effect
-	F_INLINE const char* GetEffectText(int iNote) const { return HasEffect(iNote) ? m_Notes[iNote].m_aEffect : "00"; }
-	// Returns true if the cell has an effect
-	F_INLINE bool HasEffect(int iNote) const { return m_Notes[iNote].m_aEffect[0] != 0; }
-
-private:
-	FArray<ANote> m_Notes;
-	int m_iPattern = -1;
-	int m_nChannels = 0;
-	int m_nRows = 0;
 };
 
 // ----------------------------------------------------------------
@@ -88,29 +53,39 @@ class APatternView : public FFillLayout
 		const FColor32& Note;
 		const FColor32& NoteLight;
 		const FColor32& NoteCurrent;
-		const FColor32& Vis0;
-		const FColor32& Vis1;
 		const FColor32& ChannelOn;
 		const FColor32& ChannelOff;
 		const FColor32& ChannelMuted;
-		const FColor32& Bg0;
-		const FColor32& Bg1;
+		const FColor32& Border;
+		const FColor32& Fill;
+		const FColor32& Vis0;
+		const FColor32& Vis1;
+
+		const FColor128Linear Vis0Linear;
+		const FColor128Linear Vis1Linear;
 	};
 
-	struct LLayout
+	struct LColorsLinear
 	{
-		int m_GutterWidth;
-		int m_NoteWidth;
-		int m_ColumnWidth;
-		bool m_bShowEffect;
+		const FColor32Linear Vis0;
+		const FColor32Linear Vis1;
 	};
 
 	struct LMetrics
 	{
-		LLayout m_Layout;
-		int m_CharWidth;
-		int m_FontSize;
+		APatternLayout m_Layout;
+		APatternRows m_Rows;
 		float32 m_DisplayScale;
+	};
+
+	struct LBorderConstants
+	{
+		ivec4 m_Grid;
+		ivec4 m_Rows;
+		ivec4 m_Groups;
+		ivec4 m_FieldEnds;
+		vec4 m_BorderShade;
+		vec4 m_FillShade;
 	};
 
 public:
@@ -129,7 +104,7 @@ public:
 	// Sets the analyzer that feeds the spectrum modes
 	void SetSpectrumAnalyzer(FMixerDSP_SpectrumAnalyzer* pAnalyzer) { m_pSpectrumAnalyzer = pAnalyzer; }
 
-	// Paints the visualization and the pattern text of the current row
+	// Paints borders, visualizations and the visible pattern fields
 	virtual void Paint(const FStyleSheet*, FCanvas*, const FCanvasRect&, int PaintFlags) const override;
 	// Starts soloing the channel under the mouse
 	virtual bool OnMouseClick(const FInputState&, int Button) override;
@@ -148,20 +123,26 @@ private:
 	void UpdateLevels(float32 DeltaTime);
 	// Holds and lets fall the peaks of the spectrum bars over the frame time
 	void UpdateSpectrumPeaks(float32 DeltaTime);
+	// Starts the highlight on its way to the playing row when the row changes and advances it by the frame time
+	void UpdateHighlight(const FDuration& DeltaTime);
+	// Returns the fractional row of the highlight as it slides toward the playing row
+	float32 GetHighlightPosition() const;
 	// Unmutes all channels and ends soloing
 	void StopSoloing();
-	// Returns the width of the note column from the style sheet
-	int GetColumnWidth() const;
 	// Returns the column layout for the arranged width, shared by painting and mouse hit testing
-	LLayout CalcLayout(int Width) const;
-	// Paints the channel backgrounds
-	void PaintBackground(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const LMetrics& Metrics, const LColors& Colors) const;
+	APatternLayout CalcLayout(int Width) const;
+	// Paints a bordered and filled cell quad per visible channel and gutter in one batch
+	void PaintBorders(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const LMetrics& Metrics, const LColors& Colors) const;
 	// Paints the level and stripe visualizations
 	void PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const LMetrics& Metrics, const LColors& Colors) const;
 	// Paints the spectrum visualizations across all channels
 	void PaintSpectrum(FCanvas* pCanvas, const FCanvasRect& Rect, const LMetrics& Metrics, const LColors& Colors) const;
-	// Paints the row numbers and the note and effect text of the visible rows and the channel numbers
+	// Paints the highlight brush over the playing row
+	void PaintHighlight(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, const FModuleState& State, int nChannels, const LMetrics& Metrics) const;
+	// Paints the cached fields and row numbers of the visible rows
 	void PaintText(FCanvas* pCanvas, const FCanvasRect& Rect, const FModuleState& State, int nChannels, const FFont* pFont, const LMetrics& Metrics, const LColors& Colors) const;
+	// Paints live channel activity and mute indicators above the scrolling rows
+	void PaintHeaders(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const FFont* pFont, const LMetrics& Metrics, const LColors& Colors) const;
 
 	// Returns the rectangle of the row number gutter to the left of the channels
 	static FCanvasRect GetGutterRect(const FCanvasRect& Rect, const LMetrics& Metrics);
@@ -174,6 +155,8 @@ private:
 	FModuleVisFrame m_FrameVis;
 	FGpuGraphicsAttrib m_Attrib;
 	FGpuGraphicsAttrib m_SpectrumAttrib;
+	FGpuGraphicsAttrib m_BorderAttrib;
+	mutable LBorderConstants m_BorderConstants;
 	FAudioDriver* m_pAudioDriver = nullptr;
 	FMixerDSP_SpectrumAnalyzer* m_pSpectrumAnalyzer = nullptr;
 	FModuleAudioPlayer* m_pPlayer = nullptr;
@@ -181,6 +164,11 @@ private:
 
 	APatternVis m_PatternVis;
 	AVisualization m_Visualization = AVisualization::OFF;
+
+	FDuration m_HighlightElapsed;
+	float32 m_HighlightFrom = 0.0f;
+	int m_iHighlightPattern = -1;
+	int m_iHighlightRow = -1;
 
 	bool m_bPlaying = false;
 	bool m_bSoloing = false;

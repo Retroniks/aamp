@@ -12,14 +12,15 @@
 
 	"Note":						vec4 "128, 128, 128, 255",
 	"NoteLight":				vec4 "224, 224, 224, 255",
-	"NoteCurrent":				vec4 "225, 170, 93, 255",
-	"Visualization0":			vec4 "240, 128, 96, 255",
-	"Visualization1":			vec4 "64, 64, 64, 255",
+	"NoteCurrent":				vec4 "220, 155, 64, 255",
 	"ChannelOn":				vec4 "255, 255, 255, 255",
 	"ChannelOff":				vec4 "128, 128, 128, 255",
 	"ChannelMuted":				vec4 "128, 32, 16, 255",
-	"ChannelBackground0":		vec4 "32, 32, 32, 255",
-	"ChannelBackground1":		vec4 "32, 32, 32, 128",
+	"PatternBorder":			vec4 "48, 48, 48, 255",
+	"PatternFill":				vec4 "32, 32, 32, 255",
+
+	"Visualization0":			vec4 "240, 128, 96, 192",
+	"Visualization1":			vec4 "240, 128, 96, 32",
 
 	"ClipWarning":				vec4 "255, 64, 8, 255"
 },
@@ -198,10 +199,6 @@
 	{
 		"Margin": "4, 4, 1, 4",
 		"Font": "FixedSys"
-	},
-	"APatternView.Column":
-	{
-		"FixedWidth": int "27"
 	},
 	"AChannelWidget":
 	{

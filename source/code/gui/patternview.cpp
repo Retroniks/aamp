@@ -18,31 +18,14 @@
 
 F_CLASS_REGISTER(APatternView);
 
-static const char* g_aRowStrings[257] = {
-	"00", "01", "02", "03", "04", "05", "06", "07", "08", "09", "0A", "0B", "0C", "0D", "0E", "0F",
-	"10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "1A", "1B", "1C", "1D", "1E", "1F",
-	"20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "2A", "2B", "2C", "2D", "2E", "2F",
-	"30", "31", "32", "33", "34", "35", "36", "37", "38", "39", "3A", "3B", "3C", "3D", "3E", "3F",
-	"40", "41", "42", "43", "44", "45", "46", "47", "48", "49", "4A", "4B", "4C", "4D", "4E", "4F",
-	"50", "51", "52", "53", "54", "55", "56", "57", "58", "59", "5A", "5B", "5C", "5D", "5E", "5F",
-	"60", "61", "62", "63", "64", "65", "66", "67", "68", "69", "6A", "6B", "6C", "6D", "6E", "6F",
-	"70", "71", "72", "73", "74", "75", "76", "77", "78", "79", "7A", "7B", "7C", "7D", "7E", "7F",
-	"80", "81", "82", "83", "84", "85", "86", "87", "88", "89", "8A", "8B", "8C", "8D", "8E", "8F",
-	"90", "91", "92", "93", "94", "95", "96", "97", "98", "99", "9A", "9B", "9C", "9D", "9E", "9F",
-	"A0", "A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "AA", "AB", "AC", "AD", "AE", "AF",
-	"B0", "B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8", "B9", "BA", "BB", "BC", "BD", "BE", "BF",
-	"C0", "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9", "CA", "CB", "CC", "CD", "CE", "CF",
-	"D0", "D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "DA", "DB", "DC", "DD", "DE", "DF",
-	"E0", "E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "EA", "EB", "EC", "ED", "EE", "EF",
-	"F0", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "FA", "FB", "FC", "FD", "FE", "FF",
-	"100"
-};
+// Time the highlight takes to slide to the next row
+static constexpr FDuration HIGHLIGHT_SLIDE_TIME = FDuration::FromMillisecondsI64(32);
 
 // ----------------------------------------------------------------
 // Function:	ScaleToDisplay
 // Description:	Scales a value expressed in unscaled pixels to the display scale
 // ----------------------------------------------------------------
-F_INLINE int ScaleToDisplay(int Value, float32 DisplayScale)
+F_INLINE static int ScaleToDisplay(int Value, float32 DisplayScale)
 {
 	return FMax(1, FMath::RoundToInt32(float32(Value) * DisplayScale));
 }
@@ -51,7 +34,7 @@ F_INLINE int ScaleToDisplay(int Value, float32 DisplayScale)
 // Function:	UnscaleFromDisplay
 // Description:	Converts a scaled pixel size back to unscaled units, for texture coordinates
 // ----------------------------------------------------------------
-F_INLINE int UnscaleFromDisplay(int Value, float32 DisplayScale)
+F_INLINE static int UnscaleFromDisplay(int Value, float32 DisplayScale)
 {
 	return FMax(1, FMath::RoundToInt32(float32(Value) / DisplayScale));
 }
@@ -60,94 +43,10 @@ F_INLINE int UnscaleFromDisplay(int Value, float32 DisplayScale)
 // Function:	PeakFalloff
 // Description:	N/A
 // ----------------------------------------------------------------
-F_INLINE float32 PeakFalloff(const FTime& Time, const FTime& PeakTime)
+F_INLINE static float32 PeakFalloff(const FTime& Time, const FTime& PeakTime)
 {
 	const float64 f = FMax(0.0, (Time - PeakTime).ToSecondsF64() - 0.5);
 	return float32(60.0 * f*f*f*f);
-}
-
-// ----------------------------------------------------------------
-// Function:	HasLetterEffects
-// Description:	ST3, IT and 669 number their effects from A at 1 and the others use 0-9 followed by A-Z like FT2
-// ----------------------------------------------------------------
-F_INLINE static bool HasLetterEffects(const FModuleSong* pSong)
-{
-	return pSong->IsTracker(FModuleSong::TRACKER_ST3) || pSong->IsTracker(FModuleSong::TRACKER_IT) || pSong->IsTracker(FModuleSong::TRACKER_669);
-}
-
-// ----------------------------------------------------------------
-// Function:	GetEffectChar
-// Description:	Returns the effect character the tracker of the song shows
-// ----------------------------------------------------------------
-F_INLINE static char GetEffectChar(int Effect, bool bLetters)
-{
-	const int Value = bLetters ? Effect + 9 : Effect;
-
-	if (Value < 10)
-		return char('0' + Value);
-	if (Value < 36)
-		return char('A' + Value - 10);
-
-	return '?';
-}
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-// ----------------------------------------------------------------
-// Function:	Clear
-// Description:	N/A
-// ----------------------------------------------------------------
-void APatternVis::Clear()
-{
-	m_Notes.Clear();
-	m_iPattern = -1;
-	m_nChannels = 0;
-	m_nRows = 0;
-}
-
-// ----------------------------------------------------------------
-// Function:	Update
-// Description:	N/A
-// ----------------------------------------------------------------
-void APatternVis::Update(const FModuleSong* pSong, const FModuleState& State)
-{
-	static const char* aNotes[12] = { "C-%X", "C#%X", "D-%X", "D#%X", "E-%X", "F-%X", "F#%X", "G-%X", "G#%X", "A-%X", "A#%X", "B-%X" };
-
-	const int iPlayingPattern = State.GetPattern();
-	if (iPlayingPattern == m_iPattern)
-		return;
-
-	const FModulePattern& Pattern = pSong->GetPattern(iPlayingPattern);
-
-	m_iPattern = iPlayingPattern;
-	m_nChannels = pSong->GetNumChannels();
-	m_nRows = Pattern.GetNumRows();
-	m_Notes.SetNum(m_nRows * m_nChannels);
-	m_Notes.SetMemoryZero();
-
-	// IT songs show note off, cut and fade like Impulse Tracker
-	const bool bIT = pSong->IsTracker(FModuleSong::TRACKER_IT);
-
-	// An effect 0 with a param is an arpeggio in PT and FT2 but means no effect in ST3 and IT
-	const bool bLetters = HasLetterEffects(pSong);
-
-	for (const FModuleNote& Note : Pattern.GetNotes())
-	{
-		if (bLetters ? Note.m_Effect != 0 : (Note.m_Effect != 0 || Note.m_EffectParam != 0))
-			FStringTools::Copy(m_Notes[Note.m_Index].m_aEffect, FStringFormat("%c%.2X", GetEffectChar(Note.m_Effect, bLetters), Note.m_EffectParam).GetPtr(), 4);
-
-		if (Note.m_NoteNumber >= 0)
-		{
-			if (Note.m_NoteNumber == F_MOD_NOTE_KEY_OFF)
-				FStringTools::Copy(m_Notes[Note.m_Index].m_aText, bIT ? "===" : "^^^", 4);
-			else if (bIT && Note.m_NoteNumber == F_MOD_NOTE_CUT)
-				FStringTools::Copy(m_Notes[Note.m_Index].m_aText, "^^^", 4);
-			else if (bIT && Note.m_NoteNumber == F_MOD_NOTE_FADE)
-				FStringTools::Copy(m_Notes[Note.m_Index].m_aText, "~~~", 4);
-			else
-				FStringTools::Copy(m_Notes[Note.m_Index].m_aText, FStringFormat(aNotes[Note.m_NoteNumber % 12], Note.m_NoteNumber / 12).GetPtr(), 4);
-		}
-	}
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -160,8 +59,13 @@ APatternView::APatternView()
 {
 	m_Attrib.SetShader("vu");
 	m_Attrib.SetBlendMode(F_GPU_BLENDMODE_ALPHABLEND);
+
 	m_SpectrumAttrib.SetShader("vu", 1);
 	m_SpectrumAttrib.SetBlendMode(F_GPU_BLENDMODE_ALPHABLEND);
+
+	m_BorderAttrib.SetShader("pattern");
+	m_BorderAttrib.SetBlendMode(F_GPU_BLENDMODE_ALPHABLEND);
+	m_BorderAttrib.SetShaderConstants(1, &m_BorderConstants, sizeof(m_BorderConstants));
 }
 
 // ----------------------------------------------------------------
@@ -218,6 +122,7 @@ void APatternView::UpdatePlayerState(const FStepInfo& StepInfo)
 		if (m_bPlaying)
 		{
 			m_PatternVis.Update(m_pPlayer->GetSong(), m_FrameVis.m_State);
+			UpdateHighlight(StepInfo.GetDeltaTime());
 
 			if (m_Visualization == AVisualization::LEVELS || m_Visualization == AVisualization::LEVELS_WITH_PEAK || m_Visualization == AVisualization::STRIPE)
 				UpdateLevels(DeltaTime);
@@ -261,10 +166,10 @@ void APatternView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
 	const int nChannels = m_ChannelVisInfo.GetNum();
 
+	const APatternLayout Layout = CalcLayout(Rect.GetWidth());
 	const LMetrics Metrics = {
-		CalcLayout(Rect.GetWidth()),
-		FMax(1, pCanvas->GetTextProcessor().Measure("0", pFont, 0).x),
-		pFont->GetSize(),
+		Layout,
+		APatternRows::Calculate(Rect.GetHeight(), Layout, State, m_PatternVis.GetNumRows()),
 		GetUserInterface()->GetDisplayScale(),
 	};
 
@@ -272,19 +177,28 @@ void APatternView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 		pStyleSheet->GetColor("NOTE"),
 		pStyleSheet->GetColor("NOTELIGHT"),
 		pStyleSheet->GetColor("NOTECURRENT"),
-		pStyleSheet->GetColor("VISUALIZATION0"),
-		pStyleSheet->GetColor("VISUALIZATION1"),
 		pStyleSheet->GetColor("CHANNELON"),
 		pStyleSheet->GetColor("CHANNELOFF"),
 		pStyleSheet->GetColor("CHANNELMUTED"),
-		pStyleSheet->GetColor("CHANNELBACKGROUND0"),
-		pStyleSheet->GetColor("CHANNELBACKGROUND1"),
+		pStyleSheet->GetColor("PATTERNBORDER"),
+		pStyleSheet->GetColor("PATTERNFILL"),
+		pStyleSheet->GetColor("VISUALIZATION0"),
+		pStyleSheet->GetColor("VISUALIZATION1"),
+
+		FColorTransfer::ToLinear(pStyleSheet->GetColor("VISUALIZATION0")),
+		FColorTransfer::ToLinear(pStyleSheet->GetColor("VISUALIZATION1")),
 	};
 
-	PaintBackground(pCanvas, Rect, nChannels, Metrics, Colors);
+	PaintBorders(pCanvas, Rect, nChannels, Metrics, Colors);
+
+	pCanvas->NewLayer();
+	PaintHighlight(pStyleSheet, pCanvas, Rect, State, nChannels, Metrics);
+	PaintText(pCanvas, Rect, State, nChannels, pFont, Metrics, Colors);
+	PaintHeaders(pCanvas, Rect, nChannels, pFont, Metrics, Colors);
+
+	pCanvas->NewLayer();
 	PaintVisualization(pCanvas, Rect, nChannels, Metrics, Colors);
 	PaintSpectrum(pCanvas, Rect, Metrics, Colors);
-	PaintText(pCanvas, Rect, State, nChannels, pFont, Metrics, Colors);
 
 	Repaint();
 }
@@ -318,9 +232,8 @@ bool APatternView::OnMouseMove(const FInputState& InputState)
 {
 	if (m_pPlayer != nullptr && InputState.IsDown(F_INPUT_MOUSE_1))
 	{
-		const LLayout Layout = CalcLayout(GetArranged().GetRect().GetWidth());
-		const int x = GetArranged().GetLocalPosition(InputState.GetMousePosition()).x - Layout.m_GutterWidth;
-		const int iSoloChannel = x >= 0 ? x / Layout.m_ColumnWidth : -1;
+		const APatternLayout Layout = CalcLayout(GetArranged().GetRect().GetWidth());
+		const int iSoloChannel = Layout.GetChannelAt(GetArranged().GetLocalPosition(InputState.GetMousePosition()).x);
 
 		if (iSoloChannel >= 0 && iSoloChannel < m_ChannelVisInfo.GetNum())
 		{
@@ -433,6 +346,38 @@ void APatternView::UpdateSpectrumPeaks(float32 DeltaTime)
 }
 
 // ----------------------------------------------------------------
+// Function:	UpdateHighlight
+// Description:	N/A
+// ----------------------------------------------------------------
+void APatternView::UpdateHighlight(const FDuration& DeltaTime)
+{
+	const FModuleState& State = m_FrameVis.m_State;
+	if (State.GetLastRow() != m_iHighlightRow || State.GetPattern() != m_iHighlightPattern)
+	{
+		// A step to the next row slides on from where the highlight is and a jump or a new pattern moves it at once
+		const bool bSlide = State.GetPattern() == m_iHighlightPattern && State.GetLastRow() == m_iHighlightRow + 1;
+		m_HighlightFrom = bSlide ? GetHighlightPosition() : float32(State.GetLastRow());
+		m_HighlightElapsed = FDuration();
+		m_iHighlightPattern = State.GetPattern();
+		m_iHighlightRow = State.GetLastRow();
+	}
+
+	// The row changed somewhere within the frame, so the slide has already begun
+	m_HighlightElapsed += DeltaTime;
+}
+
+// ----------------------------------------------------------------
+// Function:	GetHighlightPosition
+// Description:	Eases out with the square of the remaining time
+// ----------------------------------------------------------------
+float32 APatternView::GetHighlightPosition() const
+{
+	const float32 Remaining = 1.0f - FClamp01(float32(m_HighlightElapsed.ToSecondsF64() / HIGHLIGHT_SLIDE_TIME.ToSecondsF64()));
+
+	return float32(m_iHighlightRow) - (float32(m_iHighlightRow) - m_HighlightFrom) * Remaining * Remaining;
+}
+
+// ----------------------------------------------------------------
 // Function:	StopSoloing
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -448,45 +393,51 @@ void APatternView::StopSoloing()
 }
 
 // ----------------------------------------------------------------
-// Function:	GetColumnWidth
-// Description:	Carried by a style so the display scale is applied when the sheet loads
-// ----------------------------------------------------------------
-int APatternView::GetColumnWidth() const
-{
-	const FStyleSheet* pStyleSheet = GetUserInterface()->GetStyleSheet();
-
-	return FMax(1, pStyleSheet->FindStyle("APatternView.Column").m_FixedWidth);
-}
-
-// ----------------------------------------------------------------
 // Function:	CalcLayout
-// Description:	The effect is as wide as the note and shown when every channel fits with it, otherwise the columns only hold the note
-// ----------------------------------------------------------------
-APatternView::LLayout APatternView::CalcLayout(int Width) const
-{
-	const int NoteWidth = GetColumnWidth();
-	const int EffectWidth = NoteWidth;
-	const bool bShowEffect = NoteWidth + m_ChannelVisInfo.GetNum() * (NoteWidth + EffectWidth) <= Width;
-
-	return { NoteWidth, NoteWidth, bShowEffect ? NoteWidth + EffectWidth : NoteWidth, bShowEffect };
-}
-
-// ----------------------------------------------------------------
-// Function:	PaintBackground
 // Description:	N/A
 // ----------------------------------------------------------------
-void APatternView::PaintBackground(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const LMetrics& Metrics, const LColors& Colors) const
+APatternLayout APatternView::CalcLayout(int Width) const
 {
-	for (int iChannel = 0; iChannel < nChannels; iChannel++)
-	{
-		const FCanvasRect ChannelRect = GetChannelRect(Rect, Metrics, iChannel);
-		if (!ChannelRect.Overlaps(Rect))
-			break;
+	const FStyleSheet* pStyleSheet = GetUserInterface()->GetStyleSheet();
+	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
+	const int CharWidth = FMax(1, GetUserInterface()->GetTextProcessor()->Measure("0", pFont, 0).x);
+	F_ASSERT(m_pInfo != nullptr);
 
-		if (m_Visualization == AVisualization::STRIPE)
-			pCanvas->PaintRect(ChannelRect, Colors.Bg0);
-		else
-			pCanvas->PaintRect(ChannelRect, (iChannel & 1) ? Colors.Bg1 : Colors.Bg0);
+	return APatternLayout::Calculate(Width, CharWidth, pFont->GetSize(), GetUserInterface()->GetDisplayScale(), m_ChannelVisInfo.GetNum(), m_PatternVis.GetInstrumentChars(), m_PatternVis.GetRowChars(), m_pInfo->m_bVolumeColumn);
+}
+
+// ----------------------------------------------------------------
+// Function:	PaintBorders
+// Description:	Each channel and the gutter have their own quad with shared shader constants
+// ----------------------------------------------------------------
+void APatternView::PaintBorders(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const LMetrics& Metrics, const LColors& Colors) const
+{
+	if (Metrics.m_Rows.m_iFirst == Metrics.m_Rows.m_iEnd)
+		return;
+
+	const APatternLayout& Layout = Metrics.m_Layout;
+	m_BorderConstants.m_Grid = ivec4(Layout.m_GutterWidth, Layout.m_HeaderHeight, Layout.m_SeparatorInset, Layout.m_BorderWidth);
+	m_BorderConstants.m_Rows = ivec4(Metrics.m_Rows.m_PatternY, Layout.m_RowStep, Layout.m_RowHeight, m_PatternVis.GetNumRows());
+	m_BorderConstants.m_Groups = ivec4(APatternLayout::ROWS_PER_GROUP, Layout.m_GroupPitch, 0, 0);
+	for (int i = 0; i < int(APatternField::COUNT); i++)
+	{
+		m_BorderConstants.m_FieldEnds[i] = Layout.m_aFields[FMin(i, Layout.m_nFields - 1)].m_Right;
+	}
+	m_BorderConstants.m_BorderShade = FColorTransfer::ToLinear(Colors.Border).ToVec4();
+	m_BorderConstants.m_FillShade = FColorTransfer::ToLinear(Colors.Fill).ToVec4();
+
+	for (int iChannel = -1; iChannel < nChannels; iChannel++)
+	{
+		FCanvasRect ChannelRect = iChannel < 0 ? GetGutterRect(Rect, Metrics) : GetChannelRect(Rect, Metrics, iChannel);
+		if (ChannelRect.GetLeft() >= Rect.GetRight())
+			break;
+		ChannelRect.SetRight(FMin(ChannelRect.GetRight(), Rect.GetRight()));
+		ChannelRect.TranslateTop(Layout.m_HeaderHeight);
+
+		// Each channel uses the same local coordinates, with the gutter preceding the channel fields
+		const int TextureLeft = iChannel < 0 ? 0 : m_BorderConstants.m_Grid.x;
+		const FCanvasRect TextureRect(TextureLeft, Layout.m_HeaderHeight, TextureLeft + ChannelRect.GetWidth(), Rect.GetHeight());
+		pCanvas->PaintCustom(ChannelRect, TextureRect, &m_BorderAttrib, F_COLOR_WHITE);
 	}
 }
 
@@ -500,11 +451,8 @@ void APatternView::PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect,
 		return;
 
 	const int Inset = ScaleToDisplay(1, Metrics.m_DisplayScale);
-	// Texture coordinates stay unscaled so the shader dot pattern keeps its apparent size
-	// The width is whole 3 pixel pattern periods so a bar starts filled and ends empty and two bars never touch with filled pixels
 	const int BarPatternWidth = FMax(3, UnscaleFromDisplay((Metrics.m_Layout.m_ColumnWidth - 3 * Inset) / 2, Metrics.m_DisplayScale) / 3 * 3);
 	const int BarWidth = ScaleToDisplay(BarPatternWidth, Metrics.m_DisplayScale);
-	// The bar pair is centered with one inset between the bars and the rest of the width goes to the outer edges
 	const int LeftBarX = (Metrics.m_Layout.m_ColumnWidth - 2 * BarWidth - Inset) / 2;
 	const int RightBarX = LeftBarX + BarWidth + Inset;
 
@@ -519,9 +467,8 @@ void APatternView::PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect,
 		const int aEnvelope[2] = { FMath::RoundToInt32(rVisInfo.m_aSmoothEnvelope[0]), FMath::RoundToInt32(rVisInfo.m_aSmoothEnvelope[1]) };
 
 		F_ASSERT(ChannelInfo.m_NoteAge >= 0);
-		const FColor32 ColorVisualization = FColorTransfer::ToSRGB8(FMath::Lerp(
-			FColorTransfer::ToLinear(Colors.Vis0), FColorTransfer::ToLinear(Colors.Vis1),
-			ChannelInfo.m_NoteAge / (ChannelInfo.m_NoteAge + 16.0f)));
+		const float32 ColorBlend = ChannelInfo.m_NoteAge / (ChannelInfo.m_NoteAge + 16.0f);
+		const FColor32 ColorVisualization = FColorTransfer::ToSRGB8(FMath::Lerp(Colors.Vis0Linear, Colors.Vis1Linear, ColorBlend));
 
 		if (m_Visualization == AVisualization::LEVELS || m_Visualization == AVisualization::LEVELS_WITH_PEAK)
 		{
@@ -591,13 +538,12 @@ void APatternView::PaintSpectrum(FCanvas* pCanvas, const FCanvasRect& Rect, cons
 		return;
 
 	FCanvasRect SpectrumRect = Rect;
-	SpectrumRect.TranslateLeft(Metrics.m_Layout.m_GutterWidth);
+	SpectrumRect.TranslateLeft(Metrics.m_Layout.GetChannelX(0));
 
 	const int nBars = m_pSpectrumAnalyzer->GetNumBars();
 	const int TotalWidth = SpectrumRect.GetWidth();
 	const int AreaHeight = SpectrumRect.GetHeight();
 	const int Inset = ScaleToDisplay(1, Metrics.m_DisplayScale);
-	// The peaks follow the analyzer on the player update, so they may be missing for a frame after a mode change
 	const bool bDrawPeak = bPeak && m_SpectrumPeaks.GetNum() == nBars;
 
 	for (int iBar = 0; iBar < nBars; iBar++)
@@ -616,9 +562,8 @@ void APatternView::PaintSpectrum(FCanvas* pCanvas, const FCanvasRect& Rect, cons
 			const FCanvasRect TextureRect(0, PatternHeight, PatternWidth, 0);
 			const FCanvasRect ScreenRect(BarLeft, SpectrumRect.GetBottom() - BarHeight, BarRight, SpectrumRect.GetBottom());
 
-			const FColor32 BarColor = FColorTransfer::ToSRGB8(FMath::Lerp(
-				FColorTransfer::ToLinear(Colors.Vis1), FColorTransfer::ToLinear(Colors.Vis0),
-				FClamp01(Magnitude * 8.0f)));
+			const float32 ColorBlend = FClamp01(Magnitude * 8.0f);
+			const FColor32 BarColor = FColorTransfer::ToSRGB8(FMath::Lerp(Colors.Vis1Linear, Colors.Vis0Linear, ColorBlend));
 
 			pCanvas->PaintCustom(ScreenRect, TextureRect, &m_SpectrumAttrib, BarColor);
 		}
@@ -636,100 +581,110 @@ void APatternView::PaintSpectrum(FCanvas* pCanvas, const FCanvasRect& Rect, cons
 }
 
 // ----------------------------------------------------------------
+// Function:	PaintHighlight
+// Description:	N/A
+// ----------------------------------------------------------------
+void APatternView::PaintHighlight(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, const FModuleState& State, int nChannels, const LMetrics& Metrics) const
+{
+	const APatternLayout& Layout = Metrics.m_Layout;
+	const APatternRows& Rows = Metrics.m_Rows;
+	if (Rows.m_iFirst == Rows.m_iEnd || State.GetLastRow() != m_iHighlightRow)
+		return;
+
+	FCanvasRect BodyRect = Rect;
+	BodyRect.TranslateTop(Layout.m_HeaderHeight);
+	pCanvas->PushViewport(BodyRect);
+
+	const float32 Position = GetHighlightPosition();
+	const int iRow = int(Position);
+	const int RowY = Layout.GetRowY(iRow) + FMath::RoundToInt32(float32(Layout.GetRowY(iRow + 1) - Layout.GetRowY(iRow)) * (Position - float32(iRow)));
+
+	// The highlight spans the gutter and every channel that is in view
+	const int y = Rect.GetTop() + Rows.m_PatternY + RowY;
+	const int Right = FMin(Rect.GetLeft() + Layout.GetChannelX(nChannels - 1) + Layout.m_ColumnWidth, Rect.GetRight());
+	pStyleSheet->PaintBrush(pCanvas, "HIGHLIGHT", FCanvasRect(Rect.GetLeft(), y, Right, y + Layout.m_RowHeight));
+
+	pCanvas->PopViewport();
+}
+
+// ----------------------------------------------------------------
 // Function:	PaintText
 // Description:	N/A
 // ----------------------------------------------------------------
 void APatternView::PaintText(FCanvas* pCanvas, const FCanvasRect& Rect, const FModuleState& State, int nChannels, const FFont* pFont, const LMetrics& Metrics, const LColors& Colors) const
 {
-	const int FontSize = Metrics.m_FontSize;
-	const int Inset = ScaleToDisplay(1, Metrics.m_DisplayScale);
+	const APatternLayout& Layout = Metrics.m_Layout;
+	const APatternRows& Rows = Metrics.m_Rows;
+	if (Rows.m_iFirst == Rows.m_iEnd)
+		return;
+
+	FCanvasRect BodyRect = Rect;
+	BodyRect.TranslateTop(Layout.m_HeaderHeight);
+	pCanvas->PushViewport(BodyRect);
 
 	for (int iChannel = -1; iChannel < nChannels; iChannel++)
 	{
-		// The gutter holding the row numbers comes before the first channel
 		const FCanvasRect ChannelRect = iChannel < 0 ? GetGutterRect(Rect, Metrics) : GetChannelRect(Rect, Metrics, iChannel);
 		if (!ChannelRect.Overlaps(Rect))
 			break;
 
-		FCanvasRect TextRect = ChannelRect;
-		TextRect.TranslateTop(FontSize * 2 - Inset);
-
-		const int nVisibleRows = TextRect.GetHeight() / FontSize;
-		const int PlayingRow = State.GetLastRow();
-		const int StartRow = PlayingRow - nVisibleRows / 2;
-		const int EndRow = PlayingRow + nVisibleRows / 2;
-		const int nRows = m_PatternVis.GetNumRows();
-
-		FColor32 TextColor;
-		TextRect.Translate(0, -FontSize * State.GetLastTick() / FMax(State.GetSpeed(), 1));
-
-		for (int i = StartRow; i < EndRow; i++)
+		const bool bMuted = iChannel >= 0 && m_FrameVis.m_aChannels[iChannel].m_bMuted;
+		for (int iRow = Rows.m_iFirst; iRow < Rows.m_iEnd; iRow++)
 		{
-			if (i >= 0 && i < nRows)
+			const int y = Rect.GetTop() + Rows.m_PatternY + Layout.GetRowY(iRow);
+			FColor32 Color = (iRow & 7) ? Colors.Note : Colors.NoteLight;
+			if (iRow == State.GetLastRow())
+				Color = Colors.NoteCurrent;
+			else if (iRow > State.GetLastRow())
+				Color.SetAlphaI8(128);
+			if (bMuted)
+				Color = Colors.ChannelMuted;
+
+			if (iChannel < 0)
 			{
-				if (i != PlayingRow)
-				{
-					TextColor = (i & 7) ? Colors.Note : Colors.NoteLight;
-					if (i > PlayingRow)
-						TextColor.SetAlphaI8(128);
-				}
-				else
-				{
-					TextColor = Colors.NoteCurrent;
-				}
-
-				if (iChannel != -1)
-				{
-					const auto& ChannelInfo = m_FrameVis.m_aChannels[iChannel];
-					const int iNote = i * nChannels + iChannel;
-					const FColor32& CellColor = ChannelInfo.m_bMuted ? Colors.ChannelMuted : TextColor;
-
-					// The note stays centered in its own width and the effect gets the remainder
-					FCanvasRect NoteRect = TextRect;
-					NoteRect.TranslateRight(Metrics.m_Layout.m_NoteWidth - Metrics.m_Layout.m_ColumnWidth);
-					pCanvas->PaintText(NoteRect, m_PatternVis.GetNoteText(iNote), pFont, CellColor, F_TEXTSTYLE_ALIGN_H_CENTER);
-
-					if (Metrics.m_Layout.m_bShowEffect)
-					{
-						// The effect is dimmer than the note and an empty effect is dimmer still
-						const bool bHasEffect = m_PatternVis.HasEffect(iNote);
-						FColor32 EffectColor = CellColor;
-						EffectColor.SetAlphaI8(uint8(EffectColor.GetAlphaI8() >> (bHasEffect ? 1 : 3)));
-
-						// The empty effect is drawn without its blank letter at the same place as the blank would put it
-						FCanvasRect EffectRect = TextRect;
-						EffectRect.TranslateLeft(Metrics.m_Layout.m_NoteWidth + (bHasEffect ? 0 : Metrics.m_CharWidth));
-						pCanvas->PaintText(EffectRect, m_PatternVis.GetEffectText(iNote), pFont, EffectColor, F_TEXTSTYLE_ALIGN_H_CENTER);
-					}
-				}
-				else if (i <= 256)
-				{
-					pCanvas->PaintText(TextRect, g_aRowStrings[i], pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);
-				}
-				else
-				{
-					pCanvas->PaintText(TextRect, FStringFormat("%.2X", i), pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);
-				}
+				const FCanvasRect TextRect(ChannelRect.GetLeft(), y, ChannelRect.GetRight(), y + Layout.m_RowHeight);
+				pCanvas->PaintText(TextRect, m_PatternVis.GetRowText(iRow), pFont, Color, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER | F_TEXTSTYLE_CACHE);
+				continue;
 			}
 
-			TextRect.Translate(0, FontSize);
-		}
-
-		if (iChannel != -1)
-		{
-			const auto& ChannelInfo = m_FrameVis.m_aChannels[iChannel];
-
-			if (!ChannelInfo.m_bMuted)
+			const int iCell = iRow * nChannels + iChannel;
+			for (int iField = 0; iField < Layout.m_nFields; iField++)
 			{
-				const bool bVoicePlayingWithVolume = ChannelInfo.m_bPlaying && (ChannelInfo.m_aOutput[0] > 0 || ChannelInfo.m_aOutput[1] > 0);
-				TextColor = bVoicePlayingWithVolume ? Colors.ChannelOn : Colors.ChannelOff;
-				pCanvas->PaintText(ChannelRect, FStringFormat("%.2i", iChannel), pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER);
-			}
-			else
-			{
-				pCanvas->PaintText(ChannelRect, "XX", pFont, Colors.ChannelMuted, F_TEXTSTYLE_ALIGN_H_CENTER);
+				const APatternLayout::LField& Field = Layout.m_aFields[iField];
+				FColor32 FieldColor = Color;
+				const int Dim = (Field.m_Field == APatternField::NOTE ? 0 : 1) + (m_PatternVis.HasText(iCell, Field.m_Field) ? 0 : 2);
+				FieldColor.SetAlphaI8(uint8(FieldColor.GetAlphaI8() >> Dim));
+				const FCanvasRect TextRect(ChannelRect.GetLeft() + Field.m_Left, y, ChannelRect.GetLeft() + Field.m_Right, y + Layout.m_RowHeight);
+				pCanvas->PaintText(TextRect, m_PatternVis.GetText(iCell, Field.m_Field), pFont, FieldColor, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER | F_TEXTSTYLE_CACHE);
 			}
 		}
+	}
+
+	pCanvas->PopViewport();
+}
+
+// ----------------------------------------------------------------
+// Function:	PaintHeaders
+// Description:	N/A
+// ----------------------------------------------------------------
+void APatternView::PaintHeaders(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const FFont* pFont, const LMetrics& Metrics, const LColors& Colors) const
+{
+	const FModuleSong* pSong = m_pPlayer->GetSong();
+	for (int iChannel = 0; iChannel < nChannels; iChannel++)
+	{
+		FCanvasRect HeaderRect = GetChannelRect(Rect, Metrics, iChannel);
+		if (!HeaderRect.Overlaps(Rect))
+			break;
+
+		HeaderRect.SetBottom(FMin(HeaderRect.GetBottom(), HeaderRect.GetTop() + Metrics.m_Layout.m_HeaderHeight));
+
+		const auto& ChannelInfo = m_FrameVis.m_aChannels[iChannel];
+		const bool bActive = ChannelInfo.m_bPlaying && (ChannelInfo.m_aOutput[0] > 0 || ChannelInfo.m_aOutput[1] > 0);
+		const FColor32& Color = ChannelInfo.m_bMuted ? Colors.ChannelMuted : bActive ? Colors.ChannelOn : Colors.ChannelOff;
+		const char aChannelText[] = { ChannelInfo.m_bMuted ? 'X' : char('0' + iChannel / 10), ChannelInfo.m_bMuted ? 'X' : char('0' + iChannel % 10), 0 };
+		const char aAdlibChannelText[] = { aChannelText[0], aChannelText[1], '\xE2', '\x99', '\xAA', 0 };
+
+		pCanvas->PaintText(HeaderRect, pSong->GetAdlibChannel(iChannel) >= 0 ? aAdlibChannelText : aChannelText, pFont, Color, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER | F_TEXTSTYLE_CACHE);
 	}
 }
 
@@ -755,7 +710,7 @@ FCanvasRect APatternView::GetChannelRect(const FCanvasRect& Rect, const LMetrics
 
 	FCanvasRect ChannelRect = FCanvasRect::SizeConstruct(Metrics.m_Layout.m_ColumnWidth, Rect.GetHeight());
 	ChannelRect.Align(Rect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_TOP);
-	ChannelRect.Translate(Metrics.m_Layout.m_GutterWidth + iChannel * Metrics.m_Layout.m_ColumnWidth, 0);
+	ChannelRect.Translate(Metrics.m_Layout.GetChannelX(iChannel), 0);
 
 	return ChannelRect;
 }
