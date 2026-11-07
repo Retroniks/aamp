@@ -601,7 +601,7 @@ bool AModulePlayerGuiApp::TryCreateMainWindow(const FString& ClassName, FWindowD
 bool AModulePlayerGuiApp::LoadShaders()
 {
 	FArray<FGpuShaderBinary> Shaders;
-	for (const FPath& ShaderFile : FVirtualFileSystem::CollectFiles("shader/*.fshaderbin"))
+	for (const FPath& ShaderFile : FVirtualFileSystem::CollectFiles("shaders/*.fshaderbin"))
 	{
 		FUniquePtr<FReader> Reader = FVirtualFileSystem::OpenRead(ShaderFile);
 		FGpuShaderBinary Shader;
