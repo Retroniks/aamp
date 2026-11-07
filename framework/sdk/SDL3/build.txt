@@ -1,0 +1,22 @@
+Static library for Windows, built with clang-cl (ClangCL toolset) from the SDL release tag in version.txt.
+Headers in include/SDL3 and lib/SDL3-static.lib come from the cmake install step.
+
+cmake -B build -S SDL -G "Visual Studio 18 2026" -A x64 -T ClangCL ^
+  -DSDL_SHARED=OFF -DSDL_STATIC=ON ^
+  -DSDL_TESTS=OFF -DSDL_TEST_LIBRARY=OFF ^
+  -DSDL_CAMERA=OFF -DSDL_RENDER=OFF ^
+  -DCMAKE_INSTALL_PREFIX=install-static ^
+  -DCMAKE_BUILD_TYPE=MinSizeRel ^
+  -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded
+cmake --build build --config MinSizeRel --parallel
+cmake --install build --config MinSizeRel
+
+Disabled because the framework does not use them: SDL_CAMERA and SDL_RENDER (SDL's
+2D renderer). The test options only drop SDL3_test.lib. Saves about 1.1 MB in the
+library and 0.5 MB in aamp.exe. SDL_HAPTIC, SDL_SENSOR, SDL_DIALOG and SDL_TRAY stay
+on because games built on the framework may use them.
+
+The ClangCL toolset gives a smaller library and executable than MSVC. The library
+links with both MSVC (win) and clang-cl (win-clang) targets.
+
+Windows system libraries to link are listed in build.lua.
