@@ -685,67 +685,67 @@
 	},
 	"Icon.MOD":
 	{
-		"Bitmap": "textures/icon_mod.png",
+		"Bitmap": "textures/formats/icon_mod.png",
 		"Type": "image",
 		"VerticalAlignment": "center"
 	},
 	"Icon.MTM":
 	{
-		"Bitmap": "textures/icon_mtm.png",
+		"Bitmap": "textures/formats/icon_mtm.png",
 		"Type": "image",
 		"VerticalAlignment": "center"
 	},
 	"Icon.S3M":
 	{
-		"Bitmap": "textures/icon_s3m.png",
+		"Bitmap": "textures/formats/icon_s3m.png",
 		"Type": "image",
 		"VerticalAlignment": "center"
 	},
 	"Icon.IT":
 	{
-		"Bitmap": "textures/icon_it.png",
+		"Bitmap": "textures/formats/icon_it.png",
 		"Type": "image",
 		"VerticalAlignment": "center"
 	},
 	"Icon.XM":
 	{
-		"Bitmap": "textures/icon_xm.png",
+		"Bitmap": "textures/formats/icon_xm.png",
 		"Type": "image",
 		"VerticalAlignment": "center"
 	},
 	"Icon.PSM":
 	{
-		"Bitmap": "textures/icon_psm.png",
+		"Bitmap": "textures/formats/icon_psm.png",
 		"Type": "image",
 		"VerticalAlignment": "center"
 	},
 	"Icon.STM":
 	{
-		"Bitmap": "textures/icon_stm.png",
+		"Bitmap": "textures/formats/icon_stm.png",
 		"Type": "image",
 		"VerticalAlignment": "center"
 	},
 	"Icon.WAV":
 	{
-		"Bitmap": "textures/icon_wav.png",
+		"Bitmap": "textures/formats/icon_wav.png",
 		"Type": "image",
 		"VerticalAlignment": "center"
 	},
 	"Icon.MP3":
 	{
-		"Bitmap": "textures/icon_mp3.png",
+		"Bitmap": "textures/formats/icon_mp3.png",
 		"Type": "image",
 		"VerticalAlignment": "center"
 	},
 	"Icon.OGG":
 	{
-		"Bitmap": "textures/icon_ogg.png",
+		"Bitmap": "textures/formats/icon_ogg.png",
 		"Type": "image",
 		"VerticalAlignment": "center"
 	},
 	"Icon.FLAC":
 	{
-		"Bitmap": "textures/icon_flac.png",
+		"Bitmap": "textures/formats/icon_flac.png",
 		"Type": "image",
 		"VerticalAlignment": "center"
 	}
