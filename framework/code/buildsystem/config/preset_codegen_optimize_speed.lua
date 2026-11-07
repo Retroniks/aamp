@@ -13,6 +13,7 @@ function Config:Execute()
 		self.settings.cc.flags:Add("/O2")								-- maximize speed
 		self.settings.cc.flags:Add("/GR-")								-- disable rtti
 		self.settings.cc.flags:Add("/GS-")								-- disable security checks
+		self.settings.cc.defines:Add("_HAS_STATIC_RTTI=0")				-- keep std::function from using typeid
 		self.settings.link.flags:Add("/OPT:REF")						-- strip unreferenced
 		self.settings.link.flags:Add("/NODEFAULTLIB:libcmt")			-- ignore release runtime in precompiled SDL3 libs
 	else
