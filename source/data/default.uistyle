@@ -713,6 +713,36 @@
 		"Type": "image",
 		"VerticalAlignment": "center"
 	},
+	"Icon.669":
+	{
+		"Bitmap": "textures/formats/icon_669.png",
+		"Type": "image",
+		"VerticalAlignment": "center"
+	},
+	"Icon.PTM":
+	{
+		"Bitmap": "textures/formats/icon_ptm.png",
+		"Type": "image",
+		"VerticalAlignment": "center"
+	},
+	"Icon.MDL":
+	{
+		"Bitmap": "textures/formats/icon_mdl.png",
+		"Type": "image",
+		"VerticalAlignment": "center"
+	},
+	"Icon.ULT":
+	{
+		"Bitmap": "textures/formats/icon_ult.png",
+		"Type": "image",
+		"VerticalAlignment": "center"
+	},
+	"Icon.DMF":
+	{
+		"Bitmap": "textures/formats/icon_dmf.png",
+		"Type": "image",
+		"VerticalAlignment": "center"
+	},
 	"Icon.WAV":
 	{
 		"Bitmap": "textures/formats/icon_wav.png",
