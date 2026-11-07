@@ -63,9 +63,14 @@ F_INLINE constexpr bool FVerifyPassthrough(bool Value) { return Value; }
 // Unused
 #define F_UNUSED					[[maybe_unused]]
 
-// Run-time errors
-#define F_ERROR_OUTOFMEMORY			{ FLog::Error("Out of memory at '%s'", __FUNCTION__); F_BREAKPOINT; }
-#define F_ERROR_NOTIMPLEMENTED		{ FLog::Error("'%s' not implemented", __FUNCTION__); F_BREAKPOINT; }
+// Run-time errors, release leaves out the function name so template signatures are not embedded in the executable
+#if defined F_RELEASE
+#	define F_ERROR_OUTOFMEMORY		{ FLog::Error("Out of memory"); F_BREAKPOINT; }
+#	define F_ERROR_NOTIMPLEMENTED	{ FLog::Error("Not implemented"); F_BREAKPOINT; }
+#else
+#	define F_ERROR_OUTOFMEMORY		{ FLog::Error("Out of memory at '%s'", __FUNCTION__); F_BREAKPOINT; }
+#	define F_ERROR_NOTIMPLEMENTED	{ FLog::Error("'%s' not implemented", __FUNCTION__); F_BREAKPOINT; }
+#endif
 
 // Print constants as a compile-time error
 template <int N> struct FCompilePrintConstant;
