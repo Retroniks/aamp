@@ -451,6 +451,12 @@ static int FUnitTest_VFS_WalkDirectoryMount()
 	if (!(RecursiveGlobDirectory == RecursiveGlobCompact))
 		return __LINE__;
 
+	if (FVirtualFileSystem::CollectGlob("data:/**.DAT").GetNum() != 0)
+		return __LINE__;
+	const FUniqueArray<FPath> RecursiveGlobCaseInsensitive = FVirtualFileSystem::CollectGlob("data:/**.DAT", false);
+	if (!(RecursiveGlobCaseInsensitive == RecursiveGlobCompact))
+		return __LINE__;
+
 	if (FVirtualFileSystem::Walk(FPath::ConstructDirectory("data:/../"), "*.dat", true, Recursive))
 		return __LINE__;
 

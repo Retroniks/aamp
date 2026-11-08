@@ -33,7 +33,7 @@ public:
 	// Collect files matching a wildcard pattern recursively
 	static FUniqueArray<FPath> CollectFiles(const FString& Pattern);
 	// Collect files matching a path glob. Supports *, ? and ** for recursive directory matching
-	static FUniqueArray<FPath> CollectGlob(const FString& Pattern);
+	static FUniqueArray<FPath> CollectGlob(const FString& Pattern, bool bCaseSensitive = true);
 
 	// Open a file for reading
 	static FFileHandle OpenRead(const FString& Filename);

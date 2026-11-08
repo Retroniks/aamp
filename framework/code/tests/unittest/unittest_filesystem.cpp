@@ -182,6 +182,12 @@ static int FUnitTest_FFileSystem()
 	if (!(RecursiveGlobDirectory == RecursiveGlobCompact))
 		return __LINE__;
 
+	if (FFileSystem::CollectGlob(TempName0 + "/**.DAT").GetNum() != 0)
+		return __LINE__;
+	const FUniqueArray<FPath> RecursiveGlobCaseInsensitive = FFileSystem::CollectGlob(TempName0 + "/**.DAT", false);
+	if (!(RecursiveGlobCaseInsensitive == RecursiveGlobCompact))
+		return __LINE__;
+
 	// Directory delete
 	if (!FFileSystem::DeleteFile(NestedDatFile))
 		return __LINE__;

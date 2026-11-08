@@ -6,6 +6,7 @@
 
 #include <framework/base/platform/fileinfo.h>
 #include <framework/base/platform/filesystem.h>
+#include <framework/base/platform/globcollector.h>
 #include <framework/base/platform/platform.h>
 #include <framework/base/container/array.h>
 #include <framework/base/text/globpattern.h>
@@ -140,32 +141,6 @@ public:
 	}
 
 private:
-	FUniqueArray<FPath>& m_rFiles;
-};
-
-// ----------------------------------------------------------------
-// Class:		FVirtualGlobCollector
-// Description:	Collect files that match a base-relative glob
-// ----------------------------------------------------------------
-class FVirtualGlobCollector final : public FFileSystemWalker
-{
-public:
-	FVirtualGlobCollector(const FGlobPattern& Pattern, FUniqueArray<FPath>& rFiles)
-		: m_Pattern(Pattern)
-		, m_rFiles(rFiles)
-	{
-	}
-
-	virtual void OnWalkFile(const FPath& BasePath, const FPath& FilePath) override
-	{
-		if (m_Pattern.MatchPath(FilePath))
-		{
-			m_rFiles.Insert(BasePath + FilePath);
-		}
-	}
-
-private:
-	const FGlobPattern& m_Pattern;
 	FUniqueArray<FPath>& m_rFiles;
 };
 
@@ -649,12 +624,12 @@ FUniqueArray<FPath> FVirtualFileSystem::CollectFiles(const FString& Pattern)
 // Function:	CollectGlob
 // Description:	Collect files matching a path glob
 // ----------------------------------------------------------------
-FUniqueArray<FPath> FVirtualFileSystem::CollectGlob(const FString& Pattern)
+FUniqueArray<FPath> FVirtualFileSystem::CollectGlob(const FString& Pattern, bool bCaseSensitive)
 {
 	const FPath PatternPath = FPath::ConstructAuto(Pattern);
 	if (PatternPath.IsAbsolute())
 	{
-		return FFileSystem::CollectGlob(Pattern);
+		return FFileSystem::CollectGlob(Pattern, bCaseSensitive);
 	}
 
 	FUniqueArray<FPath> Files;
@@ -667,9 +642,12 @@ FUniqueArray<FPath> FVirtualFileSystem::CollectGlob(const FString& Pattern)
 	}
 
 	FGlobPattern GlobPattern;
-	GlobPattern.Compile(RelativePattern);
+	if (bCaseSensitive)
+		GlobPattern.Compile(RelativePattern);
+	else
+		GlobPattern.CompileCaseInsensitive(RelativePattern);
 
-	FVirtualGlobCollector Collector(GlobPattern, Files);
+	FGlobCollector Collector(GlobPattern, Files);
 	FVirtualFileSystem::Walk(BasePath, "*", GlobPattern.RequiresRecursiveWalk(), Collector);
 	return Files;
 }

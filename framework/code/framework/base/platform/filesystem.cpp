@@ -8,6 +8,7 @@
 #include <framework/base/container/path.h>
 #include <framework/base/platform/fileinfo.h>
 #include <framework/base/text/globpattern.h>
+#include "globcollector.h"
 #include "filesystem.h"
 
 // ----------------------------------------------------------------
@@ -32,32 +33,6 @@ private:
 };
 
 // ----------------------------------------------------------------
-// Class:		FGlobCollector
-// Description:	Collect files that match a base-relative glob
-// ----------------------------------------------------------------
-class FGlobCollector final : public FFileSystemWalker
-{
-public:
-	FGlobCollector(const FGlobPattern& Pattern, FUniqueArray<FPath>& rFiles)
-		: m_Pattern(Pattern)
-		, m_rFiles(rFiles)
-	{
-	}
-
-	virtual void OnWalkFile(const FPath& BasePath, const FPath& FilePath) override
-	{
-		if (m_Pattern.MatchPath(FilePath))
-		{
-			m_rFiles.Insert(BasePath + FilePath);
-		}
-	}
-
-private:
-	const FGlobPattern& m_Pattern;
-	FUniqueArray<FPath>& m_rFiles;
-};
-
-// ----------------------------------------------------------------
 // Function:	CollectFiles
 // Description:	Collect files matching a wildcard pattern recursively
 // ----------------------------------------------------------------
@@ -78,7 +53,7 @@ FUniqueArray<FPath> FFileSystem::CollectFiles(const FString& Pattern)
 // Function:	CollectGlob
 // Description:	Collect files matching a path glob
 // ----------------------------------------------------------------
-FUniqueArray<FPath> FFileSystem::CollectGlob(const FString& Pattern)
+FUniqueArray<FPath> FFileSystem::CollectGlob(const FString& Pattern, bool bCaseSensitive)
 {
 	FUniqueArray<FPath> Files;
 	FPath BasePath;
@@ -90,7 +65,10 @@ FUniqueArray<FPath> FFileSystem::CollectGlob(const FString& Pattern)
 	}
 
 	FGlobPattern GlobPattern;
-	GlobPattern.Compile(RelativePattern);
+	if (bCaseSensitive)
+		GlobPattern.Compile(RelativePattern);
+	else
+		GlobPattern.CompileCaseInsensitive(RelativePattern);
 
 	FGlobCollector Collector(GlobPattern, Files);
 	FFileSystem::Walk(BasePath, "*", GlobPattern.RequiresRecursiveWalk(), Collector);
