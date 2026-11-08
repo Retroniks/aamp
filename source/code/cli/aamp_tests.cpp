@@ -10,7 +10,7 @@
 #include <framework/base/io/filestream.h>
 #include <framework/base/io/streamutil.h>
 #include <framework/base/container/hashmap.h>
-#include "../common/songreaderutil.h"
+#include "../common/songarchiveloader.h"
 #include "aamp.h"
 
 // ----------------------------------------------------------------
@@ -55,7 +55,7 @@ int AMoudlePlayerConsoleApp::RunRegressionTests()
 		FLog::Print("> [");
 
 		FUniquePtr<FModuleSong> Song;
-		FThreadLogger LoadLog(FThreadLogger::SUPRESS_INFO | FThreadLogger::SUPRESS_WARNING | FThreadLogger::SUPRESS_ERROR);
+		FThreadLogger LoadLog(FThreadLogger::SUPPRESS_INFO | FThreadLogger::SUPPRESS_WARNING | FThreadLogger::SUPPRESS_ERROR);
 		{
 			FScopeLogger ScopeLogger(&LoadLog);
 			FBlockFileReader File(Filename);
@@ -242,7 +242,7 @@ int AMoudlePlayerConsoleApp::RunLoadTests(bool bPrintSections)
 {
 	FModuleSections Sections;
 
-	ASongReaderUtil SongReaderUtil;
+	ASongArchiveLoader SongArchiveLoader;
 	FHashMap<FString, int> FormatToCount;
 
 	int nFailed = 0;
@@ -266,10 +266,10 @@ int AMoudlePlayerConsoleApp::RunLoadTests(bool bPrintSections)
 		// Load
 		FModuleInfo Info;
 		FUniquePtr<FModuleSong> Song;
-		FThreadLogger LoadLog(FThreadLogger::SUPRESS_INFO | FThreadLogger::SUPRESS_WARNING | FThreadLogger::SUPRESS_ERROR);
+		FThreadLogger LoadLog(FThreadLogger::SUPPRESS_INFO | FThreadLogger::SUPPRESS_WARNING | FThreadLogger::SUPPRESS_ERROR);
 		{
 			FScopeLogger ScopeLogger(&LoadLog);
-			FUniquePtr<FReader> Reader = SongReaderUtil.Open(Filename);
+			FUniquePtr<FReader> Reader = SongArchiveLoader.Open(Filename);
 			if (Reader != nullptr)
 				Song = FModuleSong::Load(*Reader, m_ModulePreferences, &Info);
 			else

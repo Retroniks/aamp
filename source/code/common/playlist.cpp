@@ -7,12 +7,12 @@
 #include <framework/base/hash/hash.h>
 #include <framework/base/random/random.h>
 #include <framework/base/io/archive.h>
+#include <framework/base/io/archiveutil.h>
 #include <framework/base/io/stream.h>
 #include <framework/base/io/streamutil.h>
 #include <framework/base/io/virtualfilesystem.h>
 #include <framework/base/platform/filesystem.h>
 #include "playlist.h"
-#include "songreaderutil.h"
 #include "common.h"
 
 // ----------------------------------------------------------------
@@ -43,27 +43,6 @@ static bool IsSupportedFormat(const FPath& Path, bool bIncludeArchive)
 
 	return false;
 }
-
-// ----------------------------------------------------------------
-// Class:		AModuleCollector
-// Description:	Collects the supported files of a directory walk
-// ----------------------------------------------------------------
-class AModuleCollector : public FFileSystemWalker
-{
-public:
-	AModuleCollector() { m_Files.Reserve(512); }
-
-	void OnWalkFile(const FPath& BasePath, const FPath& FilePath) override
-	{
-		if (IsSupportedFormat(FilePath, true))
-			m_Files.PushBack(BasePath + FilePath);
-	}
-
-	const FArray<FPath>& GetFiles() const { return m_Files; }
-
-private:
-	FArray<FPath> m_Files;
-};
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -187,10 +166,17 @@ void APlaylist::LoadM3U(const FString& Filename)
 // ----------------------------------------------------------------
 void APlaylist::LoadPattern(const FString& Pattern)
 {
-	AModuleCollector ModuleCollector;
-	ASongReaderUtil::WalkGlob(Pattern, ModuleCollector);
+	const FUniqueArray<FPath> Files = FArchiveUtil::CollectGlob(Pattern, false);
 
-	Load(ModuleCollector.GetFiles());
+	FArray<FPath> Songs;
+	Songs.Reserve(Files.GetNum());
+	for (const FPath& File : Files)
+	{
+		if (IsSupportedFormat(File, true))
+			Songs.PushBack(File);
+	}
+
+	Load(Songs);
 }
 
 

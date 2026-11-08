@@ -35,6 +35,8 @@ class APatternView;
 class ASectionWidget;
 class APlaylistSongWidget;
 class AModulePlayerGuiApp;
+class FLayerLayout;
+struct ARenderWavParams;
 
 // ----------------------------------------------------------------
 // Class:		AMainFrame
@@ -94,6 +96,7 @@ private:
 	bool BrowseFiles(FUserInterface* pUI, bool bAppend);
 	void RemoveSelected();
 	void FocusPlaylist();
+	bool RenderWavFiles(FUserInterface* pUI, const FSharedPtr<FLayerLayout>& LayerLayout, const ARenderWavParams& Settings, const FArray<FPath>& Songs, const FArray<FPath>& OutputFilenames, int& rnRendered, int& rnFailed);
 
 	void Play(bool bScrollTo);
 	void Stop();

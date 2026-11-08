@@ -77,9 +77,9 @@ private:
 	float32 m_Peak = 0.0f;
 	float32 m_IntegratedLUFS = 0.0f;
 	float32 m_PeakDB = 0.0f;
-	int m_nSections = 1;
 	float32 m_TargetLUFS;
 	float32 m_LimiterCeilingDB;
+	int m_nSections = 1;
 	uint m_SampleRate;
 	FWavSampleFormat m_SampleFormat;
 	bool m_bMono;

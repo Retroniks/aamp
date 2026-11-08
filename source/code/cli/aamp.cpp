@@ -16,7 +16,7 @@
 #include <framework/audio/dsp/dsp_limiter.h>
 #include <framework/input/inputdrv.h>
 #include "../common/common.h"
-#include "../common/songreaderutil.h"
+#include "../common/songarchiveloader.h"
 #include "../common/songfilerenderer.h"
 #include "aamp.h"
 
@@ -25,7 +25,7 @@ F_CLASS_LINK(FAudioDriver_MiniAudio);
 #ifdef F_DEBUG
 	const int LogSuppressFlags = 0;
 #else
-	const int LogSuppressFlags = FThreadLogger::SUPRESS_INFO | FThreadLogger::SUPRESS_WARNING;
+	const int LogSuppressFlags = FThreadLogger::SUPPRESS_INFO | FThreadLogger::SUPPRESS_WARNING;
 #endif
 
 // Command-line switches
@@ -117,8 +117,8 @@ int AMoudlePlayerConsoleApp::Initialize(int nArgs, const char** ppArgs)
 		return 1;
 
 	// Suppresses the output of everything that runs after it, so it has to stay in this scope
-	FThreadLogger LogSupress(LogSuppressFlags);
-	FScopeLogger LogSupressScope(&LogSupress);
+	FThreadLogger LogSuppress(LogSuppressFlags);
+	FScopeLogger LogSuppressScope(&LogSuppress);
 
 	PrintHeading(true, false);
 	print("\nLoading...\n");
@@ -598,8 +598,8 @@ bool AMoudlePlayerConsoleApp::PlaySong()
 
 	m_Player->Stop();
 
-	ASongReaderUtil SongReaderUtil;
-	FUniquePtr<FReader> Reader = SongReaderUtil.Open(m_Playlist.GetSong(iPlayingOrder));
+	ASongArchiveLoader SongArchiveLoader;
+	FUniquePtr<FReader> Reader = SongArchiveLoader.Open(m_Playlist.GetSong(iPlayingOrder));
 
 	// Try load
 	m_Song = Reader != nullptr ? FModuleSong::Load(*Reader, m_ModulePreferences, &m_Info) : FUniquePtr<FModuleSong>();
@@ -1059,21 +1059,14 @@ int AMoudlePlayerConsoleApp::RenderFiles(const FString& Directory, const LOption
 		// Each worker takes the next song until the queue is empty or the user requests break, a break does not stop the renders in progress
 		const auto Worker = [&](FJobIndexer& Indexer)
 		{
-			ASongReaderUtil SongReaderUtil;
+			ASongArchiveLoader SongArchiveLoader;
 
 			while (!FSystem::IsBreakRequested() && Indexer.Next())
 			{
 				const int iSong = Queue[Indexer.GetIndex()];
 				const FPath Filename = Songs[iSong].GetFilename();
 
-				FUniquePtr<FModuleSong> Song;
-				{
-					FThreadLogger LoadLog(FThreadLogger::SUPRESS_INFO | FThreadLogger::SUPRESS_WARNING | FThreadLogger::SUPRESS_ERROR);
-					FScopeLogger ScopeLogger(&LoadLog);
-					FUniquePtr<FReader> Reader = SongReaderUtil.Open(Songs[iSong]);
-					if (Reader != nullptr)
-						Song = FModuleSong::Load(*Reader, m_ModulePreferences);
-				}
+				const FUniquePtr<FModuleSong> Song = SongArchiveLoader.Load(Songs[iSong], m_ModulePreferences, true);
 
 				ASongFileRenderer Renderer(SampleRate, FWavSampleFormat::INT_16, bMono, bInterpolation, Options.m_bNormalize, Options.m_NormalizeLUFS, Options.m_LimiterCeilingDB);
 

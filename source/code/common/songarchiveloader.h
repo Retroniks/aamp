@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: songreaderutil.h
+// File: songarchiveloader.h
 //
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
@@ -11,20 +11,20 @@
 #include <framework/base/types/uniqueptr.h>
 #include <framework/base/container/path.h>
 
-class FFileSystemWalker;
+class FModuleSong;
+struct FModulePreferences;
 
 // ----------------------------------------------------------------
-// Class:		ASongReaderUtil
-// Description:	N/A
+// Class:		ASongArchiveLoader
+// Description:	Utility class for opening songs from disk or zip archives
 // ----------------------------------------------------------------
-class ASongReaderUtil
+class ASongArchiveLoader
 {
 public:
 	// Open a song from disk file system or ZIP archives
 	FUniquePtr<FReader> Open(const FPath& SongPath);
-
-	// Walk the files that match a case insensitive path glob. Zip archives are walked like directories by recursive globs
-	static bool WalkGlob(const FString& Pattern, FFileSystemWalker& rWalker);
+	// Load a song with optional quiet logging, or return nullptr on failure
+	FUniquePtr<FModuleSong> Load(const FPath& SongPath, const FModulePreferences& Preferences, bool bQuiet);
 
 private:
 	FArchiveReader m_ArchiveReader;

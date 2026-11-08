@@ -10,7 +10,6 @@
 #include <framework/base/system/system.h>
 #include <framework/base/io/archive.h>
 #include <framework/base/io/memorystream.h>
-#include <framework/base/log/threadlogger.h>
 #include <framework/input/inputdrv.h>
 #include <framework/audio/base/mixer/mixer.h>
 #include <framework/audio/mod/mod_audioplayer.h>
@@ -31,7 +30,7 @@
 #include <framework/graphics/text/textprocessor.h>
 #include <framework/graphics/gpu/gpu_context.h>
 #include "../common/common.h"
-#include "../common/songreaderutil.h"
+#include "../common/songarchiveloader.h"
 #include "../common/songfilerenderer.h"
 #include "patternview.h"
 #include "sectionwidget.h"
@@ -902,6 +901,91 @@ void AMainFrame::FocusPlaylist()
 }
 
 // ----------------------------------------------------------------
+// Function:	RenderWavFiles
+// Description:	N/A
+// ----------------------------------------------------------------
+bool AMainFrame::RenderWavFiles(FUserInterface* pUI, const FSharedPtr<FLayerLayout>& LayerLayout, const ARenderWavParams& Settings, const FArray<FPath>& Songs, const FArray<FPath>& OutputFilenames, int& rnRendered, int& rnFailed)
+{
+	const FModulePreferences ModulePreferences = m_pApp->GetModulePreferences();
+	const int nSongs = Songs.GetNum();
+
+	// Open the progress popup, which cancels the renders through its flag
+	const FSharedPtr<ARenderWavProgress> Progress = ARenderWavProgress::Open(pUI, LayerLayout);
+	const std::atomic<bool>& Cancel = Progress->GetCancelFlag();
+
+	std::atomic<int> nFinishedWorkers = 0;
+	std::atomic<int> nRendered = 0;
+	std::atomic<int> nFailed = 0;
+
+	{
+		FThreadPool ThreadPool("RenderWAV");
+
+		// Each worker takes the next song until the queue is empty or the render is cancelled
+		const auto Worker = [&](FJobIndexer& Indexer)
+		{
+			ASongArchiveLoader SongArchiveLoader;
+
+			while (!Cancel.load(std::memory_order_relaxed) && Indexer.Next())
+			{
+				const int iSong = Indexer.GetIndex();
+				const FUniquePtr<FModuleSong> Song = SongArchiveLoader.Load(Songs[iSong], ModulePreferences, true);
+				if (Song == nullptr)
+				{
+					nFailed++;
+					continue;
+				}
+
+				// Interpolate the way the player does for the type of the song
+				ASongFileRenderer Renderer(Settings.m_SampleRate, Settings.m_SampleFormat, false, m_pApp->GetInterpolation(*Song), Settings.m_bNormalize, Settings.m_TargetLUFS, Settings.m_LimiterCeilingDB);
+				Renderer.SetCancelFlag(&Cancel);
+
+				bool bRendered;
+				if (Settings.m_bSections)
+					bRendered = Renderer.RenderSections(*Song, Settings.m_bStems, OutputFilenames[iSong]);
+				else if (Settings.m_bStems)
+					bRendered = Renderer.RenderStems(*Song, OutputFilenames[iSong]);
+				else
+					bRendered = Renderer.Render(*Song, OutputFilenames[iSong]);
+
+				if (bRendered)
+					nRendered++;
+				else if (!Renderer.IsCancelled())
+					nFailed++;
+			}
+
+			nFinishedWorkers++;
+		};
+
+		const FArray<FJobHandle> Handles = ThreadPool.ScheduleIndexed(nSongs, Worker);
+
+		// Show the progress from here, since setting the message can wait for the user interface
+		int nShown = -1;
+		while (nFinishedWorkers.load() < Handles.GetNum())
+		{
+			const int nDone = nRendered.load() + nFailed.load();
+			if (nDone != nShown)
+			{
+				Progress->SetMessage(FStringFormat("Rendered %i / %i", nDone, nSongs));
+				nShown = nDone;
+			}
+
+			FPlatform::ThreadSleep(FDuration::FromMillisecondsI64(50));
+		}
+
+		ThreadPool.WaitJobs(Handles);
+	}
+
+	const bool bCancelled = Cancel.load();
+
+	Progress->Close();
+
+	rnRendered = nRendered.load();
+	rnFailed = nFailed.load();
+
+	return !bCancelled;
+}
+
+// ----------------------------------------------------------------
 // Function:	Play
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -919,8 +1003,8 @@ void AMainFrame::Play(bool bScrollTo)
 	m_LastSongPath = m_Playlist.GetSong(iPlaying);
 	m_LastSongSize = 0;
 
-	ASongReaderUtil SongReaderUtil;
-	FUniquePtr<FReader> Reader = SongReaderUtil.Open(m_LastSongPath);
+	ASongArchiveLoader SongArchiveLoader;
+	FUniquePtr<FReader> Reader = SongArchiveLoader.Open(m_LastSongPath);
 
 	if (Reader)
 	{
@@ -1331,7 +1415,7 @@ bool AMainFrame::Event_Playlist_ExportZip(FUserInterface* pUI, const FSharedPtr<
 		OpenPopup(FStringFormat("Writing %s", Path.GetPtr()));
 
 		FMemoryWriter MemoryWriter;
-		ASongReaderUtil SongReaderUtil;
+		ASongArchiveLoader SongArchiveLoader;
 
 		int nAdded = 0;
 		int nFailed = 0;
@@ -1339,7 +1423,7 @@ bool AMainFrame::Event_Playlist_ExportZip(FUserInterface* pUI, const FSharedPtr<
 		for (int i = 0; i < m_Playlist.GetNum(); i++)
 		{
 			const FPath& Song = m_Playlist.GetSong(i);
-			FUniquePtr<FReader> SongReader = SongReaderUtil.Open(Song);
+			FUniquePtr<FReader> SongReader = SongArchiveLoader.Open(Song);
 
 			MemoryWriter.Clear();
 			if (SongReader != nullptr)
@@ -1374,9 +1458,11 @@ bool AMainFrame::Event_Playlist_RenderWav(FUserInterface* pUI, const FSharedPtr<
 		return true;
 	}
 
+	const FSharedPtr<FLayerLayout> LayerLayout = FindChild("MainFrame.LayerLayout");
+
 	// Ask for the settings
 	ARenderWavParams Settings;
-	Settings.m_LayerLayout = FindChild("MainFrame.LayerLayout");
+	Settings.m_LayerLayout = LayerLayout;
 	if (!ARenderWavDialog::Open(pUI, Settings))
 		return true;
 
@@ -1384,7 +1470,7 @@ bool AMainFrame::Event_Playlist_RenderWav(FUserInterface* pUI, const FSharedPtr<
 	FDiskBrowser::LResult Result;
 
 	Parameters.m_Mode = FDiskBrowser::LMode::OPEN_DIRECTORY;
-	Parameters.m_LayerLayout = FindChild("MainFrame.LayerLayout");
+	Parameters.m_LayerLayout = LayerLayout;
 	Parameters.m_InitialPath = m_DefaultOpenPath;
 
 	// Ask for the output directory
@@ -1420,97 +1506,13 @@ bool AMainFrame::Event_Playlist_RenderWav(FUserInterface* pUI, const FSharedPtr<
 		OutputFilenames.PushBack(PlaylistFilenames[i]);
 	}
 
-	const int nSongs = Songs.GetNum();
-	if (nSongs == 0)
-	{
-		ShowMessage(pCaption, FStringFormat("%s\n0 rendered\n%i skipped\n0 failed", OutputDirectory.GetPtr(), nSkipped));
-		return true;
-	}
+	int nRendered = 0;
+	int nFailed = 0;
+	bool bCompleted = true;
+	if (Songs.IsNonEmpty())
+		bCompleted = RenderWavFiles(pUI, LayerLayout, Settings, Songs, OutputFilenames, nRendered, nFailed);
 
-	const auto ModulePreferences = m_pApp->GetModulePreferences();
-
-	// Open the progress popup, which cancels the renders through its flag
-	const FSharedPtr<ARenderWavProgress> Progress = ARenderWavProgress::Open(pUI, FindChild("MainFrame.LayerLayout"));
-	const std::atomic<bool>& Cancel = Progress->GetCancelFlag();
-
-	std::atomic<int> nFinishedWorkers = 0;
-	std::atomic<int> nRendered = 0;
-	std::atomic<int> nFailed = 0;
-
-	{
-		// Not the thread pool of the user interface, which has two workers and this handler is running on one of them
-		FThreadPool ThreadPool("Render");
-
-		// Each worker takes the next song until the queue is empty or the render is cancelled
-		const auto Worker = [&](FJobIndexer& Indexer)
-		{
-			ASongReaderUtil SongReaderUtil;
-
-			while (!Cancel.load(std::memory_order_relaxed) && Indexer.Next())
-			{
-				const int iSong = Indexer.GetIndex();
-				FUniquePtr<FModuleSong> Song;
-				{
-					FThreadLogger LoadLog(FThreadLogger::SUPRESS_INFO | FThreadLogger::SUPRESS_WARNING | FThreadLogger::SUPRESS_ERROR);
-					FScopeLogger ScopeLogger(&LoadLog);
-					FUniquePtr<FReader> Reader = SongReaderUtil.Open(Songs[iSong]);
-
-					// Load song
-					if (Reader != nullptr)
-						Song = FModuleSong::Load(*Reader, ModulePreferences);
-					if (Song == nullptr)
-					{
-						nFailed++;
-						continue;
-					}
-				}
-
-				// Interpolate the way the player does for the type of the song
-				ASongFileRenderer Renderer(Settings.m_SampleRate, Settings.m_SampleFormat, false, m_pApp->GetInterpolation(*Song), Settings.m_bNormalize, Settings.m_TargetLUFS, Settings.m_LimiterCeilingDB);
-				Renderer.SetCancelFlag(&Cancel);
-
-				// Render song
-				bool bRendered;
-				if (Settings.m_bSections)
-					bRendered = Renderer.RenderSections(*Song, Settings.m_bStems, OutputFilenames[iSong]);
-				else if (Settings.m_bStems)
-					bRendered = Renderer.RenderStems(*Song, OutputFilenames[iSong]);
-				else
-					bRendered = Renderer.Render(*Song, OutputFilenames[iSong]);
-
-				if (bRendered)
-					nRendered++;
-				else if (!Renderer.IsCancelled())
-					nFailed++;
-			}
-
-			nFinishedWorkers++;
-		};
-
-		const FArray<FJobHandle> Handles = ThreadPool.ScheduleIndexed(nSongs, Worker);
-
-		// Show the progress from here, since setting the message can wait for the user interface
-		int nShown = -1;
-		while (nFinishedWorkers.load() < Handles.GetNum())
-		{
-			const int nDone = nRendered.load() + nFailed.load();
-			if (nDone != nShown)
-			{
-				Progress->SetMessage(FStringFormat("Rendered %i / %i", nDone, nSongs));
-				nShown = nDone;
-			}
-
-			FPlatform::ThreadSleep(FDuration::FromMillisecondsI64(50));
-		}
-
-		ThreadPool.WaitJobs(Handles);
-	}
-
-	const bool bCancelled = Cancel.load();
-
-	Progress->Close();
-
-	ShowMessage(pCaption, FStringFormat("%s\n%s%i rendered\n%i skipped\n%i failed", OutputDirectory.GetPtr(), bCancelled ? "Cancelled\n" : "", nRendered.load(), nSkipped, nFailed.load()));
+	ShowMessage(pCaption, FStringFormat("%s\n%s%i rendered\n%i skipped\n%i failed", OutputDirectory.GetPtr(), bCompleted ? "" : "Cancelled\n", nRendered, nSkipped, nFailed));
 
 	return true;
 }
