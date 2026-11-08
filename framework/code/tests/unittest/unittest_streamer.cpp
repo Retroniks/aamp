@@ -524,7 +524,7 @@ static int FUnitTest_FStreamer_PoolTooLarge()
 	Streamer.Create(Pool, StreamPool);
 
 	// Suppress and capture the expected FLog::Error so it doesn't pollute test output
-	FThreadLogger Logger(FThreadLogger::SUPRESS_ERROR);
+	FThreadLogger Logger(FThreadLogger::SUPPRESS_ERROR);
 	FScopeLogger ScopeLogger(&Logger);
 
 	FFileReader File(TempFile.GetPath());

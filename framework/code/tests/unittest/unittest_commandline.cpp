@@ -58,7 +58,7 @@ private:
 // ----------------------------------------------------------------
 static bool ParseFailsWithError(FCommandLine& rCommandLine, int nArgs, const char** ppArgs, const char* pExpectedError)
 {
-	FThreadLogger Logger(FThreadLogger::SUPRESS_ERROR);
+	FThreadLogger Logger(FThreadLogger::SUPPRESS_ERROR);
 	FScopeLogger ScopeLogger(&Logger);
 
 	if (rCommandLine.Parse(nArgs, ppArgs, COMMAND_DEFS))
@@ -192,7 +192,7 @@ static bool ParseSwitchFails(const char* pArg, const FCommandLineSwitchDef& Swit
 	if (!CommandLine.Parse(F_ARRAY_LENGTH(aArgs), aArgs, COMMAND_DEFS))
 		return false;
 
-	FThreadLogger Logger(FThreadLogger::SUPRESS_ERROR);
+	FThreadLogger Logger(FThreadLogger::SUPPRESS_ERROR);
 	FScopeLogger ScopeLogger(&Logger);
 
 	T Value = T(7);
@@ -228,7 +228,7 @@ static int FUnitTest_FCommandLine_ParseSwitchInt32()
 
 	// A switch that was not passed returns true and leaves the value untouched and logs nothing
 	{
-		FThreadLogger Logger(FThreadLogger::SUPRESS_ERROR);
+		FThreadLogger Logger(FThreadLogger::SUPPRESS_ERROR);
 		FScopeLogger ScopeLogger(&Logger);
 
 		Value = 7;
@@ -271,7 +271,7 @@ static int FUnitTest_FCommandLine_ParseSwitchFloat32()
 
 	// A switch that was not passed returns true and leaves the value untouched and logs nothing
 	{
-		FThreadLogger Logger(FThreadLogger::SUPRESS_ERROR);
+		FThreadLogger Logger(FThreadLogger::SUPPRESS_ERROR);
 		FScopeLogger ScopeLogger(&Logger);
 
 		Value = 7.0f;
@@ -322,7 +322,7 @@ static int FUnitTest_FCommandLine_OptionalValue()
 		if (!CommandLine.HasSwitch(SWITCH_DELAY))
 			return __LINE__;
 
-		FThreadLogger Logger(FThreadLogger::SUPRESS_ERROR);
+		FThreadLogger Logger(FThreadLogger::SUPPRESS_ERROR);
 		FScopeLogger ScopeLogger(&Logger);
 
 		int32 IntValue = 7;
@@ -510,7 +510,7 @@ static int FUnitTest_FCommandLineDefCollector_DuplicateSwitch()
 	static constexpr FCommandLineSwitchDef SWITCH_SMOKE_TEST_SAME_LONG_NAME = { 0, "smoke-test", "Run smoke test again", 0 };
 	static constexpr FCommandLineSwitchDef SWITCH_OTHER_SAME_SHORT_NAME = { 's', "other", "Other switch", 0 };
 
-	FThreadLogger Logger(FThreadLogger::SUPRESS_ERROR);
+	FThreadLogger Logger(FThreadLogger::SUPPRESS_ERROR);
 	FScopeLogger ScopeLogger(&Logger);
 
 	FCommandLineDefCollector DefCollector;
@@ -549,7 +549,7 @@ static int FUnitTest_FCommandLine_RegisterSwitch()
 	static constexpr FCommandLineSwitchDef SWITCH_SMOKE_TEST_SAME_LONG_NAME = { 0, "smoke-test", "Run smoke test again", 0 };
 	static constexpr FCommandLineSwitchDef SWITCH_OTHER_SAME_SHORT_NAME = { 's', "other", "Other switch", 0 };
 
-	FThreadLogger Logger(FThreadLogger::SUPRESS_ERROR);
+	FThreadLogger Logger(FThreadLogger::SUPPRESS_ERROR);
 	FScopeLogger ScopeLogger(&Logger);
 
 	FCommandLine CommandLine;

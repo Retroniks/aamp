@@ -17,12 +17,12 @@ class FThreadLogger : public FLogger
 public:
 	enum
 	{
-		SUPRESS_INFO	= F_BIT(0),
-		SUPRESS_WARNING = F_BIT(1),
-		SUPRESS_ERROR	= F_BIT(2),
+		SUPPRESS_INFO		= F_BIT(0),
+		SUPPRESS_WARNING	= F_BIT(1),
+		SUPPRESS_ERROR		= F_BIT(2),
 	};
 
-	FThreadLogger(int Supress);
+	FThreadLogger(int Suppress);
 	~FThreadLogger() { }
 
 	// Clear logs
@@ -47,5 +47,5 @@ private:
 	FString m_Log;
 	FArray<FString> m_Warnings;
 	FArray<FString> m_Errors;
-	int m_Supress;
+	int m_Suppress;
 };

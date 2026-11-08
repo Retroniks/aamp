@@ -312,7 +312,7 @@ static int FUnitTest_VFS_Archive()
 		return __LINE__;
 
 	{
-		FThreadLogger Logger(FThreadLogger::SUPRESS_WARNING);
+		FThreadLogger Logger(FThreadLogger::SUPPRESS_WARNING);
 		FScopeLogger ScopeLogger(&Logger);
 		if (FVirtualFileSystem::OpenRead("data:/tex/missing.dat").IsValid())
 			return __LINE__;
