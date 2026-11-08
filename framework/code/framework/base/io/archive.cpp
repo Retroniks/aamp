@@ -136,6 +136,17 @@ FPath FArchiveReader::GetFilename(int iFile) const
 }
 
 // ----------------------------------------------------------------
+// Function:	IsDirectory
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FArchiveReader::IsDirectory(int iFile) const
+{
+	F_ASSERT(m_pArchive != nullptr);
+
+	return mz_zip_reader_is_file_a_directory((mz_zip_archive*)m_pArchive, iFile) == MZ_TRUE;
+}
+
+// ----------------------------------------------------------------
 // Function:	GetFile
 // Description:	N/A
 // ----------------------------------------------------------------

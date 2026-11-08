@@ -35,6 +35,8 @@ public:
 	int GetNumFiles() const;
 	// Returns the filename at the
 	FPath GetFilename(int iFile) const;
+	// Returns true if the file at the index is a directory entry
+	bool IsDirectory(int iFile) const;
 	// Return metadata for a file by name
 	bool GetFileInfo(const FString& Filename, FFileInfo& rInfo) const;
 	// Open file by index
