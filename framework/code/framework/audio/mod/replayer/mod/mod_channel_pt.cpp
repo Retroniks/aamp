@@ -401,7 +401,6 @@ int FModuleChannel_PT::ComputeArpeggioPeriod(int nNotes) const
 // ----------------------------------------------------------------
 void FModuleChannel_PT::ResetInstrument()
 {
-	// Volume and Pan
 	SetVolumeAdd(0);
 
 	if (GetActiveSample())
