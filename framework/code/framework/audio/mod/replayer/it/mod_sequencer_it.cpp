@@ -16,7 +16,7 @@ FModuleSequencer_IT::FModuleSequencer_IT(const FModuleSong* pSong, FModuleState*
 	: FModuleSequencer(pState)
 	, m_pSong(static_cast<const FModuleSong_IT*>(pSong))
 {
-	F_ASSERT(pSong->IsTracker(FModuleSong::TRACKER_IT));
+	F_ASSERT(pSong->IsTracker(FModuleTracker::IMPULSE_TRACKER));
 	m_GlobalVolume = uint8(pSong->GetInitialGlobalVolume());
 
 	// The MIDI configuration of the song or the default of IT2

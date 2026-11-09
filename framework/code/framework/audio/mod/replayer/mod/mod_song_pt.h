@@ -17,7 +17,7 @@ class FModuleSong_PT final : public FModuleSong
 	friend class FModuleSongLoader;
 
 public:
-	FModuleSong_PT() : FModuleSong(TRACKER_PT) { }
+	FModuleSong_PT() : FModuleSong(FModuleTracker::PROTRACKER) { }
 	~FModuleSong_PT() = default;
 
 	// Returns true if the song has a FModuleChannel_PT::FLAG_* flag

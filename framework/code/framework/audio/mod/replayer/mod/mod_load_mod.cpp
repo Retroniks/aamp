@@ -612,12 +612,12 @@ static void MOD_ConvertEffect(FModuleNote& rNote, const MOD_Tracker Tracker, con
 // Function:	MOD_ConvertNote
 // Description:	Converts a 4 byte pattern cell to a note
 // ----------------------------------------------------------------
-static FModuleNote MOD_ConvertNote(const uint8 aData[4], uint16 Index, int PlaybackMode, MOD_Tracker Tracker, bool bDxxVolumeSlide, FFlatMap<int, int>& rUnmatchedPeriods)
+static FModuleNote MOD_ConvertNote(const uint8 aData[4], uint16 Index, const FModuleTracker PlaybackMode, MOD_Tracker Tracker, bool bDxxVolumeSlide, FFlatMap<int, int>& rUnmatchedPeriods)
 {
 	FModuleNote Note;
 
 	// FT2 ignores the top 3 bits of the instrument
-	const int InstrumentMask = PlaybackMode == FModuleSong::TRACKER_FT2 ? 0x10 : 0xF0;
+	const int InstrumentMask = PlaybackMode == FModuleTracker::FASTTRACKER_2 ? 0x10 : 0xF0;
 	const int Period = ((aData[0] & 0xF) << 8) + aData[1];
 	Note.m_iInstrument = (aData[0] & InstrumentMask) + (aData[2] >> 4) - 1;
 	Note.m_Effect = aData[2] & 0xF;
@@ -628,7 +628,7 @@ static FModuleNote MOD_ConvertNote(const uint8 aData[4], uint16 Index, int Playb
 	MOD_ConvertEffect(Note, Tracker, bDxxVolumeSlide);
 
 	// Convert Amiga periods to notes
-	if (PlaybackMode == FModuleSong::TRACKER_PT)
+	if (PlaybackMode == FModuleTracker::PROTRACKER)
 	{
 		// ProTracker
 		if (Period > 0)
@@ -707,7 +707,7 @@ static bool MOD_ConvertChipTrackerNote(const uint8 aData[4], uint16 Index, int T
 // Function:	MOD_LoadPattern
 // Description:	N/A
 // ----------------------------------------------------------------
-static bool MOD_LoadPattern(FReader& rStream, FModulePattern& rPattern, int NumChannels, int PlaybackMode, const MOD_Tracker Tracker, const bool bDxxVolumeSlide, FFlatMap<int, int>& rUnmatchedPeriods)
+static bool MOD_LoadPattern(FReader& rStream, FModulePattern& rPattern, int NumChannels, const FModuleTracker PlaybackMode, const MOD_Tracker Tracker, const bool bDxxVolumeSlide, FFlatMap<int, int>& rUnmatchedPeriods)
 {
 	const int PatternLength = 64;
 	const uint16 nNotes = uint16(PatternLength * NumChannels);
@@ -735,7 +735,7 @@ static bool MOD_LoadPattern(FReader& rStream, FModulePattern& rPattern, int NumC
 // Function:	MOD_LoadStartrekkerPattern
 // Description:	Loads an 8 channel Startrekker pattern, which is stored as a 4 channel pattern of channels 1 - 4 followed by one of channels 5 - 8
 // ----------------------------------------------------------------
-static bool MOD_LoadStartrekkerPattern(FReader& rStream, FModulePattern& rPattern, int PlaybackMode, MOD_Tracker Tracker, bool bDxxVolumeSlide, FFlatMap<int, int>& rUnmatchedPeriods)
+static bool MOD_LoadStartrekkerPattern(FReader& rStream, FModulePattern& rPattern, const FModuleTracker PlaybackMode, MOD_Tracker Tracker, bool bDxxVolumeSlide, FFlatMap<int, int>& rUnmatchedPeriods)
 {
 	const int PatternLength = 64;
 
@@ -764,7 +764,7 @@ static bool MOD_LoadStartrekkerPattern(FReader& rStream, FModulePattern& rPatter
 // Function:	MOD_LoadPatterns
 // Description:	N/A
 // ----------------------------------------------------------------
-static bool MOD_LoadPatterns(FReader& rStream, FArray<FModulePattern>& rPatterns, int nChannels, int PlaybackMode, const MOD_Tracker Tracker, const bool bDxxVolumeSlide)
+static bool MOD_LoadPatterns(FReader& rStream, FArray<FModulePattern>& rPatterns, int nChannels, const FModuleTracker PlaybackMode, const MOD_Tracker Tracker, const bool bDxxVolumeSlide)
 {
 	const bool bStartrekker8 = Tracker == MOD_Tracker::STARTREKKER && nChannels == 8;
 
@@ -820,7 +820,7 @@ static bool MOD_LoadTrackPatterns(FReader& rStream, FArray<FModulePattern>& rPat
 			}
 			else
 			{
-				Note = MOD_ConvertNote(aData, j, FModuleSong::TRACKER_PT, Tracker, false, UnmatchedPeriods);
+				Note = MOD_ConvertNote(aData, j, FModuleTracker::PROTRACKER, Tracker, false, UnmatchedPeriods);
 				bAlternatingSpeed = bAlternatingSpeed || ((aData[2] & 0xF) == 0xF && (aData[3] >> 4) != 0 && (aData[3] & 0xF) != 0 && (aData[3] >> 4) != (aData[3] & 0xF));
 			}
 
@@ -845,7 +845,7 @@ static bool MOD_LoadTrackPatterns(FReader& rStream, FArray<FModulePattern>& rPat
 // Function:	MOD_LoadSampleData
 // Description:	N/A
 // ----------------------------------------------------------------
-static bool MOD_LoadSampleData(FReader& rStream, FArray<FUniquePtr<FModuleInstrument>>& rInstruments, int PlaybackMode, const MOD_Tracker Tracker)
+static bool MOD_LoadSampleData(FReader& rStream, FArray<FUniquePtr<FModuleInstrument>>& rInstruments, const FModuleTracker PlaybackMode, const MOD_Tracker Tracker)
 {
 	// Soundtracker plays only the loop of a looped sample
 	const bool bSoundTracker = Tracker == MOD_Tracker::ULTIMATE_SOUNDTRACKER || Tracker == MOD_Tracker::SOUNDTRACKER;
@@ -861,7 +861,7 @@ static bool MOD_LoadSampleData(FReader& rStream, FArray<FUniquePtr<FModuleInstru
 			continue;
 
 		// Convert fine tune if in FastTracker mode
-		if (PlaybackMode == FModuleSong::TRACKER_FT2)
+		if (PlaybackMode == FModuleTracker::FASTTRACKER_2)
 		{
 			if (rSample.m_FineTune > 7)
 				rSample.m_FineTune = (rSample.m_FineTune - 16) * 256 / 16; // Negative
@@ -944,10 +944,10 @@ bool FModuleSongLoader::LoadMOD(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 		Tracker = MOD_Tracker::FASTTRACKER;
 
 	const bool bDxxVolumeSlide = Tracker == MOD_Tracker::SOUNDTRACKER && MOD_IsDxxVolumeSlide(rStream, nPatterns);
-	const FModuleSong::LTracker TrackerEmulation = Tracker == MOD_Tracker::FASTTRACKER || Tracker == MOD_Tracker::TAKETRACKER ? FModuleSong::TRACKER_FT2 : FModuleSong::TRACKER_PT;
+	const FModuleTracker TrackerEmulation = Tracker == MOD_Tracker::FASTTRACKER || Tracker == MOD_Tracker::TAKETRACKER ? FModuleTracker::FASTTRACKER_2 : FModuleTracker::PROTRACKER;
 
 	// Create the song of the replayer that plays the module
-	if (TrackerEmulation == FModuleSong::TRACKER_FT2)
+	if (TrackerEmulation == FModuleTracker::FASTTRACKER_2)
 	{
 		FModuleSong_FT2& rSongFT2 = Create<FModuleSong_FT2>(rResult);
 		rSongFT2.m_Flags = FModuleChannel_FT2::FLAG_NO_PANNING_RESET;
@@ -978,7 +978,7 @@ bool FModuleSongLoader::LoadMOD(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 	// Load samples
 	{
 		// The FT2 replayer plays FT2 instruments, whose auto vibrato MOD has none of
-		if (TrackerEmulation == FModuleSong::TRACKER_FT2)
+		if (TrackerEmulation == FModuleTracker::FASTTRACKER_2)
 			rSong.AllocateInstruments<FModuleInstrument_FT2>(nSamples);
 		else
 			rSong.AllocateInstruments<FModuleInstrument>(nSamples);

@@ -72,7 +72,7 @@ public:
 	};
 
 public:
-	FModuleSong_UT() : FModuleSong(TRACKER_UT) { }
+	FModuleSong_UT() : FModuleSong(FModuleTracker::ULTRA_TRACKER) { }
 	~FModuleSong_UT() = default;
 
 	// Returns the header of a sample number, where number 0 and the numbers past the samples have no data

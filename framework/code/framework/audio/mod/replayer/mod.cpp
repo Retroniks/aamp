@@ -38,10 +38,10 @@ constexpr FModuleFormat MODULE_FORMATS[] =
 // Function:	ConvertInfoText
 // Description:	Converts the text of the module to UTF-8
 // ----------------------------------------------------------------
-static void ConvertInfoText(FModuleInfo& rInfo, const FModuleSong::LTracker Tracker)
+static void ConvertInfoText(FModuleInfo& rInfo, const FModuleTracker Tracker)
 {
 	// Amiga = Latin-1, DOS = CP437
-	FString (*const pfnConvertText)(const FString&) = Tracker == FModuleSong::TRACKER_PT ? FTextEncoding::ConvertLatin1ToUtf8 : FTextEncoding::ConvertCp437ToUtf8;
+	FString (*const pfnConvertText)(const FString&) = Tracker == FModuleTracker::PROTRACKER ? FTextEncoding::ConvertLatin1ToUtf8 : FTextEncoding::ConvertCp437ToUtf8;
 
 	rInfo.m_Name = pfnConvertText(rInfo.m_Name);
 	rInfo.m_Comment = pfnConvertText(rInfo.m_Comment);
@@ -102,7 +102,7 @@ static void PrepareSample(FModuleSample& rSample)
 // Function:	FModuleSong
 // Description:	N/A
 // ----------------------------------------------------------------
-FModuleSong::FModuleSong(const LTracker Tracker)
+FModuleSong::FModuleSong(const FModuleTracker Tracker)
 {
 	m_Tracker = Tracker;
 	FMemory::Fill(m_aAdlibChannel, sizeof(m_aAdlibChannel), 0xFF);

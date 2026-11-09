@@ -27,7 +27,7 @@ class FModuleSong_FT2 final : public FModuleSong
 	friend class FModuleSongLoader;
 
 public:
-	FModuleSong_FT2() : FModuleSong(TRACKER_FT2) { }
+	FModuleSong_FT2() : FModuleSong(FModuleTracker::FASTTRACKER_2) { }
 	~FModuleSong_FT2() = default;
 
 	// Returns true if the song has a FModuleChannel_FT2::FLAG_* flag

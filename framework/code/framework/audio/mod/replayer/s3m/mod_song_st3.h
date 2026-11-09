@@ -17,7 +17,7 @@ class FModuleSong_ST3 final : public FModuleSong
 	friend class FModuleSongLoader;
 
 public:
-	FModuleSong_ST3() : FModuleSong(TRACKER_ST3) { }
+	FModuleSong_ST3() : FModuleSong(FModuleTracker::SCREAM_TRACKER_3) { }
 	~FModuleSong_ST3() = default;
 
 	// Returns true if the song has a FModuleChannel_ST3::FLAG_* flag

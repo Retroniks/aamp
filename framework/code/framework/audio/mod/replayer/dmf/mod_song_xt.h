@@ -70,7 +70,7 @@ public:
 	};
 
 public:
-	FModuleSong_XT() : FModuleSong(TRACKER_XT) { }
+	FModuleSong_XT() : FModuleSong(FModuleTracker::X_TRACKER) { }
 	~FModuleSong_XT() = default;
 
 	// Returns the header of a sample number, where number 0 and the samples without data are empty

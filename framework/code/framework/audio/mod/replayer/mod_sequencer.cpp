@@ -36,32 +36,32 @@ FModuleSequencer::FModuleSequencer(FModuleState* pState)
 // ----------------------------------------------------------------
 FUniquePtr<FModuleSequencer> FModuleSequencer::Create(const FModuleSong* pSong, FModuleState* pState)
 {
-	if (pSong->IsTracker(FModuleSong::TRACKER_ST3))
+	if (pSong->IsTracker(FModuleTracker::SCREAM_TRACKER_3))
 		return FUniquePtr<FModuleSequencer>(new FModuleSequencer_ST3(pSong, pState));
-	else if (pSong->IsTracker(FModuleSong::TRACKER_FT2))
+	else if (pSong->IsTracker(FModuleTracker::FASTTRACKER_2))
 		return FUniquePtr<FModuleSequencer>(new FModuleSequencer_FT2(pSong, pState));
-	else if (pSong->IsTracker(FModuleSong::TRACKER_IT))
+	else if (pSong->IsTracker(FModuleTracker::IMPULSE_TRACKER))
 		return FUniquePtr<FModuleSequencer>(new FModuleSequencer_IT(pSong, pState));
-	else if (pSong->IsTracker(FModuleSong::TRACKER_PSM))
+	else if (pSong->IsTracker(FModuleTracker::MASI))
 		return FUniquePtr<FModuleSequencer>(new FModuleSequencer_PSM(pSong, pState));
-	else if (pSong->IsTracker(FModuleSong::TRACKER_PSM16))
+	else if (pSong->IsTracker(FModuleTracker::MASI_OLD))
 		return FUniquePtr<FModuleSequencer>(new FModuleSequencer_PSM16(pSong, pState));
-	else if (pSong->IsTracker(FModuleSong::TRACKER_ST2))
+	else if (pSong->IsTracker(FModuleTracker::SCREAM_TRACKER_2))
 		return FUniquePtr<FModuleSequencer>(new FModuleSequencer_ST2(pSong, pState));
-	else if (pSong->IsTracker(FModuleSong::TRACKER_MT))
+	else if (pSong->IsTracker(FModuleTracker::MULTI_TRACKER))
 		return FUniquePtr<FModuleSequencer>(new FModuleSequencer_MT(pSong, pState));
-	else if (pSong->IsTracker(FModuleSong::TRACKER_669))
+	else if (pSong->IsTracker(FModuleTracker::COMPOSER_669))
 		return FUniquePtr<FModuleSequencer>(new FModuleSequencer_669(pSong, pState));
-	else if (pSong->IsTracker(FModuleSong::TRACKER_POLY))
+	else if (pSong->IsTracker(FModuleTracker::POLY_TRACKER))
 		return FUniquePtr<FModuleSequencer>(new FModuleSequencer_Poly(pSong, pState));
-	else if (pSong->IsTracker(FModuleSong::TRACKER_DT))
+	else if (pSong->IsTracker(FModuleTracker::DIGITRAKKER))
 		return FUniquePtr<FModuleSequencer>(new FModuleSequencer_DT(pSong, pState));
-	else if (pSong->IsTracker(FModuleSong::TRACKER_UT))
+	else if (pSong->IsTracker(FModuleTracker::ULTRA_TRACKER))
 		return FUniquePtr<FModuleSequencer>(new FModuleSequencer_UT(pSong, pState));
-	else if (pSong->IsTracker(FModuleSong::TRACKER_XT))
+	else if (pSong->IsTracker(FModuleTracker::X_TRACKER))
 		return FUniquePtr<FModuleSequencer>(new FModuleSequencer_XT(pSong, pState));
 
-	F_ASSERT(pSong->IsTracker(FModuleSong::TRACKER_PT));
+	F_ASSERT(pSong->IsTracker(FModuleTracker::PROTRACKER));
 	return FUniquePtr<FModuleSequencer>(new FModuleSequencer_PT(pSong, pState));
 }
 

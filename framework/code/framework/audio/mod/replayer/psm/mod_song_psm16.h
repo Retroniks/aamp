@@ -29,7 +29,7 @@ public:
 		bool m_bPlayable = false;						// Has data
 	};
 
-	FModuleSong_PSM16() : FModuleSong(TRACKER_PSM16) { }
+	FModuleSong_PSM16() : FModuleSong(FModuleTracker::MASI_OLD) { }
 	~FModuleSong_PSM16() = default;
 
 	// Returns the sample header of a sample number - 1

@@ -29,7 +29,7 @@ FModuleSequencer_XT::FModuleSequencer_XT(const FModuleSong* pSong, FModuleState*
 	, m_pSong(static_cast<const FModuleSong_XT*>(pSong))
 	, m_nVoices(FClamp(pSong->GetNumChannels(), XT_MIN_VOICES, MAX_TRACKS))
 {
-	F_ASSERT(pSong->IsTracker(FModuleSong::TRACKER_XT));
+	F_ASSERT(pSong->IsTracker(FModuleTracker::X_TRACKER));
 }
 
 // ----------------------------------------------------------------

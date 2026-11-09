@@ -73,7 +73,7 @@ public:
 	};
 
 public:
-	FModuleSong_DT() : FModuleSong(TRACKER_DT) { }
+	FModuleSong_DT() : FModuleSong(FModuleTracker::DIGITRAKKER) { }
 	~FModuleSong_DT() = default;
 
 	// Returns a byte of the instrument memory, where instrument n starts at (n - 1) * 100h

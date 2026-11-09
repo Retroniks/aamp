@@ -19,7 +19,7 @@ FModuleSequencer_Poly::FModuleSequencer_Poly(const FModuleSong* pSong, FModuleSt
 	: FModuleSequencer(pState)
 	, m_pSong(static_cast<const FModuleSong_Poly*>(pSong))
 {
-	F_ASSERT(pSong->IsTracker(FModuleSong::TRACKER_POLY));
+	F_ASSERT(pSong->IsTracker(FModuleTracker::POLY_TRACKER));
 }
 
 // ----------------------------------------------------------------

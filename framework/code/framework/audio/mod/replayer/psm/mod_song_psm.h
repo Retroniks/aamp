@@ -70,7 +70,7 @@ public:
 	};
 
 public:
-	FModuleSong_PSM() : FModuleSong(TRACKER_PSM) { }
+	FModuleSong_PSM() : FModuleSong(FModuleTracker::MASI) { }
 	~FModuleSong_PSM() = default;
 
 	// Returns a sub song

@@ -72,7 +72,7 @@ class FModuleSong_IT final : public FModuleSong
 	friend class FModuleSongLoader;
 
 public:
-	FModuleSong_IT() : FModuleSong(TRACKER_IT) { FMemory::Fill(m_aInitialChannelVolume, sizeof(m_aInitialChannelVolume), 64); }
+	FModuleSong_IT() : FModuleSong(FModuleTracker::IMPULSE_TRACKER) { FMemory::Fill(m_aInitialChannelVolume, sizeof(m_aInitialChannelVolume), 64); }
 	~FModuleSong_IT() = default;
 
 	// Returns true if the song has a FModuleChannel_IT::SONG_FLAG_* flag

@@ -33,7 +33,7 @@ public:
 		uint8 m_Volume = 0;							// 0 - 64, silent above
 	};
 
-	FModuleSong_ST2() : FModuleSong(TRACKER_ST2) { }
+	FModuleSong_ST2() : FModuleSong(FModuleTracker::SCREAM_TRACKER_2) { }
 	~FModuleSong_ST2() = default;
 
 	// Returns the sample header of a sample number - 1

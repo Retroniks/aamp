@@ -22,7 +22,7 @@ FModuleSequencer_UT::FModuleSequencer_UT(const FModuleSong* pSong, FModuleState*
 	: FModuleSequencer(pState)
 	, m_pSong(static_cast<const FModuleSong_UT*>(pSong))
 {
-	F_ASSERT(pSong->IsTracker(FModuleSong::TRACKER_UT));
+	F_ASSERT(pSong->IsTracker(FModuleTracker::ULTRA_TRACKER));
 }
 
 // ----------------------------------------------------------------

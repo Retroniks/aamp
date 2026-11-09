@@ -14,6 +14,24 @@
 
 class FReader;
 
+// Supported tracker emulations
+enum class FModuleTracker
+{
+	PROTRACKER,				// ProTracker / Ultimate SoundTracker plus variants
+	FASTTRACKER_2,			// FastTracker 2
+	SCREAM_TRACKER_2,		// Scream Tracker 2
+	SCREAM_TRACKER_3,		// Scream Tracker 3
+	IMPULSE_TRACKER,		// Impulse Tracker
+	MULTI_TRACKER,			// MultiTracker
+	MASI,					// Epic MegaGames MASI
+	MASI_OLD,				// Epic MegaGames MASI (older format)
+	COMPOSER_669,			// Composer 669
+	POLY_TRACKER,			// Poly Tracker
+	DIGITRAKKER,			// Digitrakker
+	ULTRA_TRACKER,			// Ultra Tracker
+	X_TRACKER				// X-Tracker
+};
+
 // ----------------------------------------------------------------
 // Class:		FModuleInfo
 // Description:	Optional module information
@@ -50,23 +68,6 @@ class FModuleSong : public FClass
 	friend class FModuleSongLoader;
 
 public:
-	enum LTracker
-	{
-		TRACKER_PT,						// ProTracker
-		TRACKER_ST3,					// ScreamTracker 3
-		TRACKER_FT2,					// FastTracker 2
-		TRACKER_IT,						// Impulse Tracker
-		TRACKER_PSM,					// Epic MegaGames MASI
-		TRACKER_PSM16,					// Epic MegaGames MASI (older format)
-		TRACKER_ST2,					// Scream Tracker 2
-		TRACKER_MT,						// MultiTracker
-		TRACKER_669,					// Composer 669
-		TRACKER_POLY,					// PolyTracker
-		TRACKER_DT,						// Digitrakker
-		TRACKER_UT,						// Ultra Tracker
-		TRACKER_XT						// X-Tracker
-	};
-
 	virtual ~FModuleSong() = default;
 
 	// Loads any supported module into the song of the tracker it plays with, nullptr on failure
@@ -74,9 +75,9 @@ public:
 	// Returns true if loaded
 	bool IsLoaded() const { return m_bLoaded; }
 	// Returns true if this song is emulating the specified tracker
-	bool IsTracker(LTracker Tracker) const { return m_Tracker == Tracker; }
+	bool IsTracker(FModuleTracker Tracker) const { return m_Tracker == Tracker; }
 	// Returns the tracker emulation of this song
-	LTracker GetTracker() const { return m_Tracker; }
+	FModuleTracker GetTracker() const { return m_Tracker; }
 	// Returns the initial tempo (BPM)
 	int GetInitialTempo() const { return m_InitialTempo; }
 	// Returns the initial speed
@@ -126,7 +127,7 @@ public:
 	bool IsValidInstrumentSample(int iInstrument, int iSample) const;
 
 protected:
-	explicit FModuleSong(LTracker Tracker);
+	explicit FModuleSong(FModuleTracker Tracker);
 
 private:
 	// Prepare song after properly loaded
@@ -142,7 +143,7 @@ private:
 	FArray<FUniquePtr<FModuleInstrument>> m_Instruments;	// Instrument list
 	FArray<FUniquePtr<FModuleSample>> m_Samples;			// Sample list that the instruments point into
 
-	LTracker m_Tracker;										// Tracker emulation
+	FModuleTracker m_Tracker;								// Tracker emulation
 	float32 m_AdlibGain = 1.0f;								// Gain of the OPL2 channels against the sample channels
 	uint16 m_nOrders = 0;									// Number of pattern orders (song length)
 	uint16 m_iRestartPosition = 0;							// Restart position when looping

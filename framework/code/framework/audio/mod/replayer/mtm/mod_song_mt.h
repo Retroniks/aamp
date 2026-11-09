@@ -34,7 +34,7 @@ public:
 	};
 
 public:
-	FModuleSong_MT() : FModuleSong(TRACKER_MT) { }
+	FModuleSong_MT() : FModuleSong(FModuleTracker::MULTI_TRACKER) { }
 	~FModuleSong_MT() = default;
 
 	// Returns the sample header of a sample number - 1

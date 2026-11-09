@@ -50,7 +50,7 @@ public:
 	};
 
 public:
-	FModuleSong_Poly() : FModuleSong(TRACKER_POLY) { }
+	FModuleSong_Poly() : FModuleSong(FModuleTracker::POLY_TRACKER) { }
 	~FModuleSong_Poly() = default;
 
 	// Returns the header of an instrument number, empty for 0 and past the last instrument

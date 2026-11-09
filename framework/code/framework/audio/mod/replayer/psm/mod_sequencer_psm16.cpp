@@ -16,7 +16,7 @@ FModuleSequencer_PSM16::FModuleSequencer_PSM16(const FModuleSong* pSong, FModule
 	: FModuleSequencer(pState)
 	, m_pSong(static_cast<const FModuleSong_PSM16*>(pSong))
 {
-	F_ASSERT(pSong->IsTracker(FModuleSong::TRACKER_PSM16));
+	F_ASSERT(pSong->IsTracker(FModuleTracker::MASI_OLD));
 }
 
 // ----------------------------------------------------------------

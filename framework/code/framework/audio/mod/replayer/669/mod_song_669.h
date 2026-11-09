@@ -23,7 +23,7 @@ public:
 	static constexpr int NUM_ROWS		= 64;
 
 public:
-	FModuleSong_669() : FModuleSong(TRACKER_669) { }
+	FModuleSong_669() : FModuleSong(FModuleTracker::COMPOSER_669) { }
 	~FModuleSong_669() = default;
 
 	// Returns the tempo of a pattern, its ticks per row with 0 for 256

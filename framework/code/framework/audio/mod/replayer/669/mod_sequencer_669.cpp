@@ -20,7 +20,7 @@ FModuleSequencer_669::FModuleSequencer_669(const FModuleSong* pSong, FModuleStat
 	: FModuleSequencer(pState)
 	, m_pSong(static_cast<const FModuleSong_669*>(pSong))
 {
-	F_ASSERT(pSong->IsTracker(FModuleSong::TRACKER_669));
+	F_ASSERT(pSong->IsTracker(FModuleTracker::COMPOSER_669));
 }
 
 // ----------------------------------------------------------------
