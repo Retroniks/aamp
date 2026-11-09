@@ -29,29 +29,29 @@ struct ANotation
 // Function:	GetNotation
 // Description:	N/A
 // ----------------------------------------------------------------
-static ANotation GetNotation(const FModuleSong::LTracker Tracker)
+static ANotation GetNotation(const FModuleTracker Tracker)
 {
 	ANotation Notation;
 	switch (Tracker)
 	{
-		case FModuleSong::TRACKER_IT:
+		case FModuleTracker::IMPULSE_TRACKER:
 			Notation.m_Base = 10;
 			Notation.m_bLetterEffects = true;
 			Notation.m_pKeyOff = "===";
 			break;
-		case FModuleSong::TRACKER_ST3:
+		case FModuleTracker::SCREAM_TRACKER_3:
 			Notation.m_Base = 10;
 			Notation.m_bLetterEffects = true;
 			break;
-		case FModuleSong::TRACKER_ST2:
+		case FModuleTracker::SCREAM_TRACKER_2:
 			Notation.m_FirstInstrument = 0;
 			Notation.m_bLetterEffects = true;
 			break;
-		case FModuleSong::TRACKER_669:
+		case FModuleTracker::COMPOSER_669:
 			Notation.m_bLetterEffects = true;
 			break;
-		case FModuleSong::TRACKER_PSM:
-		case FModuleSong::TRACKER_PSM16:
+		case FModuleTracker::MASI:
+		case FModuleTracker::MASI_OLD:
 			Notation.m_FirstInstrument = 0;
 			break;
 		default:
@@ -149,12 +149,12 @@ static void WriteEffect(char* pText, const FModuleNote& Note, const ANotation& N
 // Function:	WriteVolume
 // Description:	Formats the two character volume column the way the tracker of the format shows it
 // ----------------------------------------------------------------
-static void WriteVolume(char* pText, const FModuleNote& Note, const FModuleSong::LTracker Tracker)
+static void WriteVolume(char* pText, const FModuleNote& Note, const FModuleTracker Tracker)
 {
 	const int Volume = Note.m_VolumeColumn;
 	switch (Tracker)
 	{
-		case FModuleSong::TRACKER_FT2:
+		case FModuleTracker::FASTTRACKER_2:
 		{
 			// FT2 draws filled triangles for the fine volume and panning slides, which the font has as full height outlines and angle brackets
 			static constexpr const char* COMMANDS[] = { "-", "+", "\xE2\x88\x87", "\xE2\x88\x86", "S", "V", "P", "<", ">", "M" };
@@ -166,7 +166,7 @@ static void WriteVolume(char* pText, const FModuleNote& Note, const FModuleSong:
 				WriteCommand(pText, Volume >= 0x60 ? COMMANDS[(Volume >> 4) - 6] : "?", DIGITS[Volume & 15]);
 			break;
 		}
-		case FModuleSong::TRACKER_IT:
+		case FModuleTracker::IMPULSE_TRACKER:
 		{
 			// IT shows the volume and the panning in decimal and the commands as a letter and a digit, A - F for the volume and G - H for the panning
 			if (!Note.HasMask(FModuleNote::MASK_VOLUME_COLUMN))
@@ -192,14 +192,14 @@ static void WriteVolume(char* pText, const FModuleNote& Note, const FModuleSong:
 			}
 			break;
 		}
-		case FModuleSong::TRACKER_ST3:
+		case FModuleTracker::SCREAM_TRACKER_3:
 			// ST3 shows the volume in decimal and zero means none
 			if (Volume != 0)
 				WriteNumber(pText, Volume - 1, 2, 10);
 			break;
-		case FModuleSong::TRACKER_ST2:
-		case FModuleSong::TRACKER_PSM:
-		case FModuleSong::TRACKER_PSM16:
+		case FModuleTracker::SCREAM_TRACKER_2:
+		case FModuleTracker::MASI:
+		case FModuleTracker::MASI_OLD:
 			if (Note.HasMask(FModuleNote::MASK_VOLUME_COLUMN))
 				WriteNumber(pText, Volume, 2, 16);
 			break;
@@ -235,7 +235,7 @@ void APatternVis::Update(const FModuleSong* pSong, const FModuleState& State)
 		return;
 
 	const FModulePattern& Pattern = pSong->GetPattern(iPattern);
-	const FModuleSong::LTracker Tracker = pSong->GetTracker();
+	const FModuleTracker Tracker = pSong->GetTracker();
 	const ANotation Notation = GetNotation(Tracker);
 	const int nRows = Pattern.GetNumRows();
 

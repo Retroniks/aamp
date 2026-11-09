@@ -370,8 +370,8 @@ bool AModulePlayerGuiApp::GetInterpolation(const FModuleSong& Song) const
 	if (m_Preferences.ReturnPropertyValue<bool>("DISABLEINTERPOLATION"))
 		return false;
 
-	// ProTracker specific interpolation setting for authentic Amiga sound
-	if (Song.IsTracker(FModuleSong::TRACKER_PT) && m_Preferences.ReturnPropertyValue<bool>("MOD_DISABLEINTERPOLATION"))
+	// Protracker specific interpolation setting for authentic Amiga sound
+	if (Song.IsTracker(FModuleTracker::PROTRACKER) && m_Preferences.ReturnPropertyValue<bool>("MOD_DISABLEINTERPOLATION"))
 		return false;
 
 	return true;

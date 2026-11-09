@@ -253,41 +253,41 @@ void AMainFrame::UpdateApp(const FStepInfo& StepInfo)
 			const char* pReplayerString = "";
 			switch (m_pPlayer->GetSong()->GetTracker())
 			{
-				case FModuleSong::TRACKER_PT:
+				case FModuleTracker::PROTRACKER:
 					pReplayerString = "PT";
 					break;
-				case FModuleSong::TRACKER_ST3:
+				case FModuleTracker::SCREAM_TRACKER_3:
 					pReplayerString = "ST3";
 					break;
-				case FModuleSong::TRACKER_FT2:
+				case FModuleTracker::FASTTRACKER_2:
 					pReplayerString = "FT2";
 					break;
-				case FModuleSong::TRACKER_IT:
+				case FModuleTracker::IMPULSE_TRACKER:
 					pReplayerString = "IT";
 					break;
-				case FModuleSong::TRACKER_PSM:
-				case FModuleSong::TRACKER_PSM16:
+				case FModuleTracker::MASI:
+				case FModuleTracker::MASI_OLD:
 					pReplayerString = "MASI";
 					break;
-				case FModuleSong::TRACKER_ST2:
+				case FModuleTracker::SCREAM_TRACKER_2:
 					pReplayerString = "ST2";
 					break;
-				case FModuleSong::TRACKER_MT:
+				case FModuleTracker::MULTI_TRACKER:
 					pReplayerString = "MT";
 					break;
-				case FModuleSong::TRACKER_669:
+				case FModuleTracker::COMPOSER_669:
 					pReplayerString = "669";
 					break;
-				case FModuleSong::TRACKER_POLY:
+				case FModuleTracker::POLY_TRACKER:
 					pReplayerString = "PTM";
 					break;
-				case FModuleSong::TRACKER_DT:
+				case FModuleTracker::DIGITRAKKER:
 					pReplayerString = "DT";
 					break;
-				case FModuleSong::TRACKER_UT:
+				case FModuleTracker::ULTRA_TRACKER:
 					pReplayerString = "UT";
 					break;
-				case FModuleSong::TRACKER_XT:
+				case FModuleTracker::X_TRACKER:
 					pReplayerString = "XT";
 					break;
 				default:

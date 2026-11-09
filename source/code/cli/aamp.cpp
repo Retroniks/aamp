@@ -469,13 +469,13 @@ void AMoudlePlayerConsoleApp::PrintUsage(bool bPrintHeading)
 	printf("  %-30sMatches any number of directories including inside ZIP archives\n",	"**");
 	print("\n");
 	print("Supported file formats:\n");
-	printf("  %-30sProTracker\n",					".MOD");
+	printf("  %-30sProtracker\n",					".MOD");
+	printf("  %-30sFastTracker 2\n",				".XM");
+	printf("  %-30sScream Tracker 2\n",				".STM");
 	printf("  %-30sScream Tracker 3\n",				".S3M");
 	printf("  %-30sImpulse Tracker\n",				".IT");
-	printf("  %-30sFastTracker 2\n",				".XM");
 	printf("  %-30sMulti Track\n",					".MTM");
 	printf("  %-30sEpic MegaGames MASI\n",			".PSM");
-	printf("  %-30sScream Tracker 2\n",				".STM");
 	printf("  %-30sComposer 669\n",					".669");
 	printf("  %-30sPoly Tracker\n",					".PTM");
 	printf("  %-30sDigitrakker\n",					".MDL");
