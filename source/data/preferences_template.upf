@@ -46,6 +46,18 @@
 	}
 },
 {
+	"Key": "Hue",
+	"DisplayName": "Hue Shift",
+	"Value": int "0",
+
+	"Constraint":
+	{
+		"Type": "Clamp",
+		"Min": int "0",
+		"Max": int "360"
+	}
+},
+{
 	"Key": "bReducedFPS",
 	"DisplayName": "Reduced FPS",
 	"Value": bool "false"

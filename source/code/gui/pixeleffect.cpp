@@ -106,6 +106,61 @@ static constexpr APixelModeInfo MODES[] =
 F_ASSERT_STATIC(F_ARRAY_LENGTH(MODES) == APixelEffect::NUM_MODES);
 
 // ----------------------------------------------------------------
+// Function:	GetModeIndex
+// Description:	N/A
+// ----------------------------------------------------------------
+static int GetModeIndex(APixelMode Mode)
+{
+	const int iMode = int(Mode);
+	F_ASSERT(iMode >= 0 && iMode < APixelEffect::NUM_MODES);
+	return iMode;
+}
+
+// ----------------------------------------------------------------
+// Function:	RotatePaletteHue
+// Description:	N/A
+// ----------------------------------------------------------------
+static void RotatePaletteHue(uint8* pColor, float32 Hue)
+{
+	const float32 R = float32(pColor[0]);
+	const float32 G = float32(pColor[1]);
+	const float32 B = float32(pColor[2]);
+	const float32 MinColor = FMin3(R, G, B);
+	const float32 MaxColor = FMax3(R, G, B);
+	const float32 Chroma = MaxColor - MinColor;
+	if (Chroma == 0.0f)
+		return;
+
+	float32 Sector;
+	if (R == MaxColor)
+		Sector = (G - B) / Chroma;
+	else if (G == MaxColor)
+		Sector = 2.0f + (B - R) / Chroma;
+	else
+		Sector = 4.0f + (R - G) / Chroma;
+
+	Sector += Hue * 6.0f;
+	Sector -= FMath::Floor(Sector / 6.0f) * 6.0f;
+
+	const float32 Rising = (Sector - FMath::Floor(Sector)) * Chroma;
+	const float32 Falling = Chroma - Rising;
+
+	vec3 Color;
+	switch (int(Sector) % 6)
+	{
+		case 0: Color = vec3(Chroma, Rising, 0.0f); break;
+		case 1: Color = vec3(Falling, Chroma, 0.0f); break;
+		case 2: Color = vec3(0.0f, Chroma, Rising); break;
+		case 3: Color = vec3(0.0f, Falling, Chroma); break;
+		case 4: Color = vec3(Rising, 0.0f, Chroma); break;
+		default: Color = vec3(Chroma, 0.0f, Falling); break;
+	}
+
+	for (int iChannel = 0; iChannel < 3; iChannel++)
+		pColor[iChannel] = uint8(FClamp(FMath::RoundToInt32(Color[iChannel] + MinColor), 0, 255));
+}
+
+// ----------------------------------------------------------------
 // Function:	APixelEffect
 // Description:	Here since the targets are incomplete types
 // ----------------------------------------------------------------
@@ -136,7 +191,7 @@ void APixelEffect::Update(const FStepInfo& StepInfo, const ivec2& AreaSize, floa
 		m_bClearPending = true;
 	}
 
-	const APixelModeInfo& Info = MODES[int(m_Mode)];
+	const APixelModeInfo& Info = MODES[GetModeIndex(m_Mode)];
 
 	m_PixelSize = FMax(1, FMath::RoundToInt32(float32(PIXEL_SIZE) * DisplayScale));
 	m_Size = ivec2((AreaSize.x + m_PixelSize - 1) / m_PixelSize, (AreaSize.y + m_PixelSize - 1) / m_PixelSize + FEED_ROWS);
@@ -209,7 +264,19 @@ void APixelEffect::Render(FRenderContext* pRC, int iPass, const FGpuGeometry* pU
 	if (m_Size.x > m_TargetSize.x || m_Size.y > m_TargetSize.y)
 		Resize(pRC->GetGpuContext());
 
-	if (m_iPaletteMode != int(m_Mode))
+	// Render runs after the previous frame has finished using these textures
+	if (m_PaletteHue != m_Hue)
+	{
+		for (FGpuGraphicsAttrib& rAttrib : m_aPaintAttribs)
+			rAttrib.SetTexture(1, nullptr, F_GPU_SAMPLER_NEAREST_CLAMP);
+		for (FUniquePtr<FGpuTexture>& rTexture : m_aPaletteTextures)
+			rTexture.Reset();
+
+		m_iPaletteMode = -1;
+		m_PaletteHue = m_Hue;
+	}
+
+	if (m_iPaletteMode != GetModeIndex(m_Mode))
 		BindPalette(pRC->GetGpuContext());
 
 	if (m_bClearPending)
@@ -223,7 +290,7 @@ void APixelEffect::Render(FRenderContext* pRC, int iPass, const FGpuGeometry* pU
 		m_bClearPending = false;
 	}
 
-	const APixelModeInfo& Info = MODES[int(m_Mode)];
+	const APixelModeInfo& Info = MODES[GetModeIndex(m_Mode)];
 
 	int iSource = m_iCurrent ^ (m_nPendingSteps & 1);
 	for (int iStep = 0; iStep < m_nPendingSteps; iStep++)
@@ -320,12 +387,13 @@ void APixelEffect::Resize(FGpuContext* pContext)
 
 // ----------------------------------------------------------------
 // Function:	BindPalette
-// Description:	Palettes stay until released
+// Description:	N/A
 // ----------------------------------------------------------------
 void APixelEffect::BindPalette(FGpuContext* pContext)
 {
-	const APixelModeInfo& Info = MODES[int(m_Mode)];
-	FUniquePtr<FGpuTexture>& rTexture = m_aPaletteTextures[int(m_Mode)];
+	const int iMode = GetModeIndex(m_Mode);
+	const APixelModeInfo& Info = MODES[iMode];
+	FUniquePtr<FGpuTexture>& rTexture = m_aPaletteTextures[iMode];
 
 	// Blends linearly between the keys
 	if (rTexture == nullptr)
@@ -344,6 +412,10 @@ void APixelEffect::BindPalette(FGpuContext* pContext)
 
 			for (int iChannel = 0; iChannel < 4; iChannel++)
 				aPalette[i * 4 + iChannel] = uint8(FMath::RoundToInt32(FMath::Lerp(float32(Key0.m_aColor[iChannel]), float32(Key1.m_aColor[iChannel]), t)));
+
+			// Always start from the original palette, alpha is unaffected
+			if (m_PaletteHue != 0)
+				RotatePaletteHue(&aPalette[i * 4], -float32(m_PaletteHue) / 360.0f);
 		}
 
 		FGpuTextureDesc Desc;
@@ -357,5 +429,5 @@ void APixelEffect::BindPalette(FGpuContext* pContext)
 	for (FGpuGraphicsAttrib& rAttrib : m_aPaintAttribs)
 		rAttrib.SetTexture(1, rTexture.GetPtr(), F_GPU_SAMPLER_NEAREST_CLAMP);
 
-	m_iPaletteMode = int(m_Mode);
+	m_iPaletteMode = iMode;
 }

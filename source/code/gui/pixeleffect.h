@@ -62,6 +62,8 @@ public:
 	void FeedLevels(const float32* pLevels, int nChannels, int ChannelPitch, int LeftBarX, int RightBarX, int BarWidth);
 	// Stops feeding so the energy dies down
 	void StopFeed();
+	// Sets the final UI hue shift in degrees to compensate when generating palettes
+	void SetHue(int Hue) { m_Hue = Hue % 360; }
 	// Creates the targets and records the pending steps
 	void Render(FRenderContext* pRC, int iPass, const FGpuGeometry* pUnitQuad);
 	// Paints the current target scaled up into the area
@@ -92,5 +94,7 @@ private:
 	int m_nPendingSteps = 0;
 	int m_iCurrent = 0;
 	int m_iPaletteMode = -1;
+	int m_Hue = 0;
+	int m_PaletteHue = 0;
 	bool m_bClearPending = false;
 };

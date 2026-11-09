@@ -251,11 +251,12 @@ void AModulePlayerGuiApp::Render(FWindow* pWindow, const FStepInfo& StepInfo)
 	{
 		// The framebuffer can be larger than the drawable, so only the part the canvas rendered to is sampled
 		const ivec2 FramebufferSize = m_UIFramebuffer->GetDimensions();
-		const vec4* pUVScale = m_RenderContext->Alloc<vec4>(float32(DrawableSize.x) / float32(FramebufferSize.x), float32(DrawableSize.y) / float32(FramebufferSize.y), 0.0f, 0.0f);
+		const float32 Hue = float32(m_Preferences.ReturnPropertyValue<int>("Hue") % 360) / 360.0f;
+		const vec4* pUVScaleAndHue = m_RenderContext->Alloc<vec4>(float32(DrawableSize.x) / float32(FramebufferSize.x), float32(DrawableSize.y) / float32(FramebufferSize.y), Hue, 0.0f);
 
 		FGpuGraphicsAttrib* pAttrib = m_RenderContext->AllocGraphicsAttrib();
 		pAttrib->SetShader("blit");
-		pAttrib->SetShaderConstants(0, pUVScale, sizeof(vec4));
+		pAttrib->SetShaderConstants(0, pUVScaleAndHue, sizeof(vec4));
 		pAttrib->SetVertexAttribUsageMask(F_GPU_VATTRIB_BIT_POSITION);
 		pAttrib->SetTexture(0, m_UIFramebuffer->GetColorAttachment(0), pGpuContext->GetBuiltinSampler(F_GPU_SAMPLER_NEAREST));
 		pAttrib->SetZTest(F_GPU_TEST_ALWAYS);
@@ -383,7 +384,10 @@ bool AModulePlayerGuiApp::GetInterpolation(const FModuleSong& Song) const
 // ----------------------------------------------------------------
 void AModulePlayerGuiApp::SetPreferences(const FPropertyMapStringKey& Preferences)
 {
+	const bool bThemeChanged = Preferences.ReturnPropertyValue<int>("THEME") != m_Preferences.ReturnPropertyValue<int>("THEME");
 	m_Preferences = Preferences;
+	if (bThemeChanged)
+		m_Preferences.SetPropertyValue("Hue", 0);
 
 	ApplyPreferences();
 	SavePreferences();
@@ -444,6 +448,7 @@ void AModulePlayerGuiApp::ApplyPreferences()
 
 	// GUI preferences
 	m_MainFrame->SetDisplayDirectoryLevels(nDirectoryLevels);
+	m_MainFrame->GetPatternView()->SetHue(m_Preferences.ReturnPropertyValue<int>("Hue"));
 
 	ApplyVisualization(Visualization);
 }

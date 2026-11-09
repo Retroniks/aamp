@@ -117,6 +117,8 @@ public:
 	void UpdatePlayerState(const FStepInfo&);
 	// Selects the visualization mode
 	void SetVisualization(AVisualization Visualization);
+	// Compensates the pixel effect palette for the final UI hue shift
+	void SetHue(int Hue) { m_PixelEffect.SetHue(Hue); }
 	// Sets the analyzer that feeds the spectrum modes and the pixel effects fed by the spectrum
 	void SetSpectrumAnalyzer(FMixerDSP_SpectrumAnalyzer* pAnalyzer) { m_pSpectrumAnalyzer = pAnalyzer; }
 	// Frees the pixel effect targets before the context is destroyed
