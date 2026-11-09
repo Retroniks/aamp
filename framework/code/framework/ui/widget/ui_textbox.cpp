@@ -522,7 +522,7 @@ int FTextBox::GetTextStyle(const FStyleSheet* pStyleSheet) const
 {
 	const FStyle& Style = GetStyle(pStyleSheet);
 
-	int TextStyle = 0;
+	int TextStyle = Style.GetTextStyle();
 
 	if (m_TextBoxFlags.IsSet(TEXTBOXFLAG_MULTILINE))
 		TextStyle |= Style.m_TextStyle.IsSet(FStyle::TEXTSTYLE_WORDWRAP) ? F_TEXTSTYLE_WORDWRAP : 0;

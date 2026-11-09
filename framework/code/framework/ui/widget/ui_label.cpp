@@ -106,7 +106,7 @@ int FLabel::GetTextStyle(const FStyleSheet* pStyleSheet) const
 {
 	const FStyle& Style = GetStyle(pStyleSheet);
 
-	int TextStyle = F_TEXTSTYLE_ALIGN_V_CENTER;
+	int TextStyle = F_TEXTSTYLE_ALIGN_V_CENTER | Style.GetTextStyle();
 
 	if (Style.m_TextStyle.IsSet(FStyle::TEXTSTYLE_WORDWRAP))
 		TextStyle |= F_TEXTSTYLE_WORDWRAP;

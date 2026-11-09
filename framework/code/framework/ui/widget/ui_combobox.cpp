@@ -106,13 +106,14 @@ void FComboBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FC
 		pStyleSheet->PaintBrush(pCanvas, "COMBOBOX.UP", Rect);
 	}
 
-	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
+	const FStyle& Style = GetStyle(pStyleSheet);
+	const FFont* pFont = pStyleSheet->GetFont(Style);
 	const FColor32& TextColor = bDisabled ? pStyleSheet->GetColor(F_UI_COLOR_DISABLEDTEXT) : GetTextColor(pStyleSheet);
 
 	if (m_Values.IsValidIndex(m_iSelected))
 	{
 		const FCanvasRect TextRect = Rect - GetPadding(pStyleSheet);
-		pCanvas->PaintText(TextRect.GetTranslated(TextOffset), m_Values[m_iSelected], pFont, TextColor, F_TEXTSTYLE_ALIGN_V_CENTER);
+		pCanvas->PaintText(TextRect.GetTranslated(TextOffset), m_Values[m_iSelected], pFont, TextColor, F_TEXTSTYLE_ALIGN_V_CENTER | Style.GetTextStyle());
 	}
 
 	if (bDisabled)

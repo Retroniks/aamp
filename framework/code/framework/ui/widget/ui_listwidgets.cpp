@@ -47,7 +47,7 @@ void FIconStringListWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanv
 		}
 	}
 
-	pCanvas->PaintText(TextRect, m_Text, pFont, GetTextColor(pStyleSheet), F_TEXTSTYLE_ALIGN_V_CENTER);
+	pCanvas->PaintText(TextRect, m_Text, pFont, GetTextColor(pStyleSheet), F_TEXTSTYLE_ALIGN_V_CENTER | GetStyle(pStyleSheet).GetTextStyle());
 
 	PaintSelection(pStyleSheet, pCanvas, ContentRect, PaintFlags);
 }

@@ -119,7 +119,7 @@ void FButton::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCan
 		const FFont* pFont = pStyleSheet->GetFont(Style);
 		const FColor32& TextColor = bDisabled ? pStyleSheet->GetColor(F_UI_COLOR_DISABLEDTEXT) : GetTextColor(pStyleSheet);
 
-		pCanvas->PaintText(Rect.GetTranslated(ContentOffset), m_Text, pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER);
+		pCanvas->PaintText(Rect.GetTranslated(ContentOffset), m_Text, pFont, TextColor, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER | Style.GetTextStyle());
 	}
 
 	if (Style.m_BrushName.IsValidKey())

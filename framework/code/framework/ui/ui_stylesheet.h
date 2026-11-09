@@ -24,7 +24,8 @@ class FTextProcessor;
 // Global style flags
 enum FGlobalStyleFlags
 {
-	F_UI_STYLEFLAG_ANIMATE	= F_BIT(0), // Animations is allowed
+	F_UI_STYLEFLAG_ANIMATE		= F_BIT(0), // Animations is allowed
+	F_UI_STYLEFLAG_DROPSHADOW	= F_BIT(1), // Styles paint their text with a drop shadow unless they turn it off
 };
 
 extern const FHashKey F_UI_COLOR_SELECTION;
@@ -131,6 +132,7 @@ struct FStyle
 		TEXTSTYLE_ALIGN_CENTER	= F_BIT(0),
 		TEXTSTYLE_ALIGN_RIGHT	= F_BIT(1),
 		TEXTSTYLE_WORDWRAP		= F_BIT(2),
+		TEXTSTYLE_DROPSHADOW	= F_BIT(3),
 	};
 
 	FStyle();
@@ -138,6 +140,8 @@ struct FStyle
 
 	// Load from property tree
 	void Load(const FPropertyMapHashKey&, float32 DisplayScale);
+	// Returns the FTextStyle flags the style adds to the layout flags of the widget, such as the drop shadow
+	int GetTextStyle() const { return m_TextStyle.IsSet(TEXTSTYLE_DROPSHADOW) ? F_TEXTSTYLE_DROPSHADOW : 0; }
 
 	// Font to use
 	FHashKey m_FontName;
@@ -217,6 +221,8 @@ private:
 	FHashMap<FHashKey, FStyleBrush> m_Brushes;
 	// All image definitions
 	FFlatMap<FHashKey, FStyle> m_Styles;
+	// Style returned for a missing name, with the defaults of the global style flags
+	FStyle m_DefaultStyle;
 	// Color palette
 	FFlatMap<FHashKey, FColor32> m_ColorPalette;
 	// Type faces

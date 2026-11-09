@@ -30,9 +30,10 @@ bool FGroupBox::Setup(const FPropertyMapStringKey& Properties)
 // ----------------------------------------------------------------
 void FGroupBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int /*PaintFlags*/) const
 {
-	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
+	const FStyle& Style = GetStyle(pStyleSheet);
+	const FFont* pFont = pStyleSheet->GetFont(Style);
 
-	pCanvas->PaintText(Rect, m_Caption, pFont, GetTextColor(pStyleSheet));
+	pCanvas->PaintText(Rect, m_Caption, pFont, GetTextColor(pStyleSheet), Style.GetTextStyle());
 }
 
 // ----------------------------------------------------------------

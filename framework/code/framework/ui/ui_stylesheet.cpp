@@ -15,7 +15,7 @@
 
 static constexpr const char* SIZE_RULE_ENUM_STRINGS[] = { "fill", "auto", "auto_vertical", "auto_horizontal", nullptr };
 static constexpr const char* ANIMATION_FLAG_STRINGS[] = { "fade", "width", "height", nullptr };
-static constexpr const char* TEXT_STYLE_FLAG_STRINGS[] = { "align_center", "align_right", "wordwrap", nullptr };
+static constexpr const char* TEXT_STYLE_FLAG_STRINGS[] = { "align_center", "align_right", "wordwrap", "dropshadow", nullptr };
 static constexpr const char* VERTICAL_ALIGNMENT_ENUM_STRINGS[] = { "above", "top", "center", "bottom", "below", nullptr };
 static constexpr const char* HORIZONTAL_ALIGNMENT_ENUM_STRINGS[] = { "left_of", "left", "center", "right", "right_of" , nullptr };
 static constexpr const char* FONT_HINTING_ENUM_STRINGS[] = { "none", "normal", "light", nullptr };
@@ -381,8 +381,12 @@ bool FStyleSheet::Load(FGpuContext* pContext, const FString& Filename, LBitmapLo
 	m_Brushes.Clear();
 	m_Generation = ms_NextGeneration++;
 
-	const char* ppGlobalStyleFlagStrings[] = { "animate", nullptr };
+	const char* ppGlobalStyleFlagStrings[] = { "animate", "dropshadow", nullptr };
 	Properties.ParseFlags("FLAGS", ppGlobalStyleFlagStrings, m_Flags);
+
+	// Every style starts from the global defaults and its own TextStyle flags can turn them off
+	m_DefaultStyle = FStyle();
+	m_DefaultStyle.m_TextStyle.Set(FStyle::TEXTSTYLE_DROPSHADOW, m_Flags.IsSet(F_UI_STYLEFLAG_DROPSHADOW));
 
 	// Load color palette
 	{
@@ -537,7 +541,7 @@ bool FStyleSheet::Load(FGpuContext* pContext, const FString& Filename, LBitmapLo
 		{
 			F_ASSERT(It->IsMap());
 
-			FStyle Style;
+			FStyle Style = m_DefaultStyle;
 			Style.Load(It->GetMap(), DisplayScale);
 
 			m_Styles[It.GetKey()] = Style;
@@ -601,8 +605,7 @@ const FStyle& FStyleSheet::FindStyle(const FHashKey& NameHash) const
 			return *It;
 	}
 
-	static const FStyle Dummy;
-	return Dummy;
+	return m_DefaultStyle;
 }
 
 // ----------------------------------------------------------------
