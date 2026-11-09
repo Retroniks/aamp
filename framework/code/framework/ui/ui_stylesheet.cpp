@@ -26,6 +26,9 @@ extern constexpr FHashKey F_UI_COLOR_DROPTARGET_VALID = "DROPTARGETVALID";
 extern constexpr FHashKey F_UI_COLOR_DROPTARGET_INVALID = "DROPTARGETINVALID";
 extern constexpr FHashKey F_UI_COLOR_DISABLEDTEXT = "DISABLEDTEXT";
 
+// Starts at 1 so a cache with generation 0 never matches a sheet
+uint32 FStyleSheet::ms_NextGeneration = 1;
+
 // ----------------------------------------------------------------
 // Function:	ScaleDisplay
 // Description:	N/A
@@ -355,6 +358,14 @@ void FStyle::Load(const FPropertyMapHashKey& Properties, float32 DisplayScale)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
+// Function:	FStyleSheet
+// Description:	N/A
+// ----------------------------------------------------------------
+FStyleSheet::FStyleSheet() : m_Generation(ms_NextGeneration++)
+{
+}
+
+// ----------------------------------------------------------------
 // Function:	Load
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -365,8 +376,10 @@ bool FStyleSheet::Load(FGpuContext* pContext, const FString& Filename, LBitmapLo
 	if (!FPropertyUtil::ParseText(Filename, Properties))
 		return false;
 
+	// Styles cached from the previous load refer to the cleared maps
 	m_Styles.Clear();
 	m_Brushes.Clear();
+	m_Generation = ms_NextGeneration++;
 
 	const char* ppGlobalStyleFlagStrings[] = { "animate", nullptr };
 	Properties.ParseFlags("FLAGS", ppGlobalStyleFlagStrings, m_Flags);

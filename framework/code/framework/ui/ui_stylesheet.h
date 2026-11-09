@@ -189,6 +189,9 @@ public:
 	using LBitmapLoader = FDelegate<bool(const FString&, FBitmap&)>;
 	using LTypeFaceLoader = FDelegate<FSharedPtr<const FTypeFace>(const FString&)>;
 
+	FStyleSheet();
+	~FStyleSheet() = default;
+
 	// Load from file
 	bool Load(FGpuContext* pContext, const FString& Filename, LBitmapLoader pfnBitmapLoader, LTypeFaceLoader pfnTypeFaceLoader, float32 DisplayScale = 1.0f);
 	// Paint a brush
@@ -206,6 +209,8 @@ public:
 	const FColor32& GetColor(const FHashKey& Name) const { return m_ColorPalette[Name]; }
 	// Returns global style flags
 	const FFlagField<FGlobalStyleFlags>& GetFlagField() const { return m_Flags; }
+	// Returns a value that is unique for every construction and load, never 0
+	uint32 GetGeneration() const { return m_Generation; }
 
 private:
 	// Brush definitions
@@ -220,9 +225,14 @@ private:
 	FUniquePtr<FGpuTexture> m_Texture;
 	// Style flags
 	FFlagField<FGlobalStyleFlags> m_Flags;
+	// Lets caches detect styles from another sheet or an earlier load, which a pointer can't
+	uint32 m_Generation;
 
 #ifdef F_ENABLE_STRINGHASH_DEBUG
 	// Brush names already warned about, since lookups repeat every frame
 	mutable FArray<FHashKey> m_WarnedMissingBrushes;
 #endif
+
+	// Generation of the next construction or load
+	static uint32 ms_NextGeneration;
 };

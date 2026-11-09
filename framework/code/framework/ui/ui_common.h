@@ -18,13 +18,13 @@ struct FStyle;
 class FCachedStyle
 {
 public:
-	FCachedStyle() : m_pStyleSheet(nullptr), m_pStyle(nullptr) { }
+	FCachedStyle() : m_Generation(0), m_pStyle(nullptr) { }
 
 	// Returns the cached style
 	const FStyle& Get(const FStyleSheet* pStyleSheet, const FHashKey& Name) const;
 
 private:
-	mutable const FStyleSheet* m_pStyleSheet;
+	mutable uint32 m_Generation;
 	mutable const FStyle* m_pStyle;
 	mutable FHashKey m_Name;
 };
@@ -36,7 +36,7 @@ private:
 class FCachedDesiredSize
 {
 public:
-	FCachedDesiredSize() : m_pStyleSheet(nullptr), m_bDirty(true) { }
+	FCachedDesiredSize() : m_Generation(0), m_bDirty(true) { }
 
 	// Assigns a new size and clear dirty flag
 	void Refresh(const FStyleSheet* pStyleSheet, const ivec2& DesiredSize);
@@ -49,7 +49,7 @@ public:
 	operator const ivec2& () const { return m_DesiredSize; }
 
 private:
-	const FStyleSheet* m_pStyleSheet;
+	uint32 m_Generation;
 	ivec2 m_DesiredSize;
 	bool m_bDirty;
 };

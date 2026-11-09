@@ -13,10 +13,10 @@
 // ----------------------------------------------------------------
 const FStyle& FCachedStyle::Get(const FStyleSheet* pStyleSheet, const FHashKey& Name) const
 {
-	if (!m_pStyle || pStyleSheet != m_pStyleSheet || Name != m_Name)
+	if (m_Generation != pStyleSheet->GetGeneration() || Name != m_Name)
 	{
 		m_Name = Name;
-		m_pStyleSheet = pStyleSheet;
+		m_Generation = pStyleSheet->GetGeneration();
 		m_pStyle = &pStyleSheet->FindStyle(Name);
 	}
 
@@ -29,7 +29,7 @@ const FStyle& FCachedStyle::Get(const FStyleSheet* pStyleSheet, const FHashKey& 
 // ----------------------------------------------------------------
 void FCachedDesiredSize::Refresh(const FStyleSheet* pStyleSheet, const ivec2& DesiredSize)
 {
-	m_pStyleSheet = pStyleSheet;
+	m_Generation = pStyleSheet->GetGeneration();
 	m_DesiredSize = DesiredSize;
 	m_bDirty = false;
 }
@@ -40,5 +40,5 @@ void FCachedDesiredSize::Refresh(const FStyleSheet* pStyleSheet, const ivec2& De
 // ----------------------------------------------------------------
 bool FCachedDesiredSize::IsDirty(const FStyleSheet* pStyleSheet) const
 {
-	return m_bDirty || m_pStyleSheet != pStyleSheet;
+	return m_bDirty || m_Generation != pStyleSheet->GetGeneration();
 }

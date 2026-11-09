@@ -538,6 +538,35 @@ static int FUnitTest_FPropertyMap()
 			return ErrorLine;
 	}
 
+	// Keys before a file join override it and inherit missing nested properties
+	{
+		FGuid64 Guid;
+		Guid.Generate();
+		const FString ParentPath = Guid.GetStringValue() + "_base.tmp";
+		const FString ChildPath = Guid.GetStringValue() + "_theme.tmp";
+		int ErrorLine = 0;
+		if (!WritePropertyMapTextFile(ParentPath, "\"Brushes\": { \"Button\": { \"Bitmap\": \"base.png\", \"Margin\": int \"4\" } }, \"Fonts\": { \"Size\": int \"14\" }"))
+			ErrorLine = __LINE__;
+		else if (!WritePropertyMapTextFile(ChildPath, FStringFormat("\"Brushes\": { \"Button\": { \"Bitmap\": \"light.png\" } }, join: file \"%s\"", ParentPath.GetPtr())))
+			ErrorLine = __LINE__;
+		else
+		{
+			FPropertyMapStringKey Map;
+			if (!FPropertyUtil::ParseText(ChildPath, Map))
+				ErrorLine = __LINE__;
+			else
+			{
+				const auto& Brush = Map.GetMap("Brushes").GetMap("Button");
+				if (Brush.ReturnPropertyValue<FString>("Bitmap") != "light.png" || Brush.ReturnPropertyValue<int>("Margin") != 4 || Map.GetMap("Fonts").ReturnPropertyValue<int>("Size") != 14)
+					ErrorLine = __LINE__;
+			}
+		}
+		FFileSystem::DeleteFile(ChildPath);
+		FFileSystem::DeleteFile(ParentPath);
+		if (ErrorLine != 0)
+			return ErrorLine;
+	}
+
 	return 0;
 }
 F_UNITTEST_REGISTER("FPropertyMap", nullptr, FUnitTest_FPropertyMap);

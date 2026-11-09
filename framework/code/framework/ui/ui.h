@@ -73,6 +73,8 @@ public:
 	void RequestCursor(FSystemCursor Cursor);
 	// Set OS display scale used for stylesheet-driven UI layout
 	void SetDisplayScale(float32 Scale);
+	// Reload stylesheet for the current display scale and rearrange and repaint everything
+	bool ReloadStyleSheet();
 
 	// Handle and dispatch input events
 	void HandleInputEvent(const FInputState&, const FInputEvent&);
@@ -124,7 +126,6 @@ public:
 	FSharedPtr<FWidget> GetFocusedWidget() const;
 	// Returns the previous focused widget (thread-safe)
 	FSharedPtr<FWidget> GetPreviousFocusedWidget() const;
-
 	// Returns the currently hovered widget (thread-safe)
 	FSharedPtr<FWidget> GetHoveredWidget() const;
 	// Returns the thread pool
@@ -139,8 +140,8 @@ public:
 	float32 GetDisplayScale() const { return m_DisplayScale; }
 
 private:
-	// Reload stylesheet for the current display scale
-	bool ReloadStyleSheet();
+	// Rearrange every widget in the logical widget tree, including hidden ones
+	void RearrangeRecursively(const FSharedPtr<FWidget>&);
 	// Update
 	void Update(FApplication*, const FCanvasRect& Viewport, const FInputState& InputState, const FStepInfo& StepInfo);
 	// Paint

@@ -111,6 +111,27 @@ void FUserInterface::UpdateAndPaint(FApplication* pApp, FWindow* pWindow, FCanva
 }
 
 // ----------------------------------------------------------------
+// Function:	RearrangeRecursively
+// Description:	Includes hidden children
+// ----------------------------------------------------------------
+void FUserInterface::RearrangeRecursively(const FSharedPtr<FWidget>& Widget)
+{
+	if (Widget != nullptr)
+	{
+		Widget->Rearrange(false);
+
+		if (Widget->IsClass<FCompoundWidget>())
+		{
+			FArrayInplace<FSharedPtr<FWidget>, 32, true> Children;
+			FSafeCast<FCompoundWidget>(Widget)->GetChildren(Children);
+
+			for (const FSharedPtr<FWidget>& Child : Children)
+				RearrangeRecursively(Child);
+		}
+	}
+}
+
+// ----------------------------------------------------------------
 // Function:	Update
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -273,6 +294,21 @@ void FUserInterface::RequestCursor(FSystemCursor Cursor)
 }
 
 // ----------------------------------------------------------------
+// Function:	SetDisplayScale
+// Description:	N/A
+// ----------------------------------------------------------------
+void FUserInterface::SetDisplayScale(float32 Scale)
+{
+	const float32 NewScale = Scale > 0.0f ? Scale : 1.0f;
+	if (NewScale != m_DisplayScale)
+	{
+		m_DisplayScale = NewScale;
+
+		ReloadStyleSheet();
+	}
+}
+
+// ----------------------------------------------------------------
 // Function:	ReloadStyleSheet
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -287,26 +323,10 @@ bool FUserInterface::ReloadStyleSheet()
 
 	m_pStyleSheet = pStyleSheet;
 
+	RearrangeRecursively(m_RootWidget);
+	RepaintAll();
+
 	return true;
-}
-
-// ----------------------------------------------------------------
-// Function:	SetDisplayScale
-// Description:	N/A
-// ----------------------------------------------------------------
-void FUserInterface::SetDisplayScale(float32 Scale)
-{
-	const float32 NewScale = Scale > 0.0f ? Scale : 1.0f;
-	if (NewScale != m_DisplayScale)
-	{
-		m_DisplayScale = NewScale;
-
-		ReloadStyleSheet();
-		RepaintAll();
-
-		if (m_RootWidget)
-			m_RootWidget->Rearrange();
-	}
 }
 
 // ----------------------------------------------------------------
