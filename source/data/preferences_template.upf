@@ -1,3 +1,8 @@
+// Stylesheet files in the same order as the Theme combo box values
+"ThemeFiles": [
+	"styles/default/style.uistyle"
+],
+
 {
 	"Key": "Version",
 	"Value": int "1",
@@ -10,7 +15,6 @@
 {
 	"Key": "Theme",
 	"Value": int "0",
-	"bHidden": bool "true",
 
 	"Widget":
 	{

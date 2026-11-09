@@ -204,6 +204,13 @@ void AModulePlayerGuiApp::Render(FWindow* pWindow, const FStepInfo& StepInfo)
 	if (DrawableSize.x == 0 || DrawableSize.y == 0)
 		return;
 
+	// Replace styles outside widget callbacks and before any layout or paint references are acquired
+	if (m_bThemeChangePending)
+	{
+		m_bThemeChangePending = false;
+		m_UserInterface->ReloadStyleSheet();
+	}
+
 	// Viewport
 	FViewport Viewport(DrawableSize);
 	Viewport.SetOrthographicProjection();
@@ -403,6 +410,8 @@ void AModulePlayerGuiApp::SavePreferences()
 // ----------------------------------------------------------------
 void AModulePlayerGuiApp::ApplyPreferences()
 {
+	m_bThemeChangePending = m_Preferences.ReturnPropertyValue<int>("THEME") != m_iLoadedTheme;
+
 	// Audio changes
 	if (!ApplyAudioDriverChanges())
 	{
@@ -1218,22 +1227,45 @@ void AModulePlayerGuiApp::StopAndSavePipelineRecord()
 
 // ----------------------------------------------------------------
 // Function:	LoadStyleSheet
-// Description:	Style sheet loader invoked by FUserInterface, initially and whenever the display scale changes
+// Description:	Style sheet loader invoked by FUserInterface, initially, on a theme change and whenever the display scale changes
 // ----------------------------------------------------------------
 FStyleSheet* AModulePlayerGuiApp::LoadStyleSheet(float32 DisplayScale)
 {
+	FArray<FString> ThemeFiles;
+	if (!m_PreferencesTemplate.GetArrayValues("THEMEFILES", ThemeFiles) || ThemeFiles.IsEmpty())
+	{
+		FLog::Error("No theme files specified in preferences template");
+		return nullptr;
+	}
+
+	// The first load runs before the preferences are merged with the defaults, so the theme can be missing
+	int iTheme = m_Preferences.ReturnPropertyValue<int>("THEME", 0);
+	if (iTheme < 0 || iTheme >= ThemeFiles.GetNum())
+	{
+		iTheme = 0;
+		m_Preferences.SetPropertyValue("THEME", iTheme);
+		FLog::Warning("Invalid theme selected, reverting to default");
+	}
+
 	FStyleSheet::LBitmapLoader BitmapLoader = FDelegateFactory::Create<&LThisClass::LoadBitmap>(this);
 	FStyleSheet::LTypeFaceLoader TypeFaceLoader = FDelegateFactory::Create<&LThisClass::LoadTypeFace>(this);
 
 	// Loaded aside so a failed reload keeps the sheet the interface is already running on
 	FUniquePtr<FStyleSheet> StyleSheet(new FStyleSheet);
-	if (!StyleSheet->Load(m_MainWindow->GetGpuContext(), "default.uistyle", BitmapLoader, TypeFaceLoader, DisplayScale))
+	if (!StyleSheet->Load(m_MainWindow->GetGpuContext(), ThemeFiles[iTheme], BitmapLoader, TypeFaceLoader, DisplayScale))
 	{
 		FLog::Error("Failed to load style sheet");
 		return nullptr;
 	}
 
+	// Previous GPU commands can still refer to the old brush atlas
+#if defined AAMP_USE_GPU_THREAD
+	m_GpuThread.Wait();
+#endif
+
 	m_StyleSheet = FMove(StyleSheet);
+	m_iLoadedTheme = iTheme;
+
 	return m_StyleSheet.GetPtr();
 }
 

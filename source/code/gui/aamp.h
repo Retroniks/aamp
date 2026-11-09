@@ -151,7 +151,7 @@ private:
 	// Stop recording and write the pipeline record
 	void StopAndSavePipelineRecord();
 
-	// Load the style sheet for the display scale
+	// Load the selected style sheet for the display scale
 	FStyleSheet* LoadStyleSheet(float32 DisplayScale);
 	// Load the persistent layouts
 	void LoadLayouts();
@@ -207,6 +207,8 @@ private:
 	int m_MaxFPSInFocus = 0;
 	int m_MaxFPSNotInFocus = 0;
 
+	int m_iLoadedTheme = -1;
+	bool m_bThemeChangePending = false;
 	bool m_bRecordPipelines = false;
 	bool m_bSmokeTest = false;
 };
