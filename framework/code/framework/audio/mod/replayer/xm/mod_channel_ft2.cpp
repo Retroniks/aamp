@@ -1103,10 +1103,6 @@ void FModuleChannel_FT2::InitEffects(FModuleState* pState, int NotePeriod)
 
 			case EFFECT_VOLSLIDE_TONE_PORTA:
 				InitTonePorta(NotePeriod, 0);
-				// fall through
-			case EFFECT_VOLSLIDE_VIBRATO:
-			case EFFECT_VOLUME_SLIDE:
-				SetVolumeAdd(0);
 				break;
 
 			case EFFECT_SET_PANNING:
@@ -1220,10 +1216,6 @@ void FModuleChannel_FT2::InitEffects(FModuleState* pState, int NotePeriod)
 				InitMultiRetrig(EffectParamX, EffectParamY);
 				break;
 
-			case EFFECT_TREMOR:
-				SetVolumeAdd(0);
-				break;
-
 			case EFFECT_EXTRA_FINE_PORTA:
 				switch (EffectParamX)
 				{
@@ -1273,6 +1265,7 @@ void FModuleChannel_FT2::InitVolumeSlide(int8 UpSpeed, int8 DownSpeed)
 // ----------------------------------------------------------------
 void FModuleChannel_FT2::UpdateVolumeSlide()
 {
+	SetVolumeAdd(0);
 	SetVolume(GetVolume() + m_VolumeSlideSpeed);
 }
 
@@ -1846,6 +1839,7 @@ void FModuleChannel_FT2::UpdateTremor()
 		m_TremorCount--;
 	}
 
+	SetVolumeAdd(0);
 	SetMuted(m_bTremorMute);
 }
 
