@@ -68,6 +68,16 @@ void APlaylistSongWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas
 	const FStyle& Style = GetStyle(pStyleSheet);
 	const FFont* pFont = pStyleSheet->GetFont(Style);
 	const FCanvasRect ContentRect = Rect - GetPadding(pStyleSheet);
+	if (ContentRect.GetWidth() <= 0 || ContentRect.GetHeight() <= 0)
+	{
+		PaintSelection(pStyleSheet, pCanvas, Rect, PaintFlags);
+		return;
+	}
+
+	const ivec2 DesiredSize = CalculateDesiredSize(pStyleSheet, &pCanvas->GetTextProcessor(), ContentRect.GetDimensions());
+	const bool bClipContent = DesiredSize.x >= ContentRect.GetWidth() || DesiredSize.y > ContentRect.GetHeight();
+	if (bClipContent)
+		pCanvas->PushViewport(ContentRect);
 
 	FCanvasRect TextRect = ContentRect;
 
@@ -76,25 +86,99 @@ void APlaylistSongWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas
 		if (m_aPrefixIcons[i].IsValidKey())
 		{
 			const FStyleBrush& Brush = pStyleSheet->FindBrush(m_aPrefixIcons[i]);
-			Brush.Paint(pCanvas, TextRect);
-			TextRect.TranslateLeft(Brush.GetWidth() + 2);
+			if (Brush.GetWidth() > 0)
+			{
+				Brush.Paint(pCanvas, TextRect);
+				TextRect.TranslateLeft(Brush.GetWidth() + 2);
+			}
 		}
 	}
 
-	const ivec2 MeasuredSize = pCanvas->PaintText(TextRect, m_Text, pFont, GetTextColor(pStyleSheet), F_TEXTSTYLE_ALIGN_V_CENTER | Style.GetTextStyle());
-	TextRect.TranslateLeft(MeasuredSize.x + 2);
+	int PostfixWidth = 0;
+	for (const FHashKey& Icon : m_aPostfixIcons)
+	{
+		if (Icon.IsValidKey())
+		{
+			const int Width = pStyleSheet->FindBrush(Icon).GetWidth();
+			if (Width > 0)
+				PostfixWidth += Width + 2;
+		}
+	}
+	TextRect.TranslateRight(-PostfixWidth);
+
+	ivec2 MeasuredSize(0, 0);
+	if (TextRect.GetWidth() > 0)
+	{
+		if (bClipContent)
+			pCanvas->PushViewport(TextRect);
+		MeasuredSize = pCanvas->PaintText(TextRect, m_Text, pFont, GetTextColor(pStyleSheet), F_TEXTSTYLE_ALIGN_V_CENTER | Style.GetTextStyle());
+		if (bClipContent)
+			pCanvas->PopViewport();
+	}
+
+	FCanvasRect IconRect = ContentRect;
+	IconRect.SetLeft(FMin(TextRect.GetLeft() + MeasuredSize.x, TextRect.GetRight()));
 
 	for (int i = 0; i < F_ARRAY_LENGTH(m_aPostfixIcons); i++)
 	{
 		if (m_aPostfixIcons[i].IsValidKey())
 		{
 			const FStyleBrush& Brush = pStyleSheet->FindBrush(m_aPostfixIcons[i]);
-			Brush.Paint(pCanvas, TextRect);
-			TextRect.TranslateLeft(Brush.GetWidth() + 2);
+			if (Brush.GetWidth() > 0)
+			{
+				IconRect.TranslateLeft(2);
+				Brush.Paint(pCanvas, IconRect);
+				IconRect.TranslateLeft(Brush.GetWidth());
+			}
 		}
 	}
 
-	PaintSelection(pStyleSheet, pCanvas, ContentRect, PaintFlags);
+	if (bClipContent)
+		pCanvas->PopViewport();
+
+	PaintSelection(pStyleSheet, pCanvas, Rect, PaintFlags);
+}
+
+// ----------------------------------------------------------------
+// Function:	SetText
+// Description:	N/A
+// ----------------------------------------------------------------
+void APlaylistSongWidget::SetText(const FString& Text)
+{
+	if (m_Text != Text)
+	{
+		m_Text = Text;
+		m_CachedDesiredSize.MarkDirty();
+		Rearrange();
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	SetPrefixIcon
+// Description:	N/A
+// ----------------------------------------------------------------
+void APlaylistSongWidget::SetPrefixIcon(int iIcon, const FHashKey& Icon)
+{
+	if (m_aPrefixIcons[iIcon] != Icon)
+	{
+		m_aPrefixIcons[iIcon] = Icon;
+		m_CachedDesiredSize.MarkDirty();
+		Rearrange();
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	SetPostfixIcon
+// Description:	N/A
+// ----------------------------------------------------------------
+void APlaylistSongWidget::SetPostfixIcon(int iIcon, const FHashKey& Icon)
+{
+	if (m_aPostfixIcons[iIcon] != Icon)
+	{
+		m_aPostfixIcons[iIcon] = Icon;
+		m_CachedDesiredSize.MarkDirty();
+		Rearrange();
+	}
 }
 
 // ----------------------------------------------------------------
@@ -107,15 +191,17 @@ ivec2 APlaylistSongWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, 
 	{
 		const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
 		ivec2 DesiredSize = pTextProcessor->Measure(m_Text, pFont, 0);
-		DesiredSize.x += 2;
 
 		for (int i = 0; i < F_ARRAY_LENGTH(m_aPrefixIcons); i++)
 		{
 			if (m_aPrefixIcons[i].IsValidKey())
 			{
 				const FStyleBrush& Brush = pStyleSheet->FindBrush(m_aPrefixIcons[i]);
-				DesiredSize.x += Brush.GetWidth() + 2;
-				DesiredSize.y = FMax(DesiredSize.y, Brush.GetHeight());
+				if (Brush.GetWidth() > 0)
+				{
+					DesiredSize.x += Brush.GetWidth() + 2;
+					DesiredSize.y = FMax(DesiredSize.y, Brush.GetHeight());
+				}
 			}
 		}
 
@@ -124,8 +210,11 @@ ivec2 APlaylistSongWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, 
 			if (m_aPostfixIcons[i].IsValidKey())
 			{
 				const FStyleBrush& Brush = pStyleSheet->FindBrush(m_aPostfixIcons[i]);
-				DesiredSize.x += Brush.GetWidth() + 2;
-				DesiredSize.y = FMax(DesiredSize.y, Brush.GetHeight());
+				if (Brush.GetWidth() > 0)
+				{
+					DesiredSize.x += Brush.GetWidth() + 2;
+					DesiredSize.y = FMax(DesiredSize.y, Brush.GetHeight());
+				}
 			}
 		}
 

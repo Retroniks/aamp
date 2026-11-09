@@ -187,9 +187,11 @@
 	//
 	"Playlist.Item":
 	{
+		"Padding": "4, 0, 4, 0"
 	},
 	"Playlist.Item.Playing":
 	{
+		join: "Playlist.Item",
 		"Brush": "Highlight"
 	},
 

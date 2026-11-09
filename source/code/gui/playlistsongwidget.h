@@ -28,11 +28,11 @@ public:
 	virtual void Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 
 	// Set the displayed text
-	void SetText(const FString& Text) { m_Text = Text; }
+	void SetText(const FString& Text);
 	// Set the brush key of the icon before the text at the index or an empty key for none
-	void SetPrefixIcon(int iIcon, const FHashKey& Icon) { m_aPrefixIcons[iIcon] = Icon; }
+	void SetPrefixIcon(int iIcon, const FHashKey& Icon);
 	// Set the brush key of the icon after the text at the index or an empty key for none
-	void SetPostfixIcon(int iIcon, const FHashKey& Icon) { m_aPostfixIcons[iIcon] = Icon; }
+	void SetPostfixIcon(int iIcon, const FHashKey& Icon);
 	// Set the filtered order of the song in the playlist
 	void SetOrder(int iOrder) { m_iOrder = iOrder; }
 	// Set the song index of the song in the playlist
