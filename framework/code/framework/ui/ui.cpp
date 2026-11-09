@@ -111,6 +111,416 @@ void FUserInterface::UpdateAndPaint(FApplication* pApp, FWindow* pWindow, FCanva
 }
 
 // ----------------------------------------------------------------
+// Function:	RequestCursor
+// Description:	N/A
+// ----------------------------------------------------------------
+void FUserInterface::RequestCursor(FSystemCursor Cursor)
+{
+	m_RequestedCursor = Cursor;
+}
+
+// ----------------------------------------------------------------
+// Function:	SetDisplayScale
+// Description:	N/A
+// ----------------------------------------------------------------
+void FUserInterface::SetDisplayScale(float32 Scale)
+{
+	const float32 NewScale = Scale > 0.0f ? Scale : 1.0f;
+	if (NewScale != m_DisplayScale)
+	{
+		m_DisplayScale = NewScale;
+
+		ReloadStyleSheet();
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	ReloadStyleSheet
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FUserInterface::ReloadStyleSheet()
+{
+	if (!m_StyleSheetLoader.IsValid())
+		return false;
+
+	FStyleSheet* pStyleSheet = m_StyleSheetLoader(m_DisplayScale);
+	if (pStyleSheet == nullptr)
+		return false;
+
+	m_pStyleSheet = pStyleSheet;
+
+	RearrangeRecursively(m_RootWidget);
+	RepaintAll();
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	HandleInputEvent
+// Description:	N/A
+// ----------------------------------------------------------------
+void FUserInterface::HandleInputEvent(const FInputState& InputState, const FInputEvent& InputEvent)
+{
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+
+	if (InputEvent.IsScanCodeEvent())
+	{
+		const FInputEventScanCode& ScanCodeEvent = InputEvent.GetScanCodeEvent();
+
+		// Mouse event
+		if (ScanCodeEvent.IsMouseScanCode())
+		{
+			FInputScanCode ScanCode = ScanCodeEvent.GetScanCode();
+
+			// Mouse wheel
+			if (ScanCodeEvent.IsPress())
+			{
+				if (ScanCode == F_INPUT_MOUSE_WHEEL_POS)
+					HandleMouseWheel(InputState, (int)ScanCodeEvent.GetValue());
+				else if (ScanCode == F_INPUT_MOUSE_WHEEL_NEG)
+					HandleMouseWheel(InputState, -(int)ScanCodeEvent.GetValue());
+			}
+
+			// Mouse button
+			if (ScanCode >= F_INPUT_MOUSE_0 && ScanCode <= F_INPUT_MOUSE_7)
+			{
+				if (ScanCodeEvent.IsPress())
+				{
+					const FSharedPtr<FWidget> HoveredWidget = m_HoveredWidget.Lock();
+					if (ScanCodeEvent.IsDoubleClick() && HoveredWidget != nullptr && HoveredWidget == m_DoubleClickWidget.Lock())
+						HandleMouseDbClick(InputState, ScanCode);
+					else
+						HandleMouseClick(InputState, ScanCode);
+				}
+				else if (ScanCodeEvent.IsRelease())
+					HandleMouseRelease(InputState, ScanCode);
+			}
+		}
+
+		// Keyboard event
+		if (ScanCodeEvent.IsKeyboardScanCode())
+			HandleKeyboardScanCode(InputState, InputEvent, ScanCodeEvent);
+	}
+	else if (InputEvent.IsTextEvent())
+		HandleKeyboardType(InputState, InputEvent, InputEvent.GetTextEvent().GetText());
+}
+
+// ----------------------------------------------------------------
+// Function:	HandleSystemDropFile
+// Description:	N/A
+// ----------------------------------------------------------------
+void FUserInterface::HandleSystemDropFile(const FPath& File)
+{
+	for (FSharedPtr<FWidget> Widget = m_HoveredWidget.Lock(); Widget; Widget = Widget->GetParent())
+	{
+		if (!Widget->GetFlags().IsSet(FWidget::FLAG_DISABLED) && Widget->OnSystemDropFile(File))
+			break;
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	HandleSystemDropText
+// Description:	N/A
+// ----------------------------------------------------------------
+void FUserInterface::HandleSystemDropText(const FString& Text)
+{
+	for (FSharedPtr<FWidget> Widget = m_HoveredWidget.Lock(); Widget; Widget = Widget->GetParent())
+	{
+		if (!Widget->GetFlags().IsSet(FWidget::FLAG_DISABLED) && Widget->OnSystemDropText(Text))
+			break;
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	RepaintRect
+// Description:	N/A
+// ----------------------------------------------------------------
+void FUserInterface::RepaintRect(const FCanvasRect& Rect)
+{
+	if (Rect.IsValid())
+	{
+		F_CRITICAL_SECTION_SCOPE(m_DirtyRectsMutex);
+
+		for (LDirtyRect& rDirtyRect : m_DirtyRects)
+		{
+			if (rDirtyRect.m_Rect == Rect)
+			{
+				rDirtyRect.m_FrameCounter = UI_REPAINT_FRAMES;
+				return;
+			}
+		}
+
+		LDirtyRect DirtyRect;
+		DirtyRect.m_Rect = Rect;
+		DirtyRect.m_FrameCounter = UI_REPAINT_FRAMES;
+		m_DirtyRects.PushBack(DirtyRect);
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	RepaintAll
+// Description:	N/A
+// ----------------------------------------------------------------
+void FUserInterface::RepaintAll()
+{
+	RepaintRect(FCanvasRect(FNumericLimits<int32>::GetMin(), FNumericLimits<int32>::GetMin(), FNumericLimits<int32>::GetMax(), FNumericLimits<int32>::GetMax()));
+}
+
+// ----------------------------------------------------------------
+// Function:	InvokeEvent
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FUserInterface::InvokeEvent(const FSharedPtr<FWidget>& Target, const FSharedPtr<FWidgetEvent>& Event)
+{
+	F_ASSERT_MSG(Event->GetName().IsSet(), "No event name set");
+	F_ASSERT_MSG(Event->GetSource() != nullptr, "No event source set");
+
+	const FStringHash& EventName = Event->GetName();
+
+	// Acquire mutex
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+
+	// Find the first event handler by searching upwards
+	FSharedPtr<FWidget> Widget = Target;
+	while (Widget)
+	{
+		FWidgetEventHandler* pEventHandler = Widget->GetEventHandler();
+		if (pEventHandler && HandleWidgetEvent(pEventHandler->FindDelegate(EventName), Event))
+			return true;
+
+		Widget = Widget->GetParent();
+	}
+
+#ifdef F_ENABLE_STRINGHASH_DEBUG
+	FLog::Print("[UI] Unhandled event '%s'\n", EventName.GetDebugString());
+#endif
+
+	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	LoadLayout
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FUserInterface::LoadLayout(const FString& Filename)
+{
+	FPropertyMapStringKey Properties;
+
+	if (FPropertyUtil::ParseText(Filename, Properties))
+	{
+		const FPath Path = FPath::ConstructFilename(Filename);
+		const FString Key = Path.GetFilenameWithoutExtension();
+
+		F_ASSERT(!m_Layouts.IsKeyUsed(Key));
+
+		m_Layouts[Key] = Properties;
+
+		return true;
+	}
+
+	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	InstanceLayout
+// Description:	N/A
+// ----------------------------------------------------------------
+FSharedPtr<FWidget> FUserInterface::InstanceLayout(const FStringHash& Name)
+{
+	auto It = m_Layouts.Find(Name);
+	if (It.IsValid())
+		return InstanceLayout(*It);
+
+	return nullptr;
+}
+
+// ----------------------------------------------------------------
+// Function:	InstanceLayout
+// Description:	N/A
+// ----------------------------------------------------------------
+FSharedPtr<FWidget> FUserInterface::InstanceLayout(const FPropertyMapStringKey& Layout)
+{
+	FString ClassName;
+	FSharedPtr<FWidget> Widget;
+
+	if (Layout.GetPropertyValue("CLASS", ClassName))
+	{
+		// Create class
+		Widget = FWidget::New(ClassName, this);
+
+		F_ASSERT_MSG(Widget != nullptr, "Failed to create widget class");
+
+		// Setup widget with layout + user settings if available
+		if (!m_UserSettings.IsEmpty())
+		{
+			if (FString WidgetName; Layout.GetPropertyValue("NAME", WidgetName) && !WidgetName.IsEmpty())
+			{
+				const auto* pUserProperties = m_UserSettings.GetValue(FStringFormat("%x", FStringHash(WidgetName).GetHash()));
+				if (pUserProperties && pUserProperties->IsMap())
+				{
+					FPropertyMapStringKey MergedLayout = pUserProperties->GetMap();
+					MergedLayout.Join(Layout);
+
+					if (!Widget->Setup(MergedLayout))
+						Widget.Reset();
+
+					return Widget;
+				}
+			}
+		}
+
+		// Setup widget with default layout
+		if (!Widget->Setup(Layout))
+			Widget.Reset();
+	}
+
+	return Widget;
+}
+
+// ----------------------------------------------------------------
+// Function:	InstanceLayoutFile
+// Description:	N/A
+// ----------------------------------------------------------------
+FSharedPtr<FWidget> FUserInterface::InstanceLayoutFile(const FString& Filename)
+{
+	FPropertyMapStringKey Properties;
+
+	if (FPropertyUtil::ParseText(Filename, Properties))
+		return InstanceLayout(Properties);
+
+	return nullptr;
+}
+
+// ----------------------------------------------------------------
+// Function:	LockFocus
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FUserInterface::LockFocus(const FSharedPtr<FWidget>& Widget)
+{
+	if (m_LockedFocusWidget == nullptr)
+	{
+		m_LockedFocusWidget = Widget;
+		return true;
+	}
+
+	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	UnlockFocus
+// Description:	N/A
+// ----------------------------------------------------------------
+void FUserInterface::UnlockFocus(const FSharedPtr<FWidget>& Widget)
+{
+	if (F_VERIFY(Widget == m_LockedFocusWidget))
+		m_LockedFocusWidget.Reset();
+}
+
+// ----------------------------------------------------------------
+// Function:	SetRootWidget
+// Description:	N/A
+// ----------------------------------------------------------------
+void FUserInterface::SetRootWidget(const FSharedPtr<FCompoundWidget>& Widget)
+{
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+
+	m_RootWidget = Widget;
+}
+
+// ----------------------------------------------------------------
+// Function:	SetFocusedWidget
+// Description:	N/A
+// ----------------------------------------------------------------
+void FUserInterface::SetFocusedWidget(const FSharedPtr<FWidget>& Widget)
+{
+	// If called from some other thread then queue for next Update
+	if (FPlatform::GetCallingThreadId() != m_ThreadId)
+	{
+		F_CRITICAL_SECTION_SCOPE(m_QueuedWidgetEventsMutex);
+		m_PendingFocusedWidget = Widget;
+		return;
+	}
+
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+
+	FSharedPtr<FWidget> PreviousFocusedWidget = m_FocusedWidget.Lock();
+	if (PreviousFocusedWidget != Widget)
+	{
+		m_PreviousFocusedWidget = PreviousFocusedWidget;
+		m_FocusedWidget = Widget;
+
+		// Call OnFocusLost
+		if (PreviousFocusedWidget)
+		{
+			PreviousFocusedWidget->OnFocusLost(Widget);
+			PreviousFocusedWidget->Repaint();
+
+			// Call OnChildFocusLost
+			FSharedPtr<FWidget> Parent = PreviousFocusedWidget->GetParent();
+			while (Parent && !Parent->GetArranged().FindChild(Widget))
+			{
+				Parent->OnChildFocusLost(Widget);
+				Parent = Parent->GetParent();
+			}
+		}
+
+		// Call OnFocus
+		if (Widget)
+		{
+			Widget->OnFocus();
+			Widget->Repaint();
+
+			// Call OnChildFocus
+			FSharedPtr<FWidget> Parent = Widget->GetParent();
+			while (Parent)
+			{
+				Parent->OnChildFocus(Widget);
+				Parent = Parent->GetParent();
+			}
+		}
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	CollectUserSettings
+// Description:	N/A
+// ----------------------------------------------------------------
+void FUserInterface::CollectUserSettings(FPropertyMapStringKey& rOut) const
+{
+	if (m_RootWidget)
+		CollectUserSettingsRecursively(m_RootWidget, rOut);
+}
+
+// ----------------------------------------------------------------
+// Function:	GetFocusedWidget
+// Description:	N/A
+// ----------------------------------------------------------------
+FSharedPtr<FWidget> FUserInterface::GetFocusedWidget() const
+{
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+	return m_FocusedWidget.Lock();
+}
+
+// ----------------------------------------------------------------
+// Function:	GetPreviousFocusedWidget
+// Description:	N/A
+// ----------------------------------------------------------------
+FSharedPtr<FWidget> FUserInterface::GetPreviousFocusedWidget() const
+{
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+	return m_PreviousFocusedWidget.Lock();
+}
+
+// ----------------------------------------------------------------
+// Function:	GetHoveredWidget
+// Description:	N/A
+// ----------------------------------------------------------------
+FSharedPtr<FWidget> FUserInterface::GetHoveredWidget() const
+{
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+	return m_HoveredWidget.Lock();
+}
+// ----------------------------------------------------------------
 // Function:	RearrangeRecursively
 // Description:	Includes hidden children
 // ----------------------------------------------------------------
@@ -285,373 +695,6 @@ void FUserInterface::Paint(FCanvas* pCanvas)
 }
 
 // ----------------------------------------------------------------
-// Function:	RequestCursor
-// Description:	N/A
-// ----------------------------------------------------------------
-void FUserInterface::RequestCursor(FSystemCursor Cursor)
-{
-	m_RequestedCursor = Cursor;
-}
-
-// ----------------------------------------------------------------
-// Function:	SetDisplayScale
-// Description:	N/A
-// ----------------------------------------------------------------
-void FUserInterface::SetDisplayScale(float32 Scale)
-{
-	const float32 NewScale = Scale > 0.0f ? Scale : 1.0f;
-	if (NewScale != m_DisplayScale)
-	{
-		m_DisplayScale = NewScale;
-
-		ReloadStyleSheet();
-	}
-}
-
-// ----------------------------------------------------------------
-// Function:	ReloadStyleSheet
-// Description:	N/A
-// ----------------------------------------------------------------
-bool FUserInterface::ReloadStyleSheet()
-{
-	if (!m_StyleSheetLoader.IsValid())
-		return false;
-
-	FStyleSheet* pStyleSheet = m_StyleSheetLoader(m_DisplayScale);
-	if (pStyleSheet == nullptr)
-		return false;
-
-	m_pStyleSheet = pStyleSheet;
-
-	RearrangeRecursively(m_RootWidget);
-	RepaintAll();
-
-	return true;
-}
-
-// ----------------------------------------------------------------
-// Function:	RepaintRect
-// Description:	N/A
-// ----------------------------------------------------------------
-void FUserInterface::RepaintRect(const FCanvasRect& Rect)
-{
-	if (Rect.IsValid())
-	{
-		F_CRITICAL_SECTION_SCOPE(m_DirtyRectsMutex);
-
-		for (LDirtyRect& rDirtyRect : m_DirtyRects)
-		{
-			if (rDirtyRect.m_Rect == Rect)
-			{
-				rDirtyRect.m_FrameCounter = UI_REPAINT_FRAMES;
-				return;
-			}
-		}
-
-		LDirtyRect DirtyRect;
-		DirtyRect.m_Rect = Rect;
-		DirtyRect.m_FrameCounter = UI_REPAINT_FRAMES;
-		m_DirtyRects.PushBack(DirtyRect);
-	}
-}
-
-// ----------------------------------------------------------------
-// Function:	RepaintAll
-// Description:	N/A
-// ----------------------------------------------------------------
-void FUserInterface::RepaintAll()
-{
-	RepaintRect(FCanvasRect(FNumericLimits<int32>::GetMin(), FNumericLimits<int32>::GetMin(), FNumericLimits<int32>::GetMax(), FNumericLimits<int32>::GetMax()));
-}
-
-// ----------------------------------------------------------------
-// Function:	InvokeEvent
-// Description:	N/A
-// ----------------------------------------------------------------
-bool FUserInterface::InvokeEvent(const FSharedPtr<FWidget>& Target, const FSharedPtr<FWidgetEvent>& Event)
-{
-	F_ASSERT_MSG(Event->GetName().IsSet(), "No event name set");
-	F_ASSERT_MSG(Event->GetSource() != nullptr, "No event source set");
-
-	const FStringHash& EventName = Event->GetName();
-
-	// Acquire mutex
-	F_CRITICAL_SECTION_SCOPE(m_Mutex);
-
-	// Find the first event handler by searching upwards
-	FSharedPtr<FWidget> Widget = Target;
-	while (Widget)
-	{
-		FWidgetEventHandler* pEventHandler = Widget->GetEventHandler();
-		if (pEventHandler && HandleWidgetEvent(pEventHandler->FindDelegate(EventName), Event))
-			return true;
-
-		Widget = Widget->GetParent();
-	}
-
-#ifdef F_ENABLE_STRINGHASH_DEBUG
-	FLog::Print("[UI] Unhandled event '%s'\n", EventName.GetDebugString());
-#endif
-
-	return false;
-}
-
-// ----------------------------------------------------------------
-// Function:	HandleWidgetEvent
-// Description:	N/A
-// ----------------------------------------------------------------
-bool FUserInterface::HandleWidgetEvent(FWidgetEventDelegate* pEventDelegate, const FSharedPtr<FWidgetEvent>& Event)
-{
-	if (pEventDelegate)
-	{
-		if (pEventDelegate->m_bAsync)
-		{
-			// Call asynchronous
-			FFireAsyncEventJob* pJob = new FFireAsyncEventJob(this, Event, pEventDelegate->m_Delegate);
-			m_ThreadPool.Schedule(pJob);
-
-			return true;
-		}
-		else if (FPlatform::GetCallingThreadId() != m_ThreadId)
-		{
-			F_CRITICAL_SECTION_SCOPE(m_QueuedWidgetEventsMutex);
-
-			// Called synchronus event from worker thread. Queue for UI thread to fire
-			LQueuedWidgetEvent QueuedEvent;
-			QueuedEvent.m_Delegate = pEventDelegate->m_Delegate;
-			QueuedEvent.m_Event = Event;
-			m_QueuedWidgetEvents.PushBack(QueuedEvent);
-
-			return true;
-		}
-		else
-		{
-			return FireWidgetEvent(pEventDelegate->m_Delegate, Event);
-		}
-	}
-
-	return false;
-}
-
-// ----------------------------------------------------------------
-// Function:	FireWidgetEvent
-// Description:	N/A
-// ----------------------------------------------------------------
-bool FUserInterface::FireWidgetEvent(FWidgetEvent::LDelegate& Delegate, const FSharedPtr<FWidgetEvent>& Event)
-{
-#ifdef F_ENABLE_STRINGHASH_DEBUG
-	const float32 TimeThresholdMsec = 10.0f;
-	FTimer Timer;
-	Timer.Start();
-#endif
-
-	// Call immediately
-	bool bReturnValue = Delegate(this, Event);
-
-#ifdef F_ENABLE_STRINGHASH_DEBUG
-	const float64 ElapsedMsec = Timer.Stop().ToMillisecondsF64();
-	if (ElapsedMsec > TimeThresholdMsec)
-		FLog::Print("[UI] Event '%s' took %f ms to execute, consider making the event asynchronous\n", Event->GetName().GetDebugString(), ElapsedMsec);
-#endif
-
-	return bReturnValue;
-}
-
-// ----------------------------------------------------------------
-// Function:	HandleInputEvent
-// Description:	N/A
-// ----------------------------------------------------------------
-void FUserInterface::HandleInputEvent(const FInputState& InputState, const FInputEvent& InputEvent)
-{
-	F_CRITICAL_SECTION_SCOPE(m_Mutex);
-
-	if (InputEvent.IsScanCodeEvent())
-	{
-		const FInputEventScanCode& ScanCodeEvent = InputEvent.GetScanCodeEvent();
-
-		// Mouse event
-		if (ScanCodeEvent.IsMouseScanCode())
-		{
-			FInputScanCode ScanCode = ScanCodeEvent.GetScanCode();
-
-			// Mouse wheel
-			if (ScanCodeEvent.IsPress())
-			{
-				if (ScanCode == F_INPUT_MOUSE_WHEEL_POS)
-					HandleMouseWheel(InputState, (int)ScanCodeEvent.GetValue());
-				else if (ScanCode == F_INPUT_MOUSE_WHEEL_NEG)
-					HandleMouseWheel(InputState, -(int)ScanCodeEvent.GetValue());
-			}
-
-			// Mouse button
-			if (ScanCode >= F_INPUT_MOUSE_0 && ScanCode <= F_INPUT_MOUSE_7)
-			{
-				if (ScanCodeEvent.IsPress())
-				{
-					const FSharedPtr<FWidget> HoveredWidget = m_HoveredWidget.Lock();
-					if (ScanCodeEvent.IsDoubleClick() && HoveredWidget != nullptr && HoveredWidget == m_DoubleClickWidget.Lock())
-						HandleMouseDbClick(InputState, ScanCode);
-					else
-						HandleMouseClick(InputState, ScanCode);
-				}
-				else if (ScanCodeEvent.IsRelease())
-					HandleMouseRelease(InputState, ScanCode);
-			}
-		}
-
-		// Keyboard event
-		if (ScanCodeEvent.IsKeyboardScanCode())
-			HandleKeyboardScanCode(InputState, InputEvent, ScanCodeEvent);
-	}
-	else if (InputEvent.IsTextEvent())
-		HandleKeyboardType(InputState, InputEvent, InputEvent.GetTextEvent().GetText());
-}
-
-// ----------------------------------------------------------------
-// Function:	HandleSystemDropFile
-// Description:	N/A
-// ----------------------------------------------------------------
-void FUserInterface::HandleSystemDropFile(const FPath& File)
-{
-	for (FSharedPtr<FWidget> Widget = m_HoveredWidget.Lock(); Widget; Widget = Widget->GetParent())
-	{
-		if (!Widget->GetFlags().IsSet(FWidget::FLAG_DISABLED) && Widget->OnSystemDropFile(File))
-			break;
-	}
-}
-
-// ----------------------------------------------------------------
-// Function:	HandleSystemDropText
-// Description:	N/A
-// ----------------------------------------------------------------
-void FUserInterface::HandleSystemDropText(const FString& Text)
-{
-	for (FSharedPtr<FWidget> Widget = m_HoveredWidget.Lock(); Widget; Widget = Widget->GetParent())
-	{
-		if (!Widget->GetFlags().IsSet(FWidget::FLAG_DISABLED) && Widget->OnSystemDropText(Text))
-			break;
-	}
-}
-
-// ----------------------------------------------------------------
-// Function:	LoadLayout
-// Description:	N/A
-// ----------------------------------------------------------------
-bool FUserInterface::LoadLayout(const FString& Filename)
-{
-	FPropertyMapStringKey Properties;
-
-	if (FPropertyUtil::ParseText(Filename, Properties))
-	{
-		const FPath Path = FPath::ConstructFilename(Filename);
-		const FString Key = Path.GetFilenameWithoutExtension();
-
-		F_ASSERT(!m_Layouts.IsKeyUsed(Key));
-
-		m_Layouts[Key] = Properties;
-
-		return true;
-	}
-
-	return false;
-}
-
-// ----------------------------------------------------------------
-// Function:	InstanceLayout
-// Description:	N/A
-// ----------------------------------------------------------------
-FSharedPtr<FWidget> FUserInterface::InstanceLayout(const FStringHash& Name)
-{
-	auto It = m_Layouts.Find(Name);
-	if (It.IsValid())
-		return InstanceLayout(*It);
-
-	return nullptr;
-}
-
-// ----------------------------------------------------------------
-// Function:	InstanceLayout
-// Description:	N/A
-// ----------------------------------------------------------------
-FSharedPtr<FWidget> FUserInterface::InstanceLayout(const FPropertyMapStringKey& Layout)
-{
-	FString ClassName;
-	FSharedPtr<FWidget> Widget;
-
-	if (Layout.GetPropertyValue("CLASS", ClassName))
-	{
-		// Create class
-		Widget = FWidget::New(ClassName, this);
-
-		F_ASSERT_MSG(Widget != nullptr, "Failed to create widget class");
-
-		// Setup widget with layout + user settings if available
-		if (!m_UserSettings.IsEmpty())
-		{
-			if (FString WidgetName; Layout.GetPropertyValue("NAME", WidgetName) && !WidgetName.IsEmpty())
-			{
-				const auto* pUserProperties = m_UserSettings.GetValue(FStringFormat("%x", FStringHash(WidgetName).GetHash()));
-				if (pUserProperties && pUserProperties->IsMap())
-				{
-					FPropertyMapStringKey MergedLayout = pUserProperties->GetMap();
-					MergedLayout.Join(Layout);
-
-					if (!Widget->Setup(MergedLayout))
-						Widget.Reset();
-
-					return Widget;
-				}
-			}
-		}
-
-		// Setup widget with default layout
-		if (!Widget->Setup(Layout))
-			Widget.Reset();
-	}
-
-	return Widget;
-}
-
-// ----------------------------------------------------------------
-// Function:	InstanceLayoutFile
-// Description:	N/A
-// ----------------------------------------------------------------
-FSharedPtr<FWidget> FUserInterface::InstanceLayoutFile(const FString& Filename)
-{
-	FPropertyMapStringKey Properties;
-
-	if (FPropertyUtil::ParseText(Filename, Properties))
-		return InstanceLayout(Properties);
-
-	return nullptr;
-}
-
-// ----------------------------------------------------------------
-// Function:	LockFocus
-// Description:	N/A
-// ----------------------------------------------------------------
-bool FUserInterface::LockFocus(const FSharedPtr<FWidget>& Widget)
-{
-	if (m_LockedFocusWidget == nullptr)
-	{
-		m_LockedFocusWidget = Widget;
-		return true;
-	}
-
-	return false;
-}
-
-// ----------------------------------------------------------------
-// Function:	UnlockFocus
-// Description:	N/A
-// ----------------------------------------------------------------
-void FUserInterface::UnlockFocus(const FSharedPtr<FWidget>& Widget)
-{
-	if (F_VERIFY(Widget == m_LockedFocusWidget))
-		m_LockedFocusWidget.Reset();
-}
-
-// ----------------------------------------------------------------
 // Function:	UpdateRecursively
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -754,16 +797,6 @@ void FUserInterface::NotifyRemovedRecursively(const FSharedPtr<FWidget>& Widget)
 }
 
 // ----------------------------------------------------------------
-// Function:	CollectUserSettings
-// Description:	N/A
-// ----------------------------------------------------------------
-void FUserInterface::CollectUserSettings(FPropertyMapStringKey& rOut) const
-{
-	if (m_RootWidget)
-		CollectUserSettingsRecursively(m_RootWidget, rOut);
-}
-
-// ----------------------------------------------------------------
 // Function:	CollectUserSettingsRecursively
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -788,43 +821,64 @@ void FUserInterface::CollectUserSettingsRecursively(const FSharedPtr<FWidget>& W
 }
 
 // ----------------------------------------------------------------
-// Function:	FindHoveredWidget
+// Function:	FireWidgetEvent
 // Description:	N/A
 // ----------------------------------------------------------------
-FSharedPtr<FWidget> FUserInterface::FindHoveredWidget()
+bool FUserInterface::FireWidgetEvent(FWidgetEvent::LDelegate& Delegate, const FSharedPtr<FWidgetEvent>& Event)
 {
-	if (m_RootWidget)
-		return FindHoveredWidgetHelper(m_RootWidget);
+#ifdef F_ENABLE_STRINGHASH_DEBUG
+	const float32 TimeThresholdMsec = 10.0f;
+	FTimer Timer;
+	Timer.Start();
+#endif
 
-	return nullptr;
+	// Call immediately
+	bool bReturnValue = Delegate(this, Event);
+
+#ifdef F_ENABLE_STRINGHASH_DEBUG
+	const float64 ElapsedMsec = Timer.Stop().ToMillisecondsF64();
+	if (ElapsedMsec > TimeThresholdMsec)
+		FLog::Print("[UI] Event '%s' took %f ms to execute, consider making the event asynchronous\n", Event->GetName().GetDebugString(), ElapsedMsec);
+#endif
+
+	return bReturnValue;
 }
 
 // ----------------------------------------------------------------
-// Function:	FindHoveredWidgetHelper
+// Function:	HandleWidgetEvent
 // Description:	N/A
 // ----------------------------------------------------------------
-FSharedPtr<FWidget> FUserInterface::FindHoveredWidgetHelper(const FWidget* pWidget)
+bool FUserInterface::HandleWidgetEvent(FWidgetEventDelegate* pEventDelegate, const FSharedPtr<FWidgetEvent>& Event)
 {
-	const FArrangedWidget& ArrangedWidget = pWidget->GetArranged();
-
-	if (pWidget->OnHitTest(m_MousePosition))
+	if (pEventDelegate)
 	{
-		const int nChildren = ArrangedWidget.GetNumChildren();
-		for (int i = nChildren; i--;)
+		if (pEventDelegate->m_bAsync)
 		{
-			const FSharedPtr<FWidget>& Child = ArrangedWidget.GetChild(i);
-			if (m_Drag.m_Widgets.Find(Child).IsValid())
-				continue;
+			// Call asynchronous
+			FFireAsyncEventJob* pJob = new FFireAsyncEventJob(this, Event, pEventDelegate->m_Delegate);
+			m_ThreadPool.Schedule(pJob);
 
-			FSharedPtr<FWidget> Widget = FindHoveredWidgetHelper(Child);
-			if (Widget)
-				return Widget;
+			return true;
 		}
+		else if (FPlatform::GetCallingThreadId() != m_ThreadId)
+		{
+			F_CRITICAL_SECTION_SCOPE(m_QueuedWidgetEventsMutex);
 
-		return pWidget->GetThis();
+			// Called synchronus event from worker thread. Queue for UI thread to fire
+			LQueuedWidgetEvent QueuedEvent;
+			QueuedEvent.m_Delegate = pEventDelegate->m_Delegate;
+			QueuedEvent.m_Event = Event;
+			m_QueuedWidgetEvents.PushBack(QueuedEvent);
+
+			return true;
+		}
+		else
+		{
+			return FireWidgetEvent(pEventDelegate->m_Delegate, Event);
+		}
 	}
 
-	return nullptr;
+	return false;
 }
 
 // ----------------------------------------------------------------
@@ -1062,96 +1116,42 @@ void FUserInterface::ClearDrag()
 }
 
 // ----------------------------------------------------------------
-// Function:	SetRootWidget
+// Function:	FindHoveredWidget
 // Description:	N/A
 // ----------------------------------------------------------------
-void FUserInterface::SetRootWidget(const FSharedPtr<FCompoundWidget>& Widget)
+FSharedPtr<FWidget> FUserInterface::FindHoveredWidget()
 {
-	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+	if (m_RootWidget)
+		return FindHoveredWidgetHelper(m_RootWidget);
 
-	m_RootWidget = Widget;
+	return nullptr;
 }
 
 // ----------------------------------------------------------------
-// Function:	SetFocusedWidget
+// Function:	FindHoveredWidgetHelper
 // Description:	N/A
 // ----------------------------------------------------------------
-void FUserInterface::SetFocusedWidget(const FSharedPtr<FWidget>& Widget)
+FSharedPtr<FWidget> FUserInterface::FindHoveredWidgetHelper(const FWidget* pWidget)
 {
-	// If called from some other thread then queue for next Update
-	if (FPlatform::GetCallingThreadId() != m_ThreadId)
+	const FArrangedWidget& ArrangedWidget = pWidget->GetArranged();
+
+	if (pWidget->OnHitTest(m_MousePosition))
 	{
-		F_CRITICAL_SECTION_SCOPE(m_QueuedWidgetEventsMutex);
-		m_PendingFocusedWidget = Widget;
-		return;
-	}
-
-	F_CRITICAL_SECTION_SCOPE(m_Mutex);
-
-	FSharedPtr<FWidget> PreviousFocusedWidget = m_FocusedWidget.Lock();
-	if (PreviousFocusedWidget != Widget)
-	{
-		m_PreviousFocusedWidget = PreviousFocusedWidget;
-		m_FocusedWidget = Widget;
-
-		// Call OnFocusLost
-		if (PreviousFocusedWidget)
+		const int nChildren = ArrangedWidget.GetNumChildren();
+		for (int i = nChildren; i--;)
 		{
-			PreviousFocusedWidget->OnFocusLost(Widget);
-			PreviousFocusedWidget->Repaint();
+			const FSharedPtr<FWidget>& Child = ArrangedWidget.GetChild(i);
+			if (m_Drag.m_Widgets.Find(Child).IsValid())
+				continue;
 
-			// Call OnChildFocusLost
-			FSharedPtr<FWidget> Parent = PreviousFocusedWidget->GetParent();
-			while (Parent && !Parent->GetArranged().FindChild(Widget))
-			{
-				Parent->OnChildFocusLost(Widget);
-				Parent = Parent->GetParent();
-			}
+			FSharedPtr<FWidget> Widget = FindHoveredWidgetHelper(Child);
+			if (Widget)
+				return Widget;
 		}
 
-		// Call OnFocus
-		if (Widget)
-		{
-			Widget->OnFocus();
-			Widget->Repaint();
-
-			// Call OnChildFocus
-			FSharedPtr<FWidget> Parent = Widget->GetParent();
-			while (Parent)
-			{
-				Parent->OnChildFocus(Widget);
-				Parent = Parent->GetParent();
-			}
-		}
+		return pWidget->GetThis();
 	}
+
+	return nullptr;
 }
 
-// ----------------------------------------------------------------
-// Function:	GetFocusedWidget
-// Description:	N/A
-// ----------------------------------------------------------------
-FSharedPtr<FWidget> FUserInterface::GetFocusedWidget() const
-{
-	F_CRITICAL_SECTION_SCOPE(m_Mutex);
-	return m_FocusedWidget.Lock();
-}
-
-// ----------------------------------------------------------------
-// Function:	GetPreviousFocusedWidget
-// Description:	N/A
-// ----------------------------------------------------------------
-FSharedPtr<FWidget> FUserInterface::GetPreviousFocusedWidget() const
-{
-	F_CRITICAL_SECTION_SCOPE(m_Mutex);
-	return m_PreviousFocusedWidget.Lock();
-}
-
-// ----------------------------------------------------------------
-// Function:	GetHoveredWidget
-// Description:	N/A
-// ----------------------------------------------------------------
-FSharedPtr<FWidget> FUserInterface::GetHoveredWidget() const
-{
-	F_CRITICAL_SECTION_SCOPE(m_Mutex);
-	return m_HoveredWidget.Lock();
-}
