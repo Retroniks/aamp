@@ -20,10 +20,10 @@ enum FTextStyle
 	F_TEXTSTYLE_ALIGN_H_RIGHT	= F_BIT(0),	// Text is aligned to the right inside of the layout rectangle
 	F_TEXTSTYLE_ALIGN_H_CENTER	= F_BIT(1),	// Text is centered horizontally inside of the layout rectangle
 	F_TEXTSTYLE_ALIGN_V_BOTTOM	= F_BIT(2),	// Text is aligned to the bottom inside of the layout rectangle
-	F_TEXTSTYLE_ALIGN_V_CENTER	= F_BIT(3), // Text is centered horizontally inside of the layout rectangle
-	F_TEXTSTYLE_WORDWRAP		= F_BIT(4), // Lines wider than the layout rectangle will continue on a new line
-	F_TEXTSTYLE_OUTLINE			= F_BIT(5),
-	F_TEXTSTYLE_CACHE			= F_BIT(6), // Cache short single-line strings as one atlas entry
+	F_TEXTSTYLE_ALIGN_V_CENTER	= F_BIT(3),	// Text is centered horizontally inside of the layout rectangle
+	F_TEXTSTYLE_WORDWRAP		= F_BIT(4),	// Lines wider than the layout rectangle will continue on a new line
+	F_TEXTSTYLE_DROPSHADOW		= F_BIT(5),	// Text is painted a second time in black one pixel down and right, behind the text
+	F_TEXTSTYLE_CACHE			= F_BIT(6),	// Cache short single-line strings as one atlas entry
 };
 
 // Number of space widths between tab stops

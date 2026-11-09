@@ -122,6 +122,22 @@ ivec2 FCanvas::PaintText(const FCanvasRect& LayoutRect, const FStringView& Text,
 
 	if (nTextGeometry > 0)
 	{
+		if (TextStyle & F_TEXTSTYLE_DROPSHADOW)
+		{
+			// The shadow keeps the alpha of the text so faded text fades its shadow too
+			LBatch* pShadowBatch = AllocBatch(BATCHTYPE_GLYPH, nullptr, FColor32(F_COLOR_BLACK, Color.GetAlphaI8()), BlendMode);
+			if (pShadowBatch)
+			{
+				const ivec2 ShadowOffset(1, 1);
+				for (int i = 0; i < nTextGeometry; i++)
+				{
+					const FTextProcessor::LTextGeometry& TextGeometry = m_TextGeometry[i];
+					if (TextGeometry.m_Type == FTextProcessor::GEOMETRY_GLYPH)
+						AddQuad(pShadowBatch, ivec2(TextGeometry.m_Min) + ShadowOffset, ivec2(TextGeometry.m_Max) + ShadowOffset, ivec2(TextGeometry.m_MinUV), ivec2(TextGeometry.m_MaxUV));
+				}
+			}
+		}
+
 		LBatch* pBatch = AllocBatch(BATCHTYPE_GLYPH, nullptr, Color, BlendMode);
 		if (pBatch)
 		{
