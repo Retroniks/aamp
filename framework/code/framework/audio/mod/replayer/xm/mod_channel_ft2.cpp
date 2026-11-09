@@ -714,11 +714,14 @@ int FModuleChannel_FT2::HandleNewNote(int NoteNumber, bool bTonePorta)
 		if (AbsoluteNoteNumber < -1 || AbsoluteNoteNumber > MaxNoteNumber)
 			return 0; // Note out of range
 
-		// FT2 starts the sample on its note 0 but keeps the period and has no tone portamento target for it
+		// FT2 starts the sample on note number -1 and update volume but keeps the period and sets no tone portamento target
 		if (AbsoluteNoteNumber == -1)
 		{
 			if (!bTonePorta)
+			{
 				RetrigVoice();
+				FlagMixerChange(F_MOD_MIXERCHANGE_VOLUME);
+			}
 
 			return 0;
 		}
@@ -734,6 +737,7 @@ int FModuleChannel_FT2::HandleNewNote(int NoteNumber, bool bTonePorta)
 			SetPeriod(NotePeriod);
 			SetPeriodAdd(0);
 			RetrigVoice();
+			FlagMixerChange(F_MOD_MIXERCHANGE_VOLUME);
 		}
 
 		return NotePeriod;
