@@ -118,14 +118,16 @@ void FModuleVirtualChannel::ApplyMixerChanges(FModuleFrame& rFrame)
 	{
 		if (!m_bMuted)
 		{
-			int VolumeL;												// 0 - 8192
-			int VolumeR;												// 0 - 8192
+			int VolumeL; // 0 - 8192
+			int VolumeR; // 0 - 8192
 			ComputeFinalVolume(VolumeL, VolumeR);
 
 			rFrame.m_Events.PushBack(FModuleEvent(FModuleEvent::VOLUME, m_iChannel, m_iVirtualChannel, VolumeL, VolumeR));
 		}
 		else
+		{
 			rFrame.m_Events.PushBack(FModuleEvent(FModuleEvent::VOLUME, m_iChannel, m_iVirtualChannel, 0, 0));
+		}
 	}
 
 	// Resonant filter
