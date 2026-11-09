@@ -189,7 +189,9 @@ void APatternView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 	F_ASSERT(m_pPlayer != nullptr);
 
 	const FModuleState& State = m_FrameVis.m_State;
-	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
+	const FStyle& Style = GetStyle(pStyleSheet);
+	const FFont* pFont = pStyleSheet->GetFont(Style);
+	const int TextStyle = F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER | F_TEXTSTYLE_CACHE | Style.GetTextStyle();
 	const int nChannels = m_ChannelVisInfo.GetNum();
 
 	const APatternLayout Layout = CalcLayout(Rect.GetWidth());
@@ -222,8 +224,8 @@ void APatternView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 
 	pCanvas->NewLayer();
 	PaintHighlight(pStyleSheet, pCanvas, Rect, State, nChannels, Metrics);
-	PaintText(pCanvas, Rect, State, nChannels, pFont, Metrics, Colors);
-	PaintHeaders(pCanvas, Rect, nChannels, pFont, Metrics, Colors);
+	PaintText(pCanvas, Rect, State, nChannels, pFont, TextStyle, Metrics, Colors);
+	PaintHeaders(pCanvas, Rect, nChannels, pFont, TextStyle, Metrics, Colors);
 
 	pCanvas->NewLayer();
 	PaintVisualization(pCanvas, Rect, nChannels, Metrics, Colors);
@@ -735,7 +737,7 @@ void APatternView::PaintHighlight(const FStyleSheet* pStyleSheet, FCanvas* pCanv
 // Function:	PaintText
 // Description:	N/A
 // ----------------------------------------------------------------
-void APatternView::PaintText(FCanvas* pCanvas, const FCanvasRect& Rect, const FModuleState& State, int nChannels, const FFont* pFont, const LMetrics& Metrics, const LColors& Colors) const
+void APatternView::PaintText(FCanvas* pCanvas, const FCanvasRect& Rect, const FModuleState& State, int nChannels, const FFont* pFont, int TextStyle, const LMetrics& Metrics, const LColors& Colors) const
 {
 	const APatternLayout& Layout = Metrics.m_Layout;
 	const APatternRows& Rows = Metrics.m_Rows;
@@ -767,7 +769,7 @@ void APatternView::PaintText(FCanvas* pCanvas, const FCanvasRect& Rect, const FM
 			if (iChannel < 0)
 			{
 				const FCanvasRect TextRect(ChannelRect.GetLeft(), y, ChannelRect.GetRight(), y + Layout.m_RowHeight);
-				pCanvas->PaintText(TextRect, m_PatternVis.GetRowText(iRow), pFont, Color, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER | F_TEXTSTYLE_CACHE);
+				pCanvas->PaintText(TextRect, m_PatternVis.GetRowText(iRow), pFont, Color, TextStyle);
 				continue;
 			}
 
@@ -779,7 +781,7 @@ void APatternView::PaintText(FCanvas* pCanvas, const FCanvasRect& Rect, const FM
 				const int Dim = (Field.m_Field == APatternField::NOTE ? 0 : 1) + (m_PatternVis.HasText(iCell, Field.m_Field) ? 0 : 2);
 				FieldColor.SetAlphaI8(uint8(FieldColor.GetAlphaI8() >> Dim));
 				const FCanvasRect TextRect(ChannelRect.GetLeft() + Field.m_Left, y, ChannelRect.GetLeft() + Field.m_Right, y + Layout.m_RowHeight);
-				pCanvas->PaintText(TextRect, m_PatternVis.GetText(iCell, Field.m_Field), pFont, FieldColor, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER | F_TEXTSTYLE_CACHE);
+				pCanvas->PaintText(TextRect, m_PatternVis.GetText(iCell, Field.m_Field), pFont, FieldColor, TextStyle);
 			}
 		}
 	}
@@ -791,7 +793,7 @@ void APatternView::PaintText(FCanvas* pCanvas, const FCanvasRect& Rect, const FM
 // Function:	PaintHeaders
 // Description:	N/A
 // ----------------------------------------------------------------
-void APatternView::PaintHeaders(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const FFont* pFont, const LMetrics& Metrics, const LColors& Colors) const
+void APatternView::PaintHeaders(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const FFont* pFont, int TextStyle, const LMetrics& Metrics, const LColors& Colors) const
 {
 	const FModuleSong* pSong = m_pPlayer->GetSong();
 	for (int iChannel = 0; iChannel < nChannels; iChannel++)
@@ -808,7 +810,7 @@ void APatternView::PaintHeaders(FCanvas* pCanvas, const FCanvasRect& Rect, int n
 		const char aChannelText[] = { ChannelInfo.m_bMuted ? 'X' : char('0' + iChannel / 10), ChannelInfo.m_bMuted ? 'X' : char('0' + iChannel % 10), 0 };
 		const char aAdlibChannelText[] = { aChannelText[0], aChannelText[1], '\xE2', '\x99', '\xAA', 0 };
 
-		pCanvas->PaintText(HeaderRect, pSong->GetAdlibChannel(iChannel) >= 0 ? aAdlibChannelText : aChannelText, pFont, Color, F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER | F_TEXTSTYLE_CACHE);
+		pCanvas->PaintText(HeaderRect, pSong->GetAdlibChannel(iChannel) >= 0 ? aAdlibChannelText : aChannelText, pFont, Color, TextStyle);
 	}
 }
 

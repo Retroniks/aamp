@@ -65,7 +65,8 @@ void APlaylistSongWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas
 {
 	LSuperClass::Paint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
-	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
+	const FStyle& Style = GetStyle(pStyleSheet);
+	const FFont* pFont = pStyleSheet->GetFont(Style);
 	const FCanvasRect ContentRect = Rect - GetPadding(pStyleSheet);
 
 	FCanvasRect TextRect = ContentRect;
@@ -80,7 +81,7 @@ void APlaylistSongWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas
 		}
 	}
 
-	const ivec2 MeasuredSize = pCanvas->PaintText(TextRect, m_Text, pFont, GetTextColor(pStyleSheet), F_TEXTSTYLE_ALIGN_V_CENTER);
+	const ivec2 MeasuredSize = pCanvas->PaintText(TextRect, m_Text, pFont, GetTextColor(pStyleSheet), F_TEXTSTYLE_ALIGN_V_CENTER | Style.GetTextStyle());
 	TextRect.TranslateLeft(MeasuredSize.x + 2);
 
 	for (int i = 0; i < F_ARRAY_LENGTH(m_aPostfixIcons); i++)
