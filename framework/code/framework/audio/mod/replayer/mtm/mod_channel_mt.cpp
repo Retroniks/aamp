@@ -459,7 +459,7 @@ void FModuleChannel_MT::DoTonePorta(const bool bReachTarget)
 
 // ----------------------------------------------------------------
 // Function:	DoVibrato
-// Description:	The vibrato has half the depth of ProTracker and moves before it plays
+// Description:	The vibrato has half the depth of Protracker and moves before it plays
 // ----------------------------------------------------------------
 void FModuleChannel_MT::DoVibrato()
 {

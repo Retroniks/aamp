@@ -277,7 +277,7 @@ void FModuleChannel_PT::InitEffects(FModuleState* pState, int NotePeriod)
 
 		case EFFECT_SAMPLE_OFFSET:
 			if (HasSongFlag(FLAG_PT_SAMPLE_OFFSET))
-				DoProTrackerSampleOffset(int32(EffectParam) << 8);
+				DoProtrackerSampleOffset(int32(EffectParam) << 8);
 			else
 				DoSampleOffset(int32(EffectParam) << 8);
 			break;
@@ -713,10 +713,10 @@ void FModuleChannel_PT::DoSampleOffset(int SampleOffset)
 }
 
 // ----------------------------------------------------------------
-// Function:	DoProTrackerSampleOffset
+// Function:	DoProtrackerSampleOffset
 // Description:	PT adds the offset to the sample start on every 9xx row
 // ----------------------------------------------------------------
-void FModuleChannel_PT::DoProTrackerSampleOffset(int SampleOffset)
+void FModuleChannel_PT::DoProtrackerSampleOffset(int SampleOffset)
 {
 	if (!GetActiveSample())
 		return;

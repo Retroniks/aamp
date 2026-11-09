@@ -10,7 +10,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FModuleSong_PT
-// Description:	ProTracker .mod
+// Description:	Protracker .mod
 // ----------------------------------------------------------------
 class FModuleSong_PT final : public FModuleSong
 {

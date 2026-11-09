@@ -19,7 +19,7 @@ public:
 	static constexpr int MOD_PERIOD_NOTES = 60;
 	// Note and finetune to period table used by MOD and PSM16
 	static const int16 MOD_PERIOD_TABLE[16][MOD_PERIOD_NOTES];
-	// ProTracker vibrato sine table
+	// Protracker vibrato sine table
 	static const int16 MOD_VIBRATO_SINE_TABLE[64];
 
 	// Get the number of bytes ModPlug ADPCM data of n samples occupies

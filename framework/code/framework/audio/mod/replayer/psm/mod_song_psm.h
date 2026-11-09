@@ -102,7 +102,7 @@ inline uint8 FModuleSong_PSM::GetWaveform(int Waveform, uint8 Position, uint8 Si
 	switch (Waveform)
 	{
 		case 0:
-			// MLPR and LPR use half of the ProTracker sine wave for the vibrato and tremolo
+			// MLPR and LPR use half of the Protracker sine wave for the vibrato and tremolo
 			return uint8(FModuleUtil::MOD_VIBRATO_SINE_TABLE[Index]);
 		case 1:
 			return sint8(SignPosition) < 0 ? uint8(0xFF - Index * 8) : uint8(Index * 8);

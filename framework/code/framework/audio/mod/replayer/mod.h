@@ -17,7 +17,7 @@ class FReader;
 // Supported tracker emulations
 enum class FModuleTracker
 {
-	PROTRACKER,				// ProTracker / Ultimate SoundTracker plus variants
+	PROTRACKER,				// Protracker / Ultimate Soundtracker plus variants
 	FASTTRACKER_2,			// FastTracker 2
 	SCREAM_TRACKER_2,		// Scream Tracker 2
 	SCREAM_TRACKER_3,		// Scream Tracker 3

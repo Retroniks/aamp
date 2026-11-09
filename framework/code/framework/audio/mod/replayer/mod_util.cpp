@@ -91,7 +91,7 @@ const int16 FModuleUtil::MOD_PERIOD_TABLE[16][MOD_PERIOD_NOTES] = {
 	  108,  101,   96,   90,   85,   80,   76,   72,   68,   64,   60,   57}
 };
 
-// ProTracker vibrato sine table
+// Protracker vibrato sine table
 const int16 FModuleUtil::MOD_VIBRATO_SINE_TABLE[64] = {
 	   0,   24,   49,   74,   97,  120,  141,  161,
 	 180,  197,  212,  224,  235,  244,  250,  253,

@@ -11,7 +11,7 @@
 constexpr uint16 ST2_PERIOD_TABLE[16] = { 17080, 16012, 15184, 14236, 13664, 12808, 12008, 11388, 10676, 10248, 9608, 9108, 0, 0, 0, 0 };
 // Octaves 0 - 4 of 16 positions, which ST2 builds from the periods of octave 0
 constexpr int ST2_PERIOD_TABLE_SIZE = 80;
-// ST2 is using the ProTracker vibrato table
+// ST2 is using the Protracker vibrato table
 constexpr int ST2_VIBRATO_TABLE_SIZE = F_ARRAY_LENGTH(FModuleUtil::MOD_VIBRATO_SINE_TABLE);
 
 // ----------------------------------------------------------------

@@ -28,14 +28,14 @@ constexpr int16 FT2_PERIOD_TABLE[96] = {
 };
 
 constexpr const char* MOD_TRACKER_NAMES[] = {
-	"Ultimate SoundTracker",
+	"The Ultimate Soundtracker",
 	"SoundTracker",
 	"NoiseTracker",
 	"His Master's NoiseTracker",
-	"Startrekker",
-	"ProTracker",
+	"StarTrekker",
+	"Protracker",
 	"Soundtracker 2.6",
-	"Ice Tracker",
+	"IceTracker",
 	"ChipTracker",
 	"Octalyser",
 	"Digital Tracker",
@@ -46,14 +46,14 @@ constexpr const char* MOD_TRACKER_NAMES[] = {
 // Tracker that saved the module
 enum class MOD_Tracker
 {
-	ULTIMATE_SOUNDTRACKER,				// Karsten Obarski's Ultimate SoundTracker for the Amiga from 1987, the first tracker
-	SOUNDTRACKER,						// Cracked and extended Ultimate SoundTrackers from 1988 and 1989 such as The Exterminator's Soundtracker II and D.O.C SoundTracker
-	NOISETRACKER,						// NoiseTracker by Mahoney and Kaktus from 1989, most of its modules are signed M.K. and play as ProTracker
+	ULTIMATE_SOUNDTRACKER,				// Karsten Obarski's Ultimate Soundtracker for the Amiga from 1987, the first tracker
+	SOUNDTRACKER,						// Cracked and extended Ultimate Soundtrackers from 1988 and 1989 such as The Exterminator's Soundtracker II and D.O.C SoundTracker
+	NOISETRACKER,						// NoiseTracker by Mahoney and Kaktus from 1989, most of its modules are signed M.K. and play as Protracker
 	HIS_MASTERS_NOISETRACKER,			// NoiseTracker with synth sounds from the His Master's Noise musicdisk
-	STARTREKKER,						// Startrekker by Exolon of Fairlight, which is where the FLT and EXO signatures come from
-	PROTRACKER,							// ProTracker by Amiga Freelancers from 1990, the tracker an M.K. module is played as unless it has notes PT can't enter
+	STARTREKKER,						// StarTrekker by Exolon of Fairlight, which is where the FLT and EXO signatures come from
+	PROTRACKER,							// Protracker by Amiga Freelancers from 1990, the tracker an M.K. module is played as unless it has notes PT can't enter
 	SOUNDTRACKER_26,					// Soundtracker 2.6 by MnemoTroN of Spreadpoint from 1990, which signs its modules MTN and builds the song from tracks
-	ICE_TRACKER,						// Ice Tracker, which writes the Soundtracker 2.6 format and signs its modules IT10
+	ICETRACKER,							// IceTracker, which writes the Soundtracker 2.6 format and signs its modules IT10
 	CHIPTRACKER,						// ChipTracker by Kris of Anarchy, used by 4-Mat, Nuke and Allister Brimble for game music around 1991 - 1992 and signed KRIS
 	OCTALYSER,							// Octalyser for the Atari STe and Falcon with up to 8 channels
 	DIGITAL_TRACKER,					// Digital Tracker for the Atari Falcon, which signs its modules FA04-FA08
@@ -90,10 +90,10 @@ static bool MOD_Identify(const char aSignature[4], int& rnSamples, int& rnChanne
 	"N.T."	NoiseTracker 1.0 4 channel
 	"M&K!"  His Master's NoiseTracker 4 channel
 	"FEST"  His Master's NoiseTracker 4 channel
-	"FLT4"  Startrekker 4 channel
-	"EXO4"  Startrekker 4 channel
-	"FLT8"  Startrekker 8 channel
-	"EXO8"  Startrekker 8 channel
+	"FLT4"  StarTrekker 4 channel
+	"EXO4"  StarTrekker 4 channel
+	"FLT8"  StarTrekker 8 channel
+	"EXO8"  StarTrekker 8 channel
 	"xCHN"  Fasttracker 1-9 channel
 	"xxCH"  Fasttracker 10-32 channel
 	"xxCN"  Taketracker 10-32 channel
@@ -103,7 +103,7 @@ static bool MOD_Identify(const char aSignature[4], int& rnSamples, int& rnChanne
 	"OKTA"  Atari Oktalyzer 8 channel
 	"OCTA"  Atari Octalyser 8 channel
 	"FA0x"  Atari Digital Tracker 4-8 channel
-	"    "  The Ultimate SoundTracker 15 instrument 4 channel
+	"    "  The Ultimate Soundtracker 15 instrument 4 channel
 	*/
 
 	rnSamples = 31;
@@ -208,7 +208,7 @@ static bool MOD_IdentifyTracks(FReader& rStream, char aSignature[4], MOD_Tracker
 
 		if (!FStringTools::Compare(aSignature, "IT10", 4))
 		{
-			rTracker = MOD_Tracker::ICE_TRACKER;
+			rTracker = MOD_Tracker::ICETRACKER;
 			return true;
 		}
 	}
@@ -257,7 +257,7 @@ static bool MOD_IsPattern(FReader& rStream, fint Offset, int nChannels)
 // ----------------------------------------------------------------
 static bool MOD_CountPatterns(FReader& rStream, int nSamples, int nChannels, MOD_Tracker Tracker, int& rnPatterns)
 {
-	// An 8 channel Startrekker order counts 4 channel patterns and an 8 channel pattern is two of them
+	// An 8 channel StarTrekker order counts 4 channel patterns and an 8 channel pattern is two of them
 	const int OrderDivisor = Tracker == MOD_Tracker::STARTREKKER && nChannels == 8 ? 2 : 1;
 
 	int SampleSize = 0;
@@ -308,7 +308,7 @@ static bool MOD_CountPatterns(FReader& rStream, int nSamples, int nChannels, MOD
 
 // ----------------------------------------------------------------
 // Function:	MOD_IsUltimateSoundTracker
-// Description:	Tells Ultimate SoundTracker from later Soundtrackers by the sample sizes and effects it allows
+// Description:	Tells Ultimate Soundtracker from later Soundtrackers by the sample sizes and effects it allows
 // ----------------------------------------------------------------
 static bool MOD_IsUltimateSoundTracker(FReader& rStream, int nPatterns)
 {
@@ -419,7 +419,7 @@ static bool MOD_IsDxxVolumeSlide(FReader& rStream, int nPatterns)
 
 // ----------------------------------------------------------------
 // Function:	MOD_HasNonPTPeriods
-// Description:	Tells modules from other trackers by a period that ProTracker and NoiseTracker can't enter
+// Description:	Tells modules from other trackers by a period that Protracker and NoiseTracker can't enter
 // ----------------------------------------------------------------
 static bool MOD_HasNonPTPeriods(FReader& rStream, int nPatterns)
 {
@@ -506,7 +506,7 @@ static bool MOD_LoadSample(FReader& rStream, FModuleInstrument& rInstrument, FAr
 	rSample.m_nSamples		= MODSample.m_Length * 2;
 	rSample.m_RelativeNote	= 0;
 
-	// His Master's NoiseTracker adds a signed finetune / 256 of the period, so one ProTracker finetune step is about -2
+	// His Master's NoiseTracker adds a signed finetune / 256 of the period, so one Protracker finetune step is about -2
 	if (Tracker == MOD_Tracker::HIS_MASTERS_NOISETRACKER)
 		rSample.m_FineTune = (-MODSample.m_FineTune & 0x1F) / 2;
 
@@ -526,7 +526,7 @@ static bool MOD_LoadSample(FReader& rStream, FModuleInstrument& rInstrument, FAr
 
 // ----------------------------------------------------------------
 // Function:	MOD_ConvertEffect
-// Description:	Converts an effect to the ProTracker effect that plays as it does in the tracker that made the module
+// Description:	Converts an effect to the Protracker effect that plays as it does in the tracker that made the module
 // ----------------------------------------------------------------
 static void MOD_ConvertEffect(FModuleNote& rNote, const MOD_Tracker Tracker, const bool bDxxVolumeSlide)
 {
@@ -548,7 +548,7 @@ static void MOD_ConvertEffect(FModuleNote& rNote, const MOD_Tracker Tracker, con
 	}
 	else if (Tracker == MOD_Tracker::SOUNDTRACKER)
 	{
-		// Exx sets an auto volume slide or the filter, never a ProTracker extended effect
+		// Exx sets an auto volume slide or the filter, never a Protracker extended effect
 		if (rNote.m_Effect == 0xE)
 		{
 			rNote.m_Effect = 0;
@@ -583,7 +583,7 @@ static void MOD_ConvertEffect(FModuleNote& rNote, const MOD_Tracker Tracker, con
 			rNote.m_EffectParam = 0x1F;
 		}
 	}
-	else if (Tracker == MOD_Tracker::SOUNDTRACKER_26 || Tracker == MOD_Tracker::ICE_TRACKER)
+	else if (Tracker == MOD_Tracker::SOUNDTRACKER_26 || Tracker == MOD_Tracker::ICETRACKER)
 	{
 		// Dxx breaks to the first row of the next pattern
 		if (rNote.m_Effect == 0xD)
@@ -630,7 +630,7 @@ static FModuleNote MOD_ConvertNote(const uint8 aData[4], uint16 Index, const FMo
 	// Convert Amiga periods to notes
 	if (PlaybackMode == FModuleTracker::PROTRACKER)
 	{
-		// ProTracker
+		// Protracker
 		if (Period > 0)
 		{
 			int8 NoteNumber = -1;
@@ -690,7 +690,7 @@ static bool MOD_ConvertChipTrackerNote(const uint8 aData[4], uint16 Index, int T
 		return false;
 	}
 
-	// 0x48 is C-1 and the transposed note stays in the 3 octaves of ProTracker
+	// 0x48 is C-1 and the transposed note stays in the 3 octaves of Protracker
 	const int NoteNumber = (aData[0] - 0x48) / 2 + Transpose + FModuleChannel_PT::NOTE_PT_MAX - 35;
 
 	rNote.m_NoteNumber = bNote ? int8(FClamp(NoteNumber, FModuleChannel_PT::NOTE_PT_MAX - 35, FModuleChannel_PT::NOTE_PT_MAX)) : int8(-1);
@@ -732,10 +732,10 @@ static bool MOD_LoadPattern(FReader& rStream, FModulePattern& rPattern, int NumC
 }
 
 // ----------------------------------------------------------------
-// Function:	MOD_LoadStartrekkerPattern
-// Description:	Loads an 8 channel Startrekker pattern, which is stored as a 4 channel pattern of channels 1 - 4 followed by one of channels 5 - 8
+// Function:	MOD_LoadStarTrekkerPattern
+// Description:	Loads an 8 channel StarTrekker pattern, which is stored as a 4 channel pattern of channels 1 - 4 followed by one of channels 5 - 8
 // ----------------------------------------------------------------
-static bool MOD_LoadStartrekkerPattern(FReader& rStream, FModulePattern& rPattern, const FModuleTracker PlaybackMode, MOD_Tracker Tracker, bool bDxxVolumeSlide, FFlatMap<int, int>& rUnmatchedPeriods)
+static bool MOD_LoadStarTrekkerPattern(FReader& rStream, FModulePattern& rPattern, const FModuleTracker PlaybackMode, MOD_Tracker Tracker, bool bDxxVolumeSlide, FFlatMap<int, int>& rUnmatchedPeriods)
 {
 	const int PatternLength = 64;
 
@@ -766,14 +766,14 @@ static bool MOD_LoadStartrekkerPattern(FReader& rStream, FModulePattern& rPatter
 // ----------------------------------------------------------------
 static bool MOD_LoadPatterns(FReader& rStream, FArray<FModulePattern>& rPatterns, int nChannels, const FModuleTracker PlaybackMode, const MOD_Tracker Tracker, const bool bDxxVolumeSlide)
 {
-	const bool bStartrekker8 = Tracker == MOD_Tracker::STARTREKKER && nChannels == 8;
+	const bool bStarTrekker8 = Tracker == MOD_Tracker::STARTREKKER && nChannels == 8;
 
 	FFlatMap<int, int> UnmatchedPeriods;
 	for (int i = 0; i < rPatterns.GetNum(); i++)
 	{
-		if (bStartrekker8)
+		if (bStarTrekker8)
 		{
-			if (!MOD_LoadStartrekkerPattern(rStream, rPatterns[i], PlaybackMode, Tracker, bDxxVolumeSlide, UnmatchedPeriods))
+			if (!MOD_LoadStarTrekkerPattern(rStream, rPatterns[i], PlaybackMode, Tracker, bDxxVolumeSlide, UnmatchedPeriods))
 				return false;
 		}
 		else if (!MOD_LoadPattern(rStream, rPatterns[i], nChannels, PlaybackMode, Tracker, bDxxVolumeSlide, UnmatchedPeriods))
@@ -956,7 +956,7 @@ bool FModuleSongLoader::LoadMOD(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 	{
 		FModuleSong_PT& rSongPT = Create<FModuleSong_PT>(rResult);
 
-		// Ultimate SoundTracker slides the period without limits
+		// Ultimate Soundtracker slides the period without limits
 		if (Tracker != MOD_Tracker::ULTIMATE_SOUNDTRACKER)
 			rSongPT.m_Flags |= FModuleChannel_PT::FLAG_PORTA_LIMITS;
 
@@ -996,7 +996,7 @@ bool FModuleSongLoader::LoadMOD(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 	if (Tracker == MOD_Tracker::CHIPTRACKER)
 		F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::CURRENT, 4));
 
-	// The byte after the song length is the restart position in NoiseTracker and ChipTracker, the tempo in Ultimate SoundTracker and the track count in Soundtracker 2.6
+	// The byte after the song length is the restart position in NoiseTracker and ChipTracker, the tempo in Ultimate Soundtracker and the track count in Soundtracker 2.6
 	uint8 nOrders;
 	uint8 RestartOrTempo;
 	F_MOD_HANDLE_IO(rStream.ReadBE<uint8>(nOrders));
@@ -1080,7 +1080,7 @@ bool FModuleSongLoader::LoadMOD(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 		for (int i = 0; i < 128; i++)
 			rSong.m_aOrders[i] = aOrders[i];
 
-		// An 8 channel Startrekker order counts 4 channel patterns and an 8 channel pattern is two of them
+		// An 8 channel StarTrekker order counts 4 channel patterns and an 8 channel pattern is two of them
 		if (Tracker == MOD_Tracker::STARTREKKER && nChannels == 8)
 		{
 			for (int i = 0; i < 128; i++)
@@ -1130,7 +1130,7 @@ bool FModuleSongLoader::LoadMOD(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 	rSong.m_InitialSpeed = 6;
 	rSong.m_InitialGlobalVolume = 64;
 
-	// Ultimate SoundTracker V27 sets the CIA timer to (240 - tempo) * 122 while 0 and 0x78 keep the VBlank rate of earlier versions
+	// Ultimate Soundtracker V27 sets the CIA timer to (240 - tempo) * 122 while 0 and 0x78 keep the VBlank rate of earlier versions
 	if (Tracker == MOD_Tracker::ULTIMATE_SOUNDTRACKER && RestartOrTempo != 0 && RestartOrTempo != 0x78)
 	{
 		const int Timer = uint8(240 - RestartOrTempo) * 122;

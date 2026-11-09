@@ -11,7 +11,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FModuleChannel_PT
-// Description:	.mod emulation mostly following ProTracker
+// Description:	.mod emulation mostly following Protracker
 // ----------------------------------------------------------------
 class FModuleChannel_PT : public FModuleChannel
 {
@@ -26,7 +26,7 @@ public:
 		FLAG_NTSC_FREQUENCY					= F_BIT(0),
 		FLAG_PORTA_LIMITS					= F_BIT(1),	// Portamento stops at the PT note range
 		FLAG_PAULA_LIMITS					= F_BIT(2),	// Paula plays no higher than B-3
-		FLAG_PT_SAMPLE_OFFSET				= F_BIT(3)	// ProTracker 9xx adds to the sample start that every trigger uses and only an instrument number resets
+		FLAG_PT_SAMPLE_OFFSET				= F_BIT(3)	// Protracker 9xx adds to the sample start that every trigger uses and only an instrument number resets
 	};
 
 	// Effects
@@ -139,7 +139,7 @@ private:
 	// Starts the note at the offset
 	void DoSampleOffset(int SampleOffset);
 	// PT adds the offset to the sample start on every 9xx row
-	void DoProTrackerSampleOffset(int SampleOffset);
+	void DoProtrackerSampleOffset(int SampleOffset);
 	// Move the sample start by the offset if it stays before loop end or data length
 	bool AddSampleOffset();
 	// Sets the loop start or jumps back to it
