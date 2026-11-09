@@ -708,8 +708,10 @@ int FModuleChannel_FT2::HandleNewNote(int NoteNumber, bool bTonePorta)
 
 	if (GetActiveSample())
 	{
+		// FT2 starts a note up to 118 but takes a tone portamento target up to the end of its period table
 		const int AbsoluteNoteNumber = NoteNumber + int(GetActiveSample()->m_RelativeNote);
-		if (AbsoluteNoteNumber < -1 || AbsoluteNoteNumber > 118)
+		const int MaxNoteNumber = bTonePorta ? (m_LastFineTune < 0 ? 120 : 119) : 118;
+		if (AbsoluteNoteNumber < -1 || AbsoluteNoteNumber > MaxNoteNumber)
 			return 0; // Note out of range
 
 		// FT2 starts the sample on its note 0 but keeps the period and has no tone portamento target for it
