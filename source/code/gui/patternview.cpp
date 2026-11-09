@@ -220,9 +220,6 @@ void APatternView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 	PaintBorders(pCanvas, Rect, nChannels, Metrics, Colors);
 
 	pCanvas->NewLayer();
-	PaintPixelEffect(pCanvas, Rect, Metrics);
-
-	pCanvas->NewLayer();
 	PaintHighlight(pStyleSheet, pCanvas, Rect, State, nChannels, Metrics);
 	PaintText(pCanvas, Rect, State, nChannels, pFont, TextStyle, Metrics, Colors);
 	PaintHeaders(pCanvas, Rect, nChannels, pFont, TextStyle, Metrics, Colors);
@@ -230,6 +227,7 @@ void APatternView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 	pCanvas->NewLayer();
 	PaintVisualization(pCanvas, Rect, nChannels, Metrics, Colors);
 	PaintSpectrum(pCanvas, Rect, Metrics, Colors);
+	PaintPixelEffect(pCanvas, Rect, Metrics);
 
 	Repaint();
 }

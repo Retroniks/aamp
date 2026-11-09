@@ -115,7 +115,7 @@ public:
 
 	// Fetches the latest visualization frame from the player and updates the pattern text and spectrum and the levels over the frame time
 	void UpdatePlayerState(const FStepInfo&);
-	// Selects what is drawn behind the pattern text
+	// Selects the visualization mode
 	void SetVisualization(AVisualization Visualization);
 	// Sets the analyzer that feeds the spectrum modes and the pixel effects fed by the spectrum
 	void SetSpectrumAnalyzer(FMixerDSP_SpectrumAnalyzer* pAnalyzer) { m_pSpectrumAnalyzer = pAnalyzer; }
@@ -167,7 +167,7 @@ private:
 	void PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const LMetrics& Metrics, const LColors& Colors) const;
 	// Paints the spectrum visualizations across all channels
 	void PaintSpectrum(FCanvas* pCanvas, const FCanvasRect& Rect, const LMetrics& Metrics, const LColors& Colors) const;
-	// Paints the pixel effect across all channels behind the pattern text
+	// Paints the pixel effect across all channels over the pattern text
 	void PaintPixelEffect(FCanvas* pCanvas, const FCanvasRect& Rect, const LMetrics& Metrics) const;
 	// Paints the highlight brush over the playing row
 	void PaintHighlight(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, const FModuleState& State, int nChannels, const LMetrics& Metrics) const;
