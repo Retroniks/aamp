@@ -28,6 +28,19 @@ FModuleChannel* FModuleSequencer_FT2::CreateChannel()
 }
 
 // ----------------------------------------------------------------
+// Function:	CollectVirtualChannels
+// Description:	N/A
+// ----------------------------------------------------------------
+void FModuleSequencer_FT2::CollectVirtualChannels(const FArray<FModuleChannel*>& Channels, FArray<FModuleVirtualChannel*>& rVirtualChannels)
+{
+	m_Channels.SetNum(Channels.GetNum());
+	for (int i = 0; i < Channels.GetNum(); i++)
+		m_Channels[i] = static_cast<FModuleChannel_FT2*>(Channels[i]);
+
+	FModuleSequencer::CollectVirtualChannels(Channels, rVirtualChannels);
+}
+
+// ----------------------------------------------------------------
 // Function:	ResetRow
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -74,13 +87,27 @@ bool FModuleSequencer_FT2::SetNextOrder()
 }
 
 // ----------------------------------------------------------------
+// Function:	ProcessVirtualChannels
+// Description:	N/A
+// ----------------------------------------------------------------
+void FModuleSequencer_FT2::ProcessVirtualChannels()
+{
+	for (FModuleChannel_FT2* pChannel : m_Channels)
+		pChannel->LatchMixerGlobalVolume(m_bGlobalVolumeChanged);
+
+	m_bGlobalVolumeChanged = false;
+}
+
+// ----------------------------------------------------------------
 // Function:	SetGlobalVolume
 // Description:	N/A
 // ----------------------------------------------------------------
 void FModuleSequencer_FT2::SetGlobalVolume(int GlobalVolume)
 {
-	if (m_pState->SetGlobalVolume(GlobalVolume))
-		m_pState->FlagGlobalMixerChange(F_MOD_MIXERCHANGE_VOLUME);
+	// FT2 sends the volume of every channel to the mixer on Gxx and Hxx, also when the global volume stays the same
+	m_pState->SetGlobalVolume(GlobalVolume);
+	m_pState->FlagGlobalMixerChange(F_MOD_MIXERCHANGE_VOLUME);
+	m_bGlobalVolumeChanged = true;
 }
 
 // ----------------------------------------------------------------

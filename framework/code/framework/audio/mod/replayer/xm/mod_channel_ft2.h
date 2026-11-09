@@ -129,6 +129,9 @@ public:
 	// Compute frequency from the final period
 	virtual int ComputeFinalFrequency() const override;
 
+	// Keep the global volume the mixer gets on this tick
+	void LatchMixerGlobalVolume(bool bGlobalVolumeChanged);
+
 private:
 	// Triggers a note and returns its period
 	int HandleNewNote(int NoteNumber, bool bTonePorta);
@@ -280,6 +283,7 @@ private:
 	uint8 m_FineVolumeSlideDownSpeed = 0;
 	int8 m_GlobalVolumeSlideSpeed = 0;
 	uint8 m_GlobalVolume = 64;							// Global volume read when the channel was last processed
+	uint8 m_MixerGlobalVolume = 64;						// Global volume of the last volume the mixer got
 	int8 m_PanSlideSpeed = 0;
 	int8 m_LastFineTune = 0;
 	int8 m_LastNoteNumber = -1;							// Last triggered note, used by retriggers and note delays without a note

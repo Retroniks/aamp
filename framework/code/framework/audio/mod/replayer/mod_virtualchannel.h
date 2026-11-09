@@ -115,6 +115,8 @@ protected:
 	void SetVolumeMax(int VolumeMax);
 	// Returns the song
 	const FModuleSong* GetSong() const { return m_pSong; }
+	// Returns true if any of the F_MOD_MIXERCHANGE_* flags is set for this tick
+	bool HasMixerChange(int Flags) const { return (m_MixerChanges & Flags) != 0; }
 
 private:
 	const FModuleSong* m_pSong = nullptr;				// Pointer to song

@@ -113,8 +113,8 @@ void FModuleVirtualChannel::ApplyMixerChanges(FModuleFrame& rFrame)
 	if (m_MixerChanges & F_MOD_MIXERCHANGE_PERIOD && HasFinalPeriod())
 		rFrame.m_Events.PushBack(FModuleEvent(FModuleEvent::RATE, m_iChannel, m_iVirtualChannel, ComputeFinalFrequency(), 0));
 
-	// Volume
-	if (m_MixerChanges & F_MOD_MIXERCHANGE_VOLUME)
+	// Volume or panning
+	if (m_MixerChanges & (F_MOD_MIXERCHANGE_VOLUME | F_MOD_MIXERCHANGE_PANNING))
 	{
 		if (!m_bMuted)
 		{
@@ -229,7 +229,7 @@ void FModuleVirtualChannel::SetPanning(int Panning)
 	if (m_Panning != Panning)
 	{
 		m_Panning = uint8(Panning);
-		m_MixerChanges |= F_MOD_MIXERCHANGE_VOLUME;
+		m_MixerChanges |= F_MOD_MIXERCHANGE_PANNING;
 	}
 }
 

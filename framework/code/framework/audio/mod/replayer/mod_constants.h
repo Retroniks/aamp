@@ -35,6 +35,7 @@ enum
 	F_MOD_MIXERCHANGE_SAMPLE					= F_BIT(7),		// The instrument or sample of a playing voice changed without a restart
 	F_MOD_MIXERCHANGE_DIRECTION					= F_BIT(8),		// A playing voice turned around at its position
 	F_MOD_MIXERCHANGE_POSITION					= F_BIT(9),		// A playing voice moved to another position
+	F_MOD_MIXERCHANGE_PANNING					= F_BIT(10),
 };
 
 // Loop mode

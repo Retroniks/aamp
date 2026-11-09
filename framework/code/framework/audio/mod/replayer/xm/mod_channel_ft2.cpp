@@ -636,8 +636,8 @@ void FModuleChannel_FT2::ComputeFinalVolume(int& rVolumeL, int& rVolumeR) const
 	const int VolumeL = int(FinalVolume * uint64(FT2_PANNING_TABLE[256 - FinalPanning]) >> 16);
 	const int VolumeR = int(FinalVolume * uint64(FT2_PANNING_TABLE[FinalPanning]) >> 16);
 
-	rVolumeL = VolumeL * m_GlobalVolume >> 6;
-	rVolumeR = VolumeR * m_GlobalVolume >> 6;
+	rVolumeL = VolumeL * m_MixerGlobalVolume >> 6;
+	rVolumeR = VolumeR * m_MixerGlobalVolume >> 6;
 }
 
 // ----------------------------------------------------------------
@@ -665,6 +665,17 @@ int FModuleChannel_FT2::ComputeFinalFrequency() const
 	{
 		return 8363*1712 / Period;
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	LatchMixerGlobalVolume
+// Description:	N/A
+// ----------------------------------------------------------------
+void FModuleChannel_FT2::LatchMixerGlobalVolume(const bool bGlobalVolumeChanged)
+{
+	// FT2 sends the global volume to the mixer only with a volume update
+	if (bGlobalVolumeChanged || HasMixerChange(F_MOD_MIXERCHANGE_VOLUME))
+		m_MixerGlobalVolume = m_GlobalVolume;
 }
 
 // ----------------------------------------------------------------
@@ -789,7 +800,7 @@ void FModuleChannel_FT2::ProcessInstrument(const FModuleState* pState)
 	if (m_EnvelopePanning != EnvelopePanning)
 	{
 		m_EnvelopePanning = EnvelopePanning;
-		FlagMixerChange(F_MOD_MIXERCHANGE_VOLUME);
+		FlagMixerChange(F_MOD_MIXERCHANGE_PANNING);
 	}
 }
 
