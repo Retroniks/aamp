@@ -1022,6 +1022,17 @@ void FModuleChannel_FT2::RetrigVolume()
 }
 
 // ----------------------------------------------------------------
+// Function:	SetVolume
+// Description:	Set the volume and drop the tremolo volume
+// ----------------------------------------------------------------
+void FModuleChannel_FT2::SetVolume(int Volume)
+{
+	SetVolumeAdd(0);
+	FModuleChannel::SetVolume(Volume);
+	FlagMixerChange(F_MOD_MIXERCHANGE_VOLUME);
+}
+
+// ----------------------------------------------------------------
 // Function:	RaisePeriod
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -1121,7 +1132,6 @@ void FModuleChannel_FT2::InitEffects(FModuleState* pState, int NotePeriod)
 
 			case EFFECT_SET_VOLUME:
 				SetVolume(EffectParam);
-				SetVolumeAdd(0);
 				break;
 
 			case EFFECT_PATTERN_BREAK:
@@ -1161,7 +1171,6 @@ void FModuleChannel_FT2::InitEffects(FModuleState* pState, int NotePeriod)
 						break;
 
 					case EFFECT_E_FINE_VOLSLIDE_UP:
-						SetVolumeAdd(0);
 						if (EffectParamY)
 							m_FineVolumeSlideUpSpeed = EffectParamY;
 
@@ -1169,7 +1178,6 @@ void FModuleChannel_FT2::InitEffects(FModuleState* pState, int NotePeriod)
 						break;
 
 					case EFFECT_E_FINE_VOLSLIDE_DOWN:
-						SetVolumeAdd(0);
 						if (EffectParamY)
 							m_FineVolumeSlideDownSpeed = EffectParamY;
 
@@ -1267,7 +1275,6 @@ void FModuleChannel_FT2::InitVolumeSlide(int8 UpSpeed, int8 DownSpeed)
 // ----------------------------------------------------------------
 void FModuleChannel_FT2::UpdateVolumeSlide()
 {
-	SetVolumeAdd(0);
 	SetVolume(GetVolume() + m_VolumeSlideSpeed);
 }
 

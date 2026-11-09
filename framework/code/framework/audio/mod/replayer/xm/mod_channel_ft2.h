@@ -160,6 +160,8 @@ private:
 	void RetrigEnvelopeVibrato();
 	// Reset volume and panning to the sample
 	void RetrigVolume();
+	// Set the volume and drop the tremolo volume
+	void SetVolume(int Volume);
 	// Raises the period, which lowers the pitch
 	void RaisePeriod(int Delta);
 	// Lowers the period, which raises the pitch
