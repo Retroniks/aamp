@@ -1063,7 +1063,7 @@ bool FModuleSongLoader::LoadXM(FUniquePtr<FModuleSong>& rResult, FReader& rStrea
 	rSong.m_nOrders = Header.m_nOrders;
 	rSong.m_nChannels = (uint8)Header.m_nChannels;
 	rSong.m_InitialTempo = (uint8)Header.m_Tempo;
-	rSong.m_InitialSpeed = (uint8)FMax(int(Header.m_Speed), 1);
+	rSong.m_InitialSpeed = (uint8)Header.m_Speed;
 	rSong.m_InitialGlobalVolume = 64;
 	rSong.m_iRestartPosition = Header.m_RestartPosition;
 

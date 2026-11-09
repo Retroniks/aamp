@@ -299,9 +299,10 @@ bool FModuleReplayer::RenderFrame(FModuleFrame& rFrame)
 	{
 		rFrame.m_Events.Clear();
 
-		// Speed 0 ends the song or the section after the tick that set it
+		// Speed 0 ends the song after the tick that set it or when the song starts with it
+		const bool bSpeedZero = m_State.GetSpeed() == 0 && !m_State.m_SectionLength.IsZero();
 		const bool bSectionTooLong = !m_SectionTimeLimit.IsZero() && m_State.IsLoopingDisabled() && m_State.m_SectionLength >= m_SectionTimeLimit;
-		if ((m_State.GetSpeed() == 0 || bSectionTooLong) && !StartNextSection(rFrame))
+		if ((bSpeedZero || bSectionTooLong) && !StartNextSection(rFrame))
 			return false;
 
 		// Reset for every tick
