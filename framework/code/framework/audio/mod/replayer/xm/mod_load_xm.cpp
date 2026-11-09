@@ -450,16 +450,6 @@ static bool XM_LoadInstrument(FReader& rStream, XM_Instrument& rXMInstrument, FM
 		rInstrument.m_FadeOut = rXMInstrument.m_FadeOut;
 		rInstrument.m_bValid = true;
 
-		// Check for invalid sample indices
-		for (int i = 0; i < XM_MAX_NOTES; i++)
-		{
-			if (rInstrument.m_aKeyboard[i].m_iSample >= rXMInstrument.m_nSamples)
-			{
-				rInstrument.m_bValid = false;
-				break;
-			}
-		}
-
 		// Check for invalid vibrato type
 		if (rInstrument.m_Vibrato.m_Type > 3)
 		{
