@@ -67,8 +67,9 @@ FModuleChannel* FModuleSequencer_IT::CreateChannel()
 // ----------------------------------------------------------------
 void FModuleSequencer_IT::CollectVirtualChannels(const FArray<FModuleChannel*>&, FArray<FModuleVirtualChannel*>& rVirtualChannels)
 {
-	for (FModuleVirtualChannel_IT* pSlave : m_Slaves)
-		rVirtualChannels.PushBack(pSlave);
+	rVirtualChannels.SetNum(m_Slaves.GetNum());
+	for (int i = 0; i < m_Slaves.GetNum(); i++)
+		rVirtualChannels[i] = m_Slaves[i].GetPtr();
 }
 
 // ----------------------------------------------------------------

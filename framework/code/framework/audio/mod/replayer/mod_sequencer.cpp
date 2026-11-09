@@ -71,8 +71,9 @@ FUniquePtr<FModuleSequencer> FModuleSequencer::Create(const FModuleSong* pSong, 
 // ----------------------------------------------------------------
 void FModuleSequencer::CollectVirtualChannels(const FArray<FModuleChannel*>& Channels, FArray<FModuleVirtualChannel*>& rVirtualChannels)
 {
-	for (FModuleChannel* pChannel : Channels)
-		rVirtualChannels.PushBack(pChannel);
+	rVirtualChannels.SetNum(Channels.GetNum());
+	for (int i = 0; i < Channels.GetNum(); i++)
+		rVirtualChannels[i] = Channels[i];
 }
 
 // ----------------------------------------------------------------

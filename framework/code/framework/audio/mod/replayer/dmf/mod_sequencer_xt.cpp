@@ -47,9 +47,9 @@ FModuleChannel* FModuleSequencer_XT::CreateChannel()
 // ----------------------------------------------------------------
 void FModuleSequencer_XT::CollectVirtualChannels(const FArray<FModuleChannel*>& Channels, FArray<FModuleVirtualChannel*>& rVirtualChannels)
 {
-	m_Channels.Clear();
-	for (FModuleChannel* pChannel : Channels)
-		m_Channels.PushBack(static_cast<FModuleChannel_XT*>(pChannel));
+	m_Channels.SetNum(Channels.GetNum());
+	for (int i = 0; i < Channels.GetNum(); i++)
+		m_Channels[i] = static_cast<FModuleChannel_XT*>(Channels[i]);
 
 	FModuleSequencer::CollectVirtualChannels(Channels, rVirtualChannels);
 }
