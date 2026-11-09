@@ -973,10 +973,10 @@ void FModuleChannel_FT2::RetrigEnvelopeVibrato()
 	m_TremorCount = 0;
 	m_MultiRetrigTick = 0;
 
-	// Instrument. FT2 keeps fading out with the speed of the instrument that retriggered
+	// FT2 keeps fading out with the speed of the instrument that retriggered, which is 128 for its empty instrument
 	const FModuleInstrument_FT2* pInstrument = GetActiveInstrument();
 	m_FadeOutVolume = 0x8000;
-	m_FadeOutSpeed = pInstrument != nullptr ? pInstrument->m_FadeOut : 0;
+	m_FadeOutSpeed = pInstrument != nullptr ? pInstrument->m_FadeOut : 128;
 	m_bKeyOff = false;
 
 	// FT2 only restarts the enabled envelopes and keeps their amplitude and slope
