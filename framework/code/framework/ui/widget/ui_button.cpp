@@ -281,7 +281,7 @@ void FButton::UpdateBrushes()
 	}
 	else if (m_Type == LType::TAB)
 	{
-		m_BrushUp = "";
+		m_BrushUp = "Tab.Button.Inactive";
 		m_BrushDown = "Tab.Button";
 		m_BrushDisabled = "";
 	}
