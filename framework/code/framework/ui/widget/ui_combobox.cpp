@@ -220,6 +220,7 @@ FSharedPtr<FMenu> FComboBox::CreateMenu()
 
 		// Create menu item widgets
 		auto Label = New<FLabel>();
+		Label->SetStyle("FMENUITEM.LABEL");
 		Label->SetText(m_Values[iValue]);
 
 		auto Button = New<FMenuItemButton>();
