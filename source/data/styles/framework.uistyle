@@ -141,6 +141,9 @@
 	"Padding": "16pt, 30%, 16pt, 30%",
 	"Border": "0, 0, 50pt, 0"
 },
+"FMenuItem.Label":
+{
+},
 "FMenuItem:Hovered":
 {
 	join: "FMenuItem",

@@ -224,7 +224,7 @@
 	"Menu.Preferences":
 	{
 		"Margin": "1",
-		"FixedWidth": int "350",
+		"FixedWidth": int "450",
 		"FixedHeight": int "450"
 	},
 	"Menu.Preferences.List":
@@ -469,6 +469,11 @@
 		"Bitmap": "styles/default/textures/tab_button.png",
 		"Type": "slice",
 		"Margin": int "4"
+	},
+	"Tab.Button.Inactive":
+	{
+		join: "Tab.Button",
+		"Color": vec4 "255, 255, 255, 0"
 	},
 
 	// TextBox
