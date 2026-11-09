@@ -15,7 +15,7 @@
 
 static constexpr const char* SIZE_RULE_ENUM_STRINGS[] = { "fill", "auto", "auto_vertical", "auto_horizontal", nullptr };
 static constexpr const char* ANIMATION_FLAG_STRINGS[] = { "fade", "width", "height", nullptr };
-static constexpr const char* TEXT_STYLE_FLAG_STRINGS[] = { "align_center", "align_right", "wordwrap" };
+static constexpr const char* TEXT_STYLE_FLAG_STRINGS[] = { "align_center", "align_right", "wordwrap", nullptr };
 static constexpr const char* VERTICAL_ALIGNMENT_ENUM_STRINGS[] = { "above", "top", "center", "bottom", "below", nullptr };
 static constexpr const char* HORIZONTAL_ALIGNMENT_ENUM_STRINGS[] = { "left_of", "left", "center", "right", "right_of" , nullptr };
 static constexpr const char* FONT_HINTING_ENUM_STRINGS[] = { "none", "normal", "light", nullptr };
