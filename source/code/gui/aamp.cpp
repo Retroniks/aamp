@@ -705,7 +705,7 @@ bool AModulePlayerGuiApp::CreateUserInterface()
 		return false;
 
 	// The canvas owns the text processor the style sheet loads its fonts through, so it comes first
-	m_Canvas.Reset(new FCanvas(pGpuContext, 256));
+	m_Canvas.Reset(new FCanvas(pGpuContext, 1024));
 	m_UserInterface.Reset(new FUserInterface);
 
 	if (!m_UserInterface->Initialize(m_MainWindow.GetPtr(), &m_Canvas->GetTextProcessor(), FDelegateFactory::Create<&LThisClass::LoadStyleSheet>(this)))
