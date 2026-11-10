@@ -78,13 +78,13 @@ public:
 	// Translate rectangle
 	void Translate(const LVec2& Delta) { m_Left += Delta.x; m_Top += Delta.y; m_Right += Delta.x; m_Bottom += Delta.y; }
 	// Move top edge by the specified offset
-	void TranslateTop(T Delta) { m_Top = FMin(m_Top + Delta, m_Bottom); }
+	void TranslateTop(T Delta) { m_Top = FMin<decltype(m_Top + Delta)>(m_Top + Delta, m_Bottom); }
 	// Move left edge by the specified offset
-	void TranslateLeft(T Delta) { m_Left = FMin(m_Left + Delta, m_Right); }
+	void TranslateLeft(T Delta) { m_Left = FMin<decltype(m_Left + Delta)>(m_Left + Delta, m_Right); }
 	// Move right edge by the specified offset
-	void TranslateRight(T Delta) { m_Right = FMax(m_Right + Delta, m_Left); }
+	void TranslateRight(T Delta) { m_Right = FMax<decltype(m_Right + Delta)>(m_Right + Delta, m_Left); }
 	// Move bottom edge by the specified offset
-	void TranslateBottom(T Delta) { m_Bottom = FMax(m_Bottom + Delta, m_Top); }
+	void TranslateBottom(T Delta) { m_Bottom = FMax<decltype(m_Bottom + Delta)>(m_Bottom + Delta, m_Top); }
 	// Set top edge
 	void SetTop(T s) { m_Top = s; }
 	// Set left edge
@@ -116,7 +116,7 @@ public:
 	// Get max coordinates
 	LVec2 GetBottomRightPosition() const { return LVec2(m_Right, m_Bottom); }
 	// Returns resized rectangle
-	FRect<T> GetResized(T DeltaX, T DeltaY) const { auto Temp = *this; Temp.Resize(DeltaX, DeltaY); return Temp; }
+	FRect<T> GetResized(T DeltaX, T DeltaY) const { auto Temp = *this; Temp.Resize(LVec2(DeltaX, DeltaY)); return Temp; }
 	// Returns resized rectangle
 	FRect<T> GetResized(const LVec2& Delta) const { auto Temp = *this; Temp.Resize(Delta); return Temp; }
 	// Returns translated rectangle
@@ -125,7 +125,7 @@ public:
 	FRect<T> GetTranslated(const LVec2& Delta) const { auto Temp = *this; Temp.Translate(Delta); return Temp; }
 
 	// Returns true if the rectangle area is positive
-	bool IsValid() const { return GetWidth() > 0 && GetHeight() > 0; }
+	bool IsValid() const { return m_Right > m_Left && m_Bottom > m_Top; }
 
 	// Returns true if the rects are equal
 	bool operator == (const FRect<T>& Rect) const { return m_Top == Rect.m_Top && m_Left == Rect.m_Left && m_Right == Rect.m_Right && m_Bottom == Rect.m_Bottom; }
