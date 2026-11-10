@@ -78,13 +78,13 @@ public:
 	// Translate rectangle
 	void Translate(const LVec2& Delta) { m_Left += Delta.x; m_Top += Delta.y; m_Right += Delta.x; m_Bottom += Delta.y; }
 	// Move top edge by the specified offset
-	void TranslateTop(T Delta) { m_Top = FMin<decltype(m_Top + Delta)>(m_Top + Delta, m_Bottom); }
+	void TranslateTop(T Delta) { m_Top = FMin(T(m_Top + Delta), m_Bottom); }
 	// Move left edge by the specified offset
-	void TranslateLeft(T Delta) { m_Left = FMin<decltype(m_Left + Delta)>(m_Left + Delta, m_Right); }
+	void TranslateLeft(T Delta) { m_Left = FMin(T(m_Left + Delta), m_Right); }
 	// Move right edge by the specified offset
-	void TranslateRight(T Delta) { m_Right = FMax<decltype(m_Right + Delta)>(m_Right + Delta, m_Left); }
+	void TranslateRight(T Delta) { m_Right = FMax(T(m_Right + Delta), m_Left); }
 	// Move bottom edge by the specified offset
-	void TranslateBottom(T Delta) { m_Bottom = FMax<decltype(m_Bottom + Delta)>(m_Bottom + Delta, m_Top); }
+	void TranslateBottom(T Delta) { m_Bottom = FMax(T(m_Bottom + Delta), m_Top); }
 	// Set top edge
 	void SetTop(T s) { m_Top = s; }
 	// Set left edge

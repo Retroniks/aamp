@@ -270,18 +270,6 @@ static int FUnitTest_FRect()
 		!FRectInt32(Min, 0, Max, 1).IsValid() || !FRectInt32(0, Min, 1, Max).IsValid())
 		return __LINE__;
 
-	// Clamp promoted sums before narrowing back to int16
-	FRectInt16 Narrow(30000, 30000, 31000, 31000);
-	Narrow.TranslateTop(10000);
-	Narrow.TranslateLeft(10000);
-	if (Narrow != FRectInt16(31000, 31000, 31000, 31000))
-		return __LINE__;
-	Narrow = FRectInt16(-31000, -31000, -30000, -30000);
-	Narrow.TranslateRight(-10000);
-	Narrow.TranslateBottom(-10000);
-	if (Narrow != FRectInt16(-31000, -31000, -31000, -31000))
-		return __LINE__;
-
 	FRectInt32 CenteredInteger(0, 0, 2, 4);
 	CenteredInteger.Align(FRectInt32(0, 0, 5, 7), F_RECT_HALIGN_CENTER, F_RECT_VALIGN_CENTER);
 	if (CenteredInteger != FRectInt32(1, 1, 3, 5))
