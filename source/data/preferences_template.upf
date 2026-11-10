@@ -1,5 +1,5 @@
-// Stylesheet files in the same order as the Theme combo box values
-"ThemeFiles": [
+// Stylesheet files in the same order as the Style combo box values
+"StyleSheetFiles": [
 	"styles/default/style.uistyle"
 ],
 
@@ -13,7 +13,7 @@
 	"Key": "Appearance"
 },
 {
-	"Key": "Theme",
+	"Key": "Style",
 	"Value": int "0",
 
 	"Widget":

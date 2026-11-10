@@ -1,4 +1,4 @@
-// Other themes define overrides first and inherit this baseline with a final file join
+// Other stylesheets define overrides first and inherit this baseline with a final file join
 "Flags": "+animate",
 
 // Color palette

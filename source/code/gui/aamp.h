@@ -207,8 +207,8 @@ private:
 	int m_MaxFPSInFocus = 0;
 	int m_MaxFPSNotInFocus = 0;
 
-	int m_iLoadedTheme = -1;
-	bool m_bThemeChangePending = false;
+	int m_iLoadedStyle = -1;
+	bool m_bStyleChangePending = false;
 	bool m_bRecordPipelines = false;
 	bool m_bSmokeTest = false;
 };

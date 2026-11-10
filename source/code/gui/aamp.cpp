@@ -205,9 +205,9 @@ void AModulePlayerGuiApp::Render(FWindow* pWindow, const FStepInfo& StepInfo)
 		return;
 
 	// Replace styles outside widget callbacks and before any layout or paint references are acquired
-	if (m_bThemeChangePending)
+	if (m_bStyleChangePending)
 	{
-		m_bThemeChangePending = false;
+		m_bStyleChangePending = false;
 		m_UserInterface->ReloadStyleSheet();
 	}
 
@@ -410,7 +410,7 @@ void AModulePlayerGuiApp::SavePreferences()
 // ----------------------------------------------------------------
 void AModulePlayerGuiApp::ApplyPreferences()
 {
-	m_bThemeChangePending = m_Preferences.ReturnPropertyValue<int>("THEME") != m_iLoadedTheme;
+	m_bStyleChangePending = m_Preferences.ReturnPropertyValue<int>("STYLE") != m_iLoadedStyle;
 
 	// Audio changes
 	if (!ApplyAudioDriverChanges())
@@ -1227,24 +1227,24 @@ void AModulePlayerGuiApp::StopAndSavePipelineRecord()
 
 // ----------------------------------------------------------------
 // Function:	LoadStyleSheet
-// Description:	Style sheet loader invoked by FUserInterface, initially, on a theme change and whenever the display scale changes
+// Description:	Style sheet loader invoked by FUserInterface, initially, on a style change and whenever the display scale changes
 // ----------------------------------------------------------------
 FStyleSheet* AModulePlayerGuiApp::LoadStyleSheet(float32 DisplayScale)
 {
-	FArray<FString> ThemeFiles;
-	if (!m_PreferencesTemplate.GetArrayValues("THEMEFILES", ThemeFiles) || ThemeFiles.IsEmpty())
+	FArray<FString> StyleSheetFiles;
+	if (!m_PreferencesTemplate.GetArrayValues("STYLESHEETFILES", StyleSheetFiles) || StyleSheetFiles.IsEmpty())
 	{
-		FLog::Error("No theme files specified in preferences template");
+		FLog::Error("No style sheet files specified in preferences template");
 		return nullptr;
 	}
 
-	// The first load runs before the preferences are merged with the defaults, so the theme can be missing
-	int iTheme = m_Preferences.ReturnPropertyValue<int>("THEME", 0);
-	if (iTheme < 0 || iTheme >= ThemeFiles.GetNum())
+	// The first load runs before the preferences are merged with the defaults, so the style can be missing
+	int iStyle = m_Preferences.ReturnPropertyValue<int>("STYLE", 0);
+	if (iStyle < 0 || iStyle >= StyleSheetFiles.GetNum())
 	{
-		iTheme = 0;
-		m_Preferences.SetPropertyValue("THEME", iTheme);
-		FLog::Warning("Invalid theme selected, reverting to default");
+		iStyle = 0;
+		m_Preferences.SetPropertyValue("STYLE", iStyle);
+		FLog::Warning("Invalid style selected, reverting to default");
 	}
 
 	FStyleSheet::LBitmapLoader BitmapLoader = FDelegateFactory::Create<&LThisClass::LoadBitmap>(this);
@@ -1252,7 +1252,7 @@ FStyleSheet* AModulePlayerGuiApp::LoadStyleSheet(float32 DisplayScale)
 
 	// Loaded aside so a failed reload keeps the sheet the interface is already running on
 	FUniquePtr<FStyleSheet> StyleSheet(new FStyleSheet);
-	if (!StyleSheet->Load(m_MainWindow->GetGpuContext(), ThemeFiles[iTheme], BitmapLoader, TypeFaceLoader, DisplayScale))
+	if (!StyleSheet->Load(m_MainWindow->GetGpuContext(), StyleSheetFiles[iStyle], BitmapLoader, TypeFaceLoader, DisplayScale))
 	{
 		FLog::Error("Failed to load style sheet");
 		return nullptr;
@@ -1264,7 +1264,7 @@ FStyleSheet* AModulePlayerGuiApp::LoadStyleSheet(float32 DisplayScale)
 #endif
 
 	m_StyleSheet = FMove(StyleSheet);
-	m_iLoadedTheme = iTheme;
+	m_iLoadedStyle = iStyle;
 
 	return m_StyleSheet.GetPtr();
 }
