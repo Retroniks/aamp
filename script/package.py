@@ -16,6 +16,12 @@ ExeSuffix = ".exe" if IsWindows else ""
 Executables = ["aamp" + ExeSuffix, "aamp-cli" + ExeSuffix]
 DatName = "aamp.dat"
 
+# Each variant is a (directory suffix, extra bam arguments) pair that is built and packaged to its own directory
+Variants = [
+	("", []),
+	("-sse4", ["option=arch:sse4"]),
+]
+
 def GetBamCommand():
 	if IsWindows:
 		return [os.path.join(RootPath, "framework", "tools", "bam.exe")]
@@ -135,37 +141,45 @@ def PrintDatDiff(OldCrcs, NewCrcs):
 			print("  %-8s%s" % (Label, Name))
 
 def Main():
-	Parser = argparse.ArgumentParser(description="Build aamp in release and package it with aamp.dat")
-	Parser.add_argument("--out", default=DefaultOutPath, help="destination directory (default: .workspace/package/aamp)")
+	Parser = argparse.ArgumentParser(description="Build aamp in release with the default options and with SSE4 and package each build with aamp.dat")
+	Parser.add_argument("--out", default=DefaultOutPath, help="destination directory of the default build, the SSE4 build goes to the same path with -sse4 added (default: .workspace/package/aamp)")
 	Parser.add_argument("--target", help="bam target to build, for example win or win-clang (default: ask if there are several)")
 	Arguments = Parser.parse_args()
 
 	Target = ResolveTarget(Arguments)
 	print("Target: %s" % Target)
 
-	OutPath = os.path.abspath(Arguments.out)
-	os.makedirs(OutPath, exist_ok=True)
+	# The executables of every variant are built to the same bam directory, so each is built and copied before the next
+	OutPaths = []
+	for Suffix, Options in Variants:
+		OutPath = os.path.abspath(Arguments.out) + Suffix
+		os.makedirs(OutPath, exist_ok=True)
+		OutPaths.append(OutPath)
 
-	# bam copies the executables to OutPath
-	BuildArguments = ["config=release", "target=" + Target, "unit=cli,gui", "postcopy=" + OutPath]
-	Run(GetBamCommand() + BuildArguments + GetBamFlags())
+		print("")
+		print("Building %s" % OutPath)
 
-	for Executable in Executables:
-		if not os.path.isfile(os.path.join(OutPath, Executable)):
-			sys.exit("error: bam did not produce '%s' in '%s'" % (Executable, OutPath))
+		# bam copies the executables to OutPath
+		BuildArguments = ["config=release", "target=" + Target, "unit=cli,gui", "postcopy=" + OutPath] + Options
+		Run(GetBamCommand() + BuildArguments + GetBamFlags())
+
+		for Executable in Executables:
+			if not os.path.isfile(os.path.join(OutPath, Executable)):
+				sys.exit("error: bam did not produce '%s' in '%s'" % (Executable, OutPath))
 
 	BuildShaders(Target)
 
-	DatPathname = os.path.join(OutPath, DatName)
-	OldCrcs = ReadDatCrcs(DatPathname)
 	Files = CollectDataFiles()
-	WriteDat(DatPathname, Files)
+	for OutPath in OutPaths:
+		DatPathname = os.path.join(OutPath, DatName)
+		OldCrcs = ReadDatCrcs(DatPathname)
+		WriteDat(DatPathname, Files)
 
-	print("")
-	print("Packaged to %s" % OutPath)
-	for Name in Executables + [DatName]:
-		print("  %-14s%10d bytes" % (Name, os.path.getsize(os.path.join(OutPath, Name))))
-	print("  %d files in %s" % (len(Files), DatName))
-	PrintDatDiff(OldCrcs, ReadDatCrcs(DatPathname))
+		print("")
+		print("Packaged to %s" % OutPath)
+		for Name in Executables + [DatName]:
+			print("  %-14s%10d bytes" % (Name, os.path.getsize(os.path.join(OutPath, Name))))
+		print("  %d files in %s" % (len(Files), DatName))
+		PrintDatDiff(OldCrcs, ReadDatCrcs(DatPathname))
 
 Main()
