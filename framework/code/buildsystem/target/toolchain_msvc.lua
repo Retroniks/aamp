@@ -232,21 +232,38 @@ function Target:Execute()
 
 	-- Architecture (SSE4 minumum)
 	self.settings.cc.defines:Add("F_CPU_SIMD_SSE")
-	self.settings.cc.defines:Add("__SSE__")
-	self.settings.cc.defines:Add("__SSE2__")
-	self.settings.cc.defines:Add("__SSE3__")
-	self.settings.cc.defines:Add("__SSE4_1__")
-	self.settings.cc.defines:Add("__SSE4_2__")
 
-	if self:HasOption("arch:avx512") then
-		self.settings.cc.flags:Add("/arch:AVX512")
-	elseif self:HasOption("arch:avx2") then
-		self.settings.cc.flags:Add("/arch:AVX2")
-	elseif self:HasOption("arch:avx") then
-		self.settings.cc.flags:Add("/arch:AVX")
-	elseif self:HasOption("arch:sse4") then
-		self.settings.cc.flags:Add("/arch:SSE2")
+	if use_clang then
+		-- Identical to toolchain_nix
+		if self:HasOption("arch:avx512") then
+			self.settings.cc.flags:Add("-march=x86-64-v4")
+		elseif self:HasOption("arch:avx2") then
+			self.settings.cc.flags:Add("-march=x86-64-v3")
+		elseif self:HasOption("arch:avx") then
+			self.settings.cc.flags:Add("-march=x86-64-v2")
+			self.settings.cc.flags:Add("-mavx")
+		elseif self:HasOption("arch:sse4") then
+			self.settings.cc.flags:Add("-march=x86-64-v2")
+		else
+			self.settings.cc.flags:Add("-march=x86-64-v3") -- AVX2 is default
+		end
 	else
-		self.settings.cc.flags:Add("/arch:AVX2") -- AVX2 is default
+		self.settings.cc.defines:Add("__SSE__")
+		self.settings.cc.defines:Add("__SSE2__")
+		self.settings.cc.defines:Add("__SSE3__")
+		self.settings.cc.defines:Add("__SSE4_1__")
+		self.settings.cc.defines:Add("__SSE4_2__")
+
+		if self:HasOption("arch:avx512") then
+			self.settings.cc.flags:Add("/arch:AVX512")
+		elseif self:HasOption("arch:avx2") then
+			self.settings.cc.flags:Add("/arch:AVX2")
+		elseif self:HasOption("arch:avx") then
+			self.settings.cc.flags:Add("/arch:AVX")
+		elseif self:HasOption("arch:sse4") then
+			self.settings.cc.flags:Add("/arch:SSE2")
+		else
+			self.settings.cc.flags:Add("/arch:AVX2") -- AVX2 is default
+		end
 	end
 end
