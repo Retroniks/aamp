@@ -15,6 +15,13 @@
 #include "playlist.h"
 #include "common.h"
 
+// How to sort
+enum class APlaylist::LSortMode
+{
+	NAME,
+	FORMAT
+};
+
 // ----------------------------------------------------------------
 // Function:	IsSupportedFormat
 // Description:	Check the file extension against the supported formats and optionally the archives
@@ -239,7 +246,7 @@ void APlaylist::Shuffle()
 // ----------------------------------------------------------------
 void APlaylist::SortByName()
 {
-	m_Order.Sort(CompareByName, this);
+	Sort(LSortMode::NAME);
 	Filter(m_LastFilter);
 }
 
@@ -249,7 +256,7 @@ void APlaylist::SortByName()
 // ----------------------------------------------------------------
 void APlaylist::SortByFormat()
 {
-	m_Order.Sort(CompareByFormat, this);
+	Sort(LSortMode::FORMAT);
 	Filter(m_LastFilter);
 }
 
@@ -351,6 +358,30 @@ int APlaylist::GetPlaying() const
 }
 
 // ----------------------------------------------------------------
+// Function:	Sort
+// Description:	N/A
+// ----------------------------------------------------------------
+void APlaylist::Sort(LSortMode SortMode)
+{
+	FArray<ASongSortKey> Keys;
+	Keys.Reserve(m_Order.GetNum());
+
+	for (const int iSong : m_Order)
+	{
+		const FPath& Path = m_Songs[iSong].m_Path;
+		const FString& PosixPath = Path.GetPosixString();
+		const char* pName = PosixPath.GetPtr() + GetDisplayNameStart(PosixPath);
+
+		Keys.PushBack(ASongSortKey(iSong, pName, SortMode == LSortMode::FORMAT ? Path.GetFileExtensionPtr() : nullptr));
+	}
+
+	Keys.Sort(ASongSortKey::Compare);
+
+	for (int i = 0; i < Keys.GetNum(); i++)
+		m_Order[i] = Keys[i].m_iSong;
+}
+
+// ----------------------------------------------------------------
 // Function:	MatchesKeywords
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -417,36 +448,4 @@ int APlaylist::GetDisplayNameStart(const FString& Path) const
 		iStart = Path.FindReverse('/', iStart - 1);
 
 	return FMax(0, iStart);
-}
-
-// ----------------------------------------------------------------
-// Function:	CompareByName
-// Description:	N/A
-// ----------------------------------------------------------------
-bool APlaylist::CompareByName(const int& a, const int& b, void* pContext)
-{
-	const APlaylist* pPlaylist = static_cast<const APlaylist*>(pContext);
-	const FString& PathA = pPlaylist->m_Songs[a].m_Path.GetPosixString();
-	const FString& PathB = pPlaylist->m_Songs[b].m_Path.GetPosixString();
-	const int iStartA = pPlaylist->GetDisplayNameStart(PathA);
-	const int iStartB = pPlaylist->GetDisplayNameStart(PathB);
-
-	return FStringTools::CompareCaseInsensitive(PathA.GetPtr() + iStartA, PathB.GetPtr() + iStartB) < 0;
-}
-
-// ----------------------------------------------------------------
-// Function:	CompareByFormat
-// Description:	N/A
-// ----------------------------------------------------------------
-bool APlaylist::CompareByFormat(const int& a, const int& b, void* pContext)
-{
-	const APlaylist* pPlaylist = static_cast<const APlaylist*>(pContext);
-	const char* pExtensionA = pPlaylist->m_Songs[a].m_Path.GetFileExtensionPtr();
-	const char* pExtensionB = pPlaylist->m_Songs[b].m_Path.GetFileExtensionPtr();
-
-	const int Result = FStringTools::CompareCaseInsensitive(pExtensionA, pExtensionB);
-	if (Result)
-		return Result < 0;
-
-	return CompareByName(a, b, pContext);
 }

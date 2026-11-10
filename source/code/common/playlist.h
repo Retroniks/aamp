@@ -7,6 +7,7 @@
 #pragma once
 
 #include <framework/base/container/path.h>
+#include "songsortkey.h"
 
 // ----------------------------------------------------------------
 // Class:		APlaylist
@@ -14,17 +15,15 @@
 // ----------------------------------------------------------------
 class APlaylist
 {
+	enum class LSortMode;
+
 public:
 	// Result of loading a song
 	enum LStatus
 	{
-		// The song has not been loaded
 		STATUS_NOT_LOADED,
-		// The song loaded without warnings
 		STATUS_LOAD_OK,
-		// The song loaded but logged warnings
 		STATUS_LOAD_WITH_WARNINGS,
-		// The song failed to load
 		STATUS_LOAD_FAILED
 	};
 
@@ -103,17 +102,14 @@ public:
 	bool IsEmpty() const { return m_Songs.IsEmpty(); }
 
 private:
+	// Sort order list
+	void Sort(LSortMode SortMode);
 	// Check that the path contains every keyword in its display name
 	bool MatchesKeywords(const FString& Path, const FArray<FString>& Keywords) const;
 	// Play the song at the offset from the playing one in the filtered order, returns false if there is none
 	bool MovePlaying(int Delta);
 	// Get the start of the display name in a path, which is the last file name and the filter levels directories above it
 	int GetDisplayNameStart(const FString& Path) const;
-
-	// Compare two song indices by display name
-	static bool CompareByName(const int& a, const int& b, void* pContext);
-	// Compare two song indices by file extension then display name
-	static bool CompareByFormat(const int& a, const int& b, void* pContext);
 
 private:
 	// All songs in load order, indexed by song index
