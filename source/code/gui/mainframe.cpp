@@ -510,15 +510,13 @@ void AMainFrame::RefreshSongWidgets()
 
 	GetUserInterface()->UnlockMutex();
 }
-#include <framework/base/time/timer.h>
+
 // ----------------------------------------------------------------
 // Function:	RefreshPlaylistWidget
 // Description:	N/A
 // ----------------------------------------------------------------
 void AMainFrame::RefreshPlaylistWidget()
 {
-	const FTime StartTime = FPlatform::GetMonotonicTime();
-
 	GetUserInterface()->LockMutex();
 
 	// Save selection
@@ -581,9 +579,6 @@ void AMainFrame::RefreshPlaylistWidget()
 
 	// Release the previous items
 	Items.Clear();
-
-	const FTime EndTime = FPlatform::GetMonotonicTime();
-	FLog::Print("RefreshPlaylistWidget took %s for %d songs\n", FStringTools::FormatDurationAutomatic(EndTime - StartTime).GetPtr(), nSongs);
 }
 
 // ----------------------------------------------------------------
