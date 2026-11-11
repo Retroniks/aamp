@@ -50,13 +50,13 @@ void FCheckBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FC
 	const FStyleBrush* pBrush;
 
 	if (m_Status == STATUS_CHECKED && bDisabled)
-		pBrush = &pStyleSheet->FindBrush("CHECKBOX.CHECKED.DISABLED");
+		pBrush = &pStyleSheet->FindBrush("CheckBox.Checked.Disabled");
 	else if (m_Status == STATUS_CHECKED)
-		pBrush = &pStyleSheet->FindBrush("CHECKBOX.CHECKED");
+		pBrush = &pStyleSheet->FindBrush("CheckBox.Checked");
 	else if (bDisabled)
-		pBrush = &pStyleSheet->FindBrush("CHECKBOX.UNCHECKED.DISABLED");
+		pBrush = &pStyleSheet->FindBrush("CheckBox.Unchecked.Disabled");
 	else
-		pBrush = &pStyleSheet->FindBrush("CHECKBOX.UNCHECKED");
+		pBrush = &pStyleSheet->FindBrush("CheckBox.Unchecked");
 
 	FCanvasRect BrushRect = FCanvasRect::SizeConstruct(pBrush->GetDimensions());
 	BrushRect.Align(Rect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_CENTER);
@@ -80,7 +80,7 @@ ivec2 FCheckBox::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProce
 {
 	if (m_CachedDesiredSize.IsDirty(pStyleSheet))
 	{
-		const FStyleBrush& Brush = pStyleSheet->FindBrush("CHECKBOX.CHECKED");
+		const FStyleBrush& Brush = pStyleSheet->FindBrush("CheckBox.Checked");
 		const ivec2 BrushDimensions = Brush.GetDimensions();
 
 		ivec2 TextDimensions(0, 0);

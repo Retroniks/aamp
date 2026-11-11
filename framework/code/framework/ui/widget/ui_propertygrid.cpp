@@ -245,7 +245,7 @@ void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyMapStringKey& T
 		// Category
 		FSharedPtr<FLabel> Label = New<FLabel>();
 		Label->SetText(Key);
-		Label->SetStyle("FPROPERTYGRID.CATEGORY");
+		Label->SetStyle("FPropertyGrid.Category");
 
 		FSharedPtr<FTreeWidget> ChildTree = New<FTreeWidget>();
 		ChildTree->SetRootWidget(Label);

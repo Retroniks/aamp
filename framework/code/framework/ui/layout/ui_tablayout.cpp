@@ -21,7 +21,7 @@ void FTabLayout::Construct()
 	LSuperClass::Construct();
 
 	m_BackgroundWidget = New<FWidget>();
-	m_BackgroundWidget->SetStyle("FTABLAYOUT.TABBACKGROUND");
+	m_BackgroundWidget->SetStyle("FTabLayout.TabBackground");
 }
 
 // ----------------------------------------------------------------
@@ -105,7 +105,7 @@ int FTabLayout::AddTab(const FString& Name, const FSharedPtr<FWidget>& Widget, b
 	Tab.m_Button->SetText(Name);
 	Tab.m_Button->SetType(FButton::LType::TAB);
 	Tab.m_Button->SetEvent("OnClickTab");
-	Tab.m_Button->SetStyle("FTABLAYOUT.TAB");
+	Tab.m_Button->SetStyle("FTabLayout.Tab");
 
 	if (bHintFlash)
 		Tab.m_Button->Flash();

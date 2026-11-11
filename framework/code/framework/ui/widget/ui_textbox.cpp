@@ -63,7 +63,7 @@ void FTextBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 	const bool bDisabled = GetFlags().IsSet(FLAG_DISABLED);
 	const bool bFocused = (PaintFlags & PAINTFLAG_FOCUSED) != 0 && !bDisabled;
 	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
-	const FStyleBrush& BorderBrush = pStyleSheet->FindBrush("TEXTBOX");
+	const FStyleBrush& BorderBrush = pStyleSheet->FindBrush("TextBox");
 	const FColor32 TextColor = bDisabled ? pStyleSheet->GetColor(F_UI_COLOR_DISABLEDTEXT) : GetTextColor(pStyleSheet);
 	const FColor32 TextColorDim(TextColor, uint8(TextColor.GetAlphaI8() * 32 / 256));
 	const auto TextStyle = GetTextStyle(pStyleSheet);
@@ -76,7 +76,7 @@ void FTextBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 
 	// Paint highlight
 	if (bFocused && !m_TextBoxFlags.IsSet(TEXTBOXFLAG_READONLY))
-		pStyleSheet->PaintBrush(pCanvas, "HIGHLIGHT", Rect);
+		pStyleSheet->PaintBrush(pCanvas, "Highlight", Rect);
 
 	// Paint text
 	if (m_Text.IsNonEmpty() || (bFocused && !m_TextBoxFlags.IsSet(TEXTBOXFLAG_READONLY)))
@@ -133,7 +133,7 @@ bool FTextBox::OnMouseClick(const FInputState& InputState, int Button)
 		FTextProcessor* pTextProcessor = pUI->GetTextProcessor();
 
 		const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
-		const FStyleBrush& BorderBrush = pStyleSheet->FindBrush("TEXTBOX");
+		const FStyleBrush& BorderBrush = pStyleSheet->FindBrush("TextBox");
 		const FCanvasRect WidgetRect = GetArranged().GetRect();
 		const FCanvasRect TextRect = GetTextRect(&BorderBrush, WidgetRect);
 		const ivec2 MousePosition = InputState.GetMousePosition();
@@ -184,7 +184,7 @@ bool FTextBox::OnMouseMove(const FInputState& InputState)
 		FTextProcessor* pTextProcessor = pUI->GetTextProcessor();
 
 		const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
-		const FStyleBrush& BorderBrush = pStyleSheet->FindBrush("TEXTBOX");
+		const FStyleBrush& BorderBrush = pStyleSheet->FindBrush("TextBox");
 		const FCanvasRect WidgetRect = GetArranged().GetRect();
 		const FCanvasRect TextRect = GetTextRect(&BorderBrush, WidgetRect);
 		const ivec2 MousePosition = InputState.GetMousePosition();
@@ -365,7 +365,7 @@ ivec2 FTextBox::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProces
 	if (m_CachedDesiredSize.IsDirty(pStyleSheet) || (TextStyle & F_TEXTSTYLE_WORDWRAP))
 	{
 		const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
-		const FStyleBrush& BorderBrush = pStyleSheet->FindBrush("TEXTBOX");
+		const FStyleBrush& BorderBrush = pStyleSheet->FindBrush("TextBox");
 		const FCanvasRect LayoutRect = FCanvasRect::SizeConstruct(LayoutSize);
 		const FCanvasRect TextRect = GetTextRect(&BorderBrush, LayoutRect);
 		const ivec2 TextRectDimensions = TextRect.GetDimensions();

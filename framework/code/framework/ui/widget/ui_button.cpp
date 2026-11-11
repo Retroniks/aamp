@@ -108,7 +108,7 @@ void FButton::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCan
 			const float32 HintAlpha = 1.0f - FMath::Sqrt(NormalizedTime);
 			const FColor32 Color(1.0f, 1.0f, 1.0f, HintAlpha);
 
-			pStyleSheet->PaintBrush(pCanvas, "BUTTON.HINT", Rect, Color);
+			pStyleSheet->PaintBrush(pCanvas, "Button.Hint", Rect, Color);
 
 			Repaint();
 		}

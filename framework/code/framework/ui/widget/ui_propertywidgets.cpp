@@ -139,7 +139,7 @@ void FPropertyWidget::Construct()
 	LSuperClass::Construct();
 
 	m_Label = New<FLabel>();
-	m_Label->SetStyle("FPROPERTYWIDGET.KEY");
+	m_Label->SetStyle("FPropertyWidget.Key");
 }
 
 // ----------------------------------------------------------------
@@ -173,18 +173,18 @@ void FPropertyWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, co
 
 	if (m_bReadOnly)
 	{
-		pStyleSheet->PaintBrush(pCanvas, "PROPERTYWIDGET.READONLY", KeyRect);
-		pStyleSheet->PaintBrush(pCanvas, "PROPERTYWIDGET.READONLY", ValueRect);
+		pStyleSheet->PaintBrush(pCanvas, "PropertyWidget.ReadOnly", KeyRect);
+		pStyleSheet->PaintBrush(pCanvas, "PropertyWidget.ReadOnly", ValueRect);
 	}
 	else if (m_bUnknown)
 	{
-		pStyleSheet->PaintBrush(pCanvas, "PROPERTYWIDGET.UNKNOWN", KeyRect);
-		pStyleSheet->PaintBrush(pCanvas, "PROPERTYWIDGET.UNKNOWN", ValueRect);
+		pStyleSheet->PaintBrush(pCanvas, "PropertyWidget.Unknown", KeyRect);
+		pStyleSheet->PaintBrush(pCanvas, "PropertyWidget.Unknown", ValueRect);
 	}
 	else
 	{
-		pStyleSheet->PaintBrush(pCanvas, "PROPERTYWIDGET", KeyRect);
-		pStyleSheet->PaintBrush(pCanvas, "PROPERTYWIDGET", ValueRect);
+		pStyleSheet->PaintBrush(pCanvas, "PropertyWidget", KeyRect);
+		pStyleSheet->PaintBrush(pCanvas, "PropertyWidget", ValueRect);
 	}
 }
 
@@ -306,9 +306,9 @@ FString FPropertyWidget::GetPropertyValueAsString() const
 void FPropertyWidget::OnPropertyChanged()
 {
 	if (m_pPropertyGrid->IsPropertyChanged(m_Key))
-		m_Label->SetStyle("FPROPERTYWIDGET.KEY.CHANGED");
+		m_Label->SetStyle("FPropertyWidget.Key.Changed");
 	else
-		m_Label->SetStyle("FPROPERTYWIDGET.KEY");
+		m_Label->SetStyle("FPropertyWidget.Key");
 
 	Repaint();
 
@@ -348,7 +348,7 @@ void FPropertyWidgetTextBox::Construct()
 	const FStringHash FocusLostEvent = "FPropertyWidgetTextBox.TextBox:OnFocusLost";
 
 	m_TextBox = New<FTextBox>();
-	m_TextBox->SetStyle("FPROPERTYWIDGET.VALUE");
+	m_TextBox->SetStyle("FPropertyWidget.Value");
 	m_TextBox->SetTypeEvent(TypeEvent);
 	m_TextBox->SetFocusEvent(FocusEvent);
 	m_TextBox->SetFocusLostEvent(FocusLostEvent);
@@ -645,7 +645,7 @@ void FPropertyWidgetSlider::Construct()
 	const FStringHash EventName = "FPropertyWidgetSlider.Slider:OnChanged";
 
 	m_Slider = New<FSlider>();
-	m_Slider->SetStyle("FPROPERTYWIDGET.VALUE");
+	m_Slider->SetStyle("FPropertyWidget.Value");
 	m_Slider->SetEvent(EventName);
 
 	m_EventHandler.Register(EventName, FDelegateFactory::Create<&LThisClass::Event_SliderChanged>(this));
@@ -722,7 +722,7 @@ void FPropertyWidgetCheckBox::Construct()
 	const FStringHash EventName = "FPropertyWidgetCheckBox.CheckBox:OnChanged";
 
 	m_CheckBox = New<FCheckBox>();
-	m_CheckBox->SetStyle("FPROPERTYWIDGET.VALUE");
+	m_CheckBox->SetStyle("FPropertyWidget.Value");
 	m_CheckBox->SetEvent(EventName);
 
 	m_EventHandler.Register(EventName, FDelegateFactory::Create<&LThisClass::Event_CheckBoxChanged>(this));
@@ -894,7 +894,7 @@ void FPropertyWidgetColor::Construct()
 	LSuperClass::Construct();
 
 	m_ColorWidget = New<FColorWidget>();
-	m_ColorWidget->SetStyle("FPROPERTYWIDGET.VALUE");
+	m_ColorWidget->SetStyle("FPropertyWidget.Value");
 
 	m_EventHandler.Register("FColorWidget:OnColorChanged", FDelegateFactory::Create<&LThisClass::Event_OnColorChanged>(this));
 }

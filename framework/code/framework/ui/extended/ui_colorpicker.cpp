@@ -348,7 +348,7 @@ void FColorPickerHComponent::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCan
 	LSuperClass::Paint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
 	// Paint vertical selector
-	const FHashKey BrushName("FCOLORPICKER.VERTICAL");
+	constexpr FHashKey BrushName = "FColorPicker.Vertical";
 	const FStyleBrush& Brush = pStyleSheet->FindBrush(BrushName);
 
 	const int BrushHeight = Brush.GetHeight();
@@ -403,7 +403,7 @@ void FColorPickerSVComponent::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCa
 
 	// Paint point selector
 	ivec2 PickPosition = Rect.GetTopLeftPosition() + ivec2(m_HSVCoordinate * vec2(Rect.GetDimensions()));
-	pStyleSheet->PaintBrush(pCanvas, "FCOLORPICKER.POINT", PickPosition);
+	pStyleSheet->PaintBrush(pCanvas, "FColorPicker.Point", PickPosition);
 }
 
 // ----------------------------------------------------------------

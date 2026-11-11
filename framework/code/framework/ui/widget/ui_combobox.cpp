@@ -94,16 +94,16 @@ void FComboBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FC
 
 	if (bDisabled)
 	{
-		pStyleSheet->PaintBrush(pCanvas, "COMBOBOX.DISABLED", Rect);
+		pStyleSheet->PaintBrush(pCanvas, "ComboBox.Disabled", Rect);
 	}
 	else if (m_Menu && m_Menu->IsOpen())
 	{
-		pStyleSheet->PaintBrush(pCanvas, "COMBOBOX.DOWN", Rect);
+		pStyleSheet->PaintBrush(pCanvas, "ComboBox.Down", Rect);
 		TextOffset = ivec2(1, 1);
 	}
 	else
 	{
-		pStyleSheet->PaintBrush(pCanvas, "COMBOBOX.UP", Rect);
+		pStyleSheet->PaintBrush(pCanvas, "ComboBox.Up", Rect);
 	}
 
 	const FStyle& Style = GetStyle(pStyleSheet);
@@ -117,9 +117,9 @@ void FComboBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FC
 	}
 
 	if (bDisabled)
-		pStyleSheet->PaintBrush(pCanvas, "COMBOBOX.ARROW.DISABLED", Rect.GetTranslated(TextOffset));
+		pStyleSheet->PaintBrush(pCanvas, "ComboBox.Arrow.Disabled", Rect.GetTranslated(TextOffset));
 	else
-		pStyleSheet->PaintBrush(pCanvas, "COMBOBOX.ARROW", Rect.GetTranslated(TextOffset));
+		pStyleSheet->PaintBrush(pCanvas, "ComboBox.Arrow", Rect.GetTranslated(TextOffset));
 }
 
 // ----------------------------------------------------------------
@@ -220,7 +220,7 @@ FSharedPtr<FMenu> FComboBox::CreateMenu()
 
 		// Create menu item widgets
 		auto Label = New<FLabel>();
-		Label->SetStyle("FMENUITEM.LABEL");
+		Label->SetStyle("FMenuItem.Label");
 		Label->SetText(m_Values[iValue]);
 
 		auto Button = New<FMenuItemButton>();

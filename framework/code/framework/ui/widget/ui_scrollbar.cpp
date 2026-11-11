@@ -555,10 +555,10 @@ void FScrollBarVertical::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas,
 	pStyleSheet->PaintBrush(pCanvas, "ScrollBar.Vertical.Background", TrackRect);
 	ThumbRect.SetTop(FMax(TrackRect.GetTop(), ThumbRect.GetTop()));
 	ThumbRect.SetBottom(FMin(TrackRect.GetBottom(), ThumbRect.GetBottom()));
-	pStyleSheet->PaintBrush(pCanvas, "SCROLLBAR.VERTICAL.THUMB", ThumbRect);
+	pStyleSheet->PaintBrush(pCanvas, "ScrollBar.Vertical.Thumb", ThumbRect);
 
 	if (m_ContentHeight > m_WindowHeight)
-		pStyleSheet->PaintBrush(pCanvas, "SCROLLBAR.VERTICAL.THUMB.USABLE", ThumbRect);
+		pStyleSheet->PaintBrush(pCanvas, "ScrollBar.Vertical.Thumb.Usable", ThumbRect);
 }
 
 // ----------------------------------------------------------------
@@ -567,7 +567,7 @@ void FScrollBarVertical::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas,
 // ----------------------------------------------------------------
 ivec2 FScrollBarVertical::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor*, const ivec2& LayoutSize) const
 {
-	const FStyleBrush& Brush = pStyleSheet->FindBrush("SCROLLBAR.VERTICAL.BACKGROUND");
+	const FStyleBrush& Brush = pStyleSheet->FindBrush("ScrollBar.Vertical.Background");
 	return ivec2(Brush.GetWidth(), LayoutSize.y);
 }
 

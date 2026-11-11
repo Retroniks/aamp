@@ -93,7 +93,7 @@ void FDockLayout::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextP
 	FCanvasRect LayoutRect = m_Arranged.GetLayoutRect(pStyleSheet);
 	FCanvasRect ChildRect;
 
-	m_DockHandleHeight = FMax(0, pStyleSheet->FindBrush("DOCKHANDLE").GetHeight());
+	m_DockHandleHeight = FMax(0, pStyleSheet->FindBrush("DockHandle").GetHeight());
 
 	const int nChildren = m_Children.GetNum();
 	for (int i = 0; i < nChildren; i++)

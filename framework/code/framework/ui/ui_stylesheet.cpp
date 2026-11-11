@@ -20,11 +20,11 @@ static constexpr const char* VERTICAL_ALIGNMENT_ENUM_STRINGS[] = { "above", "top
 static constexpr const char* HORIZONTAL_ALIGNMENT_ENUM_STRINGS[] = { "left_of", "left", "center", "right", "right_of" , nullptr };
 static constexpr const char* FONT_HINTING_ENUM_STRINGS[] = { "none", "normal", "light", nullptr };
 
-extern constexpr FHashKey F_UI_COLOR_SELECTION = "SELECTION";
-extern constexpr FHashKey F_UI_COLOR_SELECTION_INACTIVE = "SELECTIONINACTIVE";
-extern constexpr FHashKey F_UI_COLOR_DROPTARGET_VALID = "DROPTARGETVALID";
-extern constexpr FHashKey F_UI_COLOR_DROPTARGET_INVALID = "DROPTARGETINVALID";
-extern constexpr FHashKey F_UI_COLOR_DISABLEDTEXT = "DISABLEDTEXT";
+extern constexpr FHashKey F_UI_COLOR_SELECTION = "Selection";
+extern constexpr FHashKey F_UI_COLOR_SELECTION_INACTIVE = "SelectionInactive";
+extern constexpr FHashKey F_UI_COLOR_DROPTARGET_VALID = "DropTargetValid";
+extern constexpr FHashKey F_UI_COLOR_DROPTARGET_INVALID = "DropTargetInvalid";
+extern constexpr FHashKey F_UI_COLOR_DISABLEDTEXT = "DisabledText";
 
 // Starts at 1 so a cache with generation 0 never matches a sheet
 uint32 FStyleSheet::ms_NextGeneration = 1;
@@ -106,13 +106,13 @@ void FStyleBrush::Load(const FPropertyMapHashKey& Properties, float32 DisplaySca
 {
 	const char* ppBrushTypeTable[] = { "image", "tile", "slice", "frame", "outer_frame", nullptr };
 
-	m_Type = Properties.ParseEnum<FStyleBrush::LType>("TYPE", ppBrushTypeTable, FStyleBrush::TYPE_SLICE);
-	m_Color = FColor32(Properties.ReturnPropertyValue<vec4>("COLOR", vec4(1.0f)));
-	m_Offset = Properties.ReturnPropertyValue<ivec2>("OFFSET", ivec2(0, 0));
-	m_SourceTextureMargin = FPropertyUtil::ParseMargin(Properties, FHashKey("MARGIN"), FCanvasMargin(0));
-	m_VerticalAlignment = Properties.ParseEnum<FRectVerticalAlign>("VERTICALALIGNMENT", VERTICAL_ALIGNMENT_ENUM_STRINGS, F_RECT_VALIGN_TOP);
-	m_HorizontalAlignment = Properties.ParseEnum<FRectHorizontalAlign>("HORIZONTALALIGNMENT", HORIZONTAL_ALIGNMENT_ENUM_STRINGS, F_RECT_HALIGN_LEFT);
-	m_bDisplayScale = Properties.ReturnPropertyValue<bool>("BDISPLAYSCALE", true);
+	m_Type = Properties.ParseEnum<FStyleBrush::LType>("Type", ppBrushTypeTable, FStyleBrush::TYPE_SLICE);
+	m_Color = FColor32(Properties.ReturnPropertyValue<vec4>("Color", vec4(1.0f)));
+	m_Offset = Properties.ReturnPropertyValue<ivec2>("Offset", ivec2(0, 0));
+	m_SourceTextureMargin = FPropertyUtil::ParseMargin(Properties, FHashKey("Margin"), FCanvasMargin(0));
+	m_VerticalAlignment = Properties.ParseEnum<FRectVerticalAlign>("VerticalAlignment", VERTICAL_ALIGNMENT_ENUM_STRINGS, F_RECT_VALIGN_TOP);
+	m_HorizontalAlignment = Properties.ParseEnum<FRectHorizontalAlign>("HorizontalAlignment", HORIZONTAL_ALIGNMENT_ENUM_STRINGS, F_RECT_HALIGN_LEFT);
+	m_bDisplayScale = Properties.ReturnPropertyValue<bool>("bDisplayScale", true);
 	m_DisplayScale = m_bDisplayScale ? GetBitmapDisplayScale(DisplayScale) : 1;
 	m_TextureMargin = ScaleBitmapDisplay(m_SourceTextureMargin, m_DisplayScale);
 }
@@ -303,8 +303,8 @@ void FStyleBrush::PaintSliceInternal(FCanvas* pCanvas, const FCanvasRect& Rect, 
 FStyle::FStyle()
 {
 	m_SizeRule = SIZERULE_FILL;
-	m_FontName = "DEFAULT";
-	m_TextColor = "TEXTDEFAULT";
+	m_FontName = "Default";
+	m_TextColor = "TextDefault";
 	m_VerticalAlignment = F_RECT_VALIGN_TOP;
 	m_HorizontalAlignment = F_RECT_HALIGN_LEFT;
 	m_AnimDuration = FDuration::FromSecondsF64(0.2);
@@ -332,27 +332,27 @@ void FStyle::Load(const FPropertyMapHashKey& Properties, float32 DisplayScale)
 {
 	const FCanvasMargin DefaultMargin;
 
-	Properties.ParseFlags("ANIMATION", ANIMATION_FLAG_STRINGS, m_Animation);
-	Properties.ParseFlags("TEXTSTYLE", TEXT_STYLE_FLAG_STRINGS, m_TextStyle);
+	Properties.ParseFlags("Animation", ANIMATION_FLAG_STRINGS, m_Animation);
+	Properties.ParseFlags("TextStyle", TEXT_STYLE_FLAG_STRINGS, m_TextStyle);
 
-	m_Margin = ScaleDisplay(FPropertyUtil::ParseMargin(Properties, FHashKey("MARGIN"), DefaultMargin), DisplayScale);
-	m_Border = ScaleDisplay(FPropertyUtil::ParseMargin(Properties, FHashKey("BORDER"), DefaultMargin), DisplayScale);
-	m_Padding = ScaleDisplay(FPropertyUtil::ParseMargin(Properties, FHashKey("PADDING"), DefaultMargin), DisplayScale);
+	m_Margin = ScaleDisplay(FPropertyUtil::ParseMargin(Properties, FHashKey("Margin"), DefaultMargin), DisplayScale);
+	m_Border = ScaleDisplay(FPropertyUtil::ParseMargin(Properties, FHashKey("Border"), DefaultMargin), DisplayScale);
+	m_Padding = ScaleDisplay(FPropertyUtil::ParseMargin(Properties, FHashKey("Padding"), DefaultMargin), DisplayScale);
 
-	m_SizeRule = Properties.ParseEnum<LSizeRule>("SIZERULE", SIZE_RULE_ENUM_STRINGS, m_SizeRule);
-	m_FontName = Properties.ReturnPropertyValue<FString>("FONT", "DEFAULT");
-	m_BrushName = Properties.ReturnPropertyValue<FString>("BRUSH", "");
-	m_ShadowBrushName = Properties.ReturnPropertyValue<FString>("SHADOWBRUSH", "");
-	m_TextColor = Properties.ReturnPropertyValue<FString>("TEXTCOLOR", "TEXTDEFAULT");
-	m_VerticalAlignment = Properties.ParseEnum<FRectVerticalAlign>("VERTICALALIGNMENT", VERTICAL_ALIGNMENT_ENUM_STRINGS, m_VerticalAlignment);
-	m_HorizontalAlignment = Properties.ParseEnum<FRectHorizontalAlign>("HORIZONTALALIGNMENT", HORIZONTAL_ALIGNMENT_ENUM_STRINGS, m_HorizontalAlignment);
-	m_AnimDuration = FDuration::FromSecondsF64(Properties.ReturnPropertyValue("ANIMDURATION", float32(m_AnimDuration.ToSecondsF64())));
-	m_FixedWidth = ScaleDisplay(Properties.ReturnPropertyValue("FIXEDWIDTH", 0), DisplayScale);
-	m_FixedHeight = ScaleDisplay(Properties.ReturnPropertyValue("FIXEDHEIGHT", 0), DisplayScale);
-	m_MinWidth = ScaleDisplay(Properties.ReturnPropertyValue("MINWIDTH", 0), DisplayScale);
-	m_MinHeight = ScaleDisplay(Properties.ReturnPropertyValue("MINHEIGHT", 0), DisplayScale);
-	m_MaxWidth = ScaleDisplay(Properties.ReturnPropertyValue("MAXWIDTH", int(FNumericLimits<uint16>::GetMax())), DisplayScale);
-	m_MaxHeight = ScaleDisplay(Properties.ReturnPropertyValue("MAXHEIGHT", int(FNumericLimits<uint16>::GetMax())), DisplayScale);
+	m_SizeRule = Properties.ParseEnum<LSizeRule>("SizeRule", SIZE_RULE_ENUM_STRINGS, m_SizeRule);
+	m_FontName = Properties.ReturnPropertyValue<FString>("Font", "Default");
+	m_BrushName = Properties.ReturnPropertyValue<FString>("Brush", "");
+	m_ShadowBrushName = Properties.ReturnPropertyValue<FString>("ShadowBrush", "");
+	m_TextColor = Properties.ReturnPropertyValue<FString>("TextColor", "TextDefault");
+	m_VerticalAlignment = Properties.ParseEnum<FRectVerticalAlign>("VerticalAlignment", VERTICAL_ALIGNMENT_ENUM_STRINGS, m_VerticalAlignment);
+	m_HorizontalAlignment = Properties.ParseEnum<FRectHorizontalAlign>("HorizontalAlignment", HORIZONTAL_ALIGNMENT_ENUM_STRINGS, m_HorizontalAlignment);
+	m_AnimDuration = FDuration::FromSecondsF64(Properties.ReturnPropertyValue("AnimDuration", float32(m_AnimDuration.ToSecondsF64())));
+	m_FixedWidth = ScaleDisplay(Properties.ReturnPropertyValue("FixedWidth", 0), DisplayScale);
+	m_FixedHeight = ScaleDisplay(Properties.ReturnPropertyValue("FixedHeight", 0), DisplayScale);
+	m_MinWidth = ScaleDisplay(Properties.ReturnPropertyValue("MinWidth", 0), DisplayScale);
+	m_MinHeight = ScaleDisplay(Properties.ReturnPropertyValue("MinHeight", 0), DisplayScale);
+	m_MaxWidth = ScaleDisplay(Properties.ReturnPropertyValue("MaxWidth", int(FNumericLimits<uint16>::GetMax())), DisplayScale);
+	m_MaxHeight = ScaleDisplay(Properties.ReturnPropertyValue("MaxHeight", int(FNumericLimits<uint16>::GetMax())), DisplayScale);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -383,7 +383,7 @@ bool FStyleSheet::Load(FGpuContext* pContext, const FString& Filename, LBitmapLo
 	m_Generation = ms_NextGeneration++;
 
 	const char* ppGlobalStyleFlagStrings[] = { "animate", "dropshadow", nullptr };
-	Properties.ParseFlags("FLAGS", ppGlobalStyleFlagStrings, m_Flags);
+	Properties.ParseFlags("Flags", ppGlobalStyleFlagStrings, m_Flags);
 
 	// Every style starts from the global defaults and its own TextStyle flags can turn them off
 	m_DefaultStyle = FStyle();
@@ -391,7 +391,7 @@ bool FStyleSheet::Load(FGpuContext* pContext, const FString& Filename, LBitmapLo
 
 	// Load color palette
 	{
-		const FPropertyMapHashKey& Palette = Properties.GetMap("PALETTE");
+		const FPropertyMapHashKey& Palette = Properties.GetMap("Palette");
 		ivec4 Color;
 
 		for (auto It = Palette.GetIterator(); It.IsValid(); ++It)
@@ -405,7 +405,7 @@ bool FStyleSheet::Load(FGpuContext* pContext, const FString& Filename, LBitmapLo
 
 	// Load typefaces
 	{
-		const FPropertyMapHashKey& FontProperties = Properties.GetMap("FONTS");
+		const FPropertyMapHashKey& FontProperties = Properties.GetMap("Fonts");
 
 		for (auto It = FontProperties.GetIterator(); It.IsValid(); ++It)
 		{
@@ -413,18 +413,18 @@ bool FStyleSheet::Load(FGpuContext* pContext, const FString& Filename, LBitmapLo
 			const auto& Map = It->GetMap();
 
 			FString TypeFaceFilename;
-			if (!Map.GetPropertyValue("FILENAME", TypeFaceFilename))
+			if (!Map.GetPropertyValue("Filename", TypeFaceFilename))
 				continue;
 
 			int Size;
-			if (!Map.GetPropertyValue("SIZE", Size))
+			if (!Map.GetPropertyValue("Size", Size))
 				continue;
 
 			auto TypeFace = pfnTypeFaceLoader(TypeFaceFilename);
 			if (!TypeFace)
 				continue;
 
-			const FFontHinting Hinting = Map.ParseEnum<FFontHinting>("HINTING", FONT_HINTING_ENUM_STRINGS, FFontHinting::NORMAL);
+			const FFontHinting Hinting = Map.ParseEnum<FFontHinting>("Hinting", FONT_HINTING_ENUM_STRINGS, FFontHinting::NORMAL);
 
 			m_Fonts[It.GetKey()] = TypeFace->GetFont(ScaleDisplay(Size, DisplayScale), Hinting);
 		}
@@ -432,7 +432,7 @@ bool FStyleSheet::Load(FGpuContext* pContext, const FString& Filename, LBitmapLo
 
 	// Load brushes
 	{
-		const FPropertyMapHashKey& Brushes = Properties.GetMap("BRUSHES");
+		const FPropertyMapHashKey& Brushes = Properties.GetMap("Brushes");
 
 		FBitmap BrushBitmap;
 		FBitmap PackedBitmap;
@@ -457,10 +457,10 @@ bool FStyleSheet::Load(FGpuContext* pContext, const FString& Filename, LBitmapLo
 
 			// A compound brush paints other brushes in order and has no image of its own
 			FString TypeName;
-			if (BrushProperties.GetPropertyValue("TYPE", TypeName) && TypeName.GetLowerCase() == "compound")
+			if (BrushProperties.GetPropertyValue("Type", TypeName) && TypeName.GetLowerCase() == "compound")
 			{
 				FArray<FString> ChildNames;
-				if (!BrushProperties.GetArrayValues("BRUSHES", ChildNames) || ChildNames.IsEmpty())
+				if (!BrushProperties.GetArrayValues("Brushes", ChildNames) || ChildNames.IsEmpty())
 				{
 					FLog::Warning("FStyleSheet: Compound brush has no \"Brushes\" array");
 					continue;
@@ -485,7 +485,7 @@ bool FStyleSheet::Load(FGpuContext* pContext, const FString& Filename, LBitmapLo
 			FString BitmapFile;
 
 			// Load brush image
-			if (BrushProperties.GetPropertyValue("BITMAP", BitmapFile) && pfnBitmapLoader(BitmapFile, BrushBitmap))
+			if (BrushProperties.GetPropertyValue("Bitmap", BitmapFile) && pfnBitmapLoader(BitmapFile, BrushBitmap))
 			{
 				const ivec2 BrushDimensions = BrushBitmap.GetDimensions();
 				ivec2 BrushPosition;
@@ -537,7 +537,7 @@ bool FStyleSheet::Load(FGpuContext* pContext, const FString& Filename, LBitmapLo
 
 	// Load styles
 	{
-		const FPropertyMapHashKey& Styles = Properties.GetMap("STYLES");
+		const FPropertyMapHashKey& Styles = Properties.GetMap("Styles");
 		for (auto It = Styles.GetIterator(); It.IsValid(); ++It)
 		{
 			F_ASSERT(It->IsMap());
@@ -547,7 +547,7 @@ bool FStyleSheet::Load(FGpuContext* pContext, const FString& Filename, LBitmapLo
 
 			m_Styles[It.GetKey()] = Style;
 
-			const FPropertyMapHashKey& WidgetProperties = It->GetMap().GetMap("WIDGETPROPERTIES");
+			const FPropertyMapHashKey& WidgetProperties = It->GetMap().GetMap("WidgetProperties");
 			if (!WidgetProperties.IsEmpty())
 				m_WidgetProperties.SetMap(It.GetKey(), WidgetProperties);
 		}

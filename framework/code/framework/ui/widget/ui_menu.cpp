@@ -187,7 +187,7 @@ bool FMenuItem::Setup(const FPropertyMapStringKey& Properties)
 		m_HoveredStyleName = Style;
 
 	FSharedPtr<FLabel> Label = New<FLabel>();
-	Label->SetStyle("FMENUITEM.LABEL");
+	Label->SetStyle("FMenuItem.Label");
 	Label->SetText(Text);
 
 	FFlowLayoutHorizontal::AddChild(Label);
@@ -284,7 +284,7 @@ bool FMenuItemCheckBox::Setup(const FPropertyMapStringKey& Properties)
 		return false;
 
 	FSharedPtr<FCheckBox> CheckBox = New<FCheckBox>();
-	CheckBox->SetStyle("FMENUITEMCHECKBOX.CHECKBOX");
+	CheckBox->SetStyle("FMenuItemCheckBox.Checkbox");
 	AddChild(CheckBox);
 
 	return true;
@@ -321,7 +321,7 @@ void FMenuItemSeparator::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas,
 {
 	LSuperClass::Paint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
-	pStyleSheet->PaintBrush(pCanvas, "MENU.SEPARATOR", Rect);
+	pStyleSheet->PaintBrush(pCanvas, "Menu.Separator", Rect);
 }
 
 // ----------------------------------------------------------------
@@ -330,7 +330,7 @@ void FMenuItemSeparator::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas,
 // ----------------------------------------------------------------
 ivec2 FMenuItemSeparator::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor*, const ivec2& /*LayoutSize*/) const
 {
-	return pStyleSheet->FindBrush("MENU.SEPARATOR").GetDimensions();
+	return pStyleSheet->FindBrush("Menu.Separator").GetDimensions();
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

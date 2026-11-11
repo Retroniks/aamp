@@ -35,9 +35,9 @@ void FTreeWidgetState::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, c
 	LSuperClass::Paint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
 	if (m_bExpanded)
-		pStyleSheet->PaintBrush(pCanvas, "TREEVIEW.COLLAPSE", Rect);
+		pStyleSheet->PaintBrush(pCanvas, "TreeView.Collapse", Rect);
 	else
-		pStyleSheet->PaintBrush(pCanvas, "TREEVIEW.EXPAND", Rect);
+		pStyleSheet->PaintBrush(pCanvas, "TreeView.Expand", Rect);
 }
 
 // ----------------------------------------------------------------
@@ -125,7 +125,7 @@ void FTreeWidget::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextP
 
 		// Arrange expand/collapse button
 		{
-			const FStyleBrush& Brush = pStyleSheet->FindBrush("TREEVIEW.COLLAPSE");
+			const FStyleBrush& Brush = pStyleSheet->FindBrush("TreeView.Collapse");
 			FCanvasRect ButtonRect = FCanvasRect::SizeConstruct(0, LayoutRect.GetTop(), 0, WidgetDesiredSize.y);
 			ButtonRect -= m_RootWidget->GetMargin(pStyleSheet);
 			ButtonRect.SetLeft(LayoutRect.GetLeft());

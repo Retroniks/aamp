@@ -21,8 +21,8 @@
 
 F_CLASS_REGISTER(FDiskBrowser);
 
-static constexpr FHashKey FILE_ICON = "FDISKBROWSER.ICON.FILE";
-static constexpr FHashKey DIRECTORY_ICON = "FDISKBROWSER.ICON.DIRECTORY";
+constexpr FHashKey FILE_ICON = "FDiskBrowser.Icon.File";
+constexpr FHashKey DIRECTORY_ICON = "FDiskBrowser.Icon.Directory";
 
 // ----------------------------------------------------------------
 // Function:	FFileListingJob

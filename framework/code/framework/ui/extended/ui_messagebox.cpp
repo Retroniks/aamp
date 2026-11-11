@@ -62,7 +62,7 @@ void FMessageBox::ApplyParams(const FMessageBoxParams& Params)
 		FSharedPtr<FButton> Button = New<FButton>();
 		Button->SetText(Params.m_Options[i]);
 		Button->SetEvent(EventName);
-		Button->SetStyle("FMESSAGEBOX.BUTTON");
+		Button->SetStyle("FMessageBox.Button");
 
 		// Add button
 		m_Buttons.PushBack(Button);

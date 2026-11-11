@@ -104,9 +104,9 @@ void FSelectableWidget::PaintSelection(const FStyleSheet* pStyleSheet, FCanvas* 
 	const bint bSelected = IsSelected();
 
 	if (bSelected && bFocus)
-		pStyleSheet->PaintBrush(pCanvas, "SELECTION.ACTIVE", Rect);
+		pStyleSheet->PaintBrush(pCanvas, "Selection.Active", Rect);
 	else if (bSelected && !bFocus)
-		pStyleSheet->PaintBrush(pCanvas, "SELECTION.INACTIVE", Rect);
+		pStyleSheet->PaintBrush(pCanvas, "Selection.Inactive", Rect);
 }
 
 // ----------------------------------------------------------------

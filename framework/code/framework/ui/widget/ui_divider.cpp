@@ -41,7 +41,7 @@ void FDivider::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 {
 	if (m_bOpaque)
 	{
-		const FStyle& BackgroundStyle = pStyleSheet->FindStyle("FDIVIDER.BACKGROUND");
+		const FStyle& BackgroundStyle = pStyleSheet->FindStyle("FDivider.Background");
 		if (BackgroundStyle.m_BrushName.IsValidKey())
 			pStyleSheet->PaintBrush(pCanvas, BackgroundStyle.m_BrushName, Rect);
 	}
@@ -230,13 +230,13 @@ void FDivider::ApplyAxisStyles()
 	// The axis is named for the direction of motion, the brushes for the orientation of the strip
 	if (m_Axis == AXIS_VERTICAL)
 	{
-		SetStyle("FDIVIDER.HORIZONTAL");
+		SetStyle("FDivider.Horizontal");
 		m_HoveredStyleName = "FDIVIDER.HORIZONTAL:HOVERED";
 		m_DraggingStyleName = "FDIVIDER.HORIZONTAL:DRAGGING";
 	}
 	else
 	{
-		SetStyle("FDIVIDER.VERTICAL");
+		SetStyle("FDivider.Vertical");
 		m_HoveredStyleName = "FDIVIDER.VERTICAL:HOVERED";
 		m_DraggingStyleName = "FDIVIDER.VERTICAL:DRAGGING";
 	}

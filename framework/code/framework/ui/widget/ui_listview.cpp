@@ -18,9 +18,9 @@ void FListView::Construct()
 	LSuperClass::Construct();
 
 	m_VerticalScrollBar = New<FScrollBarVertical>();
-	m_VerticalScrollBar->SetStyle("FLISTVIEW.VERTICALSCROLLBAR");
+	m_VerticalScrollBar->SetStyle("FListView.VerticalScrollBar");
 	m_StackLayout = New<FStackLayout>();
-	m_StackLayout->SetStyle("FLISTVIEW.STACKLAYOUT");
+	m_StackLayout->SetStyle("FListView.StackLayout");
 	m_StackLayout->SetScrollBar(m_VerticalScrollBar);
 
 	FDockLayout::AddChild(m_VerticalScrollBar, FDockLayout::DOCK_RIGHT);
@@ -50,7 +50,7 @@ void FListView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FC
 {
 	LSuperClass::Paint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
-	pStyleSheet->PaintBrush(pCanvas, "LISTVIEW", Rect);
+	pStyleSheet->PaintBrush(pCanvas, "ListView", Rect);
 }
 
 // ----------------------------------------------------------------
