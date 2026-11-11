@@ -39,24 +39,41 @@ void FSlider::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCan
 	const FStyleBrush& TrackBrush = pStyleSheet->FindBrush("SLIDER.TRACK");
 	const FStyleBrush& HandleBrush = pStyleSheet->FindBrush("SLIDER.HANDLE");
 	const FStyleBrush& ProgressBrush = pStyleSheet->FindBrush("SLIDER.PROGRESS");
-	const int HandleBrushWidthHalf = HandleBrush.GetWidth() / 2;
+	const FPropertyMapHashKey& Properties = GetWidgetProperties(pStyleSheet);
+	const int HandleWidth = HandleBrush.GetWidth();
+	const int HalfWidth = HandleWidth / 2;
 
 	FCanvasRect TrackRect = Rect;
-	TrackRect.TranslateLeft(HandleBrushWidthHalf);
-	TrackRect.TranslateRight(-HandleBrushWidthHalf);
 	TrackRect.SetHeight(TrackBrush.GetHeight());
 	TrackRect.Align(Rect, F_RECT_HALIGN_NONE, F_RECT_VALIGN_CENTER);
-	TrackBrush.Paint(pCanvas, TrackRect);
 
-	FCanvasRect ProgressRect = TrackRect;
-	ProgressRect.SetWidth(FMath::RoundToInt32(m_Value * TrackRect.GetWidth()));
-	ProgressBrush.Paint(pCanvas, ProgressRect);
+	int HandleMargin;
+	if (Properties.GetPropertyValue("HandleMargin", HandleMargin))
+	{
+		HandleMargin = FMax(0, HandleMargin) * TrackBrush.m_DisplayScale;
+		m_TrackRect = TrackRect;
+		m_TrackRect.TranslateLeft(HandleMargin + HandleWidth - HalfWidth);
+		m_TrackRect.TranslateRight(-HandleMargin - HalfWidth);
+	}
+	else
+	{
+		TrackRect.TranslateLeft(HalfWidth);
+		TrackRect.TranslateRight(-HalfWidth);
+		m_TrackRect = TrackRect;
+	}
 
-	FCanvasRect HandleRect = FCanvasRect::SizeConstruct(HandleBrush.GetDimensions());
-	HandleRect.Align(ProgressRect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_CENTER, HandleBrushWidthHalf);
-	HandleBrush.Paint(pCanvas, HandleRect);
+	if (TrackRect.GetWidth() > 0)
+	{
+		TrackBrush.Paint(pCanvas, TrackRect);
 
-	m_TrackRect = TrackRect;
+		FCanvasRect ProgressRect = TrackRect;
+		ProgressRect.SetRight(m_TrackRect.GetLeft() + FMath::RoundToInt32(m_Value * FMax(0, m_TrackRect.GetWidth())));
+		ProgressBrush.Paint(pCanvas, ProgressRect);
+
+		FCanvasRect HandleRect = FCanvasRect::SizeConstruct(HandleBrush.GetDimensions());
+		HandleRect.Align(ProgressRect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_CENTER, HalfWidth);
+		HandleBrush.Paint(pCanvas, HandleRect);
+	}
 }
 
 // ----------------------------------------------------------------
@@ -144,21 +161,22 @@ void FSlider::SetValue(const float32 Value, bool bInvokeEvent)
 // ----------------------------------------------------------------
 void FSlider::UpdateFromMousePosition(const FInputState& InputState, bool bRelease)
 {
-	F_ASSERT(m_TrackRect.GetWidth() > 0);
-
-	const ivec2 MousePosition = InputState.GetMousePosition();
-	const float32 Value = FClamp01(float32(MousePosition.x - m_TrackRect.GetLeft()) / float32(m_TrackRect.GetWidth()));
-
-	if (Value != m_Value)
+	if (m_TrackRect.GetWidth() > 0)
 	{
-		m_Value = Value;
-		Repaint();
+		const ivec2 MousePosition = InputState.GetMousePosition();
+		const float32 Value = FClamp01(float32(MousePosition.x - m_TrackRect.GetLeft()) / float32(m_TrackRect.GetWidth()));
 
-		if (bRelease || m_bScrub)
+		if (Value != m_Value)
+		{
+			m_Value = Value;
+			Repaint();
+
+			if (bRelease || m_bScrub)
+				InvokeEvent(m_Event, new LEventClass(m_Value));
+		}
+		else if (bRelease)
+		{
 			InvokeEvent(m_Event, new LEventClass(m_Value));
-	}
-	else if (bRelease)
-	{
-		InvokeEvent(m_Event, new LEventClass(m_Value));
+		}
 	}
 }
