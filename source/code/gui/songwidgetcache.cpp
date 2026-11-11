@@ -44,13 +44,13 @@ FSharedPtr<APlaylistSongWidget> ASongWidgetCache::Get(FUserInterface* pUI, const
 	FHashMap<FString, FHashKey>::LIterator Icon = m_ExtensionIcons.Find(Extension);
 	if (!Icon.IsValid())
 	{
-		m_ExtensionIcons.Insert(Extension, FHashKey("ICON." + Extension));
+		m_ExtensionIcons.Insert(Extension, FHashKey("Icon." + Extension));
 		Icon = m_ExtensionIcons.Find(Extension);
 	}
 
 	// Create the item without a parent so that setting it up doesn't rearrange or repaint the widget tree
 	rItem = FWidget::New<APlaylistSongWidget>(pUI);
-	rItem->SetStyle("PLAYLIST.ITEM");
+	rItem->SetStyle("Playlist.Item");
 	rItem->SetText(Filename);
 	rItem->SetSongIndex(iSong);
 	rItem->SetPrefixIcon(0, *Icon);

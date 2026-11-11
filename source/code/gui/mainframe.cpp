@@ -145,7 +145,7 @@ void AMainFrame::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const F
 	const auto TimeSinceLastClip = float32((FPlatform::GetMonotonicTime() - m_LastClipTime).ToSecondsF64()) * 0.25f;
 	if (TimeSinceLastClip < 1.0f)
 	{
-		const FColor128Linear ClipColorLinear = FColorTransfer::ToLinear(pStyleSheet->GetColor("CLIPWARNING"));
+		const FColor128Linear ClipColorLinear = FColorTransfer::ToLinear(pStyleSheet->GetColor("ClipWarning"));
 		const FColor128Linear WhiteLinear = FColorTransfer::ToLinear(F_COLOR_WHITE);
 		const FColor32 ClipColor = FColorTransfer::ToSRGB8(FMath::Lerp(ClipColorLinear, WhiteLinear, TimeSinceLastClip));
 		m_VolumeIconWidget->SetColor(ClipColor);
@@ -459,10 +459,10 @@ void AMainFrame::RefreshSongWidgets()
 		FSharedPtr<FFlowLayoutHorizontal> Layout = New<FFlowLayoutHorizontal>();
 
 		KeyLabel->SetText(Key);
-		KeyLabel->SetStyle("MAINFRAME.DETAILS.KEY");
+		KeyLabel->SetStyle("MainFrame.Details.Key");
 
 		ValueLabel->SetText(Value);
-		ValueLabel->SetStyle("MAINFRAME.DETAILS.VALUE");
+		ValueLabel->SetStyle("MainFrame.Details.Value");
 
 		Layout->AddChild(KeyLabel);
 		Layout->AddChild(ValueLabel);
@@ -504,7 +504,7 @@ void AMainFrame::RefreshSongWidgets()
 	{
 		FSharedPtr<FIconStringListWidget> Item = New<FIconStringListWidget>();
 		Item->SetText(FStringFormat("%.2X: ", i) + m_Info.m_InstrumentNames[i]);
-		Item->SetStyle("MAINFRAME.INSTRUMENTNAME");
+		Item->SetStyle("MainFrame.InstrumentName");
 		m_InstrumentsWidget->AddListItem(Item);
 	}
 
@@ -688,12 +688,12 @@ void AMainFrame::SetItemPlaying(const FSharedPtr<APlaylistSongWidget>& Item, boo
 	{
 		if (bPlaying)
 		{
-			Item->SetStyle("PLAYLIST.ITEM.PLAYING");
-			Item->SetPostfixIcon(0, "ICON.PLAYING");
+			Item->SetStyle("Playlist.Item.Playing");
+			Item->SetPostfixIcon(0, "Icon.Playing");
 		}
 		else
 		{
-			Item->SetStyle("PLAYLIST.ITEM");
+			Item->SetStyle("Playlist.Item");
 			Item->SetPostfixIcon(0, FHashKey());
 		}
 	}
@@ -706,7 +706,7 @@ void AMainFrame::SetItemPlaying(const FSharedPtr<APlaylistSongWidget>& Item, boo
 void AMainFrame::SetItemStarred(const FSharedPtr<APlaylistSongWidget>& Item, bool bStarred)
 {
 	if (bStarred)
-		Item->SetPrefixIcon(1, "ICON.STARRED");
+		Item->SetPrefixIcon(1, "Icon.Starred");
 	else
 		Item->SetPrefixIcon(1, FHashKey());
 

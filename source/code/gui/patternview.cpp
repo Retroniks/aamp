@@ -202,19 +202,19 @@ void APatternView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 	};
 
 	const LColors Colors = {
-		pStyleSheet->GetColor("NOTE"),
-		pStyleSheet->GetColor("NOTELIGHT"),
-		pStyleSheet->GetColor("NOTECURRENT"),
-		pStyleSheet->GetColor("CHANNELON"),
-		pStyleSheet->GetColor("CHANNELOFF"),
-		pStyleSheet->GetColor("CHANNELMUTED"),
-		pStyleSheet->GetColor("PATTERNBORDER"),
-		pStyleSheet->GetColor("PATTERNFILL"),
-		pStyleSheet->GetColor("VISUALIZATIONLO"),
-		pStyleSheet->GetColor("VISUALIZATIONHI"),
+		pStyleSheet->GetColor("Note"),
+		pStyleSheet->GetColor("NoteLight"),
+		pStyleSheet->GetColor("NoteCurrent"),
+		pStyleSheet->GetColor("ChannelOn"),
+		pStyleSheet->GetColor("ChannelOff"),
+		pStyleSheet->GetColor("ChannelMuted"),
+		pStyleSheet->GetColor("PatternBorder"),
+		pStyleSheet->GetColor("PatternFill"),
+		pStyleSheet->GetColor("VisualizationLo"),
+		pStyleSheet->GetColor("VisualizationHi"),
 
-		FColorTransfer::ToLinear(pStyleSheet->GetColor("VISUALIZATIONLO")),
-		FColorTransfer::ToLinear(pStyleSheet->GetColor("VISUALIZATIONHI")),
+		FColorTransfer::ToLinear(pStyleSheet->GetColor("VisualizationLo")),
+		FColorTransfer::ToLinear(pStyleSheet->GetColor("VisualizationHi")),
 	};
 
 	PaintBorders(pCanvas, Rect, nChannels, Metrics, Colors);
@@ -726,7 +726,7 @@ void APatternView::PaintHighlight(const FStyleSheet* pStyleSheet, FCanvas* pCanv
 	// The highlight spans the gutter and every channel that is in view
 	const int y = Rect.GetTop() + Rows.m_PatternY + RowY;
 	const int Right = FMin(Rect.GetLeft() + Layout.GetChannelX(nChannels - 1) + Layout.m_ColumnWidth, Rect.GetRight());
-	pStyleSheet->PaintBrush(pCanvas, "HIGHLIGHT", FCanvasRect(Rect.GetLeft(), y, Right, y + Layout.m_RowHeight));
+	pStyleSheet->PaintBrush(pCanvas, "Highlight", FCanvasRect(Rect.GetLeft(), y, Right, y + Layout.m_RowHeight));
 
 	pCanvas->PopViewport();
 }
