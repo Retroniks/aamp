@@ -28,20 +28,20 @@ class FPropertyWidgetConstraint_Clamp : public FPropertyWidgetConstraint
 public:
 	virtual bool Construct(const FPropertyMapStringKey& Template) override
 	{
-		if (!Template.IsProperty("MIN"))
+		if (!Template.IsProperty("Min"))
 		{
 			FLog::Warning("FPropertyWidgetConstraint_Clamp: 'MIN' key is missing from clamp property constraint");
 			return false;
 		}
-		if (!Template.IsProperty("MAX"))
+		if (!Template.IsProperty("Max"))
 		{
 			FLog::Warning("FPropertyWidgetConstraint_Clamp: 'MAX' key is missing from clamp property constraint");
 			return false;
 		}
 
-		m_Min = Template.GetProperty("MIN");
-		m_Max = Template.GetProperty("MAX");
-		m_bSlider = Template.ReturnPropertyValue("BSLIDER", true);
+		m_Min = Template.GetProperty("Min");
+		m_Max = Template.GetProperty("Max");
+		m_bSlider = Template.ReturnPropertyValue("bSlider", true);
 
 		F_ASSERT(m_Min.GetType() == m_Max.GetType());
 
@@ -366,11 +366,11 @@ void FPropertyWidgetTextBox::Construct()
 bool FPropertyWidgetTextBox::SetWidgetProperties(const FPropertyMapStringKey& Properties)
 {
 	FString Suffix;
-	if (Properties.GetPropertyValue("SUFFIX", Suffix))
+	if (Properties.GetPropertyValue("Suffix", Suffix))
 		m_TextBox->SetSuffix(Suffix);
 
 	FString Unit;
-	if (Properties.GetPropertyValue("UNIT", Unit))
+	if (Properties.GetPropertyValue("Unit", Unit))
 	{
 		if (!FPropertyUnit::GetTypeFromString(Unit, m_Unit))
 		{
@@ -609,7 +609,7 @@ bool FPropertyWidgetFloat::OnMouseMove(const FInputState& InputState)
 // ----------------------------------------------------------------
 bool FPropertyWidgetFloat::SetWidgetProperties(const FPropertyMapStringKey& Properties)
 {
-	Properties.GetPropertyValue("MOUSESENSITIVITY", m_MouseSensitivity);
+	Properties.GetPropertyValue("MouseSensitivity", m_MouseSensitivity);
 
 	return LSuperClass::SetWidgetProperties(Properties);
 }
@@ -810,7 +810,7 @@ bool FPropertyWidgetComboBox::SetWidgetProperties(const FPropertyMapStringKey& P
 {
 	FArray<FString> Values;
 
-	if (!Propeties.GetArrayValues("VALUES", Values))
+	if (!Propeties.GetArrayValues("Values", Values))
 		return false;
 
 	m_ComboBox->SetValues(Values);

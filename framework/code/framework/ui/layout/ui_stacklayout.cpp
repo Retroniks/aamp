@@ -36,8 +36,8 @@ bool FStackLayout::Setup(const FPropertyMapStringKey& Properties)
 	if (!LSuperClass::Setup(Properties))
 		return false;
 
-	m_bSameHeightOptimization = Properties.ReturnPropertyValue("BSAMEHEIGHTOPTIMIZATION", false);
-	m_bKeepScrollWindowAtEnd = Properties.ReturnPropertyValue("BKEEPSCROLLWINDOWATEND", false);
+	m_bSameHeightOptimization = Properties.ReturnPropertyValue("bSameHeightOptimization", false);
+	m_bKeepScrollWindowAtEnd = Properties.ReturnPropertyValue("bKeepScrollWindowAtEnd", false);
 
 	return true;
 }

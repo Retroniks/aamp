@@ -39,13 +39,13 @@ bool FComboBox::Setup(const FPropertyMapStringKey& Properties)
 	if (!LSuperClass::Setup(Properties))
 		return false;
 
-	m_Event = Properties.ReturnPropertyValue<FString>("EVENT", "");
-	m_DropDownStyle = Properties.ReturnPropertyValue<FString>("DROPDOWNSTYLE", "FMenu");
+	m_Event = Properties.ReturnPropertyValue<FString>("Event", "");
+	m_DropDownStyle = Properties.ReturnPropertyValue<FString>("DropDownStyle", "FMenu");
 
-	Properties.GetArrayValues("VALUES", m_Values);
+	Properties.GetArrayValues("Values", m_Values);
 
 	int iSelected;
-	if (Properties.GetPropertyValue("SELECTED", iSelected))
+	if (Properties.GetPropertyValue("Selected", iSelected))
 		SetSelected(iSelected);
 
 	return true;
@@ -58,7 +58,7 @@ bool FComboBox::Setup(const FPropertyMapStringKey& Properties)
 void FComboBox::SaveUserSettings(FPropertyMapStringKey& rSettings) const
 {
 	if (m_Values.IsValidIndex(m_iSelected))
-		rSettings.SetPropertyValue("SELECTED", m_iSelected);
+		rSettings.SetPropertyValue("Selected", m_iSelected);
 }
 
 // ----------------------------------------------------------------

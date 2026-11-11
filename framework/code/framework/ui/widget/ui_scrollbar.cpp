@@ -99,10 +99,10 @@ bool FScrollBar::Setup(const FPropertyMapStringKey& Properties)
 	if (!LSuperClass::Setup(Properties))
 		return false;
 
-	Properties.GetPropertyValue("SENSITIVITY", m_Sensitivity);
-	Properties.GetPropertyValue("WINDOWHEIGHT", m_WindowHeight);
-	Properties.GetPropertyValue("CONTENTHEIGHT", m_ContentHeight);
-	Properties.GetPropertyValue("THUMBPOSITION", m_WindowPosition);
+	Properties.GetPropertyValue("Sensitivity", m_Sensitivity);
+	Properties.GetPropertyValue("WindowHeight", m_WindowHeight);
+	Properties.GetPropertyValue("ContentHeight", m_ContentHeight);
+	Properties.GetPropertyValue("ThumbPosition", m_WindowPosition);
 
 	return true;
 }

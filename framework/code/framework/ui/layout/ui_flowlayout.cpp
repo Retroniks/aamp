@@ -19,7 +19,7 @@ bool FFlowLayout::Setup(const FPropertyMapStringKey& Properties)
 	if (!LSuperClass::Setup(Properties))
 		return false;
 
-	Properties.GetPropertyValue("BLINEBREAK", m_bLineBreak, true);
+	Properties.GetPropertyValue("bLineBreak", m_bLineBreak, true);
 
 	return true;
 }

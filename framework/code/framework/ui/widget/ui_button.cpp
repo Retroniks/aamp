@@ -35,9 +35,9 @@ bool FButton::Setup(const FPropertyMapStringKey& Properties)
 	if (!LSuperClass::Setup(Properties))
 		return false;
 
-	m_Type = Properties.ParseEnum<LType>("TYPE", pTypeNames, m_Type);
-	m_Text = Properties.ReturnPropertyValue<FString>("TEXT", "");
-	m_Event = Properties.ReturnPropertyValue<FString>("EVENT", "");
+	m_Type = Properties.ParseEnum<LType>("Type", pTypeNames, m_Type);
+	m_Text = Properties.ReturnPropertyValue<FString>("Text", "");
+	m_Event = Properties.ReturnPropertyValue<FString>("Event", "");
 	m_CachedDesiredSize.MarkDirty();
 
 	if (m_Type == LType::TOGGLE)

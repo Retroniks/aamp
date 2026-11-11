@@ -136,7 +136,7 @@ bool FColorWidget::Setup(const FPropertyMapStringKey& Properties)
 	if (!LSuperClass::Setup(Properties))
 		return false;
 
-	Properties.GetPropertyValue("PICKABLE", m_bPickable);
+	Properties.GetPropertyValue("Pickable", m_bPickable);
 
 	return true;
 }
@@ -242,7 +242,7 @@ bool FColorPickerHSVComponent::Setup(const FPropertyMapStringKey& Properties)
 	if (!LSuperClass::Setup(Properties))
 		return false;
 
-	m_Event = Properties.ReturnPropertyValue<FString>("CHANGEEVENT", "");
+	m_Event = Properties.ReturnPropertyValue<FString>("ChangeEvent", "");
 
 	return true;
 }

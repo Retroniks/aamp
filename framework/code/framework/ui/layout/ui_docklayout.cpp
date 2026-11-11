@@ -40,8 +40,8 @@ bool FDockLayout::Setup(const FPropertyMapStringKey& Properties)
 {
 	m_DockDragTargetZone = DOCK_UNASSIGNED;
 	m_iDockDragSource = -1;
-	m_bResizable = Properties.ReturnPropertyValue<bool>("BRESIZABLE", false);
-	m_bDockable = Properties.ReturnPropertyValue<bool>("BDOCKABLE", false);
+	m_bResizable = Properties.ReturnPropertyValue<bool>("bResizable", false);
+	m_bDockable = Properties.ReturnPropertyValue<bool>("bDockable", false);
 	m_bDockDragArmed = false;
 	m_bDockDragging = false;
 
@@ -58,9 +58,9 @@ bool FDockLayout::Setup(const FPropertyMapStringKey& Properties)
 		m_Flags.Remove(FLAG_SAVE_USER_SETTINGS);
 
 	// Read dock assignment maps before children are created by LSuperClass::Setup
-	m_DockMap = Properties.GetMap("DOCK");
-	m_SizeMap = Properties.GetMap("SIZE");
-	m_OrderMap = Properties.GetMap("ORDER");
+	m_DockMap = Properties.GetMap("Dock");
+	m_SizeMap = Properties.GetMap("Size");
+	m_OrderMap = Properties.GetMap("Order");
 
 	if (!LSuperClass::Setup(Properties))
 		return false;
@@ -339,7 +339,7 @@ bool FDockLayout::OnMouseMove(const FInputState& InputState)
 // ----------------------------------------------------------------
 void FDockLayout::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyMapStringKey& Properties)
 {
-	const FString ChildName = Properties.ReturnPropertyValue<FString>("NAME", "");
+	const FString ChildName = Properties.ReturnPropertyValue<FString>("Name", "");
 	if (ChildName.IsEmpty())
 		return;
 
@@ -400,9 +400,9 @@ void FDockLayout::SaveUserSettings(FPropertyMapStringKey& rSettings) const
 		pOrderMap->SetProperty(Child.m_Name, pOrderProperty);
 	}
 
-	rSettings.SetMap("DOCK", pDockMap);
-	rSettings.SetMap("SIZE", pSizeMap);
-	rSettings.SetMap("ORDER", pOrderMap);
+	rSettings.SetMap("Dock", pDockMap);
+	rSettings.SetMap("Size", pSizeMap);
+	rSettings.SetMap("Order", pOrderMap);
 }
 
 // ----------------------------------------------------------------

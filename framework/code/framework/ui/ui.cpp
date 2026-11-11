@@ -343,7 +343,7 @@ FSharedPtr<FWidget> FUserInterface::InstanceLayout(const FPropertyMapStringKey& 
 	FString ClassName;
 	FSharedPtr<FWidget> Widget;
 
-	if (Layout.GetPropertyValue("CLASS", ClassName))
+	if (Layout.GetPropertyValue("Class", ClassName))
 	{
 		// Create class
 		Widget = FWidget::New(ClassName, this);
@@ -353,7 +353,7 @@ FSharedPtr<FWidget> FUserInterface::InstanceLayout(const FPropertyMapStringKey& 
 		// Setup widget with layout + user settings if available
 		if (!m_UserSettings.IsEmpty())
 		{
-			if (FString WidgetName; Layout.GetPropertyValue("NAME", WidgetName) && !WidgetName.IsEmpty())
+			if (FString WidgetName; Layout.GetPropertyValue("Name", WidgetName) && !WidgetName.IsEmpty())
 			{
 				const auto* pUserProperties = m_UserSettings.GetValue(FStringFormat("%x", FStringHash(WidgetName).GetHash()));
 				if (pUserProperties && pUserProperties->IsMap())

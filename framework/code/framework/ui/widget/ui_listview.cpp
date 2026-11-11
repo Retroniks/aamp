@@ -36,8 +36,8 @@ bool FListView::Setup(const FPropertyMapStringKey& Properties)
 	if (!LSuperClass::Setup(Properties))
 		return false;
 
-	m_StackLayout->Setup(Properties.GetMap("LISTVIEW.STACKLAYOUT"));
-	m_VerticalScrollBar->Setup(Properties.GetMap("LISTVIEW.SCROLLBAR"));
+	m_StackLayout->Setup(Properties.GetMap("ListView.StackLayout"));
+	m_VerticalScrollBar->Setup(Properties.GetMap("ListView.ScrollBar"));
 
 	return true;
 }

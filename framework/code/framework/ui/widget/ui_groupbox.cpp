@@ -19,7 +19,7 @@ bool FGroupBox::Setup(const FPropertyMapStringKey& Properties)
 	if (!LSuperClass::Setup(Properties))
 		return false;
 
-	Properties.GetPropertyValue("CAPTION", m_Caption);
+	Properties.GetPropertyValue("Caption", m_Caption);
 
 	return true;
 }

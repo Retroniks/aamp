@@ -33,7 +33,7 @@ bool FTabLayout::Setup(const FPropertyMapStringKey& Properties)
 	if (!LSuperClass::Setup(Properties))
 		return false;
 
-	m_BackgroundWidget->Setup(Properties.GetMap("TABLAYOUT.BACKGROUND"));
+	m_BackgroundWidget->Setup(Properties.GetMap("TabLayout.Background"));
 	m_EventHandler.Register("OnClickTab", FDelegateFactory::Create<&LThisClass::Event_ClickTab>(this));
 
 	return true;
@@ -87,7 +87,7 @@ void FTabLayout::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextPr
 // ----------------------------------------------------------------
 void FTabLayout::AddChildFromProperties(const FSharedPtr<FWidget>& Widget, const FPropertyMapStringKey& Properties)
 {
-	const FString TabName = Properties.ReturnPropertyValue<FString>("LAYOUTTABNAME");
+	const FString TabName = Properties.ReturnPropertyValue<FString>("LayoutTabName");
 	AddTab(TabName, Widget, false);
 }
 

@@ -74,14 +74,14 @@ bool FSplitLayout::Setup(const FPropertyMapStringKey& Properties)
 
 	const char* ppSplitPositionTable[] = { "fixed", "first", "second", nullptr };
 
-	m_SplitPosition = Properties.ParseEnum("SPLITPOSITION", ppSplitPositionTable, SPLIT_FIXED);
-	m_FixedPercent = FClamp(Properties.ReturnPropertyValue<int>("SPLITPERCENT", 50), 0, 100);
+	m_SplitPosition = Properties.ParseEnum("SplitPosition", ppSplitPositionTable, SPLIT_FIXED);
+	m_FixedPercent = FClamp(Properties.ReturnPropertyValue<int>("SplitPercent", 50), 0, 100);
 	m_DividerPosition = -1;
-	m_MinSplitSize = Properties.ReturnPropertyValue<int>("MINSPLITSIZE", -1);
-	m_MinSplitPercent = Properties.ReturnPropertyValue<int>("MINSPLITPERCENT", -1);
-	m_MaxSplitSize = Properties.ReturnPropertyValue<int>("MAXSPLITSIZE", -1);
-	m_MaxSplitPercent = Properties.ReturnPropertyValue<int>("MAXSPLITPERCENT", -1);
-	m_bResizable = Properties.ReturnPropertyValue<bool>("BRESIZABLE", false);
+	m_MinSplitSize = Properties.ReturnPropertyValue<int>("MinSplitSize", -1);
+	m_MinSplitPercent = Properties.ReturnPropertyValue<int>("MinSplitPercent", -1);
+	m_MaxSplitSize = Properties.ReturnPropertyValue<int>("MaxSplitSize", -1);
+	m_MaxSplitPercent = Properties.ReturnPropertyValue<int>("MaxSplitPercent", -1);
+	m_bResizable = Properties.ReturnPropertyValue<bool>("bResizable", false);
 
 	m_Divider->Reset();
 
@@ -103,8 +103,8 @@ void FSplitLayout::SaveUserSettings(FPropertyMapStringKey& rSettings) const
 	{
 		const int Extent = m_Divider->GetAxisExtent(m_Arranged.GetRect());
 		const int Percentage = Extent > 0 && m_DividerPosition >= 0 ? m_DividerPosition * 100 / Extent : m_FixedPercent;
-		rSettings.SetPropertyValue("SPLITPERCENT", Percentage);
-		rSettings.SetPropertyValue("SPLITPOSITION", FString("fixed"));
+		rSettings.SetPropertyValue("SplitPercent", Percentage);
+		rSettings.SetPropertyValue("SplitPosition", FString("fixed"));
 	}
 }
 
