@@ -144,7 +144,7 @@ int AModulePlayerGuiApp::Initialize(int nArgs, const char** ppArgs, LOptions Opt
 	LoadPreferences();
 
 	// Set default path
-	m_MainFrame->SetDefaultOpenPath(m_Preferences.ReturnPropertyValue<FString>("DEFAULTPATH", ""));
+	m_MainFrame->SetDefaultOpenPath(m_Preferences.ReturnPropertyValue<FString>("DefaultPath", ""));
 
 	// Apply preferences
 	ApplyPreferences();
@@ -367,11 +367,11 @@ void AModulePlayerGuiApp::ApplyInterpolation()
 bool AModulePlayerGuiApp::GetInterpolation(const FModuleSong& Song) const
 {
 	// Global interpolation setting
-	if (m_Preferences.ReturnPropertyValue<bool>("DISABLEINTERPOLATION"))
+	if (m_Preferences.ReturnPropertyValue<bool>("DisableInterpolation"))
 		return false;
 
 	// Protracker specific interpolation setting for authentic Amiga sound
-	if (Song.IsTracker(FModuleTracker::PROTRACKER) && m_Preferences.ReturnPropertyValue<bool>("MOD_DISABLEINTERPOLATION"))
+	if (Song.IsTracker(FModuleTracker::PROTRACKER) && m_Preferences.ReturnPropertyValue<bool>("MOD_DisableInterpolation"))
 		return false;
 
 	return true;
@@ -410,7 +410,7 @@ void AModulePlayerGuiApp::SavePreferences()
 // ----------------------------------------------------------------
 void AModulePlayerGuiApp::ApplyPreferences()
 {
-	m_bStyleChangePending = m_Preferences.ReturnPropertyValue<int>("STYLE") != m_iLoadedStyle;
+	m_bStyleChangePending = m_Preferences.ReturnPropertyValue<int>("Style") != m_iLoadedStyle;
 
 	// Audio changes
 	if (!ApplyAudioDriverChanges())
@@ -419,13 +419,13 @@ void AModulePlayerGuiApp::ApplyPreferences()
 		return;
 	}
 
-	const auto bMono = m_Preferences.ReturnPropertyValue<bool>("MONO");
-	const auto iLoopSong = m_Preferences.ReturnPropertyValue<int>("LOOPSONG");
-	const auto Visualization = m_Preferences.ReturnPropertyValue<int>("VISUALIZATION");
-	const auto ModFrequency = m_Preferences.ReturnPropertyValue<int>("MOD_FREQUENCY");
-	const auto ModStereoSeparation = m_Preferences.ReturnPropertyValue<int>("MOD_STEREOSEPARATION");
-	const auto bConvertS3MToIT = m_Preferences.ReturnPropertyValue<bool>("S3M_CONVERTTOIT");
-	const auto nDirectoryLevels = m_Preferences.ReturnPropertyValue<int>("DIRECTORYLEVELS", 1);
+	const auto bMono = m_Preferences.ReturnPropertyValue<bool>("Mono");
+	const auto iLoopSong = m_Preferences.ReturnPropertyValue<int>("LoopSong");
+	const auto Visualization = m_Preferences.ReturnPropertyValue<int>("Visualization");
+	const auto ModFrequency = m_Preferences.ReturnPropertyValue<int>("MOD_Frequency");
+	const auto ModStereoSeparation = m_Preferences.ReturnPropertyValue<int>("MOD_StereoSeparation");
+	const auto bConvertS3MToIT = m_Preferences.ReturnPropertyValue<bool>("S3M_ConvertToIT");
+	const auto nDirectoryLevels = m_Preferences.ReturnPropertyValue<int>("DirectoryLevels", 1);
 
 	CreateEffectChain();
 
@@ -533,15 +533,15 @@ void AModulePlayerGuiApp::MountFileSystem()
 bool AModulePlayerGuiApp::CreateMainWindow()
 {
 	const FCommandLine& CommandLine = GetCommandLine();
-	ivec2 WindowSize = m_Preferences.ReturnPropertyValue<ivec2>("WINDOWSIZE", ivec2(900, 400));
+	ivec2 WindowSize = m_Preferences.ReturnPropertyValue<ivec2>("WindowSize", ivec2(900, 400));
 	if (m_WindowSizeOverride.x > 0)
 		WindowSize.x = m_WindowSizeOverride.x;
 	if (m_WindowSizeOverride.y > 0)
 		WindowSize.y = m_WindowSizeOverride.y;
 
-	const ivec2 WindowPosition = m_Preferences.ReturnPropertyValue<ivec2>("WINDOWPOSITION", ivec2(-1, -1));
+	const ivec2 WindowPosition = m_Preferences.ReturnPropertyValue<ivec2>("WindowPosition", ivec2(-1, -1));
 
-	int iGpuDriver = m_Preferences.ReturnPropertyValue<int>("GPUDRIVER", 0);
+	int iGpuDriver = m_Preferences.ReturnPropertyValue<int>("GpuDriver", 0);
 	FString GpuDriverName;
 	FString GpuDriverOverride;
 
@@ -565,7 +565,7 @@ bool AModulePlayerGuiApp::CreateMainWindow()
 		if (iGpuDriver < 0 || iGpuDriver >= F_ARRAY_LENGTH(g_aGpuDrivers))
 		{
 			iGpuDriver = 0;
-			m_Preferences.SetPropertyValue("GPUDRIVER", iGpuDriver);
+			m_Preferences.SetPropertyValue("GpuDriver", iGpuDriver);
 			FLog::Warning("Invalid GPU driver selected, reverting to default");
 		}
 
@@ -597,7 +597,7 @@ bool AModulePlayerGuiApp::CreateMainWindow()
 		return false;
 
 	iGpuDriver = 0;
-	m_Preferences.SetPropertyValue("GPUDRIVER", iGpuDriver);
+	m_Preferences.SetPropertyValue("GpuDriver", iGpuDriver);
 	FLog::Warning("Failed to initialize %s, falling back to OpenGL3Drv", GpuDriverName.GetPtr());
 
 	return TryCreateMainWindow(g_aGpuDrivers[iGpuDriver].GetPtr(), WindowDesc, GpuContextDesc);
@@ -741,11 +741,11 @@ void AModulePlayerGuiApp::SaveState()
 	// A window size from the command line is not what the user chose, so the window geometry is left as it was saved
 	if (m_WindowSizeOverride.x == 0 && m_WindowSizeOverride.y == 0)
 	{
-		m_Preferences.SetPropertyValue("WINDOWSIZE", m_MainWindow->GetSize());
-		m_Preferences.SetPropertyValue("WINDOWPOSITION", m_MainWindow->GetPosition());
+		m_Preferences.SetPropertyValue("WindowSize", m_MainWindow->GetSize());
+		m_Preferences.SetPropertyValue("WindowPosition", m_MainWindow->GetPosition());
 	}
 
-	m_Preferences.SetPropertyValue("DEFAULTPATH", m_MainFrame->GetDefaultOpenPath());
+	m_Preferences.SetPropertyValue("DefaultPath", m_MainFrame->GetDefaultOpenPath());
 
 	SavePreferences();
 	SaveUserLayout();
@@ -926,7 +926,7 @@ void AModulePlayerGuiApp::LoadPreferences()
 	m_DefaultPreferences = PreferencesWidget->GetFinalProperties();
 
 	// The preferences file was read by Initialize, verify that the VERSION key is intact, if it is not we can't trust this data
-	if (!m_Preferences.IsKeyUsed("VERSION") || m_Preferences.GetProperty("VERSION").GetType() != FProperty::T_INT32)
+	if (!m_Preferences.IsKeyUsed("Version") || m_Preferences.GetProperty("Version").GetType() != FProperty::T_INT32)
 		RestorePreferences();
 
 	// Merge with default properties
@@ -946,31 +946,31 @@ void AModulePlayerGuiApp::LoadPreferences()
 bool AModulePlayerGuiApp::VerifyPreferences()
 {
 	// Check version
-	if (m_DefaultPreferences.ReturnPropertyValue<int>("VERSION") != m_Preferences.ReturnPropertyValue<int>("VERSION"))
+	if (m_DefaultPreferences.ReturnPropertyValue<int>("Version") != m_Preferences.ReturnPropertyValue<int>("Version"))
 		return false;
 
 	// Verify audio driver index
-	const uint iAudioDriver = m_Preferences.ReturnPropertyValue<int>("AUDIODRIVER");
+	const uint iAudioDriver = m_Preferences.ReturnPropertyValue<int>("AudioDriver");
 	if (iAudioDriver >= F_ARRAY_LENGTH(g_aAudioDrivers))
 		return false;
 
 	// Verify GPU driver index
-	const uint iGpuDriver = m_Preferences.ReturnPropertyValue<int>("GPUDRIVER");
+	const uint iGpuDriver = m_Preferences.ReturnPropertyValue<int>("GpuDriver");
 	if (iGpuDriver >= F_ARRAY_LENGTH(g_aGpuDrivers))
 		return false;
 
 	// Verify loop mode
-	const uint iLoopSong = m_Preferences.ReturnPropertyValue<int>("LOOPSONG");
+	const uint iLoopSong = m_Preferences.ReturnPropertyValue<int>("LoopSong");
 	if (iLoopSong > 2)
 		return false;
 
 	// Verify stereo separation in the 0-10 preference scale
-	const uint ModStereoSeparation = m_Preferences.ReturnPropertyValue<int>("MOD_STEREOSEPARATION");
+	const uint ModStereoSeparation = m_Preferences.ReturnPropertyValue<int>("MOD_StereoSeparation");
 	if (ModStereoSeparation > 10)
 		return false;
 
 	// Verify decode buffer size
-	const uint DecodeBufferSize = m_Preferences.ReturnPropertyValue<int>("DECODEBUFFERSIZE");
+	const uint DecodeBufferSize = m_Preferences.ReturnPropertyValue<int>("DecodeBufferSize");
 	if (DecodeBufferSize < 250 || DecodeBufferSize > 10000)
 		return false;
 
@@ -1017,7 +1017,7 @@ void AModulePlayerGuiApp::ApplyFrameRateLimiter()
 	for (int i = 0; i < GetDisplayCount(); i++)
 		DisplayRefreshRate = FMax(DisplayRefreshRate, GetDisplayProperties(i).m_RefreshRate);
 
-	const auto bReducedFPS = m_Preferences.ReturnPropertyValue<bool>("REDUCEDFPS");
+	const auto bReducedFPS = m_Preferences.ReturnPropertyValue<bool>("ReducedFPS");
 	const int DesiredFPS = int(FMath::Ceil(DisplayRefreshRate));
 
 	m_MaxFPSInFocus = DesiredFPS;
@@ -1053,9 +1053,9 @@ void AModulePlayerGuiApp::ApplyVisualization(int Visualization)
 // ----------------------------------------------------------------
 bool AModulePlayerGuiApp::ApplyAudioDriverChanges()
 {
-	const auto DecodeBufferSize = m_Preferences.ReturnPropertyValue<int>("DECODEBUFFERSIZE");
-	const auto iAudioDriver = m_Preferences.ReturnPropertyValue<int>("AUDIODRIVER");
-	const auto iAudioRate = m_Preferences.ReturnPropertyValue<int>("SAMPLERATE");
+	const auto DecodeBufferSize = m_Preferences.ReturnPropertyValue<int>("DecodeBufferSize");
+	const auto iAudioDriver = m_Preferences.ReturnPropertyValue<int>("AudioDriver");
+	const auto iAudioRate = m_Preferences.ReturnPropertyValue<int>("SampleRate");
 	auto iAudioAPI = m_Preferences.ReturnPropertyValue<int>("API");
 
 	if (m_AudioDriver != nullptr)
@@ -1150,7 +1150,7 @@ void AModulePlayerGuiApp::UpdateAutoVolume(const FStepInfo& StepInfo)
 	if (LimiterGainReduction < Threshold)
 	{
 		// Reduce volume if auto volume is enabled and we are hitting the limiter threshold
-		const auto bAutoVolume = m_Preferences.ReturnPropertyValue<bool>("AUTOVOLUME");
+		const auto bAutoVolume = m_Preferences.ReturnPropertyValue<bool>("AutoVolume");
 		if (bAutoVolume)
 		{
 			const float32 DeltaTime = StepInfo.GetDeltaTime32();
@@ -1232,18 +1232,18 @@ void AModulePlayerGuiApp::StopAndSavePipelineRecord()
 FStyleSheet* AModulePlayerGuiApp::LoadStyleSheet(float32 DisplayScale)
 {
 	FArray<FString> StyleSheetFiles;
-	if (!m_PreferencesTemplate.GetArrayValues("STYLESHEETFILES", StyleSheetFiles) || StyleSheetFiles.IsEmpty())
+	if (!m_PreferencesTemplate.GetArrayValues("StyleSheetFiles", StyleSheetFiles) || StyleSheetFiles.IsEmpty())
 	{
 		FLog::Error("No style sheet files specified in preferences template");
 		return nullptr;
 	}
 
 	// The first load runs before the preferences are merged with the defaults, so the style can be missing
-	int iStyle = m_Preferences.ReturnPropertyValue<int>("STYLE", 0);
+	int iStyle = m_Preferences.ReturnPropertyValue<int>("Style", 0);
 	if (iStyle < 0 || iStyle >= StyleSheetFiles.GetNum())
 	{
 		iStyle = 0;
-		m_Preferences.SetPropertyValue("STYLE", iStyle);
+		m_Preferences.SetPropertyValue("Style", iStyle);
 		FLog::Warning("Invalid style selected, reverting to default");
 	}
 

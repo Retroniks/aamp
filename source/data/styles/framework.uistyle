@@ -43,7 +43,7 @@
 },
 "FPropertyGrid.Category":
 {
-	"Brush": "PROPERTYWIDGET",
+	"Brush": "PropertyWidget",
 	"Padding": "10, 25%",
 	"Margin": "0, 20%, 0, 0",
 	"Font": "Caption"

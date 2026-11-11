@@ -1123,7 +1123,7 @@ void AMainFrame::Next()
 			{
 				Play(true);
 			}
-			else if (m_pApp->GetPreferences().ReturnPropertyValue<bool>("LOOPPLAYLIST"))
+			else if (m_pApp->GetPreferences().ReturnPropertyValue<bool>("LoopPlaylist"))
 			{
 				m_Playlist.SetPlaying(0);
 				Play(true);
