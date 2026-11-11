@@ -246,7 +246,7 @@ bool FPropertyWidget::CalculateKeyAndValueRects(const FStyleSheet* pStyleSheet, 
 // Function:	Initialize
 // Description:	N/A
 // ----------------------------------------------------------------
-void FPropertyWidget::Initialize(FPropertyGrid* pPropertyGrid, const FString& Key, const FString& DisplayName, FProperty::LType Type, bool bReadOnly, bool bUnknown)
+void FPropertyWidget::Initialize(FPropertyGrid* pPropertyGrid, const FStringKey& Key, const FString& DisplayName, FProperty::LType Type, bool bReadOnly, bool bUnknown)
 {
 	m_Key = Key;
 	m_Type = Type;

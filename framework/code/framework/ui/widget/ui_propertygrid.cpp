@@ -123,7 +123,7 @@ void FPropertyGrid::Create(const FPropertyMapStringKey& Template, const FPropert
 // ----------------------------------------------------------------
 void FPropertyGrid::AddPropertyWidgetFromTemplate(const FPropertyMapStringKey& Template, FSharedPtr<FTreeWidget>& rParent)
 {
-	FString Key;
+	FStringKey Key;
 	FString DisplayName;
 	FSharedPtr<FWidget> Widget;
 
@@ -280,7 +280,7 @@ ivec2 FPropertyGrid::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextP
 // Function:	SetProperty
 // Description:	N/A
 // ----------------------------------------------------------------
-void FPropertyGrid::SetProperty(const FString& Key, const FProperty& Property)
+void FPropertyGrid::SetProperty(const FStringKey& Key, const FProperty& Property)
 {
 	F_ASSERT_MSG(Property.GetType() == GetProperty(Key).GetType(), "Type mismatch");
 
@@ -302,7 +302,7 @@ void FPropertyGrid::SetProperty(const FString& Key, const FProperty& Property)
 // Function:	ResetProperty
 // Description:	N/A
 // ----------------------------------------------------------------
-void FPropertyGrid::ResetProperty(const FString& Key)
+void FPropertyGrid::ResetProperty(const FStringKey& Key)
 {
 	m_ChangedProperties.Remove(Key);
 
@@ -317,7 +317,7 @@ void FPropertyGrid::ResetProperty(const FString& Key)
 // Function:	GetProperty
 // Description:	N/A
 // ----------------------------------------------------------------
-const FProperty& FPropertyGrid::GetProperty(const FString& Key)
+const FProperty& FPropertyGrid::GetProperty(const FStringKey& Key)
 {
 	if (m_ChangedProperties.IsProperty(Key))
 		return m_ChangedProperties.GetProperty(Key);
@@ -341,7 +341,7 @@ const FPropertyMapStringKey FPropertyGrid::GetFinalProperties() const
 // Function:	IsPropertyChanged
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FPropertyGrid::IsPropertyChanged(const FString& Key) const
+bool FPropertyGrid::IsPropertyChanged(const FStringKey& Key) const
 {
 	return m_ChangedProperties.IsProperty(Key);
 }

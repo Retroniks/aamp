@@ -59,13 +59,13 @@ public:
 	void Create(const FPropertyMapStringKey& Template, const FPropertyMapStringKey& ChangedProperties);
 
 	// Set the value of an existing property
-	void SetProperty(const FString& Key, const FProperty& Property);
+	void SetProperty(const FStringKey& Key, const FProperty& Property);
 	// Reset the value of an existing property to its default value
-	void ResetProperty(const FString& Key);
+	void ResetProperty(const FStringKey& Key);
 	// Returns true if the specified property is changed
-	bool IsPropertyChanged(const FString& Key) const;
+	bool IsPropertyChanged(const FStringKey& Key) const;
 	// Returns an existing property
-	const FProperty& GetProperty(const FString& Key);
+	const FProperty& GetProperty(const FStringKey& Key);
 
 	// Returns the changed properties
 	const FPropertyMapStringKey& GetChangedProperties() const { return m_ChangedProperties; }
@@ -91,5 +91,5 @@ private:
 	// Event to trigger when a property is changed
 	FStringHash m_ChangeEvent;
 	// Events to fire when a specific property changes
-	FFlatMap<FString, FStringHash> m_PropertyEvents;
+	FFlatMap<FStringKey, FStringHash> m_PropertyEvents;
 };

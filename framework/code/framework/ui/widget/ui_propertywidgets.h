@@ -67,7 +67,7 @@ public:
 	virtual FSharedPtr<FWidget> GetValueWidget() const pure;
 
 	// Initialize property widget
-	void Initialize(FPropertyGrid* pPropertyGrid, const FString& Key, const FString& DisplayName, FProperty::LType Type, bool bReadOnly, bool bUnknown);
+	void Initialize(FPropertyGrid* pPropertyGrid, const FStringKey& Key, const FString& DisplayName, FProperty::LType Type, bool bReadOnly, bool bUnknown);
 	// Set constraint
 	void SetConstraint(const FSharedPtr<FPropertyWidgetConstraint>& Constraint) { m_Constraint = Constraint; }
 	// Calculates the rectangles for the key and value widgets. Returns true if an animation is ongoing
@@ -88,7 +88,7 @@ protected:
 	// Pointer to the property view this widget belongs to
 	FPropertyGrid* m_pPropertyGrid = nullptr;
 	// Property key
-	FString m_Key;
+	FStringKey m_Key;
 	// Property type
 	FProperty::LType m_Type = FProperty::T_UNASSIGNED;
 	// Property name
