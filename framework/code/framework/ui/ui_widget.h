@@ -204,6 +204,15 @@ public:
 	// Set parent widget
 	void SetParent(FWidget* pWidget);
 
+	// Returns true if the widget is hidden
+	bool IsHidden() const { return m_Flags.IsSet(FLAG_HIDDEN); }
+	// Returns true if the widget is disabled
+	bool IsDisabled() const { return m_Flags.IsSet(FLAG_DISABLED); }
+	// Returns the flag field
+	FFlagField<LFlags>& GetFlagsRef() { return m_Flags; }
+	// Returns the flag field
+	const FFlagField<LFlags>& GetFlags() const { return m_Flags; }
+
 	// Returns the widget name
 	const FStringHash& GetName() const { return m_Name; }
 	// Returns the parent widget
@@ -214,14 +223,8 @@ public:
 	const FCanvasMargin& GetBorder(const FStyleSheet*) const;
 	// Returns the padding that defines the empty space from the border to the first child widget
 	const FCanvasMargin& GetPadding(const FStyleSheet*) const;
-	// Returns the flag field
-	const FFlagField<LFlags>& GetFlags() const { return m_Flags; }
-	// Returns the flag field
-	FFlagField<LFlags>& GetFlagsRef() { return m_Flags; }
-	// Returns true if the widget is hidden
-	bool IsHidden() const { return m_Flags.IsSet(FLAG_HIDDEN); }
-	// Returns true if the widget is disabled
-	bool IsDisabled() const { return m_Flags.IsSet(FLAG_DISABLED); }
+	// Returns optional properties for the current named style
+	const FPropertyMapHashKey& GetWidgetProperties(const FStyleSheet*) const;
 	// Returns the arranged widget
 	FArrangedWidget& GetArranged();
 	// Returns the arranged widget

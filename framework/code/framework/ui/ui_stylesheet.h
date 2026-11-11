@@ -198,15 +198,19 @@ public:
 
 	// Load from file
 	bool Load(FGpuContext* pContext, const FString& Filename, LBitmapLoader pfnBitmapLoader, LTypeFaceLoader pfnTypeFaceLoader, float32 DisplayScale = 1.0f);
+
 	// Paint a brush
 	void PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const FCanvasRect&, const FColor32& Color = F_COLOR_WHITE) const;
 	// Paint a brush centered around the specified position
 	void PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const ivec2& Position, const FColor32& Color = F_COLOR_WHITE) const;
+
 	// Find a image by name
 	const FStyleBrush& FindBrush(const FHashKey& NameHash) const;
 	// Find a style by name
 	const FStyle& FindStyle(const FHashKey& NameHash) const;
 
+	// Returns optional widget properties for a named style
+	const FPropertyMapHashKey& GetWidgetProperties(const FHashKey& StyleName) const { return m_WidgetProperties.GetMap(StyleName); }
 	// Returns a specific font
 	FFont* GetFont(const FStyle& Style) const;
 	// Return a color from the palette
@@ -221,6 +225,8 @@ private:
 	FHashMap<FHashKey, FStyleBrush> m_Brushes;
 	// All image definitions
 	FFlatMap<FHashKey, FStyle> m_Styles;
+	// Contains only non-empty widget style properties
+	FPropertyMapHashKey m_WidgetProperties;
 	// Style returned for a missing name, with the defaults of the global style flags
 	FStyle m_DefaultStyle;
 	// Color palette

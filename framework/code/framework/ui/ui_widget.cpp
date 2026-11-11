@@ -190,7 +190,7 @@ void FWidget::Construct()
 {
 	SetStyle(FString(GetClassName()));
 }
- 
+
 // ----------------------------------------------------------------
 // Function:	Setup
 // Description:	N/A
@@ -404,13 +404,30 @@ const FCanvasMargin& FWidget::GetPadding(const FStyleSheet* pStyleSheet) const
 }
 
 // ----------------------------------------------------------------
-// Function:	CalculateDesiredSize
+// Function:	GetWidgetProperties
 // Description:	N/A
 // ----------------------------------------------------------------
-ivec2 FWidget::CalculateDesiredSize(const FStyleSheet*, FTextProcessor*, const ivec2& /*LayoutSize*/) const
+const FPropertyMapHashKey& FWidget::GetWidgetProperties(const FStyleSheet* pStyleSheet) const
 {
-	F_ASSERT(false);
-	return ivec2(0, 0);
+	return pStyleSheet->GetWidgetProperties(m_DefaultStyleName);
+}
+
+// ----------------------------------------------------------------
+// Function:	GetArranged
+// Description:	N/A
+// ----------------------------------------------------------------
+FArrangedWidget& FWidget::GetArranged()
+{
+	return m_Arranged;
+}
+
+// ----------------------------------------------------------------
+// Function:	GetArranged
+// Description:	N/A
+// ----------------------------------------------------------------
+const FArrangedWidget& FWidget::GetArranged() const
+{
+	return m_Arranged;
 }
 
 // ----------------------------------------------------------------
@@ -461,6 +478,47 @@ FCanvasRect FWidget::GetContentRect(const FStyleSheet* pStyleSheet, const FCanva
 }
 
 // ----------------------------------------------------------------
+// Function:	New
+// Description:	N/A
+// ----------------------------------------------------------------
+FSharedPtr<FWidget> FWidget::New(const FStringHash& ClassName)
+{
+	F_ASSERT(GetThis() != nullptr && GetUserInterface() != nullptr);
+
+	FSharedPtr<FWidget> Widget = FClassFactory::Create(ClassName);
+	Widget->m_pUserInterface = GetUserInterface();
+	Widget->m_Parent = GetThis();
+	Widget->Construct();
+
+	return Widget;
+}
+
+// ----------------------------------------------------------------
+// Function:	New
+// Description:	N/A
+// ----------------------------------------------------------------
+FSharedPtr<FWidget> FWidget::New(const FStringHash& ClassName, FUserInterface* pUserInterface)
+{
+	F_ASSERT(pUserInterface != nullptr);
+
+	FSharedPtr<FWidget> Widget = FClassFactory::Create(ClassName);
+	Widget->m_pUserInterface = pUserInterface;
+	Widget->Construct();
+
+	return Widget;
+}
+
+// ----------------------------------------------------------------
+// Function:	CalculateDesiredSize
+// Description:	N/A
+// ----------------------------------------------------------------
+ivec2 FWidget::CalculateDesiredSize(const FStyleSheet*, FTextProcessor*, const ivec2& /*LayoutSize*/) const
+{
+	F_ASSERT(false);
+	return ivec2(0, 0);
+}
+
+// ----------------------------------------------------------------
 // Function:	Align
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -499,37 +557,6 @@ FCanvasRect FWidget::Align(const FStyleSheet* pStyleSheet, FTextProcessor* pText
 }
 
 // ----------------------------------------------------------------
-// Function:	New
-// Description:	N/A
-// ----------------------------------------------------------------
-FSharedPtr<FWidget> FWidget::New(const FStringHash& ClassName)
-{
-	F_ASSERT(GetThis() != nullptr && GetUserInterface() != nullptr);
-
-	FSharedPtr<FWidget> Widget = FClassFactory::Create(ClassName);
-	Widget->m_pUserInterface = GetUserInterface();
-	Widget->m_Parent = GetThis();
-	Widget->Construct();
-
-	return Widget;
-}
-
-// ----------------------------------------------------------------
-// Function:	New
-// Description:	N/A
-// ----------------------------------------------------------------
-FSharedPtr<FWidget> FWidget::New(const FStringHash& ClassName, FUserInterface* pUserInterface)
-{
-	F_ASSERT(pUserInterface != nullptr);
-
-	FSharedPtr<FWidget> Widget = FClassFactory::Create(ClassName);
-	Widget->m_pUserInterface = pUserInterface;
-	Widget->Construct();
-
-	return Widget;
-}
-
-// ----------------------------------------------------------------
 // Function:	GetTextColor
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -538,20 +565,3 @@ const FColor32& FWidget::GetTextColor(const FStyleSheet* pStyleSheet) const
 	return pStyleSheet->GetColor(GetStyle(pStyleSheet).m_TextColor);
 }
 
-// ----------------------------------------------------------------
-// Function:	GetArranged
-// Description:	N/A
-// ----------------------------------------------------------------
-FArrangedWidget& FWidget::GetArranged()
-{
-	return m_Arranged;
-}
-
-// ----------------------------------------------------------------
-// Function:	GetArranged
-// Description:	N/A
-// ----------------------------------------------------------------
-const FArrangedWidget& FWidget::GetArranged() const
-{
-	return m_Arranged;
-}

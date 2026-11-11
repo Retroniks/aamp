@@ -379,6 +379,7 @@ bool FStyleSheet::Load(FGpuContext* pContext, const FString& Filename, LBitmapLo
 	// Styles cached from the previous load refer to the cleared maps
 	m_Styles.Clear();
 	m_Brushes.Clear();
+	m_WidgetProperties.Clear();
 	m_Generation = ms_NextGeneration++;
 
 	const char* ppGlobalStyleFlagStrings[] = { "animate", "dropshadow", nullptr };
@@ -545,6 +546,10 @@ bool FStyleSheet::Load(FGpuContext* pContext, const FString& Filename, LBitmapLo
 			Style.Load(It->GetMap(), DisplayScale);
 
 			m_Styles[It.GetKey()] = Style;
+
+			const FPropertyMapHashKey& WidgetProperties = It->GetMap().GetMap("WIDGETPROPERTIES");
+			if (!WidgetProperties.IsEmpty())
+				m_WidgetProperties.SetMap(It.GetKey(), WidgetProperties);
 		}
 	}
 
