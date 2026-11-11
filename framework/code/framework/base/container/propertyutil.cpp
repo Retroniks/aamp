@@ -507,7 +507,7 @@ bool FPropertyUtil::WriteText(FWriter& rStream, const FPropertyMapStringKey& Map
 // Function:	WriteTextPropertyValue
 // Description:	N/A
 // ----------------------------------------------------------------
-void FPropertyUtil::WriteTextPropertyValue(FWriter& rStream, const FPropertyMapValue<FStringKeyUpper>& Value, int Indentation)
+void FPropertyUtil::WriteTextPropertyValue(FWriter& rStream, const FPropertyMapValue<FStringKey>& Value, int Indentation)
 {
 	if (Value.IsProperty())
 	{

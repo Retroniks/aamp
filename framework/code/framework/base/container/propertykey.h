@@ -9,6 +9,7 @@
 #include <framework/base/hash/hashtraits.h>
 #include <framework/base/hash/stringhash.h>
 #include <framework/base/container/string.h>
+#include <framework/base/container/stringview.h>
 
 // ----------------------------------------------------------------
 // Class:		FHashKey
@@ -53,43 +54,45 @@ public:
 };
 
 // ----------------------------------------------------------------
-// Class:		FStringKeyUpper
-// Description:	Case-insensitive property map key, canonicalized to uppercase
-// ----------------------------------------------------------------
-class FStringKeyUpper : public FStringUpper
-{
-public:
-	// Constructs an empty key
-	F_INLINE FStringKeyUpper() : FStringUpper() { }
-	// Constructs a key from a null terminated char array, uppercased
-	F_INLINE FStringKeyUpper(const char* pStr) : FStringUpper(pStr) { }
-	// Constructs a key from an FString, uppercased
-	F_INLINE FStringKeyUpper(const FString& Str) : FStringUpper(Str) { }
-	// Constructs a key from an FStaticString, uppercased
-	F_INLINE FStringKeyUpper(const FStaticString& Str) : FStringUpper(Str) { }
-
-	// Returns a key for an unnamed property map entry, the index formatted as a string
-	static FStringKeyUpper GenerateSequential(int Index);
-};
-
-// ----------------------------------------------------------------
 // Class:		FStringKey
-// Description:	Case-sensitive property map key, retains the original string
+// Description:	Case-insensitive property map key that keeps the casing it was given
 // ----------------------------------------------------------------
 class FStringKey : public FString
 {
 public:
 	// Constructs an empty key
-	F_INLINE FStringKey() : FString() {}
+	F_INLINE FStringKey() : FString() { }
 	// Constructs a key from a null terminated char array
-	F_INLINE FStringKey(const char* pStr) : FString(pStr) {}
+	F_INLINE FStringKey(const char* pStr) : FString(pStr) { }
 	// Constructs a key from an FString
-	F_INLINE FStringKey(const FString& Str) : FString(Str) {}
+	F_INLINE FStringKey(const FString& Str) : FString(Str) { }
 	// Constructs a key from an FStaticString
 	F_INLINE FStringKey(const FStaticString& Str) : FString(Str) { }
 
+	// Returns true if the keys are equal when case is ignored
+	F_INLINE bool operator == (const FStringKey& Other) const { return CompareKeys(*this, Other) == 0; }
+	// Returns true if the strings are equal when case is ignored
+	F_INLINE bool operator == (const FString& Other) const { return CompareKeys(*this, Other) == 0; }
+	// Returns true if the strings are equal when case is ignored
+	F_INLINE bool operator == (const char* pOther) const { return CompareKeys(*this, pOther) == 0; }
+	// Returns true if the keys differ when case is ignored
+	F_INLINE bool operator != (const FStringKey& Other) const { return CompareKeys(*this, Other) != 0; }
+	// Returns true if the strings differ when case is ignored
+	F_INLINE bool operator != (const FString& Other) const { return CompareKeys(*this, Other) != 0; }
+	// Returns true if the strings differ when case is ignored
+	F_INLINE bool operator != (const char* pOther) const { return CompareKeys(*this, pOther) != 0; }
+	// Orders keys by their uppercased characters
+	F_INLINE bool operator < (const FString& Other) const { return CompareKeys(*this, Other) < 0; }
+
 	// Returns a key for an unnamed property map entry, the index formatted as a string
 	static FStringKey GenerateSequential(int Index);
+	// Compares two strings by their uppercased characters, which keeps the order uppercase keys had
+	static int CompareKeys(const FStringView& Key0, const FStringView& Key1);
+
+	// Returns true if the strings are equal when case is ignored, which FString::operator == would otherwise compare with case
+	friend F_INLINE bool operator == (const FString& String, const FStringKey& Key) { return CompareKeys(String, Key) == 0; }
+	// Returns true if the strings differ when case is ignored
+	friend F_INLINE bool operator != (const FString& String, const FStringKey& Key) { return CompareKeys(String, Key) != 0; }
 };
 
 // ----------------------------------------------------------------
@@ -105,22 +108,11 @@ struct FHashTraits<FHashKey>
 
 // ----------------------------------------------------------------
 // Struct:		FHashTraits<FStringKey>
-// Description:	Specialization for FStringKey
+// Description:	Specialization for FStringKey, hashed the same way as FHashKey
 // ----------------------------------------------------------------
 template <>
 struct FHashTraits<FStringKey>
 {
-	static F_INLINE uint32 Hash(const FStringKey& Key) { return FHash32(Key); }
+	static F_INLINE uint32 Hash(const FStringKey& Key) { return FHashKey(Key).GetHash(); }
 	static F_INLINE bool IsEqual(const FStringKey& A, const FStringKey& B) { return A == B; }
-};
-
-// ----------------------------------------------------------------
-// Struct:		FHashTraits<FStringKeyUpper>
-// Description:	Specialization for FStringKeyUpper
-// ----------------------------------------------------------------
-template <>
-struct FHashTraits<FStringKeyUpper>
-{
-	static F_INLINE uint32 Hash(const FStringKeyUpper& Key) { return FHash32(Key); }
-	static F_INLINE bool IsEqual(const FStringKeyUpper& A, const FStringKeyUpper& B) { return A == B; }
 };

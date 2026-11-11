@@ -31,16 +31,24 @@ FHashKey::FHashKey(const FString& Key)
 // Function:	GenerateSequential
 // Description:	N/A
 // ----------------------------------------------------------------
-FStringKeyUpper FStringKeyUpper::GenerateSequential(int Index)
+FStringKey FStringKey::GenerateSequential(int Index)
 {
 	return FStringFormat("%.8i", Index);
 }
 
 // ----------------------------------------------------------------
-// Function:	GenerateSequential
-// Description:	N/A
+// Function:	CompareKeys
+// Description:	Folds to uppercase to keep the order of the old uppercase keys
 // ----------------------------------------------------------------
-FStringKey FStringKey::GenerateSequential(int Index)
+int FStringKey::CompareKeys(const FStringView& Key0, const FStringView& Key1)
 {
-	return FStringFormat("%.8i", Index);
+	const int Length = FMin(Key0.GetLength(), Key1.GetLength());
+	for (int i = 0; i < Length; i++)
+	{
+		const int Difference = int(uint8(FStringTools::ToUpper(Key0[i]))) - int(uint8(FStringTools::ToUpper(Key1[i])));
+		if (Difference != 0)
+			return Difference;
+	}
+
+	return Key0.GetLength() - Key1.GetLength();
 }

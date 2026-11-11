@@ -570,3 +570,54 @@ static int FUnitTest_FPropertyMap()
 	return 0;
 }
 F_UNITTEST_REGISTER("FPropertyMap", nullptr, FUnitTest_FPropertyMap);
+
+// ----------------------------------------------------------------
+// Function:	FUnitTest_FStringKey
+// Description:	N/A
+// ----------------------------------------------------------------
+static int FUnitTest_FStringKey()
+{
+	// Keys compare case-insensitively and keep their casing
+	{
+		const FStringKey Key = "WindowSize";
+		if (Key != "WINDOWSIZE")
+			return __LINE__;
+		if (Key != FString("windowsize"))
+			return __LINE__;
+		if (!(FString("WINDOWSIZE") == Key))
+			return __LINE__;
+		if (Key == "WindowSizes")
+			return __LINE__;
+		if (Key.GetPtr() != FString("WindowSize"))
+			return __LINE__;
+	}
+
+	// Keys are ordered by their uppercased characters, so _ sorts after letters
+	{
+		if (!(FStringKey("ab") < FStringKey("A_B")) || FStringKey("A_B") < FStringKey("ab"))
+			return __LINE__;
+		if (FStringKey("abc") < FStringKey("ABC") || FStringKey("ABC") < FStringKey("abc"))
+			return __LINE__;
+	}
+
+	// Lookups ignore case and the key keeps the casing it was first set with
+	{
+		FPropertyMapStringKey Map;
+		Map.SetPropertyValue("WINDOWSIZE", 1);
+		Map.SetPropertyValue("WindowSize", 2);
+
+		if (Map.GetNumValues() != 1 || Map.ReturnPropertyValue<int>("windowsize") != 2)
+			return __LINE__;
+		if (Map.GetIterator().GetKey().GetPtr() != FString("WINDOWSIZE"))
+			return __LINE__;
+	}
+
+	// Text and hash keys hash the same name to the same value
+	{
+		if (FHashTraits<FStringKey>::Hash("WindowSize") != FHashKey("WINDOWSIZE").GetHash())
+			return __LINE__;
+	}
+
+	return 0;
+}
+F_UNITTEST_REGISTER("FStringKey", nullptr, FUnitTest_FStringKey);

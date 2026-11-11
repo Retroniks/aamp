@@ -87,7 +87,7 @@ private:
 	template <typename T> static bool ParseMapValue(FScanner_PropertyFile&, const FArray<FPropertyMap<T>*>&, FPropertyMapValue<T>&, LLoadContext* pContext);
 
 	static bool WriteText(FWriter&, const FPropertyMapStringKey&, int Indentation);
-	static void WriteTextPropertyValue(FWriter&, const FPropertyMapValue<FStringKeyUpper>&, int Indentation);
+	static void WriteTextPropertyValue(FWriter&, const FPropertyMapValue<FStringKey>&, int Indentation);
 
 	static void WriteNewLine(FWriter&, int Indentation = 0);
 	static void ReportError(FReader&, const FString&, int LineNumber);

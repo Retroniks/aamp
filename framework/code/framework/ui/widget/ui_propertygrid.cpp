@@ -8,19 +8,19 @@
 #include "ui_propertygrid.h"
 #include "ui_propertywidgets.h"
 
-static const FStringKeyUpper TemplateKeyKey = "Key";
-static const FStringKeyUpper TemplateKeyValue = "Value";
-static const FStringKeyUpper TemplateKeyName = "Name";
-static const FStringKeyUpper TemplateKeyEvent = "Event";
-static const FStringKeyUpper TemplateKeyWidget = "Widget";
-static const FStringKeyUpper TemplateKeyWidgetType = "Type";
-static const FStringKeyUpper TemplateKeyHidden = "bHidden";
-static const FStringKeyUpper TemplateKeyUnknown = "bUnknown";
-static const FStringKeyUpper TemplateKeyReadOnly = "bReadOnly";
-static const FStringKeyUpper TemplateKeyDisplayName = "DisplayName";
-static const FStringKeyUpper TemplateKeyUnit = "Unit";
-static const FStringKeyUpper TemplateKeyConstraint = "Constraint";
-static const FStringKeyUpper TemplateKeyConstraintType = "Type";
+static const FStringKey TemplateKeyKey = "Key";
+static const FStringKey TemplateKeyValue = "Value";
+static const FStringKey TemplateKeyName = "Name";
+static const FStringKey TemplateKeyEvent = "Event";
+static const FStringKey TemplateKeyWidget = "Widget";
+static const FStringKey TemplateKeyWidgetType = "Type";
+static const FStringKey TemplateKeyHidden = "bHidden";
+static const FStringKey TemplateKeyUnknown = "bUnknown";
+static const FStringKey TemplateKeyReadOnly = "bReadOnly";
+static const FStringKey TemplateKeyDisplayName = "DisplayName";
+static const FStringKey TemplateKeyUnit = "Unit";
+static const FStringKey TemplateKeyConstraint = "Constraint";
+static const FStringKey TemplateKeyConstraintType = "Type";
 
 F_CLASS_REGISTER(FPropertyGrid);
 
@@ -72,7 +72,7 @@ bool FPropertyGrid::Setup(const FPropertyMapStringKey& Properties)
 	if (!LSuperClass::Setup(Properties))
 		return false;
 
-	m_ChangeEvent = Properties.ReturnPropertyValue<FString>("CHANGEEVENT", "");
+	m_ChangeEvent = Properties.ReturnPropertyValue<FString>("ChangeEvent", "");
 
 	return true;
 }

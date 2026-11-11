@@ -285,7 +285,7 @@ private:
 
 // Type definitions
 using FPropertyMapHashKey = FPropertyMap<FHashKey>;
-using FPropertyMapStringKey = FPropertyMap<FStringKeyUpper>;
+using FPropertyMapStringKey = FPropertyMap<FStringKey>;
 
 // ----------------------------------------------------------------
 // Function:	FPropertyMap
@@ -382,15 +382,7 @@ void FPropertyMap<TKey>::SetValue(LKeyCRef Key, const LValueType& Value)
 template <typename TKey>
 void FPropertyMap<TKey>::SetProperty(LKeyCRef Key, FProperty* pProperty)
 {
-	auto It = m_Values.Find(Key);
-
-	if (It.IsValid())
-	{
-		It->Delete();
-		*It = LValueType(pProperty);
-	}
-	else
-		m_Values[Key] = LValueType(pProperty);
+	SetValue(Key, LValueType(pProperty));
 }
 
 // ----------------------------------------------------------------
@@ -410,15 +402,7 @@ void FPropertyMap<TKey>::SetProperty(LKeyCRef Key, const FProperty& Property)
 template <typename TKey>
 void FPropertyMap<TKey>::SetMap(LKeyCRef Key, FPropertyMap* pMap)
 {
-	auto It = m_Values.Find(Key);
-
-	if (It.IsValid())
-	{
-		It->Delete();
-		*It = LValueType(pMap);
-	}
-	else
-		m_Values[Key] = LValueType(pMap);
+	SetValue(Key, LValueType(pMap));
 }
 
 // ----------------------------------------------------------------
@@ -438,15 +422,7 @@ void FPropertyMap<TKey>::SetMap(LKeyCRef Key, const FPropertyMap& Map)
 template <typename TKey>
 void FPropertyMap<TKey>::SetArray(LKeyCRef Key, LValueType* pArray, int nArrayLength)
 {
-	auto It = m_Values.Find(Key);
-
-	if (It.IsValid())
-	{
-		It->Delete();
-		*It = LValueType(pArray, nArrayLength);
-	}
-	else
-		m_Values[Key] = LValueType(pArray, nArrayLength);
+	SetValue(Key, LValueType(pArray, nArrayLength));
 }
 
 // ----------------------------------------------------------------
