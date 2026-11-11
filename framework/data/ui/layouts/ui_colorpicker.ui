@@ -29,7 +29,7 @@
 			"Class": "FColorWidget",
 			"Style": "FColorPicker.Color",
 			"Name": "FColorPicker.Color",
-			"Pickable": bool "false"
+			"bPickable": bool "false"
 		},
 
 		{

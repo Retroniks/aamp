@@ -136,7 +136,7 @@ bool FColorWidget::Setup(const FPropertyMapStringKey& Properties)
 	if (!LSuperClass::Setup(Properties))
 		return false;
 
-	Properties.GetPropertyValue("Pickable", m_bPickable);
+	Properties.GetPropertyValue("bPickable", m_bPickable);
 
 	return true;
 }

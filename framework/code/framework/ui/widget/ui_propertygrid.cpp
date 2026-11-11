@@ -28,17 +28,18 @@ F_CLASS_REGISTER(FPropertyGrid);
 
 // ----------------------------------------------------------------
 // Function:	GetDisplayNameFromKey
-// Description:	N/A
+// Description:	Splits the key into words and leaves out the b prefix of a bool key
 // ----------------------------------------------------------------
 static FString GetDisplayNameFromKey(const FString& Key)
 {
 	const int nKeyLength = Key.GetLength();
+	const int iFirst = nKeyLength >= 2 && Key[0] == 'b' && FStringTools::IsUpper(Key[1]) ? 1 : 0;
 
 	bool bWasUpper = true;
 	FString DisplayName;
 	DisplayName.Reserve(nKeyLength);
 
-	for (int i = 0; i < nKeyLength; i++)
+	for (int i = iFirst; i < nKeyLength; i++)
 	{
 		const bool bUpper = FStringTools::IsUpper(Key[i]);
 
