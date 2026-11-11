@@ -46,7 +46,7 @@
 	}
 },
 {
-	"Key": "ReducedFPS",
+	"Key": "bReducedFPS",
 	"DisplayName": "Reduced FPS",
 	"Value": bool "false"
 },
@@ -139,22 +139,22 @@
 	}
 },
 {
-	"Key": "LoopPlaylist",
+	"Key": "bLoopPlaylist",
 	"DisplayName": "Loop Playlist",
 	"Value": bool "false"
 },
 {
-	"Key": "AutoVolume",
+	"Key": "bAutoVolume",
 	"DisplayName": "Auto Volume",
 	"Value": bool "false"
 },
 {
-	"Key": "DisableInterpolation",
+	"Key": "bDisableInterpolation",
 	"DisplayName": "Disable Interpolation",
 	"Value": bool "false"
 },
 {
-	"Key": "Mono",
+	"Key": "bMono",
 	"Value": bool "false"
 },
 // MOD
@@ -188,7 +188,7 @@
 	}
 },
 {
-	"Key": "MOD_DisableInterpolation",
+	"Key": "bMOD_DisableInterpolation",
 	"DisplayName": "Disable Interpolation",
 	"Value": bool "false"
 },
@@ -197,7 +197,7 @@
 	"Key": "Impulse Tracker"
 },
 {
-	"Key": "S3M_ConvertToIT",
+	"Key": "bS3M_ConvertToIT",
 	"DisplayName": "Play S3M saved in IT",
 	"Value": bool "false"
 },

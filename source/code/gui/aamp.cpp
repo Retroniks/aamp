@@ -367,11 +367,11 @@ void AModulePlayerGuiApp::ApplyInterpolation()
 bool AModulePlayerGuiApp::GetInterpolation(const FModuleSong& Song) const
 {
 	// Global interpolation setting
-	if (m_Preferences.ReturnPropertyValue<bool>("DisableInterpolation"))
+	if (m_Preferences.ReturnPropertyValue<bool>("bDisableInterpolation"))
 		return false;
 
 	// Protracker specific interpolation setting for authentic Amiga sound
-	if (Song.IsTracker(FModuleTracker::PROTRACKER) && m_Preferences.ReturnPropertyValue<bool>("MOD_DisableInterpolation"))
+	if (Song.IsTracker(FModuleTracker::PROTRACKER) && m_Preferences.ReturnPropertyValue<bool>("bMOD_DisableInterpolation"))
 		return false;
 
 	return true;
@@ -419,12 +419,12 @@ void AModulePlayerGuiApp::ApplyPreferences()
 		return;
 	}
 
-	const auto bMono = m_Preferences.ReturnPropertyValue<bool>("Mono");
+	const auto bMono = m_Preferences.ReturnPropertyValue<bool>("bMono");
 	const auto iLoopSong = m_Preferences.ReturnPropertyValue<int>("LoopSong");
 	const auto Visualization = m_Preferences.ReturnPropertyValue<int>("Visualization");
 	const auto ModFrequency = m_Preferences.ReturnPropertyValue<int>("MOD_Frequency");
 	const auto ModStereoSeparation = m_Preferences.ReturnPropertyValue<int>("MOD_StereoSeparation");
-	const auto bConvertS3MToIT = m_Preferences.ReturnPropertyValue<bool>("S3M_ConvertToIT");
+	const auto bConvertS3MToIT = m_Preferences.ReturnPropertyValue<bool>("bS3M_ConvertToIT");
 	const auto nDirectoryLevels = m_Preferences.ReturnPropertyValue<int>("DirectoryLevels", 1);
 
 	CreateEffectChain();
@@ -1017,7 +1017,7 @@ void AModulePlayerGuiApp::ApplyFrameRateLimiter()
 	for (int i = 0; i < GetDisplayCount(); i++)
 		DisplayRefreshRate = FMax(DisplayRefreshRate, GetDisplayProperties(i).m_RefreshRate);
 
-	const auto bReducedFPS = m_Preferences.ReturnPropertyValue<bool>("ReducedFPS");
+	const auto bReducedFPS = m_Preferences.ReturnPropertyValue<bool>("bReducedFPS");
 	const int DesiredFPS = int(FMath::Ceil(DisplayRefreshRate));
 
 	m_MaxFPSInFocus = DesiredFPS;
@@ -1150,7 +1150,7 @@ void AModulePlayerGuiApp::UpdateAutoVolume(const FStepInfo& StepInfo)
 	if (LimiterGainReduction < Threshold)
 	{
 		// Reduce volume if auto volume is enabled and we are hitting the limiter threshold
-		const auto bAutoVolume = m_Preferences.ReturnPropertyValue<bool>("AutoVolume");
+		const auto bAutoVolume = m_Preferences.ReturnPropertyValue<bool>("bAutoVolume");
 		if (bAutoVolume)
 		{
 			const float32 DeltaTime = StepInfo.GetDeltaTime32();
