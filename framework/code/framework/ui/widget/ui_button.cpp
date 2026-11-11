@@ -139,7 +139,12 @@ bool FButton::OnMouseClick(const FInputState&, int Button)
 	{
 		case LType::STANDARD:
 			if (Button == F_INPUT_MOUSE_0)
+			{
 				SetStatus(LStatus::DOWN);
+
+				if (m_PressEvent.IsSet())
+					InvokeEvent(m_PressEvent, new FWidgetEvent_Click(true, Button));
+			}
 			break;
 		case LType::TOGGLE:
 			InvokeEvent(m_Event, new FWidgetEvent_Click(true, Button));
@@ -166,7 +171,7 @@ bool FButton::OnMouseRelease(const FInputState&, int Button)
 	switch (m_Type)
 	{
 		case LType::STANDARD:
-			if (m_Status == LStatus::DOWN)
+			if (Button == F_INPUT_MOUSE_0 && m_Status == LStatus::DOWN)
 			{
 				InvokeEvent(m_Event, new FWidgetEvent_Click(false, Button));
 				SetStatus(LStatus::UP);

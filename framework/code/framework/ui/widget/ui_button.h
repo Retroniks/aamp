@@ -59,6 +59,8 @@ public:
 	void SetStatus(LStatus Status);
 	// Sets the event to invoke when clicking this button
 	void SetEvent(const FStringHash& Event) { m_Event = Event; }
+	// Sets the event to invoke when pressing this button
+	void SetPressEvent(const FStringHash& Event) { m_PressEvent = Event; }
 	// Sets the brushes used for painting the button
 	void SetBrushes(const FHashKey& BrushUp, const FHashKey& BrushDown, const FHashKey& BrushDisabled);
 
@@ -79,6 +81,7 @@ protected:
 private:
 	FString m_Text;
 	FStringHash m_Event;
+	FStringHash m_PressEvent;
 	FTime m_FlashStartTime;
 
 	FHashKey m_BrushUp;
