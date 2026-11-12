@@ -6,3 +6,4 @@ Local changes:
 - opl2.c: the sinc table offsets are shifted as size_t, which fixes warning C6297
 - opl2.c, opl2.h: the emulator state is in an OPL2_t instance instead of globals so several chips can play at once
 - opl2.c, opl2.h: OPL2_RenderSamples renders to one mono buffer instead of the same samples to a left and a right buffer
+- opl2.c, opl2.h: OPL2_GetChannelRMS estimates the RMS of a channel from its operator levels for level meters

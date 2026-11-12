@@ -736,3 +736,34 @@ void OPL2_RenderSamples(OPL2_t *opl, float *mixBuf, int32_t numSamples)
 	for (int32_t i = 0; i < numSamples; i++)
 		mixBuf[i] += OPL2_Output(opl);
 }
+
+static float OperatorRMS(const OPL2_t *opl, const Operator_t *Op)
+{
+	if (Op == NULL || Op->EnvelopeStage == ENV_OFF)
+		return 0.0f;
+
+	// Peak is ExpTable[0] * 2 and halves every 32 steps of attenuation
+	const int32_t level = Op->EnvelopeLevel + Op->OutputLevel + Op->KeyScaleLevel + (Op->TremoloEnable ? opl->TremoloLevel : 0);
+	const float peak = (2042.0f * 2.0f / 32768.0f) * exp2f((float)level * (-1.0f / 32.0f));
+
+	// RMS of each waveform relative to its peak without the DC that the DC-blocking filter removes:
+	// sine 1/sqrt(2), half and quarter sine sqrt(1/4 - 1/pi^2), positive sine sqrt(1/2 - 4/pi^2)
+	static const float waveformRMS[4] = { 0.70710678f, 0.38562f, 0.30780f, 0.38562f };
+	return peak * waveformRMS[Op->Waveform & 3];
+}
+
+float OPL2_GetChannelRMS(const OPL2_t *opl, int32_t channel)
+{
+	if (channel < 0 || channel >= NUM_CHANNELS)
+		return 0.0f;
+
+	const Channel_t *Ch = &opl->Channel[channel];
+	const float carrier = OperatorRMS(opl, Ch->Op[1]);
+
+	// Frequency modulation only plays the carrier, additive plays both operators as uncorrelated signals
+	if (Ch->ModulationType == 0)
+		return carrier;
+
+	const float modulator = OperatorRMS(opl, Ch->Op[0]);
+	return sqrtf(modulator * modulator + carrier * carrier);
+}
