@@ -360,6 +360,24 @@ static bool S3M_LoadInstrument(FReader& rStream, FModuleInstrument& rInstrument,
 }
 
 // ----------------------------------------------------------------
+// Function:	S3M_AddRow
+// Description:	N/A
+// ----------------------------------------------------------------
+static void S3M_AddRow(FArray<FModuleNote>& rNotes, FModuleNote aRow[F_MOD_MAX_CHANNELS], const int Row, const int nChannels)
+{
+	for (int i = 0; i < nChannels; i++)
+	{
+		if (!aRow[i].IsEmpty())
+		{
+			aRow[i].m_Index = uint16(Row * nChannels + i);
+			rNotes.PushBack(aRow[i]);
+		}
+
+		aRow[i] = FModuleNote();
+	}
+}
+
+// ----------------------------------------------------------------
 // Function:	S3M_LoadPattern
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -374,6 +392,7 @@ static bool S3M_LoadPattern(FReader& rStream, FModulePattern& rPattern, int aCha
 
 	FMemoryReader PatternReader(PatternWriter);
 	FArray<FModuleNote> Notes;
+	FModuleNote aRow[F_MOD_MAX_CHANNELS];
 
 	for (int Row = 0; Row < 64;)
 	{
@@ -387,8 +406,7 @@ static bool S3M_LoadPattern(FReader& rStream, FModulePattern& rPattern, int aCha
 			// Check if channel is enabled
 			if (iChannel != -1)
 			{
-				FModuleNote Note;
-				Note.m_Index = uint16(Row * nChannels + iChannel);
+				FModuleNote& rNote = aRow[iChannel];
 
 				// Has note
 				if (PackedData & S3M_PACKED_PATTERN_NOTE)
@@ -398,11 +416,11 @@ static bool S3M_LoadPattern(FReader& rStream, FModulePattern& rPattern, int aCha
 
 					if (Byte == 255)
 					{
-						Note.m_NoteNumber = -1;
+						rNote.m_NoteNumber = -1;
 					}
 					else if (Byte == 254)
 					{
-						Note.m_NoteNumber = F_MOD_NOTE_KEY_OFF;
+						rNote.m_NoteNumber = F_MOD_NOTE_KEY_OFF;
 					}
 					else
 					{
@@ -410,14 +428,14 @@ static bool S3M_LoadPattern(FReader& rStream, FModulePattern& rPattern, int aCha
 						// 4 bits for note number and 4 bits for octave
 						const int NoteNumber = (Byte & 0xF) + 12 * (Byte >> 4);
 						if (NoteNumber >= 96)
-							Note.m_NoteNumber = -1; // Huh?
+							rNote.m_NoteNumber = -1; // Huh?
 						else
-							Note.m_NoteNumber = int8(NoteNumber);
+							rNote.m_NoteNumber = int8(NoteNumber);
 					}
 
 					uint8 iInstrument = 0;
 					PatternReader.ReadLE(iInstrument);
-					Note.m_iInstrument = iInstrument - 1;
+					rNote.m_iInstrument = iInstrument - 1;
 				}
 
 				// Has volume
@@ -427,20 +445,17 @@ static bool S3M_LoadPattern(FReader& rStream, FModulePattern& rPattern, int aCha
 					PatternReader.ReadLE(Volume);
 
 					// ST3 reads a volume of 255 as no volume
+					rNote.m_VolumeColumn = 0;
 					if (Volume != 255)
-						Note.m_VolumeColumn = FMin(Volume, uint8(64)) + 1; // 0 = no volume change, that's why +1 is needed
+						rNote.m_VolumeColumn = FMin(Volume, uint8(64)) + 1; // 0 = no volume change, that's why +1 is needed
 				}
 
 				// Has command
 				if (PackedData & S3M_PACKED_PATTERN_COMMAND)
 				{
-					PatternReader.ReadLE(Note.m_Effect);
-					PatternReader.ReadLE(Note.m_EffectParam);
+					PatternReader.ReadLE(rNote.m_Effect);
+					PatternReader.ReadLE(rNote.m_EffectParam);
 				}
-
-				// Only add non-empty nodes
-				if (!Note.IsEmpty())
-					Notes.PushBack(Note);
 			}
 			else
 			{
@@ -455,6 +470,7 @@ static bool S3M_LoadPattern(FReader& rStream, FModulePattern& rPattern, int aCha
 		}
 		else
 		{
+			S3M_AddRow(Notes, aRow, Row, nChannels);
 			Row++;
 		}
 	}
