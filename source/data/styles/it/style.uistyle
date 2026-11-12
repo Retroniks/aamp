@@ -1,0 +1,518 @@
+// Impulse Tracker inspired colors and pixel controls
+"Name": "Impulse Tracker",
+"Flags": "-animate-dropshadow",
+
+"Palette":
+{
+	"TextDefault":				vec4 "0, 0, 0, 255",
+	"TextInfoKey":				vec4 "125, 89, 69, 255",
+	"TextDisabled":				vec4 "125, 89, 69, 255",
+	"Content":					vec4 "235, 235, 203, 255",
+	"Value":					vec4 "255, 255, 85, 255",
+
+	"Selection":				vec4 "89, 65, 60, 255",
+	"SelectionInactive":		vec4 "89, 65, 60, 128",
+
+	"ChannelOn":				vec4 "255, 255, 85, 255",
+	"ChannelOff":				vec4 "235, 235, 203, 255",
+	"ChannelMuted":				vec4 "125, 89, 69, 255",
+
+	"PatternNoteCurrent":		vec4 "182, 150, 121, 255",
+	"PatternNotePlayed":		vec4 "69, 154, 73, 255",
+	"PatternNotePlayedLight":	vec4 "69, 154, 73, 255",
+	"PatternNoteNext":			vec4 "69, 154, 73, 128",
+	"PatternNoteNextLight":		vec4 "69, 154, 73, 128",
+	"PatternBorder":			vec4 "0, 0, 0, 255",
+	"PatternFill":				vec4 "0, 0, 0, 255",
+
+	"VisualizationLo":			vec4 "255, 255, 85, 128",
+	"VisualizationHi":			vec4 "255, 255, 85, 255"
+},
+
+"Fonts":
+{
+	"Default":
+	{
+		"Filename": "font/fixedsys.ttf",
+		"Size": int "16",
+		"Hinting": "normal"
+	},
+	"Caption":
+	{
+		join: "Default"
+	},
+	"FixedSys":
+	{
+		join: "Default"
+	}
+},
+
+"Styles":
+{
+	"APatternView":
+	{
+		"Brush": "ListView"
+	},
+	"FSlider":
+	{
+		"WidgetProperties":
+		{
+			"HandleMargin": int "1"
+		}
+	},
+	"MainFrame.VolumeSlider":
+	{
+		join: "FSlider"
+	},
+	"MainFrame.PositionSlider":
+	{
+		join: "FSlider"
+	},
+	"FPropertyWidget.Value":
+	{
+		join: "FSlider",
+		"TextColor": "Value"
+	},
+	"FScrollBarVertical":
+	{
+		"WidgetProperties":
+		{
+			"bArrowButtons": bool "false",
+			"bElasticity": bool "false"
+		}
+	},
+	"FListView.VerticalScrollBar":
+	{
+		join: "FScrollBarVertical"
+	},
+	"FLabel":
+	{
+		"Padding": "4pt, 2pt"
+	},
+	"FPropertyWidget.Key":
+	{
+		join: "FLabel"
+	},
+	"FPropertyWidget.Key.Changed":
+	{
+		join: "FLabel"
+	},
+	"MainFrame.InstrumentName":
+	{
+		join: "FLabel"
+	},
+	"MainFrame.Comment":
+	{
+		join: "FLabel"
+	},
+	"Menu.About":
+	{
+		join: "FLabel"
+	},
+	"FMessageBox.Caption":
+	{
+		join: "FLabel"
+	},
+	"FMessageBox.Message":
+	{
+		join: "FLabel"
+	},
+	"RenderWavDialog.Caption":
+	{
+		join: "FLabel"
+	},
+	"RenderWavDialog.Label":
+	{
+		join: "FLabel"
+	},
+	"RenderWavDialog.CheckBox":
+	{
+		join: "FLabel"
+	},
+	"RenderWavProgress.Message":
+	{
+		join: "FLabel"
+	},
+	"MainFrame.Details.Key":
+	{
+		join: "FLabel",
+		"TextColor": "TextInfoKey"
+	},
+	"MainFrame.Details.Value":
+	{
+		join: "FLabel",
+		"TextColor": "Content"
+	},
+	"FButton":
+	{
+		"Padding": "8pt, 2pt"
+	},
+	"FTabLayout.Tab":
+	{
+		join: "FButton"
+	},
+	"FDiskBrowser.OK":
+	{
+		join: "FButton"
+	},
+	"FDiskBrowser.Cancel":
+	{
+		join: "FButton"
+	},
+	"FMessageBox.Button":
+	{
+		join: "FButton"
+	},
+	"RenderWavDialog.Button":
+	{
+		join: "FButton"
+	},
+	"RenderWavProgress.Button":
+	{
+		join: "FButton"
+	},
+	"MainFrame.SectionButton":
+	{
+		join: "FButton",
+		"FixedWidth": int "0"
+	},
+	"FTabLayout.TabBackground":
+	{
+		"Brush": ""
+	},
+	"FComboBox":
+	{
+		"Padding": "8pt, 2pt, 20pt, 2pt"
+	},
+	"FDiskBrowser.Drive":
+	{
+		join: "FComboBox"
+	},
+	"RenderWavDialog.SampleRate":
+	{
+		join: "FComboBox"
+	},
+	"RenderWavDialog.BitDepth":
+	{
+		join: "FComboBox"
+	},
+	"FMenuItem":
+	{
+		"Padding": "8pt, 2pt",
+		"Border": "0, 0, 16pt, 0"
+	},
+	"FMenuItem:Hovered":
+	{
+		join: "FMenuItem",
+		"Brush": "Menu.Selection"
+	},
+	"FMenuItemButton":
+	{
+		join: "FMenuItem"
+	},
+	"FMenuItemCheckBox":
+	{
+		join: "FMenuItem"
+	},
+	"Menu.Preferences.List":
+	{
+		"Brush": "Background"
+	},
+	"FPropertyGrid.Category":
+	{
+		"Brush": "",
+		"TextColor": "Content"
+	},
+	"FTextBox":
+	{
+		"TextColor": "Value"
+	},
+	"FDiskBrowser.Path":
+	{
+		"TextColor": "Value"
+	},
+	"MainFrame.PlaylistFilter":
+	{
+		"TextColor": "Value"
+	},
+	"MainFrame.PlaybackInfo":
+	{
+		"TextColor": "Value"
+	},
+	"MainFrame.ModuleName":
+	{
+		"TextColor": "Value"
+	},
+	"MainFrame.TrackerName":
+	{
+		"TextColor": "Value"
+	},
+	"MainFrame.DeviceInfo":
+	{
+		"TextColor": "Value"
+	},
+	"RenderWavDialog.Target":
+	{
+		"TextColor": "Value"
+	},
+	"Playlist.Item":
+	{
+		"TextColor": "Content"
+	},
+	"FFileListWidget":
+	{
+		"TextColor": "Content"
+	},
+	"Playlist.Item.Playing":
+	{
+		"TextColor": "Value"
+	}
+},
+
+"Brushes":
+{
+	"Background":
+	{
+		"Bitmap": "styles/it/textures/background.png",
+		"Type": "tile",
+		"Margin": int "0"
+	},
+	"Window":
+	{
+		"Bitmap": "styles/it/textures/window.png",
+		"Type": "slice",
+		"Margin": int "1"
+	},
+	"Button.Up":
+	{
+		"Bitmap": "styles/it/textures/button_up.png",
+		"Type": "slice",
+		"Margin": int "1",
+		"Color": vec4 "255, 255, 255, 255"
+	},
+	"Button.Down":
+	{
+		"Bitmap": "styles/it/textures/button_down.png",
+		"Type": "slice",
+		"Margin": int "1"
+	},
+	"Button.Disabled":
+	{
+		join: "Button.Up"
+	},
+	"ComboBox.Up":
+	{
+		join: "Button.Up"
+	},
+	"MenuBarItem.Hovered":
+	{
+		join: "Button.Up"
+	},
+	"Tab.Button.Inactive":
+	{
+		join: "Button.Up"
+	},
+	"SectionButton.Inactive":
+	{
+		join: "Button.Up"
+	},
+	"ComboBox.Down":
+	{
+		join: "Button.Down"
+	},
+	"MenuBarItem.Clicked":
+	{
+		join: "Button.Down"
+	},
+	"Tab.Button":
+	{
+		join: "Button.Down"
+	},
+	"ComboBox.Disabled":
+	{
+		join: "Button.Disabled"
+	},
+	"TextBox":
+	{
+		"Bitmap": "styles/it/textures/inset.png",
+		"Type": "slice",
+		"Margin": "3, 1"
+	},
+	"ListView":
+	{
+		"Bitmap": "styles/it/textures/inset.png",
+		"Type": "slice",
+		"Margin": int "1"
+	},
+	"Highlight":
+	{
+		"Bitmap": "styles/it/textures/highlight.png",
+		"Type": "tile",
+		"Margin": int "0",
+		"Color": vec4 "255, 255, 255, 255"
+	},
+	"Selection.Active":
+	{
+		"Bitmap": "styles/it/textures/selection.png",
+		"Type": "slice",
+		"Margin": int "1",
+		"Color": vec4 "255, 255, 255, 255"
+	},
+	"TextBox.Highlight":
+	{
+		join: "Selection.Active",
+		"Type": "frame"
+	},
+	"Selection.Inactive":
+	{
+		join: "Selection.Active",
+		"Color": vec4 "255, 255, 255, 128"
+	},
+	"Menu.Selection":
+	{
+		join: "Background",
+		"Color": vec4 "255, 255, 255, 255",
+		"Bitmap": "styles/it/textures/menu_selection.png"
+	},
+	"Shadow":
+	{
+		"Color": vec4 "255, 255, 255, 0"
+	},
+	"Button.Hint":
+	{
+		"Color": vec4 "255, 255, 255, 0"
+	},
+	"Slider.Progress":
+	{
+		"Color": vec4 "255, 255, 255, 0"
+	},
+	"ScrollBar.Vertical.Thumb.Usable":
+	{
+		"Color": vec4 "255, 255, 255, 0"
+	},
+	"Divider.Horizontal":
+	{
+		"Bitmap": "styles/it/textures/divider_horizontal.png",
+		"Type": "slice",
+		"Margin": int "0"
+	},
+	"Divider.Vertical":
+	{
+		"Bitmap": "styles/it/textures/divider_vertical.png",
+		"Type": "slice",
+		"Margin": int "0"
+	},
+	"Divider.Horizontal.Dragging":
+	{
+		join: "Divider.Horizontal"
+	},
+	"Menu.Separator":
+	{
+		join: "Divider.Horizontal"
+	},
+	"Divider.Vertical.Dragging":
+	{
+		join: "Divider.Vertical"
+	},
+	"DockHandle":
+	{
+		join: "Divider.Vertical"
+	},
+	"ScrollBar.Vertical.Background":
+	{
+		"Bitmap": "styles/it/textures/scrollbar_track.png",
+		"Type": "slice",
+		"Margin": int "1"
+	},
+	"ScrollBar.Vertical.Thumb":
+	{
+		"Bitmap": "styles/it/textures/scrollbar_thumb.png",
+		"Type": "slice",
+		"Margin": "2, 1"
+	},
+	"Slider.Track":
+	{
+		"Bitmap": "styles/it/textures/slider_track.png",
+		"Type": "slice",
+		"Margin": int "1"
+	},
+	"Slider.Handle":
+	{
+		"Bitmap": "styles/it/textures/slider_handle.png",
+		"Type": "image",
+		"Margin": int "0"
+	},
+	"Icon.Play":
+	{
+		"Bitmap": "styles/it/textures/icon_play.png"
+	},
+	"Icon.Stop":
+	{
+		"Bitmap": "styles/it/textures/icon_stop.png"
+	},
+	"Icon.Pause":
+	{
+		"Bitmap": "styles/it/textures/icon_pause.png"
+	},
+	"Icon.Next":
+	{
+		"Bitmap": "styles/it/textures/icon_next.png"
+	},
+	"Icon.Previous":
+	{
+		"Bitmap": "styles/it/textures/icon_prev.png"
+	},
+	"Icon.Star":
+	{
+		"Bitmap": "styles/it/textures/icon_star.png"
+	},
+	"CheckBox.Checked":
+	{
+		"Bitmap": "styles/it/textures/checkbox_checked.png",
+		"Type": "image",
+		"Margin": int "0"
+	},
+	"CheckBox.Checked.Disabled":
+	{
+		join: "CheckBox.Checked",
+		"Color": vec4 "128, 128, 128, 255"
+	},
+	"CheckBox.Unchecked":
+	{
+		"Bitmap": "styles/it/textures/checkbox_unchecked.png",
+		"Type": "image",
+		"Margin": int "0"
+	},
+	"CheckBox.Unchecked.Disabled":
+	{
+		join: "CheckBox.Unchecked",
+		"Color": vec4 "128, 128, 128, 255"
+	},
+	"ComboBox.Arrow":
+	{
+		"Bitmap": "styles/it/textures/combobox_arrow.png"
+	},
+	"ComboBox.Arrow.Disabled":
+	{
+		join: "ComboBox.Arrow",
+		"Color": vec4 "128, 128, 128, 255"
+	},
+	"PropertyWidget":
+	{
+		join: "Background"
+	},
+	"TreeView.Collapse":
+	{
+		"Bitmap": "styles/it/textures/collapse.png"
+	},
+	"TreeView.Expand":
+	{
+		"Bitmap": "styles/it/textures/expand.png"
+	},
+	"PropertyWidget.ReadOnly":
+	{
+		join: "Background"
+	}
+},
+
+join: file "../default/style.uistyle"
