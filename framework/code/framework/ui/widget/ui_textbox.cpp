@@ -76,7 +76,7 @@ void FTextBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 
 	// Paint highlight
 	if (bFocused && !m_TextBoxFlags.IsSet(TEXTBOXFLAG_READONLY))
-		pStyleSheet->PaintBrush(pCanvas, "Highlight", Rect);
+		pStyleSheet->PaintBrush(pCanvas, "TextBox.Highlight", Rect);
 
 	// Paint text
 	if (m_Text.IsNonEmpty() || (bFocused && !m_TextBoxFlags.IsSet(TEXTBOXFLAG_READONLY)))
