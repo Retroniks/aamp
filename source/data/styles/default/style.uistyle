@@ -226,6 +226,10 @@
 		"FixedWidth": int "350",
 		"FixedHeight": int "450"
 	},
+	"Menu.Preferences.List":
+	{
+		join: "FListView"
+	},
 
 	//
 	// About
@@ -467,6 +471,10 @@
 	},
 
 	// TextBox
+	"TextBox.Highlight":
+	{
+		join: "Highlight"
+	},
 	"TextBox":
 	{
 		"Bitmap": "styles/default/textures/textbox.png",

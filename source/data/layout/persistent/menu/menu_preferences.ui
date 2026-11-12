@@ -7,6 +7,7 @@
 
 	{
 		"Class": "FListView",
+		"Style": "Menu.Preferences.List",
 	
 		{
 			"Class": "FPropertyGrid",
