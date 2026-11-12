@@ -343,9 +343,9 @@ void FPropertyWidgetTextBox::Construct()
 {
 	LSuperClass::Construct();
 
-	const FStringHash TypeEvent = "FPropertyWidgetTextBox.TextBox:OnType";
-	const FStringHash FocusEvent = "FPropertyWidgetTextBox.TextBox:OnFocus";
-	const FStringHash FocusLostEvent = "FPropertyWidgetTextBox.TextBox:OnFocusLost";
+	constexpr FStringHash TypeEvent = "FPropertyWidgetTextBox.TextBox:OnType";
+	constexpr FStringHash FocusEvent = "FPropertyWidgetTextBox.TextBox:OnFocus";
+	constexpr FStringHash FocusLostEvent = "FPropertyWidgetTextBox.TextBox:OnFocusLost";
 
 	m_TextBox = New<FTextBox>();
 	m_TextBox->SetStyle("FPropertyWidget.Value");
@@ -642,7 +642,7 @@ void FPropertyWidgetSlider::Construct()
 {
 	LSuperClass::Construct();
 
-	const FStringHash EventName = "FPropertyWidgetSlider.Slider:OnChanged";
+	constexpr FStringHash EventName = "FPropertyWidgetSlider.Slider:OnChanged";
 
 	m_Slider = New<FSlider>();
 	m_Slider->SetStyle("FPropertyWidget.Value");
@@ -719,7 +719,7 @@ void FPropertyWidgetCheckBox::Construct()
 {
 	LSuperClass::Construct();
 
-	const FStringHash EventName = "FPropertyWidgetCheckBox.CheckBox:OnChanged";
+	constexpr FStringHash EventName = "FPropertyWidgetCheckBox.CheckBox:OnChanged";
 
 	m_CheckBox = New<FCheckBox>();
 	m_CheckBox->SetStyle("FPropertyWidget.Value");
@@ -794,7 +794,7 @@ void FPropertyWidgetComboBox::Construct()
 {
 	LSuperClass::Construct();
 
-	const FStringHash EventName = "FPropertyWidgetComboBox.ComboBox:OnChanged";
+	constexpr FStringHash EventName = "FPropertyWidgetComboBox.ComboBox:OnChanged";
 
 	m_ComboBox = New<FComboBox>();
 	m_ComboBox->SetEvent(EventName);
