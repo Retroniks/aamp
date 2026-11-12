@@ -50,7 +50,8 @@ void FListView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FC
 {
 	LSuperClass::Paint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
-	pStyleSheet->PaintBrush(pCanvas, "ListView", Rect);
+	if (!GetStyle(pStyleSheet).m_BrushName.IsValidKey())
+		pStyleSheet->PaintBrush(pCanvas, "ListView", Rect);
 }
 
 // ----------------------------------------------------------------
