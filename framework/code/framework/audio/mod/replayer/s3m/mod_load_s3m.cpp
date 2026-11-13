@@ -7,7 +7,7 @@
 // - Pan positions as GUS (SB Pro plays each channel hard left or right with the sides swapped)
 // - SAx stereo control as SB (GUS driver ignores it)
 // - An Oxx offset at or past the loop end of a looped sample wraps into the loop as GUS (SB does not play the note)
-// - An instrument without a note keeps the playing sample as GUS (SB swaps to the new sample at the playing position)
+// - An instrument without a note keeps the playing sample as GUS (SB swaps to the new sample at the playing position and after ^^ plays it without loop)
 // - A Qxy retrigger restarts the sample as GUS (SB keeps the distance to the sample end so a sample that ran out stays silent)
 // - An instrument without a note after the zero volume optimization stays silent as SB (GUS plays the sample from its loop)
 // - Stereo samples (sample flag bit 1), which ST3 doesn't support, play in stereo as in XM and IT
