@@ -326,6 +326,7 @@ void FModuleChannel_ST3::HandleNewNote()
 		m_bResumeFromStart = false;
 		m_TonePortaPeriod = 0xFFFF;
 
+		SetTrigPosition(1);
 		ClearActiveInstrumentSample();
 		StopVoice();
 
@@ -374,6 +375,11 @@ void FModuleChannel_ST3::HandleNewNote()
 					SetTrigPosition(SampleOffset);
 					RetrigVoice();
 				}
+			}
+			else if (m_bKeyOff && !IsTonePortamento())
+			{
+				// A note after a note cut plays nothing but moves the position back to the sample offset
+				SetTrigPosition(m_SampleOffset);
 			}
 		}
 
