@@ -30,7 +30,7 @@
 // IT constants
 constexpr int IT_MAX_INSTRUMENTS			= 255;			// IT2 has 99 instruments and samples and more is a ModPlug Tracker extension
 constexpr int IT_MAX_SAMPLES				= 255;
-constexpr int IT_MAX_ORDERS				= 256;
+constexpr int IT_MAX_ORDERS					= 256;
 constexpr int IT_MAX_ROWS					= 1024;			// Note indices are 16 bit, 1023 * 64 + 63 = 65535
 constexpr int IT_MAX_MESSAGE_LENGTH			= 8000;
 constexpr int IT_MAX_SAMPLE_LENGTH			= 0x10000000;
@@ -561,9 +561,9 @@ static bool IT_ReadSampleData(FReader& rStream, const IT_Sample& ITSample, const
 	rSampleData.SetMemoryZero();
 
 	// The chunk has room for the 16-bit samples that 12-bit data expands to past the chunk size
+	FArray<uint8> Block;
 	FArray<uint8> Chunk;
 	Chunk.SetNum(IT_SAMPLE_CHUNK_SIZE + 8);
-	FArray<uint8> Block;
 
 	// Interleaved stereo data is twice as long and IT2 keeps one channel of it
 	uint32 nRemaining = uint32(rSampleData.GetNum()) << (bStereo ? 1 : 0);
