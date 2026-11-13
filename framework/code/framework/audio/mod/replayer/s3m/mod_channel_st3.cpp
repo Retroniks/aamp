@@ -339,6 +339,7 @@ void FModuleChannel_ST3::HandleNewNote()
 		m_bResumeFromStart = false;
 		m_TonePortaPeriod = 0xFFFF;
 
+		UpdateVolume(0); // Lets the zero volume optimization stop the voice
 		SetTrigPosition(1);
 		ClearActiveInstrumentSample();
 		StopVoice();
