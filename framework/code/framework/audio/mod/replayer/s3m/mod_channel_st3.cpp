@@ -366,7 +366,7 @@ void FModuleChannel_ST3::HandleNewNote()
 			SetPeriodWithLimit(NotePeriod);
 			SetPeriodAdd(0);
 
-			if (!m_bKeyOff && !m_bZeroVolumeCut && !bResume)
+			if (!m_bKeyOff && !m_bZeroVolumeCut && !IsTonePortamento())
 			{
 				int SampleOffset = m_SampleOffset;
 				bool bTriggerVoice = true;
@@ -641,7 +641,7 @@ void FModuleChannel_ST3::ResetInstrument()
 	{
 		RetrigVoice();
 	}
-	else if (GetPeriod() == 0 && !IsPlaying() && !m_bNoteCut)
+	else if (GetPeriod() == 0 && !IsPlaying() && !m_bNoteCut && !m_bZeroVolumeCut)
 	{
 		m_bNoteCut = true;
 		m_bResumeFromStart = true;
