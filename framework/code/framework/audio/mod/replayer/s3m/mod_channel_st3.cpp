@@ -613,7 +613,14 @@ void FModuleChannel_ST3::ResetInstrument()
 	}
 
 	if (m_bKeyOff && GetPeriod() > 0)
+	{
 		RetrigVoice();
+	}
+	else if (GetPeriod() == 0 && !IsPlaying() && !m_bNoteCut)
+	{
+		m_bNoteCut = true;
+		m_bResumeFromStart = true;
+	}
 
 	m_bKeyOff = false;
 	m_bZeroVolumeCut = false;
