@@ -239,6 +239,7 @@ private:
 	FUniquePtr<FModuleSequencer> m_pSequencer;			// Song flow of the emulated tracker
 	FArray<FModuleChannel*> m_Channels;					// All channels
 	FArray<FModuleVirtualChannel*> m_VirtualChannels;	// Mixed channels, owned by the channels or the sequencer
+	FArray<int> m_ProcessOrder;							// Order to process rows and effects
 	FDuration m_SectionTimeLimit;						// Section time limit, zero for none
 	LPlayedLoopStates m_PlayedLoopStates;				// Finds a pattern loop that repeats forever
 	bool m_bEndOfSong = false;							// True if end of song has been reached

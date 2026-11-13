@@ -21,6 +21,8 @@ public:
 
 	// Creates a Scream Tracker 3 channel
 	virtual FModuleChannel* CreateChannel() override;
+	// Collects channel indices in process order
+	virtual void CollectProcessOrder(int nChannels, FArray<int>& rProcessOrder) override;
 
 	// Moves to the first order from iOrder that plays a pattern
 	virtual bool SetStartOrder(int iOrder) override;

@@ -77,6 +77,17 @@ void FModuleSequencer::CollectVirtualChannels(const FArray<FModuleChannel*>& Cha
 }
 
 // ----------------------------------------------------------------
+// Function:	CollectProcessOrder
+// Description:	N/A
+// ----------------------------------------------------------------
+void FModuleSequencer::CollectProcessOrder(int nChannels, FArray<int>& rProcessOrder)
+{
+	rProcessOrder.SetNum(nChannels);
+	for (int i = 0; i < nChannels; i++)
+		rProcessOrder[i] = i;
+}
+
+// ----------------------------------------------------------------
 // Function:	SetStartOrder
 // Description:	N/A
 // ----------------------------------------------------------------

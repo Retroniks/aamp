@@ -196,6 +196,9 @@ void FModuleReplayer::AllocateChannels()
 	m_pSequencer->CollectVirtualChannels(m_Channels, m_VirtualChannels);
 	F_ASSERT(m_VirtualChannels.GetNum() <= F_MOD_MAX_VIRTUAL_CHANNELS);
 
+	m_pSequencer->CollectProcessOrder(m_Channels.GetNum(), m_ProcessOrder);
+	F_ASSERT(m_ProcessOrder.GetNum() == m_Channels.GetNum());
+
 	for (int i = 0; i < m_VirtualChannels.GetNum(); i++)
 		F_ASSERT(m_VirtualChannels[i]->GetVirtualChannel() == i);
 }
@@ -207,6 +210,7 @@ void FModuleReplayer::AllocateChannels()
 void FModuleReplayer::FreeChannels()
 {
 	m_VirtualChannels.Clear();
+	m_ProcessOrder.Clear();
 
 	for (int i = 0; i < m_Channels.GetNum(); i++)
 		delete m_Channels[i];
@@ -454,12 +458,12 @@ bool FModuleReplayer::ProcessRow()
 	// Process each channel
 	{
 		const FModulePattern& Pattern = m_pSong->GetPattern(m_State.m_iPattern);
-		int NodeIndex = m_State.m_Row * m_Channels.GetNum();
+		const int RowIndex = m_State.m_Row * m_Channels.GetNum();
 
-		for (FModuleChannel* pChannel : m_Channels)
+		for (const int iChannel : m_ProcessOrder)
 		{
-			const FModuleNote& Note = Pattern.GetNote(NodeIndex++);
-			pChannel->ProcessRow(&m_State, Note);
+			const FModuleNote& Note = Pattern.GetNote(RowIndex + iChannel);
+			m_Channels[iChannel]->ProcessRow(&m_State, Note);
 		}
 	}
 
@@ -475,6 +479,6 @@ bool FModuleReplayer::ProcessRow()
 // ----------------------------------------------------------------
 void FModuleReplayer::ProcessEffects()
 {
-	for (FModuleChannel* pChannel : m_Channels)
-		pChannel->ProcessEffects(&m_State);
+	for (const int iChannel : m_ProcessOrder)
+		m_Channels[iChannel]->ProcessEffects(&m_State);
 }

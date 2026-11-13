@@ -1019,6 +1019,12 @@ bool FModuleSongLoader::LoadS3M(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 		FMemory::Copy(rSong.m_aAdlibChannel, aAdlibChannel);
 		rSong.m_AdlibGain = S3M_GetAdlibGain(Header.m_MasterVolume);
 		static_cast<FModuleSong_ST3&>(rSong).m_Flags = Flags;
+
+		for (int i = 0; i < 32; i++)
+		{
+			if (aChannelMap[i] != -1)
+				static_cast<FModuleSong_ST3&>(rSong).m_aChannelSetting[aChannelMap[i]] = aChannelSettings[i];
+		}
 	}
 
 	// Module info

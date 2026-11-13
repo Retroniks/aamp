@@ -22,7 +22,10 @@ public:
 
 	// Returns true if the song has a FModuleChannel_ST3::FLAG_* flag
 	bool HasFlag(int Flag) const { return (m_Flags & Flag) != 0; }
+	// Returns the S3M channel setting of a channel
+	int GetChannelSetting(int i) const { return m_aChannelSetting[i]; }
 
 private:
-	uint16 m_Flags = 0;		// FModuleChannel_ST3::FLAG_*
+	uint16 m_Flags = 0;									// FModuleChannel_ST3::FLAG_*
+	uint8 m_aChannelSetting[F_MOD_MAX_CHANNELS] = {};	// S3M channel setting of each channel (0 - 24)
 };

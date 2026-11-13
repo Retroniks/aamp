@@ -32,6 +32,8 @@ public:
 	virtual FModuleChannel* CreateChannel() pure;
 	// Collects the virtual channels to mix in index order. Each channel is its own virtual channel by default
 	virtual void CollectVirtualChannels(const FArray<FModuleChannel*>& Channels, FArray<FModuleVirtualChannel*>& rVirtualChannels);
+	// Collects channel indices in process order (default is index order)
+	virtual void CollectProcessOrder(int nChannels, FArray<int>& rProcessOrder);
 
 	// Moves to the order the song starts at. Returns false if no pattern can play from it
 	virtual bool SetStartOrder(int iOrder);

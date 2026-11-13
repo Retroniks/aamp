@@ -31,6 +31,24 @@ FModuleChannel* FModuleSequencer_ST3::CreateChannel()
 }
 
 // ----------------------------------------------------------------
+// Function:	CollectProcessOrder
+// Description:	N/A
+// ----------------------------------------------------------------
+void FModuleSequencer_ST3::CollectProcessOrder(int nChannels, FArray<int>& rProcessOrder)
+{
+	rProcessOrder.Clear();
+
+	for (int Setting = 0; Setting < 25; Setting++)
+	{
+		for (int i = 0; i < nChannels; i++)
+		{
+			if (m_pSong->GetChannelSetting(i) == Setting)
+				rProcessOrder.PushBack(i);
+		}
+	}
+}
+
+// ----------------------------------------------------------------
 // Function:	SetStartOrder
 // Description:	N/A
 // ----------------------------------------------------------------
