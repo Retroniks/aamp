@@ -149,6 +149,7 @@ struct OPL2_t
 	Channel_t Channel[NUM_CHANNELS];
 	Operator_t Operator[NUM_OPERATORS];
 	rcFilter_t filter;
+	uint16_t muteMask;
 };
 
 static int16_t OperatorOutput(OPL2_t *opl, Operator_t *Op, uint32_t phase_step, int16_t vibrato, int16_t mod, int16_t fbshift)
@@ -349,10 +350,14 @@ static float OutputOPL2Sample(OPL2_t *opl)
 {
 	int32_t mix = 0;
 
-	// Sum the output of each channel
+	// Sum the output of each channel, a muted channel still runs but is left out
 	Channel_t *Ch = opl->Channel;
 	for (int32_t i = 0; i < NUM_CHANNELS; i++, Ch++)
-		mix += ChannelOutput(opl, Ch);
+	{
+		const int16_t out = ChannelOutput(opl, Ch);
+		if (!(opl->muteMask & (1 << i)))
+			mix += out;
+	}
 	mix = CLAMP(mix, INT16_MIN, INT16_MAX);
 
 	opl->Clock++;
@@ -766,4 +771,9 @@ float OPL2_GetChannelRMS(const OPL2_t *opl, int32_t channel)
 
 	const float modulator = OperatorRMS(opl, Ch->Op[0]);
 	return sqrtf(modulator * modulator + carrier * carrier);
+}
+
+void OPL2_SetChannelMuteMask(OPL2_t *opl, uint16_t mask)
+{
+	opl->muteMask = mask;
 }
