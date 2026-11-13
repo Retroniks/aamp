@@ -25,8 +25,10 @@ class FModuleAdlibVoice
 	{
 		const FModuleAdlibInstrument* m_pInstrument = nullptr;
 		int m_Volume = 0;
-		bool m_bMute = false;
 	};
+
+	static constexpr int NUM_CHANNELS = 9;		// Melody channels
+	static constexpr int NUM_REGISTERS = 256;
 
 public:
 	FModuleAdlibVoice();
@@ -49,6 +51,8 @@ public:
 
 	// Returns true, since the chip always plays
 	bool IsPlaying() const { return true; }
+	// Returns the estimated RMS of a channel (0 - 8) from its operator levels
+	float32 GetRMS(int iChannel) const { return m_aRMS[iChannel]; }
 
 	// Reset
 	void Reset(const FAudioMixInfo&);
@@ -62,12 +66,14 @@ private:
 	void WriteVolume(int iChannel);
 
 private:
-	LChannel m_aChannels[9];
+	LChannel m_aChannels[NUM_CHANNELS];
 	FArray<uint16> m_Writes;				// Register writes for the audio thread as register << 8 | value
 	FArray<uint16> m_MixWrites;				// Register writes the audio thread is applying
 	FMutex m_Mutex;
 	OPL2_t* m_pChip = nullptr;
 	uint32 m_ChipSampleRate = 0;			// Sample rate the chip was started with
-	uint8 m_aRegisters[256] = {};
+	float32 m_aRMS[NUM_CHANNELS] = {};		// RMS of each channel after the last mix
+	uint16 m_MuteMask = 0;					// Bit per muted channel
+	uint8 m_aRegisters[NUM_REGISTERS] = {};
 	bool m_bSeek = false;
 };

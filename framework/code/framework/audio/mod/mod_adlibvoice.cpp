@@ -14,7 +14,7 @@ extern "C"
 }
 
 // First operator register of each channel
-constexpr uint8 OPL_OPERATOR_OFFSET[9] = { 0x00, 0x01, 0x02, 0x08, 0x09, 0x0A, 0x10, 0x11, 0x12 };
+constexpr uint8 OPL_OPERATOR_OFFSET[] = { 0x00, 0x01, 0x02, 0x08, 0x09, 0x0A, 0x10, 0x11, 0x12 };
 // Frames rendered by the chip at a time
 constexpr uint32 OPL_BUFFER_FRAMES = 256;
 
@@ -27,7 +27,7 @@ FModuleAdlibVoice::FModuleAdlibVoice()
 	m_pChip = OPL2_Create();
 	m_aRegisters[0x01] = 0x20;
 
-	for (int i = 0; i < 9; i++)
+	for (int i = 0; i < NUM_CHANNELS; i++)
 	{
 		m_aRegisters[0x40 + OPL_OPERATOR_OFFSET[i]] = 63;
 		m_aRegisters[0x43 + OPL_OPERATOR_OFFSET[i]] = 63;
@@ -54,7 +54,7 @@ void FModuleAdlibVoice::SetInstrument(int iChannel, const FModuleAdlibInstrument
 	LChannel& rChannel = m_aChannels[iChannel];
 	rChannel.m_pInstrument = pInstrument;
 
-	// The modulator and carrier registers followed by the feedback and connection
+	// Modulator and carrier registers followed by the feedback and connection
 	const uint8* pRegisters = pInstrument->m_aRegisters;
 	const int Offset = OPL_OPERATOR_OFFSET[iChannel];
 	for (int Register = 0x20; Register <= 0x80; Register += 0x20)
@@ -90,11 +90,10 @@ void FModuleAdlibVoice::SetMute(int iChannel, bool bMute)
 {
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
-	if (m_aChannels[iChannel].m_bMute != bMute)
-	{
-		m_aChannels[iChannel].m_bMute = bMute;
-		WriteVolume(iChannel);
-	}
+	if (bMute)
+		m_MuteMask |= uint16(1 << iChannel);
+	else
+		m_MuteMask &= uint16(~(1 << iChannel));
 }
 
 // ----------------------------------------------------------------
@@ -114,10 +113,10 @@ void FModuleAdlibVoice::SetFrequency(int iChannel, int Frequency)
 	}
 
 	const int FrequencyNumber = int((Hz << 10) / 3125);
-	const uint8 KeyOn = m_aRegisters[0xB0 + iChannel] & 0x20;
+	const uint8 KeyOnBit = m_aRegisters[0xB0 + iChannel] & 0x20;
 
 	Write(0xA0 + iChannel, uint8(FrequencyNumber));
-	Write(0xB0 + iChannel, uint8(Block << 2 | FrequencyNumber >> 8 | KeyOn));
+	Write(0xB0 + iChannel, uint8(Block << 2 | FrequencyNumber >> 8 | KeyOnBit));
 }
 
 // ----------------------------------------------------------------
@@ -159,11 +158,11 @@ void FModuleAdlibVoice::SetSeek(bool bSeek)
 
 	if (!bSeek)
 	{
-		for (int i = 0; i < 9; i++)
+		for (int i = 0; i < NUM_CHANNELS; i++)
 			m_aRegisters[0xB0 + i] = uint8(m_aRegisters[0xB0 + i] & ~0x20);
 
 		m_Writes.Clear();
-		for (int i = 0; i < 256; i++)
+		for (int i = 0; i < NUM_REGISTERS; i++)
 			m_Writes.PushBack(uint16(i << 8 | m_aRegisters[i]));
 	}
 }
@@ -184,7 +183,7 @@ void FModuleAdlibVoice::Mix(const FAudioMixInfo& MixInfo, float32 OuterVolume)
 {
 	F_ASSERT(MixInfo.m_nChannels == 2);
 
-	// The chip starts over with all registers on a new sample rate
+	// Chip starts over with all registers on a new sample rate
 	const bool bInit = MixInfo.m_SampleRate != m_ChipSampleRate;
 
 	m_Mutex.Lock();
@@ -192,17 +191,19 @@ void FModuleAdlibVoice::Mix(const FAudioMixInfo& MixInfo, float32 OuterVolume)
 	if (bInit)
 	{
 		m_Writes.Clear();
-		for (int i = 0; i < 256; i++)
+		for (int i = 0; i < NUM_REGISTERS; i++)
 			m_Writes.PushBack(uint16(i << 8 | m_aRegisters[i]));
 	}
 
 	FSwap(m_Writes, m_MixWrites);
 
+	const uint16 MuteMask = m_MuteMask;
+
 	m_Mutex.Unlock();
 
 	if (bInit)
 	{
-		OPL2_Init(m_pChip, int32_t(MixInfo.m_SampleRate));
+		OPL2_Init(m_pChip, int32(MixInfo.m_SampleRate));
 		m_ChipSampleRate = MixInfo.m_SampleRate;
 	}
 
@@ -211,7 +212,9 @@ void FModuleAdlibVoice::Mix(const FAudioMixInfo& MixInfo, float32 OuterVolume)
 
 	m_MixWrites.Clear();
 
-	// The chip is mono and plays on both channels
+	OPL2_SetChannelMuteMask(m_pChip, MuteMask);
+
+	// OPL2 is mono and plays on both channels
 	float32 aOutput[OPL_BUFFER_FRAMES];
 	float32* pBuffer = MixInfo.m_pBuffer;
 
@@ -220,7 +223,7 @@ void FModuleAdlibVoice::Mix(const FAudioMixInfo& MixInfo, float32 OuterVolume)
 		const uint32 nFrames = FMin(nFramesLeft, OPL_BUFFER_FRAMES);
 
 		FMemory::Zero(aOutput);
-		OPL2_RenderSamples(m_pChip, aOutput, int32_t(nFrames));
+		OPL2_RenderSamples(m_pChip, aOutput, int32(nFrames));
 
 		for (uint32 i = 0; i < nFrames; i++)
 		{
@@ -232,6 +235,9 @@ void FModuleAdlibVoice::Mix(const FAudioMixInfo& MixInfo, float32 OuterVolume)
 
 		nFramesLeft -= nFrames;
 	}
+
+	for (int i = 0; i < NUM_CHANNELS; i++)
+		m_aRMS[i] = OPL2_GetChannelRMS(m_pChip, i);
 }
 
 // ----------------------------------------------------------------
@@ -259,7 +265,7 @@ void FModuleAdlibVoice::WriteVolume(int iChannel)
 	if (rChannel.m_pInstrument == nullptr)
 		return;
 
-	const int Volume = rChannel.m_bMute ? 0 : rChannel.m_Volume;
+	const int Volume = rChannel.m_Volume;
 	const auto ScaleLevel = [Volume](uint8 Level)
 	{
 		int Output = 63 - (Level & 63);

@@ -99,7 +99,7 @@ void FModuleAudioPlayer::Seek(const FModuleSections& Sections, int iSection, FDu
 		if (m_AdlibVoiceGroup != nullptr)
 			m_AdlibVoiceGroup->GetVoice(0).SetSeek(true);
 
-		// The song can leave its section in AUTO or ALWAYS loop mode, so the playing order tells which section plays
+		// Song can leave its section in AUTO or ALWAYS loop mode, so the playing order tells which section plays
 		FDuration SectionTime;
 		if (Sections.FindPlaying(m_Frame.m_State, SectionTime) != iSection || SectionTime > Time)
 		{
@@ -452,114 +452,114 @@ void FModuleAudioPlayer::RenderFrame(uint64 SampleClock, bool bSeek)
 
 		switch (Event.m_Type)
 		{
-		case FModuleEvent::SAMPLE:
-		{
-			rVirtualChannelInfo.m_iInstrument = Event.m_Parameter0;
-			rVirtualChannelInfo.m_iSample = Event.m_Parameter1;
-			break;
-		}
-		case FModuleEvent::START:
-		{
-			const FModuleSample& Sample = pSong->GetInstrument(rVirtualChannelInfo.m_iInstrument).GetSample(rVirtualChannelInfo.m_iSample);
-
-			// Reset age
-			rVirtualChannelInfo.m_NoteAge = -1;
-
-			// Toggle voice index
-			rVirtualChannelInfo.m_iVoice ^= 1;
-
-			// Get new voice
-			FModuleVoice* pNewVoice = &m_VoiceGroup->GetVoice(rVirtualChannelInfo.m_iVoice);
-
-			// Stop previous voice
-			if (rVirtualChannelInfo.m_pVoice)
+			case FModuleEvent::SAMPLE:
 			{
-				pNewVoice->CopyRMS(*rVirtualChannelInfo.m_pVoice);
-				rVirtualChannelInfo.m_pVoice->Stop();
+				rVirtualChannelInfo.m_iInstrument = Event.m_Parameter0;
+				rVirtualChannelInfo.m_iSample = Event.m_Parameter1;
+				break;
 			}
-
-			// Set parameters and start voice
-			pNewVoice->SetVolume(rVirtualChannelInfo.m_aVoiceVolume[0], rVirtualChannelInfo.m_aVoiceVolume[1]);
-			pNewVoice->SetDownmix(m_bMono);
-			pNewVoice->SetWaveform(&Sample.m_Waveform);
-			pNewVoice->SetSampleRate(rVirtualChannelInfo.m_SampleRate);
-			pNewVoice->SetResonantFilter(rVirtualChannelInfo.m_FilterCutoff, rVirtualChannelInfo.m_FilterResonance);
-			pNewVoice->Start(Event.m_Parameter0);
-
-			rVirtualChannelInfo.m_pVoice = pNewVoice;
-			break;
-		}
-		case FModuleEvent::STOP:
-		{
-			if (rVirtualChannelInfo.m_pVoice)
-				rVirtualChannelInfo.m_pVoice->Stop();
-			break;
-		}
-		case FModuleEvent::RESUME:
-		{
-			if (rVirtualChannelInfo.m_pVoice)
-				rVirtualChannelInfo.m_pVoice->Resume();
-			break;
-		}
-		case FModuleEvent::RELEASE_SUSTAIN_LOOP:
-		{
-			if (rVirtualChannelInfo.m_pVoice)
-				rVirtualChannelInfo.m_pVoice->ReleaseSustainLoop();
-			break;
-		}
-		case FModuleEvent::RATE:
-		{
-			rVirtualChannelInfo.m_SampleRate = Event.m_Parameter0;
-			if (rVirtualChannelInfo.m_pVoice)
-				rVirtualChannelInfo.m_pVoice->SetSampleRate(rVirtualChannelInfo.m_SampleRate);
-			break;
-		}
-		case FModuleEvent::VOLUME:
-		{
-			rVirtualChannelInfo.m_aVolume[0] = Event.m_Parameter0; // 0 - 8192
-			rVirtualChannelInfo.m_aVolume[1] = Event.m_Parameter1; // 0 - 8192
-
-			if (m_bMono)
+			case FModuleEvent::START:
 			{
-				rVirtualChannelInfo.m_aVoiceVolume[0] =
-				rVirtualChannelInfo.m_aVoiceVolume[1] = (rVirtualChannelInfo.m_aVolume[0] + rVirtualChannelInfo.m_aVolume[1]) * (0.5f / 8192.0f);
-			}
-			else
-			{
-				rVirtualChannelInfo.m_aVoiceVolume[0] = rVirtualChannelInfo.m_aVolume[0] * (1.0f / 8192.0f);
-				rVirtualChannelInfo.m_aVoiceVolume[1] = rVirtualChannelInfo.m_aVolume[1] * (1.0f / 8192.0f);
-			}
+				const FModuleSample& Sample = pSong->GetInstrument(rVirtualChannelInfo.m_iInstrument).GetSample(rVirtualChannelInfo.m_iSample);
 
-			if (rVirtualChannelInfo.m_pVoice != nullptr)
-			{
-				rVirtualChannelInfo.m_pVoice->SetVolume(rVirtualChannelInfo.m_aVoiceVolume[0], rVirtualChannelInfo.m_aVoiceVolume[1]);
-				rVirtualChannelInfo.m_pVoice->SetDownmix(m_bMono);
-			}
-			break;
-		}
-		case FModuleEvent::RESONANT_FILTER:
-		{
-			rVirtualChannelInfo.m_FilterCutoff = Event.m_Parameter0;
-			rVirtualChannelInfo.m_FilterResonance = Event.m_Parameter1;
+				// Reset age
+				rVirtualChannelInfo.m_NoteAge = -1;
 
-			if (rVirtualChannelInfo.m_pVoice)
-				rVirtualChannelInfo.m_pVoice->SetResonantFilter(rVirtualChannelInfo.m_FilterCutoff, rVirtualChannelInfo.m_FilterResonance);
-			break;
-		}
-		case FModuleEvent::DIRECTION:
-		{
-			if (rVirtualChannelInfo.m_pVoice)
-				rVirtualChannelInfo.m_pVoice->SetBackwards(Event.m_Parameter0 != 0);
-			break;
-		}
-		case FModuleEvent::POSITION:
-		{
-			if (rVirtualChannelInfo.m_pVoice)
-				rVirtualChannelInfo.m_pVoice->SetPosition(uint(Event.m_Parameter0));
-			break;
-		}
-		default:
-			F_BREAKPOINT;
+				// Toggle voice index
+				rVirtualChannelInfo.m_iVoice ^= 1;
+
+				// Get new voice
+				FModuleVoice* pNewVoice = &m_VoiceGroup->GetVoice(rVirtualChannelInfo.m_iVoice);
+
+				// Stop previous voice
+				if (rVirtualChannelInfo.m_pVoice)
+				{
+					pNewVoice->CopyRMS(*rVirtualChannelInfo.m_pVoice);
+					rVirtualChannelInfo.m_pVoice->Stop();
+				}
+
+				// Set parameters and start voice
+				pNewVoice->SetVolume(rVirtualChannelInfo.m_aVoiceVolume[0], rVirtualChannelInfo.m_aVoiceVolume[1]);
+				pNewVoice->SetDownmix(m_bMono);
+				pNewVoice->SetWaveform(&Sample.m_Waveform);
+				pNewVoice->SetSampleRate(rVirtualChannelInfo.m_SampleRate);
+				pNewVoice->SetResonantFilter(rVirtualChannelInfo.m_FilterCutoff, rVirtualChannelInfo.m_FilterResonance);
+				pNewVoice->Start(Event.m_Parameter0);
+
+				rVirtualChannelInfo.m_pVoice = pNewVoice;
+				break;
+			}
+			case FModuleEvent::STOP:
+			{
+				if (rVirtualChannelInfo.m_pVoice)
+					rVirtualChannelInfo.m_pVoice->Stop();
+				break;
+			}
+			case FModuleEvent::RESUME:
+			{
+				if (rVirtualChannelInfo.m_pVoice)
+					rVirtualChannelInfo.m_pVoice->Resume();
+				break;
+			}
+			case FModuleEvent::RELEASE_SUSTAIN_LOOP:
+			{
+				if (rVirtualChannelInfo.m_pVoice)
+					rVirtualChannelInfo.m_pVoice->ReleaseSustainLoop();
+				break;
+			}
+			case FModuleEvent::RATE:
+			{
+				rVirtualChannelInfo.m_SampleRate = Event.m_Parameter0;
+				if (rVirtualChannelInfo.m_pVoice)
+					rVirtualChannelInfo.m_pVoice->SetSampleRate(rVirtualChannelInfo.m_SampleRate);
+				break;
+			}
+			case FModuleEvent::VOLUME:
+			{
+				rVirtualChannelInfo.m_aVolume[0] = Event.m_Parameter0; // 0 - 8192
+				rVirtualChannelInfo.m_aVolume[1] = Event.m_Parameter1; // 0 - 8192
+
+				if (m_bMono)
+				{
+					rVirtualChannelInfo.m_aVoiceVolume[0] =
+					rVirtualChannelInfo.m_aVoiceVolume[1] = (rVirtualChannelInfo.m_aVolume[0] + rVirtualChannelInfo.m_aVolume[1]) * (0.5f / 8192.0f);
+				}
+				else
+				{
+					rVirtualChannelInfo.m_aVoiceVolume[0] = rVirtualChannelInfo.m_aVolume[0] * (1.0f / 8192.0f);
+					rVirtualChannelInfo.m_aVoiceVolume[1] = rVirtualChannelInfo.m_aVolume[1] * (1.0f / 8192.0f);
+				}
+
+				if (rVirtualChannelInfo.m_pVoice != nullptr)
+				{
+					rVirtualChannelInfo.m_pVoice->SetVolume(rVirtualChannelInfo.m_aVoiceVolume[0], rVirtualChannelInfo.m_aVoiceVolume[1]);
+					rVirtualChannelInfo.m_pVoice->SetDownmix(m_bMono);
+				}
+				break;
+			}
+			case FModuleEvent::RESONANT_FILTER:
+			{
+				rVirtualChannelInfo.m_FilterCutoff = Event.m_Parameter0;
+				rVirtualChannelInfo.m_FilterResonance = Event.m_Parameter1;
+
+				if (rVirtualChannelInfo.m_pVoice)
+					rVirtualChannelInfo.m_pVoice->SetResonantFilter(rVirtualChannelInfo.m_FilterCutoff, rVirtualChannelInfo.m_FilterResonance);
+				break;
+			}
+			case FModuleEvent::DIRECTION:
+			{
+				if (rVirtualChannelInfo.m_pVoice)
+					rVirtualChannelInfo.m_pVoice->SetBackwards(Event.m_Parameter0 != 0);
+				break;
+			}
+			case FModuleEvent::POSITION:
+			{
+				if (rVirtualChannelInfo.m_pVoice)
+					rVirtualChannelInfo.m_pVoice->SetPosition(uint(Event.m_Parameter0));
+				break;
+			}
+			default:
+				F_BREAKPOINT;
 		}
 	}
 
@@ -606,30 +606,30 @@ void FModuleAudioPlayer::RenderAdlibEvent(int iAdlibChannel, const FModuleEvent&
 
 	switch (Event.m_Type)
 	{
-	case FModuleEvent::SAMPLE:
-	{
-		const FModuleAdlibInstrument* pAdlib = m_Replayer.GetSong()->GetAdlibInstrument(Event.m_Parameter0);
-		F_ASSERT(pAdlib != nullptr);
-		rVoice.SetInstrument(iAdlibChannel, pAdlib);
-		break;
-	}
-	case FModuleEvent::START:
-		rVoice.KeyOn(iAdlibChannel, true);
-		break;
-	case FModuleEvent::STOP:
-		rVoice.KeyOff(iAdlibChannel);
-		break;
-	case FModuleEvent::RESUME:
-		rVoice.KeyOn(iAdlibChannel, false);
-		break;
-	case FModuleEvent::RATE:
-		rVoice.SetFrequency(iAdlibChannel, Event.m_Parameter0);
-		break;
-	case FModuleEvent::VOLUME:
-		rVoice.SetVolume(iAdlibChannel, Event.m_Parameter0 >> 7);
-		break;
-	default:
-		break;
+		case FModuleEvent::SAMPLE:
+		{
+			const FModuleAdlibInstrument* pAdlib = m_Replayer.GetSong()->GetAdlibInstrument(Event.m_Parameter0);
+			F_ASSERT(pAdlib != nullptr);
+			rVoice.SetInstrument(iAdlibChannel, pAdlib);
+			break;
+		}
+		case FModuleEvent::START:
+			rVoice.KeyOn(iAdlibChannel, true);
+			break;
+		case FModuleEvent::STOP:
+			rVoice.KeyOff(iAdlibChannel);
+			break;
+		case FModuleEvent::RESUME:
+			rVoice.KeyOn(iAdlibChannel, false);
+			break;
+		case FModuleEvent::RATE:
+			rVoice.SetFrequency(iAdlibChannel, Event.m_Parameter0);
+			break;
+		case FModuleEvent::VOLUME:
+			rVoice.SetVolume(iAdlibChannel, Event.m_Parameter0 >> 7);
+			break;
+		default:
+			break;
 	}
 }
 
@@ -680,7 +680,7 @@ void FModuleAudioPlayer::ProduceVisualizationData(uint64 SampleClock)
 		abHasVoice[iChannel] = true;
 		rVisChannel.m_bPlaying = rVisChannel.m_bPlaying || VirtualChannelInfo.m_pVoice->IsPlaying();
 
-		// The voices of a channel are uncorrelated, so their levels add as powers
+		// Voices of a channel are uncorrelated, so their levels add as powers
 		if (!bMute)
 		{
 			const float32 RMS = VirtualChannelInfo.m_pVoice->GetRMS();
@@ -695,6 +695,28 @@ void FModuleAudioPlayer::ProduceVisualizationData(uint64 SampleClock)
 	{
 		Vis.m_aChannels[i].m_aOutput[0] = FMath::Sqrt(Vis.m_aChannels[i].m_aOutput[0]);
 		Vis.m_aChannels[i].m_aOutput[1] = FMath::Sqrt(Vis.m_aChannels[i].m_aOutput[1]);
+	}
+
+	// An AdLib channel plays while its operators do. Its RMS includes the volume and the gain balances it against the sample channels
+	if (m_AdlibVoiceGroup != nullptr)
+	{
+		const FModuleSong* pSong = m_Replayer.GetSong();
+		const FModuleAdlibVoice& AdlibVoice = m_AdlibVoiceGroup->GetVoice(0);
+		const float32 AdlibGain = pSong->GetAdlibGain();
+
+		for (int i = 0; i < m_ChannelInfos.GetNum(); i++)
+		{
+			const int iAdlibChannel = pSong->GetAdlibChannel(i);
+			if (iAdlibChannel == -1)
+				continue;
+
+			const float32 RMS = AdlibVoice.GetRMS(iAdlibChannel);
+			auto& rVisChannel = Vis.m_aChannels[i];
+			rVisChannel.m_bPlaying = RMS > 0.0f;
+
+			if (!m_ChannelInfos[i].m_bMute)
+				rVisChannel.m_aOutput[0] = rVisChannel.m_aOutput[1] = RMS * AdlibGain;
+		}
 	}
 
 	m_MutexVisFrames.Lock();
