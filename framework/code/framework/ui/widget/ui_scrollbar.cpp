@@ -582,8 +582,11 @@ FCanvasRect FScrollBarVertical::GetThumbRect(const FCanvasRect& Rect) const
 
 	if (m_ContentHeight > m_WindowHeight)
 	{
+		const FStyleSheet* pStyleSheet = GetUserInterface()->GetStyleSheet();
+		const FStyleBrush& Brush = pStyleSheet->FindBrush("ScrollBar.Vertical.Thumb");
+		const int MinThumbHeight = FMax(Brush.GetHeight(), 24 * Brush.m_DisplayScale);
 		const int64 TrackHeight = Rect.GetHeight();
-		ThumbHeight = FMin(int(TrackHeight), FMax(int(TrackHeight * m_WindowHeight / m_ContentHeight), 24));
+		ThumbHeight = FMin(int(TrackHeight), FMax(int(TrackHeight * m_WindowHeight / m_ContentHeight), MinThumbHeight));
 
 		const int64 ThumbTravel = Rect.GetHeight() - ThumbHeight;
 		ThumbPosition = int(ThumbTravel * m_WindowPosition / (m_ContentHeight - m_WindowHeight));
