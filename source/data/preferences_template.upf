@@ -1,8 +1,3 @@
-// Stylesheet files in the same order as the Style combo box values
-"StyleSheetFiles": [
-	"styles/default/style.uistyle"
-],
-
 {
 	"Key": "Version",
 	"Value": int "1",
@@ -18,10 +13,7 @@
 
 	"Widget":
 	{
-		"Type": "ComboBox",
-		"Values": [
-			"Default"
-		]
+		"Type": "ComboBox"
 	}
 },
 {

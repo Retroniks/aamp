@@ -48,6 +48,7 @@
 
 const FPath AAMP_PREFERENCES_FILE = FPath::ConstructFilename("save:/preferences.upf");
 const FPath AAMP_UI_SETTINGS_FILE = FPath::ConstructFilename("save:/layout.upf");
+constexpr char AAMP_DEFAULT_STYLE_FILENAME[] = "styles/default/style.uistyle";
 
 constexpr int32 AAMP_MAX_WINDOW_SIZE = 16384;
 constexpr uint32 AAMP_SMOKE_TEST_MIN_FRAMES = 2;
@@ -384,9 +385,9 @@ bool AModulePlayerGuiApp::GetInterpolation(const FModuleSong& Song) const
 // ----------------------------------------------------------------
 void AModulePlayerGuiApp::SetPreferences(const FPropertyMapStringKey& Preferences)
 {
-	const bool bThemeChanged = Preferences.ReturnPropertyValue<int>("THEME") != m_Preferences.ReturnPropertyValue<int>("THEME");
+	const bool bStyleChanged = Preferences.ReturnPropertyValue<int>("Style") != m_Preferences.ReturnPropertyValue<int>("Style");
 	m_Preferences = Preferences;
-	if (bThemeChanged)
+	if (bStyleChanged)
 		m_Preferences.SetPropertyValue("Hue", 0);
 
 	ApplyPreferences();
@@ -404,7 +405,10 @@ void AModulePlayerGuiApp::SavePreferences()
 		if (!FVirtualFileSystem::FileExists(AAMP_PREFERENCES_FILE))
 			m_MainFrame->InvokeEvent("MainFrame:OnPreferencesCreated");
 
-		FPropertyUtil::WriteText(AAMP_PREFERENCES_FILE, m_Preferences);
+		FPropertyMapStringKey Preferences = m_Preferences;
+		const int iStyle = Preferences.ReturnPropertyValue<int>("Style", 0);
+		Preferences.SetPropertyValue("Style", m_Styles[iStyle >= 0 && iStyle < m_Styles.GetNum() ? iStyle : 0].m_Filename);
+		FPropertyUtil::WriteText(A_PREFERENCES_FILE, Preferences);
 	}
 }
 
@@ -912,11 +916,95 @@ bool AModulePlayerGuiApp::ReadPreferencesFile()
 	if (!LoadPropertyMap("preferences_template.upf", m_PreferencesTemplate))
 		return false;
 
+	if (!DiscoverStyles())
+		return false;
+
 	// Read preferences
 	if (!FVirtualFileSystem::FileExists(AAMP_PREFERENCES_FILE))
 		return true;
 
-	return FPropertyUtil::ParseText(AAMP_PREFERENCES_FILE, m_Preferences);
+	if (!FPropertyUtil::ParseText(A_PREFERENCES_FILE, m_Preferences))
+		return false;
+
+	const FString StyleFile = m_Preferences.ReturnPropertyValue<FString>("Style", AAMP_DEFAULT_STYLE_FILENAME);
+	const FValidatedIndex StyleIndex = m_Styles.Find([&StyleFile](const LStyle& Style) { return Style.m_Filename == StyleFile; });
+	if (!StyleIndex.IsValid())
+		FLog::Warning("Style '%s' is unavailable, reverting to default", StyleFile.GetPtr());
+
+	m_Preferences.SetPropertyValue("Style", StyleIndex.GetValueOr(0));
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	DiscoverStyles
+// Description:	N/A
+// ----------------------------------------------------------------
+bool AModulePlayerGuiApp::DiscoverStyles()
+{
+	m_Styles.Clear();
+
+	for (const FPath& Filename : FVirtualFileSystem::CollectGlob("styles/*/style.uistyle"))
+	{
+		FPropertyMapStringKey Properties;
+		if (!LoadPropertyMap(Filename, Properties))
+		{
+			FLog::Warning("Failed to discover style '%s'", Filename.GetPtr());
+			continue;
+		}
+
+		LStyle Style;
+		if (!Properties.GetPropertyValue("Name", Style.m_Name) || Style.m_Name.IsEmpty())
+		{
+			FLog::Warning("Style '%s' has no name", Filename.GetPtr());
+			continue;
+		}
+
+		Style.m_Filename = Filename.GetPosixString();
+		m_Styles.PushBack(FMove(Style));
+	}
+
+	m_Styles.Sort([](const LStyle& A, const LStyle& B, void*)
+	{
+		const bool bDefaultA = A.m_Filename == AAMP_DEFAULT_STYLE_FILENAME;
+		const bool bDefaultB = B.m_Filename == AAMP_DEFAULT_STYLE_FILENAME;
+
+		if (bDefaultA != bDefaultB)
+			return bDefaultA;
+		const int NameOrder = A.m_Name.CompareCaseInsensitive(B.m_Name);
+		return NameOrder != 0 ? NameOrder < 0 : A.m_Filename < B.m_Filename;
+	});
+
+	if (m_Styles.IsEmpty() || m_Styles[0].m_Filename != AAMP_DEFAULT_STYLE_FILENAME)
+	{
+		FLog::Error("Default style is unavailable");
+		return false;
+	}
+
+	for (auto It = m_PreferencesTemplate.GetIterator(); It.IsValid(); ++It)
+	{
+		if (!It->IsMap())
+			continue;
+
+		FPropertyMapStringKey& Template = It->GetMap();
+		if (Template.ReturnPropertyValue<FString>("Key", "") == "Style")
+		{
+			using LValue = FPropertyMapStringKey::LValueType;
+			LValue* pValues = new LValue[m_Styles.GetNum()];
+			for (int iStyle = 0; iStyle < m_Styles.GetNum(); iStyle++)
+			{
+				FProperty* pName = new FProperty;
+				pName->SetValue(m_Styles[iStyle].m_Name);
+				pValues[iStyle] = LValue(pName);
+			}
+			Template.GetMap("Widget").SetArray("Values", pValues, m_Styles.GetNum());
+
+			return true;
+		}
+	}
+
+	FLog::Error("Style preference is missing from the template");
+	return false;
 }
 
 // ----------------------------------------------------------------
@@ -1236,16 +1324,9 @@ void AModulePlayerGuiApp::StopAndSavePipelineRecord()
 // ----------------------------------------------------------------
 FStyleSheet* AModulePlayerGuiApp::LoadStyleSheet(float32 DisplayScale)
 {
-	FArray<FString> StyleSheetFiles;
-	if (!m_PreferencesTemplate.GetArrayValues("StyleSheetFiles", StyleSheetFiles) || StyleSheetFiles.IsEmpty())
-	{
-		FLog::Error("No style sheet files specified in preferences template");
-		return nullptr;
-	}
-
 	// The first load runs before the preferences are merged with the defaults, so the style can be missing
 	int iStyle = m_Preferences.ReturnPropertyValue<int>("Style", 0);
-	if (iStyle < 0 || iStyle >= StyleSheetFiles.GetNum())
+	if (iStyle < 0 || iStyle >= m_Styles.GetNum())
 	{
 		iStyle = 0;
 		m_Preferences.SetPropertyValue("Style", iStyle);
@@ -1257,7 +1338,7 @@ FStyleSheet* AModulePlayerGuiApp::LoadStyleSheet(float32 DisplayScale)
 
 	// Loaded aside so a failed reload keeps the sheet the interface is already running on
 	FUniquePtr<FStyleSheet> StyleSheet(new FStyleSheet);
-	if (!StyleSheet->Load(m_MainWindow->GetGpuContext(), StyleSheetFiles[iStyle], BitmapLoader, TypeFaceLoader, DisplayScale))
+	if (!StyleSheet->Load(m_MainWindow->GetGpuContext(), m_Styles[iStyle].m_Filename, BitmapLoader, TypeFaceLoader, DisplayScale))
 	{
 		FLog::Error("Failed to load style sheet");
 		return nullptr;

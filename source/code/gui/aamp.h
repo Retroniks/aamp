@@ -35,6 +35,12 @@ class AModulePlayerGuiApp : public FApplication, public FWindowCallbacks
 {
 	F_CLASS_DECLARE(AModulePlayerGuiApp, FApplication);
 
+	struct LStyle
+	{
+		FString m_Name;
+		FString m_Filename;
+	};
+
 public:
 	AModulePlayerGuiApp() = default;
 	~AModulePlayerGuiApp() = default;
@@ -127,6 +133,8 @@ private:
 
 	// Read the preferences template and the preferences file
 	bool ReadPreferencesFile();
+	// Discover styles and populate the preferences dropdown
+	bool DiscoverStyles();
 	// Build the default preferences and merge them with the ones read
 	void LoadPreferences();
 	// Check the version and the ranges of the important preferences
@@ -191,6 +199,7 @@ private:
 	FPropertyMapStringKey m_Preferences;
 	FPropertyMapStringKey m_DefaultPreferences;
 	FPropertyMapStringKey m_PreferencesTemplate;
+	FArray<LStyle> m_Styles;
 
 	float32 m_Volume = 1.0f; // Linear
 

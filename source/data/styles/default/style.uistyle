@@ -1,4 +1,5 @@
 // Other stylesheets define overrides first and inherit this baseline with a final file join
+"Name": "Default",
 "Flags": "+animate",
 
 // Color palette
