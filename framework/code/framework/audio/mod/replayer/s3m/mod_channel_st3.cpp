@@ -713,14 +713,8 @@ void FModuleChannel_ST3::UpdateArpeggio(int Tick)
 	if (GetActiveSample() == nullptr && !IsAdlibChannel())
 		return;
 
-	// An arpeggio after a note cut stops the voice
-	if (m_ArpeggioNote == F_MOD_NOTE_KEY_OFF)
-	{
-		StopVoice();
-		return;
-	}
-
-	int Note = m_ArpeggioNote;
+	// ST3 reads a key off as note 14 octave 15, which is outside the octave table and wraps to D-0
+	int Note = m_ArpeggioNote == F_MOD_NOTE_KEY_OFF ? 2 : m_ArpeggioNote;
 
 	switch (Tick % 3)
 	{
