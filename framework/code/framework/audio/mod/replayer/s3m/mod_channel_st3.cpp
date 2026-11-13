@@ -37,6 +37,19 @@ FModuleChannel_ST3::FModuleChannel_ST3(FModuleSequencer_ST3* pSequencer)
 // ----------------------------------------------------------------
 void FModuleChannel_ST3::ProcessRow(FModuleState* pState, const FModuleNote& Note)
 {
+	if (!Note.IsEmpty())
+	{
+		const FArrayView<const FModuleNote> Notes = GetSong()->GetPattern(pState->GetPattern()).GetNotes(Note.m_Index);
+		for (int i = 0; i < Notes.GetNum() - 1; i++)
+		{
+			m_Note = Notes[i];
+			if (m_Note.m_NoteNumber != -1)
+				m_ArpeggioNote = uint8(m_Note.m_NoteNumber);
+
+			ProcessNote();
+		}
+	}
+
 	m_Note = Note;
 	m_WaveformRandom = (((m_WaveformRandom * 0xCDEF) >> 16) + 0x1727) & 0x0000FFFF;
 

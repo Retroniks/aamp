@@ -23,6 +23,7 @@
 #include <framework/audio/mod/replayer/mod_util.h>
 #include <framework/audio/mod/replayer/it/mod_channel_it.h>
 #include <framework/audio/mod/replayer/it/mod_song_it.h>
+#include "mod_channel_st3.h"
 #include "mod_song_st3.h"
 
 // S3M constants
@@ -363,20 +364,38 @@ static bool S3M_LoadInstrument(FReader& rStream, FModuleInstrument& rInstrument,
 }
 
 // ----------------------------------------------------------------
+// Function:	S3M_IsNoteDelay
+// Description:	N/A
+// ----------------------------------------------------------------
+static bool S3M_IsNoteDelay(const FModuleNote& Note)
+{
+	return Note.m_Effect == FModuleChannel_ST3::EFFECT_S_COMMANDS && Note.GetEffectParamX() == FModuleChannel_ST3::EFFECT_S_NOTE_DELAY;
+}
+
+// ----------------------------------------------------------------
 // Function:	S3M_AddRow
 // Description:	N/A
 // ----------------------------------------------------------------
-static void S3M_AddRow(FArray<FModuleNote>& rNotes, FModuleNote aRow[F_MOD_MAX_CHANNELS], const int Row, const int nChannels)
+static void S3M_AddRow(FArray<FModuleNote>& rNotes, FModuleNote aRow[F_MOD_MAX_CHANNELS], FArray<FModuleNote> aPrevious[F_MOD_MAX_CHANNELS], const int Row, const int nChannels)
 {
 	for (int i = 0; i < nChannels; i++)
 	{
+		if (aRow[i].IsEmpty() && !aPrevious[i].IsEmpty())
+			aRow[i] = aPrevious[i].PopBack();
+
 		if (!aRow[i].IsEmpty())
 		{
-			aRow[i].m_Index = uint16(Row * nChannels + i);
-			rNotes.PushBack(aRow[i]);
+			aPrevious[i].PushBack(aRow[i]);
+
+			for (FModuleNote& rNote : aPrevious[i])
+			{
+				rNote.m_Index = uint16(Row * nChannels + i);
+				rNotes.PushBack(rNote);
+			}
 		}
 
 		aRow[i] = FModuleNote();
+		aPrevious[i].Clear();
 	}
 }
 
@@ -396,6 +415,7 @@ static bool S3M_LoadPattern(FReader& rStream, FModulePattern& rPattern, int aCha
 	FMemoryReader PatternReader(PatternWriter);
 	FArray<FModuleNote> Notes;
 	FModuleNote aRow[F_MOD_MAX_CHANNELS];
+	FArray<FModuleNote> aPrevious[F_MOD_MAX_CHANNELS];
 
 	for (int Row = 0; Row < 64;)
 	{
@@ -410,6 +430,9 @@ static bool S3M_LoadPattern(FReader& rStream, FModulePattern& rPattern, int aCha
 			if (iChannel != -1)
 			{
 				FModuleNote& rNote = aRow[iChannel];
+
+				if ((rNote.m_NoteNumber != -1 || rNote.m_iInstrument != -1 || rNote.m_VolumeColumn) && !S3M_IsNoteDelay(rNote) && !bImpulseTracker)
+					aPrevious[iChannel].PushBack(rNote);
 
 				// Has note
 				if (PackedData & S3M_PACKED_PATTERN_NOTE)
@@ -473,7 +496,7 @@ static bool S3M_LoadPattern(FReader& rStream, FModulePattern& rPattern, int aCha
 		}
 		else
 		{
-			S3M_AddRow(Notes, aRow, Row, nChannels);
+			S3M_AddRow(Notes, aRow, aPrevious, Row, nChannels);
 			Row++;
 		}
 	}
@@ -485,12 +508,15 @@ static bool S3M_LoadPattern(FReader& rStream, FModulePattern& rPattern, int aCha
 
 // ----------------------------------------------------------------
 // Function:	S3M_BuildChannelMap
-// Description:	Maps S3M channel index to internal channel index and returns the number of channels
+// Description:	Maps S3M channel index to internal channel index
+//				AdLib drum channels (25 - 31) are dropped
 // ----------------------------------------------------------------
 static int S3M_BuildChannelMap(const uint8 aChannelSettings[32], const bool bConvertToIT, int aChannelMap[32], sint8 aAdlibChannel[F_MOD_MAX_CHANNELS])
 {
 	// AdLib drum channels (25 - 31) are dropped as no known module has a drum instrument
 	int nChannels = 0;
+	int aSettingChannel[25];
+	FMemory::Fill(aSettingChannel, sizeof(aSettingChannel), 0xFF);
 
 	for (int i = 0; i < 32; i++)
 	{
@@ -502,15 +528,18 @@ static int S3M_BuildChannelMap(const uint8 aChannelSettings[32], const bool bCon
 			// IT2 plays every channel as a sample channel and mutes the disabled ones
 			aChannelMap[i] = nChannels++;
 		}
-		else if (Setting < 16)
-		{
-			aChannelMap[i] = nChannels++;
-		}
 		else if (Setting < 25)
 		{
-			// AdLib melody channels 1 - 9
-			aAdlibChannel[nChannels] = sint8(Setting - 16);
-			aChannelMap[i] = nChannels++;
+			if (aSettingChannel[Setting] == -1)
+			{
+				// Channel 16 is AdLib melody channels, drum channels (25 - 31) are ignored
+				if (Setting >= 16)
+					aAdlibChannel[nChannels] = sint8(Setting - 16);
+
+				aSettingChannel[Setting] = nChannels++;
+			}
+
+			aChannelMap[i] = aSettingChannel[Setting];
 		}
 	}
 
@@ -523,21 +552,29 @@ static int S3M_BuildChannelMap(const uint8 aChannelSettings[32], const bool bCon
 // ----------------------------------------------------------------
 static void S3M_SetInitialPanning(const uint8 aChannelSettings[32], const uint8 aPanSettings[32], const int aChannelMap[32], uint8 aInitialPanning[F_MOD_MAX_CHANNELS])
 {
+	// Default stereo panning by channel type
 	for (int i = 0; i < 32; i++)
 	{
 		const int iChannel = aChannelMap[i];
 		if (iChannel != -1)
 		{
-			if (aPanSettings[i] & F_BIT(5))
+			const int DefaultPanning = aChannelSettings[i] < 8 ? 0x3 : 0xC;
+			aInitialPanning[iChannel] = uint8(DefaultPanning * 256 / 16 + 8);
+		}
+	}
+
+	// Columns with the same setting share a channel, so the last column pan wins
+	for (int i = 0; i < 32; i++)
+	{
+		if (aPanSettings[i] & F_BIT(5))
+		{
+			for (int j = 0; j < 32; j++)
 			{
-				// Use provided panning
-				aInitialPanning[iChannel] = uint8((aPanSettings[i] & 0xF) * 256 / 16 + 8);
-			}
-			else
-			{
-				// Set default stereo panning
-				const int DefaultPanning = aChannelSettings[i] < 8 ? 0x3 : 0xC;
-				aInitialPanning[iChannel] = uint8(DefaultPanning * 256 / 16 + 8);
+				if (aChannelMap[j] != -1 && aChannelSettings[j] == (aChannelSettings[i] & 0x7F))
+				{
+					aInitialPanning[aChannelMap[j]] = uint8((aPanSettings[i] & 0xF) * 256 / 16 + 8);
+					break;
+				}
 			}
 		}
 	}

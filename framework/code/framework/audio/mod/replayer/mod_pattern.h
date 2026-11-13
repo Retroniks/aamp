@@ -7,6 +7,7 @@
 #pragma once
 
 #include <framework/base/container/array.h>
+#include <framework/base/container/arrayview.h>
 
 // ----------------------------------------------------------------
 // Struct:		FModuleNote
@@ -44,7 +45,7 @@ struct FModuleNote
 
 // ----------------------------------------------------------------
 // Class:		FModulePattern
-// Description:	Only stores non-empty notes
+// Description:	Only stores non-empty notes, a cell can have several
 // ----------------------------------------------------------------
 class FModulePattern
 {
@@ -55,8 +56,10 @@ public:
 	void ConstructEmpty(int nRows);
 	// Returns the number of rows
 	int GetNumRows() const { return m_nRows; }
-	// Returns the note by index, which is the empty note for an index without one
+	// Returns the last note by index or the empty note
 	const FModuleNote& GetNote(int Index) const;
+	// Returns all notes by index in read order
+	FArrayView<const FModuleNote> GetNotes(int Index) const;
 	// Returns all non-empty notes
 	const FArray<FModuleNote>& GetNotes() const { return m_Notes; }
 

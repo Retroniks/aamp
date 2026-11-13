@@ -46,9 +46,22 @@ const FModuleNote& FModulePattern::GetNote(int Index) const
 {
 	static constinit FModuleNote EmptyNote;
 
-	const FValidatedIndex iNote = m_Notes.LowerBound([Index](const FModuleNote& Note) { return Note.m_Index < Index; });
-	if (iNote.IsValid() && m_Notes[*iNote].m_Index == Index)
-		return m_Notes[*iNote];
+	const FArrayView<const FModuleNote> Notes = GetNotes(Index);
 
-	return EmptyNote;
+	return Notes.GetNum() > 0 ? Notes.GetLast() : EmptyNote;
+}
+
+// ----------------------------------------------------------------
+// Function:	GetNotes
+// Description:	N/A
+// ----------------------------------------------------------------
+FArrayView<const FModuleNote> FModulePattern::GetNotes(int Index) const
+{
+	const int iFirst = m_Notes.LowerBound([Index](const FModuleNote& Note) { return Note.m_Index < Index; }).GetValueOr(m_Notes.GetNum());
+
+	int iEnd = iFirst;
+	while (iEnd < m_Notes.GetNum() && m_Notes[iEnd].m_Index == Index)
+		iEnd++;
+
+	return FArrayView<const FModuleNote>(m_Notes.GetPtr() + iFirst, iEnd - iFirst);
 }
