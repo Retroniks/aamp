@@ -107,7 +107,7 @@ void FStyleBrush::Load(const FPropertyMapHashKey& Properties, float32 DisplaySca
 	const char* ppBrushTypeTable[] = { "image", "tile", "slice", "frame", "outer_frame", nullptr };
 
 	m_Type = Properties.ParseEnum<FStyleBrush::LType>("Type", ppBrushTypeTable, FStyleBrush::TYPE_SLICE);
-	m_Color = FColor32(Properties.ReturnPropertyValue<vec4>("Color", vec4(1.0f)));
+	m_Color = FColor32(Properties.ReturnPropertyValue<ivec4>("Color", ivec4(255)));
 	m_Offset = Properties.ReturnPropertyValue<ivec2>("Offset", ivec2(0, 0));
 	m_SourceTextureMargin = FPropertyUtil::ParseMargin(Properties, FHashKey("Margin"), FCanvasMargin(0));
 	m_VerticalAlignment = Properties.ParseEnum<FRectVerticalAlign>("VerticalAlignment", VERTICAL_ALIGNMENT_ENUM_STRINGS, F_RECT_VALIGN_TOP);
