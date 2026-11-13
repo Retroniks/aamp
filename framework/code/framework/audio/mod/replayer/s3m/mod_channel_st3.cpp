@@ -192,7 +192,10 @@ void FModuleChannel_ST3::ComputeFinalVolume(int& rVolumeL, int& rVolumeR) const
 // ----------------------------------------------------------------
 int FModuleChannel_ST3::ComputeFinalFrequency() const
 {
-	return 14317056 / ComputeFinalPeriod();
+	const int Frequency = 14317056 / ComputeFinalPeriod();
+
+	// Emulate lower pitch in ST3 SB stereo driver
+	return HasSongFlag(FLAG_SBPRO_STEREO) && !IsAdlibChannel() ? Frequency * 250 / 253 : Frequency;
 }
 
 // ----------------------------------------------------------------

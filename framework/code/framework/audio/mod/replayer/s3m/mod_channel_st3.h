@@ -29,6 +29,7 @@ public:
 		FLAG_0VOL_OPTIMIZATION				= F_BIT(3),
 		FLAG_AMIGA_LIMITS					= F_BIT(4),
 		FLAG_ST300_VOLUMESLIDES				= F_BIT(6),
+		FLAG_SBPRO_STEREO					= F_BIT(15),
 	};
 
 	// Effects

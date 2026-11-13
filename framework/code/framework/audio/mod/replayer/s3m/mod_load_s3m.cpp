@@ -2,9 +2,10 @@
 // File: mod_load_s3m.cpp
 //
 // ST3 Sound Blaster and Gravis Ultrasound driver behavior and how this replayer works:
+// - Sample pitch as SB in stereo and saved with SB driver
+// - Sample pitch of other songs as SB in mono
 // - Pan positions as GUS (SB Pro plays each channel hard left or right with the sides swapped)
 // - SAx stereo control as SB (GUS driver ignores it)
-// - AdLib supported as SB (GUS is missing the OPL2 chip)
 // - An Oxx offset at or past the loop end of a looped sample wraps into the loop as GUS (SB does not play the note)
 // - An instrument without a note keeps the playing sample as GUS (SB swaps to the new sample at the playing position)
 // - A Qxy retrigger restarts the sample as GUS (SB keeps the distance to the sample end so a sample that ran out stays silent)
@@ -86,6 +87,7 @@ enum
 	S3M_FLAG_AMIGA_LIMITS				= F_BIT(4),
 	S3M_FLAG_SB_FILTER					= F_BIT(5),
 	S3M_FLAG_ST300_VOLUMESLIDES			= F_BIT(6),
+	S3M_FLAG_SBPRO_STEREO				= F_BIT(15),	// Not in the file
 };
 
 // S3M packed pattern
@@ -190,7 +192,8 @@ struct S3M_ConvertITParams
 // ----------------------------------------------------------------
 struct S3M_TrackerHints
 {
-	uint16 m_GusAddresses = 0;
+	uint16 m_GusAddresses = 0;			// GUS addresses of the samples or-ed together
+	int m_nGusAddresses = 0;			// Samples with a GUS address
 	bool m_bHasSampleData = false;
 	bool m_bPSM2S3M = false;
 };
@@ -593,7 +596,28 @@ static void S3M_GetTrackerHints(FReader& rStream, const FArrayView<uint16>& Inst
 			rHints.m_bHasSampleData = true;
 
 		rHints.m_GusAddresses |= GusAddress;
+		if (GusAddress != 0)
+			rHints.m_nGusAddresses++;
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	S3M_IsSavedOnSB
+// Description:	Returns true if ST3 saved the module with the SB driver
+// ----------------------------------------------------------------
+static bool S3M_IsSavedOnSB(const S3M_Header& Header, const S3M_TrackerHints& Hints)
+{
+	// SB writes 1 as every address and GUS puts its first sample at 1, so a single sample could be either
+	return Header.m_CreatedWith >> 12 == S3M_TRACKER_SCREAM_TRACKER && Hints.m_GusAddresses == 1 && Hints.m_nGusAddresses >= 2;
+}
+
+// ----------------------------------------------------------------
+// Function:	S3M_IsSavedOnGUS
+// Description:	Returns true if ST3 saved the module with the GUS driver
+// ----------------------------------------------------------------
+static bool S3M_IsSavedOnGUS(const S3M_Header& Header, const S3M_TrackerHints& Hints)
+{
+	return Header.m_CreatedWith >> 12 == S3M_TRACKER_SCREAM_TRACKER && Hints.m_GusAddresses > 1;
 }
 
 // ----------------------------------------------------------------
@@ -737,8 +761,8 @@ static FString S3M_GetTrackerName(const S3M_Header& Header, const uint8 aChannel
 	if (Hints.m_bHasSampleData && Hints.m_GusAddresses == 0 && CreatedWith != S3M_CREATEDWITH_ST300)
 		return S3M_GetConverterName(Header);
 
-	// The GUS driver writes the GUS memory address of each sample, where the SB driver writes 1. 3.21 writes 3.20 as its version
-	const char* pDriver = Hints.m_GusAddresses > 1 ? " (GUS)" : " (SB)";
+	// 3.21 writes 3.20 as its version
+	const char* pDriver = S3M_IsSavedOnGUS(Header, Hints) ? " (GUS)" : " (SB)";
 	if (CreatedWith == S3M_CREATEDWITH_ST320)
 		return FString("Scream Tracker 3.20 - 3.21") + pDriver;
 
@@ -873,11 +897,19 @@ bool FModuleSongLoader::LoadS3M(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 		F_MOD_HANDLE_IO(rStream.ReadNE(aPanSettings));
 	}
 
+	S3M_TrackerHints Hints;
+	S3M_GetTrackerHints(rStream, InstrumentPointers, Hints);
+
+	// A stereo song saved on the SB plays its samples at the SB Pro rate
+	const bool bStereo = (Header.m_MasterVolume & S3M_MASTERVOLUME_STEREO) != 0;
+	if (bStereo && S3M_IsSavedOnSB(Header, Hints))
+		Flags |= S3M_FLAG_SBPRO_STEREO;
+
 	// Set initial panning
 	S3M_SetInitialPanning(aChannelSettings, aPanSettings, aChannelMap, rSong.m_aInitialPanning);
 
 	// A mono song plays every channel at the centre, including the pans of S8x
-	if (!(Header.m_MasterVolume & S3M_MASTERVOLUME_STEREO))
+	if (!bStereo)
 		rSong.m_PanningSeparation = 0;
 
 	// Load instruments, which the conversion to IT replaces with IT instruments
@@ -960,9 +992,6 @@ bool FModuleSongLoader::LoadS3M(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 		pModuleInfo->m_Comment = "";
 		pModuleInfo->m_Name.Replace('\0', ' ');
 		pModuleInfo->m_Name.Trim();
-
-		S3M_TrackerHints Hints;
-		S3M_GetTrackerHints(rStream, InstrumentPointers, Hints);
 		pModuleInfo->m_TrackerName = S3M_GetTrackerName(Header, aChannelSettings, aPanSettings, InstrumentPointers, PatternPointers, Hints);
 	}
 
