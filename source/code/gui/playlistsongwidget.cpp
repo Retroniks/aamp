@@ -7,6 +7,7 @@
 #include <framework/input/inputdrv.h>
 #include <framework/graphics/text/textprocessor.h>
 #include <framework/ui/ui_stylesheet.h>
+#include <framework/ui/ui.h>
 #include "playlistsongwidget.h"
 
 F_CLASS_REGISTER(APlaylistSongWidget);
@@ -89,7 +90,7 @@ void APlaylistSongWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas
 			if (Brush.GetWidth() > 0)
 			{
 				Brush.Paint(pCanvas, TextRect);
-				TextRect.TranslateLeft(Brush.GetWidth() + 2);
+				TextRect.TranslateLeft(Brush.GetWidth() + GetUserInterface()->ScaleToDisplay(2));
 			}
 		}
 	}
@@ -101,7 +102,7 @@ void APlaylistSongWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas
 		{
 			const int Width = pStyleSheet->FindBrush(Icon).GetWidth();
 			if (Width > 0)
-				PostfixWidth += Width + 2;
+				PostfixWidth += Width + GetUserInterface()->ScaleToDisplay(2);
 		}
 	}
 	TextRect.TranslateRight(-PostfixWidth);
@@ -126,7 +127,7 @@ void APlaylistSongWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas
 			const FStyleBrush& Brush = pStyleSheet->FindBrush(m_aPostfixIcons[i]);
 			if (Brush.GetWidth() > 0)
 			{
-				IconRect.TranslateLeft(2);
+				IconRect.TranslateLeft(GetUserInterface()->ScaleToDisplay(2));
 				Brush.Paint(pCanvas, IconRect);
 				IconRect.TranslateLeft(Brush.GetWidth());
 			}
@@ -199,7 +200,7 @@ ivec2 APlaylistSongWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, 
 				const FStyleBrush& Brush = pStyleSheet->FindBrush(m_aPrefixIcons[i]);
 				if (Brush.GetWidth() > 0)
 				{
-					DesiredSize.x += Brush.GetWidth() + 2;
+					DesiredSize.x += Brush.GetWidth() + GetUserInterface()->ScaleToDisplay(2);
 					DesiredSize.y = FMax(DesiredSize.y, Brush.GetHeight());
 				}
 			}
@@ -212,7 +213,7 @@ ivec2 APlaylistSongWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet, 
 				const FStyleBrush& Brush = pStyleSheet->FindBrush(m_aPostfixIcons[i]);
 				if (Brush.GetWidth() > 0)
 				{
-					DesiredSize.x += Brush.GetWidth() + 2;
+					DesiredSize.x += Brush.GetWidth() + GetUserInterface()->ScaleToDisplay(2);
 					DesiredSize.y = FMax(DesiredSize.y, Brush.GetHeight());
 				}
 			}
