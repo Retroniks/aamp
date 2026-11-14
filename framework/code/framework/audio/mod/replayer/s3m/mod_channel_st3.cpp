@@ -619,15 +619,17 @@ int FModuleChannel_ST3::ComputeFinalPeriod() const
 // ----------------------------------------------------------------
 int FModuleChannel_ST3::ComputeNotePeriod(int Note, int C4Frequency) const
 {
-	static constexpr uint8 OCTAVE_SHIFT[15] = { 0, 1, 2, 3, 4, 5, 6, 7, 0, 5, 11, 17, 27, 0, 10 };
+	static constexpr uint8 ST3_OCTAVE_SHIFT[15] = { 0, 1, 2, 3, 4, 5, 6, 7, 0, 5, 11, 17, 27, 0, 10 };
 	F_ASSERT(Note >= 0 && Note < 180);
 
 	// ST3 plays every note of a sample with C4 frequency 0 at the lowest pitch
 	if (C4Frequency == 0)
 		return PERIOD_LIMIT_MAX;
 
+	const int Shift = HasSongFlag(FLAG_MODPLUG_OCTAVES) ? Note / 12 : ST3_OCTAVE_SHIFT[Note / 12];
+
 	// It would be more accurate to multiply with 8363 before shifting by octave. In ST3 high notes can play slightly sharp
-	return FMin((16 * PERIOD_TABLE[Note % 12] >> OCTAVE_SHIFT[Note / 12]) * C4_FREQUENCY / C4Frequency, PERIOD_LIMIT_MAX);
+	return FMin((16 * PERIOD_TABLE[Note % 12] >> Shift) * C4_FREQUENCY / C4Frequency, PERIOD_LIMIT_MAX);
 }
 
 // ----------------------------------------------------------------

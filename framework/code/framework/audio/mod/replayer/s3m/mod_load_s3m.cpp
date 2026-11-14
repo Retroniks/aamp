@@ -88,6 +88,7 @@ enum
 	S3M_FLAG_AMIGA_LIMITS				= F_BIT(4),
 	S3M_FLAG_SB_FILTER					= F_BIT(5),
 	S3M_FLAG_ST300_VOLUMESLIDES			= F_BIT(6),
+	S3M_FLAG_MODPLUG_OCTAVES			= F_BIT(14),	// Not in the file
 	S3M_FLAG_SBPRO_STEREO				= F_BIT(15),	// Not in the file
 };
 
@@ -403,7 +404,7 @@ static void S3M_AddRow(FArray<FModuleNote>& rNotes, FModuleNote aRow[F_MOD_MAX_C
 // Function:	S3M_LoadPattern
 // Description:	N/A
 // ----------------------------------------------------------------
-static bool S3M_LoadPattern(FReader& rStream, FModulePattern& rPattern, int aChannelMap[32], int nChannels, const bool bImpulseTracker)
+static bool S3M_LoadPattern(FReader& rStream, FModulePattern& rPattern, int aChannelMap[32], int nChannels, int nOctaves, int& rnIgnoredNotes, const bool bImpulseTracker)
 {
 	// The length includes itself. ST3 reads the bytes past it as mostly zero while IT2 reads the full length
 	uint16 ByteLength;
@@ -453,10 +454,15 @@ static bool S3M_LoadPattern(FReader& rStream, FModulePattern& rPattern, int aCha
 						// Compute note number
 						// 4 bits for note number and 4 bits for octave
 						const int NoteNumber = (Byte & 0xF) + 12 * (Byte >> 4);
-						if (NoteNumber >= 96)
-							rNote.m_NoteNumber = -1; // Huh?
+						if (NoteNumber >= 12 * nOctaves)
+						{
+							rNote.m_NoteNumber = -1;
+							rnIgnoredNotes++;
+						}
 						else
+						{
 							rNote.m_NoteNumber = int8(NoteNumber);
+						}
 					}
 
 					uint8 iInstrument = 0;
@@ -658,6 +664,29 @@ static bool S3M_IsSavedOnGUS(const S3M_Header& Header, const S3M_TrackerHints& H
 }
 
 // ----------------------------------------------------------------
+// Function:	S3M_HasModPlugHeader
+// Description:	Returns true if the header is written the way ModPlug Tracker and Schism Tracker write it
+// ----------------------------------------------------------------
+static bool S3M_HasModPlugHeader(const S3M_Header& Header, const FArrayView<uint16>& InstrumentPointers, const FArrayView<uint16>& PatternPointers)
+{
+	// ST3.20 with only the Amiga limits and ST3.00 volume slides flags, an even order count, pan settings and the patterns after the samples
+	const bool bST320 = Header.m_CreatedWith == S3M_CREATEDWITH_ST320 && Header.m_Special == 0 && Header.m_UltraClickRemoval == 0;
+	const bool bPatternsLast = InstrumentPointers.GetNum() > 0 && PatternPointers.GetNum() > 0 && PatternPointers[0] > InstrumentPointers[0];
+
+	return bST320 && (Header.m_nOrders & 1) == 0 && (Header.m_Flags & ~(S3M_FLAG_AMIGA_LIMITS | S3M_FLAG_ST300_VOLUMESLIDES)) == 0 && Header.m_DefaultPanSetting == 252 && bPatternsLast;
+}
+
+// ----------------------------------------------------------------
+// Function:	S3M_IsSavedByModPlug
+// Description:	Returns true if ModPlug Tracker or OpenMPT saved the module
+// ----------------------------------------------------------------
+static bool S3M_IsSavedByModPlug(const S3M_Header& Header, const FArrayView<uint16>& InstrumentPointers, const FArrayView<uint16>& PatternPointers)
+{
+	// ModPlug Tracker writes an order count that is a multiple of 16
+	return Header.m_CreatedWith >> 12 == S3M_TRACKER_OPENMPT || (S3M_HasModPlugHeader(Header, InstrumentPointers, PatternPointers) && (Header.m_nOrders & 15) == 0);
+}
+
+// ----------------------------------------------------------------
 // Function:	S3M_GetConverterName
 // Description:	Identifies the converters that save as ST3 without GUS addresses
 // ----------------------------------------------------------------
@@ -756,10 +785,8 @@ static FString S3M_GetTrackerName(const S3M_Header& Header, const uint8 aChannel
 	const bool bStereo = (Header.m_MasterVolume & S3M_MASTERVOLUME_STEREO) != 0;
 	const bool bPanSettings = Header.m_DefaultPanSetting == 252;
 	const bool bST320 = CreatedWith == S3M_CREATEDWITH_ST320 && Header.m_Special == 0 && Header.m_UltraClickRemoval == 0;
-	const bool bPatternsLast = InstrumentPointers.GetNum() > 0 && PatternPointers.GetNum() > 0 && PatternPointers[0] > InstrumentPointers[0];
 
-	// ModPlug Tracker and Schism Tracker save as ST3.20 with only the Amiga limits and ST3.00 volume slides flags, an even order count, pan settings and the patterns after the samples
-	if (bST320 && (Header.m_nOrders & 1) == 0 && (Header.m_Flags & ~(S3M_FLAG_AMIGA_LIMITS | S3M_FLAG_ST300_VOLUMESLIDES)) == 0 && bPanSettings && bPatternsLast)
+	if (S3M_HasModPlugHeader(Header, InstrumentPointers, PatternPointers))
 	{
 		// ModPlug Tracker writes an order count that is a multiple of 16
 		if ((Header.m_nOrders & 15) != 0)
@@ -942,6 +969,11 @@ bool FModuleSongLoader::LoadS3M(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 	if (bStereo && S3M_IsSavedOnSB(Header, Hints))
 		Flags |= S3M_FLAG_SBPRO_STEREO;
 
+	// ST3 plays a note past octave 7 by reading past the octave table, ModPlug Tracker plays them normally
+	const bool bModPlugOctaves = S3M_IsSavedByModPlug(Header, InstrumentPointers, PatternPointers);
+	if (bModPlugOctaves)
+		Flags |= S3M_FLAG_MODPLUG_OCTAVES;
+
 	// Set initial panning
 	S3M_SetInitialPanning(aChannelSettings, aPanSettings, aChannelMap, rSong.m_aInitialPanning);
 
@@ -974,6 +1006,9 @@ bool FModuleSongLoader::LoadS3M(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 
 		rSong.AllocatePatterns(nPatterns);
 
+		const int nOctaves = bModPlugOctaves ? 10 : 8;
+		int nIgnoredNotes = 0;
+
 		for (int i = 0; i < nPatterns; i++)
 		{
 			// ST3 loads a module with a pattern past the end of the file
@@ -985,7 +1020,7 @@ bool FModuleSongLoader::LoadS3M(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 			{
 				F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::BEGIN, PatternPointers[i] * 16));
 
-				if (!S3M_LoadPattern(rStream, rSong.m_Patterns[i], aChannelMap, nChannels, bConvertToIT))
+				if (!S3M_LoadPattern(rStream, rSong.m_Patterns[i], aChannelMap, nChannels, nOctaves, nIgnoredNotes, bConvertToIT))
 					return false;
 			}
 			else
@@ -993,6 +1028,9 @@ bool FModuleSongLoader::LoadS3M(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 				rSong.m_Patterns[i].ConstructEmpty(64);
 			}
 		}
+
+		if (nIgnoredNotes > 0)
+			FLog::Warning("S3M: %i notes above B-%i are ignored", nIgnoredNotes, nOctaves - 1);
 	}
 
 	// Initialize
