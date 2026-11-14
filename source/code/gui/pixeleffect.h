@@ -41,14 +41,10 @@ class APixelEffect
 
 	struct LStepConstants
 	{
-		// Used size in cells, magnitude count and step seed
-		ivec4 m_Grid;
-		// Decay, feed gain, spark energy and cell size
-		vec4 m_Params;
-		// Channel pitch and bar layout, 0 pitch is spectrum
-		vec4 m_Levels;
-		// Spectrum bars or channel levels, four per vector
-		vec4 m_aMagnitudes[MAX_MAGNITUDES / 4];
+		ivec4 m_Grid;							// width, height, number of magnitudes, random seed
+		vec4 m_Params;							// decay, feed gain, spark energy, cell size
+		vec4 m_Levels;							// channel pitch, left bar x, right bar x, bar width
+		vec4 m_aMagnitudes[MAX_MAGNITUDES / 4];	// Input magnitudes
 	};
 
 public:
