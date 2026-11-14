@@ -1882,7 +1882,7 @@ bool FModuleSongLoader::LoadIT(FUniquePtr<FModuleSong>& rResult, FReader& rStrea
 			FLog::Warning("IT: Pattern data is truncated (%i patterns)", Warnings.m_nTruncatedPatterns);
 
 		// Index the notes by the number of channels
-		rSong.AllocatePatterns(nPatterns);
+		rSong.AllocatePatterns(nPatterns, nLoadedPatterns);
 
 		for (int i = 0; i < nPatterns; i++)
 		{

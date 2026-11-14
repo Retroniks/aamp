@@ -121,6 +121,8 @@ public:
 	bool IsValidNote(int iInstrument, int Note) const;
 	// Returns true if the specified index is a valid pattern
 	bool IsValidPattern(int iPattern) const { return m_Patterns.IsValidIndex(iPattern); }
+	// Returns true if the pattern is in the file and not an empty one
+	bool IsPatternStored(int iPattern) const { return iPattern >= 0 && iPattern < m_nStoredPatterns; }
 	// Returns true if the specified index is a valid instrument
 	bool IsValidInstrument(int iInstrument) const;
 	// Returns true if the specified instrument and sample index is valid
@@ -134,7 +136,9 @@ private:
 	void Prepare();
 
 	// Allocate n patterns
-	void AllocatePatterns(int n);
+	void AllocatePatterns(int n) { AllocatePatterns(n, n); }
+	// Allocate n patterns, the ones from nStored are empty for missing patterns
+	void AllocatePatterns(int n, int nStored);
 	// Allocate n instruments, T is the instrument class of the tracker
 	template <typename T> void AllocateInstruments(int n);
 
@@ -146,6 +150,7 @@ private:
 	FModuleTracker m_Tracker;								// Tracker emulation
 	float32 m_AdlibGain = 1.0f;								// Gain of the OPL2 channels against the sample channels
 	uint16 m_nOrders = 0;									// Number of pattern orders (song length)
+	uint16 m_nStoredPatterns = 0;							// Number of patterns in file, rest are empty
 	uint16 m_iRestartPosition = 0;							// Restart position when looping
 	uint16 m_InitialTempo = 0;								// Initial tempo (BPM)
 	uint8 m_InitialSpeed = 0;								// Initial speed

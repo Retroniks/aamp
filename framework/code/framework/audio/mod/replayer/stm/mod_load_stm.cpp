@@ -247,7 +247,7 @@ bool FModuleSongLoader::LoadSTM(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 
 	// Load patterns. A pattern that the file doesn't have plays empty
 	{
-		rSong.AllocatePatterns(nPlayedPatterns);
+		rSong.AllocatePatterns(nPlayedPatterns, nPatterns);
 
 		STM_PatternWarnings Warnings;
 		uint32 Pos = OrderOffset + nOrderSlots;

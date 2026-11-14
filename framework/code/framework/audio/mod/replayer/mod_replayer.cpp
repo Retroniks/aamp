@@ -246,7 +246,7 @@ bool FModuleReplayer::StartNextSection(FModuleFrame& rFrame)
 		return false;
 
 	int iStartOrder = 0;
-	while (iStartOrder < m_pSong->GetNumOrders() && (m_State.m_PlayedOrders.GetBit(iStartOrder) || !m_pSong->IsValidPattern(m_pSong->GetOrder(iStartOrder))))
+	while (iStartOrder < m_pSong->GetNumOrders() && (m_State.m_PlayedOrders.GetBit(iStartOrder) || !m_pSong->IsPatternStored(m_pSong->GetOrder(iStartOrder))))
 		iStartOrder++;
 
 	if (iStartOrder >= m_pSong->GetNumOrders())

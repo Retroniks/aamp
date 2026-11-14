@@ -1004,7 +1004,7 @@ bool FModuleSongLoader::LoadS3M(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 				nPatterns = FMax(nPatterns, rSong.m_aOrders[i] + 1);
 		}
 
-		rSong.AllocatePatterns(nPatterns);
+		rSong.AllocatePatterns(nPatterns, Header.m_nPatterns);
 
 		const int nOctaves = bModPlugOctaves ? 10 : 8;
 		int nIgnoredNotes = 0;

@@ -217,7 +217,9 @@ bool FModuleSong::IsValidInstrumentSample(int iInstrument, int iSample) const
 // Function:	AllocatePatterns
 // Description:	N/A
 // ----------------------------------------------------------------
-void FModuleSong::AllocatePatterns(int n)
+void FModuleSong::AllocatePatterns(int n, int nStored)
 {
+	F_ASSERT(nStored >= 0 && nStored <= n);
 	m_Patterns.SetNum(n);
+	m_nStoredPatterns = uint16(nStored);
 }

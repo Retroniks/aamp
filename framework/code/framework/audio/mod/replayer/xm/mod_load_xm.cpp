@@ -1005,7 +1005,7 @@ bool FModuleSongLoader::LoadXM(FUniquePtr<FModuleSong>& rResult, FReader& rStrea
 
 	// Load patterns
 	{
-		rSong.AllocatePatterns(FMax((int)Header.m_nPatterns, nUsedPatterns));
+		rSong.AllocatePatterns(FMax(int(Header.m_nPatterns), nUsedPatterns), Header.m_nPatterns);
 
 		FFlatMap<int, int> InvalidNotes;
 		int nTruncatedPatterns = 0;
