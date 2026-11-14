@@ -339,7 +339,9 @@ void FModuleChannel_ST3::HandleNewNote()
 		m_bResumeFromStart = false;
 		m_TonePortaPeriod = 0xFFFF;
 
+
 		UpdateVolume(0); // Lets the zero volume optimization stop the voice
+		SetPeriodAdd(-GetPeriod()); // Current period becomes 0 so a slide starts from 0
 		SetTrigPosition(1);
 		ClearActiveInstrumentSample();
 		StopVoice();
