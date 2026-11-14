@@ -209,7 +209,7 @@ int AMoudlePlayerConsoleApp::RunRegressionTests()
 		}
 
 		SetCursorColor(FAnsiColor::DWHITE);
-		FLog::Print("] %s (%s)\n", Filename.GetFilename().GetPtr(), Info.m_Name.GetPtr());
+		FLog::Print("] %s (%s)\n", Filename.GetFilename().GetPtr(), Info.m_TrackerName.GetPtr());
 
 		// Abort if user requested break
 		if (FSystem::IsBreakRequested())
