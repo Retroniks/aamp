@@ -189,6 +189,7 @@ private:
 	uint8 m_ZeroVolumeRows = 0;				// Rows without data at volume 0 left until the voice stops
 	bool m_bKeyOff = false;
 	bool m_bNoteCut = false;
+	bool m_bAdlibKeyOff = false;
 	bool m_bResumeFromStart = false;		// A Q on a stopped voice restarts it when it resumes
 	bool m_bZeroVolumeCut = false;			// Zero volume optimization stopped the voice and only an instrument plays it again
 };

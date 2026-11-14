@@ -37,6 +37,8 @@ FModuleChannel_ST3::FModuleChannel_ST3(FModuleSequencer_ST3* pSequencer)
 // ----------------------------------------------------------------
 void FModuleChannel_ST3::ProcessRow(FModuleState* pState, const FModuleNote& Note)
 {
+	m_bAdlibKeyOff = false;
+
 	if (!Note.IsEmpty())
 	{
 		const FArrayView<const FModuleNote> Notes = GetSong()->GetPattern(pState->GetPattern()).GetNotes(Note.m_Index);
@@ -71,6 +73,7 @@ void FModuleChannel_ST3::ProcessRow(FModuleState* pState, const FModuleNote& Not
 // ----------------------------------------------------------------
 void FModuleChannel_ST3::ProcessEffects(FModuleState* pState)
 {
+	m_bAdlibKeyOff = false;
 	m_WaveformRandom = (((m_WaveformRandom * 0xCDEF) >> 16) + 0x1727) & 0x0000FFFF;
 
 	const int Tick = pState->GetTick();
@@ -311,7 +314,10 @@ void FModuleChannel_ST3::ProcessAdlibNote()
 			SetPeriodWithLimit(NotePeriod);
 
 			if (!bKeyOff)
+			{
+				m_bAdlibKeyOff = false;
 				RetrigVoice();
+			}
 		}
 
 		m_TonePortaPeriod = uint16(NotePeriod);
@@ -1226,6 +1232,8 @@ void FModuleChannel_ST3::PauseVoice()
 	if (IsPlaying())
 		m_bNoteCut = true;
 
+	m_bAdlibKeyOff = IsAdlibChannel();
+
 	StopVoice();
 }
 
@@ -1235,7 +1243,7 @@ void FModuleChannel_ST3::PauseVoice()
 // ----------------------------------------------------------------
 void FModuleChannel_ST3::ResumeNoteCut()
 {
-	if (m_bNoteCut)
+	if (m_bNoteCut && !m_bAdlibKeyOff)
 	{
 		if (m_bResumeFromStart)
 		{
