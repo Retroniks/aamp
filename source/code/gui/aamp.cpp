@@ -61,6 +61,7 @@ constexpr FCommandLineSwitchDef AAMP_SWITCH_GPU_DRIVER = { 0, "gpu-driver", "Ove
 constexpr FCommandLineSwitchDef AAMP_SWITCH_GPU_VALIDATION = { 0, "gpu-validation", "GPU validation level, 0 = off, 1 = validation, 2 = extended validation", FCommandLineSwitchDef::REQUIRE_VALUE };
 constexpr FCommandLineSwitchDef AAMP_SWITCH_GPU_RECORD_PIPELINES = { 0, "gpu-record-pipelines", "Write the pipelines used back to the data directory", 0 };
 constexpr FCommandLineSwitchDef AAMP_SWITCH_WIDTH = { 0, "width", "Override the window width", FCommandLineSwitchDef::REQUIRE_VALUE };
+constexpr FCommandLineSwitchDef A_SWITCH_DISPLAY_SCALE = { 0, "display-scale", "Override the UI display scale (0.25 to 8)", FCommandLineSwitchDef::REQUIRE_VALUE };
 constexpr FCommandLineSwitchDef AAMP_SWITCH_HEIGHT = { 0, "height", "Override the window height", FCommandLineSwitchDef::REQUIRE_VALUE };
 constexpr FCommandLineSwitchDef AAMP_SWITCH_SMOKE_TEST = { 0, "smoke-test", "Run for N seconds (default 3) and exit without saving any state", FCommandLineSwitchDef::OPTIONAL_VALUE };
 constexpr FCommandLineSwitchDef AAMP_SWITCH_SMOKE_TEST_SCREENSHOT = { 0, "smoke-test-screenshot", "Write a screenshot to this path before the smoke test exits, implies --smoke-test", FCommandLineSwitchDef::REQUIRE_VALUE };
@@ -509,6 +510,7 @@ bool AModulePlayerGuiApp::CollectCommandLineDefs(FCommandLineDefCollector& rDefC
 		rDefCollector.AddSwitch(AAMP_SWITCH_GPU_VALIDATION) &&
 		rDefCollector.AddSwitch(AAMP_SWITCH_GPU_RECORD_PIPELINES) &&
 		rDefCollector.AddSwitch(AAMP_SWITCH_WIDTH) &&
+		rDefCollector.AddSwitch(A_SWITCH_DISPLAY_SCALE) &&
 		rDefCollector.AddSwitch(AAMP_SWITCH_HEIGHT) &&
 		rDefCollector.AddSwitch(AAMP_SWITCH_SMOKE_TEST) &&
 		rDefCollector.AddSwitch(AAMP_SWITCH_SMOKE_TEST_SCREENSHOT);
@@ -716,6 +718,7 @@ bool AModulePlayerGuiApp::CreateUserInterface()
 	// The canvas owns the text processor the style sheet loads its fonts through, so it comes first
 	m_Canvas.Reset(new FCanvas(pGpuContext, 1024));
 	m_UserInterface.Reset(new FUserInterface);
+	m_UserInterface->SetDisplayScaleOverride(m_DisplayScaleOverride);
 
 	if (!m_UserInterface->Initialize(m_MainWindow.GetPtr(), &m_Canvas->GetTextProcessor(), FDelegateFactory::Create<&LThisClass::LoadStyleSheet>(this)))
 		return false;
@@ -816,6 +819,8 @@ bool AModulePlayerGuiApp::ParseTestSwitches()
 		return false;
 
 	m_WindowSizeOverride = ivec2(Width, Height);
+	if (!CommandLine.ParseSwitchValue(A_SWITCH_DISPLAY_SCALE, m_DisplayScaleOverride, 0.25f, 8.0f))
+		return false;
 
 	m_SmokeTestSeconds = AAMP_SMOKE_TEST_DEFAULT_SECONDS;
 	if (!CommandLine.ParseSwitchValue(AAMP_SWITCH_SMOKE_TEST, m_SmokeTestSeconds, 0.0f, AAMP_SMOKE_TEST_MAX_SECONDS))
