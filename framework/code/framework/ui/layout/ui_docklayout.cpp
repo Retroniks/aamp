@@ -302,7 +302,8 @@ bool FDockLayout::OnMouseMove(const FInputState& InputState)
 		const int AbsDeltaX = Delta.x < 0 ? -Delta.x : Delta.x;
 		const int AbsDeltaY = Delta.y < 0 ? -Delta.y : Delta.y;
 
-		if (!m_bDockDragging && (AbsDeltaX > 8 || AbsDeltaY > 8))
+		const int DragDistance = GetUserInterface()->ScaleToDisplay(8);
+		if (!m_bDockDragging && (AbsDeltaX > DragDistance || AbsDeltaY > DragDistance))
 			m_bDockDragging = true;
 
 		if (m_bDockDragging)

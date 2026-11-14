@@ -6,6 +6,7 @@
 
 #include <framework/graphics/text/textprocessor.h>
 #include <framework/ui/ui_stylesheet.h>
+#include <framework/ui/ui.h>
 #include <framework/ui/widget/ui_menu.h>
 #include <framework/ui/layout/ui_stacklayout.h>
 #include <framework/ui/layout/ui_layerlayout.h>
@@ -99,7 +100,7 @@ void FComboBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FC
 	else if (m_Menu && m_Menu->IsOpen())
 	{
 		pStyleSheet->PaintBrush(pCanvas, "ComboBox.Down", Rect);
-		TextOffset = ivec2(1, 1);
+		TextOffset = ivec2(GetUserInterface()->ScaleToDisplay(1));
 	}
 	else
 	{

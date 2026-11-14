@@ -75,7 +75,7 @@ bool FUserInterface::Initialize(FWindow* pWindow, FTextProcessor* pTextProcessor
 	m_pTextProcessor = pTextProcessor;
 	m_StyleSheetLoader = StyleSheetLoader;
 
-	const float32 DisplayScale = pWindow != nullptr ? pWindow->GetDisplayScale() : 1.0f;
+	const float32 DisplayScale = m_DisplayScaleOverride > 0.0f ? m_DisplayScaleOverride : pWindow != nullptr ? pWindow->GetDisplayScale() : 1.0f;
 	m_DisplayScale = DisplayScale > 0.0f ? DisplayScale : 1.0f;
 
 	return ReloadStyleSheet();
@@ -104,7 +104,7 @@ void FUserInterface::UpdateAndPaint(FApplication* pApp, FWindow* pWindow, FCanva
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
 	if (pWindow)
-		SetDisplayScale(pWindow->GetDisplayScale());
+		SetDisplayScale(m_DisplayScaleOverride > 0.0f ? m_DisplayScaleOverride : pWindow->GetDisplayScale());
 
 	Update(pApp, Viewport, InputState, StepInfo);
 	Paint(pCanvas);
@@ -132,6 +132,26 @@ void FUserInterface::SetDisplayScale(float32 Scale)
 
 		ReloadStyleSheet();
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	SetDisplayScaleOverride
+// Description:	N/A
+// ----------------------------------------------------------------
+void FUserInterface::SetDisplayScaleOverride(float32 Scale)
+{
+	m_DisplayScaleOverride = Scale > 0.0f ? Scale : 0.0f;
+	if (m_DisplayScaleOverride > 0.0f)
+		SetDisplayScale(m_DisplayScaleOverride);
+}
+
+// ----------------------------------------------------------------
+// Function:	ScaleToDisplay
+// Description:	N/A
+// ----------------------------------------------------------------
+int FUserInterface::ScaleToDisplay(float32 Value) const
+{
+	return FMath::RoundToInt32(Value * m_DisplayScale);
 }
 
 // ----------------------------------------------------------------

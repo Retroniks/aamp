@@ -73,6 +73,10 @@ public:
 	void RequestCursor(FSystemCursor Cursor);
 	// Set OS display scale used for stylesheet-driven UI layout
 	void SetDisplayScale(float32 Scale);
+	// Override the window display scale, or use zero to resume automatic scaling
+	void SetDisplayScaleOverride(float32 Scale);
+	// Convert a logical distance to pixels at the current display scale
+	int ScaleToDisplay(float32 Value) const;
 	// Reload stylesheet for the current display scale and rearrange and repaint everything
 	bool ReloadStyleSheet();
 
@@ -218,6 +222,7 @@ private:
 	FCanvasRect m_Viewport;
 	// OS display scale used for stylesheet-driven UI layout
 	float32 m_DisplayScale;
+	float32 m_DisplayScaleOverride = 0.0f;
 	// Thread pool for async events
 	FThreadPool m_ThreadPool;
 	// Thread ID

@@ -6,6 +6,7 @@
 
 #include <framework/graphics/text/textprocessor.h>
 #include <framework/ui/ui_stylesheet.h>
+#include <framework/ui/ui.h>
 #include "ui_checkbox.h"
 
 F_CLASS_REGISTER(FCheckBox);
@@ -65,7 +66,7 @@ void FCheckBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FC
 	if (m_Text.IsNonEmpty())
 	{
 		FCanvasRect TextRect = Rect;
-		TextRect.TranslateLeft(BrushRect.GetWidth() + CHECKBOX_TEXTSPACING);
+		TextRect.TranslateLeft(BrushRect.GetWidth() + GetUserInterface()->ScaleToDisplay(CHECKBOX_TEXTSPACING));
 		const FColor32& TextColor = bDisabled ? pStyleSheet->GetColor(F_UI_COLOR_DISABLEDTEXT) : GetTextColor(pStyleSheet);
 		const FStyle& Style = GetStyle(pStyleSheet);
 		pCanvas->PaintText(TextRect, m_Text, pStyleSheet->GetFont(Style), TextColor, F_TEXTSTYLE_ALIGN_V_CENTER | Style.GetTextStyle());
@@ -88,7 +89,7 @@ ivec2 FCheckBox::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProce
 		{
 			const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
 			TextDimensions = pTextProcessor->Measure(m_Text, pFont, 0, &LayoutSize);
-			TextDimensions.x += CHECKBOX_TEXTSPACING;
+			TextDimensions.x += GetUserInterface()->ScaleToDisplay(CHECKBOX_TEXTSPACING);
 		}
 
 		const ivec2 DesiredSize = ivec2(BrushDimensions.x + TextDimensions.x, FMax(BrushDimensions.y, TextDimensions.y));

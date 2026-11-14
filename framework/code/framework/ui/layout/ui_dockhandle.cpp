@@ -5,6 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/ui/ui_stylesheet.h>
+#include <framework/ui/ui.h>
 #include "ui_dockhandle.h"
 
 F_CLASS_REGISTER(FDockHandle);
@@ -17,6 +18,6 @@ ivec2 FDockHandle::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextPro
 {
 	const FStyle& Style = GetStyle(pStyleSheet);
 	const FStyleBrush& Brush = pStyleSheet->FindBrush(Style.m_BrushName);
-	const int Height = Brush.GetHeight() > 0 ? Brush.GetHeight() : 16;
+	const int Height = Brush.GetHeight() > 0 ? Brush.GetHeight() : GetUserInterface()->ScaleToDisplay(16);
 	return ivec2(LayoutSize.x, Height);
 }

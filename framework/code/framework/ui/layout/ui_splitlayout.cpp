@@ -5,6 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/ui/ui_stylesheet.h>
+#include <framework/ui/ui.h>
 #include <framework/ui/ui_compoundwidget.h>
 #include <framework/ui/widget/ui_divider.h>
 
@@ -128,14 +129,14 @@ void FSplitLayout::PullDragPosition(const FCanvasRect& LayoutRect, int Thickness
 // ----------------------------------------------------------------
 int FSplitLayout::ClampDividerPosition(int Position, int Extent, int Thickness) const
 {
-	const int MinFromPixels = m_MinSplitSize >= 0 ? m_MinSplitSize : 0;
+	const int MinFromPixels = m_MinSplitSize >= 0 ? GetUserInterface()->ScaleToDisplay(float32(m_MinSplitSize)) : 0;
 	const int MinFromPercent = m_MinSplitPercent >= 0 ? Extent * m_MinSplitPercent / 100 : 0;
-	const int MinPos = FMax(MinFromPixels, MinFromPercent);
 
-	const int EdgeMax = FMax(MinPos, Extent - Thickness);
-	const int MaxFromPixels = m_MaxSplitSize >= 0 ? FMin(m_MaxSplitSize, EdgeMax) : EdgeMax;
+	const int EdgeMax = FMax(0, Extent - Thickness);
+	const int MaxFromPixels = m_MaxSplitSize >= 0 ? FMin(GetUserInterface()->ScaleToDisplay(float32(m_MaxSplitSize)), EdgeMax) : EdgeMax;
 	const int MaxFromPercent = m_MaxSplitPercent >= 0 ? FMin(Extent * m_MaxSplitPercent / 100, EdgeMax) : EdgeMax;
 	const int MaxPos = FMin(MaxFromPixels, MaxFromPercent);
+	const int MinPos = FMin(FMax(MinFromPixels, MinFromPercent), MaxPos);
 
 	return FClamp(Position, MinPos, MaxPos);
 }
@@ -184,7 +185,7 @@ void FSplitLayoutVertical::Arrange(const FStyleSheet* pStyleSheet, FTextProcesso
 	FCanvasRect Rect1 = LayoutRect;
 	FCanvasRect DividerRect;
 
-	const int Thickness = m_bResizable ? m_Divider->GetThickness(pStyleSheet) : 0;
+	const int Thickness = m_bResizable ? FMin(m_Divider->GetThickness(pStyleSheet), FMax(0, m_Divider->GetAxisExtent(LayoutRect))) : 0;
 
 	// Apply any ongoing drag before the position is read below
 	PullDragPosition(LayoutRect, Thickness);
@@ -301,7 +302,7 @@ void FSplitLayoutHorizontal::Arrange(const FStyleSheet* pStyleSheet, FTextProces
 	FCanvasRect Rect1 = LayoutRect;
 	FCanvasRect DividerRect;
 
-	const int Thickness = m_bResizable ? m_Divider->GetThickness(pStyleSheet) : 0;
+	const int Thickness = m_bResizable ? FMin(m_Divider->GetThickness(pStyleSheet), FMax(0, m_Divider->GetAxisExtent(LayoutRect))) : 0;
 
 	// Apply any ongoing drag before the position is read below
 	PullDragPosition(LayoutRect, Thickness);

@@ -6,6 +6,7 @@
 
 #include <framework/graphics/text/textprocessor.h>
 #include <framework/ui/ui_stylesheet.h>
+#include <framework/ui/ui.h>
 #include "ui_listwidgets.h"
 
 F_CLASS_REGISTER(FIconStringListWidget);
@@ -43,7 +44,7 @@ void FIconStringListWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanv
 			IconRect.SetRight(IconRect.GetLeft() + Brush.GetWidth());
 			Brush.Paint(pCanvas, IconRect);
 
-			TextRect.TranslateLeft(Brush.GetWidth() + 4);
+			TextRect.TranslateLeft(Brush.GetWidth() + GetUserInterface()->ScaleToDisplay(4));
 		}
 	}
 
@@ -68,7 +69,7 @@ ivec2 FIconStringListWidget::CalculateDesiredSize(const FStyleSheet* pStyleSheet
 			const FStyleBrush& Brush = pStyleSheet->FindBrush(m_IconName);
 			if (Brush.GetWidth() > 0)
 			{
-				DesiredSize.x += Brush.GetWidth() + 4;
+				DesiredSize.x += Brush.GetWidth() + GetUserInterface()->ScaleToDisplay(4);
 				DesiredSize.y = FMax(DesiredSize.y, Brush.GetHeight());
 			}
 		}
