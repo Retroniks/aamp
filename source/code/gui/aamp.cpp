@@ -534,7 +534,7 @@ void AModulePlayerGuiApp::MountFileSystem()
 
 	FVirtualFileSystem::Mount("", BasePath, m_bRecordPipelines);
 	FVirtualFileSystem::MountSave("", "aamp");
-	FVirtualFileSystem::MountArchive("", FPath::ConstructFilename("aamp.dat"));
+	FVirtualFileSystem::MountArchive("", FPath::ConstructFilename("aamp.pk"));
 }
 
 // ----------------------------------------------------------------
