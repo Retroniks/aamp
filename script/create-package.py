@@ -1,0 +1,199 @@
+import argparse
+import json
+import os
+import platform
+import re
+import shutil
+import subprocess
+import sys
+import zipfile
+
+RootPath = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DataPath = os.path.join(RootPath, "source", "data")
+ShaderSourcePath = os.path.join(RootPath, "source", "code", "shaders")
+ShaderBinaryPath = os.path.join(DataPath, "shaders")
+ShaderFormats = "opengl3,spirv"
+VersionHeaderPath = os.path.join(RootPath, "source", "code", "common", "common.h")
+IsWindows = platform.system() == "Windows"
+ExeSuffix = ".exe" if IsWindows else ""
+Executables = ["aamp" + ExeSuffix, "aamp-cli" + ExeSuffix]
+PkName = "aamp.pk"
+AddonPath = "addons/"
+ManifestPath = os.path.join(RootPath, "script", "create-package.json")
+
+# Each variant pairs a package directory suffix with extra bam arguments.
+Variants = [
+	("-legacy-cpu", ["option=arch:sse4"]),
+	("", []),
+]
+
+def ReadVersion():
+	try:
+		with open(VersionHeaderPath, encoding="ascii") as File:
+			Header = File.read()
+	except OSError as Error:
+		sys.exit("error: could not read '%s': %s" % (VersionHeaderPath, Error))
+	Match = re.search(r'^\s*#\s*define\s+A_VERSION\s+"([^"\r\n]+)"', Header, re.MULTILINE)
+	if Match is None:
+		sys.exit("error: A_VERSION string not found in '%s'" % VersionHeaderPath)
+	return Match.group(1)
+
+def GetBamCommand():
+	if IsWindows:
+		return [os.path.join(RootPath, "framework", "tools", "bam.exe")]
+	return ["bam"]
+
+def GetBamFlags():
+	return ["--win-msvc-mode"] if IsWindows else []
+
+def Run(Arguments):
+	Process = subprocess.Popen(Arguments, cwd=RootPath)
+	Process.wait()
+	if Process.returncode != 0:
+		sys.exit(Process.returncode)
+
+def BuildShaders(Target):
+	# Build the shader compiler separately from the packaged executables.
+	Run(GetBamCommand() + ["config=optimized", "target=" + Target, "unit=shadercompiler"] + GetBamFlags())
+	Compiler = os.path.join(RootPath, ".bam", "optimized", Target, "exe", "shadercompiler" + ExeSuffix)
+	if not os.path.isfile(Compiler):
+		sys.exit("error: bam did not produce '%s'" % Compiler)
+	Run([Compiler, "-q", "-f=" + ShaderFormats, "-o=" + os.path.relpath(ShaderBinaryPath, RootPath), os.path.relpath(ShaderSourcePath, RootPath)])
+
+def ReadAddonDirectories():
+	# Map each data directory in the manifest to its add-on pack.
+	try:
+		with open(ManifestPath, encoding="utf-8") as File:
+			Manifest = json.load(File)
+	except (OSError, ValueError) as Error:
+		sys.exit("error: could not read '%s': %s" % (ManifestPath, Error))
+
+	AddonDirectories = {}
+	for Addon, Directories in sorted(Manifest["addons"].items()):
+		for Directory in Directories:
+			Directory = Directory.strip("/")
+			Pathname = os.path.join(DataPath, Directory)
+			if not Directory or not os.path.isdir(Pathname):
+				sys.exit("error: add-on '%s' lists '%s', which is not a directory in '%s'" % (Addon, Directory, DataPath))
+			if not any(Names for _, _, Names in os.walk(Pathname)):
+				sys.exit("error: add-on '%s' lists '%s', which has no files" % (Addon, Directory))
+			for Other, OtherAddon in AddonDirectories.items():
+				if Directory == Other or Directory.startswith(Other + "/") or Other.startswith(Directory + "/"):
+					sys.exit("error: add-on '%s' lists '%s', which overlaps '%s' of add-on '%s'" % (Addon, Directory, Other, OtherAddon))
+			AddonDirectories[Directory] = Addon
+	return AddonDirectories
+
+def CollectAddonArchives(AddonDirectories):
+	Files = []
+	for Directory, _, Names in os.walk(DataPath):
+		for Name in Names:
+			Pathname = os.path.join(Directory, Name)
+			Files.append((os.path.relpath(Pathname, DataPath).replace(os.sep, "/"), Pathname))
+	Files.sort()
+
+	Archives = {PkName: []}
+	for Name, Pathname in Files:
+		Addon = next((Addon for Directory, Addon in AddonDirectories.items() if Name.startswith(Directory + "/")), None)
+		Archive = PkName if Addon is None else AddonPath + Addon + ".pk"
+		Archives.setdefault(Archive, []).append((Name, Pathname))
+	return Archives
+
+def ReadPkCrcs(Pathname):
+	if not os.path.isfile(Pathname):
+		return None
+	with zipfile.ZipFile(Pathname) as Archive:
+		return {Info.filename: Info.CRC for Info in Archive.infolist() if not Info.is_dir()}
+
+def ReadPackageCrcs(OutPath):
+	# Read the file CRCs for each pack in the package directory.
+	Names = [PkName]
+	AddonsPath = os.path.join(OutPath, AddonPath)
+	if os.path.isdir(AddonsPath):
+		Names += sorted(AddonPath + Entry for Entry in os.listdir(AddonsPath) if Entry.endswith(".pk"))
+	Packs = {}
+	for Name in Names:
+		Crcs = ReadPkCrcs(os.path.join(OutPath, Name))
+		if Crcs is not None:
+			Packs[Name] = Crcs
+	return Packs
+
+def WritePk(Pathname, Files):
+	# Fixed timestamps and sorted entries keep the archive byte-identical between runs.
+	TempPathname = Pathname + ".tmp"
+	with zipfile.ZipFile(TempPathname, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as Archive:
+		for Name, SourcePathname in Files:
+			Info = zipfile.ZipInfo(Name, date_time=(1980, 1, 1, 0, 0, 0))
+			Info.compress_type = zipfile.ZIP_DEFLATED
+			Info.external_attr = 0o644 << 16
+			with open(SourcePathname, "rb") as File:
+				Archive.writestr(Info, File.read(), zipfile.ZIP_DEFLATED, 9)
+	os.replace(TempPathname, Pathname)
+
+def PrintPkDiff(ArchiveName, OldCrcs, NewCrcs):
+	if OldCrcs is None:
+		print("No previous %s to compare with" % ArchiveName)
+		return
+	Added = sorted(set(NewCrcs) - set(OldCrcs))
+	Removed = sorted(set(OldCrcs) - set(NewCrcs))
+	Changed = sorted(Name for Name in set(NewCrcs) & set(OldCrcs) if NewCrcs[Name] != OldCrcs[Name])
+	if not Added and not Removed and not Changed:
+		print("%s content is unchanged" % ArchiveName)
+		return
+	print("Compared to the previous %s:" % ArchiveName)
+	for Label, Names in (("added", Added), ("removed", Removed), ("changed", Changed)):
+		for Entry in Names:
+			print("  %-8s%s" % (Label, Entry))
+
+def Main():
+	DefaultDirectory = ".workspace/package/aamp-" + ReadVersion()
+	Parser = argparse.ArgumentParser(description="Build aamp in release for default and legacy CPUs (SSE4) and package each build with data and add-on packs")
+	Parser.add_argument("--out", default=os.path.join(RootPath, DefaultDirectory), help="destination directory of the default build, which is deleted first, the legacy CPU build goes to the same path with -legacy-cpu added (default: " + DefaultDirectory + ")")
+	Parser.add_argument("--target", required=True, choices=("win", "win-clang"), help="bam target to build (create-package.bat uses win-clang)")
+	Arguments = Parser.parse_args()
+
+	Target = Arguments.target
+	print("Target: %s" % Target)
+
+	# Validate the manifest before deleting the previous package.
+	AddonDirectories = ReadAddonDirectories()
+
+	# Save the old pack CRCs before cleanup so we can report what changed.
+	OutPaths = [os.path.abspath(Arguments.out) + Suffix for Suffix, _ in Variants]
+	OldPacks = {}
+	for OutPath in OutPaths:
+		OldPacks[OutPath] = ReadPackageCrcs(OutPath)
+		if os.path.isdir(OutPath):
+			print("Cleaning %s" % OutPath)
+			shutil.rmtree(OutPath)
+		os.makedirs(OutPath)
+
+	# Both variants share bam's build directory. Copy each build before starting the next.
+	for OutPath, (_, Options) in zip(OutPaths, Variants):
+		print("")
+		print("Building %s" % OutPath)
+
+		BuildArguments = ["-f", "config=release", "target=" + Target, "unit=cli,gui", "postcopy=" + OutPath] + Options
+		Run(GetBamCommand() + BuildArguments + GetBamFlags())
+
+		for Executable in Executables:
+			if not os.path.isfile(os.path.join(OutPath, Executable)):
+				sys.exit("error: bam did not produce '%s' in '%s'" % (Executable, OutPath))
+
+	BuildShaders(Target)
+
+	Archives = CollectAddonArchives(AddonDirectories)
+	for OutPath in OutPaths:
+		print("")
+		print("Packaging to %s" % OutPath)
+		for Name in Executables:
+			print("  %-24s%10d bytes" % (Name, os.path.getsize(os.path.join(OutPath, Name))))
+		for Name, Files in Archives.items():
+			PkPathname = os.path.join(OutPath, Name)
+			os.makedirs(os.path.dirname(PkPathname), exist_ok=True)
+			WritePk(PkPathname, Files)
+			print("  %-24s%10d bytes  (%d files)" % (Name, os.path.getsize(PkPathname), len(Files)))
+			PrintPkDiff(Name, OldPacks[OutPath].get(Name), ReadPkCrcs(PkPathname))
+		for Name in sorted(set(OldPacks[OutPath]) - set(Archives)):
+			print("  %-24sremoved" % Name)
+
+Main()

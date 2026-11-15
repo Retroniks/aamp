@@ -1,0 +1,7 @@
+{
+	"addons": {
+		"digitrakker": ["styles/digitrakker"],
+		"ft2": ["styles/ft2"],
+		"it": ["styles/it"]
+	}
+}
