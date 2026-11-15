@@ -6,7 +6,7 @@
 {
 	"TextDefault":				vec4 "240, 240, 240, 255",
 	"TextInfoKey":				vec4 "128, 128, 128, 255",
-	"DisabledText":				vec4 "120, 120, 120, 255",
+	"TextDisabled":				vec4 "120, 120, 120, 255",
 
 	"Selection":				vec4 "64, 128, 255, 96",
 	"SelectionInactive":		vec4 "255, 255, 255, 64",
@@ -362,14 +362,14 @@
 	{
 		"Bitmap": "styles/default/textures/selection.png",
 		"Type": "slice",
-		"Color": vec4 "0.25, 0.5, 1, 0.5",
+		"Color": vec4 "63, 127, 255, 127",
 		"Margin": int "4"
 	},
 	"Selection.Inactive":
 	{
 		"Bitmap": "styles/default/textures/selection.png",
 		"Type": "slice",
-		"Color": vec4 "0.25, 0.5, 1, 0.3",
+		"Color": vec4 "63, 127, 255, 76",
 		"Margin": int "4"
 	},
 
@@ -621,7 +621,7 @@
 	{
 		"Bitmap": "styles/default/textures/selection.png",
 		"Type": "slice",
-		"Color": vec4 "0, 0, 0, 0.5",
+		"Color": vec4 "0, 0, 0, 127",
 		"Margin": int "4"
 	},
 	"SectionButton.Active":
@@ -633,7 +633,7 @@
 	{
 		"Bitmap": "styles/default/textures/selection.png",
 		"Type": "slice",
-		"Color": vec4 "0.0, 0.0, 0.0, 0.35",
+		"Color": vec4 "0, 0, 0, 89",
 		"Margin": int "4"
 	},
 	"Icon.Playing":
