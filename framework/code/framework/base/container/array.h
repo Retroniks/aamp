@@ -93,6 +93,8 @@ public:
 	void Sort(bool (*pfnCompare)(const T&, const T&, void*), void* pContext = nullptr);
 	// Binary search (requires a sorted array)
 	bool BinarySearch(const T& Value, uint* piIndex) const;
+	// Returns the first index where Predicate is true using linear search. Returns empty optional if not found
+	template <typename TPredicate> requires FConcept::Predicate<TPredicate, const T&> FValidatedIndex Find(TPredicate Predicate) const;
 	// Returns the first index where LessThan is false. Returns empty optional if there is none (requires a sorted array)
 	template <typename TPredicate> FValidatedIndex LowerBound(TPredicate LessThan) const;
 
@@ -630,6 +632,23 @@ bool FArray<T, TMemAlignment>::BinarySearch(const T& Value, uint* piIndex) const
 		*piIndex = iLow;
 
 	return iLow < GetNum() && m_pData[iLow] == Value;
+}
+
+// ----------------------------------------------------------------
+// Function:	Find
+// Description:	N/A
+// ----------------------------------------------------------------
+template <typename T, uint TMemAlignment>
+template <typename TPredicate> requires FConcept::Predicate<TPredicate, const T&>
+FValidatedIndex FArray<T, TMemAlignment>::Find(TPredicate Predicate) const
+{
+	for (int i = 0; i < GetNum(); i++)
+	{
+		if (Predicate((*this)[i]))
+			return i;
+	}
+
+	return FValidatedIndex();
 }
 
 // ----------------------------------------------------------------

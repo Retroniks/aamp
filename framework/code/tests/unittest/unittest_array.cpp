@@ -356,6 +356,45 @@ static int FUnitTest_FArrayInplace()
 F_UNITTEST_REGISTER("FArrayInplace", nullptr, FUnitTest_FArrayInplace);
 
 // ----------------------------------------------------------------
+// Function:	FUnitTest_FArrayFind
+// Description:	Tests value and predicate lookup
+// ----------------------------------------------------------------
+static int FUnitTest_FArrayFind()
+{
+	FArray<int> Array;
+	int nCalls = 0;
+	if (Array.Find([&nCalls](int) { nCalls++; return true; }).IsValid() || nCalls != 0)
+		return __LINE__;
+	if (Array.Find(4).IsValid())
+		return __LINE__;
+
+	Array = { 8, 4, 10, 4, 2 };
+	const FArray<int>& Values = Array;
+	const int aTargets[] = { 8, 4, 10, 2, 99 };
+	const int aExpected[] = { 0, 1, 2, 4, -1 };
+	for (int i = 0; i < F_ARRAY_LENGTH(aTargets); i++)
+	{
+		const int Target = aTargets[i];
+		if (Values.Find([Target](const int& Value) { return Value == Target; }).GetValueOr(-1) != aExpected[i])
+			return __LINE__;
+		if (Values.Find(Target).GetValueOr(-1) != aExpected[i])
+			return __LINE__;
+	}
+
+	// Stop at the first match
+	if (Values.Find([&nCalls](int Value) { nCalls++; return Value == 4; }).GetValueOr(-1) != 1 || nCalls != 2)
+		return __LINE__;
+
+	// Values convertible to the element type still use value lookup
+	const FArray<FString> Strings = { "First", "Second" };
+	if (Strings.Find("Second").GetValueOr(-1) != 1 || Strings.Find("Missing").IsValid())
+		return __LINE__;
+
+	return 0;
+}
+F_UNITTEST_REGISTER("FArrayFind", nullptr, FUnitTest_FArrayFind);
+
+// ----------------------------------------------------------------
 // Function:	FUnitTest_FArraySearch
 // Description:	Tests BinarySearch and LowerBound
 // ----------------------------------------------------------------
