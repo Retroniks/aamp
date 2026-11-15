@@ -67,7 +67,7 @@ void FCheckBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FC
 	{
 		FCanvasRect TextRect = Rect;
 		TextRect.TranslateLeft(BrushRect.GetWidth() + GetUserInterface()->ScaleToDisplay(CHECKBOX_TEXTSPACING));
-		const FColor32& TextColor = bDisabled ? pStyleSheet->GetColor(F_UI_COLOR_DISABLEDTEXT) : GetTextColor(pStyleSheet);
+		const FColor32& TextColor = bDisabled ? pStyleSheet->GetColor(F_UI_COLOR_TEXT_DISABLED) : GetTextColor(pStyleSheet);
 		const FStyle& Style = GetStyle(pStyleSheet);
 		pCanvas->PaintText(TextRect, m_Text, pStyleSheet->GetFont(Style), TextColor, F_TEXTSTYLE_ALIGN_V_CENTER | Style.GetTextStyle());
 	}

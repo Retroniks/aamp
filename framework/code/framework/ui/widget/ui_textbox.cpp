@@ -64,7 +64,7 @@ void FTextBox::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 	const bool bFocused = (PaintFlags & PAINTFLAG_FOCUSED) != 0 && !bDisabled;
 	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
 	const FStyleBrush& BorderBrush = pStyleSheet->FindBrush("TextBox");
-	const FColor32 TextColor = bDisabled ? pStyleSheet->GetColor(F_UI_COLOR_DISABLEDTEXT) : GetTextColor(pStyleSheet);
+	const FColor32 TextColor = bDisabled ? pStyleSheet->GetColor(F_UI_COLOR_TEXT_DISABLED) : GetTextColor(pStyleSheet);
 	const FColor32 TextColorDim(TextColor, uint8(TextColor.GetAlphaI8() * 32 / 256));
 	const auto TextStyle = GetTextStyle(pStyleSheet);
 

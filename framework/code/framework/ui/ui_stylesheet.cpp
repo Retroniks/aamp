@@ -24,7 +24,7 @@ extern constexpr FHashKey F_UI_COLOR_SELECTION = "Selection";
 extern constexpr FHashKey F_UI_COLOR_SELECTION_INACTIVE = "SelectionInactive";
 extern constexpr FHashKey F_UI_COLOR_DROPTARGET_VALID = "DropTargetValid";
 extern constexpr FHashKey F_UI_COLOR_DROPTARGET_INVALID = "DropTargetInvalid";
-extern constexpr FHashKey F_UI_COLOR_DISABLEDTEXT = "DisabledText";
+extern constexpr FHashKey F_UI_COLOR_TEXT_DISABLED = "TextDisabled";
 
 // Starts at 1 so a cache with generation 0 never matches a sheet
 uint32 FStyleSheet::ms_NextGeneration = 1;

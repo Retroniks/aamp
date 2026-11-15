@@ -32,7 +32,7 @@ extern const FHashKey F_UI_COLOR_SELECTION;
 extern const FHashKey F_UI_COLOR_SELECTION_INACTIVE;
 extern const FHashKey F_UI_COLOR_DROPTARGET_VALID;
 extern const FHashKey F_UI_COLOR_DROPTARGET_INVALID;
-extern const FHashKey F_UI_COLOR_DISABLEDTEXT;
+extern const FHashKey F_UI_COLOR_TEXT_DISABLED;
 
 // ----------------------------------------------------------------
 // Class:		FStyleBrush
