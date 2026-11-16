@@ -551,6 +551,8 @@ bool AModulePlayerGuiApp::CreateMainWindow()
 		WindowSize.y = m_WindowSizeOverride.y;
 
 	const ivec2 WindowPosition = m_Preferences.ReturnPropertyValue<ivec2>("WindowPosition", ivec2(-1, -1));
+	const bool bWindowSizeOverridden = m_WindowSizeOverride.x != 0 || m_WindowSizeOverride.y != 0;
+	const bool bWindowMaximized = m_Preferences.ReturnPropertyValue<bool>("bWindowMaximized", false) && !bWindowSizeOverridden;
 
 	int iGpuDriver = m_Preferences.ReturnPropertyValue<int>("GpuDriver", 0);
 	FString GpuDriverName;
@@ -596,6 +598,7 @@ bool AModulePlayerGuiApp::CreateMainWindow()
 	WindowDesc.m_Caption = "aamp " AAMP_VERSION;
 	WindowDesc.m_bHidden = true;
 	WindowDesc.m_bCentered = WindowPosition.x < 0 || WindowPosition.y < 0;
+	WindowDesc.m_bMaximized = bWindowMaximized;
 	WindowDesc.m_bResizeable = true;
 	WindowDesc.m_bResizeContent = true;
 	WindowDesc.m_Icon.Read("app/icon.png");
@@ -753,8 +756,9 @@ void AModulePlayerGuiApp::SaveState()
 	// A window size from the command line is not what the user chose, so the window geometry is left as it was saved
 	if (m_WindowSizeOverride.x == 0 && m_WindowSizeOverride.y == 0)
 	{
-		m_Preferences.SetPropertyValue("WindowSize", m_MainWindow->GetSize());
-		m_Preferences.SetPropertyValue("WindowPosition", m_MainWindow->GetPosition());
+		m_Preferences.SetPropertyValue("WindowSize", m_MainWindow->GetNormalSize());
+		m_Preferences.SetPropertyValue("WindowPosition", m_MainWindow->GetNormalPosition());
+		m_Preferences.SetPropertyValue("bWindowMaximized", m_MainWindow->IsMaximized());
 	}
 
 	m_Preferences.SetPropertyValue("DefaultPath", m_MainFrame->GetDefaultOpenPath());
