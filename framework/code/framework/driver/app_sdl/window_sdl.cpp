@@ -10,6 +10,56 @@
 #include "window_sdl.h"
 
 // ----------------------------------------------------------------
+// Struct:		FStartupConcealment
+// Description:	N/A
+// ----------------------------------------------------------------
+struct FStartupConcealment
+{
+	bool m_bEnabled;
+	bool m_bResetX11CompositorBypassHint;
+};
+
+// ----------------------------------------------------------------
+// Function:	ConfigureStartupConcealment
+// Description:	Configure opacity concealment for window startup
+// ----------------------------------------------------------------
+static FStartupConcealment ConfigureStartupConcealment(const FWindowDesc& Info)
+{
+	FStartupConcealment Concealment;
+	Concealment.m_bEnabled = Info.m_bConcealUntilFirstPresent;
+	Concealment.m_bResetX11CompositorBypassHint = false;
+
+	if (!Concealment.m_bEnabled)
+		return Concealment;
+
+#if defined F_PLATFORM_LINUX || defined F_PLATFORM_FREEBSD
+	const char* pVideoDriver = SDL_GetCurrentVideoDriver();
+	if (pVideoDriver != nullptr && SDL_strcmp(pVideoDriver, "x11") == 0)
+	{
+		const char* pBypassCompositorHint = SDL_GetHint(SDL_HINT_VIDEO_X11_NET_WM_BYPASS_COMPOSITOR);
+		if (pBypassCompositorHint == nullptr)
+		{
+			if (!SDL_SetHint(SDL_HINT_VIDEO_X11_NET_WM_BYPASS_COMPOSITOR, "0"))
+			{
+				FLog::Warning("[SDLApp] Failed to configure X11 composition for concealed window creation");
+				Concealment.m_bEnabled = false;
+				return Concealment;
+			}
+
+			Concealment.m_bResetX11CompositorBypassHint = true;
+		}
+		else if (SDL_GetHintBoolean(SDL_HINT_VIDEO_X11_NET_WM_BYPASS_COMPOSITOR, true))
+		{
+			FLog::Warning("[SDLApp] X11 compositor bypass prevents concealed window creation");
+			Concealment.m_bEnabled = false;
+		}
+	}
+#endif
+
+	return Concealment;
+}
+
+// ----------------------------------------------------------------
 // Function:	GetUsableDisplayBounds
 // Description:	Returns true if display bounds could be resolved
 // ----------------------------------------------------------------
@@ -76,66 +126,52 @@ static bool FindBestDisplayBounds(const SDL_Rect& Rect, SDL_Rect& Bounds, bool& 
 
 // ----------------------------------------------------------------
 // Function:	ClampWindowRect
-// Description:	Clamps a window rect inside display bounds
+// Description:	N/A
 // ----------------------------------------------------------------
 static SDL_Rect ClampWindowRect(const SDL_Rect& Rect, const SDL_Rect& Bounds)
 {
+	const int Width = FMin(Rect.w, Bounds.w);
+	const int Height = FMin(Rect.h, Bounds.h);
+
 	return {
-		FClamp(Rect.x, Bounds.x, FMax(Bounds.x, Bounds.x + Bounds.w - Rect.w)),
-		FClamp(Rect.y, Bounds.y, FMax(Bounds.y, Bounds.y + Bounds.h - Rect.h)),
-		Rect.w,
-		Rect.h,
+		FClamp(Rect.x, Bounds.x, Bounds.x + Bounds.w - Width),
+		FClamp(Rect.y, Bounds.y, Bounds.y + Bounds.h - Height),
+		Width,
+		Height,
 	};
 }
 
 // ----------------------------------------------------------------
-// Struct:		FStartupConcealment
-// Description:	Configures opacity concealment for window startup
+// Function:	ClampWindowToDisplay
+// Description:	N/A
 // ----------------------------------------------------------------
-struct FStartupConcealment
+static void ClampWindowToDisplay(SDL_Window* pWindow)
 {
-	bool m_bEnabled;
-	bool m_bResetX11CompositorBypassHint;
-};
+	SDL_Rect ClientRect;
+	SDL_GetWindowPosition(pWindow, &ClientRect.x, &ClientRect.y);
+	SDL_GetWindowSize(pWindow, &ClientRect.w, &ClientRect.h);
 
-// ----------------------------------------------------------------
-// Function:	ConfigureStartupConcealment
-// Description:	Configure opacity concealment for window startup
-// ----------------------------------------------------------------
-static FStartupConcealment ConfigureStartupConcealment(const FWindowDesc& Info)
-{
-	FStartupConcealment Concealment;
-	Concealment.m_bEnabled = Info.m_bConcealUntilFirstPresent;
-	Concealment.m_bResetX11CompositorBypassHint = false;
+	// SDL reports the client area without the borders
+	int Top = 0;
+	int Left = 0;
+	int Bottom = 0;
+	int Right = 0;
+	SDL_GetWindowBordersSize(pWindow, &Top, &Left, &Bottom, &Right);
 
-	if (!Concealment.m_bEnabled)
-		return Concealment;
+	const SDL_Rect FrameRect = { ClientRect.x - Left, ClientRect.y - Top, ClientRect.w + Left + Right, ClientRect.h + Top + Bottom };
 
-#if defined F_PLATFORM_LINUX || defined F_PLATFORM_FREEBSD
-	const char* pVideoDriver = SDL_GetCurrentVideoDriver();
-	if (pVideoDriver != nullptr && SDL_strcmp(pVideoDriver, "x11") == 0)
-	{
-		const char* pBypassCompositorHint = SDL_GetHint(SDL_HINT_VIDEO_X11_NET_WM_BYPASS_COMPOSITOR);
-		if (pBypassCompositorHint == nullptr)
-		{
-			if (!SDL_SetHint(SDL_HINT_VIDEO_X11_NET_WM_BYPASS_COMPOSITOR, "0"))
-			{
-				FLog::Warning("[SDLApp] Failed to configure X11 composition for concealed window creation");
-				Concealment.m_bEnabled = false;
-				return Concealment;
-			}
+	SDL_Rect DisplayBounds;
+	bool bOverlapsDisplay = false;
+	if (!FindBestDisplayBounds(FrameRect, DisplayBounds, bOverlapsDisplay))
+		return;
 
-			Concealment.m_bResetX11CompositorBypassHint = true;
-		}
-		else if (SDL_GetHintBoolean(SDL_HINT_VIDEO_X11_NET_WM_BYPASS_COMPOSITOR, true))
-		{
-			FLog::Warning("[SDLApp] X11 compositor bypass prevents concealed window creation");
-			Concealment.m_bEnabled = false;
-		}
-	}
-#endif
+	const SDL_Rect ClampedRect = ClampWindowRect(FrameRect, DisplayBounds);
+	if (SDL_RectsEqual(&ClampedRect, &FrameRect))
+		return;
 
-	return Concealment;
+	SDL_SetWindowSize(pWindow, ClampedRect.w - Left - Right, ClampedRect.h - Top - Bottom);
+	SDL_SetWindowPosition(pWindow, ClampedRect.x + Left, ClampedRect.y + Top);
+	SDL_SyncWindow(pWindow);
 }
 
 // ----------------------------------------------------------------
@@ -465,6 +501,9 @@ bool FWindow_SDL::Create(const FWindowDesc& Info)
 	}
 
 	SDL_SetPointerProperty(SDL_GetWindowProperties(m_pSDLWindow), "FWindow", this);
+
+	// Clamp window size
+	ClampWindowToDisplay(m_pSDLWindow);
 
 	// Capture normal geometry before a maximized window is shown
 	m_NormalPosition = GetPosition();
