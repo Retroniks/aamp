@@ -79,8 +79,6 @@ class FWindow : public FClass
 	F_CLASS_DECLARE(FWindow, FClass);
 
 public:
-	FWindow() : m_pCallbacks(nullptr), m_pGpuContext(nullptr) { }
-
 	// Show window
 	virtual void Show() pure;
 	// Hide window
@@ -129,6 +127,6 @@ public:
 	FGpuContext* GetGpuContext() const { return m_pGpuContext; }
 
 protected:
-	FWindowCallbacks* m_pCallbacks;
-	FGpuContext* m_pGpuContext;
+	FWindowCallbacks* m_pCallbacks = nullptr;
+	FGpuContext* m_pGpuContext = nullptr;
 };
