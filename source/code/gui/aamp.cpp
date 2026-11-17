@@ -59,7 +59,9 @@ constexpr float32 AAMP_SMOKE_TEST_MAX_SECONDS = 3600.0f;
 constexpr FCommandLineSwitchDef AAMP_SWITCH_BASEPATH = { 0, "basepath", "Set base path", FCommandLineSwitchDef::REQUIRE_VALUE };
 constexpr FCommandLineSwitchDef AAMP_SWITCH_GPU_DRIVER = { 0, "gpu-driver", "Override the GPU driver class name", FCommandLineSwitchDef::REQUIRE_VALUE };
 constexpr FCommandLineSwitchDef AAMP_SWITCH_GPU_VALIDATION = { 0, "gpu-validation", "GPU validation level, 0 = off, 1 = validation, 2 = extended validation", FCommandLineSwitchDef::REQUIRE_VALUE };
+#ifdef A_ENABLE_PIPELINE_RECORD
 constexpr FCommandLineSwitchDef AAMP_SWITCH_GPU_RECORD_PIPELINES = { 0, "gpu-record-pipelines", "Write the pipelines used back to the data directory", 0 };
+#endif
 constexpr FCommandLineSwitchDef AAMP_SWITCH_WIDTH = { 0, "width", "Override the window width", FCommandLineSwitchDef::REQUIRE_VALUE };
 constexpr FCommandLineSwitchDef A_SWITCH_DISPLAY_SCALE = { 0, "display-scale", "Override the UI display scale (0.25 to 8)", FCommandLineSwitchDef::REQUIRE_VALUE };
 constexpr FCommandLineSwitchDef AAMP_SWITCH_HEIGHT = { 0, "height", "Override the window height", FCommandLineSwitchDef::REQUIRE_VALUE };
@@ -94,7 +96,7 @@ const FStaticString g_aGpuDrivers[] = {
 
 // ----------------------------------------------------------------
 // Function:	GetPipelineRecordFile
-// Description:	Records ship with the application data and one only replays on the context that wrote it
+// Description:	N/A
 // ----------------------------------------------------------------
 static FString GetPipelineRecordFile(const FGpuContext* pGpuContext)
 {
@@ -136,8 +138,8 @@ int AModulePlayerGuiApp::Initialize(int nArgs, const char** ppArgs, LOptions Opt
 
 	m_MainWindow->SetCallbacks(this);
 
-	ReplayPipelinesAndStartRecord();
-
+	ReplayPipelines();
+	StartPipelineRecord();
 	CreateRenderResources();
 
 	if (!CreateUserInterface())
@@ -508,7 +510,9 @@ bool AModulePlayerGuiApp::CollectCommandLineDefs(FCommandLineDefCollector& rDefC
 		rDefCollector.AddSwitch(AAMP_SWITCH_BASEPATH) &&
 		rDefCollector.AddSwitch(AAMP_SWITCH_GPU_DRIVER) &&
 		rDefCollector.AddSwitch(AAMP_SWITCH_GPU_VALIDATION) &&
+#ifdef A_ENABLE_PIPELINE_RECORD
 		rDefCollector.AddSwitch(AAMP_SWITCH_GPU_RECORD_PIPELINES) &&
+#endif
 		rDefCollector.AddSwitch(AAMP_SWITCH_WIDTH) &&
 		rDefCollector.AddSwitch(A_SWITCH_DISPLAY_SCALE) &&
 		rDefCollector.AddSwitch(AAMP_SWITCH_HEIGHT) &&
@@ -522,17 +526,19 @@ bool AModulePlayerGuiApp::CollectCommandLineDefs(FCommandLineDefCollector& rDefC
 // ----------------------------------------------------------------
 void AModulePlayerGuiApp::MountFileSystem()
 {
-	// FApplication has already parsed the command line against the switches from CollectCommandLineDefs
 	const FCommandLine& CommandLine = GetCommandLine();
+#ifdef A_ENABLE_PIPELINE_RECORD
+	const bool bRecordPipelines = CommandLine.HasSwitch(AAMP_SWITCH_GPU_RECORD_PIPELINES);
+#else
+	const bool bRecordPipelines = false;
+#endif
 
 	FPath BasePath;
 	FString BasePathString;
 	if (CommandLine.GetSwitchValue(AAMP_SWITCH_BASEPATH, BasePathString))
 		BasePath = FPath::ConstructDirectory(BasePathString);
 
-	m_bRecordPipelines = CommandLine.HasSwitch(AAMP_SWITCH_GPU_RECORD_PIPELINES);
-
-	FVirtualFileSystem::Mount("", BasePath, m_bRecordPipelines);
+	FVirtualFileSystem::Mount("", BasePath, bRecordPipelines);
 	FVirtualFileSystem::MountSave("", "aamp");
 	FVirtualFileSystem::MountArchive("", FPath::ConstructFilename("aamp.pk"));
 }
@@ -782,7 +788,7 @@ void AModulePlayerGuiApp::DestroyGraphics()
 		pGpuContext->Activate();
 		pGpuContext->WaitForGpuIdle();
 
-		StopAndSavePipelineRecord();
+		StopPipelineRecord();
 	}
 
 	// The user interface outlives the context, so the widgets free their GPU resources here
@@ -1272,59 +1278,68 @@ void AModulePlayerGuiApp::UpdateAutoVolume(const FStepInfo& StepInfo)
 }
 
 // ----------------------------------------------------------------
-// Function:	ReplayPipelinesAndStartRecord
+// Function:	ReplayPipelines
 // Description:	N/A
 // ----------------------------------------------------------------
-void AModulePlayerGuiApp::ReplayPipelinesAndStartRecord()
+void AModulePlayerGuiApp::ReplayPipelines()
 {
 	FGpuContext* pGpuContext = m_MainWindow->GetGpuContext();
-	const FString Filename = GetPipelineRecordFile(pGpuContext);
+	FGpuPipelineRecord Record(pGpuContext);
 
-	// A missing record is the normal case until this context has one, so avoid the warning an archive mount logs on open
-	if (FVirtualFileSystem::FileExists(Filename))
-	{
-		FUniquePtr<FReader> Reader = FVirtualFileSystem::OpenRead(Filename);
-
-		// A record is authored and shipped with the data, so one this build cannot read is a developer error
-		FGpuPipelineRecord Record(pGpuContext);
-		if (Reader != nullptr && F_VERIFY(Record.Read(*Reader)))
-			pGpuContext->ReplayPipelines(Record);
-	}
-
-	// A record adds to the replayed set rather than replacing it, so it starts after the replay above
-	if (m_bRecordPipelines)
-		pGpuContext->StartPipelineRecord();
+	FUniquePtr<FReader> Reader = FVirtualFileSystem::OpenRead(GetPipelineRecordFile(pGpuContext));
+	if (Reader != nullptr && F_VERIFY(Record.Read(*Reader)))
+		pGpuContext->ReplayPipelines(Record);
 }
 
 // ----------------------------------------------------------------
-// Function:	StopAndSavePipelineRecord
+// Function:	StartPipelineRecord
 // Description:	N/A
 // ----------------------------------------------------------------
-void AModulePlayerGuiApp::StopAndSavePipelineRecord()
+void AModulePlayerGuiApp::StartPipelineRecord()
 {
-	if (!m_bRecordPipelines)
+#ifdef A_ENABLE_PIPELINE_RECORD
+	const FCommandLine& CommandLine = GetCommandLine();
+	const bool bRecordPipelines = CommandLine.HasSwitch(A_SWITCH_GPU_RECORD_PIPELINES);
+
+	if (bRecordPipelines)
+	{
+		FGpuContext* pGpuContext = m_MainWindow->GetGpuContext();
+		pGpuContext->StartPipelineRecord();
+	}
+#endif
+}
+
+// ----------------------------------------------------------------
+// Function:	StopPipelineRecord
+// Description:	N/A
+// ----------------------------------------------------------------
+void AModulePlayerGuiApp::StopPipelineRecord()
+{
+#ifdef A_ENABLE_PIPELINE_RECORD
+	const FCommandLine& CommandLine = GetCommandLine();
+	const bool bRecordPipelines = CommandLine.HasSwitch(A_SWITCH_GPU_RECORD_PIPELINES);
+	if (!bRecordPipelines)
 		return;
 
 	FGpuContext* pGpuContext = m_MainWindow->GetGpuContext();
-
-	// Contexts that build no pipeline objects record nothing, keep whatever the data already holds
 	const FGpuPipelineRecord Record = pGpuContext->StopPipelineRecord();
 	if (Record.IsEmpty())
 		return;
 
 	const FString Filename = GetPipelineRecordFile(pGpuContext);
-
 	FUniquePtr<FWriter> Writer = FVirtualFileSystem::OpenWrite(Filename);
+
 	if (Writer != nullptr && Record.Write(*Writer))
 	{
-		FLog::Info("[GPU] Wrote %d recorded pipeline(s) to '%s'", Record.GetRecordedGraphicsDescs().GetNum(), Filename.GetPtr());
+		FLog::Info("Wrote %d recorded pipeline(s) to '%s'", Record.GetRecordedGraphicsDescs().GetNum(), Filename.GetPtr());
 	}
 	else
 	{
-		FLog::Error("[GPU] Failed to write pipeline record '%s'", Filename.GetPtr());
+		FLog::Error("Failed to write pipeline record '%s'", Filename.GetPtr());
 		Writer.Reset();
 		FVirtualFileSystem::DeleteFile(Filename);
 	}
+#endif
 }
 
 // ----------------------------------------------------------------

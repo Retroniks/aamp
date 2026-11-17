@@ -154,10 +154,12 @@ private:
 	// Lower the volume while the limiter is reducing the gain
 	void UpdateAutoVolume(const FStepInfo&);
 
-	// Replay the shipped pipeline record and start recording if requested
-	void ReplayPipelinesAndStartRecord();
-	// Stop recording and write the pipeline record
-	void StopAndSavePipelineRecord();
+	// Replay the existing pipelines
+	void ReplayPipelines();
+	// Start recording pipelines
+	void StartPipelineRecord();
+	// Stop recording and write the pipeline file
+	void StopPipelineRecord();
 
 	// Load the selected style sheet for the display scale
 	FStyleSheet* LoadStyleSheet(float32 DisplayScale);
@@ -219,6 +221,5 @@ private:
 
 	int m_iLoadedStyle = -1;
 	bool m_bStyleChangePending = false;
-	bool m_bRecordPipelines = false;
 	bool m_bSmokeTest = false;
 };

@@ -17,3 +17,11 @@ function Unit:Init()
 	self.working_directory = "../../data/"
 	self.rc_files = { "aamp.rc" }
 end
+
+function Unit:PatchLocal(settings, target, config)
+	self:DefaultPatchLocal(settings, target, config)
+
+	if config.name ~= "release" then
+		settings.cc.defines:Add("A_ENABLE_PIPELINE_RECORD=1")
+	end
+end
