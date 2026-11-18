@@ -54,7 +54,7 @@ public:
 
 	virtual bool Create(FWindow*, const FGpuContextDesc&) override;
 	virtual void Destroy() override;
-	virtual void PageFlip();
+	virtual void PageFlip() pure;
 
 	virtual void StageShaderBinary(FGpuShaderBinary&& Binary) override final;
 	virtual void CommitShaderBinaries() override final;

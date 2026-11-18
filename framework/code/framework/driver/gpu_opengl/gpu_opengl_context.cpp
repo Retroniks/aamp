@@ -260,8 +260,10 @@ void FGpuContext_OpenGL::Dispatch(FGpuCommandBufferDesc& Buffer)
 				const auto ClearFlags = pCommandData->m_ClearFlags;
 
 				InsertMemoryBarrier(pCommandData->m_BarrierFlags);
+
 				if (pCommandData->m_pFramebuffer == nullptr && pCommandData->m_pSwapchainDesc != nullptr)
 					ApplySwapchainDesc(*pCommandData->m_pSwapchainDesc);
+
 				SetFramebuffer(pCommandData->m_pFramebuffer, pCommandData->m_ColorAttachmentMipLevel, pCommandData->m_ColorAttachmentLayer);
 				ViewportCache = 0; // Reset viewport cache
 
@@ -541,14 +543,6 @@ void FGpuContext_OpenGL::WaitForGpuIdle()
 }
 
 // ----------------------------------------------------------------
-// Function:	PageFlip
-// Description:	N/A
-// ----------------------------------------------------------------
-void FGpuContext_OpenGL::PageFlip()
-{
-}
-
-// ----------------------------------------------------------------
 // Function:	FlushDeleteQueue
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -593,7 +587,7 @@ FGpuTransferBuffer* FGpuContext_OpenGL::CreateTransferBuffer(const FGpuTransferB
 
 // ----------------------------------------------------------------
 // Function:	ApplySwapchainDesc
-// Description:	Apply swapchain settings recorded by the app, OpenGL has no acquire so they apply at once
+// Description:	N/A
 // ----------------------------------------------------------------
 void FGpuContext_OpenGL::ApplySwapchainDesc(const FGpuSwapchainDesc& Desc)
 {

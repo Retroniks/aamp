@@ -11,6 +11,8 @@
 #include <framework/driver/gpu_opengl/gpu_opengl_context.h>
 #include <framework/driver/app_sdl/window_sdl.h>
 
+#define F_GL_FINISH_ON_RESIZE // Windows can stall or crash driver when resizing and copying a redirection bitmap with outstanding GPU work (Tested on both Intel and NVIDIA drivers)
+
 // ----------------------------------------------------------------
 // Class:		FGpuContext_OpenGL_SDL
 // Description:	OpenGL with SDL context handling
@@ -32,6 +34,9 @@ protected:
 private:
 	SDL_Window* m_pSDLWindow = nullptr;
 	SDL_GLContext m_pSDLGLContext = nullptr;
+#ifdef F_GL_FINISH_ON_RESIZE
+	ivec2 m_LastSwapchainSize = { 0, 0 };
+#endif
 };
 
 // ----------------------------------------------------------------
@@ -109,6 +114,10 @@ void FGpuContext_OpenGL_SDL::Destroy()
 
 	m_pSDLGLContext = nullptr;
 	m_pSDLWindow = nullptr;
+
+#ifdef F_GL_FINISH_ON_RESIZE
+	m_LastSwapchainSize = ivec2(0, 0);
+#endif
 }
 
 // ----------------------------------------------------------------
@@ -142,10 +151,15 @@ void FGpuContext_OpenGL_SDL::PageFlip()
 	F_ASSERT(m_pSDLGLContext != nullptr);
 	F_PROFILER_SCOPE();
 
-	// Page flip
-	SDL_GL_SwapWindow(m_pSDLWindow);
+#ifdef F_GL_FINISH_ON_RESIZE
+	if (m_LastSwapchainSize != m_SwapchainDesc.m_Size)
+	{
+		glFinish();
+		m_LastSwapchainSize = m_SwapchainDesc.m_Size;
+	}
+#endif
 
-	LSuperClass::PageFlip();
+	SDL_GL_SwapWindow(m_pSDLWindow);
 }
 
 // ----------------------------------------------------------------
