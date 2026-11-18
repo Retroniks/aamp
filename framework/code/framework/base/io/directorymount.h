@@ -33,6 +33,8 @@ public:
 
 	// Returns metadata for a relative file or directory path
 	virtual bool GetFileInfo(const FPath& RelativePath, FFileInfo& rInfo) const override final;
+	// Returns the path on disk from a virtual path, or returns false it no physical path exists
+	virtual bool GetPhysicalPath(const FPath& VirtualPath, FPath& rPhysicalPath) const override final;
 	// Returns a description of this directory
 	virtual FString GetDescription() const override final;
 	// Returns true if this directory was mounted writable

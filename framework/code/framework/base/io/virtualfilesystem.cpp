@@ -84,43 +84,34 @@ static FString NormalizeDrive(const FString& Drive)
 }
 
 // ----------------------------------------------------------------
-// Function:	SplitDrive
-// Description:	Splits a virtual path into a drive and a mount-relative
-//				remainder. Returns false if there is no drive prefix
+// Function:	SplitMountPath
+// Description:	Splits a non-absolute path into its drive and mount path
 // ----------------------------------------------------------------
-static bool SplitDrive(const FString& Path, FString& rDrive, FPath& rRest)
+static bool SplitMountPath(const FPath& Path, FString& rDrive, FPath& rMountPath)
 {
-	int iSlash = Path.Find('/');
-	const int iBackslash = Path.Find('\\');
-	if (iBackslash != F_STRING_INVALID_POSITION && (iSlash == F_STRING_INVALID_POSITION || iBackslash < iSlash))
-		iSlash = iBackslash;
+	rDrive.Clear();
+	rMountPath = Path;
 
-	const int iColon = Path.Find(':');
+	// A path without a drive is on the default drive
+	if (Path.IsVirtualPath())
+	{
+		const FString& String = Path.GetPosixString();
+		const int iColon = String.Find(':');
+		rDrive = String.GetSubstring(0, iColon);
 
-	// A drive is at least two characters to avoid colliding with OS drive letters (C:)
-	if (iColon < 2 || (iSlash != F_STRING_INVALID_POSITION && iSlash < iColon))
-		return false;
+		FString Remainder = String.GetSubstring(iColon + 1);
+		if (Remainder.IsNonEmpty() && (Remainder[0] == '/' || Remainder[0] == '\\'))
+			Remainder.RemoveAt(0);
 
-	rDrive = Path.GetSubstring(0, iColon);
+		rMountPath = FPath::ConstructFilename(Remainder);
+		if (Path.IsDirectoryPath() && !rMountPath.IsDirectoryPath())
+			rMountPath = FPath::ConstructDirectory(rMountPath);
+	}
 
-	FString Remainder = Path.GetSubstring(iColon + 1);
-	if (Remainder.IsNonEmpty() && (Remainder[0] == '/' || Remainder[0] == '\\'))
-		Remainder.RemoveAt(0);
+	F_ASSERT(rMountPath.IsRelative());
+	rMountPath.Normalize();
 
-	rRest = FPath::ConstructFilename(Remainder);
-
-	return true;
-}
-
-// ----------------------------------------------------------------
-// Function:	PrepareMountPath
-// Description:	Normalizes and validates a path
-// ----------------------------------------------------------------
-static bool PrepareMountPath(FPath& rPath)
-{
-	F_ASSERT(rPath.IsRelative());
-	rPath.Normalize();
-	return rPath.IsEscaping() == false;
+	return !rMountPath.IsEscaping();
 }
 
 // ----------------------------------------------------------------
@@ -377,12 +368,8 @@ FUniquePtr<FReader> FVirtualFileSystem::OpenRead(const FString& VirtualPath)
 	}
 
 	FString Drive;
-	FPath Rest;
-
-	const bool bHasDrive = SplitDrive(VirtualPath, Drive, Rest);
-	if (!bHasDrive)
-		Rest = FilePath;
-	if (!PrepareMountPath(Rest))
+	FPath MountPath;
+	if (!SplitMountPath(FilePath, Drive, MountPath))
 		return nullptr;
 
 	// Walk mounts newest-first so the last-mounted source wins
@@ -392,14 +379,14 @@ FUniquePtr<FReader> FVirtualFileSystem::OpenRead(const FString& VirtualPath)
 		FMountEntry& rEntry = rMounts[i];
 		if (rEntry.m_Drive == Drive)
 		{
-			FUniquePtr<FReader> Reader = rEntry.m_Mount->OpenRead(Rest);
+			FUniquePtr<FReader> Reader = rEntry.m_Mount->OpenRead(MountPath);
 			if (Reader.IsValid())
 				return FUniquePtr<FReader>(new FVirtualReader(FMove(Reader), VirtualPath));
 		}
 	}
 
 	// Disk fallback for drive-less paths only
-	if (!bHasDrive)
+	if (Drive.IsEmpty())
 	{
 		FUniquePtr<FReader> Reader(new FBlockFileReader(FilePath));
 		if (Reader->IsReady())
@@ -431,11 +418,8 @@ FUniquePtr<FWriter> FVirtualFileSystem::OpenWrite(const FString& VirtualPath)
 	}
 
 	FString Drive;
-	FPath Rest;
-	const bool bHasDrive = SplitDrive(VirtualPath, Drive, Rest);
-	if (!bHasDrive)
-		Rest = FilePath;
-	if (!PrepareMountPath(Rest))
+	FPath MountPath;
+	if (!SplitMountPath(FilePath, Drive, MountPath))
 		return nullptr;
 
 	FArray<FMountEntry>& rMounts = GetMounts();
@@ -445,13 +429,13 @@ FUniquePtr<FWriter> FVirtualFileSystem::OpenWrite(const FString& VirtualPath)
 		if (rEntry.m_Drive != Drive || !rEntry.m_Mount->IsWritable())
 			continue;
 
-		FUniquePtr<FWriter> Writer = rEntry.m_Mount->OpenWrite(Rest);
+		FUniquePtr<FWriter> Writer = rEntry.m_Mount->OpenWrite(MountPath);
 		if (Writer.IsValid())
 			return Writer;
 	}
 
 	// Disk fallback for drive-less paths only
-	if (!bHasDrive)
+	if (Drive.IsEmpty())
 	{
 		if (!FilePath.CreateDirectoriesOnDisk())
 			return nullptr;
@@ -499,11 +483,8 @@ bool FVirtualFileSystem::DeleteFile(const FString& VirtualPath)
 	}
 
 	FString Drive;
-	FPath Rest;
-	const bool bHasDrive = SplitDrive(VirtualPath, Drive, Rest);
-	if (!bHasDrive)
-		Rest = FilePath;
-	if (!PrepareMountPath(Rest))
+	FPath MountPath;
+	if (!SplitMountPath(FilePath, Drive, MountPath))
 		return false;
 
 	FArray<FMountEntry>& rMounts = GetMounts();
@@ -511,10 +492,10 @@ bool FVirtualFileSystem::DeleteFile(const FString& VirtualPath)
 	{
 		FMountEntry& rEntry = rMounts[i];
 		if (rEntry.m_Drive == Drive && rEntry.m_Mount->IsWritable())
-			return rEntry.m_Mount->DeleteFile(Rest);
+			return rEntry.m_Mount->DeleteFile(MountPath);
 	}
 
-	if (!bHasDrive)
+	if (Drive.IsEmpty())
 	{
 		FFileInfo Info;
 		return FFileSystem::GetFileInfo(FilePath, Info) && Info.IsFile() && FFileSystem::DeleteFile(FilePath);
@@ -535,13 +516,8 @@ bool FVirtualFileSystem::Walk(const FPath& BasePath, const FString& Pattern, boo
 		return FFileSystem::Walk(BasePath, Pattern, bRecursive, rWalker);
 
 	FString Drive;
-	FPath Rest;
-	const bool bHasDrive = SplitDrive(BasePath, Drive, Rest);
-	if (!bHasDrive)
-		Rest = BasePath;
-	if (!Rest.IsDirectoryPath())
-		Rest = FPath::ConstructDirectory(Rest);
-	if (!PrepareMountPath(Rest))
+	FPath MountPath;
+	if (!SplitMountPath(BasePath, Drive, MountPath))
 		return false;
 
 	bool bWalkedMount = false;
@@ -554,11 +530,11 @@ bool FVirtualFileSystem::Walk(const FPath& BasePath, const FString& Pattern, boo
 		if (rEntry.m_Drive != Drive)
 			continue;
 
-		if (rEntry.m_Mount->Walk(Rest, Pattern, bRecursive, Walker))
+		if (rEntry.m_Mount->Walk(MountPath, Pattern, bRecursive, Walker))
 			bWalkedMount = true;
 	}
 
-	if (!bHasDrive && FFileSystem::DirectoryExists(BasePath))
+	if (Drive.IsEmpty() && FFileSystem::DirectoryExists(BasePath))
 		return FFileSystem::Walk(BasePath, Pattern, bRecursive, Walker) || bWalkedMount;
 
 	return bWalkedMount;
@@ -576,25 +552,77 @@ bool FVirtualFileSystem::GetFileInfo(const FString& VirtualPath, FFileInfo& rInf
 		return FFileSystem::GetFileInfo(Path, rInfo);
 
 	FString Drive;
-	FPath Rest;
-	const bool bHasDrive = SplitDrive(VirtualPath, Drive, Rest);
-	if (!bHasDrive)
-		Rest = Path;
-	else if (Path.IsDirectoryPath() && !Rest.IsDirectoryPath())
-		Rest = FPath::ConstructDirectory(Rest);
-	if (!PrepareMountPath(Rest))
+	FPath MountPath;
+	if (!SplitMountPath(Path, Drive, MountPath))
 		return false;
 
 	FArray<FMountEntry>& rMounts = GetMounts();
 	for (int i = rMounts.GetNum(); i--;)
 	{
 		FMountEntry& rEntry = rMounts[i];
-		if (rEntry.m_Drive == Drive && rEntry.m_Mount->GetFileInfo(Rest, rInfo))
+		if (rEntry.m_Drive == Drive && rEntry.m_Mount->GetFileInfo(MountPath, rInfo))
 			return true;
 	}
 
-	if (!bHasDrive)
+	if (Drive.IsEmpty())
 		return FFileSystem::GetFileInfo(Path, rInfo);
+
+	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	GetPhysicalPath
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FVirtualFileSystem::GetPhysicalPath(const FString& VirtualPath, FPath& rPhysicalPath)
+{
+	const FPath Path = FPath::ConstructAuto(VirtualPath);
+
+	// An OS path is already physical
+	if (Path.IsAbsolute())
+	{
+		rPhysicalPath = Path;
+		return true;
+	}
+
+	// Split into drive and mount path
+	FString Drive;
+	FPath MountPath;
+	if (!SplitMountPath(Path, Drive, MountPath))
+		return false;
+
+	// An existing path in the mount a read would use
+	const FArray<FMountEntry>& Mounts = GetMounts();
+	for (int i = Mounts.GetNum(); i--;)
+	{
+		const FMountEntry& Entry = Mounts[i];
+		FFileInfo Info;
+		if (Entry.m_Drive == Drive && Entry.m_Mount->GetFileInfo(MountPath, Info))
+			return Entry.m_Mount->GetPhysicalPath(MountPath, rPhysicalPath);
+	}
+
+	// An existing default drive path on disk
+	FFileInfo Info;
+	if (Drive.IsEmpty() && FFileSystem::GetFileInfo(Path, Info))
+	{
+		rPhysicalPath = Path;
+		return true;
+	}
+
+	// A missing path in the mount a write would use
+	for (int i = Mounts.GetNum(); i--;)
+	{
+		const FMountEntry& Entry = Mounts[i];
+		if (Entry.m_Drive == Drive && Entry.m_Mount->IsWritable())
+			return Entry.m_Mount->GetPhysicalPath(MountPath, rPhysicalPath);
+	}
+
+	// A missing default drive path on disk
+	if (Drive.IsEmpty())
+	{
+		rPhysicalPath = Path;
+		return true;
+	}
 
 	return false;
 }

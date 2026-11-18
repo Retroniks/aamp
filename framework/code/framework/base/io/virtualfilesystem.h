@@ -66,6 +66,8 @@ public:
 	static bool DeleteFile(const FString& VirtualPath);
 	// Returns metadata for the resolved virtual file
 	static bool GetFileInfo(const FString& VirtualPath, FFileInfo& rInfo);
+	// Returns the path on disk from a virtual path, or returns false it no physical path exists
+	static bool GetPhysicalPath(const FString& VirtualPath, FPath& rPhysicalPath);
 	// Walk all files in a virtual directory and optionally its subdirectories
 	static bool Walk(const FPath& BasePath, const FString& Pattern, bool bRecursive, FFileSystemWalker& rWalker);
 	// Collect all files matching the pattern across the drive's mounts. Returns drive-qualified virtual paths

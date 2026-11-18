@@ -37,6 +37,8 @@ public:
 
 	// Returns metadata for a relative file or directory path
 	virtual bool GetFileInfo(const FPath& RelativePath, FFileInfo& rInfo) const pure;
+	// Returns the path on disk from a virtual path, or returns false it no physical path exists
+	virtual bool GetPhysicalPath(const FPath& /*VirtualPath*/, FPath& /*rPhysicalPath*/) const { return false; }
 	// Returns a description of this backend
 	virtual FString GetDescription() const pure;
 	// Returns true if this backend supports writing

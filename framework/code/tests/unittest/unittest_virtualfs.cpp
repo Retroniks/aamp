@@ -1075,3 +1075,68 @@ static int FUnitTest_VFS_FileInfoOverlay()
 	return 0;
 }
 F_UNITTEST_REGISTER("FVirtualFileSystem", "FileInfoOverlay", FUnitTest_VFS_FileInfoOverlay);
+
+// ----------------------------------------------------------------
+// Function:	FUnitTest_VFS_GetPhysicalPath
+// Description:	N/A
+// ----------------------------------------------------------------
+static int FUnitTest_VFS_GetPhysicalPath()
+{
+	FVirtualFileSystem::UnmountAll();
+
+	FGuid64 GuidWrite;
+	FGuid64 GuidRead;
+	GuidWrite.Generate();
+	GuidRead.Generate();
+	const FString DirWrite = GuidWrite.GetStringValue();
+	const FString DirRead = GuidRead.GetStringValue();
+	if (!FFileSystem::CreateDirectory(DirWrite) || !FFileSystem::CreateDirectory(DirRead))
+		return __LINE__;
+	if (!WriteDiskFile(DirWrite + "/both.txt", "write") || !WriteDiskFile(DirRead + "/both.txt", "read"))
+		return __LINE__;
+	if (!WriteDiskFile(DirWrite + "/write.txt", "write"))
+		return __LINE__;
+
+	const FPath WriteRoot = FPath::ConstructDirectory(DirWrite);
+	const FPath ReadRoot = FPath::ConstructDirectory(DirRead);
+	FVirtualFileSystem::Mount("data", WriteRoot, true);
+	FVirtualFileSystem::Mount("data", ReadRoot, false);
+	FVirtualFileSystem::Mount("ro", ReadRoot, false);
+	FVirtualFileSystem::Mount("mem", FUniquePtr<FMount>(new FTestMount));
+
+	int Result = 0;
+	FPath Physical;
+
+	// Existing files resolve in the topmost mount
+	if (!FVirtualFileSystem::GetPhysicalPath("data:/both.txt", Physical) || Physical != ReadRoot + FPath::ConstructFilename("both.txt"))
+		Result = __LINE__;
+	else if (!FVirtualFileSystem::GetPhysicalPath("data:/write.txt", Physical) || Physical != WriteRoot + FPath::ConstructFilename("write.txt"))
+		Result = __LINE__;
+	// Missing paths resolve in the writable mount
+	else if (!FVirtualFileSystem::GetPhysicalPath("data:/sub/new.txt", Physical) || Physical != WriteRoot + FPath::ConstructFilename("sub/new.txt"))
+		Result = __LINE__;
+	else if (!FVirtualFileSystem::GetPhysicalPath("data:/sub/", Physical) || Physical != WriteRoot + FPath::ConstructDirectory("sub/") || !Physical.IsDirectoryPath())
+		Result = __LINE__;
+	// No writable mount
+	else if (FVirtualFileSystem::GetPhysicalPath("ro:/missing.txt", Physical))
+		Result = __LINE__;
+	// Backend not on disk
+	else if (FVirtualFileSystem::GetPhysicalPath("mem:/mem.txt", Physical))
+		Result = __LINE__;
+	else if (FVirtualFileSystem::GetPhysicalPath("data:/../escaped.txt", Physical))
+		Result = __LINE__;
+	else if (FVirtualFileSystem::GetPhysicalPath("nodrive:/file.txt", Physical))
+		Result = __LINE__;
+	// Drive-less paths fall back to disk
+	else if (!FVirtualFileSystem::GetPhysicalPath("missing.txt", Physical) || Physical != FPath::ConstructFilename("missing.txt"))
+		Result = __LINE__;
+
+	FVirtualFileSystem::UnmountAll();
+	FFileSystem::DeleteFile(DirWrite + "/both.txt");
+	FFileSystem::DeleteFile(DirWrite + "/write.txt");
+	FFileSystem::DeleteFile(DirRead + "/both.txt");
+	FFileSystem::DeleteDirectory(DirWrite);
+	FFileSystem::DeleteDirectory(DirRead);
+	return Result;
+}
+F_UNITTEST_REGISTER("FVirtualFileSystem", "GetPhysicalPath", FUnitTest_VFS_GetPhysicalPath);

@@ -127,6 +127,19 @@ bool FDirectoryMount::GetFileInfo(const FPath& RelativePath, FFileInfo& rInfo) c
 }
 
 // ----------------------------------------------------------------
+// Function:	GetPhysicalPath
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FDirectoryMount::GetPhysicalPath(const FPath& VirtualPath, FPath& rPhysicalPath) const
+{
+	F_ASSERT(VirtualPath.IsRelative());
+
+	rPhysicalPath = m_Directory + VirtualPath;
+
+	return true;
+}
+
+// ----------------------------------------------------------------
 // Function:	GetDescription
 // Description:	N/A
 // ----------------------------------------------------------------
