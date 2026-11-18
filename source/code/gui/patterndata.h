@@ -98,23 +98,16 @@ struct APatternLayout
 	// Returns the channel at a distance from the left of the view or -1 in the gutter and the gaps, without an upper bound
 	int GetChannelAt(int x) const;
 
-	// Visible fields in screen order
 	LField m_aFields[int(APatternField::COUNT)] = {};
 	int m_nFields = 0;
-	// Width of the row number gutter without the gap after it
 	int m_GutterWidth = 0;
-	// Width of a channel without the gap after it
 	int m_ColumnWidth = 0;
 	int m_ChannelGap = 0;
 	int m_BorderWidth = 0;
-	// Distance from the top and bottom of a row to the ends of the separators between its fields
 	int m_SeparatorInset = 0;
 	int m_TextInset = 0;
-	// Height of a row including its top and bottom border
 	int m_RowHeight = 0;
-	// Distance between the tops of two rows in a group, which overlap by a border
 	int m_RowStep = 0;
-	// Distance between the tops of two groups
 	int m_GroupPitch = 0;
 	int m_HeaderHeight = 0;
 };

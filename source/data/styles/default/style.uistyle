@@ -11,12 +11,15 @@
 	"Selection":				vec4 "64, 128, 255, 96",
 	"SelectionInactive":		vec4 "255, 255, 255, 64",
 
-	"Note":						vec4 "128, 128, 128, 255",
-	"NoteLight":				vec4 "224, 224, 224, 255",
-	"NoteCurrent":				vec4 "220, 155, 64, 255",
 	"ChannelOn":				vec4 "255, 255, 255, 255",
 	"ChannelOff":				vec4 "128, 128, 128, 255",
 	"ChannelMuted":				vec4 "128, 32, 16, 255",
+
+	"PatternNoteCurrent":		vec4 "220, 155, 64, 255",
+	"PatternNotePlayed":		vec4 "128, 128, 128, 255",
+	"PatternNotePlayedLight":	vec4 "224, 224, 224, 255",
+	"PatternNoteNext":			vec4 "128, 128, 128, 128",
+	"PatternNoteNextLight":		vec4 "224, 224, 224, 128",
 	"PatternBorder":			vec4 "48, 48, 48, 255",
 	"PatternFill":				vec4 "32, 32, 32, 255",
 
@@ -201,7 +204,12 @@
 	"APatternView":
 	{
 		"Margin": "4, 4, 1, 4",
-		"Font": "FixedSys"
+		"Font": "FixedSys",
+		"WidgetProperties":
+		{
+			"NonNoteOpacity": float "0.5",
+			"EmptyFieldOpacity": float "0.25"
+		}
 	},
 	"AChannelWidget":
 	{

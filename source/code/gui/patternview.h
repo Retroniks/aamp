@@ -57,9 +57,11 @@ class APatternView : public FFillLayout
 
 	struct LColors
 	{
-		const FColor32& Note;
-		const FColor32& NoteLight;
-		const FColor32& NoteCurrent;
+		const FColor32& PatternNotePlayed;
+		const FColor32& PatternNotePlayedLight;
+		const FColor32& PatternNoteCurrent;
+		const FColor32& PatternNoteNext;
+		const FColor32& PatternNoteNextLight;
 		const FColor32& ChannelOn;
 		const FColor32& ChannelOff;
 		const FColor32& ChannelMuted;
@@ -161,8 +163,12 @@ private:
 	float32 GetHighlightPosition() const;
 	// Unmutes all channels and ends soloing
 	void StopSoloing();
+	// Returns the rectangle inside the background frame
+	FCanvasRect GetPatternRect(const FStyleSheet*, const FCanvasRect&) const;
 	// Returns the column layout for the arranged width, shared by painting and mouse hit testing
 	APatternLayout CalcLayout(int Width) const;
+	// Paints channel separators over the gaps and adjacent cell borders
+	void PaintChannelSeparators(const FStyleSheet*, FCanvas*, const FCanvasRect&, int nChannels, const LMetrics&) const;
 	// Paints a bordered and filled cell quad per visible channel and gutter in one batch
 	void PaintBorders(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const LMetrics& Metrics, const LColors& Colors) const;
 	// Paints the level and stripe visualizations
@@ -174,7 +180,7 @@ private:
 	// Paints the highlight brush over the playing row
 	void PaintHighlight(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, const FModuleState& State, int nChannels, const LMetrics& Metrics) const;
 	// Paints the cached fields and row numbers of the visible rows
-	void PaintText(FCanvas* pCanvas, const FCanvasRect& Rect, const FModuleState& State, int nChannels, const FFont* pFont, int TextStyle, const LMetrics& Metrics, const LColors& Colors) const;
+	void PaintText(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, const FModuleState& State, int nChannels, const FFont* pFont, int TextStyle, const LMetrics& Metrics, const LColors& Colors) const;
 	// Paints live channel activity and mute indicators above the scrolling rows
 	void PaintHeaders(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const FFont* pFont, int TextStyle, const LMetrics& Metrics, const LColors& Colors) const;
 

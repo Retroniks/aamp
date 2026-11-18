@@ -181,9 +181,15 @@ void APatternView::RenderOffscreen(FRenderContext* pRC, int iPass, const FGpuGeo
 // Function:	Paint
 // Description:	N/A
 // ----------------------------------------------------------------
-void APatternView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int /*PaintFlags*/) const
+void APatternView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
+	LSuperClass::Paint(pStyleSheet, pCanvas, Rect, PaintFlags);
+
 	if (!m_bPlaying)
+		return;
+
+	const FCanvasRect InnerRect = GetPatternRect(pStyleSheet, Rect);
+	if (InnerRect.GetWidth() <= 0 || InnerRect.GetHeight() <= 0)
 		return;
 
 	F_ASSERT(m_pPlayer != nullptr);
@@ -194,17 +200,19 @@ void APatternView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 	const int TextStyle = F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER | F_TEXTSTYLE_CACHE | Style.GetTextStyle();
 	const int nChannels = m_ChannelVisInfo.GetNum();
 
-	const APatternLayout Layout = CalcLayout(Rect.GetWidth());
+	const APatternLayout Layout = CalcLayout(InnerRect.GetWidth());
 	const LMetrics Metrics = {
 		Layout,
-		APatternRows::Calculate(Rect.GetHeight(), Layout, State, m_PatternVis.GetNumRows()),
+		APatternRows::Calculate(InnerRect.GetHeight(), Layout, State, m_PatternVis.GetNumRows()),
 		GetUserInterface()->GetDisplayScale(),
 	};
 
 	const LColors Colors = {
-		pStyleSheet->GetColor("Note"),
-		pStyleSheet->GetColor("NoteLight"),
-		pStyleSheet->GetColor("NoteCurrent"),
+		pStyleSheet->GetColor("PatternNotePlayed"),
+		pStyleSheet->GetColor("PatternNotePlayedLight"),
+		pStyleSheet->GetColor("PatternNoteCurrent"),
+		pStyleSheet->GetColor("PatternNoteNext"),
+		pStyleSheet->GetColor("PatternNoteNextLight"),
 		pStyleSheet->GetColor("ChannelOn"),
 		pStyleSheet->GetColor("ChannelOff"),
 		pStyleSheet->GetColor("ChannelMuted"),
@@ -217,17 +225,20 @@ void APatternView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 		FColorTransfer::ToLinear(pStyleSheet->GetColor("VisualizationHi")),
 	};
 
-	PaintBorders(pCanvas, Rect, nChannels, Metrics, Colors);
+	pCanvas->PushViewport(InnerRect);
+	PaintBorders(pCanvas, InnerRect, nChannels, Metrics, Colors);
 
 	pCanvas->NewLayer();
-	PaintHighlight(pStyleSheet, pCanvas, Rect, State, nChannels, Metrics);
-	PaintText(pCanvas, Rect, State, nChannels, pFont, TextStyle, Metrics, Colors);
-	PaintHeaders(pCanvas, Rect, nChannels, pFont, TextStyle, Metrics, Colors);
+	PaintChannelSeparators(pStyleSheet, pCanvas, InnerRect, nChannels, Metrics);
+	PaintHighlight(pStyleSheet, pCanvas, InnerRect, State, nChannels, Metrics);
+	PaintText(pStyleSheet, pCanvas, InnerRect, State, nChannels, pFont, TextStyle, Metrics, Colors);
+	PaintHeaders(pCanvas, InnerRect, nChannels, pFont, TextStyle, Metrics, Colors);
 
 	pCanvas->NewLayer();
-	PaintVisualization(pCanvas, Rect, nChannels, Metrics, Colors);
-	PaintSpectrum(pCanvas, Rect, Metrics, Colors);
-	PaintPixelEffect(pCanvas, Rect, Metrics);
+	PaintVisualization(pCanvas, InnerRect, nChannels, Metrics, Colors);
+	PaintSpectrum(pCanvas, InnerRect, Metrics, Colors);
+	PaintPixelEffect(pCanvas, InnerRect, Metrics);
+	pCanvas->PopViewport();
 
 	Repaint();
 }
@@ -261,8 +272,11 @@ bool APatternView::OnMouseMove(const FInputState& InputState)
 {
 	if (m_pPlayer != nullptr && InputState.IsDown(F_INPUT_MOUSE_1))
 	{
-		const APatternLayout Layout = CalcLayout(GetArranged().GetRect().GetWidth());
-		const int iSoloChannel = Layout.GetChannelAt(GetArranged().GetLocalPosition(InputState.GetMousePosition()).x);
+		const FCanvasRect Rect = GetPatternRect(GetUserInterface()->GetStyleSheet(), GetArranged().GetRect());
+		const ivec2 MousePosition = InputState.GetMousePosition();
+		int iSoloChannel = -1;
+		if (Rect.Overlaps(MousePosition))
+			iSoloChannel = CalcLayout(Rect.GetWidth()).GetChannelAt(MousePosition.x - Rect.GetLeft());
 
 		if (iSoloChannel >= 0 && iSoloChannel < m_ChannelVisInfo.GetNum())
 		{
@@ -335,7 +349,7 @@ APixelMode APatternView::GetPixelMode() const
 void APatternView::UpdatePixelEffect(const FStepInfo& StepInfo)
 {
 	// The pixel effect covers the area of the pattern borders, right of the row number gutter and below the channel headers
-	const FCanvasRect Rect = GetArranged().GetRect();
+	const FCanvasRect Rect = GetPatternRect(GetUserInterface()->GetStyleSheet(), GetArranged().GetRect());
 	const APatternLayout Layout = CalcLayout(Rect.GetWidth());
 	const ivec2 AreaSize(FMax(0, Rect.GetWidth() - Layout.GetChannelX(0)), FMax(0, Rect.GetHeight() - Layout.m_HeaderHeight));
 	const float32 DisplayScale = GetUserInterface()->GetDisplayScale();
@@ -501,6 +515,22 @@ void APatternView::StopSoloing()
 }
 
 // ----------------------------------------------------------------
+// Function:	GetPatternRect
+// Description:	Keeps the pattern inside the frame of a sliced background brush
+// ----------------------------------------------------------------
+FCanvasRect APatternView::GetPatternRect(const FStyleSheet* pStyleSheet, const FCanvasRect& Rect) const
+{
+	const FHashKey BrushName = GetStyle(pStyleSheet).m_BrushName;
+	if (BrushName.IsValidKey())
+	{
+		const FStyleBrush& Brush = pStyleSheet->FindBrush(BrushName);
+		if (Brush.m_Type == FStyleBrush::TYPE_SLICE)
+			return Rect - Brush.m_TextureMargin;
+	}
+	return Rect;
+}
+
+// ----------------------------------------------------------------
 // Function:	CalcLayout
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -512,6 +542,32 @@ APatternLayout APatternView::CalcLayout(int Width) const
 	F_ASSERT(m_pInfo != nullptr);
 
 	return APatternLayout::Calculate(Width, CharWidth, pFont->GetSize(), GetUserInterface()->GetDisplayScale(), m_ChannelVisInfo.GetNum(), m_PatternVis.GetInstrumentChars(), m_PatternVis.GetRowChars(), m_pInfo->m_bVolumeColumn);
+}
+
+// ----------------------------------------------------------------
+// Function:	PaintChannelSeparators
+// Description:	Covers channel gaps and adjacent cell borders
+// ----------------------------------------------------------------
+void APatternView::PaintChannelSeparators(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const LMetrics& Metrics) const
+{
+	const FString BrushName = GetWidgetProperties(pStyleSheet).ReturnPropertyValue<FString>("ChannelSeparatorBrush", "");
+	if (BrushName.IsEmpty())
+		return;
+
+	const FStyleBrush& Brush = pStyleSheet->FindBrush(FHashKey(BrushName));
+	const APatternLayout& Layout = Metrics.m_Layout;
+	const int Width = Layout.m_ChannelGap + 2 * Layout.m_BorderWidth;
+	if (Width <= 0)
+		return;
+
+	for (int iChannel = 0; iChannel < nChannels; iChannel++)
+	{
+		const int Left = Rect.GetLeft() + Layout.GetChannelX(iChannel) - Layout.m_ChannelGap - Layout.m_BorderWidth;
+		if (Left >= Rect.GetRight())
+			break;
+
+		Brush.Paint(pCanvas, FCanvasRect(Left, Rect.GetTop(), Left + Width, Rect.GetBottom()));
+	}
 }
 
 // ----------------------------------------------------------------
@@ -735,12 +791,16 @@ void APatternView::PaintHighlight(const FStyleSheet* pStyleSheet, FCanvas* pCanv
 // Function:	PaintText
 // Description:	N/A
 // ----------------------------------------------------------------
-void APatternView::PaintText(FCanvas* pCanvas, const FCanvasRect& Rect, const FModuleState& State, int nChannels, const FFont* pFont, int TextStyle, const LMetrics& Metrics, const LColors& Colors) const
+void APatternView::PaintText(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, const FModuleState& State, int nChannels, const FFont* pFont, int TextStyle, const LMetrics& Metrics, const LColors& Colors) const
 {
 	const APatternLayout& Layout = Metrics.m_Layout;
 	const APatternRows& Rows = Metrics.m_Rows;
 	if (Rows.m_iFirst == Rows.m_iEnd)
 		return;
+
+	const FPropertyMapHashKey& Properties = GetWidgetProperties(pStyleSheet);
+	const float32 NonNoteOpacity = FClamp01(Properties.ReturnPropertyValue<float32>("NonNoteOpacity", 0.5f));
+	const float32 EmptyFieldOpacity = FClamp01(Properties.ReturnPropertyValue<float32>("EmptyFieldOpacity", 0.25f));
 
 	FCanvasRect BodyRect = Rect;
 	BodyRect.TranslateTop(Layout.m_HeaderHeight);
@@ -756,11 +816,11 @@ void APatternView::PaintText(FCanvas* pCanvas, const FCanvasRect& Rect, const FM
 		for (int iRow = Rows.m_iFirst; iRow < Rows.m_iEnd; iRow++)
 		{
 			const int y = Rect.GetTop() + Rows.m_PatternY + Layout.GetRowY(iRow);
-			FColor32 Color = (iRow & 7) ? Colors.Note : Colors.NoteLight;
+			FColor32 Color = (iRow & 7) ? Colors.PatternNotePlayed : Colors.PatternNotePlayedLight;
 			if (iRow == State.GetLastRow())
-				Color = Colors.NoteCurrent;
+				Color = Colors.PatternNoteCurrent;
 			else if (iRow > State.GetLastRow())
-				Color.SetAlphaI8(128);
+				Color = (iRow & 7) ? Colors.PatternNoteNext : Colors.PatternNoteNextLight;
 			if (bMuted)
 				Color = Colors.ChannelMuted;
 
@@ -776,8 +836,8 @@ void APatternView::PaintText(FCanvas* pCanvas, const FCanvasRect& Rect, const FM
 			{
 				const APatternLayout::LField& Field = Layout.m_aFields[iField];
 				FColor32 FieldColor = Color;
-				const int Dim = (Field.m_Field == APatternField::NOTE ? 0 : 1) + (m_PatternVis.HasText(iCell, Field.m_Field) ? 0 : 2);
-				FieldColor.SetAlphaI8(uint8(FieldColor.GetAlphaI8() >> Dim));
+				const float32 Opacity = (Field.m_Field == APatternField::NOTE ? 1.0f : NonNoteOpacity) * (m_PatternVis.HasText(iCell, Field.m_Field) ? 1.0f : EmptyFieldOpacity);
+				FieldColor.SetAlphaI8(uint8(float32(FieldColor.GetAlphaI8()) * Opacity));
 				const FCanvasRect TextRect(ChannelRect.GetLeft() + Field.m_Left, y, ChannelRect.GetLeft() + Field.m_Right, y + Layout.m_RowHeight);
 				pCanvas->PaintText(TextRect, m_PatternVis.GetText(iCell, Field.m_Field), pFont, FieldColor, TextStyle);
 			}
