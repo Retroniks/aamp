@@ -31,7 +31,11 @@ FUniquePtr<FReader> FArchiveMount::OpenRead(const FPath& RelativePath)
 {
 	F_ASSERT(RelativePath.IsRelative());
 
-	return m_Archive.GetFile(RelativePath.GetPosixString());
+	FFileInfo Info;
+	if (m_Archive.GetFileInfo(RelativePath.GetPosixString(), Info))
+		return m_Archive.GetFile(RelativePath.GetPosixString());
+
+	return nullptr;
 }
 
 // ----------------------------------------------------------------

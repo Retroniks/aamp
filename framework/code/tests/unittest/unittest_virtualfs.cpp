@@ -316,7 +316,7 @@ static int FUnitTest_VFS_Archive()
 		FScopeLogger ScopeLogger(&Logger);
 		if (FVirtualFileSystem::OpenRead("data:/tex/missing.dat").IsValid())
 			return __LINE__;
-		if (Logger.GetNumWarnings() != 1)
+		if (Logger.GetNumWarnings() != 0)
 			return __LINE__;
 	}
 
