@@ -68,7 +68,7 @@ static void TruncateFilename(FString& rFilename, int MaxLength)
 
 // ----------------------------------------------------------------
 // Function:	ParseLoopMode
-// Description:	Logs an error and returns false if the loop switch names no loop mode
+// Description:	Logs an error and fails on an invalid loop mode
 // ----------------------------------------------------------------
 static bool ParseLoopMode(const FCommandLine& CommandLine, FModuleLoopMode& rLoopMode)
 {
@@ -394,7 +394,7 @@ void AMoudlePlayerConsoleApp::RenderingThreadMain(FThread*, void* pData)
 
 // ----------------------------------------------------------------
 // Function:	ParseCommandLine
-// Description:	Prints the usage and returns false if the switches or the arguments are not valid
+// Description:	Prints usage and fails on invalid switches or arguments
 // ----------------------------------------------------------------
 bool AMoudlePlayerConsoleApp::ParseCommandLine(int nArgs, const char** ppArgs, LOptions& rOptions)
 {

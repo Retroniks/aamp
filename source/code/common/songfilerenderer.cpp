@@ -67,7 +67,7 @@ bool ASongFileRenderer::RenderStems(const FModuleSong& Song, const FPath& Filena
 
 // ----------------------------------------------------------------
 // Function:	RenderSections
-// Description:	A song with one section keeps the filename of a song that is not split
+// Description:	Keeps the original filename for songs with one section
 // ----------------------------------------------------------------
 bool ASongFileRenderer::RenderSections(const FModuleSong& Song, const bool bStems, const FPath& Filename)
 {
@@ -123,7 +123,7 @@ FArray<FPath> ASongFileRenderer::MakeOutputFilenames(const FPath& OutputDirector
 
 // ----------------------------------------------------------------
 // Function:	IsRendered
-// Description:	Stems and the sections of a song with more than one are in a directory of their own, which exists once the song has been rendered
+// Description:	Checks for a WAV file or a stem or section directory
 // ----------------------------------------------------------------
 bool ASongFileRenderer::IsRendered(const FPath& Filename, const bool bStems, const bool bSections)
 {

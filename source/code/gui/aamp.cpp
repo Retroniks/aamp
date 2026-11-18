@@ -882,7 +882,7 @@ bool AModulePlayerGuiApp::ParseTestSwitches()
 
 // ----------------------------------------------------------------
 // Function:	UpdateSmokeTest
-// Description:	Runs before the frame is rendered, so the previous frame has been submitted and the screenshot is read between frames
+// Description:	N/A
 // ----------------------------------------------------------------
 void AModulePlayerGuiApp::UpdateSmokeTest(const FStepInfo& StepInfo)
 {
@@ -1308,7 +1308,7 @@ void AModulePlayerGuiApp::StopPipelineRecord()
 
 // ----------------------------------------------------------------
 // Function:	LoadStyleSheet
-// Description:	Style sheet loader invoked by FUserInterface, initially, on a style change and whenever the display scale changes
+// Description:	N/A
 // ----------------------------------------------------------------
 FStyleSheet* AModulePlayerGuiApp::LoadStyleSheet(float32 DisplayScale)
 {

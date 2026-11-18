@@ -24,7 +24,7 @@ enum class APlaylist::LSortMode
 
 // ----------------------------------------------------------------
 // Function:	IsSupportedFormat
-// Description:	Check the file extension against the supported formats and optionally the archives
+// Description:	Checks extensions and optionally accepts ZIP files
 // ----------------------------------------------------------------
 static bool IsSupportedFormat(const FPath& Path, bool bIncludeArchive)
 {
@@ -76,7 +76,7 @@ void APlaylist::Clear()
 
 // ----------------------------------------------------------------
 // Function:	Load
-// Description:	Make the paths absolute and expand zip archives, skip unsupported formats, then reapply the filter
+// Description:	Adds supported songs from disk or ZIPs and refilters
 // ----------------------------------------------------------------
 void APlaylist::Load(const FArray<FPath>& Songs)
 {
@@ -205,7 +205,7 @@ bool APlaylist::SaveM3U(const FString& Filename, bool bFiltered)
 
 // ----------------------------------------------------------------
 // Function:	Filter
-// Description:	Rebuild the filtered order and keep the selected song if it is still in it
+// Description:	Keeps the selected song if it still matches the filter
 // ----------------------------------------------------------------
 void APlaylist::Filter(const FString& FilterText)
 {
@@ -262,7 +262,7 @@ void APlaylist::SortByFormat()
 
 // ----------------------------------------------------------------
 // Function:	Remove
-// Description:	Remove the song and renumber the song indices above it
+// Description:	Renumbers indices after the removed song
 // ----------------------------------------------------------------
 void APlaylist::Remove(int iSong)
 {

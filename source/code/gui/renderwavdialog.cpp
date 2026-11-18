@@ -24,7 +24,7 @@ inline constexpr FWavSampleFormat AAMP_RENDER_BIT_DEPTH_FORMATS[] = { FWavSample
 
 // ----------------------------------------------------------------
 // Function:	ParseTextBox
-// Description:	Parse the text of the textbox if it is a number and nothing else
+// Description:	Parses a number with no trailing text
 // ----------------------------------------------------------------
 static bool ParseTextBox(const FTextBox* pTextBox, float32& rValue)
 {

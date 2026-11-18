@@ -11,7 +11,7 @@
 
 // ----------------------------------------------------------------
 // Function:	Open
-// Description:	Open a song from disk and fall back to a zip archive
+// Description:	Opens a song on disk with a ZIP fallback
 // ----------------------------------------------------------------
 FUniquePtr<FReader> ASongArchiveLoader::Open(const FPath& SongPath)
 {

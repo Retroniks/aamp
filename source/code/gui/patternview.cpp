@@ -23,7 +23,7 @@ static constexpr FDuration HIGHLIGHT_SLIDE_TIME = FDuration::FromMillisecondsI64
 
 // ----------------------------------------------------------------
 // Function:	ScaleToDisplay
-// Description:	Scales a value expressed in unscaled pixels to the display scale
+// Description:	N/A
 // ----------------------------------------------------------------
 F_INLINE static int ScaleToDisplay(int Value, float32 DisplayScale)
 {
@@ -32,7 +32,7 @@ F_INLINE static int ScaleToDisplay(int Value, float32 DisplayScale)
 
 // ----------------------------------------------------------------
 // Function:	UnscaleFromDisplay
-// Description:	Converts a scaled pixel size back to unscaled units, for texture coordinates
+// Description:	N/A
 // ----------------------------------------------------------------
 F_INLINE static int UnscaleFromDisplay(int Value, float32 DisplayScale)
 {
@@ -572,7 +572,7 @@ void APatternView::PaintChannelSeparators(const FStyleSheet* pStyleSheet, FCanva
 
 // ----------------------------------------------------------------
 // Function:	PaintBorders
-// Description:	Each channel and the gutter have their own quad with shared shader constants
+// Description:	Shares shader constants across channel and gutter quads
 // ----------------------------------------------------------------
 void APatternView::PaintBorders(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const LMetrics& Metrics, const LColors& Colors) const
 {

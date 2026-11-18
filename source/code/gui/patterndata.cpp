@@ -63,7 +63,7 @@ static ANotation GetNotation(const FModuleTracker Tracker)
 
 // ----------------------------------------------------------------
 // Function:	GetNumDigits
-// Description:	Returns the number of digits of a value, at least two
+// Description:	Counts digits with a minimum of two
 // ----------------------------------------------------------------
 static int GetNumDigits(int Value, const int Base)
 {
@@ -76,7 +76,7 @@ static int GetNumDigits(int Value, const int Base)
 
 // ----------------------------------------------------------------
 // Function:	WriteNumber
-// Description:	Formats a fixed width number without allocating strings
+// Description:	N/A
 // ----------------------------------------------------------------
 static void WriteNumber(char* pText, int Value, const int nDigits, const int Base)
 {
@@ -91,7 +91,7 @@ static void WriteNumber(char* pText, int Value, const int nDigits, const int Bas
 
 // ----------------------------------------------------------------
 // Function:	WriteCommand
-// Description:	Formats a command symbol in UTF-8 followed by one digit
+// Description:	Writes a UTF-8 symbol followed by one digit
 // ----------------------------------------------------------------
 static void WriteCommand(char* pText, const char* pSymbol, const char Digit)
 {
@@ -133,7 +133,7 @@ static void WriteNote(char* pText, const int NoteNumber, const ANotation& Notati
 
 // ----------------------------------------------------------------
 // Function:	WriteEffect
-// Description:	Formats the effect as a digit or letter followed by its hexadecimal parameter
+// Description:	Writes an effect digit or letter and its hex parameter
 // ----------------------------------------------------------------
 static void WriteEffect(char* pText, const FModuleNote& Note, const ANotation& Notation)
 {
@@ -147,7 +147,7 @@ static void WriteEffect(char* pText, const FModuleNote& Note, const ANotation& N
 
 // ----------------------------------------------------------------
 // Function:	WriteVolume
-// Description:	Formats the two character volume column the way the tracker of the format shows it
+// Description:	Writes two volume characters in the tracker format
 // ----------------------------------------------------------------
 static void WriteVolume(char* pText, const FModuleNote& Note, const FModuleTracker Tracker)
 {
