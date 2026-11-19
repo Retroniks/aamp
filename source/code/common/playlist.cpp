@@ -33,9 +33,9 @@ static bool IsSupportedFormat(const FPath& Path, bool bIncludeArchive)
 	};
 
 	const FString FileExtension = Path.GetFileExtension().GetLowerCase();
-	for (int i = F_ARRAY_LENGTH(AAMP_SUPPORTED_FILE_TYPES); i--;)
+	for (int i = F_ARRAY_LENGTH(A_SUPPORTED_FILE_TYPES); i--;)
 	{
-		if (FileExtension == AAMP_SUPPORTED_FILE_TYPES[i])
+		if (FileExtension == A_SUPPORTED_FILE_TYPES[i])
 			return true;
 	}
 

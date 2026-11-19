@@ -45,27 +45,27 @@
 	F_CLASS_LINK(FGpuContext_Vulkan);
 #endif
 
-#define AAMP_USE_GPU_THREAD
+#define A_USE_GPU_THREAD
 
-const FPath AAMP_PREFERENCES_FILE = FPath::ConstructFilename("save:/preferences.upf");
-const FPath AAMP_UI_SETTINGS_FILE = FPath::ConstructFilename("save:/layout.upf");
+const FPath A_PREFERENCES_FILE = FPath::ConstructFilename("save:/preferences.upf");
+const FPath A_UI_SETTINGS_FILE = FPath::ConstructFilename("save:/layout.upf");
 
-constexpr int32 AAMP_MAX_WINDOW_SIZE = 16384;
-constexpr uint32 AAMP_SMOKE_TEST_MIN_FRAMES = 2;
-constexpr float32 AAMP_SMOKE_TEST_DEFAULT_SECONDS = 3.0f;
-constexpr float32 AAMP_SMOKE_TEST_MAX_SECONDS = 3600.0f;
+constexpr int32 A_MAX_WINDOW_SIZE = 16384;
+constexpr uint32 A_SMOKE_TEST_MIN_FRAMES = 2;
+constexpr float32 A_SMOKE_TEST_DEFAULT_SECONDS = 3.0f;
+constexpr float32 A_SMOKE_TEST_MAX_SECONDS = 3600.0f;
 
 // Command-line switches
-constexpr FCommandLineSwitchDef AAMP_SWITCH_GPU_DRIVER = { 0, "gpu-driver", "Override the GPU driver class name", FCommandLineSwitchDef::REQUIRE_VALUE };
-constexpr FCommandLineSwitchDef AAMP_SWITCH_GPU_VALIDATION = { 0, "gpu-validation", "GPU validation level, 0 = off, 1 = validation, 2 = extended validation", FCommandLineSwitchDef::REQUIRE_VALUE };
+constexpr FCommandLineSwitchDef A_SWITCH_GPU_DRIVER = { 0, "gpu-driver", "Override the GPU driver class name", FCommandLineSwitchDef::REQUIRE_VALUE };
+constexpr FCommandLineSwitchDef A_SWITCH_GPU_VALIDATION = { 0, "gpu-validation", "GPU validation level, 0 = off, 1 = validation, 2 = extended validation", FCommandLineSwitchDef::REQUIRE_VALUE };
 #ifdef A_ENABLE_PIPELINE_RECORD
-constexpr FCommandLineSwitchDef AAMP_SWITCH_GPU_RECORD_PIPELINES = { 0, "gpu-record-pipelines", "Write the pipelines used back to the data directory", 0 };
+constexpr FCommandLineSwitchDef A_SWITCH_GPU_RECORD_PIPELINES = { 0, "gpu-record-pipelines", "Write the pipelines used back to the data directory", 0 };
 #endif
-constexpr FCommandLineSwitchDef AAMP_SWITCH_WIDTH = { 0, "width", "Override the window width", FCommandLineSwitchDef::REQUIRE_VALUE };
+constexpr FCommandLineSwitchDef A_SWITCH_WIDTH = { 0, "width", "Override the window width", FCommandLineSwitchDef::REQUIRE_VALUE };
 constexpr FCommandLineSwitchDef A_SWITCH_DISPLAY_SCALE = { 0, "display-scale", "Override the UI display scale (0.25 to 8)", FCommandLineSwitchDef::REQUIRE_VALUE };
-constexpr FCommandLineSwitchDef AAMP_SWITCH_HEIGHT = { 0, "height", "Override the window height", FCommandLineSwitchDef::REQUIRE_VALUE };
-constexpr FCommandLineSwitchDef AAMP_SWITCH_SMOKE_TEST = { 0, "smoke-test", "Run for N seconds (default 3) and exit without saving any state", FCommandLineSwitchDef::OPTIONAL_VALUE };
-constexpr FCommandLineSwitchDef AAMP_SWITCH_SMOKE_TEST_SCREENSHOT = { 0, "smoke-test-screenshot", "Write a screenshot to this path before the smoke test exits, implies --smoke-test", FCommandLineSwitchDef::REQUIRE_VALUE };
+constexpr FCommandLineSwitchDef A_SWITCH_HEIGHT = { 0, "height", "Override the window height", FCommandLineSwitchDef::REQUIRE_VALUE };
+constexpr FCommandLineSwitchDef A_SWITCH_SMOKE_TEST = { 0, "smoke-test", "Run for N seconds (default 3) and exit without saving any state", FCommandLineSwitchDef::OPTIONAL_VALUE };
+constexpr FCommandLineSwitchDef A_SWITCH_SMOKE_TEST_SCREENSHOT = { 0, "smoke-test-screenshot", "Write a screenshot to this path before the smoke test exits, implies --smoke-test", FCommandLineSwitchDef::REQUIRE_VALUE };
 
 // Audio drivers
 const FStaticString g_aAudioDrivers[] = {
@@ -232,7 +232,7 @@ void AModulePlayerGuiApp::Render(FWindow* pWindow, const FStepInfo& StepInfo)
 	}
 
 	// Sync with previous frame
-#if defined AAMP_USE_GPU_THREAD
+#if defined A_USE_GPU_THREAD
 	m_GpuThread.Wait();
 #endif
 
@@ -270,7 +270,7 @@ void AModulePlayerGuiApp::Render(FWindow* pWindow, const FStepInfo& StepInfo)
 	m_RenderContext->EndRender(0);
 	m_RenderContext->EndFrame(0);
 
-#if	defined AAMP_USE_GPU_THREAD
+#if	defined A_USE_GPU_THREAD
 	m_RenderContext->SubmitPass(0, m_GpuThread);
 #else
 	m_RenderContext->SubmitPass(0);
@@ -283,7 +283,7 @@ void AModulePlayerGuiApp::Render(FWindow* pWindow, const FStepInfo& StepInfo)
 // ----------------------------------------------------------------
 void AModulePlayerGuiApp::WaitForPresent()
 {
-#if defined AAMP_USE_GPU_THREAD
+#if defined A_USE_GPU_THREAD
 	m_GpuThread.Wait();
 #endif
 }
@@ -404,7 +404,7 @@ void AModulePlayerGuiApp::SavePreferences()
 {
 	if (!m_bSmokeTest)
 	{
-		if (!FVirtualFileSystem::FileExists(AAMP_PREFERENCES_FILE))
+		if (!FVirtualFileSystem::FileExists(A_PREFERENCES_FILE))
 			m_MainFrame->InvokeEvent("MainFrame:OnPreferencesCreated");
 
 		FPropertyMapStringKey Preferences = m_Preferences;
@@ -516,16 +516,16 @@ AModulePlayerGuiApp& AModulePlayerGuiApp::GetInstance()
 bool AModulePlayerGuiApp::CollectCommandLineDefs(FCommandLineDefCollector& rDefCollector) const
 {
 	return LSuperClass::CollectCommandLineDefs(rDefCollector) &&
-		rDefCollector.AddSwitch(AAMP_SWITCH_GPU_DRIVER) &&
-		rDefCollector.AddSwitch(AAMP_SWITCH_GPU_VALIDATION) &&
+		rDefCollector.AddSwitch(A_SWITCH_GPU_DRIVER) &&
+		rDefCollector.AddSwitch(A_SWITCH_GPU_VALIDATION) &&
 #ifdef A_ENABLE_PIPELINE_RECORD
-		rDefCollector.AddSwitch(AAMP_SWITCH_GPU_RECORD_PIPELINES) &&
+		rDefCollector.AddSwitch(A_SWITCH_GPU_RECORD_PIPELINES) &&
 #endif
-		rDefCollector.AddSwitch(AAMP_SWITCH_WIDTH) &&
+		rDefCollector.AddSwitch(A_SWITCH_WIDTH) &&
 		rDefCollector.AddSwitch(A_SWITCH_DISPLAY_SCALE) &&
-		rDefCollector.AddSwitch(AAMP_SWITCH_HEIGHT) &&
-		rDefCollector.AddSwitch(AAMP_SWITCH_SMOKE_TEST) &&
-		rDefCollector.AddSwitch(AAMP_SWITCH_SMOKE_TEST_SCREENSHOT);
+		rDefCollector.AddSwitch(A_SWITCH_HEIGHT) &&
+		rDefCollector.AddSwitch(A_SWITCH_SMOKE_TEST) &&
+		rDefCollector.AddSwitch(A_SWITCH_SMOKE_TEST_SCREENSHOT);
 }
 
 // ----------------------------------------------------------------
@@ -597,10 +597,10 @@ bool AModulePlayerGuiApp::CreateMainWindow()
 #ifdef F_DEBUG
 	ValidationLevel = 1;
 #endif
-	if (!CommandLine.ParseSwitchValue(AAMP_SWITCH_GPU_VALIDATION, ValidationLevel, 0, 2))
+	if (!CommandLine.ParseSwitchValue(A_SWITCH_GPU_VALIDATION, ValidationLevel, 0, 2))
 		return false;
 
-	const bool bGpuDriverOverridden = CommandLine.GetSwitchValue(AAMP_SWITCH_GPU_DRIVER, GpuDriverOverride);
+	const bool bGpuDriverOverridden = CommandLine.GetSwitchValue(A_SWITCH_GPU_DRIVER, GpuDriverOverride);
 
 	if (bGpuDriverOverridden)
 	{
@@ -629,7 +629,7 @@ bool AModulePlayerGuiApp::CreateMainWindow()
 	FWindowDesc WindowDesc;
 	WindowDesc.m_Size = WindowSize;
 	WindowDesc.m_Position = WindowPosition;
-	WindowDesc.m_Caption = "aamp " AAMP_VERSION;
+	WindowDesc.m_Caption = "aamp " A_VERSION;
 	WindowDesc.m_bHidden = true;
 	WindowDesc.m_bCentered = WindowPosition.x < 0 || WindowPosition.y < 0;
 	WindowDesc.m_bMaximized = bWindowMaximized;
@@ -733,7 +733,7 @@ void AModulePlayerGuiApp::CreateRenderResources()
 	m_RenderUtil.Reset(new FRenderUtil(m_MainWindow->GetGpuContext()));
 
 	// Create render thread
-#if defined AAMP_USE_GPU_THREAD
+#if defined A_USE_GPU_THREAD
 	m_MainWindow->GetGpuContext()->Deactivate();
 	m_GpuThread.Create();
 #endif
@@ -852,25 +852,25 @@ bool AModulePlayerGuiApp::ParseTestSwitches()
 
 	int32 Width = 0;
 	int32 Height = 0;
-	if (!CommandLine.ParseSwitchValue(AAMP_SWITCH_WIDTH, Width, 1, AAMP_MAX_WINDOW_SIZE) || !CommandLine.ParseSwitchValue(AAMP_SWITCH_HEIGHT, Height, 1, AAMP_MAX_WINDOW_SIZE))
+	if (!CommandLine.ParseSwitchValue(A_SWITCH_WIDTH, Width, 1, A_MAX_WINDOW_SIZE) || !CommandLine.ParseSwitchValue(A_SWITCH_HEIGHT, Height, 1, A_MAX_WINDOW_SIZE))
 		return false;
 
 	m_WindowSizeOverride = ivec2(Width, Height);
 	if (!CommandLine.ParseSwitchValue(A_SWITCH_DISPLAY_SCALE, m_DisplayScaleOverride, 0.25f, 8.0f))
 		return false;
 
-	m_SmokeTestSeconds = AAMP_SMOKE_TEST_DEFAULT_SECONDS;
-	if (!CommandLine.ParseSwitchValue(AAMP_SWITCH_SMOKE_TEST, m_SmokeTestSeconds, 0.0f, AAMP_SMOKE_TEST_MAX_SECONDS))
+	m_SmokeTestSeconds = A_SMOKE_TEST_DEFAULT_SECONDS;
+	if (!CommandLine.ParseSwitchValue(A_SWITCH_SMOKE_TEST, m_SmokeTestSeconds, 0.0f, A_SMOKE_TEST_MAX_SECONDS))
 		return false;
 
-	const bool bScreenshot = CommandLine.GetSwitchValue(AAMP_SWITCH_SMOKE_TEST_SCREENSHOT, m_SmokeTestScreenshot);
+	const bool bScreenshot = CommandLine.GetSwitchValue(A_SWITCH_SMOKE_TEST_SCREENSHOT, m_SmokeTestScreenshot);
 	if (bScreenshot && m_SmokeTestScreenshot.IsEmpty())
 	{
-		FLog::Error("--%s needs a path", AAMP_SWITCH_SMOKE_TEST_SCREENSHOT.m_pLongName);
+		FLog::Error("--%s needs a path", A_SWITCH_SMOKE_TEST_SCREENSHOT.m_pLongName);
 		return false;
 	}
 
-	m_bSmokeTest = bScreenshot || CommandLine.HasSwitch(AAMP_SWITCH_SMOKE_TEST);
+	m_bSmokeTest = bScreenshot || CommandLine.HasSwitch(A_SWITCH_SMOKE_TEST);
 	if (m_bSmokeTest)
 	{
 		m_SmokeTestLogScope.Reset(new FScopeLogger(&m_SmokeTestLog));
@@ -886,7 +886,7 @@ bool AModulePlayerGuiApp::ParseTestSwitches()
 // ----------------------------------------------------------------
 void AModulePlayerGuiApp::UpdateSmokeTest(const FStepInfo& StepInfo)
 {
-	if (StepInfo.GetElapsed() < FDuration::FromSecondsF64(m_SmokeTestSeconds) || StepInfo.GetFrame() < AAMP_SMOKE_TEST_MIN_FRAMES)
+	if (StepInfo.GetElapsed() < FDuration::FromSecondsF64(m_SmokeTestSeconds) || StepInfo.GetFrame() < A_SMOKE_TEST_MIN_FRAMES)
 		return;
 
 	// The screenshot is written even when errors were logged, since it shows what went wrong
@@ -920,7 +920,7 @@ bool AModulePlayerGuiApp::TakeScreenshot(const FString& Filename)
 	if (m_UIFramebuffer == nullptr)
 		return false;
 
-#if defined AAMP_USE_GPU_THREAD
+#if defined A_USE_GPU_THREAD
 	FGpuThread* pGpuThread = &m_GpuThread;
 #else
 	FGpuThread* pGpuThread = nullptr;
@@ -972,7 +972,7 @@ bool AModulePlayerGuiApp::ReadPreferencesFile()
 		return false;
 
 	// Read preferences
-	if (!FVirtualFileSystem::FileExists(AAMP_PREFERENCES_FILE))
+	if (!FVirtualFileSystem::FileExists(A_PREFERENCES_FILE))
 		return true;
 
 	if (!FPropertyUtil::ParseText(A_PREFERENCES_FILE, m_Preferences))
@@ -1062,7 +1062,7 @@ void AModulePlayerGuiApp::CreateEffectChain()
 	m_SpectrumAnalyzerDSP = rMixer.CreateDSP<FMixerDSP_SpectrumAnalyzer>(FMixerDSP_SpectrumAnalyzer::PRESET_DETAILED);
 	m_SpectrumAnalyzerDSP->SetEnabled(false);
 	m_VolumeDSP = rMixer.CreateDSP<FMixerDSP_ChannelGain>();
-	m_LimiterDSP = rMixer.CreateDSP<FMixerDSP_Limiter>(AAMP_LIMITER_THRESHOLD, AAMP_LIMITER_RELEASE_TIME);
+	m_LimiterDSP = rMixer.CreateDSP<FMixerDSP_Limiter>(A_LIMITER_THRESHOLD, A_LIMITER_RELEASE_TIME);
 
 	rMixer.GetMasterSubmixVoice().SetDSP(rMixer.CreateDSP<FMixerDSP_Chain>(FArray<FSharedPtr<FMixerDSP>>{m_SpectrumAnalyzerDSP, m_VolumeDSP, m_LimiterDSP}));
 }
@@ -1075,8 +1075,8 @@ void AModulePlayerGuiApp::ApplyVolume()
 {
 	if (m_AudioDriver && m_Player && m_DecoderVoiceGroup)
 	{
-		m_Player->SetVolumeDB(AAMP_HEADROOM_MODULE_DB);
-		m_DecoderVoiceGroup->SetVolumeDB(AAMP_HEADROOM_DECODER_DB);
+		m_Player->SetVolumeDB(A_HEADROOM_MODULE_DB);
+		m_DecoderVoiceGroup->SetVolumeDB(A_HEADROOM_DECODER_DB);
 		m_VolumeDSP->SetAllChannels(FMath::Square(m_Volume));
 	}
 }
@@ -1345,7 +1345,7 @@ FStyleSheet* AModulePlayerGuiApp::LoadStyleSheet(float32 DisplayScale)
 	}
 
 	// Previous GPU commands can still refer to the old brush atlas
-#if defined AAMP_USE_GPU_THREAD
+#if defined A_USE_GPU_THREAD
 	m_GpuThread.Wait();
 #endif
 
@@ -1382,7 +1382,7 @@ bool AModulePlayerGuiApp::LoadPropertyMap(const FString& Filename, FPropertyMapS
 void AModulePlayerGuiApp::LoadUserLayout()
 {
 	FPropertyMapStringKey UISettings;
-	FPropertyUtil::ParseText(AAMP_UI_SETTINGS_FILE, UISettings);
+	FPropertyUtil::ParseText(A_UI_SETTINGS_FILE, UISettings);
 	m_UserInterface->SetUserSettings(UISettings);
 }
 
@@ -1397,7 +1397,7 @@ void AModulePlayerGuiApp::SaveUserLayout()
 	{
 		FPropertyMapStringKey UISettings;
 		m_UserInterface->CollectUserSettings(UISettings);
-		FPropertyUtil::WriteText(AAMP_UI_SETTINGS_FILE, UISettings);
+		FPropertyUtil::WriteText(A_UI_SETTINGS_FILE, UISettings);
 	}
 }
 

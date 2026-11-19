@@ -426,7 +426,7 @@ bool AMoudlePlayerConsoleApp::ParseCommandLine(int nArgs, const char** ppArgs, L
 	rOptions.m_bLoadPlaylist = m_CommandLine.HasSwitch(SWITCH_LOAD_PLAYLIST);
 	rOptions.m_bNormalize = m_CommandLine.HasSwitch(SWITCH_RENDER_NORMALIZE);
 	rOptions.m_SampleRate = F_AUDIO_DEFAULT_RATE;
-	rOptions.m_LimiterCeilingDB = AAMP_LIMITER_THRESHOLD;
+	rOptions.m_LimiterCeilingDB = A_LIMITER_THRESHOLD;
 	m_ModulePreferences.m_bConvertS3MToIT = m_CommandLine.HasSwitch(SWITCH_CONVERT_S3M_TO_IT);
 
 	// Enable or disable colored text
@@ -434,9 +434,9 @@ bool AMoudlePlayerConsoleApp::ParseCommandLine(int nArgs, const char** ppArgs, L
 
 	// Validate
 	const int nArguments = rOptions.m_Arguments.GetNum();
-	const bool bSampleRateValid = m_CommandLine.ParseSwitchValue(SWITCH_RATE, rOptions.m_SampleRate, AAMP_RENDER_SAMPLE_RATE_MIN, AAMP_RENDER_SAMPLE_RATE_MAX);
+	const bool bSampleRateValid = m_CommandLine.ParseSwitchValue(SWITCH_RATE, rOptions.m_SampleRate, A_RENDER_SAMPLE_RATE_MIN, A_RENDER_SAMPLE_RATE_MAX);
 	const bool bNormalizeValid = m_CommandLine.ParseSwitchValue(SWITCH_RENDER_NORMALIZE, rOptions.m_NormalizeLUFS, -70.0f, 0.0f);
-	const bool bCeilingValid = m_CommandLine.ParseSwitchValue(SWITCH_RENDER_CEILING, rOptions.m_LimiterCeilingDB, AAMP_RENDER_CEILING_DB_MIN, AAMP_RENDER_CEILING_DB_MAX);
+	const bool bCeilingValid = m_CommandLine.ParseSwitchValue(SWITCH_RENDER_CEILING, rOptions.m_LimiterCeilingDB, A_RENDER_CEILING_DB_MIN, A_RENDER_CEILING_DB_MAX);
 	const bool bLoopModeValid = ParseLoopMode(m_CommandLine, rOptions.m_LoopMode);
 	const bool bSwitchesValid = bParseSuccessful && bSampleRateValid && bNormalizeValid && bCeilingValid && bLoopModeValid;
 	const bool bBothLoadSwitches = rOptions.m_bLoadStarred && rOptions.m_bLoadPlaylist;
@@ -562,7 +562,7 @@ bool AMoudlePlayerConsoleApp::CreateAudioDriver(int SampleRate)
 	}
 
 	FAudioMixer& rMixer = m_AudioDriver->GetMixer();
-	rMixer.GetMasterSubmixVoice().SetDSP(rMixer.CreateDSP<FMixerDSP_Limiter>(AAMP_LIMITER_THRESHOLD, AAMP_LIMITER_RELEASE_TIME));
+	rMixer.GetMasterSubmixVoice().SetDSP(rMixer.CreateDSP<FMixerDSP_Limiter>(A_LIMITER_THRESHOLD, A_LIMITER_RELEASE_TIME));
 
 	return true;
 }
@@ -574,7 +574,7 @@ bool AMoudlePlayerConsoleApp::CreateAudioDriver(int SampleRate)
 void AMoudlePlayerConsoleApp::CreatePlayer(FModuleLoopMode LoopMode)
 {
 	m_Player.Reset(new FModuleAudioPlayer(m_AudioDriver->GetMixer().GetMasterSubmixVoice()));
-	m_Player->SetVolumeDB(AAMP_HEADROOM_MODULE_DB);
+	m_Player->SetVolumeDB(A_HEADROOM_MODULE_DB);
 	m_Player->SetMono(m_CommandLine.HasSwitch(SWITCH_MONO));
 	m_Player->SetLoopMode(LoopMode);
 	m_Player->SetVisualize(true);
@@ -693,13 +693,12 @@ void AMoudlePlayerConsoleApp::PrintHeading(bool bEndScreen, bool bClearScreen)
 
 	if (bEndScreen)
 	{
-		printf("aamp (An Accurate Module Player), %s\n", AAMP_VERSION);
-		printf("built %s by %s\n", AAMP_DATE, AAMP_AUTHOR);
+		printf("aamp (An Accurate Module Player), %s\n", A_VERSION);
 	}
 	else
 	{
 		SetCursorPosition(0, 0);
-		printf("aamp, %s, by %s\n", AAMP_VERSION, AAMP_AUTHOR);
+		printf("aamp, %s, by %s\n", A_VERSION, A_AUTHOR);
 		print("[UP/DOWN] Select, [ENTER] Play, [f] Find, [s] Shuffle, [*] Star, [q] Quit\n");
 	}
 }
@@ -1003,7 +1002,7 @@ int AMoudlePlayerConsoleApp::RenderFiles(const FString& Directory, const LOption
 		return 1;
 	}
 
-	const int SampleRate = m_CommandLine.HasSwitch(SWITCH_RATE) ? Options.m_SampleRate : AAMP_RENDER_SAMPLE_RATE_DEFAULT;
+	const int SampleRate = m_CommandLine.HasSwitch(SWITCH_RATE) ? Options.m_SampleRate : A_RENDER_SAMPLE_RATE_DEFAULT;
 	const bool bMono = m_CommandLine.HasSwitch(SWITCH_MONO);
 	const bool bInterpolation = m_CommandLine.HasSwitch(SWITCH_NO_INTERPOLATION) == false;
 	const bool bOverwrite = m_CommandLine.HasSwitch(SWITCH_RENDER_OVERWRITE);

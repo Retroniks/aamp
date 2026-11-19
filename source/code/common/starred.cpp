@@ -9,7 +9,7 @@
 #include <framework/base/io/virtualfilesystem.h>
 #include "starred.h"
 
-static const FPath AAMP_PLAYLIST_STARRED = FPath::ConstructFilename("save:/starred.m3u");
+static const FPath A_PLAYLIST_STARRED = FPath::ConstructFilename("save:/starred.m3u");
 
 // ----------------------------------------------------------------
 // Function:	Toggle
@@ -75,7 +75,7 @@ void AStarredSongs::EnsureRead()
 // ----------------------------------------------------------------
 void AStarredSongs::Read()
 {
-	FUniquePtr<FReader> File = FVirtualFileSystem::OpenRead(AAMP_PLAYLIST_STARRED);
+	FUniquePtr<FReader> File = FVirtualFileSystem::OpenRead(A_PLAYLIST_STARRED);
 	if (File == nullptr)
 		return;
 
@@ -83,7 +83,7 @@ void AStarredSongs::Read()
 	const FByteOrderMark Mark = FStreamUtil::ReadBOM(*File);
 	if (Mark != FByteOrderMark::NONE && Mark != FByteOrderMark::UTF8)
 	{
-		FLog::Error("Starred song list '%s' is not UTF-8 text", AAMP_PLAYLIST_STARRED.GetPtr());
+		FLog::Error("Starred song list '%s' is not UTF-8 text", A_PLAYLIST_STARRED.GetPtr());
 
 		return;
 	}
@@ -110,11 +110,11 @@ void AStarredSongs::Write()
 {
 	if (m_Songs.IsEmpty())
 	{
-		FVirtualFileSystem::DeleteFile(AAMP_PLAYLIST_STARRED);
+		FVirtualFileSystem::DeleteFile(A_PLAYLIST_STARRED);
 		return;
 	}
 
-	FUniquePtr<FWriter> File = FVirtualFileSystem::OpenWrite(AAMP_PLAYLIST_STARRED);
+	FUniquePtr<FWriter> File = FVirtualFileSystem::OpenWrite(A_PLAYLIST_STARRED);
 	if (File == nullptr)
 		return;
 

@@ -16,11 +16,11 @@ class FModuleSong;
 class FModuleSections;
 
 // Range of mixing sample rates in Hz that a renderer accepts
-inline constexpr int AAMP_RENDER_SAMPLE_RATE_MIN = 8000;
-inline constexpr int AAMP_RENDER_SAMPLE_RATE_MAX = 192000;
-inline constexpr int AAMP_RENDER_SAMPLE_RATE_DEFAULT = 48000;
-inline constexpr float32 AAMP_RENDER_CEILING_DB_MIN = -6.0f;
-inline constexpr float32 AAMP_RENDER_CEILING_DB_MAX = 0.0f;
+inline constexpr int A_RENDER_SAMPLE_RATE_MIN = 8000;
+inline constexpr int A_RENDER_SAMPLE_RATE_MAX = 192000;
+inline constexpr int A_RENDER_SAMPLE_RATE_DEFAULT = 48000;
+inline constexpr float32 A_RENDER_CEILING_DB_MIN = -6.0f;
+inline constexpr float32 A_RENDER_CEILING_DB_MAX = 0.0f;
 
 // ----------------------------------------------------------------
 // Class:		ASongFileRenderer

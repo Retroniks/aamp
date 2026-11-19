@@ -17,18 +17,12 @@
 #include "common.h"
 #include "songfilerenderer.h"
 
-// Rendered files are always stereo
-inline constexpr uint AAMP_RENDER_CHANNELS = 2;
-// Frames mixed per block, which is also the granularity of the song end
-inline constexpr uint AAMP_RENDER_BLOCK_FRAMES = 1024;
-// Normalization stops when the integrated loudness is within this many LU of the target
-inline constexpr float32 AAMP_NORMALIZE_TOLERANCE_LU = 0.1f;
-// Normalization stops when a pass moves the loudness less than this many LU closer to the target, the limiter is saturated
-inline constexpr float32 AAMP_NORMALIZE_MIN_PROGRESS_LU = 0.05f;
-// Measure passes before the final render
-inline constexpr uint AAMP_NORMALIZE_MAX_PASSES = 4;
-// Largest gain normalization applies in either direction
-inline constexpr float32 AAMP_NORMALIZE_MAX_GAIN_DB = 24.0f;
+inline constexpr uint A_RENDER_CHANNELS = 2;					// Rendered files are always stereo
+inline constexpr uint A_RENDER_BLOCK_FRAMES = 1024;				// Frames mixed per block, which is also the granularity of the song end
+inline constexpr uint A_NORMALIZE_MAX_PASSES = 4;				// Measure passes before the final render
+inline constexpr float32 A_NORMALIZE_TOLERANCE_LU = 0.1f;		// Normalization stops when the integrated loudness is within this many LU of the target
+inline constexpr float32 A_NORMALIZE_MIN_PROGRESS_LU = 0.05f;	// Normalization stops when a pass moves the loudness less than this many LU closer to the target, the limiter is saturated
+inline constexpr float32 A_NORMALIZE_MAX_GAIN_DB = 24.0f;		// Largest gain normalization applies in either direction
 
 // ----------------------------------------------------------------
 // Function:	ASongFileRenderer
@@ -43,8 +37,8 @@ ASongFileRenderer::ASongFileRenderer(const int SampleRate, const FWavSampleForma
 	, m_bInterpolation(bInterpolation)
 	, m_bNormalize(bNormalize)
 {
-	F_ASSERT_MSG(SampleRate >= AAMP_RENDER_SAMPLE_RATE_MIN && SampleRate <= AAMP_RENDER_SAMPLE_RATE_MAX, "Render sample rate out of range");
-	F_ASSERT_MSG(LimiterCeilingDB >= AAMP_RENDER_CEILING_DB_MIN && LimiterCeilingDB <= AAMP_RENDER_CEILING_DB_MAX, "Render limiter ceiling out of range");
+	F_ASSERT_MSG(SampleRate >= A_RENDER_SAMPLE_RATE_MIN && SampleRate <= A_RENDER_SAMPLE_RATE_MAX, "Render sample rate out of range");
+	F_ASSERT_MSG(LimiterCeilingDB >= A_RENDER_CEILING_DB_MIN && LimiterCeilingDB <= A_RENDER_CEILING_DB_MAX, "Render limiter ceiling out of range");
 }
 
 // ----------------------------------------------------------------
@@ -154,13 +148,13 @@ bool ASongFileRenderer::RenderSection(const FModuleSong& Song, const FModuleSect
 		// A silent song has no loudness to normalize
 		if (LUFS != FNumericLimits<float32>::GetNegInf())
 		{
-			for (uint iPass = 1; iPass < AAMP_NORMALIZE_MAX_PASSES; iPass++)
+			for (uint iPass = 1; iPass < A_NORMALIZE_MAX_PASSES; iPass++)
 			{
 				const float32 Error = m_TargetLUFS - LUFS;
-				if (FMath::Abs(Error) <= AAMP_NORMALIZE_TOLERANCE_LU)
+				if (FMath::Abs(Error) <= A_NORMALIZE_TOLERANCE_LU)
 					break;
 
-				const float32 NewGainDB = FClamp(GainDB + Error, -AAMP_NORMALIZE_MAX_GAIN_DB, AAMP_NORMALIZE_MAX_GAIN_DB);
+				const float32 NewGainDB = FClamp(GainDB + Error, -A_NORMALIZE_MAX_GAIN_DB, A_NORMALIZE_MAX_GAIN_DB);
 				if (NewGainDB == GainDB)
 					break;
 
@@ -175,7 +169,7 @@ bool ASongFileRenderer::RenderSection(const FModuleSong& Song, const FModuleSect
 				GainDB = NewGainDB;
 				LUFS = m_IntegratedLUFS;
 
-				if (FMath::Abs(Error) - FMath::Abs(NewError) < AAMP_NORMALIZE_MIN_PROGRESS_LU)
+				if (FMath::Abs(Error) - FMath::Abs(NewError) < A_NORMALIZE_MIN_PROGRESS_LU)
 					break;
 			}
 		}
@@ -225,7 +219,7 @@ bool ASongFileRenderer::RenderFile(const FModuleSong& Song, const FModuleSection
 	bool bSucceeded = false;
 
 	FWavWriter WavWriter;
-	if (WavWriter.Open(File, AAMP_RENDER_CHANNELS, m_SampleRate, m_SampleFormat))
+	if (WavWriter.Open(File, A_RENDER_CHANNELS, m_SampleRate, m_SampleFormat))
 	{
 		const bool bRenderPassSucceeded = RenderPass(Song, Sections, iSection, GainDB, iSoloChannel, &WavWriter);
 		bSucceeded = WavWriter.Close() && bRenderPassSucceeded;
@@ -254,20 +248,20 @@ bool ASongFileRenderer::RenderPass(const FModuleSong& Song, const FModuleSection
 
 	// Create mixer
 	FAudioMixer Mixer;
-	Mixer.Initialize(AAMP_RENDER_CHANNELS, m_SampleRate);
+	Mixer.Initialize(A_RENDER_CHANNELS, m_SampleRate);
 
 	// Create mixer DSP
 	FArray<FSharedPtr<FMixerDSP>> DSPs;
 	const FSharedPtr<FMixerDSP_LoudnessMeter> LoudnessMeter = Mixer.CreateDSP<FMixerDSP_LoudnessMeter>();
 	if (iSoloChannel == -1)
-		DSPs.PushBack(Mixer.CreateDSP<FMixerDSP_Limiter>(m_LimiterCeilingDB, AAMP_LIMITER_RELEASE_TIME));
+		DSPs.PushBack(Mixer.CreateDSP<FMixerDSP_Limiter>(m_LimiterCeilingDB, A_LIMITER_RELEASE_TIME));
 	DSPs.PushBack(LoudnessMeter);
 	Mixer.GetMasterSubmixVoice().SetDSP(Mixer.CreateDSP<FMixerDSP_Chain>(DSPs));
 
 	// Create module player
 	FModuleAudioPlayer Player(Mixer.GetMasterSubmixVoice());
 	Player.SetLoopMode(FModuleLoopMode::NEVER);
-	Player.SetVolumeDB(AAMP_HEADROOM_MODULE_DB + GainDB);
+	Player.SetVolumeDB(A_HEADROOM_MODULE_DB + GainDB);
 	Player.SetMono(m_bMono);
 	Player.SetInterpolation(m_bInterpolation);
 
@@ -283,22 +277,22 @@ bool ASongFileRenderer::RenderPass(const FModuleSong& Song, const FModuleSection
 	}
 
 	// The last block is written whole, so the song is followed by up to one block of silence
-	alignas(16) float32 aBuffer[AAMP_RENDER_BLOCK_FRAMES * AAMP_RENDER_CHANNELS];
+	alignas(16) float32 aBuffer[A_RENDER_BLOCK_FRAMES * A_RENDER_CHANNELS];
 
 	while (Player.IsPlaying())
 	{
 		if (IsCancelled())
 			return false;
 
-		Mixer.Mix(aBuffer, AAMP_RENDER_BLOCK_FRAMES, true);
+		Mixer.Mix(aBuffer, A_RENDER_BLOCK_FRAMES, true);
 
-		if (pWavWriter != nullptr && !pWavWriter->Write(aBuffer, AAMP_RENDER_BLOCK_FRAMES))
+		if (pWavWriter != nullptr && !pWavWriter->Write(aBuffer, A_RENDER_BLOCK_FRAMES))
 			return false;
 
 		for (const float32 Sample : aBuffer)
 			m_Peak = FMax(m_Peak, FMath::Abs(Sample));
 
-		m_nFrames += AAMP_RENDER_BLOCK_FRAMES;
+		m_nFrames += A_RENDER_BLOCK_FRAMES;
 	}
 
 	m_IntegratedLUFS = LoudnessMeter->GetIntegrated();

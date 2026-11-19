@@ -27,7 +27,7 @@ struct ARenderWavParams
 	// Target integrated loudness in LUFS, only used when normalizing
 	float32 m_TargetLUFS = -16.0f;
 	// Level in dBFS that the limiter keeps the peaks under
-	float32 m_LimiterCeilingDB = AAMP_LIMITER_THRESHOLD;
+	float32 m_LimiterCeilingDB = A_LIMITER_THRESHOLD;
 	// Mixing sample rate in Hz
 	int m_SampleRate = 48000;
 	// Sample format of the WAV files

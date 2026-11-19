@@ -16,11 +16,11 @@
 F_CLASS_REGISTER(ARenderWavDialog);
 
 // Range of the target loudness, the same as aamp-cli accepts
-inline constexpr float32 AAMP_RENDER_TARGET_LUFS_MIN = -70.0f;
-inline constexpr float32 AAMP_RENDER_TARGET_LUFS_MAX = 0.0f;
+inline constexpr float32 A_RENDER_TARGET_LUFS_MIN = -70.0f;
+inline constexpr float32 A_RENDER_TARGET_LUFS_MAX = 0.0f;
 
 // Sample format of each entry of the bit depth widget
-inline constexpr FWavSampleFormat AAMP_RENDER_BIT_DEPTH_FORMATS[] = { FWavSampleFormat::INT_16, FWavSampleFormat::INT_24, FWavSampleFormat::FLOAT_32 };
+inline constexpr FWavSampleFormat A_RENDER_BIT_DEPTH_FORMATS[] = { FWavSampleFormat::INT_16, FWavSampleFormat::INT_24, FWavSampleFormat::FLOAT_32 };
 
 // ----------------------------------------------------------------
 // Function:	ParseTextBox
@@ -118,9 +118,9 @@ void ARenderWavDialog::ApplyParams(const ARenderWavParams& Params)
 		m_pSampleRateWidget->SetSelected(0);
 
 	m_pBitDepthWidget->SetSelected(0);
-	for (int i = 0; i < F_ARRAY_LENGTH(AAMP_RENDER_BIT_DEPTH_FORMATS); i++)
+	for (int i = 0; i < F_ARRAY_LENGTH(A_RENDER_BIT_DEPTH_FORMATS); i++)
 	{
-		if (AAMP_RENDER_BIT_DEPTH_FORMATS[i] == Params.m_SampleFormat)
+		if (A_RENDER_BIT_DEPTH_FORMATS[i] == Params.m_SampleFormat)
 			m_pBitDepthWidget->SetSelected(i);
 	}
 
@@ -145,8 +145,8 @@ void ARenderWavDialog::CollectParams(ARenderWavParams& rParams)
 		rParams.m_SampleRate = FStringTools::ParseInt32(m_pSampleRateWidget->GetSelectedValue().GetPtr());
 
 	const int iBitDepth = m_pBitDepthWidget->GetSelectedIndex();
-	if (iBitDepth >= 0 && iBitDepth < F_ARRAY_LENGTH(AAMP_RENDER_BIT_DEPTH_FORMATS))
-		rParams.m_SampleFormat = AAMP_RENDER_BIT_DEPTH_FORMATS[iBitDepth];
+	if (iBitDepth >= 0 && iBitDepth < F_ARRAY_LENGTH(A_RENDER_BIT_DEPTH_FORMATS))
+		rParams.m_SampleFormat = A_RENDER_BIT_DEPTH_FORMATS[iBitDepth];
 
 	rParams.m_bStems = m_pStemsWidget->GetStatus() == FCheckBox::STATUS_CHECKED;
 	rParams.m_bSections = m_pSectionsWidget->GetStatus() == FCheckBox::STATUS_CHECKED;
@@ -156,9 +156,9 @@ void ARenderWavDialog::CollectParams(ARenderWavParams& rParams)
 	// A textbox that is not a number keeps the previous value
 	float32 Value = 0.0f;
 	if (ParseTextBox(m_pTargetWidget, Value))
-		rParams.m_TargetLUFS = FClamp(Value, AAMP_RENDER_TARGET_LUFS_MIN, AAMP_RENDER_TARGET_LUFS_MAX);
+		rParams.m_TargetLUFS = FClamp(Value, A_RENDER_TARGET_LUFS_MIN, A_RENDER_TARGET_LUFS_MAX);
 	if (ParseTextBox(m_pCeilingWidget, Value))
-		rParams.m_LimiterCeilingDB = FClamp(Value, AAMP_RENDER_CEILING_DB_MIN, AAMP_RENDER_CEILING_DB_MAX);
+		rParams.m_LimiterCeilingDB = FClamp(Value, A_RENDER_CEILING_DB_MIN, A_RENDER_CEILING_DB_MAX);
 }
 
 // ----------------------------------------------------------------
@@ -213,8 +213,8 @@ bool ARenderWavDialog::Event_OnType(FUserInterface* pUI, const FSharedPtr<FWidge
 			return Event_OnCancel(pUI, Event);
 	}
 
-	ClampTextBox(m_pTargetWidget, AAMP_RENDER_TARGET_LUFS_MIN, AAMP_RENDER_TARGET_LUFS_MAX);
-	ClampTextBox(m_pCeilingWidget, AAMP_RENDER_CEILING_DB_MIN, AAMP_RENDER_CEILING_DB_MAX);
+	ClampTextBox(m_pTargetWidget, A_RENDER_TARGET_LUFS_MIN, A_RENDER_TARGET_LUFS_MAX);
+	ClampTextBox(m_pCeilingWidget, A_RENDER_CEILING_DB_MIN, A_RENDER_CEILING_DB_MAX);
 
 	return true;
 }

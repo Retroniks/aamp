@@ -42,7 +42,7 @@
 
 F_CLASS_REGISTER(AMainFrame);
 
-const FPath AAMP_PLAYLIST_LAST = FPath::ConstructFilename("save:/last.m3u");
+const FPath A_PLAYLIST_LAST = FPath::ConstructFilename("save:/last.m3u");
 
 // ----------------------------------------------------------------
 // Function:	AMainFrame
@@ -80,7 +80,7 @@ AMainFrame::AMainFrame()
 	m_EventHandler.Register("MainFrame:ChangePosition", FDelegateFactory::Create<&LThisClass::Event_ChangePosition>(this));
 	m_EventHandler.Register("SectionWidget:OnChangeSection", FDelegateFactory::Create<&LThisClass::Event_ChangeSection>(this));
 
-	m_Playlist.LoadM3U(AAMP_PLAYLIST_LAST);
+	m_Playlist.LoadM3U(A_PLAYLIST_LAST);
 }
 
 // ----------------------------------------------------------------
@@ -91,7 +91,7 @@ AMainFrame::~AMainFrame()
 {
 	// A smoke test must not change what the user has saved
 	if (m_pApp == nullptr || !m_pApp->IsSmokeTest())
-		m_Playlist.SaveM3U(AAMP_PLAYLIST_LAST, false);
+		m_Playlist.SaveM3U(A_PLAYLIST_LAST, false);
 }
 
 // ----------------------------------------------------------------
@@ -839,8 +839,8 @@ bool AMainFrame::BrowseFiles(FUserInterface* pUI, bool bAppend)
 	Parameters.m_ListFileTypes.PushBack("m3u");
 	Parameters.m_ListFileTypes.PushBack("zip");
 
-	for (int i = 0; i < F_ARRAY_LENGTH(AAMP_SUPPORTED_FILE_TYPES); i++)
-		Parameters.m_ListFileTypes.PushBack(AAMP_SUPPORTED_FILE_TYPES[i]);
+	for (int i = 0; i < F_ARRAY_LENGTH(A_SUPPORTED_FILE_TYPES); i++)
+		Parameters.m_ListFileTypes.PushBack(A_SUPPORTED_FILE_TYPES[i]);
 
 	// Open dialog
 	if (FDiskBrowser::Open(pUI, Parameters, Result) == FDiskBrowser::RETURNCODE_OK && Result.m_Paths.IsNonEmpty())
