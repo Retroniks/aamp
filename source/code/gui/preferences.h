@@ -28,6 +28,7 @@ private:
 	void PopulateApiList();
 	void PopulateDriverList();
 	void PopulateGpuDriverList();
+	void PopulateStyleList();
 
 private:
 	FWidgetEventHandler m_EventHandler;

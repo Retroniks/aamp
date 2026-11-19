@@ -7,6 +7,7 @@
 #include <framework/base/container/propertyutil.h>
 #include <framework/base/io/stream.h>
 #include <framework/base/io/virtualfilesystem.h>
+#include <framework/base/platform/filesystem.h>
 #include <framework/base/text/commandline.h>
 #include <framework/ui/classlink.h>
 #include <framework/ui/widget/ui_menu.h>
@@ -48,7 +49,6 @@
 
 const FPath AAMP_PREFERENCES_FILE = FPath::ConstructFilename("save:/preferences.upf");
 const FPath AAMP_UI_SETTINGS_FILE = FPath::ConstructFilename("save:/layout.upf");
-constexpr char AAMP_DEFAULT_STYLE_FILENAME[] = "styles/default/style.uistyle";
 
 constexpr int32 AAMP_MAX_WINDOW_SIZE = 16384;
 constexpr uint32 AAMP_SMOKE_TEST_MIN_FRAMES = 2;
@@ -56,7 +56,6 @@ constexpr float32 AAMP_SMOKE_TEST_DEFAULT_SECONDS = 3.0f;
 constexpr float32 AAMP_SMOKE_TEST_MAX_SECONDS = 3600.0f;
 
 // Command-line switches
-constexpr FCommandLineSwitchDef AAMP_SWITCH_BASEPATH = { 0, "basepath", "Set base path", FCommandLineSwitchDef::REQUIRE_VALUE };
 constexpr FCommandLineSwitchDef AAMP_SWITCH_GPU_DRIVER = { 0, "gpu-driver", "Override the GPU driver class name", FCommandLineSwitchDef::REQUIRE_VALUE };
 constexpr FCommandLineSwitchDef AAMP_SWITCH_GPU_VALIDATION = { 0, "gpu-validation", "GPU validation level, 0 = off, 1 = validation, 2 = extended validation", FCommandLineSwitchDef::REQUIRE_VALUE };
 #ifdef A_ENABLE_PIPELINE_RECORD
@@ -410,7 +409,7 @@ void AModulePlayerGuiApp::SavePreferences()
 
 		FPropertyMapStringKey Preferences = m_Preferences;
 		const int iStyle = Preferences.ReturnPropertyValue<int>("Style", 0);
-		Preferences.SetPropertyValue("Style", m_Styles[iStyle >= 0 && iStyle < m_Styles.GetNum() ? iStyle : 0].m_Filename);
+		Preferences.SetPropertyValue("Style", m_StyleLoader.GetStyle(iStyle >= 0 && iStyle < m_StyleLoader.GetNum() ? iStyle : 0).m_Filename);
 		FPropertyUtil::WriteText(A_PREFERENCES_FILE, Preferences);
 	}
 }
@@ -491,6 +490,16 @@ void AModulePlayerGuiApp::PopulateAudioAPIList(FArray<FString>& APIList) const
 }
 
 // ----------------------------------------------------------------
+// Function:	PopulateStyleList
+// Description:	N/A
+// ----------------------------------------------------------------
+void AModulePlayerGuiApp::PopulateStyleList(FArray<FString>& rStyleList) const
+{
+	for (int iStyle = 0; iStyle < m_StyleLoader.GetNum(); iStyle++)
+		rStyleList.PushBack(m_StyleLoader.GetStyle(iStyle).m_Name);
+}
+
+// ----------------------------------------------------------------
 // Function:	GetInstance
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -507,7 +516,6 @@ AModulePlayerGuiApp& AModulePlayerGuiApp::GetInstance()
 bool AModulePlayerGuiApp::CollectCommandLineDefs(FCommandLineDefCollector& rDefCollector) const
 {
 	return LSuperClass::CollectCommandLineDefs(rDefCollector) &&
-		rDefCollector.AddSwitch(AAMP_SWITCH_BASEPATH) &&
 		rDefCollector.AddSwitch(AAMP_SWITCH_GPU_DRIVER) &&
 		rDefCollector.AddSwitch(AAMP_SWITCH_GPU_VALIDATION) &&
 #ifdef A_ENABLE_PIPELINE_RECORD
@@ -526,21 +534,42 @@ bool AModulePlayerGuiApp::CollectCommandLineDefs(FCommandLineDefCollector& rDefC
 // ----------------------------------------------------------------
 void AModulePlayerGuiApp::MountFileSystem()
 {
-	const FCommandLine& CommandLine = GetCommandLine();
 #ifdef A_ENABLE_PIPELINE_RECORD
-	const bool bRecordPipelines = CommandLine.HasSwitch(AAMP_SWITCH_GPU_RECORD_PIPELINES);
+	const bool bRecordPipelines = GetCommandLine().HasSwitch(A_SWITCH_GPU_RECORD_PIPELINES);
 #else
 	const bool bRecordPipelines = false;
 #endif
 
-	FPath BasePath;
-	FString BasePathString;
-	if (CommandLine.GetSwitchValue(AAMP_SWITCH_BASEPATH, BasePathString))
-		BasePath = FPath::ConstructDirectory(BasePathString);
-
-	FVirtualFileSystem::Mount("", BasePath, bRecordPipelines);
+	// Mount save:/ drive
 	FVirtualFileSystem::MountSave("", "aamp");
+
+	// Mount addons
+	MountAddons(FPath::ConstructDirectory("addons/"));
+	MountAddons(FPath::ConstructDirectory("save:/addons/"));
+
+	// Mount data directories as an empty drive
 	FVirtualFileSystem::MountArchive("", FPath::ConstructFilename("aamp.pk"));
+	FVirtualFileSystem::Mount("", FPath::ConstructDirectory("source/data/"), bRecordPipelines);
+}
+
+// ----------------------------------------------------------------
+// Function:	MountAddons
+// Description:	N/A
+// ----------------------------------------------------------------
+void AModulePlayerGuiApp::MountAddons(const FPath& Path)
+{
+	F_ASSERT(Path.IsDirectoryPath());
+
+	FPath Directory;
+	if (FVirtualFileSystem::GetPhysicalPath(Path, Directory))
+	{
+		const FUniqueArray<FPath> Files = FFileSystem::CollectGlob(Directory.GetPosixString() + "*.pk");
+		for (const FPath& File : Files)
+		{
+			if (!FVirtualFileSystem::MountArchive("", File))
+				FLog::Warning("Failed to mount add-on '%s'", File.GetPtr());
+		}
+	}
 }
 
 // ----------------------------------------------------------------
@@ -931,7 +960,7 @@ bool AModulePlayerGuiApp::ReadPreferencesFile()
 	if (!LoadPropertyMap("preferences_template.upf", m_PreferencesTemplate))
 		return false;
 
-	if (!DiscoverStyles())
+	if (!m_StyleLoader.CollectStyles())
 		return false;
 
 	// Read preferences
@@ -941,85 +970,14 @@ bool AModulePlayerGuiApp::ReadPreferencesFile()
 	if (!FPropertyUtil::ParseText(A_PREFERENCES_FILE, m_Preferences))
 		return false;
 
-	const FString StyleFile = m_Preferences.ReturnPropertyValue<FString>("Style", AAMP_DEFAULT_STYLE_FILENAME);
-	const FValidatedIndex StyleIndex = m_Styles.Find([&StyleFile](const LStyle& Style) { return Style.m_Filename == StyleFile; });
+	const FString StyleFile = m_Preferences.ReturnPropertyValue<FString>("Style", m_StyleLoader.GetStyle(0).m_Filename);
+	const FValidatedIndex StyleIndex = m_StyleLoader.FindStyle(StyleFile);
 	if (!StyleIndex.IsValid())
 		FLog::Warning("Style '%s' is unavailable, reverting to default", StyleFile.GetPtr());
 
 	m_Preferences.SetPropertyValue("Style", StyleIndex.GetValueOr(0));
 
 	return true;
-}
-
-// ----------------------------------------------------------------
-// Function:	DiscoverStyles
-// Description:	N/A
-// ----------------------------------------------------------------
-bool AModulePlayerGuiApp::DiscoverStyles()
-{
-	m_Styles.Clear();
-
-	for (const FPath& Filename : FVirtualFileSystem::CollectGlob("styles/*/style.uistyle"))
-	{
-		FPropertyMapStringKey Properties;
-		if (!LoadPropertyMap(Filename, Properties))
-		{
-			FLog::Warning("Failed to discover style '%s'", Filename.GetPtr());
-			continue;
-		}
-
-		LStyle Style;
-		if (!Properties.GetPropertyValue("Name", Style.m_Name) || Style.m_Name.IsEmpty())
-		{
-			FLog::Warning("Style '%s' has no name", Filename.GetPtr());
-			continue;
-		}
-
-		Style.m_Filename = Filename.GetPosixString();
-		m_Styles.PushBack(FMove(Style));
-	}
-
-	m_Styles.Sort([](const LStyle& A, const LStyle& B, void*)
-	{
-		const bool bDefaultA = A.m_Filename == AAMP_DEFAULT_STYLE_FILENAME;
-		const bool bDefaultB = B.m_Filename == AAMP_DEFAULT_STYLE_FILENAME;
-
-		if (bDefaultA != bDefaultB)
-			return bDefaultA;
-		const int NameOrder = A.m_Name.CompareCaseInsensitive(B.m_Name);
-		return NameOrder != 0 ? NameOrder < 0 : A.m_Filename < B.m_Filename;
-	});
-
-	if (m_Styles.IsEmpty() || m_Styles[0].m_Filename != AAMP_DEFAULT_STYLE_FILENAME)
-	{
-		FLog::Error("Default style is unavailable");
-		return false;
-	}
-
-	for (auto It = m_PreferencesTemplate.GetIterator(); It.IsValid(); ++It)
-	{
-		if (!It->IsMap())
-			continue;
-
-		FPropertyMapStringKey& Template = It->GetMap();
-		if (Template.ReturnPropertyValue<FString>("Key", "") == "Style")
-		{
-			using LValue = FPropertyMapStringKey::LValueType;
-			LValue* pValues = new LValue[m_Styles.GetNum()];
-			for (int iStyle = 0; iStyle < m_Styles.GetNum(); iStyle++)
-			{
-				FProperty* pName = new FProperty;
-				pName->SetValue(m_Styles[iStyle].m_Name);
-				pValues[iStyle] = LValue(pName);
-			}
-			Template.GetMap("Widget").SetArray("Values", pValues, m_Styles.GetNum());
-
-			return true;
-		}
-	}
-
-	FLog::Error("Style preference is missing from the template");
-	return false;
 }
 
 // ----------------------------------------------------------------
@@ -1350,22 +1308,35 @@ FStyleSheet* AModulePlayerGuiApp::LoadStyleSheet(float32 DisplayScale)
 {
 	// The first load runs before the preferences are merged with the defaults, so the style can be missing
 	int iStyle = m_Preferences.ReturnPropertyValue<int>("Style", 0);
-	if (iStyle < 0 || iStyle >= m_Styles.GetNum())
+	if (iStyle < 0 || iStyle >= m_StyleLoader.GetNum())
 	{
 		iStyle = 0;
 		m_Preferences.SetPropertyValue("Style", iStyle);
 		FLog::Warning("Invalid style selected, reverting to default");
 	}
 
-	FStyleSheet::LBitmapLoader BitmapLoader = FDelegateFactory::Create<&LThisClass::LoadBitmap>(this);
-	FStyleSheet::LTypeFaceLoader TypeFaceLoader = FDelegateFactory::Create<&LThisClass::LoadTypeFace>(this);
+	FGpuContext* pGpuContext = m_MainWindow->GetGpuContext();
+	FUniquePtr<FStyleSheet> StyleSheet = m_StyleLoader.Load(pGpuContext, iStyle, DisplayScale);
 
-	// Loaded aside so a failed reload keeps the sheet the interface is already running on
-	FUniquePtr<FStyleSheet> StyleSheet(new FStyleSheet);
-	if (!StyleSheet->Load(m_MainWindow->GetGpuContext(), m_Styles[iStyle].m_Filename, BitmapLoader, TypeFaceLoader, DisplayScale))
+	if (StyleSheet == nullptr)
 	{
-		FLog::Error("Failed to load style sheet");
-		return nullptr;
+		FLog::Warning("Failed to load style '%s'", m_StyleLoader.GetStyle(iStyle).m_Filename.GetPtr());
+		if (m_StyleSheet != nullptr)
+			return nullptr;
+
+		// The first load falls back to the default style
+		if (iStyle != 0)
+		{
+			RestorePreference("Style", iStyle);
+			StyleSheet = m_StyleLoader.Load(pGpuContext, iStyle, DisplayScale);
+		}
+
+		// This should never happen
+		if (StyleSheet == nullptr)
+		{
+			FLog::Error("Failed to load default style");
+			return nullptr;
+		}
 	}
 
 	// Previous GPU commands can still refer to the old brush atlas
@@ -1388,33 +1359,6 @@ void AModulePlayerGuiApp::LoadLayouts()
 	const auto Files = FVirtualFileSystem::CollectFiles("layout/persistent/*.ui");
 	for (const auto& File : Files)
 		F_VERIFY(m_UserInterface->LoadLayout(File));
-}
-
-// ----------------------------------------------------------------
-// Function:	LoadBitmap
-// Description:	N/A
-// ----------------------------------------------------------------
-bool AModulePlayerGuiApp::LoadBitmap(const FString& Filename, FBitmap& rBitmap)
-{
-	FUniquePtr<FReader> Reader = FVirtualFileSystem::OpenRead(Filename);
-	if (Reader)
-		return rBitmap.Read(Reader);
-
-	return false;
-}
-
-// ----------------------------------------------------------------
-// Function:	LoadTypeFace
-// Description:	N/A
-// ----------------------------------------------------------------
-FSharedPtr<const FTypeFace> AModulePlayerGuiApp::LoadTypeFace(const FString& Name)
-{
-	FSharedPtr<FTypeFace> TypeFace = FClassFactory::Create<FTypeFace>();
-	FUniquePtr<FReader> Reader = FVirtualFileSystem::OpenRead(Name);
-	if (Reader && TypeFace->Load(Reader))
-		return TypeFace;
-
-	return nullptr;
 }
 
 // ----------------------------------------------------------------

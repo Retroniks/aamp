@@ -14,7 +14,7 @@ function Unit:Init()
 	self.executable = true
 	self.target_name = "aamp"
 	self.subsystem = "windowed"
-	self.working_directory = "../../data/"
+	self.working_directory = "../../../"
 	self.rc_files = { "aamp.rc" }
 end
 

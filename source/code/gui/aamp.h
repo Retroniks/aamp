@@ -24,6 +24,7 @@
 #include <framework/ui/ui.h>
 #include <framework/ui/ui_stylesheet.h>
 #include "mainframe.h"
+#include "styleloader.h"
 
 struct FGpuContextDesc;
 
@@ -34,12 +35,6 @@ struct FGpuContextDesc;
 class AModulePlayerGuiApp : public FApplication, public FWindowCallbacks
 {
 	F_CLASS_DECLARE(AModulePlayerGuiApp, FApplication);
-
-	struct LStyle
-	{
-		FString m_Name;
-		FString m_Filename;
-	};
 
 public:
 	AModulePlayerGuiApp() = default;
@@ -88,6 +83,8 @@ public:
 	void RestorePreferences();
 	// Fill the list with the platform APIs of the audio driver
 	void PopulateAudioAPIList(FArray<FString>& APIList) const;
+	// Fill the list with the style names
+	void PopulateStyleList(FArray<FString>& rStyleList) const;
 
 	// Returns true for a smoke test, which saves nothing to the user directory
 	bool IsSmokeTest() const { return m_bSmokeTest; }
@@ -106,8 +103,10 @@ protected:
 	virtual bool CollectCommandLineDefs(FCommandLineDefCollector&) const override;
 
 private:
-	// Mount the data directory, the save directory and the data archive
+	// Mount save, add-ons and data directories and archives
 	void MountFileSystem();
+	// Mount add-on pk files in the directory
+	void MountAddons(const FPath& Path);
 	// Pick the GPU driver and create the main window, falling back to OpenGL3Drv if the preferred driver fails
 	bool CreateMainWindow();
 	// Create the GPU context and a window rendering through it, resetting both on failure
@@ -133,8 +132,6 @@ private:
 
 	// Read the preferences template and the preferences file
 	bool ReadPreferencesFile();
-	// Discover styles and populate the preferences dropdown
-	bool DiscoverStyles();
 	// Build the default preferences and merge them with the ones read
 	void LoadPreferences();
 	// Check the version and the ranges of the important preferences
@@ -165,10 +162,6 @@ private:
 	FStyleSheet* LoadStyleSheet(float32 DisplayScale);
 	// Load the persistent layouts
 	void LoadLayouts();
-	// Load a bitmap for the style sheet
-	bool LoadBitmap(const FString& Filename, FBitmap& rBitmap);
-	// Load a type face for the style sheet
-	FSharedPtr<const FTypeFace> LoadTypeFace(const FString& Name);
 	// Parse a property file
 	bool LoadPropertyMap(const FString& Filename, FPropertyMapStringKey&);
 
@@ -201,7 +194,7 @@ private:
 	FPropertyMapStringKey m_Preferences;
 	FPropertyMapStringKey m_DefaultPreferences;
 	FPropertyMapStringKey m_PreferencesTemplate;
-	FArray<LStyle> m_Styles;
+	AStyleLoader m_StyleLoader;
 
 	float32 m_Volume = 1.0f; // Linear
 

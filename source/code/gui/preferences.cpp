@@ -86,6 +86,7 @@ void APreferences::PopulateAll()
 	PopulateApiList();
 	PopulateDriverList();
 	PopulateGpuDriverList();
+	PopulateStyleList();
 }
 
 // ----------------------------------------------------------------
@@ -148,4 +149,20 @@ void APreferences::PopulateGpuDriverList()
 #endif
 
 	ComboBox->SetValues(DriverList);
+}
+
+// ----------------------------------------------------------------
+// Function:	PopulateStyleList
+// Description:	N/A
+// ----------------------------------------------------------------
+void APreferences::PopulateStyleList()
+{
+	const AModulePlayerGuiApp& App = AModulePlayerGuiApp::GetInstance();
+
+	FSharedPtr<FPropertyWidgetComboBox> PropertyWidgetComboBox = FindChild("Preferences.Style");
+	FSharedPtr<FComboBox> ComboBox = PropertyWidgetComboBox->GetValueWidget();
+	FArray<FString> StyleList;
+
+	App.PopulateStyleList(StyleList);
+	ComboBox->SetValues(StyleList);
 }

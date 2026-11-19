@@ -13,7 +13,9 @@
 
 	"Widget":
 	{
-		"Type": "ComboBox"
+		"Name": "Preferences.Style",
+		"Type": "ComboBox",
+		"Values": []
 	}
 },
 {
@@ -81,7 +83,7 @@
 	{
 		"Name": "Preferences.GpuDriver",
 		"Type": "ComboBox",
-		"Values": [ "Dummy" ]
+		"Values": []
 	}
 },
 // Audio Device
@@ -97,7 +99,7 @@
 	{
 		"Name": "Preferences.AudioDriver",
 		"Type": "ComboBox",
-		"Values": [ "Dummy" ]
+		"Values": []
 	}
 },
 {
@@ -108,7 +110,7 @@
 	{
 		"Name": "Preferences.AudioAPI",
 		"Type": "ComboBox",
-		"Values": [ "Dummy" ]
+		"Values": []
 	}
 },
 {
