@@ -612,8 +612,7 @@ bool AModulePlayerGuiApp::CreateMainWindow()
 		// Fallback to OpenGL3Drv if invalid index is stored in the preferences, an explicit override is left to fail
 		if (iGpuDriver < 0 || iGpuDriver >= F_ARRAY_LENGTH(g_aGpuDrivers))
 		{
-			iGpuDriver = 0;
-			m_Preferences.SetPropertyValue("GpuDriver", iGpuDriver);
+			RestorePreference("GpuDriver", iGpuDriver);
 			FLog::Warning("Invalid GPU driver selected, reverting to default");
 		}
 
@@ -645,8 +644,7 @@ bool AModulePlayerGuiApp::CreateMainWindow()
 	if (bGpuDriverOverridden || iGpuDriver == 0)
 		return false;
 
-	iGpuDriver = 0;
-	m_Preferences.SetPropertyValue("GpuDriver", iGpuDriver);
+	RestorePreference("GpuDriver", iGpuDriver);
 	FLog::Warning("Failed to initialize %s, falling back to OpenGL3Drv", GpuDriverName.GetPtr());
 
 	return TryCreateMainWindow(g_aGpuDrivers[iGpuDriver].GetPtr(), WindowDesc, GpuContextDesc);
@@ -951,6 +949,16 @@ bool AModulePlayerGuiApp::TakeScreenshot(const FString& Filename)
 }
 
 // ----------------------------------------------------------------
+// Function:	RestorePreference
+// Description:	N/A
+// ----------------------------------------------------------------
+void AModulePlayerGuiApp::RestorePreference(const FStringKey& Key, int& rValue)
+{
+	rValue = 0;
+	m_Preferences.SetPropertyValue(Key, rValue);
+}
+
+// ----------------------------------------------------------------
 // Function:	ReadPreferencesFile
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -1129,8 +1137,7 @@ bool AModulePlayerGuiApp::ApplyAudioDriverChanges()
 		if (iAudioDriver != m_iLastAudioDriver)
 		{
 			// The platform APIs belong to the driver so switching drivers resets the API
-			iAudioAPI = 0;
-			m_Preferences.SetPropertyValue("API", 0);
+			RestorePreference("API", iAudioAPI);
 		}
 		else if (iAudioAPI == m_iLastAudioAPI && iAudioRate == m_iLastAudioRate && DecodeBufferSize == m_LastDecodeBufferSize)
 		{
@@ -1172,8 +1179,7 @@ bool AModulePlayerGuiApp::ApplyAudioDriverChanges()
 		}
 		else
 		{
-			iAudioAPI = 0;
-			m_Preferences.SetPropertyValue("API", 0);
+			RestorePreference("API", iAudioAPI);
 		}
 	}
 
@@ -1310,8 +1316,7 @@ FStyleSheet* AModulePlayerGuiApp::LoadStyleSheet(float32 DisplayScale)
 	int iStyle = m_Preferences.ReturnPropertyValue<int>("Style", 0);
 	if (iStyle < 0 || iStyle >= m_StyleLoader.GetNum())
 	{
-		iStyle = 0;
-		m_Preferences.SetPropertyValue("Style", iStyle);
+		RestorePreference("Style", iStyle);
 		FLog::Warning("Invalid style selected, reverting to default");
 	}
 

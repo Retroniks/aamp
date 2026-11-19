@@ -107,7 +107,7 @@ private:
 	void MountFileSystem();
 	// Mount add-on pk files in the directory
 	void MountAddons(const FPath& Path);
-	// Pick the GPU driver and create the main window, falling back to OpenGL3Drv if the preferred driver fails
+	// Pick the GPU driver and create the main window
 	bool CreateMainWindow();
 	// Create the GPU context and a window rendering through it, resetting both on failure
 	bool TryCreateMainWindow(const FString& ClassName, FWindowDesc&, FGpuContextDesc&);
@@ -130,9 +130,11 @@ private:
 	// Read the user interface back from the GPU and write it as an image, the format follows the extension
 	bool TakeScreenshot(const FString& Filename);
 
+	// Reset a local index and its preference to zero
+	void RestorePreference(const FStringKey& Key, int& rValue);
 	// Read the preferences template and the preferences file
 	bool ReadPreferencesFile();
-	// Build the default preferences and merge them with the ones read
+	// Load saved preferences
 	void LoadPreferences();
 	// Check the version and the ranges of the important preferences
 	bool VerifyPreferences();
