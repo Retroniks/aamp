@@ -46,8 +46,6 @@
 	F_CLASS_LINK(FGpuContext_Vulkan);
 #endif
 
-#define A_USE_GPU_THREAD
-
 const FPath A_PREFERENCES_FILE = FPath::ConstructFilename("save:/preferences.upf");
 const FPath A_UI_SETTINGS_FILE = FPath::ConstructFilename("save:/layout.upf");
 
@@ -233,10 +231,7 @@ void AModulePlayerGuiApp::Render(FWindow* pWindow, const FStepInfo& StepInfo)
 	}
 
 	// Sync with previous frame
-#if defined A_USE_GPU_THREAD
 	m_GpuThread.Wait();
-#endif
-
 	m_RenderContext->Clear();
 
 	// Off-screen passes the canvas samples from, such as the pixel effect of the visualization
@@ -271,11 +266,7 @@ void AModulePlayerGuiApp::Render(FWindow* pWindow, const FStepInfo& StepInfo)
 	m_RenderContext->EndRender(0);
 	m_RenderContext->EndFrame(0);
 
-#if	defined A_USE_GPU_THREAD
 	m_RenderContext->SubmitPass(0, m_GpuThread);
-#else
-	m_RenderContext->SubmitPass(0);
-#endif
 }
 
 // ----------------------------------------------------------------
@@ -284,9 +275,7 @@ void AModulePlayerGuiApp::Render(FWindow* pWindow, const FStepInfo& StepInfo)
 // ----------------------------------------------------------------
 void AModulePlayerGuiApp::WaitForPresent()
 {
-#if defined A_USE_GPU_THREAD
 	m_GpuThread.Wait();
-#endif
 }
 
 // ----------------------------------------------------------------
@@ -764,10 +753,8 @@ void AModulePlayerGuiApp::CreateRenderResources()
 	m_RenderUtil.Reset(new FRenderUtil(m_MainWindow->GetGpuContext()));
 
 	// Create render thread
-#if defined A_USE_GPU_THREAD
 	m_MainWindow->GetGpuContext()->Deactivate();
 	m_GpuThread.Create();
-#endif
 }
 
 // ----------------------------------------------------------------
@@ -1339,9 +1326,7 @@ FStyleSheet* AModulePlayerGuiApp::LoadStyleSheet(float32 DisplayScale)
 	}
 
 	// Previous GPU commands can still refer to the old brush atlas
-#if defined A_USE_GPU_THREAD
 	m_GpuThread.Wait();
-#endif
 
 	m_StyleSheet = FMove(StyleSheet);
 	m_iLoadedStyle = iStyle;
