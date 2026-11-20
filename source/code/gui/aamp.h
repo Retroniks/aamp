@@ -86,6 +86,9 @@ public:
 	// Fill the list with the style names
 	void PopulateStyleList(FArray<FString>& rStyleList) const;
 
+	// Capture GPU framebuffer and write it as a bitmap
+	bool TakeScreenshot(const FString& Filename);
+
 	// Returns true for a smoke test, which saves nothing to the user directory
 	bool IsSmokeTest() const { return m_bSmokeTest; }
 	// Get the current preferences
@@ -127,8 +130,6 @@ private:
 	bool ParseTestSwitches();
 	// Take the screenshot and terminate when the smoke test time is up
 	void UpdateSmokeTest(const FStepInfo&);
-	// Read the user interface back from the GPU and write it as an image, the format follows the extension
-	bool TakeScreenshot(const FString& Filename);
 
 	// Reset a local index and its preference to zero
 	void RestorePreference(const FStringKey& Key, int& rValue);

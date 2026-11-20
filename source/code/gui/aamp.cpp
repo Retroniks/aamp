@@ -12,6 +12,7 @@
 #include <framework/ui/classlink.h>
 #include <framework/ui/widget/ui_menu.h>
 #include <framework/ui/widget/ui_propertygrid.h>
+#include <framework/ui/extended/ui_messagebox.h>
 #include <framework/audio/base/audioutil.h>
 #include <framework/audio/base/mixer/mixer.h>
 #include <framework/audio/dsp/dsp_limiter.h>
@@ -500,6 +501,36 @@ void AModulePlayerGuiApp::PopulateStyleList(FArray<FString>& rStyleList) const
 }
 
 // ----------------------------------------------------------------
+// Function:	TakeScreenshot
+// Description:	N/A
+// ----------------------------------------------------------------
+bool AModulePlayerGuiApp::TakeScreenshot(const FString& Filename)
+{
+	if (m_UIFramebuffer == nullptr)
+		return false;
+
+	const ivec2 DrawableSize = m_MainWindow->GetDrawableSize();
+	if (DrawableSize.x <= 0 || DrawableSize.y <= 0)
+		return false;
+
+	// Readback framebuffer from GPU
+	FBitmap Screenshot;
+	if (!FRenderUtil::ReadbackTextureBlocking(m_MainWindow->GetGpuContext(), &m_GpuThread, m_UIFramebuffer->GetColorAttachment(0), Screenshot, DrawableSize))
+		return false;
+
+	// The alpha the interface leaves in the framebuffer is not part of what the window shows
+	uint8* pData = static_cast<uint8*>(Screenshot.GetDataPtr());
+	for (int y = 0; y < Screenshot.GetHeight(); y++)
+	{
+		uint8* pPixel = pData + y * Screenshot.GetPitch();
+		for (int x = 0; x < Screenshot.GetWidth(); x++, pPixel += 4)
+			pPixel[3] = 255;
+	}
+
+	return Screenshot.Write(Filename);
+}
+
+// ----------------------------------------------------------------
 // Function:	GetInstance
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -909,43 +940,6 @@ void AModulePlayerGuiApp::UpdateSmokeTest(const FStepInfo& StepInfo)
 		FLog::Print("[SmokeTest] Failed, %d errors were logged\n", nErrors);
 		Terminate(1);
 	}
-}
-
-// ----------------------------------------------------------------
-// Function:	TakeScreenshot
-// Description:	N/A
-// ----------------------------------------------------------------
-bool AModulePlayerGuiApp::TakeScreenshot(const FString& Filename)
-{
-	if (m_UIFramebuffer == nullptr)
-		return false;
-
-#if defined A_USE_GPU_THREAD
-	FGpuThread* pGpuThread = &m_GpuThread;
-#else
-	FGpuThread* pGpuThread = nullptr;
-#endif
-
-	// The framebuffer is larger than the window in coarse steps, only the part the canvas rendered to is the window
-	const ivec2 DrawableSize = m_MainWindow->GetDrawableSize();
-	// A minimized window has no drawable area, and a KeepSize of 0 would read the whole framebuffer
-	if (DrawableSize.x <= 0 || DrawableSize.y <= 0)
-		return false;
-
-	FBitmap Screenshot;
-	if (!FRenderUtil::ReadbackTextureBlocking(m_MainWindow->GetGpuContext(), pGpuThread, m_UIFramebuffer->GetColorAttachment(0), Screenshot, DrawableSize))
-		return false;
-
-	// The alpha the interface leaves in the framebuffer is not part of what the window shows
-	uint8* pData = static_cast<uint8*>(Screenshot.GetDataPtr());
-	for (int y = 0; y < Screenshot.GetHeight(); y++)
-	{
-		uint8* pPixel = pData + y * Screenshot.GetPitch();
-		for (int x = 0; x < Screenshot.GetWidth(); x++, pPixel += 4)
-			pPixel[3] = 255;
-	}
-
-	return Screenshot.Write(Filename);
 }
 
 // ----------------------------------------------------------------

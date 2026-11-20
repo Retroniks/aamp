@@ -82,6 +82,7 @@ private:
 	void RefreshPlaylistWidget();
 	void RefreshSectionWidgets(const FModuleState& State);
 	void ClearSectionWidget();
+
 	void OpenPopup(const FString&);
 	void ClosePopup();
 	void ShowMessage(const FString& Caption, const FString& Message);
@@ -97,6 +98,7 @@ private:
 	void RemoveSelected();
 	void FocusPlaylist();
 	bool RenderWavFiles(FUserInterface* pUI, const FSharedPtr<FLayerLayout>& LayerLayout, const ARenderWavParams& Settings, const FArray<FPath>& Songs, const FArray<FPath>& OutputFilenames, int& rnRendered, int& rnFailed);
+	bool TakeScreenshot();
 
 	void Play(bool bScrollTo);
 	void Stop();
@@ -136,6 +138,7 @@ private:
 	bool Event_OnPreferencesRestored(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_OnGpuDriverChanged(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_DropFile(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	bool Event_ScreenshotTaken(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_ChangeVolume(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_ChangePosition(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_ChangeSection(FUserInterface*, const FSharedPtr<FWidgetEvent>&);

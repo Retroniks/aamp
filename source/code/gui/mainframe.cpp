@@ -10,6 +10,7 @@
 #include <framework/base/system/system.h>
 #include <framework/base/io/archive.h>
 #include <framework/base/io/memorystream.h>
+#include <framework/base/io/virtualfilesystem.h>
 #include <framework/input/inputdrv.h>
 #include <framework/audio/base/mixer/mixer.h>
 #include <framework/audio/mod/mod_audioplayer.h>
@@ -76,6 +77,7 @@ AMainFrame::AMainFrame()
 	m_EventHandler.Register("MainFrame:OnPreferencesRestored", FDelegateFactory::Create<&LThisClass::Event_OnPreferencesRestored>(this), true);
 	m_EventHandler.Register("MainFrame:OnGpuDriverChanged", FDelegateFactory::Create<&LThisClass::Event_OnGpuDriverChanged>(this), true);
 	m_EventHandler.Register("MainFrame:DropFile", FDelegateFactory::Create<&LThisClass::Event_DropFile>(this), true);
+	m_EventHandler.Register("MainFrame:ScreenshotTaken", FDelegateFactory::Create<&LThisClass::Event_ScreenshotTaken>(this), true);
 	m_EventHandler.Register("MainFrame:ChangeVolume", FDelegateFactory::Create<&LThisClass::Event_ChangeVolume>(this));
 	m_EventHandler.Register("MainFrame:ChangePosition", FDelegateFactory::Create<&LThisClass::Event_ChangePosition>(this));
 	m_EventHandler.Register("SectionWidget:OnChangeSection", FDelegateFactory::Create<&LThisClass::Event_ChangeSection>(this));
@@ -212,6 +214,9 @@ bool AMainFrame::OnKeyboardScanCode(const FInputState& State, const FInputEvent&
 		case F_INPUT_KEY_F3:
 		case F_INPUT_KEY_F4:
 			m_TabLayout->SetActiveTab(int(Event.GetScanCodeEvent().GetScanCode()) - int(F_INPUT_KEY_F1));
+			break;
+		case F_INPUT_KEY_F12:
+			TakeScreenshot();
 			break;
 		case F_INPUT_KEY_DELETE:
 			RemoveSelected();
@@ -981,6 +986,32 @@ bool AMainFrame::RenderWavFiles(FUserInterface* pUI, const FSharedPtr<FLayerLayo
 }
 
 // ----------------------------------------------------------------
+// Function:	TakeScreenshot
+// Description:	N/A
+// ----------------------------------------------------------------
+bool AMainFrame::TakeScreenshot()
+{
+	constexpr int MAX_SCREENSHOTS = 1000;
+	for (int i = 0; i < MAX_SCREENSHOTS; i++)
+	{
+		const FString Filename = FStringFormat("save:/screenshot/%03d.png", i);
+		if (!FVirtualFileSystem::FileExists(Filename))
+		{
+			if (m_pApp->TakeScreenshot(Filename))
+			{
+				FPath FilenamePhysical;
+				F_VERIFY(FVirtualFileSystem::GetPhysicalPath(Filename, FilenamePhysical));
+				InvokeEvent("MainFrame:ScreenshotTaken", new FWidgetEvent_Parameter<FPath>(FilenamePhysical));
+				return true;
+			}
+			break;
+		}
+	}
+
+	return false;
+}
+
+// ----------------------------------------------------------------
 // Function:	Play
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -1709,6 +1740,18 @@ bool AMainFrame::Event_DropFile(FUserInterface*, const FSharedPtr<FWidgetEvent>&
 		OpenDirectory(Path, true);
 	else
 		OpenFiles({ Path }, true);
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_ScreenshotTaken
+// Description:	N/A
+// ----------------------------------------------------------------
+bool AMainFrame::Event_ScreenshotTaken(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
+{
+	const FPath& Filename = FSafeCast<FWidgetEvent_Parameter<FPath>>(Event)->GetParameter();
+	ShowMessage("Screenshot Saved", Filename.GetPosixString());
 
 	return true;
 }

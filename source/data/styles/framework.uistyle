@@ -190,7 +190,6 @@
 	"HorizontalAlignment": "center",
 	"Padding": "4",
 	"MinWidth": int "300",
-	"MaxWidth": int "400",
 	"MinHeight": int "75"
 },
 "FMessageBox.Caption":
