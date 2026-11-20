@@ -52,7 +52,7 @@ void FMutex::Lock() const
 // ----------------------------------------------------------------
 bool FMutex::TryLock() const
 {
-	return SDL_TryLockMutex(GetImpl()->m_pMutex) == 0;
+	return SDL_TryLockMutex(GetImpl()->m_pMutex);
 }
 
 // ----------------------------------------------------------------
