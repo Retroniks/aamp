@@ -102,6 +102,15 @@ static FString GetPipelineRecordFile(const FGpuContext* pGpuContext)
 }
 
 // ----------------------------------------------------------------
+// Function:	AModulePlayerGuiApp
+// Description:	N/A
+// ----------------------------------------------------------------
+AModulePlayerGuiApp::AModulePlayerGuiApp()
+	: m_DecoderThreadPool("AudioDecoder", 1)
+{
+}
+
+// ----------------------------------------------------------------
 // Function:	Initialize
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -1179,7 +1188,7 @@ bool AModulePlayerGuiApp::ApplyAudioDriverChanges()
 	// Create decoder
 	FAudioMixer& rMixer = m_AudioDriver->GetMixer();
 	FAudioDecodeBuffer::SetGlobalDecodeBufferSize(DecodeBufferSize);
-	m_DecoderVoiceGroup = rMixer.GetMasterSubmixVoice().CreateVoices<FAudioDecoderVoice>(1);
+	m_DecoderVoiceGroup = rMixer.GetMasterSubmixVoice().CreateVoices<FAudioDecoderVoice>(1, &m_DecoderThreadPool);
 
 	// Create replayer
 	m_Player.Reset(new FModuleAudioPlayer(rMixer.GetMasterSubmixVoice()));

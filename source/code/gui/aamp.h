@@ -37,7 +37,7 @@ class AModulePlayerGuiApp : public FApplication, public FWindowCallbacks
 	F_CLASS_DECLARE(AModulePlayerGuiApp, FApplication);
 
 public:
-	AModulePlayerGuiApp() = default;
+	AModulePlayerGuiApp();
 	~AModulePlayerGuiApp() = default;
 
 	// Parse the command line, mount the data and create the window, the user interface and the audio driver
@@ -188,6 +188,7 @@ private:
 	FSharedPtr<FAudioDriver> m_AudioDriver;
 	FUniquePtr<FModuleAudioPlayer> m_Player;
 	FUniquePtr<FVoiceGroup<FAudioDecoderVoice>> m_DecoderVoiceGroup;
+	FThreadPool m_DecoderThreadPool;
 
 	FSharedPtr<FMixerDSP_SpectrumAnalyzer> m_SpectrumAnalyzerDSP;
 	FSharedPtr<FMixerDSP_ChannelGain> m_VolumeDSP;
