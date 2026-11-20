@@ -95,10 +95,14 @@ void FAudioDecoderVoice::Reset(const FAudioMixInfo& MixInfo)
 // ----------------------------------------------------------------
 void FAudioDecoderVoice::Mix(const FAudioMixInfo& MixInfo, float32 OuterVolume)
 {
-	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+	if (!m_Mutex.TryLock())
+		return;
 
 	if (!m_bPlaying)
+	{
+		m_Mutex.Unlock();
 		return;
+	}
 
 	const auto DecodedAudio = m_Decoder.DecodeFrames(MixInfo.m_nFrames);
 
@@ -106,6 +110,7 @@ void FAudioDecoderVoice::Mix(const FAudioMixInfo& MixInfo, float32 OuterVolume)
 	{
 		// Reached end
 		m_bPlaying = false;
+		m_Mutex.Unlock();
 		return;
 	}
 
@@ -134,4 +139,6 @@ void FAudioDecoderVoice::Mix(const FAudioMixInfo& MixInfo, float32 OuterVolume)
 	F_PRAGMA_LOOP_NOVECTOR
 	while (pDecodedFrames < pDecodedFramesEnd)
 		*pMixBuffer++ += *pDecodedFrames++ * OuterVolume;
+
+	m_Mutex.Unlock();
 }
