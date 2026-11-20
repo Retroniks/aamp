@@ -411,7 +411,7 @@ static int FUnitTest_VFS_WalkDirectoryMount()
 		return __LINE__;
 
 	FWalkCollector NonRecursive;
-	if (!FVirtualFileSystem::Walk(FPath::ConstructDirectory("data:/"), "*.dat", false, NonRecursive))
+	if (!FVirtualFileSystem::Walk("data:/", "*.dat", false, NonRecursive))
 		return __LINE__;
 	if (!NonRecursive.m_Files.Exists(FPath::ConstructFilename("root.dat")))
 		return __LINE__;
@@ -423,7 +423,7 @@ static int FUnitTest_VFS_WalkDirectoryMount()
 		return __LINE__;
 
 	FWalkCollector Recursive;
-	if (!FVirtualFileSystem::Walk(FPath::ConstructDirectory("data:/"), "*.dat", true, Recursive))
+	if (!FVirtualFileSystem::Walk("data:/", "*.dat", true, Recursive))
 		return __LINE__;
 	if (!Recursive.m_Files.Exists(FPath::ConstructFilename("root.dat")))
 		return __LINE__;
@@ -457,7 +457,7 @@ static int FUnitTest_VFS_WalkDirectoryMount()
 	if (!(RecursiveGlobCaseInsensitive == RecursiveGlobCompact))
 		return __LINE__;
 
-	if (FVirtualFileSystem::Walk(FPath::ConstructDirectory("data:/../"), "*.dat", true, Recursive))
+	if (FVirtualFileSystem::Walk("data:/../", "*.dat", true, Recursive))
 		return __LINE__;
 
 	if (FVirtualFileSystem::UnmountAll() != 1)
@@ -512,7 +512,7 @@ static int FUnitTest_VFS_WalkArchiveMount()
 		return __LINE__;
 
 	FWalkCollector NonRecursive;
-	if (!FVirtualFileSystem::Walk(FPath::ConstructDirectory("data:/"), "*.dat", false, NonRecursive))
+	if (!FVirtualFileSystem::Walk("data:/", "*.dat", false, NonRecursive))
 		return __LINE__;
 	if (!NonRecursive.m_Files.Exists(FPath::ConstructFilename("root.dat")))
 		return __LINE__;
@@ -522,7 +522,7 @@ static int FUnitTest_VFS_WalkArchiveMount()
 		return __LINE__;
 
 	FWalkCollector Recursive;
-	if (!FVirtualFileSystem::Walk(FPath::ConstructDirectory("data:/"), "*.dat", true, Recursive))
+	if (!FVirtualFileSystem::Walk("data:/", "*.dat", true, Recursive))
 		return __LINE__;
 	if (!Recursive.m_Files.Exists(FPath::ConstructFilename("root.dat")))
 		return __LINE__;
@@ -680,21 +680,21 @@ static int FUnitTest_VFS_MemoryMount()
 		return __LINE__;
 
 	FWalkCollector NonRecursive;
-	if (!FVirtualFileSystem::Walk(FPath::ConstructDirectory("ram:/"), "*.txt", false, NonRecursive))
+	if (!FVirtualFileSystem::Walk("ram:/", "*.txt", false, NonRecursive))
 		return __LINE__;
 	if (!NonRecursive.m_Files.Exists(FPath::ConstructFilename("root.txt")) || NonRecursive.m_Files.Exists(FPath::ConstructFilename("folder/file.txt")) || !NonRecursive.m_Directories.Exists(FPath::ConstructDirectory("folder/")))
 		return __LINE__;
 
 	FWalkCollector Recursive;
-	if (!FVirtualFileSystem::Walk(FPath::ConstructDirectory("ram:/"), "*.txt", true, Recursive))
+	if (!FVirtualFileSystem::Walk("ram:/", "*.txt", true, Recursive))
 		return __LINE__;
 	if (!Recursive.m_Files.Exists(FPath::ConstructFilename("root.txt")) || !Recursive.m_Files.Exists(FPath::ConstructFilename("folder/file.txt")))
 		return __LINE__;
-	if (FVirtualFileSystem::Walk(FPath::ConstructDirectory("ram:/missing/"), "*.txt", true, Recursive))
+	if (FVirtualFileSystem::Walk("ram:/missing/", "*.txt", true, Recursive))
 		return __LINE__;
 
 	FWalkSequenceCollector Sequence;
-	if (!FVirtualFileSystem::Walk(FPath::ConstructDirectory("ram:/"), "*.txt", true, Sequence))
+	if (!FVirtualFileSystem::Walk("ram:/", "*.txt", true, Sequence))
 		return __LINE__;
 	static constexpr const char* EXPECTED_EVENTS[] =
 	{
@@ -716,7 +716,7 @@ static int FUnitTest_VFS_MemoryMount()
 	}
 
 	FWalkSequenceCollector FolderSequence;
-	if (!FVirtualFileSystem::Walk(FPath::ConstructDirectory("ram:/folder/"), "*.txt", false, FolderSequence))
+	if (!FVirtualFileSystem::Walk("ram:/folder/", "*.txt", false, FolderSequence))
 		return __LINE__;
 	static constexpr const char* EXPECTED_FOLDER_EVENTS[] =
 	{

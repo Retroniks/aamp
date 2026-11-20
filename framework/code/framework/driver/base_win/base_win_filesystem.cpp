@@ -22,10 +22,9 @@
 // Function:	Walk
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FFileSystem::Walk(const FPath& BasePath, const FString& Pattern, bool bRecursive, FFileSystemWalker& rWalker)
+bool FFileSystem::Walk(const FString& Directory, const FString& Pattern, bool bRecursive, FFileSystemWalker& rWalker)
 {
-	F_ASSERT(BasePath.IsDirectoryPath());
-
+	const FPath BasePath = FPath::ConstructDirectory(Directory);
 	FPath PatternPath = FPath::ConstructAuto(Pattern);
 	FPath PatternFilename = PatternPath.GetFilename();
 	FPath FullPathAndPattern = BasePath + PatternPath;

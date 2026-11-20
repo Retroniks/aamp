@@ -29,7 +29,7 @@ public:
 	};
 
 	// Walk all files in a directory and optionally its subdirectories
-	static bool Walk(const FPath& Path, const FString& Pattern, bool bRecursive, class FFileSystemWalker& rWalker);
+	static bool Walk(const FString& Directory, const FString& Pattern, bool bRecursive, class FFileSystemWalker& rWalker);
 	// Collect files matching a wildcard pattern recursively
 	static FUniqueArray<FPath> CollectFiles(const FString& Pattern);
 	// Collect files matching a path glob. Supports *, ? and ** for recursive directory matching

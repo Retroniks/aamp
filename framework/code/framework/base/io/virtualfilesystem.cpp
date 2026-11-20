@@ -508,9 +508,9 @@ bool FVirtualFileSystem::DeleteFile(const FString& VirtualPath)
 // Function:	Walk
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FVirtualFileSystem::Walk(const FPath& BasePath, const FString& Pattern, bool bRecursive, FFileSystemWalker& rWalker)
+bool FVirtualFileSystem::Walk(const FString& VirtualDirectory, const FString& Pattern, bool bRecursive, FFileSystemWalker& rWalker)
 {
-	F_ASSERT(BasePath.IsDirectoryPath());
+	const FPath BasePath = FPath::ConstructDirectory(VirtualDirectory);
 
 	if (BasePath.IsAbsolute())
 		return FFileSystem::Walk(BasePath, Pattern, bRecursive, rWalker);
