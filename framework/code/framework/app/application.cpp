@@ -63,6 +63,7 @@ int FApplication::Main(int nArgs, const char** ppArgs)
 	FInputEvent Event;
 
 	m_InputState = m_InputDrv->GetState();
+	m_bRunning = true;
 	m_StepInfo.Reset();
 
 	// Main loop
@@ -117,6 +118,7 @@ int FApplication::Main(int nArgs, const char** ppArgs)
 		m_StepInfo.Step();
 	}
 
+	m_bRunning = false;
 	Finalize();
 
 	return m_ExitCode;

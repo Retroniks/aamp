@@ -79,6 +79,8 @@ public:
 	int Terminate(int ExitCode);
 	// Returns true if application is terminating
 	bool IsTerminating() const { return m_bTerminating; }
+	// Returns true if main loop runs
+	bool IsRunning() const { return m_bRunning; }
 
 	// Allocate and attach a console window
 	bool OpenConsole();
@@ -123,6 +125,7 @@ private:
 	FDuration m_DesiredFrameTime;
 	FSystemCursor m_CurrentCursor = FSystemCursor::DEFAULT;
 	std::atomic<bool> m_bTerminating = false;
+	bool m_bRunning = false;
 	bool m_bConsoleOpen = false;
 	int m_ExitCode = 0;
 };

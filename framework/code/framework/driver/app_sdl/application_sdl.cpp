@@ -29,17 +29,23 @@ static bool SDLEventFilter(void* pUserdata, SDL_Event* pEvent)
 {
 	if (pEvent->type == SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED)
 	{
+		FApplication* pApp = static_cast<FApplication*>(pUserdata);
 		SDL_Window* pSDLWindow = SDL_GetWindowFromID(pEvent->window.windowID);
 		FWindow_SDL* pWindow = (FWindow_SDL*)SDL_GetPointerProperty(SDL_GetWindowProperties(pSDLWindow), "FWindow", nullptr);
 
-		if (pWindow && pWindow->IsResizeContent())
+		const SDL_WindowFlags WindowFlags = SDL_GetWindowFlags(pSDLWindow);
+		const bool bWindowHidden = (WindowFlags & SDL_WINDOW_HIDDEN) != 0;
+		const bool bWindowInputFocus = (WindowFlags & SDL_WINDOW_INPUT_FOCUS) != 0;
+
+		if (pApp->IsRunning() && pWindow != nullptr && pWindow->IsResizeContent() && !bWindowHidden && bWindowInputFocus)
 		{
 			// Handle window resize event immediately
 			pWindow->OnEvent(pEvent->window);
-			// Render window and present it before the resize loop shows the window at its new size
-			FApplication* pApp = static_cast<FApplication*>(pUserdata);
+
+			// Render window
 			pApp->Render(pWindow, FStepInfo());
 			pApp->WaitForPresent();
+
 			// Skip event from further processing
 			return 0;
 		}
