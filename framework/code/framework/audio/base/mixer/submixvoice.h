@@ -56,8 +56,8 @@ public:
 
 	// Create new submix voice sending to this
 	FUniquePtr<FSubmixVoice> CreateSubmixVoice();
-	// Create voices
-	template <typename T> FUniquePtr<FVoiceGroup<T>> CreateVoices(int nMaxVoices);
+	// Create voices (forwards constructor args to every voice)
+	template <typename T, typename... TArgs> FUniquePtr<FVoiceGroup<T>> CreateVoices(int nMaxVoices, TArgs&&... Args);
 
 	// Set volume in dB applied after the DSP (thread-safe)
 	void SetPostVolumeDB(float32 dB);
@@ -102,10 +102,10 @@ private:
 // Function:	CreateVoices
 // Description:	N/A
 // ----------------------------------------------------------------
-template <typename T>
-FUniquePtr<FVoiceGroup<T>> FSubmixVoice::CreateVoices(int nMaxVoices)
+template <typename T, typename... TArgs>
+FUniquePtr<FVoiceGroup<T>> FSubmixVoice::CreateVoices(int nMaxVoices, TArgs&&... Args)
 {
-	FUniquePtr<FVoiceGroup<T>> VoiceGroup(new FVoiceGroup<T>(m_pMixer->GetMixInfo(), nMaxVoices, *this));
+	FUniquePtr<FVoiceGroup<T>> VoiceGroup(new FVoiceGroup<T>(m_pMixer->GetMixInfo(), nMaxVoices, *this, std::forward<TArgs>(Args)...));
 	Add(VoiceGroup);
 	return VoiceGroup;
 }

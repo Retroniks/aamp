@@ -9,12 +9,9 @@
 #include <framework/base/io/stream.h>
 #include "decoder.h"
 
-FThreadPool AudioThreadPool("AudioDecoder", 1);
-
 int FAudioDecodeBuffer::ms_DecodeBufferSizeMS = 2000;
 
-// Number of seek points to generate when opening a file. Only used by the mp3 backend which otherwise seeks by decoding from the start
-inline constexpr ma_uint32 F_DECODER_SEEK_POINT_COUNT = 512;
+constexpr ma_uint32 F_DECODER_SEEK_POINT_COUNT = 512;
 
 // ----------------------------------------------------------------
 // Function:	ma_decoder_read
@@ -60,10 +57,11 @@ static ma_result ma_decoder_seek(ma_decoder* pDecoder, ma_int64 byteOffset, ma_s
 // Function:	Alloc
 // Description:	N/A
 // ----------------------------------------------------------------
-void FAudioDecodeBuffer::Alloc(int SampleRate, int nChannels)
+void FAudioDecodeBuffer::Alloc(int SampleRate, int nChannels, FThreadPool* pThreadPool)
 {
 	F_ASSERT(m_pBuffer == nullptr);
 
+	m_pThreadPool = pThreadPool;
 	m_nMaxFrames = ms_DecodeBufferSizeMS * SampleRate / 1000;
 	m_nFramesLeft = 0;
 	m_nFramesRead = 0;
@@ -80,7 +78,8 @@ void FAudioDecodeBuffer::Alloc(int SampleRate, int nChannels)
 // ----------------------------------------------------------------
 void FAudioDecodeBuffer::Free()
 {
-	AudioThreadPool.WaitJob(m_hProduceJob);
+	if (m_pThreadPool != nullptr)
+		m_pThreadPool->WaitJob(m_hProduceJob);
 	m_hProduceJob.Invalidate();
 
 	if (m_pBuffer)
@@ -96,7 +95,7 @@ void FAudioDecodeBuffer::Free()
 // ----------------------------------------------------------------
 void FAudioDecodeBuffer::Reset()
 {
-	AudioThreadPool.WaitJob(m_hProduceJob);
+	m_pThreadPool->WaitJob(m_hProduceJob);
 	m_hProduceJob.Invalidate();
 
 	m_nFramesLeft = 0;
@@ -129,7 +128,7 @@ void FAudioDecodeBuffer::Produce(ma_decoder* pDecoder)
 void FAudioDecodeBuffer::ProduceAsync(ma_decoder* pDecoder)
 {
 	m_bReady.store(false, std::memory_order_relaxed);
-	m_hProduceJob = AudioThreadPool.Schedule(
+	m_hProduceJob = m_pThreadPool->Schedule(
 		[this, pDecoder]()
 		{
 			Produce(pDecoder);
@@ -196,8 +195,10 @@ FAudioDecoder::~FAudioDecoder()
 // Function:	Open
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FAudioDecoder::Open(FUniquePtr<FReader> Reader, int SampleRate, int nChannels)
+bool FAudioDecoder::Open(FUniquePtr<FReader> Reader, int SampleRate, int nChannels, FThreadPool* pThreadPool)
 {
+	F_ASSERT(pThreadPool != nullptr);
+
 	Close();
 
 	m_Reader = Reader;
@@ -222,9 +223,9 @@ bool FAudioDecoder::Open(FUniquePtr<FReader> Reader, int SampleRate, int nChanne
 		m_nLengthFrames = nLengthFrames;
 
 	// Init decode buffers
-	m_aDecodeBuffers[0].Alloc(SampleRate, nChannels);
+	m_aDecodeBuffers[0].Alloc(SampleRate, nChannels, pThreadPool);
 	m_aDecodeBuffers[0].ProduceAsync(m_Decoder);
-	m_aDecodeBuffers[1].Alloc(SampleRate, nChannels);
+	m_aDecodeBuffers[1].Alloc(SampleRate, nChannels, pThreadPool);
 
 	return true;
 }

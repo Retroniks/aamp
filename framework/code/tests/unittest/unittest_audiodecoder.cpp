@@ -104,8 +104,9 @@ static int FUnitTest_AudioDecoderWavSeek()
 	FArray<uint8> Bytes;
 	CreateRampWav(Bytes);
 
+	FThreadPool ThreadPool("AudioDecoderTest", 1);
 	FAudioDecoder Decoder;
-	if (!Decoder.Open(FUniquePtr<FReader>(new FMemoryReader(Bytes.GetPtr(), Bytes.GetNum())), F_DECODER_TEST_SAMPLE_RATE, 1))
+	if (!Decoder.Open(FUniquePtr<FReader>(new FMemoryReader(Bytes.GetPtr(), Bytes.GetNum())), F_DECODER_TEST_SAMPLE_RATE, 1, &ThreadPool))
 		return __LINE__;
 	if (Decoder.GetLengthFrames() != F_DECODER_TEST_FRAMES)
 		return __LINE__;

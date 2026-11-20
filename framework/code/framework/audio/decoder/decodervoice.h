@@ -16,6 +16,9 @@ struct FAudioMixInfo;
 class FAudioDecoderVoice
 {
 public:
+	// Create a voice that decodes on the specified thread pool
+	explicit FAudioDecoderVoice(FThreadPool* pThreadPool) : m_pThreadPool(pThreadPool) { }
+
 	// Start voice at the specified offset
 	bool Start(FUniquePtr<FReader> Reader);
 	// Stop voice with a short fade out
@@ -36,8 +39,9 @@ public:
 	void Mix(const FAudioMixInfo& MixInfo, float32 OuterVolume);
 
 private:
-	FMutex m_Mutex; // TODO: So wasteful that each voice has its own mutex
+	FMutex m_Mutex;
 	FAudioDecoder m_Decoder;
+	FThreadPool* m_pThreadPool = nullptr;
 
 	int m_SampleRate = 0;
 	int m_nChannels = 0;

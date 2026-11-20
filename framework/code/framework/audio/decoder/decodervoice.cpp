@@ -17,7 +17,7 @@ bool FAudioDecoderVoice::Start(FUniquePtr<FReader> Reader)
 {
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
-	if (m_Decoder.Open(Reader, m_SampleRate, m_nChannels))
+	if (m_Decoder.Open(Reader, m_SampleRate, m_nChannels, m_pThreadPool))
 	{
 		m_bPlaying = true;
 		return true;

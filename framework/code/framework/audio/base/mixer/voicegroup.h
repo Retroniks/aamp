@@ -37,7 +37,7 @@ class FVoiceGroup : public FVoiceGroupBase
 	F_DELETE_COPY_MOVE_ASSIGN(FVoiceGroup);
 
 public:
-	FVoiceGroup(const FAudioMixInfo& MixInfo, int nMaxVoices, FSubmixVoice& rSend);
+	template <typename... TArgs> FVoiceGroup(const FAudioMixInfo& MixInfo, int nMaxVoices, FSubmixVoice& rSend, TArgs&&... Args);
 	~FVoiceGroup();
 
 	// Returns a non-playing voice or nullptr if not found
@@ -68,14 +68,15 @@ protected:
 // Description:	N/A
 // ----------------------------------------------------------------
 template <typename T>
-FVoiceGroup<T>::FVoiceGroup(const FAudioMixInfo& MixInfo, int nMaxVoices, FSubmixVoice& rSend)
+template <typename... TArgs>
+FVoiceGroup<T>::FVoiceGroup(const FAudioMixInfo& MixInfo, int nMaxVoices, FSubmixVoice& rSend, TArgs&&... Args)
 {
 	m_pSend = &rSend;
 	m_Voices.SetNum(nMaxVoices);
 
 	for (int i = 0; i < nMaxVoices; i++)
 	{
-		m_Voices[i] = new T;
+		m_Voices[i] = new T(Args...);
 		m_Voices[i]->Reset(MixInfo);
 	}
 }

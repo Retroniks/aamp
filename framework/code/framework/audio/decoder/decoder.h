@@ -24,7 +24,7 @@ public:
 	~FAudioDecodeBuffer() { Free(); }
 
 	// Allocate decode buffer for the given sample rate and channel count
-	void Alloc(int SampleRate, int nChannels);
+	void Alloc(int SampleRate, int nChannels, FThreadPool* pThreadPool);
 	// Free the decode buffer
 	void Free();
 	// Wait for a pending produce job and discard all buffered frames
@@ -55,6 +55,7 @@ public:
 private:
 	std::atomic<bool> m_bReady = false;
 	FJobHandle m_hProduceJob;
+	FThreadPool* m_pThreadPool = nullptr;
 	float32* m_pBuffer = nullptr;
 	uint m_nMaxFrames = 0;
 	uint m_nFramesLeft = 0;
@@ -83,7 +84,7 @@ public:
 	~FAudioDecoder();
 
 	// Open audio file for decoding, returns true on success
-	bool Open(FUniquePtr<FReader> Reader, int SampleRate, int nChannels);
+	bool Open(FUniquePtr<FReader> Reader, int SampleRate, int nChannels, FThreadPool* pThreadPool);
 	// Close the decoder and release resources
 	void Close();
 
