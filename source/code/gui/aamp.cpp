@@ -49,6 +49,7 @@
 const FPath A_PREFERENCES_FILE = FPath::ConstructFilename("save:/preferences.upf");
 const FPath A_UI_SETTINGS_FILE = FPath::ConstructFilename("save:/layout.upf");
 
+constexpr ivec2 A_INITIAL_WINDOW_SIZE = ivec2(1152, 648);
 constexpr int32 A_MAX_WINDOW_SIZE = 16384;
 constexpr uint32 A_SMOKE_TEST_MIN_FRAMES = 2;
 constexpr float32 A_SMOKE_TEST_DEFAULT_SECONDS = 3.0f;
@@ -608,7 +609,7 @@ void AModulePlayerGuiApp::MountAddons(const FPath& Path)
 bool AModulePlayerGuiApp::CreateMainWindow()
 {
 	const FCommandLine& CommandLine = GetCommandLine();
-	ivec2 WindowSize = m_Preferences.ReturnPropertyValue<ivec2>("WindowSize", ivec2(900, 400));
+	ivec2 WindowSize = m_Preferences.ReturnPropertyValue<ivec2>("WindowSize", A_INITIAL_WINDOW_SIZE);
 	if (m_WindowSizeOverride.x > 0)
 		WindowSize.x = m_WindowSizeOverride.x;
 	if (m_WindowSizeOverride.y > 0)
