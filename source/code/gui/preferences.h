@@ -17,7 +17,9 @@ class APreferences : public FFillLayout
 	F_CLASS_DECLARE(APreferences, FFillLayout);
 
 public:
+	// Setup widget
 	virtual bool Setup(const FPropertyMapStringKey&) override;
+	// Returns the event handler
 	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
 
 private:

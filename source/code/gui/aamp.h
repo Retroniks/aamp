@@ -202,12 +202,12 @@ private:
 
 	float32 m_Volume = 1.0f; // Linear
 
-	ivec2 m_WindowSizeOverride = ivec2(0, 0); // A component of 0 keeps the preference
-	float32 m_DisplayScaleOverride = 0.0f; // Zero uses the window display scale
+	ivec2 m_WindowSizeOverride = ivec2(0, 0);
+	float32 m_DisplayScaleOverride = 0.0f;
 	FString m_SmokeTestScreenshot;
 	float32 m_SmokeTestSeconds = 0.0f;
 	FCountingLogger m_SmokeTestLog;
-	FUniquePtr<FScopeLogger> m_SmokeTestLogScope; // After m_SmokeTestLog so the logger is removed before it is destroyed
+	FUniquePtr<FScopeLogger> m_SmokeTestLogScope;
 
 	int m_iLastAudioDriver = 0;
 	int m_iLastAudioAPI = 0;

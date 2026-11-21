@@ -46,26 +46,30 @@
 	F_CLASS_LINK(FGpuContext_Vulkan);
 #endif
 
+// File paths
 const FPath A_PREFERENCES_FILE = FPath::ConstructFilename("save:/preferences.upf");
 const FPath A_UI_SETTINGS_FILE = FPath::ConstructFilename("save:/layout.upf");
 
+// Window constants
 constexpr ivec2 A_INITIAL_WINDOW_SIZE = ivec2(1152, 648);
 constexpr int32 A_MAX_WINDOW_SIZE = 16384;
+
+// Smoke test constants
 constexpr uint32 A_SMOKE_TEST_MIN_FRAMES = 2;
 constexpr float32 A_SMOKE_TEST_DEFAULT_SECONDS = 3.0f;
 constexpr float32 A_SMOKE_TEST_MAX_SECONDS = 3600.0f;
 
 // Command-line switches
+constexpr FCommandLineSwitchDef A_SWITCH_WIDTH = { 0, "width", "Override the window width", FCommandLineSwitchDef::REQUIRE_VALUE };
+constexpr FCommandLineSwitchDef A_SWITCH_HEIGHT = { 0, "height", "Override the window height", FCommandLineSwitchDef::REQUIRE_VALUE };
+constexpr FCommandLineSwitchDef A_SWITCH_DISPLAY_SCALE = { 0, "display-scale", "Override the UI display scale (0.25 to 8)", FCommandLineSwitchDef::REQUIRE_VALUE };
+constexpr FCommandLineSwitchDef A_SWITCH_SMOKE_TEST = { 0, "smoke-test", "Run for N seconds (default 3) and exit without saving any state", FCommandLineSwitchDef::OPTIONAL_VALUE };
+constexpr FCommandLineSwitchDef A_SWITCH_SMOKE_TEST_SCREENSHOT = { 0, "smoke-test-screenshot", "Write a screenshot to this path before the smoke test exits, implies --smoke-test", FCommandLineSwitchDef::REQUIRE_VALUE };
 constexpr FCommandLineSwitchDef A_SWITCH_GPU_DRIVER = { 0, "gpu-driver", "Override the GPU driver class name", FCommandLineSwitchDef::REQUIRE_VALUE };
 constexpr FCommandLineSwitchDef A_SWITCH_GPU_VALIDATION = { 0, "gpu-validation", "GPU validation level, 0 = off, 1 = validation, 2 = extended validation", FCommandLineSwitchDef::REQUIRE_VALUE };
 #ifdef A_ENABLE_PIPELINE_RECORD
 constexpr FCommandLineSwitchDef A_SWITCH_GPU_RECORD_PIPELINES = { 0, "gpu-record-pipelines", "Write the pipelines used back to the data directory", 0 };
 #endif
-constexpr FCommandLineSwitchDef A_SWITCH_WIDTH = { 0, "width", "Override the window width", FCommandLineSwitchDef::REQUIRE_VALUE };
-constexpr FCommandLineSwitchDef A_SWITCH_DISPLAY_SCALE = { 0, "display-scale", "Override the UI display scale (0.25 to 8)", FCommandLineSwitchDef::REQUIRE_VALUE };
-constexpr FCommandLineSwitchDef A_SWITCH_HEIGHT = { 0, "height", "Override the window height", FCommandLineSwitchDef::REQUIRE_VALUE };
-constexpr FCommandLineSwitchDef A_SWITCH_SMOKE_TEST = { 0, "smoke-test", "Run for N seconds (default 3) and exit without saving any state", FCommandLineSwitchDef::OPTIONAL_VALUE };
-constexpr FCommandLineSwitchDef A_SWITCH_SMOKE_TEST_SCREENSHOT = { 0, "smoke-test-screenshot", "Write a screenshot to this path before the smoke test exits, implies --smoke-test", FCommandLineSwitchDef::REQUIRE_VALUE };
 
 // Audio drivers
 const FStaticString g_aAudioDrivers[] = {
@@ -230,7 +234,7 @@ void AModulePlayerGuiApp::Render(FWindow* pWindow, const FStepInfo& StepInfo)
 	// Update UI
 	m_UserInterface->UpdateAndPaint(this, pWindow, m_Canvas.GetPtr(), Viewport.GetRect(), GetInputState(), StepInfo);
 
-	// Grow the off-screen UI framebuffer in coarse steps and never shrink it, recreating it on every resize crashes GPU drivers during a live resize
+	// Grow the UI framebuffer in coarse steps and never shrink it
 	const ivec2 OldFramebufferSize = m_UIFramebuffer != nullptr ? m_UIFramebuffer->GetDimensions() : ivec2(0, 0);
 	if (DrawableSize.x > OldFramebufferSize.x || DrawableSize.y > OldFramebufferSize.y)
 	{
@@ -244,7 +248,7 @@ void AModulePlayerGuiApp::Render(FWindow* pWindow, const FStepInfo& StepInfo)
 	m_GpuThread.Wait();
 	m_RenderContext->Clear();
 
-	// Off-screen passes the canvas samples from, such as the pixel effect of the visualization
+	// Render off-screen passes
 	m_MainFrame->RenderOffscreen(m_RenderContext.GetPtr(), 0, m_RenderUtil->GetUnitQuadGeometry());
 
 	// Render canvas into framebuffer
@@ -258,7 +262,7 @@ void AModulePlayerGuiApp::Render(FWindow* pWindow, const FStepInfo& StepInfo)
 	const FGpuSwapchainDesc SwapchainDesc{ DrawableSize, FGpuSwapInterval::VSYNC };
 	m_RenderContext->BeginRenderSwapchain(0, &SwapchainDesc);
 	{
-		// The framebuffer can be larger than the drawable, so only the part the canvas rendered to is sampled
+		// The framebuffer can be larger than the drawable size
 		const ivec2 FramebufferSize = m_UIFramebuffer->GetDimensions();
 		const float32 Hue = float32(m_Preferences.ReturnPropertyValue<int>("Hue") % 360) / 360.0f;
 		const vec4* pUVScaleAndHue = m_RenderContext->Alloc<vec4>(float32(DrawableSize.x) / float32(FramebufferSize.x), float32(DrawableSize.y) / float32(FramebufferSize.y), Hue, 0.0f);

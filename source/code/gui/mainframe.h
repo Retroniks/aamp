@@ -50,29 +50,43 @@ public:
 	AMainFrame();
 	~AMainFrame();
 
+	// Setup widget
 	virtual bool Setup(const FPropertyMapStringKey&) override;
+	// Paint this widget
 	virtual void Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
+	// Called when a file is dropped by OS
 	virtual bool OnSystemDropFile(const FPath&) override;
+	// Called when a key is pressed which is not considered as text input. Returns true if event is handled
 	virtual bool OnKeyboardScanCode(const FInputState&, const FInputEvent&, const FInputEventScanCode&) override;
+	// Returns the event handler if any
 	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
 
+	// Set owning app
 	void Initialize(AModulePlayerGuiApp* pApp);
+	// Update playback state once per frame
 	void UpdateApp(const FStepInfo&);
 
+	// Attach audio driver and player
 	void OnInitializeAudio(FAudioDriver* pAudioDriver, FModuleAudioPlayer* pPlayer, FAudioDecoderVoice* pDecoderVoice, const FString& ApiName);
+	// Show GPU info
 	void OnInitializeGPU(FGpuContext* pGpuContext);
-	// Frees the GPU resources of the widgets before the context is destroyed
+	// Release GPU resources
 	void OnShutdownGPU();
+	// Stop and detach audio
 	void OnShutdownAudio();
-	// Records the off-screen passes of the widgets before the UI pass
+	// Render off-screen passes
 	void RenderOffscreen(FRenderContext* pRC, int iPass, const FGpuGeometry* pUnitQuad);
 
+	// Show the reduced volume after clipping
 	void NotifyAudioClipping(float32 NewVolume);
 
+	// Set playlist directory levels to display
 	void SetDisplayDirectoryLevels(int nLevels);
+	// Set default open path
 	void SetDefaultOpenPath(const FString& Path ) { m_DefaultOpenPath = FPath::ConstructDirectory(Path); }
+	// Returns the default open path
 	const FString& GetDefaultOpenPath() const { return m_DefaultOpenPath; }
-
+	// Returns the pattern view
 	APatternView* GetPatternView() const { return m_PatternView.GetPtr(); }
 
 private:
