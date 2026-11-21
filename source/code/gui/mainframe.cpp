@@ -207,8 +207,6 @@ bool AMainFrame::OnKeyboardScanCode(const FInputState& State, const FInputEvent&
 		case F_INPUT_KEY_DOWN:
 			if (CanSeekRow())
 				SeekRow(Event.GetScanCodeEvent().GetScanCode() == F_INPUT_KEY_UP ? -1 : 1);
-			else
-				FocusPlaylist();
 			return true;
 		case F_INPUT_KEY_F1:
 		case F_INPUT_KEY_F2:
