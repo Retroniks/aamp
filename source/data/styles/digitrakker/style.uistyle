@@ -237,6 +237,11 @@
 	{
 		join: "FButton"
 	},
+	"MainFrame.SectionButton":
+	{
+		join: "FButton",
+		"FixedWidth": int "0"
+	},
 	"FComboBox":
 	{
 		"Padding": "12pt, 4pt, 24pt, 4pt",
