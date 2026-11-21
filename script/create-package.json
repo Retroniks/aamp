@@ -3,5 +3,9 @@
 		"digitrakker": ["styles/digitrakker"],
 		"ft2": ["styles/ft2"],
 		"it": ["styles/it"]
-	}
+	},
+	"loose-files": [
+		"README.md",
+		"source/data/demosongs.zip"
+	]
 }

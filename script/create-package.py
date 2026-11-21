@@ -60,8 +60,8 @@ def BuildShaders(Target):
 		sys.exit("error: bam did not produce '%s'" % Compiler)
 	Run([Compiler, "-q", "-f=" + ShaderFormats, "-o=" + os.path.relpath(ShaderBinaryPath, RootPath), os.path.relpath(ShaderSourcePath, RootPath)])
 
-def ReadAddonDirectories():
-	# Map each data directory in the manifest to its add-on pack.
+def ReadManifest():
+	# Map each data directory in the manifest to its add-on pack and list the data files copied as they are next to the packs.
 	try:
 		with open(ManifestPath, encoding="utf-8") as File:
 			Manifest = json.load(File)
@@ -81,9 +81,27 @@ def ReadAddonDirectories():
 				if Directory == Other or Directory.startswith(Other + "/") or Other.startswith(Directory + "/"):
 					sys.exit("error: add-on '%s' lists '%s', which overlaps '%s' of add-on '%s'" % (Addon, Directory, Other, OtherAddon))
 			AddonDirectories[Directory] = Addon
-	return AddonDirectories
 
-def CollectAddonArchives(AddonDirectories):
+	# A loose file is copied with its path from the data directory if it is in it and leaves the packs, else from the repository root
+	DataPrefix = os.path.relpath(DataPath, RootPath).replace(os.sep, "/") + "/"
+	LooseFiles = []
+	for Source in Manifest.get("loose-files", []):
+		Source = Source.strip("/")
+		Pathname = os.path.join(RootPath, Source)
+		if not Source or not os.path.isfile(Pathname):
+			sys.exit("error: loose file '%s' is not a file in '%s'" % (Source, RootPath))
+		InData = Source.startswith(DataPrefix)
+		Name = Source[len(DataPrefix):] if InData else Source
+		if InData:
+			Addon = next((Addon for Directory, Addon in AddonDirectories.items() if Name.startswith(Directory + "/")), None)
+			if Addon is not None:
+				sys.exit("error: loose file '%s' is in a directory of add-on '%s'" % (Source, Addon))
+		if any(Name == Other for Other, _, _ in LooseFiles):
+			sys.exit("error: loose file '%s' is listed twice or has the package path '%s' of another loose file" % (Source, Name))
+		LooseFiles.append((Name, Pathname, InData))
+	return AddonDirectories, LooseFiles
+
+def CollectAddonArchives(AddonDirectories, LooseFiles):
 	Files = []
 	for Directory, _, Names in os.walk(DataPath):
 		for Name in Names:
@@ -91,8 +109,11 @@ def CollectAddonArchives(AddonDirectories):
 			Files.append((os.path.relpath(Pathname, DataPath).replace(os.sep, "/"), Pathname))
 	Files.sort()
 
+	LooseDataNames = {Name for Name, _, InData in LooseFiles if InData}
 	Archives = {PkName: []}
 	for Name, Pathname in Files:
+		if Name in LooseDataNames:
+			continue
 		Addon = next((Addon for Directory, Addon in AddonDirectories.items() if Name.startswith(Directory + "/")), None)
 		Archive = PkName if Addon is None else AddonPath + Addon + ".pk"
 		Archives.setdefault(Archive, []).append((Name, Pathname))
@@ -146,7 +167,7 @@ def PrintPkDiff(ArchiveName, OldCrcs, NewCrcs):
 
 def Main():
 	DefaultDirectory = ".workspace/package/aamp-" + ReadVersion()
-	Parser = argparse.ArgumentParser(description="Build aamp in release for default and legacy CPUs (SSE4) and package each build with data and add-on packs")
+	Parser = argparse.ArgumentParser(description="Build aamp in release for default and legacy CPUs (SSE4) and package each build with data and add-on packs and the loose files of the manifest")
 	Parser.add_argument("--out", default=os.path.join(RootPath, DefaultDirectory), help="destination directory of the default build, which is deleted first, the legacy CPU build goes to the same path with -legacy-cpu added (default: " + DefaultDirectory + ")")
 	Parser.add_argument("--target", required=True, choices=("win", "win-clang"), help="bam target to build (create-package.bat uses win-clang)")
 	Arguments = Parser.parse_args()
@@ -155,7 +176,7 @@ def Main():
 	print("Target: %s" % Target)
 
 	# Validate the manifest before deleting the previous package.
-	AddonDirectories = ReadAddonDirectories()
+	AddonDirectories, LooseFiles = ReadManifest()
 
 	# Save the old pack CRCs before cleanup so we can report what changed.
 	OutPaths = [os.path.abspath(Arguments.out) + Suffix for Suffix, _ in Variants]
@@ -181,12 +202,17 @@ def Main():
 
 	BuildShaders(Target)
 
-	Archives = CollectAddonArchives(AddonDirectories)
+	Archives = CollectAddonArchives(AddonDirectories, LooseFiles)
 	for OutPath in OutPaths:
 		print("")
 		print("Packaging to %s" % OutPath)
 		for Name in Executables:
 			print("  %-24s%10d bytes" % (Name, os.path.getsize(os.path.join(OutPath, Name))))
+		for Name, SourcePathname, _ in LooseFiles:
+			Pathname = os.path.join(OutPath, Name)
+			os.makedirs(os.path.dirname(Pathname), exist_ok=True)
+			shutil.copyfile(SourcePathname, Pathname)
+			print("  %-24s%10d bytes" % (Name, os.path.getsize(Pathname)))
 		for Name, Files in Archives.items():
 			PkPathname = os.path.join(OutPath, Name)
 			os.makedirs(os.path.dirname(PkPathname), exist_ok=True)
