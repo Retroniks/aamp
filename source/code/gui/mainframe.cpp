@@ -1052,6 +1052,9 @@ void AMainFrame::Play(bool bScrollTo)
 	F_ASSERT(!m_bPlaying);
 	F_ASSERT(FSystem::IsMainThread());
 
+	// Retry the audio driver if it failed at startup
+	if (m_pAudioDriver == nullptr)
+		m_pApp->ApplyPreferences();
 	if (m_pAudioDriver == nullptr)
 		return;
 
