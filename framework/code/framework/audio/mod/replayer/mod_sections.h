@@ -8,7 +8,10 @@
 
 #include <framework/base/container/array.h>
 #include <framework/base/time/time.h>
+#include "mod_orderrowmap.h"
 
+class FModuleReplayer;
+class FModuleLoopDetector;
 class FModuleSong;
 class FModuleState;
 
@@ -18,21 +21,32 @@ class FModuleState;
 // ----------------------------------------------------------------
 class FModuleSections
 {
+	static constexpr uint32 UNPLAYED = 0xFFFFFFFF;	// Time of an unplayed row
+
 	struct LSection
 	{
-		int m_iFirst = 0;				// Index of the first order of the section in m_Orders
-		int m_nOrders = 0;				// Number of orders the section plays
-		FDuration m_Length;				// Section length
+		int m_iFirst = 0;							// Index of the first order of the section in m_Orders
+		int m_nOrders = 0;							// Number of orders the section plays
+		uint32 m_StartTime = 0;						// Start time in milliseconds
+		FDuration m_Length;							// Section length
+	};
+
+	struct LRowTimes
+	{
+		uint32 m_First = UNPLAYED;					// Time the row first started
+		uint32 m_NoLoop = UNPLAYED;					// Time the row first started without a running pattern loop
 	};
 
 public:
 	// Clear
 	void Clear();
-	// Build sections
-	void Build(const FModuleSong*);
+	// Build sections or return false if song has more rows than the row limit
+	bool Build(const FModuleSong*);
 
-	// Returns the section and time of the playing order or -1 if no section has the order
+	// Returns section and time of the playing order entry or -1 if no section played its first row
 	int FindPlaying(const FModuleState& State, FDuration& rTime) const;
+	// Adds the rows played before a section to a loop detector
+	void AddRowsPlayedBefore(int iSection, FModuleLoopDetector& rDetector) const;
 
 	// Returns the number of sections
 	int GetNum() const { return m_Sections.GetNum(); }
@@ -48,9 +62,15 @@ public:
 	bool IsValidIndex(int iSection) const { return m_Sections.IsValidIndex(iSection); }
 
 private:
-	FArray<int> m_Orders;
-	FArray<FDuration> m_OrderTimes;
-	FArray<LSection> m_Sections;
+	// Plays the song in NEVER loop mode to find the sections and row times
+	void Record(FModuleReplayer& rReplayer);
+	// Returns the section that plays at a time
+	int FindSection(uint32 Time) const;
+
+private:
+	FArray<int> m_Orders;							// Orders of the sections in play order, without repeats of the order before
+	FModuleOrderRowMap<LRowTimes> m_RowTimes;		// Times of each row in milliseconds
+	FArray<LSection> m_Sections;					// Section array
 };
 
 // ----------------------------------------------------------------

@@ -17,14 +17,6 @@ class FModuleChannel_PSM;
 // ----------------------------------------------------------------
 class FModuleSequencer_PSM : public FModuleSequencer
 {
-	// Results of running the script
-	enum LScriptResult
-	{
-		SCRIPT_PLAY,										// A play op set a pattern
-		SCRIPT_END,											// The script ended
-		SCRIPT_PLAYED,										// A play op entered an order that played, which ends the section
-	};
-
 	// Row flow change after the row
 	enum
 	{
@@ -142,10 +134,10 @@ public:
 private:
 	// Sets the current row, clamped to the rows of the pattern
 	void SetLine(int Line);
-	// Runs script lines up to the next play op
-	LScriptResult RunScript();
-	// Runs a play op
-	LScriptResult RunPlayOp(const FModuleSong_PSM::LLine& Line);
+	// Runs script lines up to the next play op. Returns false if the script ended
+	bool RunScript();
+	// Runs a play op. Returns false if it could not enter its order
+	bool RunPlayOp(const FModuleSong_PSM::LLine& Line);
 
 private:
 	const FModuleSong_PSM* m_pSong;

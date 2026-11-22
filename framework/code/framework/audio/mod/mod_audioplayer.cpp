@@ -72,6 +72,7 @@ void FModuleAudioPlayer::Stop()
 {
 	m_pSubmix->SetMusicCallback(nullptr);
 
+	m_Replayer.Unload();
 	m_bPlaying = false;
 	m_ChannelInfos.Clear();
 	m_VirtualChannelInfos.Clear();
@@ -89,7 +90,7 @@ void FModuleAudioPlayer::Stop()
 // ----------------------------------------------------------------
 void FModuleAudioPlayer::Seek(const FModuleSections& Sections, int iSection, FDuration Time)
 {
-	if (m_bPlaying)
+	if (m_bPlaying && Sections.IsValidIndex(iSection))
 	{
 		// Disable submix to not block audio thread
 		m_pSubmix->SetEnabled(false);
@@ -99,9 +100,11 @@ void FModuleAudioPlayer::Seek(const FModuleSections& Sections, int iSection, FDu
 		if (m_AdlibVoiceGroup != nullptr)
 			m_AdlibVoiceGroup->GetVoice(0).SetSeek(true);
 
-		// Song can leave its section in AUTO or ALWAYS loop mode, so the playing order tells which section plays
-		FDuration SectionTime;
-		if (Sections.FindPlaying(m_Frame.m_State, SectionTime) != iSection || SectionTime > Time)
+		Time = FMin(Time, Sections.GetLength(iSection));
+
+		// Playback that loops, plays another section or is past the time starts the section again
+		const FModuleState& State = m_Frame.m_State;
+		if (!State.IsLoopingDisabled() || State.GetSection() != iSection || State.GetSectionLength() > Time)
 		{
 			if (m_Replayer.StartSection(Sections, iSection, m_Replayer.GetState().IsPlayingSingleSection()))
 			{
@@ -114,8 +117,13 @@ void FModuleAudioPlayer::Seek(const FModuleSections& Sections, int iSection, FDu
 			}
 		}
 
-		while (m_bPlaying && Sections.FindPlaying(m_Frame.m_State, SectionTime) == iSection && SectionTime < Time)
+		// Counted here, as the section time restarts with the song or the next section
+		FDuration SectionTime = State.GetSectionLength();
+		while (m_bPlaying && SectionTime < Time)
+		{
 			RenderFrame(0, true);
+			SectionTime += m_Frame.m_State.GetTickLength();
+		}
 
 		// Recreate voices
 		if (m_bPlaying)
@@ -142,7 +150,7 @@ void FModuleAudioPlayer::Seek(const FModuleSections& Sections, int iSection, FDu
 // ----------------------------------------------------------------
 void FModuleAudioPlayer::SeekRow(const FModuleSections& Sections, int iSection, FDuration Time, int RowOffset)
 {
-	if (m_bPlaying)
+	if (m_bPlaying && Sections.IsValidIndex(iSection))
 	{
 		// Disable submix to not block audio thread
 		m_pSubmix->SetEnabled(false);
@@ -393,21 +401,16 @@ int FModuleAudioPlayer::FindRowFrames(const FModuleSections& Sections, int iSect
 	FArray<int> RowFrames;
 	int iPlayingRow = -1;
 	int nFrames = 0;
-	int iOrder = -1;
-	int iRow = -1;
 	FDuration SectionTime;
 
-	while (Replayer.RenderFrame(Frame) && Sections.FindPlaying(Frame.m_State, SectionTime) == iSection)
+	while (SectionTime < Sections.GetLength(iSection) && Replayer.RenderFrame(Frame))
 	{
 		nFrames++;
+		SectionTime += Frame.m_State.GetTickLength();
 
 		// A pattern delay repeats the row without entering it again
-		if (Frame.m_State.GetOrder() != iOrder || Frame.m_State.GetLastRow() != iRow)
-		{
-			iOrder = Frame.m_State.GetOrder();
-			iRow = Frame.m_State.GetLastRow();
+		if (Frame.m_State.GetProcessedRow() >= 0)
 			RowFrames.PushBack(nFrames);
-		}
 
 		if (iPlayingRow == -1 && SectionTime >= Time)
 			iPlayingRow = RowFrames.GetNum() - 1;

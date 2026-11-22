@@ -138,7 +138,7 @@ bool FModuleSequencer_PSM16::SetNextOrder()
 // ----------------------------------------------------------------
 uint32 FModuleSequencer_PSM16::GetPatternLoopState() const
 {
-	return uint32(m_LoopLine) << 8 | m_LoopCount;
+	return m_LoopCount != 0 ? uint32(m_LoopLine) << 8 | m_LoopCount : 0;
 }
 
 // ----------------------------------------------------------------
@@ -167,6 +167,7 @@ void FModuleSequencer_PSM16::DoSetTempo(int Tempo)
 void FModuleSequencer_PSM16::DoPatternJump(int iOrder)
 {
 	m_iOrder = uint16(iOrder - 1); // Order 0 wraps to FFFFh and back
+	m_bOrderWrapped = false;
 	m_BreakRow = 0;
 	m_BreakFlag = BREAK_NEXT_ORDER;
 }
@@ -222,7 +223,10 @@ bool FModuleSequencer_PSM16::EnterOrder()
 {
 	const FModuleSong_PSM16* pSong = GetSong();
 	const int iOrder = m_iOrder;
-	if (m_iOrder == pSong->GetOrderWrap())
+
+	// Order after the wrap order is the end of the order list, where LPR goes on at order 1
+	const bool bWrapped = FExchange(m_bOrderWrapped, m_iOrder == pSong->GetOrderWrap());
+	if (m_bOrderWrapped)
 		m_iOrder = 0;
 
 	// MASI reads past its order list, which ends the song here
@@ -233,7 +237,7 @@ bool FModuleSequencer_PSM16::EnterOrder()
 		return false;
 	}
 
-	if (!m_pState->SetOrder(iOrder, 0))
+	if (!(bWrapped ? m_pState->WrapToOrder(iOrder, 0) : m_pState->SetOrder(iOrder, 0)))
 		return false;
 
 	m_NumLines = uint16(pSong->GetPattern(m_pState->GetPattern()).GetNumRows());

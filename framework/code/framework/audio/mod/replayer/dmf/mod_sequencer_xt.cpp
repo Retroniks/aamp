@@ -124,7 +124,7 @@ void FModuleSequencer_XT::ProcessRow()
 bool FModuleSequencer_XT::SetNextOrder()
 {
 	if (m_pState->GetOrder() == m_pSong->GetLoopEnd())
-		return m_pState->SetOrder(m_pSong->GetRestartPosition(), 0);
+		return m_pState->WrapToOrder(m_pSong->GetRestartPosition(), 0);
 
 	return m_pState->SetNextOrder(0);
 }

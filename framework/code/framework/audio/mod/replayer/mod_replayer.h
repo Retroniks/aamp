@@ -6,11 +6,10 @@
 
 #pragma once
 
-#include <framework/base/container/bitarray.h>
-#include <framework/base/container/hashset.h>
 #include <framework/base/time/time.h>
 #include <framework/base/types/uniqueptr.h>
 #include "mod.h"
+#include "mod_loopdetector.h"
 #include "mod_sections.h"
 
 class FModuleChannel;
@@ -52,14 +51,12 @@ class FModuleState
 {
 	friend class FModuleReplayer;
 
-	using LOrderBitArray = FBitArrayStatic<F_MOD_MAX_ORDERS>;
-
 public:
 	// Reset to the start of the song
 	void ResetSong(const FModuleSong*);
-	// Forget the played orders
-	void ResetPlayedOrders();
-	// Clear the global mixer changes
+	// Return to the first section
+	void ResetSections() { m_iSection = 0; }
+	// Clear the global mixer changes and the processed row
 	void ResetTick();
 	// Step to the next tick
 	void StepTick();
@@ -68,12 +65,12 @@ public:
 
 	// Enter an order at a row. Returns false if it can't play
 	bool SetOrder(int iOrder, int Row);
+	// Enter an order after the end of the order list. Returns false if it has no pattern or looping is disabled
+	bool WrapToOrder(int iOrder, int Row);
 	// Enter the next order at a row. Returns false if the song ended
 	bool SetNextOrder(int Row);
 	// Set the next row to process
 	void SetRow(int Row) { m_Row = Row; }
-	// Returns true if the loop mode allows the order to play
-	bool CanPlayOrder(int iOrder) const;
 	// Returns and clears the reset pattern flag
 	bool CheckResetPattern() { return FExchange(m_bResetPattern, false); }
 
@@ -94,7 +91,7 @@ public:
 	FModuleLoopMode GetLoopMode() const { return m_LoopMode; }
 	// Returns true if the song ends at the end of the section
 	bool IsPlayingSingleSection() const { return m_bSingleSection; }
-	// Returns true if looping is disabled which means one order is only played once
+	// Returns true in NEVER loop mode or for a single section
 	bool IsLoopingDisabled() const { return m_LoopMode == FModuleLoopMode::NEVER || m_bSingleSection; }
 
 	// Returns the next tick to process
@@ -105,12 +102,18 @@ public:
 	int GetRow() const { return m_Row; }
 	// Returns the playing row
 	int GetLastRow() const { return m_LastRow; }
+	// Returns the row the last frame processed or -1 for none
+	int GetProcessedRow() const { return m_ProcessedRow; }
+	// Returns true if a pattern loop ran on the processed row while looping is disabled
+	bool IsProcessedRowLooping() const { return m_bProcessedRowLooping; }
 	// Returns the playing order
 	int GetOrder() const { return m_iOrder; }
 	// Returns the playing pattern
 	int GetPattern() const { return m_iPattern; }
-	// Returns the number of orders entered
-	int GetNumOrderEntries() const { return m_nOrderEntries; }
+	// Returns the order of the order entry
+	int GetEntryOrder() const { return m_iEntryOrder; }
+	// Returns the first row of the order entry
+	int GetEntryRow() const { return m_EntryRow; }
 	// Returns the playing section
 	int GetSection() const { return m_iSection; }
 	// Returns the tempo in whole BPM
@@ -126,10 +129,18 @@ public:
 	// Returns the state flags
 	int GetFlags() const { return m_Flags; }
 
-	// Returns the time played in the order
+	// Returns the time played in the order entry
 	FDuration GetOrderLength() const { return m_OrderLength; }
+	// Returns the time played since the section or the song started
+	FDuration GetSectionLength() const { return m_SectionLength; }
 	// Returns the length of a tick, 2.5 / BPM seconds
 	FDuration GetTickLength() const { return FDuration::FromMillisecondsI64(2500 << 8) / FMax(m_Tempo, 1); }
+
+private:
+	// Enter an order without wrapping. Returns false if it has no valid pattern
+	bool EnterOrder(int iOrder, int Row);
+	// Start an order entry at the row to process
+	void StartOrderEntry();
 
 private:
 	const FModuleSong* m_pSong = nullptr;
@@ -145,20 +156,22 @@ private:
 	int m_LastRow = 0;									// Last processed row in RenderFrame(), i.e. the row currently playing
 	int m_iOrder = 0;									// Current order number
 	int m_iPattern = 0;									// Current pattern number
-	int m_nOrderEntries = 0;							// Number of times an order has been entered since the played orders were reset
+	int m_ProcessedRow = -1;							// Row processed in the last frame, -1 for none
+	int m_iEntryOrder = 0;								// Order of the order entry
+	int m_EntryRow = 0;									// First row of the order entry
 	int m_iSection = 0;									// Index of the section in the sections of the song
 	FDuration m_SectionLength;							// Time played since the section started
-	FDuration m_OrderLength;							// Time played since the order was entered
+	FDuration m_OrderLength;							// Time played since the order entry started
 
 	int m_GlobalVolume = 0;								// 0 - 64
 	int m_GlobalMixerChanges = 0;						// Mixer changes affecting all channels
 
 	bool m_bResetPattern = false;						// Reset pattern on next row
+	bool m_bProcessedRowLooping = false;				// Pattern loop ran when the processed row played
 	bool m_bSectionEnded = false;						// Section has ended
 	bool m_bSingleSection = false;						// Play only a single section
 
 	FModuleLoopMode m_LoopMode = FModuleLoopMode::AUTO;	// Loop mode
-	LOrderBitArray m_PlayedOrders;						// Used for detecting loops
 };
 
 // ----------------------------------------------------------------
@@ -177,22 +190,14 @@ struct FModuleFrame
 // ----------------------------------------------------------------
 class FModuleReplayer
 {
-	// Pattern loop states of the order for finding a loop that repeats forever
-	struct LPlayedLoopStates
-	{
-		static constexpr int MAX_STATES = 65536;
-
-		FHashSet<uint64> m_States;						// Hashes of the pattern loop states the order has jumped back to
-		int m_nOrderEntries = -1;						// Order entry the states belong to
-		int m_Row = 0;									// Last row processed in the order
-	};
-
 public:
 	FModuleReplayer();
 	~FModuleReplayer();
 
 	// Load
 	bool Load(const FModuleSong*);
+	// Release the song
+	void Unload();
 	// Render module frame. Returns false if song has ended
 	bool RenderFrame(FModuleFrame&);
 
@@ -225,9 +230,13 @@ private:
 	void Start(int iStartOrder);
 	// Start the next section or returns false and ends the song if there is none
 	bool StartNextSection(FModuleFrame& rFrame);
+	// Create a new loop detector while looping is disabled, else free it
+	void ResetLoopDetector();
 
-	// Returns true if a pattern loop jumped back to a state it had in the order, which repeats forever
-	bool IsInfinitePatternLoop();
+	// Returns a hash of the position and the pattern loop states or 0 if no pattern loop runs
+	uint64 GetPatternLoopHash() const;
+	// Returns true if a jump on a pattern delay row entered a played row
+	bool IsPatternDelayJumpRepeated() const;
 	// Process row (on tick == 0)
 	bool ProcessRow();
 	// Process effects (on tick > 0)
@@ -241,6 +250,6 @@ private:
 	FArray<FModuleVirtualChannel*> m_VirtualChannels;	// Mixed channels, owned by the channels or the sequencer
 	FArray<int> m_ProcessOrder;							// Order to process rows and effects
 	FDuration m_SectionTimeLimit;						// Section time limit, zero for none
-	LPlayedLoopStates m_PlayedLoopStates;				// Finds a pattern loop that repeats forever
+	FUniquePtr<FModuleLoopDetector> m_LoopDetector;	// Only while looping is disabled
 	bool m_bEndOfSong = false;							// True if end of song has been reached
 };

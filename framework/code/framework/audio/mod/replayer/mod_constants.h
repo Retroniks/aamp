@@ -16,6 +16,7 @@ inline constexpr int F_MOD_MAX_VIRTUAL_CHANNELS	= 256;
 inline constexpr int F_MOD_MAX_ORDERS			= 1024;
 inline constexpr int F_MOD_MAX_NOTES			= 120;			// 10 octaves
 inline constexpr int F_MOD_MAX_ENVELOPE_POINTS	= 25;
+inline constexpr int F_MOD_DEFAULT_ROW_LIMIT	= 1024 * 1024;	// Most rows of the order list to track
 
 // Special notes
 inline constexpr uint8 F_MOD_NOTE_KEY_OFF		= 0x7F;

@@ -65,6 +65,7 @@ private:
 	int32 m_PatternBreakOrder = -1;		// Order a jump on the current row goes to, -1 for the next order
 	int32 m_PatternRepeatPos = -1;		// Row a pattern loop on the current row jumps back to, -1 for none
 	bool m_bPatternBreak = false;		// Used both for break and jump
+	bool m_bPatternBreakWrapped = false;	// True if a break or jump went past the end of the order list
 
 	// Pattern loop is global in ST3
 	int32 m_PatternLoopStart = 0;

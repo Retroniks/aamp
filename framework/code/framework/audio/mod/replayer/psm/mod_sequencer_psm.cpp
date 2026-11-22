@@ -62,7 +62,7 @@ bool FModuleSequencer_PSM::SetStartOrder(int iOrder)
 	m_iSeekLine = OrderLine.m_iLine;
 	m_nSongChannels = pSong->GetSubSong(m_iSubSong).m_nChannels;
 
-	if (RunScript() != SCRIPT_PLAY)
+	if (!RunScript())
 		return false;
 
 	m_bFirstRow = true;
@@ -115,18 +115,17 @@ bool FModuleSequencer_PSM::StepPatternDelay()
 	else
 	{
 		// The next pattern of the script starts at its first row, MLPR drops the row of a break
-		const LScriptResult Result = RunScript();
+		const bool bPlaying = RunScript();
 		m_PatternDelay = 0;
 
-		if (Result == SCRIPT_END)
+		if (!bPlaying)
 		{
 			// Moves past the pattern end so that SetNextOrder ends the section
 			m_bScriptEnded = true;
 			m_pState->SetRow(GetSong()->GetPattern(m_pState->GetPattern()).GetNumRows());
-		}
 
-		if (Result != SCRIPT_PLAY)
 			return false;
+		}
 	}
 
 	if (m_PatternDelay != 0)
@@ -162,7 +161,7 @@ void FModuleSequencer_PSM::ProcessVirtualChannels()
 // ----------------------------------------------------------------
 uint32 FModuleSequencer_PSM::GetPatternLoopState() const
 {
-	return uint32(m_LoopLine) << 8 | m_LoopCount;
+	return m_LoopCount != 0 ? uint32(m_LoopLine) << 8 | m_LoopCount : 0;
 }
 
 // ----------------------------------------------------------------
@@ -375,7 +374,7 @@ void FModuleSequencer_PSM::SetLine(int Line)
 // Function:	RunScript
 // Description:	N/A
 // ----------------------------------------------------------------
-FModuleSequencer_PSM::LScriptResult FModuleSequencer_PSM::RunScript()
+bool FModuleSequencer_PSM::RunScript()
 {
 	const FModuleSong_PSM::LSubSong& SubSong = GetSong()->GetSubSong(m_iSubSong);
 	bool bRestarted = false;
@@ -386,9 +385,9 @@ FModuleSequencer_PSM::LScriptResult FModuleSequencer_PSM::RunScript()
 		{
 			// MASI stops the music at the end of the script and ALWAYS loop mode plays the sub song again
 			if (m_pState->GetLoopMode() != FModuleLoopMode::ALWAYS || bRestarted)
-				return SCRIPT_END;
+				return false;
 
-			m_pState->ResetPlayedOrders();
+			m_pState->ResetSections();
 			m_iLine = 0;
 			bRestarted = true;
 			continue;
@@ -457,17 +456,17 @@ FModuleSequencer_PSM::LScriptResult FModuleSequencer_PSM::RunScript()
 		}
 	}
 
-	return SCRIPT_END;
+	return false;
 }
 
 // ----------------------------------------------------------------
 // Function:	RunPlayOp
 // Description:	N/A
 // ----------------------------------------------------------------
-FModuleSequencer_PSM::LScriptResult FModuleSequencer_PSM::RunPlayOp(const FModuleSong_PSM::LLine& Line)
+bool FModuleSequencer_PSM::RunPlayOp(const FModuleSong_PSM::LLine& Line)
 {
 	if (!m_pState->SetOrder(Line.m_iOrder, 0))
-		return SCRIPT_PLAYED;
+		return false;
 
 	m_NumLines = uint16(GetSong()->GetPattern(m_pState->GetPattern()).GetNumRows());
 
@@ -484,5 +483,5 @@ FModuleSequencer_PSM::LScriptResult FModuleSequencer_PSM::RunPlayOp(const FModul
 
 	m_pState->SetRow(m_CurLine);
 
-	return SCRIPT_PLAY;
+	return true;
 }

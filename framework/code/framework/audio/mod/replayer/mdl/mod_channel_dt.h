@@ -124,7 +124,7 @@ public:
 	// Runs a tick after the row or the row again for a pattern delay
 	virtual void ProcessEffects(FModuleState*) override;
 	// Returns the pattern loop row and count of the channel
-	virtual uint32 GetPatternLoopState() const override { return uint32(m_LoopRow) << 8 | m_LoopCount; }
+	virtual uint32 GetPatternLoopState() const override { return m_LoopCount != 0 ? uint32(m_LoopRow) << 8 | m_LoopCount : 0; }
 
 	// Compute final volume including the global volume (0 - 8192)
 	virtual void ComputeFinalVolume(int& rVolumeL, int& rVolumeR) const override;

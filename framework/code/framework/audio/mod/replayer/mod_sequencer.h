@@ -49,7 +49,7 @@ public:
 	virtual bool SetNextOrder();
 	// Called every tick after the channels are processed and before the mixer changes of the virtual channels are applied
 	virtual void ProcessVirtualChannels() { }
-	// Returns the pattern loop state in one value for a tracker that keeps it outside the channels
+	// Returns the pattern loop state in one value for a tracker that keeps it outside the channels, 0 when no loop runs
 	virtual uint32 GetPatternLoopState() const { return 0; }
 
 protected:

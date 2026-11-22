@@ -117,8 +117,8 @@ public:
 
 	// Called every time a new pattern is played
 	virtual void ResetPattern(FModuleState*) override { }
-	// Returns the pattern loop start row and count
-	virtual uint32 GetPatternLoopState() const override { return uint32(m_PatternRepeatStart) << 16 | uint16(m_PatternRepeatCount); }
+	// Returns the pattern loop start row and count, 0 when no loop runs. A count of 0 is the last pass
+	virtual uint32 GetPatternLoopState() const override { return m_PatternRepeatCount >= 0 ? uint32(m_PatternRepeatStart) << 16 | uint32(m_PatternRepeatCount + 1) : 0; }
 	// Reads the event of the channel on a row
 	virtual void ProcessRow(FModuleState* pState, const FModuleNote& Note) override;
 	// Runs the effects on the ticks after tick 0

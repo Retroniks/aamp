@@ -83,14 +83,17 @@ bool FModuleSequencer_ST3::ResetRow()
 
 	// A break without a jump goes to the next order that plays
 	if (m_bPatternBreak && m_PatternBreakOrder < 0)
+	{
 		m_PatternBreakOrder = FindOrder(m_pState->GetOrder() + 1, true);
+		m_bPatternBreakWrapped = m_PatternBreakOrder <= m_pState->GetOrder();
+	}
 
 	bool bMoved = false;
 
 	if (m_bPatternBreak)
 	{
 		const int iOrder = m_PatternBreakOrder >= 0 ? m_PatternBreakOrder : m_pState->GetOrder() + 1;
-		bMoved = m_pState->SetOrder(iOrder, m_PatternBreakRow);
+		bMoved = m_bPatternBreakWrapped ? m_pState->WrapToOrder(iOrder, m_PatternBreakRow) : m_pState->SetOrder(iOrder, m_PatternBreakRow);
 	}
 
 	if (m_PatternRepeatPos >= 0)
@@ -100,6 +103,7 @@ bool FModuleSequencer_ST3::ResetRow()
 	}
 
 	m_bPatternBreak = false;
+	m_bPatternBreakWrapped = false;
 	m_PatternBreakRow = 0;
 	m_PatternRepeatPos = -1;
 	m_PatternBreakOrder = -1;
@@ -122,7 +126,7 @@ bool FModuleSequencer_ST3::SetNextOrder()
 
 	// Restart
 	m_pState->ResetSong(GetSong());
-	m_pState->ResetPlayedOrders();
+	m_pState->ResetSections();
 
 	return SetStartOrder(0);
 }
@@ -133,7 +137,7 @@ bool FModuleSequencer_ST3::SetNextOrder()
 // ----------------------------------------------------------------
 uint32 FModuleSequencer_ST3::GetPatternLoopState() const
 {
-	return uint32(m_PatternLoopStart) << 16 | uint32(uint8(m_PatternLoopCount)) << 8 | uint8(m_DeferredPatternBreak);
+	return m_PatternLoopCount >= 0 ? uint32(m_PatternLoopStart) << 16 | uint32(uint8(m_PatternLoopCount + 1)) << 8 | uint8(m_DeferredPatternBreak) : 0;
 }
 
 // ----------------------------------------------------------------
@@ -153,12 +157,14 @@ void FModuleSequencer_ST3::SetGlobalVolume(int GlobalVolume)
 void FModuleSequencer_ST3::SetPatternJump(int iOrder)
 {
 	// No row reset
-	iOrder = FindOrder(iOrder, true);
-	if (iOrder < 0)
+	const int iFound = FindOrder(iOrder, true);
+	if (iFound < 0)
 		return;
 
+	// Order search wrapped if it found an order before the jump
 	m_bPatternBreak = true;
-	m_PatternBreakOrder = iOrder < GetSong()->GetNumOrders() ? iOrder : 0;
+	m_bPatternBreakWrapped = iFound < iOrder;
+	m_PatternBreakOrder = iFound;
 }
 
 // ----------------------------------------------------------------

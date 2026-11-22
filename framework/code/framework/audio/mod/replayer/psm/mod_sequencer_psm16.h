@@ -76,5 +76,6 @@ private:
 	uint8 m_PatternDelaySet = 0;		// Pattern delay set on the row
 	uint8 m_BreakFlag = BREAK_NONE;
 	bool m_bFirstRow = false;			// The row of the first order is read next
+	bool m_bOrderWrapped = false;		// True if the order index went back to 0 at the wrap order
 	bool m_bEnded = false;				// The song ends
 };

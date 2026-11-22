@@ -87,7 +87,7 @@ bool FModuleSequencer_Poly::StepPatternDelay()
 // ----------------------------------------------------------------
 uint32 FModuleSequencer_Poly::GetPatternLoopState() const
 {
-	return (m_bLoop ? 1u << 24 : 0) | uint32(m_LoopCount) << 16 | uint32(m_LoopRow);
+	return m_bLoop ? 1u << 24 | uint32(m_LoopCount) << 16 | uint32(m_LoopRow) : 0;
 }
 
 // ----------------------------------------------------------------

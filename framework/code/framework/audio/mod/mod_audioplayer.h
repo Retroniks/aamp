@@ -72,7 +72,7 @@ public:
 	bool PlaySection(const FModuleSong*, const FModuleSections& Sections, int iSection);
 	// Stop module
 	void Stop();
-	// Seek to a specified time in a section of the song
+	// Seek to a specified time in a section of the song, at most its end
 	void Seek(const FModuleSections& Sections, int iSection, FDuration Time);
 	// Seek to a row relative to the row at the specified time
 	void SeekRow(const FModuleSections& Sections, int iSection, FDuration Time, int RowOffset);

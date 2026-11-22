@@ -74,12 +74,12 @@ void FModuleSequencer_IT::CollectVirtualChannels(const FArray<FModuleChannel*>&,
 
 // ----------------------------------------------------------------
 // Function:	SetStartOrder
-// Description:	ResetRow moves to the order on the first row
+// Description:	ResetRow enters the order again on the first row
 // ----------------------------------------------------------------
 bool FModuleSequencer_IT::SetStartOrder(int iOrder)
 {
 	iOrder = FindOrder(iOrder);
-	if (iOrder < 0 || !GetSong()->IsValidPattern(GetSong()->GetOrder(iOrder)))
+	if (iOrder < 0 || !m_pState->SetOrder(iOrder, 0))
 		return false;
 
 	// The order search starts after the order
@@ -97,9 +97,8 @@ bool FModuleSequencer_IT::ResetRow()
 	uint16 NewRow = uint16(m_ProcessRow + 1);
 	if (NewRow >= m_NumberOfRows)
 	{
-		const int iOrder = FindOrder(uint16(m_ProcessOrder + 1));
-
-		// The end of the song, or an order that played in NEVER loop mode, lets SetNextOrder end the song or the section
+		// End of the order list ends the song or the section when looping is disabled
+		const int iOrder = FindOrder(uint16(m_ProcessOrder + 1), !m_pState->IsLoopingDisabled());
 		if (iOrder < 0 || !m_pState->SetOrder(iOrder, 0))
 		{
 			m_bEndOfSong = true;
