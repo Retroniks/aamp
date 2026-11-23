@@ -1064,7 +1064,7 @@ bool FModuleSongLoader::LoadXM(FUniquePtr<FModuleSong>& rResult, FReader& rStrea
 	if (pModuleInfo)
 	{
 		pModuleInfo->m_Name = FString(Header.m_aSongName, sizeof(Header.m_aSongName));
-		pModuleInfo->m_Format = "XM (FastTracker 2)";
+		pModuleInfo->m_Format = "XM (Fasttracker II)";
 		pModuleInfo->m_TrackerName = XM_GetTrackerName(Header, XMInstruments, Hints);
 
 		pModuleInfo->m_Name.Replace('\0', ' ');
