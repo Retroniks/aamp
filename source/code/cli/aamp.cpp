@@ -20,6 +20,8 @@
 #include "../common/songfilerenderer.h"
 #include "aamp.h"
 
+F_APPLICATION_IDENTITY("", "aamp");
+
 F_CLASS_LINK(FAudioDriver_MiniAudio);
 
 #ifdef F_DEBUG
@@ -106,7 +108,7 @@ int AMoudlePlayerConsoleApp::Initialize(int nArgs, const char** ppArgs)
 	if (const int ReturnCode = LSuperClass::Initialize(nArgs, ppArgs))
 		return ReturnCode;
 
-	FVirtualFileSystem::MountSave("", "aamp");
+	FVirtualFileSystem::MountSave();
 
 	LOptions Options;
 	if (!ParseCommandLine(nArgs, ppArgs, Options))

@@ -8,6 +8,7 @@
 #include <framework/base/io/stream.h>
 #include <framework/base/io/virtualfilesystem.h>
 #include <framework/base/platform/filesystem.h>
+#include <framework/base/system/system.h>
 #include <framework/base/text/commandline.h>
 #include <framework/ui/classlink.h>
 #include <framework/ui/widget/ui_menu.h>
@@ -23,6 +24,8 @@
 #include "../common/common.h"
 #include "patternview.h"
 #include "aamp.h"
+
+F_APPLICATION_IDENTITY("", "aamp");
 
 #if F_WITH_AUDIODRV_SDL
 	F_CLASS_LINK(FAudioDriver_SDL);
@@ -575,7 +578,7 @@ void AModulePlayerGuiApp::MountFileSystem()
 #endif
 
 	// Mount save:/ drive
-	FVirtualFileSystem::MountSave("", "aamp");
+	FVirtualFileSystem::MountSave();
 
 	// Mount addons
 	MountAddons(FPath::ConstructDirectory("addons/"));
@@ -654,7 +657,7 @@ bool AModulePlayerGuiApp::CreateMainWindow()
 	}
 
 	FGpuContextDesc GpuContextDesc;
-	GpuContextDesc.m_ApplicationName = "aamp";
+	GpuContextDesc.m_ApplicationName = FSystem::GetInstance().GetInfo().m_ApplicationName;
 	GpuContextDesc.m_SwapInterval = FGpuSwapInterval::VSYNC;
 	GpuContextDesc.m_ValidationLevel = ValidationLevel;
 	GpuContextDesc.m_nExpectedDrawsPerFrame = 256;
