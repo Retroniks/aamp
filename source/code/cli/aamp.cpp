@@ -472,14 +472,14 @@ void AMoudlePlayerConsoleApp::PrintUsage(bool bPrintHeading)
 	print("\n");
 	print("Supported file formats:\n");
 	printf("  %-30sProtracker\n",					".MOD");
-	printf("  %-30sFastTracker 2\n",				".XM");
+	printf("  %-30sFasttracker II\n",				".XM");
 	printf("  %-30sScream Tracker 2\n",				".STM");
 	printf("  %-30sScream Tracker 3\n",				".S3M");
 	printf("  %-30sImpulse Tracker\n",				".IT");
-	printf("  %-30sMulti Track\n",					".MTM");
+	printf("  %-30sMultiTracker\n",					".MTM");
 	printf("  %-30sEpic MegaGames MASI\n",			".PSM");
 	printf("  %-30sComposer 669\n",					".669");
-	printf("  %-30sPoly Tracker\n",					".PTM");
+	printf("  %-30sPolyTracker\n",					".PTM");
 	printf("  %-30sDigitrakker\n",					".MDL");
 	printf("  %-30sUltra Tracker\n",				".ULT");
 	printf("  %-30sX-Tracker\n",					".DMF");
