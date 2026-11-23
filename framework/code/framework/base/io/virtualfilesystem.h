@@ -43,6 +43,8 @@ public:
 	static bool MountArchive(const FString& Drive, const FString& ArchiveFilename);
 	// Mount the platform user-preference directory as a writable "save" drive. Organization may be empty
 	static bool MountSave(const FString& Organization, const FString& AppName);
+	// Mount the user-preference directory from F_APPLICATION_IDENTITY
+	static bool MountSave();
 	// Mount an in-memory writable drive
 	static bool MountRAM(const FString& Drive);
 	// Mount an in-memory writable "ram" drive

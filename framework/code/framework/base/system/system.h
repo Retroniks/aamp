@@ -20,6 +20,10 @@ class FStepInfo;
 // ----------------------------------------------------------------
 struct FSystemInfo
 {
+	// Application name set by F_APPLICATION_IDENTITY
+	FString m_ApplicationName;
+	// Organization name set by F_APPLICATION_IDENTITY
+	FString m_ApplicationOrganization;
 	// Path to executable directory
 	FPath m_ExeDirectoryPath;
 	// String describing the system (OS, CPU etc)
@@ -29,6 +33,18 @@ struct FSystemInfo
 	// Number of hardware threads
 	int32 m_nHardwareThreads;
 };
+
+// ----------------------------------------------------------------
+// Struct:		FApplicationIdentity
+// Description:	Sets the name and organization in system info
+// ----------------------------------------------------------------
+struct FApplicationIdentity
+{
+	FApplicationIdentity(const char* pOrganization, const char* pName);
+};
+
+// Macro to set application name and organization from executable source
+#define F_APPLICATION_IDENTITY(Organization, Name) static FApplicationIdentity g_ApplicationIdentity(Organization, Name)
 
 // ----------------------------------------------------------------
 // Struct:		FSystemMessage

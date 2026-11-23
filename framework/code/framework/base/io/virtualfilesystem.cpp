@@ -8,6 +8,7 @@
 #include <framework/base/platform/filesystem.h>
 #include <framework/base/platform/globcollector.h>
 #include <framework/base/platform/platform.h>
+#include <framework/base/system/system.h>
 #include <framework/base/container/array.h>
 #include <framework/base/text/globpattern.h>
 #include "archivemount.h"
@@ -271,10 +272,22 @@ bool FVirtualFileSystem::MountSave(const FString& Organization, const FString& A
 	F_ASSERT(AppName.IsNonEmpty());
 
 	const FPath SaveDirectory = FPlatform::GetUserPreferenceDirectory(Organization, AppName);
-	if (!FFileSystem::DirectoryExists(SaveDirectory) && !SaveDirectory.CreateDirectoriesOnDisk())
+	if (SaveDirectory.IsEmpty() || (!FFileSystem::DirectoryExists(SaveDirectory) && !SaveDirectory.CreateDirectoriesOnDisk()))
 		return false;
 
 	return Mount("save", SaveDirectory, true);
+}
+
+// ----------------------------------------------------------------
+// Function:	MountSave
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FVirtualFileSystem::MountSave()
+{
+	const FSystemInfo& SystemInfo = FSystem::GetInstance().GetInfo();
+	F_ASSERT_MSG(SystemInfo.m_ApplicationName.IsNonEmpty(), "MountSave needs F_APPLICATION_IDENTITY in the executable");
+
+	return SystemInfo.m_ApplicationName.IsNonEmpty() && MountSave(SystemInfo.m_ApplicationOrganization, SystemInfo.m_ApplicationName);
 }
 
 // ----------------------------------------------------------------

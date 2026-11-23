@@ -42,6 +42,23 @@ static constinit std::atomic<bool> g_bBreakRequested = false;
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
+// Function:	FApplicationIdentity
+// Description:	N/A
+// ----------------------------------------------------------------
+FApplicationIdentity::FApplicationIdentity(const char* pOrganization, const char* pName)
+{
+	F_ASSERT(pOrganization != nullptr && pName != nullptr && pName[0] != '\0');
+
+	FSystemInfo& rSystemInfo = const_cast<FSystemInfo&>(FSystem::GetInstance().GetInfo());
+	F_ASSERT_MSG(rSystemInfo.m_ApplicationName.IsEmpty(), "F_APPLICATION_IDENTITY is used more than once");
+
+	rSystemInfo.m_ApplicationOrganization = pOrganization;
+	rSystemInfo.m_ApplicationName = pName;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ----------------------------------------------------------------
 // Function:	FSystem
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -194,7 +211,7 @@ void FSpinLock::Unlock() const
 // Function:	LogProcessStartupInfo
 // Description:	N/A
 // ----------------------------------------------------------------
-static void LogProcessStartupInfo(int nArgs, const char** ppArgs)
+static void LogProcessStartupInfo(int nArgs, const char** ppArgs, const FPath& LogPath)
 {
 	const FPath& WorkingDirectory = FFileSystem::GetCurrentDirectory();
 	const FString Arguments = FPlatform::GetProcessArguments(nArgs, ppArgs);
@@ -202,6 +219,38 @@ static void LogProcessStartupInfo(int nArgs, const char** ppArgs)
 	FLog::Info("Process executable: '%s'", ppArgs[0]);
 	FLog::Info("Process command arguments: %s", Arguments.GetPtr());
 	FLog::Info("Process working directory: '%s'", WorkingDirectory.GetPtr());
+	if (!LogPath.IsEmpty())
+		FLog::Info("Process log file: '%s'", LogPath.GetPtr());
+}
+
+// ----------------------------------------------------------------
+// Function:	OpenFileLogger
+// Description:	N/A
+// ----------------------------------------------------------------
+static bool OpenFileLogger(FFileLogger& rFileLogger, const char* pExecutable, FPath& rLogPath)
+{
+	const FPath ExecutablePath = FPath::ConstructFilename(pExecutable);
+
+#ifdef F_RELEASE
+	const FSystemInfo& SystemInfo = FSystem::GetInstance().GetInfo();
+	if (SystemInfo.m_ApplicationName.IsNonEmpty())
+	{
+		const FPath SaveDirectory = FPlatform::GetUserPreferenceDirectory(SystemInfo.m_ApplicationOrganization, SystemInfo.m_ApplicationName);
+		if (!SaveDirectory.IsEmpty() && (FFileSystem::DirectoryExists(SaveDirectory) || SaveDirectory.CreateDirectoriesOnDisk()))
+		{
+			rLogPath = SaveDirectory + ExecutablePath.GetFilename();
+			rLogPath.SetFileExtension("log");
+			if (rFileLogger.Open(rLogPath))
+				return true;
+		}
+	}
+#endif
+
+	// Fall back to executable directory
+	rLogPath = ExecutablePath;
+	rLogPath.SetFileExtension("log");
+
+	return rFileLogger.Open(rLogPath);
 }
 
 // ----------------------------------------------------------------
@@ -216,33 +265,33 @@ int main(int nArgs, const char** ppArgs)
 	FCpu::Thread::DefaultInit();
 
 	// Update executable path
-	FSystemInfo& rSysInfo = const_cast<FSystemInfo&>(FSystem::GetInstance().GetInfo());
-	rSysInfo.m_ExeDirectoryPath = FPath::ConstructFilename(ppArgs[0]).GetDirectories();
+	FSystemInfo& rSystemInfo = const_cast<FSystemInfo&>(FSystem::GetInstance().GetInfo());
+	rSystemInfo.m_ExeDirectoryPath = FPath::ConstructFilename(ppArgs[0]).GetDirectories();
 
 	// Set platform string
 #if defined F_PLATFORM_WINDOWS
-	rSysInfo.m_PlatformString += "Windows";
+	rSystemInfo.m_PlatformString += "Windows";
 #elif defined F_PLATFORM_LINUX
-	rSysInfo.m_PlatformString += "Linux";
+	rSystemInfo.m_PlatformString += "Linux";
 #elif defined F_PLATFORM_FREEBSD
-	rSysInfo.m_PlatformString += "FreeBSD";
+	rSystemInfo.m_PlatformString += "FreeBSD";
 #else
 	F_BREAKPOINT;
 #endif
 
 #if defined F_CPU_ARCH_X86
 #	if defined F_CPU_FEATURE_32BIT
-		rSysInfo.m_PlatformString += ", x86";
+		rSystemInfo.m_PlatformString += ", x86";
 #	elif defined F_CPU_FEATURE_64BIT
-		rSysInfo.m_PlatformString += ", x86-64";
+		rSystemInfo.m_PlatformString += ", x86-64";
 #	else
 		F_BREAKPOINT;
 #	endif
 #elif defined F_CPU_ARCH_ARM
 #	if defined F_CPU_FEATURE_32BIT
-		rSysInfo.m_PlatformString += ", ARM 32-bit";
+		rSystemInfo.m_PlatformString += ", ARM 32-bit";
 #	elif defined F_CPU_FEATURE_64BIT
-		rSysInfo.m_PlatformString += ", ARM 64-bit";
+		rSystemInfo.m_PlatformString += ", ARM 64-bit";
 #	else
 		F_BREAKPOINT;
 #	endif
@@ -251,48 +300,49 @@ int main(int nArgs, const char** ppArgs)
 #endif
 
 #if defined F_CPU_ENDIAN_LITTLE
-	rSysInfo.m_PlatformString += ", LE";
+	rSystemInfo.m_PlatformString += ", LE";
 #elif defined F_CPU_ENDIAN_BIG
-	rSysInfo.m_PlatformString += ", BE";
+	rSystemInfo.m_PlatformString += ", BE";
 #else
 	F_BREAKPOINT;
 #endif
 
 #if defined F_DEBUG
-	rSysInfo.m_DefinesUsed += "F_DEBUG ";
+	rSystemInfo.m_DefinesUsed += "F_DEBUG ";
 #endif
 #if defined F_RELEASE
-	rSysInfo.m_DefinesUsed += "F_RELEASE ";
+	rSystemInfo.m_DefinesUsed += "F_RELEASE ";
 #endif
 #if defined F_PROFILE
-	rSysInfo.m_DefinesUsed += "F_PROFILE ";
+	rSystemInfo.m_DefinesUsed += "F_PROFILE ";
 #endif
 #if defined F_ANALYSE
-	rSysInfo.m_DefinesUsed += "F_ANALYSE ";
+	rSystemInfo.m_DefinesUsed += "F_ANALYSE ";
 #endif
 #if defined F_ENABLE_ASSERT
-	rSysInfo.m_DefinesUsed += "F_ENABLE_ASSERT ";
+	rSystemInfo.m_DefinesUsed += "F_ENABLE_ASSERT ";
 #endif
 #if defined F_COMPILER_CL
-	rSysInfo.m_DefinesUsed += "F_COMPILER_CL ";
+	rSystemInfo.m_DefinesUsed += "F_COMPILER_CL ";
 #endif
 #if defined F_COMPILER_CLANG
-	rSysInfo.m_DefinesUsed += "F_COMPILER_CLANG ";
+	rSystemInfo.m_DefinesUsed += "F_COMPILER_CLANG ";
 #endif
 #if defined F_COMPILER_GCC
-	rSysInfo.m_DefinesUsed += "F_COMPILER_GCC ";
+	rSystemInfo.m_DefinesUsed += "F_COMPILER_GCC ";
 #endif
 
 	// Create file logger
+	FPath LogPath;
 	FFileLogger FileLogger;
-	FPath LogPath = FPath::ConstructFilename(ppArgs[0]);
-	LogPath.SetFileExtension("log");
-	const bool bFileLoggerInstalled = FileLogger.Open(LogPath);
+	const bool bFileLoggerInstalled = OpenFileLogger(FileLogger, ppArgs[0], LogPath);
 	if (bFileLoggerInstalled)
 		FLog::AddLogger(&FileLogger);
+	else
+		LogPath.Clear();
 
 	// Log startup information
-	LogProcessStartupInfo(nArgs, ppArgs);
+	LogProcessStartupInfo(nArgs, ppArgs, LogPath);
 
 	// Call main
 	const int ExitCode = FMain(nArgs, ppArgs);

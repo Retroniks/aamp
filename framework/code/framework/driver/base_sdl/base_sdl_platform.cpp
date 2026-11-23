@@ -139,7 +139,12 @@ FString FPlatform::GetClipboardText()
 FPath FPlatform::GetUserPreferenceDirectory(const FString& Organization, const FString& AppName)
 {
 	char* pPath = SDL_GetPrefPath(Organization.GetPtr(), AppName.GetPtr());
-	const FPath Path = FPath::ConstructDirectory(pPath);
-	SDL_free(pPath);
-	return Path;
+	if (pPath != nullptr)
+	{
+		const FPath Path = FPath::ConstructDirectory(pPath);
+		SDL_free(pPath);
+		return Path;
+	}
+
+	return FPath();
 }
