@@ -86,13 +86,14 @@ private:
 	void OpenPopup(const FString&);
 	void ClosePopup();
 	void ShowMessage(const FString& Caption, const FString& Message);
+	void ShowWelcomeScreen();
 
 	void SetItemPlaying(const FSharedPtr<APlaylistSongWidget>&, bool bPlaying);
 	void SetItemStarred(const FSharedPtr<APlaylistSongWidget>&, bool bStarred);
 	FSharedPtr<APlaylistSongWidget> GetPlayingListItem();
 
 	void OpenDirectory(const FPath& Path, bool bAppend);
-	void OpenFiles(const FArray<FPath>& Paths, bool bAppend);
+	bool OpenFiles(const FArray<FPath>& Paths, bool bAppend);
 	bool BrowseDirectory(FUserInterface* pUI, bool bAppend);
 	bool BrowseFiles(FUserInterface* pUI, bool bAppend);
 	void RemoveSelected();

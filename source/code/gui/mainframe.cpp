@@ -44,6 +44,7 @@
 F_CLASS_REGISTER(AMainFrame);
 
 const FPath A_PLAYLIST_LAST = FPath::ConstructFilename("save:/last.m3u");
+const FPath A_DEMO_SONGS = FPath::ConstructFilename("demosongs.zip");
 
 // ----------------------------------------------------------------
 // Function:	AMainFrame
@@ -684,6 +685,35 @@ void AMainFrame::ShowMessage(const FString& Caption, const FString& Message)
 }
 
 // ----------------------------------------------------------------
+// Function:	ShowWelcomeScreen
+// Description:	N/A
+// ----------------------------------------------------------------
+void AMainFrame::ShowWelcomeScreen()
+{
+	// Load the bundled demo songs on first start
+	FPath DemoSongsPath;
+	const bool bLoadedDemoSongs = FVirtualFileSystem::GetPhysicalPath(A_DEMO_SONGS, DemoSongsPath) && FFileSystem::FileExists(DemoSongsPath) && OpenFiles({ DemoSongsPath }, false);
+
+	// Show welcome message
+	FMessageBoxParams Parameters;
+	Parameters.m_LayerLayout = FindChild("MainFrame.LayerLayout");
+	Parameters.m_Caption = FStringFormat("Welcome to aamp %s", A_VERSION);
+	Parameters.m_Options.PushBack("Continue");
+
+	if (bLoadedDemoSongs)
+	{
+		Parameters.m_Message = "A few demo songs have been added and play automatically.\n\n";
+		InvokeEvent("MainFrame:Play", new FWidgetEvent);
+	}
+
+	Parameters.m_Message +=
+		"Drag files, folders and .zip archives onto the window to add songs or use the Playlist menu.\n"
+		"Double-click a song in the playlist to start playing it. See README.md for more information.";
+
+	FMessageBox::Open(GetUserInterface(), Parameters);
+}
+
+// ----------------------------------------------------------------
 // Function:	SetItemPlaying
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -757,12 +787,12 @@ void AMainFrame::OpenDirectory(const FPath& Path, bool bAppend)
 
 // ----------------------------------------------------------------
 // Function:	OpenFiles
-// Description:	N/A
+// Description:	Returns true if any song was added
 // ----------------------------------------------------------------
-void AMainFrame::OpenFiles(const FArray<FPath>& Paths, bool bAppend)
+bool AMainFrame::OpenFiles(const FArray<FPath>& Paths, bool bAppend)
 {
 	if (Paths.IsEmpty())
-		return;
+		return false;
 
 	F_CRITICAL_SECTION_SCOPE(m_OpenMutex);
 
@@ -775,6 +805,8 @@ void AMainFrame::OpenFiles(const FArray<FPath>& Paths, bool bAppend)
 
 	if (!bAppend)
 		m_Playlist.Clear();
+
+	const int nSongsBefore = m_Playlist.GetNumSongs();
 
 	m_DefaultOpenPath = Paths[0].GetDirectories();
 
@@ -803,6 +835,8 @@ void AMainFrame::OpenFiles(const FArray<FPath>& Paths, bool bAppend)
 
 	RefreshPlaylistWidget();
 	ClosePopup();
+
+	return m_Playlist.GetNumSongs() > nSongsBefore;
 }
 
 // ----------------------------------------------------------------
@@ -1701,8 +1735,9 @@ bool AMainFrame::Event_Star(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 // Function:	Event_OnPreferencesCreated
 // Description:	N/A
 // ----------------------------------------------------------------
-bool AMainFrame::Event_OnPreferencesCreated(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
+bool AMainFrame::Event_OnPreferencesCreated(FUserInterface* /*pUI*/, const FSharedPtr<FWidgetEvent>&)
 {
+	ShowWelcomeScreen();
 	return true;
 }
 
