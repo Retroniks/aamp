@@ -60,3 +60,9 @@ bam -s tests/bam.lua workspace=vs,vscode,zed
 ## License
 
 The framework is released under the Mozilla Public License 2.0. See [LICENSE](LICENSE). Third-party code in `sdk/` is covered by its own licenses. See [THIRD-PARTY-NOTICES.md](sdk/THIRD-PARTY-NOTICES.md).
+
+## Author
+
+Marcus Buretorp
+
+[https://github.com/mburetorp](https://github.com/mburetorp)
