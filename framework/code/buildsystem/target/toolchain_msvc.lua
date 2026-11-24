@@ -233,6 +233,16 @@ function Target:Execute()
 	-- Architecture (SSE4 minumum)
 	self.settings.cc.defines:Add("F_CPU_SIMD_SSE")
 
+	-- AVX2 is default unless a lower arch is picked
+	local has_avx2 = self:HasOption("arch:avx512") or self:HasOption("arch:avx2") or not (self:HasOption("arch:avx") or self:HasOption("arch:sse4"))
+	local has_avx = has_avx2 or self:HasOption("arch:avx")
+	if has_avx then
+		self.settings.cc.defines:Add("F_CPU_SIMD_AVX=1")
+	end
+	if has_avx2 then
+		self.settings.cc.defines:Add("F_CPU_SIMD_AVX2=1")
+	end
+
 	if use_clang then
 		-- Identical to toolchain_nix
 		if self:HasOption("arch:avx512") then

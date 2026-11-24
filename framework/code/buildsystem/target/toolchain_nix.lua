@@ -56,10 +56,22 @@ function Target:Execute()
 		self.settings.cc.defines:Add("F_CPU_FEATURE_64BIT=1")
 		self.settings.cc.defines:Add("_FILE_OFFSET_BITS=64")
 
+		-- AVX2 is default unless a lower arch is picked
+		local has_avx2 = self:HasOption("arch:avx512") or self:HasOption("arch:avx2") or not (self:HasOption("arch:avx") or self:HasOption("arch:sse4"))
+		local has_avx = has_avx2 or self:HasOption("arch:avx")
+		if has_avx then
+			self.settings.cc.defines:Add("F_CPU_SIMD_AVX=1")
+		end
+		if has_avx2 then
+			self.settings.cc.defines:Add("F_CPU_SIMD_AVX2=1")
+		end
+
 		if self:HasOption("arch:avx512") then
 			self.settings.cc.flags:Add("-march=x86-64-v4")
+			self.settings.cc.defines:Add("F_CPU_SIMD_AVX2=1")
 		elseif self:HasOption("arch:avx2") then
 			self.settings.cc.flags:Add("-march=x86-64-v3")
+			self.settings.cc.defines:Add("F_CPU_SIMD_AVX2=1")
 		elseif self:HasOption("arch:avx") then
 			self.settings.cc.flags:Add("-march=x86-64-v2")
 			self.settings.cc.flags:Add("-mavx")
