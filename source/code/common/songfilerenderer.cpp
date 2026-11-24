@@ -265,7 +265,7 @@ bool ASongFileRenderer::RenderPass(const FModuleSong& Song, const FModuleSection
 	Player.SetMono(m_bMono);
 	Player.SetInterpolation(m_bInterpolation);
 
-	const bool bPlaying = iSection == -1 ? Player.Play(&Song) : Player.PlaySection(&Song, Sections, iSection);
+	const bool bPlaying = Player.Load(&Song) && (iSection == -1 ? Player.Play() : Player.PlaySection(Sections, iSection));
 	if (!bPlaying)
 		return false;
 

@@ -598,7 +598,7 @@ bool AMoudlePlayerConsoleApp::PlaySong()
 	if (m_Playlist.GetStatus(iPlayingOrder) == APlaylist::STATUS_LOAD_FAILED)
 		return false;
 
-	m_Player->Stop();
+	m_Player->Unload();
 
 	ASongArchiveLoader SongArchiveLoader;
 	FUniquePtr<FReader> Reader = SongArchiveLoader.Open(m_Playlist.GetSong(iPlayingOrder));
@@ -625,7 +625,8 @@ bool AMoudlePlayerConsoleApp::PlaySong()
 			m_Playlist.SetStatus(iPlayingOrder, APlaylist::STATUS_LOAD_WITH_WARNINGS);
 
 		// And play
-		m_Player->Play(m_Song.GetPtr());
+		m_Player->Load(m_Song.GetPtr());
+		m_Player->Play();
 		m_Player->SetInterpolation(m_CommandLine.HasSwitch(SWITCH_NO_INTERPOLATION) == false);
 		m_AudioDriver->Start();
 

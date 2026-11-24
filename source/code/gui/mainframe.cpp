@@ -1071,13 +1071,16 @@ void AMainFrame::Play(bool bScrollTo)
 	{
 		m_LastSongSize = Reader->GetSize();
 
+		m_pPlayer->Unload();
+
 		m_Song = FModuleSong::Load(*Reader, ModulePreferences, &m_Info);
 		if (m_Song != nullptr)
 		{
 			// The section widget keeps the buttons of the last song until the job is done, which would otherwise hide and show it
 			m_Sections.Clear();
 
-			m_pPlayer->Play(m_Song.GetPtr());
+			m_pPlayer->Load(m_Song.GetPtr());
+			m_pPlayer->Play();
 			m_pApp->ApplyInterpolation();
 
 			m_SectionJob.SetSong(m_Song.GetPtr());

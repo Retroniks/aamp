@@ -66,7 +66,8 @@ int AMoudlePlayerConsoleApp::RunRegressionTests()
 		{
 			Log.Clear();
 			Replayer.SetLoopMode(FModuleLoopMode::NEVER);
-			Replayer.Load(Song.GetPtr());
+			if (Replayer.Load(Song.GetPtr()))
+				Replayer.Restart();
 
 			Channels.Clear();
 			Channels.SetNum(Replayer.GetNumVirtualChannels());
