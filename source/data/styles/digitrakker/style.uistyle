@@ -27,7 +27,12 @@
 	"PatternFill":				vec4 "0, 0, 0, 255",
 
 	"VisualizationLo":			vec4 "247, 203, 0, 64",
-	"VisualizationHi":			vec4 "247, 203, 0, 192"
+	"VisualizationHi":			vec4 "247, 203, 0, 192",
+
+	"About0":					vec4 "24, 48, 81, 255",
+	"About1":					vec4 "200, 140, 40, 255",
+	"About2":					vec4 "247, 203, 0, 255",
+	"About3":					vec4 "255, 240, 160, 255"
 },
 
 "Fonts":
@@ -112,10 +117,6 @@
 	{
 		"Brush": "",
 		"Padding": "4pt, 2pt"
-	},
-	"Menu.About":
-	{
-		join: "FLabel"
 	},
 	"FMessageBox.Caption":
 	{

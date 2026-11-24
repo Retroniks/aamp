@@ -1,0 +1,7 @@
+"Class": "FStackLayout",
+
+{
+	"Class": "FMenuItemButton",
+	"Event": "MainFrame.Help:About",
+	"Text": "About"
+}

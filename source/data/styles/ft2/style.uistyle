@@ -25,7 +25,12 @@
 	"PatternFill":				vec4 "0, 0, 0, 255",
 
 	"VisualizationLo":			vec4 "255, 255, 130, 32",
-	"VisualizationHi":			vec4 "255, 255, 130, 192"
+	"VisualizationHi":			vec4 "255, 255, 130, 192",
+
+	"About0":					vec4 "20, 50, 62, 255",
+	"About1":					vec4 "60, 140, 170, 255",
+	"About2":					vec4 "232, 214, 108, 255",
+	"About3":					vec4 "255, 255, 255, 255"
 },
 
 "Fonts":
@@ -113,10 +118,6 @@
 		join: "FLabel"
 	},
 	"MainFrame.Comment":
-	{
-		join: "FLabel"
-	},
-	"Menu.About":
 	{
 		join: "FLabel"
 	},

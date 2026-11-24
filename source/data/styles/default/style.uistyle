@@ -27,6 +27,12 @@
 	"VisualizationLo":			vec4 "220, 128, 96, 32",
 	"VisualizationHi":			vec4 "220, 128, 96, 192",
 
+	"About0":					vec4 "40, 70, 160, 255",
+	"About1":					vec4 "220, 128, 96, 255",
+	"About2":					vec4 "220, 155, 64, 255",
+	"About3":					vec4 "255, 245, 220, 255",
+	"AboutText":				vec4 "255, 255, 255, 255",
+
 	"ClipWarning":				vec4 "255, 64, 8, 255"
 },
 
@@ -47,6 +53,10 @@
 	{
 		"Filename": "font/fixedsys.ttf",
 		"Size": int "16"
+	},
+	"About":
+	{
+		join: "Caption"
 	}
 },
 
@@ -235,10 +245,17 @@
 	//
 	// About
 	//
-	"Menu.About":
+	"About":
 	{
-		join: "FLabel",
-		"Margin": int "8"
+		"Brush": "Window",
+		"ShadowBrush": "Shadow",
+		"VerticalAlignment": "center",
+		"HorizontalAlignment": "center",
+		"Margin": "25%, 25%",
+		"Padding": "8",
+		"Font": "About",
+		"TextColor": "AboutText",
+		"TextStyle": "+outline"
 	},
 
 	//

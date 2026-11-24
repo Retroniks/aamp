@@ -26,13 +26,11 @@
 				"Text": "Preferences",
 				"Menu": "menu_preferences"
 			},
-			/*
 			{
 				"Class": "FMenuBarItem",
-				"Text": "About",
-				"Menu": "menu_about"
+				"Text": "Help",
+				"Menu": "menu_help"
 			},
-			*/
 			{
 				"Class": "FTextBox",
 				"Style": "MainFrame.DeviceInfo",
