@@ -706,7 +706,7 @@ void AMainFrame::ShowWelcomeScreen()
 
 	Parameters.m_Message +=
 		"Drag files, folders and .zip archives onto the window to add songs or use the Playlist menu.\n"
-		"Double-click a song in the playlist to start playing it. See README.md for more information.";
+		"Double-click a song in the playlist to start playing it.";
 
 	FMessageBox::Open(GetUserInterface(), Parameters);
 }
