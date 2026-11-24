@@ -164,7 +164,7 @@ static int FUnitTest_ModSectionsSeekEnd()
 	{
 		FModuleAudioPlayer Player(Mixer.GetMasterSubmixVoice());
 		Player.SetLoopMode(FModuleLoopMode::NEVER);
-		if (!Player.Play(Song.GetPtr()))
+		if (!Player.Load(Song.GetPtr()) || !Player.Play())
 			return __LINE__;
 
 		FDuration Time;
@@ -181,7 +181,7 @@ static int FUnitTest_ModSectionsSeekEnd()
 	{
 		FModuleAudioPlayer Player(Mixer.GetMasterSubmixVoice());
 		Player.SetLoopMode(FModuleLoopMode::ALWAYS);
-		if (!Player.Play(Song.GetPtr()))
+		if (!Player.Load(Song.GetPtr()) || !Player.Play())
 			return __LINE__;
 
 		FDuration Time;

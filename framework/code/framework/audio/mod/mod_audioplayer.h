@@ -66,10 +66,14 @@ public:
 	FModuleAudioPlayer(FSubmixVoice& rSubmix);
 	~FModuleAudioPlayer();
 
-	// Play entire module
-	bool Play(const FModuleSong*);
-	// Play only one section of a module
-	bool PlaySection(const FModuleSong*, const FModuleSections& Sections, int iSection);
+	// Load a song to play. Returns false if it is not loaded
+	bool Load(const FModuleSong*);
+	// Release the song, which its owner does before freeing it
+	void Unload();
+	// Play entire loaded module
+	bool Play();
+	// Play only one section of the loaded module
+	bool PlaySection(const FModuleSections& Sections, int iSection);
 	// Stop module
 	void Stop();
 	// Seek to a specified time in a section of the song, at most its end
@@ -129,12 +133,12 @@ private:
 	FModuleFrame m_Frame;
 	FSubmixVoice* m_pSubmix;
 	FUniquePtr<FVoiceGroup<FModuleVoice>> m_VoiceGroup;
-	FUniquePtr<FVoiceGroup<FModuleAdlibVoice>> m_AdlibVoiceGroup;	// One voice for the AdLib channels of an S3M song
+	FUniquePtr<FVoiceGroup<FModuleAdlibVoice>> m_AdlibVoiceGroup;
 	FMutex m_Mutex;
 	FMutex m_MutexVisFrames;
 	float m_VolumeDB = 0.0f;
-	float m_SongVolumeDB = 0.0f;			// Output gain of the mix volume of the song
-	float m_AdlibVolumeDB = 0.0f;			// Output gain of the AdLib channels of an S3M song
+	float m_SongVolumeDB = 0.0f;
+	float m_AdlibVolumeDB = 0.0f;
 	bool m_bVisualize = false;
 	bool m_bMono = false;
 	bool m_bInterpolation = true;

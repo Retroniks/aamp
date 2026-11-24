@@ -32,6 +32,7 @@ bool FModuleSections::Build(const FModuleSong* pSong)
 
 	if (Replayer.Load(pSong) && m_RowTimes.Create(pSong, F_MOD_DEFAULT_ROW_LIMIT))
 	{
+		Replayer.Restart();
 		Record(Replayer);
 		return true;
 	}

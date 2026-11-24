@@ -194,20 +194,22 @@ public:
 	FModuleReplayer();
 	~FModuleReplayer();
 
-	// Load
+	// Load a song
 	bool Load(const FModuleSong*);
-	// Release the song
+	// Release loaded song
 	void Unload();
+
+	// Start the loaded song from the start
+	void Restart();
+	// Start at a section. A single section ends the song at its end
+	bool StartSection(const FModuleSections& Sections, int iSection, bool bSingleSection);
 	// Render module frame. Returns false if song has ended
 	bool RenderFrame(FModuleFrame&);
 
-	// Start at a section. A single section ends the song at its end
-	bool StartSection(const FModuleSections& Sections, int iSection, bool bSingleSection);
-	// Ends a section after it has played for this time when looping is disabled. Zero is no limit
-	void SetSectionTimeLimit(FDuration TimeLimit) { m_SectionTimeLimit = TimeLimit; }
-
 	// Set loop mode
 	void SetLoopMode(FModuleLoopMode LoopMode);
+	// Ends a section after it has played for this time when looping is disabled. Zero is no limit
+	void SetSectionTimeLimit(FDuration TimeLimit) { m_SectionTimeLimit = TimeLimit; }
 
 	// Returns the tempo (BPM)
 	int GetTempo() const { return m_State.GetTempo(); }

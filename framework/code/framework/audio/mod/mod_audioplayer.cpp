@@ -27,22 +27,46 @@ FModuleAudioPlayer::FModuleAudioPlayer(FSubmixVoice& rSubmix) : m_pSubmix(&rSubm
 // ----------------------------------------------------------------
 FModuleAudioPlayer::~FModuleAudioPlayer()
 {
+	Unload();
+}
+
+// ----------------------------------------------------------------
+// Function:	Load
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FModuleAudioPlayer::Load(const FModuleSong* pModule)
+{
 	Stop();
+
+	return m_Replayer.Load(pModule);
+}
+
+// ----------------------------------------------------------------
+// Function:	Unload
+// Description:	N/A
+// ----------------------------------------------------------------
+void FModuleAudioPlayer::Unload()
+{
+	Stop();
+
+	m_Replayer.Unload();
 }
 
 // ----------------------------------------------------------------
 // Function:	Play
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FModuleAudioPlayer::Play(const FModuleSong* pModule)
+bool FModuleAudioPlayer::Play()
 {
 	Stop();
 	ClearVisualizationData();
 
-	if (!m_Replayer.Load(pModule))
+	const FModuleSong* pSong = m_Replayer.GetSong();
+	if (pSong == nullptr)
 		return false;
 
-	Start(pModule);
+	m_Replayer.Restart();
+	Start(pSong);
 
 	return true;
 }
@@ -51,15 +75,16 @@ bool FModuleAudioPlayer::Play(const FModuleSong* pModule)
 // Function:	PlaySection
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FModuleAudioPlayer::PlaySection(const FModuleSong* pModule, const FModuleSections& Sections, int iSection)
+bool FModuleAudioPlayer::PlaySection(const FModuleSections& Sections, int iSection)
 {
 	Stop();
 	ClearVisualizationData();
 
-	if (!m_Replayer.Load(pModule) || !m_Replayer.StartSection(Sections, iSection, true))
+	const FModuleSong* pSong = m_Replayer.GetSong();
+	if (pSong == nullptr || !m_Replayer.StartSection(Sections, iSection, true))
 		return false;
 
-	Start(pModule);
+	Start(pSong);
 
 	return true;
 }
@@ -72,7 +97,6 @@ void FModuleAudioPlayer::Stop()
 {
 	m_pSubmix->SetMusicCallback(nullptr);
 
-	m_Replayer.Unload();
 	m_bPlaying = false;
 	m_ChannelInfos.Clear();
 	m_VirtualChannelInfos.Clear();

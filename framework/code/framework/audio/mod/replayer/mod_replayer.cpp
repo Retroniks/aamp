@@ -279,12 +279,7 @@ bool FModuleReplayer::Load(const FModuleSong* pSong)
 	Unload();
 
 	if (pSong->IsLoaded())
-	{
 		m_pSong = pSong;
-		m_State.ResetSections();
-		ResetLoopDetector();
-		Start(0);
-	}
 
 	return m_pSong != nullptr;
 }
@@ -302,6 +297,43 @@ void FModuleReplayer::Unload()
 	m_State.m_bSingleSection = false;
 	m_bEndOfSong = true;
 	m_LoopDetector.Reset();
+}
+
+// ----------------------------------------------------------------
+// Function:	Restart
+// Description:	N/A
+// ----------------------------------------------------------------
+void FModuleReplayer::Restart()
+{
+	F_ASSERT(m_pSong != nullptr);
+
+	m_State.m_bSingleSection = false;
+	m_State.ResetSections();
+
+	ResetLoopDetector();
+	Start(0);
+}
+
+// ----------------------------------------------------------------
+// Function:	StartSection
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FModuleReplayer::StartSection(const FModuleSections& Sections, int iSection, bool bSingleSection)
+{
+	if (m_pSong == nullptr || !F_VERIFY(Sections.IsValidIndex(iSection)))
+		return false;
+
+	m_State.m_iSection = iSection;
+	m_State.m_bSingleSection = bSingleSection;
+
+	ResetLoopDetector();
+
+	if (m_LoopDetector != nullptr && iSection > 0)
+		Sections.AddRowsPlayedBefore(iSection, *m_LoopDetector);
+
+	Start(Sections.GetStartOrder(iSection));
+
+	return !m_bEndOfSong;
 }
 
 // ----------------------------------------------------------------
@@ -353,33 +385,15 @@ bool FModuleReplayer::RenderFrame(FModuleFrame& rFrame)
 
 		// Step next tick
 		m_State.StepTick();
+
 		const FDuration TickLength = m_State.GetTickLength();
+
 		m_State.m_SectionLength += TickLength;
 		m_State.m_OrderLength += TickLength;
 
 		// Copy state
 		rFrame.m_State = m_State;
 	}
-
-	return !m_bEndOfSong;
-}
-
-// ----------------------------------------------------------------
-// Function:	StartSection
-// Description:	N/A
-// ----------------------------------------------------------------
-bool FModuleReplayer::StartSection(const FModuleSections& Sections, int iSection, bool bSingleSection)
-{
-	if (m_pSong == nullptr || !F_VERIFY(Sections.IsValidIndex(iSection)))
-		return false;
-
-	m_State.m_iSection = iSection;
-	m_State.m_bSingleSection = bSingleSection;
-	ResetLoopDetector();
-	if (m_LoopDetector != nullptr && iSection > 0)
-		Sections.AddRowsPlayedBefore(iSection, *m_LoopDetector);
-
-	Start(Sections.GetStartOrder(iSection));
 
 	return !m_bEndOfSong;
 }
@@ -404,6 +418,7 @@ void FModuleReplayer::SetLoopMode(FModuleLoopMode LoopMode)
 void FModuleReplayer::ResetLoopDetector()
 {
 	m_LoopDetector.Reset();
+
 	if (m_State.IsLoopingDisabled())
 		m_LoopDetector.Reset(new FModuleLoopDetector(m_pSong, F_MOD_DEFAULT_ROW_LIMIT));
 }
