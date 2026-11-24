@@ -1063,6 +1063,8 @@ void AMainFrame::Play(bool bScrollTo)
 	const auto ModulePreferences = m_pApp->GetModulePreferences();
 	const int iPlaying = m_Playlist.GetPlaying();
 
+	m_bPlaying = true;
+	m_bPaused = false;
 	m_LastSongPath = m_Playlist.GetSong(iPlaying);
 	m_LastSongSize = 0;
 
@@ -1072,15 +1074,12 @@ void AMainFrame::Play(bool bScrollTo)
 	if (Reader)
 	{
 		m_LastSongSize = Reader->GetSize();
-
 		m_pPlayer->Unload();
-
 		m_Song = FModuleSong::Load(*Reader, ModulePreferences, &m_Info);
+
 		if (m_Song != nullptr)
 		{
-			// The section widget keeps the buttons of the last song until the job is done, which would otherwise hide and show it
 			m_Sections.Clear();
-
 			m_pPlayer->Load(m_Song.GetPtr());
 			m_pPlayer->Play();
 			m_pApp->ApplyInterpolation();
@@ -1098,8 +1097,6 @@ void AMainFrame::Play(bool bScrollTo)
 		RefreshSongWidgets();
 
 		m_pAudioDriver->Start();
-		m_bPlaying = true;
-		m_bPaused = false;
 		m_bStarred = m_Starred.IsStarred(m_LastSongPath);
 
 		const auto Item = GetPlayingListItem();
