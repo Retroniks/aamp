@@ -133,6 +133,7 @@ struct FStyle
 		TEXTSTYLE_ALIGN_RIGHT	= F_BIT(1),
 		TEXTSTYLE_WORDWRAP		= F_BIT(2),
 		TEXTSTYLE_DROPSHADOW	= F_BIT(3),
+		TEXTSTYLE_OUTLINE		= F_BIT(4),
 	};
 
 	FStyle();
@@ -140,8 +141,8 @@ struct FStyle
 
 	// Load from property tree
 	void Load(const FPropertyMapHashKey&, float32 DisplayScale);
-	// Returns the FTextStyle flags the style adds to the layout flags of the widget, such as the drop shadow
-	int GetTextStyle() const { return m_TextStyle.IsSet(TEXTSTYLE_DROPSHADOW) ? F_TEXTSTYLE_DROPSHADOW : 0; }
+	// Returns the FTextStyle flags the style adds to the layout flags of the widget
+	int GetTextStyle() const { return (m_TextStyle.IsSet(TEXTSTYLE_DROPSHADOW) ? F_TEXTSTYLE_DROPSHADOW : 0) | (m_TextStyle.IsSet(TEXTSTYLE_OUTLINE) ? F_TEXTSTYLE_OUTLINE : 0); }
 
 	// Font to use
 	FHashKey m_FontName;

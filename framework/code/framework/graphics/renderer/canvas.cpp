@@ -124,7 +124,7 @@ ivec2 FCanvas::PaintText(const FCanvasRect& LayoutRect, const FStringView& Text,
 	{
 		if (TextStyle & F_TEXTSTYLE_DROPSHADOW)
 		{
-			// The shadow keeps the alpha of the text so faded text fades its shadow too
+			// Shadow keeps the alpha of the text so faded text fades its shadow too
 			LBatch* pShadowBatch = AllocBatch(BATCHTYPE_GLYPH, nullptr, FColor32(F_COLOR_BLACK, Color.GetAlphaI8()), BlendMode);
 			if (pShadowBatch)
 			{
@@ -134,6 +134,32 @@ ivec2 FCanvas::PaintText(const FCanvasRect& LayoutRect, const FStringView& Text,
 					const FTextProcessor::LTextGeometry& TextGeometry = m_TextGeometry[i];
 					if (TextGeometry.m_Type == FTextProcessor::GEOMETRY_GLYPH)
 						AddQuad(pShadowBatch, ivec2(TextGeometry.m_Min) + ShadowOffset, ivec2(TextGeometry.m_Max) + ShadowOffset, ivec2(TextGeometry.m_MinUV), ivec2(TextGeometry.m_MaxUV));
+				}
+			}
+		}
+
+		if (TextStyle & F_TEXTSTYLE_OUTLINE)
+		{
+			// Outline keeps the alpha of the text so faded text fades its outline too
+			LBatch* pOutlineBatch = AllocBatch(BATCHTYPE_GLYPH, nullptr, FColor32(F_COLOR_BLACK, Color.GetAlphaI8()), BlendMode);
+			if (pOutlineBatch)
+			{
+				for (int i = 0; i < nTextGeometry; i++)
+				{
+					const FTextProcessor::LTextGeometry& TextGeometry = m_TextGeometry[i];
+					if (TextGeometry.m_Type != FTextProcessor::GEOMETRY_GLYPH)
+						continue;
+
+					// Copies on the 8 surrounding pixels
+					for (int OffsetY = -1; OffsetY <= 1; OffsetY++)
+					{
+						for (int OffsetX = -1; OffsetX <= 1; OffsetX++)
+						{
+							const ivec2 Offset(OffsetX, OffsetY);
+							if (Offset != ivec2(0, 0))
+								AddQuad(pOutlineBatch, ivec2(TextGeometry.m_Min) + Offset, ivec2(TextGeometry.m_Max) + Offset, ivec2(TextGeometry.m_MinUV), ivec2(TextGeometry.m_MaxUV));
+						}
+					}
 				}
 			}
 		}

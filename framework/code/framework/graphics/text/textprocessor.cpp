@@ -10,7 +10,7 @@
 #include "textprocessor.h"
 
 // Styles that BuildGeometry can draw from a cached string image
-static constexpr int CACHED_STYLES = F_TEXTSTYLE_CACHE | F_TEXTSTYLE_DROPSHADOW |F_TEXTSTYLE_ALIGN_H_RIGHT | F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_BOTTOM | F_TEXTSTYLE_ALIGN_V_CENTER;
+static constexpr int CACHED_STYLES = F_TEXTSTYLE_CACHE | F_TEXTSTYLE_DROPSHADOW | F_TEXTSTYLE_OUTLINE | F_TEXTSTYLE_ALIGN_H_RIGHT | F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_BOTTOM | F_TEXTSTYLE_ALIGN_V_CENTER;
 
 // ----------------------------------------------------------------
 // Function:	Measure
