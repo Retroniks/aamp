@@ -60,7 +60,7 @@ public:
 	uint8 m_FilterResonance = 0;							// 0 - 127 with bit 7 set when the instrument sets it
 	uint8 m_MIDIChannel = 0;								// 0 for none, 1 - 16, 17 for the host channel and above 128 for no MIDI
 	uint8 m_MIDIProgram = 0;								// MIDI program
-	bool m_bPanning = false;								// The instrument sets the channel panning
+	bool m_bPanning = false;								// Instrument sets the channel panning
 };
 
 // ----------------------------------------------------------------
@@ -75,17 +75,17 @@ public:
 	FModuleSong_IT() : FModuleSong(FModuleTracker::IMPULSE_TRACKER) { FMemory::Fill(m_aInitialChannelVolume, sizeof(m_aInitialChannelVolume), 64); }
 	~FModuleSong_IT() = default;
 
-	// Returns true if the song has a FModuleChannel_IT::SONG_FLAG_* flag
+	// Returns true if a FModuleChannel_IT::SONG_FLAG_* flag is set
 	bool HasFlag(int Flag) const { return (m_Flags & Flag) != 0; }
 	// Returns the initial volume of a channel (0 - 64)
 	int GetInitialChannelVolume(int i) const { return m_aInitialChannelVolume[i]; }
-	// Returns the 9 MIDI commands, 16 SFx macros and 128 Zxx macros of 32 characters, empty if the song has none
+	// Returns the 9 MIDI commands, 16 SFx macros and 128 Zxx macros of 32 characters, empty if there are none
 	const FArray<char>& GetMIDIConfiguration() const { return m_MIDIConfiguration; }
 	// Returns an instrument by index
 	const FModuleInstrument_IT& GetInstrument(int i) const { return static_cast<const FModuleInstrument_IT&>(FModuleSong::GetInstrument(i)); }
 
 private:
-	FArray<char> m_MIDIConfiguration;						// The 9 MIDI commands, 16 SFx macros and 128 Zxx macros of 32 characters, empty if the song has none
+	FArray<char> m_MIDIConfiguration;						// 9 MIDI commands, 16 SFx macros and 128 Zxx macros of 32 characters, empty if there are none
 	uint8 m_aInitialChannelVolume[F_MOD_MAX_CHANNELS];		// Volume for all channels, 0 - 64
 	uint16 m_Flags = 0;										// FModuleChannel_IT::SONG_FLAG_*
 };

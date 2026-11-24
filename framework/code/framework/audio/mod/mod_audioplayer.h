@@ -68,7 +68,7 @@ public:
 
 	// Load a song to play. Returns false if it is not loaded
 	bool Load(const FModuleSong*);
-	// Release the song, which its owner does before freeing it
+	// Release the song, which the owner does before freeing it
 	void Unload();
 	// Play entire loaded module
 	bool Play();
@@ -76,7 +76,7 @@ public:
 	bool PlaySection(const FModuleSections& Sections, int iSection);
 	// Stop module
 	void Stop();
-	// Seek to a specified time in a section of the song, at most its end
+	// Seek to a specified time in a section, at most the section end
 	void Seek(const FModuleSections& Sections, int iSection, FDuration Time);
 	// Seek to a row relative to the row at the specified time
 	void SeekRow(const FModuleSections& Sections, int iSection, FDuration Time, int RowOffset);

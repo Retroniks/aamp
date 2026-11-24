@@ -68,7 +68,7 @@ void FModuleChannel_ST2::ProcessEffects(FModuleState*)
 
 // ----------------------------------------------------------------
 // Function:	ComputeFinalVolume
-// Description:	A volume above 64 or a rate of 0 plays nothing
+// Description:	Volume above 64 or a rate of 0 plays nothing
 // ----------------------------------------------------------------
 void FModuleChannel_ST2::ComputeFinalVolume(int& rVolumeL, int& rVolumeR) const
 {
@@ -122,7 +122,7 @@ void FModuleChannel_ST2::StepPosition()
 
 // ----------------------------------------------------------------
 // Function:	TriggerNote
-// Description:	A tone portamento only sets the target, without the C2 rate
+// Description:	Tone portamento only sets the target, without the C2 rate
 // ----------------------------------------------------------------
 void FModuleChannel_ST2::TriggerNote()
 {
@@ -172,7 +172,7 @@ void FModuleChannel_ST2::TriggerNote()
 
 // ----------------------------------------------------------------
 // Function:	LoadSample
-// Description:	The sample data and loop change without a note too
+// Description:	Sample data and loop change without a note too
 // ----------------------------------------------------------------
 void FModuleChannel_ST2::LoadSample()
 {
@@ -193,7 +193,7 @@ void FModuleChannel_ST2::LoadSample()
 
 // ----------------------------------------------------------------
 // Function:	SwapSample
-// Description:	A position past the end of a loop goes back to the loop start
+// Description:	Position past the end of a loop goes back to the loop start
 // ----------------------------------------------------------------
 void FModuleChannel_ST2::SwapSample()
 {
@@ -206,7 +206,7 @@ void FModuleChannel_ST2::SwapSample()
 
 // ----------------------------------------------------------------
 // Function:	StartVoice
-// Description:	A sample that ST2 doesn't load or a position past the end plays nothing
+// Description:	Sample that ST2 does not load or a position past the end plays nothing
 // ----------------------------------------------------------------
 void FModuleChannel_ST2::StartVoice()
 {
@@ -337,7 +337,7 @@ void FModuleChannel_ST2::DoVolumeSlide()
 
 // ----------------------------------------------------------------
 // Function:	DoTonePorta
-// Description:	The period wraps at 16 bits before it is compared
+// Description:	Period wraps at 16 bits before it is compared
 // ----------------------------------------------------------------
 void FModuleChannel_ST2::DoTonePorta()
 {

@@ -25,7 +25,7 @@ public:
 	// Returns true if the final period is above 0
 	virtual bool HasFinalPeriod() const { return m_Period > 0; }
 
-	// Initialize virtual channel with its index and the pattern channel that owns it
+	// Initialize virtual channel with the index and the pattern channel that owns it
 	void Initialize(const FModuleSong* pModule, int iVirtualChannel, int iChannel);
 	// Set the pattern channel that owns the virtual channel
 	void SetChannel(int iChannel);
@@ -38,7 +38,7 @@ public:
 	void ResumeVoice();
 	// Leave the sustain loop of the voice
 	void ReleaseSustainLoop() { m_MixerChanges |= F_MOD_MIXERCHANGE_RELEASE_SUSTAIN_LOOP; }
-	// Turn the voice around at its position
+	// Turn the voice around at the current position
 	void SetBackwards(bool);
 	// Move a playing voice to a sample position
 	void SetPosition(int Position);
@@ -141,5 +141,5 @@ private:
 	uint8 m_FilterResonance = 0;						// Resonant filter resonance (0 - 127)
 	bool m_bMuted = false;								// Channel is muted
 	bool m_bPlaying = false;							// Channel is playing
-	bool m_bBackwards = false;							// The voice plays backwards
+	bool m_bBackwards = false;							// Voice plays backwards
 };

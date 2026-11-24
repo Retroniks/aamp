@@ -29,7 +29,7 @@ public:
 		uint32 m_Length = 0;
 		uint32 m_LoopStart = 0;
 		uint32 m_LoopEnd = 0;
-		sint8 m_FineTune = 0;			// The byte of the file, which MultiTracker reads as signed
+		sint8 m_FineTune = 0;			// Byte of the file, which MultiTracker reads as signed
 		uint8 m_Volume = 0;				// 0 - 64
 	};
 

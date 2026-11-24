@@ -17,19 +17,19 @@ class FReader;
 // Supported tracker emulations
 enum class FModuleTracker
 {
-	PROTRACKER,				// Protracker / Ultimate Soundtracker plus variants
-	FASTTRACKER_2,			// FastTracker 2
-	SCREAM_TRACKER_2,		// Scream Tracker 2
-	SCREAM_TRACKER_3,		// Scream Tracker 3
-	IMPULSE_TRACKER,		// Impulse Tracker
-	MULTI_TRACKER,			// MultiTracker
-	MASI,					// Epic MegaGames MASI
-	MASI_OLD,				// Epic MegaGames MASI (older format)
-	COMPOSER_669,			// Composer 669
-	POLY_TRACKER,			// Poly Tracker
-	DIGITRAKKER,			// Digitrakker
-	ULTRA_TRACKER,			// Ultra Tracker
-	X_TRACKER				// X-Tracker
+	PROTRACKER,							// Protracker / The Ultimate Soundtracker and variants
+	FASTTRACKER_2,						// Fasttracker II
+	SCREAM_TRACKER_2,					// Scream Tracker 2
+	SCREAM_TRACKER_3,					// Scream Tracker 3
+	IMPULSE_TRACKER,					// Impulse Tracker
+	MULTI_TRACKER,						// MultiTracker
+	MASI,								// Epic MegaGames MASI
+	MASI_OLD,							// Epic MegaGames MASI (older format)
+	COMPOSER_669,						// Composer 669
+	POLY_TRACKER,						// PolyTracker
+	DIGITRAKKER,						// Digitrakker
+	ULTRA_TRACKER,						// Ultra Tracker
+	X_TRACKER							// X-Tracker
 };
 
 // ----------------------------------------------------------------
@@ -59,7 +59,7 @@ struct FModulePreferences
 
 // ----------------------------------------------------------------
 // Class:		FModuleSong
-// Description:	Mod container object, the base of the song of each tracker that its replayer casts to
+// Description:	Mod container object and base class of the tracker songs, which the replayers cast to
 // ----------------------------------------------------------------
 class FModuleSong : public FClass
 {
@@ -70,8 +70,6 @@ class FModuleSong : public FClass
 public:
 	virtual ~FModuleSong() = default;
 
-	// Loads any supported module into the song of the tracker it plays with, nullptr on failure
-	static FUniquePtr<FModuleSong> Load(FReader&, const FModulePreferences&, FModuleInfo * = nullptr);
 	// Returns true if loaded
 	bool IsLoaded() const { return m_bLoaded; }
 	// Returns true if this song is emulating the specified tracker
@@ -92,7 +90,7 @@ public:
 	float32 GetAdlibGain() const { return m_AdlibGain; }
 	// Returns the OPL2 parameters of an instrument or nullptr for a sample instrument
 	const FModuleAdlibInstrument* GetAdlibInstrument(int i) const { return m_Instruments[i]->m_bAdlib ? &m_Instruments[i]->m_Adlib : nullptr; }
-	// Returns the output gain of the song (0 - 128)
+	// Returns the output gain (0 - 128)
 	int GetMixVolume() const { return m_MixVolume; }
 	// Returns the panning separation
 	int GetPanningSeparation() const { return m_PanningSeparation; }
@@ -128,6 +126,9 @@ public:
 	// Returns true if the specified instrument and sample index is valid
 	bool IsValidInstrumentSample(int iInstrument, int iSample) const;
 
+	// Loads any supported module or returns nullptr
+	static FUniquePtr<FModuleSong> Load(FReader&, const FModulePreferences&, FModuleInfo * = nullptr);
+
 protected:
 	explicit FModuleSong(FModuleTracker Tracker);
 
@@ -156,7 +157,7 @@ private:
 	uint8 m_InitialSpeed = 0;								// Initial speed
 	uint8 m_InitialGlobalVolume = 0;						// 0 - 64 (0 - 128 in IT)
 	uint8 m_PanningSeparation = 128;						// 0 - 128
-	uint8 m_MixVolume = 128;								// Output gain of the song, 0 - 128
+	uint8 m_MixVolume = 128;								// Output gain, 0 - 128
 	uint8 m_aInitialPanning[F_MOD_MAX_CHANNELS] = {};		// Panning for all channels, 0 - 255 (0 - 64, 100 for surround and bit 7 set when muted in IT)
 	sint8 m_aAdlibChannel[F_MOD_MAX_CHANNELS];				// OPL2 channel for all channels, -1 for a sample channel
 	uint16 m_aOrders[F_MOD_MAX_ORDERS] = {};				// Pattern orders

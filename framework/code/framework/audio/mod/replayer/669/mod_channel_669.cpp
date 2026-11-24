@@ -6,7 +6,7 @@
 
 #include "mod_channel_669.h"
 
-constexpr int C669_RATE_DIVISOR			= 46 * 512;		// The mixer steps frequency / 512 bytes per sample at 1000000 / 46 Hz
+constexpr int C669_RATE_DIVISOR			= 46 * 512;		// Mixer steps frequency / 512 bytes per sample at 1000000 / 46 Hz
 constexpr int C669_RATE_SCALE			= 1000000;		// Sound Blaster time constant base
 constexpr uint16 C669_FREQUENCY_BIAS	= 0x200;		// Composer 669 keeps the frequency - 200h
 
@@ -30,7 +30,7 @@ FModuleChannel_669::FModuleChannel_669(FModuleSequencer_669* pSequencer)
 
 // ----------------------------------------------------------------
 // Function:	ProcessRow
-// Description:	A note with C runs only the tone portamento, anything else runs the command
+// Description:	Note with C runs only the tone portamento, anything else runs the command
 // ----------------------------------------------------------------
 void FModuleChannel_669::ProcessRow(FModuleState*, const FModuleNote& Note)
 {
@@ -62,7 +62,7 @@ void FModuleChannel_669::ProcessEffects(FModuleState*)
 
 // ----------------------------------------------------------------
 // Function:	ComputeFinalVolume
-// Description:	The volume table of Composer 669 scales the sample by volume / 15
+// Description:	Volume table of Composer 669 scales the sample by volume / 15
 // ----------------------------------------------------------------
 void FModuleChannel_669::ComputeFinalVolume(int& rVolumeL, int& rVolumeR) const
 {
@@ -75,13 +75,13 @@ void FModuleChannel_669::ComputeFinalVolume(int& rVolumeL, int& rVolumeR) const
 
 // ----------------------------------------------------------------
 // Function:	ProcessNote
-// Description:	The instrument of a note with C doesn't play and its volume does
+// Description:	Instrument of a note with C does not play but the instrument volume does
 // ----------------------------------------------------------------
 void FModuleChannel_669::ProcessNote(const FModuleNote& Note)
 {
 	const int NoteNumber = Note.m_NoteNumber;
 
-	// A note clears the slides and the frequency adjust without taking it off
+	// Note clears the slides and the frequency adjust without taking it off
 	m_Slide = 0;
 	m_PortaTicks = 0;
 	m_bVibrato = false;
@@ -153,7 +153,7 @@ void FModuleChannel_669::ProcessCommand(const FModuleNote& Note)
 
 // ----------------------------------------------------------------
 // Function:	ProcessTick
-// Description:	The vibrato flips the slide direction every tick
+// Description:	Vibrato flips the slide direction every tick
 // ----------------------------------------------------------------
 void FModuleChannel_669::ProcessTick()
 {
@@ -171,7 +171,7 @@ void FModuleChannel_669::ProcessTick()
 
 // ----------------------------------------------------------------
 // Function:	StartSample
-// Description:	A sample number past the saved samples plays nothing
+// Description:	Sample number past the saved samples plays nothing
 // ----------------------------------------------------------------
 void FModuleChannel_669::StartSample(const int iInstrument)
 {
@@ -190,7 +190,7 @@ void FModuleChannel_669::StartSample(const int iInstrument)
 
 // ----------------------------------------------------------------
 // Function:	SendMixer
-// Description:	A frequency of 0 or below plays nothing
+// Description:	Frequency of 0 or below plays nothing
 // ----------------------------------------------------------------
 void FModuleChannel_669::SendMixer()
 {

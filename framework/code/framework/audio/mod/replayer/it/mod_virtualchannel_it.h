@@ -14,7 +14,7 @@ class FModuleSequencer_IT;
 
 // ----------------------------------------------------------------
 // Class:		FModuleVirtualChannel_IT
-// Description:	Impulse Tracker slave channel that plays the notes of a host channel and follows the mix position of IT2's mixer
+// Description:	Impulse Tracker slave channel that plays the notes of a host channel and follows the mix position of the IT2 mixer
 // ----------------------------------------------------------------
 class FModuleVirtualChannel_IT : public FModuleVirtualChannel
 {
@@ -33,7 +33,7 @@ class FModuleVirtualChannel_IT : public FModuleVirtualChannel
 
 public:
 	static constexpr int PAN_SURROUND	= 100;				// Pan of a surround slave or channel
-	static constexpr int HOST_DISOWNED	= 0x80;				// Set in the host channel number of a slave that its host has let go
+	static constexpr int HOST_DISOWNED	= 0x80;				// Set in the host channel number of a slave that the host has let go
 
 	// Slave flags
 	enum
@@ -68,9 +68,9 @@ public:
 	void UpdateSample();
 	// Updates the envelopes and fadeout, computes the final volume and pan and applies the auto vibrato, UpdateInstruments in IT
 	void UpdateInstrument();
-	// Sets the voice state the log reads and steps the mix position over a tick like IT2's mixer
+	// Sets the voice state the log reads and steps the mix position over a tick like the IT2 mixer
 	void UpdateMixer(int nMixSamples);
-	// Restores the volume and frequency that effects changed for one tick, the first step of IT's Update for the next tick
+	// Restores the volume and frequency that effects changed for one tick, the first step of Update in IT for the next tick
 	void RestoreTickValues();
 	// Recalculates the final volume and pan on the next update
 	void RecalculateVolume() { m_Flags |= FLAG_RECALC_PAN | FLAG_RECALC_VOLUME; }
@@ -81,13 +81,13 @@ public:
 	// Returns the value a letter of a MIDI macro sends for the slave or -1 for a letter that sends nothing
 	int GetMacroValue(int Letter, int GlobalVolume) const;
 
-	// Slides the frequency up, or down for a negative value, with the Amiga or linear slides of the song
+	// Slides the frequency up, or down for a negative value, with Amiga or linear slides
 	void PitchSlideUp(int SlideValue);
 	// Slides the frequency down, or up for a negative value
 	void PitchSlideDown(int SlideValue) { PitchSlideUp(-SlideValue); }
-	// Slides the frequency up by 1/768 octave steps, or down for a negative value, with IT2.14's tables
+	// Slides the frequency up by 1/768 octave steps, or down for a negative value, with the tables of IT2.14
 	void PitchSlideUpLinear(int SlideValue);
-	// Slides the frequency up by Amiga periods, or down for a negative value, with IT2.14's integer division
+	// Slides the frequency up by Amiga periods, or down for a negative value, with the integer division of IT2.14
 	void PitchSlideUpAmiga(int SlideValue);
 
 	// Returns the value of the IT2 sine (0), ramp down (1) or square (2) waveform at a position
@@ -113,7 +113,7 @@ private:
 
 	// Ramps a mixer volume towards a destination over a number of samples like the mix functions
 	static void RampVolume(int32& rVolume, int32 Destination, uint32 nSamples);
-	// Steps an envelope a tick. Returns true when the envelope has passed its last point
+	// Steps an envelope a tick. Returns true when the envelope has passed the last point
 	static bool UpdateEnvelope(const FModuleInstrument::LEnvelope& Envelope, LEnvelopeState& rState, bool bSustainReleased);
 
 private:
@@ -159,7 +159,7 @@ private:
 	uint8 m_SampleVolume = 0;								// Sample global volume (0 - 128)
 	uint8 m_Pan = 0;										// Pan of the tick (0 - 64 or PAN_SURROUND)
 	uint8 m_PanSet = 0;										// Pan without the effects of the tick
-	uint8 m_FinalPan = 0;									// Pan with the separation of the song (0 - 64 or PAN_SURROUND)
+	uint8 m_FinalPan = 0;									// Pan with the separation (0 - 64 or PAN_SURROUND)
 	uint8 m_ShowPan = 0;									// Pan with the envelope and without the separation, which the y letter of a macro sends
 	uint8 m_FilterQ = 0;									// Resonance (0 - 127)
 	uint8 m_FinalVolume128 = 0;								// Final volume (0 - 128) that voice stealing compares
@@ -171,5 +171,5 @@ private:
 	uint8 m_DCA = 0;										// Duplicate check action of the instrument
 
 	bool m_bLoopBackwards = false;							// Ping-pong loop direction
-	bool m_bZeroVolumeMix = false;							// The mix routine steps the position without mixing
+	bool m_bZeroVolumeMix = false;							// Mix routine steps the position without mixing
 };

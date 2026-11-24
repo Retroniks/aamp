@@ -9,8 +9,8 @@
 #include "mod_channel_mt.h"
 
 constexpr int MT_TICK_UNITS			= 251;			// GUS timer 1 tick in 80 us units
-constexpr int MT_ROW_UNITS_PER_STEP	= 64;			// A row is 16 timer 2 calls of 4 units per step
-constexpr int MT_TIMER2_SCALE		= 2929;			// A row has 1 + 2929 / BPM timer 2 steps
+constexpr int MT_ROW_UNITS_PER_STEP	= 64;			// Row is 16 timer 2 calls of 4 units per step
+constexpr int MT_TIMER2_SCALE		= 2929;			// Row has 1 + 2929 / BPM timer 2 steps
 constexpr int MT_TEMPO_SCALE		= 31250 * 256;	// BPM with 8 fraction bits of a tick of 1 unit
 
 // ----------------------------------------------------------------
@@ -100,7 +100,7 @@ void FModuleSequencer_MT::DoSetTempo(const uint8 Param)
 
 // ----------------------------------------------------------------
 // Function:	DoPatternJump
-// Description:	An order past the order list jumps to order 0
+// Description:	Order past the order list jumps to order 0
 // ----------------------------------------------------------------
 void FModuleSequencer_MT::DoPatternJump(const int iOrder)
 {

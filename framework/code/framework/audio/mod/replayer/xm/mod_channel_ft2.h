@@ -133,7 +133,7 @@ public:
 	void LatchMixerGlobalVolume(bool bGlobalVolumeChanged);
 
 private:
-	// Triggers a note and returns its period
+	// Triggers a note and returns the note period
 	int HandleNewNote(int NoteNumber, bool bTonePorta);
 	// Start the last note again for E90, E9x and Rxy
 	void RetrigNote();
@@ -207,7 +207,7 @@ private:
 	void DoNoteCut(int Delay, int CurrentTick);
 	// Release the sustain and cut the volume when there is no volume envelope
 	void KeyOff();
-	// Trigger the delayed note on its tick
+	// Trigger the delayed note on the delay tick
 	void DoNoteDelay(FModuleState* pState, int Delay);
 	// Slides the volume once
 	void DoFineVolumeSlide(int8 Speed);
@@ -242,7 +242,7 @@ private:
 	bool IsKeyOffNote() const { return m_Note.m_NoteNumber == F_MOD_NOTE_KEY_OFF; }
 	// Returns true if the row has a K00 without a tone portamento
 	bool IsKeyOffEffect() const { return m_Note.m_Effect == EFFECT_KEY_OFF && m_Note.m_EffectParam == 0 && !IsTonePortamento(); }
-	// Returns true if the song has a FLAG_* flag
+	// Returns true if a FLAG_* flag is set
 	bool HasSongFlag(int Flag) const { return GetSong()->HasFlag(Flag); }
 
 	// Returns the active instrument as an FT2 instrument
@@ -293,7 +293,7 @@ private:
 	uint8 m_PrevEffectParam = 0;						// Effect parameter of the previous row
 
 	// Instrument Envelope & Vibrato
-	bool m_bKeyOff = true;								// FT2 zeroes its channels once when it starts, so a channel is keyed off and faded out until an instrument triggers
+	bool m_bKeyOff = true;								// FT2 zeroes the channels once when it starts, so a channel is keyed off and faded out until an instrument triggers
 	LEnvelopeState m_VolumeEnvelope;
 	LEnvelopeState m_PanningEnvelope;
 	uint8 m_EnvelopeVolume = 64;						// 0 - 64, FT2 keeps up to 255 from a point above 64

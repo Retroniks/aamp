@@ -36,7 +36,7 @@ public:
 	// Channel flags set by the script
 	enum
 	{
-		CHANNEL_FLAG_NO_VOLUME				= F_BIT(0),		// The volume is never sent
+		CHANNEL_FLAG_NO_VOLUME				= F_BIT(0),		// Volume is never sent
 		CHANNEL_FLAG_SURROUND				= F_BIT(1),
 		CHANNEL_FLAG_CENTRE					= F_BIT(2),
 	};
@@ -63,7 +63,7 @@ public:
 		bool m_bInUse = false;
 	};
 
-	// The channel fields that the script sets
+	// Channel fields that the script sets
 	struct LChannelSetup
 	{
 		uint8 m_Flags = 0;
@@ -80,9 +80,9 @@ public:
 	// Keeps the channels to update from their voices
 	virtual void CollectVirtualChannels(const FArray<FModuleChannel*>& Channels, FArray<FModuleVirtualChannel*>& rVirtualChannels) override;
 
-	// Runs the script of the sub song of the order up to its first play op and goes on at the order from there
+	// Runs the script of the sub song of the order up to the first play op and goes on at the order from there
 	virtual bool SetStartOrder(int iOrder) override;
-	// The first row of a section is read without a step
+	// First row of a section is read without a step
 	virtual bool ResetRow() override;
 	// Steps the row on tick 0 the way MLPR does. Returns true if the row is not read, which is a repeated row or the end of the section
 	virtual bool StepPatternDelay() override;
@@ -136,7 +136,7 @@ private:
 	void SetLine(int Line);
 	// Runs script lines up to the next play op. Returns false if the script ended
 	bool RunScript();
-	// Runs a play op. Returns false if it could not enter its order
+	// Runs a play op. Returns false if it could not enter the order
 	bool RunPlayOp(const FModuleSong_PSM::LLine& Line);
 
 private:
@@ -159,6 +159,6 @@ private:
 	uint8 m_PatternDelay = 0;								// Rows the pattern delay repeats
 	uint8 m_PatternDelaySet = 0;							// Pattern delay set on the row
 	uint8 m_BreakFlag = BREAK_NONE;							// 1 for a pattern loop jump and 2 for a break
-	bool m_bFirstRow = false;								// The row of the first play op is read next
-	bool m_bScriptEnded = false;							// The section ends
+	bool m_bFirstRow = false;								// Row of the first play op is read next
+	bool m_bScriptEnded = false;							// Section ends
 };

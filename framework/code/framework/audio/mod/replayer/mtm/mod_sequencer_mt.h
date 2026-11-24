@@ -63,7 +63,7 @@ private:
 	uint8 m_Speed = 6;										// Speed of the last F command below 20h
 	uint8 m_RowTickCounter = 0;								// Tick counter of the tick the row starts with, 0 for none
 	sint8 m_aFineTune[FModuleSong_MT::MAX_SAMPLES + 1];	// Finetune by sample number, which E5x changes
-	bool m_bSpeedTiming = true;								// The last F command set the speed, which times the row in ticks
-	bool m_bTickDue = false;								// The next row starts with a tick
-	bool m_bPatternBreak = false;							// A break or jump on the row moves to another order
+	bool m_bSpeedTiming = true;								// Last F command set the speed, which times the row in ticks
+	bool m_bTickDue = false;								// Next row starts with a tick
+	bool m_bPatternBreak = false;							// Break or jump on the row moves to another order
 };

@@ -91,7 +91,7 @@ public:
 private:
 	// Sets the sample of the instrument
 	void HandleNewInstrument();
-	// Triggers a note and returns its period
+	// Triggers a note and returns the note period
 	int HandleNewNote();
 	// Runs the effects on tick 0
 	void InitEffects(FModuleState* pState, int NotePeriod);
@@ -124,7 +124,7 @@ private:
 	void DoRetrig(int Interval, int Tick);
 	// Sets the volume to 0 on the delay tick
 	void DoNoteCut(int Delay, int CurrentTick);
-	// Triggers the delayed note on its tick
+	// Triggers the delayed note on the delay tick
 	void DoNoteDelay(FModuleState* pState, int Delay);
 	// Plays the note and the two notes of the parameter in turn
 	void DoArpeggio(int Tick);
@@ -151,7 +151,7 @@ private:
 	bool IsNoteDelay() const;
 	// PT only sets the period on tick 0 for a note or an effect other than 9, B, C, D, E and F
 	bool IsPeriodKept() const;
-	// Returns true if the song has a FLAG_* flag
+	// Returns true if a FLAG_* flag is set
 	bool HasSongFlag(int Flag) const { return GetSong()->HasFlag(Flag); }
 	// Returns the finetune of the row or sample
 	int32 GetFineTune() const;

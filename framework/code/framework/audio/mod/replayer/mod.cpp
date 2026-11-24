@@ -11,7 +11,10 @@
 #include "mod.h"
 #include "mod_load.h"
 
-// Loader of each file format
+// ----------------------------------------------------------------
+// Struct:		FModuleFormat
+// Description:	Loader of each file format
+// ----------------------------------------------------------------
 struct FModuleFormat
 {
 	uint32 m_FormatHash;
@@ -126,7 +129,7 @@ FUniquePtr<FModuleSong> FModuleSong::Load(FReader& rStream, const FModulePrefere
 	{
 		if (rStream.GetFormatHash() == Format.m_FormatHash)
 		{
-			// The loader creates the song once it knows the tracker and may fail after that
+			// Loader creates the song once it knows the tracker and may fail after that
 			if (Format.m_pfnLoad(Song, rStream, Preferences, pModuleInfo))
 			{
 				Song->Prepare();

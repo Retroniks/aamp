@@ -33,9 +33,9 @@ enum
 	F_MOD_MIXERCHANGE_STOP						= F_BIT(4),
 	F_MOD_MIXERCHANGE_RESUME					= F_BIT(5),
 	F_MOD_MIXERCHANGE_RELEASE_SUSTAIN_LOOP		= F_BIT(6),
-	F_MOD_MIXERCHANGE_SAMPLE					= F_BIT(7),		// The instrument or sample of a playing voice changed without a restart
-	F_MOD_MIXERCHANGE_DIRECTION					= F_BIT(8),		// A playing voice turned around at its position
-	F_MOD_MIXERCHANGE_POSITION					= F_BIT(9),		// A playing voice moved to another position
+	F_MOD_MIXERCHANGE_SAMPLE					= F_BIT(7),		// Instrument or sample of a playing voice changed without a restart
+	F_MOD_MIXERCHANGE_DIRECTION					= F_BIT(8),		// Playing voice turned around at the current position
+	F_MOD_MIXERCHANGE_POSITION					= F_BIT(9),		// Playing voice moved to another position
 	F_MOD_MIXERCHANGE_PANNING					= F_BIT(10),
 };
 

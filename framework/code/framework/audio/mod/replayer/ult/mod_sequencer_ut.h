@@ -35,7 +35,7 @@ public:
 	virtual bool ResetRow() override;
 	// Moves to the next order at the break row
 	virtual bool SetNextOrder() override;
-	// Sends the frequency, the volume and the pan of every channel to its voice
+	// Sends the frequency, the volume and the pan of every channel to the voice of the channel
 	virtual void ProcessVirtualChannels() override;
 
 	// Effect: Sets the speed below 30h and the BPM from 30h

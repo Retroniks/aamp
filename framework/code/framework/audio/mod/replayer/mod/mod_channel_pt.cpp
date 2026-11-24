@@ -175,7 +175,7 @@ void FModuleChannel_PT::ComputeFinalVolume(int& rVolumeL, int& rVolumeR) const
 {
 	const int FinalVolume = FClamp(GetVolume() + GetVolumeAdd(), 0, 64) << 6;
 	const int FinalPanning = GetPanning();
-	const int FinalPanning64 = FinalPanning * 128 / 255 - 64; // Convert 0 - 255 to -64 - 64;
+	const int FinalPanning64 = FinalPanning * 128 / 255 - 64; // Convert 0 - 255 to -64 - 64
 
 	rVolumeL = FinalVolume * (64 - FinalPanning64) >> 6;
 	rVolumeR = FinalVolume * (64 + FinalPanning64) >> 6;
@@ -778,7 +778,7 @@ void FModuleChannel_PT::DoPatternRepeat(FModuleState* pState, int Count)
 		if (m_PatternRepeatCount > 0)
 			m_pSequencer->SetPatternRepeatPos(m_PatternRepeatStart);
 
-		// The start stays set after the loop ends as in PT
+		// Start stays set after the loop ends as in PT
 		--m_PatternRepeatCount;
 	}
 }

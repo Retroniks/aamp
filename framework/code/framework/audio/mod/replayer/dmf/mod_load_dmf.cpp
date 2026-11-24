@@ -23,10 +23,10 @@ constexpr int DMF_CHUNK_HEADER_SIZE			= 8;
 constexpr int DMF_MESSAGE_LINE_LENGTH		= 40;
 constexpr int DMF_OLD_SAMPLE_NAME_LENGTH	= 30;			// Before version 2 the sample names have no length
 constexpr int DMF_LIBRARY_NAME_LENGTH		= 8;			// Version 8 adds the library name of a sample
-constexpr int DMF_MAX_NODES					= 256;			// The unpacker has room for this many nodes
-constexpr int DMF_C3_PITCH					= 37 << 4;		// The pitch of C-3, where the factor is 1024
+constexpr int DMF_MAX_NODES					= 256;			// Unpacker has room for this many nodes
+constexpr int DMF_C3_PITCH					= 37 << 4;		// Pitch of C-3, where the factor is 1024
 constexpr int DMF_PITCHES_PER_OCTAVE		= 12 << 4;
-constexpr int DMF_LOW_PITCHES				= 16;			// The pitches below C-0 have the factor of 127
+constexpr int DMF_LOW_PITCHES				= 16;			// Pitches below C-0 have the factor of 127
 constexpr uint8 DMF_NOTE_OFF				= 0xFF;
 constexpr uint8 DMF_SAMPLE_LOOP				= F_BIT(0);
 constexpr uint8 DMF_SAMPLE_16BIT			= F_BIT(1);
@@ -85,7 +85,7 @@ struct DMF_Node
 
 // ----------------------------------------------------------------
 // Struct:		DMF_Pattern
-// Description:	A pattern as the file has it
+// Description:	Pattern as the file has it
 // ----------------------------------------------------------------
 struct DMF_Pattern
 {
@@ -98,7 +98,7 @@ struct DMF_Pattern
 
 // ----------------------------------------------------------------
 // Struct:		DMF_Sample
-// Description:	A sample header as the file has it
+// Description:	Sample header as the file has it
 // ----------------------------------------------------------------
 struct DMF_Sample
 {
@@ -165,7 +165,7 @@ static FString DMF_ReadName(const DMF_File& File, const uint32 Pos, const int Ma
 
 // ----------------------------------------------------------------
 // Function:	DMF_ReadNode
-// Description:	Reads a node of the tree and its children, the left one first
+// Description:	Reads a node of the tree and the child nodes, the left one first
 // ----------------------------------------------------------------
 static void DMF_ReadNode(DMF_BitReader& rReader, FArray<DMF_Node>& rNodes)
 {
@@ -221,7 +221,7 @@ static void DMF_Unpack(const DMF_File& File, const uint32 Pos, FArray<uint8>& rB
 
 // ----------------------------------------------------------------
 // Function:	DMF_ReadPattern
-// Description:	Unpacks the rows of a pattern into cells. A counter skips the rows after the cell and a pattern past its data reads zeros
+// Description:	Unpacks the rows of a pattern into cells. A counter skips the rows after the cell and a pattern past the end of the data reads zeros
 // ----------------------------------------------------------------
 static void DMF_ReadPattern(const DMF_File& File, const DMF_Pattern& Pattern, const int nRows, const int nTracks, FArray<uint8>& rCells)
 {
@@ -260,7 +260,7 @@ static void DMF_ReadPattern(const DMF_File& File, const DMF_Pattern& Pattern, co
 			}
 		}
 
-		// The tracks past the tracks of the song are read but not kept
+		// Tracks past the track count are read but not kept
 		for (int iTrack = 0; iTrack < Pattern.m_nTracks; iTrack++)
 		{
 			if (aCounters[iTrack] > 0)
@@ -344,7 +344,7 @@ static FModuleNote DMF_MakeNote(const uint8* pCell, const int Index)
 
 // ----------------------------------------------------------------
 // Function:	DMF_SmoothLoop
-// Description:	X-Tracker sends a looped 8-bit sample to the GUS with its loop ends blended a third into each other
+// Description:	X-Tracker sends a looped 8-bit sample to the GUS with the loop ends blended a third into each other
 // ----------------------------------------------------------------
 static void DMF_SmoothLoop(FArray<uint8>& rBytes, const uint32 LoopStart, const uint32 LoopEnd)
 {
@@ -359,7 +359,7 @@ static void DMF_SmoothLoop(FArray<uint8>& rBytes, const uint32 LoopStart, const 
 
 // ----------------------------------------------------------------
 // Function:	DMF_SetSample
-// Description:	The loop of the file is the sustain loop, which INSTRUMENT_STOP_LOOP releases
+// Description:	Loop of the file is the sustain loop, which INSTRUMENT_STOP_LOOP releases
 // ----------------------------------------------------------------
 static void DMF_SetSample(FModuleSample& rSample, const FModuleSong_XT::LSampleHeader& Header, const FArray<uint8>& Bytes, const bool b16Bit)
 {
@@ -392,7 +392,7 @@ static void DMF_SetSample(FModuleSample& rSample, const FModuleSong_XT::LSampleH
 
 // ----------------------------------------------------------------
 // Function:	DMF_ComputePitchFactors
-// Description:	The factor doubles every octave from 1024 at C-3, the table of X-Tracker in 16 bits
+// Description:	Factor doubles every octave from 1024 at C-3, the table of X-Tracker in 16 bits
 // ----------------------------------------------------------------
 static void DMF_ComputePitchFactors(uint16 aFactors[FModuleSong_XT::NUM_PITCHES])
 {
@@ -444,7 +444,7 @@ bool FModuleSongLoader::LoadDMF(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 
 		if (File.IsID(Pos, "CMSG"))
 		{
-			// A filler byte comes first
+			// Filler byte comes first
 			MessagePos = Body + 1;
 			MessageSize = Size > 0 ? Size - 1 : 0;
 		}
@@ -513,7 +513,7 @@ bool FModuleSongLoader::LoadDMF(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 				rSample.m_C3Frequency = File.Read16(p + 12);
 				rSample.m_Volume = File.Read8(p + 14);
 				rSample.m_Flags = File.Read8(p + 15);
-				// The library name, the filler and the checksum follow
+				// Library name, the filler and the checksum follow
 				p += 16 + (Version > 7 ? DMF_LIBRARY_NAME_LENGTH : 0) + (Version >= 2 ? 6 : 2);
 			}
 		}
@@ -546,7 +546,7 @@ bool FModuleSongLoader::LoadDMF(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 		nChannels = FModuleSong_XT::MAX_TRACKS;
 	}
 
-	// A pattern of 0 rows plays its first row
+	// Pattern of 0 rows plays the first row
 	const int nPatterns = Patterns.GetNum();
 	rSong.AllocatePatterns(nPatterns);
 	rSong.m_PatternCells.SetNum(nPatterns);
@@ -592,7 +592,7 @@ bool FModuleSongLoader::LoadDMF(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 	if (nBadOrders > 0)
 		FLog::Warning("DMF: %i orders play patterns past the %i patterns", nBadOrders, nPatterns);
 
-	// The samples are in GUS memory after X-Tracker's checks of the loop, in samples for 16-bit samples
+	// Samples are in GUS memory after the loop checks of X-Tracker, in samples for 16-bit samples
 	const int nSamples = FMin(Samples.GetNum(), FModuleSong_XT::MAX_SAMPLES);
 	rSong.AllocateInstruments<FModuleInstrument>(nSamples);
 
@@ -607,7 +607,7 @@ bool FModuleSongLoader::LoadDMF(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 		rInstrument.m_bValid = true;
 		rInstrument.AllocateSamples(rSong.m_Samples, 1);
 
-		// The samples from one past the end of the file have no data
+		// Samples from one past the end of the file have no data
 		const uint32 StoredSize = File.Read32(Pos);
 		const uint32 SamplePos = Pos + 4;
 		if (SamplePos > File.m_Size || StoredSize > File.m_Size - SamplePos)
@@ -671,7 +671,7 @@ bool FModuleSongLoader::LoadDMF(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 	if (nMissingSamples > 0)
 		FLog::Warning("DMF: %i samples are past the end of the file", nMissingSamples);
 
-	// The tracks alternate right and left from track 0
+	// Tracks alternate right and left from track 0
 	for (int i = 0; i < nChannels; i++)
 		rSong.m_aInitialPanning[i] = uint8(i & 1 ? 0 : 255);
 

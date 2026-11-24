@@ -12,8 +12,8 @@ constexpr int XT_DEFAULT_TICK_FRAME_SPEED	= 33;
 constexpr int XT_MIN_TIMER_SPEED			= 4;
 constexpr int XT_MIN_VOICES					= 14;
 constexpr int XT_MAX_SPEED					= 255;
-constexpr uint32 XT_TIMER_DIVIDEND			= 50000;	// The GUS timer counts 50000 / ((speed << shift) + speed) steps of 80 us
-constexpr uint32 XT_TIMER_TEMPO_256			= 8000000;	// The tempo in 1/256 BPM is this / steps
+constexpr uint32 XT_TIMER_DIVIDEND			= 50000;	// GUS timer counts 50000 / ((speed << shift) + speed) steps of 80 us
+constexpr uint32 XT_TIMER_TEMPO_256			= 8000000;	// Tempo in 1/256 BPM is this / steps
 
 // Shifts of the ticks of a row by tick frame speed / 8
 constexpr uint8 XT_SHIFTS[33] = {
@@ -78,7 +78,7 @@ void FModuleSequencer_XT::ResetPattern()
 
 // ----------------------------------------------------------------
 // Function:	ProcessRow
-// Description:	A row delay adds ticks after the row, which run no effects
+// Description:	Row delay adds ticks after the row, which run no effects
 // ----------------------------------------------------------------
 void FModuleSequencer_XT::ProcessRow()
 {
@@ -138,7 +138,7 @@ void FModuleSequencer_XT::ProcessVirtualChannels()
 	for (FModuleChannel_XT* pChannel : m_Channels)
 		pChannel->UpdateVoice();
 
-	// The fades end long before the next tick
+	// Fades end long before the next tick
 	for (int i = 0; i < m_nVoices; i++)
 	{
 		if (m_aVoiceStates[i] == VOICE_FADING)
@@ -172,7 +172,7 @@ int FModuleSequencer_XT::AllocateVoice()
 
 // ----------------------------------------------------------------
 // Function:	SetVoicePan
-// Description:	The driver sets the pan of a track without a voice on voice 31, which changes the pan of the track playing on it
+// Description:	Driver sets the pan of a track without a voice on voice 31, which changes the pan of the track playing on it
 // ----------------------------------------------------------------
 void FModuleSequencer_XT::SetVoicePan(int iVoice, const uint8 Pan)
 {
@@ -211,7 +211,7 @@ void FModuleSequencer_XT::SetTickFrameSpeed(const int Speed)
 
 // ----------------------------------------------------------------
 // Function:	SetBpm
-// Description:	The tick frame speed is BPM * ticks per beat / 15 in 8 bits
+// Description:	Tick frame speed is BPM * ticks per beat / 15 in 8 bits
 // ----------------------------------------------------------------
 void FModuleSequencer_XT::SetBpm(const int Bpm)
 {
@@ -229,7 +229,7 @@ void FModuleSequencer_XT::SetBpm(const int Bpm)
 
 // ----------------------------------------------------------------
 // Function:	SetTimer
-// Description:	The tempo has 8 fraction bits to match the tick length of the timer
+// Description:	Tempo has 8 fraction bits to match the tick length of the timer
 // ----------------------------------------------------------------
 void FModuleSequencer_XT::SetTimer(const int Speed)
 {

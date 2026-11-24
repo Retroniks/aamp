@@ -93,7 +93,7 @@ private:
 	// Returns the period of a note
 	uint16 GetPeriod(uint8 Note) const;
 
-	// Reads the fields of an event and starts its note
+	// Reads the fields of an event and starts the note
 	void ReadEvent(const FModuleNote& Note);
 	// Loads the sample header of the instrument
 	void LoadInstrument(bool bKeepVolume);
@@ -164,5 +164,5 @@ private:
 	uint8 m_Waveforms = 0;									// Vibrato in the low and tremolo in the high nibble
 	uint8 m_iHeaderSample = 0;								// Sample number of the loaded header
 	uint8 m_HeaderType2 = 0;								// Surround and centre bits of the loaded header
-	bool m_bInstrumentLoaded = false;						// The event loaded a header
+	bool m_bInstrumentLoaded = false;						// Event loaded a header
 };

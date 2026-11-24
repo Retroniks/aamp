@@ -8,10 +8,10 @@
 #include "mod_sequencer_dt.h"
 #include "mod_channel_dt.h"
 
-constexpr uint64 DT_PIT_FREQUENCY		= 1193182;	// The timer runs at 1193182 / 2385 Hz
+constexpr uint64 DT_PIT_FREQUENCY		= 1193182;	// Timer runs at 1193182 / 2385 Hz
 constexpr uint64 DT_PIT_DIVISOR			= 2385;
-constexpr uint64 DT_TIMER_STEP_DIVISOR	= 1250;		// The timer adds BPM * 2^32 / 1250 and ticks when it carries
-constexpr uint8 DT_MIN_BPM				= 3;		// A BPM below this stops the song
+constexpr uint64 DT_TIMER_STEP_DIVISOR	= 1250;		// Timer adds BPM * 2^32 / 1250 and ticks when it carries
+constexpr uint8 DT_MIN_BPM				= 3;		// BPM below this stops the song
 
 // ----------------------------------------------------------------
 // Function:	FModuleSequencer_DT
@@ -105,7 +105,7 @@ bool FModuleSequencer_DT::ResetRow()
 	}
 	else
 	{
-		// The end of the pattern makes the replayer call SetNextOrder
+		// End of the pattern makes the replayer call SetNextOrder
 		m_pState->SetRow(GetSong()->GetPattern(m_pState->GetPattern()).GetNumRows());
 	}
 
@@ -125,7 +125,7 @@ bool FModuleSequencer_DT::StepPatternDelay()
 
 // ----------------------------------------------------------------
 // Function:	SetNextOrder
-// Description:	The break row is limited to the last row of the next pattern
+// Description:	Break row is limited to the last row of the next pattern
 // ----------------------------------------------------------------
 bool FModuleSequencer_DT::SetNextOrder()
 {
@@ -138,7 +138,7 @@ bool FModuleSequencer_DT::SetNextOrder()
 	const int Row = FMin(int(m_BreakRow), pSong->GetLastRow(pSong->GetOrder(iOrder)));
 	m_BreakRow = 0;
 
-	// The end of the order list ends the song unless a jump went past it
+	// End of the order list ends the song unless a jump went past it
 	const bool bPlaying = bWrap && !m_bJump ? m_pState->SetNextOrder(Row) : m_pState->SetOrder(iOrder, Row);
 	m_bJump = false;
 	m_iDigitrakkerOrder = m_pState->GetOrder();
@@ -172,7 +172,7 @@ void FModuleSequencer_DT::DoSetSpeed(const uint8 Speed)
 
 // ----------------------------------------------------------------
 // Function:	DoSetTempo
-// Description:	A BPM below 3 stops the timer, which ends the song like speed 0
+// Description:	BPM below 3 stops the timer, which ends the song like speed 0
 // ----------------------------------------------------------------
 void FModuleSequencer_DT::DoSetTempo(const uint8 Tempo)
 {
@@ -213,7 +213,7 @@ void FModuleSequencer_DT::DoPatternBreak(const uint8 Param)
 
 // ----------------------------------------------------------------
 // Function:	DoPatternLoop
-// Description:	A loop row of FFFFh goes to row 0
+// Description:	Loop row of FFFFh goes to row 0
 // ----------------------------------------------------------------
 void FModuleSequencer_DT::DoPatternLoop(const uint16 LoopRow)
 {
@@ -232,7 +232,7 @@ void FModuleSequencer_DT::ApplySpeed()
 
 // ----------------------------------------------------------------
 // Function:	SetTimerTempo
-// Description:	The tempo has 8 fraction bits to match the average tick rate of the timer
+// Description:	Tempo has 8 fraction bits to match the average tick rate of the timer
 // ----------------------------------------------------------------
 void FModuleSequencer_DT::SetTimerTempo(const uint8 Tempo)
 {

@@ -43,7 +43,7 @@ void FModuleSequencer_PSM::CollectVirtualChannels(const FArray<FModuleChannel*>&
 
 // ----------------------------------------------------------------
 // Function:	SetStartOrder
-// Description:	The lines from the first play op of the sub song to the order are skipped
+// Description:	Lines from the first play op of the sub song to the order are skipped
 // ----------------------------------------------------------------
 bool FModuleSequencer_PSM::SetStartOrder(int iOrder)
 {
@@ -92,7 +92,7 @@ bool FModuleSequencer_PSM::StepPatternDelay()
 
 	m_CurLine++;
 
-	// A pattern delay of n plays the row n - 1 more times with only the effects
+	// Pattern delay of n plays the row n - 1 more times with only the effects
 	if (m_PatternDelaySet != 0)
 	{
 		m_PatternDelay = m_PatternDelaySet;
@@ -114,7 +114,7 @@ bool FModuleSequencer_PSM::StepPatternDelay()
 	}
 	else
 	{
-		// The next pattern of the script starts at its first row, MLPR drops the row of a break
+		// Next pattern of the script starts at the first row, MLPR drops the row of a break
 		const bool bPlaying = RunScript();
 		m_PatternDelay = 0;
 
@@ -189,7 +189,7 @@ int FModuleSequencer_PSM::AllocateVoice(int iPreferredVoice)
 
 // ----------------------------------------------------------------
 // Function:	StartVoice
-// Description:	The voice starts silent and keeps its rate until the channel sends them
+// Description:	Voice starts silent and keeps the rate until the channel sends them
 // ----------------------------------------------------------------
 int FModuleSequencer_PSM::StartVoice(int iSample, uint32 Position, int iPreferredVoice, uint8 Type2, uint8 Panning)
 {
@@ -220,7 +220,7 @@ int FModuleSequencer_PSM::StartVoice(int iSample, uint32 Position, int iPreferre
 
 // ----------------------------------------------------------------
 // Function:	RestartVoice
-// Description:	The voice plays its last sample again even if it was freed
+// Description:	Voice plays the last sample again even if it was freed
 // ----------------------------------------------------------------
 void FModuleSequencer_PSM::RestartVoice(int iVoice, uint32 Position)
 {
@@ -298,7 +298,7 @@ void FModuleSequencer_PSM::DoPatternBreak()
 
 // ----------------------------------------------------------------
 // Function:	DoPatternLoop
-// Description:	The loop row and count are global and kept from pattern to pattern
+// Description:	Loop row and count are global and kept from pattern to pattern
 // ----------------------------------------------------------------
 void FModuleSequencer_PSM::DoPatternLoop(int Count)
 {
@@ -313,7 +313,7 @@ void FModuleSequencer_PSM::DoPatternLoop(int Count)
 	else if (--m_LoopCount == 0)
 		return;
 
-	// The row is logged as the loop row until the jump reads it
+	// Row is logged as the loop row until the jump reads it
 	m_CurLine = m_LoopLine;
 	m_BreakFlag = BREAK_LOOP;
 	m_pState->SetRow(m_CurLine);
@@ -363,7 +363,7 @@ void FModuleSequencer_PSM::GetVoiceLevels(const LVoice& Voice, int& rLevelL, int
 
 // ----------------------------------------------------------------
 // Function:	SetLine
-// Description:	A row past the pattern end is read as an empty row where MLPR reads a stale row
+// Description:	Row past the pattern end is read as an empty row where MLPR reads a stale row
 // ----------------------------------------------------------------
 void FModuleSequencer_PSM::SetLine(int Line)
 {
@@ -396,7 +396,7 @@ bool FModuleSequencer_PSM::RunScript()
 		const FModuleSong_PSM::LLine& Line = SubSong.m_Lines[m_iLine];
 		const uint8* aArgs = Line.m_aArgs;
 
-		// A section that starts in the middle of a sub song goes on at its order from the first play op
+		// Section that starts in the middle of a sub song goes on at the section order from the first play op
 		if (m_iSeekLine >= 0 && (Line.m_Op == FModuleSong_PSM::OP_PLAY || Line.m_Op == FModuleSong_PSM::OP_PLAY_RANGE))
 		{
 			m_iLine = FExchange(m_iSeekLine, -1);

@@ -12,7 +12,7 @@ class FModuleSong_IT;
 
 // ----------------------------------------------------------------
 // Class:		FModuleSongLoader
-// Description:	Loaders of the file formats, which create the song of the tracker and fill it in as its friend
+// Description:	Loaders of the file formats, which create the song of the tracker and fill it in as a friend class
 // ----------------------------------------------------------------
 class FModuleSongLoader
 {

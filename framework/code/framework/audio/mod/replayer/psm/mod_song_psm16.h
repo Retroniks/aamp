@@ -43,7 +43,7 @@ public:
 
 private:
 	LSampleHeader m_aSampleHeaders[MAX_SAMPLES];		// Sample headers by sample number - 1
-	uint16 m_OrderWrap = 0;								// The order index that goes back to 0
+	uint16 m_OrderWrap = 0;								// Order index that goes back to 0
 	uint8 m_nPlayChannels = 0;							// Number of channels that run their effects
 	uint8 m_aChannelPanning[MAX_CHANNELS] = { };		// Pan of each play channel, 0 - 15
 };

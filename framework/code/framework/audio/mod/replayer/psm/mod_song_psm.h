@@ -46,7 +46,7 @@ public:
 		uint16 m_iOrder = 0;							// Order of a play op
 	};
 
-	// Sub song of the module, played from its first line
+	// Sub song of the module, played from the first line
 	struct LSubSong
 	{
 		FArray<LLine> m_Lines;

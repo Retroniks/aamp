@@ -35,7 +35,7 @@ public:
 
 	// Loads the pattern of the order the way LPR starts a song
 	virtual bool SetStartOrder(int iOrder) override;
-	// The first row of a section is read without a step
+	// First row of a section is read without a step
 	virtual bool ResetRow() override;
 	// Steps the row on tick 0 the way LPR does. Returns true if the row repeats with only the effects
 	virtual bool StepPatternDelay() override;
@@ -75,7 +75,7 @@ private:
 	uint8 m_PatternDelay = 0;			// Rows the pattern delay repeats
 	uint8 m_PatternDelaySet = 0;		// Pattern delay set on the row
 	uint8 m_BreakFlag = BREAK_NONE;
-	bool m_bFirstRow = false;			// The row of the first order is read next
+	bool m_bFirstRow = false;			// Row of the first order is read next
 	bool m_bOrderWrapped = false;		// True if the order index went back to 0 at the wrap order
-	bool m_bEnded = false;				// The song ends
+	bool m_bEnded = false;				// Song ends
 };

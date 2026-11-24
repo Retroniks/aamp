@@ -28,7 +28,7 @@ public:
 	virtual bool ResetRow() override;
 	// Counts down a pattern delay and flags the repeated row
 	virtual bool StepPatternDelay() override;
-	// The GUS driver has the global volume of the tick
+	// GUS driver has the global volume of the tick
 	virtual void ProcessVirtualChannels() override { m_SentGlobalVolume = m_GlobalVolume; }
 	// Returns the pattern loop row, count and whether it loops
 	virtual uint32 GetPatternLoopState() const override;
@@ -67,7 +67,7 @@ private:
 	uint8 m_LoopCount = 0;				// Loops left, which stays when the loop ends
 	uint8 m_GlobalVolume = 64;			// 0 - 64
 	uint8 m_SentGlobalVolume = 64;		// Global volume of the last tick
-	bool m_bJumpLoop = false;			// The jump is a pattern loop
-	bool m_bLoop = false;				// A pattern loop counts down
-	bool m_bRepeatingRow = false;		// The row repeats for a pattern delay
+	bool m_bJumpLoop = false;			// Jump is a pattern loop
+	bool m_bLoop = false;				// Pattern loop counts down
+	bool m_bRepeatingRow = false;		// Row repeats for a pattern delay
 };

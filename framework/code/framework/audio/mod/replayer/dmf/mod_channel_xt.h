@@ -25,7 +25,7 @@ public:
 		FLAG_FREQUENCY				= F_BIT(4),
 		FLAG_VOLUME					= F_BIT(5),
 		FLAG_PAN					= F_BIT(6),
-		FLAG_KEPT					= F_BIT(0) | F_BIT(1) | F_BIT(7), // The flags a row keeps
+		FLAG_KEPT					= F_BIT(0) | F_BIT(1) | F_BIT(7), // Flags a row keeps
 		FLAG_RESTART				= FLAG_START | FLAG_FREQUENCY | FLAG_VOLUME | FLAG_PAN,
 	};
 
@@ -127,7 +127,7 @@ public:
 	virtual void ComputeFinalVolume(int& rVolumeL, int& rVolumeR) const override;
 	// Compute frequency from current period
 	virtual int ComputeFinalFrequency() const override;
-	// A frequency of 0 holds the voice
+	// Returns true so a frequency of 0 is sent too, which holds the voice where it is
 	virtual bool HasFinalPeriod() const override { return true; }
 
 	// Sends the changes of the tick to the voice the way the GUS driver does
@@ -136,7 +136,7 @@ public:
 	int GetGusVoice() const { return m_iVoice; }
 
 private:
-	// Reads a cell and starts its effects
+	// Reads a cell and starts the cell effects
 	void ReadCell(const uint8* pCell);
 	// Starts an instrument effect
 	void StartInstrumentEffect(uint8 Effect, uint8 Data);
@@ -150,9 +150,9 @@ private:
 	void RunNoteEffect(int TicksLeft);
 	// Runs the volume effect of a tick
 	void RunVolumeEffect();
-	// Sets the pitch of a vibrato from its center, where a pitch below 0 is left as it is
+	// Sets the pitch of a vibrato from the vibrato center, where a pitch below 0 is left as it is
 	void SetVibratoPitch(int Delta, bool bNegative);
-	// Sets the volume of a volume vibrato from its base, where a volume below 0 is left as it is
+	// Sets the volume of a volume vibrato from the vibrato base, where a volume below 0 is left as it is
 	void SetVibratoVolume(uint8 Delta, bool bNegative);
 	// Returns the GUS frequency control of the pitch of the sample
 	uint16 ComputeGusFrequency() const;
@@ -186,8 +186,8 @@ private:
 	uint8 m_StartType = START_STOP;				// What FLAG_START_TYPE does to the voice
 	uint8 m_Volume = 0;							// 0 - 255
 	uint8 m_Pan = 0;							// 0 - 255
-	uint8 m_LastNoteEffect = 0;					// The same effect again goes on with its wave
-	uint8 m_LastVolumeEffect = 0;				// The same effect again goes on with its wave
+	uint8 m_LastNoteEffect = 0;					// Same effect again goes on with the same wave
+	uint8 m_LastVolumeEffect = 0;				// Same effect again goes on with the same wave
 	LTickEffect m_InstrumentEffect = TICK_NONE;	// Effects of the columns on the ticks after the row
 	LTickEffect m_NoteEffect = TICK_NONE;		// Effects of the columns on the ticks after the row
 	LTickEffect m_VolumeEffect = TICK_NONE;		// Effects of the columns on the ticks after the row
@@ -195,5 +195,5 @@ private:
 	// GUS voice
 	uint16 m_GusVolume = 0;						// 12-bit volume
 	sint8 m_iVoice = -1;						// GUS voice of the track, -1 for none
-	bool m_bStarted = false;					// The track has read its pan from the song
+	bool m_bStarted = false;					// Track has read the pan from the song
 };

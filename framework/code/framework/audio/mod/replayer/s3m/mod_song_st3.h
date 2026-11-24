@@ -20,7 +20,7 @@ public:
 	FModuleSong_ST3() : FModuleSong(FModuleTracker::SCREAM_TRACKER_3) { }
 	~FModuleSong_ST3() = default;
 
-	// Returns true if the song has a FModuleChannel_ST3::FLAG_* flag
+	// Returns true if a FModuleChannel_ST3::FLAG_* flag is set
 	bool HasFlag(int Flag) const { return (m_Flags & Flag) != 0; }
 	// Returns the S3M channel setting of a channel
 	int GetChannelSetting(int i) const { return m_aChannelSetting[i]; }

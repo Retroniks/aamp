@@ -57,7 +57,7 @@ public:
 	virtual void ProcessRow() override;
 	// Moves to the loop start after the order the loop ends at
 	virtual bool SetNextOrder() override;
-	// Sends the changes of every track to its voice
+	// Sends the changes of every track to the voice of the track
 	virtual void ProcessVirtualChannels() override;
 
 	// Returns a GUS voice for a start, the first free one or else the first that fades, -1 for none
@@ -66,7 +66,7 @@ public:
 	void FreeVoice(int iVoice) { m_aVoiceStates[iVoice] = VOICE_FADING; }
 	// Sets the frequency control of a GUS voice
 	void SetVoiceFrequency(int iVoice, uint16 Frequency) { m_aVoiceFrequencies[iVoice] = Frequency; }
-	// Returns the frequency control of a GUS voice, which a new voice keeps from its last note
+	// Returns the frequency control of a GUS voice, which a new voice keeps from the last note
 	uint16 GetVoiceFrequency(int iVoice) const { return m_aVoiceFrequencies[iVoice]; }
 	// Sets the pan of a GUS voice, -1 for a track without a voice
 	void SetVoicePan(int iVoice, uint8 Pan);
@@ -94,10 +94,10 @@ private:
 	int32 m_TickFrameSpeed = 0;						// Rows play at this / 4 Hz
 	int32 m_Bpm = 0;								// 0 when the tick frame speed sets the tempo
 	uint8 m_Beat = 0;								// Ticks per beat in the high nibble
-	uint8 m_Shift = 0;								// A row has 1 << shift ticks after the first
+	uint8 m_Shift = 0;								// Row has 1 << shift ticks after the first
 
 	uint16 m_aVoiceFrequencies[MAX_TRACKS] = {};	// Frequency control of each GUS voice
 	uint8 m_aVoicePans[MAX_TRACKS] = {};			// Pan of each GUS voice (0 - 15)
 	uint8 m_aVoiceStates[MAX_TRACKS] = {};			// VOICE_FREE, VOICE_FADING or VOICE_ACTIVE
-	int m_nVoices = 0;								// A GUS voice for each track of the song and at least 14
+	int m_nVoices = 0;								// GUS voice for each track and at least 14
 };

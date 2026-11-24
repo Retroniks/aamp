@@ -41,7 +41,7 @@ public:
 	void DoSetSpeed(uint8 Speed);
 	// Effect: Sets the BPM, below 3 it stops the song
 	void DoSetTempo(uint8 Tempo);
-	// Effect: Jumps to an order of the song after the row
+	// Effect: Jumps to an order after the row
 	void DoPositionJump(uint8 iOrder);
 	// Effect: Breaks to a row given in decimal of the next order after the row
 	void DoPatternBreak(uint8 Param);
@@ -94,9 +94,9 @@ private:
 	uint8 m_VibratoWave = 0;
 	uint8 m_TremoloWave = 0;
 	uint8 m_aPans[FModuleSong_DT::MAX_CHANNELS] = {};
-	bool m_bRowRead = false;						// A row was read
-	bool m_bRowAdvance = true;						// The next row moves on, else it goes to row 0
-	bool m_bStopped = false;						// The BPM is below 3 and the timer never ticks
-	bool m_bJump = false;							// A jump set the order
-	bool m_bRepeatingRow = false;					// The row repeats for a pattern delay
+	bool m_bRowRead = false;						// Row was read
+	bool m_bRowAdvance = true;						// Next row moves on, else it goes to row 0
+	bool m_bStopped = false;						// BPM is below 3 and the timer never ticks
+	bool m_bJump = false;							// True if a jump set the order
+	bool m_bRepeatingRow = false;					// Row repeats for a pattern delay
 };

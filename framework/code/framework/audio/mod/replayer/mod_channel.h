@@ -10,12 +10,12 @@
 
 // ----------------------------------------------------------------
 // Class:		FModuleChannel
-// Description:	MOD replayer pattern channel that drives its own virtual channel
+// Description:	MOD replayer pattern channel that is also the virtual channel it drives
 // ----------------------------------------------------------------
 class FModuleChannel : public FModuleVirtualChannel
 {
 public:
-	// Initialize channel as its own virtual channel
+	// Initialize channel, which is also a virtual channel
 	void Initialize(const FModuleSong* pModule, int iChannel);
 
 	// Called every time a new pattern is played

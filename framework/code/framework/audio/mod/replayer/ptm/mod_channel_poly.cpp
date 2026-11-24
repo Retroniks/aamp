@@ -8,9 +8,9 @@
 
 // GUS plays 14317056 / period Hz
 constexpr uint32 PTM_PERIOD_SCALE = 14317056;
-// The driver writes Hz * 512 / GUS rate to the 15 bits of the GUS frequency control
+// Driver writes Hz * 512 / GUS rate to the 15 bits of the GUS frequency control
 constexpr uint32 PTM_FREQUENCY_MASK = 0x7FFF;
-// A volume from C0h plays 0 and one from 41h to BFh plays 64
+// Volume from C0h plays 0 and one from 41h to BFh plays 64
 constexpr uint8 PTM_VOLUME_NEGATIVE = 0xC0;
 
 // Periods of octave 0 times 8363
@@ -105,7 +105,7 @@ void FModuleChannel_Poly::ComputeFinalVolume(int& rVolumeL, int& rVolumeR) const
 
 // ----------------------------------------------------------------
 // Function:	ReadEvent
-// Description:	A note with 3xx or 5xx only sets the tone portamento target
+// Description:	Note with 3xx or 5xx only sets the tone portamento target
 // ----------------------------------------------------------------
 void FModuleChannel_Poly::ReadEvent(const FModuleNote& Note)
 {
@@ -120,7 +120,7 @@ void FModuleChannel_Poly::ReadEvent(const FModuleNote& Note)
 		m_C4Speed = GetInstrumentHeader().m_C4Speed;
 		m_Flags |= FLAG_VOLUME;
 
-		// An instrument before the first note plays C#0
+		// Instrument before the first note plays C#0
 		if (m_Note == 0)
 			m_Period = GetNotePeriod(1);
 	}
@@ -154,7 +154,7 @@ void FModuleChannel_Poly::ReadEvent(const FModuleNote& Note)
 	m_Effect = Note.m_Effect != 0 || Note.m_EffectParam != 0 ? uint8(Note.m_Effect + 1) : 0;
 	m_Param = Note.m_EffectParam;
 
-	// A vibrato that ends goes back to the base period
+	// Vibrato that ends goes back to the base period
 	const bool bPrevVibrato = PrevEffect == EFFECT_VIBRATO + 1 || PrevEffect == EFFECT_VIBRATO_VOLUME_SLIDE + 1;
 	if (bPrevVibrato && !IsEffect(EFFECT_VIBRATO) && !IsEffect(EFFECT_VIBRATO_VOLUME_SLIDE))
 	{
@@ -162,14 +162,14 @@ void FModuleChannel_Poly::ReadEvent(const FModuleNote& Note)
 		m_Flags |= FLAG_PERIOD;
 	}
 
-	// A note delay stops the voice on the row
+	// Note delay stops the voice on the row
 	if (IsEffect(EFFECT_EXTENDED) && m_Param >> 4 == EXTENDED_NOTE_DELAY)
 		m_Flags = FLAG_STOP;
 }
 
 // ----------------------------------------------------------------
 // Function:	ProcessTick
-// Description:	The channel pan is sent before the effect runs
+// Description:	Channel pan is sent before the effect runs
 // ----------------------------------------------------------------
 void FModuleChannel_Poly::ProcessTick(const int Tick, const int PlayingRow)
 {
@@ -187,7 +187,7 @@ void FModuleChannel_Poly::ProcessTick(const int Tick, const int PlayingRow)
 
 	RunEffect(Tick, PlayingRow);
 
-	// A volume past 64 plays 64 and one an effect took below 0 plays 0
+	// Volume past 64 plays 64 and one an effect took below 0 plays 0
 	if (m_Volume > MAX_VOLUME)
 		m_Volume = m_Volume >= PTM_VOLUME_NEGATIVE ? 0 : MAX_VOLUME;
 
@@ -413,7 +413,7 @@ void FModuleChannel_Poly::RunExtended(const int Tick, const int PlayingRow)
 
 // ----------------------------------------------------------------
 // Function:	UpdateVoice
-// Description:	A global volume change only updates the channels after the one that changed it
+// Description:	Global volume change only updates the channels after the one that changed it
 // ----------------------------------------------------------------
 void FModuleChannel_Poly::UpdateVoice()
 {
@@ -436,7 +436,7 @@ void FModuleChannel_Poly::UpdateVoice()
 
 // ----------------------------------------------------------------
 // Function:	StartVoice
-// Description:	A start past the loop end wraps into the loop and one past the end of an unlooped sample stops
+// Description:	Start position past the loop end wraps into the loop and one past the end of an unlooped sample stops
 // ----------------------------------------------------------------
 void FModuleChannel_Poly::StartVoice()
 {
@@ -454,7 +454,7 @@ void FModuleChannel_Poly::StartVoice()
 
 	if (bReverse)
 	{
-		// The reversed copy plays from the other end
+		// Reversed copy plays from the other end
 		Position = nSamples > Position ? nSamples - 1 - Position : 0;
 	}
 	else if (Header.IsLooped())
@@ -482,7 +482,7 @@ void FModuleChannel_Poly::StartVoice()
 
 // ----------------------------------------------------------------
 // Function:	GetNotePeriod
-// Description:	A C4 speed of 0 gives period 0, which the GUS driver doesn't set
+// Description:	C4 speed of 0 gives period 0, which the GUS driver does not set
 // ----------------------------------------------------------------
 uint16 FModuleChannel_Poly::GetNotePeriod(const uint8 Note) const
 {
@@ -513,7 +513,7 @@ void FModuleChannel_Poly::DoPortamento(const int Tick, const int Direction)
 
 // ----------------------------------------------------------------
 // Function:	DoTonePorta
-// Description:	The target uses the current C4 speed on every tick
+// Description:	Target uses the current C4 speed on every tick
 // ----------------------------------------------------------------
 void FModuleChannel_Poly::DoTonePorta(const int Tick)
 {
@@ -550,7 +550,7 @@ void FModuleChannel_Poly::DoTonePorta(const int Tick)
 
 // ----------------------------------------------------------------
 // Function:	DoVibrato
-// Description:	The position moves before it plays, on tick 0 too
+// Description:	Position moves before it plays, on tick 0 too
 // ----------------------------------------------------------------
 void FModuleChannel_Poly::DoVibrato(const int DepthScale)
 {
@@ -571,7 +571,7 @@ void FModuleChannel_Poly::DoVibrato(const int DepthScale)
 
 // ----------------------------------------------------------------
 // Function:	DoTremolo
-// Description:	The volume can go past 0 and 64 until the tick clamps it
+// Description:	Volume can go past 0 and 64 until the tick clamps it
 // ----------------------------------------------------------------
 void FModuleChannel_Poly::DoTremolo()
 {
@@ -631,7 +631,7 @@ void FModuleChannel_Poly::DoVolumeSlide(const int Tick)
 
 // ----------------------------------------------------------------
 // Function:	DoRetrigger
-// Description:	The volume changes by 1 - 5 rather than 1 - 16
+// Description:	Volume changes by 1 - 5 rather than 1 - 16
 // ----------------------------------------------------------------
 void FModuleChannel_Poly::DoRetrigger(const int Tick)
 {
@@ -717,7 +717,7 @@ void FModuleChannel_Poly::SetGusVolume(const uint8 Volume)
 
 // ----------------------------------------------------------------
 // Function:	SetGusFrequency
-// Description:	The frequency control steps by 1/512 of a sample at GUS rate
+// Description:	Frequency control steps by 1/512 of a sample at GUS rate
 // ----------------------------------------------------------------
 void FModuleChannel_Poly::SetGusFrequency(const uint16 Period)
 {

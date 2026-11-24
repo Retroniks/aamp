@@ -37,7 +37,7 @@ public:
 	void SetVolume(float32 Left, float32 Right) { m_aVolume[0] = Left; m_aVolume[1] = Right; }
 	// Set sample rate
 	void SetSampleRate(uint SampleRate) { m_SampleRate = SampleRate; }
-	// Set whether a stereo waveform plays the average of its channels on both sides
+	// Set whether a stereo waveform plays the average of the waveform channels on both sides
 	void SetDownmix(bool bDownmix) { m_bDownmix = bDownmix; }
 	// Set resonant filter cutoff (0 - 32385 or -1 for off) and resonance (0 - 127)
 	void SetResonantFilter(int Cutoff, int Resonance) { m_FilterCutoff = Cutoff; m_FilterResonance = Resonance; }

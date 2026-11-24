@@ -27,7 +27,7 @@ public:
 	static constexpr int INSTRUMENT_ENTRIES		= 0x20;
 	static constexpr int INSTRUMENT_ENTRY_SIZE	= 14;
 	static constexpr int ENVELOPE_SIZE			= 32;
-	static constexpr uint8 PAN_OFF				= 0x80;		// A pan with this bit turns the channel off
+	static constexpr uint8 PAN_OFF				= 0x80;		// Pan with this bit turns the channel off
 
 	// Envelopes of an instrument entry
 	enum LEnvelope
@@ -103,5 +103,5 @@ private:
 	uint8 m_aEnvelopes[NUM_ENVELOPES][MAX_ENVELOPES][ENVELOPE_SIZE] = {};	// Envelopes by kind and number
 	uint8 m_aPans[MAX_CHANNELS] = {};										// Pans of the header
 	uint8 m_MainVolume = 255;												// Main volume of the header (0 - 255)
-	bool m_bSampleVariants = false;											// The song uses E8x, so the samples have loop variants
+	bool m_bSampleVariants = false;											// Song uses E8x, so the samples have loop variants
 };

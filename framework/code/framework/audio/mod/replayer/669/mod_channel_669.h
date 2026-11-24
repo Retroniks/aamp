@@ -55,7 +55,7 @@ private:
 	void ProcessCommand(const FModuleNote& Note);
 	// Runs the slides, on every tick including the row tick
 	void ProcessTick();
-	// Plays a sample from its start, or nothing for a sample without data
+	// Plays a sample from the start, or nothing for a sample without data
 	void StartSample(int iInstrument);
 	// Sets the rate and volume of the mixer from the channel
 	void SendMixer();

@@ -104,7 +104,7 @@ void FModuleSequencer_Poly::DoSetSpeed(const uint8 Param)
 
 // ----------------------------------------------------------------
 // Function:	DoPositionJump
-// Description:	An order past the low byte of the order count is ignored
+// Description:	Order past the low byte of the order count is ignored
 // ----------------------------------------------------------------
 void FModuleSequencer_Poly::DoPositionJump(const uint8 iOrder)
 {

@@ -6,17 +6,17 @@
 
 #include "mod_channel_psm.h"
 
-// The period of each semitone at C4 rate 8448 Hz. Semitones 12 - 15 read the C4 rates of the finetune table that follows
+// Period of each semitone at C4 rate 8448 Hz. Semitones 12 - 15 read the C4 rates of the finetune table that follows
 constexpr uint16 PSM_PERIOD_TABLE[12 + 16] =
 {
 	1712, 1616, 1524, 1440, 1356, 1280, 1208, 1140, 1076, 1016, 960, 906,
 	8448, 8509, 8571, 8633, 8696, 8759, 8822, 8886, 7974, 8032, 8090, 8148, 8208, 8267, 8327, 8387
 };
 
-// The C4 rate of each finetune
+// C4 rate of each finetune
 constexpr const uint16* PSM_FINETUNE_TABLE = PSM_PERIOD_TABLE + 12;
 
-// The param bytes of each effect. Effects without a param keep the last one
+// Param bytes of each effect. Effects without a param keep the last one
 constexpr uint8 PSM_EFFECT_PARAM_COUNT[FModuleChannel_PSM::EFFECT_COUNT] =
 {
 	0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1,
@@ -92,7 +92,7 @@ void FModuleChannel_PSM::ComputeFinalVolume(int& rVolumeL, int& rVolumeR) const
 
 // ----------------------------------------------------------------
 // Function:	UpdateFromVoice
-// Description:	A start or restart of the voice restarts the virtual channel
+// Description:	Start or restart of the voice restarts the virtual channel
 // ----------------------------------------------------------------
 void FModuleChannel_PSM::UpdateFromVoice()
 {
@@ -110,7 +110,7 @@ void FModuleChannel_PSM::UpdateFromVoice()
 		m_iMixVoice = m_iVoice;
 		m_nMixStarts = pVoice->m_nStarts;
 
-		// A sample without data in aamp cannot start
+		// Sample without data in aamp cannot start
 		if (IsValidInstrumentSample(pVoice->m_iSample, 0))
 			SetActiveInstrumentSample(pVoice->m_iSample, 0);
 		else
@@ -192,7 +192,7 @@ void FModuleChannel_PSM::ReadEvent(const FModuleNote& Note)
 	{
 		m_Effect = Note.m_Effect;
 
-		// The loader keeps the middle byte of the offset, the first param byte is its low byte
+		// Loader keeps the middle byte of the offset, the first param byte is the low byte
 		if (m_Effect == EFFECT_SAMPLE_OFFSET)
 		{
 			m_Param = 0;
@@ -202,7 +202,7 @@ void FModuleChannel_PSM::ReadEvent(const FModuleNote& Note)
 			m_Param = Note.m_EffectParam;
 	}
 
-	// The note off silences the channel without stopping the voice
+	// Note off silences the channel without stopping the voice
 	if (m_Note == NOTE_OFF)
 	{
 		m_Note = NOTE_NONE;
@@ -237,14 +237,14 @@ void FModuleChannel_PSM::ReadEvent(const FModuleNote& Note)
 	m_Period = GetPeriod(m_Note);
 	m_SendPeriod = m_Period;
 
-	// The note delay restarts the voice later with the sample it plays
+	// Note delay restarts the voice later with the sample it plays
 	if (m_Effect == EFFECT_NOTE_DELAY)
 	{
 		DoNoteDelay();
 		return;
 	}
 
-	// The waveform bits that are meant to keep the positions are tested the wrong way, so the positions always reset
+	// Waveform bits that are meant to keep the positions are tested the wrong way, so the positions always reset
 	m_VibratoPosition = (m_Waveforms & 0x04) == 0;
 	m_TremoloPosition = (m_Waveforms & 0x40) == 0;
 
@@ -268,7 +268,7 @@ void FModuleChannel_PSM::LoadInstrument(bool bKeepVolume)
 	const FModuleSong_PSM::LSampleHeader& Sample = m_pSequencer->GetSong()->GetSampleHeader(m_iHeaderSample);
 	m_C4Frequency = Sample.m_C4Frequency;
 
-	// The sample volume is not clamped
+	// Sample volume is not clamped
 	if (!bKeepVolume)
 	{
 		m_VolumeSlide = 0;
@@ -300,7 +300,7 @@ void FModuleChannel_PSM::SendVoice()
 
 	if (m_SendVolume != FModuleSequencer_PSM::NO_VOLUME && !(Setup.m_Flags & FModuleSequencer_PSM::CHANNEL_FLAG_NO_VOLUME))
 	{
-		// The channel volume scales the volume doubled in a byte, rounded up
+		// Channel volume scales the volume doubled in a byte, rounded up
 		const uint8 Doubled = uint8(m_SendVolume << 1);
 		uint8 Scaled = uint8(Doubled * Setup.m_Volume >> 8);
 		if (Scaled != 0)
@@ -314,7 +314,7 @@ void FModuleChannel_PSM::SendVoice()
 
 // ----------------------------------------------------------------
 // Function:	ProcessTickZeroEffect
-// Description:	An effect without a tick 0 action sends the period
+// Description:	Effect without a tick 0 action sends the period
 // ----------------------------------------------------------------
 void FModuleChannel_PSM::ProcessTickZeroEffect()
 {
@@ -444,7 +444,7 @@ void FModuleChannel_PSM::ProcessTickEffect()
 
 // ----------------------------------------------------------------
 // Function:	SlideVolumeUp
-// Description:	A slide that wraps the byte below 7Fh is kept
+// Description:	Slide that wraps the byte below 7Fh is kept
 // ----------------------------------------------------------------
 void FModuleChannel_PSM::SlideVolumeUp(uint8 Slide)
 {
@@ -500,7 +500,7 @@ void FModuleChannel_PSM::DoVolumeDown()
 
 // ----------------------------------------------------------------
 // Function:	DoPortaUp
-// Description:	A slide that wraps the period past 0 escapes the limit
+// Description:	Slide that wraps the period past 0 escapes the limit
 // ----------------------------------------------------------------
 void FModuleChannel_PSM::DoPortaUp(int Speed)
 {
@@ -526,7 +526,7 @@ void FModuleChannel_PSM::DoPortaDown(int Speed)
 
 // ----------------------------------------------------------------
 // Function:	DoTonePorta
-// Description:	The periods compare as signed 16-bit values
+// Description:	Periods compare as signed 16-bit values
 // ----------------------------------------------------------------
 void FModuleChannel_PSM::DoTonePorta(int Speed)
 {
@@ -619,7 +619,7 @@ void FModuleChannel_PSM::DoNoteCut()
 
 // ----------------------------------------------------------------
 // Function:	DoNoteDelay
-// Description:	The volume is sent only on the tick that restarts the voice
+// Description:	Volume is sent only on the tick that restarts the voice
 // ----------------------------------------------------------------
 void FModuleChannel_PSM::DoNoteDelay()
 {

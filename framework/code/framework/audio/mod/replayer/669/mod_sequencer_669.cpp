@@ -8,9 +8,9 @@
 #include "mod_sequencer_669.h"
 #include "mod_channel_669.h"
 
-constexpr int C669_TICK_US			= 700 * 46;												// A tick is 700 samples at 1000000 / 46 Hz
+constexpr int C669_TICK_US			= 700 * 46;												// Tick is 700 samples at 1000000 / 46 Hz
 constexpr int C669_TEMPO			= (2500000 * 256 + C669_TICK_US / 2) / C669_TICK_US;	// BPM of the tick in 1/256 steps
-constexpr int C669_TEMPO_0_TICKS	= 256;													// The tick counter is a byte, so a tempo of 0 counts 256 ticks
+constexpr int C669_TEMPO_0_TICKS	= 256;													// Tick counter is a byte, so a tempo of 0 counts 256 ticks
 
 // ----------------------------------------------------------------
 // Function:	FModuleSequencer_669

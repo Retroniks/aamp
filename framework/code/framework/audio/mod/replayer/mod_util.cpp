@@ -109,7 +109,7 @@ constexpr uint32 GUS_RATES[19] = { 44100, 41160, 38587, 36317, 34300, 32494, 308
 
 // ----------------------------------------------------------------
 // Function:	DecodeAdpcm
-// Description:	The data is a table of 16 signed deltas followed by two 4-bit table indices per byte, low nibble first
+// Description:	Data is a table of 16 signed deltas followed by two 4-bit table indices per byte, low nibble first
 // ----------------------------------------------------------------
 void FModuleUtil::DecodeAdpcm(const uint8* pData, int nDataBytes, int8* pDest, int nSamples)
 {
@@ -131,7 +131,7 @@ void FModuleUtil::DecodeAdpcm(const uint8* pData, int nDataBytes, int8* pDest, i
 
 // ----------------------------------------------------------------
 // Function:	GetImpulseTrackerName
-// Description:	The patches of 2.14 count the version up
+// Description:	Patches of 2.14 count the version up
 // ----------------------------------------------------------------
 FString FModuleUtil::GetImpulseTrackerName(const uint16 Version)
 {
@@ -154,7 +154,7 @@ FString FModuleUtil::GetSchismTrackerName(const uint16 Version, const uint32 Res
 	if (Version <= 0x050)
 		return FStringFormat("Schism Tracker 0.%.2x", Version);
 
-	// A date past the year 2100 is not a version
+	// Date past the year 2100 is not a version
 	const uint32 nDays = Version == 0xFFF ? Reserved : uint32(Version - 0x050);
 	if (nDays > 33000)
 		return "Schism Tracker";
@@ -178,7 +178,7 @@ FString FModuleUtil::GetSchismTrackerName(const uint16 Version, const uint32 Res
 
 // ----------------------------------------------------------------
 // Function:	GetOpenMPTName
-// Description:	The last two parts are left out when both are zero
+// Description:	Last two parts are left out when both are zero
 // ----------------------------------------------------------------
 FString FModuleUtil::GetOpenMPTName(const uint32 Version)
 {

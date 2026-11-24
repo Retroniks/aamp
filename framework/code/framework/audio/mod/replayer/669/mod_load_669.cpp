@@ -28,11 +28,11 @@ constexpr uint8 C669_PAN_RIGHT			= 0xC8;
 // ----------------------------------------------------------------
 struct C669_Header
 {
-	uint8 m_aId[2];						// 'if' for Composer 669, 'JN' for Unis669 extended
+	uint8 m_aId[2];						// "if" for Composer 669, "JN" for Unis669 extended
 	char m_aMessage[108];				// Song message, 3 lines of 36 characters
 	uint8 m_nSamples;					// Number of samples saved (0 - 64)
 	uint8 m_nPatterns;					// Number of patterns saved (0 - 128)
-	uint8 m_LoopOrder;					// Order the song loops to
+	uint8 m_LoopOrder;					// Order to loop to
 	uint8 m_aOrders[128];				// Order list, FFh ends it
 	uint8 m_aTempos[128];				// Tempo of each pattern
 	uint8 m_aBreaks[128];				// Last row of each pattern
@@ -47,7 +47,7 @@ struct C669_Sample
 	char m_aName[13];
 	uint32 m_Length;
 	uint32 m_LoopStart;
-	uint32 m_LoopEnd;					// The sample loops if this is within the length, FFFFFh without a loop
+	uint32 m_LoopEnd;					// Sample loops if this is within the length, FFFFFh without a loop
 };
 
 // ----------------------------------------------------------------
@@ -73,7 +73,7 @@ static bool C669_LoadSample(FReader& rStream, FModuleInstrument& rInstrument, FA
 
 	rInstrument.AllocateSamples(rSamples, 1);
 
-	// The sample loops when the loop end is within it
+	// Sample loops when the loop end is within it
 	FModuleSample& rSample = rInstrument.GetSample(0);
 	rSample.m_bValid = true;
 	rSample.m_Volume = 64;
@@ -117,7 +117,7 @@ static bool C669_LoadSampleData(FReader& rStream, FModuleSample& rSample, bool& 
 
 // ----------------------------------------------------------------
 // Function:	C669_LoadPattern
-// Description:	The notes store the command + 1 as the effect and the volume + 1 in the volume column
+// Description:	Notes store the command + 1 as the effect and the volume + 1 in the volume column
 // ----------------------------------------------------------------
 static bool C669_LoadPattern(FReader& rStream, FModulePattern& rPattern, const int nRows, int& rnHighNotes)
 {
@@ -274,7 +274,7 @@ bool FModuleSongLoader::Load669(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 			FLog::Warning("669: Sample data is truncated");
 	}
 
-	// The SB Pro plays channels 1, 3, 5 and 7 left and the others right
+	// SB Pro plays channels 1, 3, 5 and 7 left and the others right
 	for (int i = 0; i < FModuleSong_669::NUM_CHANNELS; i++)
 		rSong.m_aInitialPanning[i] = i & 1 ? C669_PAN_RIGHT : C669_PAN_LEFT;
 
@@ -282,12 +282,12 @@ bool FModuleSongLoader::Load669(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 		rSong.m_aOrders[i] = Header.m_aOrders[i];
 	FMemory::Copy(rSong.m_aPatternTempos, Header.m_aTempos, sizeof(rSong.m_aPatternTempos));
 
-	// A loop order past the order list plays garbage in Composer 669, so loop to order 0
+	// Loop order past the order list plays garbage in Composer 669, so loop to order 0
 	rSong.m_bLoaded = true;
 	rSong.m_nOrders = uint16(nOrders);
 	rSong.m_nChannels = FModuleSong_669::NUM_CHANNELS;
 	rSong.m_InitialTempo = 77;
-	rSong.m_InitialSpeed = 6;							// The tempo of the pattern sets the speed on its first row
+	rSong.m_InitialSpeed = 6;							// Tempo of the pattern sets the speed on the first row
 	rSong.m_InitialGlobalVolume = 64;
 	rSong.m_iRestartPosition = Header.m_LoopOrder < nOrders ? Header.m_LoopOrder : 0;
 
@@ -296,7 +296,7 @@ bool FModuleSongLoader::Load669(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 		pModuleInfo->m_Format = bExtended ? "669 (Unis669 Extended)" : "669 (Composer 669)";
 		pModuleInfo->m_TrackerName = bExtended ? "Unis669" : "Composer 669";
 
-		// The message is 3 lines of 36 characters and the first is the song name
+		// Message is 3 lines of 36 characters and the first is the song name
 		for (int i = 0; i < C669_MESSAGE_LINES; i++)
 		{
 			FString Line(Header.m_aMessage + i * C669_MESSAGE_LINE_LENGTH, C669_MESSAGE_LINE_LENGTH);

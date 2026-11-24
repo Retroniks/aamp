@@ -66,7 +66,7 @@ public:
 		uint16 m_C3Frequency = 0;						// Hz at C-3
 		uint8 m_Volume = 0;								// 0 - 255
 		bool m_bLoop = false;
-		bool m_bData = false;							// The sample is in GUS memory
+		bool m_bData = false;							// Sample is in GUS memory
 	};
 
 public:

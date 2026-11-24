@@ -51,7 +51,7 @@ void FModuleChannel_PSM16::ProcessRow(FModuleState* pState, const FModuleNote& N
 		m_Effect = Note.m_Effect;
 		m_Param = Note.m_EffectParam;
 
-		// The loader keeps the middle byte of the offset, the param is its low byte
+		// Loader keeps the middle byte of the offset, the param is the low byte
 		if (m_Effect == EFFECT_SAMPLE_OFFSET)
 		{
 			m_Param = 0;
@@ -67,7 +67,7 @@ void FModuleChannel_PSM16::ProcessRow(FModuleState* pState, const FModuleNote& N
 
 	if (m_Effect == EFFECT_FINETUNE)
 	{
-		// The finetune is ORed into the old one
+		// Finetune is ORed into the old one
 		m_Finetune = uint8((m_Finetune & 0x0F) | m_Param);
 	}
 	else if (m_Effect == EFFECT_TONE_PORTA || m_Effect == EFFECT_TONE_PORTA_VOLUME_UP || m_Effect == EFFECT_TONE_PORTA_VOLUME_DOWN)
@@ -90,7 +90,7 @@ void FModuleChannel_PSM16::ProcessRow(FModuleState* pState, const FModuleNote& N
 	}
 	else
 	{
-		// The waveform bits meant to keep the positions reset them instead
+		// Waveform bits meant to keep the positions reset them instead
 		if (m_Waveforms & 0x04)
 			m_VibratoPosition = 0;
 		if (m_Waveforms & 0x40)
@@ -160,7 +160,7 @@ void FModuleChannel_PSM16::LoadInstrument()
 
 // ----------------------------------------------------------------
 // Function:	SetTonePortaTarget
-// Description:	The direction comes from the notes, the same note sets no target
+// Description:	Direction comes from the notes, the same note sets no target
 // ----------------------------------------------------------------
 void FModuleChannel_PSM16::SetTonePortaTarget()
 {
@@ -210,7 +210,7 @@ void FModuleChannel_PSM16::SendPeriod(uint16 Period)
 
 // ----------------------------------------------------------------
 // Function:	StartVoice
-// Description:	MASI plays a missing sample from the memory at address 0, which aamp can't, so its voice stops
+// Description:	MASI plays a missing sample from the memory at address 0, which aamp cannot, so the voice stops
 // ----------------------------------------------------------------
 void FModuleChannel_PSM16::StartVoice()
 {
@@ -231,7 +231,7 @@ void FModuleChannel_PSM16::StartVoice()
 
 // ----------------------------------------------------------------
 // Function:	RestartVoice
-// Description:	The voice keeps its sample, loop and rate
+// Description:	Voice keeps the sample, loop and rate
 // ----------------------------------------------------------------
 void FModuleChannel_PSM16::RestartVoice()
 {
@@ -244,7 +244,7 @@ void FModuleChannel_PSM16::RestartVoice()
 
 // ----------------------------------------------------------------
 // Function:	ProcessTickZeroEffect
-// Description:	An effect without a tick 0 action sends the period
+// Description:	Effect without a tick 0 action sends the period
 // ----------------------------------------------------------------
 void FModuleChannel_PSM16::ProcessTickZeroEffect()
 {
@@ -334,7 +334,7 @@ void FModuleChannel_PSM16::ProcessTickEffect()
 		case EFFECT_TONE_PORTA:
 			if (m_Param != 0)
 			{
-				// The param sets the speed once
+				// Param sets the speed once
 				m_PortaSpeed = m_Param;
 				m_Param = 0;
 			}
@@ -438,7 +438,7 @@ void FModuleChannel_PSM16::DoPortaDown()
 
 // ----------------------------------------------------------------
 // Function:	DoTonePorta
-// Description:	The periods compare as signed 16-bit values
+// Description:	Periods compare as signed 16-bit values
 // ----------------------------------------------------------------
 void FModuleChannel_PSM16::DoTonePorta()
 {

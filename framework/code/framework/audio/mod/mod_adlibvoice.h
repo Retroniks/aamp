@@ -15,7 +15,7 @@ struct OPL2_t;
 
 // ----------------------------------------------------------------
 // Class:		FModuleAdlibVoice
-// Description:	Plays the AdLib channels of an S3M song on its own emulated OPL2
+// Description:	Plays the AdLib channels of an S3M song on a dedicated emulated OPL2
 // ----------------------------------------------------------------
 class FModuleAdlibVoice
 {
@@ -51,7 +51,7 @@ public:
 
 	// Returns true, since the chip always plays
 	bool IsPlaying() const { return true; }
-	// Returns the estimated RMS of a channel (0 - 8) from its operator levels
+	// Returns the estimated RMS of a channel (0 - 8) from the operator levels
 	float32 GetRMS(int iChannel) const { return m_aRMS[iChannel]; }
 
 	// Reset
@@ -62,7 +62,7 @@ public:
 private:
 	// Write a register if it changes
 	void Write(int Register, uint8 Value);
-	// Write the operator levels of a channel for its instrument and volume
+	// Write the operator levels of a channel for the channel instrument and volume
 	void WriteVolume(int iChannel);
 
 private:

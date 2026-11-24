@@ -93,7 +93,7 @@ private:
 	LSampleHeader m_aSampleHeaders[MAX_SAMPLES + 1];	// Sample headers by sample number
 	uint32 m_GusRate = 44100;							// Output rate of the GUS
 	uint8 m_aPans[MAX_CHANNELS] = {};					// Pans of the header (0 - 15)
-	bool m_bSampleVariants = false;						// The song uses effect 5, so the samples have variants
+	bool m_bSampleVariants = false;						// Song uses effect 5, so the samples have variants
 };
 
 // ----------------------------------------------------------------

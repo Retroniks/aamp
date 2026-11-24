@@ -37,7 +37,7 @@ void FModuleVirtualChannel::SetChannel(int iChannel)
 // ----------------------------------------------------------------
 void FModuleVirtualChannel::RetrigVoice()
 {
-	// A new note starts on the sustain loop again
+	// New note starts on the sustain loop again
 	m_MixerChanges |= F_MOD_MIXERCHANGE_RETRIG;
 	m_MixerChanges &= ~(F_MOD_MIXERCHANGE_STOP | F_MOD_MIXERCHANGE_RESUME | F_MOD_MIXERCHANGE_RELEASE_SUSTAIN_LOOP | F_MOD_MIXERCHANGE_DIRECTION | F_MOD_MIXERCHANGE_POSITION);
 	m_bPlaying = true;
@@ -104,11 +104,6 @@ void FModuleVirtualChannel::SetPosition(int Position)
 // ----------------------------------------------------------------
 void FModuleVirtualChannel::ApplyMixerChanges(FModuleFrame& rFrame)
 {
-#ifdef F_DEBUG
-	// Good way to detect mixer state bugs, but breaks trackers that apply global volume only when channel volume is changed
-//	m_MixerChanges |= F_MOD_MIXERCHANGE_PERIOD | F_MOD_MIXERCHANGE_VOLUME;
-#endif
-
 	// Period
 	if (m_MixerChanges & F_MOD_MIXERCHANGE_PERIOD && HasFinalPeriod())
 		rFrame.m_Events.PushBack(FModuleEvent(FModuleEvent::RATE, m_iChannel, m_iVirtualChannel, ComputeFinalFrequency(), 0));

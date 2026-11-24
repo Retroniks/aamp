@@ -224,7 +224,7 @@ void FModuleVirtualChannel_IT::UpdateInstrument()
 				m_Flags &= ~FLAG_PITCHENV_ON;
 		}
 
-		// The last value stays on after the envelope has ended
+		// Last value stays on after the envelope has ended
 		if (!(Instrument.m_PitchEnvelope.m_Flags & FModuleInstrument::ENVELOPE_FLAG_FILTER))
 		{
 			const int EnvValue = int16(uint32(m_PitchEnv.m_Value) >> 8) >> 3;
@@ -238,7 +238,7 @@ void FModuleVirtualChannel_IT::UpdateInstrument()
 		}
 		else
 		{
-			// The filter envelope sets the cutoff (0 - 255) in the low byte
+			// Filter envelope sets the cutoff (0 - 255) in the low byte
 			int16 EnvValue = int16(int16(uint32(m_PitchEnv.m_Value) >> 8) >> 6);
 			EnvValue = int16(EnvValue + 128);
 			if (EnvValue & 0xFF00)
@@ -264,7 +264,7 @@ void FModuleVirtualChannel_IT::UpdateInstrument()
 
 			if (UpdateEnvelope(Instrument.m_VolumeEnvelope, m_VolumeEnv, bSustainReleased))
 			{
-				// The end of the envelope stops a note at volume 0 and fades it out otherwise
+				// End of the envelope stops a note at volume 0 and fades it out otherwise
 				m_Flags &= ~FLAG_VOLUME_ENV_ON;
 
 				if ((m_VolumeEnv.m_Value & 0x00FF0000) == 0)
@@ -279,7 +279,7 @@ void FModuleVirtualChannel_IT::UpdateInstrument()
 			}
 			else if (!(m_Flags & FLAG_FADEOUT))
 			{
-				// A released note with a normal envelope loop fades out
+				// Released note with a normal envelope loop fades out
 				if (bSustainReleased && (Instrument.m_VolumeEnvelope.m_Flags & FModuleInstrument::ENVELOPE_FLAG_LOOP))
 				{
 					m_Flags |= FLAG_FADEOUT;
@@ -351,7 +351,7 @@ void FModuleVirtualChannel_IT::UpdateInstrument()
 		}
 		else
 		{
-			// The pan envelope swings the pan by the distance to the nearest side
+			// Pan envelope swings the pan by the distance to the nearest side
 			int8 PanValue = int8(32 - m_Pan);
 			if (PanValue < 0)
 				PanValue = int8(int8(PanValue ^ 255) - 255);
@@ -376,10 +376,10 @@ void FModuleVirtualChannel_IT::UpdateInstrument()
 // ----------------------------------------------------------------
 void FModuleVirtualChannel_IT::UpdateMixer(int nMixSamples)
 {
-	// The log reads the slave after Update and before the mix
+	// Log reads the slave after Update and before the mix
 	if ((m_Flags & FLAG_CHAN_ON) && !(m_Flags & FLAG_NOTE_STOP))
 	{
-		// The log shows the instrument and the song sample in instrument mode and the sample as the instrument in sample mode
+		// Log shows the instrument and the song sample in instrument mode and the sample as the instrument in sample mode
 		const bool bInstrumentMode = m_pSequencer->IsInstrumentMode();
 		const int iInstrument = bInstrumentMode ? m_Instrument - 1 : m_iSample;
 		const int iSample = bInstrumentMode ? m_iSample : 0;
@@ -396,7 +396,7 @@ void FModuleVirtualChannel_IT::UpdateMixer(int nMixSamples)
 			}
 			else if (GetActiveInstrument() != pInstrument || GetActiveSample() != &pInstrument->GetSample(iSample))
 			{
-				// A tone portamento to another instrument keeps playing the sample
+				// Tone portamento to another instrument keeps playing the sample
 				SwapActiveInstrumentSample(iInstrument, iSample);
 			}
 		}
@@ -417,7 +417,7 @@ void FModuleVirtualChannel_IT::UpdateMixer(int nMixSamples)
 	else
 		StopVoice();
 
-	// Step the mix position like IT2's mixer
+	// Step the mix position like the IT2 mixer
 	if (m_Flags & FLAG_CHAN_ON)
 	{
 		if (m_Flags & FLAG_NOTE_STOP)
@@ -429,7 +429,7 @@ void FModuleVirtualChannel_IT::UpdateMixer(int nMixSamples)
 
 		if (m_Flags & FLAG_FREQ_CHANGE)
 		{
-			// The slave stays off with NOTE_STOP set and the log drops it on the same tick. IT2 only cuts at the mix rate, the cut at INT32_MAX / 2 keeps the mix step safe
+			// Slave stays off with NOTE_STOP set and the log drops it on the same tick. IT2 only cuts at the mix rate, the cut at INT32_MAX / 2 keeps the mix step safe
 			if (m_Frequency >> 16 >= uint32(FModuleSequencer_IT::MIX_FREQUENCY) || m_Frequency >= uint32(INT32_MAX / 2))
 			{
 				EndSample();
@@ -443,7 +443,7 @@ void FModuleVirtualChannel_IT::UpdateMixer(int nMixSamples)
 			m_Delta32 = (Quotient << 16) | uint16((Remainder << 16) / FModuleSequencer_IT::MIX_FREQUENCY);
 		}
 
-		// A new note starts with the filter off
+		// New note starts with the filter off
 		if (m_Flags & FLAG_NEW_NOTE)
 		{
 			m_OldLeftVolume = m_OldRightVolume = 0;
@@ -452,7 +452,7 @@ void FModuleVirtualChannel_IT::UpdateMixer(int nMixSamples)
 
 		if (m_Flags & (FLAG_UPDATE_MIXER_VOLUME | FLAG_LOOP_CHANGED | FLAG_PAN_CHANGED))
 		{
-			// A slave that has been let go keeps the filter it had, the cutoff in the high byte of the volume envelope node and the resonance in the high byte of the MIDI bank
+			// Slave that was let go keeps the filter it had, with the cutoff and resonance in the high bytes of the volume envelope node and the MIDI bank
 			uint8 FilterQ;
 			if (m_HostChannelNum & HOST_DISOWNED)
 			{
@@ -467,7 +467,7 @@ void FModuleVirtualChannel_IT::UpdateMixer(int nMixSamples)
 				m_MIDIBank = uint16((FilterQ << 8) | (m_MIDIBank & 0x00FF));
 			}
 
-			// The filter envelope (0 - 255) times the cutoff (0 - 127). A filter that opens fully keeps the coefficients it had
+			// Filter envelope (0 - 255) times the cutoff (0 - 127). A filter that opens fully keeps the coefficients it had
 			const int FilterFreqValue = (m_MIDIBank & 0x00FF) * uint8(m_VolumeEnv.m_CurNode >> 8);
 			if (FilterFreqValue != 127 * 255 || FilterQ != 0)
 			{
@@ -528,7 +528,7 @@ void FModuleVirtualChannel_IT::UpdateMixer(int nMixSamples)
 		m_Flags &= ~(FLAG_RECALC_PAN | FLAG_RECALC_VOLUME | FLAG_FREQ_CHANGE | FLAG_UPDATE_MIXER_VOLUME | FLAG_NEW_NOTE | FLAG_NOTE_STOP | FLAG_LOOP_CHANGED | FLAG_PAN_CHANGED);
 	}
 
-	// The log reads the filter after the mix
+	// Log reads the filter after the mix
 	if (IsPlaying())
 		SetResonantFilter(m_FilterCutoff, m_FilterCutoff >= 0 ? m_FilterQ : 0);
 
@@ -563,7 +563,7 @@ void FModuleVirtualChannel_IT::RestoreTickValues()
 // ----------------------------------------------------------------
 void FModuleVirtualChannel_IT::CopySlave(const FModuleVirtualChannel_IT& Source)
 {
-	// The voice and what the log has seen of it belong to the virtual channel
+	// Voice and what the log has seen of it belong to the virtual channel
 	FModuleVirtualChannel_IT Copy = Source;
 	static_cast<FModuleVirtualChannel&>(Copy) = *this;
 	Copy.m_MixedPosition = m_MixedPosition;
@@ -579,7 +579,7 @@ void FModuleVirtualChannel_IT::CopySlave(const FModuleVirtualChannel_IT& Source)
 // ----------------------------------------------------------------
 int FModuleVirtualChannel_IT::GetMacroValue(int Letter, int GlobalVolume) const
 {
-	// A pan of 0 - 64 or surround as 0 - 127 and 64
+	// Pan of 0 - 64 or surround as 0 - 127 and 64
 	const auto GetPanValue = [](int Pan)
 	{
 		int Value = uint8(Pan * 2);
@@ -1109,7 +1109,7 @@ bool FModuleVirtualChannel_IT::UpdateEnvelope(const FModuleInstrument::LEnvelope
 		int LoopEnd = Envelope.m_iLoopEnd;
 		bool bLooping = true;
 
-		// The sustain loop plays until the note is released, then the normal loop if there is one
+		// Sustain loop plays until the note is released, then the normal loop if there is one
 		if (Envelope.m_Flags & FModuleInstrument::ENVELOPE_FLAG_SUSTAIN)
 		{
 			if (!bSustainReleased)

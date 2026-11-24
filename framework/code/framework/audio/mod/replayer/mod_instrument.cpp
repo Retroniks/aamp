@@ -24,7 +24,7 @@ FModuleInstrument::FModuleInstrument()
 // ----------------------------------------------------------------
 void FModuleInstrument::Prepare()
 {
-	// The song prepares the samples
+	// Song prepares the samples
 	if (!m_bValid)
 		DestroySamples();
 }

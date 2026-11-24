@@ -32,7 +32,7 @@ struct FModuleEvent
 		RATE,							// Sample rate change. Parameter0 = Rate in Hz
 		VOLUME,							// Volume change. Parameter0 = Volume Left, Parameter1 = Volume Right
 		RESONANT_FILTER,				// Resonant filter change. Parameter0 = Cutoff (0 - 32385) or -1 for off, Parameter1 = Resonance (0 - 127)
-		DIRECTION,						// Play direction change of the voice at its position. Parameter0 = 1 for backwards, 0 for forwards
+		DIRECTION,						// Play direction change of the voice at the current position. Parameter0 = 1 for backwards, 0 for forwards
 		POSITION						// Position change of a playing voice. Parameter0 = Sample offset
 	};
 
@@ -63,7 +63,7 @@ public:
 	// Step to the next row
 	void StepRow() { m_LastRow = m_Row++; }
 
-	// Enter an order at a row. Returns false if it can't play
+	// Enter an order at a row. Returns false if it cannot play
 	bool SetOrder(int iOrder, int Row);
 	// Enter an order after the end of the order list. Returns false if it has no pattern or looping is disabled
 	bool WrapToOrder(int iOrder, int Row);
@@ -159,7 +159,7 @@ private:
 	int m_ProcessedRow = -1;							// Row processed in the last frame, -1 for none
 	int m_iEntryOrder = 0;								// Order of the order entry
 	int m_EntryRow = 0;									// First row of the order entry
-	int m_iSection = 0;									// Index of the section in the sections of the song
+	int m_iSection = 0;									// Index of the section
 	FDuration m_SectionLength;							// Time played since the section started
 	FDuration m_OrderLength;							// Time played since the order entry started
 
@@ -201,7 +201,7 @@ public:
 
 	// Start the loaded song from the start
 	void Restart();
-	// Start at a section. A single section ends the song at its end
+	// Start at a section. A single section ends the song at the section end
 	bool StartSection(const FModuleSections& Sections, int iSection, bool bSingleSection);
 	// Render module frame. Returns false if song has ended
 	bool RenderFrame(FModuleFrame&);

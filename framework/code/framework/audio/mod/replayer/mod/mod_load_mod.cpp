@@ -46,19 +46,19 @@ constexpr const char* MOD_TRACKER_NAMES[] = {
 // Tracker that saved the module
 enum class MOD_Tracker
 {
-	ULTIMATE_SOUNDTRACKER,				// Karsten Obarski's Ultimate Soundtracker for the Amiga from 1987, the first tracker
-	SOUNDTRACKER,						// Cracked and extended Ultimate Soundtrackers from 1988 and 1989 such as The Exterminator's Soundtracker II and D.O.C SoundTracker
-	NOISETRACKER,						// NoiseTracker by Mahoney and Kaktus from 1989, most of its modules are signed M.K. and play as Protracker
-	HIS_MASTERS_NOISETRACKER,			// NoiseTracker with synth sounds from the His Master's Noise musicdisk
+	ULTIMATE_SOUNDTRACKER,				// Ultimate Soundtracker by Karsten Obarski for the Amiga from 1987, the first tracker
+	SOUNDTRACKER,						// Cracked and extended Ultimate Soundtrackers from 1988 and 1989 such as Soundtracker II by The Exterminator and D.O.C SoundTracker
+	NOISETRACKER,						// NoiseTracker by Mahoney and Kaktus from 1989, most NoiseTracker modules are signed M.K. and play as Protracker
+	HIS_MASTERS_NOISETRACKER,			// NoiseTracker with synth sounds from the His Masters Noise musicdisk
 	STARTREKKER,						// StarTrekker by Exolon of Fairlight, which is where the FLT and EXO signatures come from
-	PROTRACKER,							// Protracker by Amiga Freelancers from 1990, the tracker an M.K. module is played as unless it has notes PT can't enter
-	SOUNDTRACKER_26,					// Soundtracker 2.6 by MnemoTroN of Spreadpoint from 1990, which signs its modules MTN and builds the song from tracks
-	ICETRACKER,							// IceTracker, which writes the Soundtracker 2.6 format and signs its modules IT10
+	PROTRACKER,							// Protracker by Amiga Freelancers from 1990, the tracker an M.K. module is played as unless it has notes PT cannot enter
+	SOUNDTRACKER_26,					// Soundtracker 2.6 by MnemoTroN of Spreadpoint from 1990, which signs modules MTN and builds the song from tracks
+	ICETRACKER,							// IceTracker, which writes the Soundtracker 2.6 format and signs modules IT10
 	CHIPTRACKER,						// ChipTracker by Kris of Anarchy, used by 4-Mat, Nuke and Allister Brimble for game music around 1991 - 1992 and signed KRIS
 	OCTALYSER,							// Octalyser for the Atari STe and Falcon with up to 8 channels
-	DIGITAL_TRACKER,					// Digital Tracker for the Atari Falcon, which signs its modules FA04-FA08
+	DIGITAL_TRACKER,					// Digital Tracker for the Atari Falcon, which signs modules FA04-FA08
 	FASTTRACKER,						// FastTracker by Triton for the PC from 1993, FastTracker 2 writes the same signatures
-	TAKETRACKER,						// TakeTracker for DOS, which signs its modules TDZ1-TDZ3 and 10CN-32CN
+	TAKETRACKER,						// TakeTracker for DOS, which signs modules TDZ1-TDZ3 and 10CN-32CN
 	COUNT
 };
 F_ASSERT_STATIC(F_ARRAY_LENGTH(MOD_TRACKER_NAMES) == int(MOD_Tracker::COUNT));
@@ -257,7 +257,7 @@ static bool MOD_IsPattern(FReader& rStream, fint Offset, int nChannels)
 // ----------------------------------------------------------------
 static bool MOD_CountPatterns(FReader& rStream, int nSamples, int nChannels, MOD_Tracker Tracker, int& rnPatterns)
 {
-	// An 8 channel StarTrekker order counts 4 channel patterns and an 8 channel pattern is two of them
+	// 8 channel StarTrekker order counts 4 channel patterns and an 8 channel pattern is two of them
 	const int OrderDivisor = Tracker == MOD_Tracker::STARTREKKER && nChannels == 8 ? 2 : 1;
 
 	int SampleSize = 0;
@@ -285,7 +285,7 @@ static bool MOD_CountPatterns(FReader& rStream, int nSamples, int nChannels, MOD
 			nSongPatterns = FMax(nSongPatterns, iPattern + 1);
 	}
 
-	// Some trackers leave garbage in the orders after the song length. When the file holds fewer patterns than the orders ask for, but exactly enough for the song, use that many unless the data after them is a pattern too. Then the patterns are all there and the samples are cut short
+	// Orders past the song length can be garbage, so a file with enough patterns for the song but fewer than the orders ask for uses that many. Another pattern after them means the samples are cut short instead
 	int PatternStart = 20 + 30 * nSamples + 130;
 	if (nSamples != 15)
 		PatternStart += 4;
@@ -419,7 +419,7 @@ static bool MOD_IsDxxVolumeSlide(FReader& rStream, int nPatterns)
 
 // ----------------------------------------------------------------
 // Function:	MOD_HasNonPTPeriods
-// Description:	Tells modules from other trackers by a period that Protracker and NoiseTracker can't enter
+// Description:	Tells modules from other trackers by a period that Protracker and NoiseTracker cannot enter
 // ----------------------------------------------------------------
 static bool MOD_HasNonPTPeriods(FReader& rStream, int nPatterns)
 {
@@ -475,7 +475,7 @@ static bool MOD_LoadSample(FReader& rStream, FModuleInstrument& rInstrument, FAr
 		return false;
 	}
 
-	// His Master's NoiseTracker marks a synth sound with a name that starts with Mupp and stores its waveforms in a pattern
+	// His Masters NoiseTracker marks a synth sound with a name that starts with Mupp and stores the waveforms in a pattern
 	if (Tracker == MOD_Tracker::HIS_MASTERS_NOISETRACKER && !FStringTools::Compare(MODSample.m_aName, "Mupp", 4))
 	{
 		FLog::Error("MOD: His Master's NoiseTracker synth sounds are not supported");
@@ -506,7 +506,7 @@ static bool MOD_LoadSample(FReader& rStream, FModuleInstrument& rInstrument, FAr
 	rSample.m_nSamples		= MODSample.m_Length * 2;
 	rSample.m_RelativeNote	= 0;
 
-	// His Master's NoiseTracker adds a signed finetune / 256 of the period, so one Protracker finetune step is about -2
+	// His Masters NoiseTracker adds a signed finetune / 256 of the period, so one Protracker finetune step is about -2
 	if (Tracker == MOD_Tracker::HIS_MASTERS_NOISETRACKER)
 		rSample.m_FineTune = (-MODSample.m_FineTune & 0x1F) / 2;
 
@@ -655,7 +655,7 @@ static FModuleNote MOD_ConvertNote(const uint8 aData[4], uint16 Index, const FMo
 	}
 	else
 	{
-		// FT2 takes the first note at or above the pitch of the period and drops a period with a pitch above its highest note
+		// FT2 takes the first note at or above the pitch of the period and drops a period with a pitch above the highest FT2 note
 		Note.m_NoteNumber = -1;
 		if (Period > 0)
 		{
@@ -682,7 +682,7 @@ static FModuleNote MOD_ConvertNote(const uint8 aData[4], uint16 Index, const FMo
 // ----------------------------------------------------------------
 static bool MOD_ConvertChipTrackerNote(const uint8 aData[4], uint16 Index, int Transpose, FModuleNote& rNote)
 {
-	// The note byte is twice the note index or 0xA8 for no note and the effect byte holds only the effect
+	// Note byte is twice the note index or 0xA8 for no note and the effect byte holds only the effect
 	const bool bNote = aData[0] != 0xA8;
 	if ((bNote && (aData[0] < 0x18 || aData[0] > 0x9E || (aData[0] & 1) != 0)) || aData[1] > 31 || (aData[2] & 0xF0) != 0)
 	{
@@ -931,7 +931,7 @@ bool FModuleSongLoader::LoadMOD(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 		}
 	}
 
-	// A module of tracks has a pattern for each order
+	// Module of tracks has a pattern for each order
 	int nPatterns = 0;
 	if (!bTracks)
 		F_MOD_HANDLE_IO(MOD_CountPatterns(rStream, nSamples, nChannels, Tracker, nPatterns));
@@ -939,7 +939,7 @@ bool FModuleSongLoader::LoadMOD(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 	if (Tracker == MOD_Tracker::SOUNDTRACKER && MOD_IsUltimateSoundTracker(rStream, nPatterns))
 		Tracker = MOD_Tracker::ULTIMATE_SOUNDTRACKER;
 
-	// A module with a note PT and NT can't enter comes from a PC tracker
+	// Module with a note PT and NT cannot enter comes from a PC tracker
 	if ((Tracker == MOD_Tracker::PROTRACKER || Tracker == MOD_Tracker::NOISETRACKER) && MOD_HasNonPTPeriods(rStream, nPatterns))
 		Tracker = MOD_Tracker::FASTTRACKER;
 
@@ -977,7 +977,7 @@ bool FModuleSongLoader::LoadMOD(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 
 	// Load samples
 	{
-		// The FT2 replayer plays FT2 instruments, whose auto vibrato MOD has none of
+		// FT2 replayer plays FT2 instruments, whose auto vibrato MOD has none of
 		if (TrackerEmulation == FModuleTracker::FASTTRACKER_2)
 			rSong.AllocateInstruments<FModuleInstrument_FT2>(nSamples);
 		else
@@ -992,11 +992,11 @@ bool FModuleSongLoader::LoadMOD(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 		}
 	}
 
-	// ChipTracker writes its signature before the song length
+	// ChipTracker writes the signature before the song length
 	if (Tracker == MOD_Tracker::CHIPTRACKER)
 		F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::CURRENT, 4));
 
-	// The byte after the song length is the restart position in NoiseTracker and ChipTracker, the tempo in Ultimate Soundtracker and the track count in Soundtracker 2.6
+	// Byte after the song length is the restart position in NoiseTracker and ChipTracker, the tempo in Ultimate Soundtracker and the track count in Soundtracker 2.6
 	uint8 nOrders;
 	uint8 RestartOrTempo;
 	F_MOD_HANDLE_IO(rStream.ReadBE<uint8>(nOrders));
@@ -1040,7 +1040,7 @@ bool FModuleSongLoader::LoadMOD(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 			}
 		}
 
-		// ChipTracker stores the tracks that the song uses and Soundtracker 2.6 stores its track count
+		// ChipTracker stores the tracks that the song uses and Soundtracker 2.6 stores the track count
 		int nTracks = Tracker == MOD_Tracker::CHIPTRACKER ? 0 : RestartOrTempo;
 		for (int i = 0; i < nOrders; i++)
 		{
@@ -1061,7 +1061,7 @@ bool FModuleSongLoader::LoadMOD(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 			}
 		}
 
-		// The tracks follow the track lists and the signature
+		// Tracks follow the track lists and the signature
 		const int TrackStart = Tracker == MOD_Tracker::CHIPTRACKER ? 1984 : 1468;
 
 		rSong.AllocatePatterns(nOrders);
@@ -1069,7 +1069,7 @@ bool FModuleSongLoader::LoadMOD(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 		if (!MOD_LoadTrackPatterns(rStream, rSong.m_Patterns, aaaTracks, TrackStart, Tracker))
 			return false;
 
-		// The sample data follows the tracks
+		// Sample data follows the tracks
 		F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::BEGIN, TrackStart + nTracks * 64 * 4));
 	}
 	else
@@ -1080,7 +1080,7 @@ bool FModuleSongLoader::LoadMOD(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 		for (int i = 0; i < 128; i++)
 			rSong.m_aOrders[i] = aOrders[i];
 
-		// An 8 channel StarTrekker order counts 4 channel patterns and an 8 channel pattern is two of them
+		// 8 channel StarTrekker order counts 4 channel patterns and an 8 channel pattern is two of them
 		if (Tracker == MOD_Tracker::STARTREKKER && nChannels == 8)
 		{
 			for (int i = 0; i < 128; i++)
@@ -1089,7 +1089,7 @@ bool FModuleSongLoader::LoadMOD(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 
 		rSong.AllocatePatterns(nPatterns);
 
-		// Old mod format doesn't have signature bytes
+		// Old mod format has no signature bytes
 		if (nSamples != 15)
 			F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::CURRENT, 4));
 
@@ -1097,7 +1097,7 @@ bool FModuleSongLoader::LoadMOD(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 		if (Tracker == MOD_Tracker::DIGITAL_TRACKER)
 			F_MOD_HANDLE_IO(rStream.Seek(FSeekOrigin::CURRENT, 4));
 
-		// The file must hold every pattern the orders use
+		// File must hold every pattern the orders use
 		const fint nFilePatterns = (rStream.GetSize() - rStream.GetPosition()) / (64 * 4 * nChannels);
 		if (nFilePatterns < nPatterns)
 		{

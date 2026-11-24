@@ -152,7 +152,7 @@ private:
 	void PauseVoice();
 	// Resumes a voice stopped by a note cut
 	void ResumeNoteCut();
-	// Plays the delayed note on its tick
+	// Plays the delayed note on the delay tick
 	void DoNoteDelay();
 
 	// Returns true if the row has a tone portamento
@@ -161,7 +161,7 @@ private:
 	bool IsKeyOffNote() const { return m_Note.m_NoteNumber == F_MOD_NOTE_KEY_OFF; }
 	// Returns true if the channel is an AdLib channel
 	bool IsAdlibChannel() const { return GetSong()->GetAdlibChannel(GetChannel()) != -1; }
-	// Returns true if the song has a FLAG_* flag
+	// Returns true if a FLAG_* flag is set
 	bool HasSongFlag(int Flag) const { return GetSong()->HasFlag(Flag); }
 	// Returns the ST3 song
 	const FModuleSong_ST3* GetSong() const { return m_pSequencer->GetSong(); }
@@ -191,6 +191,6 @@ private:
 	bool m_bKeyOff = false;
 	bool m_bNoteCut = false;
 	bool m_bAdlibKeyOff = false;
-	bool m_bResumeFromStart = false;		// A Q on a stopped voice restarts it when it resumes
+	bool m_bResumeFromStart = false;		// Q on a stopped voice restarts it when it resumes
 	bool m_bZeroVolumeCut = false;			// Zero volume optimization stopped the voice and only an instrument plays it again
 };

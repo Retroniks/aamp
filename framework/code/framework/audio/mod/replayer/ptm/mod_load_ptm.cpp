@@ -155,7 +155,7 @@ static void PTM_LoadPattern(const FArray<uint8>& File, uint32 Pos, const int nCh
 
 		if (Flags & PTM_CELL_VOLUME)
 		{
-			// A volume from 80h is none and one above 64 plays 64
+			// Volume from 80h is none and one above 64 plays 64
 			const uint8 Volume = pFile[Pos++];
 			rNote.m_VolumeColumn = Volume < PTM_NO_VOLUME ? uint8(FMin(Volume, FModuleChannel_Poly::MAX_VOLUME) + 1) : 0;
 		}
@@ -173,7 +173,7 @@ static void PTM_LoadPattern(const FArray<uint8>& File, uint32 Pos, const int nCh
 
 // ----------------------------------------------------------------
 // Function:	PTM_LoadSample
-// Description:	The data is byte deltas, also for 16-bit samples. N plays a reversed copy
+// Description:	Data is byte deltas, also for 16-bit samples. N plays a reversed copy
 // ----------------------------------------------------------------
 static void PTM_LoadSample(const FArray<uint8>& File, const uint8* pInstrument, FModuleSong_Poly::LInstrumentHeader& rHeader, FModuleInstrument& rInstrument,
 	FArray<FUniquePtr<FModuleSample>>& rSamples, const bool bDelta, const bool bReverse, bool& rbTruncated)

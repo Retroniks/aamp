@@ -7,7 +7,7 @@
 #include "mod_channel_dt.h"
 
 constexpr uint64 DT_FREQUENCY_SCALE			= 0x357400;		// 3421 * 1024, the GUS frequency is C4 frequency * 3421 * 1024 / (period * GUS rate)
-constexpr uint32 DT_FREQUENCY_MASK			= 0xFFFE;		// The driver writes the frequency without bit 0
+constexpr uint32 DT_FREQUENCY_MASK			= 0xFFFE;		// Driver writes the frequency without bit 0
 constexpr uint16 DT_FADE_VOLUME				= 0xFFFF;		// Fadeout volume at the start of a note
 constexpr uint16 DT_VOLUME_ENVELOPE_START	= 0x3F00;		// Volume envelope value at the start of a note
 constexpr uint16 DT_CENTRE_ENVELOPE_START	= 0x2000;		// Pan and frequency envelope value at the start of a note
@@ -113,7 +113,7 @@ enum
 
 // ----------------------------------------------------------------
 // Function:	DT_GetWave
-// Description:	Returns the vibrato or tremolo wave at a position of 0 - 3F, where the ramp turns its sign in the second half
+// Description:	Returns the vibrato or tremolo wave at a position of 0 - 3F, where the ramp changes sign in the second half
 // ----------------------------------------------------------------
 static uint8 DT_GetWave(const uint8 Form, const uint8 Pos)
 {
@@ -193,7 +193,7 @@ void FModuleChannel_DT::ComputeFinalVolume(int& rVolumeL, int& rVolumeR) const
 
 // ----------------------------------------------------------------
 // Function:	UpdateChannel
-// Description:	The pan envelope moves the pan by up to the distance to the nearer side
+// Description:	Pan envelope moves the pan by up to the distance to the nearer side
 // ----------------------------------------------------------------
 void FModuleChannel_DT::UpdateChannel()
 {
@@ -212,7 +212,7 @@ void FModuleChannel_DT::UpdateChannel()
 	const uint8 GusPan = uint8(Pan + (sint8(EnvelopePan) * Range >> 5));
 	if (GusPan != m_GusPan)
 	{
-		// The driver only sends a changed pan, so a pan of 0 is never sent
+		// Driver only sends a changed pan, so a pan of 0 is never sent
 		m_GusPan = GusPan;
 		m_VoicePan = GusPan;
 		FlagMixerChange(F_MOD_MIXERCHANGE_VOLUME);
@@ -228,7 +228,7 @@ void FModuleChannel_DT::UpdateChannel()
 
 // ----------------------------------------------------------------
 // Function:	UpdateVoice
-// Description:	An offset without a start stops the voice
+// Description:	Offset without a start stops the voice
 // ----------------------------------------------------------------
 void FModuleChannel_DT::UpdateVoice()
 {
@@ -236,7 +236,7 @@ void FModuleChannel_DT::UpdateVoice()
 
 	if (m_bStart)
 	{
-		// A retrigger starts the voice with the loop E8x set
+		// Retrigger starts the voice with the loop E8x set
 		m_iVoiceInstrument = m_iInstrument;
 		m_iVoiceSample = m_iSample;
 		m_Variant = m_iSample < FModuleSong_DT::MAX_SAMPLES ? GetControlVariant(m_iSample) : FModuleSong_DT::SAMPLE_VARIANT_NONE;
@@ -282,7 +282,7 @@ void FModuleChannel_DT::UpdateVoice()
 		FlagMixerChange(F_MOD_MIXERCHANGE_VOLUME);
 	}
 
-	// The frequency envelope scales the period and the auto vibrato adds to it
+	// Frequency envelope scales the period and the auto vibrato adds to it
 	const uint32 GusRate = pSong->GetGusRate();
 	const uint32 FrequencyEnvelope = m_aEnvelopes[FModuleSong_DT::ENVELOPE_FREQUENCY].m_Value >> 8;
 	const uint32 Scaled = uint32(uint64(m_Period) * DT_FREQUENCY_ENVELOPE_FACTORS[FrequencyEnvelope & 0x3F]) >> 16;
@@ -302,7 +302,7 @@ void FModuleChannel_DT::UpdateVoice()
 
 // ----------------------------------------------------------------
 // Function:	RunRow
-// Description:	The row starts from the period and volume before a vibrato, arpeggio, tremolo or tremor
+// Description:	Row starts from the period and volume before a vibrato, arpeggio, tremolo or tremor
 // ----------------------------------------------------------------
 void FModuleChannel_DT::RunRow(const int iPattern, const int Row, const bool bRepeat)
 {
@@ -353,7 +353,7 @@ void FModuleChannel_DT::RunTick(const int Tick)
 
 // ----------------------------------------------------------------
 // Function:	ReadNote
-// Description:	The play range search has no end, so a note past the last entry reads the next instrument
+// Description:	Play range search has no end, so a note past the last entry reads the next instrument
 // ----------------------------------------------------------------
 void FModuleChannel_DT::ReadNote(const uint8* pCell)
 {
@@ -396,7 +396,7 @@ void FModuleChannel_DT::ReadNote(const uint8* pCell)
 		rFrequency.m_Step &= 0xFF00;
 		rFrequency.m_Ticks = 0;
 
-		// An entry without a sample plays volume 0
+		// Entry without a sample plays volume 0
 		const uint8 VolumeFlags = Byte(DT_ENTRY_VOLUME_FLAGS);
 		if (VolumeFlags & ENTRY_USED)
 		{
@@ -405,7 +405,7 @@ void FModuleChannel_DT::ReadNote(const uint8* pCell)
 		if (VolumeFlags & ENTRY_ENVELOPE)
 			StartEnvelope(rVolume, VolumeFlags & ENTRY_ENVELOPE_MASK);
 
-		// The pan of the entry becomes the pan of the channel
+		// Pan of the entry becomes the pan of the channel
 		const uint8 PanFlags = Byte(DT_ENTRY_PAN_FLAGS);
 		if (PanFlags & ENTRY_USED)
 			m_pSequencer->SetInstrumentPan(GetChannel(), Byte(DT_ENTRY_PAN));
@@ -428,7 +428,7 @@ void FModuleChannel_DT::ReadNote(const uint8* pCell)
 	}
 	else if (Note != 0)
 	{
-		// A note with tone portamento only sets the target
+		// Note with tone portamento only sets the target
 		m_Note = Note;
 		m_NotePeriod = DT_PERIODS[Note - 1];
 		if ((pCell[3] & 0xF) == EFFECT_TONE_PORTA)
@@ -443,7 +443,7 @@ void FModuleChannel_DT::ReadNote(const uint8* pCell)
 
 // ----------------------------------------------------------------
 // Function:	StartSample
-// Description:	The voice ends at the loop end or the last byte, whichever comes first
+// Description:	Voice ends at the loop end or the last byte, whichever comes first
 // ----------------------------------------------------------------
 void FModuleChannel_DT::StartSample()
 {
@@ -488,7 +488,7 @@ void FModuleChannel_DT::RunRowEffect1(const uint8* pCell)
 			break;
 		case EFFECT_TONE_PORTA:
 		{
-			// The speed is negative for a target below the period
+			// Speed is negative for a target below the period
 			const uint8 Speed = GetMemory(m_PortaParam, Param);
 			m_NotePeriod = 0;
 			rColumn.SetWord(0, uint16(m_Period >= m_PortaTarget ? -(Speed << 3) : Speed << 3));
@@ -496,7 +496,7 @@ void FModuleChannel_DT::RunRowEffect1(const uint8* pCell)
 		}
 		case EFFECT_VIBRATO:
 		{
-			// The vibrato also plays on the row and keeps its period for the row
+			// Vibrato also plays on the row and keeps the period for the row
 			const uint8 Value = GetNibbleMemory(m_VibratoParam, Param);
 			rColumn.m_aData[2] = Value >> 4;
 			rColumn.m_aData[3] = Value & 0xF;
@@ -584,7 +584,7 @@ void FModuleChannel_DT::RunRowEffect2(const uint8* pCell)
 
 // ----------------------------------------------------------------
 // Function:	RunRowSharedEffect
-// Description:	A pattern delay doesn't repeat B, D or 9xx
+// Description:	Pattern delay does not repeat B, D or 9xx
 // ----------------------------------------------------------------
 void FModuleChannel_DT::RunRowSharedEffect(LColumn& rColumn, const uint8 Param, const uint8* pCell)
 {
@@ -689,7 +689,7 @@ void FModuleChannel_DT::RunRowExtended(LColumn& rColumn, const uint8 Param, cons
 			SetNoteCut(rColumn, Value);
 			break;
 		case EXTENDED_NOTE_DELAY:
-			// Delays the note with its period and volume, nothing without a note
+			// Delays the note with the period and volume, nothing without a note
 			if (Value == 0 || m_NotePeriod == 0)
 				break;
 			rColumn.SetWord(2, m_NotePeriod);
@@ -705,7 +705,7 @@ void FModuleChannel_DT::RunRowExtended(LColumn& rColumn, const uint8 Param, cons
 			break;
 		case EXTENDED_SAMPLE_OFFSET:
 		{
-			// The offset is (param 1 & 0Fh) << 16 | param 2 << 8, up to the sample end
+			// Offset is (param 1 & 0Fh) << 16 | param 2 << 8, up to the sample end
 			const uint32 Offset = uint32(pCell[4] & 0xF) << 16 | uint32(pCell[5]) << 8;
 			m_Offset = Offset < m_SampleEnd ? Offset : m_SampleEnd - 1;
 			m_bStart = true;
@@ -716,7 +716,7 @@ void FModuleChannel_DT::RunRowExtended(LColumn& rColumn, const uint8 Param, cons
 
 // ----------------------------------------------------------------
 // Function:	RunTickEffect1
-// Description:	The arpeggio plays the base, first and second note in turn
+// Description:	Arpeggio plays the base, first and second note in turn
 // ----------------------------------------------------------------
 void FModuleChannel_DT::RunTickEffect1(const int Tick)
 {
@@ -734,7 +734,7 @@ void FModuleChannel_DT::RunTickEffect1(const int Tick)
 			break;
 		case EFFECT_TONE_PORTA:
 		{
-			// The period wraps in 16 bits and the slide ends at the target
+			// Period wraps in 16 bits and the slide ends at the target
 			const uint16 Speed = rColumn.GetWord(0);
 			if (Speed == 0)
 				break;
@@ -767,7 +767,7 @@ void FModuleChannel_DT::RunTickEffect1(const int Tick)
 
 // ----------------------------------------------------------------
 // Function:	RunTickEffect2
-// Description:	The multi retrigger changes the volume after it starts the voice again
+// Description:	Multi retrigger changes the volume after it starts the voice again
 // ----------------------------------------------------------------
 void FModuleChannel_DT::RunTickEffect2()
 {
@@ -845,7 +845,7 @@ void FModuleChannel_DT::RunTickEffect2()
 
 // ----------------------------------------------------------------
 // Function:	RunTickExtended
-// Description:	The E command of the row picks the handler
+// Description:	E command of the row picks the handler
 // ----------------------------------------------------------------
 void FModuleChannel_DT::RunTickExtended(LColumn& rColumn)
 {
@@ -923,7 +923,7 @@ void FModuleChannel_DT::DoPortamento(LColumn& rColumn, const uint8 Param, const 
 
 // ----------------------------------------------------------------
 // Function:	DoVibrato
-// Description:	The position moves before the wave plays
+// Description:	Position moves before the wave plays
 // ----------------------------------------------------------------
 void FModuleChannel_DT::DoVibrato(LColumn& rColumn)
 {
@@ -937,7 +937,7 @@ void FModuleChannel_DT::DoVibrato(LColumn& rColumn)
 
 // ----------------------------------------------------------------
 // Function:	DoTremolo
-// Description:	The volume goes no lower than 1 and up to 255
+// Description:	Volume goes no lower than 1 and up to 255
 // ----------------------------------------------------------------
 void FModuleChannel_DT::DoTremolo(LColumn& rColumn)
 {
@@ -987,7 +987,7 @@ void FModuleChannel_DT::SetNoteCut(LColumn& rColumn, const uint8 Ticks)
 
 // ----------------------------------------------------------------
 // Function:	RunEnvelope
-// Description:	A segment steps for x - 1 ticks and then sets the next point, holding at the sustain point until a key off
+// Description:	Segment steps for x - 1 ticks and then sets the next point, holding at the sustain point until a key off
 // ----------------------------------------------------------------
 void FModuleChannel_DT::RunEnvelope(LEnvelope& rEnvelope, const FModuleSong_DT::LEnvelope Kind)
 {
@@ -1009,7 +1009,7 @@ void FModuleChannel_DT::RunEnvelope(LEnvelope& rEnvelope, const FModuleSong_DT::
 	if (Flags & 0x10 && LastPoint == (Flags & 0xF) && rEnvelope.m_State != ENVELOPE_RELEASED)
 		rEnvelope.m_State = ENVELOPE_SUSTAINED;
 
-	// The loop goes back from its end point to its start point
+	// Loop goes back from the end point to the start point
 	const uint8 Point = uint8((Flags & 0x20 && LastPoint == Loop >> 4 ? Loop & 0xF : LastPoint) + 1);
 	rEnvelope.m_Point = Point;
 	rEnvelope.m_Value = uint16(pEnvelope[Point * 2 - 1] << 8);
@@ -1040,7 +1040,7 @@ void FModuleChannel_DT::StartEnvelope(LEnvelope& rEnvelope, const uint8 iEnvelop
 
 // ----------------------------------------------------------------
 // Function:	GetControlVariant
-// Description:	A loop needs the loop bit, so bidirectional alone plays no loop
+// Description:	Loop needs the loop bit, so bidirectional alone plays no loop
 // ----------------------------------------------------------------
 FModuleSong_DT::LSampleVariant FModuleChannel_DT::GetControlVariant(const int iSample) const
 {

@@ -316,7 +316,7 @@ static bool PSM_LoadPattern(const PSM_Chunk& Chunk, int iPattern, bool bPlayed, 
 				Event.m_Effect = pData[Pos++];
 				Event.m_Mask |= FModuleNote::MASK_EFFECT;
 
-				// MLPR skips the param bytes its table gives, so an effect past it can't be read
+				// MLPR skips the param bytes of the effect table, so an effect past it cannot be read
 				const int nParams = FModuleChannel_PSM::GetEffectParamCount(Event.m_Effect);
 				if (nParams < 0)
 				{
@@ -329,7 +329,7 @@ static bool PSM_LoadPattern(const PSM_Chunk& Chunk, int iPattern, bool bPlayed, 
 					return false;
 				}
 
-				// The sample offset is kept in 256 byte steps
+				// Sample offset is kept in 256 byte steps
 				if (Event.m_Effect == FModuleChannel_PSM::EFFECT_SAMPLE_OFFSET)
 				{
 					if (pData[Pos] != 0 || pData[Pos + 2] != 0)
@@ -396,7 +396,7 @@ static bool PSM_LoadPattern(const PSM_Chunk& Chunk, int iPattern, bool bPlayed, 
 
 // ----------------------------------------------------------------
 // Function:	PSM_LoadSample
-// Description:	Both formats use the same type bits. The Sound Blaster drivers start a loop one sample before its start and never play the last sample
+// Description:	Both formats use the same type bits. The Sound Blaster drivers start a loop one sample before the loop start and never play the last sample
 // ----------------------------------------------------------------
 static void PSM_LoadSample(const uint8 Type, const uint32 Length, const uint32 RepeatStart, const uint32 RepeatEnd, const uint8* pData, const uint32 nData, const uint8 Volume, FModuleInstrument& rInstrument, FArray<FUniquePtr<FModuleSample>>& rSamples, bool& rbTruncated, bool& rbInvalidLoop)
 {
@@ -412,7 +412,7 @@ static void PSM_LoadSample(const uint8 Type, const uint32 Length, const uint32 R
 
 	if (Type & PSM_SAMPLE_TYPE_LOOP && Length > 0)
 	{
-		// A loop that ends past the data loops there in MASI with the bytes after the sample, which aamp ends at the data
+		// Loop that ends past the data loops there in MASI with the bytes after the sample, which aamp ends at the data
 		const uint32 LoopStart = RepeatStart > 0 ? RepeatStart - 1 : 0;
 		const uint32 LoopEnd = FMin(RepeatEnd > 0 ? RepeatEnd - 1 : 0, Length);
 
@@ -429,7 +429,7 @@ static void PSM_LoadSample(const uint8 Type, const uint32 Length, const uint32 R
 	if (rSample.m_nSamples == 0)
 		return;
 
-	// A sample of one byte plays nothing but still starts, so it is kept as one silent sample
+	// Sample of one byte plays nothing but still starts, so it is kept as one silent sample
 	uint32 nPlayed = uint32(rSample.m_nSamples);
 	if (rSample.m_LoopMode == FModuleWaveform::LLoopMode::NONE)
 	{
@@ -521,7 +521,7 @@ bool FModuleSongLoader::LoadPSM(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 		return false;
 	}
 
-	// The later MASI of Sinaria names patterns with 8 characters and has other script ops, which MLPR v3.50 doesn't read
+	// Later MASI of Sinaria names patterns with 8 characters and has other script ops, which MLPR v3.50 does not read
 	for (const PSM_Chunk& Pattern : Patterns)
 	{
 		if (Pattern.m_Size >= 8 && PSM_Read32(Pattern.m_pData + 4) == PSM_Id("PATT"))
@@ -555,7 +555,7 @@ bool FModuleSongLoader::LoadPSM(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 		PatternNotes.SetNum(Patterns.GetNum());
 		PatternRows.SetNum(Patterns.GetNum());
 
-		// MLPR reads the events of every channel on a row and runs the effects of the song channels only, so an event past them plays on a channel of its own
+		// MLPR reads the events of every channel on a row and runs the effects of the song channels only, so an event past them plays on a separate channel
 		PSM_PatternWarnings Warnings;
 		for (int i = 0; i < Patterns.GetNum(); i++)
 		{
@@ -643,7 +643,7 @@ bool FModuleSongLoader::LoadPSM(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 			FLog::Warning("PSM: Invalid loop points, disable looping");
 	}
 
-	// The script of the first song sets the speed and tempo before its first pattern
+	// Script of the first song sets the speed and tempo before the first pattern
 	int InitialSpeed = 1;
 	int InitialTempo = 125;
 	for (const FModuleSong_PSM::LLine& Line : rSong.m_SubSongs[0].m_Lines)
@@ -686,7 +686,7 @@ bool FModuleSongLoader::LoadPSM(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 
 // ----------------------------------------------------------------
 // Function:	PSM16_ReadName
-// Description:	A name ends at the first null, the rest of the field can be left from an older name
+// Description:	Name ends at the first null, the rest of the field can be left from an older name
 // ----------------------------------------------------------------
 static FString PSM16_ReadName(const uint8* pName, int MaxLength)
 {
@@ -776,7 +776,7 @@ static bool PSM16_LoadPattern(const uint8* pData, uint32 Size, int iPattern, int
 				Event.m_EffectParam = pData[Pos++];
 				Event.m_Mask |= FModuleNote::MASK_EFFECT;
 
-				// The sample offset has two more bytes and is kept in 256 byte steps
+				// Sample offset has two more bytes and is kept in 256 byte steps
 				if (Event.m_Effect == FModuleChannel_PSM16::EFFECT_SAMPLE_OFFSET)
 				{
 					if (Size - Pos < 2)
@@ -972,7 +972,7 @@ bool FModuleSongLoader::LoadPSM16(FUniquePtr<FModuleSong>& rResult, const FArray
 			FLog::Warning("PSM: Invalid loop points, disable looping");
 	}
 
-	// The play channels run their effects and have a pan
+	// Play channels run their effects and have a pan
 	rSong.m_OrderWrap = uint16(SongLength - 2);
 	rSong.m_nPlayChannels = uint8(nPlayChannels);
 	for (int i = 0; i < nPlayChannels; i++)

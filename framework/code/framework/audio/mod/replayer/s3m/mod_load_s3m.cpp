@@ -9,8 +9,8 @@
 // - An Oxx offset at or past the loop end of a looped sample wraps into the loop as GUS (SB does not play the note)
 // - An instrument without a note keeps the playing sample as GUS (SB swaps to the new sample at the playing position and after ^^ plays it without loop)
 // - A Qxy retrigger restarts the sample as GUS (SB keeps the distance to the sample end so a sample that ran out stays silent)
-// - An instrument without a note or a note with G after the zero volume optimization stays silent as SB (GUS plays the sample from its loop)
-// - Stereo samples (sample flag bit 1), which ST3 doesn't support, play in stereo as in XM and IT
+// - An instrument without a note or a note with G after the zero volume optimization stays silent as SB (GUS plays the sample from the loop)
+// - Stereo samples (sample flag bit 1), which ST3 does not support, play in stereo as in XM and IT
 //
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
@@ -268,7 +268,7 @@ static bool S3M_LoadInstrument(FReader& rStream, FModuleInstrument& rInstrument,
 		rSample.m_nSamples = S3MSample.m_Length;
 		rSample.m_RelativeNote = 0;
 
-		// ST3 turns off a loop that ends at its start
+		// ST3 turns off a loop that ends at the loop start
 		if ((S3MSample.m_Flags & S3M_SAMPLE_FLAG_LOOP) && S3MSample.m_LoopEnd != S3MSample.m_LoopStart)
 			rSample.m_LoopMode = FModuleWaveform::LLoopMode::FORWARD;
 		else
@@ -348,7 +348,7 @@ static bool S3M_LoadInstrument(FReader& rStream, FModuleInstrument& rInstrument,
 			pInfo->m_InstrumentNames.PushBack(Name);
 		}
 
-		// An AdLib instrument has no samples and is only played by AdLib channels
+		// AdLib instrument has no samples and is only played by AdLib channels
 		rInstrument.m_bValid = false;
 		rInstrument.m_bAdlib = true;
 		rInstrument.m_Adlib.m_Volume = S3MAdlib.m_Volume;
@@ -406,7 +406,7 @@ static void S3M_AddRow(FArray<FModuleNote>& rNotes, FModuleNote aRow[F_MOD_MAX_C
 // ----------------------------------------------------------------
 static bool S3M_LoadPattern(FReader& rStream, FModulePattern& rPattern, int aChannelMap[32], int nChannels, int nOctaves, int& rnIgnoredNotes, const bool bImpulseTracker)
 {
-	// The length includes itself. ST3 reads the bytes past it as mostly zero while IT2 reads the full length
+	// Length includes itself. ST3 reads the bytes past it as mostly zero while IT2 reads the full length
 	uint16 ByteLength;
 	F_MOD_HANDLE_IO(rStream.ReadLE(ByteLength));
 
@@ -479,7 +479,7 @@ static bool S3M_LoadPattern(FReader& rStream, FModulePattern& rPattern, int aCha
 					// ST3 reads a volume of 255 as no volume
 					rNote.m_VolumeColumn = 0;
 					if (Volume != 255)
-						rNote.m_VolumeColumn = FMin(Volume, uint8(64)) + 1; // 0 = no volume change, that's why +1 is needed
+						rNote.m_VolumeColumn = FMin(Volume, uint8(64)) + 1; // 0 = no volume change, hence the +1
 				}
 
 				// Has command
@@ -593,7 +593,7 @@ static void S3M_SetInitialPanning(const uint8 aChannelSettings[32], const uint8 
 static float32 S3M_GetAdlibGain(const uint8 HeaderMasterVolume)
 {
 	// ST3 scales the samples by the master volume but not the AdLib channels, while aamp plays the samples at the same level
-	// The gain keeps the balance of DOS ST3 on the SB, where a sample on one side of a stereo song plays at twice the level of a centred one in aamp
+	// Gain keeps the balance of DOS ST3 on the SB, where a sample on one side of a stereo song plays at twice the level of a centred one in aamp
 	const bool bStereo = (HeaderMasterVolume & S3M_MASTERVOLUME_STEREO) != 0;
 	int MasterVolume = HeaderMasterVolume & 127;
 
@@ -625,7 +625,7 @@ static void S3M_GetTrackerHints(FReader& rStream, const FArrayView<uint16>& Inst
 		if (rStream.Seek(FSeekOrigin::BEGIN, Offset + 0x30) && rStream.ReadNE(aName) && FStringView(aName, sizeof(aName)).Find("PSM2S3M") != F_STRING_INVALID_POSITION)
 			rHints.m_bPSM2S3M = true;
 
-		// The length and GUS address of an empty or PCM sample
+		// Length and GUS address of an empty or PCM sample
 		uint8 Type;
 		uint32 Length;
 		uint16 GusAddress;
@@ -650,7 +650,7 @@ static void S3M_GetTrackerHints(FReader& rStream, const FArrayView<uint16>& Inst
 // ----------------------------------------------------------------
 static bool S3M_IsSavedOnSB(const S3M_Header& Header, const S3M_TrackerHints& Hints)
 {
-	// SB writes 1 as every address and GUS puts its first sample at 1, so a single sample could be either
+	// SB writes 1 as every address and GUS puts the first sample at 1, so a single sample could be either
 	return Header.m_CreatedWith >> 12 == S3M_TRACKER_SCREAM_TRACKER && Hints.m_GusAddresses == 1 && Hints.m_nGusAddresses >= 2;
 }
 
@@ -694,7 +694,7 @@ static const char* S3M_GetConverterName(const S3M_Header& Header)
 {
 	const bool bPanSettings = Header.m_DefaultPanSetting == 252;
 
-	// The S3M rips of Epic MegaGames PSM music save as ST3.20 with an ultra click removal of 16 and only the ST3.00 volume slides flag
+	// S3M rips of Epic MegaGames PSM music save as ST3.20 with an ultra click removal of 16 and only the ST3.00 volume slides flag
 	if (Header.m_CreatedWith == S3M_CREATEDWITH_ST320 && Header.m_UltraClickRemoval == 16 && Header.m_Flags == S3M_FLAG_ST300_VOLUMESLIDES && bPanSettings)
 		return "PSM to S3M";
 
@@ -757,7 +757,7 @@ static FString S3M_GetTrackerName(const S3M_Header& Header, const uint8 aChannel
 			if ((CreatedWith & 0xFF00) == S3M_CREATEDWITH_NESMUSA)
 				return "NESMusa" + VersionName;
 
-			// Liquid Tracker identifies as OpenMPT with an ultra click removal of 16, which OpenMPT only writes with its full version from 1.29
+			// Liquid Tracker identifies as OpenMPT with an ultra click removal of 16, which OpenMPT only writes with the full version from 1.29
 			if (Reserved == 0 && Header.m_UltraClickRemoval == 16 && aChannelSettings[1] != 1)
 				return "Liquid Tracker" + VersionName;
 			if (CreatedWith == S3M_CREATEDWITH_GRAOUMF_TRACKER)
@@ -825,7 +825,7 @@ static FString S3M_GetTrackerName(const S3M_Header& Header, const uint8 aChannel
 	if (Hints.m_bHasSampleData && Hints.m_GusAddresses == 0 && CreatedWith != S3M_CREATEDWITH_ST300)
 		return S3M_GetConverterName(Header);
 
-	// 3.21 writes 3.20 as its version
+	// 3.21 writes 3.20 as the version
 	const char* pDriver = S3M_IsSavedOnGUS(Header, Hints) ? " (GUS)" : " (SB)";
 	if (CreatedWith == S3M_CREATEDWITH_ST320)
 		return FString("Scream Tracker 3.20 - 3.21") + pDriver;
@@ -964,7 +964,7 @@ bool FModuleSongLoader::LoadS3M(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 	S3M_TrackerHints Hints;
 	S3M_GetTrackerHints(rStream, InstrumentPointers, Hints);
 
-	// A stereo song saved on the SB plays its samples at the SB Pro rate
+	// Stereo song saved on the SB plays the samples at the SB Pro rate
 	const bool bStereo = (Header.m_MasterVolume & S3M_MASTERVOLUME_STEREO) != 0;
 	if (bStereo && S3M_IsSavedOnSB(Header, Hints))
 		Flags |= S3M_FLAG_SBPRO_STEREO;
@@ -977,7 +977,7 @@ bool FModuleSongLoader::LoadS3M(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 	// Set initial panning
 	S3M_SetInitialPanning(aChannelSettings, aPanSettings, aChannelMap, rSong.m_aInitialPanning);
 
-	// A mono song plays every channel at the centre, including the pans of S8x
+	// Mono song plays every channel at the centre, including the pans of S8x
 	if (!bStereo)
 		rSong.m_PanningSeparation = 0;
 
@@ -996,7 +996,7 @@ bool FModuleSongLoader::LoadS3M(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 
 	// Load patterns
 	{
-		// A pattern that is not in the file plays as 64 empty rows
+		// Pattern that is not in the file plays as 64 empty rows
 		int nPatterns = Header.m_nPatterns;
 		for (int i = 0; i < rSong.m_nOrders; i++)
 		{
@@ -1085,7 +1085,7 @@ bool FModuleSongLoader::LoadS3M(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 // ----------------------------------------------------------------
 void FModuleSongLoader::ConvertS3MToIT(FModuleSong_IT& rSong, const S3M_ConvertITParams& Params)
 {
-	// The AdLib channels, gain and flags of ST3 are dropped, as IT2 plays every channel as a sample channel
+	// AdLib channels, gain and flags of ST3 are dropped, as IT2 plays every channel as a sample channel
 	rSong.m_InitialTempo = FMax(Params.m_InitialTempo, uint8(31));
 	rSong.m_InitialGlobalVolume = uint8(Params.m_GlobalVolume * 2);
 	rSong.m_PanningSeparation = 128;
@@ -1182,7 +1182,7 @@ void FModuleSongLoader::ConvertS3MToIT(FModuleSong_IT& rSong, const S3M_ConvertI
 			{
 				uint8& rParam = Note.m_EffectParam;
 
-				// IT2 keeps D as it is because its conversion of D tests the command in place of the parameter and never runs
+				// IT2 keeps D as it is because the IT2 conversion of D tests the command in place of the parameter and never runs
 				switch (Note.m_Effect)
 				{
 					case FModuleChannel_IT::CMD_BREAK_TO_ROW:

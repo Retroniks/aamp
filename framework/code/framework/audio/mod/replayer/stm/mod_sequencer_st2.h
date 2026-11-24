@@ -62,6 +62,6 @@ private:
 	uint8 m_TickRate = 0;										// Ticks per second of the tick
 	uint8 m_NextTickRate = 0;									// Ticks per second of the next tick
 	uint8 m_PlayedTickRate = 0;									// Ticks per second of the last tick
-	bool m_bChangePattern = false;								// The next row enters the next order
-	bool m_bEnded = false;										// The song ends
+	bool m_bChangePattern = false;								// Next row enters the next order
+	bool m_bEnded = false;										// Song ends
 };

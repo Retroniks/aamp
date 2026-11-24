@@ -30,7 +30,7 @@ FModuleChannel* FModuleSequencer_PSM16::CreateChannel()
 
 // ----------------------------------------------------------------
 // Function:	CollectVirtualChannels
-// Description:	The channels past the play channels have no pan
+// Description:	Channels past the play channels have no pan
 // ----------------------------------------------------------------
 void FModuleSequencer_PSM16::CollectVirtualChannels(const FArray<FModuleChannel*>& Channels, FArray<FModuleVirtualChannel*>& rVirtualChannels)
 {
@@ -80,7 +80,7 @@ bool FModuleSequencer_PSM16::StepPatternDelay()
 
 	m_CurLine++;
 
-	// A pattern delay of n plays the row n - 1 more times with only the effects
+	// Pattern delay of n plays the row n - 1 more times with only the effects
 	if (m_PatternDelaySet != 0)
 	{
 		m_PatternDelay = m_PatternDelaySet;
@@ -174,7 +174,7 @@ void FModuleSequencer_PSM16::DoPatternJump(int iOrder)
 
 // ----------------------------------------------------------------
 // Function:	DoPatternBreak
-// Description:	The break row is kept until the end of a pattern clears it
+// Description:	Break row is kept until the end of a pattern clears it
 // ----------------------------------------------------------------
 void FModuleSequencer_PSM16::DoPatternBreak(int Row)
 {
@@ -184,7 +184,7 @@ void FModuleSequencer_PSM16::DoPatternBreak(int Row)
 
 // ----------------------------------------------------------------
 // Function:	DoPatternLoop
-// Description:	The loop row and count are global and kept from pattern to pattern
+// Description:	Loop row and count are global and kept from pattern to pattern
 // ----------------------------------------------------------------
 void FModuleSequencer_PSM16::DoPatternLoop(int Count)
 {
@@ -199,7 +199,7 @@ void FModuleSequencer_PSM16::DoPatternLoop(int Count)
 	else if (--m_LoopCount == 0)
 		return;
 
-	// The row is logged as the loop row until the jump reads it
+	// Row is logged as the loop row until the jump reads it
 	m_CurLine = m_LoopLine;
 	m_BreakFlag = BREAK_LOOP;
 	m_pState->SetRow(m_CurLine);
@@ -229,7 +229,7 @@ bool FModuleSequencer_PSM16::EnterOrder()
 	if (m_bOrderWrapped)
 		m_iOrder = 0;
 
-	// MASI reads past its order list, which ends the song here
+	// MASI reads past the order list, which ends the song here
 	if (iOrder >= pSong->GetNumOrders())
 	{
 		m_bEnded = true;

@@ -83,7 +83,7 @@ public:
 	static uint16 GetTablePeriod(int Position);
 
 private:
-	// Returns true if the channel runs its effects
+	// Returns true if the channel runs the effects
 	bool IsPlayChannel() const { return GetChannel() < m_pSequencer->GetSong()->GetNumPlayChannels(); }
 	// Returns the period of a note with the finetune of the channel
 	uint16 GetNotePeriod(uint8 Note) const { return GetTablePeriod((m_Finetune & 0xF) * PERIOD_TABLE_NOTES + Note - 1); }
@@ -162,5 +162,5 @@ private:
 	uint8 m_Glissando = 0;					// Glissando when not 0
 	uint8 m_Panning = 0;					// 0 - 15, sent at the next start
 	bool m_bPortaUp = false;				// Tone portamento up in pitch
-	bool m_bHasInstrument = false;			// An instrument has loaded
+	bool m_bHasInstrument = false;			// Instrument has loaded
 };

@@ -88,7 +88,7 @@ public:
 		EXTENDED_SAMPLE_OFFSET			= 0xF,
 	};
 
-	// Effect column with the state of its effects
+	// Effect column with the effect state
 	struct LColumn
 	{
 		// Sets a word of the data
@@ -238,5 +238,5 @@ private:
 	FModuleSong_DT::LSampleVariant m_Variant = FModuleSong_DT::SAMPLE_VARIANT_NONE;	// Variant of the sample the voice plays
 	uint8 m_iVoiceInstrument = 0;			// Instrument number the voice started with
 	uint8 m_iVoiceSample = 0;				// Sample the voice plays
-	bool m_bStart = false;					// The driver starts the voice
+	bool m_bStart = false;					// Driver starts the voice
 };

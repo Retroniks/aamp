@@ -358,11 +358,11 @@ bool FModuleReplayer::RenderFrame(FModuleFrame& rFrame)
 		// Process
 		if (m_State.GetTick() == 0)
 		{
-			// A jump on a repeated pattern delay row can end the section too
+			// Jump on a repeated pattern delay row can end the section too
 			const bool bPatternDelay = m_pSequencer->StepPatternDelay();
 			const bool bPlaying = bPatternDelay ? !m_State.m_bSectionEnded && !IsPatternDelayJumpRepeated() : ProcessRow();
 
-			// The next section plays its first row in this frame
+			// Next section plays the first row in this frame
 			if (!bPlaying && StartNextSection(rFrame))
 				ProcessRow();
 			else if (bPatternDelay)

@@ -206,7 +206,7 @@ F_INLINE static void StepLoopForward(int64& rPosition, uint8& rFlags, const int6
 	if (rPosition >= LoopEnd) [[unlikely]]
 	{
 		rPosition -= LoopEnd - LoopStart;
-		// A speed above the loop length wraps more than once
+		// Speed above the loop length wraps more than once
 		if (rPosition >= LoopEnd) [[unlikely]]
 			rPosition = LoopStart + (rPosition - LoopStart) % (LoopEnd - LoopStart);
 
@@ -278,11 +278,11 @@ F_INLINE static void StepWaveform(int64& rPosition, uint8& rFlags, const int64 S
 // ----------------------------------------------------------------
 F_INLINE static uint8 GetReleasedLoopFlags(uint8 Flags, const int64 Position, const FModuleWaveform::LLoopMode LoopMode, const int64 LoopStart)
 {
-	// The voice keeps its direction as in IT, where only a ping-pong loop plays in reverse
+	// Voice keeps the direction as in IT, where only a ping-pong loop plays in reverse
 	if (LoopMode != FModuleWaveform::LLoopMode::BIDIRECTIONAL)
 		Flags &= ~F_MOD_VOICE_FLAG_REVERSE;
 
-	// A voice before the loop start has not looped the new loop yet
+	// Voice before the loop start has not looped the new loop yet
 	if (Position < LoopStart)
 		Flags &= ~F_MOD_VOICE_FLAG_LOOPED;
 
@@ -325,7 +325,7 @@ F_INLINE static float32 CompressFilterOutput(const float32 Sample)
 
 // ----------------------------------------------------------------
 // Function:	RunResonantFilter
-// Description:	Run a sample through the resonant filter and compress its output
+// Description:	Run a sample through the resonant filter and compress the output
 // ----------------------------------------------------------------
 F_INLINE static float32 RunResonantFilter(float32 Sample, const float32 Gain, const float32 Feedback0, const float32 Feedback1, float32& rHistory0, float32& rHistory1)
 {
@@ -426,7 +426,7 @@ void FModuleVoice::ReleaseSustainLoop()
 	if (m_pWaveform == nullptr || m_pWaveform->GetSustainLoopMode() == FModuleWaveform::LLoopMode::NONE)
 		return;
 
-	// The voice keeps its position as in IT and a stopped voice resumes on the new loop
+	// Voice keeps the position as in IT and a stopped voice resumes on the new loop
 	SetLoop(m_pWaveform->GetLoopMode(), m_pWaveform->GetLoopStart(), m_pWaveform->GetLoopEnd());
 
 	m_Flags = GetReleasedLoopFlags(m_Flags, m_Position, m_LoopMode, m_LoopStart);
@@ -435,7 +435,7 @@ void FModuleVoice::ReleaseSustainLoop()
 
 // ----------------------------------------------------------------
 // Function:	SetBackwards
-// Description:	A ping-pong loop keeps its own direction
+// Description:	Ping-pong loop keeps a separate direction
 // ----------------------------------------------------------------
 void FModuleVoice::SetBackwards(const bool bBackwards)
 {
@@ -447,7 +447,7 @@ void FModuleVoice::SetBackwards(const bool bBackwards)
 
 // ----------------------------------------------------------------
 // Function:	SetPosition
-// Description:	A voice past the end of a sample without a loop stops
+// Description:	Voice past the end of a sample without a loop stops
 // ----------------------------------------------------------------
 void FModuleVoice::SetPosition(const uint SampleOffset)
 {
@@ -540,7 +540,7 @@ void FModuleVoice::Mix(const FAudioMixInfo& MixInfo, float32 OuterVolume)
 
 // ----------------------------------------------------------------
 // Function:	SetStartLoop
-// Description:	A new note starts on the sustain loop if the waveform has one
+// Description:	New note starts on the sustain loop if the waveform has one
 // ----------------------------------------------------------------
 void FModuleVoice::SetStartLoop()
 {
@@ -615,7 +615,7 @@ void FModuleVoice::MixFrames(const FAudioMixInfo& MixInfo, const float32 OuterVo
 	const int64 Speed = m_Speed;
 	const float32 RampSpeed = MOD_VOICE_RAMP_SPEED * MixInfo.m_SampleRateRcp;
 
-	// A downmixed stereo waveform plays the average of its channels on both sides
+	// Downmixed stereo waveform plays the average of the waveform channels on both sides
 	const float32 StereoDirect = m_bDownmix ? 0.5f : 1.0f;
 	const float32 StereoCross = m_bDownmix ? 0.5f : 0.0f;
 

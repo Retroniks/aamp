@@ -46,5 +46,5 @@ public:
 private:
 	LSampleHeader m_aSampleHeaders[MAX_SAMPLES];	// Sample headers by sample number - 1
 	uint8 m_TempoByte = 0;							// Tempo byte of the header
-	bool m_bEndStop = false;						// The order list ends at a 98
+	bool m_bEndStop = false;						// Order list ends at a 98
 };

@@ -147,7 +147,7 @@ public:
 private:
 	// Translates the note and sample and runs the command of the cell
 	void PreInitCommand();
-	// Mutes the slave of a channel that the song mutes
+	// Mutes the slave of a muted channel
 	void MuteSlave();
 	// Runs the command of the cell on the first tick of a row, InitCommandTable in IT
 	void InitCommand();
@@ -310,10 +310,10 @@ private:
 	void InitCommandZ();
 	// Returns the song, which is an IT song in the IT replayer
 	const FModuleSong_IT* GetSong() const;
-	// Returns true if the song has a SONG_FLAG_* flag
+	// Returns true if a SONG_FLAG_* flag is set
 	bool HasSongFlag(int Flag) const;
 
-	// Converts a note of the song to the note byte of IT, 253 - 255 for fade, cut and off
+	// Converts a note to the note byte of IT, 253 - 255 for fade, cut and off
 	static uint8 ToITNote(int Note);
 
 private:
@@ -372,5 +372,5 @@ private:
 	uint8 m_ChannelPan;								// Pan of new notes (0 - 64 or PAN_SURROUND)
 	uint8 m_ChannelVolume;							// Channel volume (0 - 64)
 
-	bool m_bMuted;									// The channel is muted in the song
+	bool m_bMuted;									// Channel is muted
 };

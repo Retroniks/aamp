@@ -109,7 +109,7 @@ private:
 	uint32 m_PortaSpeed = 0;				// Tone portamento speed in the pseudo period
 	uint32 m_Rate = 0;						// Rate GUS plays, 0 for none
 	uint16 m_Param = 0;						// Effect param of the row, the slide in the pseudo period for 1xx and 2xx
-	uint8 m_Effect = 0;						// Effect of the row, 0 after a tone portamento reached its target
+	uint8 m_Effect = 0;						// Effect of the row, 0 after a tone portamento reached the target
 	uint8 m_Note = 0;						// Last note that played, 0 for none
 	uint8 m_iInstrument = 0;				// Sample number, 0 for none
 	sint8 m_Volume = 0;						// 0 - 64
@@ -119,6 +119,6 @@ private:
 	uint8 m_TremoloParam = 0;				// Tremolo speed in the high and depth in the low nibble
 	uint8 m_WavePosition = 0;				// Vibrato and tremolo position, 0 - 63
 	uint8 m_SentVolume = 0;					// Volume the mixer plays
-	bool m_bKeyOn = false;					// The voice plays, a note cut stops it
+	bool m_bKeyOn = false;					// Voice plays, a note cut stops it
 	bool m_bStarted = false;				// GUS driver started the voice, else it starts at the next key on
 };

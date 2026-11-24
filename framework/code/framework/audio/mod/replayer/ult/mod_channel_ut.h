@@ -97,7 +97,7 @@ public:
 	void UpdateVoice();
 
 private:
-	// Runs a tick, where the row of the channel is read on the tick of its track delay
+	// Runs a tick, where the row of the channel is read on the tick of the track delay
 	void RunTick(int Tick);
 	// Reads the cell and fades the voice for a new note
 	void ReadCell(const uint8* pCell);
@@ -130,7 +130,7 @@ private:
 
 	// Driver: Fades the voice down before a new note
 	void FadeVoice();
-	// Driver: Stops the voice and sets its start, as a GUS address of the sample
+	// Driver: Stops the voice and sets the start, as a GUS address of the sample
 	void SetVoicePosition(int32 Start);
 	// Driver: Starts the voice with the control
 	void SetVoiceControl(uint8 Control);
@@ -186,8 +186,8 @@ private:
 	bool m_bVibrato = false;
 	bool m_bTremolo = false;
 	bool m_bPorta = false;
-	bool m_bFrequencyChanged = false;				// The frequency is sent after the tick
-	bool m_bVolumeChanged = false;					// The volume is sent after the tick
+	bool m_bFrequencyChanged = false;				// Frequency is sent after the tick
+	bool m_bVolumeChanged = false;					// Volume is sent after the tick
 
 	// GUS voice
 	int32 m_VoiceStart = 0;							// Start the driver set, relative to the start of the sample
@@ -197,6 +197,6 @@ private:
 	uint8 m_VoiceControl = 0;
 	uint8 m_iVoiceSample = 0;						// Sample number the voice plays
 	LSampleVariant m_Variant;						// Variant of the sample the voice plays
-	bool m_bVoiceRunning = false;					// The GUS voice runs
-	bool m_bVoicePositioned = false;				// The driver set a start the voice hasn't played from
+	bool m_bVoiceRunning = false;					// GUS voice runs
+	bool m_bVoicePositioned = false;				// True if the driver set a start the voice has not played from
 };

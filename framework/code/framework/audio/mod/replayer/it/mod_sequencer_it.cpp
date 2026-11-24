@@ -19,7 +19,7 @@ FModuleSequencer_IT::FModuleSequencer_IT(const FModuleSong* pSong, FModuleState*
 	F_ASSERT(pSong->IsTracker(FModuleTracker::IMPULSE_TRACKER));
 	m_GlobalVolume = uint8(pSong->GetInitialGlobalVolume());
 
-	// The MIDI configuration of the song or the default of IT2
+	// MIDI configuration of the song or the default of IT2
 	const FArray<char>& MIDIConfiguration = GetSong()->GetMIDIConfiguration();
 	if (MIDIConfiguration.GetNum() == MIDI_CONFIGURATION_SIZE)
 		FMemory::Copy(m_aMIDIConfiguration, MIDIConfiguration.GetPtr(), sizeof(m_aMIDIConfiguration));
@@ -35,7 +35,7 @@ FModuleSequencer_IT::FModuleSequencer_IT(const FModuleSong* pSong, FModuleState*
 		m_Slaves.PushBack(FUniquePtr<FModuleVirtualChannel_IT>(pSlave));
 	}
 
-	// The filters of the driver start off, the default start macro also resets them and IT2 sends the tick macro at the start of each tick
+	// Filters of the driver start off, the default start macro also resets them and IT2 sends the tick macro at the start of each tick
 	ResetFilters();
 
 	FModuleVirtualChannel_IT* pFirstSlave = m_Slaves.IsEmpty() ? nullptr : m_Slaves[0].GetPtr();
@@ -82,7 +82,7 @@ bool FModuleSequencer_IT::SetStartOrder(int iOrder)
 	if (iOrder < 0 || !m_pState->SetOrder(iOrder, 0))
 		return false;
 
-	// The order search starts after the order
+	// Order search starts after the order
 	m_ProcessOrder = uint16(iOrder - 1);
 
 	return true;
@@ -156,7 +156,7 @@ void FModuleSequencer_IT::ProcessVirtualChannels()
 		pSlave->UpdateMixer(nMixSamples);
 	}
 
-	// The start of the next tick with the host of the first slave
+	// Start of the next tick with the host of the first slave
 	if (!m_Slaves.IsEmpty())
 	{
 		FModuleVirtualChannel_IT* pFirstSlave = m_Slaves[0].GetPtr();
@@ -185,7 +185,7 @@ void FModuleSequencer_IT::SetGlobalVolume(int GlobalVolume)
 // ----------------------------------------------------------------
 void FModuleSequencer_IT::SetPatternJump(int iOrder)
 {
-	// The order search starts after the order
+	// Order search starts after the order
 	m_ProcessOrder = uint16(iOrder - 1);
 	m_ProcessRow = 0xFFFE;
 }
@@ -239,7 +239,7 @@ void FModuleSequencer_IT::SendMIDIMacro(const FModuleChannel_IT* pHost, FModuleV
 
 	for (;;)
 	{
-		// A macro of 32 characters runs on into the next one
+		// Macro of 32 characters runs on into the next one
 		int Byte = Input < MIDI_CONFIGURATION_SIZE ? uint8(m_aMIDIConfiguration[Input++]) : 0;
 
 		if (Byte == 0)
@@ -298,7 +298,7 @@ void FModuleSequencer_IT::SendMIDIMacro(const FModuleChannel_IT* pHost, FModuleV
 		if (Letter < 0 || Letter > 'z' - 'a')
 			continue;
 
-		// The MIDI channel of a sample is 0, which gives the digit F
+		// MIDI channel of a sample is 0, which gives the digit F
 		if (Letter == 'c' - 'a')
 		{
 			if (pSlave == nullptr)
@@ -460,7 +460,7 @@ void FModuleSequencer_IT::SkipToRow()
 // ----------------------------------------------------------------
 void FModuleSequencer_IT::SendMIDIByte(const FModuleChannel_IT* pHost, FModuleVirtualChannel_IT* pSlave, uint8 Data)
 {
-	// A status byte is not sent again
+	// Status byte is not sent again
 	if (Data >= 0x80 && Data < 0xF0)
 	{
 		if (Data == m_LastMIDIByte)
@@ -499,7 +499,7 @@ void FModuleSequencer_IT::SendMIDIByte(const FModuleChannel_IT* pHost, FModuleVi
 	}
 	else
 	{
-		// A macro without a host channel sets the filter of channel 0
+		// Macro without a host channel sets the filter of channel 0
 		if (Data <= 0x7F)
 		{
 			const int iHost = pHost != nullptr ? pHost->GetChannel() : 0;
@@ -529,7 +529,7 @@ void FModuleSequencer_IT::ResetFilters()
 // ----------------------------------------------------------------
 void FModuleSequencer_IT::SetDefaultMIDIConfiguration()
 {
-	// The macros are padded with zeroes
+	// Macros are padded with zeroes
 	FMemory::Zero(m_aMIDIConfiguration);
 
 	// Start, stop, tick, note on, note off, volume, pan, bank and program

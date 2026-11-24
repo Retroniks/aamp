@@ -179,7 +179,7 @@ private:
 	uint8 m_SentPan = 0;					// Channel pan last sent to GUS
 	uint8 m_GusVolume = 0;					// Index in the GUS volume table, 0 - 64
 	uint8 m_Flags = 0;						// GUS voice flags of the tick
-	bool m_bDelay = false;					// A note delay counts down
-	bool m_bReverse = false;				// The next start plays backwards
-	bool m_bPanLoaded = false;				// The pan of the header is the channel pan
+	bool m_bDelay = false;					// Note delay counts down
+	bool m_bReverse = false;				// Next start plays backwards
+	bool m_bPanLoaded = false;				// Pan of the header is the channel pan
 };

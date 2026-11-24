@@ -81,7 +81,7 @@ bool FModuleSequencer_ST3::ResetRow()
 	if (m_PatternRepeatPos >= 0)
 		m_bPatternBreak = false;
 
-	// A break without a jump goes to the next order that plays
+	// Break without a jump goes to the next order that plays
 	if (m_bPatternBreak && m_PatternBreakOrder < 0)
 	{
 		m_PatternBreakOrder = FindOrder(m_pState->GetOrder() + 1, true);
@@ -146,7 +146,7 @@ uint32 FModuleSequencer_ST3::GetPatternLoopState() const
 // ----------------------------------------------------------------
 void FModuleSequencer_ST3::SetGlobalVolume(int GlobalVolume)
 {
-	// A voice picks up the global volume when its volume is set
+	// Voice picks up the global volume when the voice volume is set
 	m_pState->SetGlobalVolume(GlobalVolume);
 }
 
@@ -173,7 +173,7 @@ void FModuleSequencer_ST3::SetPatternJump(int iOrder)
 // ----------------------------------------------------------------
 void FModuleSequencer_ST3::SetPatternBreak(int Row)
 {
-	// A break inside a pattern loop waits for the loop to end
+	// Break inside a pattern loop waits for the loop to end
 	if (m_PatternLoopCount == -1)
 	{
 		m_bPatternBreak = true;
@@ -190,7 +190,7 @@ void FModuleSequencer_ST3::SetPatternBreak(int Row)
 // ----------------------------------------------------------------
 void FModuleSequencer_ST3::SetPatternDelay(int Delay)
 {
-	// A repeat sets up SE again but its delay is still counting
+	// Repeat sets up SE again but the delay is still counting
 	if (m_PatternDelay <= 0 && !m_bPatternDelayRow)
 		m_PatternDelay = Delay;
 }

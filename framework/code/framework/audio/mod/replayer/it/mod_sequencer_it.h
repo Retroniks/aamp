@@ -21,7 +21,7 @@ class FModuleSequencer_IT : public FModuleSequencer
 {
 public:
 	static constexpr int MAX_PATTERNS				= 200;				// Number of patterns, orders from 200 and up are the separator and the song end 0xFF
-	static constexpr int ORDER_SEPARATOR			= 0xFE;				// Order that separates the sections of the song (+++), which the song flow skips
+	static constexpr int ORDER_SEPARATOR			= 0xFE;				// Order that separates the sections (+++), which the song flow skips
 	static constexpr int MIDI_CONFIGURATION_SIZE	= (9+16+128) * 32;	// Size of the MIDI configuration, 9 commands, 16 SFx macros and 128 Zxx macros of 32 characters each
 	static constexpr int MIDI_COMMAND_START			= 0x000;			// Offset of the start command in the MIDI configuration, sent when the song starts
 	static constexpr int MIDI_COMMAND_TICK			= 0x040;			// Offset of the tick command in the MIDI configuration, sent at the start of every tick
@@ -40,7 +40,7 @@ public:
 
 	// Returns false if no order from iOrder plays a pattern
 	virtual bool SetStartOrder(int iOrder) override;
-	// Moves to the next row or order like the row tick of IT's UpdateData and reads the note memory of rows skipped by a jump
+	// Moves to the next row or order like the row tick of UpdateData in IT and reads the note memory of rows skipped by a jump
 	virtual bool ResetRow() override;
 	// Ends the song, which ResetRow found
 	virtual bool SetNextOrder() override;
@@ -62,7 +62,7 @@ public:
 	void AddExtraTicks(int nTicks) { m_pState->AddExtraTicks(nTicks); }
 	// Sends a macro of the MIDI configuration, MIDITranslate in IT. The driver only interprets the filter commands and the host and slave can be nullptr
 	void SendMIDIMacro(const FModuleChannel_IT* pHost, FModuleVirtualChannel_IT* pSlave, int Input);
-	// Returns the next value of IT's random generator, Random in IT
+	// Returns the next value of the IT random generator, Random in IT
 	uint8 GenerateRandom();
 
 	// Sends the filter command of a type (0 for cutoff, 1 for resonance) and a value (0 - 127) of a host channel, SetFilterCutoff and SetFilterResonance in IT
@@ -94,7 +94,7 @@ public:
 	const FModuleVirtualChannel_IT* GetLastSlave() const { return m_pLastSlave; }
 
 private:
-	// Returns the first order from iOrder that plays a pattern or -1 at the end of the song. The search can wrap to order 0 once like IT2 does at the end of the song
+	// Returns the first order from iOrder that plays a pattern or -1 if none does. The search can wrap to order 0 once at the song end like IT2
 	int FindOrder(int iOrder, bool bWrap = true) const;
 	// Reads the note memory from the rows before the current row of a new pattern or a row that a jump moved to
 	void SkipToRow();
@@ -126,7 +126,7 @@ private:
 	uint8 m_MIDIInterpretState = 0;										// Bytes of a filter command received
 	uint8 m_MIDIInterpretType = 0;										// Type of the filter command, 0 for cutoff and 1 for resonance
 	char m_aMIDIConfiguration[MIDI_CONFIGURATION_SIZE];					// Commands and macros of the MIDI configuration as text
-	bool m_bPatternLooping = false;										// A pattern loop on the row jumps back
-	bool m_bRowDelayOn = false;											// A pattern delay on the row set the repeats
+	bool m_bPatternLooping = false;										// Pattern loop on the row jumps back
+	bool m_bRowDelayOn = false;											// Pattern delay on the row set the repeats
 	bool m_bEndOfSong = false;											// Set by ResetRow for SetNextOrder
 };

@@ -25,7 +25,7 @@ public:
 
 	// Start the next section with fresh loop states and keep the played rows and orders
 	void StartSection();
-	// Record a row with its loop hash (0 for no loop). Returns false to end the section
+	// Record a row with the loop hash (0 for no loop). Returns false to end the section
 	bool Visit(int iOrder, int Row, bool bNewEntry, uint64 LoopState);
 	// Mark a row as played without a pattern loop. Returns false if already marked
 	bool AddRow(int iOrder, int Row);

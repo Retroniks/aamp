@@ -24,15 +24,15 @@ constexpr int ULT_SAMPLE_NAME_LENGTH		= 32;
 constexpr int ULT_SAMPLE_SIZE				= 64;
 constexpr int ULT_SAMPLE_C2_SIZE			= 2;			// V004 adds the C2 frequency
 constexpr int ULT_ORDERS					= 256;
-constexpr int ULT_PATTERN_READ_SIZE			= 0x140;		// The loader reads this much of a pattern of a channel at once
-constexpr int ULT_REVERSE_SHORTENING		= 10;			// A backwards voice without loop stops 10 samples after the start
+constexpr int ULT_PATTERN_READ_SIZE			= 0x140;		// Loader reads this much of a pattern of a channel at once
+constexpr int ULT_REVERSE_SHORTENING		= 10;			// Backwards voice without loop stops 10 samples after the start
 constexpr uint16 ULT_DEFAULT_C2_FREQUENCY	= 8363;
 constexpr uint8 ULT_REPEAT					= 0xFC;
 constexpr uint8 ULT_END_OF_ORDERS			= 0xFF;
 constexpr uint8 ULT_DEFAULT_PAN				= 7;
-constexpr float64 ULT_PERIOD_SCALE			= 57272720.0;	// A period is this / the frequency, which starts at the C2 frequency / 4
-constexpr float64 ULT_SEMITONE_FACTOR		= 10595.0;		// The frequency grows by this / 10000 a note
-constexpr float64 ULT_SEMITONE_ADD			= 5000.0;		// The frequency also grows by this / 10000 a note, which is 0.5
+constexpr float64 ULT_PERIOD_SCALE			= 57272720.0;	// Period is this / the frequency, which starts at the C2 frequency / 4
+constexpr float64 ULT_SEMITONE_FACTOR		= 10595.0;		// Frequency grows by this / 10000 a note
+constexpr float64 ULT_SEMITONE_ADD			= 5000.0;		// Frequency also grows by this / 10000 a note, which is 0.5
 constexpr float64 ULT_SEMITONE_DIVISOR		= 10000.0;		// Divides the frequency after the factor and the add
 
 // Offsets in a sample header after the names
@@ -192,7 +192,7 @@ static uint32 ULT_ReadTrack(const ULT_File& File, uint32 Pos, const int Version,
 		const bool bRepeat = File.Read8(Pos) == ULT_REPEAT;
 		const uint32 Size = bRepeat ? 7 : FModuleSong_UT::CELL_SIZE;
 
-		// The loader reads its stack past the buffer, which aamp reads as zeros
+		// Loader of Ultra Tracker reads the stack past the buffer, which aamp reads as zeros
 		if (Pos + Size - Start > ULT_PATTERN_READ_SIZE)
 			bLong = true;
 
@@ -211,7 +211,7 @@ static uint32 ULT_ReadTrack(const ULT_File& File, uint32 Pos, const int Version,
 
 		ULT_ConvertEvent(Version, aEvent);
 
-		// A repeat past the pattern ends it
+		// Repeating past the pattern ends it
 		for (int i = 0; i < nRepeats && Row < FModuleSong_UT::ROWS; i++, Row++)
 			FMemory::Copy(pCells + Row * FModuleSong_UT::CELL_SIZE, aEvent, FModuleSong_UT::CELL_SIZE);
 	}
@@ -256,7 +256,7 @@ static FModuleNote ULT_MakeNote(const uint8* pCell, const int Index)
 
 // ----------------------------------------------------------------
 // Function:	ULT_SetSampleData
-// Description:	A reversed sample has its data from the end
+// Description:	Reversed sample has the data from the end
 // ----------------------------------------------------------------
 static void ULT_SetSampleData(FModuleSample& rSample, const FArray<uint8>& Bytes, const bool b16Bit, const bool bReverse)
 {
@@ -309,7 +309,7 @@ static void ULT_SetSample(FModuleSample& rSample, const FModuleSong_UT::LSampleH
 	const bool bFlipped = Variant == FModuleSong_UT::SAMPLE_VARIANT_FLIPPED || Variant == FModuleSong_UT::SAMPLE_VARIANT_REVERSE_FLIPPED;
 	const bool bBidirectional = ((Header.m_Bidi & LSampleHeader::BIDI_BIDIRECTIONAL) != 0) != bFlipped;
 
-	// The loop of a 16-bit sample is in bytes
+	// Loop of a 16-bit sample is in bytes
 	const uint32 Shift = Header.Is16Bit() ? 1 : 0;
 	const int LoopStart = int(FMin(Header.m_LoopStart >> Shift, uint32(Length)));
 	const int LoopEnd = int(FMin(Header.m_LoopEnd >> Shift, uint32(Length)));
@@ -388,7 +388,7 @@ bool FModuleSongLoader::LoadULT(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 			rSong.m_aPans[i] = File.Read8(Pos++) & 0xF;
 	}
 
-	// The tracks are stored by channel, each with the patterns. An order past the patterns plays an empty one
+	// Tracks are stored by channel, each with the patterns. An order past the patterns plays an empty one
 	FArray<uint8> Cells;
 	Cells.SetNum(nPatterns * nChannels * FModuleSong_UT::ROWS * FModuleSong_UT::CELL_SIZE);
 	Cells.SetMemoryZero();
@@ -457,7 +457,7 @@ bool FModuleSongLoader::LoadULT(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 		ULT_ComputePeriods(C2Frequency, rHeader.m_aPeriods);
 	}
 
-	// The sample data follows in sample order, with the variants of effect 5 as further samples of the instrument
+	// Sample data follows in sample order, with the variants of effect 5 as further samples of the instrument
 	const int nVariants = bSampleVariants ? FModuleSong_UT::NUM_SAMPLE_VARIANTS : 1;
 	rSong.AllocateInstruments<FModuleInstrument>(nSamples);
 
@@ -473,7 +473,7 @@ bool FModuleSongLoader::LoadULT(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 
 		if (rHeader.m_End < rHeader.m_Start)
 		{
-			// The loader reads the rest of the file for it
+			// Loader reads the rest of the file for it
 			nBadSamples++;
 			rHeader.m_End = rHeader.m_Start;
 			Pos = File.m_Size;

@@ -43,7 +43,7 @@ public:
 	// Build sections or return false if song has more rows than the row limit
 	bool Build(const FModuleSong*);
 
-	// Returns section and time of the playing order entry or -1 if no section played its first row
+	// Returns section and time of the playing order entry or -1 before the first row of any section played
 	int FindPlaying(const FModuleState& State, FDuration& rTime) const;
 	// Adds the rows played before a section to a loop detector
 	void AddRowsPlayedBefore(int iSection, FModuleLoopDetector& rDetector) const;
@@ -54,7 +54,7 @@ public:
 	int GetNumOrders(int iSection) const { return m_Sections[iSection].m_nOrders; }
 	// Returns the first order of a section
 	int GetStartOrder(int iSection) const { return GetOrder(iSection, 0); }
-	// Returns an order a section plays by its index in play order
+	// Returns an order a section plays by the index in play order
 	int GetOrder(int iSection, int iPlayOrder) const;
 	// Returns the length of a section
 	FDuration GetLength(int iSection) const { return m_Sections[iSection].m_Length; }

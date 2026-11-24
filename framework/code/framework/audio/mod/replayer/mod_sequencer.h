@@ -30,7 +30,7 @@ public:
 
 	// Creates a channel of the emulated tracker
 	virtual FModuleChannel* CreateChannel() pure;
-	// Collects the virtual channels to mix in index order. Each channel is its own virtual channel by default
+	// Collects the virtual channels to mix in index order. Each channel is a virtual channel itself by default
 	virtual void CollectVirtualChannels(const FArray<FModuleChannel*>& Channels, FArray<FModuleVirtualChannel*>& rVirtualChannels);
 	// Collects channel indices in process order (default is index order)
 	virtual void CollectProcessOrder(int nChannels, FArray<int>& rProcessOrder);

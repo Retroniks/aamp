@@ -12,10 +12,10 @@ constexpr uint8 XT_BUFFER_NOTE				= 0x80;
 constexpr uint8 XT_MAX_SCRATCH_NOTE			= 0x6B;
 constexpr uint16 XT_MAX_PITCH				= 0x6B0;	// Portamento up stops here
 constexpr uint16 XT_MIN_PITCH				= 1;		// Portamento down stops here
-constexpr uint16 XT_VOLUME_VIBRATO_PHASE	= 0x4000;	// A volume vibrato starts at the top of its wave
+constexpr uint16 XT_VOLUME_VIBRATO_PHASE	= 0x4000;	// Volume vibrato starts at the top of the wave
 constexpr uint32 XT_GUS_VOLUME_SCALE		= 8192;
 
-// 12-bit GUS volumes of the volumes at X-Tracker's master volume of 200
+// 12-bit GUS volumes of the volumes at the X-Tracker master volume of 200
 constexpr uint16 XT_GUS_VOLUMES[256] = {
 	768, 1024, 2176, 2303, 2432, 2496, 2592, 2624, 2688, 2752, 2784, 2832, 2848, 2880, 2896, 2928,
 	2960, 2976, 3008, 3024, 3056, 3071, 3088, 3104, 3112, 3128, 3136, 3152, 3160, 3176, 3192, 3200,
@@ -71,7 +71,7 @@ FModuleChannel_XT::FModuleChannel_XT(FModuleSequencer_XT* pSequencer)
 // ----------------------------------------------------------------
 void FModuleChannel_XT::ProcessRow(FModuleState* pState, const FModuleNote&)
 {
-	// The track starts at the pan of the song
+	// Track starts at the pan of the song
 	if (!m_bStarted)
 	{
 		m_Pan = uint8(GetPanning());
@@ -84,7 +84,7 @@ void FModuleChannel_XT::ProcessRow(FModuleState* pState, const FModuleNote&)
 
 // ----------------------------------------------------------------
 // Function:	ProcessEffects
-// Description:	The ticks of a row delay run no effects
+// Description:	Ticks of a row delay run no effects
 // ----------------------------------------------------------------
 void FModuleChannel_XT::ProcessEffects(FModuleState* pState)
 {
@@ -98,7 +98,7 @@ void FModuleChannel_XT::ProcessEffects(FModuleState* pState)
 
 // ----------------------------------------------------------------
 // Function:	ComputeFinalVolume
-// Description:	The linear amplitude of the GUS volume, 8192 at volume 255, split by the pan
+// Description:	Linear amplitude of the GUS volume, 8192 at volume 255, split by the pan
 // ----------------------------------------------------------------
 void FModuleChannel_XT::ComputeFinalVolume(int& rVolumeL, int& rVolumeR) const
 {
@@ -113,7 +113,7 @@ void FModuleChannel_XT::ComputeFinalVolume(int& rVolumeL, int& rVolumeR) const
 
 // ----------------------------------------------------------------
 // Function:	ComputeFinalFrequency
-// Description:	The GUS ignores bit 0 of the frequency control with 32 voices
+// Description:	GUS ignores bit 0 of the frequency control with 32 voices
 // ----------------------------------------------------------------
 int FModuleChannel_XT::ComputeFinalFrequency() const
 {
@@ -124,7 +124,7 @@ int FModuleChannel_XT::ComputeFinalFrequency() const
 
 // ----------------------------------------------------------------
 // Function:	UpdateVoice
-// Description:	A track past the tracks of the pattern has no voice. A new voice keeps the frequency of its last note until it gets one
+// Description:	Track past the tracks of the pattern has no voice. A new voice keeps the frequency of the last note until it gets one
 // ----------------------------------------------------------------
 void FModuleChannel_XT::UpdateVoice()
 {
@@ -173,7 +173,7 @@ void FModuleChannel_XT::UpdateVoice()
 			case START_POSITION:
 				if (bVoice)
 				{
-					// The GUS wraps a position past the loop end into the loop
+					// GUS wraps a position past the loop end into the loop
 					uint32 Position = uint32(m_InstrumentB) << 16 | m_InstrumentA;
 					if (Header.m_bLoop && Position >= Header.m_LoopEnd)
 						Position = Header.m_LoopStart + (Position - Header.m_LoopStart) % (Header.m_LoopEnd - Header.m_LoopStart);
@@ -214,7 +214,7 @@ void FModuleChannel_XT::UpdateVoice()
 
 // ----------------------------------------------------------------
 // Function:	ReadCell
-// Description:	An instrument restarts the sample at its volume and a note only changes the pitch
+// Description:	Instrument restarts the sample at the sample volume and a note only changes the pitch
 // ----------------------------------------------------------------
 void FModuleChannel_XT::ReadCell(const uint8* pCell)
 {
@@ -227,7 +227,7 @@ void FModuleChannel_XT::ReadCell(const uint8* pCell)
 	{
 		m_iSample = pCell[LSong::CELL_INSTRUMENT];
 		m_Flags |= FLAG_RESTART;
-		// The volume before is kept for INSTRUMENT_RESTART
+		// Volume before is kept for INSTRUMENT_RESTART
 		m_InstrumentA = uint16((m_iSample >> 3) << 8 | m_Volume);
 		m_Volume = m_pSequencer->GetSong()->GetSampleHeader(m_iSample).m_Volume;
 		m_LastVolumeEffect = 0;
@@ -247,7 +247,7 @@ void FModuleChannel_XT::ReadCell(const uint8* pCell)
 		}
 		else
 		{
-			// The pitch before is kept for NOTE_DELAY
+			// Pitch before is kept for NOTE_DELAY
 			m_NoteA = m_Pitch;
 			m_Pitch = uint16(Note << 4);
 			m_LastNoteEffect = 0;
@@ -346,7 +346,7 @@ void FModuleChannel_XT::StartNoteEffect(const uint8 Effect, const uint8 Data, co
 			m_Flags |= FLAG_FREQUENCY;
 			break;
 		case NOTE_DELAY:
-			// The note of the row plays after the delay
+			// Note of the row plays after the delay
 			if (m_Flags & FLAG_FREQUENCY)
 			{
 				const uint16 Pitch = m_NoteA;
@@ -396,7 +396,7 @@ void FModuleChannel_XT::StartNoteEffect(const uint8 Effect, const uint8 Data, co
 		case NOTE_VIBRATO_TRIANGLE:
 		case NOTE_VIBRATO_SQUARE:
 		{
-			// The center semitone is in the high byte and the depth in the low byte
+			// Center semitone is in the high byte and the depth in the low byte
 			const uint8 Depth = uint8(((Data & 0xF) + 1) * 2);
 			if (bChanged)
 			{
@@ -412,7 +412,7 @@ void FModuleChannel_XT::StartNoteEffect(const uint8 Effect, const uint8 Data, co
 			break;
 		}
 		case NOTE_TREMOLO:
-			// The ticks of the off phase are in the high byte and of the on phase in the low byte
+			// Ticks of the off phase are in the high byte and of the on phase in the low byte
 			m_NoteB = uint16(GetTremoloTicks(Data >> 4) << 8 | GetTremoloTicks(Data & 0xF));
 			if (bChanged)
 			{
@@ -448,7 +448,7 @@ void FModuleChannel_XT::StartVolumeEffect(const uint8 Effect, const uint8 Data, 
 			m_VolumeEffect = Effect == VOLUME_SLIDE_UP ? TICK_VOLUME_UP : Effect == VOLUME_SLIDE_DOWN ? TICK_VOLUME_DOWN : Effect == VOLUME_BALANCE_LEFT ? TICK_BALANCE_LEFT : TICK_BALANCE_RIGHT;
 			break;
 		case VOLUME_TREMOLO:
-			// The ticks of the muted phase are in the high byte and of the volume phase in the low byte
+			// Ticks of the muted phase are in the high byte and of the volume phase in the low byte
 			m_VolumeB = uint16(GetTremoloTicks(Data >> 4) << 8 | GetTremoloTicks(Data & 0xF));
 			if (bChanged)
 			{
@@ -461,7 +461,7 @@ void FModuleChannel_XT::StartVolumeEffect(const uint8 Effect, const uint8 Data, 
 		case VOLUME_VIBRATO_TRIANGLE:
 		case VOLUME_VIBRATO_SQUARE:
 		{
-			// The base volume is in the high byte and the depth in the low byte, from the volume the vibrato started at
+			// Base volume is in the high byte and the depth in the low byte, from the volume the vibrato started at
 			const int Factor = (Data & 0xF) + 1;
 			const uint8 Volume = bChanged ? m_Volume : uint8((m_VolumeC >> 8) + (m_VolumeC & 0xFF));
 			const uint8 Depth = uint8(Volume * Factor >> 5);
@@ -478,7 +478,7 @@ void FModuleChannel_XT::StartVolumeEffect(const uint8 Effect, const uint8 Data, 
 			break;
 		case VOLUME_BALANCE_VIBRATO:
 		{
-			// The center pan is in the high byte and the depth in the low byte
+			// Center pan is in the high byte and the depth in the low byte
 			const uint8 Depth = uint8(((Data & 0xF) + 1) << 3);
 			if (bChanged)
 			{
@@ -623,7 +623,7 @@ void FModuleChannel_XT::RunNoteEffect(const int TicksLeft)
 			break;
 		case TICK_NOTE_TREMOLO:
 		{
-			// The phase starts off and the count runs to the ticks of the phase
+			// Phase starts off and the count runs to the ticks of the phase
 			m_Flags |= FLAG_FREQUENCY;
 			uint8 Phase = uint8(m_NoteC);
 			uint8 Count = uint8((m_NoteC >> 8) + 1);
@@ -695,7 +695,7 @@ void FModuleChannel_XT::RunVolumeEffect()
 			break;
 		case TICK_VOLUME_TREMOLO:
 		{
-			// The phase starts muted at volume 1 and the count runs to the ticks of the phase
+			// Phase starts muted at volume 1 and the count runs to the ticks of the phase
 			m_Flags |= FLAG_VOLUME;
 			uint8 Phase = uint8(m_VolumeC);
 			uint8 Count = uint8((m_VolumeC >> 8) + 1);
@@ -794,7 +794,7 @@ void FModuleChannel_XT::SetVibratoVolume(const uint8 Delta, const bool bNegative
 
 // ----------------------------------------------------------------
 // Function:	ComputeGusFrequency
-// Description:	The C-3 frequency for the GUS rate times the pitch factor, in 16 bits like the driver
+// Description:	C-3 frequency for the GUS rate times the pitch factor, in 16 bits like the driver
 // ----------------------------------------------------------------
 uint16 FModuleChannel_XT::ComputeGusFrequency() const
 {

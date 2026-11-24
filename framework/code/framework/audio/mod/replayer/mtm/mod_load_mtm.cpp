@@ -96,7 +96,7 @@ static bool MTM_LoadSample(FReader& rStream, FModuleInstrument& rInstrument, FAr
 	if (MTMSample.m_LoopEnd > MTMSample.m_Length)
 		MTMSample.m_LoopEnd = MTMSample.m_Length;
 
-	// MultiTracker plays the finetune as a signed byte and its sample offsets in bytes
+	// MultiTracker plays the finetune as a signed byte and the sample offsets in bytes
 	rHeader.m_Length = MTMSample.m_Length;
 	rHeader.m_LoopStart = MTMSample.m_LoopStart;
 	rHeader.m_LoopEnd = MTMSample.m_LoopEnd;

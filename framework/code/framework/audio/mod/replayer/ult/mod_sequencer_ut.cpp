@@ -11,7 +11,7 @@
 constexpr uint8 UT_DEFAULT_SPEED		= 6;
 constexpr uint8 UT_DEFAULT_BPM			= 125;
 constexpr uint8 UT_MIN_BPM				= 0x30;		// F below this sets the speed
-constexpr uint32 UT_TIMER_DIVIDEND		= 7812;		// The GUS timer counts 7812 / BPM + 1 steps of 320 us
+constexpr uint32 UT_TIMER_DIVIDEND		= 7812;		// GUS timer counts 7812 / BPM + 1 steps of 320 us
 constexpr uint32 UT_TIMER_TEMPO_256		= 2000000;	// 7812.5 * 256, the tempo in 1/256 BPM is this / steps
 
 // ----------------------------------------------------------------
@@ -63,7 +63,7 @@ bool FModuleSequencer_UT::SetStartOrder(const int iOrder)
 
 // ----------------------------------------------------------------
 // Function:	ResetRow
-// Description:	A break ends the pattern after the row
+// Description:	Break ends the pattern after the row
 // ----------------------------------------------------------------
 bool FModuleSequencer_UT::ResetRow()
 {
@@ -77,7 +77,7 @@ bool FModuleSequencer_UT::ResetRow()
 
 // ----------------------------------------------------------------
 // Function:	SetNextOrder
-// Description:	The order list ends at the first order of FFh
+// Description:	Order list ends at the first order of FFh
 // ----------------------------------------------------------------
 bool FModuleSequencer_UT::SetNextOrder()
 {
@@ -116,7 +116,7 @@ void FModuleSequencer_UT::DoSetSpeed(const uint8 Param)
 
 // ----------------------------------------------------------------
 // Function:	DoPatternBreak
-// Description:	A break past the pattern goes to row 0, where Ultra Tracker plays a row of the memory after the pattern
+// Description:	Break past the pattern goes to row 0, where Ultra Tracker plays a row of the memory after the pattern
 // ----------------------------------------------------------------
 void FModuleSequencer_UT::DoPatternBreak(const uint8 Param)
 {
@@ -140,7 +140,7 @@ void FModuleSequencer_UT::CheckSpeed()
 
 // ----------------------------------------------------------------
 // Function:	SetTimerTempo
-// Description:	The tempo has 8 fraction bits to match the tick length of the timer
+// Description:	Tempo has 8 fraction bits to match the tick length of the timer
 // ----------------------------------------------------------------
 void FModuleSequencer_UT::SetTimerTempo(const uint8 Bpm)
 {

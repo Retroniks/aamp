@@ -281,14 +281,14 @@ struct IT_PatternWarnings
 // ----------------------------------------------------------------
 struct IT_TrackerHints
 {
-	bool m_bLastOrderEnd = false;			// The extra order at the end of the order list is 255
-	bool m_bEditHistory = false;			// An edit history with entries that ends before the first data
+	bool m_bLastOrderEnd = false;			// Extra order at the end of the order list is 255
+	bool m_bEditHistory = false;			// Edit history with entries that ends before the first data
 	bool m_bUNMO3 = false;					// Zero instrument pointers in sample mode or an empty edit history from UNMO3
 	bool m_bModPlugChunks = false;			// PNAM, CNAM, CHFX or plugin chunks before the first data
 	bool m_bBeRoTracker = false;			// MODU chunk before the first data
-	bool m_bPatternsFirst = false;			// The first pattern is stored before the first sample
-	bool m_bUnsignedSamples = false;		// A sample with data is unsigned
-	bool m_bCheeseTrackerFilename = false;	// The filename of the first sample is XXXXXXXX.YYY
+	bool m_bPatternsFirst = false;			// First pattern is stored before the first sample
+	bool m_bUnsignedSamples = false;		// Sample with data is unsigned
+	bool m_bCheeseTrackerFilename = false;	// Filename of the first sample is XXXXXXXX.YYY
 	uint32 m_FirstInstrumentSize = 0;		// Distance between the first two instruments
 };
 
@@ -329,7 +329,7 @@ static void IT_WriteWord(uint8* pData, const uint16 Value)
 
 // ----------------------------------------------------------------
 // Function:	IT_Fetch
-// Description:	Returns nBytes little endian bytes of a compressed block with zeros past its end
+// Description:	Returns nBytes little endian bytes of a compressed block with zeros past the end
 // ----------------------------------------------------------------
 static uint32 IT_Fetch(const uint8* pSrc, const uint32 nSrc, const uint32 iSrc, const uint32 nBytes)
 {
@@ -367,7 +367,7 @@ static uint32 IT_Decompress8(uint8* pDst, const uint32 nDst, const uint8* pSrc, 
 		iSrc += BitsRead >> 3;
 		BitsRead &= 7;
 
-		// The value is truncated when it ends past the block
+		// Value is truncated when it ends past the block
 		if (iSrc * 8 + BitsRead > nSrc * 8)
 			break;
 
@@ -467,7 +467,7 @@ static uint32 IT_Decompress16(uint8* pDst, const uint32 nDst, const uint8* pSrc,
 		iSrc += BitsRead >> 3;
 		BitsRead &= 7;
 
-		// The value is truncated when it ends past the block
+		// Value is truncated when it ends past the block
 		if (iSrc * 8 + BitsRead > nSrc * 8)
 			break;
 
@@ -560,7 +560,7 @@ static bool IT_ReadSampleData(FReader& rStream, const IT_Sample& ITSample, const
 	rSampleData.SetNum(nSamples * int(nSampleBytes));
 	rSampleData.SetMemoryZero();
 
-	// The chunk has room for the 16-bit samples that 12-bit data expands to past the chunk size
+	// Chunk has room for the 16-bit samples that 12-bit data expands to past the chunk size
 	FArray<uint8> Block;
 	FArray<uint8> Chunk;
 	Chunk.SetNum(IT_SAMPLE_CHUNK_SIZE + 8);
@@ -675,7 +675,7 @@ static bool IT_ReadSampleData(FReader& rStream, const IT_Sample& ITSample, const
 				pChunk[i * nSampleBytes + nSampleBytes - 1] ^= 0x80;
 		}
 
-		// Keep the left channel of interleaved stereo data or the right one when its bit is set
+		// Keep the left channel of interleaved stereo data or the right one when the right channel bit is set
 		if (bStereo)
 		{
 			nCount >>= 1;
@@ -716,7 +716,7 @@ static void IT_LoadSampleData(FReader& rStream, const IT_Sample& ITSample, const
 	const bool bCompressed = (ITSample.m_Flags & IT_SAMPLE_FLAG_COMPRESSED) != 0;
 	const bool b12Bit = (Convert & IT_CONVERT_12BIT) != 0;
 
-	// ModPlug sets every conversion flag for its own compression that IT2 does not have
+	// ModPlug sets every conversion flag for the ModPlug compression that IT2 does not have
 	if (Convert == IT_CONVERT_MODPLUG_ADPCM)
 	{
 		// ModPlug writes it for 8-bit mono samples only
@@ -750,7 +750,7 @@ static void IT_LoadSampleData(FReader& rStream, const IT_Sample& ITSample, const
 		return;
 	}
 
-	// A stereo sample stores the left channel and then the right one, which restarts the decompression and the delta conversion
+	// Stereo sample stores the left channel and then the right one, which restarts the decompression and the delta conversion
 	FArray<uint8> LeftData;
 	FArray<uint8> RightData;
 	const bool bLeftComplete = IT_ReadSampleData(rStream, ITSample, rSample.m_nSamples, LeftData);
@@ -833,13 +833,13 @@ static bool IT_LoadSample(FReader& rStream, FModuleSample& rSample, FString& rNa
 	else
 		rSample.m_SustainLoopMode = FModuleWaveform::LLoopMode::NONE;
 
-	// The vibrato speed of IT is the waveform rate and its rate is the depth sweep
+	// Vibrato speed of IT is the waveform rate and the vibrato rate of IT is the depth sweep
 	rSample.m_Vibrato.m_Rate = ITSample.m_VibratoSpeed;
 	rSample.m_Vibrato.m_Depth = ITSample.m_VibratoDepth;
 	rSample.m_Vibrato.m_Sweep = ITSample.m_VibratoRate;
 	rSample.m_Vibrato.m_Type = ITSample.m_VibratoType;
 
-	// The waveform is often not set when the vibrato has no depth
+	// Waveform is often not set when the vibrato has no depth
 	if (ITSample.m_VibratoType > 3)
 	{
 		if (ITSample.m_VibratoDepth != 0)
@@ -956,7 +956,7 @@ static bool IT_ReadOldInstrument(FReader& rStream, IT_Instrument& rInstrument)
 {
 	IT_Envelope& rVolumeEnvelope = rInstrument.m_aEnvelopes[0];
 
-	// The duplicate note check of an old instrument is read as the type
+	// Duplicate note check of an old instrument is read as the type
 	F_MOD_HANDLE_IO(
 		rStream.ReadLE(rInstrument.m_Identifier) &&
 		rStream.ReadNE(rInstrument.m_aFilename) &&
@@ -979,7 +979,7 @@ static bool IT_ReadOldInstrument(FReader& rStream, IT_Instrument& rInstrument)
 		rStream.Seek(FSeekOrigin::CURRENT, 200)
 	);
 
-	// The volume envelope points end at 0xFFFF and store the value in the high byte
+	// Volume envelope points end at 0xFFFF and store the value in the high byte
 	int nPoints = 0;
 	while (nPoints < F_MOD_MAX_ENVELOPE_POINTS)
 	{
@@ -1103,7 +1103,7 @@ static void IT_GetInstrument(const IT_Instrument& ITInstrument, FModuleInstrumen
 	IT_GetEnvelope(ITInstrument.m_aEnvelopes[1], rInstrument.m_PanningEnvelope, true, false);
 	IT_GetEnvelope(ITInstrument.m_aEnvelopes[2], rInstrument.m_PitchEnvelope, true, true);
 
-	// The keyboard stores the note and the sample number of each note where sample number 0 plays no sample and IT2 plays a note out of range as a note off, cut or fade as in a pattern
+	// Keyboard stores a note and sample number for each note. Sample 0 plays no sample and IT2 plays a note out of range as a note off, cut or fade like a pattern does
 	for (int i = 0; i < F_MOD_MAX_NOTES; i++)
 	{
 		const uint8 Sample = ITInstrument.m_aKeyboard[i * 2 + 1];
@@ -1123,7 +1123,7 @@ static void IT_AddRow(FArray<FModuleNote>& rNotes, FModuleNote aRow[F_MOD_MAX_CH
 		if (aRow[i].m_Mask == 0)
 			continue;
 
-		// The index has 64 channels per row until the number of channels is known
+		// Index has 64 channels per row until the number of channels is known
 		aRow[i].m_Index = uint16(Row * F_MOD_MAX_CHANNELS + i);
 		rNotes.PushBack(aRow[i]);
 		aRow[i] = FModuleNote();
@@ -1225,7 +1225,7 @@ static bool IT_LoadPattern(FReader& rStream, FArray<FModuleNote>& rNotes, int& r
 			rChannel.m_bEffect = true;
 		}
 
-		// IT2 writes outside of its 64 channels for these
+		// IT2 writes outside of the 64 channels for these
 		const int iChannel = (ChannelVariable & IT_PATTERN_CHANNEL_MASK) - 1;
 		if (iChannel < 0 || iChannel >= F_MOD_MAX_CHANNELS)
 		{
@@ -1233,7 +1233,7 @@ static bool IT_LoadPattern(FReader& rStream, FArray<FModuleNote>& rNotes, int& r
 			continue;
 		}
 
-		// The last cell of a channel in a row is used
+		// Last cell of a channel in a row is used
 		FModuleNote& rNote = aRow[iChannel];
 		if (rNote.m_Mask != 0)
 		{
@@ -1320,12 +1320,12 @@ static void IT_GetTrackerHints(FReader& rStream, const IT_Header& Header, const 
 {
 	const fint FileSize = rStream.GetSize();
 
-	// The order list ends with an extra order that is not loaded
+	// Order list ends with an extra order that is not loaded
 	uint8 LastOrder;
 	if (Header.m_nOrders > 0 && rStream.Seek(FSeekOrigin::BEGIN, 192 + Header.m_nOrders - 1) && rStream.ReadLE(LastOrder))
 		rHints.m_bLastOrderEnd = LastOrder == 255;
 
-	// The first instrument, sample, pattern or message ends the data after the pointers
+	// First instrument, sample, pattern or message ends the data after the pointers
 	fint FirstData = FileSize;
 	const auto FindFirstData = [&FirstData](const FArray<uint32>& Pointers)
 	{
@@ -1390,7 +1390,7 @@ static void IT_GetTrackerHints(FReader& rStream, const IT_Header& Header, const 
 	}
 	else if (bPossiblyUNMO3 && Header.m_Special <= 1 && bEntries && nEntries == 0)
 	{
-		// UNMO3 before 2.4.0.1 writes an empty edit history without its flag
+		// UNMO3 before 2.4.0.1 writes an empty edit history without the flag
 		rHints.m_bUNMO3 = true;
 		Position += 2;
 	}
@@ -1419,7 +1419,7 @@ static void IT_GetTrackerHints(FReader& rStream, const IT_Header& Header, const 
 			rHints.m_bBeRoTracker = true;
 	}
 
-	// A converter from XM writes unsigned samples and CheeseTracker names the first sample XXXXXXXX.YYY
+	// Converter from XM writes unsigned samples and CheeseTracker names the first sample XXXXXXXX.YYY
 	for (int i = 0; i < Header.m_nSamples; i++)
 	{
 		if (SamplePointers[i] == 0 || !rStream.Seek(FSeekOrigin::BEGIN, SamplePointers[i]))
@@ -1507,7 +1507,7 @@ static FString IT_GetTrackerName(const IT_Header& Header, const IT_TrackerHints&
 	if (Hints.m_bBeRoTracker)
 		return "BeRoTracker";
 
-	// OpenMPT 1.17.02.26 - 1.18 writes 888h in either version field and its MPTM modules have higher versions
+	// OpenMPT 1.17.02.26 - 1.18 writes 888h in either version field and MPTM modules of these versions have higher versions
 	if (CreatedWith == 0x0888 || CompatibleWith == 0x0888)
 		return "OpenMPT 1.17 - 1.18";
 	if (CreatedWith > 0x0888)
@@ -1579,7 +1579,7 @@ static FString IT_GetTrackerName(const IT_Header& Header, const IT_TrackerHints&
 	if (Hints.m_bUNMO3)
 		return "UNMO3";
 
-	// An unknown converter from XM saves as IT 2.04 with unsigned samples and the default pans and volumes of XM
+	// Unknown converter from XM saves as IT 2.04 with unsigned samples and the default pans and volumes of XM
 	const bool bXMConversion =
 		CreatedWith == 0x0204 && CompatibleWith == 0x0200 && Header.m_Special == 0 && !bReserved && Hints.m_bUnsignedSamples &&
 		(Header.m_Flags & ~IT_FLAG_LINEAR_SLIDES) == (IT_FLAG_STEREO | IT_FLAG_INSTRUMENT_MODE | IT_FLAG_OLD_EFFECTS) &&
@@ -1825,7 +1825,7 @@ bool FModuleSongLoader::LoadIT(FUniquePtr<FModuleSong>& rResult, FReader& rStrea
 	if (nLeftOnlyStereo > 0)
 		FLog::Warning("IT: Stereo flag of an IT 2.1x sample ignored, playing the left channel (%i samples)", nLeftOnlyStereo);
 
-	// The keyboard of an instrument uses the sample numbers of the song
+	// Keyboard of an instrument uses the sample numbers of the song
 	if (bInstrumentMode)
 	{
 		for (FUniquePtr<FModuleInstrument>& rInstrument : rSong.m_Instruments)
@@ -1837,7 +1837,7 @@ bool FModuleSongLoader::LoadIT(FUniquePtr<FModuleSong>& rResult, FReader& rStrea
 
 	// Load patterns
 	{
-		// A pattern that is not in the file plays as 64 empty rows
+		// Pattern that is not in the file plays as 64 empty rows
 		const int nLoadedPatterns = FMin(int(Header.m_nPatterns), int(FModuleSequencer_IT::MAX_PATTERNS));
 		int nPatterns = nLoadedPatterns;
 		for (int i = 0; i < rSong.m_nOrders; i++)

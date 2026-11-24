@@ -410,7 +410,7 @@ void FModuleAudioPlayer::ResetVoices()
 
 // ----------------------------------------------------------------
 // Function:	FindRowFrames
-// Description:	Plays the section on a replayer of its own, since the playing one would end the song at the end of the section
+// Description:	Plays the section on a separate replayer, since the playing one would end the song at the end of the section
 // ----------------------------------------------------------------
 int FModuleAudioPlayer::FindRowFrames(const FModuleSections& Sections, int iSection, FDuration Time, int RowOffset) const
 {
@@ -432,7 +432,7 @@ int FModuleAudioPlayer::FindRowFrames(const FModuleSections& Sections, int iSect
 		nFrames++;
 		SectionTime += Frame.m_State.GetTickLength();
 
-		// A pattern delay repeats the row without entering it again
+		// Pattern delay repeats the row without entering it again
 		if (Frame.m_State.GetProcessedRow() >= 0)
 			RowFrames.PushBack(nFrames);
 
@@ -686,11 +686,11 @@ void FModuleAudioPlayer::ProduceVisualizationData(uint64 SampleClock)
 
 	bool abHasVoice[F_MOD_MAX_CHANNELS] = { };
 
-	// A channel without a voice still shows its mute
+	// Channel without a voice still shows whether it is muted
 	for (int i = 0; i < m_ChannelInfos.GetNum(); i++)
 		Vis.m_aChannels[i].m_bMuted = m_ChannelInfos[i].m_bMute;
 
-	// A channel shows all virtual channels it owns, which is only one unless the tracker allocates voices dynamically
+	// Channel shows all virtual channels it owns, which is only one unless the tracker allocates voices dynamically
 	for (const LVirtualChannelInfo& VirtualChannelInfo : m_VirtualChannelInfos)
 	{
 		if (VirtualChannelInfo.m_pVoice == nullptr)
@@ -724,7 +724,7 @@ void FModuleAudioPlayer::ProduceVisualizationData(uint64 SampleClock)
 		Vis.m_aChannels[i].m_aOutput[1] = FMath::Sqrt(Vis.m_aChannels[i].m_aOutput[1]);
 	}
 
-	// An AdLib channel plays while its operators do. Its RMS includes the volume and the gain balances it against the sample channels
+	// AdLib channel plays while the operators do. RMS of the channel includes the volume and the gain balances it against the sample channels
 	if (m_AdlibVoiceGroup != nullptr)
 	{
 		const FModuleSong* pSong = m_Replayer.GetSong();

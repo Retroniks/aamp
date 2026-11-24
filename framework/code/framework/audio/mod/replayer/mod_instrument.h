@@ -35,7 +35,7 @@ struct FModuleAdlibInstrument
 };
 
 // ----------------------------------------------------------------
-// Class:		FModuleSample
+// Struct:		FModuleSample
 // Description:	N/A
 // ----------------------------------------------------------------
 struct FModuleSample
@@ -62,7 +62,7 @@ struct FModuleSample
 
 // ----------------------------------------------------------------
 // Class:		FModuleInstrument
-// Description:	Instrument of every tracker, which a tracker with its own instrument data subclasses
+// Description:	Instrument of every tracker, which a tracker with separate instrument data subclasses
 // ----------------------------------------------------------------
 class FModuleInstrument
 {
@@ -111,11 +111,11 @@ public:
 
 	// Prepare instrument after loaded
 	void Prepare();
-	// Allocate n number of samples at the end of the song's sample list
+	// Allocate n number of samples at the end of the sample list
 	void AllocateSamples(FArray<FUniquePtr<FModuleSample>>& rSongSamples, int n);
 	// Remove all samples from the instrument
 	void DestroySamples();
-	// Point the instrument at every sample in the song's sample list
+	// Point the instrument at every sample in the sample list
 	void AssignSongSamples(const FArray<FUniquePtr<FModuleSample>>& rSongSamples);
 
 	// Returns true if the specified index is a valid sample

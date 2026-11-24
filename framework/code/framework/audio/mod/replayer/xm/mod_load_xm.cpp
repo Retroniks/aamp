@@ -193,7 +193,7 @@ static void XM_LoadEnvelope(FModuleInstrument::LEnvelope& rEnvelope, const XM_En
 		rEnvelope.m_aPoints[i].y = int16(aPoints[i].y);
 	}
 
-	// FT2 doesn't validate the envelope. Clamp what it indexes the points with, the sustain point and loop end are only compared
+	// FT2 does not validate the envelope. Clamp what it indexes the points with, the sustain point and loop end are only compared
 	if (nPoints > XM_MAX_ENVELOPE_POINTS)
 	{
 		FLog::Warning("XM: Too many envelope points, clamping");
@@ -240,7 +240,7 @@ static bool XM_LoadPattern(FReader& rStream, FModulePattern& rPattern, int nChan
 
 	if (Version == 0x0102)
 	{
-		// The length is stored minus one
+		// Length is stored minus one
 		uint8 PatternLength8;
 		F_MOD_HANDLE_IO(rStream.ReadLE(PatternLength8));
 		PatternLength = uint16(PatternLength8 + 1);
@@ -265,7 +265,7 @@ static bool XM_LoadPattern(FReader& rStream, FModulePattern& rPattern, int nChan
 			return false;
 		}
 
-		// FT2 reads the stored data size and ignores what the cells don't use. Cells past the end of the data read undefined memory in FT2 and are empty here
+		// FT2 reads the stored data size and ignores what the cells do not use. Cells past the end of the data read undefined memory in FT2 and are empty here
 		FArray<uint8> PatternData;
 		PatternData.SetNum(PatternDataSize);
 		F_MOD_HANDLE_IO(rStream.Read(PatternData.GetPtr(), PatternDataSize) == PatternDataSize);
@@ -533,7 +533,7 @@ static void XM_LoadSampleData(FReader& rStream, const XM_Instrument& XMInstrumen
 				continue;
 			}
 
-			// Non-standard XM: A stereo sample stores the left channel and then the right one and its length and loop count both
+			// Non-standard XM: A stereo sample stores the left channel and then the right one and the length and loop count both
 			const bool b16Bit = (XMSample.m_Flags & XM_SAMPLE_FLAG_16BIT) != 0;
 			const bool bStereo = (XMSample.m_Flags & XM_SAMPLE_FLAG_STEREO) != 0;
 			const int nChannels = bStereo ? 2 : 1;
@@ -545,7 +545,7 @@ static void XM_LoadSampleData(FReader& rStream, const XM_Instrument& XMInstrumen
 			SampleData.SetNum(XMSample.m_DataLength);
 			SampleData.SetMemoryZero();
 
-			// FT2 doesn't check the sample data read. Missing data is undefined in FT2 and silent here
+			// FT2 does not check the sample data read. Missing data is undefined in FT2 and silent here
 			if (rStream.Read(SampleData.GetPtr(), XMSample.m_DataLength) != XMSample.m_DataLength)
 				rbTruncated = true;
 
@@ -651,7 +651,7 @@ static void XM_ReadChunks(FReader& rStream, const int nInstruments, FString& rCo
 			return;
 	}
 
-	// OpenMPT writes instrument extensions, where each field has a code, its size per instrument and the field of every instrument
+	// OpenMPT writes instrument extensions, where each field has a code, the size per instrument and the field of every instrument
 	uint16 FieldSize;
 	if (Id == F_FOURCC('X','T','P','M'))
 	{
@@ -715,7 +715,7 @@ static FString XM_GetTrackerName(const XM_Header& Header, const FArray<XM_Instru
 	{
 		if (FMemory::Compare(pTrackerName, "MadTracker 2.0\0", 15) == 0)
 		{
-			// The registered version writes the registration after the name
+			// Registered version writes the registration after the name
 			if (pTrackerName[15] != '\0' || pTrackerName[16] != '\0' || pTrackerName[17] != '\0' || pTrackerName[18] != '\0')
 				return "MadTracker 2 (registered)";
 
@@ -777,7 +777,7 @@ static FString XM_GetTrackerName(const XM_Header& Header, const FArray<XM_Instru
 
 	for (const XM_Instrument& Instrument : Instruments)
 	{
-		// An empty instrument has a 263 byte header with sample header size 0 in ModPlug Tracker and a 33 byte header in FT2 and PlayerPRO
+		// Empty instrument has a 263 byte header with sample header size 0 in ModPlug Tracker and a 33 byte header in FT2 and PlayerPRO
 		// FT2 can also write an unused instrument slot as a 29 byte header
 		if (Instrument.m_nSamples == 0)
 		{
@@ -869,7 +869,7 @@ static FString XM_GetTrackerName(const XM_Header& Header, const FArray<XM_Instru
 		}
 	}
 
-	// Sample names that FT2 didn't write only rule out FT2 while ModPlug Tracker or PlayerPRO is still possible
+	// Sample names that FT2 did not write only rule out FT2 while ModPlug Tracker or PlayerPRO is still possible
 	if (!bFT2SampleNames && (Trackers & (XM_TRACKER_FT2 | XM_TRACKER_NOT_FT2)) && (Trackers & (XM_TRACKER_MODPLUG | XM_TRACKER_PLAYERPRO)) && !(Trackers & XM_TRACKER_CONFIRMED))
 		Trackers = (Trackers & ~XM_TRACKER_FT2) | XM_TRACKER_NOT_FT2 | XM_TRACKER_CONFIRMED;
 

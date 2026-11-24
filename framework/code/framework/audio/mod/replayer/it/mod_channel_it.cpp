@@ -88,7 +88,7 @@ void FModuleChannel_IT::ProcessEffects(FModuleState* pState)
 {
 	if (pState->GetTick() == 0)
 	{
-		// A repeated row of a pattern delay runs the command again
+		// Repeated row of a pattern delay runs the command again
 		if ((m_Flags & FLAG_ROW_UPDATED) && (m_NotePackMask & MASK_EFFECT))
 		{
 			const uint8 NotePackMask = m_NotePackMask;
@@ -137,7 +137,7 @@ void FModuleChannel_IT::PreInitCommand()
 		}
 		else
 		{
-			// An instrument that is not in the song plays no sample
+			// Instrument that is not in the song plays no sample
 			const FModuleInstrument_IT* pInstrument = GetInstrument(m_Instrument);
 			m_TranslatedNote = pInstrument != nullptr ? ToITNote(pInstrument->GetKeyboardNote(m_RawNote)) : 0;
 			m_Sample = 0;
@@ -357,7 +357,7 @@ void FModuleChannel_IT::InitNoCommand()
 			}
 			else if (m_TranslatedNote == NOTE_CUT)
 			{
-				// IT2's mixer ramps the volume, so the slave stays on until it is mixed
+				// IT2 mixer ramps the volume, so the slave stays on until it is mixed
 				Flags &= ~FLAG_CHANNEL_ON;
 				pSlave->m_Flags |= FModuleVirtualChannel_IT::FLAG_NOTE_STOP;
 			}
@@ -371,14 +371,14 @@ void FModuleChannel_IT::InitNoCommand()
 		return;
 	}
 
-	// An instrument without a note keeps playing the note
+	// Instrument without a note keeps playing the note
 	if ((Flags & FLAG_CHANNEL_ON) && !(m_NotePackMask & MASK_NOTE) && m_pSlave->m_Note == m_RawNote && m_pSlave->m_Instrument == m_Instrument)
 	{
 		NoOldEffect(Flags);
 		return;
 	}
 
-	// A tone portamento in the volume column slides to the note
+	// Tone portamento in the volume column slides to the note
 	const bool bVolumeColumnPorta = m_RawVolumeColumn >= 193 && m_RawVolumeColumn <= 202;
 	if ((m_NotePackMask & MASK_VOLUME_COLUMN) && bVolumeColumnPorta && (m_Flags & FLAG_CHANNEL_ON))
 	{
@@ -435,7 +435,7 @@ void FModuleChannel_IT::NoOldEffect(uint8 Flags)
 			return;
 		}
 
-		// The default volume of the sample, also when it does not play. A sample that is not in the song has the blank header of IT2 with volume 64
+		// Default volume of the sample, also when it does not play. A sample that is not in the song has the blank header of IT2 with volume 64
 		Volume = m_Sample <= pSong->GetNumSamples() ? pSong->GetSample(m_Sample - 1).m_Volume : 64;
 	}
 
@@ -456,7 +456,7 @@ void FModuleChannel_IT::NoOldEffect(uint8 Flags)
 // ----------------------------------------------------------------
 void FModuleChannel_IT::InitNoCommand3(uint8 Flags)
 {
-	// The flags of the row replace the flag that a new instrument note set
+	// Flags of the row replace the flag that a new instrument note set
 	const bool bApplyRandomVolume = (m_Flags & FLAG_APPLY_RANDOM_VOLUME) != 0;
 
 	m_Flags = uint16((m_Flags & 0xFF00) | Flags);
@@ -554,7 +554,7 @@ FModuleVirtualChannel_IT* FModuleChannel_IT::AllocateChannel(uint8& rFlags)
 	FModuleVirtualChannel_IT* pSlave = nullptr;
 	uint8 NNA = 0;
 
-	// The slave of the channel carries its envelopes to a new note of the same instrument and is let go unless its new note action cuts it
+	// Slave of the channel carries the envelopes to a new note of the same instrument and is let go unless the new note action cuts it
 	if (rFlags & FLAG_CHANNEL_ON)
 	{
 		pSlave = m_pSlave;
@@ -566,7 +566,7 @@ FModuleVirtualChannel_IT* FModuleChannel_IT::AllocateChannel(uint8& rFlags)
 			pSlave->m_HostChannelNum |= FModuleVirtualChannel_IT::HOST_DISOWNED;
 	}
 
-	// The new note action and then the duplicate check, which can give another new note action
+	// New note action and then the duplicate check, which can give another new note action
 	for (;;)
 	{
 		if (pSlave != nullptr)
@@ -585,7 +585,7 @@ FModuleVirtualChannel_IT* FModuleChannel_IT::AllocateChannel(uint8& rFlags)
 			}
 			else
 			{
-				// IT2's mixer ramps the volume, so the cut slave stays on until it is mixed
+				// IT2 mixer ramps the volume, so the cut slave stays on until it is mixed
 				pSlave->m_Flags |= FModuleVirtualChannel_IT::FLAG_NOTE_STOP;
 				pSlave->m_HostChannelNum |= FModuleVirtualChannel_IT::HOST_DISOWNED;
 				break;
@@ -596,7 +596,7 @@ FModuleVirtualChannel_IT* FModuleChannel_IT::AllocateChannel(uint8& rFlags)
 		if (DCT == FModuleInstrument_IT::DCT_OFF)
 			break;
 
-		// The note compare uses the pattern note, not the note of the keyboard
+		// Note compare uses the pattern note, not the note of the keyboard
 		uint8 DCValue;
 		if (DCT == FModuleInstrument_IT::DCT_NOTE)
 		{
@@ -617,7 +617,7 @@ FModuleVirtualChannel_IT* FModuleChannel_IT::AllocateChannel(uint8& rFlags)
 		if (pSlave == nullptr)
 			break;
 
-		// A duplicate note gets the action of the duplicate check and is not checked again
+		// Duplicate note gets the action of the duplicate check and is not checked again
 		if (pInstrument->m_DuplicateCheckAction == FModuleInstrument_IT::DCA_CUT)
 		{
 			NNA = FModuleInstrument_IT::NNA_CUT;
@@ -630,7 +630,7 @@ FModuleVirtualChannel_IT* FModuleChannel_IT::AllocateChannel(uint8& rFlags)
 		}
 	}
 
-	// A slave that is off
+	// Slave that is off
 	for (int i = 0; i < nSlaves; i++)
 	{
 		FModuleVirtualChannel_IT* pFree = m_pSequencer->GetSlave(i);
@@ -733,7 +733,7 @@ FModuleVirtualChannel_IT* FModuleChannel_IT::AllocateChannel(uint8& rFlags)
 				continue;
 			}
 
-			// The sample of the slave is hidden while the other slaves are searched for it
+			// Sample of the slave is hidden while the other slaves are searched for it
 			const int16 iSample = pTest->m_iSample;
 			pTest->m_iSample = 255;
 
@@ -757,7 +757,7 @@ FModuleVirtualChannel_IT* FModuleChannel_IT::AllocateChannel(uint8& rFlags)
 		aHostCount[HostChannelNum & 63] = 0;
 	}
 
-	// The softest slave that has been let go of the same sample
+	// Softest slave that has been let go of the same sample
 	LowestVolume = 255;
 	for (int i = 0; i < nSlaves; i++)
 	{
@@ -778,7 +778,7 @@ FModuleVirtualChannel_IT* FModuleChannel_IT::AllocateChannel(uint8& rFlags)
 // ----------------------------------------------------------------
 FModuleVirtualChannel_IT* FModuleChannel_IT::AllocateChannelSample(uint8& rFlags)
 {
-	// The two voices of the audio player fade out the old note in place of IT2's copy of the slave
+	// Two voices of the audio player fade out the old note in place of the slave copy of IT2
 	FModuleVirtualChannel_IT* pSlave = m_pSequencer->GetSlave(GetChannel());
 
 	m_pSlave = pSlave;
@@ -907,7 +907,7 @@ void FModuleChannel_IT::InitPlayInstrument(FModuleVirtualChannel_IT* pSlave, con
 	pSlave->m_DCA = pInstrument->m_DuplicateCheckAction;
 	pSlave->m_ChannelVolume = m_ChannelVolume;
 
-	// The pan of the sample wins over the pan of the instrument and the pitch pan separation moves it by the distance to the center note
+	// Pan of the sample wins over the pan of the instrument and the pitch pan separation moves it by the distance to the center note
 	int Pan = pInstrument->m_bPanning ? pInstrument->m_Panning : m_ChannelPan;
 	if (m_Sample != 0 && m_Sample <= GetSong()->GetNumSamples())
 	{
@@ -921,7 +921,7 @@ void FModuleChannel_IT::InitPlayInstrument(FModuleVirtualChannel_IT* pSlave, con
 
 	pSlave->m_Pan = pSlave->m_PanSet = uint8(Pan);
 
-	// The envelopes restart and keep their delta
+	// Envelopes restart and keep their delta
 	pSlave->m_VolumeEnv.m_Value = 64 << 16;
 	pSlave->m_VolumeEnv.m_Tick = pSlave->m_VolumeEnv.m_NextTick = 0;
 	pSlave->m_VolumeEnv.m_CurNode = 0;
@@ -941,7 +941,7 @@ void FModuleChannel_IT::InitPlayInstrument(FModuleVirtualChannel_IT* pSlave, con
 	if (pInstrument->m_PitchEnvelope.m_Flags & FModuleInstrument::ENVELOPE_FLAG_ON)
 		pSlave->m_Flags |= FModuleVirtualChannel_IT::FLAG_PITCHENV_ON;
 
-	// An envelope with carry continues from the last slave of the channel that played the same instrument
+	// Envelope with carry continues from the last slave of the channel that played the same instrument
 	const FModuleVirtualChannel_IT* pLastSlave = m_pSequencer->GetLastSlave();
 	if (pLastSlave != nullptr)
 	{
@@ -957,7 +957,7 @@ void FModuleChannel_IT::InitPlayInstrument(FModuleVirtualChannel_IT* pSlave, con
 
 	m_Flags |= FLAG_APPLY_RANDOM_VOLUME;
 
-	// The cutoff of the filter envelope fully open and the default filter of the instrument
+	// Cutoff of the filter envelope fully open and the default filter of the instrument
 	pSlave->m_MIDIBank = 0x00FF;
 
 	if (pInstrument->m_FilterCutoff & 0x80)
@@ -1055,7 +1055,7 @@ void FModuleChannel_IT::InitVolumeEffect()
 
 	m_VolumeCmd = Cmd;
 
-	// The volume slides share their memory and the pitch slides share the memory of Exx, Fxx and Gxx
+	// Volume slides share their memory and the pitch slides share the memory of Exx, Fxx and Gxx
 	if (Value > 0)
 	{
 		if (Cmd <= VOLCMD_VOLUME_SLIDE_DOWN)
@@ -1192,7 +1192,7 @@ void FModuleChannel_IT::VolumeCommandG()
 		pSlave->PitchSlideUp(SlideValue);
 		pSlave->m_FrequencySet = pSlave->m_Frequency;
 
-		// A slide up that cut the note ends at the target
+		// Slide up that cut the note ends at the target
 		if ((pSlave->m_Flags & FModuleVirtualChannel_IT::FLAG_NOTE_STOP) || pSlave->m_Frequency >= m_PortaFreq)
 		{
 			pSlave->m_Flags &= ~FModuleVirtualChannel_IT::FLAG_NOTE_STOP;
@@ -1237,7 +1237,7 @@ void FModuleChannel_IT::InitVibrato()
 // ----------------------------------------------------------------
 void FModuleChannel_IT::InitCommandA()
 {
-	// The extra ticks of S6x stay on the row
+	// Extra ticks of S6x stay on the row
 	if (m_CmdValue != 0)
 		m_pSequencer->SetSpeed(m_CmdValue);
 
@@ -1464,7 +1464,7 @@ void FModuleChannel_IT::InitCommandG11()
 			}
 		}
 
-		// A new instrument restarts its envelopes but keeps a slave that plays
+		// New instrument restarts the envelopes but keeps a slave that plays
 		const FModuleInstrument_IT* pInstrument = GetInstrument(m_Instrument);
 		if (m_pSequencer->IsInstrumentMode() && bChangeInstrument && pInstrument != nullptr)
 		{
@@ -1549,7 +1549,7 @@ void FModuleChannel_IT::InitCommandG11()
 		}
 	}
 
-	// A tone portamento in the volume column runs no other volume column command
+	// Tone portamento in the volume column runs no other volume column command
 	if (!(m_Flags & FLAG_UPDATE_VOLCOL))
 		InitVolumeEffect();
 }
@@ -1649,7 +1649,7 @@ void FModuleChannel_IT::InitCommandL()
 	if (m_CmdValue > 0)
 		m_EffectMem_DKL = m_CmdValue;
 
-	// A channel that is off plays no note
+	// Channel that is off plays no note
 	if (m_Flags & FLAG_CHANNEL_ON)
 	{
 		InitCommandG11();
@@ -1730,7 +1730,7 @@ void FModuleChannel_IT::InitCommandO()
 	{
 		FModuleVirtualChannel_IT* pSlave = m_pSlave;
 
-		// An offset past the end is ignored, or plays the last sample with old effects
+		// Offset past the end is ignored, or plays the last sample with old effects
 		int32 Offset = ((m_HighSampleOffset << 8) | m_EffectMem_O) << 8;
 		if (Offset >= pSlave->m_LoopEnd)
 		{
@@ -1817,7 +1817,7 @@ void FModuleChannel_IT::CommandG()
 	{
 		pSlave->PitchSlideUp(SlideValue);
 
-		// A slide up that cut the note ends at the target
+		// Slide up that cut the note ends at the target
 		if (!(pSlave->m_Flags & FModuleVirtualChannel_IT::FLAG_NOTE_STOP) && pSlave->m_Frequency < m_PortaFreq)
 		{
 			pSlave->m_FrequencySet = pSlave->m_Frequency;
@@ -2063,7 +2063,7 @@ void FModuleChannel_IT::InitCommandS()
 			InitNoCommand();
 			break;
 		case SPECIAL_NOTE_DELAY:
-			// The note plays when the delay runs out
+			// Note plays when the delay runs out
 			m_Flags |= FLAG_ALWAYS_UPDATE_EFFECT;
 			break;
 		case SPECIAL_PATTERN_DELAY:
@@ -2109,7 +2109,7 @@ void FModuleChannel_IT::CommandS()
 		if (int8(m_aMiscEffectData[1]) > 0)
 			return;
 
-		// IT2's mixer ramps the volume, so the slave stays on until it is mixed
+		// IT2 mixer ramps the volume, so the slave stays on until it is mixed
 		m_Flags &= ~FLAG_CHANNEL_ON;
 		m_pSlave->m_Flags |= FModuleVirtualChannel_IT::FLAG_NOTE_STOP;
 	}
@@ -2243,7 +2243,7 @@ void FModuleChannel_IT::InitCommandJ()
 {
 	InitNoCommand();
 
-	// The tick counter in the first two bytes and the notes of the second and third tick after it
+	// Tick counter in the first two bytes and the notes of the second and third tick after it
 	m_aMiscEffectData[0] = 0;
 	m_aMiscEffectData[1] = 0;
 
@@ -2276,7 +2276,7 @@ void FModuleChannel_IT::InitCommandQ()
 	{
 		m_Flags |= FLAG_UPDATE_EFFECT;
 
-		// A note restarts the count, otherwise the count goes on from the last row
+		// Note restarts the count, otherwise the count goes on from the last row
 		if (m_NotePackMask & MASK_NOTE)
 			m_RetrigCount = m_EffectMem_Q & 0x0F;
 		else
@@ -2457,7 +2457,7 @@ void FModuleChannel_IT::CommandQ()
 
 	m_RetrigCount = m_EffectMem_Q & 0x0F;
 
-	// In instrument mode IT2 moves the note to a free slave and cuts the old one, which ramps out. In sample mode the two voices of the audio player fade out the old note in place of IT2's copy of the slave
+	// In instrument mode IT2 moves the note to a free slave and cuts the old one, which ramps out. In sample mode the two voices of the audio player fade out the old note in place of the slave copy of IT2
 	FModuleVirtualChannel_IT* pSlave = m_pSlave;
 	if (m_pSequencer->IsInstrumentMode())
 	{
@@ -2588,7 +2588,7 @@ void FModuleChannel_IT::CommandY()
 	int8 PanData;
 	if (m_PanbrelloWaveform >= 3)
 	{
-		// The random waveform holds a value for the speed in ticks
+		// Random waveform holds a value for the speed in ticks
 		m_PanbrelloPos--;
 		if (int8(m_PanbrelloPos) <= 0)
 		{

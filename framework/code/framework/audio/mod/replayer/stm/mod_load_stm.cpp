@@ -45,7 +45,7 @@ static uint16 STM_Read16(const uint8* pData)
 
 // ----------------------------------------------------------------
 // Function:	STM_ReadName
-// Description:	A name ends at the first null
+// Description:	Name ends at the first null
 // ----------------------------------------------------------------
 static FString STM_ReadName(const uint8* pName, const int MaxLength)
 {
@@ -128,7 +128,7 @@ static void STM_LoadPattern(const uint8* pFile, const uint32 FileSize, uint32& r
 		}
 		else if (Note != FModuleChannel_ST2::NOTE_NONE)
 		{
-			// A note without a period becomes the highest note, which has none either
+			// Note without a period becomes the highest note, which has none either
 			const int Octave = Note >> 4;
 			if ((Note & 0xF) >= 12 || Octave * 12 >= F_MOD_MAX_NOTES)
 			{
@@ -187,7 +187,7 @@ bool FModuleSongLoader::LoadSTM(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 	const uint8* pFile = File.GetPtr();
 	const uint32 FileSize = uint32(File.GetNum());
 
-	// The 1Ah after the tracker name is not checked, as ST2 doesn't
+	// 1Ah after the tracker name is not checked, as in ST2
 	if (FileSize < STM_HEADER_SIZE + FModuleSong_ST2::MAX_SAMPLES * STM_SAMPLE_HEADER_SIZE)
 	{
 		FLog::Error("STM: Header is truncated");
@@ -245,7 +245,7 @@ bool FModuleSongLoader::LoadSTM(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 		}
 	}
 
-	// Load patterns. A pattern that the file doesn't have plays empty
+	// Load patterns. A pattern that the file does not have plays empty
 	{
 		rSong.AllocatePatterns(nPlayedPatterns, nPatterns);
 
@@ -289,7 +289,7 @@ bool FModuleSongLoader::LoadSTM(FUniquePtr<FModuleSong>& rResult, FReader& rStre
 			if (pModuleInfo)
 				pModuleInfo->m_InstrumentNames[i] = STM_ReadName(pHeader, 12);
 
-			// A loop end of 0 or FFFFh is no loop and a loop end past the data is clamped
+			// Loop end of 0 or FFFFh is no loop and a loop end past the data is clamped
 			FModuleSong_ST2::LSampleHeader& rHeader = rSong.m_aSampleHeaders[i];
 			rHeader.m_C2Frequency = STM_Read16(pHeader + 24);
 			rHeader.m_Volume = Volume;

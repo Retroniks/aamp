@@ -20,7 +20,7 @@ public:
 	FModuleSong_PT() : FModuleSong(FModuleTracker::PROTRACKER) { }
 	~FModuleSong_PT() = default;
 
-	// Returns true if the song has a FModuleChannel_PT::FLAG_* flag
+	// Returns true if a FModuleChannel_PT::FLAG_* flag is set
 	bool HasFlag(int Flag) const { return (m_Flags & Flag) != 0; }
 
 private:

@@ -48,7 +48,7 @@ bool FModuleSequencer_FT2::ResetRow()
 {
 	bool bMoved = false;
 
-	// The new order starts at the row of the last E6x, Bxx or Dxx on the row
+	// New order starts at the row of the last E6x, Bxx or Dxx on the row
 	if (m_bPatternBreak)
 	{
 		const int iOrder = m_PatternBreakOrder >= 0 ? m_PatternBreakOrder : m_pState->GetOrder() + 1;
@@ -58,7 +58,7 @@ bool FModuleSequencer_FT2::ResetRow()
 			m_BreakPos = 0;
 	}
 
-	// A break on the same row wins over a repeat unless the order could not be entered
+	// Break on the same row wins over a repeat unless the order could not be entered
 	if (m_PatternRepeatPos >= 0 && !bMoved)
 	{
 		m_pState->SetRow(m_PatternRepeatPos);
@@ -147,7 +147,7 @@ void FModuleSequencer_FT2::SetPatternRepeatPos(int Row)
 // ----------------------------------------------------------------
 void FModuleSequencer_FT2::ResetPatternDelayRow()
 {
-	// A break, jump or repeat on a pattern delay row happens after the first pass and the row it goes to is not read
+	// Break, jump or repeat on a pattern delay row happens after the first pass and the row it goes to is not read
 	if (ResetRow())
 		m_pState->StepRow();
 }

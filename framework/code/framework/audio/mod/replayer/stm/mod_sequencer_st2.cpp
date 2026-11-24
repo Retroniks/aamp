@@ -33,7 +33,7 @@ FModuleChannel* FModuleSequencer_ST2::CreateChannel()
 
 // ----------------------------------------------------------------
 // Function:	SetStartOrder
-// Description:	The first tick plays at the tempo of the header
+// Description:	First tick plays at the tempo of the header
 // ----------------------------------------------------------------
 bool FModuleSequencer_ST2::SetStartOrder(int iOrder)
 {
@@ -50,7 +50,7 @@ bool FModuleSequencer_ST2::SetStartOrder(int iOrder)
 
 // ----------------------------------------------------------------
 // Function:	ResetRow
-// Description:	The C2 rate before the first sample of a row is unknown in ST2, so it is the default
+// Description:	C2 rate before the first sample of a row is unknown in ST2, so it is the default
 // ----------------------------------------------------------------
 bool FModuleSequencer_ST2::ResetRow()
 {
@@ -76,7 +76,7 @@ bool FModuleSequencer_ST2::SetNextOrder()
 
 // ----------------------------------------------------------------
 // Function:	ProcessVirtualChannels
-// Description:	A tempo change applies one tick late
+// Description:	Tempo change applies one tick late
 // ----------------------------------------------------------------
 void FModuleSequencer_ST2::ProcessVirtualChannels()
 {
@@ -115,7 +115,7 @@ void FModuleSequencer_ST2::DoPatternBreak()
 
 // ----------------------------------------------------------------
 // Function:	GetTickRate
-// Description:	A rate below 1 plays at 1 tick per second
+// Description:	Rate below 1 plays at 1 tick per second
 // ----------------------------------------------------------------
 int FModuleSequencer_ST2::GetTickRate(const uint8 Tempo)
 {
@@ -124,7 +124,7 @@ int FModuleSequencer_ST2::GetTickRate(const uint8 Tempo)
 
 // ----------------------------------------------------------------
 // Function:	EnterNextOrder
-// Description:	An order index past the list plays as the end of the list
+// Description:	Order index past the list plays as the end of the list
 // ----------------------------------------------------------------
 bool FModuleSequencer_ST2::EnterNextOrder()
 {

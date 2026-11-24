@@ -332,7 +332,7 @@ void FModuleChannel_FT2::LEnvelopeState::SetPosition(const FModuleInstrument::LE
 		{
 			iPoint = i - 1;
 
-			// FT2 keeps the amplitude and slope when the tick is on the point and stops at the point when the ticks don't increase
+			// FT2 keeps the amplitude and slope when the tick is on the point and stops at the point when the ticks do not increase
 			const int16 PointTick = int16(Tick - int16(aPoints[iPoint].x));
 			if (PointTick == 0)
 			{
@@ -392,7 +392,7 @@ int16 FModuleChannel_FT2::LEnvelopeState::Tick(const FModuleInstrument::LEnvelop
 			{
 				m_Slope = int16((int8(aPoints[iPoint + 1].y - aPoints[iPoint].y) << 8) / int16(aPoints[iPoint + 1].x - aPoints[iPoint].x));
 
-				// FT2 doesn't range check the value of the point it runs from
+				// FT2 does not range check the value of the point it runs from
 				return m_Amplitude;
 			}
 		}
@@ -708,7 +708,7 @@ int FModuleChannel_FT2::HandleNewNote(int NoteNumber, bool bTonePorta)
 
 	if (GetActiveSample())
 	{
-		// FT2 starts a note up to 118 but takes a tone portamento target up to the end of its period table
+		// FT2 starts a note up to 118 but takes a tone portamento target up to the end of the period table
 		const int AbsoluteNoteNumber = NoteNumber + int(GetActiveSample()->m_RelativeNote);
 		const int MaxNoteNumber = bTonePorta ? (m_LastFineTune < 0 ? 120 : 119) : 118;
 		if (AbsoluteNoteNumber < -1 || AbsoluteNoteNumber > MaxNoteNumber)
@@ -973,7 +973,7 @@ void FModuleChannel_FT2::RetrigEnvelopeVibrato()
 	m_TremorCount = 0;
 	m_MultiRetrigTick = 0;
 
-	// FT2 keeps fading out with the speed of the instrument that retriggered, which is 128 for its empty instrument
+	// FT2 keeps fading out with the speed of the instrument that retriggered, which is 128 for the empty instrument
 	const FModuleInstrument_FT2* pInstrument = GetActiveInstrument();
 	m_FadeOutVolume = 0x8000;
 	m_FadeOutSpeed = pInstrument != nullptr ? pInstrument->m_FadeOut : 128;
@@ -1506,7 +1506,7 @@ void FModuleChannel_FT2::KeyOff()
 
 // ----------------------------------------------------------------
 // Function:	DoNoteDelay
-// Description:	Trigger the delayed note on its tick
+// Description:	Trigger the delayed note on the delay tick
 // ----------------------------------------------------------------
 void FModuleChannel_FT2::DoNoteDelay(FModuleState* pState, int Delay)
 {
@@ -1537,7 +1537,7 @@ void FModuleChannel_FT2::DoNoteDelay(FModuleState* pState, int Delay)
 	}
 	else if (VolumeColumn >> 4 == VOLCOL_SET_PANNING_POSITION)
 	{
-		// FT2 bug: without an instrument number or a panning envelope the mixer doesn't hear the panning of a key-off note until the next note or panning slide, so aamp drops it
+		// FT2 bug: without an instrument number or a panning envelope the mixer does not hear the panning of a key-off note until the next note or panning slide, so aamp drops it
 		const FModuleInstrument_FT2* pInstrument = GetActiveInstrument();
 		if (!IsKeyOffNote() || m_Note.m_iInstrument != -1 || (pInstrument != nullptr && pInstrument->HasPanningEnvelope()))
 			SetPanning((VolumeColumn & 0xF) << 4);
@@ -1724,7 +1724,7 @@ void FModuleChannel_FT2::InitMultiRetrig(uint8 Vol, uint8 Rate)
 	if (Rate)
 		m_MultiRetrigRate = Rate;
 
-	// FT2 only counts tick 0 when its tick 0 volume column effect leaves the volume column byte at zero
+	// FT2 only counts tick 0 when the tick 0 volume column effect leaves the volume column byte at zero
 	const uint8 VolumeColumn = m_Note.m_VolumeColumn;
 	bool bCountTick = false;
 	switch (VolumeColumn >> 4)
@@ -1737,7 +1737,7 @@ void FModuleChannel_FT2::InitMultiRetrig(uint8 Vol, uint8 Rate)
 			bCountTick = (VolumeColumn & 0xF) == 0;
 			break;
 
-		// The volume column byte becomes the new volume
+		// Volume column byte becomes the new volume
 		case VOLCOL_FINE_VOLUME_SLIDE_DOWN:
 		case VOLCOL_FINE_VOLUME_SLIDE_UP:
 			bCountTick = GetVolume() == 0;

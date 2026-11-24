@@ -11,7 +11,7 @@
 // Note -> Period from s3m.txt
 constexpr int16 PERIOD_TABLE[12] = { 1712, 1616, 1524, 1440, 1356, 1280, 1208, 1140, 1076, 1016, 960, 907 };
 
-// Finetune -> C4 frequency in the order ST3 plays it, which starts at 8363 unlike its documentation
+// Finetune -> C4 frequency in the order ST3 plays it, which starts at 8363 unlike the ST3 documentation
 constexpr int16 FINETUNE_FREQ_TABLE[16] = {
 	8363, 8413, 8463, 8529,
 	8581, 8651, 8723, 8757,
@@ -59,7 +59,7 @@ void FModuleChannel_ST3::ProcessRow(FModuleState* pState, const FModuleNote& Not
 	if (m_Note.m_NoteNumber != -1)
 		m_ArpeggioNote = uint8(m_Note.m_NoteNumber);
 
-	// A delayed note waits but its effect is set up now
+	// Delayed note waits but the effect is set up now
 	if (m_Note.m_Effect != EFFECT_S_COMMANDS || m_Note.GetEffectParamX() != EFFECT_S_NOTE_DELAY)
 		ProcessNote();
 
@@ -78,7 +78,7 @@ void FModuleChannel_ST3::ProcessEffects(FModuleState* pState)
 
 	const int Tick = pState->GetTick();
 
-	// A pattern delay repeat sets up the effect of the row again without playing its note
+	// Pattern delay repeat sets up the effect of the row again without playing the note
 	if (Tick == 0)
 	{
 		InitEffects(pState);
@@ -178,7 +178,7 @@ void FModuleChannel_ST3::ProcessEffects(FModuleState* pState)
 // ----------------------------------------------------------------
 void FModuleChannel_ST3::ComputeFinalVolume(int& rVolumeL, int& rVolumeR) const
 {
-	// An AdLib voice plays at the channel volume without the global volume and pan
+	// AdLib voice plays at the channel volume without the global volume and pan
 	if (IsAdlibChannel())
 	{
 		rVolumeL = GetVolume() << 7;
@@ -231,7 +231,7 @@ void FModuleChannel_ST3::ProcessNote()
 	{
 		m_iLastInstrument = m_Note.m_iInstrument;
 
-		// ST3 doesn't read an instrument number above 101 so it keeps the sample offset
+		// ST3 does not read an instrument number above 101 so it keeps the sample offset
 		if (m_iLastInstrument < 101)
 			m_SampleOffset = 0;
 
@@ -277,18 +277,18 @@ void FModuleChannel_ST3::ProcessNote()
 // ----------------------------------------------------------------
 void FModuleChannel_ST3::ProcessAdlibNote()
 {
-	// New instrument, which doesn't play the note again
+	// New instrument, which does not play the note again
 	const int iInstrument = m_Note.m_iInstrument;
 	if (iInstrument != -1 && iInstrument < 101)
 	{
-		// ST3 skips the note and volume of a row with an instrument that isn't a melody instrument
+		// ST3 skips the note and volume of a row with an instrument that is not a melody instrument
 		if (iInstrument >= GetSong()->GetNumInstruments() || !GetSong()->GetInstrument(iInstrument).m_Adlib.m_bMelody)
 			return;
 
 		const FModuleAdlibInstrument& rAdlib = GetSong()->GetInstrument(iInstrument).m_Adlib;
 		SwapActiveInstrument(iInstrument);
 
-		// ST3 doesn't limit the volume of an AdLib instrument to 63, so a slide down from 64 starts at 63
+		// ST3 does not limit the volume of an AdLib instrument to 63, so a slide down from 64 starts at 63
 		SetVolumeMax(64);
 		UpdateVolume(rAdlib.m_Volume);
 		SetVolumeMax(63);
@@ -400,7 +400,7 @@ void FModuleChannel_ST3::HandleNewNote()
 			}
 			else if (m_bKeyOff && !IsTonePortamento())
 			{
-				// A note after a note cut plays nothing but moves the position back to the sample offset
+				// Note after a note cut plays nothing but moves the position back to the sample offset
 				SetTrigPosition(m_SampleOffset);
 			}
 		}
@@ -426,7 +426,7 @@ void FModuleChannel_ST3::InitEffects(FModuleState* pState)
 		}
 		else if (m_ZeroVolumeRows > 0 && --m_ZeroVolumeRows == 0)
 		{
-			// An AdLib voice keeps playing and only the row is skipped
+			// AdLib voice keeps playing and only the row is skipped
 			if (IsAdlibChannel())
 				return;
 
@@ -922,14 +922,14 @@ void FModuleChannel_ST3::UpdateTonePorta()
 			SetPeriod(m_TonePortaPeriod);
 			SetPeriodAdd(0);
 
-			// The low byte of the note period becomes the speed unless it is 0. This could be a bug in ST3
+			// Low byte of the note period becomes the speed unless it is 0. This could be a bug in ST3
 			const int Speed = m_TonePortaPeriod & 0xFF;
 			if (Speed != 0)
 				m_TonePortaSpeed = int16(Speed) << 2;
 		}
 		else
 		{
-			// G stores its speed after tick 0 only, so a G row at speed 1 keeps the old speed
+			// G stores the speed after tick 0 only, so a G row at speed 1 keeps the old speed
 			if (bTonePorta && m_Note.m_EffectParam != 0)
 				m_TonePortaSpeed = int16(m_Note.m_EffectParam) << 2;
 
@@ -945,7 +945,7 @@ void FModuleChannel_ST3::UpdateTonePorta()
 			}
 		}
 
-		// G writes its speed back to the parameter, so a pattern delay repeat stores it as the last parameter
+		// G writes the speed back to the parameter, so a pattern delay repeat stores it as the last parameter
 		if (bTonePorta)
 			m_Note.m_EffectParam = uint8(m_TonePortaSpeed >> 2);
 	}
@@ -959,12 +959,12 @@ void FModuleChannel_ST3::UpdateGlissando()
 {
 	if (m_GlissandoControl)
 	{
-		// ST3 finds the note at C4 frequency 8363 and keeps the period when it doesn't fit in 16 bits
+		// ST3 finds the note at C4 frequency 8363 and keeps the period when it does not fit in 16 bits
 		const uint32 Period = uint32(GetPeriod()) * m_LastC4Frequency / C4_FREQUENCY;
 		if (Period > 0xFFFF)
 			return;
 
-		// Each octave ends halfway between its B and the next C
+		// Each octave ends halfway between the B of the octave and the next C
 		int Octave = 0;
 		for (uint32 OctaveEnd = 8 * (PERIOD_TABLE[11] + PERIOD_TABLE[0] / 2); Period < OctaveEnd; OctaveEnd >>= 1)
 			Octave++;
@@ -1022,7 +1022,7 @@ void FModuleChannel_ST3::UpdateVibrato(const bool bFine)
 		const uint8 Speed = m_VibratoParam >> 4;
 		const uint8 Depth = m_VibratoParam & 0xF;
 
-		// The ST2 vibrato flag doubles the depth
+		// ST2 vibrato flag doubles the depth
 		const int Shift = (bFine ? 7 : 5) - (HasSongFlag(FLAG_ST2_VIBRATO) ? 1 : 0);
 
 		if (m_VibratoControl & 4)
@@ -1141,10 +1141,10 @@ void FModuleChannel_ST3::UpdateRetrig()
 
 	m_TickCounter = 1;
 
-	// An AdLib voice is not played again and only its volume changes
+	// AdLib voice is not played again and only the volume changes
 	if (!IsAdlibChannel() && !m_bKeyOff && !m_bZeroVolumeCut)
 	{
-		// A stopped voice stays stopped but plays on from the start when it resumes
+		// Stopped voice stays stopped but plays on from the start when it resumes
 		if (m_bNoteCut)
 		{
 			m_bResumeFromStart = true;
@@ -1156,7 +1156,7 @@ void FModuleChannel_ST3::UpdateRetrig()
 		}
 	}
 
-	// The volume is set on every retrigger, even when it doesn't change
+	// Volume is set on every retrigger, even when it does not change
 	int NewVolume = GetVolume();
 
 	switch (RetrigVol)
@@ -1214,7 +1214,7 @@ void FModuleChannel_ST3::UpdateRetrig()
 // ----------------------------------------------------------------
 void FModuleChannel_ST3::DoNoteCut()
 {
-	// ST3 doesn't cut an AdLib note
+	// ST3 does not cut an AdLib note
 	if (IsAdlibChannel())
 		return;
 

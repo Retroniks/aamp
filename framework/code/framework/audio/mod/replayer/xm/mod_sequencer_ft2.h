@@ -30,7 +30,7 @@ public:
 	virtual bool ResetRow() override;
 	// Starts the next order at the shared break row
 	virtual bool SetNextOrder() override;
-	// Latches the global volume of each channel that sends its volume to the mixer on this tick
+	// Latches the global volume of each channel that sends the volume to the mixer on this tick
 	virtual void ProcessVirtualChannels() override;
 
 	// Set global volume (0 - 64)
@@ -48,7 +48,7 @@ public:
 	const FModuleSong_FT2* GetSong() const { return m_pSong; }
 
 private:
-	// Applies the break, jump or repeat of a pattern delay row after its first pass
+	// Applies the break, jump or repeat of a pattern delay row after the first pass
 	virtual void ResetPatternDelayRow() override;
 
 private:
