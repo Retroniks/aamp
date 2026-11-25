@@ -3,7 +3,7 @@
 {
 	"Class": "FMenuItemButton",
 	"Event": "MainFrame.Playlist:Open",
-	"Text": "Open"
+	"Text": "Open Files"
 },
 {
 	"Class": "FMenuItemButton",
@@ -21,7 +21,7 @@
 {
 	"Class": "FMenuItemButton",
 	"Event": "MainFrame.Playlist:Add",
-	"Text": "Add"
+	"Text": "Add Files"
 },
 {
 	"Class": "FMenuItemButton",
