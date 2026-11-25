@@ -213,8 +213,12 @@ bool FFont::LoadGlyph(uint32 Char, FGlyph& rGlyph, int SubpixelPhase) const
 	rGlyph.m_OffsetX = int16(FTFace->glyph->bitmap_left);
 	rGlyph.m_OffsetY = int16(-FTFace->glyph->bitmap_top);
 	rGlyph.m_Format = FTBitmap.pixel_mode == FT_PIXEL_MODE_MONO ? FGlyph::FORMAT_MONO : FGlyph::FORMAT_GRAY;
-	rGlyph.m_AdvanceX = float32(FTFace->glyph->linearHoriAdvance) / 65536.0f;
 	rGlyph.m_pBitmap = FTBitmap.buffer;
+
+	if (FTFace->glyph->linearHoriAdvance != 0)
+		rGlyph.m_AdvanceX = float32(FTFace->glyph->linearHoriAdvance) / 65536.0f;
+	else
+		rGlyph.m_AdvanceX = float32(FTFace->glyph->advance.x) / 64.0f;
 
 	return true;
 }
