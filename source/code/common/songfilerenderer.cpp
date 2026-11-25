@@ -73,7 +73,7 @@ bool ASongFileRenderer::RenderSections(const FModuleSong& Song, const bool bStem
 	if (Sections.GetNum() <= 1)
 		return bStems ? RenderStems(Song, Filename) : Render(Song, Filename);
 
-	// The filename of stems is already in a directory of its own
+	// Filename of stems is already in a separate directory
 	const FString Name = Filename.GetFilenameWithoutExtension();
 	const FPath Directory = bStems ? Filename.GetDirectories() : Filename.GetDirectories() + FPath::ConstructDirectory(Name);
 	if (!Directory.CreateDirectoriesOnDisk())
@@ -139,13 +139,13 @@ bool ASongFileRenderer::RenderSection(const FModuleSong& Song, const FModuleSect
 
 	if (m_bNormalize)
 	{
-		// The limiter makes the loudness non-linear in the gain, so the gain is found by measuring until the target is reached
+		// Limiter makes the loudness non-linear in the gain, so the gain is found by measuring until the target is reached
 		if (!RenderPass(Song, Sections, iSection, GainDB, -1, nullptr))
 			return false;
 
 		float32 LUFS = m_IntegratedLUFS;
 
-		// A silent song has no loudness to normalize
+		// Silent song has no loudness to normalize
 		if (LUFS != FNumericLimits<float32>::GetNegInf())
 		{
 			for (uint iPass = 1; iPass < A_NORMALIZE_MAX_PASSES; iPass++)
@@ -276,7 +276,7 @@ bool ASongFileRenderer::RenderPass(const FModuleSong& Song, const FModuleSection
 			Player.SetChannelMute(iChannel, iChannel != iSoloChannel);
 	}
 
-	// The last block is written whole, so the song is followed by up to one block of silence
+	// Last block is written whole, so the song is followed by up to one block of silence
 	alignas(16) float32 aBuffer[A_RENDER_BLOCK_FRAMES * A_RENDER_CHANNELS];
 
 	while (Player.IsPlaying())

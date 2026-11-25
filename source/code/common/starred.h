@@ -12,7 +12,7 @@
 
 // ----------------------------------------------------------------
 // Class:		AStarredSongs
-// Description:	The songs the user has starred, stored in save:/starred.m3u and shared by all playlists
+// Description:	Songs the user has starred, stored in save:/starred.m3u and shared by all playlists
 // ----------------------------------------------------------------
 class AStarredSongs
 {
@@ -33,9 +33,9 @@ private:
 	void Write();
 
 private:
-	// The starred songs in the order they were starred
+	// Starred songs in the order they were starred
 	FArray<FPath> m_Songs;
-	// The paths of the starred songs for a fast lookup
+	// Paths of the starred songs for a fast lookup
 	FHashSet<FString> m_SongLookup;
 
 	// Set when the file has been read

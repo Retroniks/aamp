@@ -79,7 +79,7 @@ void AStarredSongs::Read()
 	if (File == nullptr)
 		return;
 
-	// The starred list is UTF-8 text, any other encoding would be read as nonsense
+	// Starred list is UTF-8 text, any other encoding would be read as nonsense
 	const FByteOrderMark Mark = FStreamUtil::ReadBOM(*File);
 	if (Mark != FByteOrderMark::NONE && Mark != FByteOrderMark::UTF8)
 	{

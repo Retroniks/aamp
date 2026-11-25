@@ -137,7 +137,6 @@ void APlaylist::LoadM3U(const FString& Filename)
 	if (File == nullptr)
 		return;
 
-	// A playlist is UTF-8 text, any other encoding would be read as nonsense
 	const FByteOrderMark Mark = FStreamUtil::ReadBOM(*File);
 	if (Mark != FByteOrderMark::NONE && Mark != FByteOrderMark::UTF8)
 	{
@@ -154,8 +153,7 @@ void APlaylist::LoadM3U(const FString& Filename)
 		FStreamUtil::ReadLine(*File, Line);
 		Line.RemoveAll('"');
 
-		// Skip the extended m3u metadata, a title ending in a module extension would otherwise
-		// pass the format check below
+		// Skip the extended m3u metadata
 		if (Line.BeginsWith("#", true))
 			continue;
 

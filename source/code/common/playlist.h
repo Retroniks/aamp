@@ -11,7 +11,7 @@
 
 // ----------------------------------------------------------------
 // Class:		APlaylist
-// Description:	A list of songs with a play order, a filtered view of it and the playing and selected song
+// Description:	List of songs with a play order, a filtered view of it and the playing and selected song
 // ----------------------------------------------------------------
 class APlaylist
 {
@@ -27,13 +27,13 @@ public:
 		STATUS_LOAD_FAILED
 	};
 
-	// A song in the playlist and its load status
+	// Song in the playlist with the load status
 	struct LSong
 	{
 		LSong() = default;
 		LSong(const FPath& Path) : m_Path(Path) { }
 
-		// Absolute path of the song, inside the archive if it is stored in one
+		// Absolute path, inside the archive if it is stored in one
 		FPath m_Path;
 		// Result of the last load
 		LStatus m_Status = STATUS_NOT_LOADED;
@@ -104,7 +104,7 @@ public:
 private:
 	// Sort order list
 	void Sort(LSortMode SortMode);
-	// Check that the path contains every keyword in its display name
+	// Check that the display name of the path contains every keyword
 	bool MatchesKeywords(const FString& Path, const FArray<FString>& Keywords) const;
 	// Play the song at the offset from the playing one in the filtered order, returns false if there is none
 	bool MovePlaying(int Delta);
