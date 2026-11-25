@@ -14,4 +14,5 @@ Target:AddDriver("../../framework/graphics/gpu", "../../framework/driver/gpu_vul
 -- Description: N/A
 -- -----------------------------------------------------------------
 function Target:Execute()
+	self.settings.cc.defines:Add("F_PATH_CASE_INSENSITIVE=1")
 end

@@ -8,6 +8,7 @@
 
 #include <framework/base/container/string.h>
 #include <framework/base/container/stringview.h>
+#include <framework/base/hash/hashtraits.h>
 
 // ----------------------------------------------------------------
 // Class:		FPath
@@ -91,6 +92,8 @@ public:
 	FStringView GetPosixStringView() const { return m_Path; }
 	// Returns the path string with backslashes for use with Windows APIs
 	FString GetWindowsString() const;
+	// Returns a hash that is equal for paths that compare equal
+	uint32 GetHash() const;
 	// Returns file extension as char pointer to avoid creating temp strings
 	const char* GetFileExtensionPtr() const;
 	// Returns filename with out extension
@@ -134,13 +137,13 @@ public:
 	// Concatenate
 	FPath operator + (const FPath& Path) const;
 	// Returns true if the two strings are equal, otherwise false
-	bool operator == (const FPath& Path) const { return m_Path == Path.m_Path; }
+	bool operator == (const FPath& Path) const;
 	// Returns true if the two strings are non-equal, otherwise false
-	bool operator != (const FPath& Path) const { return m_Path != Path.m_Path; }
+	bool operator != (const FPath& Path) const { return !(*this == Path); }
 	// Returns true if the first character that does not match has a lesser value than the argument
-	bool operator < (const FPath& Path) const { return m_Path < Path.m_Path; }
+	bool operator < (const FPath& Path) const;
 	// Returns true if the first character that does not match has a greater value than the argument
-	bool operator > (const FPath& Path) const { return m_Path > Path.m_Path; }
+	bool operator > (const FPath& Path) const { return Path < *this; }
 
 	// Deserialize
 	friend FReader& operator >> (FReader&, FPath&);
@@ -156,4 +159,15 @@ private:
 
 private:
 	FString m_Path;
+};
+
+// ----------------------------------------------------------------
+// Struct:		FHashTraits<FPath>
+// Description:	Specialization for FPath
+// ----------------------------------------------------------------
+template <>
+struct FHashTraits<FPath>
+{
+	static F_INLINE uint32 Hash(const FPath& Key) { return Key.GetHash(); }
+	static F_INLINE bool IsEqual(const FPath& A, const FPath& B) { return A == B; }
 };

@@ -302,7 +302,7 @@ FPath FPath::GetRelative(const FPath& Base) const
 
 		const FString BaseRoot = ExtractUNCRoot(BaseStr);
 		const FString TargetRoot = ExtractUNCRoot(TargetDirStr);
-#ifdef F_PLATFORM_WINDOWS
+#ifdef F_PATH_CASE_INSENSITIVE
 		if (BaseRoot.CompareCaseInsensitive(TargetRoot) != 0)
 			return *this;
 #else
@@ -321,7 +321,7 @@ FPath FPath::GetRelative(const FPath& Base) const
 
 	for (; i < ScanLength; i++)
 	{
-#ifdef F_PLATFORM_WINDOWS
+#ifdef F_PATH_CASE_INSENSITIVE
 		const char B = FStringTools::ToLower(BaseStr[i]);
 		const char T = FStringTools::ToLower(TargetDirStr[i]);
 #else
@@ -403,6 +403,19 @@ FString FPath::GetWindowsString() const
 			Result[i] = '\\';
 	}
 	return Result;
+}
+
+// ----------------------------------------------------------------
+// Function:	GetHash
+// Description:	N/A
+// ----------------------------------------------------------------
+uint32 FPath::GetHash() const
+{
+#ifdef F_PATH_CASE_INSENSITIVE
+	return FHash32(m_Path.GetLowerCase());
+#else
+	return FHash32(m_Path);
+#endif
 }
 
 // ----------------------------------------------------------------
@@ -578,6 +591,32 @@ FPath FPath::operator + (const FPath& Path) const
 	FPath Full = *this;
 	Full.Concatenate(Path);
 	return Full;
+}
+
+// ----------------------------------------------------------------
+// Function:	operator ==
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FPath::operator == (const FPath& Path) const
+{
+#ifdef F_PATH_CASE_INSENSITIVE
+	return m_Path.GetLength() == Path.m_Path.GetLength() && m_Path.CompareCaseInsensitive(Path.m_Path) == 0;
+#else
+	return m_Path == Path.m_Path;
+#endif
+}
+
+// ----------------------------------------------------------------
+// Function:	operator <
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FPath::operator < (const FPath& Path) const
+{
+#ifdef F_PATH_CASE_INSENSITIVE
+	return m_Path.CompareCaseInsensitive(Path.m_Path) < 0;
+#else
+	return m_Path < Path.m_Path;
+#endif
 }
 
 // ----------------------------------------------------------------

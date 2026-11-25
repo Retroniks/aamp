@@ -5,6 +5,7 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/random/random.h>
+#include <framework/base/container/hashset.h>
 #include <framework/base/container/path.h>
 #include <framework/base/io/memorystream.h>
 #include <framework/base/platform/filesystem.h>
@@ -980,6 +981,28 @@ static int TestPath_Operators()
 			return __LINE__;
 	}
 
+	// Test case in operator ==, GetHash and FHashSet
+	{
+		const FPath Upper = FPath::ConstructFilename("D:/Songs/Song.mod");
+		const FPath Lower = FPath::ConstructFilename("d:/songs/song.mod");
+#ifdef F_PATH_CASE_INSENSITIVE
+		if (Upper != Lower)
+			return __LINE__;
+		if (Upper.GetHash() != Lower.GetHash())
+			return __LINE__;
+#else
+		if (Upper == Lower)
+			return __LINE__;
+#endif
+
+		FHashSet<FPath> Set;
+		Set.Insert(Upper);
+		if (Set.Exists(Lower) != (Upper == Lower))
+			return __LINE__;
+		if (!Set.Exists(Upper))
+			return __LINE__;
+	}
+
 	// Test operator <, >
 	{
 		FPath Path1 = FPath::ConstructAuto("aaa/file.txt");
@@ -992,6 +1015,24 @@ static int TestPath_Operators()
 			return __LINE__;
 		if (Path2 < Path1)
 			return __LINE__;
+	}
+
+	// Test case in operator <, >
+	{
+		const FPath Upper = FPath::ConstructAuto("B/file.txt");
+		const FPath Lower = FPath::ConstructAuto("a/file.txt");
+		const FPath Same = FPath::ConstructAuto("b/FILE.txt");
+#ifdef F_PATH_CASE_INSENSITIVE
+		if (!(Lower < Upper))
+			return __LINE__;
+		if (Upper < Same || Same < Upper || Upper > Same || Same > Upper)
+			return __LINE__;
+#else
+		if (!(Upper < Lower))
+			return __LINE__;
+		if (!(Upper < Same))
+			return __LINE__;
+#endif
 	}
 
 	return 0;
