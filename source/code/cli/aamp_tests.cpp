@@ -77,7 +77,7 @@ int AMoudlePlayerConsoleApp::RunRegressionTests()
 
 			while (Replayer.RenderFrame(Frame))
 			{
-				// A section after the first starts with a line of its start order
+				// Section after the first starts with a line of the section start order
 				if (State.GetSection() != iSection)
 				{
 					iSection = State.GetSection();
@@ -112,7 +112,7 @@ int AMoudlePlayerConsoleApp::RunRegressionTests()
 						}
 						break;
 					case FModuleEvent::RELEASE_SUSTAIN_LOOP:
-						// The loop state of a voice is not logged
+						// Loop state of a voice is not logged
 						break;
 					case FModuleEvent::RATE:
 						rChannel.m_Rate = Event.m_Parameter0;

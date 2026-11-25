@@ -78,7 +78,7 @@ static bool ParseLoopMode(const FCommandLine& CommandLine, FModuleLoopMode& rLoo
 	if (!CommandLine.GetSwitchValue(SWITCH_LOOP, Value))
 		return true;
 
-	// The names are in the order of the loop modes
+	// Names are in the order of the loop modes
 	const char* ppNames[] = { "auto", "never", "always", nullptr };
 	if (Value.TryParseEnum(rLoopMode, ppNames))
 		return true;
@@ -187,7 +187,7 @@ void AMoudlePlayerConsoleApp::Finalize()
 }
 
 // ----------------------------------------------------------------
-// Function:	HandleInputEvent
+// Function:	OnInputEvent
 // Description:	N/A
 // ----------------------------------------------------------------
 void AMoudlePlayerConsoleApp::OnInputEvent(const FInputState&, const FInputEvent& Event)
@@ -449,7 +449,7 @@ bool AMoudlePlayerConsoleApp::ParseCommandLine(int nArgs, const char** ppArgs, L
 	if (bSwitchesValid && !bBothLoadSwitches && !bNoFilePattern && !bPatternWithStarred && !bNotOnePlaylistFile)
 		return true;
 
-	// The parser has already logged an invalid switch
+	// Parser has already logged an invalid switch
 	PrintUsage(bSwitchesValid);
 
 	return false;
@@ -828,7 +828,7 @@ void AMoudlePlayerConsoleApp::PrintPlayback()
 
 	const FAnsiColor aFractionToColor[nFracSteps] = { FAnsiColor::WHITE, FAnsiColor::DWHITE, FAnsiColor::GRAY };
 
-	// The medium shade of code page 437 (B1h) in UTF-8
+	// Medium shade of code page 437 (B1h) in UTF-8
 	const char* const aFractionToChar[nFracSteps] = { "\xE2\x96\x92", "\xE2\x96\x92", "\xE2\x96\x92" };
 
 	// Render max 32 channels
@@ -1019,7 +1019,7 @@ int AMoudlePlayerConsoleApp::RenderFiles(const FString& Directory, const LOption
 
 	const FArray<FPath> OutputFilenames = ASongFileRenderer::MakeOutputFilenames(OutputDirectory, Songs, bStems);
 
-	// The result lines are printed whole under the mutex, since the console color is global
+	// Result lines are printed whole under the mutex, since the console color is global
 	FMutex PrintMutex;
 	const auto PrintResult = [this, &PrintMutex](const FAnsiColor Color, const char* pStatus, const FPath& Filename, const FString& Details)
 	{
@@ -1086,7 +1086,7 @@ int AMoudlePlayerConsoleApp::RenderFiles(const FString& Directory, const LOption
 				const bool bSplit = Renderer.GetNumSections() > 1;
 				if (bRendered && (bSplit || bStems))
 				{
-					// The results of the last render are only those of the last section or channel
+					// Results of the last render are only those of the last section or channel
 					FString Details = bSplit ? FStringFormat(" (%d sections", Renderer.GetNumSections()) : FString(" (");
 					if (bStems)
 						Details += FStringFormat(bSplit ? ", %d channel%s" : "%d channel%s", Song->GetNumChannels(), Song->GetNumChannels() == 1 ? "" : "s");

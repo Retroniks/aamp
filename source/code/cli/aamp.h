@@ -81,7 +81,7 @@ private:
 
 	// Play every module in the playlist and compare the player state with the stored regression logs
 	int RunRegressionTests();
-	// Load every module in the playlist without playing it and report the result, optionally with the song sections
+	// Load every module in the playlist without playing it and report the result, optionally with the sections
 	int RunLoadTests(bool bPrintSections);
 	// Render every module in the playlist to a wav file in the directory, several at a time
 	int RenderFiles(const FString& Directory, const LOptions& Options);
