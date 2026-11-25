@@ -5,7 +5,6 @@
 		"it": ["styles/it"]
 	},
 	"loose-files": [
-		"README.md",
 		"source/data/demosongs.zip"
 	]
 }

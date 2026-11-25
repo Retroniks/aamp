@@ -16,7 +16,9 @@ ShaderFormats = "opengl3,spirv"
 VersionHeaderPath = os.path.join(RootPath, "source", "code", "common", "common.h")
 IsWindows = platform.system() == "Windows"
 ExeSuffix = ".exe" if IsWindows else ""
-Executables = ["aamp" + ExeSuffix, "aamp-cli" + ExeSuffix]
+GuiExecutable = "aamp" + ExeSuffix
+# The CLI reads no data, so its package has the executable only
+CliExecutable = "aamp-cli" + ExeSuffix
 PkName = "aamp.pk"
 AddonPath = "addons/"
 ManifestPath = os.path.join(RootPath, "script", "create-package.json")
@@ -165,10 +167,19 @@ def PrintPkDiff(ArchiveName, OldCrcs, NewCrcs):
 		for Entry in Names:
 			print("  %-8s%s" % (Label, Entry))
 
+def CleanDirectory(Pathname):
+	if os.path.isdir(Pathname):
+		print("Cleaning %s" % Pathname)
+		shutil.rmtree(Pathname)
+	os.makedirs(Pathname)
+
 def Main():
-	DefaultDirectory = ".workspace/package/aamp-" + ReadVersion()
-	Parser = argparse.ArgumentParser(description="Build aamp in release for default and legacy CPUs (SSE4) and package each build with data and add-on packs and the loose files of the manifest")
-	Parser.add_argument("--out", default=os.path.join(RootPath, DefaultDirectory), help="destination directory of the default build, which is deleted first, the legacy CPU build goes to the same path with -legacy-cpu added (default: " + DefaultDirectory + ")")
+	Version = ReadVersion()
+	DefaultDirectory = ".workspace/package/aamp-" + Version
+	DefaultCliDirectory = ".workspace/package/aamp-cli-" + Version
+	Parser = argparse.ArgumentParser(description="Build aamp and aamp-cli in release for default and legacy CPUs (SSE4), package each aamp build with data and add-on packs and the loose files of the manifest and each aamp-cli build on its own")
+	Parser.add_argument("--out", default=os.path.join(RootPath, DefaultDirectory), help="destination directory of the default aamp build, which is deleted first, the legacy CPU build goes to the same path with -legacy-cpu added (default: " + DefaultDirectory + ")")
+	Parser.add_argument("--cli-out", default=os.path.join(RootPath, DefaultCliDirectory), help="destination directory of the default aamp-cli build, which is deleted first, the legacy CPU build goes to the same path with -legacy-cpu added (default: " + DefaultCliDirectory + ")")
 	Parser.add_argument("--target", required=True, choices=("win", "win-clang"), help="bam target to build (create-package.bat uses win-clang)")
 	Arguments = Parser.parse_args()
 
@@ -180,25 +191,28 @@ def Main():
 
 	# Save the old pack CRCs before cleanup so we can report what changed.
 	OutPaths = [os.path.abspath(Arguments.out) + Suffix for Suffix, _ in Variants]
+	CliOutPaths = [os.path.abspath(Arguments.cli_out) + Suffix for Suffix, _ in Variants]
+	if set(OutPaths) & set(CliOutPaths):
+		sys.exit("error: --out and --cli-out must be different directories")
 	OldPacks = {}
 	for OutPath in OutPaths:
 		OldPacks[OutPath] = ReadPackageCrcs(OutPath)
-		if os.path.isdir(OutPath):
-			print("Cleaning %s" % OutPath)
-			shutil.rmtree(OutPath)
-		os.makedirs(OutPath)
+		CleanDirectory(OutPath)
+	for CliOutPath in CliOutPaths:
+		CleanDirectory(CliOutPath)
 
 	# Both variants share bam's build directory. Copy each build before starting the next.
-	for OutPath, (_, Options) in zip(OutPaths, Variants):
+	for OutPath, CliOutPath, (_, Options) in zip(OutPaths, CliOutPaths, Variants):
 		print("")
-		print("Building %s" % OutPath)
+		print("Building %s and %s" % (OutPath, CliOutPath))
 
 		BuildArguments = ["-f", "config=release", "target=" + Target, "unit=cli,gui", "postcopy=" + OutPath] + Options
 		Run(GetBamCommand() + BuildArguments + GetBamFlags())
 
-		for Executable in Executables:
+		for Executable in (GuiExecutable, CliExecutable):
 			if not os.path.isfile(os.path.join(OutPath, Executable)):
 				sys.exit("error: bam did not produce '%s' in '%s'" % (Executable, OutPath))
+		shutil.move(os.path.join(OutPath, CliExecutable), os.path.join(CliOutPath, CliExecutable))
 
 	BuildShaders(Target)
 
@@ -206,8 +220,7 @@ def Main():
 	for OutPath in OutPaths:
 		print("")
 		print("Packaging to %s" % OutPath)
-		for Name in Executables:
-			print("  %-24s%10d bytes" % (Name, os.path.getsize(os.path.join(OutPath, Name))))
+		print("  %-24s%10d bytes" % (GuiExecutable, os.path.getsize(os.path.join(OutPath, GuiExecutable))))
 		for Name, SourcePathname, _ in LooseFiles:
 			Pathname = os.path.join(OutPath, Name)
 			os.makedirs(os.path.dirname(Pathname), exist_ok=True)
@@ -221,5 +234,9 @@ def Main():
 			PrintPkDiff(Name, OldPacks[OutPath].get(Name), ReadPkCrcs(PkPathname))
 		for Name in sorted(set(OldPacks[OutPath]) - set(Archives)):
 			print("  %-24sremoved" % Name)
+	for CliOutPath in CliOutPaths:
+		print("")
+		print("Packaged %s" % CliOutPath)
+		print("  %-24s%10d bytes" % (CliExecutable, os.path.getsize(os.path.join(CliOutPath, CliExecutable))))
 
 Main()
