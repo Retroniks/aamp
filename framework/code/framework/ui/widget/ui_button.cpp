@@ -248,7 +248,7 @@ void FButton::SetStatus(LStatus Status)
 }
 
 // ----------------------------------------------------------------
-// Function:	SetStatus
+// Function:	SetBrushes
 // Description:	N/A
 // ----------------------------------------------------------------
 void FButton::SetBrushes(const FHashKey& BrushUp, const FHashKey& BrushDown, const FHashKey& BrushDisabled)

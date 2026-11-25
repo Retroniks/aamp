@@ -241,9 +241,9 @@ public:
 	FSharedPtr<FWidget> New(const FStringHash& ClassName);
 	// Create new widget from string
 	static FSharedPtr<FWidget> New(const FStringHash& ClassName, FUserInterface* pUserInterface);
-	// Create new widget from type, forwarding any arguments to its constructor
+	// Create new widget from type, forwarding any arguments to the constructor
 	template <typename T, typename... TArgs> FSharedPtr<T> New(TArgs&&... Args);
-	// Create new widget from type, forwarding any arguments to its constructor
+	// Create new widget from type, forwarding any arguments to the constructor
 	template <typename T, typename... TArgs> static FSharedPtr<T> New(FUserInterface* pUserInterface, TArgs&&... Args);
 
 protected:

@@ -163,7 +163,6 @@ void FScrollBar::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextPr
 	int ArrowLength = 0;
 	const int nEndArrows = GetNumEndArrows(Rect, ArrowLength);
 
-	// The start takes the first arrows from its edge and the end the last arrows up to its edge
 	for (int i = 0; i < nEndArrows; i++)
 	{
 		const FCanvasRect StartRect = GetAxisSlice(Rect, Axis, Start + i * ArrowLength, ArrowLength);
@@ -231,7 +230,6 @@ bool FScrollBar::OnMouseClick(const FInputState& InputState, int Button)
 	const FCanvasRect TrackRect = GetTrackRect(GetArranged().GetRect());
 	const ivec2 MousePosition = InputState.GetMousePosition();
 
-	// A click on a disabled arrow button bubbles up here and must not page the track
 	if (Button == F_INPUT_MOUSE_0 && TrackRect.Overlaps(MousePosition))
 	{
 		F_ASSERT(m_bDraggingThumb == false);
@@ -417,7 +415,6 @@ void FScrollBar::StopScrolling()
 // ----------------------------------------------------------------
 void FScrollBar::UpdateArrowButtons()
 {
-	// The hold ends when its button is released, left, loses focus, is no longer arranged or reaches the end
 	if (m_iHeldArrow >= 0)
 	{
 		const FButton* pButton = m_aArrowButtons[m_iHeldArrow];
@@ -431,7 +428,6 @@ void FScrollBar::UpdateArrowButtons()
 	{
 		FButton* pButton = m_aArrowButtons[i];
 
-		// A button is only down while it holds its arrow, so a canceled hold can't be armed again
 		if (m_iHeldArrow != i)
 			pButton->SetStatus(FButton::LStatus::UP);
 

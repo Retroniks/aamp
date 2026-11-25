@@ -84,9 +84,9 @@ protected:
 	void StopInteraction();
 	// Set scroll velocity to zero
 	void StopScrolling();
-	// Cancel a hold its button no longer arms and synchronize the disabled state of the arrow buttons
+	// Update scroll arrow buttons
 	void UpdateArrowButtons();
-	// Stop repeating the held arrow and release its button
+	// Stop repeating scroll and release button
 	void StopArrowRepeat();
 
 	// Returns the track with optional arrow buttons excluded

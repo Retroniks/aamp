@@ -27,7 +27,6 @@ FDivider::FDivider(LAxis Axis)
 // ----------------------------------------------------------------
 void FDivider::Construct()
 {
-	// The base class assigns the style from the class name, so the axis styles have to be applied after it
 	LSuperClass::Construct();
 
 	ApplyAxisStyles();
@@ -130,8 +129,6 @@ bool FDivider::OnMouseMove(const FInputState& InputState)
 		if (Coordinate != m_DragCoordinate)
 		{
 			m_DragCoordinate = Coordinate;
-
-			// The owning layout reads the coordinate back while arranging
 			Rearrange();
 		}
 
@@ -227,7 +224,6 @@ ivec2 FDivider::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProces
 // ----------------------------------------------------------------
 void FDivider::ApplyAxisStyles()
 {
-	// The axis is named for the direction of motion, the brushes for the orientation of the strip
 	if (m_Axis == AXIS_VERTICAL)
 	{
 		SetStyle("FDivider.Horizontal");

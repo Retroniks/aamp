@@ -971,7 +971,7 @@ void FUserInterface::HandleMouseDbClick(const FInputState& InputState, int Butto
 		}
 	}
 
-	// The next click starts a new double click
+	// Next click starts a new double click
 	m_DoubleClickWidget.Reset();
 }
 

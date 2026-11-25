@@ -48,7 +48,7 @@ public:
 		TYPE_SLICE,			// 9-slice scaling: corners are fixed, sides and middle stretch based on the margin
 		TYPE_FRAME,			// 9-slice scaling: corners and sides only, middle is not painted
 		TYPE_OUTER_FRAME,	// 9-slice frame outside the input rectangle where the sides tile and the middle is empty. Used for drop shadows
-		TYPE_COMPOUND,		// Paints other brushes in order. Has no image of its own and its children can not be compound
+		TYPE_COMPOUND,		// Paints other brushes in order. Has no image itself and the child brushes cannot be compound
 	};
 
 	// Load
@@ -237,7 +237,7 @@ private:
 	FUniquePtr<FGpuTexture> m_Texture;
 	// Style flags
 	FFlagField<FGlobalStyleFlags> m_Flags;
-	// Lets caches detect styles from another sheet or an earlier load, which a pointer can't
+	// Lets caches detect styles from another sheet or an earlier load, which a pointer cannot
 	uint32 m_Generation;
 
 #ifdef F_ENABLE_STRINGHASH_DEBUG

@@ -72,7 +72,7 @@ public:
 	// Returns the event handler
 	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
 
-	// Opens a file browser. Returns true if successful or false if the user canceled. This is a blocking call.
+	// Opens a blocking file browser. Returns true if successful or false if the user canceled
 	static LReturnCode Open(FUserInterface*, const LParams&, LResult&);
 
 private:

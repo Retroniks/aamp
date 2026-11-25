@@ -431,7 +431,7 @@ void FDockLayout::AddChild(const FSharedPtr<FWidget>& m_Widget, LDock m_Dock)
 
 	if (m_bResizable && m_Dock != DOCK_FILL)
 	{
-		// The axis is owned by Arrange, since re-docking changes it
+		// Axis is owned by Arrange, since re-docking changes it
 		Child.m_Divider = FWidget::New<FDivider>(GetUserInterface());
 		Child.m_Divider->SetParent(this);
 	}

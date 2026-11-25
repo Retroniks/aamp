@@ -385,7 +385,7 @@ bool FStyleSheet::Load(FGpuContext* pContext, const FString& Filename, LBitmapLo
 	const char* ppGlobalStyleFlagStrings[] = { "animate", "dropshadow", nullptr };
 	Properties.ParseFlags("Flags", ppGlobalStyleFlagStrings, m_Flags);
 
-	// Every style starts from the global defaults and its own TextStyle flags can turn them off
+	// Every style starts from the global defaults and the TextStyle flags of the style can turn them off
 	m_DefaultStyle = FStyle();
 	m_DefaultStyle.m_TextStyle.Set(FStyle::TEXTSTYLE_DROPSHADOW, m_Flags.IsSet(F_UI_STYLEFLAG_DROPSHADOW));
 
@@ -455,7 +455,7 @@ bool FStyleSheet::Load(FGpuContext* pContext, const FString& Filename, LBitmapLo
 
 			const FPropertyMapHashKey& BrushProperties = It->GetMap();
 
-			// A compound brush paints other brushes in order and has no image of its own
+			// A compound brush only contains other brushes
 			FString TypeName;
 			if (BrushProperties.GetPropertyValue("Type", TypeName) && TypeName.GetLowerCase() == "compound")
 			{
