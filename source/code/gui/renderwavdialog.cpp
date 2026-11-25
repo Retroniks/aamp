@@ -109,10 +109,10 @@ bool ARenderWavDialog::Open(FUserInterface* pUI, ARenderWavParams& rParams)
 // ----------------------------------------------------------------
 void ARenderWavDialog::ApplyParams(const ARenderWavParams& Params)
 {
-	// Keep the parameters so a textbox that is not a number falls back to its value
+	// Keep the parameters so a textbox that is not a number falls back to the kept value
 	m_Params = Params;
 
-	// A rate that is not offered selects the first one so there is always a selection
+	// Rate that is not offered selects the first one so there is always a selection
 	m_pSampleRateWidget->SetSelected(FStringFormat("%i", Params.m_SampleRate));
 	if (m_pSampleRateWidget->GetSelectedIndex() < 0)
 		m_pSampleRateWidget->SetSelected(0);
@@ -140,7 +140,7 @@ void ARenderWavDialog::ApplyParams(const ARenderWavParams& Params)
 // ----------------------------------------------------------------
 void ARenderWavDialog::CollectParams(ARenderWavParams& rParams)
 {
-	// The entries of the widget are the rates in Hz
+	// Entries of the widget are the rates in Hz
 	if (m_pSampleRateWidget->GetSelectedIndex() >= 0)
 		rParams.m_SampleRate = FStringTools::ParseInt32(m_pSampleRateWidget->GetSelectedValue().GetPtr());
 
@@ -153,7 +153,7 @@ void ARenderWavDialog::CollectParams(ARenderWavParams& rParams)
 	rParams.m_bNormalize = !rParams.m_bStems && m_pNormalizeWidget->GetStatus() == FCheckBox::STATUS_CHECKED;
 	rParams.m_bOverwrite = m_pOverwriteWidget->GetStatus() == FCheckBox::STATUS_CHECKED;
 
-	// A textbox that is not a number keeps the previous value
+	// Textbox that is not a number keeps the previous value
 	float32 Value = 0.0f;
 	if (ParseTextBox(m_pTargetWidget, Value))
 		rParams.m_TargetLUFS = FClamp(Value, A_RENDER_TARGET_LUFS_MIN, A_RENDER_TARGET_LUFS_MAX);

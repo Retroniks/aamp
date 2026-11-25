@@ -13,7 +13,7 @@ class FModuleSections;
 
 // ----------------------------------------------------------------
 // Class:		ASectionWidget
-// Description:	One tab button per song section with its number and length that wraps into new lines
+// Description:	One tab button per song section with the section number and length that wraps into new lines
 // ----------------------------------------------------------------
 class ASectionWidget : public FFlowLayoutHorizontal
 {

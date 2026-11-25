@@ -157,7 +157,7 @@ private:
 	void UpdateLevels(float32 DeltaTime);
 	// Holds and lets fall the peaks of the spectrum bars over the frame time
 	void UpdateSpectrumPeaks(float32 DeltaTime);
-	// Starts the highlight on its way to the playing row when the row changes and advances it by the frame time
+	// Starts moving the highlight to the playing row when the row changes and advances it by the frame time
 	void UpdateHighlight(const FDuration& DeltaTime);
 	// Returns the fractional row of the highlight as it slides toward the playing row
 	float32 GetHighlightPosition() const;

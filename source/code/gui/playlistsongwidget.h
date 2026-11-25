@@ -33,9 +33,9 @@ public:
 	void SetPrefixIcon(int iIcon, const FHashKey& Icon);
 	// Set the brush key of the icon after the text at the index or an empty key for none
 	void SetPostfixIcon(int iIcon, const FHashKey& Icon);
-	// Set the filtered order of the song in the playlist
+	// Set the filtered order in the playlist
 	void SetOrder(int iOrder) { m_iOrder = iOrder; }
-	// Set the song index of the song in the playlist
+	// Set the song index in the playlist
 	void SetSongIndex(int iSong) { m_iSong = iSong; }
 
 	// Get the displayed text
@@ -44,9 +44,9 @@ public:
 	const FHashKey& GetPrefixIcon(int iIcon) const { return m_aPrefixIcons[iIcon]; }
 	// Get the brush key of the icon after the text at the index
 	const FHashKey& GetPostfixIcon(int iIcon) const { return m_aPostfixIcons[iIcon]; }
-	// Get the filtered order of the song in the playlist
+	// Get the filtered order in the playlist
 	int GetOrder() const { return m_iOrder; }
-	// Get the song index of the song in the playlist
+	// Get the song index in the playlist
 	int GetSongIndex() const { return m_iSong; }
 
 protected:

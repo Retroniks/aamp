@@ -265,7 +265,7 @@ void AModulePlayerGuiApp::Render(FWindow* pWindow, const FStepInfo& StepInfo)
 	const FGpuSwapchainDesc SwapchainDesc{ DrawableSize, FGpuSwapInterval::VSYNC };
 	m_RenderContext->BeginRenderSwapchain(0, &SwapchainDesc);
 	{
-		// The framebuffer can be larger than the drawable size
+		// Framebuffer can be larger than the drawable size
 		const ivec2 FramebufferSize = m_UIFramebuffer->GetDimensions();
 		const float32 Hue = float32(m_Preferences.ReturnPropertyValue<int>("Hue") % 360) / 360.0f;
 		const vec4* pUVScaleAndHue = m_RenderContext->Alloc<vec4>(float32(DrawableSize.x) / float32(FramebufferSize.x), float32(DrawableSize.y) / float32(FramebufferSize.y), Hue, 0.0f);
@@ -524,7 +524,7 @@ bool AModulePlayerGuiApp::TakeScreenshot(const FString& Filename)
 	if (!FRenderUtil::ReadbackTextureBlocking(m_MainWindow->GetGpuContext(), &m_GpuThread, m_UIFramebuffer->GetColorAttachment(0), Screenshot, DrawableSize))
 		return false;
 
-	// The alpha the interface leaves in the framebuffer is not part of what the window shows
+	// Alpha the interface leaves in the framebuffer is not part of what the window shows
 	uint8* pData = static_cast<uint8*>(Screenshot.GetDataPtr());
 	for (int y = 0; y < Screenshot.GetHeight(); y++)
 	{
@@ -746,7 +746,7 @@ bool AModulePlayerGuiApp::LoadShaders()
 		return false;
 	}
 
-	// Commit the shaders while the main thread still holds the context, the pipeline record resolves its descriptors through them
+	// Commit the shaders while the main thread still holds the context, the pipeline record resolves the descriptors through them
 	for (FGpuShaderBinary& Shader : Shaders)
 		m_MainWindow->GetGpuContext()->StageShaderBinary(FMove(Shader));
 
@@ -786,7 +786,7 @@ bool AModulePlayerGuiApp::CreateUserInterface()
 	if (!LoadPropertyMap("layout/main.ui", MainFrameLayout))
 		return false;
 
-	// The canvas owns the text processor the style sheet loads its fonts through, so it comes first
+	// Canvas owns the text processor the style sheet loads the fonts through, so it comes first
 	m_Canvas.Reset(new FCanvas(pGpuContext, 1024));
 	m_UserInterface.Reset(new FUserInterface);
 	m_UserInterface->SetDisplayScaleOverride(m_DisplayScaleOverride);
@@ -821,7 +821,7 @@ void AModulePlayerGuiApp::SaveState()
 	if (m_MainWindow == nullptr)
 		return;
 
-	// A window size from the command line is not what the user chose, so the window geometry is left as it was saved
+	// Window size from the command line is not what the user chose, so the window geometry is left as it was saved
 	if (m_WindowSizeOverride.x == 0 && m_WindowSizeOverride.y == 0)
 	{
 		m_Preferences.SetPropertyValue("WindowSize", m_MainWindow->GetNormalSize());
@@ -843,7 +843,7 @@ void AModulePlayerGuiApp::DestroyGraphics()
 {
 	m_GpuThread.Terminate();
 
-	// The GPU thread released the context when it terminated, so teardown takes it over
+	// GPU thread released the context when it terminated, so teardown takes it over
 	if (m_MainWindow != nullptr && m_MainWindow->GetGpuContext() != nullptr)
 	{
 		FGpuContext* pGpuContext = m_MainWindow->GetGpuContext();
@@ -853,7 +853,7 @@ void AModulePlayerGuiApp::DestroyGraphics()
 		StopPipelineRecord();
 	}
 
-	// The user interface outlives the context, so the widgets free their GPU resources here
+	// User interface outlives the context, so the widgets free their GPU resources here
 	if (m_MainFrame != nullptr)
 	{
 		m_MainFrame->OnShutdownGPU();
@@ -924,7 +924,7 @@ void AModulePlayerGuiApp::UpdateSmokeTest(const FStepInfo& StepInfo)
 	if (StepInfo.GetElapsed() < FDuration::FromSecondsF64(m_SmokeTestSeconds) || StepInfo.GetFrame() < A_SMOKE_TEST_MIN_FRAMES)
 		return;
 
-	// The screenshot is written even when errors were logged, since it shows what went wrong
+	// Screenshot is written even when errors were logged, since it shows what went wrong
 	if (!m_SmokeTestScreenshot.IsEmpty())
 	{
 		if (TakeScreenshot(m_SmokeTestScreenshot))
@@ -997,7 +997,7 @@ void AModulePlayerGuiApp::LoadPreferences()
 	PreferencesWidget->Create(m_PreferencesTemplate, FPropertyMapStringKey());
 	m_DefaultPreferences = PreferencesWidget->GetFinalProperties();
 
-	// The preferences file was read by Initialize, verify that the VERSION key is intact, if it is not we can't trust this data
+	// Initialize read the preferences file. Verify that the VERSION key is intact, else the data cannot be trusted
 	if (!m_Preferences.IsKeyUsed("Version") || m_Preferences.GetProperty("Version").GetType() != FProperty::T_INT32)
 		RestorePreferences();
 
@@ -1134,7 +1134,7 @@ bool AModulePlayerGuiApp::ApplyAudioDriverChanges()
 	{
 		if (iAudioDriver != m_iLastAudioDriver)
 		{
-			// The platform APIs belong to the driver so switching drivers resets the API
+			// Platform APIs belong to the driver so switching drivers resets the API
 			RestorePreference("API", iAudioAPI);
 		}
 		else if (iAudioAPI == m_iLastAudioAPI && iAudioRate == m_iLastAudioRate && DecodeBufferSize == m_LastDecodeBufferSize)
@@ -1310,7 +1310,7 @@ void AModulePlayerGuiApp::StopPipelineRecord()
 // ----------------------------------------------------------------
 FStyleSheet* AModulePlayerGuiApp::LoadStyleSheet(float32 DisplayScale)
 {
-	// The first load runs before the preferences are merged with the defaults, so the style can be missing
+	// First load runs before the preferences are merged with the defaults, so the style can be missing
 	int iStyle = m_Preferences.ReturnPropertyValue<int>("Style", 0);
 	if (iStyle < 0 || iStyle >= m_StyleLoader.GetNum())
 	{
@@ -1327,7 +1327,7 @@ FStyleSheet* AModulePlayerGuiApp::LoadStyleSheet(float32 DisplayScale)
 		if (m_StyleSheet != nullptr)
 			return nullptr;
 
-		// The first load falls back to the default style
+		// First load falls back to the default style
 		if (iStyle != 0)
 		{
 			RestorePreference("Style", iStyle);
@@ -1388,7 +1388,7 @@ void AModulePlayerGuiApp::LoadUserLayout()
 // ----------------------------------------------------------------
 void AModulePlayerGuiApp::SaveUserLayout()
 {
-	// A smoke test must not change what the user has saved
+	// Smoke test must not change what the user has saved
 	if (!m_bSmokeTest)
 	{
 		FPropertyMapStringKey UISettings;

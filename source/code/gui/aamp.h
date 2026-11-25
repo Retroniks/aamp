@@ -68,9 +68,9 @@ public:
 
 	// Set the linear master volume and apply it
 	void SetVolume(float32 Volume);
-	// Set the playing song's interpolation from the preference of its tracker type
+	// Set the interpolation of the playing song from the preference of the tracker type
 	void ApplyInterpolation();
-	// Get the interpolation preference of the song's tracker type
+	// Get the interpolation preference of the song tracker type
 	bool GetInterpolation(const FModuleSong&) const;
 
 	// Replace the preferences then apply and save them
@@ -131,7 +131,7 @@ private:
 	// Take the screenshot and terminate when the smoke test time is up
 	void UpdateSmokeTest(const FStepInfo&);
 
-	// Reset a local index and its preference to zero
+	// Reset a local index and the matching preference to zero
 	void RestorePreference(const FStringKey& Key, int& rValue);
 	// Read the preferences template and the preferences file
 	bool ReadPreferencesFile();

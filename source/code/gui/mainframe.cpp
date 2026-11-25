@@ -94,7 +94,7 @@ AMainFrame::AMainFrame()
 // ----------------------------------------------------------------
 AMainFrame::~AMainFrame()
 {
-	// A smoke test must not change what the user has saved
+	// Smoke test must not change what the user has saved
 	if (m_pApp == nullptr || !m_pApp->IsSmokeTest())
 		m_Playlist.SaveM3U(A_PLAYLIST_LAST, false);
 }
@@ -607,7 +607,7 @@ void AMainFrame::RefreshSectionWidgets(const FModuleState& State)
 	if (iSection >= 0)
 		SectionLength = m_Sections.GetLength(iSection);
 
-	// The time passes the length when an order loops in AUTO loop mode
+	// Time passes the length when an order loops in AUTO loop mode
 	const bool bValidLength = SectionLength.IsPositive();
 	m_PositionWidget->SetValue(bValidLength ? float32((SectionTime % SectionLength).ToNanosecondsF64() / SectionLength.ToNanosecondsF64()) : 0.0f, false);
 	m_PositionWidget->SetDisabled(!bValidLength);
@@ -943,7 +943,7 @@ bool AMainFrame::RenderWavFiles(FUserInterface* pUI, const FSharedPtr<FLayerLayo
 	const FModulePreferences ModulePreferences = m_pApp->GetModulePreferences();
 	const int nSongs = Songs.GetNum();
 
-	// Open the progress popup, which cancels the renders through its flag
+	// Open the progress popup, which cancels the renders through a flag
 	const FSharedPtr<ARenderWavProgress> Progress = ARenderWavProgress::Open(pUI, LayerLayout);
 	const std::atomic<bool>& Cancel = Progress->GetCancelFlag();
 
@@ -969,7 +969,7 @@ bool AMainFrame::RenderWavFiles(FUserInterface* pUI, const FSharedPtr<FLayerLayo
 					continue;
 				}
 
-				// Interpolate the way the player does for the type of the song
+				// Interpolate the way the player does for the tracker type
 				ASongFileRenderer Renderer(Settings.m_SampleRate, Settings.m_SampleFormat, false, m_pApp->GetInterpolation(*Song), Settings.m_bNormalize, Settings.m_TargetLUFS, Settings.m_LimiterCeilingDB);
 				Renderer.SetCancelFlag(&Cancel);
 
@@ -1131,7 +1131,7 @@ void AMainFrame::Stop()
 	if (m_pAudioDriver)
 		m_pAudioDriver->Stop();
 
-	// The next song reuses the section job and replaces the song it reads
+	// Next song reuses the section job and replaces the song it reads
 	GetUserInterface()->GetThreadPool()->WaitJob(m_hSectionJob);
 	m_hSectionJob.Invalidate();
 
@@ -1825,7 +1825,7 @@ bool AMainFrame::Event_ChangePosition(FUserInterface*, const FSharedPtr<FWidgetE
 {
 	if (m_pPlayer && m_pPlayer->IsPlaying())
 	{
-		// The position covers the section of the playing order
+		// Position covers the section of the playing order
 		FDuration SectionTime;
 		const int iSection = m_Sections.FindPlaying(m_PatternView->GetState(), SectionTime);
 		if (iSection >= 0)

@@ -14,12 +14,12 @@ class APlaylistSongWidget;
 
 // ----------------------------------------------------------------
 // Class:		ASongWidgetCache
-// Description:	The list item of every song in the playlist
+// Description:	List item of every song in the playlist
 // ----------------------------------------------------------------
 class ASongWidgetCache
 {
 public:
-	// Release every item if the playlist changed its song indices or display names since they were created
+	// Release every item if the song indices or display names of the playlist changed since they were created
 	void Sync(const APlaylist& Playlist);
 	// Get the item of the song at the filtered order, creating it if there is none
 	FSharedPtr<APlaylistSongWidget> Get(FUserInterface* pUI, const APlaylist& Playlist, int iOrder);

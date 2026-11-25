@@ -51,7 +51,7 @@ void ASectionWidget::SetSections(const FModuleSections& Sections)
 		AddChild(Button);
 	}
 
-	// The buttons are the only place that shows the length, so a song with one section has one too
+	// Buttons are the only place that shows the length, so a song with one section has one too
 	SetHidden(nSections == 0);
 }
 

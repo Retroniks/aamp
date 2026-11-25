@@ -10,7 +10,7 @@
 
 // Digits of every base up to 36, which also name the effects
 static constexpr char DIGITS[] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-// The tracker order puts the volume before the effect
+// Tracker order puts the volume before the effect
 static constexpr APatternField SCREEN_ORDER[] = { APatternField::NOTE, APatternField::INSTRUMENT, APatternField::VOLUME, APatternField::EFFECT };
 
 // ----------------------------------------------------------------
@@ -133,7 +133,7 @@ static void WriteNote(char* pText, const int NoteNumber, const ANotation& Notati
 
 // ----------------------------------------------------------------
 // Function:	WriteEffect
-// Description:	Writes an effect digit or letter and its hex parameter
+// Description:	Writes an effect digit or letter and the hex parameter
 // ----------------------------------------------------------------
 static void WriteEffect(char* pText, const FModuleNote& Note, const ANotation& Notation)
 {
@@ -321,7 +321,7 @@ APatternLayout APatternLayout::Calculate(int Width, int CharWidth, int FontHeigh
 		return Layout.m_GutterWidth + nChannels * (Layout.m_ChannelGap + CellWidth) <= Width;
 	};
 
-	// The fields that fit are taken in priority order, with the note always shown
+	// Fields that fit are taken in priority order, with the note always shown
 	int nFields = bVolumeColumn ? 4 : 3;
 	while (nFields > 1 && !Fits(nFields))
 		nFields--;
@@ -366,17 +366,17 @@ APatternRows APatternRows::Calculate(int Height, const APatternLayout& Layout, c
 	if (Height <= Layout.m_HeaderHeight)
 		return Rows;
 
-	// The current row stays in the middle and scrolls toward the next one, which is further away at the end of a group
+	// Current row stays in the middle and scrolls toward the next one, which is further away at the end of a group
 	const int iRow = State.GetLastRow();
 	const int RowY = Layout.GetRowY(iRow);
 	const int Scroll = (Layout.GetRowY(iRow + 1) - RowY) * State.GetLastTick() / FMax(State.GetSpeed(), 1);
 	const int CenteredY = Rows.m_PatternY + (Height - Layout.m_HeaderHeight - Layout.m_RowHeight) / 2 - RowY - Scroll;
 
-	// The view stops at the ends of the pattern and lets the current row move instead, with a short pattern at the top
+	// View stops at the ends of the pattern and lets the current row move instead, with a short pattern at the top
 	const int PatternHeight = nRows > 0 ? Layout.GetRowY(nRows - 1) + Layout.m_RowHeight : 0;
 	Rows.m_PatternY = FMin(Layout.m_HeaderHeight, FMax(CenteredY, Height - PatternHeight));
 
-	// The first row is the one whose bottom border shows at the top of the view
+	// First row is the one whose bottom border shows at the top of the view
 	const int Top = Layout.m_HeaderHeight - Rows.m_PatternY - Layout.m_BorderWidth;
 	const int Bottom = Height - Rows.m_PatternY;
 	Rows.m_iFirst = FClamp(Top > 0 ? Layout.GetRowAt(Top) : 0, 0, nRows);

@@ -54,7 +54,7 @@ public:
 	int GetInstrumentChars() const { return m_InstrumentChars; }
 	// Returns the number of digits of the last row number
 	int GetRowChars() const { return m_RowChars; }
-	// Returns a field or its empty marker
+	// Returns a field or the empty marker of the field
 	const char* GetText(int iCell, APatternField Field) const;
 	// Returns true if the cell has a value in the field
 	bool HasText(int iCell, APatternField Field) const { return m_Cells[iCell].m_aFields[int(Field)].m_aText[0] != 0; }

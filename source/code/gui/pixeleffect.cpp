@@ -14,12 +14,12 @@
 
 static constexpr int PIXEL_SIZE = 3;			// Size of a cell in pixels at display scale 1
 static constexpr int FEED_ROWS = 2;				// Feed rows at the grid edge, hidden outside the view
-static constexpr int MAX_STEPS = 4;				// Most steps in one frame, so stalls don't burst
+static constexpr int MAX_STEPS = 4;				// Most steps in one frame, so stalls do not burst
 static constexpr int TARGET_ALIGN = 64;			// Targets grow by this many cells and never shrink
 
 // ----------------------------------------------------------------
 // Struct:		APixelPaletteKey
-// Description:	A palette color at an energy
+// Description:	Palette color at an energy
 // ----------------------------------------------------------------
 struct APixelPaletteKey
 {
@@ -29,7 +29,7 @@ struct APixelPaletteKey
 
 // ----------------------------------------------------------------
 // Struct:		APixelModeInfo
-// Description:	The palette and tuning of a mode
+// Description:	Palette and tuning of a mode
 // ----------------------------------------------------------------
 struct APixelModeInfo
 {
@@ -37,7 +37,7 @@ struct APixelModeInfo
 	const APixelPaletteKey* m_pPaletteKeys;
 	// Number of palette keys
 	int m_nPaletteKeys;
-	// Step shader combination, the bits of its flags
+	// Step shader combination, the bits of the shader flags
 	uint32 m_ShaderCombination;
 	// Decay time of the energy, higher decays slower
 	float32 m_DecayTime;
@@ -76,7 +76,7 @@ static constexpr APixelPaletteKey WATERFALL_PALETTE_KEYS[] =
 };
 F_ASSERT_STATIC(WATERFALL_PALETTE_KEYS[0].m_Energy == 0.0f && WATERFALL_PALETTE_KEYS[F_ARRAY_LENGTH(WATERFALL_PALETTE_KEYS) - 1].m_Energy == 1.0f);
 
-// The modes in the order of APixelMode
+// Modes in the order of APixelMode
 static constexpr APixelModeInfo MODES[] =
 {
 	// Fire
@@ -254,7 +254,7 @@ void APixelEffect::StopFeed()
 
 // ----------------------------------------------------------------
 // Function:	Render
-// Description:	The canvas reads the attribs after this
+// Description:	Canvas reads the attribs after this
 // ----------------------------------------------------------------
 void APixelEffect::Render(FRenderContext* pRC, int iPass, const FGpuGeometry* pUnitQuad)
 {
