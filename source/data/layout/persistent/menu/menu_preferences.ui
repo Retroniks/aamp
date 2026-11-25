@@ -16,6 +16,7 @@
 	},
 	{
 		"Class": "FButton",
+		"Style": "Menu.Preferences.Restore",
 		"Name": "Menu.Preferences.Restore",
 		"Event": "Preferences:Restore",
 		"Text": "Restore Defaults"

@@ -172,6 +172,10 @@
 	{
 		join: "FButton"
 	},
+	"Menu.Preferences.Restore":
+	{
+		join: "FButton"
+	},
 	"MainFrame.SectionButton":
 	{
 		join: "FButton",

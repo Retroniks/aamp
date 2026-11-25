@@ -175,6 +175,10 @@
 	{
 		join: "FButton"
 	},
+	"Menu.Preferences.Restore":
+	{
+		join: "FButton"
+	},
 	"FMenu":
 	{
 		"Brush": "Menu.Panel"

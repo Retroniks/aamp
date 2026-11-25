@@ -241,6 +241,10 @@
 	{
 		join: "FListView"
 	},
+	"Menu.Preferences.Restore":
+	{
+		join: "FButton"
+	},
 
 	//
 	// About

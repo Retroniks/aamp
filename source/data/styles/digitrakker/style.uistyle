@@ -39,13 +39,19 @@
 {
 	"Default":
 	{
-		"Filename": "font/fixedsys.ttf",
-		"Size": int "16",
+		"Filename": "font/digitrakker.bdf",
+		"Size": int "10",
 		"Hinting": "normal"
 	},
 	"Caption":
 	{
 		join: "Default"
+	},
+	"Thin":
+	{
+		"Filename": "font/digitrakker_thin.bdf",
+		"Size": int "10",
+		"Hinting": "normal"
 	},
 	"FixedSys":
 	{
@@ -71,27 +77,35 @@
 			"bElasticity": bool "false"
 		}
 	},
+	"FSlider":
+	{
+		"WidgetProperties":
+		{
+			"HandleMargin": int "1"
+		}
+	},
+	"MainFrame.VolumeSlider":
+	{
+		join: "FSlider"
+	},
+	"MainFrame.PositionSlider":
+	{
+		join: "FSlider"
+	},
+	"FPropertyWidget.Value":
+	{
+		join: "FSlider",
+		"Font": "Thin",
+		"TextColor": "Value"
+	},
 	"FListView.VerticalScrollBar":
 	{
 		join: "FScrollBarVertical"
 	},
-	"FColorPicker.B.Label":
-	{
-		"Brush": "Label"
-	},
-	"FColorPicker.G.Label":
-	{
-		"Brush": "Label"
-	},
-	"FColorPicker.R.Label":
-	{
-		"Brush": "Label"
-	},
 	"FPropertyGrid.Category":
 	{
 		"Brush": "Label",
-		"TextColor": "MenuText",
-		"TextStyle": "-dropshadow"
+		"TextColor": "TextDefault"
 	},
 	"Popup.Message":
 	{
@@ -106,8 +120,8 @@
 	{
 		"Brush": "Label",
 		"Padding": "4pt, 2pt",
-		"TextColor": "MenuText",
-		"TextStyle": "+align_right-dropshadow"
+		"TextColor": "TextDefault",
+		"TextStyle": "+align_right"
 	},
 	"FPropertyWidget.Key.Changed":
 	{
@@ -116,7 +130,8 @@
 	"MainFrame.Details.Key":
 	{
 		"Brush": "",
-		"Padding": "4pt, 2pt"
+		"Padding": "4pt, 2pt",
+		"TextColor": "TextDefault"
 	},
 	"FMessageBox.Caption":
 	{
@@ -149,6 +164,11 @@
 		{
 			"PressedContentOffset": vec2 "0, 1"
 		}
+	},
+	"Menu.Preferences.Restore":
+	{
+		join: "FButton",
+		"Margin": "0, 8pt, 0, 4pt"
 	},
 	"MainFrame.Play":
 	{
@@ -188,11 +208,11 @@
 	"FMenu":
 	{
 		"Brush": "Menu.Background",
-		"Padding": "8pt, 2pt"
+		"Padding": "8pt, 4pt"
 	},
 	"FMenuItem":
 	{
-		"Padding": "16pt, 0pt",
+		"Padding": "16pt, 3pt",
 		"Border": "0, 0, 16pt, 0"
 	},
 	"FMenuItem:Hovered":
@@ -246,6 +266,7 @@
 	"FComboBox":
 	{
 		"Padding": "12pt, 4pt, 24pt, 4pt",
+		"Font": "Thin",
 		"TextColor": "Value"
 	},
 	"FDiskBrowser.Drive":
@@ -262,55 +283,70 @@
 	},
 	"Playlist.Item":
 	{
+		"Font": "Thin",
 		"TextColor": "Content"
 	},
 	"MainFrame.InstrumentName":
 	{
-		"Padding": "4pt, 2pt",
-		"TextColor": "Content"
+		join: "Playlist.Item",
+		"Padding": "4pt, 2pt"
 	},
 	"MainFrame.Comment":
 	{
 		join: "FLabel",
+		"Font": "Thin",
 		"TextColor": "Content"
 	},
 	"FFileListWidget":
 	{
-		"TextColor": "Content"
-	},
-	"MainFrame.Details.Value":
-	{
-		"Brush": "",
-		"Padding": "4pt, 2pt",
-		"TextColor": "TextDefault"
-	},
-	"Playlist.Item.Playing":
-	{
-		"TextColor": "Value"
-	},
-	"MainFrame.PlaybackInfo":
-	{
-		"TextColor": "Value"
-	},
-	"MainFrame.ModuleName":
-	{
-		"TextColor": "Value"
-	},
-	"MainFrame.TrackerName":
-	{
-		"TextColor": "Value"
-	},
-	"MainFrame.DeviceInfo":
-	{
-		"TextColor": "Value"
+		join: "Playlist.Item"
 	},
 	"FTextBox":
 	{
+		"Font": "Thin",
 		"TextColor": "Value"
+	},
+	"MainFrame.Details.Value":
+	{
+		join: "FTextBox",
+		"Brush": "",
+		"Padding": "4pt, 2pt"
+	},
+	"Playlist.Item.Playing":
+	{
+		join: "FTextBox"
+	},
+	"MainFrame.PlaybackInfo":
+	{
+		join: "FTextBox"
+	},
+	"MainFrame.ModuleName":
+	{
+		join: "FTextBox"
+	},
+	"MainFrame.TrackerName":
+	{
+		join: "FTextBox"
+	},
+	"MainFrame.DeviceInfo":
+	{
+		join: "FTextBox"
 	},
 	"FDiskBrowser.Path":
 	{
-		"TextColor": "Value"
+		join: "FTextBox"
+	},
+	"MainFrame.PlaylistFilter":
+	{
+		join: "FTextBox"
+	},
+	"RenderWavDialog.Target":
+	{
+		join: "FTextBox"
+	},
+	"RenderWavDialog.Ceiling":
+	{
+		join: "FTextBox"
 	}
 },
 
@@ -526,7 +562,7 @@
 	{
 		"Bitmap": "styles/digitrakker/textures/slider_track.png",
 		"Type": "slice",
-		"Margin": int "2"
+		"Margin": "4, 0"
 	},
 	"Slider.Progress":
 	{
