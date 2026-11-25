@@ -8,7 +8,7 @@
 #include <cstdlib>
 #include "memory.h"
 
-// ThreadSanitizer provides its own global allocation operators
+// ThreadSanitizer replaces the global allocation operators
 #ifndef F_SANITIZE_THREAD
 #include "memoryoperators.inl"
 #endif

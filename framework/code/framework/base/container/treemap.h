@@ -11,8 +11,8 @@ class FWriter;
 
 // ----------------------------------------------------------------
 // Class:		FTreeMap
-// Description:	Ordered map container using a red-black tree.
-//				Elements are kept sorted by key and iterated in order.
+// Description:	Ordered map container using a red-black tree
+//				Elements are kept sorted by key and iterated in order
 //				O(log n) insert/remove/lookup with balanced tree
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
@@ -105,7 +105,7 @@ public:
 	// Clear map, delete all values and deallocate memory
 	void DeleteClear();
 	// Ensures no reallocation occurs for any size less than the specified
-	void Reserve(int Size) { (void)Size; /* No-op for tree */ }
+	void Reserve(int Size) { (void)Size; }
 	// Inserts a key-value pair or replaces value if key already exists
 	void Insert(const TKey& Key, const TValue& Value);
 	// Removes an element by key

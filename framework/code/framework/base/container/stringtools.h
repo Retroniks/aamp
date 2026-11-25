@@ -41,9 +41,9 @@ public:
 	static bool IsUpper(char Char);
 	// Returns true if the parameter is an lowercase alphabetic letter
 	static bool IsLower(char Char);
-	// Converts parameter c to its uppercase equivalent
+	// Converts parameter c to the uppercase equivalent
 	static char ToUpper(char Char);
-	// Converts parameter c to its lowercase equivalent
+	// Converts parameter c to the lowercase equivalent
 	static char ToLower(char Char);
 	// Interpreters the string as an integral value
 	static int32 ParseInt32(const char* pStr);

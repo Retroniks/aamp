@@ -23,7 +23,7 @@ struct FCommandLineCommandDef
 
 // ----------------------------------------------------------------
 // Struct:		FCommandLineSwitchDef
-// Description:	Switch definition, a definition is identified by its address so it must exist once (in a .cpp or as inline constexpr in a header)
+// Description:	Switch definition
 // ----------------------------------------------------------------
 struct FCommandLineSwitchDef
 {
@@ -97,7 +97,7 @@ public:
 
 	// Returns the number of parsed commands
 	int GetNumCommands() const { return m_Commands.GetNum(); }
-	// Returns an index to a command def and it's arguments as and out parameter
+	// Returns the index of a command definition with the arguments as an out parameter
 	int GetCommand(int iCommand, FArray<FStaticString>& rArguments) const;
 	// Returns true if the switch was passed
 	bool HasSwitch(const FCommandLineSwitchDef& Switch) const;

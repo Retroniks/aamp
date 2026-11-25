@@ -65,9 +65,9 @@ public:
 	constexpr bool operator == (FArrayView<T> Other) const;
 	// Inequality comparison
 	F_INLINE constexpr bool operator != (FArrayView<T> Other) const { return !(*this == Other); }
-	// Returns a reference to the i'th value
+	// Returns a reference to the value at index i
 	constexpr T& operator [] (int i);
-	// Returns a const reference to the i'th value
+	// Returns a const reference to the value at index i
 	constexpr const T& operator [] (int i) const;
 
 	// Standard begin/end iterators

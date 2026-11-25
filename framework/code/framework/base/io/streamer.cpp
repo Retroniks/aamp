@@ -205,7 +205,7 @@ FStreamHandle FStreamer::Request(FReader& rReader, fint nBytes, FStreamPriority 
 
 // ----------------------------------------------------------------
 // Function:	Request
-// Description:	Submit an owned reader at its current stream position
+// Description:	Submit an owned reader at the current reader position
 // ----------------------------------------------------------------
 FStreamHandle FStreamer::Request(FUniquePtr<FReader> Reader, fint nBytes, FStreamPriority Priority, const FStreamCallback& Callback, FStreamDispatch Dispatch)
 {

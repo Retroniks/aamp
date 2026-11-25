@@ -58,21 +58,21 @@ public:
 
 	// Open a virtual path for reading. Returns null if not found
 	static FUniquePtr<FReader> OpenRead(const FString& VirtualPath);
-	// Open a virtual path for writing in the topmost writable mount of its drive. Returns null otherwise
+	// Open a virtual path for writing in the topmost writable mount of the drive. Returns null otherwise
 	static FUniquePtr<FWriter> OpenWrite(const FString& VirtualPath);
 	// Returns true if the virtual path resolves to a readable file
 	static bool FileExists(const FString& VirtualPath);
 	// Returns true if the virtual path resolves to a directory
 	static bool DirectoryExists(const FString& VirtualPath);
-	// Delete a file in the topmost writable mount of its drive
+	// Delete a file in the topmost writable mount of the drive
 	static bool DeleteFile(const FString& VirtualPath);
 	// Returns metadata for the resolved virtual file
 	static bool GetFileInfo(const FString& VirtualPath, FFileInfo& rInfo);
 	// Returns the path on disk from a virtual path, or returns false it no physical path exists
 	static bool GetPhysicalPath(const FString& VirtualPath, FPath& rPhysicalPath);
-	// Walk all files in a virtual directory and optionally its subdirectories
+	// Walk all files in a virtual directory and optionally the subdirectories
 	static bool Walk(const FString& VirtualDirectory, const FString& Pattern, bool bRecursive, FFileSystemWalker& rWalker);
-	// Collect all files matching the pattern across the drive's mounts. Returns drive-qualified virtual paths
+	// Collect all files matching the pattern across the mounts of the drive. Returns drive-qualified virtual paths
 	static FUniqueArray<FPath> CollectFiles(const FString& Pattern);
 	// Collect files matching a path glob across the mounts. Supports *, ? and ** for recursive directory matching
 	static FUniqueArray<FPath> CollectGlob(const FString& Pattern, bool bCaseSensitive = true);

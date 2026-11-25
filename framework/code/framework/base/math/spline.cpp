@@ -7,7 +7,10 @@
 #include <framework/base/math/mat4.h>
 #include "spline.h"
 
-// cubic curve defined by 2 positions and 2 velocities
+// ----------------------------------------------------------------
+// Function:	GetPositionOnCubic
+// Description:	Cubic curve defined by 2 positions and 2 velocities
+// ----------------------------------------------------------------
 vec3 GetPositionOnCubic(const vec3& StartPos, const vec3& StartVel, const vec3& EndPos, const vec3& EndVel, float32 Time)
 {
 	// FIXME: SIMD optimize

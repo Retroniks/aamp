@@ -22,7 +22,7 @@ FByteOrderMark FStreamUtil::ReadBOM(FReader& rStream)
 	FByteOrderMark Mark = FByteOrderMark::NONE;
 	fint Length = 0;
 
-	// The four byte marks are tested first, UTF-16 LE is a prefix of UTF-32 LE
+	// Four byte marks are tested first, since UTF-16 LE is a prefix of UTF-32 LE
 	if (nRead >= 4 && aBytes[0] == 0xFF && aBytes[1] == 0xFE && aBytes[2] == 0x00 && aBytes[3] == 0x00)
 	{
 		Mark = FByteOrderMark::UTF32_LE;

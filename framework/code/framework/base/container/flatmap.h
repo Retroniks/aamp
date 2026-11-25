@@ -13,8 +13,8 @@ class FWriter;
 
 // ----------------------------------------------------------------
 // Class:		FFlatMap
-// Description:	Ordered map container using a sorted array and binary search.
-//				Elements are kept sorted by key.
+// Description:	Ordered map container using a sorted array and binary search
+//				Elements are kept sorted by key
 //				O(log n) lookup, O(n) insert/remove
 //				Cache-friendly due to contiguous memory layout
 // ----------------------------------------------------------------

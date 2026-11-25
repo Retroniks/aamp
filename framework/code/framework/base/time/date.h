@@ -28,7 +28,7 @@ public:
 	// Default destructor
 	~FDate() = default;
 
-	// Construct a date from its components, which must form a valid calendar date
+	// Construct a date from components
 	static constexpr FDate FromComponents(int32 Year, int32 Month, int32 Day);
 
 	// Returns the date as a formatted string "yyyy-mm-dd"

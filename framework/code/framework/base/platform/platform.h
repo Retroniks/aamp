@@ -52,7 +52,7 @@ public:
 	// Returns the current thread identifier
 	static FThreadId GetCallingThreadId();
 
-	// Returns the current value of the high resolution counter. Its epoch differs from GetMonotonicTime, so the two must never be mixed
+	// Returns the current value of the high resolution counter. Counter epoch differs from GetMonotonicTime, so the two must never be mixed
 	static uint64 GetPerformanceCounter();
 	// Returns the count per second of the high resolution counter
 	static uint64 GetPerformanceFrequency();

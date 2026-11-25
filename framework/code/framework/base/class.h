@@ -77,7 +77,7 @@ public:
 	static FClass* CreateRaw(const FStringHash& ClassName);
 	// Returns a smart pointer to a class created from from hash
 	static FSharedPtr<FClass> Create(const FStringHash& ClassName);
-	// Returns a smart pointer to a class created from C++ class type, forwarding any arguments to its constructor
+	// Returns a smart pointer to a class created from C++ class type, forwarding any arguments to the constructor
 	template <typename T, typename... TArgs> static FSharedPtr<T> Create(TArgs&&... Args);
 	// Returns a smart pointer to a class created from C++ class type
 	template <typename T, typename TDeleter> static FSharedPtr<T> Create();

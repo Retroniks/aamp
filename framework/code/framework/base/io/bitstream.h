@@ -51,7 +51,7 @@ public:
 	void WriteBit(int Bit);
 	// Write one byte (8 bits)
 	void WriteByte(uint8 Byte);
-	// Flush to writer; optionally prefix with a trail-bits count byte
+	// Flush to writer, optionally prefixed with a trail-bits count byte
 	void Flush(FWriter&, bool bWriteTrailBits);
 
 	// Write data

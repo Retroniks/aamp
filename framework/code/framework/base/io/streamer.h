@@ -101,7 +101,7 @@ public:
 
 	// Submit an async read of nBytes from the current stream position
 	FStreamHandle Request(FReader& rReader, fint nBytes, FStreamPriority Priority, const FStreamCallback& Callback, FStreamDispatch Dispatch);
-	// Submit an async read that takes ownership of a reader at its current stream position
+	// Submit an async read that takes ownership of a reader at the current reader position
 	FStreamHandle Request(FUniquePtr<FReader> Reader, fint nBytes, FStreamPriority Priority, const FStreamCallback& Callback, FStreamDispatch Dispatch);
 	// Submit an async partial read of nBytes at Offset
 	FStreamHandle Request(FReader& rReader, fint Offset, fint nBytes, FStreamPriority Priority, const FStreamCallback& Callback, FStreamDispatch Dispatch);

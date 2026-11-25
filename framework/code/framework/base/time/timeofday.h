@@ -27,7 +27,7 @@ public:
 	// Default destructor
 	~FTimeOfDay() = default;
 
-	// Construct a time of day from its components, which must be in range
+	// Construct a time of day from components
 	static constexpr FTimeOfDay FromComponents(int32 Hour, int32 Minute, int32 Second, int32 Millisecond = 0);
 	// Construct a time of day from milliseconds since midnight, which must be in range
 	static constexpr FTimeOfDay FromMilliseconds(int32 Milliseconds);

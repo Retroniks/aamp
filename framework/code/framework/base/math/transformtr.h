@@ -26,14 +26,14 @@ public:
 	explicit constexpr FTransformTR(const FQuaternion<T>& Orientation);
 	// Construct from position and orientation
 	constexpr FTransformTR(const FVector4<T>& Position, const FQuaternion<T>& Orientation);
-	// Construct from a 4x4 matrix (extracts translation and rotation; matrix must be orthonormal)
+	// Construct from a 4x4 matrix (extracts translation and rotation, matrix must be orthonormal)
 	explicit FTransformTR(const FMatrix4x4<T>& Matrix);
 	// Copy constructor
 	constexpr FTransformTR(const FTransformTR<T>& Other);
 
 	// Assign transform
 	const FTransformTR<T>& operator = (const FTransformTR<T>& Other);
-	// Compose transforms: applies Other's rotation then this rotation, combines translations
+	// Compose transforms: applies the rotation of Other then this rotation, combines translations
 	FTransformTR<T> operator * (const FTransformTR<T>& Other) const;
 	// Compose and assign
 	void operator *= (const FTransformTR<T>& Other);
@@ -67,7 +67,7 @@ public:
 
 	// Returns an identity transform
 	static constexpr FTransformTR<T> ConstructIdentity();
-	// Constructs a transform from a 4x4 matrix (extracts translation and rotation; matrix must be orthonormal)
+	// Constructs a transform from a 4x4 matrix (extracts translation and rotation, matrix must be orthonormal)
 	static FTransformTR<T> ConstructFromMatrix(const FMatrix4x4<T>& Matrix);
 	// Returns the inverse transform (inverse rotation, negated and rotated position)
 	static FTransformTR<T> Inverse(const FTransformTR<T>& Transform);
@@ -158,8 +158,8 @@ F_INLINE const FTransformTR<T>& FTransformTR<T>::operator = (const FTransformTR<
 
 // ----------------------------------------------------------------
 // Function:	operator *
-// Description:	Compose two transforms.
-//				Result = this * Other applies Other first, then this.
+// Description:	Compose two transforms
+//				Result = this * Other applies Other first, then this
 //				Position: this.Pos + this.Rot * Other.Pos
 //				Orientation: this.Rot * Other.Rot
 // ----------------------------------------------------------------
@@ -282,8 +282,8 @@ F_INLINE constexpr FTransformTR<T> FTransformTR<T>::ConstructIdentity()
 
 // ----------------------------------------------------------------
 // Function:	ConstructFromMatrix
-// Description:	Extracts position and orientation from a 4x4 matrix.
-//				The upper-left 3x3 must be orthonormal (rotation only).
+// Description:	Extracts position and orientation from a 4x4 matrix
+//				Upper-left 3x3 must be orthonormal (rotation only)
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FTransformTR<T> FTransformTR<T>::ConstructFromMatrix(const FMatrix4x4<T>& Matrix)
@@ -412,7 +412,7 @@ F_INLINE FTransformTR<float32> FTransformTR<float32>::Lerp(const FTransformTR<fl
 
 // ----------------------------------------------------------------
 // Function:	ToMatrix
-// Description:	SIMD-optimized conversion to 4x4 column-major matrix.
+// Description:	SIMD-optimized conversion to 4x4 column-major matrix
 // ----------------------------------------------------------------
 template <>
 F_INLINE FMatrix4x4<float32> FTransformTR<float32>::ToMatrix() const

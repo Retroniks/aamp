@@ -23,7 +23,7 @@ static int FindCommandDefIndex(const FStaticString& Name, const FCommandLineComm
 
 // ----------------------------------------------------------------
 // Function:	CommandHasChildren
-// Description:	Returns true when another command is grouped under this command
+// Description:	N/A
 // ----------------------------------------------------------------
 static bool CommandHasChildren(const FCommandLineCommandDef* pDefs, int nDefs, const char* pParentName)
 {
@@ -77,7 +77,7 @@ static const FCommandLineSwitchDef* FindSwitchDef(char ShortName, FArrayView<con
 
 // ----------------------------------------------------------------
 // Function:	IsSwitchRegistered
-// Description:	Returns true when the switch definition itself is one of the definitions, only used by asserts
+// Description:	N/A
 // ----------------------------------------------------------------
 F_UNUSED static bool IsSwitchRegistered(const FCommandLineSwitchDef& Switch, FArrayView<const FCommandLineSwitchDef* const> Defs)
 {
@@ -92,7 +92,7 @@ F_UNUSED static bool IsSwitchRegistered(const FCommandLineSwitchDef& Switch, FAr
 
 // ----------------------------------------------------------------
 // Function:	FormatSwitchWithValue
-// Description:	Returns the switch as it is passed on the command line, with the long name when it has one
+// Description:	Returns the switch as it is passed on the command line
 // ----------------------------------------------------------------
 static FString FormatSwitchWithValue(const FCommandLineSwitchDef& Switch, const char* pValue)
 {
@@ -104,7 +104,7 @@ static FString FormatSwitchWithValue(const FCommandLineSwitchDef& Switch, const 
 
 // ----------------------------------------------------------------
 // Function:	AddSwitchDef
-// Description:	Adds a switch definition unless its long or short name is already taken
+// Description:	N/A
 // ----------------------------------------------------------------
 static bool AddSwitchDef(FArray<const FCommandLineSwitchDef*>& rDefs, const FCommandLineSwitchDef& Def)
 {

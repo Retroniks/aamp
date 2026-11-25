@@ -136,7 +136,7 @@ int64 FStringTools::ParseInt64(const char* pStr)
 // ----------------------------------------------------------------
 bool FStringTools::ParseBool(const char* pStr)
 {
-	F_ASSERT(pStr[0] != 0); // We don't want an empty string here
+	F_ASSERT(pStr[0] != 0); // String must not be empty
 
 	if (pStr[1] != 0)
 	{

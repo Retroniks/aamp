@@ -86,7 +86,7 @@ static FString NormalizeDrive(const FString& Drive)
 
 // ----------------------------------------------------------------
 // Function:	SplitMountPath
-// Description:	Splits a non-absolute path into its drive and mount path
+// Description:	Splits a non-absolute path into the drive and mount path
 // ----------------------------------------------------------------
 static bool SplitMountPath(const FPath& Path, FString& rDrive, FPath& rMountPath)
 {

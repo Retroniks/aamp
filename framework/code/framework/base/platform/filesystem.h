@@ -28,7 +28,7 @@ public:
 		MODIFIED
 	};
 
-	// Walk all files in a directory and optionally its subdirectories
+	// Walk all files in a directory and optionally subdirectories
 	static bool Walk(const FString& Directory, const FString& Pattern, bool bRecursive, class FFileSystemWalker& rWalker);
 	// Collect files matching a wildcard pattern recursively
 	static FUniqueArray<FPath> CollectFiles(const FString& Pattern);
@@ -37,7 +37,7 @@ public:
 
 	// Open a file for reading
 	static FFileHandle OpenRead(const FString& Filename);
-	// Open a file for writing and truncate its contents
+	// Open a file for writing
 	static FFileHandle OpenWrite(const FString& Filename);
 	// Close an opened file
 	static bool Close(FFileHandle hFile);

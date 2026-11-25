@@ -32,9 +32,9 @@ public:
 	// Verify that the heap is not corrupted
 	bool CheckHeap();
 
-	// Allocates n bytes of memory; asserts on OOM
+	// Allocates n bytes of memory and asserts on OOM
 	void* Alloc(size_t Size, size_t Alignment = 0);
-	// Allocates n bytes of memory; returns null on OOM without asserting
+	// Allocates n bytes of memory and returns null on OOM without asserting
 	void* TryAlloc(size_t Size, size_t Alignment = 0);
 	// Free memory
 	void Free(void*);

@@ -13,7 +13,7 @@ class FReader;
 class FWriter;
 
 // ----------------------------------------------------------------
-// Class:		FHashBucket
+// Struct:		FHashBucket
 // Description:	Single bucket in hash map (for collision handling)
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue>
@@ -72,8 +72,8 @@ struct FHashBucket
 
 // ----------------------------------------------------------------
 // Class:		FHashMap
-// Description:	Unordered map container using open addressing and linear probing.
-//				Elements are not kept in any particular order.
+// Description:	Unordered map container using open addressing and linear probing
+//				Elements are not kept in any particular order
 //				O(1) average insert/remove/lookup, O(n) worst case
 // ----------------------------------------------------------------
 template <typename TKey, typename TValue, typename THashTraits = FHashTraits<TKey>>
@@ -445,7 +445,7 @@ TValue& FHashMap<TKey, TValue, THashTraits>::operator [] (const TKey& Key)
 
 	if (!m_pBuckets[iIndex].IsOccupied())
 	{
-		// If we're reusing a tombstone, decrement the tombstone count
+		// Decrement the tombstone count when a tombstone is reused
 		if (m_pBuckets[iIndex].IsTombstone())
 			--m_nTombstones;
 
@@ -496,7 +496,7 @@ void FHashMap<TKey, TValue, THashTraits>::operator = (const FHashMap<TKey, TValu
 		}
 
 		m_nSize = Other.m_nSize;
-		// Don't copy tombstones since we only copied occupied buckets
+		// Tombstones are not copied since only occupied buckets were copied
 		m_nTombstones = 0;
 	}
 }
@@ -567,7 +567,7 @@ int FHashMap<TKey, TValue, THashTraits>::InternalFindBucket(const TKey& Key, uin
 		if (m_pBuckets[iIndex].IsEmpty())
 			return -1;
 
-		// Check if this is the occupied bucket we're looking for
+		// Check if this is the occupied bucket being searched for
 		if (m_pBuckets[iIndex].IsOccupied() && m_pBuckets[iIndex].m_Hash == Hash && THashTraits::IsEqual(m_pBuckets[iIndex].m_Key, Key))
 			return iIndex;
 

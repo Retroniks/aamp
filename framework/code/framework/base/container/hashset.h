@@ -37,8 +37,8 @@ struct FHashSetBucket
 
 // ----------------------------------------------------------------
 // Class:		FHashSet
-// Description:	Unordered set container using open addressing and linear probing.
-//				Elements are not kept in any particular order.
+// Description:	Unordered set container using open addressing and linear probing
+//				Elements are not kept in any particular order
 //				O(1) average insert/remove/lookup, O(n) worst case
 // ----------------------------------------------------------------
 template <typename TKey, typename THashTraits = FHashTraits<TKey>>

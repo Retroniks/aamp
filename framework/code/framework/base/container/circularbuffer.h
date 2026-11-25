@@ -30,7 +30,7 @@ public:
 	// Destroy buffer
 	void ReleaseMemory();
 
-	// Write nCount elements from the producer thread; always succeeds, overwrites old data
+	// Write nCount elements from the producer thread. Always succeeds and overwrites old data
 	void Write(const TValue* pSrc, uint nCount);
 	// Read the most recent elements, returns false if fewer than nCount elements have been written in total
 	bool ReadLast(TValue* pDest, uint nCount) const;
@@ -94,7 +94,7 @@ void FSPSCCircularBuffer<TValue>::Write(const TValue* pSrc, uint nCount)
 // Description:	Acquires the current write position, then copies the
 //				most recent nCount elements to pDest. Returns false if
 //				the producer has not yet written nCount elements
-//				A consumer stalled for more than nCapacity - nCount
+//				Consumer stalled for more than nCapacity - nCount
 //				writes may get a mix of old and new elements
 // ----------------------------------------------------------------
 template <typename TValue>

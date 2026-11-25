@@ -111,7 +111,7 @@ bool FJobIndexer::Next()
 // ----------------------------------------------------------------
 // Class:		FJobGraph
 // Description:	Manages a graph of jobs with dependencies. Jobs are
-//				scheduled when all their dependencies complete.
+//				scheduled when all their dependencies complete
 // ----------------------------------------------------------------
 class FJobGraph
 {

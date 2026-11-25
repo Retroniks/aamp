@@ -253,7 +253,7 @@ bool IsPointInsideTriangle(const vec2& p, const vec2& v0, const vec2& v1, const 
 }
 
 // ----------------------------------------------------------------
-// Function:	PointInsideTriangle
+// Function:	IsPointInsideTriangle
 // Description:	Check if a point lies inside a triangle
 // ----------------------------------------------------------------
 bool IsPointInsideTriangle(const vec3& p, const vec3& v0, const vec3& v1, const vec3& v2, const vec3& n, float32 Epsilon)

@@ -22,7 +22,7 @@ public:
 	FGlobCollector(const FGlobPattern& Pattern, FUniqueArray<FPath>& rFiles) : m_Pattern(Pattern), m_rFiles(rFiles) { }
 	~FGlobCollector() = default;
 
-	// Insert the file if its path relative to the base matches the glob
+	// Insert the file if the path relative to the base matches the glob
 	virtual void OnWalkFile(const FPath& BasePath, const FPath& FilePath) override;
 
 	// Returns the glob the files are matched against

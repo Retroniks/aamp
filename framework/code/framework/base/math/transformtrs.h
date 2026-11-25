@@ -26,7 +26,7 @@ public:
 	explicit constexpr FTransformTRS(T Scale);
 	// Construct from position, orientation and scale
 	constexpr FTransformTRS(const FVector4<T>& Position, const FQuaternion<T>& Orientation, T Scale = T(1));
-	// Construct from a 4x4 matrix (extracts translation, rotation and uniform scale; 3x3 must be orthogonal with uniform scale)
+	// Construct from a 4x4 matrix whose 3x3 is orthogonal with uniform scale (extracts translation, rotation and uniform scale)
 	explicit FTransformTRS(const FMatrix4x4<T>& Matrix);
 	// Construct from a FTransformTR (scale = 1)
 	explicit constexpr FTransformTRS(const FTransformTR<T>& Transform);
@@ -35,7 +35,7 @@ public:
 
 	// Assign transform
 	const FTransformTRS<T>& operator = (const FTransformTRS<T>& Other);
-	// Compose transforms: applies Other's scale+rotation+translation then this
+	// Compose transforms: applies the scale+rotation+translation of Other then this
 	FTransformTRS<T> operator * (const FTransformTRS<T>& Other) const;
 	// Compose and assign
 	void operator *= (const FTransformTRS<T>& Other);
@@ -188,8 +188,8 @@ F_INLINE const FTransformTRS<T>& FTransformTRS<T>::operator = (const FTransformT
 
 // ----------------------------------------------------------------
 // Function:	operator *
-// Description:	Compose two transforms.
-//				Result = this * Other applies Other first, then this.
+// Description:	Compose two transforms
+//				Result = this * Other applies Other first, then this
 //				Position: this.Pos + this.Rot * (this.Scale * Other.Pos)
 //				Orientation: this.Rot * Other.Rot
 //				Scale: this.Scale * Other.Scale
@@ -320,8 +320,8 @@ F_INLINE constexpr FTransformTRS<T> FTransformTRS<T>::ConstructIdentity()
 
 // ----------------------------------------------------------------
 // Function:	ConstructFromMatrix
-// Description:	Extracts position, uniform scale and orientation from a 4x4 matrix.
-//				The upper-left 3x3 must be orthogonal with uniform scale (no shear).
+// Description:	Extracts position, uniform scale and orientation from a 4x4 matrix
+//				Upper-left 3x3 must be orthogonal with uniform scale (no shear)
 // ----------------------------------------------------------------
 template <typename T>
 F_INLINE FTransformTRS<T> FTransformTRS<T>::ConstructFromMatrix(const FMatrix4x4<T>& Matrix)
@@ -488,7 +488,7 @@ F_INLINE FTransformTRS<float32> FTransformTRS<float32>::Lerp(const FTransformTRS
 
 // ----------------------------------------------------------------
 // Function:	ToMatrix
-// Description:	SIMD-optimized conversion to 4x4 column-major TRS matrix.
+// Description:	SIMD-optimized conversion to 4x4 column-major TRS matrix
 // ----------------------------------------------------------------
 template <>
 F_INLINE FMatrix4x4<float32> FTransformTRS<float32>::ToMatrix() const

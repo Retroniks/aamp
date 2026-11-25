@@ -17,7 +17,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FMemoryMount::LFile
-// Description:	An immutable memory file snapshot
+// Description:	Immutable memory file snapshot
 // ----------------------------------------------------------------
 class FMemoryMount::LFile
 {
