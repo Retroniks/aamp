@@ -19,14 +19,16 @@ bool AStarredSongs::Toggle(const FPath& Song)
 {
 	EnsureRead();
 
-	const bool bStarred = m_SongLookup.Remove(Song.GetPosixString());
+	const bool bStarred = m_SongLookup.Remove(Song);
 
 	if (bStarred)
+	{
 		m_Songs.Remove(Song);
+	}
 	else
 	{
 		m_Songs.PushBack(Song);
-		m_SongLookup.Insert(Song.GetPosixString());
+		m_SongLookup.Insert(Song);
 	}
 
 	Write();
@@ -42,7 +44,7 @@ bool AStarredSongs::IsStarred(const FPath& Song)
 {
 	EnsureRead();
 
-	return m_SongLookup.Exists(Song.GetPosixString());
+	return m_SongLookup.Exists(Song);
 }
 
 // ----------------------------------------------------------------
@@ -96,7 +98,7 @@ void AStarredSongs::Read()
 		if (Line.IsNonEmpty())
 		{
 			const FPath Song = FPath::ConstructFilename(Line);
-			if (m_SongLookup.Insert(Song.GetPosixString()))
+			if (m_SongLookup.Insert(Song))
 				m_Songs.PushBack(Song);
 		}
 	}

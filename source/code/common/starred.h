@@ -36,7 +36,7 @@ private:
 	// Starred songs in the order they were starred
 	FArray<FPath> m_Songs;
 	// Paths of the starred songs for a fast lookup
-	FHashSet<FString> m_SongLookup;
+	FHashSet<FPath> m_SongLookup;
 
 	// Set when the file has been read
 	bool m_bRead = false;
