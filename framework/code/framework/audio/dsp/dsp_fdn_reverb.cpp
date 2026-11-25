@@ -59,7 +59,7 @@ FMixerDSP_FDNReverb::~FMixerDSP_FDNReverb()
 // ----------------------------------------------------------------
 // Function:	RecalculateCoefficients
 // Description:	Compute feedback gains from decay time and delay
-//				lengths, damping coefficients and stereo width gains.
+//				lengths, damping coefficients and stereo width gains
 // ----------------------------------------------------------------
 void FMixerDSP_FDNReverb::RecalculateCoefficients()
 {
@@ -193,7 +193,7 @@ void FMixerDSP_FDNReverb::ClearBuffers()
 //				[+1 +1 -1 -1]
 //				[+1 -1 -1 +1]
 //				Implemented via two butterfly stages of adds/subs,
-//				followed by a normalization multiply.
+//				followed by a normalization multiply
 // ----------------------------------------------------------------
 static F_INLINE v128 HadamardMix(v128 v)
 {
@@ -222,7 +222,7 @@ static F_INLINE v128 HadamardMix(v128 v)
 // Function:	Process
 // Description:	Process interleaved audio buffer through the FDN
 //				reverb. Pipeline: input -> pre-delay -> early
-//				reflections + late FDN reverb -> stereo output mix.
+//				reflections + late FDN reverb -> stereo output mix
 // ----------------------------------------------------------------
 void FMixerDSP_FDNReverb::Process(const FAudioMixInfo& Context)
 {
@@ -250,7 +250,7 @@ void FMixerDSP_FDNReverb::Process(const FAudioMixInfo& Context)
 		const int iSample = iFrame * nChannels;
 
 		// Sum input to mono. LFE is excluded because it carries directed
-		// low-frequency content that should not feed the reverb.
+		// low-frequency content that should not feed the reverb
 		float32 MonoInput = 0.0f;
 		for (int c = 0; c < nChannels; c++)
 		{
@@ -330,8 +330,8 @@ void FMixerDSP_FDNReverb::Process(const FAudioMixInfo& Context)
 		const float32 WetL = LateL + EarlyL;
 		const float32 WetR = LateR + EarlyR;
 
-		// Wet signal goes to front L/R and surround channels (RL, RR, SL, SR).
-		// Center and LFE receive dry signal only.
+		// Wet signal goes to front L/R and surround channels (RL, RR, SL, SR)
+		// Center and LFE receive dry signal only
 		if (nChannels >= 2)
 		{
 			// Front left/right with stereo width crossfeed
@@ -367,9 +367,9 @@ void FMixerDSP_FDNReverb::Process(const FAudioMixInfo& Context)
 
 // ----------------------------------------------------------------
 // Function:	ApplyParameters
-// Description:	Apply all parameters from a parameters struct.
+// Description:	Apply all parameters from a parameters struct
 //				Note: RoomSize changes require buffer reallocation
-//				which is handled internally.
+//				which is handled internally
 // ----------------------------------------------------------------
 void FMixerDSP_FDNReverb::ApplyParameters(const LParameters& Parameters)
 {

@@ -1,7 +1,7 @@
 // ----------------------------------------------------------------
 // File: dsp_loudnessmeter.h
 //
-// Implements an ITU-R BS.1770-4 / EBU R128 loudness meter.
+// Implements an ITU-R BS.1770-4 / EBU R128 loudness meter
 //
 // Produces three loudness values (in LUFS):
 //   Momentary  (M) - 400 ms sliding window, no gating
@@ -32,17 +32,17 @@ public:
 
 	// Reset all state and recalculate K-weighting filter coefficients
 	virtual void Reset(const FAudioMixInfo&) override final;
-	// Analyse the current buffer; does not modify samples
+	// Analyse the current buffer without modifying samples
 	virtual void Process(const FAudioMixInfo&) override final;
 
 	// Clears integrated measurement history and resets the ring buffer
 	void ResetIntegrated();
 
-	// Returns momentary loudness (LUFS, 400 ms window). Thread-safe.
+	// Returns momentary loudness (LUFS, 400 ms window). Thread-safe
 	float32 GetMomentary() const { return m_MomentaryLUFS.load(std::memory_order_relaxed); }
-	// Returns short-term loudness (LUFS, 3 s window). Thread-safe.
+	// Returns short-term loudness (LUFS, 3 s window). Thread-safe
 	float32 GetShortTerm() const { return m_ShortTermLUFS.load(std::memory_order_relaxed); }
-	// Returns integrated loudness (LUFS, gated, since last reset). Thread-safe.
+	// Returns integrated loudness (LUFS, gated, since last reset). Thread-safe
 	float32 GetIntegrated() const { return m_IntegratedLUFS.load(std::memory_order_relaxed); }
 	// Returns the max momentary loudness since the last reset in LUFS, thread safe
 	float32 GetMaxMomentary() const { return m_MaxMomentaryLUFS.load(std::memory_order_relaxed); }

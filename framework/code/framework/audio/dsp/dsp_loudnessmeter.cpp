@@ -259,8 +259,8 @@ float32 FMixerDSP_LoudnessMeter::PowerToLUFS(float32 Power)
 // ----------------------------------------------------------------
 void FMixerDSP_LoudnessMeter::CalculateKWeightingCoeffs(uint32 SampleRate)
 {
-	// Hardcoded coefficients validated against EBU Tech 3341 test vectors.
-	// Floating-point coefficients from the ITU-R BS.1770-4 reference implementation.
+	// Hardcoded coefficients validated against EBU Tech 3341 test vectors
+	// Floating-point coefficients from the ITU-R BS.1770-4 reference implementation
 	if (SampleRate == 48000)
 	{
 		// Pre-filter (high-shelf)
@@ -279,11 +279,11 @@ void FMixerDSP_LoudnessMeter::CalculateKWeightingCoeffs(uint32 SampleRate)
 	{
 		const float32 Sqrt2 = 1.41421356237f; // sqrt(2)
 
-		// Generic bilinear-transform derivation for arbitrary sample rates.
+		// Generic bilinear-transform derivation for arbitrary sample rates
 		//
 		// Stage 1: High-shelf bilinear transform
 		//   Analog: f0 = 1681.97 Hz, +4 dB shelf gain
-		//   (Matches the standard's "head acoustic" compensation filter)
+		//   (Matches the "head acoustic" compensation filter of the standard)
 		{
 			const float32 Vh = 1.58489319246f; // 10^(4/20), +4 dB linear gain
 			const float32 Vb = 1.25892541179f; // sqrt(Vh)

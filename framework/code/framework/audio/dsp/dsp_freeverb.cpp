@@ -193,9 +193,8 @@ void FMixerDSP_Freeverb::ClearBuffers()
 //				  filterStore = output * damp2 + filterStore * damp1
 //				  buffer[index] = input + filterStore * feedback
 //				  index = (index + 1) % length
-//				The 4 combs have different delay lengths so we must
-//				do scalar index wrapping, but the filter arithmetic
-//				is fully vectorized.
+//				Combs have different delay lengths, so the index wrapping
+//				is scalar but the filter arithmetic is fully vectorized
 // ----------------------------------------------------------------
 v128 FMixerDSP_Freeverb::ProcessCombGroup(int iChannel, int iGroup, float32 Input)
 {
@@ -236,7 +235,7 @@ v128 FMixerDSP_Freeverb::ProcessCombGroup(int iChannel, int iGroup, float32 Inpu
 
 // ----------------------------------------------------------------
 // Function:	ProcessAllpassChain
-// Description:	Process 4 allpass filters in series (scalar).
+// Description:	Process 4 allpass filters in series (scalar)
 //				Each allpass: output = -input + buffer[index]
 //				              buffer[index] = input + output * feedback
 // ----------------------------------------------------------------
@@ -263,7 +262,7 @@ float32 FMixerDSP_Freeverb::ProcessAllpassChain(float32 Input, int iChannel)
 // Function:	Process
 // Description:	Process interleaved stereo buffer. For mono input,
 //				the signal is summed to mono before reverb, then
-//				stereo-widened on output using wet1/wet2 crossfeed.
+//				stereo-widened on output using wet1/wet2 crossfeed
 // ----------------------------------------------------------------
 void FMixerDSP_Freeverb::Process(const FAudioMixInfo& Context)
 {
@@ -283,7 +282,7 @@ void FMixerDSP_Freeverb::Process(const FAudioMixInfo& Context)
 		const int iSample = iFrame * nChannels;
 
 		// Sum input to mono. LFE is excluded because it carries directed
-		// low-frequency content that should not feed the reverb.
+		// low-frequency content that should not feed the reverb
 		float32 MonoInput = 0.0f;
 		for (int iChannel = 0; iChannel < nChannels; iChannel++)
 		{
@@ -316,8 +315,8 @@ void FMixerDSP_Freeverb::Process(const FAudioMixInfo& Context)
 		}
 
 		// Mix dry and wet signals
-		// Wet signal goes to front L/R and surround channels (RL, RR, SL, SR).
-		// Center and LFE receive dry signal only.
+		// Wet signal goes to front L/R and surround channels (RL, RR, SL, SR)
+		// Center and LFE receive dry signal only
 		if (nChannels >= 2)
 		{
 			// Front left/right with stereo width crossfeed
@@ -350,7 +349,7 @@ void FMixerDSP_Freeverb::Process(const FAudioMixInfo& Context)
 
 // ----------------------------------------------------------------
 // Function:	ApplyParameters
-// Description:	Apply all parameters from a parameters struct.
+// Description:	Apply all parameters from a parameters struct
 // ----------------------------------------------------------------
 void FMixerDSP_Freeverb::ApplyParameters(const LParameters& Parameters)
 {

@@ -29,7 +29,7 @@ void FMixerDSP_ChannelGain::Reset(const FAudioMixInfo&)
 
 // ----------------------------------------------------------------
 // Function:	Process
-// Description:	Applies per-channel gain to the interleaved buffer.
+// Description:	Applies per-channel gain to the interleaved buffer
 // ----------------------------------------------------------------
 void FMixerDSP_ChannelGain::Process(const FAudioMixInfo& Context)
 {

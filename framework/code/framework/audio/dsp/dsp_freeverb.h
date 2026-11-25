@@ -12,10 +12,10 @@
 
 // ----------------------------------------------------------------
 // Class:		FMixerDSP_Freeverb
-// Description:	Schroeder reverb based on the Freeverb algorithm.
+// Description:	Schroeder reverb based on the Freeverb algorithm
 //				Uses 8 parallel comb filters fed into 4 series
 //				allpass filters, processed with v128 SIMD (4 filters
-//				per vector). Mono-in/stereo-out with stereo spread.
+//				per vector). Mono-in/stereo-out with stereo spread
 // ----------------------------------------------------------------
 class FMixerDSP_Freeverb : public FMixerDSP
 {

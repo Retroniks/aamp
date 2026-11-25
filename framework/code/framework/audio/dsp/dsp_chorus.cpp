@@ -67,8 +67,8 @@ void FMixerDSP_Chorus::Reset(const FAudioMixInfo& Context)
 
 // ----------------------------------------------------------------
 // Function:	Process
-// Description:	Process interleaved stereo buffer with chorus effect.
-//				Uses linear interpolation for smooth delay modulation.
+// Description:	Process interleaved stereo buffer with chorus effect
+//				Uses linear interpolation for smooth delay modulation
 // ----------------------------------------------------------------
 void FMixerDSP_Chorus::Process(const FAudioMixInfo& Context)
 {

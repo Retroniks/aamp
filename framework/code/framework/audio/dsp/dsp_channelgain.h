@@ -15,7 +15,7 @@
 // Class:		FMixerDSP_ChannelGain
 // Description:	Applies independent gain to each channel. Useful for
 //				channel balancing, muting specific channels, or
-//				gain staging before sidechain effects.
+//				gain staging before sidechain effects
 // ----------------------------------------------------------------
 class FMixerDSP_ChannelGain : public FMixerDSP
 {

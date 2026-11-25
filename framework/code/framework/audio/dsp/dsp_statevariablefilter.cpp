@@ -10,7 +10,7 @@
 #define STATE_FILTER_OVERSAMPLING 2
 
 // ----------------------------------------------------------------
-// Function:	FMixerDSP_StateFilter
+// Function:	FMixerDSP_StateVariableFilter
 // Description:	N/A
 // ----------------------------------------------------------------
 FMixerDSP_StateVariableFilter::FMixerDSP_StateVariableFilter(const LParameters& Parameters)

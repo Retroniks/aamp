@@ -181,7 +181,7 @@ void FMixerDSP_SpectrumAnalyzer::Compute()
 
 	for (int iBar = 0; iBar < nBars; iBar++)
 	{
-		// Peak magnitude across all FFT bins in this bar's frequency range
+		// Peak magnitude across all FFT bins in the frequency range of this bar
 		float32 PeakMag = 0.0f;
 		for (int iBin = m_BarBinStart[iBar]; iBin <= m_BarBinEnd[iBar]; iBin++)
 		{
