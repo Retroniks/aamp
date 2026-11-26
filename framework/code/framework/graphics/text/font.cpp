@@ -137,7 +137,7 @@ FFont::FFont(const FSharedPtr<FTypeFace>& TypeFace, int Size, FFontHinting Hinti
 			if (NativeSize <= 0)
 				continue;
 
-			const int Scale = FMax(1, FMath::RoundToInt32(float32(Size) / float32(NativeSize)));
+			const int Scale = FMax(1, FMath::DivideRound(Size, NativeSize));
 			const int EffectiveSize = NativeSize * Scale;
 			const int Distance = FMath::Abs(EffectiveSize - Size);
 			if (m_iBitmapStrike < 0 || Distance < BestDistance || (Distance == BestDistance && (Scale < m_BitmapScale || (Scale == m_BitmapScale && EffectiveSize < m_Size))))
@@ -378,10 +378,10 @@ void FFont::ScaleBitmapGlyph(FGlyph& rGlyph) const
 {
 	const FGlyph Source = rGlyph;
 
-	rGlyph.m_Width *= m_BitmapScale;
-	rGlyph.m_Height *= m_BitmapScale;
-	rGlyph.m_OffsetX *= m_BitmapScale;
-	rGlyph.m_OffsetY *= m_BitmapScale;
+	rGlyph.m_Width = int16(rGlyph.m_Width * m_BitmapScale);
+	rGlyph.m_Height = int16(rGlyph.m_Height * m_BitmapScale);
+	rGlyph.m_OffsetX = int16(rGlyph.m_OffsetX * m_BitmapScale);
+	rGlyph.m_OffsetY = int16(rGlyph.m_OffsetY * m_BitmapScale);
 	rGlyph.m_AdvanceX *= m_BitmapScale;
 	rGlyph.m_Pitch = rGlyph.m_Width;
 	rGlyph.m_Format = FGlyph::FORMAT_GRAY;
