@@ -96,7 +96,8 @@
 	{
 		join: "FSlider",
 		"Font": "Thin",
-		"TextColor": "Value"
+		"TextColor": "Value",
+		"TextStyle": "-dropshadow"
 	},
 	"FListView.VerticalScrollBar":
 	{
@@ -113,12 +114,10 @@
 	},
 	"FLabel":
 	{
-		"Brush": "Label",
 		"Padding": "4pt, 2pt"
 	},
 	"FPropertyWidget.Key":
 	{
-		"Brush": "Label",
 		"Padding": "4pt, 2pt",
 		"TextColor": "TextDefault",
 		"TextStyle": "+align_right"
@@ -260,14 +259,17 @@
 	},
 	"MainFrame.SectionButton":
 	{
-		join: "FButton",
-		"FixedWidth": int "0"
+		join: "FTabLayout.Tab",
+		"Margin": "0",
+		"FixedWidth": int "0",
+		"FixedHeight": int "0"
 	},
 	"FComboBox":
 	{
 		"Padding": "12pt, 4pt, 24pt, 4pt",
 		"Font": "Thin",
-		"TextColor": "Value"
+		"TextColor": "Value",
+		"TextStyle": "-dropshadow"
 	},
 	"FDiskBrowser.Drive":
 	{
@@ -283,8 +285,10 @@
 	},
 	"Playlist.Item":
 	{
+		"Padding": "4, 1pt, 4, 1pt",
 		"Font": "Thin",
-		"TextColor": "Content"
+		"TextColor": "Content",
+		"TextStyle": "-dropshadow"
 	},
 	"MainFrame.InstrumentName":
 	{
@@ -295,7 +299,8 @@
 	{
 		join: "FLabel",
 		"Font": "Thin",
-		"TextColor": "Content"
+		"TextColor": "Content",
+		"TextStyle": "-dropshadow"
 	},
 	"FFileListWidget":
 	{
@@ -304,7 +309,8 @@
 	"FTextBox":
 	{
 		"Font": "Thin",
-		"TextColor": "Value"
+		"TextColor": "Value",
+		"TextStyle": "-dropshadow"
 	},
 	"MainFrame.Details.Value":
 	{
@@ -314,7 +320,8 @@
 	},
 	"Playlist.Item.Playing":
 	{
-		join: "FTextBox"
+		join: "Playlist.Item",
+		"TextColor": "Value"
 	},
 	"MainFrame.PlaybackInfo":
 	{
@@ -382,10 +389,6 @@
 		"Bitmap": "styles/digitrakker/textures/highlight.png",
 		"Type": "slice",
 		"Margin": int "1"
-	},
-	"TextBox.Highlight":
-	{
-		join: "Highlight"
 	},
 	"Shadow":
 	{
@@ -485,14 +488,18 @@
 		"Type": "slice",
 		"Margin": int "1"
 	},
+	"TextBox.Highlight":
+	{
+		join: "Button.Hint"
+	},
 	"Tab.Button":
 	{
 		join: "Button.Up"
 	},
 	"TextBox":
 	{
-		join: "Button.Up",
-		"Margin": vec2 "6, 4"
+		join: "Label",
+		"Margin": "3, 2"
 	},
 	"ListView":
 	{
@@ -625,10 +632,13 @@
 	{
 		"Bitmap": "styles/digitrakker/textures/icon_folder.png"
 	},
+	"SectionButton.Active":
+	{
+		join: "Tab.Button"
+	},
 	"SectionButton.Inactive":
 	{
-		join: "Button.Up",
-		"Color": vec4 "255, 255, 255, 255"
+		join: "Tab.Button.Inactive"
 	}
 },
 

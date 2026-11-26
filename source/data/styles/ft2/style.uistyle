@@ -360,6 +360,10 @@
 		"Type": "slice",
 		"Margin": int "2"
 	},
+	"SectionButton.Active":
+	{
+		join: "Button.Down"
+	},
 	"ComboBox.Down":
 	{
 		join: "Button.Down"
