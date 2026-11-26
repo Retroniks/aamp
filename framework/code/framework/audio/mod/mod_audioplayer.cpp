@@ -97,15 +97,20 @@ void FModuleAudioPlayer::Stop()
 {
 	m_pSubmix->SetMusicCallback(nullptr);
 
+	m_Mutex.Lock();
+	m_Frame = {};
 	m_bPlaying = false;
 	m_ChannelInfos.Clear();
 	m_VirtualChannelInfos.Clear();
-	m_VoiceGroup.Reset();
-	m_AdlibVoiceGroup.Reset();
-	m_Frame = {};
 
-	F_CRITICAL_SECTION_SCOPE(m_MutexVisFrames);
+	// Destroy voices after releasing mutex
+	auto VoiceGroup = FMove(m_VoiceGroup);
+	auto AdlibVoiceGroup = FMove(m_AdlibVoiceGroup);
+	m_Mutex.Unlock();
+
+	m_MutexVisFrames.Lock();
 	m_CurrentVisFrame = {};
+	m_MutexVisFrames.Unlock();
 }
 
 // ----------------------------------------------------------------
@@ -114,13 +119,8 @@ void FModuleAudioPlayer::Stop()
 // ----------------------------------------------------------------
 void FModuleAudioPlayer::Seek(const FModuleSections& Sections, int iSection, FDuration Time)
 {
-	if (m_bPlaying && Sections.IsValidIndex(iSection))
+	if (Sections.IsValidIndex(iSection) && BeginSeek())
 	{
-		// Disable submix to not block audio thread
-		m_pSubmix->SetEnabled(false);
-
-		m_Mutex.Lock();
-
 		if (m_AdlibVoiceGroup != nullptr)
 			m_AdlibVoiceGroup->GetVoice(0).SetSeek(true);
 
@@ -130,15 +130,8 @@ void FModuleAudioPlayer::Seek(const FModuleSections& Sections, int iSection, FDu
 		const FModuleState& State = m_Frame.m_State;
 		if (!State.IsLoopingDisabled() || State.GetSection() != iSection || State.GetSectionLength() > Time)
 		{
-			if (m_Replayer.StartSection(Sections, iSection, m_Replayer.GetState().IsPlayingSingleSection()))
-			{
-				ResetVirtualChannels();
-				m_Frame.m_State = m_Replayer.GetState();
-			}
-			else
-			{
+			if (!RestartSeekSection(Sections, iSection))
 				Stop();
-			}
 		}
 
 		// Counted here, as the section time restarts with the song or the next section
@@ -162,8 +155,6 @@ void FModuleAudioPlayer::Seek(const FModuleSections& Sections, int iSection, FDu
 		m_CurrentVisFrame.m_State = m_Frame.m_State;
 		m_MutexVisFrames.Unlock();
 
-		// Enable submix
-		m_Mutex.Unlock();
 		m_pSubmix->SetEnabled(true);
 	}
 }
@@ -174,29 +165,22 @@ void FModuleAudioPlayer::Seek(const FModuleSections& Sections, int iSection, FDu
 // ----------------------------------------------------------------
 void FModuleAudioPlayer::SeekRow(const FModuleSections& Sections, int iSection, FDuration Time, int RowOffset)
 {
-	if (m_bPlaying && Sections.IsValidIndex(iSection))
+	if (Sections.IsValidIndex(iSection) && BeginSeek())
 	{
-		// Disable submix to not block audio thread
-		m_pSubmix->SetEnabled(false);
-
-		m_Mutex.Lock();
-
 		const int nFrames = FindRowFrames(Sections, iSection, Time, RowOffset);
 		if (nFrames > 0)
 		{
-			if (m_Replayer.StartSection(Sections, iSection, m_Replayer.GetState().IsPlayingSingleSection()))
+			if (RestartSeekSection(Sections, iSection))
 			{
-				ResetVirtualChannels();
-				m_Frame.m_State = m_Replayer.GetState();
-
 				if (m_AdlibVoiceGroup != nullptr)
 					m_AdlibVoiceGroup->GetVoice(0).SetSeek(true);
 
-				for (int i = 1; i < nFrames; i++)
+				for (int i = 1; m_bPlaying && i < nFrames; i++)
 					RenderFrame(0, true);
 
 				// Recreate voices before the first tick of the row, so the notes that start on it play
-				ResetVoices();
+				if (m_bPlaying)
+					ResetVoices();
 				if (m_AdlibVoiceGroup != nullptr)
 					m_AdlibVoiceGroup->GetVoice(0).SetSeek(false);
 
@@ -204,7 +188,8 @@ void FModuleAudioPlayer::SeekRow(const FModuleSections& Sections, int iSection, 
 				m_VisFrames.Clear();
 				m_MutexVisFrames.Unlock();
 
-				RenderFrame(0, false);
+				if (m_bPlaying)
+					RenderFrame(0, false);
 
 				m_MutexVisFrames.Lock();
 				m_CurrentVisFrame.m_State = m_Frame.m_State;
@@ -216,8 +201,6 @@ void FModuleAudioPlayer::SeekRow(const FModuleSections& Sections, int iSection, 
 			}
 		}
 
-		// Enable submix
-		m_Mutex.Unlock();
 		m_pSubmix->SetEnabled(true);
 	}
 }
@@ -398,14 +381,51 @@ void FModuleAudioPlayer::ResetVirtualChannels()
 // ----------------------------------------------------------------
 void FModuleAudioPlayer::ResetVoices()
 {
+	// Playback is disabled, so create and remove groups outside the player mutex
+	FUniquePtr<FVoiceGroup<FModuleVoice>> VoiceGroup = m_pSubmix->CreateVoices<FModuleVoice>(m_VirtualChannelInfos.GetNum() * 2);
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+
 	for (LVirtualChannelInfo& rVirtualChannelInfo : m_VirtualChannelInfos)
 		rVirtualChannelInfo.m_pVoice = nullptr;
 
-	m_VoiceGroup = m_pSubmix->CreateVoices<FModuleVoice>(m_VirtualChannelInfos.GetNum() * 2);
+	FSwap(m_VoiceGroup, VoiceGroup);
 	m_VoiceGroup->SetVolumeDB(m_VolumeDB + m_SongVolumeDB);
 
 	for (int i = 0; i < m_VoiceGroup->GetNumVoices(); i++)
 		m_VoiceGroup->GetVoice(i).SetInterpolation(m_bInterpolation);
+}
+
+// ----------------------------------------------------------------
+// Function:	BeginSeek
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FModuleAudioPlayer::BeginSeek()
+{
+	if (!m_bPlaying)
+		return false;
+
+	m_pSubmix->SetEnabled(false);
+	if (m_bPlaying)
+		return true;
+
+	m_pSubmix->SetEnabled(true);
+	return false;
+}
+
+// ----------------------------------------------------------------
+// Function:	RestartSeekSection
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FModuleAudioPlayer::RestartSeekSection(const FModuleSections& Sections, int iSection)
+{
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+	if (!m_Replayer.StartSection(Sections, iSection, m_Replayer.GetState().IsPlayingSingleSection()))
+		return false;
+
+	ResetVirtualChannels();
+	m_Frame.m_State = m_Replayer.GetState();
+
+	return true;
 }
 
 // ----------------------------------------------------------------
@@ -414,6 +434,7 @@ void FModuleAudioPlayer::ResetVoices()
 // ----------------------------------------------------------------
 int FModuleAudioPlayer::FindRowFrames(const FModuleSections& Sections, int iSection, FDuration Time, int RowOffset) const
 {
+	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 	FModuleReplayer Replayer;
 	FModuleFrame Frame;
 
@@ -458,7 +479,7 @@ int FModuleAudioPlayer::FindRowFrames(const FModuleSections& Sections, int iSect
 // ----------------------------------------------------------------
 void FModuleAudioPlayer::RenderFrame(uint64 SampleClock, bool bSeek)
 {
-	F_CRITICAL_SECTION_SCOPE(m_Mutex);
+	m_Mutex.Lock();
 
 	// Render module tick
 	const bool bEndOfSong = !m_Replayer.RenderFrame(m_Frame);
@@ -616,11 +637,13 @@ void FModuleAudioPlayer::RenderFrame(uint64 SampleClock, bool bSeek)
 			ProduceVisualizationData(SampleClock);
 	}
 
-	// Stop playback if reached end
+	if (!bEndOfSong)
+		FMusicCallback::SetTempo(m_Frame.m_State.GetTempo(), m_Frame.m_State.GetTempoFraction());
+
+	m_Mutex.Unlock();
+
 	if (bEndOfSong)
 		Stop();
-	else
-		FMusicCallback::SetTempo(m_Frame.m_State.GetTempo(), m_Frame.m_State.GetTempoFraction());
 }
 
 // ----------------------------------------------------------------

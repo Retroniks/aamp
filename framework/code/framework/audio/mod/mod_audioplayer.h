@@ -105,7 +105,7 @@ public:
 
 private:
 	// Override from FMusicCallback
-	virtual void RenderBeat(uint64 SampleClock) override { RenderFrame(SampleClock, false); }
+	virtual void RenderBeat(uint64 SampleClock) override final { RenderFrame(SampleClock, false); }
 
 	// Start module
 	void Start(const FModuleSong*);
@@ -113,6 +113,10 @@ private:
 	void ResetVirtualChannels();
 	// Initialize voices and voice group
 	void ResetVoices();
+	// Suspend mixing for a seek if the song is still playing
+	bool BeginSeek();
+	// Restart the replayer and virtual channels for a seek
+	bool RestartSeekSection(const FModuleSections&, int iSection);
 	// Returns the section frame of the row RowOffset rows from the row playing at Time or 0 if there is none
 	int FindRowFrames(const FModuleSections& Sections, int iSection, FDuration Time, int RowOffset) const;
 	// Render module frame

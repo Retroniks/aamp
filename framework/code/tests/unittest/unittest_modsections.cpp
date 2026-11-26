@@ -167,6 +167,11 @@ static int FUnitTest_ModSectionsSeekEnd()
 		if (!Player.Load(Song.GetPtr()) || !Player.Play())
 			return __LINE__;
 
+		// Mixing before both kinds of seek exercises the callback and seek lock orders under ThreadSanitizer
+		alignas(16) float32 aBuffer[1920];
+		Mixer.Mix(aBuffer, 960, true);
+		Player.SeekRow(Sections, 0, FDuration(), 1);
+
 		FDuration Time;
 		Player.Seek(Sections, 0, Length);
 		if (Sections.FindPlaying(FModSectionsTestGetState(Player), Time) != 0 || Time != Length)
