@@ -52,7 +52,7 @@ public:
 	};
 
 	// Load
-	void Load(const FPropertyMapHashKey&, float32 DisplayScale);
+	void Load(const FPropertyMapHashKey&, int DisplayScale);
 	// Paint brush
 	void Paint(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor32& Color = F_COLOR_WHITE) const;
 	// Paint brush centered around the specified position
@@ -140,7 +140,7 @@ struct FStyle
 	~FStyle();
 
 	// Load from property tree
-	void Load(const FPropertyMapHashKey&, float32 DisplayScale);
+	void Load(const FPropertyMapHashKey&, int DisplayScale);
 	// Returns the FTextStyle flags the style adds to the layout flags of the widget
 	int GetTextStyle() const { return (m_TextStyle.IsSet(TEXTSTYLE_DROPSHADOW) ? F_TEXTSTYLE_DROPSHADOW : 0) | (m_TextStyle.IsSet(TEXTSTYLE_OUTLINE) ? F_TEXTSTYLE_OUTLINE : 0); }
 
@@ -198,7 +198,7 @@ public:
 	~FStyleSheet() = default;
 
 	// Load from file
-	bool Load(FGpuContext* pContext, const FString& Filename, LBitmapLoader pfnBitmapLoader, LTypeFaceLoader pfnTypeFaceLoader, float32 DisplayScale = 1.0f);
+	bool Load(FGpuContext* pContext, const FString& Filename, LBitmapLoader pfnBitmapLoader, LTypeFaceLoader pfnTypeFaceLoader, int DisplayScale = 1);
 
 	// Paint a brush
 	void PaintBrush(FCanvas* pCanvas, const FHashKey& NameHash, const FCanvasRect&, const FColor32& Color = F_COLOR_WHITE) const;

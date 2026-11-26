@@ -45,13 +45,22 @@ private:
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
+// Function:	GetIntegerDisplayScale
+// Description:	N/A
+// ----------------------------------------------------------------
+static int GetIntegerDisplayScale(float32 Scale)
+{
+	return Scale > 0.0f ? FMax(1, FMath::RoundToInt32(Scale)) : 1;
+}
+
+// ----------------------------------------------------------------
 // Function:	FUserInterface
 // Description:	N/A
 // ----------------------------------------------------------------
 FUserInterface::FUserInterface() : m_ThreadPool("UI Event", UI_THREAD_POOL_SIZE)
 {
 	m_ThreadId = FPlatform::GetCallingThreadId();
-	m_DisplayScale = 1.0f;
+	m_DisplayScale = 1;
 	m_DirtyRectFrameCounter = 0;
 	m_RequestedCursor = FSystemCursor::DEFAULT;
 }
@@ -75,8 +84,8 @@ bool FUserInterface::Initialize(FWindow* pWindow, FTextProcessor* pTextProcessor
 	m_pTextProcessor = pTextProcessor;
 	m_StyleSheetLoader = StyleSheetLoader;
 
-	const float32 DisplayScale = m_DisplayScaleOverride > 0.0f ? m_DisplayScaleOverride : pWindow != nullptr ? pWindow->GetDisplayScale() : 1.0f;
-	m_DisplayScale = DisplayScale > 0.0f ? DisplayScale : 1.0f;
+	const float32 DisplayScale = m_DisplayScaleOverride > 0 ? m_DisplayScaleOverride : pWindow != nullptr ? pWindow->GetDisplayScale() : 1.0f;
+	m_DisplayScale = GetIntegerDisplayScale(DisplayScale);
 
 	return ReloadStyleSheet();
 }
@@ -104,7 +113,7 @@ void FUserInterface::UpdateAndPaint(FApplication* pApp, FWindow* pWindow, FCanva
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
 	if (pWindow)
-		SetDisplayScale(m_DisplayScaleOverride > 0.0f ? m_DisplayScaleOverride : pWindow->GetDisplayScale());
+		SetDisplayScale(m_DisplayScaleOverride > 0 ? m_DisplayScaleOverride : pWindow->GetDisplayScale());
 
 	Update(pApp, Viewport, InputState, StepInfo);
 	Paint(pCanvas);
@@ -125,7 +134,7 @@ void FUserInterface::RequestCursor(FSystemCursor Cursor)
 // ----------------------------------------------------------------
 void FUserInterface::SetDisplayScale(float32 Scale)
 {
-	const float32 NewScale = Scale > 0.0f ? Scale : 1.0f;
+	const int NewScale = GetIntegerDisplayScale(Scale);
 	if (NewScale != m_DisplayScale)
 	{
 		m_DisplayScale = NewScale;
@@ -140,8 +149,8 @@ void FUserInterface::SetDisplayScale(float32 Scale)
 // ----------------------------------------------------------------
 void FUserInterface::SetDisplayScaleOverride(float32 Scale)
 {
-	m_DisplayScaleOverride = Scale > 0.0f ? Scale : 0.0f;
-	if (m_DisplayScaleOverride > 0.0f)
+	m_DisplayScaleOverride = Scale > 0.0f ? GetIntegerDisplayScale(Scale) : 0;
+	if (m_DisplayScaleOverride > 0)
 		SetDisplayScale(m_DisplayScaleOverride);
 }
 
@@ -1053,7 +1062,7 @@ void FUserInterface::HandleDrag(const FInputState& InputState, FStyleSheet* pSty
 	{
 		// Begin drag
 		FSharedPtr<FWidget> HoveredWidget = m_HoveredWidget.Lock();
-		const int DragMinDistance = FMax(1, FMath::RoundToInt32(float32(UI_DRAG_MIN_DISTANCE) * m_DisplayScale));
+		const int DragMinDistance = FMax(1, UI_DRAG_MIN_DISTANCE * m_DisplayScale);
 		if (m_Drag.m_bCanBegin && HoveredWidget && ivec2::DistanceSqr(m_MousePosition, m_Drag.m_StartPosition) >= DragMinDistance * DragMinDistance)
 		{
 			m_Drag.m_bCanBegin = false;

@@ -129,11 +129,11 @@ void FSplitLayout::PullDragPosition(const FCanvasRect& LayoutRect, int Thickness
 // ----------------------------------------------------------------
 int FSplitLayout::ClampDividerPosition(int Position, int Extent, int Thickness) const
 {
-	const int MinFromPixels = m_MinSplitSize >= 0 ? GetUserInterface()->ScaleToDisplay(float32(m_MinSplitSize)) : 0;
+	const int MinFromPixels = m_MinSplitSize >= 0 ? GetUserInterface()->ScaleToDisplay(m_MinSplitSize) : 0;
 	const int MinFromPercent = m_MinSplitPercent >= 0 ? Extent * m_MinSplitPercent / 100 : 0;
 
 	const int EdgeMax = FMax(0, Extent - Thickness);
-	const int MaxFromPixels = m_MaxSplitSize >= 0 ? FMin(GetUserInterface()->ScaleToDisplay(float32(m_MaxSplitSize)), EdgeMax) : EdgeMax;
+	const int MaxFromPixels = m_MaxSplitSize >= 0 ? FMin(GetUserInterface()->ScaleToDisplay(m_MaxSplitSize), EdgeMax) : EdgeMax;
 	const int MaxFromPercent = m_MaxSplitPercent >= 0 ? FMin(Extent * m_MaxSplitPercent / 100, EdgeMax) : EdgeMax;
 	const int MaxPos = FMin(MaxFromPixels, MaxFromPercent);
 	const int MinPos = FMin(FMax(MinFromPixels, MinFromPercent), MaxPos);

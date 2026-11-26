@@ -33,19 +33,19 @@ uint32 FStyleSheet::ms_NextGeneration = 1;
 // Function:	ScaleDisplay
 // Description:	N/A
 // ----------------------------------------------------------------
-static int ScaleDisplay(int Value, float32 DisplayScale)
+static int ScaleDisplay(int Value, int DisplayScale)
 {
 	if (Value <= 0 || Value == int(FNumericLimits<uint16>::GetMax()))
 		return Value;
 
-	return FMax(1, FMath::RoundToInt32(float32(Value) * DisplayScale));
+	return Value * DisplayScale;
 }
 
 // ----------------------------------------------------------------
 // Function:	ScaleDisplay
 // Description:	N/A
 // ----------------------------------------------------------------
-static int ScaleDisplay(int Value, float32 DisplayScale, FCanvasMargin::LUnit Unit)
+static int ScaleDisplay(int Value, int DisplayScale, FCanvasMargin::LUnit Unit)
 {
 	return Unit == FCanvasMargin::UNIT_POINT ? ScaleDisplay(Value, DisplayScale) : Value;
 }
@@ -54,7 +54,7 @@ static int ScaleDisplay(int Value, float32 DisplayScale, FCanvasMargin::LUnit Un
 // Function:	ScaleDisplay
 // Description:	N/A
 // ----------------------------------------------------------------
-static FCanvasMargin ScaleDisplay(const FCanvasMargin& Margin, float32 DisplayScale)
+static FCanvasMargin ScaleDisplay(const FCanvasMargin& Margin, int DisplayScale)
 {
 	return FCanvasMargin(
 		ScaleDisplay(Margin.GetLeftValue(), DisplayScale, Margin.GetLeftUnit()), Margin.GetLeftUnit(),
@@ -91,9 +91,9 @@ static FCanvasMargin ScaleBitmapDisplay(const FCanvasMargin& Margin, int Display
 // Function:	GetBitmapDisplayScale
 // Description:	N/A
 // ----------------------------------------------------------------
-static int GetBitmapDisplayScale(float32 DisplayScale)
+static int GetBitmapDisplayScale(int DisplayScale)
 {
-	return FClamp(FMath::RoundToInt32(DisplayScale), 1, 3);
+	return FClamp(DisplayScale, 1, 3);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -102,7 +102,7 @@ static int GetBitmapDisplayScale(float32 DisplayScale)
 // Function:	Load
 // Description:	N/A
 // ----------------------------------------------------------------
-void FStyleBrush::Load(const FPropertyMapHashKey& Properties, float32 DisplayScale)
+void FStyleBrush::Load(const FPropertyMapHashKey& Properties, int DisplayScale)
 {
 	const char* ppBrushTypeTable[] = { "image", "tile", "slice", "frame", "outer_frame", nullptr };
 
@@ -328,7 +328,7 @@ FStyle::~FStyle()
 // Function:	Load
 // Description:	N/A
 // ----------------------------------------------------------------
-void FStyle::Load(const FPropertyMapHashKey& Properties, float32 DisplayScale)
+void FStyle::Load(const FPropertyMapHashKey& Properties, int DisplayScale)
 {
 	const FCanvasMargin DefaultMargin;
 
@@ -369,7 +369,7 @@ FStyleSheet::FStyleSheet() : m_Generation(ms_NextGeneration++)
 // Function:	Load
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FStyleSheet::Load(FGpuContext* pContext, const FString& Filename, LBitmapLoader pfnBitmapLoader, LTypeFaceLoader pfnTypeFaceLoader, float32 DisplayScale)
+bool FStyleSheet::Load(FGpuContext* pContext, const FString& Filename, LBitmapLoader pfnBitmapLoader, LTypeFaceLoader pfnTypeFaceLoader, int DisplayScale)
 {
 	FPropertyMapHashKey Properties;
 

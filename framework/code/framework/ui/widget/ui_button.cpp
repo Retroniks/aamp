@@ -88,7 +88,7 @@ void FButton::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCan
 		if (m_Status == LStatus::DOWN)
 		{
 			const ivec2 Offset = GetWidgetProperties(pStyleSheet).ReturnPropertyValue<ivec2>("PressedContentOffset", ivec2(1, 1));
-			ContentOffset = ivec2(GetUserInterface()->ScaleToDisplay(float32(Offset.x)), GetUserInterface()->ScaleToDisplay(float32(Offset.y)));
+			ContentOffset = ivec2(GetUserInterface()->ScaleToDisplay(Offset.x), GetUserInterface()->ScaleToDisplay(Offset.y));
 		}
 	}
 	else if (m_Type == LType::TAB)
