@@ -92,7 +92,7 @@ public:
 	// Raster a string as an image
 	bool RasterString(const FString&, FBitmap& rDest);
 
-	// Returns the font size
+	// Returns the effective nominal size
 	int GetSize() const { return m_Size; }
 	// Returns the font hinting mode
 	FFontHinting GetHinting() const { return m_Hinting; }
@@ -112,11 +112,19 @@ public:
 	const FSharedPtr<FTypeFace>& GetTypeFace() const { return m_TypeFace; }
 
 private:
+	// Restore the size of the shared FreeType face
+	bool ApplyFaceSize() const;
+	// Enlarge glyph pixels and metrics by the bitmap scale multiplier
+	void ScaleBitmapGlyph(FGlyph& rGlyph) const;
+
+private:
 	FSharedPtr<FTypeFace> m_TypeFace;
 	FFontMetrics m_Metrics = {};
 	FFontHinting m_Hinting = FFontHinting::NORMAL;
 	int m_Size = 0;
 	int m_SubpixelPhases = 0;
+	int m_iBitmapStrike = -1;
+	int m_BitmapScale = 1;
 	bool m_bHasKerning = false;
 };
 

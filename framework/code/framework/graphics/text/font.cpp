@@ -29,7 +29,7 @@ public:
 	}
 } g_FTInitializer;
 
-#define FT_VERIFY(x) if (x) F_BREAKPOINT;
+#define FT_VERIFY(x) F_VERIFY_MSG((x) == 0, #x)
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -37,6 +37,7 @@ struct FTypeFacePrivateData
 {
 	FT_Face m_FTFace;
 	FMemoryWriter m_Data;
+	FArray<uint8> m_GlyphBitmap;
 };
 
 uint16 FTypeFace::ms_NextUniqueId = 0;
@@ -127,14 +128,37 @@ int FTypeFace::GetRecommendedSubpixelPhases(int Size) const
 FFont::FFont(const FSharedPtr<FTypeFace>& TypeFace, int Size, FFontHinting Hinting) : m_TypeFace(TypeFace), m_Hinting(Hinting), m_Size(Size)
 {
 	const FT_Face FTFace = m_TypeFace->m_pPrivateData->m_FTFace;
-	FT_VERIFY( FT_Set_Pixel_Sizes(FTFace, 0, m_Size) );
+	if (!FT_IS_SCALABLE(FTFace))
+	{
+		int BestDistance = 0;
+		for (int i = 0; i < FTFace->num_fixed_sizes; i++)
+		{
+			const int NativeSize = int((FTFace->available_sizes[i].y_ppem + 32) >> 6);
+			if (NativeSize <= 0)
+				continue;
+
+			const int Scale = FMax(1, FMath::RoundToInt32(float32(Size) / float32(NativeSize)));
+			const int EffectiveSize = NativeSize * Scale;
+			const int Distance = FMath::Abs(EffectiveSize - Size);
+			if (m_iBitmapStrike < 0 || Distance < BestDistance || (Distance == BestDistance && (Scale < m_BitmapScale || (Scale == m_BitmapScale && EffectiveSize < m_Size))))
+			{
+				m_iBitmapStrike = i;
+				m_BitmapScale = Scale;
+				m_Size = EffectiveSize;
+				BestDistance = Distance;
+			}
+		}
+	}
+
+	if (!ApplyFaceSize())
+		return;
 
 	m_SubpixelPhases = TypeFace->GetRecommendedSubpixelPhases(Size);
 	m_bHasKerning = FT_HAS_KERNING(FTFace);
 
-	m_Metrics.m_Height = int16(FTFace->size->metrics.height >> 6);
-	m_Metrics.m_Ascender = int16(FTFace->size->metrics.ascender >> 6);
-	m_Metrics.m_Descender = int16(FTFace->size->metrics.descender >> 6);
+	m_Metrics.m_Height = int16((FTFace->size->metrics.height >> 6) * m_BitmapScale);
+	m_Metrics.m_Ascender = int16((FTFace->size->metrics.ascender >> 6) * m_BitmapScale);
+	m_Metrics.m_Descender = int16((FTFace->size->metrics.descender >> 6) * m_BitmapScale);
 
 	// Work out the visual ascender and caret size
 	{
@@ -154,7 +178,7 @@ FFont::FFont(const FSharedPtr<FTypeFace>& TypeFace, int Size, FFontHinting Hinti
 		if (!bMetricsSet)
 		{
 			// Fallback to glyph measurements
-			FGlyph TestGlyph;
+			FGlyph TestGlyph = {};
 
 			LoadGlyph('H', TestGlyph, 0);
 			m_Metrics.m_VisualAscender = -TestGlyph.m_OffsetY;
@@ -175,7 +199,10 @@ bool FFont::LoadGlyph(uint32 Char, FGlyph& rGlyph, int SubpixelPhase) const
 {
 	const FT_Face FTFace = m_TypeFace->m_pPrivateData->m_FTFace;
 
-	FT_VERIFY( FT_Set_Pixel_Sizes(FTFace, 0, m_Size) );
+	rGlyph = {};
+
+	if (!ApplyFaceSize())
+		return false;
 
 	// Apply sub-pixel phase shift (FT_Vector units are 1/64th of a pixel)
 	FT_Matrix Identity = { 0x10000, 0, 0, 0x10000 };
@@ -198,7 +225,8 @@ bool FFont::LoadGlyph(uint32 Char, FGlyph& rGlyph, int SubpixelPhase) const
 	}
 
 	// Load glyph
-	FT_VERIFY( FT_Load_Char(FTFace, Char, LoadFlags) );
+	if (!FT_VERIFY( FT_Load_Char(FTFace, Char, LoadFlags) ))
+		return false;
 
 	const FT_Bitmap& FTBitmap = FTFace->glyph->bitmap;
 	if (FTBitmap.pixel_mode != FT_PIXEL_MODE_MONO && FTBitmap.pixel_mode != FT_PIXEL_MODE_GRAY)
@@ -219,6 +247,9 @@ bool FFont::LoadGlyph(uint32 Char, FGlyph& rGlyph, int SubpixelPhase) const
 		rGlyph.m_AdvanceX = float32(FTFace->glyph->linearHoriAdvance) / 65536.0f;
 	else
 		rGlyph.m_AdvanceX = float32(FTFace->glyph->advance.x) / 64.0f;
+
+	if (m_BitmapScale > 1)
+		ScaleBitmapGlyph(rGlyph);
 
 	return true;
 }
@@ -275,6 +306,9 @@ int FFont::GetKerning(uint32 CharLeft, uint32 Char) const
 {
 	if (m_bHasKerning)
 	{
+		if (!ApplyFaceSize())
+			return 0;
+
 		// FreeType wants glyph indices and not character codes
 		const FT_Face FTFace = m_TypeFace->m_pPrivateData->m_FTFace;
 		const FT_UInt iGlyphLeft = FT_Get_Char_Index(FTFace, CharLeft);
@@ -284,7 +318,7 @@ int FFont::GetKerning(uint32 CharLeft, uint32 Char) const
 		if (FT_Get_Kerning(FTFace, iGlyphLeft, iGlyph, FT_KERNING_DEFAULT, &Delta) != 0)
 			return 0;
 
-		return Delta.x >> 6;
+		return int(Delta.x >> 6) * m_BitmapScale;
 	}
 
 	return 0;
@@ -321,4 +355,50 @@ uint64 FFont::GetGlyphKey(uint32 Char, int SubpixelPhase) const
 uint32 FFont::GetCacheKey() const
 {
 	return uint32(m_TypeFace->m_UniqueId) << 16 | uint32(m_Hinting) << 12 | uint32(m_Size * m_SubpixelPhases);
+}
+
+// ----------------------------------------------------------------
+// Function:	ApplyFaceSize
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FFont::ApplyFaceSize() const
+{
+	const FT_Face FTFace = m_TypeFace->m_pPrivateData->m_FTFace;
+	if (m_iBitmapStrike >= 0)
+		return FT_VERIFY(FT_Select_Size(FTFace, m_iBitmapStrike));
+	else
+		return FT_VERIFY(FT_Set_Pixel_Sizes(FTFace, 0, m_Size));
+}
+
+// ----------------------------------------------------------------
+// Function:	ScaleBitmapGlyph
+// Description:	N/A
+// ----------------------------------------------------------------
+void FFont::ScaleBitmapGlyph(FGlyph& rGlyph) const
+{
+	const FGlyph Source = rGlyph;
+
+	rGlyph.m_Width *= m_BitmapScale;
+	rGlyph.m_Height *= m_BitmapScale;
+	rGlyph.m_OffsetX *= m_BitmapScale;
+	rGlyph.m_OffsetY *= m_BitmapScale;
+	rGlyph.m_AdvanceX *= m_BitmapScale;
+	rGlyph.m_Pitch = rGlyph.m_Width;
+	rGlyph.m_Format = FGlyph::FORMAT_GRAY;
+
+	FArray<uint8>& rBitmap = m_TypeFace->m_pPrivateData->m_GlyphBitmap;
+	rBitmap.SetNum(int(rGlyph.m_Width) * rGlyph.m_Height);
+
+	for (int y = 0; y < rGlyph.m_Height; y++)
+	{
+		const uint8* pSrc = Source.m_pBitmap + (y / m_BitmapScale) * Source.m_Pitch;
+		uint8* pDst = rBitmap.GetPtr() + y * rGlyph.m_Pitch;
+		for (int x = 0; x < rGlyph.m_Width; x++)
+		{
+			const int SrcX = x / m_BitmapScale;
+			pDst[x] = Source.m_Format == FGlyph::FORMAT_MONO ? ((pSrc[SrcX >> 3] & (0x80 >> (SrcX & 7))) ? 255 : 0) : pSrc[SrcX];
+		}
+	}
+
+	rGlyph.m_pBitmap = rBitmap.GetPtr();
 }
