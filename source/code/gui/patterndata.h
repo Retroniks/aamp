@@ -87,7 +87,7 @@ struct APatternLayout
 	static constexpr int ROWS_PER_GROUP = 16;
 
 	// Chooses the richest layout that fits every channel, never with the volume field unless bVolumeColumn is set
-	static APatternLayout Calculate(int Width, int CharWidth, int FontHeight, float32 DisplayScale, int nChannels, int InstrumentChars, int RowChars, bool bVolumeColumn);
+	static APatternLayout Calculate(int Width, int CharWidth, int FontHeight, int DisplayScale, int nChannels, int InstrumentChars, int RowChars, bool bVolumeColumn);
 
 	// Returns the top of a row relative to the top of the pattern
 	int GetRowY(int iRow) const { return iRow / ROWS_PER_GROUP * m_GroupPitch + iRow % ROWS_PER_GROUP * m_RowStep; }

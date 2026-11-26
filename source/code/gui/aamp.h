@@ -162,7 +162,7 @@ private:
 	void StopPipelineRecord();
 
 	// Load the selected style sheet for the display scale
-	FStyleSheet* LoadStyleSheet(float32 DisplayScale);
+	FStyleSheet* LoadStyleSheet(int DisplayScale);
 	// Load the persistent layouts
 	void LoadLayouts();
 	// Parse a property file

@@ -179,7 +179,7 @@ APixelEffect::~APixelEffect()
 // Function:	Update
 // Description:	Flips the target at once since paint comes first
 // ----------------------------------------------------------------
-void APixelEffect::Update(const FStepInfo& StepInfo, const ivec2& AreaSize, float32 DisplayScale, APixelMode Mode)
+void APixelEffect::Update(const FStepInfo& StepInfo, const ivec2& AreaSize, int DisplayScale, APixelMode Mode)
 {
 	if (AreaSize.x <= 0 || AreaSize.y <= 0)
 		return;
@@ -193,7 +193,7 @@ void APixelEffect::Update(const FStepInfo& StepInfo, const ivec2& AreaSize, floa
 
 	const APixelModeInfo& Info = MODES[GetModeIndex(m_Mode)];
 
-	m_PixelSize = FMax(1, FMath::RoundToInt32(float32(PIXEL_SIZE) * DisplayScale));
+	m_PixelSize = FMax(1, PIXEL_SIZE * DisplayScale);
 	m_Size = ivec2((AreaSize.x + m_PixelSize - 1) / m_PixelSize, (AreaSize.y + m_PixelSize - 1) / m_PixelSize + FEED_ROWS);
 
 	// Take back steps that no render ran

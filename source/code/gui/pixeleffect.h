@@ -55,7 +55,7 @@ public:
 	~APixelEffect();
 
 	// Sizes the grid and plans steps, clears on mode change
-	void Update(const FStepInfo& StepInfo, const ivec2& AreaSize, float32 DisplayScale, APixelMode Mode);
+	void Update(const FStepInfo& StepInfo, const ivec2& AreaSize, int DisplayScale, APixelMode Mode);
 	// Feeds the feed rows from the spectrum bars
 	void FeedSpectrum(const FMixerDSP_SpectrumAnalyzer& Analyzer);
 	// Feeds the feed rows from interleaved channel levels

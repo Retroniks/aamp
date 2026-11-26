@@ -1308,7 +1308,7 @@ void AModulePlayerGuiApp::StopPipelineRecord()
 // Function:	LoadStyleSheet
 // Description:	N/A
 // ----------------------------------------------------------------
-FStyleSheet* AModulePlayerGuiApp::LoadStyleSheet(float32 DisplayScale)
+FStyleSheet* AModulePlayerGuiApp::LoadStyleSheet(int DisplayScale)
 {
 	// First load runs before the preferences are merged with the defaults, so the style can be missing
 	int iStyle = m_Preferences.ReturnPropertyValue<int>("Style", 0);

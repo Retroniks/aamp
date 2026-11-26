@@ -25,18 +25,18 @@ static constexpr FDuration HIGHLIGHT_SLIDE_TIME = FDuration::FromMillisecondsI64
 // Function:	ScaleToDisplay
 // Description:	N/A
 // ----------------------------------------------------------------
-F_INLINE static int ScaleToDisplay(int Value, float32 DisplayScale)
+F_INLINE static int ScaleToDisplay(int Value, int DisplayScale)
 {
-	return FMax(1, FMath::RoundToInt32(float32(Value) * DisplayScale));
+	return FMax(1, Value * DisplayScale);
 }
 
 // ----------------------------------------------------------------
 // Function:	UnscaleFromDisplay
 // Description:	N/A
 // ----------------------------------------------------------------
-F_INLINE static int UnscaleFromDisplay(int Value, float32 DisplayScale)
+F_INLINE static int UnscaleFromDisplay(int Value, int DisplayScale)
 {
-	return FMax(1, FMath::RoundToInt32(float32(Value) / DisplayScale));
+	return FMax(1, (Value + DisplayScale / 2) / DisplayScale);
 }
 
 // ----------------------------------------------------------------
@@ -352,7 +352,7 @@ void APatternView::UpdatePixelEffect(const FStepInfo& StepInfo)
 	const FCanvasRect Rect = GetPatternRect(GetUserInterface()->GetStyleSheet(), GetArranged().GetRect());
 	const APatternLayout Layout = CalcLayout(Rect.GetWidth());
 	const ivec2 AreaSize(FMax(0, Rect.GetWidth() - Layout.GetChannelX(0)), FMax(0, Rect.GetHeight() - Layout.m_HeaderHeight));
-	const float32 DisplayScale = GetUserInterface()->GetDisplayScale();
+	const int DisplayScale = GetUserInterface()->GetDisplayScale();
 
 	// Paused player keeps the last bars and levels, so the pixel effect is only fed while the audio runs
 	if (!m_pAudioDriver->IsStarted())
@@ -876,7 +876,7 @@ void APatternView::PaintHeaders(FCanvas* pCanvas, const FCanvasRect& Rect, int n
 // Function:	CalcBarLayout
 // Description:	N/A
 // ----------------------------------------------------------------
-APatternView::LBarLayout APatternView::CalcBarLayout(const APatternLayout& Layout, float32 DisplayScale)
+APatternView::LBarLayout APatternView::CalcBarLayout(const APatternLayout& Layout, int DisplayScale)
 {
 	LBarLayout BarLayout;
 	BarLayout.m_Inset = ScaleToDisplay(1, DisplayScale);

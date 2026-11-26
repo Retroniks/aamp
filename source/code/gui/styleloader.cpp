@@ -75,7 +75,7 @@ FValidatedIndex AStyleLoader::FindStyle(const FString& Filename) const
 // Function:	Load
 // Description:	N/A
 // ----------------------------------------------------------------
-FUniquePtr<FStyleSheet> AStyleLoader::Load(FGpuContext* pContext, int iStyle, float32 DisplayScale)
+FUniquePtr<FStyleSheet> AStyleLoader::Load(FGpuContext* pContext, int iStyle, int DisplayScale)
 {
 	const FStyleSheet::LBitmapLoader BitmapLoader = FDelegateFactory::Create<&AStyleLoader::LoadBitmap>(this);
 	const FStyleSheet::LTypeFaceLoader TypeFaceLoader = FDelegateFactory::Create<&AStyleLoader::LoadTypeFace>(this);

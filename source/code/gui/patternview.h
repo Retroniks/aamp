@@ -84,7 +84,7 @@ class APatternView : public FFillLayout
 	{
 		APatternLayout m_Layout;
 		APatternRows m_Rows;
-		float32 m_DisplayScale;
+		int m_DisplayScale;
 	};
 
 	struct LBarLayout
@@ -185,7 +185,7 @@ private:
 	void PaintHeaders(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const FFont* pFont, int TextStyle, const LMetrics& Metrics, const LColors& Colors) const;
 
 	// Returns the positions of the level bars within a channel
-	static LBarLayout CalcBarLayout(const APatternLayout& Layout, float32 DisplayScale);
+	static LBarLayout CalcBarLayout(const APatternLayout& Layout, int DisplayScale);
 	// Returns the rectangle of the row number gutter to the left of the channels
 	static FCanvasRect GetGutterRect(const FCanvasRect& Rect, const LMetrics& Metrics);
 	// Returns the rectangle of a channel column

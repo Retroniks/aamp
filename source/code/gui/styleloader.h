@@ -35,7 +35,7 @@ public:
 	// Find the style with the filename
 	FValidatedIndex FindStyle(const FString& Filename) const;
 	// Load the style sheet of a style
-	FUniquePtr<FStyleSheet> Load(FGpuContext* pContext, int iStyle, float32 DisplayScale);
+	FUniquePtr<FStyleSheet> Load(FGpuContext* pContext, int iStyle, int DisplayScale);
 
 private:
 	bool LoadBitmap(const FString& Filename, FBitmap& rBitmap);

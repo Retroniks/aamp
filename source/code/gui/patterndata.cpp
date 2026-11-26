@@ -293,21 +293,21 @@ const char* APatternVis::GetText(int iCell, APatternField Field) const
 // Function:	Calculate
 // Description:	N/A
 // ----------------------------------------------------------------
-APatternLayout APatternLayout::Calculate(int Width, int CharWidth, int FontHeight, float32 DisplayScale, int nChannels, int InstrumentChars, int RowChars, bool bVolumeColumn)
+APatternLayout APatternLayout::Calculate(int Width, int CharWidth, int FontHeight, int DisplayScale, int nChannels, int InstrumentChars, int RowChars, bool bVolumeColumn)
 {
-	auto Scale = [DisplayScale](const float32 Value) { return FMax(1, FMath::RoundToInt32(Value * DisplayScale)); };
+	auto Scale = [DisplayScale](int Value) { return FMax(1, Value * DisplayScale); };
 
 	APatternLayout Layout;
-	Layout.m_BorderWidth = Scale(1.0f);
-	Layout.m_ChannelGap = Scale(4.0f);
-	Layout.m_SeparatorInset = Layout.m_BorderWidth + Scale(2.0f);
-	Layout.m_TextInset = Layout.m_BorderWidth + Scale(1.0f);
+	Layout.m_BorderWidth = Scale(1);
+	Layout.m_ChannelGap = Scale(4);
+	Layout.m_SeparatorInset = Layout.m_BorderWidth + Scale(2);
+	Layout.m_TextInset = Layout.m_BorderWidth + Scale(1);
 	Layout.m_RowHeight = FontHeight + 2 * Layout.m_TextInset;
 	Layout.m_RowStep = Layout.m_RowHeight - Layout.m_BorderWidth;
-	Layout.m_GroupPitch = ROWS_PER_GROUP * Layout.m_RowStep + Layout.m_BorderWidth + Scale(2.0f);
+	Layout.m_GroupPitch = ROWS_PER_GROUP * Layout.m_RowStep + Layout.m_BorderWidth + Scale(2);
 	Layout.m_HeaderHeight = FontHeight * 2;
 
-	const int Padding = 2 * (Layout.m_BorderWidth + Scale(2.0f));
+	const int Padding = 2 * (Layout.m_BorderWidth + Scale(2));
 	Layout.m_GutterWidth = RowChars * CharWidth + Padding;
 
 	const int aFieldChars[int(APatternField::COUNT)] = { 3, InstrumentChars, 3, 2 };
