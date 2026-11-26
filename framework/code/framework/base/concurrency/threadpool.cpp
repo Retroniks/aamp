@@ -8,6 +8,7 @@
 #include <framework/base/system/system.h>
 #include <framework/base/io/filestream.h>
 #include <framework/base/io/streamutil.h>
+#include <framework/base/math/math.h>
 #include "threadpool.h"
 
 //#define F_THREADPOOL_DISABLE
@@ -438,7 +439,7 @@ FArray<FJobHandle> FThreadPool::ScheduleIndexed(int nCount, const std::function<
 {
 	// Calculate chunk size to distribute evenly across worker threads
 	const int nThreads = m_bSingleThread ? 1 : m_Threads.GetNum();
-	const int ChunkSize = (nCount + nThreads - 1) / nThreads;
+	const int ChunkSize = FMath::DivideCeil(nCount, nThreads);
 	return ScheduleIndexed(nCount, ChunkSize, Callback, Priority);
 }
 
@@ -460,7 +461,7 @@ FArray<FJobHandle> FThreadPool::ScheduleIndexed(int nCount, int ChunkSize, const
 		ChunkSize = nCount;
 
 	// Calculate number of chunks
-	const int nChunks = (nCount + ChunkSize - 1) / ChunkSize;
+	const int nChunks = FMath::DivideCeil(nCount, ChunkSize);
 	Handles.Reserve(nChunks);
 
 	int iStart = 0;

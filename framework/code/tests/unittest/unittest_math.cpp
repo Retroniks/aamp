@@ -170,6 +170,20 @@ static int TestFMath_FloorCeilRound()
 	if (FMath::RoundToInt64(-3.5) != -4)
 		return __LINE__;
 
+	// DivideRound
+	if (FMath::DivideRound(0, 10) != 0 || FMath::DivideRound(14, 10) != 1 || FMath::DivideRound(15, 10) != 2 || FMath::DivideRound(25, 10) != 3)
+		return __LINE__;
+	if (FMath::DivideRound(10, 7) != 1 || FMath::DivideRound(11, 7) != 2 || FMath::DivideRound(5u, 1u) != 5u)
+		return __LINE__;
+	F_ASSERT_STATIC(FMath::DivideRound(15, 10) == 2);
+
+	// DivideCeil
+	if (FMath::DivideCeil(0, 10) != 0 || FMath::DivideCeil(1, 10) != 1 || FMath::DivideCeil(10, 10) != 1 || FMath::DivideCeil(11, 10) != 2)
+		return __LINE__;
+	if (FMath::DivideCeil(7u, 1u) != 7u || FMath::DivideCeil(uint64(1) << 40, uint64(3)) != 366503875926)
+		return __LINE__;
+	F_ASSERT_STATIC(FMath::DivideCeil(11, 10) == 2);
+
 	return 0;
 }
 

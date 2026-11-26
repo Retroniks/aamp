@@ -86,6 +86,10 @@ namespace FMath
 	template <FConcept::Unsigned T> F_INLINE constexpr T CeilPowerOfTwo(T x) { return std::bit_ceil(x); }
 	// Floor to the next lower power of 2 for a 32-bit integer
 	template <FConcept::Unsigned T> F_INLINE constexpr T FloorPowerOfTwo(T x) { return std::bit_floor(x); }
+	// Integer division rounded to nearest with halfway cases up
+	template <FConcept::Integral T> F_INLINE constexpr T DivideRound(T Numerator, T Denominator) { return (Numerator + Denominator / 2) / Denominator; }
+	// Integer division rounded up
+	template <FConcept::Integral T> F_INLINE constexpr T DivideCeil(T Numerator, T Denominator) { return (Numerator + Denominator - 1) / Denominator; }
 
 	// ----------------------------------------------------------------
 	// Comparison
