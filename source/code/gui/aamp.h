@@ -174,6 +174,9 @@ private:
 	void SaveUserLayout();
 
 private:
+	FGpuThread m_GpuThread;
+	FThreadPool m_DecoderThreadPool;
+
 	FUniquePtr<FGpuContext> m_GpuContext;
 	FSharedPtr<FWindow> m_MainWindow;
 	FSharedPtr<AMainFrame> m_MainFrame;
@@ -183,12 +186,10 @@ private:
 	FUniquePtr<FStyleSheet> m_StyleSheet;
 	FUniquePtr<FGpuFramebuffer> m_UIFramebuffer;
 	FUniquePtr<FRenderUtil> m_RenderUtil;
-	FGpuThread m_GpuThread;
 
 	FSharedPtr<FAudioDriver> m_AudioDriver;
 	FUniquePtr<FModuleAudioPlayer> m_Player;
 	FUniquePtr<FVoiceGroup<FAudioDecoderVoice>> m_DecoderVoiceGroup;
-	FThreadPool m_DecoderThreadPool;
 
 	FSharedPtr<FMixerDSP_SpectrumAnalyzer> m_SpectrumAnalyzerDSP;
 	FSharedPtr<FMixerDSP_ChannelGain> m_VolumeDSP;
