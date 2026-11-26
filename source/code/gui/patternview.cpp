@@ -36,7 +36,7 @@ F_INLINE static int ScaleToDisplay(int Value, int DisplayScale)
 // ----------------------------------------------------------------
 F_INLINE static int UnscaleFromDisplay(int Value, int DisplayScale)
 {
-	return FMax(1, (Value + DisplayScale / 2) / DisplayScale);
+	return FMax(1, FMath::DivideRound(Value, DisplayScale));
 }
 
 // ----------------------------------------------------------------

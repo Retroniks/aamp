@@ -194,7 +194,7 @@ void APixelEffect::Update(const FStepInfo& StepInfo, const ivec2& AreaSize, int 
 	const APixelModeInfo& Info = MODES[GetModeIndex(m_Mode)];
 
 	m_PixelSize = FMax(1, PIXEL_SIZE * DisplayScale);
-	m_Size = ivec2((AreaSize.x + m_PixelSize - 1) / m_PixelSize, (AreaSize.y + m_PixelSize - 1) / m_PixelSize + FEED_ROWS);
+	m_Size = ivec2(FMath::DivideCeil(AreaSize.x, m_PixelSize), FMath::DivideCeil(AreaSize.y, m_PixelSize) + FEED_ROWS);
 
 	// Take back steps that no render ran
 	m_iCurrent ^= m_nPendingSteps & 1;
