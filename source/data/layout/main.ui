@@ -101,7 +101,7 @@
 						"Class": "FGridLayout",
 						"LayoutRows": int "1",
 						"LayoutColumns": int "6",
-	
+
 						{
 							"LayoutSlot": int "0",
 							"Class": "FButton",
@@ -156,7 +156,7 @@
 					"Name": "MainFrame.TabLayout",
 
 					{
-						"LayoutTabName": "Channels",
+						"LayoutTabName": "Pattern",
 						"Class": "APatternView",
 						"Name": "MainFrame.PatternView",
 						"bLineBreak": bool "false"
