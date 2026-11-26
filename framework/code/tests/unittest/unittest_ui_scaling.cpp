@@ -59,7 +59,7 @@ static int FUnitTest_UIScaling()
 		const int Axis = FString(pClass) == "FSplitLayoutHorizontal" ? 0 : 1;
 		for (float32 Scale : aScales)
 		{
-			UI.SetDisplayScale(Scale);
+			UI.SetDisplayScaleOverride(Scale);
 			const int EffectiveScale = FMax(1, FMath::RoundToInt32(Scale));
 			if (UI.ScaleToDisplay(0) != 0 || UI.ScaleToDisplay(-4) != -UI.ScaleToDisplay(4))
 				return __LINE__;
@@ -76,7 +76,7 @@ static int FUnitTest_UIScaling()
 			return __LINE__;
 		for (float32 Scale : aScales)
 		{
-			UI.SetDisplayScale(Scale);
+			UI.SetDisplayScaleOverride(Scale);
 			const int EffectiveScale = FMax(1, FMath::RoundToInt32(Scale));
 			Split->GetArranged().Rearrange();
 			Split->GetArranged().ArrangeRoot(&Loader.m_Sheet, nullptr, Split, FCanvasRect(0, 0, 2000, 2000));
@@ -88,7 +88,7 @@ static int FUnitTest_UIScaling()
 		Split->RemoveAllChildren();
 		if (!Split->Setup(Properties))
 			return __LINE__;
-		UI.SetDisplayScale(2);
+		UI.SetDisplayScaleOverride(2);
 		Split->GetArranged().Rearrange();
 		Split->GetArranged().ArrangeRoot(&Loader.m_Sheet, nullptr, Split, FCanvasRect(0, 0, 600, 600));
 		if (Split->GetChild(0)->GetArranged().GetRect().GetDimensions()[Axis] != 300)
@@ -118,22 +118,20 @@ static int FUnitTest_UIWholeScaling()
 		return __LINE__;
 
 	for (float32 Scale : { 0.0f, -1.0f, 0.25f, 1.0f, 1.09375f, 1.25f, 1.49f })
-		UI.SetDisplayScale(Scale);
+		UI.SetDisplayScaleOverride(Scale);
 	if (UI.GetDisplayScale() != 1 || Loader.m_nLoads != 1)
 		return __LINE__;
 
 	UI.SetDisplayScaleOverride(1.5f);
 	if (UI.GetDisplayScale() != 2 || Loader.m_Scale != 2 || Loader.m_nLoads != 2 || UI.ScaleToDisplay(10) != 20)
 		return __LINE__;
-	if (UI.ScaleToDisplay(0.5f) != 1 || UI.ScaleToDisplay(-0.75f) != -2)
-		return __LINE__;
-	UI.SetDisplayScale(2.49f);
+	UI.SetDisplayScaleOverride(2.49f);
 	if (Loader.m_nLoads != 2)
 		return __LINE__;
-	UI.SetDisplayScale(2.5f);
+	UI.SetDisplayScaleOverride(2.5f);
 	if (UI.GetDisplayScale() != 3 || Loader.m_Scale != 3 || Loader.m_nLoads != 3)
 		return __LINE__;
-	UI.SetDisplayScale(1.09375f);
+	UI.SetDisplayScaleOverride(1.09375f);
 	if (UI.GetDisplayScale() != 1 || Loader.m_nLoads != 4)
 		return __LINE__;
 

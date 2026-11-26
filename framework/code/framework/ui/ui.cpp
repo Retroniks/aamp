@@ -83,9 +83,7 @@ bool FUserInterface::Initialize(FWindow* pWindow, FTextProcessor* pTextProcessor
 	m_pStyleSheet = nullptr;
 	m_pTextProcessor = pTextProcessor;
 	m_StyleSheetLoader = StyleSheetLoader;
-
-	const float32 DisplayScale = m_DisplayScaleOverride > 0 ? m_DisplayScaleOverride : pWindow != nullptr ? pWindow->GetDisplayScale() : 1.0f;
-	m_DisplayScale = GetIntegerDisplayScale(DisplayScale);
+	m_DisplayScale = GetDisplayScale(pWindow);
 
 	return ReloadStyleSheet();
 }
@@ -112,8 +110,8 @@ void FUserInterface::UpdateAndPaint(FApplication* pApp, FWindow* pWindow, FCanva
 {
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
-	if (pWindow)
-		SetDisplayScale(m_DisplayScaleOverride > 0 ? m_DisplayScaleOverride : pWindow->GetDisplayScale());
+	if (pWindow != nullptr)
+		UpdateDisplayScale(GetDisplayScale(pWindow), m_bDisplayScaleOverride);
 
 	Update(pApp, Viewport, InputState, StepInfo);
 	Paint(pCanvas);
@@ -129,38 +127,13 @@ void FUserInterface::RequestCursor(FSystemCursor Cursor)
 }
 
 // ----------------------------------------------------------------
-// Function:	SetDisplayScale
-// Description:	N/A
-// ----------------------------------------------------------------
-void FUserInterface::SetDisplayScale(float32 Scale)
-{
-	const int NewScale = GetIntegerDisplayScale(Scale);
-	if (NewScale != m_DisplayScale)
-	{
-		m_DisplayScale = NewScale;
-
-		ReloadStyleSheet();
-	}
-}
-
-// ----------------------------------------------------------------
 // Function:	SetDisplayScaleOverride
 // Description:	N/A
 // ----------------------------------------------------------------
 void FUserInterface::SetDisplayScaleOverride(float32 Scale)
 {
-	m_DisplayScaleOverride = Scale > 0.0f ? GetIntegerDisplayScale(Scale) : 0;
-	if (m_DisplayScaleOverride > 0)
-		SetDisplayScale(m_DisplayScaleOverride);
-}
-
-// ----------------------------------------------------------------
-// Function:	ScaleToDisplay
-// Description:	N/A
-// ----------------------------------------------------------------
-int FUserInterface::ScaleToDisplay(float32 Value) const
-{
-	return FMath::RoundToInt32(Value * m_DisplayScale);
+	const bool bOverride = Scale > 0.0f;
+	UpdateDisplayScale(bOverride ? GetIntegerDisplayScale(Scale) : m_DisplayScale, bOverride);
 }
 
 // ----------------------------------------------------------------
@@ -549,6 +522,7 @@ FSharedPtr<FWidget> FUserInterface::GetHoveredWidget() const
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 	return m_HoveredWidget.Lock();
 }
+
 // ----------------------------------------------------------------
 // Function:	RearrangeRecursively
 // Description:	Includes hidden children
@@ -847,6 +821,30 @@ void FUserInterface::CollectUserSettingsRecursively(const FSharedPtr<FWidget>& W
 				CollectUserSettingsRecursively(Children[i], rOut);
 		}
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	UpdateDisplayScale
+// Description:	N/A
+// ----------------------------------------------------------------
+void FUserInterface::UpdateDisplayScale(int Scale, bool bOverride)
+{
+	m_bDisplayScaleOverride = bOverride;
+	if (Scale != m_DisplayScale)
+	{
+		m_DisplayScale = Scale;
+
+		ReloadStyleSheet();
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	GetDisplayScale
+// Description:	N/A
+// ----------------------------------------------------------------
+int FUserInterface::GetDisplayScale(const FWindow* pWindow) const
+{
+	return m_bDisplayScaleOverride ? m_DisplayScale : pWindow != nullptr ? GetIntegerDisplayScale(pWindow->GetDisplayScale()) : 1;
 }
 
 // ----------------------------------------------------------------
