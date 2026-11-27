@@ -365,6 +365,15 @@ bool FWindow_SDL::IsMaximized() const
 }
 
 // ----------------------------------------------------------------
+// Function:	IsMinimized
+// Description:	N/A
+// ----------------------------------------------------------------
+bool FWindow_SDL::IsMinimized() const
+{
+	return (SDL_GetWindowFlags(m_pSDLWindow) & SDL_WINDOW_MINIMIZED) != 0;
+}
+
+// ----------------------------------------------------------------
 // Function:	GetDrawableSize
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -384,6 +393,16 @@ float32 FWindow_SDL::GetDisplayScale() const
 {
 	const float32 Scale = SDL_GetWindowDisplayScale(m_pSDLWindow);
 	return FMax(Scale, 1.0f);
+}
+
+// ----------------------------------------------------------------
+// Function:	GetDisplayRefreshRate
+// Description:	N/A
+// ----------------------------------------------------------------
+float32 FWindow_SDL::GetDisplayRefreshRate() const
+{
+	const SDL_DisplayMode* pDisplayMode = SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(m_pSDLWindow));
+	return pDisplayMode != nullptr ? pDisplayMode->refresh_rate : 0.0f;
 }
 
 // ----------------------------------------------------------------

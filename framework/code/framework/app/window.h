@@ -101,6 +101,8 @@ public:
 	virtual void SetMaximized(bool bMaximized) pure;
 	// Returns true if window is maximized
 	virtual bool IsMaximized() const pure;
+	// Returns true if window is minimized
+	virtual bool IsMinimized() const pure;
 	// Returns the last known non-maximized window position
 	virtual ivec2 GetNormalPosition() const pure;
 	// Returns the last known non-maximized window width and height
@@ -109,6 +111,8 @@ public:
 	virtual ivec2 GetDrawableSize() const pure;
 	// Returns the OS display scale for the window
 	virtual float32 GetDisplayScale() const pure;
+	// Returns the refresh rate of the window display or 0 if unknown
+	virtual float32 GetDisplayRefreshRate() const pure;
 	// Returns native OS window handle
 	virtual void* GetOSHandle() pure;
 	// Returns true if window have mouse focus
