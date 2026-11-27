@@ -582,8 +582,11 @@ void AMainFrame::RefreshPlaylistWidget()
 	if (SelectedItem != nullptr)
 		m_PlaylistSelectionGroup->Select(SelectedItem, F_WIDGET_SELECT_MODE_SET, false, false);
 
+	const FString SongCountSuffix = FStringFormat(" (%s songs)", FStringTools::FormatThousands(nSongs).GetPtr());
+	m_PlaylistFilterWidget->SetSuffix(SongCountSuffix);
+
 	if (nSongs > 0)
-		m_PlaylistFilterWidget->SetUsageText(FStringFormat("Type to search among %s songs", FStringTools::FormatThousands(nSongs).GetPtr()));
+		m_PlaylistFilterWidget->SetUsageText("Type to filter" + SongCountSuffix);
 	else
 		m_PlaylistFilterWidget->SetUsageText("");
 
