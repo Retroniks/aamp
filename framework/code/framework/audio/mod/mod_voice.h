@@ -77,9 +77,8 @@ private:
 	sint64 m_WaveformEnd = 0;
 	sint64 m_LoopStart = 0;
 	sint64 m_LoopEnd = 0;
-	FModuleWaveform::LLoopMode m_LoopMode = FModuleWaveform::LLoopMode::NONE;
+	sint64 m_Speed = 0;
 	uint32 m_SampleRate = 0;
-	sint32 m_Speed = 0;
 	sint32 m_FilterCutoff = -1;
 	sint32 m_FilterResonance = 0;
 	float32 m_aVolume[2] = { 0.0f, 0.0f };
@@ -88,6 +87,7 @@ private:
 	float32 m_MeanSquareEnvelope = 0.0f;
 	uint8 m_Flags = 0;
 	uint8 m_ResumeFlags = 0;
+	FModuleWaveform::LLoopMode m_LoopMode = FModuleWaveform::LLoopMode::NONE;
 	bool m_bMute = false;
 	bool m_bDownmix = false;
 

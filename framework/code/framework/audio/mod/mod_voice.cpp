@@ -510,14 +510,17 @@ void FModuleVoice::Mix(const FAudioMixInfo& MixInfo, float32 OuterVolume)
 		return;
 
 	const bool bStopping = (m_Flags & F_MOD_VOICE_FLAG_STOPPING) != 0;
-
 	if (bStopping && m_aCurrentVolume[0] < FAudioUtil::SILENCE_LINEAR && m_aCurrentVolume[1] < FAudioUtil::SILENCE_LINEAR)
 	{
 		m_Flags &= ~(F_MOD_VOICE_FLAG_PLAYING | F_MOD_VOICE_FLAG_STOPPING);
 		return;
 	}
 
-	m_Speed = int32(m_SampleRate * MixInfo.m_SampleRateRcpI64 >> F_AUDIO_MIXER_SAMPLE_RATE_RCP_BITS);
+	// Update step speed using 128-bit math to avoid overflow
+	F_ASSERT_STATIC(F_AUDIO_MIXER_SAMPLE_RATE_RCP_BITS <= 32);
+	const uint64 RcpHigh = MixInfo.m_SampleRateRcpI64 >> F_AUDIO_MIXER_SAMPLE_RATE_RCP_BITS;
+	const uint64 RcpLow = MixInfo.m_SampleRateRcpI64 & ((uint64(1) << F_AUDIO_MIXER_SAMPLE_RATE_RCP_BITS) - 1);
+	m_Speed = int64(m_SampleRate * RcpHigh + (m_SampleRate * RcpLow >> F_AUDIO_MIXER_SAMPLE_RATE_RCP_BITS));
 
 	if (m_bMute)
 		OuterVolume = 0.0f;

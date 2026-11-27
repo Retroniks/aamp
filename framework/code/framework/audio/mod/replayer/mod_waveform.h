@@ -15,7 +15,7 @@
 class FModuleWaveform
 {
 public:
-	enum class LLoopMode
+	enum class LLoopMode : uint8
 	{
 		NONE,
 		FORWARD,

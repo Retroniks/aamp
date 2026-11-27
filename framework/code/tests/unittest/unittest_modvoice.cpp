@@ -351,6 +351,7 @@ static int FUnitTest_ModVoiceLoop()
 	};
 
 	// Odd sample rates keep most positions between samples and the last cases step past the whole loop
+	// Last two rates step over 128 and 256 samples per frame, past 32 bits of the step and 64 bits of the rate product
 	const LCase aCases[] =
 	{
 		{ 20, 50, 12345 },
@@ -359,6 +360,8 @@ static int FUnitTest_ModVoiceLoop()
 		{ 8, F_MOD_VOICE_TEST_SAMPLES, 23456 },
 		{ 10, 12, 158401 },
 		{ 10, 11, 70001 },
+		{ 20, 50, 7000003 },
+		{ 20, 50, 18000017 },
 	};
 
 	for (const LCase& Case : aCases)
