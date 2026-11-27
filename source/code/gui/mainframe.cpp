@@ -506,6 +506,14 @@ void AMainFrame::RefreshSongWidgets()
 	AddDetail("Module Name", m_Info.m_Name);
 	AddDetail("Created With", m_Info.m_TrackerName);
 
+	if (m_Song != nullptr)
+	{
+		AddDetail("Orders", FStringFormat("%i", m_Song->GetNumOrders()));
+		AddDetail("Patterns", FStringFormat("%i", m_Song->GetNumPatterns()));
+		AddDetail("Channels", FStringFormat("%i", m_Song->GetNumChannels()));
+		AddDetail("Instruments", FStringFormat("%i", m_Song->GetNumInstruments()));
+	}
+
 	for (int i = 0; i < m_Info.m_InstrumentNames.GetNum(); i++)
 	{
 		FSharedPtr<FIconStringListWidget> Item = New<FIconStringListWidget>();
