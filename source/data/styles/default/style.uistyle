@@ -290,7 +290,7 @@
 		"Animation": "+fade",
 		"VerticalAlignment": "center",
 		"HorizontalAlignment": "center",
-		"Padding": "8"
+		"Padding": "6"
 	},
 	"RenderWavDialog.Caption":
 	{
@@ -345,7 +345,7 @@
 		"Animation": "+fade",
 		"VerticalAlignment": "center",
 		"HorizontalAlignment": "center",
-		"Padding": "4"
+		"Padding": "6"
 	},
 	"RenderWavProgress.Message":
 	{

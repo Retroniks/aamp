@@ -10,8 +10,8 @@
 	"Content":					vec4 "235, 235, 203, 255",
 	"Value":					vec4 "255, 255, 85, 255",
 
-	"Selection":				vec4 "89, 65, 60, 255",
-	"SelectionInactive":		vec4 "89, 65, 60, 128",
+	"Selection":				vec4 "182, 150, 121, 128",
+	"SelectionInactive":		vec4 "182, 150, 121, 64",
 
 	"ChannelOn":				vec4 "255, 255, 85, 255",
 	"ChannelOff":				vec4 "235, 235, 203, 255",
@@ -104,11 +104,13 @@
 	},
 	"MainFrame.InstrumentName":
 	{
-		join: "FLabel"
+		join: "FLabel",
+		"TextColor": "Content"
 	},
 	"MainFrame.Comment":
 	{
-		join: "FLabel"
+		join: "FLabel",
+		"TextColor": "Content"
 	},
 	"FMessageBox.Caption":
 	{
@@ -257,6 +259,10 @@
 		"TextColor": "Value"
 	},
 	"RenderWavDialog.Target":
+	{
+		"TextColor": "Value"
+	},
+	"RenderWavDialog.Ceiling":
 	{
 		"TextColor": "Value"
 	},

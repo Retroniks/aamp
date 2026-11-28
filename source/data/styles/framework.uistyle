@@ -188,7 +188,7 @@
 	"Animation": "+fade",
 	"VerticalAlignment": "center",
 	"HorizontalAlignment": "center",
-	"Padding": "4",
+	"Padding": "6",
 	"MinWidth": int "300",
 	"MinHeight": int "75"
 },
