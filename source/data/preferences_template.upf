@@ -52,8 +52,8 @@
 	}
 },
 {
-	"Key": "bReducedFPS",
-	"DisplayName": "Reduced FPS",
+	"Key": "bReduceFPS",
+	"DisplayName": "Reduce FPS",
 	"Value": bool "false"
 },
 {

@@ -200,8 +200,7 @@ void AModulePlayerGuiApp::Update(const FStepInfo& StepInfo)
 {
 	LSuperClass::Update(StepInfo);
 
-	const bool bFocus = m_MainWindow->HaveMouseFocus() || m_MainWindow->HaveKeyboardFocus();
-	SetMaxFPS(bFocus ? m_MaxFPSInFocus : m_MaxFPSNotInFocus);
+	UpdateFrameRateLimiter();
 
 	if (m_AudioDriver)
 		UpdateAutoVolume(StepInfo);
@@ -220,7 +219,7 @@ void AModulePlayerGuiApp::Render(FWindow* pWindow, const FStepInfo& StepInfo)
 {
 	FGpuContext* pGpuContext = pWindow->GetGpuContext();
 	const ivec2 DrawableSize = pWindow->GetDrawableSize();
-	if (DrawableSize.x == 0 || DrawableSize.y == 0)
+	if (DrawableSize.x == 0 || DrawableSize.y == 0 || pWindow->IsMinimized())
 		return;
 
 	// Replace styles outside widget callbacks and before any layout or paint references are acquired
@@ -449,7 +448,6 @@ void AModulePlayerGuiApp::ApplyPreferences()
 	// Apply settings
 	ApplyVolume();
 	ApplyInterpolation();
-	ApplyFrameRateLimiter();
 
 	// Player preferences
 	m_Player->SetMono(bMono);
@@ -1080,23 +1078,6 @@ void AModulePlayerGuiApp::ApplyVolume()
 }
 
 // ----------------------------------------------------------------
-// Function:	ApplyFrameRateLimiter
-// Description:	N/A
-// ----------------------------------------------------------------
-void AModulePlayerGuiApp::ApplyFrameRateLimiter()
-{
-	float32 DisplayRefreshRate = 60.0f;
-	for (int i = 0; i < GetDisplayCount(); i++)
-		DisplayRefreshRate = FMax(DisplayRefreshRate, GetDisplayProperties(i).m_RefreshRate);
-
-	const auto bReducedFPS = m_Preferences.ReturnPropertyValue<bool>("bReducedFPS");
-	const int DesiredFPS = int(FMath::Ceil(DisplayRefreshRate));
-
-	m_MaxFPSInFocus = DesiredFPS;
-	m_MaxFPSNotInFocus = bReducedFPS ? 30 : DesiredFPS;
-}
-
-// ----------------------------------------------------------------
 // Function:	ApplyVisualization
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -1236,6 +1217,38 @@ void AModulePlayerGuiApp::UpdateAutoVolume(const FStepInfo& StepInfo)
 
 		// Update UI
 		m_MainFrame->NotifyAudioClipping(m_Volume);
+	}
+}
+
+// ----------------------------------------------------------------
+// Function:	UpdateFrameRateLimiter
+// Description:	N/A
+// ----------------------------------------------------------------
+void AModulePlayerGuiApp::UpdateFrameRateLimiter()
+{
+	constexpr float32 DEFAULT_REFRESH_RATE = 60.0f;	// Fallback if the display refresh rate cannot be queried
+	constexpr float32 REDUCED_FPS_TARGET = 60.0f;	// Rounded to a divisor of the refresh rate
+	constexpr float32 MINIMIZED_FPS = 30.0f;		// FPS when minimized, has to be high enough for the auto volume update to work
+
+	if (m_MainWindow->IsMinimized())
+	{
+		SetMaxFPS(MINIMIZED_FPS);
+	}
+	else
+	{
+		const float32 DisplayRefreshRate = m_MainWindow->GetDisplayRefreshRate();
+		const float32 RefreshRate = DisplayRefreshRate > 0.0f ? DisplayRefreshRate : DEFAULT_REFRESH_RATE;
+		float32 Divisor = 1.0f;
+
+		const bool bReduceFPS = m_Preferences.ReturnPropertyValue<bool>("bReduceFPS");
+		if (bReduceFPS)
+		{
+			Divisor = FMax(1.0f, FMath::Round(RefreshRate / REDUCED_FPS_TARGET));
+			if (!m_MainWindow->HaveMouseFocus() && !m_MainWindow->HaveKeyboardFocus())
+				Divisor *= 2.0f;
+		}
+
+		SetMaxFPS(RefreshRate / Divisor);
 	}
 }
 

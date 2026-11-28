@@ -144,8 +144,6 @@ private:
 	void CreateEffectChain();
 	// Apply the master volume to the player, the decoder and the volume effect
 	void ApplyVolume();
-	// Derive the frame rate limits from the display refresh rates and the reduced FPS preference
-	void ApplyFrameRateLimiter();
 	// Set the visualization of the pattern view
 	void ApplyVisualization(int Visualization);
 
@@ -153,6 +151,8 @@ private:
 	bool ApplyAudioDriverChanges();
 	// Lower the volume while the limiter is reducing the gain
 	void UpdateAutoVolume(const FStepInfo&);
+	// Limit the frame rate by the refresh rate, the focus and the preference
+	void UpdateFrameRateLimiter();
 
 	// Replay the existing pipelines
 	void ReplayPipelines();
@@ -214,10 +214,8 @@ private:
 	int m_iLastAudioAPI = 0;
 	int m_iLastAudioRate = 0;
 	int m_LastDecodeBufferSize = 0;
-	int m_MaxFPSInFocus = 0;
-	int m_MaxFPSNotInFocus = 0;
-
 	int m_iLoadedStyle = -1;
+
 	bool m_bStyleChangePending = false;
 	bool m_bSmokeTest = false;
 };
