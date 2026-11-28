@@ -64,7 +64,7 @@ The build tool is [bam](https://github.com/matricks/bam). A Windows binary is in
 framework\tools\bam.exe config=release
 ```
 
-Output goes to `.bam/<config>/<target>/exe/`.
+Output goes to `.bam/<target>/<config>/exe/`.
 
 `script/bam-workspace.bat` will generate a Visual Studio 2026 solution and project files. Additionally it will generate Visual Studio Code and Zed JSON files needed to build and debug.
 

@@ -57,7 +57,7 @@ def Run(Arguments):
 def BuildShaders(Target):
 	# Build the shader compiler separately from the packaged executables.
 	Run(GetBamCommand() + ["config=optimized", "target=" + Target, "unit=shadercompiler"] + GetBamFlags())
-	Compiler = os.path.join(RootPath, ".bam", "optimized", Target, "exe", "shadercompiler" + ExeSuffix)
+	Compiler = os.path.join(RootPath, ".bam", Target, "optimized", "exe", "shadercompiler" + ExeSuffix)
 	if not os.path.isfile(Compiler):
 		sys.exit("error: bam did not produce '%s'" % Compiler)
 	Run([Compiler, "-q", "-f=" + ShaderFormats, "-o=" + os.path.relpath(ShaderBinaryPath, RootPath), os.path.relpath(ShaderSourcePath, RootPath)])
