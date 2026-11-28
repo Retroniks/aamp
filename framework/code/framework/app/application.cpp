@@ -59,12 +59,12 @@ int FApplication::Main(int nArgs, const char** ppArgs)
 		return Terminate(InitExitCode);
 
 	FSystem* pSystem = &FSystem::GetInstance();
-	FTimer FrameLimiterTimer;
 	FInputEvent Event;
 
 	m_InputState = m_InputDrv->GetState();
 	m_bRunning = true;
 	m_StepInfo.Reset();
+	m_FrameRateLimiter.Reset(m_StepInfo);
 
 	// Main loop
 	while (!IsTerminating())
@@ -72,11 +72,6 @@ int FApplication::Main(int nArgs, const char** ppArgs)
 #ifdef F_PROFILE
 		FProfiler::Reset();
 #endif
-
-		// Restart frame limiter
-		const bool bFrameLimiter = m_DesiredFrameTime.IsPositive();
-		if (bFrameLimiter)
-			FrameLimiterTimer.Restart();
 
 		// Update system and all it's subsystems
 		pSystem->Update(m_StepInfo);
@@ -104,15 +99,8 @@ int FApplication::Main(int nArgs, const char** ppArgs)
 				m_Windows.RemoveAtSwap(i);
 		}
 
-		// Limit frame time
-		if (bFrameLimiter)
-		{
-			const FDuration FrameTime = FrameLimiterTimer.GetElapsed();
-			const FDuration SleepDuration = m_DesiredFrameTime - FrameTime;
-
-			if (SleepDuration.IsPositive())
-				FPlatform::ThreadSleep(SleepDuration);
-		}
+		// Run frame rate limiter if enabled
+		m_FrameRateLimiter.Wait(m_StepInfo, m_Windows.IsEmpty() ? nullptr : m_Windows[0].Lock());
 
 		// Step time
 		m_StepInfo.Step();
@@ -148,18 +136,6 @@ int FApplication::Terminate(int ExitCode)
 	GetSystem().BroadcastMessage({ FSystemMessage::TERMINATE, { ExitCode } });
 
 	return ExitCode;
-}
-
-// ----------------------------------------------------------------
-// Function:	SetMaxFPS
-// Description:	N/A
-// ----------------------------------------------------------------
-void FApplication::SetMaxFPS(int FPS)
-{
-	if (FPS > 0)
-		m_DesiredFrameTime = FDuration::FromSecondsF64(1.0 / float64(FPS));
-	else
-		m_DesiredFrameTime = FDuration();
 }
 
 // ----------------------------------------------------------------

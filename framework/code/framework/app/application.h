@@ -12,6 +12,7 @@
 #include <framework/base/text/commandline.h>
 #include <framework/input/inputdrv.h>
 #include "cursor.h"
+#include "frameratelimiter.h"
 
 class FWindow;
 struct FWindowDesc;
@@ -95,7 +96,7 @@ public:
 	FSystemCursor GetCursor() const { return m_CurrentCursor; }
 
 	// Set the maximum frames-per-second we want the application to run at
-	void SetMaxFPS(int FPS);
+	void SetMaxFPS(float32 FPS) { m_FrameRateLimiter.SetMaxFPS(FPS); }
 	// Returns the step info structure
 	const FStepInfo& GetStepInfo() const { return m_StepInfo; }
 	// Returns the input state
@@ -122,7 +123,7 @@ private:
 	FCommandLine m_CommandLine;
 	FCommandLineDefCollector m_CommandLineDefCollector;
 	FStepInfo m_StepInfo;
-	FDuration m_DesiredFrameTime;
+	FFrameRateLimiter m_FrameRateLimiter;
 	FSystemCursor m_CurrentCursor = FSystemCursor::DEFAULT;
 	std::atomic<bool> m_bTerminating = false;
 	bool m_bRunning = false;
