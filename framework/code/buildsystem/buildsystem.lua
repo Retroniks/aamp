@@ -681,7 +681,7 @@ function BuildSystem:BuildUnits()
 		for _,c in ipairs(input_config_array) do
 			-- Setup config
 			local config = self.configs[c]
-			config.output_directory = ".bam/" .. config.name .. "/" .. target.name
+			config.output_directory = ".bam/" .. target.name .. "/" .. config.name
 			config.settings = target.settings:Copy()
 			config.settings.config_ext = ""
 
@@ -789,7 +789,7 @@ function BuildSystem:GatherBuildInfo(target, config, gather_build_commands)
 	end
 
 	-- Setup config
-	config.output_directory = ".bam/" .. config.name .. "/" .. target.name
+	config.output_directory = ".bam/" .. target.name .. "/" .. config.name
 	config.settings = target.settings:Copy()
 	config.settings.config_ext = ""
 

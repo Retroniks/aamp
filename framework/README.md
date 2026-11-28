@@ -38,7 +38,7 @@ bam config=debug,release -s tests/bam.lua
 bam config=debug,release target=win,win-clang -s tests/bam.lua
 ```
 
-Build outputs are placed under `.bam/<config>/<target>/` (executables in `.bam/<config>/<target>/exe/`).
+Build outputs are placed under `.bam/<target>/<config>/` (executables in `.bam/<target>/<config>/exe/`).
 
 ## IDE Integration
 
