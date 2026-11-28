@@ -29,8 +29,6 @@ public:
 		DIRECTION_VERTICAL,
 	};
 
-	FFlowLayout() : m_bLineBreak(true) { }
-
 	// Setup widget
 	virtual bool Setup(const FPropertyMapStringKey&) override;
 	// Arrange children
@@ -45,14 +43,14 @@ private:
 	void ArrangeVerticalSequence(const FStyleSheet*, FTextProcessor* pTextProcessor, const FCanvasRect& LayoutRect, FArray<LChildRectPair>& ChildRectsTop, FArray<LChildRectPair>& ChildRectsBottom, int SequenceWidth);
 
 protected:
+	// Stored as a member only to not reallocate on every Arrange
+	FArray<LChildRectPair> m_LeftAlignedRects;
+	// Stored as a member only to not reallocate on every Arrange
+	FArray<LChildRectPair> m_RightAlignedRects;
 	// The direction we are arranging along
 	LDirection m_ArrangeDirection;
 	// No line break
-	bool m_bLineBreak;
-
-	// These are stored as a member only to no reallocate every Arrange
-	FArray<LChildRectPair> m_LeftAlignedRects;
-	FArray<LChildRectPair> m_RightAlignedRects;
+	bool m_bLineBreak = true;
 };
 
 // ----------------------------------------------------------------
