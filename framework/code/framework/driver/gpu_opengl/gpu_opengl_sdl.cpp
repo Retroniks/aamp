@@ -178,14 +178,17 @@ void FGpuContext_OpenGL_SDL::ApplySwapInterval(FGpuSwapInterval Interval)
 			SDLInterval = 0;
 			break;
 		case FGpuSwapInterval::MAILBOX:
-			SDLInterval = -1;
+			// OpenGL has no mailbox mode
+			FLog::Warning("[OpenGLDrv] Requested present mode not supported, falling back to VSYNC");
+			SDLInterval = 1;
 			break;
 		default:
 			F_ASSERT_MSG(false, "Invalid swap interval");
 			break;
 	}
 
-	SDL_GL_SetSwapInterval(SDLInterval);
+	if (!SDL_GL_SetSwapInterval(SDLInterval))
+		FLog::Warning("[OpenGLDrv] SDL_GL_SetSwapInterval failed: %s", SDL_GetError());
 }
 
 //////////////////////////////////////////////////////////////////////////

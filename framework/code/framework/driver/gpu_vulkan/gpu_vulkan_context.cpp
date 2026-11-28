@@ -618,6 +618,7 @@ bool FGpuContext_Vulkan::CreateSwapchain()
 
 	// Choose present mode
 	VkPresentModeKHR ChosenPresentMode = VK_PRESENT_MODE_FIFO_KHR;
+	FGpuSwapInterval FallbackSwapInterval = FGpuSwapInterval::VSYNC;
 	const FGpuSwapInterval SwapInterval = m_SwapchainDesc.m_SwapInterval;
 	if (SwapInterval == FGpuSwapInterval::IMMEDIATE || SwapInterval == FGpuSwapInterval::MAILBOX)
 	{
@@ -636,7 +637,15 @@ bool FGpuContext_Vulkan::CreateSwapchain()
 				break;
 			}
 		}
+
+		if (ChosenPresentMode != Desired)
+			FallbackSwapInterval = SwapInterval;
 	}
+
+	// Fallback is reported once and not on every resize
+	if (FallbackSwapInterval != FGpuSwapInterval::VSYNC && FallbackSwapInterval != m_FallbackSwapInterval)
+		FLog::Warning("[VulkanDrv] Requested present mode not supported, falling back to VSYNC");
+	m_FallbackSwapInterval = FallbackSwapInterval;
 
 	VkSwapchainCreateInfoKHR SwapchainInfo{};
 	SwapchainInfo.sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR;

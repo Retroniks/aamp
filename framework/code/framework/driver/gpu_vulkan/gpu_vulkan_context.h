@@ -155,6 +155,7 @@ private:
 	VkExtent2D m_SwapchainExtent{};
 	uint32 m_CurrentSwapchainImageIndex = 0;
 	FGpuSwapchainDesc m_SwapchainDesc;
+	FGpuSwapInterval m_FallbackSwapInterval = FGpuSwapInterval::VSYNC; // Requested interval the swapchain fell back to VSYNC from, VSYNC if none
 	bool m_bSwapchainUsedThisFrame = false;
 	bool m_bRecreateSwapchain = false;
 
