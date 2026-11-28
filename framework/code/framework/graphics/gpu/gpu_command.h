@@ -205,7 +205,7 @@ public:
 // ----------------------------------------------------------------
 // Class:		FGpuCommand_CopyBuffer
 // Description:	Copies data between a transfer buffer and a GPU buffer
-//				The direction is determined by the transfer buffers usage
+//				Direction is determined by the transfer buffer usage
 // ----------------------------------------------------------------
 class FGpuCommand_CopyBuffer : public FGpuCommand
 {

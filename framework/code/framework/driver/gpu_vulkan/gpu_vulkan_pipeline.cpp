@@ -48,7 +48,7 @@ static bool IsIdentityRecordCurrent(const FArray<uint8>& Data, VkPhysicalDevice 
 	uint8 aExpected[F_VULKAN_PIPELINE_CACHE_IDENTITY_SIZE];
 	WriteIdentityRecord(aExpected, PhysicalDevice);
 
-	// The tag is checked on its own, so the log tells a foreign payload apart from a device or driver change
+	// Tag is checked separately, so the log tells a foreign payload apart from a device or driver change
 	if (FMemory::Compare(Data.GetPtr(), aExpected, sizeof(F_VULKAN_PIPELINE_CACHE_TAG)) != 0)
 	{
 		FLog::Warning("[VulkanDrv] The pipeline cache payload is not a Vulkan payload, rebuilding it");
@@ -216,7 +216,7 @@ void FGpuPipelineCache_Vulkan::Destroy()
 {
 	ClearPipelines();
 
-	// Deliberately not released by ClearPipelines, so a shader reload keeps the driver's compilation work
+	// Deliberately not released by ClearPipelines, so a shader reload keeps the compilation work of the driver
 	if (m_VulkanPipelineCache != VK_NULL_HANDLE)
 	{
 		vkDestroyPipelineCache(m_Device, m_VulkanPipelineCache, nullptr);
@@ -319,7 +319,7 @@ bool FGpuPipelineCache_Vulkan::ImportData(const FArray<uint8>& Data)
 	if (!IsIdentityRecordCurrent(Data, m_PhysicalDevice))
 		return false;
 
-	// The live cache keeps its handle, so the payload goes into a temporary that is merged into it
+	// Live cache keeps the handle, so the payload goes into a temporary that is merged into it
 	VkPipelineCacheCreateInfo CacheInfo{};
 	CacheInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_CACHE_CREATE_INFO;
 	CacheInfo.initialDataSize = Data.GetNum() - F_VULKAN_PIPELINE_CACHE_IDENTITY_SIZE;
@@ -368,7 +368,7 @@ void FGpuPipelineCache_Vulkan::ExportData(FArray<uint8>& rData) const
 		return;
 	}
 
-	// The second call can report fewer bytes than the first, so the array is trimmed to what was written
+	// Second call can report fewer bytes than the first, so the array is trimmed to what was written
 	rData.SetNum(F_VULKAN_PIPELINE_CACHE_IDENTITY_SIZE + int(nBytes));
 }
 

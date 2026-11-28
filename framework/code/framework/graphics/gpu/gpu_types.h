@@ -269,9 +269,9 @@ enum class FGpuTransferBufferUsage
 // Swap interval / present mode
 enum class FGpuSwapInterval
 {
-	VSYNC,																		// Wait for vblank; no tearing
-	IMMEDIATE,																	// Present immediately; lowest latency, may tear
-	MAILBOX,																	// Wait for vblank; replaces pending frame
+	VSYNC,																		// Wait for vblank, no tearing
+	IMMEDIATE,																	// Present immediately with lowest latency but may tear
+	MAILBOX,																	// Wait for vblank and replace the pending frame
 };
 
 // Data types

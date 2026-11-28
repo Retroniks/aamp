@@ -59,7 +59,7 @@ bool FGpuContext_SDL::Create(FWindow* pWindow, const FGpuContextDesc& Info)
 	// Empty lets SDL pick the backend, shaders are cross compiled from SPIR-V whenever it is not Vulkan
 	const FString DeviceName;
 #else
-	// Without shadercross only SPIR-V is available, which restricts SDL to its Vulkan backend
+	// Without shadercross only SPIR-V is available, which restricts SDL to the Vulkan backend
 	const FString DeviceName = "vulkan";
 #endif
 
@@ -231,7 +231,7 @@ void FGpuContext_SDL::Dispatch(FGpuCommandBufferDesc& Buffer)
 	// Admit queued resources before acquiring the graphics command buffer so initial copies use their own submission
 	m_ResourceManager->Process();
 
-	// Acquire a graphics command buffer and flush dynamic uploads through its copy passes
+	// Acquire a graphics command buffer and flush dynamic uploads through copy passes on it
 	SDL_GPUCommandBuffer* pSDLCommandBuffer = SDL_AcquireGPUCommandBuffer(m_pSDLDevice);
 	static_cast<FGpuTransferManager_SDL&>(*m_TransferManager).FlushQueuedUploads(pSDLCommandBuffer);
 
@@ -659,7 +659,7 @@ FGpuFence* FGpuContext_SDL::DispatchAndFence(FGpuCommandBufferDesc& Buffer)
 {
 	Dispatch(Buffer);
 
-	// The last submission fence is what we return to the user, remove it from internal tracking
+	// Last submission fence is returned to the user, so remove it from internal tracking
 	F_ASSERT(m_PendingSubmissions.IsNonEmpty());
 	const LPendingSubmission Last = m_PendingSubmissions.PopBack();
 
@@ -1021,7 +1021,7 @@ FGpuPipelineRecord FGpuContext_SDL::StopPipelineRecord()
 // ----------------------------------------------------------------
 void FGpuContext_SDL::ReplayPipelines(const FGpuPipelineRecord& Record)
 {
-	// SDL manages its own pipeline cache, so there is no persisted payload to import
+	// SDL manages the pipeline cache internally, so there is no persisted payload to import
 	const FArray<FGpuPipelineDesc>& Descs = Record.GetRecordedGraphicsDescs();
 
 	int nBuilt = 0;

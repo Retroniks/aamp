@@ -28,9 +28,9 @@ public:
 	virtual void UploadTextureData(FGpuTexture* pDest, const void* pData, int MipLevel, int Layer) pure;
 	// Upload CPU data to a sub-region of a GPU texture. SrcRowPitch is the row pitch in bytes of the source buffer (may be larger than Width * BytesPerPixel)
 	virtual void UploadTextureSubData(FGpuTexture* pDest, const void* pData, int SrcRowPitch, int x, int y, int Width, int Height, int MipLevel, int Layer) pure;
-	// Move a newly created queued buffer's initial upload into the next initial-transfer batch
+	// Move the initial upload of a newly created queued buffer into the next initial-transfer batch
 	virtual void QueueInitialBuffer(FGpuBuffer* pBuffer) pure;
-	// Move a newly created queued texture's initial upload into the next initial-transfer batch
+	// Move the initial upload of a newly created queued texture into the next initial-transfer batch
 	virtual void QueueInitialTexture(FGpuTexture* pTexture) pure;
 	// Submit all initial resources queued since the previous submission
 	virtual void SubmitInitialResources() pure;

@@ -20,7 +20,7 @@ struct FGpuAllocation
 };
 
 // ----------------------------------------------------------------
-// Struct:	FGpuStagingRelease_Vulkan
+// Struct:		FGpuStagingRelease_Vulkan
 // Description:	Staging allocation retained until the submission that reads it completes
 // ----------------------------------------------------------------
 struct FGpuStagingRelease_Vulkan
@@ -36,7 +36,7 @@ struct FGpuStagingRelease_Vulkan
 class FGpuMemoryAllocator_Vulkan
 {
 public:
-	// Initialize the allocator with a device and its physical device
+	// Initialize the allocator with a device and the matching physical device
 	bool Create(VkDevice Device, VkPhysicalDevice PhysicalDevice);
 	// Destroy all tracked allocations
 	void Destroy();

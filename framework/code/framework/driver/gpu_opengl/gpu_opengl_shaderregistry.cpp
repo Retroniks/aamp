@@ -325,10 +325,10 @@ GLuint FGpuShaderRegistry_OpenGL::CompileCombination(const FGpuShaderBinary& Sha
 
 		const auto& ByteCode = ShaderIR.GetByteCode(Stage);
 
-		// Load source, which starts with its version line
+		// Load source
 		Source = FString((const char*)ByteCode.GetPtr(), ByteCode.GetNum());
 
-		// The version line has to stay first
+		// Version line has to stay first
 		if (Stage == FGpuShaderStage::FRAGMENT && m_bSupportsHardwarePCF)
 			Source.InsertAt(Source.Find('\n') + 1, FString("#define F_SUPPORTS_HARDWARE_PCF\n"));
 

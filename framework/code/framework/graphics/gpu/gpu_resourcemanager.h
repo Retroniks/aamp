@@ -21,7 +21,7 @@ class FGpuContext;
 class FGpuNativeResource;
 
 // ----------------------------------------------------------------
-// Struct:	FGpuResourceManagerConfig
+// Struct:		FGpuResourceManagerConfig
 // Description:	Per-driver queued resource scheduling limits
 // ----------------------------------------------------------------
 struct FGpuResourceManagerConfig
@@ -33,7 +33,7 @@ struct FGpuResourceManagerConfig
 };
 
 // ----------------------------------------------------------------
-// Struct:	FGpuResourceDeleteConfig
+// Struct:		FGpuResourceDeleteConfig
 // Description:	Per-driver deferred deletion limits
 // ----------------------------------------------------------------
 struct FGpuResourceDeleteConfig
@@ -43,7 +43,7 @@ struct FGpuResourceDeleteConfig
 };
 
 // ----------------------------------------------------------------
-// Struct:	FGpuResourceQueueInfo
+// Struct:		FGpuResourceQueueInfo
 // Description:	Outstanding queued GPU resource work
 // ----------------------------------------------------------------
 struct FGpuResourceQueueInfo
@@ -72,7 +72,7 @@ class FGpuResourceManager
 		bool m_bReleased = false;
 	};
 
-	// A resource waiting to be created
+	// Resource waiting to be created
 	struct LJob
 	{
 		FGpuResource* m_pResource = nullptr;
@@ -91,7 +91,7 @@ class FGpuResourceManager
 		bool m_bTexture = false;
 	};
 
-	// Deferred deletion state, guarded by its own mutex
+	// Deferred deletion state, guarded by a separate mutex
 	class LDeleteQueue
 	{
 	public:
@@ -151,11 +151,11 @@ private:
 	void Enqueue(LJob&& Job);
 	// Take the next fitting job and discard jobs released before creation
 	bool Dequeue(LJob& rJob, size_t MaxPayloadBytes, bool bAllowOversized);
-	// Create a native resource and stage its initial transfer
+	// Create a native resource and stage the initial transfer
 	void Create(LJob& rJob);
 	// Create a native resource without recursively queueing it
 	FGpuNativeResource* CreateNative(const LJob& Job);
-	// Publish a completed native resource to its proxy
+	// Publish a completed native resource to the proxy
 	bool Publish(const LInFlight& InFlight, FGpuNativeResource* pNative);
 	// Complete a resource whose initial transfer finished
 	void Complete(FGpuNativeResource* pNative);
@@ -169,7 +169,7 @@ private:
 	// Destroy all placeholder textures during manager teardown
 	void DestroyPlaceholderTextures();
 
-	// Mark a released proxy and report whether the manager owns its destruction
+	// Mark a released proxy and report whether the manager owns the destruction
 	bool DeferRelease(LProxyState& rState);
 
 	// Release copied resource data held by a queued job

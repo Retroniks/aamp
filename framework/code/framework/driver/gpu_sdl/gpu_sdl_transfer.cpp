@@ -61,7 +61,7 @@ void FGpuTransferManager_SDL::UploadBufferData(FGpuBuffer* pDest, const void* pD
 		m_StagingRequired += AlignedSize;
 		if (m_StagingUsed + AlignedSize <= m_StagingCapacity)
 		{
-			// The first write after a flush cycles away from the backing that earlier copies read, later writes append to it
+			// First write after a flush cycles away from the backing that earlier copies read, later writes append to it
 			uint8* pMapped = static_cast<uint8*>(SDL_MapGPUTransferBuffer(m_pSDLDevice, m_pStagingBuffer, m_StagingUsed == 0));
 			FMemory::Copy(pMapped + m_StagingUsed, pData, Size);
 			SDL_UnmapGPUTransferBuffer(m_pSDLDevice, m_pStagingBuffer);
@@ -103,7 +103,7 @@ void FGpuTransferManager_SDL::UploadTextureData(FGpuTexture* pDest, const void* 
 	FGpuTexture_SDL* pTextureSDL = static_cast<FGpuTexture_SDL*>(pDest);
 	const int BytesPerPixel = FGpuTexture::GetFormatBytesPerPixel(pDest->GetFormat());
 
-	// Serialize against FlushQueuedUploads which reads this texture's pending-upload state on the GPU thread
+	// Serialize against FlushQueuedUploads which reads the pending-upload state of this texture on the GPU thread
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 	pTextureSDL->StageUpload(pData, BytesPerPixel, MipLevel, Layer, 1);
 
@@ -122,7 +122,7 @@ void FGpuTransferManager_SDL::UploadTextureSubData(FGpuTexture* pDest, const voi
 	FGpuTexture_SDL* pTextureSDL = static_cast<FGpuTexture_SDL*>(pDest);
 	const int BytesPerPixel = FGpuTexture::GetFormatBytesPerPixel(pDest->GetFormat());
 
-	// Serialize against FlushQueuedUploads which reads this texture's pending-upload state on the GPU thread
+	// Serialize against FlushQueuedUploads which reads the pending-upload state of this texture on the GPU thread
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 	pTextureSDL->StageSubUpload(pData, SrcRowPitch, BytesPerPixel, x, y, Width, Height, MipLevel, Layer);
 
@@ -259,7 +259,7 @@ void FGpuTransferManager_SDL::RegisterPendingTexture(FGpuTexture_SDL* pTexture)
 // ----------------------------------------------------------------
 void FGpuTransferManager_SDL::FlushQueuedUploads(SDL_GPUCommandBuffer* pSDLCommandBuffer)
 {
-	// Hold the mutex across the whole flush so FlushUpload cannot race the producer's staging calls
+	// Hold the mutex across the whole flush so FlushUpload cannot race the staging calls of the producer
 	F_CRITICAL_SECTION_SCOPE(m_Mutex);
 
 	if (m_QueuedBufferUploads.IsNonEmpty())
@@ -279,7 +279,7 @@ void FGpuTransferManager_SDL::FlushQueuedUploads(SDL_GPUCommandBuffer* pSDLComma
 		m_QueuedBufferUploads.Clear();
 	}
 
-	// Grow the shared transfer buffer when this frame's uploads did not fit, SDL destroys the old one once its copies finish
+	// Grow the shared transfer buffer when the uploads of this frame did not fit, SDL destroys the old one once the copies from it finish
 	if (m_StagingRequired > m_StagingCapacity && m_StagingCapacity < F_SDL_STAGING_BUFFER_MAX_SIZE)
 	{
 		if (m_pStagingBuffer != nullptr)
@@ -295,7 +295,7 @@ void FGpuTransferManager_SDL::FlushQueuedUploads(SDL_GPUCommandBuffer* pSDLComma
 		m_StagingCapacity = m_pStagingBuffer != nullptr ? Capacity : 0;
 	}
 
-	// The next write cycles the shared transfer buffer away from the copies recorded above
+	// Next write cycles the shared transfer buffer away from the copies recorded above
 	m_StagingUsed = 0;
 	m_StagingRequired = 0;
 
@@ -311,7 +311,7 @@ void FGpuTransferManager_SDL::FlushQueuedUploads(SDL_GPUCommandBuffer* pSDLComma
 
 // ----------------------------------------------------------------
 // Function:	GetInitialCopyPass
-// Description:	Lazily begin the copy-only submission used by this dispatch's admitted resources
+// Description:	Lazily begin the copy-only submission used by the admitted resources of this dispatch
 // ----------------------------------------------------------------
 SDL_GPUCopyPass* FGpuTransferManager_SDL::GetInitialCopyPass()
 {

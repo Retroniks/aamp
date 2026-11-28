@@ -50,9 +50,9 @@ public:
 	// Stage a CPU -> GPU texture sub-region upload for the next flush
 	virtual void UploadTextureSubData(FGpuTexture* pDest, const void* pData, int SrcRowPitch, int x, int y, int Width, int Height, int MipLevel, int Layer) override final;
 
-	// Move a newly created queued buffer's initial upload into the next initial-transfer batch
+	// Move the initial upload of a newly created queued buffer into the next initial-transfer batch
 	virtual void QueueInitialBuffer(FGpuBuffer* pBuffer) override final;
-	// Move a newly created queued texture's initial upload into the next initial-transfer batch
+	// Move the initial upload of a newly created queued texture into the next initial-transfer batch
 	virtual void QueueInitialTexture(FGpuTexture* pTexture) override final;
 	// Submit all initial resources queued since the previous submission
 	virtual void SubmitInitialResources() override final;
@@ -67,7 +67,7 @@ public:
 	void FlushQueuedUploads(SDL_GPUCommandBuffer* pSDLCommandBuffer);
 
 private:
-	// Lazily begin the copy-only submission used by this dispatch's admitted resources
+	// Lazily begin the copy-only submission used by the admitted resources of this dispatch
 	SDL_GPUCopyPass* GetInitialCopyPass();
 
 private:

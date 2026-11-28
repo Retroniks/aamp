@@ -58,7 +58,7 @@ static bool HasRemappedStorageBuffers(const FGpuShaderBinary& NativeBinary)
 
 // ----------------------------------------------------------------
 // Function:	HasSparseUniformBuffers
-// Description:	Returns true when an SDL stage needs its global UBO bindings repacked
+// Description:	Returns true when an SDL stage needs the global UBO bindings repacked
 // ----------------------------------------------------------------
 static bool HasSparseUniformBuffers(const FGpuShaderBinary& NativeBinary)
 {
@@ -79,7 +79,7 @@ static bool HasSparseUniformBuffers(const FGpuShaderBinary& NativeBinary)
 
 // ----------------------------------------------------------------
 // Function:	HasSparseSamplers
-// Description:	Returns true when an SDL stage needs its global sampler bindings repacked
+// Description:	Returns true when an SDL stage needs the global sampler bindings repacked
 // ----------------------------------------------------------------
 static bool HasSparseSamplers(const FGpuShaderBinary& NativeBinary)
 {

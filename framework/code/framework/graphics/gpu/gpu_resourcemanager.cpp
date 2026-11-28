@@ -62,7 +62,7 @@ private:
 // ----------------------------------------------------------------
 void FGpuResourceManager::LQueuedTexture::Release()
 {
-	// The manager destroys this once it is done with the pending job
+	// Manager destroys this once it is done with the pending job
 	if (m_pManager->DeferRelease(m_State))
 		return;
 
@@ -90,7 +90,7 @@ FGpuTexture* FGpuResourceManager::LQueuedTexture::ResolveTexture()
 // ----------------------------------------------------------------
 void FGpuResourceManager::LQueuedBuffer::Release()
 {
-	// The manager destroys this once it is done with the pending job
+	// Manager destroys this once it is done with the pending job
 	if (m_pManager->DeferRelease(m_State))
 		return;
 
@@ -307,7 +307,7 @@ void FGpuResourceManager::Process()
 	// Queued textures resolve to a placeholder, so every placeholder has to exist and be uploaded before any of them is bound
 	CreatePlaceholderTextures();
 
-	// A context that never signals a frame boundary has nothing to refresh the budget, so treat every dispatch as a frame
+	// Context that never signals a frame boundary has nothing to refresh the budget, so treat every dispatch as a frame
 	if (!m_bFrameBoundarySeen)
 	{
 		m_nFrameAdmissionCount = 0;
@@ -327,7 +327,7 @@ void FGpuResourceManager::Process()
 		const size_t InFlightBytes = m_InFlightBytes.load(std::memory_order_relaxed);
 		const size_t RemainingBytes = m_Config.m_MaxInFlightBytes - FMin(InFlightBytes, m_Config.m_MaxInFlightBytes);
 
-		// An oversized resource is admitted by itself so FIFO work cannot deadlock indefinitely
+		// Oversized resource is admitted by itself so FIFO work cannot deadlock indefinitely
 		LJob Job;
 		if (!Dequeue(Job, RemainingBytes, InFlightBytes == 0))
 		{
@@ -546,7 +546,7 @@ FGpuNativeResource* FGpuResourceManager::CreateNative(const LJob& Job)
 
 // ----------------------------------------------------------------
 // Function:	Publish
-// Description:	Hand the created resource to its proxy, returns false when the proxy was released
+// Description:	Hand the created resource to the proxy, returns false when the proxy was released
 // ----------------------------------------------------------------
 bool FGpuResourceManager::Publish(const LInFlight& InFlight, FGpuNativeResource* pNative)
 {
@@ -626,14 +626,14 @@ bool FGpuResourceManager::DeferRelease(LProxyState& rState)
 
 // ----------------------------------------------------------------
 // Function:	CreatePlaceholderTextures
-// Description:	Create every placeholder up front so one is never sampled before its upload was submitted
+// Description:	Create every placeholder up front so one is never sampled before the placeholder upload was submitted
 // ----------------------------------------------------------------
 void FGpuResourceManager::CreatePlaceholderTextures()
 {
 	if (m_aPlaceholderTextures[F_GPU_TEXTURE_2D] != nullptr)
 		return;
 
-	// A cubemap placeholder needs all 6 faces, the other types read the first texel only
+	// Cubemap placeholder needs all 6 faces, the other types read the first texel only
 	static constexpr uint32 TRANSPARENT_BLACK[F_GPU_CUBE_FACE_COUNT] = {};
 
 	for (int iType = F_GPU_TEXTURE_2D; iType <= F_GPU_TEXTURE_CUBE; iType++)

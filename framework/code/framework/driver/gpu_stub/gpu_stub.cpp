@@ -132,7 +132,6 @@ public:
 	virtual FGpuPipelineRecord StopPipelineRecord() override final { return FGpuPipelineRecord(this); }
 	virtual void ReplayPipelines(const FGpuPipelineRecord&) override final { }
 
-	// The stub has no frame boundary to observe, so the budget is refreshed on every dispatch
 	virtual void Dispatch(FGpuCommandBufferDesc& Buffer) override final
 	{
 		m_ResourceManager->Process();
@@ -148,6 +147,7 @@ public:
 		}
 		m_Stat.EndDispatch();
 	}
+
 	virtual void WaitForGpuIdle() override final { }
 	virtual FGpuFence* DispatchAndFence(FGpuCommandBufferDesc& Buffer) override final { Dispatch(Buffer); return nullptr; }
 

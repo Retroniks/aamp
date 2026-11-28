@@ -57,9 +57,9 @@ public:
 	// Queue a texture sub-region upload to be flushed at the next Dispatch
 	virtual void UploadTextureSubData(FGpuTexture* pDest, const void* pData, int SrcRowPitch, int x, int y, int Width, int Height, int MipLevel, int Layer) override final;
 
-	// Move a newly created queued buffer's initial upload into the next initial-transfer batch
+	// Move the initial upload of a newly created queued buffer into the next initial-transfer batch
 	virtual void QueueInitialBuffer(FGpuBuffer* pBuffer) override final;
-	// Move a newly created queued texture's initial upload into the next initial-transfer batch
+	// Move the initial upload of a newly created queued texture into the next initial-transfer batch
 	virtual void QueueInitialTexture(FGpuTexture* pTexture) override final;
 	// Submit all initial resources queued since the previous submission
 	virtual void SubmitInitialResources() override final;

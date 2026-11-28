@@ -135,7 +135,7 @@ void FGpuTransferManager_Vulkan::UploadTextureData(FGpuTexture* pDest, const voi
 	FGpuTexture_Vulkan* pTextureVulkan = static_cast<FGpuTexture_Vulkan*>(pDest);
 	const int BytesPerPixel = FGpuTexture::GetFormatBytesPerPixel(pDest->GetFormat());
 
-	// Serialize against FlushQueuedUploads which reads this texture's pending-upload state on the GPU thread
+	// Serialize against FlushQueuedUploads which reads the pending-upload state of this texture on the GPU thread
 	FCriticalSectionScope<FMutex> Lock(m_Mutex);
 	pTextureVulkan->StageUpload(pData, BytesPerPixel, MipLevel, Layer, 1);
 
@@ -610,7 +610,7 @@ void FGpuTransferManager_Vulkan::FlushQueuedUploads(VkCommandBuffer CommandBuffe
 	}
 	m_QueuedSubRegionUploads.Clear();
 
-	// Flush staged texture uploads via the textures' own FlushUploads
+	// Flush staged texture uploads via FlushUploads of each texture
 	for (int iTexture = 0; iTexture < m_PendingTextureUploads.GetNum(); iTexture++)
 		m_PendingTextureUploads[iTexture]->FlushUploads(CommandBuffer);
 	m_PendingTextureUploads.Clear();
@@ -618,7 +618,7 @@ void FGpuTransferManager_Vulkan::FlushQueuedUploads(VkCommandBuffer CommandBuffe
 
 // ----------------------------------------------------------------
 // Function:	CreateStagingBuffer
-// Description:	Create a host visible staging buffer bound to its own mapped allocation
+// Description:	Create a host visible staging buffer bound to a dedicated mapped allocation
 // ----------------------------------------------------------------
 bool FGpuTransferManager_Vulkan::CreateStagingBuffer(VkDeviceSize Size, VkBuffer& rBuffer, FGpuAllocation& rAllocation)
 {
@@ -656,7 +656,7 @@ bool FGpuTransferManager_Vulkan::CreateStagingBuffer(VkDeviceSize Size, VkBuffer
 
 // ----------------------------------------------------------------
 // Function:	BeginInitialBatch
-// Description:	Lazily allocate and begin this dispatch's transfer command buffer
+// Description:	Lazily allocate and begin the transfer command buffer of this dispatch
 // ----------------------------------------------------------------
 void FGpuTransferManager_Vulkan::BeginInitialBatch()
 {

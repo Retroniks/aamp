@@ -40,7 +40,7 @@ public:
 
 	// Stage new pixel data for upload to an existing GPU texture at the specified mip level and layer-or-depth-slice
 	void StageUpload(const void* pData, int BytesPerPixel, int MipLevel, int LayerOrDepthSlice, int DepthSliceCount);
-	// Stage a sub-region upload. pData points to the top-left pixel; SrcRowPitch is the source row pitch in bytes
+	// Stage a sub-region upload. pData points to the top-left pixel and SrcRowPitch is the source row pitch in bytes
 	void StageSubUpload(const void* pData, int SrcRowPitch, int BytesPerPixel, int X, int Y, int Width, int Height, int MipLevel, int LayerOrDepthSlice);
 	// Issue the texture upload command in a copy pass and release the transfer buffer
 	void FlushUpload(SDL_GPUCopyPass* pCopyPass);

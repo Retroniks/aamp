@@ -10,7 +10,7 @@
 #include "gpu_resource.h"
 
 // ----------------------------------------------------------------
-// Class:		FGpuBufferDesc
+// Struct:		FGpuBufferDesc
 // Description:	Buffer descriptor
 // ----------------------------------------------------------------
 struct FGpuBufferDesc
@@ -91,7 +91,7 @@ public:
 };
 
 // ----------------------------------------------------------------
-// Class:		FGpuTransferBufferDesc
+// Struct:		FGpuTransferBufferDesc
 // Description:	Transfer buffer descriptor
 // ----------------------------------------------------------------
 struct FGpuTransferBufferDesc

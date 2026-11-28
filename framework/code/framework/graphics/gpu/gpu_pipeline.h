@@ -56,7 +56,7 @@ struct FGpuPipelineDesc
 };
 
 // ----------------------------------------------------------------
-// Struct:		FGpuPipelineKey
+// Class:		FGpuPipelineKey
 // Description:	Pipeline cache key
 // ----------------------------------------------------------------
 class FGpuPipelineKey

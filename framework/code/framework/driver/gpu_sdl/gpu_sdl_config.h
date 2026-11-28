@@ -11,7 +11,7 @@
 // Number of frames rendered in parallel. SDL GPU submits one pass at a time with no multi-frame pipelining, so 1 frame in flight
 inline constexpr int F_SDL_FRAMES_IN_FLIGHT = 1;
 
-// Largest buffer upload staged in the shared transfer buffer, also its maximum size (bytes)
+// Largest buffer upload staged in the shared transfer buffer, and the maximum size of the shared transfer buffer (bytes)
 inline constexpr uint32 F_SDL_STAGING_BUFFER_MAX_SIZE = 1 * 1024 * 1024;
 
 // Smallest shared transfer buffer (bytes)

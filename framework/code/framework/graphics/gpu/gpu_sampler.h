@@ -19,7 +19,7 @@ struct FGpuSamplerDesc
 	FGpuTextureFilter m_Filter = F_GPU_TEXTURE_FILTER_NEAREST;
 	// Texture coordinate wrapping mode
 	FGpuTextureWrap m_Wrap = F_GPU_TEXTURE_WRAP_REPEAT;
-	// Maximum anisotropy samples; 0 = disabled
+	// Maximum anisotropy samples, 0 = disabled
 	float32 m_MaxAnisotropy = 0.0f;
 	// Minimum mipmap LOD clamp
 	float32 m_MinLod = 0.0f;

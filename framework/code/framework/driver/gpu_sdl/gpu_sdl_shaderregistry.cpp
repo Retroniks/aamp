@@ -21,7 +21,7 @@ FGpuShaderRegistry_SDL::FGpuShaderRegistry_SDL(FGpuContext_SDL* pContext)
 }
 
 // ----------------------------------------------------------------
-// Function:	FGpuShaderRegistry_SDL
+// Function:	~FGpuShaderRegistry_SDL
 // Description:	N/A
 // ----------------------------------------------------------------
 FGpuShaderRegistry_SDL::~FGpuShaderRegistry_SDL()

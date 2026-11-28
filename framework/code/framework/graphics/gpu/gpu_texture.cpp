@@ -106,7 +106,7 @@ bool FGpuTextureDesc::LoadBitmap(const FBitmap& Bitmap, bool bGenerateMips, bool
 	m_Height = uint16(Bitmap.GetHeight());
 	m_Flags = bGenerateMips ? F_GPU_TEXTURE_FLAG_MIPMAPS : 0;
 
-	// Use bitmap data directly if it's persistent and no mipmaps are requested, otherwise duplicate the data
+	// Use bitmap data directly if it is persistent and no mipmaps are requested, otherwise duplicate the data
 	if (!bTemporaryBitmap && !bGenerateMips)
 	{
 		m_aData[0] = Bitmap.GetDataPtr();

@@ -36,7 +36,7 @@ void FGpuProxyResource::Release()
 }
 
 // ----------------------------------------------------------------
-// Function:	 ReleaseApiResource
+// Function:	ReleaseApiResource
 // Description:	N/A
 // ----------------------------------------------------------------
 void FGpuProxyResource::ReleaseApiResource()

@@ -94,9 +94,9 @@ public:
 	virtual void UploadTextureData(FGpuTexture* pDest, const void* pData, int MipLevel, int Layer) override final;
 	// Stage a CPU->GPU texture sub-region upload for the next flush
 	virtual void UploadTextureSubData(FGpuTexture* pDest, const void* pData, int SrcRowPitch, int x, int y, int Width, int Height, int MipLevel, int Layer) override final;
-	// Move a newly created queued buffer's initial upload into the next initial-transfer batch
+	// Move the initial upload of a newly created queued buffer into the next initial-transfer batch
 	virtual void QueueInitialBuffer(FGpuBuffer* pBuffer) override final;
-	// Move a newly created queued texture's initial upload into the next initial-transfer batch
+	// Move the initial upload of a newly created queued texture into the next initial-transfer batch
 	virtual void QueueInitialTexture(FGpuTexture* pTexture) override final;
 	// Submit all initial resources queued since the previous submission
 	virtual void SubmitInitialResources() override final;
@@ -118,9 +118,9 @@ public:
 	void FlushQueuedUploads(VkCommandBuffer CommandBuffer, uint64 SubmitId);
 
 private:
-	// Create a host visible staging buffer bound to its own mapped allocation
+	// Create a host visible staging buffer bound to a dedicated mapped allocation
 	bool CreateStagingBuffer(VkDeviceSize Size, VkBuffer& rBuffer, FGpuAllocation& rAllocation);
-	// Lazily allocate and begin this dispatch's transfer command buffer
+	// Lazily allocate and begin the transfer command buffer of this dispatch
 	void BeginInitialBatch();
 	// Destroy staging buffers and free their allocations
 	void ReleaseStaging(FArray<FGpuStagingRelease_Vulkan>& rStagingReleases);

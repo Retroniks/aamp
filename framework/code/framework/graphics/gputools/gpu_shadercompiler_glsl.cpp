@@ -52,7 +52,7 @@ static constexpr const char* SHADER_STAGE_HEADERS_VULKAN[F_GPU_MAX_SHADER_STAGES
 };
 
 // ----------------------------------------------------------------
-// Struct:		FGLSlangLibraryInitializer
+// Class:		FGLSlangLibraryInitializer
 // Description:	Initializes and finalizes the GLSLang library
 // ----------------------------------------------------------------
 class FGLSlangLibraryInitializer
@@ -90,7 +90,7 @@ static EShLanguage GetGlslangStage(FGpuShaderStage Stage)
 
 // ----------------------------------------------------------------
 // Function:	GetDenseBindingSlot
-// Description:	Maps a global binding to its dense SDL stage-local slot
+// Description:	Maps a global binding to the dense SDL stage-local slot
 // ----------------------------------------------------------------
 static uint32 GetDenseBindingSlot(uint32 BindingMask, int iBinding)
 {
@@ -478,7 +478,7 @@ FGpuShaderCompiler::FGpuShaderCompiler()
 
 // ----------------------------------------------------------------
 // Function:	CompileShaderSource_GLSL_OpenGL
-// Description:	The source gets the version of its target, which must match the context version of the OpenGL driver using it
+// Description:	Source gets the version of the target, which must match the context version of the OpenGL driver using it
 // ----------------------------------------------------------------
 bool FGpuShaderCompiler::CompileShaderSource_GLSL_OpenGL(const FGpuShaderSource& Source, int Combination, FGpuShaderFormat Format, FGpuShaderBinary& rBinary)
 {
@@ -504,7 +504,7 @@ bool FGpuShaderCompiler::CompileShaderSource_GLSL_OpenGL(const FGpuShaderSource&
 		if (SourceCode.IsEmpty())
 			continue;
 
-		// The driver compiles the source as it is stored, so this is also what glslang parses
+		// Driver compiles the source as it is stored, so this is also what glslang parses
 		FinalSourceCode = Header;
 		FinalSourceCode += SHADER_STAGE_HEADERS[iStage];
 		FinalSourceCode += FlagDefineString;

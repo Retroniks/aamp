@@ -370,7 +370,7 @@ bool FGpuContext_Vulkan::CreateInstance(const FString& ApplicationName, int Vali
 		return false;
 	}
 
-	// The messenger chained into VkInstanceCreateInfo only lives for that call, this one lasts the whole run
+	// Messenger chained into VkInstanceCreateInfo only lives for that call, this one lasts the whole run
 	if (bDebugUtils)
 	{
 		auto CreateDebugMessenger = reinterpret_cast<PFN_vkCreateDebugUtilsMessengerEXT>(vkGetInstanceProcAddr(m_Instance, "vkCreateDebugUtilsMessengerEXT"));
@@ -572,7 +572,7 @@ bool FGpuContext_Vulkan::CreateSwapchain()
 		m_SwapchainExtent = SurfaceCapabilities.currentExtent;
 	}
 
-	// A minimized window has a zero extent and no swapchain until it is restored, checked before the other surface queries since this runs every frame while minimized
+	// Minimized window has a zero extent and no swapchain until it is restored, checked before the other surface queries since this runs every frame while minimized
 	if (m_SwapchainExtent.width == 0 || m_SwapchainExtent.height == 0)
 	{
 		DestroySwapchain();
@@ -661,7 +661,7 @@ bool FGpuContext_Vulkan::CreateSwapchain()
 	SwapchainInfo.compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
 	SwapchainInfo.presentMode = ChosenPresentMode;
 	SwapchainInfo.clipped = VK_TRUE;
-	SwapchainInfo.oldSwapchain = m_Swapchain; // Handing over the old swapchain lets the driver reuse its presentation resources, creation retires it even on failure
+	SwapchainInfo.oldSwapchain = m_Swapchain; // Handing over the old swapchain lets the driver reuse the old presentation resources, creation retires it even on failure
 
 	VkSwapchainKHR NewSwapchain = VK_NULL_HANDLE;
 	const VkResult CreateResult = vkCreateSwapchainKHR(m_Device, &SwapchainInfo, nullptr, &NewSwapchain);
@@ -724,7 +724,7 @@ bool FGpuContext_Vulkan::CreateSwapchain()
 
 // ----------------------------------------------------------------
 // Function:	DestroySwapchain
-// Description:	Destroy swapchain and its image views
+// Description:	Destroy swapchain and the swapchain image views
 // ----------------------------------------------------------------
 void FGpuContext_Vulkan::DestroySwapchain()
 {
@@ -758,7 +758,7 @@ bool FGpuContext_Vulkan::AcquireSwapchainImage()
 {
 	const VkSemaphore ImageAvailable = m_aFrameData[m_FrameIndex].m_ImageAvailable;
 
-	// An out of date swapchain is recreated and acquired once more before the frame goes without it
+	// Out of date swapchain is recreated and acquired once more before the frame goes without it
 	for (int iAttempt = 0; iAttempt < 2; iAttempt++)
 	{
 		// Once this frame recorded a swapchain image the recreate waits for the next frame
@@ -768,7 +768,7 @@ bool FGpuContext_Vulkan::AcquireSwapchainImage()
 			m_bRecreateSwapchain = !CreateSwapchain();
 		}
 
-		// A failed recreate or a minimized window leaves no swapchain until a later frame recreates it
+		// Failed recreate or minimized window leaves no swapchain until a later frame recreates it
 		if (m_Swapchain == VK_NULL_HANDLE)
 			return false;
 
@@ -914,7 +914,7 @@ void FGpuContext_Vulkan::DestroyFrameData()
 
 // ----------------------------------------------------------------
 // Function:	CreateDescriptorPool
-// Description:	Size a pool for the app's expected draws per frame, more are chained only for frames above it
+// Description:	Size a pool for the expected draws per frame of the app, more are chained only for frames above it
 // ----------------------------------------------------------------
 VkDescriptorPool FGpuContext_Vulkan::CreateDescriptorPool()
 {
@@ -954,7 +954,7 @@ VkDescriptorPool FGpuContext_Vulkan::CreateDescriptorPool()
 
 // ----------------------------------------------------------------
 // Function:	AllocateDescriptorSets
-// Description:	Pools stay chained to the frame slot after it is reset, so a frame only creates pools beyond its previous peak
+// Description:	Pools stay chained to the frame slot after it is reset, so a frame only creates pools beyond the previous peak
 // ----------------------------------------------------------------
 bool FGpuContext_Vulkan::AllocateDescriptorSets(LFrameData& rFrameData, const VkDescriptorSetLayout* pLayouts, VkDescriptorSet* pSets)
 {
@@ -970,7 +970,7 @@ bool FGpuContext_Vulkan::AllocateDescriptorSets(LFrameData& rFrameData, const Vk
 	if (Result != VK_ERROR_OUT_OF_POOL_MEMORY && Result != VK_ERROR_FRAGMENTED_POOL)
 		return false;
 
-	// Move to the next pool, creating it when this frame has gone past its previous peak
+	// Move to the next pool, creating it when this frame has gone past the previous peak
 	rFrameData.m_iDescriptorPool++;
 	if (rFrameData.m_iDescriptorPool == uint32(rFrameData.m_DescriptorPools.GetNum()))
 	{
@@ -1461,7 +1461,7 @@ void FGpuContext_Vulkan::DispatchCommands(VkCommandBuffer CommandBuffer, const F
 				else
 				{
 					// Store new settings, a change after this frame acquired waits for the next frame
-					// A size change recreates even when the surface dictates the extent, some drivers only report the old size at present and lose that frame
+					// Size change recreates even when the surface dictates the extent, some drivers only report the old size at present and lose that frame
 					if (pCommandData->m_pSwapchainDesc != nullptr && *pCommandData->m_pSwapchainDesc != m_SwapchainDesc)
 					{
 						const FGpuSwapchainDesc& rDesc = *pCommandData->m_pSwapchainDesc;
@@ -1470,7 +1470,7 @@ void FGpuContext_Vulkan::DispatchCommands(VkCommandBuffer CommandBuffer, const F
 						m_SwapchainDesc = rDesc;
 					}
 
-					// Without a swapchain image the pass still counts but records nothing until its end
+					// Without a swapchain image the pass still counts but records nothing until the pass ends
 					if (!AcquireSwapchainImage())
 					{
 						m_bSkipRenderPass = true;
@@ -2353,7 +2353,7 @@ void FGpuContext_Vulkan::LoadPipelineCache()
 	// Closed before any delete below, a file cannot be removed while a handle to it is open
 	Reader.Reset();
 
-	// A cache written by another build is expected here, it is discarded and rebuilt rather than reported
+	// Cache written by another build is expected here, it is discarded and rebuilt rather than reported
 	if (!bRead)
 	{
 		FLog::Info("[VulkanDrv] Pipeline cache unused, it was not written by this build");
@@ -2376,12 +2376,12 @@ void FGpuContext_Vulkan::LoadPipelineCache()
 		// Only a payload the driver took is remembered, so a run that rebuilds from scratch always writes at exit
 		m_PipelineRecording.m_LoadedPipelineDataHash = FHash64(PipelineData.GetPtr(), size_t(PipelineData.GetNum()));
 
-		// The import proves the stored stamp matches this record, so recording a different one forces a rewrite
+		// Import proves the stored stamp matches this record, so recording a different one forces a rewrite
 		m_PipelineRecording.m_LoadedRecordHash = m_PipelineRecording.m_SourceRecord.GetHash();
 	}
 	else
 	{
-		// A cache the driver rejected is removed, the next save writes a fresh one
+		// Cache the driver rejected is removed and the next save writes a fresh one
 		FVirtualFileSystem::DeleteFile(Filename);
 	}
 }
@@ -2401,7 +2401,7 @@ void FGpuContext_Vulkan::SavePipelineCache()
 	if (PipelineData.IsEmpty())
 		return;
 
-	// The driver adds nothing on a fully warm run, so the file is left alone unless the payload or its stamp changed
+	// Driver adds nothing on a fully warm run, so the file is left alone unless the payload or the payload stamp changed
 	const uint64 PipelineDataHash = FHash64(PipelineData.GetPtr(), size_t(PipelineData.GetNum()));
 	const uint64 RecordHash = m_PipelineRecording.m_SourceRecord.GetHash();
 	if (PipelineDataHash == m_PipelineRecording.m_LoadedPipelineDataHash && RecordHash == m_PipelineRecording.m_LoadedRecordHash)
