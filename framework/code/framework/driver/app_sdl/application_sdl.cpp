@@ -181,7 +181,6 @@ void FApplication::Update(const FStepInfo&)
 			FWindow_SDL* pWindow = (FWindow_SDL*)SDL_GetPointerProperty(SDL_GetWindowProperties(pSDLWindow), "FWindow", nullptr);
 			if (pWindow)
 				pWindow->OnEvent(Event.window);
-			break;
 		}
 		else if (Event.type >= SDL_EVENT_DROP_FILE && Event.type <= SDL_EVENT_DROP_POSITION)
 		{
@@ -189,7 +188,6 @@ void FApplication::Update(const FStepInfo&)
 			FWindow_SDL* pWindow = (FWindow_SDL*)SDL_GetPointerProperty(SDL_GetWindowProperties(pSDLWindow), "FWindow", nullptr);
 			if (pWindow)
 				pWindow->OnDropEvent(Event.drop);
-			break;
 		}
 		else
 		{
