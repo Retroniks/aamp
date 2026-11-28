@@ -1,6 +1,6 @@
 # aamp
 
-aamp (An Accurate Module Player) aims to be the best MOD player available. Built with a focus on quality above all else, it combines accurate custom replayers, a custom high-framerate interface and a portable codebase.
+aamp (An Accurate Module Player) is a portable module player built around custom accurate replayers and a custom high-framerate user interface. With a strong focus on correctness in every aspect, it aims to bring the best possible experience for playing your favorite tunes.
 
 ![aamp screenshot](doc/screenshot.png)
 
@@ -10,25 +10,34 @@ aamp (An Accurate Module Player) aims to be the best MOD player available. Built
 ## Features
 
 ### Formats and Playback
+
 - Support for 12 tracker formats (see [full list](#supported-formats))
-- Support for WAV, MP3, and FLAC audio files
+- Support for WAV, MP3 and FLAC audio files
 - Support for subsongs common in video game modules
 - Direct playback from ZIP archives
 - Command-line version for playback and rendering
 
 ### Audio and Exporting
-- Built-in brickwall limiter to prevent clipping, with optional auto volume that lowers the volume when limiter is pushed
+
+- Built-in brickwall limiter to prevent clipping, with optional auto volume that lowers the volume when the limiter is pushed
 - Playlist export to ZIP archives
 - Playlist rendering to WAV, with optional loudness normalization (ITU-R BS.1770-4 / EBU R128)
-- Per-channel WAV rendering (stems)
+- Render channels (stems) to WAV
 
 ### Interface and Visuals
+
 - Responsive GUI supporting both OpenGL and Vulkan
 - Dedicated playlist for favorite songs
-- GUI styles inspired by Fasttracker II, Impulse Tracker, and Digitrakker
+- GUI styles inspired by Fasttracker II, Impulse Tracker and Digitrakker
 - Custom GUI styles with user-defined colors and fonts
-- Live pattern view with notes, instrument numbers, volume column, and effects
+- Live pattern view with notes, instrument numbers, volume column and effects
 - Visualization modes from level meters to retro pixel effects
+
+### Code Quality
+
+- Zero C++ warnings on highest warning level
+- Zero static analyzer warnings in Visual Studio
+- Zero Clang address, thread and undefined behavior sanitizer errors
 
 ## Supported Formats
 
@@ -47,7 +56,7 @@ aamp (An Accurate Module Player) aims to be the best MOD player available. Built
 
 ## Platforms
 
-Tested platforms are Windows, FreeBSD and Linux.
+Tested on Windows, FreeBSD and Linux.
 
 ## Building
 
@@ -58,7 +67,7 @@ Tested platforms are Windows, FreeBSD and Linux.
 
 ### Build
 
-The build tool is [bam](https://github.com/matricks/bam). A Windows binary is included in `framework/tools`, on other platforms use a system-installed `bam`. Run from the repository root:
+The build tool is [bam](https://github.com/matricks/bam). A Windows binary is included in `framework/tools`. On other platforms, use a system-installed `bam`. Run from the repository root:
 
 ```
 framework\tools\bam.exe config=release
@@ -74,11 +83,13 @@ Output goes to `.bam/<target>/<config>/exe/`.
 
 ## Repository
 
-The source repository is a Mercurial multi-repository. The git repo is a flattened monorepo built from the source repo. The history is therefore merged, which can make commit messages look out of context.
+The source repository is a Mercurial multi-repository (previously Subversion). The git repo is a flattened monorepo built from the source repo. The history is therefore merged, which can make commit messages look out of context.
 
 ## History
 
-I started this project around 2001 as a MOD player for DOS using Borland C++. I then ported it over to Windows and started with XM support, followed by S3M support. I've spent way too many hours creating test modules in trackers trying to understand the replayer logic. Version 1 was a text-based CLI application and version 2 introduced a custom graphical user interface using OpenGL. Version 3 is the first public release. It looks very similar to version 2, but adds lots of new features such as a Vulkan renderer, accurate IT playback, accurate support for less common DOS tracker formats, a WAV renderer and many other improvements. See [CHANGES.md](CHANGES.md) for the changes in each release.
+I started this project around 2000 - 2001 as a MOD player for DOS using Borland C++. After rewriting it for Windows I also started adding XM, S3M and MTM support. I spent countless hours building test modules in DOS trackers trying to understand the replayer logic.
+
+Version 1 was a text-based CLI application and version 2 introduced a custom graphical user interface using OpenGL. Version 3 is the first public release and while visually similar to version 2, it adds a Vulkan renderer, accurate support for IT and less common DOS tracker formats plus many other improvements. See [CHANGES.md](CHANGES.md) for the changes in each release.
 
 ## License
 
@@ -88,4 +99,4 @@ aamp is released under the Mozilla Public License 2.0. See [LICENSE](LICENSE). T
 
 Marcus Buretorp
 
-[https://github.com/mburetorp](https://github.com/mburetorp)
+<https://github.com/mburetorp>
