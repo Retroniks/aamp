@@ -32,6 +32,8 @@ struct FFontMetrics
 {
 	// Height to advance in a line break
 	int16 m_Height;
+	// Extra height between lines of a text
+	int16 m_LineSpacing;
 	// Height above the baseline
 	int16 m_Ascender;
 	// Height below the baseline
@@ -102,6 +104,8 @@ public:
 	int GetSubpixelPhase(float PositionX) const;
 	// Returns the font metrics
 	const FFontMetrics& GetMetrics() const { return m_Metrics; }
+	// Sets the extra height between lines of a text
+	void SetLineSpacing(int LineSpacing) { m_Metrics.m_LineSpacing = int16(LineSpacing); }
 	// Returns a key describing a character glyph at a given sub-pixel phase in this font
 	uint64 GetGlyphKey(uint32 Char, int SubpixelPhase) const;
 	// Returns the typeface, size and hinting identity without looking up a glyph

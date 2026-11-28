@@ -426,7 +426,11 @@ bool FStyleSheet::Load(FGpuContext* pContext, const FString& Filename, LBitmapLo
 
 			const FFontHinting Hinting = Map.ParseEnum<FFontHinting>("Hinting", FONT_HINTING_ENUM_STRINGS, FFontHinting::NORMAL);
 
-			m_Fonts[It.GetKey()] = TypeFace->GetFont(ScaleDisplay(Size, DisplayScale), Hinting);
+			const FSharedPtr<FFont> Font = TypeFace->GetFont(ScaleDisplay(Size, DisplayScale), Hinting);
+			if (Font)
+				Font->SetLineSpacing(ScaleDisplay(Map.ReturnPropertyValue("LineSpacing", 0), DisplayScale));
+
+			m_Fonts[It.GetKey()] = Font;
 		}
 	}
 

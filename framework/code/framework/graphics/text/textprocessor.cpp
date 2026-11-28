@@ -239,7 +239,7 @@ ivec2 FTextProcessor::InternalProcess(const FStringView& Text, const FFont* pFon
 		if (bLineBreak)
 		{
 			PenX = 0.0f;
-			PenY += FontMetrics.m_Height;
+			PenY += FontMetrics.m_Height + FontMetrics.m_LineSpacing;
 
 			// If we have a caret position we are past the caret line
 			if (CaretX != -1)
@@ -328,7 +328,7 @@ ivec2 FTextProcessor::InternalProcess(const FStringView& Text, const FFont* pFon
 	}
 
 	// TODO: Explain this
-	int TextBlockHeight = (nLines - 1) * FontMetrics.m_Height + FontMetrics.m_Ascender + FontMetrics.m_Descender;
+	int TextBlockHeight = (nLines - 1) * (FontMetrics.m_Height + FontMetrics.m_LineSpacing) + FontMetrics.m_Ascender + FontMetrics.m_Descender;
 
 	// Align text piece
 	if (pLayoutRect && pTextGeometry)
@@ -377,7 +377,7 @@ ivec2 FTextProcessor::InternalProcess(const FStringView& Text, const FFont* pFon
 		}
 	}
 
-	TextBlockHeight = nLines * FontMetrics.m_Height;
+	TextBlockHeight = nLines * FontMetrics.m_Height + FMax(nLines - 1, 0) * FontMetrics.m_LineSpacing;
 
 	if (pLayoutRect && bWordWrap)
 		F_ASSERT(TextBlockWidth <= pLayoutRect->GetWidth());
