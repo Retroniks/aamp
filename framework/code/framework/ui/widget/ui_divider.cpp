@@ -181,8 +181,8 @@ int FDivider::GetThickness(const FStyleSheet* pStyleSheet) const
 	const int BrushThickness = GetBrushThickness(pStyleSheet);
 	ivec2 Size(BrushThickness, BrushThickness);
 
-	// m_Border is left out since its purpose is forgotten and the implementation is lacking
 	Size += Style.m_Padding;
+	Size += Style.m_Border;
 	Size += Style.m_Margin;
 
 	return m_Axis == AXIS_VERTICAL ? Size.y : Size.x;

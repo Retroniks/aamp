@@ -451,10 +451,11 @@ ivec2 FWidget::GetDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pT
 		LayoutSizeReal -= GetMargin(pStyleSheet);
 		LayoutSizeReal.x = FMin(LayoutSizeReal.x, Style.m_MaxWidth);
 		LayoutSizeReal.y = FMin(LayoutSizeReal.y, Style.m_MaxHeight);
+		const FCanvasRect InsideBorder = FCanvasRect::SizeConstruct(LayoutSizeReal) - Style.m_Border;
 
-		Size = CalculateDesiredSize(pStyleSheet, pTextProcessor, LayoutSizeReal);
+		Size = CalculateDesiredSize(pStyleSheet, pTextProcessor, InsideBorder.GetDimensions());
 		Size += GetPadding(pStyleSheet);
-		Size += GetBorder(pStyleSheet);
+		Size += Style.m_Border;
 	}
 	if (Style.m_FixedWidth > 0)
 		Size.x = Style.m_FixedWidth;
@@ -474,7 +475,8 @@ ivec2 FWidget::GetDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pT
 // ----------------------------------------------------------------
 FCanvasRect FWidget::GetContentRect(const FStyleSheet* pStyleSheet, const FCanvasRect& Rect) const
 {
-	return Rect - GetPadding(pStyleSheet);
+	const FStyle& Style = GetStyle(pStyleSheet);
+	return Rect - Style.m_Border - Style.m_Padding;
 }
 
 // ----------------------------------------------------------------

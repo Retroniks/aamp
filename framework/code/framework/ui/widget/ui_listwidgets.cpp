@@ -31,7 +31,7 @@ void FIconStringListWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanv
 	LSuperClass::Paint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
 	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
-	const FCanvasRect ContentRect = Rect - GetPadding(pStyleSheet);
+	const FCanvasRect ContentRect = GetContentRect(pStyleSheet, Rect);
 
 	FCanvasRect TextRect = ContentRect;
 

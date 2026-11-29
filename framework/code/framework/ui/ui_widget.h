@@ -234,7 +234,7 @@ public:
 
 	// Returns the widgets desired size including the margin
 	ivec2 GetDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize, bool bCalculateHorizontal = true, bool bCalculateVertical = true) const;
-	// Returns the input rectangle but with padding subtracted
+	// Returns the input rectangle inset by the border and padding
 	FCanvasRect GetContentRect(const FStyleSheet* pStyleSheet, const FCanvasRect& Rect) const;
 
 	// Create new widget from string
