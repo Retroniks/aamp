@@ -204,7 +204,7 @@
 },
 {
 	"Key": "bS3M_ConvertToIT",
-	"DisplayName": "Play S3M saved in IT",
+	"DisplayName": "Play S3M saved by IT",
 	"Value": bool "false"
 },
 // Decoder
