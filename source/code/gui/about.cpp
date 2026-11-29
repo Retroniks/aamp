@@ -96,7 +96,7 @@ void AAbout::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanv
 	const FStyle& Style = GetStyle(pStyleSheet);
 	const int TextStyle = F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER | Style.GetTextStyle();
 
-	pCanvas->PaintText(Rect - GetPadding(pStyleSheet), ABOUT_TEXT, pStyleSheet->GetFont(Style), GetTextColor(pStyleSheet), TextStyle);
+	pCanvas->PaintText(GetContentRect(pStyleSheet, Rect), ABOUT_TEXT, pStyleSheet->GetFont(Style), GetTextColor(pStyleSheet), TextStyle);
 }
 
 // ----------------------------------------------------------------

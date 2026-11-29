@@ -68,7 +68,7 @@ void APlaylistSongWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas
 
 	const FStyle& Style = GetStyle(pStyleSheet);
 	const FFont* pFont = pStyleSheet->GetFont(Style);
-	const FCanvasRect ContentRect = Rect - GetPadding(pStyleSheet);
+	const FCanvasRect ContentRect = GetContentRect(pStyleSheet, Rect);
 	if (ContentRect.GetWidth() <= 0 || ContentRect.GetHeight() <= 0)
 	{
 		PaintSelection(pStyleSheet, pCanvas, Rect, PaintFlags);
