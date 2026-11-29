@@ -34,17 +34,15 @@ public:
 
 protected:
 	// Reads the divider position back from the divider while it is being dragged
-	void PullDragPosition(const FCanvasRect& LayoutRect, int Thickness);
+	void PullDragPosition(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect, int Thickness);
 	// Clamps a raw divider position to the configured min/max and the layout bounds
 	int ClampDividerPosition(int Position, int Extent, int Thickness) const;
 
-	// Draggable divider strip placed between the two children
+protected:
 	FSharedPtr<FDivider> m_Divider;
-	LSplitPosition m_SplitPosition = SPLIT_FIXED;
-	// Direction the divider moves in, assigned by the subclass constructor
 	FDivider::LAxis m_Axis = FDivider::AXIS_VERTICAL;
+	LSplitPosition m_SplitPosition = SPLIT_FIXED;
 	int m_FixedPercent = 50;
-
 	int m_DividerPosition = -1;
 	int m_MinSplitSize = -1;
 	int m_MinSplitPercent = -1;
@@ -84,6 +82,11 @@ bool FSplitLayout::Setup(const FPropertyMapStringKey& Properties)
 	m_MaxSplitPercent = Properties.ReturnPropertyValue<int>("MaxSplitPercent", -1);
 	m_bResizable = Properties.ReturnPropertyValue<bool>("bResizable", false);
 
+	// Allow custom divider styles
+	FString DividerStyle;
+	if (Properties.GetPropertyValue<FString>("DividerStyle", DividerStyle))
+		m_Divider->SetStyle(DividerStyle);
+
 	m_Divider->Reset();
 
 	if (m_bResizable)
@@ -113,12 +116,12 @@ void FSplitLayout::SaveUserSettings(FPropertyMapStringKey& rSettings) const
 // Function:	PullDragPosition
 // Description:	N/A
 // ----------------------------------------------------------------
-void FSplitLayout::PullDragPosition(const FCanvasRect& LayoutRect, int Thickness)
+void FSplitLayout::PullDragPosition(const FStyleSheet* pStyleSheet, const FCanvasRect& LayoutRect, int Thickness)
 {
 	if (!m_bResizable || !m_Divider->IsDragging())
 		return;
 
-	const int Raw = m_Divider->GetDragCoordinate() - m_Divider->GetAxisOrigin(LayoutRect);
+	const int Raw = m_Divider->GetDragCoordinate(pStyleSheet) - m_Divider->GetAxisOrigin(LayoutRect);
 
 	m_DividerPosition = ClampDividerPosition(Raw, m_Divider->GetAxisExtent(LayoutRect), Thickness);
 }
@@ -188,7 +191,7 @@ void FSplitLayoutVertical::Arrange(const FStyleSheet* pStyleSheet, FTextProcesso
 	const int Thickness = m_bResizable ? FMin(m_Divider->GetThickness(pStyleSheet), FMax(0, m_Divider->GetAxisExtent(LayoutRect))) : 0;
 
 	// Apply any ongoing drag before the position is read below
-	PullDragPosition(LayoutRect, Thickness);
+	PullDragPosition(pStyleSheet, LayoutRect, Thickness);
 
 	int DividerPosition = 0;
 
@@ -305,7 +308,7 @@ void FSplitLayoutHorizontal::Arrange(const FStyleSheet* pStyleSheet, FTextProces
 	const int Thickness = m_bResizable ? FMin(m_Divider->GetThickness(pStyleSheet), FMax(0, m_Divider->GetAxisExtent(LayoutRect))) : 0;
 
 	// Apply any ongoing drag before the position is read below
-	PullDragPosition(LayoutRect, Thickness);
+	PullDragPosition(pStyleSheet, LayoutRect, Thickness);
 
 	int DividerPosition = 0;
 

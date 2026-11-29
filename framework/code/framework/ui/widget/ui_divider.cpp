@@ -36,7 +36,7 @@ void FDivider::Construct()
 // Function:	Paint
 // Description:	N/A
 // ----------------------------------------------------------------
-void FDivider::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
+void FDivider::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int /*PaintFlags*/) const
 {
 	if (m_bOpaque)
 	{
@@ -45,21 +45,10 @@ void FDivider::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCa
 			pStyleSheet->PaintBrush(pCanvas, BackgroundStyle.m_BrushName, Rect);
 	}
 
-	LSuperClass::Paint(pStyleSheet, pCanvas, Rect, PaintFlags);
-}
-
-// ----------------------------------------------------------------
-// Function:	GetStyle
-// Description:	N/A
-// ----------------------------------------------------------------
-const FStyle& FDivider::GetStyle(const FStyleSheet* pStyleSheet) const
-{
-	if (m_bDragging)
-		return m_CachedStyle.Get(pStyleSheet, m_DraggingStyleName);
-	else if (m_bHovered)
-		return m_CachedStyle.Get(pStyleSheet, m_HoveredStyleName);
-	else
-		return m_CachedStyle.Get(pStyleSheet, m_DefaultStyleName);
+	const FStyle& Style = GetStyle(pStyleSheet);
+	const FHashKey& Brush = m_bDragging && m_BrushDragging.IsValidKey() ? m_BrushDragging : Style.m_BrushName;
+	if (Brush.IsValidKey())
+		pStyleSheet->PaintBrush(pCanvas, Brush, GetContentRect(pStyleSheet, Rect));
 }
 
 // ----------------------------------------------------------------
@@ -87,6 +76,7 @@ bool FDivider::OnMouseClick(const FInputState& InputState, int Button)
 	{
 		m_bDragging = true;
 		m_DragCoordinate = GetAxisCoordinate(InputState.GetMousePosition());
+		m_GrabOffset = m_DragCoordinate - GetAxisOrigin(GetArranged().GetRect());
 
 		Repaint();
 
@@ -139,28 +129,6 @@ bool FDivider::OnMouseMove(const FInputState& InputState)
 }
 
 // ----------------------------------------------------------------
-// Function:	OnMouseEnter
-// Description:	N/A
-// ----------------------------------------------------------------
-void FDivider::OnMouseEnter(const FInputState&)
-{
-	m_bHovered = true;
-
-	Repaint();
-}
-
-// ----------------------------------------------------------------
-// Function:	OnMouseLeave
-// Description:	N/A
-// ----------------------------------------------------------------
-void FDivider::OnMouseLeave(const FInputState&)
-{
-	m_bHovered = false;
-
-	Repaint();
-}
-
-// ----------------------------------------------------------------
 // Function:	SetAxis
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -188,9 +156,19 @@ void FDivider::Reset()
 		GetUserInterface()->UnlockFocus(GetThis());
 	}
 
-	m_bHovered = false;
-
 	Repaint();
+}
+
+// ----------------------------------------------------------------
+// Function:	GetDragCoordinate
+// Description:	N/A
+// ----------------------------------------------------------------
+int FDivider::GetDragCoordinate(const FStyleSheet* pStyleSheet) const
+{
+	const FCanvasRect& StripRect = GetArranged().GetRect();
+	const int MarginLead = GetAxisOrigin(StripRect) - GetAxisOrigin(StripRect + GetMargin(pStyleSheet));
+
+	return m_DragCoordinate - m_GrabOffset - MarginLead;
 }
 
 // ----------------------------------------------------------------
@@ -199,12 +177,15 @@ void FDivider::Reset()
 // ----------------------------------------------------------------
 int FDivider::GetThickness(const FStyleSheet* pStyleSheet) const
 {
-	// Deliberately the base style and not GetStyle, so hover and drag never move layout geometry
-	const FStyle& Style = pStyleSheet->FindStyle(m_DefaultStyleName);
-	const FStyleBrush& Brush = pStyleSheet->FindBrush(Style.m_BrushName);
-	const int Thickness = m_Axis == AXIS_VERTICAL ? Brush.GetHeight() : Brush.GetWidth();
+	const FStyle& Style = GetStyle(pStyleSheet);
+	const int BrushThickness = GetBrushThickness(pStyleSheet);
+	ivec2 Size(BrushThickness, BrushThickness);
 
-	return Thickness > 0 ? FMax(1, Thickness) : 0;
+	// m_Border is left out since its purpose is forgotten and the implementation is lacking
+	Size += Style.m_Padding;
+	Size += Style.m_Margin;
+
+	return m_Axis == AXIS_VERTICAL ? Size.y : Size.x;
 }
 
 // ----------------------------------------------------------------
@@ -213,9 +194,22 @@ int FDivider::GetThickness(const FStyleSheet* pStyleSheet) const
 // ----------------------------------------------------------------
 ivec2 FDivider::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor*, const ivec2& LayoutSize) const
 {
-	const int Thickness = GetThickness(pStyleSheet);
+	const int Thickness = GetBrushThickness(pStyleSheet);
 
 	return m_Axis == AXIS_VERTICAL ? ivec2(LayoutSize.x, Thickness) : ivec2(Thickness, LayoutSize.y);
+}
+
+// ----------------------------------------------------------------
+// Function:	GetBrushThickness
+// Description:	N/A
+// ----------------------------------------------------------------
+int FDivider::GetBrushThickness(const FStyleSheet* pStyleSheet) const
+{
+	const FStyle& Style = GetStyle(pStyleSheet);
+	const FStyleBrush& Brush = pStyleSheet->FindBrush(Style.m_BrushName);
+	const int Thickness = m_Axis == AXIS_VERTICAL ? Brush.GetHeight() : Brush.GetWidth();
+
+	return Thickness > 0 ? FMax(1, Thickness) : 0;
 }
 
 // ----------------------------------------------------------------
@@ -226,14 +220,12 @@ void FDivider::ApplyAxisStyles()
 {
 	if (m_Axis == AXIS_VERTICAL)
 	{
-		SetStyle("FDivider.Horizontal");
-		m_HoveredStyleName = "FDIVIDER.HORIZONTAL:HOVERED";
-		m_DraggingStyleName = "FDIVIDER.HORIZONTAL:DRAGGING";
+		SetStyle("FDivider.Vertical");
+		m_BrushDragging = "Divider.Vertical.Dragging";
 	}
 	else
 	{
-		SetStyle("FDivider.Vertical");
-		m_HoveredStyleName = "FDIVIDER.VERTICAL:HOVERED";
-		m_DraggingStyleName = "FDIVIDER.VERTICAL:DRAGGING";
+		SetStyle("FDivider.Horizontal");
+		m_BrushDragging = "Divider.Horizontal.Dragging";
 	}
 }

@@ -19,18 +19,17 @@ class FDivider : public FWidget
 public:
 	enum LAxis
 	{
-		AXIS_VERTICAL,		// Moves vertically, horizontal strip, resize north-south
-		AXIS_HORIZONTAL,	// Moves horizontally, vertical strip, resize east-west
+		AXIS_VERTICAL,		// Moves vertically with horizontal strip (FDivider.Vertical)
+		AXIS_HORIZONTAL,	// Moves horizontally with vertical strip (FDivider.Horizontal)
 	};
 
 	FDivider(LAxis Axis = AXIS_VERTICAL);
+	~FDivider() = default;
 
 	// Applies the axis styles, which the base class would otherwise overwrite
 	virtual void Construct() override;
 	// Paints the strip, preceded by an opaque backdrop when one is enabled
 	virtual void Paint(const FStyleSheet*, FCanvas*, const FCanvasRect& Rect, int PaintFlags) const override;
-	// Returns the style matching the current drag state
-	virtual const FStyle& GetStyle(const FStyleSheet*) const override;
 	// Returns true if the position is within the strip and the divider is interactive
 	virtual bool OnHitTest(const ivec2& Position) const override;
 	// Begin dragging
@@ -39,14 +38,10 @@ public:
 	virtual bool OnMouseRelease(const FInputState&, int Button) override;
 	// Drive the drag and request the resize cursor
 	virtual bool OnMouseMove(const FInputState&) override;
-	// Set the hovered state
-	virtual void OnMouseEnter(const FInputState&) override;
-	// Clear the hovered state
-	virtual void OnMouseLeave(const FInputState&) override;
 
-	// Set the drag axis and the matching state styles
+	// Set the drag axis and the matching style and dragging brush
 	void SetAxis(LAxis Axis);
-	// Cancel any drag and clear the hovered state
+	// Cancel any drag
 	void Reset();
 	// Enable or disable hit testing without hiding the strip
 	void SetInteractive(bool bInteractive) { m_bInteractive = bInteractive; }
@@ -54,40 +49,40 @@ public:
 	void SetOpaque(bool bOpaque) { m_bOpaque = bOpaque; }
 	// Returns the drag axis
 	LAxis GetAxis() const { return m_Axis; }
-	// Returns true while the divider is being dragged
-	bool IsDragging() const { return m_bDragging; }
-	// Returns the mouse coordinate along the drag axis, only valid while dragging
-	int GetDragCoordinate() const { return m_DragCoordinate; }
-	// Returns the strip thickness along the drag axis
+	// Returns the coordinate along the drag axis where the divider including margin starts, only valid while dragging
+	int GetDragCoordinate(const FStyleSheet*) const;
+	// Returns the space the divider takes along the drag axis, including margin and padding
 	int GetThickness(const FStyleSheet*) const;
-
 	// Returns the coordinate of a position along the drag axis
 	int GetAxisCoordinate(const ivec2& Position) const { return m_Axis == AXIS_VERTICAL ? Position.y : Position.x; }
 	// Returns the low edge of a rectangle along the drag axis
 	int GetAxisOrigin(const FCanvasRect& Rect) const { return m_Axis == AXIS_VERTICAL ? Rect.GetTop() : Rect.GetLeft(); }
 	// Returns the extent of a rectangle along the drag axis
 	int GetAxisExtent(const FCanvasRect& Rect) const { return m_Axis == AXIS_VERTICAL ? Rect.GetHeight() : Rect.GetWidth(); }
+	// Returns true while the divider is being dragged
+	bool IsDragging() const { return m_bDragging; }
 
 protected:
-	// Calculates the desired size from the base style brush
+	// Calculates the desired size from the style brush
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet*, FTextProcessor*, const ivec2& LayoutSize) const override;
 
 private:
-	// Assigns the base, hovered and dragging style names for the current axis
+	// Returns the thickness of the style brush along the drag axis
+	int GetBrushThickness(const FStyleSheet*) const;
+	// Assigns the style and the dragging brush for the current axis
 	void ApplyAxisStyles();
 
-	// Style used while hovered
-	FHashKey m_HoveredStyleName;
-	// Style used while dragging
-	FHashKey m_DraggingStyleName;
+private:
+	// Brush painted instead of the style brush while dragging
+	FHashKey m_BrushDragging;
 	// Direction the divider moves in, assigned by the constructor
 	LAxis m_Axis;
 	// Mouse coordinate along the drag axis, updated while dragging
 	int m_DragCoordinate = 0;
+	// Distance along the drag axis from the start of the strip to where it was grabbed
+	int m_GrabOffset = 0;
 	// True while the divider is being dragged
 	bool m_bDragging = false;
-	// True while the mouse hovers the divider
-	bool m_bHovered = false;
 	// True if the divider accepts hit tests
 	bool m_bInteractive = true;
 	// True if an opaque backdrop is painted behind the strip

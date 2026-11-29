@@ -115,7 +115,7 @@ void FDockLayout::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextP
 			// Pull the dragged size before it is used to compute the child rectangle below
 			if (rChild.m_Divider->IsDragging())
 			{
-				const int Coordinate = rChild.m_Divider->GetDragCoordinate();
+				const int Coordinate = rChild.m_Divider->GetDragCoordinate(pStyleSheet);
 				const bool bFromLowEdge = Dock == DOCK_TOP || Dock == DOCK_LEFT;
 
 				rChild.m_OverrideSize = FMax(0, bFromLowEdge ? Coordinate - rChild.m_BasePosition : rChild.m_BasePosition - Coordinate);
