@@ -216,6 +216,6 @@ private:
 	int m_LastDecodeBufferSize = 0;
 	int m_iLoadedStyle = -1;
 
-	bool m_bStyleChangePending = false;
+	bool m_bReloadStyleSheet = false;
 	bool m_bSmokeTest = false;
 };

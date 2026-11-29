@@ -222,11 +222,11 @@ void AModulePlayerGuiApp::Render(FWindow* pWindow, const FStepInfo& StepInfo)
 	if (DrawableSize.x == 0 || DrawableSize.y == 0 || pWindow->IsMinimized())
 		return;
 
-	// Replace styles outside widget callbacks and before any layout or paint references are acquired
-	if (m_bStyleChangePending)
+	// Reload style sheet before rendering
+	if (m_bReloadStyleSheet)
 	{
-		m_bStyleChangePending = false;
 		m_UserInterface->ReloadStyleSheet();
+		m_bReloadStyleSheet = false;
 	}
 
 	// Viewport
@@ -300,6 +300,18 @@ void AModulePlayerGuiApp::WaitForPresent()
 // ----------------------------------------------------------------
 void AModulePlayerGuiApp::OnInputEvent(const FInputState& InputState, const FInputEvent& InputEvent)
 {
+	if (InputEvent.IsScanCodeEvent() && InputEvent.GetScanCodeEvent().IsPress())
+	{
+		switch (InputEvent.GetScanCodeEvent().GetScanCode())
+		{
+#ifndef F_RELEASE
+			case F_INPUT_KEY_F10:
+				m_bReloadStyleSheet = true;
+				break;
+#endif
+		}
+	}
+
 	m_UserInterface->HandleInputEvent(InputState, InputEvent);
 }
 
@@ -426,7 +438,7 @@ void AModulePlayerGuiApp::SavePreferences()
 // ----------------------------------------------------------------
 void AModulePlayerGuiApp::ApplyPreferences()
 {
-	m_bStyleChangePending = m_Preferences.ReturnPropertyValue<int>("Style") != m_iLoadedStyle;
+	m_bReloadStyleSheet = m_Preferences.ReturnPropertyValue<int>("Style") != m_iLoadedStyle;
 
 	// Audio changes
 	if (!ApplyAudioDriverChanges())
