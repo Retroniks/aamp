@@ -582,7 +582,7 @@ void AMainFrame::RefreshPlaylistWidget()
 	if (SelectedItem != nullptr)
 		m_PlaylistSelectionGroup->Select(SelectedItem, F_WIDGET_SELECT_MODE_SET, false, false);
 
-	const FString SongCountSuffix = FStringFormat(" (%s songs)", FStringTools::FormatThousands(nSongs).GetPtr());
+	const FString SongCountSuffix = FStringFormat(" (%s %s)", FStringTools::FormatThousands(nSongs).GetPtr(), nSongs == 1 ? "song" : "songs");
 	m_PlaylistFilterWidget->SetSuffix(SongCountSuffix);
 
 	if (nSongs > 0)
