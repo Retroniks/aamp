@@ -53,13 +53,24 @@
 
 "Styles":
 {
-	"APatternView":
+	//
+	// Base styles
+	//
+	"FLabel":
 	{
-		"Brush": "ListView",
-		"WidgetProperties":
-		{
-			"ChannelSeparatorBrush": "Pattern.ChannelSeparator"
-		}
+		"Padding": "4pt, 2pt"
+	},
+	"FButton":
+	{
+		"Padding": "8pt, 2pt",
+		"TextColor": "ControlText",
+		"TextStyle": "-dropshadow"
+	},
+	"FComboBox":
+	{
+		"Padding": "8pt, 2pt, 20pt, 2pt",
+		"TextColor": "ControlText",
+		"TextStyle": "-dropshadow"
 	},
 	"FSlider":
 	{
@@ -67,27 +78,6 @@
 		{
 			"HandleMargin": int "1"
 		}
-	},
-	"MainFrame.VolumeSlider":
-	{
-		join: "FSlider"
-	},
-	"MainFrame.PositionSlider":
-	{
-		join: "FSlider",
-		"Margin": "0, 2, 0, 1"
-	},
-	"MainFrame.PlaylistFilter":
-	{
-		"Margin": "0, 0, 0, 2"
-	},
-	"MainFrame.VolumeGroup":
-	{
-		"Margin": "0, 0, 0, 1"
-	},
-	"FPropertyWidget.Value":
-	{
-		join: "FSlider"
 	},
 	"FScrollBarVertical":
 	{
@@ -101,92 +91,13 @@
 	{
 		join: "FScrollBarVertical"
 	},
-	"FLabel":
-	{
-		"Padding": "4pt, 2pt"
-	},
-	"FPropertyWidget.Key":
-	{
-		join: "FLabel"
-	},
-	"FPropertyWidget.Key.Changed":
-	{
-		join: "FLabel"
-	},
-	"MainFrame.Details.Key":
-	{
-		join: "FLabel",
-		"TextColor": "TextInfoKey"
-	},
-	"MainFrame.Details.Value":
-	{
-		join: "FLabel"
-	},
-	"MainFrame.InstrumentName":
-	{
-		join: "FLabel"
-	},
-	"MainFrame.Comment":
-	{
-		join: "FLabel"
-	},
-	"FMessageBox.Caption":
-	{
-		join: "FLabel"
-	},
-	"FMessageBox.Message":
-	{
-		join: "FLabel"
-	},
-	"RenderWavDialog.Caption":
-	{
-		join: "FLabel"
-	},
-	"RenderWavDialog.Label":
-	{
-		join: "FLabel"
-	},
-	"RenderWavDialog.CheckBox":
-	{
-		join: "FLabel"
-	},
-	"RenderWavProgress.Message":
-	{
-		join: "FLabel"
-	},
-	"FButton":
-	{
-		"Padding": "8pt, 2pt",
-		"TextColor": "ControlText",
-		"TextStyle": "-dropshadow"
-	},
 	"FTabLayout.Tab":
 	{
 		join: "FButton"
 	},
-	"FDiskBrowser.OK":
+	"FTabLayout.TabBackground":
 	{
-		join: "FButton"
-	},
-	"FDiskBrowser.Cancel":
-	{
-		join: "FButton"
-	},
-	"FMessageBox.Button":
-	{
-		join: "FButton"
-	},
-	"RenderWavDialog.Button":
-	{
-		join: "FButton"
-	},
-	"RenderWavProgress.Button":
-	{
-		join: "FButton"
-	},
-	"Menu.Preferences.Restore":
-	{
-		join: "FButton"
+		"Brush": ""
 	},
 	"FMenu":
 	{
@@ -195,6 +106,10 @@
 	"FMenuItem":
 	{
 		"Padding": "8pt, 2pt"
+	},
+	"FMenuItem.Label":
+	{
+		"TextStyle": "-dropshadow"
 	},
 	"FMenuItem:Hovered":
 	{
@@ -211,28 +126,6 @@
 	{
 		join: "FMenuItem"
 	},
-	"FComboBox":
-	{
-		"Padding": "8pt, 2pt, 20pt, 2pt",
-		"TextColor": "ControlText",
-		"TextStyle": "-dropshadow"
-	},
-	"FDiskBrowser.Drive":
-	{
-		join: "FComboBox"
-	},
-	"RenderWavDialog.SampleRate":
-	{
-		join: "FComboBox"
-	},
-	"RenderWavDialog.BitDepth":
-	{
-		join: "FComboBox"
-	},
-	"FMenuItem.Label":
-	{
-		"TextStyle": "-dropshadow"
-	},
 	"FMenuBarItem:Hovered":
 	{
 		"TextColor": "ControlText",
@@ -243,27 +136,296 @@
 		"TextColor": "ControlText",
 		"TextStyle": "-dropshadow"
 	},
+	"FMessageBox.Caption":
+	{
+		join: "FLabel"
+	},
+	"FMessageBox.Message":
+	{
+		join: "FLabel"
+	},
+	"FMessageBox.Button":
+	{
+		join: "FButton"
+	},
+	"FDiskBrowser.Drive":
+	{
+		join: "FComboBox"
+	},
+	"FDiskBrowser.OK":
+	{
+		join: "FButton"
+	},
+	"FDiskBrowser.Cancel":
+	{
+		join: "FButton"
+	},
+
+	//
+	// Mainframe components
+	//
+	// Playlist column
+	"MainFrame.PlaylistFilter":
+	{
+		"Margin": "0, 0, 0, 2"
+	},
+	"MainFrame.VolumeGroup":
+	{
+		"Margin": "0, 0, 0, 1"
+	},
+	"MainFrame.VolumeSlider":
+	{
+		join: "FSlider"
+	},
+
+	// Song column
+	"MainFrame.InstrumentName":
+	{
+		join: "FLabel"
+	},
+	"MainFrame.Comment":
+	{
+		join: "FLabel"
+	},
+	"MainFrame.Details.Key":
+	{
+		join: "FLabel",
+		"TextColor": "TextInfoKey"
+	},
+	"MainFrame.Details.Value":
+	{
+		join: "FLabel"
+	},
 	"MainFrame.SectionButton":
 	{
 		join: "FButton",
 		"FixedWidth": int "0"
 	},
-	"Menu.Preferences.List":
+	"MainFrame.PositionSlider":
 	{
-		"Brush": "Background"
+		join: "FSlider",
+		"Margin": "0, 2, 0, 1"
 	},
+
+	//
+	// Pattern View
+	//
+	"APatternView":
+	{
+		"Brush": "ListView",
+		"WidgetProperties":
+		{
+			"ChannelSeparatorBrush": "Pattern.ChannelSeparator"
+		}
+	},
+
+	//
+	// Preferences
+	//
 	"FPropertyGrid.Category":
 	{
 		"Brush": ""
 	},
-	"FTabLayout.TabBackground":
+	"FPropertyWidget.Key":
 	{
-		"Brush": ""
+		join: "FLabel"
+	},
+	"FPropertyWidget.Key.Changed":
+	{
+		join: "FLabel"
+	},
+	"FPropertyWidget.Value":
+	{
+		join: "FSlider"
+	},
+	"Menu.Preferences.List":
+	{
+		"Brush": "Background"
+	},
+	"Menu.Preferences.Restore":
+	{
+		join: "FButton"
+	},
+
+	//
+	// Render WAV
+	//
+	"RenderWavDialog.Caption":
+	{
+		join: "FLabel"
+	},
+	"RenderWavDialog.CheckBox":
+	{
+		join: "FLabel"
+	},
+	"RenderWavDialog.Label":
+	{
+		join: "FLabel"
+	},
+	"RenderWavDialog.SampleRate":
+	{
+		join: "FComboBox"
+	},
+	"RenderWavDialog.BitDepth":
+	{
+		join: "FComboBox"
+	},
+	"RenderWavDialog.Button":
+	{
+		join: "FButton"
+	},
+	"RenderWavProgress.Message":
+	{
+		join: "FLabel"
+	},
+	"RenderWavProgress.Button":
+	{
+		join: "FButton"
 	}
 },
 
 "Brushes":
 {
+	"Background":
+	{
+		"Bitmap": "styles/ft2/textures/background.png",
+		"Type": "tile",
+		"Margin": int "0"
+	},
+	"Highlight":
+	{
+		"Bitmap": "styles/ft2/textures/highlight.png",
+		"Type": "slice",
+		"Margin": int "1",
+		"Color": vec4 "255, 255, 255, 255"
+	},
+	"Shadow":
+	{
+		"Color": vec4 "255, 255, 255, 0"
+	},
+	"Selection.Active":
+	{
+		join: "Highlight",
+		"Bitmap": "styles/ft2/textures/selection.png",
+		"Type": "frame"
+	},
+	"Selection.Inactive":
+	{
+		join: "Selection.Active",
+		"Color": vec4 "255, 255, 255, 128"
+	},
+
+	// Button
+	"Button.Up":
+	{
+		"Bitmap": "styles/ft2/textures/button_up.png",
+		"Type": "slice",
+		"Margin": int "2",
+		"Color": vec4 "255, 255, 255, 255"
+	},
+	"Button.Down":
+	{
+		"Bitmap": "styles/ft2/textures/button_down.png",
+		"Type": "slice",
+		"Margin": int "2"
+	},
+	"Button.Disabled":
+	{
+		join: "Button.Up"
+	},
+	"Button.Hint":
+	{
+		"Color": vec4 "255, 255, 255, 0"
+	},
+
+	// Dividers
+	"Divider.Horizontal":
+	{
+		"Bitmap": "styles/ft2/textures/divider_vertical.png",
+		"Type": "slice",
+		"Margin": int "1"
+	},
+	"Divider.Horizontal.Dragging":
+	{
+		join: "Divider.Horizontal"
+	},
+	"Divider.Vertical":
+	{
+		"Bitmap": "styles/ft2/textures/divider_horizontal.png",
+		"Type": "slice",
+		"Margin": int "1"
+	},
+	"Divider.Vertical.Dragging":
+	{
+		join: "Divider.Vertical"
+	},
+
+	// Docking
+	"DockHandle":
+	{
+		join: "Divider.Horizontal"
+	},
+
+	// Menus
+	"Menu.Panel":
+	{
+		"Bitmap": "styles/ft2/textures/menu_panel.png",
+		"Type": "slice",
+		"Margin": int "1"
+	},
+	"Menu.Separator":
+	{
+		join: "Divider.Vertical"
+	},
+	"MenuBarItem.Hovered":
+	{
+		join: "Button.Up"
+	},
+	"MenuBarItem.Clicked":
+	{
+		join: "Button.Down"
+	},
+
+	// Window
+	"Window":
+	{
+		"Bitmap": "styles/ft2/textures/window.png",
+		"Type": "slice",
+		"Margin": int "1"
+	},
+
+	// Tab
+	"Tab.Button":
+	{
+		join: "Button.Down"
+	},
+	"Tab.Button.Inactive":
+	{
+		join: "Button.Up"
+	},
+
+	// TextBox
+	"TextBox.Highlight":
+	{
+		join: "Highlight",
+		"Type": "frame"
+	},
+	"TextBox":
+	{
+		"Bitmap": "styles/ft2/textures/inset.png",
+		"Type": "slice",
+		"Margin": "3, 1"
+	},
+
+	// ListView
+	"ListView":
+	{
+		"Bitmap": "styles/ft2/textures/inset.png",
+		"Type": "slice",
+		"Margin": int "1"
+	},
+
+	// ScrollBar
 	"ScrollBar.Vertical.Up":
 	{
 		"Bitmap": "styles/ft2/textures/scrollbar_up.png",
@@ -300,170 +462,6 @@
 		"Type": "slice",
 		"Margin": int "2"
 	},
-	"Background":
-	{
-		"Bitmap": "styles/ft2/textures/background.png",
-		"Type": "tile",
-		"Margin": int "0"
-	},
-	"Pattern.ChannelSeparator":
-	{
-		"Bitmap": "styles/ft2/textures/pattern_channel_separator.png",
-		"Type": "slice",
-		"Margin": "2, 0"
-	},
-	"Window":
-	{
-		"Bitmap": "styles/ft2/textures/window.png",
-		"Type": "slice",
-		"Margin": int "1"
-	},
-	"Menu.Panel":
-	{
-		"Bitmap": "styles/ft2/textures/menu_panel.png",
-		"Type": "slice",
-		"Margin": int "1"
-	},
-	"PropertyWidget":
-	{
-		join: "Background"
-	},
-	"PropertyWidget.ReadOnly":
-	{
-		join: "Background"
-	},
-	"Button.Up":
-	{
-		"Bitmap": "styles/ft2/textures/button_up.png",
-		"Type": "slice",
-		"Margin": int "2",
-		"Color": vec4 "255, 255, 255, 255"
-	},
-	"Button.Disabled":
-	{
-		join: "Button.Up"
-	},
-	"ComboBox.Up":
-	{
-		join: "Button.Up"
-	},
-	"ComboBox.Disabled":
-	{
-		join: "Button.Up"
-	},
-	"MenuBarItem.Hovered":
-	{
-		join: "Button.Up"
-	},
-	"Tab.Button.Inactive":
-	{
-		join: "Button.Up"
-	},
-	"SectionButton.Inactive":
-	{
-		join: "Button.Up"
-	},
-	"Button.Down":
-	{
-		"Bitmap": "styles/ft2/textures/button_down.png",
-		"Type": "slice",
-		"Margin": int "2"
-	},
-	"SectionButton.Active":
-	{
-		join: "Button.Down"
-	},
-	"ComboBox.Down":
-	{
-		join: "Button.Down"
-	},
-	"MenuBarItem.Clicked":
-	{
-		join: "Button.Down"
-	},
-	"Tab.Button":
-	{
-		join: "Button.Down"
-	},
-	"TextBox":
-	{
-		"Bitmap": "styles/ft2/textures/inset.png",
-		"Type": "slice",
-		"Margin": "3, 1"
-	},
-	"ListView":
-	{
-		"Bitmap": "styles/ft2/textures/inset.png",
-		"Type": "slice",
-		"Margin": int "1"
-	},
-	"Highlight":
-	{
-		"Bitmap": "styles/ft2/textures/highlight.png",
-		"Type": "slice",
-		"Margin": int "1",
-		"Color": vec4 "255, 255, 255, 255"
-	},
-	"TextBox.Highlight":
-	{
-		join: "Highlight",
-		"Type": "frame"
-	},
-	"Selection.Active":
-	{
-		join: "Highlight",
-		"Bitmap": "styles/ft2/textures/selection.png",
-		"Type": "frame"
-	},
-	"Selection.Inactive":
-	{
-		join: "Selection.Active",
-		"Color": vec4 "255, 255, 255, 128"
-	},
-	"Shadow":
-	{
-		"Color": vec4 "255, 255, 255, 0"
-	},
-	"Button.Hint":
-	{
-		"Color": vec4 "255, 255, 255, 0"
-	},
-	"Slider.Progress":
-	{
-		"Color": vec4 "255, 255, 255, 0"
-	},
-	"ScrollBar.Vertical.Thumb.Usable":
-	{
-		"Color": vec4 "255, 255, 255, 0"
-	},
-	"Divider.Horizontal":
-	{
-		"Bitmap": "styles/ft2/textures/divider_vertical.png",
-		"Type": "slice",
-		"Margin": int "1"
-	},
-	"Divider.Horizontal.Dragging":
-	{
-		join: "Divider.Horizontal"
-	},
-	"DockHandle":
-	{
-		join: "Divider.Horizontal"
-	},
-	"Divider.Vertical":
-	{
-		"Bitmap": "styles/ft2/textures/divider_horizontal.png",
-		"Type": "slice",
-		"Margin": int "1"
-	},
-	"Divider.Vertical.Dragging":
-	{
-		join: "Divider.Vertical"
-	},
-	"Menu.Separator":
-	{
-		join: "Divider.Vertical"
-	},
 	"ScrollBar.Vertical.Background":
 	{
 		"Bitmap": "styles/ft2/textures/scrollbar_background.png",
@@ -476,6 +474,25 @@
 		"Type": "slice",
 		"Margin": int "2"
 	},
+	"ScrollBar.Vertical.Thumb.Usable":
+	{
+		"Color": vec4 "255, 255, 255, 0"
+	},
+
+	// TreeView
+	"TreeView.Collapse":
+	{
+		"Bitmap": "styles/ft2/textures/tree_collapse.png",
+		"Type": "image",
+		"VerticalAlignment": "center"
+	},
+	"TreeView.Expand":
+	{
+		join: "TreeView.Collapse",
+		"Bitmap": "styles/ft2/textures/tree_expand.png"
+	},
+
+	// Slider
 	"Slider.Track":
 	{
 		"Bitmap": "styles/ft2/textures/slider_track.png",
@@ -483,29 +500,9 @@
 		"Margin": int "1",
 		"Color": vec4 "255, 255, 255, 255"
 	},
-	"Icon.Play":
+	"Slider.Progress":
 	{
-		"Bitmap": "styles/ft2/textures/icon_play.png"
-	},
-	"Icon.Stop":
-	{
-		"Bitmap": "styles/ft2/textures/icon_stop.png"
-	},
-	"Icon.Pause":
-	{
-		"Bitmap": "styles/ft2/textures/icon_pause.png"
-	},
-	"Icon.Next":
-	{
-		"Bitmap": "styles/ft2/textures/icon_next.png"
-	},
-	"Icon.Previous":
-	{
-		"Bitmap": "styles/ft2/textures/icon_prev.png"
-	},
-	"Icon.Star":
-	{
-		"Bitmap": "styles/ft2/textures/icon_star.png"
+		"Color": vec4 "255, 255, 255, 0"
 	},
 	"Slider.Handle":
 	{
@@ -513,6 +510,8 @@
 		"Type": "image",
 		"Margin": int "0"
 	},
+
+	// Checkbox
 	"CheckBox.Checked":
 	{
 		"Bitmap": "styles/ft2/textures/checkbox_checked.png",
@@ -535,16 +534,15 @@
 		join: "CheckBox.Unchecked",
 		"Color": vec4 "128, 128, 128, 255"
 	},
-	"TreeView.Collapse":
+
+	// Combobox
+	"ComboBox.Up":
 	{
-		"Bitmap": "styles/ft2/textures/tree_collapse.png",
-		"Type": "image",
-		"VerticalAlignment": "center"
+		join: "Button.Up"
 	},
-	"TreeView.Expand":
+	"ComboBox.Down":
 	{
-		join: "TreeView.Collapse",
-		"Bitmap": "styles/ft2/textures/tree_expand.png"
+		join: "Button.Down"
 	},
 	"ComboBox.Arrow":
 	{
@@ -552,10 +550,64 @@
 		"Type": "image",
 		"Margin": int "0"
 	},
+	"ComboBox.Disabled":
+	{
+		join: "Button.Up"
+	},
 	"ComboBox.Arrow.Disabled":
 	{
 		join: "ComboBox.Arrow",
 		"Color": vec4 "128, 128, 128, 255"
+	},
+
+	// PropertyWidget
+	"PropertyWidget":
+	{
+		join: "Background"
+	},
+	"PropertyWidget.ReadOnly":
+	{
+		join: "Background"
+	},
+
+	// AAMP brushes
+	"Pattern.ChannelSeparator":
+	{
+		"Bitmap": "styles/ft2/textures/pattern_channel_separator.png",
+		"Type": "slice",
+		"Margin": "2, 0"
+	},
+	"SectionButton.Inactive":
+	{
+		join: "Button.Up"
+	},
+	"SectionButton.Active":
+	{
+		join: "Button.Down"
+	},
+	"Icon.Play":
+	{
+		"Bitmap": "styles/ft2/textures/icon_play.png"
+	},
+	"Icon.Pause":
+	{
+		"Bitmap": "styles/ft2/textures/icon_pause.png"
+	},
+	"Icon.Stop":
+	{
+		"Bitmap": "styles/ft2/textures/icon_stop.png"
+	},
+	"Icon.Previous":
+	{
+		"Bitmap": "styles/ft2/textures/icon_prev.png"
+	},
+	"Icon.Next":
+	{
+		"Bitmap": "styles/ft2/textures/icon_next.png"
+	},
+	"Icon.Star":
+	{
+		"Bitmap": "styles/ft2/textures/icon_star.png"
 	}
 },
 

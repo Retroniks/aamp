@@ -65,12 +65,6 @@
 {
 	join: file "../framework.uistyle",
 
-	"FPropertyWidget.Key.Changed":
-	{
-		join: "FPropertyWidget.Key",
-		"Font": "Default" // "Italic"
-	},
-
 	//
 	// Mainframe components
 	//
@@ -78,20 +72,23 @@
 	{
 		"Brush": "Background"
 	},
-	"MainFrame.MenuBar":
-	{
-		"Margin": "0, 0, 0, 4"
-	},
-	"MainFrame.Divider.Horizontal":
-	{
-		join: "FDivider.Horizontal",
-		"Margin": "1, 0",
-		"Padding": "1, 0"
-	},
 	"MainFrame.Layer":
 	{
 		"Margin": int "4"
 	},
+
+	// Menu bar
+	"MainFrame.MenuBar":
+	{
+		"Margin": "0, 0, 0, 4"
+	},
+	"MainFrame.DeviceInfo":
+	{
+		"Font": "FixedSys",
+		"HorizontalAlignment": "right"
+	},
+
+	// Playlist column
 	"MainFrame.Playlist":
 	{
 		"FixedWidth": int "300",
@@ -113,21 +110,46 @@
 	{
 		"FixedHeight": int "18"
 	},
-	"MainFrame.Sections":
+	"MainFrame.Play":
 	{
-		"Margin": "0, 4, 0, 0"
+		"Padding": "6pt",
+		"Brush": "Icon.Play"
 	},
-	"MainFrame.SectionButton":
+	"MainFrame.Pause":
 	{
-		"Margin": "0, 0, 2, 0",
-		"FixedWidth": int "75",
-		"FixedHeight": int "20"
+		join: "MainFrame.Play",
+		"Brush": "Icon.Pause"
 	},
-	"MainFrame.PositionSlider":
+	"MainFrame.Stop":
 	{
-		"Margin": "0, 1, 0, 1",
-		"FixedHeight": int "18"
+		join: "MainFrame.Play",
+		"Brush": "Icon.Stop"
 	},
+	"MainFrame.Previous":
+	{
+		join: "MainFrame.Play",
+		"Brush": "Icon.Previous"
+	},
+	"MainFrame.Next":
+	{
+		join: "MainFrame.Play",
+		"Brush": "Icon.Next"
+	},
+	"MainFrame.Star":
+	{
+		join: "MainFrame.Play",
+		"Brush": "Icon.Star"
+	},
+
+	// Divider
+	"MainFrame.Divider.Horizontal":
+	{
+		join: "FDivider.Horizontal",
+		"Margin": "1, 0",
+		"Padding": "1, 0"
+	},
+
+	// Song column
 	"MainFrame.InstrumentName":
 	{
 		"Font": "FixedSys"
@@ -136,10 +158,18 @@
 	{
 		"Font": "FixedSys"
 	},
-	"MainFrame.DeviceInfo":
+	"MainFrame.Details.Key":
 	{
+		join: "FLabel",
 		"Font": "FixedSys",
-		"HorizontalAlignment": "right"
+		"TextColor": "TextInfoKey",
+		"Margin": "0, 0, 8, 0"
+	},
+	"MainFrame.Details.Value":
+	{
+		join: "FLabel",
+		"Font": "FixedSys",
+		"Margin": "0, 0, 0, 0"
 	},
 	"MainFrame.PlaybackInfoRow":
 	{
@@ -160,48 +190,20 @@
 		"Font": "FixedSys",
 		"HorizontalAlignment": "right"
 	},
-	"MainFrame.Play":
+	"MainFrame.Sections":
 	{
-		"Padding": "6pt",
-		"Brush": "Icon.Play"
+		"Margin": "0, 4, 0, 0"
 	},
-	"MainFrame.Stop":
+	"MainFrame.SectionButton":
 	{
-		join: "MainFrame.Play",
-		"Brush": "Icon.Stop"
+		"Margin": "0, 0, 2, 0",
+		"FixedWidth": int "75",
+		"FixedHeight": int "20"
 	},
-	"MainFrame.Pause":
+	"MainFrame.PositionSlider":
 	{
-		join: "MainFrame.Play",
-		"Brush": "Icon.Pause"
-	},
-	"MainFrame.Next":
-	{
-		join: "MainFrame.Play",
-		"Brush": "Icon.Next"
-	},
-	"MainFrame.Previous":
-	{
-		join: "MainFrame.Play",
-		"Brush": "Icon.Previous"
-	},
-	"MainFrame.Star":
-	{
-		join: "MainFrame.Play",
-		"Brush": "Icon.Star"
-	},
-	"MainFrame.Details.Key":
-	{
-		join: "FLabel",
-		"Font": "FixedSys",
-		"TextColor": "TextInfoKey",
-		"Margin": "0, 0, 8, 0"
-	},
-	"MainFrame.Details.Value":
-	{
-		join: "FLabel",
-		"Font": "FixedSys",
-		"Margin": "0, 0, 0, 0"
+		"Margin": "0, 1, 0, 1",
+		"FixedHeight": int "18"
 	},
 
 	//
@@ -238,6 +240,11 @@
 	//
 	// Preferences
 	//
+	"FPropertyWidget.Key.Changed":
+	{
+		join: "FPropertyWidget.Key",
+		"Font": "Default" // "Italic"
+	},
 	"Menu.Preferences":
 	{
 		"Margin": "1",
@@ -402,6 +409,33 @@
 		"Margin": int "4"
 	},
 
+	// Button
+	"Button.Up":
+	{
+		"Bitmap": "styles/default/textures/button_up.png",
+		"Type": "slice",
+		"Margin": int "4"
+	},
+	"Button.Down":
+	{
+		"Bitmap": "styles/default/textures/button_down.png",
+		"Type": "slice",
+		"Margin": int "4"
+	},
+	"Button.Disabled":
+	{
+		"Bitmap": "styles/default/textures/button_up.png",
+		"Type": "slice",
+		"Margin": int "4",
+		"Color": vec4 "128, 128, 128, 255"
+	},
+	"Button.Hint":
+	{
+		"Bitmap": "styles/default/textures/button_hint.png",
+		"Type": "slice",
+		"Margin": int "4"
+	},
+
 	// Dividers
 	"Divider.Horizontal":
 	{
@@ -454,33 +488,6 @@
 	"Window":
 	{
 		"Bitmap": "styles/default/textures/window.png",
-		"Type": "slice",
-		"Margin": int "4"
-	},
-
-	// Button
-	"Button.Up":
-	{
-		"Bitmap": "styles/default/textures/button_up.png",
-		"Type": "slice",
-		"Margin": int "4"
-	},
-	"Button.Down":
-	{
-		"Bitmap": "styles/default/textures/button_down.png",
-		"Type": "slice",
-		"Margin": int "4"
-	},
-	"Button.Disabled":
-	{
-		"Bitmap": "styles/default/textures/button_up.png",
-		"Type": "slice",
-		"Margin": int "4",
-		"Color": vec4 "128, 128, 128, 255"
-	},
-	"Button.Hint":
-	{
-		"Bitmap": "styles/default/textures/button_hint.png",
 		"Type": "slice",
 		"Margin": int "4"
 	},
@@ -638,7 +645,7 @@
 		join: "PropertyWidget"
 	},
 
-	// Icons
+	// DiskBrowser
 	"FDiskBrowser.Icon.Directory":
 	{
 		"Bitmap": "styles/default/textures/icon_folder.png",
@@ -658,17 +665,17 @@
 		"Color": vec4 "0, 0, 0, 127",
 		"Margin": int "4"
 	},
-	"SectionButton.Active":
-	{
-		"Type": "compound",
-		"Brushes": [ "SectionButton.Inactive", "Highlight" ]
-	},
 	"SectionButton.Inactive":
 	{
 		"Bitmap": "styles/default/textures/selection.png",
 		"Type": "slice",
 		"Color": vec4 "0, 0, 0, 89",
 		"Margin": int "4"
+	},
+	"SectionButton.Active":
+	{
+		"Type": "compound",
+		"Brushes": [ "SectionButton.Inactive", "Highlight" ]
 	},
 	"Icon.Playing":
 	{
@@ -689,13 +696,6 @@
 		"HorizontalAlignment": "center",
 		"VerticalAlignment": "center"
 	},
-	"Icon.Stop":
-	{
-		"Bitmap": "styles/default/textures/icon_stop.png",
-		"Type": "image",
-		"HorizontalAlignment": "center",
-		"VerticalAlignment": "center"
-	},
 	"Icon.Pause":
 	{
 		"Bitmap": "styles/default/textures/icon_pause.png",
@@ -703,9 +703,9 @@
 		"HorizontalAlignment": "center",
 		"VerticalAlignment": "center"
 	},
-	"Icon.Next":
+	"Icon.Stop":
 	{
-		"Bitmap": "styles/default/textures/icon_next.png",
+		"Bitmap": "styles/default/textures/icon_stop.png",
 		"Type": "image",
 		"HorizontalAlignment": "center",
 		"VerticalAlignment": "center"
@@ -713,6 +713,13 @@
 	"Icon.Previous":
 	{
 		"Bitmap": "styles/default/textures/icon_prev.png",
+		"Type": "image",
+		"HorizontalAlignment": "center",
+		"VerticalAlignment": "center"
+	},
+	"Icon.Next":
+	{
+		"Bitmap": "styles/default/textures/icon_next.png",
 		"Type": "image",
 		"HorizontalAlignment": "center",
 		"VerticalAlignment": "center"
