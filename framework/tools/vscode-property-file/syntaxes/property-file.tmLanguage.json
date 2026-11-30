@@ -1,0 +1,163 @@
+{
+	"name": "Property File",
+	"scopeName": "source.property-file",
+	"patterns": [
+		{ "include": "#map-body" }
+	],
+	"repository": {
+		"comment": {
+			"patterns": [
+				{
+					"name": "comment.line.double-slash.property-file",
+					"match": "//.*$"
+				},
+				{
+					"name": "comment.block.property-file",
+					"begin": "/\\*",
+					"end": "\\*/",
+					"patterns": [
+						{
+							"name": "invalid.illegal.comment-character.property-file",
+							"match": "[*/]"
+						}
+					]
+				}
+			]
+		},
+		"invalid": {
+			"name": "invalid.illegal.token.property-file",
+			"match": "[a-z][a-z0-9]*|\\S"
+		},
+		"comma": {
+			"name": "punctuation.separator.comma.property-file",
+			"match": ","
+		},
+		"key-string": {
+			"patterns": [
+				{
+					"name": "support.type.property-name.property-file",
+					"begin": "\"",
+					"end": "\"",
+					"beginCaptures": { "0": { "name": "punctuation.support.type.property-name.begin.property-file" } },
+					"endCaptures": { "0": { "name": "punctuation.support.type.property-name.end.property-file" } }
+				},
+				{
+					"name": "support.type.property-name.property-file",
+					"begin": "''",
+					"end": "''",
+					"beginCaptures": { "0": { "name": "punctuation.support.type.property-name.begin.property-file" } },
+					"endCaptures": { "0": { "name": "punctuation.support.type.property-name.end.property-file" } },
+					"patterns": [
+						{
+							"name": "invalid.illegal.quote-in-raw-string.property-file",
+							"match": "'"
+						}
+					]
+				}
+			]
+		},
+		"value-string": {
+			"patterns": [
+				{
+					"name": "string.quoted.double.property-file",
+					"begin": "\"",
+					"end": "\"",
+					"beginCaptures": { "0": { "name": "punctuation.definition.string.begin.property-file" } },
+					"endCaptures": { "0": { "name": "punctuation.definition.string.end.property-file" } }
+				},
+				{
+					"name": "string.quoted.other.raw.property-file",
+					"begin": "''",
+					"end": "''",
+					"beginCaptures": { "0": { "name": "punctuation.definition.string.begin.property-file" } },
+					"endCaptures": { "0": { "name": "punctuation.definition.string.end.property-file" } },
+					"patterns": [
+						{
+							"name": "invalid.illegal.quote-in-raw-string.property-file",
+							"match": "'"
+						}
+					]
+				}
+			]
+		},
+		"datatype": {
+			"name": "storage.type.property-file",
+			"match": "(?<![a-z0-9])(?:int64|int|bool|float|vec2|vec3|vec4|mat4|string)(?![a-z0-9])"
+		},
+		"sequential": {
+			"name": "keyword.other.sequential.property-file",
+			"match": "(?<![a-z0-9])sequential(?![a-z0-9])"
+		},
+		"map": {
+			"name": "meta.map.property-file",
+			"begin": "\\{",
+			"end": "\\}",
+			"beginCaptures": { "0": { "name": "punctuation.definition.dictionary.begin.property-file" } },
+			"endCaptures": { "0": { "name": "punctuation.definition.dictionary.end.property-file" } },
+			"patterns": [
+				{ "include": "#map-body" }
+			]
+		},
+		"array": {
+			"name": "meta.array.property-file",
+			"begin": "\\[",
+			"end": "\\]",
+			"beginCaptures": { "0": { "name": "punctuation.definition.array.begin.property-file" } },
+			"endCaptures": { "0": { "name": "punctuation.definition.array.end.property-file" } },
+			"patterns": [
+				{ "include": "#comment" },
+				{ "include": "#datatype" },
+				{ "include": "#value-string" },
+				{ "include": "#map" },
+				{ "include": "#array" },
+				{ "include": "#comma" },
+				{ "include": "#invalid" }
+			]
+		},
+		"value": {
+			"name": "meta.value.property-file",
+			"begin": ":",
+			"end": "(?=[,}])",
+			"beginCaptures": { "0": { "name": "punctuation.separator.key-value.property-file" } },
+			"patterns": [
+				{ "include": "#comment" },
+				{ "include": "#datatype" },
+				{ "include": "#value-string" },
+				{ "include": "#map" },
+				{ "include": "#array" },
+				{ "include": "#invalid" }
+			]
+		},
+		"join": {
+			"name": "meta.join.property-file",
+			"begin": "(?<![a-z0-9])join(?![a-z0-9])",
+			"end": "(?=[,}])",
+			"beginCaptures": { "0": { "name": "keyword.control.join.property-file" } },
+			"patterns": [
+				{ "include": "#comment" },
+				{
+					"name": "punctuation.separator.key-value.property-file",
+					"match": ":"
+				},
+				{
+					"name": "keyword.other.file.property-file",
+					"match": "(?<![a-z0-9])file(?![a-z0-9])"
+				},
+				{ "include": "#value-string" },
+				{ "include": "#invalid" }
+			]
+		},
+		"map-body": {
+			"patterns": [
+				{ "include": "#comment" },
+				{ "include": "#sequential" },
+				{ "include": "#join" },
+				{ "include": "#key-string" },
+				{ "include": "#value" },
+				{ "include": "#map" },
+				{ "include": "#comma" },
+				{ "include": "#invalid" }
+			]
+		}
+	}
+}
