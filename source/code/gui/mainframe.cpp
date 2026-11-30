@@ -1797,9 +1797,14 @@ bool AMainFrame::Event_DropFile(FUserInterface*, const FSharedPtr<FWidgetEvent>&
 	const FPath& Path = FSafeCast<FWidgetEvent_Parameter<FPath>>(Event)->GetParameter();
 
 	if (Path.IsDirectoryPath())
+	{
 		OpenDirectory(Path, true);
+	}
 	else
-		OpenFiles({ Path }, true);
+	{
+		const bool bPlaylist = Path.GetFileExtension().CompareCaseInsensitive("m3u") == 0;
+		OpenFiles({ Path }, bPlaylist == false);
+	}
 
 	return true;
 }
