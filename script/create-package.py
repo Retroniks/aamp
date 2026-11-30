@@ -1,4 +1,5 @@
 import argparse
+import datetime
 import json
 import os
 import platform
@@ -48,8 +49,46 @@ def GetBamCommand():
 def GetBamFlags():
 	return ["--win-msvc-mode"] if IsWindows else []
 
+class Tee:
+	# Writes text to a console stream and the log of the run
+	def __init__(self, Stream, LogFile):
+		self.Stream = Stream
+		self.LogFile = LogFile
+
+	def write(self, Text):
+		self.Stream.write(Text)
+		self.LogFile.write(Text.replace("\n", os.linesep).encode("utf-8", "replace"))
+		self.LogFile.flush()
+		return len(Text)
+
+	def flush(self):
+		self.Stream.flush()
+		self.LogFile.flush()
+
+	def WriteBytes(self, Data):
+		self.Stream.flush()
+		self.Stream.buffer.write(Data)
+		self.Stream.buffer.flush()
+		self.LogFile.write(Data)
+		self.LogFile.flush()
+
+def OpenLog():
+	LogDirectory = os.path.join(RootPath, ".workspace", "package", "log")
+	os.makedirs(LogDirectory, exist_ok=True)
+	LogPathname = os.path.join(LogDirectory, "create-package-%s.log" % datetime.datetime.now().strftime("%Y%m%d-%H%M%S"))
+	LogFile = open(LogPathname, "wb")
+	sys.stdout = Tee(sys.stdout, LogFile)
+	sys.stderr = Tee(sys.stderr, LogFile)
+	print("Log: %s" % LogPathname)
+
 def Run(Arguments):
-	Process = subprocess.Popen(Arguments, cwd=RootPath)
+	# Output of the tools goes to the log too
+	Process = subprocess.Popen(Arguments, cwd=RootPath, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+	while True:
+		Data = Process.stdout.read1(65536)
+		if not Data:
+			break
+		sys.stdout.WriteBytes(Data)
 	Process.wait()
 	if Process.returncode != 0:
 		sys.exit(Process.returncode)
@@ -62,6 +101,41 @@ def BuildShaders(Target):
 		sys.exit("error: bam did not produce '%s'" % Compiler)
 	Run([Compiler, "-q", "-f=" + ShaderFormats, "-o=" + os.path.relpath(ShaderBinaryPath, RootPath), os.path.relpath(ShaderSourcePath, RootPath)])
 
+def CompileExclude(Pattern):
+	# Matches a data path or a directory above it, ** matches any number of directories and * and ? match within one name
+	Segments = Pattern.split("/")
+	Regex = ""
+	for Index, Segment in enumerate(Segments):
+		Last = Index == len(Segments) - 1
+		if Segment == "**":
+			Regex += ".*" if Last else "(?:[^/]+/)*"
+			continue
+		for Character in Segment:
+			if Character == "*":
+				Regex += "[^/]*"
+			elif Character == "?":
+				Regex += "[^/]"
+			else:
+				Regex += re.escape(Character)
+		if not Last:
+			Regex += "/"
+	return re.compile(Regex + "(?:/.*)?")
+
+def ListDataFiles(Excludes):
+	# List the data files that no exclude pattern matches and the patterns that matched a file
+	Files = []
+	UsedPatterns = set()
+	for Directory, _, Names in os.walk(DataPath):
+		for Name in Names:
+			Pathname = os.path.join(Directory, Name)
+			DataName = os.path.relpath(Pathname, DataPath).replace(os.sep, "/")
+			Matches = [Pattern for Pattern, Regex in Excludes if Regex.fullmatch(DataName)]
+			UsedPatterns.update(Matches)
+			if not Matches:
+				Files.append((DataName, Pathname))
+	Files.sort()
+	return Files, UsedPatterns
+
 def ReadManifest():
 	# Map each data directory in the manifest to its add-on pack and list the data files copied as they are next to the packs.
 	try:
@@ -70,6 +144,18 @@ def ReadManifest():
 	except (OSError, ValueError) as Error:
 		sys.exit("error: could not read '%s': %s" % (ManifestPath, Error))
 
+	# Exclude patterns are globs of paths in the data directory that leave the packs
+	Excludes = []
+	for Pattern in Manifest.get("exclude", []):
+		Pattern = Pattern.strip("/")
+		if not Pattern:
+			sys.exit("error: exclude pattern is empty")
+		Excludes.append((Pattern, CompileExclude(Pattern)))
+	DataFiles, UsedPatterns = ListDataFiles(Excludes)
+	for Pattern, _ in Excludes:
+		if Pattern not in UsedPatterns:
+			sys.exit("error: exclude pattern '%s' matches no file in '%s'" % (Pattern, DataPath))
+
 	AddonDirectories = {}
 	for Addon, Directories in sorted(Manifest["addons"].items()):
 		for Directory in Directories:
@@ -77,8 +163,8 @@ def ReadManifest():
 			Pathname = os.path.join(DataPath, Directory)
 			if not Directory or not os.path.isdir(Pathname):
 				sys.exit("error: add-on '%s' lists '%s', which is not a directory in '%s'" % (Addon, Directory, DataPath))
-			if not any(Names for _, _, Names in os.walk(Pathname)):
-				sys.exit("error: add-on '%s' lists '%s', which has no files" % (Addon, Directory))
+			if not any(Name.startswith(Directory + "/") for Name, _ in DataFiles):
+				sys.exit("error: add-on '%s' lists '%s', which has no files that are not excluded" % (Addon, Directory))
 			for Other, OtherAddon in AddonDirectories.items():
 				if Directory == Other or Directory.startswith(Other + "/") or Other.startswith(Directory + "/"):
 					sys.exit("error: add-on '%s' lists '%s', which overlaps '%s' of add-on '%s'" % (Addon, Directory, Other, OtherAddon))
@@ -98,18 +184,16 @@ def ReadManifest():
 			Addon = next((Addon for Directory, Addon in AddonDirectories.items() if Name.startswith(Directory + "/")), None)
 			if Addon is not None:
 				sys.exit("error: loose file '%s' is in a directory of add-on '%s'" % (Source, Addon))
+			Pattern = next((Pattern for Pattern, Regex in Excludes if Regex.fullmatch(Name)), None)
+			if Pattern is not None:
+				sys.exit("error: loose file '%s' is excluded by '%s'" % (Source, Pattern))
 		if any(Name == Other for Other, _, _ in LooseFiles):
 			sys.exit("error: loose file '%s' is listed twice or has the package path '%s' of another loose file" % (Source, Name))
 		LooseFiles.append((Name, Pathname, InData))
-	return AddonDirectories, LooseFiles
+	return AddonDirectories, LooseFiles, Excludes
 
-def CollectAddonArchives(AddonDirectories, LooseFiles):
-	Files = []
-	for Directory, _, Names in os.walk(DataPath):
-		for Name in Names:
-			Pathname = os.path.join(Directory, Name)
-			Files.append((os.path.relpath(Pathname, DataPath).replace(os.sep, "/"), Pathname))
-	Files.sort()
+def CollectAddonArchives(AddonDirectories, LooseFiles, Excludes):
+	Files, _ = ListDataFiles(Excludes)
 
 	LooseDataNames = {Name for Name, _, InData in LooseFiles if InData}
 	Archives = {PkName: []}
@@ -174,6 +258,7 @@ def CleanDirectory(Pathname):
 	os.makedirs(Pathname)
 
 def Main():
+	OpenLog()
 	Version = ReadVersion()
 	DefaultDirectory = ".workspace/package/aamp-" + Version
 	DefaultCliDirectory = ".workspace/package/aamp-cli-" + Version
@@ -187,7 +272,7 @@ def Main():
 	print("Target: %s" % Target)
 
 	# Validate the manifest before deleting the previous package.
-	AddonDirectories, LooseFiles = ReadManifest()
+	AddonDirectories, LooseFiles, Excludes = ReadManifest()
 
 	# Save the old pack CRCs before cleanup so we can report what changed.
 	OutPaths = [os.path.abspath(Arguments.out) + Suffix for Suffix, _ in Variants]
@@ -216,7 +301,7 @@ def Main():
 
 	BuildShaders(Target)
 
-	Archives = CollectAddonArchives(AddonDirectories, LooseFiles)
+	Archives = CollectAddonArchives(AddonDirectories, LooseFiles, Excludes)
 	for OutPath in OutPaths:
 		print("")
 		print("Packaging to %s" % OutPath)

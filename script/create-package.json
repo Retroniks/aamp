@@ -6,5 +6,9 @@
 	},
 	"loose-files": [
 		"source/data/demosongs.zip"
+	],
+	"exclude": [
+		"app/aamp.manifest",
+		"app/icon.ico"
 	]
 }
