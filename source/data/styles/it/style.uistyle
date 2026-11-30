@@ -401,33 +401,33 @@
 	{
 		"Color": vec4 "255, 255, 255, 0"
 	},
-	"Divider.Horizontal":
+	"Divider.Vertical":
 	{
 		"Bitmap": "styles/it/textures/divider_horizontal.png",
 		"Type": "slice",
 		"Margin": int "0"
 	},
-	"Divider.Vertical":
+	"Divider.Horizontal":
 	{
 		"Bitmap": "styles/it/textures/divider_vertical.png",
 		"Type": "slice",
 		"Margin": int "0"
 	},
-	"Divider.Horizontal.Dragging":
-	{
-		join: "Divider.Horizontal"
-	},
-	"Menu.Separator":
-	{
-		join: "Divider.Horizontal"
-	},
 	"Divider.Vertical.Dragging":
 	{
 		join: "Divider.Vertical"
 	},
-	"DockHandle":
+	"Menu.Separator":
 	{
 		join: "Divider.Vertical"
+	},
+	"Divider.Horizontal.Dragging":
+	{
+		join: "Divider.Horizontal"
+	},
+	"DockHandle":
+	{
+		join: "Divider.Horizontal"
 	},
 	"ScrollBar.Vertical.Background":
 	{

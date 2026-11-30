@@ -431,25 +431,25 @@
 		join: "Selection.Active",
 		"Color": vec4 "255, 255, 255, 96"
 	},
-	"Divider.Horizontal":
-	{
-		"Bitmap": "styles/digitrakker/textures/splitter_horizontal.png",
-		"Type": "slice",
-		"Margin": int "1"
-	},
-	"Divider.Horizontal.Dragging":
-	{
-		join: "Divider.Horizontal"
-	},
 	"Divider.Vertical":
 	{
-		"Bitmap": "styles/digitrakker/textures/splitter.png",
+		"Bitmap": "styles/digitrakker/textures/splitter_horizontal.png",
 		"Type": "slice",
 		"Margin": int "1"
 	},
 	"Divider.Vertical.Dragging":
 	{
 		join: "Divider.Vertical"
+	},
+	"Divider.Horizontal":
+	{
+		"Bitmap": "styles/digitrakker/textures/splitter.png",
+		"Type": "slice",
+		"Margin": int "1"
+	},
+	"Divider.Horizontal.Dragging":
+	{
+		join: "Divider.Horizontal"
 	},
 	"DockHandle":
 	{
