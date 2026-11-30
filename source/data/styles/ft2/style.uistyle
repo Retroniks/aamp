@@ -1,4 +1,4 @@
-// Fasttracker II inspired colors and pixel controls
+// Fasttracker II inspired colors
 "Name": "Fasttracker II",
 "Flags": "-animate+dropshadow",
 
@@ -74,7 +74,16 @@
 	},
 	"MainFrame.PositionSlider":
 	{
-		join: "FSlider"
+		join: "FSlider",
+		"Margin": "0, 2, 0, 1"
+	},
+	"MainFrame.PlaylistFilter":
+	{
+		"Margin": "0, 0, 0, 2"
+	},
+	"MainFrame.VolumeGroup":
+	{
+		"Margin": "0, 0, 0, 1"
 	},
 	"FPropertyWidget.Value":
 	{

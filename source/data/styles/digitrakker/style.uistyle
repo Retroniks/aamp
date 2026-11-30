@@ -1,4 +1,4 @@
-// Digitrakker inspired colors and pixel controls
+// Digitrakker inspired colors
 "Name": "Digitrakker",
 "Flags": "-animate+dropshadow",
 
@@ -91,7 +91,12 @@
 	},
 	"MainFrame.PositionSlider":
 	{
-		join: "FSlider"
+		join: "FSlider",
+		"Margin": "0, 0, 0, 0"
+	},
+	"MainFrame.VolumeGroup":
+	{
+		"Margin": "0, 0, 0, 0"
 	},
 	"FPropertyWidget.Value":
 	{
@@ -367,7 +372,8 @@
 	},
 	"MainFrame.PlaylistFilter":
 	{
-		join: "FTextBox"
+		join: "FTextBox",
+		"Margin": "0, 0, 0, 0"
 	},
 	"RenderWavDialog.Target":
 	{

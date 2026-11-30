@@ -82,7 +82,13 @@
 	{
 		"Margin": "0, 0, 0, 4"
 	},
-	"MainFrame.VerticalSplit":
+	"MainFrame.Divider.Horizontal":
+	{
+		join: "FDivider.Horizontal",
+		"Margin": "1, 0",
+		"Padding": "1, 0"
+	},
+	"MainFrame.Layer":
 	{
 		"Margin": int "4"
 	},
@@ -93,11 +99,11 @@
 	},
 	"MainFrame.PlaylistFilter":
 	{
-		"Margin": "0, 0, 0, 2"
+		"Margin": "0, 0, 0, 1"
 	},
 	"MainFrame.VolumeGroup":
 	{
-		"Margin": "0, 0, 0, 2"
+		"Margin": "0, 0, 0, 1"
 	},
 	"MainFrame.VolumeIcon":
 	{
@@ -109,17 +115,17 @@
 	},
 	"MainFrame.Sections":
 	{
-		"Margin": "6, 6, 6, 0"
+		"Margin": "0, 4, 0, 0"
 	},
 	"MainFrame.SectionButton":
 	{
-		"Margin": "1, 1",
+		"Margin": "0, 0, 2, 0",
 		"FixedWidth": int "75",
 		"FixedHeight": int "20"
 	},
 	"MainFrame.PositionSlider":
 	{
-		"Margin": "0, 0, 0, 0",
+		"Margin": "0, 1, 0, 1",
 		"FixedHeight": int "18"
 	},
 	"MainFrame.InstrumentName":
@@ -135,15 +141,17 @@
 		"Font": "FixedSys",
 		"HorizontalAlignment": "right"
 	},
+	"MainFrame.PlaybackInfoRow":
+	{
+		"Margin": "0, 4, 0, 0"
+	},
 	"MainFrame.PlaybackInfo":
 	{
-		"Margin": "0, 0, 4, 0",
 		"Font": "FixedSys",
 		"HorizontalAlignment": "left"
 	},
 	"MainFrame.ModuleName":
 	{
-		"Margin": "0, 0, 4, 0",
 		"Font": "FixedSys",
 		"HorizontalAlignment": "right"
 	},
@@ -214,7 +222,6 @@
 	//
 	"APatternView":
 	{
-		"Margin": "4, 4, 1, 4",
 		"Font": "FixedSys",
 		"WidgetProperties":
 		{

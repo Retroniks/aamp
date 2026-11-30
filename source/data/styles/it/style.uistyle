@@ -1,4 +1,4 @@
-// Impulse Tracker inspired colors and pixel controls
+// Impulse Tracker inspired colors
 "Name": "Impulse Tracker",
 "Flags": "-animate-dropshadow",
 
@@ -71,7 +71,12 @@
 	},
 	"MainFrame.PositionSlider":
 	{
-		join: "FSlider"
+		join: "FSlider",
+		"Margin": "0, 0, 0, 0"
+	},
+	"MainFrame.VolumeGroup":
+	{
+		"Margin": "0, 0, 0, 0"
 	},
 	"FPropertyWidget.Value":
 	{
@@ -240,6 +245,7 @@
 	},
 	"MainFrame.PlaylistFilter":
 	{
+		"Margin": "0, 0, 0, 0",
 		"TextColor": "Value"
 	},
 	"MainFrame.PlaybackInfo":

@@ -8,8 +8,8 @@
 	{
 		"Class": "FSplitLayoutVertical",
 		"SplitPosition": "first",
-		"Style": "MainFrame.VerticalSplit",
-		"Name": "MainFrame.VerticalSplit",
+		"Style": "MainFrame.Layer",
+		"Name": "MainFrame.Layer",
 
 		{
 			"Class": "FMenuBar",
@@ -43,6 +43,7 @@
 		{
 			"Class": "FSplitLayoutHorizontal",
 			"Name": "MainFrame.Split",
+			"DividerStyle": "MainFrame.Divider.Horizontal",
 			"SplitPosition": "first",
 			"SplitPercent": int "25",
 			"bResizable": bool "true",
@@ -181,7 +182,7 @@
 							"Style": "MainFrame.Comment",
 							"Name": "MainFrame.Comment",
 							"Text": "",
-                        	"UsageText": "Empty or not available"
+							"UsageText": "Empty or not available"
 						}
 					},
 					{
@@ -196,6 +197,7 @@
 
 					{
 						"Class": "FFlowLayoutHorizontal",
+						"Style": "MainFrame.PlaybackInfoRow",
 
 						{
 							"Class": "FTextBox",
