@@ -305,7 +305,11 @@
 		"Animation": "+fade",
 		"VerticalAlignment": "center",
 		"HorizontalAlignment": "center",
-		"Padding": "6"
+		"Padding": "4"
+	},
+	"RenderWavDialog.Content":
+	{
+		"Margin": "8"
 	},
 	"RenderWavDialog.Caption":
 	{
@@ -317,35 +321,11 @@
 	{
 		"Margin": "0, 8, 0, 24"
 	},
-	"RenderWavDialog.CheckBox":
-	{
-		join: "FLabel",
-		"Margin": "8, 2"
-	},
 	"RenderWavDialog.Label":
 	{
 		join: "FLabel",
-		"Margin": "8, 2"
-	},
-	"RenderWavDialog.Target":
-	{
-		join: "FTextBox",
-		"Margin": "8, 2"
-	},
-	"RenderWavDialog.Ceiling":
-	{
-		join: "FTextBox",
-		"Margin": "8, 2"
-	},
-	"RenderWavDialog.SampleRate":
-	{
-		join: "FComboBox",
-		"Margin": "8, 2"
-	},
-	"RenderWavDialog.BitDepth":
-	{
-		join: "FComboBox",
-		"Margin": "8, 2"
+		"Margin": "8, 0",
+		"TextStyle": "+align_right"
 	},
 	"RenderWavDialog.Button":
 	{
@@ -354,13 +334,13 @@
 	},
 	"RenderWavProgress":
 	{
-		"SizeRule": "auto",
 		"Brush": "Window",
 		"ShadowBrush": "Shadow",
+		"SizeRule": "auto",
 		"Animation": "+fade",
 		"VerticalAlignment": "center",
 		"HorizontalAlignment": "center",
-		"Padding": "6"
+		"Padding": "4"
 	},
 	"RenderWavProgress.Message":
 	{

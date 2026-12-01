@@ -9,92 +9,89 @@
 		"Text": "Render to WAV"
 	},
 	{
-		"Class": "FCheckBox",
-		"Style": "RenderWavDialog.CheckBox",
-		"Name": "RenderWavDialog.Overwrite",
-		"Text": "Overwrite",
-		"Event": "RenderWavDialog:OnToggleOption"
-	},
-	{
-		"Class": "FCheckBox",
-		"Style": "RenderWavDialog.CheckBox",
-		"Name": "RenderWavDialog.SplitSections",
-		"Text": "Split Sections",
-		"Event": "RenderWavDialog:OnToggleOption"
-	},
-	{
-		"Class": "FCheckBox",
-		"Style": "RenderWavDialog.CheckBox",
-		"Name": "RenderWavDialog.RenderStems",
-		"Text": "Split Channels (stems)",
-		"Event": "RenderWavDialog:OnToggleOption"
-	},
-	{
-		"Class": "FCheckBox",
-		"Style": "RenderWavDialog.CheckBox",
-		"Name": "RenderWavDialog.Normalize",
-		"Text": "Loudness Normalization (ITU-R BS.1770-4 / EBU R128)",
-		"Event": "RenderWavDialog:OnToggleOption"
-	},
-	{
-		"Class": "FGridLayout",
-		"LayoutRows": int "4",
-		"LayoutColumns": int "2",
-		"Style": "RenderWavDialog.OptionsGrid",
+		"Class": "FStackLayout",
+		"Style": "RenderWavDialog.Content",
 
 		{
-			"LayoutSlot": int "0",
-			"Class": "FLabel",
-			"Style": "RenderWavDialog.Label",
-			"Text": "Target"
+			"Class": "FCheckBox",
+			"Name": "RenderWavDialog.Overwrite",
+			"Text": "Overwrite",
+			"Event": "RenderWavDialog:OnToggleOption"
 		},
 		{
-			"LayoutSlot": int "1",
-			"Class": "FTextBox",
-			"Style": "RenderWavDialog.Target",
-			"Name": "RenderWavDialog.Target",
-			"Suffix": " LUFS",
-			"TypeEvent": "RenderWavDialog:OnType"
+			"Class": "FCheckBox",
+			"Name": "RenderWavDialog.SplitSections",
+			"Text": "Split Sections",
+			"Event": "RenderWavDialog:OnToggleOption"
 		},
 		{
-			"LayoutSlot": int "2",
-			"Class": "FLabel",
-			"Style": "RenderWavDialog.Label",
-			"Text": "Limiter Ceiling"
+			"Class": "FCheckBox",
+			"Name": "RenderWavDialog.RenderStems",
+			"Text": "Split Channels (stems)",
+			"Event": "RenderWavDialog:OnToggleOption"
 		},
 		{
-			"LayoutSlot": int "3",
-			"Class": "FTextBox",
-			"Style": "RenderWavDialog.Ceiling",
-			"Name": "RenderWavDialog.Ceiling",
-			"Suffix": " dBFS",
-			"TypeEvent": "RenderWavDialog:OnType"
+			"Class": "FCheckBox",
+			"Name": "RenderWavDialog.Normalize",
+			"Text": "Loudness Normalization (ITU-R BS.1770-4 / EBU R128)",
+			"Event": "RenderWavDialog:OnToggleOption"
 		},
 		{
-			"LayoutSlot": int "4",
-			"Class": "FLabel",
-			"Style": "RenderWavDialog.Label",
-			"Text": "Sample Rate"
-		},
-		{
-			"LayoutSlot": int "5",
-			"Class": "FComboBox",
-			"Style": "RenderWavDialog.SampleRate",
-			"Name": "RenderWavDialog.SampleRate",
-			"Values": [ "44100", "48000", "96000", "192000" ]
-		},
-		{
-			"LayoutSlot": int "6",
-			"Class": "FLabel",
-			"Style": "RenderWavDialog.Label",
-			"Text": "Bit Depth"
-		},
-		{
-			"LayoutSlot": int "7",
-			"Class": "FComboBox",
-			"Style": "RenderWavDialog.BitDepth",
-			"Name": "RenderWavDialog.BitDepth",
-			"Values": [ "16-bit", "24-bit", "32-bit float" ]
+			"Class": "FGridLayout",
+			"LayoutRows": int "4",
+			"LayoutColumns": int "2",
+			"Style": "RenderWavDialog.OptionsGrid",
+
+			{
+				"LayoutSlot": int "0",
+				"Class": "FLabel",
+				"Style": "RenderWavDialog.Label",
+				"Text": "Target"
+			},
+			{
+				"LayoutSlot": int "1",
+				"Class": "FTextBox",
+				"Name": "RenderWavDialog.Target",
+				"Suffix": " LUFS",
+				"TypeEvent": "RenderWavDialog:OnType"
+			},
+			{
+				"LayoutSlot": int "2",
+				"Class": "FLabel",
+				"Style": "RenderWavDialog.Label",
+				"Text": "Limiter Ceiling"
+			},
+			{
+				"LayoutSlot": int "3",
+				"Class": "FTextBox",
+				"Name": "RenderWavDialog.Ceiling",
+				"Suffix": " dBFS",
+				"TypeEvent": "RenderWavDialog:OnType"
+			},
+			{
+				"LayoutSlot": int "4",
+				"Class": "FLabel",
+				"Style": "RenderWavDialog.Label",
+				"Text": "Sample Rate"
+			},
+			{
+				"LayoutSlot": int "5",
+				"Class": "FComboBox",
+				"Name": "RenderWavDialog.SampleRate",
+				"Values": [ "44100", "48000", "96000", "192000" ]
+			},
+			{
+				"LayoutSlot": int "6",
+				"Class": "FLabel",
+				"Style": "RenderWavDialog.Label",
+				"Text": "Bit Depth"
+			},
+			{
+				"LayoutSlot": int "7",
+				"Class": "FComboBox",
+				"Name": "RenderWavDialog.BitDepth",
+				"Values": [ "16-bit", "24-bit", "32-bit float" ]
+			}
 		}
 	},
 	{

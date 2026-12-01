@@ -379,29 +379,9 @@
 	{
 		join: "FLabel"
 	},
-	"RenderWavDialog.CheckBox":
-	{
-		"Padding": "4pt, 2pt"
-	},
 	"RenderWavDialog.Label":
 	{
 		join: "FLabel"
-	},
-	"RenderWavDialog.Target":
-	{
-		join: "FTextBox"
-	},
-	"RenderWavDialog.Ceiling":
-	{
-		join: "FTextBox"
-	},
-	"RenderWavDialog.SampleRate":
-	{
-		join: "FComboBox"
-	},
-	"RenderWavDialog.BitDepth":
-	{
-		join: "FComboBox"
 	},
 	"RenderWavDialog.Button":
 	{

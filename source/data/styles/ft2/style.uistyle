@@ -254,21 +254,9 @@
 	{
 		join: "FLabel"
 	},
-	"RenderWavDialog.CheckBox":
-	{
-		join: "FLabel"
-	},
 	"RenderWavDialog.Label":
 	{
 		join: "FLabel"
-	},
-	"RenderWavDialog.SampleRate":
-	{
-		join: "FComboBox"
-	},
-	"RenderWavDialog.BitDepth":
-	{
-		join: "FComboBox"
 	},
 	"RenderWavDialog.Button":
 	{

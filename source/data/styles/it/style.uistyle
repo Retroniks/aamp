@@ -276,29 +276,9 @@
 	{
 		join: "FLabel"
 	},
-	"RenderWavDialog.CheckBox":
-	{
-		join: "FLabel"
-	},
 	"RenderWavDialog.Label":
 	{
 		join: "FLabel"
-	},
-	"RenderWavDialog.Target":
-	{
-		"TextColor": "Value"
-	},
-	"RenderWavDialog.Ceiling":
-	{
-		"TextColor": "Value"
-	},
-	"RenderWavDialog.SampleRate":
-	{
-		join: "FComboBox"
-	},
-	"RenderWavDialog.BitDepth":
-	{
-		join: "FComboBox"
 	},
 	"RenderWavDialog.Button":
 	{

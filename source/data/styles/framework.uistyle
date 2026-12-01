@@ -170,7 +170,7 @@
 	"Animation": "+fade",
 	"VerticalAlignment": "center",
 	"HorizontalAlignment": "center",
-	"Padding": "6",
+	"Padding": "4",
 	"MinWidth": int "300",
 	"MinHeight": int "75"
 },
@@ -201,7 +201,7 @@
 	"Animation": "+fade",
 	"VerticalAlignment": "center",
 	"HorizontalAlignment": "center",
-	"Padding": "6",
+	"Padding": "4",
 	"Margin": "25%, 25%"
 },
 "FDiskBrowser.FileList":
@@ -248,7 +248,7 @@
 	"HorizontalAlignment": "right",
 	"Brush": "Window",
 	"ShadowBrush": "Shadow",
-	"Padding": "6"
+	"Padding": "4"
 },
 "FColorPicker.HSVPanel":
 {
