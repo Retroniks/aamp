@@ -15,8 +15,6 @@ class FGridLayout : public FCompoundWidgetMapped
 	F_CLASS_DECLARE(FGridLayout, FCompoundWidgetMapped);
 
 public:
-	FGridLayout() : m_nRows(1), m_nColumns(1) { }
-
 	// Setup grid layout
 	virtual bool Setup(const FPropertyMapStringKey&) override;
 	// Arrange children
@@ -27,8 +25,8 @@ protected:
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override;
 
 private:
-	int m_nRows;
-	int m_nColumns;
+	int m_nRows = 1;
+	int m_nColumns = 1;
 };
 
 F_CLASS_REGISTER(FGridLayout);
