@@ -25,7 +25,7 @@ GuiExecutable = "aamp" + ExeSuffix
 CliExecutable = "aamp-cli" + ExeSuffix
 PkName = "aamp.pk"
 AddonPath = "addons/"
-ManifestPath = os.path.join(RootPath, "script", "create-package.json")
+ManifestPath = os.path.join(RootPath, "script", "build-package.json")
 
 # Each variant pairs a package directory suffix with extra bam arguments.
 Variants = [
@@ -80,7 +80,7 @@ class Tee:
 def OpenLog():
 	LogDirectory = os.path.join(RootPath, ".workspace", "package", "log")
 	os.makedirs(LogDirectory, exist_ok=True)
-	LogPathname = os.path.join(LogDirectory, "create-package-%s.log" % datetime.datetime.now().strftime("%Y%m%d-%H%M%S"))
+	LogPathname = os.path.join(LogDirectory, "build-package-%s.log" % datetime.datetime.now().strftime("%Y%m%d-%H%M%S"))
 	LogFile = open(LogPathname, "wb")
 	sys.stdout = Tee(sys.stdout, LogFile)
 	sys.stderr = Tee(sys.stderr, LogFile)
