@@ -7,7 +7,9 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import zipfile
+from contextlib import ExitStack
 
 RootPath = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DataPath = os.path.join(RootPath, "source", "data")
@@ -15,7 +17,8 @@ ShaderSourcePath = os.path.join(RootPath, "source", "code", "shaders")
 ShaderBinaryPath = os.path.join(DataPath, "shaders")
 ShaderFormats = "opengl3,spirv"
 VersionHeaderPath = os.path.join(RootPath, "source", "code", "common", "common.h")
-IsWindows = platform.system() == "Windows"
+HostSystem = platform.system()
+IsWindows = HostSystem == "Windows"
 ExeSuffix = ".exe" if IsWindows else ""
 GuiExecutable = "aamp" + ExeSuffix
 # The CLI reads no data, so its package has the executable only
@@ -41,10 +44,12 @@ def ReadVersion():
 		sys.exit("error: A_VERSION string not found in '%s'" % VersionHeaderPath)
 	return Match.group(1)
 
-def GetBamCommand():
-	if IsWindows:
-		return [os.path.join(RootPath, "framework", "tools", "bam.exe")]
-	return ["bam"]
+def GetBamCommand(Target):
+	Bam = os.path.join(RootPath, "framework", "tools", "bam.exe") if IsWindows else "bam"
+	Command = [Bam]
+	if Target is not None:
+		Command.append("target=" + Target)
+	return Command
 
 def GetBamFlags():
 	return ["--win-msvc-mode"] if IsWindows else []
@@ -93,10 +98,11 @@ def Run(Arguments):
 	if Process.returncode != 0:
 		sys.exit(Process.returncode)
 
-def BuildShaders(Target):
+def BuildShaders(Target, ToolPath):
 	# Build the shader compiler separately from the packaged executables.
-	Run(GetBamCommand() + ["config=optimized", "target=" + Target, "unit=shadercompiler"] + GetBamFlags())
-	Compiler = os.path.join(RootPath, ".bam", Target, "optimized", "exe", "shadercompiler" + ExeSuffix)
+	os.makedirs(ToolPath)
+	Run(GetBamCommand(Target) + ["config=optimized", "unit=shadercompiler", "postcopy=" + ToolPath] + GetBamFlags())
+	Compiler = os.path.join(ToolPath, "shadercompiler" + ExeSuffix)
 	if not os.path.isfile(Compiler):
 		sys.exit("error: bam did not produce '%s'" % Compiler)
 	Run([Compiler, "-q", "-f=" + ShaderFormats, "-o=" + os.path.relpath(ShaderBinaryPath, RootPath), os.path.relpath(ShaderSourcePath, RootPath)])
@@ -251,11 +257,41 @@ def PrintPkDiff(ArchiveName, OldCrcs, NewCrcs):
 		for Entry in Names:
 			print("  %-8s%s" % (Label, Entry))
 
-def CleanDirectory(Pathname):
-	if os.path.isdir(Pathname):
-		print("Cleaning %s" % Pathname)
-		shutil.rmtree(Pathname)
-	os.makedirs(Pathname)
+def ValidateOutputPaths(Paths):
+	ResolvedPaths = []
+	for Pathname in Paths:
+		if os.path.lexists(Pathname) and (os.path.islink(Pathname) or not os.path.isdir(Pathname)):
+			sys.exit("error: package destination '%s' must be a directory" % Pathname)
+		Resolved = os.path.normcase(os.path.realpath(Pathname)).rstrip(os.sep) + os.sep
+		if any(Resolved.startswith(Other) or Other.startswith(Resolved) for Other in ResolvedPaths):
+			sys.exit("error: package destinations must be different and must not contain one another")
+		ResolvedPaths.append(Resolved)
+
+def StagePackage(Destination, Stack):
+	# Stage beside the destination so publishing can use a directory rename.
+	Parent = os.path.dirname(Destination)
+	os.makedirs(Parent, exist_ok=True)
+	Staging = Stack.enter_context(tempfile.TemporaryDirectory(prefix=".aamp-package-", dir=Parent))
+	Package = os.path.join(Staging, "package")
+	os.mkdir(Package)
+	return Package
+
+def PublishPackages(Packages):
+	Replaced = []
+	try:
+		for Destination, Package in Packages:
+			Previous = os.path.join(os.path.dirname(Package), "previous")
+			if os.path.isdir(Destination):
+				os.replace(Destination, Previous)
+			Replaced.append((Destination, Package, Previous))
+			os.replace(Package, Destination)
+	except OSError:
+		for Destination, Package, Previous in reversed(Replaced):
+			if os.path.isdir(Destination):
+				os.replace(Destination, Package)
+			if os.path.isdir(Previous):
+				os.replace(Previous, Destination)
+		raise
 
 def Main():
 	OpenLog()
@@ -263,65 +299,66 @@ def Main():
 	DefaultDirectory = ".workspace/package/aamp-" + Version
 	DefaultCliDirectory = ".workspace/package/aamp-cli-" + Version
 	Parser = argparse.ArgumentParser(description="Build aamp and aamp-cli in release for default and legacy CPUs (SSE4), package each aamp build with data and add-on packs and the loose files of the manifest and each aamp-cli build on its own")
-	Parser.add_argument("--out", default=os.path.join(RootPath, DefaultDirectory), help="destination directory of the default aamp build, which is deleted first, the legacy CPU build goes to the same path with -legacy-cpu added (default: " + DefaultDirectory + ")")
-	Parser.add_argument("--cli-out", default=os.path.join(RootPath, DefaultCliDirectory), help="destination directory of the default aamp-cli build, which is deleted first, the legacy CPU build goes to the same path with -legacy-cpu added (default: " + DefaultCliDirectory + ")")
-	Parser.add_argument("--target", required=True, choices=("win", "win-clang"), help="bam target to build (create-package.bat uses win-clang)")
+	Parser.add_argument("--out", default=os.path.join(RootPath, DefaultDirectory), help="destination directory of the default aamp build, the legacy CPU build adds -legacy-cpu (default: " + DefaultDirectory + ")")
+	Parser.add_argument("--cli-out", default=os.path.join(RootPath, DefaultCliDirectory), help="destination directory of the default aamp-cli build, the legacy CPU build adds -legacy-cpu (default: " + DefaultCliDirectory + ")")
+	Parser.add_argument("--target", help="target passed to bam (uses bam's default if omitted)")
 	Arguments = Parser.parse_args()
 
+	if HostSystem in ("FreeBSD", "Linux") and platform.machine().lower() not in ("amd64", "x86_64"):
+		sys.exit("error: FreeBSD and Linux packaging requires an x86-64 host")
+
 	Target = Arguments.target
-	print("Target: %s" % Target)
+	print("Target: %s" % ("bam default" if Target is None else Target))
 
-	# Validate the manifest before deleting the previous package.
 	AddonDirectories, LooseFiles, Excludes = ReadManifest()
-
-	# Save the old pack CRCs before cleanup so we can report what changed.
 	OutPaths = [os.path.abspath(Arguments.out) + Suffix for Suffix, _ in Variants]
 	CliOutPaths = [os.path.abspath(Arguments.cli_out) + Suffix for Suffix, _ in Variants]
-	if set(OutPaths) & set(CliOutPaths):
-		sys.exit("error: --out and --cli-out must be different directories")
-	OldPacks = {}
-	for OutPath in OutPaths:
-		OldPacks[OutPath] = ReadPackageCrcs(OutPath)
-		CleanDirectory(OutPath)
-	for CliOutPath in CliOutPaths:
-		CleanDirectory(CliOutPath)
+	ValidateOutputPaths(OutPaths + CliOutPaths)
+	OldPacks = {OutPath: ReadPackageCrcs(OutPath) for OutPath in OutPaths}
 
-	# Both variants share bam's build directory. Copy each build before starting the next.
-	for OutPath, CliOutPath, (_, Options) in zip(OutPaths, CliOutPaths, Variants):
-		print("")
-		print("Building %s and %s" % (OutPath, CliOutPath))
+	with ExitStack() as Stack:
+		Staged = {Pathname: StagePackage(Pathname, Stack) for Pathname in OutPaths + CliOutPaths}
+		for OutPath, CliOutPath, (_, Options) in zip(OutPaths, CliOutPaths, Variants):
+			print("")
+			print("Building %s and %s" % (OutPath, CliOutPath))
+			BuildExecutables(Target, Staged[OutPath], Staged[CliOutPath], Options)
+		BuildShaders(Target, os.path.join(os.path.dirname(Staged[OutPaths[0]]), "tools"))
 
-		BuildArguments = ["-f", "config=release", "target=" + Target, "unit=cli,gui", "postcopy=" + OutPath] + Options
-		Run(GetBamCommand() + BuildArguments + GetBamFlags())
+		Archives = CollectAddonArchives(AddonDirectories, LooseFiles, Excludes)
+		for OutPath in OutPaths:
+			WriteGuiPackage(OutPath, Staged[OutPath], LooseFiles, Archives, OldPacks[OutPath])
+		PublishPackages(Staged.items())
 
-		for Executable in (GuiExecutable, CliExecutable):
-			if not os.path.isfile(os.path.join(OutPath, Executable)):
-				sys.exit("error: bam did not produce '%s' in '%s'" % (Executable, OutPath))
-		shutil.move(os.path.join(OutPath, CliExecutable), os.path.join(CliOutPath, CliExecutable))
-
-	BuildShaders(Target)
-
-	Archives = CollectAddonArchives(AddonDirectories, LooseFiles, Excludes)
-	for OutPath in OutPaths:
-		print("")
-		print("Packaging to %s" % OutPath)
-		print("  %-24s%10d bytes" % (GuiExecutable, os.path.getsize(os.path.join(OutPath, GuiExecutable))))
-		for Name, SourcePathname, _ in LooseFiles:
-			Pathname = os.path.join(OutPath, Name)
-			os.makedirs(os.path.dirname(Pathname), exist_ok=True)
-			shutil.copyfile(SourcePathname, Pathname)
-			print("  %-24s%10d bytes" % (Name, os.path.getsize(Pathname)))
-		for Name, Files in Archives.items():
-			PkPathname = os.path.join(OutPath, Name)
-			os.makedirs(os.path.dirname(PkPathname), exist_ok=True)
-			WritePk(PkPathname, Files)
-			print("  %-24s%10d bytes  (%d files)" % (Name, os.path.getsize(PkPathname), len(Files)))
-			PrintPkDiff(Name, OldPacks[OutPath].get(Name), ReadPkCrcs(PkPathname))
-		for Name in sorted(set(OldPacks[OutPath]) - set(Archives)):
-			print("  %-24sremoved" % Name)
 	for CliOutPath in CliOutPaths:
 		print("")
 		print("Packaged %s" % CliOutPath)
 		print("  %-24s%10d bytes" % (CliExecutable, os.path.getsize(os.path.join(CliOutPath, CliExecutable))))
+
+def BuildExecutables(Target, GuiPackage, CliPackage, Options):
+	# Both variants share bam's build directory. Copy each build before starting the next.
+	BuildArguments = ["-f", "config=release", "unit=cli,gui", "postcopy=" + GuiPackage] + Options
+	Run(GetBamCommand(Target) + BuildArguments + GetBamFlags())
+	for Executable in (GuiExecutable, CliExecutable):
+		if not os.path.isfile(os.path.join(GuiPackage, Executable)):
+			sys.exit("error: bam did not produce '%s' in '%s'" % (Executable, GuiPackage))
+	shutil.move(os.path.join(GuiPackage, CliExecutable), os.path.join(CliPackage, CliExecutable))
+
+def WriteGuiPackage(OutPath, Package, LooseFiles, Archives, OldPacks):
+	print("")
+	print("Packaging to %s" % OutPath)
+	print("  %-24s%10d bytes" % (GuiExecutable, os.path.getsize(os.path.join(Package, GuiExecutable))))
+	for Name, SourcePathname, _ in LooseFiles:
+		Pathname = os.path.join(Package, Name)
+		os.makedirs(os.path.dirname(Pathname), exist_ok=True)
+		shutil.copyfile(SourcePathname, Pathname)
+		print("  %-24s%10d bytes" % (Name, os.path.getsize(Pathname)))
+	for Name, Files in Archives.items():
+		PkPathname = os.path.join(Package, Name)
+		os.makedirs(os.path.dirname(PkPathname), exist_ok=True)
+		WritePk(PkPathname, Files)
+		print("  %-24s%10d bytes  (%d files)" % (Name, os.path.getsize(PkPathname), len(Files)))
+		PrintPkDiff(Name, OldPacks.get(Name), ReadPkCrcs(PkPathname))
+	for Name in sorted(set(OldPacks) - set(Archives)):
+		print("  %-24sremoved" % Name)
 
 Main()
