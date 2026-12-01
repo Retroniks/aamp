@@ -183,6 +183,7 @@
 	"MainFrame.ModuleName":
 	{
 		"Font": "FixedSys",
+		"Margin": "4, 0",
 		"HorizontalAlignment": "right"
 	},
 	"MainFrame.TrackerName":
