@@ -8,7 +8,6 @@ function Unit:Patch(settings, target, config)
 	if family == "windows" then
 		settings.link.libs:Add("opengl32")
 	elseif family == "unix" then
-		settings.link.libs:Add("X11")
 		settings.link.libs:Add("GL")
 	end
 
