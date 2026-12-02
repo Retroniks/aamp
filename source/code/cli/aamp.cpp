@@ -24,34 +24,28 @@ F_APPLICATION_IDENTITY("", "aamp");
 
 F_CLASS_LINK(FAudioDriver_MiniAudio);
 
-#ifdef F_DEBUG
-	const int LogSuppressFlags = 0;
-#else
-	const int LogSuppressFlags = FThreadLogger::SUPPRESS_INFO | FThreadLogger::SUPPRESS_WARNING;
-#endif
-
 // Command-line switches
 constexpr FCommandLineSwitchDef SWITCH_SHUFFLE = { 's', "shuffle", "Shuffle playlist after loading", 0 };
 constexpr FCommandLineSwitchDef SWITCH_LOAD_STARRED = { 0, "load-starred", "Load starred songs", 0 };
 constexpr FCommandLineSwitchDef SWITCH_LOAD_PLAYLIST = { 0, "load-playlist", "Load songs from .m3u file", 0 };
-constexpr FCommandLineSwitchDef SWITCH_LOOP = { 0, "loop", "Set the loop mode of songs to auto, never or always (default never)", FCommandLineSwitchDef::REQUIRE_VALUE };
+constexpr FCommandLineSwitchDef SWITCH_LOOP = { 0, "loop", "Set loop mode of songs to auto, never or always (default never)", FCommandLineSwitchDef::REQUIRE_VALUE };
 constexpr FCommandLineSwitchDef SWITCH_NO_INTERPOLATION = { 0, "no-interpolation", "Disable sample interpolation", 0 };
 constexpr FCommandLineSwitchDef SWITCH_NO_COLORS = { 0, "no-colors", "Disable colored output", 0 };
 constexpr FCommandLineSwitchDef SWITCH_MONO = { 0, "mono", "Force mono mixing", 0 };
 constexpr FCommandLineSwitchDef SWITCH_RATE = { 0, "rate", "Set mixing sample rate", FCommandLineSwitchDef::REQUIRE_VALUE };
-constexpr FCommandLineSwitchDef SWITCH_CONVERT_S3M_TO_IT = { 0, "convert-s3m-to-it", "Play S3M modules saved by Impulse Tracker with the IT replayer", 0 };
+constexpr FCommandLineSwitchDef SWITCH_CONVERT_S3M_TO_IT = { 0, "convert-s3m-to-it", "Play S3M modules saved by Impulse Tracker with IT replayer", 0 };
 constexpr FCommandLineSwitchDef SWITCH_RENDER_WAV = { 0, "render-wav", "Render songs to WAV files in the specified directory", FCommandLineSwitchDef::REQUIRE_VALUE };
 constexpr FCommandLineSwitchDef SWITCH_RENDER_NORMALIZE = { 0, "render-normalize", "Normalize rendered songs to a target loudness in LUFS (ITU-R BS.1770-4 / EBU R128)", FCommandLineSwitchDef::REQUIRE_VALUE };
-constexpr FCommandLineSwitchDef SWITCH_RENDER_CEILING = { 0, "render-ceiling", "Set the limiter ceiling of rendered songs in dBFS", FCommandLineSwitchDef::REQUIRE_VALUE };
+constexpr FCommandLineSwitchDef SWITCH_RENDER_CEILING = { 0, "render-ceiling", "Set limiter ceiling of rendered songs in dBFS", FCommandLineSwitchDef::REQUIRE_VALUE };
 constexpr FCommandLineSwitchDef SWITCH_RENDER_OVERWRITE = { 0, "render-overwrite", "Overwrite existing rendered files instead of skipping them", 0 };
-constexpr FCommandLineSwitchDef SWITCH_RENDER_STEMS = { 0, "render-stems", "Render each channel of a song to its own file in a directory named after the song (stems)", 0 };
-constexpr FCommandLineSwitchDef SWITCH_RENDER_SECTIONS = { 0, "render-sections", "Render each section of a song with more than one to its own file", 0 };
+constexpr FCommandLineSwitchDef SWITCH_RENDER_STEMS = { 0, "render-stems", "Render each channel of a song to a separate file in a subdirectory", 0 };
+constexpr FCommandLineSwitchDef SWITCH_RENDER_SECTIONS = { 0, "render-sections", "Render each section of a song with more than one to a separate file in a subdirectory", 0 };
 constexpr FCommandLineSwitchDef SWITCH_REGRESSION_TEST = { 0, "regression-test", "Run regression test", FCommandLineSwitchDef::HIDDEN };
 constexpr FCommandLineSwitchDef SWITCH_LOAD_TEST = { 0, "load-test", "Run load test", FCommandLineSwitchDef::HIDDEN };
-constexpr FCommandLineSwitchDef SWITCH_SECTIONS = { 0, "sections", "Print the song sections in the load test", FCommandLineSwitchDef::HIDDEN };
+constexpr FCommandLineSwitchDef SWITCH_SECTIONS = { 0, "sections", "Print song sections in load test", FCommandLineSwitchDef::HIDDEN };
 constexpr FCommandLineSwitchDef SWITCH_LOG = { 0, "log", "Write log output to file", FCommandLineSwitchDef::REQUIRE_VALUE | FCommandLineSwitchDef::HIDDEN };
 
-// Helper functions to print to stdout without using FLog, which is suppressed in Initialize
+// Helper functions to print to stdout without using FLog
 inline void print(const char Char) { fputc(Char, stdout); }
 inline void print(const char* pString) { fputs(pString, stdout); }
 
@@ -78,7 +72,7 @@ static bool ParseLoopMode(const FCommandLine& CommandLine, FModuleLoopMode& rLoo
 	if (!CommandLine.GetSwitchValue(SWITCH_LOOP, Value))
 		return true;
 
-	// Names are in the order of the loop modes
+	// Must match FModuleLoopMode
 	const char* ppNames[] = { "auto", "never", "always", nullptr };
 	if (Value.TryParseEnum(rLoopMode, ppNames))
 		return true;
@@ -89,12 +83,11 @@ static bool ParseLoopMode(const FCommandLine& CommandLine, FModuleLoopMode& rLoo
 }
 
 // ----------------------------------------------------------------
-// Function:	~AMoudlePlayerConsoleApp
+// Function:	~AModulePlayerConsoleApp
 // Description:	N/A
 // ----------------------------------------------------------------
-AMoudlePlayerConsoleApp::~AMoudlePlayerConsoleApp()
+AModulePlayerConsoleApp::~AModulePlayerConsoleApp()
 {
-	// Finalize is not called when Initialize fails, which is how the tests exit
 	if (m_FileLogger != nullptr)
 		FLog::RemoveLogger(m_FileLogger.GetPtr());
 }
@@ -103,7 +96,7 @@ AMoudlePlayerConsoleApp::~AMoudlePlayerConsoleApp()
 // Function:	Initialize
 // Description:	N/A
 // ----------------------------------------------------------------
-int AMoudlePlayerConsoleApp::Initialize(int nArgs, const char** ppArgs)
+int AModulePlayerConsoleApp::Initialize(int nArgs, const char** ppArgs)
 {
 	if (const int ReturnCode = LSuperClass::Initialize(nArgs, ppArgs))
 		return ReturnCode;
@@ -114,13 +107,8 @@ int AMoudlePlayerConsoleApp::Initialize(int nArgs, const char** ppArgs)
 	if (!ParseCommandLine(nArgs, ppArgs, Options))
 		return Terminate(0);
 
-	// Added before the suppressing logger so it gets the same output as the console
 	if (!OpenLogFile())
 		return 1;
-
-	// Suppresses the output of everything that runs after it, so it has to stay in this scope
-	FThreadLogger LogSuppress(LogSuppressFlags);
-	FScopeLogger LogSuppressScope(&LogSuppress);
 
 	PrintHeading(true, false);
 	print("\nLoading...\n");
@@ -144,6 +132,10 @@ int AMoudlePlayerConsoleApp::Initialize(int nArgs, const char** ppArgs)
 		return Terminate(RenderFiles(Directory, Options));
 	}
 
+	// Suppresses log output to not interfere with render thread
+	FThreadLogger LogSuppress(FThreadLogger::SUPPRESS_INFO | FThreadLogger::SUPPRESS_WARNING);
+	FScopeLogger LogSuppressScope(&LogSuppress);
+
 	// Detect valid console needed for player
 	if (GetScreenColumns() == 0 || GetScreenRows() == 0)
 	{
@@ -157,8 +149,8 @@ int AMoudlePlayerConsoleApp::Initialize(int nArgs, const char** ppArgs)
 	CreatePlayer(Options.m_LoopMode);
 	PlayFirstSong();
 
-	// Create rendering thread
-	m_RenderingThread.Create("RenderingThread", RenderingThreadMain, this);
+	// Create render thread
+	m_RenderThread.Create("RenderThread", RenderThreadMain, this);
 
 	return 0;
 }
@@ -167,10 +159,10 @@ int AMoudlePlayerConsoleApp::Initialize(int nArgs, const char** ppArgs)
 // Function:	Finalize
 // Description:	N/A
 // ----------------------------------------------------------------
-void AMoudlePlayerConsoleApp::Finalize()
+void AModulePlayerConsoleApp::Finalize()
 {
-	// Wait for rendering thread to exit
-	m_RenderingThread.Wait();
+	// Wait for render thread to exit
+	m_RenderThread.Wait();
 
 	// Destroy player
 	m_Player.Reset();
@@ -190,9 +182,9 @@ void AMoudlePlayerConsoleApp::Finalize()
 // Function:	OnInputEvent
 // Description:	N/A
 // ----------------------------------------------------------------
-void AMoudlePlayerConsoleApp::OnInputEvent(const FInputState&, const FInputEvent& Event)
+void AModulePlayerConsoleApp::OnInputEvent(const FInputState&, const FInputEvent& Event)
 {
-	F_CRITICAL_SECTION_SCOPE(m_RenderingMutex);
+	F_CRITICAL_SECTION_SCOPE(m_RenderMutex);
 
 	bool bClearFind = false;
 	bool bUpdateFind = false;
@@ -329,7 +321,9 @@ void AMoudlePlayerConsoleApp::OnInputEvent(const FInputState&, const FInputEvent
 			printf("%s", m_FindFilter.GetPtr());
 		}
 		else
+		{
 			PrintHeading(false, false);
+		}
 
 		m_Playlist.Filter(m_FindFilter);
 
@@ -344,13 +338,13 @@ void AMoudlePlayerConsoleApp::OnInputEvent(const FInputState&, const FInputEvent
 // Function:	OnSystemMessage
 // Description:	N/A
 // ----------------------------------------------------------------
-void AMoudlePlayerConsoleApp::OnSystemMessage(const FSystemMessage& Msg)
+void AModulePlayerConsoleApp::OnSystemMessage(const FSystemMessage& Msg)
 {
 	LSuperClass::OnSystemMessage(Msg);
 
 	if (Msg.m_Type == FSystemMessage::CONSOLE_SIZE_CHANGE)
 	{
-		F_CRITICAL_SECTION_SCOPE(m_RenderingMutex);
+		F_CRITICAL_SECTION_SCOPE(m_RenderMutex);
 
 		m_bRenderPlaybackFrame = true;
 
@@ -366,12 +360,12 @@ void AMoudlePlayerConsoleApp::OnSystemMessage(const FSystemMessage& Msg)
 }
 
 // ----------------------------------------------------------------
-// Function:	RenderingThreadMain
+// Function:	RenderThreadMain
 // Description:	N/A
 // ----------------------------------------------------------------
-void AMoudlePlayerConsoleApp::RenderingThreadMain(FThread*, void* pData)
+void AModulePlayerConsoleApp::RenderThreadMain(FThread*, void* pData)
 {
-	AMoudlePlayerConsoleApp* pModulePlayer = (AMoudlePlayerConsoleApp*)pData;
+	AModulePlayerConsoleApp* pModulePlayer = (AModulePlayerConsoleApp*)pData;
 
 	while (!pModulePlayer->IsTerminating())
 	{
@@ -382,7 +376,7 @@ void AMoudlePlayerConsoleApp::RenderingThreadMain(FThread*, void* pData)
 
 		// Auto play next song
 		{
-			F_CRITICAL_SECTION_SCOPE(pModulePlayer->m_RenderingMutex);
+			F_CRITICAL_SECTION_SCOPE(pModulePlayer->m_RenderMutex);
 
 			if (!pModulePlayer->m_Player->IsPlaying())
 			{
@@ -398,7 +392,7 @@ void AMoudlePlayerConsoleApp::RenderingThreadMain(FThread*, void* pData)
 // Function:	ParseCommandLine
 // Description:	Prints usage and fails on invalid switches or arguments
 // ----------------------------------------------------------------
-bool AMoudlePlayerConsoleApp::ParseCommandLine(int nArgs, const char** ppArgs, LOptions& rOptions)
+bool AModulePlayerConsoleApp::ParseCommandLine(int nArgs, const char** ppArgs, LOptions& rOptions)
 {
 	m_CommandLine.RegisterSwitch(SWITCH_SHUFFLE);
 	m_CommandLine.RegisterSwitch(SWITCH_LOAD_STARRED);
@@ -459,7 +453,7 @@ bool AMoudlePlayerConsoleApp::ParseCommandLine(int nArgs, const char** ppArgs, L
 // Function:	PrintUsage
 // Description:	N/A
 // ----------------------------------------------------------------
-void AMoudlePlayerConsoleApp::PrintUsage(bool bPrintHeading)
+void AModulePlayerConsoleApp::PrintUsage(bool bPrintHeading)
 {
 	if (bPrintHeading)
 		PrintHeading(true, false);
@@ -492,7 +486,7 @@ void AMoudlePlayerConsoleApp::PrintUsage(bool bPrintHeading)
 // Function:	OpenLogFile
 // Description:	N/A
 // ----------------------------------------------------------------
-bool AMoudlePlayerConsoleApp::OpenLogFile()
+bool AModulePlayerConsoleApp::OpenLogFile()
 {
 	FString LogFilename;
 	if (!m_CommandLine.GetSwitchValue(SWITCH_LOG, LogFilename))
@@ -515,7 +509,7 @@ bool AMoudlePlayerConsoleApp::OpenLogFile()
 // Function:	LoadPlaylist
 // Description:	N/A
 // ----------------------------------------------------------------
-bool AMoudlePlayerConsoleApp::LoadPlaylist(const LOptions& Options)
+bool AModulePlayerConsoleApp::LoadPlaylist(const LOptions& Options)
 {
 	if (Options.m_bLoadStarred)
 	{
@@ -534,7 +528,7 @@ bool AMoudlePlayerConsoleApp::LoadPlaylist(const LOptions& Options)
 			m_Playlist.LoadPattern(Options.m_Arguments[i].GetPtr());
 	}
 
-	// Exit if there are not files to play
+	// Exit if there are no files to play
 	if (m_Playlist.IsEmpty())
 	{
 		print("No files in playlist, exiting\n");
@@ -551,7 +545,7 @@ bool AMoudlePlayerConsoleApp::LoadPlaylist(const LOptions& Options)
 // Function:	CreateAudioDriver
 // Description:	N/A
 // ----------------------------------------------------------------
-bool AMoudlePlayerConsoleApp::CreateAudioDriver(int SampleRate)
+bool AModulePlayerConsoleApp::CreateAudioDriver(int SampleRate)
 {
 	FAudioInitInfo InitInfo;
 	InitInfo.m_SampleRate = SampleRate;
@@ -573,7 +567,7 @@ bool AMoudlePlayerConsoleApp::CreateAudioDriver(int SampleRate)
 // Function:	CreatePlayer
 // Description:	N/A
 // ----------------------------------------------------------------
-void AMoudlePlayerConsoleApp::CreatePlayer(FModuleLoopMode LoopMode)
+void AModulePlayerConsoleApp::CreatePlayer(FModuleLoopMode LoopMode)
 {
 	m_Player.Reset(new FModuleAudioPlayer(m_AudioDriver->GetMixer().GetMasterSubmixVoice()));
 	m_Player->SetVolumeDB(A_HEADROOM_MODULE_DB);
@@ -586,12 +580,12 @@ void AMoudlePlayerConsoleApp::CreatePlayer(FModuleLoopMode LoopMode)
 // Function:	PlaySong
 // Description:	N/A
 // ----------------------------------------------------------------
-bool AMoudlePlayerConsoleApp::PlaySong()
+bool AModulePlayerConsoleApp::PlaySong()
 {
-	FThreadLogger ThreadLogger(LogSuppressFlags);
+	FThreadLogger ThreadLogger(FThreadLogger::SUPPRESS_INFO | FThreadLogger::SUPPRESS_WARNING);
 	FScopeLogger ScopeThreadLogger(&ThreadLogger);
 
-	F_CRITICAL_SECTION_SCOPE(m_RenderingMutex);
+	F_CRITICAL_SECTION_SCOPE(m_RenderMutex);
 
 	const int iPlayingOrder = m_Playlist.GetPlaying();
 
@@ -644,9 +638,9 @@ bool AMoudlePlayerConsoleApp::PlaySong()
 // Function:	PlayFirstSong
 // Description:	N/A
 // ----------------------------------------------------------------
-bool AMoudlePlayerConsoleApp::PlayFirstSong()
+bool AModulePlayerConsoleApp::PlayFirstSong()
 {
-	F_CRITICAL_SECTION_SCOPE(m_RenderingMutex);
+	F_CRITICAL_SECTION_SCOPE(m_RenderMutex);
 
 	if (m_Playlist.SetPlaying(0))
 	{
@@ -665,9 +659,9 @@ bool AMoudlePlayerConsoleApp::PlayFirstSong()
 // Function:	PlayNextSong
 // Description:	N/A
 // ----------------------------------------------------------------
-bool AMoudlePlayerConsoleApp::PlayNextSong()
+bool AModulePlayerConsoleApp::PlayNextSong()
 {
-	F_CRITICAL_SECTION_SCOPE(m_RenderingMutex);
+	F_CRITICAL_SECTION_SCOPE(m_RenderMutex);
 
 	while (m_Playlist.SetNextPlaying())
 	{
@@ -682,9 +676,9 @@ bool AMoudlePlayerConsoleApp::PlayNextSong()
 // Function:	PrintHeading
 // Description:	N/A
 // ----------------------------------------------------------------
-void AMoudlePlayerConsoleApp::PrintHeading(bool bEndScreen, bool bClearScreen)
+void AModulePlayerConsoleApp::PrintHeading(bool bEndScreen, bool bClearScreen)
 {
-	F_CRITICAL_SECTION_SCOPE(m_RenderingMutex);
+	F_CRITICAL_SECTION_SCOPE(m_RenderMutex);
 
 	if (bClearScreen)
 	{
@@ -710,9 +704,9 @@ void AMoudlePlayerConsoleApp::PrintHeading(bool bEndScreen, bool bClearScreen)
 // Function:	PrintPlaylist
 // Description:	N/A
 // ----------------------------------------------------------------
-void AMoudlePlayerConsoleApp::PrintPlaylist()
+void AModulePlayerConsoleApp::PrintPlaylist()
 {
-	F_CRITICAL_SECTION_SCOPE(m_RenderingMutex);
+	F_CRITICAL_SECTION_SCOPE(m_RenderMutex);
 
 	const int nMaxVisibleSongs = GetScreenRows() - 8;
 	const int RowStart = 5;
@@ -815,9 +809,9 @@ static void CalcQuantizedFloat(float32 Input, int nSteps, int nFractionSteps, in
 // Function:	PrintPlayback
 // Description:	N/A
 // ----------------------------------------------------------------
-void AMoudlePlayerConsoleApp::PrintPlayback()
+void AModulePlayerConsoleApp::PrintPlayback()
 {
-	F_CRITICAL_SECTION_SCOPE(m_RenderingMutex);
+	F_CRITICAL_SECTION_SCOPE(m_RenderMutex);
 
 	if (!m_Player->IsPlaying())
 		return;
@@ -930,7 +924,7 @@ void AMoudlePlayerConsoleApp::PrintPlayback()
 		int VoiceVolumeFrac;
 		CalcQuantizedFloat(VoiceVolume, nVolumeSteps, nFracSteps, VoiceVolumeInt, VoiceVolumeFrac);
 
-		// Compute the "printed" value so we can see if it's changed from the last frame
+		// Compute printed value to see if it changed from the last frame
 		const int PrintedVoicePan = VoicePanInt*nFracSteps + VoicePanFrac;
 		const int PrintedVoiceVolume = VoiceVolumeInt*nFracSteps + VoiceVolumeFrac;
 
@@ -996,7 +990,7 @@ void AMoudlePlayerConsoleApp::PrintPlayback()
 // Function:	RenderFiles
 // Description:	N/A
 // ----------------------------------------------------------------
-int AMoudlePlayerConsoleApp::RenderFiles(const FString& Directory, const LOptions& Options)
+int AModulePlayerConsoleApp::RenderFiles(const FString& Directory, const LOptions& Options)
 {
 	const FPath OutputDirectory = FPath::ConstructDirectory(Directory);
 	if (!OutputDirectory.CreateDirectoriesOnDisk())
@@ -1012,14 +1006,20 @@ int AMoudlePlayerConsoleApp::RenderFiles(const FString& Directory, const LOption
 	const bool bStems = m_CommandLine.HasSwitch(SWITCH_RENDER_STEMS);
 	const bool bSections = m_CommandLine.HasSwitch(SWITCH_RENDER_SECTIONS);
 
-	// Copy the songs and decide the files before any job runs, so the names are unique and the skipped files print in playlist order
+	// Stems render without normalization or limiter
+	if (bStems && m_CommandLine.HasSwitch(SWITCH_RENDER_NORMALIZE))
+		FLog::Warning("--%s is ignored with --%s", SWITCH_RENDER_NORMALIZE.m_pLongName, SWITCH_RENDER_STEMS.m_pLongName);
+	if (bStems && m_CommandLine.HasSwitch(SWITCH_RENDER_CEILING))
+		FLog::Warning("--%s is ignored with --%s", SWITCH_RENDER_CEILING.m_pLongName, SWITCH_RENDER_STEMS.m_pLongName);
+
+	// Copy songs and decide the output filenames
 	FArray<FPath> Songs;
 	for (int i = 0; i < m_Playlist.GetNum(); i++)
 		Songs.PushBack(m_Playlist.GetSong(i));
 
 	const FArray<FPath> OutputFilenames = ASongFileRenderer::MakeOutputFilenames(OutputDirectory, Songs, bStems);
 
-	// Result lines are printed whole under the mutex, since the console color is global
+	// Result lines are printed whole under the mutex, since console color is global
 	FMutex PrintMutex;
 	const auto PrintResult = [this, &PrintMutex](const FAnsiColor Color, const char* pStatus, const FPath& Filename, const FString& Details)
 	{
@@ -1058,7 +1058,7 @@ int AMoudlePlayerConsoleApp::RenderFiles(const FString& Directory, const LOption
 	{
 		FThreadPool ThreadPool("Render WAV");
 
-		// Each worker takes the next song until the queue is empty or the user requests break, a break does not stop the renders in progress
+		// Each worker takes the next song until queue is empty or user requests break
 		const auto Worker = [&](FJobIndexer& Indexer)
 		{
 			ASongArchiveLoader SongArchiveLoader;
@@ -1086,8 +1086,7 @@ int AMoudlePlayerConsoleApp::RenderFiles(const FString& Directory, const LOption
 				const bool bSplit = Renderer.GetNumSections() > 1;
 				if (bRendered && (bSplit || bStems))
 				{
-					// Results of the last render are only those of the last section or channel
-					FString Details = bSplit ? FStringFormat(" (%d sections", Renderer.GetNumSections()) : FString(" (");
+					FString Details = bSplit ? FStringFormat(" (%d sections", Renderer.GetNumSections()) : " (";
 					if (bStems)
 						Details += FStringFormat(bSplit ? ", %d channel%s" : "%d channel%s", Song->GetNumChannels(), Song->GetNumChannels() == 1 ? "" : "s");
 					Details += ")";
@@ -1143,6 +1142,6 @@ int AMoudlePlayerConsoleApp::RenderFiles(const FString& Directory, const LOption
 // ----------------------------------------------------------------
 int FMain(int nArgs, const char** ppArgs)
 {
-	static AMoudlePlayerConsoleApp ModulePlayer;
+	static AModulePlayerConsoleApp ModulePlayer;
 	return ModulePlayer.Main(nArgs, ppArgs);
 }

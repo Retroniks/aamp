@@ -17,7 +17,7 @@
 // Function:	RunRegressionTests
 // Description:	N/A
 // ----------------------------------------------------------------
-int AMoudlePlayerConsoleApp::RunRegressionTests()
+int AModulePlayerConsoleApp::RunRegressionTests()
 {
 	struct LTestChannel
 	{
@@ -77,7 +77,7 @@ int AMoudlePlayerConsoleApp::RunRegressionTests()
 
 			while (Replayer.RenderFrame(Frame))
 			{
-				// Section after the first starts with a line of the section start order
+				// Section after the first starts with a line of section start order
 				if (State.GetSection() != iSection)
 				{
 					iSection = State.GetSection();
@@ -239,7 +239,7 @@ int AMoudlePlayerConsoleApp::RunRegressionTests()
 // Function:	RunLoadTests
 // Description:	N/A
 // ----------------------------------------------------------------
-int AMoudlePlayerConsoleApp::RunLoadTests(bool bPrintSections)
+int AModulePlayerConsoleApp::RunLoadTests(bool bPrintSections)
 {
 	FModuleSections Sections;
 
@@ -330,7 +330,7 @@ int AMoudlePlayerConsoleApp::RunLoadTests(bool bPrintSections)
 				FLog::Print("%s\n", Line.GetPtr());
 		}
 
-		// Print the start order, the number of orders, the length and the orders in play order of each section of a song with more than one
+		// Print start order, number of orders, length and orders in play order of each section of a song with more than one
 		if (bLoaded && bPrintSections)
 			Sections.Build(Song.GetPtr());
 

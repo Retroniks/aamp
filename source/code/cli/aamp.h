@@ -19,12 +19,12 @@ class FAudioDriver;
 class FFileLogger;
 
 // ----------------------------------------------------------------
-// Class:		AMoudlePlayerConsoleApp
+// Class:		AModulePlayerConsoleApp
 // Description:	N/A
 // ----------------------------------------------------------------
-class AMoudlePlayerConsoleApp : public FConsoleApplication
+class AModulePlayerConsoleApp : public FConsoleApplication
 {
-	F_CLASS_DECLARE(AMoudlePlayerConsoleApp, FConsoleApplication);
+	F_CLASS_DECLARE(AModulePlayerConsoleApp, FConsoleApplication);
 
 	struct LOptions
 	{
@@ -39,55 +39,55 @@ class AMoudlePlayerConsoleApp : public FConsoleApplication
 	};
 
 public:
-	AMoudlePlayerConsoleApp() = default;
-	~AMoudlePlayerConsoleApp();
+	AModulePlayerConsoleApp() = default;
+	~AModulePlayerConsoleApp();
 
-	// Parse the command line, load the playlist then run a test or render mode or start the audio driver and playback
+	// Initialize module player console application
 	virtual int Initialize(int nArgs, const char** ppArgs) override;
-	// Stop the rendering thread and release the player and the audio driver
+	// Finalize module player console application
 	virtual void Finalize() override;
 	// Handle the playlist navigation, find and playback keys
 	virtual void OnInputEvent(const FInputState&, const FInputEvent&) override;
-	// Redraw the whole screen when the console size changes
+	// Redraw whole screen when the console size changes
 	virtual void OnSystemMessage(const FSystemMessage&) override;
 
 private:
-	// Parse the command line into the options and print the usage if it is not valid
+	// Parse command line into options and print usage if it is not valid
 	bool ParseCommandLine(int nArgs, const char** ppArgs, LOptions& rOptions);
-	// Print the usage with the supported file formats and the switches
+	// Print usage with supported file formats and switches
 	void PrintUsage(bool bPrintHeading);
-	// Open the log file of the log switch and add it to the log
+	// Open log file of log switch and add it to the log
 	bool OpenLogFile();
-	// Load the playlist from the options and shuffle it if requested, returns false if it is empty
+	// Load playlist from the options and shuffle it if requested, returns false if it is empty
 	bool LoadPlaylist(const LOptions& Options);
-	// Create the audio driver and the limiter of the master submix
+	// Create audio driver and limiter of the master submix
 	bool CreateAudioDriver(int SampleRate);
-	// Create the audio player from the switches
+	// Create audio player from the switches
 	void CreatePlayer(FModuleLoopMode LoopMode);
 
-	// Load and play the playing song of the playlist
+	// Play current song in the playlist
 	bool PlaySong();
-	// Play the first song that loads
+	// Play first song in the playlist
 	bool PlayFirstSong();
-	// Play the next song that loads
+	// Play next song in the playlist
 	bool PlayNextSong();
 
-	// Print the program heading or the end screen and optionally clear the screen first
+	// Print program heading or end screen and optionally clear the screen first
 	void PrintHeading(bool bEndScreen, bool bClearScreen);
-	// Print the visible part of the playlist with the load status of each song
+	// Print visible part of the playlist with load status of each song
 	void PrintPlaylist();
-	// Print the playback state and the channels
+	// Print playback state and channels
 	void PrintPlayback();
 
-	// Play every module in the playlist and compare the player state with the stored regression logs
+	// Play every module in the playlist and compare player state with stored regression logs
 	int RunRegressionTests();
-	// Load every module in the playlist without playing it and report the result, optionally with the sections
+	// Load every module in the playlist without playing it and report result, optionally with sections
 	int RunLoadTests(bool bPrintSections);
-	// Render every module in the playlist to a wav file in the directory, several at a time
+	// Render every module in the playlist to WAV files, several at a time
 	int RenderFiles(const FString& Directory, const LOptions& Options);
 
-	// Print the playback at a fixed rate and start the next song when the current one ends
-	static void RenderingThreadMain(FThread*, void*);
+	// Print playback at a fixed rate and start next song when the current one ends
+	static void RenderThreadMain(FThread*, void*);
 
 private:
 	FCommandLine m_CommandLine;
@@ -104,8 +104,8 @@ private:
 	FModulePreferences m_ModulePreferences;
 	FString m_FindFilter;
 
-	FThread m_RenderingThread;
-	FMutex m_RenderingMutex;
+	FThread m_RenderThread;
+	FMutex m_RenderMutex;
 
 	int m_aLastPrintedPan[32] = {};
 	int m_aLastPrintedVolume[32] = {};
