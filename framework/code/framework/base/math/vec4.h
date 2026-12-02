@@ -6,12 +6,13 @@
 
 #pragma once
 
+#include <bit>
 #include <type_traits>
 #include <framework/base/cpu/numericlimits.h>
+#include <framework/base/cpu/v128.h>
 #include "vec3.h"
 
 #ifdef F_WITH_MATH_SIMD
-#	include <framework/base/cpu/v128.h>
 #	include <framework/base/cpu/v128util.h>
 #endif
 
@@ -101,10 +102,12 @@ public:
 	F_INLINE explicit constexpr FVector4(const FVector3<T>& xyz, T w = 1) : LStorageClass(xyz.x, xyz.y, xyz.z, w) {}
 	// Typecast from another vector type
 	template <typename T2, typename = std::enable_if_t<!std::is_same_v<T, T2>>>
-	F_INLINE explicit constexpr FVector4(const FVector4<T2>& a) : LStorageClass(T(a.x), T(a.y), T(a.z), T(a.w)) { }
-#ifdef F_WITH_MATH_SIMD
+	F_INLINE explicit constexpr FVector4(const FVector4<T2>& a) : LStorageClass(T(a.x), T(a.y), T(a.z), T(a.w)) {}
 	// Construct from a SIMD vector
-	F_INLINE FVector4(v128 v) { this->v = v; }
+#ifdef F_WITH_MATH_SIMD
+	F_INLINE FVector4(v128 v) requires (FVector4Internal::bSupportsSIMD<T>) { this->v = v; }
+#else
+	F_INLINE FVector4(v128 v) requires (std::is_same_v<T, float32> || std::is_same_v<T, int32>) : LStorageClass(std::bit_cast<LStorageClass>(v)) {}
 #endif
 
 	// Negate vector
