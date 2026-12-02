@@ -21,7 +21,7 @@ class FRenderContext;
 class FStepInfo;
 class FMixerDSP_SpectrumAnalyzer;
 
-// Effect modes, the values index the mode table
+// Effect modes, values index the mode table
 enum class APixelMode
 {
 	FIRE,
@@ -56,7 +56,7 @@ public:
 
 	// Sizes the grid and plans steps, clears on mode change
 	void Update(const FStepInfo& StepInfo, const ivec2& AreaSize, int DisplayScale, APixelMode Mode);
-	// Feeds the feed rows from the spectrum bars
+	// Feeds feed rows from the spectrum bars
 	void FeedSpectrum(const FMixerDSP_SpectrumAnalyzer& Analyzer);
 	// Feeds the feed rows from interleaved channel levels
 	void FeedLevels(const float32* pLevels, int nChannels, int ChannelPitch, int LeftBarX, int RightBarX, int BarWidth);
@@ -64,18 +64,18 @@ public:
 	void StopFeed();
 	// Sets the final UI hue shift in degrees to compensate when generating palettes
 	void SetHue(int Hue) { m_Hue = Hue % 360; }
-	// Creates the targets and records the pending steps
+	// Creates targets and records the pending steps
 	void Render(FRenderContext* pRC, int iPass, const FGpuGeometry* pUnitQuad);
-	// Paints the current target scaled up into the area
+	// Paints current target scaled up into the area
 	void Paint(FCanvas* pCanvas, const FCanvasRect& AreaRect) const;
-	// Frees the targets and the palettes
+	// Frees targets and palettes
 	void Release();
 
 	// Returns true while the targets are allocated
 	bool IsAllocated() const { return m_aTargets[0] != nullptr; }
 
 private:
-	// Recreates the targets when the grid outgrows them
+	// Recreates targets when the grid outgrows them
 	void Resize(FGpuContext* pContext);
 	// Creates the mode palette on first use and binds it
 	void BindPalette(FGpuContext* pContext);

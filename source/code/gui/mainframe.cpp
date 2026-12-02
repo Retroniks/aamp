@@ -557,7 +557,7 @@ void AMainFrame::RefreshPlaylistWidget()
 
 		Item->SetOrder(i);
 
-		// Only touch the state that changed since a kept item is in the widget tree and every change rearranges it
+		// Only touch state that changed since a kept item is in the widget tree and every change rearranges it
 		const bool bStarred = m_Starred.IsStarred(m_Playlist.GetSong(i));
 		if (bStarred != Item->GetPrefixIcon(1).IsValidKey())
 			SetItemStarred(Item, bStarred);
@@ -575,7 +575,7 @@ void AMainFrame::RefreshPlaylistWidget()
 		Items.PushBack(FMove(Item));
 	}
 
-	// Replace the items in one go and keep the previous items to release them after unlocking
+	// Replace items in one go and keep the previous items to release them after unlocking
 	m_PlaylistWidget->SwapListItems(Items);
 
 	// Restore selection
@@ -954,7 +954,7 @@ bool AMainFrame::RenderWavFiles(FUserInterface* pUI, const FSharedPtr<FLayerLayo
 	const FModulePreferences ModulePreferences = m_pApp->GetModulePreferences();
 	const int nSongs = Songs.GetNum();
 
-	// Open the progress popup, which cancels the renders through a flag
+	// Open progress popup, which cancels the renders through a flag
 	const FSharedPtr<ARenderWavProgress> Progress = ARenderWavProgress::Open(pUI, LayerLayout);
 	const std::atomic<bool>& Cancel = Progress->GetCancelFlag();
 
@@ -965,7 +965,7 @@ bool AMainFrame::RenderWavFiles(FUserInterface* pUI, const FSharedPtr<FLayerLayo
 	{
 		FThreadPool ThreadPool("RenderWAV");
 
-		// Each worker takes the next song until the queue is empty or the render is cancelled
+		// Each worker takes next song until the queue is empty or render is cancelled
 		const auto Worker = [&](FJobIndexer& Indexer)
 		{
 			ASongArchiveLoader SongArchiveLoader;
@@ -980,7 +980,7 @@ bool AMainFrame::RenderWavFiles(FUserInterface* pUI, const FSharedPtr<FLayerLayo
 					continue;
 				}
 
-				// Interpolate the way the player does for the tracker type
+				// Interpolate like the player does for tracker type
 				ASongFileRenderer Renderer(Settings.m_SampleRate, Settings.m_SampleFormat, false, m_pApp->GetInterpolation(*Song), Settings.m_bNormalize, Settings.m_TargetLUFS, Settings.m_LimiterCeilingDB);
 				Renderer.SetCancelFlag(&Cancel);
 
@@ -1003,7 +1003,7 @@ bool AMainFrame::RenderWavFiles(FUserInterface* pUI, const FSharedPtr<FLayerLayo
 
 		const FArray<FJobHandle> Handles = ThreadPool.ScheduleIndexed(nSongs, Worker);
 
-		// Show the progress from here, since setting the message can wait for the user interface
+		// Show progress from here, since setting the message can wait for user interface
 		int nShown = -1;
 		while (nFinishedWorkers.load() < Handles.GetNum())
 		{
@@ -1142,7 +1142,7 @@ void AMainFrame::Stop()
 	if (m_pAudioDriver)
 		m_pAudioDriver->Stop();
 
-	// Next song reuses the section job and replaces the song it reads
+	// Next song reuses section job and replaces the song it reads
 	GetUserInterface()->GetThreadPool()->WaitJob(m_hSectionJob);
 	m_hSectionJob.Invalidate();
 
@@ -1841,7 +1841,7 @@ bool AMainFrame::Event_ChangePosition(FUserInterface*, const FSharedPtr<FWidgetE
 {
 	if (m_pPlayer && m_pPlayer->IsPlaying())
 	{
-		// Position covers the section of the playing order
+		// Position covers section of the playing order
 		FDuration SectionTime;
 		const int iSection = m_Sections.FindPlaying(m_PatternView->GetState(), SectionTime);
 		if (iSection >= 0)

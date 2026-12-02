@@ -466,7 +466,7 @@ void AModulePlayerGuiApp::ApplyPreferences()
 	m_Player->SetLoopMode(FModuleLoopMode(iLoopSong));
 
 	m_ModulePreferences.m_bNTSC = ModFrequency == 1;
-	m_ModulePreferences.m_StereoSeparation = ModStereoSeparation * 10; // 0-10 in the preferences is 0-100 in the player
+	m_ModulePreferences.m_StereoSeparation = ModStereoSeparation * 10; // 0-10 in preferences is 0-100 in the player
 	m_ModulePreferences.m_bConvertS3MToIT = bConvertS3MToIT;
 
 	// GUI preferences
@@ -534,7 +534,7 @@ bool AModulePlayerGuiApp::TakeScreenshot(const FString& Filename)
 	if (!FRenderUtil::ReadbackTextureBlocking(m_MainWindow->GetGpuContext(), &m_GpuThread, m_UIFramebuffer->GetColorAttachment(0), Screenshot, DrawableSize))
 		return false;
 
-	// Alpha the interface leaves in the framebuffer is not part of what the window shows
+	// Interface alpha in framebuffer is not part of what the window shows
 	uint8* pData = static_cast<uint8*>(Screenshot.GetDataPtr());
 	for (int y = 0; y < Screenshot.GetHeight(); y++)
 	{
@@ -756,7 +756,7 @@ bool AModulePlayerGuiApp::LoadShaders()
 		return false;
 	}
 
-	// Commit the shaders while the main thread still holds the context, the pipeline record resolves the descriptors through them
+	// Commit shaders while main thread still holds the context, since pipeline record resolves descriptors through them
 	for (FGpuShaderBinary& Shader : Shaders)
 		m_MainWindow->GetGpuContext()->StageShaderBinary(FMove(Shader));
 
@@ -796,7 +796,7 @@ bool AModulePlayerGuiApp::CreateUserInterface()
 	if (!LoadPropertyMap("layout/main.ui", MainFrameLayout))
 		return false;
 
-	// Canvas owns the text processor the style sheet loads the fonts through, so it comes first
+	// Canvas owns the text processor that style sheet loads fonts through, so it comes first
 	m_Canvas.Reset(new FCanvas(pGpuContext, 1024));
 	m_UserInterface.Reset(new FUserInterface);
 	m_UserInterface->SetDisplayScaleOverride(m_DisplayScaleOverride);
@@ -831,7 +831,7 @@ void AModulePlayerGuiApp::SaveState()
 	if (m_MainWindow == nullptr)
 		return;
 
-	// Window size from the command line is not what the user chose, so the window geometry is left as it was saved
+	// Window size from command line is not what the user chose, so window geometry is left as saved
 	if (m_WindowSizeOverride.x == 0 && m_WindowSizeOverride.y == 0)
 	{
 		m_Preferences.SetPropertyValue("WindowSize", m_MainWindow->GetNormalSize());
@@ -863,7 +863,7 @@ void AModulePlayerGuiApp::DestroyGraphics()
 		StopPipelineRecord();
 	}
 
-	// User interface outlives the context, so the widgets free their GPU resources here
+	// User interface outlives the context, so widgets free their GPU resources here
 	if (m_MainFrame != nullptr)
 	{
 		m_MainFrame->OnShutdownGPU();
@@ -876,7 +876,7 @@ void AModulePlayerGuiApp::DestroyGraphics()
 	m_StyleSheet.Reset();
 	m_RenderContext.Reset();
 
-	// Destroy the context after the resources released through it and before the window it renders to
+	// Destroy context after resources released through it and before the window it renders to
 	if (m_GpuContext)
 	{
 		m_GpuContext->Destroy();
@@ -1007,7 +1007,7 @@ void AModulePlayerGuiApp::LoadPreferences()
 	PreferencesWidget->Create(m_PreferencesTemplate, FPropertyMapStringKey());
 	m_DefaultPreferences = PreferencesWidget->GetFinalProperties();
 
-	// Initialize read the preferences file. Verify that the VERSION key is intact, else the data cannot be trusted
+	// Initialize read the preferences file, data cannot be trusted without an intact VERSION key
 	if (!m_Preferences.IsKeyUsed("Version") || m_Preferences.GetProperty("Version").GetType() != FProperty::T_INT32)
 		RestorePreferences();
 
@@ -1127,7 +1127,7 @@ bool AModulePlayerGuiApp::ApplyAudioDriverChanges()
 	{
 		if (iAudioDriver != m_iLastAudioDriver)
 		{
-			// Platform APIs belong to the driver so switching drivers resets the API
+			// Platform APIs belong to a driver, so switching drivers resets the API
 			RestorePreference("API", iAudioAPI);
 		}
 		else if (iAudioAPI == m_iLastAudioAPI && iAudioRate == m_iLastAudioRate && DecodeBufferSize == m_LastDecodeBufferSize)
@@ -1335,7 +1335,7 @@ void AModulePlayerGuiApp::StopPipelineRecord()
 // ----------------------------------------------------------------
 FStyleSheet* AModulePlayerGuiApp::LoadStyleSheet(int DisplayScale)
 {
-	// First load runs before the preferences are merged with the defaults, so the style can be missing
+	// First load runs before preferences are merged with defaults, so the style can be missing
 	int iStyle = m_Preferences.ReturnPropertyValue<int>("Style", 0);
 	if (iStyle < 0 || iStyle >= m_StyleLoader.GetNum())
 	{

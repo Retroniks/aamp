@@ -31,7 +31,7 @@ bool ARenderWavProgress::Setup(const FPropertyMapStringKey& Properties)
 
 // ----------------------------------------------------------------
 // Function:	OnRemoved
-// Description:	Cancels the render when the popup is removed
+// Description:	Cancels render when the popup is removed
 // ----------------------------------------------------------------
 void ARenderWavProgress::OnRemoved()
 {
@@ -42,7 +42,7 @@ void ARenderWavProgress::OnRemoved()
 
 // ----------------------------------------------------------------
 // Function:	OnKeyboardScanCode
-// Description:	ESC dismisses the popup and cancels the render
+// Description:	ESC dismisses popup and cancels the render
 // ----------------------------------------------------------------
 bool ARenderWavProgress::OnKeyboardScanCode(const FInputState& InputState, const FInputEvent& InputEvent, const FInputEventScanCode& ScanCodeEvent)
 {

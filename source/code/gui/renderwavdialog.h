@@ -26,7 +26,7 @@ struct ARenderWavParams
 	FSharedPtr<FLayerLayout> m_LayerLayout;
 	// Target integrated loudness in LUFS, only used when normalizing
 	float32 m_TargetLUFS = -16.0f;
-	// Level in dBFS that the limiter keeps the peaks under
+	// Level in dBFS that the limiter keeps peaks under
 	float32 m_LimiterCeilingDB = A_LIMITER_THRESHOLD;
 	// Mixing sample rate in Hz
 	int m_SampleRate = 48000;
@@ -36,7 +36,7 @@ struct ARenderWavParams
 	bool m_bNormalize = false;
 	// Replace existing files instead of skipping them
 	bool m_bOverwrite = false;
-	// Render one file per channel instead of the mix, without normalization or the limiter
+	// Render one file per channel instead of the mix, without normalization or limiter
 	bool m_bStems = false;
 	// Render each section of a song with more than one to a separate file
 	bool m_bSections = false;
@@ -56,13 +56,13 @@ public:
 	// Returns the event handler
 	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
 
-	// Opens the dialog. Returns true if the user accepted or false if dismissed. This is a blocking call
+	// Opens dialog and blocks until it closes, returns true if the user accepted
 	static bool Open(FUserInterface*, ARenderWavParams&);
 
 private:
-	// Show the parameters in the widgets
+	// Show parameters in the widgets
 	void ApplyParams(const ARenderWavParams&);
-	// Read the parameters from the widgets
+	// Read parameters from the widgets
 	void CollectParams(ARenderWavParams&);
 	// Disable the widgets that stems do not use while stems are checked
 	void UpdateEnabled();

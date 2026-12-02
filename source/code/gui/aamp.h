@@ -40,15 +40,15 @@ public:
 	AModulePlayerGuiApp();
 	~AModulePlayerGuiApp() = default;
 
-	// Parse the command line, mount the data and create the window, the user interface and the audio driver
+	// Initialize module player GUI application
 	virtual int Initialize(int nArgs, const char** ppArgs, LOptions) override;
-	// Save the state and release the audio driver and all graphics resources
+	// Finalize module player GUI application
 	virtual void Finalize() override;
-	// Update the frame rate limit, the automatic volume and the main frame
+	// Update frame rate limit, automatic volume and main frame
 	virtual void Update(const FStepInfo&) override;
-	// Paint the user interface to the off-screen framebuffer and blit it to the swapchain
+	// Paint user interface to off-screen framebuffer and blit it to the swapchain
 	virtual void Render(FWindow*, const FStepInfo&) override;
-	// Wait for the GPU thread to finish the previous frame
+	// Wait for GPU thread to finish the previous frame
 	virtual void WaitForPresent() override;
 	// Forward input events to the user interface
 	virtual void OnInputEvent(const FInputState&, const FInputEvent&) override;
@@ -68,22 +68,22 @@ public:
 
 	// Set the linear master volume and apply it
 	void SetVolume(float32 Volume);
-	// Set the interpolation of the playing song from the preference of the tracker type
+	// Set interpolation of the playing song from tracker type preference
 	void ApplyInterpolation();
-	// Get the interpolation preference of the song tracker type
+	// Get interpolation preference of the song tracker type
 	bool GetInterpolation(const FModuleSong&) const;
 
 	// Replace the preferences then apply and save them
 	void SetPreferences(const FPropertyMapStringKey&);
 	// Write the preferences file
 	void SavePreferences();
-	// Apply the preferences to the audio, the player and the visualization
+	// Apply preferences to audio, player and visualization
 	void ApplyPreferences();
 	// Reset the preferences to their defaults
 	void RestorePreferences();
-	// Fill the list with the platform APIs of the audio driver
+	// Fill list with platform APIs of the audio driver
 	void PopulateAudioAPIList(FArray<FString>& APIList) const;
-	// Fill the list with the style names
+	// Fill list with style names
 	void PopulateStyleList(FArray<FString>& rStyleList) const;
 
 	// Capture GPU framebuffer and write it as a bitmap
@@ -93,16 +93,16 @@ public:
 	bool IsSmokeTest() const { return m_bSmokeTest; }
 	// Get the current preferences
 	const FPropertyMapStringKey& GetPreferences() const { return m_Preferences; }
-	// Get the template the preferences are built from
+	// Get template the preferences are built from
 	const FPropertyMapStringKey& GetPreferencesTemplate() const { return m_PreferencesTemplate; }
-	// Get the preferences the module loaders read
+	// Get preferences the module loaders read
 	const FModulePreferences& GetModulePreferences() const { return m_ModulePreferences; }
 
 	// Get the application singleton
 	static AModulePlayerGuiApp& GetInstance();
 
 protected:
-	// Add the aamp switches to the application ones
+	// Add aamp switches to the application ones
 	virtual bool CollectCommandLineDefs(FCommandLineDefCollector&) const override;
 
 private:
@@ -110,48 +110,48 @@ private:
 	void MountFileSystem();
 	// Mount add-on pk files in the directory
 	void MountAddons(const FPath& Path);
-	// Pick the GPU driver and create the main window
+	// Pick GPU driver and create the main window
 	bool CreateMainWindow();
 	// Create the GPU context and a window rendering through it, resetting both on failure
 	bool TryCreateMainWindow(const FString& ClassName, FWindowDesc&, FGpuContextDesc&);
-	// Load the precompiled shaders and commit them to the GPU context
+	// Load precompiled shaders and commit them to the GPU context
 	bool LoadShaders();
-	// Create the render context and the render utilities and start the GPU thread
+	// Create render context and render utilities and start the GPU thread
 	void CreateRenderResources();
-	// Create the canvas and the user interface and instance the main frame
+	// Create canvas and user interface and instance the main frame
 	bool CreateUserInterface();
 
 	// Store the window state, preferences and user layout
 	void SaveState();
-	// Stop the GPU thread and release the GPU resources then the context and the window
+	// Stop GPU thread and release GPU resources then the context and window
 	void DestroyGraphics();
 
 	// Read the window size and smoke test switches
 	bool ParseTestSwitches();
-	// Take the screenshot and terminate when the smoke test time is up
+	// Take screenshot and terminate when the smoke test time is up
 	void UpdateSmokeTest(const FStepInfo&);
 
 	// Reset a local index and the matching preference to zero
 	void RestorePreference(const FStringKey& Key, int& rValue);
-	// Read the preferences template and the preferences file
+	// Read preferences template and preferences file
 	bool ReadPreferencesFile();
 	// Load saved preferences
 	void LoadPreferences();
-	// Check the version and the ranges of the important preferences
+	// Check version and ranges of the important preferences
 	bool VerifyPreferences();
 
-	// Replace the master submix effects with the spectrum analyzer, volume and limiter
+	// Replace master submix effects with the spectrum analyzer, volume and limiter
 	void CreateEffectChain();
-	// Apply the master volume to the player, the decoder and the volume effect
+	// Apply master volume to the player, decoder and volume effect
 	void ApplyVolume();
-	// Set the visualization of the pattern view
+	// Set visualization of the pattern view
 	void ApplyVisualization(int Visualization);
 
-	// Recreate the audio driver, player and decoder voice if the audio preferences changed
+	// Recreate audio driver, player and decoder voice if the audio preferences changed
 	bool ApplyAudioDriverChanges();
-	// Lower the volume while the limiter is reducing the gain
+	// Lower volume while the limiter reduces gain
 	void UpdateAutoVolume(const FStepInfo&);
-	// Limit the frame rate by the refresh rate, the focus and the preference
+	// Limit frame rate by the refresh rate, focus and preference
 	void UpdateFrameRateLimiter();
 
 	// Replay the existing pipelines
@@ -161,7 +161,7 @@ private:
 	// Stop recording and write the pipeline file
 	void StopPipelineRecord();
 
-	// Load the selected style sheet for the display scale
+	// Load selected style sheet for the display scale
 	FStyleSheet* LoadStyleSheet(int DisplayScale);
 	// Load the persistent layouts
 	void LoadLayouts();

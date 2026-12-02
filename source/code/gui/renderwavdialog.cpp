@@ -15,7 +15,7 @@
 
 F_CLASS_REGISTER(ARenderWavDialog);
 
-// Range of the target loudness, the same as aamp-cli accepts
+// Range of target loudness, the same as aamp-cli accepts
 inline constexpr float32 A_RENDER_TARGET_LUFS_MIN = -70.0f;
 inline constexpr float32 A_RENDER_TARGET_LUFS_MAX = 0.0f;
 
@@ -109,7 +109,7 @@ bool ARenderWavDialog::Open(FUserInterface* pUI, ARenderWavParams& rParams)
 // ----------------------------------------------------------------
 void ARenderWavDialog::ApplyParams(const ARenderWavParams& Params)
 {
-	// Keep the parameters so a textbox that is not a number falls back to the kept value
+	// Keep parameters so a textbox that is not a number falls back to the kept value
 	m_Params = Params;
 
 	// Rate that is not offered selects the first one so there is always a selection
@@ -140,7 +140,7 @@ void ARenderWavDialog::ApplyParams(const ARenderWavParams& Params)
 // ----------------------------------------------------------------
 void ARenderWavDialog::CollectParams(ARenderWavParams& rParams)
 {
-	// Entries of the widget are the rates in Hz
+	// Entries of the widget are rates in Hz
 	if (m_pSampleRateWidget->GetSelectedIndex() >= 0)
 		rParams.m_SampleRate = FStringTools::ParseInt32(m_pSampleRateWidget->GetSelectedValue().GetPtr());
 

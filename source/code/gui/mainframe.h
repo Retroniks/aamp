@@ -50,13 +50,13 @@ public:
 	AMainFrame();
 	~AMainFrame();
 
-	// Setup widget
+	// Set up widget
 	virtual bool Setup(const FPropertyMapStringKey&) override;
 	// Paint this widget
 	virtual void Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
-	// Called when a file is dropped by OS
+	// Handle a file dropped by the OS
 	virtual bool OnSystemDropFile(const FPath&) override;
-	// Called when a key is pressed which is not considered as text input. Returns true if event is handled
+	// Handle a key that is not text input, returns true if handled
 	virtual bool OnKeyboardScanCode(const FInputState&, const FInputEvent&, const FInputEventScanCode&) override;
 	// Returns the event handler if any
 	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }

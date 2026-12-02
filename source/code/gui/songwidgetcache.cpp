@@ -48,7 +48,7 @@ FSharedPtr<APlaylistSongWidget> ASongWidgetCache::Get(FUserInterface* pUI, const
 		Icon = m_ExtensionIcons.Find(Extension);
 	}
 
-	// Create the item without a parent so that setting it up does not rearrange or repaint the widget tree
+	// Create item without a parent so that setting it up does not rearrange or repaint the widget tree
 	rItem = FWidget::New<APlaylistSongWidget>(pUI);
 	rItem->SetStyle("Playlist.Item");
 	rItem->SetText(Filename);

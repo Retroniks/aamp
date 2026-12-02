@@ -19,9 +19,9 @@ class APlaylistSongWidget;
 class ASongWidgetCache
 {
 public:
-	// Release every item if the song indices or display names of the playlist changed since they were created
+	// Release every item if song indices or display names of the playlist changed since they were created
 	void Sync(const APlaylist& Playlist);
-	// Get the item of the song at the filtered order, creating it if there is none
+	// Get item of the song at filtered order, creating it if there is none
 	FSharedPtr<APlaylistSongWidget> Get(FUserInterface* pUI, const APlaylist& Playlist, int iOrder);
 
 private:
@@ -29,6 +29,6 @@ private:
 	FArray<FSharedPtr<APlaylistSongWidget>> m_Items;
 	// Icon brush key by lowercase file extension
 	FHashMap<FString, FHashKey> m_ExtensionIcons;
-	// Songs revision of the playlist the items were created for
+	// Songs revision of the playlist that items were created for
 	uint32 m_SongsRevision = 0;
 };

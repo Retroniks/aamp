@@ -22,35 +22,35 @@ public:
 
 	// Play the song on a double click
 	virtual bool OnMouseDoubleClick(const FInputState& InputState, int Button) override;
-	// Play the song on return and clear the filter on escape
+	// Play song on return and clear the filter on escape
 	virtual bool OnKeyboardScanCode(const FInputState& State, const FInputEvent& Event, const FInputEventScanCode& ScanCode) override;
-	// Paint the prefix icons, the text and the postfix icons
+	// Paint prefix icons, text and postfix icons
 	virtual void Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const override;
 
 	// Set the displayed text
 	void SetText(const FString& Text);
-	// Set the brush key of the icon before the text at the index or an empty key for none
+	// Set brush key of icon before the text at index or an empty key for none
 	void SetPrefixIcon(int iIcon, const FHashKey& Icon);
-	// Set the brush key of the icon after the text at the index or an empty key for none
+	// Set brush key of icon after the text at index or an empty key for none
 	void SetPostfixIcon(int iIcon, const FHashKey& Icon);
-	// Set the filtered order in the playlist
+	// Set filtered order in the playlist
 	void SetOrder(int iOrder) { m_iOrder = iOrder; }
-	// Set the song index in the playlist
+	// Set song index in the playlist
 	void SetSongIndex(int iSong) { m_iSong = iSong; }
 
 	// Get the displayed text
 	const FString& GetText() const { return m_Text; }
-	// Get the brush key of the icon before the text at the index
+	// Get brush key of icon before the text at index
 	const FHashKey& GetPrefixIcon(int iIcon) const { return m_aPrefixIcons[iIcon]; }
-	// Get the brush key of the icon after the text at the index
+	// Get brush key of icon after the text at index
 	const FHashKey& GetPostfixIcon(int iIcon) const { return m_aPostfixIcons[iIcon]; }
-	// Get the filtered order in the playlist
+	// Get filtered order in the playlist
 	int GetOrder() const { return m_iOrder; }
-	// Get the song index in the playlist
+	// Get song index in the playlist
 	int GetSongIndex() const { return m_iSong; }
 
 protected:
-	// Calculate the size of the icons and the text
+	// Calculate size of icons and text
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override;
 
 private:

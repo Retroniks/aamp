@@ -15,18 +15,18 @@ class FLabel;
 
 // ----------------------------------------------------------------
 // Class:		ARenderWavProgress
-// Description:	Shows the progress of a WAV render and collects the cancel request of the user
+// Description:	Shows progress of a WAV render and collects cancel request of the user
 // ----------------------------------------------------------------
 class ARenderWavProgress : public FPopupWindow
 {
 	F_CLASS_DECLARE(ARenderWavProgress, FPopupWindow);
 
 public:
-	// Setup
+	// Set up popup
 	virtual bool Setup(const FPropertyMapStringKey&) override;
-	// Called when removed from user-interface
+	// Handle removal from user interface
 	virtual void OnRemoved() override;
-	// Called when a key is pressed which is not considered as text input
+	// Handle a key that is not text input
 	virtual bool OnKeyboardScanCode(const FInputState&, const FInputEvent&, const FInputEventScanCode&) override;
 	// Returns the event handler
 	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
@@ -37,7 +37,7 @@ public:
 	void SetMessage(const FString&);
 	// Closes the popup, can be called from any thread
 	void Close();
-	// Returns the flag that is set when the user cancels, dismisses the popup or the user interface is removed
+	// Returns flag that is set when user cancels, dismisses popup or the user interface is removed
 	const std::atomic<bool>& GetCancelFlag() const { return m_bCancel; }
 
 private:

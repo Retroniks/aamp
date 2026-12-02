@@ -18,7 +18,7 @@
 
 F_CLASS_REGISTER(APatternView);
 
-// Time the highlight takes to slide to the next row
+// Time highlight takes to slide to the next row
 static constexpr FDuration HIGHLIGHT_SLIDE_TIME = FDuration::FromMillisecondsI64(32);
 
 // ----------------------------------------------------------------
@@ -111,7 +111,7 @@ void APatternView::UpdatePlayerState(const FStepInfo& StepInfo)
 	const bool bWasPlaying = m_bPlaying;
 	const float32 DeltaTime = StepInfo.GetDeltaTime32();
 
-	// Pixel effect is freed here rather than when the mode changes, since a paint earlier in the frame may still refer to it
+	// Pixel effect is freed here rather than when mode changes, since a paint earlier in the frame may still refer to it
 	if (!UsesPixelEffect() && m_PixelEffect.IsAllocated())
 		m_PixelEffect.Release();
 
@@ -348,13 +348,13 @@ APixelMode APatternView::GetPixelMode() const
 // ----------------------------------------------------------------
 void APatternView::UpdatePixelEffect(const FStepInfo& StepInfo)
 {
-	// Pixel effect covers the area of the pattern borders, right of the row number gutter and below the channel headers
+	// Pixel effect covers area of pattern borders, right of row number gutter and below the channel headers
 	const FCanvasRect Rect = GetPatternRect(GetUserInterface()->GetStyleSheet(), GetArranged().GetRect());
 	const APatternLayout Layout = CalcLayout(Rect.GetWidth());
 	const ivec2 AreaSize(FMax(0, Rect.GetWidth() - Layout.GetChannelX(0)), FMax(0, Rect.GetHeight() - Layout.m_HeaderHeight));
 	const int DisplayScale = GetUserInterface()->GetDisplayScale();
 
-	// Paused player keeps the last bars and levels, so the pixel effect is only fed while the audio runs
+	// Paused player keeps last bars and levels, so pixel effect is only fed while the audio runs
 	if (!m_pAudioDriver->IsStarted())
 	{
 		m_PixelEffect.StopFeed();
@@ -460,7 +460,7 @@ void APatternView::UpdateSpectrumPeaks(float32 DeltaTime)
 		}
 		else if (rPeak.m_Peak > 0.0f)
 		{
-			// Falloff is in the 0 to 255 units of the bars peak, so it falls at the same rate relative to the full height
+			// Falloff is in 0 to 255 units of bar peak, so it falls at the same rate relative to full height
 			rPeak.m_Peak -= PeakFalloff(Time, rPeak.m_PeakTime) / 255.0f * DeltaTime;
 			rPeak.m_Peak = FMax(rPeak.m_Peak, Magnitude);
 		}
@@ -476,7 +476,7 @@ void APatternView::UpdateHighlight(const FDuration& DeltaTime)
 	const FModuleState& State = m_FrameVis.m_State;
 	if (State.GetLastRow() != m_iHighlightRow || State.GetPattern() != m_iHighlightPattern)
 	{
-		// Stepping to the next row slides on from where the highlight is and a jump or a new pattern moves it at once
+		// Stepping to next row slides on from where the highlight is and a jump or new pattern moves it at once
 		const bool bSlide = State.GetPattern() == m_iHighlightPattern && State.GetLastRow() == m_iHighlightRow + 1;
 		m_HighlightFrom = bSlide ? GetHighlightPosition() : float32(State.GetLastRow());
 		m_HighlightElapsed = FDuration();
@@ -484,13 +484,13 @@ void APatternView::UpdateHighlight(const FDuration& DeltaTime)
 		m_iHighlightRow = State.GetLastRow();
 	}
 
-	// Row changed somewhere within the frame, so the slide has already begun
+	// Row changed somewhere within frame, so the slide has already begun
 	m_HighlightElapsed += DeltaTime;
 }
 
 // ----------------------------------------------------------------
 // Function:	GetHighlightPosition
-// Description:	Eases out with the square of the remaining time
+// Description:	Eases out with square of the remaining time
 // ----------------------------------------------------------------
 float32 APatternView::GetHighlightPosition() const
 {
@@ -516,7 +516,7 @@ void APatternView::StopSoloing()
 
 // ----------------------------------------------------------------
 // Function:	GetPatternRect
-// Description:	Keeps the pattern inside the frame of a sliced background brush
+// Description:	Keeps pattern inside the frame of a sliced background brush
 // ----------------------------------------------------------------
 FCanvasRect APatternView::GetPatternRect(const FStyleSheet* pStyleSheet, const FCanvasRect& Rect) const
 {
@@ -598,7 +598,7 @@ void APatternView::PaintBorders(FCanvas* pCanvas, const FCanvasRect& Rect, int n
 		ChannelRect.SetRight(FMin(ChannelRect.GetRight(), Rect.GetRight()));
 		ChannelRect.TranslateTop(Layout.m_HeaderHeight);
 
-		// Each channel uses the same local coordinates, with the gutter preceding the channel fields
+		// Each channel uses the same local coordinates, with gutter preceding channel fields
 		const int TextureLeft = iChannel < 0 ? 0 : m_BorderConstants.m_Grid.x;
 		const FCanvasRect TextureRect(TextureLeft, Layout.m_HeaderHeight, TextureLeft + ChannelRect.GetWidth(), Rect.GetHeight());
 		pCanvas->PaintCustom(ChannelRect, TextureRect, &m_BorderAttrib, F_COLOR_WHITE);
@@ -720,7 +720,7 @@ void APatternView::PaintSpectrum(FCanvas* pCanvas, const FCanvasRect& Rect, cons
 
 		if (BarHeight > 0)
 		{
-			// Texture coordinates stay unscaled so the shader dot pattern keeps the same apparent size
+			// Texture coordinates stay unscaled so shader dot pattern keeps the same apparent size
 			const int PatternHeight = UnscaleFromDisplay(BarHeight, Metrics.m_DisplayScale);
 			const int PatternWidth = UnscaleFromDisplay(BarRight - BarLeft, Metrics.m_DisplayScale);
 

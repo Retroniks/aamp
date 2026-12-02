@@ -110,62 +110,62 @@ public:
 	APatternView();
 	~APatternView() = default;
 
-	// Attaches the view to a player and resets the per channel state
+	// Attaches view to a player and resets the per channel state
 	void Initialize(FAudioDriver* pAudioDriver, FModuleAudioPlayer*, const FModuleInfo*);
-	// Detaches the view from the player and the spectrum analyzer
+	// Detaches view from the player and spectrum analyzer
 	void Finalize();
 
-	// Fetches the latest visualization frame from the player and updates the pattern text and spectrum and the levels over the frame time
+	// Fetches latest visualization frame from the player and updates pattern text, spectrum and levels over frame time
 	void UpdatePlayerState(const FStepInfo&);
 	// Selects the visualization mode
 	void SetVisualization(AVisualization Visualization);
-	// Compensates the pixel effect palette for the final UI hue shift
+	// Compensates pixel effect palette for the final UI hue shift
 	void SetHue(int Hue) { m_PixelEffect.SetHue(Hue); }
-	// Sets the analyzer that feeds the spectrum modes and the pixel effects fed by the spectrum
+	// Sets analyzer that feeds spectrum modes and the pixel effects fed by spectrum
 	void SetSpectrumAnalyzer(FMixerDSP_SpectrumAnalyzer* pAnalyzer) { m_pSpectrumAnalyzer = pAnalyzer; }
-	// Frees the pixel effect targets before the context is destroyed
+	// Frees pixel effect targets before the context is destroyed
 	void ReleaseGpuResources();
-	// Records the off-screen passes of the visualization before the UI pass
+	// Records off-screen passes of visualization before the UI pass
 	void RenderOffscreen(FRenderContext* pRC, int iPass, const FGpuGeometry* pUnitQuad);
 
 	// Paints borders, visualizations and the visible pattern fields
 	virtual void Paint(const FStyleSheet*, FCanvas*, const FCanvasRect&, int PaintFlags) const override;
-	// Starts soloing the channel under the mouse
+	// Starts soloing channel under the mouse
 	virtual bool OnMouseClick(const FInputState&, int Button) override;
 	// Unmutes all channels after soloing
 	virtual bool OnMouseRelease(const FInputState&, int Button) override;
-	// Solos the channel under the mouse while the button is down
+	// Solos channel under the mouse while button is down
 	virtual bool OnMouseMove(const FInputState&) override;
-	// Unmutes all channels when the mouse leaves while soloing, since the release goes to another widget
+	// Unmutes all channels when mouse leaves while soloing, since the release goes to another widget
 	virtual void OnMouseLeave(const FInputState&) override;
 
-	// Returns the player state of the last frame
+	// Returns player state of the last frame
 	const FModuleState& GetState() const { return m_FrameVis.m_State; }
 
 private:
-	// Returns true when the visualization reads the spectrum analyzer
+	// Returns true when visualization reads the spectrum analyzer
 	bool UsesSpectrum() const;
-	// Returns true when the visualization is drawn by the pixel effect, the fire or the waterfall
+	// Returns true when visualization is drawn by the pixel effect, fire or waterfall
 	bool UsesPixelEffect() const;
-	// Returns true when the pixel effect is fed by the channel levels instead of the spectrum
+	// Returns true when pixel effect is fed by channel levels instead of the spectrum
 	bool UsesPixelLevels() const;
-	// Returns the mode of the pixel effect that the visualization selects
+	// Returns pixel effect mode that the visualization selects
 	APixelMode GetPixelMode() const;
-	// Takes the feed of the pixel effect from the spectrum or the channel levels while the audio runs and updates it
+	// Takes pixel effect feed from spectrum or channel levels while the audio runs and updates it
 	void UpdatePixelEffect(const FStepInfo& StepInfo);
-	// Smooths the channel envelopes and holds their peaks over the frame time
+	// Smooths channel envelopes and holds their peaks over the frame time
 	void UpdateLevels(float32 DeltaTime);
-	// Holds and lets fall the peaks of the spectrum bars over the frame time
+	// Holds and lets fall peaks of the spectrum bars over frame time
 	void UpdateSpectrumPeaks(float32 DeltaTime);
-	// Starts moving the highlight to the playing row when the row changes and advances it by the frame time
+	// Starts moving highlight to the playing row when row changes and advances it by frame time
 	void UpdateHighlight(const FDuration& DeltaTime);
-	// Returns the fractional row of the highlight as it slides toward the playing row
+	// Returns fractional row of highlight as it slides toward the playing row
 	float32 GetHighlightPosition() const;
 	// Unmutes all channels and ends soloing
 	void StopSoloing();
-	// Returns the rectangle inside the background frame
+	// Returns rectangle inside the background frame
 	FCanvasRect GetPatternRect(const FStyleSheet*, const FCanvasRect&) const;
-	// Returns the column layout for the arranged width, shared by painting and mouse hit testing
+	// Returns column layout for the arranged width, shared by painting and mouse hit testing
 	APatternLayout CalcLayout(int Width) const;
 	// Paints channel separators over the gaps and adjacent cell borders
 	void PaintChannelSeparators(const FStyleSheet*, FCanvas*, const FCanvasRect&, int nChannels, const LMetrics&) const;
@@ -175,18 +175,18 @@ private:
 	void PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const LMetrics& Metrics, const LColors& Colors) const;
 	// Paints the spectrum visualizations across all channels
 	void PaintSpectrum(FCanvas* pCanvas, const FCanvasRect& Rect, const LMetrics& Metrics, const LColors& Colors) const;
-	// Paints the pixel effect across all channels over the pattern text
+	// Paints pixel effect across all channels over the pattern text
 	void PaintPixelEffect(FCanvas* pCanvas, const FCanvasRect& Rect, const LMetrics& Metrics) const;
-	// Paints the highlight brush over the playing row
+	// Paints highlight brush over the playing row
 	void PaintHighlight(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, const FModuleState& State, int nChannels, const LMetrics& Metrics) const;
-	// Paints the cached fields and row numbers of the visible rows
+	// Paints cached fields and row numbers of the visible rows
 	void PaintText(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, const FModuleState& State, int nChannels, const FFont* pFont, int TextStyle, const LMetrics& Metrics, const LColors& Colors) const;
 	// Paints live channel activity and mute indicators above the scrolling rows
 	void PaintHeaders(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const FFont* pFont, int TextStyle, const LMetrics& Metrics, const LColors& Colors) const;
 
-	// Returns the positions of the level bars within a channel
+	// Returns positions of the level bars within a channel
 	static LBarLayout CalcBarLayout(const APatternLayout& Layout, int DisplayScale);
-	// Returns the rectangle of the row number gutter to the left of the channels
+	// Returns rectangle of row number gutter left of the channels
 	static FCanvasRect GetGutterRect(const FCanvasRect& Rect, const LMetrics& Metrics);
 	// Returns the rectangle of a channel column
 	static FCanvasRect GetChannelRect(const FCanvasRect& Rect, const LMetrics& Metrics, int iChannel);

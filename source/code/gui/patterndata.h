@@ -24,7 +24,7 @@ enum class APatternField
 
 // ----------------------------------------------------------------
 // Class:		APatternVis
-// Description:	Caches the pattern text the way the tracker of the format shows it until the pattern changes
+// Description:	Caches pattern text as the tracker of a format shows it until pattern changes
 // ----------------------------------------------------------------
 class APatternVis
 {
@@ -46,17 +46,17 @@ class APatternVis
 public:
 	// Forgets the cached pattern
 	void Clear();
-	// Rebuilds the field and row text when the playing pattern changes
+	// Rebuilds field and row text when the playing pattern changes
 	void Update(const FModuleSong*, const FModuleState&);
-	// Returns the number of rows in the cached pattern
+	// Returns number of rows in the cached pattern
 	int GetNumRows() const { return m_Rows.GetNum(); }
-	// Returns the number of digits of the widest instrument number
+	// Returns number of digits of the widest instrument number
 	int GetInstrumentChars() const { return m_InstrumentChars; }
-	// Returns the number of digits of the last row number
+	// Returns number of digits of the last row number
 	int GetRowChars() const { return m_RowChars; }
-	// Returns a field or the empty marker of the field
+	// Returns a field or empty marker of the field
 	const char* GetText(int iCell, APatternField Field) const;
-	// Returns true if the cell has a value in the field
+	// Returns true if cell has a value in the field
 	bool HasText(int iCell, APatternField Field) const { return m_Cells[iCell].m_aFields[int(Field)].m_aText[0] != 0; }
 	// Returns the row number
 	const char* GetRowText(int iRow) const { return m_Rows[iRow].m_aText; }
@@ -83,19 +83,19 @@ struct APatternLayout
 		int m_Right;
 	};
 
-	// Rows of a group share the border between them and the groups are apart
+	// Rows of a group share the border between them and groups are apart
 	static constexpr int ROWS_PER_GROUP = 16;
 
-	// Chooses the richest layout that fits every channel, never with the volume field unless bVolumeColumn is set
+	// Chooses richest layout that fits every channel, never with the volume field unless bVolumeColumn is set
 	static APatternLayout Calculate(int Width, int CharWidth, int FontHeight, int DisplayScale, int nChannels, int InstrumentChars, int RowChars, bool bVolumeColumn);
 
-	// Returns the top of a row relative to the top of the pattern
+	// Returns top of a row relative to top of the pattern
 	int GetRowY(int iRow) const { return iRow / ROWS_PER_GROUP * m_GroupPitch + iRow % ROWS_PER_GROUP * m_RowStep; }
-	// Returns the last row that starts at or above a non-negative distance from the top of the pattern, the first row of the next group in a gap
+	// Returns last row that starts at or above a non-negative distance from top of the pattern, first row of next group in a gap
 	int GetRowAt(int y) const { return y / m_GroupPitch * ROWS_PER_GROUP + FMin(y % m_GroupPitch / m_RowStep, ROWS_PER_GROUP); }
-	// Returns the left edge of a channel relative to the left of the view
+	// Returns left edge of a channel relative to left edge of the view
 	int GetChannelX(int iChannel) const { return m_GutterWidth + m_ChannelGap + iChannel * (m_ColumnWidth + m_ChannelGap); }
-	// Returns the channel at a distance from the left of the view or -1 in the gutter and the gaps, without an upper bound
+	// Returns channel at a distance from left edge of the view or -1 in gutter and gaps, without an upper bound
 	int GetChannelAt(int x) const;
 
 	LField m_aFields[int(APatternField::COUNT)] = {};
@@ -118,7 +118,7 @@ struct APatternLayout
 // ----------------------------------------------------------------
 struct APatternRows
 {
-	// Includes partially visible rows and clips the range to the pattern
+	// Includes partially visible rows and clips range to the pattern
 	static APatternRows Calculate(int Height, const APatternLayout&, const FModuleState&, int nRows);
 
 	int m_iFirst = 0;

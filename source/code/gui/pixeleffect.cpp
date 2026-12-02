@@ -14,7 +14,7 @@
 #include "pixeleffect.h"
 
 static constexpr int PIXEL_SIZE = 3;			// Size of a cell in pixels at display scale 1
-static constexpr int FEED_ROWS = 2;				// Feed rows at the grid edge, hidden outside the view
+static constexpr int FEED_ROWS = 2;				// Feed rows at grid edge, hidden outside the view
 static constexpr int MAX_STEPS = 4;				// Most steps in one frame, so stalls do not burst
 static constexpr int TARGET_ALIGN = 64;			// Targets grow by this many cells and never shrink
 
@@ -38,7 +38,7 @@ struct APixelModeInfo
 	const APixelPaletteKey* m_pPaletteKeys;
 	// Number of palette keys
 	int m_nPaletteKeys;
-	// Step shader combination, the bits of the shader flags
+	// Step shader combination, bits of the shader flags
 	uint32 m_ShaderCombination;
 	// Decay time of the energy, higher decays slower
 	float32 m_DecayTime;

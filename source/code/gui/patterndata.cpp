@@ -10,12 +10,12 @@
 
 // Digits of every base up to 36, which also name the effects
 static constexpr char DIGITS[] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-// Tracker order puts the volume before the effect
+// Tracker order puts volume before the effect
 static constexpr APatternField SCREEN_ORDER[] = { APatternField::NOTE, APatternField::INSTRUMENT, APatternField::VOLUME, APatternField::EFFECT };
 
 // ----------------------------------------------------------------
 // Struct:		ANotation
-// Description:	How the tracker of a format writes the numbers and symbols of a pattern
+// Description:	How the tracker of a format writes numbers and symbols of a pattern
 // ----------------------------------------------------------------
 struct ANotation
 {
@@ -156,7 +156,7 @@ static void WriteVolume(char* pText, const FModuleNote& Note, const FModuleTrack
 	{
 		case FModuleTracker::FASTTRACKER_2:
 		{
-			// FT2 draws filled triangles for the fine volume and panning slides, which the font has as full height outlines and angle brackets
+			// FT2 draws filled triangles for fine volume and panning slides, which the font has as full height outlines and angle brackets
 			static constexpr const char* COMMANDS[] = { "-", "+", "\xE2\x88\x87", "\xE2\x88\x86", "S", "V", "P", "<", ">", "M" };
 			if (Volume == 0)
 				return;
@@ -168,7 +168,7 @@ static void WriteVolume(char* pText, const FModuleNote& Note, const FModuleTrack
 		}
 		case FModuleTracker::IMPULSE_TRACKER:
 		{
-			// IT shows the volume and the panning in decimal and the commands as a letter and a digit, A - F for the volume and G - H for the panning
+			// IT shows volume and panning in decimal and commands as a letter and a digit, A - F for volume and G - H for panning
 			if (!Note.HasMask(FModuleNote::MASK_VOLUME_COLUMN))
 				return;
 
@@ -366,17 +366,17 @@ APatternRows APatternRows::Calculate(int Height, const APatternLayout& Layout, c
 	if (Height <= Layout.m_HeaderHeight)
 		return Rows;
 
-	// Current row stays in the middle and scrolls toward the next one, which is further away at the end of a group
+	// Current row stays in the middle and scrolls toward next one, which is further away at end of a group
 	const int iRow = State.GetLastRow();
 	const int RowY = Layout.GetRowY(iRow);
 	const int Scroll = (Layout.GetRowY(iRow + 1) - RowY) * State.GetLastTick() / FMax(State.GetSpeed(), 1);
 	const int CenteredY = Rows.m_PatternY + (Height - Layout.m_HeaderHeight - Layout.m_RowHeight) / 2 - RowY - Scroll;
 
-	// View stops at the ends of the pattern and lets the current row move instead, with a short pattern at the top
+	// View stops at pattern ends and lets current row move instead, with a short pattern at the top
 	const int PatternHeight = nRows > 0 ? Layout.GetRowY(nRows - 1) + Layout.m_RowHeight : 0;
 	Rows.m_PatternY = FMin(Layout.m_HeaderHeight, FMax(CenteredY, Height - PatternHeight));
 
-	// First row is the one whose bottom border shows at the top of the view
+	// First row is the one whose bottom border shows at top of view
 	const int Top = Layout.m_HeaderHeight - Rows.m_PatternY - Layout.m_BorderWidth;
 	const int Bottom = Height - Rows.m_PatternY;
 	Rows.m_iFirst = FClamp(Top > 0 ? Layout.GetRowAt(Top) : 0, 0, nRows);
