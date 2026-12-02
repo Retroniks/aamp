@@ -18,10 +18,10 @@
 #include "songfilerenderer.h"
 
 inline constexpr uint A_RENDER_CHANNELS = 2;					// Rendered files are always stereo
-inline constexpr uint A_RENDER_BLOCK_FRAMES = 1024;				// Frames mixed per block, which is also the granularity of the song end
+inline constexpr uint A_RENDER_BLOCK_FRAMES = 1024;				// Frames mixed per block, which is also granularity of the song end
 inline constexpr uint A_NORMALIZE_MAX_PASSES = 4;				// Measure passes before the final render
-inline constexpr float32 A_NORMALIZE_TOLERANCE_LU = 0.1f;		// Normalization stops when the integrated loudness is within this many LU of the target
-inline constexpr float32 A_NORMALIZE_MIN_PROGRESS_LU = 0.05f;	// Normalization stops when a pass moves the loudness less than this many LU closer to the target, the limiter is saturated
+inline constexpr float32 A_NORMALIZE_TOLERANCE_LU = 0.1f;		// Normalization stops when integrated loudness is within this many LU of the target
+inline constexpr float32 A_NORMALIZE_MIN_PROGRESS_LU = 0.05f;	// Normalization stops when a pass moves loudness less than this many LU closer to target, the limiter is saturated
 inline constexpr float32 A_NORMALIZE_MAX_GAIN_DB = 24.0f;		// Largest gain normalization applies in either direction
 
 // ----------------------------------------------------------------
@@ -139,7 +139,7 @@ bool ASongFileRenderer::RenderSection(const FModuleSong& Song, const FModuleSect
 
 	if (m_bNormalize)
 	{
-		// Limiter makes the loudness non-linear in the gain, so the gain is found by measuring until the target is reached
+		// Limiter makes loudness non-linear in gain, so gain is found by measuring until the target is reached
 		if (!RenderPass(Song, Sections, iSection, GainDB, -1, nullptr))
 			return false;
 
@@ -161,7 +161,7 @@ bool ASongFileRenderer::RenderSection(const FModuleSong& Song, const FModuleSect
 				if (!RenderPass(Song, Sections, iSection, NewGainDB, -1, nullptr))
 					return false;
 
-				// Keep the gain that is closest to the target
+				// Keep gain that is closest to the target
 				const float32 NewError = m_TargetLUFS - m_IntegratedLUFS;
 				if (FMath::Abs(NewError) >= FMath::Abs(Error))
 					break;

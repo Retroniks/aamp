@@ -17,7 +17,7 @@
 class AStarredSongs
 {
 public:
-	// Star the song or unstar it if it is starred and write the file, returns true if it is starred now
+	// Star song or unstar it if it is starred and write the file, returns true if it is starred now
 	bool Toggle(const FPath& Song);
 	// Check if the song is starred
 	bool IsStarred(const FPath& Song);
@@ -25,11 +25,11 @@ public:
 	const FArray<FPath>& GetSongs();
 
 private:
-	// Read the file on first use since the save directory is not mounted when the application is constructed
+	// Read file on first use since save directory is not mounted when the application is constructed
 	void EnsureRead();
-	// Read the starred songs from the file
+	// Read starred songs from the file
 	void Read();
-	// Write the starred songs to the file or delete it if there are none
+	// Write starred songs to the file or delete it if there are none
 	void Write();
 
 private:

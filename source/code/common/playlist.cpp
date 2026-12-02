@@ -203,7 +203,7 @@ bool APlaylist::SaveM3U(const FString& Filename, bool bFiltered)
 
 // ----------------------------------------------------------------
 // Function:	Filter
-// Description:	Keeps the selected song if it still matches the filter
+// Description:	Keeps selected song if it still matches the filter
 // ----------------------------------------------------------------
 void APlaylist::Filter(const FString& FilterText)
 {

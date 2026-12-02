@@ -18,9 +18,9 @@ struct ASongSortKey
 	ASongSortKey(uint32 iSong, const char* pName, const char* pExtension);
 	~ASongSortKey() = default;
 
-	// Pack the first characters that fit in the type, first character in the highest byte
+	// Pack first characters that fit in type, first character in the highest byte
 	template<typename T> static T PackLowerCase(const char* pText);
-	// Check if the key sorts before the other key, by extension then name then song index
+	// Check if key sorts before the other key, by extension then name then song index
 	static bool Compare(const ASongSortKey& a, const ASongSortKey& b, void* pContext);
 
 	uint64 m_NamePrefix = 0;
