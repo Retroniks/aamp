@@ -368,6 +368,9 @@ void FVirtualFileSystem::EnumerateMounts(FArray<LMountInfo>& rMountInfos)
 // ----------------------------------------------------------------
 FUniquePtr<FReader> FVirtualFileSystem::OpenRead(const FString& VirtualPath)
 {
+	if (VirtualPath.IsEmpty())
+		return nullptr;
+
 	const FPath FilePath = FPath::ConstructFilename(VirtualPath);
 
 	// Real OS path: open directly from disk
@@ -415,6 +418,9 @@ FUniquePtr<FReader> FVirtualFileSystem::OpenRead(const FString& VirtualPath)
 // ----------------------------------------------------------------
 FUniquePtr<FWriter> FVirtualFileSystem::OpenWrite(const FString& VirtualPath)
 {
+	if (VirtualPath.IsEmpty())
+		return nullptr;
+
 	const FPath FilePath = FPath::ConstructFilename(VirtualPath);
 
 	// Real OS path: write directly to disk

@@ -129,6 +129,8 @@ static int FUnitTest_VFS_DefaultDriveAndDisk()
 
 	if (FVirtualFileSystem::OpenRead("does-not-exist.bin").IsValid())
 		return __LINE__;
+	if (FVirtualFileSystem::OpenRead("").IsValid())
+		return __LINE__;
 	if (!FVirtualFileSystem::FileExists("hello.txt"))
 		return __LINE__;
 
@@ -815,7 +817,11 @@ static int FUnitTest_VFS_MemoryMountDrive()
 	if (MountInfos.GetNum() != 1 || MountInfos[0].m_Drive != "generated" || !MountInfos[0].m_bWritable || MountInfos[0].m_Description != "RAM drive")
 		return __LINE__;
 
-	return FVirtualFileSystem::UnmountAll() == 1 ? 0 : __LINE__;
+	if (!FVirtualFileSystem::MountRAM(""))
+		return __LINE__;
+
+	const bool bOpenedEmptyPath = FVirtualFileSystem::OpenWrite("").IsValid();
+	return FVirtualFileSystem::UnmountAll() == 2 && !bOpenedEmptyPath ? 0 : __LINE__;
 }
 F_UNITTEST_REGISTER("FVirtualFileSystem", "MemoryMountDrive", FUnitTest_VFS_MemoryMountDrive);
 
