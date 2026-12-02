@@ -8,6 +8,7 @@
 #include <framework/graphics/gpu/gpu_context.h>
 #include <framework/graphics/gpu/gpu_framebuffer.h>
 #include <framework/graphics/gpu/gpu_texture.h>
+#include <framework/graphics/raster/bitmaptools.h>
 #include <framework/graphics/renderer/rendercontext.h>
 #include <framework/audio/dsp/dsp_spectrumanalyzer.h>
 #include "pixeleffect.h"
@@ -114,50 +115,6 @@ static int GetModeIndex(APixelMode Mode)
 	const int iMode = int(Mode);
 	F_ASSERT(iMode >= 0 && iMode < APixelEffect::NUM_MODES);
 	return iMode;
-}
-
-// ----------------------------------------------------------------
-// Function:	RotatePaletteHue
-// Description:	N/A
-// ----------------------------------------------------------------
-static void RotatePaletteHue(uint8* pColor, float32 Hue)
-{
-	const float32 R = float32(pColor[0]);
-	const float32 G = float32(pColor[1]);
-	const float32 B = float32(pColor[2]);
-	const float32 MinColor = FMin3(R, G, B);
-	const float32 MaxColor = FMax3(R, G, B);
-	const float32 Chroma = MaxColor - MinColor;
-	if (Chroma == 0.0f)
-		return;
-
-	float32 Sector;
-	if (R == MaxColor)
-		Sector = (G - B) / Chroma;
-	else if (G == MaxColor)
-		Sector = 2.0f + (B - R) / Chroma;
-	else
-		Sector = 4.0f + (R - G) / Chroma;
-
-	Sector += Hue * 6.0f;
-	Sector -= FMath::Floor(Sector / 6.0f) * 6.0f;
-
-	const float32 Rising = (Sector - FMath::Floor(Sector)) * Chroma;
-	const float32 Falling = Chroma - Rising;
-
-	vec3 Color;
-	switch (int(Sector) % 6)
-	{
-		case 0: Color = vec3(Chroma, Rising, 0.0f); break;
-		case 1: Color = vec3(Falling, Chroma, 0.0f); break;
-		case 2: Color = vec3(0.0f, Chroma, Rising); break;
-		case 3: Color = vec3(0.0f, Falling, Chroma); break;
-		case 4: Color = vec3(Rising, 0.0f, Chroma); break;
-		default: Color = vec3(Chroma, 0.0f, Falling); break;
-	}
-
-	for (int iChannel = 0; iChannel < 3; iChannel++)
-		pColor[iChannel] = uint8(FClamp(FMath::RoundToInt32(Color[iChannel] + MinColor), 0, 255));
 }
 
 // ----------------------------------------------------------------
@@ -395,14 +352,19 @@ void APixelEffect::BindPalette(FGpuContext* pContext)
 	const APixelModeInfo& Info = MODES[iMode];
 	FUniquePtr<FGpuTexture>& rTexture = m_aPaletteTextures[iMode];
 
-	// Blends linearly between the keys
+	// Blends linearly between keys
 	if (rTexture == nullptr)
 	{
-		uint8 aPalette[256 * 4];
+		constexpr int PALETTE_ENTRIES = 256;
+
+		FBitmap Palette;
+		Palette.Create(FBitmap::FMT_RGBA8_SRGB, PALETTE_ENTRIES, 1);
+		uint8* pPalette = static_cast<uint8*>(Palette.GetDataPtr());
 		int iKey = 0;
-		for (int i = 0; i < 256; i++)
+
+		for (int i = 0; i < PALETTE_ENTRIES; i++)
 		{
-			const float32 Energy = float32(i) / 255.0f;
+			const float32 Energy = float32(i) / float32(PALETTE_ENTRIES - 1);
 			while (iKey < Info.m_nPaletteKeys - 2 && Energy > Info.m_pPaletteKeys[iKey + 1].m_Energy)
 				iKey++;
 
@@ -411,18 +373,17 @@ void APixelEffect::BindPalette(FGpuContext* pContext)
 			const float32 t = FClamp01((Energy - Key0.m_Energy) / (Key1.m_Energy - Key0.m_Energy));
 
 			for (int iChannel = 0; iChannel < 4; iChannel++)
-				aPalette[i * 4 + iChannel] = uint8(FMath::RoundToInt32(FMath::Lerp(float32(Key0.m_aColor[iChannel]), float32(Key1.m_aColor[iChannel]), t)));
-
-			// Always start from the original palette, alpha is unaffected
-			if (m_PaletteHue != 0)
-				RotatePaletteHue(&aPalette[i * 4], -float32(m_PaletteHue) / 360.0f);
+				pPalette[i * 4 + iChannel] = uint8(FMath::RoundToInt32(FMath::Lerp(float32(Key0.m_aColor[iChannel]), float32(Key1.m_aColor[iChannel]), t)));
 		}
+
+		// Compensates for hue shift in final blit
+		FBitmapTools::ApplyColorTransform(Palette, -float32(m_PaletteHue), 1.0f, vec4(0.0f));
 
 		FGpuTextureDesc Desc;
 		Desc.m_Format = F_GPU_TEXTURE_FORMAT_SRGB8_A8;
-		Desc.m_Width = 256;
+		Desc.m_Width = PALETTE_ENTRIES;
 		Desc.m_Height = 1;
-		Desc.m_aData[0] = aPalette;
+		Desc.m_aData[0] = pPalette;
 		rTexture.Reset(pContext->CreateTexture(Desc));
 	}
 
