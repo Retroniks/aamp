@@ -91,6 +91,230 @@ struct StructMemberDebugInfo {
 };
 
 class Builder {
+    class CompositeConstantKey {
+    public:
+        enum Kind {
+            Key_Instruction,
+            Key_CompositeConstant,
+        };
+
+        CompositeConstantKey(
+            Op typeClass, Instruction* instruction)
+        : kind(Key_Instruction)
+        , instruction(instruction)
+        , typeClass(typeClass)
+        , opcode(Op::OpNop)
+        , typeId(NoType)
+        , numMembers(0)
+        , comps()
+        {}
+
+        CompositeConstantKey(
+            Op typeClass, Op opcode, Id typeId, const std::vector<Id>& comps, size_t numMembers)
+        : kind(Key_CompositeConstant)
+        , instruction(nullptr)
+        , typeClass(typeClass)
+        , opcode(opcode)
+        , typeId(typeId)
+        , numMembers(numMembers)
+        , comps(comps)
+        {}
+
+        Instruction* getInstruction() const {
+            return instruction;
+        }
+
+        // Functor to hash an instruction key.
+        struct Hash {
+            size_t operator()(CompositeConstantKey const &key) const {
+                switch (key.kind) {
+                case Key_Instruction:
+                    {
+                        Instruction* constant = key.instruction;
+                        size_t num_operands = constant->getNumOperands();
+                        size_t hash = std::hash<Op>()(key.typeClass) * 7 ^
+                            std::hash<Op>()(constant->getOpCode()) * 11 ^
+                            std::hash<Id>()(constant->getTypeId()) * 13 ^
+                            std::hash<size_t>()(num_operands) * 17;
+                        for (size_t i = 0; i < num_operands; ++i) {
+                            hash = hash * 19 ^ std::hash<Id>()(constant->getIdOperand(i));
+                        }
+                        return hash;
+                    }
+                case Key_CompositeConstant:
+                    {
+                        size_t hash = std::hash<Op>()(key.typeClass) * 7 ^
+                            std::hash<Op>()(key.opcode) * 11 ^
+                            std::hash<Id>()(key.typeId) * 13 ^
+                            std::hash<size_t>()(key.numMembers) * 17;
+                        for (size_t i = 0; i < key.numMembers; ++i) {
+                            hash = hash * 19 ^ std::hash<Id>()(key.comps[i]);
+                        }
+                        return hash;
+                    }
+                }
+                return 0;
+            }
+        };
+
+        // Functor to compare two instruction keys.
+        struct Equal {
+            bool operator() (CompositeConstantKey const &a, CompositeConstantKey const &b) const
+            {
+                if (a.typeClass != b.typeClass)
+                    return false;
+
+                if (a.kind == b.kind) {
+                    // we need only the Instruction case, as the other keys only used for searching
+                    return
+                        a.kind == Key_Instruction &&
+                        a.instruction == b.instruction;
+                }
+                const CompositeConstantKey* s = &a;
+                const CompositeConstantKey* o = &b;
+
+                if (s->kind == Key_CompositeConstant && o->kind == Key_Instruction) {
+                    s = o;
+                    o = &a;
+                }
+
+                // compare a composite constant with an instruction
+                if (s->kind == Key_Instruction && o->kind == Key_CompositeConstant) {
+                    Instruction* constant = s->instruction;
+                    if (constant->getTypeId() != o->typeId)
+                        return false;
+
+                    if (constant->getOpCode() != o->opcode) {
+                        return false;
+                    }
+
+                    if (constant->getNumOperands() != (int)o->numMembers)
+                        return false;
+
+                    // same contents?
+                    for (int op = 0; op < constant->getNumOperands(); ++op) {
+                        if (constant->getIdOperand(op) != o->comps[op]) {
+                            return false;
+                        }
+                    }
+                    return true;
+                }
+                return false;
+            }
+        };
+
+    private:
+        Kind kind;
+        Instruction* instruction;
+        Op typeClass;
+        Op opcode;
+        Id typeId;
+        size_t numMembers;
+        std::vector<Id> comps;
+    };
+
+    class StructConstantKey {
+    public:
+        enum Kind {
+            Key_Instruction,
+            Key_StructConstant,
+        };
+
+        StructConstantKey(
+            Instruction* instruction)
+        : kind(Key_Instruction)
+        , instruction(instruction)
+        , typeId(NoType)
+        , numMembers(0)
+        , comps()
+        {}
+
+        StructConstantKey(
+            Id typeId, const std::vector<Id>& comps, size_t numMembers)
+        : kind(Key_StructConstant)
+        , instruction(nullptr)
+        , typeId(typeId)
+        , numMembers(numMembers)
+        , comps(comps)
+        {}
+
+        Instruction* getInstruction() const {
+            return instruction;
+        }
+
+        // Functor to hash an instruction key.
+        struct Hash {
+            size_t operator()(StructConstantKey const &key) const {
+                switch (key.kind) {
+                case Key_Instruction:
+                    {
+                        Instruction* constant = key.instruction;
+                        size_t hash = std::hash<Id>()(constant->getTypeId()) * 13;
+                        for (size_t i = 0, n = constant->getNumOperands(); i < n; ++i) {
+                            hash = hash * 19 ^ std::hash<Id>()(constant->getIdOperand(i));
+                        }
+                        return hash;
+                    }
+                case Key_StructConstant:
+                    {
+                        size_t hash = std::hash<Id>()(key.typeId) * 13;
+                        for (size_t i = 0; i < key.numMembers; ++i) {
+                            hash = hash * 19 ^ std::hash<Id>()(key.comps[i]);
+                        }
+                        return hash;
+                    }
+                }
+                return 0;
+            }
+        };
+
+        // Functor to compare two instruction keys.
+        struct Equal {
+            bool operator() (StructConstantKey const &a, StructConstantKey const &b) const
+            {
+                if (a.kind == b.kind) {
+                    // we need only the Instruction case, as the other keys only used for searching
+                    return
+                        a.kind == Key_Instruction &&
+                        a.instruction == b.instruction;
+                }
+                const StructConstantKey* s = &a;
+                const StructConstantKey* o = &b;
+
+                if (s->kind == Key_StructConstant && o->kind == Key_Instruction) {
+                    s = o;
+                    o = &a;
+                }
+
+                // compare a composite constant with an instruction
+                if (s->kind == Key_Instruction && o->kind == Key_StructConstant) {
+                    Instruction* constant = s->instruction;
+                    if (constant->getTypeId() != o->typeId)
+                        return false;
+
+                    if (constant->getNumOperands() != (int)o->numMembers)
+                        return false;
+
+                    // same contents?
+                    for (int op = 0; op < constant->getNumOperands(); ++op) {
+                        if (constant->getIdOperand(op) != o->comps[op]) {
+                            return false;
+                        }
+                    }
+                    return true;
+                }
+                return false;
+            }
+        };
+
+    private:
+        Kind kind;
+        Instruction* instruction;
+        Id typeId;
+        size_t numMembers;
+        std::vector<Id> comps;
+    };
+
 public:
     Builder(unsigned int spvVersion, unsigned int userNumber, SpvBuildLogger* logger);
     virtual ~Builder();
@@ -166,6 +390,13 @@ public:
             emitNonSemanticShaderDebugSource = emitSourceText;
         }
     }
+    // Emit only an OpString with the source file name and an OpSource referencing it.
+    // Unlike the full debug modes, this does not enable line tracking or emit source text.
+    void setEmitSourceFileName(const std::string& file)
+    {
+        mainFileId = getStringId(file);
+        currentFileId = mainFileId;
+    }
     void addExtension(const char* ext) { extensions.insert(ext); }
     void removeExtension(const char* ext)
     {
@@ -211,7 +442,7 @@ public:
         if (auto it = debugTypeIdLookup.find(type); it != debugTypeIdLookup.end()) {
             return it->second;
         }
-        
+
         return NoType;
     }
 
@@ -220,7 +451,7 @@ public:
         if (auto it = debugFuncIdLookup.find(func); it != debugFuncIdLookup.end()) {
             return it->second;
         }
-        
+
         return NoResult;
     }
 
@@ -228,7 +459,7 @@ public:
     Id makeVoidType();
     Id makeBoolType();
     Id makePointer(StorageClass, Id pointee);
-    Id makeForwardPointer(StorageClass);
+    Id makeForwardPointer(StorageClass, Id debugType = NoType);
     Id makePointerFromForwardPointer(StorageClass, Id forwardPointerType, Id pointee);
     Id makeUntypedPointer(StorageClass storageClass, bool setBufferPointer = false);
     Id makeIntegerType(int width, bool hasSign);   // generic
@@ -244,8 +475,9 @@ public:
     Id makeFloatUE8M0Type();
     Id makeFloatMXINT8Type();
     Id makeFloatOcpMicroscalingType(uint32_t width, FPEncoding encoding, Capability cap);
+    // Different physical layouts can share an existing source-language debug type.
     Id makeStructType(const std::vector<Id>& members, const std::vector<spv::StructMemberDebugInfo>& memberDebugInfo,
-                      const char* name, bool const compilerGenerated = true);
+                      const char* name, bool const compilerGenerated = true, Id debugType = NoType);
     Id makeStructResultType(Id type0, Id type1);
     Id makeVectorType(Id component, int size);
     Id makeMatrixType(Id component, int cols, int rows);
@@ -260,25 +492,31 @@ public:
     Id makeCooperativeMatrixTypeWithSameShape(Id component, Id otherType);
     Id makeCooperativeVectorTypeNV(Id componentType, Id components);
     Id makeTensorTypeARM(Id elementType, Id rank);
-    Id makeGenericType(spv::Op opcode, std::vector<spv::IdImmediate>& operands);
+    Id makeTensorLayoutNVType(Id dim, Id clampMode);
+    Id makeTensorViewNVType(Id dim, Id hasDimensions, const std::vector<Id>& permutation);
+    Id makeGenericType(spv::Op opcode, const std::vector<spv::IdImmediate>& operands);
 
     // SPIR-V NonSemantic Shader DebugInfo Instructions
     Id makeDebugInfoNone();
     Id makeBoolDebugType(int const size);
     Id makeIntegerDebugType(int const width, bool const hasSign);
     Id makeFloatDebugType(int const width, Id const fpEncoding = NoType);
-    Id makeSequentialDebugType(Id const baseType, Id const componentCount, NonSemanticShaderDebugInfoInstructions const sequenceType);
+    // These aggregate constructors take debug type ids directly, so source types
+    // can be described without materializing functional SPIR-V types.
+    Id makeSequentialDebugType(Id const baseDebugType, Id const componentCount, NonSemanticShaderDebugInfoInstructions const sequenceType);
+    Id makeMatrixDebugType(Id const vectorDebugType, int const vectorCount, bool columnMajor = true);
+    Id makeMemberDebugType(Id const memberDebugType, StructMemberDebugInfo const& debugTypeLoc);
+    Id makeCompositeDebugType(std::vector<Id> const& memberDebugTypes, std::vector<StructMemberDebugInfo> const& memberDebugInfo,
+                              char const* const name, NonSemanticShaderDebugInfoDebugCompositeType const tag);
+    Id makeVectorIdDebugType(Id componentDebugType, Id componentCount);
+    Id makeCooperativeMatrixDebugTypeKHR(Id componentDebugType, Id scope, Id rows, Id cols, Id use);
+    void setDebugPointerPointee(Id pointerDebugType, Id pointeeDebugType);
+    Id makeOpaqueDebugType(char const* const name);
+    Id makeForwardPointerDebugType(StorageClass storageClass, Id pointeeDebugType = NoType);
+    // Convenience wrappers taking functional SPIR-V type ids.
     Id makeArrayDebugType(Id const baseType, Id const componentCount);
     Id makeVectorDebugType(Id const baseType, int const componentCount);
-    Id makeMatrixDebugType(Id const vectorType, int const vectorCount, bool columnMajor = true);
-    Id makeMemberDebugType(Id const memberType, StructMemberDebugInfo const& debugTypeLoc);
-    Id makeCompositeDebugType(std::vector<Id> const& memberTypes, std::vector<StructMemberDebugInfo> const& memberDebugInfo,
-                              char const* const name, NonSemanticShaderDebugInfoDebugCompositeType const tag);
-    Id makeOpaqueDebugType(char const* const name);
-    Id makeVectorIdDebugType(Id componentType, Id componentCount);
-    Id makeCooperativeMatrixDebugTypeKHR(Id componentType, Id scope, Id rows, Id cols, Id use);
     Id makePointerDebugType(StorageClass storageClass, Id const baseType);
-    Id makeForwardPointerDebugType(StorageClass storageClass);
     Id makeDebugSource(const Id fileName);
     Id makeDebugCompilationUnit();
     Id createDebugGlobalVariable(Id const type, char const*const name, Id const variable);
@@ -288,6 +526,8 @@ public:
     Id makeDebugValue(Id const debugLocalVariable, Id const value);
     Id makeDebugFunctionType(Id returnType, const std::vector<Id>& paramTypes);
     Id makeDebugFunction(Function* function, Id nameId, Id funcTypeId);
+    Id makeDebugEntryPoint(Function* function, const char* compilerSignature, const char* commandLineArguments,
+                           const char* currentWorkingDirectory = nullptr);
     Id makeDebugLexicalBlock(uint32_t line, uint32_t column);
     std::string unmangleFunctionName(std::string const& name) const;
 
@@ -663,6 +903,7 @@ public:
 
     // Create a call to a built-in function.
     Id createBuiltinCall(Id resultType, Id builtins, int entryPoint, const std::vector<Id>& args);
+    Id createBuiltinCall(Id resultType, Id builtins, int entryPoint, const std::vector<IdImmediate>& args);
 
     // List of parameters used to create a texture operation
     struct TextureParameters {
@@ -837,6 +1078,7 @@ public:
 
         struct DescHeapInfo {
             Id descHeapBaseTy;                  // for descriptor heap, record its base data type.
+            std::string sourceName;             // distinguish source views of the same heap in diagnostics.
             Id descHeapBaseOffset;              // byte offset applied to the heap base before descriptor lookup.
             std::vector<Id> descHeapIndexChain;
             Id descTy;                          // for target resource type
@@ -893,7 +1135,7 @@ public:
                 shadercallcoherent |= other.shadercallcoherent;
                 nonprivate |= other.nonprivate;
                 volatil |= other.volatil;
-                nontemporal = other.nontemporal;
+                nontemporal |= other.nontemporal;
                 isImage |= other.isImage;
                 nonUniform |= other.nonUniform;
                 return *this;
@@ -914,6 +1156,7 @@ public:
     // for EXT_descriptor_heap and EXT_structured_descriptor_heap
     Id getAccessChainDescHeapBaseType() const { return accessChain.descHeapInfo.descHeapBaseTy; }
     void setAccessChainDescHeapBaseType(Id baseType) { accessChain.descHeapInfo.descHeapBaseTy = baseType; }
+    void setAccessChainDescHeapName(const char* name) { accessChain.descHeapInfo.sourceName = name; }
     void setAccessChainDescHeapBaseOffset(Id baseOffset) { accessChain.descHeapInfo.descHeapBaseOffset = baseOffset; }
     const std::vector<Id>& getAccessChainDescHeapIndexChain() const { return accessChain.descHeapInfo.descHeapIndexChain; }
     void accessChainPushDescHeapIndex(Id index) { accessChain.descHeapInfo.descHeapIndexChain.push_back(index); }
@@ -1035,6 +1278,10 @@ public:
     void setUseReplicatedComposites(bool use) { useReplicatedComposites = use; }
 
 private:
+    // Return a folded constant ID, or NoResult when the operation cannot be folded.
+    Id tryFoldSpecConstantOp(Op opCode, Id typeId, const std::vector<Id>& operands,
+                             const std::vector<unsigned>& literals);
+
     // Helper to get size of a scalar (in bytes)
     unsigned int postProcessGetLargestScalarSize(const Instruction& type);
 
@@ -1042,7 +1289,7 @@ protected:
     Id findScalarConstant(Op typeClass, Op opcode, Id typeId, unsigned value);
     Id findScalarConstant(Op typeClass, Op opcode, Id typeId, unsigned v1, unsigned v2);
     Id findCompositeConstant(Op typeClass, Op opcode, Id typeId, const std::vector<Id>& comps, size_t numMembers);
-    Id findStructConstant(Id typeId, const std::vector<Id>& comps);
+    Id findStructConstant(Id typeId, const std::vector<Id>& comps, size_t numMembers);
     Id collapseAccessChain();
     Id getOrCreateDescHeapByteArrayType();
     void remapDynamicSwizzle();
@@ -1173,7 +1420,7 @@ protected:
         inline std::size_t hash_combine(std::size_t seed, std::size_t v) const {
             return hash_mix(seed + 0x9e3779b9 + v);
         }
-        
+
         std::size_t operator()(const ScalarConstantKey& k) const {
             size_t hash1 = hash_combine(std::hash<unsigned>{}(k.typeClass), std::hash<unsigned>{}(k.opcode));
             size_t hash2 = hash_combine(std::hash<Id>{}(k.value1), std::hash<unsigned>{}(k.value2));
@@ -1182,14 +1429,26 @@ protected:
         }
     };
 
+    typedef std::unordered_set<
+        CompositeConstantKey,
+        CompositeConstantKey::Hash,
+        CompositeConstantKey::Equal> CompositeConstantCache;
+
+    typedef std::unordered_set<
+        StructConstantKey,
+        StructConstantKey::Hash,
+        StructConstantKey::Equal> StructConstantCache;
+
     // map type opcodes to constant inst.
-    std::unordered_map<unsigned int, std::vector<Instruction*>> groupedCompositeConstants;
+    CompositeConstantCache groupedCompositeConstants;
     // map struct-id to constant instructions
-    std::unordered_map<unsigned int, std::vector<Instruction*>> groupedStructConstants;
+    StructConstantCache groupedStructConstants;
     // map type opcodes to type instructions
     std::unordered_map<unsigned int, std::vector<Instruction*>> groupedTypes;
     // map type opcodes to debug type instructions
     std::unordered_map<unsigned int, std::vector<Instruction*>> groupedDebugTypes;
+    // map source-language opaque type names to debug type ids
+    std::unordered_map<std::string, Id> opaqueDebugTypeIds;
     // list of OpConstantNull instructions
     std::vector<Instruction*> nullConstants;
     // map scalar constants to result IDs

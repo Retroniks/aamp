@@ -1,9 +1,13 @@
 URL: https://github.com/KhronosGroup/glslang
-Version: 16.5.0
+Version: 16.7.0
 
-> git show 16.5.0
-commit a8d28bd082bff18ffbe80996e922b012f915cf07
+> git show 16.7.0
+commit d1af4663be4afac702c852479b233a93272165b9
 Author: Jeremy Hayes <jeremy@lunarg.com>
-Date:   2026-07-31T11:27:48-06:00
+Date:   Tue Dec 1 13:56:15 2026 -0700
 
-    Update CHANGES for 16.5.0
+    Update CHANGES for 16.7.0
+
+Local changes:
+- glslang/Include/Types.h: computeNumComponents() names the local arraySizes arraySizesLocal to fix shadowing compile error
+- glslang/CInterface and SPIRV/CInterface are removed
