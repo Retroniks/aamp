@@ -1,0 +1,9 @@
+URL: https://github.com/richgel999/miniz
+Version: 3.1.2 + git master
+
+> git show 347653fb1b4dec254f71cebe3b6ca40fdaeab458
+commit 347653fb1b4dec254f71cebe3b6ca40fdaeab458
+Author: Martin Raiber <martin@urbackup.org>
+Date:   Thu Nov 26 19:32:09 2026 +0100
+
+    Fix BUILD_NO_STDIO with BUILD_HEADER_ONLY
