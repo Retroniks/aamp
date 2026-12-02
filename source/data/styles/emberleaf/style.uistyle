@@ -1,0 +1,80 @@
+"Name": "Default (Emberleaf)",
+
+"Palette":
+{
+	"TextDefault":				vec4 "242, 236, 240, 255",
+	"TextInfoKey":				vec4 "162, 155, 173, 255",
+	"TextDisabled":				vec4 "146, 139, 157, 255",
+
+	"Selection":				vec4 "135, 53, 68, 96",
+	"SelectionInactive":		vec4 "115, 108, 129, 64",
+
+	"ChannelOn":				vec4 "250, 244, 245, 255",
+	"ChannelOff":				vec4 "162, 155, 173, 255",
+	"ChannelMuted":				vec4 "212, 98, 94, 255",
+
+	"PatternNoteCurrent":		vec4 "222, 207, 147, 255",
+	"PatternNotePlayed":		vec4 "162, 155, 173, 255",
+	"PatternNotePlayedLight":	vec4 "233, 226, 232, 255",
+	"PatternNoteNext":			vec4 "162, 155, 173, 128",
+	"PatternNoteNextLight":		vec4 "233, 226, 232, 128",
+	"PatternBorder":			vec4 "58, 57, 69, 255",
+	"PatternFill":				vec4 "41, 40, 50, 255",
+
+	"VisualizationLo":			vec4 "212, 98, 94, 32",
+	"VisualizationHi":			vec4 "212, 98, 94, 192",
+
+	"About0":					vec4 "49, 48, 58, 255",
+	"About1":					vec4 "135, 53, 68, 255",
+	"About2":					vec4 "212, 98, 94, 255",
+	"About3":					vec4 "222, 207, 147, 255",
+	"AboutText":				vec4 "245, 245, 245, 255",
+
+	"ClipWarning":				vec4 "255, 131, 121, 255"
+},
+
+// Exact paths also cover inherited brushes that share the same bitmap.
+"BitmapColorTransform":
+{
+	"LookupTable": "styles/emberleaf/emberleaf.cube",
+	"Bitmaps": [
+		"styles/default/textures/background.png",
+		"styles/default/textures/highlight.png",
+		"styles/default/textures/button_up.png",
+		"styles/default/textures/button_down.png",
+		"styles/default/textures/button_hint.png",
+		"styles/default/textures/splitter.png",
+		"styles/default/textures/splitter_dragging.png",
+		"styles/default/textures/vertical_separator.png",
+		"styles/default/textures/window.png",
+		"styles/default/textures/tab_background.png",
+		"styles/default/textures/tab_button.png",
+		"styles/default/textures/textbox.png",
+		"styles/default/textures/scrollbar_background.png",
+		"styles/default/textures/scrollbar_thumb.png",
+		"styles/default/textures/scrollbar_thumb_markings.png",
+		"styles/default/textures/collapse.png",
+		"styles/default/textures/expand.png",
+		"styles/default/textures/slider_track.png",
+		"styles/default/textures/slider_progress.png",
+		"styles/default/textures/slider_handle.png",
+		"styles/default/textures/checkbox_checked.png",
+		"styles/default/textures/checkbox_unchecked.png",
+		"styles/default/textures/combobox_arrow.png",
+		"styles/default/textures/propertywidget.png"
+	]
+},
+
+"Brushes":
+{
+	"Selection.Active":
+	{
+		"Color": vec4 "135, 53, 68, 127"
+	},
+	"Selection.Inactive":
+	{
+		"Color": vec4 "115, 108, 129, 76"
+	}
+},
+
+join: file "../default/style.uistyle"
