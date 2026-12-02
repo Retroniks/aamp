@@ -5,26 +5,16 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/container/array.h>
+#include <framework/base/container/string.h>
+#include <framework/base/container/stringtools.h>
+#include <framework/base/io/streamutil.h>
 #include <framework/base/cpu/v128.h>
 #include <framework/base/math/math.h>
 #include <framework/base/memory/memory.h>
 #include <framework/base/types/color.h>
 #include "bitmaptools.h"
 
-// ----------------------------------------------------------------
-// Function:	LFilter
-// Description:	N/A
-// ----------------------------------------------------------------
-FBitmapTools::LFilter::LFilter()
-{
-	FMemory::Zero(m_pKernel, sizeof(m_pKernel));
-
-	m_Scale = 1.0f;
-	m_Offset = 0.0f;
-	m_bRepeat = true;
-}
-
-////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+constexpr int MAX_COLOR_LOOKUP_SIZE = 64;
 
 // ----------------------------------------------------------------
 // Struct:		FResampleWeight
@@ -35,6 +25,118 @@ struct FResampleWeight
 	int iSample;
 	float32 Weight;
 };
+
+// ----------------------------------------------------------------
+// Struct:		FColorAdjustment
+// Description:	Hue, saturation and tint adjustment
+// ----------------------------------------------------------------
+struct FColorAdjustment
+{
+	vec4 TintHSL;
+	float32 Hue;
+	float32 Saturation;
+	float32 TintStrength;
+};
+
+// ----------------------------------------------------------------
+// Function:	RGBToHSL
+// Description:	Converts normalized sRGB to hue, saturation and lightness
+// ----------------------------------------------------------------
+static F_INLINE vec4 RGBToHSL(v128 Color)
+{
+	const vec4 RGB(Color);
+	const float32 Low = FMin3(RGB.x, RGB.y, RGB.z);
+	const float32 High = FMax3(RGB.x, RGB.y, RGB.z);
+	const float32 Lightness = 0.5f * (High + Low);
+	const float32 Chroma = High - Low;
+	if (Chroma == 0.0f)
+		return vec4(0.0f, 0.0f, Lightness, 0.0f);
+
+	float32 Sector;
+	if (High == RGB.x)
+		Sector = (RGB.y - RGB.z) / Chroma;
+	else if (High == RGB.y)
+		Sector = (RGB.z - RGB.x) / Chroma + 2.0f;
+	else
+		Sector = (RGB.x - RGB.y) / Chroma + 4.0f;
+
+	const float32 Hue = Sector / 6.0f;
+	const float32 Saturation = Chroma / FMin(High + Low, 2.0f - High - Low);
+	return vec4(Hue - FMath::Floor(Hue), Saturation, Lightness, 0.0f);
+}
+
+// ----------------------------------------------------------------
+// Function:	HSLToRGB
+// Description:	Converts hue, saturation and lightness to normalized sRGB
+// ----------------------------------------------------------------
+static F_INLINE v128 HSLToRGB(const vec4& HSL)
+{
+	const float32 Chroma = (1.0f - FMath::Abs(2.0f * HSL.z - 1.0f)) * HSL.y;
+	const v128 Offsets = v128::Load(0.0f, 2.0f / 3.0f, 1.0f / 3.0f, 0.0f);
+	const v128 Phase = v128::Add(v128::Scalar(HSL.x), Offsets);
+	const v128 Fraction = v128::Sub(Phase, v128::Floor(Phase));
+	const v128 Peaks = v128::Abs(v128::Sub(v128::Mul(v128::Scalar(6.0f), Fraction), v128::Scalar(3.0f)));
+	const v128 Ramp = v128::Clamp(v128::Sub(Peaks, v128::Scalar(1.0f)), v128::Zero(), v128::Scalar(1.0f));
+	const v128 Offset = v128::Mul(v128::Scalar(Chroma), v128::Sub(Ramp, v128::Scalar(0.5f)));
+
+	return v128::Add(v128::Scalar(HSL.z), Offset);
+}
+
+// ----------------------------------------------------------------
+// Function:	ApplyColorAdjustment
+// Description:	Applies the adjustment to one normalized sRGB color
+// ----------------------------------------------------------------
+static F_INLINE v128 ApplyColorAdjustment(const FColorAdjustment& Adjustment, v128 Color)
+{
+	vec4 HSL = RGBToHSL(Color);
+	HSL.x += Adjustment.Hue;
+	HSL.y = FClamp01(HSL.y * Adjustment.Saturation);
+
+	const v128 Adjusted = HSLToRGB(HSL);
+	const v128 Tinted = HSLToRGB(vec4(Adjustment.TintHSL.x, Adjustment.TintHSL.y, HSL.z, 0.0f));
+	const v128 Blend = v128::Mul(v128::Scalar(Adjustment.TintStrength), v128::Sub(Tinted, Adjusted));
+	return v128::Add(Adjusted, Blend);
+}
+
+// ----------------------------------------------------------------
+// Function:	ApplyColorAdjustment
+// Description:	Samples the lookup table for one normalized sRGB color
+// ----------------------------------------------------------------
+static F_INLINE v128 ApplyColorAdjustment(const FBitmapTools::LColorLookupTable& Table, v128 Color)
+{
+	return Table.Sample(Color);
+}
+
+// ----------------------------------------------------------------
+// Function:	TransformSRGBPixels
+// Description:	Transforms RGB pixels in place and preserves alpha
+// ----------------------------------------------------------------
+template <typename TTransform>
+static void TransformSRGBPixels(FBitmap& rBitmap, const TTransform& Transform, float32 RoundingBias)
+{
+	F_ASSERT(rBitmap.GetFormat() == FBitmap::FMT_RGB8_SRGB || rBitmap.GetFormat() == FBitmap::FMT_RGBA8_SRGB);
+
+	const int BytesPerPixel = rBitmap.GetBytesPerPixel();
+
+	for (int y = 0; y < rBitmap.GetHeight(); y++)
+	{
+		uint8* pPixel = static_cast<uint8*>(rBitmap.GetDataPtr()) + y * rBitmap.GetPitch();
+
+		for (int x = 0; x < rBitmap.GetWidth(); x++, pPixel += BytesPerPixel)
+		{
+			const v128 Channels = BytesPerPixel == 4 ? v128::Load_u8_f32(pPixel) : v128::Load(float32(pPixel[0]), float32(pPixel[1]), float32(pPixel[2]), 0.0f);
+			const v128 Color = v128::Mul(Channels, v128::Scalar(1.0f / 255.0f));
+			const v128 Result = ApplyColorAdjustment(Transform, Color);
+			const v128 Clamped = v128::Clamp(Result, v128::Zero(), v128::Scalar(1.0f));
+			const v128 Bytes = v128::Add(v128::Mul(Clamped, v128::Scalar(255.0f)), v128::Scalar(RoundingBias));
+			const uint32 Packed = v128::Pack_uint8(Bytes);
+
+			pPixel[0] = uint8(Packed);
+			pPixel[1] = uint8(Packed >> 8);
+			pPixel[2] = uint8(Packed >> 16);
+		}
+	}
+}
 
 // ----------------------------------------------------------------
 // Function:	IsFilterSupportedFormat
@@ -306,7 +408,197 @@ static void WriteNormal(FBitmap& rDest, int x, int y, float32 gx, float32 gy, fl
 	rDest.SetPixel(x, y, FColor32Linear(Normal[0], Normal[1], Normal[2], 0.0f));
 }
 
+// ----------------------------------------------------------------
+// Function:	AddAlphaOutlineImpl
+// Description:	N/A
+// ----------------------------------------------------------------
+template <typename T>
+static void AddAlphaOutlineImpl(FBitmap& rBitmap, const T& Color, int Thickness)
+{
+	if (Thickness <= 0)
+		return;
+
+	const int Width = rBitmap.GetWidth();
+	const int Height = rBitmap.GetHeight();
+
+	FArray<uint8> Alpha;
+	Alpha.SetNum(Width * Height);
+
+	for (int y = 0; y < Height; y++)
+	{
+		for (int x = 0; x < Width; x++)
+		{
+			if constexpr (std::is_same_v<T, FColor32>)
+				Alpha[y * Width + x] = rBitmap.GetPixel(x, y).GetAlphaI8();
+			else
+				Alpha[y * Width + x] = rBitmap.GetPixel<FColor32Linear>(x, y).GetAlphaI8();
+		}
+	}
+
+	for (int y = 0; y < Height; y++)
+	{
+		for (int x = 0; x < Width; x++)
+		{
+			if (Alpha[y * Width + x] != 0)
+				continue;
+
+			const int x0 = FMax(0, x - Thickness);
+			const int x1 = FMin(Width - 1, x + Thickness);
+			const int y0 = FMax(0, y - Thickness);
+			const int y1 = FMin(Height - 1, y + Thickness);
+			bool bOutline = false;
+
+			for (int sy = y0; sy <= y1 && !bOutline; sy++)
+			{
+				for (int sx = x0; sx <= x1; sx++)
+				{
+					if (Alpha[sy * Width + sx] != 0)
+					{
+						bOutline = true;
+						break;
+					}
+				}
+			}
+
+			if (bOutline)
+				rBitmap.SetPixel(x, y, Color);
+		}
+	}
+}
+
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+// ----------------------------------------------------------------
+// Function:	LFilter
+// Description:	N/A
+// ----------------------------------------------------------------
+FBitmapTools::LFilter::LFilter()
+{
+	FMemory::Zero(m_pKernel, sizeof(m_pKernel));
+
+	m_Scale = 1.0f;
+	m_Offset = 0.0f;
+	m_bRepeat = true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Read
+// Description:	Reads a normalized 3D .cube lookup table
+// ----------------------------------------------------------------
+bool FBitmapTools::LColorLookupTable::Read(FReader& rReader)
+{
+	if (rReader.GetSize() > 16 * 1024 * 1024)
+		return false;
+
+	FString Line;
+	int Size = 0;
+	int Count = 0;
+	FArray<v128> Colors;
+	while (FStreamUtil::ReadLine(rReader, Line))
+	{
+		const char* pText = FStringTools::SkipWhitespace(Line.GetPtr());
+		if (*pText == '\0' || *pText == '#')
+			continue;
+
+		if (FStringTools::Compare(pText, "TITLE ", 6) == 0 && Colors.IsEmpty())
+			continue;
+
+		if (FStringTools::Compare(pText, "LUT_3D_SIZE ", 12) == 0)
+		{
+			const char* pEnd;
+			if (Size != 0 || !FStringTools::ParseInt32Prefix(pText + 12, Size, pEnd) ||
+				Size < 2 || Size > MAX_COLOR_LOOKUP_SIZE)
+				return false;
+			pEnd = FStringTools::SkipWhitespace(pEnd);
+			if (*pEnd != '\0' && *pEnd != '#')
+				return false;
+			Count = Size * Size * Size;
+			Colors.Reserve(Count);
+			continue;
+		}
+
+		// Lookup tables use the unit sRGB domain
+		const bool bMin = FStringTools::Compare(pText, "DOMAIN_MIN ", 11) == 0;
+		const bool bMax = FStringTools::Compare(pText, "DOMAIN_MAX ", 11) == 0;
+		if (bMin || bMax)
+		{
+			if (!Colors.IsEmpty())
+				return false;
+			pText += 11;
+		}
+
+		vec4 Value;
+		for (int i = 0; i < 3; i++)
+		{
+			if (!FStringTools::ParseFloat32Prefix(pText, Value[i], pText) ||
+				Value[i] < 0.0f || Value[i] > 1.0f)
+				return false;
+		}
+		pText = FStringTools::SkipWhitespace(pText);
+		if (*pText != '\0' && *pText != '#')
+			return false;
+
+		if (bMin || bMax)
+		{
+			const float32 Boundary = bMin ? 0.0f : 1.0f;
+			if (Value != vec4(Boundary, Boundary, Boundary, 0.0f))
+				return false;
+		}
+		else
+		{
+			if (Colors.GetNum() >= Count)
+				return false;
+			Colors.PushBack(v128::Load(Value.x, Value.y, Value.z, 0.0f));
+		}
+	}
+
+	if (Count == 0 || Colors.GetNum() != Count)
+		return false;
+
+	m_Size = Size;
+	m_Colors = FMove(Colors);
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Sample
+// Description:	Interpolates a color from the lookup table
+// ----------------------------------------------------------------
+v128 FBitmapTools::LColorLookupTable::Sample(v128 Color) const
+{
+	const int Last = m_Size - 1;
+	const v128 Coords = v128::Mul(Color, v128::Scalar(float32(Last)));
+	const v128 Position = v128::Cast_i32(Coords);
+	alignas(16) int32 aPosition[4];
+	alignas(16) float32 aFraction[4];
+	v128::Store_i32(Position, aPosition);
+	v128::Store(v128::Sub(Coords, v128::Cast_f32(Position)), aFraction);
+
+	// Tetrahedral interpolation visits vertices in descending fractional coordinate order
+	int aAxes[] = { 0, 1, 2 };
+	if (aFraction[aAxes[0]] < aFraction[aAxes[1]])
+		FSwap(aAxes[0], aAxes[1]);
+	if (aFraction[aAxes[1]] < aFraction[aAxes[2]])
+		FSwap(aAxes[1], aAxes[2]);
+	if (aFraction[aAxes[0]] < aFraction[aAxes[1]])
+		FSwap(aAxes[0], aAxes[1]);
+
+	const int aStrides[] = { 1, m_Size, m_Size * m_Size };
+	int iColor = (aPosition[2] * m_Size + aPosition[1]) * m_Size + aPosition[0];
+	float32 Previous = 1.0f;
+	v128 Result = v128::Zero();
+	for (int Axis : aAxes)
+	{
+		const v128 Weight = v128::Scalar(Previous - aFraction[Axis]);
+		Result = v128::Add(Result, v128::Mul(m_Colors[iColor], Weight));
+		Previous = aFraction[Axis];
+		if (aPosition[Axis] < Last)
+			iColor += aStrides[Axis];
+	}
+
+	return v128::Add(Result, v128::Mul(m_Colors[iColor], v128::Scalar(Previous)));
+}
 
 // ----------------------------------------------------------------
 // Function:	GenerateMipmapChain
@@ -420,64 +712,6 @@ void FBitmapTools::GenerateNormalMap(const FBitmap& Src, FBitmap& rDest, float32
 }
 
 // ----------------------------------------------------------------
-// Function:	AddAlphaOutlineImpl
-// Description:	N/A
-// ----------------------------------------------------------------
-template <typename T>
-static void AddAlphaOutlineImpl(FBitmap& rBitmap, const T& Color, int Thickness)
-{
-	if (Thickness <= 0)
-		return;
-
-	const int Width = rBitmap.GetWidth();
-	const int Height = rBitmap.GetHeight();
-
-	FArray<uint8> Alpha;
-	Alpha.SetNum(Width * Height);
-
-	for (int y = 0; y < Height; y++)
-	{
-		for (int x = 0; x < Width; x++)
-		{
-			if constexpr (std::is_same_v<T, FColor32>)
-				Alpha[y * Width + x] = rBitmap.GetPixel(x, y).GetAlphaI8();
-			else
-				Alpha[y * Width + x] = rBitmap.GetPixel<FColor32Linear>(x, y).GetAlphaI8();
-		}
-	}
-
-	for (int y = 0; y < Height; y++)
-	{
-		for (int x = 0; x < Width; x++)
-		{
-			if (Alpha[y * Width + x] != 0)
-				continue;
-
-			const int x0 = FMax(0, x - Thickness);
-			const int x1 = FMin(Width - 1, x + Thickness);
-			const int y0 = FMax(0, y - Thickness);
-			const int y1 = FMin(Height - 1, y + Thickness);
-			bool bOutline = false;
-
-			for (int sy = y0; sy <= y1 && !bOutline; sy++)
-			{
-				for (int sx = x0; sx <= x1; sx++)
-				{
-					if (Alpha[sy * Width + sx] != 0)
-					{
-						bOutline = true;
-						break;
-					}
-				}
-			}
-
-			if (bOutline)
-				rBitmap.SetPixel(x, y, Color);
-		}
-	}
-}
-
-// ----------------------------------------------------------------
 // Function:	AddAlphaOutline
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -575,4 +809,34 @@ void FBitmapTools::ApplyFilter(FBitmap& rBitmap, const LFilter& Filter)
 	FBitmap Temp;
 	ApplyFilter(rBitmap, Filter, Temp);
 	rBitmap = FMove(Temp);
+}
+
+// ----------------------------------------------------------------
+// Function:	ApplyColorTransform
+// Description:	Recolors pixels using the lookup table
+// ----------------------------------------------------------------
+void FBitmapTools::ApplyColorTransform(FBitmap& rBitmap, const LColorLookupTable& Table)
+{
+	if (!Table.IsValid())
+		return;
+
+	// Truncation matches the 8-bit conversion of FFmpeg lut3d
+	TransformSRGBPixels(rBitmap, Table, 0.0f);
+}
+
+// ----------------------------------------------------------------
+// Function:	ApplyColorTransform
+// Description:	Adjusts hue, saturation and tint
+// ----------------------------------------------------------------
+void FBitmapTools::ApplyColorTransform(FBitmap& rBitmap, float32 HueDegrees, float32 Saturation, const vec4& Tint)
+{
+	const float32 Hue = FMath::Modulo(HueDegrees, 360.0f) / 360.0f;
+	if (Hue == 0.0f && Saturation == 1.0f && Tint.w == 0.0f)
+		return;
+
+	const v128 TintRGB = v128::Mul(v128::Load(Tint.x, Tint.y, Tint.z, 0.0f), v128::Scalar(1.0f / 255.0f));
+	const vec4 TintHSL = RGBToHSL(TintRGB);
+	const FColorAdjustment Adjustment{ TintHSL, Hue, Saturation, Tint.w / 255.0f };
+
+	TransformSRGBPixels(rBitmap, Adjustment, 0.5f);
 }
