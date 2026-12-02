@@ -1,0 +1,9 @@
+URL: https://github.com/PortAudio/portaudio
+Version: git 246d63d
+
+> git show 246d63d9ba7bd8baa5f79e2fb2811bbcbd90348b
+commit 246d63d9ba7bd8baa5f79e2fb2811bbcbd90348b
+Author: Phil Burk <philburk@mobileer.com>
+Date:   Sun Nov 17 16:38:06 2024 -0800
+
+    Link README.txt to README.md
