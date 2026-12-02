@@ -4,13 +4,13 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
-#include <framework/base/io/filestream.h>
 #include <framework/base/cpu/numericlimits.h>
 #include <framework/base/math/math.h>
 #include <framework/base/container/propertyutil.h>
 #include <framework/graphics/util/atlaspacker.h>
 #include <framework/graphics/raster/bitmap.h>
 #include <framework/graphics/gpu/gpu_context.h>
+#include "ui_stylecolortransform.h"
 #include "ui_stylesheet.h"
 
 static constexpr const char* SIZE_RULE_ENUM_STRINGS[] = { "fill", "auto", "auto_vertical", "auto_horizontal", nullptr };
@@ -376,6 +376,10 @@ bool FStyleSheet::Load(FGpuContext* pContext, const FString& Filename, LBitmapLo
 	if (!FPropertyUtil::ParseText(Filename, Properties))
 		return false;
 
+	FStyleColorTransform ColorTransform;
+	if (!ColorTransform.Load(Properties))
+		return false;
+
 	// Styles cached from the previous load refer to the cleared maps
 	m_Styles.Clear();
 	m_Brushes.Clear();
@@ -500,6 +504,7 @@ bool FStyleSheet::Load(FGpuContext* pContext, const FString& Filename, LBitmapLo
 					continue;
 				}
 
+				ColorTransform.Apply(BitmapFile, BrushBitmap);
 				BrushBitmap.Blit(PackedBitmap, ivec2(0, 0), BrushPosition, BrushDimensions);
 
 				Brush.Load(BrushProperties, DisplayScale);
