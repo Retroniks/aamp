@@ -255,7 +255,7 @@ spvc_result spvc_context_parse_spirv(spvc_context context, const SpvId *spirv, s
 		}
 
 		pir->context = context;
-		Parser parser(spirv, word_count);
+		Parser parser(reinterpret_cast<const uint32_t *>(spirv), word_count);
 		parser.parse();
 		pir->parsed = std::move(parser.get_parsed_ir());
 		*parsed_ir = pir.get();
@@ -529,6 +529,18 @@ spvc_result spvc_compiler_options_set_uint(spvc_compiler_options options, spvc_c
 	case SPVC_COMPILER_OPTION_HLSL_PRESERVE_STRUCTURED_BUFFERS:
 		options->hlsl.preserve_structured_buffers = value != 0;
 		break;
+
+	case SPVC_COMPILER_OPTION_HLSL_USER_SEMANTIC:
+		options->hlsl.user_semantic = value != 0;
+		break;
+
+	case SPVC_COMPILER_OPTION_HLSL_TESS_DOMAIN_ORIGIN_LOWER_LEFT:
+		options->hlsl.tess_domain_origin_lower_left = value != 0;
+		break;
+
+	case SPVC_COMPILER_OPTION_HLSL_TESS_INPUT_CONTROL_POINTS:
+		options->hlsl.tess_input_control_points = value;
+		break;
 #endif
 
 #if SPIRV_CROSS_C_API_MSL
@@ -686,6 +698,10 @@ spvc_result spvc_compiler_options_set_uint(spvc_compiler_options options, spvc_c
 
 	case SPVC_COMPILER_OPTION_MSL_MULTI_PATCH_WORKGROUP:
 		options->msl.multi_patch_workgroup = value != 0;
+		break;
+
+	case SPVC_COMPILER_OPTION_MSL_INSTANCE_RELATIVE_PATCH_ID:
+		options->msl.instance_relative_patch_id = value != 0;
 		break;
 
 	case SPVC_COMPILER_OPTION_MSL_SHADER_INPUT_BUFFER_INDEX:

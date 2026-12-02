@@ -1,8 +1,9 @@
 URL: https://github.com/KhronosGroup/SPIRV-Cross
 Version: git HEAD
 
-> git show HEAD
-commit adec7acbf41a988713cdb85f93f26c8ca5ea863e (HEAD -> main, origin/main, origin/HEAD)
-Merge: 542db37c 20adbc68
-Author: Hans-Kristian Arntzen <post@arntzen-software.no>
-Date:   Thu Nov 13 10:48:43 2025 +0100
+> git show c8eacd0f807daa80d7c80762eda6343b03f50c9b
+commit c8eacd0f807daa80d7c80762eda6343b03f50c9b
+Author: Hendrik Mennen <hmennen90@gmail.com>
+Date:   Wed Dec 2 11:47:28 2026 +0100
+
+    HLSL: Run the hull control point function with a constant invocation ID

@@ -491,9 +491,9 @@ string CompilerHLSL::type_to_glsl(const SPIRType &type, uint32_t id)
 		case SPIRType::Double:
 			return join("double", type.vecsize);
 		case SPIRType::Int64:
-			return join("i64vec", type.vecsize);
+			return join("int64_t", type.vecsize);
 		case SPIRType::UInt64:
-			return join("u64vec", type.vecsize);
+			return join("uint64_t", type.vecsize);
 		default:
 			return "???";
 		}
@@ -545,7 +545,24 @@ void CompilerHLSL::emit_interface_block_globally(const SPIRVariable &var)
 	auto &flags = ir.meta[var.self].decoration.decoration_flags;
 	auto old_flags = flags;
 	flags.reset();
-	statement("static ", variable_decl(var), ";");
+	bool tese_cp_input = get_execution_model() == ExecutionModelTessellationEvaluation &&
+	                     var.storage == StorageClassInput && !is_tess_patch_variable(var);
+	bool tesc_cp_input = get_execution_model() == ExecutionModelTessellationControl && var.storage == StorageClassInput;
+	if (tese_cp_input || tesc_cp_input)
+	{
+		// Only the patch size is copied in, but the shader may index up to the declared size.
+		auto type = get<SPIRType>(var.basetype);
+		if (!type.array.empty())
+		{
+			uint32_t patch_size = tesc_cp_input ? tessellation_input_control_points() : tessellation_patch_vertices();
+			if (!keeps_declared_control_point_input_size(type, patch_size))
+				type.array.back() = patch_size;
+			type.array_size_literal.back() = true;
+		}
+		statement("static ", variable_decl(type, to_name(var.self), var.self), ";");
+	}
+	else
+		statement("static ", variable_decl(var), ";");
 	flags = old_flags;
 }
 
@@ -576,6 +593,11 @@ void CompilerHLSL::emit_builtin_outputs_in_struct()
 		case BuiltInPosition:
 			type = is_position_invariant() && backend.support_precise_qualifier ? "precise float4" : "float4";
 			semantic = legacy ? "POSITION" : "SV_Position";
+			break;
+
+		case BuiltInTessLevelOuter:
+		case BuiltInTessLevelInner:
+			// Hull shader: written to SPIRV_Cross_PatchConstant by the patch constant function.
 			break;
 
 		case BuiltInSampleMask:
@@ -769,6 +791,10 @@ void CompilerHLSL::emit_builtin_inputs_in_struct()
 		auto builtin = static_cast<BuiltIn>(i);
 		switch (builtin)
 		{
+		case BuiltInPosition:
+			type = "float4";
+			semantic = legacy ? "POSITION" : "SV_Position";
+			break;
 		case BuiltInFragCoord:
 			type = "float4";
 			semantic = legacy ? "VPOS" : "SV_Position";
@@ -783,8 +809,38 @@ void CompilerHLSL::emit_builtin_inputs_in_struct()
 			break;
 
 		case BuiltInPrimitiveId:
-			type = "uint";
-			semantic = "SV_PrimitiveID";
+			// For geometry, hull and domain shaders, PrimitiveId is a direct function parameter
+			// (SV_PrimitiveID), not part of the (per-vertex / per-control-point) input struct.
+			if (get_entry_point().model != ExecutionModelGeometry &&
+			    get_entry_point().model != ExecutionModelTessellationControl &&
+			    get_entry_point().model != ExecutionModelTessellationEvaluation)
+			{
+				type = "uint";
+				semantic = "SV_PrimitiveID";
+			}
+			break;
+
+		case BuiltInTessCoord:
+		case BuiltInPatchVertices:
+		case BuiltInTessLevelOuter:
+		case BuiltInTessLevelInner:
+			// Domain shader: SV_DomainLocation is an entry point parameter, the patch size is the
+			// constant N of OutputPatch<..., N>, and the tessellation factors are members of
+			// SPIRV_Cross_PatchConstant.
+			break;
+
+		case BuiltInInvocationId:
+			if (get_entry_point().model == ExecutionModelGeometry)
+			{
+				type = "uint";
+				semantic = "SV_GSInstanceID";
+			}
+			else if (get_entry_point().model != ExecutionModelTessellationControl)
+			{
+				// For tesc, InvocationId is a direct function parameter (SV_OutputControlPointID),
+				// not part of the input struct.
+				SPIRV_CROSS_THROW("InvocationId is only supported in geometry and tessellation control shaders.");
+			}
 			break;
 
 		case BuiltInInstanceId:
@@ -975,8 +1031,6 @@ string CompilerHLSL::to_interpolation_qualifiers(const Bitset &flags)
 		res += "noperspective ";
 	if (flags.get(DecorationCentroid))
 		res += "centroid ";
-	if (flags.get(DecorationPatch))
-		res += "patch "; // Seems to be different in actual HLSL.
 	if (flags.get(DecorationSample))
 		res += "sample ";
 	if (flags.get(DecorationInvariant) && backend.support_precise_qualifier)
@@ -996,7 +1050,13 @@ std::string CompilerHLSL::to_semantic(uint32_t location, ExecutionModel em, Stor
 				return attribute.semantic;
 	}
 
-	// Not a vertex attribute, or no remap_vertex_attributes entry.
+	if (em == ExecutionModelFragment && sc == StorageClassOutput)
+	{
+		bool legacy = hlsl_options.shader_model <= 30;
+		return join(legacy ? "COLOR" : "SV_Target", location);
+	}
+
+	// Not a vertex attribute, fragment output or no remap_vertex_attributes entry.
 	return join("TEXCOORD", location);
 }
 
@@ -1021,7 +1081,15 @@ void CompilerHLSL::emit_interface_block_member_in_struct(const SPIRVariable &var
 {
 	auto &execution = get_entry_point();
 	auto type = get<SPIRType>(var.basetype);
-	auto semantic = to_semantic(location, execution.model, var.storage);
+
+	std::string semantic;
+	if (hlsl_options.user_semantic && has_member_decoration(var.self, member_index, DecorationUserSemantic))
+		semantic = get_member_decoration_string(var.self, member_index, DecorationUserSemantic);
+	else if (is_tess_patch_variable(var))
+		semantic = join("PATCH", location);
+	else
+		semantic = to_semantic(location, execution.model, var.storage);
+
 	auto mbr_name = join(to_name(type.self), "_", to_member_name(type, member_index));
 	auto &mbr_type = get<SPIRType>(type.member_types[member_index]);
 
@@ -1080,17 +1148,32 @@ void CompilerHLSL::emit_interface_block_in_struct(const SPIRVariable &var, unord
 	auto name = to_name(var.self);
 	if (use_location_number)
 	{
-		uint32_t location_number;
+		uint32_t location_number = UINT32_MAX;
 
-		// If an explicit location exists, use it with TEXCOORD[N] semantic.
-		// Otherwise, pick a vacant location.
-		if (has_decoration(var.self, DecorationLocation))
-			location_number = get_decoration(var.self, DecorationLocation);
+		std::string semantic;
+		bool has_user_semantic = false;
+
+		if (hlsl_options.user_semantic && has_decoration(var.self, DecorationUserSemantic))
+		{
+			semantic = get_decoration_string(var.self, DecorationUserSemantic);
+			has_user_semantic = true;
+		}
 		else
-			location_number = get_vacant_location();
+		{
+			// If an explicit location exists, use it with TEXCOORD[N] semantic.
+			// Otherwise, pick a vacant location.
+			if (has_decoration(var.self, DecorationLocation))
+				location_number = get_decoration(var.self, DecorationLocation);
+			else
+				location_number = get_vacant_location();
 
-		// Allow semantic remap if specified.
-		auto semantic = to_semantic(location_number, execution.model, var.storage);
+			// Allow semantic remap if specified. Patch variables of tessellation stages get their own
+			// PATCH<N> namespace, separate from the per-control-point TEXCOORD<N> semantics.
+			if (is_tess_patch_variable(var))
+				semantic = join("PATCH", location_number);
+			else
+				semantic = to_semantic(location_number, execution.model, var.storage);
+		}
 
 		if (need_matrix_unroll && type.columns > 1)
 		{
@@ -1104,14 +1187,15 @@ void CompilerHLSL::emit_interface_block_in_struct(const SPIRVariable &var, unord
 				newtype.columns = 1;
 
 				string effective_semantic;
-				if (hlsl_options.flatten_matrix_vertex_input_semantics)
+				if (hlsl_options.flatten_matrix_vertex_input_semantics && !has_user_semantic)
 					effective_semantic = to_semantic(location_number, execution.model, var.storage);
 				else
 					effective_semantic = join(semantic, "_", i);
 
 				statement(to_interpolation_qualifiers(get_decoration_bitset(var.self)),
 				          variable_decl(newtype, join(name, "_", i)), " : ", effective_semantic, ";");
-				active_locations.insert(location_number++);
+				if (location_number != UINT32_MAX)
+					active_locations.insert(location_number++);
 			}
 		}
 		else
@@ -1119,18 +1203,25 @@ void CompilerHLSL::emit_interface_block_in_struct(const SPIRVariable &var, unord
 			auto decl_type = type;
 			if (execution.model == ExecutionModelMeshEXT ||
 			    (execution.model == ExecutionModelGeometry && var.storage == StorageClassInput) ||
+			    (execution.model == ExecutionModelTessellationEvaluation && var.storage == StorageClassInput &&
+			     !is_tess_patch_variable(var)) ||
+			    (execution.model == ExecutionModelTessellationControl && !is_tess_patch_variable(var)) ||
 			    has_decoration(var.self, DecorationPerVertexKHR))
 			{
-				decl_type.array.erase(decl_type.array.begin());
-				decl_type.array_size_literal.erase(decl_type.array_size_literal.begin());
+				// The per-vertex/per-CP dimension is the outermost (last element in array vector).
+				decl_type.array.pop_back();
+				decl_type.array_size_literal.pop_back();
 			}
 			statement(to_interpolation_qualifiers(get_decoration_bitset(var.self)), variable_decl(decl_type, name), " : ",
 			          semantic, ";");
 
-			// Structs and arrays should consume more locations.
-			uint32_t consumed_locations = type_to_consumed_locations(decl_type);
-			for (uint32_t i = 0; i < consumed_locations; i++)
-				active_locations.insert(location_number + i);
+			if (location_number != UINT32_MAX)
+			{
+				// Structs and arrays should consume more locations.
+				uint32_t consumed_locations = type_to_consumed_locations(decl_type);
+				for (uint32_t i = 0; i < consumed_locations; i++)
+					active_locations.insert(location_number + i);
+			}
 		}
 	}
 	else
@@ -1143,6 +1234,9 @@ std::string CompilerHLSL::builtin_to_glsl(BuiltIn builtin, StorageClass storage)
 {
 	switch (builtin)
 	{
+	case BuiltInPosition:
+		// We want to avoid clash between input/output for geometry shader
+		return storage == StorageClass::StorageClassInput ? "gl_PositionIn" : "gl_Position";
 	case BuiltInVertexId:
 		return "gl_VertexID";
 	case BuiltInInstanceId:
@@ -1226,9 +1320,7 @@ void CompilerHLSL::emit_builtin_variables()
 
 	// Emit global variables for the interface variables which are statically used by the shader.
 	builtins.for_each_bit([&](uint32_t i) {
-		const char *type = nullptr;
 		auto builtin = static_cast<BuiltIn>(i);
-		uint32_t array_size = 0;
 
 		string init_expr;
 		auto init_itr = builtin_to_initializer.find(builtin);
@@ -1247,147 +1339,195 @@ void CompilerHLSL::emit_builtin_variables()
 			}
 		}
 
-		switch (builtin)
+		// If we need to emit 2 separate variables (for both input & output), we'll update this value
+		bool has_separate_input_output = false;
+		for (int variable_index = 0; variable_index < (has_separate_input_output ? 2 : 1); variable_index++)
 		{
-		case BuiltInFragCoord:
-		case BuiltInPosition:
-			type = "float4";
-			break;
-
-		case BuiltInFragDepth:
-			type = "float";
-			break;
-
-		case BuiltInVertexId:
-		case BuiltInVertexIndex:
-		case BuiltInInstanceIndex:
-			type = "int";
-			if (hlsl_options.support_nonzero_base_vertex_base_instance || hlsl_options.shader_model >= 68)
-				base_vertex_info.used = true;
-			break;
-
-		case BuiltInBaseVertex:
-		case BuiltInBaseInstance:
-			type = "int";
-			base_vertex_info.used = true;
-			break;
-
-		case BuiltInInstanceId:
-		case BuiltInSampleId:
-			type = "int";
-			break;
-
-		case BuiltInPointSize:
-			if (hlsl_options.point_size_compat || hlsl_options.shader_model <= 30)
+			uint32_t array_size = 0;
+			StorageClass storage = active_input_builtins.get(i) && variable_index == 0
+				? StorageClassInput
+				: StorageClassOutput;
+			const char *type = nullptr;
+			switch (builtin)
 			{
-				// Just emit the global variable, it will be ignored.
+			case BuiltInFragCoord:
+				type = "float4";
+				break;
+
+			case BuiltInPosition:
+				type = "float4";
+				if (storage == StorageClass::StorageClassInput && get_execution_model() == ExecutionModelGeometry)
+					array_size = input_vertices_from_execution_mode(get_entry_point());
+				else if (storage == StorageClass::StorageClassInput &&
+				         get_execution_model() == ExecutionModelTessellationControl)
+					array_size = std::max(tessellation_input_control_points(), declared_control_point_input_size(builtin));
+				else if (get_execution_model() == ExecutionModelTessellationEvaluation &&
+				         storage == StorageClass::StorageClassInput)
+					array_size = std::max(tessellation_patch_vertices(), declared_control_point_input_size(builtin));
+				else if (get_execution_model() == ExecutionModelTessellationControl &&
+				         storage == StorageClass::StorageClassOutput)
+					array_size = tessellation_patch_vertices(); // every output control point (gl_out[])
+				break;
+
+			case BuiltInInvocationId:
+				// Hull shaders only: SV_OutputControlPointID. The geometry path does not declare it here.
+				if (get_execution_model() != ExecutionModelTessellationControl)
+					SPIRV_CROSS_THROW(join("Unsupported builtin in HLSL: ", unsigned(builtin)));
+				type = "int";
+				break;
+
+			case BuiltInTessCoord:
+				type = "float3";
+				break;
+
+			case BuiltInTessLevelOuter:
+				type = "float";
+				array_size = 4;
+				break;
+
+			case BuiltInTessLevelInner:
+				type = "float";
+				array_size = 2;
+				break;
+
+			case BuiltInPatchVertices:
+				type = "int";
+				break;
+
+			case BuiltInFragDepth:
 				type = "float";
 				break;
-			}
-			else
+
+			case BuiltInVertexId:
+			case BuiltInVertexIndex:
+			case BuiltInInstanceIndex:
+				type = "int";
+				if (hlsl_options.support_nonzero_base_vertex_base_instance || hlsl_options.shader_model >= 68)
+					base_vertex_info.used = true;
+				break;
+
+			case BuiltInBaseVertex:
+			case BuiltInBaseInstance:
+				type = "int";
+				base_vertex_info.used = true;
+				break;
+
+			case BuiltInInstanceId:
+			case BuiltInSampleId:
+				type = "int";
+				break;
+
+			case BuiltInPointSize:
+				if (hlsl_options.point_size_compat || hlsl_options.shader_model <= 30)
+				{
+					// Just emit the global variable, it will be ignored.
+					type = "float";
+					break;
+				}
+				else
+					SPIRV_CROSS_THROW(join("Unsupported builtin in HLSL: ", unsigned(builtin)));
+
+			case BuiltInGlobalInvocationId:
+			case BuiltInLocalInvocationId:
+			case BuiltInWorkgroupId:
+				type = "uint3";
+				break;
+
+			case BuiltInLocalInvocationIndex:
+				type = "uint";
+				break;
+
+			case BuiltInFrontFacing:
+				type = "bool";
+				break;
+
+			case BuiltInNumWorkgroups:
+			case BuiltInPointCoord:
+				// Handled specially.
+				break;
+
+			case BuiltInSubgroupLocalInvocationId:
+			case BuiltInSubgroupSize:
+				if (hlsl_options.shader_model < 60)
+					SPIRV_CROSS_THROW("Need SM 6.0 for Wave ops.");
+				break;
+
+			case BuiltInSubgroupEqMask:
+			case BuiltInSubgroupLtMask:
+			case BuiltInSubgroupLeMask:
+			case BuiltInSubgroupGtMask:
+			case BuiltInSubgroupGeMask:
+				if (hlsl_options.shader_model < 60)
+					SPIRV_CROSS_THROW("Need SM 6.0 for Wave ops.");
+				type = "uint4";
+				break;
+
+			case BuiltInHelperInvocation:
+				if (hlsl_options.shader_model < 50)
+					SPIRV_CROSS_THROW("Need SM 5.0 for Helper Invocation.");
+				break;
+
+			case BuiltInClipDistance:
+				array_size = clip_distance_count;
+				type = "float";
+				break;
+
+			case BuiltInCullDistance:
+				array_size = cull_distance_count;
+				type = "float";
+				break;
+
+			case BuiltInSampleMask:
+				if (storage == StorageClass::StorageClassInput)
+					type = sample_mask_in_basetype == SPIRType::UInt ? "uint" : "int";
+				else
+					type = sample_mask_out_basetype == SPIRType::UInt ? "uint" : "int";
+				array_size = 1;
+				break;
+
+			case BuiltInPrimitiveId:
+			case BuiltInViewIndex:
+			case BuiltInLayer:
+				type = "uint";
+				break;
+
+			case BuiltInViewportIndex:
+			case BuiltInPrimitiveShadingRateKHR:
+			case BuiltInPrimitiveLineIndicesEXT:
+			case BuiltInCullPrimitiveEXT:
+				type = "uint";
+				break;
+
+			case BuiltInBaryCoordKHR:
+			case BuiltInBaryCoordNoPerspKHR:
+				if (hlsl_options.shader_model < 61)
+					SPIRV_CROSS_THROW("Need SM 6.1 for barycentrics.");
+				type = "float3";
+				break;
+
+			default:
 				SPIRV_CROSS_THROW(join("Unsupported builtin in HLSL: ", unsigned(builtin)));
+			}
 
-		case BuiltInGlobalInvocationId:
-		case BuiltInLocalInvocationId:
-		case BuiltInWorkgroupId:
-			type = "uint3";
-			break;
+			if (type)
+			{
+				auto builtin_name = builtin_to_glsl(builtin, storage);
+				if (array_size)
+					statement("static ", type, " ", builtin_name, "[", array_size, "]", init_expr, ";");
+				else
+					statement("static ", type, " ", builtin_name, init_expr, ";");
 
-		case BuiltInLocalInvocationIndex:
-			type = "uint";
-			break;
-
-		case BuiltInFrontFacing:
-			type = "bool";
-			break;
-
-		case BuiltInNumWorkgroups:
-		case BuiltInPointCoord:
-			// Handled specially.
-			break;
-
-		case BuiltInSubgroupLocalInvocationId:
-		case BuiltInSubgroupSize:
-			if (hlsl_options.shader_model < 60)
-				SPIRV_CROSS_THROW("Need SM 6.0 for Wave ops.");
-			break;
-
-		case BuiltInSubgroupEqMask:
-		case BuiltInSubgroupLtMask:
-		case BuiltInSubgroupLeMask:
-		case BuiltInSubgroupGtMask:
-		case BuiltInSubgroupGeMask:
-			if (hlsl_options.shader_model < 60)
-				SPIRV_CROSS_THROW("Need SM 6.0 for Wave ops.");
-			type = "uint4";
-			break;
-
-		case BuiltInHelperInvocation:
-			if (hlsl_options.shader_model < 50)
-				SPIRV_CROSS_THROW("Need SM 5.0 for Helper Invocation.");
-			break;
-
-		case BuiltInClipDistance:
-			array_size = clip_distance_count;
-			type = "float";
-			break;
-
-		case BuiltInCullDistance:
-			array_size = cull_distance_count;
-			type = "float";
-			break;
-
-		case BuiltInSampleMask:
-			if (active_input_builtins.get(BuiltInSampleMask))
-				type = sample_mask_in_basetype == SPIRType::UInt ? "uint" : "int";
-			else
-				type = sample_mask_out_basetype == SPIRType::UInt ? "uint" : "int";
-			array_size = 1;
-			break;
-
-		case BuiltInPrimitiveId:
-		case BuiltInViewIndex:
-		case BuiltInLayer:
-			type = "uint";
-			break;
-
-		case BuiltInViewportIndex:
-		case BuiltInPrimitiveShadingRateKHR:
-		case BuiltInPrimitiveLineIndicesEXT:
-		case BuiltInCullPrimitiveEXT:
-			type = "uint";
-			break;
-
-		case BuiltInBaryCoordKHR:
-		case BuiltInBaryCoordNoPerspKHR:
-			if (hlsl_options.shader_model < 61)
-				SPIRV_CROSS_THROW("Need SM 6.1 for barycentrics.");
-			type = "float3";
-			break;
-
-		default:
-			SPIRV_CROSS_THROW(join("Unsupported builtin in HLSL: ", unsigned(builtin)));
-		}
-
-		StorageClass storage = active_input_builtins.get(i) ? StorageClassInput : StorageClassOutput;
-
-		if (type)
-		{
-			if (array_size)
-				statement("static ", type, " ", builtin_to_glsl(builtin, storage), "[", array_size, "]", init_expr, ";");
-			else
-				statement("static ", type, " ", builtin_to_glsl(builtin, storage), init_expr, ";");
-		}
-
-		// SampleMask can be both in and out with sample builtin, in this case we have already
-		// declared the input variable and we need to add the output one now.
-		if (builtin == BuiltInSampleMask && storage == StorageClassInput && this->active_output_builtins.get(i))
-		{
-			type = sample_mask_out_basetype == SPIRType::UInt ? "uint" : "int";
-			if (array_size)
-				statement("static ", type, " ", this->builtin_to_glsl(builtin, StorageClassOutput), "[", array_size, "]", init_expr, ";");
-			else
-				statement("static ", type, " ", this->builtin_to_glsl(builtin, StorageClassOutput), init_expr, ";");
+				if (storage == StorageClassInput && this->active_output_builtins.get(i))
+				{
+					auto out_builtin_name = builtin_to_glsl(builtin, StorageClassOutput);
+					if (out_builtin_name != builtin_name)
+					{
+						// If built-in name differs, we need to output it again
+						// (we reevaluate type and array size in case they are different)
+						has_separate_input_output = true;
+					}
+				}
+			}
 		}
 	});
 
@@ -1548,7 +1688,9 @@ void CompilerHLSL::emit_specialization_constants_and_structs()
 			auto &undef = id.get<SPIRUndef>();
 			auto &type = this->get<SPIRType>(undef.basetype);
 			// OpUndef can be void for some reason ...
-			if (type.basetype == SPIRType::Void)
+			// Apparently also block types, but we don't declare those as normal types,
+			// so skip those. It's only used in some esoteric debug instructions in DXC.
+			if (type.basetype == SPIRType::Void || type_is_top_level_block(type))
 				return;
 
 			string initializer;
@@ -1595,6 +1737,7 @@ void CompilerHLSL::replace_illegal_names()
 		"Texture3D", "TextureCube", "TextureCubeArray", "true", "typedef", "triangle",
 		"triangleadj", "TriangleStream", "uint", "uniform", "unorm", "unsigned",
 		"vector", "vertexfragment", "VertexShader", "vertices", "void", "volatile", "while",
+		"signed", "dx"
 	};
 
 	CompilerGLSL::replace_illegal_names(keywords);
@@ -1709,9 +1852,11 @@ void CompilerHLSL::emit_resources()
 		ir.for_each_typed_id<SPIRVariable>([&](uint32_t, SPIRVariable &var) {
 			auto &type = this->get<SPIRType>(var.basetype);
 
+			bool is_hidden = is_hidden_io_variable(var);
+
 			if (var.storage != StorageClassFunction && !var.remapped_variable && type.pointer &&
 			   (var.storage == StorageClassInput || var.storage == StorageClassOutput) && !is_builtin_variable(var) &&
-			   interface_variable_exists_in_entry_point(var.self))
+			   interface_variable_exists_in_entry_point(var.self) && !is_hidden)
 			{
 				// Builtin variables are handled separately.
 				emit_interface_block_globally(var);
@@ -1739,6 +1884,7 @@ void CompilerHLSL::emit_resources()
 
 	SmallVector<IOVariable> input_variables;
 	SmallVector<IOVariable> output_variables;
+	SmallVector<IOVariable> patch_variables;
 
 	ir.for_each_typed_id<SPIRVariable>([&](uint32_t, SPIRVariable &var) {
 		auto &type = this->get<SPIRType>(var.basetype);
@@ -1747,15 +1893,19 @@ void CompilerHLSL::emit_resources()
 		if (var.storage != StorageClassInput && var.storage != StorageClassOutput)
 			return;
 
+		bool is_hidden = is_hidden_io_variable(var);
+
 		if (!var.remapped_variable && type.pointer && !is_builtin_variable(var) &&
-		    interface_variable_exists_in_entry_point(var.self))
+		    interface_variable_exists_in_entry_point(var.self) && !is_hidden)
 		{
 			if (block)
 			{
 				for (uint32_t i = 0; i < uint32_t(type.member_types.size()); i++)
 				{
 					uint32_t location = get_declared_member_location(var, i, false);
-					if (var.storage == StorageClassInput)
+					if (is_tess_patch_variable(var))
+						patch_variables.push_back({ &var, location, i, true });
+					else if (var.storage == StorageClassInput)
 						input_variables.push_back({ &var, location, i, true });
 					else
 						output_variables.push_back({ &var, location, i, true });
@@ -1764,7 +1914,9 @@ void CompilerHLSL::emit_resources()
 			else
 			{
 				uint32_t location = get_decoration(var.self, DecorationLocation);
-				if (var.storage == StorageClassInput)
+				if (is_tess_patch_variable(var))
+					patch_variables.push_back({ &var, location, 0, false });
+				else if (var.storage == StorageClassInput)
 					input_variables.push_back({ &var, location, 0, false });
 				else
 					output_variables.push_back({ &var, location, 0, false });
@@ -1813,7 +1965,10 @@ void CompilerHLSL::emit_resources()
 	input_builtins.clear(BuiltInSubgroupGtMask);
 	input_builtins.clear(BuiltInSubgroupGeMask);
 
-	if (!input_variables.empty() || !input_builtins.empty())
+	// A geometry shader's signature always takes the input array, even when the shader reads no input.
+	bool is_geometry = get_entry_point().model == ExecutionModelGeometry;
+
+	if (!input_variables.empty() || !input_builtins.empty() || is_geometry)
 	{
 		require_input = true;
 		statement("struct SPIRV_Cross_Input");
@@ -1828,6 +1983,27 @@ void CompilerHLSL::emit_resources()
 				emit_interface_block_in_struct(*var.var, active_inputs);
 		}
 		emit_builtin_inputs_in_struct();
+		end_scope_decl();
+		statement("");
+	}
+
+	// Everything per patch - the tessellation factors (always present: the hull shader's patch constant
+	// function must output them) and the patch outputs (hull) / inputs (domain), in one layout for both.
+	if (execution.model == ExecutionModelTessellationControl || execution.model == ExecutionModelTessellationEvaluation)
+	{
+		statement("struct SPIRV_Cross_PatchConstant");
+		begin_scope();
+		emit_tess_factors_in_struct();
+		unordered_set<uint32_t> active_patch_inputs;
+		sort(patch_variables.begin(), patch_variables.end(), variable_compare);
+		for (auto &var : patch_variables)
+		{
+			if (var.block)
+				emit_interface_block_member_in_struct(*var.var, var.block_member_index, var.location,
+				                                      active_patch_inputs);
+			else
+				emit_interface_block_in_struct(*var.var, active_patch_inputs);
+		}
 		end_scope_decl();
 		statement("");
 	}
@@ -2978,8 +3154,9 @@ void CompilerHLSL::emit_sampled_image_op(uint32_t result_type, uint32_t result_i
 	}
 	else
 	{
+		VariableID combined_id;
 		// Make sure to suppress usage tracking. It is illegal to create temporaries of opaque types.
-		emit_op(result_type, result_id, to_combined_image_sampler(image_id, samp_id), true, true);
+		emit_op(result_type, result_id, to_combined_image_sampler(image_id, samp_id, combined_id), true, true);
 	}
 }
 
@@ -3021,6 +3198,10 @@ string CompilerHLSL::get_inner_entry_point_name() const
 		return "comp_main";
 	else if (execution.model == ExecutionModelGeometry)
 		return "geom_main";
+	else if (execution.model == ExecutionModelTessellationControl)
+		return "tesc_main";
+	else if (execution.model == ExecutionModelTessellationEvaluation)
+		return "tese_main";
 	else if (execution.model == ExecutionModelMeshEXT)
 		return "mesh_main";
 	else if (execution.model == ExecutionModelTaskEXT)
@@ -3048,9 +3229,167 @@ uint32_t CompilerHLSL::input_vertices_from_execution_mode(SPIREntryPoint &execut
 	return input_vertices;
 }
 
+// Geometry and domain shaders declare their arrayed position input as one static array
+// (gl_PositionIn[N], filled from stage_input[i]), not as a gl_in[] block of structs.
+string CompilerHLSL::flattened_arrayed_builtin_name(uint32_t base, BuiltIn builtin)
+{
+	auto model = get_execution_model();
+	if (builtin != BuiltInPosition)
+		return {};
+	auto *var = maybe_get_backing_variable(base);
+	if (!var)
+		return {};
+	// Hull shaders also keep every output control point in one array (gl_out[i] -> gl_Position[i]).
+	if (model == ExecutionModelTessellationControl &&
+	    (var->storage == StorageClassInput || var->storage == StorageClassOutput))
+		return builtin_to_glsl(builtin, var->storage);
+	if ((model != ExecutionModelGeometry && model != ExecutionModelTessellationEvaluation) ||
+	    var->storage != StorageClassInput)
+		return {};
+	return builtin_to_glsl(builtin, StorageClassInput);
+}
+
+// Patch-decorated variable of a tessellation stage - a hull shader's patch outputs, a domain shader's
+// patch inputs. Both live in SPIRV_Cross_PatchConstant, not per control point.
+bool CompilerHLSL::is_tess_patch_variable(const SPIRVariable &var) const
+{
+	auto model = get_execution_model();
+	bool patch_storage = (model == ExecutionModelTessellationEvaluation && var.storage == StorageClassInput) ||
+	                     (model == ExecutionModelTessellationControl && var.storage == StorageClassOutput);
+	if (!patch_storage)
+		return false;
+	if (has_decoration(var.self, DecorationPatch))
+		return true;
+	auto &type = get<SPIRType>(var.basetype);
+	if (!has_decoration(type.self, DecorationBlock))
+		return false;
+	for (uint32_t i = 0; i < uint32_t(type.member_types.size()); i++)
+		if (has_member_decoration(type.self, i, DecorationPatch))
+			return true;
+	return false;
+}
+
+// SV_TessFactor / SV_InsideTessFactor in the layout the tessellator expects for the domain:
+// triangles 3 + 1, quads 4 + 2, isolines 2 + none.
+void CompilerHLSL::emit_tess_factors_in_struct()
+{
+	auto &execution = get_entry_point();
+	if (execution.flags.get(ExecutionModeQuads))
+	{
+		statement("float gl_TessLevelOuter[4] : SV_TessFactor;");
+		statement("float gl_TessLevelInner[2] : SV_InsideTessFactor;");
+	}
+	else if (execution.flags.get(ExecutionModeIsolines))
+		statement("float gl_TessLevelOuter[2] : SV_TessFactor;");
+	else
+	{
+		statement("float gl_TessLevelOuter[3] : SV_TessFactor;");
+		statement("float gl_TessLevelInner : SV_InsideTessFactor;");
+	}
+}
+
+// glslang sizes implicit per-control-point input arrays to gl_MaxPatchVertices, which is 32 in the Vulkan limits.
+// Such an array says nothing beyond "arrayed per control point", so it is still shrunk to the patch size.
+// Any other literal size larger than the patch size is the shader's own and stays: it may index up to it.
+bool CompilerHLSL::keeps_declared_control_point_input_size(const SPIRType &type, uint32_t patch_size) const
+{
+	const uint32_t max_patch_vertices = 32;
+	return !type.array.empty() && type.array_size_literal.back() && type.array.back() > patch_size &&
+	       type.array.back() != max_patch_vertices;
+}
+
+// Declared outermost array size of the per-control-point input that holds the builtin
+// (gl_in[] or a standalone arrayed builtin), 0 if none.
+uint32_t CompilerHLSL::declared_control_point_input_size(BuiltIn builtin) const
+{
+	uint32_t size = 0;
+	ir.for_each_typed_id<SPIRVariable>([&](uint32_t, const SPIRVariable &var) {
+		if (var.storage != StorageClassInput || !interface_variable_exists_in_entry_point(var.self))
+			return;
+		auto &type = this->get<SPIRType>(var.basetype);
+		if (type.array.empty() || !keeps_declared_control_point_input_size(type, 0))
+			return;
+		bool holds = has_decoration(var.self, DecorationBuiltIn) && BuiltIn(get_decoration(var.self, DecorationBuiltIn)) == builtin;
+		for (uint32_t i = 0; !holds && i < uint32_t(type.member_types.size()); i++)
+			holds = has_member_decoration(type.self, i, DecorationBuiltIn) &&
+			        BuiltIn(get_member_decoration(type.self, i, DecorationBuiltIn)) == builtin;
+		if (holds)
+			size = type.array.back();
+	});
+	return size;
+}
+
+// SPIR-V may put the domain, spacing and winding on either tessellation stage, and the patch size on the
+// control stage only. When the module also has the other stage, take from it what this one lacks.
+void CompilerHLSL::complete_tessellation_execution_modes()
+{
+	auto &execution = get_entry_point();
+	ExecutionModel other_model;
+	if (execution.model == ExecutionModelTessellationControl)
+		other_model = ExecutionModelTessellationEvaluation;
+	else if (execution.model == ExecutionModelTessellationEvaluation)
+		other_model = ExecutionModelTessellationControl;
+	else
+		return;
+
+	for (auto &ep : ir.entry_points)
+	{
+		auto &other = ep.second;
+		if (other.model != other_model)
+			continue;
+
+		// Each group is one choice; take the other stage's only when this stage made none.
+		auto take = [&](std::initializer_list<ExecutionMode> group) {
+			for (auto mode : group)
+				if (execution.flags.get(mode))
+					return;
+			for (auto mode : group)
+				if (other.flags.get(mode))
+					execution.flags.set(mode);
+		};
+		take({ ExecutionModeTriangles, ExecutionModeQuads, ExecutionModeIsolines });
+		take({ ExecutionModeSpacingEqual, ExecutionModeSpacingFractionalEven, ExecutionModeSpacingFractionalOdd });
+		take({ ExecutionModeVertexOrderCw, ExecutionModeVertexOrderCcw });
+		take({ ExecutionModePointMode });
+
+		if (!execution.flags.get(ExecutionModeOutputVertices) && other.flags.get(ExecutionModeOutputVertices))
+		{
+			execution.flags.set(ExecutionModeOutputVertices);
+			execution.output_vertices = other.output_vertices;
+		}
+		break;
+	}
+}
+
+// Control points per input patch of a hull shader (InputPatch<T, N>): the draw's patch topology,
+// which SPIR-V does not carry. Defaults to the output control points.
+uint32_t CompilerHLSL::tessellation_input_control_points() const
+{
+	if (hlsl_options.tess_input_control_points)
+		return hlsl_options.tess_input_control_points;
+	return tessellation_patch_vertices();
+}
+
+// Control points per patch seen by a domain shader (the N of OutputPatch<T, N>). SPIR-V carries it in
+// OutputVertices on the tessellation control stage only, so the caller has to set it on the
+// tessellation evaluation module, as with MSL (Compiler::set_execution_mode).
+uint32_t CompilerHLSL::tessellation_patch_vertices() const
+{
+	auto &execution = get_entry_point();
+	if (!execution.flags.get(ExecutionModeOutputVertices) || execution.output_vertices == 0)
+		SPIRV_CROSS_THROW("HLSL domain shaders need the patch size: set ExecutionModeOutputVertices "
+		                  "(the hull shader's output control points) on the tessellation evaluation entry point.");
+	return execution.output_vertices;
+}
+
 void CompilerHLSL::emit_function_prototype(SPIRFunction &func, const Bitset &return_flags)
 {
-	if (func.self != ir.default_entry_point)
+	// In library mode default_entry_point points at the first exported
+	// function; treat every export as a normal function rather than as the
+	// shader's entry point.
+	const bool is_entry_point = !ir.is_library_module && func.self == ir.default_entry_point;
+
+	if (!is_entry_point)
 		add_function_overload(func);
 
 	// Avoid shadow declarations.
@@ -3071,7 +3410,7 @@ void CompilerHLSL::emit_function_prototype(SPIRFunction &func, const Bitset &ret
 		decl = "void ";
 	}
 
-	if (func.self == ir.default_entry_point)
+	if (is_entry_point)
 	{
 		decl += get_inner_entry_point_name();
 		processing_entry_point = true;
@@ -3115,7 +3454,7 @@ void CompilerHLSL::emit_function_prototype(SPIRFunction &func, const Bitset &ret
 		    arg_type.image.dim != DimBuffer)
 		{
 			// Manufacture automatic sampler arg for SampledImage texture
-			arglist.push_back(join(is_depth_image(arg_type, arg.id) ? "SamplerComparisonState " : "SamplerState ",
+			arglist.push_back(join(is_depth_image(arg.id) ? "SamplerComparisonState " : "SamplerState ",
 			                       to_sampler_expression(arg.id), type_to_array_glsl(arg_type, arg.id)));
 		}
 
@@ -3178,11 +3517,311 @@ void CompilerHLSL::emit_function_prototype(SPIRFunction &func, const Bitset &ret
 	statement(decl);
 }
 
+// Per-control-point I/O of a hull shader: the global array (gl_in[] / gl_out[] and user varyings), the
+// member access behind the control point index, and the SPIRV_Cross_Input / SPIRV_Cross_Output member.
+SmallVector<CompilerHLSL::TessControlPointIO> CompilerHLSL::tesc_control_point_io(StorageClass storage)
+{
+	SmallVector<TessControlPointIO> io;
+	auto &builtins = storage == StorageClassInput ? active_input_builtins : active_output_builtins;
+
+	builtins.for_each_bit([&](uint32_t i) {
+		auto builtin = static_cast<BuiltIn>(i);
+		switch (builtin)
+		{
+		case BuiltInPosition:
+			io.push_back({ builtin_to_glsl(builtin, storage), "",
+			               storage == StorageClassInput ? "gl_PositionIn" : "gl_Position" });
+			break;
+
+		case BuiltInPointSize:
+			// No point size in HLSL SM 4+.
+		case BuiltInPrimitiveId:
+		case BuiltInInvocationId:
+		case BuiltInPatchVertices:
+		case BuiltInTessLevelOuter:
+		case BuiltInTessLevelInner:
+			// Per patch, handled by the entry points.
+			break;
+
+		default:
+			SPIRV_CROSS_THROW(join("Unsupported builtin in HLSL tessellation control shader: ",
+			                       builtin_to_glsl(builtin, storage), "."));
+		}
+	});
+
+	ir.for_each_typed_id<SPIRVariable>([&](uint32_t, SPIRVariable &var) {
+		auto &type = this->get<SPIRType>(var.basetype);
+		if (var.storage != storage || var.remapped_variable || !type.pointer || is_builtin_variable(var) ||
+		    !interface_variable_exists_in_entry_point(var.self) || is_hidden_io_variable(var) ||
+		    is_tess_patch_variable(var))
+			return;
+
+		if (has_decoration(type.self, DecorationBlock))
+		{
+			auto type_name = to_name(type.self);
+			auto var_name = to_name(var.self);
+			for (uint32_t mbr_idx = 0; mbr_idx < uint32_t(type.member_types.size()); mbr_idx++)
+			{
+				auto mbr_name = to_member_name(type, mbr_idx);
+				io.push_back({ var_name, join(".", mbr_name), join(type_name, "_", mbr_name) });
+			}
+		}
+		else
+		{
+			auto name = to_name(var.self);
+			io.push_back({ name, "", name });
+		}
+	});
+
+	return io;
+}
+
+// Every invocation of a hull shader starts with its own private variables. The invocations replayed by the
+// patch constant function share the statics, so initialized ones are set again before each of them.
+void CompilerHLSL::emit_tesc_private_variable_resets()
+{
+	for (auto global : global_variables)
+	{
+		auto &var = get<SPIRVariable>(global);
+		if (var.storage != StorageClassPrivate || is_hidden_variable(var, true) || variable_is_lut(var))
+			continue;
+
+		auto &type = get_variable_data_type(var);
+		string value;
+		if (var.initializer)
+			value = to_initializer_expression(var);
+		else if (options.force_zero_initialized_variables && !var.static_expression && type_can_zero_initialize(type))
+			value = to_zero_initialized_expression(get_variable_data_type_id(var));
+		else
+			continue;
+
+		// HLSL only accepts an initializer list in a declaration, not in an assignment.
+		if (!value.empty() && value.front() == '{')
+		{
+			auto temporary = get_unique_identifier();
+			statement(variable_decl(type, temporary), " = ", value, ";");
+			value = temporary;
+		}
+		statement(to_name(var.self), " = ", value, ";");
+	}
+}
+
+// A hull shader is two functions over the same statics. The control point function runs tesc_main()
+// for its own invocation and returns that output control point. The patch constant function sees all
+// output control points, so it loads them into gl_out[] first and then runs tesc_main() for every
+// invocation (once if gl_InvocationID is not read); the tessellation factors and patch outputs written
+// along the way are its result. Within one invocation, reads of other output control points therefore
+// only see final values in the patch constant phase.
+void CompilerHLSL::emit_hlsl_tesc_entry_point()
+{
+	auto &execution = get_entry_point();
+	uint32_t input_points = tessellation_input_control_points();
+	uint32_t output_points = tessellation_patch_vertices();
+	auto inputs = tesc_control_point_io(StorageClassInput);
+	auto outputs = tesc_control_point_io(StorageClassOutput);
+	bool primitive_id = active_input_builtins.get(BuiltInPrimitiveId);
+
+	// SPIR-V has domain, spacing and winding on the evaluation stage; they are set on the control stage
+	// by the caller, as for MSL (Compiler::set_execution_mode).
+	const char *domain;
+	if (execution.flags.get(ExecutionModeTriangles))
+		domain = "tri";
+	else if (execution.flags.get(ExecutionModeQuads))
+		domain = "quad";
+	else if (execution.flags.get(ExecutionModeIsolines))
+		domain = "isoline";
+	else
+		SPIRV_CROSS_THROW("Tessellation control shader without a Triangles, Quads or Isolines execution mode. "
+		                  "Set the tessellation evaluation shader's execution modes on it.");
+
+	const char *partitioning;
+	if (execution.flags.get(ExecutionModeSpacingEqual))
+		partitioning = "integer";
+	else if (execution.flags.get(ExecutionModeSpacingFractionalEven))
+		partitioning = "fractional_even";
+	else if (execution.flags.get(ExecutionModeSpacingFractionalOdd))
+		partitioning = "fractional_odd";
+	else
+		SPIRV_CROSS_THROW("Tessellation control shader without a spacing execution mode. "
+		                  "Set the tessellation evaluation shader's execution modes on it.");
+
+	// A lower-left domain origin mirrors the domain: the generated triangles have the opposite winding,
+	// with the same domain coordinates and the same edges per tessellation factor.
+	bool reverse_winding = hlsl_options.tess_domain_origin_lower_left;
+	const char *topology;
+	if (execution.flags.get(ExecutionModePointMode))
+		topology = "point";
+	else if (execution.flags.get(ExecutionModeIsolines))
+		topology = "line";
+	else if (execution.flags.get(ExecutionModeVertexOrderCw))
+		topology = reverse_winding ? "triangle_ccw" : "triangle_cw";
+	else if (execution.flags.get(ExecutionModeVertexOrderCcw))
+		topology = reverse_winding ? "triangle_cw" : "triangle_ccw";
+	else
+		SPIRV_CROSS_THROW("Tessellation control shader without a vertex order execution mode. "
+		                  "Set the tessellation evaluation shader's execution modes on it.");
+
+	auto input_patch = join("InputPatch<SPIRV_Cross_Input, ", input_points, "> stage_input");
+
+	auto emit_input_copies = [&]() {
+		if (primitive_id)
+			statement(builtin_to_glsl(BuiltInPrimitiveId, StorageClassInput), " = gl_PrimitiveIDIn;");
+		if (active_input_builtins.get(BuiltInPatchVertices))
+			statement(builtin_to_glsl(BuiltInPatchVertices, StorageClassInput), " = ", input_points, ";");
+		if (!inputs.empty())
+		{
+			statement("for (int i = 0; i < ", input_points, "; i++)");
+			begin_scope();
+			for (auto &cp : inputs)
+				statement(cp.global, "[i]", cp.suffix, " = stage_input[i].", cp.member, ";");
+			end_scope();
+		}
+	};
+
+	auto set_invocation_id = [&](const char *id) {
+		if (active_input_builtins.get(BuiltInInvocationId))
+			statement(builtin_to_glsl(BuiltInInvocationId, StorageClassInput), " = ", id, ";");
+	};
+
+	// Patch constant function.
+	// Note: this function replays tesc_main() for the invocations of the patch, on top of the one run per output
+	// control point in the control point function. With N output control points that is up to 2N runs instead of N.
+	// Pure computation is cheap (FXC removes most of the duplicated work), but side effects, such as UAV writes or
+	// atomics, are repeated by the replay.
+	SmallVector<string> arguments;
+	if (require_input)
+		arguments.push_back(input_patch);
+	if (!outputs.empty())
+		arguments.push_back(join("const OutputPatch<SPIRV_Cross_Output, ", output_points, "> stage_output"));
+	if (primitive_id)
+		arguments.push_back("uint gl_PrimitiveIDIn : SV_PrimitiveID");
+
+	statement("SPIRV_Cross_PatchConstant tesc_patch_constants(", merge(arguments), ")");
+	begin_scope();
+	emit_input_copies();
+	if (!outputs.empty())
+	{
+		statement("for (int j = 0; j < ", output_points, "; j++)");
+		begin_scope();
+		for (auto &cp : outputs)
+			statement(cp.global, "[j]", cp.suffix, " = stage_output[j].", cp.member, ";");
+		end_scope();
+	}
+	// Without gl_InvocationID all invocations do the same, so replaying one of them is enough.
+	if (active_input_builtins.get(BuiltInInvocationId))
+	{
+		// Unrolled, the invocation ID is a constant in every replay, so code for other invocations folds away.
+		// DXC otherwise keeps the loop.
+		statement("[unroll]");
+		statement("for (int invocation = 0; invocation < ", output_points, "; invocation++)");
+		begin_scope();
+		emit_tesc_private_variable_resets();
+		set_invocation_id("invocation");
+		statement(get_inner_entry_point_name(), "();");
+		end_scope();
+	}
+	else
+		statement(get_inner_entry_point_name(), "();");
+
+	statement("SPIRV_Cross_PatchConstant patch_output;");
+	uint32_t outer = execution.flags.get(ExecutionModeQuads) ? 4 : execution.flags.get(ExecutionModeIsolines) ? 2 : 3;
+	auto outer_name = builtin_to_glsl(BuiltInTessLevelOuter, StorageClassOutput);
+	auto inner_name = builtin_to_glsl(BuiltInTessLevelInner, StorageClassOutput);
+	bool outer_written = active_output_builtins.get(BuiltInTessLevelOuter);
+	bool inner_written = active_output_builtins.get(BuiltInTessLevelInner);
+	for (uint32_t f = 0; f < outer; f++)
+		statement("patch_output.", outer_name, "[", f, "] = ", outer_written ? join(outer_name, "[", f, "]") : "0.0f", ";");
+	if (execution.flags.get(ExecutionModeQuads))
+	{
+		for (uint32_t f = 0; f < 2; f++)
+			statement("patch_output.", inner_name, "[", f, "] = ", inner_written ? join(inner_name, "[", f, "]") : "0.0f", ";");
+	}
+	else if (execution.flags.get(ExecutionModeTriangles))
+		statement("patch_output.", inner_name, " = ", inner_written ? join(inner_name, "[0]") : "0.0f", ";");
+
+	ir.for_each_typed_id<SPIRVariable>([&](uint32_t, SPIRVariable &var) {
+		auto &type = this->get<SPIRType>(var.basetype);
+		if (!is_tess_patch_variable(var) || var.remapped_variable || !type.pointer || is_builtin_variable(var) ||
+		    !interface_variable_exists_in_entry_point(var.self) || is_hidden_io_variable(var))
+			return;
+
+		if (has_decoration(type.self, DecorationBlock))
+		{
+			auto type_name = to_name(type.self);
+			auto var_name = to_name(var.self);
+			for (uint32_t mbr_idx = 0; mbr_idx < uint32_t(type.member_types.size()); mbr_idx++)
+			{
+				auto mbr_name = to_member_name(type, mbr_idx);
+				statement("patch_output.", type_name, "_", mbr_name, " = ", var_name, ".", mbr_name, ";");
+			}
+		}
+		else
+		{
+			auto name = to_name(var.self);
+			statement("patch_output.", name, " = ", name, ";");
+		}
+	});
+	statement("return patch_output;");
+	end_scope();
+	statement("");
+
+	// Control point function.
+	arguments.clear();
+	if (require_input)
+		arguments.push_back(input_patch);
+	arguments.push_back("uint gl_InvocationIDIn : SV_OutputControlPointID");
+	if (primitive_id)
+		arguments.push_back("uint gl_PrimitiveIDIn : SV_PrimitiveID");
+
+	statement("[domain(\"", domain, "\")]");
+	statement("[partitioning(\"", partitioning, "\")]");
+	statement("[outputtopology(\"", topology, "\")]");
+	statement("[outputcontrolpoints(", output_points, ")]");
+	statement("[patchconstantfunc(\"tesc_patch_constants\")]");
+	const char *entry_point_name = hlsl_options.use_entry_point_name ? execution.name.c_str() : "main";
+	statement(outputs.empty() ? "void " : "SPIRV_Cross_Output ", entry_point_name, "(", merge(arguments), ")");
+	begin_scope();
+	emit_input_copies();
+	if (!outputs.empty())
+		statement("SPIRV_Cross_Output stage_output;");
+	if (active_input_builtins.get(BuiltInInvocationId))
+	{
+		// One case per output control point, so gl_InvocationID is a constant in every inlined tesc_main().
+		// Indexed by the runtime invocation, the static arrays stay in memory (DXC cannot split them) and
+		// every access is a load or store; with constant indices they become registers.
+		statement("[forcecase]");
+		statement("switch (gl_InvocationIDIn)");
+		begin_scope();
+		for (uint32_t invocation = 0; invocation < output_points; invocation++)
+		{
+			statement(invocation + 1 == output_points ? string("default:") : join("case ", invocation, ":"));
+			begin_scope();
+			set_invocation_id(join(invocation).c_str());
+			statement(get_inner_entry_point_name(), "();");
+			for (auto &cp : outputs)
+				statement("stage_output.", cp.member, " = ", cp.global, "[", invocation, "]", cp.suffix, ";");
+			statement("break;");
+			end_scope();
+		}
+		end_scope();
+	}
+	else
+	{
+		statement(get_inner_entry_point_name(), "();");
+		for (auto &cp : outputs)
+			statement("stage_output.", cp.member, " = ", cp.global, "[gl_InvocationIDIn]", cp.suffix, ";");
+	}
+	if (!outputs.empty())
+		statement("return stage_output;");
+	end_scope();
+}
+
 void CompilerHLSL::emit_hlsl_entry_point()
 {
 	SmallVector<string> arguments;
 
-	if (require_input && get_entry_point().model != ExecutionModelGeometry)
+	if (require_input && get_entry_point().model != ExecutionModelGeometry &&
+	    get_entry_point().model != ExecutionModelTessellationEvaluation)
 		arguments.push_back("SPIRV_Cross_Input stage_input");
 
 	auto &execution = get_entry_point();
@@ -3223,9 +3862,41 @@ void CompilerHLSL::emit_hlsl_entry_point()
 
 		statement("[maxvertexcount(", execution.output_vertices, ")]");
 		arguments.push_back(join(prim, " SPIRV_Cross_Input stage_input[", input_vertices, "]"));
+		if (active_input_builtins.get(BuiltInPrimitiveId))
+			arguments.push_back("uint gl_PrimitiveID : SV_PrimitiveID");
 		arguments.push_back(join("inout ", stream_type, "<SPIRV_Cross_Output> ", "geometry_stream"));
 		break;
 	}
+	case ExecutionModelTessellationEvaluation:
+	{
+		input_vertices = tessellation_patch_vertices();
+
+		const char *domain;
+		if (execution.flags.get(ExecutionModeTriangles))
+			domain = "tri";
+		else if (execution.flags.get(ExecutionModeQuads))
+			domain = "quad";
+		else if (execution.flags.get(ExecutionModeIsolines))
+			domain = "isoline";
+		else
+			SPIRV_CROSS_THROW("Tessellation evaluation shader without a Triangles, Quads or Isolines execution mode.");
+		statement("[domain(\"", domain, "\")]");
+
+		// The control points written by the hull shader, the per-patch data of its patch constant
+		// function and the position in the domain.
+		if (require_input)
+			arguments.push_back(join("const OutputPatch<SPIRV_Cross_Input, ", input_vertices, "> stage_input"));
+		arguments.push_back("const SPIRV_Cross_PatchConstant patch_input");
+		if (active_input_builtins.get(BuiltInTessCoord))
+		{
+			arguments.push_back(join(execution.flags.get(ExecutionModeTriangles) ? "float3" : "float2",
+			                         " gl_TessCoordIn : SV_DomainLocation"));
+		}
+		if (active_input_builtins.get(BuiltInPrimitiveId))
+			arguments.push_back("uint gl_PrimitiveIDIn : SV_PrimitiveID");
+		break;
+	}
+
 	case ExecutionModelTaskEXT:
 	case ExecutionModelMeshEXT:
 	case ExecutionModelGLCompute:
@@ -3320,11 +3991,21 @@ void CompilerHLSL::emit_hlsl_entry_point()
 	begin_scope();
 	bool legacy = hlsl_options.shader_model <= 30;
 
+	// Geometry and domain shaders copy every per-vertex / per-control-point input in one loop below, so
+	// FXC does not see several 'for (int i ...)' loops in one scope (warning X3078).
+	SmallVector<string> per_vertex_copies;
+
 	// Copy builtins from entry point arguments to globals.
 	active_input_builtins.for_each_bit([&](uint32_t i) {
 		auto builtin = builtin_to_glsl(static_cast<BuiltIn>(i), StorageClassInput);
 		switch (static_cast<BuiltIn>(i))
 		{
+		case BuiltInPosition:
+			if (execution.model == ExecutionModelGeometry || execution.model == ExecutionModelTessellationEvaluation)
+				per_vertex_copies.push_back(join(builtin, "[i] = stage_input[i].", builtin, ";"));
+			else
+				statement(builtin, " = stage_input.", builtin, ";");
+			break;
 		case BuiltInFragCoord:
 			// VPOS in D3D9 is sampled at integer locations, apply half-pixel offset to be consistent.
 			// TODO: Do we need an option here? Any reason why a D3D9 shader would be used
@@ -3392,6 +4073,26 @@ void CompilerHLSL::emit_hlsl_entry_point()
 		case BuiltInSubgroupSize:
 		case BuiltInSubgroupLocalInvocationId:
 		case BuiltInHelperInvocation:
+			break;
+
+		case BuiltInPrimitiveId:
+			if (execution.model == ExecutionModelGeometry || execution.model == ExecutionModelTessellationEvaluation)
+			{
+				// PrimitiveId is a separate function parameter for GS and DS. In a GS the global is named
+				// gl_PrimitiveIDIn (GLSL convention) and the parameter gl_PrimitiveID; in a DS the global is
+				// gl_PrimitiveID, so the parameter is gl_PrimitiveIDIn.
+				if (execution.model == ExecutionModelTessellationEvaluation)
+					statement(builtin, " = gl_PrimitiveIDIn;");
+				else
+					statement(builtin, " = gl_PrimitiveID;");
+			}
+			else
+				statement(builtin, " = stage_input.", builtin, ";");
+			break;
+
+		case BuiltInInvocationId:
+			// Geometry shaders: copy from the struct as usual. Hull shaders have their own entry point.
+			statement(builtin, " = stage_input[0].", builtin, ";");
 			break;
 
 		case BuiltInSubgroupEqMask:
@@ -3468,6 +4169,40 @@ void CompilerHLSL::emit_hlsl_entry_point()
 				          ";");
 			break;
 
+		case BuiltInTessCoord:
+			// SV_DomainLocation is float2 for quads and isolines; SPIR-V always has a vec3.
+			if (execution.flags.get(ExecutionModeTriangles))
+				statement(builtin, " = gl_TessCoordIn;");
+			else
+				statement(builtin, " = float3(gl_TessCoordIn, 0.0f);");
+			break;
+
+		case BuiltInPatchVertices:
+			// The patch a stage reads: the input patch of a hull shader, the hull shader's output patch
+			// in a domain shader.
+			statement(builtin, " = ", execution.model == ExecutionModelTessellationControl ?
+			                               tessellation_input_control_points() : tessellation_patch_vertices(), ";");
+			break;
+
+		case BuiltInTessLevelOuter:
+		{
+			uint32_t count = execution.flags.get(ExecutionModeQuads) ? 4 : execution.flags.get(ExecutionModeIsolines) ? 2 : 3;
+			for (uint32_t f = 0; f < count; f++)
+				statement(builtin, "[", f, "] = patch_input.", builtin, "[", f, "];");
+			break;
+		}
+
+		case BuiltInTessLevelInner:
+			if (execution.flags.get(ExecutionModeQuads))
+			{
+				statement(builtin, "[0] = patch_input.", builtin, "[0];");
+				statement(builtin, "[1] = patch_input.", builtin, "[1];");
+			}
+			else if (execution.flags.get(ExecutionModeTriangles))
+				statement(builtin, "[0] = patch_input.", builtin, ";");
+			// Isolines have no inside factor; gl_TessLevelInner keeps its zero initial value.
+			break;
+
 		default:
 			statement(builtin, " = stage_input.", builtin, ";");
 			break;
@@ -3482,10 +4217,12 @@ void CompilerHLSL::emit_hlsl_entry_point()
 		if (var.storage != StorageClassInput)
 			return;
 
+		bool is_hidden = is_hidden_io_variable(var);
+
 		bool need_matrix_unroll = var.storage == StorageClassInput && execution.model == ExecutionModelVertex;
 
 		if (!var.remapped_variable && type.pointer && !is_builtin_variable(var) &&
-		    interface_variable_exists_in_entry_point(var.self))
+		    interface_variable_exists_in_entry_point(var.self) && !is_hidden)
 		{
 			if (block)
 			{
@@ -3503,6 +4240,14 @@ void CompilerHLSL::emit_hlsl_entry_point()
 					{
 						for (uint32_t i = 0; i < array_size; i++)
 							statement(var_name, "[", i, "].", mbr_name, " = GetAttributeAtVertex(stage_input.", flat_name, ", ", i, ");");
+					}
+					else if (is_tess_patch_variable(var))
+					{
+						statement(var_name, ".", mbr_name, " = patch_input.", flat_name, ";");
+					}
+					else if (execution.model == ExecutionModelTessellationEvaluation)
+					{
+						per_vertex_copies.push_back(join(var_name, "[i].", mbr_name, " = stage_input[i].", flat_name, ";"));
 					}
 					else
 					{
@@ -3528,12 +4273,12 @@ void CompilerHLSL::emit_hlsl_entry_point()
 				}
 				else
 				{
-					if (execution.model == ExecutionModelGeometry)
+					if (is_tess_patch_variable(var))
+						statement(name, " = patch_input.", name, ";");
+					else if (execution.model == ExecutionModelGeometry ||
+					         execution.model == ExecutionModelTessellationEvaluation)
 					{
-						statement("for (int i = 0; i < ", input_vertices, "; i++)");
-						begin_scope();
-						statement(name, "[i] = stage_input[i].", name, ";");
-						end_scope();
+						per_vertex_copies.push_back(join(name, "[i] = stage_input[i].", name, ";"));
 					}
 					else
 						statement(name, " = stage_input.", name, ";");
@@ -3542,10 +4287,20 @@ void CompilerHLSL::emit_hlsl_entry_point()
 		}
 	});
 
+	if (!per_vertex_copies.empty())
+	{
+		statement("for (int i = 0; i < ", input_vertices, "; i++)");
+		begin_scope();
+		for (auto &copy : per_vertex_copies)
+			statement(copy);
+		end_scope();
+	}
+
 	// Run the shader.
 	if (execution.model == ExecutionModelVertex || execution.model == ExecutionModelFragment ||
 	    execution.model == ExecutionModelGLCompute || execution.model == ExecutionModelMeshEXT ||
-	    execution.model == ExecutionModelGeometry || execution.model == ExecutionModelTaskEXT)
+	    execution.model == ExecutionModelGeometry || execution.model == ExecutionModelTaskEXT ||
+	    execution.model == ExecutionModelTessellationControl || execution.model == ExecutionModelTessellationEvaluation)
 	{
 		// For mesh shaders, we receive special arguments that we must pass down as function arguments.
 		// HLSL does not support proper reference types for passing these IO blocks,
@@ -3846,7 +4601,7 @@ void CompilerHLSL::emit_texture_op(const Instruction &i, bool sparse)
 	else
 	{
 		auto &imgformat = get<SPIRType>(imgtype.image.type);
-		if (hlsl_options.shader_model < 67 && imgformat.basetype != SPIRType::Float)
+		if (hlsl_options.shader_model < 67 && imgformat.basetype != SPIRType::Float && !gather)
 		{
 			SPIRV_CROSS_THROW("Sampling non-float textures is not supported in HLSL SM < 6.7.");
 		}
@@ -3855,7 +4610,7 @@ void CompilerHLSL::emit_texture_op(const Instruction &i, bool sparse)
 		{
 			texop += img_expr;
 
-			if (is_depth_image(imgtype, img))
+			if (is_depth_image(img))
 			{
 				if (gather)
 				{
@@ -4336,7 +5091,7 @@ void CompilerHLSL::emit_modern_uniform(const SPIRVariable &var)
 		if (type.basetype == SPIRType::SampledImage && type.image.dim != DimBuffer)
 		{
 			// For combined image samplers, also emit a combined image sampler.
-			if (is_depth_image(type, var.self))
+			if (is_depth_image(var.self))
 				statement("SamplerComparisonState ", to_sampler_expression(var.self), type_to_array_glsl(type, var.self),
 				          to_resource_binding_sampler(var), ";");
 			else
@@ -5131,7 +5886,8 @@ string CompilerHLSL::write_access_chain_value(uint32_t value, const SmallVector<
 	{
 		AccessChainMeta meta;
 		ret = access_chain_internal(value, composite_chain.data(), uint32_t(composite_chain.size()),
-		                            ACCESS_CHAIN_INDEX_IS_LITERAL_BIT | ACCESS_CHAIN_LITERAL_MSB_FORCE_ID, &meta);
+		                            ACCESS_CHAIN_INDEX_IS_LITERAL_BIT | ACCESS_CHAIN_LITERAL_MSB_FORCE_ID, &meta,
+		                            nullptr);
 	}
 
 	if (enclose)
@@ -5320,6 +6076,20 @@ void CompilerHLSL::write_access_chain(const SPIRAccessChain &chain, uint32_t val
 void CompilerHLSL::emit_store(const Instruction &instruction)
 {
 	auto ops = stream(instruction);
+
+	// PointSize is not part of the mesh output struct, so with point_size_compat,
+	// ignore writes to it like we do for other stages.
+	if (get_execution_model() == ExecutionModelMeshEXT && hlsl_options.point_size_compat)
+	{
+		auto *var = maybe_get_backing_variable(ops[0]);
+		bool is_point_size =
+		    (has_decoration(ops[0], DecorationBuiltIn) && get_decoration(ops[0], DecorationBuiltIn) == BuiltInPointSize) ||
+		    (var && has_decoration(var->self, DecorationBuiltIn) &&
+		     get_decoration(var->self, DecorationBuiltIn) == BuiltInPointSize);
+		if (is_point_size)
+			return;
+	}
+
 	if (options.vertex.flip_vert_y)
 	{
 		auto *expr = maybe_get<SPIRExpression>(ops[0]);
@@ -5548,7 +6318,8 @@ void CompilerHLSL::emit_atomic(const uint32_t *ops, uint32_t length, Op op)
 		forced_temporaries.insert(ops[1]);
 
 		auto &type = get<SPIRType>(result_type);
-		statement(variable_decl(type, to_name(id)), ";");
+		// Not a plain declaration: the temporary may be hoisted, e.g. when a loop's continue block reads it.
+		emit_uninitialized_temporary(result_type, id);
 
 		auto &data_type = expression_type(ops[2]);
 		auto *chain = maybe_get<SPIRAccessChain>(ops[2]);
@@ -5565,6 +6336,18 @@ void CompilerHLSL::emit_atomic(const uint32_t *ops, uint32_t length, Op op)
 			if (has_decoration(chain->self, DecorationNonUniform))
 				convert_non_uniform_expression(base, chain->self);
 			expr_type = SPIRType::UInt;
+
+			// Its min / max are signed or unsigned by the type of the value, not by the opcode.
+			bool is_signed_op = op == OpAtomicSMin || op == OpAtomicSMax;
+			if (is_signed_op || op == OpAtomicUMin || op == OpAtomicUMax)
+			{
+				auto value_type = expression_type(ops[5]).basetype;
+				if (is_signed_op && value_type == SPIRType::UInt)
+					value_expr = join("asint(", value_expr, ")");
+				else if (!is_signed_op && value_type == SPIRType::Int)
+					value_expr = join("asuint(", value_expr, ")");
+			}
+
 			statement(base, ".", atomic_op, "(", chain->dynamic_index, chain->static_index, ", ", value_expr,
 			          ", ", to_name(id), ");");
 		}
@@ -5811,6 +6594,7 @@ void CompilerHLSL::emit_instruction(const Instruction &instruction)
 {
 	auto ops = stream(instruction);
 	auto opcode = static_cast<Op>(instruction.op);
+	uint32_t length = instruction.length;
 
 #define HLSL_BOP(op) emit_binary_op(ops[0], ops[1], ops[2], ops[3], #op)
 #define HLSL_BOP_CAST(op, type) \
@@ -5833,6 +6617,22 @@ void CompilerHLSL::emit_instruction(const Instruction &instruction)
 
 	switch (opcode)
 	{
+	case OpUCountLeadingZerosINTEL:
+	case OpUCountTrailingZerosINTEL:
+	case OpAbsISubINTEL:
+	case OpAbsUSubINTEL:
+	case OpIAddSatINTEL:
+	case OpUAddSatINTEL:
+	case OpIAverageINTEL:
+	case OpUAverageINTEL:
+	case OpIAverageRoundedINTEL:
+	case OpUAverageRoundedINTEL:
+	case OpISubSatINTEL:
+	case OpUSubSatINTEL:
+	case OpIMul32x16INTEL:
+	case OpUMul32x16INTEL:
+		SPIRV_CROSS_THROW("SPV_INTEL_shader_integer_functions2 is not supported in HLSL.");
+
 	case OpAccessChain:
 	case OpInBoundsAccessChain:
 	{
@@ -6541,7 +7341,12 @@ void CompilerHLSL::emit_instruction(const Instruction &instruction)
 			flush_all_active_variables();
 		}
 
-		if (opcode == OpControlBarrier)
+		if (opcode == OpControlBarrier && get_execution_model() == ExecutionModelTessellationControl)
+		{
+			// Hull shader invocations do not run as a group: the control point function runs per
+			// invocation and the patch constant function sees the final output control points.
+		}
+		else if (opcode == OpControlBarrier)
 		{
 			// We cannot emit just execution barrier, for no memory semantics pick the cheapest option.
 			if (semantics == MemorySemanticsWorkgroupMemoryMask || semantics == 0)
@@ -6622,10 +7427,21 @@ void CompilerHLSL::emit_instruction(const Instruction &instruction)
 
 		// This must be 32-bit uint, so we're good to go.
 		emit_uninitialized_temporary_expression(ops[0], ops[1]);
-		statement(to_non_uniform_aware_expression(ops[2]), ".GetDimensions(", to_expression(ops[1]), ");");
-		uint32_t offset = type_struct_member_offset(type, ops[3]);
-		uint32_t stride = type_struct_member_array_stride(type, ops[3]);
-		statement(to_expression(ops[1]), " = (", to_expression(ops[1]), " - ", offset, ") / ", stride, ";");
+		if (is_user_type_structured(var->self))
+		{
+			// A structured buffer returns its element count, along with a stride we don't need.
+			auto stride_name = get_unique_identifier();
+			statement("uint ", stride_name, ";");
+			statement(to_non_uniform_aware_expression(ops[2]), ".GetDimensions(", to_expression(ops[1]), ", ",
+			          stride_name, ");");
+		}
+		else
+		{
+			statement(to_non_uniform_aware_expression(ops[2]), ".GetDimensions(", to_expression(ops[1]), ");");
+			uint32_t offset = type_struct_member_offset(type, ops[3]);
+			uint32_t stride = type_struct_member_array_stride(type, ops[3]);
+			statement(to_expression(ops[1]), " = (", to_expression(ops[1]), " - ", offset, ") / ", stride, ";");
+		}
 		break;
 	}
 
@@ -6795,6 +7611,69 @@ void CompilerHLSL::emit_instruction(const Instruction &instruction)
 		statement("geometry_stream.RestartStrip();");
 		break;
 	}
+
+	case OpSDot:
+	case OpUDot:
+	case OpSUDot:
+	case OpSDotAccSat:
+	case OpUDotAccSat:
+	case OpSUDotAccSat:
+	{
+		uint32_t result_type = ops[0];
+		uint32_t id = ops[1];
+		bool is_acc_sat = opcode == OpSDotAccSat || opcode == OpUDotAccSat || opcode == OpSUDotAccSat;
+
+		if (length == (is_acc_sat ? 6 : 5))
+		{
+			if (ops[length - 1] != PackedVectorFormatPackedVectorFormat4x8Bit)
+				SPIRV_CROSS_THROW("Only 4x8bit packing is supported.");
+		}
+
+		// Don't bother with polyfills. Integer dot products that aren't full speed are worthless.
+		if (hlsl_options.shader_model < 64)
+			SPIRV_CROSS_THROW("Integer dot product requires SM 6.4.");
+		if (opcode == OpSUDotAccSat || opcode == OpSUDot)
+			SPIRV_CROSS_THROW("Mixed signed dot product not supported.");
+		if (expression_type(ops[2]).vecsize != 1)
+			SPIRV_CROSS_THROW("HLSL dot products must be 4x8bit packed.");
+		if (integer_width != 32)
+			SPIRV_CROSS_THROW("HLSL dot products must be 32-bit accumulator.");
+
+		const char *intrinsic;
+		if (opcode == OpSDot || opcode == OpSDotAccSat)
+			intrinsic = "dot4add_i8packed";
+		else
+			intrinsic = "dot4add_u8packed";
+
+		auto expr = join(intrinsic, "(", to_expression(ops[2]), ", ", to_expression(ops[3]), ", ");
+
+		// HLSL only has the accumulating variant without saturation.
+		// We could implement saturation ourselves, but it negates the point of using it.
+		// Take the lazier approach and just implement it as-is.
+		// Saturation is extremely unlikely to come up for any reasonable i8 kernel.
+		if (is_acc_sat)
+			expr += to_expression(ops[4]) + " /* WARN: HLSL will not saturate */)";
+		else
+			expr += "0)";
+
+		if (((opcode == OpSDot || opcode == OpSDotAccSat) && get <SPIRType>(result_type).basetype != SPIRType::Int) ||
+		    ((opcode == OpUDot || opcode == OpUDotAccSat) && get <SPIRType>(result_type).basetype != SPIRType::UInt))
+		{
+			expr = join(type_to_glsl(get <SPIRType>(result_type)), "(", expr, ")");
+		}
+
+		bool forward = should_forward(ops[2]) && should_forward(ops[3]);
+		if (is_acc_sat && forward)
+			forward = should_forward(ops[4]);
+
+		emit_op(result_type, id, expr, forward);
+		inherit_expression_dependencies(id, ops[2]);
+		inherit_expression_dependencies(id, ops[3]);
+		if (is_acc_sat)
+			inherit_expression_dependencies(id, ops[4]);
+		break;
+	}
+
 	default:
 		CompilerGLSL::emit_instruction(instruction);
 		break;
@@ -6995,6 +7874,7 @@ string CompilerHLSL::compile()
 	backend.can_return_array = false;
 	backend.nonuniform_qualifier = "NonUniformResourceIndex";
 	backend.support_case_fallthrough = false;
+	backend.requires_phi_undef_zero_init = true;
 	backend.force_merged_mesh_block = get_execution_model() == ExecutionModelMeshEXT;
 	backend.force_gl_in_out_block = backend.force_merged_mesh_block;
 	backend.supports_empty_struct = hlsl_options.shader_model <= 30;
@@ -7002,6 +7882,7 @@ string CompilerHLSL::compile()
 	// SM 4.1 does not support precise for some reason.
 	backend.support_precise_qualifier = hlsl_options.shader_model >= 50 || hlsl_options.shader_model == 40;
 
+	complete_tessellation_execution_modes();
 	fixup_anonymous_struct_names();
 	fixup_type_alias();
 	reorder_type_alias();
@@ -7040,14 +7921,30 @@ string CompilerHLSL::compile()
 		emit_header();
 		emit_resources();
 
-		emit_function(get<SPIRFunction>(ir.default_entry_point), Bitset());
-		emit_hlsl_entry_point();
+		if (ir.is_library_module)
+		{
+			// Emit each exported function as a normal free function.
+			// emit_function recursively emits callees, so internal helpers
+			// are picked up too.
+			for (auto export_id : ir.library_exported_functions)
+				emit_function(get<SPIRFunction>(export_id), Bitset());
+		}
+		else
+		{
+			emit_function(get<SPIRFunction>(ir.default_entry_point), Bitset());
+			if (get_execution_model() == ExecutionModelTessellationControl)
+				emit_hlsl_tesc_entry_point();
+			else
+				emit_hlsl_entry_point();
+		}
 
 		pass_count++;
 	} while (is_forcing_recompilation());
 
 	// Entry point in HLSL is always main() for the time being.
-	get_entry_point().name = "main";
+	// Skip the rename for library modules; their exports keep their declared names.
+	if (!ir.is_library_module)
+		get_entry_point().name = "main";
 
 	return buffer.str();
 }
@@ -7117,6 +8014,30 @@ bool CompilerHLSL::is_hlsl_force_storage_buffer_as_uav(ID id) const
 	const uint32_t binding = get_decoration(id, DecorationBinding);
 
 	return (force_uav_buffer_bindings.find({ desc_set, binding }) != force_uav_buffer_bindings.end());
+}
+
+bool CompilerHLSL::is_hidden_io_variable(const SPIRVariable &var) const
+{
+	if (!is_hidden_variable(var))
+		return false;
+
+	// It is too risky to remove stage IO variables that are linkable since it affects link compatibility.
+	// For vertex inputs and fragment outputs, it's less of a concern and we want reflection data
+	// to match reality.
+
+	bool is_external_linkage =
+			(get_execution_model() == ExecutionModelVertex && var.storage == StorageClassInput) ||
+			(get_execution_model() == ExecutionModelFragment && var.storage == StorageClassOutput);
+
+	if (!is_external_linkage)
+		return false;
+
+	// Unused output I/O variables might still be required to implement framebuffer fetch.
+	if (var.storage == StorageClassOutput && !is_legacy() &&
+	    location_is_framebuffer_fetch(get_decoration(var.self, DecorationLocation)) != 0)
+		return false;
+
+	return true;
 }
 
 void CompilerHLSL::set_hlsl_force_storage_buffer_as_uav(uint32_t desc_set, uint32_t binding)
