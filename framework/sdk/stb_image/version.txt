@@ -1,0 +1,9 @@
+URL: https://github.com/nothings/stb
+Version: stb_image 2.34, stb_image_write 1.19
+
+> git show 6b5799bae8a1fe3792691ef4b72ae26434c3e799
+commit 6b5799bae8a1fe3792691ef4b72ae26434c3e799
+Author: Sean Barrett <sean2@nothings.org>
+Date:   Thu Nov 19 10:39:41 2026 -0800
+
+    update stb_image_write version
