@@ -23,11 +23,11 @@
 namespace FVector4Internal
 {
 	// Check if type supports SIMD operations
-	template <typename T>
+	template <typename T> constexpr bool bSupportsSIMDType = std::is_same_v<T, float32> || std::is_same_v<T, int32>;
 #ifdef F_WITH_MATH_SIMD
-	constexpr bool bSupportsSIMD = std::is_same_v<T, float32> || std::is_same_v<T, int32>;
+	template <typename T> constexpr bool bSupportsSIMD = bSupportsSIMDType<T>;
 #else
-	constexpr bool bSupportsSIMD = false;
+	template <typename T> constexpr bool bSupportsSIMD = false;
 #endif
 
 	// ----------------------------------------------------------------
@@ -107,7 +107,7 @@ public:
 #ifdef F_WITH_MATH_SIMD
 	F_INLINE FVector4(v128 v) requires (FVector4Internal::bSupportsSIMD<T>) { this->v = v; }
 #else
-	F_INLINE FVector4(v128 v) requires (std::is_same_v<T, float32> || std::is_same_v<T, int32>) : LStorageClass(std::bit_cast<LStorageClass>(v)) {}
+	F_INLINE FVector4(v128 v) requires (FVector4Internal::bSupportsSIMDType<T>) : LStorageClass(std::bit_cast<LStorageClass>(v)) {}
 #endif
 
 	// Negate vector
@@ -190,6 +190,8 @@ public:
 	static FVector4<T> Clamp(const FVector4<T>& Value, const FVector4<T>& Min, const FVector4<T>& Max);
 	// Returns the xyz components as FVector3
 	static FVector3<T> ToVector3(const FVector4<T>& v);
+	// Returns the components as a SIMD vector
+	static v128 ToV128(const FVector4<T>& v) requires (FVector4Internal::bSupportsSIMDType<T>);
 	// Returns true if all components are almost equal
 	static bool IsAlmostEqual(const FVector4<T>& a, const FVector4<T>& b, T Epsilon = FNumericLimits<T>::GetEpsilonNormal());
 	// Returns true if xyz components are almost equal
@@ -492,6 +494,20 @@ template <typename T>
 F_INLINE FVector3<T> FVector4<T>::ToVector3(const FVector4<T>& v)
 {
 	return FVector3<T>(v.x, v.y, v.z);
+}
+
+// ----------------------------------------------------------------
+// Function:	ToV128
+// Description:	Returns the components as a SIMD vector
+// ----------------------------------------------------------------
+template <typename T>
+F_INLINE v128 FVector4<T>::ToV128(const FVector4<T>& v) requires (FVector4Internal::bSupportsSIMDType<T>)
+{
+#ifdef F_WITH_MATH_SIMD
+	return v.v;
+#else
+	return std::bit_cast<v128>(static_cast<const LStorageClass&>(v));
+#endif
 }
 
 // ----------------------------------------------------------------
