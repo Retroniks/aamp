@@ -457,6 +457,22 @@ public:
 #endif
 	}
 
+	// Negated multiply-add: element-wise v3 - (v0 * v1)
+	F_INLINE static v128 NegMulAdd(const v128 v0, const v128 v1, const v128 v3)
+	{
+#if defined F_CPU_SIMD_SSE
+#	if defined __FMA__ || defined __AVX2__
+		return _mm_fnmadd_ps(v0.m, v1.m, v3.m);
+#	else
+		return _mm_sub_ps(v3.m, _mm_mul_ps(v0.m, v1.m));
+#	endif
+#elif defined F_CPU_SIMD_NEON
+		return vfmsq_f32(v3.m, v0.m, v1.m);
+#else
+		return v128(v3.u.f32[0] - v0.u.f32[0] * v1.u.f32[0], v3.u.f32[1] - v0.u.f32[1] * v1.u.f32[1], v3.u.f32[2] - v0.u.f32[2] * v1.u.f32[2], v3.u.f32[3] - v0.u.f32[3] * v1.u.f32[3]);
+#endif
+	}
+
 	// Horizontal add: adds adjacent pairs (x+y, z+w, x+y, z+w)
 	F_INLINE static v128 HAdd(const v128 v0, const v128 v1)
 	{

@@ -222,6 +222,11 @@ F_NOINLINE static int UnitTest_v128()
 	if (!IsEqual(Temp, vec4(21.0f, 61.0f, 121.0f, 201.0f)))
 		return __LINE__;
 
+	// NegMulAdd
+	Temp = v128::NegMulAdd(v128::Load(2.0f, 3.0f, 4.0f, 5.0f), v128::Load(10.0f, 20.0f, 30.0f, 40.0f), v128::Load(100.0f, 50.0f, 0.0f, -1.0f));
+	if (!IsEqual(Temp, vec4(80.0f, -10.0f, -120.0f, -201.0f)))
+		return __LINE__;
+
 	// HAdd
 	Temp = v128::HAdd(v128::Load(1.0f, 2.0f, 3.0f, 4.0f), v128::Load(5.0f, 6.0f, 7.0f, 8.0f));
 	if (!IsEqual(Temp, vec4(3.0f, 7.0f, 11.0f, 15.0f)))
