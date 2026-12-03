@@ -1,5 +1,9 @@
 local build_portaudio = family == "windows"
 
+function Unit:CheckPrerequisites(checks)
+	checks:AddPkgConfig("portaudio-2.0")
+end
+
 function Unit:Patch(settings, target, config)
 	if build_portaudio then
 		self:DefaultPatch(settings, target, config)

@@ -1,3 +1,7 @@
+function Unit:CheckPrerequisites(checks)
+	checks:AddPkgConfig("sdl3")
+end
+
 function Unit:Init()
 	self:DefaultInit()
 

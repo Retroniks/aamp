@@ -1,5 +1,9 @@
 local build_freetype = family == "windows"
 
+function Unit:CheckPrerequisites(checks)
+	checks:AddPkgConfig("freetype2")
+end
+
 function Unit:Patch(settings, target, config)
 	if build_freetype then
 		self:DefaultPatch(settings, target, config)
