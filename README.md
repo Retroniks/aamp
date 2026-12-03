@@ -52,7 +52,8 @@ aamp (An Accurate Module Player) is a portable module player built around custom
 - MDL (Digitrakker)
 - ULT (Ultra Tracker)
 - DMF (X-Tracker)
-- PSM (Epic MegaGames MASI, 2 different formats)
+- PSM (Epic MegaGames MASI)
+  - Epic Pinball, Extreme Pinball, Jazz Jackrabbit, One Must Fall: 2097 and Silverball (Sinaria is not supported)
 
 ## Platforms
 
