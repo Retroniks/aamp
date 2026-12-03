@@ -1,37 +1,27 @@
 -- -----------------------------------------------------------------
--- Function:	CleanCompilerPath
--- Description: Removes the path from the compiler command
+-- Function:	BuildClangdCommandInfo
+-- Description: Strips the compiler path and rebases paths to the root, returns nil if not clang
 -- -----------------------------------------------------------------
-local function CleanCompilerPath(command)
-	local compiler_path, rest_of_args
-
-	-- 1. Parse the command to separate the executable from the arguments
+local function BuildClangdCommandInfo(root_path, compile_command)
+	local command = compile_command.command
+	local compiler_path, args
 	if command:sub(1, 1) == '"' then
-		-- Case: Quoted path (e.g., "C:\Program Files\...")
-		-- Pattern: ^"(.-)" matches starting quote, captures content non-greedily, closing quote
-		-- (.*) captures everything else
-		compiler_path, rest_of_args = command:match('^"(.-)"(.*)')
+		compiler_path, args = command:match('^"(.-)"(.*)')
 	else
-		-- Case: Unquoted path or simple command (e.g., C:\LLVM\bin\clang.exe or clang-cl)
-		-- Pattern: ^([^%s]+) captures all characters until the first space
-		compiler_path, rest_of_args = command:match('^([^%s]+)(.*)')
+		compiler_path, args = command:match('^(%S+)(.*)')
 	end
 
-	-- Safety check: if regex failed, return original
-	if not compiler_path then
-		return command
+	local compiler = compiler_path and compiler_path:match("[^/\\]+$")
+	if not compiler or not compiler:match("^clang") then
+		return nil
 	end
 
-	-- 2. Strip the directory from the compiler path
-	-- Pattern: matches any sequence followed by a slash or backslash,
-	-- captures the filename at the end.
-	local filename = compiler_path:match(".*[/\\]([^/\\]+)$")
+	local file = compile_command.file
+	local source_file = PathUtil.Rebase(root_path, file)
+	command = compiler .. args:sub(1, #args - #file) .. source_file
+	command = command:gsub('%-I"([^"]*)"', function(path) return '-I"' .. PathUtil.Rebase(root_path, path) .. '"' end)
 
-	-- If no path separators were found, the compiler_path is already just the filename
-	filename = filename or compiler_path
-
-	-- 3. Recombine
-	return filename .. rest_of_args
+	return source_file, command
 end
 
 -- -----------------------------------------------------------------
@@ -67,7 +57,7 @@ local function GenerateCompileCommands(root_path, workspace_path)
 	file:SetSeparator(',')
 	file:WriteBeginBlock('[')
 
-	-- Not sure what the benfit of generating multiple configs is and how it is interpreted by clangd
+	-- Not sure what the benefit of generating multiple configs is and how it is interpreted by clangd
 	-- Ideally there should exist one compile_commands.json per config but this is not supported by editors
 	local configs_to_generate = { "debug" }
 	local target = FindClangTarget()
@@ -79,13 +69,12 @@ local function GenerateCompileCommands(root_path, workspace_path)
 			local config = BuildSystem.configs[cid]
 			local build_info = BuildSystem:GatherBuildInfo(target, config, true)
 
-			for _, compile_command in ipairs(build_info.compile_commands) do
-				if compile_command.compiler == "clang" or compile_command.compiler == "clang-cl" then
-					local command = CleanCompilerPath(compile_command.command)
-
+			for _,compile_command in ipairs(build_info.compile_commands) do
+				local source_file, command = BuildClangdCommandInfo(root_path, compile_command)
+				if source_file then
 					file:WriteBeginBlock('{')
-					file:Write('"directory": %s', ToJsonString(PathUtil.ToAbsolute(root_path)))
-					file:Write('"file": %s', ToJsonString(compile_command.file))
+					file:Write('"directory": %s', ToJsonString(root_path))
+					file:Write('"file": %s', ToJsonString(source_file))
 					file:Write('"output": %s', ToJsonString(compile_command.output))
 					file:Write('"command": %s', ToJsonString(command))
 					file:WriteEndBlock('}')
@@ -111,7 +100,7 @@ local function GenerateClangd(root_path, workspace_path)
 
 	file:Write('# Generated at %s', os.date("%Y-%m-%d %H:%M:%S"))
 	file:WriteBeginBlock('CompileFlags:')
-	file:Write('CompilationDatabase: %s', workspace_path)
+	file:Write('CompilationDatabase: %s', PathUtil.GetRelative(root_path, workspace_path))
 	file:WriteEndBlock('')
 	file:Close()
 end
@@ -121,7 +110,7 @@ end
 -- Description: N/A
 -- -----------------------------------------------------------------
 function GenerateClangdFiles(workspace_path)
-	local root_path = PathDir(workspace_path)
+	local root_path = PathUtil.GetScriptPathAbsolute()
 
 	GenerateCompileCommands(root_path, workspace_path)
 	GenerateClangd(root_path, workspace_path)

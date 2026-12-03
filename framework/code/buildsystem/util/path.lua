@@ -159,6 +159,20 @@ function PathUtil.GetRelative(base, target)
 end
 
 -- -----------------------------------------------------------------
+-- Function:	PathUtil.Rebase
+-- Description: Returns the path relative to base if inside base, otherwise absolute
+-- -----------------------------------------------------------------
+function PathUtil.Rebase(base, path)
+	local absolute_path = PathUtil.ToAbsolute(path)
+	local base_prefix = PathUtil.ToAbsolute(base) .. "/"
+	if absolute_path:sub(1, #base_prefix) == base_prefix then
+		return absolute_path:sub(#base_prefix + 1)
+	end
+
+	return absolute_path
+end
+
+-- -----------------------------------------------------------------
 -- Function:	PathUtil.StripLeadingPath
 -- Description: N/A
 -- -----------------------------------------------------------------
