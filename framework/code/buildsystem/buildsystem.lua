@@ -853,6 +853,7 @@ function BuildSystem:GatherBuildInfo(target, config, gather_build_commands)
 	-- Sort
 	table.sort(build_info.defines)
 	table.sort(build_info.include_paths)
+	table.sort(build_info.compile_commands, function(a, b) return a.file < b.file end)
 
 	-- Restore print
 	print = builtin_print
