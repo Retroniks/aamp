@@ -6,7 +6,7 @@
 	{
 		"Class": "FLabel",
 		"Style": "RenderWavDialog.Caption",
-		"Text": "Render to WAV"
+		"Text": "Render playlist to WAV"
 	},
 	{
 		"Class": "FStackLayout",

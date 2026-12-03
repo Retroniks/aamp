@@ -1451,7 +1451,7 @@ bool AMainFrame::Event_Playlist_SortByFormat(FUserInterface*, const FSharedPtr<F
 // ----------------------------------------------------------------
 bool AMainFrame::Event_Playlist_ExportZip(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
 {
-	const char* pCaption = "Export to ZIP";
+	const char* pCaption = "Export playlist to ZIP";
 
 	if (m_Playlist.IsEmpty())
 	{
