@@ -13,6 +13,8 @@
 #include <framework/base/math/vec4.h>
 #include "bitmap.h"
 
+class FColorLookupTable;
+
 // ----------------------------------------------------------------
 // Namespace:	FBitmapTools
 // Description:	Processing algorithms that operate on FBitmap data
@@ -47,25 +49,6 @@ namespace FBitmapTools
 		float32 m_pKernel[3][3]; // YxX
 	};
 
-	// ----------------------------------------------------------------
-	// Class:		LColorLookupTable
-	// Description:	Normalized sRGB 3D lookup table
-	// ----------------------------------------------------------------
-	class LColorLookupTable
-	{
-	public:
-		// Reads a normalized 3D .cube lookup table
-		bool Read(FReader& rReader);
-		// Returns true if a table is loaded
-		F_INLINE bool IsValid() const { return !m_Colors.IsEmpty(); }
-		// Samples a normalized sRGB color from the loaded table
-		v128 Sample(v128 Color) const;
-
-	private:
-		FArray<v128> m_Colors;
-		int m_Size = 0;
-	};
-
 	// Mipmap generation filter, used by GenerateMipmap
 	enum class LMipFilter
 	{
@@ -89,7 +72,7 @@ namespace FBitmapTools
 	void ApplyFilter(FBitmap& rBitmap, const LFilter& Filter);
 
 	// Applies a lookup table to RGB8 or RGBA8 sRGB pixels and preserves alpha
-	void ApplyColorTransform(FBitmap& rBitmap, const LColorLookupTable& Table);
+	void ApplyColorTransform(FBitmap& rBitmap, const FColorLookupTable& Table);
 	// Adjusts sRGB pixels with hue in degrees, a saturation multiplier and a 0-255 RGBA tint
 	void ApplyColorTransform(FBitmap& rBitmap, float32 HueDegrees, float32 Saturation, const vec4& Tint);
 

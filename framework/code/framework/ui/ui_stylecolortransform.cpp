@@ -7,6 +7,7 @@
 #include <framework/base/io/stream.h>
 #include <framework/base/io/virtualfilesystem.h>
 #include <framework/base/math/math.h>
+#include <framework/graphics/raster/bitmaptools.h>
 #include "ui_stylecolortransform.h"
 
 // ----------------------------------------------------------------

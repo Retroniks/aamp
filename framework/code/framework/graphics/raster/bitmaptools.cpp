@@ -5,16 +5,12 @@
 // ----------------------------------------------------------------
 
 #include <framework/base/container/array.h>
-#include <framework/base/container/string.h>
-#include <framework/base/container/stringtools.h>
-#include <framework/base/io/streamutil.h>
 #include <framework/base/cpu/v128.h>
 #include <framework/base/math/math.h>
 #include <framework/base/memory/memory.h>
 #include <framework/base/types/color.h>
 #include "bitmaptools.h"
-
-constexpr int MAX_COLOR_LOOKUP_SIZE = 64;
+#include "colorlookuptable.h"
 
 // ----------------------------------------------------------------
 // Struct:		FResampleWeight
@@ -75,34 +71,34 @@ static F_INLINE v128 HSLToRGB(const vec4& HSL)
 	const v128 Offsets = v128::Load(0.0f, 2.0f / 3.0f, 1.0f / 3.0f, 0.0f);
 	const v128 Phase = v128::Add(v128::Scalar(HSL.x), Offsets);
 	const v128 Fraction = v128::Sub(Phase, v128::Floor(Phase));
-	const v128 Peaks = v128::Abs(v128::Sub(v128::Mul(v128::Scalar(6.0f), Fraction), v128::Scalar(3.0f)));
+	const v128 Peaks = v128::Abs(v128::MulAdd(v128::Scalar(6.0f), Fraction, v128::Scalar(-3.0f)));
 	const v128 Ramp = v128::Clamp(v128::Sub(Peaks, v128::Scalar(1.0f)), v128::Zero(), v128::Scalar(1.0f));
-	const v128 Offset = v128::Mul(v128::Scalar(Chroma), v128::Sub(Ramp, v128::Scalar(0.5f)));
-
-	return v128::Add(v128::Scalar(HSL.z), Offset);
+	return v128::MulAdd(v128::Scalar(Chroma), v128::Sub(Ramp, v128::Scalar(0.5f)), v128::Scalar(HSL.z));
 }
 
 // ----------------------------------------------------------------
-// Function:	ApplyColorAdjustment
+// Function:	TransformColor
 // Description:	Applies the adjustment to one normalized sRGB color
 // ----------------------------------------------------------------
-static F_INLINE v128 ApplyColorAdjustment(const FColorAdjustment& Adjustment, v128 Color)
+static F_INLINE v128 TransformColor(const FColorAdjustment& Adjustment, v128 Color)
 {
 	vec4 HSL = RGBToHSL(Color);
 	HSL.x += Adjustment.Hue;
 	HSL.y = FClamp01(HSL.y * Adjustment.Saturation);
 
 	const v128 Adjusted = HSLToRGB(HSL);
+	if (Adjustment.TintStrength == 0.0f)
+		return Adjusted;
+
 	const v128 Tinted = HSLToRGB(vec4(Adjustment.TintHSL.x, Adjustment.TintHSL.y, HSL.z, 0.0f));
-	const v128 Blend = v128::Mul(v128::Scalar(Adjustment.TintStrength), v128::Sub(Tinted, Adjusted));
-	return v128::Add(Adjusted, Blend);
+	return v128::MulAdd(v128::Scalar(Adjustment.TintStrength), v128::Sub(Tinted, Adjusted), Adjusted);
 }
 
 // ----------------------------------------------------------------
-// Function:	ApplyColorAdjustment
+// Function:	TransformColor
 // Description:	Samples the lookup table for one normalized sRGB color
 // ----------------------------------------------------------------
-static F_INLINE v128 ApplyColorAdjustment(const FBitmapTools::LColorLookupTable& Table, v128 Color)
+static F_INLINE v128 TransformColor(const FColorLookupTable& Table, v128 Color)
 {
 	return Table.Sample(Color);
 }
@@ -126,9 +122,9 @@ static void TransformSRGBPixels(FBitmap& rBitmap, const TTransform& Transform, f
 		{
 			const v128 Channels = BytesPerPixel == 4 ? v128::Load_u8_f32(pPixel) : v128::Load(float32(pPixel[0]), float32(pPixel[1]), float32(pPixel[2]), 0.0f);
 			const v128 Color = v128::Mul(Channels, v128::Scalar(1.0f / 255.0f));
-			const v128 Result = ApplyColorAdjustment(Transform, Color);
+			const v128 Result = TransformColor(Transform, Color);
 			const v128 Clamped = v128::Clamp(Result, v128::Zero(), v128::Scalar(1.0f));
-			const v128 Bytes = v128::Add(v128::Mul(Clamped, v128::Scalar(255.0f)), v128::Scalar(RoundingBias));
+			const v128 Bytes = v128::MulAdd(Clamped, v128::Scalar(255.0f), v128::Scalar(RoundingBias));
 			const uint32 Packed = v128::Pack_uint8(Bytes);
 
 			pPixel[0] = uint8(Packed);
@@ -482,125 +478,6 @@ FBitmapTools::LFilter::LFilter()
 }
 
 // ----------------------------------------------------------------
-// Function:	Read
-// Description:	Reads a normalized 3D .cube lookup table
-// ----------------------------------------------------------------
-bool FBitmapTools::LColorLookupTable::Read(FReader& rReader)
-{
-	if (rReader.GetSize() > 16 * 1024 * 1024)
-		return false;
-
-	FString Line;
-	int Size = 0;
-	int Count = 0;
-	FArray<v128> Colors;
-	while (FStreamUtil::ReadLine(rReader, Line))
-	{
-		const char* pText = FStringTools::SkipWhitespace(Line.GetPtr());
-		if (*pText == '\0' || *pText == '#')
-			continue;
-
-		if (FStringTools::Compare(pText, "TITLE ", 6) == 0 && Colors.IsEmpty())
-			continue;
-
-		if (FStringTools::Compare(pText, "LUT_3D_SIZE ", 12) == 0)
-		{
-			const char* pEnd;
-			if (Size != 0 || !FStringTools::ParseInt32Prefix(pText + 12, Size, pEnd) ||
-				Size < 2 || Size > MAX_COLOR_LOOKUP_SIZE)
-				return false;
-			pEnd = FStringTools::SkipWhitespace(pEnd);
-			if (*pEnd != '\0' && *pEnd != '#')
-				return false;
-			Count = Size * Size * Size;
-			Colors.Reserve(Count);
-			continue;
-		}
-
-		// Lookup tables use the unit sRGB domain
-		const bool bMin = FStringTools::Compare(pText, "DOMAIN_MIN ", 11) == 0;
-		const bool bMax = FStringTools::Compare(pText, "DOMAIN_MAX ", 11) == 0;
-		if (bMin || bMax)
-		{
-			if (!Colors.IsEmpty())
-				return false;
-			pText += 11;
-		}
-
-		vec4 Value;
-		for (int i = 0; i < 3; i++)
-		{
-			if (!FStringTools::ParseFloat32Prefix(pText, Value[i], pText) ||
-				Value[i] < 0.0f || Value[i] > 1.0f)
-				return false;
-		}
-		pText = FStringTools::SkipWhitespace(pText);
-		if (*pText != '\0' && *pText != '#')
-			return false;
-
-		if (bMin || bMax)
-		{
-			const float32 Boundary = bMin ? 0.0f : 1.0f;
-			if (Value != vec4(Boundary, Boundary, Boundary, 0.0f))
-				return false;
-		}
-		else
-		{
-			if (Colors.GetNum() >= Count)
-				return false;
-			Colors.PushBack(v128::Load(Value.x, Value.y, Value.z, 0.0f));
-		}
-	}
-
-	if (Count == 0 || Colors.GetNum() != Count)
-		return false;
-
-	m_Size = Size;
-	m_Colors = FMove(Colors);
-
-	return true;
-}
-
-// ----------------------------------------------------------------
-// Function:	Sample
-// Description:	Interpolates a color from the lookup table
-// ----------------------------------------------------------------
-v128 FBitmapTools::LColorLookupTable::Sample(v128 Color) const
-{
-	const int Last = m_Size - 1;
-	const v128 Coords = v128::Mul(Color, v128::Scalar(float32(Last)));
-	const v128 Position = v128::Cast_i32(Coords);
-	alignas(16) int32 aPosition[4];
-	alignas(16) float32 aFraction[4];
-	v128::Store_i32(Position, aPosition);
-	v128::Store(v128::Sub(Coords, v128::Cast_f32(Position)), aFraction);
-
-	// Tetrahedral interpolation visits vertices in descending fractional coordinate order
-	int aAxes[] = { 0, 1, 2 };
-	if (aFraction[aAxes[0]] < aFraction[aAxes[1]])
-		FSwap(aAxes[0], aAxes[1]);
-	if (aFraction[aAxes[1]] < aFraction[aAxes[2]])
-		FSwap(aAxes[1], aAxes[2]);
-	if (aFraction[aAxes[0]] < aFraction[aAxes[1]])
-		FSwap(aAxes[0], aAxes[1]);
-
-	const int aStrides[] = { 1, m_Size, m_Size * m_Size };
-	int iColor = (aPosition[2] * m_Size + aPosition[1]) * m_Size + aPosition[0];
-	float32 Previous = 1.0f;
-	v128 Result = v128::Zero();
-	for (int Axis : aAxes)
-	{
-		const v128 Weight = v128::Scalar(Previous - aFraction[Axis]);
-		Result = v128::Add(Result, v128::Mul(m_Colors[iColor], Weight));
-		Previous = aFraction[Axis];
-		if (aPosition[Axis] < Last)
-			iColor += aStrides[Axis];
-	}
-
-	return v128::Add(Result, v128::Mul(m_Colors[iColor], v128::Scalar(Previous)));
-}
-
-// ----------------------------------------------------------------
 // Function:	GenerateMipmapChain
 // Description:	Generates mip levels 1 through 1x1 using unquantized linear intermediates
 // ----------------------------------------------------------------
@@ -614,6 +491,7 @@ bool FBitmapTools::GenerateMipmapChain(const FBitmap& Src, FArray<FBitmap>& rMip
 		F_ASSERT_MSG(false, "Bitmap format does not support mipmap filtering");
 		return false;
 	}
+
 	if (Filter != LMipFilter::BOX && Filter != LMipFilter::TRIANGLE && Filter != LMipFilter::KAISER)
 		return false;
 
@@ -622,12 +500,14 @@ bool FBitmapTools::GenerateMipmapChain(const FBitmap& Src, FArray<FBitmap>& rMip
 
 	const FBitmap::LFormat WorkingFormat = GetWorkingFormat(Src.GetFormat());
 	FBitmap Current;
+
 	if (Filter == LMipFilter::BOX)
 	{
 		const int Width = FMax(1, Src.GetWidth() >> 1);
 		const int Height = FMax(1, Src.GetHeight() >> 1);
 		if (!Current.Create(WorkingFormat, Width, Height))
 			return false;
+
 		GenerateMipmapBox(Src, Current, Width, Height);
 	}
 	else
@@ -640,6 +520,7 @@ bool FBitmapTools::GenerateMipmapChain(const FBitmap& Src, FArray<FBitmap>& rMip
 		const int Height = FMax(1, Current.GetHeight() >> 1);
 		if (!FirstMip.Create(WorkingFormat, Width, Height))
 			return false;
+
 		GenerateMipmapWeighted(Current, FirstMip, Width, Height, Filter);
 		Current = FMove(FirstMip);
 	}
@@ -652,6 +533,7 @@ bool FBitmapTools::GenerateMipmapChain(const FBitmap& Src, FArray<FBitmap>& rMip
 			rMips.Clear();
 			return false;
 		}
+
 		rMips.PushBack(FMove(Encoded));
 
 		if (Current.GetWidth() <= 1 && Current.GetHeight() <= 1)
@@ -659,16 +541,19 @@ bool FBitmapTools::GenerateMipmapChain(const FBitmap& Src, FArray<FBitmap>& rMip
 
 		const int Width = FMax(1, Current.GetWidth() >> 1);
 		const int Height = FMax(1, Current.GetHeight() >> 1);
+
 		FBitmap Next;
 		if (!Next.Create(WorkingFormat, Width, Height))
 		{
 			rMips.Clear();
 			return false;
 		}
+
 		if (Filter == LMipFilter::BOX)
 			GenerateMipmapBox(Current, Next, Width, Height);
 		else
 			GenerateMipmapWeighted(Current, Next, Width, Height, Filter);
+
 		Current = FMove(Next);
 	}
 }
@@ -815,7 +700,7 @@ void FBitmapTools::ApplyFilter(FBitmap& rBitmap, const LFilter& Filter)
 // Function:	ApplyColorTransform
 // Description:	Recolors pixels using the lookup table
 // ----------------------------------------------------------------
-void FBitmapTools::ApplyColorTransform(FBitmap& rBitmap, const LColorLookupTable& Table)
+void FBitmapTools::ApplyColorTransform(FBitmap& rBitmap, const FColorLookupTable& Table)
 {
 	if (!Table.IsValid())
 		return;

@@ -9,7 +9,10 @@
 #include <framework/base/base.h>
 #include <framework/base/container/hashset.h>
 #include <framework/base/container/propertymap.h>
-#include <framework/graphics/raster/bitmaptools.h>
+#include <framework/base/math/vec4.h>
+#include <framework/graphics/raster/colorlookuptable.h>
+
+class FBitmap;
 
 // ----------------------------------------------------------------
 // Class:		FStyleColorTransform
@@ -25,7 +28,7 @@ public:
 
 private:
 	FHashSet<FString> m_BitmapPaths;
-	FBitmapTools::LColorLookupTable m_LookupTable;
+	FColorLookupTable m_LookupTable;
 	float32 m_Hue = 0.0f;
 	float32 m_Saturation = 1.0f;
 	vec4 m_Tint = vec4(0.0f);
