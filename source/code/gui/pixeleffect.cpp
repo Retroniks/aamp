@@ -117,11 +117,17 @@ static int GetModeIndex(APixelMode Mode)
 	return iMode;
 }
 
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
 // ----------------------------------------------------------------
 // Function:	APixelEffect
-// Description:	Here since the targets are incomplete types
+// Description:	N/A
 // ----------------------------------------------------------------
-APixelEffect::APixelEffect() = default;
+APixelEffect::APixelEffect()
+{
+	m_PaintAttrib.SetShader("pixeleffect");
+	m_PaintAttrib.SetBlendMode(F_GPU_BLENDMODE_ALPHABLEND);
+}
 
 // ----------------------------------------------------------------
 // Function:	~APixelEffect
@@ -134,14 +140,14 @@ APixelEffect::~APixelEffect()
 
 // ----------------------------------------------------------------
 // Function:	Update
-// Description:	Flips the target at once since paint comes first
+// Description:	N/A
 // ----------------------------------------------------------------
 void APixelEffect::Update(const FStepInfo& StepInfo, const ivec2& AreaSize, int DisplayScale, APixelMode Mode)
 {
 	if (AreaSize.x <= 0 || AreaSize.y <= 0)
 		return;
 
-	// Old energy is meaningless in the new mode
+	// Clear when switching mode
 	if (Mode != m_Mode)
 	{
 		m_Mode = Mode;
@@ -153,19 +159,12 @@ void APixelEffect::Update(const FStepInfo& StepInfo, const ivec2& AreaSize, int 
 	m_PixelSize = FMax(1, PIXEL_SIZE * DisplayScale);
 	m_Size = ivec2(FMath::DivideCeil(AreaSize.x, m_PixelSize), FMath::DivideCeil(AreaSize.y, m_PixelSize) + FEED_ROWS);
 
-	// Take back steps that no render ran
-	m_iCurrent ^= m_nPendingSteps & 1;
-
 	m_StepTime = FMin(m_StepTime + StepInfo.GetDeltaTime32(), float32(MAX_STEPS) / Info.m_StepRate);
 	m_nPendingSteps = int(m_StepTime * Info.m_StepRate);
 	m_StepTime -= float32(m_nPendingSteps) / Info.m_StepRate;
-	m_iCurrent ^= m_nPendingSteps & 1;
 
 	m_StepConstants.m_Grid.x = m_Size.x;
 	m_StepConstants.m_Grid.y = m_Size.y;
-
-	// Decay per step, scaled by the visible rows
-	// Only a level feed has a channel pitch
 	m_StepConstants.m_Params.x = 1.0f / (Info.m_DecayTime * float32(m_Size.y - FEED_ROWS));
 	m_StepConstants.m_Params.y = m_StepConstants.m_Levels.x > 0.0f ? Info.m_LevelGain : Info.m_SpectrumGain;
 	m_StepConstants.m_Params.z = Info.m_SparkEnergy;
@@ -211,7 +210,7 @@ void APixelEffect::StopFeed()
 
 // ----------------------------------------------------------------
 // Function:	Render
-// Description:	Canvas reads the attribs after this
+// Description:	N/A
 // ----------------------------------------------------------------
 void APixelEffect::Render(FRenderContext* pRC, int iPass, const FGpuGeometry* pUnitQuad)
 {
@@ -224,8 +223,7 @@ void APixelEffect::Render(FRenderContext* pRC, int iPass, const FGpuGeometry* pU
 	// Render runs after the previous frame has finished using these textures
 	if (m_PaletteHue != m_Hue)
 	{
-		for (FGpuGraphicsAttrib& rAttrib : m_aPaintAttribs)
-			rAttrib.SetTexture(1, nullptr, F_GPU_SAMPLER_NEAREST_CLAMP);
+		m_PaintAttrib.SetTexture(1, nullptr, F_GPU_SAMPLER_NEAREST_CLAMP);
 		for (FUniquePtr<FGpuTexture>& rTexture : m_aPaletteTextures)
 			rTexture.Reset();
 
@@ -249,7 +247,6 @@ void APixelEffect::Render(FRenderContext* pRC, int iPass, const FGpuGeometry* pU
 
 	const APixelModeInfo& Info = MODES[GetModeIndex(m_Mode)];
 
-	int iSource = m_iCurrent ^ (m_nPendingSteps & 1);
 	for (int iStep = 0; iStep < m_nPendingSteps; iStep++)
 	{
 		LStepConstants* pConstants = pRC->Alloc<LStepConstants>(m_StepConstants);
@@ -259,19 +256,20 @@ void APixelEffect::Render(FRenderContext* pRC, int iPass, const FGpuGeometry* pU
 		pAttrib->SetShader("pixeleffect_step", Info.m_ShaderCombination);
 		pAttrib->SetShaderConstants(0, pConstants, sizeof(LStepConstants));
 		pAttrib->SetVertexAttribUsageMask(F_GPU_VATTRIB_BIT_POSITION);
-		pAttrib->SetTexture(0, m_aTargets[iSource]->GetColorAttachment(0), F_GPU_SAMPLER_NEAREST_CLAMP);
+		pAttrib->SetTexture(0, m_aTargets[m_iCurrent]->GetColorAttachment(0), F_GPU_SAMPLER_NEAREST_CLAMP);
 		pAttrib->SetZTest(F_GPU_TEST_ALWAYS);
 		pAttrib->SetZWrite(false);
 		pAttrib->SetFaceCull(F_GPU_CULL_NONE);
 
-		pRC->BeginRender(iPass, m_aTargets[iSource ^ 1].GetPtr(), 0);
+		m_iCurrent ^= 1;
+
+		pRC->BeginRender(iPass, m_aTargets[m_iCurrent].GetPtr(), 0);
 		pRC->RenderGeometry(iPass, 0, pAttrib, pUnitQuad);
 		pRC->EndRender(iPass);
-
-		iSource ^= 1;
 	}
 
 	m_nPendingSteps = 0;
+	m_PaintAttrib.SetTexture(0, m_aTargets[m_iCurrent]->GetColorAttachment(0), F_GPU_SAMPLER_NEAREST_CLAMP);
 }
 
 // ----------------------------------------------------------------
@@ -290,7 +288,7 @@ void APixelEffect::Paint(FCanvas* pCanvas, const FCanvasRect& AreaRect) const
 	const FCanvasRect Rect(AreaRect.GetLeft(), Top, AreaRect.GetLeft() + PaintSize.x, Top + PaintSize.y);
 
 	pCanvas->PushViewport(AreaRect);
-	pCanvas->PaintCustom(Rect, FCanvasRect(0, 0, m_Size.x, m_Size.y), &m_aPaintAttribs[m_iCurrent]);
+	pCanvas->PaintCustom(Rect, FCanvasRect(0, 0, m_Size.x, m_Size.y), &m_PaintAttrib);
 	pCanvas->PopViewport();
 }
 
@@ -300,11 +298,9 @@ void APixelEffect::Paint(FCanvas* pCanvas, const FCanvasRect& AreaRect) const
 // ----------------------------------------------------------------
 void APixelEffect::Release()
 {
-	for (int i = 0; i < 2; i++)
-	{
-		m_aPaintAttribs[i].ClearTextures();
-		m_aTargets[i].Reset();
-	}
+	m_PaintAttrib.ClearTextures();
+	for (FUniquePtr<FGpuFramebuffer>& rTarget : m_aTargets)
+		rTarget.Reset();
 
 	for (FUniquePtr<FGpuTexture>& rTexture : m_aPaletteTextures)
 		rTexture.Reset();
@@ -326,19 +322,13 @@ void APixelEffect::Resize(FGpuContext* pContext)
 {
 	m_TargetSize = ivec2(FMax(m_TargetSize.x, FAlignUp(m_Size.x, TARGET_ALIGN)), FMax(m_TargetSize.y, FAlignUp(m_Size.y, TARGET_ALIGN)));
 
-	for (int i = 0; i < 2; i++)
+	for (FUniquePtr<FGpuFramebuffer>& rTarget : m_aTargets)
 	{
-		m_aTargets[i].Reset(new FGpuFramebuffer);
-		m_aTargets[i]->Create(pContext, m_TargetSize.x, m_TargetSize.y);
-		m_aTargets[i]->AttachTexture(F_GPU_TEXTURE_FORMAT_R16F);
-
-		FGpuGraphicsAttrib& rAttrib = m_aPaintAttribs[i];
-		rAttrib.SetShader("pixeleffect");
-		rAttrib.SetBlendMode(F_GPU_BLENDMODE_ALPHABLEND);
-		rAttrib.SetTexture(0, m_aTargets[i]->GetColorAttachment(0), F_GPU_SAMPLER_NEAREST_CLAMP);
+		rTarget.Reset(new FGpuFramebuffer);
+		rTarget->Create(pContext, m_TargetSize.x, m_TargetSize.y);
+		rTarget->AttachTexture(F_GPU_TEXTURE_FORMAT_R16F);
 	}
 
-	m_iPaletteMode = -1;
 	m_bClearPending = true;
 }
 
@@ -350,19 +340,16 @@ void APixelEffect::BindPalette(FGpuContext* pContext)
 {
 	const int iMode = GetModeIndex(m_Mode);
 	const APixelModeInfo& Info = MODES[iMode];
-	FUniquePtr<FGpuTexture>& rTexture = m_aPaletteTextures[iMode];
 
 	// Blends linearly between keys
-	if (rTexture == nullptr)
+	if (m_aPaletteTextures[iMode] == nullptr)
 	{
 		constexpr int PALETTE_ENTRIES = 256;
 
 		FBitmap Palette;
 		Palette.Create(FBitmap::FMT_RGBA8_SRGB, PALETTE_ENTRIES, 1);
-		uint8* pPalette = static_cast<uint8*>(Palette.GetDataPtr());
-		int iKey = 0;
 
-		for (int i = 0; i < PALETTE_ENTRIES; i++)
+		for (int i = 0, iKey = 0; i < PALETTE_ENTRIES; i++)
 		{
 			const float32 Energy = float32(i) / float32(PALETTE_ENTRIES - 1);
 			while (iKey < Info.m_nPaletteKeys - 2 && Energy > Info.m_pPaletteKeys[iKey + 1].m_Energy)
@@ -372,23 +359,24 @@ void APixelEffect::BindPalette(FGpuContext* pContext)
 			const APixelPaletteKey& Key1 = Info.m_pPaletteKeys[iKey + 1];
 			const float32 t = FClamp01((Energy - Key0.m_Energy) / (Key1.m_Energy - Key0.m_Energy));
 
+			ivec4 Color;
 			for (int iChannel = 0; iChannel < 4; iChannel++)
-				pPalette[i * 4 + iChannel] = uint8(FMath::RoundToInt32(FMath::Lerp(float32(Key0.m_aColor[iChannel]), float32(Key1.m_aColor[iChannel]), t)));
+				Color[iChannel] = FMath::RoundToInt32(FMath::Lerp(float32(Key0.m_aColor[iChannel]), float32(Key1.m_aColor[iChannel]), t));
+
+			Palette.SetPixel(i, 0, FColor32(Color));
 		}
 
 		// Compensates for hue shift in final blit
 		FBitmapTools::ApplyColorTransform(Palette, -float32(m_PaletteHue), 1.0f, vec4(0.0f));
 
+		// Create palette texture
 		FGpuTextureDesc Desc;
-		Desc.m_Format = F_GPU_TEXTURE_FORMAT_SRGB8_A8;
-		Desc.m_Width = PALETTE_ENTRIES;
-		Desc.m_Height = 1;
-		Desc.m_aData[0] = pPalette;
-		rTexture.Reset(pContext->CreateTexture(Desc));
+		if (!F_VERIFY(Desc.LoadBitmap(Palette, false, false)))
+			return;
+
+		m_aPaletteTextures[iMode].Reset(pContext->CreateTexture(Desc));
 	}
 
-	for (FGpuGraphicsAttrib& rAttrib : m_aPaintAttribs)
-		rAttrib.SetTexture(1, rTexture.GetPtr(), F_GPU_SAMPLER_NEAREST_CLAMP);
-
+	m_PaintAttrib.SetTexture(1, m_aPaletteTextures[iMode].GetPtr(), F_GPU_SAMPLER_NEAREST_CLAMP);
 	m_iPaletteMode = iMode;
 }

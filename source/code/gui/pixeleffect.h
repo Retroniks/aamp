@@ -83,7 +83,7 @@ private:
 private:
 	FUniquePtr<FGpuFramebuffer> m_aTargets[2];
 	FUniquePtr<FGpuTexture> m_aPaletteTextures[NUM_MODES];
-	FGpuGraphicsAttrib m_aPaintAttribs[2];
+	FGpuGraphicsAttrib m_PaintAttrib;
 	LStepConstants m_StepConstants = {};
 	ivec2 m_Size = ivec2(0, 0);
 	ivec2 m_TargetSize = ivec2(0, 0);
