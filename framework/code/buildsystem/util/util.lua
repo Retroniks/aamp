@@ -97,6 +97,14 @@ function ToQuotedString(x)
 end
 
 -- -----------------------------------------------------------------
+-- Function:	ToShellQuotedString
+-- Description: Quote literal text as a single POSIX shell argument
+-- -----------------------------------------------------------------
+function ToShellQuotedString(x)
+	return "'" .. x:gsub("'", "'\\''") .. "'"
+end
+
+-- -----------------------------------------------------------------
 -- Function:	ToUnquotedString
 -- Description: Converts a quoted string to an unquoted string
 --				"abc" -> abc

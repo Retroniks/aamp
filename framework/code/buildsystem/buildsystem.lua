@@ -27,6 +27,7 @@ BuildSystem = {
 Import("unit.lua")
 Import("config.lua")
 Import("target.lua")
+Import("prerequisites.lua")
 
 -- Import compilers
 Import("compiler/compiler_cl.lua")
@@ -119,7 +120,7 @@ function BuildSystem:ParseOptionString(options)
 		if not self.options[v] then
 			print("buildsystem: error: option '" .. v .. "' does not exist")
 			print("buildsystem: to list accepted arguments use info=1")
-			return {}
+			return nil
 		end
 
 		enabled_options[v] = true
@@ -1153,6 +1154,7 @@ function BuildSystem:Run()
 		print("- unit=<name>[,<name2>,...]          // units to build (omit for all leaf units)")
 		print("- option=<name>[,<name2>,...]        // enable options (to list accepted options use info=1)")
 		print("- postcopy=<path>                    // copy built executables to this directory")
+		print("- check=<boolean>                    // check prerequisites without building")
 		print("")
 		print("- workspace=<name>[,<name2>,...]     // generate workspace for editors (to list accepted options use info.workspace=1)")
 		print("- workspace.project=<name>           // if only one project is supported by the editor, build and launch this project")
@@ -1170,11 +1172,20 @@ function BuildSystem:Run()
 
 	-- Parse options
 	self.enabled_options = self:ParseOptionString(ScriptArgs["option"])
+	if self.enabled_options == nil then
+		return
+	end
 
 	-- Import bam_local.lua if existing. This can be used to deoptimize units, add projects and workspaces
 	local local_script = PathJoin(PathUtil.GetScriptPath(), "bam_local.lua")
 	if FileExists(local_script) then
 		Import(local_script)
+	end
+
+	-- Prerequisites check
+	if GetScriptArgBool("check", false) then
+		self:CheckPrerequisites()
+		return
 	end
 
 	-- Handle info scriptargs

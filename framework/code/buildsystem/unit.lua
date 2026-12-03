@@ -209,6 +209,7 @@ function NewUnit(path, automatic)
 		DefaultPatch = DefaultPatch,
 		PatchLocal = DefaultPatchLocal,
 		DefaultPatchLocal = DefaultPatchLocal,
+		CheckPrerequisites = false,
 		Build = DefaultBuild,
 		DefaultBuild = DefaultBuild,
 		PostBuild = DefaultPostBuild,

@@ -1,6 +1,14 @@
 Unit:Using("../../graphics/gpu")
 Unit:Using("../../../../sdk/SDL3")
 
+function Unit:CheckPrerequisites(checks)
+	if family == "windows" then
+		checks:AddEnvVariable("VULKAN_SDK", "Vulkan SDK is not installed")
+	else
+		checks:AddPkgConfig("vulkan", "vulkan/vulkan.h", "libvulkan.so")
+	end
+end
+
 function Unit:Patch(settings, target, config)
 	self:DefaultPatch(settings, target, config)
 
