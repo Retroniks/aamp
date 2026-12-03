@@ -64,23 +64,24 @@ Tested on Windows, FreeBSD and Linux.
 ### Prerequisites
 
 - **Windows:** Visual Studio 2026 and [Vulkan SDK](https://vulkan.lunarg.com/)
-- **FreeBSD and Linux:** Clang or GCC and the development packages of SDL3, FreeType and Vulkan headers
+- **FreeBSD and Linux:** Clang or GCC and the development packages for SDL3, FreeType, OpenGL and Vulkan
 
 ### Build
 
-The build tool is [bam](https://github.com/matricks/bam). A Windows binary is included in `framework/tools`. On other platforms, use a system-installed `bam`. Run from the repository root:
+The build tool is <https://github.com/mburetorp/bam> (fork of <https://github.com/matricks/bam> with bug fixes). Run all commands from the repository root. A Windows binary is included in `framework/tools/bam.exe`. On other platforms, use a system-installed `bam`.
 
-```
-framework\tools\bam.exe config=release
-```
+* **Help:** `bam` (or `framework\tools\bam.exe` on Windows)
+* **Check prerequisites:** `bam check=1`
+* **Build release config:** `bam config=release`
+* **Generate an editor workspace:** `bam workspace=interactive` or `script\create-workspace.bat`
 
-Output goes to `.bam/<target>/<config>/exe/`.
-
-`script/bam-workspace.bat` will generate a Visual Studio 2026 solution and project files. Additionally it will generate Visual Studio Code and Zed JSON files needed to build and debug.
+Build output goes to `.bam/<target>/<config>/exe/`.
 
 ### Package
 
-`script/create-package.bat` builds a Windows release package with clang-cl. It needs [uv](https://docs.astral.sh/uv/) installed.
+Build a release package with `script/build-package.py`. Packages are written to `.workspace/package/` by default.
+
+On Windows, `script\build-package.bat` builds target `win-clang` which requires the Visual Studio LLVM tools. Running the Python script directly allows you to set the target manually, for example `--target win` for the MSVC toolchain or `--target win-clang` for the LLVM toolchain.
 
 ## Repository
 
