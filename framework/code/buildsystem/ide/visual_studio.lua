@@ -180,7 +180,7 @@ local function GenerateVisualStudioProject(workspace_path, project, build_infos)
 				vcxproj_xml:Write('<NMakeCleanCommandLine>%s</NMakeCleanCommandLine>', cmd_clean)
 
 				-- Executable
-				local executable_pathname = PathUtil.ToAbsolute(build_info.executables[project.target_unit.path])
+				local executable_pathname = PathJoin(PathUtil.GetWorkspacePathAbsolute(), build_info.executables[project.target_unit.path])
 				vcxproj_xml:Write('<NMakeOutput>%s</NMakeOutput>', executable_pathname)
 
 				-- Debugger settings
