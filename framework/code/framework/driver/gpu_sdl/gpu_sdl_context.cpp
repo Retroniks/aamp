@@ -1080,9 +1080,14 @@ FGpuSampler_SDL* FGpuContext_SDL::GetResolvedSampler(const FGpuBaseAttrib* pAttr
 // ----------------------------------------------------------------
 void FGpuContext_SDL::DetectVendor()
 {
+#if SDL_VERSION_ATLEAST(3, 4, 0)
 	const SDL_PropertiesID Props = SDL_GetGPUDeviceProperties(m_pSDLDevice);
 	const char* pDeviceName = SDL_GetStringProperty(Props, SDL_PROP_GPU_DEVICE_NAME_STRING, "unknown");
 	const char* pDriverName = SDL_GetStringProperty(Props, SDL_PROP_GPU_DEVICE_DRIVER_NAME_STRING, "unknown");
+#else
+	const char* pDeviceName = "unknown";
+	const char* pDriverName = SDL_GetGPUDeviceDriver(m_pSDLDevice);
+#endif
 
 	m_Info.m_DeviceName = pDeviceName;
 
