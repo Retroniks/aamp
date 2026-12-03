@@ -864,7 +864,7 @@ template <>
 F_INLINE FVector4<float32> FVector4<float32>::Reflect3(const FVector4<float32>& a, const FVector4<float32>& b)
 {
 	const v128 Dot = v128::Dot3(a.v, b.v);
-	return v128::Sub(a.v, v128::Mul(v128::Add(Dot, Dot), b.v));
+	return v128::NegMulAdd(v128::Add(Dot, Dot), b.v, a.v);
 }
 
 // ----------------------------------------------------------------

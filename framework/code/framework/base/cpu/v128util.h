@@ -61,7 +61,7 @@ namespace v128Util
 		const v128 v2_zxyw = v128::Shuffle1<2, 0, 1, 3>(v1);
 		const v128 v1_zxyw = v128::Shuffle1<2, 0, 1, 3>(v0);
 		const v128 v2_yzxw = v128::Shuffle1<1, 2, 0, 3>(v1);
-		return v128::Sub(v128::Mul(v1_yzxw, v2_zxyw), v128::Mul(v1_zxyw, v2_yzxw));
+		return v128::NegMulAdd(v1_zxyw, v2_yzxw, v128::Mul(v1_yzxw, v2_zxyw));
 	}
 
 	// ----------------------------------------------------------------
@@ -96,8 +96,8 @@ namespace v128Util
 		Fx = v128::Sub(Tmp, Mask);
 
 		// Extended precision subtraction of n*log(2)
-		x = v128::Sub(x, v128::Mul(Fx, ExpC1));
-		x = v128::Sub(x, v128::Mul(Fx, ExpC2));
+		x = v128::NegMulAdd(Fx, ExpC1, x);
+		x = v128::NegMulAdd(Fx, ExpC2, x);
 
 		const v128 Z = v128::Mul(x, x);
 
@@ -159,7 +159,7 @@ namespace v128Util
 		Y = v128::Mul(Y, Z);
 
 		Y = v128::MulAdd(E, LogQ1, Y);
-		Y = v128::Sub(Y, v128::Mul(Z, Half));
+		Y = v128::NegMulAdd(Z, Half, Y);
 
 		x = v128::Add(x, Y);
 		x = v128::MulAdd(E, LogQ2, x);
@@ -353,21 +353,19 @@ namespace v128Util
 			// Helper lambda for 2x2 adjugate multiplication
 			const auto Mat2AdjMul = [](v128 Vec1, v128 Vec2) -> v128
 			{
-				return v128::Sub(
-					v128::Mul(v128::Shuffle1<3, 0, 3, 0>(Vec1), Vec2),
-					v128::Mul(v128::Shuffle1<2, 1, 2, 1>(Vec1), v128::Shuffle1<1, 0, 3, 2>(Vec2))
+				return v128::NegMulAdd(
+					v128::Shuffle1<2, 1, 2, 1>(Vec1), v128::Shuffle1<1, 0, 3, 2>(Vec2),
+					v128::Mul(v128::Shuffle1<3, 0, 3, 0>(Vec1), Vec2)
 				);
 			};
 
 			// Calculate determinants of 2x2 sub-matrices: (|A|, |C|, |B|, |D|)
-			const v128 DetSub = v128::Sub(
+			const v128 DetSub = v128::NegMulAdd(
+				v128::Shuffle2<1, 3, 1, 3>(MatCol0, MatCol2),
+				v128::Shuffle2<0, 2, 0, 2>(MatCol1, MatCol3),
 				v128::Mul(
 					v128::Shuffle2<0, 2, 0, 2>(MatCol0, MatCol2),
 					v128::Shuffle2<1, 3, 1, 3>(MatCol1, MatCol3)
-				),
-				v128::Mul(
-					v128::Shuffle2<1, 3, 1, 3>(MatCol0, MatCol2),
-					v128::Shuffle2<0, 2, 0, 2>(MatCol1, MatCol3)
 				)
 			);
 
@@ -390,7 +388,7 @@ namespace v128Util
 			const v128 Trace = v128::HSum(v128::Mul(AB, v128::Shuffle1<0, 2, 1, 3>(DC)));
 
 			// Calculate determinant: |M| = |A|*|D| + |B|*|C| - tr((A#B)(D#C))
-			const v128 Det = v128::Sub(v128::Add(v128::Mul(DetA, DetD), v128::Mul(DetB, DetC)), Trace);
+			const v128 Det = v128::Sub(v128::MulAdd(DetA, DetD, v128::Mul(DetB, DetC)), Trace);
 
 			return Det;
 		}
@@ -412,39 +410,37 @@ namespace v128Util
 			// Helper lambda for 2x2 multiplication
 			const auto Mat2Mul = [](v128 Vec1, v128 Vec2) -> v128
 			{
-				return v128::Add(
-					v128::Mul(Vec1, v128::Shuffle1<0, 0, 3, 3>(Vec2)),
-					v128::Mul(v128::Shuffle1<2, 3, 0, 1>(Vec1), v128::Shuffle1<1, 1, 2, 2>(Vec2))
+				return v128::MulAdd(
+					v128::Shuffle1<2, 3, 0, 1>(Vec1), v128::Shuffle1<1, 1, 2, 2>(Vec2),
+					v128::Mul(Vec1, v128::Shuffle1<0, 0, 3, 3>(Vec2))
 				);
 			};
 
 			// Helper lambda for 2x2 adjugate multiplication
 			const auto Mat2AdjMul = [](v128 Vec1, v128 Vec2) -> v128
 			{
-				return v128::Sub(
-					v128::Mul(v128::Shuffle1<3, 0, 3, 0>(Vec1), Vec2),
-					v128::Mul(v128::Shuffle1<2, 1, 2, 1>(Vec1), v128::Shuffle1<1, 0, 3, 2>(Vec2))
+				return v128::NegMulAdd(
+					v128::Shuffle1<2, 1, 2, 1>(Vec1), v128::Shuffle1<1, 0, 3, 2>(Vec2),
+					v128::Mul(v128::Shuffle1<3, 0, 3, 0>(Vec1), Vec2)
 				);
 			};
 
 			// Helper lambda for 2x2 multiplication with adjugate of second matrix
 			const auto Mat2MulAdj = [](v128 Vec1, v128 Vec2) -> v128
 			{
-				return v128::Sub(
-					v128::Mul(Vec1, v128::Shuffle1<3, 3, 0, 0>(Vec2)),
-					v128::Mul(v128::Shuffle1<2, 3, 0, 1>(Vec1), v128::Shuffle1<1, 1, 2, 2>(Vec2))
+				return v128::NegMulAdd(
+					v128::Shuffle1<2, 3, 0, 1>(Vec1), v128::Shuffle1<1, 1, 2, 2>(Vec2),
+					v128::Mul(Vec1, v128::Shuffle1<3, 3, 0, 0>(Vec2))
 				);
 			};
 
 			// Calculate determinants of 2x2 sub-matrices: (|A|, |C|, |B|, |D|)
-			const v128 DetSub = v128::Sub(
+			const v128 DetSub = v128::NegMulAdd(
+				v128::Shuffle2<1, 3, 1, 3>(MatCol0, MatCol2),
+				v128::Shuffle2<0, 2, 0, 2>(MatCol1, MatCol3),
 				v128::Mul(
 					v128::Shuffle2<0, 2, 0, 2>(MatCol0, MatCol2),
 					v128::Shuffle2<1, 3, 1, 3>(MatCol1, MatCol3)
-				),
-				v128::Mul(
-					v128::Shuffle2<1, 3, 1, 3>(MatCol0, MatCol2),
-					v128::Shuffle2<0, 2, 0, 2>(MatCol1, MatCol3)
 				)
 			);
 
@@ -467,7 +463,7 @@ namespace v128Util
 			const v128 Trace = v128::HSum(v128::Mul(AB, v128::Shuffle1<0, 2, 1, 3>(DC)));
 
 			// Calculate determinant: |M| = |A|*|D| + |B|*|C| - tr((A#B)(D#C))
-			const v128 Det = v128::Sub(v128::Add(v128::Mul(DetA, DetD), v128::Mul(DetB, DetC)), Trace);
+			const v128 Det = v128::Sub(v128::MulAdd(DetA, DetD, v128::Mul(DetB, DetC)), Trace);
 
 			// Check if matrix is invertible (determinant not near zero)
 			if (v128::Extract_i32<0>(v128::CompareL(v128::Abs(Det), Epsilon)) != 0)

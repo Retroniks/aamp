@@ -659,7 +659,7 @@ F_INLINE FVector3<float32> FQuaternion<float32>::operator * (const FVector3<floa
 	const v128 Vector = v128::Load(Vector3.x, Vector3.y, Vector3.z, 0.0f);
 	const v128 Cross1 = v128Util::Cross3(q, Vector);
 	const v128 Cross2 = v128Util::Cross3(q, Cross1);
-	const v128 Result = v128::Add(v128::Add(Vector, v128::Mul(v128::Add(q_w, q_w), Cross1)), v128::Add(Cross2, Cross2));
+	const v128 Result = v128::Add(v128::MulAdd(v128::Add(q_w, q_w), Cross1, Vector), v128::Add(Cross2, Cross2));
 
 	return FVector3<float32>(
 		v128::Extract<0>(Result),
@@ -680,7 +680,7 @@ F_INLINE FVector4<float32> FQuaternion<float32>::operator * (const FVector4<floa
 	const v128 Vector = Vector4.v;
 	const v128 Cross1 = v128Util::Cross3(q, Vector);
 	const v128 Cross2 = v128Util::Cross3(q, Cross1);
-	return v128::ReplaceW(v128::Add(v128::Add(Vector, v128::Mul(v128::Add(q_w, q_w), Cross1)), v128::Add(Cross2, Cross2)), Vector);
+	return v128::ReplaceW(v128::Add(v128::MulAdd(v128::Add(q_w, q_w), Cross1, Vector), v128::Add(Cross2, Cross2)), Vector);
 }
 
 // ----------------------------------------------------------------

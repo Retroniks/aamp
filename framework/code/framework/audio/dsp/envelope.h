@@ -45,7 +45,7 @@ void FEnvelope::Run(float32 Input, float32& rState)
 // ----------------------------------------------------------------
 void FEnvelope::Run(v128 InputScalar, v128& rStateScalar)
 {
-	rStateScalar = v128::Add(InputScalar, (v128::Mul(Decay128, (v128::Sub(rStateScalar, InputScalar)))));
+	rStateScalar = v128::MulAdd(Decay128, v128::Sub(rStateScalar, InputScalar), InputScalar);
 }
 
 // ----------------------------------------------------------------
@@ -59,10 +59,10 @@ v128 FEnvelope::Run4(v128 InputVector, v128& rStateScalar)
 	const v128 InputZ = v128::Splat<2>(InputVector);
 	const v128 InputW = v128::Splat<3>(InputVector);
 
-	const v128 OutputX = v128::Add(InputX, (v128::Mul(Decay128, (v128::Sub(rStateScalar, InputX)))));
-	const v128 OutputY = v128::Add(InputY, (v128::Mul(Decay128, (v128::Sub(OutputX, InputY)))));
-	const v128 OutputZ = v128::Add(InputZ, (v128::Mul(Decay128, (v128::Sub(OutputY, InputZ)))));
-	const v128 OutputW = v128::Add(InputW, (v128::Mul(Decay128, (v128::Sub(OutputZ, InputW)))));
+	const v128 OutputX = v128::MulAdd(Decay128, v128::Sub(rStateScalar, InputX), InputX);
+	const v128 OutputY = v128::MulAdd(Decay128, v128::Sub(OutputX, InputY), InputY);
+	const v128 OutputZ = v128::MulAdd(Decay128, v128::Sub(OutputY, InputZ), InputZ);
+	const v128 OutputW = v128::MulAdd(Decay128, v128::Sub(OutputZ, InputW), InputW);
 
 	const v128 OutputXZXZ = v128::InterleaveLow(OutputX, OutputZ);
 	const v128 OutputYWYW = v128::InterleaveLow(OutputY, OutputW);

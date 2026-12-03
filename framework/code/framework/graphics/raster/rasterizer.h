@@ -80,10 +80,8 @@ F_INLINE void FRasterizer::PixelBlended(int x, int y, v128 ColorLinear, float32 
 		const float32 AlphaInv = 1.0f - Alpha;
 		const uint32 Src = m_pPixels[y * m_Width + x];
 
-		v128 c = DecodeSRGBApprox(Src);
-		c = v128::Mul(c, v128::Scalar(AlphaInv));
-		c = v128::Add(c, v128::Mul(ColorLinear, v128::Scalar(Alpha)));
-		m_pPixels[y * m_Width + x] = EncodeLinearApprox(c);
+		const v128 Background = v128::Mul(DecodeSRGBApprox(Src), v128::Scalar(AlphaInv));
+		m_pPixels[y * m_Width + x] = EncodeLinearApprox(v128::MulAdd(ColorLinear, v128::Scalar(Alpha), Background));
 	}
 }
 
