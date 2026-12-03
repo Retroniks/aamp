@@ -13,7 +13,7 @@ function Unit:Patch(settings, target, config)
 	self:DefaultPatch(settings, target, config)
 
 	if family == "windows" then
-		local vulkan_sdk = os.getenv("VULKAN_SDK")
+		local vulkan_sdk = PathUtil.ToPOSIX(os.getenv("VULKAN_SDK"))
 		settings.cc.includes:Add(vulkan_sdk .. "/Include")
 		settings.link.libpath:Add(vulkan_sdk .. "/Lib")
 		settings.link.libs:Add("vulkan-1")
