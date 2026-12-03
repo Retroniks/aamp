@@ -126,3 +126,11 @@ function ToEscapedString(x)
 	local escaped_string = string.gsub(x, '([^\\])"', '%1\\"')
 	return escaped_string
 end
+
+-- -----------------------------------------------------------------
+-- Function:	ToJsonString
+-- Description: Quote text as a JSON string with backslashes and quotes escaped
+-- -----------------------------------------------------------------
+function ToJsonString(x)
+	return '"' .. (x:gsub('[\\"]', '\\%0')) .. '"'
+end

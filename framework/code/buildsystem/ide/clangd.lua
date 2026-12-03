@@ -84,10 +84,10 @@ local function GenerateCompileCommands(root_path, workspace_path)
 					local command = CleanCompilerPath(compile_command.command)
 
 					file:WriteBeginBlock('{')
-					file:Write('"directory": "%s"', PathUtil.ToAbsolute(root_path))
-					file:Write('"file": "%s"', compile_command.file)
-					file:Write('"output": "%s"', compile_command.output)
-					file:Write('"command": "%s"', ToEscapedString(command))
+					file:Write('"directory": %s', ToJsonString(PathUtil.ToAbsolute(root_path)))
+					file:Write('"file": %s', ToJsonString(compile_command.file))
+					file:Write('"output": %s', ToJsonString(compile_command.output))
+					file:Write('"command": %s', ToJsonString(command))
 					file:WriteEndBlock('}')
 				end
 			end

@@ -346,10 +346,10 @@ local function GenerateVSCodeMS_CppProperties(workspace_path, vscode_path, proje
 			local executable_pathname = PathUtil.ToAbsolute(PathJoin(root_path, build_info.executables[project.target_unit.path]))
 
 			for i,v in ipairs(build_info.defines) do
-				build_info.defines[i] = '"' .. v .. '"'
+				build_info.defines[i] = ToJsonString(v)
 			end
 			for i,v in ipairs(build_info.include_paths) do
-				build_info.include_paths[i] = '"' .. v .. '"'
+				build_info.include_paths[i] = ToJsonString(v)
 			end
 
 			file:WriteBeginBlock('{')
