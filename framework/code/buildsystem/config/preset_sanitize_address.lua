@@ -5,6 +5,8 @@ ImportConfig("preset_sanitize_common.lua")
 -- Description: N/A
 -- -----------------------------------------------------------------
 function Config:Execute()
+	self.settings.cc.defines:Add("F_SANITIZE_ADDRESS=1")
+
 	if self.settings.compiler == "cl" then
 		self.settings.cc.flags:Add("/fsanitize=address")				-- detects memory errors such as out-of-bounds accesses, use-after-free and memory leaks
 	elseif self.settings.compiler == "clang-cl" then
