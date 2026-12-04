@@ -6,6 +6,7 @@
 
 #include <SDL3/SDL_vulkan.h>
 #include <framework/base/container/stringtools.h>
+#include <framework/base/cpu/numericlimits.h>
 #include <framework/base/hash/hash.h>
 #include <framework/base/io/virtualfilesystem.h>
 #include <framework/base/system/system.h>
@@ -559,22 +560,25 @@ bool FGpuContext_Vulkan::CreateSurface(SDL_Window* pSDLWindow)
 bool FGpuContext_Vulkan::CreateSwapchain()
 {
 	VkSurfaceCapabilitiesKHR SurfaceCapabilities{};
-	vkGetPhysicalDeviceSurfaceCapabilitiesKHR(m_PhysicalDevice, m_Surface, &SurfaceCapabilities);
+	const VkResult CapabilitiesResult = vkGetPhysicalDeviceSurfaceCapabilitiesKHR(m_PhysicalDevice, m_Surface, &SurfaceCapabilities);
+	if (CapabilitiesResult != VK_SUCCESS)
+	{
+		FLog::Error("[VulkanDrv] vkGetPhysicalDeviceSurfaceCapabilitiesKHR failed (%d)", int(CapabilitiesResult));
+		return false;
+	}
 
 	// Choose extent, the surface either dictates it or leaves it to the app
-	if (SurfaceCapabilities.currentExtent.width == UINT32_MAX)
+	VkExtent2D Extent = SurfaceCapabilities.currentExtent;
+	if (Extent.width == UINT32_MAX)
 	{
-		m_SwapchainExtent.width = FClamp(uint32(m_SwapchainDesc.m_Size.x), SurfaceCapabilities.minImageExtent.width, SurfaceCapabilities.maxImageExtent.width);
-		m_SwapchainExtent.height = FClamp(uint32(m_SwapchainDesc.m_Size.y), SurfaceCapabilities.minImageExtent.height, SurfaceCapabilities.maxImageExtent.height);
-	}
-	else
-	{
-		m_SwapchainExtent = SurfaceCapabilities.currentExtent;
+		Extent.width = FClamp(uint32(m_SwapchainDesc.m_Size.x), SurfaceCapabilities.minImageExtent.width, SurfaceCapabilities.maxImageExtent.width);
+		Extent.height = FClamp(uint32(m_SwapchainDesc.m_Size.y), SurfaceCapabilities.minImageExtent.height, SurfaceCapabilities.maxImageExtent.height);
 	}
 
 	// Minimized window has a zero extent and no swapchain until it is restored, checked before the other surface queries since this runs every frame while minimized
-	if (m_SwapchainExtent.width == 0 || m_SwapchainExtent.height == 0)
+	if (Extent.width == 0 || Extent.height == 0)
 	{
+		m_SwapchainExtent = Extent;
 		DestroySwapchain();
 		return false;
 	}
@@ -586,13 +590,24 @@ bool FGpuContext_Vulkan::CreateSwapchain()
 
 	// Choose format: prefer BGRA8 SRGB or fall back to first available
 	uint32 nFormats = 0;
-	vkGetPhysicalDeviceSurfaceFormatsKHR(m_PhysicalDevice, m_Surface, &nFormats, nullptr);
+	const VkResult FormatCountResult = vkGetPhysicalDeviceSurfaceFormatsKHR(m_PhysicalDevice, m_Surface, &nFormats, nullptr);
+	if (FormatCountResult != VK_SUCCESS || nFormats == 0 || nFormats > uint32(FNumericLimits<int>::GetMax()))
+	{
+		FLog::Error("[VulkanDrv] Failed to query swapchain surface format count (%d, %u formats)", int(FormatCountResult), nFormats);
+		return false;
+	}
+
 	FArray<VkSurfaceFormatKHR> SurfaceFormats;
-	SurfaceFormats.SetNum(nFormats);
-	vkGetPhysicalDeviceSurfaceFormatsKHR(m_PhysicalDevice, m_Surface, &nFormats, SurfaceFormats.GetPtr());
+	SurfaceFormats.SetNum(int(nFormats));
+	const VkResult FormatsResult = vkGetPhysicalDeviceSurfaceFormatsKHR(m_PhysicalDevice, m_Surface, &nFormats, SurfaceFormats.GetPtr());
+	if (FormatsResult != VK_SUCCESS || nFormats == 0)
+	{
+		FLog::Error("[VulkanDrv] Failed to query swapchain surface formats (%d, %u formats)", int(FormatsResult), nFormats);
+		return false;
+	}
 
 	VkSurfaceFormatKHR ChosenFormat = SurfaceFormats[0];
-	for (int iFormat = 0; iFormat < SurfaceFormats.GetNum(); iFormat++)
+	for (uint32 iFormat = 0; iFormat < nFormats; iFormat++)
 	{
 		if (SurfaceFormats[iFormat].format == VK_FORMAT_B8G8R8A8_SRGB && SurfaceFormats[iFormat].colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR)
 		{
@@ -603,7 +618,7 @@ bool FGpuContext_Vulkan::CreateSwapchain()
 
 	if (ChosenFormat.format != VK_FORMAT_B8G8R8A8_SRGB)
 	{
-		for (int iFormat = 0; iFormat < SurfaceFormats.GetNum(); iFormat++)
+		for (uint32 iFormat = 0; iFormat < nFormats; iFormat++)
 		{
 			if (SurfaceFormats[iFormat].format == VK_FORMAT_R8G8B8A8_SRGB && SurfaceFormats[iFormat].colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR)
 			{
@@ -613,9 +628,6 @@ bool FGpuContext_Vulkan::CreateSwapchain()
 		}
 	}
 
-	m_SwapchainFormat = ChosenFormat.format;
-	m_Capabilities.m_bSwapchainSRGB = ChosenFormat.format == VK_FORMAT_B8G8R8A8_SRGB || ChosenFormat.format == VK_FORMAT_R8G8B8A8_SRGB;
-
 	// Choose present mode
 	VkPresentModeKHR ChosenPresentMode = VK_PRESENT_MODE_FIFO_KHR;
 	FGpuSwapInterval FallbackSwapInterval = FGpuSwapInterval::VSYNC;
@@ -623,18 +635,17 @@ bool FGpuContext_Vulkan::CreateSwapchain()
 	if (SwapInterval == FGpuSwapInterval::IMMEDIATE || SwapInterval == FGpuSwapInterval::MAILBOX)
 	{
 		uint32 nPresentModes = 0;
-		vkGetPhysicalDeviceSurfacePresentModesKHR(m_PhysicalDevice, m_Surface, &nPresentModes, nullptr);
-		FArray<VkPresentModeKHR> PresentModes;
-		PresentModes.SetNum(nPresentModes);
-		vkGetPhysicalDeviceSurfacePresentModesKHR(m_PhysicalDevice, m_Surface, &nPresentModes, PresentModes.GetPtr());
-
 		const VkPresentModeKHR Desired = SwapInterval == FGpuSwapInterval::MAILBOX ? VK_PRESENT_MODE_MAILBOX_KHR : VK_PRESENT_MODE_IMMEDIATE_KHR;
-		for (int iMode = 0; iMode < PresentModes.GetNum(); iMode++)
+		if (vkGetPhysicalDeviceSurfacePresentModesKHR(m_PhysicalDevice, m_Surface, &nPresentModes, nullptr) == VK_SUCCESS && nPresentModes > 0 && nPresentModes <= uint32(FNumericLimits<int>::GetMax()))
 		{
-			if (PresentModes[iMode] == Desired)
+			FArray<VkPresentModeKHR> PresentModes;
+			PresentModes.SetNum(nPresentModes);
+
+			if (vkGetPhysicalDeviceSurfacePresentModesKHR(m_PhysicalDevice, m_Surface, &nPresentModes, PresentModes.GetPtr()) == VK_SUCCESS)
 			{
-				ChosenPresentMode = Desired;
-				break;
+				PresentModes.SetNum(nPresentModes);
+				if (PresentModes.Find(Desired).IsValid())
+					ChosenPresentMode = Desired;
 			}
 		}
 
@@ -653,7 +664,7 @@ bool FGpuContext_Vulkan::CreateSwapchain()
 	SwapchainInfo.minImageCount = ImageCount;
 	SwapchainInfo.imageFormat = ChosenFormat.format;
 	SwapchainInfo.imageColorSpace = ChosenFormat.colorSpace;
-	SwapchainInfo.imageExtent = m_SwapchainExtent;
+	SwapchainInfo.imageExtent = Extent;
 	SwapchainInfo.imageArrayLayers = 1;
 	SwapchainInfo.imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
 	SwapchainInfo.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
@@ -675,11 +686,18 @@ bool FGpuContext_Vulkan::CreateSwapchain()
 
 	m_Swapchain = NewSwapchain;
 
-	// Get swapchain images
-	uint32 nImages = 0;
-	vkGetSwapchainImagesKHR(m_Device, m_Swapchain, &nImages, nullptr);
-	m_SwapchainImages.SetNum(nImages);
-	vkGetSwapchainImagesKHR(m_Device, m_Swapchain, &nImages, m_SwapchainImages.GetPtr());
+	// Retrieve at most one image per render-complete semaphore.
+	uint32 nImages = F_VULKAN_MAX_SWAPCHAIN_IMAGES;
+	m_SwapchainImages.SetNum(int(nImages));
+	const VkResult ImagesResult = vkGetSwapchainImagesKHR(m_Device, m_Swapchain, &nImages, m_SwapchainImages.GetPtr());
+	if (ImagesResult != VK_SUCCESS || nImages == 0)
+	{
+		FLog::Error("[VulkanDrv] Failed to query swapchain images (%d, %u images)", int(ImagesResult), nImages);
+		DestroySwapchain();
+		return false;
+	}
+
+	m_SwapchainImages.SetNum(int(nImages));
 
 	// Create image views
 	m_SwapchainImageViews.SetNum(nImages);
@@ -689,7 +707,7 @@ bool FGpuContext_Vulkan::CreateSwapchain()
 		ImageViewInfo.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
 		ImageViewInfo.image = m_SwapchainImages[iImage];
 		ImageViewInfo.viewType = VK_IMAGE_VIEW_TYPE_2D;
-		ImageViewInfo.format = m_SwapchainFormat;
+		ImageViewInfo.format = ChosenFormat.format;
 		ImageViewInfo.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
 		ImageViewInfo.subresourceRange.baseMipLevel = 0;
 		ImageViewInfo.subresourceRange.levelCount = 1;
@@ -718,6 +736,10 @@ bool FGpuContext_Vulkan::CreateSwapchain()
 			return false;
 		}
 	}
+
+	m_SwapchainExtent = Extent;
+	m_SwapchainFormat = ChosenFormat.format;
+	m_Capabilities.m_bSwapchainSRGB = ChosenFormat.format == VK_FORMAT_B8G8R8A8_SRGB || ChosenFormat.format == VK_FORMAT_R8G8B8A8_SRGB;
 
 	return true;
 }
@@ -768,7 +790,7 @@ bool FGpuContext_Vulkan::AcquireSwapchainImage()
 			m_bRecreateSwapchain = !CreateSwapchain();
 		}
 
-		// Failed recreate or minimized window leaves no swapchain until a later frame recreates it
+		// A missing swapchain can be recreated on a later frame
 		if (m_Swapchain == VK_NULL_HANDLE)
 			return false;
 
