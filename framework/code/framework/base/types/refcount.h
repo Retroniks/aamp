@@ -39,7 +39,7 @@ public:
 private:
 	// Hard reference count
 	std::atomic<uint32> m_Hard = 1;
-	// Weak reference count plus one held by the hard references together
+	// Weak reference count with one implicit hard count
 	std::atomic<uint32> m_Weak = 1;
 };
 
@@ -66,7 +66,7 @@ bool FReferenceCountBase::IncrementHardNotZero()
 // ----------------------------------------------------------------
 uint32 FReferenceCountBase::GetWeakCount()
 {
-	// Weak is loaded first so it includes the reference held by the hard references when Hard is above zero
+	// Load weak first to include the implicit hard count
 	const uint32 Weak = m_Weak.load(std::memory_order_acquire);
 	const uint32 Hard = m_Hard.load(std::memory_order_relaxed);
 
