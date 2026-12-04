@@ -8,7 +8,8 @@
 
 #include <cstdlib>
 #include <execinfo.h>
-#include <sys/signal.h>
+#include <signal.h>
+#include <unistd.h>
 #include <framework/base/log/log.h>
 #include <framework/base/platform/platform.h>
 
@@ -16,14 +17,11 @@ static constexpr int MAX_FRAMES = 32;
 
 // ----------------------------------------------------------------
 // Function:	CrashSignalHandler
-// Description:	Prints the callstack and aborts on fatal signals
+// Description:	Log the callstack and re-raise the fatal signal
 // ----------------------------------------------------------------
 static void CrashSignalHandler(int Signal)
 {
-	// Reset to default handler to avoid recursion if abort() re-raises
-	signal(Signal, SIG_DFL);
-
-	// Returning re-raises against the default handler just restored, leaving the signal to the debugger
+	// Returning lets the fault recur at the original instruction
 	if (FPlatform::IsDebuggerPresent())
 		return;
 
@@ -63,7 +61,8 @@ static void CrashSignalHandler(int Signal)
 
 	FLog::Error("[CrashHandler] Signal %s (%d) - aborting", pSignalName, Signal);
 
-	std::abort();
+	if (raise(Signal) != 0)
+		_exit(128 + Signal);
 }
 
 // ----------------------------------------------------------------
@@ -72,10 +71,15 @@ static void CrashSignalHandler(int Signal)
 // ----------------------------------------------------------------
 void InstallCrashHandler()
 {
-	signal(SIGSEGV, CrashSignalHandler);
-	signal(SIGFPE, CrashSignalHandler);
-	signal(SIGILL, CrashSignalHandler);
-	signal(SIGBUS, CrashSignalHandler);
+	struct sigaction Action{};
+	Action.sa_handler = CrashSignalHandler;
+	Action.sa_flags = SA_RESETHAND;
+	sigemptyset(&Action.sa_mask);
+
+	sigaction(SIGSEGV, &Action, nullptr);
+	sigaction(SIGFPE, &Action, nullptr);
+	sigaction(SIGILL, &Action, nullptr);
+	sigaction(SIGBUS, &Action, nullptr);
 }
 
 #endif
