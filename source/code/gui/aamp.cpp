@@ -300,17 +300,17 @@ void AModulePlayerGuiApp::WaitForPresent()
 // ----------------------------------------------------------------
 void AModulePlayerGuiApp::OnInputEvent(const FInputState& InputState, const FInputEvent& InputEvent)
 {
+#ifndef F_RELEASE
 	if (InputEvent.IsScanCodeEvent() && InputEvent.GetScanCodeEvent().IsPress())
 	{
 		switch (InputEvent.GetScanCodeEvent().GetScanCode())
 		{
-#ifndef F_RELEASE
 			case F_INPUT_KEY_F10:
 				m_bReloadStyleSheet = true;
 				break;
-#endif
 		}
 	}
+#endif
 
 	m_UserInterface->HandleInputEvent(InputState, InputEvent);
 }
