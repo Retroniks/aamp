@@ -130,12 +130,10 @@ public:
 		// Delete object if this is the last reference to it
 		if (m_pRefCount && m_pRefCount->DecrementHard() == 0)
 		{
-			// Delete reference count object if this is the last smart pointer object
-			const bool bDeleteRefCount = m_pRefCount->GetWeakCount() == 0;
-
 			m_pRefCount->Delete();
 
-			if (bDeleteRefCount)
+			// Release the weak reference held by the hard references
+			if (m_pRefCount->DecrementWeak() == 0)
 				delete m_pRefCount;
 		}
 
@@ -195,7 +193,7 @@ public:
 		if (m_pPtr == nullptr || m_pRefCount == nullptr)
 			return 0;
 
-		F_ASSERT(m_pRefCount->GetHardCount() > 0 && m_pRefCount->GetWeakCount() >= 0);
+		F_ASSERT(m_pRefCount->GetHardCount() > 0);
 		return m_pRefCount->GetHardCount();
 	}
 
@@ -334,7 +332,7 @@ public:
 	void Reset()
 	{
 		// Delete reference count object if this is the last smart pointer object
-		if (m_pRefCount && m_pRefCount->DecrementWeak() == 0 && m_pRefCount->GetHardCount() == 0)
+		if (m_pRefCount && m_pRefCount->DecrementWeak() == 0)
 			delete m_pRefCount;
 
 		m_pPtr = nullptr;

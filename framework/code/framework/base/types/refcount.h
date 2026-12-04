@@ -29,7 +29,7 @@ public:
 	// Decrements hard reference count and returns the new value
 	F_INLINE uint32 DecrementHard() { F_ASSERT(m_Hard > 0); return m_Hard.fetch_sub(1, std::memory_order_acq_rel) - 1; }
 	// Returns the number of weak references
-	F_INLINE uint32 GetWeakCount() { return m_Weak.load(std::memory_order_relaxed); }
+	F_INLINE uint32 GetWeakCount();
 	// Returns the number of hard references
 	F_INLINE uint32 GetHardCount() { return m_Hard.load(std::memory_order_relaxed); }
 
@@ -39,8 +39,8 @@ public:
 private:
 	// Hard reference count
 	std::atomic<uint32> m_Hard = 1;
-	// Weak reference count
-	std::atomic<uint32> m_Weak = 0;
+	// Weak reference count plus one held by the hard references together
+	std::atomic<uint32> m_Weak = 1;
 };
 
 // ----------------------------------------------------------------
@@ -58,6 +58,19 @@ bool FReferenceCountBase::IncrementHardNotZero()
 		if (m_Hard.compare_exchange_weak(Count, Count + 1, std::memory_order_relaxed, std::memory_order_relaxed))
 			return true;
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	GetWeakCount
+// Description:	N/A
+// ----------------------------------------------------------------
+uint32 FReferenceCountBase::GetWeakCount()
+{
+	// Weak is loaded first so it includes the reference held by the hard references when Hard is above zero
+	const uint32 Weak = m_Weak.load(std::memory_order_acquire);
+	const uint32 Hard = m_Hard.load(std::memory_order_relaxed);
+
+	return Hard > 0 ? Weak - 1 : Weak;
 }
 
 // ----------------------------------------------------------------
