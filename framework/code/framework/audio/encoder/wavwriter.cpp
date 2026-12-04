@@ -4,23 +4,24 @@
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
 
+#include <framework/base/cpu/numericlimits.h>
 #include <framework/base/io/memorystream.h>
 #include "wavwriter.h"
 
 // Constants
-inline constexpr uint F_WAV_PCM_HEADER_SIZE = 44;
-inline constexpr uint F_WAV_FLOAT_HEADER_SIZE = 58;
-inline constexpr uint F_WAV_RIFF_SIZE_OFFSET = 4;
-inline constexpr uint F_WAV_FLOAT_FACT_LENGTH_OFFSET = 46;
-inline constexpr uint64 F_WAV_MAX_RIFF_SIZE = 0xFFFFFFFF;
-inline constexpr uint16 F_WAV_FORMAT_PCM = 1;
-inline constexpr uint16 F_WAV_FORMAT_IEEE_FLOAT = 3;
+constexpr fint F_WAV_PCM_HEADER_SIZE = 44;
+constexpr fint F_WAV_FLOAT_HEADER_SIZE = 58;
+constexpr fint F_WAV_RIFF_SIZE_OFFSET = 4;
+constexpr fint F_WAV_FLOAT_FACT_LENGTH_OFFSET = 46;
+constexpr fint F_WAV_MAX_RIFF_SIZE = FNumericLimits<uint32>::GetMax();
+constexpr uint16 F_WAV_FORMAT_PCM = 1;
+constexpr uint16 F_WAV_FORMAT_IEEE_FLOAT = 3;
 
 // ----------------------------------------------------------------
 // Function:	GetHeaderSize
 // Description:	Size of the header written for the format, the data follows it
 // ----------------------------------------------------------------
-static uint GetHeaderSize(const FWavSampleFormat SampleFormat)
+static fint GetHeaderSize(const FWavSampleFormat SampleFormat)
 {
 	return SampleFormat == FWavSampleFormat::FLOAT_32 ? F_WAV_FLOAT_HEADER_SIZE : F_WAV_PCM_HEADER_SIZE;
 }
@@ -119,11 +120,14 @@ bool FWavWriter::Write(const float32* pFrames, uint nFrames)
 
 	if (m_bFailed)
 		return false;
+	if (nFrames == 0)
+		return true;
 
-	const uint nSamples = nFrames * m_nChannels;
-	const uint64 nBytes = uint64(nSamples) * GetBytesPerSample(m_SampleFormat);
+	const fint nSamples = fint(nFrames) * m_nChannels;
+	const fint nBytes = nSamples * GetBytesPerSample(m_SampleFormat);
 
-	if (GetHeaderSize(m_SampleFormat) - 8 + m_nDataBytes + nBytes > F_WAV_MAX_RIFF_SIZE)
+	const fint RiffSize = GetHeaderSize(m_SampleFormat) - 8 + m_nDataBytes + nBytes;
+	if (nBytes > FNumericLimits<int>::GetMax() || RiffSize > F_WAV_MAX_RIFF_SIZE)
 	{
 		m_bFailed = true;
 		return false;
@@ -169,7 +173,7 @@ bool FWavWriter::Write(const float32* pFrames, uint nFrames)
 			break;
 	}
 
-	if (m_pWriter->Write(m_Samples.GetPtr(), fint(nBytes)) != fint(nBytes))
+	if (m_pWriter->Write(m_Samples.GetPtr(), nBytes) != nBytes)
 	{
 		m_bFailed = true;
 		return false;
@@ -195,7 +199,7 @@ bool FWavWriter::Close()
 	if (m_bFailed)
 		return false;
 
-	const uint HeaderSize = GetHeaderSize(m_SampleFormat);
+	const fint HeaderSize = GetHeaderSize(m_SampleFormat);
 	const fint EndPosition = rWriter.GetPosition();
 	const uint32 RiffSize = uint32(HeaderSize - 8 + m_nDataBytes);
 	const uint32 DataSize = uint32(m_nDataBytes);

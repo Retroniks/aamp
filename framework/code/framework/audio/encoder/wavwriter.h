@@ -50,7 +50,7 @@ private:
 	FRandom m_Random;
 	FWriter* m_pWriter = nullptr;
 	fint m_HeaderPosition = 0;
-	uint64 m_nDataBytes = 0;
+	fint m_nDataBytes = 0;
 	uint m_nChannels = 0;
 	FWavSampleFormat m_SampleFormat = FWavSampleFormat::INT_16;
 	bool m_bFailed = false;
