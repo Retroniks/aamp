@@ -26,7 +26,7 @@ struct FHashBucket
 		TOMBSTONE
 	};
 
-	F_INLINE FHashBucket() : m_Hash(0), m_State(LState::EMPTY) { }
+	F_INLINE FHashBucket() : m_Hash(0), m_State(LState::EMPTY), m_Key(), m_Value() { }
 	F_INLINE FHashBucket(uint32 Hash, const TKey& Key, const TValue& Value)
 		: m_Hash(Hash), m_State(LState::OCCUPIED), m_Key(Key), m_Value(Value) { }
 	F_INLINE FHashBucket(const FHashBucket& Other)
