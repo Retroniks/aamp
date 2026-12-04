@@ -159,7 +159,8 @@ void FGpuContext_OpenGL_SDL::PageFlip()
 	}
 #endif
 
-	SDL_GL_SwapWindow(m_pSDLWindow);
+	if (!SDL_GL_SwapWindow(m_pSDLWindow))
+		FLog::Error("[OpenGLDrv] SDL_GL_SwapWindow failed with error message \"%s\"", SDL_GetError());
 }
 
 // ----------------------------------------------------------------
