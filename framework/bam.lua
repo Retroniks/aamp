@@ -21,7 +21,7 @@ BuildSystem:AddConfig("debug-optimized", "code/buildsystem/config/config_debug_o
 BuildSystem:AddConfig("sanitize", "code/buildsystem/config/config_sanitize.lua")
 
 if family == "unix" then
-	BuildSystem:AddConfig("sanitize-memory", "code/buildsystem/config/config_sanitize_memory.lua")
+--	BuildSystem:AddConfig("sanitize-memory", "code/buildsystem/config/config_sanitize_memory.lua")
 	BuildSystem:AddConfig("sanitize-thread", "code/buildsystem/config/config_sanitize_thread.lua")
 end
 
