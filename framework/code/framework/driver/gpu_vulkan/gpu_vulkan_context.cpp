@@ -544,11 +544,53 @@ bool FGpuContext_Vulkan::CreateDevice()
 // ----------------------------------------------------------------
 bool FGpuContext_Vulkan::CreateSurface(SDL_Window* pSDLWindow)
 {
+	m_pSDLWindow = pSDLWindow;
+
 	if (!SDL_Vulkan_CreateSurface(pSDLWindow, m_Instance, nullptr, &m_Surface))
 	{
 		FLog::Error("[VulkanDrv] SDL_Vulkan_CreateSurface failed: %s", SDL_GetError());
 		return false;
 	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	RecreateSurface
+// Description:	Destroy swapchain and recreate surface
+// ----------------------------------------------------------------
+bool FGpuContext_Vulkan::RecreateSurface()
+{
+	F_ASSERT(m_pSDLWindow != nullptr);
+
+	// Swapchain belongs to the lost surface and has to go before it
+	DestroySwapchain();
+
+	if (m_Surface != VK_NULL_HANDLE)
+	{
+		vkDestroySurfaceKHR(m_Instance, m_Surface, nullptr);
+		m_Surface = VK_NULL_HANDLE;
+	}
+
+	if (!CreateSurface(m_pSDLWindow))
+		return false;
+
+	// Queue family was chosen for the old surface and has to present to the new one as well
+	VkBool32 bSupportsPresent = VK_FALSE;
+	const VkResult SupportResult = vkGetPhysicalDeviceSurfaceSupportKHR(m_PhysicalDevice, m_GraphicsQueueFamily, m_Surface, &bSupportsPresent);
+	if (SupportResult != VK_SUCCESS)
+	{
+		FLog::Error("[VulkanDrv] vkGetPhysicalDeviceSurfaceSupportKHR failed (%d)", int(SupportResult));
+		return false;
+	}
+
+	if (!bSupportsPresent)
+	{
+		FLog::Error("[VulkanDrv] Graphics queue family cannot present to the recreated surface");
+		return false;
+	}
+
+	FLog::Info("[VulkanDrv] Recreated lost surface");
 
 	return true;
 }
@@ -563,6 +605,7 @@ bool FGpuContext_Vulkan::CreateSwapchain()
 	const VkResult CapabilitiesResult = vkGetPhysicalDeviceSurfaceCapabilitiesKHR(m_PhysicalDevice, m_Surface, &SurfaceCapabilities);
 	if (CapabilitiesResult != VK_SUCCESS)
 	{
+		m_bRecreateSurface |= CapabilitiesResult == VK_ERROR_SURFACE_LOST_KHR;
 		FLog::Error("[VulkanDrv] vkGetPhysicalDeviceSurfaceCapabilitiesKHR failed (%d)", int(CapabilitiesResult));
 		return false;
 	}
@@ -680,7 +723,8 @@ bool FGpuContext_Vulkan::CreateSwapchain()
 
 	if (CreateResult != VK_SUCCESS)
 	{
-		FLog::Error("[VulkanDrv] vkCreateSwapchainKHR failed");
+		m_bRecreateSurface |= CreateResult == VK_ERROR_SURFACE_LOST_KHR;
+		FLog::Error("[VulkanDrv] vkCreateSwapchainKHR failed (%d)", int(CreateResult));
 		return false;
 	}
 
@@ -784,10 +828,19 @@ bool FGpuContext_Vulkan::AcquireSwapchainImage()
 	for (int iAttempt = 0; iAttempt < 2; iAttempt++)
 	{
 		// Once this frame recorded a swapchain image the recreate waits for the next frame
-		if (m_bRecreateSwapchain && !m_bSwapchainUsedThisFrame)
+		if ((m_bRecreateSurface || m_bRecreateSwapchain) && !m_bSwapchainUsedThisFrame)
 		{
 			vkDeviceWaitIdle(m_Device);
-			m_bRecreateSwapchain = !CreateSwapchain();
+
+			// Lost surface is replaced first since the swapchain is created from it
+			if (m_bRecreateSurface)
+			{
+				m_bRecreateSurface = !RecreateSurface();
+				m_bRecreateSwapchain = true;
+			}
+
+			if (!m_bRecreateSurface)
+				m_bRecreateSwapchain = !CreateSwapchain();
 		}
 
 		// A missing swapchain can be recreated on a later frame
@@ -803,6 +856,15 @@ bool FGpuContext_Vulkan::AcquireSwapchainImage()
 		}
 
 		m_bRecreateSwapchain = true;
+
+		// Lost surface happens when the window moves to another display path, such as a remote desktop session ending
+		if (AcquireResult == VK_ERROR_SURFACE_LOST_KHR)
+		{
+			FLog::Warning("[VulkanDrv] Surface lost on acquire, recreating");
+			m_bRecreateSurface = true;
+			continue;
+		}
+
 		if (AcquireResult != VK_ERROR_OUT_OF_DATE_KHR)
 		{
 			FLog::Error("[VulkanDrv] vkAcquireNextImageKHR failed (%d)", int(AcquireResult));
@@ -1236,7 +1298,19 @@ void FGpuContext_Vulkan::Dispatch(FGpuCommandBufferDesc& Buffer)
 
 		const VkResult PresentResult = vkQueuePresentKHR(m_GraphicsQueue, &PresentInfo);
 		if (PresentResult == VK_ERROR_OUT_OF_DATE_KHR || PresentResult == VK_SUBOPTIMAL_KHR)
+		{
 			m_bRecreateSwapchain = true;
+		}
+		else if (PresentResult == VK_ERROR_SURFACE_LOST_KHR)
+		{
+			FLog::Warning("[VulkanDrv] Surface lost on present, recreating");
+			m_bRecreateSurface = true;
+			m_bRecreateSwapchain = true;
+		}
+		else if (PresentResult != VK_SUCCESS)
+		{
+			FLog::Error("[VulkanDrv] vkQueuePresentKHR failed (%d)", int(PresentResult));
+		}
 	}
 
 	if (Buffer.m_Flags & F_GPU_CMDBUFFERFLAG_SYNC_GPU)

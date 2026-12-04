@@ -113,6 +113,7 @@ private:
 	bool SelectPhysicalDevice(bool bFavorDiscreteGPU);
 	bool CreateDevice();
 	bool CreateSurface(SDL_Window* pSDLWindow);
+	bool RecreateSurface();
 	bool CreateSwapchain();
 	void DestroySwapchain();
 	bool AcquireSwapchainImage();
@@ -135,6 +136,7 @@ private:
 	uint32 AllocateUniformSlot(uint32 Size);
 
 private:
+	SDL_Window* m_pSDLWindow = nullptr;
 	VkInstance m_Instance = VK_NULL_HANDLE;
 	VkPhysicalDevice m_PhysicalDevice = VK_NULL_HANDLE;
 	VkDevice m_Device = VK_NULL_HANDLE;
@@ -158,6 +160,7 @@ private:
 	FGpuSwapInterval m_FallbackSwapInterval = FGpuSwapInterval::VSYNC; // Requested interval the swapchain fell back to VSYNC from, VSYNC if none
 	bool m_bSwapchainUsedThisFrame = false;
 	bool m_bRecreateSwapchain = false;
+	bool m_bRecreateSurface = false;
 
 	// Frame data
 	LFrameData m_aFrameData[F_VULKAN_FRAMES_IN_FLIGHT];
