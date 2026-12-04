@@ -23,7 +23,7 @@ struct FHashSetBucket
 		TOMBSTONE
 	};
 
-	F_INLINE FHashSetBucket() : m_Hash(0), m_State(LState::EMPTY) { }
+	F_INLINE FHashSetBucket() : m_Hash(0), m_State(LState::EMPTY), m_Key() { }
 	F_INLINE FHashSetBucket(uint32 Hash, const TKey& Key) : m_Hash(Hash), m_State(LState::OCCUPIED), m_Key(Key) { }
 
 	F_INLINE bool IsEmpty() const { return m_State == LState::EMPTY; }
