@@ -164,7 +164,7 @@ static LONG WINAPI VectoredExceptionCallback(EXCEPTION_POINTERS* pExceptionInfo)
 // ----------------------------------------------------------------
 void InstallCrashHandler()
 {
-	AddVectoredExceptionHandler(1, VectoredExceptionCallback);
+	AddVectoredExceptionHandler(0, VectoredExceptionCallback);
 	SetUnhandledExceptionFilter(UnhandledExceptionCallback);
 }
 
