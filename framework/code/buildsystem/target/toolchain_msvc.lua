@@ -143,6 +143,35 @@ local function GetLLVMToolchainPath(msvc_path)
 end
 
 -- -----------------------------------------------------------------
+-- Function:	GetLLVMRuntimePath
+-- Description: N/A
+-- -----------------------------------------------------------------
+local function GetLLVMRuntimePath(llvm_toolchain_path)
+	if cached_llvm_runtime_path then
+		return cached_llvm_runtime_path
+	end
+
+	-- Pick the latest installed clang version compared as numbers
+	local clang_path = PathJoin(llvm_toolchain_path, "x64/lib/clang")
+	local latest_version = nil
+	local handle = io.popen('dir "' .. PathUtil.ToWindows(clang_path) .. '" /b /ad 2>nul')
+	for version in handle:lines() do
+		local number = tonumber(version:match("^(%d+)"))
+		if number ~= nil and (latest_version == nil or number > tonumber(latest_version:match("^(%d+)"))) then
+			latest_version = version
+		end
+	end
+	handle:close()
+
+	if latest_version == nil then
+		error("buildsystem: no clang runtime found at '" .. clang_path .. "'")
+	end
+
+	cached_llvm_runtime_path = PathJoin(clang_path, latest_version .. "/lib/windows/")
+	return cached_llvm_runtime_path
+end
+
+-- -----------------------------------------------------------------
 -- Function:	Target:Execute
 -- Description: N/A
 -- -----------------------------------------------------------------
@@ -185,7 +214,7 @@ function Target:Execute()
 		self.settings.lib.exe = ToQuotedString(PathJoin(llvm_toolchain_bin_path, "llvm-lib.exe"))
 		self.settings.link.exe = ToQuotedString(PathJoin(llvm_toolchain_bin_path, "lld-link.exe"))
 
-		table.insert(debugger_envs, PathJoin(llvm_toolchain_path, "x64/lib/clang/20/lib/windows/"))
+		table.insert(debugger_envs, GetLLVMRuntimePath(llvm_toolchain_path))
 	else
 		local msvc_toolchain_path = GetMSVCToolchainPath(msvc_path)
 		local msvc_toolchain_bin_path = PathJoin(msvc_toolchain_path, "bin/HostX64/x64/")
