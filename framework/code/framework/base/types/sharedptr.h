@@ -210,6 +210,27 @@ public:
 	F_INLINE operator T* () const { return m_pPtr; }
 	F_INLINE T* GetPtr () const { return m_pPtr; }
 
+	// ----------------------------------------------------------------
+	// Function:	New
+	// Description:	Create an object with a separate reference count allocation
+	// ----------------------------------------------------------------
+	template <typename... TArgs>
+	static FSharedPtr<T> New(TArgs&&... Args)
+	{
+		return FSharedPtr<T>(new T(static_cast<TArgs&&>(Args)...));
+	}
+
+	// ----------------------------------------------------------------
+	// Function:	NewInplace
+	// Description:	Create an object stored in the same allocation as the reference count
+	// ----------------------------------------------------------------
+	template <typename... TArgs>
+	static FSharedPtr<T> NewInplace(TArgs&&... Args)
+	{
+		FReferenceCountInplace<T>* pRefCount = new FReferenceCountInplace<T>(static_cast<TArgs&&>(Args)...);
+		return FSharedPtr<T>(pRefCount->GetPtr(), static_cast<FReferenceCountBase*>(pRefCount));
+	}
+
 private:
 	// ----------------------------------------------------------------
 	// Function:	FSharedPtr
@@ -223,6 +244,7 @@ private:
 	template <typename T0, typename T1>	friend FSharedPtr<T0> FSafeCast(const FSharedPtr<T1>&);
 	template <typename T0, typename T1>	friend FSharedPtr<T0> FDynamicCast(const FSharedPtr<T1>&);
 
+private:
 	T* m_pPtr;
 	FReferenceCountBase* m_pRefCount;
 };

@@ -90,3 +90,23 @@ public:
 private:
 	T* m_pPtr;
 };
+
+// ----------------------------------------------------------------
+// Class:		FReferenceCountInplace
+// Description:	Reference count that also stores object inplace
+// ----------------------------------------------------------------
+template <typename T>
+class FReferenceCountInplace : public FReferenceCountBase
+{
+public:
+	// Construct T in inline storage and forward constructor arguments
+	template <typename... TArgs> F_INLINE explicit FReferenceCountInplace(TArgs&&... Args) { FPlacementNew<T>(m_aStorage, static_cast<TArgs&&>(Args)...); }
+	// Returns the object in the storage
+	F_INLINE T* GetPtr() { return reinterpret_cast<T*>(m_aStorage); }
+
+	// Destroy the object and keep the storage until the reference count is deleted
+	virtual void Delete() override { FDestruct(*GetPtr()); }
+
+private:
+	alignas(T) uint8 m_aStorage[sizeof(T)];
+};

@@ -122,6 +122,20 @@ static int TestBasicConstruction()
 	if (Counter != 0)
 		return __LINE__;
 
+	// Test construction with New
+	{
+		FSharedPtr<FSharedPtrTestObject> ptr1 = FSharedPtr<FSharedPtrTestObject>::New(&Counter);
+		if (ptr1 == nullptr)
+			return __LINE__;
+		if (Counter != 1)
+			return __LINE__;
+		if (ptr1->GetValue() != 42)
+			return __LINE__;
+	}
+
+	if (Counter != 0)
+		return __LINE__;
+
 	return 0;
 }
 
@@ -800,6 +814,65 @@ static int TestThreadedWeakPtr()
 }
 
 // ----------------------------------------------------------------
+// Function:	TestInplace
+// Description:	Tests FSharedPtr::NewInplace construction and lifetime
+// ----------------------------------------------------------------
+static int TestInplace()
+{
+	std::atomic<int> Counter = 0;
+
+	{
+		FSharedPtr<FSharedPtrTestObject> shared1 = FSharedPtr<FSharedPtrTestObject>::NewInplace(&Counter);
+		if (shared1 == nullptr)
+			return __LINE__;
+		if (Counter != 1)
+			return __LINE__;
+		if (shared1->GetValue() != 42)
+			return __LINE__;
+		if (shared1.GetHardReferenceCount() != 1)
+			return __LINE__;
+
+		// Object is destroyed with the last shared pointer while the weak pointer keeps the storage
+		FWeakPtr<FSharedPtrTestObject> weak1(shared1);
+		shared1.Reset();
+		if (Counter != 0)
+			return __LINE__;
+		if (weak1.Lock() != nullptr)
+			return __LINE__;
+	}
+
+	// Convert to a shared pointer of the base class
+	{
+		FSharedPtr<FSharedPtrTestObject> base = FSharedPtr<FDerivedTestObject>::NewInplace(&Counter);
+		if (Counter != 1)
+			return __LINE__;
+		if (base->GetValue() != 42)
+			return __LINE__;
+		if (base.GetHardReferenceCount() != 1)
+			return __LINE__;
+	}
+
+	if (Counter != 0)
+		return __LINE__;
+
+	// Over-aligned object
+	{
+		struct alignas(64) LAligned
+		{
+			int m_Value = 7;
+		};
+
+		FSharedPtr<LAligned> aligned = FSharedPtr<LAligned>::NewInplace();
+		if ((uintptr(aligned.GetPtr()) & 63) != 0)
+			return __LINE__;
+		if (aligned->m_Value != 7)
+			return __LINE__;
+	}
+
+	return 0;
+}
+
+// ----------------------------------------------------------------
 // Function:	FUnitTest_FSharedPtr
 // Description:	Main unit test entry point
 // ----------------------------------------------------------------
@@ -856,6 +929,10 @@ static int FUnitTest_FSharedPtr()
 		return Result;
 
 	Result = TestThreadedWeakPtr();
+	if (Result != 0)
+		return Result;
+
+	Result = TestInplace();
 	if (Result != 0)
 		return Result;
 
