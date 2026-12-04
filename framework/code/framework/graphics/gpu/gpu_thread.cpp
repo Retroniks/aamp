@@ -116,7 +116,8 @@ void FGpuThread::Wait()
 {
 	m_QueueMutex.Lock();
 
-	if (!m_bQueueEmpty)
+	// Loops since a spurious wakeup can return before the queue is empty
+	while (!m_bQueueEmpty)
 		m_QueueEmpty.Wait(m_QueueMutex);
 
 	m_QueueMutex.Unlock();
