@@ -7,6 +7,7 @@
 #pragma once
 
 #include <framework/base/base.h>
+#include <framework/base/container/arrayview.h>
 #include <framework/base/math/vec2.h>
 #include <framework/base/math/vec4.h>
 #include <framework/base/types/uniqueptr.h>
@@ -19,7 +20,6 @@ class FGpuGeometry;
 class FGpuTexture;
 class FRenderContext;
 class FStepInfo;
-class FMixerDSP_SpectrumAnalyzer;
 
 // ----------------------------------------------------------------
 // Class:		APixelEffects
@@ -29,9 +29,13 @@ class APixelEffects
 {
 	F_DELETE_COPY_MOVE_ASSIGN(APixelEffects);
 
+public:
+	// Number of modes
+	static constexpr int NUM_MODES = 2;
 	// Most magnitudes the step shader takes
 	static constexpr int MAX_MAGNITUDES = 128;
 
+	// Shader constants
 	struct LStepConstants
 	{
 		ivec4 m_Grid;							// width, height, number of magnitudes, random seed
@@ -40,10 +44,6 @@ class APixelEffects
 		vec4 m_aMagnitudes[MAX_MAGNITUDES / 4];	// Input magnitudes
 	};
 
-public:
-	// Number of modes
-	static constexpr int NUM_MODES = 2;
-
 	// Effect modes
 	enum class LMode
 	{
@@ -51,15 +51,16 @@ public:
 		WATERFALL
 	};
 
+public:
 	APixelEffects();
 	~APixelEffects();
 
 	// Updates grid size, mode and pending steps
 	void Update(const FStepInfo& StepInfo, const ivec2& ContentSize, int DisplayScale, LMode Mode);
-	// Feeds the effect from the spectrum
-	void FeedSpectrum(const FMixerDSP_SpectrumAnalyzer& Analyzer);
-	// Feeds the effect from interleaved channel levels
-	void FeedLevels(const float32* pLevels, int nChannels, int ChannelPitch, int LeftBarX, int RightBarX, int BarWidth);
+	// Feeds the effect from spectrum bar magnitudes
+	void FeedSpectrum(FArrayView<const float32> Magnitudes);
+	// Feeds the effect from interleaved left and right channel levels
+	void FeedLevels(FArrayView<const float32> Levels, int ChannelPitch, int LeftBarX, int RightBarX, int BarWidth);
 	// Stops feeding so the energy dies down
 	void StopFeed();
 	// Sets the final UI hue shift in degrees to compensate when generating palettes

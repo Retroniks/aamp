@@ -10,6 +10,7 @@
 #include <framework/ui/ui.h>
 #include <framework/input/inputdrv.h>
 #include <framework/audio/base/audiodrv.h>
+#include <framework/audio/base/audioutil.h>
 #include <framework/audio/mod/mod_audioplayer.h>
 #include <framework/audio/dsp/dsp_spectrumanalyzer.h>
 #include <framework/graphics/text/textprocessor.h>
@@ -18,25 +19,29 @@
 
 F_CLASS_REGISTER(APatternView);
 
-// Time highlight takes to slide to the next row
-static constexpr FDuration HIGHLIGHT_SLIDE_TIME = FDuration::FromMillisecondsI64(32);
+constexpr FDuration HIGHLIGHT_SLIDE_TIME = FDuration::FromMillisecondsI64(32);	// Time highlight takes to slide to the next row
+constexpr float32 SPECTRUM_COLOR_SCALE = 3.5f;									// Spectrum color blend amplification
+constexpr float32 AMPLITUDE_EXPONENT = 0.6f;									// Remaps amplitude to match perceived loudness
+constexpr float32 LEVELS_SCALE = 1.41421356f;									// Peak to RMS of a sine to match levels with spectrum
+constexpr int VISBAR_HEIGHT = 256;												// Full bar height in unscaled pixels
 
 // ----------------------------------------------------------------
-// Function:	ScaleToDisplay
+// Function:	ToLoudness
 // Description:	N/A
 // ----------------------------------------------------------------
-F_INLINE static int ScaleToDisplay(int Value, int DisplayScale)
+F_INLINE static float32 ToLoudness(float32 Amplitude)
 {
-	return FMax(1, Value * DisplayScale);
+	return FMath::Pow(Amplitude, AMPLITUDE_EXPONENT);
 }
 
 // ----------------------------------------------------------------
-// Function:	UnscaleFromDisplay
+// Function:	CalculateBarHeight
 // Description:	N/A
 // ----------------------------------------------------------------
-F_INLINE static int UnscaleFromDisplay(int Value, int DisplayScale)
+F_INLINE static int CalculateBarHeight(float32 Value, int ContentHeight, int DisplayScale)
 {
-	return FMax(1, FMath::DivideRound(Value, DisplayScale));
+	const int FullHeight = FMin(VISBAR_HEIGHT, ContentHeight / DisplayScale);
+	return FMath::RoundToInt32(Value * float32(FullHeight));
 }
 
 // ----------------------------------------------------------------
@@ -46,7 +51,28 @@ F_INLINE static int UnscaleFromDisplay(int Value, int DisplayScale)
 F_INLINE static float32 PeakFalloff(const FTime& Time, const FTime& PeakTime)
 {
 	const float64 f = FMax(0.0, (Time - PeakTime).ToSecondsF64() - 0.5);
-	return float32(60.0 * f*f*f*f);
+	return float32(60.0 / 255.0 * f*f*f*f);
+}
+
+// ----------------------------------------------------------------
+// Function:	PaintBar
+// Description:	N/A
+// ----------------------------------------------------------------
+static void PaintBar(FCanvas* pCanvas, int Left, int Right, int Bottom, int Height, int DisplayScale, const FGpuGraphicsAttrib* pAttrib, const FColor32& Color)
+{
+	const FCanvasRect TextureRect(0, Height, (Right - Left) / DisplayScale, 0);
+	const FCanvasRect ScreenRect(Left, Bottom - Height * DisplayScale, Right, Bottom);
+	pCanvas->PaintCustom(ScreenRect, TextureRect, pAttrib, Color);
+}
+
+// ----------------------------------------------------------------
+// Function:	PaintPeak
+// Description:	N/A
+// ----------------------------------------------------------------
+static void PaintPeak(FCanvas* pCanvas, int Left, int Right, int Bottom, int Height, int DisplayScale, const FColor32& Color)
+{
+	const int Top = Bottom - (Height + 1) * DisplayScale;
+	pCanvas->PaintRect(FCanvasRect(Left, Top, Right, Top + DisplayScale), Color);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -82,9 +108,9 @@ void APatternView::Initialize(FAudioDriver* pAudioDriver, FModuleAudioPlayer* pP
 	m_SpectrumPeaks.Clear();
 
 	if (pPlayer)
-		m_ChannelVisInfo.SetNum(pPlayer->GetNumChannels());
+		m_ChannelLevels.SetNum(pPlayer->GetNumChannels());
 	else
-		m_ChannelVisInfo.Clear();
+		m_ChannelLevels.Clear();
 }
 
 // ----------------------------------------------------------------
@@ -99,7 +125,7 @@ void APatternView::Finalize()
 	m_bPlaying = false;
 	m_PatternVis.Clear();
 	m_SpectrumPeaks.Clear();
-	m_ChannelVisInfo.Clear();
+	m_ChannelLevels.Clear();
 }
 
 // ----------------------------------------------------------------
@@ -198,7 +224,7 @@ void APatternView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 	const FStyle& Style = GetStyle(pStyleSheet);
 	const FFont* pFont = pStyleSheet->GetFont(Style);
 	const int TextStyle = F_TEXTSTYLE_ALIGN_H_CENTER | F_TEXTSTYLE_ALIGN_V_CENTER | F_TEXTSTYLE_CACHE | Style.GetTextStyle();
-	const int nChannels = m_ChannelVisInfo.GetNum();
+	const int nChannels = m_ChannelLevels.GetNum();
 
 	const APatternLayout Layout = CalcLayout(InnerRect.GetWidth());
 	const LMetrics Metrics = {
@@ -235,7 +261,7 @@ void APatternView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 	PaintHeaders(pCanvas, InnerRect, nChannels, pFont, TextStyle, Metrics, Colors);
 
 	pCanvas->NewLayer();
-	PaintVisualization(pCanvas, InnerRect, nChannels, Metrics, Colors);
+	PaintLevels(pCanvas, InnerRect, nChannels, Metrics, Colors);
 	PaintSpectrum(pCanvas, InnerRect, Metrics, Colors);
 	PaintPixelEffects(pCanvas, InnerRect, Metrics);
 	pCanvas->PopViewport();
@@ -278,9 +304,9 @@ bool APatternView::OnMouseMove(const FInputState& InputState)
 		if (Rect.Overlaps(MousePosition))
 			iSoloChannel = CalcLayout(Rect.GetWidth()).GetChannelAt(MousePosition.x - Rect.GetLeft());
 
-		if (iSoloChannel >= 0 && iSoloChannel < m_ChannelVisInfo.GetNum())
+		if (iSoloChannel >= 0 && iSoloChannel < m_ChannelLevels.GetNum())
 		{
-			for (int iChannel = m_ChannelVisInfo.GetNum(); iChannel--;)
+			for (int iChannel = m_ChannelLevels.GetNum(); iChannel--;)
 				m_pPlayer->SetChannelMute(iChannel, iChannel != iSoloChannel);
 
 			m_bSoloing = true;
@@ -314,7 +340,7 @@ void APatternView::StopSoloing()
 {
 	if (m_pPlayer != nullptr)
 	{
-		for (int iChannel = m_ChannelVisInfo.GetNum(); iChannel--;)
+		for (int iChannel = m_ChannelLevels.GetNum(); iChannel--;)
 			m_pPlayer->SetChannelMute(iChannel, false);
 	}
 
@@ -354,33 +380,43 @@ bool APatternView::IsPixelEffectsActive() const
 // ----------------------------------------------------------------
 void APatternView::UpdatePixelEffects(const FStepInfo& StepInfo)
 {
-	// Pixel effects cover the channels below the headers
 	const FCanvasRect Rect = GetPatternRect(GetUserInterface()->GetStyleSheet(), GetArranged().GetRect());
 	const APatternLayout Layout = CalcLayout(Rect.GetWidth());
 	const ivec2 ContentSize(FMax(0, Rect.GetWidth() - Layout.GetChannelX(0)), FMax(0, Rect.GetHeight() - Layout.m_HeaderHeight));
 	const int DisplayScale = GetUserInterface()->GetDisplayScale();
 
-	// Paused player keeps last bars and levels, so pixel effect is only fed while the audio runs
+	float32 aLoudness[APixelEffects::MAX_MAGNITUDES];
+
 	if (!m_pAudioDriver->IsStarted())
 	{
 		m_PixelEffects.StopFeed();
 	}
 	else if (IsLevelsActive())
 	{
-		float32 aLevels[F_MOD_MAX_CHANNELS * 2];
-		const int nChannels = FMin(m_ChannelVisInfo.GetNum(), F_MOD_MAX_CHANNELS);
+		F_ASSERT_STATIC(F_MOD_MAX_CHANNELS * 2 <= APixelEffects::MAX_MAGNITUDES);
+
+		const int nChannels = m_ChannelLevels.GetNum();
+		const int nBars = nChannels * 2;
+		const float32 LevelCompensationGain = GetLevelCompensationGain();
+
 		for (int iChannel = 0; iChannel < nChannels; iChannel++)
 		{
-			aLevels[iChannel * 2] = FClamp01(m_ChannelVisInfo[iChannel].m_aSmoothEnvelope[0] / 255.0f);
-			aLevels[iChannel * 2 + 1] = FClamp01(m_ChannelVisInfo[iChannel].m_aSmoothEnvelope[1] / 255.0f);
+			aLoudness[iChannel * 2] = ToLoudness(m_ChannelLevels[iChannel].m_aSmoothEnvelope[0] * LevelCompensationGain);
+			aLoudness[iChannel * 2 + 1] = ToLoudness(m_ChannelLevels[iChannel].m_aSmoothEnvelope[1] * LevelCompensationGain);
 		}
 
 		const LBarLayout BarLayout = CalcBarLayout(Layout, DisplayScale);
-		m_PixelEffects.FeedLevels(aLevels, nChannels, Layout.m_ColumnWidth + Layout.m_ChannelGap, BarLayout.m_LeftX, BarLayout.m_RightX, BarLayout.m_Width);
+		m_PixelEffects.FeedLevels(FArrayView<const float32>(aLoudness, nBars), Layout.m_ColumnWidth + Layout.m_ChannelGap, BarLayout.m_LeftX, BarLayout.m_RightX, BarLayout.m_Width);
 	}
 	else if (m_pSpectrumAnalyzer != nullptr)
 	{
-		m_PixelEffects.FeedSpectrum(*m_pSpectrumAnalyzer);
+		F_ASSERT(m_pSpectrumAnalyzer->GetNumBars() <= APixelEffects::MAX_MAGNITUDES);
+
+		const int nBars = FMin(m_pSpectrumAnalyzer->GetNumBars(), APixelEffects::MAX_MAGNITUDES);
+		for (int i = 0; i < nBars; i++)
+			aLoudness[i] = ToLoudness(m_pSpectrumAnalyzer->GetBar(i));
+
+		m_PixelEffects.FeedSpectrum(FArrayView<const float32>(aLoudness, nBars));
 	}
 	else
 	{
@@ -399,37 +435,39 @@ void APatternView::UpdateLevels(float32 DeltaTime)
 {
 	const bool bPeak = m_Visualization == AVisualization::LEVELS_WITH_PEAK;
 	const FTime Time = FPlatform::GetMonotonicTime();
-	const int nChannels = m_ChannelVisInfo.GetNum();
+	const int nChannels = m_ChannelLevels.GetNum();
 	const float32 Blend = 1.0f - FMath::Exp2(-DeltaTime * 60.0f);
+	const float32 LevelCompensationGain = GetLevelCompensationGain();
 
 	for (int iChannel = 0; iChannel < nChannels; iChannel++)
 	{
 		const auto& ChannelInfo = m_FrameVis.m_aChannels[iChannel];
-		LChannelVisInfo& rVisInfo = m_ChannelVisInfo[iChannel];
+		LChannelLevels& rLevels = m_ChannelLevels[iChannel];
 
 		float32 aEnvelope[2] = {};
 		if (ChannelInfo.m_bPlaying)
 		{
-			aEnvelope[0] = ChannelInfo.m_aOutput[0] * 255.0f;
-			aEnvelope[1] = ChannelInfo.m_aOutput[1] * 255.0f;
+			aEnvelope[0] = ChannelInfo.m_aOutput[0];
+			aEnvelope[1] = ChannelInfo.m_aOutput[1];
 		}
 
-		rVisInfo.m_aSmoothEnvelope[0] += (aEnvelope[0] - rVisInfo.m_aSmoothEnvelope[0]) * Blend;
-		rVisInfo.m_aSmoothEnvelope[1] += (aEnvelope[1] - rVisInfo.m_aSmoothEnvelope[1]) * Blend;
+		rLevels.m_aSmoothEnvelope[0] += (aEnvelope[0] - rLevels.m_aSmoothEnvelope[0]) * Blend;
+		rLevels.m_aSmoothEnvelope[1] += (aEnvelope[1] - rLevels.m_aSmoothEnvelope[1]) * Blend;
 
 		if (bPeak)
 		{
 			for (int i = 0; i < 2; i++)
 			{
-				if (rVisInfo.m_aSmoothEnvelope[i] > rVisInfo.m_aPeak[i])
+				const float32 Loudness = ToLoudness(rLevels.m_aSmoothEnvelope[i] * LevelCompensationGain);
+				if (Loudness > rLevels.m_aPeak[i])
 				{
-					rVisInfo.m_aPeak[i] = rVisInfo.m_aSmoothEnvelope[i];
-					rVisInfo.m_aPeakTime[i] = Time;
+					rLevels.m_aPeak[i] = Loudness;
+					rLevels.m_aPeakTime[i] = Time;
 				}
-				else if (rVisInfo.m_aPeak[i] > 0.0f)
+				else if (rLevels.m_aPeak[i] > 0.0f)
 				{
-					rVisInfo.m_aPeak[i] -= PeakFalloff(Time, rVisInfo.m_aPeakTime[i]) * DeltaTime;
-					rVisInfo.m_aPeak[i] = FMax(rVisInfo.m_aPeak[i], rVisInfo.m_aSmoothEnvelope[i]);
+					rLevels.m_aPeak[i] -= PeakFalloff(Time, rLevels.m_aPeakTime[i]) * DeltaTime;
+					rLevels.m_aPeak[i] = FMax(rLevels.m_aPeak[i], Loudness);
 				}
 			}
 		}
@@ -456,19 +494,18 @@ void APatternView::UpdateSpectrumPeaks(float32 DeltaTime)
 
 	for (int iBar = 0; iBar < nBars; iBar++)
 	{
-		const float32 Magnitude = m_pSpectrumAnalyzer->GetBar(iBar);
+		const float32 Loudness = ToLoudness(m_pSpectrumAnalyzer->GetBar(iBar));
 		LSpectrumPeak& rPeak = m_SpectrumPeaks[iBar];
 
-		if (Magnitude > rPeak.m_Peak)
+		if (Loudness > rPeak.m_Peak)
 		{
-			rPeak.m_Peak = Magnitude;
+			rPeak.m_Peak = Loudness;
 			rPeak.m_PeakTime = Time;
 		}
 		else if (rPeak.m_Peak > 0.0f)
 		{
-			// Falloff is in 0 to 255 units of bar peak, so it falls at the same rate relative to full height
-			rPeak.m_Peak -= PeakFalloff(Time, rPeak.m_PeakTime) / 255.0f * DeltaTime;
-			rPeak.m_Peak = FMax(rPeak.m_Peak, Magnitude);
+			rPeak.m_Peak -= PeakFalloff(Time, rPeak.m_PeakTime) * DeltaTime;
+			rPeak.m_Peak = FMax(rPeak.m_Peak, Loudness);
 		}
 	}
 }
@@ -503,6 +540,16 @@ float32 APatternView::GetHighlightPosition() const
 }
 
 // ----------------------------------------------------------------
+// Function:	GetLevelCompensationGain
+// Description:	N/A
+// ----------------------------------------------------------------
+float32 APatternView::GetLevelCompensationGain() const
+{
+	F_ASSERT(m_pPlayer != nullptr);
+	return LEVELS_SCALE * FAudioUtil::ConvertdB2Linear(m_pPlayer->GetVolumeDB());
+}
+
+// ----------------------------------------------------------------
 // Function:	GetPatternRect
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -524,12 +571,13 @@ FCanvasRect APatternView::GetPatternRect(const FStyleSheet* pStyleSheet, const F
 // ----------------------------------------------------------------
 APatternLayout APatternView::CalcLayout(int Width) const
 {
+	F_ASSERT(m_pInfo != nullptr);
+
 	const FStyleSheet* pStyleSheet = GetUserInterface()->GetStyleSheet();
 	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
 	const int CharWidth = FMax(1, GetUserInterface()->GetTextProcessor()->Measure("0", pFont, 0).x);
-	F_ASSERT(m_pInfo != nullptr);
 
-	return APatternLayout::Calculate(Width, CharWidth, pFont->GetSize(), GetUserInterface()->GetDisplayScale(), m_ChannelVisInfo.GetNum(), m_PatternVis.GetInstrumentChars(), m_PatternVis.GetRowChars(), m_pInfo->m_bVolumeColumn);
+	return APatternLayout::Calculate(Width, CharWidth, pFont->GetSize(), GetUserInterface()->GetDisplayScale(), m_ChannelLevels.GetNum(), m_PatternVis.GetInstrumentChars(), m_PatternVis.GetRowChars(), m_pInfo->m_bVolumeColumn);
 }
 
 // ----------------------------------------------------------------
@@ -593,20 +641,17 @@ void APatternView::PaintBorders(FCanvas* pCanvas, const FCanvasRect& Rect, int n
 }
 
 // ----------------------------------------------------------------
-// Function:	PaintVisualization
+// Function:	PaintLevels
 // Description:	N/A
 // ----------------------------------------------------------------
-void APatternView::PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const LMetrics& Metrics, const LColors& Colors) const
+void APatternView::PaintLevels(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const LMetrics& Metrics, const LColors& Colors) const
 {
 	if (m_Visualization == AVisualization::OFF || IsSpectrumActive() || IsPixelEffectsActive())
 		return;
 
-	const LBarLayout BarLayout = CalcBarLayout(Metrics.m_Layout, Metrics.m_DisplayScale);
-	const int Inset = BarLayout.m_Inset;
-	const int BarPatternWidth = BarLayout.m_PatternWidth;
-	const int BarWidth = BarLayout.m_Width;
-	const int LeftBarX = BarLayout.m_LeftX;
-	const int RightBarX = BarLayout.m_RightX;
+	const int DisplayScale = Metrics.m_DisplayScale;
+	const LBarLayout BarLayout = CalcBarLayout(Metrics.m_Layout, DisplayScale);
+	const float32 LevelCompensationGain = GetLevelCompensationGain();
 
 	for (int iChannel = 0; iChannel < nChannels; iChannel++)
 	{
@@ -615,8 +660,9 @@ void APatternView::PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect,
 			break;
 
 		const auto& ChannelInfo = m_FrameVis.m_aChannels[iChannel];
-		const LChannelVisInfo& rVisInfo = m_ChannelVisInfo[iChannel];
-		const int aEnvelope[2] = { FMath::RoundToInt32(rVisInfo.m_aSmoothEnvelope[0]), FMath::RoundToInt32(rVisInfo.m_aSmoothEnvelope[1]) };
+		const LChannelLevels& rLevels = m_ChannelLevels[iChannel];
+		const int aBarLeft[2] = { ChannelRect.GetLeft() + BarLayout.m_LeftX, ChannelRect.GetLeft() + BarLayout.m_RightX };
+		const int Bottom = ChannelRect.GetBottom();
 
 		F_ASSERT(ChannelInfo.m_NoteAge >= 0);
 		const float32 ColorBlend = ChannelInfo.m_NoteAge / (ChannelInfo.m_NoteAge + 16.0f);
@@ -624,21 +670,11 @@ void APatternView::PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect,
 
 		if (m_Visualization == AVisualization::LEVELS || m_Visualization == AVisualization::LEVELS_WITH_PEAK)
 		{
-			if (aEnvelope[0] > 0)
+			for (int i = 0; i < 2; i++)
 			{
-				FCanvasRect TextureRect(0, aEnvelope[0], BarPatternWidth, 0);
-				FCanvasRect ScreenRect(0, 0, BarWidth, ScaleToDisplay(aEnvelope[0], Metrics.m_DisplayScale));
-				ScreenRect.Align(ChannelRect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_BOTTOM);
-				ScreenRect.Translate(LeftBarX, 0);
-				pCanvas->PaintCustom(ScreenRect, TextureRect, &m_Attrib, ColorVisualization);
-			}
-			if (aEnvelope[1] > 0)
-			{
-				FCanvasRect TextureRect(0, aEnvelope[1], BarPatternWidth, 0);
-				FCanvasRect ScreenRect(0, 0, BarWidth, ScaleToDisplay(aEnvelope[1], Metrics.m_DisplayScale));
-				ScreenRect.Align(ChannelRect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_BOTTOM);
-				ScreenRect.Translate(RightBarX, 0);
-				pCanvas->PaintCustom(ScreenRect, TextureRect, &m_Attrib, ColorVisualization);
+				const int BarHeight = CalculateBarHeight(ToLoudness(rLevels.m_aSmoothEnvelope[i] * LevelCompensationGain), ChannelRect.GetHeight(), DisplayScale);
+				if (BarHeight > 0)
+					PaintBar(pCanvas, aBarLeft[i], aBarLeft[i] + BarLayout.m_Width, Bottom, BarHeight, DisplayScale, &m_Attrib, ColorVisualization);
 			}
 		}
 
@@ -646,34 +682,29 @@ void APatternView::PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect,
 		{
 			for (int i = 0; i < 2; i++)
 			{
-				const int Peak = FMath::RoundToInt32(rVisInfo.m_aPeak[i]);
-				if (Peak > 0)
-				{
-					const int PeakHeight = ScaleToDisplay(Peak, Metrics.m_DisplayScale);
-					const int y = ChannelRect.GetBottom() - PeakHeight - Inset;
-					if (i == 0)
-						pCanvas->PaintLine(ivec2(ChannelRect.GetLeft() + LeftBarX, y), ivec2(ChannelRect.GetLeft() + LeftBarX + BarWidth, y), Colors.VisualizationHi);
-					else
-						pCanvas->PaintLine(ivec2(ChannelRect.GetLeft() + RightBarX, y), ivec2(ChannelRect.GetLeft() + RightBarX + BarWidth, y), Colors.VisualizationHi);
-				}
+				const int PeakHeight = CalculateBarHeight(rLevels.m_aPeak[i], ChannelRect.GetHeight(), DisplayScale);
+				if (PeakHeight > 0)
+					PaintPeak(pCanvas, aBarLeft[i], aBarLeft[i] + BarLayout.m_Width, Bottom, PeakHeight, DisplayScale, Colors.VisualizationHi);
 			}
 		}
 
 		if (m_Visualization == AVisualization::STRIPE)
 		{
 			const int HalfWidth = ChannelRect.GetWidth() >> 1;
+			const int Inset = DisplayScale;
+			const uint8 aAlpha[2] = { F_COLOR_F2I(FClamp01(rLevels.m_aSmoothEnvelope[0])), F_COLOR_F2I(FClamp01(rLevels.m_aSmoothEnvelope[1])) };
 
-			if (aEnvelope[0] > 0)
+			if (aAlpha[0] > 0)
 			{
 				FCanvasRect RectL = ChannelRect;
 				RectL.TranslateRight(-HalfWidth - Inset);
-				pCanvas->PaintRect(RectL, FColor32(ColorVisualization, uint8(aEnvelope[0])));
+				pCanvas->PaintRect(RectL, FColor32(ColorVisualization, aAlpha[0]));
 			}
-			if (aEnvelope[1] > 0)
+			if (aAlpha[1] > 0)
 			{
 				FCanvasRect RectR = ChannelRect;
 				RectR.TranslateLeft(HalfWidth + Inset);
-				pCanvas->PaintRect(RectR, FColor32(ColorVisualization, uint8(aEnvelope[1])));
+				pCanvas->PaintRect(RectR, FColor32(ColorVisualization, aAlpha[1]));
 			}
 		}
 	}
@@ -692,41 +723,35 @@ void APatternView::PaintSpectrum(FCanvas* pCanvas, const FCanvasRect& Rect, cons
 	FCanvasRect ContentRect = Rect;
 	ContentRect.TranslateLeft(Metrics.m_Layout.GetChannelX(0));
 
+	const int DisplayScale = Metrics.m_DisplayScale;
 	const int nBars = m_pSpectrumAnalyzer->GetNumBars();
 	const int ContentWidth = ContentRect.GetWidth();
 	const int ContentHeight = ContentRect.GetHeight();
-	const int Inset = ScaleToDisplay(1, Metrics.m_DisplayScale);
+	const int Bottom = ContentRect.GetBottom();
 	const bool bDrawPeak = bPeak && m_SpectrumPeaks.GetNum() == nBars;
 
 	for (int iBar = 0; iBar < nBars; iBar++)
 	{
-		const float32 Magnitude = m_pSpectrumAnalyzer->GetBar(iBar);
-		const int BarHeight = FMath::RoundToInt32(Magnitude * float32(ContentHeight));
+		// Bars are separated by one unscaled pixel
 		const int BarLeft = ContentRect.GetLeft() + iBar * ContentWidth / nBars;
-		const int BarRight = ContentRect.GetLeft() + (iBar + 1) * ContentWidth / nBars - 1;
+		const int BarRight = ContentRect.GetLeft() + (iBar + 1) * ContentWidth / nBars - DisplayScale;
+		if (BarRight <= BarLeft)
+			continue;
 
+		const float32 Loudness = ToLoudness(m_pSpectrumAnalyzer->GetBar(iBar));
+		const int BarHeight = CalculateBarHeight(Loudness, ContentHeight, DisplayScale);
 		if (BarHeight > 0)
 		{
-			const int PatternHeight = UnscaleFromDisplay(BarHeight, Metrics.m_DisplayScale);
-			const int PatternWidth = UnscaleFromDisplay(BarRight - BarLeft, Metrics.m_DisplayScale);
-
-			const FCanvasRect TextureRect(0, PatternHeight, PatternWidth, 0);
-			const FCanvasRect ScreenRect(BarLeft, ContentRect.GetBottom() - BarHeight, BarRight, ContentRect.GetBottom());
-
-			const float32 ColorBlend = FClamp01(Magnitude * 8.0f);
+			const float32 ColorBlend = FClamp01(Loudness * SPECTRUM_COLOR_SCALE);
 			const FColor32 BarColor = FColorTransfer::ToSRGB8(FMath::Lerp(Colors.VisualizationLoLinear, Colors.VisualizationHiLinear, ColorBlend));
-
-			pCanvas->PaintCustom(ScreenRect, TextureRect, &m_SpectrumAttrib, BarColor);
+			PaintBar(pCanvas, BarLeft, BarRight, Bottom, BarHeight, DisplayScale, &m_SpectrumAttrib, BarColor);
 		}
 
 		if (bDrawPeak)
 		{
-			const int PeakHeight = FMath::RoundToInt32(m_SpectrumPeaks[iBar].m_Peak * float32(ContentHeight));
+			const int PeakHeight = CalculateBarHeight(m_SpectrumPeaks[iBar].m_Peak, ContentHeight, DisplayScale);
 			if (PeakHeight > 0)
-			{
-				const int y = ContentRect.GetBottom() - PeakHeight - Inset;
-				pCanvas->PaintLine(ivec2(BarLeft, y), ivec2(BarRight, y), Colors.VisualizationHi);
-			}
+				PaintPeak(pCanvas, BarLeft, BarRight, Bottom, PeakHeight, DisplayScale, Colors.VisualizationHi);
 		}
 	}
 }
@@ -862,12 +887,19 @@ void APatternView::PaintHeaders(FCanvas* pCanvas, const FCanvasRect& Rect, int n
 // ----------------------------------------------------------------
 APatternView::LBarLayout APatternView::CalcBarLayout(const APatternLayout& Layout, int DisplayScale)
 {
+	constexpr int LEVELS_DOT_SIZE = 3; // must match vu.fshader
+	constexpr int NUM_LEVEL_BARS = 2;
+	constexpr int BAR_GAP = 1;
+
+	const int ColumnWidth = Layout.m_ColumnWidth / DisplayScale;
+	const int MaxBarWidth = (ColumnWidth - (NUM_LEVEL_BARS + 1) * BAR_GAP) / NUM_LEVEL_BARS;
+	const int BarWidth = FMax(LEVELS_DOT_SIZE, MaxBarWidth / LEVELS_DOT_SIZE * LEVELS_DOT_SIZE);
+	const int Gap = BAR_GAP * DisplayScale;
+
 	LBarLayout BarLayout;
-	BarLayout.m_Inset = ScaleToDisplay(1, DisplayScale);
-	BarLayout.m_PatternWidth = FMax(3, UnscaleFromDisplay((Layout.m_ColumnWidth - 3 * BarLayout.m_Inset) / 2, DisplayScale) / 3 * 3);
-	BarLayout.m_Width = ScaleToDisplay(BarLayout.m_PatternWidth, DisplayScale);
-	BarLayout.m_LeftX = (Layout.m_ColumnWidth - 2 * BarLayout.m_Width - BarLayout.m_Inset) / 2;
-	BarLayout.m_RightX = BarLayout.m_LeftX + BarLayout.m_Width + BarLayout.m_Inset;
+	BarLayout.m_Width = BarWidth * DisplayScale;
+	BarLayout.m_LeftX = (Layout.m_ColumnWidth - NUM_LEVEL_BARS * BarLayout.m_Width - (NUM_LEVEL_BARS - 1) * Gap) / 2;
+	BarLayout.m_RightX = BarLayout.m_LeftX + BarLayout.m_Width + Gap;
 
 	return BarLayout;
 }

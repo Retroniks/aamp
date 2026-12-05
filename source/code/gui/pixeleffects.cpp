@@ -10,13 +10,12 @@
 #include <framework/graphics/gpu/gpu_texture.h>
 #include <framework/graphics/raster/bitmaptools.h>
 #include <framework/graphics/renderer/rendercontext.h>
-#include <framework/audio/dsp/dsp_spectrumanalyzer.h>
 #include "pixeleffects.h"
 
-static constexpr int PIXEL_SIZE = 3;			// Size of a cell in pixels at display scale 1
-static constexpr int FEED_ROWS = 2;				// Feed rows at grid edge, hidden outside the view
-static constexpr int MAX_STEPS = 4;				// Most steps in one frame, so stalls do not burst
-static constexpr int TARGET_ALIGN = 64;			// Targets grow by this many cells and never shrink
+constexpr int PIXEL_SIZE = 3;			// Size of a pixel at display scale 1
+constexpr int FEED_ROWS = 2;			// Feed rows at grid edge, hidden outside the view
+constexpr int MAX_STEPS = 4;			// Most steps in one frame, so stalls do not burst
+constexpr int FRAMEBUFFER_ALIGN = 64;	// Framebuffer grow by this many pixels on resize
 
 // ----------------------------------------------------------------
 // Struct:		APixelPaletteKey
@@ -44,16 +43,14 @@ struct APixelModeInfo
 	float32 m_DecayTime;
 	// Steps per second, sets how fast the energy moves
 	float32 m_StepRate;
-	// Energy of a lit cell in the feed rows
+	// Energy of a lit pixel
 	float32 m_SparkEnergy;
-	// Lit cell chance per unit of spectrum magnitude
-	float32 m_SpectrumGain;
-	// Lit cell chance per unit of channel level
-	float32 m_LevelGain;
+	// Probability of a lit pixel per unit of loudness
+	float32 m_FeedProbability;
 };
 
 // Fire palette keys, low to high, sRGB and alpha
-static constexpr APixelPaletteKey FIRE_PALETTE_KEYS[] =
+constexpr APixelPaletteKey FIRE_PALETTE_KEYS[] =
 {
 	{ 0.00f, {  72,  72,  72,   0 } },	// Smoke faded out
 	{ 0.10f, {  88,  88,  88, 112 } },	// Smoke
@@ -66,7 +63,7 @@ static constexpr APixelPaletteKey FIRE_PALETTE_KEYS[] =
 F_ASSERT_STATIC(FIRE_PALETTE_KEYS[0].m_Energy == 0.0f && FIRE_PALETTE_KEYS[F_ARRAY_LENGTH(FIRE_PALETTE_KEYS) - 1].m_Energy == 1.0f);
 
 // Waterfall palette keys, low to high, sRGB and alpha
-static constexpr APixelPaletteKey WATERFALL_PALETTE_KEYS[] =
+constexpr APixelPaletteKey WATERFALL_PALETTE_KEYS[] =
 {
 	{ 0.00f, {  20,  80, 200,   0 } },	// Blue mist faded out
 	{ 0.12f, {  24,  90, 214,  64 } },	// Blue mist
@@ -78,7 +75,7 @@ static constexpr APixelPaletteKey WATERFALL_PALETTE_KEYS[] =
 F_ASSERT_STATIC(WATERFALL_PALETTE_KEYS[0].m_Energy == 0.0f && WATERFALL_PALETTE_KEYS[F_ARRAY_LENGTH(WATERFALL_PALETTE_KEYS) - 1].m_Energy == 1.0f);
 
 // Modes in the order of LMode
-static constexpr APixelModeInfo MODES[] =
+constexpr APixelModeInfo MODES[] =
 {
 	// Fire
 	{
@@ -88,8 +85,7 @@ static constexpr APixelModeInfo MODES[] =
 		0.67f,
 		30.0f,
 		1.5f,
-		3.0f,
-		1.0f
+		1.5f
 	},
 
 	// Waterfall
@@ -100,8 +96,7 @@ static constexpr APixelModeInfo MODES[] =
 		3.6f,
 		60.0f,
 		1.5f,
-		3.0f,
-		1.0f
+		1.5f
 	}
 };
 F_ASSERT_STATIC(F_ARRAY_LENGTH(MODES) == APixelEffects::NUM_MODES);
@@ -166,7 +161,7 @@ void APixelEffects::Update(const FStepInfo& StepInfo, const ivec2& ContentSize, 
 	m_StepConstants.m_Grid.x = m_Size.x;
 	m_StepConstants.m_Grid.y = m_Size.y;
 	m_StepConstants.m_Params.x = 1.0f / (Info.m_DecayTime * float32(m_Size.y - FEED_ROWS));
-	m_StepConstants.m_Params.y = m_StepConstants.m_Levels.x > 0.0f ? Info.m_LevelGain : Info.m_SpectrumGain;
+	m_StepConstants.m_Params.y = Info.m_FeedProbability;
 	m_StepConstants.m_Params.z = Info.m_SparkEnergy;
 	m_StepConstants.m_Params.w = float32(m_PixelSize);
 }
@@ -175,11 +170,12 @@ void APixelEffects::Update(const FStepInfo& StepInfo, const ivec2& ContentSize, 
 // Function:	FeedSpectrum
 // Description:	N/A
 // ----------------------------------------------------------------
-void APixelEffects::FeedSpectrum(const FMixerDSP_SpectrumAnalyzer& Analyzer)
+void APixelEffects::FeedSpectrum(FArrayView<const float32> Magnitudes)
 {
-	const int nBars = FMin(Analyzer.GetNumBars(), MAX_MAGNITUDES);
+	F_ASSERT(Magnitudes.GetNum() <= MAX_MAGNITUDES);
+	const int nBars = FMin(Magnitudes.GetNum(), MAX_MAGNITUDES);
 	for (int iBar = 0; iBar < MAX_MAGNITUDES; iBar++)
-		m_StepConstants.m_aMagnitudes[iBar >> 2][iBar & 3] = iBar < nBars ? Analyzer.GetBar(iBar) : 0.0f;
+		m_StepConstants.m_aMagnitudes[iBar >> 2][iBar & 3] = iBar < nBars ? Magnitudes[iBar] : 0.0f;
 
 	m_StepConstants.m_Grid.z = nBars;
 	m_StepConstants.m_Levels = vec4(0.0f, 0.0f, 0.0f, 0.0f);
@@ -189,11 +185,12 @@ void APixelEffects::FeedSpectrum(const FMixerDSP_SpectrumAnalyzer& Analyzer)
 // Function:	FeedLevels
 // Description:	N/A
 // ----------------------------------------------------------------
-void APixelEffects::FeedLevels(const float32* pLevels, int nChannels, int ChannelPitch, int LeftBarX, int RightBarX, int BarWidth)
+void APixelEffects::FeedLevels(FArrayView<const float32> Levels, int ChannelPitch, int LeftBarX, int RightBarX, int BarWidth)
 {
-	const int nLevels = FMin(nChannels * 2, MAX_MAGNITUDES);
+	F_ASSERT(Levels.GetNum() <= MAX_MAGNITUDES);
+	const int nLevels = FMin(Levels.GetNum(), MAX_MAGNITUDES);
 	for (int iLevel = 0; iLevel < MAX_MAGNITUDES; iLevel++)
-		m_StepConstants.m_aMagnitudes[iLevel >> 2][iLevel & 3] = iLevel < nLevels ? pLevels[iLevel] : 0.0f;
+		m_StepConstants.m_aMagnitudes[iLevel >> 2][iLevel & 3] = iLevel < nLevels ? Levels[iLevel] : 0.0f;
 
 	m_StepConstants.m_Grid.z = nLevels;
 	m_StepConstants.m_Levels = vec4(float32(ChannelPitch), float32(LeftBarX), float32(RightBarX), float32(BarWidth));
@@ -320,7 +317,7 @@ void APixelEffects::Release()
 // ----------------------------------------------------------------
 void APixelEffects::Resize(FGpuContext* pContext)
 {
-	m_TargetSize = ivec2(FMax(m_TargetSize.x, FAlignUp(m_Size.x, TARGET_ALIGN)), FMax(m_TargetSize.y, FAlignUp(m_Size.y, TARGET_ALIGN)));
+	m_TargetSize = ivec2(FMax(m_TargetSize.x, FAlignUp(m_Size.x, FRAMEBUFFER_ALIGN)), FMax(m_TargetSize.y, FAlignUp(m_Size.y, FRAMEBUFFER_ALIGN)));
 
 	for (FUniquePtr<FGpuFramebuffer>& rTarget : m_aTargets)
 	{

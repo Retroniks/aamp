@@ -42,7 +42,7 @@ class APatternView : public FFillLayout
 {
 	F_CLASS_DECLARE(APatternView, FFillLayout);
 
-	struct LChannelVisInfo
+	struct LChannelLevels
 	{
 		float32 m_aSmoothEnvelope[2] = {};
 		float32 m_aPeak[2] = {};
@@ -89,8 +89,6 @@ class APatternView : public FFillLayout
 
 	struct LBarLayout
 	{
-		int m_Inset;
-		int m_PatternWidth;
 		int m_Width;
 		int m_LeftX;
 		int m_RightX;
@@ -162,6 +160,8 @@ private:
 	void UpdateHighlight(const FDuration& DeltaTime);
 	// Returns fractional row of highlight as it slides toward the playing row
 	float32 GetHighlightPosition() const;
+	// Returns the scale that matches levels with spectrum at the player volume
+	float32 GetLevelCompensationGain() const;
 	// Returns rectangle inside the background frame
 	FCanvasRect GetPatternRect(const FStyleSheet*, const FCanvasRect&) const;
 	// Returns column layout for a width
@@ -171,8 +171,8 @@ private:
 	void PaintChannelSeparators(const FStyleSheet*, FCanvas*, const FCanvasRect&, int nChannels, const LMetrics&) const;
 	// Paints borders of the channels and gutter
 	void PaintBorders(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const LMetrics& Metrics, const LColors& Colors) const;
-	// Paints visualizations drawn per channel
-	void PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const LMetrics& Metrics, const LColors& Colors) const;
+	// Paints the level bars and stripes of each channel
+	void PaintLevels(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const LMetrics& Metrics, const LColors& Colors) const;
 	// Paints spectrum visualizations
 	void PaintSpectrum(FCanvas* pCanvas, const FCanvasRect& Rect, const LMetrics& Metrics, const LColors& Colors) const;
 	// Paints pixel effects
@@ -192,7 +192,7 @@ private:
 	static FCanvasRect GetChannelRect(const FCanvasRect& Rect, const LMetrics& Metrics, int iChannel);
 
 private:
-	FArray<LChannelVisInfo> m_ChannelVisInfo;
+	FArray<LChannelLevels> m_ChannelLevels;
 	FArray<LSpectrumPeak> m_SpectrumPeaks;
 	FModuleVisFrame m_FrameVis;
 	FGpuGraphicsAttrib m_Attrib;
