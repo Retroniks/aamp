@@ -796,7 +796,6 @@ bool AModulePlayerGuiApp::CreateUserInterface()
 	if (!LoadPropertyMap("layout/main.ui", MainFrameLayout))
 		return false;
 
-	// Canvas owns the text processor that style sheet loads fonts through, so it comes first
 	m_Canvas.Reset(new FCanvas(pGpuContext, 1024));
 	m_UserInterface.Reset(new FUserInterface);
 	m_UserInterface->SetDisplayScaleOverride(m_DisplayScaleOverride);
@@ -805,6 +804,7 @@ bool AModulePlayerGuiApp::CreateUserInterface()
 		return false;
 
 	LoadUserLayout();
+	LoadLayouts();
 
 	m_MainFrame = m_UserInterface->InstanceLayout(MainFrameLayout);
 	if (!m_MainFrame)
@@ -816,8 +816,6 @@ bool AModulePlayerGuiApp::CreateUserInterface()
 	m_MainFrame->Initialize(this);
 	m_MainFrame->OnInitializeGPU(pGpuContext);
 	m_UserInterface->SetRootWidget(m_MainFrame);
-
-	LoadLayouts();
 
 	return true;
 }
@@ -840,6 +838,8 @@ void AModulePlayerGuiApp::SaveState()
 	}
 
 	m_Preferences.SetPropertyValue("DefaultPath", m_MainFrame->GetDefaultOpenPath());
+	m_Preferences.SetPropertyValue("PlayingSong", m_MainFrame->GetPlaylist().GetPlayingSong().GetPosixString());
+	m_Preferences.SetPropertyValue("PlaylistFilter", m_MainFrame->GetPlaylist().GetFilter());
 
 	SavePreferences();
 	SaveUserLayout();

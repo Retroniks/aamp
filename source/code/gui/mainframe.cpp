@@ -44,8 +44,11 @@
 
 F_CLASS_REGISTER(AMainFrame);
 
-const FPath A_PLAYLIST_LAST = FPath::ConstructFilename("save:/last.m3u");
-const FPath A_DEMO_SONGS = FPath::ConstructFilename("demosongs.zip");
+constexpr FStaticString PLAYLIST_LAST = "save:/last.m3u";
+constexpr FStaticString DEMO_SONGS_PATH = "demosongs.zip";
+
+constexpr int ICON_INDEX_PLAYING = 0;
+constexpr int ICON_INDEX_STARRED = 1;
 
 // ----------------------------------------------------------------
 // Function:	AMainFrame
@@ -85,7 +88,8 @@ AMainFrame::AMainFrame()
 	m_EventHandler.Register("MainFrame:ChangePosition", FDelegateFactory::Create<&LThisClass::Event_ChangePosition>(this));
 	m_EventHandler.Register("SectionWidget:OnChangeSection", FDelegateFactory::Create<&LThisClass::Event_ChangeSection>(this));
 
-	m_Playlist.LoadM3U(A_PLAYLIST_LAST);
+	// Load last playlist
+	m_Playlist.LoadM3U(PLAYLIST_LAST);
 }
 
 // ----------------------------------------------------------------
@@ -96,7 +100,7 @@ AMainFrame::~AMainFrame()
 {
 	// Smoke test must not change what the user has saved
 	if (m_pApp == nullptr || !m_pApp->IsSmokeTest())
-		m_Playlist.SaveM3U(A_PLAYLIST_LAST, false);
+		m_Playlist.SaveM3U(PLAYLIST_LAST, false);
 }
 
 // ----------------------------------------------------------------
@@ -135,8 +139,6 @@ bool AMainFrame::Setup(const FPropertyMapStringKey& Properties)
 
 	FSharedPtr<FButton> StarButton = FindChild("MainFrame.Star");
 	StarButton->m_IsTogglePressed = FDelegateFactory::Create<&LThisClass::IsStarred>( GetThis() );
-
-	RefreshPlaylistWidget();
 
 	return true;
 }
@@ -237,6 +239,16 @@ bool AMainFrame::OnKeyboardScanCode(const FInputState& State, const FInputEvent&
 void AMainFrame::Initialize(AModulePlayerGuiApp* pApp)
 {
 	m_pApp = pApp;
+
+	// Restore playlist settings from preferences
+	const FPropertyMapStringKey& Preferences = pApp->GetPreferences();
+	m_Playlist.SetDisplayDirectoryLevels(Preferences.ReturnPropertyValue<int>("DirectoryLevels", 1));
+	m_Playlist.SetPlayingSong(FPath::ConstructFilename(Preferences.ReturnPropertyValue<FString>("PlayingSong", "")));
+	m_Playlist.Filter(Preferences.ReturnPropertyValue<FString>("PlaylistFilter", ""));
+	m_PlaylistFilterWidget->SetText(m_Playlist.GetFilter());
+
+	// Refresh UI
+	RefreshPlaylistWidget();
 }
 
 // ----------------------------------------------------------------
@@ -557,13 +569,12 @@ void AMainFrame::RefreshPlaylistWidget()
 
 		Item->SetOrder(i);
 
-		// Only touch state that changed since a kept item is in the widget tree and every change rearranges it
 		const bool bStarred = m_Starred.IsStarred(m_Playlist.GetSong(i));
-		if (bStarred != Item->GetPrefixIcon(1).IsValidKey())
+		if (bStarred != Item->GetPrefixIcon(ICON_INDEX_STARRED).IsValidKey())
 			SetItemStarred(Item, bStarred);
 
 		const bool bPlaying = i == iPlaying;
-		if (bPlaying != Item->GetPostfixIcon(0).IsValidKey())
+		if (bPlaying != Item->GetPostfixIcon(ICON_INDEX_PLAYING).IsValidKey())
 			SetItemPlaying(Item, bPlaying);
 
 		if (iSelectedSong != -1 && iSelectedSong == Item->GetSongIndex())
@@ -578,10 +589,13 @@ void AMainFrame::RefreshPlaylistWidget()
 	// Replace items in one go and keep the previous items to release them after unlocking
 	m_PlaylistWidget->SwapListItems(Items);
 
-	// Restore selection
+	// Restore selection or clear it when the selected song is filtered out
 	if (SelectedItem != nullptr)
 		m_PlaylistSelectionGroup->Select(SelectedItem, F_WIDGET_SELECT_MODE_SET, false, false);
+	else
+		m_PlaylistSelectionGroup->SelectNone(false);
 
+	// Update the filter suffix and usage text
 	const FString SongCountSuffix = FStringFormat(" (%s %s)", FStringTools::FormatThousands(nSongs).GetPtr(), nSongs == 1 ? "song" : "songs");
 	m_PlaylistFilterWidget->SetSuffix(SongCountSuffix);
 
@@ -703,7 +717,7 @@ void AMainFrame::ShowWelcomeScreen()
 {
 	// Load the bundled demo songs on first start
 	FPath DemoSongsPath;
-	const bool bLoadedDemoSongs = FVirtualFileSystem::GetPhysicalPath(A_DEMO_SONGS, DemoSongsPath) && FFileSystem::FileExists(DemoSongsPath) && OpenFiles({ DemoSongsPath }, false);
+	const bool bLoadedDemoSongs = FVirtualFileSystem::GetPhysicalPath(DEMO_SONGS_PATH, DemoSongsPath) && FFileSystem::FileExists(DemoSongsPath) && OpenFiles({ DemoSongsPath }, false);
 
 	// Show welcome message
 	FMessageBoxParams Parameters;
@@ -735,12 +749,12 @@ void AMainFrame::SetItemPlaying(const FSharedPtr<APlaylistSongWidget>& Item, boo
 		if (bPlaying)
 		{
 			Item->SetStyle("Playlist.Item.Playing");
-			Item->SetPostfixIcon(0, "Icon.Playing");
+			Item->SetPostfixIcon(ICON_INDEX_PLAYING, "Icon.Playing");
 		}
 		else
 		{
 			Item->SetStyle("Playlist.Item");
-			Item->SetPostfixIcon(0, FHashKey());
+			Item->SetPostfixIcon(ICON_INDEX_PLAYING, FHashKey());
 		}
 	}
 }
@@ -752,9 +766,9 @@ void AMainFrame::SetItemPlaying(const FSharedPtr<APlaylistSongWidget>& Item, boo
 void AMainFrame::SetItemStarred(const FSharedPtr<APlaylistSongWidget>& Item, bool bStarred)
 {
 	if (bStarred)
-		Item->SetPrefixIcon(1, "Icon.Starred");
+		Item->SetPrefixIcon(ICON_INDEX_STARRED, "Icon.Starred");
 	else
-		Item->SetPrefixIcon(1, FHashKey());
+		Item->SetPrefixIcon(ICON_INDEX_STARRED, FHashKey());
 
 	Item->Repaint();
 }
@@ -1621,7 +1635,9 @@ bool AMainFrame::Event_FilterClear(FUserInterface* pUI, const FSharedPtr<FWidget
 		}
 	}
 	else
+	{
 		m_PlaylistSelectionGroup->SelectNone(false);
+	}
 
 	return true;
 }

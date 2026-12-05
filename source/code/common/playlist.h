@@ -68,6 +68,8 @@ public:
 	void SetStatus(int iOrder, LStatus Status) { m_Songs[m_FilteredOrder[iOrder]].m_Status = Status; }
 	// Play song at the filtered order, returns false if there is none
 	bool SetPlaying(int iOrder);
+	// Play song with the path whatever the filter, returns false if there is none
+	bool SetPlayingSong(const FPath& Path);
 	// Play song after the playing one in filtered order, returns false if there is none
 	bool SetNextPlaying();
 	// Play song before the playing one in filtered order, returns false if there is none
@@ -79,18 +81,20 @@ public:
 
 	// Get filtered order of the playing song or -1 if it is not in filtered view
 	int GetPlaying() const;
+	// Get path of the playing song whatever the filter or an empty path
+	FPath GetPlayingSong() const;
 	// Get filtered order of the selected song
 	int GetSelected() const { return m_iSelectedOrder; }
 	// Get number of songs in the filtered view
 	int GetNum() const { return m_FilteredOrder.GetNum(); }
 	// Get number of songs, whatever the filter
 	int GetNumSongs() const { return m_Songs.GetNum(); }
-	// Get a number that changes whenever song indices or display names change
-	uint32 GetSongsRevision() const { return m_SongsRevision; }
 	// Get song index of song at the filtered order
 	int GetSongIndex(int iOrder) const { return m_FilteredOrder[iOrder]; }
 	// Get number of parent directories included in the display name of a song
 	int GetDisplayDirectoryLevels() const { return m_nDisplayDirectoryLevels; }
+	// Get a number that changes whenever song indices or display names change
+	uint32 GetSongsRevision() const { return m_SongsRevision; }
 	// Get load status of song at the filtered order
 	LStatus GetStatus(int iOrder) const { return m_Songs[m_FilteredOrder[iOrder]].m_Status; }
 	// Get path of song at the filtered order
@@ -102,6 +106,8 @@ public:
 	bool IsEmpty() const { return m_Songs.IsEmpty(); }
 
 private:
+	// Rebuild order when something changed
+	void Rebuild();
 	// Sort order list
 	void Sort(LSortMode SortMode);
 	// Check that display name of the path contains every keyword

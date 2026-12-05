@@ -124,7 +124,7 @@ void APlaylist::Load(const FArray<FPath>& Songs)
 
 	m_SongsRevision++;
 
-	Filter(m_LastFilter);
+	Rebuild();
 }
 
 // ----------------------------------------------------------------
@@ -203,27 +203,16 @@ bool APlaylist::SaveM3U(const FString& Filename, bool bFiltered)
 
 // ----------------------------------------------------------------
 // Function:	Filter
-// Description:	Keeps selected song if it still matches the filter
+// Description:	N/A
 // ----------------------------------------------------------------
 void APlaylist::Filter(const FString& FilterText)
 {
-	const int iSelectedSong = m_FilteredOrder.IsValidIndex(m_iSelectedOrder) ? m_FilteredOrder[m_iSelectedOrder] : -1;
-
-	FArray<FString> Keywords;
-	FilterText.Split(Keywords);
-
-	m_LastFilter = FilterText;
-	m_FilteredOrder.Clear();
-	m_FilteredOrder.Reserve(m_Order.GetNum());
-
-	for (const auto iSong : m_Order)
+	if (m_LastFilter != FilterText)
 	{
-		if (MatchesKeywords(m_Songs[iSong].m_Path.GetPosixString(), Keywords))
-			m_FilteredOrder.PushBack(iSong);
-	}
+		m_LastFilter = FilterText;
 
-	if (!m_FilteredOrder.Find(iSelectedSong).IsValid())
-		m_iSelectedOrder = 0;
+		Rebuild();
+	}
 }
 
 // ----------------------------------------------------------------
@@ -235,7 +224,7 @@ void APlaylist::Shuffle()
 	for (int i = m_Order.GetNum(); i--;)
 		m_Order.Swap(i, FRandom::ms_Global.RandomUInt32(0, i));
 
-	Filter(m_LastFilter);
+	Rebuild();
 }
 
 // ----------------------------------------------------------------
@@ -245,7 +234,7 @@ void APlaylist::Shuffle()
 void APlaylist::SortByName()
 {
 	Sort(LSortMode::NAME);
-	Filter(m_LastFilter);
+	Rebuild();
 }
 
 // ----------------------------------------------------------------
@@ -255,7 +244,7 @@ void APlaylist::SortByName()
 void APlaylist::SortByFormat()
 {
 	Sort(LSortMode::FORMAT);
-	Filter(m_LastFilter);
+	Rebuild();
 }
 
 // ----------------------------------------------------------------
@@ -271,6 +260,7 @@ void APlaylist::Remove(int iSong)
 
 	m_Songs.RemoveAt(iSong);
 	m_SongsRevision++;
+
 	F_VERIFY(m_Order.Remove(iSong));
 	F_VERIFY(m_FilteredOrder.Remove(iSong));
 
@@ -300,6 +290,18 @@ bool APlaylist::SetPlaying(int iOrder)
 	m_iPlayingSong = m_FilteredOrder[iOrder];
 
 	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	SetPlayingSong
+// Description:	N/A
+// ----------------------------------------------------------------
+bool APlaylist::SetPlayingSong(const FPath& Path)
+{
+	const FValidatedIndex iSong = m_Songs.Find([&Path](const LSong& Song) { return Song.m_Path == Path; });
+	m_iPlayingSong = iSong.GetValueOr(-1);
+
+	return iSong.IsValid();
 }
 
 // ----------------------------------------------------------------
@@ -340,6 +342,8 @@ void APlaylist::SetDisplayDirectoryLevels(int nDirectoryLevels)
 	{
 		m_nDisplayDirectoryLevels = nLevels;
 		m_SongsRevision++;
+
+		Rebuild();
 	}
 }
 
@@ -356,6 +360,46 @@ int APlaylist::GetPlaying() const
 }
 
 // ----------------------------------------------------------------
+// Function:	GetPlayingSong
+// Description:	N/A
+// ----------------------------------------------------------------
+FPath APlaylist::GetPlayingSong() const
+{
+	return m_Songs.IsValidIndex(m_iPlayingSong) ? m_Songs[m_iPlayingSong].m_Path : FPath();
+}
+
+// ----------------------------------------------------------------
+// Function:	Rebuild
+// Description:	N/A
+// ----------------------------------------------------------------
+void APlaylist::Rebuild()
+{
+	const int iSelectedSong = m_FilteredOrder.IsValidIndex(m_iSelectedOrder) ? m_FilteredOrder[m_iSelectedOrder] : -1;
+
+	FArray<FString> Keywords;
+	m_LastFilter.Split(Keywords);
+
+	if (Keywords.IsEmpty())
+	{
+		m_FilteredOrder = m_Order;
+	}
+	else
+	{
+		m_FilteredOrder.Clear();
+		m_FilteredOrder.Reserve(m_Order.GetNum());
+
+		for (const auto iSong : m_Order)
+		{
+			if (MatchesKeywords(m_Songs[iSong].m_Path.GetPosixString(), Keywords))
+				m_FilteredOrder.PushBack(iSong);
+		}
+	}
+
+	// Keep the selected song selected where it moved to
+	m_iSelectedOrder = m_FilteredOrder.Find(iSelectedSong).GetValueOr(0);
+}
+
+// ----------------------------------------------------------------
 // Function:	Sort
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -364,7 +408,7 @@ void APlaylist::Sort(LSortMode SortMode)
 	FArray<ASongSortKey> Keys;
 	Keys.Reserve(m_Order.GetNum());
 
-	for (const int iSong : m_Order)
+	for (const auto iSong : m_Order)
 	{
 		const FPath& Path = m_Songs[iSong].m_Path;
 		const FString& PosixPath = Path.GetPosixString();

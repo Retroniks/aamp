@@ -61,7 +61,7 @@ public:
 	// Returns the event handler if any
 	virtual FWidgetEventHandler* GetEventHandler() override { return &m_EventHandler; }
 
-	// Set owning app
+	// Initialize with application pointer
 	void Initialize(AModulePlayerGuiApp* pApp);
 	// Update playback state once per frame
 	void UpdateApp(const FStepInfo&);
@@ -86,6 +86,8 @@ public:
 	void SetDefaultOpenPath(const FString& Path ) { m_DefaultOpenPath = FPath::ConstructDirectory(Path); }
 	// Returns the default open path
 	const FString& GetDefaultOpenPath() const { return m_DefaultOpenPath; }
+	// Returns the playlist
+	const APlaylist& GetPlaylist() const { return m_Playlist; }
 	// Returns the pattern view
 	APatternView* GetPatternView() const { return m_PatternView.GetPtr(); }
 
