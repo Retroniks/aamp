@@ -41,10 +41,10 @@ public:
 	static bool MountCWD(bool bWritable);
 	// Mount a Zip archive under a virtual drive
 	static bool MountArchive(const FString& Drive, const FString& ArchiveFilename);
-	// Mount the platform user-preference directory as a writable "save" drive. Organization may be empty
-	static bool MountSave(const FString& Organization, const FString& AppName);
+	// Mount the platform user-preference directory as a named "save" drive. Organization may be empty
+	static bool MountSave(const FString& Organization, const FString& AppName, bool bReadOnly = false);
 	// Mount the user-preference directory from F_APPLICATION_IDENTITY
-	static bool MountSave();
+	static bool MountSave(bool bReadOnly = false);
 	// Mount an in-memory writable drive
 	static bool MountRAM(const FString& Drive);
 	// Mount an in-memory writable "ram" drive

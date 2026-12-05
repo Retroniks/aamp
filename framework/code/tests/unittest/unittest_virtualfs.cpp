@@ -854,6 +854,16 @@ static int FUnitTest_VFS_MountSave()
 	if (!ReaderEquals(FVirtualFileSystem::OpenRead("save:/test.dat").GetPtr(), Contents))
 		return __LINE__;
 
+	// Read-only mount reads the same files but does not write
+	if (FVirtualFileSystem::UnmountAll() != 1)
+		return __LINE__;
+	if (!FVirtualFileSystem::MountSave("", AppName, true))
+		return __LINE__;
+	if (!ReaderEquals(FVirtualFileSystem::OpenRead("save:/test.dat").GetPtr(), Contents))
+		return __LINE__;
+	if (FVirtualFileSystem::OpenWrite("save:/test.dat").IsValid())
+		return __LINE__;
+
 	if (FVirtualFileSystem::UnmountAll() != 1)
 		return __LINE__;
 	FFileSystem::DeleteFile(SaveDirectory + FPath::ConstructFilename("test.dat"));

@@ -267,27 +267,31 @@ bool FVirtualFileSystem::MountArchive(const FString& Drive, const FString& Archi
 // Function:	MountSave
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FVirtualFileSystem::MountSave(const FString& Organization, const FString& AppName)
+bool FVirtualFileSystem::MountSave(const FString& Organization, const FString& AppName, bool bReadOnly)
 {
 	F_ASSERT(AppName.IsNonEmpty());
 
 	const FPath SaveDirectory = FPlatform::GetUserPreferenceDirectory(Organization, AppName);
-	if (SaveDirectory.IsEmpty() || (!FFileSystem::DirectoryExists(SaveDirectory) && !SaveDirectory.CreateDirectoriesOnDisk()))
+	if (SaveDirectory.IsEmpty())
 		return false;
 
-	return Mount("save", SaveDirectory, true);
+	// Read-only mount leaves a missing directory missing
+	if (!bReadOnly && !FFileSystem::DirectoryExists(SaveDirectory) && !SaveDirectory.CreateDirectoriesOnDisk())
+		return false;
+
+	return Mount("save", SaveDirectory, !bReadOnly);
 }
 
 // ----------------------------------------------------------------
 // Function:	MountSave
 // Description:	N/A
 // ----------------------------------------------------------------
-bool FVirtualFileSystem::MountSave()
+bool FVirtualFileSystem::MountSave(bool bReadOnly)
 {
 	const FSystemInfo& SystemInfo = FSystem::GetInstance().GetInfo();
 	F_ASSERT_MSG(SystemInfo.m_ApplicationName.IsNonEmpty(), "MountSave needs F_APPLICATION_IDENTITY in the executable");
 
-	return SystemInfo.m_ApplicationName.IsNonEmpty() && MountSave(SystemInfo.m_ApplicationOrganization, SystemInfo.m_ApplicationName);
+	return SystemInfo.m_ApplicationName.IsNonEmpty() && MountSave(SystemInfo.m_ApplicationOrganization, SystemInfo.m_ApplicationName, bReadOnly);
 }
 
 // ----------------------------------------------------------------
