@@ -588,7 +588,7 @@ void AModulePlayerGuiApp::MountFileSystem()
 #endif
 
 	// Mount save:/ drive
-	FVirtualFileSystem::MountSave();
+	FVirtualFileSystem::MountSave(m_bSmokeTest);
 
 	// Mount addons
 	MountAddons(FPath::ConstructDirectory("addons/"));
