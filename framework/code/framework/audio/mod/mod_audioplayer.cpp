@@ -38,7 +38,13 @@ bool FModuleAudioPlayer::Load(const FModuleSong* pModule)
 {
 	Stop();
 
-	return m_Replayer.Load(pModule);
+	if (!m_Replayer.Load(pModule))
+		return false;
+
+	m_SongVolumeDB = FAudioUtil::ConvertLinear2dB(pModule->GetMixGain());
+	m_AdlibVolumeDB = FAudioUtil::ConvertLinear2dB(pModule->GetAdlibGain());
+
+	return true;
 }
 
 // ----------------------------------------------------------------
@@ -332,9 +338,6 @@ void FModuleAudioPlayer::Start(const FModuleSong* pModule)
 	// Initialize channel info
 	m_ChannelInfos.SetNum(pModule->GetNumChannels());
 
-	// Set mix volume which is stored as 0 - 128 in the module
-	m_SongVolumeDB = FAudioUtil::ConvertLinear2dB(float32(pModule->GetMixVolume()) / 128.0f);
-
 	ResetVirtualChannels();
 	ResetVoices();
 
@@ -343,7 +346,6 @@ void FModuleAudioPlayer::Start(const FModuleSong* pModule)
 	{
 		if (pModule->GetAdlibChannel(i) != -1)
 		{
-			m_AdlibVolumeDB = FAudioUtil::ConvertLinear2dB(pModule->GetAdlibGain());
 			m_AdlibVoiceGroup = m_pSubmix->CreateVoices<FModuleAdlibVoice>(1);
 			m_AdlibVoiceGroup->SetVolumeDB(m_VolumeDB + m_AdlibVolumeDB);
 			break;
@@ -702,36 +704,32 @@ void FModuleAudioPlayer::ClearVisualizationData()
 // ----------------------------------------------------------------
 void FModuleAudioPlayer::ProduceVisualizationData(uint64 SampleClock)
 {
+	const FModuleSong* pSong = m_Replayer.GetSong();
+	const float32 MixGain = pSong->GetMixGain();
+
+	bool bChannelsWithVoice[F_MOD_MAX_CHANNELS] = { };
+
 	FModuleVisFrame Vis;
 	Vis.m_bValid = true;
 	Vis.m_State = m_Frame.m_State;
 	Vis.m_SampleClock = SampleClock;
 
-	bool abHasVoice[F_MOD_MAX_CHANNELS] = { };
-
-	// Channel without a voice still shows whether it is muted
-	for (int i = 0; i < m_ChannelInfos.GetNum(); i++)
-		Vis.m_aChannels[i].m_bMuted = m_ChannelInfos[i].m_bMute;
-
-	// Channel shows all virtual channels it owns, which is only one unless the tracker allocates voices dynamically
+	// Compute output of each channel
 	for (const LVirtualChannelInfo& VirtualChannelInfo : m_VirtualChannelInfos)
 	{
 		if (VirtualChannelInfo.m_pVoice == nullptr)
 			continue;
 
 		const int iChannel = VirtualChannelInfo.m_iChannel;
-		const bool bMute = m_ChannelInfos[iChannel].m_bMute;
 		auto& rVisChannel = Vis.m_aChannels[iChannel];
-
-		// Show the age of the youngest note
-		if (!abHasVoice[iChannel] || VirtualChannelInfo.m_NoteAge < rVisChannel.m_NoteAge)
-			rVisChannel.m_NoteAge = VirtualChannelInfo.m_NoteAge;
-
-		abHasVoice[iChannel] = true;
 		rVisChannel.m_bPlaying = rVisChannel.m_bPlaying || VirtualChannelInfo.m_pVoice->IsPlaying();
 
-		// Voices of a channel are uncorrelated, so their levels add as powers
-		if (!bMute)
+		// Use age of the youngest virtual note
+		if (!bChannelsWithVoice[iChannel] || VirtualChannelInfo.m_NoteAge < rVisChannel.m_NoteAge)
+			rVisChannel.m_NoteAge = VirtualChannelInfo.m_NoteAge;
+
+		// Add as powers and sqrt later
+		if (m_ChannelInfos[iChannel].m_bMute == false)
 		{
 			const float32 RMS = VirtualChannelInfo.m_pVoice->GetRMS();
 			const float32 OutputL = RMS * VirtualChannelInfo.m_aVoiceVolume[0];
@@ -739,18 +737,21 @@ void FModuleAudioPlayer::ProduceVisualizationData(uint64 SampleClock)
 			rVisChannel.m_aOutput[0] += OutputL * OutputL;
 			rVisChannel.m_aOutput[1] += OutputR * OutputR;
 		}
+
+		bChannelsWithVoice[iChannel] = true;
 	}
 
 	for (int i = 0; i < m_ChannelInfos.GetNum(); i++)
 	{
-		Vis.m_aChannels[i].m_aOutput[0] = FMath::Sqrt(Vis.m_aChannels[i].m_aOutput[0]);
-		Vis.m_aChannels[i].m_aOutput[1] = FMath::Sqrt(Vis.m_aChannels[i].m_aOutput[1]);
+		auto& rVisChannel = Vis.m_aChannels[i];
+		rVisChannel.m_bMuted = m_ChannelInfos[i].m_bMute;
+		rVisChannel.m_aOutput[0] = FMath::Sqrt(rVisChannel.m_aOutput[0]) * MixGain;
+		rVisChannel.m_aOutput[1] = FMath::Sqrt(rVisChannel.m_aOutput[1]) * MixGain;
 	}
 
-	// AdLib channel plays while the operators do. RMS of the channel includes the volume and the gain balances it against the sample channels
+	// Handle AdLib channels separately
 	if (m_AdlibVoiceGroup != nullptr)
 	{
-		const FModuleSong* pSong = m_Replayer.GetSong();
 		const FModuleAdlibVoice& AdlibVoice = m_AdlibVoiceGroup->GetVoice(0);
 		const float32 AdlibGain = pSong->GetAdlibGain();
 
@@ -764,7 +765,7 @@ void FModuleAudioPlayer::ProduceVisualizationData(uint64 SampleClock)
 			auto& rVisChannel = Vis.m_aChannels[i];
 			rVisChannel.m_bPlaying = RMS > 0.0f;
 
-			if (!m_ChannelInfos[i].m_bMute)
+			if (m_ChannelInfos[i].m_bMute == false)
 				rVisChannel.m_aOutput[0] = rVisChannel.m_aOutput[1] = RMS * AdlibGain;
 		}
 	}

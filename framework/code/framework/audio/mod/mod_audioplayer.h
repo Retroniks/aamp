@@ -98,6 +98,8 @@ public:
 
 	// Returns true if module is playing
 	bool IsPlaying() const { return m_bPlaying; }
+	// Returns the volume in dB set with SetVolumeDB
+	float GetVolumeDB() const { return m_VolumeDB; }
 	// Returns the number of channels in the current module
 	int GetNumChannels() const;
 	// Returns a pointer to the song

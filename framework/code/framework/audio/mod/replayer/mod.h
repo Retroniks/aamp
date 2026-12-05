@@ -86,12 +86,14 @@ public:
 	int GetInitialPanning(int i) const { return m_aInitialPanning[i]; }
 	// Returns the OPL2 channel (0 - 8) that a channel plays on or -1 for a sample channel
 	int GetAdlibChannel(int i) const { return m_aAdlibChannel[i]; }
-	// Returns the gain of the OPL2 channels against the sample channels
-	float32 GetAdlibGain() const { return m_AdlibGain; }
 	// Returns the OPL2 parameters of an instrument or nullptr for a sample instrument
 	const FModuleAdlibInstrument* GetAdlibInstrument(int i) const { return m_Instruments[i]->m_bAdlib ? &m_Instruments[i]->m_Adlib : nullptr; }
 	// Returns the output gain (0 - 128)
 	int GetMixVolume() const { return m_MixVolume; }
+	// Returns the linear output gain of sample channels
+	float32 GetMixGain() const { return float32(m_MixVolume) / 128.0f; }
+	// Returns the linear output gain of AdLib channels
+	float32 GetAdlibGain() const { return m_AdlibGain; }
 	// Returns the panning separation
 	int GetPanningSeparation() const { return m_PanningSeparation; }
 	// Returns the restart position if playback is looping
