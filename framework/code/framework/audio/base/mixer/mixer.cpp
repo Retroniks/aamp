@@ -44,7 +44,7 @@ void FAudioMixer::Initialize(uint nChannels, uint SampleRate)
 	m_MixInfo.m_SampleRate = SampleRate;
 	m_MixInfo.m_SampleRateRcp = 1.0f / SampleRate;
 	m_MixInfo.m_SampleRateRcpI64 = (uint64(1) << (F_AUDIO_MIXER_FRACTION_BITS + F_AUDIO_MIXER_SAMPLE_RATE_RCP_BITS)) / SampleRate;
-	m_MixInfo.m_MeanSquareFollower.Initialize(SampleRate, 1.0f / 256.0f, 1.0f / 16.0f);
+	m_MixInfo.m_MeanSquareFollower.Initialize(SampleRate, 1.0f / 64.0f, 1.0f / 64.0f);
 
 	for (auto& DSPWeakPtr : m_RegisteredDSP)
 	{
