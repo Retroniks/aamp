@@ -321,7 +321,17 @@ bool FTextBox::OnKeyboardScanCode(const FInputState& InputState, const FInputEve
 			case F_INPUT_KEY_V:
 				if (InputState.IsDown(F_INPUT_KEY_LCTRL) || InputState.IsDown(F_INPUT_KEY_RCTRL))
 				{
-					InsertText(FPlatform::GetClipboardText());
+					FString Text = FPlatform::GetClipboardText();
+
+					// Convert to single line if needed
+					if (!m_TextBoxFlags.IsSet(TEXTBOXFLAG_MULTILINE))
+					{
+						Text.Replace("\r\n", " ");
+						Text.Replace('\r', ' ');
+						Text.Replace('\n', ' ');
+					}
+
+					InsertText(Text);
 				}
 				break;
 			default:
