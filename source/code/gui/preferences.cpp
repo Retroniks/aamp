@@ -79,7 +79,7 @@ void APreferences::PopulateAll()
 {
 	const AModulePlayerGuiApp& App = AModulePlayerGuiApp::GetInstance();
 
-	FSharedPtr<FPropertyGrid> PropertyGrid = FindChild("Menu.Preferences.PropertyGrid");
+	FSharedPtr<FPropertyGrid> PropertyGrid = FindChildChecked("Menu.Preferences.PropertyGrid");
 	PropertyGrid->Create(App.GetPreferencesTemplate(), App.GetPreferences());
 	PropertyGrid->SetChangeEvent("Preferences:Changed");
 
@@ -97,7 +97,7 @@ void APreferences::PopulateApiList()
 {
 	const AModulePlayerGuiApp& App = AModulePlayerGuiApp::GetInstance();
 
-	FSharedPtr<FPropertyWidgetComboBox> PropertyWidgetComboBox = FindChild("Preferences.AudioAPI");
+	FSharedPtr<FPropertyWidgetComboBox> PropertyWidgetComboBox = FindChildChecked("Preferences.AudioAPI");
 	FSharedPtr<FComboBox> ComboBox = PropertyWidgetComboBox->GetValueWidget();
 	FArray<FString> APIList;
 
@@ -111,7 +111,7 @@ void APreferences::PopulateApiList()
 // ----------------------------------------------------------------
 void APreferences::PopulateDriverList()
 {
-	FSharedPtr<FPropertyWidgetComboBox> PropertyWidgetComboBox = FindChild("Preferences.AudioDriver");
+	FSharedPtr<FPropertyWidgetComboBox> PropertyWidgetComboBox = FindChildChecked("Preferences.AudioDriver");
 	FSharedPtr<FComboBox> ComboBox = PropertyWidgetComboBox->GetValueWidget();
 	FArray<FString> DriverList;
 
@@ -134,7 +134,7 @@ void APreferences::PopulateDriverList()
 // ----------------------------------------------------------------
 void APreferences::PopulateGpuDriverList()
 {
-	FSharedPtr<FPropertyWidgetComboBox> PropertyWidgetComboBox = FindChild("Preferences.GpuDriver");
+	FSharedPtr<FPropertyWidgetComboBox> PropertyWidgetComboBox = FindChildChecked("Preferences.GpuDriver");
 	FSharedPtr<FComboBox> ComboBox = PropertyWidgetComboBox->GetValueWidget();
 	FArray<FString> DriverList;
 
@@ -159,7 +159,7 @@ void APreferences::PopulateStyleList()
 {
 	const AModulePlayerGuiApp& App = AModulePlayerGuiApp::GetInstance();
 
-	FSharedPtr<FPropertyWidgetComboBox> PropertyWidgetComboBox = FindChild("Preferences.Style");
+	FSharedPtr<FPropertyWidgetComboBox> PropertyWidgetComboBox = FindChildChecked("Preferences.Style");
 	FSharedPtr<FComboBox> ComboBox = PropertyWidgetComboBox->GetValueWidget();
 	FArray<FString> StyleList;
 

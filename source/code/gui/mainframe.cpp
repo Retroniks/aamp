@@ -112,32 +112,33 @@ bool AMainFrame::Setup(const FPropertyMapStringKey& Properties)
 	if (!LSuperClass::Setup(Properties))
 		return false;
 
-	m_PlaylistSelectionGroup = FindChild("MainFrame.PlaylistSelectionGroup");
-	m_PlaylistFilterWidget = FindChild("MainFrame.PlaylistFilter");
-	m_PlaybackInfoWidget = FindChild("MainFrame.PlaybackInfo");
-	m_DeviceInfoWidget = FindChild("MainFrame.DeviceInfo");
-	m_InstrumentsWidget = FindChild("MainFrame.Instruments");
-	m_TrackerNameWidget = FindChild("MainFrame.TrackerName");
-	m_VolumeIconWidget = FindChild("MainFrame.VolumeIcon");
-	m_ModuleNameWidget = FindChild("MainFrame.ModuleName");
-	m_PlaylistWidget = FindChild("MainFrame.Playlist");
-	m_DetailsWidget = FindChild("MainFrame.Details");
-	m_CommentWidget = FindChild("MainFrame.Comment");
-	m_VolumeWidget = FindChild("MainFrame.VolumeSlider");
-	m_PositionWidget = FindChild("MainFrame.PositionSlider");
-	m_SectionWidget = FindChild("MainFrame.Sections");
-	m_PatternView = FindChild("MainFrame.PatternView");
-	m_TabLayout = FindChild("MainFrame.TabLayout");
+	m_PlaylistSelectionGroup = FindChildChecked("MainFrame.PlaylistSelectionGroup");
+	m_PlaylistFilterWidget = FindChildChecked("MainFrame.PlaylistFilter");
+	m_PlaybackInfoWidget = FindChildChecked("MainFrame.PlaybackInfo");
+	m_DeviceInfoWidget = FindChildChecked("MainFrame.DeviceInfo");
+	m_InstrumentsWidget = FindChildChecked("MainFrame.Instruments");
+	m_TrackerNameWidget = FindChildChecked("MainFrame.TrackerName");
+	m_VolumeIconWidget = FindChildChecked("MainFrame.VolumeIcon");
+	m_ModuleNameWidget = FindChildChecked("MainFrame.ModuleName");
+	m_PlaylistWidget = FindChildChecked("MainFrame.Playlist");
+	m_DetailsWidget = FindChildChecked("MainFrame.Details");
+	m_CommentWidget = FindChildChecked("MainFrame.Comment");
+	m_VolumeWidget = FindChildChecked("MainFrame.VolumeSlider");
+	m_PositionWidget = FindChildChecked("MainFrame.PositionSlider");
+	m_SectionWidget = FindChildChecked("MainFrame.Sections");
+	m_PatternView = FindChildChecked("MainFrame.PatternView");
+	m_TabLayout = FindChildChecked("MainFrame.TabLayout");
+	m_LayerLayout = FindChildChecked("MainFrame.LayerLayout");
 
 	m_SectionWidget->SetHidden(true);
 
-	FSharedPtr<FButton> PlayButton = FindChild("MainFrame.Play");
+	FSharedPtr<FButton> PlayButton = FindChildChecked("MainFrame.Play");
 	PlayButton->m_IsTogglePressed = FDelegateFactory::Create<&LThisClass::IsPlaying>( GetThis() );
 
-	FSharedPtr<FButton> PauseButton = FindChild("MainFrame.Pause");
+	FSharedPtr<FButton> PauseButton = FindChildChecked("MainFrame.Pause");
 	PauseButton->m_IsTogglePressed = FDelegateFactory::Create<&LThisClass::IsPaused>( GetThis() );
 
-	FSharedPtr<FButton> StarButton = FindChild("MainFrame.Star");
+	FSharedPtr<FButton> StarButton = FindChildChecked("MainFrame.Star");
 	StarButton->m_IsTogglePressed = FDelegateFactory::Create<&LThisClass::IsStarred>( GetThis() );
 
 	return true;
@@ -189,7 +190,7 @@ bool AMainFrame::OnKeyboardScanCode(const FInputState& State, const FInputEvent&
 		{
 		case F_INPUT_KEY_F:
 			if (bCtrl)
-				GetUserInterface()->SetFocusedWidget(FindChild("MainFrame.PlaylistFilter"));
+				GetUserInterface()->SetFocusedWidget(m_PlaylistFilterWidget);
 			break;
 		case F_INPUT_KEY_S:
 			if (bCtrl)
@@ -455,9 +456,6 @@ void AMainFrame::ClearFilter()
 // ----------------------------------------------------------------
 void AMainFrame::RefreshDeviceInfo()
 {
-	if (m_DeviceInfoWidget == nullptr)
-		return;
-
 	if (!m_AudioInfoString.IsEmpty() && !m_GpuInfoString.IsEmpty())
 		m_DeviceInfoWidget->SetText(FStringFormat("%s | %s", m_AudioInfoString.GetPtr(), m_GpuInfoString.GetPtr()));
 	else if (!m_AudioInfoString.IsEmpty())
@@ -673,9 +671,9 @@ void AMainFrame::OpenPopup(const FString& Message)
 	GetUserInterface()->LockMutex();
 
 	m_Popup = GetUserInterface()->InstanceLayout("popup");
-	FSafeCast<FLabel>(m_Popup->FindChild("Popup.Message"))->SetText(Message);
+	FSafeCast<FLabel>(m_Popup->FindChildChecked("Popup.Message"))->SetText(Message);
 
-	m_Popup->OpenWindow(FindChild("MainFrame.LayerLayout"), nullptr, FLayer::LAYERSIZERULE_FILL, FLayer::FLAG_MODAL | FLayer::FLAG_DIM_BACKGROUND | FLayer::FLAG_ANIMATE, false);
+	m_Popup->OpenWindow(m_LayerLayout, nullptr, FLayer::LAYERSIZERULE_FILL, FLayer::FLAG_MODAL | FLayer::FLAG_DIM_BACKGROUND | FLayer::FLAG_ANIMATE, false);
 
 	GetUserInterface()->UnlockMutex();
 }
@@ -702,7 +700,7 @@ void AMainFrame::ClosePopup()
 void AMainFrame::ShowMessage(const FString& Caption, const FString& Message)
 {
 	FMessageBoxParams Parameters;
-	Parameters.m_LayerLayout = FindChild("MainFrame.LayerLayout");
+	Parameters.m_LayerLayout = m_LayerLayout;
 	Parameters.m_Caption = Caption;
 	Parameters.m_Message = Message;
 	Parameters.m_Options.PushBack("Close");
@@ -722,7 +720,7 @@ void AMainFrame::ShowWelcomeScreen()
 
 	// Show welcome message
 	FMessageBoxParams Parameters;
-	Parameters.m_LayerLayout = FindChild("MainFrame.LayerLayout");
+	Parameters.m_LayerLayout = m_LayerLayout;
 	Parameters.m_Caption = FStringFormat("Welcome to aamp %s", A_VERSION);
 	Parameters.m_Options.PushBack("Continue");
 
@@ -867,7 +865,7 @@ bool AMainFrame::BrowseDirectory(FUserInterface* pUI, bool bAppend)
 	FDiskBrowser::LResult Result;
 
 	Parameters.m_Mode = FDiskBrowser::LMode::OPEN_DIRECTORY;
-	Parameters.m_LayerLayout = FindChild("MainFrame.LayerLayout");
+	Parameters.m_LayerLayout = m_LayerLayout;
 	Parameters.m_InitialPath = m_DefaultOpenPath;
 
 	// Open dialog
@@ -892,7 +890,7 @@ bool AMainFrame::BrowseFiles(FUserInterface* pUI, bool bAppend)
 	Parameters.m_Mode = FDiskBrowser::LMode::OPEN_FILE;
 	Parameters.m_bMultiSelect = true;
 	Parameters.m_InitialPath = m_DefaultOpenPath;
-	Parameters.m_LayerLayout = FindChild("MainFrame.LayerLayout");
+	Parameters.m_LayerLayout = m_LayerLayout;
 	Parameters.m_ListFileTypes.PushBack("m3u");
 	Parameters.m_ListFileTypes.PushBack("zip");
 
@@ -956,13 +954,13 @@ void AMainFrame::FocusPlaylist()
 // Function:	RenderWavFiles
 // Description:	N/A
 // ----------------------------------------------------------------
-bool AMainFrame::RenderWavFiles(FUserInterface* pUI, const FSharedPtr<FLayerLayout>& LayerLayout, const ARenderWavParams& Settings, const FArray<FPath>& Songs, const FArray<FPath>& OutputFilenames, int& rnRendered, int& rnFailed)
+bool AMainFrame::RenderWavFiles(FUserInterface* pUI, const ARenderWavParams& Settings, const FArray<FPath>& Songs, const FArray<FPath>& OutputFilenames, int& rnRendered, int& rnFailed)
 {
 	const FModulePreferences ModulePreferences = m_pApp->GetModulePreferences();
 	const int nSongs = Songs.GetNum();
 
 	// Open progress popup, which cancels the renders through a flag
-	const FSharedPtr<ARenderWavProgress> Progress = ARenderWavProgress::Open(pUI, LayerLayout);
+	const FSharedPtr<ARenderWavProgress> Progress = ARenderWavProgress::Open(pUI, m_LayerLayout);
 	const std::atomic<bool>& Cancel = Progress->GetCancelFlag();
 
 	std::atomic<int> nFinishedWorkers = 0;
@@ -1329,7 +1327,7 @@ bool AMainFrame::Event_Playlist_SaveAs(FUserInterface* pUI, const FSharedPtr<FWi
 	FDiskBrowser::LResult Result;
 
 	Parameters.m_Mode = FDiskBrowser::LMode::SAVE_FILE;
-	Parameters.m_LayerLayout = FindChild("MainFrame.LayerLayout");
+	Parameters.m_LayerLayout = m_LayerLayout;
 	Parameters.m_InitialPath = m_DefaultOpenPath;
 	Parameters.m_ListFileTypes.PushBack("m3u");
 
@@ -1372,7 +1370,7 @@ bool AMainFrame::Event_Playlist_SaveFilteredAs(FUserInterface* pUI, const FShare
 	FDiskBrowser::LResult Result;
 
 	Parameters.m_Mode = FDiskBrowser::LMode::SAVE_FILE;
-	Parameters.m_LayerLayout = FindChild("MainFrame.LayerLayout");
+	Parameters.m_LayerLayout = m_LayerLayout;
 	Parameters.m_InitialPath = m_DefaultOpenPath;
 	Parameters.m_ListFileTypes.PushBack("m3u");
 
@@ -1472,7 +1470,7 @@ bool AMainFrame::Event_Playlist_ExportZip(FUserInterface* pUI, const FSharedPtr<
 	FDiskBrowser::LResult Result;
 
 	Parameters.m_Mode = FDiskBrowser::LMode::SAVE_FILE;
-	Parameters.m_LayerLayout = FindChild("MainFrame.LayerLayout");
+	Parameters.m_LayerLayout = m_LayerLayout;
 	Parameters.m_InitialPath = m_DefaultOpenPath;
 	Parameters.m_ListFileTypes.PushBack("zip");
 
@@ -1541,11 +1539,9 @@ bool AMainFrame::Event_Playlist_RenderWav(FUserInterface* pUI, const FSharedPtr<
 		return true;
 	}
 
-	const FSharedPtr<FLayerLayout> LayerLayout = FindChild("MainFrame.LayerLayout");
-
 	// Ask for the settings
 	ARenderWavParams Settings;
-	Settings.m_LayerLayout = LayerLayout;
+	Settings.m_LayerLayout = m_LayerLayout;
 	if (!ARenderWavDialog::Open(pUI, Settings))
 		return true;
 
@@ -1553,7 +1549,7 @@ bool AMainFrame::Event_Playlist_RenderWav(FUserInterface* pUI, const FSharedPtr<
 	FDiskBrowser::LResult Result;
 
 	Parameters.m_Mode = FDiskBrowser::LMode::OPEN_DIRECTORY;
-	Parameters.m_LayerLayout = LayerLayout;
+	Parameters.m_LayerLayout = m_LayerLayout;
 	Parameters.m_InitialPath = m_DefaultOpenPath;
 
 	// Ask for the output directory
@@ -1593,7 +1589,7 @@ bool AMainFrame::Event_Playlist_RenderWav(FUserInterface* pUI, const FSharedPtr<
 	int nFailed = 0;
 	bool bCompleted = true;
 	if (Songs.IsNonEmpty())
-		bCompleted = RenderWavFiles(pUI, LayerLayout, Settings, Songs, OutputFilenames, nRendered, nFailed);
+		bCompleted = RenderWavFiles(pUI, Settings, Songs, OutputFilenames, nRendered, nFailed);
 
 	ShowMessage(pCaption, FStringFormat("%s\n%s%i rendered\n%i skipped\n%i failed", OutputDirectory.GetPtr(), bCompleted ? "" : "Cancelled\n", nRendered, nSkipped, nFailed));
 
@@ -1606,7 +1602,7 @@ bool AMainFrame::Event_Playlist_RenderWav(FUserInterface* pUI, const FSharedPtr<
 // ----------------------------------------------------------------
 bool AMainFrame::Event_Help_About(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
 {
-	AAbout::Open(pUI, FindChild("MainFrame.LayerLayout"));
+	AAbout::Open(pUI, m_LayerLayout);
 
 	return true;
 }

@@ -122,7 +122,7 @@ private:
 	bool BrowseFiles(FUserInterface* pUI, bool bAppend);
 	void RemoveSelected();
 	void FocusPlaylist();
-	bool RenderWavFiles(FUserInterface* pUI, const FSharedPtr<FLayerLayout>& LayerLayout, const ARenderWavParams& Settings, const FArray<FPath>& Songs, const FArray<FPath>& OutputFilenames, int& rnRendered, int& rnFailed);
+	bool RenderWavFiles(FUserInterface* pUI, const ARenderWavParams& Settings, const FArray<FPath>& Songs, const FArray<FPath>& OutputFilenames, int& rnRendered, int& rnFailed);
 	bool TakeScreenshot();
 
 	void Play(bool bScrollTo);
@@ -176,6 +176,7 @@ private:
 	FSharedPtr<FSelectableWidgetGroup> m_PlaylistSelectionGroup;
 	FSharedPtr<FPopupWindow> m_Popup;
 	FSharedPtr<FTabLayout> m_TabLayout;
+	FSharedPtr<FLayerLayout> m_LayerLayout;
 	FSharedPtr<FTextBox> m_PlaylistFilterWidget;
 	FSharedPtr<FTextBox> m_PlaybackInfoWidget;
 	FSharedPtr<FTextBox> m_DeviceInfoWidget;
