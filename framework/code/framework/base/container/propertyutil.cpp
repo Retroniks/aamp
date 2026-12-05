@@ -481,9 +481,8 @@ bool FPropertyUtil::WriteText(FWriter& rStream, const FPropertyMapStringKey& Map
 	{
 		// Write key
 		WriteNewLine(rStream, Indentation);
-		FStreamUtil::WriteString(rStream, "\"");
-		FStreamUtil::WriteString(rStream, It.GetKey());
-		FStreamUtil::WriteString(rStream, "\": ");
+		WriteTextString(rStream, It.GetKey());
+		FStreamUtil::WriteString(rStream, ": ");
 
 		// Write value
 		WriteTextPropertyValue(rStream, *It, Indentation);
@@ -517,16 +516,13 @@ void FPropertyUtil::WriteTextPropertyValue(FWriter& rStream, const FPropertyMapV
 		if (Property.GetType() != FProperty::T_STRING)
 		{
 			FStreamUtil::WriteString(rStream, Property.GetTypeAsString());
-			FStreamUtil::WriteString(rStream, " \"");
+			FStreamUtil::WriteString(rStream, " ");
 		}
-		else
-			FStreamUtil::WriteString(rStream, "\"");
 
 		FString ValueStr;
 		F_VERIFY(Property.GetValueAsString(ValueStr));
 
-		FStreamUtil::WriteString(rStream, ValueStr);
-		FStreamUtil::WriteString(rStream, "\"");
+		WriteTextString(rStream, ValueStr);
 	}
 	else if (Value.IsArray())
 	{
@@ -556,6 +552,28 @@ void FPropertyUtil::WriteTextPropertyValue(FWriter& rStream, const FPropertyMapV
 		WriteNewLine(rStream, Indentation);
 		FStreamUtil::WriteString(rStream, "}");
 	}
+}
+
+// ----------------------------------------------------------------
+// Function:	WriteTextString
+// Description:	N/A
+// ----------------------------------------------------------------
+void FPropertyUtil::WriteTextString(FWriter& rStream, const FString& String)
+{
+	FString Escaped;
+	Escaped.Reserve(String.GetLength() + 2);
+
+	Escaped += '"';
+	for (const char Char : String)
+	{
+		if (Char == '"' || Char == '\\')
+			Escaped += '\\';
+
+		Escaped += Char;
+	}
+	Escaped += '"';
+
+	FStreamUtil::WriteString(rStream, Escaped);
 }
 
 // ----------------------------------------------------------------

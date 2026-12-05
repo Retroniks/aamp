@@ -506,6 +506,50 @@ static int FUnitTest_FPropertyMap()
 			return ErrorLine;
 	}
 
+	// Strings with quotes and backslashes read back as written
+	{
+		FGuid64 Guid;
+		Guid.Generate();
+		const FString Path = Guid.GetStringValue() + ".tmp";
+
+		FPropertyMapStringKey Map;
+		Map.SetPropertyValue("Quotes", FString("it's \"hi\" ''"));
+		Map.SetPropertyValue("Back\\slash", FString("C:\\dir\\"));
+
+		int ErrorLine = 0;
+		FPropertyMapStringKey Copy;
+		if (!FPropertyUtil::WriteText(Path, Map))
+			ErrorLine = __LINE__;
+		else if (!FPropertyUtil::ParseText(Path, Copy))
+			ErrorLine = __LINE__;
+		else if (Copy.ReturnPropertyValue<FString>("Quotes") != "it's \"hi\" ''" || Copy.ReturnPropertyValue<FString>("Back\\slash") != "C:\\dir\\")
+			ErrorLine = __LINE__;
+
+		FFileSystem::DeleteFile(Path);
+		if (ErrorLine != 0)
+			return ErrorLine;
+	}
+
+	// Two single quotes keep double quotes and backslashes as they are
+	{
+		FGuid64 Guid;
+		Guid.Generate();
+		const FString Path = Guid.GetStringValue() + ".tmp";
+
+		int ErrorLine = 0;
+		FPropertyMapStringKey Map;
+		if (!WritePropertyMapTextFile(Path, "\"Code\": ''a \"b\" \\n''"))
+			ErrorLine = __LINE__;
+		else if (!FPropertyUtil::ParseText(Path, Map))
+			ErrorLine = __LINE__;
+		else if (Map.ReturnPropertyValue<FString>("Code") != "a \"b\" \\n")
+			ErrorLine = __LINE__;
+
+		FFileSystem::DeleteFile(Path);
+		if (ErrorLine != 0)
+			return ErrorLine;
+	}
+
 	// Test text property file dependency callbacks
 	{
 		FGuid64 Guid;

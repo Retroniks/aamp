@@ -49,8 +49,17 @@ next:
 		LogError(FStringFormat("unknown token '%s'\n", rTokenString.GetPtr()));
 		return TOKEN_EOF;
 	}
-	["][^\x00"]*["]				{
-		rTokenString = FString(pToken + 1, int(m_pCursor - pToken) - 2);
+	["]([^\x00"\\]|[\\][^\x00])*["]	{
+		// Backslash escapes the next char
+		const char* pEnd = m_pCursor - 1;
+		for (const char* p = pToken + 1; p < pEnd; p++)
+		{
+			if (*p == '\\')
+				p++;
+
+			rTokenString += *p;
+		}
+
 		m_LineNumber += CountLineBreaks(pToken, int(m_pCursor - pToken));
 		return TOKEN_STRING;
 	}
