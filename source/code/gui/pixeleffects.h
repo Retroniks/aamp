@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: pixeleffect.h
+// File: pixeleffects.h
 //
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
@@ -21,20 +21,13 @@ class FRenderContext;
 class FStepInfo;
 class FMixerDSP_SpectrumAnalyzer;
 
-// Effect modes, values index the mode table
-enum class APixelMode
-{
-	FIRE,
-	WATERFALL
-};
-
 // ----------------------------------------------------------------
-// Class:		APixelEffect
+// Class:		APixelEffects
 // Description:	Old school pixel effects that run on the GPU
 // ----------------------------------------------------------------
-class APixelEffect
+class APixelEffects
 {
-	F_DELETE_COPY_MOVE_ASSIGN(APixelEffect);
+	F_DELETE_COPY_MOVE_ASSIGN(APixelEffects);
 
 	// Most magnitudes the step shader takes
 	static constexpr int MAX_MAGNITUDES = 128;
@@ -51,14 +44,21 @@ public:
 	// Number of modes
 	static constexpr int NUM_MODES = 2;
 
-	APixelEffect();
-	~APixelEffect();
+	// Effect modes
+	enum class LMode
+	{
+		FIRE,
+		WATERFALL
+	};
 
-	// Sizes the grid and plans steps, clears on mode change
-	void Update(const FStepInfo& StepInfo, const ivec2& AreaSize, int DisplayScale, APixelMode Mode);
-	// Feeds feed rows from the spectrum bars
+	APixelEffects();
+	~APixelEffects();
+
+	// Updates grid size, mode and pending steps
+	void Update(const FStepInfo& StepInfo, const ivec2& ContentSize, int DisplayScale, LMode Mode);
+	// Feeds the effect from the spectrum
 	void FeedSpectrum(const FMixerDSP_SpectrumAnalyzer& Analyzer);
-	// Feeds the feed rows from interleaved channel levels
+	// Feeds the effect from interleaved channel levels
 	void FeedLevels(const float32* pLevels, int nChannels, int ChannelPitch, int LeftBarX, int RightBarX, int BarWidth);
 	// Stops feeding so the energy dies down
 	void StopFeed();
@@ -66,8 +66,8 @@ public:
 	void SetHue(int Hue) { m_Hue = Hue % 360; }
 	// Creates targets and records the pending steps
 	void Render(FRenderContext* pRC, int iPass, const FGpuGeometry* pUnitQuad);
-	// Paints current target scaled up into the area
-	void Paint(FCanvas* pCanvas, const FCanvasRect& AreaRect) const;
+	// Paints current target scaled up into the content
+	void Paint(FCanvas* pCanvas, const FCanvasRect& ContentRect) const;
 	// Frees targets and palettes
 	void Release();
 
@@ -77,7 +77,7 @@ public:
 private:
 	// Recreates targets when the grid outgrows them
 	void Resize(FGpuContext* pContext);
-	// Creates the mode palette on first use and binds it
+	// Binds palette of the mode
 	void BindPalette(FGpuContext* pContext);
 
 private:
@@ -87,7 +87,7 @@ private:
 	LStepConstants m_StepConstants = {};
 	ivec2 m_Size = ivec2(0, 0);
 	ivec2 m_TargetSize = ivec2(0, 0);
-	APixelMode m_Mode = APixelMode::FIRE;
+	LMode m_Mode = LMode::FIRE;
 	float32 m_StepTime = 0.0f;
 	uint32 m_StepSeed = 0;
 	int m_PixelSize = 1;

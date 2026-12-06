@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: pixeleffect_step.fshader
+// File: pixeleffects_step.fshader
 //
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
@@ -32,7 +32,7 @@
 
 	F_LOCATION(0) out vec4 OutColor;
 
-	const int FEED_ROWS = 2; // Must match FEED_ROWS in pixeleffect.cpp
+	const int FEED_ROWS = 2; // Must match FEED_ROWS in pixeleffects.cpp
 
 	const float FIRE_MIX = 1.0 / 3.0;
 	const float FIRE_FLICKER = 0.1;

@@ -112,8 +112,8 @@ void APatternView::UpdatePlayerState(const FStepInfo& StepInfo)
 	const float32 DeltaTime = StepInfo.GetDeltaTime32();
 
 	// Pixel effect is freed here rather than when mode changes, since a paint earlier in the frame may still refer to it
-	if (!UsesPixelEffect() && m_PixelEffect.IsAllocated())
-		m_PixelEffect.Release();
+	if (!IsPixelEffectsActive() && m_PixelEffects.IsAllocated())
+		m_PixelEffects.Release();
 
 	m_bPlaying = false;
 
@@ -128,17 +128,17 @@ void APatternView::UpdatePlayerState(const FStepInfo& StepInfo)
 			m_PatternVis.Update(m_pPlayer->GetSong(), m_FrameVis.m_State);
 			UpdateHighlight(StepInfo.GetDeltaTime());
 
-			if (m_Visualization == AVisualization::LEVELS || m_Visualization == AVisualization::LEVELS_WITH_PEAK || m_Visualization == AVisualization::STRIPE || UsesPixelLevels())
+			if (IsLevelsActive())
 				UpdateLevels(DeltaTime);
 
-			if (m_pSpectrumAnalyzer && UsesSpectrum())
+			if (m_pSpectrumAnalyzer && IsSpectrumActive())
 			{
 				m_pSpectrumAnalyzer->Compute();
 				UpdateSpectrumPeaks(DeltaTime);
 			}
 
-			if (UsesPixelEffect())
-				UpdatePixelEffect(StepInfo);
+			if (IsPixelEffectsActive())
+				UpdatePixelEffects(StepInfo);
 		}
 
 		if (m_bPlaying != bWasPlaying)
@@ -155,7 +155,7 @@ void APatternView::SetVisualization(AVisualization Visualization)
 	m_Visualization = Visualization;
 
 	if (m_pSpectrumAnalyzer)
-		m_pSpectrumAnalyzer->SetEnabled(UsesSpectrum());
+		m_pSpectrumAnalyzer->SetEnabled(IsSpectrumActive());
 }
 
 // ----------------------------------------------------------------
@@ -164,7 +164,7 @@ void APatternView::SetVisualization(AVisualization Visualization)
 // ----------------------------------------------------------------
 void APatternView::ReleaseGpuResources()
 {
-	m_PixelEffect.Release();
+	m_PixelEffects.Release();
 }
 
 // ----------------------------------------------------------------
@@ -173,8 +173,8 @@ void APatternView::ReleaseGpuResources()
 // ----------------------------------------------------------------
 void APatternView::RenderOffscreen(FRenderContext* pRC, int iPass, const FGpuGeometry* pUnitQuad)
 {
-	if (UsesPixelEffect())
-		m_PixelEffect.Render(pRC, iPass, pUnitQuad);
+	if (IsPixelEffectsActive())
+		m_PixelEffects.Render(pRC, iPass, pUnitQuad);
 }
 
 // ----------------------------------------------------------------
@@ -237,7 +237,7 @@ void APatternView::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const
 	pCanvas->NewLayer();
 	PaintVisualization(pCanvas, InnerRect, nChannels, Metrics, Colors);
 	PaintSpectrum(pCanvas, InnerRect, Metrics, Colors);
-	PaintPixelEffect(pCanvas, InnerRect, Metrics);
+	PaintPixelEffects(pCanvas, InnerRect, Metrics);
 	pCanvas->PopViewport();
 
 	Repaint();
@@ -307,61 +307,66 @@ void APatternView::OnMouseLeave(const FInputState&)
 }
 
 // ----------------------------------------------------------------
-// Function:	UsesSpectrum
+// Function:	StopSoloing
 // Description:	N/A
 // ----------------------------------------------------------------
-bool APatternView::UsesSpectrum() const
+void APatternView::StopSoloing()
+{
+	if (m_pPlayer != nullptr)
+	{
+		for (int iChannel = m_ChannelVisInfo.GetNum(); iChannel--;)
+			m_pPlayer->SetChannelMute(iChannel, false);
+	}
+
+	m_bSoloing = false;
+}
+
+// ----------------------------------------------------------------
+// Function:	IsSpectrumActive
+// Description:	N/A
+// ----------------------------------------------------------------
+bool APatternView::IsSpectrumActive() const
 {
 	return m_Visualization == AVisualization::SPECTRUM || m_Visualization == AVisualization::SPECTRUM_WITH_PEAK || m_Visualization == AVisualization::FIRE_SPECTRUM || m_Visualization == AVisualization::WATERFALL_SPECTRUM;
 }
 
 // ----------------------------------------------------------------
-// Function:	UsesPixelEffect
+// Function:	IsLevelsActive
 // Description:	N/A
 // ----------------------------------------------------------------
-bool APatternView::UsesPixelEffect() const
+bool APatternView::IsLevelsActive() const
+{
+	return m_Visualization == AVisualization::LEVELS || m_Visualization == AVisualization::LEVELS_WITH_PEAK || m_Visualization == AVisualization::STRIPE || m_Visualization == AVisualization::FIRE_LEVELS || m_Visualization == AVisualization::WATERFALL_LEVELS;
+}
+
+// ----------------------------------------------------------------
+// Function:	IsPixelEffectsActive
+// Description:	N/A
+// ----------------------------------------------------------------
+bool APatternView::IsPixelEffectsActive() const
 {
 	return m_Visualization == AVisualization::FIRE_LEVELS || m_Visualization == AVisualization::FIRE_SPECTRUM || m_Visualization == AVisualization::WATERFALL_LEVELS || m_Visualization == AVisualization::WATERFALL_SPECTRUM;
 }
 
 // ----------------------------------------------------------------
-// Function:	UsesPixelLevels
+// Function:	UpdatePixelEffects
 // Description:	N/A
 // ----------------------------------------------------------------
-bool APatternView::UsesPixelLevels() const
+void APatternView::UpdatePixelEffects(const FStepInfo& StepInfo)
 {
-	return m_Visualization == AVisualization::FIRE_LEVELS || m_Visualization == AVisualization::WATERFALL_LEVELS;
-}
-
-// ----------------------------------------------------------------
-// Function:	GetPixelMode
-// Description:	N/A
-// ----------------------------------------------------------------
-APixelMode APatternView::GetPixelMode() const
-{
-	return m_Visualization == AVisualization::WATERFALL_LEVELS || m_Visualization == AVisualization::WATERFALL_SPECTRUM ? APixelMode::WATERFALL : APixelMode::FIRE;
-}
-
-// ----------------------------------------------------------------
-// Function:	UpdatePixelEffect
-// Description:	N/A
-// ----------------------------------------------------------------
-void APatternView::UpdatePixelEffect(const FStepInfo& StepInfo)
-{
-	// Pixel effect covers area of pattern borders, right of row number gutter and below the channel headers
+	// Pixel effects cover the channels below the headers
 	const FCanvasRect Rect = GetPatternRect(GetUserInterface()->GetStyleSheet(), GetArranged().GetRect());
 	const APatternLayout Layout = CalcLayout(Rect.GetWidth());
-	const ivec2 AreaSize(FMax(0, Rect.GetWidth() - Layout.GetChannelX(0)), FMax(0, Rect.GetHeight() - Layout.m_HeaderHeight));
+	const ivec2 ContentSize(FMax(0, Rect.GetWidth() - Layout.GetChannelX(0)), FMax(0, Rect.GetHeight() - Layout.m_HeaderHeight));
 	const int DisplayScale = GetUserInterface()->GetDisplayScale();
 
 	// Paused player keeps last bars and levels, so pixel effect is only fed while the audio runs
 	if (!m_pAudioDriver->IsStarted())
 	{
-		m_PixelEffect.StopFeed();
+		m_PixelEffects.StopFeed();
 	}
-	else if (UsesPixelLevels())
+	else if (IsLevelsActive())
 	{
-		// Smooth envelope is what the levels visualization shows, scaled to 0 - 255
 		float32 aLevels[F_MOD_MAX_CHANNELS * 2];
 		const int nChannels = FMin(m_ChannelVisInfo.GetNum(), F_MOD_MAX_CHANNELS);
 		for (int iChannel = 0; iChannel < nChannels; iChannel++)
@@ -371,18 +376,19 @@ void APatternView::UpdatePixelEffect(const FStepInfo& StepInfo)
 		}
 
 		const LBarLayout BarLayout = CalcBarLayout(Layout, DisplayScale);
-		m_PixelEffect.FeedLevels(aLevels, nChannels, Layout.m_ColumnWidth + Layout.m_ChannelGap, BarLayout.m_LeftX, BarLayout.m_RightX, BarLayout.m_Width);
+		m_PixelEffects.FeedLevels(aLevels, nChannels, Layout.m_ColumnWidth + Layout.m_ChannelGap, BarLayout.m_LeftX, BarLayout.m_RightX, BarLayout.m_Width);
 	}
 	else if (m_pSpectrumAnalyzer != nullptr)
 	{
-		m_PixelEffect.FeedSpectrum(*m_pSpectrumAnalyzer);
+		m_PixelEffects.FeedSpectrum(*m_pSpectrumAnalyzer);
 	}
 	else
 	{
-		m_PixelEffect.StopFeed();
+		m_PixelEffects.StopFeed();
 	}
 
-	m_PixelEffect.Update(StepInfo, AreaSize, DisplayScale, GetPixelMode());
+	const APixelEffects::LMode Mode = m_Visualization == AVisualization::WATERFALL_LEVELS || m_Visualization == AVisualization::WATERFALL_SPECTRUM ? APixelEffects::LMode::WATERFALL : APixelEffects::LMode::FIRE;
+	m_PixelEffects.Update(StepInfo, ContentSize, DisplayScale, Mode);
 }
 
 // ----------------------------------------------------------------
@@ -476,7 +482,6 @@ void APatternView::UpdateHighlight(const FDuration& DeltaTime)
 	const FModuleState& State = m_FrameVis.m_State;
 	if (State.GetLastRow() != m_iHighlightRow || State.GetPattern() != m_iHighlightPattern)
 	{
-		// Stepping to next row slides on from where the highlight is and a jump or new pattern moves it at once
 		const bool bSlide = State.GetPattern() == m_iHighlightPattern && State.GetLastRow() == m_iHighlightRow + 1;
 		m_HighlightFrom = bSlide ? GetHighlightPosition() : float32(State.GetLastRow());
 		m_HighlightElapsed = FDuration();
@@ -484,39 +489,22 @@ void APatternView::UpdateHighlight(const FDuration& DeltaTime)
 		m_iHighlightRow = State.GetLastRow();
 	}
 
-	// Row changed somewhere within frame, so the slide has already begun
 	m_HighlightElapsed += DeltaTime;
 }
 
 // ----------------------------------------------------------------
 // Function:	GetHighlightPosition
-// Description:	Eases out with square of the remaining time
+// Description:	N/A
 // ----------------------------------------------------------------
 float32 APatternView::GetHighlightPosition() const
 {
 	const float32 Remaining = 1.0f - FClamp01(float32(m_HighlightElapsed.ToSecondsF64() / HIGHLIGHT_SLIDE_TIME.ToSecondsF64()));
-
 	return float32(m_iHighlightRow) - (float32(m_iHighlightRow) - m_HighlightFrom) * Remaining * Remaining;
 }
 
 // ----------------------------------------------------------------
-// Function:	StopSoloing
-// Description:	N/A
-// ----------------------------------------------------------------
-void APatternView::StopSoloing()
-{
-	if (m_pPlayer != nullptr)
-	{
-		for (int iChannel = m_ChannelVisInfo.GetNum(); iChannel--;)
-			m_pPlayer->SetChannelMute(iChannel, false);
-	}
-
-	m_bSoloing = false;
-}
-
-// ----------------------------------------------------------------
 // Function:	GetPatternRect
-// Description:	Keeps pattern inside the frame of a sliced background brush
+// Description:	N/A
 // ----------------------------------------------------------------
 FCanvasRect APatternView::GetPatternRect(const FStyleSheet* pStyleSheet, const FCanvasRect& Rect) const
 {
@@ -546,7 +534,7 @@ APatternLayout APatternView::CalcLayout(int Width) const
 
 // ----------------------------------------------------------------
 // Function:	PaintChannelSeparators
-// Description:	Covers channel gaps and adjacent cell borders
+// Description:	N/A
 // ----------------------------------------------------------------
 void APatternView::PaintChannelSeparators(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const LMetrics& Metrics) const
 {
@@ -572,7 +560,7 @@ void APatternView::PaintChannelSeparators(const FStyleSheet* pStyleSheet, FCanva
 
 // ----------------------------------------------------------------
 // Function:	PaintBorders
-// Description:	Shares shader constants across channel and gutter quads
+// Description:	N/A
 // ----------------------------------------------------------------
 void APatternView::PaintBorders(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const LMetrics& Metrics, const LColors& Colors) const
 {
@@ -583,22 +571,21 @@ void APatternView::PaintBorders(FCanvas* pCanvas, const FCanvasRect& Rect, int n
 	m_BorderConstants.m_Grid = ivec4(Layout.m_GutterWidth, Layout.m_HeaderHeight, Layout.m_SeparatorInset, Layout.m_BorderWidth);
 	m_BorderConstants.m_Rows = ivec4(Metrics.m_Rows.m_PatternY, Layout.m_RowStep, Layout.m_RowHeight, m_PatternVis.GetNumRows());
 	m_BorderConstants.m_Groups = ivec4(APatternLayout::ROWS_PER_GROUP, Layout.m_GroupPitch, 0, 0);
-	for (int i = 0; i < int(APatternField::COUNT); i++)
-	{
-		m_BorderConstants.m_FieldEnds[i] = Layout.m_aFields[FMin(i, Layout.m_nFields - 1)].m_Right;
-	}
 	m_BorderConstants.m_BorderShade = FColorTransfer::ToLinear(Colors.Border).ToVec4();
 	m_BorderConstants.m_FillShade = FColorTransfer::ToLinear(Colors.Fill).ToVec4();
+
+	for (int i = 0; i < int(APatternField::COUNT); i++)
+		m_BorderConstants.m_FieldEnds[i] = Layout.m_aFields[FMin(i, Layout.m_nFields - 1)].m_Right;
 
 	for (int iChannel = -1; iChannel < nChannels; iChannel++)
 	{
 		FCanvasRect ChannelRect = iChannel < 0 ? GetGutterRect(Rect, Metrics) : GetChannelRect(Rect, Metrics, iChannel);
 		if (ChannelRect.GetLeft() >= Rect.GetRight())
 			break;
+
 		ChannelRect.SetRight(FMin(ChannelRect.GetRight(), Rect.GetRight()));
 		ChannelRect.TranslateTop(Layout.m_HeaderHeight);
 
-		// Each channel uses the same local coordinates, with gutter preceding channel fields
 		const int TextureLeft = iChannel < 0 ? 0 : m_BorderConstants.m_Grid.x;
 		const FCanvasRect TextureRect(TextureLeft, Layout.m_HeaderHeight, TextureLeft + ChannelRect.GetWidth(), Rect.GetHeight());
 		pCanvas->PaintCustom(ChannelRect, TextureRect, &m_BorderAttrib, F_COLOR_WHITE);
@@ -611,7 +598,7 @@ void APatternView::PaintBorders(FCanvas* pCanvas, const FCanvasRect& Rect, int n
 // ----------------------------------------------------------------
 void APatternView::PaintVisualization(FCanvas* pCanvas, const FCanvasRect& Rect, int nChannels, const LMetrics& Metrics, const LColors& Colors) const
 {
-	if (m_Visualization == AVisualization::OFF || UsesSpectrum() || UsesPixelEffect())
+	if (m_Visualization == AVisualization::OFF || IsSpectrumActive() || IsPixelEffectsActive())
 		return;
 
 	const LBarLayout BarLayout = CalcBarLayout(Metrics.m_Layout, Metrics.m_DisplayScale);
@@ -702,30 +689,29 @@ void APatternView::PaintSpectrum(FCanvas* pCanvas, const FCanvasRect& Rect, cons
 	if ((m_Visualization != AVisualization::SPECTRUM && !bPeak) || m_pSpectrumAnalyzer == nullptr)
 		return;
 
-	FCanvasRect SpectrumRect = Rect;
-	SpectrumRect.TranslateLeft(Metrics.m_Layout.GetChannelX(0));
+	FCanvasRect ContentRect = Rect;
+	ContentRect.TranslateLeft(Metrics.m_Layout.GetChannelX(0));
 
 	const int nBars = m_pSpectrumAnalyzer->GetNumBars();
-	const int TotalWidth = SpectrumRect.GetWidth();
-	const int AreaHeight = SpectrumRect.GetHeight();
+	const int ContentWidth = ContentRect.GetWidth();
+	const int ContentHeight = ContentRect.GetHeight();
 	const int Inset = ScaleToDisplay(1, Metrics.m_DisplayScale);
 	const bool bDrawPeak = bPeak && m_SpectrumPeaks.GetNum() == nBars;
 
 	for (int iBar = 0; iBar < nBars; iBar++)
 	{
 		const float32 Magnitude = m_pSpectrumAnalyzer->GetBar(iBar);
-		const int BarHeight = FMath::RoundToInt32(Magnitude * float32(AreaHeight));
-		const int BarLeft = SpectrumRect.GetLeft() + iBar * TotalWidth / nBars;
-		const int BarRight = SpectrumRect.GetLeft() + (iBar + 1) * TotalWidth / nBars - 1;
+		const int BarHeight = FMath::RoundToInt32(Magnitude * float32(ContentHeight));
+		const int BarLeft = ContentRect.GetLeft() + iBar * ContentWidth / nBars;
+		const int BarRight = ContentRect.GetLeft() + (iBar + 1) * ContentWidth / nBars - 1;
 
 		if (BarHeight > 0)
 		{
-			// Texture coordinates stay unscaled so shader dot pattern keeps the same apparent size
 			const int PatternHeight = UnscaleFromDisplay(BarHeight, Metrics.m_DisplayScale);
 			const int PatternWidth = UnscaleFromDisplay(BarRight - BarLeft, Metrics.m_DisplayScale);
 
 			const FCanvasRect TextureRect(0, PatternHeight, PatternWidth, 0);
-			const FCanvasRect ScreenRect(BarLeft, SpectrumRect.GetBottom() - BarHeight, BarRight, SpectrumRect.GetBottom());
+			const FCanvasRect ScreenRect(BarLeft, ContentRect.GetBottom() - BarHeight, BarRight, ContentRect.GetBottom());
 
 			const float32 ColorBlend = FClamp01(Magnitude * 8.0f);
 			const FColor32 BarColor = FColorTransfer::ToSRGB8(FMath::Lerp(Colors.VisualizationLoLinear, Colors.VisualizationHiLinear, ColorBlend));
@@ -735,10 +721,10 @@ void APatternView::PaintSpectrum(FCanvas* pCanvas, const FCanvasRect& Rect, cons
 
 		if (bDrawPeak)
 		{
-			const int PeakHeight = FMath::RoundToInt32(m_SpectrumPeaks[iBar].m_Peak * float32(AreaHeight));
+			const int PeakHeight = FMath::RoundToInt32(m_SpectrumPeaks[iBar].m_Peak * float32(ContentHeight));
 			if (PeakHeight > 0)
 			{
-				const int y = SpectrumRect.GetBottom() - PeakHeight - Inset;
+				const int y = ContentRect.GetBottom() - PeakHeight - Inset;
 				pCanvas->PaintLine(ivec2(BarLeft, y), ivec2(BarRight, y), Colors.VisualizationHi);
 			}
 		}
@@ -746,18 +732,18 @@ void APatternView::PaintSpectrum(FCanvas* pCanvas, const FCanvasRect& Rect, cons
 }
 
 // ----------------------------------------------------------------
-// Function:	PaintPixelEffect
+// Function:	PaintPixelEffects
 // Description:	N/A
 // ----------------------------------------------------------------
-void APatternView::PaintPixelEffect(FCanvas* pCanvas, const FCanvasRect& Rect, const LMetrics& Metrics) const
+void APatternView::PaintPixelEffects(FCanvas* pCanvas, const FCanvasRect& Rect, const LMetrics& Metrics) const
 {
-	if (!UsesPixelEffect())
+	if (!IsPixelEffectsActive())
 		return;
 
-	FCanvasRect EffectRect = Rect;
-	EffectRect.TranslateLeft(Metrics.m_Layout.GetChannelX(0));
-	EffectRect.TranslateTop(Metrics.m_Layout.m_HeaderHeight);
-	m_PixelEffect.Paint(pCanvas, EffectRect);
+	FCanvasRect ContentRect = Rect;
+	ContentRect.TranslateLeft(Metrics.m_Layout.GetChannelX(0));
+	ContentRect.TranslateTop(Metrics.m_Layout.m_HeaderHeight);
+	m_PixelEffects.Paint(pCanvas, ContentRect);
 }
 
 // ----------------------------------------------------------------
@@ -778,8 +764,6 @@ void APatternView::PaintHighlight(const FStyleSheet* pStyleSheet, FCanvas* pCanv
 	const float32 Position = GetHighlightPosition();
 	const int iRow = int(Position);
 	const int RowY = Layout.GetRowY(iRow) + FMath::RoundToInt32(float32(Layout.GetRowY(iRow + 1) - Layout.GetRowY(iRow)) * (Position - float32(iRow)));
-
-	// Highlight spans the gutter and every channel that is in view
 	const int y = Rect.GetTop() + Rows.m_PatternY + RowY;
 	const int Right = FMin(Rect.GetLeft() + Layout.GetChannelX(nChannels - 1) + Layout.m_ColumnWidth, Rect.GetRight());
 	pStyleSheet->PaintBrush(pCanvas, "Highlight", FCanvasRect(Rect.GetLeft(), y, Right, y + Layout.m_RowHeight));

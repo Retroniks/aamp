@@ -1,5 +1,5 @@
 // ----------------------------------------------------------------
-// File: pixeleffect.cpp
+// File: pixeleffects.cpp
 //
 // Copyright (C) Marcus Buretorp
 // ----------------------------------------------------------------
@@ -11,7 +11,7 @@
 #include <framework/graphics/raster/bitmaptools.h>
 #include <framework/graphics/renderer/rendercontext.h>
 #include <framework/audio/dsp/dsp_spectrumanalyzer.h>
-#include "pixeleffect.h"
+#include "pixeleffects.h"
 
 static constexpr int PIXEL_SIZE = 3;			// Size of a cell in pixels at display scale 1
 static constexpr int FEED_ROWS = 2;				// Feed rows at grid edge, hidden outside the view
@@ -77,7 +77,7 @@ static constexpr APixelPaletteKey WATERFALL_PALETTE_KEYS[] =
 };
 F_ASSERT_STATIC(WATERFALL_PALETTE_KEYS[0].m_Energy == 0.0f && WATERFALL_PALETTE_KEYS[F_ARRAY_LENGTH(WATERFALL_PALETTE_KEYS) - 1].m_Energy == 1.0f);
 
-// Modes in the order of APixelMode
+// Modes in the order of LMode
 static constexpr APixelModeInfo MODES[] =
 {
 	// Fire
@@ -104,36 +104,36 @@ static constexpr APixelModeInfo MODES[] =
 		1.0f
 	}
 };
-F_ASSERT_STATIC(F_ARRAY_LENGTH(MODES) == APixelEffect::NUM_MODES);
+F_ASSERT_STATIC(F_ARRAY_LENGTH(MODES) == APixelEffects::NUM_MODES);
 
 // ----------------------------------------------------------------
 // Function:	GetModeIndex
 // Description:	N/A
 // ----------------------------------------------------------------
-static int GetModeIndex(APixelMode Mode)
+static int GetModeIndex(APixelEffects::LMode Mode)
 {
 	const int iMode = int(Mode);
-	F_ASSERT(iMode >= 0 && iMode < APixelEffect::NUM_MODES);
+	F_ASSERT(iMode >= 0 && iMode < APixelEffects::NUM_MODES);
 	return iMode;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 // ----------------------------------------------------------------
-// Function:	APixelEffect
+// Function:	APixelEffects
 // Description:	N/A
 // ----------------------------------------------------------------
-APixelEffect::APixelEffect()
+APixelEffects::APixelEffects()
 {
-	m_PaintAttrib.SetShader("pixeleffect");
+	m_PaintAttrib.SetShader("pixeleffects");
 	m_PaintAttrib.SetBlendMode(F_GPU_BLENDMODE_ALPHABLEND);
 }
 
 // ----------------------------------------------------------------
-// Function:	~APixelEffect
+// Function:	~APixelEffects
 // Description:	N/A
 // ----------------------------------------------------------------
-APixelEffect::~APixelEffect()
+APixelEffects::~APixelEffects()
 {
 	Release();
 }
@@ -142,9 +142,9 @@ APixelEffect::~APixelEffect()
 // Function:	Update
 // Description:	N/A
 // ----------------------------------------------------------------
-void APixelEffect::Update(const FStepInfo& StepInfo, const ivec2& AreaSize, int DisplayScale, APixelMode Mode)
+void APixelEffects::Update(const FStepInfo& StepInfo, const ivec2& ContentSize, int DisplayScale, LMode Mode)
 {
-	if (AreaSize.x <= 0 || AreaSize.y <= 0)
+	if (ContentSize.x <= 0 || ContentSize.y <= 0)
 		return;
 
 	// Clear when switching mode
@@ -157,7 +157,7 @@ void APixelEffect::Update(const FStepInfo& StepInfo, const ivec2& AreaSize, int 
 	const APixelModeInfo& Info = MODES[GetModeIndex(m_Mode)];
 
 	m_PixelSize = FMax(1, PIXEL_SIZE * DisplayScale);
-	m_Size = ivec2(FMath::DivideCeil(AreaSize.x, m_PixelSize), FMath::DivideCeil(AreaSize.y, m_PixelSize) + FEED_ROWS);
+	m_Size = ivec2(FMath::DivideCeil(ContentSize.x, m_PixelSize), FMath::DivideCeil(ContentSize.y, m_PixelSize) + FEED_ROWS);
 
 	m_StepTime = FMin(m_StepTime + StepInfo.GetDeltaTime32(), float32(MAX_STEPS) / Info.m_StepRate);
 	m_nPendingSteps = int(m_StepTime * Info.m_StepRate);
@@ -175,7 +175,7 @@ void APixelEffect::Update(const FStepInfo& StepInfo, const ivec2& AreaSize, int 
 // Function:	FeedSpectrum
 // Description:	N/A
 // ----------------------------------------------------------------
-void APixelEffect::FeedSpectrum(const FMixerDSP_SpectrumAnalyzer& Analyzer)
+void APixelEffects::FeedSpectrum(const FMixerDSP_SpectrumAnalyzer& Analyzer)
 {
 	const int nBars = FMin(Analyzer.GetNumBars(), MAX_MAGNITUDES);
 	for (int iBar = 0; iBar < MAX_MAGNITUDES; iBar++)
@@ -189,7 +189,7 @@ void APixelEffect::FeedSpectrum(const FMixerDSP_SpectrumAnalyzer& Analyzer)
 // Function:	FeedLevels
 // Description:	N/A
 // ----------------------------------------------------------------
-void APixelEffect::FeedLevels(const float32* pLevels, int nChannels, int ChannelPitch, int LeftBarX, int RightBarX, int BarWidth)
+void APixelEffects::FeedLevels(const float32* pLevels, int nChannels, int ChannelPitch, int LeftBarX, int RightBarX, int BarWidth)
 {
 	const int nLevels = FMin(nChannels * 2, MAX_MAGNITUDES);
 	for (int iLevel = 0; iLevel < MAX_MAGNITUDES; iLevel++)
@@ -203,7 +203,7 @@ void APixelEffect::FeedLevels(const float32* pLevels, int nChannels, int Channel
 // Function:	StopFeed
 // Description:	N/A
 // ----------------------------------------------------------------
-void APixelEffect::StopFeed()
+void APixelEffects::StopFeed()
 {
 	m_StepConstants.m_Grid.z = 0;
 }
@@ -212,7 +212,7 @@ void APixelEffect::StopFeed()
 // Function:	Render
 // Description:	N/A
 // ----------------------------------------------------------------
-void APixelEffect::Render(FRenderContext* pRC, int iPass, const FGpuGeometry* pUnitQuad)
+void APixelEffects::Render(FRenderContext* pRC, int iPass, const FGpuGeometry* pUnitQuad)
 {
 	if (m_Size.x == 0)
 		return;
@@ -253,7 +253,7 @@ void APixelEffect::Render(FRenderContext* pRC, int iPass, const FGpuGeometry* pU
 		pConstants->m_Grid.w = int32(m_StepSeed++);
 
 		FGpuGraphicsAttrib* pAttrib = pRC->AllocGraphicsAttrib();
-		pAttrib->SetShader("pixeleffect_step", Info.m_ShaderCombination);
+		pAttrib->SetShader("pixeleffects_step", Info.m_ShaderCombination);
 		pAttrib->SetShaderConstants(0, pConstants, sizeof(LStepConstants));
 		pAttrib->SetVertexAttribUsageMask(F_GPU_VATTRIB_BIT_POSITION);
 		pAttrib->SetTexture(0, m_aTargets[m_iCurrent]->GetColorAttachment(0), F_GPU_SAMPLER_NEAREST_CLAMP);
@@ -276,18 +276,18 @@ void APixelEffect::Render(FRenderContext* pRC, int iPass, const FGpuGeometry* pU
 // Function:	Paint
 // Description:	N/A
 // ----------------------------------------------------------------
-void APixelEffect::Paint(FCanvas* pCanvas, const FCanvasRect& AreaRect) const
+void APixelEffects::Paint(FCanvas* pCanvas, const FCanvasRect& ContentRect) const
 {
 	// Nothing to paint before the first update
 	if (m_Size.x == 0)
 		return;
 
-	// Feed rows hang outside the area and are clipped
+	// Feed rows hang outside the content and are clipped
 	const ivec2 PaintSize = m_Size * m_PixelSize;
-	const int Top = m_Mode == APixelMode::WATERFALL ? AreaRect.GetTop() - FEED_ROWS * m_PixelSize : AreaRect.GetBottom() + FEED_ROWS * m_PixelSize - PaintSize.y;
-	const FCanvasRect Rect(AreaRect.GetLeft(), Top, AreaRect.GetLeft() + PaintSize.x, Top + PaintSize.y);
+	const int Top = m_Mode == LMode::WATERFALL ? ContentRect.GetTop() - FEED_ROWS * m_PixelSize : ContentRect.GetBottom() + FEED_ROWS * m_PixelSize - PaintSize.y;
+	const FCanvasRect Rect(ContentRect.GetLeft(), Top, ContentRect.GetLeft() + PaintSize.x, Top + PaintSize.y);
 
-	pCanvas->PushViewport(AreaRect);
+	pCanvas->PushViewport(ContentRect);
 	pCanvas->PaintCustom(Rect, FCanvasRect(0, 0, m_Size.x, m_Size.y), &m_PaintAttrib);
 	pCanvas->PopViewport();
 }
@@ -296,7 +296,7 @@ void APixelEffect::Paint(FCanvas* pCanvas, const FCanvasRect& AreaRect) const
 // Function:	Release
 // Description:	N/A
 // ----------------------------------------------------------------
-void APixelEffect::Release()
+void APixelEffects::Release()
 {
 	m_PaintAttrib.ClearTextures();
 	for (FUniquePtr<FGpuFramebuffer>& rTarget : m_aTargets)
@@ -318,7 +318,7 @@ void APixelEffect::Release()
 // Function:	Resize
 // Description:	Follows the UI framebuffer
 // ----------------------------------------------------------------
-void APixelEffect::Resize(FGpuContext* pContext)
+void APixelEffects::Resize(FGpuContext* pContext)
 {
 	m_TargetSize = ivec2(FMax(m_TargetSize.x, FAlignUp(m_Size.x, TARGET_ALIGN)), FMax(m_TargetSize.y, FAlignUp(m_Size.y, TARGET_ALIGN)));
 
@@ -336,7 +336,7 @@ void APixelEffect::Resize(FGpuContext* pContext)
 // Function:	BindPalette
 // Description:	N/A
 // ----------------------------------------------------------------
-void APixelEffect::BindPalette(FGpuContext* pContext)
+void APixelEffects::BindPalette(FGpuContext* pContext)
 {
 	const int iMode = GetModeIndex(m_Mode);
 	const APixelModeInfo& Info = MODES[iMode];
