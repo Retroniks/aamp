@@ -12,7 +12,7 @@
 
 // ----------------------------------------------------------------
 // Class:		FMixerDSP_SpectrumAnalyzer
-// Description:	FFT-based spectrum analyzer for visualization
+// Description:	FFT-based spectrum analyzer
 // ----------------------------------------------------------------
 class FMixerDSP_SpectrumAnalyzer : public FMixerDSP
 {
@@ -34,10 +34,11 @@ public:
 	};
 
 	// Presets
-	static const LParameters PRESET_DEFAULT;		// 32 bars, full audible range
-	static const LParameters PRESET_DETAILED;		// 64 bars, full range, higher FFT resolution
+	static const LParameters PRESET_DEFAULT;	// 32 bars, full audible range
+	static const LParameters PRESET_DETAILED;	// 64 bars, full range, higher FFT resolution
 	static const LParameters PRESET_NOTES;		// 88 bars, A1 - C8, one per note (A0 octave skipped for resolution)
 
+public:
 	FMixerDSP_SpectrumAnalyzer(const LParameters& Params);
 	~FMixerDSP_SpectrumAnalyzer() = default;
 
@@ -46,10 +47,10 @@ public:
 	// Downmix the buffer to mono and accumulate the samples (audio thread only)
 	virtual void Process(const FAudioMixInfo&) override final;
 
-	// Compute FFT and update bar magnitudes (calling thread only, not re-entrant)
+	// Compute FFT and update bar magnitudes
 	void Compute();
 
-	// Returns bar magnitude (normalized linear, ~0-1 for unclipped audio) by index
+	// Returns bar magnitude by index (normalized linear, 0-1 for unclipped audio)
 	float32 GetBar(int iBar) const { return m_Bars[iBar]; }
 	// Returns number of bars
 	int GetNumBars() const { return m_Parameters.m_nBars; }
