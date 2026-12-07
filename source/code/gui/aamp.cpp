@@ -671,7 +671,6 @@ bool AModulePlayerGuiApp::CreateMainWindow()
 	GpuContextDesc.m_SwapInterval = FGpuSwapInterval::VSYNC;
 	GpuContextDesc.m_ValidationLevel = ValidationLevel;
 	GpuContextDesc.m_nExpectedDrawsPerFrame = 256;
-	GpuContextDesc.m_bFavorDiscreteGPU = false;
 
 	FWindowDesc WindowDesc;
 	WindowDesc.m_Size = WindowSize;
