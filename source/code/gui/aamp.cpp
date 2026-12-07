@@ -656,7 +656,7 @@ bool AModulePlayerGuiApp::CreateMainWindow()
 	}
 	else
 	{
-		// Fallback to OpenGL3Drv if invalid index is stored in the preferences, an explicit override is left to fail
+		// Fallback to default driver if invalid index is stored in the preferences, an explicit override is left to fail
 		if (iGpuDriver < 0 || iGpuDriver >= F_ARRAY_LENGTH(g_aGpuDrivers))
 		{
 			RestorePreference("GpuDriver", iGpuDriver);
@@ -686,12 +686,12 @@ bool AModulePlayerGuiApp::CreateMainWindow()
 	if (TryCreateMainWindow(GpuDriverName, WindowDesc, GpuContextDesc))
 		return true;
 
-	// Fallback to OpenGL3Drv if the preferred driver failed to initialize
 	if (bGpuDriverOverridden || iGpuDriver == 0)
 		return false;
 
+	// Fallback to default driver if the preferred driver failed to initialize
 	RestorePreference("GpuDriver", iGpuDriver);
-	FLog::Warning("Failed to initialize %s, falling back to OpenGL3Drv", GpuDriverName.GetPtr());
+	FLog::Warning("Failed to initialize %s, falling back to %s", GpuDriverName.GetPtr(), g_aGpuDrivers[iGpuDriver].GetPtr());
 
 	return TryCreateMainWindow(g_aGpuDrivers[iGpuDriver].GetPtr(), WindowDesc, GpuContextDesc);
 }

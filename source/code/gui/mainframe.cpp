@@ -370,7 +370,7 @@ void AMainFrame::OnInitializeAudio(FAudioDriver* pAudioDriver, FModuleAudioPlaye
 // ----------------------------------------------------------------
 void AMainFrame::OnInitializeGPU(FGpuContext* pGpuContext)
 {
-	m_GpuInfoString = "Video: " + pGpuContext->GetInfo().m_DisplayName;
+	m_GpuInfoString = FStringFormat("Video: %s (%s)", pGpuContext->GetInfo().m_DisplayName.GetPtr(), pGpuContext->GetInfo().m_DeviceName.GetPtr());
 
 	RefreshDeviceInfo();
 }
