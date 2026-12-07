@@ -827,6 +827,9 @@ bool FGpuContext_Vulkan::AcquireSwapchainImage()
 	// Out of date swapchain is recreated and acquired once more before the frame goes without it
 	for (int iAttempt = 0; iAttempt < 2; iAttempt++)
 	{
+		if (IsDeviceLost())
+			return false;
+
 		// Once this frame recorded a swapchain image the recreate waits for the next frame
 		if ((m_bRecreateSurface || m_bRecreateSwapchain) && !m_bSwapchainUsedThisFrame)
 		{
@@ -853,6 +856,12 @@ bool FGpuContext_Vulkan::AcquireSwapchainImage()
 		{
 			m_bRecreateSwapchain |= AcquireResult == VK_SUBOPTIMAL_KHR;
 			return true;
+		}
+
+		if (AcquireResult == VK_ERROR_DEVICE_LOST)
+		{
+			SetDeviceLost("vkAcquireNextImageKHR");
+			return false;
 		}
 
 		m_bRecreateSwapchain = true;
@@ -1160,8 +1169,13 @@ uint64 FGpuContext_Vulkan::GetLastCompletedId() const
 	if (m_TimelineSemaphore == VK_NULL_HANDLE)
 		return 0;
 
+	if (IsDeviceLost())
+		return GetLastSubmittedId();
+
 	uint64 TimelineValue = 0;
-	vkGetSemaphoreCounterValue(m_Device, m_TimelineSemaphore, &TimelineValue);
+	if (vkGetSemaphoreCounterValue(m_Device, m_TimelineSemaphore, &TimelineValue) == VK_ERROR_DEVICE_LOST)
+		TimelineValue = GetLastSubmittedId();
+
 	return TimelineValue;
 }
 
@@ -1181,7 +1195,7 @@ void FGpuContext_Vulkan::Dispatch(FGpuCommandBufferDesc& Buffer)
 	m_FrameIndex = (m_FrameIndex + 1) % F_VULKAN_FRAMES_IN_FLIGHT;
 
 	LFrameData& rFrameData = m_aFrameData[m_FrameIndex];
-	if (rFrameData.m_SubmitId > 0)
+	if (rFrameData.m_SubmitId > 0 && !IsDeviceLost())
 	{
 		const uint64 WaitValue = rFrameData.m_SubmitId;
 		VkSemaphoreWaitInfo WaitInfo{};
@@ -1189,7 +1203,17 @@ void FGpuContext_Vulkan::Dispatch(FGpuCommandBufferDesc& Buffer)
 		WaitInfo.semaphoreCount = 1;
 		WaitInfo.pSemaphores = &m_TimelineSemaphore;
 		WaitInfo.pValues = &WaitValue;
-		vkWaitSemaphores(m_Device, &WaitInfo, UINT64_MAX);
+
+		if (vkWaitSemaphores(m_Device, &WaitInfo, UINT64_MAX) == VK_ERROR_DEVICE_LOST)
+			SetDeviceLost("vkWaitSemaphores");
+	}
+
+	// Lost device skips all GPU work but the submission counter still advances so queued deletes are released
+	if (IsDeviceLost())
+	{
+		m_LastSubmittedId.store(m_LastSubmittedId.load(std::memory_order_relaxed) + 1, std::memory_order_release);
+		FlushDeleteQueue();
+		return;
 	}
 
 	// Release staging resources from the completed frame
@@ -1283,10 +1307,14 @@ void FGpuContext_Vulkan::Dispatch(FGpuCommandBufferDesc& Buffer)
 	SubmitInfo2.signalSemaphoreInfoCount = nSignalSemaphores;
 	SubmitInfo2.pSignalSemaphoreInfos = aSignalSemaphores;
 
-	vkQueueSubmit2(m_GraphicsQueue, 1, &SubmitInfo2, VK_NULL_HANDLE);
+	const VkResult SubmitResult = vkQueueSubmit2(m_GraphicsQueue, 1, &SubmitInfo2, VK_NULL_HANDLE);
+	if (SubmitResult == VK_ERROR_DEVICE_LOST)
+		SetDeviceLost("vkQueueSubmit2");
+	else if (SubmitResult != VK_SUCCESS)
+		FLog::Error("[VulkanDrv] vkQueueSubmit2 failed (%d)", int(SubmitResult));
 
 	// Present if swapchain was used
-	if (m_bSwapchainUsedThisFrame)
+	if (m_bSwapchainUsedThisFrame && !IsDeviceLost())
 	{
 		VkPresentInfoKHR PresentInfo{};
 		PresentInfo.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
@@ -1306,6 +1334,10 @@ void FGpuContext_Vulkan::Dispatch(FGpuCommandBufferDesc& Buffer)
 			FLog::Warning("[VulkanDrv] Surface lost on present, recreating");
 			m_bRecreateSurface = true;
 			m_bRecreateSwapchain = true;
+		}
+		else if (PresentResult == VK_ERROR_DEVICE_LOST)
+		{
+			SetDeviceLost("vkQueuePresentKHR");
 		}
 		else if (PresentResult != VK_SUCCESS)
 		{
@@ -2399,6 +2431,16 @@ void FGpuContext_Vulkan::EnqueueStagingRelease(VkBuffer Buffer, const FGpuAlloca
 	Release.m_Buffer = Buffer;
 	Release.m_Allocation = Allocation;
 	rFrameData.m_StagingReleases.PushBack(Release);
+}
+
+// ----------------------------------------------------------------
+// Function:	SetDeviceLost
+// Description:	Mark the device as lost and stop all GPU work, logs once with the call that reported it
+// ----------------------------------------------------------------
+void FGpuContext_Vulkan::SetDeviceLost(const char* pCall)
+{
+	if (!m_bDeviceLost.exchange(true, std::memory_order_acq_rel))
+		FLog::Error("[VulkanDrv] Device lost in %s, rendering stopped", pCall);
 }
 
 // ----------------------------------------------------------------

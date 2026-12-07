@@ -41,7 +41,8 @@ void FGpuFence_Vulkan::Wait()
 	WaitInfo.pSemaphores = &m_pContext->GetTimelineSemaphore();
 	WaitInfo.pValues = &m_TimelineValue;
 
-	vkWaitSemaphores(m_pContext->GetDevice(), &WaitInfo, UINT64_MAX);
+	if (vkWaitSemaphores(m_pContext->GetDevice(), &WaitInfo, UINT64_MAX) == VK_ERROR_DEVICE_LOST)
+		m_pContext->SetDeviceLost("vkWaitSemaphores");
 }
 
 // ----------------------------------------------------------------

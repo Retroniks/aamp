@@ -311,7 +311,12 @@ void FGpuTransferManager_Vulkan::SubmitInitialResources()
 	SubmitInfo.pCommandBufferInfos = &CommandBufferInfo;
 	SubmitInfo.signalSemaphoreInfoCount = 1;
 	SubmitInfo.pSignalSemaphoreInfos = &SignalInfo;
-	if (vkQueueSubmit2(m_pContext->GetTransferQueue(), 1, &SubmitInfo, VK_NULL_HANDLE) != VK_SUCCESS)
+
+	// A lost device leaves the batch in flight until the drain at shutdown
+	const VkResult SubmitResult = vkQueueSubmit2(m_pContext->GetTransferQueue(), 1, &SubmitInfo, VK_NULL_HANDLE);
+	if (SubmitResult == VK_ERROR_DEVICE_LOST)
+		m_pContext->SetDeviceLost("vkQueueSubmit2");
+	else if (SubmitResult != VK_SUCCESS)
 		FLog::FatalError("[VulkanDrv] Initial-resource transfer submission failed");
 
 	m_InitialBatches.Push(FMove(m_RecordingBatch));

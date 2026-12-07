@@ -107,8 +107,11 @@ public:
 
 	// Take ownership of a staging buffer and release it when the current frame completes
 	void EnqueueStagingRelease(VkBuffer Buffer, const FGpuAllocation& Allocation);
+	// Mark the device as lost and stop all GPU work
+	void SetDeviceLost(const char* pCall);
 
 private:
+	bool IsDeviceLost() const { return m_bDeviceLost.load(std::memory_order_acquire); }
 	bool CreateInstance(const FString& ApplicationName, int ValidationLevel);
 	bool SelectPhysicalDevice(bool bFavorDiscreteGPU);
 	bool CreateDevice();
@@ -170,6 +173,7 @@ private:
 	// Timeline semaphore
 	VkSemaphore m_TimelineSemaphore = VK_NULL_HANDLE;
 	std::atomic<uint64> m_LastSubmittedId = 0;
+	std::atomic<bool> m_bDeviceLost = false;
 
 	// Physical device limits
 	VkDeviceSize m_MinUniformBufferOffsetAlignment = 256;
