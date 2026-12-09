@@ -75,7 +75,7 @@ public:
 	void UpdateApp(const FStepInfo&);
 
 	// Attach audio driver and player
-	void OnInitializeAudio(FAudioDriver* pAudioDriver, FModuleAudioPlayer* pPlayer, FAudioDecoderVoice* pDecoderVoice, const FString& ApiName);
+	void OnInitializeAudio(FAudioDriver* pAudioDriver, FModuleAudioPlayer* pPlayer, FAudioDecoderVoice* pDecoderVoice);
 	// Show GPU info
 	void OnInitializeGPU(FGpuContext* pGpuContext);
 	// Release GPU resources

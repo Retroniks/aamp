@@ -82,7 +82,7 @@ public:
 	// Reset the preferences to their defaults
 	void RestorePreferences();
 	// Fill list with platform APIs of the audio driver
-	void PopulateAudioAPIList(FArray<FString>& APIList) const;
+	void PopulateAudioApiList(FArray<FString>& ApiList) const;
 	// Fill list with style names
 	void PopulateStyleList(FArray<FString>& rStyleList) const;
 
@@ -211,7 +211,7 @@ private:
 	FUniquePtr<FScopeLogger> m_SmokeTestLogScope;
 
 	int m_iLastAudioDriver = 0;
-	int m_iLastAudioAPI = 0;
+	int m_iLastAudioApi = 0;
 	int m_iLastAudioRate = 0;
 	int m_LastDecodeBufferSize = 0;
 	int m_iLoadedStyle = -1;

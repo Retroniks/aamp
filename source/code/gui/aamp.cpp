@@ -76,14 +76,14 @@ constexpr FCommandLineSwitchDef A_SWITCH_GPU_RECORD_PIPELINES = { 0, "gpu-record
 
 // Audio drivers
 const FStaticString g_aAudioDrivers[] = {
-#if F_WITH_AUDIODRV_SDL
-	"FAudioDriver_SDL",
-#endif
 #if F_WITH_AUDIODRV_MINIAUDIO
 	"FAudioDriver_MiniAudio",
 #endif
 #if F_WITH_AUDIODRV_PORTAUDIO
 	"FAudioDriver_PortAudio",
+#endif
+#if F_WITH_AUDIODRV_SDL
+	"FAudioDriver_SDL",
 #endif
 };
 
@@ -406,9 +406,14 @@ bool AModulePlayerGuiApp::GetInterpolation(const FModuleSong& Song) const
 void AModulePlayerGuiApp::SetPreferences(const FPropertyMapStringKey& Preferences)
 {
 	const bool bStyleChanged = Preferences.ReturnPropertyValue<int>("Style") != m_Preferences.ReturnPropertyValue<int>("Style");
+	const bool bAudioDriverChanged = Preferences.ReturnPropertyValue<int>("AudioDriver") != m_Preferences.ReturnPropertyValue<int>("AudioDriver");
+
 	m_Preferences = Preferences;
+
 	if (bStyleChanged)
 		m_Preferences.SetPropertyValue("Hue", 0);
+	if (bAudioDriverChanged)
+		m_Preferences.SetPropertyValue("API", 0);
 
 	ApplyPreferences();
 	SavePreferences();
@@ -486,23 +491,32 @@ void AModulePlayerGuiApp::RestorePreferences()
 }
 
 // ----------------------------------------------------------------
-// Function:	PopulateAudioAPIList
+// Function:	PopulateAudioApiList
 // Description:	N/A
 // ----------------------------------------------------------------
-void AModulePlayerGuiApp::PopulateAudioAPIList(FArray<FString>& APIList) const
+void AModulePlayerGuiApp::PopulateAudioApiList(FArray<FString>& ApiList) const
 {
-	if (m_AudioDriver)
+	FSharedPtr<FAudioDriver> AudioDriver = m_AudioDriver;
+	if (AudioDriver == nullptr)
 	{
-		const auto PlatformAPIs = m_AudioDriver->EnumerateAPI();
+		const uint iAudioDriver = m_Preferences.ReturnPropertyValue<int>("AudioDriver");
+		if (iAudioDriver < F_ARRAY_LENGTH(g_aAudioDrivers))
+			AudioDriver = FClassFactory::Create(g_aAudioDrivers[iAudioDriver]);
+	}
 
-		APIList.PushBack("Auto");
+	if (AudioDriver != nullptr)
+	{
+		const auto PlatformApis = AudioDriver->EnumerateApi();
 
-		for (const auto& API : PlatformAPIs)
-			APIList.PushBack(API.m_Name);
+		ApiList.Reserve(PlatformApis.GetNum() + 1);
+		ApiList.PushBack("Auto");
+
+		for (const auto& Api : PlatformApis)
+			ApiList.PushBack(Api.m_Name);
 	}
 	else
 	{
-		APIList = { "<error>" };
+		ApiList = { "<error>" };
 	}
 }
 
@@ -1120,20 +1134,16 @@ bool AModulePlayerGuiApp::ApplyAudioDriverChanges()
 	const auto DecodeBufferSize = m_Preferences.ReturnPropertyValue<int>("DecodeBufferSize");
 	const auto iAudioDriver = m_Preferences.ReturnPropertyValue<int>("AudioDriver");
 	const auto iAudioRate = m_Preferences.ReturnPropertyValue<int>("SampleRate");
-	auto iAudioAPI = m_Preferences.ReturnPropertyValue<int>("API");
+	auto iAudioApi = m_Preferences.ReturnPropertyValue<int>("API");
 
-	if (m_AudioDriver != nullptr)
+	if (m_AudioDriver != nullptr &&
+		iAudioDriver == m_iLastAudioDriver &&
+		iAudioApi == m_iLastAudioApi &&
+		iAudioRate == m_iLastAudioRate &&
+		DecodeBufferSize == m_LastDecodeBufferSize)
 	{
-		if (iAudioDriver != m_iLastAudioDriver)
-		{
-			// Platform APIs belong to a driver, so switching drivers resets the API
-			RestorePreference("API", iAudioAPI);
-		}
-		else if (iAudioAPI == m_iLastAudioAPI && iAudioRate == m_iLastAudioRate && DecodeBufferSize == m_LastDecodeBufferSize)
-		{
-			// Nothing changed
-			return true;
-		}
+		// Nothing changed
+		return true;
 	}
 
 	// Notify mainframe that audio is shutting down
@@ -1157,20 +1167,14 @@ bool AModulePlayerGuiApp::ApplyAudioDriverChanges()
 	if (iAudioRate >= 0 && iAudioRate < F_ARRAY_LENGTH(aSampleRates))
 		AudioInitInfo.m_SampleRate = aSampleRates[iAudioRate];
 
-	FString AudioApiName;
-	if (iAudioAPI > 0)
+	if (iAudioApi > 0)
 	{
-		const auto PlatformAPIs = m_AudioDriver->EnumerateAPI();
+		const auto PlatformApis = m_AudioDriver->EnumerateApi();
 
-		if (PlatformAPIs.IsValidIndex(iAudioAPI - 1))
-		{
-			AudioInitInfo.m_PlatformAPI = PlatformAPIs[iAudioAPI - 1].m_PlatformAPI;
-			AudioApiName = PlatformAPIs[iAudioAPI - 1].m_Name;
-		}
+		if (PlatformApis.IsValidIndex(iAudioApi - 1))
+			AudioInitInfo.m_PlatformApi = PlatformApis[iAudioApi - 1].m_PlatformApi;
 		else
-		{
-			RestorePreference("API", iAudioAPI);
-		}
+			RestorePreference("API", iAudioApi);
 	}
 
 	if (!m_AudioDriver->Install(AudioInitInfo))
@@ -1181,7 +1185,7 @@ bool AModulePlayerGuiApp::ApplyAudioDriverChanges()
 
 	// Remember what is applied, after the driver exists
 	m_iLastAudioDriver = iAudioDriver;
-	m_iLastAudioAPI = iAudioAPI;
+	m_iLastAudioApi = iAudioApi;
 	m_iLastAudioRate = iAudioRate;
 	m_LastDecodeBufferSize = DecodeBufferSize;
 
@@ -1195,7 +1199,7 @@ bool AModulePlayerGuiApp::ApplyAudioDriverChanges()
 	m_Player->SetVisualize(true);
 
 	// Initialize mainframe audio
-	m_MainFrame->OnInitializeAudio(m_AudioDriver.GetPtr(), m_Player.GetPtr(), &m_DecoderVoiceGroup->GetVoice(0), AudioApiName);
+	m_MainFrame->OnInitializeAudio(m_AudioDriver.GetPtr(), m_Player.GetPtr(), &m_DecoderVoiceGroup->GetVoice(0));
 
 	return true;
 }

@@ -345,7 +345,7 @@ void AMainFrame::UpdateApp(const FStepInfo& StepInfo)
 // Function:	OnInitializeAudio
 // Description:	N/A
 // ----------------------------------------------------------------
-void AMainFrame::OnInitializeAudio(FAudioDriver* pAudioDriver, FModuleAudioPlayer* pPlayer, FAudioDecoderVoice* pDecoderVoice, const FString& ApiName)
+void AMainFrame::OnInitializeAudio(FAudioDriver* pAudioDriver, FModuleAudioPlayer* pPlayer, FAudioDecoderVoice* pDecoderVoice)
 {
 	m_pAudioDriver = pAudioDriver;
 	m_pPlayer = pPlayer;
@@ -353,16 +353,13 @@ void AMainFrame::OnInitializeAudio(FAudioDriver* pAudioDriver, FModuleAudioPlaye
 
 	m_PatternView->Initialize(m_pAudioDriver, m_pPlayer, &m_Info);
 
-	// Strip "FAudioDriver_" prefix to get friendly driver name
-	const FString ClassName = m_pAudioDriver->GetClassName();
-	const FString Prefix("FAudioDriver_");
-	const FString FriendlyName = ClassName.BeginsWith(Prefix, true) ? ClassName.GetSubstring(Prefix.GetLength()) : ClassName;
+	const FString ApiName = m_pAudioDriver->GetInstalledApi();
 	const int SampleRate = m_pAudioDriver->GetMixer().GetMixInfo().m_SampleRate;
 
-	if (!ApiName.IsEmpty())
-		m_AudioDeviceInfoWidget->SetText(FStringFormat("Audio: %s (%s) %i Hz", FriendlyName.GetPtr(), ApiName.GetPtr(), SampleRate));
+	if (ApiName.IsNonEmpty())
+		m_AudioDeviceInfoWidget->SetText(FStringFormat("Audio: %s %i Hz", ApiName.GetPtr(), SampleRate));
 	else
-		m_AudioDeviceInfoWidget->SetText(FStringFormat("Audio: %s %i Hz", FriendlyName.GetPtr(), SampleRate));
+		m_AudioDeviceInfoWidget->SetText(FStringFormat("Audio: %i Hz", SampleRate));
 }
 
 // ----------------------------------------------------------------
