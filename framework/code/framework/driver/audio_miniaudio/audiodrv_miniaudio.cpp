@@ -32,7 +32,8 @@ public:
 	virtual void Stop() override;
 	virtual bool IsStarted() override;
 	virtual float32 GetLoad() const override { return 0.0f; }
-	virtual FArray<FAudioApiInfo> EnumerateAPI() const override;
+	virtual FString GetInstalledApi() const override;
+	virtual FArray<FAudioApiInfo> EnumerateApi() const override;
 
 	ma_backend GetBackend(const FAudioInitInfo&, bool& bOutExclusive);
 
@@ -165,30 +166,43 @@ bool FAudioDriver_MiniAudio::IsStarted()
 }
 
 // ----------------------------------------------------------------
-// Function:	EnumerateAPI
+// Function:	GetInstalledApi
 // Description:	N/A
 // ----------------------------------------------------------------
-FArray<FAudioApiInfo> FAudioDriver_MiniAudio::EnumerateAPI() const
+FString FAudioDriver_MiniAudio::GetInstalledApi() const
 {
-	FArray<FAudioApiInfo> ApiList;
+	if (ma_device_get_state(&m_Device) == ma_device_state_uninitialized)
+		return "";
 
+	return ma_get_backend_name(m_Device.pContext->backend);
+}
+
+// ----------------------------------------------------------------
+// Function:	EnumerateApi
+// Description:	N/A
+// ----------------------------------------------------------------
+FArray<FAudioApiInfo> FAudioDriver_MiniAudio::EnumerateApi() const
+{
 	size_t nBackends = 0;
 	ma_backend aBackends[MA_BACKEND_COUNT];
 	ma_get_enabled_backends(aBackends, MA_BACKEND_COUNT, &nBackends);
+
+	FArray<FAudioApiInfo> ApiList;
+	ApiList.Reserve(nBackends + 1);
 
 	for (size_t i = 0; i < nBackends; i++)
 	{
 		FAudioApiInfo ApiInfo;
 		ApiInfo.m_Name = ma_get_backend_name(aBackends[i]);
-		ApiInfo.m_PlatformAPI = aBackends[i];
+		ApiInfo.m_PlatformApi = aBackends[i];
 		ApiList.PushBack(ApiInfo);
 
 #ifdef F_PLATFORM_WINDOWS
 		// Add exclusive WASAPI to the list
-		if (ApiInfo.m_PlatformAPI == ma_backend_wasapi)
+		if (ApiInfo.m_PlatformApi == ma_backend_wasapi)
 		{
 			ApiInfo.m_Name += " Exclusive";
-			ApiInfo.m_PlatformAPI |= MINIAUDIO_EXCLUSIVE_BIT;
+			ApiInfo.m_PlatformApi |= MINIAUDIO_EXCLUSIVE_BIT;
 			ApiList.PushBack(ApiInfo);
 		}
 #endif
@@ -203,13 +217,13 @@ FArray<FAudioApiInfo> FAudioDriver_MiniAudio::EnumerateAPI() const
 // ----------------------------------------------------------------
 ma_backend FAudioDriver_MiniAudio::GetBackend(const FAudioInitInfo& InitInfo, bool& bOutExclusive)
 {
-	if (InitInfo.m_PlatformAPI != F_AUDIO_DEFAULT_API)
+	if (InitInfo.m_PlatformApi != F_AUDIO_DEFAULT_API)
 	{
-		const int iBackend = InitInfo.m_PlatformAPI & (MINIAUDIO_EXCLUSIVE_BIT - 1);
+		const int iBackend = InitInfo.m_PlatformApi & (MINIAUDIO_EXCLUSIVE_BIT - 1);
 
 		if (iBackend >= 0 && iBackend < ma_backend_null)
 		{
-			bOutExclusive = (InitInfo.m_PlatformAPI & MINIAUDIO_EXCLUSIVE_BIT) != 0;
+			bOutExclusive = (InitInfo.m_PlatformApi & MINIAUDIO_EXCLUSIVE_BIT) != 0;
 			return ma_backend(iBackend);
 		}
 	}

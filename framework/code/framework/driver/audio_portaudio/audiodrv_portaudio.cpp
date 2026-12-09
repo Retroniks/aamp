@@ -37,12 +37,14 @@ public:
 	virtual void Stop() override;
 	virtual bool IsStarted() override;
 	virtual float32 GetLoad() const override;
-	virtual FArray<FAudioApiInfo> EnumerateAPI() const override;
+	virtual FString GetInstalledApi() const override { return m_InstalledApiName; }
+	virtual FArray<FAudioApiInfo> EnumerateApi() const override;
 
 	PaHostApiIndex GetHostApiIndex(const FAudioInitInfo& InitInfo, bool& bOutExclusive);
 
 private:
 	PaStream* m_pStream = nullptr;
+	FString m_InstalledApiName;
 };
 
 F_CLASS_REGISTER_EX(FAudioDriver_PortAudio, "PortAudioDrv");
@@ -149,9 +151,10 @@ bool FAudioDriver_PortAudio::Install(const FAudioInitInfo& InitInfo)
 		PaAlsa_EnableRealtimeScheduling(m_pStream, true);
 #endif
 
-	// Get obtained stream info
-	const PaStreamInfo* pStreamInfo = Pa_GetStreamInfo(m_pStream);
+	m_InstalledApiName = pHostApiInfo->name;
 
+	// Log API and stream info
+	const PaStreamInfo* pStreamInfo = Pa_GetStreamInfo(m_pStream);
 	FLog::Info("[PortAudioDrv] Installed successfully (API: %s, Sample Rate: %i Hz, Latency: %i ms)", pHostApiInfo->name, FMath::RoundToInt32(pStreamInfo->sampleRate), FMath::RoundToInt32(1000 * pStreamInfo->outputLatency));
 
 	// Initialize mixer
@@ -170,6 +173,7 @@ void FAudioDriver_PortAudio::Uninstall()
 	Pa_CloseStream(m_pStream);
 
 	m_pStream = nullptr;
+	m_InstalledApiName.Clear();
 }
 
 // ----------------------------------------------------------------
@@ -223,22 +227,24 @@ float32 FAudioDriver_PortAudio::GetLoad() const
 
 
 // ----------------------------------------------------------------
-// Function:	EnumerateAPI
+// Function:	EnumerateApi
 // Description:	N/A
 // ----------------------------------------------------------------
-FArray<FAudioApiInfo> FAudioDriver_PortAudio::EnumerateAPI() const
+FArray<FAudioApiInfo> FAudioDriver_PortAudio::EnumerateApi() const
 {
-	FArray<FAudioApiInfo> ApiList;
+	const PaHostApiIndex HostApiCount = Pa_GetHostApiCount();
 
-	auto HostApiCount = Pa_GetHostApiCount();
-	for (decltype(HostApiCount) i = 0; i < HostApiCount; i++)
+	FArray<FAudioApiInfo> ApiList;
+	ApiList.Reserve(HostApiCount + 1);
+
+	for (PaHostApiIndex i = 0; i < HostApiCount; i++)
 	{
-		const PaHostApiInfo* pHostAPI = Pa_GetHostApiInfo(i);
-		if (pHostAPI)
+		const PaHostApiInfo* pHostApi = Pa_GetHostApiInfo(i);
+		if (pHostApi)
 		{
 			FAudioApiInfo ApiInfo;
-			ApiInfo.m_Name = pHostAPI->name;
-			ApiInfo.m_PlatformAPI = i;
+			ApiInfo.m_Name = pHostApi->name;
+			ApiInfo.m_PlatformApi = i;
 
 #ifdef F_PLATFORM_WINDOWS
 			ApiInfo.m_Name.Replace("Windows ", "");
@@ -248,10 +254,10 @@ FArray<FAudioApiInfo> FAudioDriver_PortAudio::EnumerateAPI() const
 
 #ifdef F_PLATFORM_WINDOWS
 			// Add exclusive WASAPI to the list
-			if (pHostAPI->type == paWASAPI)
+			if (pHostApi->type == paWASAPI)
 			{
 				ApiInfo.m_Name += " Exclusive";
-				ApiInfo.m_PlatformAPI |= PORTAUDIO_EXCLUSIVE_BIT;
+				ApiInfo.m_PlatformApi |= PORTAUDIO_EXCLUSIVE_BIT;
 				ApiList.PushBack(ApiInfo);
 			}
 #endif
@@ -267,14 +273,14 @@ FArray<FAudioApiInfo> FAudioDriver_PortAudio::EnumerateAPI() const
 // ----------------------------------------------------------------
 PaHostApiIndex FAudioDriver_PortAudio::GetHostApiIndex(const FAudioInitInfo& InitInfo, bool& bOutExclusive)
 {
-	if (InitInfo.m_PlatformAPI != F_AUDIO_DEFAULT_API)
+	if (InitInfo.m_PlatformApi != F_AUDIO_DEFAULT_API)
 	{
 		const auto nHostApi = Pa_GetHostApiCount();
-		const auto iHostApi = InitInfo.m_PlatformAPI & (PORTAUDIO_EXCLUSIVE_BIT - 1);
+		const auto iHostApi = InitInfo.m_PlatformApi & (PORTAUDIO_EXCLUSIVE_BIT - 1);
 
 		if (iHostApi >= 0 && iHostApi < nHostApi)
 		{
-			bOutExclusive = (InitInfo.m_PlatformAPI & PORTAUDIO_EXCLUSIVE_BIT) != 0;
+			bOutExclusive = (InitInfo.m_PlatformApi & PORTAUDIO_EXCLUSIVE_BIT) != 0;
 			return PaHostApiIndex(iHostApi);
 		}
 	}

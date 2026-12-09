@@ -24,7 +24,7 @@ struct FAudioApiInfo
 	// API name
 	FString m_Name;
 	// API identifer
-	int m_PlatformAPI;
+	int m_PlatformApi;
 };
 
 // ----------------------------------------------------------------
@@ -38,7 +38,7 @@ struct FAudioInitInfo
 	// Sample rate
 	int m_SampleRate = F_AUDIO_DEFAULT_RATE;
 	// Backend API to use
-	int m_PlatformAPI = F_AUDIO_DEFAULT_API;
+	int m_PlatformApi = F_AUDIO_DEFAULT_API;
 };
 
 // ----------------------------------------------------------------
@@ -62,8 +62,10 @@ public:
 	virtual bool IsStarted() pure;
 	// Returns CPU load [0, 1]
 	virtual float32 GetLoad() const pure;
+	// Returns the name of the installed API
+	virtual FString GetInstalledApi() const pure;
 	// Enumare all platform specific APIs
-	virtual FArray<FAudioApiInfo> EnumerateAPI() const pure;
+	virtual FArray<FAudioApiInfo> EnumerateApi() const pure;
 
 	// Mixer access
 	FAudioMixer& GetMixer() { return m_Mixer; }
