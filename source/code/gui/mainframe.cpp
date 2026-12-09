@@ -1681,7 +1681,7 @@ bool AMainFrame::Event_FilterType(FUserInterface* pUI, const FSharedPtr<FWidgetE
 // Function:	Event_Play
 // Description:	N/A
 // ----------------------------------------------------------------
-bool AMainFrame::Event_Play(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
+bool AMainFrame::Event_Play(FUserInterface*, const FSharedPtr<FWidgetEvent>& Event)
 {
 	FSharedPtr<APlaylistSongWidget> Selected = m_PlaylistSelectionGroup->GetFirstSelected();
 
@@ -1697,7 +1697,11 @@ bool AMainFrame::Event_Play(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 
 		m_Playlist.SetPlaying(Selected->GetOrder());
 
-		Play(false);
+		// Scroll to the song only when is sent from the Play button
+		const FSharedPtr<FWidget>& Source = Event->GetSource();
+		const bool bScrollTo = Source != nullptr && Source->GetName() == "MainFrame.Play";
+		
+		Play(bScrollTo);
 	}
 
 	m_PlaylistSelectionGroup->SelectNone(false);
