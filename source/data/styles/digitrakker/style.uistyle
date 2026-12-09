@@ -215,8 +215,7 @@
 	// Menu bar
 	"MainFrame.DeviceInfo":
 	{
-		join: "FTextBox",
-		"Margin": "0, 1pt, 0, 2pt"
+		join: "FTextBox"
 	},
 
 	// Playlist column

@@ -115,7 +115,8 @@ bool AMainFrame::Setup(const FPropertyMapStringKey& Properties)
 	m_PlaylistSelectionGroup = FindChildChecked("MainFrame.PlaylistSelectionGroup");
 	m_PlaylistFilterWidget = FindChildChecked("MainFrame.PlaylistFilter");
 	m_PlaybackInfoWidget = FindChildChecked("MainFrame.PlaybackInfo");
-	m_DeviceInfoWidget = FindChildChecked("MainFrame.DeviceInfo");
+	m_AudioDeviceInfoWidget = FindChildChecked("MainFrame.AudioDeviceInfo");
+	m_GPUDeviceInfoWidget = FindChildChecked("MainFrame.GPUDeviceInfo");
 	m_InstrumentsWidget = FindChildChecked("MainFrame.Instruments");
 	m_TrackerNameWidget = FindChildChecked("MainFrame.TrackerName");
 	m_VolumeIconWidget = FindChildChecked("MainFrame.VolumeIcon");
@@ -357,11 +358,9 @@ void AMainFrame::OnInitializeAudio(FAudioDriver* pAudioDriver, FModuleAudioPlaye
 	const int SampleRate = m_pAudioDriver->GetMixer().GetMixInfo().m_SampleRate;
 
 	if (!ApiName.IsEmpty())
-		m_AudioInfoString = FStringFormat("Audio: %s (%s) %i Hz", FriendlyName.GetPtr(), ApiName.GetPtr(), SampleRate);
+		m_AudioDeviceInfoWidget->SetText(FStringFormat("Audio: %s (%s) %i Hz", FriendlyName.GetPtr(), ApiName.GetPtr(), SampleRate));
 	else
-		m_AudioInfoString = FStringFormat("Audio: %s %i Hz", FriendlyName.GetPtr(), SampleRate);
-
-	RefreshDeviceInfo();
+		m_AudioDeviceInfoWidget->SetText(FStringFormat("Audio: %s %i Hz", FriendlyName.GetPtr(), SampleRate));
 }
 
 // ----------------------------------------------------------------
@@ -370,9 +369,7 @@ void AMainFrame::OnInitializeAudio(FAudioDriver* pAudioDriver, FModuleAudioPlaye
 // ----------------------------------------------------------------
 void AMainFrame::OnInitializeGPU(FGpuContext* pGpuContext)
 {
-	m_GpuInfoString = FStringFormat("Video: %s (%s)", pGpuContext->GetInfo().m_DisplayName.GetPtr(), pGpuContext->GetInfo().m_DeviceName.GetPtr());
-
-	RefreshDeviceInfo();
+	m_GPUDeviceInfoWidget->SetText(FStringFormat("Video: %s (%s)", pGpuContext->GetInfo().m_DisplayName.GetPtr(), pGpuContext->GetInfo().m_DeviceName.GetPtr()));
 }
 
 // ----------------------------------------------------------------
@@ -398,9 +395,7 @@ void AMainFrame::OnShutdownAudio()
 
 	m_PatternView->Finalize();
 
-	m_AudioInfoString = "";
-
-	RefreshDeviceInfo();
+	m_AudioDeviceInfoWidget->SetText("");
 }
 
 // ----------------------------------------------------------------
@@ -448,20 +443,6 @@ void AMainFrame::ClearFilter()
 	GetUserInterface()->UnlockMutex();
 
 	m_Playlist.Filter("");
-}
-
-// ----------------------------------------------------------------
-// Function:	RefreshDeviceInfo
-// Description:	N/A
-// ----------------------------------------------------------------
-void AMainFrame::RefreshDeviceInfo()
-{
-	if (!m_AudioInfoString.IsEmpty() && !m_GpuInfoString.IsEmpty())
-		m_DeviceInfoWidget->SetText(FStringFormat("%s | %s", m_AudioInfoString.GetPtr(), m_GpuInfoString.GetPtr()));
-	else if (!m_AudioInfoString.IsEmpty())
-		m_DeviceInfoWidget->SetText(m_AudioInfoString);
-	else
-		m_DeviceInfoWidget->SetText(m_GpuInfoString);
 }
 
 // ----------------------------------------------------------------

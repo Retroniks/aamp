@@ -33,8 +33,15 @@
 			},
 			{
 				"Class": "FTextBox",
+				"Style": "MainFrame.ModuleName",
+				"Name": "MainFrame.AudioDeviceInfo",
+				"Text": "",
+				"TextBoxFlags": "+readonly"
+			},
+			{
+				"Class": "FTextBox",
 				"Style": "MainFrame.DeviceInfo",
-				"Name": "MainFrame.DeviceInfo",
+				"Name": "MainFrame.GPUDeviceInfo",
 				"Text": "",
 				"UsageText": "Device Info",
 				"TextBoxFlags": "+readonly"
