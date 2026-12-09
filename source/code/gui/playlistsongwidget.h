@@ -19,6 +19,7 @@ class APlaylistSongWidget : public FSelectableWidget
 
 public:
 	APlaylistSongWidget();
+	~APlaylistSongWidget() = default;
 
 	// Play the song on a double click
 	virtual bool OnMouseDoubleClick(const FInputState& InputState, int Button) override;
