@@ -692,7 +692,10 @@ void APatternView::PaintLevels(FCanvas* pCanvas, const FCanvasRect& Rect, int nC
 		{
 			const int HalfWidth = ChannelRect.GetWidth() >> 1;
 			const int Inset = DisplayScale;
-			const uint8 aAlpha[2] = { F_COLOR_F2I(FClamp01(rLevels.m_aSmoothEnvelope[0])), F_COLOR_F2I(FClamp01(rLevels.m_aSmoothEnvelope[1])) };
+			const uint8 aAlpha[2] = {
+				F_COLOR_F2I(FClamp01(ToLoudness(rLevels.m_aSmoothEnvelope[0] * LevelCompensationGain))),
+				F_COLOR_F2I(FClamp01(ToLoudness(rLevels.m_aSmoothEnvelope[1] * LevelCompensationGain)))
+			};
 
 			if (aAlpha[0] > 0)
 			{
