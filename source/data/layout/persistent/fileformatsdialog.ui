@@ -1,0 +1,25 @@
+"Class": "AFileFormatsDialog",
+"Style": "FMessageBox",
+
+{
+	"Class": "FStackLayout",
+	{
+		"Class": "FLabel",
+		"Style": "FMessageBox.Caption",
+		"Text": "Supported File Formats"
+	},
+	{
+		"Class": "FStackLayout",
+		"Style": "FMessageBox.Message",
+		"Name": "FileFormats.Rows"
+	},
+	{
+		"Class": "FFlowLayoutHorizontal",
+		{
+			"Class": "FButton",
+			"Style": "FMessageBox.Button",
+			"Text": "Close",
+			"Event": "FileFormats:Close"
+		}
+	}
+}

@@ -150,6 +150,7 @@ private:
 	bool Event_Playlist_SortByFormat(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_ExportZip(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Playlist_RenderWav(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
+	bool Event_Help_FileFormats(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_Help_About(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_FilterClear(FUserInterface*, const FSharedPtr<FWidgetEvent>&);
 	bool Event_FilterType(FUserInterface*, const FSharedPtr<FWidgetEvent>&);

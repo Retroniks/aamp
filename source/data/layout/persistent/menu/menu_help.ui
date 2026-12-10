@@ -2,6 +2,11 @@
 
 {
 	"Class": "FMenuItemButton",
+	"Event": "MainFrame.Help:FileFormats",
+	"Text": "File Formats"
+},
+{
+	"Class": "FMenuItemButton",
 	"Event": "MainFrame.Help:About",
 	"Text": "About"
 }

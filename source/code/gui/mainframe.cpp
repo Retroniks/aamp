@@ -38,6 +38,7 @@
 #include "playlistsongwidget.h"
 #include "mainframe.h"
 #include "about.h"
+#include "fileformatsdialog.h"
 #include "renderwavdialog.h"
 #include "renderwavprogress.h"
 #include "aamp.h"
@@ -70,6 +71,7 @@ AMainFrame::AMainFrame()
 	m_EventHandler.Register("MainFrame.Playlist:SortByFormat", FDelegateFactory::Create<&LThisClass::Event_Playlist_SortByFormat>(this));
 	m_EventHandler.Register("MainFrame.Playlist:ExportZip", FDelegateFactory::Create<&LThisClass::Event_Playlist_ExportZip>(this), true);
 	m_EventHandler.Register("MainFrame.Playlist:RenderWav", FDelegateFactory::Create<&LThisClass::Event_Playlist_RenderWav>(this), true);
+	m_EventHandler.Register("MainFrame.Help:FileFormats", FDelegateFactory::Create<&LThisClass::Event_Help_FileFormats>(this), true);
 	m_EventHandler.Register("MainFrame.Help:About", FDelegateFactory::Create<&LThisClass::Event_Help_About>(this));
 	m_EventHandler.Register("MainFrame.PlaylistFilter:Clear", FDelegateFactory::Create<&LThisClass::Event_FilterClear>(this));
 	m_EventHandler.Register("MainFrame.PlaylistFilter:Type", FDelegateFactory::Create<&LThisClass::Event_FilterType>(this));
@@ -1573,6 +1575,17 @@ bool AMainFrame::Event_Playlist_RenderWav(FUserInterface* pUI, const FSharedPtr<
 		bCompleted = RenderWavFiles(pUI, Settings, Songs, OutputFilenames, nRendered, nFailed);
 
 	ShowMessage(pCaption, FStringFormat("%s\n%s%i rendered\n%i skipped\n%i failed", OutputDirectory.GetPtr(), bCompleted ? "" : "Cancelled\n", nRendered, nSkipped, nFailed));
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	Event_Help_FileFormats
+// Description:	N/A
+// ----------------------------------------------------------------
+bool AMainFrame::Event_Help_FileFormats(FUserInterface* pUI, const FSharedPtr<FWidgetEvent>&)
+{
+	AFileFormatsDialog::Open(pUI, m_LayerLayout);
 
 	return true;
 }
