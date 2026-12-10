@@ -43,8 +43,8 @@ aamp (An Accurate Module Player) is a portable module player built around custom
 
 - MOD (Protracker / NoiseTracker / The Ultimate Soundtracker / FastTracker and more)
 - XM (Fasttracker II)
-- S3M (Scream Tracker 3)
 - STM (Scream Tracker 2)
+- S3M (Scream Tracker 3)
 - IT (Impulse Tracker)
 - MTM (MultiTracker)
 - 669 (Composer 669 / Unis669)
