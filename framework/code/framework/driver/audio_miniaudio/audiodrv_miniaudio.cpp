@@ -12,7 +12,8 @@
 #include <framework/audio/base/audiodrv.h>
 #include <framework/audio/base/mixer/mixer.h>
 
-static constexpr int MINIAUDIO_EXCLUSIVE_BIT = F_BIT(16);
+constexpr int MINIAUDIO_EXCLUSIVE_BIT = F_BIT(16);
+constexpr const char* MINIAUDIO_EXCLUSIVE_SUFFIX = " (Exclusive)";
 
 // ----------------------------------------------------------------
 // Class:		FAudioDriver_MiniAudio
@@ -174,7 +175,11 @@ FString FAudioDriver_MiniAudio::GetInstalledApi() const
 	if (ma_device_get_state(&m_Device) == ma_device_state_uninitialized)
 		return "";
 
-	return ma_get_backend_name(m_Device.pContext->backend);
+	FString ApiName = ma_get_backend_name(m_Device.pContext->backend);
+	if (m_Device.playback.shareMode == ma_share_mode_exclusive)
+		ApiName += MINIAUDIO_EXCLUSIVE_SUFFIX;
+
+	return ApiName;
 }
 
 // ----------------------------------------------------------------
@@ -188,7 +193,7 @@ FArray<FAudioApiInfo> FAudioDriver_MiniAudio::EnumerateApi() const
 	ma_get_enabled_backends(aBackends, MA_BACKEND_COUNT, &nBackends);
 
 	FArray<FAudioApiInfo> ApiList;
-	ApiList.Reserve(nBackends + 1);
+	ApiList.Reserve(int(nBackends) + 1);
 
 	for (size_t i = 0; i < nBackends; i++)
 	{
@@ -201,7 +206,7 @@ FArray<FAudioApiInfo> FAudioDriver_MiniAudio::EnumerateApi() const
 		// Add exclusive WASAPI to the list
 		if (ApiInfo.m_PlatformApi == ma_backend_wasapi)
 		{
-			ApiInfo.m_Name += " Exclusive";
+			ApiInfo.m_Name += MINIAUDIO_EXCLUSIVE_SUFFIX;
 			ApiInfo.m_PlatformApi |= MINIAUDIO_EXCLUSIVE_BIT;
 			ApiList.PushBack(ApiInfo);
 		}
