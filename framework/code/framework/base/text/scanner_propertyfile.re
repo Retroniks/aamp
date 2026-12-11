@@ -70,9 +70,10 @@ next:
 	}
 	[^]							{
 		LogError(FStringFormat("unexpected character '%c'\n", *pToken));
-		return TOKEN_EOF;
+		goto done;
 	}
 	*/
 
+done:
 	return TOKEN_EOF;
 }

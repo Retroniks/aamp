@@ -447,11 +447,11 @@ void* FWindow_SDL::GetOSHandle()
 		struct wl_surface* surface = (struct wl_surface*)SDL_GetPointerProperty(SDL_GetWindowProperties(m_pSDLWindow), SDL_PROP_WINDOW_WAYLAND_SURFACE_POINTER, NULL);
 		return surface;
 	}
+
+	return nullptr;
 #else
 #	error "Unsupported platform"
 #endif
-
-	return nullptr;
 }
 
 // ----------------------------------------------------------------

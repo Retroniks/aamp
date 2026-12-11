@@ -139,7 +139,6 @@ static LONG WINAPI UnhandledExceptionCallback(EXCEPTION_POINTERS* pExceptionInfo
 	PrintCallstack(pExceptionInfo->ContextRecord);
 	FLog::Error("[CrashHandler] Process is aborting");
 	std::abort();
-	return EXCEPTION_CONTINUE_SEARCH;
 }
 
 // ----------------------------------------------------------------
