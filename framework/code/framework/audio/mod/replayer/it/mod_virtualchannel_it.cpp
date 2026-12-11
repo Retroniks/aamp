@@ -653,7 +653,8 @@ void FModuleVirtualChannel_IT::PitchSlideUp(int SlideValue)
 // ----------------------------------------------------------------
 void FModuleVirtualChannel_IT::PitchSlideUpLinear(int SlideValue)
 {
-	F_ASSERT(SlideValue >= -1024 && SlideValue <= 1024);
+	// Lxy without a Gxx speed can cause slide speed to read out-of-bounds
+	SlideValue = FClamp(SlideValue, -1024, 1024);
 
 	m_Flags |= FLAG_FREQ_CHANGE;
 
