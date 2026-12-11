@@ -139,10 +139,7 @@ void FAudioDriver_MiniAudio::Start()
 {
 	if (!IsStarted())
 	{
-		// For some reason the OSS implementation behaves different compared to other backends
-#ifndef F_PLATFORM_FREEBSD
 		m_Mixer.ResetSampleClock();
-#endif
 
 		ma_device_start(&m_Device);
 	}
