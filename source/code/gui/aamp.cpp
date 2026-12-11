@@ -76,14 +76,14 @@ constexpr FCommandLineSwitchDef A_SWITCH_GPU_RECORD_PIPELINES = { 0, "gpu-record
 
 // Audio drivers
 const FStaticString g_aAudioDrivers[] = {
+#if F_WITH_AUDIODRV_SDL
+	"FAudioDriver_SDL",
+#endif
 #if F_WITH_AUDIODRV_MINIAUDIO
 	"FAudioDriver_MiniAudio",
 #endif
 #if F_WITH_AUDIODRV_PORTAUDIO
 	"FAudioDriver_PortAudio",
-#endif
-#if F_WITH_AUDIODRV_SDL
-	"FAudioDriver_SDL",
 #endif
 };
 

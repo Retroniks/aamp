@@ -115,14 +115,14 @@ void APreferences::PopulateDriverList()
 	FSharedPtr<FComboBox> ComboBox = PropertyWidgetComboBox->GetValueWidget();
 	FArray<FString> DriverList;
 
+#if F_WITH_AUDIODRV_SDL
+	DriverList.PushBack("SDL");
+#endif
 #if F_WITH_AUDIODRV_MINIAUDIO
 	DriverList.PushBack("MiniAudio");
 #endif
 #if F_WITH_AUDIODRV_PORTAUDIO
 	DriverList.PushBack("PortAudio");
-#endif
-#if F_WITH_AUDIODRV_SDL
-	DriverList.PushBack("SDL");
 #endif
 
 	ComboBox->SetValues(DriverList);
