@@ -13,8 +13,6 @@ local function DisableWarnings(settings)
 
 	if settings.compiler == "clang" or settings.compiler == "clang-cl" then
 		settings.cc.flags:Add("-Wno-switch")							-- disable "enumeration value not handled in switch"
-		settings.cc.flags:Add("-Wno-assume")							-- disable "the argument to '__builtin_assume' has side effects that will be discarded"
-		settings.cc.flags:Add("-Wno-logical-op-parentheses")			-- disable "'&&' within '||'"
 	elseif settings.compiler == "gcc" then
 		settings.cc.flags:Add("-Wno-switch")							-- disable "enumeration value not handled in switch"
 		settings.cc.flags:Add("-Wno-parentheses")						-- disable "suggest parentheses around '&&' within '||'"
