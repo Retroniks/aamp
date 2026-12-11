@@ -75,6 +75,9 @@ void APlaylistSongWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas
 		return;
 	}
 
+	if (Style.m_BrushName.IsValidKey())
+		pCanvas->NewLayer();
+
 	const ivec2 DesiredSize = CalculateDesiredSize(pStyleSheet, &pCanvas->GetTextProcessor(), ContentRect.GetDimensions());
 	const bool bClipContent = DesiredSize.x >= ContentRect.GetWidth() || DesiredSize.y > ContentRect.GetHeight();
 	if (bClipContent)
