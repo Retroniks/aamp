@@ -706,7 +706,7 @@ void AMainFrame::ShowWelcomeScreen()
 
 	if (bLoadedDemoSongs)
 	{
-		Parameters.m_Message = "A few demo songs have been added and play automatically.\n\n";
+		Parameters.m_Message = "A few demo songs have been added to the playlist.\n\n";
 		InvokeEvent("MainFrame:Play", new FWidgetEvent);
 	}
 
