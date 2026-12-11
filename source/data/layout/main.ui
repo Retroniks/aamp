@@ -52,7 +52,7 @@
 			"Name": "MainFrame.Split",
 			"DividerStyle": "MainFrame.Divider.Horizontal",
 			"SplitPosition": "first",
-			"SplitPercent": int "25",
+			"SplitPercent": float "25",
 			"bResizable": bool "true",
 			"MinSplitSize": int "200",
 			"MaxSplitPercent": int "50",
