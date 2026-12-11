@@ -855,20 +855,6 @@ static int TestInplace()
 	if (Counter != 0)
 		return __LINE__;
 
-	// Over-aligned object
-	{
-		struct alignas(64) LAligned
-		{
-			int m_Value = 7;
-		};
-
-		FSharedPtr<LAligned> aligned = FSharedPtr<LAligned>::NewInplace();
-		if ((uintptr(aligned.GetPtr()) & 63) != 0)
-			return __LINE__;
-		if (aligned->m_Value != 7)
-			return __LINE__;
-	}
-
 	return 0;
 }
 

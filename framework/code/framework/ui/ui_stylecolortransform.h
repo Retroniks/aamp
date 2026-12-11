@@ -27,9 +27,9 @@ public:
 	bool Apply(const FString& Filename, FBitmap& rBitmap) const;
 
 private:
+	vec4 m_Tint = vec4(0.0f);
 	FHashSet<FString> m_BitmapPaths;
 	FColorLookupTable m_LookupTable;
 	float32 m_Hue = 0.0f;
 	float32 m_Saturation = 1.0f;
-	vec4 m_Tint = vec4(0.0f);
 };
