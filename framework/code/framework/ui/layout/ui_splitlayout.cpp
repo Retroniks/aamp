@@ -42,7 +42,7 @@ protected:
 	FSharedPtr<FDivider> m_Divider;
 	FDivider::LAxis m_Axis = FDivider::AXIS_VERTICAL;
 	LSplitPosition m_SplitPosition = SPLIT_FIXED;
-	int m_FixedPercent = 50;
+	float32 m_FixedPercent = 50.0f;
 	int m_DividerPosition = -1;
 	int m_MinSplitSize = -1;
 	int m_MinSplitPercent = -1;
@@ -74,7 +74,7 @@ bool FSplitLayout::Setup(const FPropertyMapStringKey& Properties)
 	const char* ppSplitPositionTable[] = { "fixed", "first", "second", nullptr };
 
 	m_SplitPosition = Properties.ParseEnum("SplitPosition", ppSplitPositionTable, SPLIT_FIXED);
-	m_FixedPercent = FClamp(Properties.ReturnPropertyValue<int>("SplitPercent", 50), 0, 100);
+	m_FixedPercent = FClamp(Properties.ReturnPropertyValue<float32>("SplitPercent", 50.0f), 0.0f, 100.0f);
 	m_DividerPosition = -1;
 	m_MinSplitSize = Properties.ReturnPropertyValue<int>("MinSplitSize", -1);
 	m_MinSplitPercent = Properties.ReturnPropertyValue<int>("MinSplitPercent", -1);
@@ -105,8 +105,9 @@ void FSplitLayout::SaveUserSettings(FPropertyMapStringKey& rSettings) const
 {
 	if (m_bResizable)
 	{
-		const int Extent = m_Divider->GetAxisExtent(m_Arranged.GetRect());
-		const int Percentage = Extent > 0 && m_DividerPosition >= 0 ? m_DividerPosition * 100 / Extent : m_FixedPercent;
+		const FCanvasRect LayoutRect = m_Arranged.GetLayoutRect(GetUserInterface()->GetStyleSheet());
+		const int Extent = m_Divider->GetAxisExtent(LayoutRect);
+		const float32 Percentage = Extent > 0 && m_DividerPosition >= 0 ? m_DividerPosition * 100.0f / Extent : m_FixedPercent;
 		rSettings.SetPropertyValue("SplitPercent", Percentage);
 		rSettings.SetPropertyValue("SplitPosition", FString("fixed"));
 	}
@@ -202,7 +203,7 @@ void FSplitLayoutVertical::Arrange(const FStyleSheet* pStyleSheet, FTextProcesso
 	else
 	{
 		if (m_SplitPosition == FSplitLayout::SPLIT_FIXED)
-			DividerPosition = LayoutRect.GetHeight() * m_FixedPercent / 100;
+			DividerPosition = FMath::RoundToInt32(LayoutRect.GetHeight() * m_FixedPercent / 100.0f);
 		else if (m_SplitPosition == FSplitLayout::SPLIT_FIRST_DECIDES)
 			DividerPosition = GetChild(0)->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions(), false, true).y;
 		else if (m_SplitPosition == FSplitLayout::SPLIT_SECOND_DECIDES)
@@ -319,7 +320,7 @@ void FSplitLayoutHorizontal::Arrange(const FStyleSheet* pStyleSheet, FTextProces
 	else
 	{
 		if (m_SplitPosition == FSplitLayout::SPLIT_FIXED)
-			DividerPosition = LayoutRect.GetWidth() * m_FixedPercent / 100;
+			DividerPosition = FMath::RoundToInt32(LayoutRect.GetWidth() * m_FixedPercent / 100.0f);
 		else if (m_SplitPosition == FSplitLayout::SPLIT_FIRST_DECIDES)
 			DividerPosition = GetChild(0)->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutRect.GetDimensions(), true, false).x;
 		else if (m_SplitPosition == FSplitLayout::SPLIT_SECOND_DECIDES)

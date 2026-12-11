@@ -48,7 +48,7 @@ static int FUnitTest_UIScaling()
 		FPropertyMapStringKey Properties;
 		Properties.SetPropertyValue("bResizable", true);
 		Properties.SetPropertyValue("MinSplitSize", 200);
-		Properties.SetPropertyValue("SplitPercent", 0);
+		Properties.SetPropertyValue("SplitPercent", 0.0f);
 		FPropertyMapStringKey Child;
 		Child.SetPropertyValue("Class", "FFillLayout");
 		Properties.SetMap("First", Child);
@@ -70,7 +70,7 @@ static int FUnitTest_UIScaling()
 		}
 
 		Properties.SetPropertyValue("MaxSplitSize", 300);
-		Properties.SetPropertyValue("SplitPercent", 100);
+		Properties.SetPropertyValue("SplitPercent", 100.0f);
 		Split->RemoveAllChildren();
 		if (!Split->Setup(Properties))
 			return __LINE__;
