@@ -46,7 +46,7 @@ bool FFileSystem::Walk(const FString& Directory, const FString& Pattern, bool bR
 		glob_t GlobResult{};
 		glob(FullPathAndPattern.GetPtr(), GLOB_TILDE, 0, &GlobResult);
 
-		for (int i = 0; i < GlobResult.gl_pathc; i++)
+		for (size_t i = 0; i < GlobResult.gl_pathc; i++)
 		{
 			const char* pEntry = GlobResult.gl_pathv[i];
 

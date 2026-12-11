@@ -17,7 +17,6 @@ local function DisableWarnings(settings)
 		settings.cc.flags:Add("-Wno-logical-op-parentheses")			-- disable "'&&' within '||'"
 	elseif settings.compiler == "gcc" then
 		settings.cc.flags:Add("-Wno-switch")							-- disable "enumeration value not handled in switch"
-		settings.cc.flags:Add("-Wno-sign-compare")						-- disable "comparison of integer expressions of different signedness"
 		settings.cc.flags:Add("-Wno-parentheses")						-- disable "suggest parentheses around '&&' within '||'"
 		settings.cc.flags:Add("-Wno-array-bounds")						-- disable false positive in constexpr XXH3 dispatch
 		settings.cc.flags:Add("-Wno-maybe-uninitialized")				-- disable false positive in constexpr FHashKey literals
