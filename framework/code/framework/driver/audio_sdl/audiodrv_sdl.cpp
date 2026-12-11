@@ -32,10 +32,13 @@ public:
 	virtual FString GetInstalledApi() const override;
 	virtual FArray<FAudioApiInfo> EnumerateApi() const override;
 
+	float32* GetMixBuffer(int nSamples);
+
 private:
 	bool InitSubSystem(int PlatformApi);
 
 private:
+	FArray<float32, 32> m_MixBuffer;
 	SDL_AudioStream* m_pStream = nullptr;
 	bool m_bSubSystemInitialized = false;
 };
@@ -50,10 +53,12 @@ static void SDLAudioCallback(void* pUserData, SDL_AudioStream* pStream, int Requ
 {
 	if (RequiredAmount > 0)
 	{
-		const int nFrames = RequiredAmount >> 3;
-		float32* pMixBuffer = FAllocStackAligned(float32, RequiredAmount, 32);
-
 		FAudioDriver_SDL* pAudioDrv = (FAudioDriver_SDL*)pUserData;
+
+		const int nSamples = RequiredAmount >> 2;
+		const int nFrames = nSamples / int(pAudioDrv->GetMixer().GetMixInfo().m_nChannels);
+
+		float32* pMixBuffer = pAudioDrv->GetMixBuffer(nSamples);
 		pAudioDrv->GetMixer().Mix(pMixBuffer, nFrames, true);
 
 		SDL_PutAudioStreamData(pStream, pMixBuffer, RequiredAmount);
@@ -130,6 +135,9 @@ bool FAudioDriver_SDL::Install(const FAudioInitInfo& InitInfo)
 
 	// Initialize mixer
 	m_Mixer.Initialize(AudioSpec.channels, AudioSpec.freq);
+
+	// Preallocate mix buffer
+	GetMixBuffer(BufferSizeFrames * AudioSpec.channels);
 
 	return true;
 }
@@ -212,6 +220,18 @@ FArray<FAudioApiInfo> FAudioDriver_SDL::EnumerateApi() const
 		ApiList[i] = FAudioApiInfo{ SDL_GetAudioDriver(i), i };
 
 	return ApiList;
+}
+
+// ----------------------------------------------------------------
+// Function:	GetMixBuffer
+// Description:	N/A
+// ----------------------------------------------------------------
+inline float32* FAudioDriver_SDL::GetMixBuffer(int nSamples)
+{
+	if (m_MixBuffer.GetNum() < nSamples)
+		m_MixBuffer.SetNum(nSamples);
+
+	return m_MixBuffer.GetPtr();
 }
 
 // ----------------------------------------------------------------
