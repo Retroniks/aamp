@@ -1,6 +1,6 @@
 # aamp
 
-aamp (An Accurate Module Player) is a portable module player built around custom accurate replayers and a custom high-framerate user interface. With a strong focus on correctness in every aspect, it aims to bring the best possible experience for playing your favorite tunes.
+aamp (An Accurate Module Player) is a portable module player built around custom accurate replayers and a custom high-framerate user interface. With a strong focus on correctness in every aspect, it aims to bring the best possible experience for playing your favorite tunes. It primarily supports classic PC tracker formats, as well as Amiga MOD files in various flavors.
 
 ![aamp screenshot](doc/screenshot.png)
 
@@ -20,8 +20,8 @@ aamp (An Accurate Module Player) is a portable module player built around custom
 ### Audio and Exporting
 
 - Built-in brickwall limiter to prevent clipping, with optional auto volume that lowers the volume when the limiter is pushed
-- Playlist export to ZIP archives
-- Playlist rendering to WAV, with optional loudness normalization (ITU-R BS.1770-4 / EBU R128)
+- Export playlist to ZIP archive
+- Render playlist to WAV with optional loudness normalization (ITU-R BS.1770-4 / EBU R128)
 - Render channels (stems) to WAV
 
 ### Interface and Visuals
@@ -35,9 +35,9 @@ aamp (An Accurate Module Player) is a portable module player built around custom
 
 ### Code Quality
 
-- Zero C++ warnings on highest warning level
-- Zero static analyzer warnings in Visual Studio
-- Zero Clang address, thread and undefined behavior sanitizer errors
+- No C++ warnings with /W4 and -Wall
+- No static analyzer warnings in Visual Studio
+- No Clang address, thread and undefined behavior sanitizer errors
 
 ## Supported Formats
 
@@ -68,12 +68,12 @@ Tested on Windows, FreeBSD and Linux.
 
 ### Build
 
-The build tool is <https://github.com/mburetorp/bam> (fork of <https://github.com/matricks/bam> with bug fixes). Run all commands from the repository root. A Windows binary is included in `framework/tools/bam.exe`. On other platforms, use a system-installed `bam`.
+The build tool is <https://github.com/mburetorp/bam> (fork of <https://github.com/matricks/bam> with bug fixes). Run all commands from the repository root. A Windows binary is included in `framework/tools/bam.exe`. On other platforms, use a system-installed `bam` or compile it from source.
 
 * **Help:** `bam` (or `framework\tools\bam.exe` on Windows)
 * **Check prerequisites:** `bam check=1`
 * **Build release config:** `bam config=release`
-* **Generate an editor workspace:** `bam workspace=interactive` or `script\create-workspace.bat`
+* **Generate editor workspace:** `bam workspace=interactive` or `script\create-workspace.bat`
 
 Build output goes to `.bam/<target>/<config>/exe/`.
 
@@ -91,7 +91,9 @@ The source repository is a Mercurial multi-repository (previously Subversion). T
 
 I started this project around 2000 - 2001 as a MOD player for DOS using Borland C++. After rewriting it for Windows I also started adding XM, S3M and MTM support. I spent countless hours building test modules in DOS trackers trying to understand the replayer logic.
 
-Version 1 was a text-based CLI application and version 2 introduced a custom graphical user interface using OpenGL. Version 3 is the first public release and while visually similar to version 2, it adds a Vulkan renderer, accurate support for IT and less common DOS tracker formats plus many other improvements. See [CHANGES.md](CHANGES.md) for the changes in each release.
+Version 1 was a text-based CLI application and version 2 introduced a custom graphical user interface using OpenGL. Version 3 is the first public release and while visually similar to version 2, it adds a Vulkan renderer, accurate support for IT and less common DOS tracker formats plus many other improvements.
+
+See [CHANGELOG.md](CHANGELOG.md) for release notes.
 
 ## License
 
