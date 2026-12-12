@@ -37,9 +37,9 @@ public:
 	virtual ivec2 CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const ivec2& LayoutSize) const override;
 
 private:
-	// Arrange a sequence of left-aligned children
+	// Arrange a sequence of horizontal children
 	void ArrangeHorizontalSequence(const FStyleSheet*, FTextProcessor* pTextProcessor, const FCanvasRect& LayoutRect, FArray<LChildRectPair>& ChildRectsLeft, FArray<LChildRectPair>& ChildRectsRight, int SequenceHeight);
-	// Arrange a sequence of top-aligned children
+	// Arrange a sequence of vertical children
 	void ArrangeVerticalSequence(const FStyleSheet*, FTextProcessor* pTextProcessor, const FCanvasRect& LayoutRect, FArray<LChildRectPair>& ChildRectsTop, FArray<LChildRectPair>& ChildRectsBottom, int SequenceWidth);
 
 protected:

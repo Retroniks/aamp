@@ -34,33 +34,41 @@ void FFlowLayout::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextP
 	F_ASSERT(m_RightAlignedRects.IsEmpty());
 
 	const FCanvasRect LayoutRect = m_Arranged.GetLayoutRect(pStyleSheet);
-
+	const ivec2 LayoutSize = LayoutRect.GetDimensions();
 	const int nChildren = m_Children.GetNum();
 	const int iPrimaryAxis = m_ArrangeDirection;
 	const int iSecondaryAxis = 1 - iPrimaryAxis;
 
-	const ivec2 LayoutSize = LayoutRect.GetDimensions();
+	const auto ArrangeSequence = [&](FArray<LChildRectPair>& ChildRectsLeft, FArray<LChildRectPair>& ChildRectsRight, int SequenceSize)
+	{
+		if (m_ArrangeDirection == DIRECTION_HORIZONTAL)
+			ArrangeHorizontalSequence(pStyleSheet, pTextProcessor, LayoutRect, ChildRectsLeft, ChildRectsRight, SequenceSize);
+		else
+			ArrangeVerticalSequence(pStyleSheet, pTextProcessor, LayoutRect, ChildRectsLeft, ChildRectsRight, SequenceSize);
+
+		ChildRectsLeft.Clear();
+		ChildRectsRight.Clear();
+	};
+
+	const auto ShouldLineBreak = [this, iPrimaryAxis](const ivec2& LayoutSizeLeft, const ivec2& DesiredSize) -> bool
+	{
+		return DesiredSize[iPrimaryAxis] > LayoutSizeLeft[iPrimaryAxis] && m_bLineBreak;
+	};
+
+	LChildRectPair ChildRectPair;
 	ivec2 LayoutSizeLeft = LayoutSize;
 	ivec2 Position = LayoutRect.GetTopLeftPosition();
 	int RowHeight = 0;
 
-	LChildRectPair ChildRectPair;
-
 	for (int i = 0; i < nChildren; i++)
 	{
 		const FWidget* pChild = m_Children[i];
+		const FStyle& Style = pChild->GetStyle(pStyleSheet);
 		const ivec2 DesiredSize = pChild->GetDesiredSize(pStyleSheet, pTextProcessor, LayoutSizeLeft);
-		const bool bFitsOnRow = DesiredSize[iPrimaryAxis] <= LayoutSizeLeft[iPrimaryAxis];
 
-		if (!bFitsOnRow && m_bLineBreak)
+		if (ShouldLineBreak(LayoutSizeLeft, DesiredSize))
 		{
-			if (m_ArrangeDirection == DIRECTION_HORIZONTAL)
-				ArrangeHorizontalSequence(pStyleSheet, pTextProcessor, LayoutRect, m_LeftAlignedRects, m_RightAlignedRects, RowHeight);
-			else
-				ArrangeVerticalSequence(pStyleSheet, pTextProcessor, LayoutRect, m_LeftAlignedRects, m_RightAlignedRects, RowHeight);
-
-			m_RightAlignedRects.Clear();
-			m_LeftAlignedRects.Clear();
+			ArrangeSequence(m_LeftAlignedRects, m_RightAlignedRects, RowHeight);
 
 			LayoutSizeLeft[iPrimaryAxis] = LayoutSize[iPrimaryAxis];
 			LayoutSizeLeft[iSecondaryAxis] -= RowHeight;
@@ -71,18 +79,16 @@ void FFlowLayout::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextP
 		ChildRectPair.m_Rect = FCanvasRect::SizeConstruct(Position, DesiredSize);
 		ChildRectPair.m_iChild = i;
 
-		const FStyle& Style = pChild->GetStyle(pStyleSheet);
-
 		if (m_ArrangeDirection == DIRECTION_HORIZONTAL)
 		{
-			if (Style.m_HorizontalAlignment == F_RECT_HALIGN_RIGHT && bFitsOnRow)
+			if (Style.m_HorizontalAlignment == F_RECT_HALIGN_RIGHT && !ShouldLineBreak(LayoutSizeLeft, DesiredSize))
 				m_RightAlignedRects.PushBack(ChildRectPair);
 			else
 				m_LeftAlignedRects.PushBack(ChildRectPair);
 		}
 		else
 		{
-			if (Style.m_VerticalAlignment == F_RECT_VALIGN_BOTTOM && bFitsOnRow)
+			if (Style.m_VerticalAlignment == F_RECT_VALIGN_BOTTOM && !ShouldLineBreak(LayoutSizeLeft, DesiredSize))
 				m_RightAlignedRects.PushBack(ChildRectPair);
 			else
 				m_LeftAlignedRects.PushBack(ChildRectPair);
@@ -92,13 +98,7 @@ void FFlowLayout::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextP
 		RowHeight = FMax(RowHeight, DesiredSize[iSecondaryAxis]);
 	}
 
-	if (m_ArrangeDirection == DIRECTION_HORIZONTAL)
-		ArrangeHorizontalSequence(pStyleSheet, pTextProcessor, LayoutRect, m_LeftAlignedRects, m_RightAlignedRects, RowHeight);
-	else
-		ArrangeVerticalSequence(pStyleSheet, pTextProcessor, LayoutRect, m_LeftAlignedRects, m_RightAlignedRects, RowHeight);
-
-	m_LeftAlignedRects.Clear();
-	m_RightAlignedRects.Clear();
+	ArrangeSequence(m_LeftAlignedRects, m_RightAlignedRects, RowHeight);
 }
 
 // ----------------------------------------------------------------
@@ -107,30 +107,41 @@ void FFlowLayout::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextP
 // ----------------------------------------------------------------
 void FFlowLayout::ArrangeHorizontalSequence(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FCanvasRect& LayoutRect, FArray<LChildRectPair>& ChildRectsLeft, FArray<LChildRectPair>& ChildRectsRight, int SequenceHeight)
 {
-	for (int Offset = 0, i = 0; i < ChildRectsLeft.GetNum(); i++)
+	int LeftOffset = 0;
+
+	for (int i = 0; i < ChildRectsLeft.GetNum(); i++)
 	{
 		const int iChild = ChildRectsLeft[i].m_iChild;
 		FCanvasRect& rRect = ChildRectsLeft[i].m_Rect;
 
-		rRect.Align(LayoutRect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_NONE, Offset);
+		rRect.Align(LayoutRect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_NONE, LeftOffset);
 		rRect.SetHeight(SequenceHeight);
 
 		m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, m_Children[iChild], rRect);
 
-		Offset += rRect.GetWidth();
+		LeftOffset += rRect.GetWidth();
 	}
 
-	for (int Offset = 0, i = ChildRectsRight.GetNum(); i--;)
+	if (ChildRectsRight.GetNum() > 0)
 	{
-		const int iChild = ChildRectsRight[i].m_iChild;
-		FCanvasRect& rRect = ChildRectsRight[i].m_Rect;
+		int RightAlignedWidth = 0;
+		for (int i = 0; i < ChildRectsRight.GetNum(); i++)
+			RightAlignedWidth += ChildRectsRight[i].m_Rect.GetWidth();
 
-		rRect.Align(LayoutRect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_NONE, Offset, 0);
-		rRect.SetHeight(SequenceHeight);
+		LeftOffset = FMax(LeftOffset, LayoutRect.GetWidth() - RightAlignedWidth);
 
-		m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, m_Children[iChild], rRect);
+		for (int i = 0; i < ChildRectsRight.GetNum(); i++)
+		{
+			const int iChild = ChildRectsRight[i].m_iChild;
+			FCanvasRect& rRect = ChildRectsRight[i].m_Rect;
 
-		Offset -= rRect.GetWidth();
+			rRect.Align(LayoutRect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_NONE, LeftOffset, 0);
+			rRect.SetHeight(SequenceHeight);
+
+			m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, m_Children[iChild], rRect);
+
+			LeftOffset += rRect.GetWidth();
+		}
 	}
 }
 
@@ -140,30 +151,41 @@ void FFlowLayout::ArrangeHorizontalSequence(const FStyleSheet* pStyleSheet, FTex
 // ----------------------------------------------------------------
 void FFlowLayout::ArrangeVerticalSequence(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FCanvasRect& LayoutRect, FArray<LChildRectPair>& ChildRectsTop, FArray<LChildRectPair>& ChildRectsBottom, int SequenceWidth)
 {
-	for (int Offset = 0, i = 0; i < ChildRectsTop.GetNum(); i++)
+	int TopOffset = 0;
+
+	for (int i = 0; i < ChildRectsTop.GetNum(); i++)
 	{
 		const int iChild = ChildRectsTop[i].m_iChild;
 		FCanvasRect& rRect = ChildRectsTop[i].m_Rect;
 
-		rRect.Align(LayoutRect, F_RECT_HALIGN_NONE, F_RECT_VALIGN_TOP, 0, Offset);
+		rRect.Align(LayoutRect, F_RECT_HALIGN_NONE, F_RECT_VALIGN_TOP, 0, TopOffset);
 		rRect.SetWidth(SequenceWidth);
 
 		m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, m_Children[iChild], rRect);
 
-		Offset += rRect.GetHeight();
+		TopOffset += rRect.GetHeight();
 	}
 
-	for (int Offset = 0, i = ChildRectsBottom.GetNum(); i--;)
+	if (ChildRectsBottom.GetNum() > 0)
 	{
-		const int iChild = ChildRectsBottom[i].m_iChild;
-		FCanvasRect& rRect = ChildRectsBottom[i].m_Rect;
+		int BottomAlignedHeight = 0;
+		for (int i = 0; i < ChildRectsBottom.GetNum(); i++)
+			BottomAlignedHeight += ChildRectsBottom[i].m_Rect.GetHeight();
 
-		rRect.Align(LayoutRect, F_RECT_HALIGN_NONE, F_RECT_VALIGN_BOTTOM, Offset, 0);
-		rRect.SetWidth(SequenceWidth);
+		TopOffset = FMax(TopOffset, LayoutRect.GetHeight() - BottomAlignedHeight);
 
-		m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, m_Children[iChild], rRect);
+		for (int i = 0; i < ChildRectsBottom.GetNum(); i++)
+		{
+			const int iChild = ChildRectsBottom[i].m_iChild;
+			FCanvasRect& rRect = ChildRectsBottom[i].m_Rect;
 
-		Offset -= rRect.GetHeight();
+			rRect.Align(LayoutRect, F_RECT_HALIGN_NONE, F_RECT_VALIGN_TOP, 0, TopOffset);
+			rRect.SetWidth(SequenceWidth);
+
+			m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, m_Children[iChild], rRect);
+
+			TopOffset += rRect.GetHeight();
+		}
 	}
 }
 
@@ -195,7 +217,9 @@ ivec2 FFlowLayout::CalculateDesiredSize(const FStyleSheet* pStyleSheet, FTextPro
 			RunningMaxSize = ChildDesiredSize;
 		}
 		else
+		{
 			RunningMaxSize[iSecondaryAxis] = FMax(RunningMaxSize[iSecondaryAxis], ChildDesiredSize[iSecondaryAxis]);
+		}
 	}
 
 	DesiredSize[iPrimaryAxis] = FMax(DesiredSize[iPrimaryAxis], RunningMaxSize[iPrimaryAxis]);
