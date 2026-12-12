@@ -2,10 +2,14 @@
 
 aamp (An Accurate Module Player) is a portable module player built around custom accurate replayers and a custom high-framerate user interface. With a strong focus on correctness in every aspect, it aims to bring the best possible experience for playing your favorite tunes. It primarily supports classic PC tracker formats, as well as Amiga MOD files in various flavors.
 
+<div align="center">
+
 ![aamp screenshot](doc/screenshot.png)
 
 [![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20FreeBSD%20%7C%20Linux-blue)]()
 [![License: MPL 2.0](https://img.shields.io/badge/License-MPL%202.0-brightgreen.svg)](LICENSE)
+
+</div>
 
 ## Features
 
@@ -101,6 +105,4 @@ aamp is released under the Mozilla Public License 2.0. See [LICENSE](LICENSE). T
 
 ## Author
 
-Marcus Buretorp
-
-<https://github.com/mburetorp>
+**Marcus Buretorp** - [GitHub](https://github.com/mburetorp), [LinkedIn](https://www.linkedin.com/in/marcus-buretorp-163494b)
