@@ -72,18 +72,17 @@ void FFlowLayout::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextP
 		ChildRectPair.m_iChild = i;
 
 		const FStyle& Style = pChild->GetStyle(pStyleSheet);
-		const bool bCanAlignAtEnd = bFitsOnRow || !m_bLineBreak;
 
 		if (m_ArrangeDirection == DIRECTION_HORIZONTAL)
 		{
-			if (Style.m_HorizontalAlignment == F_RECT_HALIGN_RIGHT && bCanAlignAtEnd)
+			if (Style.m_HorizontalAlignment == F_RECT_HALIGN_RIGHT && bFitsOnRow)
 				m_RightAlignedRects.PushBack(ChildRectPair);
 			else
 				m_LeftAlignedRects.PushBack(ChildRectPair);
 		}
 		else
 		{
-			if (Style.m_VerticalAlignment == F_RECT_VALIGN_BOTTOM && bCanAlignAtEnd)
+			if (Style.m_VerticalAlignment == F_RECT_VALIGN_BOTTOM && bFitsOnRow)
 				m_RightAlignedRects.PushBack(ChildRectPair);
 			else
 				m_LeftAlignedRects.PushBack(ChildRectPair);
@@ -108,34 +107,23 @@ void FFlowLayout::Arrange(const FStyleSheet* pStyleSheet, FTextProcessor* pTextP
 // ----------------------------------------------------------------
 void FFlowLayout::ArrangeHorizontalSequence(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FCanvasRect& LayoutRect, FArray<LChildRectPair>& ChildRectsLeft, FArray<LChildRectPair>& ChildRectsRight, int SequenceHeight)
 {
-	int LeftOffset = 0;
-
-	for (int i = 0; i < ChildRectsLeft.GetNum(); i++)
+	for (int Offset = 0, i = 0; i < ChildRectsLeft.GetNum(); i++)
 	{
 		const int iChild = ChildRectsLeft[i].m_iChild;
 		FCanvasRect& rRect = ChildRectsLeft[i].m_Rect;
 
-		rRect.Align(LayoutRect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_NONE, LeftOffset);
+		rRect.Align(LayoutRect, F_RECT_HALIGN_LEFT, F_RECT_VALIGN_NONE, Offset);
 		rRect.SetHeight(SequenceHeight);
 
 		m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, m_Children[iChild], rRect);
 
-		LeftOffset += rRect.GetWidth();
+		Offset += rRect.GetWidth();
 	}
 
 	for (int Offset = 0, i = ChildRectsRight.GetNum(); i--;)
 	{
 		const int iChild = ChildRectsRight[i].m_iChild;
 		FCanvasRect& rRect = ChildRectsRight[i].m_Rect;
-
-		if (!m_bLineBreak)
-		{
-			const int AvailableWidth = LayoutRect.GetWidth() + Offset - LeftOffset;
-			if (AvailableWidth <= 0)
-				break;
-
-			rRect.SetWidth(FMin(rRect.GetWidth(), AvailableWidth));
-		}
 
 		rRect.Align(LayoutRect, F_RECT_HALIGN_RIGHT, F_RECT_VALIGN_NONE, Offset, 0);
 		rRect.SetHeight(SequenceHeight);
@@ -152,19 +140,17 @@ void FFlowLayout::ArrangeHorizontalSequence(const FStyleSheet* pStyleSheet, FTex
 // ----------------------------------------------------------------
 void FFlowLayout::ArrangeVerticalSequence(const FStyleSheet* pStyleSheet, FTextProcessor* pTextProcessor, const FCanvasRect& LayoutRect, FArray<LChildRectPair>& ChildRectsTop, FArray<LChildRectPair>& ChildRectsBottom, int SequenceWidth)
 {
-	int TopOffset = 0;
-
-	for (int i = 0; i < ChildRectsTop.GetNum(); i++)
+	for (int Offset = 0, i = 0; i < ChildRectsTop.GetNum(); i++)
 	{
 		const int iChild = ChildRectsTop[i].m_iChild;
 		FCanvasRect& rRect = ChildRectsTop[i].m_Rect;
 
-		rRect.Align(LayoutRect, F_RECT_HALIGN_NONE, F_RECT_VALIGN_TOP, 0, TopOffset);
+		rRect.Align(LayoutRect, F_RECT_HALIGN_NONE, F_RECT_VALIGN_TOP, 0, Offset);
 		rRect.SetWidth(SequenceWidth);
 
 		m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, m_Children[iChild], rRect);
 
-		TopOffset += rRect.GetHeight();
+		Offset += rRect.GetHeight();
 	}
 
 	for (int Offset = 0, i = ChildRectsBottom.GetNum(); i--;)
@@ -172,16 +158,7 @@ void FFlowLayout::ArrangeVerticalSequence(const FStyleSheet* pStyleSheet, FTextP
 		const int iChild = ChildRectsBottom[i].m_iChild;
 		FCanvasRect& rRect = ChildRectsBottom[i].m_Rect;
 
-		if (!m_bLineBreak)
-		{
-			const int AvailableHeight = LayoutRect.GetHeight() + Offset - TopOffset;
-			if (AvailableHeight <= 0)
-				break;
-
-			rRect.SetHeight(FMin(rRect.GetHeight(), AvailableHeight));
-		}
-
-		rRect.Align(LayoutRect, F_RECT_HALIGN_NONE, F_RECT_VALIGN_BOTTOM, 0, Offset);
+		rRect.Align(LayoutRect, F_RECT_HALIGN_NONE, F_RECT_VALIGN_BOTTOM, Offset, 0);
 		rRect.SetWidth(SequenceWidth);
 
 		m_Arranged.ArrangeChild(pStyleSheet, pTextProcessor, m_Children[iChild], rRect);
