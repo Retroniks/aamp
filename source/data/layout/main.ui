@@ -205,6 +205,7 @@
 					{
 						"Class": "FFlowLayoutHorizontal",
 						"Style": "MainFrame.PlaybackInfoRow",
+						"bLineBreak": bool "false",
 
 						{
 							"Class": "FTextBox",
