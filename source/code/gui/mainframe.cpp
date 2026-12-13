@@ -568,7 +568,7 @@ void AMainFrame::RefreshPlaylistWidget()
 	}
 
 	// Replace items in one go and keep the previous items to release them after unlocking
-	m_PlaylistWidget->SwapListItems(Items);
+	m_PlaylistWidget->SwapListItems(Items, false);
 
 	// Restore selection or clear it when the selected song is filtered out
 	if (SelectedItem != nullptr)
