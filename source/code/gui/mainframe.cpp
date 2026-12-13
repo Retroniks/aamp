@@ -228,7 +228,9 @@ bool AMainFrame::OnKeyboardScanCode(const FInputState& State, const FInputEvent&
 			TakeScreenshot();
 			break;
 		case F_INPUT_KEY_DELETE:
-			RemoveSelected();
+			// Since playlist widget is not a dedicated subclass that can handle input events on its own
+			if (GetUserInterface()->GetFocusedWidget()->IsClass<APlaylistSongWidget>())
+				RemoveSelected();
 			break;
 		default:
 			break;
@@ -903,9 +905,9 @@ void AMainFrame::RemoveSelected()
 		return FSafeCast<APlaylistSongWidget>(A)->GetSongIndex() > FSafeCast<APlaylistSongWidget>(B)->GetSongIndex();
 	});
 
-	for (auto Selected : AllSelected)
+	for (const FSharedPtr<FSelectableWidget>& Selected : AllSelected)
 	{
-		FSharedPtr<APlaylistSongWidget> SongWidget = Selected;
+		const FSharedPtr<APlaylistSongWidget> SongWidget = Selected;
 		m_Playlist.Remove(SongWidget->GetSongIndex());
 	}
 
@@ -1661,7 +1663,9 @@ bool AMainFrame::Event_FilterType(FUserInterface* pUI, const FSharedPtr<FWidgetE
 				RefreshPlaylistWidget();
 			}
 			else
+			{
 				pUI->SetFocusedWidget(nullptr);
+			}
 		}
 	}
 
@@ -1691,7 +1695,7 @@ bool AMainFrame::Event_Play(FUserInterface*, const FSharedPtr<FWidgetEvent>& Eve
 		// Scroll to the song only when is sent from the Play button
 		const FSharedPtr<FWidget>& Source = Event->GetSource();
 		const bool bScrollTo = Source != nullptr && Source->GetName() == "MainFrame.Play";
-		
+
 		Play(bScrollTo);
 	}
 
