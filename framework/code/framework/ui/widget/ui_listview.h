@@ -31,8 +31,8 @@ public:
 
 	// Clear all items from the list
 	void ClearList();
-	// Replace all items with the widgets in the array, which receives the previous items so the caller can release them later
-	void SwapListItems(FArray<FSharedPtr<FWidget>>& rItems);
+	// Swap the list items with the array
+	void SwapListItems(FArray<FSharedPtr<FWidget>>& rItems, bool bResetScroll);
 	// Add an item to the end of the list
 	void AddListItem(const FSharedPtr<FWidget>& Widget);
 	// Remove item and returns true if successful

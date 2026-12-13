@@ -82,12 +82,14 @@ void FListView::ClearList()
 // Function:	SwapListItems
 // Description:	N/A
 // ----------------------------------------------------------------
-void FListView::SwapListItems(FArray<FSharedPtr<FWidget>>& rItems)
+void FListView::SwapListItems(FArray<FSharedPtr<FWidget>>& rItems, bool bResetScroll)
 {
 	Rearrange();
 
 	m_StackLayout->SwapChildren(rItems);
-	m_VerticalScrollBar->SetWindowPosition(0);
+
+	if (GetNumListItems() == 0 || bResetScroll)
+		m_VerticalScrollBar->SetWindowPosition(0);
 }
 
 // ----------------------------------------------------------------
