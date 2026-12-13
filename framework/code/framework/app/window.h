@@ -8,7 +8,7 @@
 
 #include <framework/base/class.h>
 #include <framework/base/math/vec2.h>
-#include <framework/graphics/raster/bitmap.h>
+#include <framework/graphics/raster/icon.h>
 
 class FPath;
 class FWindow;
@@ -42,7 +42,7 @@ struct FWindowDesc
 	bool m_bResizeContent = false;
 
 	// Window icon
-	FBitmap m_Icon;
+	FIcon m_Icon;
 	// Rendering context the window renders through, created but not yet initialized
 	FGpuContext* m_pGpuContext = nullptr;
 };

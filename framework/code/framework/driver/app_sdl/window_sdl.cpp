@@ -529,20 +529,12 @@ bool FWindow_SDL::Create(const FWindowDesc& Info)
 	m_NormalSize = GetSize();
 	m_bTrackNormalGeometry = !Info.m_bMaximized;
 
-	if (Info.m_Icon.IsValid() && (Info.m_Icon.GetFormat() == FBitmap::FMT_RGBA8_LINEAR || Info.m_Icon.GetFormat() == FBitmap::FMT_RGBA8_SRGB))
-	{
-		SDL_Surface* pSurface = SDL_CreateSurfaceFrom(
-			Info.m_Icon.GetWidth(),
-			Info.m_Icon.GetHeight(),
-			SDL_PIXELFORMAT_RGBA32,
-			(void*)Info.m_Icon.GetDataPtr(),
-			Info.m_Icon.GetPitch()
-		);
+	// Set icon
+	m_Icon = Info.m_Icon;
 
-		SDL_SetWindowIcon(m_pSDLWindow, pSurface);
-		SDL_DestroySurface(pSurface);
-	}
+	UpdateIcon();
 
+	// Show window
 	if (!Info.m_bHidden && (Info.m_bConcealUntilFirstPresent || Info.m_bMaximized))
 		PrepareStartupVisibility(StartupConcealment.m_bEnabled);
 
@@ -602,6 +594,9 @@ void FWindow_SDL::OnEvent(const SDL_WindowEvent& Event)
 		if (m_pCallbacks)
 			m_pCallbacks->OnWindowResize(this, ivec2(Event.data1, Event.data2));
 		break;
+	case SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED:
+		UpdateIcon();
+		break;
 	}
 }
 
@@ -629,12 +624,39 @@ void FWindow_SDL::OnDropEvent(const SDL_DropEvent& Event)
 }
 
 // ----------------------------------------------------------------
+// Function:	UpdateIcon
+// Description:	N/A
+// ----------------------------------------------------------------
+void FWindow_SDL::UpdateIcon()
+{
+	const int Size = FMath::RoundToInt32(32.0f * GetDisplayScale());
+	const FBitmap* pBitmap = m_Icon.GetClosestBitmap(Size);
+	if (pBitmap == nullptr)
+		return;
+
+	SDL_Surface* pSurface = SDL_CreateSurfaceFrom(
+		pBitmap->GetWidth(),
+		pBitmap->GetHeight(),
+		SDL_PIXELFORMAT_RGBA32,
+		const_cast<void*>(pBitmap->GetDataPtr()),
+		pBitmap->GetPitch()
+	);
+
+	if (pSurface != nullptr)
+	{
+		SDL_SetWindowIcon(m_pSDLWindow, pSurface);
+		SDL_DestroySurface(pSurface);
+	}
+}
+
+// ----------------------------------------------------------------
 // Function:	PrepareStartupVisibility
 // Description:	Prepare window visibility during creation
 // ----------------------------------------------------------------
 void FWindow_SDL::PrepareStartupVisibility(bool bConceal)
 {
 	bool bWindowShown = false;
+
 	if (bConceal)
 	{
 		if (!SetOpacity(0.0f))
@@ -644,7 +666,9 @@ void FWindow_SDL::PrepareStartupVisibility(bool bConceal)
 		else
 		{
 			Show();
+
 			bWindowShown = true;
+
 			if (SDL_SyncWindow(m_pSDLWindow))
 			{
 				m_bConcealed = true;
@@ -652,11 +676,12 @@ void FWindow_SDL::PrepareStartupVisibility(bool bConceal)
 			else
 			{
 				FLog::Warning("[SDLApp] Failed to synchronize concealed window geometry, starting without concealment");
+
 				if (!SetOpacity(1.0f))
 				{
-					FLog::Warning("[SDLApp] Failed to restore window opacity after synchronization failure");
 					// Keep concealed so Reveal retries after the first frame is presented
 					m_bConcealed = true;
+					FLog::Warning("[SDLApp] Failed to restore window opacity after synchronization failure");
 				}
 			}
 		}
@@ -665,6 +690,7 @@ void FWindow_SDL::PrepareStartupVisibility(bool bConceal)
 	if (!bWindowShown)
 	{
 		Show();
+
 		if (!SDL_SyncWindow(m_pSDLWindow))
 			FLog::Warning("[SDLApp] Failed to synchronize window geometry during startup");
 	}

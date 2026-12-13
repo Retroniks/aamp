@@ -83,11 +83,14 @@ public:
 	void OnDropEvent(const SDL_DropEvent&);
 
 private:
+	// Select the window icon for the current display scale
+	void UpdateIcon();
 	// Prepare window visibility during creation
 	void PrepareStartupVisibility(bool bConceal);
 
 private:
 	SDL_Window* m_pSDLWindow;
+	FIcon m_Icon;
 
 	ivec2 m_NormalPosition;
 	ivec2 m_NormalSize;
