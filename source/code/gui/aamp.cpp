@@ -695,7 +695,7 @@ bool AModulePlayerGuiApp::CreateMainWindow()
 	WindowDesc.m_bMaximized = bWindowMaximized;
 	WindowDesc.m_bResizeable = true;
 	WindowDesc.m_bResizeContent = true;
-	WindowDesc.m_Icon.Read("app/icon.png");
+	WindowDesc.m_Icon.Read("app/icon.ico");
 
 	if (TryCreateMainWindow(GpuDriverName, WindowDesc, GpuContextDesc))
 		return true;
