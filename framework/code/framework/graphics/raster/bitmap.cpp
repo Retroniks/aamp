@@ -650,6 +650,23 @@ bool FBitmap::ReinterpretColorSpace(FColorSpace ColorSpace)
 }
 
 // ----------------------------------------------------------------
+// Function:	DuplicateData
+// Description:	N/A
+// ----------------------------------------------------------------
+void* FBitmap::DuplicateData() const
+{
+	if (IsValid())
+	{
+		const int DataSize = GetDataSize();
+		uint8* pData = new uint8 [DataSize];
+		FMemory::Copy(pData, m_pData, DataSize);
+		return pData;
+	}
+
+	return nullptr;
+}
+
+// ----------------------------------------------------------------
 // Function:	IsValid
 // Description:	N/A
 // ----------------------------------------------------------------
@@ -713,23 +730,6 @@ void FBitmap::operator = (FBitmap&& Bitmap) noexcept
 		Bitmap.m_BytesPerPixel = 0;
 		Bitmap.m_Format = FMT_UNASSIGNED;
 	}
-}
-
-// ----------------------------------------------------------------
-// Function:	DuplicateData
-// Description:	N/A
-// ----------------------------------------------------------------
-void* FBitmap::DuplicateData() const
-{
-	if (IsValid())
-	{
-		const int DataSize = GetDataSize();
-		uint8* pData = new uint8 [DataSize];
-		FMemory::Copy(pData, m_pData, DataSize);
-		return pData;
-	}
-
-	return nullptr;
 }
 
 // ----------------------------------------------------------------

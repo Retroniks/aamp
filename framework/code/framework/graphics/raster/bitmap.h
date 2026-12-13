@@ -103,6 +103,8 @@ public:
 	bool Convert(LFormat Format, FBitmap& rDestBitmap) const;
 	// Change the color-space interpretation without transforming stored pixels
 	bool ReinterpretColorSpace(FColorSpace ColorSpace);
+	// Returns duplicated bitmap data and caller is responsible for freeing it
+	void* DuplicateData() const;
 
 	// Returns true if the bitmap is valid/created
 	bool IsValid() const;
@@ -130,23 +132,24 @@ public:
 	FPaletteSP GetPalette() const { return m_Palette; }
 	// Return format
 	LFormat GetFormat() const { return m_Format; }
+
+	// Copy assign operator
+	void operator = (const FBitmap&);
+	// Move assign operator
+	void operator = (FBitmap&&) noexcept;
+
 	// Returns true if format stores sRGB color data
 	static constexpr bool IsSRGBFormat(LFormat Format) { return Format == FMT_PALETTE8_SRGB || Format == FMT_RGB8_SRGB || Format == FMT_RGBA8_SRGB; }
 	// Returns true if format stores linear data
 	static constexpr bool IsLinearFormat(LFormat Format) { return Format == FMT_R8_LINEAR || Format == FMT_RGB8_LINEAR || Format == FMT_RGBA8_LINEAR || Format == FMT_R32F_LINEAR || Format == FMT_RGB32F_LINEAR || Format == FMT_RGBA32F_LINEAR; }
 	// Returns true if format stores floating-point data
 	static constexpr bool IsFloatFormat(LFormat Format) { return Format == FMT_R32F_LINEAR || Format == FMT_RGB32F_LINEAR || Format == FMT_RGBA32F_LINEAR; }
-	// Copy assign operator
-	void operator = (const FBitmap&);
-	// Move assign operator
-	void operator = (FBitmap&&) noexcept;
-	// Returns duplicated bitmap data and caller is responsible for freeing it
-	void* DuplicateData() const;
 
 private:
 	FColor32 GetPixelSRGB(int x, int y) const;
 	FColor128Linear GetPixelLinear(int x, int y) const;
 
+private:
 	FPaletteSP m_Palette;
 	void* m_pData = nullptr;
 	int32 m_Width = 0;
