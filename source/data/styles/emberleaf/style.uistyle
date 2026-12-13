@@ -33,7 +33,6 @@
 	"ClipWarning":				vec4 "255, 131, 121, 255"
 },
 
-// Exact paths also cover inherited brushes that share the same bitmap.
 "BitmapColorTransform":
 {
 	"LookupTable": "styles/emberleaf/emberleaf.cube",
@@ -73,7 +72,7 @@
 	},
 	"Selection.Inactive":
 	{
-		"Color": vec4 "115, 108, 129, 76"
+		"Color": vec4 "135, 53, 68, 64"
 	}
 },
 
