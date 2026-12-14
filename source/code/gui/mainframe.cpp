@@ -257,6 +257,14 @@ void AMainFrame::Initialize(AModulePlayerGuiApp* pApp)
 
 	// Refresh UI
 	RefreshPlaylistWidget();
+
+	// Scroll to and select the last playing song
+	const FSharedPtr<APlaylistSongWidget> Item = GetPlayingListItem();
+	if (Item != nullptr)
+	{
+		m_PlaylistWidget->ScrollTo(Item);
+		m_PlaylistSelectionGroup->Select(Item, F_WIDGET_SELECT_MODE_SET, false, false);
+	}
 }
 
 // ----------------------------------------------------------------
