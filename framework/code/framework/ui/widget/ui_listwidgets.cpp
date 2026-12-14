@@ -30,9 +30,20 @@ void FIconStringListWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanv
 {
 	LSuperClass::Paint(pStyleSheet, pCanvas, Rect, PaintFlags);
 
-	const FFont* pFont = pStyleSheet->GetFont(GetStyle(pStyleSheet));
+	const FStyle& Style = GetStyle(pStyleSheet);
+	const FFont* pFont = pStyleSheet->GetFont(Style);
 	const FCanvasRect ContentRect = GetContentRect(pStyleSheet, Rect);
+	if (ContentRect.GetWidth() <= 0 || ContentRect.GetHeight() <= 0)
+		return;
 
+	// Paint selection
+	PaintSelection(pStyleSheet, pCanvas, ContentRect, PaintFlags);
+
+	// Create new layer if needed
+	if (Style.HasBrush() || IsSelected())
+		pCanvas->NewLayer();
+
+	// Paint icon and text
 	FCanvasRect TextRect = ContentRect;
 
 	if (m_IconName.IsValidKey())
@@ -48,9 +59,7 @@ void FIconStringListWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanv
 		}
 	}
 
-	pCanvas->PaintText(TextRect, m_Text, pFont, GetTextColor(pStyleSheet), F_TEXTSTYLE_ALIGN_V_CENTER | GetStyle(pStyleSheet).GetTextStyle());
-
-	PaintSelection(pStyleSheet, pCanvas, ContentRect, PaintFlags);
+	pCanvas->PaintText(TextRect, m_Text, pFont, GetTextColor(pStyleSheet), F_TEXTSTYLE_ALIGN_V_CENTER | Style.GetTextStyle());
 }
 
 // ----------------------------------------------------------------

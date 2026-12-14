@@ -143,6 +143,8 @@ struct FStyle
 	void Load(const FPropertyMapHashKey&, int DisplayScale);
 	// Returns the FTextStyle flags the style adds to the layout flags of the widget
 	int GetTextStyle() const { return (m_TextStyle.IsSet(TEXTSTYLE_DROPSHADOW) ? F_TEXTSTYLE_DROPSHADOW : 0) | (m_TextStyle.IsSet(TEXTSTYLE_OUTLINE) ? F_TEXTSTYLE_OUTLINE : 0); }
+	// Returns true if the style has a brush
+	bool HasBrush() const { return m_BrushName.IsValidKey(); }
 
 	// Font to use
 	FHashKey m_FontName;

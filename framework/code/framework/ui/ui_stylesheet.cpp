@@ -13,12 +13,13 @@
 #include "ui_stylecolortransform.h"
 #include "ui_stylesheet.h"
 
-static constexpr const char* SIZE_RULE_ENUM_STRINGS[] = { "fill", "auto", "auto_vertical", "auto_horizontal", nullptr };
-static constexpr const char* ANIMATION_FLAG_STRINGS[] = { "fade", "width", "height", nullptr };
-static constexpr const char* TEXT_STYLE_FLAG_STRINGS[] = { "align_center", "align_right", "wordwrap", "dropshadow", "outline", nullptr };
-static constexpr const char* VERTICAL_ALIGNMENT_ENUM_STRINGS[] = { "above", "top", "center", "bottom", "below", nullptr };
-static constexpr const char* HORIZONTAL_ALIGNMENT_ENUM_STRINGS[] = { "left_of", "left", "center", "right", "right_of" , nullptr };
-static constexpr const char* FONT_HINTING_ENUM_STRINGS[] = { "none", "normal", "light", nullptr };
+constexpr const char* STYLE_SIZE_RULE_ENUM_STRINGS[] = { "fill", "auto", "auto_vertical", "auto_horizontal", nullptr };
+constexpr const char* STYLE_ANIMATION_FLAG_STRINGS[] = { "fade", "width", "height", nullptr };
+constexpr const char* STYLE_TEXT_STYLE_FLAG_STRINGS[] = { "align_center", "align_right", "wordwrap", "dropshadow", "outline", nullptr };
+constexpr const char* STYLE_VERTICAL_ALIGNMENT_ENUM_STRINGS[] = { "above", "top", "center", "bottom", "below", nullptr };
+constexpr const char* STYLE_HORIZONTAL_ALIGNMENT_ENUM_STRINGS[] = { "left_of", "left", "center", "right", "right_of" , nullptr };
+constexpr const char* STYLE_FONT_HINTING_ENUM_STRINGS[] = { "none", "normal", "light", nullptr };
+constexpr const char* STYLE_BRUSH_TYPE_STRINGS[] = { "image", "tile", "slice", "frame", "outer_frame", nullptr };
 
 extern constexpr FHashKey F_UI_COLOR_SELECTION = "Selection";
 extern constexpr FHashKey F_UI_COLOR_SELECTION_INACTIVE = "SelectionInactive";
@@ -104,14 +105,12 @@ static int GetBitmapDisplayScale(int DisplayScale)
 // ----------------------------------------------------------------
 void FStyleBrush::Load(const FPropertyMapHashKey& Properties, int DisplayScale)
 {
-	const char* ppBrushTypeTable[] = { "image", "tile", "slice", "frame", "outer_frame", nullptr };
-
-	m_Type = Properties.ParseEnum<FStyleBrush::LType>("Type", ppBrushTypeTable, FStyleBrush::TYPE_SLICE);
+	m_Type = Properties.ParseEnum<FStyleBrush::LType>("Type", STYLE_BRUSH_TYPE_STRINGS, FStyleBrush::TYPE_SLICE);
 	m_Color = FColor32(Properties.ReturnPropertyValue<ivec4>("Color", ivec4(255)));
 	m_Offset = Properties.ReturnPropertyValue<ivec2>("Offset", ivec2(0, 0));
 	m_SourceTextureMargin = FPropertyUtil::ParseMargin(Properties, FHashKey("Margin"), FCanvasMargin(0));
-	m_VerticalAlignment = Properties.ParseEnum<FRectVerticalAlign>("VerticalAlignment", VERTICAL_ALIGNMENT_ENUM_STRINGS, F_RECT_VALIGN_TOP);
-	m_HorizontalAlignment = Properties.ParseEnum<FRectHorizontalAlign>("HorizontalAlignment", HORIZONTAL_ALIGNMENT_ENUM_STRINGS, F_RECT_HALIGN_LEFT);
+	m_VerticalAlignment = Properties.ParseEnum<FRectVerticalAlign>("VerticalAlignment", STYLE_VERTICAL_ALIGNMENT_ENUM_STRINGS, F_RECT_VALIGN_TOP);
+	m_HorizontalAlignment = Properties.ParseEnum<FRectHorizontalAlign>("HorizontalAlignment", STYLE_HORIZONTAL_ALIGNMENT_ENUM_STRINGS, F_RECT_HALIGN_LEFT);
 	m_bDisplayScale = Properties.ReturnPropertyValue<bool>("bDisplayScale", true);
 	m_DisplayScale = m_bDisplayScale ? GetBitmapDisplayScale(DisplayScale) : 1;
 	m_TextureMargin = ScaleBitmapDisplay(m_SourceTextureMargin, m_DisplayScale);
@@ -131,33 +130,33 @@ void FStyleBrush::Paint(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor3
 		return;
 	}
 
-	if (!m_pTexture)
-		return;
-
-	pCanvas->PushColor(m_Color);
-
-	switch (m_Type)
+	if (m_pTexture != nullptr)
 	{
-	case TYPE_IMAGE:
-		PaintImage(pCanvas, Rect, Color);
-		break;
-	case TYPE_TILE:
-		PaintTile(pCanvas, Rect, Color);
-		break;
-	case TYPE_SLICE:
-		PaintSlice(pCanvas, Rect, Color);
-		break;
-	case TYPE_FRAME:
-		PaintFrame(pCanvas, Rect, Color);
-		break;
-	case TYPE_OUTER_FRAME:
-		PaintOuterFrame(pCanvas, Rect, Color);
-		break;
-	default:
-		F_BREAKPOINT;
-	}
+		pCanvas->PushColor(m_Color);
 
-	pCanvas->PopColor();
+		switch (m_Type)
+		{
+		case TYPE_IMAGE:
+			PaintImage(pCanvas, Rect, Color);
+			break;
+		case TYPE_TILE:
+			PaintTile(pCanvas, Rect, Color);
+			break;
+		case TYPE_SLICE:
+			PaintSlice(pCanvas, Rect, Color);
+			break;
+		case TYPE_FRAME:
+			PaintFrame(pCanvas, Rect, Color);
+			break;
+		case TYPE_OUTER_FRAME:
+			PaintOuterFrame(pCanvas, Rect, Color);
+			break;
+		default:
+			F_BREAKPOINT;
+		}
+
+		pCanvas->PopColor();
+	}
 }
 
 // ----------------------------------------------------------------
@@ -332,20 +331,20 @@ void FStyle::Load(const FPropertyMapHashKey& Properties, int DisplayScale)
 {
 	const FCanvasMargin DefaultMargin;
 
-	Properties.ParseFlags("Animation", ANIMATION_FLAG_STRINGS, m_Animation);
-	Properties.ParseFlags("TextStyle", TEXT_STYLE_FLAG_STRINGS, m_TextStyle);
+	Properties.ParseFlags("Animation", STYLE_ANIMATION_FLAG_STRINGS, m_Animation);
+	Properties.ParseFlags("TextStyle", STYLE_TEXT_STYLE_FLAG_STRINGS, m_TextStyle);
 
 	m_Margin = ScaleDisplay(FPropertyUtil::ParseMargin(Properties, FHashKey("Margin"), DefaultMargin), DisplayScale);
 	m_Border = ScaleDisplay(FPropertyUtil::ParseMargin(Properties, FHashKey("Border"), DefaultMargin), DisplayScale);
 	m_Padding = ScaleDisplay(FPropertyUtil::ParseMargin(Properties, FHashKey("Padding"), DefaultMargin), DisplayScale);
 
-	m_SizeRule = Properties.ParseEnum<LSizeRule>("SizeRule", SIZE_RULE_ENUM_STRINGS, m_SizeRule);
+	m_SizeRule = Properties.ParseEnum<LSizeRule>("SizeRule", STYLE_SIZE_RULE_ENUM_STRINGS, m_SizeRule);
 	m_FontName = Properties.ReturnPropertyValue<FString>("Font", "Default");
 	m_BrushName = Properties.ReturnPropertyValue<FString>("Brush", "");
 	m_ShadowBrushName = Properties.ReturnPropertyValue<FString>("ShadowBrush", "");
 	m_TextColor = Properties.ReturnPropertyValue<FString>("TextColor", "TextDefault");
-	m_VerticalAlignment = Properties.ParseEnum<FRectVerticalAlign>("VerticalAlignment", VERTICAL_ALIGNMENT_ENUM_STRINGS, m_VerticalAlignment);
-	m_HorizontalAlignment = Properties.ParseEnum<FRectHorizontalAlign>("HorizontalAlignment", HORIZONTAL_ALIGNMENT_ENUM_STRINGS, m_HorizontalAlignment);
+	m_VerticalAlignment = Properties.ParseEnum<FRectVerticalAlign>("VerticalAlignment", STYLE_VERTICAL_ALIGNMENT_ENUM_STRINGS, m_VerticalAlignment);
+	m_HorizontalAlignment = Properties.ParseEnum<FRectHorizontalAlign>("HorizontalAlignment", STYLE_HORIZONTAL_ALIGNMENT_ENUM_STRINGS, m_HorizontalAlignment);
 	m_AnimDuration = FDuration::FromSecondsF64(Properties.ReturnPropertyValue("AnimDuration", float32(m_AnimDuration.ToSecondsF64())));
 	m_FixedWidth = ScaleDisplay(Properties.ReturnPropertyValue("FixedWidth", 0), DisplayScale);
 	m_FixedHeight = ScaleDisplay(Properties.ReturnPropertyValue("FixedHeight", 0), DisplayScale);
@@ -428,7 +427,7 @@ bool FStyleSheet::Load(FGpuContext* pContext, const FString& Filename, LBitmapLo
 			if (!TypeFace)
 				continue;
 
-			const FFontHinting Hinting = Map.ParseEnum<FFontHinting>("Hinting", FONT_HINTING_ENUM_STRINGS, FFontHinting::NORMAL);
+			const FFontHinting Hinting = Map.ParseEnum<FFontHinting>("Hinting", STYLE_FONT_HINTING_ENUM_STRINGS, FFontHinting::NORMAL);
 
 			const FSharedPtr<FFont> Font = TypeFace->GetFont(ScaleDisplay(Size, DisplayScale), Hinting);
 			if (Font)

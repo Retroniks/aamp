@@ -100,12 +100,11 @@ bool FSelectableWidget::OnKeyboardScanCode(const FInputState& InputState, const 
 // ----------------------------------------------------------------
 void FSelectableWidget::PaintSelection(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const
 {
-	const bint bFocus = (PaintFlags & PAINTFLAG_FOCUSED);
 	const bint bSelected = IsSelected();
 
 	if (bSelected)
 	{
-		pCanvas->NewLayer();
+		const bint bFocus = (PaintFlags & PAINTFLAG_FOCUSED);
 
 		if (bFocus)
 			pStyleSheet->PaintBrush(pCanvas, "Selection.Active", Rect);

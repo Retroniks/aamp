@@ -104,7 +104,7 @@ public:
 	static FStringHash m_SelectRangeEvent;
 
 protected:
-	// Paint selection
+	// Paint selection without creating a new layer
 	void PaintSelection(const FStyleSheet* pStyleSheet, FCanvas* pCanvas, const FCanvasRect& Rect, int PaintFlags) const;
 	// Use by mouse click and release events
 	void SelectFromMouseEvent(const FInputState&);
