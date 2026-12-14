@@ -64,8 +64,8 @@ public:
 	// Remove song with the song index
 	void Remove(int iSong);
 
-	// Clear the playing song
-	void ClearPlaying() { m_iPlayingSong = -1; }
+	// Set load status of song at the filtered order
+	void SetStatus(int iOrder, LStatus Status) { m_Songs[m_FilteredOrder[iOrder]].m_Status = Status; }
 	// Play song at the filtered order, returns false if there is none
 	bool SetPlaying(int iOrder);
 	// Play song with the path whatever the filter, returns false if there is none
@@ -74,8 +74,6 @@ public:
 	bool SetNextPlaying();
 	// Play song before the playing one in filtered order, returns false if there is none
 	bool SetPreviousPlaying();
-	// Set load status of song at the filtered order
-	void SetStatus(int iOrder, LStatus Status) { m_Songs[m_FilteredOrder[iOrder]].m_Status = Status; }
 	// Select song at the filtered order, clamped to list
 	void SetSelected(int iOrder);
 	// Set number of parent directories included in the display name of a song

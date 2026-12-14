@@ -46,14 +46,6 @@ class AMainFrame : public FFillLayout
 {
 	F_CLASS_DECLARE(AMainFrame, FFillLayout);
 
-	// Play state of a playlist item
-	enum class LPlayState
-	{
-		NONE,
-		STOPPED,
-		PLAYING
-	};
-
 public:
 	AMainFrame();
 	~AMainFrame();
@@ -111,7 +103,7 @@ private:
 	void ShowMessage(const FString& Caption, const FString& Message);
 	void ShowWelcomeScreen();
 
-	void SetItemPlayState(const FSharedPtr<APlaylistSongWidget>&, LPlayState State);
+	void SetItemPlaying(const FSharedPtr<APlaylistSongWidget>&, bool bPlaying);
 	void SetItemStarred(const FSharedPtr<APlaylistSongWidget>&, bool bStarred);
 	FSharedPtr<APlaylistSongWidget> GetPlayingListItem();
 

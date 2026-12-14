@@ -555,8 +555,9 @@ void AMainFrame::RefreshPlaylistWidget()
 		if (bStarred != Item->GetPrefixIcon(ICON_INDEX_STARRED).IsValidKey())
 			SetItemStarred(Item, bStarred);
 
-		const LPlayState PlayState = i != iPlaying ? LPlayState::NONE : m_bPlaying ? LPlayState::PLAYING : LPlayState::STOPPED;
-		SetItemPlayState(Item, PlayState);
+		const bool bPlaying = i == iPlaying;
+		if (bPlaying != Item->GetPostfixIcon(ICON_INDEX_PLAYING).IsValidKey())
+			SetItemPlaying(Item, bPlaying);
 
 		if (iSelectedSong != -1 && iSelectedSong == Item->GetSongIndex())
 		{
@@ -720,15 +721,23 @@ void AMainFrame::ShowWelcomeScreen()
 }
 
 // ----------------------------------------------------------------
-// Function:	SetItemPlayState
+// Function:	SetItemPlaying
 // Description:	N/A
 // ----------------------------------------------------------------
-void AMainFrame::SetItemPlayState(const FSharedPtr<APlaylistSongWidget>& Item, LPlayState State)
+void AMainFrame::SetItemPlaying(const FSharedPtr<APlaylistSongWidget>& Item, bool bPlaying)
 {
-	if (Item != nullptr)
+	if (Item)
 	{
-		Item->SetStyle(State != LPlayState::NONE ? FHashKey("Playlist.Item.Playing") : FHashKey("Playlist.Item"));
-		Item->SetPostfixIcon(ICON_INDEX_PLAYING, State == LPlayState::PLAYING ? FHashKey("Icon.Playing") : FHashKey());
+		if (bPlaying)
+		{
+			Item->SetStyle("Playlist.Item.Playing");
+			Item->SetPostfixIcon(ICON_INDEX_PLAYING, "Icon.Playing");
+		}
+		else
+		{
+			Item->SetStyle("Playlist.Item");
+			Item->SetPostfixIcon(ICON_INDEX_PLAYING, FHashKey());
+		}
 	}
 }
 
@@ -1100,7 +1109,7 @@ void AMainFrame::Play(bool bScrollTo)
 		const auto Item = GetPlayingListItem();
 		if (Item)
 		{
-			SetItemPlayState(Item, LPlayState::PLAYING);
+			SetItemPlaying(Item, true);
 
 			if (bScrollTo)
 				m_PlaylistWidget->ScrollTo(Item);
@@ -1119,7 +1128,7 @@ void AMainFrame::Play(bool bScrollTo)
 void AMainFrame::Stop()
 {
 	GetUserInterface()->LockMutex();
-	SetItemPlayState(GetPlayingListItem(), LPlayState::STOPPED);
+	SetItemPlaying(GetPlayingListItem(), false);
 
 	// Stop audio
 	if (m_pPlayer)
@@ -1182,7 +1191,6 @@ void AMainFrame::Next()
 	if (m_bPlaying)
 	{
 		Stop();
-		SetItemPlayState(GetPlayingListItem(), LPlayState::NONE);
 
 		if (m_Playlist.GetNum() > 0)
 		{
@@ -1208,7 +1216,6 @@ void AMainFrame::Previous()
 	if (m_bPlaying)
 	{
 		Stop();
-		SetItemPlayState(GetPlayingListItem(), LPlayState::NONE);
 
 		if (m_Playlist.SetPreviousPlaying())
 			Play(true);
@@ -1688,7 +1695,6 @@ bool AMainFrame::Event_Play(FUserInterface*, const FSharedPtr<FWidgetEvent>& Eve
 	if (Selected)
 	{
 		Stop();
-		SetItemPlayState(GetPlayingListItem(), LPlayState::NONE);
 
 		m_Playlist.SetPlaying(Selected->GetOrder());
 
@@ -1720,16 +1726,7 @@ bool AMainFrame::Event_Pause(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 // ----------------------------------------------------------------
 bool AMainFrame::Event_Stop(FUserInterface*, const FSharedPtr<FWidgetEvent>&)
 {
-	if (m_bPlaying)
-	{
-		Stop();
-	}
-	else
-	{
-		SetItemPlayState(GetPlayingListItem(), LPlayState::NONE);
-		m_Playlist.ClearPlaying();
-	}
-
+	Stop();
 	return true;
 }
 
