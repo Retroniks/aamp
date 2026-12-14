@@ -49,6 +49,7 @@ public:
 		TYPE_FRAME,			// 9-slice scaling: corners and sides only, middle is not painted
 		TYPE_OUTER_FRAME,	// 9-slice frame outside the input rectangle where the sides tile and the middle is empty. Used for drop shadows
 		TYPE_COMPOUND,		// Paints other brushes in order. Has no image itself and the child brushes cannot be compound
+		TYPE_EMPTY,			// Paints nothing, only makes sense in inheritance/join
 	};
 
 	// Load

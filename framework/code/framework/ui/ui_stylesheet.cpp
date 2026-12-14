@@ -151,6 +151,8 @@ void FStyleBrush::Paint(FCanvas* pCanvas, const FCanvasRect& Rect, const FColor3
 		case TYPE_OUTER_FRAME:
 			PaintOuterFrame(pCanvas, Rect, Color);
 			break;
+		case TYPE_EMPTY:
+			break;
 		default:
 			F_BREAKPOINT;
 		}
@@ -462,9 +464,20 @@ bool FStyleSheet::Load(FGpuContext* pContext, const FString& Filename, LBitmapLo
 
 			const FPropertyMapHashKey& BrushProperties = It->GetMap();
 
-			// A compound brush only contains other brushes
 			FString TypeName;
-			if (BrushProperties.GetPropertyValue("Type", TypeName) && TypeName.GetLowerCase() == "compound")
+			BrushProperties.GetPropertyValue("Type", TypeName);
+
+			// An empty brush does nothing
+			if (TypeName.CompareCaseInsensitive("empty") == 0)
+			{
+				FStyleBrush EmptyBrush;
+				EmptyBrush.m_Type = FStyleBrush::TYPE_EMPTY;
+				m_Brushes[It.GetKey()] = EmptyBrush;
+				continue;
+			}
+
+			// A compound brush only contains other brushes
+			if (TypeName.CompareCaseInsensitive("compound") == 0)
 			{
 				FArray<FString> ChildNames;
 				if (!BrushProperties.GetArrayValues("Brushes", ChildNames) || ChildNames.IsEmpty())
