@@ -26,21 +26,42 @@ next:
 	re2c:yyfill:enable			= 0;
 	re2c:indent:top				= 1;
 
-	"\x00"						{ rTokenString = "<EOF>"; return TOKEN_EOF; }
-	"//"[^\x00\n]*				{ goto next; }
-	"/*"[^\x00*/]*"*/"			{ m_LineNumber += CountLineBreaks(pToken, int(m_pCursor - pToken)); goto next; }
-	[\n]						{ m_LineNumber++; goto next; }
-	[ \t\r\f]					{ goto next; }
-	"["[^\x00\]]+"]"			{
+	"\x00"
+	{
+		rTokenString = "<EOF>";
+		return TOKEN_EOF;
+	}
+	"//"[^\x00\n]*
+	{
+		goto next;
+	}
+	"/*"([^\x00*]|"*"+[^\x00*/])*"*"+"/"
+	{
+		m_LineNumber += CountLineBreaks(pToken, int(m_pCursor - pToken));
+		goto next;
+	}
+	[\n]
+	{
+		m_LineNumber++;
+		goto next;
+	}
+	[ \t\r\f]
+	{
+		goto next;
+	}
+	"["[^\x00\]]+"]"
+	{
 		rTokenString = FString(pToken + 1, int(m_pCursor - pToken) - 2);
 		m_LineNumber += CountLineBreaks(pToken, int(m_pCursor - pToken));
 		return TOKEN_SECTION;
 	}
-	[^\x00\n\r\[\]]+			{
+	[^\x00\n\r\[\]]+
+	{
 		rTokenString = FString(pToken, int(m_pCursor - pToken));
 		return TOKEN_PROPERTY;
 	}
-	[^]							{
+	[^]
+	{
 		LogError(FStringFormat("unexpected character '%c'\n", *pToken));
 		goto done;
 	}
