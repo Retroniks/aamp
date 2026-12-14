@@ -7,6 +7,7 @@
 	"TextDefault":				vec4 "0, 0, 0, 255",
 	"TextInfoKey":				vec4 "125, 89, 69, 255",
 	"TextDisabled":				vec4 "125, 89, 69, 255",
+	"TextPlaying":				vec4 "0, 0, 0, 255",
 	"Content":					vec4 "235, 235, 203, 255",
 	"Value":					vec4 "255, 255, 85, 255",
 
@@ -17,7 +18,7 @@
 	"ChannelOff":				vec4 "235, 235, 203, 255",
 	"ChannelMuted":				vec4 "125, 89, 69, 255",
 
-	"PatternNoteCurrent":		vec4 "182, 150, 121, 255",
+	"PatternNoteCurrent":		vec4 "69, 154, 73, 255",
 	"PatternNotePlayed":		vec4 "69, 154, 73, 255",
 	"PatternNotePlayedLight":	vec4 "69, 154, 73, 255",
 	"PatternNoteNext":			vec4 "69, 154, 73, 128",
@@ -154,6 +155,7 @@
 	//
 	// Mainframe components
 	//
+
 	// Menu bar
 	"MainFrame.DeviceInfo":
 	{
@@ -228,7 +230,8 @@
 	},
 	"Playlist.Item.Playing":
 	{
-		"TextColor": "Value"
+		"Brush": "Playlist.Item.Playing",
+		"TextColor": "TextPlaying"
 	},
 
 	//
@@ -299,14 +302,12 @@
 	"Background":
 	{
 		"Bitmap": "styles/it/textures/background.png",
-		"Type": "tile",
-		"Margin": int "0"
+		"Type": "stretch"
 	},
 	"Highlight":
 	{
-		"Bitmap": "styles/it/textures/highlight.png",
-		"Type": "tile",
-		"Margin": int "0",
+		"Bitmap": "styles/it/textures/selection.png",
+		"Type": "stretch",
 		"Color": vec4 "255, 255, 255, 255"
 	},
 	"Shadow":
@@ -316,8 +317,8 @@
 	"Selection.Active":
 	{
 		"Bitmap": "styles/it/textures/selection.png",
+		"BitmapBorder": int "1",
 		"Type": "slice",
-		"Margin": int "1",
 		"Color": vec4 "255, 255, 255, 255"
 	},
 	"Selection.Inactive":
@@ -330,15 +331,15 @@
 	"Button.Up":
 	{
 		"Bitmap": "styles/it/textures/button_up.png",
+		"BitmapBorder": int "1",
 		"Type": "slice",
-		"Margin": int "1",
 		"Color": vec4 "255, 255, 255, 255"
 	},
 	"Button.Down":
 	{
 		"Bitmap": "styles/it/textures/button_down.png",
-		"Type": "slice",
-		"Margin": int "1"
+		"BitmapBorder": int "1",
+		"Type": "slice"
 	},
 	"Button.Disabled":
 	{
@@ -353,8 +354,7 @@
 	"Divider.Horizontal":
 	{
 		"Bitmap": "styles/it/textures/divider_vertical.png",
-		"Type": "slice",
-		"Margin": int "0"
+		"Type": "stretch"
 	},
 	"Divider.Horizontal.Dragging":
 	{
@@ -363,8 +363,7 @@
 	"Divider.Vertical":
 	{
 		"Bitmap": "styles/it/textures/divider_horizontal.png",
-		"Type": "slice",
-		"Margin": int "0"
+		"Type": "stretch"
 	},
 	"Divider.Vertical.Dragging":
 	{
@@ -401,8 +400,8 @@
 	"Window":
 	{
 		"Bitmap": "styles/it/textures/window.png",
-		"Type": "slice",
-		"Margin": int "1"
+		"BitmapBorder": int "1",
+		"Type": "slice"
 	},
 
 	// Tab
@@ -418,36 +417,37 @@
 	// TextBox
 	"TextBox.Highlight":
 	{
-		join: "Selection.Active",
+		"Bitmap": "styles/it/textures/highlight.png",
+		"BitmapBorder": int "1",
 		"Type": "frame"
 	},
 	"TextBox":
 	{
 		"Bitmap": "styles/it/textures/inset.png",
-		"Type": "slice",
-		"Margin": "3, 1"
+		"BitmapBorder": "3, 1",
+		"Type": "slice"
 	},
 
 	// ListView
 	"ListView":
 	{
 		"Bitmap": "styles/it/textures/inset.png",
-		"Type": "slice",
-		"Margin": int "1"
+		"BitmapBorder": int "1",
+		"Type": "slice"
 	},
 
 	// ScrollBar
 	"ScrollBar.Vertical.Background":
 	{
 		"Bitmap": "styles/it/textures/scrollbar_track.png",
-		"Type": "slice",
-		"Margin": int "1"
+		"BitmapBorder": int "1",
+		"Type": "slice"
 	},
 	"ScrollBar.Vertical.Thumb":
 	{
 		"Bitmap": "styles/it/textures/scrollbar_thumb.png",
-		"Type": "slice",
-		"Margin": "2, 1"
+		"BitmapBorder": "2, 1",
+		"Type": "slice"
 	},
 	"ScrollBar.Vertical.Thumb.Usable":
 	{
@@ -468,8 +468,8 @@
 	"Slider.Track":
 	{
 		"Bitmap": "styles/it/textures/slider_track.png",
-		"Type": "slice",
-		"Margin": int "1"
+		"BitmapBorder": int "1",
+		"Type": "slice"
 	},
 	"Slider.Progress":
 	{
@@ -478,22 +478,22 @@
 	"Slider.Handle":
 	{
 		"Bitmap": "styles/it/textures/slider_handle.png",
-		"Type": "image",
-		"Margin": int "0"
+		"BitmapBorder": int "0",
+		"Type": "stamp"
 	},
 
 	// Checkbox
 	"CheckBox.Checked":
 	{
 		"Bitmap": "styles/it/textures/checkbox_checked.png",
-		"Type": "image",
-		"Margin": int "0"
+		"BitmapBorder": int "0",
+		"Type": "stamp"
 	},
 	"CheckBox.Unchecked":
 	{
 		"Bitmap": "styles/it/textures/checkbox_unchecked.png",
-		"Type": "image",
-		"Margin": int "0"
+		"BitmapBorder": int "0",
+		"Type": "stamp"
 	},
 	"CheckBox.Checked.Disabled":
 	{
@@ -540,6 +540,12 @@
 	},
 
 	// AAMP brushes
+	"Playlist.Item.Playing":
+	{
+		"Bitmap": "styles/it/textures/highlight.png",
+		"Type": "stretch",
+		"Color": vec4 "255, 255, 255, 255"
+	},
 	"SectionButton.Inactive":
 	{
 		join: "Button.Up"

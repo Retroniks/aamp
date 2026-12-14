@@ -9,7 +9,7 @@
 	"TextDisabled":				vec4 "60, 60, 60, 255",
 	"ControlText":				vec4 "0, 0, 0, 255",
 
-	"Selection":				vec4 "73, 117, 130, 192",
+	"Selection":				vec4 "255, 255, 130, 192",
 	"SelectionInactive":		vec4 "73, 117, 130, 96",
 
 	"ChannelOn":				vec4 "255, 255, 255, 255",
@@ -164,6 +164,7 @@
 	//
 	// Mainframe components
 	//
+
 	// Playlist column
 	"MainFrame.PlaylistFilter":
 	{
@@ -205,6 +206,19 @@
 	{
 		join: "FSlider",
 		"Margin": "0, 2, 0, 1"
+	},
+
+	//
+	// Playlist
+	//
+	"Playlist.Item":
+	{
+		"Padding": "4, 0, 4, 0"
+	},
+	"Playlist.Item.Playing":
+	{
+		join: "Playlist.Item",
+		"Brush": "Playlist.Item.Playing"
 	},
 
 	//
@@ -277,14 +291,13 @@
 	"Background":
 	{
 		"Bitmap": "styles/ft2/textures/background.png",
-		"Type": "tile",
-		"Margin": int "0"
+		"Type": "stretch"
 	},
 	"Highlight":
 	{
 		"Bitmap": "styles/ft2/textures/highlight.png",
+		"BitmapBorder": int "1",
 		"Type": "slice",
-		"Margin": int "1",
 		"Color": vec4 "255, 255, 255, 255"
 	},
 	"Shadow":
@@ -293,29 +306,29 @@
 	},
 	"Selection.Active":
 	{
-		join: "Highlight",
 		"Bitmap": "styles/ft2/textures/selection.png",
-		"Type": "frame"
+		"Type": "stretch",
+		"Color": vec4 "255, 255, 255, 128"
 	},
 	"Selection.Inactive":
 	{
 		join: "Selection.Active",
-		"Color": vec4 "255, 255, 255, 128"
+		"Color": vec4 "255, 255, 255, 96"
 	},
 
 	// Button
 	"Button.Up":
 	{
 		"Bitmap": "styles/ft2/textures/button_up.png",
+		"BitmapBorder": int "2",
 		"Type": "slice",
-		"Margin": int "2",
 		"Color": vec4 "255, 255, 255, 255"
 	},
 	"Button.Down":
 	{
 		"Bitmap": "styles/ft2/textures/button_down.png",
-		"Type": "slice",
-		"Margin": int "2"
+		"BitmapBorder": int "2",
+		"Type": "slice"
 	},
 	"Button.Disabled":
 	{
@@ -330,8 +343,8 @@
 	"Divider.Horizontal":
 	{
 		"Bitmap": "styles/ft2/textures/divider_vertical.png",
-		"Type": "slice",
-		"Margin": int "1"
+		"BitmapBorder": int "1",
+		"Type": "slice"
 	},
 	"Divider.Horizontal.Dragging":
 	{
@@ -340,8 +353,8 @@
 	"Divider.Vertical":
 	{
 		"Bitmap": "styles/ft2/textures/divider_horizontal.png",
-		"Type": "slice",
-		"Margin": int "1"
+		"BitmapBorder": int "1",
+		"Type": "slice"
 	},
 	"Divider.Vertical.Dragging":
 	{
@@ -358,8 +371,8 @@
 	"Menu.Panel":
 	{
 		"Bitmap": "styles/ft2/textures/menu_panel.png",
-		"Type": "slice",
-		"Margin": int "1"
+		"BitmapBorder": int "1",
+		"Type": "slice"
 	},
 	"Menu.Separator":
 	{
@@ -378,8 +391,8 @@
 	"Window":
 	{
 		"Bitmap": "styles/ft2/textures/window.png",
-		"Type": "slice",
-		"Margin": int "1"
+		"BitmapBorder": int "1",
+		"Type": "slice"
 	},
 
 	// Tab
@@ -395,72 +408,71 @@
 	// TextBox
 	"TextBox.Highlight":
 	{
-		join: "Highlight",
-		"Type": "frame"
+		"Type": "empty"
 	},
 	"TextBox":
 	{
 		"Bitmap": "styles/ft2/textures/inset.png",
-		"Type": "slice",
-		"Margin": "3, 1"
+		"BitmapBorder": "3, 1",
+		"Type": "slice"
 	},
 
 	// ListView
 	"ListView":
 	{
 		"Bitmap": "styles/ft2/textures/inset.png",
-		"Type": "slice",
-		"Margin": int "1"
+		"BitmapBorder": int "1",
+		"Type": "slice"
 	},
 
 	// ScrollBar
 	"ScrollBar.Vertical.Up":
 	{
 		"Bitmap": "styles/ft2/textures/scrollbar_up.png",
-		"Type": "slice",
-		"Margin": int "2"
+		"BitmapBorder": int "2",
+		"Type": "slice"
 	},
 	"ScrollBar.Vertical.Up.Pressed":
 	{
 		"Bitmap": "styles/ft2/textures/scrollbar_up_pressed.png",
-		"Type": "slice",
-		"Margin": int "2"
+		"BitmapBorder": int "2",
+		"Type": "slice"
 	},
 	"ScrollBar.Vertical.Up.Disabled":
 	{
 		"Bitmap": "styles/ft2/textures/scrollbar_up_disabled.png",
-		"Type": "slice",
-		"Margin": int "2"
+		"BitmapBorder": int "2",
+		"Type": "slice"
 	},
 	"ScrollBar.Vertical.Down":
 	{
 		"Bitmap": "styles/ft2/textures/scrollbar_down.png",
-		"Type": "slice",
-		"Margin": int "2"
+		"BitmapBorder": int "2",
+		"Type": "slice"
 	},
 	"ScrollBar.Vertical.Down.Pressed":
 	{
 		"Bitmap": "styles/ft2/textures/scrollbar_down_pressed.png",
-		"Type": "slice",
-		"Margin": int "2"
+		"BitmapBorder": int "2",
+		"Type": "slice"
 	},
 	"ScrollBar.Vertical.Down.Disabled":
 	{
 		"Bitmap": "styles/ft2/textures/scrollbar_down_disabled.png",
-		"Type": "slice",
-		"Margin": int "2"
+		"BitmapBorder": int "2",
+		"Type": "slice"
 	},
 	"ScrollBar.Vertical.Background":
 	{
 		"Bitmap": "styles/ft2/textures/scrollbar_background.png",
-		"Type": "slice",
-		"Margin": int "2"
+		"BitmapBorder": int "2",
+		"Type": "slice"
 	},
 	"ScrollBar.Vertical.Thumb":
 	{
 		"Bitmap": "styles/ft2/textures/scrollbar_thumb.png",
-		"Type": "slice",
-		"Margin": int "2"
+		"BitmapBorder": int "2",
+		"Type": "slice"
 	},
 	"ScrollBar.Vertical.Thumb.Usable":
 	{
@@ -471,7 +483,7 @@
 	"TreeView.Collapse":
 	{
 		"Bitmap": "styles/ft2/textures/tree_collapse.png",
-		"Type": "image",
+		"Type": "stamp",
 		"VerticalAlignment": "center"
 	},
 	"TreeView.Expand":
@@ -484,8 +496,8 @@
 	"Slider.Track":
 	{
 		"Bitmap": "styles/ft2/textures/slider_track.png",
+		"BitmapBorder": int "1",
 		"Type": "slice",
-		"Margin": int "1",
 		"Color": vec4 "255, 255, 255, 255"
 	},
 	"Slider.Progress":
@@ -495,22 +507,22 @@
 	"Slider.Handle":
 	{
 		"Bitmap": "styles/ft2/textures/slider_handle.png",
-		"Type": "image",
-		"Margin": int "0"
+		"BitmapBorder": int "0",
+		"Type": "stamp"
 	},
 
 	// Checkbox
 	"CheckBox.Checked":
 	{
 		"Bitmap": "styles/ft2/textures/checkbox_checked.png",
-		"Type": "image",
-		"Margin": int "0"
+		"BitmapBorder": int "0",
+		"Type": "stamp"
 	},
 	"CheckBox.Unchecked":
 	{
 		"Bitmap": "styles/ft2/textures/checkbox_unchecked.png",
-		"Type": "image",
-		"Margin": int "0"
+		"BitmapBorder": int "0",
+		"Type": "stamp"
 	},
 	"CheckBox.Checked.Disabled":
 	{
@@ -535,8 +547,8 @@
 	"ComboBox.Arrow":
 	{
 		"Bitmap": "styles/ft2/textures/combobox_arrow.png",
-		"Type": "image",
-		"Margin": int "0"
+		"BitmapBorder": int "0",
+		"Type": "stamp"
 	},
 	"ComboBox.Disabled":
 	{
@@ -559,11 +571,18 @@
 	},
 
 	// AAMP brushes
+	"Playlist.Item.Playing":
+	{
+		"Bitmap": "styles/ft2/textures/selection.png",
+		"BitmapBorder": int "1",
+		"Type": "frame",
+		"Color": vec4 "255, 255, 255, 128"
+	},
 	"Pattern.ChannelSeparator":
 	{
 		"Bitmap": "styles/ft2/textures/pattern_channel_separator.png",
-		"Type": "slice",
-		"Margin": "2, 0"
+		"BitmapBorder": "2, 0",
+		"Type": "slice"
 	},
 	"SectionButton.Inactive":
 	{
