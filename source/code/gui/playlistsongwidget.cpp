@@ -70,14 +70,16 @@ void APlaylistSongWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas
 	const FFont* pFont = pStyleSheet->GetFont(Style);
 	const FCanvasRect ContentRect = GetContentRect(pStyleSheet, Rect);
 	if (ContentRect.GetWidth() <= 0 || ContentRect.GetHeight() <= 0)
-	{
-		PaintSelection(pStyleSheet, pCanvas, Rect, PaintFlags);
 		return;
-	}
 
-	if (Style.m_BrushName.IsValidKey())
+	// Paint selection
+	PaintSelection(pStyleSheet, pCanvas, Rect, PaintFlags);
+
+	// Create new layer if needed
+	if (Style.HasBrush() || IsSelected())
 		pCanvas->NewLayer();
 
+	// Paint icons and text
 	const ivec2 DesiredSize = CalculateDesiredSize(pStyleSheet, &pCanvas->GetTextProcessor(), ContentRect.GetDimensions());
 	const bool bClipContent = DesiredSize.x >= ContentRect.GetWidth() || DesiredSize.y > ContentRect.GetHeight();
 	if (bClipContent)
@@ -139,8 +141,6 @@ void APlaylistSongWidget::Paint(const FStyleSheet* pStyleSheet, FCanvas* pCanvas
 
 	if (bClipContent)
 		pCanvas->PopViewport();
-
-	PaintSelection(pStyleSheet, pCanvas, Rect, PaintFlags);
 }
 
 // ----------------------------------------------------------------
