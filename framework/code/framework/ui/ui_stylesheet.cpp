@@ -94,7 +94,7 @@ static FCanvasMargin ScaleBitmapDisplay(const FCanvasMargin& Margin, int Display
 // ----------------------------------------------------------------
 static int GetBitmapDisplayScale(int DisplayScale)
 {
-	return FClamp(DisplayScale, 1, 3);
+	return FClamp(DisplayScale, 1, 4);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
