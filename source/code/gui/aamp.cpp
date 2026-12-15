@@ -66,6 +66,7 @@ constexpr float32 A_SMOKE_TEST_MAX_SECONDS = 3600.0f;
 constexpr FCommandLineSwitchDef A_SWITCH_WIDTH = { 0, "width", "Override the window width", FCommandLineSwitchDef::REQUIRE_VALUE };
 constexpr FCommandLineSwitchDef A_SWITCH_HEIGHT = { 0, "height", "Override the window height", FCommandLineSwitchDef::REQUIRE_VALUE };
 constexpr FCommandLineSwitchDef A_SWITCH_DISPLAY_SCALE = { 0, "display-scale", "Override the UI display scale (0.25 to 8)", FCommandLineSwitchDef::REQUIRE_VALUE };
+constexpr FCommandLineSwitchDef A_SWITCH_STYLE = { 0, "style", "Override style by directory name", FCommandLineSwitchDef::REQUIRE_VALUE };
 constexpr FCommandLineSwitchDef A_SWITCH_SMOKE_TEST = { 0, "smoke-test", "Run for N seconds (default 3) and exit without saving any state", FCommandLineSwitchDef::OPTIONAL_VALUE };
 constexpr FCommandLineSwitchDef A_SWITCH_SMOKE_TEST_SCREENSHOT = { 0, "smoke-test-screenshot", "Write a screenshot to this path before the smoke test exits, implies --smoke-test", FCommandLineSwitchDef::REQUIRE_VALUE };
 constexpr FCommandLineSwitchDef A_SWITCH_GPU_DRIVER = { 0, "gpu-driver", "Override the GPU driver class name", FCommandLineSwitchDef::REQUIRE_VALUE };
@@ -144,6 +145,9 @@ int AModulePlayerGuiApp::Initialize(int nArgs, const char** ppArgs, LOptions Opt
 		FLog::Error("Failed to read preferences file");
 		return 1;
 	}
+
+	if (!ParseStyleSwitch())
+		return 1;
 
 	if (!CreateMainWindow())
 		return 1;
@@ -411,7 +415,11 @@ void AModulePlayerGuiApp::SetPreferences(const FPropertyMapStringKey& Preference
 	m_Preferences = Preferences;
 
 	if (bStyleChanged)
+	{
 		m_Preferences.SetPropertyValue("Hue", 0);
+		m_iStyleOverride = -1;
+	}
+
 	if (bAudioDriverChanged)
 		m_Preferences.SetPropertyValue("API", 0);
 
@@ -443,7 +451,8 @@ void AModulePlayerGuiApp::SavePreferences()
 // ----------------------------------------------------------------
 void AModulePlayerGuiApp::ApplyPreferences()
 {
-	m_bReloadStyleSheet = m_Preferences.ReturnPropertyValue<int>("Style") != m_iLoadedStyle;
+	const int iStyle = m_iStyleOverride >= 0 ? m_iStyleOverride : m_Preferences.ReturnPropertyValue<int>("Style");
+	m_bReloadStyleSheet = iStyle != m_iLoadedStyle;
 
 	// Audio changes
 	if (!ApplyAudioDriverChanges())
@@ -585,6 +594,7 @@ bool AModulePlayerGuiApp::CollectCommandLineDefs(FCommandLineDefCollector& rDefC
 		rDefCollector.AddSwitch(A_SWITCH_WIDTH) &&
 		rDefCollector.AddSwitch(A_SWITCH_DISPLAY_SCALE) &&
 		rDefCollector.AddSwitch(A_SWITCH_HEIGHT) &&
+		rDefCollector.AddSwitch(A_SWITCH_STYLE) &&
 		rDefCollector.AddSwitch(A_SWITCH_SMOKE_TEST) &&
 		rDefCollector.AddSwitch(A_SWITCH_SMOKE_TEST_SCREENSHOT);
 }
@@ -934,6 +944,28 @@ bool AModulePlayerGuiApp::ParseTestSwitches()
 		m_SmokeTestLogScope.Reset(new FScopeLogger(&m_SmokeTestLog));
 		FLog::Print("[SmokeTest] Enabled, exits after %g seconds\n", float64(m_SmokeTestSeconds));
 	}
+
+	return true;
+}
+
+// ----------------------------------------------------------------
+// Function:	ParseStyleSwitch
+// Description:	N/A
+// ----------------------------------------------------------------
+bool AModulePlayerGuiApp::ParseStyleSwitch()
+{
+	FString Directory;
+	if (!GetCommandLine().GetSwitchValue(A_SWITCH_STYLE, Directory))
+		return true;
+
+	const FValidatedIndex StyleIndex = m_StyleLoader.FindStyleByDirectory(Directory);
+	if (!StyleIndex.IsValid())
+	{
+		FLog::Error("Style '%s' is unavailable", Directory.GetPtr());
+		return false;
+	}
+
+	m_iStyleOverride = StyleIndex.GetValueOr(0);
 
 	return true;
 }
@@ -1339,7 +1371,7 @@ void AModulePlayerGuiApp::StopPipelineRecord()
 FStyleSheet* AModulePlayerGuiApp::LoadStyleSheet(int DisplayScale)
 {
 	// First load runs before preferences are merged with defaults, so the style can be missing
-	int iStyle = m_Preferences.ReturnPropertyValue<int>("Style", 0);
+	int iStyle = m_iStyleOverride >= 0 ? m_iStyleOverride : m_Preferences.ReturnPropertyValue<int>("Style", 0);
 	if (iStyle < 0 || iStyle >= m_StyleLoader.GetNum())
 	{
 		RestorePreference("Style", iStyle);
@@ -1353,6 +1385,10 @@ FStyleSheet* AModulePlayerGuiApp::LoadStyleSheet(int DisplayScale)
 	{
 		FLog::Warning("Failed to load style '%s'", m_StyleLoader.GetStyle(iStyle).m_Filename.GetPtr());
 		if (m_StyleSheet != nullptr)
+			return nullptr;
+
+		// A failed override does not restore defaults
+		if (m_iStyleOverride >= 0)
 			return nullptr;
 
 		// First load falls back to the default style

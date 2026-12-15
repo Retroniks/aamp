@@ -34,6 +34,8 @@ public:
 	const LStyle& GetStyle(int iStyle) const { return m_Styles[iStyle]; }
 	// Find style with the filename
 	FValidatedIndex FindStyle(const FString& Filename) const;
+	// Find style with the directory name
+	FValidatedIndex FindStyleByDirectory(const FString& Directory) const;
 	// Load the style sheet of a style
 	FUniquePtr<FStyleSheet> Load(FGpuContext* pContext, int iStyle, int DisplayScale);
 

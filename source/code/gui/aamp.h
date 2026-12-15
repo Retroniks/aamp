@@ -128,6 +128,8 @@ private:
 
 	// Read the window size and smoke test switches
 	bool ParseTestSwitches();
+	// Read the style switch, fails if there is no such style
+	bool ParseStyleSwitch();
 	// Take screenshot and terminate when the smoke test time is up
 	void UpdateSmokeTest(const FStepInfo&);
 
@@ -215,6 +217,7 @@ private:
 	int m_iLastAudioRate = 0;
 	int m_LastDecodeBufferSize = 0;
 	int m_iLoadedStyle = -1;
+	int m_iStyleOverride = -1;
 
 	bool m_bReloadStyleSheet = false;
 	bool m_bSmokeTest = false;

@@ -72,6 +72,15 @@ FValidatedIndex AStyleLoader::FindStyle(const FString& Filename) const
 }
 
 // ----------------------------------------------------------------
+// Function:	FindStyleByDirectory
+// Description:	N/A
+// ----------------------------------------------------------------
+FValidatedIndex AStyleLoader::FindStyleByDirectory(const FString& Directory) const
+{
+	return FindStyle(FStringFormat("styles/%s/style.uistyle", Directory.GetPtr()));
+}
+
+// ----------------------------------------------------------------
 // Function:	Load
 // Description:	N/A
 // ----------------------------------------------------------------
