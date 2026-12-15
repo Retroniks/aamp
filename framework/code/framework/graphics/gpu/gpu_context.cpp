@@ -30,13 +30,15 @@ static constexpr FGpuSamplerDesc BUILTIN_SAMPLER_DESCS[F_GPU_SAMPLER_COUNT] =
 // Function:	EndDispatch
 // Description:	N/A
 // ----------------------------------------------------------------
-void FGpuContextStats::EndDispatch()
+void FGpuContextStats::EndDispatch(size_t nConstantBytes, size_t nConstantCapacity)
 {
 	m_nGeometryCommands = m_nDispatchGeometryCommands;
 	m_nComputeDispatches = m_nDispatchComputeDispatches;
 	m_nPeakDrawsPerFrame = FMax(m_nPeakDrawsPerFrame, m_nGeometryCommands + m_nComputeDispatches);
 	m_nDispatchGeometryCommands = 0;
 	m_nDispatchComputeDispatches = 0;
+	m_nPeakConstantBytes = FMax(m_nPeakConstantBytes, nConstantBytes);
+	m_nConstantCapacity = nConstantCapacity;
 }
 
 // ----------------------------------------------------------------

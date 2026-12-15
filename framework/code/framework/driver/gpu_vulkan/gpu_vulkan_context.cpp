@@ -1249,7 +1249,7 @@ void FGpuContext_Vulkan::Dispatch(FGpuCommandBufferDesc& Buffer)
 
 	// Dispatch all commands
 	DispatchCommands(rFrameData.m_CommandBuffer, Buffer.m_ppCommands, Buffer.m_nCommands);
-	m_Stat.EndDispatch();
+	m_Stat.EndDispatch(rFrameData.m_UniformOffset, F_VULKAN_UNIFORM_BUFFER_SIZE);
 
 	vkEndCommandBuffer(rFrameData.m_CommandBuffer);
 

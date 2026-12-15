@@ -509,7 +509,7 @@ void FGpuContext_OpenGL::Dispatch(FGpuCommandBufferDesc& Buffer)
 
 	// A nested dispatch counts towards the outermost command buffer
 	if (m_DispatchDepth == 1)
-		m_Stat.EndDispatch();
+		m_Stat.EndDispatch(m_ConstantScratch.m_Offset, F_OPENGL_UNIFORM_BUFFER_SIZE);
 
 	m_DispatchDepth--;
 }

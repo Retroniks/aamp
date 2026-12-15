@@ -116,7 +116,7 @@ public:
 
 // ----------------------------------------------------------------
 // Class:		FGpuContextStats
-// Description:	Counters of the last dispatched command buffer and the peak since creation
+// Description:	Counters of the last dispatched command buffer and the peaks since creation
 // ----------------------------------------------------------------
 class FGpuContextStats
 {
@@ -125,8 +125,8 @@ public:
 	void AddGeometryCommand() { m_nDispatchGeometryCommands++; }
 	// Count a compute dispatch in the command buffer being dispatched
 	void AddComputeDispatch() { m_nDispatchComputeDispatches++; }
-	// Publish the counters of the dispatched command buffer and update the peak
-	void EndDispatch();
+	// Publish the counters of the dispatched command buffer and update the peaks, constant bytes are 0 without a frame local constant buffer
+	void EndDispatch(size_t nConstantBytes = 0, size_t nConstantCapacity = 0);
 
 	// Number of draw calls
 	int32 GetGeometryCommands() const { return m_nGeometryCommands; }
@@ -134,6 +134,10 @@ public:
 	int32 GetComputeDispatches() const { return m_nComputeDispatches; }
 	// Most draw calls and compute dispatches in one command buffer, compare with FGpuContextDesc::m_nExpectedDrawsPerFrame
 	int32 GetPeakDrawsPerFrame() const { return m_nPeakDrawsPerFrame; }
+	// Most bytes of the frame local constant buffer used by one command buffer
+	size_t GetPeakConstantBytes() const { return m_nPeakConstantBytes; }
+	// Size of the frame local constant buffer in bytes, 0 if the driver has none
+	size_t GetConstantCapacity() const { return m_nConstantCapacity; }
 
 private:
 	int32 m_nGeometryCommands = 0;
@@ -141,6 +145,8 @@ private:
 	int32 m_nPeakDrawsPerFrame = 0;
 	int32 m_nDispatchGeometryCommands = 0;
 	int32 m_nDispatchComputeDispatches = 0;
+	size_t m_nPeakConstantBytes = 0;
+	size_t m_nConstantCapacity = 0;
 };
 
 // ----------------------------------------------------------------
